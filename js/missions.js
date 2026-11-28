@@ -22,7 +22,10 @@ const Missions = (function () {
   const KEY = 'rra-misije';
   let G = null, cur = null, run = null, el = null;   // (G: the game's bridge; cur: the mission chosen, kept over a restart; run: the one being driven)
 
+  // a mission on a frozen track (def.test, def.pending: as if deleted, O-28-56) is not in the game
+  const frozen = (id) => typeof TRACK_DEFS !== 'undefined' && TRACK_DEFS.some(t => t && t.id === id && (t.test || t.pending));
   function add(def) {
+    if (def && frozen(def.track)) return null;
     const d = Object.assign({ test: false, limit: 0, stars: null, rows: [], hint: '', opts: null, begin: null, step: null, finish: null }, def);
     const i = DEFS.findIndex(x => x.id === d.id); if (i >= 0) DEFS[i] = d; else DEFS.push(d);
     DEFS.sort((a, b) => (a.test - b.test) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));   // (by number, the practice one last)
