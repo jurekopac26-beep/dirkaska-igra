@@ -8904,15 +8904,15 @@
   }
  },
  "chamarel/car/cs": {
-  "digest": "f0825cda72974c41aeb1694b",
-  "lead": 1635.7,
+  "digest": "9a5bf0279171a058ecb3002f",
+  "lead": 1638.2,
   "car0": [
-   1160.97,
-   -136.47
+   1159.16,
+   -143.65
   ],
   "cover": {
-   "dmg": 0.47,
-   "loose": 4,
+   "dmg": 0.97,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
@@ -9002,15 +9002,15 @@
   }
  },
  "tatev/car/cs": {
-  "digest": "aa294c59a41d153b4bc5088f",
-  "lead": 2207.4,
+  "digest": "9dd618353509c78e469cab7e",
+  "lead": 2205.7,
   "car0": [
-   -500.09,
-   126.52
+   -417.34,
+   276.36
   ],
   "cover": {
-   "dmg": 0.86,
-   "loose": 2,
+   "dmg": 0.98,
+   "loose": 15,
    "rescues": 0,
    "repairs": 0
   }
@@ -9100,16 +9100,16 @@
   }
  },
  "envalira/car/cs": {
-  "digest": "6ac01f473c725a218a4c8d37",
-  "lead": 689.6,
+  "digest": "0920e963e0dea12a2486dd1a",
+  "lead": 676.3,
   "car0": [
-   -112.88,
-   118.65
+   -83.04,
+   141.07
   ],
   "cover": {
-   "dmg": 0.29,
+   "dmg": 0.48,
    "loose": 1,
-   "rescues": 0,
+   "rescues": 1,
    "repairs": 0
   }
  }

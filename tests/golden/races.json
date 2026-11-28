@@ -4542,12 +4542,12 @@
  "chamarel/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 171.56,
-  "spins": 6,
-  "walls": 5,
-  "rescues": 0,
+  "winner": 171.52,
+  "spins": 0,
+  "walls": 8,
+  "rescues": 1,
   "nan": false,
-  "digest": "2e17c769ec6594a675f75373"
+  "digest": "e4fd14b1c73608ba97c0ddd1"
  },
  "tatev/cs": {
   "finished": 13,
@@ -4592,12 +4592,12 @@
  "tatev/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 238.26,
-  "spins": 0,
-  "walls": 6,
+  "winner": 239.14,
+  "spins": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "26b790fda7626b915436f131"
+  "digest": "64db45861ac5eeeb938772bb"
  },
  "envalira/cs": {
   "finished": 13,
@@ -4642,11 +4642,11 @@
  "envalira/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 117.37,
+  "winner": 116.87,
   "spins": 0,
-  "walls": 2,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "611306c6a2da92247466632a"
+  "digest": "c15ddee2dc0869a33a30ab6a"
  }
 }
