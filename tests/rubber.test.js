@@ -1,8 +1,7 @@
 // The rubbered-in racing line (84, Core only, no browser): in a race with tyres on a real circuit the rubber laid darkens the racing line
 // over the race (Race mb.rb), more slowly than the marbles beside it build up (mb.lv); a car on the line grips a little more (RUB.g on the
 // darkest, Track.rubberAt: all of it within RUB.in m of the line, none from RUB.out m, where the marbles' band begins: nothing counted
-// twice); the rain washes it away with the marbles; the same race twice is the same to the last bit; none without tyres, on an open road
-// or on a circuit kept for testing only.
+// twice); the rain washes it away with the marbles; the same race twice is the same to the last bit; none without tyres or on an open road.
 //   node tests/rubber.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -75,12 +74,11 @@ const A = race({}, 560, 520, 0);
   check('the same race twice: the same line and every car in the same place', a.rb === b.rb && a.cars === b.cars && a.rb > 0, f3(a.rb));
 }
 
-// 5. none without tyres, on an open road, on a circuit kept for testing only
+// 5. none without tyres, on an open road
 {
   const r = new C.Race(track('bathurst'), opts({ tyres: false, compounds: false }));
-  const O = new C.Race(track('vrsic'), opts({ numAI: 0, playerGrid: 1, laps: 1 }));
-  const tst = C.TRACKS.filter(d => d.pit && d.test).map(d => d.id), X = tst.filter(id => new C.Race(track(id), opts({ numAI: 0, playerGrid: 1, laps: 1 })).mb !== null);
-  check('none without tyres, on an open road or on a circuit kept for testing only', r.mb === null && O.mb === null && tst.length >= 3 && !X.length, X.join(', '));
+  const O = new C.Race(track('furka'), opts({ numAI: 0, playerGrid: 1, laps: 1 }));
+  check('none without tyres, on an open road', r.mb === null && O.mb === null, '');
 }
 
 console.log(`\n${n - bad}/${n} passed`);

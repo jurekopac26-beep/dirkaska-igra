@@ -10,7 +10,7 @@ const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 Math.random = seeded(21);
-const T = new C.Track(C.TRACKS.find(d => d.id === 'jezero'));
+const T = new C.Track(C.TRACKS.find(d => d.id === 'sosnova'));
 const mk = () => new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 3,
   remote: { model: C.MODELS[2], color: 0x1c5fd6, num: 5, name: 'Bor', grid: 2 } });
 

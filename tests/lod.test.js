@@ -103,7 +103,7 @@ const tLin = (t, x, d0, d1, m) => t - DT * m * (d1 - x) / (d1 - d0);
 
 // ---- 2. Marrakesh, 34 cars, one lap to the finish ----
 {
-  const t0 = Date.now(), r = race('marrakesh', 33, { playerGrid: 99 }), P = r.player, N = r.cars.length, T = r.track;
+  const t0 = Date.now(), r = race('kagerod', 33, { playerGrid: 99 }), P = r.player, N = r.cars.length, T = r.track;
   let resc = 0; const orig = r.rescue; r.rescue = function (c) { resc++; return orig.call(this, c); };
   for (let k = 0; k < 120; k++) r.step(DT);   // (a second on the grid)
   r.start();

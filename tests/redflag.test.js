@@ -117,11 +117,11 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
   check('... and every car not wrecked finishes the race', finished(S) && S.out.length === 4, `${S.r.cars.filter(c => c.finished).length} finished, ${S.out.length} wrecked`);
 }
 
-// 2. Marrakesh (no pit lane), a pile-up of three (one of them wrecked): the queue on the start straight; a yellow zone on the way to it
+// 2. Hiva Oa (no pit lane), a pile-up of three (one of them wrecked): the queue on the start straight; a yellow zone on the way to it
 {
-  const S = run('marrakesh', { at: 50, hook: (r) => pileUp(r, 3, 1), yel: 500 });
+  const S = run('hiva', { at: 50, hook: (r) => pileUp(r, 3, 1), yel: 500 });
   const R0 = S.red || {}, H = S.hold || {}, G = S.go || {};
-  check('Marrakesh: three cars stopped together, one of them wrecked: the red flag, the queue on the start straight (no pit lane)', !!S.red && R0.pit === false && R0.rq === R0.run && R0.run === 10, `${S.ks.join(', ')}; pit ${R0.pit}, ${R0.rq} of ${R0.run}`);
+  check('Hiva Oa: three cars stopped together, one of them wrecked: the red flag, the queue on the start straight (no pit lane)', !!S.red && R0.pit === false && R0.rq === R0.run && R0.run === 10, `${S.ks.join(', ')}; pit ${R0.pit}, ${R0.rq} of ${R0.run}`);
   check('... the hold: every running car standing on the road, the leader at the line', H.n === 10 && H.standing === H.n && H.inLane === 0 && Math.abs(H.head) < 6, JSON.stringify(H));
   check(`... slowly in (RED.v), RED.vz (${RED.vz} m/s) 150 m into a yellow zone on; no overtaking, no new damage`, S.vMax < RED.v + 2 && S.nZone > 100 && S.vZone < RED.vz + 1.5 && S.passes === 0 && G.dmg < 0.02,
     `top ${S.vMax.toFixed(1)} m/s, in the zone ${S.vZone.toFixed(1)} (${S.nZone} samples); ${S.passes} passes, damage ${G.dmg != null ? G.dmg.toFixed(3) : '-'}`);
@@ -156,9 +156,9 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
   check('one car wrecked: the safety car, no red flag', one.ks.includes('sc') && !one.ks.includes('red'), one.ks.join(', '));
   const light = run('bathurst', { at: 60, hook: (r) => pileUp(r, 2, 0), tMax: 120 });
   check('two cars stopped together, lightly damaged: the safety car, no red flag', light.ks.includes('sc') && !light.ks.includes('red'), light.ks.join(', '));
-  const late = run('marrakesh', { at: 50, hook: (r) => pileUp(r, 2, 2), race: { laps: 3 }, tMax: 110 });
+  const late = run('hiva', { at: 50, hook: (r) => pileUp(r, 2, 2), race: { laps: 3 }, tMax: 110 });
   check(`a pile-up with fewer than ${RED.togo} laps to go: the safety car, no red flag`, late.ks.includes('sc') && !late.ks.includes('red'), late.ks.join(', '));
-  const off = run('marrakesh', { at: 50, hook: (r) => pileUp(r, 2, 2), race: { flags: false }, tMax: 110 });
+  const off = run('hiva', { at: 50, hook: (r) => pileUp(r, 2, 2), race: { flags: false }, tMax: 110 });
   check('a race without flags: no flag state, nobody in a queue', off.r.fl === null && off.out.length === 2 && off.r.cars.every(c => !c.fl || !c.fl.rq), '');
 }
 

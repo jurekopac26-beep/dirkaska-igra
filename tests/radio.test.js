@@ -21,7 +21,7 @@ const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : String(x));
   const on = new C.Race(T, { numAI: 3, playerGrid: 4, laps: 3, phys: 'cs', seed: 3, radio: true });
   const one = new C.Race(T, { numAI: 3, playerGrid: 4, laps: 1, phys: 'cs', seed: 3, radio: true });
   const tt = new C.Race(track('pikes'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, radio: true });
-  const road = new C.Race(track('vrsic'), { numAI: 1, playerGrid: 2, laps: 1, phys: 'cs', seed: 3, radio: true, traffic: true });
+  const road = new C.Race(track('furka'), { numAI: 1, playerGrid: 2, laps: 1, phys: 'cs', seed: 3, radio: true, traffic: true });
   check('off (the default), in a time trial, on the open road, in one lap: no clock; on: every car\'s', !off.mk && !tt.mk && !road.mk && !one.mk && !!on.mk && on.cars.every(c => Array.isArray(on.mk.t.get(c))) && on.gap(on.cars[0], on.cars[1]) === null, '');
 }
 
@@ -41,7 +41,7 @@ const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : String(x));
 // 3. what a stop costs: the estimate against a stop made (one car alone, three laps, a stop on the second lap against none)
 {
   const res = [];
-  for (const id of ['rbring', 'spa', 'toskana']) {
+  for (const id of ['rbring', 'spa', 'kagerod']) {
     const T = track(id), run = (stop) => {
       Math.random = seeded(4);
       const r = new C.Race(T, { numAI: 1, noPlayer: true, laps: 3, assist: 2, phys: 'cs', seed: 4, difficulty: 1, tyres: true, compounds: true });
