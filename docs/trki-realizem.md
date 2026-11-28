@@ -2520,6 +2520,7 @@ Zbrano iz razdelkov zgoraj; o vprašanjih uporabnika ta razdelek ničesar ne odl
 - Meni: `js/menu-data.js` je enak `main`; Envalira je v `lens`, `profs`, `shapes`, `ncorners` in `corners` (75 prog); `tests/menu-lens.test.js` 8 od 8, `tests/menu-corner.test.js` 4 od 4.
 - Kode igre in fizike vožnje spoj ne spreminja. Povezani krog na spojenem drevesu: izid v opisu PR #608.
 - Ni izmerjeno: preverjanje z več agenti (enkrat pred `main`); testi zunaj povezanega kroga.
+- Dokazi: `tools/trki/preverjanje/krog-28-11/spoj/` (`meritve.md`, `casi-trka.js`, `formula-desno.log`, `formula-levo.log`).
 
 **Odprto naprej:** test zmogljivosti na Lusailu (odločitev zmogljivost-1; Livorno in Mombasa sta po obnovi referenc 28. 11. v redu); po koraku 3 povezani krog na končni glavi (izid v opisu PR #608; slike zdaj in potem za odstop sredi polja so na kartici `trki-korak-3-28-11`); po fizika-5 (nadaljevanje) slike zdaj in potem za manjši razlet kupa ob počasnem dotiku in gibalna količina para pri predmetu, ki ga drži meja hitrosti (gre v tla, do 2 242,9 kg·m/s), po fizika-6 odločitev o lastnem vrtenju kolesa (kartica `trki-fizika-6-28-11`, sliki možnosti 1 in 3 sta na njej) in skok pri hitrosti zbliževanja nič; odločitve voznja-2, voznja-3, voznja-6, pravila-1, pravila-2, boksi-1 (vleka krmila tekmeca v boksih); Cusco, seme 71; K3 Medvode; preverjanje z do 5 agenti enkrat pred `main`; testi v brskalniku v zbirnem krogu.
 
