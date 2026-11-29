@@ -4,7 +4,7 @@
 
 Makadamska cesta čez prelaz Moldo-Ašuu v gorovju Moldo-Too (osrednji Tjan Šan, oblast Narin) proti jezeru Song-Kol, v pravem merilu: zgornjih 8,0 km južnih serpentin, najbolj izpostavljeni del ceste. Štart je na odprtem pobočju na 2.759 m (~41,66° S, 75,02° V), cilj na prelazu na 3.234 m. Cesta je ena in pol pasu makadama na polici, vsekani v strmo travnato pobočje; dreves ob njej ni, nekaj smrek je le v zaplatah na severnih pobočjih.
 
-- **Dirka**: do 60 tekmecev (`maxRivals`, ozka cesta), štart na pobočju in en vzpon do prelaza; kvalifikacij ni.
+- **Dirka**: do 40 tekmecev (`maxRivals`: za ciljem je le ~190 m ozke ceste), štart na pobočju in en vzpon do prelaza; kvalifikacij ni.
 - **Kronometer**: štiri kontrolne točke, medalje zlata 4:06, srebrna 4:19, bronasta 4:38 (dež 5:10 / 5:25 / 5:50); zlato je čas relijskega avta na avtopilotu × 1,01.
 - **Promet**: dvoboj po odprti cesti (terenci in avtomobili, kombiji in stari tovornjaki pastirjev, nekaj motoristov, skoraj brez avtobusov).
 - **Imena pod uro** (samo zemljepisna in opisna): Serpentina 1 · 2.784 m, Serpentina 2 · 2.840 m, Serpentina 3 · 2.898 m, Razgledišče · 3.007 m, Razgledišče · 3.035 m, Oster zavoj · 3.037 m, Serpentina 4 · 3.166 m, Prelaz Moldo-Ašuu · 3.234 m. Jurtni tabori in njihova imena so izpuščeni.
