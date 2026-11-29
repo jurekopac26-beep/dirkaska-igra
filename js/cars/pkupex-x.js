@@ -34,7 +34,7 @@
     // the side: a silver strip along the doors' cladding
     for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', zz = sd * (w + 0.01), side = sd < 0 ? 'L' : 'R';
       K.rect((x0 + xB) / 2, clr + 0.12, zz, x0 - xB - 0.1, 0.022, SIL, { dir: dz, host: 'door' + side });
-      K.rect(xB - 0.42, clr + 0.12, zz, 0.68, 0.022, SIL, { dir: dz, host: 'quarter' + side }); }
+      K.rect(xB - 0.42, clr + 0.12, zz, 0.68, 0.022, SIL, { dir: dz, host: 'body' }); }
     // the tail: a lip on the boot lid, a silver diffuser with two pipes (one is the generic build's)
     K.wingPlank(T + 0.15, S.tailH + 0.055, T + 0.03, S.tailH + 0.075, 0.02, -(w - 0.25), w - 0.25, K.paint, { part: 'trunk' });
     K.part('bumperR', () => {
@@ -81,8 +81,8 @@
         DC.band([[xRoofR + 0.1, 0.96], [xCowl - 0.12, 0.96], [xCowl - 0.12, 1], [xRoofR + 0.1, 1]], DK, null, 0.012); }
       for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', side = sd < 0 ? 'L' : 'R';
         for (const [xh, hs] of [[xB + 0.24, 'door'], [Bd.door[1] - 0.9 + 0.22, 'quarter']]) {
-          K.rect(xh, S.B - 0.1, sd * (w + 0.005), 0.19, 0.05, K.shade(K.paint, 0.5), { dir: dz, host: hs + side });
-          K.rect(xh + 0.06, S.B - 0.1, sd * (w + 0.0095), 0.012, 0.012, K.chrome, { dir: dz, host: hs + side }); }
+          K.rect(xh, S.B - 0.1, sd * (w + 0.005), 0.19, 0.05, K.shade(K.paint, 0.5), { dir: dz, host: hs === 'quarter' ? 'body' : hs + side });
+          K.rect(xh + 0.06, S.B - 0.1, sd * (w + 0.0095), 0.012, 0.012, K.chrome, { dir: dz, host: hs === 'quarter' ? 'body' : hs + side }); }
         const hp = sd < 0 ? 'headL' : 'headR';
         K.rect(N + 0.0118, hlY - 0.022, sd * hlZ, 0.3, 0.006, K.chrome, { host: hp });
         K.rect(N + 0.0118, hlY + 0.019, sd * (hlZ + 0.12), 0.05, 0.012, ORG, { host: hp });
