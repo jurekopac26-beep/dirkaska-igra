@@ -484,6 +484,7 @@
     'Ostri levi': 'Tight Left', 'Levi ob ribniku': 'Pond Left', 'Desni proti severu': 'Right Heading North', 'Desni ob mokrišču': 'Wetland Right', 'Levi na vzhodu': 'East Left',   // (Buriram: its corners by plain descriptions, the pond and the wetland by them)
     'Levi proti severu': 'Left Heading North', 'Desni proti jugu': 'Right Heading South', 'Levi pregib': 'Left Kink',
     'Tretji hitri desni': 'Third Fast Right', 'Levi pred zadnjim': 'Left before the Last',   // (Lusail: its corners by plain descriptions, the compass and their order; Hitri desni pregib and Zadnji desni with Sakhir)
+    'Ostri levi na jugu': 'Tight Left in the South', 'Levi na koncu zadnje ravnine': 'Left at the End of the Back Straight',   // (Khubayb ar Rim: its corners by plain descriptions; the rest shared with other tracks)
     'Desna lasnica': 'Right Hairpin', 'Hitri desni pregib': 'Fast Right Kink', 'Desni na vrhu': 'Right at the Top', 'Desni v esih': 'Right in the Esses', 'Levi v dolino': 'Left into the Valley',
     'Lasnica v dolini': 'Hairpin in the Valley', 'Dolgi levi pod klancem': 'Long Left below the Climb', 'Desni na vrhu klanca': 'Right at the Top of the Climb',
     'Zadnji desni': 'Last Right',   // (Sakhir: its corners by plain descriptions, by the hills and the valley of the desert; Ostri levi and Desni na koncu ravnine as above)

@@ -2002,5 +2002,34 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "khubayb": {
+  "meshes": 294,
+  "verts": 424573,
+  "instances": 1160,
+  "props": 25,
+  "crowd": 14,
+  "world": "44a4ca47",
+  "propsHash": "e1cb955e",
+  "floor": "9828699a/6020",
+  "groups": {
+   "-:MeshLambertMaterial": "188dd274",
+   "-:MeshBasicMaterial": "c8a76037",
+   "khubayb ways:MeshLambertMaterial": "8094bfe6",
+   "khubayb motocross:MeshLambertMaterial": "9e8ff88f",
+   "khubayb kerbs:MeshLambertMaterial": "1474ddf9",
+   "rsFar:MeshBasicMaterial": "ce9d8dd5",
+   "crowd:MeshLambertMaterial": "64c10be4",
+   "jet smoke:MeshBasicMaterial": "684b759b",
+   "flags:MeshLambertMaterial": "1294e42d",
+   "ao:MeshBasicMaterial": "ab369080",
+   "roadwear:MeshLambertMaterial": "2943f591",
+   "brakeBoards:MeshLambertMaterial": "7697fd0b",
+   "life:MeshLambertMaterial": "b5530aa5",
+   "lifeShadow:MeshBasicMaterial": "68ba423b",
+   "life:MeshBasicMaterial": "b6f147c",
+   "zaslon-okvir:MeshLambertMaterial": "44142fee",
+   "zaslon-slika:MeshBasicMaterial": "407aa713"
+  }
  }
 }

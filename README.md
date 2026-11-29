@@ -57,6 +57,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Buriram, Tajska](docs/proge/buriram.md)
 - [Sakhir, Bahrajn](docs/proge/sakhir.md)
 - [Lusail, Katar](docs/proge/lusail.md)
+- [Khubayb ar Rim, Savdova Arabija](docs/proge/khubayb.md)
 - [Termas de Río Hondo, Argentina](docs/proge/riohondo.md)
 - [Killar, Indija](docs/proge/killar.md)
 - [Hakone, Japonska](docs/proge/hakone.md)
@@ -539,6 +540,9 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Višine in teren Lusaila (tudi pogled v daljavo): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Lusaila: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Drevesa in višine pod krošnjami na progi Lusail: High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Proga Khubayb ar Rim (sredinska črta dirkališča, boksarska steza, stavba za boksi, notranje povezave dirkališča, kartodrom, steza za motokros, servisne ceste, parkirišča): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek API OpenStreetMap). Iz njih izpeljani podatki v `js/tracks/khubayb.js` in `tools/khubayb/` so na voljo pod ODbL 1.0.
+- Višine in teren Khubayb ar Rima (tudi obzorje planote): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Khubayb ar Rima: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Proga Termas de Río Hondo (sredinska črta dirkališča, boksarska steza, tribuni, servisne ceste, jezero, raba tal, stolp z anteno, radar in ulice ob progi): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek API OpenStreetMap; obcestje 23. 11. 2026). Iz njih izpeljani podatki v `js/tracks/riohondo.js`, `js/world-riohondo-obcestje.js` in `tools/riohondo/` so na voljo pod ODbL 1.0.
 - Višine in teren Termas de Río Hondo (tudi jezero in obzorje ravnine): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal in voda Termas de Río Hondo: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
