@@ -47,7 +47,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       stats: { power: 3, grip: 4, weight: 5, drift: 3 },
       price: 25000, pk: 'ta1', field: [id],
       snd: { kind: s.snd || 'i4', hz: 0.9, loud: 0.8 },
-      parts: { set: 'car', ht: H, y0: s.clr,
+      parts: { set: 'car', ht: H, y0: s.clr, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (as KOLIBRI's: the fenders dent, never come off)
         extra: {
           headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: 1.0, lz: r3(-hlZ / (W / 2)), y: hlY },
           headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: 1.0, lz: r3(hlZ / (W / 2)), y: hlY },
@@ -62,6 +62,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         body: { len: L, wid: W, roofY: H, door: [x0, xB], lamps: [[r3(N + 0.007), hlY, hlZ], [r3(T - 0.007), tlY, tlZ]], bumpY: [bumpY, r3(ybE + 0.4 * (s.tailH - 0.1 - ybE))],
           secs, eye: { x: r3(xB + 0.35), y: r3(s.B + 0.16) } },
         wheels: { style: 'std', spokes: s.spokes, w: r3(0.62 * s.rw), rim: s.rim ? rgb(s.rim) : [0.74, 0.76, 0.79], cap: [0.5, 0.52, 0.55], gap: 0.04 },
+        // the fenders and the quarters dropped (parts.drop): the std regions they had, as the body's, so that the bonnet and the boot lid
+        // keep only their own panels (as KOLIBRI's: the fenders as the body, never off)
+        regions: (std) => {
+          const f = (n) => std.find((r) => r.part === n), d = f('doorR'), m = f('mirrorR'), bF = f('bumperF'), bR = f('bumperR');
+          if (!d || !m || !bF || !bR) return std;
+          const i = std.indexOf(d) + 1, B = [];
+          for (const sd of 'LR') B.push({ part: 'body', x: [d.x[1], bF.x[0]], bands: ['tuck', 'side', 'window'], y: [-1, m.y[0] + 0.31], side: sd },
+            { part: 'body', x: [bR.x[1], d.x[0]], bands: ['tuck', 'side', 'window'], y: [-1, d.y[1]], side: sd });
+          return std.slice(0, i).concat(B, std.slice(i));
+        },
         build(K) {
           const P = K.paint, BL = K.black, G = K.GLASS, CH = K.chrome, DK = [0.09, 0.09, 0.1];
           const ROOF = s.roof ? K.rgb(s.roof) : P, CLAD = [0.13, 0.135, 0.14], LINE = K.shade(P, 0.42);
@@ -103,8 +113,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) {
             const dz = sd < 0 ? '-z' : 'z', hc = s.handle ? CH : K.shade(P, 0.82);
             K.rect(xB + 0.24, s.B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
-            if (!s.twoDoor) K.rect(xRD + 0.22, s.B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: dz, host: sd < 0 ? 'quarterL' : 'quarterR' });
-            K.rect(r3(a - 0.32), r3(2 * s.rw + 0.06), sd * (w + 0.012), 0.06, 0.022, K.rgb(0xff9a1e), { dir: dz, host: sd < 0 ? 'fenderL' : 'fenderR' });
+            if (!s.twoDoor) K.rect(xRD + 0.22, s.B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: dz, host: 'body' });
+            K.rect(r3(a - 0.32), r3(2 * s.rw + 0.06), sd * (w + 0.012), 0.06, 0.022, K.rgb(0xff9a1e), { dir: dz, host: 'body' });
           }
           // the roof rails
           if (s.rails) { const RC = K.rgb(s.rails); for (const sd of [-1, 1]) { const z = sd * (wt - 0.07);
@@ -258,7 +268,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         if (K.hi) K.bar([-1.16, 0.99, -0.76], [-1.16, 0.99, 0.76], 0.025, PL3, inn());
         // the doors' cards (inside each door, going with it; the rear ones with the quarter): a cloth insert, the arm rest, the pull, a speaker
         for (const sd of [-1, 1]) { const dir = sd < 0 ? 'z' : '-z', z = sd * 0.81;
-          for (const [host, xc, len] of [[sd < 0 ? 'doorL' : 'doorR', (x0 + xB) / 2, x0 - xB - 0.1], [sd < 0 ? 'quarterL' : 'quarterR', (xB + xRD) / 2, xB - xRD - 0.12]]) {
+          for (const [host, xc, len] of [[sd < 0 ? 'doorL' : 'doorR', (x0 + xB) / 2, x0 - xB - 0.1], ['body', (xB + xRD) / 2, xB - xRD - 0.12]]) {
             const oo = { inner: true, host };
             K.rect(xc, 0.72, z, len, 0.36, PL, Object.assign({ dir }, oo));
             if (K.hi) { K.rect(xc - 0.04, 0.75, z - sd * 0.002, len * 0.72, 0.12, SEAT, Object.assign({ dir }, oo));
@@ -311,7 +321,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           DC.side([[b + 0.42, 0.5], [c.a - 0.45, 0.5], [c.a - 0.45, 0.535], [b + 0.42, 0.535]], TR, null, 0.01);
           for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', zz = sd * (w + 0.004);
             // the handles' recesses (behind the handles), the front door's lock
-            for (const [hx, host] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, sd < 0 ? 'quarterL' : 'quarterR']]) K.rect(hx, s.B - 0.1, zz, 0.19, 0.05, LINE, { dir: dz, host });
+            for (const [hx, host] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, 'body']]) K.rect(hx, s.B - 0.1, zz, 0.19, 0.05, LINE, { dir: dz, host });
             K.rect(xB + 0.36, s.B - 0.1, sd * (w + 0.01), 0.022, 0.022, CH, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
             // the mirror's indicator on its housing's front, the wipers' pivots, the washer jets on the hood
             K.rect(r3(xCowl - 0.14) + 0.057, s.B + 0.005, sd * (w + 0.1), 0.06, 0.014, AMB, { dir: 'x', host: sd < 0 ? 'mirrorL' : 'mirrorR' });
