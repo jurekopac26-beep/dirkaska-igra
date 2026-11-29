@@ -43,6 +43,10 @@ izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo
    `ord` (90 + #), `desc`, `colors`, mere (`a`, `b`, `rw`, `len`, `wid`, `mass` po resničnem razredu) in `look` (kit telo).
 3. Raven podrobnosti in poškodb kot KOLIBRI (`docs/avti-kolibri.md`): deli `K.part` z mesti za odpadanje (vrata, pokrovi, odbijači,
    ogledala, luči), stekla, notranjost, kolesa. Prave mere razreda, **izmišljena oblika**: brez znakov, mask, linij ali imen znamk.
+   Dodatek uporabnika 29. 11.: »Vozila naj bodo podobna kot na sliki, naj ne bodo ista, da nas nihče ne toži.« Enak tip, velikost in
+   razmerja (poltovornjak, hatchback, SUV …), vendar lastna oblika. Ne kopiraj značilnih potez izvirnika: oblike maske in žarometov,
+   zadnjih luči, linij na boku, oblike stekel, platišč. Brez znamk, logotipov, napisov in imen modelov. Na sliki možnosti seja v eni
+   vrstici napiše, v čem se vozilo razlikuje od izvirnika.
 4. Najprej 2–3 možnosti s slikami (kamera za avtom, celo in poškodovano: `PROMET_SLIKE=<mapa> node tests/browser/promet.test.mjs`
    pokaže vozilo, ki ga promet izbere; za svoje vozilo začasno postavi samo njega v `PROMET_SETS.ja` lokalno, ne commitaj) na stran
    Odločitve (`docs/vprasanja.md`), en »ok«; medtem dela naprej.
