@@ -19,7 +19,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xdcd6c8, fogK: 1.5, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    look: { fog: 0xdcd6c8, fogK: 2.6, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
 // the places by the road (metres after the start line; docs/proge/ghoufi-raziskava.md: OpenStreetMap and js/world-ghoufi.js): the road's own
     // name, the palms of the oasis (OSM way 520836757, landuse=orchard, trees=date_palms, 58 m from the road), the river on the canyon's floor
     // (OSM way 335697911, Oued Labiod / Ighzer Amellal, 22 m at the nearest), the old stone village on the wall below the road (js/world-ghoufi.js,

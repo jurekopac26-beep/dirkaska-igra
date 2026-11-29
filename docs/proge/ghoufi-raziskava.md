@@ -35,6 +35,11 @@ Za startom je suha struga `Chaabat Adras N'Teslitn` (OSM 1130916934), 58 m od ce
 - `js/world-ghoufi.js`: vklesana bivališča pod robom (temna odprtina, kamnit preklad, ponekod zidano čelo) na 260–385 m. **Privzeto**: velikost, število in lega vsakega (viri ne dajo tlorisov).
 - Ne dodano (ni virov): živali (`zivali`) — javni viri o paši ob tej cesti niso najdeni; komentator za uvod ostaja splošen.
 
+## Pregled videza (30. 11. 2026)
+- Po virih [1][4][5] je rob gola oker skala z redkim grmičevjem: listnata drevesa ob cesti odstranjena (`trees` 0), palme ostanejo na dnu.
+- Plasti apnenca in peščenjaka [1]: skalne police na steni pod cesto (`strata`; višine in število so domneva).
+- Polsuha reka [4][6]: voda barve mulja; čistejši zrak (`fogK` 2,6), da se z roba vidi dno kanjona; gledalcev manj (`fans` 0,1).
+
 ## Viri
 1. Wikipedia, »Ghoufi« (CC BY-SA 4.0): https://en.wikipedia.org/wiki/Ghoufi
 2. Wikipedia, »Abiod Valley« (CC BY-SA 4.0): https://en.wikipedia.org/wiki/Abiod_Valley

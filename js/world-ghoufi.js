@@ -8,6 +8,7 @@
    - the river Oued Labiod on the canyon's floor (OSM way 335697911, width 60 m): a gravel bed and its water laid on the terrain (never digging it),
      on the terrain's lowest line near the OSM line (the DEM smooths the canyon: the OSM line lies on its slope in the game);
    - the palms of the oasis on the canyon's floor (the orchard of OpenStreetMap, way 520836757, and along the river's bed);
+   - the beds of the rock on the canyon's wall (strata) and the dwellings cut into it under the rim (caves);
    - the viewpoint (OSM node 3135560243): a small paved terrace on the rim, a low stone parapet round its canyon side, two stone benches.
    No signs, inscriptions, statues or ornaments. The guardrails of the shared builder (S.rails) and the barrier line keep the cars on the road.
    ========================================================================= */
@@ -78,7 +79,7 @@
      OSM line, the oasis): the water is narrower than its cells, so it is a stream (WATER_W) in a gravel bed (BED_W) about the floor's lowest line,
      the orchard's palms beside it (an approximation: no source gives these widths). BED_W 0 and WATER_W 0: the water over the whole floor, the
      OSM width (decision a/b, PR). */
-  const WATER_W = 8, BED_W = 20, BED_UP = 0.25, WATER_UP = 0.45, GRAVEL = [0.66, 0.62, 0.55], SHAL = [0.3, 0.38, 0.36], DEEP = [0.1, 0.2, 0.26];
+  const WATER_W = 8, BED_W = 20, BED_UP = 0.25, WATER_UP = 0.45, GRAVEL = [0.66, 0.62, 0.55], SHAL = [0.66, 0.6, 0.42], DEEP = [0.4, 0.46, 0.36];   // (a shallow stream of a half-dry land, its water the colour of its silt: docs/proge/ghoufi-raziskava.md)
   let RL = null;   // this build's river (made in keepOut, before the trees; drawn in extra): rows { x, z, nx, nz, a, b } (the floor from a to b across)
   function riverLayout() {
     const A = World.api, gH = A.vrGround, P = [];
@@ -193,12 +194,33 @@
     return got.length;
   }
 
+  /* the beds of the rock: the canyon's walls are layered limestone and sandstone, its harder beds standing out of the wall as ledges that run level
+     along it (docs/proge/ghoufi-raziskava.md). On the steep ground under the road, 12-70 m out: at a few heights under the rim a low step of rock
+     where the ground crosses that height, laid along the wall, paler on top and darker in its face. Assumed: the heights and the number of the beds */
+  function strata(ctx, roadAt, placed) {
+    const { scen, R } = ctx, A = World.api, T = A.T, gH = A.vrGround, { box } = A; let n = 0;
+    for (let s = T.startS + 6; s < T.startS + T.len - 6; s += 4.5) {
+      const i = T.idx(s);
+      for (const side of [-1, 1]) for (const dy of [5.5, 12, 19.5, 28]) {
+        let d = 12, g0 = 0, x = 0, z = 0;
+        for (; d < 70; d += 1.5) { x = T.px[i] + T.nx[i] * side * d; z = T.pz[i] + T.nz[i] * side * d; g0 = gH(x, z); if (g0 < T.hy[i] - dy) break; }
+        if (d >= 70 || A.vrSlope(x, z) < 0.45) continue;
+        const [rd, ry] = roadAt(x, z); if (rd < 11 || g0 > ry - dy + 2.5) continue;
+        if (placed.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + 2.6)) continue;
+        const gx = gH(x + 1.5, z) - gH(x - 1.5, z), gz = gH(x, z + 1.5) - gH(x, z - 1.5), rot = Math.atan2(gz, gx) + Math.PI / 2, h = 1.1 + R() * 1.3, j = (R() - 0.5) * 0.06;
+        box(scen.get(x, z), x, g0 - 1.6, z, 5.2 + R() * 1.6, 1.6 + h, 1.5 + R() * 0.9, rot, STONE2.map(v => v + j), STONE3.map(v => v + j), true); n++;
+      }
+    }
+    return n;
+  }
+
   function extra(ctx, tex) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     // the road's height and distance near (x, z): the nearest of the track's samples
     const roadAt = (x, z) => { let bd = 1e9, bi = 0; for (let i = 0; i < T.N; i += 2) { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < bd) { bd = d; bi = i; } } return [bd, T.hy[bi], bi]; };
 
     const placed = landmark(ctx, roadAt), nCaves = caves(ctx, roadAt, placed);
+    const nStrata = strata(ctx, roadAt, placed);
 
     const nRiver = RL ? river(ctx, tex) : 0;
 
@@ -224,7 +246,7 @@
       for (const u of [-2.8, 2.8]) { const c = Math.cos(rot), s = Math.sin(rot); box(g, VX + u * c - 1 * s, y, VZ + u * s + 1 * c, 1.8, 0.45, 0.5, rot, STONE2, STONE3, true); }
       exclPush(VX, VZ, 10);
     }
-    ctx.out.ghoufi = { houses: placed.length, caves: nCaves, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver };
+    ctx.out.ghoufi = { houses: placed.length, caves: nCaves, strata: nStrata, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver };
     if (World.ext.goreRob) World.ext.goreRob(ctx, 'ghoufi');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
   }
 
@@ -232,10 +254,10 @@
     seed: 1717, snow: 'none',
     road: { line: 'none' },
     ground: { grass: [0.62, 0.52, 0.37], forest: [0.46, 0.42, 0.3], shrub: [0.52, 0.47, 0.33], built: [0.6, 0.53, 0.42], rock: [0.66, 0.53, 0.39], dry: [0.72, 0.62, 0.46] },
-    trees: { kinds: ['broad'], forest: 0.015 },
+    trees: { kinds: ['broad'], forest: 0, open: 0 },
     skiers: 0, nets: false, snowbanks: false,
     animals: [],
-    fans: 0.3,
+    fans: 0.1,
     keepOut,
     extra: (ctx) => extra(ctx, tex),
   });
