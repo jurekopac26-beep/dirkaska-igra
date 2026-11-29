@@ -18,6 +18,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['cowB', 'goatW', 'egret', 'hen'], t: [], open: true },   // the long-horned brown cattle and goats of the farms, egrets by the lake, the homesteads' hens
     id: 'gako', name: 'Gako, Ruanda', theme: 'gako', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     halfWidth: 4.5,
+    maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~150 m of road past the line, two rows a side
     desc: "Makadam iz rdeče zemlje v Bugeseri na jugovzhodu Ruande: iz doline ob jezeru Rumira med njivami in nasadi banan, mimo domačij in pod daljnovodom, ob bregu jezera, nato skozi ostri levi ovinek po vzponu na sleme nad jezerom. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
     en: { name: 'Gako, Rwanda', desc: "Red-earth gravel in Bugesera in the south-east of Rwanda: out of the valley by Lake Rumira between the fields and the banana groves, past the homesteads and under the power line, along the lake shore, then through the sharp left and up the climb to the ridge above the lake. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the ridge' },
     realKm: 3.66, alt: [1335, 1417],

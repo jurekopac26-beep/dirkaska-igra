@@ -80,6 +80,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['cowB', 'goatW', 'egret', 'hen'], t: [], open: true },   // the long-horned brown cattle and goats of the farms, egrets by the lake, the homesteads' hens
     id: 'gako', name: 'Gako, Ruanda', theme: 'gako', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     halfWidth: 4.5,
+    maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~150 m of road past the line, two rows a side
     desc: %(desc)s,
     en: { name: 'Gako, Rwanda', desc: %(desc_en)s, escTo: 'To the ridge' },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
