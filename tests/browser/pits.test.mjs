@@ -86,7 +86,7 @@ try {
       if (P.lap === 2 && !P.repairN && !P.inPit) P.pitWant = true;
       if (P.repairN && !P.inPit) P.pitWant = false;
       Render.scene.visible = true;
-      return { phase: g.phase, fin: !!P.finished, t: g.race.time, repairN: P.repairN || 0, st, o, finished: g.race.cars.filter(c => c.finished).length, n: g.race.cars.length };
+      return { phase: g.phase, fin: !!P.finished, t: g.race.time, repairN: P.repairN || 0, st, o, finished: g.race.cars.filter(c => c.finished).length, n: g.race.cars.length, miss: g.race.cars.filter(c => !c.finished).map(c => [c.lap, !!(c.wreck && c.wreck.dnf), +(c.dist || 0).toFixed(0)]) };
     });
     for (const [s, m, l] of r.st) { if (s !== lastSt) { states.push(`${r.t.toFixed(1)} s ${s}`); lastSt = s; } if (m) modes.add(m); maxLift = Math.max(maxLift, l); }
     const o = r.o; if (o.pose) pose = o.pose; minLatWork = Math.min(minLatWork, o.work); maxLat = Math.max(maxLat, o.max); onLane += o.lane; maxDev = Math.max(maxDev, o.dev); lockN += o.lock; ghostN += o.ghost; dmgIn += o.dmg;
@@ -103,7 +103,7 @@ try {
   T.check('the crew stands off the lane (on the apron, in front of the garage)', onLane === 0 && minLatWork > 0 && maxLat < 9.2, `at least ${minLatWork.toFixed(2)} m beyond the lane's edge at work, at most ${maxLat.toFixed(2)} m, ${onLane} samples on the lane`);
   T.check('in the pit lane a ghost, no damage', ghostN > 40 && dmgIn === 0, `${ghostN} steps a ghost, damage taken ${dmgIn.toFixed(3)}`);
   T.check('repaired once', r.repairN === 1, `repairs ${r.repairN}`);
-  T.check('player finishes, all cars finish', r.fin && r.finished === r.n, `${r.finished}/${r.n} after ${r.t.toFixed(1)} s`);
+  T.check('player finishes, all cars finish', r.fin && r.finished === r.n, `${r.finished}/${r.n} after ${r.t.toFixed(1)} s; not in: ${JSON.stringify(r.miss)}`);
   T.check('no gas held in the pit lane: the autopilot gives the throttle itself, at most the limiter\'s 80 km/h', lnN > 40 && lthrN > 0.5 * lnN && vmax <= 80.5, `${lthrN}/${lnN} samples on the autopilot's throttle, at most ${vmax.toFixed(1)} km/h`);
   const brk = await page.evaluate(() => window.__brk || null);
   T.check('the brake in the lane stops the car (the autopilot\'s throttle off), never into reverse; let go, it drives on to the box', !!brk && brk.min < 1.5 && brk.vl > -0.1 && !brk.rev && !brk.thr, JSON.stringify(brk));
