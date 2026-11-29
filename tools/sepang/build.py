@@ -190,7 +190,17 @@ def scenery():
     for x, z, kind in J['trees']:
         s, d = sd(x, z); yard = d < 0 and (s > 5300 or s < 330 or 4400 < s < 5000)
         tr += [round(x, 1), round(z, 1), 0 if yard else 1]
-    return D, LC, dict(bld=bld, svc=svc, tr=tr)
+    # the big grandstand between the straights (OSM building=grandstand, one outline round both stands and the courtyard): the rear edge of
+    # each stand's roof, towards the courtyard (a band 35 m from the road with a bay 8 m deeper every 50 m): gs: [[x, z, ...] behind the back
+    # straight, [x, z, ...] behind the main straight]; the round end inside the last hairpin: gsr: [x, z, radius]
+    go = max((o for _, o in J['bldOutline']), key=len); gp = [(go[k], go[k + 1]) for k in range(0, len(go), 2)]
+    gq = [sd(x, z) for x, z in gp]; gs = [[], []]
+    for (x, z), (s, d) in zip(gp, gq):
+        if d < -30: gs[0 if 4400 < s < 5100 else 1] += [round(x, 1), round(z, 1)]
+    rim = np.array([p for p, (s, d) in zip(gp, gq) if 5050 < s < 5250 and d > -30])   # (the round end: a circle through its outline)
+    A = np.c_[2 * rim, np.ones(len(rim))]; cx, cz, c0 = np.linalg.lstsq(A, (rim ** 2).sum(1), rcond=None)[0]
+    gsr = [round(float(cx), 1), round(float(cz), 1), round(float(math.sqrt(c0 + cx * cx + cz * cz)), 1)]
+    return D, LC, dict(bld=bld, svc=svc, tr=tr, gs=gs, gsr=gsr)
 
 def svc_iter(a):
     k = 0
@@ -224,7 +234,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // the finish line), land cover (lc, 16 m cells: 0 the lawns and the grass, 1 the oil palms, 2 the other trees, 3 the car parks, the
   // airport's and the town's grounds: ESA WorldCover and OSM), and sk: the buildings by the circuit (bld: [x, z, length, width, angle (deg),
   // height]: OSM outlines as boxes), the service roads round it (svc: [points, x, z, ...]: OSM) and the lone trees (tr: [x, z, kind (0 a
-  // palm, 1 a broadleaved tree)]: OSM).
+  // palm, 1 a broadleaved tree)]: OSM), the rear edges of the big grandstand's roofs (gs) and its round end inside the last hairpin
+  // (gsr: [x, z, radius]): OSM.
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
