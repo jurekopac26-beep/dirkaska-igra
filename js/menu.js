@@ -300,8 +300,9 @@
   }
   // An open road is drawn running up the screen, its start at the bottom and its finish at the top. The routes are laid out lengthwise
   // (start left, finish right), so the map is turned by the quarter turn that puts the finish above the start (-90 for those).
-  // A circuit or a rally stage is not turned (its start and finish are one place or a stage's own).
-  const upright = (t, R) => !!R && t.group === 'road' && !!R.open;
+  // A circuit or a rally stage is not turned (its start and finish are one place or a stage's own), nor a descent (Ngorongoro: its map stays
+  // as drawn, as the menu's test has it; the user's answer »a«, 29. 11. 2026, card zemljevidi-1169-popravek).
+  const upright = (t, R) => !!R && t.group === 'road' && !!R.open && !t.def.descent;
   // (on its side, camera 1, an open road's map is turned in the chosen card as upright, the card its size as it was: the user, 12. 11. 2026,
   // »vrni velikost okvirja in pozicije na isto kot je bila predno si obracal sliko, obrni samo sliko v okvirju«; fitMaps)
   const tallOf = (t) => cam === 1 && upright(t, RT[t.id]);
