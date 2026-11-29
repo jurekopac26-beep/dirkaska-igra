@@ -1175,7 +1175,8 @@ try {
     await click(page, 'single');
     const modes = await ev(page, 'const p = root.querySelector(".title-panel").getBoundingClientRect(); const c = [...root.querySelectorAll(".t-sub .mode")].map(e => e.getBoundingClientRect()); return { top: p.top, bottom: p.bottom, h: innerHeight, cut: c.filter(r => r.bottom > p.bottom + 1 || r.top < p.top - 1).length, n: c.length };');
     T.check(`${w}x${h}: the eight modes fit their panel`, modes.top >= -0.5 && modes.bottom <= modes.h + 0.5 && modes.cut === 0 && modes.n === 8, JSON.stringify(modes));
-    await click(page, 'mode:race');   // (on Nürburg, the last track; the test tracks as if deleted since 28. 11. 2026, O-28-56: none behind NEUPORABNO)
+    await click(page, 'mode:race');   // (then on Bâlea, a real open road: the test tracks as if deleted since 28. 11. 2026, O-28-56, none behind NEUPORABNO)
+    for (let n = 0; n < 80 && (await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; })) !== 'balea'; n++) await click(page, 'track:1');
     await click(page, 'cam:2');   // (the flyover)
     await page.waitForTimeout(500);
     // the track step: upright the picture from the top of the screen (the head over it) to the row, then the row, the yard, the neighbours
@@ -1251,9 +1252,9 @@ try {
     const across = (l, p) => !l ? 0 : Math.max((Math.min(l.r, p.r) - Math.max(l.l, p.l)) / p.w, (Math.min(l.b, p.b) - Math.max(l.t, p.t)) / p.h);
     const along = (l, p) => across(l, p) >= 0.6;
     T.check(`${w}x${h}: the open road's map has the real land painted over the whole picture (the wide map reaches every edge of the frame)`, covers(v1.land, v1.pic), JSON.stringify({ land: v1.land, pic: v1.pic }));
-    // every real track with a map (the real list again: back to the title, Single race, Circuit race): the route and its names inside the
+    // every real track with a map (the real list again: back to the modes, Circuit race): the route and its names inside the
     // picture, the painted land over all of it
-    await page.click('.thead [data-act="back"]'); await click(page, 'single'); await click(page, 'mode:race'); await click(page, 'cam:1'); await page.waitForTimeout(500);
+    await page.click('.thead [data-act="back"]'); await click(page, 'mode:race'); await click(page, 'cam:1'); await page.waitForTimeout(500);
     const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], under = [], close = [], talls = [], tallBad = [], hits = [], shape = []; let maps = 0, pk = null;
     const over = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
     const share = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) / Math.min(a.w * a.h, b.w * b.h);   // (how much of the smaller name the other covers)
