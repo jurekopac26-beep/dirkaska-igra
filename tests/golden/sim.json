@@ -5389,104 +5389,6 @@
    "repairs": 0
   }
  },
- "encarnacion/race/cs": {
-  "digest": "8e8bd91bb32e598e7fd44e13",
-  "lead": 1869.2,
-  "car0": [
-   1.55,
-   -1767.63
-  ],
-  "cover": {
-   "dmg": 0,
-   "loose": 0,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "encarnacion/demo/cs": {
-  "digest": "cc3664755f965f3cd53d7594",
-  "lead": 1912.3,
-  "car0": [
-   11.17,
-   -1807.36
-  ],
-  "cover": {
-   "dmg": 0,
-   "loose": 0,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "encarnacion/upg/cs": {
-  "digest": "d25cc7b32c5c90f002a7c6a7",
-  "lead": 1872.3,
-  "car0": [
-   2.72,
-   -1770.33
-  ],
-  "cover": {
-   "dmg": 0,
-   "loose": 0,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "encarnacion/crash/cs": {
-  "digest": "4fbfb91b5e33a19ad80cbb89",
-  "lead": 1852.4,
-  "car0": [
-   -6.55,
-   -1752.94
-  ],
-  "cover": {
-   "dmg": 0.3,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "encarnacion/formula/cs": {
-  "digest": "86c289c46b3f2bc954c78085",
-  "lead": 1791.1,
-  "car0": [
-   -41.08,
-   -1702.74
-  ],
-  "cover": {
-   "dmg": 0.24,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "encarnacion/lm/cs": {
-  "digest": "99ee0c2ea0984b01b50729be",
-  "lead": 1748.8,
-  "car0": [
-   -65.81,
-   -1668.59
-  ],
-  "cover": {
-   "dmg": 0.23,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "encarnacion/car/cs": {
-  "digest": "2d2f1def5e0823a8262acd71",
-  "lead": 1568.9,
-  "car0": [
-   -166.06,
-   -1519.7
-  ],
-  "cover": {
-   "dmg": 0.51,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
  "portobelo/race/cs": {
   "digest": "18694bab3cc7c1a98f8ee1eb",
   "lead": 2450.4,
@@ -7540,6 +7442,104 @@
   ],
   "cover": {
    "dmg": 0.29,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "encarnacion/race/cs": {
+  "digest": "8e8bd91bb32e598e7fd44e13",
+  "lead": 1869.2,
+  "car0": [
+   1.55,
+   -1767.63
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "encarnacion/demo/cs": {
+  "digest": "cc3664755f965f3cd53d7594",
+  "lead": 1912.3,
+  "car0": [
+   11.17,
+   -1807.36
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "encarnacion/upg/cs": {
+  "digest": "d25cc7b32c5c90f002a7c6a7",
+  "lead": 1872.3,
+  "car0": [
+   2.72,
+   -1770.33
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "encarnacion/crash/cs": {
+  "digest": "4fbfb91b5e33a19ad80cbb89",
+  "lead": 1852.4,
+  "car0": [
+   -6.55,
+   -1752.94
+  ],
+  "cover": {
+   "dmg": 0.3,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "encarnacion/formula/cs": {
+  "digest": "86c289c46b3f2bc954c78085",
+  "lead": 1791.1,
+  "car0": [
+   -41.08,
+   -1702.74
+  ],
+  "cover": {
+   "dmg": 0.24,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "encarnacion/lm/cs": {
+  "digest": "99ee0c2ea0984b01b50729be",
+  "lead": 1748.8,
+  "car0": [
+   -65.81,
+   -1668.59
+  ],
+  "cover": {
+   "dmg": 0.23,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "encarnacion/car/cs": {
+  "digest": "2d2f1def5e0823a8262acd71",
+  "lead": 1568.9,
+  "car0": [
+   -166.06,
+   -1519.7
+  ],
+  "cover": {
+   "dmg": 0.51,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
