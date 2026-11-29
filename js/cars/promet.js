@@ -63,9 +63,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           doorL: { lx: r3((x0 + xB) / 2 / N) }, doorR: { lx: r3((x0 + xB) / 2 / N) }, mirrorL: { lx: r3((xCowl - 0.12) / N) }, mirrorR: { lx: r3((xCowl - 0.12) / N) },
           bumperF: { lx: 0.97, y: r3(ybE + 0.1) }, bumperR: { lx: -0.98, y: r3(ybE + 0.08) } } },
       look: {
+        // (s.hi, s.budgetHi, s.segHi, off by default: Nastavitve · Detajli avtov: Visoki builds the row's x again with K.hi, its own budget, the tyres' segments)
+        ...(s.hi ? { hi: true } : {}), ...(s.budgetHi ? { budgetHi: s.budgetHi } : {}),
         body: { len: L, wid: W, roofY: H, door: [x0, xB], lamps: [[r3(N + 0.007), hlY, hlZ], [r3(T - 0.007), tlY, tlZ]], bumpY: [bumpY, r3(ybE + 0.4 * (s.tailH - 0.1 - ybE))],
           secs, eye: { x: r3(xB + 0.35), y: r3(s.B + 0.16) } },
-        wheels: { style: 'std', spokes: s.spokes, w: r3(0.62 * s.rw), rim: s.rim ? rgb(s.rim) : [0.74, 0.76, 0.79], cap: [0.5, 0.52, 0.55], gap: 0.04 },
+        wheels: { style: 'std', spokes: s.spokes, w: r3(0.62 * s.rw), rim: s.rim ? rgb(s.rim) : [0.74, 0.76, 0.79], cap: [0.5, 0.52, 0.55], gap: 0.04, ...(s.segHi ? { segHi: s.segHi } : {}) },
         build(K) {
           const P = K.paint, BL = K.black, G = K.GLASS, CH = K.chrome, DK = [0.09, 0.09, 0.1];
           const ROOF = s.roof ? K.rgb(s.roof) : P, CLAD = [0.13, 0.135, 0.14], LINE = K.shade(P, 0.42);
@@ -178,7 +180,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(xCowl - 0.25, s.clr + 0.42, 0, 0.3, 0.24, 1.5, 0, DK, null, false, { inner: true, part: 'body' });
           K.engine(a + 0.35, s.clr + 0.18, 0, { l: 0.5, w: 0.62, h: 0.46 });
           // (s.x, off by default: a row's own extras over the standard look, given the derived sizes)
-          if (s.x) s.x(K, { N, T, w, H, a, b, x0, xB, xRD, xCowl, xScr, xRoofR, hd, nh, ybE, ybM, rw: s.rw, B: s.B, P, CLAD, LINE, DK });
+          if (s.x) s.x(K, { N, T, w, H, a, b, x0, xB, xRD, xCowl, xScr, xRoofR, hd, nh, ybE, ybM, rw: s.rw, B: s.B, P, CLAD, LINE, DK, wt, hlY, hlZ, hlW, tlY, tlZ, tailH: s.tailH, hlH: s.hlH, tlH: s.tlH });
         },
       },
     };
@@ -188,7 +190,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // the inner block (it shows once a part is off): the wheel and its column, the console and the lever, the rear door cards, the parcel
   // shelf; in the bay the radiator, the crash beam, the battery
   const xMestni = (K, v) => {
-    const { N, w, x0, xB, xCowl, ybE, rw, P, CLAD, LINE } = v, INT = [0.34, 0.35, 0.37], DASH = [0.22, 0.23, 0.245], TR = [0.16, 0.165, 0.17];
+    const { N, T, H, w, wt, x0, xB, xCowl, xRoofR, hd, ybE, rw, P, CLAD, LINE, hlY, hlZ, hlW, tlY, tlZ } = v, INT = [0.34, 0.35, 0.37], DASH = [0.22, 0.23, 0.245], TR = [0.16, 0.165, 0.17];
     const XA = K.arches[1].x + K.arches[1].half;
     for (const sd of [-1, 1]) {
       const dz = sd < 0 ? '-z' : 'z', z = sd * (w + 0.012);
@@ -201,6 +203,50 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     }
     K.box(N - 0.04, ybE - 0.07, 0, 0.1, 0.05, 2 * (w - 0.24), 0, TR, null, false, { part: 'bumperF' });
     K.rect(-1.52, 0.84, w + 0.008, 0.12, 0.1, K.shade(P, 0.84), { dir: 'z' });
+    // (seen from the chase camera on every one, the Normalni build too) the tailgate's shut lines, its garnish, the third brake lamp,
+    // the rear plate's frame, the front indicators in the bumper's corners, the aerial on the roof's tail
+    const AM = K.rgb(0xff9a1e), RD = K.rgb(0xb8221c), GR = [0.6, 0.62, 0.64], yP = (ybE + v.tailH) / 2, xT = T - 0.005;
+    K.part('body', () => { K.rect(xT, 0.47, 0, 2 * (w - 0.09), 0.01, LINE, { dir: '-x' });
+      for (const sd of [-1, 1]) K.rect(xT, 0.735, sd * (w - 0.09), 0.01, 0.53, LINE, { dir: '-x' }); });
+    K.rect(xT, yP + 0.085, 0, 0.62, 0.045, K.shade(P, 0.74), { dir: '-x', host: 'trunk' });
+    K.rect(-1.709, 1.5, 0, 0.3, 0.024, RD, { dir: '-x', host: 'trunk' });
+    K.rect(T - 0.0045, yP, 0, 0.54, 0.14, GR, { dir: '-x', part: 'plate' });
+    K.part('bumperF', () => { for (const sd of [-1, 1]) K.rect(N + 0.004, ybE + 0.1, sd * (w - 0.17), 0.12, 0.035, AM); });
+    K.part('body', () => { const xa = -1.55, ya = K.topY(xa, 0);
+      K.box(xa, ya - 0.005, 0, 0.07, 0.025, 0.035, 0, GR); K.bar([xa, ya + 0.015, 0], [xa - 0.12, ya + 0.21, 0], 0.005, [0.42, 0.43, 0.45], { n: 3 }); });
+    // (Visoki, K.hi only: the small things a player's car and the showroom's show close up) the vanes in the slot and in the intake, the
+    // lamps' insides (the projectors, the light strips, the reverse and the indicator), the handles' recesses, the bonnet's front and rear
+    // gaps, the washer jets, the wipers' spindles and blades, the plates' bolts, the side windows' seals; inside the binnacle, the vents,
+    // the rear-view mirror, the handbrake
+    if (K.hi) {
+      const VN = [0.36, 0.37, 0.39], CH = K.chrome, BL = K.black;
+      const gw = 2 * (hlZ - hlW / 2) - 0.06;
+      for (let i = 0; i < 9; i++) K.rect(N + 0.005, hlY + 0.01, -gw / 2 + gw * (i + 0.5) / 9, 0.01, 0.026, VN);
+      K.part('bumperF', () => { const iw = w * 0.55; for (let i = 0; i < 7; i++) K.rect(N + 0.003, ybE + 0.07, -iw / 2 + iw * (i + 0.5) / 7, 0.008, 0.05, VN);
+        for (const zb of [-0.2, 0.2]) K.rect(N + 0.006, ybE + 0.2, zb, 0.012, 0.012, GR); });
+      for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR', zh = sd * (hlZ + hlW * 0.18);
+        K.cyl([N + 0.004, hlY + 0.01, zh], [N + 0.013, hlY + 0.01, zh], 0.04, CH, { n: 8, capA: null, host: hp });
+        K.rect(N + 0.012, hlY - v.hlH / 2 + 0.018, sd * hlZ, hlW * 0.8, 0.012, AM, { host: hp });
+        K.rect(T - 0.034, tlY - 0.05, sd * (tlZ - 0.1), 0.1, 0.05, [0.92, 0.93, 0.94], { dir: '-x', host: tp });
+        K.rect(T - 0.034, tlY + 0.05, sd * (tlZ - 0.1), 0.1, 0.04, AM, { dir: '-x', host: tp });
+        const dz = sd < 0 ? '-z' : 'z';
+        K.rect(xB + 0.24, v.B - 0.1, sd * (w + 0.005), 0.2, 0.055, K.shade(P, 0.62), { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
+        K.rect(v.xRD + 0.22, v.B - 0.1, sd * (w + 0.005), 0.2, 0.055, K.shade(P, 0.62), { dir: dz, host: sd < 0 ? 'quarterL' : 'quarterR' });
+        K.part('body', () => K.bar([xRoofR + 0.12, H - 0.1, sd * (wt + 0.005)], [v.xScr - 0.04, H - 0.09, sd * (wt + 0.025)], 0.007, BL, { n: 3 }));
+        K.part('hood', () => { const zj = sd * 0.25, xj = xCowl + 0.1; K.box(xj, K.topY(xj, zj), zj, 0.03, 0.012, 0.02, 0, VN); });
+      }
+      K.part('hood', () => { for (const xh of [xCowl + 0.04, N - 0.12]) K.bar([xh, K.topY(xh, -(w - 0.15)) + 0.003, -(w - 0.15)], [xh, K.topY(xh, w - 0.15) + 0.003, w - 0.15], 0.004, LINE, { n: 3 }); });
+      K.part('wiperFront', () => { for (const z of [-0.36, 0.2]) {
+        K.cyl([xCowl - 0.02, hd + 0.005, z - 0.26], [xCowl - 0.02, hd + 0.04, z - 0.26], 0.014, BL, { n: 6, capA: null });
+        K.bar([xCowl - 0.03, hd + 0.035, z - 0.2], [xCowl - 0.075, hd + 0.06, z + 0.27], 0.006, VN, { n: 3 }); } });
+      K.part('plate', () => { for (const zb of [-0.2, 0.2]) K.rect(T - 0.008, yP + 0.035, zb, 0.012, 0.012, GR, { dir: '-x' }); });
+      K.part('body', () => K.inner(() => {
+        K.box(0.6, 0.84, -0.37, 0.14, 0.07, 0.32, 0, DASH);
+        for (const z of [-0.62, -0.08, 0.08, 0.62]) K.box(0.55, 0.78, z, 0.03, 0.05, 0.09, 0, [0.4, 0.41, 0.43]);
+        K.box(v.xScr - 0.12, H - 0.2, 0, 0.03, 0.06, 0.2, 0, DASH);
+        K.cyl([-0.05, 0.42, 0.12], [0.12, 0.5, 0.12], 0.018, DASH, { n: 5 });
+      }));
+    }
     K.part('body', () => K.inner(() => {
       K.cyl([0.4, 0.8, -0.37], [0.43, 0.83, -0.37], 0.17, DASH, { n: 10 });
       K.cyl([0.43, 0.81, -0.37], [0.76, 0.7, -0.37], 0.025, DASH, { n: 5, capA: null, capB: null });
@@ -213,7 +259,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     }));
   };
   const C = [
-    ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, x: xMestni, snd: 'i3', kw: 51, mass: 950 }],
+    ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, x: xMestni, hi: 1, segHi: 32, snd: 'i3', kw: 51, mass: 950 }],
     ['pobli', 'OBLI', 'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.', { paint: 0xd23a2a, L: 3.95, W: 1.74, H: 1.44, wb: 2.5, cowl: 1.0, ws: 0.85, rr: 0.45, rc: 0.1, hlIn: 0.5, grille: 'slot', intake: 'side', B: 0.95, spokes: 6, snd: 'i3', kw: 70, mass: 1150 }],
     ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x9a9da3, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
     ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
