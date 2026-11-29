@@ -551,5 +551,12 @@
   "kverts": 338,
   "maxKverts": 352,
   "jsMs": 1.34
+ },
+ "minas": {
+  "calls": 80,
+  "maxCalls": 88,
+  "kverts": 310,
+  "maxKverts": 444,
+  "jsMs": 0.21
  }
 }
