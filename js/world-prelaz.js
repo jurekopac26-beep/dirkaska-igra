@@ -1317,12 +1317,14 @@
     if (L.sheep) {
       const RF = rng(L.seed + 91), sh = new IChunks(plSheepGeo(), pMat, 96);
       for (const f of [0.18, 0.55, 0.82]) {
-        for (let tries = 0; tries < 30; tries++) { const s = sStart + f * (sFin - sStart) + (RF() - 0.5) * 200, side = RF() < 0.5 ? -1 : 1, [cx, cz] = onSide(s, side, 25 + RF() * 60);
+        for (let tries = 0; tries < 30; tries++) { const s = sStart + f * (sFin - sStart) + (RF() - 0.5) * 200, side = RF() < 0.5 ? -1 : 1, ex = 25 + RF() * 60, [cx, cz, ci] = onSide(s, side, ex);
           if (excluded(cx, cz) || inLake(cx, cz) || vrLC(cx, cz) !== 0 || caSlope(cx, cz) > 0.5) continue;
           const n = 14 + Math.floor(RF() * 14); let placed = 0;
           for (let k = 0; k < n * 3 && placed < n; k++) { const x = cx + (RF() - 0.5) * 40, z = cz + (RF() - 0.5) * 40, nn = vrNear(x, z); if ((nn.i >= 0 && nn.dd < 4) || excluded(x, z) || inLake(x, z) || caSlope(x, z) > 0.6) continue;
             sh.add(x, caGround(x, z), z, RF() * TAU, 0.9 + RF() * 0.25, 0.9 + RF() * 0.2, [1, 1, 1]); placed++; nSheep++; }
-          person(cx + 6, cz - 4, RF() * TAU, [0.32, 0.26, 0.2]); exclPush(cx, cz, 24); break; }
+          person(cx + 6, cz - 4, RF() * TAU, [0.32, 0.26, 0.2]); exclPush(cx, cz, 24);
+          (out.flocks || (out.flocks = [])).push([Math.round(s - sStart), side, Math.round((side > 0 ? T.br[ci] : T.bl[ci]) + ex), placed]);   // (for their sound, js/sfx-okolje.js FLOCKS: metres after the start, the side, the middle's metres off the road's centre, how many)
+          break; }
       }
       sh.addTo(root, true);
     }
