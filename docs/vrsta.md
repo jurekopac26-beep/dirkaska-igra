@@ -136,7 +136,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 
 | # | Pull request | Kaj | Račun | Stanje |
 |---|---|---|---|---|
-| 10.0 | #1312 | Gneča, korak 4: odziv avta v dirki z več avti (vsebuje #1176 in #1180) | jure.kopac26 (prevzeto od partyslo 29. 11.) | **na začetek vrste (Matej 29. 11.): #1312 → #1303 → #1313**; osnutek, »Ready for review« ob mestu med prvima dvema. Svež `main` `c913f90`, `test:related` 66/67 (padel samo znani občasni `browser/atmos`, posebej ponovljen zelen), `stamp --check` zelen. |
 | 10.1 | #1069 | Grafika: zmogljivost v gneči 100 avtov (dim 15 m, test gneče) | jure.kopac26 | **prva prednost (Matej 27. 11., #1161)**: gneča; osnutek, »Ready for review« ob mestu med prvima dvema; pred združitvijo svež `main`, `test:related`. |
 | 10.2 | #1119 | Zatikanje na startu: testi in meritve | partyslo | **druga prednost (Matej 27. 11., #1161)**; osnutek, »Ready for review« ob mestu med prvima dvema; pred združitvijo svež `main`, `test:related`. |
 | 10.3 | #1093 | Nova proga Kudowa-Zdrój, Poljska (`proga/kudowa`; odločitev uporabnika 26. 11. ob 11.03: po #1069 in #1119) | partyslo | osnutek; »Ready for review« ob mestu med prvima dvema; pred združitvijo spoji svež `main`, `test:related`, `stamp --check`. |
