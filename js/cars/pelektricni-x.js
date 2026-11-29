@@ -12,7 +12,7 @@
   const [x0, xB] = B.door, [hlX, hlY, hlZ] = B.lamps[0], [tlX, tlY, tlZ] = B.lamps[1];
   const clr = 0.22, ybE = clr + 0.1, a = def.phys.a, b = def.phys.b;
   const xCowl = N - 1.0, xScr = xCowl - 0.78, xRoofR = T + 0.7, wt = w - 0.33;
-  def.look.budget = Object.assign({}, def.look.budget, { inner: 1000 });   // (the cabin and the crash structure: KOLIBRI's is 1400)
+  def.look.hi = true;   // (Nastavitve · Detajli avtov: Visoki: the small details in if (K.hi) at the end; the big vehicles' budget 2400 / 1200)
   def.look.build = function (K) {
     const P = K.paint, G = K.GLASS, DK = [0.09, 0.09, 0.1];
     const SMOKE = [0.1, 0.105, 0.115], SMR = [0.22, 0.05, 0.05], ALU = [0.55, 0.57, 0.6], TRIM = [0.2, 0.205, 0.215];
@@ -69,5 +69,39 @@
       K.rect((x0 + xB) / 2, 0.78, z, 0.95, 0.34, [0.4, 0.4, 0.41], Object.assign({ dir }, oo));
       K.rect((x0 + xB) / 2 + 0.05, 0.86, z - sd * 0.002, 0.7, 0.02, [0.62, 0.78, 0.8], Object.assign({ dir }, oo));
       K.box((x0 + xB) / 2 - 0.05, 0.7, z - sd * 0.03, 0.5, 0.04, 0.06, 0, TRIM, TRIM, true, oo); }
+    // the shut lines: the bonnet's sides over the wings, the hatch under the tail lamps; the flush handles' slits; the amber indicators
+    const LINE = K.shade(P, 0.42), AMB = [1, 0.6, 0.12], strip = (xa, xb, z, wd, lift, col, n, o) => { for (let i = 0; i < n; i++) {
+      const u = xa + (xb - xa) * i / n, v = xa + (xb - xa) * (i + 1) / n, y = (x, zz) => K.topY(x, zz) + lift;
+      K.face([[u, y(u, z - wd), z - wd], [u, y(u, z + wd), z + wd], [v, y(v, z + wd), z + wd], [v, y(v, z - wd), z - wd]], col, o); } };
+    for (const sd of [-1, 1]) strip(xCowl + 0.04, N - 0.12, sd * (w - 0.16), 0.006, 0.004, LINE, 4);
+    K.rect(T - 0.0045, tlY - 0.12, 0, 2 * (w - 0.16), 0.008, LINE, { dir: '-x' });
+    for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR';
+      K.rect(xB + 0.24, 0.928, sd * (w + 0.011), 0.14, 0.007, DK, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
+      K.rect(N + 0.0075, hlY - 0.022, sd * (hlZ + 0.15), 0.09, 0.02, AMB, { part: hp });
+      K.rect(T - 0.0095, tlY - 0.035, sd * (tlZ + 0.1), 0.1, 0.022, AMB, { dir: '-x', part: tp }); }
+    // the shark-fin aerial behind the glass roof
+    { const xf = xRoofR + 0.06, yf = K.topY(xf, 0) - 0.01;
+      K.plate([[xf - 0.09, yf, 0], [xf + 0.07, yf, 0], [xf - 0.05, yf + 0.075, 0], [xf - 0.08, yf + 0.07, 0]], 0.045, [0.5, 0.52, 0.55]); }
+    if (K.hi) {   // (Visoki: the lamps' insides, the glass roof's frame, the plate's screws, the parking sensors, the cabin's small things)
+      for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR';
+        for (let k = -1; k <= 1; k++) K.rect(N + 0.009, hlY + 0.008, sd * (hlZ + k * 0.1 - 0.02), 0.06, 0.028, [0.93, 0.96, 1], { part: hp });
+        K.rect(N + 0.0085, hlY + 0.03, sd * hlZ, 0.36, 0.008, [0.8, 0.86, 0.92], { part: hp });
+        for (const dy of [0.02, -0.005]) K.rect(T - 0.011, tlY + dy, sd * tlZ, 0.3, 0.012, [1, 0.22, 0.16], { dir: '-x', part: tp });
+        for (const zz of [0.18, 0.62]) K.rect(N + 0.002, ybE + 0.22, sd * zz, 0.026, 0.026, K.shade(P, 0.75), { part: 'bumperF' });
+        for (const zz of [0.2, 0.6]) K.rect(T - 0.003, ybE + 0.12, sd * zz, 0.026, 0.026, K.shade(P, 0.75), { dir: '-x', part: 'bumperR' }); }
+      for (const zz of [-0.19, 0.19]) K.rect(N + 0.0065, ybE + 0.2, zz, 0.014, 0.014, [0.6, 0.62, 0.65], { part: 'bumperF' });
+      K.rect(N + 0.002, ybE + 0.31, 0, 0.05, 0.03, DK, { part: 'bumperF' });   // (the front camera)
+      const gx0 = xRoofR + 0.16, gx1 = xScr - 0.06, gz = wt - 0.13;
+      for (const sd of [-1, 1]) strip(gx0 - 0.02, gx1 + 0.02, sd * (gz + 0.015), 0.016, 0.012, DK, 5);
+      for (const xe of [gx0 - 0.005, gx1 + 0.005]) { const y = (zz) => K.topY(xe, zz) + 0.012;
+        K.face([[xe - 0.015, y(-gz), -gz], [xe - 0.015, y(gz), gz], [xe + 0.015, y(gz), gz], [xe + 0.015, y(-gz), -gz]], DK); }
+      // the cabin: the rear-view mirror, the sun visors, the seat belts, the pedals
+      const yh = K.topY(xScr + 0.05, 0) - 0.06;
+      K.box(xScr + 0.02, yh - 0.04, 0, 0.03, 0.055, 0.2, 0, DK, null, false, IN);
+      K.bar([xScr + 0.03, yh + 0.02, 0], [xScr + 0.03, yh - 0.01, 0], 0.008, DK, { n: 3, inner: true, part: 'body' });
+      for (const sd of [-1, 1]) K.plate([[xScr + 0.02, yh, sd * 0.12], [xScr + 0.02, yh, sd * 0.5], [xScr - 0.18, yh - 0.01, sd * 0.5], [xScr - 0.18, yh - 0.01, sd * 0.12]], 0.012, [0.55, 0.55, 0.53], IN);
+      for (const sd of [-1, 1]) K.bar([x0 - 0.15, 1.2, sd * (w - 0.12)], [x0 - 0.55, 0.62, sd * 0.12], 0.012, [0.3, 0.32, 0.36], { n: 3, inner: true, part: 'body' });
+      for (const zz of [-0.45, -0.3]) K.box(xCowl - 0.15, clr + 0.12, zz, 0.05, 0.1, 0.06, 0, [0.4, 0.41, 0.43], null, true, IN);
+    }
   };
 })();
