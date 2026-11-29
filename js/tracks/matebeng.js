@@ -1,7 +1,7 @@
 /* Track definition 'matebeng'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Matebeng, Lesoto: the stony track over the Matebeng Pass in the Maloti Mountains of eastern Lesotho (docs/proge/matebeng.md): from the ford
+  // Matebeng, Lesoto: the stony track over the Matebeng Pass in the Maloti Mountains of eastern Lesotho (docs/proge/matebeng.md): from the river crossing
   // of the Matebeng (~2780 m) up the western hairpins to the saddle Lekhalo la Matebeng (~2960 m: a lattice mast, two rows of solar panels, a
   // hut in a fence, a bare rock), then down the eastern hairpins along the drop to ~2725 m: 4.80 km of racing. The drop on the valley side: a
   // guardrail and the track's wall keep every car on the road (falling over the edge is Killar's alone; the user's choice of 29. 11. 2026). They
@@ -20,7 +20,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['sheep', 'goatW', 'horse'], t: [], open: true },   // the herds of the Maloti: sheep, goats and the Basotho ponies (no herders' huts within 60 m in OSM but the saddle's)
     id: 'matebeng', name: 'Matebeng, Lesoto', theme: 'matebeng', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: "Kamnita makadamska cesta čez prelaz Matebeng v gorovju Maloti na vzhodu Lesota: od brodu Matebenga na 2.780 m po serpentinah travnatega pobočja na sedlo Lekhalo la Matebeng (2.960 m) z oddajnikom in sončnimi celicami, nato po vzhodnih serpentinah ob prepadu navzdol do 2.725 m. Vozi se po levi. Gore brez dreves, šopi trave, bazaltne skale, ovce, koze in poniji. Dirka s tekmeci, vožnja na čas, dvoboj v prometu ali beg pred policijo.",
-    en: { name: 'Matebeng, Lesotho', desc: "The stony gravel road over the Matebeng Pass in the Maloti Mountains of eastern Lesotho: from the Matebeng ford at 2,780 m up the hairpins of the grass slope to the Matebeng Saddle (2,960 m) with its mast and solar panels, then down the eastern hairpins along the drop to 2,725 m. Drive on the left. Treeless mountains, tussock grass, basalt rocks, sheep, goats and ponies. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the valley' },
+    en: { name: 'Matebeng, Lesotho', desc: "The stony gravel road over the Matebeng Pass in the Maloti Mountains of eastern Lesotho: from the Matebeng river crossing at 2,780 m up the hairpins of the grass slope to the Matebeng Saddle (2,960 m) with its mast and solar panels, then down the eastern hairpins along the drop to 2,725 m. Drive on the left. Treeless mountains, tussock grass, basalt rocks, sheep, goats and ponies. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the valley' },
     realKm: 4.80, alt: [2779, 2726],
     maxRivals: 80,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~180 m of road past the line
     start: [113.2, -5.6], finish: [1073.5, 607.4], cps: [[301.0, -133.2], [565.2, 202.3], [1016.1, 108.5], [1115.6, 292.9]],
@@ -36,19 +36,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#1d4f91', text: '#ffffff' }, escTo: 'V dolino',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
-      {"n": "Brod Matebenga", "d": 0, "say": ["Out of the ford and up the stones!", "Through the water and away up the pass!"]},
+      {"n": "Brod Matebenga", "d": 0, "say": ["Out of the water and up the stones!", "Through the water and away up the pass!"]},
       {"n": "Zahodni serpentini", "d": 560, "say": ["The western hairpins, tight and stony!", "Hairpin after hairpin, up the grass slope!"]},
       {"n": "Lekhalo la Matebeng", "d": 1926, "say": ["Over the saddle at nearly three thousand metres!", "The mast and the panels on the saddle, the top of the pass!"]},
       {"n": "Vzhodni serpentini", "d": 2980, "say": ["Down the eastern hairpins, the drop on the outside!", "The valley a long way below, keep it on the stones!"]},
     ],
     // the commentator's own lines on this road
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, a stony track at nearly three thousand metres and a drop on the outside, and you start {grid}.", "Here we are at the ford of the Matebeng. Up to the saddle and down the hairpins, and you line up {grid}."],
-      goPass: ["And away they go out of the ford!", "And they're off! Up the stones!", "The race is on! Next stop, the saddle!"],
-      introPassTT: ["Welcome to {track}! Just you, the stones and the clock.", "Here we are at the ford. {cps} checkpoints over the pass."],
+      introPass: ["Welcome to {track}! {cars} cars, a stony track at nearly three thousand metres and a drop on the outside, and you start {grid}.", "Here we are at the Matebeng river crossing. Up to the saddle and down the hairpins, and you line up {grid}."],
+      goPass: ["And away they go out of the water!", "And they're off! Up the stones!", "The race is on! Next stop, the saddle!"],
+      introPassTT: ["Welcome to {track}! Just you, the stones and the clock.", "Here we are at the river crossing. {cps} checkpoints over the pass."],
       goPassTT: ["Green light! The clock is running!", "Go! Up the hairpins to the saddle!"],
       introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first down into the valley wins!", "Here we are on the Matebeng Pass. A duel with {rival} past the pick-ups. Keep left!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get over the pass without getting caught!", "Here we are at the ford, and the lights are already flashing. Do not stop!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get over the pass without getting caught!", "Here we are at the river crossing, and the lights are already flashing. Do not stop!"],
       escaped: ["You made it over the pass! The police will have to wait for another day!", "Escaped! Over the saddle and away!"],
       summitRecord: ["At the finish! A new personal best, {time}!", "Record run! {time} over the pass!"],
       summitEven: ["At the finish in {time}. That is your record to the thousandth!", "{time}, dead level with your best!"],
