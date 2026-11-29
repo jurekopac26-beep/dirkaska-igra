@@ -75,18 +75,18 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the handles, the side repeaters, the fuel flap (Visoki: the handles' recesses, the side markers, the aerial)
     for (const sd of [-1, 1]) {
       const dz = sd < 0 ? '-z' : 'z';
-      K.rect(r3(a - 0.1), 0.98, sd * (w + 0.012), 0.07, 0.03, AMB, { dir: dz, host: sd < 0 ? 'fenderL' : 'fenderR' });
+      K.rect(r3(a - 0.1), 0.98, sd * (w + 0.012), 0.07, 0.03, AMB, { dir: dz, host: 'body' });
       if (!K.hi) continue;
-      for (const [hx, hp] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, sd < 0 ? 'quarterL' : 'quarterR']]) {
+      for (const [hx, hp] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, 'body']]) {
         K.rect(hx, B - 0.1, sd * (w + 0.004), 0.2, 0.06, DK, { dir: dz, host: hp });
         K.rect(hx, B - 0.1, sd * (w + 0.008), 0.16, 0.03, CLAD, { dir: dz, host: hp }); }
-      K.rect(r3(N - 0.12), 0.8, sd * (w + 0.002), 0.06, 0.03, AMB, { dir: dz, host: sd < 0 ? 'fenderL' : 'fenderR' });
-      K.rect(r3(T + 0.12), 0.8, sd * (w - 0.02), 0.06, 0.03, RED, { dir: dz, host: sd < 0 ? 'quarterL' : 'quarterR' });
+      K.rect(r3(N - 0.12), 0.8, sd * (w + 0.002), 0.06, 0.03, AMB, { dir: dz, host: 'body' });
+      K.rect(r3(T + 0.12), 0.8, sd * (w - 0.02), 0.06, 0.03, RED, { dir: dz, host: 'body' });
     }
     if (K.hi) {
-      K.rect(-1.62, 0.98, w + 0.01, 0.14, 0.14, K.shade(P, 0.86), { dir: 'z', host: 'quarterR' });
-      K.cyl([r3(N - 0.3), hd - 0.01, -(w - 0.04)], [r3(N - 0.3), hd + 0.02, -(w - 0.04)], 0.02, CLAD, { n: 6, host: 'fenderL' });
-      K.bar([r3(N - 0.3), hd + 0.02, -(w - 0.04)], [r3(N - 0.36), hd + 0.78, -(w - 0.04)], 0.004, CLAD, { n: 3, host: 'fenderL' });
+      K.rect(-1.62, 0.98, w + 0.01, 0.14, 0.14, K.shade(P, 0.86), { dir: 'z', host: 'body' });
+      K.cyl([r3(N - 0.3), hd - 0.01, -(w - 0.04)], [r3(N - 0.3), hd + 0.02, -(w - 0.04)], 0.02, CLAD, { n: 6, host: 'body' });
+      K.bar([r3(N - 0.3), hd + 0.02, -(w - 0.04)], [r3(N - 0.36), hd + 0.78, -(w - 0.04)], 0.004, CLAD, { n: 3, host: 'body' });
     }
     // the roof rack: two rails on feet, three bars across
     for (const sd of [-1, 1]) { const z = sd * 0.56;
@@ -167,7 +167,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const sd of [-1, 1]) { const dz = sd < 0 ? 'z' : '-z';
       K.rect((x0 + xB) / 2, 0.82, sd * (w - 0.07), x0 - xB - 0.12, 0.42, CARD, { dir: dz, part: sd < 0 ? 'doorL' : 'doorR', inner: true });
       K.rect((x0 + xB) / 2 + 0.1, 0.9, sd * (w - 0.08), 0.3, 0.05, CAB, { dir: dz, part: sd < 0 ? 'doorL' : 'doorR', inner: true });
-      K.rect((xB + xRD) / 2, 0.82, sd * (w - 0.07), xB - xRD - 0.12, 0.42, CARD, { dir: dz, part: sd < 0 ? 'quarterL' : 'quarterR', inner: true }); }
+      K.rect((xB + xRD) / 2, 0.82, sd * (w - 0.07), xB - xRD - 0.12, 0.42, CARD, { dir: dz, part: 'body', inner: true }); }
     // inside: the seats, the dashboard, the wheel and its binnacle, the console with the gear and the transfer levers, the cargo floor
     for (const sd of [-1, 1]) K.seat(xB + 0.36, clr + 0.32, sd * 0.38, { w: 0.5, back: 0.72 });
     K.seat(xB - 0.52, clr + 0.3, 0, { w: 1.3, back: 0.64 });
