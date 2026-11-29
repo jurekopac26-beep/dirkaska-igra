@@ -551,5 +551,12 @@
   "kverts": 338,
   "maxKverts": 352,
   "jsMs": 1.34
+ },
+ "gako": {
+  "calls": 89,
+  "maxCalls": 98,
+  "kverts": 362,
+  "maxKverts": 431,
+  "jsMs": 1.29
  }
 }

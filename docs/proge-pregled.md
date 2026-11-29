@@ -33,6 +33,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Džebel Hafit, Združeni arabski emirati | `hafit` | odprta cesta | 4,8 km | 692 | 30 % | 11 | +394 m |
 | Chamarel, Mavricij | `chamarel` | odprta cesta | 5,0 km | 675 | 39 % | 3 | +339 m |
 | Bâlea, Romunija | `balea` | odprta cesta | 3,5 km | 673 | 38 % | 4 | +232 m |
+| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
@@ -43,7 +44,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Los Caracoles, Čile | `caracoles` | odprta cesta | 10,8 km | 556 | 55 % | 26 | +666 m |
 | Pikes Peak, ZDA | `pikes` | kronometer | 6,1 km | 552 | 54 % | 11 | +439 m |
 | Ngorongoro, Tanzanija | `ngorongoro` | odprta cesta | 3,0 km | 532 | 43 % | 1 | −351 m |
-| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Furka, Švica | `furka` | odprta cesta | 5,0 km | 519 | 45 % | 7 | +371 m |
 | Katu-Jaryk, Rusija | `katu` | kronometer | 4,7 km | 509 | 53 % | 7 | −560 m |
 | Crystal Palace, Anglija | `cpalace` | krog | 3,2 km | 506 | 43 % | 1 | 26 m razpona |
@@ -66,6 +66,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
 | Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 335 | 69 % | 0 | −16 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 1,5 km | 335 | 66 % | 0 | −3 m |
+| Gako, Ruanda | `gako` | odprta cesta | 3,7 km | 315 | 61 % | 0 | +82 m |
 | Sepang, Malezija | `sepang` | krog | 5,5 km | 304 | 63 % | 4 | 21 m razpona |
 | Pembrey, Wales | `pembrey` | krog | 2,3 km | 297 | 64 % | 1 | ravno |
 | Lombok, Indonezija | `lombok` | krog | 4,3 km | 297 | 62 % | 1 | ravno |
@@ -87,7 +88,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
 | Luanda, Angola | `luanda` | odprta cesta | 3,5 km | 119 | 85 % | 0 | +0 m |
-| Longyearbyen, Norveška | `longyearbyen` | odprta cesta | 4,3 km | 60 | 92 % | 0 | +112 m |
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
 
@@ -147,6 +147,7 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Luanda, Angola** (`luanda`, asfalt): Mestne ulice in obalna cesta, 9,6–12 m široke; Betonske ločilne ograje ob robovih (nevidna ograja prepreči izlet); Hiše in bloki v pastelnih barvah z ravnimi strehami in parapeti; Palme, drevesa z okroglimi krošnjami in baobabi na suhih rdečih tleh; Stara trdnjava na griču (obzidje z bastijoni, model iz Blenderja) ~51 m od ceste pri polovici dirke; Skale, pesek in morje zaliva ob obalni cesti; Stranske ulice in poti po OSM (širine po številu pasov, asfalt in tlakovci)
 - **Mombasa, Kenija** (`mombasa`, asfalt): Mestne ulice in obalna cesta na otoku, 8,8–12 m široke, vožnja po levi; Ločilne ograje ob robovih (nevidna ograja prepreči izlet); Hiše in bloki s svetlimi stenami in ravnimi strehami; Palme in drevesa na rdečkastih tleh; Stara trdnjava (poševno obzidje z bastijoni, model iz Blenderja) tik ob cesti pri tretjini dirke; Obala in kanal Likoni ob obalni cesti
 - **Isalo, Madagaskar** (`isalo`, asfalt): Cesta RN7 čez travnato planoto, 10 m široka; Nizek zemeljski nasip ob robovih (nevidna ograja prepreči izlet); Zlata trava, rdeča prst, pahljačaste palme in drevesa z okroglimi krošnjami; Skale iz peščenjaka na pobočjih; Skala Kraljica Isala (model iz Blenderja) ~30 m levo od ceste v drugi polovici dirke; Beli količki ob robu
+- **Gako, Ruanda** (`gako`, makadam): Makadam iz rdeče zemlje, 9 m širok, brez robnikov; Nizek nasip iz rdeče zemlje ob robovih (nevidna ograja prepreči izlet), bele stene z lovilno ograjo pri startu in cilju; Krpe njiv, šopi banan ob dveh domačijah, dežnikasta drevesa, evkalipti in grmovje; Rešetkasti stebri daljnovoda 110 kV čez cesto; Jezero Rumira desno od ceste v prvi polovici; Zemeljske poti, ki se priključijo cesti
 - **Portobelo, Panama** (`portobelo`, asfalt): Obalna cesta in ulica starega mesta, 9,4–10 m široki; Betonske ograje ob robovih (nevidna ograja prepreči izlet); Pisane hiše z nizkimi strehami iz valovite pločevine; Palme, temne krošnje deževnega gozda in visoka drevesa; Stara obalna trdnjava iz koralnega kamna (obzidje baterije s stražarnicami, model iz Blenderja) 40–60 m od ceste pri 55–64 % dirke, na terasi z jaso do ceste; Temne skale in morje zaliva
 - **Los Caracoles, Čile** (`caracoles`, asfalt): 29 ovinkov: pred vsakim bela tabla s številko, zunaj rumene table s puščicami; Dvojna rumena črta, jeklene ograje (kjer teren pada, zunaj ovinkov), betonski podporni zidovi; Dve betonski galeriji proti plazovom (276 m in 267 m) pri 22. ovinku; Melišče in skale; ob cesti drobno kamenje, šopi rumene trave, nizko grmičevje, balvani; Portillo: hotel ob jezeru, koče in žičnice (ena prečka cesto); opuščena železnica z mostovi; Trije kondorji nad cesto; v načinu Promet tovornjaki, avtobusi, motoristi, kolesarji. Dlje: Strme stene s plastmi kamnine; sneg od ~2.700 m na senčnih pobočjih.
 - **Marrakesh, Maroko** (`marrakesh`, asfalt): Betonski bloki z lovilno ograjo ob vsem krogu, gume na izletnih površinah; Robniki, pločniki, zebre, sredinski otoki, črte in puščice; maroški semaforji v križiščih; Svetilke s fenjerji, rdeče-beli stebrički, koši, hidranti, omarice, nadstreški postaj: vse podirljivo; Stavbe v rožnatem in okrastem ometu: obokana okna, arkade, polkni, ravne strehe; Zid vrtov Agdal iz nabite zemlje (7 m); palme, oljke, pomarančevci, rdeča zemlja, vrtovi; Brv čez progo, krožišče z vodnjakom, stojnice, tribune s streho; šotori in tovornjaki ekip. Dlje: Visoki Atlas na obzorju, pozimi zasnežen (Toubkal 68 km južno).

@@ -3798,5 +3798,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "611306c6a2da92247466632a"
+ },
+ "gako/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 110.97,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "de8aec7d64fed7ef05426762"
+ },
+ "gako/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 137.24,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1c6e84d143bb049c0b53a607"
+ },
+ "gako/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 111.66,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3dc169500c59bb369fae4cc1"
+ },
+ "gako/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 112.53,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ce03bb0773cc660a861dae8f"
+ },
+ "gako/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 111.27,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d820c5a4eb7917faaad21d92"
  }
 }
