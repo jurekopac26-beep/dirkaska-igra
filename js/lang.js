@@ -607,6 +607,7 @@
     'Električni fastback z dvema motorjema za drift: steklena streha, svetlobna pasova.': 'An electric fastback with two motors, made for drifting: a glass roof, two light bars.',
     'Terenski poltovornjak na šestih gnanih kolesih: snorkel, svetlobni pas, dolg keson.': 'An off-road pickup on six driven wheels: a snorkel, a light bar, a long bed.',
     'Izvenserijski velik terenec 4x4 s trdo streho, vitlom in rezervnim kolesom zadaj.': 'A one-off big 4x4 with a hardtop, a winch and a spare wheel on the back.',
+    'Lahek športni kupe z zadnjim pogonom: dolg pokrov, kratek rep, okrogle luči.': 'A light rear-drive sports coupe: a long bonnet, a short tail and round lamps.',
     'Pošastni tovornjak: lupina poltovornjaka na cevni šasiji in ogromna kolesa.': 'A monster truck: a pickup body on a tube chassis and huge wheels.',
     'Lahek trivratni hatchback z velikimi mandljastimi žarometi, živahen v ovinkih.': 'A light three-door hatchback with big almond-shaped headlamps, lively in the corners.',
     'Kabriolet družine LEV: kovinska streha zložena v prtljažnik, dva sedeža in roll bar.': 'The LEV family\u2019s convertible: a metal roof folded into the boot, two seats and a roll bar.',
