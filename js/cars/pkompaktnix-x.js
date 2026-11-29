@@ -38,7 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the side strips over the cladding: the front doors', the rear doors' (the rear doors are the quarters' here)
     for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z';
       K.rect((x0 + xB) / 2, 0.445, sd * (w + 0.01), (x0 - xB) - 0.1, 0.022, SIL, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
-      K.rect((xB + xRD) / 2, 0.445, sd * (w + 0.01), (xB - xRD) - 0.1, 0.022, SIL, { dir: dz, host: sd < 0 ? 'quarterL' : 'quarterR' }); }
+      K.rect((xB + xRD) / 2, 0.445, sd * (w + 0.01), (xB - xRD) - 0.1, 0.022, SIL, { dir: dz, host: 'body' }); }
     // the fin aerial at the roof's rear
     const xa = xRoofR + 0.2; K.box(xa, K.topY(xa, 0) - 0.01, 0, 0.15, 0.06, 0.045, 0, K.rgb(0x7b8087), null, true);
     // inside (the inner block of the body): the crash beam and the radiator behind the nose, the wheel, the binnacle, the console
@@ -80,14 +80,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const sd of [-1, 1]) K.rect(T - 0.007, yP + 0.075, sd * 0.12, 0.05, 0.012, WHITE, { dir: '-x', part: 'trunk' });
     K.part('bumperR', () => { for (const z of [-0.62, -0.22, 0.22, 0.62]) K.rect(T - 0.012, 0.5, z, 0.03, 0.03, K.shade(SIL, 0.8), { dir: '-x' }); });
     // the fuel flap's shut lines on the right quarter, over the rear arch
-    { const xf = -1.62, yf = 0.9, a = 0.08, b = 0.07, z = w + 0.012, o = { dir: 'z', host: 'quarterR' };
+    { const xf = -1.62, yf = 0.9, a = 0.08, b = 0.07, z = w + 0.012, o = { dir: 'z', host: 'body' };
       K.rect(xf, yf + b, z, 2 * a, 0.006, TRIM, o); K.rect(xf, yf - b, z, 2 * a, 0.006, TRIM, o);
       K.rect(xf - a, yf, z, 0.006, 2 * b, TRIM, o); K.rect(xf + a, yf, z, 0.006, 2 * b, TRIM, o); }
     // the roof rails' end caps
     for (const sd of [-1, 1]) for (const x of [xRoofR + 0.06, xScr - 0.08]) K.box(x, H - 0.075, sd * (wt - 0.07), 0.05, 0.035, 0.04, 0, TRIM, null, true);
     // inside (Visoki): the doors' cards, the pedals, the dash's vents and screen
     for (const sd of [-1, 1]) { const dir = sd < 0 ? 'z' : '-z', z = sd * (w - 0.07);
-      for (const [xc, len, host] of [[(x0 + xB) / 2, x0 - xB - 0.12, sd < 0 ? 'doorL' : 'doorR'], [(xB + xRD) / 2, xB - xRD - 0.12, sd < 0 ? 'quarterL' : 'quarterR']]) {
+      for (const [xc, len, host] of [[(x0 + xB) / 2, x0 - xB - 0.12, sd < 0 ? 'doorL' : 'doorR'], [(xB + xRD) / 2, xB - xRD - 0.12, 'body']]) {
         const oo = { inner: true, host };
         K.rect(xc, 0.72, z, len, 0.32, GREY, Object.assign({ dir }, oo));
         K.rect(xc, 0.76, z - sd * 0.002, len * 0.7, 0.1, K.rgb(0x8a8d93), Object.assign({ dir }, oo));
