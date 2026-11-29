@@ -53,7 +53,7 @@ try {
   T.check('the limiter: a low buzz chopped ~12 times a second; the fuel hose: a low rush', O.limiter && Math.abs(O.limiter.chop.hz - 12.5) <= 1.5 && O.limiter.chop.depth > 0.5 && O.hose && O.hose.low > 0.3, JSON.stringify({ limiter: O.limiter, hose: O.hose }));
 
   // 2. the race (fuel on): to the pits at the end of the first lap, on the autopilot
-  await startTrack(page, 'zandvoort');
+  await startTrack(page, 'quezaltepeque');
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; Sfx.resume(); });
   const ready = await page.evaluate(() => Sfx.ready);
   if (!ready) T.check('sound running in this browser (skipped: no audio here)', true, 'AudioContext not running');

@@ -23,7 +23,7 @@ import { serve, launch, openGame, checker } from './lib.mjs';
 // to try the test on)
 const SEME = +process.env.PITS_SEME || 7;
 
-const T = checker('pits (zandvoort, bathurst)');
+const T = checker('pits (quezaltepeque, bathurst)');
 const srv = await serve();
 const browser = await launch();
 try {
@@ -33,7 +33,7 @@ try {
   // (the first clean lap's achievement, its toast at the line where the pit entry is, would hold the first hint back: it is given already)
   const blocked = () => { localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1, x: 1 })); localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, ach: { cleanLap: 1 } })); const get = Storage.prototype.getItem; window.__lsGet = (k) => get.call(localStorage, k);
     Storage.prototype.getItem = function (k) { if (k === 'tdgp-tips') throw new DOMException('The operation is insecure.', 'SecurityError'); return get.call(this, k); }; };
-  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=zandvoort&t=1&seme=' + SEME, { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=quezaltepeque&t=1&seme=' + SEME, { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.2 }, { width: 640, height: 360 }, { tips: true, init: blocked, seed: SEME });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });   // (the race 1 s after the start, paused there)
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; });
   // the big messages (#h-msg) and the toasts, each in its own log (two observers deliver their records in observer order, not in time order)
