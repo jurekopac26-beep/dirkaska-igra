@@ -1,0 +1,136 @@
+{
+ "id": "dalbeattie",
+ "about": "Dalbeattie, Škotska (id dalbeattie): gravel forest roads of Dalbeattie Forest west of Moyle Hill, past Plantain Loch to the old granite quarry above the town (docs/proge/dalbeattie.md)",
+ "box": [
+  54.888,
+  -3.845,
+  54.945,
+  -3.785
+ ],
+ "closed": false,
+ "drive": [
+  "track"
+ ],
+ "route": [
+  [
+   54.905579,
+   -3.813458,
+   null,
+   "start: the forest road by the farm at the south-west edge of the forest, eastbound"
+  ],
+  [
+   54.905461,
+   -3.810247,
+   null,
+   ""
+  ],
+  [
+   54.906202,
+   -3.807576,
+   null,
+   ""
+  ],
+  [
+   54.908555,
+   -3.807361,
+   null,
+   ""
+  ],
+  [
+   54.91062,
+   -3.808281,
+   null,
+   ""
+  ],
+  [
+   54.912869,
+   -3.809595,
+   null,
+   ""
+  ],
+  [
+   54.914214,
+   -3.808149,
+   null,
+   ""
+  ],
+  [
+   54.916459,
+   -3.808176,
+   null,
+   ""
+  ],
+  [
+   54.917877,
+   -3.810568,
+   null,
+   ""
+  ],
+  [
+   54.919637,
+   -3.809483,
+   null,
+   ""
+  ],
+  [
+   54.921723,
+   -3.810781,
+   null,
+   ""
+  ],
+  [
+   54.923901,
+   -3.811502,
+   null,
+   ""
+  ],
+  [
+   54.925755,
+   -3.81155,
+   null,
+   ""
+  ],
+  [
+   54.927065,
+   -3.81066,
+   null,
+   ""
+  ],
+  [
+   54.928969,
+   -3.8132,
+   null,
+   ""
+  ],
+  [
+   54.928746,
+   -3.809973,
+   null,
+   ""
+  ],
+  [
+   54.930177,
+   -3.810141,
+   null,
+   "finish: the forest road at the old granite quarry above Dalbeattie"
+  ]
+ ],
+ "prefer": [],
+ "geoRoads": [],
+ "geoWater": [
+  "Plantain Loch",
+  "Dalbeattie Loch",
+  "Urr Water"
+ ],
+ "marks": [],
+ "places": [
+  [
+   "Dalbeattie Forest",
+   null,
+   0
+  ]
+ ],
+ "dist": {
+  "grid": 300
+ }
+}
