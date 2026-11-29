@@ -23,8 +23,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the tail: a chrome strip across the boot lid between the lamps; in each lamp a divider and the reversing lamp
     K.rect(T - 0.007, tlY, 0, 2 * (tlZ - 0.19) - 0.04, 0.03, CH, { dir: '-x', host: 'trunk' });
     for (const sd of [-1, 1]) { const host = sd < 0 ? 'tailL' : 'tailR';
-      K.rect(T - 0.011, tlY + 0.012, sd * tlZ, 0.33, 0.008, [0.36, 0.06, 0.06], { dir: '-x', host });
-      K.rect(T - 0.011, tlY - 0.035, sd * (tlZ - 0.09), 0.1, 0.028, [0.93, 0.93, 0.92], { dir: '-x', host }); }
+      K.rect(T - 0.034, tlY + 0.012, sd * tlZ, 0.33, 0.008, [0.36, 0.06, 0.06], { dir: '-x', host });
+      K.rect(T - 0.034, tlY - 0.035, sd * (tlZ - 0.09), 0.1, 0.028, [0.93, 0.93, 0.92], { dir: '-x', host }); }
     // the sides: chrome rubbing strips on the doors
     for (const sd of [-1, 1]) { const dir = sd < 0 ? '-z' : 'z';
       K.rect((x0 + xB) / 2, y0 + 0.28, sd * (w + 0.012), x0 - xB - 0.08, 0.022, CH, { dir, host: sd < 0 ? 'doorL' : 'doorR' });
