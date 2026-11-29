@@ -7,7 +7,7 @@
    the red soil; the open eucalyptus woods of the Ramelau slopes (tall trees with pale smooth trunks and thin grey-green crowns, high above
    the dry grass) and the shrub between; the village of Hatubuilico in the valley (OSM's buildings: small whitewashed and pastel houses under
    corrugated zinc, the round thatched huts among them), its white church (OSM's outline) and the painted tiled tombs of the cemetery; the
-   stream crossing the road in a ford and the short concrete bridge with its low parapets. The drop: where the valley side falls away (from
+   stream crossing the road in a shallow crossing and the short concrete bridge with its low parapets. The drop: where the valley side falls away (from
    the heights) a galvanised guardrail on posts, elsewhere a low bank of the red earth and limestone; the walls of Core keep every car on the
    road (falling over the edge is Killarney's alone). The detail within ~60 m of the road; beyond, the terrain from the heights and the far
    land of the Ramelau range. Only geographic and plain names (no people, events, firms or brands).
@@ -95,12 +95,12 @@
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
-    /* ---- the ford (OSM's stream across the road): where it is, in the track's samples ---- */
+    /* ---- the stream crossing (OSM's stream across the road): where it is, in the track's samples ---- */
     const fordI = LD.fords.map(s => T.idx(clamp(s, 0, L - 0.01)));
     const fordW = (i) => { let k = 0; for (const f of fordI) k = Math.max(k, sstep(9, 2, Math.abs(i - f) * ds)); return k; };
 
     /* ---- the road: pale crushed limestone over the red earth; the two wheel tracks worn darker and redder, the crown and the edges loose
-       and pale, the edges ragged; damp at the ford, plain grey concrete on the bridge. No painted lines; chequered lines at start and finish ---- */
+       and pale, the edges ragged; damp at the stream crossing, plain grey concrete on the bridge. No painted lines; chequered lines at start and finish ---- */
     const rMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.05, shininess: 5, specular: 0x15130f, vertexColors: true });
     out.asphaltMat = rMat;
     const RC = 128, tileL = 6, NO = 13, secT = new Float32Array(N);
@@ -134,7 +134,7 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
     }
 
-    /* ---- the water: the shallow sheet of the ford over the road (6 m along it) with grey stones at its banks; OSM's streams near the road
+    /* ---- the water: the shallow sheet of the stream crossing over the road (6 m along it) with grey stones at its banks; OSM's streams near the road
        as thin ribbons on the ground ---- */
     const wMat = new THREE.MeshPhongMaterial({ color: 0x66746c, transparent: true, opacity: 0.6, shininess: 70, specular: 0x8a9490, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const scen = new Chunks(256), LIME = [[0.78, 0.76, 0.7], [0.7, 0.68, 0.63], [0.84, 0.82, 0.76], [0.64, 0.6, 0.55]];

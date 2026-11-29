@@ -2,7 +2,7 @@
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Hatubuilico, Vzhodni Timor: the steep earth-and-stone road through the village of Hatubuilico below Ramelau in the mountains of Timor-Leste
-  // (docs/proge/hatubuilico.md): from the ridge above the village (~2100 m) down the hairpins through the eucalyptus to the ford at the bottom of
+  // (docs/proge/hatubuilico.md): from the ridge above the village (~2100 m) down the hairpins through the eucalyptus to the stream crossing at the bottom of
   // the valley (~1875 m), through Hatubuilico (the church, the houses, the cemetery), then up to the gate below Ramelau (~2230 m): 7.15 km of
   // racing. Where the slope falls away from the road: a guardrail or an earth berm keeps every car on it (falling over the edge is Killar's alone).
   // They drive on the left in Timor-Leste: def.leftHand. One card, four ways to drive it (def.modes). Only geographic names.
@@ -20,7 +20,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['buffalo', 'horse', 'goatW', 'pig', 'hen'], t: ['pigsty', 'trough'], open: true },   // the village's animals: water buffalo, the small Timor ponies, goats, pigs and hens
     id: 'hatubuilico', name: 'Hatubuilico, Vzhodni Timor', theme: 'hatubuilico', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     desc: "Strma ozka cesta iz zemlje in kamenja v gorah Vzhodnega Timorja: z grebena na 2.100 m po serpentinah med evkalipti navzdol do brodu na dnu doline (1.875 m), skozi vas Hatubuilico s cerkvijo in hišami s pločevinastimi strehami, mimo pokopališča in nato strmo navzgor proti vratom pod Ramelau, najvišjo goro otoka, do 2.230 m. Vozi se po levi. Svetli gozd evkaliptov, trava, rdeča zemlja, bivoli, konji, prašiči in koze. Dirka s tekmeci, vožnja na čas, dvoboj v prometu ali beg pred policijo.",
-    en: { name: 'Hatubuilico, Timor-Leste', desc: "A steep, narrow road of earth and stone in the mountains of Timor-Leste: from the ridge at 2,100 m down the hairpins through the eucalyptus to the ford at the bottom of the valley (1,875 m), through the village of Hatubuilico with its church and tin-roofed houses, past the cemetery and then steeply up towards the gate below Ramelau, the highest mountain of the island, to 2,230 m. Drive on the left. Open eucalyptus woods, grass, red earth, buffalo, horses, pigs and goats. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To Ramelau' },
+    en: { name: 'Hatubuilico, Timor-Leste', desc: "A steep, narrow road of earth and stone in the mountains of Timor-Leste: from the ridge at 2,100 m down the hairpins through the eucalyptus to the stream crossing at the bottom of the valley (1,875 m), through the village of Hatubuilico with its church and tin-roofed houses, past the cemetery and then steeply up towards the gate below Ramelau, the highest mountain of the island, to 2,230 m. Drive on the left. Open eucalyptus woods, grass, red earth, buffalo, horses, pigs and goats. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To Ramelau' },
     realKm: 7.15, alt: [2102, 2225],
     maxRivals: 80,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     start: [-105.0, -27.3], finish: [-3428.2, 2493.7], cps: [[-686.3, 225.0], [-1593.4, 1029.5], [-2263.1, 1012.4], [-2277.4, 2026.8]],
@@ -45,10 +45,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     // the commentator's own lines on this road
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, a steep road of earth and stone in the mountains of Timor, and you start {grid}.", "Here we are on the ridge above Hatubuilico. Down to the ford, up to Ramelau, and you line up {grid}."],
-      goPass: ["And away they go down the ridge!", "And they're off! Down into the valley!", "The race is on! Next stop, the ford!"],
+      introPass: ["Welcome to {track}! {cars} cars, a steep road of earth and stone in the mountains of Timor, and you start {grid}.", "Here we are on the ridge above Hatubuilico. Down to the stream crossing, up to Ramelau, and you line up {grid}."],
+      goPass: ["And away they go down the ridge!", "And they're off! Down into the valley!", "The race is on! Next stop, the stream crossing!"],
       introPassTT: ["Welcome to {track}! Just you, the stones and the clock.", "Here we are on the ridge. {cps} checkpoints down the valley and up to Ramelau."],
-      goPassTT: ["Green light! The clock is running!", "Go! Down the hairpins to the ford!"],
+      goPassTT: ["Green light! The clock is running!", "Go! Down the hairpins to the stream crossing!"],
       introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first to the gate below Ramelau wins!", "Here we are above Hatubuilico. A duel with {rival} past the pick-ups and the motorbikes. Keep left!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the mountain without getting caught!", "Here we are on the ridge, and the lights are already flashing. Do not stop!"],
       escaped: ["You made it to the mountain! The police will have to wait for another day!", "Escaped! Through the village and away up the mountain!"],
