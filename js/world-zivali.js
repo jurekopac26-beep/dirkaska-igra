@@ -878,6 +878,7 @@
       const crew = wantThing ? null : company(kind, R), hr = crew ? HERD_SP((tpl(crew[0][0]) || { size: 1 }).size) * Math.sqrt(crew.length) : 0;
       const alone = crew && crew.length === 1, rr = wantThing ? ROOM[kind] || 3 : Math.max(alone ? 5.2 : 4.4, hr + 2.4);
       if (cl(x, z) < rr + 2.5) continue;   // (not on another part of the road, its verges or barriers)
+      if (o.lifeAvoid && o.lifeAvoid(x, z, rr)) continue;   // (a world's own flat ways, which the cells' heights do not show: Buriram's service roads)
       const h = gH(x, z); if (!Number.isFinite(h) || slope(x, z, rr * 0.7) > (wantThing ? 0.32 : 0.55) || !free(x, z, rr)) continue;
       if (occupied(G, gH, cl, x, z, rr) > 1) continue;   // (nothing built there)
       const N = near(W, x, z, 9);

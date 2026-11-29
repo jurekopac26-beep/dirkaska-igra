@@ -309,7 +309,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const BR_H = [%(brh)s];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xd3dde2, sun: 0xfff1d8, sunI: 1.16, sky: 0x8bb6e0, gnd: 0x5f7a3c, hemiI: 0.68, tint: [0.99, 1.01, 0.97], sat: 1.05, sunOff: [-62, 84, 48], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // the plateau of the north-east at the end of the rainy season: a high tropical sun in the afternoon, a humid haze, the paddies green and gold
+    look: { fog: 0xdcdfd6, sun: 0xffecc6, sunI: 1.26, sky: 0x8bb6e0, gnd: 0x66783c, hemiI: 0.62, tint: [1.01, 1.0, 0.95], sat: 1.03, sunOff: [-62, 84, 48], split: [[0.96, 1.0, 1.05], [1.05, 1.01, 0.93]] },   // the plateau of the north-east at the end of the rainy season: a high tropical sun in the afternoon, a humid haze, the paddies green and gold
     say: 'Buriram',
     grassNat: 0.55, lawn: [0.98, 1.04, 0.86],
     zivali: { a: ['buffalo', 'egret'], t: ['palmHut', 'waterTank'], open: true },
