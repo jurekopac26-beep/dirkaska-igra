@@ -1,7 +1,7 @@
 // The pit stop's sounds (Sfx pitStep, the sound on). Offline (Sfx.probe renders each one in an OfflineAudioContext): finite, not
 // clipping (the four wheel guns together too), heard; a wheel gun's hammer rattling ~24 times a second while it works and not while
 // the nut spins free, the release whistle near 3 kHz, the car's thud low, the jacks' hiss high, the limiter chopped ~12 times a second.
-// Then a race with fuel at Newcastle, the player's stop on the autopilot, the renderer (the crew) and the sound stepped along with the
+// Then a race with fuel at Zandvoort, the player's stop on the autopilot, the renderer (the crew) and the sound stepped along with the
 // race: the limiter while the autopilot drives in the lane at the limit (not on the track, not in the
 // box, not once the player drives again, not with the race's sounds off), the fuel hose from the stop's start till the tank is full,
 // each wheel's gun on its nut twice (off, then on: eight bursts), each jack up and down with the car's thud as that end lands (as the
@@ -9,7 +9,7 @@
 //   node tests/browser/pitsound.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
-const T = checker('pit stop sounds (offline, Newcastle)');
+const T = checker('pit stop sounds (offline, Zandvoort)');
 const srv = await serve();
 const browser = await launch();
 try {
@@ -53,7 +53,7 @@ try {
   T.check('the limiter: a low buzz chopped ~12 times a second; the fuel hose: a low rush', O.limiter && Math.abs(O.limiter.chop.hz - 12.5) <= 1.5 && O.limiter.chop.depth > 0.5 && O.hose && O.hose.low > 0.3, JSON.stringify({ limiter: O.limiter, hose: O.hose }));
 
   // 2. the race (fuel on): to the pits at the end of the first lap, on the autopilot
-  await startTrack(page, 'newcastle');
+  await startTrack(page, 'zandvoort');
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; Sfx.resume(); });
   const ready = await page.evaluate(() => Sfx.ready);
   if (!ready) T.check('sound running in this browser (skipped: no audio here)', true, 'AudioContext not running');
