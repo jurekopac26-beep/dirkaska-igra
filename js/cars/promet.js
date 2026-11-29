@@ -284,7 +284,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.discX(N + 0.012, hlY, zi, 0.026, 8, CH, 1, { host: hp }); K.discX(N + 0.013, hlY, zi, 0.017, 8, [0.97, 0.97, 0.95], 1, { host: hp });
           K.rect(N + 0.011, hlY, sd * (hlZ + hlW / 2 - 0.035), 0.05, hlH - 0.014, K.rgb(0xff9a1e), { dir: 'x', host: hp });
           K.rect(N + 0.009, hlY - hlH / 2 - 0.009, sd * hlZ, hlW, 0.008, K.lampHead, { dir: 'x', host: hp });
-          K.rect(T - 0.012, tlY, sd * (tlZ - 0.12), 0.06, 0.07, [0.93, 0.93, 0.9], { dir: '-x', host: tp }); }
+          K.rect(T - 0.012, tlY, sd * (tlZ - 0.12), 0.06, 0.07, [0.93, 0.93, 0.9], { dir: '-x', host: tp });
+          // the lamps' sockets, dark (on the body: seen once a lamp is knocked out)
+          K.rect(N + 0.0015, hlY, sd * hlZ, hlW + 0.03, hlH + 0.02, [0.05, 0.05, 0.055], { part: 'body' });
+          K.rect(T - 0.002, tlY, sd * tlZ, 0.36, 0.14, [0.05, 0.05, 0.055], { dir: '-x', part: 'body' }); }
         K.tailLamp(xRoofR - 0.205, 1.35, 0, 0.32, 0.022, { host: 'trunk' });
       },
     }],
