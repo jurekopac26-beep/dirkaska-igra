@@ -602,6 +602,7 @@
     'Dirkalni kombi iz 80-ih in 90-ih z dirkalnim motorjem na sredini.': 'A racing van from the 80s and 90s with a race engine in the middle.',
     'Raztegnjena limuzina z zastavicama na blatnikih in obilo kroma.': 'A stretched limousine with two flags on the front wings and plenty of chrome.',
     'Limuzina z V8 za drift: štiri vrata, široki blatniki, kratek rep in štirje izpuhi.': 'A V8 saloon made for drifting: four doors, wide arches, a ducktail and four pipes.',
+    'Dolg turni avto z V12 spredaj in zadnjim pogonom: miren v dolgih ovinkih, štirje izpuhi.': 'A long grand tourer with a front V12 and rear drive: calm in long bends, four pipes.',
     'Vroči hečbek s prednjim pogonom za drift: bela streha, visoko krilo, zlata platišča.': 'A front-drive hot hatch made for drifting: a white roof, a tall wing, gold rims.',
     'Širok kupe 4x4 za gimkano: veliko krilo, široki blatniki in zajemalka na strehi.': 'A wide 4x4 gymkhana coupe: a big wing, wide arches and a scoop on the roof.',
     'Električni fastback z dvema motorjema za drift: steklena streha, svetlobna pasova.': 'An electric fastback with two motors, made for drifting: a glass roof, two light bars.',
