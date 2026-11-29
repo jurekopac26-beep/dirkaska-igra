@@ -116,6 +116,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `tuzla-oglisca` (#1099, 29. 11.)
+
+Tuzla: svet ima zdaj 1.079.219 oglišč (bilo 1.147.660, `main` 1.094.621). Krpe imajo 5 oglov namesto 7 (kot Lusail), sopi so redkejši in malo večji, rastje 8–55 m je redkejše, klicev risanja ni več. Meja 900 tisoč velja za oglišča v enem posnetku na telefonu (test perf): Tuzla ima 568 tisoč, največ 713 tisoč. Test sveta skupnih oglišč ne omejuje (Pikes Peak 1,9 M, Hakone 4,5 M). Spust pod 900 tisoč skupnih oglišč pomeni približno pol rastja ob progi.
+
+1. **Ok, tako (priporočeno).**
+2. Vseeno pod 900 tisoč skupnih oglišč (redkejše rastje in krpe za ograjami).
+3. Odstrani še tretjino sopov za ograjami, drugo naj ostane.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

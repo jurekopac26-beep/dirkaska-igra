@@ -366,7 +366,7 @@
   function tzVeg({ scen, excluded }, st) {
     const T = API.T, L = T.len, R = rng(9041), q = { i: -1 };
     let n = [0, 0, 0];
-    for (let s = 0; s < L; s += 2.4) for (const side of [-1, 1]) for (let t = 0; t < 1; t++) {
+    for (let s = 0; s < L; s += 3.2) for (const side of [-1, 1]) for (let t = 0; t < 1; t++) {
       const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], u = R(), d = bar + 8 + 48 * Math.pow(u, 1.4);
       const x = T.px[i] + T.nx[i] * d * side + (R() - 0.5) * 2.4, z = T.pz[i] + T.nz[i] * d * side + (R() - 0.5) * 2.4, r1 = R(), r2 = R(), r3 = R();
       const dry = nrLCf(x, z, 0), mq = nrLCf(x, z, 2);
