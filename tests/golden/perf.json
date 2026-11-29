@@ -551,5 +551,12 @@
   "kverts": 338,
   "maxKverts": 352,
   "jsMs": 1.34
+ },
+ "gaub": {
+  "calls": 94,
+  "maxCalls": 110,
+  "kverts": 259,
+  "maxKverts": 292,
+  "jsMs": 1
  }
 }

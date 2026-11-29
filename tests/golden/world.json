@@ -2002,5 +2002,25 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "gaub": {
+  "meshes": 302,
+  "verts": 338007,
+  "instances": 1484,
+  "props": 0,
+  "crowd": 11,
+  "world": "f27eb43f",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshPhongMaterial": "a9294163",
+   "-:MeshLambertMaterial": "f91e1f89",
+   "gbFar:MeshLambertMaterial": "c36e0cf7",
+   "crowd:MeshLambertMaterial": "4118618b",
+   "ao:MeshBasicMaterial": "893e30aa",
+   "life:MeshLambertMaterial": "2bdefae9",
+   "lifeShadow:MeshBasicMaterial": "83780c91",
+   "life:MeshBasicMaterial": "c2ae47ba"
+  }
  }
 }
