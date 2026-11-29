@@ -79,7 +79,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(1.9, 0.15, 0, 0.2, 0.025, 1.6, 0, DK);
         }, { hinge: [[1.85, 0.3, -0.7], [1.85, 0.3, 0.7]] });
         // the ducktail on the deck's end (the garage's wing in its place), the twin round lamps each side in a black band
-        K.part('trunk', () => K.deli('krilo', () => K.wingPlank(-1.86, 0.91, -2.04, 0.95, 0.025, -0.78, 0.78, P)));
+        K.part('trunk', () => K.deli('krilo', () => K.wingPlank(-1.86, 0.91, -2.04, 0.94, 0.025, -0.78, 0.78, P)));
         K.rect(-2.082, 0.74, 0, 0.5, 0.15, B, { dir: '-x', part: 'trunk' });
         for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
           K.rect(-2.082, 0.74, sd * 0.53, 0.46, 0.15, B, { dir: '-x', part: tp });
