@@ -1,0 +1,114 @@
+{
+ "id": "minas",
+ "about": "Minas, Urugvaj (id minas): a gravel road (camino vecinal) over the hills of Lavalleja south-west of Minas, between the Arroyo Mataojo valley and the Sierra de Carapé foothills, one way",
+ "box": [
+  -34.605,
+  -55.37,
+  -34.54,
+  -55.31
+ ],
+ "closed": false,
+ "dist": {
+  "grid": 300
+ },
+ "route": [
+  [
+   -34.59061,
+   -55.32738,
+   null,
+   "start"
+  ],
+  [
+   -34.5876,
+   -55.32717,
+   null,
+   ""
+  ],
+  [
+   -34.58452,
+   -55.32914,
+   null,
+   ""
+  ],
+  [
+   -34.58154,
+   -55.33067,
+   null,
+   ""
+  ],
+  [
+   -34.57879,
+   -55.33173,
+   null,
+   ""
+  ],
+  [
+   -34.57739,
+   -55.33453,
+   null,
+   ""
+  ],
+  [
+   -34.57449,
+   -55.33327,
+   null,
+   ""
+  ],
+  [
+   -34.57139,
+   -55.33158,
+   null,
+   ""
+  ],
+  [
+   -34.5684,
+   -55.33101,
+   null,
+   ""
+  ],
+  [
+   -34.56472,
+   -55.33088,
+   null,
+   ""
+  ],
+  [
+   -34.56124,
+   -55.33157,
+   null,
+   ""
+  ],
+  [
+   -34.55949,
+   -55.33532,
+   null,
+   ""
+  ],
+  [
+   -34.55765,
+   -55.33896,
+   null,
+   ""
+  ],
+  [
+   -34.55622,
+   -55.34337,
+   null,
+   ""
+  ],
+  [
+   -34.55517,
+   -55.34729,
+   null,
+   ""
+  ]
+ ],
+ "prefer": [],
+ "geoRoads": [],
+ "geoWater": [],
+ "marks": [],
+ "places": [],
+ "drive": [
+  "track"
+ ]
+}
