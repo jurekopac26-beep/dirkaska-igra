@@ -15,10 +15,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // the row's numbers (promet.js: L 3.95, W 1.74, H 1.44, rw 0.33, clr 0.2, B 0.95, hoodH 0.93, noseH 0.74, tailH 0.92)
   const N = Bd.len / 2, T = -N, H = Bd.roofY, w = Bd.wid / 2 - 0.02, wt = w - 0.33, clr = 0.2, rw = 0.33, B = 0.95, tailH = 0.92, hd = 0.93;
   const ybM = clr + 0.07, ybE = clr + 0.1, tk = 0.09, a = def.phys.a;
-  const xCowl = N - 1.0, xScr = xCowl - 0.85, xRoofR = -1.36, xm1 = xRoofR + (xScr - xRoofR) * 0.45;
+  const xCowl = N - 1.0, xScr = xCowl - 0.85, xRoofR = -1.47, xm1 = xRoofR + (xScr - xRoofR) * 0.45;
   const [x0, xB] = Bd.door, xRD = -1.211, xRDt = xRD + 0.17;
   const hlY = Bd.lamps[0][1], hlZ = Bd.lamps[0][2], tlY = Bd.lamps[1][1], tlZ = Bd.lamps[1][2];
-  // the sections, tail first: the tailgate's glass from just over the tail to the roof's end (some 33 degrees), the nose narrowing and
+  // the sections, tail first: the tailgate's glass from just over the tail to the roof's end (raked, its piece still lying flat when off), the nose narrowing and
   // falling over its last half metre (its corners round), its crown flattening to the lamps' line
   const secs = [
     [T, w - 0.09, ybE + 0.03, 0.8, w - 0.23, 0.9, 0.02, 'b', tk],
