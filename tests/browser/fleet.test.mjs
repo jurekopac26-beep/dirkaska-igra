@@ -197,7 +197,7 @@ try {
 
   // ---- 4. in a race on Bakreni gozd: each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
-  await startTrack(page, 'gozd');
+  await startTrack(page, 'rbring');
   const R4 = [], bodyKey = (id) => id === 'kolibri' ? 'body:dirtyCarCgS' : 'body:dirtyCarCg';   // (the KOLIBRI's body: its side scrapes' own program, render.js XT_SCR)
   for (const m of kits) {
     const r = await page.evaluate((id) => {
@@ -515,9 +515,9 @@ try {
   //          freed but for what its pieces still use; its pieces gone too: freed then ----
   const t6 = Date.now(), PO = await page.evaluate(async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
+      document.querySelector('[data-track="caracoles"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
     await mode('police');
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
+    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'caracoles' && g.race.pol); k++) await wait(100);
     g.pause(); const R = g.race, P = R.player;
     for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
     Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
@@ -548,7 +548,7 @@ try {
   // wreck (Core.wreckCar: its pieces drawn alone over their count), as section 4 and 4d measure them)
   await page.evaluate(() => { window.__game.S.detail = 'low'; });
   let C5 = null, cap5;
-  for (const tid of ['jezero', 'nring']) {
+  for (const tid of ['spa', 'nring']) {
     await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'rally'); });
     await startTrack(page, tid);
     // (perf.test.mjs's very six frames: its camera shake on (its jitter draws from the race's Math.random) and after each sample its 30 steps
@@ -606,7 +606,7 @@ try {
       cap5 = PC.cap;
       T.check(`the NIZKA tier: of the kit's pieces on the road the nearest ${PC.cap} drawn (three wrecks at once, the farther ones hidden)`, PC.cap > 0 && PC.pieces > PC.cap && PC.shown === PC.cap && PC.nearest, JSON.stringify(PC));
     }
-    if (tid === 'jezero') {   // (the NIZKA tier against the costs of sections 4 / 4d, VISOKA: a rival's shadow its hull, a piece none)
+    if (tid === 'spa') {   // (the NIZKA tier against the costs of sections 4 / 4d, VISOKA: a rival's shadow its hull, a piece none)
       const W6 = new Map(R6.map(q => [q.id, q])), cmp = C5.map(q => { const r4 = R4.find(r => r.id === q.id), w6 = W6.get(q.id);
         return { id: q.id, hull: q.hull, ac: q.ac ? q.ac.verts : null, ac4: r4.ac.verts, pc: q.np ? q.pcs.verts / q.np : null, pc6: w6 && w6.n ? w6.pcs.verts / w6.n : null }; });
       const okT = (q) => q.ac != null && (q.hull ? q.ac < q.ac4 : q.ac <= q.ac4) && q.pc != null && q.pc6 != null && q.pc < q.pc6;
@@ -635,10 +635,10 @@ try {
     T.check(`${tid}: each vehicle's own field (a big vehicle's with its fill) within the phone budget (calls <= ${Math.round(maxC)}, vertices <= ${Math.round(maxV / 1000)}k; the default race: ${Math.max(...B.s.map(q => q.all[0]))} calls, rivals drawn per sample ${drawn} of ${B.nAI})`,
       rows.length === fields.length && !bad.length, (bad.length ? bad : worst).slice(0, 4).map(r => `${r.id} ${xN(r)}: ${r.calls} calls, ${Math.round(r.verts / 1000)}k`).join(', '));
     console.log(`info ${tid}: every rival of the field drawn in full (the worst case): ` + rows.map(r => `${r.id} ${xN(r)} ${r.allC} / ${Math.round(r.allV / 1000)}k`).join(', '));
-    if (tid === 'jezero') {   // the field under a wreck: the cap's 40 pieces on the road (all in view, each at its vehicle's own piece's cost: C5)
+    if (tid === 'spa') {   // the field under a wreck: the cap's 40 pieces on the road (all in view, each at its vehicle's own piece's cost: C5)
       console.log('info the NIZKA tier: per vehicle (player / rival calls, kverts; a piece of its wreck): ' + C5.map(q => `${q.id} ${q.pc.calls}/${q.ac ? q.ac.calls : '-'} ${(q.pc.verts / 1000).toFixed(1)}/${q.ac ? (q.ac.verts / 1000).toFixed(1) : '-'}; ${q.np ? (q.pcs.calls / q.np).toFixed(2) + ' calls ' + (q.pcs.verts / q.np / 1000).toFixed(2) + 'k' : '-'}`).join(', '));
       const wb = rows.filter(r => !r.pc || r.wC > maxC || r.wV > maxV), ww = rows.filter(r => r.pc).sort((a, b) => b.wV / maxV - a.wV / maxV).slice(0, 4);
-      T.check(`jezero under a wreck: each vehicle's own field and 40 of its pieces on the road (all in view; the NIZKA tier draws the nearest ${cap5}) within the phone budget (calls <= ${Math.round(maxC)}, vertices <= ${Math.round(maxV / 1000)}k)`,
+      T.check(`spa under a wreck: each vehicle's own field and 40 of its pieces on the road (all in view; the NIZKA tier draws the nearest ${cap5}) within the phone budget (calls <= ${Math.round(maxC)}, vertices <= ${Math.round(maxV / 1000)}k)`,
         rows.length === fields.length && !wb.length, (wb.length ? wb : ww).slice(0, 4).map(r => `${r.id} ${xN(r)} + 40 pieces (${r.pc ? r.pc[0].toFixed(2) + ' calls, ' + (r.pc[1] / 1000).toFixed(2) + 'k a piece' : 'not measured'}): ${r.wC} calls, ${Math.round(r.wV / 1000)}k`).join(', '));
     }
   }
