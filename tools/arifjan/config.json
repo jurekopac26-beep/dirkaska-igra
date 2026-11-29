@@ -1,0 +1,139 @@
+{
+ "id": "arifjan",
+ "about": "Arifjan, Kuvajt (id arifjan): the 5.6 km circuit in the desert SE of Arifjan, anticlockwise, one lap (docs/proge-15.md #2)",
+ "box": [
+  28.905,
+  48.118,
+  28.955,
+  48.168
+ ],
+ "closed": true,
+ "route": [
+  [
+   28.925902,
+   48.142219,
+   null,
+   "start (pit straight opposite the race control and grandstand; anticlockwise as oneway=yes) | raceway w807928916, s 0 m"
+  ],
+  [
+   28.928847,
+   48.143311,
+   null,
+   "raceway w807928916, s 348 m"
+  ],
+  [
+   28.930754,
+   48.14382,
+   null,
+   "raceway w807928916, s 565 m"
+  ],
+  [
+   28.933866,
+   48.144651,
+   null,
+   "raceway w807928916, s 918 m"
+  ],
+  [
+   28.935756,
+   48.145156,
+   null,
+   "raceway w807928916, s 1133 m"
+  ],
+  [
+   28.935869,
+   48.143077,
+   null,
+   "raceway w807928916, s 1370 m"
+  ],
+  [
+   28.935256,
+   48.141425,
+   null,
+   "raceway w807928916, s 1563 m"
+  ],
+  [
+   28.933862,
+   48.140741,
+   null,
+   "raceway w807928916, s 1747 m"
+  ],
+  [
+   28.933137,
+   48.14216,
+   null,
+   "raceway w807928916, s 1927 m"
+  ],
+  [
+   28.93432,
+   48.143181,
+   null,
+   "raceway w807928916, s 2111 m"
+  ],
+  [
+   28.932827,
+   48.143444,
+   null,
+   "raceway w807928916, s 2302 m"
+  ],
+  [
+   28.930681,
+   48.142728,
+   null,
+   "raceway w807928916, s 2556 m"
+  ],
+  [
+   28.929418,
+   48.14154,
+   null,
+   "raceway w807928916, s 2745 m"
+  ],
+  [
+   28.926777,
+   48.14088,
+   null,
+   "raceway w807928916, s 3044 m"
+  ],
+  [
+   28.926324,
+   48.138396,
+   null,
+   "raceway w807928916, s 3321 m"
+  ],
+  [
+   28.928317,
+   48.138423,
+   null,
+   "raceway w807928916, s 3588 m"
+  ],
+  [
+   28.929442,
+   48.139845,
+   null,
+   "raceway w807928916, s 3782 m"
+  ],
+  [
+   28.930404,
+   48.137981,
+   null,
+   "raceway w807928916, s 4041 m"
+  ],
+  [
+   28.927576,
+   48.13666,
+   null,
+   "raceway w807928916, s 4420 m"
+  ],
+  [
+   28.923217,
+   48.136274,
+   null,
+   "raceway w807928916, s 4904 m"
+  ]
+ ],
+ "prefer": [],
+ "geoRoads": [],
+ "geoWater": [],
+ "marks": [],
+ "places": [],
+ "startShift": -467
+}

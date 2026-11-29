@@ -17,6 +17,8 @@
 #                  "water": 100, "rail": 200, "roads": 60, "grid": 150, "lamps": 30}
 #        driveExtra (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["pedestrian"]: ulica brez avtov, ki je na dirki zaprta)
 #        drive     (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["track"] za zadnji makadamski del do znamenitosti)
+#        startShift (neobvezno, samo krog) štart toliko m naprej po krogu od prve točke poti (negativno: nazaj); za ravnino brez
+#                  vmesnih vozlišč OSM (štartna črta med dvema vozliščema); izhodišče koordinat je potem premaknjeni štart
 #        osmStep   (neobvezno) velikost kosov OSM v stopinjah [dlat, dlon], privzeto [0.03, 0.025] (API: največ 50.000 točk na zahtevo)
 #   2. Python: numpy in pillow sta v seji; pip install --break-system-packages scipy rasterio
 #   3. python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data]   (brez korakov: vsi trije)
@@ -319,6 +321,7 @@ def build_line(R, F):
     lat = np.array([n[1] for n in R['nodes']]); lon = np.array([n[2] for n in R['nodes']])
     x, z = F.xz(lat, lon); P = np.stack([x, z], 1)
     D1, L = resample(P, 1.0, C['closed'])      # every 1 m along OSM's polyline
+    if C['closed'] and C.get('startShift'): D1 = np.roll(D1, -int(round(C['startShift'])) % len(D1), 0)   # the start between two nodes
     S = smooth(D1, 3.0)                        # its corners rounded (sigma 3 m: the hairpins keep their ~10 m radius)
     line, L2 = resample(S, STEP, C['closed'])
     return line, L, L2
@@ -834,6 +837,8 @@ def step_data(raw):
     R = json.load(open(os.path.join(raw, C['id'] + '-route.json'))); D = json.load(open(os.path.join(raw, C['id'] + '-osm.json')))
     closed = C['closed']; n0 = R['nodes'][0]; F = Frame(n0[1], n0[2])
     line, Lraw, L = build_line(R, F)
+    if closed and C.get('startShift'):   # the origin on the shifted start
+        la, lo = F.ll(line[0][0], line[0][1]); F = Frame(float(la), float(lo)); line, Lraw, L = build_line(R, F)
     k = curvature(line, L / len(line))
     print('line: %d points every %.3f m, %.1f m (OSM polyline %.1f m); tightest radius %.1f m' % (len(line), L / len(line) if closed else L / (len(line) - 1), L, Lraw, 1 / np.abs(k).max()))
     dsm, gnd, T = ground_model(raw, D)
