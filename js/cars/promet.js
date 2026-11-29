@@ -169,9 +169,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           else K.hinge('trunk', [xRoofR, H - 0.1, -0.6], [xRoofR, H - 0.1, 0.6]);
           K.hinge('doorL', [x0, 0.4, -w], [x0, s.B - 0.1, -w]); K.hinge('doorR', [x0, 0.4, w], [x0, s.B - 0.1, w]);
           // inside: the seats, the dashboard, the transverse engine in the bay
-          for (const sd of [-1, 1]) K.seat(xB + 0.32, s.clr + 0.3, sd * 0.37, { w: 0.5, back: 0.7 });
-          K.seat(xB - 0.5, s.clr + 0.27, 0, { w: 1.25, back: 0.6 });
-          K.box(xCowl - 0.25, s.clr + 0.42, 0, 0.3, 0.24, 1.5, 0, DK, null, false, { inner: true, part: 'body' });
+          if (!s.ownCabin) {   // (ownCabin 1: the row's own file draws the cabin, js/cars/<id>-x.js; off for every other row)
+            for (const sd of [-1, 1]) K.seat(xB + 0.32, s.clr + 0.3, sd * 0.37, { w: 0.5, back: 0.7 });
+            K.seat(xB - 0.5, s.clr + 0.27, 0, { w: 1.25, back: 0.6 });
+            K.box(xCowl - 0.25, s.clr + 0.42, 0, 0.3, 0.24, 1.5, 0, DK, null, false, { inner: true, part: 'body' }); }
           K.engine(a + 0.35, s.clr + 0.18, 0, { l: 0.5, w: 0.62, h: 0.46 });
         },
       },
@@ -184,7 +185,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x9a9da3, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
     ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
     ['pkompaktni', 'KARAVAN', 'Dolg nizek karavan s ploščato streho do konca in zadnjim stranskim oknom.', { paint: 0x7d5fa6, L: 4.65, W: 1.8, H: 1.48, wb: 2.7, B: 0.97, cowl: 1.1, ws: 0.82, rc: 0.06, rr: 0.12, quarter: 1, rails: 0xc8ccd0, grille: 'slot', hlH: 0.07, tlBar: 1, spoiler: 1, intake: 'wide', spokes: 10, snd: 'diesel', kw: 96, mass: 1450 }],
-    ['pmalix', 'MALI X', 'Majhen crossover z dvobarvno streho in zaščito spodaj.', { paint: 0x9a5b33, L: 4.05, W: 1.77, H: 1.6, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 1.0, clad: 1, cladH: 0.2, roof: 0xe9e7e2, pillars: 1, fog: 1, skid: 1, spokes: 6, intake: 'small', snd: 'i3', kw: 81, mass: 1250 }],
+    ['pmalix', 'MALI X', 'Majhen crossover z dvobarvno streho in zaščito spodaj.', { paint: 0x9a5b33, L: 4.05, W: 1.77, H: 1.6, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 1.0, clad: 1, cladH: 0.2, roof: 0xe9e7e2, pillars: 1, fog: 1, skid: 1, spokes: 6, intake: 'small', snd: 'i3', kw: 81, mass: 1250, spoiler: 0, ownCabin: 1 }],
     ['postri', 'OSTRI', 'Nizek športni kupe: dvoje vrat, dolg pokrov motorja, krilo zadaj.', { paint: 0xe9b81c, L: 4.2, W: 1.82, H: 1.3, wb: 2.55, rw: 0.33, clr: 0.15, cowl: 1.4, ws: 0.95, rr: 0.5, rc: 0.12, B: 0.86, noseH: 0.62, hoodH: 0.8, tailH: 0.86, twoDoor: 1, door1: 1.25, hlH: 0.055, hlIn: 0.42, grille: 'slot', intake: 'big', tlWrap: 0.22, spoiler: 0, wing: 1, roof: 0x6b6e73, spokes: 5, kw: 150, mass: 1250 }],
     ['pkupex', 'KUPE X', 'Kupejevski crossover s spuščeno streho in sivo zgornjo polovico.', { paint: 0xd8701e, roof: 0x6b6e73, pillars: 1, L: 4.3, W: 1.77, H: 1.55, rw: 0.35, clr: 0.23, B: 1.03, noseH: 0.79, hoodH: 0.97, tailH: 0.98, rc: 0.25, rr: 0.62, clad: 1, cladH: 0.17, grille: 'slot', intake: 'bar', tlBar: 1, snd: 'hybrid', kw: 105, mass: 1450 }],
     ['pterenec', 'TERENEC', 'Škatlast terenec z okroglimi žarometi in rezervnim kolesom zadaj.', { paint: 0x5d7a3a, L: 4.3, W: 1.82, H: 1.82, rw: 0.38, clr: 0.32, cowl: 1.0, ws: 0.5, rr: 0.1, rc: 0.04, B: 1.14, noseH: 0.95, hoodH: 1.1, tailH: 1.12, cabW: 0.92, clad: 1, cladH: 0.22, rack: 0x2b2e33, round: 1, hlIn: 0.6, hlH: 0.09, grille: 'big', intake: 'bar', quarter: 1, spare: 1, spoiler: 0, spokes: 6, snd: 'diesel', kw: 96, mass: 1650 }],
