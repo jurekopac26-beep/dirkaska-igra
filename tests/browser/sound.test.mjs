@@ -36,7 +36,7 @@ try {
     // a few seconds on (the sound's own frames: two drawn, then paused where the car is, and the sound given a moment to settle); finer
     // steps near the tunnel, on until past it (a slow software-drawn frame can take a good part of a second; the galleries ~6.9 km on: up to 110 steps)
     const step = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause(); g.sim(t, true); g.resume();
-      requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const P = g.race.player, tn = Render.world.dyn.tunnel;
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const P = g.race.player, tn = Render.world.dyn.tunnel || { s0: Infinity, s1: Infinity, ranges: [] };   // (no tunnel on Zandvoort)
         const rg = tn.ranges || [[tn.s0, tn.s1]], s = P.q.s;
         res({ s, s0: tn.s0, s1: tn.s1, inT: rg.some(r => s > r[0] && s < r[1]), out: rg.every(r => s < r[0] - 10 || s > r[1] + 10), lv: Sfx.levels() }); }, 300); })); }), t);
     const samples = [];
