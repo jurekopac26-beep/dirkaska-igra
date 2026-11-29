@@ -42,7 +42,7 @@ try {
     for (let k = 0; k < 60 && !document.querySelector('#nv-list [data-nv-deli]'); k++) await wait(100);
     // a track folded (odločitev 29. 11., možnost 2): only its name until a tap opens it; once opened it stays open when drawn again
     const P = document.querySelector('#nv-list .nv-proga'), b0 = document.querySelector('#nv-list [data-nv-deli]');
-    const zl = !!P && !P.open && !!b0 && b0.getBoundingClientRect().width === 0;
+    const zl = !!P && !P.open && !!b0 && !(b0.checkVisibility ? b0.checkVisibility() : b0.getBoundingClientRect().width);
     if (P && !P.open) { P.querySelector('summary').click(); await wait(100); }
     d.scrollIntoView({ block: 'end' }); await wait(100);
     const W = innerWidth, b = document.querySelector('#nv-list [data-nv-deli]'), rows = [...document.querySelectorAll('#nv-list .nv-row .rlbl')].filter((e) => e.textContent);
