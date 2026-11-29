@@ -286,11 +286,11 @@
   "jsMs": 1.3
  },
  "lusail": {
-  "calls": 187,
-  "maxCalls": 240,
-  "kverts": 446,
-  "maxKverts": 613,
-  "jsMs": 0.98
+  "calls": 190,
+  "maxCalls": 258,
+  "kverts": 445,
+  "maxKverts": 611,
+  "jsMs": 1.94
  },
  "riohondo": {
   "calls": 214,
