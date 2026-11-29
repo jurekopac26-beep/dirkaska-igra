@@ -1,0 +1,100 @@
+{
+  "id": "gako",
+  "about": "Gako, Ruanda (id gako): 3.9 km of red-earth gravel track in Bugesera (Gashora), from the valley west of Lake Rumira along the lake and up the climb to the ridge north of it; point to point, the whole of OSM track w924401724 (the grid on its first ~150 m)",
+  "box": [
+    -2.232,
+    30.195,
+    -2.183,
+    30.25
+  ],
+  "closed": false,
+  "drive": [
+    "track"
+  ],
+  "route": [
+    [
+      -2.218592,
+      30.214174,
+      null,
+      "start (the grid on the first ~150 m) | track w924401724 at its junction with the unpaved road w374620989, in the valley west of Lake Rumira"
+    ],
+    [
+      -2.214877,
+      30.214522,
+      null,
+      "track w924401724, s 426 m"
+    ],
+    [
+      -2.213053,
+      30.217405,
+      null,
+      "track w924401724, s 808 m"
+    ],
+    [
+      -2.210107,
+      30.219647,
+      null,
+      "track w924401724, s 1225 m"
+    ],
+    [
+      -2.20704,
+      30.22157,
+      null,
+      "track w924401724, s 1629 m"
+    ],
+    [
+      -2.205618,
+      30.22479,
+      null,
+      "track w924401724, s 2024 m"
+    ],
+    [
+      -2.20363,
+      30.226505,
+      null,
+      "track w924401724, s 2406 m"
+    ],
+    [
+      -2.201713,
+      30.223529,
+      null,
+      "track w924401724, s 2815 m"
+    ],
+    [
+      -2.200105,
+      30.220531,
+      null,
+      "track w924401724, s 3204 m"
+    ],
+    [
+      -2.198172,
+      30.217647,
+      null,
+      "track w924401724, s 3607 m"
+    ],
+    [
+      -2.196929,
+      30.214979,
+      null,
+      "finish | end of w924401724 at the top of the climb, by Gashora"
+    ]
+  ],
+  "prefer": [],
+  "geoRoads": [],
+  "geoWater": [
+    "Lake Rumira",
+    "Lac Rumira",
+    "Lake Mirayi"
+  ],
+  "marks": [],
+  "places": [
+    [
+      "Gashora",
+      "277545685",
+      null
+    ]
+  ],
+  "dist": {
+    "grid": 150
+  }
+}
