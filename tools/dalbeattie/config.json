@@ -122,7 +122,50 @@
   "Dalbeattie Loch",
   "Urr Water"
  ],
- "marks": [],
+ "marks": [
+  [
+   "Plantain Loch",
+   "Plantain Loch",
+   "lake",
+   [
+    "w50234985"
+   ]
+  ],
+  [
+   "Granitni kamnolom",
+   "Granite quarry",
+   "quarry",
+   [
+    "w297240318"
+   ]
+  ],
+  [
+   "Stena kamnoloma",
+   "Quarry face",
+   "cliff",
+   [
+    "w297240320",
+    "w297240319"
+   ]
+  ],
+  [
+   "Spodnji kamnolom",
+   "Lower quarry",
+   "quarry",
+   [
+    "w297240317"
+   ]
+  ],
+  [
+   "Ribnika",
+   "Ponds",
+   "pond",
+   [
+    "w380039047",
+    "w380039048"
+   ]
+  ]
+ ],
  "places": [
   [
    "Dalbeattie Forest",

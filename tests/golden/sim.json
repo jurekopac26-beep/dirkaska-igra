@@ -7446,5 +7446,103 @@
    "rescues": 0,
    "repairs": 0
   }
+ },
+ "dalbeattie/race/cs": {
+  "digest": "8be172addc3363e26b7a08c4",
+  "lead": 1471.8,
+  "car0": [
+   357.58,
+   -1019.96
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "dalbeattie/demo/cs": {
+  "digest": "7cba362eb395ef68e17f7f13",
+  "lead": 1510.1,
+  "car0": [
+   357.3,
+   -1057.12
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "dalbeattie/upg/cs": {
+  "digest": "b229d5cd13672912c1730034",
+  "lead": 1465.9,
+  "car0": [
+   357.65,
+   -1014.24
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "dalbeattie/crash/cs": {
+  "digest": "f794fc5412305595d9e1a7fb",
+  "lead": 1279.9,
+  "car0": [
+   246.18,
+   -889.24
+  ],
+  "cover": {
+   "dmg": 0.89,
+   "loose": 4,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "dalbeattie/formula/cs": {
+  "digest": "8476e95c06d694a1a1ad27e4",
+  "lead": 1311.9,
+  "car0": [
+   274.83,
+   -902.4
+  ],
+  "cover": {
+   "dmg": 0.6,
+   "loose": 1,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "dalbeattie/lm/cs": {
+  "digest": "50e4cf99d4f562f22b6ca08e",
+  "lead": 1269.6,
+  "car0": [
+   236.53,
+   -886.32
+  ],
+  "cover": {
+   "dmg": 0.48,
+   "loose": 1,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "dalbeattie/car/cs": {
+  "digest": "b2e2d6fb4d0e8adc3b217f85",
+  "lead": 1265.1,
+  "car0": [
+   231.92,
+   -884.8
+  ],
+  "cover": {
+   "dmg": 0.42,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
  }
 }

@@ -2002,5 +2002,25 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "dalbeattie": {
+  "meshes": 408,
+  "verts": 531987,
+  "instances": 8855,
+  "props": 0,
+  "crowd": 9,
+  "world": "53c19fb4",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshPhongMaterial": "270c1e9d",
+   "-:MeshLambertMaterial": "9005270f",
+   "crowd:MeshLambertMaterial": "414b1f63",
+   "flags:MeshLambertMaterial": "44a885c7",
+   "ao:MeshBasicMaterial": "a5ff0a98",
+   "life:MeshLambertMaterial": "271f04d7",
+   "lifeShadow:MeshBasicMaterial": "d4022082",
+   "life:MeshBasicMaterial": "1f39dd3a"
+  }
  }
 }
