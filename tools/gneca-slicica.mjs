@@ -13,7 +13,8 @@
 //   --sek: sekund navidezne ure od --od s časa dirke; --lod: nastavitve Core.LOD za obisk (JSON); --profil=N: N funkcij z največ lastnega
 //   časa (profil CDP, ms na sličico), --sklad=1: s klicatelji (dve ravni), --skupno=1: skupni čas (funkcija s svojimi klici); postavitev = razporeditev in slog strani (CDP, zunaj časa JS
 //   ali v njem, če jo skript izsili); --slika: slika zaslona na koncu (ime dobi število avtov; --dsf: gostota pik slike); --surovo: surovi profil CDP v datoteko (z --profil; ime dobi
-//   število tekmecev), za razčlenitev po funkcijah in klicateljih; GAME_ROOT=pot: igra iz druge mape.
+//   število tekmecev), za razčlenitev po funkcijah in klicateljih; GAME_ROOT=pot: igra iz druge mape. --izhod: po sličici [čas JS, koraki, fizika ms,
+//   risanje ms, kup JS v KB] (padec kupa = zbiranje smeti v tej sličici; rast = dodeljeno v sličici).
 import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
 import fs from 'node:fs';
 
@@ -50,7 +51,7 @@ async function ena(browser, base, rivals) {
         if (f.name !== 'frame' || Z.done) return f(t);
         if (!Z.on) { if (!(g.phase === 'racing' && R && R.state === 'racing' && R.time >= od)) return f(t); Z.on = true; Z.now = Z.t0 = t; }
         const c = Z.cur = { v: Z.now, js: 0, n: 0, s: 0, r: 0, rt: R.time, calls: 0, verts: 0 };
-        Z.calls = 0; Z.verts = 0; const a = performance.now(); f(Z.now); c.js = performance.now() - a; c.calls = Z.calls; c.verts = Z.verts; Z.cur = null; Z.f.push(c);
+        Z.calls = 0; Z.verts = 0; const a = performance.now(); f(Z.now); c.js = performance.now() - a; c.calls = Z.calls; c.verts = Z.verts; c.h = performance.memory ? performance.memory.usedJSHeapSize : 0; Z.cur = null; Z.f.push(c);
         Z.now += Math.max(1000 / 60, c.js);
         if (Z.now - Z.t0 >= sek * 1000) { Z.on = false; Z.done = true; Z.rt = R.time; }
       });
@@ -81,11 +82,11 @@ async function ena(browser, base, rivals) {
       ostalo: r1(avg(f.map(c => c.js - c.s - c.r))), postavitev: r1((lay1.t - lay0.t) / Math.max(1, lay1.n - lay0.n)), hitrost: Math.round((R.rt - f[0].rt) / ura * 100), klici: Math.round(avg(f.map(c => c.calls))), kliciNajvec: Math.max(...f.map(c => c.calls)), oglisca: Math.round(avg(f.map(c => c.verts)) / 1000), oglisceNajvec: Math.round(Math.max(...f.map(c => c.verts)) / 1000), napake: errors.length };
     console.log(`${PROGA}, ${o.avtov} avtov${o.lod ? ' (LOD)' : ''}${R.n > 1 ? ', igralec na koncu ' + o.mesto + '.' : ''}: sličica ${o.razmik} ms (p95 ${o.p95}, najdaljša ${o.najdaljsa}) = fizika ${o.fizika} (${o.korakov} korakov × ${o.msKorak}, največ ${o.korakovNajvec}) + risanje ${o.risanje} + ostalo ${o.ostalo}; postavitev strani ${o.postavitev}; hitrost dirke ${o.hitrost} %, klici ${o.klici} (največ ${o.kliciNajvec}), oglišča ${o.oglisca} tisoč (največ ${o.oglisceNajvec})${errors.length ? '; NAPAKE: ' + errors.slice(0, 3).join(' | ') : ''}`);
     if (top) for (const [k, v] of top) console.log(`   ${String(r2(v / f.length)).padStart(6)} ms/sličico  ${k}`);
-    return Object.assign(o, top ? { profil: top.map(([k, v]) => [k, r2(v / f.length)]) } : {}, IZHOD ? { slicice: f.map(c => [r1(c.js), c.n, r1(c.s), r1(c.r)]) } : {});
+    return Object.assign(o, top ? { profil: top.map(([k, v]) => [k, r2(v / f.length)]) } : {}, IZHOD ? { slicice: f.map(c => [r1(c.js), c.n, r1(c.s), r1(c.r), Math.round(c.h / 1024)]) } : {});
   } finally { await ctx.close(); }
 }
 
-const srv = await serve(), browser = await launch(), out = [];
+const srv = await serve(), browser = await launch(['--enable-precise-memory-info']), out = [];   // (kup JS po sličicah: padec = zbiranje smeti v tej sličici)
 try {
   console.log(`telefon 844×390, procesor ${CPU}× počasnejši, ${SEK} s od ${OD} s dirke${MESTO ? ', start z mesta ' + MESTO : ', leteči start'}${Object.keys(LOD).length ? ', LOD ' + JSON.stringify(LOD) : ''}`);
   for (const n of TEKMECI) for (let k = 0; k < PONOVI; k++) out.push(await ena(browser, srv.base, n));
