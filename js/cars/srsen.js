@@ -6,14 +6,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'srsen', name: 'SRŠEN 3', cat: 'dirkalni', ord: 8, drive: 'MR',
+    id: 'srsen', name: 'SRŠEN 3', cat: 'dirkalni', ord: 10, drive: 'MR',
     desc: 'Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik.',
     phys: { mass: 720, a: 1.7, b: 1.45, kI: 1.15, kw: 420, redline: 9000, idle: 3000, gears: [3.6, 2.75, 2.2, 1.82, 1.54, 1.32], final: 4.1, rw: 0.34, cDrag: 0.88, len: 5.1, wid: 1.9, steerMax: 0.47,
       tracK: 1.3, brakeK: 1.2, spinK: 0.15, aero: 0.0001, loose: 0.72, dmgK: 1.2, aiGap: 4.8, aiPass: 3.7, aiEdge: 1.5 },
-    arc: { amax: 2.0, kv: 2.5, rmin: 5.8 },
+    arc: { amax: 1.88, kv: 2.5, rmin: 5.8 },
     csp: { bx: 0.15, coast: -0.048, thr: 0, liftP: 0.13, pwr: 0.06, out: 1.05, turn: 1.1, w: 1.02, tv: 0.8 },
-    stats: { power: 8, grip: 9, weight: 9, drift: 3 },
-    price: 160000, pk: 'ta1', field: ['srsen'],
+    stats: { power: 10, grip: 10, weight: 10, drift: 4 },
+    expect: { t100: [2.58, 2.92], vmax: [241, 255], latG: [2.59, 2.71], d100: [18.9, 20.6] },   // (measured 2.73 / 248 / 2.65 / 19.7)
+    price: 450000, pk: 'ta1', field: ['srsen'],
     snd: { kind: 'i6', hz: 1.5, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod' },
     parts: { set: 'none', ht: 1.0, y0: 0.05,

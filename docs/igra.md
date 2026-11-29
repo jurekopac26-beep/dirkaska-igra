@@ -768,6 +768,9 @@ V igri je **53 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **FORMULA ORKAN** | zadnji, motor na sredini | 1000 KM | 798 kg | 650.000 kovančkov | Dirkalnik formule z odprtimi kolesi in krili (glej spodaj). |
 | **TAIFUN LM** | zadnji, motor na sredini | 762 KM | 960 kg | 600.000 kovančkov | Prototip za vzdržljivostne dirke (glej spodaj). |
 | **OREL GT3** | zadnji, motor na sredini | 558 KM | 1280 kg | 550.000 kovančkov | Dirkalnik GT3: kabina naprej, zračnik na strehi, veliko krilo s stranicama in difuzor. Tekmeci so izmenoma OREL GT3 in TIGER GT (mešano polje razreda GT3, krog enako hiter): OREL je hitrejši na ravninah in pri zaviranju, TIGER GT v ovinkih. |
+| **HUDOURNIK 26** | zadnji, motor na sredini | 843 KM | 800 kg | 600.000 kovančkov | Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje. |
+| **KRAGULJ 18** | zadnji, motor na sredini | 802 KM | 760 kg | 550.000 kovančkov | Dirkalnik formule s kratkim nosom: varovalni lok, plavut na pokrovu, deske ob kokpitu. |
+| **SRŠEN 3** | zadnji, motor na sredini | 571 KM | 720 kg | 450.000 kovančkov | Sodoben dirkalnik formule razred nižje: varovalni lok, okrogle stranice, šestvaljnik. |
 
 ### Tovornjaki
 

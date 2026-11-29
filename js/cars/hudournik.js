@@ -6,14 +6,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'hudournik', name: 'HUDOURNIK 26', cat: 'dirkalni', ord: 6, drive: 'MR',
+    id: 'hudournik', name: 'HUDOURNIK 26', cat: 'dirkalni', ord: 8, drive: 'MR',
     desc: 'Sodoben dirkalnik formule: varovalni lok nad voznikom, velika krila in podvozje.',
     phys: { mass: 800, a: 1.95, b: 1.65, kI: 1.3, kw: 620, redline: 12500, idle: 4000, gears: [4.3, 3.55, 2.95, 2.48, 2.1, 1.78, 1.5, 1.25], final: 4.2, rw: 0.36, cDrag: 0.95, len: 5.6, wid: 2.0, steerMax: 0.46,
       tracK: 1.4, brakeK: 1.3, spinK: 0.1, aero: 0.00014, loose: 0.7, dmgK: 1.2, aiGap: 5, aiPass: 3.8, aiEdge: 1.6 },
-    arc: { amax: 2.2, kv: 2.6, rmin: 6 },
+    arc: { amax: 1.98, kv: 2.6, rmin: 6 },
     csp: { bx: 0.15, coast: -0.05, thr: 0, liftP: 0.12, pwr: 0.06, out: 1.05, turn: 1.1, w: 1.02, tv: 0.8 },
-    stats: { power: 10, grip: 10, weight: 9, drift: 2 },
-    price: 250000, pk: 'ta1', field: ['hudournik'],
+    stats: { power: 10, grip: 10, weight: 10, drift: 3 },
+    expect: { t100: [2.38, 2.7], vmax: [259, 273], latG: [2.82, 2.94], d100: [17.6, 19.2] },   // (measured 2.52 / 266 / 2.88 / 18.3)
+    price: 600000, pk: 'ta1', field: ['hudournik'],
     snd: { kind: 'v8hi', hz: 1.7, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod' },
     parts: { set: 'none', ht: 0.98, y0: 0.05,

@@ -6,14 +6,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'kragulj', name: 'KRAGULJ 18', cat: 'dirkalni', ord: 7, drive: 'MR',
+    id: 'kragulj', name: 'KRAGULJ 18', cat: 'dirkalni', ord: 9, drive: 'MR',
     desc: 'Dirkalnik formule s kratkim nosom: varovalni lok, plavut na pokrovu, deske ob kokpitu.',
     phys: { mass: 760, a: 1.9, b: 1.65, kI: 1.25, kw: 590, redline: 12000, idle: 4000, gears: [4.2, 3.45, 2.88, 2.42, 2.06, 1.75, 1.48, 1.24], final: 4.2, rw: 0.36, cDrag: 0.92, len: 5.4, wid: 2.0, steerMax: 0.46,
       tracK: 1.38, brakeK: 1.28, spinK: 0.12, aero: 0.00012, loose: 0.7, dmgK: 1.2, aiGap: 5, aiPass: 3.8, aiEdge: 1.6 },
-    arc: { amax: 2.15, kv: 2.6, rmin: 6 },
+    arc: { amax: 1.94, kv: 2.6, rmin: 6 },
     csp: { bx: 0.15, coast: -0.05, thr: 0, liftP: 0.12, pwr: 0.06, out: 1.05, turn: 1.1, w: 1.02, tv: 0.8 },
-    stats: { power: 10, grip: 9, weight: 9, drift: 2 },
-    price: 220000, pk: 'ta1', field: ['kragulj'],
+    stats: { power: 10, grip: 10, weight: 10, drift: 4 },
+    expect: { t100: [2.42, 2.74], vmax: [262, 276], latG: [2.72, 2.84], d100: [17.9, 19.5] },   // (measured 2.56 / 269 / 2.78 / 18.6)
+    price: 550000, pk: 'ta1', field: ['kragulj'],
     snd: { kind: 'v8hi', hz: 1.6, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod' },
     parts: { set: 'none', ht: 0.95, y0: 0.05,
