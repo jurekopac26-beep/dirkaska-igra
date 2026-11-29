@@ -154,7 +154,10 @@ try {
     //    frame): a sound at most twice in that frame, every kind heard (not eight crunches), at most 8 playing. What is made ahead (prep):
     //    all of it made, in slices
     const R3 = await page.evaluate(async () => {
-      const g = window.__game, P = g.race.player, M = P.m, keep = { rpm: P.rpm, inThr: P.inThr, shiftT: P.shiftT, locked: P.locked };   // (P.speed: a getter)
+      const g = window.__game;
+      for (let i = 0; i < 200 && g.phase !== 'racing'; i++) g.sim(0.2, true);   // (Zandvoort's start lights take longer: the race on first, as it was on the old track)
+      g.pause(); for (let i = 0; i < 200 && Sfx.levels().prep.left !== 0; i++) await new Promise(res => setTimeout(res, 50));   // (the one-shots made ahead first: Zandvoort's heavier world leaves the idle slices later)
+      const P = g.race.player, M = P.m, keep = { rpm: P.rpm, inThr: P.inThr, shiftT: P.shiftT, locked: P.locked };   // (P.speed: a getter)
       Sfx.setRunning(true);
       const sh = () => Object.assign({}, Sfx.levels().engine.shots);
       const hold = async (thr, secs) => { const t0 = performance.now(); do { Object.assign(P, { inThr: thr, rpm: M.redline * 0.8, shiftT: 0, locked: false }); Sfx.update(g.race, P, null, thr); await new Promise(r => setTimeout(r, 16)); } while (performance.now() - t0 < secs * 1000); return sh(); };
