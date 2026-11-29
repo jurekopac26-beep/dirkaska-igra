@@ -6661,21 +6661,22 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
       // online, the race keeps up with the clock the phones share (slow frames and hitches up to 0.5 s are caught up), so a slower phone
       // does not lose time. Alone only the catching up is capped, each step the same STEP as ever: 4 steps a frame (1/30 s) whatever they
       // cost, so a slow frame does not pile up more steps and a slower next one (the start with a full field, docs/zatikanje-start.md),
-      // and past them further ones (to Core.LOD.fm, 8: the race on the clock down to 15 frames a second) only while the frame's steps so
-      // far took under Core.LOD.fb ms of the real clock (16; 29. 11.). Where the steps are cheap (alone, a small field, a big one whose
-      // far cars the LOD spares) the car answers on the clock on a slow phone too; where they are dear the frame is the capped one, never
-      // longer by more than one step, and the race runs slower than the clock rather than in longer frames. fb 0: the 4 steps alone, as
-      // till 29. 11.; the quick entry's proracun=0-40 sets it for the visit. A very big field (the rivals' LOD on) takes its cap from
-      // Core.LOD.fs: 4 as well (measured 27. 11., docs/zatikanje-start.md: more steps a frame whatever they cost bring the race nearer
-      // the clock on a slow phone, but every frame grows longer); the quick entry's koraki=4-10 sets it for the visit, to compare on a phone
+      // and past them further ones (to Core.LOD.fm, 8: the race on the clock down to 15 frames a second) only while one more, at the cost
+      // of this frame's steps so far, keeps the frame's steps within Core.LOD.fb ms of the real clock (16; 29. 11.). Where the steps are
+      // cheap (alone, a small field, a big one whose far cars the LOD spares) the car answers on the clock on a slow phone too; where they are
+      // dear (over 3.2 ms a step: a fifth would overrun the budget) the frame is the capped one, no longer, and the race runs slower than the
+      // clock rather than in longer frames. fb 0: the 4 steps alone, as till 29. 11.; the quick entry's proracun=0-40 sets it for the visit. A
+      // very big field (the rivals' LOD on) takes its cap from Core.LOD.fs: 4 as well (measured 27. 11., docs/zatikanje-start.md: more steps a
+      // frame whatever they cost bring the race nearer the clock on a slow phone, but every frame grows longer); the quick entry's koraki=4-10
+      // sets it for the visit, to compare on a phone
       const on = mp && mp.race, big = !on && race._lod && race._lod.on, lim = on ? 64 : big ? Core.LOD.fs || 4 : 4, fb = on ? 0 : Core.LOD.fb || 0, fm = Core.LOD.fm || 8;
       if (!restOn()) {   // (behind the results, every car home 3 s ago: no more steps, the cars stand as they were)
         if (on && on.late != null) { acc = on.late; on.late = null; } else acc += on ? dtNet : dt;   // (online: the lights went out this frame)
         let n = 0; const t0 = fb > 0 && acc >= STEP * lim ? performance.now() : 0;
         while (acc >= STEP && n < lim) { stepRace(STEP, inp); acc -= STEP; n++; }
         if (n >= lim) {
-          let open = fb > 0 && performance.now() - t0 < fb;
-          while (open && acc >= STEP && n < fm) { stepRace(STEP, inp); acc -= STEP; n++; open = performance.now() - t0 < fb; }
+          let el = fb > 0 ? performance.now() - t0 : 0, open = fb > 0 && el + el / n <= fb;   // (el / n: what one more step is taken to cost)
+          while (open && acc >= STEP && n < fm) { stepRace(STEP, inp); acc -= STEP; n++; el = performance.now() - t0; open = el + el / n <= fb; }
           if (!open || acc >= STEP) acc = 0;   // (out of time or of steps: the rest of the frame's time is let go, the race slower than the clock)
         }
       }

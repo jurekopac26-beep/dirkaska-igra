@@ -4821,8 +4821,8 @@ const Core = (function () {
   // off: LOD off for the visit (the quick entry's lod=0).
   // fs: with the LOD on the game catches up at most that many steps a frame (4 as in every other race; the quick entry's koraki=4-10
   // sets it for the visit: js/game.js, frame). fb, fm: past that cap a lone player's frame, in a race of any size, catches up to fm steps
-  // while its steps so far took under fb ms of the real clock (0: the cap alone, as it was till 29. 11.; the quick entry's proracun=0-40
-  // sets it for the visit)
+  // while one more, at the cost of its steps so far, keeps them within fb ms of the real clock (0: the cap alone, as it was till 29. 11.;
+  // the quick entry's proracun=0-40 sets it for the visit)
   const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, off: false };
   // the indices 0..n-1 in I sorted by cmp, ties by the index (what a stable sort of the list gives), by insertion from the order I had the last
   // time: from one step to the next only a few cars change places (Race._byDist, the order)
