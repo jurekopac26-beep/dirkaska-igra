@@ -11,9 +11,9 @@
 //   node tests/menu-lens.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
-const { loadCore, ROOT } = require('./lib/core.js');
+const { loadCore, frozenIds, ROOT } = require('./lib/core.js');
 
-const C = loadCore();
+const C = loadCore(), FROZEN = frozenIds();   // (a frozen track: as if deleted, O-28-56; its rows in the tables and its maps kept, as its file is, not checked)
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 global.window = {};
@@ -26,7 +26,7 @@ for (const d of C.TRACKS) {
   if (L[d.id] !== m) off.push(d.id + ': ' + L[d.id] + ' (the game: ' + m + ')');
 }
 check(`every track of the game (${ids.length}) has its length in the menu's table, to the metre (node tools/menu-lens.js)`, !off.length, off.join(', '));
-const extra = Object.keys(L).filter(id => !ids.includes(id));
+const extra = Object.keys(L).filter(id => !ids.includes(id) && !FROZEN.includes(id));
 check('no track in the table that is not in the game', !extra.length, extra.join(', '));
 
 // the heights for the graph: every track without a route map, as its road is (the same samples as tools/menu-lens.js takes)
@@ -46,7 +46,7 @@ for (const d of need) {
 check(`every track without a route map (${need.map(d => d.id).join(', ')}) has its heights for the graph, as the game's road (node tools/menu-lens.js)`, need.length > 0 && !poff.length, poff.join(', '));
 const nobase = need.filter(d => !d.test && !(P[d.id] && P[d.id].base > -500)).map(d => d.id);
 check('every real one with its start line\'s height above the sea (the graph\'s heights, the head\'s top)', !nobase.length, nobase.join(', '));
-const pextra = Object.keys(P).filter(id => !need.some(d => d.id === id));
+const pextra = Object.keys(P).filter(id => !need.some(d => d.id === id) && !FROZEN.includes(id));
 check('no heights in the table for a track that has a route map, or is not in the game', !pextra.length, pextra.join(', '));
 
 // the real tracks' shapes and corners (node tools/menu-lens.js): the start line first, the finish last (a circuit: its start again), the
@@ -65,7 +65,7 @@ for (const d of reals) {
   if (far([s[0], s[1]], at(a)) || far([s[n2 - 2], s[n2 - 1]], at(b)) || Math.max(wx, wy) < 196) soff.push(d.id + ': its ends or its size not the road\'s');
 }
 check(`every real track (${reals.length}) has its shape from above and its corners for the quick list, as the game's road (node tools/menu-lens.js)`, !soff.length, soff.join(', '));
-const sextra = [...Object.keys(SH), ...Object.keys(NC)].filter(id => !reals.some(d => d.id === id));
+const sextra = [...Object.keys(SH), ...Object.keys(NC)].filter(id => !reals.some(d => d.id === id) && !FROZEN.includes(id));
 check('no shape or corners for a test track or a track that is not in the game (the test tracks are frozen)', !sextra.length, [...new Set(sextra)].join(', '));
 
 // the flyovers: the menu offers camera 2 where the route has a flyover and plays assets/maps/fly-<id>.webm over its first picture
@@ -75,7 +75,7 @@ for (const id of flown) {
   for (const e of ['webm', 'webp']) if (!maps.includes('fly-' + id + '.' + e)) foff.push('fly-' + id + '.' + e + ' is missing');
   if (!(Array.isArray(F.frames) && F.frames.length > 60 && F.fps > 0)) foff.push(id + ': no frames');
 }
-for (const f of maps) { const m = /^fly-(.+)\.(?:webm|webp)$/.exec(f); if (m && !flown.includes(m[1])) foff.push(f + ' without a flyover in js/routes.js'); }
+for (const f of maps) { const m = /^fly-(.+)\.(?:webm|webp)$/.exec(f); if (m && !flown.includes(m[1]) && !FROZEN.includes(m[1])) foff.push(f + ' without a flyover in js/routes.js'); }
 check(`every flyover of js/routes.js (${flown.length} tracks) has its video and its first picture in assets/maps/, none there without its flyover`, flown.length > 0 && !foff.length, foff.join(', '));
 console.log(`\n${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);

@@ -299,8 +299,8 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
   check('the first win on a track of each stage (' + firsts.join(', ') + '): »Prva zmaga na progi«, by the stage of its cup', !badF.length, badF.join());
   const fin = cupIn(P, 's4-finale').tracks, badFin = fin.filter(id => (prva(dir(id))[0] || {}).amount !== N.prva[own(id)]);
   check('the final\'s tracks: the first win by the stage of their own cup (' + fin.map(id => id + ' ' + own(id)).join(', ') + ')', !badFin.length, badFin.join());
-  const test = C.TRACKS.find(d => d.test).id, pend = (C.TRACKS.find(d => d.pending) || { id: 'nic2' }).id, off = ['nic', test, pend].map(id => dir(id));
-  check('a win off the path (an unknown track, the test track ' + test + ', the pending ' + pend + '): no first win; the class win goal yes (any career race counts for the class goals)',
+  const off = ['nic', 'vrsic', 'jezero'].map(id => dir(id));   // (Vršič a test track, Jezero pending: frozen, as if deleted, O-28-56, so not in Core.TRACKS)
+  check('a win off the path (an unknown track, a frozen one: vrsic, jezero): no first win; the class win goal yes (any career race counts for the class goals)',
     off.every(r => !prva(r).length && !r.career.pot.prve.length && J(ids(r)) === J(['cilj:mali-zmaga'])));
   const noWin = ['1', 2, 0, true, null].filter(pos => dir('kildare', { pos }).nagrade.length);
   check('no win (pos "1", 2, 0, true, null): no first win, no class win goal', !noWin.length, J(noWin));
