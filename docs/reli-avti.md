@@ -105,9 +105,9 @@ Koordinacija nato zažene svežo sejo z istim modelom in naporom na isti veji.
 
 | Avto | Seja | Veja |
 |---|---|---|
-| DIHUR 90 | | `reli-avti/dihur` |
-| KRAGULJ 98 | | `reli-avti/kragulj` |
-| JAZBEC 02 | | `reli-avti/jazbec` |
+| DIHUR 90 | session_01BFNqNHNAoRCfHD6LnBZeJb | `reli-avti/dihur` |
+| KRAGULJ 98 | session_01BFNqNJxbn45QuL82ZAaQqN | `reli-avti/kragulj` |
+| JAZBEC 02 | session_01BFNqNLHAWUwbbUiaZNQDN1 | `reli-avti/jazbec` |
 
 ## Stanje
 
