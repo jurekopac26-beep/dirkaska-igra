@@ -1,8 +1,9 @@
-// The crowd's sound and a tunnel's ring (Monaco, the player on autopilot, the sound on): every circuit's world knows where its crowds are
-// (World.build: crowdPts, from the spectators and the grandstands); the crowd louder near them; in the tunnel under the hotel the engine
+// The crowd's sound and a tunnel's ring (Los Caracoles' galleries, then Zandvoort's crowd, the player on autopilot, the sound on; Monaco
+// frozen since 28. 11. 2026, O-28-56): every circuit's world knows where its crowds are
+// (World.build: crowdPts, from the spectators and the grandstands); the crowd louder near them; in a gallery the engine
 // rings off its walls (a short reverb), outside it not. The engines: each car its own type (the rally car a turbo four with anti-lag: pops
 // and the blow-off off the throttle, a clack at each gear), the rivals' engines on the nearest cars with the Doppler shift, the formula a V10.
-// The police radio (Vršič, the run from the police): static under its lines only.
+// The police radio (Rio do Rastro, the run from the police): static under its lines only.
 // The fleet's sounds: every vehicle's engine preset (Core.SND_KINDS, Sfx.probe rendered offline: plausible and every two apart), what
 // breaks (a rival wrecked: clang, glass, a wheel, the crunch, the fire; a pile-up), a turbo's blow-off and anti-lag (only when the throttle
 // shuts), the gear changes (the clack, a blip on the way down) and the rivals' Doppler shift as the old voices', and what is made ahead in
@@ -14,14 +15,15 @@ const T = checker('crowd, tunnel and vehicle sounds');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'monaco', sound: 1 }, { width: 844, height: 390 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', sound: 1 }, { width: 844, height: 390 });
   // 1. the crowds of every circuit's world (not an open road: its fans have their own sound)
-  const pts = await page.evaluate(() => ['jezero', 'gozd', 'spa', 'rbring', 'suzuka', 'pikes', 'monaco'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (Monaco's last: the race below is there)
+  const pts = await page.evaluate(() => ['silkeborg', 'sakhir', 'spa', 'rbring', 'montreal', 'pikes', 'zandvoort'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (the frozen Jezero Ring, Gozd, Suzuka and Monaco as if deleted: O-28-56)
   T.check('every circuit\'s world: where its crowds are (dozens of places), none on an open road', pts.every(([id, n]) => id === 'pikes' ? n === 0 : n >= 30), pts.map(p => p.join(' ')).join(', '));
 
-  // 2. a race at Monaco with the sound on: the crowd's level, the tunnel's ring inside the tunnel only
-  await page.evaluate(() => Sfx.resume());
-  await startTrack(page, 'monaco');
+  // 2. a race on Los Caracoles with the sound on: the tunnel's ring inside its galleries only (dyn.tunnel's ranges); then a race at Zandvoort:
+  //    the crowd's level near its spectators
+  await page.evaluate(() => { Sfx.resume(); window.__game.S.mode = 'race'; });
+  await startTrack(page, 'caracoles');
   // (the autopilot also in the frames drawn between the steps, as in flags.test: without it the car had no one at the wheel there, on a
   // slow machine up to a fifth of a second a step; into the wall at the hairpin before the tunnel, it stayed there: the player's car is
   // never put back on the road)
@@ -33,14 +35,20 @@ try {
     // steps near the tunnel, on until past it (a slow software-drawn frame can take a good part of a second)
     const step = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause(); g.sim(t, true); g.resume();
       requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const P = g.race.player, tn = Render.world.dyn.tunnel;
-        res({ s: P.q.s, s0: tn.s0, s1: tn.s1, inT: P.q.s > tn.s0 && P.q.s < tn.s1, lv: Sfx.levels() }); }, 300); })); }), t);
+        const rg = tn.ranges || [[tn.s0, tn.s1]], s = P.q.s;
+        res({ s, s0: tn.s0, s1: tn.s1, inT: rg.some(r => s > r[0] && s < r[1]), out: rg.every(r => s < r[0] - 10 || s > r[1] + 10), lv: Sfx.levels() }); }, 300); })); }), t);
     const samples = [];
     for (let k = 0, x = null; k < 45 && !(x && x.s > x.s1 + 120); k++) samples.push(x = await step(x && x.s > x.s0 - 400 ? 1.5 : 3));
-    const inside = samples.filter(x => x.inT), outside = samples.filter(x => x.s < x.s0 - 10 || x.s > x.s1 + 10);   // (its mouths: a few metres either way)
+    const inside = samples.filter(x => x.inT), outside = samples.filter(x => x.out);   // (its mouths: a few metres either way)
     T.check('the tunnel rings while the car is in it, and only then', inside.length >= 2 && inside.every(x => x.lv.tunnel > 0.5) && outside.every(x => x.lv.tunnel < 0.2), JSON.stringify(samples.map(x => [Math.round(x.s), +x.lv.tunnel.toFixed(2)])));
-    T.check('the crowd heard near the spectators', samples.some(x => x.lv.stands > 0.2 && x.lv.standsGain > 0.02), JSON.stringify(samples.map(x => +x.lv.stands.toFixed(2))));
+    await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); });
+    await startTrack(page, 'zandvoort');
+    await page.evaluate(() => { window.__game.autoDrive = true; });
+    const crowd = [];
+    for (let k = 0; k < 30 && !crowd.some(x => x.lv.stands > 0.2 && x.lv.standsGain > 0.02); k++) crowd.push(await step(3));
+    T.check('the crowd heard near the spectators (Zandvoort)', crowd.some(x => x.lv.stands > 0.2 && x.lv.standsGain > 0.02), JSON.stringify(crowd.map(x => +x.lv.stands.toFixed(2))));
   }
-  // 3. the engines (the race at Monaco on autopilot, the rally car BURJA R7): its own type (a turbo four with anti-lag), the gears changed with
+  // 3. the engines (the race at Zandvoort on autopilot, the rally car BURJA R7): its own type (a turbo four with anti-lag), the gears changed with
   // a clack, pops on the overrun and the blow-off; the nearest rivals' engines by their cars, with the Doppler shift as they pass
   if (ready) {
     const eng = [];
@@ -59,7 +67,7 @@ try {
       dops.some(d => d < 0.99) && dops.some(d => d > 1.01), JSON.stringify({ kinds: [...kinds], dop: [Math.min(...dops), Math.max(...dops)] }));
     // the formula: a V10 screaming several times higher at the same share of its revs
     await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); g.S.car = Core.MODELS.findIndex(m => m.id === 'formula'); });
-    await startTrack(page, 'jezero');
+    await startTrack(page, 'zandvoort');
     const f = await page.evaluate(() => new Promise(res => { const g = window.__game; g.sim(4, true); requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); const P = g.race.player; res({ e: Sfx.engines().player, r: P.rpm / P.m.redline }); })); }));
     T.check('the formula: a V10 (ten firings a cycle: several hundred Hz)', f.e.kind === 'v10' && f.e.f * 10 > 300, JSON.stringify(f));
     // 4. every vehicle's engine (the player's car given each model in turn for a few sound frames): its preset (a registered vehicle's
@@ -118,7 +126,7 @@ try {
     //    the grid (Core.wreckCar with damage on: every part, the glass, its wheels): the clang of its panels, the glass, a wheel off and the
     //    crunch heard, then its fire crackling
     await page.evaluate(() => { const g = window.__game; g.pause(); g.autoDrive = false; g.S.car = Core.MODELS.findIndex(m => m.id === 'zmaj'); });   // (the car on the grid as before: no autopilot in the frames)
-    await startTrack(page, 'jezero');
+    await startTrack(page, 'zandvoort');
     // (1.5 s from the race's first frame: on the track already loaded (the formula's, above) no loading screen compiles the new race's
     // materials ahead, so its first frame does it, which can take seconds in software WebGL)
     const R1 = await page.evaluate(() => new Promise(res => { const g = window.__game, f0 = g.fr.drawn, t0 = performance.now(); g.resume();
@@ -187,10 +195,10 @@ try {
     T.check('a pile-up (six rivals wrecked at once): a sound at most twice in that frame, panels, glass, wheels and crunch all heard, at most 8 playing',
       most <= 2 && ['clang', 'glass', 'wheel', 'crunch'].every(heard) && R3.d1.live <= 8, `at ${R3.dist.join(', ')} m: ` + JSON.stringify(F) + ` live ${R3.d1.live}, merged +${R3.d1.merged - R3.d0.merged}, dropped +${R3.d1.dropped - R3.d0.dropped}`);
     T.check('the sounds made ahead (prep): all of it, in slices', R3.prep.left === 0 && R3.prep.slices >= 10, JSON.stringify(R3.prep));
-    // 8. the run from the police (Vršič, last: the race it starts is the police's, no rivals): the police radio's static under each line it says (the squelch opens, a bed of static, the roger
+    // 8. the run from the police (Rio do Rastro, last: the race it starts is the police's, no rivals): the police radio's static under each line it says (the squelch opens, a bed of static, the roger
     //    beep), quiet between the lines
     await page.evaluate(() => { window.__game.S.mode = 'police'; });
-    await startTrack(page, 'vrsic');
+    await startTrack(page, 'rastro');
     // (the radio speaks once the race is on: first its intro, in the game's time; on a slow machine the new world's first frames take a while
     // and the intro with them, so the race racing first, up to two minutes, then the radio's lines in real time)
     await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 120000, polling: 200 }).catch(() => {});
