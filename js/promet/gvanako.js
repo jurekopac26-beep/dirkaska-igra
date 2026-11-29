@@ -40,7 +40,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
       over: { doorL: { lx: 0.18, y: 1.05 }, doorR: { lx: 0.18, y: 1.05 }, mirrorL: { lx: 0.34, y: 1.25 }, mirrorR: { lx: 0.34, y: 1.25 } } },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1600, inner: 1400 }, budgetHi: { inner: 1750 },   // (a long double cab with a bed: the shell over a car's 1400; its cabin: the dashboard with its dials, the wheel, the seats, four doors' cards)
+      budget: { outer: 1700, inner: 1400 }, budgetHi: { inner: 1750 },   // (a long double cab with a bed: the shell over a car's 1400; its cabin: the dashboard with its dials, the wheel, the seats, four doors' cards)
       body: { len: 5.3, wid: 1.85, door: [0.98, -0.02], bumpY: [0.72, 0.62],
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.855, 0.885, 0.46, 1.13, 0.865, 1.16, 0.006, 'b', 0.1],     // the tailgate's face (the cap)
