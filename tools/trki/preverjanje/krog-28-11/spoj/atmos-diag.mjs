@@ -3,19 +3,21 @@
 // na naslovnem zaslonu. Kode igre ne spreminja. Izpiše eno vrstico JSON; izhod 0 = nič ne sveti, 1 = nekaj sveti, 2 = napaka.
 // Zagon (v tej mapi; brskalnik kot pri testih: node_modules/playwright):
 //   node atmos-diag.mjs                 ista pot kot test
-//   node atmos-diag.mjs --kosi          na naslovnem zaslonu najprej počaka, da avti predstavitvene dirke izgubijo vsaj en del (do 90 s)
+//   node atmos-diag.mjs --odtrgaj       na naslovnem zaslonu najprej zadnjim trem avtom predstavitvene dirke odtrga zadnji odbijač z igrino
+//                                       funkcijo Core.detachPart (prisili predpogoj padca: odpadli deli v predstavitveni dirki)
 //   node atmos-diag.mjs --pogostost=20  samo predstavitvena dirka: 20 odpiranj, število odpadlih delov ob 7,5 s in 12 s dirke
-// Drugo drevo igre (na primer izvoz `main`): GAME_ROOT=<pot> node atmos-diag.mjs ...   (pomožna koda testov ostane iz tega drevesa)
+// Drugo drevo igre: GAME_ROOT=<pot> node atmos-diag.mjs ...   (pomožna koda testov ostane iz tega drevesa). Meritve `main` v
+// atmos-meritve.md so narejene drugače: skripta je prepisana v isto mapo izvoza `main`, da tečeta njegova igra in njegova pomožna koda.
 import { serve, launch, openGame, startTrack } from '../../../../../tests/browser/lib.mjs';
 
 const arg = (k) => { const a = process.argv.slice(2).find(x => x === '--' + k || x.startsWith('--' + k + '=')); return a ? (a.includes('=') ? a.split('=')[1] : true) : null; };
-const KOSI = !!arg('kosi'), POGOSTOST = +arg('pogostost') || 0;
+const ODTRGAJ = !!arg('odtrgaj'), POGOSTOST = +arg('pogostost') || 0;
 const SET = { quality: 'normal', shadows: 0, camera: 'chase', track: 'rbring', weather: 'dry' }, VP = { width: 844, height: 390 };
 
 const srv = await serve();
 const browser = await launch();
 const t00 = Date.now();
-const out = { ok: false, nacin: POGOSTOST ? 'pogostost' : KOSI ? 'kosi' : 'test' };
+const out = { ok: false, nacin: POGOSTOST ? 'pogostost' : ODTRGAJ ? 'odtrgaj' : 'test' };
 try {
   if (POGOSTOST) {
     // samo naslovni zaslon: koliko delov so avti predstavitvene dirke izgubili do 7,5 s (v testu približno čas vrnitve na naslov ponoči) in do 12 s
@@ -54,7 +56,14 @@ try {
     const st = [];
     const mark = async (tag) => { const d = await diag(tag); d.ms = Date.now() - t00; st.push(d); return d; };
 
-    if (KOSI) await page.waitForFunction(() => { const d = window.__game.demo; return d && d.debrisId >= 1; }, null, { timeout: 90000 });
+    if (ODTRGAJ) {
+      out.odtrgano = await page.evaluate(() => {
+        const C = typeof Core !== 'undefined' ? Core : window.Core, d = window.__game.demo, r = [];
+        for (const c of d.cars.slice(-3)) { const T = C.partsOf(c.m), name = ['bumperR', 'bumperF', 'hood'].find(n => T[n] && !c.lost[n]); if (name) { C.detachPart(c, name); r.push(c.m.id + ':' + name); } }
+        return r;
+      });
+      await page.waitForFunction(() => window.__game.demo.debrisId >= 1, null, { timeout: 15000 });
+    }
     await act('to-track'); await page.waitForTimeout(300);
     await mark('s0 dan');
     await pick('season', 'autumn'); await page.waitForTimeout(300);
