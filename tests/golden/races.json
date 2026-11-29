@@ -2349,6 +2349,56 @@
   "nan": false,
   "digest": "5f488f72d30b98f3e0043f68"
  },
+ "parand/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 244.79,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "54fc108b8b22b49329b0b771"
+ },
+ "parand/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 287.36,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3be8738d8d4c2543648eae41"
+ },
+ "parand/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 218.26,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "cf7d7fc436a6d3cab237b0c1"
+ },
+ "parand/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 222.17,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "478af2d8c4487f2508b4e245"
+ },
+ "parand/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 251.07,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f1cecca6a756ee34fd1e2f13"
+ },
  "hakone/cs": {
   "finished": 21,
   "cars": 21,

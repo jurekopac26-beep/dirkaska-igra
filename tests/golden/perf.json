@@ -551,5 +551,12 @@
   "kverts": 338,
   "maxKverts": 352,
   "jsMs": 1.34
+ },
+ "parand": {
+  "calls": 220,
+  "maxCalls": 297,
+  "kverts": 666,
+  "maxKverts": 807,
+  "jsMs": 1.54
  }
 }

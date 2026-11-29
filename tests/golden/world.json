@@ -2002,5 +2002,39 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "parand": {
+  "meshes": 454,
+  "verts": 541132,
+  "instances": 1979,
+  "props": 59,
+  "crowd": 29,
+  "world": "6b31984c",
+  "propsHash": "e2a878f0",
+  "floor": "981e2dfd/8904",
+  "groups": {
+   "-:MeshLambertMaterial": "7d81ec04",
+   "-:MeshBasicMaterial": "734f73ec",
+   "parand roads:MeshLambertMaterial": "6698ebbd",
+   "parand dirt tracks:MeshLambertMaterial": "66555792",
+   "parand car parks:MeshLambertMaterial": "86f991f3",
+   "parand motorway:MeshLambertMaterial": "88f1e10",
+   "parand median barrier:MeshLambertMaterial": "31ff19a3",
+   "parand motorway cars:MeshLambertMaterial": "20a965a2",
+   "parand motorway lorries:MeshLambertMaterial": "55e253ff",
+   "parand railway:MeshLambertMaterial": "57259c98",
+   "parand locomotive:MeshLambertMaterial": "e7249f51",
+   "parand wagons:MeshLambertMaterial": "c76f6ce0",
+   "rsFar:MeshBasicMaterial": "ae406721",
+   "crowd:MeshLambertMaterial": "838b2c47",
+   "jet smoke:MeshBasicMaterial": "684b759b",
+   "flags:MeshLambertMaterial": "a28cf8ac",
+   "ao:MeshBasicMaterial": "ec3afb20",
+   "roadwear:MeshLambertMaterial": "5a55b87a",
+   "brakeBoards:MeshLambertMaterial": "e2d80797",
+   "life:MeshLambertMaterial": "876ba75a",
+   "lifeShadow:MeshBasicMaterial": "60f2f7",
+   "life:MeshBasicMaterial": "5c50344d"
+  }
  }
 }
