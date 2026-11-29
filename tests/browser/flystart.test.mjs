@@ -32,7 +32,7 @@ try {
     g.resume();
     return { out, at, kept, msg0, t0, lead: +lead.toFixed(1), d0: +d0.toFixed(0), fly: r.opts.flying, lch: !!r.lch, tt: r.timeTrial, cars: r.cars.length, lights: $('h-lights').classList.contains('show') };
   });
-  for (const id of ['vrsic', 'pikes', 'nring']) {
+  for (const id of ['rastro', 'pikes', 'nring']) {
     await startTrack(page, id, id === 'nring' ? null : 'race');
     const r = await look(), lits = r.out.map(o => o.lit).join(''), N = id === 'nring' ? 100 : 22, E = Math.min(10 / 12 * (N - 1), 30);   // (E: the column's length, s)
     T.check(`${id}: the race begins at once, no lights, the ${N} cars in one line (the player's car at the back, ~${Math.round(E)} s behind the leader, below the start line)`,
@@ -42,7 +42,7 @@ try {
       JSON.stringify(r.out) + ' ' + JSON.stringify(r.at));
   }
   // the same road's time trial and a circuit's race: the standing start with the lights, as ever
-  for (const [id, mode] of [['vrsic', 'tt'], ['jezero', null]]) {
+  for (const [id, mode] of [['rastro', 'tt'], ['zandvoort', null]]) {
     await startTrack(page, id, mode);
     const r = await page.evaluate(() => { const g = window.__game; return { fly: g.race.opts.flying || 0, phase: g.phase, lights: document.getElementById('h-lights').classList.contains('show') }; });
     T.check(`${id}${mode ? ' (' + mode + ')' : ''}: no flying start, the lights`, !r.fly && (r.phase === 'intro' || r.phase === 'lights'), JSON.stringify(r));
