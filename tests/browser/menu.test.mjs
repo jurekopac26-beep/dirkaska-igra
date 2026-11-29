@@ -187,6 +187,7 @@ try {
       const load = (u) => new Promise((res) => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res(null); i.src = u; });
       const out = [];
       for (const [id, E] of Object.entries(window.MENU.wideMaps || {})) {
+        if (!Core.TRACKS.some(d => d.id === id)) continue;   // (a frozen track as if deleted, O-28-56: its files kept, not tested)
         const T = window.ROUTES[id].top, A = 'assets/maps/';
         out.push({ id, E, test: !!(Core.TRACKS.find(d => d.id === id) || {}).test, W: T.W, H: T.H, w: await load(A + 'wide-' + id + '.webp'), r: await load(A + 'wide-' + id + '-rain.webp'), a: await load(A + 'isle-' + id + '.webp'), b: await load(A + 'isle-' + id + '-rain.webp') });
       }
@@ -1309,7 +1310,7 @@ try {
     T.check(`${w}x${h}: in the quick list a country of one track (Japan): its track's card (Hakone): Select and Race! in sight without scrolling, 44 px or more; the back arrow and the cross 44 px or more`,
       placed(q3.sh) && q3.btns.length === 2 && q3.btns.every(b => within(b, q3.sh) && b.t >= q3.body.t - 0.5 && b.b <= q3.body.b + 0.5 && b.h >= 44) &&
       q3.bk && q3.bk.w >= 44 && q3.bk.h >= 44 && q3.x.w >= 44, JSON.stringify({ sh: q3.sh, body: q3.body, btns: q3.btns, bk: q3.bk }));
-    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     await page.waitForFunction(() => !MenuIzbor.isOpen() && !document.getElementById('menu-host').shadowRoot.querySelector('.izb'), null, { timeout: 10000 });
     // the Earth (sklop 9): the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the
     // screen, none over another or the title, the column upright at the right, lying at the left; a country's card (Japan) upright from the
@@ -1338,7 +1339,7 @@ try {
         !!y3.card && cardAt(y3.card.r, 510) && (!side || (u3.tb[2] <= y3.card.r[0] && u3.ts[2] <= y3.card.r[0])) && u3.btns.length === 2 &&
         u3.btns.every(b => b[1] >= u3.body[1] - 0.5 && b[3] <= u3.body[3] + 0.5 && b[3] <= u3.H + 0.5 && b[3] - b[1] >= 43.5) && big(u3.bk) && big(u3.x) && clean(y3),
         JSON.stringify({ tb: u3.tb, ts: u3.ts, c3: y3.card && y3.card.r, body: u3.body, btns: u3.btns, bk: u3.bk, x3: u3.x }));
-      await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await zem(page, 0);
+      await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await zem(page, 0);
     }
     T.check(`${w}x${h}: no page errors`, !real(errors).length, real(errors).join(' | '));
     await ctx.close();
