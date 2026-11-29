@@ -35,7 +35,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the gear lever, the headrests, the third brake lamp on the parcel shelf
     { const C = [0.6, 0.9, -0.37], ax = [0.6, -0.8], R = 0.18, rr = 0.016, e2 = [-ax[1], ax[0]];
       const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-      const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+      const rings = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
       K.skin(rings, [0.06, 0.06, 0.065], null, null, IN);
       for (const a of [Math.PI / 2, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.012, PL2, Object.assign({ n: 4 }, IN));
       K.cyl(at(0, 0, -0.01), at(0, 0, 0.03), 0.05, PL, Object.assign({ n: 6, capB: PL2 }, IN));
