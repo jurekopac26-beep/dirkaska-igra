@@ -988,7 +988,8 @@
    -3.9,
    -29.5,
    55.8
-  ] },
+  ]
+ },
  "hafit": {
   "s": 2028,
   "o": "Serpentine pod apnenčasto steno",
@@ -1040,5 +1041,9 @@
    109.6,
    49.9
   ]
+ },
+ "maputo": {
+  "s": 3176,
+  "o": "Lasnica"
  }
 }
