@@ -56,8 +56,8 @@ try {
   T.check('no shader or page errors on any track', errors.length === 0, errors.slice(0, 5).join(' | '));
 
   if (DEL !== '2') {   // (the checks 2-4 in the first part only)
-  // 2. the foam at the shore: the Riviera's beach seen from above (the shore band drawn, then hidden: the band adds the white of the foam and the surf)
-  await startTrack(page, 'riviera');
+  // 2. the foam at the shore: Porto Moniz's shore seen from above (the Riviera frozen, O-28-56) (the shore band drawn, then hidden: the band adds the white of the foam and the surf)
+  await startTrack(page, 'portomoniz');
   await page.evaluate(() => window.__game.pause());
   const white = (band) => page.evaluate((band) => {
     let B = null; Render.world.root.traverse(o => { if (o.isMesh && o.geometry.attributes.shore) B = o; });
@@ -78,7 +78,7 @@ try {
     return +(n / px).toFixed(4);
   }, band);
   const w1 = await white(true), w0 = await white(false);
-  T.check('the Riviera: the foam and the surf white at the beach (the shore band drawn vs hidden)', w1 > w0 + 0.01, JSON.stringify({ with: w1, without: w0 }));
+  T.check('Porto Moniz: the foam and the surf white at the shore (the shore band drawn vs hidden)', w1 > w0 + 0.01, JSON.stringify({ with: w1, without: w0 }));
 
   // 3. the water mirrors the race's sky: at night a dark one
   const sky = () => page.evaluate(() => { const c = World.waterSky.top.value; return +((c.r + c.g + c.b) / 3).toFixed(3); });

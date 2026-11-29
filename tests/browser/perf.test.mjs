@@ -82,8 +82,8 @@ try {
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]);
     wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
   });
-  // (Jezero too, a test track trackIds leaves out: tests/browser/fleet.test.mjs reads its budget from here)
-  const ids = await trackIds(page); if (!ids.includes('jezero')) ids.unshift('jezero');
+  // (Jezero, the test track once measured here too, is frozen, as if deleted (O-28-56): tests/browser/fleet.test.mjs reads Spa's and the Nürburgring's budgets)
+  const ids = await trackIds(page);
   for (const id of ids) {
     if (only && !only.includes(id)) continue;
     await startTrack(page, id);
