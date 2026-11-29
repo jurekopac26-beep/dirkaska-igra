@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600">
+<title>Kuwait</title>
+<!-- Ratio 1:2. Three equal bands, green, white and red; at the hoist a black trapezoid, the full height at the hoist, the white band's
+     height at a quarter of the length. Colours: green #007A3D, white #FFFFFF, red #CE1126, black #000000. -->
+<path fill="#007A3D" d="M0,0H1200V200H0Z"/>
+<path fill="#FFFFFF" d="M0,200H1200V400H0Z"/>
+<path fill="#CE1126" d="M0,400H1200V600H0Z"/>
+<path fill="#000000" d="M0,0L300,200V400L0,600Z"/>
+</svg>

@@ -74,6 +74,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Montréal, Kanada | `montreal` | krog | 4,4 km | 279 | 75 % | 2 | ravno |
 | Termas de Río Hondo, Argentina | `riohondo` | krog | 4,8 km | 275 | 63 % | 3 | ravno |
 | Lusail, Katar | `lusail` | krog | 5,4 km | 275 | 68 % | 3 | ravno |
+| Arifjan, Kuvajt | `arifjan` | krog | 5,6 km | 267 | 62 % | 1 | 13 m razpona |
 | London, Anglija | `london` | krog | 1,8 km | 258 | 79 % | 0 | ravno |
 | Aguascalientes, Mehika | `aguascalientes` | krog | 1,3 km | 258 | 48 % | 0 | ravno |
 | Sakhir, Bahrajn | `sakhir` | krog | 5,4 km | 252 | 71 % | 2 | 16 m razpona |
@@ -94,6 +95,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 ## Do 60 m ob cesti
 
 - **Aguascalientes, Mehika** (`aguascalientes`, asfalt): Oval na visoki planoti (1860 m), štirje levi ovinki; svetel star asfalt, 1,1 m betonski zid tik ob robu (bel z zelenimi in rdečimi odseki) z rjavo lovilno mrežo, znotraj nizek zelen-bel zid; zavita glavna tribuna z ložami, mala tribuna in dva stolpa (eden z mostom čez progo); odprti boksi za ograjo z mehaniki, notranja ovinkasta cesta s temnejšim asfaltom in mali predor pod zadnjo ravnino; naslikana imena krajev, rdeče-beli robniki, zastave Mehike; suha olivno-rjava trava, grmi in redka drevesa, kmetije iz ilovnatih zidakov; na obzorju nizki griči in gorovja okrog doline.
+- **Arifjan, Kuvajt** (`arifjan`, asfalt): Robniki, za njimi utrjen prod; boksi ob ciljni ravnini z garažami, zid boksov, startni portal, stavba za nadzor dirke in tribunska stavba s streho, kuvajtske zastave, transparenti z imeni krajev; vlečna steza ob dolgi ravnini z betonskimi zidovi, suho korito, druge postavitve, karting in motokrosna steza, ograja kompleksa; rahel pesek, nizko grmičevje, na zalivanih tratah konokarpusi. Dlje: Ravna puščava v izmaglici, na vzhodu morje.
 Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, ko je opis proge narejen.
 
 - **Bâlea, Romunija** (`balea`, asfalt): Jeklene varnostne ograje, kjer teren pada, in na zunanji strani ovinkov, beli smerni stebrički; opozorilni trikotniki 90 m pred vsako serpentino in rdeče table z belimi puščicami; Pod zgornjim krakom ob serpentinah visok kamnit podporni zid iz skrilavca (rahlo nagnjen), drugod nizki zidovi; Alpski pašniki s šopi trave in nizkim cvetjem, v zaplatah ruševje in brin; sivo-rjavi skrilavec v ploščah in balvanih, melišča pod stenami, staro snežišče v žlebovih nad ~2.120 m; Trije tropi ovc s pastirjem na pašnikih ob cesti, redki gledalci ob startu, cilju in serpentinah; Žičnica z jeklenimi stebri in kabino ob zgornjem delu; ob jezeru koče in stojnice (kamnito pritličje, strma pločevinasta streha), parkirišče z avtomobili in ljudmi; za ciljem betonski portal predora pod skalo. Dlje: Greben Făgăraș s krnicami, dolina proti severu; jezero Bâlea (modrozeleno, ~4,9 ha) pri cilju.

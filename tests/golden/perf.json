@@ -551,5 +551,12 @@
   "kverts": 338,
   "maxKverts": 352,
   "jsMs": 1.34
+ },
+ "arifjan": {
+  "calls": 171,
+  "maxCalls": 218,
+  "kverts": 598,
+  "maxKverts": 763,
+  "jsMs": 1.75
  }
 }

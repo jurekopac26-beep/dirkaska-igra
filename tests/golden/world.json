@@ -2002,5 +2002,35 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "arifjan": {
+  "meshes": 699,
+  "verts": 520629,
+  "instances": 6501,
+  "props": 63,
+  "crowd": 24,
+  "world": "6dc190b7",
+  "propsHash": "1ce1b67b",
+  "floor": "2197194f/11228",
+  "groups": {
+   "-:MeshLambertMaterial": "fa46b33a",
+   "-:MeshBasicMaterial": "20ed9973",
+   "arifjan ways:MeshLambertMaterial": "82fc6a9c",
+   "arifjan earth:MeshLambertMaterial": "14cd4bd",
+   "arifjan lines:MeshLambertMaterial": "6aa15e8a",
+   "rsFar:MeshBasicMaterial": "eb1ff521",
+   "crowd:MeshLambertMaterial": "c159e614",
+   "jet smoke:MeshBasicMaterial": "684b759b",
+   "flags:MeshLambertMaterial": "d9f1eb71",
+   "ao:MeshBasicMaterial": "9d06afa",
+   "roadwear:MeshLambertMaterial": "86276b17",
+   "worn:MeshLambertMaterial": "82015159",
+   "brakeBoards:MeshLambertMaterial": "c01fcc5e",
+   "life:MeshLambertMaterial": "da3fdf8d",
+   "lifeShadow:MeshBasicMaterial": "254830ef",
+   "life:MeshBasicMaterial": "97ffd6cb",
+   "zaslon-okvir:MeshLambertMaterial": "8ac23376",
+   "zaslon-slika:MeshBasicMaterial": "7d706233"
+  }
  }
 }
