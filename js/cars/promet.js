@@ -61,7 +61,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       look: {
         body: { len: L, wid: W, roofY: H, door: [x0, xB], lamps: [[r3(N + 0.007), hlY, hlZ], [r3(T - 0.007), tlY, tlZ]], bumpY: [bumpY, r3(ybE + 0.4 * (s.tailH - 0.1 - ybE))],
           secs, eye: { x: r3(xB + 0.35), y: r3(s.B + 0.16) } },
-        wheels: { style: 'std', spokes: s.spokes, w: r3(0.62 * s.rw), rim: s.rim ? rgb(s.rim) : [0.74, 0.76, 0.79], cap: [0.5, 0.52, 0.55], gap: 0.04 },
+        wheels: { style: 'std', spokes: s.spokes, w: r3(0.62 * s.rw), rim: s.rim ? rgb(s.rim) : [0.74, 0.76, 0.79], cap: [0.5, 0.52, 0.55], gap: 0.04, ...(s.wface ? { face: s.wface } : {}) },
+        // (s.hi: the Visoki build (look.hi), its own budget over the big vehicles' 2400 / 1200 when an object; s.wface: the rims' own face(h), else the std spokes)
+        ...(s.hi ? { hi: true, budgetHi: typeof s.hi === 'object' ? s.hi : {} } : {}),
         build(K) {
           const P = K.paint, BL = K.black, G = K.GLASS, CH = K.chrome, DK = [0.09, 0.09, 0.1];
           const ROOF = s.roof ? K.rgb(s.roof) : P, CLAD = [0.13, 0.135, 0.14], LINE = K.shade(P, 0.42);
@@ -192,11 +194,18 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     ['pkupex', 'KUPE X', 'Kupejevski crossover s spuščeno streho in sivo zgornjo polovico.', { paint: 0xd8701e, roof: 0x6b6e73, pillars: 1, L: 4.3, W: 1.77, H: 1.55, rw: 0.35, clr: 0.23, B: 1.03, noseH: 0.79, hoodH: 0.97, tailH: 0.98, rc: 0.25, rr: 0.62, clad: 1, cladH: 0.17, grille: 'slot', intake: 'bar', tlBar: 1, snd: 'hybrid', kw: 105, mass: 1450 }],
     ['pterenec', 'TERENEC', 'Škatlast terenec z okroglimi žarometi in rezervnim kolesom zadaj.', { paint: 0x5d7a3a, L: 4.3, W: 1.82, H: 1.82, rw: 0.38, clr: 0.32, cowl: 1.0, ws: 0.5, rr: 0.1, rc: 0.04, B: 1.14, noseH: 0.95, hoodH: 1.1, tailH: 1.12, cabW: 0.92, clad: 1, cladH: 0.22, rack: 0x2b2e33, round: 1, hlIn: 0.6, hlH: 0.09, grille: 'big', intake: 'bar', quarter: 1, spare: 1, spoiler: 0, spokes: 6, snd: 'diesel', kw: 96, mass: 1650 }],
     ['pokrogli', 'OKROGLI', 'Retro mali avto: kratek, z okroglimi žarometi, belo streho in kromirano linijo.', { paint: 0xb9c8d6, roof: 0xf2f0ea, L: 3.65, W: 1.7, H: 1.48, wb: 2.44, cowl: 0.9, ws: 0.8, B: 0.98, cabW: 0.92, hlIn: 0.55, hlH: 0.09, round: 1, grille: 'slot', intake: 'small', rc: 0.1, rr: 0.2, chromeLine: 1, spokes: 8, mirror: 0xf2f0ea, spoiler: 0, kw: 75, mass: 1150,
-      handle: 1, rim: 0xe9e6dc, seatCol: 0xa8744e,
+      handle: 1, rim: 0xe9e6dc, seatCol: 0xa8744e, hi: 1,
+      // the rims: the eight spokes and the cap of the std ones, on the player's and the showroom's (hi) four bolts on the cap
+      wface: (h) => { const RIM = rgb(0xe9e6dc), sw = h.hi ? 0.11 : 0.13;
+        for (let k = 0; k < 8; k++) h.spokeQ(k / 8 * Math.PI * 2 + 0.3, h.rr * sw, h.rr * 0.2, h.r1, RIM, h.z0, h.top);
+        h.capF(h.rr * 0.24, h.hi ? 8 : 6, [0.5, 0.52, 0.55], h.zd + 0.008, 0.016);
+        if (h.hi) for (let k = 0; k < 4; k++) { const an = k / 4 * Math.PI * 2 + Math.PI / 4, cx = Math.cos(an) * h.rr * 0.15, cy = Math.sin(an) * h.rr * 0.15, z = h.zd + 0.02, R = h.rr * 0.035;
+          for (let j = 0; j < 6; j++) { const b0 = j / 6 * Math.PI * 2, b1 = (j + 1) / 6 * Math.PI * 2;
+            h.g.triO([cx, cy, z + 0.006], [cx + Math.cos(b0) * R, cy + Math.sin(b0) * R, z], [cx + Math.cos(b1) * R, cy + Math.sin(b1) * R, z], [0.86, 0.87, 0.9], h.out); } } },
       // its own: chrome bumper blades round the corners with overriders, the chrome grille between the lamps, the indicators under them,
       // the creases on the bonnet, the fuel cap, the reversing lamps, the chrome over the plate; inside the dials and the thin wheel
       x: (K, c) => {
-        const { s, N, T, w, ybE, hlY, hlZ, tlY, tlZ, xCowl, XA, P, CH, BL, DC } = c, RUB = [0.1, 0.1, 0.11], IN = { inner: true, part: 'body' };
+        const { s, N, T, w, ybE, hlY, hlZ, tlY, tlZ, xCowl, xB, XA, P, CH, BL, DC } = c, RUB = [0.1, 0.1, 0.11], IN = { inner: true, part: 'body' };
         const blade = (x, sx, part, ov) => K.part(part, () => { const y = ybE + 0.03, xe = x - sx * 0.15;
           K.box(x, y - 0.035, 0, 0.05, 0.07, 1.26, 0, CH); K.rect(x + sx * 0.026, y, 0, 1.22, 0.02, RUB, { dir: sx > 0 ? 'x' : '-x' });
           for (const sd of [-1, 1]) { K.bar([x, y, sd * 0.62], [xe, y, sd * (w - 0.03)], 0.032, CH, { n: 6 });
@@ -221,6 +230,55 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.skin(rings, K.rgb(0xe9e6dc), null, null, IN);
         for (const an of [Math.PI / 2, -Math.PI / 2]) K.bar(at(an, 0.03, 0), at(an, R - rr, 0), 0.008, CH, Object.assign({ n: 4 }, IN));
         K.cyl(at(0, 0, 0), [xD + 0.05, s.clr + 0.52, DZ], 0.022, BL, Object.assign({ n: 6 }, IN));
+        // the shut lines of the bonnet (along the wings, over the nose, at the cowl) and of the hatch (under the plate, its sides); the rear
+        // indicators in the tail lamps; the chrome edge over the side glass, the rubber at the windscreen's foot; the aerial on the right wing
+        const { xScr, xRD, hd } = c, LN = K.shade(P, 0.42), wt = (x) => DC.prop(x, 'wt'), yP = r3((ybE + s.tailH) / 2), zH = tlZ - 0.19;
+        const xH0 = xCowl + 0.05, xH1 = N - 0.11;
+        for (const sd of [-1, 1]) { const z0 = sd * (wt(xH0) - 0.07), z1 = sd * (wt(xH1) - 0.07);
+          DC.top([[xH0, z0 - 0.005], [xH1, z1 - 0.005], [xH1, z1 + 0.005], [xH0, z0 + 0.005]], LN, 0.004); }
+        for (const x of [xH1, xH0]) { const z = wt(x) - 0.07; for (let i = 0; i < 6; i++) { const a = r3(-z + 2 * z * i / 6), b = r3(-z + 2 * z * (i + 1) / 6); DC.top([[x - 0.005, a], [x + 0.005, a], [x + 0.005, b], [x - 0.005, b]], LN, 0.004); } }
+        K.rect(T - 0.037, yP - 0.08, 0, 2 * zH, 0.01, LN, { dir: '-x', part: 'trunk' });
+        for (const sd of [-1, 1]) { K.rect(T - 0.037, r3((yP - 0.08 + s.tailH - 0.12) / 2), sd * zH, 0.01, r3(s.tailH - 0.12 - yP + 0.08), LN, { dir: '-x', part: 'trunk' });
+          K.rect(T - 0.034, tlY, sd * (tlZ + 0.115), 0.1, s.tlH - 0.01, K.rgb(0xff9a1e), { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' }); }
+        DC.band([[xRD + 0.05, 0.955], [xScr + 0.05, 0.955], [xScr + 0.05, 1], [xRD + 0.05, 1]], CH, null, 0.012);
+        K.bar([xCowl + 0.005, hd + 0.005, -(wt(xCowl) - 0.05)], [xCowl + 0.005, hd + 0.005, wt(xCowl) - 0.05], 0.009, RUB, { n: 4, part: 'body' });
+        const xA = r3(xCowl + 0.14), zA = r3(wt(xA) - 0.03), yA = r3(DC.topY(xA, zA));
+        K.bar([xA, yA, zA], [xA - 0.24, yA + 0.72, zA], 0.005, CH, { n: 4, r2: 0.003, part: 'fenderR' });
+        // Visoki: the lamps' insides (the head lamps' bulb and flutes, the tail lamps' cells), the mesh of the grille and of the intake,
+        // the plates' frames and their characters, the locks by the handles, the wipers' blades and pivots, the exhaust's tip, the
+        // rubbers round the side glass, the aerial's foot; inside the mirror under the roof, the gear lever and the handbrake
+        if (K.hi) {
+          const LENS = [0.84, 0.89, 0.92], CELL = [0.55, 0.1, 0.08], CHAR = [0.16, 0.17, 0.2], MESH = [0.32, 0.33, 0.35];
+          for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR', z = sd * hlZ;
+            K.discX(N + 0.012, hlY, z, 0.024, 8, [0.95, 0.95, 0.9], 1, { part: hp });
+            for (const d of [-0.035, 0.035]) { K.rect(N + 0.011, hlY + d, z, s.hlH * 1.5, 0.004, LENS, { part: hp }); K.rect(N + 0.011, hlY, z + d, 0.004, s.hlH * 1.5, LENS, { part: hp }); }
+            K.rect(T - 0.035, tlY, sd * (tlZ + 0.06), 0.008, s.tlH, CELL, { dir: '-x', host: tp });
+            K.rect(T - 0.035, tlY, sd * (tlZ - 0.055), 0.008, s.tlH, CELL, { dir: '-x', host: tp });
+            K.rect(T - 0.035, tlY, sd * (tlZ - 0.055), 0.22, 0.006, CELL, { dir: '-x', host: tp });
+            K.rect(xB + 0.36, s.B - 0.1, sd * (w + 0.01), 0.022, 0.022, CH, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); }
+          const gW = 2 * (hlZ - s.hlH - 0.045);
+          for (let i = 1; i < 12; i++) K.rect(N + 0.011, hlY - 0.005, -gW / 2 + gW * i / 12, 0.005, 0.12, K.shade(CH, 0.85), { part: 'bumperF' });
+          for (let i = 1; i < 8; i++) K.rect(N + 0.004, ybE + 0.07, -w * 0.275 + w * 0.55 * i / 8, 0.006, 0.05, MESH, { part: 'bumperF' });
+          const plate = (x, y, dir, part) => { const o = { dir, part }, fx = dir === 'x' ? x + 0.003 : x - 0.003;
+            K.rect(fx, y + 0.051, 0, 0.5, 0.008, CH, o); K.rect(fx, y - 0.051, 0, 0.5, 0.008, CH, o);
+            for (const sd of [-1, 1]) K.rect(fx, y, sd * 0.246, 0.008, 0.11, CH, o);
+            for (let i = 0; i < 6; i++) if (i !== 2) K.rect(fx, y, -0.165 + i * 0.066, 0.042, 0.06, CHAR, o); };
+          plate(N + 0.004, ybE + 0.2, 'x', 'bumperF'); plate(T - 0.006, yP, '-x', 'trunk');
+          for (const z of [-0.36, 0.2]) { const A = [xCowl - 0.02, hd + 0.02, z - 0.26], B = [xCowl - 0.07, hd + 0.05, z + 0.26], f = (q) => A.map((v, i) => v + (B[i] - v) * q);
+            K.box(A[0], A[1] - 0.012, A[2], 0.035, 0.02, 0.035, 0, MESH, null, false, { part: 'wiperFront' });
+            const b0 = f(0.2), b1 = f(1); K.bar([b0[0] - 0.012, b0[1] + 0.006, b0[2]], [b1[0] - 0.012, b1[1] + 0.006, b1[2]], 0.006, MESH, { n: 4, part: 'wiperFront' }); }
+          K.part('bumperR', () => K.exhaust(T - 0.03, ybE - 0.02, -(w - 0.35), 0.037, 0.06, { dir: -1 }));
+          DC.band([[xRD + 0.05, 0.92], [xScr + 0.05, 0.92], [xScr + 0.05, 0.955], [xRD + 0.05, 0.955]], RUB, null, 0.011);
+          DC.band([[xRD + 0.05, 0], [xCowl - 0.06, 0], [xCowl - 0.06, 0.035], [xRD + 0.05, 0.035]], RUB, null, 0.011);
+          K.cyl([xA + 0.01, yA - 0.01, zA], [xA, yA + 0.03, zA], 0.014, MESH, { n: 6, part: 'fenderR' });
+          const yR = r3(DC.prop(xScr, 'yt') - 0.1);
+          K.bar([xScr - 0.04, yR + 0.08, 0], [xScr - 0.06, yR + 0.02, 0], 0.008, MESH, Object.assign({ n: 4 }, IN));
+          K.box(xScr - 0.065, yR - 0.03, 0, 0.025, 0.06, 0.22, 0, [0.7, 0.71, 0.73], null, false, IN);
+          K.rect(xScr - 0.079, yR, 0, 0.2, 0.045, [0.42, 0.47, 0.54], Object.assign({ dir: '-x' }, IN));
+          K.cyl([xB + 0.66, s.clr + 0.32, 0], [xB + 0.6, s.clr + 0.55, 0], 0.01, CH, Object.assign({ n: 6 }, IN));
+          K.box(xB + 0.6, s.clr + 0.53, 0, 0.045, 0.045, 0.045, 0, K.rgb(0xe9e6dc), null, false, IN);
+          K.box(xB + 0.36, s.clr + 0.33, 0, 0.22, 0.035, 0.04, 0, [0.42, 0.42, 0.44], null, false, IN);
+        }
       } }],
     ['pelektricni', 'ELEKTRICNI', 'Električni fastback crossover: brez maske, svetlobni trak spredaj in zadaj.', { paint: 0x7fc8c2, roof: 0x9a9da3, L: 4.75, W: 1.92, H: 1.62, rw: 0.37, wb: 2.9, clr: 0.22, B: 1.05, noseH: 0.76, hoodH: 0.95, tailH: 1.0, cowl: 1.0, rc: 0.3, rr: 0.7, grille: 'none', intake: 'small', hlH: 0.045, hlIn: 0.3, tlBar: 1, handle: 1, rim: 0x9ca1a6, snd: 'ev', kw: 150, mass: 1900 }],
     ['plimuzina', 'LIMUZINA', 'Dolga limuzina z ločenim prtljažnikom in kromirano linijo oken.', { paint: 0xa33a4a, L: 4.85, W: 1.84, H: 1.45, wb: 2.9, rw: 0.34, B: 0.97, noseH: 0.74, hoodH: 0.92, tailH: 1.0, cowl: 1.25, ws: 0.95, rc: 0.85, rr: 1.15, quarter: 1, chromeLine: 1, handle: 1, spokes: 10, fog: 1, intake: 'wide', snd: 'diesel', kw: 110, mass: 1500 }],
