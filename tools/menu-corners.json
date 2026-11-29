@@ -726,6 +726,19 @@
    57.2
   ]
  },
+ "gaub": {
+  "s": 1990,
+  "o": "Most čez suho strugo Gauba",
+  "cam": [
+   -1112.1,
+   798,
+   1142.7,
+   -1112.1,
+   732.7,
+   1237.7,
+   61.4
+  ]
+ },
  "portobelo": {
   "s": 1755,
   "o": "Ob obzidju trdnjave",
@@ -988,7 +1001,8 @@
    -3.9,
    -29.5,
    55.8
-  ] },
+  ]
+ },
  "hafit": {
   "s": 2028,
   "o": "Serpentine pod apnenčasto steno",
