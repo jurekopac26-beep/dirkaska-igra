@@ -10,6 +10,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const B = def.look.body, N = B.len / 2, T = -B.len / 2, w = B.wid / 2 - 0.02, H = B.roofY;
   const [[, hlY, hlZ], [, tlY, tlZ]] = B.lamps, [x0, xB] = B.door, xRD = xB - 0.9, y0 = def.parts.y0;
   def.parts.extra.aerial = { z: 3, th: 0.5, corner: 3, cth: 0.6, m: 0.3, r: 0.18, h: 0.03, lx: -0.48, lz: 0, y: 1.36 };
+  def.look.hi = true;
   def.partNames = { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', wiperFront: 'windscreen wiper', aerial: 'aerial' };
   const base = def.look.build;
   def.look.build = function (K) {
@@ -44,5 +45,26 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     K.bar([0.46, y0 + 0.3, 0], [0.42, y0 + 0.44, 0], 0.01, PL2, Object.assign({ n: 3 }, IN));
     for (const sd of [-1, 1]) { K.box(-0.2, 1.17, sd * 0.37, 0.08, 0.13, 0.25, 0, DK, null, true, IN); K.box(-1.0, 1.04, sd * 0.36, 0.07, 0.1, 0.22, 0, DK, null, true, IN); }
     K.rect(-1.52, 1.1, 0, 0.3, 0.03, [0.62, 0.08, 0.07], Object.assign({ dir: '-x' }, IN));
+    if (!K.hi) return;
+    // Visoki (Nastavitve · Detajli avtov): the shut lines of the bonnet, the boot lid and the doors, the grille's mesh, the corner
+    // indicators, the plates' frames, the fuel filler flap, the boot lock, the dials behind the wheel
+    const GAP = K.shade(K.paint, 0.42), FR = [0.24, 0.24, 0.26], AM = K.rgb(0xff9a1e), hd = 0.92, ybE = 0.3;
+    K.rect(1.215, hd + 0.034, 0, 0.012, 2 * (w - 0.17), GAP, { dir: 'y', host: 'hood' });
+    for (const sd of [-1, 1]) {
+      K.bar([1.215, hd + 0.032, sd * (w - 0.17)], [N - 0.45, 0.877, sd * (w - 0.17)], 0.006, GAP, { n: 3, host: 'hood' });
+      K.bar([T + 0.08, 1.045, sd * (w - 0.23)], [T + 0.79, 1.093, sd * (w - 0.23)], 0.006, GAP, { n: 3, host: 'trunk' });
+      const dir = sd < 0 ? '-z' : 'z', z = sd * (w + 0.006), dr = sd < 0 ? 'doorL' : 'doorR', qr = sd < 0 ? 'quarterL' : 'quarterR';
+      for (const [x, host] of [[x0, dr], [xB + 0.006, dr], [xB - 0.006, qr], [xRD, qr]]) K.rect(x, 0.65, z, 0.008, 0.58, GAP, { dir, host });
+      K.rect(N + 0.009, hlY, sd * 0.7, 0.035, 0.09, AM, { host: sd < 0 ? 'headL' : 'headR' });
+    }
+    K.bar([T + 0.79, 1.093, -(w - 0.23)], [T + 0.79, 1.093, w - 0.23], 0.006, GAP, { n: 3, host: 'trunk' });
+    for (let i = -4; i <= 4; i++) K.rect(N + 0.016, hlY, i * 0.056, 0.006, 0.12, [0.3, 0.3, 0.32]);
+    for (const [x, y, dir, host] of [[N + 0.007, ybE + 0.2, 'x', 'bumperF'], [T - 0.009, 0.65, '-x', 'bumperR']]) {
+      for (const dy of [-0.06, 0.06]) K.rect(x, y + dy, 0, 0.52, 0.014, FR, { dir, host });
+      for (const dz of [-0.255, 0.255]) K.rect(x, y, dz, 0.014, 0.12, FR, { dir, host }); }
+    K.rect(T - 0.008, 0.73, 0, 0.05, 0.03, CH, { dir: '-x', host: 'trunk' });
+    K.rect(xRD - 0.36, 0.84, w + 0.006, 0.13, 0.11, K.shade(K.paint, 0.7), { dir: 'z', host: 'quarterR' });
+    K.rect(xRD - 0.36, 0.84, w + 0.008, 0.11, 0.09, K.paint, { dir: 'z', host: 'quarterR' });
+    for (const dz of [-0.07, 0.07]) K.discX(0.72, 0.98, -0.37 + dz, 0.045, 10, [0.85, 0.86, 0.84], -1, IN);
   };
 })();
