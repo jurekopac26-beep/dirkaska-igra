@@ -5,12 +5,14 @@
 //   node tests/missions.test.js
 'use strict';
 const path = require('path');
-const { loadCore, ROOT } = require('./lib/core.js');
+const { loadCore, ROOT, frozenDefs, frozenIds } = require('./lib/core.js');
 
 global.Core = loadCore();
+global.TRACK_DEFS = Core.TRACKS.concat(frozenDefs());   // (as in the game: the missions on frozen tracks, as if deleted, O-28-56, are left out by Missions.add)
 global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const M = require(path.join(ROOT, 'js', 'missions.js'));
 global.Missions = M;
+const dropped = [], add0 = M.add; M.add = (d) => { const r = add0(d); if (!r) dropped.push(d); return r; };   // (the missions the game leaves out)
 const fs = require('fs');
 for (const f of fs.readdirSync(path.join(ROOT, 'js', 'missions')).filter(f => /\.js$/.test(f)).sort()) require(path.join(ROOT, 'js', 'missions', f));   // (every mission's own file)
 let bad = 0, n = 0;
@@ -18,9 +20,11 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const has = (k) => Object.prototype.hasOwnProperty.call(Lang.EN, k);
 
 // the list
-M.add({ id: '99', title: 'Vaja: na vrh', track: 'vrsic', story: 'x', goal: 'x' });
-check('the list: by number, the practice one last', M.DEFS.map(d => d.id).join() === M.DEFS.filter(d => !d.test).map(d => d.id).sort().join() + ',vaja' && M.DEFS.map(d => d.id).indexOf('99') === M.DEFS.length - 2, M.DEFS.map(d => d.id).join());
+M.add({ id: '99', title: 'Vaja: na vrh', track: 'caracoles', story: 'x', goal: 'x' });
+check('the list: by number, the practice one last', M.DEFS.map(d => d.id).join() === M.DEFS.filter(d => !d.test).map(d => d.id).sort().join() + (M.byId('vaja') ? ',vaja' : '') && M.DEFS.map(d => d.id).indexOf('99') === M.DEFS.length - (M.byId('vaja') ? 2 : 1), M.DEFS.map(d => d.id).join());
 M.DEFS.splice(M.DEFS.findIndex(d => d.id === '99'), 1);
+const FZ = new Set(frozenIds());
+check('the missions on frozen tracks (as if deleted, O-28-56) left out of the game, the others in it', dropped.length > 0 && dropped.every(d => FZ.has(d.track)) && !M.DEFS.some(d => FZ.has(d.track)), dropped.map(d => d.id + ':' + d.track).join(' '));
 // (Santa Monica Mountains became a test track on 4. 11. 2026, Vršič and Australia's Longford, Newcastle and Townsville on 6. 11. 2026, Great Alpine Road on 9. 11. 2026 and the roads of the USA but Pikes Peak on 5. 11. 2026, the user's decisions
 // (one track a country, CLAUDE.md »Testne proge«); Toronto and Trois-Rivières (every track of Canada but Montréal), Sani Pass and Bang Saen became test tracks
 // on 5. 11. 2026, Sani Pass again on 7. 11. 2026, also the user's decisions; the missions on them stay there until the user moves them, later, when it is known
@@ -67,18 +71,14 @@ check("the mission's own finish (over the line is not always a win)", r.end === 
 r = new M.Run(Object.assign({}, def, { limit: 0 }), race());
 check('no limit: no time left, the clock runs up', r.left === null && M.clock(65.4) === '01:05');
 
-// the practice mission: the way to the finish, the car's damage
-const V = M.byId('vaja'); r = new M.Run(V, race()); r.P.dist = 1500; r.step(0.05);
-check('practice: the way to the finish (raceLen) in km', r.vals.cilj.text === '2,5 km', r.vals.cilj.text);
-r.P.dmg = 0.5; r.step(0.05);
-check('practice: at half damage, failed', r.end === 'fail');
+// (the practice mission: on Mulholland, a frozen track, as if deleted, O-28-56: not in the game, its checks gone with it)
 
 // the records (no localStorage here: kept for the visit)
 let o = M.recOf('t9'); check('no record yet', o.stars === 0 && o.best === 0 && o.runs === 0);
 // the race's options
 check('no mission: no options', M.opts() === null && !M.on());
 // a mission has no tyres of its own to wear (the user's choice 3. 11. 2026): its options turn the game's tyreRule and wheelRule off
-M.init({ start() { } }); M.start('vaja'); const mo = M.opts(); M.stop();
+M.init({ start() { } }); M.start(M.DEFS[0].id); const mo = M.opts(); M.stop();
 check('a mission: its options turn the four tyres (tyreRule) and the wheel rule off, over the game\'s own', !!mo && 'tyreRule' in mo && mo.tyreRule === undefined && 'wheelRule' in mo && mo.wheelRule === undefined && mo.tt === true && M.opts() === null, JSON.stringify(mo));
 
 // the mission's own vehicle is stock (the user's decision 7. 11. 2026, tabla #382): its options take the garage's parts off it, over the game's own

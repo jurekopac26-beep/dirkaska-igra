@@ -124,9 +124,9 @@ const repack = (o) => L.pack(J(o));
     }
     check(`every real track: the reference winners are more than 1.2 times slower than the bound (${pairs} races, ${minR.toFixed(2)}..${maxR.toFixed(2)})`, pairs > ids.length * 2 && !low.length, low.join('; '));
     check('every real track: the bound is at least 0.35 times the winner\'s time', !high.length, high.join('; '));
-    const vr = C.TRACKS.find(x => x.id === 'vrsic'), TV = new C.Track(vr), bp = L.bound(TV, table.get('vrsic-police@cs'), C.MODELS), bu = L.bound(TV, table.get('vrsic@cs'), C.MODELS);
-    const bh = L.bound(TV, { kind: 'police' }, C.MODELS), bt = L.bound(TV, table.get('vrsic-tt@cs'), C.MODELS), share = (vr.hideout.s) / (TV.finishS - TV.startS);
-    check('the run from the police: to the building at the top (def.hideout), the others from the start to the finish', bp > 0 && Math.abs(bp / bu - share) < 0.02 && bh === bp && bt === bu, bp.toFixed(1) + ' s, ' + bu.toFixed(1) + ' s, the building at ' + share.toFixed(3) + ' of the road');
+    const vr = C.TRACKS.find(x => x.id === 'caracoles'), TV = new C.Track(vr), bp = L.bound(TV, table.get('caracoles-police@cs'), C.MODELS), bu = L.bound(TV, table.get('caracoles@cs'), C.MODELS);
+    const bh = L.bound(TV, { kind: 'police' }, C.MODELS), bt = L.bound(TV, table.get('caracoles-tt@cs'), C.MODELS);
+    check('the run from the police on a road without a hideout (Los Caracoles; Vršič is frozen, O-28-56): from the start to the finish, as the others', bp > 0 && Math.abs(bp / bu - 1) < 0.02 && bh === bp && bt === bu, bp.toFixed(1) + ' s, ' + bu.toFixed(1) + ' s');
     check('the top speed of the fastest car: 80..110 m/s', L.topSpeed(C.MODELS) > 80 && L.topSpeed(C.MODELS) < 110, L.topSpeed(C.MODELS).toFixed(1) + ' m/s');
   }
 
@@ -206,14 +206,14 @@ const repack = (o) => L.pack(J(o));
     check('the table: the fastest first, the player in it; their place, who is ahead and by how much', rs.map(r => r.name).join() === 'lisica (2),Lisica,Tina,Kapitan K' && pl.at === 3 && pl.n === 4 && pl.ahead.name === 'Lisica' && pl.gap === 1000, J(rs.map(r => [r.name, r.ms])));
     check('an equal time: the player first; not in the table without a time', L.place(L.rows(S, 'spa@cs', { name: 'Tina', ms: 134000 })).at === 2 && L.place(L.rows(S, 'spa@cs', null)) === null);
     const table = L.keyTable(C.TRACKS);
-    const has = ['spa@cs', 'spa@nova', 'vrsic@cs', 'vrsic-tt@cs', 'vrsic-tt-wet@nova', 'vrsic-traffic@cs', 'vrsic-police@cs', 'pikes@cs', 'pikes-wet@cs', 'pikes-race@cs', 'pikesg-race@nova', 'ouninpohja2@cs', 'ouninpohja2-wet@cs', 'balea2-tt-winter@cs', 'balea2-tt-winter-wet@nova', 'pikes-winter@cs', 'pikes-winter-wet@cs', 'vrsic-tt-winter@cs', 'katu-winter@cs'];
-    const not = ['ouninpohja@cs', 'spa-wet@cs', 'vrsic-race@cs', 'pikes-tt@cs', 'vrsic-wet@cs', 'balea2-winter@cs', 'balea-tt-winter@cs', 'spa-winter@cs', 'vrsic-winter@cs', 'pikes-race-winter@cs', 'pikes-wet-winter@cs'];
+    const has = ['spa@cs', 'spa@nova', 'caracoles@cs', 'caracoles-tt@cs', 'caracoles-tt-wet@nova', 'caracoles-traffic@cs', 'caracoles-police@cs', 'pikes@cs', 'pikes-wet@cs', 'pikes-race@cs', 'pikesg-race@nova', 'balea2-tt-winter@cs', 'balea2-tt-winter-wet@nova', 'pikes-winter@cs', 'pikes-winter-wet@cs', 'caracoles-tt-winter@cs', 'katu-winter@cs'];
+    const not = ['ouninpohja@cs', 'spa-wet@cs', 'caracoles-race@cs', 'pikes-tt@cs', 'caracoles-wet@cs', 'balea2-winter@cs', 'balea-tt-winter@cs', 'spa-winter@cs', 'caracoles-winter@cs', 'pikes-race-winter@cs', 'pikes-wet-winter@cs'];
     check('the record keys as the game makes them (recId, the way to drive, the winter and the rain of a time trial, the physics)', has.every(k => table.has(k)) && not.every(k => !table.has(k)), has.filter(k => !table.has(k)).concat(not.filter(k => table.has(k))).join());
-    check('which time each key is', table.get('spa@cs').kind === 'lap' && table.get('vrsic@cs').kind === 'up' && table.get('vrsic-tt@cs').kind === 'tt' && table.get('vrsic-police@cs').kind === 'police' && table.get('vrsic-traffic@cs').kind === 'traffic' && table.get('pikes@cs').kind === 'tt' && table.get('pikes-race@cs').kind === 'up' && table.get('ouninpohja2@cs').kind === 'tt');
+    check('which time each key is', table.get('spa@cs').kind === 'lap' && table.get('caracoles@cs').kind === 'up' && table.get('caracoles-tt@cs').kind === 'tt' && table.get('caracoles-police@cs').kind === 'police' && table.get('caracoles-traffic@cs').kind === 'traffic' && table.get('pikes@cs').kind === 'tt' && table.get('pikes-race@cs').kind === 'up');
     const day0 = L.dayOf(NOW), St = { friends: {}, hidden: [], mine: {}, seen: false };
-    const recs = { 'spa@cs': { bestLap: 134.3101, bestRace: 300 }, 'vrsic-tt@cs': { bestTime: 401.5, board: [{ time: 401.5, carId: 'vortex', date: NOW - 3 * DAY }] }, 'vrsic@cs': { bestRace: 420.25 }, 'vrsic-police@cs': { bestRace: 380, escapes: 2 }, 'xx@cs': { bestLap: 5 } };
+    const recs = { 'spa@cs': { bestLap: 134.3101, bestRace: 300 }, 'caracoles-tt@cs': { bestTime: 401.5, board: [{ time: 401.5, carId: 'vortex', date: NOW - 3 * DAY }] }, 'caracoles@cs': { bestRace: 420.25 }, 'caracoles-police@cs': { bestRace: 380, escapes: 2 }, 'xx@cs': { bestLap: 5 } };
     let own = L.ownTimes(St, recs, table, { now: NOW });
-    check('the player\'s times from the records: the time of each key\'s kind', canon(own.t) === canon({ 'spa@cs': [134310, 0, null], 'vrsic@cs': [420250, 0, null], 'vrsic-tt@cs': [401500, day0 - 3, 'vortex'], 'vrsic-police@cs': [380000, 0, null] }), J(own.t));
+    check('the player\'s times from the records: the time of each key\'s kind', canon(own.t) === canon({ 'spa@cs': [134310, 0, null], 'caracoles@cs': [420250, 0, null], 'caracoles-tt@cs': [401500, day0 - 3, 'vortex'], 'caracoles-police@cs': [380000, 0, null] }), J(own.t));
     check('the times there were before the leaderboard: no day (a time trial\'s from its board)', own.changed && St.seen);
     recs['spa@cs'].bestLap = 133.9; own = L.ownTimes(St, recs, table, { now: NOW + DAY, cars: { 'spa@cs': 'kaze' } });
     check('a new time: the day it is first seen and the car the game says set it', J(own.t['spa@cs']) === J([133900, day0 + 1, 'kaze']) && own.changed);

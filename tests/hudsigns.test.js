@@ -53,15 +53,7 @@ const gap = (T) => {
   check('open roads: 30 m before the finish no sign from the start (no lap wrap)', !bads.wrap.length, bads.wrap.join(', '));
 }
 
-// 2. Medvode: the four roundabouts blue (where the route runs round def.rings), their red arrows gone; the sign up while the car is in one
-{
-  const T = tr('medvode'), R = T.hudSigns().filter(g => g.kind === 'ring'), at = R.map(g => Math.round(rel(T, g.s0)));
-  check('medvode: four roundabouts, at 330, 980, 2228 and 4168 m (±20)', R.length === 4 && [330, 980, 2228, 4168].every((d, k) => Math.abs(at[k] - d) <= 20), at.join(', '));
-  const red = T.hudSigns().filter(g => g.kind === 'corner' && rel(T, g.s0) >= 311 && rel(T, g.s0) <= 415);
-  check('medvode: no red arrow in the first roundabout (311-415 m; T.corners has three there)', !red.length && T.corners.filter(c => rel(T, c.s0) >= 311 && rel(T, c.s0) <= 415).length >= 2, red.map(g => show(T, g)).join(' '));
-  const a = T.signAt(S(T, 300), 20), b = T.signAt(S(T, 360), 8), c = T.signAt(S(T, 420), 15);
-  check('medvode: the roundabout\'s sign before it (300 m, 72 km/h) and in it (360 m), not after it (420 m)', a && a.kind === 'ring' && b && b.kind === 'ring' && !(c && c.kind === 'ring'), `${show(T, a)}, ${show(T, b)}, ${show(T, c)}`);
-}
+// 2. (Medvode's roundabouts: Medvode is frozen, as if deleted, O-28-56; no real track has def.rings.)
 
 // 3. Harju: the three bale chicanes (def.notes 'chicane') blue, each its first way; the first had no sign at all
 {
@@ -74,11 +66,11 @@ const gap = (T) => {
 
 // 4. the circuits' own chicanes (def.hudSigns): a blue span over each named place, its first way; blue nowhere else
 {
-  for (const [id, re, w] of [['monaco', /Nouvelle/, 'L'], ['spa', /Bus Stop/, 'R'], ['suzuka', /^Šikana$/, 'R'], ['bathurst', /^Zavoj 16$/, 'L'], ['nring', /Hohenrain/, null]]) {
+  for (const [id, re, w] of [['monaco', /Nouvelle/, 'L'], ['spa', /Bus Stop/, 'R'], ['suzuka', /^Šikana$/, 'R'], ['bathurst', /^Zavoj 16$/, 'L'], ['nring', /Hohenrain/, null]].filter(e => tracks.has(e[0]))) { // frozen tracks skipped, O-28-56
     const T = tr(id), d = place(T, re), g = d != null && blues(T).find(x => { const o = off(T, x.s0, S(T, d)); return o >= 0 && o <= x.s1 - x.s0; });
     check(`${id}: ${re.source.replace(/[\^$]/g, '')} (${d == null ? '?' : Math.round(d)} m) inside a blue chicane${w ? ', first ' + (w === 'L' ? 'left' : 'right') : ''}`, !!g && g.kind === 'chic' && (!w || dir(g) === w), g ? show(T, g) : 'none');
   }
-  for (const [id, want] of [['montreal', 'RLRR'], ['toskana', 'L'], ['riviera', 'R'], ['nring', null]]) {
+  for (const [id, want] of [['montreal', 'RLRR'], ['toskana', 'L'], ['riviera', 'R'], ['nring', null]].filter(e => tracks.has(e[0]))) {
     const T = tr(id), B = blues(T);
     check(`${id}: ${want ? want.length : 2} chicane${(want ? want.length : 2) > 1 ? 's' : ''}${want ? ', first ' + want.split('').join(', ') : ''}`, B.length === (want ? want.length : 2) && B.every(g => g.kind === 'chic') && (!want || B.map(dir).join('') === want), B.map(g => show(T, g)).join(', '));
   }
@@ -88,12 +80,8 @@ const gap = (T) => {
 
 // 5. the fast bends signed too: the long stretches without a sign gone (fast stages, Monaco's first kilometre, the named fast corners)
 {
-  const ou = gap(tr('ouninpohja')), ga = gap(tr('greatalpine'));
-  check('ouninpohja: no stretch over 1100 m without a sign (was 3243 m)', ou <= 1100, `${ou} m`);
-  check('greatalpine: no stretch over 900 m without a sign (was 2634 m)', ga <= 900, `${ga} m`);
-  const M = tr('monaco'), first = M.hudSigns().filter(g => rel(M, g.s0) < 1100);
-  check('monaco: at least 3 signs in the first 1100 m (Sainte Dévote, Massenet, Casino; was none)', first.length >= 3, first.map(g => show(M, g)).join(' '));
-  for (const [id, re] of [['spa', /Eau Rouge/], ['spa', /Pouhon/], ['bangsaen', /Laem Thaen/], ['monaco', /Sainte D/]]) {
+  // (ouninpohja, greatalpine and monaco: frozen, as if deleted, O-28-56)
+  for (const [id, re] of [['spa', /Eau Rouge/], ['spa', /Pouhon/], ['bangsaen', /Laem Thaen/], ['monaco', /Sainte D/]].filter(e => tracks.has(e[0]))) {
     const T = tr(id), d = place(T, re), s = d != null ? S(T, d) : null, g = s != null && T.hudSigns().find(x => { const o = off(T, s, x.s0); return o >= -180 && o <= 80; });
     check(`${id}: a sign for ${re.source} (${d == null ? '?' : Math.round(d)} m): one starts from 180 m before it to 80 m after it`, !!g, g ? `${show(T, g)} (${Math.round(off(T, s, g.s0))} m)` : 'none');
   }
