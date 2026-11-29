@@ -182,8 +182,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      on the tailgate between them; the number plate (a thin plate) and the wiper mounted on the tailgate (parts of their own) ----
         //      (the garage's tail lamps, tailgate and exhaust in their places: K.deli, mounts.zadnje_luci, prtljaznik, auspuh)
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';   // (tall, upright, in the rear face's corners)
-          K.tailLamp(-1.652, 0.73, sd * 0.6, 0.11, 0.3, { host: tp });
-          K.rect(-1.672, 0.73, sd * 0.6, 0.106, 0.296, [0.26, 0.03, 0.03], { dir: '-x', host: tp });   // (3 mm behind the lit face: unseen while it is there)
+          K.tailLamp(-1.672, 0.73, sd * 0.6, 0.11, 0.3, { host: tp });
+          K.rect(-1.669, 0.73, sd * 0.6, 0.106, 0.296, [0.26, 0.03, 0.03], { dir: '-x', host: tp });   // (3 mm behind the lit face: unseen while it is there; the lamp clear of the sloping rear face)
           K.rect(-1.676, 0.61, sd * 0.6, 0.105, 0.045, AMB, { dir: '-x', host: tp });
           K.rect(-1.676, 0.665, sd * 0.6, 0.105, 0.04, [0.85, 0.85, 0.86], { dir: '-x', host: tp });   // (the reversing lamp)
           for (const y of [0.75, 0.82]) K.rect(-1.677, y, sd * 0.6, 0.11, 0.008, [0.26, 0.03, 0.03], { dir: '-x', host: tp });   // (the lens' ribs)
