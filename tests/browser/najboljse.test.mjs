@@ -40,6 +40,10 @@ try {
     if (g.screen !== 'settings') g.onAction('to-settings');
     d.open = false; await wait(60); document.getElementById('nv-list').innerHTML = ''; d.open = true;
     for (let k = 0; k < 60 && !document.querySelector('#nv-list [data-nv-deli]'); k++) await wait(100);
+    // a track folded (odločitev 29. 11., možnost 2): only its name until a tap opens it; once opened it stays open when drawn again
+    const P = document.querySelector('#nv-list .nv-proga'), b0 = document.querySelector('#nv-list [data-nv-deli]');
+    const zl = !!P && !P.open && !!b0 && b0.getBoundingClientRect().width === 0;
+    if (P && !P.open) { P.querySelector('summary').click(); await wait(100); }
     d.scrollIntoView({ block: 'end' }); await wait(100);
     const W = innerWidth, b = document.querySelector('#nv-list [data-nv-deli]'), rows = [...document.querySelectorAll('#nv-list .nv-row .rlbl')].filter((e) => e.textContent);
     const wide = []; for (let e = document.getElementById('nv-list'); e && e !== document.documentElement; e = e.parentElement) if (getComputedStyle(e).overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) wide.push((e.id || e.className || e.tagName) + ' ' + e.scrollWidth + '>' + e.clientWidth);
@@ -47,11 +51,14 @@ try {
     const br = b ? b.getBoundingClientRect() : null;
     return { W, H: innerHeight, screen: g.screen, sub: [...document.querySelectorAll('#nv-list .set-sub')].map((e) => e.textContent), note: [...document.querySelectorAll('#nv-list .set-note')].map((e) => e.textContent),
       rows: rows.map((e) => e.textContent), btn: b ? b.textContent : null, btnIn: !!br && br.width > 0 && br.left >= 0 && br.right <= W && br.top >= 0 && br.bottom <= innerHeight,
-      wide, out: out.slice(0, 5), page: document.documentElement.scrollWidth <= W };
+      wide, out: out.slice(0, 5), page: document.documentElement.scrollWidth <= W, zl, odprta: !!P && P.open };
   });
+  let prvi = true;
   for (const [w, h] of [[640, 360], [360, 640]]) {
     await Q.setViewportSize({ width: w, height: h }); await Q.waitForTimeout(300);
     const L = await lay();
+    T.check(prvi ? `proga v seznamu ${w} × ${h} zložena, tap jo razpre` : `odprta proga ${w} × ${h} ostane odprta ob novem izrisu`, (prvi ? L.zl : !L.zl) && L.odprta, JSON.stringify({ zl: L.zl, odprta: L.odprta }));
+    prvi = false;
     T.check(`seznam v Nastavitvah ${w} × ${h}: proga, vreme in fizika, 2 vožnji, gumb Deli 10 najboljših; nič zunaj zaslona`,
       L.screen === 'settings' && L.sub.length === 1 && L.sub[0].indexOf('Bâlea') >= 0 && L.note.length === 1 && /^Suho · Fizika vožnje: (Klasična|Nova)$/.test(L.note[0]) &&
       L.rows.length === 2 && /^1\. .+ · .+ · .+$/.test(L.rows[0]) && /^2\. /.test(L.rows[1]) && L.btn === 'Deli 10 najboljših' && L.btnIn && !L.wide.length && !L.out.length && L.page,

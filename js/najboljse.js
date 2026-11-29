@@ -140,6 +140,7 @@ const Najboljse = (function () {
     return l.filter((o) => o.proga === proga && velja(o) && skup(o) >= 0).sort((a, b) => skup(a) - skup(b) || red(a, b))
       .filter((o) => (n[skup(o)] = (n[skup(o)] || 0) + 1) <= MAX);
   }
+  const odprte = new Set();   // (the tracks opened in the list)
   const box = () => (typeof document !== 'undefined' ? document.getElementById('nv-list') : null);
   async function prikazi() {
     const el = box(); if (!el || !G) return;
@@ -149,14 +150,17 @@ const Najboljse = (function () {
     if (!ids.length) { el.innerHTML = '<div class="set-note">' + esc(tr('Še ni nobene veljavne vožnje na čas.')) + '</div>'; return; }
     let h = '';
     for (const id of ids) {
-      h += '<div class="set-sub">' + esc(G.ime(id)) + '</div>';
+      const sez = izbor(l, id);
+      // a track folded (odločitev 29. 11., kartica najboljse-663-seznam, možnost 2): its name and how many runs; a tap opens it, and it stays
+      // open when the list is drawn again (a new run kept, the language changed)
+      h += '<details class="nv-proga" data-nv-proga="' + esc(id) + '"' + (odprte.has(id) ? ' open' : '') + '><summary class="set-sub">' + esc(G.ime(id)) + ' (' + sez.length + ')</summary>';
       let g = -1, k = 0;
-      for (const o of izbor(l, id)) {
+      for (const o of sez) {
         if (skup(o) !== g) { g = skup(o); k = 0; h += '<div class="set-note">' + esc(oznaka(o)) + '</div>'; }
         const avto = (G.carName && G.carName(o.m)) || o.avto || '';
         h += '<div class="row nv-row"><span class="rlbl">' + (++k) + '. ' + esc(G.cas(o.cas)) + (avto ? ' · ' + esc(avto) : '') + ' · ' + esc(datum(o.date)) + '</span></div>';
       }
-      h += '<div class="row nv-row"><span class="rlbl"></span><button class="btn mini" data-nv-deli="' + esc(id) + '">' + esc(tr('Deli 10 najboljših')) + '</button></div>';
+      h += '<div class="row nv-row"><span class="rlbl"></span><button class="btn mini" data-nv-deli="' + esc(id) + '">' + esc(tr('Deli 10 najboljših')) + '</button></div></details>';
     }
     el.innerHTML = h;
   }
@@ -196,6 +200,7 @@ const Najboljse = (function () {
     const el = box();
     if (el && !el.dataset.on) {
       el.dataset.on = '1';
+      el.addEventListener('toggle', (e) => { const t = e.target; if (t && t.dataset && t.dataset.nvProga) { if (t.open) odprte.add(t.dataset.nvProga); else odprte.delete(t.dataset.nvProga); } }, true);   // (toggle does not bubble: caught on the way down)
       el.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('[data-nv-deli]') : null; if (b) deli(b.dataset.nvDeli); });
     }
   }

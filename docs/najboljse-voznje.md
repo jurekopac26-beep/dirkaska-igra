@@ -33,7 +33,7 @@ Odločitev uporabnika (11. 11. 2026 ob ~10.50, prek Mateja; `docs/vrsta.md`, »N
 ## Nastavitve → Najboljše vožnje
 
 - Razdelek je zadnji v Nastavitvah, za Preizkusom, ker Preizkus ostane takoj za profilom (`tests/browser/nova.test.mjs`).
-- Seznam je razdeljen po progah. Znotraj proge je razdeljen po skupinah v vrstnem redu suho, mokro, suho · zima, mokro · zima; klasična fizika je pred novo.
+- Seznam je razdeljen po progah. Vsaka proga je zložena (ime in število voženj), tap jo razpre in odprta ostane odprta tudi ob novem izrisu (odločitev uporabnika 29. 11., kartica `najboljse-663-seznam`, možnost 2). Znotraj proge je razdeljen po skupinah v vrstnem redu suho, mokro, suho · zima, mokro · zima; klasična fizika je pred novo.
 - Vsaka vrstica kaže mesto, čas, avto in datum. Pod progo je gumb »Deli 10 najboljših«.
 - **Deli** naredi eno datoteko `najboljse_<proga>_<LLLLMMDD-UUMM>.rrp` z 10 najboljšimi vožnjami vsake skupine proge. Posnetki so v njej drug za drugim (surovi `.rrp`, skupaj gzip).
   - Na telefonu se odpre okno za deljenje, sicer gre datoteka v Prenose (kot »Shrani datoteko« v Zadnjih posnetkih).
@@ -64,7 +64,7 @@ Odločitev uporabnika (11. 11. 2026 ob ~10.50, prek Mateja; `docs/vrsta.md`, »N
   - datoteko, ki jo izmeri `tools/voznja.mjs` (12 voženj).
 - `tests/browser/najboljse.test.mjs` preveri:
   - vožnjo na čas po Bâlei z avtopilotom do cilja, ki se shrani;
-  - seznam pri 640 × 360 in 360 × 640;
+  - seznam pri 640 × 360 in 360 × 640 (proga zložena, tap jo razpre, odprta ostane odprta);
   - seznam v angleščini, tudi ob menjavi jezika pri odprtem seznamu;
   - da »Deli« da datoteko, ki jo orodje izmeri (`#1`, `#2`).
 - `tests/voznja.test.js` (razdelek 3b) preveri datoteko z več zapisi, en zapis pa tako kot prej.
