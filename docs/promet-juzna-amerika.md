@@ -61,3 +61,14 @@ izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo
 
 - Osnova: veja `promet-ja/osnova`, PR #1315 (register, promet, risanje, trk, testi; GVANAKO kot predloga z obliko KOLIBRIJA).
 - Zbirna veja: `promet-ja/zbirna`.
+- 29. 11. ob 19.27: zagnanih 12 sej vozil (Opus, iz `promet-ja/osnova`, oznaka `promet-ja`, naslov »Promet JA n/12: IME«):
+  1 gvanako `session_01UuPU9DZBpFrPNsp4syHX7v`, 2 pasavec `session_01UuPU9DpcWPdpnb6283kihj`,
+  3 tukan `session_01UuPU9Bud5ZUXyiAYZK98Tr`, 4 nandu `session_01UuPU9B8pJgvezP5TxvPaT8`,
+  5 lama `session_01UuPU9DiNTafodJ8jX6HSBp`, 6 alpaka `session_01UuPU9DjhaTQv2K8xv3qgXr`,
+  7 tapir `session_01UuPU9Cfs7pQJaZAceETRKc`, 8 kapibara `session_01UuPU9DFK2NZDHQZNFEpSXB`,
+  9 vikunja `session_01UuPU9EEhbBeS9Guqq99U3K`, 10 papiga `session_01UuPU99r4iKvhjvgjJtRcM2`,
+  11 ocelot `session_01UuPU9EEu1FZ5YgZqtMWiQq`, 12 lenivec `session_01UuPU9DkjbDaZwP9AidaWvG`.
+  Seje poganjajo samo hitre teste (promet, browser promet, kit, stamp), ne celotnega `test:related`.
+- Predaja osnove: zeleno promet 11/11, traffic 26/26, fleet, kit, browser promet 3/3, stamp. `npm run test:related` na `osnova` je
+  ustavila časovna omejitev 2 h (71/97 zelenih, nobena prava napaka; `startcam` prekinjen, ostalih 25 ni teklo). Naslednja seja osnove: poženi `npm run test:related` na `promet-ja/osnova`; kar je
+  rdeče, popravi na `osnova` (push na `osnova` in `zbirna`) in sejam vozil sporoči `git merge origin/promet-ja/osnova`.
