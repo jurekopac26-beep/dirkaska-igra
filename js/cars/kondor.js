@@ -25,7 +25,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: -1.0, lz: -0.74, y: 0.8 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: -1.0, lz: 0.74, y: 0.8 },
       },
-      over: { trunk: { lx: -0.86, y: 0.96 }, mirrorL: { lx: 0.3 }, mirrorR: { lx: 0.3 } } },   // (the boot lid: the short deck behind the rear glass)
+      over: { trunk: { lx: -0.86, y: 0.96 }, mirrorL: { lx: 0.3 }, mirrorR: { lx: 0.3 },
+        quarterL: { lx: -0.494, lz: -0.94, y: 0.67, h: 0.12 }, quarterR: { lx: -0.494, lz: 0.94, y: 0.68, h: 0.12 } } },   // (the boot lid: the short deck behind the rear glass)
     mounts: {
       krilo: { x: -2.3, w: 0.84, part: 'trunk' },
       zarometi: { x: 2.38, y0: 0.6, lean: 0, zc: 0.68, yc: 0.6, s: 0.34, hosts: ['headL', 'headR'], depth: 0.04 },
