@@ -73,7 +73,7 @@ try {
         const pz = Tk.pitAt(P.q.s);
         if (!P.inPit && !P.pitAP && (P.repairN || 0) === s.rep0) { if (!pz && !P.pitG) { P.pitWant = true; } }   // (to the pits this lap)
         near = !!(pz || P.inPit || P.pitG);
-        if (!near && (P.repairN || 0) === s.rep0) { g.sim(0.5, true); unstick(); Render.scene.visible = false; Render.frame(0.1, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0); const L = Sfx.levels().pit; s.track.push(L.lim); continue; }
+        if (!near && (P.repairN || 0) === s.rep0) { g.sim(0.5, true); unstick(); Render.scene.visible = false; Render.frame(0.1, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0); const L = Sfx.levels().pit; if (!P.inPit && !P.pitAP) s.track.push(L.lim); continue; }   // (a coarse step can run on into the lane (a short circuit's way in just past pitAt's zone): that sample is the lane's, not the track's)
         if (!near) { done = true; break; }
         if (P.pitState === 'repair' && s.fuel0 == null) { s.fuel0 = P.fuel; s.pitDur = P.pitDur; }
         g.sim(0.05, true); unstick(); t += 0.05; Render.scene.visible = false; Render.frame(0.05, 1, P, 'chase', {}); Sfx.update(g.race, P, null, 0);
