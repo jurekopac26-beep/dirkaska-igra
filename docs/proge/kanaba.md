@@ -29,12 +29,15 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 
 Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py kanaba --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
 
-## Dodelava do ravni Pikes Peaka (v teku, veja `dodelava/kanaba`)
+## Dodelava do ravni Pikes Peaka (veja `dodelava/kanaba`)
 
 Po merilu `docs/dodelava-prog.md` (O-28-6, O-28-9): terase in jezera pod prelazom, vasi ob cesti, obcestje, več zanimivosti s komentatorjem. Viri samo OpenStreetMap in javni višinski modeli.
 
 Narejeno (O-28-16, 28. 11. 2026):
 - **Kioski v vasi Kanaba**: 4 lesene stojnice s pločevinasto streho, nadstreškom in pultom z blagom (`js/world-kanaba.js`, `kioskPlan`, `kioskBuild`), na mestih točk OSM 8273273215–8273273219 (trgovinice ob cesti), 3,4 m za ograjo; prostor zanje rezerviran z `exclPush`, zato so se grmi in rastline ob cesti na novo razporedili.
-- **Imeni**: `Gozd Echuya` (d 150, rezervat do d ≈ 2615 po OSM) in `Vas Kanaba` (d 2440) s komentatorjem; Razgledišče na Virunge dobi nevtralna stavka (brez trditev o višinah).
+- **Imeni**: `Gozd Echuya` (d 150, rezervat do d ≈ 2615 po OSM) in `Vas Kanaba` (d 2490) s komentatorjem; Razgledišče na Virunge dobi nevtralna stavka (brez trditev o višinah).
 - **Jezera**: daljna jezera iz maske farDem s ceste niso vidna (preverjeno z vidnostjo iz vseh točk proge), zato brez dela.
-- **Odprto za Fable**: terase pod prelazom (OSM jih nima, potreben vir), več hiš vasi iz OSM, lega razgledišča (OSM d ≈ 2425, igra 2600), obcestje zunaj vasi.
+- **Razgledišče**: po OSM (vozlišče 8537010017, `tourism=viewpoint`) stoji v vasi pri d ≈ 2424, 11 m od osi ceste. Ime `Razgledišče na Virunge` je prestavljeno z d 2600 na d 2424, za odbojno ograjo je izravnana peščena ploščad z leseno ograjo in klopjo (brez daljnogleda in table: nista v viru). Vrstni red imen je zdaj prelaz (d 2340, vrh ceste) → razgledišče (d 2424) → `Vas Kanaba` (d 2490, pri OSM tabli kraja, d 2484).
+- **Terase**: njive po ESA WorldCover 2021 (razred 40, celice 20 m do 190 m od ceste; 241 celic, največ pri d 2200–2700 in 4200–5400) so narisane kot terase po plastnicah višinskega modela (brežina in raven pas na 2,4 m višine), vsaka parcela v svoji barvi. Pašniki (WorldCover: travinje, npr. d 2900–3600) ostanejo, kot so. **Negotovo**: da so njive terasirane, sledi iz splošnega opisa pokrajine Kigezi, ne iz OSM (teras nima); potrdi Matej na sliki.
+- **Hiše vasi**: vse stavbe OSM ob cesti so že v podatkih proge (63 do 130 m od ceste, 37 v vasi); skupni graditelj izpusti samo tiste na cestišču, zato dodatnih ni.
+- **Odprto**: obcestje zunaj vasi (kamni, jarki) – tla ob cesti ureja #1137, stranske ceste in poti #1018 (OSM poti 841185883, 1249344225, 1249344227, 1281978708), zato tu niso dodane.

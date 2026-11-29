@@ -109,7 +109,79 @@
       st.kiosks++;
     }
   }
-  LOOK.pre = ({ P, exclPush }) => { PP = P; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, kiosks: 0 }; if (T && exclPush) kioskPlan(exclPush); };
+  /* ---- the terraced fields below the gap: the cropland of ESA WorldCover 2021 (class 40; 20 m cells within 190 m of the road, a cell where two
+     of its four 10 m samples are cropland: rows [row, first cell, cells, ...], game metres) drawn as terraces along the contours of the height
+     model (Copernicus DEM): every DV metres of height a grassy bank and a level strip above it, each plot in a colour of its own; none in the
+     reserve, by the houses, the kiosks and the viewpoint, or within the barriers (the pasture between the fields, WorldCover's grassland, stays
+     as it was) ---- */
+  const CROPS = { x0: -2960, z0: -1560, cell: 20, nx: 165, rows: [[8,22,2,40,1],[9,23,1],[11,43,2],[12,46,1],[13,46,2],[14,25,1,48,2],[18,4,1],[19,3,2],[20,2,3,63,6],[21,1,3,31,1,65,5],[22,1,1,20,2,30,1,64,6],[23,1,4,62,7],[24,1,4,62,6],[25,1,4,62,7],[26,2,1,34,1,63,6],[27,2,2,31,2,34,1,64,5],[28,2,2,25,3,32,2,66,3],[29,3,1,25,10,67,2],[30,3,1,24,12,68,1],[31,3,1,25,10,64,3],[32,24,1,26,2,29,5,63,5],[33,24,2,30,3,62,5],[34,23,3,62,5],[35,12,1,24,2,30,3,42,1,63,1,67,3],[36,12,2,19,2,24,2,29,4,38,1,64,1,68,2],[37,12,2,19,2,24,2,31,2,69,1],[38,18,3,23,3,69,2],[39,16,1,18,3,23,1,39,3,43,2,69,3],[40,39,4,70,1],[44,71,2],[45,71,2],[46,71,2]] };
+  const cropSet = new Set();
+  for (const [j, ...r] of CROPS.rows) for (let q = 0; q < r.length; q += 2) for (let i = r[q]; i < r[q] + r[q + 1]; i++) cropSet.add(j * CROPS.nx + i);
+  const FIELDS = [[0.5, 0.34, 0.23], [0.46, 0.56, 0.24], [0.3, 0.44, 0.2], [0.6, 0.6, 0.3], [0.58, 0.47, 0.29], [0.38, 0.52, 0.22]];   // (tilled earth, young and full green, ripe, stubble)
+  function terraceBuild(scen, excluded) {
+    const S = 10, DV = 2.4, hs = new Map(), ps = new Map(), bank = [0.34, 0.4, 0.2];
+    const gh = (a, b) => { const k = a * 4096 + b; let v = hs.get(k); if (v === undefined) hs.set(k, v = caGround(CROPS.x0 + a * S, CROPS.z0 + b * S)); return v; };
+    const inRoad = (x, z) => { let best = Infinity, bi = 0; for (let i = 0; i < T.px.length; i += 3) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < best) { best = d; bi = i; } } return Math.sqrt(best) < Math.max(T.bl[bi] || 0, T.br[bi] || 0, 8) + 5; };
+    const pt = (key, x, z, top, h) => {   // (a point of a contour, once: both squares at an edge share it, so the strips join)
+      let p = ps.get(key); if (p !== undefined) return p;
+      const e = 2, gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e), g = Math.hypot(gx, gz);
+      if (g < 0.07 || g > 0.8 || excluded(x, z) || inEchuya(x, z) || inRoad(x, z)) p = null;
+      else { const ux = gx / g, uz = gz / g, len = Math.min(h / g, 8), bx = x - ux * 0.45, bz = z - uz * 0.45, fx = x + ux * len, fz = z + uz * len;
+        p = { x, z, ux, uz, b: [bx, caGround(bx, bz) - 0.25, bz], t: [x, top, z], u: [fx, Math.min(top, caGround(fx, fz) + 0.04), fz] }; }
+      ps.set(key, p); return p;
+    };
+    for (const c of cropSet) {
+      const ci = c % CROPS.nx, cj = (c - ci) / CROPS.nx;
+      for (let a = ci * 2; a < ci * 2 + 2; a++) for (let b = cj * 2; b < cj * 2 + 2; b++) {
+        const h0 = gh(a, b), h1 = gh(a + 1, b), h2 = gh(a + 1, b + 1), h3 = gh(a, b + 1), x = CROPS.x0 + a * S, z = CROPS.z0 + b * S;
+        for (let k = Math.ceil(Math.min(h0, h1, h2, h3) / DV + 1e-4); k <= Math.floor(Math.max(h0, h1, h2, h3) / DV - 1e-4); k++) {
+          const Lv = k * DV, h = 0.75 + (k * 7 % 5) * 0.06, top = Lv + h, q = [];
+          if ((h0 - Lv) * (h1 - Lv) < 0) q.push(pt('h' + a + ',' + b + ',' + k, x + S * (Lv - h0) / (h1 - h0), z, top, h));
+          if ((h1 - Lv) * (h2 - Lv) < 0) q.push(pt('v' + (a + 1) + ',' + b + ',' + k, x + S, z + S * (Lv - h1) / (h2 - h1), top, h));
+          if ((h3 - Lv) * (h2 - Lv) < 0) q.push(pt('h' + a + ',' + (b + 1) + ',' + k, x + S * (Lv - h3) / (h2 - h3), z + S, top, h));
+          if ((h0 - Lv) * (h3 - Lv) < 0) q.push(pt('v' + a + ',' + b + ',' + k, x, z + S * (Lv - h0) / (h3 - h0), top, h));
+          for (let n = 0; n + 1 < q.length; n += 2) {
+            const A = q[n], B = q[n + 1]; if (!A || !B) continue;
+            const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, g = scen.get(mx, mz);
+            const r = Math.abs(Math.sin(k * 12.9898 + Math.floor(mx / 26) * 78.233 + Math.floor(mz / 26) * 37.719) * 43758.5453) % 1;
+            const f = FIELDS[Math.floor(r * FIELDS.length)], w = 0.92 + (r * 7 % 1) * 0.16, col = [f[0] * w, f[1] * w, f[2] * w];
+            g.quadUp(A.t, B.t, B.u, A.u, [col, col, col, col]);   // the level strip
+            g.quadO(A.b, B.b, B.t, A.t, bank, [mx + A.ux * 4, top - 3, mz + A.uz * 4]);   // its bank, to the valley
+            st.terraces++;
+          }
+        }
+      }
+    }
+  }
+
+  /* ---- the viewpoint at the gap (OpenStreetMap node 8537010017, tourism=viewpoint, 11 m from the road's line in the village; game metres): a
+     levelled gravel plot beyond the barrier on its side of the road, a timber rail on its far edge and a bench (no telescope, no board: neither
+     is in the source); a plot a house would stand on is moved along the road ---- */
+  const VIEW = [-1544.5, -850.8];
+  let view = null;
+  function viewPlan(exclPush, blds) {
+    view = null;
+    const n = vrNear(VIEW[0], VIEW[1]); if (!n || n.i < 0) return;
+    const sd = (VIEW[0] - T.px[n.i]) * T.nx[n.i] + (VIEW[1] - T.pz[n.i]) * T.nz[n.i] > 0 ? 1 : -1, N = T.px.length;
+    for (const di of [0, 6, -6, 12, -12, 18, -18]) {
+      const i = ((n.i + di) % N + N) % N, o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 4.6), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
+      if ((blds || []).some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 5.5) || kiosks.some(k => Math.hypot(k.x - x, k.z - z) < 8)) continue;
+      view = { x, z, i, sd }; exclPush(x, z, 6); return;
+    }
+  }
+  function viewBuild(scen) {
+    if (!view) return;
+    const { x, z, i, sd } = view, g = scen.get(x, z), hd = T.hd[i], ox = T.nx[i] * sd, oz = T.nz[i] * sd, tx = T.tx[i], tz = T.tz[i];
+    const y = Math.max(caGround(x, z), caGround(x - ox * 2.2, z - oz * 2.2)) + 0.06, wood = [0.46, 0.35, 0.24];
+    box(g, x, y - 3, z, 8, 3, 4.4, hd, [0.5, 0.46, 0.4], [0.62, 0.58, 0.5]);   // the plot: levelled, gravel on it, its stone bank to the valley
+    for (const u of [-3.8, -1.27, 1.27, 3.8]) box(g, x + tx * u + ox * 2.05, y, z + tz * u + oz * 2.05, 0.12, 1.02, 0.12, hd, wood);   // the rail's posts
+    for (const v of [0.52, 0.94]) box(g, x + ox * 2.05, y + v, z + oz * 2.05, 7.7, 0.08, 0.06, hd, wood);   // (its two rails)
+    box(g, x - tx * 1.6 + ox * 0.9, y + 0.42, z - tz * 1.6 + oz * 0.9, 1.8, 0.07, 0.42, hd, wood);   // the bench, facing the valley
+    for (const u of [-0.75, 0.75]) box(g, x + tx * (u - 1.6) + ox * 0.9, y, z + tz * (u - 1.6) + oz * 0.9, 0.08, 0.42, 0.36, hd, wood);
+    box(g, x - tx * 1.6 + ox * 0.68, y + 0.5, z - tz * 1.6 + oz * 0.68, 1.8, 0.38, 0.05, hd, wood);
+    st.viewpoint = 1;
+  }
+  LOOK.pre = ({ P, exclPush, blds }) => { PP = P; st = { eucalyptus: 0, wattle: 0, hagenia: 0, rapanea: 0, bamboo: 0, kiosks: 0, terraces: 0, viewpoint: 0 }; if (T && exclPush) { kioskPlan(exclPush); viewPlan(exclPush, blds); } };
   LOOK.treeGeo = () => [eucGeo(), broadGeo(), bambooGeo()];   // (the kinds own, own + 1, own + 2 of LOOK.tree)
 
   /* ---- each tree the shared builder plants (its place by the land cover, its random numbers r2..r4: none of our own): in the reserve the
@@ -136,5 +208,5 @@
     }
     return [sp, hgt, wid, col];
   };
-  LOOK.extra = ({ scen, out }) => { if (T) kioskBuild(scen); out.kanaba = st; };   // (what was planted: the tests)
+  LOOK.extra = ({ scen, out, excluded }) => { if (T) { kioskBuild(scen); viewBuild(scen); terraceBuild(scen, excluded); } out.kanaba = st; };   // (what was planted: the tests)
 })();
