@@ -28,7 +28,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: [[-110.0, 4.5], [881, 4.5], [897, 5.5], [933, 5.5], [949, 4.5], [1236, 4.5], [1252, 6.0], [1348, 6.0], [1364, 4.5], [3351, 4.5], [3367, 5.0], [3403, 5.0], [3419, 4.5], [3436, 4.5], [3452, 5.5], [3488, 5.5], [3504, 4.5], [3666, 4.5], [3682, 5.5], [3718, 5.5], [3734, 4.5], [3956, 4.5], [3972, 5.0], [4008, 5.0], [4024, 4.5], [4186, 4.5], [4202, 5.0], [4238, 5.0], [4254, 4.5], [5201, 4.5], [5217, 5.0], [5253, 5.0], [5269, 4.5], [5351, 4.5], [5367, 5.0], [5403, 5.0], [5419, 4.5], [5451, 4.5], [5467, 5.0], [5503, 5.0], [5519, 4.5], [6821, 4.5], [6837, 5.0], [6873, 5.0], [6889, 4.5], [7146, 4.5], [7162, 6.0], [7318, 6.0], [7334, 4.5], [7339.6, 4.5]],
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: {cs:[300,315,339],wet:{cs:[360,378,406]}},
+    medals: {cs:[288,302,325],wet:{cs:[355,373,401]}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way;
     // a mountain road in Timor-Leste: motorbikes and pick-ups, the minibuses of the villages, a few lorries
     traffic: { mix: [0.14, 0.38, 0.08, 0.3, 0.1], bike: 9000 },

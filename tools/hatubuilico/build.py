@@ -53,7 +53,7 @@ DESC_EN = ('A steep, narrow road of earth and stone in the mountains of Timor-Le
            'steeply up towards the gate below Ramelau, the highest mountain of the island, to 2,230 m. Drive on the left. Open eucalyptus woods, grass, red earth, '
            'buffalo, horses, pigs and goats. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [300, 315, 339], 'wet': {'cs': [360, 378, 406]}}   # (placeholders until the medal run)
+MEDALS = {'cs': [288, 302, 325], 'wet': {'cs': [355, 373, 401]}}   # (the stock rally car on the autopilot x 1.01, 1.06, 1.14; tools/nova-proga.mjs's run)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
