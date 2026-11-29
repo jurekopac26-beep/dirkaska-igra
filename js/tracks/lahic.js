@@ -44,7 +44,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Razgledna ploščad · 1.171 m", "d": 5179.0, "say": ["Past the observation deck, the whole gorge below you!", "The deck on the left, no time to look!"]},
       {"n": "Oster desni · 1.172 m", "d": 5620.0, "say": ["The sharp right, the barrier right there on the left!"]},
       {"n": "Razgledišče · 1.172 m", "d": 5949.0, "say": ["The second viewpoint, the river's grey bed below!", "Past the viewpoint, the village is near!"]},
-      {"n": "Lahıc · 1.199 m", "d": 7313.0, "say": ["Into Lahıc, the old village of the coppersmiths!", "The line at the edge of Lahıc, high up in the Caucasus!"]},
+      {"n": "Lahıc · 1.199 m", "d": 7312.0, "say": ["Into Lahıc, the old village of the coppersmiths!", "The line at the edge of Lahıc, high up in the Caucasus!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {

@@ -3798,5 +3798,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "611306c6a2da92247466632a"
+ },
+ "lahic/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 224.3,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ad48e2026fc2aece4a803614"
+ },
+ "lahic/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 274.21,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0eb702a3c9dd7ae66baf22a5"
+ },
+ "lahic/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 201.8,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b9cb0f7d8e2dc0decc66a256"
+ },
+ "lahic/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 203.81,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c1796d781fbb5eba37d1ee6c"
+ },
+ "lahic/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 230.76,
+  "spins": 0,
+  "walls": 4,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f9de5d6f99a2e949730335af"
  }
 }
