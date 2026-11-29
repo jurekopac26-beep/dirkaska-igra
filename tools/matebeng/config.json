@@ -1,0 +1,175 @@
+{
+  "id": "matebeng",
+  "about": "Matebeng, Lesoto (id matebeng): survey of the whole Matebeng Pass road (B46, w427583355) to choose the 3-8 km section (docs/proge-15.md, #7)",
+  "box": [
+    -29.91,
+    28.922,
+    -29.846,
+    29.008
+  ],
+  "closed": false,
+  "drive": [
+    "track"
+  ],
+  "route": [
+    [
+      -29.8615245,
+      28.9394402,
+      "Matebeng Pass",
+      "s 0 m"
+    ],
+    [
+      -29.8641908,
+      28.9435565,
+      "Matebeng Pass",
+      "s 501 m"
+    ],
+    [
+      -29.8663191,
+      28.9471605,
+      "Matebeng Pass",
+      "s 987 m"
+    ],
+    [
+      -29.868917,
+      28.9506063,
+      "Matebeng Pass",
+      "s 1503 m"
+    ],
+    [
+      -29.8706942,
+      28.9552483,
+      "Matebeng Pass",
+      "s 2000 m"
+    ],
+    [
+      -29.8724072,
+      28.9575939,
+      "Matebeng Pass",
+      "s 2524 m"
+    ],
+    [
+      -29.8738761,
+      28.9607688,
+      "Matebeng Pass",
+      "s 2989 m"
+    ],
+    [
+      -29.8750586,
+      28.9657398,
+      "Matebeng Pass",
+      "s 3497 m"
+    ],
+    [
+      -29.8744403,
+      28.9672425,
+      "Matebeng Pass",
+      "s 4008 m"
+    ],
+    [
+      -29.874255,
+      28.9680223,
+      "Matebeng Pass",
+      "s 4508 m"
+    ],
+    [
+      -29.8722839,
+      28.9701413,
+      "Matebeng Pass",
+      "s 4998 m"
+    ],
+    [
+      -29.8763447,
+      28.9709499,
+      "Matebeng Pass",
+      "s 5501 m"
+    ],
+    [
+      -29.8757755,
+      28.9750008,
+      "Matebeng Pass",
+      "s 5999 m"
+    ],
+    [
+      -29.8758982,
+      28.9757819,
+      "Matebeng Pass",
+      "s 6512 m"
+    ],
+    [
+      -29.8764075,
+      28.9776863,
+      "Matebeng Pass",
+      "s 6986 m"
+    ],
+    [
+      -29.8777332,
+      28.9767019,
+      "Matebeng Pass",
+      "s 7501 m"
+    ],
+    [
+      -29.8796112,
+      28.975385,
+      "Matebeng Pass",
+      "s 7999 m"
+    ],
+    [
+      -29.8805008,
+      28.9769259,
+      "Matebeng Pass",
+      "s 8496 m"
+    ],
+    [
+      -29.8834694,
+      28.9805925,
+      "Matebeng Pass",
+      "s 9010 m"
+    ],
+    [
+      -29.8840334,
+      28.9831674,
+      "Matebeng Pass",
+      "s 9492 m"
+    ],
+    [
+      -29.8879716,
+      28.9844897,
+      "Matebeng Pass",
+      "s 9995 m"
+    ],
+    [
+      -29.8911587,
+      28.9836261,
+      "Matebeng Pass",
+      "s 10501 m"
+    ],
+    [
+      -29.8926504,
+      28.9879109,
+      "Matebeng Pass",
+      "s 10999 m"
+    ],
+    [
+      -29.8954175,
+      28.990986,
+      "Matebeng Pass",
+      "s 11497 m"
+    ],
+    [
+      -29.8952215,
+      28.9914447,
+      "Matebeng Pass",
+      "end"
+    ]
+  ],
+  "prefer": [
+    "Matebeng Pass"
+  ],
+  "geoRoads": [
+    "Matebeng Pass"
+  ],
+  "geoWater": [],
+  "marks": [],
+  "places": []
+}
