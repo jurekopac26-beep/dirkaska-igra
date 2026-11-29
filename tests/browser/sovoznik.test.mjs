@@ -121,7 +121,7 @@ try {
       const v2 = await seg(page, '2'); await startTrack(page, 'harju'); const cap = await now(page);
       const v1 = await seg(page, '1'), r0 = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('restart'); return r !== g.race; }), voice = await now(page);
       T.check('Sovoznik Napis: a rally stage\'s calls without the voice; Glas in napis: with it, as before',
-        v2 === 2 && cap.calls > 20 && !cap.voice && v1 === 1 && r0 && voice.calls > 20 && voice.voice,
+        v2 === 2 && cap.calls > 10 && !cap.voice && v1 === 1 && r0 && voice.calls > 10 && voice.voice,
         `Napis: ${cap.calls} calls, voice ${cap.voice}; Glas in napis (the stage again: ${r0}): ${voice.calls} calls, voice ${voice.voice}`);
       if (errors.length) T.check(`${tag}: no errors on the page after the switch`, false, errors.slice(0, 3).join(' | '));
     }

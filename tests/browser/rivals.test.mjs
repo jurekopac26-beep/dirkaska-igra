@@ -33,7 +33,8 @@ try {
 
   // 3. the next race: the rival's car carries its name; the duel and a mistake on the HUD; the head-to-head at the line
   await startTrack(page, 'zandvoort');
-  await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(8, true); g.resume(); });
+  // (Zandvoort's start lights take longer than 8 s of the game's time: on until the race is on, the HUD's words only then)
+  await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(8, true); for (let i = 0; i < 200 && g.phase !== 'racing'; i++) g.sim(0.2, true); g.resume(); });
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const s3 = await page.evaluate(() => { const R = window.__game.race, rv = R.cars.filter(c => c.chr && c.chr.rival); return { rv: rv.map(c => c.name), tags: Render.show.tags }; });
   T.check('the next race: that driver is the rival (one car), its name over its car', s3.rv.length === 1 && s3.rv[0] === f1.name && s3.tags.length === 1 && s3.tags[0] === f1.name, JSON.stringify(s3));
