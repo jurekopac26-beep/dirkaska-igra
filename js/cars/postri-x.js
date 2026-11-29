@@ -29,12 +29,12 @@
     K.box(N - 0.075, ybE - 0.06, 0, 0.21, 0.03, 1.4, 0, BL, BL, false, { part: 'bumperF' });
     for (const sd of [-1, 1]) K.rect(N + 0.006, hlY - 0.07, sd * 0.44, 0.22, 0.014, K.lampHead, { host: sd < 0 ? 'headL' : 'headR' });
     // the fenders' vents behind the front wheels, the side skirts, the fuel flap
-    for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', host = sd < 0 ? 'fenderL' : 'fenderR', z = sd * (w + 0.018);
+    for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', host = 'body', z = sd * (w + 0.018);
       K.rect(0.69, 0.55, z, 0.1, 0.15, BL, { dir: dz, host });
       for (const y of [0.51, 0.55, 0.59]) K.rect(0.69, y, z + sd * 0.002, 0.1, 0.012, K.shade(P, 0.6), { dir: dz, host });
       K.box(-0.12, ybM - 0.06, sd * (w - 0.02), 1.6, 0.06, 0.05, 0, BL, BL, true, { part: 'body' }); }
-    K.rect(-0.86, 0.72, w + 0.012, 0.1, 0.1, K.shade(P, 0.7), { dir: 'z', host: 'quarterR' });
-    K.rect(-0.86, 0.72, w + 0.014, 0.08, 0.08, K.shade(P, 0.92), { dir: 'z', host: 'quarterR' });
+    K.rect(-0.86, 0.72, w + 0.012, 0.1, 0.1, K.shade(P, 0.7), { dir: 'z', host: 'body' });
+    K.rect(-0.86, 0.72, w + 0.014, 0.08, 0.08, K.shade(P, 0.92), { dir: 'z', host: 'body' });
     // the diffuser with its fins, the second pipe (right)
     K.box(T + 0.13, ybE - 0.08, 0, 0.26, 0.04, 1.1, 0, BL, BL, false, { part: 'bumperR' });
     for (const z of [-0.33, -0.11, 0.11, 0.33]) K.endplate([[T + 0.01, ybE - 0.04], [T + 0.24, ybE - 0.04], [T + 0.01, ybE + 0.03]], z, 0.012, BL, { part: 'bumperR' });
