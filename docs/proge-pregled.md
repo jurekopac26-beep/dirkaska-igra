@@ -72,7 +72,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Killar, Indija | `killar` | odprta cesta | 4,4 km | 285 | 65 % | 1 | +10 m |
 | Tuzla, Turčija | `tuzla` | krog | 5,3 km | 281 | 69 % | 1 | 40 m razpona |
 | Montréal, Kanada | `montreal` | krog | 4,4 km | 279 | 75 % | 2 | ravno |
-| Gaub, Namibija | `gaub` | odprta cesta | 3,5 km | 277 | 55 % | 0 | −6 m |
+| Gaub, Namibija | `gaub` | odprta cesta | 3,4 km | 283 | 54 % | 0 | −3 m |
 | Termas de Río Hondo, Argentina | `riohondo` | krog | 4,8 km | 275 | 63 % | 3 | ravno |
 | Lusail, Katar | `lusail` | krog | 5,4 km | 275 | 68 % | 3 | ravno |
 | London, Anglija | `london` | krog | 1,8 km | 258 | 79 % | 0 | ravno |
