@@ -5114,15 +5114,17 @@ const Core = (function () {
     // the vehicles (uphill one every ~290 m, downhill one every ~250 m; a one-way road: one every ~200 m, all going up; one in 14 a bus, one in 6 a van,
     // or the road's own mix, def.traffic: Los Caracoles' trucks; the first 180 m past the start line clear of uphill traffic) and the people
     // (def.traffic.foot 0: nobody on foot by the road, Ngorongoro's: the animals'). No motorcyclists and no cyclists in the traffic (the decision
-    // of 29. 11. 2026): the motorbike share of a mix (its fourth figure) rides as cars, def.traffic.bike is no longer read
+    // of 29. 11. 2026): a motorbike and a cyclist are still drawn and then left
+    // out (_drop), so the rest of the traffic stands vehicle for vehicle where it stood before
     _populate(dens) {
       if (this.win) return this._winPool();   // (the endless drive: its own pool, parked until the window needs it)
-      const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 0, 5];   // (opts.tfCars: a special mission's own mix [car, van, bus, motorbike, truck], nobody on foot; the motorbike share as cars)
+      const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 3, 5];   // (opts.tfCars: a special mission's own mix [car, van, bus, motorbike, truck], nobody on foot)
       for (const dir of this.ow ? [1] : [1, -1]) {
-        const a = dir > 0 ? T.startS + 180 : this.s0 + 60, L = this.s1 - 30 - a, n = Math.max(1, Math.round(L / (dir > 0 ? (this.ow ? 200 : 290) : 250) * dens));
+        const a = dir > 0 ? T.startS + 180 : this.s0 + 60, L = this.s1 - 30 - a, n = Math.max(1, Math.round(L / (dir > 0 ? (this.ow ? 200 : 290) : 250) * dens)), nb = M && M.bike === 0 ? 0 : Math.max(1, Math.round(L / (2400 * (M && M.bike ? M.bike / 650 : 1)) * dens));
         for (let k = 0; k < n; k++) { const u = R();
-          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p === 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); }   // (a truck: kind 2 on its own figures)
-          else this._veh(dir, u < 0.07 ? 2 : u < 0.24 ? 1 : 0, a + (k + 0.15 + 0.7 * R()) * L / n); }
+          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p === 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); if (q === 3) this._drop(); }   // (a truck: kind 2 on its own figures)
+          else { this._veh(dir, u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.32 ? 3 : 0, a + (k + 0.15 + 0.7 * R()) * L / n); if (u >= 0.24 && u < 0.32) this._drop(); } }
+        for (let k = 0; k < nb && !CO; k++) { R(); const m = R() < 0.25 ? 1 : 3 + Math.floor(R() * 5); for (let i = 0; i < m; i++) { this._veh(dir, 4, a); this._drop(); } }   // (the cyclists' draws only)
       }
       if (CO || (M && M.foot === 0)) return;
       // walkers on the sidewalks (alone or in groups, one every ~30 m of each side), walking their stretch up and down
@@ -5150,6 +5152,7 @@ const Core = (function () {
       const own = g ? g.m[0] : this.ped[this.ped.length - 1];
       if (own.kind !== 2 && R() < (hike ? 0.1 : 0.15)) own.dog = { x: own.x, z: own.z, y: own.y, h: own.h, v: 0, t: 0, ph: R() * 6.3, jt: 0, sit: 0, sz: 0.75 + R() * 0.45, col: TF_DOGS[Math.floor(R() * TF_DOGS.length)] };
     }
+    _drop() { this.veh.pop(); }   // (the vehicle just drawn left out: no motorcyclists, no cyclists, the decision of 29. 11. 2026)
     _veh(dir, kind, s, p) {   // p: the figures of the vehicle (TFK; its kind's own unless a truck)
       if (p == null) p = kind;
       const K = TFK[p], R = this.R;

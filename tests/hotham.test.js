@@ -98,7 +98,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), cyc = tf.veh.filter(v => v.kind === 4);
-  check('traffic: cars, vans and four-wheel drives, many motorbikes, a few trucks and cyclists, both ways', tf.veh.length > 14 && bikes.length >= 2 && cyc.length >= 1 && trucks.length >= 1 && cars.length > trucks.length * 3 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
+  check('traffic: cars, vans and four-wheel drives, a few trucks, both ways, no motorbikes, no cyclists', tf.veh.length > 14 && !bikes.length && !cyc.length && trucks.length >= 1 && cars.length > trucks.length * 3 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans, ${bikes.length} motorbikes, ${trucks.length} trucks, ${cyc.length} cyclists`);
   const own = tf.veh.filter(left);
   const V = new C.Race(new C.Track(C.TRACKS.find(t => t.id === 'vrsic')), opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })).tf, vr = V.veh.filter(v => v.d * v.dir > 0.5);

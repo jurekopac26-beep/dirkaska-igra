@@ -94,8 +94,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const V = new C.Track(C.TRACKS.find(x => x.id === 'vrsic')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
   Math.random = orig;
   const own = tf.veh.filter(left), bikes = tf.veh.filter(v => v.kind === 3), trucks = tf.veh.filter(v => v.p === 5), cyc = tf.veh.filter(v => v.kind === 4);
-  check('traffic: keeps left (uphill on the left half, downhill on the right as the race sees it), cyclists at the left edge; motorbikes and trucks among it',
-    tf.sd === -1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && cyc.every(v => v.d * v.dir < -(T.w - 1)) && bikes.length >= 3 && trucks.length >= 1,
+  check('traffic: keeps left (uphill on the left half, downhill on the right as the race sees it), trucks among it, no motorbikes, no cyclists',
+    tf.sd === -1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && cyc.every(v => v.d * v.dir < -(T.w - 1)) && !bikes.length && trucks.length >= 1,
     `${tf.veh.length} vehicles (${tf.veh.filter(v => v.dir > 0).length} up, ${tf.veh.filter(v => v.dir < 0).length} down), on the left ${own.length}, motorbikes ${bikes.length}, trucks ${trucks.length}, cyclists ${cyc.length}`);
   check('traffic: Vršič keeps right as before', dv.tf.sd === 1 && dv.tf.veh.every(v => v.d * v.dir > 0.5), `${dv.tf.veh.length} vehicles`);
   const a = tf.veh.find(v => v.dir > 0 && v.kind === 0), b = tf.veh.find(v => v.dir < 0 && v.kind === 0);

@@ -329,7 +329,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
   Math.random = seeded(3);
   const r = new C.Race(T, opts({})), P = r.player, pol = r.pol; r.start(); pol._flee('skip'); Math.random = orig;
   const K = T.stubs.findIndex(S => S.s0 - T.startS > 3400 && S.L > 120), S = T.stubs[K];
-  pol.D = Object.assign({}, pol.D, { side: 0 }); pol.plan = pol.plan.filter(e => Math.abs(e.s - S.s0) > 900);   // (nobody out of the side roads ahead, no strip at its junction)
+  pol.D = Object.assign({}, pol.D, { side: 0, uc: 1e9 }); pol.plan = pol.plan.filter(e => Math.abs(e.s - S.s0) > 900);   // (nobody out of the side roads ahead, no unmarked car ahead, no strip at its junction)
   let k = 0, tEnd = -1, back = false, inMax = 0, blk = null; const n0 = pol.ev;
   for (; P.q.s < S.s0 - 30 && !P.finished; ) { Math.random = seeded(9000 + (++k)); C.aiControl(P, r, DT); r.step(DT); }
   { const c = pol.cars.find(c => c.pol.mode === 'chase'), i = T.idx(S.sb + 60);   // (one of them already well past the junction as the player turns in: it backs up to it)
