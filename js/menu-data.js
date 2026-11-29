@@ -50,6 +50,14 @@ window.MENU = {
   }
  ],
  "wideMaps": {
+  "aguascalientes": 240,
+  "batangas": 240,
+  "bikernieki": 240,
+  "buriram": 240,
+  "canaries": 300,
+  "cusco": 300,
+  "eljem": 300,
+  "ella": 300,
   "vrsic": 300,
   "pikes": 300,
   "ouninpohja": 300,
@@ -59,6 +67,10 @@ window.MENU = {
   "suzuka": 240,
   "spa": 240,
   "nring": 240,
+  "izoard": 300,
+  "kanaba": 300,
+  "koli": 300,
+  "isuna": 300,
   "medvode": 300,
   "baldy": 300,
   "beartooth": 300,
@@ -71,6 +83,13 @@ window.MENU = {
   "marrakesh": 240,
   "longford": 240,
   "chapman": 300,
+  "koror": 300,
+  "kotor": 300,
+  "llogara": 300,
+  "lombok": 240,
+  "luanda": 300,
+  "lusail": 240,
+  "mapileng": 300,
   "sani": 300,
   "montreal": 240,
   "toronto": 240,
@@ -82,6 +101,13 @@ window.MENU = {
   "palomar": 300,
   "riverside": 240,
   "uncompahgre": 300,
+  "medeu": 300,
+  "mombasa": 300,
+  "ngorongoro": 300,
+  "pembrey": 240,
+  "portobelo": 300,
+  "portomoniz": 300,
+  "quezaltepeque": 240,
   "iroha": 300,
   "harju": 300,
   "caracoles": 300,
@@ -91,9 +117,37 @@ window.MENU = {
   "bangsaen": 240,
   "balea": 300,
   "bathurst": 240,
-  "livorno": 240
+  "livorno": 240,
+  "furka": 300,
+  "gudauri": 300,
+  "ghoufi": 300,
+  "hakone": 300
  },
  "routeMaps": {
+  "aguascalientes": {
+   "base": 1859
+  },
+  "batangas": {
+   "base": 103
+  },
+  "bikernieki": {
+   "base": 6
+  },
+  "buriram": {
+   "base": 176
+  },
+  "canaries": {
+   "base": 44
+  },
+  "cusco": {
+   "base": 3531
+  },
+  "eljem": {
+   "base": 110
+  },
+  "ella": {
+   "base": 681
+  },
   "vrsic": {
    "start": "Kranjska Gora",
    "finish": "Vršič",
@@ -269,6 +323,38 @@ window.MENU = {
   "nring": {
    "base": 616
   },
+  "izoard": {
+   "start": "Le Laus",
+   "finish": "Col d'Izoard",
+   "alt": [
+    1978,
+    2361
+   ]
+  },
+  "kanaba": {
+   "start": "Kanaba Gap",
+   "finish": "Kanaba",
+   "alt": [
+    2302,
+    2172
+   ]
+  },
+  "koli": {
+   "start": "Koli",
+   "finish": "Ylä-Koli",
+   "alt": [
+    158,
+    306
+   ]
+  },
+  "isuna": {
+   "start": "Chuzom",
+   "finish": "Isuna",
+   "alt": [
+    2144,
+    2181
+   ]
+  },
   "medvode": {
    "start": "Medvode",
    "finish": "Smlednik",
@@ -340,6 +426,52 @@ window.MENU = {
     153
    ]
   },
+  "koror": {
+   "start": "Babeldaob",
+   "finish": "Koror",
+   "alt": [
+    5,
+    56
+   ]
+  },
+  "kotor": {
+   "start": "Kotor",
+   "finish": "Kotor Serpentines",
+   "alt": [
+    609,
+    862
+   ]
+  },
+  "llogara": {
+   "start": "Llogara National Park",
+   "finish": "Llogara Pass",
+   "alt": [
+    894,
+    905
+   ]
+  },
+  "lombok": {
+   "base": 10
+  },
+  "luanda": {
+   "start": "Praia do Bispo",
+   "finish": "Luanda",
+   "alt": [
+    3,
+    4
+   ]
+  },
+  "lusail": {
+   "base": 13
+  },
+  "mapileng": {
+   "start": "Đồng Văn",
+   "finish": "Mã Pí Lèng",
+   "alt": [
+    1184,
+    1245
+   ]
+  },
   "sani": {
    "start": "Mkhomazana",
    "finish": "Sani Pass",
@@ -402,6 +534,52 @@ window.MENU = {
     2543,
     2860
    ]
+  },
+  "medeu": {
+   "start": "Medeu",
+   "finish": "Kishi Almaty Gorge",
+   "alt": [
+    1669,
+    1966
+   ]
+  },
+  "mombasa": {
+   "start": "Mombasa",
+   "finish": "Likoni Channel",
+   "alt": [
+    23,
+    8
+   ]
+  },
+  "ngorongoro": {
+   "start": "Windy Gap",
+   "finish": "Crater Floor",
+   "alt": [
+    2169,
+    1818
+   ]
+  },
+  "pembrey": {
+   "base": 6
+  },
+  "portobelo": {
+   "start": "Portobelo Bay",
+   "finish": "East Shore",
+   "alt": [
+    4,
+    9
+   ]
+  },
+  "portomoniz": {
+   "start": "Santa",
+   "finish": "Porto Moniz",
+   "alt": [
+    465,
+    29
+   ]
+  },
+  "quezaltepeque": {
+   "base": 520
   },
   "iroha": {
    "start": "Umagaeshi",
@@ -467,6 +645,33 @@ window.MENU = {
   },
   "livorno": {
    "base": 4
+  },
+  "furka": {
+   "start": "Gletsch",
+   "finish": "Furka Pass",
+   "alt": [
+    2045,
+    2416
+   ]
+  },
+  "gudauri": {
+   "start": "Gudauri",
+   "finish": "Upper Gudauri",
+   "alt": [
+    1953,
+    2213
+   ]
+  },
+  "ghoufi": {
+   "start": "Ghoufi",
+   "finish": "Ghoufi Canyon",
+   "alt": [
+    724,
+    741
+   ]
+  },
+  "hakone": {
+   "base": 102
   }
  },
  "intro": {
