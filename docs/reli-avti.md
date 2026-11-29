@@ -105,9 +105,11 @@ Koordinacija nato zažene svežo sejo z istim modelom in naporom na isti veji.
 
 | Avto | Seja | Veja |
 |---|---|---|
-| DIHUR 90 | session_01BFNqNHNAoRCfHD6LnBZeJb | `reli-avti/dihur` |
-| KRAGULJ 98 | session_01BFNqNJxbn45QuL82ZAaQqN | `reli-avti/kragulj` |
-| JAZBEC 02 | session_01BFNqNLHAWUwbbUiaZNQDN1 | `reli-avti/jazbec` |
+| DIHUR 90 | session_01BFNqNKd8XTGu67Te8Dd8yB (2. seja; 1.: session_01BFNqNHNAoRCfHD6LnBZeJb) | `reli-avti/dihur` |
+| KRAGULJ 98 | čaka na prosto mesto (1. seja: session_01BFNqNJxbn45QuL82ZAaQqN) | `reli-avti/kragulj` |
+| JAZBEC 02 | čaka na prosto mesto (1. seja: session_01BFNqNLHAWUwbbUiaZNQDN1) | `reli-avti/jazbec` |
+
+Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden so kaj potisnile. Od 23.16 teče 2. seja DIHURJA s predajo. KRAGULJ in JAZBEC začneta, ko se sprosti mesto: na račun največ 2 seji s kodo hkrati (`CLAUDE.md`, Postopek), ob 23.06 je začela teči še druga seja računa.
 
 ## Stanje
 
