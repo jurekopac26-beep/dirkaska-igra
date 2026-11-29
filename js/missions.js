@@ -250,7 +250,7 @@ const Missions = (function () {
 
   /* ---------------- the practice mission (the system's own test; last in the list, under Za izbris) ---------------- */
   add({
-    id: 'vaja', test: true, title: 'Vaja: na vrh', track: 'mulholland', limit: 180, stars: [150, 165],
+    id: 'vaja', test: true, title: 'Vaja: na vrh', track: 'rastro', limit: 180, stars: [150, 165],
     story: 'Preizkus sistema misij: pripelji avto na vrh ceste, preden se izteče čas.',
     goal: 'Pripelji avto na vrh v treh minutah, ne da ga preveč poškoduješ.',
     hint: 'Vozi hitro, a pazi na avto: pri polovični škodi je misija izgubljena.',
