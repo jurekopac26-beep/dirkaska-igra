@@ -119,8 +119,72 @@
     return { verts: nv - cn, houses: hb.length / 11 };
   }
 
+  /* ---- the same picture in fewer draws and fewer vertices (tests/golden/perf.json: ~300 draw calls, ~900 thousand vertices a frame).
+     The shared builder lays the road in chunks of 60 samples, four meshes each (asphalt, lines, shoulder, verge), the retaining walls
+     and the stone parapets in one mesh and the tufts of the roadside in chunks of 256 m and of 1 km. On Kotor's ladder of hairpins the
+     camera sees half of the road at once: about a hundred draws for the road alone, and the one mesh of the walls and the big chunks of
+     tufts are drawn whole whenever a corner of them is in view. For Kotor alone, after the build: the road's chunks joined along the
+     road (KOS: fewer draws; [a chunk's vertices under, chunks in one mesh]: the light lines and shoulders in eights, the asphalt in
+     twos, the heavy verge as built), the walls and the tufts divided into compact pieces (ZID, ROB vertices at most: what is out of
+     view is not drawn, in the shadow pass neither). Measured on the six places of tests/browser/perf.test.mjs. Every triangle stays as it was built: its place, normal, colour, UV, material and shadow.
+     The new objects are made under World's own generator (API.ownRnd): a seeded race runs as before. ---- */
+  const KOS = [[1000, 8], [2000, 2]], ZID = 8000, ROB = 4000;
+  const plain = (m) => { if (!m || !m.isMesh || m.isInstancedMesh || !m.material || Array.isArray(m.material) || !m.geometry || m.geometry.index || m.children.length || m.position.lengthSq() || m.matrix.elements.some((e, k) => e !== (k % 5 ? 0 : 1))) return false;
+    const A = m.geometry.attributes; return !!A.position && A.position.count >= 3 && A.position.count % 3 === 0 && Object.keys(A).every(k => A[k].array instanceof Float32Array && !A[k].isInterleavedBufferAttribute && A[k].count === A.position.count); };
+  const alike = (a, b) => { const A = a.geometry.attributes, B = b.geometry.attributes, K = Object.keys(A);
+    return a.material === b.material && a.parent === b.parent && a.castShadow === b.castShadow && a.receiveShadow === b.receiveShadow && a.name === b.name && K.length === Object.keys(B).length && K.every(k => B[k] && B[k].itemSize === A[k].itemSize); };
+  // a mesh as `like` of the runs [mesh, first vertex, vertices]
+  function meshOf(like, runs) {
+    let n = 0; for (const r of runs) n += r[2];
+    const g = new THREE.BufferGeometry(), S = like.geometry.attributes;
+    for (const name of Object.keys(S)) { const sz = S[name].itemSize, A = new Float32Array(n * sz); let o = 0;
+      for (const [m, f, c] of runs) { A.set(m.geometry.attributes[name].array.subarray(f * sz, (f + c) * sz), o); o += c * sz; }
+      g.setAttribute(name, new THREE.BufferAttribute(A, sz)); }
+    g.computeBoundingSphere();
+    const me = new THREE.Mesh(g, like.material); me.name = like.name; Object.assign(me.userData, like.userData);
+    me.castShadow = like.castShadow; me.receiveShadow = like.receiveShadow; me.renderOrder = like.renderOrder; me.matrixAutoUpdate = false;
+    return me;
+  }
+  const swap = (olds, news) => { const p = olds[0].parent, C = p.children, at = C.indexOf(olds[0]); for (const m of olds) { p.remove(m); m.geometry.dispose(); } for (const m of news) p.add(m); C.splice(at, 0, ...C.splice(C.length - news.length)); };   // (in the place of the first: the order of the world's meshes stays)
+  // the meshes (alike) in pieces of at most `max` vertices, compact on the map: halved at the median along the longer side until they fit
+  function divide(ms, max) {
+    let nt = 0; for (const m of ms) nt += m.geometry.attributes.position.count / 3;
+    const cx = new Float32Array(nt), cz = new Float32Array(nt), own = new Uint16Array(nt), first = new Uint32Array(nt), ids = new Int32Array(nt), out = []; let t = 0;
+    ms.forEach((m, q) => { const P = m.geometry.attributes.position.array;
+      for (let v = 0; v < P.length / 3; v += 3, t++) { cx[t] = (P[v * 3] + P[v * 3 + 3] + P[v * 3 + 6]) / 3; cz[t] = (P[v * 3 + 2] + P[v * 3 + 5] + P[v * 3 + 8]) / 3; own[t] = q; first[t] = v; ids[t] = t; } });
+    const cut = (I) => { if (I.length * 3 <= max) { out.push(I); return; }
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of I) { x0 = Math.min(x0, cx[i]); x1 = Math.max(x1, cx[i]); z0 = Math.min(z0, cz[i]); z1 = Math.max(z1, cz[i]); }
+      const A = x1 - x0 >= z1 - z0 ? cx : cz, h = I.length >> 1; I.sort((a, b) => A[a] - A[b] || a - b); cut(I.slice(0, h)); cut(I.slice(h)); };
+    cut(ids);
+    return out.map((I) => { const runs = []; I.sort();   // (the triangles in the order they were built)
+      for (const i of I) { const r = runs[runs.length - 1], m = ms[own[i]]; if (r && r[0] === m && r[1] + r[2] === first[i]) r[2] += 3; else runs.push([m, first[i], 3]); }
+      return meshOf(ms[0], runs); });
+  }
+  function lighter(out) {
+    const root = out.root, ch = root.children.slice(), st = { cesta: [0, 0], zid: [0, 0], rob: [0, 0] }, V = (m) => m.geometry.attributes.position.count;
+    // the road: each asphalt chunk (the builder's own asphalt material) and the up to three meshes laid right after it; a kind is a
+    // material that follows most of the chunks. Joined along the road, the lighter the kind the longer (KOS)
+    const kinds = new Map(), nc = ch.filter(m => m.material === out.asphaltMat && plain(m)).length;
+    ch.forEach((m, i) => { if (!out.asphaltMat || m.material !== out.asphaltMat || !plain(m)) return;
+      for (let j = i; j < Math.min(ch.length, i + 4); j++) { const s = ch[j]; if (!plain(s) || (j > i && s.material === out.asphaltMat)) break; let a = kinds.get(s.material); if (!a) kinds.set(s.material, a = []); a.push(s); } });
+    for (const a of kinds.values()) { if (a.length * 2 < nc) continue;
+      let v = 0; for (const m of a) v += V(m); const k = KOS.find(q => v / a.length < q[0]), n = k ? k[1] : 1;
+      for (let i = 0; i < a.length;) { const run = [a[i]];
+        for (let j = i + 1; j < a.length && run.length < n && alike(a[i], a[j]); j++) run.push(a[j]);
+        i += run.length; if (run.length < 2) continue;
+        swap(run, [meshOf(run[0], run.map(m => [m, 0, V(m)]))]); st.cesta[0] += run.length; st.cesta[1]++; } }
+    // the walls and the parapets: the big mesh with a texture of the world's own that is drawn whole
+    for (const m of ch) if (m.parent === root && plain(m) && V(m) > ZID * 2 && m.material.map && (out.ownTex || []).includes(m.material.map)) { const p = divide([m], ZID); swap([m], p); st.zid[0]++; st.zid[1] += p.length; }
+    // the tufts (js/world-chase-bt*.js: 'rob'): those of one material and one shadow together, then in pieces
+    const robs = [], sets = []; root.traverse(m => { if (m.name === 'rob' && m.userData.rob && plain(m)) robs.push(m); });
+    for (const m of robs) { const s = sets.find(q => alike(q[0], m)); if (s) s.push(m); else sets.push([m]); }
+    for (const s of sets) { const p = divide(s, ROB); swap(s, p); st.rob[0] += s.length; st.rob[1] += p.length; }
+    return st;
+  }
+
   World.ext.kotor = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LK), FAR = out && out.dyn && out.dyn.irFar;
+    if (out && out.root && API.ownRnd) { const s = API.ownRnd(() => lighter(out)); if (out.stats) Object.assign(out.stats, { kosi: s }); }
     if (FAR && BAY && API.T && API.T.def.farDem) { const s = bay(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); if (out.stats) Object.assign(out.stats, { bayVerts: s.verts, bayHouses: s.houses }); }
     return out;
   };
