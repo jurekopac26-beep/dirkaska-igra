@@ -71,7 +71,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the third row (a bench for two over the rear axle), the doors' cards (the front doors', the sliding doors': each going with its door)
     K.seat(r3(K.arches[1].x + 0.08), r3(clr + 0.32), 0, { w: 1.12, back: 0.55, col: CLOTH });
     for (const sd of [-1, 1]) {
-      for (const [xa, xb, host] of [[xB, x0, sd < 0 ? 'doorL' : 'doorR'], [xRD, xB, sd < 0 ? 'quarterL' : 'quarterR']]) {
+      for (const [xa, xb, host] of [[xB, x0, sd < 0 ? 'doorL' : 'doorR'], [xRD, xB, 'body']]) {
         const z = sd * (w - 0.07), oo = { inner: true, host }, cx = r3((xa + xb) / 2), cw = r3(xb - xa - 0.1);
         K.rect(cx, r3(Bt - 0.33), z, cw, 0.5, PL, Object.assign({ dir: fin(sd) }, oo));
         K.rect(cx, r3(Bt - 0.24), z - sd * 0.003, r3(cw * 0.75), 0.14, CLOTH, Object.assign({ dir: fin(sd) }, oo));
