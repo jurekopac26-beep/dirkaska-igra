@@ -33,6 +33,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Džebel Hafit, Združeni arabski emirati | `hafit` | odprta cesta | 4,8 km | 692 | 30 % | 11 | +394 m |
 | Chamarel, Mavricij | `chamarel` | odprta cesta | 5,0 km | 675 | 39 % | 3 | +339 m |
 | Bâlea, Romunija | `balea` | odprta cesta | 3,5 km | 673 | 38 % | 4 | +232 m |
+| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
@@ -43,7 +44,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Los Caracoles, Čile | `caracoles` | odprta cesta | 10,8 km | 556 | 55 % | 26 | +666 m |
 | Pikes Peak, ZDA | `pikes` | kronometer | 6,1 km | 552 | 54 % | 11 | +439 m |
 | Ngorongoro, Tanzanija | `ngorongoro` | odprta cesta | 3,0 km | 532 | 43 % | 1 | −351 m |
-| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Furka, Švica | `furka` | odprta cesta | 5,0 km | 519 | 45 % | 7 | +371 m |
 | Katu-Jaryk, Rusija | `katu` | kronometer | 4,7 km | 509 | 53 % | 7 | −560 m |
 | Crystal Palace, Anglija | `cpalace` | krog | 3,2 km | 506 | 43 % | 1 | 26 m razpona |
@@ -60,6 +60,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Chapman's Peak, Južna Afrika | `chapman` | odprta cesta | 4,7 km | 405 | 49 % | 1 | +119 m |
 | Medeu, Kazahstan | `medeu` | odprta cesta | 5,0 km | 400 | 55 % | 2 | +297 m |
 | Marrakesh, Maroko | `marrakesh` | krog | 3,0 km | 392 | 64 % | 1 | 10 m razpona |
+| Moldo-Ašuu, Kirgizistan | `moldoashuu` | odprta cesta | 8,0 km | 372 | 59 % | 4 | +475 m |
 | Livorno, Italija | `livorno` | krog | 19,1 km | 372 | 61 % | 9 | 285 m razpona |
 | Zandvoort, Nizozemska | `zandvoort` | krog | 4,3 km | 366 | 55 % | 4 | ravno |
 | Vaoala, Samoa | `vaoala` | odprta cesta | 1,9 km | 366 | 48 % | 0 | +174 m |
@@ -87,7 +88,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
 | Luanda, Angola | `luanda` | odprta cesta | 3,5 km | 119 | 85 % | 0 | +0 m |
-| Longyearbyen, Norveška | `longyearbyen` | odprta cesta | 4,3 km | 60 | 92 % | 0 | +112 m |
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
 
@@ -151,6 +151,7 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Los Caracoles, Čile** (`caracoles`, asfalt): 29 ovinkov: pred vsakim bela tabla s številko, zunaj rumene table s puščicami; Dvojna rumena črta, jeklene ograje (kjer teren pada, zunaj ovinkov), betonski podporni zidovi; Dve betonski galeriji proti plazovom (276 m in 267 m) pri 22. ovinku; Melišče in skale; ob cesti drobno kamenje, šopi rumene trave, nizko grmičevje, balvani; Portillo: hotel ob jezeru, koče in žičnice (ena prečka cesto); opuščena železnica z mostovi; Trije kondorji nad cesto; v načinu Promet tovornjaki, avtobusi, motoristi, kolesarji. Dlje: Strme stene s plastmi kamnine; sneg od ~2.700 m na senčnih pobočjih.
 - **Marrakesh, Maroko** (`marrakesh`, asfalt): Betonski bloki z lovilno ograjo ob vsem krogu, gume na izletnih površinah; Robniki, pločniki, zebre, sredinski otoki, črte in puščice; maroški semaforji v križiščih; Svetilke s fenjerji, rdeče-beli stebrički, koši, hidranti, omarice, nadstreški postaj: vse podirljivo; Stavbe v rožnatem in okrastem ometu: obokana okna, arkade, polkni, ravne strehe; Zid vrtov Agdal iz nabite zemlje (7 m); palme, oljke, pomarančevci, rdeča zemlja, vrtovi; Brv čez progo, krožišče z vodnjakom, stojnice, tribune s streho; šotori in tovornjaki ekip. Dlje: Visoki Atlas na obzorju, pozimi zasnežen (Toubkal 68 km južno).
 - **Medeu, Kazahstan** (`medeu`, asfalt): Jeklene varnostne ograje, kjer teren pada, in na zunanji strani serpentin, rdeče-bele table s puščicami, opozorilni trikotniki; Na štartu veliko drsališče na prostem (terase in stopnice s trga, ploščad okoli ledu, tribune, vogalne stavbe, osem drogov z lučmi); Smrekov gozd na senčnih pobočjih, travniki z divjo jablano, glogom in brinom na sončnih, siv granit v pečinah in skalnih podorih, reka v soteski; Protiblatni jez s cesto po kroni, odprti paviljoni (razgledišča) na kroni in pod jezom, prelivi v kotanji za jezom, gondola s stebri in kabinami nad cesto; Betonske »gobe« postajališča, dva spomenika in spominski kamen v soteski (samo oblike), generične stavbe iz OpenStreetMap, parkirišča z avtomobili; Konji, srne, kozorogi, lisica in srake, redki gledalci ob startu, cilju in serpentinah. Dlje: Grebeni Zailijskega Alatauja, sneg samo na visokih vrhovih, dolina proti mestu.
+- **Moldo-Ašuu, Kirgizistan** (`moldoashuu`, makadam): Ena in pol pasu makadama na polici v strmem travnatem pobočju, brez črt; jeklena ograja na strani prepada (padca ni); zlato-olivna trava pašnikov, sivi skrilavec in rjasta melišča, smreke le v zaplatah na severnih pobočjih; ovce, konji in jaki; dve gramozni razgledišči s skalami na robu (ob drugem kamnita možica), možica na prelazu; brez stavb; pol manj gledalcev kot na drugih prelazih.
 - **Medvode, Slovenija** (`medvode`, asfalt in makadam): Cesta v pravi širini (v povprečju 6,0 m), jeklena ograja kot na dirkališču po vsej poti, praviloma 5 m za robom ceste ali pločnika (bližje ob hišah, zidovih, vodi in mostu; pročelje hiše je tam ograja); vmes izletna cona s pravo podlago (travnate bankine, dovozi, tlak, gramoz); ograja čez ustja 106 stranskih cest, vse zaprto; Pločniki iz granitnih kock, 19 prehodov za pešce, 14 avtobusnih postajališč, svetilke, parkirišča za ograjo; Štiri krožišča z otoki, nadvoz Gorenjske ceste in 118 m dolg most čez Savo; table pred krožišči, mesta redarjev, kupi bal; Hiše in vrtni zidovi za ograjo; vasi Zbilje, Valburga, Smlednik; Travniki, njive, sadovnjaki in gozd; ob vodi vrbe in topoli; Sava in Zbiljsko jezero; Zadnji ~1 km makadam: svetel apnenčast gramoz s kolesnicami, dve serpentini; mehak prehod iz asfalta. Dlje: Dolina Save, polja in gozd; ruševine Starega gradu na hribu nad ciljem.
 - **Montréal, Kanada** (`montreal`, asfalt): Betonski zidovi z lovilnimi ograjami, šikane med zidovi; stene iz gum na zunanjih straneh zavojev; Osem križišč z otoškimi cestami: ograje in progaste zapore, pločniki z robniki, zebre, stop črte; Semaforji na drogu z ročico, STOP, svetilke, hidranti, koši, omarice, avtobusna postaja; vse se zbije; Veslaški kanal ob ravnini: proge iz boj, startni ponton, ciljni stolp; ravnina pod mostom; Paviljoni z aluminijastimi rebri, parkirišča s parkiranimi avtomobili, peščena plaža; javorji, topoli, vrbe; Stavba boksov s 13 boksi levo od ravnine, tribune, redki navijači na travi. Dlje: Nebotičniki Montréala, geodetska kupola na sosednjem otoku, ladje na reki.
 - **Ngorongoro, Tanzanija** (`ngorongoro`, tlakovci): Kamnite kocke z rdečim prahom v fugah, vrsta večjih robnikov ob vsakem robu, bankina do jarka, suhozid, kjer teren pod cesto pada; zalet ob robu kraterja rdeče-rjavi makadam; travnata in grmovnata stena kraterja skoraj brez dreves, potoki, skale, gozd na robu; zapornica z rampo, hišici čuvajev in stranišče, ograja; počivališče z razgledom pri Windy Gapu s safari terenci; table MWANZO in MWISHO, opozorilni trikotnik z bivolom, puščice v serpentini; 73 živali desetih vrst v 14 skupinah 13–40 m od ceste (bivoli, slon, zebre, gnuji, bradavičarji, gazele, noji, hijene, levi, kronasti žerjavi), dve čredi prečkata cesto, ko ni avta blizu; v daljavi dno kraterja z jezerom Magadi in čredami.

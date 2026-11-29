@@ -58,6 +58,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Sakhir, Bahrajn](docs/proge/sakhir.md)
 - [Lusail, Katar](docs/proge/lusail.md)
 - [Termas de Río Hondo, Argentina](docs/proge/riohondo.md)
+- [Moldo-Ašuu, Kirgizistan](docs/proge/moldoashuu.md)
 - [Killar, Indija](docs/proge/killar.md)
 - [Hakone, Japonska](docs/proge/hakone.md)
 - [Luanda, Angola](docs/proge/luanda.md)
@@ -543,6 +544,11 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Višine in teren Termas de Río Hondo (tudi jezero in obzorje ravnine): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal in voda Termas de Río Hondo: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Drevesa in višine pod krošnjami na progi Termas de Río Hondo: High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Proga Moldo-Ašuu (sredinska črta makadamske ceste čez prelaz, prelaz z višino, razgledišči, potok, gozd): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), iz glavnega API-ja OpenStreetMap in prek [Overture Maps Foundation](https://overturemaps.org) (izdaja 2026-10-21.0); jurtni tabori izpuščeni. Iz njih izpeljani podatki v `js/tracks/moldoashuu.js` in `js/world-moldoashuu.js` so na voljo pod ODbL 1.0.
+- Višine in teren Moldo-Ašuu (tudi pogled v daljavo do gora okoli Song-Köla): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Moldo-Ašuu (trava, grmovje, smreke, melišča): © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Barve tal Moldo-Ašuu (suha trava, skrilavec, melišča): Contains modified Copernicus Sentinel data (2025): Sentinel-2 L2A, posnetek 4. 9. 2025 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).
+- Smreke Moldo-Ašuu (višina krošenj): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Proga Hakone (sredinska črta cest 1 in 732, mostovi, serpentine, kraji, stavbe, gorska železnica s postajami in peroni, kamnit tlak stare poti Tōkaidō, torii, jezera, reke, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Iz njih izpeljani podatki v `js/tracks/hakone.js` in `js/data/hakone.js` so na voljo pod ODbL 1.0.
 - Višine in teren Hakoneja (tudi daljni pogled do gore Fuji): Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Hakoneja: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

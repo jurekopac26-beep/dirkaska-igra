@@ -3798,5 +3798,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "611306c6a2da92247466632a"
+ },
+ "moldoashuu/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 252.84,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "89f476feeb55a518f6c6d7db"
+ },
+ "moldoashuu/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 315.73,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "2485494bbb117eb7b4a4ff43"
+ },
+ "moldoashuu/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 259.08,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3e7751bd39024109b65faed3"
+ },
+ "moldoashuu/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 263.6,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "910b36842fc59b3a29c9f24e"
+ },
+ "moldoashuu/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 257.02,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "01a0ee641a0c6d8011a40e15"
  }
 }
