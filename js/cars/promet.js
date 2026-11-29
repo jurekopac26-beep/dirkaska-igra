@@ -56,7 +56,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.45, h: 0.03, lx: r3((xCowl - 0.03) / N), lz: -0.09, y: r3(hd + 0.02) },
           // (s.own, off by default: the rear number plate and the hatch's wiper parts of their own, mounted on the tailgate, as on KOLIBRI)
           ...(s.own ? { plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.41, on: sedan ? 'bumperR' : 'trunk' } } : {}),
-          ...(s.own && !sedan ? { wiperRear: { z: 1, th: 0.45, m: 0.5, r: 0.2, h: 0.03, lx: -0.97, lz: 0.2, f: 0.66, on: 'trunk' } } : {}),
+          ...(s.own && !sedan ? { wiperRear: (() => { const g0x = T + Math.max(0.06, s.rc / 2), g0y = s.tailH + 0.08, f = 0.335;
+            return { z: 1, th: 0.45, m: 0.5, r: 0.2, h: 0.03, lx: r3((g0x + (xRoofR - g0x) * f) / N), lz: r3(-0.18 / w), y: r3(g0y + (H - 0.1 - g0y) * f + 0.015), f: 0.66, on: 'trunk' }; })() } : {}),
         },
         over: { trunk: { lx: r3(sedan ? (T + s.rc * 0.5) / N : -0.95), y: r3(yHatch) }, hood: { lx: r3((N + xCowl) / 2 / N), y: r3(hd - 0.06) },
           doorL: { lx: r3((x0 + xB) / 2 / N) }, doorR: { lx: r3((x0 + xB) / 2 / N) }, mirrorL: { lx: r3((xCowl - 0.12) / N) }, mirrorR: { lx: r3((xCowl - 0.12) / N) },
@@ -176,13 +177,43 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.seat(xB - 0.5, s.clr + 0.27, 0, { w: 1.25, back: 0.6 });
           K.box(xCowl - 0.25, s.clr + 0.42, 0, 0.3, 0.24, 1.5, 0, DK, null, false, { inner: true, part: 'body' });
           K.engine(a + 0.35, s.clr + 0.18, 0, { l: 0.5, w: 0.62, h: 0.46 });
+          // (s.x, off by default: a row's own extras over the standard look, given the derived sizes)
+          if (s.x) s.x(K, { N, T, w, H, a, b, x0, xB, xRD, xCowl, xScr, xRoofR, hd, nh, ybE, ybM, rw: s.rw, B: s.B, P, CLAD, LINE, DK });
         },
       },
     };
     VEHICLE_DEFS.push(def);
   }
+  // MESTNI's own extras (its row's x): rubbing strips on the doors, dark arch trims, the bumper's lip, the bonnet's shut lines, the fuel flap;
+  // the inner block (it shows once a part is off): the wheel and its column, the console and the lever, the rear door cards, the parcel
+  // shelf; in the bay the radiator, the crash beam, the battery
+  const xMestni = (K, v) => {
+    const { N, w, x0, xB, xCowl, ybE, rw, P, CLAD, LINE } = v, INT = [0.34, 0.35, 0.37], DASH = [0.22, 0.23, 0.245], TR = [0.16, 0.165, 0.17];
+    const XA = K.arches[1].x + K.arches[1].half;
+    for (const sd of [-1, 1]) {
+      const dz = sd < 0 ? '-z' : 'z', z = sd * (w + 0.012);
+      K.rect((x0 + xB) / 2, 0.5, z, x0 - xB - 0.06, 0.05, TR, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
+      K.rect((xB + XA) / 2 - 0.01, 0.5, z, xB - XA - 0.08, 0.05, TR, { dir: dz, host: sd < 0 ? 'quarterL' : 'quarterR' });
+      K.part('body', () => { for (const A of K.arches) K.flare(A.x, rw + 0.045, rw + 0.08, sd * (w - 0.03), sd * (w + 0.02), TR); });
+      const zl = sd * (w - 0.15);
+      K.bar([xCowl + 0.04, K.topY(xCowl + 0.04, zl) + 0.003, zl], [N - 0.12, K.topY(N - 0.12, zl) + 0.003, zl], 0.004, LINE, { n: 3, part: 'hood' });
+      K.box((xB + XA) / 2, 0.36, sd * (w - 0.07), xB - XA - 0.12, 0.56, 0.035, 0, INT, null, true, { part: sd < 0 ? 'quarterL' : 'quarterR', inner: true });
+    }
+    K.box(N - 0.04, ybE - 0.07, 0, 0.1, 0.05, 2 * (w - 0.24), 0, TR, null, false, { part: 'bumperF' });
+    K.rect(-1.52, 0.84, w + 0.008, 0.12, 0.1, K.shade(P, 0.84), { dir: 'z' });
+    K.part('body', () => K.inner(() => {
+      K.cyl([0.4, 0.8, -0.37], [0.43, 0.83, -0.37], 0.17, DASH, { n: 10 });
+      K.cyl([0.43, 0.81, -0.37], [0.76, 0.7, -0.37], 0.025, DASH, { n: 5, capA: null, capB: null });
+      K.box(0.5, 0.3, 0, 0.55, 0.2, 0.22, 0, INT);
+      K.cyl([0.36, 0.5, 0], [0.33, 0.62, 0], 0.012, DASH, { n: 4 });
+      K.box(-1.58, 0.95, 0, 0.32, 0.02, 1.36, 0, INT, null, true);
+      K.box(N - 0.06, 0.34, 0, 0.04, 0.32, 0.96, 0, [0.3, 0.32, 0.35]);
+      K.box(N - 0.13, 0.36, 0, 0.06, 0.09, 1.3, 0, [0.52, 0.54, 0.57]);
+      K.box(1.3, 0.42, -0.56, 0.24, 0.17, 0.16, 0, [0.72, 0.72, 0.68]);
+    }));
+  };
   const C = [
-    ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, snd: 'i3', kw: 51, mass: 950 }],
+    ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, x: xMestni, snd: 'i3', kw: 51, mass: 950 }],
     ['pobli', 'OBLI', 'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.', { paint: 0xd23a2a, L: 3.95, W: 1.74, H: 1.44, wb: 2.5, cowl: 1.0, ws: 0.85, rr: 0.45, rc: 0.1, hlIn: 0.5, grille: 'slot', intake: 'side', B: 0.95, spokes: 6, snd: 'i3', kw: 70, mass: 1150 }],
     ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x9a9da3, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
     ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
