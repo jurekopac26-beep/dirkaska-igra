@@ -80,7 +80,7 @@ const fmt = (r) => `${r.fin ? 'cilj' : 'brez cilja'} ${r.t.toFixed(1)} s, poško
   const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const g = rd('js/game.js'), html = rd('index.html'), lang = rd('js/lang.js');
   ok('privzeto izklopljeno (DEF autoBrake: 0, številska nastavitev)', /autoGas: 0, autoBrake: 0,/.test(g) && /'autoGas', 'autoBrake',/.test(g));
-  ok('vrstica v Nastavitvah (Izklop / Vklop) in angleški prevod', /<span class="rlbl">Samodejno zaviranje<\/span><div class="seg" data-set="autoBrake"><button data-v="0">Izklop<\/button><button data-v="1">Vklop<\/button>/.test(html) && /'Samodejno zaviranje': 'Auto braking'/.test(lang));
+  ok('vrstica v Nastavitvah (Izklop / Vklop), vidna razlaga pod imenom (odločitev 29. 11.) in angleški prevod', /<span class="rlbl">Samodejno zaviranje<small class="rsub">Pred ovinkom zavre namesto tebe; volan ostane tvoj<\/small><\/span><div class="seg" data-set="autoBrake"><button data-v="0">Izklop<\/button><button data-v="1">Vklop<\/button>/.test(html) && /'Samodejno zaviranje': 'Auto braking'/.test(lang) && /'Pred ovinkom zavre namesto tebe; volan ostane tvoj': 'Brakes for you/.test(lang));
   const m = g.match(/function abStep\(P\) \{([\s\S]*?)\n  \}/), body = m ? m[1] : '';
   const writes = [...body.matchAll(/\b(P\.\w+)\s*=(?!=)/g)].map(x => x[1]);
   ok('abStep spremeni samo P.inThr in P.inBrk (in oznako dirke abUsed)', m && writes.length && writes.every(w => w === 'P.inThr' || w === 'P.inBrk') && [...body.matchAll(/\b(race\.\w+)\s*=(?!=)/g)].every(x => x[1] === 'race.abUsed'), writes.join(', '));

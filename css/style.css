@@ -493,6 +493,8 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .stats .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--meter), var(--lcd)); border-radius: 4px; }
 .row { display: flex; align-items: center; gap: 10px; margin: 7px 0; flex-wrap: wrap; }
 .rlbl { font: 600 clamp(12px, 3.3vh, 14px)/1.1 var(--f-ui); color: var(--chalk); min-width: 9.5em; }
+/* a row's short explanation under its name (Samodejno zaviranje: odločitev 29. 11., kartica zaviranje-679-vrstica, možnost 2) */
+.rlbl .rsub { display: block; margin-top: 3px; max-width: 12.5em; font: 500 clamp(10px, 2.8vh, 12px)/1.25 var(--f-ui); color: var(--muted); }
 .seg { display: inline-flex; border-radius: 9px; overflow: hidden; border: 2px solid rgba(255,255,255,.22); }
 .seg button { min-height: 36px; padding: 6px 12px; border: 0; background: transparent; font: 700 italic clamp(12px, 3.4vh, 14px)/1 var(--f-ui); color: var(--muted); cursor: pointer; }
 .seg button + button { border-left: 2px solid rgba(255,255,255,.14); }
