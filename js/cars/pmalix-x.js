@@ -96,11 +96,11 @@
     K.rect(T - 0.0045, 0.575, 0, 0.66, 0.007, GAP, { dir: '-x', host: 'trunk' });
     for (const sd of [-1, 1]) K.rect(T - 0.0045, 0.78, sd * 0.33, 0.007, 0.41, GAP, { dir: '-x', host: 'trunk' });
     // the handles' grips out of their recesses (mk's rects), the fuel flap on the right rear quarter
-    for (const sd of [-1, 1]) for (const [x, host] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, sd < 0 ? 'quarterL' : 'quarterR']])
+    for (const sd of [-1, 1]) for (const [x, host] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, 'body']])
       K.box(x - 0.01, 0.942, sd * (W + 0.016), 0.12, 0.016, 0.014, 0, GRIP, null, false, { host });
-    K.rect(-1.52, 0.9, W + 0.004, 0.15, 0.11, K.shade(P, 0.9), { dir: 'z', host: 'quarterR' });
-    for (const [y, h] of [[0.955, 0.006], [0.845, 0.006]]) K.rect(-1.52, y, W + 0.005, 0.15, h, GAP, { dir: 'z', host: 'quarterR' });
-    for (const x of [-1.444, -1.596]) K.rect(x, 0.9, W + 0.005, 0.006, 0.116, GAP, { dir: 'z', host: 'quarterR' });
+    K.rect(-1.52, 0.9, W + 0.004, 0.15, 0.11, K.shade(P, 0.9), { dir: 'z', host: 'body' });
+    for (const [y, h] of [[0.955, 0.006], [0.845, 0.006]]) K.rect(-1.52, y, W + 0.005, 0.15, h, GAP, { dir: 'z', host: 'body' });
+    for (const x of [-1.444, -1.596]) K.rect(x, 0.9, W + 0.005, 0.006, 0.116, GAP, { dir: 'z', host: 'body' });
     // the rubber round the windscreen's foot, the hatch's glass's foot; the drip rails along the roof's edges over the doors
     K.bar([xCowl - 0.005, 1.163, -0.64], [xCowl - 0.005, 1.163, 0.64], 0.009, RUB, { n: 4 });
     K.bar([T + 0.065, 1.085, -0.6], [T + 0.065, 1.085, 0.6], 0.009, RUB, { n: 4, part: 'trunk' });
