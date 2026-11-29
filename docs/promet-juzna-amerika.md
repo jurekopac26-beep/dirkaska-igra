@@ -49,7 +49,8 @@ izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo
    vrstici napiše, v čem se vozilo razlikuje od izvirnika.
 4. Najprej 2–3 možnosti s slikami (kamera za avtom, celo in poškodovano: `PROMET_SLIKE=<mapa> node tests/browser/promet.test.mjs`
    pokaže vozilo, ki ga promet izbere; za svoje vozilo začasno postavi samo njega v `PROMET_SETS.ja` lokalno, ne commitaj) na stran
-   Odločitve (`docs/vprasanja.md`), en »ok«; medtem dela naprej.
+   Odločitve (`docs/vprasanja.md`), en »ok«; medtem dela naprej. Dodaj tudi pogled od blizu (celo in poškodovano vozilo), da se
+   poškodbe dobro vidijo (uporabnik 29. 11.).
 5. Testi: `node tests/promet.test.js`, `npm run test:related`, `node tools/stamp.js --check`.
 6. Zeleno: `git fetch origin promet-ja/zbirna && git merge origin/promet-ja/zbirna`, nato `git checkout promet-ja/zbirna && git merge
    promet-ja/<id> && git push origin promet-ja/zbirna` (nikoli `--force`; ob zavrnitvi ponovi fetch in merge).
