@@ -35,7 +35,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.rect((x0 + xB) / 2, 0.445, sd * (w + 0.01), (x0 - xB) - 0.1, 0.022, SIL, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
       K.rect((xB + xRD) / 2, 0.445, sd * (w + 0.01), (xB - xRD) - 0.1, 0.022, SIL, { dir: dz, host: sd < 0 ? 'quarterL' : 'quarterR' }); }
     // the fin aerial at the roof's rear
-    const xa = xRoofR + 0.2; K.box(xa, K.topY(xa, 0) - 0.01, 0, 0.15, 0.06, 0.045, 0, K.rgb(0x9a9da3), null, true);
+    const xa = xRoofR + 0.2; K.box(xa, K.topY(xa, 0) - 0.01, 0, 0.15, 0.06, 0.045, 0, K.rgb(0x7b8087), null, true);
     // inside (the inner block of the body): the crash beam and the radiator behind the nose, the wheel, the binnacle, the console
     K.part('body', () => {
       K.box(N - 0.14, 0.4, 0, 0.08, 0.11, 1.5, 0, MET);
