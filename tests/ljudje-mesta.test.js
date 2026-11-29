@@ -27,7 +27,8 @@ for (const f of ['js/world-ljudje.js', 'js/world-ljudje2.js', 'js/world-ljudje3.
 const SITES = ctx.World.peopleKit.SITES, STAFF = ctx.World.peopleKit.STAFF_SCENES, ids = Object.keys(SITES).sort(), all = ids.reduce((a, id) => a + SITES[id].length, 0);
 
 // 1. the tracks
-const defs = new Map(C.TRACKS.map(d => [d.id, d])), unknown = ids.filter(id => !defs.has(id)), test = ids.filter(id => defs.has(id) && defs.get(id).test);
+const FROZEN = require('./lib/core.js').frozenIds();   // (places on frozen tracks: as if deleted, O-28-56; their rows stay with the files)
+const defs = new Map(C.TRACKS.map(d => [d.id, d])), unknown = ids.filter(id => !defs.has(id) && !FROZEN.includes(id)), test = ids.filter(id => defs.has(id) && defs.get(id).test);
 check(`${all} places on ${ids.length} tracks, all real ones (none on a test track, none on a track the game does not have)`, all > 85 && !unknown.length && !test.length,
   (unknown.length ? 'unknown: ' + unknown.join(', ') + '; ' : '') + (test.length ? 'test: ' + test.join(', ') : ''));
 

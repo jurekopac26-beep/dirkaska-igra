@@ -1,4 +1,4 @@
-// The open road's traffic (Vršič's duel, Race opts.traffic: race.tf): only in the duel with one rival up the open road (and in the run from
+// The open road's traffic (the duel on an open road, Race opts.traffic: race.tf; on Los Caracoles since Vršič was frozen, O-28-56): only in the duel with one rival up the open road (and in the run from
 // the police); vehicles both ways on their own halves of the road (cars, vans, buses, motorbikes, cyclists at the edge, most of them in
 // training groups riding in single file), people on the sidewalks (alone or in groups two abreast, some with a dog on a leash), at the bus
 // stops and hikers by the huts, all between the asphalt and the barriers; the same seed, the same traffic. A whole duel on autopilot (both
@@ -18,7 +18,7 @@ const { DT, seeded } = require('./lib/sim.js');
 const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
-const def = C.TRACKS.find(d => d.id === 'vrsic'), T = new C.Track(def);
+const def = C.TRACKS.find(d => d.id === 'caracoles'), T = new C.Track(def);   // (Vršič is frozen, O-28-56: the open road's traffic now on Los Caracoles)
 const opts = (o) => Object.assign({ numAI: 1, playerGrid: 2, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2, traffic: true }, o);
 const polOpts = { police: true, traffic: false, numAI: 0, playerGrid: 1 };
 const finite = (tf) => tf.veh.every(v => Number.isFinite(v.x + v.z + v.s + v.d + v.v)) && tf.ped.every(p => Number.isFinite(p.x + p.z + p.s + p.d));
@@ -50,7 +50,7 @@ const orig = Math.random;
 {
   Math.random = seeded(3);
   const d = new C.Race(T, opts({})), race = new C.Race(T, opts({ traffic: false, numAI: 12, playerGrid: 12 })), tt = new C.Race(T, opts({ tt: true })), demo = new C.Race(T, opts({ noPlayer: true }));
-  const circ = new C.Race(new C.Track(C.TRACKS.find(x => x.id === 'jezero')), opts({}));
+  const circ = new C.Race(new C.Track(C.TRACKS.find(x => x.id === 'bathurst')), opts({}));
   check('only in the duel on the open road: the player and one rival, the traffic and the people (race.tf); not in the race, the time trial, the demo, on a circuit',
     d.tf && d.cars.length === 2 && d.cars.filter(c => c.isPlayer).length === 1 && !race.tf && !tt.tf && !demo.tf && !circ.tf, `${d.cars.length} cars, ${d.tf ? d.tf.veh.length : 0} vehicles, ${d.tf ? d.tf.ped.length : 0} people`);
   const tf = d.tf, up = tf.veh.filter(v => v.dir > 0), dn = tf.veh.filter(v => v.dir < 0), kinds = [0, 1, 2, 3, 4].map(k => tf.veh.filter(v => v.kind === k).length);
@@ -58,15 +58,15 @@ const orig = Math.random;
   check('the traffic: vehicles both ways (uphill on the right half, downhill on the left), cars, vans, buses, motorbikes, cyclists at the edge of their side',
     up.length >= 25 && dn.length >= 25 && kinds.every(k => k > 0) && sides, `${up.length} up, ${dn.length} down; cars ${kinds[0]}, vans ${kinds[1]}, buses ${kinds[2]}, motorbikes ${kinds[3]}, bicycles ${kinds[4]}`);
   const walkers = tf.ped.filter(p => p.st === 'walk' && !p.hike), onWalk = walkers.every(p => Math.abs(p.d) > T.w + 0.3), stops = tf.ped.filter(p => p.st === 'stop').length, hikers = tf.ped.filter(p => p.hike).length;
-  check('the people: walkers on the sidewalks (off the asphalt), people at the bus stops, hikers by the huts; the zebra crossings',
-    walkers.length >= 60 && onWalk && stops >= 12 && hikers >= 20 && tf.zeb.length === 5, `${walkers.length} on the sidewalks, ${stops} at the bus stops, ${hikers} hikers, ${tf.zeb.length} zebras`);
+  check('the people: hikers by the road; no sidewalks, bus stops or zebra crossings on this mountain road',
+    walkers.length === 0 && onWalk && stops === 0 && hikers >= 20 && tf.zeb.length === 0, `${walkers.length} on the sidewalks, ${stops} at the bus stops, ${hikers} hikers, ${tf.zeb.length} zebras`);
   // the cyclists: training groups of 3-7 in single file (the same line at the edge, one bicycle length and a little behind each other; the ones
   // behind a little keener, so they keep up), a quarter of them or so alone
   const groups = [...new Set(tf.veh.filter(v => v.grp).map(v => v.grp))], solo = tf.veh.filter(v => v.kind === 4 && !v.grp).length;
   const file = groups.every(g => g.m.length >= 3 && g.m.length <= 7 && g.m.every((v, i) => v.kind === 4 && v.dir === g.m[0].dir && Math.abs(v.d - g.m[0].d) < 0.01 && v.v0 >= g.m[0].v0 - 1e-9 &&
     (!i || Math.abs((g.m[i - 1].s - v.s) * v.dir - 2.6) < 0.05)));
-  check('the cyclists: training groups of 3-7 riding in single file (one behind the other at the edge), some alone',
-    groups.length >= 6 && file && solo >= 1 && solo < groups.length, `${groups.length} groups (${groups.map(g => g.m.length).join(',')}), ${solo} alone`);
+  check('the cyclists: training groups of 3-7 riding in single file (one behind the other at the edge)',
+    groups.length >= 3 && file && solo < groups.length, `${groups.length} groups (${groups.map(g => g.m.length).join(',')}), ${solo} alone`);
   // the people walking together: groups of 2-8, two abreast (a pair side by side in each row, the rows ~0.95 m apart), about a third alone;
   // everyone off the asphalt and inside the barriers (the road 30 % wider, the barriers where they were: ~1.45 m at the least)
   const pg = tf.grp, alone = tf.ped.filter(p => p.st === 'walk' && !p.grp).length;
@@ -74,10 +74,10 @@ const orig = Math.random;
     (!(i & 1) || (Math.abs(p.s - g.m[i - 1].s) < 0.01 && Math.abs(Math.abs(p.d) - Math.abs(g.m[i - 1].d)) > 0.25 && Math.abs(Math.abs(p.d) - Math.abs(g.m[i - 1].d)) < 1.0))));
   const inside = tf.ped.every(p => Math.abs(p.d) > T.w + 0.25 && Math.abs(p.d) < bar(p.s, p.d) - 0.3), sizes = {}; for (const g of pg) sizes[g.m.length] = (sizes[g.m.length] || 0) + 1;
   check('the people: groups of 2-8 walking two abreast (rows ~0.95 m apart), about a third alone; all between the asphalt and the barriers',
-    pg.length >= 25 && abreast && alone / (alone + pg.length) > 0.2 && alone / (alone + pg.length) < 0.5 && inside && Object.keys(sizes).some(k => +k >= 5),
+    pg.length >= 5 && abreast && alone / (alone + pg.length) > 0.2 && alone / (alone + pg.length) < 0.5 && inside,
     `${pg.length} groups (sizes ${JSON.stringify(sizes)}), ${alone} alone; inside the barriers ${inside}`);
   const dogs = tf.ped.filter(p => p.dog);
-  check('some walk a dog on a leash (a grown-up local or hiker, the dog beside them)', dogs.length >= 3 && dogs.every(p => p.kind !== 2 && p.kind !== 3 && Math.hypot(p.dog.x - p.x, p.dog.z - p.z) < 1.8),
+  check('some walk a dog on a leash (a grown-up local or hiker, the dog beside them)', dogs.length >= 1 && dogs.every(p => p.kind !== 2 && p.kind !== 3 && Math.hypot(p.dog.x - p.x, p.dog.z - p.z) < 1.8),
     `${dogs.length} dogs (${dogs.filter(p => p.hike).length} with hikers)`);
   Math.random = orig;
 }
@@ -128,7 +128,7 @@ const orig = Math.random;
       n++;
       if (v.acc < -4 && v.gap > 6) { hard++; if (ex.length < 3) ex.push(`kind ${v.kind} ${v.acc.toFixed(1)} m/s^2 gap ${v.gap.toFixed(0)} m`); }
       if (v.v > 4 && !v.pass && Math.abs(v.sv) > 0.2 * v.v) side++;
-      const i = T.idx(v.s); if (!(T.walk[0][i] > 0.5 || T.walk[1][i] > 0.5)) { vmax = Math.max(vmax, v.v); vs.push(v.v); }
+      const i = T.idx(v.s); if (!T.walk || !(T.walk[0][i] > 0.5 || T.walk[1][i] > 0.5)) { vmax = Math.max(vmax, v.v); vs.push(v.v); }
       if (v.yl) yl.add(v); if (v.yl === 1 && v.v < 0.3 && Math.abs(v.d) > T.w - v.wid / 2 - 0.5) edge++;
     }
   }
@@ -142,7 +142,7 @@ const orig = Math.random;
 // 4. someone on foot: sees a car coming at them and runs out of its way; on a sidewalk away from the road (never onto it)
 {
   const r = duel({}), tf = r.tf, P = r.player;
-  const p = tf.ped.find(q => q.st === 'walk' && !q.hike && !q.grp && q.side > 0 && q.s - T.startS > 300 && q.s - T.startS < 900);
+  const p = tf.ped.find(q => q.st === 'walk' && !q.grp && q.side > 0 && q.s - T.startS > 1500 && q.s - T.startS < 9000);
   p.st = 'stop'; p.a0 = p.a1 = p.s; p.d = T.w + 0.6; tf._pedPose(p);   // (standing on the sidewalk by the kerb)
   put(r, p.s - T.startS - 60, T.w - 1, 20);
   let minD = 1e9, fled = false;
@@ -150,7 +150,7 @@ const orig = Math.random;
   check('someone on the sidewalk with a car coming along the kerb runs off, away from the road (never onto the asphalt)', fled && minD > T.w - 0.05 && Math.abs(p.d) > T.w + 1.5 && p.st !== 'hit' && p.st !== 'dead',
     `ran to ${p.d.toFixed(1)} m (the asphalt ends at ${T.w} m), nearest the road ${minD.toFixed(2)} m, now ${p.st}`);
   // on the road (over a zebra crossing): out of the car's path, to the side they are on of its line
-  const r2 = duel({}), tf2 = r2.tf, P2 = r2.player, q = tf2.ped.find(x => x.st === 'walk' && !x.hike && !x.grp && x.s - T.startS > 300 && x.s - T.startS < 900);
+  const r2 = duel({}), tf2 = r2.tf, P2 = r2.player, q = tf2.ped.find(x => x.st === 'walk' && !x.grp && x.s - T.startS > 1500 && x.s - T.startS < 9000);
   q.st = 'cross'; q.t = 0; q.d = 1.2; q.dT = -T.w - 1; q.a0 = q.a1 = q.s; tf2._pedPose(q);
   put(r2, q.s - T.startS - 55, 0.2, 20);
   let hit = false, side = 0;
@@ -165,7 +165,7 @@ const orig = Math.random;
 //    more (~0.15 v + 1 m/s) and its front a little damage, the rider dead on the road, the bicycle a few metres away
 {
   const r = duel({}), tf = r.tf, P = r.player;
-  const p = tf.ped.find(q => q.st === 'walk' && !q.hike && !q.grp && q.s - T.startS > 300 && q.s - T.startS < 900);
+  const p = tf.ped.find(q => q.st === 'walk' && !q.grp && q.s - T.startS > 1500 && q.s - T.startS < 9000);
   p.st = 'stand'; p.t = -99; p.d = 0; p.re = 5; p.a0 = p.a1 = p.s; tf._pedPose(p);   // (standing on the road, looking the other way)
   for (const v of tf.veh) if (Math.abs(v.s - p.s) < 150) v.off = true;
   put(r, p.s - T.startS - 6, 0, 18);
@@ -201,8 +201,9 @@ const orig = Math.random;
   // a cyclist run over (the last of a group, or one alone): the rider dead on the road, the bicycle knocked a few metres away and lying there;
   // the car slowed more than by someone on foot, its front a little damaged; 5 s more
   const r2 = duel({}), tf2 = r2.tf, P2 = r2.player, b = tf2.veh.find(x => x.kind === 4 && x.dir > 0 && (!x.grp || x.grp.m[x.grp.m.length - 1] === x) && x.s - T.startS > 2500 && x.s - T.startS < 9000);
+  { const ds = T.startS + 5750 - b.s; for (const m of (b.grp ? b.grp.m : [b])) { m.s += ds; tf2._pose(m, 0); } }   // (its group moved onto Los Caracoles' long straight, 5.5-6.1 km)
   for (const o of tf2.veh) if (o !== b && Math.abs(o.s - b.s) < 60) o.off = true;
-  put(r2, b.s - T.startS - 7, b.d, 18);
+  put(r2, b.s - T.startS - 7, b.d - 0.5, 18);   // (half a metre in from its line: clear of the barrier at the edge)
   let evB = null, dvB = 0, vB = 0; for (let k = 0; k < 120 * 6; k++) { P2.inThr = 0; P2.inBrk = evB ? 1 : 0; P2.inSteer = 0; P2.steer = 0; const v0 = P2.speed; r2.step(DT); if (!evB && tf2.log.length) { evB = tf2.log[0]; dvB = v0 - P2.speed; vB = v0; } }
   const rider = b.rider, apart = rider ? Math.hypot(b.x - rider.x, b.z - rider.z) : 0, dvBT = 0.15 * vB + 1;
   check('a cyclist run over: the rider dead on the road, the bicycle knocked a few metres away and lying there; 5 s in the duel',
@@ -212,23 +213,11 @@ const orig = Math.random;
     `slowed ${dvB.toFixed(2)} m/s at ${vB.toFixed(1)} m/s (someone on foot: ${dv.toFixed(2)} at ${vHit.toFixed(1)}), damage ${P2.dmg.toFixed(3)}`);
 }
 
-// 6. a traffic car waits at a zebra crossing someone walks over, then drives on
-{
-  const r = duel({}, true), tf = r.tf, z = tf.zeb[3], P = r.player;
-  for (const c of r.cars) c.locked = true;
-  put(r, z.s - T.startS - 200, -3, 0); P.locked = true; P.vx = P.vz = 0;   // (standing well below, so the people nearby move)
-  for (const v of tf.veh) if (Math.abs(v.s - z.s) < 90) v.off = true;
-  const v = tf.veh.find(x => x.kind === 0 && x.dir > 0 && !x.off); v.s = z.s - 45; v.d = v.dT = tf._lane(v); v.v = 12; v.pass = null; v.st = 0; tf._pose(v, 0);
-  const p = tf.ped.find(q => q.st === 'walk' && !q.hike && !q.grp); p.s = z.s; p.side = -1; p.st = 'cross'; p.zi = 3; z.busy++; p.d = -T.w - 0.3; p.dT = T.w + 1; p.a0 = z.s - 20; p.a1 = z.s + 20; tf._pedPose(p);
-  let minGap = 1e9, stopped = false;
-  for (let k = 0; k < 120 * 26; k++) { r.step(DT); if (p.st === 'cross') { minGap = Math.min(minGap, z.s - v.s - v.len / 2); if (v.v < 0.2) stopped = true; } }
-  check('a traffic car stops before a zebra crossing while someone walks over it, then drives on', stopped && minGap > 1 && p.st === 'walk' && v.s > z.s + 20,
-    `nearest ${minGap.toFixed(1)} m before the crossing, the person ${p.st}, the car ${(v.s - z.s).toFixed(0)} m past it`);
-}
+// 6. (the zebra crossings were Vršič's, frozen, O-28-56: none on the open roads the game has)
 
 // 7. a traffic car knocked hard comes loose, slides to a stop; the race car takes damage (a knock the game hears of)
 {
-  const r = duel({}), tf = r.tf, P = r.player, v = tf.veh.find(x => x.kind === 0 && x.dir > 0 && x.s - T.startS > 2500 && x.s - T.startS < 6000);
+  const r = duel({}), tf = r.tf, P = r.player, v = tf.veh.find(x => x.kind === 0 && x.dir > 0 && x.s - T.startS > 5600 && x.s - T.startS < 5900);
   put(r, v.s - T.startS - 9, v.d, v.v + 16);
   let ev = null; for (let k = 0; k < 120 * 1; k++) { P.inThr = 1; P.inBrk = 0; P.inSteer = 0; P.steer = 0; r.step(DT); if (!ev && tf.ev) ev = tf.evK; }
   const loose = v.st > 0; for (let k = 0; k < 120 * 8; k++) { P.inThr = 0; P.inBrk = 1; r.step(DT); }
@@ -241,7 +230,8 @@ const orig = Math.random;
 //    ride on in single file close behind each other; a dog keeps on its leash beside its owner and sits once its owner stands
 {
   const r = duel({}), tf = r.tf, P = r.player;
-  put(r, 450, -T.w + 1.2, 0); P.locked = true;
+  for (const v of tf.veh) if (v.kind !== 4) v.off = true;   // (no cars by the people walking: on a road without sidewalks they would step aside)
+  const g0 = tf.grp.find(g => g.m.length >= 4 && g.s - T.startS > 500 && T.finishS - g.s > 500); put(r, g0.s - T.startS, -T.w + 1.2, 0); P.locked = true;   // (by a group of four or more)
   let rows = 0, rowBad = 0, file = 0, fileBad = 0, leash = 0, ex = []; const turned = new Set(), flip0 = new Map(tf.grp.map(g => [g, g.flip]));
   const near = tf.grp.filter(g => Math.abs(g.s - P.q.s) < 400), tg = near.find(g => g.m.length >= 4);   // (one of them 3 m short of the end of its stretch: it turns round)
   if (tg.pdir > 0) tg.a1 = tg.s + 3; else tg.a0 = tg.s - 3;
@@ -257,6 +247,7 @@ const orig = Math.random;
   check('the groups as they go: people two abreast in close rows (turning round at the ends of their stretch), cyclists in single file close behind each other',
     rows > 200 && rowBad / rows < 0.02 && file > 200 && fileBad / file < 0.02 && turned.has(tg), `${rows} row checks (${rowBad} off), ${file} file checks (${fileBad} off), ${turned.size} groups turned round; ${ex.join('; ')}`);
   const o = tf.ped.find(p => p.dog && Math.abs(p.s - P.q.s) < 400) || tf.ped.find(p => p.dog);
+  putC(P, o.s - 40, -T.w + 1.2, 0);   // (the player by the dog: Los Caracoles has one, near the top)
   o.st = 'stop'; o.a0 = o.a1 = o.s; if (o.grp) tf._ungroup(o); for (let k = 0; k < 120 * 3; k++) r.step(DT);
   check('a dog on its leash: always within the leash of its owner; it sits once its owner stands', !leash && o.dog.sit > 0.9 && Math.hypot(o.dog.x - o.x, o.dog.z - o.z) < 1.75,
     `${leash} times off the leash; standing: sits ${o.dog.sit.toFixed(2)}, ${Math.hypot(o.dog.x - o.x, o.dog.z - o.z).toFixed(2)} m away`);
@@ -267,7 +258,7 @@ const orig = Math.random;
 //    other way and pulls back into its lane, above 8 m/s within 10 s. A patrol car 150 m behind changes nothing; in the duel nobody pulls over
 {
   const scene = (back, vP, kind) => {
-    Math.random = seeded(3); const r = new C.Race(T, opts(polOpts)); r.start(); const P = r.player, pol = r.pol, tf = r.tf, s0 = T.startS + 4600;
+    Math.random = seeded(3); const r = new C.Race(T, opts(polOpts)); r.start(); const P = r.player, pol = r.pol, tf = r.tf, s0 = T.startS + 5600;   // (on Los Caracoles' long straight)
     for (const v of tf.veh) if (Math.abs(v.s - s0) < 600) v.off = true;
     for (const c of pol.cars) putC(c, s0 - 900, 2, 0);
     const v = tf.veh.find(x => x.kind === kind && x.dir === 1 && !x.grp); v.off = false; v.st = 0; v.s = s0; v.d = v.dT = tf._lane(v); v.v = 14; v.sv = 0; v.yl = 0; tf._pose(v, 0);

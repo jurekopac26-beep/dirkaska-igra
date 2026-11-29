@@ -5,9 +5,9 @@
 //   node tests/menu-corner.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
-const { loadCore, ROOT } = require('./lib/core.js');
+const { loadCore, frozenIds, ROOT } = require('./lib/core.js');
 
-const C = loadCore();
+const C = loadCore(), FROZEN = frozenIds();   // (a frozen track: as if deleted, O-28-56; its corner kept in tools/menu-corners.json, as its file is, not checked)
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 global.window = global;
@@ -31,8 +31,8 @@ for (const d of filmed) {
   const k = c.cam; if (!Array.isArray(k) || k.length !== 7 || !k.every(Number.isFinite) || !(k[6] >= 20 && k[6] <= 70) || Math.hypot(k[0] - k[3], k[2] - k[5]) < 15) nocam.push(d.id);
 }
 check(`every real track (${filmed.length}; not the tanker's roads) has its corner in tools/menu-corners.json, inside its race's run, with its camera (20-70 degrees, at least 15 m from what it looks at)`, filmed.length >= 19 && !nocfg.length && !out.length && !nocam.length, JSON.stringify({ nocfg, out, nocam }));
-const testcfg = Object.keys(CFG).filter(id => dropped.includes(id) || !defs.find(d => d.id === id));
-check('no test track but Vršič (and no track the game has not) in tools/menu-corners.json', !testcfg.length, testcfg.join(', '));
+const testcfg = Object.keys(CFG).filter(id => !FROZEN.includes(id) && (dropped.includes(id) || !defs.find(d => d.id === id)));
+check('no track the game has not (but a frozen one) in tools/menu-corners.json', !testcfg.length, testcfg.join(', '));
 
 // the videos: WebM (EBML) with VP9, 6 to 8 s long (the segment's Duration, in the TimecodeScale's ms), 0.1 to 1.3 MB; the posters
 function webmInfo(b) {

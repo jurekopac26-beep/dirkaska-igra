@@ -44,4 +44,11 @@ function culprit(where) {
   return '';
 }
 
-module.exports = { loadCore, coreSource, pageScripts, ROOT };
+// the frozen tracks (def.test, def.pending): as if deleted (O-28-56), so not in Core.TRACKS, but their files and data stay (js/tracks/<id>.js,
+// the menu's tables, the maps); the tests that check a table has no track the game has not leave these out
+function frozenDefs(where) {
+  const defs = new Function('module', 'exports', 'require', coreSource(where) + '\n;return typeof TRACK_DEFS !== "undefined" ? TRACK_DEFS : [];')({ exports: {} }, {}, require);
+  return defs.filter(d => d && (d.test || d.pending));
+}
+const frozenIds = (where) => frozenDefs(where).map(d => d.id);
+module.exports = { loadCore, coreSource, pageScripts, frozenDefs, frozenIds, ROOT };

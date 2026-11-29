@@ -151,18 +151,18 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
 // 6. the helpers in both languages: tr() with its slots, of(), numbers, money, places, the place names on the HUD
 {
   Lang.set('sl');
-  const d = C.TRACKS.find(x => x.id === 'gora'), v = C.TRACKS.find(x => x.id === 'vrsic');
+  const d = C.TRACKS.find(x => x.id === 'caracoles'), v = d;   // (Gora and Vršič are frozen, O-28-56: as if deleted)
   const sl = [Lang.tr('Proga: {0}', 'X'), Lang.of(d, 'name'), Lang.thou(3048), Lang.dec('1.9'), Lang.eur(12300), Lang.ord(3), Lang.place('Serpentina 4 · 1.060 m'), Lang.tr('neznano')].join('|');
   Lang.set('en');
   const en = [Lang.tr('Proga: {0}', 'X'), Lang.of(d, 'name'), Lang.thou(3048), Lang.dec('1.9'), Lang.eur(12300), Lang.ord(3), Lang.place('Serpentina 4 · 1.060 m'), Lang.tr('neznano')].join('|');
   const ords = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(Lang.ord).join(' ');
   const pl = ['Ruski križ', 'Zavoj 3', 'Serpentina 8 · Ruska kapelica', 'Eau Rouge', 'Velika lasnica'].map(Lang.place).join(', ');
   Lang.set('sl');
-  check('Slovenian: the texts as written, 3.048, 1,9, 12.300 🪙 (the money in coins, no €), 3., the place names as they are', sl === 'Proga: X|Gorski reli|3.048|1,9|12.300\u00a0🪙|3.|Serpentina 4 · 1.060 m|neznano', sl);
-  check('English: Track: X, Mountain Rally, 3,048, 1.9, 12,300 🪙, 3rd, Hairpin 4 · 1,060 m, an unknown text as it is', en === 'Track: X|Mountain Rally|3,048|1.9|12,300\u00a0🪙|3rd|Hairpin 4 · 1,060 m|neznano', en);
+  check('Slovenian: the texts as written, 3.048, 1,9, 12.300 🪙 (the money in coins, no €), 3., the place names as they are', sl === 'Proga: X|Los Caracoles, Čile|3.048|1,9|12.300\u00a0🪙|3.|Serpentina 4 · 1.060 m|neznano', sl);
+  check('English: Track: X, Los Caracoles, Chile, 3,048, 1.9, 12,300 🪙, 3rd, Hairpin 4 · 1,060 m, an unknown text as it is', en === 'Track: X|Los Caracoles, Chile|3,048|1.9|12,300\u00a0🪙|3rd|Hairpin 4 · 1,060 m|neznano', en);
   check('English places: 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 23rd 101st 111th', ords === '1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 23rd 101st 111th', ords);
   check('English place names on the HUD: Russian Cross, Turn 3, Hairpin 8 · Russian Chapel, Eau Rouge, Grand Hairpin', pl === 'Russian Cross, Turn 3, Hairpin 8 · Russian Chapel, Eau Rouge, Grand Hairpin', pl);
-  check('Vršič: "Vršič, Slovenija" in Slovenian, "Vršič, Slovenia" in English; its description is English', Lang.of(v, 'name') === 'Vršič, Slovenija' && v.en.name === 'Vršič, Slovenia' && /^The road over the Vršič pass/.test(v.en.desc));
+  check('Los Caracoles: "Los Caracoles, Čile" in Slovenian, "Los Caracoles, Chile" in English; its description is English', Lang.of(v, 'name') === 'Los Caracoles, Čile' && v.en.name === 'Los Caracoles, Chile' && /^Route 60 in the Chilean Andes/.test(v.en.desc));
 }
 
 // 7. the fleet (js/cars): the car screen, the garage and the strip show the category's name (Core.CATS) and the vehicle's description

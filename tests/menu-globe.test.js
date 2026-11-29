@@ -7,9 +7,9 @@
 //   node tests/menu-globe.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
-const { loadCore, ROOT } = require('./lib/core.js');
+const { loadCore, frozenDefs, ROOT } = require('./lib/core.js');
 
-const C = loadCore();
+const C = loadCore(), FROZEN = frozenDefs();   // (a frozen track: as if deleted, O-28-56; its place and its country's outline kept in the tables, not checked)
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 global.window = global;
@@ -50,9 +50,9 @@ for (const d of real) {
 }
 check(`every real track (${real.length}) has its place for the globe's ring, in its country`, !off.length, off.join('; '));
 // (a country geo.js has: only the part round a real track it left out, more than 30 km off its outline)
-const spare = Object.keys(GB.outlines).filter(c => !all.includes(c) || (GEO.outlines[c] && !real.some(d => { const gt = GEO.tracks[d.id]; return countryOf(d) === c && gt && !inside(GEO.outlines[c], gt.lon0, gt.lat0) && nearKm(GEO.outlines[c], gt.lon0, gt.lat0) > 30; })));
+const spare = Object.keys(GB.outlines).filter(c => FROZEN.some(d => countryOf(d) === c) ? false : !all.includes(c) || (GEO.outlines[c] && !real.some(d => { const gt = GEO.tracks[d.id]; return countryOf(d) === c && gt && !inside(GEO.outlines[c], gt.lon0, gt.lat0) && nearKm(GEO.outlines[c], gt.lon0, gt.lat0) > 30; })));
 check('the menu\'s outlines: a country geo.js has not got, or the part of one round a real track it left out (Hawaii)', !spare.length, spare.join(', '));
-const pspare = Object.keys(GB.places).filter(id => GEO.tracks[id] || !real.some(d => d.id === id));
+const pspare = Object.keys(GB.places).filter(id => !FROZEN.some(d => d.id === id) && (GEO.tracks[id] || !real.some(d => d.id === id)));
 check('no place in the menu\'s table that geo.js has, or for a track that is not a real one of the game', !pspare.length, pspare.join(', '));
 
 // the small Earth: a WebP 1024 x 512 (its size in the file's header: VP8X, VP8 or VP8L), small enough for a phone
