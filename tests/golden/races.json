@@ -3798,5 +3798,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "611306c6a2da92247466632a"
+ },
+ "hatubuilico/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 302.74,
+  "spins": 1,
+  "walls": 11,
+  "rescues": 1,
+  "nan": false,
+  "digest": "78c82b0d25e30345fa3108b2"
+ },
+ "hatubuilico/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 364.95,
+  "spins": 2,
+  "walls": 17,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ec99f6f188d5ded22501ac62"
+ },
+ "hatubuilico/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 299.72,
+  "spins": 0,
+  "walls": 7,
+  "rescues": 0,
+  "nan": false,
+  "digest": "bbcfdfb47b3e2982800f0c1f"
+ },
+ "hatubuilico/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 308.33,
+  "spins": 0,
+  "walls": 8,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d069766e4bace0eee71d3c06"
+ },
+ "hatubuilico/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 306.73,
+  "spins": 4,
+  "walls": 7,
+  "rescues": 0,
+  "nan": false,
+  "digest": "28d59c471f975cf0813661b7"
  }
 }
