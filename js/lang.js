@@ -595,6 +595,7 @@
     'Cigarast dirkalnik formule iz zgodnjih 60-ih: odprta kolesa in izpušne cevi.': 'A cigar-shaped formula car from the early 60s: open wheels and exhaust stacks.',
     'Dirkalni kart: voznik na očeh, stranska oklepa in sprednji spojler.': 'A racing kart: the driver in plain view, side pods and a front spoiler.',
     'Odprt dirkalnik iz leta 1970 z velikim motorjem in visokim krilom na nosilcih.': 'An open sports racer from 1970 with a big engine and a high wing on struts.',
+    'Mešalec betona na dirkalni šasiji: boben za kabino se med vožnjo počasi vrti.': 'A concrete mixer on the racing chassis: the drum behind the cab turns slowly as it drives.',
     'Dirkalni tovornjak: kabina nad motorjem, strešni deflektor in omejilnik pri 160 km/h.': 'A racing truck: the cab over the engine, a roof deflector and a limiter at 160 km/h.',
     'TITAN s cisterno: prikolica se v ovinku lomi, pri zaviranju potiska in je težka.': 'The TITAN with a tanker: the trailer folds in bends, pushes on the brakes and is heavy.',
     'Cestni vlak: črna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.': 'A road train: a black cab, two mirror tanks and a dolly; two joints, 28 metres long.',
