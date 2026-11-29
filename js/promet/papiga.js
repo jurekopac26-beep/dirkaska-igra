@@ -1,7 +1,7 @@
 /* Prometno vozilo 'papiga' (Promet JA, docs/promet-juzna-amerika.md) - PAPIGA: mikro hatchback s petimi vrati, v prometu na
    juznoameriskih progah; uporabnik ga ne izbere. L 3.60 W 1.63 H 1.50, medosje 2.47 (m). Razred najbolj prodajanega mikro avta Juzne
-   Amerike (visok, kratek, skoraj navpicna vrata prtljaznika), oblika lastna: ozki prisekani zarometi z vodoravno letvijo v barvi med
-   njimi, sirok spodnji vstop zraka, pokoncne luci zadaj (rdece, bela vzvratna, oranzna spodaj), zlomljena linija na boku, jeklena
+   Amerike (visok, kratek, skoraj navpicna vrata prtljaznika), oblika lastna: ozki prisekani zarometi z ozko reso med njimi,
+   sirok spodnji vstop zraka, pokoncne luci zadaj (rdece, bela vzvratna, oranzna spodaj), zlomljena linija na boku, jeklena
    platisca s pokrovi, ogledala v barvi; brez znakov, napisov in imen. Videz iz predloge (KOLIBRI, js/cars/kolibri.js), raztegnjen na
    te mere (K.sx, K.sz), streha 0.10 m visje. */
 var PROMET_DEFS = PROMET_DEFS || [];
@@ -47,7 +47,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     // where the garage's parts go (js/deli.js, look units): the wing over the roof's rear edge (x; w the roof's half width there) in the
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
+      budget: { inner: 1450 }, budgetHi: { inner: 1800 },   // (KOLIBRI's 1400 / 1750 and 50 for the front doors' cut at the B-pillar moved forward (five doors); its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 3.39, wid: 1.47, door: [0.79, -0.06], bumpY: [0.535, 0.535],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-1.69, 0.695, 0.24, 0.515, 0.6, 0.53, 0.004, 'b', 0.1],       // the rear bumper's face (the cap)
@@ -122,7 +122,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      wheel and ahead of the front one flat strips on the bumpers' sides, from the arch's lip to the end, split where the side
         //      bends), the shut lines, the handles, the repeaters, the fuel cap ----
         //      (the garage's racing stripes over the top with it: K.deli, mounts.crte; the side stripe stays, the car's own round them)
-        K.deli('crte', () => {}, () => { LD.side([[-1.5, 0.745], [1.45, 0.655], [1.45, 0.663], [-1.5, 0.753]], K.shade(P, 0.8), null, 0.005); }); /* (the stripe: none; a crease rising to the tail)
+        K.deli('crte', () => {}, () => { LD.side([[-1.25, 0.735], [0.95, 0.67], [0.95, 0.678], [-1.25, 0.743]], K.shade(P, 0.8), null, 0.005); }); /* (the stripe: none; a crease rising to the tail)
         K.deli('crte', () => {}, () => { const R1 = 0.375, s = (y) => Math.sqrt(Math.max(0, R1 * R1 - (y - 0.27) * (y - 0.27))), xf = K.arches[0].x, xr = K.arches[1].x, W = (x) => L.prop(x, 'w') + 0.008;
           for (const [y0, y1] of [[0.425, 0.5], [0.515, 0.527]]) { const nose = y1 === 0.5 ? 1.684 : 1.655;
             LD.side([[-0.852, y0], [0.822, y0], [0.822, y1], [-0.852, y1]], S, null, 0.006);
@@ -136,7 +136,6 @@ var PROMET_DEFS = PROMET_DEFS || [];
         for (const [xa, xb] of [[1.475, 1.7], [-1.69, -1.505]]) LD.side([[xa, 0.529], [xb, 0.529], [xb, 0.541], [xa, 0.541]], D, null, 0.005);   // (the bumpers' joints)
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(0.02, 0.79, sd * 0.739, 0.13, 0.026, B, { dir: fz(sd), host: sd < 0 ? 'doorL' : 'doorR' }); });
         for (const sd of [-1, 1]) K.rect(-0.66, 0.79, sd * 0.736, 0.13, 0.026, B, { dir: fz(sd), host: 'body' });   // (the rear doors' handles: the rear doors the body's, they dent, never come off)
-        LD.side([[-0.806, 0.33], [-0.794, 0.33], [-0.794, 0.86], [-0.806, 0.86]], D, null, 0.005);   // (the rear door's rear edge, clear of the arch's lip)   // (the garage's doors: mounts.vrata)
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.25 + Math.cos(i * Math.PI / 3) * 0.045, 0.74 + Math.sin(i * Math.PI / 3) * 0.045, 0.734]), D, { host: 'body' }));   // (the fuel cap; the garage's in its place: mounts.zamasek)
         // ---- the wheel arches' lips: a band round each arch's rim just off the side, round with the round tyres (the loft cuts the arch in
         //      six), a shade under the paint; one primitive each, the body's (the fenders never come off) ----
@@ -155,13 +154,12 @@ var PROMET_DEFS = PROMET_DEFS || [];
             K.discX(1.6925, 0.686, sd * (0.468 + dz), r, 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(1.6935, 0.686, sd * (0.468 + dz), r * 0.35, 6, [1, 0.99, 0.94], 1, { host: hz }); }
           K.rect(1.694, 0.655, sd * 0.43, 0.1, 0.018, AMB, { host: hz }); } });   // (the indicator: a strip along the lens' foot, inboard)
-        K.deli('maska', () => { K.grille(1.684, 0.73, 0, 0.52, 0.03, { slats: 1 }); K.rect(1.6855, 0.69, 0, 0.6, 0.035, K.shade(P, 0.9), { part: 'body' }); });   // (a slim slot over a bar in the paint between the lamps)   // (the nose panel's: the body; the garage's grille in its place: mounts.maska)
+        K.deli('maska', () => K.grille(1.684, 0.73, 0, 0.52, 0.03, { slats: 1 }));   // (a slim slot between the lamps, the paint under it)   // (the nose panel's: the body; the garage's grille in its place: mounts.maska)
         // ---- the front bumper: its intake, the plate; the indicators (on the bumper, the repeaters on the fenders), the black lips under
         //      the bumpers (the garage's: K.deli, mounts.zmigavci, mounts.aero) ----
         K.part('bumperF', () => {
-          K.grille(1.703, 0.31, 0, 0.98, 0.12, { slats: 3, frame: D });   // (the wide lower intake)
+          K.grille(1.703, 0.31, 0, 0.98, 0.12, { slats: 2 });   // (the wide lower intake)
           K.rect(1.704, 0.44, 0, 0.34, 0.1, WH);
-          for (const sd of [-1, 1]) K.rect(1.7035, 0.31, sd * 0.56, 0.08, 0.05, D);   // (its ends: dark blanks where a fog lamp would sit)
         });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { 
           K.rect(1.3, 0.7, sd * 0.733, 0.06, 0.024, AMB, { dir: fz(sd), host: 'body' }); } });
