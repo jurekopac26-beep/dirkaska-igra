@@ -2025,5 +2025,27 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "minas": {
+  "meshes": 542,
+  "verts": 1002342,
+  "instances": 4806,
+  "props": 0,
+  "crowd": 31,
+  "world": "a0aaf2d9",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshPhongMaterial": "dec9d5c5",
+   "-:MeshLambertMaterial": "c43eb3d5",
+   "mnFar:MeshLambertMaterial": "b20e4230",
+   "crowd:MeshLambertMaterial": "3a4a46ee",
+   "rob:MeshLambertMaterial": "ce07de8e",
+   "flags:MeshLambertMaterial": "7d2caef9",
+   "ao:MeshBasicMaterial": "3b0cf952",
+   "life:MeshLambertMaterial": "9f137b06",
+   "lifeShadow:MeshBasicMaterial": "3d592a92",
+   "life:MeshBasicMaterial": "f107660"
+  }
  }
 }
