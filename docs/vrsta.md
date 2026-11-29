@@ -103,6 +103,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
+| Nova proga: Gaub, Namibija (proge 15, #8; PR #1296, veja `nove-proge/gaub`) | biketraveler | proga, meni in testi gotovi 29. 11. (možnost 1 na strani Odločitve); čaka Združevanje |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
 
