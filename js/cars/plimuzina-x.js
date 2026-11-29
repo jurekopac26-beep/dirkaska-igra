@@ -29,7 +29,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the sides: chrome rubbing strips on the doors
     for (const sd of [-1, 1]) { const dir = sd < 0 ? '-z' : 'z';
       K.rect((x0 + xB) / 2, y0 + 0.28, sd * (w + 0.012), x0 - xB - 0.08, 0.022, CH, { dir, host: sd < 0 ? 'doorL' : 'doorR' });
-      K.rect((xB + xRD) / 2, y0 + 0.28, sd * (w + 0.012), xB - xRD - 0.08, 0.022, CH, { dir, host: sd < 0 ? 'quarterL' : 'quarterR' }); }
+      K.rect((xB + xRD) / 2, y0 + 0.28, sd * (w + 0.012), xB - xRD - 0.08, 0.022, CH, { dir, host: 'body' }); }
     // the fin aerial on the roof's rear
     K.part('aerial', () => { K.box(-1.16, 1.345, 0, 0.16, 0.035, 0.05, 0, K.paint); K.box(-1.14, 1.375, 0, 0.09, 0.03, 0.04, 0, K.paint); }, { noDent: true });
     // inside: the steering wheel (a rim round the column's axis, its face tilted back, two spokes, the hub, the column), the console with
@@ -53,7 +53,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const sd of [-1, 1]) {
       K.bar([1.215, hd + 0.032, sd * (w - 0.17)], [N - 0.45, 0.877, sd * (w - 0.17)], 0.006, GAP, { n: 3, host: 'hood' });
       K.bar([T + 0.08, 1.045, sd * (w - 0.23)], [T + 0.79, 1.093, sd * (w - 0.23)], 0.006, GAP, { n: 3, host: 'trunk' });
-      const dir = sd < 0 ? '-z' : 'z', z = sd * (w + 0.006), dr = sd < 0 ? 'doorL' : 'doorR', qr = sd < 0 ? 'quarterL' : 'quarterR';
+      const dir = sd < 0 ? '-z' : 'z', z = sd * (w + 0.006), dr = sd < 0 ? 'doorL' : 'doorR', qr = 'body';
       for (const [x, host] of [[x0, dr], [xB + 0.006, dr], [xB - 0.006, qr], [xRD, qr]]) K.rect(x, 0.65, z, 0.008, 0.58, GAP, { dir, host });
       K.rect(N + 0.009, hlY, sd * 0.7, 0.035, 0.09, AM, { host: sd < 0 ? 'headL' : 'headR' });
     }
@@ -63,8 +63,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       for (const dy of [-0.06, 0.06]) K.rect(x, y + dy, 0, 0.52, 0.014, FR, { dir, host });
       for (const dz of [-0.255, 0.255]) K.rect(x, y, dz, 0.014, 0.12, FR, { dir, host }); }
     K.rect(T - 0.008, 0.73, 0, 0.05, 0.03, CH, { dir: '-x', host: 'trunk' });
-    K.rect(xRD - 0.36, 0.84, w + 0.006, 0.13, 0.11, K.shade(K.paint, 0.7), { dir: 'z', host: 'quarterR' });
-    K.rect(xRD - 0.36, 0.84, w + 0.008, 0.11, 0.09, K.paint, { dir: 'z', host: 'quarterR' });
+    K.rect(xRD - 0.36, 0.84, w + 0.006, 0.13, 0.11, K.shade(K.paint, 0.7), { dir: 'z', host: 'body' });
+    K.rect(xRD - 0.36, 0.84, w + 0.008, 0.11, 0.09, K.paint, { dir: 'z', host: 'body' });
     for (const dz of [-0.07, 0.07]) K.discX(0.72, 0.98, -0.37 + dz, 0.045, 10, [0.85, 0.86, 0.84], -1, IN);
   };
 })();
