@@ -1,0 +1,138 @@
+{
+ "id": "khubayb",
+ "about": "Khubayb ar Rim, Savdova Arabija (id khubayb): the permanent circuit in the desert ~80 km WSW of Riyadh, 6 km SE of the village Khubayb ar Rim (OSM place n1236704992), anticlockwise as oneway=yes, one lap of OSM w332379311 (docs/proge-15.md, #4)",
+ "box": [
+  24.36,
+  45.955,
+  24.41,
+  46.005
+ ],
+ "closed": true,
+ "route": [
+  [
+   24.38433,
+   45.97956,
+   null,
+   "start (first node of w332379311, main straight beside the 3-storey building w332636446; no start-finish node in OSM; direction as oneway=yes: southward, anticlockwise) | raceway, w332379311, s 0 m"
+  ],
+  [
+   24.38275,
+   45.97922,
+   null,
+   "raceway, w332379311, s 178 m"
+  ],
+  [
+   24.38029,
+   45.97868,
+   null,
+   "raceway, w332379311, s 457 m"
+  ],
+  [
+   24.37889,
+   45.97837,
+   null,
+   "raceway, w332379311, s 615 m"
+  ],
+  [
+   24.37796,
+   45.97913,
+   null,
+   "raceway, w332379311, s 754 m"
+  ],
+  [
+   24.37876,
+   45.97996,
+   null,
+   "raceway, w332379311, s 884 m"
+  ],
+  [
+   24.37874,
+   45.9811,
+   null,
+   "raceway, w332379311, s 1006 m"
+  ],
+  [
+   24.37894,
+   45.98212,
+   null,
+   "raceway, w332379311, s 1134 m"
+  ],
+  [
+   24.38021,
+   45.98191,
+   null,
+   "raceway, w332379311, s 1276 m"
+  ],
+  [
+   24.38095,
+   45.98088,
+   null,
+   "raceway, w332379311, s 1416 m"
+  ],
+  [
+   24.38187,
+   45.98028,
+   null,
+   "raceway, w332379311, s 1541 m"
+  ],
+  [
+   24.38324,
+   45.98059,
+   null,
+   "raceway, w332379311, s 1696 m"
+  ],
+  [
+   24.3827,
+   45.98148,
+   null,
+   "raceway, w332379311, s 1849 m"
+  ],
+  [
+   24.38148,
+   45.98178,
+   null,
+   "raceway, w332379311, s 1988 m"
+  ],
+  [
+   24.38328,
+   45.98251,
+   null,
+   "raceway, w332379311, s 2244 m"
+  ],
+  [
+   24.38458,
+   45.98265,
+   null,
+   "raceway, w332379311, s 2389 m"
+  ],
+  [
+   24.38505,
+   45.98163,
+   null,
+   "raceway, w332379311, s 2516 m"
+  ],
+  [
+   24.38612,
+   45.98104,
+   null,
+   "raceway, w332379311, s 2652 m"
+  ],
+  [
+   24.38637,
+   45.98004,
+   null,
+   "raceway, w332379311, s 2784 m"
+  ]
+ ],
+ "prefer": [],
+ "geoRoads": [],
+ "geoWater": [],
+ "marks": [],
+ "places": [
+  [
+   "Khubayb ar Rim",
+   null,
+   0
+  ]
+ ]
+}
