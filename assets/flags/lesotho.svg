@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+<title>Lesotho</title>
+<rect width="900" height="180" fill="#00209F"/>
+<rect y="180" width="900" height="240" fill="#FFFFFF"/>
+<rect y="420" width="900" height="180" fill="#009543"/>
+<g fill="#000000">
+<path d="M450 222 L470 262 L490 304 L510 344 C540 354 560 364 574 378 L326 378 C340 364 360 354 390 344 L410 304 L430 262 Z"/>
+<rect x="436" y="208" width="28" height="18" rx="4"/>
+</g>
+<path d="M394 336 L506 336 L500 322 L400 322 Z M410 300 L490 300 L486 290 L414 290 Z" fill="#FFFFFF"/>
+</svg>

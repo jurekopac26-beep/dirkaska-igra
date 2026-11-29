@@ -2749,6 +2749,56 @@
   "nan": false,
   "digest": "e866ae10e175757f2258bb18"
  },
+ "matebeng/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 185.1,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "2b532581080a323df7972969"
+ },
+ "matebeng/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 228.22,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "4b76cd7ac540a3a9ef3cad49"
+ },
+ "matebeng/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 190.35,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "a3c41cc818e1e70409b91c44"
+ },
+ "matebeng/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 195.38,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b1076a1e3faf596dedd946ac"
+ },
+ "matebeng/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 187.23,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "6b75b6e8a56aa3d6f4262b01"
+ },
  "portobelo/cs": {
   "finished": 13,
   "cars": 13,

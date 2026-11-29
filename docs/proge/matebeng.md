@@ -1,0 +1,15 @@
+# Matebeng, Lesoto
+
+[← Vse proge](../../README.md#proge) · proga `matebeng` (`js/tracks/matebeng.js`, okolica `js/world-matebeng.js`, podatki `js/data/matebeng.js`)
+
+Ozka kamnita makadamska cesta čez prelaz Matebeng v gorovju Maloti na vzhodu Lesota: od brodu Matebenga (~2.780 m) po zahodnih serpentinah travnatega pobočja na sedlo Lekhalo la Matebeng (~2.960 m), nato po vzhodnih serpentinah ob prepadu navzdol do ~2.725 m. Dirka meri 4,8 km (izsek po izbiri uporabnika 29. 11. 2026, možnost 1: brod → sedlo → vzhodne serpentine; start 164 m za prvo točko ceste, ~120 m ceste za ciljem). Vozi se po levi. Ena karta, štirje načini vožnje (dirka, vožnja proti uri, dvoboj v prometu, beg pred policijo). Proga #7 iz `docs/proge-15.md`.
+
+- **Oblika proge:** sredinska črta iz OpenStreetMap (`tools/proga-podatki.py`, `tools/matebeng/config.json`), proga in podatki okolice iz `python3 tools/matebeng/build.py` (ne urejaj `js/tracks/matebeng.js` in `js/data/matebeng.js` ročno). Prava cesta ima en pas (~3,5–4 m), v igri razširjena na 9 m, v desetih tesnih serpentinah do 11 m. Višine: Copernicus DEM GLO-30, zglajene, naklon največ 12 % (`elevSmooth` 6 m), `gradeForce`.
+- **Podlaga:** makadam (`roadSurface: 'makadam'`) brez črt, nazobčani robovi, kolesnice, temnejši pri treh brodovih (s ≈ 114, 3403, 3899 m ob črti; tanka plast vode in potok čez cesto); šahovnica samo na startu in cilju.
+- **Prepad in izletna cona** (odločitev uporabnika 29. 11. 2026, izjema kot pri progah s prepadom): stran, kjer teren 6–12 m od roba pade za 2 m več kot na drugi, je dolina; tam je pocinkana ograja (profil W na stebričkih na 4 m), drugod nizek nasip iz kamenja ceste. Zid jedra zadrži vsak avto na cesti; padec čez rob ima samo Killarney.
+- **Znamenitosti (25–75 % dirke, do 60 m):** sedlo Lekhalo la Matebeng (~44 % dirke): rešetkasti oddajnik (18 m), dve vrsti sončnih celic, nagnjenih proti severu, koča v žični ograji (OSM); gola bazaltna skala na sedlu ~30 m od ceste.
+- **Okolica (do ~60 m):** gore brez dreves, šopi trave (instance), nizko grmičevje, bazaltni stebri ob pečinah (OSM `natural=cliff`), plošče na skalnatih ploskvah (`natural=bare_rock`), posamezne skale na strmih pobočjih, stezice (OSM), ovce, koze in poniji. Start in cilj: kamnita možica z rdeče-belima drogovoma, zastavice v modri, beli in zeleni barvi, malo gledalcev. Dlje samo teren po višinah.
+- **Medalje:** avtopilot (rally avto, pomoč 2, fizika `cs`) suho 178,2 s, v dežju 219,2 s → zlata/srebrna/bronasta 180/189/203 s in 221/232/250 s. Zimskih medalj ni (kot na drugih makadamskih progah: Sani, Killar, Dades …), zima uporabi poletne; avtopilot se v snegu na kamenju trikrat zatakne.
+- **Imena na zaslonu:** samo zemljepisna in opisna (Brod Matebenga, Zahodni serpentini, Lekhalo la Matebeng, Vzhodni serpentini).
+- **Približki:** dirkalna širina, ograja in nasip po samodejno najdeni strani doline (ne po pravih robovih), razporeditev trave, grmičevja in skal, oblika oddajnika in koče.
+- **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0); glej `README.md`, »Zasluge«.
