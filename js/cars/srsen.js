@@ -19,10 +19,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod' },
     parts: { set: 'none', ht: 1.0, y0: 0.05,
       extra: {
-        nose: { z: 0, th: 0.5, m: 6, r: 0.38, h: 0.12, lx: 0.86, lz: 0, f: 0.22 },
-        wing: { z: 1, th: 0.55, m: 6, rW: 0.33, h: 0.08, lx: -0.88, lz: 0, f: 0.8 },
-        podL: { z: 2, th: 0.55, m: 5, r: 0.33, h: 0.12, lx: -0.12, lz: -0.6, f: 0.35 },
-        podR: { z: 3, th: 0.55, m: 5, r: 0.33, h: 0.12, lx: -0.12, lz: 0.6, f: 0.35 },
+        nose: { z: 0, th: 0.5, m: 6, r: 0.38, h: 0.16, lx: 0.86, lz: 0, f: 0.22 },
+        wing: { z: 1, th: 0.55, m: 6, rW: 0.33, h: 0.25, lx: -0.88, lz: 0, f: 0.8 },
+        podL: { z: 2, th: 0.55, m: 5, r: 0.33, h: 0.14, lx: -0.12, lz: -0.6, f: 0.35 },
+        podR: { z: 3, th: 0.55, m: 5, r: 0.33, h: 0.14, lx: -0.12, lz: 0.6, f: 0.35 },
       },
     },
     // where the garage's parts go (js/deli.js): as on the kart, the wheels' and the paint's only (no loft: every panel an explicit part)
