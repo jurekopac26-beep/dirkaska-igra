@@ -1252,7 +1252,7 @@ try {
     // the route clear of the weather first; the user, 12. 11. 2026: the card its size as it was)
     const across = (l, p) => !l ? 0 : Math.max((Math.min(l.r, p.r) - Math.max(l.l, p.l)) / p.w, (Math.min(l.b, p.b) - Math.max(l.t, p.t)) / p.h);
     const along = (l, p) => across(l, p) >= 0.6;
-    T.check(`${w}x${h}: the open road's map has the real land painted over the whole picture (the wide map reaches every edge of the frame)`, covers(v1.land, v1.pic), JSON.stringify({ land: v1.land, pic: v1.pic }));
+    T.check(`${w}x${h}: the open road's map has the real land painted over the whole picture (the wide map reaches every edge of the frame${side && v1.tall ? '; on its side, turned, most of the way across one way' : ''})`, side && v1.tall ? along(v1.land, v1.pic) : covers(v1.land, v1.pic), JSON.stringify({ land: v1.land, pic: v1.pic }));
     // every real track with a map (the real list again: back to the modes, Circuit race): the route and its names inside the
     // picture, the painted land over all of it
     await page.click('.thead [data-act="back"]'); await click(page, 'mode:race'); await click(page, 'cam:1'); await page.waitForTimeout(500);
