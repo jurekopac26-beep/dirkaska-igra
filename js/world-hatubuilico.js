@@ -400,7 +400,7 @@
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1), sl = (Math.max(A[1], B2[1], C[1], Dd[1]) - Math.min(A[1], B2[1], C[1], Dd[1])) / F.cell;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2], sl), colF(Dd[1], Dd[0], Dd[2], sl), colF(C[1], C[0], C[2], sl), colF(B2[1], B2[0], B2[2], sl)]);
       }
-      const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+      const fm = addM(gf, matV); if (fm) { fm.castShadow = false; fm.name = 'hbFar'; }   // (the name: the menu's model leaves it out, maketa-menija proge_igra.json hide)
     }
 
     /* ---- the terrain tiles, the footpaths (OSM's, red-earth lines through the grass) and the verges ---- */
