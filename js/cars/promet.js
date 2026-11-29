@@ -54,6 +54,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.2, h: 0.08, lx: -1.0, lz: r3(-tlZ / (W / 2)), y: tlY },
           tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.2, h: 0.08, lx: -1.0, lz: r3(tlZ / (W / 2)), y: tlY },
           wiperFront: { z: 0, th: 0.65, m: 0.5, r: 0.45, h: 0.03, lx: r3((xCowl - 0.03) / N), lz: -0.09, y: r3(hd + 0.02) },
+          // (s.own, off by default: the rear number plate and the hatch's wiper parts of their own, mounted on the tailgate, as on KOLIBRI)
+          ...(s.own ? { plate: { z: 1, th: 0.4, m: 1, r: 0.17, h: 0.02, lx: -0.98, lz: 0, f: 0.41, on: sedan ? 'bumperR' : 'trunk' } } : {}),
+          ...(s.own && !sedan ? { wiperRear: { z: 1, th: 0.45, m: 0.5, r: 0.2, h: 0.03, lx: -0.97, lz: 0.2, f: 0.66, on: 'trunk' } } : {}),
         },
         over: { trunk: { lx: r3(sedan ? (T + s.rc * 0.5) / N : -0.95), y: r3(yHatch) }, hood: { lx: r3((N + xCowl) / 2 / N), y: r3(hd - 0.06) },
           doorL: { lx: r3((x0 + xB) / 2 / N) }, doorR: { lx: r3((x0 + xB) / 2 / N) }, mirrorL: { lx: r3((xCowl - 0.12) / N) }, mirrorR: { lx: r3((xCowl - 0.12) / N) },
@@ -145,7 +148,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.rect(T + 0.06 + s.tlWrap / 2, tlY, sd * (w - 0.025), s.tlWrap, s.tlH, K.rgb(0xb8221c), { dir: sd < 0 ? '-z' : 'z', host: tp });
           }
           if (s.tlBar) K.tailLamp(T - 0.008, tlY, 0, 2 * (tlZ - 0.17) - 0.02, 0.035, {});
-          K.rect(T - 0.006, r3((ybE + s.tailH) / 2), 0, 0.5, 0.11, K.rgb(0xf8f9fa), { dir: '-x', part: sedan ? 'bumperR' : 'trunk' });
+          K.rect(T - 0.006, r3((ybE + s.tailH) / 2), 0, 0.5, 0.11, K.rgb(0xf8f9fa), { dir: '-x', part: s.own ? 'plate' : sedan ? 'bumperR' : 'trunk' });
           // the rear bumper: dark valance, the reflectors, the pipe
           K.part('bumperR', () => {
             K.box(T + 0.05, ybE - 0.04, 0, 0.12, 0.09, w * 1.6, 0, s.clad ? CLAD : DK);
@@ -154,7 +157,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           }, { hinge: [[T + 0.05, ybE + 0.1, -w + 0.2], [T + 0.05, ybE + 0.1, w - 0.2]] });
           // the hatch's wiper, the spoiler over the glass
           if (!sedan) { const g0 = [T + Math.max(0.06, s.rc / 2), s.tailH + 0.08], g1 = [xRoofR, H - 0.1], at = (f) => [g0[0] + (g1[0] - g0[0]) * f, g0[1] + (g1[1] - g0[1]) * f + 0.015];
-            const p0 = at(0.12), p1 = at(0.55); K.bar([p0[0], p0[1], 0], [p1[0], p1[1], -0.36], 0.01, BL, { n: 4, part: 'trunk' }); }
+            const p0 = at(0.12), p1 = at(0.55); K.bar([p0[0], p0[1], 0], [p1[0], p1[1], -0.36], 0.01, BL, { n: 4, part: s.own ? 'wiperRear' : 'trunk' }); }
           if (s.spoiler && !sedan) K.wingPlank(xRoofR + 0.06, H - 0.08, xRoofR - 0.2, H - 0.13, 0.03, -(wt - 0.04), wt - 0.04, s.roof ? ROOF : P, { part: 'trunk' });
           if (s.wing) { for (const sd of [-1, 1]) K.endplate([[T + 0.12, s.tailH + 0.03], [T + 0.3, s.tailH + 0.03], [T + 0.2, s.tailH + 0.15], [T + 0.08, s.tailH + 0.15]], sd * (w - 0.18), 0.02, BL, { part: 'trunk' });
             K.wingPlank(T + 0.24, s.tailH + 0.15, T + 0.03, s.tailH + 0.17, 0.03, -(w - 0.12), w - 0.12, BL, { part: 'trunk' }); }
@@ -179,7 +182,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     VEHICLE_DEFS.push(def);
   }
   const C = [
-    ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.1, hlIn: 0.5, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, snd: 'i3', kw: 51, mass: 950 }],
+    ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, snd: 'i3', kw: 51, mass: 950 }],
     ['pobli', 'OBLI', 'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.', { paint: 0xd23a2a, L: 3.95, W: 1.74, H: 1.44, wb: 2.5, cowl: 1.0, ws: 0.85, rr: 0.45, rc: 0.1, hlIn: 0.5, grille: 'slot', intake: 'side', B: 0.95, spokes: 6, snd: 'i3', kw: 70, mass: 1150 }],
     ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x9a9da3, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
     ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
