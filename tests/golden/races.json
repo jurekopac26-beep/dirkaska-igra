@@ -3249,6 +3249,56 @@
   "nan": false,
   "digest": "3ecaa1208d0ff76cda5c56d6"
  },
+ "gaub/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 104.5,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "5a3eee1e9e9fb624a2eeccf6"
+ },
+ "gaub/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 127.98,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "4c27061cd644a5f314018d45"
+ },
+ "gaub/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 101.61,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1f769d97f72edcfdb218e8bd"
+ },
+ "gaub/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 102.3,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "a28dcec5dcfa779fdf616645"
+ },
+ "gaub/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 105.03,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b485e911981c1bc79f72d07d"
+ },
  "tapini/cs": {
   "finished": 1,
   "cars": 1,
