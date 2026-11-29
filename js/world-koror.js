@@ -208,7 +208,7 @@
     const g = new THREE.BufferGeometry(), nv = rim.length;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P0), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3));
     g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); g.setIndex(I); g.computeVertexNormals();
-    F.mesh.geometry.dispose(); F.mesh.geometry = g; F.P0 = Float32Array.from(P0); F.rim = Float32Array.from(rim); F.hz = HZ_HAZE; F.cx = 1e9;
+    F.mesh.geometry.dispose(); F.mesh.geometry = g; F.P0 = Float32Array.from(P0); F.rim = Float32Array.from(rim); F.hz = HZ_HAZE; F.th = 4; F.cx = 1e9;   // (th: moved on once the camera is 4 m on, as the other far views with more nodes: they lie 6 m and more inside the far plane)
   }
   // the far view is built after L.extra: its builder is wrapped for this one build (and unwrapped by the build, or by the next one here)
   function hookFar() {

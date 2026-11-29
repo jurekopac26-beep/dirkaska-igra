@@ -443,9 +443,9 @@
  "koror": {
   "calls": 161,
   "maxCalls": 192,
-  "kverts": 441,
-  "maxKverts": 676,
-  "jsMs": 0.99
+  "kverts": 475,
+  "maxKverts": 707,
+  "jsMs": 1.33
  },
  "longyearbyen": {
   "calls": 116,
