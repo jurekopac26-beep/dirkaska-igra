@@ -5,7 +5,7 @@
    terrain is (up to ~320 m from the road) as a ribbon of water on the ground with a strip of gravel each side, into the scenery's chunks (vertex
    colours: no texture, no new draw call); left out under the game's road and barriers (the road's bridge, 234074692, is the road itself).
    Assumptions (no source): the width (~2.2 m: OpenStreetMap's stream is one a person can jump across, no width tag), the milky grey-green of
-   glacial water, the riffles. The driving, the physics and def.hills untouched. Its points are also given to the sound (js/sfx-furka.js). */
+   glacial water, the riffles, the width varying along it. The driving, the physics and def.hills untouched. Its points are also given to the sound (js/sfx-furka.js). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.furka) return;
@@ -25,12 +25,16 @@
     -1196.2,4.8,-1218.4,11.8,-1241.6,17,-1264.4,23.9,-1287.6,29.2,-1299.6,44.3];
   API.furkaMuttbach = P;
   const W = 1.1, BANK = 0.9, FAR = 320, CLR = 1.5;   // (half the water's width, the gravel strip, how far from the road, kept off the barrier: m)
-  const WATER = [0.47, 0.58, 0.6], RIFFLE = [0.7, 0.77, 0.78], GRAVEL = [0.56, 0.55, 0.51];
+  const WATER = [0.47, 0.58, 0.6], RIFFLE = [0.62, 0.7, 0.71], GRAVEL = [0.56, 0.55, 0.51], WET = [0.45, 0.45, 0.42];
   const n = P.length / 2;
-  const bar = (i, lat) => (lat >= 0 ? T.br[i] : T.bl[i]);
-  function keep() {   // (each point: drawn or not: near terrain, off the road)
-    const k = new Uint8Array(n);
-    for (let j = 0; j < n; j++) { const v = vrNear(P[2 * j], P[2 * j + 1]); if (v.i < 0) continue; const a = Math.abs(v.lat); k[j] = a < FAR && a > bar(v.i, v.lat) + CLR + W + BANK ? 1 : 0; }
+  function keep() {   // (each point: drawn or not: near terrain (FAR from the road's centre line), clear of the barriers (vrNear's dd: beyond them; it sees 64 m))
+    const k = new Uint8Array(n), m = T.px.length;
+    for (let j = 0; j < n; j++) {
+      const x = P[2 * j], z = P[2 * j + 1]; let d2 = Infinity;
+      for (let i = 0; i < m; i += 2) { const dx = x - T.px[i], dz = z - T.pz[i], q = dx * dx + dz * dz; if (q < d2) d2 = q; }
+      if (d2 > FAR * FAR) continue;
+      const v = vrNear(x, z); k[j] = v.i < 0 || v.dd > CLR + W + BANK ? 1 : 0;
+    }
     return k;
   }
   let K = null;
@@ -47,16 +51,22 @@
       const a = Math.max(0, j - 1), b = Math.min(n - 1, j + 1), dx = P[2 * b] - P[2 * a], dz = P[2 * b + 1] - P[2 * a + 1], L = Math.hypot(dx, dz) || 1;
       nx[j] = -dz / L; nz[j] = dx / L;
     }
+    const hs = (j, k) => (((j * 2654435761) ^ (k * 40503)) >>> 0) / 4294967296;   // (a steady pseudo-random number per point)
+    const w = new Float32Array(n), b = new Float32Array(n), c = [];
+    for (let j = 0; j < n; j++) { w[j] = W * (0.75 + 0.5 * hs(j, 1)); b[j] = BANK * (0.6 + 0.8 * hs(j, 2)); c.push(hs(j, 3) < 0.3 ? RIFFLE : WATER); }   // (narrower and wider, gravel more or less; riffles where it runs over stones)
     const pt = (j, s, lift) => { const x = P[2 * j] + nx[j] * s, z = P[2 * j + 1] + nz[j] * s; return [x, caGround(x, z) + lift, z]; };
     for (let j = 0; j + 1 < n; j++) {
       if (!k[j] || !k[j + 1]) continue;
-      const g = scen.get((P[2 * j] + P[2 * j + 2]) / 2, (P[2 * j + 1] + P[2 * j + 3]) / 2);
-      const strip = (s0, s1, lift, col) => { const a = pt(j, s0, lift), b = pt(j, s1, lift), c = pt(j + 1, s1, lift), d = pt(j + 1, s0, lift);
-        const inn = [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 1, (a[2] + c[2]) / 2]; g.triO(a, b, c, col, inn); g.triO(a, c, d, col, inn); };
-      const h = ((j * 2654435761) >>> 0) % 7;   // (riffles: every few legs, where the stream runs over stones)
-      strip(-W - BANK, -W, 0.05, GRAVEL); strip(W, W + BANK, 0.05, GRAVEL);
-      strip(-W, W, 0.09, h < 2 ? RIFFLE : WATER);
-      st.seg++; st.len += Math.hypot(P[2 * j + 2] - P[2 * j], P[2 * j + 3] - P[2 * j + 1]);
+      const q = j + 1, g = scen.get((P[2 * j] + P[2 * q]) / 2, (P[2 * j + 1] + P[2 * q + 1]) / 2);
+      const strip = (s0j, s1j, s0q, s1q, lift, cj, cq, cjo, cqo) => {   // (a quad from point j to q, across from s0 to s1; colours at each corner)
+        const A = pt(j, s0j, lift), B = pt(j, s1j, lift), C = pt(q, s1q, lift), D = pt(q, s0q, lift);
+        const inn = [(A[0] + C[0]) / 2, Math.min(A[1], B[1], C[1], D[1]) - 1, (A[2] + C[2]) / 2];
+        g.triO(A, B, C, cj, inn, cjo, cqo); g.triO(A, C, D, cj, inn, cqo, cq);
+      };
+      strip(-w[j] - b[j], -w[j], -w[q] - b[q], -w[q], 0.05, GRAVEL, GRAVEL, WET, WET);
+      strip(w[j], w[j] + b[j], w[q], w[q] + b[q], 0.05, WET, WET, GRAVEL, GRAVEL);
+      strip(-w[j], w[j], -w[q], w[q], 0.09, c[j], c[q], c[j], c[q]);
+      st.seg++; st.len += Math.hypot(P[2 * q] - P[2 * j], P[2 * q + 1] - P[2 * j + 1]);
     }
     st.len = Math.round(st.len);
     return st;
