@@ -544,22 +544,23 @@ try {
     const f5 = await tap('rally', 'ice');
     const ids = (v) => JSON.stringify(v.rows.map(r => r[0]));
     // a category with no track in the list says "No <it> tracks here." ("yet" would be false: a mode's list can lack rally tracks the game has)
-    T.check('the filters: four buttons Circuit, Open road, Rally, Ice, each with an icon (no length filter); Circuit the circuits (no test track), Circuit and Open road either, Rally, Ice says "No ice tracks here." (no ice track in the game), Rally and Ice either, all off the countries again',
+    T.check('the filters: four buttons Circuit, Open road, Rally, Ice, each with an icon (no length filter); Circuit the circuits (no test track), Circuit and Open road either, Rally, Ice the ice tracks (Envalira), Rally and Ice either, all off the countries again',
       JSON.stringify(cats) === '["circuit:Circuit:icon","road:Open road:icon","rally:Rally:icon","ice:Ice:icon"]' && JSON.stringify(f1.chips) === '["circuit"]' && ids(f1) === JSON.stringify(w1) && w1.length >= 3 && f1.rows.every(r => r[5] !== 'TEST') &&
       ids(f2) === JSON.stringify(w2) && w2.length > w1.length && JSON.stringify(f3.chips) === '["rally"]' && (w3.length ? ids(f3) === JSON.stringify(w3) : !f3.rows.length && f3.none === 'No rally tracks here.') &&
-      JSON.stringify(f4.chips) === '["ice"]' && !w4.length && !f4.rows.length && f4.none === 'No ice tracks here.' &&
+      JSON.stringify(f4.chips) === '["ice"]' && (w4.length ? ids(f4) === JSON.stringify(w4) : !f4.rows.length && f4.none === 'No ice tracks here.') &&
       JSON.stringify(f6.chips) === '["rally","ice"]' && (w6.length ? ids(f6) === JSON.stringify(w6) : !f6.rows.length && f6.none === 'No rally or ice tracks here.') && !f5.chips.length && f5.tiles.length === g.tiles.length,
       JSON.stringify({ cats, f1: f1.rows.map(r => r[0]), f2: f2.rows.length, f3: f3.rows.map(r => r[0]), f3n: f3.none, f4n: f4.none, f6: f6.rows.map(r => r[0]), f6n: f6.none, f5: f5.tiles.length }));
-    // an ice track (def.ice; none in the game yet, so Nürburg's flag is set here and the list opened again): Ice finds it alone, its type is
-    // "Ice", Circuit does not, a search finds it without a filter as before; the flag off again, the list as the next steps expect it
+    // an ice track (def.ice: Envalira's; Nürburg's flag is set here too and the list opened again): Ice finds the ice tracks, Nürburg among
+    // them, each of type "Ice", Circuit not Nürburg, a search finds it without a filter as before; the flag off again, the list as the next
+    // steps expect it
     await page.evaluate(() => { Core.TRACKS.find(x => x.id === 'nring').ice = true; MenuIzbor.close(true); });
     await page.waitForFunction(() => !(history.state && history.state.nazaj), null, { timeout: 5000 }).catch(() => null);
     await page.click('.trow .flag button'); await IZ(1);
     const i1 = await tap('ice'), i2 = await tap('ice', 'circuit');
     await tap('circuit'); await page.fill('.izb-q input', 'nurburg'); const i3 = await view(); await page.click('.izb-qx');
     await page.evaluate(() => { delete Core.TRACKS.find(x => x.id === 'nring').ice; });
-    T.check('an ice track (Nürburg flagged): Ice finds it alone (its type "Ice"), Circuit does not, the search "nurburg" finds it without a filter',
-      JSON.stringify(i1.rows.map(r => r[0])) === '["nring"]' && / · Ice$/.test(i1.rows[0][3]) && !i1.none && !i2.rows.some(r => r[0] === 'nring') && i2.rows.length >= 3 && JSON.stringify(i3.rows.map(r => r[0])) === '["nring"]',
+    T.check('an ice track (Nürburg flagged): Ice finds it with Envalira (each of type "Ice"), Circuit not Nürburg, the search "nurburg" finds it without a filter',
+      JSON.stringify(i1.rows.map(r => r[0]).sort()) === '["envalira","nring"]' && i1.rows.every(r => / · Ice$/.test(r[3])) && !i1.none && !i2.rows.some(r => r[0] === 'nring') && i2.rows.length >= 3 && JSON.stringify(i3.rows.map(r => r[0])) === '["nring"]',
       JSON.stringify({ i1: i1.rows.map(r => r.slice(0, 4)), i2: i2.rows.length, i3: i3.rows.map(r => r[0]) }));
     // Select: a country of several tracks (Japan, Irohazaka shown as real above), a track's card, Select: the screen goes to it, the list
     // closed and its steps gone
@@ -1061,6 +1062,86 @@ try {
     const r1 = await page.evaluate(() => { const r = __game.race; return r && { quali: !!r.quali, cars: r.cars.length }; });
     T.check('the pad: B back to the tracks, Start the choice (with qualifying on: the qualifying lap, alone)', pb && gone && ps && r1 && r1.quali && r1.cars === 1, JSON.stringify({ pb, gone, ps, r1 }));
     T.check('no page errors on the race weekend on its side', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+
+
+  // 5a2. the row's mode and difficulty (the user, 16. 11. 2026): a tap the next one, no window (Chapman's Peak: Classic race, Street race,
+  //      Police chase, round again; Endless traffic, which it has not, skipped; Spa, a circuit: Classic race alone, a tap leaves it so); Easy,
+  //      Medium, Hard, Super hard, round again. Police chase, Race!: the side first, in the race weekend's frame: the getaway chosen, the
+  //      police's page grey; a tap on it chooses it, Back to the tracks, Race! again: the police remembered, Race! the pursuit (the player's
+  //      patrol car, js/zabava/lov.js); on its side the pad's LB and RB the sides, Start the getaway's race in the police mode
+  {
+    const row = (page) => ev(page, 'const q = (s) => root.querySelector(".trow " + s); return { md: q(".md").textContent, dif: q(".dif").textContent, sheet: !!root.querySelector(".sheet, .intro"), mode: Menu.debug().mode, at: Menu.debug().list[Menu.debug().trackIdx], diff: __game.S.difficulty, popup: [...root.querySelectorAll(".trow :is(.md, .dif) button")].some(b => b.hasAttribute("aria-haspopup")) };');
+    const side = (page) => ev(page, `const w = root.querySelector('.intro.wk.sd'); if (!w) return null; const r = w.querySelector('.wk-go').getBoundingClientRect(), cal = w.querySelector('.wk-cal').getBoundingClientRect();
+      const on = (k) => w.querySelector('.sd-' + k).classList.contains('wk-r') && !w.querySelector('.sd-' + k).classList.contains('wk-q') && w.querySelector('.sd-' + k).getAttribute('aria-pressed') === 'true';
+      return { pages: [...w.querySelectorAll('.wk-hd')].map(e => e.textContent), side: on('cop') && !on('run') ? 'cop' : on('run') && !on('cop') ? 'run' : '?', off: !w.querySelector('[aria-disabled], .wk-stamp'),
+        what: w.querySelector('.wk-what b').textContent, go: w.querySelector('.wk-go').textContent, title: w.querySelector('.wk-ttl h1').textContent, head: w.querySelector('.ix-name h2').firstChild.textContent,
+        inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 && cal.left >= 0 && cal.right <= innerWidth + 0.5 && cal.bottom <= r.top, race: !!window.__game.race };`);
+    const { ctx, page, errors } = await open({ intro: 0, track: 'chapman', mode: 'race', lastTrack: 'chapman', difficulty: 1 }, { width: 360, height: 640 });
+    await ready(page);
+    await click(page, 'single'); await click(page, 'mode:race');
+    const seen = [await row(page)];
+    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); }
+    T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Classic race again; Endless traffic skipped)',
+      JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","race"]' &&
+      seen.every(r => !r.sheet && !r.popup && r.at === 'chapman'), JSON.stringify(seen));
+    const ds = [];
+    for (let k = 0; k < 4; k++) { await click(page, 'diff-next'); ds.push(await row(page)); }
+    T.check('the row\'s difficulty, a tap: the next one, no window (Medium, Hard, Super hard, Easy, Medium), the game\'s setting with it',
+      JSON.stringify(ds.map(r => r.dif)) === '["Hard","Superhard","Easy","Medium"]' && JSON.stringify(ds.map(r => r.diff)) === '[2,3,0,1]' && ds.every(r => !r.sheet), JSON.stringify(ds));
+    await click(page, 'rmode-next'); await click(page, 'rmode-next');
+    await click(page, 'race-single');
+    await page.waitForFunction(() => document.getElementById('menu-host').shadowRoot.querySelector('.intro.wk.sd'), null, { timeout: 120000 }); await page.waitForTimeout(300);
+    let sd = await side(page);
+    T.check('Police chase, Race!: the side first (Pick your side: Police, Getaway; the getaway chosen, the police\'s page grey but to be chosen; Race! on the page), no race yet',
+      sd && JSON.stringify(sd.pages) === '["POLICE","GETAWAY"]' && sd.side === 'run' && sd.off && sd.what === 'Getaway' && /^Race!Don't get caught/i.test(sd.go) && sd.title === 'Pick your side' && sd.head === "Chapman's Peak" && sd.inView && !sd.race, JSON.stringify(sd));
+    await page.click('.intro.wk.sd .sd-cop', { force: true }); await page.waitForTimeout(250);
+    const cop = await side(page);
+    T.check('the police\'s page tapped: the police chosen (its page upright and framed, the getaway\'s grey), the side stays open, no race', cop && cop.side === 'cop' && cop.what === 'Police' && /^Race!Catch them/i.test(cop.go) && cop.inView && !cop.race, JSON.stringify(cop));
+    await page.click('.intro.wk.sd [data-wk="back"]');
+    const back = await ev(page, 'return { intro: !!root.querySelector(".intro"), screen: Menu.debug().screen, mode: Menu.debug().mode, game: __game.S.mode };');
+    T.check('Back: to the tracks, still Police chase (the game\'s mode the police chase)', !back.intro && back.screen === 'track' && back.mode === 'chase' && back.game === 'police', JSON.stringify(back));
+    await click(page, 'race-single');
+    await page.waitForFunction(() => document.getElementById('menu-host').shadowRoot.querySelector('.intro.wk.sd'), null, { timeout: 120000 }); await page.waitForTimeout(200);
+    const again = await side(page);
+    T.check('Race! again: the police remembered', again && again.side === 'cop', JSON.stringify(again));
+    await page.click('.intro.wk.sd [data-wk="go"]');
+    await raceOn(page, 'chapman').catch(() => null);
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, mode: __game.S.mode, zb: __game.race && __game.race.zbMode, police: !!(__game.race && __game.race.opts && __game.race.opts.police), intro: !!document.getElementById('menu-host').shadowRoot.querySelector('.intro') }));
+    T.check('Police, Race!: the pursuit on Chapman\'s Peak (the game\'s lov: the player\'s patrol car chases the getaway car)', r.id === 'chapman' && r.mode === 'lov' && r.zb === 'lov' && !r.intro, JSON.stringify(r));
+    T.check('no page errors in the row and the police chase\'s side', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+  {   // (Spa, a circuit: Classic race alone, the tap leaves it; the police chase's side on its side, 640 x 360: Race! and the pages in view)
+    const { ctx, page, errors } = await open({ intro: 0, track: 'spa', mode: 'race', lastTrack: 'spa' }, { width: 640, height: 360 });
+    await ready(page);
+    await click(page, 'single'); await click(page, 'mode:race');
+    const m0 = await ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, Menu.debug().list[Menu.debug().trackIdx]];');
+    await click(page, 'rmode-next');
+    const m1 = await ev(page, 'return [root.querySelector(".trow .md").textContent, Menu.debug().mode, !!root.querySelector(".sheet")];');
+    T.check('Spa (a circuit, Classic race alone): a tap on the mode leaves it, no window', m0[2] === 'spa' && m0[0] === 'Classicrace' && m1[0] === 'Classicrace' && m1[1] === 'race' && !m1[2], JSON.stringify({ m0, m1 }));
+    await ctx.close();
+    T.check('no page errors on Spa\'s row', !real(errors).length, real(errors).join(' | '));
+  }
+  {
+    const { ctx, page, errors } = await open({ intro: 0, track: 'chapman', mode: 'police', lastTrack: 'chapman' }, { width: 640, height: 360 });
+    await ready(page);
+    await click(page, 'single'); await click(page, 'mode:chase');
+    await click(page, 'race-single');
+    await page.waitForFunction(() => document.getElementById('menu-host').shadowRoot.querySelector('.intro.wk.sd'), null, { timeout: 120000 }); await page.waitForTimeout(300);
+    const sd = await ev(page, `const w = root.querySelector('.intro.wk.sd'), r = w.querySelector('.wk-go').getBoundingClientRect(), P = [...w.querySelectorAll('.wk-pg')].map(e => e.getBoundingClientRect());
+      return { go: [Math.round(r.right), Math.round(r.bottom), innerWidth, innerHeight], pages: P.every(p => p.top >= 0 && p.bottom <= r.top && p.right <= innerWidth + 0.5 && p.left >= innerWidth * 0.4) };`);
+    T.check('the police chase\'s side on its side (640 x 360): the pages at the right, Race! at the very bottom right', sd.pages && sd.go[2] - sd.go[0] <= 24 && sd.go[3] - sd.go[1] <= 24, JSON.stringify(sd));
+    const pick = (k) => page.evaluate((k) => { const r = Menu.padKey(k), w = document.getElementById('menu-host').shadowRoot.querySelector('.intro.wk.sd'); return [r, w && w.querySelector('.wk-r').classList.contains('sd-cop') ? 'cop' : 'run']; }, k);
+    const lb = await pick('lb'), rb = await pick('rb');
+    T.check('the pad on the side: LB the police, RB the getaway', lb[0] && lb[1] === 'cop' && rb[0] && rb[1] === 'run', JSON.stringify({ lb, rb }));
+    const ps = await page.evaluate(() => Menu.padKey('start'));
+    await raceOn(page, 'chapman').catch(() => null);
+    const r = await page.evaluate(() => ({ id: __game.race && __game.race.track.def.id, mode: __game.S.mode }));
+    T.check('the pad\'s Start on the side: the getaway, the race', ps && r.id === 'chapman' && r.mode === 'police', JSON.stringify({ ps, r }));
+    T.check('no page errors on the police chase\'s side on its side', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
 
