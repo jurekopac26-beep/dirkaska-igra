@@ -69,8 +69,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const sd of [-1, 1]) {
       const hc = K.shade(P, 0.82);
       K.rect(xB + 0.24, B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: fz(sd), host: sd < 0 ? 'doorL' : 'doorR' });
-      K.rect(xRD + 0.22, B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: fz(sd), host: sd < 0 ? 'quarterL' : 'quarterR' });
-      K.rect(a - 0.32, 2 * rw + 0.06, sd * (w + 0.012), 0.06, 0.022, AMB, { dir: fz(sd), host: sd < 0 ? 'fenderL' : 'fenderR' });
+      K.rect(xRD + 0.22, B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: fz(sd), host: 'body' });
+      K.rect(a - 0.32, 2 * rw + 0.06, sd * (w + 0.012), 0.06, 0.022, AMB, { dir: fz(sd), host: 'body' });
     }
     // ---- the nose: the almond head lamps lying on its corners (each its own part: surround, lens, day-light strip leave together),
     //      their dark sockets in the body (seen once a lamp is knocked out), the slot grille between them, a slim lip over it ----
@@ -134,7 +134,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       DC.top([[xCowl - 0.005, -(w - 0.16)], [xCowl - 0.035, -(w - 0.16)], [xCowl - 0.035, w - 0.16], [xCowl - 0.005, w - 0.16]], SEAL, 0.004);
       DC.side([[xRD + 0.03, B - 0.015], [xCowl - 0.1, B - 0.015], [xCowl - 0.1, B - 0.008], [xRD + 0.03, B - 0.008]], FR, null, 0.007);
       for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR';
-        for (const [x, host] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, sd < 0 ? 'quarterL' : 'quarterR']]) {
+        for (const [x, host] of [[xB + 0.24, sd < 0 ? 'doorL' : 'doorR'], [xRD + 0.22, 'body']]) {
           K.rect(x, B - 0.1, sd * (w + 0.005), 0.19, 0.05, SEAL, { dir: fz(sd), host });
           K.rect(x - 0.06, B - 0.1, sd * (w + 0.011), 0.018, 0.018, FR, { dir: fz(sd), host }); }
         K.discX(LX + 0.017, LY + 0.004, sd * (LZ - 0.05), 0.03, 10, K.chrome, 1, { host: hp });
