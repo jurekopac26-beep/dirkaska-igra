@@ -70,10 +70,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     }
     // ---- the nose: the almond head lamps lying on its corners (each its own part: surround, lens, day-light strip leave together),
     //      their dark sockets in the body (seen once a lamp is knocked out), the slot grille between them, a slim lip over it ----
-    const LX = N - 0.022, LZ = hlZ - 0.02, LY = hlY + 0.008;
+    const LX = N + 0.004, LZ = hlZ - 0.02, LY = hlY + 0.008;
     const almond = [[-0.12, -0.026], [0.05, -0.042], [0.125, -0.022], [0.13, 0.026], [0.07, 0.045], [-0.115, 0.03]];
     for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR';
-      K.rect(LX - 0.018, LY, sd * LZ, 0.23, 0.08, [0.05, 0.05, 0.055], { part: 'body' });
+      K.rect(N + 0.001, LY, sd * LZ, 0.23, 0.07, [0.05, 0.05, 0.055], { part: 'body' });
       K.headLamp(LX, LY, sd * LZ, 0.06, { pts: almond, ring: BL, ringW: 0.014, ringD: 0.02, d: 0.024, bulge: 0.012, lean: 0.35, host: hp });
       K.rect(LX + 0.006, LY - 0.03, sd * (LZ + 0.035), 0.12, 0.012, K.lampHead, { host: hp });
     }
@@ -84,8 +84,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       const yI = ybE + 0.08;
       K.grille(N + 0.002, yI - 0.01, 0, w * 0.7, 0.07, { slats: 1 });
       for (const sd of [-1, 1]) { const z = sd * (w - 0.24);
-        K.grille(N - 0.006, yI + 0.02, z, 0.22, 0.12, { slats: 2, frame: BL, frameH: 0.01 });
-        K.rect(N - 0.004, yI + 0.02, z + sd * 0.02, 0.08, 0.05, BL); K.rect(N - 0.001, yI + 0.02, z + sd * 0.02, 0.06, 0.034, LENS); }
+        K.grille(N + 0.002, yI + 0.02, z, 0.22, 0.12, { slats: 2, frame: BL, frameH: 0.01 });
+        K.rect(N + 0.006, yI + 0.02, z + sd * 0.02, 0.08, 0.05, BL); K.rect(N + 0.008, yI + 0.02, z + sd * 0.02, 0.06, 0.034, LENS); }
       K.rect(N + 0.004, yI + 0.12, 0, 0.5, 0.11, K.rgb(0xeef0f2));
       K.rect(N + 0.005, yI + 0.12, 0, 0.47, 0.085, WH);
       K.box(N - 0.07, ybE - 0.045, 0, 0.12, 0.04, w * 1.45, 0, CLAD);
