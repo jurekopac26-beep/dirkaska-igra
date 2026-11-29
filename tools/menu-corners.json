@@ -1,4 +1,17 @@
 {
+ "khubayb": {
+  "s": 1996,
+  "o": "Leva lasnica, najostrejši zavoj kroga",
+  "cam": [
+   227.9,
+   38.8,
+   364.7,
+   246,
+   1.2,
+   297.1,
+   57.8
+  ]
+ },
  "vrsic": {
   "s": 7128,
   "o": "8. serpentina, Ruska kapelica",
@@ -988,7 +1001,8 @@
    -3.9,
    -29.5,
    55.8
-  ] },
+  ]
+ },
  "hafit": {
   "s": 2028,
   "o": "Serpentine pod apnenčasto steno",
