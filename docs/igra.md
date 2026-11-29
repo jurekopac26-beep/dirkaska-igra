@@ -716,6 +716,7 @@ V igri je **53 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **ŠAKAL D** | zadnji | 761 KM | 1350 kg | 180.000 kovančkov | Sodoben tekmovalni drift kupe: široki blatniki, veliko krilo in velik zasuk koles. Največ točk za drift od vseh vozil (meritev kot v avtošoli Drift). |
 | **RIS G** | 4WD | 544 KM | 1360 kg | 85.000 kovančkov | Širok kupe 4x4 za gimkano: veliko krilo, široki blatniki in zajemalka na strehi. |
 | **MERJASEC V8** | zadnji | 639 KM | 1680 kg | 95.000 kovančkov | Limuzina z V8 za drift: štiri vrata, široki blatniki, kratek rep in štirje izpuhi. |
+| **VOLK RS** | 4WD | 490 KM | 1590 kg | 78.000 kovančkov | Športna limuzina na vsa štiri kolesa: turbo šestvaljnik, visoko krilo in široki blatniki. Zanesljiv iz vsakega ovinka, ob zavijanju malo težak. |
 
 ### Superšportni
 
