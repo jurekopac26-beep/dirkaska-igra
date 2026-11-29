@@ -1,0 +1,124 @@
+# Reli avti za makadam: DIHUR 90, KRAGULJ 98, JAZBEC 02
+
+Odločitev uporabnika 29. 11. 2026 (račun croatiadata, seja »Tri dirkalniki za makadamske proge«, session_01BFNqNLgh7fCwuEF2geWR8v): »Naredi nove 3 avte za dirkanje. Te avti naj bodo primerni za makedam. Naj bodo podobni kot na sliki ampak ne enaki da nas nebo kdo tozil. Vsak avto delaj v svoji seji. Avti naj bodo dodelani zelo podrobno tako kot kolibri« in »Prilagam se nekaj slik za pomoc pri izdelavi«. Vzori so trije resnični relijski avti. Slike in načrti so samo v pogovoru uporabnika, ker so na njih znamke, nalepke in avtorske pravice, zato jih v repozitoriju ni. Seje avtov dobijo opis vzora v besedilu.
+
+## Na kratko
+
+- Trije novi avti kategorije `reli` s pogonom AWD, za makadam. Vsak se dela v svoji seji (model in napor po pravilih za grafiko) na svoji veji `reli-avti/<id>`. Zbirna veja je `ccr-36d38157-0mpgy0` z enim osnutkom PR na `main` (ena tema). Koordinira seja zgoraj.
+- **Raven KOLIBRI** (`docs/avti-kolibri.md`): vsi elementi garaže s pritrdišči, serijski deli v ovojih `K.deli`, lomljivi deli, notranjost, `look.hi` in nastavitve trkov. Prenese se raven KOLIBRIJA, ne njegov serijski videz.
+- **Podoben, ne enak:** razmerja razreda in obdobja ostanejo kot pri vzoru. Prepoznavne podrobnosti vzora (žarometi, maska, krilo, platišča, poslikava) so izmišljene. Brez znamk, logotipov, sponzorjev, imen modelov, prireditev in oseb; nalepke so samo številke in splošni vzorci (`docs/novi-avti.md`).
+- **Barve:** nobenih črnih ali zelo temnih (osnovna barva in barve v garaži).
+- **Fizika** je po virih za razred in obdobje, v mejah kategorije `reli` v `tests/fleet.test.js`; meja ne spreminjaj. `loose` je nad 1 (makadam). Splošna fizika vožnje se ne spreminja.
+- Brez rezervnih koles in kanistrov na strehi (odločitev 9. 11.: »Na nobenem«).
+
+## Avti
+
+| id | Ime | `ord` | Vzor (razred, obdobje) | Mere d × š × v, medosje | Zvok | Barva, platišča |
+|---|---|---|---|---|---|---|
+| `dihur` | DIHUR 90 | 4 | oglat relijski hečbek s petimi vrati, skupina A, konec 80-ih in začetek 90-ih | 3,90 × 1,77 × 1,36 m, 2,48 m | `i4`, turbo | bela; srebrno bela platišča |
+| `kragulj` | KRAGULJ 98 | 5 | relijska limuzina s štirimi vrati, konec 90-ih | 4,35 × 1,77 × 1,40 m, 2,51 m | `i4`, turbo | živo rdeča z belim prednjim delom; bela platišča |
+| `jazbec` | JAZBEC 02 | 6 | kompaktna relijska limuzina s štirimi vrati, začetek 2000-ih | 4,34 × 1,77 × 1,39 m, 2,52 m | `flat4`, turbo | srednje modra (ne temna); zlata platišča |
+
+Okvir za fiziko je razred z 2,0-litrskim turbo motorjem in omejevalnikom zraka (okoli 210–225 kW) ter najmanjšo maso razreda (okoli 1200–1250 kg). Natančne vrednosti so po virih; če z resničnimi vrednostmi meje kategorije niso dosegljive, se uskladijo z lestvico igre kot pri drugih avtih, odstopanje pa se zapiše v Stanje. Značaj: DIHUR je najkrajši in najbolj okreten, vendar najpočasnejši na ravnini. KRAGULJ je najmirnejši pri veliki hitrosti. JAZBEC ima nizko težišče (bokser) in je najbolj uravnotežen. Moč, masa, cena in meritve gredo v Stanje, ko je avto narejen. Imena lahko uporabnik spremeni (vprašanje na strani Odločitve).
+
+## Podoben, ne enak (kaj je izmišljeno)
+
+**DIHUR 90.**
+- *Kot vzor:* oglata karoserija s petimi vrati, štirje okrogli žarometi, pravokotno razširjeni blatniki, odprtine na pokrovu, spojler nad zadnjim steklom, en izpuh, bela barva s črtami.
+- *Drugače:*
+  - Zunanja žarometa sta večja od notranjih in stojijo v okvirju barve karoserije; maska je nizka reža pod žarometi, ne med njimi.
+  - Na pokrovu sta dve poševni odprtini ob zadnjem robu (ne vrsti rež spredaj).
+  - Spojler je v barvi karoserije, s stranskima ploščicama.
+  - Platišča imajo 8 ravnih krakov.
+  - Poslikava: oranžna in svetlo siva črta vodoravno ob pragu ter ozka oranžna črta ob strani pokrova. Ne tri črte čez bok in streho; ne svetlo modra, temno modra ali rdeča.
+
+**KRAGULJ 98.**
+- *Kot vzor:* limuzina s štirimi vrati, velik prednji odbijač z odprtino in meglenkami, odprtine na pokrovu, veliko krilo s stranskimi ploščami, antena na strehi, zavesice za kolesi, rdeča z belim prednjim delom, bela platišča, črta ob boku.
+- *Drugače:*
+  - Žarometi so ozki in poševni, z eno okroglo lečo in smernikom pod njo.
+  - Odprtina v odbijaču je razdeljena na tri; meglenke so pravokotne.
+  - Na pokrovu je ena široka rešetka.
+  - Krilo stoji na dveh nogah, s trikotnima ploščama.
+  - Platišča imajo pet dvojnih krakov.
+  - Meja med belo in rdečo je ravna in poševna, s tanko svetlo sivo črto (brez puščice ali šivronov); bela črta je ob pragu.
+
+**JAZBEC 02.**
+- *Kot vzor:* kompaktna limuzina s štirimi vrati, okrogli žarometi, zajemalka na pokrovu in na strehi, visoko krilo na dveh nogah, zavesice za kolesi, modra z rumeno-belimi poudarki, zlata platišča.
+- *Drugače:*
+  - Ohišji žarometov sta zaobljeno pravokotni, vsako z dvema enako velikima okroglima lečama in ozkim oranžnim smernikom pod njima.
+  - Zajemalko na pokrovu deli pokončno rebro, ob njej sta dve reži.
+  - Krilo ima eno ravnino in poševni plošči (ni dvonadstropno).
+  - Platišča imajo šest dvojnih krakov.
+  - Zadnji luči sta vodoravni, vsaka z dvema okroglima elementoma.
+  - Poslikava: bel poševen pas čez zadnja vrata do zadnjega blatnika in tanka rumena črta ob pragu. Brez zvezd, zavihkov in številk v slogu vzora.
+
+## Postopek seje avta
+
+1. Preberi ta dokument, `docs/avti-kolibri.md` in `docs/novi-avti.md` (pravila, seznami, meritve). Po potrebi preberi samo potrebne dele `docs/deli.md`, `js/cars/kolibri.js` pa po delih (velika datoteka).
+2. **Slike zdaj:** prototip in 2–3 različice videza (npr. poslikava, krilo, žarometi). Na stran Odločitve zapiši vprašanje `reli-avti-<id>-videz` po `docs/vprasanja.md`: s slikami, priporočena možnost prva, vključno z imenom. Delo teče naprej s priporočeno možnostjo.
+3. Naredi `js/cars/<id>.js` na ravni KOLIBRI:
+   - pritrdišča za 38 elementov garaže;
+   - ovoji `K.deli` (prazni, kjer serijskega dela ni);
+   - lomljivi deli: `parts.extra`, `partNames`, `parts.over` z resničnim `h`;
+   - notranjost, `look.hi`, `knockK`, `roof0`, `spinK` (≤ 0,3 nad 300 W/kg);
+   - proračuni: del +300 trikotnikov, kolo 600 (Visoka 850), trije deli kolesa skupaj 800 (1150), KIT 1400 zunaj in 800 znotraj;
+   - `field: ['<id>']`, zvok samo iz `SND_KINDS`, `parts` po podobnem avtu;
+   - cena po lestvici #297 (okvirno med BURJA R7, 400.000, in LEV R, 800.000; starejši avto je cenejši).
+4. Skupni seznami, kamor se samo dodaja na konec:
+   - `index.html`, `garaza.html`;
+   - `ROSTER` v `tests/fleet.test.js`;
+   - `js/lang.js` (opis do 90 znakov, brez kW in kg);
+   - števci kategorij v `tests/browser/cars-ui.test.mjs` in `tests/browser/lang.test.mjs`;
+   - `docs/igra.md` (Vozni park in število), `README.md` (število), vrstica v `docs/deli.md`.
+5. Meritve morajo biti v mejah kategorije `reli`. Preveri vožnjo na makadamu (`loose`), vožnjo na Spa s kamero za avtom in obremenitev z `node tools/obremenitev.mjs spa`.
+6. Preizkusi:
+   - `node tests/kit.test.js`, `node tests/deli.test.js`, `node tests/fleet.test.js`;
+   - `node tests/deli-pregled.test.js <id>`, `node tests/deli-barve.test.js`;
+   - `npm run test:related` (enkrat), `node tools/stamp.js --check`;
+   - brskalniški preizkusi po `npm ci`.
+   
+   Slike: `index.html?proga=bathurst&avto=<id>&tekmeci=0` in `Render.snapshot` kot v `tools/shot.mjs`, ter `node tools/carshots.mjs <id>`. Brez ameriških prog, razen Pikes Peaka.
+7. **Slike potem**, podatki v svoj podrazdelek v Stanju (na svoji veji), nato spoj (spodaj).
+
+Ne spreminjaj `js/cars/kolibri.js`, `js/deli/*`, drugih avtov in fizike vožnje.
+
+## Spoji in spori
+
+- Seja avta potiska samo na svojo vejo `reli-avti/<id>`, commit vsaj na 2 h.
+- Ko je avto narejen in so preizkusi zeleni:
+  1. `git fetch origin ccr-36d38157-0mpgy0 && git merge --no-edit FETCH_HEAD`;
+  2. spori v skupnih seznamih: obdrži vrstice vseh avtov, števce kategorij preštej znova, `ord` ostane po tabeli;
+  3. preizkusi znova in potisni;
+  4. sporočilo koordinaciji (`send_message` na session_01BFNqNLgh7fCwuEF2geWR8v): veja, commit, meritve.
+- Koordinacija spoji vejo avta v zbirno vejo in posodobi PR. Pred `main` zbirno vejo pripravi koordinacija (svež `main`, `node tools/spoji-main.mjs`, povezani testi); združi jo seja Združevanje.
+
+## Predaja
+
+Pri ~80 tisoč konteksta (ali po 2 h brez commita):
+1. commit in potisk na svojo vejo;
+2. alineja »Predaja« v svojem podrazdelku v Stanju: kaj je narejeno, kaj ostane, odprte meritve;
+3. sporočilo koordinaciji.
+
+Koordinacija nato zažene svežo sejo z istim modelom in naporom na isti veji.
+
+## Seje (piše samo koordinacija)
+
+| Avto | Seja | Veja |
+|---|---|---|
+| DIHUR 90 | | `reli-avti/dihur` |
+| KRAGULJ 98 | | `reli-avti/kragulj` |
+| JAZBEC 02 | | `reli-avti/jazbec` |
+
+## Stanje
+
+### DIHUR 90
+
+- Stanje: v delu.
+
+### KRAGULJ 98
+
+- Stanje: v delu.
+
+### JAZBEC 02
+
+- Stanje: v delu.
