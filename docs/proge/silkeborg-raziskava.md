@@ -12,7 +12,7 @@
 - Na terenu: pesek (OSM `natural=sand`, 9 ploskev ob stezi), resa (`natural=heath`, 2), grmovje (`natural=scrub`, 6), travniki (`landuse=grass`, 31). Igra: ploskve iz OSM in ESA WorldCover (že v `sk`, `lc`).
 
 ## Podnebje
-- Zmerno, oceansko: letno ~8–8,6 °C, 720–810 mm padavin, najbolj moker mesec avgust. Uradne normale DMI za postajo Silkeborg niso bile dosegljive; ostaja odprto (tudi za zimo, PR #1087).
+- Zmerno, oceansko: letno ~8–8,6 °C, 720–810 mm padavin, najbolj moker mesec avgust. Uradne normale DMI za postajo Silkeborg niso bile dosegljive; ostaja odprto (tudi za zimo, PR #1087). Pregled 29. 11. 2026: `www.dmi.dk` in `opendataapi.dmi.dk` sta v omrežju seje zaprta, zato postajnih normal ni; državne normale 1991–2020 (8,7 °C, 759 mm) so samo iz povzetka iskanja, neprebrane pri viru, in videza ne določajo.
 - Igra: pozno poletje, jasna severna svetloba, rahla meglica (`look`, ne spreminjam).
 
 ## Rastje
@@ -20,7 +20,7 @@
 - **Bukov gozd okoli steze ni podprt z viri** (vrzel v `docs/dodelava-prog.md` ga omenja): OSM nima listnatega gozda v bližini; peščena resava je značilna za nasade bora in smreke z brezo (že v `SK_WOODS`). Ne dodajam.
 
 ## Voda
-- **Jezer do 60 m od steze ni.** Najbližji: majhni ribniki (OSM `natural=water`, 30–60 m) 520–1000 m stran (w163507774, w255552997, w259669699/700) in potok Linå (w318509872) ~800 m vzhodno. Iz kamere za avtom niso vidni; jezera okoli Silkeborga so zahodno od mesta, zunaj terena. Ne dodajam.
+- **Jezer do 60 m od steze ni.** Najbližji: majhni ribniki (OSM `natural=water`, 30–60 m) 520–1000 m stran (w163507774, w255552997, w259669699/700) in potok Linå (w318509872) ~800 m vzhodno. Iz kamere za avtom niso vidni; jezera okoli Silkeborga so zahodno od mesta, zunaj terena. Ne dodajam. Pregled 29. 11. 2026 (OSM API, razdalja do najbližje točke steze): w255552997 23 × 55 m, 604 m; w259669700 35 × 37 m, 667 m; w259669699 18 × 19 m, 697 m; w163507774 60 × 38 m, 730 m. Kamera za avtom vidi ~100–150 m, zato ribnikov ni.
 
 ## Gradnja in obcestje
 - V OSM ob stezi: 18 ograj (`barrier=fence`, mreža; že v `sk.fence`), en zid, stavbe (že v `sk.bld`), tri gomile iz bronaste dobe (`historic=archaeological_site`, že v `sk.mounds`). Severozahodno kamp, igrišča in vas Resenbro (zunaj 60 m).
