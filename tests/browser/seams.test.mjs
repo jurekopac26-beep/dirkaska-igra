@@ -1,16 +1,16 @@
-// The worn seam where the asphalt gives way to gravel (js/world.js gravelSeams, gravelSeamMasks): on Medvode (def.surf: the castle road) one overlay
+// The worn seam where the asphalt gives way to gravel (js/world.js gravelSeams, gravelSeamMasks): on Harju (def.surf: tarmac, gravel and cobbles) one overlay
 // mesh over every seam, drawn in one draw call; it covers each def.surf boundary across the whole road; just before the seam its asphalt is opaque
 // (the joint of the road's meshes never shows) and it fades in over the road's own asphalt (no hard edge where it starts); the same on a second
-// build; no overlay on other real tracks (Vršič, Spa).
+// build; no overlay on other real tracks (Rio do Rastro, Spa).
 //   node tests/browser/seams.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
-const T = checker('Medvode: the asphalt to gravel seam');
+const T = checker('Harju: the asphalt to gravel seam');
 const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase', weather: 'dry', mode: 'tt' }, { width: 360, height: 640 });
-  await startTrack(page, 'medvode');
+  await startTrack(page, 'harju');
   const fp = () => page.evaluate(() => {   // the overlay as built: its meshes, a hash of its vertex data and masks, the masks' rows by the seam, its reach round each def.surf boundary
     const Tr = window.__game.race.track, def = Tr.def, ms = []; Render.world.root.traverse(o => { if (o.name === 'roadSeams') ms.push(o); });
     const out = { n: ms.length }; if (ms.length !== 1) return out;
@@ -32,7 +32,7 @@ try {
   });
   const a = await fp();
   console.log(JSON.stringify(a));
-  T.check('Medvode: one overlay mesh (roadSeams), one material, no groups, no shadow cast', a.n === 1 && a.mesh && a.oneMat && a.groups === 0 && !a.cast, JSON.stringify({ n: a.n, groups: a.groups }));
+  T.check('Harju: one overlay mesh (roadSeams), one material, no groups, no shadow cast', a.n === 1 && a.mesh && a.oneMat && a.groups === 0 && !a.cast, JSON.stringify({ n: a.n, groups: a.groups }));
   T.check('a seam at each def.surf boundary (2), the overlay 2 x 22 rows x 8 quads', a.cuts === 2 && a.verts === 2 * 22 * 8 * 6, `${a.cuts} seams, ${a.verts} vertices`);
   for (const b of a.bounds || []) T.check(`def.surf boundary ${b.d} m: a seam there and the overlay across the whole road (centre and both edges within 1 m)`, b.cut <= 2 && b.c < 1 && b.l < 1 && b.r < 1,
     `seam ${b.cut.toFixed(2)} m away; nearest vertex: centre ${b.c.toFixed(2)}, left ${b.l.toFixed(2)}, right ${b.r.toFixed(2)} m`);
@@ -54,7 +54,7 @@ try {
   const b = await page.evaluate(() => { Render.buildWorld(window.__game.race.track, 1, 2); return true; }).then(fp);
   T.check('the same on a second build (vertices and mask)', b.n === 1 && b.hash === a.hash, `${a.hash} / ${b.hash}`);
 
-  for (const id of ['vrsic', 'spa']) {
+  for (const id of ['rastro', 'spa']) {
     await startTrack(page, id);
     const n = await page.evaluate(() => { let n = 0; Render.world.root.traverse(o => { if (o.name === 'roadSeams') n++; }); return n; });
     T.check(`no seam overlay on ${id}`, n === 0, `${n}`);

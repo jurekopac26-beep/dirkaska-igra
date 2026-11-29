@@ -17,7 +17,7 @@ const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', sound: 1 }, { width: 844, height: 390 });
   // 1. the crowds of every circuit's world (not an open road: its fans have their own sound)
-  const pts = await page.evaluate(() => ['silkeborg', 'sakhir', 'spa', 'rbring', 'montreal', 'pikes', 'zandvoort'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (the frozen Jezero Ring, Gozd, Suzuka and Monaco as if deleted: O-28-56)
+  const pts = await page.evaluate(() => ['bathurst', 'sakhir', 'spa', 'rbring', 'montreal', 'pikes', 'zandvoort'].map(id => { const W = Render.buildWorld(new Core.Track(Core.TRACKS.find(d => d.id === id)), 1); return [id, W.crowdPts ? W.crowdPts.length / 3 : 0]; }));   // (the frozen Jezero Ring, Gozd, Suzuka and Monaco as if deleted: O-28-56)
   T.check('every circuit\'s world: where its crowds are (dozens of places), none on an open road', pts.every(([id, n]) => id === 'pikes' ? n === 0 : n >= 30), pts.map(p => p.join(' ')).join(', '));
 
   // 2. a race on Los Caracoles with the sound on: the tunnel's ring inside its galleries only (dyn.tunnel's ranges); then a race at Zandvoort:
@@ -32,13 +32,13 @@ try {
   if (!ready) T.check('sound running in this browser (skipped: no audio here)', true, 'AudioContext not running');
   else {
     // a few seconds on (the sound's own frames: two drawn, then paused where the car is, and the sound given a moment to settle); finer
-    // steps near the tunnel, on until past it (a slow software-drawn frame can take a good part of a second)
+    // steps near the tunnel, on until past it (a slow software-drawn frame can take a good part of a second; the galleries ~6.9 km on: up to 110 steps)
     const step = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause(); g.sim(t, true); g.resume();
       requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const P = g.race.player, tn = Render.world.dyn.tunnel;
         const rg = tn.ranges || [[tn.s0, tn.s1]], s = P.q.s;
         res({ s, s0: tn.s0, s1: tn.s1, inT: rg.some(r => s > r[0] && s < r[1]), out: rg.every(r => s < r[0] - 10 || s > r[1] + 10), lv: Sfx.levels() }); }, 300); })); }), t);
     const samples = [];
-    for (let k = 0, x = null; k < 45 && !(x && x.s > x.s1 + 120); k++) samples.push(x = await step(x && x.s > x.s0 - 400 ? 1.5 : 3));
+    for (let k = 0, x = null; k < 110 && !(x && x.s > x.s1 + 120); k++) samples.push(x = await step(x && x.s > x.s0 - 400 ? 1.5 : 3));
     const inside = samples.filter(x => x.inT), outside = samples.filter(x => x.out);   // (its mouths: a few metres either way)
     T.check('the tunnel rings while the car is in it, and only then', inside.length >= 2 && inside.every(x => x.lv.tunnel > 0.5) && outside.every(x => x.lv.tunnel < 0.2), JSON.stringify(samples.map(x => [Math.round(x.s), +x.lv.tunnel.toFixed(2)])));
     await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); });
