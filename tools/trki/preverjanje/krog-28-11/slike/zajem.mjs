@@ -5,6 +5,7 @@
 //
 //   node zajem.mjs odstop  --root <drevo> --out <mapa> [--proga <id>] [--cv 1] [--rk 1500] [--avto 7] [--casi 1,2,3.5,6,12] [--pogoji igra|meritev]
 //   node zajem.mjs kolo    --root <drevo> --out <mapa> [--proga eljem] [--kmh 80] [--zamik 0.85] [--raz 15] [--casi -0.2,0.1,0.3,0.5,0.8,2] [--pogled 1920x888] [--pogoji igra|meritev]
+//   node zajem.mjs kup     --root <drevo> --out <mapa> --proga <id> [--vrsta isign] [--znak 0] [--kmh 6] [--raz 5] [--zamik 0] [--casi -0.5,0.2,0.6,1.2,2.5]
 //   node zajem.mjs sestavi --a <mapa> [--b <mapa>] --out <slika.jpg> --la "<naslov traku>" [--lb "..."] [--naslov "<podnaslov>"] [--casi ...] [--izrez x0,y0,x1,y1] [--kb 300]
 //
 // odstop: ista dirka kot v meritvi (korak-3/odstop.js: seme 7 za progo in dirko, seme dirke 9, korak K s semenom 1000 + K, igralčev avto vodi
@@ -126,6 +127,64 @@ async function kolo() {
   await shrani(res, o, arg);
 }
 
+// kup (krog 29. 11., fizika-5): avto se s hitrostjo hoje dotakne kupa ob progi (privzeto otočni znak na treh gumijastih podstavkih, --vrsta isign;
+//   --znak: kateri po vrsti na progi). Avto stoji --raz m pred kupom v smeri proge in --zamik m desno od njegove osi, pelje naravnost s --kmh, po
+//   dotiku zavira. Čas slik teče od koraka dotika; prvi prehod brez risanja poišče korak dotika, drugi riše. Številke: koliko so kosi kupa odleteli
+//   vstran in naprej (v smeri vožnje) od mesta, kjer je kup stal.
+async function kup() {
+  const proga = A.proga, o = await odpri(proga, 6);
+  const arg = { vrsta: A.vrsta || 'isign', znak: num('znak', 0), kmh: num('kmh', 6), raz: num('raz', 5), zamik: num('zamik', 0), casi: list('casi', '-0.5,0.2,0.6,1.2,2.5') };
+  const res = await o.page.evaluate(new Function('A', `return (async () => { ${ORODJA}
+    const g = window.__game; g.pause(); Render.resize();
+    if (Render.world && Render.world.landmarkLoad) await Render.world.landmarkLoad;
+    Core.setTest({ cv: 6 });
+    const def = g.race.track.def, v0 = A.kmh / 3.6, W = Render.world;
+    const postavi = () => {
+      Math.random = seeded(7);
+      const T = new Core.Track(def);
+      const r = new Core.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: Core.MODELS[4], assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs' });
+      r.start(); r.setProps(W.props, W.propFloor);   // (predmeti ob progi kot v igri: isti klic kot Render.attachRace)
+      const P = r.player, kupi = r.props.filter(b => b.kind === A.vrsta), b = kupi[A.znak];
+      if (!b) throw new Error('ni kupa ' + A.vrsta + ' št. ' + A.znak + ' (vseh ' + kupi.length + ')');
+      const i = b.qi, j = (i + 2) % T.N, h = Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]), hx = Math.cos(h), hz = Math.sin(h);
+      P.place(b.x - hx * A.raz - hz * A.zamik, b.z - hz * A.raz + hx * A.zamik, h); P.vx = hx * v0; P.vz = hz * v0; P.w = 0;
+      if (T.hasElev) P.y = P.py = b.y - b.K.h0;
+      return { T, r, P, b, kupov: kupi.length, hx, hz, x0: b.x, z0: b.z };
+    };
+    // korak: do dotika stalna hitrost (plin pod njo, rahla zavora nad njo: v prostem teku bi avto sam pospešil na ~8 km/h), po dotiku zavora do
+    //   ustavitve, nato ročna (zavora na mestu bi avto peljala vzvratno)
+    const korak = (S, K, hit) => { const P = S.P, gre = P.speed > 0.5;
+      Math.random = seeded(1000 + K);
+      P.inThr = !hit && P.speed < v0 ? 0.3 : 0; P.inBrk = hit ? (gre ? 0.5 : 0) : P.speed > v0 * 1.05 ? 0.1 : 0; P.inHand = hit && !gre ? 1 : 0; P.inSteer = 0; P.digitalSteer = false; S.r.step(DT); };
+    // kosi kupa glede na mesto, kjer je stal: naprej (smer vožnje), vstran, hitrost
+    const kosi = (S) => (S.b.parts || []).map(p => { const dx = p.x - S.x0, dz = p.z - S.z0;
+      return { vrsta: p.kind, naprej: dx * S.hx + dz * S.hz, stran: -dx * S.hz + dz * S.hx, v: Math.hypot(p.vx, p.vz), vStran: -p.vx * S.hz + p.vz * S.hx, vNaprej: p.vx * S.hx + p.vz * S.hz }; });
+    // 1. prehod brez risanja: korak dotika
+    let S = postavi(), hit1 = -1;
+    for (let K = 0; K < 2400 && hit1 < 0; K++) { korak(S, K, false); if (S.b.dead) hit1 = K; }
+    if (hit1 < 0) throw new Error('avto se kupa ne dotakne (kupov ' + S.kupov + ')');
+    // 2. prehod z risanjem
+    S = postavi(); const { r, P, b } = S;
+    const out = { prizor: 'kup', proga: def.id, vrsta: A.vrsta, kupov: S.kupov, avto: P.m.id, masaKupa: b.K.m, predmetov: r.props.length, frames: [] };
+    Render.attachRace(r); Render.resetCam(); for (let i = 0; i < 30; i++) draw(P, 0.1);
+    const want = A.casi.map(t => hit1 + Math.round(t * 120)), last = Math.max(...want);
+    let hitK = -1, stranMax = 0;
+    for (let K = 0; K <= last; K++) {
+      const vPrev = P.speed;
+      korak(S, K, hitK >= 0);
+      if (hitK < 0 && b.dead) { hitK = K; Object.assign(out, { vDotik: vPrev * 3.6, vAvtoPo: P.speed * 3.6, kosiObDotiku: kosi(S) }); }
+      const ks = hitK >= 0 ? kosi(S) : [], wi = want.indexOf(K);
+      for (const q of ks) stranMax = Math.max(stranMax, Math.abs(q.stran));
+      if (K % 4 === 3 || wi >= 0) draw(P, K % 4 === 3 ? 4 * DT : DT);
+      if (wi >= 0) out.frames.push({ t: A.casi[wi], src: grab(), vAvto: P.speed * 3.6, stran: ks.length ? Math.max(...ks.map(q => Math.abs(q.stran))) : 0, naprej: ks.length ? Math.max(...ks.map(q => q.naprej)) : 0,
+        vKos: ks.length ? Math.max(...ks.map(q => q.v)) : 0, miruje: ks.length > 0 && ks.every(q => q.v < 0.05),
+        kosi: ks.map(q => [q.vrsta, +q.naprej.toFixed(2), +q.stran.toFixed(2), +q.v.toFixed(2)]) });   // (kos: vrsta, m naprej, m vstran, m/s)
+    }
+    Object.assign(out, { zadetekK: hitK, zadetekK1: hit1, stranNajvec: stranMax, kosiNaKoncu: kosi(S), skodaAvta: P.dmg });
+    return out; })()`), arg);
+  await shrani(res, o, arg);
+}
+
 function shrani(res, o, arg) {
   const out = path.resolve(A.out), frames = res.frames; fs.mkdirSync(out, { recursive: true });
   for (const f of frames) { fs.writeFileSync(path.join(out, 't' + f.t.toFixed(2) + '.png'), Buffer.from(f.src.split(',')[1], 'base64')); delete f.src; }
@@ -144,7 +203,9 @@ const OPIS = {
       + (f.rob > 0 ? 'ob cesti, ' + dec(f.rob, 1) + ' m od roba asfalta' : 'na cesti, ' + dec(-f.rob, 1) + ' m do roba asfalta') + (f.stoji ? '' : ' · ' + Math.round(f.v * 3.6) + ' km/h') + ' · ' + Math.round(f.raz) + ' m od igralčevega avta' },
   kolo: { cas: (f) => cas(f.t) + (f.t < 0 ? ' pred zadetkom' : ' po zadetku'),
     opis: (f) => f.t < 0 ? 'avto ' + Math.round(f.vAvto) + ' km/h, kolesar ' + Math.round(f.vKolo * 3.6) + ' km/h'
-      : f.miruje ? 'kolo obleži · zasukalo se je za ' + Math.round(Math.abs(f.zasuk)) + '°' : 'kolo zasukano za ' + Math.round(Math.abs(f.zasuk)) + '° · vrti se ' + dec(Math.abs(f.w) / (2 * Math.PI), 1) + ' obrata na sekundo' }
+      : f.miruje ? 'kolo obleži · zasukalo se je za ' + Math.round(Math.abs(f.zasuk)) + '°' : 'kolo zasukano za ' + Math.round(Math.abs(f.zasuk)) + '° · vrti se ' + dec(Math.abs(f.w) / (2 * Math.PI), 1) + ' obrata na sekundo' },
+  kup: { cas: (f) => cas(f.t) + (f.t < 0 ? ' pred dotikom' : ' po dotiku'),
+    opis: (f) => f.t < 0 ? 'avto ' + dec(f.vAvto, 1) + ' km/h' : 'kosi znaka do ' + dec(f.stran, 1) + ' m vstran' + (f.miruje ? ' · obležijo' : ' · najhitrejši ' + dec(f.vKos, 1) + ' m/s') }
 };
 
 async function sestavi() {
@@ -170,5 +231,6 @@ async function sestavi() {
 
 if (KAJ === 'odstop') await odstop();
 else if (KAJ === 'kolo') await kolo();
+else if (KAJ === 'kup') await kup();
 else if (KAJ === 'sestavi') await sestavi();
-else { console.error('prizor: odstop | kolo | sestavi'); process.exit(2); }
+else { console.error('prizor: odstop | kolo | kup | sestavi'); process.exit(2); }
