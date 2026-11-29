@@ -5389,104 +5389,6 @@
    "repairs": 0
   }
  },
- "piggspeak/race/cs": {
-  "digest": "a87953ff225c0acec1550eee",
-  "lead": 1875.7,
-  "car0": [
-   1638.28,
-   -662.85
-  ],
-  "cover": {
-   "dmg": 0,
-   "loose": 0,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "piggspeak/demo/cs": {
-  "digest": "6c37ef2ef98b6cb45497be3f",
-  "lead": 2029.9,
-  "car0": [
-   1846.53,
-   -525.55
-  ],
-  "cover": {
-   "dmg": 0,
-   "loose": 0,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "piggspeak/upg/cs": {
-  "digest": "b660959352d591d6e386e811",
-  "lead": 2015.2,
-  "car0": [
-   1811.6,
-   -566.39
-  ],
-  "cover": {
-   "dmg": 0,
-   "loose": 0,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "piggspeak/crash/cs": {
-  "digest": "b4f63ae86cf98a8bd402672a",
-  "lead": 1869.4,
-  "car0": [
-   1638.73,
-   -662.45
-  ],
-  "cover": {
-   "dmg": 0.32,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "piggspeak/formula/cs": {
-  "digest": "086950200f573efe76e8412b",
-  "lead": 1905.9,
-  "car0": [
-   1646.59,
-   -655.79
-  ],
-  "cover": {
-   "dmg": 0.3,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "piggspeak/lm/cs": {
-  "digest": "e54b14fa3c6f0adf76a28d71",
-  "lead": 1863.4,
-  "car0": [
-   1614.12,
-   -682.69
-  ],
-  "cover": {
-   "dmg": 0.39,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "piggspeak/car/cs": {
-  "digest": "645368d939abe107ce449e1a",
-  "lead": 1847.3,
-  "car0": [
-   1559.93,
-   -712.92
-  ],
-  "cover": {
-   "dmg": 0.44,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
  "portobelo/race/cs": {
   "digest": "18694bab3cc7c1a98f8ee1eb",
   "lead": 2450.4,
@@ -7540,6 +7442,104 @@
   ],
   "cover": {
    "dmg": 0.29,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "piggspeak/race/cs": {
+  "digest": "a87953ff225c0acec1550eee",
+  "lead": 1875.7,
+  "car0": [
+   1638.28,
+   -662.85
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "piggspeak/demo/cs": {
+  "digest": "6c37ef2ef98b6cb45497be3f",
+  "lead": 2029.9,
+  "car0": [
+   1846.53,
+   -525.55
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "piggspeak/upg/cs": {
+  "digest": "b660959352d591d6e386e811",
+  "lead": 2015.2,
+  "car0": [
+   1811.6,
+   -566.39
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "piggspeak/crash/cs": {
+  "digest": "b4f63ae86cf98a8bd402672a",
+  "lead": 1869.4,
+  "car0": [
+   1638.73,
+   -662.45
+  ],
+  "cover": {
+   "dmg": 0.32,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "piggspeak/formula/cs": {
+  "digest": "086950200f573efe76e8412b",
+  "lead": 1905.9,
+  "car0": [
+   1646.59,
+   -655.79
+  ],
+  "cover": {
+   "dmg": 0.3,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "piggspeak/lm/cs": {
+  "digest": "e54b14fa3c6f0adf76a28d71",
+  "lead": 1863.4,
+  "car0": [
+   1614.12,
+   -682.69
+  ],
+  "cover": {
+   "dmg": 0.39,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "piggspeak/car/cs": {
+  "digest": "645368d939abe107ce449e1a",
+  "lead": 1847.3,
+  "car0": [
+   1559.93,
+   -712.92
+  ],
+  "cover": {
+   "dmg": 0.44,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
