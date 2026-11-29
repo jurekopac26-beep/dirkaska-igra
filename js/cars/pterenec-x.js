@@ -38,6 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   X.wiperFront.y = r3(hd + 0.02);
   def.parts.over.hood.y = r3(hd - 0.05);
   def.parts.over.bumperF.y = 0.52; def.parts.over.bumperR.y = 0.5;
+  def.parts.over.trunk.y = 1.08;   // (the tailgate with its spare: the lost piece lies where its range is)
   look.budget = { outer: 1650, inner: 1150 };   // (a car's 1400 / 800: the bars, boards and the cabin; still a light traffic car)
   look.build = function (K) {
     const P = K.paint, BL = K.black, G = K.GLASS, CH = K.chrome, DK = [0.09, 0.09, 0.1], CLAD = [0.13, 0.135, 0.14], LINE = K.shade(P, 0.42);
