@@ -70,5 +70,5 @@ izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo
   11 ocelot `session_01UuPU9EEu1FZ5YgZqtMWiQq`, 12 lenivec `session_01UuPU9DkjbDaZwP9AidaWvG`.
   Seje poganjajo samo hitre teste (promet, browser promet, kit, stamp), ne celotnega `test:related`.
 - Predaja osnove: zeleno promet 11/11, traffic 26/26, fleet, kit, browser promet 3/3, stamp. `npm run test:related` na `osnova` je
-  ob predaji tekel (65/97 zelenih do `world2`). Naslednja seja osnove: poženi `npm run test:related` na `promet-ja/osnova`; kar je
+  ustavila časovna omejitev 2 h (71/97 zelenih, nobena prava napaka; `startcam` prekinjen, ostalih 25 ni teklo). Naslednja seja osnove: poženi `npm run test:related` na `promet-ja/osnova`; kar je
   rdeče, popravi na `osnova` (push na `osnova` in `zbirna`) in sejam vozil sporoči `git merge origin/promet-ja/osnova`.
