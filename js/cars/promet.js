@@ -196,7 +196,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // its own: chrome bumper blades round the corners with overriders, the chrome grille between the lamps, the indicators under them,
       // the creases on the bonnet, the fuel cap, the reversing lamps, the chrome over the plate; inside the dials and the thin wheel
       x: (K, c) => {
-        const { s, N, T, w, ybE, hlY, hlZ, tlY, tlZ, xCowl, XA, P, CH, BL, DC } = c, RUB = [0.1, 0.1, 0.11], IN = { inner: true };
+        const { s, N, T, w, ybE, hlY, hlZ, tlY, tlZ, xCowl, XA, P, CH, BL, DC } = c, RUB = [0.1, 0.1, 0.11], IN = { inner: true, part: 'body' };
         const blade = (x, sx, part, ov) => K.part(part, () => { const y = ybE + 0.03, xe = x - sx * 0.15;
           K.box(x, y - 0.035, 0, 0.05, 0.07, 1.26, 0, CH); K.rect(x + sx * 0.026, y, 0, 1.22, 0.02, RUB, { dir: sx > 0 ? 'x' : '-x' });
           for (const sd of [-1, 1]) { K.bar([x, y, sd * 0.62], [xe, y, sd * (w - 0.03)], 0.032, CH, { n: 6 });
