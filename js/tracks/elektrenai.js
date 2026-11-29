@@ -17,6 +17,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Elektrenai',
     zivali: { a: ['roe', 'moose', 'boar', 'fox'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },   // (the forest's roe deer, elk, wild boar; hunting stands and log piles by the forest roads)
     id: 'elektrenai', name: 'Elektrėnai, Litva', theme: 'elektrenai', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~125 m of gravel road past the line, two rows a side
     halfWidth: 4.5,
     desc: "Makadamske gozdne ceste severovzhodno od Elektrėnajev v Litvi: iz zaselka Mazūranka med bori, brezami in smrekami po ravnem morenskem svetu, skozi tri lasnice, mimo počivališča Bebrynė in čez potoka Vuolasta in V-2, po pesku in prahu do križišča v gozdu. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
     en: { name: 'Elektrėnai, Lithuania', desc: "The gravel forest roads north-east of Elektrėnai in Lithuania: from the hamlet of Mazūranka among the pines, birches and spruces across the flat moraine country, through three hairpins, past the picnic site at Bebrynė and over the Vuolasta and V-2 streams, on sand and dust to a junction deep in the forest. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the forest' },

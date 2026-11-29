@@ -81,6 +81,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Elektrenai',
     zivali: { a: ['roe', 'moose', 'boar', 'fox'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },   // (the forest's roe deer, elk, wild boar; hunting stands and log piles by the forest roads)
     id: 'elektrenai', name: 'Elektrėnai, Litva', theme: 'elektrenai', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
+    maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~125 m of gravel road past the line, two rows a side
     halfWidth: 4.5,
     desc: %(desc)s,
     en: { name: 'Elektrėnai, Lithuania', desc: %(desc_en)s, escTo: 'To the forest' },
