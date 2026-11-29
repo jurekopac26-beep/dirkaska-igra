@@ -2199,6 +2199,56 @@
   "nan": false,
   "digest": "3b4c9e867275ea6b505f3750"
  },
+ "maputo/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 170,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "a79ed1478b116d645aedbf9c"
+ },
+ "maputo/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 199,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d2f9aa6975d2b858d7fe3b6a"
+ },
+ "maputo/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 143.83,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "67ef8302a96385f68e3026c6"
+ },
+ "maputo/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 144.98,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f22e8176a3b4cb1be48c961a"
+ },
+ "maputo/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 171.99,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "83ef9c4e3937b3b9b48855d1"
+ },
  "sakhir/cs": {
   "finished": 13,
   "cars": 13,

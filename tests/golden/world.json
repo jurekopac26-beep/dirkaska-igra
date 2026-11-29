@@ -2002,5 +2002,42 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "maputo": {
+  "meshes": 620,
+  "verts": 618588,
+  "instances": 4615,
+  "props": 43,
+  "crowd": 17,
+  "world": "9bd6edd5",
+  "propsHash": "acd0f018",
+  "floor": "6a237f43/7364",
+  "groups": {
+   "-:MeshLambertMaterial": "a174884c",
+   "-:MeshBasicMaterial": "e3ad590b",
+   "maputo coast road:MeshLambertMaterial": "1086e112",
+   "maputo kart track:MeshLambertMaterial": "d1be49e0",
+   "maputo service roads:MeshLambertMaterial": "b9a28031",
+   "maputo paved streets:MeshLambertMaterial": "2fc6bee3",
+   "maputo sandy streets:MeshLambertMaterial": "8625c348",
+   "maputo bay:MeshPhongMaterial": "b8406b7c",
+   "-:MeshPhongMaterial": "62632add",
+   "rsFar:MeshBasicMaterial": "267aac30",
+   "crowd:MeshLambertMaterial": "66fc2ded",
+   "jet smoke:MeshBasicMaterial": "684b759b",
+   "flags:MeshLambertMaterial": "3de58ddb",
+   "ao:MeshBasicMaterial": "8caeaa74",
+   "roadwear:MeshLambertMaterial": "7daf6210",
+   "worn:MeshLambertMaterial": "38c2a57d",
+   "brakeBoards:MeshLambertMaterial": "fc2b98ba",
+   "life:MeshLambertMaterial": "16d8797b",
+   "lifeShadow:MeshBasicMaterial": "15e08c7a",
+   "life:MeshBasicMaterial": "e68d33ec",
+   "people:MeshLambertMaterial": "ce340d8b",
+   "umbrellas:MeshLambertMaterial": "80253bfd",
+   "standSteps:MeshLambertMaterial": "eec6cb53",
+   "zaslon-okvir:MeshLambertMaterial": "a857ca65",
+   "zaslon-slika:MeshBasicMaterial": "c669b65f"
+  }
  }
 }
