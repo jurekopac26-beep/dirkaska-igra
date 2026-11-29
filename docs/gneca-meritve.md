@@ -75,6 +75,23 @@ Pripravi Opus, Fable po resetu v nedeljo, 29. 11., ob 10.05 pregleda in dopolni.
 - **Za Trke (samo Fable, ni v tem PR):** iskanje parov z razvrščanjem (`Race._pairs`) že od 9 avtov namesto zanke čez vse pare (`js/core.js` `if (cars.length <= BIG_FIELD)` v `Race._step`). Poskus: istih 9 dirk enakih do bita, 16 avtov `pair` 0,034 → 0,010 ms, `_pairs` +0,005 (~6 % koraka). Ker je to koda trkov, jo prepustim seji Trki.
 - **Ni enako do bita, zato ne zdaj:** `BIG_FIELD` 16 → 8 za vodenje (spremeni prehitevanje), predpomnilnik `get speed` (koda igralčevega avta), enostavnejši model in omejitev korakov (kartici #1180 `gneca-1180-zgradba`, `gneca-1180-koraki` čakata odločitev).
 
+## Pregled 29. 11. (O-28-22, O-28-28)
+
+- **Okno zavetrja potrjeno, brez popravka.** `q.s` je vedno v [0, dolžina], okno z rezervo 0,5 m zajame iste avte tudi čez ciljno črto, `f` je največji od istih vrednosti. Preverjeno: 15 dirk po 40 s (Spa, Jezero, Monaco × 8, 9, 12, 16, 24 avtov), zgoščena vsa številska polja vseh avtov na vsak 6. korak: pred popravkom in po njem enako do bita. Kontrola v `tests/gneca.test.js` zdaj zahteva tudi pogled čez ciljno črto (`over > 0`; izmerjeno 8 od 78 zavetrij).
+- **Meritev** (`tools/gneca-tekmeci.js --profil=0`, 30 s, najboljša od 3, ms na korak; pred = #1192, po = okno zavetrja). Šum med ponovitvami je ~5 %, zato je prihranek na meji merljivega.
+
+| Proga | 1 avto | 8 | 16 | 24 |
+|---|---|---|---|---|
+| Spa pred / po | 0,025 / 0,025 | 0,178 / 0,176 | 0,285 / 0,284 | 0,321 / 0,294 |
+| Jezero pred / po | 0,015 / 0,015 | 0,148 / 0,143 | 0,192 / 0,175 | 0,285 / 0,272 |
+| Monaco pred / po | 0,015 / 0,016 | 0,138 / 0,139 | 0,204 / 0,195 | 0,256 / 0,252 |
+
+- **Zakaj ni novih popravkov v kodi.** Pri 16 avtih na Spa (profil): korak avta (`Car.step` + `stepCS`) ~37 %, trki s pari in zidom ~20 %, vodenje ~14 %, `Track.query` ~8 %. Korak avta ima v delu partyslo seja »Stanje teka in guzve« (#1180), pari in zid so Trki #608.
+  - **Vodenje:** iskanje nevarnosti in branilca teče na avto samo vsakih 0,12–0,2 s, zato okno pri 9–16 avtih ne prihrani merljivega. Poskus z oknom pri iskanju nevarnosti od 9 avtov: 9 dirk po 40 s enakih do bita, a okno računa razmik avtov za krog narazen z drugim zaokroževanjem (`o.dist − (c.dist + j·L)` namesto `gap − L·round(gap / L)`), zato v dolgi dirki enakost ni zajamčena; ni v kodi. Del na vsak korak (zasledovanje črte, ciljna hitrost) je raven: nobena vrstica nad 0,003 ms od ~0,06 ms.
+  - **`Track.query`:** 162 klicev na korak pri 16 avtih (~10 na avto): ~49 % iz `stepCS` (kolesa), ~39 % iz `wallCollide`, ~10 % iz `Race._step`. Sama funkcija je že hitra (pot brez ovijanja iz #1180); prihranek je v številu klicev, ti pa so v zasedenih delih. Preskok ponovnega iskanja ob nespremenjenem položaju ni enak do bita (drugo okno 21 vzorcev okoli novega namiga).
+  - **Vrstni red** (`cars.slice().sort` na korak do 16 avtov) in `_duels`: skupaj ~1 % koraka, pod šumom.
+- **Kje je prihranek:** `stepCS` za tekmece (točka 3 zgoraj, ni enako do bita, čaka odločitev in sejo #1180) in `_pairs` od 9 avtov (~6 % koraka, enako do bita, Trki #608).
+
 ## Za sejo, ki prevzame
 
 - Začni z `node tools/gneca-tekmeci.js --proga=spa --avtov=16 --sek=20` in `node tools/gneca-slicica.mjs --proga=spa --tekmeci=15 --mesto=0 --sek=15` (nekaj minut). Ta dva števca primerjaj pred popravkom in po njem. Node in brskalnika ne poganjaj hkrati.

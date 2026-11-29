@@ -44,19 +44,19 @@ function measure(cars) {
 function towSame() {
   const r = new C.Race(T, { numAI: 11, playerModel: C.MODELS[0], playerUpg: { motor: 0, gume: 0, zavore: 0, aero: 0 }, assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs', laps: 3,
     fuel: false, rain: 0, tyres: !!d.pit, compounds: true, flags: true, chars: true, slip: true, faults: true, radio: true, champ: true });
-  r.start(); const P = r.cars.find(c => c.isPlayer), orig = Math.random, tw = C.LOD.tw; let diff = 0, some = 0, n = 0;
+  r.start(); const P = r.cars.find(c => c.isPlayer), orig = Math.random, tw = C.LOD.tw; let diff = 0, some = 0, n = 0, over = 0;
   try {
     for (let k = 1; k <= Math.round(4 / DT); k++) {
       Math.random = seeded(1000 + k); C.aiControl(P, r, DT); r.step(DT);
       if (k % 12) continue;
       C.LOD.tw = 1e9; r._tow(); const a = r.cars.map(c => c.tow); C.LOD.tw = tw; r._tow(); n++;
-      r.cars.forEach((c, i) => { if (!Object.is(c.tow, a[i])) diff++; if (a[i] > 0) some++; });
+      r.cars.forEach((c, i) => { if (!Object.is(c.tow, a[i])) diff++; if (a[i] > 0) { some++; if (!r.cars.some(o => o !== c && o.q.s > c.q.s)) over++; } });   // (over: a tow with no car ahead before the line, so from one past it)
     }
   } finally { Math.random = orig; C.LOD.tw = tw; }
-  return { diff, some, n };
+  return { diff, some, n, over };
 }
 const tw = towSame();
-check('Race._tow along the window (LOD.tw) the same to the bit as over the whole field (12 cars, 40 looks)', tw.diff === 0 && tw.some > 20 && tw.n === 40, JSON.stringify(tw));
+check('Race._tow along the window (LOD.tw) the same to the bit as over the whole field (12 cars, 40 looks)', tw.diff === 0 && tw.some > 20 && tw.n === 40 && tw.over > 0, JSON.stringify(tw));
 
 const one = measure(1), eight = measure(8), field = measure(24);
 const line = `1 car ${one.ms.toFixed(3)} ms, 8 cars ${eight.ms.toFixed(3)}, 24 cars ${field.ms.toFixed(3)} (median of a step, node)`;
