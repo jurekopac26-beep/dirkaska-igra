@@ -2,7 +2,7 @@
    - veter: od Gletscha (2045 m) do sedla (2416 m na cesti, def.alt) vse močnejši; na sedlu, kjer se zrak stisne med Furkastockom in
      Galenstockom, še piš (ozek pas šuma, ki poje s sunki); v ključih pod hotelom ga pobočje deloma zastre
    - talnica Ronskega ledenika: šum vode s ledeniškega jezera in potoka pod jezikom (kraj iz tools/furka-ledenik.py: najbližji led
-     ~380 m od hotela, jezero ~440 m), na strani, kjer je ledenik, po kameri
+     ~380 m od hotela, jezero ~440 m), na strani, kjer je ledenik, po kameri; ob startu potok Muttbach (OpenStreetMap), tišje in bliže
    - svizci: redki opozorilni žvižgi na pašnikih nad 2100 m, podnevi (svizec je v Alpah nad gozdno mejo pogost; kraj ni iz vira: predpostavka)
    Splošni veter iz js/sfx-okolje.js za to progo utihne (SfxFurka.owns), da se ne podvaja. Fizika in drugi zvoki se ne spreminjajo. */
 (function () {
@@ -46,6 +46,16 @@
     o.start(at); o.stop(at + 0.22);
   }
 
+  function mutt(x, z) {   // (najbližja točka potoka Muttbach: js/world-furka-muttbach.js, OpenStreetMap)
+    const P = (window.World && World.api && World.api.furkaMuttbach) || null, r = { x: 0, z: 0, d: Infinity };
+    if (!P) return r;
+    for (let j = 0; j + 3 < P.length; j += 2) {
+      const ax = P[j], az = P[j + 1], ex = P[j + 2] - ax, ez = P[j + 3] - az, L = ex * ex + ez * ez || 1, t = clamp(((x - ax) * ex + (z - az) * ez) / L, 0, 1);
+      const qx = ax + ex * t, qz = az + ez * t, d = Math.hypot(qx - x, qz - z); if (d < r.d) { r.d = d; r.x = qx; r.z = qz; }
+    }
+    return r;
+  }
+
   function owns(def) { return !!(def && def.id === ID); }
 
   function step(ctx, bus, race, player, cam, live) {
@@ -68,8 +78,10 @@
     set(S.lp.frequency, 260 + 380 * g + 200 * lift, 0.2);
     set(S.pg.gain, 0.05 * saddle * g * g, 0.15); set(S.bp.frequency, 780 + 520 * g + 40 * Math.sin(now * 1.7), 0.15);
     // talnica: po razdalji od kamere (ali avta) do iztoka; stran po kameri
-    const lx = cam ? cam.position.x : player.x, lz = cam ? cam.position.z : player.z, dx = MELT.x - lx, dz = MELT.z - lz, d = Math.hypot(dx, dz);
-    const mv = Math.pow(1 - sstep(90, 520, d), 2);
+    const lx = cam ? cam.position.x : player.x, lz = cam ? cam.position.z : player.z;
+    let dx = MELT.x - lx, dz = MELT.z - lz, d = Math.hypot(dx, dz), mv = Math.pow(1 - sstep(90, 520, d), 2);
+    const mb = mutt(lx, lz), bv = 0.6 * Math.pow(1 - sstep(12, 110, mb.d), 2);   // (Muttbach: tišji, blizu; kar je glasneje, to se sliši)
+    if (bv > mv) { mv = bv; dx = mb.x - lx; dz = mb.z - lz; d = mb.d; }
     set(S.mg.gain, 0.16 * mv, 0.3);
     set(S.m1.frequency, 480 + 90 * Math.sin(now * 0.9), 0.2); set(S.m2.frequency, 2100 + 400 * Math.sin(now * 2.3 + 1), 0.1);
     if (S.mp && cam) { const e = cam.matrixWorld.elements; set(S.mp.pan, clamp((dx * e[0] + dz * e[2]) / Math.max(d, 1) * 1.3, -0.85, 0.85), 0.15); }
