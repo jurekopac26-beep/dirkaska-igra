@@ -187,13 +187,13 @@ try {
   T.check('glass / mirrors / roof: no page errors', !gl.errors.length, gl.errors.slice(0, 3).join(' | '));
 
   // 6. one of the 11, and switching off during a race
-  const lg = await run({ xBody: 1, xGlass: 1, xPaint: 0, carDet: 'normal', carId: 'rally' }, (hs) => {
+  const lg = await run({ xBody: 1, xGlass: 1, xPaint: 0, carDet: 'normal', carId: 'kaze' }, (hs) => {
     const hit = eval(hs), P = window.__game.race.player, me = () => Render.crashInfo().cars.find(q => q.player), out = {};
     out.kit = !!P.m.kit; out.xd = me().xd; for (const h of [[0.12, 1, -0.9], [0.12, 1, -0.8], [0.1, 0.2, 1]]) hit(P, h);
     const a = Render.viewOf(P).body.geometry.attributes.position.array; let bad = 0; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) bad++; out.nan = bad; out.cl = me().cl.length;
     document.querySelector('[data-set="xBody"] button[data-v="0"]').click(); Render.frame(0.016, 1, P, 'chase', {});
     out.after = me(); return out; }, hitFn);
-  T.check('one of the 11 (the rally car): dense, dented the new way, no NaN', !lg.r.kit && lg.r.xd > 0 && lg.r.cl > 0 && lg.r.nan === 0, JSON.stringify({ kit: lg.r.kit, xd: lg.r.xd, cl: lg.r.cl, nan: lg.r.nan }));
+  T.check('one of the 11 (the Kaze RS; the rally car, the muscle car and the EV the table\'s since, 10): dense, dented the new way, no NaN', !lg.r.kit && lg.r.xd > 0 && lg.r.cl > 0 && lg.r.nan === 0, JSON.stringify({ kit: lg.r.kit, xd: lg.r.xd, cl: lg.r.cl, nan: lg.r.nan }));
   T.check('switched off during a race: the cars built again as before', !lg.r.after.xOn && !lg.r.after.xd, JSON.stringify({ xOn: lg.r.after.xOn, xd: lg.r.after.xd }));
   T.check('one of the 11: no page errors', !lg.errors.length, lg.errors.slice(0, 3).join(' | '));
 
@@ -314,7 +314,7 @@ try {
   // theirs too (the spoiler: a wing where the car has one); a crushed end caves the roof in, the harder the knock the deeper (the roof's
   // own top, what lies on it left out). A front bumper that carries an aero car's downforce (the Superkombi's: its splitter is no part of
   // its own) comes off as before, the core's rule (core.js maskHeld): the bonnet still neither hangs nor comes off
-  for (const id of ['kozorog', 'lev', 'medved', 'tiger', 'superkombi', 'sokol', 'tornado', 'gozdar', 'tur', 'gams', 'skorpijon', 'jelen', 'panter', 'levs', 'zmaj', 'jastreb', 'modras', 'sakal', 'ris', 'perun', 'kamen', 'orel']) {   // (perun: noQ, no quarter panes; not titan, cisterna: a cab-over truck's own table (a strong front knock: windscreen 70 %, door windows 50 %, its nose slower to 60 %), in XT_MIN for the roof (section 11); kamen: a truck's frame (dmgK 0.55), its knocks as hard for it (h / dmgK), no rear window, no quarter panes; orel: its crush footprint from x -0.1, where its cage leaves the roof room)
+  for (const id of ['kozorog', 'lev', 'medved', 'tiger', 'superkombi', 'sokol', 'tornado', 'gozdar', 'tur', 'gams', 'skorpijon', 'jelen', 'panter', 'levs', 'zmaj', 'jastreb', 'modras', 'sakal', 'ris', 'perun', 'kamen', 'orel', 'muscle', 'rally', 'ev']) {   // (perun: noQ, no quarter panes; not titan, cisterna: a cab-over truck's own table (a strong front knock: windscreen 70 %, door windows 50 %, its nose slower to 60 %), in XT_MIN for the roof (section 11); kamen: a truck's frame (dmgK 0.55), its knocks as hard for it (h / dmgK), no rear window, no quarter panes; orel: its crush footprint from x -0.1, where its cage leaves the roof room; muscle, rally, ev: three of the 11 drawn by their kit looks (oldKit), their side glass split at the look's bPillar: ev none, noQ; rally: no rear window (a panel), not in XT_MIN: a light rear knock breaks nothing)
     const ct = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1, carDet: 'normal', carId: id }, (hs) => {
       const g = window.__game, R = g.race, P = R.player, out = {}, me = () => Render.crashInfo().cars.find(q => q.player), hit0 = eval(hs), kd = P.m.dmgK || 1, hit = (Q, h) => hit0(Q, [h[0] / kd, h[1], h[2]]);   // (a truck's frame, dmgK: as hard a knock for it)
       for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
@@ -332,9 +332,9 @@ try {
         for (const w of [0, 0.3, -0.3, 0.15, -0.15, 0]) { hit(P, [0.1, 1, w]); settle(); const x = me(); out.n6.push({ dmg: +P.dmg.toFixed(3), end: endMax(), ajar: x.xt.ajar, dead: x.xt.dead, torn: x.torn }); } }
       const a = Render.viewOf(P).body.geometry.attributes.position.array; let bad = 0; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) bad++; out.nan = bad;
       return out; }, hitFn);
-    const C = ct.r, rf = [C.bl, C.bm, C.bs].map(q => q.roof.mean), noQ = ['gozdar', 'perun', 'kamen'].includes(id), noR = ['kamen'].includes(id);   // (noQ: no quarter panes; gozdar: its door window ends at the B-pillar; noR: no rear window, the cab's rear wall behind the box: rear light the nearer door window 50 %, xtMin)
-    T.check(`${id}: the table (front strong: windscreen 100 %, door windows 75 %${noQ ? ', no rear side windows' : ''}; rear light: only the rear window 50 %${noR ? ', without one a door window' : ''})` + (C.wing ? '; rear medium: its wing hangs from 70 %, under it it stays on (the user\'s 2B, a wing for downforce too)' : ''),
-      eq(C.fs.panes, noQ ? { W: 1, DL: 0.75, DR: 0.75 } : { W: 1, DL: 0.75, DR: 0.75, QL: 0.5, QR: 0.5 }) && (!noQ || !('QL' in C.fs.panes || 'QR' in C.fs.panes)) && (noR ? ['DL', 'DR'].some(k => eq(C.bl.panes, { [k]: 0.5 })) : eq(C.bl.panes, { R: 0.5 })) && (!C.wing || (C.bm7.ajar.includes('wing') && !C.bm.ajar.includes('wing') && !C.bm.dead.includes('wing'))), JSON.stringify({ fs: C.fs.panes, bl: C.bl.panes, bm: C.bm.ajar, bm7: C.bm7.ajar }));
+    const C = ct.r, rf = [C.bl, C.bm, C.bs].map(q => q.roof.mean), noQ = ['gozdar', 'perun', 'kamen', 'ev'].includes(id), noR = ['kamen'].includes(id), noRw = ['rally'].includes(id);   // (noQ: no quarter panes; gozdar: its door window ends at the B-pillar; noR: no rear window, the cab's rear wall behind the box: rear light the nearer door window 50 %, xtMin; noRw: no rear window and not in XT_MIN: rear light nothing)
+    T.check(`${id}: the table (front strong: windscreen 100 %, door windows 75 %${noQ ? ', no rear side windows' : ''}; rear light: only the rear window 50 %${noR ? ', without one a door window' : noRw ? ', without one nothing' : ''})` + (C.wing ? '; rear medium: its wing hangs from 70 %, under it it stays on (the user\'s 2B, a wing for downforce too)' : ''),
+      eq(C.fs.panes, noQ ? { W: 1, DL: 0.75, DR: 0.75 } : { W: 1, DL: 0.75, DR: 0.75, QL: 0.5, QR: 0.5 }) && (!noQ || !('QL' in C.fs.panes || 'QR' in C.fs.panes)) && (noR ? ['DL', 'DR'].some(k => eq(C.bl.panes, { [k]: 0.5 })) : noRw ? eq(C.bl.panes || {}, {}) : eq(C.bl.panes, { R: 0.5 })) && (!C.wing || (C.bm7.ajar.includes('wing') && !C.bm.ajar.includes('wing') && !C.bm.dead.includes('wing'))), JSON.stringify({ fs: C.fs.panes, bl: C.bl.panes, bm: C.bm.ajar, bm7: C.bm7.ajar }));
     T.check(`${id}: the first knock on the front breaks its nearer head lamp, on the rear its nearer rear lamp (the user's 1B)`, C.fl.lamps[1] && !C.fl.lamps[0] && C.rl.lamps[2] && !C.rl.lamps[3], JSON.stringify({ front: C.fl.lamps, rear: C.rl.lamps }));
     const face = C.dfF ? /^hood$/ : /^(bumperF|hood)$/;
     T.check(`${id}: the nose knocked again and again to ~60 %: its end no deeper than 0.3 m, the bumper and the bonnet neither hang nor off, the bonnet not torn (the user's 2B, 3B)` + (C.dfF ? '; its bumper carries downforce: off as before' : ''),

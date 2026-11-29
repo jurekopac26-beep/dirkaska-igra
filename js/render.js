@@ -821,6 +821,8 @@ const Render = (function () {
        wz             the wheels' centres this far in from the half width (default wheels.w / 2 + 0.01: the tyre's face 1 cm inside the side)
        door           [x0, x1] the doors' front and rear edges, either order (default: the windscreen's base, or just behind the front arch,
                       and 1.15 back)
+       bPillar        the B-pillar's x (look units): a body without door parts (the older models' looks) breaks its side glass as the door
+                      window ahead of it and the quarter window behind it (xtPanes); none: its whole side window the door's
        bumpF, bumpR   the bumper regions' depth from the nose / tail (default 30 % of the overhang past the arch, 0.06..0.2)
        bumpY          [front, rear] the bumpers' tops (default 45 % of the way from yb to ybelt at the nose / tail): the loft's end caps split
                       there (below: the bumper; above: the body at the nose, a hatchback's tailgate (trunk) or the body at the tail)
@@ -1230,7 +1232,8 @@ const Render = (function () {
       crush: b.crush || (b.secs == null ? { x0: 0, x1: 0, z: 0 } : { x0: (gr.length ? gr[0].x : rS[0].x) * (M.len / len), x1: gfx * (M.len / len) + 0.25, z: Math.max(...S.map(q => q.wt)) * (M.wid / wid) }) };   // (metres: the roof's footprint, between the rear glass and the windscreen; no loft: none)
     if (!(out.crush && [out.crush.x0, out.crush.x1, out.crush.z].every(Number.isFinite))) kitFail('body.crush: { x0, x1, z } (metres)');
     if (b.crush && (b.crush.x0 > b.crush.x1 || b.crush.z < 0)) kitFail('body.crush: { x0 (its rear end) <= x1 (its front end), z >= 0 } (metres; { x0: 0, x1: 0, z: 0 }: nothing crushes)');
-    for (const k of ['decalX', 'decalY', 'decalRz', 'decalS', 'decalPart', 'lamps', 'engine', 'cage', 'door', 'bumpF', 'bumpR', 'bumpY']) if (b[k] != null) out[k] = b[k];
+    for (const k of ['decalX', 'decalY', 'decalRz', 'decalS', 'decalPart', 'lamps', 'engine', 'cage', 'door', 'bumpF', 'bumpR', 'bumpY', 'bPillar']) if (b[k] != null) out[k] = b[k];
+    if (out.bPillar != null && !Number.isFinite(out.bPillar)) kitFail('body.bPillar: a number (look units)');
     if (out.lamps && !(Array.isArray(out.lamps) && out.lamps.length === 2 && out.lamps.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)))) kitFail('body.lamps: [[x, y, z] head, [x, y, z] tail] (the right-hand ones)');
     if (out.engine && !(Array.isArray(out.engine) && out.engine.length === 2 && out.engine.every(Number.isFinite))) kitFail('body.engine: [x, y]');
     for (const k of ['door', 'bumpY']) if (out[k] != null && !(Array.isArray(out[k]) && out[k].length === 2 && out[k].every(Number.isFinite))) kitFail('body.' + k + ': two numbers');
@@ -2306,7 +2309,8 @@ const Render = (function () {
   }
   // one of the 11 older models (js/core.js MODELS, no kit: true) with a look and mounts of its own (a patch def, js/cars/stari.js): drawn as
   // ever by its own builder (carGeometry ...; the stock car the same triangle for triangle, a rival's too), by the kit's copy of its look
-  // only with the garage's parts fitted (car.deli: avti na raven KOLIBRIJA, skupina starejsi, docs/avti-kolibri.md); kitM: drawn by the kit
+  // only with the garage's parts fitted (car.deli: avti na raven KOLIBRIJA, skupina starejsi, docs/avti-kolibri.md) or while the damage
+  // table is theirs (XT_CARS with Razbijanje on, xTab: opts.xk; the stock car otherwise as ever, a field at default the same); kitM: drawn by the kit
   // at all (the tools and tests: Render.kitTry, kitInfo, deliMesh)
   const oldKit = (M) => !!M && !M.kit && !!(M.def && M.def.look && M.def.mounts);
   const kitM = (M) => !!M && (!!M.kit || oldKit(M));
@@ -2934,7 +2938,7 @@ const Render = (function () {
     const grp = new THREE.Group();
     const bodyG = new THREE.Group(); grp.add(bodyG);
     const bodyMat = (opts && opts.noDirt) ? matCar : dirtyCarMat(!!(opts && opts.xcut), !!(opts && opts.xscr));
-    const KE = M.kit || (oldKit(M) && car.deli && typeof DELI !== 'undefined' && DELI.key(car.deli, M)) ? kitEntry(M, carHi && (!!car.isPlayer || !!(opts && opts.show)), car.deli) : null;   // a registered vehicle: its kit body (Visoki: the player's and the showroom's in their small details) (a copy of its own, in this car's colours; the showroom's from its two kept ones)
+    const KE = M.kit || (oldKit(M) && ((opts && opts.xk) || (car.deli && typeof DELI !== 'undefined' && DELI.key(car.deli, M)))) ? kitEntry(M, carHi && (!!car.isPlayer || !!(opts && opts.show)), car.deli) : null;   // a registered vehicle: its kit body (Visoki: the player's and the showroom's in their small details) (a copy of its own, in this car's colours; the showroom's from its two kept ones)
     const xd = opts && opts.xd || 0;   // (Razbijanje · nov način: the body dense, xDense)
     const band = opts && opts.show ? null : tyreBand(car);   // (the compound's band on the tyres: the wheels' variants with it, the stock rear wheels' body)
     const body = new THREE.Mesh(KE ? kitBodyGeo(KE, car, !!(opts && opts.show), xd) : xd ? xDense(carGeometry(M.body, M, car.color, car.stripe !== false, band), xd) : carGeometry(M.body, M, car.color, car.stripe !== false, band), bodyMat);
@@ -5371,7 +5375,7 @@ const Render = (function () {
   }
   function makeView(c) {
     if (c.stripe === undefined) c.stripe = (c.id * 7) % 3 !== 0;
-    const xd = xDensity(c), xt = xTab(c), xs = XT_MIN.has(c.m.id) && !!c.m.kit, v = makeCarMesh(c, xd || xt || xs ? { xd, xcut: xt && !!XC.glass, xscr: xs } : undefined);   // (xs: the Kolibri's side scrapes, xtScrape, whatever the switches)
+    const xd = xDensity(c), xt = xTab(c), xs = XT_MIN.has(c.m.id) && !!c.m.kit, v = makeCarMesh(c, xd || xt || xs ? { xd, xcut: xt && !!XC.glass, xscr: xs, xk: xt && oldKit(Core.heirOf(c.m)) } : undefined);   // (xs: the Kolibri's side scrapes, xtScrape, whatever the switches)
     v.xOn = !!XC.body && c.m.body !== 'formula' && c.m.body !== 'lm'; if (v.xOn && v.kit && !XT_CARS.has(c.m.id)) xBayGrey(v); if (v.xOn) v.rd0 = c.roofDmg || 0;   // (Razbijanje · nov način: its dents its own way, xDent; the engine bay grey, but a reworked car's: its own bay's colours)
     v.xt = xt && !!v.kit;   // (the Kolibri: its glass, lamps and parts by the damage table, xTabHit)
     if (v.scrS) { const L = c.m.def && c.m.def.look, B = L && L.body, S = (B && B.secs) || [], cab = S.filter(r => r[5] > 1);   // (the side scrapes' band: the body's half width, the cabin's belt)
@@ -8118,7 +8122,7 @@ const Render = (function () {
     const all = XC.body !== wasB || (XC.body && XC.detail !== wasD);
     if (views.length) for (let k = 0; k < views.length; k++) {   // (switched during a race: the race's cars built again, as a repair does; the safety car and the police keep theirs, held elsewhere too)
       const v = views[k]; if (!curRace || curRace.cars.indexOf(v.car) < 0) continue;
-      if (!all) { const xt = xTab(v.car) && !!v.kit, cut = xt && !!XC.glass; if (!!v.xt === xt && !!(v.body.material.defines && 'XT_CUT' in v.body.material.defines) === cut) continue; }   // (xGlass alone: only a damage table's car whose table or cut changed)
+      if (!all) { const xt = xTab(v.car) && (!!v.kit || oldKit(Core.heirOf(v.car.m))), cut = xt && !!XC.glass; if (!!v.xt === xt && !!(v.body.material.defines && 'XT_CUT' in v.body.material.defines) === cut) continue; }   // (xGlass alone: only a damage table's car whose table or cut changed)
       const nv = makeView(v.car); nv.sk = v.sk; nv.acc = v.acc; disposeView(v, debrisRes()); views[k] = nv; }
   }
   // for the tests: each car's body in this mode (its vertex count, how dense, its clusters' depths and caps, a torn bonnet, the engine shown)
@@ -9238,8 +9242,8 @@ const Render = (function () {
      A hit from behind also dents the rear bumper in a V (some 10 cm in its middle on a light one, creased) with the tailgate's foot, and
      bends the spoiler down in its middle (xPush: xc.vr). The table's wheels are the core's (it decides when one comes off). A picture is
      drawn one pane a frame (a rival's: one over all of them), the player's car never waiting on a rival's */
-  const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'tiger', 'superkombi', 'sokol', 'tornado', 'gozdar', 'tur', 'gams', 'skorpijon', 'jelen', 'panter', 'levs', 'zmaj', 'jastreb', 'perun', 'modras', 'titan', 'cisterna', 'kamen', 'orel', 'sakal', 'ris']);   // (the cars being reworked: the table theirs first, the others later)
-  const xTab = (c) => !!(XC.glass || XC.body) && !!c && !!c.m && XT_CARS.has(c.m.id) && !!c.m.kit;
+  const XT_CARS = new Set(['kolibri', 'medved', 'kozorog', 'lev', 'tiger', 'superkombi', 'sokol', 'tornado', 'gozdar', 'tur', 'gams', 'skorpijon', 'jelen', 'panter', 'levs', 'zmaj', 'jastreb', 'perun', 'modras', 'titan', 'cisterna', 'kamen', 'orel', 'sakal', 'ris', 'muscle', 'rally', 'ev']);   // (the cars being reworked: the table theirs first, the others later; muscle, rally, ev: three of the 11 older models, drawn by their kit look while the table is theirs, oldKit)
+  const xTab = (c) => !!(XC.glass || XC.body) && !!c && !!c.m && XT_CARS.has(c.m.id) && kitM(c.m);
   const XT_ST = [0, 0.5, 0.7, 0.75, 1], XT_KEYS = ['W', 'R', 'DL', 'DR', 'QL', 'QR'];
   const XT_ROWS = {
     FC: [{ g: { W: 0.5 } }, { g: { W: 0.7, DL: 0.5, DR: 0.5 }, hang: ['bumperF'], lamp: [0, 1], rg: 0.5 }, { g: { W: 1, DL: 0.75, DR: 0.75, QL: 0.5, QR: 0.5 }, hang: ['hood'], off: ['bumperF', 'headL', 'headR'], lamp: [0, 1], rg: 1 }],
@@ -9280,7 +9284,11 @@ const Render = (function () {
     if (v.xtP) return v.xtP;
     const geo = v.body.geometry, U = geo.userData, p = (v.xc && v.xc.rest) || geo.attributes.position.array, col = geo.attributes.color.array, T = {};
     const inR = (nm, t) => { const R = U.ranges && U.ranges[nm]; return !!R && t * 3 >= R.o[0] && t * 3 < R.o[1]; };
-    v.glassTris.forEach((G, k) => { for (const t of G) { const key = k === 0 ? 'W' : k === 1 ? 'R' : (inR(k === 2 ? 'doorL' : 'doorR', t) ? 'D' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
+    // (one of the 11 drawn by its kit look (oldKit): no door parts; its side glass the door window ahead of its look's B-pillar, the quarter
+    // window behind it, its whole side window the door's without one)
+    const KB = !v.car.m.kit && v.kit && v.kit.E && v.kit.E.body, nd = !!KB && !(U.ranges && (U.ranges.doorL || U.ranges.doorR)), bp = nd && KB.bPillar != null ? KB.bPillar * (v.car.m.len / KB.len) : null;
+    const door = (k, t) => nd ? bp == null || (p[t * 9] + p[t * 9 + 3] + p[t * 9 + 6]) / 3 > bp : inR(k === 2 ? 'doorL' : 'doorR', t);
+    v.glassTris.forEach((G, k) => { for (const t of G) { const key = k === 0 ? 'W' : k === 1 ? 'R' : (door(k, t) ? 'D' : 'Q') + (k === 2 ? 'L' : 'R'); (T[key] || (T[key] = { key, tris: [], fr: [], st: 0 })).tris.push(t); } });
     const S = xtSize(v), cw = S / 2, chh = S / 3, glass = new Set(v.glassTris.flat());
     XT_KEYS.forEach((key, slot) => { const P = T[key]; if (!P) return;
       let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0;

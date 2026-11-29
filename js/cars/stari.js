@@ -121,7 +121,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   function lookMuscle() {
     const S = MU.secs.map(row), F = S[S.length - 1], R = S[0];
     return {
-      body: { len: MU.len, wid: MU.wid, secs: MU.secs, wz: 0.1, engRear: false },
+      body: { len: MU.len, wid: MU.wid, secs: MU.secs, wz: 0.1, engRear: false, bPillar: -0.45, crush: { x0: -1.1, x1: 0.13, z: 0.86 } },   // (bPillar: the door window ahead of the B-pillar, the quarter window behind it; crush: the roof from the fastback's top to the windscreen, not its glass down to the boot)
       hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },
       wheels: { style: 'std', spokes: 5, w: 0.28, rim: CH, tyre: [0.07, 0.07, 0.08], seg: 32, segHi: 64 },
       build(K) {
@@ -209,7 +209,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   function lookRally() {
     const S = RA.secs.map(row), F = S[S.length - 1], R = S[0];
     return {
-      body: { len: RA.len, wid: RA.wid, secs: RA.secs, wz: 0.1, engRear: false },
+      body: { len: RA.len, wid: RA.wid, secs: RA.secs, wz: 0.1, engRear: false, bPillar: -0.135 },   // (bPillar: the white B-pillar on the glass)
       hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },
       wheels: { style: 'std', spokes: 5, w: 0.26, rim: [0.93, 0.93, 0.9], tyre: RK, seg: 32, segHi: 64 },
       build(K) {
@@ -367,7 +367,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   function lookEv() {
     const S = EV.secs.map(row), F = S[S.length - 1], R = S[0], EK = [0.05, 0.05, 0.06], CF = [0.1, 0.1, 0.11], W = [0.95, 0.97, 1.0];
     return {
-      body: { len: EV.len, wid: EV.wid, secs: EV.secs, wz: 0.13, engRear: false, decalX: 1.42, decalY: 0.772, decalRz: -0.08, decalS: 0.72 },   // (the number on the bonnet, as BODIES.ev's)
+      body: { len: EV.len, wid: EV.wid, secs: EV.secs, wz: 0.13, engRear: false, decalX: 1.42, decalY: 0.772, decalRz: -0.08, decalS: 0.72, crush: { x0: -0.9, x1: 0.59, z: 0.93 } },   // (the number on the bonnet, as BODIES.ev's; crush: the roof from the rear glass's middle to the windscreen)
       hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },
       wheels: { style: 'std', spokes: 5, w: 0.3, rim: [0.15, 0.16, 0.18], tyre: [0.07, 0.07, 0.08], seg: 32, segHi: 64 },
       build(K) {
