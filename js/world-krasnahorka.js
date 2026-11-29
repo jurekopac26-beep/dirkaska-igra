@@ -49,8 +49,8 @@
       const nx = -dz / L * sg, nz = dx / L * sg, mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2;   // (n: inward)
       const yp = gH(p[0], p[1]) - 1.5, yq = gH(q[0], q[1]) - 1.5;
       g.quadO([p[0], yp, p[1]], [q[0], yq, q[1]], [q[0], T0, q[1]], [p[0], T0, p[1]], STONE, [mx + nx, (T0 + yp) / 2, mz + nz], null, [STONE2, STONE2, STONE, STONE]);
-      if (L > 0.8) {   // the parapet (higher along the lower castle's east side: its curtain wall)
-        const hi = mx > -505 ? 4.5 : 1.3;
+      if (L > 0.8) {   // the parapet (higher along the lower castle's east side and beside the gate: the curtain wall)
+        const hi = mx > -505 ? 4.5 : mz > 345 ? 3.2 : 1.3;
         box(g, mx + nx * 0.35, T0, mz + nz * 0.35, L + 0.5, hi, 0.7, Math.atan2(dz, dx), WALL2, STONE, true);
       }
     }
@@ -113,6 +113,9 @@
     let ox = -uz, oz = ux; if ((gx - CX) * ox + (gz - CZ) * oz < 0) { ox = -ox; oz = -oz; }   // (o: out of the castle)
     const fx = gx + ox * 3.05, fz = gz + oz * 3.05, ry = gH(fx + ox * 2, fz + oz * 2);
     g.quadO([fx - ux * 1.8, ry - 0.3, fz - uz * 1.8], [fx + ux * 1.8, ry - 0.3, fz + uz * 1.8], [fx + ux * 1.8, ry + 4.2, fz + uz * 1.8], [fx - ux * 1.8, ry + 4.2, fz - uz * 1.8], GATE, [gx, ry + 2, gz]);
+    // (the gateway's stone frame: two jambs and a lintel, proud of the white wall)
+    for (const t of [-2.15, 2.15]) box(g, fx + ux * t, ry - 0.3, fz + uz * t, 0.7, 4.9, 0.5, gr, STONE, STONE2, true);
+    box(g, fx, ry + 4.2, fz, 5.0, 0.7, 0.5, gr, STONE, STONE2);
     for (const t of [-1.8, 0, 1.8]) { const px = fx + ux * t, pz = fz + uz * t;
       g.quadO([px - ux * 0.4, 39, pz - uz * 0.4], [px + ux * 0.4, 39, pz + uz * 0.4], [px + ux * 0.4, 40.4, pz + uz * 0.4], [px - ux * 0.4, 40.4, pz - uz * 0.4], WIN, [gx, 40, gz]); }
   }
@@ -180,11 +183,12 @@
       const fx = x + ux * sd * 1.82, fz = z + uz * sd * 1.82, vx = -uz * 0.5, vz = ux * 0.5;
       g.quadO([fx - vx, y + 0.3, fz - vz], [fx + vx, y + 0.3, fz + vz], [fx + vx, y + 2.5, fz + vz], [fx - vx, y + 2.5, fz - vz], [0.16, 0.14, 0.13], [x, y + 1.5, z]); }
 
-    // the castle's hill: bare limestone, grey rock breaking through the dry grass, on its slopes 60–150 m from the castle and over 64 m from the road
+    // the castle's hill: bare limestone, grey rock breaking through the dry grass, on its slopes 60–150 m from the castle; by the last climb
+    // too (from 9 m off the road: what the camera behind the car sees of the bare hill), never on the road's own verge
     { const cx = CX + DX, cz = CZ + DZ, RK = [[0.73, 0.72, 0.68], [0.66, 0.65, 0.61], [0.6, 0.59, 0.56]];
-      for (let k = 0, n = 0; k < 220 && n < 60; k++) {
+      for (let k = 0, n = 0; k < 320 && n < 90; k++) {
         const ang = hash(k, 11) * Math.PI * 2, r = 60 + hash(k, 13) * 90, x = cx + Math.cos(ang) * r, z = cz + Math.sin(ang) * r;
-        if (near(x, z).i >= 0 || ctx.excluded(x, z)) continue; const lc = A.vrLC(x, z); if (lc === 1 || lc === 3 || lc === 5) continue;
+        const nr = near(x, z); if ((nr.i >= 0 && nr.dd < 9) || ctx.excluded(x, z)) continue; const lc = A.vrLC(x, z); if (lc === 1 || lc === 3 || lc === 5) continue;
         const L = 1.4 + hash(k, 17) * 3, W = 0.9 + hash(k, 19) * 1.6, H = 0.35 + hash(k, 23) * 0.8, rot = hash(k, 29) * Math.PI, g = scen.get(x, z), y = gH(x, z) - 0.3, col = RK[(hash(k, 31) * 3) | 0];
         box(g, x, y, z, L, H, W, rot, col, col, true);
         if (hash(k, 37) < 0.6) box(g, x + Math.cos(rot) * L * 0.45, y, z + Math.sin(rot) * L * 0.45, L * 0.5, H * 0.7, W * 0.8, rot + 0.5, RK[2], RK[1], true);

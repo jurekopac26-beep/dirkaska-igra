@@ -21,6 +21,8 @@ Dodano v `js/world-krasnahorka.js` (`okolica`), vse po legah iz OSM/Overture:
 - **apnenčaste skale** 60–150 m od gradu (goli hrib), ne v gozdu, vasi in vodi;
 - **živali in lovske preže** (srna, divji prašič, lisica, zajec), 12 imen odsekov s komentatorjevimi vrsticami, tretji uvodni stavek.
 
+Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resnici na 48,6° S; prej s severozahoda, zato je bil grad s ceste v senci in siv), **kamnit okvir vrat** vhodnega stolpa, višji parapet ob vratih, **skale golega hriba** od 9 m od ceste (do 90), da se goli apnenčasti hrib vidi s kamere za avtom. Poraba: 116 klicev, 205 tisoč oglišč.
+
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
 
 Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps; Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (Slovaški narodni muzej snm.sk, The Slovak Spectator, waymarking.com) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.

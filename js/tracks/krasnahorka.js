@@ -21,7 +21,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xd8dfe4, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    look: { fog: 0xd8dfe4, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [58, 96, 64], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     names: [
       // (the places after OpenStreetMap, docs/proge/krasnahorka.md: the viewpoint, the meadows, the bridge, the bus stops, the car parks, the gravel, the chapel)
       {"n":"Serpentina 1","d":304,"say":["Into the hairpin!", "First hairpin, hard on the brakes!"]},
