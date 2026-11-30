@@ -1,7 +1,8 @@
 // The physics level of detail of a very big field (Core LOD, Race._lodPlan; more than LOD.min cars with the player, offline: Nürburg's
 // hundred). An AI car away from the player is worked out every LOD.k-th step (30 Hz) or, over LOD.r2 m away, every LOD.k2-th (30 Hz too:
 // see 8; 15 Hz before), over the time since its last step; within LOD.a m ahead of the player, LOD.b m behind it along the race or LOD.r m of it in the world, at the full
-// rate. Every 13/20/22-car race (and every golden reference) stays at the full rate. Checked here:
+// rate. From 30. 11. a race of more than LOD.nf (15) cars has the lower rate for its far cars too (16-30 cars: the frame on a phone); every
+// 13-car race (and every golden reference) stays at the full rate. Checked here:
 //   1. Nürburg, 100 cars, the flying start's column with a 15 s countdown (the player at its back 15 s below the line, half the field far
 //      below it too: their crossings of the line in a longer step), the player on the autopilot, 30 s: no NaN; cars at the full and the lower rates; every car near
 //      the player worked out every step over one step; the far ones every LOD.k-th or LOD.k2-th step at most, and on the way (none stuck, none rescued,
@@ -12,7 +13,8 @@
 //   3. Nürburg, 100 cars, two laps, the safety car out after 10 s: LOD on behind it (the full rate within LOD.r m of it), no NaN, the
 //      safety car and the leader on the way (the queue further back stops behind a stopped car or in a pack two abreast and is rescued
 //      as often at the full rate: not checked here)
-//   4. A 22-car race: no LOD at all
+//   4. A 13-car race: no LOD at all. A 22-car race: the far rivals at the lower rate, every car near the player every step, no NaN, no
+//      rival standing, the field as far as at the full rate (LOD.nf 30: no LOD, as till 30. 11.)
 //   5. Nürburg, 100 cars as the game has them (the flying start, the player at the back), 90 s, with the default knock (Simulacija), with
 //      the old one (Trki med avti: Stara) and with the default knock as the far cars were worked out till 29. 11. (LOD.kn 1: the quick
 //      entry's redko=0): a car close to another (LOD.nr) worked out every step near the player and, away from it, on every step common
@@ -179,11 +181,34 @@ const tLin = (t, x, d0, d1, m) => t - DT * m * (d1 - x) / (d1 - d0);
     `the leader ${(lead.dist - start[i0]).toFixed(0)} m, the safety car ${S && S.car ? (S.car.dist - scD0).toFixed(0) + ' m, ' + S.state : 'gone'}; ${resc} rescues behind it (the queue, as at the full rate)`);
 }
 
-// ---- 4. a 22-car race: the full rate ----
+// ---- 4. a 13-car race: the full rate; a 22-car race: the far rivals at the lower rate (LOD.nf) ----
 {
-  const r = race('spa', 21, {}); r.start();
-  drive(r, 240, () => {});
-  check('a 22-car race (Spa): no LOD (every car every step, as the golden references)', !r._lod, r._lod ? 'LOD on' : '');
+  const r0 = race('spa', 12, {}); r0.start();
+  drive(r0, 240, () => {});
+  check('a 13-car race (Spa): no LOD (every car every step, as the golden references)', !r0._lod || !r0._lod.on, r0._lod && r0._lod.on ? 'LOD on' : '');
+  const run = (nf) => {
+    const nf0 = L.nf; L.nf = nf;
+    const r = race('spa', 21, {}), P = r.player, N = r.cars.length; r.start();
+    let nan = 0, on = 0, far = 0, nearN = 0, nearBad = 0, still = new Array(N).fill(0), stood = 0, steps = 0;
+    const pi = r.cars.indexOf(P);
+    drive(r, 60 * 120, (k, d0, l0, B) => {
+      const D = r._lod; steps++;
+      if (D && D.on) on++;
+      for (let i = 0; i < N; i++) {
+        const c = r.cars[i]; if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.h + c.dist + (c.y || 0))) nan++;
+        if (r.state !== 'racing' || c === P) continue;
+        if (D && D.on) { if (D.kk[i] > 1) far++; if (nearP(B, i, pi)) { nearN++; if (!D.st[i]) nearBad++; } }
+        if (Math.hypot(c.vx, c.vz) < 0.5) { if (++still[i] > stood) stood = still[i]; } else still[i] = 0;
+      }
+    });
+    L.nf = nf0;
+    return { nan, on, far, nearN, nearBad, stood: stood / 120, steps, km: r.cars.reduce((s, c) => s + c.dist, 0) / 1000 };
+  };
+  const a = run(L.nf), b = run(30);
+  check('a 22-car race (Spa), 60 s: the far rivals at the lower rate (LOD.nf), no NaN, every car near the player every step', a.nan === 0 && a.on > 0 && a.far > 1000 && a.nearN > 1000 && a.nearBad === 0,
+    `${a.nan} bad values, the plan on in ${a.on} of ${a.steps} steps, ${a.far} car-steps at the lower rate, ${a.nearBad} of ${a.nearN} near car-steps not every step`);
+  check('a 22-car race (Spa), 60 s: no rival standing 3 s on end, the field at least 0.97 of as far as at the full rate (LOD.nf 30: no LOD)', a.stood < 3 && b.on === 0 && a.km >= 0.97 * b.km,
+    `the longest a rival stood ${a.stood.toFixed(1)} s, the field ${a.km.toFixed(1)} km, at the full rate ${b.km.toFixed(1)} km (the plan on in ${b.on} steps)`);
 }
 
 // ---- 5. Nürburg, 100 cars as the game has them (the flying start, the player at the back): a car close to another on the common steps, two that touch at the full rate ----
