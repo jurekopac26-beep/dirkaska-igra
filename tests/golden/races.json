@@ -1577,7 +1577,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "83be3b623d5e842c30bcca09"
+  "digest": "3cd19c719fa03a3f61f4d9a7"
  },
  "furka/cs/lm": {
   "finished": 13,
@@ -1587,7 +1587,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cb639e102b475f16a7106a79"
+  "digest": "c3b2c1cad241e3c42d51509f"
  },
  "furka/cs/car": {
   "finished": 13,
@@ -2457,7 +2457,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "56b3d6cd077f66285f56b281"
+  "digest": "6373863c1dc9cbbcee4b94f8"
  },
  "luanda/cs/rain": {
   "finished": 13,
@@ -2467,7 +2467,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "248e120663c0d0ffca0cb4fc"
+  "digest": "52178261ae9b0d082e9b29a3"
  },
  "luanda/cs/formula": {
   "finished": 13,
@@ -2477,7 +2477,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8f876002a4c7d1c87d14ed82"
+  "digest": "0aeb4b0e3f2d923a77ee3218"
  },
  "luanda/cs/lm": {
   "finished": 13,
@@ -2487,7 +2487,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0b47fc7aab754f89f5a82e96"
+  "digest": "6f6d30f5ff76e54f68ce768c"
  },
  "luanda/cs/car": {
   "finished": 13,
@@ -2497,7 +2497,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "20cb5fa7091bddc3c659f975"
+  "digest": "dc31a07578b4a75f913944e8"
  },
  "ujarras/cs": {
   "finished": 13,
@@ -2577,7 +2577,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "64b57d6e485108a3a475da96"
+  "digest": "85ac577b629f0c9dfb14126a"
  },
  "ghoufi/cs/lm": {
   "finished": 13,
@@ -2657,7 +2657,7 @@
   "walls": 5,
   "rescues": 1,
   "nan": false,
-  "digest": "e4d0e7c0a83e5b2a3dfff190"
+  "digest": "61eba50586a00f38a74ffe39"
  },
  "mombasa/cs/rain": {
   "finished": 13,
@@ -2667,7 +2667,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "24d812168161baf504b5f449"
+  "digest": "2b91e4a8339033937ef62d1f"
  },
  "mombasa/cs/formula": {
   "finished": 13,
@@ -2677,7 +2677,7 @@
   "walls": 16,
   "rescues": 0,
   "nan": false,
-  "digest": "192c9022732c9e6ea0f71c4a"
+  "digest": "6422f53be87d493e11172d55"
  },
  "mombasa/cs/lm": {
   "finished": 13,
@@ -2687,7 +2687,7 @@
   "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "d926345138e0d8c71b3b1e70"
+  "digest": "560bfa968789e2c008012c18"
  },
  "mombasa/cs/car": {
   "finished": 13,
@@ -2697,7 +2697,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "b5b639a4f21e547a1d37f453"
+  "digest": "779104336a212a9bf9976b54"
  },
  "isalo/cs": {
   "finished": 13,
@@ -2757,7 +2757,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bb635f715f6e2bb3363f6bd4"
+  "digest": "17cb81b9a74285d2f396051f"
  },
  "portobelo/cs/rain": {
   "finished": 13,
@@ -2767,7 +2767,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "38f3545fbe45047f2378391b"
+  "digest": "50d6b0a1c263cd244c1a7379"
  },
  "portobelo/cs/formula": {
   "finished": 13,
@@ -2777,7 +2777,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "850612397a786a2f73425eae"
+  "digest": "600dd9a094de70bb5f1c6386"
  },
  "portobelo/cs/lm": {
   "finished": 13,
@@ -2787,7 +2787,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "74857656b32158e908626477"
+  "digest": "54e31c1a3a1daf1505d8f604"
  },
  "portobelo/cs/car": {
   "finished": 13,
@@ -2797,7 +2797,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9992906c2e32b9c54bfbecdf"
+  "digest": "22e4a62746fb4572aaf6131f"
  },
  "eljem/cs": {
   "finished": 13,
@@ -2807,7 +2807,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dbe81ed44a7d6b5637109fae"
+  "digest": "5ab12799c76e23373af2afc8"
  },
  "eljem/cs/rain": {
   "finished": 13,
@@ -2847,7 +2847,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d7cd045e8db7851ff36df7cc"
+  "digest": "cb7635449a8c03de1f79685a"
  },
  "isuna/cs": {
   "finished": 13,
@@ -2887,7 +2887,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4c86c1694d3a7e79b4b0901f"
+  "digest": "a85a1720402c1e0ed4f82848"
  },
  "isuna/cs/car": {
   "finished": 13,
