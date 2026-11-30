@@ -52,7 +52,6 @@ const OLD = ['kaze', 'vortex', 'pico', 'strega', 'rally', 'p206', 'formula', 'lm
 // car, the trucks and the monster, a kart and a 1930s Grand Prix car); every registered vehicle's expect must lie inside its category's
 const ENVELOPE = {
   mali: { t100: [3.0, 6.5], vmax: [140, 245], latG: [2.0, 2.45], d100: [22.5, 26] },
-  promet: { t100: [3.0, 6.5], vmax: [140, 245], latG: [1.85, 2.45], d100: [22.5, 26] },   // the traffic's (TRAFFIC): the small cars', a little less side grip (1.94-1.96 g on the shared generator's chassis)          // pico 3.29 / 226 / 2.32 / 23.9, the retired one at index 5 3.28 / 236 / 2.35 / 23.9
   sportni: { t100: [2.7, 4.3], vmax: [180, 265], latG: [2.15, 2.45], d100: [21.5, 26] },     // kaze 3.58 / 225 / 2.25 / 23.9, vortex 2.88 / 222 / 2.38 / 23.9
   super: { t100: [2.0, 3.8], vmax: [235, 330], latG: [2.25, 2.65], d100: [20, 25] },          // strega 3.57 / 243 / 2.30 / 24.0
   klasika: { t100: [3.2, 4.8], vmax: [160, 250], latG: [1.85, 2.25], d100: [23, 31] },        // muscle 3.58 / 239 / 2.13 / 23.9
@@ -213,7 +212,7 @@ const MEAS = {};
   const anchorBad = OLD.filter(id => { const E = ENVELOPE[model(id).cat], m = MEAS[id]; return !Object.keys(E).every(k => m[k] >= E[k][0] && m[k] <= E[k][1]); });
   check('envelopes: each of the 11 inside its category\'s (the anchor)', !anchorBad.length, anchorBad.map(id => id + ' ' + fmt(MEAS[id])).join('; '));
   for (const id of IDS) {
-    const M = model(id), E = ENVELOPE[TRAFFIC.includes(id) ? 'promet' : M.trailer ? (M.trailer.next ? 'vlak' : 'prikolica') : M.cat], X = M.def.expect, m = MEAS[id], keys = ['t100', 'vmax', 'latG', 'd100'];
+    const M = model(id), E = ENVELOPE[M.trailer ? (M.trailer.next ? 'vlak' : 'prikolica') : M.cat], X = M.def.expect, m = MEAS[id], keys = ['t100', 'vmax', 'latG', 'd100'];
     const outX = keys.filter(k => !(m[k] >= X[k][0] && m[k] <= X[k][1])), outE = keys.filter(k => !(X[k][0] >= E[k][0] && X[k][1] <= E[k][1]));
     check(`${id}: 0-100 / top speed / side grip / 100-0 within its targets, the targets within the ${M.cat} envelope`, !outX.length && !outE.length && m.bmax < 1,
       fmt(m) + (outX.length ? ' outside expect: ' + outX.join(',') : '') + (outE.length ? ' expect outside the envelope: ' + outE.join(',') : ''));

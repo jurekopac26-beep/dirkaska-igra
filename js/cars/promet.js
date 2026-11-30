@@ -55,13 +55,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     const bumpY = r3(ybE + 0.42 * (nh - 0.04 - ybE));
     const yHatch = sedan ? s.tailH + 0.02 : (s.tailH + H) / 2;
     const def = {
-      id, name, cat: 'mali', drive: 'FF', desc,
+      id, name, cat: 'mali', traffic: true, drive: 'FF', desc,
       phys: { mass: s.mass || 1300, a, b, kI: 1.15, kw: s.kw || 90, redline: s.snd === 'diesel' ? 4800 : 6300, idle: 800, gears: [3.4, 2.0, 1.4, 1.05, 0.85, 0.72], final: 3.9,
         rw: s.rw, cDrag: s.cd || 0.33, len: L, wid: W, steerMax: 0.62 },
-      arc: { amax: 1.5, kv: 2.0, rmin: 4.4 },
+      arc: { amax: 1.58, kv: 2.0, rmin: 4.4 },
       csp: { bx: 0.1, coast: -0.07, thr: -0.01, liftP: 0, pwr: 0.03, out: 1, turn: 1, w: 1 },
       stats: PER[id] ? { power: PER[id][0], grip: PER[id][1], weight: PER[id][2], drift: PER[id][3] } : { power: 3, grip: 4, weight: 5, drift: 3 },
-      ...(PER[id] ? { expect: { t100: [PER[id][4], PER[id][5]], vmax: [PER[id][6], PER[id][7]], latG: [1.85, 2.05], d100: [23, 25.5] } } : {}),
+      ...(PER[id] ? { expect: { t100: [PER[id][4], PER[id][5]], vmax: [PER[id][6], PER[id][7]], latG: [2.0, 2.15], d100: [23, 25.5] } } : {}),
       partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', wiperFront: 'windscreen wiper',
         ...(s.own ? { plate: 'number plate' } : {}), ...(s.own && !(s.rc > 0.15) ? { wiperRear: 'rear wiper' } : {}) },
       price: 25000, pk: 'ta1', field: [id],
@@ -86,7 +86,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // (s.hi, s.budgetHi, s.segHi, off by default: Nastavitve · Detajli avtov: Visoki builds the row's x again with K.hi, its own budget, the tyres' segments)
         ...(s.hi ? { hi: true } : {}), ...(s.budgetHi ? { budgetHi: s.budgetHi } : {}),
         body: { len: L, wid: W, roofY: H, door: [x0, xB], lamps: [[r3(N + 0.007), hlY, hlZ], [r3(T - 0.007), tlY, tlZ]], bumpY: [bumpY, r3(ybE + 0.4 * (s.tailH - 0.1 - ybE))],
-          secs, eye: { x: r3(xB + 0.35), y: r3(s.B + 0.16) } },
+          secs, eye: { x: r3(xB + 0.35), y: r3(s.B + 0.16) },
+          // the roof's footprint (as the kit's own: from the rear glass to the windscreen + 25 cm, s.crX1 where the windscreen is steep) but as wide as the body under it less 8 cm:
+          // the roof is narrower than the shoulders, and its field (a crushed roof) takes the belt's points along a few mm
+          crush: { x0: r3((secs.find(q => q[7] === 'gr') || secs.find(q => q[7] === 'r'))[0]), x1: r3(secs.find(q => q[7] === 'gf')[0] + (s.crX1 || 0.25)), z: r3(w - 0.08) } },
         wheels: { style: 'std', spokes: s.spokes, w: r3(0.62 * s.rw), rim: s.rim ? rgb(s.rim) : [0.74, 0.76, 0.79], cap: [0.5, 0.52, 0.55], gap: 0.04, ...(s.segHi ? { segHi: s.segHi } : {}), ...(s.wface ? { face: s.wface } : {}) },
         // (s.hi: the Visoki build (look.hi), its own budget over the big vehicles' 2400 / 1200 when an object; s.wface: the rims' own face(h), else the std spokes)
         ...(s.hi ? { hi: true, budgetHi: typeof s.hi === 'object' ? s.hi : {} } : {}),
@@ -214,7 +217,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             K.box(xCowl - 0.25, s.clr + 0.42, 0, 0.3, 0.24, 1.5, 0, DK, null, false, { inner: true, part: 'body' }); }
           K.engine(a + 0.35, s.clr + 0.18, 0, { l: 0.5, w: 0.62, h: 0.46 });
           // s.x (a vehicle's own details, in its row of C): called last with the places above
-          if (s.x) s.x(K, { s, N, T, w, wt, hd, nh, ybE, ybM, hlY, hlZ, hlW, tlY, tlZ, xCowl, xScr, xRoofR, x0, xB, xRD, XA, XB, a, b, P, ROOF, CH, BL, DK, CLAD, Lf, DC });
+          if (s.x) s.x(K, { s, N, T, H, w, wt, hd, rw: s.rw, B: s.B, tailH: s.tailH, hlH: s.hlH, LINE, nh, ybE, ybM, hlY, hlZ, hlW, tlY, tlZ, xCowl, xScr, xRoofR, x0, xB, xRD, XA, XB, a, b, P, ROOF, CH, BL, DK, CLAD, Lf, DC });
         },
       },
     };
@@ -299,7 +302,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.15, hlIn: 0.5, tlH: 0.2, tlWrap: 0.2, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, own: 1, x: xMestni, hi: 1, segHi: 32, snd: 'i3', kw: 51, mass: 950 }],
     ['pobli', 'OBLI', 'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.', { paint: 0xd23a2a, L: 3.95, W: 1.74, H: 1.44, wb: 2.5, cowl: 1.0, ws: 0.85, rr: 0.45, rc: 0.1, hlIn: 0.5, grille: 'slot', intake: 'side', B: 0.95, spokes: 6, snd: 'i3', kw: 70, mass: 1150 }],
     ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { ph: { door: 0.12 }, paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x7b8087, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
-    ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', hlH: 0.12, hlIn: 0.4, fog: 1, spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
+    ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { crX1: 0.3, paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', hlH: 0.12, hlIn: 0.4, fog: 1, spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
     ['pkompaktni', 'KARAVAN', 'Dolg nizek karavan s ploščato streho do konca in zadnjim stranskim oknom.', { paint: 0x7d5fa6, L: 4.65, W: 1.8, H: 1.48, wb: 2.7, B: 0.97, cowl: 1.1, ws: 0.82, rc: 0.06, rr: 0.12, quarter: 1, rails: 0xc8ccd0, grille: 'slot', hlH: 0.07, tlBar: 1, spoiler: 1, intake: 'wide', spokes: 10, snd: 'diesel', kw: 96, mass: 1450,
       ownCabin: 1, hi: 1,   // (Visoki: the cabin's small things, the bay's, the outside's (see if (K.hi)); Normalni within a car's 1400 / 800)
       // (its own detail, s.x: the cabin (the dashboard with its dials, the wheel, the seats, the door cards, the bench, the load floor
