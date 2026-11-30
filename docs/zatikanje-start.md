@@ -219,3 +219,21 @@ Meritev `tools/gneca-slicica.mjs` (telefon z dušenjem 4×, 844×390, 20 s dirke
 - **Čas sličice: brez zanesljive spremembe.** Razlike med stolpcema so v razponu zagonov (1–2 ms, v ločenih serijah več). Monaco s 16 avti je v tabeli slabši na veji (20,2 proti 17,9 ms); ta stolpec je bil izmerjen uro kasneje, ker je bila prva serija ustavljena ob časovni omejitvi opravila. Ponovitev izmenično, brez vzorčenja kupa: `main` 16,6 in 16,4 ms, veja 15,2 in 16,6 ms. Popravek časa torej ne poslabša in ga ne izboljša zanesljivo; uporabnik razlike v vodljivosti skoraj ne bo občutil.
 - **Kaj ostane** (KB smeti na sličico pri 16–24 avtih): `stepCS` 26–62 (največji porabnik; dela ga #1180, verjetno isti vzorec zapakiranih števil kot v `_qMain`), `aiDrive` 15–22, `kCollide` 17–21 (#608), `Race._tow` ≈ 14 (#1214), three.js pri izrisu 17–31 (sam 13; neraziskano), `Math.hypot` 6–19 (zamenjava s korenom ni enaka do bita). Pod mejo 16,7 ms bi gnečo spravile samo spremembe, ki posežejo v tekmece ali videz in čakajo odločitev uporabnika: LOD tudi pri 16–24 avtih (zdaj nad 30), preprostejši model oddaljenih tekmecev, ogrevanje kode med nalaganjem.
 - **Orodje.** `tools/gneca-slicica.mjs --kup=N` izpiše funkcije po dodeljenem pomnilniku na sličico, `--sklad=1` s skladom klicev, `--od=S` začne meriti po S sekundah. Vzorčenje kupa doda šum času sličice; čas meri brez `--kup`.
+
+## 30. 11.: oddaljeni tekmeci (#1319)
+
+Meritev `tools/gneca-slicica.mjs --sek=12` (telefon z dušenjem 4×, start z zadnjega mesta, torej vsi avti pred igralcem; izhodišče fffd06d z LOD fizike od 31 avtov proti veji; dve izmenični seriji). Čas dela na sličico v ms: mediana / p95; fizika = mediana koraka fizike na sličico.
+
+| proga, avtov | izhodišče | veja |
+|---|---|---|
+| Jezero, 16 | 21,4 / 38,6 in 20,6 / 34,2; fizika 2,1 in 2,0 | 21,2 / 36,1 in 19,9 / 34,7; fizika 1,9 in 1,8 |
+| Monaco, 24 | 21,4 / 32,8 in 21,3 / 36,5; fizika 2,6 in 2,5 | 20,6 / 35,7 in 20,0 / 36,0; fizika 2,3 in 2,1 |
+| Jezero, 1 | – | 15,1 / 27,8 |
+| Monaco, 1 | – | 12,4 / 22,6 |
+
+- **Cilj (mediana in p95 pod 16,7 ms pri 16–24 avtih) ni dosežen.** Mediana je nižja za 0,5–1 ms (3–5 %), p95 je v razponu zagonov. V eni osvežitvi zaslona konča 18–27 % sličic (izhodišče 13–21 %, sam 58–79 %). Stroj je bil ta dan počasnejši kot pri #1318 (sam 12–15 ms namesto 11–12 ms), zato so številke primerljive samo znotraj tabele.
+- **Kam gre čas** (16–24 avtov proti samemu): risanje +4 ms (okoli 60 % sličice; tekmeci dodajo približno 80 klicev risanja, 92–99 → 171–180), fizika +2 ms, vmesnik in logika +1 ms. Oddaljeni tekmeci v fiziki so torej manjši del; redkejši izračun zanje prihrani 0,2–0,4 ms.
+- **Popravki** (nobeden ne spremeni slike; igralec in avti blizu njega se računajo kot prej): `Core.LOD.nf` 15, tako da redkejše računanje oddaljenih avtov velja od 16 avtov (prej od 31); vmesnik brez branja mer postavitve na sličico (`placeNote`); zemljevid kroga vsako drugo sličico; `Race._tow` preveri hitrost in razdaljo po progi pred korenom, zato koren ne teče za vsak par (do bita enako; smeti na korak fizike pri 16 avtih 140,7 → 128,2 KB, `_tow` z `Math.hypot` 17,6 → 2,4 KB). #1214 spreminja isto funkcijo v drugi vrstici.
+- **Pravilo gneče pri risanju od 16 avtov** (`crowdCut`, zdaj od 22; preizkus s stikaloma `crowdN`, `crowdK`): 10, 6 ali 3 polni avti prihranijo 0,5–1,3 ms, razlika na sliki je pri oddaljenih avtih komaj vidna. Zatikanja ne odpravi, zato ni vklopljeno; slike so na strani za pregled.
+- **Enakomeren ritem 30 sličic** (preskok vsakega drugega klica zanke, samodejni vklop, ko delo več sekund presega osvežitev): preizkušeno in odstranjeno. Delo niha okoli 16,7 ms (19, 14, 21, 15 …), zato s preskakovanjem sličica pride na zaslon izmenično po 1 in 3 osvežitvah namesto po 1 in 2: slabše. Pravilna izvedba mora korak (fizika, logika) in risanje razdeliti na dve zaporedni osvežitvi; to je večja sprememba zanke in jo je treba preveriti na pravem telefonu, ker merilnik teče z navidezno uro in resničnega takta zaslona ne meri.
+- **Kaj ostane.** Pod 16,7 ms spravijo gnečo samo spremembe zunaj te teme: `stepCS` (35,6 KB smeti na korak, okoli 37 % koraka; #1180), `_pairs` in `kCollide` z `Math.hypot` (okoli 22 KB, okoli 20 % koraka; Trki #608; veja LOD v `_pairs` zdaj teče tudi pri 16–30 avtih), `aiDrive` 15,7 KB in osnovna cena sveta v three.js (sam avto ima p95 23–28 ms).
