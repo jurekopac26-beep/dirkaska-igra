@@ -56,8 +56,9 @@ const padInit = () => {
     requestAnimationFrame(check); });
 };
 // the display order as the rule gives it (from Core alone)
-const expectOrder = () => { const C = Core.CATS.map(c => c.id), p = (m) => Core.CAREER.car[m.id] || 0;
-  return Core.MODELS.filter(m => !m.retired).sort((a, b) => C.indexOf(a.cat) - C.indexOf(b.cat) || p(a) - p(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(m => m.id); };
+// (the traffic's cars, def.traffic, a band of their own at the end: Promet; their class stays theirs)
+const expectOrder = () => { const C = Core.CATS.map(c => c.id).concat('promet'), p = (m) => Core.CAREER.car[m.id] || 0, k = (m) => m.def && m.def.traffic ? 'promet' : m.cat;
+  return Core.MODELS.filter(m => !m.retired).sort((a, b) => C.indexOf(k(a)) - C.indexOf(k(b)) || p(a) - p(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(m => m.id); };
 // the car screen's layout: the rows, the chips, the panel, the arrows (rectangles in CSS pixels)
 const layout = () => {
   const r = (el) => { const b = el.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
@@ -94,8 +95,8 @@ try {
       !L.overflow && !overlap(L.cats, L.panel) && !overlap(L.strip, L.panel) && L.arrows.every(a => !overlap(a, L.cats) && !overlap(a, L.strip)) && L.panelIds && L.next.b <= L.vh && L.next.r <= L.vw && L.back.l >= L.panel.l && /^Športni · 2\/9$/.test(L.cat),
       JSON.stringify({ overflow: L.overflow, arrows: L.arrows, next: L.next, cat: L.cat }));
     T.check('844×390: the car is the garage\'s button (over its place, left of the panel, between the categories and the strip), its hint under it "Tapni avto za garažo"', garOk(L), JSON.stringify({ gar: L.gar, mid: L.mid, hint: L.hint, txt: L.hintTxt, on: L.garOn }));
-    T.check('844×390: 10 category chips, the car\'s chosen and in view; its category\'s cars in the strip (cheapest first), the chosen one in view; no chip with an arrow\'s data-act',
-      L.nCats === 10 && L.catSel === 'sportni' && L.catIn && L.stripIds.join() === 'lisica,kaze,sokol,vortex,ris,merjasec,panter,sakal,jelen' && L.carIn && L.chipActs === 0 && L.acts.filter(a => /car-(next|prev)$/.test(a)).sort().join() === 'car-next,car-prev',
+    T.check('844×390: 11 category chips (Promet the last), the car\'s chosen and in view; its category\'s cars in the strip (cheapest first), the chosen one in view; no chip with an arrow\'s data-act',
+      L.nCats === 11 && L.catSel === 'sportni' && L.catIn && L.stripIds.join() === 'lisica,kaze,sokol,vortex,ris,merjasec,panter,sakal,jelen' && L.carIn && L.chipActs === 0 && L.acts.filter(a => /car-(next|prev)$/.test(a)).sort().join() === 'car-next,car-prev',
       JSON.stringify({ nCats: L.nCats, catSel: L.catSel, catIn: L.catIn, strip: L.stripIds, carIn: L.carIn, acts: L.acts }));
 
     // 2. switching by touch: a category (its first car, later the one last looked at there), a car of the strip
@@ -131,7 +132,7 @@ try {
       for (let k = 0; k < want.length; k++) { g.onAction('car-prev'); back.push(Core.MODELS[g.S.car].id); }
       return { want, game: g.carOrder, seen, wrap, back, n: Core.MODELS.filter(m => !m.retired).length, retired: Core.MODELS.filter(m => m.retired).map(m => m.id) };
     }, expectOrder.toString());
-    T.check('the display order: by category (Core.CATS), the cheapest first, then by id; the arrows visit every car in it and come round again, the other way back',
+    T.check('the display order: by category (Core.CATS, then Promet), the cheapest first, then by id; the arrows visit every car in it and come round again, the other way back',
       ord.want.length === ord.n && ord.n >= 42 && ord.game.join() === ord.want.join() && ord.seen.join() === ord.want.join() && ord.wrap === ord.want[0] && ord.back.join() === ord.want.slice().reverse().join(),
       JSON.stringify({ n: ord.want.length, game: ord.game.slice(0, 8), seen: ord.seen.slice(0, 8), wrap: ord.wrap }));
     T.check('the retired model at index 5 never listed: not in the display order, never reached by the arrows either way',
@@ -210,11 +211,12 @@ try {
       return { kids, chips, pico: price('pico'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };
     });
     const wantKids = await page.evaluate((src) => { const want = (0, eval)('(' + src + ')')(), out = [];
-      for (const c of Core.CATS) { const L = want.filter(id => Core.MODELS.find(m => m.id === id).cat === c.id); if (!L.length) continue; out.push('#' + c.name); for (const id of L) out.push(c.id + ':' + Core.MODELS.find(m => m.id === id).name); }
+      const k = (m) => m.def && m.def.traffic ? 'promet' : m.cat;
+      for (const c of Core.CATS.concat([{ id: 'promet', name: 'Promet' }])) { const L = want.filter(id => k(Core.MODELS.find(m => m.id === id)) === c.id); if (!L.length) continue; out.push('#' + c.name); for (const id of L) out.push(c.id + ':' + Core.MODELS.find(m => m.id === id).name); }
       return out; }, expectOrder.toString());
     const heads = car.kids.filter(k => k[0] === '#'), Core_n = await page.evaluate(() => Core.MODELS.filter(m => !m.retired).length);
-    T.check('the career\'s garage: every car under its category\'s heading (Mali avti … Posebni), in the display order; the retired model not in it (the LEV S once)',
-      car.kids.join('|') === wantKids.join('|') && car.kids.length === Core_n + 10 && heads.length === 10 && heads[0] === '#Mali avti' && heads[9] === '#Posebni' && car.kids.filter(k => k === 'mali:LEV S').length === 1,
+    T.check('the career\'s garage: every car under its category\'s heading (Mali avti … Posebni, Promet), in the display order; the retired model not in it (the LEV S once)',
+      car.kids.join('|') === wantKids.join('|') && car.kids.length === Core_n + 11 && heads.length === 11 && heads[0] === '#Mali avti' && heads[9] === '#Posebni' && heads[10] === '#Promet' && car.kids.filter(k => k === 'mali:LEV S').length === 1,
       JSON.stringify(car.kids.slice(0, 8)));
     T.check('the career\'s strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));

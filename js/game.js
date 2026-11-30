@@ -761,13 +761,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // championship's and the online picker): by category in Core.CATS' order, in each the cheapest first (the career price), then by id.
   // A retired vehicle (model.retired) is never listed. The car screen: the categories as chips over the showroom, the cars of the chosen
   // one as a strip (name, drive, the career's price or a tick); a chip picks the car last looked at in that category (else its first)
-  const CAT_IDS = Core.CATS.map(c => c.id), catIx = (M) => { const i = CAT_IDS.indexOf(M.cat); return i < 0 ? CAT_IDS.length : i; };
+  // the traffic's cars (def.traffic: js/cars/promet.js) their own band at the end, Promet (only here: their class, M.cat, stays 'mali': the career's cups, fuel)
+  const SHOW_CATS = Core.CATS.concat([{ id: 'promet', name: 'Promet' }]), cOf = (M) => M.def && M.def.traffic ? 'promet' : M.cat;
+  const CAT_IDS = SHOW_CATS.map(c => c.id), catIx = (M) => { const i = CAT_IDS.indexOf(cOf(M)); return i < 0 ? CAT_IDS.length : i; };
   const priceOf = (id) => Core.CAREER.car[id] || 0;
   const ORDER = Core.MODELS.map((M, i) => i).filter(i => !Core.MODELS[i].retired).sort((a, b) => { const A = Core.MODELS[a], B = Core.MODELS[b];
     return catIx(A) - catIx(B) || priceOf(A.id) - priceOf(B.id) || (A.id < B.id ? -1 : A.id > B.id ? 1 : 0); });
-  const catName = (M) => { const c = Core.CATS.find(x => x.id === M.cat); return c ? tr(c.name) : ''; };   // (in the chosen language: Mali avti, Small cars)
-  const catCars = (cat) => ORDER.filter(i => Core.MODELS[i].cat === cat);
-  const catList = () => Core.CATS.filter(c => ORDER.some(i => Core.MODELS[i].cat === c.id));
+  const catName = (M) => { const c = SHOW_CATS.find(x => x.id === cOf(M)); return c ? tr(c.name) : ''; };   // (in the chosen language: Mali avti, Small cars)
+  const catCars = (cat) => ORDER.filter(i => cOf(Core.MODELS[i]) === cat);
+  const catList = () => SHOW_CATS.filter(c => ORDER.some(i => cOf(Core.MODELS[i]) === c.id));
   const catPick = {};   // (the car last looked at in each category, this visit)
   // the car d steps on in the display order from the one chosen now (ok: only those it may be, e.g. the career's garage)
   function carStep(d, ok) {
@@ -783,7 +785,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // the category d steps on from the chosen car's (only those with a car it may be): its car (catFirst)
   function catStep(d, ok) {
     const cats = catList().filter(c => catCars(c.id).some(i => !ok || ok(Core.MODELS[i]))), n = cats.length; if (!n) return S.car;
-    const j = cats.findIndex(c => c.id === Core.MODELS[S.car].cat), c = cats[j < 0 ? (d > 0 ? 0 : n - 1) : (j + d + n) % n];
+    const j = cats.findIndex(c => c.id === cOf(Core.MODELS[S.car])), c = cats[j < 0 ? (d > 0 ? 0 : n - 1) : (j + d + n) % n];
     return catFirst(c.id, ok);
   }
   // where the car screen goes back to (Nazaj, and Naprej's place): the title (Dirkaj), or the championship (its Izberi avto; the car the
@@ -805,8 +807,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   function buildCarNav(M) {
     const cats = $('car-cats'), strip = $('car-strip');
     if (!cats.children.length || cats.dataset.lang !== Lang.cur) { cats.innerHTML = catList().map(c => '<button class="cat-chip" data-cat="' + c.id + '">' + esc(tr(c.name)) + '</button>').join(''); cats.dataset.lang = Lang.cur; }   // (built anew in the other language)
-    let cSel = null; for (const b of cats.children) { const on = b.dataset.cat === M.cat; b.classList.toggle('sel', on); if (on) cSel = b; }
-    const L = catCars(M.cat), key = M.cat + '|' + Lang.cur + '|' + (inCareer() ? career.cars.join() + '|' + career.money : '-');   // (the prices: 12.300 🪙 / 12,300 🪙)
+    let cSel = null; for (const b of cats.children) { const on = b.dataset.cat === cOf(M); b.classList.toggle('sel', on); if (on) cSel = b; }
+    const L = catCars(cOf(M)), key = cOf(M) + '|' + Lang.cur + '|' + (inCareer() ? career.cars.join() + '|' + career.money : '-');   // (the prices: 12.300 🪙 / 12,300 🪙)
     if (key !== stripKey) {   // (another category, or the career's garage changed: the strip anew; else only the chosen chip moves)
       const padOn = padSel && padSel.parentElement === strip;
       strip.innerHTML = L.map(i => carChip(i, i === S.car)).join(''); stripKey = key;
@@ -819,7 +821,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   }
   function buildCarScreen() {
     const M = Core.MODELS[S.car];
-    if (ORDER.includes(S.car)) catPick[M.cat] = S.car;
+    if (ORDER.includes(S.car)) catPick[cOf(M)] = S.car;
     $('car-name').textContent = M.name;
     $('car-drive').textContent = DRIVE_TAG[M.drive] || M.drive;
     $('car-credit').textContent = tr(M.credit || (M.def && M.def.credit) || '');
