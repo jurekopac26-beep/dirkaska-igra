@@ -6,6 +6,8 @@
 //  - a formula rival: its parts one mesh too, the rear wing with its DRS flap a mesh of its own; on NIZKA none of its parts casts a shadow
 //  - the one mesh looks as the pieces it stands for (the same still drawn both ways, close up from the front three-quarter, by day): the
 //    lit panels, the matte trim and under-parts, the unlit head lamp lenses (MeshBasic: their own cream, not shaded), intact and wrecked
+//  - the cars' blob shadows and the rivals' wheels and tail lamps go to the screen in a few draw calls (cbSync: instanced, the lamps merged
+//    each frame); the same still drawn both ways does not differ by a pixel
 //  - a car out of the view (past the fog) leaves the scene and its damage is still followed; a shot (the photo mode) puts every car back;
 //    back in the view, back in the scene. The player's car never leaves it
 //   node tests/browser/carcull.test.mjs
@@ -38,7 +40,15 @@ try {
     const st = (v) => ({ merged: !!v.partsM && v.partsM.visible && !!v.partsM.parent, detHidden: !!v.det && !v.det.visible, bodyMat: !!v.partsM && v.partsM.material === v.body.material,
       verts: v.partsM ? v.partsM.geometry.attributes.position.count : 0, want: v.det ? want(v) : -1, meshes: meshes(v), covers: (v.tailCov || []).length, lost: Object.keys(v.parts).filter(n => !v.parts[n].visible).length });
     const pv = Render.viewOf(P), AI = R.cars.filter(c => !c.isPlayer), c = AI.find(q => !Render.viewOf(q).kit && !Render.viewOf(q).fp), v0 = Render.viewOf(c);
-    const out = { player: { partsM: !!pv.partsM, panels: Object.values(pv.parts).filter(m => m.parent && m.visible && m.isMesh).length, inScene: !!pv.grp.parent }, intact: st(v0), lookI: look(c, P) };
+    // the field's small parts (cbSync): the same still with every car's blob and the rivals' wheels and tail lamps drawn one by one
+    // (the debug switch noBatch), then gathered into a few draw calls: WebGL draw calls of the frame and the pixels that differ
+    const batch = (() => { const cv = document.querySelector('canvas'), gl = cv.getContext('webgl2') || cv.getContext('webgl'), G = Object.getPrototypeOf(gl), was = {}; let calls = 0;
+      for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const f = G[k]; if (f) { was[k] = f; G[k] = function (...a) { calls++; return f.apply(this, a); }; } }
+      const still = (noBatch) => { Render.setDebug({ noBatch }); let n = 0; for (let i = 0; i < 3; i++) { calls = 0; Render.frame(0, 1, P, 'chase', { noFx: true }); n = calls; } return { n, px: grab() }; };
+      const A = still(true), B = still(false); let diff = 0; for (let i = 0; i < A.px.length; i++) if (A.px[i] !== B.px[i]) diff++;
+      for (const k in was) G[k] = was[k];
+      return { apart: A.n, gathered: B.n, diff, cars: R.cars.filter(q => { const w = Render.viewOf(q); return !w.cull && !!w.grp.parent; }).length }; })();
+    const out = { player: { partsM: !!pv.partsM, panels: Object.values(pv.parts).filter(m => m.parent && m.visible && m.isMesh).length, inScene: !!pv.grp.parent }, intact: st(v0), lookI: look(c, P), batch };
     // wrecked: the mesh built again
     Core.wreckCar(c); fr(2); out.wreck = st(v0);
     // damaged, no fire (a wreck burns: then its char and scratches go on the one mesh too, by design): panels off, a head and a tail lamp smashed
@@ -65,6 +75,7 @@ try {
   T.check('a rival of the 11: its panels, lenses and covers one mesh with the body\'s material (det never drawn); the player\'s car its panels one by one', I.merged && I.detHidden && I.bodyMat && I.verts === I.want && I.verts > 0 && !r.player.partsM && r.player.panels >= 6,
     JSON.stringify({ intact: I, player: r.player }));
   T.check('a rival of the 11 draws at most 9 meshes (body, tail lamps, number, front wheels, blob, the merged panels; a rally body\'s two side numbers)', I.meshes <= 9, 'meshes ' + I.meshes);
+  T.check('the field\'s small parts (blobs, wheels, tail lamps) in a few draw calls: at least 10 fewer than drawn one by one, the picture the same to the pixel', r.batch.gathered <= r.batch.apart - 10 && r.batch.diff === 0, JSON.stringify(r.batch));
   const W = r.wreck;
   T.check('wrecked: the mesh built again with what shows now (panels lost, the parts under them, the smashed tail lamps\' covers)', W.merged && W.lost > 0 && W.verts === W.want && W.verts !== I.verts && W.covers > 0, JSON.stringify(W));
   const E = r.rep[r.rep.length - 1];
