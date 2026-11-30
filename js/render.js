@@ -2924,6 +2924,7 @@ const Render = (function () {
   class Particles {
     constructor(max, additive) {
       this.max = max; this.cur = 0; this.n = 0;   // (n: how many were ever emitted: the tests)
+      this.lo = max; this.hi = -1;   // (the slots changed since the last drawing: flush)
       this.pos = new Float32Array(max * 3); this.col = new Float32Array(max * 4); this.size = new Float32Array(max);
       this.vel = new Float32Array(max * 3); this.life = new Float32Array(max); this.ml = new Float32Array(max);
       this.floor = new Float32Array(max);
@@ -2977,7 +2978,8 @@ const Render = (function () {
     update(dt) {
       const n = this.max, I = this.info;
       for (let i = 0; i < n; i++) {
-        if (this.life[i] <= 0) { this.size[i] = 0; this.col[i * 4 + 3] = 0; continue; }
+        if (this.life[i] <= 0) { if (this.size[i] !== 0 || this.col[i * 4 + 3] !== 0) { this.size[i] = 0; this.col[i * 4 + 3] = 0; if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i; } continue; }
+        if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i;
         this.life[i] -= dt;
         const t = 1 - this.life[i] / this.ml[i];
         const dr = Math.max(0, 1 - this.drag[i] * dt);
@@ -2988,7 +2990,16 @@ const Render = (function () {
         this.col[i * 4 + 3] = this.a0[i] * (1 - t) * Math.min(1, t * 8 + 0.2);
         if (I) I[i * 2 + 1] = t;
       }
-      this.aPos.needsUpdate = true; this.aCol.needsUpdate = true; this.aSize.needsUpdate = true; if (I) this.aInfo.needsUpdate = true;
+    }
+    // O-30-2: the pools went to the GPU whole each frame (the smoke's 2400 slots: 95 KB, the sparks' 700: 22 KB), though a slot changes
+    // only while its puff lives: emit and update note the slots they wrote (lo..hi), flush before the scene is drawn sends that range
+    // alone, and nothing while no puff lives. The GPU's copy is as it was with the whole pool sent: the slots outside the range have
+    // not changed since they were last sent.
+    flush(all) {   // (all: the whole pool, as before: the tests, the debug switch fxAll)
+      let lo = this.lo, hi = this.hi; if (all) { lo = 0; hi = this.max - 1; } if (hi < lo) return; this.lo = this.max; this.hi = -1;
+      const R = this.aPos.updateRange; if (R.count !== -1) { const a = R.offset / 3, b = a + R.count / 3 - 1; if (a < lo) lo = a; if (b > hi) hi = b; }   // (the range before it not drawn yet: both)
+      const n = hi - lo + 1;
+      for (const A of this.aInfo ? [this.aPos, this.aCol, this.aSize, this.aInfo] : [this.aPos, this.aCol, this.aSize]) { A.updateRange.offset = lo * A.itemSize; A.updateRange.count = n * A.itemSize; A.needsUpdate = true; }
     }
     clear(keep) { if (!keep) { this.life.fill(0); return; } for (let i = 0; i < this.max; i++) if (!this.keep[i]) this.life[i] = 0; }   // (keep: the flames stay)
   }
@@ -5383,6 +5394,7 @@ const Render = (function () {
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = !race.pol; if (D && D.vrHide) { D.vrHide.grp.visible = !!race.pol; hideDoor(D.vrHide, 0); D.vrHide.t = 0; } }   // (Vršič: the race's finish, or the building the run from the police ends in, its door up)
     particles.clear(); sparkP.clear(); skids.clear(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
+    geoWarmDue = true;   // (the race's first frame: all of it onto the GPU before the start, geoWarm)
   }
   // the run from the police over: the player has driven into the building at the top (pol.goal, the event 'hideout'): a TV camera outside, down
   // the road from its door and over to the road's side, looks at it as the car disappears inside and the roller door comes down (rdDoor); the
@@ -10897,6 +10909,43 @@ const Render = (function () {
       scene.add(v.grp); carPose(v); v.grp.updateMatrixWorld(true); carGlows(v); if (v.tlG) { scene.add(v.tlG); v.tlG.updateMatrixWorld(true); } back = true; }   // (back in: where updateCars put it this frame, its lamps lit)
     if (back) { glows.end(); streaks.end(); }
   }
+  // O-30-2 (the user on the phone, 30. 11. 2026: »se vedno malo stekne ko je veliko avtov skupaj recimo pred prvim ovinkom«): three puts
+  // a geometry's buffers on the GPU when it is first drawn, and much of a race was first drawn during it: a rival's own model as it
+  // came near (NIZKA: until then its far mesh) or back into the view (carCull), each piece of the world, the crowd and the verge as
+  // the first corner turned the camera to it (a piece of the world: 140 to 210 KB), measured in docs/zatikanje-start.md: 30 frames in
+  // the first 13 s with such a first drawing, the worst 3 to 4 times a frame's usual drawing. geoWarm, in a race's first frame and
+  // before its picture: all that is in the scene and not yet on the GPU drawn once into one pixel (the scissor): out of the view,
+  // hidden by a switch, a distance or its layer, and the cars carCull has taken out. A hidden light stays hidden (the lights make the
+  // shaders). What it changed for that drawing is put back before the frame's own picture, drawn after it as ever; a geometry
+  // warmed once is not warmed again (a restart: only the new cars).
+  let geoWarmDue = false; const geoWarmSet = new WeakSet();
+  const _gwL = [], _gwS = new THREE.Vector4();
+  function gwWalk(o, forced, mask) {   // (true: something under o has yet to be drawn)
+    if (o.isLight) { if (forced && o.visible) { _gwL.push(o, 0, true, 0); o.visible = false; } return false; }
+    const hid = !o.visible; let need = false;
+    if ((o.isMesh || o.isLine || o.isPoints) && o.geometry && o.material && !geoWarmSet.has(o.geometry)) { geoWarmSet.add(o.geometry); need = true;
+      _gwL.push(o, 1, o.frustumCulled, o.layers.mask); o.frustumCulled = false; o.layers.mask = mask; }
+    const ch = o.children; for (let i = 0; i < ch.length; i++) if (gwWalk(ch[i], forced || hid, mask)) need = true;
+    if (hid && need) { _gwL.push(o, 0, false, 0); o.visible = true; }
+    return need;
+  }
+  function geoWarm(rt) {   // (rt: where the frame's picture is drawn, the shaders are made for it: the post pass's target or the screen)
+    geoWarmDue = false;
+    const L = _gwL, add = []; L.length = 0;
+    for (const v of views) if (v.cull) { add.push(v.grp); if (v.tlG) add.push(v.tlG); }
+    for (const g of add) scene.add(g);
+    try {
+      if (!gwWalk(scene, false, camera.layers.mask)) return;
+      if (rt) { _gwS.copy(rt.scissor); const st = rt.scissorTest; rt.scissor.set(0, 0, 1, 1); rt.scissorTest = true; renderer.setRenderTarget(rt);
+        try { renderer.render(scene, camera); } finally { rt.scissor.copy(_gwS); rt.scissorTest = st; } }
+      else { renderer.getScissor(_gwS); const st = renderer.getScissorTest(); renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true);
+        try { renderer.render(scene, camera); } finally { renderer.setScissor(_gwS); renderer.setScissorTest(st); } }
+    } catch (e) { if (typeof console !== 'undefined') console.warn('geoWarm', e); }   // (only a head start: the race is drawn without it)
+    finally {
+      for (let i = L.length - 4; i >= 0; i -= 4) { const o = L[i]; if (L[i + 1]) { o.frustumCulled = L[i + 2]; o.layers.mask = L[i + 3]; } else o.visible = L[i + 2]; }
+      L.length = 0; for (const g of add) scene.remove(g);
+    }
+  }
   function frame(dt, alpha, target, mode, opt) {
     time += dt;
     const cdt = opt && opt.rdt != null ? opt.rdt : dt;   // (the replay: the recording's own step, dt × its speed, 0 while it stands: the pit crew and the film camera on that clock)
@@ -10966,10 +11015,11 @@ const Render = (function () {
       const U = post.mat.uniforms; U.uFocus.value = post.focus; U.uBand.value = (camera.aspect < 1 ? 0.2 : 0.24) + (post.span || 0); U.uBlur.value = 0.8;   // (a soft depth of field only towards the edges)
       if (!cam.shot) U.uBlur.value = 0; else if (cam.shot && cam.shot.blur != null) { U.uBlur.value = cam.shot.blur; if (cam.shot.blur > 0) U.uBand.value = 0.06; }   // (no miniature look in the race, all the cars stay sharp in every camera; the photo mode's own: a narrow sharp band on the car)
       speedLook(target, alpha, U); U.uCas.value = casDrawn = casK();   // (the sharpening: casK)
-      cbSync(); renderer.setRenderTarget(post.rt); renderer.render(scene, camera);   // (cbSync: the field's small parts in few calls, from the cars as they stand now)
+      cbSync(); particles.flush(dbg.fxAll); sparkP.flush(dbg.fxAll); if (geoWarmDue && !dbg.noWarm) geoWarm(post.rt);
+      renderer.setRenderTarget(post.rt); renderer.render(scene, camera);   // (cbSync: the field's small parts in few calls, from the cars as they stand now)
       if (post.bloom > 0) bloomPass(); U.uBloom.value = post.bloom;
       renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
-    } else { casDrawn = 0; cbSync(); renderer.render(scene, camera); }
+    } else { casDrawn = 0; cbSync(); particles.flush(dbg.fxAll); sparkP.flush(dbg.fxAll); if (geoWarmDue && !dbg.noWarm) geoWarm(null); renderer.render(scene, camera); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
   }
@@ -11173,7 +11223,7 @@ const Render = (function () {
     if (fov) { showCam.fov = f; showCam.updateProjectionMatrix(); }
   }
   function info() { return renderer ? renderer.info : null; }
-  const dbg = { noSmoke: false, allCars: false };
+  const dbg = { noSmoke: false, allCars: false, noWarm: false, fxAll: false };   // (the tests: noWarm, a race without geoWarm; fxAll, the particles' whole pools to the GPU each frame)
   function setDebug(o) { Object.assign(dbg, o); }
   function fxStats() { let n = 0, sp = 0; for (let i = 0; i < particles.max; i++) if (particles.life[i] > 0) n++; for (let i = 0; i < sparkP.max; i++) if (sparkP.life[i] > 0) sp++; return { alive: n, emitted: particles.cur, sparks: sp, total: particles.n, sparksN: sparkP.n }; }   // (sparks: alive now; total / sparksN: how many particles / sparks were ever emitted)
   function winCount() { let n = 0; if (world && world.root) world.root.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.userData && m.userData.win) n++; }); return n; }   // (tests: the materials with the lit windows)

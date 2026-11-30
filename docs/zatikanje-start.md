@@ -254,3 +254,28 @@ Mali deli polja gredo na zaslon skupaj (`cbSync` v `js/render.js`, pred vsakim r
   Klicev je 20 (Jezero) do 34 (Monaco) manj, risanje pa je v povprečju serij na Jezeru enako (15,8 proti 15,9 ms) in v Monaku 0,5 ms krajše (15,7 → 15,1 ms); razpon med zagonoma iste nastavitve je 1–2 ms, torej je razlika v šumu. Cilj 16,7 ms ni dosežen.
 - **Zakaj tako malo.** Zgornja meja za male dele je bila izmerjena prej: če se sence, kolesa, luči in številke tekmecev sploh ne rišejo, je risanje 15,5 → 12,9 ms pri 160 → 122 klicih. Združevanje od tega vzame samo ceno klicev; oglišča in pike ostanejo, prav tako delo na izvirnik pred risanjem (matrike vsako sličico). Merilnik riše s programskim WebGL (SwiftShader), kjer tudi oglišča in pike računa procesor, zato klic v njem tehta razmeroma malo. Na telefonu z grafičnim procesorjem je razmerje lahko drugačno; tega tukaj ni mogoče izmeriti, pove pa preizkus na pravem telefonu s predogledom (stikalo `noBatch` v orodju za napake ni izpostavljeno, primerjava je `main` proti beta/1319).
 - **Kaj bi še šlo** (ni narejeno, ocene niso izmerjene): številke na avtih v eni sliki in enem klicu (še 7–15 klicev; prosojne, vrstni red risanja je občutljiv); karoserije tekmecev v enem klicu (barva avta v ogliščih, sestavljanje ob vsaki poškodbi; posega v poškodbe, ki so del Trki #608). V merilniku od nobene ni pričakovati več kot nekaj desetink ms, ker tudi preprostejši oddaljeni avti (»Pravilo gneče« zgoraj, 171 → 139 klicev) časa niso merljivo skrajšali.
+
+### Zatikanje v gneči pred prvim ovinkom: prvo nalaganje na GPU (odločitev O-30-2)
+
+Poročilo s telefona (30. 11., predogled #1319): »bolje, ampak se še vedno malo zatakne, ko je veliko avtov skupaj, recimo pred prvim ovinkom, ko se kadi za njimi in imajo prižgane zavorne luči«. Meritev (Jezero, 16 avtov, 844 × 390, procesor 4× počasneje, prvih 13 s dirke, vse tri ravni podrobnosti) pred spreminjanjem:
+
+- **Zavorne luči niso vzrok, dim samo deloma.** Med vožnjo se ne ustvari noben material, nobena tekstura in noben program senčenja (37 tekstur, 44 programov ves čas); zavorne luči so po O-30-1 dva klica. Dima je na startu do okoli 1000 delcev od 2400 in prekrije zaslon do 3,6-krat (tehtano s prosojnostjo do 0,6): to je polnjenje pik, ki ga merilnik s programskim risanjem ne oceni zanesljivo (glej »Kaj ostane«). Izmerljivo pa se zatakne, ko three geometrijo **prvič nariše** in jo šele takrat naloži na GPU: podrobni modeli tekmecev, ko se iz daljnega modela preklopijo v bližnjega (prav v gneči pred ovinkom), in kosi sveta, gledalci in rob proge, ko se kamera obrne v ovinek (140–210 KB naenkrat). Takih sličic je bilo v prvih 13 s okoli 30; risanje v njih povprečno 16 ms namesto 12–14 ms, v najdaljši 2–4 običajne.
+- **Drugo breme:** zalogi delcev (dim 2400 mest, 95 KB; iskre 700, 22 KB) sta šli na GPU celi vsako sličico, čeprav se spremeni nekaj deset mest.
+
+Popravek (`js/render.js`; slika in fizika nespremenjeni):
+
+- `geoWarm`: v prvi sličici dirke (pred lučmi) se vse, kar je v sceni, tudi skrito in avti zunaj pogleda, enkrat nariše v eno piko (`scissor` 1 × 1), ki jo redno risanje iste sličice prekrije. Od takrat med dirko ni prvega nalaganja.
+- `Particles.flush`: na GPU gre samo razpon mest, ki so se spremenila (mrtvo mesto se enkrat izprazni).
+
+| raven | sličic s prvim nalaganjem, prej → potem | risanje v njih prej: povprečje / največ (običajna sličica) |
+|---|---|---|
+| Nizka | 31 → 3 | 15,8 / 44,6 ms (11,9) |
+| Srednja | 29 → 2 | 16,0 / 27,5 ms (12,7) |
+| Visoka | 29 → 1 | 16,6 / 35,6 ms (14,0) |
+
+Nalaganje na GPU na sličico: okoli 181–185 KB → 51–116 KB (največ, ko je dima največ). Število geometrij na GPU se med dirko ne spreminja več (Srednja: prej 147 → 176 v 13 s, zdaj 505 ves čas).
+
+- **Slika je enaka do pike** (`tests/browser/carcull.test.mjs`): sličica, v kateri teče ogrevanje (1634 novih pomnilnikov), in ista brez njega: 0 različnih pik; ista sličica z živim dimom, delci poslani delno in celi (stikalo `fxAll`): 0. Po ogrevanju obhod kamere po krogu ne ustvari nobenega pomnilnika GL (brez ogrevanja, stikalo `noWarm`: 389 na Jezeru). Ločeni zagoni se med seboj razlikujejo že z isto kodo (dim), zato primerjava slik dveh zagonov ne dokazuje ničesar.
+- **Cena.** Enkrat ob startu, pred lučmi (procesor 4×): Jezero Nizka prva sličica 162 proti 105 ms, Kotor Nizka +67 ms, Kotor Visoka +32 ms, Jezero Visoka enako. Na GPU je več geometrije, kot bi je krog sam kdaj narisal: Spa Nizka 51,8 MB proti 43,1 MB (okoli 20 % več: kosi sveta, ki jih krog ne pokaže, in modeli tekmecev). Običajne sličice so enako dolge kot prej (Srednja risanje 13,9 ms, Visoka 13,5 ms); klici risanja 134–170 (meja ~300).
+- **Česa popravek ne odpravi.** Posamezne zelo dolge sličice v merilniku (JS 70–120 ms, 1–3 v 13 s) so prej in potem; ne sovpadajo s prvim nalaganjem in njihov vzrok ni določen (korak fizike v gneči, sproščanje pomnilnika ali šum merilnega stroja). Mediana in p95 sličice sta v razponu zagonov enaka kot prej. Ali je bilo na telefonu vidno prav prvo nalaganje, pokaže samo preizkus na telefonu.
+- **Kaj ostane** (ni spremenjeno; vsako bi spremenilo sliko ali sodi v drugo temo): 1–3 sličice, ko trk sestavi model avta znova (nova geometrija; Trki #608); prekrivanje dima v gneči (polnjenje pik, cenejše samo z drugačnim dimom: možnosti s slikami); prilagodljiva ločljivost, ki sredi dirke zamenja velikost slike (`adaptive` → `resize`); zvok ob zaviranju (novi vozli v `sfx.js`). Če se na telefonu še zatika, je naslednji korak profil na pravem telefonu, ker merilnik riše programsko.

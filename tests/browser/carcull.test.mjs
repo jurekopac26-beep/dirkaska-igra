@@ -10,6 +10,11 @@
 //    each frame); the same still drawn both ways does not differ by a pixel
 //  - a car out of the view (past the fog) leaves the scene and its damage is still followed; a shot (the photo mode) puts every car back;
 //    back in the view, back in the scene. The player's car never leaves it
+//  - the race's first frame puts every geometry of the scene onto the GPU (geoWarm): the camera taken round the lap afterwards makes no
+//    GL buffer (without the pass, the debug switch noWarm: hundreds, each as it first comes into view, a frame held up mid-race); the
+//    frame the pass runs in shows the same picture to the pixel
+//  - the particles send the GPU only the slots that changed (Particles.flush): the same still with live smoke, drawn so and with the
+//    whole pools sent (the debug switch fxAll), does not differ by a pixel
 //   node tests/browser/carcull.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -21,9 +26,17 @@ try {
   await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'rally'); });
   await startTrack(page, 'spa');
   const r = await page.evaluate(() => {
-    const g = window.__game, R = g.race, P = R.player; g.pause(); g.sim(3, true);
+    const g = window.__game, R = g.race, P = R.player; g.pause();
     const fr = (n) => { for (let i = 0; i < (n || 1); i++) Render.frame(1 / 60, 1, P, 'chase', {}); };
-    Render.resetCam(); fr(4);
+    // the camera round the lap (12 places, the player's car put there and back): GL buffers made on the way, the geometries on the GPU
+    const tour = (R, P) => { const cv = document.querySelector('canvas'), G = Object.getPrototypeOf(cv.getContext('webgl2') || cv.getContext('webgl')), cb = G.createBuffer, T = R.track; let made = 0;
+      Render.frame(1 / 60, 1, P, 'chase', {}); G.createBuffer = function () { made++; return cb.apply(this, arguments); };
+      const geo = [Render.info().memory.geometries], sv = [P.x, P.z, P.h, P.px, P.pz];
+      for (let k = 1; k <= 12; k++) { const i = Math.floor(T.N * k / 12) % T.N, j = (i + 2) % T.N; P.x = P.px = T.px[i]; P.z = P.pz = T.pz[i]; P.h = Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]);
+        Render.resetCam(); for (let n = 0; n < 3; n++) Render.frame(1 / 60, 1, P, 'chase', {}); }
+      [P.x, P.z, P.h, P.px, P.pz] = sv; G.createBuffer = cb; Render.resetCam(); geo.push(Render.info().memory.geometries); return { made, geo }; };
+    window.__tour = tour; const warm = tour(R, P);
+    g.sim(3, true); Render.resetCam(); fr(4);
     const shown = (o, top) => { for (let p = o; p && p !== top; p = p.parent) if (!p.visible) return false; return true; };
     const meshes = (v) => { let n = 0; v.grp.traverse(o => { if (o.isMesh && shown(o, v.grp.parent)) n++; }); return n; };
     // what the merged mesh should hold: every mesh shown under det, as triangles
@@ -48,7 +61,7 @@ try {
       const A = still(true), B = still(false); let diff = 0; for (let i = 0; i < A.px.length; i++) if (A.px[i] !== B.px[i]) diff++;
       for (const k in was) G[k] = was[k];
       return { apart: A.n, gathered: B.n, diff, cars: R.cars.filter(q => { const w = Render.viewOf(q); return !w.cull && !!w.grp.parent; }).length }; })();
-    const out = { player: { partsM: !!pv.partsM, panels: Object.values(pv.parts).filter(m => m.parent && m.visible && m.isMesh).length, inScene: !!pv.grp.parent }, intact: st(v0), lookI: look(c, P), batch };
+    const out = { warm, player: { partsM: !!pv.partsM, panels: Object.values(pv.parts).filter(m => m.parent && m.visible && m.isMesh).length, inScene: !!pv.grp.parent }, intact: st(v0), lookI: look(c, P), batch };
     // wrecked: the mesh built again
     Core.wreckCar(c); fr(2); out.wreck = st(v0);
     // damaged, no fire (a wreck burns: then its char and scratches go on the one mesh too, by design): panels off, a head and a tail lamp smashed
@@ -93,10 +106,33 @@ try {
     const c = R.cars.find(q => !q.isPlayer), v = Render.viewOf(c), pv = Render.viewOf(P), P2 = v.parts, look = window.__look(c, P);
     const r = { fp: !!v.fp, merged: !!v.partsM && v.partsM.visible, detHidden: !v.det.visible, wing: P2.bumperR.parent === v.bodyG && !!v.drsFlap, inDet: Object.keys(P2).filter(n => n !== 'bumperR').every(n => P2[n].parent === v.det),
       shadows: Object.keys(P2).filter(n => P2[n].castShadow).length + (v.partsM.castShadow ? 1 : 0), player: !!pv.partsM, playerWing: pv.parts.bumperR.castShadow, look };
+    // the field driven off the grid till its smoke is in the air (the autopilot; a frame a step once the lights are out), then the same still
+    // three ways: the particles' changed slots sent, the whole pools (fxAll), the changed slots again
+    const grab = () => { const cv = document.querySelector('canvas'), c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const x = c2.getContext('2d'); x.drawImage(cv, 0, 0); return x.getImageData(0, 0, cv.width, cv.height).data; };
+    for (let k = 0; k < 300 && (g.phase === 'intro' || g.phase === 'lights'); k++) g.sim(0.1, true);
+    let n = 0; for (; n < 600 && Render.fxStats().alive < 120; n++) { g.sim(1 / 60, true); Render.frame(1 / 60, 1, P, 'chase', {}); }
+    const still = (fxAll) => { Render.setDebug({ fxAll }); for (let i = 0; i < 3; i++) Render.frame(0, 1, P, 'chase', { noFx: true }); return grab(); };
+    const A = still(false), B = still(true), C = still(false); let dAB = 0, dAC = 0; for (let i = 0; i < A.length; i++) { if (A[i] !== B[i]) dAB++; if (A[i] !== C[i]) dAC++; }
+    r.fx = { frames: n, alive: Render.fxStats().alive, dAB, dAC };
     g.resume(); return r;
   });
+  console.log(JSON.stringify(f));
+  // the same tour on a track not seen yet, its race started without geoWarm (the debug switch noWarm): what the pass spares the race;
+  // then a still without the pass, the switch off (the pass due since the race's start runs in the next frame: the rest of the scene to
+  // the GPU), the still again
+  await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'rally'); Render.setDebug({ noWarm: true }); });
+  await startTrack(page, 'jezero');
+  const cold = await page.evaluate(() => { const g = window.__game, P = g.race.player; g.pause(); const r = window.__tour(g.race, P);
+    const cv = document.querySelector('canvas'), G = Object.getPrototypeOf(cv.getContext('webgl2') || cv.getContext('webgl')), cb = G.createBuffer;
+    const grab = () => { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const x = c2.getContext('2d'); x.drawImage(cv, 0, 0); return x.getImageData(0, 0, cv.width, cv.height).data; };
+    const fr0 = () => Render.frame(0, 1, P, 'chase', { noFx: true }); fr0(); fr0(); fr0(); const A = grab();
+    r.pass = 0; G.createBuffer = function () { r.pass++; return cb.apply(this, arguments); }; Render.setDebug({ noWarm: false }); fr0(); G.createBuffer = cb; const B = grab();
+    r.diff = 0; for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) r.diff++;
+    g.resume(); return r; });
+  T.check('the race\'s first frame puts the whole scene onto the GPU: the camera round the lap makes no GL buffer after it (without the pass: over 100)', r.warm.made === 0 && r.warm.geo[1] === r.warm.geo[0] && cold.made > 100, JSON.stringify({ warm: r.warm, cold: { made: cold.made, geo: cold.geo } }));
+  T.check('the frame the pass runs in (the rest of the scene to the GPU: over 100 GL buffers) shows the same picture to the pixel', cold.pass > 100 && cold.diff === 0, JSON.stringify({ pass: cold.pass, diff: cold.diff }));
+  T.check('the particles send only the slots that changed: the same still with live smoke, drawn so and with the whole pools sent, the same to the pixel', f.fx.alive >= 120 && f.fx.dAB === 0 && f.fx.dAC === 0, JSON.stringify(f.fx));
   T.check('a formula rival: its parts one mesh, the rear wing with its DRS flap its own; on NIZKA no part casts a shadow (the player\'s car as before)', f.fp && f.merged && f.detHidden && f.wing && f.inDet && f.shadows === 0 && !f.player && f.playerWing, JSON.stringify(f));
-  await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'rally'); });
   T.check('the one mesh looks as the pieces it stands for (the same still drawn both ways, by day): a rival of the 11 intact and damaged (its lenses unlit: MeshBasic\'s cream), a formula',
     r.lookI.n <= 20 && r.lookI.unlit > 0 && r.lookD.n <= 20 && r.lookD.unlit > 0 && r.lookD.unlit < r.lookI.unlit && f.look.n <= 20, JSON.stringify({ intact: r.lookI, damaged: r.lookD, formula: f.look }));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
