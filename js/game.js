@@ -5074,9 +5074,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   }
   // the sign clear of the block at the top in the middle (the clock, the splits, the police's), however wide the phone's fonts make it: css
   // puts it where it fits on the usual ones; on its side further left of it, upright lower under it (the driving school's: as css has it)
-  let noteAt0 = '';
+  // (the block's size is not read each frame: with the clock's text just written that makes the browser lay the page out in the middle of
+  // the frame, ~1 ms of a phone's 16.7 (30. 11.); a ResizeObserver counts its changes instead, timesRev; without one: read as before)
+  let noteAt0 = '', timesRev = 0, timesRO = null;
   function placeNote(el) {
-    const B = $('h-times'), hc = $('hud').className, k = innerWidth + 'x' + innerHeight + '|' + hc + '|' + B.offsetWidth + 'x' + B.offsetHeight;   // (again only when the block or the screen changes)
+    const B = $('h-times'), hc = $('hud').className;
+    if (!timesRO && window.ResizeObserver) { timesRO = new ResizeObserver(() => { timesRev++; }); timesRO.observe(B, { box: 'border-box' }); }
+    const k = innerWidth + 'x' + innerHeight + '|' + hc + '|' + (timesRO ? timesRev : B.offsetWidth + 'x' + B.offsetHeight);   // (again only when the block or the screen changes)
     if (k === noteAt0) return; noteAt0 = k;
     el.style.right = el.style.top = '';
     const T = /\bschool\b/.test(hc) ? null : timesBox(); if (!T) return;
@@ -7251,7 +7255,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
         lapHTML: (v) => lapHTML(v),   // (tests: the lap's markup in the second row for a text, as setLap writes it)
         sim(sec, auto, steer, thr, brk) { pkFlySkip(); /* (a simulated race starts without Pikes Peak's flyover) */ const inp = { steer: steer || 0, thr: thr == null ? 1 : thr, brk: brk || 0, gas: thr == null || thr > 0.05 ? 1 : 0, digital: true }; for (let t = 0; t < sec && race; t += STEP) { if (auto) { Core.aiControl(race.player, race, STEP); inp.steer = race.player.inSteer; inp.thr = race.player.inThr; inp.brk = race.player.inBrk; inp.gas = inp.thr > 0.05 ? 1 : 0; } if (phase !== 'done') updatePhase(STEP, inp); if (auto && (phase === 'intro' || phase === 'lights')) inp.thr = inp.gas = 0; stepRace(STEP, inp); } },   // (the autopilot: off the gas on the grid, on it as the lights go out)
         drive(sec, f) { pkFlySkip(); const inp = { steer: 0, thr: 0, brk: 0, digital: true }; for (let t = 0; t < sec && race && phase !== 'done'; t += STEP) { Core.aiControl(race.player, race, STEP); const o = f(race.player, school && school.live, phase) || {}; inp.steer = race.player.inSteer; inp.thr = o.thr || 0; inp.brk = o.brk || 0; updatePhase(STEP, inp); stepRace(STEP, inp); } },   // (tests: the autopilot's steering, the throttle and the brake given)
-        noteAt(s, v) { noteForce = s == null ? null : { s, v: v || 0 }; if (race && race.player) updateNote(race.player); const g = noteForce && track.signAt(noteForce.s, noteForce.v);   // (tests: the corner sign as at s m along the road at v m/s; null: the car's own again)
+        noteAt(s, v) { noteForce = s == null ? null : { s, v: v || 0 }; noteAt0 = ''; if (race && race.player) updateNote(race.player); const g = noteForce && track.signAt(noteForce.s, noteForce.v);   // (tests: the corner sign as at s m along the road at v m/s; null: the car's own again)
           return { key: lastNote, cls: $('h-note').className, d: $('h-note-path').getAttribute('d'), kind: g ? g.kind : null }; },
         get prvi() { return { fresh: prviFresh, can: prviCan(), race: !!(prvi && prvi.race), seen: localStorage.getItem('tdgp-prvi') === '1', state: localStorage.getItem('tdgp-prvi') }; },   // (Prvič na cesti)
         get school() { return school && { id: school.L.id, live: school.live, done: !!school.done }; }, schoolMedals: (id) => { const L = SCHOOL.find(x => x.id === id); return L && { m: schoolMedals(L), ref: schoolRef(L), rec: schoolRec(L) }; } };
