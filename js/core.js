@@ -4823,14 +4823,11 @@ const Core = (function () {
   // them in place of the knock (pushed apart, no bounce, no damage) left cars standing at the outside of the first hairpin (the safety
   // car in the first 27 s in 17 starts of 96 against 6 as here and as before, 5 with LOD off; docs/zatikanje-start.md, 29. 11.).
   // off: LOD off for the visit (the quick entry's lod=0).
-  // nf: the lower rate for the far cars from a field of more than nf cars on (15: a race of 16-30 cars too, 30. 11.: the far rivals worked out
-  // more simply, the frame of a race of 16-24 cars on a phone; a race of 13 and its tests as ever; the big field's other rules, the AI's
-  // LOD.fol, stay from LOD.min on; nf 30: as till 30. 11.)
   // fs: with the LOD on the game catches up at most that many steps a frame (4 as in every other race; the quick entry's koraki=4-10
   // sets it for the visit: js/game.js, frame). fb, fm: past that cap a lone player's frame, in a race of any size, catches up to fm steps
   // while one more, at the cost of its steps so far, keeps them within fb ms of the real clock (0: the cap alone, as it was till 29. 11.;
   // the quick entry's proracun=0-40 sets it for the visit)
-  const LOD = { min: 30, nf: 15, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, fz: 40, off: false };
+  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, off: false };
   // the indices 0..n-1 in I sorted by cmp, ties by the index (what a stable sort of the list gives), by insertion from the order I had the last
   // time: from one step to the next only a few cars change places (Race._byDist, the order)
   function isortIx(I, n, cmp) {
@@ -8690,14 +8687,13 @@ const Core = (function () {
     // every car close to another at the full rate, as it was till 29. 11.
     _lodPlan(dt) {
       const cars = this.cars, P = this.player, n = cars.length;
-      if (LOD.off || n <= Math.min(LOD.min, LOD.nf) || !P || this.remotes.length || this.timeTrial || this.pol || this.tf) { if (this._lod) this._lod.on = false; return null; }
+      if (LOD.off || n <= LOD.min || !P || this.remotes.length || this.timeTrial || this.pol || this.tf) { if (this._lod) this._lod.on = false; return null; }
       const L = this._lod || (this._lod = { on: false, n: 0, h: dt, st: new Uint8Array(n), dt: new Float64Array(n), owe: new Float64Array(n), ow: new Uint8Array(n), kk: new Uint8Array(n), ex: new Float64Array(n), nr: new Uint8Array(n), tc: new Uint8Array(n), pd: new Float64Array(n) });
       const was = L.on, kn = LOD.tc > 0 && KC ? LOD.kn : 1; L.n++; L.on = true; L.h = dt;
       const go = this.state === 'racing', X = this.fl && this.fl.sc && this.fl.sc.car;   // (X: the safety car on the track)
-      const fz = this.track.open ? this.track.finishS - LOD.fz : Infinity;   // (a race up the road: the last LOD.fz m to the line at the full rate, the finish time and the order at the line those of the step it is crossed in)
       for (let i = 0; i < n; i++) {
         const c = cars[i]; let k = 1, cm = false;   // (cm: on the steps common to the cars close to another one)
-        if (go && c !== P && !c.net && !c.locked && !c.inPit && !c.pitWant && !c.pitG && !c.pitState && !c.fall && !c.air && !c.rl && (!L.nr[i] || kn > 1) && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0)) && !(c.q.s >= fz && !c.finished)) {
+        if (go && c !== P && !c.net && !c.locked && !c.inPit && !c.pitWant && !c.pitG && !c.pitState && !c.fall && !c.air && !c.rl && (!L.nr[i] || kn > 1) && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) {
           const g = c.dist - P.dist, dx = c.x - P.x, dz = c.z - P.z, d2 = dx * dx + dz * dz, sx = X ? c.x - X.x : 1e9, sz = X ? c.z - X.z : 0;
           if ((g > LOD.a || g < -LOD.b) && d2 > LOD.r * LOD.r && sx * sx + sz * sz > LOD.r * LOD.r) { if (L.tc[i] && kn > 1) k = 1; else if (L.nr[i]) { k = kn; cm = true; } else k = Math.abs(g) > LOD.r2 && d2 > LOD.r2 * LOD.r2 ? LOD.k2 : LOD.k; }
         }
