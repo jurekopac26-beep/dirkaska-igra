@@ -4826,8 +4826,33 @@ const Core = (function () {
   // fs: with the LOD on the game catches up at most that many steps a frame (4 as in every other race; the quick entry's koraki=4-10
   // sets it for the visit: js/game.js, frame). fb, fm: past that cap a lone player's frame, in a race of any size, catches up to fm steps
   // while one more, at the cost of its steps so far, keeps them within fb ms of the real clock (0: the cap alone, as it was till 29. 11.;
-  // the quick entry's proracun=0-40 sets it for the visit)
-  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, off: false };
+  // the quick entry's proracun=0-40 sets it for the visit).
+  // hk, hm, hn: a long frame in a lone player's race (hitchDt below; 0: none told apart, as till 30. 11.; the quick entry's zatik=0)
+  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, hk: 2.5, hm: 0.05, hn: 3, off: false };
+  // A long frame (a hitch) in a lone player's race (odločitev O-30-11, docs/zatikanje-start.md): the picture stood still for 0.1-0.2 s, and
+  // the frame after it used to catch up 4 to 8 steps (33-66 ms of the race) at once, all with the one input the frame read: the car went
+  // on blind for that long with the wheel as the player held it before the picture stopped, and the player saw the outcome only then.
+  // (Reading the input before each step does not help in a browser: no touch, key or tilt event is handed over inside a frame, so every
+  // step of the frame would read the same.) So such a frame takes only the steps of a usual frame: the hitch is a short stop of the
+  // race, not a jump, and the next input the player gives is to the picture they see. Each step is the same STEP as ever: the driving
+  // itself (forces, tyres, the car's model) is not touched, only how many steps the frame after a hitch takes.
+  // hitchDt(H, dt, on): the frame's time on the clock in s (not capped) -> 0 (a usual frame: stepped as ever) or the time to step in its
+  // place, the usual frame's (the median of the 9 frames before it). A hitch: over LOD.hk times the usual frame and over LOD.hm s (at 60
+  // frames a second from 50 ms: three frames lost; a frame or two lost is caught up as ever). A phone that slows down for good is not
+  // hitching: at most LOD.hn of the last 9 frames are taken as hitches (the race then steps as ever, at most a few frames late), and after
+  // 5 slow frames they are the usual ones. on false (online: the race on the clock the phones share; not racing; paused): the frame only
+  // counted. H: hitchNew()
+  function hitchNew() { return { d: new Float64Array(9), s: new Float64Array(9), f: new Uint8Array(9), i: 0, n: 0 }; }
+  function hitchDt(H, dt, on) {
+    let out = 0;
+    if (on && LOD.hk > 0 && H.n >= 9) {
+      const s = H.s; let c = 0;
+      for (let k = 0; k < 9; k++) { const v = H.d[k]; let j = k; while (j > 0 && s[j - 1] > v) { s[j] = s[j - 1]; j--; } s[j] = v; c += H.f[k]; }
+      if (dt > Math.max(LOD.hm, LOD.hk * s[4]) && c < LOD.hn) out = s[4];
+    }
+    H.d[H.i] = dt; H.f[H.i] = out > 0 ? 1 : 0; H.i = (H.i + 1) % 9; if (H.n < 9) H.n++;
+    return out;
+  }
   // the indices 0..n-1 in I sorted by cmp, ties by the index (what a stable sort of the list gives), by insertion from the order I had the last
   // time: from one step to the next only a few cars change places (Race._byDist, the order)
   function isortIx(I, n, cmp) {
@@ -9413,7 +9438,7 @@ const Core = (function () {
   function quickArgs(search) {
     const P = new URLSearchParams(search || ''), id = P.get('proga');
     if (id == null) return null;
-    const q = { track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }, low = (k) => (P.get(k) || '').trim().toLowerCase();
+    const q = { track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, hitch: null, bad: [] }, low = (k) => (P.get(k) || '').trim().toLowerCase();
     const d = TRACKS.find(x => x.id === id.trim().toLowerCase());
     if (d) q.track = d.id; else q.bad.push('proga=' + id);
     if (P.has('nacin')) {   // (a track with ways to drive it: one of them; else only its own: a race, or a time trial)
@@ -9429,11 +9454,13 @@ const Core = (function () {
     if (P.has('koraki')) { const v = low('koraki'); if (/^\d{1,2}$/.test(v) && +v >= 4 && +v <= 10) q.steps = +v; else q.bad.push('koraki=' + P.get('koraki')); }   // (a big field: at most that many steps caught up a frame, 4-10; LOD.fs)
     if (P.has('proracun')) { const v = low('proracun'); if (/^\d{1,2}$/.test(v) && +v <= 40) q.budget = +v; else q.bad.push('proracun=' + P.get('proracun')); }   // (the ms of steps a frame after which no more are caught up past the cap, 0-40; 0: the cap alone; LOD.fb)
     if (P.has('redko')) { const v = low('redko'); if (v === '0' || v === '1') q.sparse = +v; else q.bad.push('redko=' + P.get('redko')); }   // (0: a big field's far cars close to another one all at the full rate, as till 29. 11.; LOD.kn)
+    if (P.has('zatik')) { const v = low('zatik'); if (v === '0' || v === '1') q.hitch = +v; else q.bad.push('zatik=' + P.get('zatik')); }   // (0: the frame after a hitch catches up its steps as any other, as till 30. 11.; LOD.hk)
     return q;
   }
 
   return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, ASSISTS, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
+    hitchNew, hitchDt,
     DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };
 })();
