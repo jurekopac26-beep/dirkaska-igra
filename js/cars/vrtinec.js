@@ -33,7 +33,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     pair(sd => K.cyl([o.tank || 0.2, 0.74, sd * 0.86], [(o.tank || 0.2) + 1.0, 0.74, sd * 0.86], 0.3, AL, { n: 10 }));
     for (const x of axles) pair(sd => K.flare(x, 0.62, 0.66, sd * 0.86, sd * 1.25, DK));
     // (two rear axles: the balance beams' brackets between them, out from the frame; the garage lift's pads stand under them)
-    if (axles.length > 1) pair(sd => K.box((axles[0] + axles[1]) / 2, 0.78, sd * 0.8, 0.44, 0.14, 0.62, 0, DK));
+    if (axles.length > 1) pair(sd => K.box((axles[0] + axles[1]) / 2, 0.7, sd * 0.8, 0.44, 0.22, 0.62, 0, DK));
     K.box(x0 - 0.02, 0.62, 0, 0.12, 0.2, 2.4, 0, DK, null, false, { part: 'bumperR' });
     pair(sd => { K.rect(x0 - 0.085, 0.72, sd * 0.95, 0.36, 0.14, DK, { dir: '-x' }); K.tailLamp(x0 - 0.09, 0.72, sd * 0.95, 0.3, 0.1); });
     pair(sd => K.box(x0 + 0.02, 0.14, sd * 0.98, 0.02, 0.5, 0.5, 0, DK, null, true));
@@ -64,7 +64,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     parts: { set: 'truck', ht: 3.2, y0: 0.6,
       // (where the look has them: a cab-over's doors and mirrors are far forward; a lost one flies off from there)
       over: { doorL: { lx: 0.834, y: 1.73 }, doorR: { lx: 0.834, y: 1.73 }, mirrorL: { lx: 0.922, y: 2.16 }, mirrorR: { lx: 0.922, y: 2.16 } } },
-    look: { body: { len: 6.4, wid: 2.5, roofY: 2.75, secs: cabOver(1.75, 3.2, 1.16, 2.72, 1.24), eye: { x: 2.6, y: 2.3 } },
+    look: { body: { len: 6.4, wid: 2.5, roofY: 2.75, secs: cabOver(1.75, 3.2, 1.16, 2.72, 1.24), eye: { x: 2.6, y: 2.3 },
+        engine: [2.5, 1.2] },   // (the engine under the cab: its fire over the cab's roof, in sight past the drum)
       wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87], mid: -0.7 }, regions: 'none',
       build(K) {
         const P = K.paint, S = K.strp;
