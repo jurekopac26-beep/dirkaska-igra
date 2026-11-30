@@ -81,7 +81,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     expect: { t100: [6.69, 7.86], vmax: [153, 163], latG: [1.82, 1.92], d100: [30.1, 33.2] },
     parts: { set: 'truck', ht: 3.2, y0: 0.6, over: { doorL: { lx: 0.84, y: 1.87 }, doorR: { lx: 0.84, y: 1.87 }, mirrorL: { lx: 0.92, y: 2.11 }, mirrorR: { lx: 0.92, y: 2.11 } } },
     look: { body: { len: 6.2, wid: 2.5, roofY: 2.7, secs: cabOver(1.75, 3.1, 1.2, 2.66, 1.2), eye: { x: 2.5, y: 2.3 } },
-      wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87], mid: -0.65 }, regions: 'none',
+      wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.11, rim: [0.84, 0.85, 0.87], mid: -0.65 }, regions: 'none',
       build(K) {
           const P = K.paint, Y = [0.98, 0.8, 0.1];
           cab(K, 2.15, 2.8);

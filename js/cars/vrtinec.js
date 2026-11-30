@@ -65,8 +65,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (where the look has them: a cab-over's doors and mirrors are far forward; a lost one flies off from there)
       over: { doorL: { lx: 0.834, y: 1.73 }, doorR: { lx: 0.834, y: 1.73 }, mirrorL: { lx: 0.922, y: 2.16 }, mirrorR: { lx: 0.922, y: 2.16 } } },
     look: { body: { len: 6.4, wid: 2.5, roofY: 2.75, secs: cabOver(1.75, 3.2, 1.16, 2.72, 1.24), eye: { x: 2.6, y: 2.3 },
-        engine: [2.5, 1.2] },   // (the engine under the cab: its fire over the cab's roof, in sight past the drum)
-      wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87], mid: -0.7 }, regions: 'none',
+        engine: [2.5, 1.2] },   // (the engine under the cab: its fire over the cab's roof)
+      wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.11, rim: [0.84, 0.85, 0.87], mid: -0.7 }, regions: 'none',
       build(K) {
         const P = K.paint, S = K.strp;
         const C = cab(K, 2.15, 2.85);
@@ -87,7 +87,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const f0 of [0, Math.PI]) for (let i = 0; i < 12; i++) { const xa = 0.2 - i * 0.19, xb = xa - 0.19; if (xb < -0.9 && xa > -1.2) continue;
             K.bar(perp(xa, f0 + i * 0.5236, 0.01), perp(xb, f0 + (i + 1) * 0.5236, 0.01), 0.035, P, { n: 5 }); }
           const h = perp(0.75, 1.2, 0.02); K.box(h[0], h[1], h[2], 0.34, 0.1, 0.1, 0, ST);
-        }, { sub: 'boben', noCrush: true, noDent: true });
+        }, { sub: 'boben', noDent: true });
         K.spin('boben', ax(1.45), ax(-2.75), 6);   // (in transit a mixer's drum turns slowly, a few turns a minute)
         K.box(1.45, 1.08, 0, 0.3, 0.75, 0.9, 0, ST);                                   // prednji podstavek z gonilom
         pair(sd => { K.box(-2.3, 1.08, sd * 0.72, 0.16, 1.1, 0.14, 0, ST); K.bar([-2.3, 2.18, sd * 0.72], [-2.92, 2.9, sd * 0.4], 0.04, ST); });
