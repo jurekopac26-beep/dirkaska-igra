@@ -32,6 +32,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (const x of [x0 + 0.5, (x0 + x1) / 2, x1 - 0.4]) K.box(x, 0.84, 0, 0.14, 0.16, 0.8, 0, DK);
     pair(sd => K.cyl([o.tank || 0.2, 0.74, sd * 0.86], [(o.tank || 0.2) + 1.0, 0.74, sd * 0.86], 0.3, AL, { n: 10 }));
     for (const x of axles) pair(sd => K.flare(x, 0.62, 0.66, sd * 0.86, sd * 1.25, DK));
+    // (two rear axles: the balance beams' brackets between them, out from the frame; the garage lift's pads stand under them)
+    if (axles.length > 1) pair(sd => K.box((axles[0] + axles[1]) / 2, 0.78, sd * 0.8, 0.44, 0.14, 0.62, 0, DK));
     K.box(x0 - 0.02, 0.62, 0, 0.12, 0.2, 2.4, 0, DK, null, false, { part: 'bumperR' });
     pair(sd => { K.rect(x0 - 0.085, 0.72, sd * 0.95, 0.36, 0.14, DK, { dir: '-x' }); K.tailLamp(x0 - 0.09, 0.72, sd * 0.95, 0.3, 0.1); });
     pair(sd => K.box(x0 + 0.02, 0.14, sd * 0.98, 0.02, 0.5, 0.5, 0, DK, null, true));
@@ -90,7 +92,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         pair(sd => { K.box(-2.3, 1.08, sd * 0.72, 0.16, 1.1, 0.14, 0, ST); K.bar([-2.3, 2.18, sd * 0.72], [-2.92, 2.9, sd * 0.4], 0.04, ST); });
         K.box(-2.3, 1.82, 0, 0.16, 0.12, 1.58, 0, ST);
         // lijak nad ustjem, žleb pod njim
-        K.cyl([-2.9, 3.14, 0], [-2.82, 2.8, 0], 0.28, ST, { n: 10, r2: 0.18, capA: DK, capB: null });
+        K.cyl([-2.9, 3.04, 0], [-2.82, 2.74, 0], 0.28, ST, { n: 10, r2: 0.18, capA: DK, capB: null });
         K.wingPlank(-2.72, 2.02, -3.16, 1.5, 0.05, -0.2, 0.2, ST);
         pair(sd => K.endplate([[-2.72, 2.02], [-3.16, 1.5], [-3.16, 1.66], [-2.72, 2.18]], sd * 0.2, 0.014, ST));
         // lestev in ploščad na desni
