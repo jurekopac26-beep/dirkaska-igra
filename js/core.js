@@ -5474,7 +5474,17 @@ const Core = (function () {
     if (c.parkS != null) {   // the race up the road is over for this car: roll up to its slot at the side of the road and stay there
       const togo = c.parkS - q.s, vP = togo > 0 ? Math.min(16, Math.sqrt(6.4 * togo)) : 0;
       thr = v < vP - 1 ? 0.6 : 0; brk = v > vP + 0.5 ? clamp((v - vP) / 3, 0.2, 1) : 0;
-      if (togo < 2 && v < 0.5) c.parked = true;
+      if (togo < 2 && v < 0.5 && !c.parked) {
+        // (the place taken: a car that could not stop by its own slot - a short road past the line, the first ones over it too fast for the
+        // nearest slots - stands here already, and the cars past the line do not touch each other, Race.step's pk: on past it to the first
+        // free place on its side, so no two stand in one slot; none before the end of the road: here)
+        let nx = -1;
+        if (c.finished) for (const o of race.cars) if (o !== c && o.finished && o.parked && o.q && o.m) {
+          const L = ((M.len || 4.4) + (o.m.len || 4.4)) / 2;
+          if (Math.abs(o.q.s - q.s) < L && Math.abs(o.q.d - q.d) < ((M.wid || 1.9) + (o.m.wid || 1.9)) / 2) nx = Math.max(nx, o.q.s + L + 0.5);
+        }
+        if (nx >= 0 && nx <= T.len - 20) c.parkS = nx; else c.parked = true;
+      }
       if (c.parked) { thr = 0; brk = 1; }
     }
     if (T.open && T.len - q.s < 6 + v * v / 40) { thr = 0; brk = 1; }   // open road: stop (and stay stopped) well short of the wall at the top end
