@@ -5022,9 +5022,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     g.fillStyle = '#ffd23f'; g.strokeStyle = '#111'; g.lineWidth = 1 * d; g.beginPath(); g.arc(bx, y0 - (y0 - y1) * f, 2.8 * d, 0, 6.2832); g.fill(); g.stroke();
   }
   function drawMinimap() {
-    if (!mm.img) buildMinimap();
+    const fresh = !mm.img; if (fresh) buildMinimap();
     const g = mm.ctx, d = mm.dpr; if (!g) return;
     if (mm.open) { drawMinimapOpen(g, d); return; }
+    if (!fresh && (mm.odd = !mm.odd)) return;   // (the circuit's map every other frame: a dot moves under a third of a pixel between two; 16 cars' dots were 2 % of a frame)
     g.clearRect(0, 0, mm.w, mm.h); g.drawImage(mm.img, 0, 0);
     const P = race.player;
     for (const c of race.cars) {
