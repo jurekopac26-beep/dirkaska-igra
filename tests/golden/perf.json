@@ -266,11 +266,11 @@
   "jsMs": 1.02
  },
  "buriram": {
-  "calls": 207,
+  "calls": 205,
   "maxCalls": 257,
-  "kverts": 719,
+  "kverts": 714,
   "maxKverts": 879,
-  "jsMs": 1.05
+  "jsMs": 0.83
  },
  "sakhir": {
   "calls": 209,
