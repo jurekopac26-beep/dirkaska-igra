@@ -60,8 +60,8 @@
       for (const dz of [-0.075, 0.075]) { K.rect(N + 0.0115, hlY, sd * hlZ + dz, 0.052, 0.04, K.rgb(0x9aa3ad), { host: hp }); K.rect(N + 0.0125, hlY, sd * hlZ + dz, 0.032, 0.026, K.rgb(0xeaf2fb), { host: hp }); } }
     // the tail lamps' insides: a lighter bar in each, the reversing lamp at its inner end; a third stop lamp on the boot lid's lip
     for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
-      K.rect(T - 0.0325, tlY + 0.02, sd * (tl[2] + 0.03), 0.22, 0.018, RL, { dir: '-x', host: tp });
-      K.rect(T - 0.0325, tlY - 0.02, sd * (tl[2] - 0.12), 0.07, 0.035, WHT, { dir: '-x', host: tp }); }
+      K.rect(T - 0.012, tlY + 0.02, sd * (tl[2] + 0.03), 0.22, 0.018, RL, { dir: '-x', host: tp });
+      K.rect(T - 0.012, tlY - 0.02, sd * (tl[2] - 0.12), 0.07, 0.035, WHT, { dir: '-x', host: tp }); }
     K.rect(T + 0.025, S.tailH + 0.085, 0, 0.32, 0.014, RED, { dir: '-x', part: 'trunk' });
     // the plates' frames (mid grey round the generic build's white plates)
     const yPF = ybE + 0.08 + 0.12;
@@ -87,7 +87,7 @@
         K.rect(N + 0.0118, hlY - 0.022, sd * hlZ, 0.3, 0.006, K.chrome, { host: hp });
         K.rect(N + 0.0118, hlY + 0.019, sd * (hlZ + 0.12), 0.05, 0.012, ORG, { host: hp });
         const tp = sd < 0 ? 'tailL' : 'tailR';
-        for (const dy of [-0.035, 0.0, 0.035]) K.rect(T - 0.0335, tlY + dy, sd * (tl[2] + 0.06), 0.14, 0.006, K.rgb(0xe23a2e), { dir: '-x', host: tp }); }
+        for (const dy of [-0.035, 0.0, 0.035]) K.rect(T - 0.012, tlY + dy, sd * (tl[2] + 0.06), 0.14, 0.006, K.rgb(0xe23a2e), { dir: '-x', host: tp }); }
     }
     // inside (the inner block): the steering wheel and its column, the console with its lever, the dash's screen, the door cards, the
     // rear headrests

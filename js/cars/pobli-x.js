@@ -78,10 +78,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     const almond = [[-0.12, -0.026], [0.05, -0.042], [0.125, -0.022], [0.13, 0.026], [0.07, 0.045], [-0.115, 0.03]];
     for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR';
       K.rect(N + 0.001, LY, sd * LZ, 0.23, 0.07, [0.05, 0.05, 0.055], { part: 'body' });
-      K.headLamp(LX, LY, sd * LZ, 0.06, { pts: almond, ring: BL, ringW: 0.014, ringD: 0.02, d: 0.024, bulge: 0.012, lean: 0.35, host: hp });
+      K.headLamp(LX, LY, sd * LZ, 0.06, { pts: almond, ring: BL, ringW: 0.014, ringD: 0.02, d: 0.024, bulge: 0.008, lean: 0.35, host: hp });
       K.rect(LX + 0.006, LY - 0.03, sd * (LZ + 0.035), 0.12, 0.012, K.lampHead, { host: hp });
     }
-    K.rect(N + 0.002, hlY + 0.004, 0, 2 * (LZ - 0.14), 0.034, BL);
+    K.box(N + 0.007, hlY - 0.013, 0, 0.022, 0.034, 2 * (LZ - 0.14), 0, BL);   // (a thin block, not a flat strip: it joins the lamps across the nose for the low tier's shadow hull)
     K.rect(N + 0.003, hlY + 0.028, 0, 2 * (LZ - 0.14), 0.008, K.shade(P, 0.72));
     // ---- the front bumper: the centre intake, the side intakes with the fog lamps, the plate (blank), the black lip, the tow eye's cap ----
     K.part('bumperF', () => {
@@ -99,9 +99,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     //      segments in them; the plate on the tailgate with the handle's bar over it; the third brake lamp under the spoiler ----
     for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
       K.rect(T - 0.004, tlY, sd * tlZ, 0.38, 0.155, BL, { dir: '-x', part: tp });
-      K.tailLamp(T - 0.008, tlY, sd * tlZ, 0.34, 0.12, { host: tp });
-      K.rect(T - 0.033, tlY - 0.032, sd * (tlZ - 0.1), 0.11, 0.035, LENS, { dir: '-x', host: tp });
-      K.rect(T - 0.033, tlY + 0.036, sd * (tlZ + 0.09), 0.13, 0.026, AMB, { dir: '-x', host: tp });
+      K.tailLamp(T + 0.004, tlY, sd * tlZ, 0.34, 0.12, { host: tp, d: 0.014 });
+      K.rect(T - 0.012, tlY - 0.032, sd * (tlZ - 0.1), 0.11, 0.035, LENS, { dir: '-x', host: tp });
+      K.rect(T - 0.012, tlY + 0.036, sd * (tlZ + 0.09), 0.13, 0.026, AMB, { dir: '-x', host: tp });
       K.rect(T + 0.13, tlY, sd * (w - 0.04), 0.14, 0.12, RED, { dir: fz(sd), host: tp });
     }
     K.rect(T - 0.006, (ybE + tailH) / 2, 0, 0.5, 0.11, WH, { dir: '-x', part: 'trunk' });
@@ -140,8 +140,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.discX(LX + 0.017, LY + 0.004, sd * (LZ - 0.05), 0.03, 10, K.chrome, 1, { host: hp });
         K.discX(LX + 0.019, LY + 0.004, sd * (LZ - 0.05), 0.021, 10, LENS, 1, { host: hp });
         K.rect(LX + 0.014, LY + 0.006, sd * (LZ + 0.085), 0.05, 0.028, AMB, { host: hp });
-        for (const dz of [-0.06, 0.06]) K.discX(T - 0.034, tlY + 0.012, sd * (tlZ + dz), 0.03, 10, K.rgb(0xe0453a), -1, { host: tp });
-        K.rect(T - 0.035, tlY - 0.012, sd * tlZ, 0.3, 0.006, K.rgb(0x7a1612), { dir: '-x', host: tp });
+        for (const dz of [-0.06, 0.06]) K.discX(T - 0.012, tlY + 0.012, sd * (tlZ + dz), 0.03, 10, K.rgb(0xe0453a), -1, { host: tp });
+        K.rect(T - 0.0115, tlY - 0.012, sd * tlZ, 0.3, 0.006, K.rgb(0x7a1612), { dir: '-x', host: tp });
         K.rect(xCowl - 0.14 + 0.058, B + 0.012, sd * (w + 0.1), 0.05, 0.012, AMB, { part: sd < 0 ? 'mirrorL' : 'mirrorR' });
       }
       for (let i = -4; i <= 4; i++) K.rect(N + 0.0035, hlY + 0.004, i * 0.06, 0.008, 0.03, MESH);

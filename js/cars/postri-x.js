@@ -59,8 +59,8 @@
       for (const z of [-0.17, 0.17]) K.rect(x + f * 0.0058, y + 0.035, z, 0.012, 0.012, [0.7, 0.71, 0.73], { dir, part }); }
     // the tail lamps' insides: the reversing lamp, the line between the two chambers
     for (const sd of [-1, 1]) { const host = sd < 0 ? 'tailL' : 'tailR';
-      K.rect(T - 0.034, 0.725, sd * 0.43, 0.09, 0.04, [0.93, 0.93, 0.9], { dir: '-x', host });
-      K.rect(T - 0.034, 0.76, sd * 0.56, 0.24, 0.008, [0.35, 0.05, 0.04], { dir: '-x', host }); }
+      K.rect(T - 0.012, 0.725, sd * 0.43, 0.09, 0.04, [0.93, 0.93, 0.9], { dir: '-x', host });
+      K.rect(T - 0.012, 0.76, sd * 0.56, 0.24, 0.008, [0.35, 0.05, 0.04], { dir: '-x', host }); }
     // the roof's antenna (a short fin over the hatch), the doors' locks
     { const xa = -1.3, y0 = K.topY(xa, 0);
       K.endplate([[xa - 0.12, y0 - 0.005], [xa + 0.1, y0 - 0.005], [xa - 0.04, y0 + 0.06], [xa - 0.1, y0 + 0.055]], 0, 0.035, K.shade(P, 0.9), { part: 'body' }); }

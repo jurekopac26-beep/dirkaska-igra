@@ -182,7 +182,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           // the tail: the lamps on its corners (each its own part), a piece of each round the corner, the strip between them
           for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
             K.rect(T - 0.004, tlY, sd * tlZ, 0.38, s.tlH + 0.035, BL, { dir: '-x', part: tp });
-            K.tailLamp(T - 0.008, tlY, sd * tlZ, 0.34, s.tlH, { host: tp });
+            K.tailLamp(s.tlFlat ? T + 0.004 : T - 0.008, tlY, sd * tlZ, 0.34, s.tlH, { host: tp, d: s.tlFlat ? 0.014 : 0.03 });   // (s.tlFlat: flush with the bumper, its insides at T - 0.012)
             K.rect(T + 0.06 + s.tlWrap / 2, tlY, sd * (w - 0.025), s.tlWrap, s.tlH, K.rgb(0xb8221c), { dir: sd < 0 ? '-z' : 'z', host: tp });
           }
           if (s.tlBar) K.tailLamp(T - 0.008, tlY, 0, 2 * (tlZ - 0.17) - 0.02, 0.035, {});
@@ -455,8 +455,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       },
     }],
     ['pmalix', 'MALI X', 'Majhen crossover z dvobarvno streho in zaščito spodaj.', { paint: 0x9a5b33, L: 4.05, W: 1.77, H: 1.6, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 1.0, clad: 1, cladH: 0.2, roof: 0xe9e7e2, pillars: 1, fog: 1, skid: 1, spokes: 6, intake: 'small', snd: 'i3', kw: 81, mass: 1250, spoiler: 0, ownCabin: 1 }],
-    ['postri', 'OSTRI', 'Nizek športni kupe: dvoje vrat, dolg pokrov motorja, krilo zadaj.', { ph: { trunk: 0.14 }, paint: 0xe9b81c, L: 4.2, W: 1.82, H: 1.3, wb: 2.55, rw: 0.33, clr: 0.15, cowl: 1.4, ws: 0.95, rr: 0.5, rc: 0.12, B: 0.86, noseH: 0.62, hoodH: 0.8, tailH: 0.86, twoDoor: 1, door1: 1.25, hlH: 0.055, hlIn: 0.42, grille: 'slot', intake: 'big', tlWrap: 0.22, spoiler: 0, wing: 1, tlBar: 1, spokes: 5, kw: 150, mass: 1250 }],
-    ['pkupex', 'KUPE X', 'Kupejevski crossover s spuščeno streho in sivo zgornjo polovico.', { ph: { trunk: 0.16 }, paint: 0xd8701e, roof: 0x55585d, pillars: 1, L: 4.3, W: 1.77, H: 1.55, rw: 0.35, clr: 0.23, B: 1.06, noseH: 0.79, hoodH: 0.97, tailH: 1.0, rc: 0.32, rr: 0.9, hlH: 0.06, hlIn: 0.4, clad: 1, cladH: 0.17, grille: 'slot', intake: 'big', skid: 1, tlBar: 1, tlWrap: 0.2, spokes: 10, rim: 0x9ca1a6, snd: 'hybrid', kw: 105, mass: 1450 }],
+    ['postri', 'OSTRI', 'Nizek športni kupe: dvoje vrat, dolg pokrov motorja, krilo zadaj.', { ph: { trunk: 0.14 }, paint: 0xe9b81c, L: 4.2, W: 1.82, H: 1.3, wb: 2.55, rw: 0.33, clr: 0.15, cowl: 1.4, ws: 0.95, rr: 0.5, rc: 0.12, B: 0.86, noseH: 0.62, hoodH: 0.8, tailH: 0.86, twoDoor: 1, door1: 1.25, hlH: 0.055, hlIn: 0.42, grille: 'slot', intake: 'big', tlWrap: 0.22, tlFlat: 1, spoiler: 0, wing: 1, tlBar: 1, spokes: 5, kw: 150, mass: 1250 }],
+    ['pkupex', 'KUPE X', 'Kupejevski crossover s spuščeno streho in sivo zgornjo polovico.', { ph: { trunk: 0.16 }, paint: 0xd8701e, roof: 0x55585d, pillars: 1, L: 4.3, W: 1.77, H: 1.55, rw: 0.35, clr: 0.23, B: 1.06, noseH: 0.79, hoodH: 0.97, tailH: 1.0, rc: 0.32, rr: 0.9, hlH: 0.06, hlIn: 0.4, clad: 1, cladH: 0.17, grille: 'slot', intake: 'big', skid: 1, tlBar: 1, tlWrap: 0.2, tlFlat: 1, spokes: 10, rim: 0x9ca1a6, snd: 'hybrid', kw: 105, mass: 1450 }],
     ['pterenec', 'TERENEC', 'Škatlast terenec z okroglimi žarometi in rezervnim kolesom zadaj.', { ph: { trunk: 0.14 }, paint: 0x5d7a3a, L: 4.3, W: 1.82, H: 1.82, rw: 0.38, clr: 0.32, cowl: 1.0, ws: 0.5, rr: 0.1, rc: 0.04, B: 1.14, noseH: 0.95, hoodH: 1.1, tailH: 1.12, cabW: 0.92, clad: 1, cladH: 0.22, rack: 0x2b2e33, round: 1, hlIn: 0.6, hlH: 0.09, grille: 'big', intake: 'bar', quarter: 1, spare: 1, spoiler: 0, spokes: 6, snd: 'diesel', kw: 96, mass: 1650 }],
     ['pokrogli', 'OKROGLI', 'Retro mali avto: kratek, z okroglimi žarometi, belo streho in kromirano linijo.', { paint: 0xb9c8d6, roof: 0xf2f0ea, L: 3.65, W: 1.7, H: 1.48, wb: 2.44, cowl: 0.9, ws: 0.8, B: 0.98, cabW: 0.92, hlIn: 0.55, hlH: 0.09, round: 1, grille: 'slot', intake: 'small', rc: 0.1, rr: 0.2, chromeLine: 1, spokes: 8, mirror: 0xf2f0ea, spoiler: 0, kw: 75, mass: 1150,
       handle: 1, rim: 0xe9e6dc, seatCol: 0xa8744e, hi: 1,
@@ -474,7 +474,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const blade = (x, sx, part, ov) => K.part(part, () => { const y = ybE + 0.03, xe = x - sx * 0.15;
           K.box(x, y - 0.035, 0, 0.05, 0.07, 1.26, 0, CH); K.rect(x + sx * 0.026, y, 0, 1.22, 0.02, RUB, { dir: sx > 0 ? 'x' : '-x' });
           for (const sd of [-1, 1]) { K.bar([x, y, sd * 0.62], [xe, y, sd * (w - 0.03)], 0.032, CH, { n: 6 });
-            if (ov) { K.box(x + sx * 0.035, y - 0.07, sd * 0.32, 0.05, 0.17, 0.055, 0, CH); K.rect(x + sx * 0.061, y + 0.01, sd * 0.32, 0.04, 0.03, RUB, { dir: sx > 0 ? 'x' : '-x' }); } } });
+            if (ov) { K.box(x + sx * 0.010, y - 0.07, sd * 0.32, 0.05, 0.17, 0.055, 0, CH); K.rect(x + sx * 0.036, y + 0.01, sd * 0.32, 0.04, 0.03, RUB, { dir: sx > 0 ? 'x' : '-x' }); } } });
         blade(N + 0.03, 1, 'bumperF', 1); blade(T - 0.03, -1, 'bumperR', 1);
         K.grille(N + 0.008, hlY - 0.005, 0, 2 * (hlZ - s.hlH - 0.045), 0.13, { slats: 3, slatCol: CH, slatH: 0.01, frame: CH, frameH: 0.012, part: 'bumperF' });
         for (const sd of [-1, 1]) { const hp = sd < 0 ? 'headL' : 'headR', tp = sd < 0 ? 'tailL' : 'tailR', dz = sd < 0 ? '-z' : 'z';
