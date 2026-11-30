@@ -1,4 +1,4 @@
-/* Vehicle 'vrtinec' — VRTINEC: a concrete mixer on the racing truck's chassis (cab-over, two axles). Signature features: 1) the drum behind
+/* Vehicle 'vrtinec' — VRTINEC: a concrete mixer on the racing truck's chassis (cab-over, three axles). Signature features: 1) the drum behind
    the cab, its axis rising to the rear, turning by itself (K.spin, render only), 2) its two rings in the paint and two welded spirals,
    3) the hopper over the drum's mouth and the chute under it, 4) the ladder and platform at the rear right, 5) amber beacons on the roof,
    6) one exhaust stack behind the cab. L 6.40 W 2.50 H 3.30, wheelbase 4.45 (m). The racing truck's physics (TITAN's). */
@@ -51,19 +51,19 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   VEHICLE_DEFS.push({
     id: 'vrtinec', name: 'VRTINEC', cat: 'tovornjaki', ord: 5, drive: 'FR',
     desc: 'Mešalec betona na dirkalni šasiji: boben za kabino se med vožnjo počasi vrti.',
-    phys: { mass: 5300, a: 2.2, b: 2.25, kI: 1.6, kw: 820, redline: 2800, idle: 600, gears: [6, 4.7, 3.7, 2.95, 2.4, 1.95, 1.6, 1.33, 1.13, 1], final: 3.42, rw: 0.55, cDrag: 0.8,
-      len: 6.4, wid: 2.5, steerMax: 0.55, tracK: 0.55, brakeK: 0.7, spinK: 0.4, dmgK: 0.6, vLim: 160, sway: 1.4, landV: 13 },
+    phys: { mass: 5300, a: 2.13, b: 2.18, kI: 1.6, kw: 820, redline: 2800, idle: 600, gears: [6, 4.7, 3.7, 2.95, 2.4, 1.95, 1.6, 1.33, 1.13, 1], final: 3.42, rw: 0.55, cDrag: 0.8,
+      len: 6.2, wid: 2.5, steerMax: 0.55, tracK: 0.55, brakeK: 0.7, spinK: 0.4, dmgK: 0.6, vLim: 160, sway: 1.4, landV: 13 },
     arc: { amax: 1.42, kv: 1.8, rmin: 7.5 },
     csp: { bx: 0.12, coast: -0.06, thr: -0.01, liftP: 0.04, pwr: 0.04, out: 1.2, turn: 0.75, w: 0.92, tv: 1.2 },
     stats: { power: 10, grip: 1, weight: 1, drift: 10 },
     price: 65000, pk: 'open', field: ['vrtinec'], fieldN: 5, fill: ['kolibri', 'miska'],
     snd: { kind: 'diesel', hz: 1, turbo: 0.8, loud: 1.3 },
     expect: { t100: [6.69, 7.86], vmax: [153, 163], latG: [1.82, 1.92], d100: [30.1, 33.2] },
-    parts: { set: 'truck', ht: 3.3, y0: 0.6,
+    parts: { set: 'truck', ht: 3.2, y0: 0.6,
       // (where the look has them: a cab-over's doors and mirrors are far forward; a lost one flies off from there)
       over: { doorL: { lx: 0.834, y: 1.73 }, doorR: { lx: 0.834, y: 1.73 }, mirrorL: { lx: 0.922, y: 2.16 }, mirrorR: { lx: 0.922, y: 2.16 } } },
     look: { body: { len: 6.4, wid: 2.5, roofY: 2.75, secs: cabOver(1.75, 3.2, 1.16, 2.72, 1.24), eye: { x: 2.6, y: 2.3 } },
-      wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87] }, regions: 'none',
+      wheels: { style: 'truck', w: 0.34, wR: 0.36, gap: 0.06, rim: [0.84, 0.85, 0.87], mid: -0.7 }, regions: 'none',
       build(K) {
         const P = K.paint, S = K.strp;
         const C = cab(K, 2.15, 2.85);
@@ -71,7 +71,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         front(K, 3.2, 1.16, { step: 2.45, mx: 2.95, my: 2.2, gw: 1.8, gh: 0.5, slats: 5, ax: 2.2 });
         beacons(K, 2.4, 2.74, [-0.7, 0.7], AM);
         stacks(K, 1.62, 2.9, [1]);
-        chassis(K, -3.1, 1.7, [-2.25], { tank: 0.3 });
+        chassis(K, -3.1, 1.7, [-2.25, -0.7], { tank: 0.3 });
         // boben: os se proti zadku dviga (~10°); čelo, trebuh, dolg stožec do ustja; obroča v barvi vozila, zadaj jeklen tekalni obroč
         const ax = (x) => [x, 2.1 + (0.3 - x) * 0.176, 0];
         const rad = (x) => x > 1.0 ? 0.95 - (x - 1.0) / 0.45 * 0.4 : x > -0.3 ? 0.98 - (x + 0.3) / 1.3 * 0.03 : 0.98 - (-0.3 - x) / 2.45 * 0.48;
@@ -90,7 +90,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         pair(sd => { K.box(-2.3, 1.08, sd * 0.72, 0.16, 1.1, 0.14, 0, ST); K.bar([-2.3, 2.18, sd * 0.72], [-2.92, 2.9, sd * 0.4], 0.04, ST); });
         K.box(-2.3, 1.82, 0, 0.16, 0.12, 1.58, 0, ST);
         // lijak nad ustjem, žleb pod njim
-        K.cyl([-2.9, 3.28, 0], [-2.82, 2.85, 0], 0.28, ST, { n: 10, r2: 0.18, capA: DK, capB: null });
+        K.cyl([-2.9, 3.14, 0], [-2.82, 2.8, 0], 0.28, ST, { n: 10, r2: 0.18, capA: DK, capB: null });
         K.wingPlank(-2.72, 2.02, -3.16, 1.5, 0.05, -0.2, 0.2, ST);
         pair(sd => K.endplate([[-2.72, 2.02], [-3.16, 1.5], [-3.16, 1.66], [-2.72, 2.18]], sd * 0.2, 0.014, ST));
         // lestev in ploščad na desni
