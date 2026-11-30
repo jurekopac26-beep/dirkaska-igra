@@ -142,7 +142,7 @@
     'Posnetek do sem': 'Replay to here', 'Trenutki': 'Highlights', '\u25cf POSNETEK DO SEM': '\u25cf REPLAY TO HERE', 'Cel posnetek': 'Whole replay', 'Zastavice': 'Flags', 'Zastavice ({0})': 'Flags ({0})', 'ZDAJ': 'NOW',
     '5 s nazaj': '5 s back', '5 s naprej': '5 s on', 'Sličica nazaj': 'Frame back', 'Sličica naprej': 'Frame on', 'Nazaj v dirko': 'Back to the race',
     'Dirka čaka na pavzi': 'The race waits on the pause', 'Dirka čaka na pavzi · krog {0}/{1}': 'The race waits on the pause · lap {0}/{1}',
-    'Prejšnja zastavica': 'Previous flag', 'Naslednja zastavica': 'Next flag', 'Zastavica (napaka)': 'Flag (a bug)', 'Prikaz za razvijalca': 'Developer view',
+    'Prejšnja zastavica': 'Previous flag', 'Naslednja zastavica': 'Next flag', 'Zastavica (napaka)': 'Flag (a bug)', 'Prikaz za razvijalca': 'Developer view', 'Števec sličic': 'Frame counter',
     'Poškodbe in vreme: tvoje nastavitve veljajo za vse.': 'Damage and weather: your settings apply to everyone.', 'Poškodbe in vreme: tvoje nastavitve veljajo za oba.': 'Damage and weather: your settings apply to both of you.', 'Poškodbe in vreme: po nastavitvah gostitelja.': 'Damage and weather: as the host has set them.',
     'Prototip za 24-urne vzdržljivostne dirke: zaprta kabina, veliko zadnje krilo. Na ravninah najhitrejši avto v igri, v hitrih ovinkih ga krila držijo ob cesti. Z njim dirkaš proti samim prototipom.': 'A prototype for 24-hour endurance races: a closed cockpit, a big rear wing. The fastest car in the game down the straights, its wings hold it on the road through fast bends. In it you race against prototypes only.',
     'Ameriški »muscle car« iz 70-ih z velikim V8. Na ravnini ga je težko ujeti, v ovinkih pa rad obrne rep: kralj drifta.': 'An American muscle car from the 70s with a big V8. Hard to catch on a straight, happy to swing its tail in the corners: the king of drift.',
@@ -493,7 +493,7 @@
     'Razgled na dolino Aragvija': 'Aragvi Valley View', 'Pred plazovno galerijo': 'Before the Avalanche Gallery', 'Do galerije': 'To the gallery',   // (Gudauri: the HUD, the results of an escape)
     'Do El Palmita': 'To El Palmito',   // (Espinazo del Diablo: the results of an escape; Espinazo del Diablo, La Tolva and El Palmito stay as they are, Razgledišče, Lasnica and the heights by the rules of Lang.place)
     'Nad zalivom Lăng Cô': 'Above Lăng Cô Bay', 'Serpentina': 'Hairpin', 'Đỉnh đèo Hải Vân': 'Hải Vân summit', 'Do sedla': 'To the saddle',   // (Hải Vân)
-    'Kotanja': 'The Dip', 'Prelaz Kanaba': 'Kanaba Gap', 'Razgledišče na Virunge': 'Virunga Viewpoint',   // (Kanaba: the HUD; Serpentina N and the heights by the rules of Lang.place)
+    'Kotanja': 'The Dip', 'Prelaz Kanaba': 'Kanaba Gap', 'Razgledišče na Virunge': 'Virunga Viewpoint', 'Gozd Echuya': 'Echuya Forest', 'Vas Kanaba': 'Kanaba Village',   // (Kanaba: the HUD; Serpentina N and the heights by the rules of Lang.place)
     'Soteska Laloki': 'Laloki Gorge', 'Pobočje Sogeri': 'Sogeri Escarpment', 'Do planote': 'To the plateau', 'Do Red Lighta': 'To Red Light',   // (Sogeri: the HUD, the results of an escape; Irishtown: the results of an escape; Serpentina N and the heights by the rules of Lang.place)
     'Greben': 'Ridge', // (Canaries: the HUD; the heights by the rules of Lang.place)
     'Planota pri letališču': 'Airfield Plateau', 'Sleme': 'Ridge', 'Nad zalivom Savusavu': 'Above Savusavu Bay', 'Do Savusavuja': 'To Savusavu',   // (Savusavu: the HUD, the results of an escape; the heights by the rules of Lang.place)
