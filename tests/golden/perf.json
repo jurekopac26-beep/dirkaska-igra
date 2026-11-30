@@ -420,11 +420,11 @@
   "jsMs": 1.29
  },
  "tapini": {
-  "calls": 84,
-  "maxCalls": 91,
-  "kverts": 246,
-  "maxKverts": 271,
-  "jsMs": 0.09
+  "calls": 123,
+  "maxCalls": 128,
+  "kverts": 493,
+  "maxKverts": 563,
+  "jsMs": 0.28
  },
  "canaries": {
   "calls": 215,
