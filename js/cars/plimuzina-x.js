@@ -17,15 +17,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     base.call(this, K);
     const CH = K.chrome, DK = [0.09, 0.09, 0.1], PL = [0.14, 0.14, 0.15], PL2 = [0.22, 0.22, 0.23], IN = { inner: true, part: 'body' };
     // the nose: a taller chrome-framed grille over the slim one; in each head lamp two projector lenses and a daylight strip under them
-    K.grille(N + 0.008, hlY, 0, 0.56, 0.14, { slats: 4, frame: CH, frameH: 0.014 });
+    K.grille(N + 0.002, hlY, 0, 0.56, 0.14, { slats: 4, frame: CH, frameH: 0.014 });
     for (const sd of [-1, 1]) { const host = sd < 0 ? 'headL' : 'headR';
       for (const dz of [-0.07, 0.07]) K.discX(N + 0.011, hlY + 0.008, sd * hlZ + dz, 0.026, 8, CH, 1, { host });
-      K.rect(N + 0.01, hlY - 0.04, sd * hlZ, 0.24, 0.012, K.lampHead, { host }); }
+      K.rect(N + 0.0105, hlY - 0.04, sd * hlZ, 0.24, 0.012, K.lampHead, { host }); }
     // the tail: a chrome strip across the boot lid between the lamps; in each lamp a divider and the reversing lamp
     K.rect(T - 0.007, tlY, 0, 2 * (tlZ - 0.19) - 0.04, 0.03, CH, { dir: '-x', host: 'trunk' });
     for (const sd of [-1, 1]) { const host = sd < 0 ? 'tailL' : 'tailR';
-      K.rect(T - 0.034, tlY + 0.012, sd * tlZ, 0.33, 0.008, [0.36, 0.06, 0.06], { dir: '-x', host });
-      K.rect(T - 0.034, tlY - 0.035, sd * (tlZ - 0.09), 0.1, 0.028, [0.93, 0.93, 0.92], { dir: '-x', host }); }
+      K.rect(T - 0.012, tlY + 0.012, sd * tlZ, 0.33, 0.008, [0.36, 0.06, 0.06], { dir: '-x', host });
+      K.rect(T - 0.012, tlY - 0.035, sd * (tlZ - 0.09), 0.1, 0.028, [0.93, 0.93, 0.92], { dir: '-x', host }); }
     // the sides: chrome rubbing strips on the doors
     for (const sd of [-1, 1]) { const dir = sd < 0 ? '-z' : 'z';
       K.rect((x0 + xB) / 2, y0 + 0.28, sd * (w + 0.012), x0 - xB - 0.08, 0.022, CH, { dir, host: sd < 0 ? 'doorL' : 'doorR' });
