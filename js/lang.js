@@ -569,6 +569,19 @@
     // the categories (Core.CATS; Dirkalni is above: Racing)
     'Mali avti': 'Small cars', 'Športni': 'Sports cars', 'Superšportni': 'Supercars', 'Klasika': 'Classics', 'Reli': 'Rally', 'Terenski': 'Off-road', 'Tovornjaki': 'Trucks', 'Električni': 'Electric', 'Posebni': 'Specials',
     // the descriptions of the vehicles (def.desc in js/cars; their names stay as they are)
+    // the traffic cars (js/cars/promet.js)
+    'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.': 'A micro city car: short, tall and boxy, with a short nose.',
+    'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.': 'A small rounded hatch with a long curved nose and a steeply raked tail.',
+    'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.': 'A compact crossover with wheel-arch trims and roof rails.',
+    'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.': 'A people carrier: tall and long, with a short nose and sliding rear doors.',
+    'Dolg nizek karavan s ploščato streho do konca in zadnjim stranskim oknom.': 'A long low estate with a flat roof to the end and a rear side window.',
+    'Majhen crossover z dvobarvno streho in zaščito spodaj.': 'A small crossover with a two-tone roof and underbody guards.',
+    'Nizek športni kupe: dvoje vrat, dolg pokrov motorja, krilo zadaj.': 'A low sports coupe: two doors, a long bonnet and a rear wing.',
+    'Kupejevski crossover s spuščeno streho in sivo zgornjo polovico.': 'A coupe crossover with a sloping roof and a grey upper half.',
+    'Škatlast terenec z okroglimi žarometi in rezervnim kolesom zadaj.': 'A boxy off-roader with round headlamps and a spare wheel on the back.',
+    'Retro mali avto: kratek, z okroglimi žarometi, belo streho in kromirano linijo.': 'A retro small car: short, with round headlamps, a white roof and a chrome line.',
+    'Električni fastback crossover: brez maske, svetlobni trak spredaj in zadaj.': 'An electric fastback crossover: no grille, a light strip front and rear.',
+    'Dolga limuzina z ločenim prtljažnikom in kromirano linijo oken.': 'A long saloon with a separate boot and a chrome window line.',
     'Italijanski mestni malček iz 60-ih, predelan za dirke: pokrov motorja vedno priprt.': 'A tiny Italian city car from the 60s, tuned for racing: its engine lid always propped open.',
     'Japonski žepni hot hatch iz 90-ih: škatlast, lahek in živahen, s strešnim spojlerjem.': 'A Japanese pocket hot hatch from the 90s: boxy, light and lively, with a roof spoiler.',
     'Oglat hot hatch iz 80-ih: štirje okrogli žarometi, rdeča črta na odbijačih in pragovih.': 'A square-cut 80s hot hatch: four round headlamps, a red stripe along the bumpers and sills.',
