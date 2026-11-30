@@ -47,7 +47,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       stats: { power: 3, grip: 4, weight: 5, drift: 3 },
       price: 25000, pk: 'ta1', field: [id],
       snd: { kind: s.snd || 'i4', hz: 0.9, loud: 0.8 },
-      parts: { set: 'car', ht: H, y0: s.clr,
+      parts: { set: 'car', ht: H, y0: s.clr, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (as KOLIBRI's: the fenders dent, never come off)
         extra: {
           headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: 1.0, lz: r3(-hlZ / (W / 2)), y: hlY },
           headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.2, h: 0.06, lx: 1.0, lz: r3(hlZ / (W / 2)), y: hlY },
@@ -62,6 +62,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         body: { len: L, wid: W, roofY: H, door: [x0, xB], lamps: [[r3(N + 0.007), hlY, hlZ], [r3(T - 0.007), tlY, tlZ]], bumpY: [bumpY, r3(ybE + 0.4 * (s.tailH - 0.1 - ybE))],
           secs, eye: { x: r3(xB + 0.35), y: r3(s.B + 0.16) } },
         wheels: { style: 'std', spokes: s.spokes, w: r3(0.62 * s.rw), rim: s.rim ? rgb(s.rim) : [0.74, 0.76, 0.79], cap: [0.5, 0.52, 0.55], gap: 0.04 },
+        // the fenders and the quarters dropped (parts.drop): the std regions they had, as the body's, so that the bonnet and the boot lid
+        // keep only their own panels (as KOLIBRI's: the fenders as the body, never off)
+        regions: (std) => {
+          const f = (n) => std.find((r) => r.part === n), d = f('doorR'), m = f('mirrorR'), bF = f('bumperF'), bR = f('bumperR');
+          if (!d || !m || !bF || !bR) return std;
+          const i = std.indexOf(d) + 1, B = [];
+          for (const sd of 'LR') B.push({ part: 'body', x: [d.x[1], bF.x[0]], bands: ['tuck', 'side', 'window'], y: [-1, m.y[0] + 0.31], side: sd },
+            { part: 'body', x: [bR.x[1], d.x[0]], bands: ['tuck', 'side', 'window'], y: [-1, d.y[1]], side: sd });
+          return std.slice(0, i).concat(B, std.slice(i));
+        },
         build(K) {
           const P = K.paint, BL = K.black, G = K.GLASS, CH = K.chrome, DK = [0.09, 0.09, 0.1];
           const ROOF = s.roof ? K.rgb(s.roof) : P, CLAD = [0.13, 0.135, 0.14], LINE = K.shade(P, 0.42);
@@ -103,8 +113,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) {
             const dz = sd < 0 ? '-z' : 'z', hc = s.handle ? CH : K.shade(P, 0.82);
             K.rect(xB + 0.24, s.B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: dz, host: sd < 0 ? 'doorL' : 'doorR' });
-            if (!s.twoDoor) K.rect(xRD + 0.22, s.B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: dz, host: sd < 0 ? 'quarterL' : 'quarterR' });
-            K.rect(r3(a - 0.32), r3(2 * s.rw + 0.06), sd * (w + 0.012), 0.06, 0.022, K.rgb(0xff9a1e), { dir: dz, host: sd < 0 ? 'fenderL' : 'fenderR' });
+            if (!s.twoDoor) K.rect(xRD + 0.22, s.B - 0.1, sd * (w + 0.008), 0.16, 0.03, hc, { dir: dz, host: 'body' });
+            K.rect(r3(a - 0.32), r3(2 * s.rw + 0.06), sd * (w + 0.012), 0.06, 0.022, K.rgb(0xff9a1e), { dir: dz, host: 'body' });
           }
           // the roof rails
           if (s.rails) { const RC = K.rgb(s.rails); for (const sd of [-1, 1]) { const z = sd * (wt - 0.07);
@@ -182,7 +192,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     ['pmestni', 'MESTNI', 'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.', { paint: 0xf0f1ee, L: 3.6, W: 1.66, H: 1.64, wb: 2.42, rw: 0.3, cowl: 0.72, ws: 0.9, rr: 0.1, rc: 0.04, B: 1.0, noseH: 0.78, hoodH: 0.96, tailH: 1.0, hlH: 0.1, hlIn: 0.5, grille: 'slot', intake: 'small', spoiler: 0, spokes: 4, snd: 'i3', kw: 51, mass: 950 }],
     ['pobli', 'OBLI', 'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.', { paint: 0xd23a2a, L: 3.95, W: 1.74, H: 1.44, wb: 2.5, cowl: 1.0, ws: 0.85, rr: 0.45, rc: 0.1, hlIn: 0.5, grille: 'slot', intake: 'side', B: 0.95, spokes: 6, snd: 'i3', kw: 70, mass: 1150 }],
     ['pkompaktnix', 'KOMPAKT X', 'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.', { paint: 0x2f6fc4, L: 4.23, W: 1.82, H: 1.57, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 0.99, clad: 1, cladH: 0.18, roof: 0x9a9da3, pillars: 1, rails: 0x2b2e33, grille: 'big', intake: 'bar', kw: 110, mass: 1400 }],
-    ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
+    ['pdruzinski', 'ENOPROSTOREC', 'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.', { paint: 0xc9b37e, L: 4.65, W: 1.86, H: 1.78, rw: 0.34, wb: 2.85, clr: 0.18, cowl: 0.7, ws: 1.15, rr: 0.18, rc: 0.06, B: 1.08, noseH: 0.8, hoodH: 1.05, tailH: 1.05, cabW: 0.92, quarter: 1, slide: 1, rails: 0xc8ccd0, grille: 'wide', intake: 'wide', hlH: 0.12, hlIn: 0.4, fog: 1, spokes: 10, snd: 'diesel', kw: 110, mass: 1700 }],
     ['pkompaktni', 'KARAVAN', 'Dolg nizek karavan s ploščato streho do konca in zadnjim stranskim oknom.', { paint: 0x7d5fa6, L: 4.65, W: 1.8, H: 1.48, wb: 2.7, B: 0.97, cowl: 1.1, ws: 0.82, rc: 0.06, rr: 0.12, quarter: 1, rails: 0xc8ccd0, grille: 'slot', hlH: 0.07, tlBar: 1, spoiler: 1, intake: 'wide', spokes: 10, snd: 'diesel', kw: 96, mass: 1450 }],
     ['pmalix', 'MALI X', 'Majhen crossover z dvobarvno streho in zaščito spodaj.', { paint: 0x9a5b33, L: 4.05, W: 1.77, H: 1.6, rw: 0.35, clr: 0.24, B: 1.05, noseH: 0.8, hoodH: 0.99, tailH: 1.0, clad: 1, cladH: 0.2, roof: 0xe9e7e2, pillars: 1, fog: 1, skid: 1, spokes: 6, intake: 'small', snd: 'i3', kw: 81, mass: 1250 }],
     ['postri', 'OSTRI', 'Nizek športni kupe: dvoje vrat, dolg pokrov motorja, krilo zadaj.', { paint: 0xe9b81c, L: 4.2, W: 1.82, H: 1.3, wb: 2.55, rw: 0.33, clr: 0.15, cowl: 1.4, ws: 0.95, rr: 0.5, rc: 0.12, B: 0.86, noseH: 0.62, hoodH: 0.8, tailH: 0.86, twoDoor: 1, door1: 1.25, hlH: 0.055, hlIn: 0.42, grille: 'slot', intake: 'big', tlWrap: 0.22, spoiler: 0, wing: 1, roof: 0x6b6e73, spokes: 5, kw: 150, mass: 1250 }],
