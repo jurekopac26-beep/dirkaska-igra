@@ -8799,10 +8799,11 @@ const Core = (function () {
         if (racing && !c.net && !c.inPit && !c.air && c.speed > 15) for (let k = 0, k0 = W ? distFromS(W, c.q.s + 2.5) : 0, nk = W ? W.length : cars.length; k < nk; k++) {
           let o;
           if (W) { const j = k0 + k; if (j >= nk && T.open) break; o = W[j < nk ? j : j - nk]; if ((j < nk ? 0 : L) + o.q.s - c.q.s > TOW_RNG + 0.5) break; } else o = cars[k];
-          if (o === c || o.inPit || o.x === 1e5 || o.speed < 10) continue;
+          if (o === c || o.inPit || o.x === 1e5) continue;
           let g = o.q.s - c.q.s; if (!T.open) g = ((g % L) + L) % L;
           if (g < 3 || g > TOW_RNG) continue;
           const lat = Math.abs(o.q.d - c.q.d); if (lat > TOW_LAT || (lv && Math.abs((o.y || 0) - (c.y || 0)) > 3)) continue;
+          if (o.speed < 10) continue;   // (the speed last: a square root for the few cars in the wake's reach, not for every pair)
           f = Math.max(f, (1 - (g - 3) / (TOW_RNG - 3)) * (1 - 0.6 * lat / TOW_LAT));
         }
         if (dt != null) { f = (c.tow || 0) + (f - (c.tow || 0)) * Math.min(1, (SD ? SD[ci] : dt) / TOW_T); if (f < 1e-4) f = 0; }   // (built up and died away over TOW_T s)
