@@ -5,6 +5,22 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   'use strict';
   const D = { L: 4.2, W: 1.8, H: 1.5, rw: 0.33, fo: 0, wb: 2.6, B: 0.98, cowl: 1.15, ws: 0.78, rr: 0.32, rc: 0.12, noseH: 0.74, hoodH: 0.93, tailH: 0.92,
     clr: 0.2, cabW: 0.9, hlH: 0.085, hlIn: 0.46, tlH: 0.12, spoiler: 1, tlWrap: 0.14, spokes: 5, grille: 'wide', handle: 0, d2: 0.9 };
+  // each vehicle's stat bars (power, grip, weight, drift: as Core.statsOf gives them, the garage's display only) and its targets (0-100 s,
+  // top speed km/h: as measured, tests/fleet.test.js; side grip and 100-0 the same for all), by its id
+  const PER = {
+    pmestni: [1, 3, 9, 8, 5.95, 6.5, 142, 162],
+    pobli: [1, 3, 8, 8, 5.25, 6.25, 149, 169],
+    pkompaktnix: [1, 3, 5, 8, 4.14, 5.14, 163, 183],
+    pdruzinski: [1, 3, 3, 8, 4.95, 5.95, 152, 172],
+    pkompaktni: [1, 3, 5, 8, 4.85, 5.85, 153, 173],
+    pmalix: [1, 3, 7, 8, 4.91, 5.91, 152, 172],
+    postri: [4, 3, 7, 8, 3.16, 4.16, 191, 211],
+    pkupex: [1, 3, 5, 8, 4.44, 5.44, 158, 178],
+    pterenec: [1, 3, 3, 8, 5.48, 6.48, 146, 166],
+    pokrogli: [1, 3, 8, 8, 4.93, 5.93, 152, 172],
+    pelektricni: [3, 3, 1, 8, 4.13, 5.13, 164, 184],
+    plimuzina: [1, 3, 5, 8, 4.43, 5.43, 159, 179],
+  };
   const rgb = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
   const r3 = (v) => Math.round(v * 1000) / 1000;
   function mk(id, name, desc, o) {
@@ -44,7 +60,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         rw: s.rw, cDrag: s.cd || 0.33, len: L, wid: W, steerMax: 0.62 },
       arc: { amax: 1.5, kv: 2.0, rmin: 4.4 },
       csp: { bx: 0.1, coast: -0.07, thr: -0.01, liftP: 0, pwr: 0.03, out: 1, turn: 1, w: 1 },
-      stats: { power: 3, grip: 4, weight: 5, drift: 3 },
+      stats: PER[id] ? { power: PER[id][0], grip: PER[id][1], weight: PER[id][2], drift: PER[id][3] } : { power: 3, grip: 4, weight: 5, drift: 3 },
+      ...(PER[id] ? { expect: { t100: [PER[id][4], PER[id][5]], vmax: [PER[id][6], PER[id][7]], latG: [1.85, 2.05], d100: [23, 25.5] } } : {}),
+      partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', wiperFront: 'windscreen wiper',
+        ...(s.own ? { plate: 'number plate' } : {}), ...(s.own && !(s.rc > 0.15) ? { wiperRear: 'rear wiper' } : {}) },
       price: 25000, pk: 'ta1', field: [id],
       snd: { kind: s.snd || 'i4', hz: 0.9, loud: 0.8 },
       parts: { set: 'car', ht: H, y0: s.clr, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (as KOLIBRI's: the fenders dent, never come off)
