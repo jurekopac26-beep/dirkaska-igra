@@ -4863,6 +4863,7 @@ const Render = (function () {
     for (const v of views) { if (v.cull && Math.hypot(v.grp.position.x - Z.ax, v.grp.position.z - Z.az) < 150) { scene.add(v.grp); carPose(v); v.grp.updateMatrixWorld(true); zsIn.push(v.grp); } if (v.tag && v.tag.visible) { v.tag.visible = false; zsTag.push(v.tag); } }
     for (const g of GV) if (g && g.tag && g.tag.visible) { g.tag.visible = false; zsTag.push(g.tag); }
     const ps = World.zaslon.RH / (2 * Math.tan(C.fov * Math.PI / 360)); particles.mat.uniforms.uScale.value = ps; if (sparkP) sparkP.mat.uniforms.uScale.value = ps; if (glows) glows.mat.uniforms.uScale.value = ps;
+    cbSync();   // (the field's small parts where the cars are in this frame, not the last one's)
     try { World.zaslon.draw(Z, renderer, scene); }
     finally {
       F.near = fn; F.far = ff; if (sk) { sk.position.copy(_zsP); sk.scale.setScalar(ss); sk.updateMatrixWorld(); } if (mo) nsky.moon.visible = nsky.halo.visible = true;
@@ -5370,7 +5371,7 @@ const Render = (function () {
   function attachRace(race) {
     scDrop();
     const old = views;
-    views = []; curTrack = race.track; curRace = race; clearDebris(); xShardsReset(); xGroundReset(); rRng.s = 90217; dust = race.track.def.dust ? Object.assign({}, DUST0, race.track.def.dust) : null;
+    views = []; cbReset(); curTrack = race.track; curRace = race; clearDebris(); xShardsReset(); xGroundReset(); rRng.s = 90217; dust = race.track.def.dust ? Object.assign({}, DUST0, race.track.def.dust) : null;
     if (race.debris) for (const d of race.debris) if (d.mesh) { d.mesh = null; remesh.add(d); }   // (a race under way drawn afresh: its pieces on the road made again from the new views: syncDebris)
     birds.reset(birds.gull);   // (a new race, a fresh sky: nothing left over from the frames before it, so a race stepped from a seeded start draws the same)
     if (world && world.props && world.props.length && race.setProps && !race.props) race.setProps(world.props, world.propFloor);
@@ -10807,6 +10808,76 @@ const Render = (function () {
       if (k > 0 && d > 0) glows.add(x + e[0] * al + e[8] * ac, y + ry - 0.08 * (1 - k), z + e[2] * al + e[10] * ac, 1.1 + 0.9 * k, sun.color.r, sun.color.g, sun.color.b, 0.5 * k * k * sk);
     }
   }
+  /* ---------------- the field's small parts in few draw calls (odločitev O-30-1, docs/zatikanje-start.md) ----------------
+     A rival drawn in full is seven draw calls, and four of them are small parts that are the same on every car: the shadow blob under it,
+     its wheels (two, an open wheeler's or a kit car's four) and its tail lamps. With 16-24 cars these were ~35 of the frame's calls, each
+     of a few hundred vertices at most. cbSync, right before the scene is drawn: the blobs of all the cars in the scene are one instanced
+     mesh, the rivals' wheels one per wheel geometry (the tyre's band and the body's kind: a handful in a field), their tail lamps one
+     mesh put together anew each frame (a lamp's shape is its model's: instances would not join them), one for the lamps lit and one for
+     those off. The car's own part stays where it is, on the far car's layer, which no camera draws (not hidden: what reads .visible, the
+     roll's blob, the far mesh's build, goes on as before); a part with a material of its own (a pack's wheels, a burning tyre, smashed
+     lamps), a car out of the view (carCull: the big screen's camera may add it back), the far cars' wheels and lamps and all of the
+     player's but the blob are drawn as ever. The picture is the same; dbg.noBatch: the tests, the rule measured off and on. */
+  const CB_MASK = 1 << FAR_LAYER, cbB = new Map(), cbT = [null, null], _cbM = new THREE.Matrix4(), _cbS = new THREE.Vector3(), _cbN = new THREE.Matrix3();
+  let cbUnit = null;
+  function cbHide(o) { o.userData.cb = true; o.layers.mask = CB_MASK; }
+  function cbShow(o, far) { if (o.userData.cb) { o.userData.cb = false; o.layers.mask = far ? CB_MASK : 1; } }   // (far: farStep's layer, the far mesh drawn in its place)
+  function cbSeen(o, grp) { for (let a = o; a; a = a.parent) { if (a === grp) return true; if (!a.visible) return false; } return false; }
+  function cbMesh(geo, mat, cap, src) {
+    const m = new THREE.InstancedMesh(geo, mat, cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = false; m.receiveShadow = !!src.receiveShadow; m.count = 0; scene.add(m); return m;
+  }
+  function cbPut(key, geo, mat, src, M) {
+    let B = cbB.get(key);
+    if (!B) { B = { mesh: cbMesh(geo, mat, 16, src), n: 0, cap: 16, fresh: true }; B.mesh.renderOrder = src.renderOrder; cbB.set(key, B); }
+    if (B.n === B.cap) { const old = B.mesh, m = cbMesh(geo, mat, B.cap *= 2, src); m.renderOrder = old.renderOrder; m.instanceMatrix.array.set(old.instanceMatrix.array); scene.remove(old); old.dispose(); B.mesh = m; }
+    M.toArray(B.mesh.instanceMatrix.array, B.n++ * 16);
+  }
+  function cbTail(k, o) {   // (the lamp's triangles in the world's frame, onto the frame's one mesh: 5-200 vertices a car)
+    const G = o.geometry, P = G.attributes.position, N = G.attributes.normal, I = G.index, i0 = Math.max(0, G.drawRange.start), cnt = Math.max(0, Math.min((I ? I.count : P.count) - i0, G.drawRange.count)); if (!cnt) return;
+    let T = cbT[k];
+    if (!T || T.n + cnt > T.cap) { const cap = Math.max(2048, T ? T.cap * 2 : 0, (T ? T.n : 0) + cnt), g = new THREE.BufferGeometry(), pos = new Float32Array(cap * 3), nor = new Float32Array(cap * 3);
+      if (T) { pos.set(T.pos.subarray(0, T.n * 3)); nor.set(T.nor.subarray(0, T.n * 3)); scene.remove(T.mesh); T.mesh.geometry.dispose(); }
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+      const m = new THREE.Mesh(g, k ? matTailOn : matTailOff); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = !!o.receiveShadow; m.renderOrder = o.renderOrder; scene.add(m);
+      T = cbT[k] = { mesh: m, pos, nor, n: T ? T.n : 0, cap, fresh: !T }; }
+    const e = o.matrixWorld.elements, q = _cbN.getNormalMatrix(o.matrixWorld).elements, pa = P.array, na = N.array, ia = I ? I.array : null, op = T.pos, on = T.nor;
+    for (let i = i0, j = T.n * 3; i < i0 + cnt; i++, j += 3) { const s = (ia ? ia[i] : i) * 3, x = pa[s], y = pa[s + 1], z = pa[s + 2], a = na[s], b = na[s + 1], c = na[s + 2];
+      op[j] = e[0] * x + e[4] * y + e[8] * z + e[12]; op[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; op[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      on[j] = q[0] * a + q[3] * b + q[6] * c; on[j + 1] = q[1] * a + q[4] * b + q[7] * c; on[j + 2] = q[2] * a + q[5] * b + q[8] * c; }
+    T.n += cnt;
+  }
+  function cbReset() {   // (a new race: nothing of the last one's field kept)
+    for (const B of cbB.values()) { scene.remove(B.mesh); B.mesh.dispose(); } cbB.clear();
+    for (let k = 0; k < 2; k++) if (cbT[k]) { scene.remove(cbT[k].mesh); cbT[k].mesh.geometry.dispose(); cbT[k] = null; }
+  }
+  function cbSync() {
+    const on = !!curRace && !dbg.noBatch;
+    for (const B of cbB.values()) B.n = 0; for (const T of cbT) if (T) T.n = 0;
+    for (const v of views) {
+      const live = on && !v.cull && v.grp.visible && v.grp.parent === scene, far = !!(v.far && v.far.on), b = v.blob;
+      if (b) { const mt = b.material;
+        if (live && b.visible && b.parent === v.grp && (mt === matBlob || mt === matBlobS)) {
+          const U = b.userData; if (U.cbW == null) { U.cbW = b.geometry.parameters.width; U.cbH = b.geometry.parameters.height; }
+          cbHide(b); b.updateWorldMatrix(true, false); _cbM.copy(b.matrixWorld).scale(_cbS.set(U.cbW, 1, U.cbH));
+          cbPut(mt === matBlob ? 'b' : 's', cbUnit || (cbUnit = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), mt, b, _cbM);
+        } else cbShow(b, false); }
+      if (v.car.isPlayer) continue;   // (its wheels cast shadows, its lamps are one call)
+      const near = live && !far;
+      for (let k = 0; k < 3; k++) { const W = k === 0 ? v.wf : k === 1 ? v.wr : v.wm; if (!W) continue;
+        for (const o of W) { if (!o) continue;
+          if (near && o.material === matWheel && o.isMesh && !o.castShadow && cbSeen(o, v.grp) && (o.updateWorldMatrix(true, false), o.matrixWorld.determinant() > 0)) { cbHide(o); cbPut(o.geometry.id, o.geometry, matWheel, o, o.matrixWorld); }   // (determinant: a mirrored one keeps its own winding)
+          else cbShow(o, far); } }
+      const t = v.tail;
+      if (t) { const mt = t.material, G = t.geometry, A = G && G.attributes;
+        if (near && (mt === matTailOn || mt === matTailOff) && A.position && A.normal && A.position.array instanceof Float32Array && A.normal.array instanceof Float32Array && !A.position.isInterleavedBufferAttribute && !t.castShadow && cbSeen(t, v.grp) && (t.updateWorldMatrix(true, false), t.matrixWorld.determinant() > 0)) {
+          cbHide(t); cbTail(mt === matTailOn ? 1 : 0, t);
+        } else cbShow(t, far); }
+    }
+    for (const B of cbB.values()) { const m = B.mesh; m.count = B.n; m.visible = B.n > 0 || B.fresh; B.fresh = false; if (B.n) m.instanceMatrix.needsUpdate = true; }   // (fresh: drawn once empty, its program compiled before a lamp first lights mid-race)
+    for (const T of cbT) if (T) { const g = T.mesh.geometry; g.setDrawRange(0, T.n); T.mesh.visible = T.n > 0 || T.fresh; T.fresh = false;
+      if (T.n) { const p = g.attributes.position, q = g.attributes.normal; p.updateRange.count = q.updateRange.count = T.n * 3; p.needsUpdate = q.needsUpdate = true; } }
+  }
   function carCull() {
     const on = !!curRace && !cam.shot && !dbg.allCars;   // (dbg.allCars: the tests, a car's own cost measured whatever the view)
     if (on) { camera.updateMatrixWorld(); _ccM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _ccF.setFromProjectionMatrix(_ccM); camera.getWorldDirection(_ccD); }
@@ -10895,10 +10966,10 @@ const Render = (function () {
       const U = post.mat.uniforms; U.uFocus.value = post.focus; U.uBand.value = (camera.aspect < 1 ? 0.2 : 0.24) + (post.span || 0); U.uBlur.value = 0.8;   // (a soft depth of field only towards the edges)
       if (!cam.shot) U.uBlur.value = 0; else if (cam.shot && cam.shot.blur != null) { U.uBlur.value = cam.shot.blur; if (cam.shot.blur > 0) U.uBand.value = 0.06; }   // (no miniature look in the race, all the cars stay sharp in every camera; the photo mode's own: a narrow sharp band on the car)
       speedLook(target, alpha, U); U.uCas.value = casDrawn = casK();   // (the sharpening: casK)
-      renderer.setRenderTarget(post.rt); renderer.render(scene, camera);
+      cbSync(); renderer.setRenderTarget(post.rt); renderer.render(scene, camera);   // (cbSync: the field's small parts in few calls, from the cars as they stand now)
       if (post.bloom > 0) bloomPass(); U.uBloom.value = post.bloom;
       renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
-    } else { casDrawn = 0; renderer.render(scene, camera); }
+    } else { casDrawn = 0; cbSync(); renderer.render(scene, camera); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
   }
