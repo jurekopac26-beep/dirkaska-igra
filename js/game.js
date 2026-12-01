@@ -315,6 +315,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // adaptive quality (see adaptive()): pending = shadows go off at the next pause or race start; slowAvg = frame time that decided it;
   // check = windows until the effect is measured; restore = no faster without shadows, so they come back; keep = never switch them off again
   const perf = { sum: 0, n: 0, good: 0, slow: 0, pending: false, slowAvg: 0, check: 0, restore: false, keep: false };
+  const ADAPT_CROWD = 12;   // (adaptive(): from this many cars on the resolution does not go under x0.8, O-1-13)
   let autoNoShadows = false;   // shadows switched off by adaptive() for this visit only (never saved: S.shadows keeps the player's choice)
   let noAdapt = false; try { noAdapt = localStorage.getItem('tdgp-noadapt') === '1'; } catch (_) { }   // automated tests: resolution and shadows stay as set
   let autoDrive = false;   // automated tests: the player's car drives itself (window.__game.autoDrive)
@@ -6721,7 +6722,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
       if (screen === 'settings') updateTiltLive();
     }
   }
-  // Adaptive quality, measured over 2 s windows while racing. First the resolution goes down (to x0.55). If the game is still
+  // Adaptive quality, measured over 2 s windows while racing. First the resolution goes down (to x0.55; in a crowd to x0.8). If the game is still
   // under ~42 fps there for 6 s, the shadow pass (about 40 % of the drawing) goes off for this visit: at the next pause or race
   // start, never mid-corner (the shaders compile again, which stalls a frame). If it is no faster without shadows (a frame-rate
   // cap such as a battery saver, not a heavy scene), they come back at the next break and are not switched off again.
@@ -6732,19 +6733,23 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     if (perf.sum < 2) return;
     const avg = perf.sum / perf.n * 1000; perf.sum = 0; perf.n = 0;
     if (perf.check && --perf.check === 0 && avg > perf.slowAvg * 0.85) perf.restore = true;   // (the 2nd window without shadows: first one may hold the stall)
-    const k = Render.getDynScale();
-    if (avg > 21 && k > 0.6) { Render.setDynScale(k - 0.1); perf.good = 0; perf.slow = 0; }
+    // (1. 12., O-1-13: in a crowd, ADAPT_CROWD cars or more, the frame is the cars' own work on the processor and fewer pixels win next to
+    // nothing, while each step down is a resize of 11 to 13 ms mid-race and a softer picture: there the resolution stops at x0.8, and one
+    // that came lower from a race alone goes back up to it; the next levers, shadows and draw distance, count from that floor)
+    const k = Render.getDynScale(), crowd = race.cars.length >= ADAPT_CROWD, atLo = crowd ? k < 0.81 : k <= 0.6;
+    if (crowd && k < 0.79) { Render.setDynScale(0.8); perf.good = 0; perf.slow = 0; }
+    else if (avg > 21 && !atLo) { Render.setDynScale(crowd ? Math.max(0.8, k - 0.1) : k - 0.1); perf.good = 0; perf.slow = 0; }
     else if (avg < 15.5) { perf.slow = 0; if (++perf.good >= 3 && k < 1) { Render.setDynScale(k + 0.05); perf.good = 0; } }
     else {
       perf.good = 0;
-      if (avg > 24 && k <= 0.6 && shadowsOn() && !perf.keep && !perf.pending) {
+      if (avg > 24 && atLo && shadowsOn() && !perf.keep && !perf.pending) {
         if (++perf.slow >= 3) { perf.slow = 0; perf.pending = true; perf.slowAvg = avg; toast(tr('Igra na tej napravi teče počasi: od naslednjega premora ali dirke bo brez senc (vklopiš jih v Nastavitvah).'), 4200); }
       } else perf.slow = 0;
     }
     // adaptive graphics detail (LOD), the deepest lever: once the resolution is at its floor and the shadows are already off and it is still
     // slow, pull the far-vegetation cull distance in; when the frame rate recovers, let it back out. Only on the lower tiers (VISOKA never culls).
     if (detailTier() < 2) {
-      if (avg > 24 && k <= 0.6 && autoNoShadows && detailDistK > 0.5) { detailDistK = Math.max(0.5, detailDistK - 0.1); applyDetailDist(); }
+      if (avg > 24 && atLo && autoNoShadows && detailDistK > 0.5) { detailDistK = Math.max(0.5, detailDistK - 0.1); applyDetailDist(); }
       else if (avg < 15.5 && detailDistK < 1) { detailDistK = Math.min(1, detailDistK + 0.05); applyDetailDist(); }
     }
   }
