@@ -54,11 +54,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       hauba: { x0: 0.92, x1: 1.85, w: 0.6 },
       maska: { x: 1.951, y0: 0.52, lean: 0, yc: 0.52, w: 0.8, h: 0.07 },
       zmigavci: { front: { x: 1.953, y: 0.45, z: 0.62, w: 0.12, h: 0.04, part: 'bumperF' }, side: { x: 0.95, y: 0.68, z: 0.893, host: 'body' },
-        rear: { x: -1.953, y: 0.42, z: 0.6, part: 'bumperR' }, mirror: { x: 0.745, y: 0.94, z: 0.86, w: 0.12, parts: ['mirrorL', 'mirrorR'] } },
-      relijske_luci: { bumper: [1.95, 0.3, 0.3], nose: [1.915, 0.70], intake: [1.953, 0.34, 0.8, 0.12], roof: [0.2, 0.5], pod: [1.96, 0.62, 0.75, 0.42], part: 'bumperF' },
-      zadnje_luci: { x: -1.922, zc: 0.715, yc: 0.76, w: 0.14, h: 0.3, s: 0.45, shape: [[-0.14, -0.06], [0.14, -0.06], [0.14, 0.06], [-0.14, 0.06]], hosts: ['tailL', 'tailR'],
+        rear: { x: -1.953, y: 0.42, z: 0.6, part: 'bumperR' }, mirror: { x: 0.7455, y: 0.95, z: 0.885, w: 0.07, parts: ['mirrorL', 'mirrorR'] } },
+      relijske_luci: { bumper: [1.95, 0.33, 0.3], nose: [1.915, 0.70], intake: [1.953, 0.34, 0.8, 0.12], roof: [0.2, 0.5], pod: [1.939, 0.56, 0.75, 0.42], part: 'bumperF' },
+      zadnje_luci: { x: -1.904, zc: 0.715, yc: 0.76, w: 0.14, h: 0.3, s: 0.38, shape: [[-0.088, -0.055], [0.083, -0.055], [0.083, 0.055], [-0.088, 0.055]], hosts: ['tailL', 'tailR'],
         bar: { x: -1.924, y: 0.79, w: 0.5, part: 'trunk' } },
-      auspuh: { x: -1.955, y: 0.24, z: -0.42, r: 0.045, len: 0.2, part: 'body' },
+      auspuh: { x: -1.945, y: 0.24, z: -0.42, r: 0.045, len: 0.2, part: 'body', drum: 0.186, pipe: 0.214 },
       prtljaznik: { x: [-1.925, -1.92], glass: -1.78, w: 0.56, part: 'trunk' },
       vlecne_kljuke: { f: [1.953, 0.3, -0.5], r: [-1.953, 0.35, -0.3] },
       lovilci_blata: { x: [0.78, -1.72], z: [0.64, 0.86], y: [0.33, 0.07], sill: [-0.86, 0.76, 0.22, 0.84], part: 'body', parts: ['fenderL', 'fenderR', 'flapL', 'flapR'] },
@@ -70,11 +70,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vrata: { x: [-0.22, 0.79], y: [0.32, 0.92], handle: [-0.10, 0.86, 0.85, 0.13, 0.026], win: [[-0.18, 0.07], [0.62, 0.07], [0.36, 0.93], [-0.18, 0.93]], frame: [-0.22, -0.185, 0.9, 0.98] },
       zavore: { s: 1 }, matice: { k: 4, r: 0.2 },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
-      crte: { z: [0.26, 0.45] },
-      nalepke: { side: [[-0.2, 0.74], [0.92, 1.42], [-1.62, -1.0]], y: [0.68, 0.88], hood: { x: [1.15, 1.75], z: [0.06, 0.3] }, roof: { x: [-1.5, -1.1] } },
+      crte: { z: [0.26, 0.45], x: [[-1.70, 0.36], [0.88, 1.88]] },   // (the roof and the bonnet only: not over the bumpers' tops and the lamps' face)
+      nalepke: { side: [[-0.2, 0.74], [0.92, 1.42], [-1.45, -1.0]], y: [0.68, 0.88], hood: { x: [1.15, 1.75], z: [0.06, 0.3] }, roof: { x: [-1.5, -1.1] } },
       soncni_pas: { x: [0.36, 0.48] }, zamasek: { x: -1.25, y: 0.82, z: 0.889, r: 0.045 },
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
-      filter_zraka: { x: 1.2, y: 0.585, z: -0.42 }, akumulator: { x: 1.1, y: 0.4, z: 0.53 }, turbo: { x: 1.62, y: 0.45, z: 0.05 }, cip: { x: 0.79, y: 0.6, z: 0.15 },
+      filter_zraka: { x: 1.2, y: 0.585, z: -0.42 }, akumulator: { x: 1.1, y: 0.4, z: 0.51 }, turbo: { x: 1.62, y: 0.45, z: 0.05 }, cip: { x: 0.79, y: 0.6, z: 0.15 },
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.22 }, dim_gum: {},
     },
     look: {
@@ -214,16 +214,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.deli('vlecne_kljuke', () => { K.rect(1.955, 0.30, -0.5, 0.045, 0.05, OR, { dir: 'x', host: 'bumperF' }); K.rect(-1.955, 0.35, -0.3, 0.045, 0.05, OR, { dir: '-x', host: 'bumperR' }); });
         // ---- the bonnet: two slanted vents by its rear edge (louvres across them); the pins; the hinge ----
         const zc = (x) => 0.40 - (x - 0.96) * 0.11 / 0.19;
-        const hb = K.deli('hauba', () => K.part('hood', () => { for (const sd of [-1, 1]) { const T = (x, z, l) => [x, L.topY(x, sd * z) + l, sd * z];
+        let hb = 0; K.part('hood', () => { hb = K.deli('hauba', () => { for (const sd of [-1, 1]) { const T = (x, z, l) => [x, L.topY(x, sd * z) + l, sd * z];
             F([T(0.96, 0.36, 0.005), T(0.96, 0.44, 0.005), T(1.15, 0.33, 0.005), T(1.15, 0.25, 0.005)], D, [0, 1, 0]);
             if (K.hi) for (const t of [0.25, 0.5, 0.75]) { const xa = 0.96 + 0.19 * t - 0.007, xb = xa + 0.014;
-              F([T(xa, zc(xa) - 0.04, 0.007), T(xb, zc(xb) - 0.04, 0.007), T(xb, zc(xb) + 0.04, 0.007), T(xa, zc(xa) + 0.04, 0.007)], K.shade(P, 0.7), [0, 1, 0]); } } }));
+              F([T(xa, zc(xa) - 0.04, 0.007), T(xb, zc(xb) - 0.04, 0.007), T(xb, zc(xb) + 0.04, 0.007), T(xa, zc(xa) + 0.04, 0.007)], K.shade(P, 0.7), [0, 1, 0]); } } }); });   // (the garage's bonnet in the hood too)
         if (!hb) for (const sd of [-1, 1]) { const y = L.topY(1.80, sd * 0.5); K.cyl([1.80, y, sd * 0.5], [1.80, y + 0.012, sd * 0.5], 0.012, CH, { n: 6, part: 'hood' }); }
         K.hinge('hood', [0.88, 0.94, -0.6], [0.88, 0.94, 0.6]);
         // ---- the tail: a side's lamp is the reversing lens inboard, the red (lit) in the middle, the amber outboard; the plate; the
         // exhaust; the tailgate's wiper ----
         const tails = (lit) => { for (const sd of [-1, 1]) { const QH = { host: sd < 0 ? 'tailL' : 'tailR' }, R = (o) => Object.assign(o, QH);
-            if (lit) { K.tailLamp(-1.924, 0.76, sd * 0.71, 0.18, 0.12, R({ d: 0.02 }));
+            if (lit) { K.tailLamp(-1.906, 0.76, sd * 0.71, 0.18, 0.12, R({ d: 0.02 }));
               if (K.hi) for (const y of [0.735, 0.785]) K.rect(-1.927, y, sd * 0.71, 0.17, 0.004, K.shade(RED, 0.6), R({ dir: '-x' })); }
             K.rect(-1.926, 0.76, sd * 0.595, 0.05, 0.11, REV, R({ dir: '-x' }));
             K.rect(-1.926, 0.76, sd * 0.83, 0.06, 0.11, AMB, R({ dir: '-x' })); } };
@@ -262,7 +262,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           for (const sd of [-1, 1]) K.rect(1.84, 0.3, sd * 0.45, 0.14, 0.08, ST, od('y'));
           K.rect(1.92, 0.27, 0, 1.4, 0.1, ST, od('x'));
           K.rect(-1.72, 0.42, 0, 1.4, 0.3, K.shade(P, 0.62), od('-x')); K.rect(-1.88, 0.3, 0, 1.4, 0.1, ST, od('-x'));
-          K.deli('akumulator', () => K.box(1.1, 0.4, 0.53, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
+          K.deli('akumulator', () => K.box(1.1, 0.4, 0.51, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
           K.deli('filter_zraka', () => { if (K.hi) K.cyl([1.2, 0.585, -0.42], [1.2, 0.72, -0.42], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 6, capA: null, capB: [0.62, 0.63, 0.66] }, o)); });
           if (K.hi) { for (const sd of [-1, 1]) K.box(1.25, 0.5, sd * 0.6, 0.1, 0.28, 0.1, 0, [0.2, 0.2, 0.22], [0.5, 0.5, 0.53], true, o);
             K.box(0.98, 0.64, -0.24, 0.06, 0.1, 0.06, 0, [0.9, 0.82, 0.4], [0.12, 0.12, 0.13], true, o); }
