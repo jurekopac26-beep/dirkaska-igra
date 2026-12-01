@@ -125,7 +125,10 @@ Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden 
 
 ### KRAGULJ 98
 
-- Stanje: v delu.
+- Stanje: v delu na veji `reli-avti/kragulj` (prvi commit d66a6e6, 1. 12.); zbirna veja z DIHURJEM in JAZBECEM je spojena vanjo.
+- Podatki: 255 kW, 1230 kg, AWD, `loose` 1,07, cena 600.000, zvok `i4` s turbom (globlji od DIHURJA), najdaljše prestave in najmanjši zračni upor od treh. V resnici okoli 220 kW; 255 kW je lestvica igre, da je pri vmax nad DIHURJEM in JAZBECEM (značaj: najmirnejši pri veliki hitrosti).
+- Asfalt: 0–100 2,87 s (najpočasnejši pospešek od treh), vmax 247 km/h (najvišja od treh, za ZMAJ 251), 2,35 g, 100–0 23,3 m.
+- Predaja (1. 12.): narejeni so videz (vseh šest izmišljenih značilnosti in odlomljiva antena), fizika, vpis (seznam avtov, `index.html`, `garaza.html`, prevod) in popravek ležanja odpadlih delov (bela barva ob strani do šiva odbijača, pokrov prtljažnika z debelino 0,16 m). Ostanejo dokumenti (`docs/deli.md`, `docs/igra.md`, `README.md`), `test:related`, slike zdaj (`reli-avti-kragulj-videz`), slike potem, ponoven spoj zbirne veje in sporočilo koordinaciji. Odprte meritve: makadam, avtopilot, obremenitev.
 
 ### JAZBEC 02
 
