@@ -9862,13 +9862,16 @@ const Render = (function () {
         }
       } else if (onHard && intens > 0.22 && spd > Math.max(lv, 0.8 + 2.2 * (1 - ls))) {
         const hz = c.latR < 1.5 && spd < 18 ? 0.4 : 1;   // (wheelspin getting away, the car straight: a light haze, not the drift's cloud; a late start: a thick cloud)
-        v.acc[k] += Math.min(1.3, intens) * 42 * dt * (ls > 0.05 ? Math.max(hz, 0.3 + ls) : hz);
+        // (O-30-12: a rival's tyre smoke is fewer, smaller, denser puffs: 22 cars spinning their wheels at the start covered the screen
+        //  ~2.7 times over with see-through sprites; the player's own smoke is exactly as before)
+        const rv = c.isPlayer ? 1 : 0.4, rs = c.isPlayer ? 1 : 0.8, ra = c.isPlayer ? 1 : 1.6;
+        v.acc[k] += Math.min(1.3, intens) * 42 * dt * (ls > 0.05 ? Math.max(hz, 0.3 + ls) : hz) * rv;
         while (v.acc[k] >= 1) {
           v.acc[k] -= 1;
           const vxs = c.vx * 0.12 + (Math.random() - 0.5) * 1.6, vzs = c.vz * 0.12 + (Math.random() - 0.5) * 1.6;
           const g = 0.88 + Math.random() * 0.1, sc = v.dl && v.dl.smoke ? v.dl.smoke(k, time) : null;   // (the garage's tyre smoke, DELI.dress: its colour, how thick, how long it hangs)
-          if (sc) particles.emit(px, 0.35 + yb, pz, vxs, 0.5 + Math.random() * 0.6, vzs, (1.6 + Math.random() * 1.0) * sc[4], 0.9, (4.4 + Math.random() * 1.8) * (1 + 0.5 * ls), sc[0] * g, sc[1] * g, sc[2] * g, Math.min(0.9, (0.4 + 0.15 * ls) * sc[3]), -0.05, 1.2, yb);
-          else particles.emit(px, 0.35 + yb, pz, vxs, 0.5 + Math.random() * 0.6, vzs, 1.6 + Math.random() * 1.0, 0.9, (4.4 + Math.random() * 1.8) * (1 + 0.5 * ls), g, g, g + 0.02, 0.4 + 0.15 * ls, -0.05, 1.2, yb);
+          if (sc) particles.emit(px, 0.35 + yb, pz, vxs, 0.5 + Math.random() * 0.6, vzs, (1.6 + Math.random() * 1.0) * sc[4], 0.9, (4.4 + Math.random() * 1.8) * (1 + 0.5 * ls) * rs, sc[0] * g, sc[1] * g, sc[2] * g, Math.min(0.9, (0.4 + 0.15 * ls) * sc[3] * ra), -0.05, 1.2, yb);
+          else particles.emit(px, 0.35 + yb, pz, vxs, 0.5 + Math.random() * 0.6, vzs, 1.6 + Math.random() * 1.0, 0.9, (4.4 + Math.random() * 1.8) * (1 + 0.5 * ls) * rs, g, g, g + 0.02, (0.4 + 0.15 * ls) * ra, -0.05, 1.2, yb);
         }
       } else if (!onHard && spd > 4) {
         const amt = (surf === 3 || surf === 5 ? 1.0 : 0.45) * clamp(spd / 20, 0.2, 1.4) + intens * 0.5, D = dust || DUST0;
