@@ -605,6 +605,13 @@
    "x": 7.38
   }
  },
+ "kudowa": {
+  "calls": 165,
+  "maxCalls": 192,
+  "kverts": 416,
+  "maxKverts": 456,
+  "jsMs": 1
+ },
  "gneca16": {
   "cars": 16,
   "ms": 12.9,
