@@ -125,10 +125,12 @@ Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden 
 
 ### KRAGULJ 98
 
-- Stanje: v delu na veji `reli-avti/kragulj` (prvi commit d66a6e6, 1. 12.); zbirna veja z DIHURJEM in JAZBECEM je spojena vanjo.
-- Podatki: 255 kW, 1230 kg, AWD, `loose` 1,07, cena 600.000, zvok `i4` s turbom (globlji od DIHURJA), najdaljše prestave in najmanjši zračni upor od treh. V resnici okoli 220 kW; 255 kW je lestvica igre, da je pri vmax nad DIHURJEM in JAZBECEM (značaj: najmirnejši pri veliki hitrosti).
-- Asfalt: 0–100 2,87 s (najpočasnejši pospešek od treh), vmax 247 km/h (najvišja od treh, za ZMAJ 251), 2,35 g, 100–0 23,3 m.
-- Predaja (1. 12.): narejeni so videz (vseh šest izmišljenih značilnosti in odlomljiva antena), fizika, vpis (seznam avtov, `index.html`, `garaza.html`, prevod) in popravek ležanja odpadlih delov (bela barva ob strani do šiva odbijača, pokrov prtljažnika z debelino 0,16 m). Ostanejo dokumenti (`docs/deli.md`, `docs/igra.md`, `README.md`), `test:related`, slike zdaj (`reli-avti-kragulj-videz`), slike potem, ponoven spoj zbirne veje in sporočilo koordinaciji. Odprte meritve: makadam, avtopilot, obremenitev.
+- Stanje: narejen na veji `reli-avti/kragulj` (deli na ravni KOLIBRIJA, vseh 38 elementov), končan 1. 12.; zbirna veja z DIHURJEM in JAZBECEM je spojena vanjo.
+- Podatki: 255 kW (347 KM), 1230 kg, AWD, `loose` 1,07, cena 600.000, zvok `i4` s turbom (globlji od DIHURJA), najdaljše prestave in najmanjši zračni upor od treh. V resnici okoli 220 kW; 255 kW je lestvica igre, da je pri vmax nad DIHURJEM in JAZBECEM (značaj: najmirnejši pri veliki hitrosti).
+- Asfalt: 0–100 2,87 s (najpočasnejši pospešek od treh, enak BURJI R7), vmax 247 km/h (najvišja od treh, za ZMAJ 251), 2,35 g, 100–0 23,3 m. Makadam (100 km/h): 0–100 3,77 s, 2,01 g, 100–0 22,4 m; pospešek je najpočasnejši od treh (DIHUR 3,42 s, JAZBEC 3,25 s, ZMAJ in LEV 3,67 s), ker dolge prestave na makadamu bolj zdrsnejo. Značaj ostane; sporočeno koordinaciji.
+- Avtopilot (sam na progi, enake nastavitve za vse avte): Sani Pass 190,5 s (najpočasnejši, tik za ZMAJ 190,0 s in LEV 190,2 s), Ouninpohja 231,0 s (četrti, za GAMS 221,7 s, ZMAJ 222,2 s in JAZBEC 228,2 s; pred LEV 231,6 s in DIHUR 232,4 s), Spa 151,3 s (peti, pred DIHUR 153,0 s; ZMAJ 145,8 s, GAMS 148,1 s, JAZBEC 150,2 s, LEV 150,7 s). Na Spa je to drugi od dveh krogov, kot pri DIHURJU; JAZBEC je Spa meril drugače, zato se njegove številke (153,4 s) s temi ne ujemajo. Na hitri progi blizu sredine, na ozkem gorskem prelazu zadnji.
+- Obremenitev (Spa): serijski do 221 klicev risanja (meja 260) in 642 tisoč oglišč (meja 700 tisoč); z vsemi najtežjimi deli (4690 zunanjih trikotnikov) 239 in 668 tisoč.
+- Preverjanje delov: `deli.test.js` 27/27, `deli-pregled` 15/15 (tudi »dva dela hkrati« in »vse hkrati«). Antena z bičem stoji na sredini strehe (`whip` −0,4), da ne gre skozi zgornjo lamelo žaluzij; ščitnika pragov sta krajša, da ne gresta v pragova kita.
 
 ### JAZBEC 02
 
