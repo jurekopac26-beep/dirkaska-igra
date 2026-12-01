@@ -32,7 +32,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       over: { hood: { lx: 0.674, y: 0.88, h: 0.1 }, trunk: { lx: -0.86, y: 1.04, h: 0.16 }, doorL: { lx: 0.11, y: 0.75 }, doorR: { lx: 0.11, y: 0.75 },
         mirrorL: { lx: 0.317, y: 1.0 }, mirrorR: { lx: 0.317, y: 1.0 } } },
     mounts: {
-      krilo: { x: -2.08, w: 0.72, part: 'spoiler' },
+      krilo: { x: -2.08, w: 0.72, part: 'spoiler', front: -1.72 },
       zarometi: { x: 2.0705, y0: 0.69, lean: 0.35, zc: 0.525, yc: 0.70, s: 0.45, hosts: ['headL', 'headR'] },
       platisca: {},
       aero: { xf: 2.15, xr: -2.20, w: 0.79, yf: 0.28, yr: 0.31, sill: [-0.955, 0.785], ws: 0.865, ys: 0.23, lipF: [2.08, 0.235, 0.14, 0.05, 1.5], lipR: [-2.12, 0.28, 0.14, 0.045, 1.5], exh: [0.48, 0.045] },
@@ -47,28 +47,30 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vlecne_kljuke: { f: [2.152, 0.48, 0.62], r: [-2.202, 0.38, -0.45] },
       antena: { x: -0.85, z: 0, fin: [-0.98, 0], front: [0.1, 0.45] },
       zaluzije: { x0: -1.63, y0: 1.035, x1: -1.05, y1: 1.36, w: 0.64 },
+      lovilci_blata: { x: [0.74, -1.79], z: [0.62, 0.86], y: [0.36, 0.10], sill: [-0.955, 0.785, 0.23, 0.865], part: 'body', parts: ['body', 'body', 'flapL', 'flapR'] },
+      streha: { x0: -1.05, x1: 0.20, xf: 0.16, xr: -0.95 }, stresna_zajemalka: { x: 0.12, z: 0, back: -1.0, part: 'scoop' },
       ogledala: { x: 0.69, y: 1.0, z: 0.93, w: 0.11, h: 0.085, d: 0.14, fwd: 0.08, up: 0.02, sail: [[0.82, 0], [0.55, 0], [0.6, 0.22], [0.78, 0.12]] },
-      vrata: { x: [-0.28, 0.765], y: [0.36, 0.935], handle: [-0.17, 0.87, 0.868, 0.13, 0.026], win: [[-0.22, 0.07], [0.74, 0.07], [0.22, 0.9], [-0.22, 0.9]], frame: [-0.28, -0.22, 0.9, 0.975] },
+      vrata: { x: [-0.28, 0.765], y: [0.36, 0.935], handle: [-0.17, 0.87, 0.868, 0.13, 0.026], win: [[-0.22, 0.07], [0.62, 0.07], [0.20, 0.9], [-0.22, 0.9]], frame: [-0.28, -0.22, 0.9, 0.975], netIn: -0.009 },
       zavore: { s: 1.2 }, matice: { k: 5, r: 0.2 },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.42, 0.58] },
       nalepke: { side: [[-0.26, 0.6], [0.8, 1.5], [-1.9, -0.32]], y: [0.6, 0.9], hood: { x: [1.06, 1.9], z: [0.42, 0.62] }, roof: { x: [-1.0, -0.36] } },
       soncni_pas: { x: [0.20, 0.34] }, zamasek: { x: -1.5, y: 0.86, z: 0.863, r: 0.045 },
       celjusti: { r: [0.085, 0.165], a: [70, 125] },
-      filter_zraka: { x: 1.15, y: 0.6, z: -0.5 }, akumulator: { x: 1.1, y: 0.45, z: 0.52 }, turbo: { x: 1.75, y: 0.45, z: 0.2 }, cip: { x: 1.0, y: 0.72, z: 0.15 },
+      filter_zraka: { x: 1.35, y: 0.55, z: -0.42 }, akumulator: { x: 1.1, y: 0.45, z: 0.52 }, turbo: { x: 1.75, y: 0.45, z: 0.2 }, cip: { x: 1.0, y: 0.72, z: 0.15 },
       vzmeti: { in: 0.15, top: 0.75 }, amortizerji: { in: 0.15, top: 0.75 }, stabilizatorji: { in: 0.15, floor: 0.26 }, dim_gum: {},
     },
     look: {
       hi: true,
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },
       body: { len: 4.35, wid: 1.77, door: [0.765, -0.28], bumpY: [0.585, 0.595],
-        secs: [[-2.20, 0.79, 0.31, 0.57, 0.70, 0.585, 0.004, 'b', 0.08], [-2.185, 0.83, 0.28, 0.585, 0.735, 0.60, 0.006, 'b', 0.09],
+        secs: [[-2.20, 0.79, 0.31, 0.57, 0.70, 0.585, 0.004, 'b', 0.08],
           [-2.145, 0.845, 0.27, 0.595, 0.75, 0.61, 0.008, 'b', 0.09], [-2.14, 0.845, 0.27, 1.01, 0.75, 1.04, 0.012, 'b', 0.09],
           [-2.11, 0.85, 0.265, 1.02, 0.745, 1.055, 0.02, 'b', 0.09], [-1.63, 0.86, 0.23, 0.99, 0.72, 1.035, 0.03, 'gr', 0.09],
           [-1.05, 0.865, 0.23, 0.98, 0.64, 1.36, 0.045, 'r', 0.09], [0.20, 0.865, 0.23, 0.95, 0.63, 1.36, 0.045, 'gf', 0.09],
           [0.90, 0.875, 0.23, 0.935, 0.72, 0.955, 0.04, 'b', 0.09], [1.555, 0.875, 0.23, 0.84, 0.70, 0.86, 0.03, 'b', 0.09],
           [2.03, 0.85, 0.25, 0.775, 0.66, 0.80, 0.015, 'b', 0.09], [2.10, 0.835, 0.26, 0.585, 0.72, 0.60, 0.012, 'b', 0.09],
-          [2.135, 0.82, 0.265, 0.575, 0.71, 0.59, 0.01, 'b', 0.08], [2.15, 0.79, 0.28, 0.55, 0.68, 0.565, 0.008, 'b', 0.07]],
+          [2.15, 0.79, 0.28, 0.55, 0.68, 0.565, 0.008, 'b', 0.07]],
         eye: { x: -0.32, y: 1.2, style: 'closed' }, decalX: -0.68, decalY: 1.425, decalS: 0.5 },
       wheels: { style: 'std', spokes: 10, w: 0.2, seg: 32, segHi: 64, rim: [0.93, 0.93, 0.92], cap: [0.3, 0.3, 0.32], gap: 0.065,
         face: (h) => { const WT = [0.93, 0.93, 0.92], CP = [0.3, 0.3, 0.32];   // (five double spokes: each pair 0.26 rad apart)
@@ -109,10 +111,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         LD.band([[-0.33, 0], [-0.22, 0], [-0.22, 0.975], [-0.33, 0.975]], B, null, 0.009);
         LD.band([[-0.84, 0], [-0.81, 0], [-0.81, 0.975], [-0.84, 0.975]], B, null, 0.009);
         LD.band([[-1.05, 0], [-0.98, 0], [-0.98, 1], [-1.05, 1]], B, null, 0.009);
-        LD.band([[0.24, 0.86], [0.765, 0.04], [0.765, 1], [0.20, 1]], P, null, 0.01);
+        LD.band([[0.22, 0.86], [0.645, 0.04], [0.765, 0.04], [0.765, 1], [0.20, 1]], P, null, 0.01);
         for (const sd of [-1, 1]) {
           const path = [-1.6, -1.05, 0.2, 0.88].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          if (K.hi) K.sweep([[0.016, -0.02], [0.021, 0.004], [0.012, 0.02], [-0.006, 0.024], [-0.018, 0.016]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[0.88, -0.69], [0.92, -0.71], [0.92, 0.71], [0.88, 0.69]], B, 0.006);
         // livery: white nose (the stripe colour) behind a straight slant edged in light grey, a white sill line
@@ -124,21 +126,21 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         LD.top([[1.042, -0.714], [1.555, -0.699], [1.555, 0.699], [1.042, 0.714]], S, 0.006);
         LD.top([[1.028, -0.715], [1.042, -0.715], [1.042, 0.715], [1.028, 0.715]], LG, 0.008);
         LD.side([[-0.955, 0.335], [0.53, 0.335], [0.544, 0.352], [-0.955, 0.352]], S, null, 0.006);
-        for (const id of ['nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
+        for (const id of ['nalepke', 'soncni_pas', 'celjusti', 'streha']) K.deli(id, () => {});
         // shut lines
         for (const x of [0.765, -0.28]) LD.side([[x - 0.006, 0.36], [x + 0.006, 0.36], [x + 0.006, 0.92], [x - 0.006, 0.92]], D, null, 0.0075);
         LD.side([[-1.056, 0.66], [-1.044, 0.66], [-1.044, 0.92], [-1.056, 0.92]], D, null, 0.0075);
-        LD.side([[1.555, 0.579], [2.15, 0.579], [2.15, 0.591], [1.555, 0.591]], D, null, 0.0075);
+        if (K.hi) LD.side([[1.555, 0.579], [2.15, 0.579], [2.15, 0.591], [1.555, 0.591]], D, null, 0.0075);
         LD.side([[-2.2, 0.589], [-1.725, 0.589], [-1.725, 0.601], [-2.2, 0.601]], D, null, 0.0075);
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.17, 0.87, sd * 0.868, 0.13, 0.026, B, { dir: fz(sd), host: sd < 0 ? 'doorL' : 'doorR' }); });
         for (const sd of [-1, 1]) K.rect(-0.95, 0.87, sd * 0.868, 0.12, 0.026, B, { dir: fz(sd), host: sd < 0 ? 'door2L' : 'door2R' });
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.5 + Math.cos(i * Math.PI / 3) * 0.045, 0.86 + Math.sin(i * Math.PI / 3) * 0.045, 0.863]), D, { host: 'body' }));
-        for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, 0.375, 0.44, sd * 0.862, sd * 0.884, A === K.arches[0] ? S : P, { part: 'body', y: A.y, n: 9, a1: A === K.arches[0] ? 2.77 : Math.PI - 0.16 });
+        for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, 0.375, 0.44, sd * 0.862, sd * 0.884, A === K.arches[0] ? S : P, { part: 'body', y: A.y, n: K.hi ? 9 : 5, a1: A === K.arches[0] ? 2.77 : Math.PI - 0.16 });
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           leanQ([[sd * 0.385, 0.656], [sd * 0.665, 0.656], [sd * 0.665, 0.748], [sd * 0.385, 0.703]], [0.05, 0.05, 0.055], { part: 'body' }, 0.0015);
           leanQ([[sd * 0.38, 0.652], [sd * 0.67, 0.652], [sd * 0.67, 0.752], [sd * 0.38, 0.70]], [0.08, 0.08, 0.09], { host: hz }, 0.003);
           leanQ([[sd * 0.40, 0.66], [sd * 0.53, 0.66], [sd * 0.53, 0.715], [sd * 0.40, 0.69]], [0.62, 0.64, 0.68], { host: hz }, 0.0045);
-          K.headLamp(XF(0.695, sd * 0.59) + 0.004, 0.695, sd * 0.59, 0.04, { pts: Array.from({ length: 10 }, (_, i) => [Math.cos(i / 10 * Math.PI * 2) * 0.04, Math.sin(i / 10 * Math.PI * 2) * 0.04]), lean: 0.35, bulge: 0.008, ring: null, host: hz }); } });
+          K.headLamp(XF(0.695, sd * 0.59) + 0.004, 0.695, sd * 0.59, 0.04, { pts: Array.from({ length: K.hi ? 10 : 6 }, (_, i, a) => [Math.cos(i / (K.hi ? 10 : 6) * Math.PI * 2) * 0.04, Math.sin(i / (K.hi ? 10 : 6) * Math.PI * 2) * 0.04]), lean: 0.35, bulge: 0.008, ring: null, host: hz }); } });
         K.deli('maska', () => { leanQ([[-0.36, 0.733], [0.36, 0.733], [0.36, 0.767], [-0.36, 0.767]], B, { part: 'body' });
           for (const y of [0.744, 0.756]) leanQ([[-0.355, y - 0.002], [0.355, y - 0.002], [0.355, y + 0.002], [-0.355, y + 0.002]], D, { part: 'body' }, 0.005); });
         K.part('bumperF', () => { K.grille(2.152, 0.37, 0, 1.04, 0.12, { slats: 2 });
@@ -147,38 +149,38 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(2.154, 0.50, 0, 0.34, 0.09, WH); });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { leanQ([[sd * 0.52, 0.624], [sd * 0.66, 0.624], [sd * 0.66, 0.646], [sd * 0.52, 0.646]], AMB, { part: 'body' });
           K.rect(1.62, 0.70, sd * 0.874, 0.06, 0.024, AMB, { dir: fz(sd), host: 'body' }); } });
-        K.deli('aero', () => { K.box(2.08, 0.235, 0, 0.14, 0.05, 1.5, 0, B, null, false, { part: 'bumperF' }); K.box(-2.12, 0.28, 0, 0.14, 0.045, 1.5, 0, B, null, false, { part: 'bumperR' }); });
+        K.deli('aero', () => { K.box(2.08, 0.235, 0, 0.14, 0.05, 1.5, 0, B, null, true, { part: 'bumperF' }); K.box(-2.12, 0.28, 0, 0.14, 0.045, 1.5, 0, B, null, true, { part: 'bumperR' }); });
         K.part('hood', () => K.deli('hauba', () => {
           const ring = (x, h, w) => { const y = L.topY(x, 0); return [[x, y - 0.012, -w], [x, y + h * 0.72, -w + 0.012], [x, y + h, -w + 0.055], [x, y + h, w - 0.055], [x, y + h * 0.72, w - 0.012], [x, y - 0.012, w]]; };
-          K.skin([ring(1.72, 0.05, 0.40), ring(1.69, 0.053, 0.398), ring(1.55, 0.045, 0.385), ring(1.25, 0.005, 0.36)], S, B, S);
+          K.skin([ring(1.72, 0.05, 0.40), ...(K.hi ? [ring(1.69, 0.053, 0.398)] : []), ring(1.55, 0.045, 0.385), ring(1.25, 0.005, 0.36)], S, B, S);
           K.grille(1.722, L.topY(1.72, 0) + 0.024, 0, 0.66, 0.034, { slats: 3, col: B, slatCol: D }); }));
         K.deli('relijske_luci', () => {});
-        for (const z of [-0.36, 0.2]) K.bar([0.885, L.topY(0.885, z - 0.24) + 0.012, z - 0.24], [0.835, L.topY(0.835, z + 0.24) + 0.012, z + 0.24], 0.01, B, { n: 4, part: 'wiperFront' });
+        for (const z of [-0.36, 0.2]) K.bar([0.885, L.topY(0.885, z - 0.24) + 0.012, z - 0.24], [0.835, L.topY(0.835, z + 0.24) + 0.012, z + 0.24], 0.01, B, { n: K.hi ? 4 : 3, part: 'wiperFront' });
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.69, 1.0, sd * 0.93, { col: P, w: 0.11, h: 0.085, d: 0.14, crack: 1 }); });
         K.part('scoop', () => { const ring = (x, hw, h) => { const y0 = L.topY(x, 0) - 0.012; return [[x, y0, -hw], [x, y0 + h, -hw * 0.75], [x, y0 + h, hw * 0.75], [x, y0, hw]]; };
-          K.skin([ring(0.12, 0.15, 0.06), ring(-0.30, 0.11, 0.01)], P, D, P); }, { noCrush: true });
+          K.deli('stresna_zajemalka', () => K.skin([ring(0.12, 0.15, 0.06), ring(-0.30, 0.11, 0.01)], P, D, P)); }, { noCrush: true });
         K.part('spoiler', () => K.deli('krilo', () => {
           K.wingPlank(-1.96, 1.21, -2.15, 1.25, 0.03, -0.72, 0.72, P);
-          K.wingPlank(-2.13, 1.255, -2.165, 1.285, 0.012, -0.72, 0.72, P);
+          if (K.hi) K.wingPlank(-2.13, 1.255, -2.165, 1.285, 0.012, -0.72, 0.72, P);
           for (const sd of [-1, 1]) { K.endplate([[-1.86, 1.18], [-2.20, 1.18], [-2.20, 1.33]], sd * 0.725, 0.012, P);
             K.plate([[-1.97, 1.04, sd * 0.45], [-2.07, 1.04, sd * 0.45], [-2.08, 1.215, sd * 0.45], [-1.98, 1.215, sd * 0.45]], 0.014, D); }
           K.box(-2.12, 1.225, 0, 0.03, 0.022, 0.22, 0, D, null, false);
           K.rect(-2.1365, 1.236, 0, 0.2, 0.014, RED, { dir: '-x' });
         }), { noCrush: true, noDent: true, hinge: [[-2.02, 1.045, -0.5], [-2.02, 1.045, 0.5]] });
         const FL = [0.9, 0.9, 0.88], flap = (x, y, z, w, h) => { K.rect(x + 0.006, y, z, w, h, FL, { dir: 'x' }); K.rect(x - 0.006, y, z, w, h, FL, { dir: '-x' }); };
-        for (const sd of [-1, 1]) { K.part(sd < 0 ? 'flapL' : 'flapR', () => flap(-1.79, 0.23, sd * 0.74, 0.24, 0.26), { noDent: true, hinge: [[-1.79, 0.35, sd * 0.62], [-1.79, 0.35, sd * 0.86]] });
-          K.part('body', () => flap(0.74, 0.23, sd * 0.74, 0.24, 0.26)); }
+        K.deli('lovilci_blata', () => { for (const sd of [-1, 1]) { K.part(sd < 0 ? 'flapL' : 'flapR', () => flap(-1.79, 0.23, sd * 0.74, 0.24, 0.26), { noDent: true });
+          K.part('body', () => flap(0.74, 0.23, sd * 0.74, 0.24, 0.26)); } });
+        for (const sd of [-1, 1]) K.hinge(sd < 0 ? 'flapL' : 'flapR', [-1.79, 0.35, sd * 0.62], [-1.79, 0.35, sd * 0.86]);
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
           K.tailLamp(-2.126, 0.88, sd * 0.58, 0.30, 0.15, { host: tp });
           K.rect(-2.146, 0.88, sd * 0.58, 0.296, 0.146, [0.26, 0.03, 0.03], { dir: '-x', host: tp });
           K.rect(-2.146, 0.88, sd * 0.76, 0.06, 0.146, AMB, { dir: '-x', host: tp });
           K.rect(-2.146, 0.88, sd * 0.405, 0.05, 0.146, [0.86, 0.86, 0.84], { dir: '-x', host: tp });
           for (const y of [0.85, 0.91]) K.rect(-2.151, y, sd * 0.58, 0.30, 0.008, [0.26, 0.03, 0.03], { dir: '-x', host: tp }); } });
-        K.part('trunk', () => K.deli('prtljaznik', () => K.rect(-2.1445, 0.89, 0, 0.56, 0.05, D, { dir: '-x' })));
-        K.box(-2.1487, 0.645, 0, 0.006, 0.11, 0.32, 0, WH, null, true, { part: 'plate' });
-        K.part('body', () => K.deli('zaluzije', () => {}));
+        K.part('trunk', () => { K.deli('prtljaznik', () => K.rect(-2.1445, 0.89, 0, 0.56, 0.05, D, { dir: '-x' })); K.deli('zaluzije', () => {}); });
+        if (K.hi) K.box(-2.1487, 0.645, 0, 0.006, 0.11, 0.32, 0, WH, null, true, { part: 'plate' }); else K.rect(-2.149, 0.70, 0, 0.32, 0.11, WH, { dir: '-x', part: 'plate' });
         K.part('bumperR', () => { for (const sd of [-1, 1]) K.rect(-2.2025, 0.47, sd * 0.6, 0.14, 0.035, RED, { dir: '-x' }); });
-        K.deli('auspuh', () => K.exhaust(-2.22, 0.3, 0.48, 0.045, 0.22, { part: 'body' }));
+        K.deli('auspuh', () => K.exhaust(-2.22, 0.3, 0.48, 0.045, 0.22, { n: K.hi ? 8 : 6, part: 'body' }));
         K.deli('vlecne_kljuke', () => {});
         K.part('aerial', () => K.deli('antena', () => { const y0 = L.topY(-0.85, 0);
           K.box(-0.85, y0 - 0.004, 0, 0.05, 0.02, 0.024, 0, B, null, true);
@@ -214,7 +216,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.box(0.6, 0.865, DZ, 0.16, 0.07, 0.34, 0, PL, PL, true, IN);
           K.face([[0.52, 0.935, DZ - 0.17], [0.52, 0.935, DZ + 0.17], [0.68, 0.935, DZ + 0.17], [0.68, 0.935, DZ - 0.17]], PL, IN);
           for (const dz of [-0.065, 0.065]) { const z = DZ + dz, r = 0.048;
-            K.discX(0.518, 0.82, z, r + 0.008, 10, [0.6, 0.61, 0.64], -1, IN); K.discX(0.516, 0.82, z, r, 10, BLK, -1, IN);
+            K.discX(0.518, 0.82, z, r + 0.008, 8, [0.6, 0.61, 0.64], -1, IN); K.discX(0.516, 0.82, z, r, 8, BLK, -1, IN);
             for (let i = 0; i < 5; i++) { const a = Math.PI * (1.25 - i * 0.375), c = Math.cos(a), sn = Math.sin(a);
               face([[0.5145, 0.82 + sn * r * 0.72, z + c * r * 0.72 - sn * 0.003], [0.5145, 0.82 + sn * r * 0.72, z + c * r * 0.72 + sn * 0.003], [0.5145, 0.82 + sn * r * 0.95 + c * 0.003, z + c * r * 0.95], [0.5145, 0.82 + sn * r * 0.95 - c * 0.003, z + c * r * 0.95]], WH, BK, IN); }
             face([[0.514, 0.816, z - 0.003], [0.514, 0.824, z + 0.003], [0.514, 0.856, z + (dz < 0 ? 0.022 : -0.014)]], [0.85, 0.12, 0.08], BK, IN); }
@@ -225,7 +227,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           face([[0.506, 0.717, -0.06], [0.506, 0.717, 0.03], [0.506, 0.735, 0.03], [0.506, 0.735, -0.06]], [0.95, 0.55, 0.12], BK, IN);
           for (const dz of [-0.08, 0.06]) K.discX(0.507, 0.726, dz, 0.011, 6, PL3, -1, IN);
           for (const dz of [-0.07, 0, 0.07]) K.discX(0.51, 0.66, dz, 0.018, 8, PL3, -1, IN);
-          for (const sd of [-1, 1]) { K.discX(0.517, 0.81, sd * 0.66, 0.04, 8, PL3, -1, IN); K.discX(0.515, 0.81, sd * 0.66, 0.03, 8, [0.03, 0.03, 0.035], -1, IN); }
+          for (const sd of [-1, 1]) { K.discX(0.517, 0.81, sd * 0.66, 0.04, 6, PL3, -1, IN); K.discX(0.515, 0.81, sd * 0.66, 0.03, 6, [0.03, 0.03, 0.035], -1, IN); }
           face([[0.528, 0.67, 0.17], [0.528, 0.67, 0.50], [0.518, 0.75, 0.50], [0.518, 0.75, 0.17]], PL2, BK, IN);
           face([[0.52, 0.73, 0.30], [0.52, 0.73, 0.37], [0.519, 0.738, 0.37], [0.519, 0.738, 0.30]], BLK, BK, IN);
           { const C = [0.37, 0.98, DZ], ax = [0.6, -0.8], R = 0.165, rr = 0.017, e2 = [-ax[1], ax[0]];
@@ -233,11 +235,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, PL2, inn());
-            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
+            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 6, capB: [0.25, 0.25, 0.27] }));
             K.cyl(at(0, 0, 0.02), [0.57, 0.84, DZ], 0.028, PL, inn({ n: 6 })); }
           for (const sd of [-1, 1]) { const z = sd * 0.36, x0 = -0.25;
             K.box(x0, 0.37, z, 0.46, 0.13, 0.42, 0, SEAT2, SEAT, true, IN);
-            for (const s2 of [-1, 1]) K.box(x0 - 0.02, 0.45, z + s2 * 0.215, 0.44, 0.1, 0.06, 0, SEAT2, SEAT2, true, IN);
             K.plate([[x0 - 0.25, 0.52, z - 0.18], [x0 - 0.25, 0.52, z + 0.18], [x0 - 0.38, 1.10, z + 0.162], [x0 - 0.38, 1.10, z - 0.162]], 0.09, SEAT, IN);
             for (const s2 of [-1, 1]) K.plate([[x0 - 0.22, 0.55, z + s2 * 0.2], [x0 - 0.3, 0.57, z + s2 * 0.2], [x0 - 0.4, 1.0, z + s2 * 0.19], [x0 - 0.32, 1.0, z + s2 * 0.19]], 0.06, SEAT2, IN);
             K.plate([[x0 - 0.37, 1.02, z - 0.11], [x0 - 0.37, 1.02, z + 0.11], [x0 - 0.39, 1.12, z + 0.1], [x0 - 0.39, 1.12, z - 0.1]], 0.07, SEAT2, IN);
@@ -276,7 +277,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.box(1.5, 0.74, 0, 0.32, 0.05, 0.46, 0, [0.62, 0.63, 0.66], null, false, { inner: true, part: 'body' });
         { const o = { inner: true, part: 'body' };
           K.deli('akumulator', () => K.box(1.1, 0.45, 0.52, 0.2, 0.17, 0.14, 0, [0.08, 0.08, 0.09], [0.16, 0.16, 0.18], true, o));
-          K.deli('filter_zraka', () => K.cyl([1.15, 0.6, -0.5], [1.15, 0.74, -0.5], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 6, capA: null, capB: [0.62, 0.63, 0.66] }, o)));
+          K.deli('filter_zraka', () => K.cyl([1.35, 0.55, -0.42], [1.35, 0.69, -0.42], 0.085, [0.1, 0.1, 0.11], Object.assign({ n: 6, capA: null, capB: [0.62, 0.63, 0.66] }, o)));
           for (const id of ['turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
           for (const sd of [-1, 1]) K.box(1.17, 0.52, sd * 0.64, 0.11, 0.32, 0.11, 0, [0.2, 0.2, 0.22], [0.5, 0.5, 0.53], true, o);
           K.box(1.0, 0.64, -0.22, 0.06, 0.1, 0.06, 0, [0.9, 0.82, 0.4], [0.12, 0.12, 0.13], true, o); }
