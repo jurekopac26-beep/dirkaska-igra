@@ -116,7 +116,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         return out;
       },
       build(K) {
-        const P = K.paint, S = K.strp, B = K.black, G = K.GLASS, D = [0.12, 0.12, 0.13], W = [0.95, 0.95, 0.93], OR = [0.95, 0.45, 0.08], LG = [0.78, 0.79, 0.8];
+        const P = K.paint, B = K.black, G = K.GLASS, D = [0.12, 0.12, 0.13], W = [0.95, 0.95, 0.93], OR = [0.95, 0.45, 0.08], LG = [0.78, 0.79, 0.8];
         const CH = [0.82, 0.83, 0.86], LENS = [0.86, 0.88, 0.9], RED = [0.78, 0.06, 0.06], REV = [0.86, 0.86, 0.88], AMB = [0.98, 0.55, 0.1];
         const XA = K.arches[1].x + K.arches[1].half, XB = K.arches[0].x - K.arches[0].half;   // (between the arches: the sills)
         // ---- the shell: the paint; the glass (the windscreen, the side windows from the A-pillar to the quarter window, the tailgate's) ----
@@ -170,7 +170,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         DC.band([[-0.99, 0], [-0.92, 0], [-0.92, 1], [-0.99, 1]], B, null, 0.008);
         DC.band([[0.62, 0], [0.79, 0], [0.79, 1], [0.72, 1]], P, null, 0.008);
         for (const [x, y0] of [[0.79, 0.22], [-0.22, 0.22], [-0.97, 0.5]]) DC.side([[x - 0.006, y0], [x + 0.006, y0], [x + 0.006, 0.92], [x - 0.006, 0.92]], D, null, 0.009);
-        K.deli('soncni_pas', () => { for (const [a, b] of [[-0.52, -0.2], [-0.2, 0.2], [0.2, 0.52]]) DC.top([[0.36, a * 0.95], [0.48, a], [0.48, b], [0.36, b * 0.95]], S, 0.01); });
+        K.deli('soncni_pas', () => { for (const [a, b] of [[-0.52, -0.2], [-0.2, 0.2], [0.2, 0.52]]) DC.top([[0.36, a * 0.95], [0.48, a], [0.48, b], [0.36, b * 0.95]], OR, 0.01); });
         // ---- the livery: an orange and a light grey stripe level along the sill (between the flares), a narrow orange stripe by each
         // side of the bonnet ----
         for (const [a, b] of [[XA + 0.03, -0.22], [-0.22, XB - 0.03]]) {
@@ -240,7 +240,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
             for (const sd of [-1, 1]) for (const k of [-1, 1]) F([[-1.68, 1.31], [-1.95, 1.28], [-1.95, 1.40], [-1.72, 1.39]].map(([x, y]) => [x, y, sd * 0.62 + k * 0.006]), P, [0, 0, k]); }), { noCrush: true });
         K.hinge('wing', [-1.72, 1.32, -0.55], [-1.72, 1.32, 0.55]);
         // ---- the mudflaps ----
-        const flap = (x, z) => K.box(x, 0.07, z, 0.008, 0.26, 0.22, 0, S, null, false);
+        const flap = (x, z) => K.box(x, 0.07, z, 0.008, 0.26, 0.22, 0, LG, null, false);
         K.deli('lovilci_blata', () => { for (const sd of [-1, 1]) {
             K.part(sd < 0 ? 'fenderL' : 'fenderR', () => flap(0.78, sd * 0.75));
             K.part(sd < 0 ? 'flapL' : 'flapR', () => flap(-1.72, sd * 0.76), { noDent: true }); } });
