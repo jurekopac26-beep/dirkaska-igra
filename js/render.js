@@ -9894,13 +9894,18 @@ const Render = (function () {
         //  ~2.7 times over with see-through sprites; the player's own smoke is exactly as before)
         // (O-1-2, možnost B: igralčev dim ob štartu nizek in kratek; drift in vožnja enaka.)
         const st = c.isPlayer && (ls > 0 || (hz < 1 && curRace && curRace.time < 5)), rv = st ? 0.6 : c.isPlayer ? 1 : 0.4, rs = st ? 0.5 : c.isPlayer ? 1 : 0.8, ra = st ? 1.5 : c.isPlayer ? 1 : 1.6, rl = st ? 0.6 : 1;
-        v.acc[k] += Math.min(1.3, intens) * 42 * dt * (ls > 0.05 ? Math.max(hz, 0.3 + ls) : hz) * rv;
+        // (the puffs are thinned as they are emitted, not at the rate: every puff draws its six random numbers as before O-30-12 and rv of them
+        //  are emitted, picked by the number for the shade, so the seeded runs' races, which share Math.random with the effects, go as they
+        //  did: with the rate itself cut the busiest samples of tests/browser/perf.test.mjs fell where more rivals are in view, 1. 12. 2026)
+        v.acc[k] += Math.min(1.3, intens) * 42 * dt * (ls > 0.05 ? Math.max(hz, 0.3 + ls) : hz);
         while (v.acc[k] >= 1) {
           v.acc[k] -= 1;
           const vxs = c.vx * 0.12 + (Math.random() - 0.5) * 1.6, vzs = c.vz * 0.12 + (Math.random() - 0.5) * 1.6;
-          const g = 0.88 + Math.random() * 0.1, sc = v.dl && v.dl.smoke ? v.dl.smoke(k, time) : null;   // (the garage's tyre smoke, DELI.dress: its colour, how thick, how long it hangs)
-          if (sc) particles.emit(px, 0.35 + yb, pz, vxs, 0.5 + Math.random() * 0.6, vzs, (1.6 + Math.random() * 1.0) * sc[4] * rl, 0.9, (4.4 + Math.random() * 1.8) * (1 + 0.5 * ls) * rs, sc[0] * g, sc[1] * g, sc[2] * g, Math.min(0.9, (0.4 + 0.15 * ls) * sc[3] * ra), -0.05, 1.2, yb);
-          else particles.emit(px, 0.35 + yb, pz, vxs, 0.5 + Math.random() * 0.6, vzs, (1.6 + Math.random() * 1.0) * rl, 0.9, (4.4 + Math.random() * 1.8) * (1 + 0.5 * ls) * rs, g, g, g + 0.02, (0.4 + 0.15 * ls) * ra, -0.05, 1.2, yb);
+          const rg = Math.random(), g = 0.88 + (rv < 1 ? rg / rv : rg) * 0.1, sc = v.dl && v.dl.smoke ? v.dl.smoke(k, time) : null;   // (the garage's tyre smoke, DELI.dress: its colour, how thick, how long it hangs)
+          const vys = 0.5 + Math.random() * 0.6, lf = 1.6 + Math.random() * 1.0, s1 = (4.4 + Math.random() * 1.8) * (1 + 0.5 * ls) * rs;
+          if (rg >= rv) continue;
+          if (sc) particles.emit(px, 0.35 + yb, pz, vxs, vys, vzs, lf * sc[4] * rl, 0.9, s1, sc[0] * g, sc[1] * g, sc[2] * g, Math.min(0.9, (0.4 + 0.15 * ls) * sc[3] * ra), -0.05, 1.2, yb);
+          else particles.emit(px, 0.35 + yb, pz, vxs, vys, vzs, lf * rl, 0.9, s1, g, g, g + 0.02, (0.4 + 0.15 * ls) * ra, -0.05, 1.2, yb);
         }
       } else if (!onHard && spd > 4) {
         const amt = (surf === 3 || surf === 5 ? 1.0 : 0.45) * clamp(spd / 20, 0.2, 1.4) + intens * 0.5, D = dust || DUST0;
@@ -10870,7 +10875,7 @@ const Render = (function () {
   function cbShow(o, far) { if (o.userData.cb) { o.userData.cb = false; o.layers.mask = far ? CB_MASK : 1; } }   // (far: farStep's layer, the far mesh drawn in its place)
   function cbSeen(o, grp) { for (let a = o; a; a = a.parent) { if (a === grp) return true; if (!a.visible) return false; } return false; }
   function cbMesh(geo, mat, cap, src) {
-    const m = new THREE.InstancedMesh(geo, mat, cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const m = ownRnd(() => new THREE.InstancedMesh(geo, mat, cap)); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);   // (ownRnd, here and below: three names what is made with Math.random, which a seeded race shares; with these named from it the race of tests/browser/perf.test.mjs went otherwise and its busiest samples fell elsewhere, 1. 12. 2026)
     m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = false; m.receiveShadow = !!src.receiveShadow; m.count = 0; scene.add(m); return m;
   }
   function cbPut(key, geo, mat, src, M) {
@@ -10882,10 +10887,10 @@ const Render = (function () {
   function cbTail(k, o) {   // (the lamp's triangles in the world's frame, onto the frame's one mesh: 5-200 vertices a car)
     const G = o.geometry, P = G.attributes.position, N = G.attributes.normal, I = G.index, i0 = Math.max(0, G.drawRange.start), cnt = Math.max(0, Math.min((I ? I.count : P.count) - i0, G.drawRange.count)); if (!cnt) return;
     let T = cbT[k];
-    if (!T || T.n + cnt > T.cap) { const cap = Math.max(2048, T ? T.cap * 2 : 0, (T ? T.n : 0) + cnt), g = new THREE.BufferGeometry(), pos = new Float32Array(cap * 3), nor = new Float32Array(cap * 3);
+    if (!T || T.n + cnt > T.cap) { const cap = Math.max(2048, T ? T.cap * 2 : 0, (T ? T.n : 0) + cnt), g = ownRnd(() => new THREE.BufferGeometry()), pos = new Float32Array(cap * 3), nor = new Float32Array(cap * 3);
       if (T) { pos.set(T.pos.subarray(0, T.n * 3)); nor.set(T.nor.subarray(0, T.n * 3)); scene.remove(T.mesh); T.mesh.geometry.dispose(); }
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
-      const m = new THREE.Mesh(g, k ? matTailOn : matTailOff); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = !!o.receiveShadow; m.renderOrder = o.renderOrder; scene.add(m);
+      const m = ownRnd(() => new THREE.Mesh(g, k ? matTailOn : matTailOff)); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = !!o.receiveShadow; m.renderOrder = o.renderOrder; scene.add(m);
       T = cbT[k] = { mesh: m, pos, nor, n: T ? T.n : 0, cap, fresh: !T }; }
     const e = o.matrixWorld.elements, q = _cbN.getNormalMatrix(o.matrixWorld).elements, pa = P.array, na = N.array, ia = I ? I.array : null, op = T.pos, on = T.nor;
     for (let i = i0, j = T.n * 3; i < i0 + cnt; i++, j += 3) { const s = (ia ? ia[i] : i) * 3, x = pa[s], y = pa[s + 1], z = pa[s + 2], a = na[s], b = na[s + 1], c = na[s + 2];
@@ -10906,7 +10911,7 @@ const Render = (function () {
         if (live && b.visible && b.parent === v.grp && (mt === matBlob || mt === matBlobS)) {
           const U = b.userData; if (U.cbW == null) { U.cbW = b.geometry.parameters.width; U.cbH = b.geometry.parameters.height; }
           cbHide(b); b.updateWorldMatrix(true, false); _cbM.copy(b.matrixWorld).scale(_cbS.set(U.cbW, 1, U.cbH));
-          cbPut(mt === matBlob ? 'b' : 's', cbUnit || (cbUnit = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), mt, b, _cbM);
+          cbPut(mt === matBlob ? 'b' : 's', cbUnit || (cbUnit = ownRnd(() => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2))), mt, b, _cbM);
         } else cbShow(b, false); }
       if (v.car.isPlayer) continue;   // (its wheels cast shadows, its lamps are one call)
       const near = live && !far;

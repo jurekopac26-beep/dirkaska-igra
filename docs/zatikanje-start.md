@@ -323,3 +323,20 @@ Odločitev (prek koordinacije, 1. 12.): manj smeti (alokacij) na sličico v gne�
 - **Kaj meritev pove in česa ne.** Smeti je petino manj in čiščenj je manj, tekočnost pa se ni izmerljivo spremenila: mala čiščenja so bila že prej okoli 0,25 ms na sličico, dolga sličica pa je veliko čiščenje, ki pride enkrat na dirko ne glede na teh 57 KB. Stroj je bil ta dan pol počasnejši kot ob meritvi zgoraj (povprečje 20,6 namesto 14,0 ms), zato se deleži s tistimi ne primerjajo; primerja se samo znotraj serije.
 - **Kaj ostane:** večina preostalih smeti so zapakirane številke v računski kodi (koraki avtov ≈ 70 KB na sličico, trki med avti ≈ 28, vožnja tekmecev ≈ 23). To je fizika in koda trkov (#608), zato se je ta poseg ne dotika; zmanjšala bi jih samo drugačna predstavitev podatkov z bitno enakim izidom.
 - **Stalni test:** `tests/browser/gneca.test.mjs` (Jezero, 16 avtov, telefon 844×390, procesor 4× počasnejši, 10 s). Hitrost stroja izloči z isto vožnjo brez tekmecev (mediana sličice proti 10 ms), nato šteje sličice v času tega imenskega stroja. Referenca `gneca16` v `tests/golden/perf.json`: mediana 12,9 ms, p95 23,2, nad 16,7 ms 20,6 % (kontrolni zagon 26,2 %), nad 50 ms 1. Meji: delež nad 16,7 ms do 40,9 % (referenca × 1,5 + 10 točk), sličic nad 50 ms do 4; nad mejo meri še do dvakrat. Najdaljšo sličico samo izpiše (86 in 95 ms v dveh zagonih, v serijah zgoraj 54–199 ms: za mejo ni stabilna). Teče ob spremembi `js/core.js`, `js/game.js`, `js/render.js`.
+
+### Proračun risanja po spoju z `main` (odločitev O-1-22, #1319)
+
+Odločitev (Matej prek koordinacije, 1. 12.): spoji svež `main` in proračun izmeri znova; proračuna in referenc ne dvigaj.
+
+- **Popravek prejšnje ugotovitve:** pravilo za redkejši izračun oddaljenih tekmecev pri 16–30 avtih (`fffd06d`) je bilo na veji umaknjeno že z `4a17ade`; vzrok rdečega testa ni bilo.
+- **Pravi vzrok:** `tests/browser/perf.test.mjs` vozi zasejano dirko, učinki in dirka pa si delijo `Math.random`. Dve spremembi sta jemali drugačno število naključnih števil, zato je dirka tekla drugače in so najbolj zasedeni vzorci padli tja, kjer je v kadru več tekmecev (vzorec je bil drugje, sličica ni bila dražja):
+  1. redkejši dim ob startu (O-30-12, O-1-2): redčenje je spremenilo število izpuščenih oblačkov. Zdaj se vsak oblaček izžreba kot prej in se izpusti enak delež; videz in odločitvi nespremenjeni.
+  2. združevanje malih delov tekmecev (O-30-1): nove mreže je knjižnica poimenovala iz `Math.random`. Zdaj se poimenujejo iz lastnega generatorja (`ownRnd`), združevanje ostane vklopljeno.
+- **Izmerjeno** (klici povprečno (največ), oglišča povprečno (največ)); meja 300 klicev, 900 tisoč oglišč:
+
+| Proga | `main` | po spoju, prej | po popravkih |
+| --- | --- | --- | --- |
+| Kotor | 219 (264), 693k (887k) | 218 (310), 728k (1031k) | 205 (259), 693k (887k) |
+| Río Hondo | 214 (286), 676k (833k) | 188 (255), 680k (907k) | 190 (239), 677k (835k) |
+
+- V isti sličici združevanje zniža klice (Kotor, šest vzorcev: 147–288 namesto 156–303) in pusti oglišča enaka. Proračun in reference so nespremenjeni.
