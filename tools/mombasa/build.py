@@ -11,6 +11,32 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 J = json.load(open(os.path.join(HERE, 'mombasa.json')))
 STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
 
+# the corners where the route turns from one street into the next (OSM: the ways meet at a node, docs/pregled-voznje/skupina-4.md): OSM's line turns
+# there in a few metres, tighter than the asphalt's half width (its inner edge folded over itself, the cars thrown wide). Round the line there to the
+# corner of the real junction: the centre line's radius at least the half width plus a kerb's ~6 m. [s along the line, half width there, metres each side]
+CORNERS = [(395, 6.0, 60), (1100, 5.0, 60), (1440, 4.6, 60)]
+def _radii(P):
+    a, b, c = P[:-2], P[1:-1], P[2:]
+    ab, bc, ca = np.linalg.norm(b - a, axis=1), np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1)
+    cr = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0])
+    return np.where(cr > 1e-9, ab * bc * ca / np.maximum(2 * cr, 1e-9), 1e9)
+def _round(P):
+    P = P.copy()
+    for s, hw, W in CORNERS:
+        i0, i1 = int((s - W) / STEP), int((s + W) / STEP) + 1
+        t = np.clip((np.arange(len(P)) * STEP - (s - W)) / (2 * W), 0, 1); wt = np.sin(np.pi * t) ** 2   # (a smooth bump over the corner)
+        for sg in np.arange(0.5, 4.01, 0.25):   # (the least rounding that gives the radius: sigma in samples)
+            Q = P * (1 - wt[:, None]) + ndimage.gaussian_filter1d(P, sg, axis=0, mode='nearest') * wt[:, None]
+            if _radii(Q[i0:i1 + 1]).min() >= hw + 6: break
+        P = Q
+    return P
+_R = _round(LINE); _cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_R, axis=0), axis=1))])
+_old = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(LINE, axis=0), axis=1))])
+def smap(s): return round(float(np.interp(s, _old, _cum)), 1)   # (metres along OSM's line -> along the rounded one: J's s and the keys below)
+L = float(_cum[-1]); NP = int(round(L / STEP)) + 1; STEP = L / (NP - 1); _s = np.arange(NP) * STEP   # (resampled evenly again, the heights with it)
+LINE = np.stack([np.interp(_s, _cum, _R[:, 0]), np.interp(_s, _cum, _R[:, 1])], 1); H = np.interp(_s, _cum, H)
+def dmap(d): return round(smap(d + 120.0) - 120.0, 1)   # (the same for metres after the start line)
+
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
 def xz(s): i = sidx(s); return [round(float(LINE[i, 0]), 1), round(float(LINE[i, 1]), 1)]
 
@@ -29,6 +55,7 @@ WIDTHS = [  # [from, to, half width]
 def widths():
     K = []
     for a, b, hw in WIDTHS:
+        a, b = (a if a <= -S0 else dmap(a)), (b if b >= S1 - S0 else dmap(b))
         K.append([round(a + (12 if a > -S0 else 0), 1), hw]); K.append([round(b - (12 if b < S1 - S0 else 0), 1), hw])
     return K
 
@@ -50,7 +77,7 @@ DESC_EN = ('A city course in Mombasa, the port city on an island off the coast o
            'old town, under the west wall of the old Portuguese fortress of the 16th century and along the shore road above the Likoni channel. '
            'They keep left here. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [90, 94, 101], 'wet': {'cs': [105, 110, 118]}, 'winter': {'cs': [102, 107, 115], 'wet': {'cs': [124, 130, 140]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [83, 87, 93], 'wet': {'cs': [97, 102, 110]}, 'winter': {'cs': [95, 99, 107], 'wet': {'cs': [115, 121, 130]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -60,7 +87,7 @@ def build_track():
     luh = ','.join(str(int(round(v * 10))) for v in H)   # every 5 m from points[0], decimetres above the sea
     names = []
     for lab, d, lines in NAMES:
-        names.append('      %s,' % json.dumps({'n': lab, 'd': d, 'say': lines}, ensure_ascii=False))
+        names.append('      %s,' % json.dumps({'n': lab, 'd': dmap(d), 'say': lines}, ensure_ascii=False))
     span = S1 - S0; cps = [xz(d2s(span * k / 5)) for k in range(1, 5)]
     src = '''/* Track definition 'mombasa'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
@@ -172,10 +199,10 @@ def on_road():
     ends = sorted(set([round(w[0]) for w in J['ways']] + [round(w[1]) for w in J['ways']])); out = []
     for s, kind, det in J['onRoad']:
         if kind == 'crossing' and det in ('zebra', 'uncontrolled'):
-            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([s, 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
+            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([smap(s), 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
         elif kind in ('stop', 'give_way'):
             ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
-            out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
+            out.append([smap(s), 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
     return out
 
 def build_world():
@@ -216,9 +243,9 @@ def build_world():
         'coast': [pl(c_) for c_ in J['coast']],
         'cliffs': [pl(c_) for c_ in J['cliffs']],
         'rail': [[e[1], e[2], pl(e[3])] for e in J['rail'] if e[0] == 'rail'],
-        'marks': [[m[0], m[2], m[3], m[4], pl(m[5])] for m in J['landmarks']],
+        'marks': [[m[0], m[2], smap(m[3]), m[4], pl(m[5])] for m in J['landmarks']],
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
-        'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
+        'bridges': [[smap(a_), smap(b_)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'

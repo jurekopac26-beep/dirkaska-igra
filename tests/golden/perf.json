@@ -336,11 +336,11 @@
   "jsMs": 0.68
  },
  "mombasa": {
-  "calls": 135,
-  "maxCalls": 215,
-  "kverts": 337,
-  "maxKverts": 385,
-  "jsMs": 0.78
+  "calls": 151,
+  "maxCalls": 235,
+  "kverts": 345,
+  "maxKverts": 381,
+  "jsMs": 0.75
  },
  "isalo": {
   "calls": 126,
