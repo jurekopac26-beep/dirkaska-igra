@@ -20,12 +20,12 @@ import fs from 'node:fs';
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const PROGA = arg('proga', 'spa'), TEKMECI = arg('tekmeci', '100,0').split(',').map(Number), SEK = +arg('sek', 20), OD = +arg('od', 0.5), CPU = +arg('cpu', 4);
-const MESTO = +arg('mesto', 50), PONOVI = +arg('ponovi', 1), LOD = JSON.parse(arg('lod', '{}')), RIS = JSON.parse(arg('risanje', '{}')), PROFIL = +arg('profil', 0), KUP = +arg('kup', 0), SKLAD = +arg('sklad', 0), SKUPNO = +arg('skupno', 0), IZHOD = arg('izhod', ''), SLIKA = arg('slika', ''), DSF = +arg('dsf', 0), SUROVO = arg('surovo', '');
+const MESTO = +arg('mesto', 50), PONOVI = +arg('ponovi', 1), LOD = JSON.parse(arg('lod', '{}')), RIS = JSON.parse(arg('risanje', '{}')), PROFIL = +arg('profil', 0), KUP = +arg('kup', 0), SKLAD = +arg('sklad', 0), SKUPNO = +arg('skupno', 0), IZHOD = arg('izhod', ''), SLIKA = arg('slika', ''), DSF = +arg('dsf', 0), SUROVO = arg('surovo', ''), PRILAGODI = +arg('prilagodi', 0), SLED = +arg('sled', 0), KAKOVOST = arg('kakovost', 'normal'), DETAJL = arg('detajl', 'low');
 const q = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const avg = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0, r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
 
 async function ena(browser, base, rivals) {
-  const { ctx, page, errors } = await openGame(browser, base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: PROGA, sound: 1 }, { width: 844, height: 390 }, Object.assign({ seed: 12345, touch: true }, DSF ? { context: { deviceScaleFactor: DSF } } : {}));
+  const { ctx, page, errors } = await openGame(browser, base + '/index.html', { quality: KAKOVOST, detail: DETAJL, shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: PROGA, sound: 1 }, { width: 844, height: 390 }, Object.assign({ seed: 12345, touch: true, adaptive: !!PRILAGODI }, DSF ? { context: { deviceScaleFactor: DSF } } : {}));
   try {
     await page.evaluate(([lod, mesto, ris]) => {
       Object.assign(Core.LOD, lod);
@@ -37,8 +37,9 @@ async function ena(browser, base, rivals) {
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     // ovoji: zanka (rAF z navidezno uro), koraki (Race.step), risanje (Render.frame), klici WebGL
-    await page.evaluate(([sek, od]) => {
-      const Z = window.__z = { on: false, done: false, f: [], cur: null, calls: 0, verts: 0, now: 0, t0: 0 };
+    await page.evaluate(([sek, od, sled]) => {
+      const Z = window.__z = { on: false, done: false, f: [], cur: null, calls: 0, verts: 0, now: 0, t0: 0, sled, lo: [] };
+      const SD = Render.setDynScale; Render.setDynScale = function (k) { const k0 = Render.getDynScale(), a = performance.now(); SD.call(this, k); if (Z.cur && Render.getDynScale() !== k0) Z.lo.push([Z.f.length, +Render.getDynScale().toFixed(2), +(performance.now() - a).toFixed(1)]); };
       const RP = Core.Race.prototype, ST = RP.step;
       RP.step = function (dt) { const c = Z.cur; if (!c) return ST.call(this, dt); const a = performance.now(); ST.call(this, dt); c.n++; c.s += performance.now() - a; };
       const RF = Render.frame;
@@ -52,14 +53,15 @@ async function ena(browser, base, rivals) {
         if (f.name !== 'frame' || Z.done) return f(t);
         if (!Z.on) { if (!(g.phase === 'racing' && R && R.state === 'racing' && R.time >= od)) return f(t); Z.on = true; Z.now = Z.t0 = t; }
         const c = Z.cur = { v: Z.now, js: 0, n: 0, s: 0, r: 0, rt: R.time, calls: 0, verts: 0 };
-        Z.calls = 0; Z.verts = 0; const a = performance.now(); f(Z.now); c.js = performance.now() - a; c.calls = Z.calls; c.verts = Z.verts; c.h = performance.memory ? performance.memory.usedJSHeapSize : 0; Z.cur = null; Z.f.push(c);
+        Z.calls = 0; Z.verts = 0; if (Z.sled) performance.mark('zs'); const a = performance.now(); f(Z.now); c.js = performance.now() - a; if (Z.sled) performance.mark('ze'); c.calls = Z.calls; c.verts = Z.verts; c.h = performance.memory ? performance.memory.usedJSHeapSize : 0; Z.cur = null; Z.f.push(c);
         Z.now += Math.max(1000 / 60, c.js);
         if (Z.now - Z.t0 >= sek * 1000) { Z.on = false; Z.done = true; Z.rt = R.time; }
       });
-    }, [SEK, OD]);
+    }, [SEK, OD, SLED]);
     await page.waitForFunction(() => window.__z.on || window.__z.done, null, { timeout: 600000, polling: 200 });
     await cdp.send('Performance.enable');
     const lay = async () => { const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value])); return { t: (m.LayoutDuration + m.RecalcStyleDuration) * 1000, n: await page.evaluate(() => window.__z.f.length) }; }, lay0 = await lay();
+    if (SLED) await browser.startTracing(page, { categories: ['devtools.timeline', 'v8', 'disabled-by-default-v8.gc', 'blink.user_timing', 'disabled-by-default-devtools.timeline'] });
     if (KUP) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 8192, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); }   // (dodeljeni bajti po funkcijah, tudi že pobrani)
     if (PROFIL) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
     await page.waitForFunction(() => window.__z.done, null, { timeout: 900000, polling: 200 });
@@ -81,14 +83,29 @@ async function ena(browser, base, rivals) {
       });
       top = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, PROFIL);
     }
+    let sled = null;
+    if (SLED) {   // sled Chromiuma: po sličicah (med oznakama zs in ze) vsota trajanja dogodkov po imenu (zbiranje smeti, prevajanje, postavitev); med sličicami posebej
+      const ev = JSON.parse((await browser.stopTracing()).toString()).traceEvents, zs = ev.filter(e => e.name === 'zs' && e.cat === 'blink.user_timing').map(e => e.ts).sort((a, b) => a - b), ze = ev.filter(e => e.name === 'ze' && e.cat === 'blink.user_timing').map(e => e.ts).sort((a, b) => a - b);
+      const tid = (ev.find(e => e.name === 'zs') || {}).tid, IME = /GC|Scaveng|MarkCompact|Compile|Optimiz|Deopt|Layout|RecalcStyle|UpdateLayoutTree|Paint|Commit|Parse|EvaluateScript|TimerFire|EventDispatch/;
+      const X = ev.filter(e => e.ph === 'X' && e.dur > 0 && e.tid === tid && IME.test(e.name));
+      sled = { v: zs.map(() => ({})), med: zs.map(() => ({})) };
+      for (const e of X) { let lo = 0, hi = zs.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (zs[m] <= e.ts) { k = m; lo = m + 1; } else hi = m - 1; } if (k < 0) continue; const o = e.ts < ze[k] ? sled.v[k] : sled.med[k]; o[e.name] = (o[e.name] || 0) + e.dur / 1000; }
+    }
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    const R = await page.evaluate(() => { const Z = window.__z, g = window.__game, L = g.race._lod, P = g.race.player; return { f: Z.f, rt: Z.rt, n: g.race.cars.length, lod: !!(L && L.on), mesto: g.race.cars.filter(c => c.dist > P.dist).length + 1 }; });
+    const R = await page.evaluate(() => { const Z = window.__z, g = window.__game, L = g.race._lod, P = g.race.player; return { lo: Z.lo, f: Z.f, rt: Z.rt, n: g.race.cars.length, lod: !!(L && L.on), mesto: g.race.cars.filter(c => c.dist > P.dist).length + 1 }; });
     if (SLIKA) await page.screenshot({ path: SLIKA.replace(/(\.\w+)$/, '-' + R.n + '$1') });
     const f = R.f, iv = f.map(c => Math.max(1000 / 60, c.js)), ura = iv.reduce((s, x) => s + x, 0) / 1000, steps = f.reduce((s, c) => s + c.n, 0);
     const o = { proga: PROGA, tekmeci: rivals, avtov: R.n, lod: R.lod, mesto: R.mesto, slicic: f.length, razmik: r1(avg(iv)), p95: r1(q(iv, 0.95)), najdaljsa: r1(Math.max(...iv)), js: r1(avg(f.map(c => c.js))),
       korakov: r1(steps / f.length), korakovNajvec: Math.max(...f.map(c => c.n)), msKorak: r2(f.reduce((s, c) => s + c.s, 0) / Math.max(1, steps)), fizika: r1(avg(f.map(c => c.s))), risanje: r1(avg(f.map(c => c.r))),
       ostalo: r1(avg(f.map(c => c.js - c.s - c.r))), postavitev: r1((lay1.t - lay0.t) / Math.max(1, lay1.n - lay0.n)), hitrost: Math.round((R.rt - f[0].rt) / ura * 100), klici: Math.round(avg(f.map(c => c.calls))), kliciNajvec: Math.max(...f.map(c => c.calls)), oglisca: Math.round(avg(f.map(c => c.verts)) / 1000), oglisceNajvec: Math.round(Math.max(...f.map(c => c.verts)) / 1000), napake: errors.length };
     console.log(`${PROGA}, ${o.avtov} avtov${o.lod ? ' (LOD)' : ''}${R.n > 1 ? ', igralec na koncu ' + o.mesto + '.' : ''}: sličica ${o.razmik} ms (p95 ${o.p95}, najdaljša ${o.najdaljsa}) = fizika ${o.fizika} (${o.korakov} korakov × ${o.msKorak}, največ ${o.korakovNajvec}) + risanje ${o.risanje} + ostalo ${o.ostalo}; postavitev strani ${o.postavitev}; hitrost dirke ${o.hitrost} %, klici ${o.klici} (največ ${o.kliciNajvec}), oglišča ${o.oglisca} tisoč (največ ${o.oglisceNajvec})${errors.length ? '; NAPAKE: ' + errors.slice(0, 3).join(' | ') : ''}`);
+    if (R.lo.length) console.log('   prilagodljiva ločljivost [sličica, merilo, ms]: ' + JSON.stringify(R.lo) + '; čas JS v teh sličicah: ' + R.lo.map(l => r1((f[l[0]] || {}).js || 0)).join(', '));
+    if (sled) {
+      const med = q(f.map(c => c.js), 0.5), dolge = f.map((c, i) => i).filter(i => f[i].js > Math.max(2 * med, 40)), vs = (ix, kje) => { const m = {}; for (const i of ix) for (const k in sled[kje][i] || {}) m[k] = (m[k] || 0) + sled[kje][i][k]; return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => k + ' ' + r2(v / Math.max(1, ix.length))).join(', '); };
+      console.log(`   sled, vse sličice (ms na sličico): v sličici: ${vs(f.map((c, i) => i), 'v')}\n      med sličicami: ${vs(f.map((c, i) => i), 'med')}`);
+      console.log(`   sled, dolge sličice (${dolge.length}, nad ${r1(Math.max(2 * med, 40))} ms; ms na dolgo sličico): ${vs(dolge, 'v')}`);
+      for (const i of dolge.slice(0, 40)) console.log(`      sličica ${i} (${r1(f[i].v / 1000 - f[0].v / 1000)} s): JS ${r1(f[i].js)} = fizika ${r1(f[i].s)} (${f[i].n}) + risanje ${r1(f[i].r)} + ostalo ${r1(f[i].js - f[i].s - f[i].r)}; ${Object.entries(sled.v[i]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + r1(v)).join(', ')}`);
+    }
     if (top) for (const [k, v] of top) console.log(`   ${String(r2(v / f.length)).padStart(6)} ms/sličico  ${k}`);
     if (kup) for (const [k, v] of kup) console.log(`   ${String(r1(v / 1024 / f.length)).padStart(6)} KB/sličico  ${k}`);
     return Object.assign(o, top ? { profil: top.map(([k, v]) => [k, r2(v / f.length)]) } : {}, kup ? { kup: kup.map(([k, v]) => [k, r1(v / 1024 / f.length)]) } : {}, IZHOD ? { slicice: f.map(c => [r1(c.js), c.n, r1(c.s), r1(c.r), Math.round(c.h / 1024)]) } : {});
