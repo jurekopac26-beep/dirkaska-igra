@@ -127,7 +127,7 @@ window.MenuCar = (function () {
     const v = Render.garageCar(M, spec.color, spec.num || 0, true);
     if (!spec.num && v.dec) v.dec.visible = false;
     if (v.blob) v.blob.visible = false;   // (the race's blob: the menu's own shadow instead, shade)
-    const rig = Render.garageTrailer ? Render.garageTrailer(v, M) : null;   // (a semi-trailer straight behind it, the TITAN CISTERNA's tank: the rig in the button, docs/titan-cisterna.md)
+    const rig = Render.garageTrailer ? Render.garageTrailer(v, M, !!spec.noTl) : null;   // (a semi-trailer straight behind it, the TITAN CISTERNA's tank: the rig in the button, docs/titan-cisterna.md)
     if (v.rigS) v.rigG.traverse(m => { if (m.isMesh && m.material === v.rigS.material) m.visible = false; });   // (its blobs too, v.rigS and a road train's second: the menu's shadow under the whole rig)
     const P = pointsOf(v), S = shapeOf(P), F = feetOf(v);
     v.grp.rotation.y = ROT; v.grp.updateMatrixWorld(true); scene.add(v.grp);
@@ -442,7 +442,7 @@ window.MenuCar = (function () {
     }
     if (canvas.parentNode !== el) el.insertBefore(canvas, el.firstChild);
     place(el);
-    const k = spec.id + '|' + spec.color + '|' + (spec.num || 0);
+    const k = spec.id + '|' + spec.color + '|' + (spec.num || 0) + (spec.noTl ? '|nt' : '');
     if (k !== key || !car) { key = k; try { if (!build(spec)) { key = ''; return false; } } catch (e) { try { console.error('menu car:', e && e.message ? e.message : e); } catch (_) { } fail(); return false; } }
     shade(spec.wx || 'dry');
     if (drawn) el.classList.add('c3d-on');
@@ -454,7 +454,7 @@ window.MenuCar = (function () {
     detach();
     if (renderer && !failed) { renderer.setSize(1, 1, false); W = H = 0; lay = ''; dirty = true; drawn = false; }   // (back from the race: drawn afresh, faded in)
   }
-  function live(spec) { return !!car && drawn && !failed && key === spec.id + '|' + spec.color + '|' + (spec.num || 0); }
+  function live(spec) { return !!car && drawn && !failed && key === spec.id + '|' + spec.color + '|' + (spec.num || 0) + (spec.noTl ? '|nt' : ''); }
   // the car as it is drawn now, in a picture of its own (the old screen's as it fades over a new track's, the car at the same place in
   // both: js/menu.js trackGo, ringLand)
   function snap() {
