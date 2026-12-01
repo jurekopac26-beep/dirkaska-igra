@@ -129,4 +129,7 @@ Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden 
 
 ### JAZBEC 02
 
-- Stanje: v delu.
+- Stanje: v delu na veji `reli-avti/jazbec` (deli na ravni KOLIBRIJA, vseh 38 elementov); zbirna veja z DIHURJEM je spojena (1. 12.).
+- Podatki: 305 kW (415 KM), 1240 kg, AWD, `loose` 1,08, nizko težišče, cena 650.000, zvok `flat4` s turbom. V resnici okoli 220 kW; z 221 kW bi bil 0–100 2,70 s in vmax 210 km/h (pod spodnjo mejo razreda `reli`, 215 km/h, in počasnejši od LEV in ZMAJ), zato 305 kW.
+- Asfalt: 0–100 2,55 s (za GAMS 2,41 s drugi, najhitrejši od treh novih), vmax 235 km/h, 2,38 g, 100–0 22,9 m. Makadam (100 km/h): 0–100 3,25 s, 2,05 g, 100–0 22,0 m; GAMS ostaja najboljši (2,92 s, 2,15 g), DIHUR 3,42 s in 2,01 g.
+- Preverjanje delov: `deli-pregled` 15/15, `deli-barve` 14/14, videz 16/16, `fleet` (reli avti) zelen.

@@ -24,7 +24,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     stats: { power: 8, grip: 8, weight: 8, drift: 6 },
     price: 650000, pk: 'open', field: ['jazbec'],
     snd: { kind: 'flat4', hz: 1.05, turbo: 1, loud: 1.1 },
-    expect: { t100: [2.3, 3.2], vmax: [215, 265], latG: [2.25, 2.45], d100: [21.5, 25] },
+    expect: { t100: [2.35, 2.78], vmax: [227, 243], latG: [2.33, 2.43], d100: [21.8, 24] },
     partNames: { scoop: 'roof scoop', flapL: 'left mudflap', flapR: 'right mudflap', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wipers', aerial: 'aerial' },
     parts: { set: 'race', ht: 1.39, y0: 0.2,
