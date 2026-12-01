@@ -41,3 +41,7 @@ Matej (jure.kopac26) je 26. 11. 2026 (#1163) izbral priporočene možnosti: prav
 1. **Pravila ujetja** (`police-pravila`): 1 po težavnosti (zgoraj; priporočeno, izbrano), 2 enaka na vseh stopnjah (kot pred to temo), 3 zrcalo bega (skoraj stoji, manj kot 9 m, 3 / 2,5 / 2 / 1,6 s).
 2. **Prikaz na zaslonu** (`police-prikaz`): 1 samo vrstica pod uro (kot pred to temo), 2 vrstica in merilnik (priporočeno, izbrano).
 3. **Videz** (`police-videz`): 1 igralčeva barva s trakom in lučmi, begunec skoraj bel (kot pred to temo), 2 bela patrulja, begunec skoraj bel (avta sta si podobna), 3 bela patrulja, rdeč begunec (priporočeno, izbrano).
+
+## Preverjeno na svežem `main` (1. 12.)
+
+Svež `main` (242 commitov po 27. 11.: meni, promet, proge) spojen z `tools/spoji-main.mjs` brez ročnih sporov; koda `lov` ni potrebovala popravkov. V brskalniku (Chapman's Peak, telefon ležeče 892×412, kamera za avtom): stran *Police* → `lov`, Easy begunec 120 m, Super hard 190 m, bela patrulja in rdeč begunec, promet 38 vozil s sireno, merilnik pod vrstico brez prekrivanja z novo vrstico opomb, oba konca (Ulovljen!, Pobegnil je). Vidno se ni nič spremenilo, zato novih slik za Odločitve ni.
