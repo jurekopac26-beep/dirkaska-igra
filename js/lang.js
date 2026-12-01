@@ -614,6 +614,7 @@
     'Sodoben tekmovalni drift kupe: široki blatniki, veliko krilo in velik zasuk koles.': 'A modern competition drift coupe: wide arches, a big wing and a big steering lock.',
     'Sodoben relijski hibrid: veliko krilo, odprtine na blatnikih, zračnik na strehi.': 'A modern hybrid rally car: a big wing, vented arches and a roof scoop.',
     'Dirkalnik GT3 z motorjem v sredini, zračnikom na strehi in velikim krilom s stranicama.': 'A mid-engined GT3 racer with a scoop on the roof and a big wing with tall endplates.',
+    'Oglat relijski hečbek s petimi vrati za makadam: kratek, okreten, turbo štirivaljnik.': 'A boxy five-door rally hatchback for gravel: short, nimble, a turbo four.',
     /* ---- the menu (js/menu.js is in English only): its settings in the page ---- */
     'Uvod pred dirko (globus in helikopter)': 'Race intro (globe and helicopter)', 'Polni': 'Full', 'Kratki': 'Short', 'Glasba v uvodu': 'Music in the intro',
     /* ---- the garage (garaza.html, js/garage.js) ---- */
