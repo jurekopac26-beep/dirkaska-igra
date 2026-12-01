@@ -3381,7 +3381,7 @@ const Render = (function () {
     // (three.js draws it after it has picked what the camera draws, so the camera never draws them), hidden again after
     { const sm = renderer.shadowMap, r0 = sm.render, show = (on) => { for (const v of views) if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on;
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
-          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); } };   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
+          for (let i = 0, L = world.shadowLo; i < L.length; i++) { const e = L[i], m = e[0], of = e[1]; m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); } } };   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
       sm.render = function (...a) { show(true); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
@@ -5583,11 +5583,11 @@ const Render = (function () {
      (the fronts locking, lighter wisps in a slide) and powder snow thrown up in the snow zone (above ~330 m of road height), in winter and
      while it snows. (The sparks along the rail, the exhaust's flames and the glowing front brake discs: carFx, every car's.) */
   const _pkE = new THREE.Vector3();
+  function pkAt(v, ax, ay, az) { return _pkE.set(ax, ay, az).applyMatrix4(v.grp.matrixWorld); }   // (a point of the car in the world, into _pkE)
   function pkFx(v, c, dt, live) {   // live: emit particles (not in a paused frame, the replay or the photo)
     const f = v.pkFx || (v.pkFx = { acc: [0, 0, 0, 0] });
     const M = c.m, W = v.pk.w.value, me = v.grp.matrixWorld.elements, spd = c.speed, yb = c.y || 0, gy = c.roadY != null ? c.roadY : yb, R = Math.random;
     const fx = me[0], fz = me[2], lx = me[8], lz = me[10];   // forward, right (local z)
-    const at = (ax, ay, az) => _pkE.set(ax, ay, az).applyMatrix4(v.grp.matrixWorld);
     const wz = v.wf.length ? Math.abs(v.wf[0].position.z) : M.wid * 0.5 - 0.1;
     const winter = snowy(), snowing = !!snow && snow.mesh.visible, zone = Core.sstep(322, 350, gy), sn = winter || snowing ? 1 : zone * 0.6;
     const slide = Math.max(0, c.latR - 1.0) / 3.5 + c.spin * 0.9 + (c.lock ? 0.55 : 0);
@@ -5599,11 +5599,11 @@ const Render = (function () {
       let rate = 0, kind = 0;
       if (surf >= 2 && !front && spd > 4) { rate = (20 + slide * 20 + c.inThr * 10) * clamp(spd / 22, 0.3, 1.3); kind = 1; }
       else if (surf < 2 && spd > 4 && (front ? c.lock || c.slipF > 0.45 : slide > 0.1 && slide <= 0.22)) { rate = front ? 16 : 10; kind = 2; }
-      if (sn > 0 && spd > 6) { const r2 = sn * (surf >= 2 ? 16 : winter || snowing ? 7 : 2.5) * clamp(spd / 25, 0.3, 1.4) * (front ? 0.6 : 1) * (1 + slide); if (!kind) { rate = r2; kind = 3; } else if (R() < dt * r2) pkPowder(at(wx, 0.25, sd * wz), c, gy); }
+      if (sn > 0 && spd > 6) { const r2 = sn * (surf >= 2 ? 16 : winter || snowing ? 7 : 2.5) * clamp(spd / 25, 0.3, 1.4) * (front ? 0.6 : 1) * (1 + slide); if (!kind) { rate = r2; kind = 3; } else if (R() < dt * r2) pkPowder(pkAt(v, wx, 0.25, sd * wz), c, gy); }
       if (!kind) { f.acc[k] = 0; continue; }
       f.acc[k] += rate * dt;
       while (f.acc[k] >= 1) {
-        f.acc[k] -= 1; at(wx - 0.2, 0.22, sd * wz);
+        f.acc[k] -= 1; pkAt(v, wx - 0.2, 0.22, sd * wz);
         if (kind === 1) {   // chips of pink granite (in winter: clumps of snow), thrown back and out, falling fast
           const t = R(), s = 0.68 + R() * 0.55, o = 1 + R() * 2.5, snowy = winter && R() < 0.6, mud = !snowy && surf >= 5 && wetW > 0.1;   // (the historic gravel road in the rain: mud)
           const cr = snowy ? 0.9 : mud ? (0.3 + t * 0.06) * s : (0.64 + t * 0.06) * s, cg = snowy ? 0.92 : mud ? (0.24 + t * 0.03) * s : (0.46 + t * 0.03) * s, cb = snowy ? 0.96 : mud ? (0.19 + t * 0.02) * s : (0.37 + t * 0.03) * s;
@@ -5626,14 +5626,13 @@ const Render = (function () {
     if (!v.axW) { const sc = M.len / 4.4; v.axW = v.pk ? v.pk.w.value : v.wf.length && v.wr.length ? { x: v.wf[0].position.x, y: v.wr[0].position.x, z: v.wf[0].position.y } : { x: M.a * sc * 0.98 + 0.05, y: -M.b * sc * 0.98, z: M.rw }; }
     const W = v.axW, me = v.grp.matrixWorld.elements, spd = c.speed, gy = c.roadY != null ? c.roadY : c.y || 0;
     const fx = me[0], fz = me[2], lx = me[8], lz = me[10], X = me[12], Z = me[14];   // forward, right (local z) and the car's origin
-    const at = (ax, ay, az) => _pkE.set(ax, ay, az).applyMatrix4(v.grp.matrixWorld);
     const wz = v.wf.length ? Math.abs(v.wf[0].position.z) : M.wid * 0.5 - 0.1, night = atmos.tod === 'night' ? 1 : atmos.tod === 'dusk' ? 0.85 : 0.65;
     // the front brake discs: heat from hard braking at speed, cooling off over ~4 s; drawn as glows on the front wheels' outer faces (the rear
     // wheels never glow: from behind the car and from above they read as yellow, burning wheels)
     const bk = c.inBrk > 0.3 && c.vl > 6 && !c.air ? c.inBrk * (c.vl - 6) * dt * 0.04 : 0;
     if (dt > 0) f.heat = Math.min(1.25, f.heat * Math.exp(-dt / 2.6) + bk);
     { const g = Core.sstep(0.25, 0.95, f.heat);
-      if (g > 0.01) for (const sd of [-1, 1]) { at(W.x, W.z, sd * (wz + 0.2)); glows.add(_pkE.x, _pkE.y, _pkE.z, 1.1 + 0.6 * g, 1.0, 0.28 + 0.14 * g, 0.04, g * night); glows.add(_pkE.x, _pkE.y, _pkE.z, 0.5, 1.0, 0.55 + 0.25 * g, 0.2, g * g * night); } }
+      if (g > 0.01) for (let sd = -1; sd <= 1; sd += 2) { pkAt(v, W.x, W.z, sd * (wz + 0.2)); glows.add(_pkE.x, _pkE.y, _pkE.z, 1.1 + 0.6 * g, 1.0, 0.28 + 0.14 * g, 0.04, g * night); glows.add(_pkE.x, _pkE.y, _pkE.z, 0.5, 1.0, 0.55 + 0.25 * g, 0.2, g * g * night); } }
     if (!live) return;
     const near = c.isPlayer || (X - (cam.vcx || 0)) ** 2 + (Z - (cam.vcz || 0)) ** 2 < 150 * 150;
     // exhaust: a string of pops after lifting off at high revs, a flame on every gear change
@@ -5645,7 +5644,7 @@ const Render = (function () {
       f.pop -= dt; f.pt -= dt;
       if (f.pt <= 0) {
         f.pt = 0.05 + R() * 0.09;
-        const big = 0.7 + R() * 0.6; if (v.noHead) at(-M.len * 0.5 - 0.1, 0.55, 0); else at(-M.len * 0.5 - 0.3, 0.34, 0.35);   // (just out behind the bumper: under it the body hides the flame)
+        const big = 0.7 + R() * 0.6; if (v.noHead) pkAt(v, -M.len * 0.5 - 0.1, 0.55, 0); else pkAt(v, -M.len * 0.5 - 0.3, 0.34, 0.35);   // (just out behind the bumper: under it the body hides the flame)
         const bx = _pkE.x - c.vx * dt, bz = _pkE.z - c.vz * dt;   // (the pool moves them on this frame still: start them a frame back, level with the car)
         for (let k = 0; k < 5; k++) { const d = k * 0.25 * big, sp = 3 + R() * 3, t = k / 4; sparkP.emit(bx - fx * d, _pkE.y + t * 0.08, bz - fz * d, c.vx * 0.96 - fx * sp + (R() - 0.5), 0.3 + R() * 0.4, c.vz * 0.96 - fz * sp + (R() - 0.5), 0.07 + R() * 0.07, (0.75 - t * 0.35) * big, (1.1 - t * 0.3) * big, 1, 0.78 - t * 0.4, 0.3 - t * 0.22, 1, -1, 2, gy); }   // a tongue of flame: yellow at the pipe, orange at the tip
         sparkP.emit(bx, _pkE.y, bz, c.vx * 0.95 - fx * 2, 0.1, c.vz * 0.95 - fz * 2, 0.05, 0.3 * big, 0.45, 0.65, 0.75, 1, 0.9, 0, 2, gy);   // the blue-white core
@@ -5670,7 +5669,7 @@ const Render = (function () {
       const vs = spd - 42, bump = 0.3 + 0.7 * Math.max(0, Math.sin(time * 7.3 + c.id * 1.7) * Math.sin(time * 2.9 + c.id * 0.6));   // (a trickle, and bursts over the bumps)
       f.pl += dt * ((vs > 0 ? vs * 2.6 * bump : 0) + (c.onCurb && spd > 25 ? 26 : 0)) + (v.landed && spd > 15 ? 14 : 0);
       for (; f.pl >= 1; f.pl -= 1) {
-        at(-0.4 - R() * 1.3, 0.05, (R() - 0.5) * 0.7); const sp = 2 + R() * 5;
+        pkAt(v, -0.4 - R() * 1.3, 0.05, (R() - 0.5) * 0.7); const sp = 2 + R() * 5;
         sparkP.emit(_pkE.x - c.vx * dt, gy + 0.06, _pkE.z - c.vz * dt, c.vx * 0.72 - fx * sp + (R() - 0.5) * 2.4, 0.5 + R() * 1.8, c.vz * 0.72 - fz * sp + (R() - 0.5) * 2.4, 0.16 + R() * 0.24, 0.42, 0.1, 1, 0.8 + R() * 0.16, 0.36 + R() * 0.3, 1, 11, 0.5, gy);
       }
     }
@@ -11025,8 +11024,35 @@ const Render = (function () {
       renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
     } else { casDrawn = 0; cbSync(); particles.flush(dbg.fxAll); sparkP.flush(dbg.fxAll); if (geoWarmDue && !dbg.noWarm) geoWarm(null); renderer.render(scene, camera); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
+    uniCache();
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
   }
+  // three.js sends each uniform through one of a few setters shared by every shader (a matrix, a vector, a colour, an array): they see so many
+  // kinds of values that the engine reads each number of a matrix or a vector the slow way, as a new boxed number: 16 for every draw call, the
+  // largest garbage of a frame's drawing. The 4 x 4 and 3 x 3 matrices and the 3-vectors (colours) get setters of their own here: the same
+  // comparison with what was sent last, the same upload, from a Float64Array each, nothing allocated. Anything else given to such a uniform
+  // (a plain array) goes the library's way (sv0). The library's setters are found by the uniforms every scene has (modelViewMatrix, normalMatrix,
+  // diffuse); the shaders made since are looked through every 32nd frame.
+  const _uB4 = new Float32Array(16), _uB3 = new Float32Array(9), _uS = { m4: null, m3: null, v3: null };
+  let _ucN = 0;
+  function uM4(gl, v) { const e = v.elements, c = this.c64; if (e === undefined || e.length !== 16) { c[0] = NaN; this.cache.length = 0; return this.sv0(gl, v); }
+    let k = 0; while (k < 16 && c[k] === e[k]) k++; if (k === 16) return;
+    for (let i = 0; i < 16; i++) _uB4[i] = c[i] = e[i]; gl.uniformMatrix4fv(this.addr, false, _uB4); }
+  function uM3(gl, v) { const e = v.elements, c = this.c64; if (e === undefined || e.length !== 9) { c[0] = NaN; this.cache.length = 0; return this.sv0(gl, v); }
+    let k = 0; while (k < 9 && c[k] === e[k]) k++; if (k === 9) return;
+    for (let i = 0; i < 9; i++) _uB3[i] = c[i] = e[i]; gl.uniformMatrix3fv(this.addr, false, _uB3); }
+  function uV3(gl, e) { const c = this.c64; let x, y, z;
+    if (e.isVector3 === true) { x = e.x; y = e.y; z = e.z; } else if (e.isColor === true) { x = e.r; y = e.g; z = e.b; } else { c[0] = NaN; return this.sv0(gl, e); }   // (a plain array: the library's setter, with its own memory of what it sent)
+    if (c[0] === x && c[1] === y && c[2] === z) return; gl.uniform3f(this.addr, x, y, z); c[0] = x; c[1] = y; c[2] = z; if (this.cache.length) this.cache.length = 0; }
+  function uniFind(q) { for (let i = 0; i < q.length; i++) { const u = q[i]; if (u.seq) continue;
+    if (u.id === 'modelViewMatrix' && !_uS.m4) _uS.m4 = u.setValue; else if (u.id === 'normalMatrix' && !_uS.m3) _uS.m3 = u.setValue; else if (u.id === 'diffuse' && !_uS.v3) _uS.v3 = u.setValue; } }
+  function uniSwap(q) { for (let i = 0; i < q.length; i++) { const u = q[i]; if (u.seq) { uniSwap(u.seq); continue; }
+    const f = u.setValue, n = f === _uS.m4 ? 16 : f === _uS.m3 ? 9 : f === _uS.v3 ? 3 : 0; if (!n || !Array.isArray(u.cache)) continue;
+    const c = new Float64Array(n), o = u.cache; for (let k = 0; k < n; k++) c[k] = o.length === n && typeof o[k] === 'number' ? o[k] : NaN;   // (not sent yet: the first one always is)
+    u.c64 = c; u.sv0 = f; u.setValue = n === 16 ? uM4 : n === 9 ? uM3 : uV3; } }
+  function uniCache() { if (_ucN++ & 31) return; const P = renderer.info.programs; if (!P) return;
+    for (let i = 0; i < P.length; i++) { const p = P[i]; if (!p || p.uc64 || !p.getUniforms) continue; const q = p.getUniforms().seq;
+      if (!_uS.m4 || !_uS.m3 || !_uS.v3) uniFind(q); if (_uS.m4 && _uS.m3 && _uS.v3) { uniSwap(q); p.uc64 = true; } } }
   // a still of the view as it is now (the photo mode): drawn again at a higher resolution (the long side up to maxSide pixels, never less
   // than on the screen), copied to a 2D canvas at once (a WebGL canvas keeps its picture only until the page shows it)
   function snapshot(target, mode, maxSide) {
