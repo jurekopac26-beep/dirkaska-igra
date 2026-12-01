@@ -113,7 +113,12 @@ Koordinacija nato zažene svežo sejo z istim modelom in naporom na isti veji.
 
 ### DIHUR 90
 
-- Stanje: v delu.
+- Stanje: narejen na veji `reli-avti/dihur` (deli na ravni KOLIBRIJA), čaka spoj v zbirno vejo.
+- Podatki: 275 kW, 1200 kg, AWD, `loose` 1,07, `roof0` 0,5, cena 500.000. V resnici okoli 220 kW; z 220 kW bi bil vmax 209 km/h, pod spodnjo mejo razreda `reli` (215 km/h).
+- Asfalt: 0–100 2,64 s, vmax 226 km/h, 2,35 g, 100–0 23,8 m. Makadam: 0–100 3,42 s, 2,01 g (GAMS 2,92 s in 2,15 g).
+- Avtopilot: Sani Pass 187,7 s (drugi, za GAMS 180,4 s; pred ZMAJ, LEV, starim relijskim), Ouninpohja 232,4 s (najpočasnejši), Spa 153,0 s: najbolj okreten, najpočasnejši na ravnini.
+- Obremenitev (Spa, vsi najtežji deli): do 256 klicev risanja (meja 260), 642 tisoč oglišč (meja 700 tisoč); serijski 252 in 625 tisoč.
+- Slike zdaj: v pripravi, prototip in tri različice (relijske luči v barvi karoserije, višje krilo na lok, beli lovilci blata s številko); priporočena serijska. Slike bodo samo v scratchpadu seje, v repozitoriju jih ni.
 
 ### KRAGULJ 98
 
