@@ -121,6 +121,7 @@ Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden 
 - Avtopilot: Sani Pass 187,7 s (drugi, za GAMS 180,4 s; pred ZMAJ, LEV, starim relijskim), Ouninpohja 232,4 s (najpočasnejši), Spa 153,0 s: najbolj okreten, najpočasnejši na ravnini.
 - Obremenitev (Spa, vsi najtežji deli): do 256 klicev risanja (meja 260), 642 tisoč oglišč (meja 700 tisoč); serijski 252 in 625 tisoč.
 - Slike zdaj: narejene (kamera za avtom na Bathurstu, razstavni prostor spredaj in zadaj), serijski videz in tri različice (relijske luči v barvi karoserije, višje krilo na lok, beli lovilci blata s številko); priporočena serijska. Serijski: bel, oranžna in svetlo siva črta ob pragu, oranžni črti ob pokrovu motorja, oranžen pas na vetrobranu, svetlo sivi lovilci blata. Vprašanje `reli-avti-dihur-videz` je v pogovoru seje, ker croatiadata nima strani Odločitve; slike so samo v scratchpadu seje.
+- Preizkusi (po spoju zbirne veje): povezani zeleni; `browser/fleet` 41/42, edina napaka je opozorilo gonilnika »GPU stall due to ReadPixels«, ki ga preizkus na `main` že izpušča (tam 42/42). Spoj z `main`: spor v seznamih avtov (`index.html`, `tests/fleet.test.js`, `tests/browser/lang.test.mjs`, obdrži vse vrstice), števec vozil na `main` 53, tu 54.
 
 ### KRAGULJ 98
 
