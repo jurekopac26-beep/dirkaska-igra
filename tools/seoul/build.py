@@ -75,12 +75,20 @@ DESC_EN = ('A city track over Namsan hill in the middle of Seoul: 2.5 km of one-
            'slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.')
 
 # medal times of the time trial (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje), dry and wet
-MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [82, 86, 92]}}   # the stock rally car on the autopilot (74.2 s, in the rain 81.1 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [90, 95, 102]}}   # the stock rally car on the autopilot (74.2 s, in the rain 81.1 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
+# the junction of the park road with Sowol-ro (the tool's s ~2406-2466): OSM's two ways meet at a node with a 3 m sideways jog (left R31,
+# right R8, left R48 on the raw line) that is not on the road; smoothed there only, tapered in and out (docs/pregled-voznje/skupina-6.md)
+JUNCTION = (2406, 2466)
+def line_smoothed():
+    P = LINE.copy(); sm = ndimage.gaussian_filter1d(LINE, 3.0, axis=0, mode='nearest'); s = np.arange(NP) * STEP
+    a, b = JUNCTION; w = np.clip(np.minimum(s - (a - 20), (b + 20) - s) / 20, 0, 1)[:, None]
+    return P * (1 - w) + sm * w
+
 def build_track():
-    P = LINE; n = NP; hk = game_heights()
+    P = line_smoothed(); n = NP; hk = game_heights()
     k = curv(P); print('line %.1f m, %d points, tightest radius %.1f m; start s %.0f, finish s %.0f (race %.0f m)' % (L, n, 1 / np.abs(k).max(), S0, S1, S1 - S0))
     top = float(np.argmax(HT)) * STEP
     pts = ','.join('[%s,%s]' % (f1(round(x, 1)), f1(round(z, 1))) for x, z in P)
