@@ -4718,7 +4718,7 @@
   }
  },
  "killar/demo/cs": {
-  "digest": "e06bac7e3854a05afef881df",
+  "digest": "55e747825ab4bba676d2f89b",
   "lead": 2053.9,
   "car0": [
    -1403.92,
@@ -4760,28 +4760,28 @@
   }
  },
  "killar/formula/cs": {
-  "digest": "60601e493c95d447b6d44572",
+  "digest": "7296dfe746c022c527cf41ea",
   "lead": 1874,
   "car0": [
-   -1226.72,
-   -1052.63
+   -1225.42,
+   -1052.07
   ],
   "cover": {
-   "dmg": 0.38,
+   "dmg": 0.39,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "killar/lm/cs": {
-  "digest": "d8e3d9f8db17f5916fe6e0a1",
+  "digest": "f2f1846da01b4cb0da75f893",
   "lead": 1852.3,
   "car0": [
-   -1178.88,
-   -1030.74
+   -1081.73,
+   -970.03
   ],
   "cover": {
-   "dmg": 0.39,
+   "dmg": 0.79,
    "loose": 0,
    "rescues": 0,
    "repairs": 0

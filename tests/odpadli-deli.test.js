@@ -717,10 +717,11 @@ function ownRun(parts, kmh, inp, off, K) {
   // set-ups of tests/lib/sim.js on Spa, 13 cars, 30 and 45 s): parts come off, none lies on the list at a step's end, none is ever touched
   // (d.on: a car over it; d.by: a car that knocked it, there only the car it left, for its 2 s), and every car is where Vklop has it to the
   // last digit (its place, speed, heading and turning after every step, its whole state every second) until the step a car first touches
-  // a piece there
+  // a piece there. The player's car there with its knocks at the full (knockK 1 on a copy of its model): with every vehicle's a third and a
+  // half as hard (KNOCK_K, the user's 1. 12.) the set-up's one crash throws a single panel off and no car of the field comes to it
   const ref = JSON.parse(fs.readFileSync(path.join(HR, 'golden', 'sim.json'), 'utf8'))['spa/race/cs'], r = izklop(() => SIM.runScenario(C, 'spa', 'race', 'cs'));
   const crash = (set, secs) => { const orig = Math.random; try { Math.random = SIM.seeded(7);
-    const S = SIM.SETUPS[set], race = SIM.makeRace(C, 'spa', (C2, tt, t) => S.opts(C2, tt, 'cs', t)), L = [], born = {}; let lying = 0, most = 0, kt = 0, touched = 0;
+    const S = SIM.SETUPS[set], race = SIM.makeRace(C, 'spa', (C2, tt, t) => { const o = S.opts(C2, tt, 'cs', t); o.playerModel = Object.assign({}, o.playerModel, { knockK: 1 }); return o; }), L = [], born = {}; let lying = 0, most = 0, kt = 0, touched = 0;
     for (let k = 1; k <= secs * 120; k++) { SIM.stepRace(C, race, k, S.drive);
       let t = false; for (const d of race.debris) { if (!born[d.id]) born[d.id] = k; const by = d.by || [];
         if ((d.on && d.on.length) || by.length > 1 || by.some(c => c.id !== d.car) || (by.length && (k - born[d.id]) * DT > DEB.own + 2 * DT)) t = true; }
