@@ -2157,7 +2157,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     const text = JSON.stringify(G), name = 'duh-' + id + '-' + fmt(G.time).replace(/[:.]/g, '-') + '.json', title = tr('Duh · {0} · {1}', Lang.of(Core.TRACKS.find(d => d.id === id), 'name'), fmt(G.time));
     if (how === 'link') {
       let link = null; const M = G.marks || [];
-      for (let n = M.length; n >= 0 && !link; n--) { try { const p = await packStr(JSON.stringify(Object.assign({}, G, { marks: n ? M.slice(0, n) : undefined }))); if (p && p.length <= 16000) link = location.origin + location.pathname + '#duh=' + p; } catch (_) { } }
+      for (let n = M.length; n >= 0 && !link; n--) { try { const p = await packStr(JSON.stringify(Object.assign({}, G, { marks: n ? M.slice(0, n) : undefined }))); if (p && p.length <= 16000) link = (window.Ocena ? Ocena.naslov() : location.origin + location.pathname) + '#duh=' + p; } catch (_) { } }
       window.__game.ghostLink = link;   // (the tests)
       if (link) {
         if (matchMedia('(pointer: coarse)').matches && navigator.share) { try { await navigator.share({ title, url: link }); return 'share'; } catch (e) { if (e && e.name === 'AbortError') return 'abort'; } }
@@ -2261,7 +2261,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     let p = null; const M = Array.isArray(o.marks) ? o.marks : [];
     for (let n = M.length; n >= 0 && !p; n--) p = await pack(Object.assign({}, o, { marks: n ? M.slice(0, n) : undefined }));
     for (let n = M.length; n >= 0 && !p && o.ghost; n--) p = await pack(Object.assign({}, o, { ghost: undefined, marks: n ? M.slice(0, n) : undefined }));
-    const link = p ? location.origin + location.pathname + '#izziv=' + p : null;
+    const link = p ? (window.Ocena ? Ocena.naslov() : location.origin + location.pathname) + '#izziv=' + p : null;
     window.__game.chalLink = link;
     if (!link) { toast(tr('Izziva ni bilo mogoče pripraviti.'), 3200); return 'none'; }
     const d = Core.TRACKS.find(x => x.id === o.track), text = tr('Premagaj moj čas {0} na progi {1}!', fmt(o.time, true), Lang.of(d, 'name'));
@@ -2369,7 +2369,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     } else if (lpDefName(S.name)) { lpAsk('nick'); return 'ask'; }
     let pk = null; try { pk = await LPX.packet(S.name, lpMine(), Date.now()); } catch (_) { }
     let L = null; try { L = pk && await LPX.link(pk, LPX.forward(lpS())); } catch (_) { }
-    const url = L ? location.origin + location.pathname + '#lestvica=' + L.z : null;
+    const url = L ? (window.Ocena ? Ocena.naslov() : location.origin + location.pathname) + '#lestvica=' + L.z : null;
     window.__game.lpLink = url;
     if (screen === 'lp') lpDone();
     if (!url) { toast(tr('Povezave ni bilo mogoče pripraviti.'), 3200); return 'none'; }
@@ -2474,11 +2474,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     if (g === 1 && !Q.paid) { Q.paid = true; st.poles++; achGet('pole'); stSave(); $('res-sub').textContent += careerPay(Core.CAREER.pole, 'Za prvo štartno mesto'); }   // (once per qualifying)
     Comm.say(g === 1 ? 'pole' : 'qualiGrid', { grid: Comm.ordinal(g) }, 4);
     ZB.resEnd('quali');   // (Zabava: the coach)
+    if (window.Ocena) Ocena.morda(Q.newRec && Q.hadRec ? 'rekord' : null);   // (the store's review, I19: the app only)
     showScreen('results');
   }
   function finishQuali() {   // back at the line: the lap (a lap record too), then the grid as soon as the rivals' laps are all in (frame())
     const Q = qual, R0 = rec(track.def.id); secSave();
     Q.lap = race.player.lapTimes[0] > 0 ? race.player.lapTimes[0] : Infinity;
+    Q.hadRec = !!R0.bestLap;   // (Ocena, js/ocena.js)
     Q.newRec = Q.lap < Infinity && (!R0.bestLap || Q.lap < R0.bestLap); if (Q.newRec) { R0.bestLap = Q.lap; saveRecords(); }
     Q.wait = true;
     if (qsimStep(Q, 30)) qualiShow(); else showMsg(tr('ČASI TEKMECEV …'), 'gold', 60);
@@ -2797,6 +2799,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     }
     const wrap = $('res-table').parentElement; wrap.scrollTop = 0;
     ZB.resEnd('tt', { r });   // (Zabava: the coach, the challenges by the road)
+    if (window.Ocena) Ocena.morda(r.newPB && r.prev ? 'rekord' : null);   // (the store's review, I19: the app only)
     showScreen('results');
     // the run's row on the board must be in view (it sits below the splits; on short screens below the fold)
     const me = wrap.querySelector('tr.me');
@@ -3316,6 +3319,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     const best = P.lapTimes.length ? Math.min(...P.lapTimes) : 0;
     let newRec = false;
     const R0 = rec(track.def.id);
+    const hadRec = !!R0.bestLap;   // (Ocena: only a record that beats an earlier one, js/ocena.js)
     if (best > 0 && (!R0.bestLap || best < R0.bestLap)) { R0.bestLap = best; newRec = true; }   // (a lap driven before retiring is a lap)
     const tot = res[myIdx].time;
     secSave();
@@ -3371,6 +3375,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     }).join('');
     ZB.resEnd('race', { pos, out });   // (Zabava: the novelties' block under the head)
     $('res-hl').classList.toggle('off', !hlPlan());   // (the highlights of the race, when there are some)
+    if (window.Ocena) Ocena.morda(pos === 1 && !out && !alone ? 'zmaga' : newRec && hadRec ? 'rekord' : null);   // (the store's review, I19: the app only, js/ocena.js)
     if (!hlvAuto(pos)) showScreen('results');   // (the best moment first, as a video; then the results)
   }
 

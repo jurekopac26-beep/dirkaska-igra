@@ -16,7 +16,10 @@
     </style>
 
 
+    <!-- Zagon: temno ozadje igre (#161b23) z ikono igre, brez privzete slike ovoja (docs/android.md). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="android:background">@color/zagon</item>
+        <item name="windowSplashScreenBackground">@color/zagon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
