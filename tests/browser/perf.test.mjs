@@ -201,5 +201,5 @@ try {
 } finally {
   await browser.close(); await srv.close();
 }
-if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : out, null, 1) + '\n'); console.log('written ' + FILE); }
+if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign({}, out, golden.gneca16 ? { gneca16: golden.gneca16 } : {}), null, 1) + '\n'); console.log('written ' + FILE); }   // (gneca16: the crowd's slow frames, gneca.test.mjs writes and checks it)
 else T.done();
