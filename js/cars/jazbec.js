@@ -8,9 +8,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   // the head lamps' outline (metres round the lamp's middle: u across, v up): a rounded rectangle, two equal round lenses in it
-  const rrect = (r) => { const o = []; for (const [cu, cv, a0] of [[0.085, 0.025, 0], [-0.085, 0.025, Math.PI / 2], [-0.085, -0.025, Math.PI], [0.085, -0.025, Math.PI * 1.5]])
-    for (let i = 0; i <= 3; i++) { const a = a0 + Math.PI / 2 * i / 3; o.push([cu + Math.cos(a) * r, cv + Math.sin(a) * r]); } return o; };
-  const LAMP = rrect(0.03), GOLD = [0.83, 0.66, 0.26];
+  const rrect = (r, n = 3) => { const o = []; for (const [cu, cv, a0] of [[0.085, 0.025, 0], [-0.085, 0.025, Math.PI / 2], [-0.085, -0.025, Math.PI], [0.085, -0.025, Math.PI * 1.5]])
+    for (let i = 0; i <= n; i++) { const a = a0 + Math.PI / 2 * i / n; o.push([cu + Math.cos(a) * r, cv + Math.sin(a) * r]); } return o; };
+  const LAMP = rrect(0.03), LAMPD = rrect(0.03, 1), GOLD = [0.83, 0.66, 0.26];
   VEHICLE_DEFS.push({
     id: 'jazbec', name: 'JAZBEC 02', cat: 'reli', ord: 6, drive: 'AWD',
     desc: 'Kompaktna relijska limuzina za makadam: nizek bokser, zajemalka na pokrovu, visoko krilo.',
@@ -48,7 +48,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         mirrorL: { lx: 0.276, lz: -1.05, y: 0.98 }, mirrorR: { lx: 0.276, lz: 1.05, y: 0.98 }, wing: { lx: -0.866, y: 1.27, h: 0.25 } } },
     mounts: {
       krilo: { x: -2.0, w: 0.66, s: 0.95, front: -1.7, part: 'wing' },
-      zarometi: { x: 2.172, y0: 0.645, lean: 0, zc: 0.56, yc: 0.645, s: 0.3, hosts: ['headL', 'headR'], shape: LAMP, bulge: 0.01, ringW: 0.005, depth: 0.05, socket: 'host' },
+      zarometi: { x: 2.172, y0: 0.645, lean: 0, zc: 0.56, yc: 0.645, s: 0.3, hosts: ['headL', 'headR'], shape: LAMPD, bulge: 0.01, ringW: 0.005, depth: 0.05, socket: 'host' },
       platisca: {},
       aero: { xf: 2.17, xr: -2.17, w: 0.62, yf: 0.2, yr: 0.27, sill: [-0.9, 0.88], ws: 0.845, ys: 0.21, lipF: [2.09, 0.2, 0.15, 0.03, 1.5], lipR: [-2.11, 0.225, 0.13, 0.045, 1.24], exh: [-0.45, 0.06] },
       hauba: { x0: 0.86, x1: 1.84, w: 0.62 },
@@ -70,7 +70,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vrata: { x: [-0.19, 0.79], y: [0.32, 0.9], handle: [-0.08, 0.82, 0.85, 0.13, 0.026], win: [[-0.17, 0.07], [0.62, 0.07], [0.02, 0.93], [-0.17, 0.93]], frame: [-0.2, -0.165, 0.9, 0.98] },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2 }, barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.26, 0.45], x: [[-1.08, 0.0], [0.82, 1.88]] },
-      nalepke: { side: [[-0.15, 0.75], [0.92, 1.6], [-1.6, -0.95]], y: [0.62, 0.84], hood: { x: [1.66, 1.86], z: [0.06, 0.4] }, roof: { x: [-1.0, -0.45] } },
+      nalepke: { side: [[-0.15, 0.75], [0.92, 1.52], [-1.6, -0.95]], y: [0.62, 0.84], hood: { x: [1.66, 1.86], z: [0.06, 0.4] }, roof: { x: [-1.0, -0.45] } },
       soncni_pas: { x: [0.015, 0.13], lift: 0.003, w: 0.6 }, zamasek: { x: -1.3, y: 0.8, z: 0.889, r: 0.045 }, celjusti: { r: [0.075, 0.14], a: [70, 125] },
       filter_zraka: { x: 1.35, y: 0.53, z: -0.47 }, akumulator: { x: 1.3, y: 0.4, z: 0.52 }, turbo: { x: 1.75, y: 0.45, z: 0.05 }, cip: { x: 0.6, y: 0.6, z: 0.15 },
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.22 }, dim_gum: {},
