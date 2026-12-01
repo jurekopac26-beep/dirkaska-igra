@@ -1,9 +1,9 @@
 # Google Play: odgovori za Play Console (osnutek)
 
-Odločitev O-1-3. Gradnja in podpis: `docs/android.md`. Pravilnik o zasebnosti: `zasebnost.html` (sl), `privacy.html` (en); na Pages po združitvi v `main` (`…/privacy.html` je URL za Play Console). Mesta [v oglatih oklepajih] izpolni Matej.
+Odločitev O-1-3. Gradnja in podpis: `docs/android.md`. Pravilnik o zasebnosti: `zasebnost.html` (sl), `privacy.html` (en); na Pages po združitvi v `main` (`…/privacy.html` je URL za Play Console). Mesta [v oglatih oklepajih] (upravljavec, kontaktni naslov) vpiše Matej sam ob objavi; njegovih podatkov ne pišemo v repozitorij (O-1-4).
 
 ## Pred prvim nalaganjem (ne da se spremeniti)
-- **ID aplikacije** `com.realroadsatlas.racing` (`capacitor.config.json`, `android/app/build.gradle`): po prvem nalaganju ostane za vedno. Spremeni ga pred tem, če želiš drugega.
+- **ID aplikacije** `com.realroadsatlas.racing` (`capacitor.config.json`, `android/app/build.gradle`): potrdil Matej (O-1-4); po prvem nalaganju ostane za vedno.
 - **Podpis z Google Play** (Play App Signing): vklopljen (privzeto); naloži AAB, podpisan z lastnim ključem za nalaganje (`docs/android.md`).
 
 ## Varnost podatkov (Data safety)
@@ -11,7 +11,7 @@ Podlaga: kaj zapusti napravo (`js/net.js`, `js/lestvica*`, `js/tester.js`, `js/o
 
 | Vprašanje | Odgovor |
 |---|---|
-| Ali aplikacija zbira ali deli katero od zahtevanih vrst podatkov? | **Da** (previdni odgovor zaradi dirke s prijatelji; glej spodaj) |
+| Ali aplikacija zbira ali deli katero od zahtevanih vrst podatkov? | **Da** (previdni odgovor zaradi dirke s prijatelji, potrdil Matej, O-1-4; glej spodaj) |
 | Ali so vsi podatki med prenosom šifrirani? | **Da** (PeerJS prek HTTPS/WSS, WebRTC DTLS) |
 | Ali lahko uporabnik zahteva izbris podatkov? | **Da**: v aplikaciji ni ničesar na strežniku; izbris = odstranitev aplikacije ali »Počisti shrambo«; prošnja na [kontaktni naslov] |
 | Račun / prijava | Ni računa |
@@ -39,7 +39,7 @@ Ni prijavljeno, z razlogom:
 - Pričakovana ocena: PEGI 3 / ESRB Everyone.
 
 ## Ciljna publika in vsebina
-- Ciljna starost: **[13+ ali 16+, odloči Matej]**; ne izberi skupin pod 13 (sicer velja program Družine z dodatnimi zahtevami).
+- Ciljna starost: **13+** (Matej, O-1-4): v Play Console izberi skupine 13–15, 16–17 in 18+; ne skupin pod 13 (sicer velja program Družine z dodatnimi zahtevami).
 - Oglasi: ne. Dostop za pregled aplikacije: ni prijave, ni omejitev.
 - Kategorija trgovine: Igre → Dirkalne. Kontakt: [kontaktni naslov]; spletna stran: Pages igre.
 - Opis in slike v trgovini: samo zemljepisna imena, brez znamk, logotipov in imen oseb (`CLAUDE.md`, »Pravna varnost«).
