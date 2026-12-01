@@ -20,7 +20,7 @@ import fs from 'node:fs';
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const PROGA = arg('proga', 'spa'), TEKMECI = arg('tekmeci', '100,0').split(',').map(Number), SEK = +arg('sek', 20), OD = +arg('od', 0.5), CPU = +arg('cpu', 4);
-const MESTO = +arg('mesto', 50), PONOVI = +arg('ponovi', 1), LOD = JSON.parse(arg('lod', '{}')), RIS = JSON.parse(arg('risanje', '{}')), PROFIL = +arg('profil', 0), KUP = +arg('kup', 0), SKLAD = +arg('sklad', 0), SKUPNO = +arg('skupno', 0), IZHOD = arg('izhod', ''), SLIKA = arg('slika', ''), DSF = +arg('dsf', 0), SUROVO = arg('surovo', ''), PRILAGODI = +arg('prilagodi', 0), SLED = +arg('sled', 0), KAKOVOST = arg('kakovost', 'normal'), DETAJL = arg('detajl', 'low');
+const MESTO = +arg('mesto', 50), PONOVI = +arg('ponovi', 1), LOD = JSON.parse(arg('lod', '{}')), RIS = JSON.parse(arg('risanje', '{}')), PROFIL = +arg('profil', 0), KUP = +arg('kup', 0), SKLAD = +arg('sklad', 0), SKUPNO = +arg('skupno', 0), IZHOD = arg('izhod', ''), SLIKA = arg('slika', ''), DSF = +arg('dsf', 0), SUROVO = arg('surovo', ''), PRILAGODI = +arg('prilagodi', 0), SLED = arg('sled', ''), KAKOVOST = arg('kakovost', 'normal'), DETAJL = arg('detajl', 'low');
 const q = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const avg = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0, r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
 
@@ -57,11 +57,11 @@ async function ena(browser, base, rivals) {
         Z.now += Math.max(1000 / 60, c.js);
         if (Z.now - Z.t0 >= sek * 1000) { Z.on = false; Z.done = true; Z.rt = R.time; }
       });
-    }, [SEK, OD, SLED]);
+    }, [SEK, OD, !!SLED]);
     await page.waitForFunction(() => window.__z.on || window.__z.done, null, { timeout: 600000, polling: 200 });
     await cdp.send('Performance.enable');
     const lay = async () => { const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value])); return { t: (m.LayoutDuration + m.RecalcStyleDuration) * 1000, n: await page.evaluate(() => window.__z.f.length) }; }, lay0 = await lay();
-    if (SLED) await browser.startTracing(page, { categories: ['devtools.timeline', 'v8', 'disabled-by-default-v8.gc', 'blink.user_timing', 'disabled-by-default-devtools.timeline'] });
+    if (SLED) await browser.startTracing(page, { categories: ['devtools.timeline', 'v8', 'disabled-by-default-v8.gc', 'blink.user_timing', 'disabled-by-default-devtools.timeline', 'disabled-by-default-v8.cpu_profiler'] });
     if (KUP) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 8192, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); }   // (dodeljeni bajti po funkcijah, tudi že pobrani)
     if (PROFIL) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
     await page.waitForFunction(() => window.__z.done, null, { timeout: 900000, polling: 200 });
@@ -85,10 +85,11 @@ async function ena(browser, base, rivals) {
     }
     let sled = null;
     if (SLED) {   // sled Chromiuma: po sličicah (med oznakama zs in ze) vsota trajanja dogodkov po imenu (zbiranje smeti, prevajanje, postavitev); med sličicami posebej
-      const ev = JSON.parse((await browser.stopTracing()).toString()).traceEvents, zs = ev.filter(e => e.name === 'zs' && e.cat === 'blink.user_timing').map(e => e.ts).sort((a, b) => a - b), ze = ev.filter(e => e.name === 'ze' && e.cat === 'blink.user_timing').map(e => e.ts).sort((a, b) => a - b);
+      const surova = await browser.stopTracing(); if (SLED !== '1') fs.writeFileSync(SLED.replace('%', rivals), surova);   // (--sled=pot.json: tudi surova sled, % = število tekmecev; v njej vzorci procesorja)
+      const ev = JSON.parse(surova.toString()).traceEvents, zs = ev.filter(e => e.name === 'zs' && e.cat === 'blink.user_timing').map(e => e.ts).sort((a, b) => a - b), ze = ev.filter(e => e.name === 'ze' && e.cat === 'blink.user_timing').map(e => e.ts).sort((a, b) => a - b);
       const tid = (ev.find(e => e.name === 'zs') || {}).tid, IME = /GC|Scaveng|MarkCompact|Compile|Optimiz|Deopt|Layout|RecalcStyle|UpdateLayoutTree|Paint|Commit|Parse|EvaluateScript|TimerFire|EventDispatch/;
       const X = ev.filter(e => e.ph === 'X' && e.dur > 0 && e.tid === tid && IME.test(e.name));
-      sled = { v: zs.map(() => ({})), med: zs.map(() => ({})) };
+      sled = { v: zs.map(() => ({})), med: zs.map(() => ({})), n: zs.length };   // (sled začne nekaj sličic po začetku meritve: oznake so zadnjih n sličic)
       for (const e of X) { let lo = 0, hi = zs.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (zs[m] <= e.ts) { k = m; lo = m + 1; } else hi = m - 1; } if (k < 0) continue; const o = e.ts < ze[k] ? sled.v[k] : sled.med[k]; o[e.name] = (o[e.name] || 0) + e.dur / 1000; }
     }
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -102,6 +103,7 @@ async function ena(browser, base, rivals) {
     if (R.lo.length) console.log('   prilagodljiva ločljivost [sličica, merilo, ms]: ' + JSON.stringify(R.lo) + '; čas JS v teh sličicah: ' + R.lo.map(l => r1((f[l[0]] || {}).js || 0)).join(', '));
     if (sled) {
       const med = q(f.map(c => c.js), 0.5), dolge = f.map((c, i) => i).filter(i => f[i].js > Math.max(2 * med, 40)), vs = (ix, kje) => { const m = {}; for (const i of ix) for (const k in sled[kje][i] || {}) m[k] = (m[k] || 0) + sled[kje][i][k]; return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => k + ' ' + r2(v / Math.max(1, ix.length))).join(', '); };
+      { const d = f.length - sled.n, pad = (A) => Array.from({ length: Math.max(0, d) }, () => ({})).concat(A); sled.v = pad(sled.v); sled.med = pad(sled.med); }
       console.log(`   sled, vse sličice (ms na sličico): v sličici: ${vs(f.map((c, i) => i), 'v')}\n      med sličicami: ${vs(f.map((c, i) => i), 'med')}`);
       console.log(`   sled, dolge sličice (${dolge.length}, nad ${r1(Math.max(2 * med, 40))} ms; ms na dolgo sličico): ${vs(dolge, 'v')}`);
       for (const i of dolge.slice(0, 40)) console.log(`      sličica ${i} (${r1(f[i].v / 1000 - f[0].v / 1000)} s): JS ${r1(f[i].js)} = fizika ${r1(f[i].s)} (${f[i].n}) + risanje ${r1(f[i].r)} + ostalo ${r1(f[i].js - f[i].s - f[i].r)}; ${Object.entries(sled.v[i]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + r1(v)).join(', ')}`);
