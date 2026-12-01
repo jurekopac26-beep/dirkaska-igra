@@ -5077,12 +5077,22 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // puts it where it fits on the usual ones; on its side further left of it, upright lower under it (the driving school's: as css has it)
   // (the block's size is not read each frame: with the clock's text just written that makes the browser lay the page out in the middle of
   // the frame, ~1 ms of a phone's 16.7 (30. 11.); a ResizeObserver counts its changes instead, timesRev; without one: read as before)
-  let noteAt0 = '', timesRev = 0, timesRO = null;
+  // (1. 12., O-1-10: the running clock's width flips by 0.1 px with its digits, 101.38 and 101.48 px, tabular figures or not; the observer
+  // saw the block change in 82 frames of 109 and the sign was placed again in each, 3 to 7 ms of layout on the phone's measure. Counted
+  // now only from a whole pixel on, against the size it was last placed by; the co-driver's caption, placeCap, by the same two counts)
+  let noteAt0 = '', timesRev = 0, timesRO = null, timesW = -9, timesH = -9, noteRev = 0;
+  function timesWatch(B) {
+    if (timesRO || !window.ResizeObserver) return;
+    timesRO = new ResizeObserver((es) => {
+      const e = es[es.length - 1], bs = e.borderBoxSize, s = bs && (bs[0] || bs), w = s ? s.inlineSize : e.contentRect.width, h = s ? s.blockSize : e.contentRect.height;
+      if (Math.abs(w - timesW) >= 1 || Math.abs(h - timesH) >= 1) { timesW = w; timesH = h; timesRev++; }
+    });
+    timesRO.observe(B, { box: 'border-box' });
+  }
   function placeNote(el) {
-    const B = $('h-times'), hc = $('hud').className;
-    if (!timesRO && window.ResizeObserver) { timesRO = new ResizeObserver(() => { timesRev++; }); timesRO.observe(B, { box: 'border-box' }); }
+    const B = $('h-times'), hc = $('hud').className; timesWatch(B);
     const k = innerWidth + 'x' + innerHeight + '|' + hc + '|' + (timesRO ? timesRev : B.offsetWidth + 'x' + B.offsetHeight);   // (again only when the block or the screen changes)
-    if (k === noteAt0) return; noteAt0 = k;
+    if (k === noteAt0) return; noteAt0 = k; noteRev++;
     el.style.right = el.style.top = '';
     const T = /\bschool\b/.test(hc) ? null : timesBox(); if (!T) return;
     const O = el.offsetParent ? el.offsetParent.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth }, x0 = O.left + el.offsetLeft, y0 = O.top + el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;   // (its box without the show's scale)
@@ -5352,7 +5362,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   let capAt0 = '';
   function placeCap() {
     const el = $('h-codrv'), B = $('h-times'), N = $('h-note'), land = innerWidth > innerHeight;
-    const k = innerWidth + 'x' + innerHeight + '|' + $('hud').className + '|' + B.offsetWidth + 'x' + B.offsetHeight + '|' + N.offsetLeft + ',' + N.offsetTop + '|' + N.offsetHeight;
+    timesWatch(B);   // (the sign's box moves only with the screen, the HUD's class and placeNote: noteRev)
+    const k = innerWidth + 'x' + innerHeight + '|' + $('hud').className + '|' + (timesRO ? timesRev + '|' + noteRev : B.offsetWidth + 'x' + B.offsetHeight + '|' + N.offsetLeft + ',' + N.offsetTop + '|' + N.offsetHeight);
     if (k === capAt0 || !el.offsetParent) return; capAt0 = k;
     const O = el.offsetParent.getBoundingClientRect(), nb = N.offsetTop + N.offsetHeight;
     let y = nb + 6;
