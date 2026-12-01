@@ -2407,7 +2407,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e573f8a67b227b0917bcc4ce"
+  "digest": "37bb619de3eb5f11e3425469"
  },
  "killar/cs/rain": {
   "finished": 13,
@@ -2417,7 +2417,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ae92a33a9f89f422fd658947"
+  "digest": "581f20c9d46a133df12d174e"
  },
  "killar/cs/formula": {
   "finished": 13,
@@ -2427,7 +2427,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "08787dc796f6a5de2eac6bf0"
+  "digest": "ec4ac76d0ca90a80a21ba405"
  },
  "killar/cs/lm": {
   "finished": 13,
@@ -2437,7 +2437,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cda2967105129645c973d5eb"
+  "digest": "6ffb1cb609d50ca54ef3de27"
  },
  "killar/cs/car": {
   "finished": 13,
@@ -2447,7 +2447,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a5026c0e2d7e5e3cfc532f9b"
+  "digest": "13691c722f75b82be1e94f23"
  },
  "luanda/cs": {
   "finished": 13,
