@@ -1,7 +1,7 @@
 // tools/prekrivanje.mjs: open PRs that change the same track or the same file, and the owner's account
 // (docs/odlocitve.md, »Brez dvojnega dela«, point 3). Offline: the pure helpers and the CLI on a fixture (--json), no network.
-// The account (Lastnik line, Predaja with an arrow only, the Claude-Session prefix, a learned prefix, a -bt branch, one account
-// in the text), the hot files, the wide PRs, the groups of different accounts, --proga / --datoteka / --pr and the exit codes.
+// The account (Lastnik line, Predaja with an arrow only, Prevzem, the Claude-Session prefix, a learned prefix, a -bt branch, the last session link in the body,
+// one account in the text), the hot files, the wide PRs, the groups of different accounts, --proga / --datoteka / --pr and the exit codes.
 'use strict';
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
@@ -36,6 +36,13 @@ const tool = (...a) => spawnSync(process.execPath, [TOOL, ...a], { cwd: dir, enc
     assert.strictEqual(M.lastnikIzOpisa('Predaja: seja A → seja B\nLastnik: jure.kopac26, od 2. 2.').racun, 'jure.kopac26');   // a session handoff is not an account handoff
     assert.strictEqual(M.sejaIzSporocila('x\n\nClaude-Session: https://claude.ai/code/session_01UuPU9abc\n'), 'session_01UuPU9abc');
     assert.strictEqual(M.sejaIzSporocila('brez'), null);
+    // Prevzem: račun (the coordination's takeover line); the last Predaja or Prevzem wins
+    assert.deepStrictEqual(M.lastnikIzOpisa('Lastnik: croatiadata, od 25. 11.\n**Prevzem**: biketraveler (O-28-49)'), { racun: 'biketraveler', vir: 'predaja' });
+    assert.strictEqual(M.lastnikIzOpisa('Lastnik: croatiadata\nPrevzem: biketraveler (O-28-42)\nPrevzem: croatiadata (O-1-6)').racun, 'croatiadata');
+    assert.strictEqual(M.sejaIzOpisa('a https://claude.ai/code/session_01WbgGzx\nb https://claude.ai/code/session_01BFNqNy'), 'session_01BFNqNy');
+    assert.strictEqual(M.sejaIzOpisa('brez'), null);
+    // no Lastnik, no Claude-Session: the last session link in the body before one account named in the text
+    assert.deepStrictEqual((({ racun, vir }) => [racun, vir])(M.dolociRacune([{ number: 9, title: 'X (jure.kopac26)', branch: 'x', body: 'Odločil Matej (jure.kopac26).\nhttps://claude.ai/code/session_01BFNqNzzz', files: [], session: null }])[0]), ['croatiadata', 'opis']);
 
     const prs = [
       { number: 1, title: 'Kildare boksi', branch: 'a', body: 'Lastnik: croatiadata, od 25. 11. 2026', files: ['js/tracks/kildare.js', 'js/core.js', 'tools/x.mjs'], session: 'session_01BFNqNaaa' },

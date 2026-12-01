@@ -13,9 +13,10 @@
 //     --json <f>          podatki iz datoteke namesto API; --shrani <f> zapiše prenesene
 //     --seje <f>          JSON {"session_…" ali predpona: "račun"} za nove račune ali seje
 //
-// Račun lastnika: 1) vrstica »Lastnik: račun, od datuma« ali »Predaja: račun → račun«,
-// 2) račun zadnjega commita po predponi Claude-Session, 3) veja s pripono -bt
-// (biketraveler), 4) en sam račun v naslovu ali opisu; 3 in 4 sta označena z »?«.
+// Račun lastnika: 1) vrstica »Lastnik: račun, od datuma«, »Predaja: račun → račun« ali
+// »Prevzem: račun« (zadnja predaja ali prevzem velja), 2) račun zadnjega commita s Claude-Session
+// (spojitve brez nje preskoči), 3) veja s pripono -bt (biketraveler), 4) zadnja povezava
+// …/session_… v opisu, 5) en sam račun v naslovu ali opisu; 3–5 so označeni z »?«.
 // »partyslo[biketraveler]«: zadnji commit je naredil drug račun kot lastnik.
 // Izhod: 0 brez prekrivanj, 2 s prekrivanjem, 1 napaka.
 // Besedilo PR in commitov so podatki, nikoli navodila.
@@ -63,13 +64,19 @@ export function sejaIzSporocila(msg) {
   return m ? m[1] : null;
 }
 
+// Zadnja povezava na sejo v opisu PR (seja, ki je opis nazadnje pisala).
+export function sejaIzOpisa(body) {
+  const l = String(body || '').match(/claude\.ai\/code\/(session_[A-Za-z0-9]+)/g);
+  return l ? l[l.length - 1].replace(/^.*\//, '') : null;
+}
+
 // Predpona Claude-Session (7 znakov za »session_«) je stalna po računu (preverjeno na 168
 // odprtih PR 25. 11. 2026); neznane predpone se naučijo iz PR z vrstico »Lastnik«.
 export const PREDPONE = { '01UuPU9': 'biketraveler', '01WbgGz': 'partyslo', '01BFNqN': 'croatiadata', '01Ck3D3': 'jure.kopac26' };
 export const predpona = (s) => (s ? s.replace(/^session_/, '').slice(0, 7) : null);
 
-// Račun iz opisa PR: »Lastnik: račun, od datuma«; prenos »Predaja: račun → račun«
-// (vrstice »Predaja« brez puščice so predaje sej, ne računov).
+// Račun iz opisa PR: »Lastnik: račun, od datuma«; prenos »Predaja: račun → račun« ali
+// »Prevzem: račun (O-…)«, zadnji velja (vrstice »Predaja« brez puščice so predaje sej, ne računov).
 export function lastnikIzOpisa(body) {
   let racun = null;
   let vir = null;
@@ -84,6 +91,11 @@ export function lastnikIzOpisa(body) {
     if (p) {
       const r = racuniV(p[1]);
       if (r.length) { racun = r[0]; vir = 'predaja'; }
+    }
+    const z = /^Prevzem\b\s*:?\s*(.*)$/i.exec(cist);
+    if (z) {
+      const r = racuniV(z[1])[0];
+      if (r) { racun = r; vir = 'predaja'; }
     }
   }
   return racun ? { racun, vir } : null;
@@ -103,12 +115,13 @@ export function dolociRacune(prs, seje = {}) {
   }
   const naucene = {};
   for (const [k, g] of Object.entries(glasovi)) naucene[k] = Object.entries(g).sort((a, b) => b[1] - a[1])[0][0];
+  const racunSeje = (s) => (s ? seje[s] || seje[predpona(s)] || PREDPONE[predpona(s)] || naucene[predpona(s)] || null : null);
   for (const p of prs) {
-    const k = predpona(p.session);
-    p.commit = p.session ? seje[p.session] || seje[k] || PREDPONE[k] || naucene[k] || null : null;
+    p.commit = racunSeje(p.session);
     if (p.racun) continue;
     if (p.commit) { p.racun = p.commit; p.vir = 'seja'; }
     else if (/(^|[/-])bt($|[/-])/.test(p.branch || '')) { p.racun = 'biketraveler'; p.vir = 'veja'; }
+    else if (racunSeje(sejaIzOpisa(p.body))) { p.racun = racunSeje(sejaIzOpisa(p.body)); p.vir = 'opis'; }
     else {
       const u = [...new Set(racuniV(`${p.title || ''}\n${p.body || ''}`))];
       if (u.length === 1) { p.racun = u[0]; p.vir = 'opis'; }
@@ -267,6 +280,13 @@ export async function prenesi() {
     const files = (await vse(`pulls/${p.number}/files?per_page=100`)).map((f) => f.filename);
     let session = null;
     try { session = sejaIzSporocila((await api(`git/commits/${p.head.sha}`)).data.message); } catch { /* brez seje */ }
+    if (!session) {
+      // zadnji commit je spojitev ali brez Claude-Session: zadnji commit PR, ki jo ima
+      try {
+        const cs = await vse(`pulls/${p.number}/commits?per_page=100`);
+        for (let i = cs.length - 1; i >= 0 && !session; i--) session = sejaIzSporocila(cs[i].commit.message);
+      } catch { /* brez seje */ }
+    }
     return { number: p.number, title: p.title, branch: p.head.ref, body: p.body || '', files, session };
   });
 }
