@@ -3750,13 +3750,14 @@ const Core = (function () {
   // longest it slides on the slope once it touched it before it is put back on the road (the fall's 1.6 s at most, as ever)
   const FLOOR_R = 0.8, FLOOR_T = 0.5;
   // The damage a knock does (a wall, another car, the traffic, street furniture, a cyclist, a log, a hard landing, the roof on the road
-  // rolling over): the formulas at those places times the vehicle's model.knockK (def.phys.knockK; 1 without one). The Kolibri's 1 / 3.5
-  // (the user's: its typical crash 1 % instead of 3.5 %, every other in proportion). Only the knocks: not the fall down a drop (Race._fall:
+  // rolling over): the formulas at those places times the vehicle's model.knockK (def.phys.knockK; KNOCK_K without one: every vehicle as the
+  // Kolibri, the user's 1. 12.: a typical crash 1 % instead of 3.5 %, every other in proportion; a model's own knockK 1: the formulas as they
+  // are). Only the knocks: not the fall down a drop (Race._fall:
   // a fixed heavy blow, its rule), Core.applyDamage called directly or the run from the police (its cars' own c.dmgK: its balance as it was)
-  const knockK = (c) => c.dmgK ? 1 : c.m.knockK || 1;
-  // the roof's sag (roofDmg 0..1, the renderer's) by the damage: from model.roof0 (def.phys.roof0; 0.4 without one) to 95 %; the Kolibri's from
-  // 0 (the user's: its roof, what the camera behind it sees most, more caved in with every per cent)
-  const roofOf = (c) => { const r0 = c.m.roof0; return r0 == null ? clamp((c.dmg - 0.4) / 0.55, 0, 1) : clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };   // (without one: exactly as it always was, to the last bit)
+  const KNOCK_K = 1 / 3.5, knockK = (c) => c.dmgK ? 1 : c.m.knockK || KNOCK_K;
+  // the roof's sag (roofDmg 0..1, the renderer's) by the damage: from model.roof0 (def.phys.roof0; 0 without one: every vehicle as the
+  // Kolibri, the user's 1. 12.: the roof, what the camera behind the car sees most, more caved in with every per cent) to 95 %
+  const roofOf = (c) => { const r0 = c.m.roof0 || 0; return clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };
   const knock = (c, amt, lx, lz) => applyDamage(c, amt * knockK(c), lx, lz);
   // Damage: overall 0..1 plus zones (0 front, 1 rear, 2 left = -z, 3 right = +z). lx/lz = local impact point
   // (x forward, z to the right); without a point the hit is spread over the whole car (hard landing).
@@ -4715,7 +4716,7 @@ const Core = (function () {
       kx /= kw; kz /= kw; hit = Math.max(hit, h0);
     }
     if (hit > 0) { c.hitWall = Math.max(c.hitWall, hit); c.fxWall = Math.max(c.fxWall || 0, hit); }
-    if (hit > 2.5) {   // 36 km/h into the wall ≈ 21 % (times model.knockK: the Kolibri's 6 %); which face hit follows from the wall direction seen from the car
+    if (hit > 2.5) {   // 36 km/h into the wall ≈ 21 % times knockK: 6 % (every vehicle's, KNOCK_K); which face hit follows from the wall direction seen from the car
       const side = Math.abs(fz) > Math.abs(fx) * 0.9, cx = c.corners[pk][0], cz = c.corners[pk][1];
       knock(c, (hit - 2.5) * 0.028, side ? kx * 0.45 : Math.sign(fx || kx) * Math.abs(kx) * 0.95, side ? Math.sign(fz) * Math.abs(kz) * 0.95 : kz * 0.6);
       puncture(c, cx, cz, hit);

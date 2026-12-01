@@ -7480,11 +7480,11 @@ const Render = (function () {
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); }   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
     for (let k = 0; k < 4; k++) if (c.winOut[k] && !v.winBroken[k]) { if (!XC.glass) { v.winBroken[k] = 1; breakWindow(v, k, c, x, y, z, h); } else if (c.dmg >= 0.92) { v.winBroken[k] = 1; if (v.xt) { (v.xGl || (v.xGl = [0, 0, 0, 0]))[k] = 1; for (const key of [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k]) xtGlass(v, c, key, 1, x, y, z, h, null); } else xBreakWindow(v, k, c, x, y, z, h); } }   // (Razbijanje · nov način: one pane a blow, xGlassHit; a wreck all of them)
     if (v.xt && XC.glass) { for (const sd of 'LR') if (v.kit.dead['mirror' + sd]) xtGlass(v, c, 'D' + sd, 0.75, x, y, z, h, null); xtFlush(v); }   // (the Kolibri: a mirror off, its door window 75 % at least; the panes' pictures due)
-    const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { if (rk) xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); else xRoofAdd(xc.rf, 0, 0, c.roofDmg - xc.rd, 2); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: a landing's rise into the roof field)
+    const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: the roofDmg rise into the roof field, every car's as the Kolibri's (the user's 1. 12.): a share of what is left, kind 3)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
-    else { const RS = rk ? 0.05 : 0.25; while (v.roofStep < 1 / RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * RS - 1e-9) { v.roofStep++; crumpleRoof(v, RS); } }   // (the Kolibri's in 20 steps: its roof a little more caved in with every 5 %)
+    else { while (v.roofStep < 1 / ROOF_RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * ROOF_RS - 1e-9) { v.roofStep++; crumpleRoof(v, ROOF_RS); } }   // (in 20 steps, every car's as the Kolibri's (the user's 1. 12.): the roof a little more caved in with every 5 %)
     if (v.roofStep !== r0 || v.crackDirty) { for (let k = 0; k < 4; k++) if (v.winBroken[k] && v.glassTris[k].length && (v.roofStep !== r0 || v.crackDirty[k])) ownRnd(() => crackDecal(v, k)); v.crackDirty = null; }   // (a broken pane's glass moved since its crack decal was laid (the roof sank, a dent): laid again on it, never hanging in the air)
-    const crushed = v.xOn || v.xtR ? c.roofDmg >= 0.5 : v.roofStep * (rk ? 0.05 : 0.25) >= 0.5 - 1e-9;   // (Razbijanje · nov način, the Kolibri's roof field: roofStep stays 0 there, the core's roofDmg itself (two old steps))
+    const crushed = v.xOn || v.xtR ? c.roofDmg >= 0.5 : v.roofStep * ROOF_RS >= 0.5 - 1e-9;   // (Razbijanje · nov način, the Kolibri's roof field: roofStep stays 0 there, the core's roofDmg itself (two old steps))
     if (crushed || c.lost.lightbar || (v.kit && c.lost[v.kit.E.body.decalPart])) roofGear(v, c, crushed);
     if (v.kit) return;
     // an older model's front wheel off (the wheel rule, paket-p K.3: the core's c.wreck.wl, only the front two): as a kit car's, without the sag
@@ -8778,11 +8778,11 @@ const Render = (function () {
   // a blow (the core's dent: lx, lz in the car's frame, its amount): into the nearest cluster within reach, or a cluster of its own
   function xDent(v, d) {
     const xc = xInit(v), M = v.car.m, u = clamp(d.lx / (M.len * 0.5), -1.2, 1.2), w = clamp(d.lz / (M.wid * 0.5), -1.2, 1.2), top = !!d.top;
-    if (xc.rf) { const xr = XT_MIN.has(M.id) && !d.sc; if (d.amt >= 0.03 || xr) xRoofAdd(xc.rf, u, w, xr ? Math.max(XT_RMIN, d.amt * XT_RKN) : d.amt, top ? 1 : 0, xr ? XT_RMK : 1); if (!XT_MIN.has(M.id)) xc.rd = Math.max(xc.rd, v.car.roofDmg || 0); }   // (every knock into the roof field; xRoofApply after the frame's knocks; the Kolibri's roofDmg rise into it as well, updateParts: its roof sinks with every per cent; its every knock too, XT_RKN times as hard, XT_RMIN at least: a graze's dent never, xtScrape)
+    if (xc.rf && !d.sc) xRoofAdd(xc.rf, u, w, Math.max(XT_RMIN, d.amt * XT_RKN), top ? 1 : 0, XT_RMK);   // (every knock into the roof field, every car's as the Kolibri's (the user's 1. 12.): XT_RKN times as hard, XT_RMIN at least; xRoofApply after the frame's knocks; the roofDmg rise into it as well, updateParts: the roof sinks with every per cent; a graze's dent never, xtScrape)
     if (top) return;   // (a rollover's roof contact: the field's alone, no cluster)
     let K = null, best = 0.5; for (const q of xc.cl) { if (!!q.top !== top) continue; const e = Math.hypot(q.u - u, q.w - w); if (e < best) { best = e; K = q; } }
     if (!K && xc.cl.length >= 14) { best = Infinity; for (const q of xc.cl) { if (!!q.top !== top) continue; const e = Math.hypot(q.u - u, q.w - w); if (e < best) { best = e; K = q; } } }
-    const old = K ? Object.assign({}, K) : null, am = XT_MIN.has(M.id) && !K ? Math.max(d.amt, XT_DENT) : d.amt;   // (the Kolibri: a blow on a new place a dent you see, XT_DENT at least; again there as hard as it was)
+    const old = K ? Object.assign({}, K) : null, am = !K ? Math.max(d.amt, XT_DENT) : d.amt;   // (every car as the Kolibri, the user's 1. 12.: a blow on a new place a dent you see, XT_DENT at least; again there as hard as it was)
     if (!K) { K = { u, w, A: 0, top }; xc.cl.push(K); } else { const s = K.A + am; K.u = (K.u * K.A + u * am) / s; K.w = (K.w * K.A + w * am) / s; }
     K.A += am; if (xc.tab && !top) K.rg = Math.max(K.rg || 0, xtPick(v.car.m, d).row.rg || 0);   // (the Kolibri: its bonnet's ridge, the table's)
     xParams(xc, K);
@@ -9812,7 +9812,7 @@ const Render = (function () {
   }
   // a blow on the Kolibri's flank (the core's dent, a side zone, xtZone) scuffs that side as a graze does, unless xtScrape counted that
   // contact already (its side touched within XT_SCR.gapT); XT_DENT: the least a blow on a new place dents its body (xDent; applyDent has its own least)
-  const XT_DENT = 0.02;
+  const XT_DENT = 0.02, ROOF_RS = 0.05;   // (ROOF_RS: the default body's roof step, updateParts)
   // the Kolibri's roof, variant D (the user's: down with every knock and every per cent, and in from the side it was hit on, towards the
   // middle): XT_RKN, XT_RMIN: a knock into its roof field that many times as hard, that much at least, XT_RMK: its least step that share
   // (xRoofAdd's mk); XT_PULL: its sides drawn in by that share of their column's band limit (the others' half of their smooth limit lp),
