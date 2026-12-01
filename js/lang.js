@@ -616,6 +616,7 @@
     'Dirkalnik GT3 z motorjem v sredini, zračnikom na strehi in velikim krilom s stranicama.': 'A mid-engined GT3 racer with a scoop on the roof and a big wing with tall endplates.',
     'Oglat relijski hečbek s petimi vrati za makadam: kratek, okreten, turbo štirivaljnik.': 'A boxy five-door rally hatchback for gravel: short, nimble, a turbo four.',
     'Kompaktna relijska limuzina za makadam: nizek bokser, zajemalka na pokrovu, visoko krilo.': 'A compact rally saloon for gravel: a low boxer, a bonnet scoop, a tall wing.',
+    'Relijska limuzina s konca 90-ih: dolge prestave, mirna v hitrih ovinkih na makadamu.': 'A late-90s rally saloon: long gears, calm through fast gravel corners.',
     /* ---- the menu (js/menu.js is in English only): its settings in the page ---- */
     'Uvod pred dirko (globus in helikopter)': 'Race intro (globe and helicopter)', 'Polni': 'Full', 'Kratki': 'Short', 'Glasba v uvodu': 'Music in the intro',
     /* ---- the garage (garaza.html, js/garage.js) ---- */
