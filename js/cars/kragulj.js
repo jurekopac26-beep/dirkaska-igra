@@ -40,24 +40,24 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       maska: { x: 2.073, y0: 0.69, lean: 0.35, yc: 0.75, w: 0.72, h: 0.034 },
       zmigavci: { front: { x: 2.089, y: 0.635, z: 0.59, w: 0.14, h: 0.022, part: 'body' }, side: { x: 1.62, y: 0.70, z: 0.874, host: 'body' },
         rear: { x: -2.1435, y: 0.93, z: 0.62, part: 'body' }, mirror: { x: 0.7405, y: 0.972, z: 0.93, w: 0.11, parts: ['mirrorL', 'mirrorR'] } },
-      relijske_luci: { bumper: [2.15, 0.42, 0.42], nose: [2.08, 0.66], intake: [2.155, 0.36, 0.9, 0.1], roof: [0.15, 0.62], pod: [2.12, 0.6, 0.84, 0.7], part: 'bumperF' },
+      relijske_luci: { bumper: [2.15, 0.42, 0.42], nose: [2.08, 0.66], intake: [2.155, 0.36, 0.9, 0.1], roof: [0.15, 0.62], pod: [2.12, 0.58, 0.84, 0.7], part: 'bumperF' },
       zadnje_luci: { x: -2.126, zc: 0.585, yc: 0.88, w: 0.41, h: 0.15, hosts: ['tailL', 'tailR'], bar: { x: -2.1445, y: 0.89, w: 0.28, part: 'trunk' } },
-      auspuh: { x: -2.22, y: 0.3, z: -0.48, r: 0.045, len: 0.22, part: 'body' },
+      auspuh: { x: -2.17, y: 0.3, z: -0.48, r: 0.045, len: 0.22, part: 'body' },
       prtljaznik: { x: [-2.14, -1.63], w: 0.72, part: 'trunk', garnish: [-2.1445, 0.89, 0.56, 0.05] },
       vlecne_kljuke: { f: [2.152, 0.48, 0.62], r: [-2.202, 0.38, -0.45] },
-      antena: { x: -0.85, z: 0, fin: [-0.98, 0], front: [0.1, 0.45] },
+      antena: { x: -0.85, z: 0, fin: [-0.98, 0], front: [0.1, 0.45], whip: -0.4 },
       zaluzije: { x0: -1.63, y0: 1.035, x1: -1.05, y1: 1.36, w: 0.64 },
-      lovilci_blata: { x: [0.74, -1.79], z: [0.62, 0.86], y: [0.36, 0.10], sill: [-0.955, 0.785, 0.23, 0.865], part: 'body', parts: ['body', 'body', 'flapL', 'flapR'] },
+      lovilci_blata: { x: [0.74, -1.79], z: [0.62, 0.86], y: [0.36, 0.10], sill: [-0.88, 0.75, 0.24, 0.865], part: 'body', parts: ['body', 'body', 'flapL', 'flapR'] },
       streha: { x0: -1.05, x1: 0.20, xf: 0.16, xr: -0.95 }, stresna_zajemalka: { x: 0.12, z: 0, back: -1.0, part: 'scoop' },
       ogledala: { x: 0.69, y: 1.0, z: 0.93, w: 0.11, h: 0.085, d: 0.14, fwd: 0.08, up: 0.02, sail: [[0.82, 0], [0.55, 0], [0.6, 0.22], [0.78, 0.12]] },
       vrata: { x: [-0.28, 0.765], y: [0.36, 0.935], handle: [-0.17, 0.87, 0.868, 0.13, 0.026], win: [[-0.22, 0.07], [0.62, 0.07], [0.20, 0.9], [-0.22, 0.9]], frame: [-0.28, -0.22, 0.9, 0.975], netIn: -0.009 },
       zavore: { s: 1.2 }, matice: { k: 5, r: 0.2 },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.42, 0.58] },
-      nalepke: { side: [[-0.26, 0.6], [0.8, 1.5], [-1.9, -0.32]], y: [0.6, 0.9], hood: { x: [1.06, 1.9], z: [0.42, 0.62] }, roof: { x: [-1.0, -0.36] } },
+      nalepke: { side: [[-0.26, 0.6], [0.88, 1.40], [-1.6, -0.32]], y: [0.6, 0.9], hood: { x: [1.06, 1.9], z: [0.42, 0.62] }, roof: { x: [-1.0, -0.36] } },
       soncni_pas: { x: [0.20, 0.34] }, zamasek: { x: -1.5, y: 0.86, z: 0.863, r: 0.045 },
       celjusti: { r: [0.085, 0.165], a: [70, 125] },
-      filter_zraka: { x: 1.35, y: 0.55, z: -0.42 }, akumulator: { x: 1.1, y: 0.45, z: 0.52 }, turbo: { x: 1.75, y: 0.45, z: 0.2 }, cip: { x: 1.0, y: 0.72, z: 0.15 },
+      filter_zraka: { x: 1.35, y: 0.55, z: -0.42 }, akumulator: { x: 1.1, y: 0.45, z: 0.52 }, turbo: { x: 1.75, y: 0.45, z: 0.2 }, cip: { x: 0.922, y: 0.72, z: 0.15 },
       vzmeti: { in: 0.15, top: 0.75 }, amortizerji: { in: 0.15, top: 0.75 }, stabilizatorji: { in: 0.15, floor: 0.26 }, dim_gum: {},
     },
     look: {
@@ -180,7 +180,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('trunk', () => { K.deli('prtljaznik', () => K.rect(-2.1445, 0.89, 0, 0.56, 0.05, D, { dir: '-x' })); K.deli('zaluzije', () => {}); });
         if (K.hi) K.box(-2.1487, 0.645, 0, 0.006, 0.11, 0.32, 0, WH, null, true, { part: 'plate' }); else K.rect(-2.149, 0.70, 0, 0.32, 0.11, WH, { dir: '-x', part: 'plate' });
         K.part('bumperR', () => { for (const sd of [-1, 1]) K.rect(-2.2025, 0.47, sd * 0.6, 0.14, 0.035, RED, { dir: '-x' }); });
-        K.deli('auspuh', () => K.exhaust(-2.22, 0.3, 0.48, 0.045, 0.22, { n: K.hi ? 8 : 6, part: 'body' }));
+        K.deli('auspuh', () => K.exhaust(-2.17, 0.3, 0.48, 0.045, 0.22, { n: K.hi ? 8 : 6, part: 'body' }));
         K.deli('vlecne_kljuke', () => {});
         K.part('aerial', () => K.deli('antena', () => { const y0 = L.topY(-0.85, 0);
           K.box(-0.85, y0 - 0.004, 0, 0.05, 0.02, 0.024, 0, B, null, true);
