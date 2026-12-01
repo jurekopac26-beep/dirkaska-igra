@@ -107,9 +107,9 @@ Koordinacija nato zažene svežo sejo z istim modelom in naporom na isti veji.
 |---|---|---|
 | DIHUR 90 | narejen, v zbirni veji (commit 58bd6dc); 2. seja session_01BFNqNKd8XTGu67Te8Dd8yB, 1.: session_01BFNqNHNAoRCfHD6LnBZeJb | `reli-avti/dihur` |
 | KRAGULJ 98 | session_01BFNqNJxbn45QuL82ZAaQqN (1. seja, spet teče od 1. 12.) | `reli-avti/kragulj` |
-| JAZBEC 02 | session_01BFNqNLHAWUwbbUiaZNQDN1 (1. seja, spet teče od 1. 12.) | `reli-avti/jazbec` |
+| JAZBEC 02 | narejen, v zbirni veji (commit 0e7c457); 1. seja session_01BFNqNLHAWUwbbUiaZNQDN1 | `reli-avti/jazbec` |
 
-Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden so kaj potisnile. DIHURJA je naredila 2. seja s predajo (od 23.16), končan je bil 1. 12. ob 14.48 in je spojen v zbirno vejo. Prvi seji KRAGULJA in JAZBECA je uporabnik 1. 12. spet zagnal; nadaljujeta svoje delo, zato novih sej zanju ni.
+Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden so kaj potisnile. DIHURJA je naredila 2. seja s predajo (od 23.16), končan je bil 1. 12. ob 14.48 in je spojen v zbirno vejo. Prvi seji KRAGULJA in JAZBECA je uporabnik 1. 12. spet zagnal, zato novih sej zanju ni. JAZBEC je bil končan 1. 12. ob 16.29 in je spojen v zbirno vejo; KRAGULJ je še v delu.
 
 ## Stanje
 
