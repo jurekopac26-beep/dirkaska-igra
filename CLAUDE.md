@@ -9,6 +9,7 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 - Iz države **ena** nova proga (`docs/proge-po-drzavah.md`, tudi odprti PR); sever: zima, finska Koli.
 - Nova proga: 1–5 km, ovinkasta, zanimivosti do 60 m, seznam potrdi uporabnik; **izletna cona** do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjemi: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz). Padec čez rob samo Killarney.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.).
+- Avti: novih ne začenjamo; dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15).
 - Cilj 1.0: **obstoječe proge, posodobljene** (prej 70 prog), **50 avtov**; do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
 
 ## Grafika

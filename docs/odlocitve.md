@@ -231,6 +231,7 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Nova proga: 1–5 km, ovinkasta, zanimivosti do 60 m ob cesti, seznam potrdi uporabnik; **izletna cona**: ograja, zid, hiše ali prepad do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjema mestne proge in 4 proge s prepadom, 13. 11.: Kali Gandaki, Musandam, Limalimo, Darvaz, z ograjo na strani prepada). Padec čez rob samo na Killarju.
 - **Nove proge se ne začenjajo več** (O-1-14, Matej, 1. 12. 2026, komentarji na #1160–#1163): začete dokončamo, zdaj posodabljamo obstoječe proge (vsaka svoja raziskava in značaj, po virih); `dodelava/*` zberi na eno stran Odločitve s sliko prej/potem (en »ok«), nato na `main` po eno. Dokončane PR novih prog združuje seja Združevanje po eno.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) sta ustavljeni (O-1-14, 1. 12. 2026; prej PR verige na `main` brez vprašanja ob zelenih testih). OSM prek `api.openstreetmap.org/api/0.6/map?bbox=…`.
+- **Avti** (O-1-15, Matej, 1. 12. 2026): novih avtov ne začenjamo; dokončamo začete (#1302), nato samo izboljšave obstoječih.
 - Cilj 1.0: **obstoječe proge, posodobljene** (O-1-14, 1. 12. 2026; prej 70 pravih prog), **50 avtov**; do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
 
 ### Grafika
