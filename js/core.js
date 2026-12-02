@@ -1782,7 +1782,12 @@ const Core = (function () {
       out = out || {};
       let bi = -1, bd = 1e18;
       const open = this.open;
-      if (hint >= 0) {
+      if (hint >= 10 && hint < N - 10) {   // (away from the ends of the lap: the 21 samples round the hint with no wrap to work out, the same samples in the same order as below; a very big field asks hundreds of times a frame)
+        for (let i = hint - 10, e = hint + 10; i <= e; i++) {
+          const dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz;
+          if (d < bd) { bd = d; bi = i; }
+        }
+      } else if (hint >= 0) {
         for (let o = -10; o <= 10; o++) {
           const i = open ? hint + o : (hint + o + N) % N;
           if (open && (i < 0 || i >= N)) continue;
@@ -3029,6 +3034,52 @@ const Core = (function () {
   const _wpos = [[0, 0], [0, 0], [0, 0], [0, 0]], _elv = { y: 0, grade: 0, curv: 0 }, _elv2 = { y: 0, grade: 0, curv: 0 };   // (Car.stepCS's scratch: the wheels' places, the road's height; _elv2 def.barrier's over the run-off)
   class Car {
     constructor(model, opts) {
+      // One hidden class for every car (29. 11., docs/zatikanje-start.md). Every key a car gets only sometimes or only later (below here by a
+      // condition; by the race, the rivals' driving, the pits, the parts, the look, the replay, the game's and the fun modes' own) is declared
+      // here first, in one fixed order, and left undefined: `=== undefined`, `== null` and the falsy tests read as before, the golden references
+      // are the same to the bit; only `in` and Object.keys see the keys. Without it the cars of one field ended in several hidden classes
+      // (the keys added in different orders, some on some cars only), the engine's property caches of the physics and the rivals' driving
+      // went megamorphic and the code was thrown out of its optimised form again and again: a step of a 101-car field cost about twice
+      // as much (node, Spa: 0.79 -> 0.38 ms with the far rivals at the lower rate, 1.39 -> 0.65 ms at the full rate; one car alone the same).
+      // A new key set on a car anywhere (here, game.js, render.js, a fun mode): add it to this list. Never `delete` a car's key (that drops
+      // the car to a dictionary): set it to undefined. tests/oblika-avta.test.js and tests/browser/quick.test.mjs hold the cars to one order of keys.
+      // Each key is written as a small integer first and as undefined right after (the loop under the list; the car has no other key yet), and
+      // so are the keys of the last line: those the lines below start as null or undefined and that hold a number later. A key that has held
+      // nothing but null, undefined or an object is a field of objects only to the browser's engine; a number worked out in optimised code and
+      // stored into such a field is checked on the way, a whole one (csKs is exactly 0 for most cars in most steps) fails the check, the code
+      // is thrown away and built again the same, over and over: Chromium did that to stepCS at `this.csKs += …` 76 times in two races and
+      // never got it to its top tier (22–31 -> 9–10 µs a car's step in the browser once fixed; node, which lacks that tier, never showed it).
+      // After an integer and then undefined the field takes any value and nothing is checked. A key that ever holds a number: a number first.
+      this.aeroK0 = this.aiGap = this.aiHold = this.aiThreat = this.alD = this.alSq = this.alU = this.bankSl = this.bnx = this.bnz = this.boxD = 0;
+      this.busted = this.chr = this.ck = this.ctl = this.dLower = this.dTint = this.dTy = this.deli = this.digitalSteer = this.dirt0 = this.dmgK = this.drs = 0;
+      this.drsA = this.drsEv = this.fall = this.falls = this.fenceN = this.fenceT = this.fl = this.flat = this.flt = this.flyA = this.flyG0 = this.flyP = 0;
+      this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
+      this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = this.man = 0;
+      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = 0;
+      this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
+      this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
+      this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
+      this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
+      this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
+      this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
+      this.cSr = this.color = this.csKs = this.vAngP = 0;
+      for (const k of Object.keys(this)) this[k] = undefined;
+      // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
+      // field to the engine, and the first fraction stored into it re-makes the car's hidden class from that key to the last: every car moves
+      // to the new class and the optimised code that knew the old one is thrown away and built again. In the first race after the page
+      // loaded that happened 77 times, field by field (the pose as the grid is set, the speeds at the first step, cSx at the first touch),
+      // and an early key re-made under a car still being built sent the later ones round once more. Written with a non-integer first, the
+      // field is a number field from the first car on and nothing is re-made. NaN, so that a key the lines below failed to set would show at
+      // once (tests/oblika-avta.test.js); every one of them is set to its real first value below, as before. A new key that holds fractions:
+      // add it here; one that counts or flags (id, gear, lap, cp ...) stays an integer field and is not listed.
+      this.aeroK = this.aiOff = this.aiOffT = this.airT = this.aiT = this.axF = this.beta = this.brakeG = this.contactX = this.contactZ = NaN;
+      this.csAn = this.csAT = this.csB = this.csBx = this.csCo = this.csK = this.csKc = this.csLp = this.csLt = this.csS = this.csThrP = this.csWcap = NaN;
+      this.csWd = this.cSx = this.cSz = this.curvNow = this.delta = this.dist = this.dmg = this.drift = this.finishTime = this.fxCar = this.fxWall = NaN;
+      this.gradeNow = this.h = this.hitCar = this.hitDebris = this.hitWall = this.I = this.impactVY = this.inBrk = this.inSteer = this.inThr = NaN;
+      this.landT = this.laneBias = this.lapStart = this.ph = this.pitDur = this.pitT = this.px = this.py = this.pz = this.rad = this.revHold = NaN;
+      this.roadY = this.roofDmg = this.rpm = this.shiftT = this.skill = this.slipF = this.slipR = this.spin = this.sPrev = this.steer = this.stuckT = NaN;
+      this.tracG = this.tw = this.upgGrip = this.vl = this.vt = this.vx = this.vy = this.vz = this.w = this.wallX = this.wallZ = this.wet = NaN;
+      this.wPath = this.wrongT = this.x = this.xgl = this.xglT = this.y = this.z = NaN;
       // upgrades: the car drives a CLONE of the model (MODELS / ARC entries are shared by every car and the menus: never mutate them)
       const U = opts.upg ? upgMods(opts.upg) : null;
       if (U) {
@@ -3139,7 +3190,7 @@ const Core = (function () {
       const s = Math.min(1, r.t / r.T); this.y = this.roadY + r.H * 4 * s * (1 - s); this.vy = 0;
       const k = Math.floor(s * r.turns + 0.5);
       if (k > r.k) { r.k = k; if (this.dmgMode && !this.pitG) { this.dents.push({ lx: (((k * 7 + this.id * 3) % 5) / 4 - 0.5) * this.m.len * 0.5, lz: -r.dir * this.m.wid * 0.2, amt: 0.1, top: 1 }); this.roofDmg = Math.min(1, this.roofDmg + 0.3); const d0 = this.dmg; this.dmg = Math.max(this.dmg, Math.min(0.97, this.dmg + 0.04 * knockK(this))); if (this.wreck) wheelRule(this, d0, 0); } }   // (the wheel rule: its 80 % mark only, the knock that rolled it was a hit already)   // (never lowers a wreck's)
-      if (r.t >= r.T) { delete this.rl; this.y = this.roadY; this.vx *= 0.8; this.vz *= 0.8; this.w = 0; }
+      if (r.t >= r.T) { this.rl = undefined; this.y = this.roadY; this.vx *= 0.8; this.vz *= 0.8; this.w = 0; }
     }
     stepCS(dt, trk) {
       const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = CSK;
@@ -4402,6 +4453,9 @@ const Core = (function () {
     F.pw = (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0); F.pk = 0; F.ev = 'puncture';   // (the wheel: 0 front left, 1 front right, 2 rear left, 3 rear right)
   }
 
+  // KTCH: set by a knock when the bodies of its two cars overlap (kCollide: their boxes; the old knock below: their circles). Race._step
+  // reads it for each pair of a very big field: two cars that touch are worked out at the full rate for LOD.tc steps (LOD, Race._lodPlan)
+  let KTCH = 0;
   // the old knock (Trki med avti: Stara; and in the pit lane): the cars as three circles each, the classic's bounce CSK.carE and its turn as an
   // attitude kick (CSK.tapT), the new physics' NVK.carE, carMu, carYaw; as it was before the versions
   function carCollide(a, b) {
@@ -4430,6 +4484,7 @@ const Core = (function () {
       if (b.net) { a.x += nx; a.z += nz; } else if (!a.net) { a.x += nx * ia / tot; a.z += nz * ia / tot; }
       if (a.net) { b.x -= nx; b.z -= nz; } else if (!b.net) { b.x -= nx * ib / tot; b.z -= nz * ib / tot; }
       return 0; }
+    KTCH = 1;   // (the circles overlap: a very big field's LOD, as in kCollide)
     const ma = a.m.mass, mb = b.m.mass, ia = 1 / ma, ib = 1 / mb;
     // separate. A friend's car in an online race (net) is not moved here (its own phone moves it): the local car takes the
     // whole separation and, below, only its own share of the impulse (the friend's phone gives the friend's car its share)
@@ -4487,7 +4542,7 @@ const Core = (function () {
     if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
     const fa = a.isPlayer && !b.isPlayer ? K.pm : 1, fb = b.isPlayer && !a.isPlayer ? K.pm : 1;
     const ma = (a.m.mass + (a.fuelKg || 0)) * fa, mb = (b.m.mass + (b.fuelKg || 0)) * fb, Ia = a.I * ma / a.m.mass, Ib = b.I * mb / b.m.mass, ia = 1 / ma, ib = 1 / mb, tot = ia + ib;
-    if (!obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid)) return 0;   // (the whole boxes apart: so are the round ones, which lie inside them; a rival in a train 0.4 m behind is right at the reach above, the corners' search below each step for nothing)
+    if (!obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid)) return 0;   KTCH = 1;   // (the whole boxes apart: so are the round ones, which lie inside them; a rival in a train 0.4 m behind is right at the reach above, the corners' search below each step for nothing)
     const o = rboxHit(a, b);
     if (!o) {   // (the round corners apart, the cars' bodies, as drawn, still into each other at a corner: only pushed apart, softly; no knock)
       const q = obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid), c = q ? (q.pen - RB_SLOP) * RB_PUSH : 0; if (c <= 0) return 0;
@@ -4742,16 +4797,33 @@ const Core = (function () {
   // a very big field (more than LOD.min cars, with the player, not online): an AI car away from the player is worked out at a lower rate, its AI,
   // physics, walls, tow, debris and progress every k-th step over the time since its last one (Race._lodPlan): at the full rate within LOD.a m
   // ahead of the player or LOD.b m behind it along the race or LOD.r m of it in the world, every LOD.k-th step (30 Hz) up to LOD.r2 m, every
-  // LOD.k2-th (15 Hz) beyond. A car between its steps is touched where it would be by now (Race._lodPair: on along its speed since its last
+  // LOD.k2-th beyond (30 Hz too: with 15 Hz there, k2 8, Spa's 101 cars from the grid with the player 50th jammed in the first corner in 6
+  // races of 20, a yellow, the safety car, the field in reverse behind it; at 30 Hz in 1 of 20, as with LOD off: tests/lod.test.js, 8).
+  // A car between its steps is touched where it would be by now (Race._lodPair: on along its speed since its last
   // step), so none drives into where another was a few steps ago; the turns spread by the grid slot, so each step has about the same work.
   // Alone, the cs physics and the AI drive a lap 0.2-0.3 % slower at 30 Hz, about 0.7 % at 15 Hz (Nürburg); lap, sector and finish times
   // are taken where the line was crossed inside the longer step. The safety car on the track: the full rate within LOD.r m of it too.
   // fol: in such a field a rival follows a car that many metres bumper to bumper (as TX.aiFol; else RB_FOL with the versions' knock, M.aiGap from
   // middle to middle with the old one: Nürburg, 100 cars, the default knock, with nr below 0.081 -> 0.048 hard knocks a car-minute, as many passes). A car within 1 m of another's
-  // bumper or 0.6 m of its side, more by nrV s of their speed apart, stays at the full rate for nrT steps (Race._pairs, _lodPlan): no touch
-  // on an extrapolated place, and two far cars between their steps do not run through each other (Nürburg, 100 cars: hard knocks far ahead
-  // 0.4-1.2 a car-minute -> 0.04-0.1, as with LOD off; about a third more time a step). off: LOD off for the visit (the quick entry's lod=0)
-  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 8, fol: 1, nrT: 60, nrV: 0.15, off: false };
+  // bumper or 0.6 m of its side, more by nrV s of their speed apart, is marked for nrT steps (nr: Race._pairs, _lodPlan). Away from the
+  // player the marked cars are all worked out on the same steps, every LOD.kn-th (4: 30 Hz), so two of them next to each other step
+  // together: no touch on an extrapolated place, and none runs through another between its steps. Two cars that touch (their bodies
+  // overlap in the knock: KTCH) are worked out at the full rate for tc steps from the next one on (60: half a second after their last
+  // touch), so a touch that lasts, a push, a rub, a jam, is worked out as near the player, with the same knock and the same damage;
+  // only the first step of a touch between two far cars is a longer one. kn 1 (the quick entry's redko=0), tc 0 or the old knock (Trki
+  // med avti: Stara): every marked car at the full rate, as it was till 29. 11. (Nürburg, 100 cars: hard knocks far ahead 0.4-1.2 a
+  // car-minute -> 0.04-0.1, as with LOD off; but in a crowd most of the field is marked: Spa's 101 cars from the grid 60 cars a step,
+  // with kn 4 and tc 60 44. 288 starts each way, the first 40-60 s: the safety car out in 48 and in 48, the field's way from the back of
+  // the grid 93.1 and 95.0 km, from the 50th slot 185.7 and 185.1 km, the damage the same). The marked cars at 30 Hz with the knock and
+  // no full rate for those that touch stalled the crowd in Spa's first corner (the safety car out in 6 starts of 8); a soft touch for
+  // them in place of the knock (pushed apart, no bounce, no damage) left cars standing at the outside of the first hairpin (the safety
+  // car in the first 27 s in 17 starts of 96 against 6 as here and as before, 5 with LOD off; docs/zatikanje-start.md, 29. 11.).
+  // off: LOD off for the visit (the quick entry's lod=0).
+  // fs: with the LOD on the game catches up at most that many steps a frame (4 as in every other race; the quick entry's koraki=4-10
+  // sets it for the visit: js/game.js, frame). fb, fm: past that cap a lone player's frame, in a race of any size, catches up to fm steps
+  // while one more, at the cost of its steps so far, keeps them within fb ms of the real clock (0: the cap alone, as it was till 29. 11.;
+  // the quick entry's proracun=0-40 sets it for the visit)
+  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, off: false };
   // the indices 0..n-1 in I sorted by cmp, ties by the index (what a stable sort of the list gives), by insertion from the order I had the last
   // time: from one step to the next only a few cars change places (Race._byDist, the order)
   function isortIx(I, n, cmp) {
@@ -7998,7 +8070,7 @@ const Core = (function () {
       const pk = T.open && !this.timeTrial;   // (a race up an open road: the cars past the finish pull up in their slots and do not push each other about)
       const pair = (i, j) => { if ((!lv || Math.abs((cars[i].y || 0) - (cars[j].y || 0)) < 3) && !(pk && cars[i].finished && cars[j].finished) && !cars[i].fall && !cars[j].fall && !cars[i].pitG && !cars[j].pitG) carCollide(cars[i], cars[j]); };   // (a car on the pit road: a ghost to every other, Race.pitStep)
       if (cars.length <= BIG_FIELD) { for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) pair(i, j); }
-      else for (const p of this._pairs(ST)) { const i = p >> 10, j = p & 1023; if (ST && !(ST[i] && ST[j])) this._lodPair(i, j, pair, dt); else pair(i, j); }   // (a big field: only the pairs close enough to touch, in the same order; LOD: not two cars both between their steps)
+      else for (const p of this._pairs(ST)) { const i = p >> 10, j = p & 1023; KTCH = 0; if (ST && !(ST[i] && ST[j])) this._lodPair(i, j, pair, dt); else pair(i, j); if (KTCH && LD) { LD.tc[i] = LOD.tc; LD.tc[j] = LOD.tc; } }   // (a big field: only the pairs close enough to touch, in the same order; LOD: not two cars both between their steps; two that touch: the full rate for LOD.tc steps, _lodPlan)
       if (SC) { for (const c of cars) if (!c.net && !c.pitG && (!lv || Math.abs((c.y || 0) - (SC.y || 0)) < 3)) carCollide(SC, c); wallCollide(SC, T, false, null, dt); }
       if (this.pol) this.pol.collide();
       if (T.def.pit && !T.free) for (const c of cars) {   // (free driving, the new map: no pit road, the track's own lies under it) which side of the pit wall the car is on, on the pit road or not (before the walls push it; AI: on the way in for tyres)
@@ -8604,21 +8676,25 @@ const Core = (function () {
     // on the grid, in or for the pits, falling, rolling, in the air, retired or held by the marshals: the full rate. The safety car on the
     // track (driven every step, it touches every car): the full rate within LOD.r m of it as well; the queue further back as any other far car
     // (Nürburg, 100 cars, the safety car out: as many knocks in the queue as at the full rate, at less than half the time). A car close to another
-    // one lately (nr, a count of steps down from LOD.nrT, Race._pairs) as well: a touch is never worked out on where a car would be by now
+    // one lately (nr, a count of steps down from LOD.nrT, Race._pairs): near the player at the full rate as any car there; away from it
+    // every LOD.kn-th step, and all such cars on the same steps (not in turn by the grid slot), so the two of a pair are worked out
+    // together and touch where they are. A car that touched another lately (tc, a count of steps down from LOD.tc, set by Race._step
+    // where the two of a pair overlap in their knock): the full rate, wherever it is. LOD.kn 1, LOD.tc 0 or the old knock (KC null):
+    // every car close to another at the full rate, as it was till 29. 11.
     _lodPlan(dt) {
       const cars = this.cars, P = this.player, n = cars.length;
       if (LOD.off || n <= LOD.min || !P || this.remotes.length || this.timeTrial || this.pol || this.tf) { if (this._lod) this._lod.on = false; return null; }
-      const L = this._lod || (this._lod = { on: false, n: 0, h: dt, st: new Uint8Array(n), dt: new Float64Array(n), owe: new Float64Array(n), ow: new Uint8Array(n), kk: new Uint8Array(n), ex: new Float64Array(n), nr: new Uint8Array(n), pd: new Float64Array(n) });
-      const was = L.on; L.n++; L.on = true; L.h = dt;
+      const L = this._lod || (this._lod = { on: false, n: 0, h: dt, st: new Uint8Array(n), dt: new Float64Array(n), owe: new Float64Array(n), ow: new Uint8Array(n), kk: new Uint8Array(n), ex: new Float64Array(n), nr: new Uint8Array(n), tc: new Uint8Array(n), pd: new Float64Array(n) });
+      const was = L.on, kn = LOD.tc > 0 && KC ? LOD.kn : 1; L.n++; L.on = true; L.h = dt;
       const go = this.state === 'racing', X = this.fl && this.fl.sc && this.fl.sc.car;   // (X: the safety car on the track)
       for (let i = 0; i < n; i++) {
-        const c = cars[i]; let k = 1;
-        if (go && c !== P && !c.net && !c.locked && !c.inPit && !c.pitWant && !c.pitG && !c.pitState && !c.fall && !c.air && !c.rl && !L.nr[i] && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) {
+        const c = cars[i]; let k = 1, cm = false;   // (cm: on the steps common to the cars close to another one)
+        if (go && c !== P && !c.net && !c.locked && !c.inPit && !c.pitWant && !c.pitG && !c.pitState && !c.fall && !c.air && !c.rl && (!L.nr[i] || kn > 1) && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) {
           const g = c.dist - P.dist, dx = c.x - P.x, dz = c.z - P.z, d2 = dx * dx + dz * dz, sx = X ? c.x - X.x : 1e9, sz = X ? c.z - X.z : 0;
-          if ((g > LOD.a || g < -LOD.b) && d2 > LOD.r * LOD.r && sx * sx + sz * sz > LOD.r * LOD.r) k = Math.abs(g) > LOD.r2 && d2 > LOD.r2 * LOD.r2 ? LOD.k2 : LOD.k;
+          if ((g > LOD.a || g < -LOD.b) && d2 > LOD.r * LOD.r && sx * sx + sz * sz > LOD.r * LOD.r) { if (L.tc[i] && kn > 1) k = 1; else if (L.nr[i]) { k = kn; cm = true; } else k = Math.abs(g) > LOD.r2 && d2 > LOD.r2 * LOD.r2 ? LOD.k2 : LOD.k; }
         }
         L.kk[i] = k; L.owe[i] += dt;
-        if (k === 1 || (L.n + c.grid) % k === 0 || L.ow[i] + 1 >= k) { L.st[i] = 1; L.pd[i] = was ? L.dt[i] : 0; L.dt[i] = L.owe[i]; L.owe[i] = 0; L.ow[i] = 0; L.ex[i] = 0; }   // (in turn by its grid slot; never more than k steps apart)
+        if (k === 1 || (cm ? L.n : L.n + c.grid) % k === 0 || L.ow[i] + 1 >= k) { L.st[i] = 1; L.pd[i] = was ? L.dt[i] : 0; L.dt[i] = L.owe[i]; L.owe[i] = 0; L.ow[i] = 0; L.ex[i] = 0; }   // (in turn by its grid slot, the cars close to another one all on the same steps; never more than k steps apart)
         else { L.st[i] = 0; L.ow[i]++; L.ex[i] = L.ow[i] * dt * c.speed; }
       }
       return L;
@@ -8650,9 +8726,10 @@ const Core = (function () {
     // (i < j, indices in this.cars), in the order of the loop over all pairs: a sweep along x
     _pairs(ST) {   // (ST: LOD, who is worked out this step; a car between its steps is touched where it would be by now, _lodPair: its reach so much longer, ex;
       // NR: LOD, the cars of every pair within 1 m of each other's bumper or 0.6 m of its side, more by LOD.nrV s of their speed apart (where
-      // they would be by now, as _lodPair), two between their steps too: the full rate for LOD.nrT steps from the next one on, _lodPlan)
+      // they would be by now, as _lodPair), two between their steps too: marked for LOD.nrT steps from the next one on, away from the
+      // player worked out on the steps common to all the marked cars, _lodPlan)
       const cars = this.cars, n = cars.length, B0 = this._bpO(), X = B0.x, P = B0.p, M = 2.5, L = ST ? this._lod : null, E = L ? L.ex : null, NR = L ? L.nr : null;
-      X.length = 0; P.length = 0; let rM = 0; if (NR) for (let i = 0; i < n; i++) if (NR[i]) NR[i]--;
+      X.length = 0; P.length = 0; let rM = 0; if (NR) for (let i = 0; i < n; i++) { if (NR[i]) NR[i]--; if (L.tc[i]) L.tc[i]--; }   // (the marks and the touches run down)
       for (let i = 0; i < n; i++) { const c = cars[i]; if (Number.isFinite(c.x) && Number.isFinite(c.z)) X.push(i); const r = c.circles[c.circles.length - 1] + c.rad + (E ? E[i] : 0); if (r > rM) rM = r; }
       X.sort((a, b) => cars[a].x - cars[b].x);
       for (let a = 0; a < X.length; a++) {
@@ -8947,7 +9024,7 @@ const Core = (function () {
       const T = this.track; if (this._bp) this._bp.bd = null;
       if (c.ty && !c.isPlayer) c.pitWant = false;   // (an AI car in for tyres: it tries again from the next lap)
       if (c.fall) { c.fall = null; c.air = 0; c.vy = 0; }   // (put back while falling off a drop)
-      if (c.rl) delete c.rl;   // (Razbijanje · nov način: put back while rolling over: on its wheels)
+      if (c.rl) c.rl = undefined;   // (Razbijanje · nov način: put back while rolling over: on its wheels)
       const s = c.q.s, s0d = c.q.d || 0;
       let i = T.idx(s);
       if (T.open) i = clamp(i, 3, T.N - 4);   // not into the wall at an end of the road
@@ -9196,7 +9273,7 @@ const Core = (function () {
   const PHYS_OPT = { tracK: [0.2, 3], brakeK: [0.2, 3], spinK: [0.02, 3], aero: [0, 0.0005], loose: [0.2, 2], looseDrag: [0.1, 2], landV: [3, 40], landK: [0, 2], ev: null, sway: [0, 4],
     dmgK: [0.3, 2], knockK: [0.1, 1], roof0: [0, 0.9], vLim: [20, 400], aiGap: [2, 10], aiPass: [2, 8], aiEdge: [0.5, 4], aiLat: [1, 8], aiFol: [1, 6], circ: [3, 9] };
   const DEF_REQ = ['id', 'name', 'cat', 'drive', 'desc', 'phys', 'arc', 'csp', 'stats', 'price', 'pk', 'snd', 'parts'];
-  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer'];
+  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer', 'traffic'];
   const PATCH_KEYS = ['cat', 'ord', 'desc', 'stats', 'price', 'pk', 'field', 'fieldN', 'fill', 'snd', 'expect', 'partNames', 'parts', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts'];
   const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -9331,7 +9408,7 @@ const Core = (function () {
   function quickArgs(search) {
     const P = new URLSearchParams(search || ''), id = P.get('proga');
     if (id == null) return null;
-    const q = { track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, bad: [] }, low = (k) => (P.get(k) || '').trim().toLowerCase();
+    const q = { track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }, low = (k) => (P.get(k) || '').trim().toLowerCase();
     const d = TRACKS.find(x => x.id === id.trim().toLowerCase());
     if (d) q.track = d.id; else q.bad.push('proga=' + id);
     if (P.has('nacin')) {   // (a track with ways to drive it: one of them; else only its own: a race, or a time trial)
@@ -9344,6 +9421,9 @@ const Core = (function () {
     if (P.has('avto')) { const M = MODELS.find(m => m.id === low('avto')); if (M) q.car = heirOf(M).id; else q.bad.push('avto=' + P.get('avto')); }   // (a retired model's: its heir)
     if (P.has('tekmeci')) { const v = P.get('tekmeci').trim(); if (/^\d{1,2}$/.test(v)) q.rivals = +v; else q.bad.push('tekmeci=' + P.get('tekmeci')); }   // (the race's rivals, 0-99: the Nordschleife's 100 cars against 22 or 1 on the same road)
     if (P.has('lod')) { const v = low('lod'); if (v === '0' || v === '1') q.lod = +v; else q.bad.push('lod=' + P.get('lod')); }   // (0: a big field's cars all at the full rate, LOD off)
+    if (P.has('koraki')) { const v = low('koraki'); if (/^\d{1,2}$/.test(v) && +v >= 4 && +v <= 10) q.steps = +v; else q.bad.push('koraki=' + P.get('koraki')); }   // (a big field: at most that many steps caught up a frame, 4-10; LOD.fs)
+    if (P.has('proracun')) { const v = low('proracun'); if (/^\d{1,2}$/.test(v) && +v <= 40) q.budget = +v; else q.bad.push('proracun=' + P.get('proracun')); }   // (the ms of steps a frame after which no more are caught up past the cap, 0-40; 0: the cap alone; LOD.fb)
+    if (P.has('redko')) { const v = low('redko'); if (v === '0' || v === '1') q.sparse = +v; else q.bad.push('redko=' + P.get('redko')); }   // (0: a big field's far cars close to another one all at the full rate, as till 29. 11.; LOD.kn)
     return q;
   }
 

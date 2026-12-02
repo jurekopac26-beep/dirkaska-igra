@@ -93,8 +93,8 @@ check('DELI.clean on KOLIBRI: the options it can show (unknown, out of range and
   JSON.stringify(cleanK));
 const ARC0 = JSON.stringify(C.ARC ? C.ARC.kolibri : null), M0 = JSON.stringify([KO.mass, KO.kw, KO.cDrag, KO.Tmax]);
 const stock = new C.Car(KO, { id: 1 }), withP = new C.Car(KO, { id: 2, deli: { krilo: 16, platisca: 15, zavore: 16 } }), junk = new C.Car(KO, { id: 3, deli: { nic: 3, krilo: 40 } });
-check('a car without parts as before: no deli field, the model itself', !('deli' in stock) && stock.m === KO && stock.upgGrip === 0, Object.keys(stock).includes('deli') ? 'has deli' : 'ok');
-check('parts nobody knows: nothing changes', !('deli' in junk) && junk.m === KO);
+check('a car without parts as before: no deli field, the model itself', stock.deli === undefined && stock.m === KO && stock.upgGrip === 0, Object.keys(stock).includes('deli') ? 'has deli' : 'ok');
+check('parts nobody knows: nothing changes', junk.deli === undefined && junk.m === KO);
 check('with parts: a clone (KOLIBRI\'s model and ARC entry untouched), the mass (the rims\' and the brakes\' kg), grip x1.19, more drag, stronger brakes, the parts kept',
   withP.m !== KO && JSON.stringify([KO.mass, KO.kw, KO.cDrag, KO.Tmax]) === M0 && JSON.stringify(C.ARC ? C.ARC.kolibri : null) === ARC0 && withP.m.mass === KO.mass + p15.kg + z16.kg && Math.abs(withP.arc.amax / stock.arc.amax - 1.19) < 1e-9 &&
   withP.m.cDrag > KO.cDrag && withP.brakeG > stock.brakeG && Math.abs(withP.upgGrip - 1.19) < 1e-9 && JSON.stringify(withP.deli) === '{"krilo":16,"platisca":15,"zavore":16}',
