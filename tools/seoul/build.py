@@ -127,7 +127,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: %(desc)s,
-    en: { name: 'Seoul, South Korea', desc: %(desc_en)s },
+    en: { name: 'Seoul, South Korea', desc: %(desc_en)s, escTo: 'Into the city' },
     runoff: 0.3, inner: 1.6, side: 1.6, offSurface: 'paving', noCurbs: true, noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 8, noBirds: true,
     elev: SE_H.map((h, i) => [i / (SE_H.length - 1), h / 10]),
     widths: %(widths)s,
