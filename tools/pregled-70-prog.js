@@ -52,12 +52,22 @@ function snapshot(ref) {
   };
 }
 
+// izrecna vrstica o izletni coni: alineja z naslovom, ki omenja izletno cono (»- **Izletna cona** …«, »- **Cesta in izletne cone:**«,
+// »- **Izletne površine:**«), stavek o pravilu izletne cone (izjema po odločitvi uporabnika) ali mera pravila (ograje, zidovi
+// ali ovire »3 m od roba« / »~3 m od asfalta«). Samo beseda »izletn…« drugje ne šteje (npr. »izletniška ladja« v opisu
+// okolice Montréala, »izletni pas« v opisu postavitve).
+function conaVOpisu(opis) {
+  return opis.split('\n').some(l => /^\s*[-*]\s+\*\*[^*]*\bizletn(a|e|ih)\s+(con|površin)/i.test(l) || /pravil\w*\s+izletne\s+cone/i.test(l)
+    || /~?\b3(,0)?\s*m\s+od\s+(roba|asfalta)/i.test(l)
+    || (/(več|manj)\s+kot\s+~?3(,0)?\s*m\b|\bdo\s+~?3(,0)?\s*m\b/i.test(l) && /ograj|zid|pregrad|ovir/i.test(l)));
+}
+
 function row(S, d, status) {
   const kraj = d.name.split(',')[0].trim(), krajL = kraj.toLowerCase();
   const zi = S.readme.indexOf('## Zasluge'), zasluge = zi >= 0 ? S.readme.slice(zi) : '';
   const zLine = zasluge.split('\n').find(l => l.includes('js/tracks/' + d.id + '.js') || (kraj && l.includes('Proga ' + kraj))) || '';
   const opis = S.docs.has(d.id + '.md') ? (show(S.ref, 'docs/proge/' + d.id + '.md') || '') : null;
-  const cona = IZJEME_CONA.has(d.id) ? 'izjema' : opis == null ? '—' : /izletn/i.test(opis) ? 'v opisu' : /mestn/i.test(opis) ? 'mestna?' : 'ni omenjena';
+  const cona = IZJEME_CONA.has(d.id) ? 'izjema' : opis == null ? '—' : conaVOpisu(opis) ? 'v opisu' : /mestn/i.test(opis) ? 'mestna?' : 'ni omenjena';
   const len = S.lens[d.id];
   const miss = [];
   const ok = (v, what) => { if (!v) miss.push(what); return v ? 'da' : '**ne**'; };
@@ -121,4 +131,4 @@ if (require.main === module) {
   fs.writeFileSync(F, src.slice(0, a + A.length) + '\n' + t + '\n' + src.slice(b));
   console.log('posodobljeno: docs/pregled-70-prog.md');
 }
-module.exports = { defs, collect, table };
+module.exports = { defs, collect, table, conaVOpisu };

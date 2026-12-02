@@ -2,7 +2,7 @@
 // Za vsako točko poti (na ~2 m) razdalja med robom asfalta (T.wAt) in mejo, ob kateri se avto ustavi (T.bl levo, T.br desno);
 // pregrada je »blizu«, kadar je ta razdalja do 3 m. Izpiše delež dolžine na vsaj eni strani, na obeh, levo, desno in povprečno razdaljo.
 //   node tools/izletna-cona.js balea chamarel        (izpis: id dolžina vsaj-ena obe levo desno povprečje)
-//   node tools/izletna-cona.js --md balea            (besedilo za docs/proge/<id>.md)
+//   node tools/izletna-cona.js --md balea            (cela vrstica za docs/proge/<id>.md, z današnjim datumom; --md je lahko kjerkoli)
 'use strict';
 const { loadCore } = require('../tests/lib/core.js');
 const MEJA = 3;
@@ -24,9 +24,19 @@ function besedilo(m) {
   if (IZJEME.includes(m.id)) return 'pregrada do 3 m od roba asfalta na ' + m.vsajEna + ' % dolžine (' + kje + '; povprečno ' + povp + ' m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).';
   return 'pregrada do 3 m od roba asfalta na ' + m.vsajEna + ' % dolžine (' + kje + '; povprečno ' + povp + ' m od roba), več kot polovica: **odprto**, ali je to dovoljeno (proga je že na `main`, ni spremenjena; odločitev uporabnika, `docs/proge-po-drzavah.md`, »Izletna cona«).';
 }
-if (require.main === module) {
-  const a = process.argv.slice(2), md = a[0] === '--md', ids = md ? a.slice(1) : a, C = loadCore();
-  for (const id of ids) { const m = meri(C, id); if (!m) { console.log(id + ' ni'); continue; }
-    console.log(md ? id + '\t' + besedilo(m) : [id, m.dolzina + ' m', m.vsajEna + ' %', m.obe + ' %', m.levo + ' %', m.desno + ' %', m.povp + ' m'].join(' ') + (m.vsajEna > 50 && IZJEME.includes(id) ? ' (obstoječa izjema)' : m.vsajEna > 50 ? ' (ODPRTO)' : '')); }
+// cela vrstica za docs/proge/<id>.md (oblika kot v obstoječih opisih), datum po ljubljanskem času
+function vrstica(m, datum) {
+  if (!datum) { const d = new Intl.DateTimeFormat('sl-SI', { timeZone: 'Europe/Ljubljana', day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date());
+    const g = t => d.find(x => x.type === t).value; datum = g('day') + '. ' + g('month') + '. ' + g('year'); }
+  return '- **Izletna cona** (izmerjeno v igri ' + datum + ': `node tools/izletna-cona.js ' + m.id + '`): ' + besedilo(m);
 }
-module.exports = { meri, besedilo, IZJEME };
+if (require.main === module) {
+  // stikalo --md je lahko kjerkoli (pred ali za id); brez id izpiše navodilo
+  const a = process.argv.slice(2), md = a.includes('--md'), ids = a.filter(x => !x.startsWith('--'));
+  const neznano = a.filter(x => x.startsWith('--') && x !== '--md');
+  if (neznano.length || !ids.length) { console.error('uporaba: node tools/izletna-cona.js [--md] <id> [<id> ...]' + (neznano.length ? ' (neznano: ' + neznano.join(' ') + ')' : '')); process.exit(2); }
+  const C = loadCore();
+  for (const id of ids) { const m = meri(C, id); if (!m) { console.log(id + ' ni'); continue; }
+    console.log(md ? vrstica(m) : [id, m.dolzina + ' m', m.vsajEna + ' %', m.obe + ' %', m.levo + ' %', m.desno + ' %', m.povp + ' m'].join(' ') + (m.vsajEna > 50 && IZJEME.includes(id) ? ' (obstoječa izjema)' : m.vsajEna > 50 ? ' (ODPRTO)' : '')); }
+}
+module.exports = { meri, besedilo, vrstica, IZJEME };
