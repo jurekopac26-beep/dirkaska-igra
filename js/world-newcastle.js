@@ -710,7 +710,7 @@
       const cg = new GB(); box(cg, 0, 0.25, 0, 4.5, 0.72, 1.85, 0, [1, 1, 1], null, true); box(cg, -0.25, 0.97, 0, 2.3, 0.58, 1.6, 0, [0.14, 0.17, 0.2], [1, 1, 1], true);
       const cg2 = new GB(); box(cg2, 0, 0.25, 0, 4.5, 1.2, 1.85, 0, [0.85, 0.85, 0.85], [1, 1, 1], true);
       const cMat2 = new THREE.MeshLambertMaterial({ vertexColors: true }), carI = new IChunks(cg.geometry(), cMat2, 768), carF = new IChunks(cg2.geometry(), cMat2, 1536);
-      const CC = [[0.95, 0.95, 0.94], [0.12, 0.12, 0.13], [0.7, 0.71, 0.73], [0.45, 0.46, 0.48], [0.6, 0.12, 0.1], [0.16, 0.26, 0.52], [0.82, 0.8, 0.74], [0.3, 0.38, 0.3], [0.9, 0.9, 0.88]];
+      const CC = [[0.95, 0.95, 0.94], [0.61, 0.61, 0.66], [0.7, 0.71, 0.73], [0.62, 0.63, 0.66], [0.7, 0.23, 0.21], [0.25, 0.37, 0.68], [0.82, 0.8, 0.74], [0.52, 0.66, 0.52], [0.9, 0.9, 0.88]];
       const car = (x, z, rot) => { if (ncWater(x, z) || inBld(x, z, 0.6) || excluded(x, z) || inCorr(x, z, 2)) return; (ncDist(x, z) < 80 ? carI : carF).add(x, ncGround(x, z), z, -rot, 1, 1, CC[Math.floor(crH(Math.round(x * 4), Math.round(z * 4), 61) * CC.length)]); nCars++; };
       for (const a of P.areas) { if (a.t !== 7) continue; const poly = a.rings[0]; if (ncDist((a.bx0 + a.bx1) / 2, (a.bz0 + a.bz1) / 2) > 220) continue;
         let cx = 0, cz = 0; for (const [x, z] of poly) { cx += x / poly.length; cz += z / poly.length; } if (ncDist(cx, cz) > 300) continue;

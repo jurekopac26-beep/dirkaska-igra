@@ -217,7 +217,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 5); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: fans[Math.floor(R() * fans.length)] }, 1);
-    const carCols = [[0.92, 0.92, 0.9], [0.62, 0.6, 0.55], [0.2, 0.22, 0.24], [0.55, 0.12, 0.1], [0.75, 0.68, 0.52], [0.2, 0.3, 0.42]];
+    const carCols = [[0.92, 0.92, 0.9], [0.66, 0.64, 0.59], [0.55, 0.61, 0.66], [0.68, 0.2, 0.17], [0.75, 0.68, 0.52], [0.31, 0.47, 0.66]];
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 

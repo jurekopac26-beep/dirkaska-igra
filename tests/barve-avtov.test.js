@@ -1,6 +1,6 @@
 // The cars' colours (CLAUDE.md »Barve avtov: nobenih črnih ali zelo temnih«): every colour a car gets from the code, the AI drivers'
 // (Core.aiDriver), the traffic's (render.js RD_CAR, RD_VAN, RD_TRUCK, RD_MOTO), the police's, the safety car's and the player's
-// (game.js PLAYER_COLORS, garage.js COLORS, garage3d.js CIRC_COLS), is light: at least L* 38 (CIE lightness of its sRGB) AND its
+// (game.js PLAYER_COLORS, garage.js COLORS, garage3d.js CIRC_COLS), the parked cars' (js/world*.js, Core.lightPaint), is light: at least L* 38 (CIE lightness of its sRGB) AND its
 // strongest channel at least 160 of 255. The second rule is the one a grey, a brown or a bottle green fails: the graphite 0x5c6168
 // (L* 40.9, strongest channel 104) passed L* alone and still drew as a dark car, its faces away from the sun near black (the user's
 // »ne«, 23. 11.). The AI drivers' colours stay apart (CIE76 ΔE: no two alike, none like the one before it on the grid). And it holds on
@@ -74,6 +74,27 @@ check('player: the garage has the same colours', gar.join() === pl.join() && cir
   check('every track: no colour from outside the checked lists', !odd.length, odd.map(hex).join(', '));
   const dir = path.join(__dirname, '..', 'js', 'tracks'), own = fs.readdirSync(dir).filter(f => /\.js$/.test(f) && /\b(aiColors?|carColors?|AI_COLORS|playerColor)\b/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
   check('every track: no track file sets a car colour of its own', !own.length, own.join(', ')); }
+
+// 7. the parked cars by the road and in the car parks (js/world*.js, js/nvschool.js): every list of their colours light, and the shared
+// builder (world.js parkedCar) lifts whatever a world gives it through Core.lightPaint (a dark colour up to the rule, a light one as it is)
+{ const rgb = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255], toH = (c) => (Math.round(c[0] * 255) << 16) | (Math.round(c[1] * 255) << 8) | Math.round(c[2] * 255);
+  const probe = [0x000000, 0x1a1a1f, 0x262a33, 0x8a1c2b, 0x0f5e4e, 0x2f3f63, 0x5c6168, 0x7d8288], lifted = probe.map(h => toH(C.lightPaint(rgb(h))));
+  const keep = [0xe8e8ee, 0x1c5fd6, 0xf2c230, 0xd81f45].every(h => C.lightPaint(rgb(h)).every((v, i) => Math.abs(v - rgb(h)[i]) < 1e-9));
+  check('parked cars: Core.lightPaint lifts a dark paint, keeps a light one', !dark(lifted).length && keep, dark(lifted).join(', '));
+  const W = src('js/world.js');
+  check('parked cars: world.js parkedCar goes through Core.lightPaint', /function parkedCar\(g, x, y, z, rot, col, kind, lite\) \{\s*col = Core\.lightPaint\(col\);/.test(W));
+  const dir = path.join(__dirname, '..', 'js'), files = fs.readdirSync(dir).filter(f => /^world.*\.js$/.test(f) || f === 'nvschool.js'), badL = []; let lists = 0;
+  const span = (s, i) => { let d = 0, j = i; for (; j < s.length; j++) { if (s[j] === '[') d++; else if (s[j] === ']' && !--d) break; } return s.slice(i, j + 1); };
+  const cols = (t) => { const tr = [...t.matchAll(/\[\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/g)].map(m => [+m[1], +m[2], +m[3]]);
+    return tr.length ? (tr.some(c => c.some(v => v > 1)) ? [] : tr.map(toH)) : (t.match(/0x[0-9a-f]{6}/gi) || []).map(Number); };
+  const EXTRA = { 'world-greatalpine.js': /RT = rng\(4141\), cols = /g, 'world-mulholland.js': /RT = rng\(3141\), cols = /g, 'world-palomar.js': /RT = rng\(3741\), cols = /g,
+    'world-maunakea.js': /PG = new GB\(true\), cols = /g, 'world-newcastle.js': /const CC = /g, 'world-ljudje2.js': /(?:L\.car|lestvePickup)\(pick\(/g };
+  for (const f of files) { const s = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const re of [/[\w$]*(?:car|Car|CAR|VAN|van)[\w$]*\s*=\s*\[\s*[[0]/g, EXTRA[f]].filter(Boolean))
+      for (const m of s.matchAll(re)) { const i = s.indexOf('[', m.index + m[0].replace(/\[\s*[[0]$/, '').length), c = cols(span(s, i)); if (!c.length) continue;
+        lists++; const d = dark(c); if (d.length) badL.push(`${f}:${s.slice(0, m.index).split('\n').length} ${d[0]}`); }
+    if (f === 'nvschool.js') { const c = [...s.matchAll(/\bcol: (0x[0-9a-f]{6})/gi)].map(m => Number(m[1])); lists++; if (dark(c).length) badL.push(`nvschool.js ${dark(c)[0]}`); } }
+  check(`parked cars: ${lists} colour lists in the worlds, none dark`, lists > 30 && !badL.length, badL.slice(0, 8).join('; ')); }
 
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);

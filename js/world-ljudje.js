@@ -916,7 +916,7 @@
     } };
   /* ---------------- more scenes for the other tracks (the user's wish: »različne elemente na različna mesta«): their colours are drawn per
      scene (TENT, CARS ...), so the same kind is never twice the same; K: the track's country (flags, the houses' look) ---------------- */
-  const TENT = [0xf07a1c, 0x2f9a48, 0x2f63c9, 0xd8262a, 0xf0c22e, 0x8a3b8c, 0x22848f], CARS = [0xb8bcc4, 0x2f3f63, 0x7c8a99, 0xd8d8d2, 0x8a2a24, 0x2f5a3a, 0x1d1f25, 0xc8b070];
+  const TENT = [0xf07a1c, 0x2f9a48, 0x2f63c9, 0xd8262a, 0xf0c22e, 0x8a3b8c, 0x22848f], CARS = [0xb8bcc4, 0x5a74ae, 0x909eae, 0xd8d8d2, 0xae3f39, 0x62ae75, 0x8b94ae, 0xc8b070];
   const CHAIR = [0xd8262a, 0x2f9a48, 0xf0c22e, 0x2f63c9, 0x15171c, 0xf07a1c], JERSEY = [0xd8262a, 0xf0c22e, 0x22848f, 0xf07a1c, 0x2f63c9, 0x8a3b8c, 0x2f9a48, 0xefefea];
   const stove = () => grp(box(0.5, 0.12, 0.3, 0x5b6068, 0, 0.06, 0), cyl(0.12, 0.11, 0.14, 7, 0x9aa0a8, -0.12, 0.19, 0), cyl(0.11, 0.1, 0.16, 7, 0x2a2c31, 0.13, 0.2, 0));
   const blanket = (c1, c2) => { const g = new THREE.Group(); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) g.add(box(0.6, 0.012, 0.6, (i + j) % 2 ? c1 : c2, -0.9 + i * 0.6, 0.006, -0.6 + j * 0.6)); return g; };

@@ -283,7 +283,7 @@
     /* ---- the car parks (padL: the Kurokamidaira lookout, its sign facing the arriving cars and a railing over the valley; padP: the lay-by past
        the finish): parked cars and people ---- */
     const park = (pd, i, sd, rail, n) => {
-      const hh = T.hd[i], c = Math.cos(hh), sn = Math.sin(hh), cars = [[0.95, 0.95, 0.94], [0.12, 0.12, 0.14], [0.62, 0.64, 0.66], [0.72, 0.1, 0.1], [0.2, 0.32, 0.55], [0.9, 0.9, 0.88]];
+      const hh = T.hd[i], c = Math.cos(hh), sn = Math.sin(hh), cars = [[0.95, 0.95, 0.94], [0.57, 0.57, 0.66], [0.62, 0.64, 0.66], [0.74, 0.15, 0.15], [0.24, 0.38, 0.66], [0.9, 0.9, 0.88]];
       for (let k = 0; k < 8; k++) { const a = -12 + (k % 4) * 6.5, b = (k < 4 ? -4 : 4) * sd, px = pd.x - sn * b + c * a, pz = pd.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5) continue; carPk(px, pz, hh + PI / 2, vary(cars[k % cars.length], R, 0.1)); }
       for (let k = 0; k < n; k++) { const px = pd.x + (R() - 0.5) * 20, pz = pd.z + (R() - 0.5) * 20; if (vrNear(px, pz).dd < 1) continue; person(px, pz, R() * TAU); }
       if (rail) for (let a = -12; a < 12; a += 2) { const b = 9 * sd, px = pd.x - sn * b + c * a, pz = pd.z + c * b + sn * a, py = vrGround(px, pz), g = scen.get(px, pz);   // (timber posts and two rails along its far edge)

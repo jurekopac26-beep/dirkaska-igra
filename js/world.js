@@ -285,6 +285,7 @@ const World = (function () {
   // rims, bumpers, lights or shadow (~170 vertices, not ~330); what is not paint has its colour given negative (-c - 0.002), which the car
   // parks' material (carParkMat) keeps, not tinted by the instance's colour
   function parkedCar(g, x, y, z, rot, col, kind, lite) {
+    col = Core.lightPaint(col);   // (never black or very dark: Core.lightPaint)
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
     const k = kind != null ? kind : Math.floor(crH(x, z, 77) * 6) % 6, hv = crH(x, z, 78), own = (cc) => lite ? [-cc[0] - 0.002, -cc[1] - 0.002, -cc[2] - 0.002] : cc;
     const L = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, W = k >= 3 ? 1.9 : 1.8, hx = L / 2, hw = W / 2, yb = k >= 3 ? 0.36 : 0.3, yt = k >= 3 ? 0.98 : 0.8;
@@ -2008,7 +2009,7 @@ const World = (function () {
         const [cx2, cz2] = atS(s + 7.5, lat + 14);
         box(g, cx2, 0.4, cz2, 2.6, 2.8, 2.5, hd, [0.25, 0.26, 0.3]);
       }
-      const carCols = [[0.8, 0.1, 0.1], [0.1, 0.3, 0.8], [0.9, 0.9, 0.9], [0.15, 0.15, 0.17], [0.9, 0.75, 0.1], [0.2, 0.6, 0.3], [0.6, 0.6, 0.65]];
+      const carCols = [[0.8, 0.1, 0.1], [0.15, 0.34, 0.81], [0.9, 0.9, 0.9], [0.58, 0.58, 0.66], [0.9, 0.75, 0.1], [0.22, 0.66, 0.33], [0.61, 0.61, 0.66]];
       for (let row = 0; row < 3; row++) for (let k = 0; k < 22; k++) {
         if (R() < 0.25) continue;
         const s = sa + 4 + k * 5.2;
@@ -3175,8 +3176,8 @@ const World = (function () {
       }
       // ---- Gromski rt: the campsite (vans, caravans, tents, gazebos, cars) and the GORIVO feather flags along the start straight ----
       if (KMP) {
-        const VAN = [[0.84, 0.2, 0.17], [0.23, 0.58, 0.6], [0.93, 0.62, 0.2], [0.3, 0.46, 0.72], [0.47, 0.62, 0.36], [0.2, 0.2, 0.23]], TENT = [[0.93, 0.55, 0.16], [0.28, 0.55, 0.3], [0.24, 0.45, 0.76], [0.9, 0.8, 0.24], [0.82, 0.26, 0.2]];
-        const CARC = [[0.8, 0.1, 0.1], [0.1, 0.3, 0.8], [0.9, 0.9, 0.9], [0.15, 0.15, 0.17], [0.9, 0.75, 0.1], [0.2, 0.6, 0.3]], wht = [0.95, 0.94, 0.9], dark = [0.18, 0.2, 0.24];
+        const VAN = [[0.84, 0.2, 0.17], [0.25, 0.64, 0.66], [0.93, 0.62, 0.2], [0.3, 0.46, 0.72], [0.5, 0.66, 0.38], [0.57, 0.57, 0.66]], TENT = [[0.93, 0.55, 0.16], [0.28, 0.55, 0.3], [0.24, 0.45, 0.76], [0.9, 0.8, 0.24], [0.82, 0.26, 0.2]];
+        const CARC = [[0.8, 0.1, 0.1], [0.15, 0.34, 0.81], [0.9, 0.9, 0.9], [0.58, 0.58, 0.66], [0.9, 0.75, 0.1], [0.22, 0.66, 0.33]], wht = [0.95, 0.94, 0.9], dark = [0.18, 0.2, 0.24];
         const van = (g, x, y, z, rot) => { const c1 = VAN[Math.floor(R() * VAN.length)], c = Math.cos(rot), sn = Math.sin(rot);   // a split-screen camper: coloured lower half, white top, a window band, sometimes a pop-top or a roof rack
           box(g, x, y + 0.3, z, 4.4, 0.95, 1.9, rot, c1, c1); box(g, x, y + 1.25, z, 4.4, 0.85, 1.9, rot, wht, wht);
           for (const lz of [-0.97, 0.97]) box(g, x - sn * lz, y + 1.38, z + c * lz, 3.6, 0.5, 0.04, rot, dark);

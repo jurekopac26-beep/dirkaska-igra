@@ -455,7 +455,7 @@
       const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], Math.min(12.8, L1 + L2 - 1), 1.6 * Math.min(12.8, L1 + L2 - 1) / 12.8, v0, v1);
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
-    const carCols = [[0.86, 0.86, 0.84], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.24, 0.36, 0.26], [0.76, 0.66, 0.5], [0.94, 0.94, 0.92]];
+    const carCols = [[0.86, 0.86, 0.84], [0.7, 0.23, 0.21], [0.23, 0.38, 0.68], [0.59, 0.59, 0.66], [0.6, 0.62, 0.66], [0.44, 0.66, 0.48], [0.76, 0.66, 0.5], [0.94, 0.94, 0.92]];
     const parked = (g, x, y, z, rot, RC) => { caCar(g, x, y, z, rot, vary(carCols[Math.floor(RC() * carCols.length)], RC, 0.12)); if (SN) { const c = Math.cos(rot), s = Math.sin(rot); box(g, x - c * 0.35, y + 1.67, z - s * 0.35, 2.1, 0.08, 1.5, rot, [0.95, 0.96, 0.99]); } };
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));

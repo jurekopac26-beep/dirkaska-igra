@@ -369,7 +369,7 @@
       for (const a of [-0.7, 0.7]) cyl(g, x + c * a, y, z + s * a, 0.32, 0.12, 6, [0.08, 0.08, 0.09]);
       box(g, x, y + 0.45, z, 1.3, 0.35, 0.35, rot, col, null, true); box(g, x - c * 0.35, y + 0.75, z - s * 0.35, 0.6, 0.12, 0.3, rot, [0.1, 0.1, 0.11]); box(g, x + c * 0.55, y + 0.9, z + s * 0.55, 0.08, 0.08, 0.7, rot, [0.6, 0.6, 0.62]);
     };
-    const carCols = [[0.86, 0.86, 0.84], [0.12, 0.13, 0.15], [0.62, 0.12, 0.1], [0.24, 0.34, 0.56], [0.7, 0.7, 0.72], [0.92, 0.9, 0.86], [0.3, 0.36, 0.3]];
+    const carCols = [[0.86, 0.86, 0.84], [0.53, 0.57, 0.66], [0.7, 0.23, 0.21], [0.28, 0.4, 0.66], [0.7, 0.7, 0.72], [0.92, 0.9, 0.86], [0.55, 0.66, 0.55]];
 
     /* ---- the cabins of Mount Baldy and the houses at Icehouse Canyon: board-and-batten and log walls, stone chimneys, steep roofs of green or
        rust-red metal and grey shingles (deep snow in winter); sheds in wood or metal ---- */

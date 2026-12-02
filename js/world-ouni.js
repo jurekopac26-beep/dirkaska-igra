@@ -772,7 +772,7 @@
 
     /* ---- the fans' cars parked in rows on the fields by the Yellow House and at Kakaristo, a parking sign at the gate ---- */
     {
-      const CARC = [[0.92, 0.92, 0.92], [0.7, 0.72, 0.74], [0.12, 0.12, 0.13], [0.16, 0.24, 0.45], [0.6, 0.1, 0.08], [0.42, 0.44, 0.46], [0.75, 0.62, 0.35]];
+      const CARC = [[0.92, 0.92, 0.92], [0.7, 0.72, 0.74], [0.61, 0.61, 0.66], [0.28, 0.39, 0.68], [0.7, 0.21, 0.19], [0.6, 0.63, 0.66], [0.75, 0.62, 0.35]];
       const park = (d0, d1, side, o0, o1, seed) => { const RP = rng(seed); let n = 0;
         for (let d = d0; d < d1; d += 2.7) for (let o = o0; o < o1; o += 7.5) { const i = T.idx(sStart + d), x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, r1 = RP(), r2 = RP(), r3 = RP();
           if (r1 < 0.2 || ouField(x, z) < 3 || ouNear(x, z).dd < 5 || excluded(x, z)) continue;

@@ -664,7 +664,7 @@
     /* ---- THE TOP (the pass): the car parks with the vans and 4x4s of the tourists and their people, the pass sign facing the cars, a larch hung with
        ribbons and a cairn beside it, the viewpoints at the edge of the canyon (OpenStreetMap) with people looking out ---- */
     {
-      const RT = rng(7831), vanC = [[0.36, 0.42, 0.28], [0.86, 0.86, 0.84], [0.3, 0.42, 0.58], [0.62, 0.6, 0.5], [0.2, 0.36, 0.3]];
+      const RT = rng(7831), vanC = [[0.57, 0.66, 0.44], [0.86, 0.86, 0.84], [0.34, 0.48, 0.66], [0.66, 0.64, 0.53], [0.37, 0.66, 0.55]];
       for (const p of parks) { const hh = T.hd[p.i], c = Math.cos(hh), sn = Math.sin(hh), cols = Math.max(3, Math.floor(p.r * 1.1 / 3.4)), rows = p.r > 14 ? 3 : 2;   // rows of cars across the plot, 3.4 m apart
         for (let k = 0; k < cols * rows; k++) { const a = ((k % cols) - (cols - 1) / 2) * 3.4, b = (Math.floor(k / cols) - (rows - 1) / 2) * 7.5, x = p.x - sn * b + c * a, z = p.z + c * b + sn * a; if (ktNear(x, z).dd < 1.5 || ktRiv(x, z) > -6) continue;
           if (RT() < 0.45) ktUaz(scen.get(x, z), x, ktGround(x, z), z, hh + PI / 2 + (RT() - 0.5) * 0.2, vary(vanC[Math.floor(RT() * vanC.length)], RT, 0.15)); else carPk(x, z, hh + PI / 2 + (RT() - 0.5) * 0.2, vary(fans[Math.floor(RT() * fans.length)], RT, 0.25)); }
@@ -708,7 +708,7 @@
        the white water of the river's rapids (grade 3-4 here) with boulders breaking it ---- */
     let nFoam = 0;
     {
-      const RC = rng(7861), tentC = [[0.92, 0.42, 0.1], [0.18, 0.42, 0.78], [0.22, 0.58, 0.3], [0.94, 0.78, 0.16], [0.82, 0.16, 0.14], [0.5, 0.3, 0.62]], vanC2 = [[0.36, 0.42, 0.28], [0.86, 0.86, 0.84], [0.3, 0.42, 0.58]];
+      const RC = rng(7861), tentC = [[0.92, 0.42, 0.1], [0.18, 0.42, 0.78], [0.22, 0.58, 0.3], [0.94, 0.78, 0.16], [0.82, 0.16, 0.14], [0.5, 0.3, 0.62]], vanC2 = [[0.57, 0.66, 0.44], [0.86, 0.86, 0.84], [0.34, 0.48, 0.66]];
       const flat = (x, z) => ktSlope(x, z) < 0.3 && ktNear(x, z).dd > 4 && !excluded(x, z) && ktRiv(x, z) < -4;
       for (const [cx, cz, name] of def.camps || []) { if (ktDist(cx, cz) > 380) continue;
         const big = /^(База|Ажу)/.test(name);

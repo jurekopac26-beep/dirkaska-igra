@@ -117,7 +117,7 @@
         g.add(box(0.035, h, 0.035, c, x, h / 2, z, { rx: (rnd() - 0.5) * 0.25, rz: (rnd() - 0.5) * 0.25 }));
         if (k % 3 === 0) g.add(cyl(0.032, 0.032, 0.2, 5, CATTAIL, x, h + 0.02, z)); }
       return g; }
-    const CARS = [0xb8bcc4, 0x2f3f63, 0x7c8a99, 0xd8d8d2, 0x8a2a24, 0x2f5a3a, 0x1d1f25];
+    const CARS = [0xb8bcc4, 0x5a74ae, 0x909eae, 0xd8d8d2, 0xae3f39, 0x62ae75, 0x8b94ae];
 
     S.ribici = { seed: 307, clear: [[PA, 9.6, 8.6], [9.4, 8.6, 4.2]],
       build(C, F, K) {
@@ -545,7 +545,7 @@
         C.man(Object.assign(look(), { hair: pick(['long', 'pony']) }), { act: { a: 7.3, b: 7.0, pose: 'talk', face: [-0.85, 0.5], hold: [['cup', 1]] },
           run: { f: 0.3, pose: 'walk', hold: [['cup', 1]] }, fence: { a: 1.5, b: 1.5, pose: 'arms', look: 'car' } });
         C.man(look(), { act: { a: 7.9, b: 8.1, pose: 'talk', face: [-1, -0.2], hold: [['cup', 1]] }, bliza: { look: 'car' }, run: false, fence: { a: 7.9, b: 8.1, pose: 'wave', hold: [['cup', 1]], look: 'car' } });
-        const CARS = [0xb8bcc4, 0x2f3f63, 0x7c8a99, 0xd8d8d2, 0x8a2a24, 0x2f5a3a, 0x1d1f25];
+        const CARS = [0xb8bcc4, 0x5a74ae, 0x909eae, 0xd8d8d2, 0xae3f39, 0x62ae75, 0x8b94ae];
         C.prop(L.car(pick(CARS)), -6.2, 13.3, fw(1, 0.05)); C.prop(L.car(pick(CARS)), 10.2, 12.7, fw(-1, 0.1));
         // the two in party hats with their balloons
         const k1 = pick(BAL), k2 = pick(BAL);

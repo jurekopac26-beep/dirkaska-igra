@@ -445,7 +445,7 @@
 
     /* ---- the car parks: level plots of packed cinder (paved near the observatories), parked 4x4s and vans, a few visitors and staff ---- */
     {
-      const PA = new GB(true), PG = new GB(true), cols = [[0.85, 0.85, 0.83], [0.12, 0.13, 0.15], [0.62, 0.64, 0.66], [0.7, 0.12, 0.1], [0.2, 0.3, 0.5], [0.9, 0.9, 0.88], [0.32, 0.36, 0.3]];
+      const PA = new GB(true), PG = new GB(true), cols = [[0.85, 0.85, 0.83], [0.53, 0.57, 0.66], [0.62, 0.64, 0.66], [0.72, 0.17, 0.15], [0.26, 0.4, 0.66], [0.9, 0.9, 0.88], [0.59, 0.66, 0.55]];
       for (const p of parks) { const n = 14, gb = p.near ? PG : PA, c = p.near ? [0.36, 0.33, 0.31] : [0.56, 0.56, 0.58];
         const at = (a, f) => { const x = p.x + Math.cos(a) * p.r * f, z = p.z + Math.sin(a) * p.r * f; return [x, Math.max(p.h, caGround(x, z)) + 0.06, z]; };
         for (let k = 0; k < n; k++) { const a0 = k / n * TAU, a1 = (k + 1) / n * TAU; gb.quadUp(at(a0, 0.02), at(a0, 1), at(a1, 1), at(a1, 0.02), [c, c, c, c], [[0, 0], [p.r / 8, 0], [p.r / 8, 0.5], [0, 0.5]]); }

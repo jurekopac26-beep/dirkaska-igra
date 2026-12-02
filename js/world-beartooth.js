@@ -330,7 +330,7 @@
       box(g, px, py - 0.2, pz, 0.08, (tall || 2.1) + 0.2, 0.08, T.hd[ii], [0.6, 0.61, 0.63]);
       bannerQ(px, py + (tall || 2.1) - H * 0.4, pz, -T.tx[ii], -T.tz[ii], W, H, c[0], c[1], c[2], c[3], ban2); exclPush(px, pz, 1.5); CR.avoid(px, pz, 0.8); return [px, py, pz, ii];
     };
-    const carCols = [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.24, 0.36, 0.26], [0.76, 0.66, 0.5]];
+    const carCols = [[0.85, 0.85, 0.83], [0.7, 0.23, 0.21], [0.23, 0.38, 0.68], [0.59, 0.59, 0.66], [0.6, 0.62, 0.66], [0.44, 0.66, 0.48], [0.76, 0.66, 0.5]];
     const camper = (g, x, y, z, rot, col) => {   // a camper van (a motorhome, 7 m): the cab, the box over it, a window band, the wheels
       const c = Math.cos(rot), s = Math.sin(rot);
       box(g, x, y + 0.45, z, 7.0, 2.6, 2.4, rot, [0.94, 0.93, 0.9], null, true); box(g, x + c * 3.0, y + 0.35, z + s * 3.0, 1.4, 1.5, 2.3, rot, col, null, true);

@@ -374,7 +374,7 @@
       box(g, px, py - 0.2, pz, 0.08, (tall || 2.1) + 0.2, 0.08, T.hd[ii], [0.6, 0.61, 0.63]);
       bannerQ(px, py + (tall || 2.1) - H * 0.4, pz, -T.tx[ii], -T.tz[ii], W, H, c[0], c[1], c[2], c[3], ban2); exclPush(px, pz, 1.5); CR.avoid(px, pz, 0.8); return [px, py, pz, ii];
     };
-    const carCols = [[0.86, 0.86, 0.84], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.24, 0.36, 0.26], [0.76, 0.66, 0.5], [0.94, 0.94, 0.92]];
+    const carCols = [[0.86, 0.86, 0.84], [0.7, 0.23, 0.21], [0.23, 0.38, 0.68], [0.59, 0.59, 0.66], [0.6, 0.62, 0.66], [0.44, 0.66, 0.48], [0.76, 0.66, 0.5], [0.94, 0.94, 0.92]];
     const ute = (g, x, y, z, rot, col) => {   // a four-wheel drive (a dual-cab ute or a wagon, ~5 m, high on its wheels): the cab, the tray or the long roof, the bull bar
       const c = Math.cos(rot), s = Math.sin(rot);
       box(g, x, y + 0.45, z, 5.1, 0.95, 1.9, rot, col, null, true); box(g, x + c * 0.35, y + 1.4, z + s * 0.35, 2.6, 0.75, 1.8, rot, [0.14, 0.17, 0.22], col, true);
