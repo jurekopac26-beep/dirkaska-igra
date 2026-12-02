@@ -88,9 +88,9 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const own = tf.veh.filter(right), kinds = [0, 1, 2, 3, 4].map(k => tf.veh.filter(v => v.kind === k).length), cyc = tf.veh.filter(v => v.kind === 4);
-  check('traffic: keeps right (both ways on its own half), cyclists at the right edge; cars, vans, motorbikes and lorries',
-    tf.sd === 1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && cyc.every(v => v.d * v.dir > T.w - 1) &&
-    kinds[0] > 0 && kinds[1] > 0 && kinds[3] > 0 && tf.veh.some(v => v.p === 5) && tf.veh.length > 8,
+  check('traffic: keeps right (both ways on its own half); cars, vans and lorries, no motorbikes, no cyclists',
+    tf.sd === 1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && !cyc.length &&
+    kinds[0] > 0 && kinds[1] > 0 && !kinds[3] && tf.veh.some(v => v.p === 5) && tf.veh.length > 8,
     `${tf.veh.length} vehicles (${tf.veh.filter(v => v.dir > 0).length} one way, ${tf.veh.filter(v => v.dir < 0).length} the other), on the right ${own.length}; cars ${kinds[0]}, vans ${kinds[1]}, buses ${kinds[2]}, motorbikes ${kinds[3]}, cyclists ${kinds[4]}, lorries ${tf.veh.filter(v => v.p === 5).length}`);
 }
 

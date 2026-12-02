@@ -4650,8 +4650,7 @@ const Core = (function () {
 
   /* The contacts of the run from the police (the cars that carry c.ck: the player and the patrol cars; and the traffic's vehicles there), as in
      GTA V (frame by frame from a chase): the bodies do not bounce apart (restitution 0.05, none at a slow push), they grind along each other
-     (friction 0.5 at the contact) and share their speed by their real masses (ck.m: a patrol car 1750 kg, the van 2900, a motorbike with its
-     rider 430); the push at the true contact point of the two boxes turns them (a nudge on the rear quarter, the PIT, spins a car 90-180 deg);
+     (friction 0.5 at the contact) and share their speed by their real masses (ck.m: a patrol car 1750 kg, the van 2900); the push at the true contact point of the two boxes turns them (a nudge on the rear quarter, the PIT, spins a car 90-180 deg);
      a car hit hard or behind its middle loses its grip for a moment (ck.gl, fading over ck.glT s: the travel no longer follows the nose, the
      tyres only scrub the slide, the yaw spins freely), the player's less (they never lose the controls); each car takes damage by its own
      change of speed. CRASH: e, eV (closing speed below which no bounce), mu, slop / push (overlap left / taken away per step: no pop),
@@ -5187,23 +5186,20 @@ const Core = (function () {
       const po = T.def.pullOff; if (po && v.kind !== 4) { const i = T.idx(v.s), bar = (sg > 0 ? T.br[i] : T.bl[i]) - v.wid / 2 - 0.4; e = Math.max(e, Math.min(e + po, bar)); }   // (def.pullOff: a narrow road's, onto the shoulder that far, short of the barrier)
       return sg * e; }
 
-    // the vehicles (uphill one every ~290 m, downhill one every ~250 m; a one-way road: one every ~200 m, all going up; one in 14 a bus, one in 6 a van, one in 12 a motorbike, or the road's own
-    // mix, def.traffic: Los Caracoles' trucks; the cyclists every ~2.4 km each way (def.traffic.bike: a cyclist every so many metres instead of
-    // ~650; 0: none, Ngorongoro's crater), a quarter of them alone, the rest training groups of 3-7 in single file; the first 180 m past the start line
-    // clear of uphill traffic) and the people (def.traffic.foot 0: nobody on foot by the road, Ngorongoro's: the animals')
+    // the vehicles (uphill one every ~290 m, downhill one every ~250 m; a one-way road: one every ~200 m, all going up; one in 14 a bus, one in 6 a van,
+    // or the road's own mix, def.traffic: Los Caracoles' trucks; the first 180 m past the start line clear of uphill traffic) and the people
+    // (def.traffic.foot 0: nobody on foot by the road, Ngorongoro's: the animals'). No motorcyclists and no cyclists in the traffic (the decision
+    // of 29. 11. 2026): a motorbike and a cyclist are still drawn and then left
+    // out (_drop), so the rest of the traffic stands vehicle for vehicle where it stood before
     _populate(dens) {
       if (this.win) return this._winPool();   // (the endless drive: its own pool, parked until the window needs it)
-      const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 3, 5];   // (opts.tfCars: a special mission's own mix [car, van, bus, motorbike, truck], no bicycles and nobody on foot)
+      const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 3, 5];   // (opts.tfCars: a special mission's own mix [car, van, bus, motorbike, truck], nobody on foot)
       for (const dir of this.ow ? [1] : [1, -1]) {
         const a = dir > 0 ? T.startS + 180 : this.s0 + 60, L = this.s1 - 30 - a, n = Math.max(1, Math.round(L / (dir > 0 ? (this.ow ? 200 : 290) : 250) * dens)), nb = M && M.bike === 0 ? 0 : Math.max(1, Math.round(L / (2400 * (M && M.bike ? M.bike / 650 : 1)) * dens));
         for (let k = 0; k < n; k++) { const u = R();
-          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p === 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); }   // (a truck: kind 2 on its own figures)
-          else this._veh(dir, u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.32 ? 3 : 0, a + (k + 0.15 + 0.7 * R()) * L / n); }
-        for (let k = 0; k < nb && !CO; k++) {
-          const s = a + (k + 0.1 + 0.8 * R()) * L / nb, m = R() < 0.25 ? 1 : 3 + Math.floor(R() * 5), g = m > 1 ? { m: [] } : null;
-          for (let i = 0; i < m; i++) { const v = this._veh(dir, 4, s - dir * i * TF_PACE);
-            if (g) { v.grp = g; v.gi = i; if (i) { v.v0 = g.m[0].v0 * 1.08; v.v = g.m[0].v; } g.m.push(v); } }   // (the ones behind a little keener: they keep up)
-        }
+          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p === 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); if (q === 3) this._drop(); }   // (a truck: kind 2 on its own figures)
+          else { this._veh(dir, u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.32 ? 3 : 0, a + (k + 0.15 + 0.7 * R()) * L / n); if (u >= 0.24 && u < 0.32) this._drop(); } }
+        for (let k = 0; k < nb && !CO; k++) { R(); const m = R() < 0.25 ? 1 : 3 + Math.floor(R() * 5); for (let i = 0; i < m; i++) { this._veh(dir, 4, a); this._drop(); } }   // (the cyclists' draws only)
       }
       if (CO || (M && M.foot === 0)) return;
       // walkers on the sidewalks (alone or in groups, one every ~30 m of each side), walking their stretch up and down
@@ -5231,6 +5227,7 @@ const Core = (function () {
       const own = g ? g.m[0] : this.ped[this.ped.length - 1];
       if (own.kind !== 2 && R() < (hike ? 0.1 : 0.15)) own.dog = { x: own.x, z: own.z, y: own.y, h: own.h, v: 0, t: 0, ph: R() * 6.3, jt: 0, sit: 0, sz: 0.75 + R() * 0.45, col: TF_DOGS[Math.floor(R() * TF_DOGS.length)] };
     }
+    _drop() { this.veh.pop(); }   // (the vehicle just drawn left out: no motorcyclists, no cyclists, the decision of 29. 11. 2026)
     _veh(dir, kind, s, p) {   // p: the figures of the vehicle (TFK; its kind's own unless a truck)
       if (p == null) p = kind;
       const K = TFK[p], R = this.R;
@@ -5537,7 +5534,7 @@ const Core = (function () {
     // anything standing; a bus or a truck in the lane on the country's side), out of sight in a straight line too (EN.spawnR: across the
     // infield)
     _winPool() {
-      const T = this.T, R = this.R, M = this.race.opts.tfCars || (T.def.traffic && T.def.traffic.mix) || EN.mix, PK = [0, 1, 2, 3, 5], n = Math.ceil(EN.densMax * EN.ahead / EN.sp) + 4;
+      const T = this.T, R = this.R, M = this.race.opts.tfCars || (T.def.traffic && T.def.traffic.mix) || EN.mix, PK = [0, 1, 2, 0, 5], n = Math.ceil(EN.densMax * EN.ahead / EN.sp) + 4;
       for (let k = 0; k < n; k++) { const u = R(); let q = 0, c = M[0]; while (q < M.length - 1 && u >= c) c += M[++q]; const p = PK[q]; this._veh(1, p === 5 ? 2 : p, T.startS, p).off = true; }   // (a truck: kind 2 on its own figures)
     }
     _winStep() {
@@ -5946,7 +5943,7 @@ const Core = (function () {
       let vE = 0, sLo = -1e9, sHi = 1e9;   // (past a patrol car parked across the road the verge will do: how far out; a roadblock's or a spike strip's gap: a hard limit)
       if (this.race.pol) {
         let u0 = 1e9, u1 = -1e9, ub = null, ug = 1e9, uL = 0, ui = -1;   // (the roadblock: its cars together, from one edge across the road)
-        for (const pc of this.race.pol.cars) if (pc !== c && pc.pol.mode !== 'chase' && pc.pol.mode !== 'search') {   // (a patrol car parked: a roadblock, at a strip, an ambush waiting; a wreck, a motorbike down)
+        for (const pc of this.race.pol.cars) if (pc !== c && pc.pol.mode !== 'chase' && pc.pol.mode !== 'search') {   // (a patrol car parked: a roadblock, at a strip, an ambush waiting; a wreck)
           if (pc.pol.mode === 'civil') { if (!c.police) one(pc, pc.q.s, pc.q.d, pc.m.wid, pc.m.len, Math.max(0, pc.vx * T.tx[pc.q.i] + pc.vz * T.tz[pc.q.i])); continue; }   // (the unmarked car before it shows itself: a car of the traffic)
           const rel = pc.h - Math.atan2(T.tz[pc.q.i], T.tx[pc.q.i]), cs = Math.abs(Math.cos(rel)), sn = Math.abs(Math.sin(rel)), W = pc.m.len * sn + pc.m.wid * cs, L = pc.m.len * cs + pc.m.wid * sn;
           const g = pc.q.s - s - cl2 - L / 2; if (g < -L - c.m.len - 1 || g > 25 + v * 3) continue;
@@ -6115,9 +6112,8 @@ const Core = (function () {
   // park at the roadside and come to the police station: arrested); driving off (or through) starts the chase: the checkpoint's patrol car after
   // them, more joining
   // from behind, out of sight, as the heat rises (the distance, people knocked down, patrol cars wrecked, the offences: speeding through the
-  // village, driving on its sidewalks, crashing into the traffic, knocking a police motorcyclist off), up to four at once; from the heat
-  // POL_DIFF.moto on, now and then a motorcyclist instead (light and quick through the hairpins: it rides on the player's tail rather than
-  // ramming them, and comes off when knocked). A patrol car (a VORTEX with a tuned engine)
+  // village, driving on its sidewalks, crashing into the traffic), up to four at once; only patrol cars, no police motorcyclists (the
+  // decision of 30. 11. 2026). A patrol car (a VORTEX with a tuned engine)
   // drives the road like the AI, its own corridor through the traffic, faster the farther behind it is, until it is within ~55 m of the
   // player; then it goes for them: at their place a moment ahead, from behind into the bumper, alongside into the rear quarter (the PIT);
   // once the player has stood still for a second it pulls up close behind them and stops there (one alongside or ahead stops where it is).
@@ -6141,28 +6137,25 @@ const Core = (function () {
   // woods (def.logs [metres after the start, side]): the player knocking over the stake that holds one sends the logs rolling across the
   // road behind them; a car over a log is jolted and slowed (a patrol car's tyres burst). Everything by the game's difficulty: POL_DIFF.
   const POL_UPG = { motor: 3, gume: 2, zavore: 2, aero: 1 };
-  // the police's motorbike (a Car narrow and light, drawn on two wheels) and van (long and heavy; it only ever stands across the road)
-  const POL_MOTO = Object.assign({}, MODELS[3], { id: 'polmoto', name: 'POLICIJA', drive: 'MR', mass: 340, a: 0.7, b: 0.74, hcg: 0.6, kI: 0.78, kw: 110, redline: 10500, idle: 1300,
-    gears: [2.9, 2.1, 1.66, 1.38, 1.18, 1.04], final: 3.6, rw: 0.3, gripF: 1.12, gripR: 1.16, cDrag: 0.32, down: 0.08, brake: 12.5, steerMax: 0.66, driftLoss: 0.3, len: 2.2, wid: 0.8, body: 'moto', stats: null });
+  // the police's van (long and heavy; it only ever stands across the road)
   const POL_VAN = Object.assign({}, MODELS[1], { id: 'polvan', name: 'POLICIJA', drive: 'FF', mass: 2600, a: 1.55, b: 1.75, hcg: 0.8, kI: 1.4, kw: 120, len: 5.3, wid: 2.0, body: 'van', stats: null });
-  for (const M of [POL_MOTO, POL_VAN]) M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0));
-  ARC.polmoto = { amax: 1.9, kv: 2.4, bscale: 0.8, rmin: 3.2 }; ARC.polvan = { amax: 1.5, kv: 1.8, bscale: 0.8, rmin: 6 };
-  CSP.polmoto = { bx: 0.1, coast: -0.08, thr: -0.02, liftP: 0, pwr: 0.02, out: 0.9, turn: 1.2, w: 1.12 };
+  for (const M of [POL_VAN]) M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0));
+  ARC.polvan = { amax: 1.5, kv: 1.8, bscale: 0.8, rmin: 6 };
   // by the game's difficulty (lahka, srednja, težka, super težka; the old 'normal' is now the easy one, the old hard the medium one): how many
   // go for the player at once, the pause after a knock (s, + a random share), how much faster a patrol car far behind drives, how many patrol
   // cars at most, every how many seconds one more joins, the seconds stopped by one to be busted; the seconds out of sight to be lost; the heat
-  // from which the helicopter comes (for heliT s, back after heliCool s), from which motorcyclists join, the unmarked car drives ahead, a
+  // from which the helicopter comes (for heliT s, back after heliCool s), from which the unmarked car drives ahead, a
   // roadblock is a heavy one; how many ambushes wait by the huts; gap: the plan's strips and roadblocks at least this far apart (m); pace: a
   // patrol car's skill cap; jump: the s the checkpoint's car needs to set off after the player fled; pDmg: the player's damage factor;
   // pit: the s a patrol car keeps pushing into the rear quarter (the PIT) before it backs off; side: the share of the ones joining that come out of
   // a side road ahead of the player (Track.stubs) instead of from behind
   const POL_DIFF = [
-    { atk: 2, cool: 1.8, coolR: 1.2, rub: 0.3, max: 4, join: 26, bust: 3, hide: 14, heli: 4, heliT: 60, heliCool: 70, moto: 2, uc: 3, heavy: 3.6, amb: 3, gap: 1400, pace: 1.14, jump: 3, pDmg: 0.35, pit: 0.35, side: 0.3 },
-    { atk: 2, cool: 1.1, coolR: 0.8, rub: 0.4, max: 4, join: 20, bust: 2.5, hide: 18, heli: 3.4, heliT: 75, heliCool: 50, moto: 1.6, uc: 2.5, heavy: 3, amb: 4, gap: 1400, pace: 1.14, jump: 2.5, pDmg: 0.45, pit: 0.5, side: 0.45 },
-    { atk: 3, cool: 0.8, coolR: 0.6, rub: 0.5, max: 5, join: 16, bust: 2, hide: 22, heli: 2.8, heliT: 90, heliCool: 40, moto: 1.4, uc: 2.2, heavy: 2.6, amb: 5, gap: 1100, pace: 1.17, jump: 2, pDmg: 0.6, pit: 0.65, side: 0.6 },
-    { atk: 3, cool: 0.5, coolR: 0.4, rub: 0.6, max: 6, join: 12, bust: 1.6, hide: 26, heli: 2.2, heliT: 120, heliCool: 30, moto: 1.2, uc: 1.8, heavy: 2.2, amb: 6, gap: 900, pace: 1.2, jump: 1.5, pDmg: 0.8, pit: 0.8, side: 0.75 }];
+    { atk: 2, cool: 1.8, coolR: 1.2, rub: 0.3, max: 4, join: 26, bust: 3, hide: 14, heli: 4, heliT: 60, heliCool: 70, uc: 3, heavy: 3.6, amb: 3, gap: 1400, pace: 1.14, jump: 3, pDmg: 0.35, pit: 0.35, side: 0.3 },
+    { atk: 2, cool: 1.1, coolR: 0.8, rub: 0.4, max: 4, join: 20, bust: 2.5, hide: 18, heli: 3.4, heliT: 75, heliCool: 50, uc: 2.5, heavy: 3, amb: 4, gap: 1400, pace: 1.14, jump: 2.5, pDmg: 0.45, pit: 0.5, side: 0.45 },
+    { atk: 3, cool: 0.8, coolR: 0.6, rub: 0.5, max: 5, join: 16, bust: 2, hide: 22, heli: 2.8, heliT: 90, heliCool: 40, uc: 2.2, heavy: 2.6, amb: 5, gap: 1100, pace: 1.17, jump: 2, pDmg: 0.6, pit: 0.65, side: 0.6 },
+    { atk: 3, cool: 0.5, coolR: 0.4, rub: 0.6, max: 6, join: 12, bust: 1.6, hide: 26, heli: 2.2, heliT: 120, heliCool: 30, uc: 1.8, heavy: 2.2, amb: 6, gap: 900, pace: 1.2, jump: 1.5, pDmg: 0.8, pit: 0.8, side: 0.75 }];
   const POL_AMB = ['Mihov dom', 'Erjavčeva koča', 'Koča na Gozdu', 'Ruski križ', 'Šumica', 'Jasna'];   // the ambushes, in this order by the difficulty: by the huts' (and places') bus stops
-  const POL_EUR = { wreck: 26000, moto: 8000, crash: 4500, flat: 350, ram: 900, log: 1200, block: 2500 };   // the rap sheet's damage (EUR): a patrol car wrecked, a motorbike down, a crash into the traffic, a patrol car's burst tyre, a knock, a log hit, a patrol car of a roadblock hit
+  const POL_EUR = { wreck: 26000, crash: 4500, flat: 350, ram: 900, log: 1200, block: 2500 };   // the rap sheet's damage (EUR): a patrol car wrecked, a crash into the traffic, a patrol car's burst tyre, a knock, a log hit, a patrol car of a roadblock hit
   class Police {
     constructor(race) {
       const T = race.track;
@@ -6172,14 +6165,14 @@ const Core = (function () {
       this.heat = 1; this.bust = 0; this.busted = false; this.escaped = false; this.joinT = 0; this.slowT = 0;
       this.wrecked = 0; this.flats = 0; this.hitPeople = 0; this.rams = 0; this._tfEv = 0;
       // the last event for the game ('join', 'spikes', 'block', 'flat', 'ram', 'wreck', 'busted', 'escaped', 'heli', 'heliOut', 'ambush', 'undercover',
-      // 'lost', 'spotted', 'motoDown', 'logs', 'logHit'), its place; log: the recent ones with the place along the road and the patrol car's
+      // 'lost', 'spotted', 'logs', 'logHit'), its place; log: the recent ones with the place along the road and the patrol car's
       // unit number (the radio's messages)
       this.ev = 0; this.evK = ''; this.evX = 0; this.evZ = 0; this.log = [];
       // out of sight: the hiding meter (0..1), how long unseen now, seen this step; lost: they lost the player (searching), lostT how long;
       // cool: the stars the heat lost that way
       this.hide = 0; this.unseenT = 0; this.seen = true; this.lost = false; this.lostT = 0; this.cool = 0;
       this.heli = null; this.heliCool = 0; this.uc = null; this.ucN = 0; this.ucT = 0;
-      this.off = { speed: 0, walk: 0, crash: 0, moto: 0 };   // offences: s speeding through the village, s on its sidewalks, crashes into the traffic, police motorcyclists knocked off
+      this.off = { speed: 0, walk: 0, crash: 0 };   // offences: s speeding through the village, s on its sidewalks, crashes into the traffic
       this.st = { blocks: 0, strips: 0, evaded: 0, hideMax: 0, heliT: 0, ambush: 0, logs: 0, logHits: 0, eur: 0 };   // the rap sheet: roadblocks and strips got through, times lost, the longest out of sight, s under the helicopter, ambushes, log piles let go, patrol cars on the logs, the damage
       // where the spike strips and the roadblocks go: straight stretches past the village (no bend tighter than a 200 m radius within 60 m; up
       // among the hairpins a gentle bend will do, 110 m within 40 m), 1.4 km apart at least: two strips, then a roadblock and a strip in turn
@@ -6221,25 +6214,17 @@ const Core = (function () {
       }
     }
     // a patrol car at s (m along the road), d across it, turned by rot from the road's direction; mode 'chase', 'park', 'wait' (an ambush) or
-    // 'civil' (the unmarked car); off `delay` s after the start; kind 'car' (a VORTEX), 'moto', 'van' or 'uc' (the unmarked car, dark)
+    // 'civil' (the unmarked car); off `delay` s after the start; kind 'car' (a VORTEX), 'van' or 'uc' (the unmarked car, dark)
     _car(s, d, rot, mode, delay, kind) {
-      const T = this.T, race = this.race, i = T.idx(s), o = race.opts, K = kind || 'car', moto = K === 'moto', van = K === 'van';
-      const M = moto ? POL_MOTO : van ? POL_VAN : MODELS.find(m => m.id === 'vortex');
-      const c = new Car(M, { id: 100 + (++this.nid), name: 'POLICIJA', color: K === 'uc' ? 0x22262d : 0xf2f4f6, skill: moto ? 1.08 : 1.05, assist: CSK.aiAssist, phys: o.phys, upg: van ? null : POL_UPG });
+      const T = this.T, race = this.race, i = T.idx(s), o = race.opts, K = kind || 'car', van = K === 'van';
+      const M = van ? POL_VAN : MODELS.find(m => m.id === 'vortex');
+      const c = new Car(M, { id: 100 + (++this.nid), name: 'POLICIJA', color: K === 'uc' ? 0x22262d : 0xf2f4f6, skill: 1.05, assist: CSK.aiAssist, phys: o.phys, upg: van ? null : POL_UPG });
       c.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.hd[i] + rot); if (T.hasElev) { c.y = c.py = T.hy[i]; c.roadY = c.y; }
       c.police = true; c.pol = { mode, kind: K, t: 0, delay: delay || 0, spike: null, unit: van ? 0 : ++this.unit, side: this.R() < 0.5 ? -1 : 1, v0: 0, hitP: -1 };
-      c.skCap = moto ? 1.16 : this.D.pace; c.rubber = 1; c.dmgMode = o.damage == null ? 2 : o.damage; c.dmgK = moto ? 0.5 : 0.3; c.wet = race.cars[0] ? race.cars[0].wet : 1; if (race.cars[0]) c.wx = race.cars[0].wx;   // (the weather of the race's cars: its grip and its brakes)
-      if (moto) c.vprof = this._motoProf();
+      c.skCap = this.D.pace; c.rubber = 1; c.dmgMode = o.damage == null ? 2 : o.damage; c.dmgK = 0.3; c.wet = race.cars[0] ? race.cars[0].wet : 1; if (race.cars[0]) c.wx = race.cars[0].wx;   // (the weather of the race's cars: its grip and its brakes)
       c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.dist = c.q.s - T.startS; c.locked = mode !== 'chase' || race.state !== 'racing' || delay > 0;
-      c.ck = { m: moto ? 430 : van ? 2900 : K === 'uc' ? 1650 : 1750, gl: 0, glT: 1 };   // (the real masses with the crew: a patrol saloon, the unmarked car, the van, a motorbike with its rider)
+      c.ck = { m: van ? 2900 : K === 'uc' ? 1650 : 1750, gl: 0, glT: 1 };   // (the real masses with the crew: a patrol saloon, the unmarked car, the van)
       c.num = 0; this.cars.push(c); return c;
-    }
-    // the motorcyclists' speed along the road: the race's AI profile, up to 10 % quicker in the slow bends (the hairpins)
-    _motoProf() {
-      if (this.mprof) return this.mprof;
-      const vp = this.race.vprof, out = new Float32Array(vp.length);
-      for (let i = 0; i < vp.length; i++) out[i] = vp[i] * (1 + 0.1 * clamp((32 - vp[i]) / 18, 0, 1));
-      return (this.mprof = out);
     }
     // a side road (Track.stubs) whose junction lies 100-330 m ahead of the player, out of their sight, long enough to hide a car and with no
     // patrol car in it yet: the nearest one of them now and then a farther one; -1: none
@@ -6281,7 +6266,7 @@ const Core = (function () {
       for (const c of this.cars) {
         if (c.pol.mode !== 'chase' || c.locked || c.pol.stub || c.pol.kind === 'van') continue;
         const g = S.sb - c.q.s; if (g > 500 || g < -90) continue;
-        const block = !blk && nIn > 0 && c.pol.kind !== 'moto'; if (block) blk = true; else nIn++;
+        const block = !blk && nIn > 0; if (block) blk = true; else nIn++;
         c.pol.stub = { k: pk, dir: 1, chase: true, block, bs: this.R() < 0.5 ? -1 : 1, back: g < -6, t: 0 };
       }
     }
@@ -6298,7 +6283,7 @@ const Core = (function () {
       const race = this.race, P = race.player, T = this.T, D = this.D;
       if (!P) return;
       const run = race.state === 'racing' && !P.finished;
-      for (const c of this.cars) { c.hitCar = 0; c.hitWall = 0; }   // (this step's knocks: a motorcyclist knocked hard comes off, see post)
+      for (const c of this.cars) { c.hitCar = 0; c.hitWall = 0; }   // (this step's knocks)
       if (run && this.chk && this.chk.st !== 'done') this._check(dt);
       if (run && this.goal && P.q.s > this.goal.s - 160) { P.parkS = this.goal.s + 2; P.parkD = this.goal.d; }   // (the autopilot (tests, the demo) drives into the building: aiControl's slot)
       if (run && this.stage === 'chase') {
@@ -6306,14 +6291,14 @@ const Core = (function () {
         for (const a of this.amb) if (!a.done && P.q.s > a.s - 600) { a.done = true; const sk = this._stubNear(a.s - 40, 130);   // (in a side road by the hut when there is one: hidden there, facing out)
           if (sk >= 0) a.car = this._stubCar(sk, 'wait'); else { const i = T.idx(a.s), bar = a.side > 0 ? T.br[i] : T.bl[i]; a.car = this._car(a.s, a.side * Math.min(bar - 1.4, T.wAt(i) + 2.2), -a.side * 0.5, 'wait', 0); } }
         this._stubChase();
-        // one more from behind, out of sight (not while they have lost the player); from the heat D.moto on, now and then a motorcyclist. The
+        // one more from behind, out of sight (not while they have lost the player); a patrol car (no motorcyclists: the decision of 30. 11.). The
         // player down a side road: only the ones after them there count, one more of them, three times as often (up the road to its junction)
-        const inS = this.inStub >= 0; let n = 0, nm = 0; for (const c of this.cars) if (c.pol.mode === 'chase' && (!inS || (c.pol.stub && c.pol.stub.chase))) { n++; if (c.pol.kind === 'moto') nm++; }
+        const inS = this.inStub >= 0; let n = 0; for (const c of this.cars) if (c.pol.mode === 'chase' && (!inS || (c.pol.stub && c.pol.stub.chase))) n++;
         const want = Math.min(D.max + (inS ? 1 : 0), 1 + Math.floor(this.heat) + (inS ? 1 : 0));
         if (!this.lost && n < want && (this.joinT += dt * (inS ? 3 : 1)) > D.join && P.q.s - T.startS > 350) {
-          this.joinT = 0; const sk = !inS && this.R() < D.side ? this._stubAhead(P) : -1, moto = sk < 0 && this.heat >= D.moto && nm < 2 && this.R() < 0.4;
+          this.joinT = 0; const sk = !inS && this.R() < D.side ? this._stubAhead(P) : -1;
           if (sk >= 0) { const c = this._stubCar(sk, 'chase'); this._event('join', c.x, c.z, c, T.stubs[sk].s0, { stub: T.stubs[sk].name, sKind: T.stubs[sk].kind }); }   // (out of a side road ahead of them, as it comes)
-          else { const c = this._car(P.q.s - 260, 2.3, 0, 'chase', 0, moto ? 'moto' : 'car'), v = Math.min(30, P.speed + 6); c.vx = Math.cos(c.h) * v; c.vz = Math.sin(c.h) * v; c.locked = false; this._event('join', c.x, c.z, c); }
+          else { const c = this._car(P.q.s - 260, 2.3, 0, 'chase', 0, 'car'), v = Math.min(30, P.speed + 6); c.vx = Math.cos(c.h) * v; c.vz = Math.sin(c.h) * v; c.locked = false; this._event('join', c.x, c.z, c); }
         }
         // the unmarked car: ~420 m ahead of the player (out of sight), on the uphill half of the road at the traffic's pace
         if (!this.uc && this.ucN < 2 && this.heat >= D.uc && !this.lost && (this.ucT += dt) > 3) {
@@ -6331,8 +6316,8 @@ const Core = (function () {
         }
       }
       if (this.heli) this._heli(dt);
-      // the two nearest patrol cars (not the motorcyclists) go for the player, the others keep their distance behind them
-      const near = this.cars.filter(c => c.pol.mode === 'chase' && !c.locked && c.pol.kind !== 'moto' && P.q.s - c.q.s < 55 && P.q.s - c.q.s > -20).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
+      // the two nearest patrol cars go for the player, the others keep their distance behind them
+      const near = this.cars.filter(c => c.pol.mode === 'chase' && !c.locked && P.q.s - c.q.s < 55 && P.q.s - c.q.s > -20).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
       for (const c of this.cars) { c.pol.atk = near.indexOf(c) >= 0 && near.indexOf(c) < D.atk; c.pol.boxF = false; }
       // boxing in (GTA's police): the player crawling (under 16 km/h: after a spin, a crash, not round a hairpin) with two of them close: the second
       // gets round in front of them
@@ -6379,7 +6364,7 @@ const Core = (function () {
         for (const c of cars) { let imp = crashCollide(pc[i], c); const R = c.tl; if (R && !R.fall && !c.net) { const it = crashCollide(pc[i], R); if (it > imp) { imp = it; c.contactX = R.contactX; c.contactZ = R.contactZ; } }   // (its semi-trailer: rammed as the car)
           const R2 = R && R.next; if (R2 && !R2.fall && !c.net) { const it = crashCollide(pc[i], R2); if (it > imp) { imp = it; c.contactX = R2.contactX; c.contactZ = R2.contactZ; } }   // (a road train's second tank too)
           if (imp > 0.3 && c.isPlayer) { if (now - p.hitP > 0.25) p.pushT = now; p.hitP = now;
-          if (p.mode === 'chase' && p.kind !== 'moto') { if (imp > 2) { this.rams++; if (!(p.cool > 0) && imp > 4) { this._event('ram', c.contactX, c.contactZ, pc[i]); this.st.eur += POL_EUR.ram; } }
+          if (p.mode === 'chase') { if (imp > 2) { this.rams++; if (!(p.cool > 0) && imp > 4) { this._event('ram', c.contactX, c.contactZ, pc[i]); this.st.eur += POL_EUR.ram; } }
             if (!(p.cool > 0) && (imp > 6 || now - p.pushT > this.D.pit)) p.cool = this.D.cool + this.R() * this.D.coolR; }
           else if (p.block && imp > 4) this.st.eur += POL_EUR.block; } }
         for (let j = i + 1; j < pc.length; j++) crashCollide(pc[i], pc[j]);
@@ -6410,12 +6395,11 @@ const Core = (function () {
           else if (P.q.s - c.q.s < -25) c.stuckT = 0;   // (got ahead of the player: it waits for them on purpose)
           else if (c.speed < 1.2) c.stuckT += dt; else c.stuckT = Math.max(0, c.stuckT - dt);
           const nFlat = ((c.flat || 0) & 1) + ((c.flat >> 1) & 1) + ((c.flat >> 2) & 1) + ((c.flat >> 3) & 1);
-          if (c.pol.kind === 'moto') { if (c.hitCar > 4 || c.hitWall > 6.5 || nFlat >= 1 || c.dmg > 0.45) this._down(c, c.hitCar > 4 ? 'car' : c.hitWall > 6.5 ? 'wall' : nFlat ? 'flat' : 'dmg'); }   // (a motorcyclist knocked, into a barrier, on a burst tyre: off)
-          else if (c.dmg >= 0.95 || nFlat >= 3 || (c.stuckT > 6 && Math.abs(P.q.s - c.q.s) < 150)) { c.pol.mode = 'out'; this.wrecked++; this.st.eur += POL_EUR.wreck; this._event('wreck', c.x, c.z, c, null, { why: c.dmg >= 0.95 ? 'dmg' : nFlat >= 3 ? 'flat' : 'stuck' }); }
+          if (c.dmg >= 0.95 || nFlat >= 3 || (c.stuckT > 6 && Math.abs(P.q.s - c.q.s) < 150)) { c.pol.mode = 'out'; this.wrecked++; this.st.eur += POL_EUR.wreck; this._event('wreck', c.x, c.z, c, null, { why: c.dmg >= 0.95 ? 'dmg' : nFlat >= 3 ? 'flat' : 'stuck' }); }
           else if (c.stuckT > 6) c.pol.mode = 'gone';   // (stuck out of sight: taken off, another will come)
         }
       }
-      // lost far behind: gone (a wreck, a van, a motorbike down or an ambush left behind: once 400 m back)
+      // lost far behind: gone (a wreck, a van or an ambush left behind: once 400 m back)
       for (let k = this.cars.length - 1; k >= 0; k--) { const c = this.cars[k], m = c.pol.mode;
         if (P.q.s - c.q.s > 1100 || m === 'gone' || ((m === 'out' || m === 'down' || m === 'wait' || c.pol.kind === 'van') && P.q.s - c.q.s > 400)) { this.cars.splice(k, 1); if (c === this.uc) this.uc = null; } }
       // who sees the player: an ambush that does is after them, the unmarked car shows itself when they come up behind it; out of everyone's
@@ -6462,7 +6446,7 @@ const Core = (function () {
         if (P.speed > 3) for (let k = 0; k < 4; k++) { const q = P.wq[k]; if (q.i >= 0 && Math.abs(q.d) > T.wAt(q.a) && Math.abs(q.d) < T.wAt(q.a) + T.walk[q.d > 0 ? 1 : 0][q.a]) { this.off.walk += dt; break; } }
       }
       // the heat: the distance, people knocked down, patrol cars wrecked, the offences, fleeing the checkpoint; a star less for every time they lost the player
-      this.heat = clamp(1 + (P.q.s - T.startS) / 3500 + this.chkHeat + this.hitPeople * 0.4 + Math.min(1, this.wrecked * 0.1) + this.off.moto * 0.35 + this.off.crash * 0.12 + Math.min(0.6, this.off.speed * 0.02) + Math.min(0.6, this.off.walk * 0.04) - this.cool, 1, 5);
+      this.heat = clamp(1 + (P.q.s - T.startS) / 3500 + this.chkHeat + this.hitPeople * 0.4 + Math.min(1, this.wrecked * 0.1) + this.off.crash * 0.12 + Math.min(0.6, this.off.speed * 0.02) + Math.min(0.6, this.off.walk * 0.04) - this.cool, 1, 5);
       this.heatMax = Math.max(this.heatMax || 1, this.heat);
       // busted: nearly stopped with a patrol car close by for 3 s (the meter drains at half that pace)
       if (run && this.stage === 'chase') {
@@ -6598,15 +6582,6 @@ const Core = (function () {
       if (this.lost) this._found(c);
       this._event('undercover', c.x, c.z, c);
     }
-    // a motorcyclist comes off: the rider thrown onto the road (a person of the traffic's: flies, lies, gets up and stays by the bike), the
-    // motorbike slides on and lies there; knocked off by the player: an offence
-    _down(c, why) {
-      const tf = this.race.tf, byP = this.race.time - c.pol.hitP < 0.3;
-      c.pol.mode = 'down'; c.pol.downT = this.race.time;
-      if (tf) { const p = tf._ped(3, c.q.s, c.q.d > 0 ? 1 : -1, 'walk'); p.moto = 1; p.pol = 1; p.x = c.x; p.z = c.z; p.y = c.y + 0.9; p.look = 0.37; tf._throw(p, c.vx, c.vz, 0); c.pol.rider = p; }
-      if (byP) { this.off.moto++; this.st.eur += POL_EUR.moto; }
-      this._event('motoDown', c.x, c.z, c, null, { byP, why });
-    }
     // a spike strip across the road at s: from the edge on its side over all but the last 2.8 m (3.6 m on Vršič's wide road) at the other edge; the patrol car that brought it
     // parked just off the road before it, on the strip's side
     _spike(s) {
@@ -6685,20 +6660,20 @@ const Core = (function () {
       return out;
     }
   }
-  // a patrol car's driving: parked (a strip, a roadblock, an ambush waiting), out or a motorbike down: brakes on. The unmarked car before it
+  // a patrol car's driving: parked (a strip, a roadblock, an ambush waiting), out: brakes on. The unmarked car before it
   // shows itself: up the road like the traffic (civilDrive). Searching: along the road like the AI, easy. Chasing: the AI's (aiControl: the
-  // road, the corridor through the traffic, faster the farther behind), and within ~55 m of the player it goes for them (see Police); a
-  // motorcyclist rides on their tail; the unmarked car woken ahead of them slows in front of them
+  // road, the corridor through the traffic, faster the farther behind), and within ~55 m of the player it goes for them (see Police); the
+  // unmarked car woken ahead of them slows in front of them
   function polControl(c, race, dt) {
     const P = race.player, pc = c.pol;
     c.noReverse = true;   // (a patrol car holding its brake stays put, a wreck too; only turning round backs it up: roadTurn, stubDrive)
     if (pc.mode === 'civil' && !c.locked) { civilDrive(c, race); return; }
     if (pc.stub && !c.locked && P && race.pol.stage !== 'over' && (pc.mode === 'chase' || pc.mode === 'search') && polStub(c, race, pc.stub, dt)) return;
     if ((pc.mode !== 'chase' && pc.mode !== 'search') || c.locked || !P || race.pol.stage === 'over') { c.inThr = 0; c.inBrk = 1; c.inSteer = 0; c.inHand = 0; return; }
-    const gap = P.q.s - c.q.s, moto = pc.kind === 'moto';
-    c.skCap = pc.mode === 'search' ? 0.8 : moto ? 1.16 : race.pol.D.pace;
+    const gap = P.q.s - c.q.s;
+    c.skCap = pc.mode === 'search' ? 0.8 : race.pol.D.pace;
     if (pc.mode === 'search') { c.rubber = 1; aiControl(c, race, dt); return; }
-    if (pc.boxF && gap > -18 && gap < 30 && !P.finished && pc.kind !== 'moto') {   // (boxing them in: round them to a spot 6 m ahead of them, a little to the side, at their speed)
+    if (pc.boxF && gap > -18 && gap < 30 && !P.finished) {   // (boxing them in: round them to a spot 6 m ahead of them, a little to the side, at their speed)
       const T = race.track, ch = Math.cos(P.h), sh = Math.sin(P.h), sd = pc.side; aiControl(c, race, dt);
       const tx = P.x + ch * 7 - sh * sd * 1.6, tz = P.z + sh * 7 + ch * sd * 1.6, ahead = (c.x - P.x) * ch + (c.z - P.z) * sh; steerAt(c, tx, tz);
       const vT = P.speed + clamp((7 - ahead) * 0.6, -3, 6); c.inThr = c.speed < vT ? 0.8 : 0; c.inBrk = c.speed > vT + 1 ? clamp((c.speed - vT) / 4, 0.2, 1) : 0; c.inHand = 0; return;
@@ -6708,19 +6683,14 @@ const Core = (function () {
     aiControl(c, race, dt);
     if (P.finished || gap > 55 || gap < -20 || P.busted) return;
     const sp = c.speed, ch = Math.cos(P.h), sh = Math.sin(P.h), lat = (c.x - P.x) * -sh + (c.z - P.z) * ch, sd = lat > 0 ? 1 : -1, T = race.track;
-    if (gap > 4 && !(race.pol.slowT > 1)) { let k = 0; for (let s = c.q.s; s < P.q.s + 8; s += 4) k = Math.max(k, Math.abs(T.k[T.idx(s)])); if (k > 1 / 45) { if (gap < (moto ? 8 : 11)) c.inThr = Math.min(c.inThr, 0.25); return; } }   // (a hairpin between them: along the road, not across it)
+    if (gap > 4 && !(race.pol.slowT > 1)) { let k = 0; for (let s = c.q.s; s < P.q.s + 8; s += 4) k = Math.max(k, Math.abs(T.k[T.idx(s)])); if (k > 1 / 45) { if (gap < 11) c.inThr = Math.min(c.inThr, 0.25); return; } }   // (a hairpin between them: along the road, not across it)
     let tx = P.x, tz = P.z;
-    if (race.pol.slowT > 1 && gap < 45) {   // (the player stopped for a second: up close behind them, a little to its side, and stop there: the arrest; a motorcyclist alongside; one alongside or ahead stops where it is)
-      if (gap < (moto ? 0.5 : 3)) { c.inThr = 0; c.inBrk = 1; c.inHand = 0; return; }
-      const back = moto ? 1.2 : 5.2, off = moto ? 2.3 : 1.1;
+    if (race.pol.slowT > 1 && gap < 45) {   // (the player stopped for a second: up close behind them, a little to its side, and stop there: the arrest; one alongside or ahead stops where it is)
+      if (gap < 3) { c.inThr = 0; c.inBrk = 1; c.inHand = 0; return; }
+      const back = 5.2, off = 1.1;
       tx = P.x - ch * back - sh * sd * off; tz = P.z - sh * back + ch * sd * off;
       const dd = Math.hypot(tx - c.x, tz - c.z); steerAt(c, tx, tz);
       c.inThr = dd > 2.5 && sp < Math.min(14, dd * 0.8) ? clamp(dd / 15, 0.25, 1) : 0; c.inBrk = dd < 2.5 || sp > dd * 0.9 + 1 ? 0.7 : 0; c.inHand = 0; return;
-    }
-    if (moto) {   // a motorcyclist: on their tail, ~7 m back and 1.7 m to its side (braking for the bends as the AI does); never rams them
-      const back = 7 + 1.5 * Math.sin(pc.t * 0.7), aiB = c.inBrk; tx = P.x - ch * back - sh * pc.side * 1.7 + P.vx * 0.25; tz = P.z - sh * back + ch * pc.side * 1.7 + P.vz * 0.25;
-      steerAt(c, tx, tz); const g2 = gap - back; c.inThr = g2 > 3 ? 1 : g2 > 0 ? 0.55 : 0; c.inBrk = g2 < -1.5 ? clamp(-g2 * 0.25, 0.2, 1) : 0; c.inHand = 0;
-      if (aiB > 0.3) { c.inThr = 0; c.inBrk = Math.max(c.inBrk, aiB); } return;
     }
     if (pc.kind === 'uc' && gap < 0) {   // the unmarked car woken ahead of them: in front of them on their line, slower than them (a brake test), until they are past
       const i = T.idx(c.q.s + 12); tx = T.px[i] + T.nx[i] * P.q.d; tz = T.pz[i] + T.nz[i] * P.q.d; steerAt(c, tx, tz);
@@ -6772,7 +6742,7 @@ const Core = (function () {
     }
     stubQueue(c, race, S, 1); return true;
   }
-  // a patrol car in a side road (or on its way in or out) behind a fellow one further along it (not a wreck or a motorbike down) in its way
+  // a patrol car in a side road (or on its way in or out) behind a fellow one further along it (not a wreck) in its way
   // (within 10 m ahead, overlapping across): held back to stay ~1.5 m off its bumper, so they queue rather than push into each other (with the
   // contacts as they are two pushing at each other would stay locked); not while it turns round
   function stubQueue(c, race, S, dir) {
