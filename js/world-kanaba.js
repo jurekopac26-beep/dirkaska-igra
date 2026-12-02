@@ -83,15 +83,20 @@
      lodges, the shops) ---- */
   const KIOSKS = [[-1507, -867], [-1526, -854], [-1527, -849], [-1567, -869]];
   const kiosks = [];
+  const segD = (x, z, L) => { let b = Infinity; for (let k = 2; k < L.length; k += 2) { const ax = L[k - 2], az = L[k - 1], dx = L[k] - ax, dz = L[k + 1] - az,
+    t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
   function kioskPlan(exclPush) {
     kiosks.length = 0;
+    const SR = (T.def && T.def.stranske) || [];
     for (const [x0, z0] of KIOSKS) {
       const n = vrNear(x0, z0); if (!n || n.i < 0) continue;
-      const i = n.i, sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, bar = sd > 0 ? T.br[i] : T.bl[i];
-      const o = sd * (bar + 3.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;   // (at the road's edge, beyond the barrier: its front to the road)
-      if (kiosks.some(k => Math.hypot(k.x - x, k.z - z) < 4.2)) { const s2 = (i + 5) % T.px.length, o2 = sd * ((sd > 0 ? T.br[s2] : T.bl[s2]) + 3.4); kiosks.push({ x: T.px[s2] + T.nx[s2] * o2, z: T.pz[s2] + T.nz[s2] * o2, i: s2, sd }); }
-      else kiosks.push({ x, z, i, sd });
-      const k = kiosks[kiosks.length - 1]; exclPush(k.x, k.z, 3.6);
+      const i = n.i, sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, N = T.px.length;
+      // (at the road's edge, beyond the barrier: its front to the road; moved along it, 5 points at a time, off another kiosk and off a side
+      // road of OpenStreetMap, def.stranske: a kiosk by the mouth, not in it)
+      const at = (j) => { j = (j % N + N) % N; const o = sd * ((sd > 0 ? T.br[j] : T.bl[j]) + 3.4); return { x: T.px[j] + T.nx[j] * o, z: T.pz[j] + T.nz[j] * o, i: j, sd }; };
+      const free = (k) => !kiosks.some(q => Math.hypot(q.x - k.x, q.z - k.z) < 4.2) && !SR.some(r => segD(k.x, k.z, r[6]) < r[3] / 2 + 4);
+      let k = at(i); for (const d of [5, -5, 10, -10, 15, -15, 20, -20]) { if (free(k)) break; k = at(i + d); }
+      kiosks.push(k); exclPush(k.x, k.z, 3.6);
     }
   }
   function kioskBuild(scen) {
