@@ -3,14 +3,13 @@
 // right for ~88 % of it (def.drops -> Track.dropAt: a car over its edge falls, Race._fall), long bends (the tightest ~28 m), 77 bumps in the
 // brown earth, the land cover the rain forest's. A whole time trial on the autopilot: the stock rally car and the TITAN CISTERNA (the road's own
 // vehicle, def.vehicle), dry and in the rain: each reaches the finish, no stand-still, never stuck, the tanker's trailer on its kingpin.
-// ZNANO (known, not counted as a failure; docs/proge/tapini.md promises it, nothing on main reads it): def.vehicle, def.relief, def.aiVmax,
-// def.dropCare and def.wideLine are read by no code on main (the support was in #951, closed unmerged), so the autopilot drives the tanker
-// at ~25 m/s instead of 11 and sends it over the drop, and the medals (the tanker on the slow autopilot x 1.02) are far off its time.
-// Once fixed the ZNANO lines say so: then make them checks.
+// The road's own settings from #951 (def.vehicle, def.aiVmax, def.dropCare, def.wideLine: core.js, game.js, tests/lib/sim.js ownModel) are
+// checked in 6. ZNANO (known, not counted as a failure): def.relief is read by no code on main, and the medals (the tanker on the slow
+// autopilot x 1.02) are far off its time (js/tracks/tapini.js, the track's own work, #1208). Once fixed the ZNANO lines say so: then make them checks.
 //   node tests/tapini.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
-const { DT, seeded } = require('./lib/sim.js');
+const { DT, seeded, ownModel } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0, known = 0;
@@ -85,18 +84,40 @@ for (const [tag, M, rain] of [['rally car, dry', RALLY, 0], ['tanker, dry', CI, 
   else check(`time trial (${tag}): the trailer on its kingpin (within 5 cm), torn off only over the edge of the drop`, !!P.tl && gapN * DT > 3 && gap < 0.05 && !tornBad, `gap ${(gap * 100).toFixed(2)} cm over ${(gapN * DT).toFixed(1)} s${torn ? ', torn off over the edge' : ''}`);
 }
 
-// 5. the medals: gold < silver < bronze, dry and wet, the rain slower; ZNANO: the tanker on the slow autopilot (def.aiVmax 11 m/s, def.dropCare)
-// never over the edge, its time x 1.02 the gold
+// 5. the medals: gold < silver < bronze, dry and wet, the rain slower; the tanker on the slow autopilot (def.aiVmax 11 m/s, def.dropCare) never
+// over the edge, no faster than def.aiVmax (15 % over it at most: the autopilot's hold on its speed lags on the −17.6 % slope); ZNANO: its time x 1.02 the gold
 {
   const M = def.medals, asc = (a) => Array.isArray(a) && a.length === 3 && a[0] < a[1] && a[1] < a[2];
   check('medals: gold < silver < bronze, dry and wet, the rain slower', asc(M.cs) && asc(M.wet.cs) && M.wet.cs.every((v, k) => v > M.cs[k]), `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s`);
   for (const o of races.filter(x => x.M === CI)) {
-    znano(`the tanker on the autopilot (${o.rain ? 'rain' : 'dry'}) no faster than def.aiVmax (${def.aiVmax} m/s) and never over the edge of the drop (def.dropCare)`,
-      o.vmax < def.aiVmax + 1 && !o.falls, `fastest ${o.vmax.toFixed(1)} m/s, falls ${o.falls}`);
+    check(`the tanker on the autopilot (${o.rain ? 'rain' : 'dry'}) no faster than def.aiVmax (${def.aiVmax} m/s, +15 %) and never over the edge of the drop (def.dropCare)`,
+      o.vmax < def.aiVmax * 1.15 && !o.falls, `fastest ${o.vmax.toFixed(1)} m/s, falls ${o.falls}`);
     const g = o.rain ? M.wet.cs[0] : M.cs[0];
     znano(`the gold (${o.rain ? 'rain' : 'dry'}) is the tanker's time on the autopilot x 1.02 (±3 s)`, o.fin && Math.abs(o.time * 1.02 - g) < 3, `gold ${g} s, autopilot ${o.time ? o.time.toFixed(1) : '-'} s x 1.02 = ${o.time ? (o.time * 1.02).toFixed(1) : '-'} s`);
   }
 }
 
-console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks${known ? ` (${known} ZNANO: docs/proge/tapini.md, the tanker's autopilot)` : ''}`);
+// 6. the road's own settings (#951): def.vehicle the TITAN CISTERNA (the player's whatever the chosen car, tests/lib/sim.js ownModel as game.js
+// myM), on no other track; def.aiVmax caps the autopilot's speed profile; def.dropCare: slower in a bend over the drop than without it;
+// def.wideLine: the line swings out in the tight bends; the rescue leaves the tanker standing (def.vehicle, Race.rescue)
+{
+  const own = ownModel(C, 'tapini'), other = C.TRACKS.filter(d => d.id !== 'tapini' && ownModel(C, d.id));
+  check('def.vehicle: the tanker is the player\'s on Tapini, no other track has its own vehicle', !!own && own.id === 'cisterna' && !other.length, `${own ? own.id : '-'}; others: ${other.map(d => d.id).join(', ') || 'none'}`);
+  const T0 = new C.Track(Object.assign({}, def, { aiVmax: 0, dropCare: 0, wideLine: false }));
+  const lat = 9, v1 = T.speedProfile(lat, 7, 30), v0 = T0.speedProfile(lat, 7, 30);
+  let vtop = 0, slower = 0, drop = 0, swing = 0;
+  for (let i = T.startIdx; i < T.finishIdx; i++) { vtop = Math.max(vtop, v1[i]); swing = Math.max(swing, Math.abs(T.rl[i] - T0.rl[i])); }
+  const T1 = new C.Track(Object.assign({}, def, { aiVmax: 0, wideLine: false })), v2 = T1.speedProfile(lat, 7, 30);
+  for (let i = T.startIdx; i < T.finishIdx; i++) if (T.dropAt[0][i] || T.dropAt[1][i]) { drop++; if (v2[i] < v0[i] - 0.1) slower++; }
+  check('def.aiVmax: the autopilot\'s speed profile no faster than 11 m/s (without it 30)', vtop <= def.aiVmax + 1e-6 && Math.max(...v0) > def.aiVmax + 1, `top ${vtop.toFixed(1)} m/s, without ${Math.max(...v0).toFixed(1)} m/s`);
+  check('def.dropCare: slower in the bends over the drop than without it', slower > 0, `${slower} of ${drop} samples over the drop slower`);
+  check('def.wideLine: the racing line swings out in the tight bends (over 0.1 m from the line without it: the road 4 m wide)', swing > 0.1, `at most ${swing.toFixed(2)} m`);
+  const orig = Math.random; Math.random = seeded(3);
+  const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: CI, assist: 2, phys: 'cs', seed: 11, difficulty: 1, tt: true, rain: 0, damage: 2 }), P = r.player; r.start();
+  for (let t = 0; t < 15; t += DT) { C.aiControl(P, r, DT); r.step(DT); }
+  const v = P.speed; r.rescue(P); Math.random = orig;
+  check('def.vehicle: the rescue leaves the tanker standing (not off at 8 m/s)', v > 3 && Math.hypot(P.vx, P.vz) < 0.01, `${v.toFixed(1)} m/s before, ${Math.hypot(P.vx, P.vz).toFixed(2)} m/s after`);
+}
+
+console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks${known ? ` (${known} ZNANO: the medals, js/tracks/tapini.js)` : ''}`);
 process.exitCode = bad ? 1 : 0;
