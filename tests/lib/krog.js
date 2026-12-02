@@ -6,7 +6,7 @@
 //              entries: the short round (tests/run.js --kratek: the related tests, and the tests over every track only on these tracks)
 //   vse        anything else, every test (the full suites): the game's code, the tests, the tools, the workflows; a test track's file
 //              (frozen, CLAUDE.md »Testne proge«), a track deleted, a new track not after all the others, any file not known here
-// A track's own files: js/tracks/<id>.js, js/data/<id>.js, js/world-<theme>.js (a theme of real tracks only; with it the tracks of that
+// A track's own files: js/tracks/<id>.js, js/data/<id>.js, js/lang/<id>.js (its words in English), js/world-<theme>.js (a theme of real tracks only; with it the tracks of that
 // theme and those whose world builds with it, World.ext.<theme>), tests/<id>[-x].test.js, tests/browser/<id>[-x].test.mjs, tools/<id>/**,
 // a picture or a video of assets/ or maketa-menija/ with the id in its name (assets/tracks/<id>-rain.webp, assets/maps/corner-<id>.webm),
 // a new flag (assets/flags/<country>.svg added). A variant of a changed track (def.variantOf) goes with it.
@@ -101,10 +101,10 @@ function tabele(nove = []) {
     return i < 0 ? null : `line ${i + 1} not only the tracks' entries` + (TABELA.test(nova.split('\n')[i] || '') ? ` (${(TABELA.exec(nova.split('\n')[i]) || [])[2]})` : '');
   };
 }
-// index.html, garaza.html: only the tracks' own script lines (js/tracks/<id>.js, js/data/<id>.js, js/world-<theme>.js); a new track's line
+// index.html, garaza.html: only the tracks' own script lines (js/tracks/<id>.js, js/data/<id>.js, js/lang/<id>.js, js/world-<theme>.js); a new track's line
 // after every other track's (Core.TRACKS keeps the scripts' order: the cars of the other tracks' races, races.test.js /car, go by it)
 function strani(stara, nova, { Pt }) {
-  const SKR = /^\s*<script src="js\/(?:tracks\/|data\/|world-)([\w-]+)\.js"><\/script>\s*$/, svoja = (l) => { const m = SKR.exec(l); return !!(m && Pt.has(m[1])); };
+  const SKR = /^\s*<script src="js\/(?:tracks\/|data\/|lang\/|world-)([\w-]+)\.js"><\/script>\s*$/, svoja = (l) => { const m = SKR.exec(l); return !!(m && Pt.has(m[1])); };
   const a = stara.split('\n').filter(l => !svoja(l)), b = nova.split('\n').filter(l => !svoja(l));
   if (a.join('\n') !== b.join('\n')) return 'other lines than the tracks\' scripts';
   const red = (t) => t.split('\n').map(l => (/^\s*<script src="js\/tracks\/([\w-]+)\.js"><\/script>/.exec(l) || [])[1]).filter(Boolean);
@@ -169,6 +169,7 @@ function razvrsti({ base, head = 'HEAD', cwd = ROOT, kodaMd = [] } = {}) {
     let m;
     if ((m = /^js\/tracks\/([\w-]+)\.js$/.exec(f))) { const ids = Object.values(V).filter(d => d.file === f).map(d => d.id); return { ids: ids.length ? ids : [m[1]], proga: true }; }
     if ((m = /^js\/world-([\w-]+)\.js$/.exec(f))) { const ids = poTemi(m[1]); return ids.length ? { ids, z: uporabniki(m[1]) } : null; }
+    if ((m = /^js\/lang\/([\w-]+)\.js$/.exec(f)) && V[m[1]]) return { ids: [m[1]] };
     if ((m = /^js\/data\/([\w-]+)\.js$/.exec(f))) { const ids = V[m[1]] ? [m[1]] : poTemi(m[1]); return ids.length ? { ids } : null; }
     if ((m = /^tests\/(?:browser\/)?([a-z0-9]+)(?:-[\w-]+)?\.test\.m?js$/.exec(f)) && V[m[1]]) return { ids: [m[1]] };
     if ((m = /^tools\/([\w-]+)\//.exec(f)) && V[m[1]]) return { ids: [m[1]] };

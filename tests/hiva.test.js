@@ -14,7 +14,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'hiva'), T = new C.Track(def), N = T.N;
 const root = path.join(__dirname, '..');
-const lang = fs.readFileSync(path.join(root, 'js', 'lang.js'), 'utf8');
+const lang = require('./lib/lang-vir.js')();
 
 // 1. the track
 check('track: »Hiva, Uzbekistan« (English »Khiva, Uzbekistan«), a closed lap, 3 laps, its own world (theme hiva), a real track (not test, not pending)',

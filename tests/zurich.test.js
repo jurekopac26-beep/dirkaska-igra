@@ -37,7 +37,7 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
 {
   // the HUD's names: the places as they are, any descriptive ones (Slovenian words) with their English in js/lang.js; no names of people
   const PLACES = new Set(['Utoquai', 'Feldeggstrasse', 'Kreuzplatz', 'Klosbachstrasse', 'Römerhof', 'Dolderstrasse', 'Hottingerstrasse', 'Heimplatz', 'Bellevue']);
-  const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), miss = [];
+  const lang = require('./lib/lang-vir.js')(), miss = [];
   for (const p of T.names) if (!PLACES.has(p.n) && !lang.includes(`'${p.n}':`)) miss.push(p.n);
   const people = /Brun|Guisan|Bürkli|Escher|Zwingli|Pestalozzi/;
   check('names on the HUD: places, and plain descriptions with their English (js/lang.js); every one with the commentator\'s lines; no people\'s names',
