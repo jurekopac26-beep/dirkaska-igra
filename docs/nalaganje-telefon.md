@@ -8,7 +8,7 @@ Odločitev Mateja 2. 12. 2026 (O-1-31, točka 6): izmeri čas prvega nalaganja v
 - Skoraj ves čas je **gradnja sveta** (`World.build`, 75–95 %); senčilniki 0,3–1,4 s, postavitev dirke in prva sličica 1–2,5 s. Omrežje (počasni 4G) ni ozko grlo: podatki prog so majhni, slike in zvoki se nalagajo vzporedno.
 - Popravek v tej veji: **Livorno** (najpočasnejša nezamrznjena), na telefonu 17,8 s → 10,9 s; razdalja do obale (`seaD` v `js/world-livorno.js`) hitrejša, rezultat enak bit za bitom; glej spodaj.
 - Kasnejše nalaganje zanimivosti, daljnega terena in okrasja **ni bilo uvedeno**: `finish` v `js/world.js` (sence AO na robovih, `aoWorld`) gre čez vse mreže sveta, zato bi gradnja dela sveta po startu spremenila sence ob cesti; grafika ne bi bila ista. Namesto tega pospešitve, ki dajo isti izid.
-- Pikes in Pikes G: vnaprejšnji izračun dela zbirna veja #758 (biketraveler), tu nedotaknjeni. #758 v koraku 9 načrtuje tudi Livorno in Nürburgring (samo načrt); Hakone, Katu in Lombok v #758 niso.
+- Pikes in Pikes G: vnaprejšnji izračun dela zbirna veja #758 (biketraveler), tu nedotaknjeni. #758 v koraku 9 načrtuje tudi Livorno in Nürburgring (samo načrt); Hakone in Lombok v #758 nista; Katu je (`ktNear`, `ktHx`, glej spodaj).
 - **Medvode** (25,6 s, najpočasnejša) je zamrznjena (`pending: true`): samo izmerjena.
 
 ## Kako je merjeno
@@ -115,3 +115,21 @@ Prvo nalaganje Livorna je krajše za ~7 s (~40 %). V celotni meritvi spodaj ima 
 - `nrNear` v `js/world.js` (najbližja točka proge; pri Livornu največji preostali del): `js/world.js` spreminja #758 (iskanje najbližje), zato tu ne.
 - Lombok: ~0,6 s (brez upočasnitve) v `THREE.Raycaster` v `js/world-ljudje.js` (prostor za gledalce); datoteka je skupna vsem progam.
 - Nürburgring, Hakone: čas razpršen po mnogih gradnikih, brez ene vroče funkcije.
+
+## Preostale proge nad 10 s: profil gradnje sveta (2. 12., brez sprememb kode)
+
+Profil CPU (brez upočasnitve, od »Start« do prve sličice; skupaj / `World.build`) za 9 nezamrznjenih prog nad 10 s. Pri nobeni koda ni spremenjena: datoteko sveta vsake spreminja odprti PR drugega računa (#608 Trki pri vseh razen `lombok`, #758 Hitro nalaganje pri šestih), `lombok` in `hakone` sta v dodelavah (#1100, #1255).
+
+| Proga | ms | Kje je čas | Stanje |
+|---|---|---|---|
+| `katu` | 4412 / 3781 | `world-katu.js` 47 %: `ktHx` 695 ms, `ktNear` 599 ms | oboje že pospeši #758 (`ktPackCells`, `ktPadGrid`) |
+| `caracoles` | 3606 / 2879 | `world-caracoles.js` 20 % (`caGH`, `caNear`), `vrNear` 318 ms | #758 (`caNearLt`, `caNearDd`) |
+| `chapman` | 3641 / 2816 | `world-chapman.js` 25 % (`chGH` 213 ms, `chGround`), `vrNear` 187 ms | #758 (`chGround` bere mrežo neposredno) |
+| `montreal` | 3422 / 2389 | `world-montreal.js` 22 % (`mtGroundMesh` 201 ms), senčilniki 478 ms | #758 |
+| `hakone` | 4723 / 3669 | `world-vrsic.js` 20 % (`vrNear` 585 ms), `world.js` 26 % | skupna datoteka zamrznjene proge; #862, #783, #1018, #1132 |
+| `nring` | 6069 / 4590 | `world.js` 43 % (`nrNear` 631 ms, `tri` 401 ms) | `js/world.js`: #758 |
+| `lombok` | 4849 / 3477 | `THREE.Raycaster` iz `world-ljudje.js` ~1,5 s | skupna datoteka: #758, #668, #713 |
+| `spa` | 3739 / 2503 | senčilniki 569 ms, `world.js` 23 %, `world-spa.js` 10 % | #758 |
+| `rbring` | 3587 / 2310 | senčilniki 519 ms, `world.js` 20 %, `world-ljudje.js` 13 % | #758 |
+
+Sklep: vroče funkcije teh prog že pospešuje #758; po njegovi združitvi meritev ponovi (`node tools/nalaganje-telefon.mjs --samo katu,caracoles,chapman,montreal,hakone,nring,lombok,spa,rbring`). Ostane `vrNear` v `js/world-vrsic.js` (`hakone`, `caracoles`, `chapman`), ki ga #758 ne spreminja.
