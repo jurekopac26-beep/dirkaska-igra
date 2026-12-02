@@ -71,6 +71,7 @@ function svg(size, rounded, fit) {
 }
 
 const OUT = [
+  { file: 'icon-32.png', size: 32, rounded: true, fit: 1 },   // the browser tab, drawn at its own size (sharper than the 192 one scaled down)
   { file: 'icon-192.png', size: 192, rounded: true, fit: 1 },
   { file: 'icon-512.png', size: 512, rounded: true, fit: 1 },
   { file: 'icon-maskable-512.png', size: 512, rounded: false, fit: 0.76 },
