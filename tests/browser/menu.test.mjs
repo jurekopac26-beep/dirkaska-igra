@@ -299,6 +299,18 @@ try {
     T.check('Snow: the season winter and the rain (snow in the race), Snow the one lit, the picture under snow (not rain)', s.w === 'rain' && s.season === 'winter' && s.snowy && !s.rainy && s.on === 'weather:snow', JSON.stringify(s));
     await click(page, 'weather:storm'); s = await wxNow();
     T.check('Storm after Snow: the season as it was before (summer), the storm, wet again', s.w === 'storm' && s.season === 'summer' && s.rainy && !s.snowy && s.on === 'weather:storm', JSON.stringify(s));
+    // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; no track has the flag yet: set here at run time): no Snow among
+    // the weathers, no Winter among the seasons; the place kept for the country's extreme weather (def.extreme) shown but not to be chosen
+    const nwSet = (o) => page.evaluate((o) => { const d = Core.TRACKS.find(x => x.id === 'nring'); d.noWinter = o.nw; d.extreme = o.ex; }, o);
+    const nwWx = () => ev(page, 'return [...root.querySelectorAll("#track-stage .wxv > button:not(.wxmore)")].map(b => b.className.replace("w-", "") + (b.getAttribute("aria-pressed") === "true" ? "*" : "") + (b.disabled ? "!" : ""));');
+    await nwSet({ nw: true }); await click(page, 'weather:rain'); let nw = await nwWx();
+    T.check('a track without winter (noWinter): Dry, Rain, Changing, Storm, no Snow', JSON.stringify(nw) === '["dry","rain*","change","storm"]', JSON.stringify(nw));
+    await click(page, 'more-options'); nw = await ev(page, 'return [...root.querySelectorAll("[data-act^=\\"opt:season:\\"]")].map(b => b.dataset.act.slice(11));'); await done(page);
+    T.check('a track without winter: the seasons Summer and Autumn only', JSON.stringify(nw) === '["summer","autumn"]', JSON.stringify(nw));
+    await nwSet({ nw: true, ex: { name: 'Extreme' } }); await click(page, 'weather:storm'); nw = await nwWx();
+    T.check('the place for the country\'s extreme weather (def.extreme): after Storm, shown, not to be chosen', JSON.stringify(nw) === '["dry","rain","change","storm*","extreme!"]', JSON.stringify(nw));
+    await nwSet({}); await click(page, 'weather:storm'); nw = await nwWx();
+    T.check('without the flag: Snow back', JSON.stringify(nw) === '["dry","rain","change","storm*","snow"]', JSON.stringify(nw));
     await click(page, 'more-options'); await click(page, 'opt:season:autumn'); await click(page, 'opt:tod:dusk'); await click(page, 'opt:length:short');
     s = await page.evaluate(() => ({ season: __game.S.season, tod: __game.S.tod, length: __game.S.length }));
     T.check('the race options sheet: Autumn, Dusk and a Short race are the game\'s settings', s.season === 'autumn' && s.tod === 'dusk' && s.length === 'short', JSON.stringify(s));
