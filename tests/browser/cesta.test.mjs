@@ -115,12 +115,12 @@ try {
   T.check('Tianmen: the broken edge shows from the chase camera (the picture changes without it, and only with it: the same frame twice the same picture)',
     tPic.plain > tPic.px * 0.002 && tPic.same <= tPic.px * 0.002 && tPic.back <= tPic.px * 0.002, JSON.stringify(tPic));
 
-  // OpenStreetMap's bus stop (package E1): the map has no road beside this one that a car could take and no street lamps, only the stop
-  const tS = await page.evaluate(() => { const W = Render.world, T = window.__game.race.track, d = T.def.postaje || [], p = W.postaja; let m = 1e9, mi = 0;
-    if (p) for (let i = 0; i < T.N; i++) { const q = (p[0] - T.px[i]) ** 2 + (p[2] - T.pz[i]) ** 2; if (q < m) { m = q; mi = i; } }
-    return { osm: d.length, side: (T.def.stranske || []).length, stops: W.stats.stops, d: +Math.sqrt(m).toFixed(1), bar: p ? +Math.min(T.bl[mi], T.br[mi]).toFixed(1) : 0, dy: p ? +(p[1] - T.hy[mi]).toFixed(2) : 9, mouths: (W.cestaRob || []).filter(u => u[2] !== 0).length }; });
-  T.check('Tianmen: OpenStreetMap\'s bus stop for the look (a pole behind the barrier, on ground about level with the road); no side roads (the map has none)',
-    tS.osm === 1 && tS.stops === 1 && tS.side === 0 && tS.mouths === 0 && tS.d >= tS.bar + 0.5 && Math.abs(tS.dy) <= 1.5, JSON.stringify(tS));
+  // package E1: the map has no road beside this one that a car could take and no street lamps; its one bus stop is drawn once, with the
+  // roadside of def.obcestje (the world's own, 23. 11. 2026), not a second time by World.cesta.postaja
+  const tS = await page.evaluate(() => { const W = Render.world, T = window.__game.race.track;
+    return { osm: (T.def.postaje || []).length, side: (T.def.stranske || []).length, stop: ((T.def.obcestje || {}).stop || []).length, twice: !!W.postaja, mouths: (W.cestaRob || []).filter(u => u[2] !== 0).length }; });
+  T.check('Tianmen: no side roads (the map has none); OpenStreetMap\'s bus stop once, with the roadside of the world',
+    tS.osm === 0 && tS.side === 0 && tS.stop === 1 && !tS.twice && tS.mouths === 0, JSON.stringify(tS));
 
   await startTrack(page, 'livorno');
   const liv = await look(page);

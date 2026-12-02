@@ -9,11 +9,14 @@
 #        route     točke poti v vrstnem redu vožnje: [lat, lon, ime ceste v OSM ali null, opomba]; vsaka se pripne na najbližje
 #                  vozlišče ceste s tem imenom (null: katere koli ceste), med dvema točkama gre najkrajša pot po cestah
 #        prefer    imena cest, ki štejejo za krajše (ceste iz virov o progi); druge so 4-krat »daljše«
+#        allowWays (neobvezno) id-ji poti OSM (npr. "w123"), ki štejejo za vozne, čeprav niso cesta (trg ali pešpot na mestni progi)
 #        geoRoads, geoWater   zemljepisna imena cest in voda, ki smejo v izhod (druga imena se zbrišejo: OSM ima veliko ulic po osebah)
 #        marks     znamenitosti: [oznaka v igri (slovensko), angleško, vrsta, [OSM id-ji: "w123" pot, "r456" relacija; več: konveksni ovoj]]
 #        places    kraji za HUD: [oznaka, id vozlišča OSM (kraj; najbližja točka ceste) ali null, s v m (kadar id manjka)]
 #        dist      (neobvezno) razdalje od ceste v m: {"bld": 60, "trees": 60, "walls": 30, "coast": 400, "cliffs": 300, "shore": 300,
 #                  "water": 100, "rail": 200, "roads": 60, "grid": 150, "lamps": 30}
+#        driveExtra (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["pedestrian"]: ulica brez avtov, ki je na dirki zaprta)
+#        drive     (neobvezno) dodatne vrste OSM highway, po katerih sme pot (npr. ["track"] za zadnji makadamski del do znamenitosti)
 #        osmStep   (neobvezno) velikost kosov OSM v stopinjah [dlat, dlon], privzeto [0.03, 0.025] (API: največ 50.000 točk na zahtevo)
 #   2. Python: numpy in pillow sta v seji; pip install --break-system-packages scipy rasterio
 #   3. python3 -I tools/proga-podatki.py tools/<id>/config.json RAW [osm] [route] [data]   (brez korakov: vsi trije)
@@ -48,6 +51,7 @@ def load_config(path):
     c['_dir'] = os.path.dirname(os.path.abspath(path)); c.setdefault('closed', True)
     c['dist'] = dict(DIST, **c.get('dist', {}))
     for k in ('prefer', 'geoRoads', 'geoWater'): c[k] = set(c.get(k, []))
+    c['allowWays'] = set(str(w).lstrip('w') for w in c.get('allowWays', []))
     return c
 
 def r1(v, k=1):
@@ -106,7 +110,8 @@ def step_osm(raw):
 
 # ================= 2. the route (waypoints, the shortest way between them over the drivable roads) =================
 DRIVE = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service',
-         'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link'}
+         'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link',
+         'raceway'}   # (circuits: the track itself is highway=raceway in OSM; first used by Silkeborg, docs/nove-proge-1-0.md)
 
 def ll_dist(a, b):   # metres between two [lat, lon] (local flat earth; short steps)
     k = math.cos(math.radians((a[0] + b[0]) / 2))
@@ -118,7 +123,7 @@ def step_route(raw):
     osm = os.path.join(raw, C['id'] + '-osm.json'); D = json.load(open(osm)); N, W = D['nodes'], D['ways']
     G, byname = {}, {}
     for wid, (refs, t) in W.items():
-        if t.get('highway') not in DRIVE or t.get('area') == 'yes': continue
+        if (t.get('highway') not in DRIVE | set(C.get('drive', [])) and t.get('highway') not in C.get('driveExtra', ()) and wid not in C['allowWays']) or t.get('area') == 'yes': continue
         nm = t.get('name', ''); f = 1.0 if nm in C['prefer'] else 4.0
         refs = [r for r in refs if r in N]
         for a, b in zip(refs, refs[1:]):
@@ -196,6 +201,8 @@ def dem_urls(la0, lo0, la1, lo1):   # Copernicus DEM GLO-30, 1 x 1 degree tiles 
         for lo in range(math.floor(lo0), math.floor(lo1 - 1e-9) + 1):
             n = 'Copernicus_DSM_COG_10_%s_00_%s_00_DEM' % (_ns(la, 2), _ew(lo, 3)); out.append('https://copernicus-dem-30m.s3.amazonaws.com/%s/%s.tif' % (n, n))
     return out
+def glo90(u):   # the Copernicus DEM GLO-90 tile over the same square as a GLO-30 one (u itself when u is not a GLO-30 tile)
+    return u.replace('copernicus-dem-30m', 'copernicus-dem-90m').replace('_COG_10_', '_COG_30_') if 'copernicus-dem-30m' in u else u
 def wc_urls(la0, lo0, la1, lo1):    # ESA WorldCover 2021, 3 x 3 degree tiles
     out = []
     for la in range(math.floor(la0 / 3) * 3, math.floor((la1 - 1e-9) / 3) * 3 + 1, 3):
@@ -235,7 +242,11 @@ def read_mosaic(urls, lat0, lon0, lat1, lon1, out_shape=None, resampling='neares
     for u in urls:
         try:
             with rasterio.open('/vsicurl/' + u): have.append(u)
-        except Exception: print('  (no tile: %s)' % u.rsplit('/', 1)[-1])
+        except Exception:
+            g = glo90(u)   # GLO-30 is not public over some countries (Armenia): the GLO-90 tile instead
+            try:
+                with rasterio.open('/vsicurl/' + g): have.append(g); print('  (GLO-90: %s)' % g.rsplit('/', 1)[-1])
+            except Exception: print('  (no tile: %s)' % u.rsplit('/', 1)[-1])
     if not have: raise RuntimeError('no tile over the box')
     if len(have) == 1: return read_window(have[0], lat0, lon0, lat1, lon1, out_shape, resampling)
     from rasterio.merge import merge
@@ -675,8 +686,22 @@ def build_vectors(F, line, L, R, D, bridges):
             for ring in rel_rings(D, mem):
                 x, z = F.xz([p[0] for p in ring], [p[1] for p in ring]); P = np.stack([x, z], 1); s_, d_ = A.query(P)
                 if np.abs(d_).min() <= DS['shore']: areas.append([t['natural'], flat(P)])
-    out['coast'] = coast; out['cliffs'] = cliffs; out['shore'] = areas; out['water'] = water
-    print('coast %d pieces, cliffs %d, beaches / rocks %d, streams %d' % (len(coast), len(cliffs), len(areas), len(water)), flush=True)
+    # lakes and rivers as areas (natural=water ways and multipolygons) with any point within DS['water'] m: whole outlines (a lake's ring only
+    # partly in the box stays open: closed 0, its ends where OSM's data stops)
+    lakes = []
+    cand = [(t, [refs]) for k, (refs, t) in W.items() if t.get('natural') == 'water' and len(refs) > 3]
+    cand += [(t, None, mem) for k, (mem, t) in D['rels'].items() if t.get('type') == 'multipolygon' and t.get('natural') == 'water']
+    for c_ in cand:
+        t = c_[0]
+        rings = [[N[r] for r in c_[1][0] if r in N]] if c_[1] is not None else rel_rings(D, c_[2])
+        for ring in rings:
+            if len(ring) < 4: continue
+            x, z = F.xz([p[0] for p in ring], [p[1] for p in ring]); P = np.stack([x, z], 1); s_, d_ = A.query(P)
+            if np.abs(d_).min() > DS['water']: continue
+            closed = 1 if np.hypot(*(P[0] - P[-1])) < 0.5 else 0
+            lakes.append([t.get('water', '') or 'water', t.get('name', '') if t.get('name', '') in C['geoWater'] else '', closed, flat(P)])
+    out['coast'] = coast; out['cliffs'] = cliffs; out['shore'] = areas; out['water'] = water; out['lakes'] = lakes
+    print('coast %d pieces, cliffs %d, beaches / rocks %d, streams %d, lakes / rivers %d' % (len(coast), len(cliffs), len(areas), len(water), len(lakes)), flush=True)
     # the railway (and the funicular), within 200 m
     rail = []
     for k, (refs, t) in W.items():
@@ -842,6 +867,7 @@ def step_data(raw):
         'trees': '[x, z, kind]: single trees (OSM) within %d m; kind p pine, c cypress, o olive, m palm, b broadleaved, \'\' unknown' % C['dist']['trees'], 'treeRows': '[kind, [x, z, ...]]',
         'walls': '[barrier (OSM: wall, retaining_wall, fence, guard_rail, hedge ...), height (0 = untagged), wall / material, [x, z, ...]]: within %d m' % C['dist']['walls'],
         'coast': '[x, z, ...]: the coastline within %d m (OSM: the land on the left of the way\'s direction, the sea on the right)' % C['dist']['coast'], 'cliffs': '[x, z, ...]: cliffs within %d m (OSM: the lower side on the right)' % C['dist']['cliffs'],
+        'lakes': '[water (OSM water=: lake, river, pond ...), name (geographic), closed (0: a ring cut off where the data ends), [x, z, ...]]: lakes and rivers as areas within %d m' % C['dist']['water'],
         'shore': '[natural (beach, bare_rock ...), [x, z, ...] outline]: within %d m' % C['dist']['shore'], 'water': '[waterway, name (geographic), culvert / tunnel, [x, z, ...]]: streams within %d m' % C['dist']['water'],
         'rail': '[railway (rail, funicular ...), bridge, tunnel, [x, z, ...]]: within %d m' % C['dist']['rail'],
         'roads': '[highway, lanes, width, 1 bridge / 2 tunnel, layer, surface, name (geographic), par (1: a carriageway alongside the route), [x, z, ...]]: other roads and paths within %d m (clipped to %d m)' % (C['dist']['roads'], C['dist']['roads'] + 20),

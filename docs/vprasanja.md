@@ -2,6 +2,49 @@
 
 Odločitev uporabnika 3. 11. 2026 (seja »Dnevna vprašanja za seje«): »Pripravi mi vsa vprašanja v prihodnje, dokler ne prekličem, vsak dan vsa za vse seje ob 10.30h, 14.30h in 23.00h, da samo kliknem na izbiro. Pri grafičnih vprašanjih dodaj sliko.« Velja do preklica (razdelek Preklic). Nadgradi pravilo z 31. 10. 2026 (vsa vprašanja na strani Odločitve, uporabnik samo klikne izbiro).
 
+## Skupine odločitev 28. 11.
+
+Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na skupino. Stran Odločitve: https://claude.ai/artifact/PCXaC5F3xSgjAQ1cAhe3kR (slike v karticah). Priporočilo = v vseh točkah skupine »ok«, razen kjer piše drugače.
+
+### S1 · Slike za »ok« (grafika)
+- **Kaj:** ikona igre `ikona-1` (#1183), iskre pod vogalom `trki-iskre-vogal`, zavetrje `predlog-zavetrje`, barve brez temnih `predlog-1033-barve`, še #1181 garaža, #1173 tovornjaki, #1087 nove slike, #1176/#1180 gneča.
+- **Od koga:** jure.kopac26, biketraveler, partyslo (kanali #1160–#1163).
+- **Priporočilo:** ikona 3 (Za avtom, najbolj berljiva pri 48 px); iskre kot na sliki; ostalo ok.
+- **Izbire:** (1) vse po priporočilu; (2) ikona 1 ali 2, ostalo ok; (3) manj isker; (4) kasneje.
+- **Slike:** kartice `ikona-1`, `trki-iskre-vogal`, `predlog-zavetrje` na strani Odločitve; PR #1183; `docs/kanali/slike/<račun>/` na vejah `claude/kanal-<račun>`.
+
+### S2 · Kariera: prvenstvo in Atlas
+- **Kaj:** `kariera-prvenstvo` (5 dirk s točkami v karieri) in odprta vprašanja Atlas q7.
+- **Od koga:** Matej (16), partyslo (`docs/kariera-1-0.md`).
+- **Priporočilo:** izbira 1 (pokali na stopnjah dobijo po 5 dirk; 44 dogodkov, 132★ ostanejo).
+- **Izbire:** (1) 5 dirk v pokalih; (2) pokali ostanejo, dodatno prvenstvo stopnje; (3) tedensko prvenstvo; (4) kasneje.
+- **Slike:** kartica `kariera-prvenstvo`; predstavitev https://claude.ai/artifact/4gTWLCfbh4KC5CAdD6yoDQ
+
+### S3 · Proge
+- **Kaj:** #1095 Šipka pot, `obcestje-2311-ostale`, `predlog-70-prog-tedensko` (nedeljski pregled 70 prog), `predlog-po-15-12` (po 15. 12. samo proge in popravki).
+- **Od koga:** biketraveler, croatiadata, Matej (21).
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) samo pregled in pravilo po 15. 12.; (3) ne; (4) kasneje.
+- **Slike:** `docs/kanali/slike/biketraveler/` in `.../croatiadata/` (veji kanalov).
+
+### S4 · Trki in tehnika
+- **Kaj:** `predlog-1010-trki` (#1010 v Trke #608), `predlog-688-lestvica` (različica trkov v ključu rekorda), `predlog-trki-slike-29` (pregled slik 29. 11.), `predlog-preleti` (#754, #1058), #1100 trailerji, vnos gneče v `tests/golden/perf.json`.
+- **Od koga:** Matej (21), partyslo, Trki #608.
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) brez #688; (3) preleti pred Trki; (4) kasneje.
+- **Slike:** kartica `trki-iskre-vogal` (prej, potem, primerjava).
+
+### S5 · Proces in združevanje
+- **Kaj:** `predlog-arhiv-sej`, `predlog-vrsta-osvezi`, `predlog-842-vrsta`, `predlog-partyslo-paket` (#605, #755, #770, #1048), `predlog-telefon-paket` (#963, #966–#975).
+- **Od koga:** Matej (21), Združevanje.
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) brez arhiva sej; (3) pakete razdeli; (4) kasneje.
+- **Slike:** ni.
+
+### Zaprto / zastarelo
+- `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
+- Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
+
 ## Na kratko
 
 - Seja zapiše vprašanje na stran Odločitve svojega računa takoj, ko ga ima, in dela naprej pri tem, kar od odgovora ni odvisno (ali konča korak). Uporabnika ne sprašuje v pogovoru in ga ne obvešča sproti (brez `PushNotification`).
@@ -17,6 +60,7 @@ Uporabnik dela na več računih. Seja vidi samo seje, strani in opravila po urni
 1. https://claude.ai/artifact/5XpmrynR392z1RgTtx9ACV — od 3. 11. 2026, račun sej `session_01UuPU9…`; zbiranje je nastavljeno.
 2. https://claude.ai/artifact/PCXaC5F3xSgjAQ1cAhe3kR — od 3. 11. 2026, račun sej `session_01Ck3D3…` (nova mapa, meni, orodje za napake); zbiranje je nastavljeno.
 3. https://claude.ai/artifact/1jxNEJ27WiYpCAw3YbRXEV — prvotna stran iz `CLAUDE.md` (31. 10. 2026), račun sej `session_01Wbg…` (»VSE SEJE«); zbiranje je nastavljeno.
+4. Stran Odločitve 4 za račun croatiadata (od 13. 11. 2026): naredi jo prva seja croatiadata kot kopijo strani 2 (isti videz in zbirka `vprasanja`) in povezavo vpiše sem. Dokler je ni, seje croatiadata sprašujejo v pogovoru (`AskUserQuestion`, priporočena možnost prva).
 
 Če nobena ni dosegljiva, seja vpraša v pogovoru in v poročilu napiše, da njen račun strani nima (razdelek Nastavitev).
 
@@ -31,7 +75,7 @@ Stran 1: vprašanja so kartice z oštevilčenimi gumbi (številka kot tabla s š
 | `seja` | naslov seje |
 | `seja_id` | id te seje (`session_…`; `get_session` brez argumentov); sem gre odgovor |
 | `naslov` | kratko, o čem se odloča (do ~60 znakov) |
-| `vprasanje` | 1–3 stavki v preprosti slovenščini: kaj se odloča, zakaj in kaj pomeni izbira; uporabnik odloči brez odpiranja seje |
+| `vprasanje` | 1–3 stavki v preprosti slovenščini: kaj se odloča, zakaj in kaj pomeni izbira; uporabnik odloči brez odpiranja seje. **Pri preizkusu ali potrditvi** (»ok« za PR, predogled) še korak za korakom, kaj naj uporabnik preizkusi: kje odpre (povezava predogleda), kaj klikne ali odpelje (proga, avto, pokonci ali ležeče) in kaj mora videti, da je prav; sama številka PR ni dovolj (odločitev uporabnika 13. 11. 2026 ob ~16.55: »napiši malce bolj podrobno, kaj moram sploh stestirat in ne samo številke PR«) |
 | `moznosti` | 2–5 možnosti `[{k: "1", opis}]`, oštevilčene od 1; vsaka je cela odločitev (ne samo »da« ali »ne«) |
 | `priporoceno` | `k` priporočene možnosti, kadar jo seja ima |
 | `vec` | `true`: izbira več možnosti hkrati (stran pokaže »Pošlji izbiro«; `odgovor` so izbrani `k`, ločeni z vejico, npr. `1,3,5`); stran Odločitve partyslo od 6. 11. 2026, drugi dve, ko ju lastnik objavi z isto kodo |
@@ -46,9 +90,9 @@ Ob odgovoru stran zapiše `stanje` `odgovorjeno`, `odgovor` (`k`), `odgovor_opis
 
 ### Odgovor: seja ga prebere sama
 
-- Po zapisu vprašanja seja pokliče `send_later` z `at` ob prvem naslednjem 10.50, 14.50 ali 23.20 (npr. `2026-11-03T14:50:00[Europe/Ljubljana]`; 20 minut po obvestilu, da uporabnik utegne odgovoriti) in sporočilom »Preberi odgovor na vprašanje `<id>` s strani Odločitve (docs/vprasanja.md, razdelek Odgovor).«
+- Po zapisu vprašanja seja pokliče `send_later` z `at` ob naslednjem 23.20 (od 22. 11. 2026 enkrat na dan, `zetoni-5`; prej 10.50, 14.50 ali 23.20) (npr. `2026-11-03T23:20:00[Europe/Ljubljana]`; 20 minut po obvestilu, da uporabnik utegne odgovoriti) in sporočilom »Preberi odgovor na vprašanje `<id>` s strani Odločitve (docs/vprasanja.md, razdelek Odgovor).«
 - Ob bujenju prebere dokument (`ArtifactData` `get`, `vprasanja`/`<id>`). Če je `stanje` `odgovorjeno` ali `posredovano`, so `odgovor`, `odgovor_opis` in `opomba` uporabnikova izbira (tapnil jo je sam na svoji strani): seja jo izvede in zapiše `prebrano` (`update` z `if_version`). Z `popravek` uporabnik spreminja prejšnji odgovor: velja novi.
-- Če odgovora še ni, si nastavi naslednje bujenje (največ trikrat), nato konča korak in počaka na sporočilo zbiranja.
+- Če odgovora še ni, si nastavi naslednje bujenje (največ dvakrat; od 22. 11. 2026, prej trikrat), nato konča korak in počaka na sporočilo zbiranja.
 - Sporočilo seje zbiranja (»Na strani Odločitve te čaka odgovor …«) ni odgovor sam: seja odgovor prebere s strani in ravna enako.
 
 ### Slike (grafična vprašanja)
@@ -104,6 +148,17 @@ Besedila opravil: kot na računu strani 1 (tam jih prebere `get_trigger`), s str
 
 Seja zbiranja s časom nabira kontekst (meritev 3. 11. 2026: 250 tisoč žetonov v 11 urah), zato pregled sej dela podagent, sejo pa po koraku 9 razdelka Zbiranje zamenja nova. Besedilo njenih opravil lahko spremeni samo ona (`update_trigger` iz drugih sej zavrne spremembo besedila), zato je postopek v tem dokumentu, ne v besedilu opravil.
 
+## Besedila vprašanj grafike (za stran Odločitve)
+
+### `chase-skupina-82`
+
+Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgnanec v žlebu ob robniku, redke krpe novejšega asfalta, v mestu rešetke odtokov, plošče pločnika in pokrovi do ~60 m, na tratah svetlejše in temnejše pokošene zaplate in uhojena prst; brez novih klicev risanja) in Pikes Peak na makadamu (rožnat gramoz in kamenje v kratkih progah ob robu, za ograjo do ~60 m granitne skale, nizki bori, iglice, blazine tundre, suhi šopi in grušč na strminah; +13 klicev, 146 od 300). Kaj naj bo?
+
+1. **Ok, tako (priporočeno).**
+2. Pikes Peak manj (pol gostote za ograjo), Seul tako.
+3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
+4. Ne, odstrani skupino 82.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
@@ -115,3 +170,6 @@ Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na ra
 - 3. 11. 2026 (seja »Predlogi za prihranek tokenov«, `docs/varcevanje.md`): obvestili tečeta na modelu Haiku in bereta samo odprta vprašanja; zbiranje dobi koraka 7 (čakanje) in 9 (nova seja zbiranja; pregled sej dela podagent), `list_sessions` do 25. Po prvi zamenjavi sta trenutna seja zbiranja in id-ja njenih opravil v `zbiranje/stanje` (`seja_zbiranja`, `opravila`); id-ji v prejšnji vrstici veljajo do takrat.
 - 3. 11. 2026, račun strani 2 (nastavila seja »Ure dela na računu«, `session_01Ck3D3TFW7AsQDT1b3or5eX`): stran 2; seja zbiranja `session_01Ck3D3SLhNMzHbU5saoCxWG` (Sonnet); opravila `trig_01PVFpiqntbvATKGsj4Xtv2M` (zbiranje 10.30 in 14.30), `trig_015J3bKoJM5YbhC3Fhpa6yHo` (zbiranje 23.00), `trig_01JvhvDxRzq8UxyxxE5LiL7M` (obvestilo 10.30 in 14.30), `trig_01BYG2XN16gzY64hBvN9REy4` (obvestilo 23.00). Stran 2 kaže sliko možnosti iz `moznosti[].slika`; odgovor, ki začne novo delo, zbiranje pošlje koordinacijski seji računa (naslov »Koordinacija …«), ki ga da v vrsto.
 - 3. 11. 2026 popoldne: stran ne more pošiljati sejam (`send_message` in opravilo v obstoječo sejo: `blocked_by_policy`, izpis ob odgovoru na `zbiranje-napaka`); od zdaj stran odgovor samo shrani, seja ga prebere sama (razdelek Odgovor), zbiranje sporoči neprebrane.
+- 30. 11. 2026 (Združevanje): #803 ni združen; spoj z mainom brez sporov (rubberLap in rubberArc se ne bijeta), a povezani testi (27) v 3500 s niso končani (9 OK, nobenega pravega padca), zato ni potrjen zelen; potrebna sta posebna tek (npr. `PERF_ONLY` po progah) in Matejeva odločitev iz opisa PR.
+- 30. 11. 2026 (Združevanje): #1277 ni združen; vse 12 vej vozil sem spojil vanjo (spori v `js/cars/promet.js`, `index.html` rešeni, veja `promet-avti` pushana), a `npm run test:related` pade v `lang.test.js` (angleški opisi 10 vozil), `kit.test.js` (`-x.js` datoteke, roster) in ob razbitju delov (pkompaktnix, postri, pkupex, pterenec, pelektricni: kos višji od 0,30 m); treba ločiti znane padce od novih na `main` in popraviti.
+- #1277 (promet-avti) ni združen: test:related se je ustavil po časovni omejitvi (37 od 64, browser/fleet 1979 s ni končan, brez prave napake), Promet seja poroča 63 od 64 z isto rdečo fleet nring kot main; potrebna je Matejeva odločitev ali nočni krog.
