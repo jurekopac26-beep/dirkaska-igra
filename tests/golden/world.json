@@ -70,18 +70,18 @@
   }
  },
  "nring": {
-  "meshes": 3953,
-  "verts": 3907440,
+  "meshes": 3951,
+  "verts": 3904053,
   "instances": 116541,
   "props": 805,
   "crowd": 475,
-  "world": "a5f66a97",
+  "world": "7456e02b",
   "propsHash": "fcc23a7",
   "floor": "e5170eee/41384",
   "groups": {
-   "-:MeshLambertMaterial": "93da937",
+   "-:MeshLambertMaterial": "6d2b98bf",
    "-:MeshBasicMaterial": "b05a2926",
-   "rob:MeshLambertMaterial": "dfa57d72",
+   "rob:MeshLambertMaterial": "a9461500",
    "crowd:MeshLambertMaterial": "357c4c7e",
    "flags:MeshLambertMaterial": "852b46c",
    "ao:MeshBasicMaterial": "66a0e2b4",
