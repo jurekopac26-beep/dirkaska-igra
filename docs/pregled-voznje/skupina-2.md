@@ -21,7 +21,8 @@ Merjeno: obtičanje in »Na progo«, izhod s ceste (več kot 1,5 m čez rob), av
 
 Štartna mreža: vseh 10 prog s 4 in 13 avti v redu (rob ≥ 0,69 m, višina enaka cesti). Predmetov na cesti ni. Avto pod cesto, NaN, neštet krog ali cilj: nič.
 Sovoznik: opombe urejene in vse med štartom in ciljem (odprte ceste); na krožnih se ne bere.
-Ni preverjeno: zatikanje slike, štoparica in nevidne stene v brskalniku (samo Node).
+Štoparica v brskalniku (2. 12., Chromium brez grafične kartice, avtopilot 90 s na vsaki od 10 prog): prikazani čas se ujema s časom dirke (krožne: od začetka kroga, odprte: od štarta) na največ 0,03 s, nikoli ne teče nazaj, brez napak JS; Cusco, Eljem in Ghoufi do cilja, končni čas pravilen.
+Ni preverjeno: zatikanje slike in nevidne stene (zahteva pravo napravo z grafično kartico in pogled; v Node je trk z ograjo merjen, nevidnih ovir ni bilo).
 
 Popravki (O-1-29, ena proga na PR): nobenega PR. Obe najdbi na Elli izvirata iz stika med avtoma (trki, samo Fable); Hakone ni napaka; čas 1. kroga ostane, kot je (odločitev 2. 12.).
 
