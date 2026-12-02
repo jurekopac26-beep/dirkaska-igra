@@ -323,3 +323,13 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **7**: kratka pravila: `CLAUDE.md` skrajšan na ~20 veljavnih pravil, celotno besedilo ostane tukaj (»Pravila iz `CLAUDE.md`«); predlog v veji `pravila/kratka`, Matej potrdi pred združitvijo.
 - **8**: tedenska igralna različica: ob nedeljah povzetek sprememb tedna in poziv Mateju, da igra 15 min; napake v orodje za napake.
 - **9**: poraba: račun, ki je ob jutranji meritvi več kot 10 točk pod ciljem, prevzame teme računa nad ciljem; razporedi koordinacija jure.kopac26.
+
+## O-2-14 (2. 12. 2026, Matej)
+- **2**: samodejna združitev: Združevanje pregledanemu PR vklopi samodejno združitev (squash); združi ga GitHub ob zelenem CI.
+- **3**: CI na vsakem PR z grafiko preveri mejo ~300 klicev risanja / ~900 tisoč oglišč (`tests/golden/perf.json`).
+- **4**: ena predloga za seje: skupna pravila v `docs/seje/predloga.md`; prompt seje = tema + sklic na predlogo.
+- **5**: opravilo po urniku vsako uro: seje brez commita 2 h arhivira in za temo zažene svežo s predajo (isti model in napor).
+- **6**: Trki #608 v 4 mejnikih (4 PR, slike prej/potem), prvi na `main` v enem tednu.
+- **7**: CI s telefonskim profilom (upočasnjen procesor, majhen zaslon).
+- **8**: nočni krog testov zapiše na #382 eno vrstico (zeleno ali imena padlih testov).
+- **10**: kanali računov #1160–#1163 se ukinejo; vsak račun piše en dnevni komentar na tablo #382.
