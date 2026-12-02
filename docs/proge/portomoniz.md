@@ -28,3 +28,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Pravno**: samo zemljepisna imena (Porto Moniz, Santa, Madeira); nobenih imen hotelov, restavracij, kavarn ali trgovin, kip v krožišču je samo oblika; oprema ob cesti je brez napisov, znakov in imen.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py portomoniz --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js portomoniz`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7 m od roba): izletna cona je.
