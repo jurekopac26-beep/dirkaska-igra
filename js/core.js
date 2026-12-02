@@ -3159,7 +3159,7 @@ const Core = (function () {
       this.px = 0; this.pz = 0; this.ph = 0; // previous (for interpolation)
       this.y = 0; this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0; this.impactVY = 0;
       this.roadY = 0; this.gradeNow = 0; this.curvNow = 0;
-      this.dmg = 0; this.dz = [0, 0, 0, 0]; this.dzA = null; this.dents = []; this.dmgMode = 2;
+      this.dmg = 0; this.dz = [0, 0, 0, 0]; this.dents = []; this.dmgMode = 2;
       this.wet = 1;   // grip left in the rain (Race.setRain): 1 dry
       this.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 };   // the weather's share of it and of the brakes, the water under the car (wxSet; an object: the golden references digest only the plain fields)
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
@@ -3759,15 +3759,17 @@ const Core = (function () {
   // Kolibri, the user's 1. 12.: the roof, what the camera behind the car sees most, more caved in with every per cent) to 95 %
   const roofOf = (c) => { const r0 = c.m.roof0 || 0; return clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };
   // (an aero car's wing or splitter, a part that carries downforce: thin carbon, as fragile as it was: the knocks on its zone counted in
-  // full as well, c.dzA, and the part gone by them: the formula's front wing off in a head-on at 40 m/s closing, O-1-21)
-  const knock = (c, amt, lx, lz) => { const k = knockK(c); if (c.aeroK0 != null && k < 1) c.dzRaw = amt * (1 - k); applyDamage(c, amt * k, lx, lz); c.dzRaw = 0; };
+  // full as well, DZA, and the part gone by them: the formula's front wing off in a head-on at 40 m/s closing, O-1-21; kept beside the
+  // car, not on it: a car's keys and the collision reference's whole state stay as they were)
+  const DZA = new WeakMap(); let KRAW = 0;
+  const knock = (c, amt, lx, lz) => { const k = knockK(c); if (c.aeroK0 != null && k < 1) KRAW = amt * (1 - k); applyDamage(c, amt * k, lx, lz); KRAW = 0; };
   // Damage: overall 0..1 plus zones (0 front, 1 rear, 2 left = -z, 3 right = +z). lx/lz = local impact point
   // (x forward, z to the right); without a point the hit is spread over the whole car (hard landing).
   function applyDamage(c, amt, lx, lz) {
     if (!c.dmgMode || !(amt > 0) || c.pitG) return;   // (on the pit road: no damage, see Race.pitStep)
     if (c.dmgK) amt *= c.dmgK;   // (the run from the police: the patrol cars' reinforced bumpers, the player's car a little tougher)
     if (c.m.dmgK) amt *= c.m.dmgK;   // (a vehicle's own toughness, model.dmgK: a truck's frame, a kart's tubes)
-    const d0 = c.dmg, raw = c.dzRaw ? c.dzRaw * (c.dmgK || 1) * (c.m.dmgK || 1) : 0, A = raw ? c.dzA || (c.dzA = [0, 0, 0, 0]) : c.dzA;   // (raw: what the knock's scale took off, knock)
+    const d0 = c.dmg, raw = KRAW ? KRAW * (c.dmgK || 1) * (c.m.dmgK || 1) : 0, A = DZA.get(c) || (raw ? (DZA.set(c, [0, 0, 0, 0]), DZA.get(c)) : null);   // (raw: what the knock's scale took off, knock)
     c.dmg = Math.min(1, c.dmg + amt);
     if (lx == null) { for (let k = 0; k < 4; k++) { c.dz[k] = Math.min(1, c.dz[k] + amt * 0.6); if (raw) A[k] += raw * 0.6; } c.roofDmg = Math.max(c.roofDmg, roofOf(c)); spareOff(c); if (c.wreck) { wheelRule(c, d0, amt); if (c.kt) ktFire(c, d0, amt, -1); wreckCheck(c); } return; }
     if (c.kt) ktHit(c, amt, lx, lz, d0);   // (the Kolibri's tyres)
@@ -9380,7 +9382,7 @@ const Core = (function () {
       if (c.isPlayer) c.secEv = [k, st, col];
     }
     repairCar(c) {   // good as new: body, panels, lamps, glass; the renderer rebuilds the car when repairN changes (shown bit by bit over the stop before it: REPAIR)
-      c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dzA = null; c.dents = []; c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.roofDmg = 0; c.xd = null;
+      c.dmg = 0; c.dz = [0, 0, 0, 0]; DZA.delete(c); c.dents = []; c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.roofDmg = 0; c.xd = null;
       if (c.aeroK0 != null) c.aeroK = c.aeroK0;   // (new wings)
       if (c.wreck) wreck0(c.wreck);   // (a kit vehicle: its wheels back on, no wreck to shed; a retirement stays)
       if (c.flt) { c.flt.pw = -1; c.flt.pk = 0; }   // (failures: a new tyre for a cut one)
