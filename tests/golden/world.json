@@ -1850,21 +1850,21 @@
  },
  "kanaba": {
   "meshes": 2618,
-  "verts": 1276408,
+  "verts": 1276404,
   "instances": 64222,
   "props": 105,
   "crowd": 91,
-  "world": "9a2592ab",
+  "world": "f678b9fc",
   "propsHash": "7765038b",
   "floor": "c58068e6/10696",
   "groups": {
-   "-:MeshLambertMaterial": "6eff6ff4",
+   "-:MeshLambertMaterial": "41099c1c",
    "-:MeshPhongMaterial": "ffc0e681",
    "-:MeshBasicMaterial": "eeb9ec09",
    "rob:MeshLambertMaterial": "7230c407",
    "irFar:MeshLambertMaterial": "edd0c9b6",
    "crowd:MeshLambertMaterial": "7d7a1b43",
-   "ao:MeshBasicMaterial": "ab525853",
+   "ao:MeshBasicMaterial": "5b398caa",
    "tyremarks:MeshBasicMaterial": "f3a48e9e",
    "roadwear:MeshLambertMaterial": "427a3343"
   }
