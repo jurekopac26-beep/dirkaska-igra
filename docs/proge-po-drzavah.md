@@ -54,6 +54,7 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Bâlea, Romunija | na `main` (PR #226, 7. 11. 2026) | 0 % (v igri, povprečno 6,8 m) | izletna cona je |
 | Džebel Hafit, Združeni arabski emirati | PR #695 | večinoma (ograja ob vsej cesti) | izjema po izbiri uporabnika 14. 11. 2026; padca ni (ograja); na odločanju (`pending: true`) od 16. 11. 2026 |
 | Tatev, Armenija | PR #1097 | 0,2 % (kamniti parapeti, kjer teren pada) | izletna cona je; padca ni; potrjena 26. 11. 2026 |
+| Piggs Peak, Esvatini | PR #1308 | <5 % (zid ob cesti na treh kratkih odsekih, ~250 m; OSM) | izletna cona je; padca ni; potrjena 29. 11. 2026 (`p15-piggspeak`, možnost 1) |
 | Hải Vân, Vietnam | PR #676 | 0 % (v igri, povprečno 7,8 m) | izletna cona je |
 | Kanaba, Uganda | PR #690 (»Vse proge v enem PR«) | 0 % v OpenStreetMap (zidov in ograj ni); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
 | Sogeri, Papua Nova Gvineja | PR #691 | 0 % v OpenStreetMap (zidov, ograj in hiš ni); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
@@ -218,6 +219,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Armenija | Tatev (cesta H-46 čez sotesko Vorotana; odsek izbrala seja proge, uporabnik potrdil 26. 11. 2026; PR #1097, veja `proga/tatev`) | v delu (partyslo, rezerva croatiadata); prva proga države |
 | Azerbajdžan | Lahıc (proga 9 iz `docs/proge-15.md`; izsek Qəndov–Lahıc 7,3 km potrdil uporabnik 29. 11. 2026, ograja na strani prepada; PR #1309, veja `nove-proge/lahic`) | narejena, čaka na Združevanje; prva proga države |
 | Grčija | nova proga (rezervacija 25. 11. 2026; stara rezerva Meteora iz 8. 11. 2026 je ena od možnosti), veja `proga/<id>` | v delu (partyslo, rezerva croatiadata, od 25. 11. 2026); 2–3 predlogi na strani Odločitve, seznam zanimivosti potrdi uporabnik |
+| Esvatini | Piggs Peak (makadam MR20 Bulembu–Piggs Peak, 6,6 km; proga 15/15 iz `docs/proge-15.md`, uporabnik potrdil 29. 11. 2026; PR #1308, veja `nove-proge/piggspeak`) | v delu (biketraveler; rezerva Mongolija); prva proga države |
 
 ## Proge z ledom (izbira uporabnika 6. 11. 2026)
 

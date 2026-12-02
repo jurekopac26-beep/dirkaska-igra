@@ -3998,5 +3998,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "f9de5d6f99a2e949730335af"
+ },
+ "piggspeak/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 197.82,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "a62917650644157fab7a2c22"
+ },
+ "piggspeak/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 247.97,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "52df0c4efae91fc8b812c664"
+ },
+ "piggspeak/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 197.15,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f138925996ed4511c5401e5f"
+ },
+ "piggspeak/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 202.56,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "56eda2ff1622d8f35fe5aff1"
+ },
+ "piggspeak/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 201.95,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "edd5fc7e99c3c17f1dfe9d4b"
  }
 }

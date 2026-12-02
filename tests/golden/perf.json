@@ -635,5 +635,12 @@
   "kverts": 454,
   "maxKverts": 550,
   "jsMs": 2.11
+ },
+ "piggspeak": {
+  "calls": 106,
+  "maxCalls": 126,
+  "kverts": 386,
+  "maxKverts": 593,
+  "jsMs": 1.2
  }
 }

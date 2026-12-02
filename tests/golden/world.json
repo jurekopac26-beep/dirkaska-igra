@@ -2090,5 +2090,26 @@
    "lifeShadow:MeshBasicMaterial": "ef46b3fd",
    "life:MeshBasicMaterial": "c043fd6a"
   }
+ },
+ "piggspeak": {
+  "meshes": 542,
+  "verts": 636087,
+  "instances": 13056,
+  "props": 0,
+  "crowd": 40,
+  "world": "4f2f4b2f",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshPhongMaterial": "310cf60b",
+   "-:MeshLambertMaterial": "597611fd",
+   "puddles:MeshBasicMaterial": "fa6e0bac",
+   "crowd:MeshLambertMaterial": "f1fc183b",
+   "flags:MeshLambertMaterial": "e7246104",
+   "ao:MeshBasicMaterial": "73e6ee0c",
+   "life:MeshLambertMaterial": "a823ff7b",
+   "lifeShadow:MeshBasicMaterial": "e5e76a3e",
+   "life:MeshBasicMaterial": "7b3e5bbf"
+  }
  }
 }

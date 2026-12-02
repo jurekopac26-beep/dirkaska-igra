@@ -152,5 +152,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.25 | #1310 | Nova proga Encarnación, Paragvaj (#13 iz `docs/proge-15.md`; rdeči makadam v Itapúi, 5,9 km; izsek potrdil uporabnik, `p15-encarnacion` možnost 1; `nove-proge/encarnacion`) | biketraveler | osnutek, proga, zato zadnje; pred združitvijo svež `main`, `test:related`, `stamp --check`. |
 | 10.25 | #1309 | Nova proga: Lahıc, Azerbajdžan (proga 9 iz `docs/proge-15.md`; `nove-proge/lahic`) | biketraveler | osnutek, `test:related` zelen; proga, zato zadnje; spor v `js/world-prelaz.js` (L.crowd) s PR Moldo-Ašuu, predaja v opisu PR. |
+| 10.25 | #1308 | Nova proga Piggs Peak, Esvatini (proga 15/15 iz `docs/proge-15.md`; makadam MR20, 6,6 km; `nove-proge/piggspeak`) | biketraveler | osnutek, golden samo za piggspeak; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main` in `test:related`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
