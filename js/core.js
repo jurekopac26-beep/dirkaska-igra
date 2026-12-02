@@ -5527,14 +5527,15 @@ const Core = (function () {
           L[far].car = null; L.splice(far, 1);
         }
         c = v.car = new Car(v.pm, { id: 500 + v.id, name: v.pm.name, color: v.pc, skill: 1, assist: CSK.aiAssist, phys: this.race.opts.phys });
-        c.dmgMode = 2; c.tfv = v; L.push(v); this._pmSync(v);
+        c.dmgMode = 2; c.tfv = v; c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; L.push(v); this._pmSync(v);
       }
       const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z;
       applyDamage(c, (imp - PM_IMP) * PM_DMG * clamp(1300 / v.mass, 0.6, 1.6), dx * ch + dz * sh, -dx * sh + dz * ch);
       if (WHEELS.some(n => c.lost[n])) { if (v.st === 0) this._knock(v); v.wreck = 1; }
     }
-    _pmSync(v) {   // its Car where the vehicle is; its pieces off onto the road
+    _pmSync(v) {   // its Car where the vehicle is (the last place as its previous one: the renderer draws it between the two); its pieces off onto the road
       const c = v.car; if (!c) return;
+      c.px = c.x; c.pz = c.z; c.py = c.y; c.ph = c.h;
       c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; c.vx = v.vx; c.vz = v.vz; c.w = v.w;
       if (c.detach.length) { if (this.race.spawnDebris) for (const n of c.detach) this.race.spawnDebris(c, n, this.RD); c.detach.length = 0; }
     }

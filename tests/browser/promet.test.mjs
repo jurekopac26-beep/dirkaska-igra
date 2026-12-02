@@ -30,10 +30,11 @@ try {
   const hit = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player;
     const v = tf.veh.filter(v => v.pm && !v.off).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
     for (let k = 0; k < 60 && !v.wreck; k++) { tf._dent(v, 30, v.x + Math.cos(v.h) * 1.2 - Math.sin(v.h) * 0.8, v.z + Math.sin(v.h) * 1.2 + Math.cos(v.h) * 0.8); tf._pmSync(v); }
-    return { car: !!v.car, wreck: v.wreck, d: Math.round(Math.hypot(v.x - P.x, v.z - P.z)) }; });
+    const c = v.car; return { car: !!c, wreck: v.wreck, d: Math.round(Math.hypot(v.x - P.x, v.z - P.z)), at: c ? Math.round(Math.hypot(c.px - v.x, c.pz - v.z) * 10) / 10 : -1 }; });
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const b = await st();
   T.check('a hit vehicle is a full view of its Car, a wreck with a wheel off', hit.car && hit.wreck === 1 && b.views >= 1, JSON.stringify([hit, b]));
+  T.check('its Car drawn where the vehicle is (its previous place there too, not the origin)', hit.at >= 0 && hit.at < 1, JSON.stringify(hit));
   if (shots) await page.screenshot({ path: shots + '/promet-poskodovan.png' });
   T.check('no errors', errors.length === 0, errors.join(' | '));
 } finally { await browser.close(); srv.close(); }

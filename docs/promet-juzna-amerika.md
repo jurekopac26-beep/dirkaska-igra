@@ -72,3 +72,5 @@ izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo
 - Predaja osnove: zeleno promet 11/11, traffic 26/26, fleet, kit, browser promet 3/3, stamp. `npm run test:related` na `osnova` je
   ustavila časovna omejitev 2 h (71/97 zelenih, nobena prava napaka; `startcam` prekinjen, ostalih 25 ni teklo). Naslednja seja osnove: poženi `npm run test:related` na `promet-ja/osnova`; kar je
   rdeče, popravi na `osnova` (push na `osnova` in `zbirna`) in sejam vozil sporoči `git merge origin/promet-ja/osnova`.
+- 2. 12. (prevzem partyslo, O-2-9): svež `main` v `osnova` in `zbirna`; popravek: polni `Car` trčenega vozila se je risal na pol poti
+  do izhodišča (`_pmSync` ni nastavil prejšnje lege `px/pz/py/ph`), zdaj na mestu vozila; nov preizkus v `tests/browser/promet.test.mjs`.
