@@ -4048,5 +4048,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "9975a5ea65db87e749bb0afc"
+ },
+ "gaub/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 101.27,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f03acf0eba17ca5fbada1306"
+ },
+ "gaub/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 125.36,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b1c55a4fd676a475a963ec04"
+ },
+ "gaub/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 98.72,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f9f48b8a49b7941bd2f3ffd2"
+ },
+ "gaub/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 99.44,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "abfd773a570c04277f2a0300"
+ },
+ "gaub/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 101.77,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "5cc42fa188f044fd91656e63"
  }
 }

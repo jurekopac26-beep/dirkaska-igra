@@ -1,0 +1,89 @@
+{
+ "id": "gaub",
+ "about": "Gaub, Namibija (id gaub): the gravel C14 down the north wall of the Gaub river gorge, over the bridge and up the south side (docs/proge/gaub.md)",
+ "box": [
+  -23.51,
+  15.74,
+  -23.455,
+  15.795
+ ],
+ "closed": false,
+ "dist": {
+  "grid": 500
+ },
+ "route": [
+  [
+   -23.47078,
+   15.77167,
+   null,
+   "start: the C14 on the plateau north of the gorge, southbound"
+  ],
+  [
+   -23.4741,
+   15.77238,
+   null,
+   "first bends at the rim"
+  ],
+  [
+   -23.47831,
+   15.76923,
+   null,
+   "down the north wall"
+  ],
+  [
+   -23.4814,
+   15.76291,
+   null,
+   ""
+  ],
+  [
+   -23.48241,
+   15.76097,
+   null,
+   "the bridge over the Gaub"
+  ],
+  [
+   -23.48703,
+   15.7622,
+   null,
+   "up the south side"
+  ],
+  [
+   -23.49272,
+   15.76676,
+   null,
+   "finish on the south side, past the last bends"
+  ]
+ ],
+ "prefer": [
+  "C14"
+ ],
+ "geoRoads": [
+  "C14"
+ ],
+ "geoWater": [
+  "Gaub"
+ ],
+ "marks": [
+  [
+   "most čez Gaub",
+   "Gaub bridge",
+   "bridge",
+   [
+    "w83649252"
+   ]
+  ]
+ ],
+ "places": [
+  [
+   "prelaz Gaub",
+   "9962195957",
+   null
+  ],
+  [
+   "razgledišče",
+   "3955850938",
+   null
+  ]
+ ]
+}
