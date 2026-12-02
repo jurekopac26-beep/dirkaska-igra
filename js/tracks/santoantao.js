@@ -37,7 +37,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // »Raziskava kraja«): a wind that never drops below this (less under the trees)
     windMin: 0.32,
     // the flyover (render.js): [metres after the start (-1 the finish), its caption], from the names
-    fly: [[0, 'START'], [261, 'Sedlo Delgadim'], [746, 'Vrh grebena'], [1011, 'Šest serpentin'], [3694, 'Spust proti Ribeiri Grande'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [261, 'Sedlo Delgadim'], [746, 'Vrh grebena'], [1011, 'Šest serpentin'], [2529, 'Gola skala'], [3074, 'Po grebenu'], [3694, 'Spust proti Ribeiri Grande'], [-1, 'CILJ']],
     id: 'santoantao', name: 'Santo Antão, Zelenortski otoki', theme: 'santoantao', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~256 m)
     desc: 'Tlakovana cesta EN1-SA-01 na otoku Santo Antão na Zelenortskih otokih: 5 km po ozkem grebenu Delgadim, kjer pobočji na obeh straneh ceste strmo padata v doline, nato po šestih serpentinah navzdol proti Ribeiri Grande in morju, od 672 m čez sedlo in vrh grebena na 710 m do 336 m. Bazaltne kocke, nizki kamniti zidovi, travnata in grmovnata vulkanska pobočja, agave, ciprese in evkalipti, terase v dolinah. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu in beg pred policijo.',
@@ -48,7 +48,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     setts: [[-300, 5400]],
     // the sea beyond the corridor (irFar: the far model's wet nodes, all flat at its level, 0 m)
     far: { lake: [0, 0, 0] },
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.055 (silver), x 1.13 (bronze); the rain x 1.08 (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.055 (silver), x 1.13 (bronze); the rain measured anew on the wet road (docs/dez-sneg.md) (cs: Circuit Superstars physics)
     medals: { cs: [180, 190, 203], wet: { cs: [229, 240, 258] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // island's road: cars and pick-ups, the shared minibuses between the villages and the port, a few motorbikes and lorries, rare cyclists on the cobbles
