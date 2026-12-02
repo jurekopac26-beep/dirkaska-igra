@@ -98,3 +98,96 @@ Dirke v dežju na vseh 20 progah (`tests/races.test.js`): vsi avti pridejo do ci
 - 11. 11. 2026 ob ~12.20: **uporabnikov »ok«** (zgoraj, »Odprto«). Seja teme nadaljuje na Opusu (Fable porabljen; tabla #382, komentar 6793128643): spojen svež `main` (spor samo v `docs/kazalo.md`; `main` je prinesel samo dokumente, zato reference dirk v dežju in medalje ostanejo, kot so), povezani testi in `node tools/stamp.js --check` lokalno zeleni; #647 je prvi v vrsti (vrstica 10.10a v `docs/vrsta.md`), do odgovora osnutek. **Predaja:** čaka še odgovor `dez-sneg-testne-proge` (branje ob 14.50, sicer zbiranje); nato korak (2) iz predaje zgoraj, `npm run test:related`, en potisk, celoten krog na GitHubu in združitev, ko je zelen in prvi v vrsti (svež `main`, povezani testi; svojo vrstico v vrsti izbriši).
 - 11. 11. 2026 ob ~14.35: spojen svež `main` s pravili »Manj sklopov« (#660; odločitev uporabnika 11. 11. 2026 ob ~12.55, tabla #382, komentar 6795249505), brez sporov, samo dokumenti. Po novem pravilu (`CLAUDE.md`, Seje, »Združevanje vodi PR do `main`«) se seja teme po pripravljenem PR ustavi in se na PR ne naroči; krog na GitHubu, svež `main` pred združitvijo in združitev vodi seja Združevanje računa biketraveler. Predaja je v opisu #647.
 - 11. 11. 2026 ob ~21.20: odgovora na `dez-sneg-testne-proge` in `dez-sneg-zima-medalje` (zgoraj, »Odprto«) izvedena: meje dežja v petih testih testnih prog ter zimske medalje in lestvice (zgoraj). Povezani testi in `node tools/stamp.js --check` lokalno zeleni; PR je pripravljen, seja teme se ustavi. Predaja je v opisu #647.
+
+## Popis 2. 12. (dež in sneg na vsaki progi; odločitev O-1-31, točka 7)
+
+Stanje `main` 2. 12. 2026 (`00fe8eb`): 115 prog, od tega 46 zamrznjenih (`test`, `pending`; te se ne spreminjajo in niso v popisu) in **69 prog v popisu**. Kako je popis narejen: polja prog (`js/tracks/<id>.js`), zastavice svetov (`js/world-*.js`), slike menija (`assets/tracks/`) in šest parov slik iz igre (poletje in zima: Harju, Silkeborg, Kågeröd, Koli, Lombok, Sakhir; kamera za avtom).
+
+**Kaj velja za vse proge (ni po progah):**
+
+- **Vreme in letni čas sta nastavitev igralca**, ne proge (`S.weather`, `S.season`; privzeto suho in poletje). »Sneg« v meniju je zima z dežjem. Dež in zimo je torej mogoče izbrati na vsaki progi.
+- **Oprijem** v dežju in pozimi je splošen (`Car.wx`, `WET`, `COLD`; #647), enak na vseh progah; na suhem natanko ×1. Številke se s tem popisom ne spreminjajo.
+- **Videz dežja** je splošen v `js/render.js` (moker asfalt, megla, kapljice); vseh 69 prog ima obe sliki menija (`<id>.webp`, `<id>-rain.webp`), posneti iz igre.
+- **Videz zime** je splošen sneg (`snowy()` v `js/render.js`) na vsaki progi, razen: Chapman's Peak (`noSnow`), Envalira (zima in led vedno), Koli (svet zgrajen zasnežen, `snow: 'all'`).
+- **Privzete zime po progi ni.** Odločitev »Sever v snegu« (8. 11.: Norveška, Švedska, Danska, Finska imajo zimo za privzeto) v kodi še ni izvedena: Harju, Silkeborg in Kågeröd se odprejo poleti; Koli je zasnežen na pogled, oprijem pa je poleten, dokler igralec ne izbere zime.
+
+**Kaj manjka:**
+
+1. **Sever brez privzete zime** (grafika in nastavitev, čaka »ok«): Harju, Silkeborg, Kågeröd; Koli samo oprijem. Zimski videz Silkeborga in Kågeröda pripravlja #1087 (biketraveler, čaka »ok«), tu se ne podvaja. Norveška proga na `main` ni odmrznjena.
+2. **Sneg v tropih in puščavah** (grafika, čaka »ok«): ob izbiri zime zasneži tudi 26 prog, kjer snega v resnici ni (stolpec »Sneg v resnici«: ne; npr. Lombok, Sakhir, Mombasa). Zgled, kako je prav, je Chapman's Peak (`noSnow`: zima je zelena in deževna).
+3. **Zimske medalje** (ni grafika): 16 cest ima samo dežne medalje (Izoard, Sa Calobra, Kotor, Furka, Santo Antão, Gudauri, Ngorongoro, Medeu, Ella, Llogara, Porto Moniz, Seul, Killar, Mã Pí Lèng, Tatev, Tapini); pozimi pokažejo poletne. `tools/nova-proga.mjs <id> --medalje` jih ne zna (proge niso v tabeli `docs/gorske-proge.md`); potrebna je meritev po istem receptu (reli avto na avtopilotu × 1,01, 1,06, 1,14). Še ni narejeno.
+4. **Videz dežja po kraju** (megla, svetloba; veja `realizem-dez-prave-proge`, `js/world-dez.js`, 8 prog) in **snežni videz** (veja `grafika-sneg-kamera`, `js/world-sneg.js`) nista na `main`; veji sta stari (21. 11. in 19. 11.) in brez odprtega PR.
+
+Stolpec »Sneg v resnici« je **ocena po podnebju kraja** (višina, zemljepisna širina), ne po viru za vsako progo posebej; pred kodo se za proge z oceno »ne« in »redko« preveri po javnih podnebnih podatkih. Povezano delo, ki se ne podvaja: #949 (ploha med dirko), #1338 (tempo tekmecev v dežju, Nürburg), #1087 (zima Silkeborg, Kågeröd).
+
+| Proga | Vrsta | Dež: videz, oprijem, slika `-rain` | Zima in sneg zdaj | Medalje dež / zima / sneg | Sneg v resnici (ocena) | Opomba |
+|---|---|---|---|---|---|---|
+| Pikes Peak, ZDA | cesta | da, da, da | po izbiri igralca, splošni sneg | lastne tabele razredov | da |  |
+| Nürburg, Nemčija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | občasno | `rainP` 0.45 |
+| Spa, Belgija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | občasno | `rainP` 0.5 |
+| Štajerska, Avstrija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da |  |
+| Pikes Peak (makadam), ZDA | cesta | da, da, da | po izbiri igralca, splošni sneg | lastne tabele razredov | da | makadam: pozimi `COLD.snow` |
+| Los Caracoles, Čile | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da | `rainP` 0.2 |
+| Katu-Jaryk, Rusija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da | makadam: pozimi `COLD.snow` |
+| Harju, Finska | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da | **sever**: zima ni privzeta |
+| Bathurst, Avstralija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | redko |  |
+| Chapman's Peak, Južna Afrika | cesta | da, da, da | pozimi brez snega (`noSnow`): zeleno in deževno | da / da / da | ne |  |
+| Tianmen, Kitajska | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | občasno |  |
+| Rio do Rastro, Brazilija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | redko | `rainP` 0.4 |
+| Montréal, Kanada | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da |  |
+| Livorno, Italija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | redko |  |
+| Bâlea, Romunija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da |  |
+| Silkeborg, Danska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da | **sever**: zima ni privzeta; videz v #1087 |
+| Kågeröd, Švedska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da | **sever**: zima ni privzeta; videz v #1087 |
+| Sosnová, Češka | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da |  |
+| Izoard, Francija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da |  |
+| Pembrey, Wales | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | redko | `rainP` 0.45 |
+| Kildare, Irska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | redko | `rainP` 0.5 |
+| Sa Calobra, Španija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | redko |  |
+| Kotor, Črna gora | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | občasno |  |
+| Biķernieki, Latvija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da |  |
+| Zandvoort, Nizozemska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | občasno |  |
+| Furka, Švica | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da |  |
+| Santo Antão, Zelenortski otoki | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | ne | sneg ob izbiri zime ni resničen; `rainP` 0.15 |
+| Gudauri, Gruzija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da |  |
+| Ngorongoro, Tanzanija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | ne | sneg ob izbiri zime ni resničen; `rainP` 0.2 |
+| Medeu, Kazahstan | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da |  |
+| Ella, Šrilanka | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | ne | sneg ob izbiri zime ni resničen; `rainP` 0.3 |
+| Llogara, Albanija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | občasno |  |
+| Porto Moniz, Portugalska | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | ne | sneg ob izbiri zime ni resničen |
+| Seul, Južna Koreja | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da |  |
+| Tuzla, Turčija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | občasno |  |
+| Sepang, Malezija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
+| Lombok, Indonezija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
+| Buriram, Tajska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
+| Sakhir, Bahrajn | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen; `rainP` 0.05 |
+| Lusail, Katar | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen; `rainP` 0.04 |
+| Termas de Río Hondo, Argentina | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen; `rainP` 0.2 |
+| Hakone, Japonska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | občasno |  |
+| Killar, Indija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da | `rainP` 0.15; makadam: pozimi `COLD.snow` |
+| Luanda, Angola | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Ujarrás, Kostarika | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Ghoufi, Alžirija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | redko |  |
+| Cusco, Peru | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | redko |  |
+| Mombasa, Kenija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Isalo, Madagaskar | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Portobelo, Panama | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| El Jem, Tunizija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Isuna, Butan | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | občasno |  |
+| Hiva, Uzbekistan | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | občasno |  |
+| Mã Pí Lèng, Vietnam | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | redko | `rainP` 0.3 |
+| Batangas, Filipini | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
+| Quezaltepeque, Salvador | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
+| Aguascalientes, Mehika | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
+| Koli, Finska | cesta | da, da, da | **sneg vedno** (videz); mrzel oprijem samo ob izbiri zime | da / da / da | da | **sever**: videz že zimski, oprijem ne |
+| Kanaba, Uganda | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Tapini, Papua Nova Gvineja | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | ne | sneg ob izbiri zime ni resničen |
+| Canaries, Sveta Lucija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Savusavu, Fidži | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Koror, Palau | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Vaoala, Samoa | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Krásna Hôrka, Slovaška | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da |  |
+| Trebević, Bosna in Hercegovina | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da |  |
+| Chamarel, Mavricij | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
+| Tatev, Armenija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da | `rainP` 0.25 |
+| Envalira, Andora | dirkališče | da, da, da | **zima in led vedno** (`forceSeason`, `ice`) | – (dirkališče) | da |  |
