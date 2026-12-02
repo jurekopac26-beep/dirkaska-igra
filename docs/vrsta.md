@@ -154,5 +154,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.25 | #1309 | Nova proga: Lahıc, Azerbajdžan (proga 9 iz `docs/proge-15.md`; `nove-proge/lahic`) | biketraveler | osnutek, `test:related` zelen; proga, zato zadnje; spor v `js/world-prelaz.js` (L.crowd) s PR Moldo-Ašuu, predaja v opisu PR. |
 | 10.25 | #1308 | Nova proga Piggs Peak, Esvatini (proga 15/15 iz `docs/proge-15.md`; makadam MR20, 6,6 km; `nove-proge/piggspeak`) | biketraveler | osnutek, golden samo za piggspeak; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main` in `test:related`. |
 | 10.25 | #1307 | Nova proga: Elektrėnai, Litva (proga #12 iz `docs/proge-15.md`; makadam, gozd, 7,7 km; izsek potrdil uporabnik 29. 11., kartica `p15-anyksciai`; veja `nove-proge/anyksciai`) | biketraveler | osnutek; testi proge zeleni (`races` drugih prog odstopa tudi na `main`); »Ready for review« ob mestu med prvima dvema; pred združitvijo svež `main`, `test:related`. |
+| 10.25 | #1306 | Nova proga: Dalbeattie, Škotska (#11 iz `docs/proge-15.md`, izsek Plantain Loch po odločitvi `p15-dalbeattie`; `nove-proge/dalbeattie`) | biketraveler | osnutek; proga zadnja; pred združitvijo svež `main`, `test:related`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.

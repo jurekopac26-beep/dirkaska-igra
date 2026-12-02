@@ -649,5 +649,12 @@
   "kverts": 421,
   "maxKverts": 493,
   "jsMs": 1.85
+ },
+ "dalbeattie": {
+  "calls": 88,
+  "maxCalls": 94,
+  "kverts": 331,
+  "maxKverts": 360,
+  "jsMs": 0.17
  }
 }

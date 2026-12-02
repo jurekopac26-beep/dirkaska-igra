@@ -222,6 +222,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Grčija | nova proga (rezervacija 25. 11. 2026; stara rezerva Meteora iz 8. 11. 2026 je ena od možnosti), veja `proga/<id>` | v delu (partyslo, rezerva croatiadata, od 25. 11. 2026); 2–3 predlogi na strani Odločitve, seznam zanimivosti potrdi uporabnik |
 | Esvatini | Piggs Peak (makadam MR20 Bulembu–Piggs Peak, 6,6 km; proga 15/15 iz `docs/proge-15.md`, uporabnik potrdil 29. 11. 2026; PR #1308, veja `nove-proge/piggspeak`) | v delu (biketraveler; rezerva Mongolija); prva proga države |
 | Litva | Elektrėnai (proga #12 iz `docs/proge-15.md`, namesto Anykščiajev: bolj ovinkasta; izsek 7,7 km potrdil uporabnik 29. 11. 2026) | v delu, PR #1307, veja `nove-proge/anyksciai`; prva proga države |
+| Škotska | Dalbeattie (#11 iz `docs/proge-15.md`; izsek Plantain Loch, 3,8 km, odločitev `p15-dalbeattie` 29. 11. 2026) | v delu (biketraveler), PR #1306, veja `nove-proge/dalbeattie`; prva proga države |
 
 ## Proge z ledom (izbira uporabnika 6. 11. 2026)
 
