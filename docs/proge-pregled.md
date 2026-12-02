@@ -91,6 +91,9 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
 
+## Izletna cona: obstoječe izjeme
+Merilo: pregrada do ~3 m od roba asfalta na več kot polovici dolžine = izletne cone ni (`node tools/izletna-cona.js <id>`). Pet prog na `main` je to že imelo, ostanejo **nespremenjene** (odločitev O-2-1, 2. 12. 2026) in se ne štejejo kot napaka: Envalira (100 %), Tapini (100 %, padec brez ograje), Mapileng (64 %), Sa Calobra (59 %), Tianmen (52 %). Izjeme mest, Kali Gandaki, Musandam, Limalimo in Darvaz veljajo kot doslej.
+
 ## Do 60 m ob cesti
 
 - **Aguascalientes, Mehika** (`aguascalientes`, asfalt): Oval na visoki planoti (1860 m), štirje levi ovinki; svetel star asfalt, 1,1 m betonski zid tik ob robu (bel z zelenimi in rdečimi odseki) z rjavo lovilno mrežo, znotraj nizek zelen-bel zid; zavita glavna tribuna z ložami, mala tribuna in dva stolpa (eden z mostom čez progo); odprti boksi za ograjo z mehaniki, notranja ovinkasta cesta s temnejšim asfaltom in mali predor pod zadnjo ravnino; naslikana imena krajev, rdeče-beli robniki, zastave Mehike; suha olivno-rjava trava, grmi in redka drevesa, kmetije iz ilovnatih zidakov; na obzorju nizki griči in gorovja okrog doline.

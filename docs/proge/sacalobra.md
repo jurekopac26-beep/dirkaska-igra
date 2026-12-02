@@ -27,4 +27,4 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py sacalobra --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
-- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js sacalobra`): pregrada do 3 m od roba asfalta na 59 % dolžine (levo 31 %, desno 34 %, obe 6 %; povprečno 6,1 m od roba), več kot polovica: **odprto**, ali je to dovoljeno (proga je že na `main`, ni spremenjena; odločitev uporabnika, `docs/proge-po-drzavah.md`, »Izletna cona«).
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js sacalobra`): pregrada do 3 m od roba asfalta na 59 % dolžine (levo 31 %, desno 34 %, obe 6 %; povprečno 6,1 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).

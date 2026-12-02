@@ -6,6 +6,8 @@
 'use strict';
 const { loadCore } = require('../tests/lib/core.js');
 const MEJA = 3;
+// Obstoječe izjeme izletne cone (odločitev O-2-1, 2. 12. 2026): na `main` so, ostanejo nespremenjene; orodje jih ne šteje kot napako.
+const IZJEME = ['envalira', 'tapini', 'mapileng', 'sacalobra', 'tianmen'];
 function meri(C, id) {
   const def = C.TRACKS.find(d => d.id === id); if (!def) return null;
   const T = new C.Track(def), N = T.bl.length; let any = 0, both = 0, l = 0, r = 0, sum = 0;
@@ -19,11 +21,12 @@ function besedilo(m) {
   const kje = 'levo ' + m.levo + ' %, desno ' + m.desno + ' %, obe ' + m.obe + ' %';
   if (m.vsajEna === 0) return 'pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno ' + povp + ' m od roba): izletna cona je.';
   if (m.vsajEna <= 50) return 'pregrada do 3 m od roba asfalta na ' + m.vsajEna + ' % dolžine (' + kje + '; povprečno ' + povp + ' m od roba), manj kot polovica: izletna cona je.';
+  if (IZJEME.includes(m.id)) return 'pregrada do 3 m od roba asfalta na ' + m.vsajEna + ' % dolžine (' + kje + '; povprečno ' + povp + ' m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).';
   return 'pregrada do 3 m od roba asfalta na ' + m.vsajEna + ' % dolžine (' + kje + '; povprečno ' + povp + ' m od roba), več kot polovica: **odprto**, ali je to dovoljeno (proga je že na `main`, ni spremenjena; odločitev uporabnika, `docs/proge-po-drzavah.md`, »Izletna cona«).';
 }
 if (require.main === module) {
   const a = process.argv.slice(2), md = a[0] === '--md', ids = md ? a.slice(1) : a, C = loadCore();
   for (const id of ids) { const m = meri(C, id); if (!m) { console.log(id + ' ni'); continue; }
-    console.log(md ? id + '\t' + besedilo(m) : [id, m.dolzina + ' m', m.vsajEna + ' %', m.obe + ' %', m.levo + ' %', m.desno + ' %', m.povp + ' m'].join(' ')); }
+    console.log(md ? id + '\t' + besedilo(m) : [id, m.dolzina + ' m', m.vsajEna + ' %', m.obe + ' %', m.levo + ' %', m.desno + ' %', m.povp + ' m'].join(' ') + (m.vsajEna > 50 && IZJEME.includes(id) ? ' (obstoječa izjema)' : m.vsajEna > 50 ? ' (ODPRTO)' : '')); }
 }
-module.exports = { meri, besedilo };
+module.exports = { meri, besedilo, IZJEME };

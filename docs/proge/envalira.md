@@ -15,4 +15,4 @@ Envalira (Andora): krog na ledu tik pod prelazom Port d'Envalira (2.408 m), na ~
 - **Približki**: nasipi so navpične bele stene (skupni graditelj), stavbe so škatle po obrisih, table generične.
 - **Test**: `tests/envalira.test.js` (ime, dolžina, led, ovinki, višine, dirka na ledu, primerjava s suhim asfaltom in dežjem).
 
-- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js envalira`): pregrada do 3 m od roba asfalta na 100 % dolžine (levo 100 %, desno 100 %, obe 100 %; povprečno 2,5 m od roba), več kot polovica: **odprto**, ali je to dovoljeno (proga je že na `main`, ni spremenjena; odločitev uporabnika, `docs/proge-po-drzavah.md`, »Izletna cona«).
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js envalira`): pregrada do 3 m od roba asfalta na 100 % dolžine (levo 100 %, desno 100 %, obe 100 %; povprečno 2,5 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
