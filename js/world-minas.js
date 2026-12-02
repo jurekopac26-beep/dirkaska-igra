@@ -215,7 +215,8 @@
       }
       exclPush(fx, fz, 14); CR.avoid(fx, fz, 4);
       out.marks['Prehod čez potok'] = [fx, fz]; out.ford = [fx, fz]; nStone++;
-      const wMat = API.waterMat(tex, { len: 0.7, amp: 0.5, land: 0.8, shal: 0.3, lap: 0, refl: 0.45, color: 0x9a8a6a });   // (clear water over the red-brown bed)
+      const wMat = API.waterMat(tex, { len: 0.7, amp: 0.5, land: 0.8, shal: 0.3, lap: 0, refl: 0.45, color: 0x9a8a6a });
+      out.dyn.water = tex.water;   // (the waves' clock: World.update sets its drift, so the stream's picture does not depend on the frames drawn before)   // (clear water over the red-brown bed)
       const gb = new GB(true), WW = [1, 1, 1], pts = densify(can.p, 2.5);
       let prev = null;
       for (let k = 0; k < pts.length; k++) {
