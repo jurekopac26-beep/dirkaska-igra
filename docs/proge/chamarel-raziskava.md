@@ -63,4 +63,4 @@ Samo obstoječi zvočni sistem (sinteza v igri, brez novih datotek); preveri `no
 - **Podnebje** (`PLACE`): zemljepisna širina štarta −20,42° (`tools/chamarel/config.json`), višina ceste pri y = 0 ~23 m (373 m manj vzpon v `CHAMAREL_H`). Tropi pod 800 m: črički in škržati.
 - **Vasi** (`VAS`): Case Noyale nad obalo (zaselek, −80–320 m), vas Chamarel ob križišču za Plaine Champagne (3.450–3.790 m).
 - **Zvonovi** (`BELLS`, `node tools/zvoki-pasovi.mjs --osm chamarel`, OSM): vaška cerkev pri 3.670 m, levo, 26 m; cerkev v Case Noyale pri −150 m, desno, 591 m.
-- Gozd in ptice sta že iz sveta proge (gozd ob cesti skoraj ves čas). Slap in ribniki so dlje od ceste (od 176 m), zato brez vode; morje ni v svetu proge, zato brez galebov.
+- Gozd in ptice sta že iz sveta proge (gozd ob cesti skoraj ves čas). Slap in ribniki so dlje od ceste (od 176 m), zato brez vode; morje (Copernicus DEM: 0 m, ~0,6 km zahodno od starta) kamera za avtom ne vidi (gleda strmo na cesto; preverjeno s `tools/shot.mjs` na 15 mestih, 2. 12.), zato ga svet ne riše in brez galebov.
