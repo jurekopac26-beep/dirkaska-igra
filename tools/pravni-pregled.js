@@ -5,7 +5,9 @@
 //  2. dodane vrstice diffa: brez znamk avtov, podjetij in sponzorjev ter prireditev s seznama tests/lib/prepovedana-imena.js (skupine
 //     znamke, podjetja, prireditve; z velikimi in malimi črkami kot v seznamu; izjeme v izjemeSprememb). Šteje samo, kar sprememba doda:
 //     izraz, ki ga datoteka v odstranjenih vrsticah izgubi vsaj tolikokrat, kot ga v dodanih dobi (popravek vrstice), ni napaka;
-//  3. osebe: imen resničnih oseb ne pišemo v repozitorij (niti v seznam), zato samo OPOZORILO (ne napaka) pri dodanih vrsticah README.md
+//  3. osebe: dodane vrstice diffa tudi brez imen resničnih oseb s seznama osebe, ki je samo zgoščen (sha256 n-gramov 1–3 besed z
+//     veliko začetnico, pravilo v tests/lib/prepovedana-imena.js); sporočilo imena ne izpiše (samo datoteka, vrstica, začetek zgoščene
+//     vrednosti); kraj z enakim imenom je izjema v izjemeSprememb.osebe. Poleg tega OPOZORILO (ne napaka) pri dodanih vrsticah README.md
 //     v razdelku »Zasluge«, kjer za © ali »avtor/author/by« stoji osebno ime (dve ali tri besede z veliko začetnico, brez besed ustanov).
 //   node tools/pravni-pregled.js --base <ref> [--head <ref>] [--commiti <datoteka.json>] [--github]
 //     --base     main, s katerim se pull request primerja (na GitHubu HEAD^1 združitvenega commita)
@@ -36,6 +38,10 @@ const ZVEZE = IZJ.zveze.map(z => new RegExp(esc(z).replace(/\s+/g, '\\s+'), 'gi'
 const ocisti = (s) => { s = s.replace(/\b(https?|ftp):\/\/\S+|\bwww\.\S+/gi, ' '); for (const z of ZVEZE) s = s.replace(z, ' '); return s; };
 const zadetki = (vrstica) => { const s = ocisti(vrstica), out = []; for (const x of IZRAZI) { x.re.lastIndex = 0; const n = (s.match(x.re) || []).length; if (n) out.push([x, n]); } return out; };
 const izpuscena = (f) => IZJ.poti.some(re => re.test(f));
+// osebe: zgoščeni n-grami z veliko začetnico, ki so na seznamu (brez izjem za to pot); ključ je zgoščena vrednost
+const OSEBE = new Set(W.osebe.sha256);
+const zadetkiOseb = (vrstica, pot = '') => W.ngrami(ocisti(vrstica), 3, true).map(([h]) => h)
+  .filter(h => OSEBE.has(h) && !(IZJ.osebe || []).some(([x, re]) => x === h && re.test(pot)));
 
 // ---------- commiti ----------
 const prva = (m) => (m.split('\n')[0] || '').slice(0, 70);
@@ -92,6 +98,16 @@ function preveriDatoteko(d) {
   for (const l of d.odstranjene) for (const [x, n] of zadetki(l)) odstranjeno.set(x.w, (odstranjeno.get(x.w) || 0) + n);
   const kje = new Map();
   for (const [st, l] of d.dodane) for (const [x, n] of zadetki(l)) { dodano.set(x.w, (dodano.get(x.w) || 0) + n); if (!kje.has(x.w)) kje.set(x.w, []); kje.get(x.w).push([st, l, x.g]); }
+  const osOd = new Map(), osDo = new Map();
+  for (const l of d.odstranjene) for (const h of zadetkiOseb(l, d.pot)) osOd.set(h, (osOd.get(h) || 0) + 1);
+  for (const [st, l] of d.dodane) for (const h of zadetkiOseb(l, d.pot)) { if (!osDo.has(h)) osDo.set(h, []); osDo.get(h).push(st); }
+  for (const [h, vr] of osDo) {
+    if (vr.length <= (osOd.get(h) || 0)) continue;
+    for (const st of [...new Set(vr)].slice(0, 5)) napake.push({ pot: d.pot, vrstica: st, sporocilo:
+      `${d.pot}:${st}: ime resnične osebe s seznama osebe (zgoščeno ${h.slice(0, 8)}…; ime se ne izpiše). CLAUDE.md, »Pravna varnost«: nikoli ` +
+      `imen resničnih oseb. Popravi: preimenuj (npr. opisno ime ovinka, »izmišljen voznik«); če je to v tej datoteki res zemljepisno ime, ` +
+      `dodaj [zgoščena vrednost, pot] v izjemeSprememb.osebe v tests/lib/prepovedana-imena.js.` });
+  }
   for (const [w, n] of dodano) {
     if (n <= (odstranjeno.get(w) || 0)) continue;
     for (const [st, l, g] of kje.get(w).slice(0, 5)) napake.push({ pot: d.pot, vrstica: st, sporocilo:
@@ -143,4 +159,4 @@ if (require.main === module) {
     [...r.napake.map(n => '- **napaka** ' + n.sporocilo), ...r.opozorila.map(o => '- opozorilo ' + o.sporocilo)].join('\n') + '\n');
   process.exit(r.napake.length ? 1 : 0);
 }
-module.exports = { preveriCommit, razcleni, preveriDatoteko, opozorilaOseb, zadetki, pregled, PODPIS };
+module.exports = { zadetkiOseb, preveriCommit, razcleni, preveriDatoteko, opozorilaOseb, zadetki, pregled, PODPIS };

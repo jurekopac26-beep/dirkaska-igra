@@ -7,6 +7,11 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+// osebe brez imen v besedilu: seznamu (samo zgoščene vrednosti) dodamo izmišljene zgoščene vzorce in izmišljen kraj kot izjemo, preden
+// se naloži pregled (isti modul v predpomnilniku); resnični seznam se preveri, da je samo zgoščen
+const W = require('./lib/prepovedana-imena.js');
+const VZ = ['Ivo Izmisljeni', 'Tine', 'Ana Bea Cvet', 'Krajnik'].map(W.zgosti);
+W.osebe.sha256.push(...VZ); W.izjemeSprememb.osebe.push([VZ[3], /^js\/tracks\/krajnik\.js$/]);
 const T = require('../tools/pravni-pregled.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -38,7 +43,13 @@ check('znamka, podjetje, prireditev z veliko začetnico: zadetek', z('Avto kot F
 check('male črke in deli imen v kodi niso zadetek (brod, man_made, MAN.t, `MAN`, Ford_x)', z('a river ford, man_made=yes, MAN.t, `MAN`, Ford_x = 1, seatbelt').length === 0, z('a river ford, man_made=yes, MAN.t, `MAN`').join(','));
 check('izjeme: F1, URL, Google Maps, »nikoli Google«, © Airbus, Gulf of', z('znak F1 · https://gulf-times.com/x · nikoli Google Maps ali Google Earth · © Airbus · Gulf of Oman').length === 0,
   z('znak F1 · https://gulf-times.com/x · nikoli Google Maps ali Google Earth · © Airbus · Gulf of Oman').join(','));
-check('osebe se v spremembah ne preverjajo (seznam oseb je samo zgoščen, ni v pregledu)', !Array.isArray(require('./lib/prepovedana-imena.js').osebe) && T.zadetki('Ivo Izmisljeni, Kanada').length === 0);
+check('seznam oseb je samo zgoščen (sha256), izjeme oseb so zgoščene', !Array.isArray(W.osebe) && W.osebe.sha256.every(h => /^[0-9a-f]{64}$/.test(h)) &&
+  W.izjemeSprememb.osebe.every(([h, re]) => /^[0-9a-f]{64}$/.test(h) && re instanceof RegExp));
+check('osebe: zgoščen vzorec z 1, 2 in 3 besedami in z naglasi je zadetek, izpis brez imena', T.zadetkiOseb('Ovinek Tine, ravnina').length === 1 &&
+  T.zadetkiOseb('pozdrav: IVO Izmišljeni!').length === 1 && T.zadetkiOseb('Ana-Bea Cvet zmaga').length === 1);
+check('osebe: male črke (koda), daljša beseda in nezaporedne besede niso zadetek', T.zadetkiOseb('const tine = ivo_izmisljeni; Tinea, Ivo je Izmisljeni').length === 0);
+check('osebe: kraj z enakim imenom je izjema samo v svoji poti', T.zadetkiOseb('Križišče Krajnik', 'js/tracks/krajnik.js').length === 0 &&
+  T.zadetkiOseb('Križišče Krajnik', 'js/tracks/drugo.js').length === 1);
 
 // ---------- diff ----------
 const diff = (pot, telo) => `diff --git a/${pot} b/${pot}\n--- a/${pot}\n+++ b/${pot}\n${telo}`;
@@ -48,6 +59,11 @@ check('dodan izraz: napaka z datoteko in vrstico', nova.length === 1 && nova[0].
 check('popravek vrstice, ki izraz že ima: brez napake', nap(diff('docs/x.md', '@@ -5 +5 @@\n-Red Bull Ring je bil\n+Red Bull Ring je bila\n')).length === 0);
 check('izraz dodan dvakrat, odstranjen enkrat: napaka', nap(diff('docs/x.md', '@@ -5 +5,2 @@\n-Ferrari\n+Ferrari\n+še en Ferrari\n')).length > 0);
 check('testi, seznam in pravila se ne preverjajo', nap(diff('tests/x.test.js', '@@ -0,0 +1 @@\n+Ferrari\n')).length === 0 && nap(diff('CLAUDE.md', '@@ -0,0 +1 @@\n+brez Ferrari\n')).length === 0);
+{ const o = nap(diff('js/tracks/x.js', '@@ -3,0 +4,2 @@\n+// mirna vrstica\n+say: ["Bravo, Ivo Izmisljeni!"],\n'));
+  check('osebe v diffu: napaka z datoteko in vrstico, sporočilo brez imena', o.length === 1 && o[0].vrstica === 5 && !/ivo|izmisljeni/i.test(o[0].sporocilo) &&
+    /ime resnične osebe/.test(o[0].sporocilo), JSON.stringify(o)); }
+check('osebe v diffu: popravek vrstice, ki ime že ima, ni napaka; testi se ne preverjajo', nap(diff('docs/x.md', '@@ -5 +5 @@\n-Tine je bil\n+Tine je bila\n')).length === 0 &&
+  nap(diff('tests/x.test.js', '@@ -0,0 +1 @@\n+Tine\n')).length === 0);
 check('binarna datoteka se ne preverja', nap('diff --git a/a.webp b/a.webp\nBinary files a/a.webp and b/a.webp differ\n').length === 0);
 check('patch z vrsticami konteksta šteje vrstice prav', (nap(diff('docs/y.md', '@@ -1,2 +1,3 @@\n a\n b\n+Porsche\n'))[0] || {}).vrstica === 3);
 

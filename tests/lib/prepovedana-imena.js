@@ -13,10 +13,14 @@ const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
   .replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/[øœ]/g, 'o').replace(/đ/g, 'd').replace(/ł/g, 'l');
 const besede = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
 const zgosti = (s) => crypto.createHash('sha256').update(besede(s).join(' ')).digest('hex');
-// zgoščeni n-grami (1–naj besed) besedila: Map zgoščena vrednost → n-gram (za sporočilo o zadetku)
-const ngrami = (s, naj = 3) => { const b = besede(s), out = new Map();
-  for (let i = 0; i < b.length; i++) for (let n = 1; n <= naj && i + n <= b.length; n++) { const g = b.slice(i, i + n).join(' ');
-    out.set(crypto.createHash('sha256').update(g).digest('hex'), g); }
+// zgoščeni n-grami (1–naj zaporednih besed) besedila: tabela [zgoščena vrednost, n-gram] (s ponovitvami); velike = samo n-grami, katerih
+// vse besede se v izvirniku začnejo z veliko črko (pregled sprememb: lastna imena, ne besede v kodi)
+const ngrami = (s, naj = 3, velike = false) => {
+  const b = String(s).split(/[^\p{L}\p{N}\p{M}]+/u).flatMap(p => { const v = /^\p{Lu}/u.test(p); return besede(p).map(x => [x, v]); }), out = [];
+  for (let i = 0; i < b.length; i++) for (let n = 1; n <= naj && i + n <= b.length; n++) {
+    if (velike && !b[i + n - 1][1]) break;
+    const g = b.slice(i, i + n).map(x => x[0]).join(' ');
+    out.push([crypto.createHash('sha256').update(g).digest('hex'), g]); }
   return out; };
 module.exports = {
   // car makes and model lines
@@ -72,6 +76,10 @@ module.exports = {
     zveze: list('nikoli Google|brez Google|brez virov Google|never Google|Google Maps|Google Earth|Google Play|Google Open Buildings|Street View|Microsoft ML Buildings|Microsoft building footprints|' +
       "Microsoft's|Airbus Defence and Space|© Airbus|DLR/Airbus|Web Mercator|Gulf Times|Gulf of|the Gulf|Persian Gulf|Arabian Gulf|Continental Divide"),
     // poti, ki se ne preverjajo: testi (preverjajo, da imen ni), ta seznam, pregled sam, pravila in pravni dokumenti, ki prepovedi naštevajo
+    // osebe (zgoščene vrednosti s seznama osebe), ki so v teh poteh zemljepisno ime: [zgoščena vrednost, pot]
+    osebe: [
+      ['d4bcc50a3a1d419185fca94e10e86e192c56844ceb8a10d80b7b4c02d650d49d', /ouninpohja/],   // križišče na progi Ouninpohja (Finska)
+    ],
     poti: [/^tests\//, /^tools\/pravni-pregled\.js$/, /^CLAUDE\.md$/, /^docs\/pravno\//, /^docs\/odlocitve\.md$/, /^docs\/pravila-podrobno\.md$/, /^docs\/vprasanja\.md$/],
   },
 };
