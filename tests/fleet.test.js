@@ -16,7 +16,8 @@
 //    vehicle's bigger race (fieldN, fill): its own fieldN spread through the field, the rest its fill's cars in turn; a
 //    one-make race of every vehicle (a big one's: mixed) for 20 s (every rival > 150 m on, every speed profile its model's own and finite, no NaN); retiring:
 //    two wheels off (damage alone, or damage for looks only, never); a retired car drives off onto the run-off (from speed, or standing
-//    across the road; on Spa's Kemmel straight over to the side with room) and stands there, the marshals place one that does not get
+//    across the road; on Spa's Kemmel straight over to the side with room) and stands there, braking behind a slower car in its way (not
+//    for one beside it or in its flank), the marshals place one that does not get
 //    there (never two on one spot; with no spot that takes it, once, and there it stays), never a lap or a finish for it; the flags: an
 //    incident for 30 s (and as long as it stands on the asphalt), no penalty for passing it; a lost wheel: refitted by the marshals
 //    without pits (W.fix counts), a pit stop in a tyre race (in the rain too); whole races on the Nordschleife and in Monaco with wheels
@@ -258,15 +259,16 @@ const MEAS = {};
     c.dmgK = 0.6; C.applyDamage(c, 0.1, c.m.len / 2, 0);
     check('toughness: a hit costs the truck 0.6x, the kart 1.3x, a road car 1x (with the police factor 0.6 on top)', Math.abs(a.dmg - 0.06) < 1e-12 && Math.abs(b.dmg - 0.13) < 1e-12 && Math.abs(c.dmg - 0.16) < 1e-12, [a.dmg, b.dmg, c.dmg].map(v => v.toFixed(3)).join(' / '));
   }
-  { // a knock's damage times the vehicle's knockK (def.phys.knockK: the KOLIBRI's 1 / 3.5, the user's; core.js knock): the same head-on knock
-    // (8 m/s closing; a race's Core.carCollide, the run from the police's Core.crashCollide) costs the KOLIBRI 1 / 3.5 of what it costs it
-    // without one, the other car the same either way; Core.applyDamage called directly as it was (the tests' hits, the fall, wreckCar)
-    const K = model('kolibri'), K1 = Object.assign({}, K, { knockK: undefined }), O = model('levs'), crash = (M, fn) => { const a = new C.Car(M, { phys: 'cs' }), b = new C.Car(O, { phys: 'cs' });
+  { // a knock's damage times the vehicle's knockK (def.phys.knockK: the KOLIBRI's 1 / 3.5, the user's; without one the same, KNOCK_K: every
+    // vehicle as the Kolibri, the user's 1. 12.; core.js knock): the same head-on knock (8 m/s closing; a race's Core.carCollide, the run from
+    // the police's Core.crashCollide) costs the KOLIBRI 1 / 3.5 of what it costs it with a knockK of 1, and as much as without one, the other
+    // car the same either way and 1 / 3.5 of its own with a knockK of 1; Core.applyDamage called directly as it was (the tests' hits, the fall, wreckCar)
+    const K = model('kolibri'), K1 = Object.assign({}, K, { knockK: 1 }), K0 = Object.assign({}, K, { knockK: undefined }), O = model('levs'), O1 = Object.assign({}, O, { knockK: 1 }), crash = (M, fn) => { const a = new C.Car(M, { phys: 'cs' }), b = new C.Car(O, { phys: 'cs' });
       a.dmgMode = b.dmgMode = 2; a.place(0, 0, 0); b.place((M.len + O.len) / 2 - 0.03, 0, Math.PI); a.vx = 4; b.vx = -4; fn(a, b); return [a.dmg, b.dmg]; };
-    const R = [C.carCollide, C.crashCollide].map(fn => [...crash(K, fn), ...crash(K1, fn)]), d = new C.Car(K, { phys: 'cs' }); C.applyDamage(d, 0.1, d.m.len / 2, 0);
-    check('KOLIBRI: a knock (a race\'s car to car, the police run\'s) costs it 1 / 3.5 of what it would (knockK), the other car as much as ever; Core.applyDamage called directly as it was',
-      Math.abs(K.knockK - 1 / 3.5) < 1e-12 && R.every(([k, o, k1, o1]) => k1 > 0.005 && Math.abs(k / k1 - 1 / 3.5) < 1e-9 && o === o1) && Math.abs(d.dmg - 0.1) < 1e-12 && C.MODELS.filter(M => M.knockK).map(M => M.id).join() === 'kolibri',
-      R.map(([k, o, k1, o1], i) => `${i ? 'police' : 'race'}: kolibri ${k.toFixed(4)} (without knockK ${k1.toFixed(4)}), the other ${o.toFixed(4)} / ${o1.toFixed(4)}`).join('; ') + `; applyDamage 0.1 -> ${d.dmg}`);
+    const R = [C.carCollide, C.crashCollide].map(fn => [...crash(K, fn), ...crash(K1, fn), crash(K0, fn)[0], ...crash(O1, fn)]), d = new C.Car(K, { phys: 'cs' }); C.applyDamage(d, 0.1, d.m.len / 2, 0);
+    check('a knock (a race\'s car to car, the police run\'s) costs the KOLIBRI and every vehicle without a knockK of its own 1 / 3.5 of what it would with a knockK of 1; Core.applyDamage called directly as it was',
+      Math.abs(K.knockK - 1 / 3.5) < 1e-12 && R.every(([k, o, k1, o1, k0, a1, b0]) => k1 > 0.005 && Math.abs(k / k1 - 1 / 3.5) < 1e-9 && o === o1 && k0 === k && a1 > 0.005 && Math.abs(b0 / a1 - 1 / 3.5) < 1e-9) && Math.abs(d.dmg - 0.1) < 1e-12 && C.MODELS.filter(M => M.knockK).map(M => M.id).join() === 'kolibri',
+      R.map(([k, o, k1, o1], i) => `${i ? 'police' : 'race'}: kolibri ${k.toFixed(4)} (with a knockK of 1 ${k1.toFixed(4)}), the other ${o.toFixed(4)} / ${o1.toFixed(4)}`).join('; ') + `; applyDamage 0.1 -> ${d.dmg}`);
   }
   { // the wreck queue: the most battered zone's parts first; whatever is already off is not queued (a tail hit to 97 %: the rear's parts off at
     // once, then the wheel at the crushed rear corner, then the front's)
@@ -505,6 +507,27 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
     if (!L || L.finished || r.finishOrder.includes(L) || L.lap > 1) bad.push('retired before the line: ' + (L ? 'lap ' + L.lap + ', finished ' + L.finished : 'no set-up'));
   }
   check('a retired car drives off onto the run-off and stands there: from 15-25 m/s within 12 s, from standing across the road within 15 s; off the asphalt (or at the barrier), no hard knock once it stands, no lap or finish past the line; on Spa\'s Kemmel straight (no room on the right): over to the left, or put there by the marshals once', !bad.length, bad.length ? bad.join('; ') : rows.join('; '));
+}
+{ // a retired car brakes behind a slower car in its way (retireBlocked: the other's middle past its nose), not for one beside it: one
+  // alongside, or running into its flank as it turns for the edge, stopped it on the road before the field (Toskana, 28. 11. 2026: at a
+  // stand 4 m short of the edge for the car in its flank, hit from behind at 13 m/s and destroyed; docs/trki-realizem.md, »korak 3«)
+  const T = track('jezero'); Math.random = seeded(23);
+  const r = new C.Race(T, { numAI: 2, playerGrid: 3, laps: 3, playerModel: model('jelen'), assist: 2, seed: 23, difficulty: 1, damage: 2 });
+  r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(23000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
+  for (let i = 0; i < 3 / DT; i++) step();
+  const [X, Y] = r.cars.filter(c => !c.isPlayer), i0 = (P.q.i + Math.round(300 / T.ds)) % T.N, h0 = T.hd[i0];
+  // (300 m up the road from the field: f m ahead of that point along the road and lat m beside it, turned dh from the road, at v m/s)
+  const put = (c, f, lat, dh, v) => {
+    const h = h0 + dh; c.place(T.px[i0] + Math.cos(h0) * f - Math.sin(h0) * lat, T.pz[i0] + Math.sin(h0) * f + Math.cos(h0) * lat, h); if (T.hasElev) c.y = c.py = T.hy[i0];
+    c.q = T.query(c.x, c.z, i0, c.q); c.sPrev = c.q.s; c.vx = Math.cos(h) * v; c.vz = Math.sin(h) * v; c.vl = v;
+  };
+  put(X, 0, 0, 0, 15); r.retire(X);
+  // (the retired car on the middle of the road at 15 m/s, the other placed by it: the brake it takes in the next step)
+  const brk = (f, lat, dh, v) => { put(X, 0, 0, 0, 15); put(Y, f, lat, dh, v); step(); return X.inBrk; };
+  const flank = (X.m.wid + Y.m.wid * 0.5 + Y.m.len * Math.sin(Math.PI / 3)) * 0.5 + 0.1;   // (turned 60 deg into it: its nearest corner 0.1 m from the retired car's flank)
+  const alone = brk(60, 30, 0, 3), ahead = brk(12, 0, 0, 3), intoR = brk(0.6, flank, -Math.PI / 3, 2), intoL = brk(0.6, -flank, Math.PI / 3, 2), beside = brk(1, (X.m.wid + Y.m.wid) / 2 + 0.15, 0, 3);
+  check('a retired car brakes (0.8) behind a slower car in its way; one beside it does not stop it on the road (alongside 0.15 m off its flank, or turned 60 deg into its flank from either side: the brake as with no car near)',
+    alone > 0.1 && alone < 0.35 && ahead === 0.8 && intoR === alone && intoL === alone && beside === alone, `no car near ${alone}, a slower car 12 m ahead ${ahead}, one into its flank ${intoR} / ${intoL}, one alongside ${beside}`);
 }
 { // the marshals: a retired car that can not get off (here held where it is: locked) is put on its side's run-off after 8 s, clear of a
   // retired car standing there; the flags: a retired car is an incident (a yellow flag) for 30 s, by when it stands off the road, then not
