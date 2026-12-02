@@ -2067,5 +2067,28 @@
    "lifeShadow:MeshBasicMaterial": "708530bb",
    "life:MeshBasicMaterial": "94514de8"
   }
+ },
+ "lahic": {
+  "meshes": 4666,
+  "verts": 1494948,
+  "instances": 108559,
+  "props": 148,
+  "crowd": 83,
+  "world": "e871a6a6",
+  "propsHash": "9299f0c6",
+  "floor": "e42e7213/15344",
+  "groups": {
+   "-:MeshLambertMaterial": "54a42251",
+   "-:MeshPhongMaterial": "90e29ce4",
+   "-:MeshBasicMaterial": "bed7c4fd",
+   "irFar:MeshLambertMaterial": "c81e9b4f",
+   "crowd:MeshLambertMaterial": "a8e5e9c5",
+   "ao:MeshBasicMaterial": "94097cd9",
+   "tyremarks:MeshBasicMaterial": "51ccffee",
+   "roadwear:MeshLambertMaterial": "ad130681",
+   "life:MeshLambertMaterial": "43a1848a",
+   "lifeShadow:MeshBasicMaterial": "ef46b3fd",
+   "life:MeshBasicMaterial": "c043fd6a"
+  }
  }
 }
