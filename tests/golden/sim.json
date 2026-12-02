@@ -7630,14 +7630,14 @@
   }
  },
  "minas/car/cs": {
-  "digest": "a168e0d10f8dc48d758744b6",
-  "lead": 1502.9,
+  "digest": "11e6b146beb169026e51cc83",
+  "lead": 1699.6,
   "car0": [
-   -380.26,
-   -1302.86
+   -568.63,
+   -1296.28
   ],
   "cover": {
-   "dmg": 0.26,
+   "dmg": 0.53,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
