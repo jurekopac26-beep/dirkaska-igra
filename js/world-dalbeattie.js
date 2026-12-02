@@ -195,6 +195,7 @@
     /* ---- the burn: its water down the shallow channel (peaty brown), the wooden bridge where the road crosses it (posts and a rail on
        each side, the planks' edge under the road) ---- */
     const pWater = waterMatOf(tex, { len: 0.7, amp: 0.6, land: 0.85, shal: 0.25, lap: 0, refl: 0.4, color: 0x8a7a5c });
+    out.dyn.water = tex.water;   // (the waves' clock: World.update sets its drift, so the burn's and the loch's picture does not depend on the frames drawn before)
     {
       const gb = new GB(true);
       const WW = [1, 1, 1];
