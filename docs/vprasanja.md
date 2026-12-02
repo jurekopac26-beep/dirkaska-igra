@@ -41,6 +41,14 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Izbire:** (1) vse ok; (2) brez arhiva sej; (3) pakete razdeli; (4) kasneje.
 - **Slike:** ni.
 
+### dodelave-bt-2-12 · Dodelave biketraveler 2. 12.
+- **Kaj:** dodelave prog računa biketraveler (O-1-14/3), ena kartica na PR: slika prej (`main`) in potem (veja), ena vrstica, kaj je novo.
+- **Od koga:** biketraveler (seje dodelav, #1162).
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) ok razen naštetih; (3) kasneje.
+- **Slike:** `node tools/shot.mjs <id> --m <s> --lezece --pred origin/main` (repozitorij jih ne hrani).
+- **Kartica `sakhir-1198`** (PR #1198, Sakhir, Bahrajn): prej in potem pri 5150 m (ciljna ravnina, ležeče), razlika 0 %. Novo: komentator ima lastni uvod in štart ter vrstice ob tribuni, puščavi, ribniku in reflektorjih; grafika in fizika nespremenjeni.
+
 ### Zaprto / zastarelo
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
 - Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
