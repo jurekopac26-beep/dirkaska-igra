@@ -142,7 +142,7 @@
     'Posnetek do sem': 'Replay to here', 'Trenutki': 'Highlights', '\u25cf POSNETEK DO SEM': '\u25cf REPLAY TO HERE', 'Cel posnetek': 'Whole replay', 'Zastavice': 'Flags', 'Zastavice ({0})': 'Flags ({0})', 'ZDAJ': 'NOW',
     '5 s nazaj': '5 s back', '5 s naprej': '5 s on', 'Sličica nazaj': 'Frame back', 'Sličica naprej': 'Frame on', 'Nazaj v dirko': 'Back to the race',
     'Dirka čaka na pavzi': 'The race waits on the pause', 'Dirka čaka na pavzi · krog {0}/{1}': 'The race waits on the pause · lap {0}/{1}',
-    'Prejšnja zastavica': 'Previous flag', 'Naslednja zastavica': 'Next flag', 'Zastavica (napaka)': 'Flag (a bug)', 'Prikaz za razvijalca': 'Developer view',
+    'Prejšnja zastavica': 'Previous flag', 'Naslednja zastavica': 'Next flag', 'Zastavica (napaka)': 'Flag (a bug)', 'Prikaz za razvijalca': 'Developer view', 'Števec sličic': 'Frame counter',
     'Poškodbe in vreme: tvoje nastavitve veljajo za vse.': 'Damage and weather: your settings apply to everyone.', 'Poškodbe in vreme: tvoje nastavitve veljajo za oba.': 'Damage and weather: your settings apply to both of you.', 'Poškodbe in vreme: po nastavitvah gostitelja.': 'Damage and weather: as the host has set them.',
     'Prototip za 24-urne vzdržljivostne dirke: zaprta kabina, veliko zadnje krilo. Na ravninah najhitrejši avto v igri, v hitrih ovinkih ga krila držijo ob cesti. Z njim dirkaš proti samim prototipom.': 'A prototype for 24-hour endurance races: a closed cockpit, a big rear wing. The fastest car in the game down the straights, its wings hold it on the road through fast bends. In it you race against prototypes only.',
     'Ameriški »muscle car« iz 70-ih z velikim V8. Na ravnini ga je težko ujeti, v ovinkih pa rad obrne rep: kralj drifta.': 'An American muscle car from the 70s with a big V8. Hard to catch on a straight, happy to swing its tail in the corners: the king of drift.',
@@ -504,7 +504,7 @@
     'Razgled na dolino Aragvija': 'Aragvi Valley View', 'Pred plazovno galerijo': 'Before the Avalanche Gallery', 'Do galerije': 'To the gallery',   // (Gudauri: the HUD, the results of an escape)
     'Do El Palmita': 'To El Palmito',   // (Espinazo del Diablo: the results of an escape; Espinazo del Diablo, La Tolva and El Palmito stay as they are, Razgledišče, Lasnica and the heights by the rules of Lang.place)
     'Nad zalivom Lăng Cô': 'Above Lăng Cô Bay', 'Serpentina': 'Hairpin', 'Đỉnh đèo Hải Vân': 'Hải Vân summit', 'Do sedla': 'To the saddle',   // (Hải Vân)
-    'Kotanja': 'The Dip', 'Prelaz Kanaba': 'Kanaba Gap', 'Razgledišče na Virunge': 'Virunga Viewpoint',   // (Kanaba: the HUD; Serpentina N and the heights by the rules of Lang.place)
+    'Kotanja': 'The Dip', 'Prelaz Kanaba': 'Kanaba Gap', 'Razgledišče na Virunge': 'Virunga Viewpoint', 'Gozd Echuya': 'Echuya Forest', 'Vas Kanaba': 'Kanaba Village',   // (Kanaba: the HUD; Serpentina N and the heights by the rules of Lang.place)
     'Soteska Laloki': 'Laloki Gorge', 'Pobočje Sogeri': 'Sogeri Escarpment', 'Do planote': 'To the plateau', 'Do Red Lighta': 'To Red Light',   // (Sogeri: the HUD, the results of an escape; Irishtown: the results of an escape; Serpentina N and the heights by the rules of Lang.place)
     'Greben': 'Ridge', // (Canaries: the HUD; the heights by the rules of Lang.place)
     'Planota pri letališču': 'Airfield Plateau', 'Sleme': 'Ridge', 'Nad zalivom Savusavu': 'Above Savusavu Bay', 'Do Savusavuja': 'To Savusavu',   // (Savusavu: the HUD, the results of an escape; the heights by the rules of Lang.place)
@@ -537,6 +537,7 @@
     'Plaža Newcastle': 'Newcastle Beach',   // (Newcastle: the turns are numbers)
     'Iz kanjona Mujib': 'Up out of the Mujib canyon',   // (Wadi Mujib: the results of an escape; Serpentina N and the heights by the rules of Lang.place)
     'Bolnišnica': 'Hospital', 'Pod daljnovodom': 'Under the Power Line', 'Pogled na jezero': 'Lake View',   // (Atitlán: the HUD; the town keeps its name, the hairpins by the rules above, the results of an escape as Bâlea)
+    'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
     'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
     'Do prelaza Mã Pí Lèng': 'To the Mã Pí Lèng pass',   // (Mã Pí Lèng: the results of an escape; Spomenik, Serpentina N and the heights by the rules of Lang.place)
     'Soteska Dadès': 'Dadès Gorge', 'Reka Dadès': 'Dadès River', 'Do soteske': 'To the gorge',   // (Dadès: the HUD, the results of an escape; Serpentina N, Vrh serpentin and the heights by the rules of Lang.place)
@@ -589,6 +590,19 @@
     // the categories (Core.CATS; Dirkalni is above: Racing)
     'Mali avti': 'Small cars', 'Športni': 'Sports cars', 'Superšportni': 'Supercars', 'Klasika': 'Classics', 'Reli': 'Rally', 'Terenski': 'Off-road', 'Tovornjaki': 'Trucks', 'Električni': 'Electric', 'Posebni': 'Specials',
     // the descriptions of the vehicles (def.desc in js/cars; their names stay as they are)
+    // the traffic cars (js/cars/promet.js)
+    'Mikro mestni avto: kratek, visok in škatlast, s kratkim nosom.': 'A micro city car: short, tall and boxy, with a short nose.',
+    'Majhen obel hatch z dolgim zaobljenim nosom in močno nagnjenim zadkom.': 'A small rounded hatch with a long curved nose and a steeply raked tail.',
+    'Kompaktni crossover z obrobami blatnikov in strešnimi letvami.': 'A compact crossover with wheel-arch trims and roof rails.',
+    'Enoprostorec: visok, dolg, s kratkim nosom in drsnimi zadnjimi vrati.': 'A people carrier: tall and long, with a short nose and sliding rear doors.',
+    'Dolg nizek karavan s ploščato streho do konca in zadnjim stranskim oknom.': 'A long low estate with a flat roof to the end and a rear side window.',
+    'Majhen crossover z dvobarvno streho in zaščito spodaj.': 'A small crossover with a two-tone roof and underbody guards.',
+    'Nizek športni kupe: dvoje vrat, dolg pokrov motorja, krilo zadaj.': 'A low sports coupe: two doors, a long bonnet and a rear wing.',
+    'Kupejevski crossover s spuščeno streho in sivo zgornjo polovico.': 'A coupe crossover with a sloping roof and a grey upper half.',
+    'Škatlast terenec z okroglimi žarometi in rezervnim kolesom zadaj.': 'A boxy off-roader with round headlamps and a spare wheel on the back.',
+    'Retro mali avto: kratek, z okroglimi žarometi, belo streho in kromirano linijo.': 'A retro small car: short, with round headlamps, a white roof and a chrome line.',
+    'Električni fastback crossover: brez maske, svetlobni trak spredaj in zadaj.': 'An electric fastback crossover: no grille, a light strip front and rear.',
+    'Dolga limuzina z ločenim prtljažnikom in kromirano linijo oken.': 'A long saloon with a separate boot and a chrome window line.',
     'Italijanski mestni malček iz 60-ih, predelan za dirke: pokrov motorja vedno priprt.': 'A tiny Italian city car from the 60s, tuned for racing: its engine lid always propped open.',
     'Japonski žepni hot hatch iz 90-ih: škatlast, lahek in živahen, s strešnim spojlerjem.': 'A Japanese pocket hot hatch from the 90s: boxy, light and lively, with a roof spoiler.',
     'Oglat hot hatch iz 80-ih: štirje okrogli žarometi, rdeča črta na odbijačih in pragovih.': 'A square-cut 80s hot hatch: four round headlamps, a red stripe along the bumpers and sills.',
