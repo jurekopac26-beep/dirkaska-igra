@@ -656,5 +656,12 @@
   "kverts": 331,
   "maxKverts": 360,
   "jsMs": 0.17
+ },
+ "hatubuilico": {
+  "calls": 136,
+  "maxCalls": 180,
+  "kverts": 402,
+  "maxKverts": 497,
+  "jsMs": 1.12
  }
 }

@@ -2151,5 +2151,27 @@
    "lifeShadow:MeshBasicMaterial": "d4022082",
    "life:MeshBasicMaterial": "1f39dd3a"
   }
+ },
+ "hatubuilico": {
+  "meshes": 557,
+  "verts": 729523,
+  "instances": 17558,
+  "props": 0,
+  "crowd": 21,
+  "world": "4cc779ff",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshPhongMaterial": "a395c7",
+   "-:MeshLambertMaterial": "94d55e7b",
+   "hbFar:MeshLambertMaterial": "8eaffb45",
+   "crowd:MeshLambertMaterial": "4063b691",
+   "rob:MeshLambertMaterial": "cd6d8914",
+   "flags:MeshLambertMaterial": "9f1b4377",
+   "ao:MeshBasicMaterial": "d2f2c303",
+   "life:MeshLambertMaterial": "f122ef1e",
+   "lifeShadow:MeshBasicMaterial": "24174675",
+   "life:MeshBasicMaterial": "54e91e7c"
+  }
  }
 }

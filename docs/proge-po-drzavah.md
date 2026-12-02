@@ -62,6 +62,7 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Koror, Palau | PR #694 | 0 % (v igri, povprečno 5,7 m) | izletna cona je |
 | Elektrėnai, Litva | PR #1307 | 0 % v OpenStreetMap (gozd, zidov, ograj in hiš ni do ~3 m) | izletna cona je; padca ni; potrjena 29. 11. 2026 (proga #12 iz `docs/proge-15.md`) |
 | Irishtown, Jamajka | PR #886 | največ 14 % katerega koli 500-metrskega odseka v OpenStreetMap (hiše zaselkov ob cesti); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
+| Hatubuilico, Vzhodni Timor | PR #1305 | 0 % v OpenStreetMap (ograj, zidov in hiš do ~3 m ni; vas ob cesti je odmaknjena); v igri ni izmerjeno (ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
 | Vaoala, Samoa | PR #861 | 17,5 % (v igri) | izletna cona je |
 | Killar, Indija | PR #283 | 99 %, obe 58 % (v igri, povprečno 2,3 m) | brez izletne cone (prepad in stena ob ozki polici); v PR, samo javljeno |
 | Pau, Francija | Nove proge 7 | ulična proga | **ne začni**: brez izletne cone (odločitev uporabnika 5. 11. 2026) |
@@ -223,6 +224,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Esvatini | Piggs Peak (makadam MR20 Bulembu–Piggs Peak, 6,6 km; proga 15/15 iz `docs/proge-15.md`, uporabnik potrdil 29. 11. 2026; PR #1308, veja `nove-proge/piggspeak`) | v delu (biketraveler; rezerva Mongolija); prva proga države |
 | Litva | Elektrėnai (proga #12 iz `docs/proge-15.md`, namesto Anykščiajev: bolj ovinkasta; izsek 7,7 km potrdil uporabnik 29. 11. 2026) | v delu, PR #1307, veja `nove-proge/anyksciai`; prva proga države |
 | Škotska | Dalbeattie (#11 iz `docs/proge-15.md`; izsek Plantain Loch, 3,8 km, odločitev `p15-dalbeattie` 29. 11. 2026) | v delu (biketraveler), PR #1306, veja `nove-proge/dalbeattie`; prva proga države |
+| Vzhodni Timor | Hatubuilico (proge-15, št. 10; PR #1305, veja `nove-proge/hatubuilico`) | v delu (biketraveler, 29. 11. 2026); ozka cesta iz zemlje in kamenja proti Ramelau, 7,15 km dirke (možnost 1 vprašanja p15-hatubuilico); prva proga države |
 
 ## Proge z ledom (izbira uporabnika 6. 11. 2026)
 
