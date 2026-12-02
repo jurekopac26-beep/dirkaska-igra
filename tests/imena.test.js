@@ -17,7 +17,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 
 const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const rx = (w) => new RegExp('(^|[^a-z0-9])' + fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '($|[^a-z0-9])');
-const GROUPS = Object.keys(W);
+const GROUPS = Object.keys(W).filter(g => Array.isArray(W[g]));   // (izjemeSprememb ni skupina: tools/pravni-pregled.js)
 const RX = {}; for (const g of GROUPS) RX[g] = W[g].map(w => [w, rx(w)]);
 const hitsIn = (text) => { const f = fold(text), out = []; for (const g of GROUPS) for (const [w, re] of RX[g]) if (re.test(f)) out.push(g + ': ' + w); return out; };
 
