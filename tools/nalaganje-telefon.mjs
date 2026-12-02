@@ -6,7 +6,8 @@
 // prog pred njo); igra se odpre na Jezeru (za Jezero na Toskani) brez upočasnitve, upočasnitev se vklopi tik pred izbiro.
 // Deli časa: »svet« = World.build, »senčilniki« = Render.precompile, »ostalo« = postavitev dirke, avti in prva sličica.
 //   node tools/nalaganje-telefon.mjs [--cpu 4] [--net slow4g|none] [--samo a,b] [--out datoteka.json] [--from datoteka.json]
-// Igre ne spreminja; izpiše tabelo (najpočasnejše prve), --out zapiše JSON.
+// Igre ne spreminja; izpiše tabelo (najpočasnejše prve), --out zapiše JSON po vsaki progi (če datoteka obstaja, izmerjene proge
+// preskoči in nadaljuje); če se brskalnik sesuje, ga zažene znova.
 import fs from 'node:fs';
 import { serve, launch, openGame, startTrack, trackIds } from '../tests/browser/lib.mjs';
 
@@ -24,14 +25,18 @@ function table(rows) {
 
 if (FROM) { table(JSON.parse(fs.readFileSync(FROM, 'utf8')).tracks); process.exit(0); }
 
-const srv = await serve(), browser = await launch(['--disable-accelerated-2d-canvas']);
+const srv = await serve(); let browser = await launch(['--disable-accelerated-2d-canvas']);
 const out = { when: new Date().toISOString(), cpu: CPU, net: NET, chromium: browser.version(), tracks: [] };
+if (OUT && fs.existsSync(OUT)) out.tracks = JSON.parse(fs.readFileSync(OUT, 'utf8')).tracks.filter(r => !r.err);
+const done = new Set(out.tracks.map(r => r.id));
 const phone = { width: 844, height: 390 }, settings = { track: 'jezero', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' };
 let ids;
 { const { ctx, page } = await openGame(browser, srv.base + '/index.html', settings, phone, { touch: true, context: { isMobile: true } }); ids = await trackIds(page); await ctx.close(); }
 if (SAMO) ids = SAMO.split(',');
 console.log(`${ids.length} prog, CPU ${CPU}×, omrežje ${NET}`);
 for (const id of ids) {
+  if (done.has(id)) continue;
+  if (!browser.isConnected()) browser = await launch(['--disable-accelerated-2d-canvas']);
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({}, settings, { track: id === 'jezero' ? 'toskana' : 'jezero' }), phone, { touch: true, context: { isMobile: true } });
   const row = { id };
   try {
@@ -55,8 +60,8 @@ for (const id of ids) {
   if (errors.length) row.errors = errors.slice(0, 3);
   out.tracks.push(row);
   console.log(row.err ? `${id}: napaka ${row.err}` : `${id}: ${s(row.total)} (svet ${s(row.world)}, senčilniki ${s(row.pre)})`);
-  await ctx.close();
+  await ctx.close().catch(() => {});
+  if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 }
-await browser.close(); await srv.close();
+await browser.close().catch(() => {}); await srv.close();
 console.log(''); table(out.tracks);
-if (OUT) fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
