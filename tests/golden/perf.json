@@ -28,11 +28,11 @@
   "jsMs": 3.05
  },
  "spa": {
-  "calls": 186,
-  "maxCalls": 232,
-  "kverts": 494,
-  "maxKverts": 618,
-  "jsMs": 1.5
+  "calls": 189,
+  "maxCalls": 230,
+  "kverts": 492,
+  "maxKverts": 612,
+  "jsMs": 1.05
  },
  "rbring": {
   "calls": 228,
@@ -98,11 +98,11 @@
   "jsMs": 1.22
  },
  "livorno": {
-  "calls": 155,
-  "maxCalls": 185,
-  "kverts": 370,
-  "maxKverts": 461,
-  "jsMs": 2.88
+  "calls": 154,
+  "maxCalls": 174,
+  "kverts": 377,
+  "maxKverts": 489,
+  "jsMs": 1.68
  },
  "balea": {
   "calls": 166,
@@ -302,10 +302,10 @@
  },
  "killar": {
   "calls": 155,
-  "maxCalls": 182,
-  "kverts": 371,
-  "maxKverts": 424,
-  "jsMs": 1.56
+  "maxCalls": 179,
+  "kverts": 372,
+  "maxKverts": 422,
+  "jsMs": 1.2
  },
  "luanda": {
   "calls": 140,
@@ -407,10 +407,10 @@
  },
  "koli": {
   "calls": 181,
-  "maxCalls": 290,
-  "kverts": 632,
+  "maxCalls": 289,
+  "kverts": 640,
   "maxKverts": 748,
-  "jsMs": 0.79
+  "jsMs": 0.71
  },
  "kanaba": {
   "calls": 208,
