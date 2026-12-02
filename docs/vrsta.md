@@ -154,5 +154,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.25 | #1299 | Nova proga: Matebeng, Lesoto (proge 15, #7; `nove-proge/matebeng`; makadam ob prepadu, ograja na strani prepada) | biketraveler | osnutek; predaja v opisu PR, pred združitvijo svež `main` in `test:related`. |
 | 10.25 | #1298 | Nova proga Moldo-Ašuu, Kirgizistan (`nove-proge/moldoashuu`; proge-15 #6, izsek 1 potrdil uporabnik, ograja na strani prepada) | biketraveler | osnutek; test:related zelen 29. 11. (po popravkih fleet, rivals-n, gfx2), predaja v opisu PR; proga, zato zadnje |
 | 10.25 | #1297 | Nova proga Arifjan, Kuvajt (`docs/proge-15.md`, št. 2; `nove-proge/arifjan`; 5,6 km, 20 ovinkov) | biketraveler | osnutek, testi zeleni 29. 11.; proga, zato zadnje; pred združitvijo svež `main`, `test:related`, `stamp --check`. |
+| 10.25 | #1295 | Nova proga Gako, Ruanda (`docs/proge-15.md` #5, makadam; `nove-proge/gako`; izsek potrdil uporabnik, p15-gako) | biketraveler | osnutek; povezani testi zeleni; proga, zato zadnje; pred združitvijo svež `main`, `test:related`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.

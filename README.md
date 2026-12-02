@@ -96,6 +96,7 @@ Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurs
 - [Trebević, Bosna in Hercegovina](docs/proge/trebevic.md)
 - [Chamarel, Mavricij](docs/proge/chamarel.md)
 - [Gaub, Namibija](docs/proge/gaub.md)
+- [Gako, Ruanda](docs/proge/gako.md)
 
 Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 
@@ -585,6 +586,11 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Raba tal Isala: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Drevesa Isala (višina krošenj, tla pod drevesi): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Zastava Madagaskarja v meniju (`assets/flags/madagascar.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Proga Gako (sredinska črta ceste, poti, stavbe, daljnovod, jezero Rumira, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek `api.openstreetmap.org`); izpeljani podatki proge (`js/data/gako.js`, `tools/gako/`) pod isto licenco.
+- Višine in teren Gaka (tudi daljna okolica): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Gaka: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Drevesa Gaka (višina krošenj, tla pod drevesi): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Zastava Ruande v meniju (`assets/flags/rwanda.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
 - Proga Portobelo (sredinska črta, ceste, stavbe, obala, obris obalne trdnjave, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek `api.openstreetmap.org`). Iz njih izpeljani podatki v `js/tracks/portobelo.js`, `js/data/portobelo.js` in model trdnjave `assets/landmarks/portobelo.glb`, `portobelo-far.glb` (narejen v Blenderju, `tools/znamenitost/portobelo.py`) so na voljo pod ODbL 1.0.
 - Višine in teren Portobela (tudi daljna okolica): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Portobela: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
