@@ -314,3 +314,12 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-28-36, 37, 49:** croatiadata do 10 sej in biketraveler do 30 sej, ena proga na sejo; pred zagonom preveri odprte PR in veje teme, ob podvajanju ne začne in javi.
 - **O-28-38, 40, 48:** partyslo brez novih sej, ostane Trki #608 po »Reset for free«. Združevanje #1096, #791, #788 vodi jure.kopac26; ob dosegu meje porabe preda vrsto (#1096, #791, #788, #1243, #1242, dodelave #1204–#1211) Združevanju partyslo; prevzem potrdi na #1161.
 - **O-28-41:** biketraveler do 6 sej na eni zbirni veji dodelave z enim pregledom; 12 PR do zelenih testov, brez novih sprememb prog. Rio do Rastro (#1257): gozd počaka na pregled po resetu. **O-28-45:** zeleni osnutki v vrsto (#1266).
+
+## O-2-13 (2. 12. 2026, Matej)
+- **1**: podvojene in zastarele PR zapiramo; cilj manj kot 80 odprtih PR.
+- **2**: druga seja Združevanje samo za proge; prva vse drugo.
+- **5**: nestabilni testi (#1348) imajo prednost pred novimi funkcijami.
+- **6**: CI samodejno zavrne imena modelov v commitih in prepovedane izraze.
+- **7**: kratka pravila: `CLAUDE.md` skrajšan na ~20 veljavnih pravil, celotno besedilo ostane tukaj (»Pravila iz `CLAUDE.md`«); predlog v veji `pravila/kratka`, Matej potrdi pred združitvijo.
+- **8**: tedenska igralna različica: ob nedeljah povzetek sprememb tedna in poziv Mateju, da igra 15 min; napake v orodje za napake.
+- **9**: poraba: račun, ki je ob jutranji meritvi več kot 10 točk pod ciljem, prevzame teme računa nad ciljem; razporedi koordinacija jure.kopac26.
