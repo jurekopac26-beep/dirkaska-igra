@@ -48,6 +48,8 @@ Padci po enkrat od 8. do 19. 11. (štetje 19. 11.): `redflag` 4-krat (8., 10., 1
 7. **Iskanje na mestu v zapisu** (`radio`, 2. 12.). Test je okno za gorivo bral na `log[0]`. Če v prvem krogu pride varnostni avto, sta pred njim klica »Varnostni avto! …« in »Gremo, gremo, gremo!«. Test zdaj počaka na sporočilo o oknu in ga poišče v zapisu.
 8. **Črta tik pred avtom** (`smoke2`, Ghoufi, 2. 12., #1200, #1252). Proga je odprta in dolga 572,5 m. Na GitHubu je avto po 20 s stal na 568 in 572 m, v ~2 s merjenja znaka pa je prevozil cilj, zato je bil znak prazen. Test zdaj dirko začne znova tudi, ko je do črte manj kot 150 m (ne samo po cilju). Napaka v igri to ni.
 9. **Naključni šum zvoka** (`pitsound`, 2. 12., #1260). Dvig dvigalke je šum skozi pas (`Math.random`). Lokalno je 40 izrisov dalo delež nizkih 0,47–0,76, na GitHubu pa je en izris dal 0,85 (meja pod 0,8). Test zdaj vzame povprečje štirih izrisov kot pri pištoli, meja je ostala ista.
+10. **Predaja avtopilota je korak za koncem vrste** (`redflag`, 2. 12.). `redCtl` vrne vožnjo v koraku, ki sledi koraku, v katerem `P.fl.rq` postane neveljaven (VOZIŠ TI!, vrstica in znak avtopilota ugasneta). Test je stanje vzel v istem koraku, ko je vrsta izpustila, zato je na GitHubu še videl `ap: true`, `pit: red on`. Popravek: po izpustu vrste še četrt sekunde simulacije in šele nato branje (samo test).
+11. **Duh v naslednjih kvalifikacijah** (`quali`, 2. 12.). `__gh` nastavi šele izrisan okvir (`ghShow`); na obremenjenem gonilniku okvira ni 20 s (`{"gRun":null}`, `gLap` brez vrednosti). Popravek: `ghostNow` čaka do dveh minut (samo test).
 
 ## Ugotovitve za kodo igre
 
@@ -75,3 +77,5 @@ Ostale ugotovitve tu niso popravljene:
 - 28. 11., `carcull` v testnem načinu (`?proga=spa&seme=4242`) dvakrat zapored: 9 od 9, formula vsakič 8 slikovnih točk (največ 36), poškodovan avto 1 (55); pred popravkom na GitHubu 0, 8 in 21.
 - 2. 12., `pitstats` (Bathurst, #1254, krog 46778051162): ni zastal. Krog je bil preklican od zunaj ob 9.38, skupaj s krogoma za Koli in Koror, po ~68 min od 160. Prvi del je trajal ~329 s, drugi je bil pri ~304 s. Na Kororju je cel test trajal 555 s (proračun v `tests/run.js` je 530 s). Test je počasen, ni pa nestabilen, zato ga nisem spreminjal.
 - 2. 12., `pitsound` po popravku (vzrok 9) 5-krat zapored: 15 od 15. Dvig dvigalke je imel povprečje 0,60–0,69.
+
+- 2. 12., `redflag` po popravku (vzrok 10) lokalno: 11 od 11. `quali` (vzrok 11) lokalno spodaj.
