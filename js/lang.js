@@ -530,6 +530,7 @@
     'Krožišče': 'Roundabout', 'Zbiljski gaj': 'Zbilje Grove', 'Zbiljsko jezero': 'Lake Zbilje', 'Most čez Savo': 'Sava Bridge', 'Smledniški hrib': 'Smlednik Hill', 'Stari grad': 'Old Castle',   // (Medvode: the HUD; the streets and the villages keep their names)
     'Zapornica': 'The Gate', 'Stena kraterja': 'Crater Wall', 'Polica': 'The Ledge', 'Dno kraterja': 'Crater Floor',   // (Ngorongoro: the HUD; Windy Gap, Seneto and Magadi stay as they are, the heights by the rules of Lang.place)
     'Do Elle': 'To Ella',   // (Ella: the results of an escape; Ella Rock and Pattiyakumbura stay as they are, Serpentina N and the heights by the rules of Lang.place)
+    // (Cusco: no strings of its own; Sacsayhuamán stays as it is, Serpentina N and the heights by the rules of Lang.place, Do cilja is in the dictionary already)
     'Ruševine nad sotesko': 'Ruins above the Gorge', 'Hudičev most': 'Devil\'s Bridge', 'Reka Vorotan': 'Vorotan River', 'Topli izvir': 'Warm Spring', 'Studenec': 'Fountain', 'Zadnja serpentina': 'Last Hairpin', 'Do Tateva': 'To Tatev',   // (Tatev: the HUD, the results of an escape; Serpentina N and the heights by the rules of Lang.place)
  'Desni za ostrim levim': 'Right after the Tight Left', 'Trije levi': 'Three Lefts', 'Ravnina proti zahodu': 'West Straight', 'Zahodni ostri desni': 'West Hairpin', 'Desni za šikano': 'Right after the Chicane',   // (Batangas)
     /* ---- the run from the police (Vršič): the checkpoint, the hideout, the HUD, the rap sheet, the call signs on the radio; the screen to turn the phone ---- */
