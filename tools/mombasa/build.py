@@ -13,8 +13,10 @@ STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']
 
 # the corners where the route turns from one street into the next (OSM: the ways meet at a node, docs/pregled-voznje/skupina-4.md): OSM's line turns
 # there in a few metres, tighter than the asphalt's half width (its inner edge folded over itself, the cars thrown wide). Round the line there to the
-# corner of the real junction: the centre line's radius at least the half width plus a kerb's ~6 m. [s along the line, half width there, metres each side]
-CORNERS = [(395, 6.0, 60), (1100, 5.0, 60), (1440, 4.6, 60)]
+# corner of the real junction: the centre line's radius at least the half width plus a kerb's ~6 m. [s along the line, half width there, metres each side,
+# the radius wanted (None: hw + 6)] The S at 395 (two corners 30 m apart) and the corner at 1100: at hw + 6 the racing line still cut them flat and the
+# cars left the road at ~420 and ~1120 (#1339); there the most rounding the window allows (sigma 12, the line moved at most ~7 m, inside the junction).
+CORNERS = [(395, 6.0, 60, 20), (1100, 5.0, 60, 20), (1440, 4.6, 60, None)]
 def _radii(P):
     a, b, c = P[:-2], P[1:-1], P[2:]
     ab, bc, ca = np.linalg.norm(b - a, axis=1), np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1)
@@ -22,12 +24,12 @@ def _radii(P):
     return np.where(cr > 1e-9, ab * bc * ca / np.maximum(2 * cr, 1e-9), 1e9)
 def _round(P):
     P = P.copy()
-    for s, hw, W in CORNERS:
+    for s, hw, W, rmin in CORNERS:
         i0, i1 = int((s - W) / STEP), int((s + W) / STEP) + 1
         t = np.clip((np.arange(len(P)) * STEP - (s - W)) / (2 * W), 0, 1); wt = np.sin(np.pi * t) ** 2   # (a smooth bump over the corner)
-        for sg in np.arange(0.5, 4.01, 0.25):   # (the least rounding that gives the radius: sigma in samples)
+        for sg in np.arange(0.5, 12.01, 0.25):   # (the least rounding that gives the radius: sigma in samples)
             Q = P * (1 - wt[:, None]) + ndimage.gaussian_filter1d(P, sg, axis=0, mode='nearest') * wt[:, None]
-            if _radii(Q[i0:i1 + 1]).min() >= hw + 6: break
+            if _radii(Q[i0:i1 + 1]).min() >= (rmin or hw + 6): break
         P = Q
     return P
 _R = _round(LINE); _cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_R, axis=0), axis=1))])
@@ -75,9 +77,9 @@ DESC = ('Mestna proga v Mombasi, pristaniškem mestu na otoku ob obali Kenije: p
         'dvoboj v prometu ali beg pred policijo.')
 DESC_EN = ('A city course in Mombasa, the port city on an island off the coast of Kenya: down the avenue through the town centre, along the edge of the '
            'old town, under the west wall of the old Portuguese fortress of the 16th century and along the shore road above the Likoni channel. '
-           'They keep left here. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
+           'Drive on the left. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [83, 87, 93], 'wet': {'cs': [97, 102, 110]}, 'winter': {'cs': [95, 99, 107], 'wet': {'cs': [115, 121, 130]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [82, 86, 92], 'wet': {'cs': [96, 101, 108]}, 'winter': {'cs': [93, 98, 105], 'wet': {'cs': [114, 119, 128]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -107,7 +109,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xd6e1e6, sun: 0xfff3dc, sunI: 1.24, sky: 0x9fc6ea, gnd: 0x66684a, hemiI: 0.64, tint: [1.02, 1.0, 0.96], sat: 1.1, sunOff: [55, 86, 40], split: [[0.97, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Mombasa: a humid afternoon on the coast, the sun high in the south
     say: 'Mombasa',
-    zivali: { a: ['egret'], t: ['palmHut'], city: true },
+    zivali: { a: ['egret'], t: [], city: true },
     id: 'mombasa', name: 'Mombasa, Kenija', theme: 'mombasa', open: true, leftHand: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
     halfWidth: 5.4,
