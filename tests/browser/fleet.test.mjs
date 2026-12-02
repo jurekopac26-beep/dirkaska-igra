@@ -55,7 +55,7 @@ try {
   // (crV 4, Trki med avti: Stara: the knocks as when tests/golden/perf.json was recorded, as perf.test.mjs has them: the knock moves the cars
   // otherwise and with it where the field-cost samples below fall and how many rivals are in view there; a car's cost is the same in every version)
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 1, camera: 'chase', zoom: 1.2, damage: 2, weather: 'dry', crV: 4 }, { width: 844, height: 390 }, { seed: 4242 });
-  const warns = []; page.on('console', m => { if (m.type() === 'warning' && !/generic kit hatch: fallback:look null/.test(m.text())) warns.push(m.text()); });
+  const warns = []; page.on('console', m => { if (m.type() === 'warning' && !/generic kit hatch: fallback:look null|GPU stall due to ReadPixels/.test(m.text())) warns.push(m.text()); });
   // the counting wrap (as perf.test.mjs) and the page's helpers
   await page.evaluate(() => {
     window.__gl = { calls: 0, verts: 0 };
@@ -198,7 +198,8 @@ try {
   // ---- 4. in a race on the Red Bull Ring (its pits: the pit crew; Bakreni gozd frozen, O-28-56): each vehicle as the player and as a rival ----
   await page.evaluate((id) => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === id); }, kits.length ? kits[0].id : 'rally');
   await startTrack(page, 'rbring');
-  const R4 = [], bodyKey = (id) => id === 'kolibri' ? 'body:dirtyCarCgS' : 'body:dirtyCarCg';   // (the KOLIBRI's body: its side scrapes' own program, render.js XT_SCR)
+  const R4 = [], SCR = new Set(['kolibri', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix', 'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina']),
+    bodyKey = (id) => SCR.has(id) ? 'body:dirtyCarCgS' : 'body:dirtyCarCg';   // (the KOLIBRI's body and the traffic's (render.js XT_MIN, they break as it): its side scrapes' own program, XT_SCR)
   for (const m of kits) {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
@@ -566,11 +567,16 @@ try {
       const R = g.race, P = R.player, s = [], seen = new Map();
       R.lch = null; for (const c of R.cars) c.lch = null;   // (the start's reaction off: the field where perf.test.mjs measures its budget)
       P.kt = null;   // (the player's own tyres off too, as perf.test.mjs: their wear changes the grip and so the car's way round the lap, its spots)
+      // (shAll: each cost with the car's shadow, as C5's on Jezero below: in a big field Render draws only the nearest cars into the shadow map
+      // (gneča, fxCut), so a rival measured alone past them cost a third less, and the frame's rivals over that cost counted half as many again,
+      // each then at the vehicle's cost with its shadow: vertices no frame draws. The samples themselves stay the game's own, the cut on)
+      Render.setDebug({ shAll: true });
       const pl = side(() => {
         Render.frame(0, 1, P, g.S.camera, {});
         for (const c of R.cars) if (!c.isPlayer && !seen.has(c.m.id)) seen.set(c.m.id, FL.costOf(Render.viewOf(c), P));   // (one default rival's whole cost, the four averaged)
         return FL.costOf(Render.viewOf(P), P);
       });
+      Render.setDebug({ shAll: false });
       const unit = [0, 0]; for (const q of seen.values()) { unit[0] += q.calls / seen.size; unit[1] += q.verts / seen.size; }
       for (let k = 0; k < 6; k++) {
         const dt = Math.min(30, R.track.len / 45 / 6); for (let i = 0; i < dt; i++) g.sim(1, true);
@@ -587,13 +593,14 @@ try {
       return { s, pl, unit, nAI: R.cars.length - 1 };
     });
     if (!C5) C5 = await page.evaluate((ids) => ids.map(id => {   // (each vehicle on the NIZKA tier: Jezero's world, its own field)
-      const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
+      const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl; Render.setDebug({ shAll: true });   // (with its shadow whatever the field's size: the unit's measure above)
       let seed = 777; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
       const R = g.race, P = R.player; Render.frame(0, 1, P, 'chase', { noFx: true });
       const A = R.cars.find(c => !c.isPlayer && c.m === M), pc = FL.costOf(Render.viewOf(P), P), ac = A ? FL.costOf(Render.viewOf(A), P) : null, hull = !!(A && Render.viewOf(A).hull && !Render.viewOf(A).hull.visible);
       Core.wreckCar(P); for (let i = 0; i < 6; i++) { g.sim(0.1, true); Render.frame(0.1, 1, P, 'chase', { noFx: true }); }
       const mine = R.debris.filter(d => d.car === P.id && d.mesh && d.mesh.isObject3D).map(d => d.mesh), e = FL.frameWith([], P), w = FL.frameWith(mine, P);
+      Render.setDebug({ shAll: false });
       return { id, pc, ac, hull, np: mine.length, pcs: { calls: w[0] - e[0], verts: w[1] - e[1] } };
     }), fields.map(r => r.id));
     if (cap5 === undefined) {   // (the NIZKA tier draws only the nearest of the kit's pieces on the road: three wrecks at once, more pieces than that)
