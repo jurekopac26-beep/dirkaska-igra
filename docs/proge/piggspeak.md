@@ -18,6 +18,7 @@ Okolica (lasten graditelj `js/world-piggspeak.js`, `World.ext.piggspeak`, podatk
 
 - **Nasadi**: bori v ravnih vrstah (oddelki različne starosti, protipožarni pasovi, ponekod posekan in na novo zasajen oddelek), visoki svetli evkaliptusi v nasadu, akacijevo grmičevje in trava na odprtih pobočjih (raba tal iz ESA WorldCover 2021, OSM in višine krošenj).
 - **Cesta**: zemeljske brežine usekov iz rdeče prsti s travnatim robom, nizki nasipi, beli smerni stebrički na zunanji strani ovinkov; zid ob cesti na treh kratkih odsekih (OSM).
+- **Izletna cona**: pregrada do ~3 m od roba samo zid na treh kratkih odsekih (~0,8 % dolžine po OpenStreetMap, izmerjeno iz `tools/piggspeak/piggspeak.json`); drugod brežina, nasip in nevidna stena proge. Padca čez rob ni.
 - **Ob cesti**: opekarna (odprte lope, sklanice opeke, ki se suši, peč), zaselek z zidanimi hišami in okroglimi kočami s pločevinastimi in slamnatimi strehami (lega iz OSM), dvignjena zapornica kontrolne točke, potok v grapi pod preprostim betonskim mostom; govedo ob robu in paviani v nasadih.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~12 km naokoli (Copernicus DEM, mreža 200 m), mozaik nasadov.
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model, višine krošenj) in odprtih opisih poti, brez Google Maps, Google Earth ali Street View.

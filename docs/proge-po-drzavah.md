@@ -63,6 +63,10 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Elektrėnai, Litva | PR #1307 | 0 % v OpenStreetMap (gozd, zidov, ograj in hiš ni do ~3 m) | izletna cona je; padca ni; potrjena 29. 11. 2026 (proga #12 iz `docs/proge-15.md`) |
 | Irishtown, Jamajka | PR #886 | največ 14 % katerega koli 500-metrskega odseka v OpenStreetMap (hiše zaselkov ob cesti); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
 | Hatubuilico, Vzhodni Timor | PR #1305 | 0 % v OpenStreetMap (ograj, zidov in hiš do ~3 m ni; vas ob cesti je odmaknjena); v igri ni izmerjeno (ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
+| Lahıc, Azerbajdžan | zbirka `zbirna/proge-15-a` (PR #1356) | 0 % v OpenStreetMap (zidov in hiš ni do ~3 m); ustavi samo prepad | izjema »kot Killar« (ograja na strani prepada, `p15-lahic`); padca ni |
+| Dalbeattie, Škotska | zbirka `zbirna/proge-15-a` (PR #1356) | 0 % v OpenStreetMap (gozd, ograj, zidov in hiš ni do ~3 m) | izletna cona je; padca ni; izsek `p15-dalbeattie` |
+| Encarnación, Paragvaj | zbirka `zbirna/proge-15-a` (PR #1356) | 0,2 % v OpenStreetMap (stavbe kmetije) | izletna cona je; padca ni; izsek `p15-encarnacion` |
+| Minas, Urugvaj | PR #1320 | 0 % v OpenStreetMap; žična ograja 5,5 m od roba | izletna cona je; padca ni; izsek `p15-minas` |
 | Vaoala, Samoa | PR #861 | 17,5 % (v igri) | izletna cona je |
 | Killar, Indija | PR #283 | 99 %, obe 58 % (v igri, povprečno 2,3 m) | brez izletne cone (prepad in stena ob ozki polici); v PR, samo javljeno |
 | Pau, Francija | Nove proge 7 | ulična proga | **ne začni**: brez izletne cone (odločitev uporabnika 5. 11. 2026) |
@@ -219,11 +223,11 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Ciper | izbira ceste (2–3 predlogi na strani Odločitve, 25. 11. 2026) | rezervirano 25. 11. 2026 (partyslo, rezerva croatiadata), veja `proga/<id>`; prva proga države |
 | Bolgarija | izbira ceste (2–3 predlogi na strani Odločitve, 25. 11. 2026; med njimi Šipka, rezerva uporabnika 8. 11. 2026) | rezervirano 25. 11. 2026 (partyslo, rezerva croatiadata), veja `proga/<id>`; prva proga države |
 | Armenija | Tatev (cesta H-46 čez sotesko Vorotana; odsek izbrala seja proge, uporabnik potrdil 26. 11. 2026; PR #1097, veja `proga/tatev`) | v delu (partyslo, rezerva croatiadata); prva proga države |
-| Azerbajdžan | Lahıc (proga 9 iz `docs/proge-15.md`; izsek Qəndov–Lahıc 7,3 km potrdil uporabnik 29. 11. 2026, ograja na strani prepada; PR #1309, veja `nove-proge/lahic`) | narejena, čaka na Združevanje; prva proga države |
+| Azerbajdžan | Lahıc (proga 9 iz `docs/proge-15.md`; izsek Qəndov–Lahıc 7,3 km potrdil uporabnik 29. 11. 2026, ograja na strani prepada; PR #1309, veja `nove-proge/lahic`) | v zbirki `zbirna/proge-15-a` (PR #1356, 2. 12. 2026); prva proga države |
 | Grčija | nova proga (rezervacija 25. 11. 2026; stara rezerva Meteora iz 8. 11. 2026 je ena od možnosti), veja `proga/<id>` | v delu (partyslo, rezerva croatiadata, od 25. 11. 2026); 2–3 predlogi na strani Odločitve, seznam zanimivosti potrdi uporabnik |
 | Esvatini | Piggs Peak (makadam MR20 Bulembu–Piggs Peak, 6,6 km; proga 15/15 iz `docs/proge-15.md`, uporabnik potrdil 29. 11. 2026; PR #1308, veja `nove-proge/piggspeak`) | v delu (biketraveler; rezerva Mongolija); prva proga države |
 | Litva | Elektrėnai (proga #12 iz `docs/proge-15.md`, namesto Anykščiajev: bolj ovinkasta; izsek 7,7 km potrdil uporabnik 29. 11. 2026) | v delu, PR #1307, veja `nove-proge/anyksciai`; prva proga države |
-| Škotska | Dalbeattie (#11 iz `docs/proge-15.md`; izsek Plantain Loch, 3,8 km, odločitev `p15-dalbeattie` 29. 11. 2026) | v delu (biketraveler), PR #1306, veja `nove-proge/dalbeattie`; prva proga države |
+| Škotska | Dalbeattie (#11 iz `docs/proge-15.md`; izsek Plantain Loch, 3,8 km, odločitev `p15-dalbeattie` 29. 11. 2026) | v zbirki `zbirna/proge-15-a` (PR #1356, 2. 12. 2026); prva proga države |
 | Vzhodni Timor | Hatubuilico (proge-15, št. 10; PR #1305, veja `nove-proge/hatubuilico`) | v delu (biketraveler, 29. 11. 2026); ozka cesta iz zemlje in kamenja proti Ramelau, 7,15 km dirke (možnost 1 vprašanja p15-hatubuilico); prva proga države |
 | Mozambik | Maputo (stalno dirkališče ob zalivu, 3,69 km, 12 ovinkov; `docs/proge-15.md`, proga 3; PR #1301, veja `nove-proge/maputo`) | v delu (biketraveler, 29. 11. 2026); zemljepisno ime in znamenitosti potrdil uporabnik (`p15-maputo`, možnost 1); prva proga države |
 | Paragvaj | Encarnación (makadam San Antonio Ypecurú, 6,0 km; proga 13 iz `docs/proge-15.md`; PR #1310, veja `nove-proge/encarnacion`) | v zbirki `zbirna/proge-15-a` (2. 12. 2026); prva proga države |
