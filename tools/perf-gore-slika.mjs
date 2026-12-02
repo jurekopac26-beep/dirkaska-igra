@@ -1,5 +1,5 @@
-// js/perf-gore.js: the same frame drawn twice in one go, with the joined meshes and without (the scene's onAfterRender wrapped, so
-// perf-gore's hook does not swap them in), on the tracks of World.perfGore.BY (NIZKA, 844x390, the chase camera, 6 places round the lap
+// js/perf-gore.js: the same frame drawn twice in one go, with the joined meshes and without (World.perfGore.hold: perf-gore's hook
+// does not swap them in), on the tracks of World.perfGore.BY (NIZKA, 844x390, the chase camera, 6 places round the lap
 // as tests/browser/perf.test.mjs): the pixels that differ and the draw calls and vertices of both frames.
 //   node tools/perf-gore-slika.mjs                      every track in BY
 //   PROGE=kotor,furka node tools/perf-gore-slika.mjs    only these
@@ -24,14 +24,14 @@ for (const id of ids) {
     g.onAction('restart'); g.pause();
     g.race.lch = null; for (const c of g.race.cars) c.lch = null; g.race.player.kt = null;
     const P = g.race.player, gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');
-    const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, sc = Render.scene;
+    const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
     const shot = () => { seed = 777; const c0 = __gl.calls, v0 = __gl.verts; Render.frame(0, 1, P, g.S.camera, {}); const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px, calls: __gl.calls - c0, verts: __gl.verts - v0 }; };
     const out = [];
     for (let k = 0; k < 6; k++) {
       const dt = Math.min(30, g.race.track.len / 45 / 6); for (let i = 0; i < dt; i++) g.sim(1, true);
       Render.resetCam(); for (let i = 0; i < 10; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});
-      const a = shot(), a0 = sc.onAfterRender; sc.onAfterRender = function () { return a0.apply(this, arguments); };
-      const b = shot(), b2 = shot(); sc.onAfterRender = a0;
+      const a = shot(); World.perfGore.hold = true;
+      const b = shot(), b2 = shot(); World.perfGore.hold = false;
       const c = shot();   // (each shot with the same Math.random: rain and sparks alike; joined again: where it is not the same as a, the frame moves by itself, and those pixels are left out)
       let diff = 0, max = 0, still = 0, noise = 0;
       for (let i = 0; i < a.px.length; i += 4) {

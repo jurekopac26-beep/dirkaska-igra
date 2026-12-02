@@ -5,8 +5,10 @@
 // fingerprint, raycasts, the season and the tools see it so). For a track listed in BY, at the world's first frame (after Render's season,
 // lights and asphalt), plain static meshes of one parent and one material, with the same attributes and casting no shadow (the shadow pass
 // stays as it was), near one another (each heap within a sphere of radius cfg.r), are joined into one mesh kept outside the world. Only
-// inside the renderer's render (the scene's onBeforeRender and onAfterRender, which nothing else in the game sets) does the parent's list
-// of children hold the joined mesh in the place of its first piece and not the others; after the render the parent's own list is back.
+// inside the renderer's render (the scene's onBeforeRender and onAfterRender; js/world-dez.js, js/world-sneg.js and js/perf-mesta.js wrap
+// them after this file, each calling the earlier one, so ours still runs) does the parent's list of children hold the joined mesh in the
+// place of its first piece and not the others; after the render the parent's own list is back. (A scene whose onAfterRender no longer
+// reaches ours, a wrapper that does not call it: the lists are put back at the end of the task and that scene is never swapped again.)
 // Each render checks every heap: a piece moved, hidden, given other children, another material or shadow: that heap's pieces are drawn
 // themselves; a piece's colours changed (the season paints each piece's own colours, every vertex with its own number): copied into the
 // joined mesh; anything else in its geometry changed: that heap is never joined again. Of a joined mesh only the stretch from the first
@@ -18,9 +20,9 @@
   'use strict';
   if (typeof World === 'undefined' || !World.build || typeof THREE === 'undefined') return;
   const BY = {};   // track id -> function (world, track, opts): that world's tidying
-  const PG = World.perfGore = { BY, off: false, last: null };   // off: build as before (the pixel comparison); last: what the last tidying did
+  const PG = World.perfGore = { BY, off: false, hold: false, last: null };   // off: build as before; hold: draw the pieces themselves (the pixel comparison); last: what the last tidying did
   const O3 = THREE.Object3D.prototype, ID = new THREE.Matrix4();
-  const LIVE = [], HOOKED = new WeakSet(), SW = [];   // the tidied worlds; the scenes with the hooks; the parents swapped right now
+  const LIVE = [], HOOKED = new WeakSet(), DEAF = new WeakSet(), SW = [];   // the tidied worlds; the scenes with the hooks; those whose onAfterRender misses ours; the parents swapped right now
 
   // everything reachable from the world object's own properties (besides root): its meshes, geometries and attributes are not touched
   function held(w) {
@@ -209,7 +211,7 @@
         }
       } catch (e) { L.broken = true; swapOut(); console.warn('perf-gore', e); return; }
     }
-    if (SW.length) queueMicrotask(swapOut);
+    if (SW.length) queueMicrotask(() => { if (SW.length) { DEAF.add(scene); swapOut(); } });   // (still swapped once the render is over: our onAfterRender was not called)
   }
   // after the render: each parent's own list back
   function swapOut() {
@@ -220,9 +222,8 @@
     if (HOOKED.has(scene)) return;
     HOOKED.add(scene);
     const b0 = scene.onBeforeRender, a0 = scene.onAfterRender;
-    const after = function () { swapOut(); return a0.apply(this, arguments); };
-    scene.onBeforeRender = function () { const r = b0.apply(this, arguments); if (scene.onAfterRender === after) swapIn(scene); return r; };
-    scene.onAfterRender = after;
+    scene.onBeforeRender = function () { const r = b0.apply(this, arguments); if (!PG.hold && !DEAF.has(scene)) swapIn(scene); return r; };
+    scene.onAfterRender = function () { swapOut(); return a0.apply(this, arguments); };
   }
 
   // the tidying: the world's heaps are planned and joined at its first frame (PG.last: how many meshes, into how many)
