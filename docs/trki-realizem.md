@@ -2588,3 +2588,19 @@ Naloga: #608 zelen brez dviga mej in referenc, fizika vožnje nespremenjena. Vzr
 - **Odprto, ni napaka v kodi trkov:** `medvode` (avto #5 5,5 s na izletni coni, meja 5 s) in `slip` (37/30 prehitevanj, razmerje 1,23, meja 1,3). Z `KNOCK_K = 1` sta oba zelena (1,7 s; 42/32). Sled avta #5: brez stika in brez škode zaniha s polnim volanom na izhodu iz lasnice pri s≈5250 (notranje kolo na travi vštric z drugim avtom). Manjša škoda samo premakne potek dirke; popravek bi bil v vožnji AI, ne v trkih.
 - **Odprto:** `browser/memory` (po štirih naletih škoda 0,35 in noben odpadel del: obraz avta drži do 70 %, O-1-8), `browser/redflag` (avto se ne postavi v vrsto; ni raziskano), `browser/perf` Silkeborg 303 klici (meja 300; lega avta ob meritvi).
 - Reference (`sim`, `races`, `perf`) so po spoju z `main` začasno z `main`; osveži jih potek »Osvežitev golden«.
+
+## Krog 2. 12. 2026 (2): `slip` in `medvode` sta odvisna od semena že na `main` (O-2-12, jure.kopac26)
+
+Ista statistika na treh jedrih (`tests/lib/core.js` z `GAME_ROOT`): `main` 7642d2a, veja (O-1-8, merilo 1/3,5) in veja s `KNOCK_K = 1`.
+
+| | `main` | veja (1/3,5) | veja, merilo 1 |
+|---|---|---|---|
+| `slip` (rbring, 8 AI, 3 krogi): prehitevanja brez → z zavetrjem, semena 1–16 | 163 → 178 (1,09×) | 163 → 174 (1,07×) | 157 → 175 (1,12×) |
+| isto, semena testa 1–4 (meja 1,3×) | 30 → 42 (1,40×) | 30 → 37 (1,23×) | 32 → 42 (1,31×) |
+| `medvode`, razdelek 7 (3 s sam, 5 s skupaj): semena dirke 1–20 nad mejo | 6 od 20 | 5 od 20 (3, 11, 17, 18, 19) | 7 od 20 |
+| isto, povprečje najslabšega avta | 3,11 s | 3,04 s | 2,68 s |
+
+- **Sklep:** trki izida ne poslabšajo. Čez 16 semen zavetrje poveča prehitevanje AI za ~1,1× na vseh treh jedrih; meja 1,3× drži samo na izbranih štirih semenih (to je tema zavetrja, #1062). Pri `medvode` je nad mejo vsako tretje do četrto seme na vseh treh; seme 11 je na `main` med dobrimi (0,8 s sam, 1,2 s skupaj), na veji med slabimi (1,3 s; 5,5 s).
+- **Pripravljeno, ni uveljavljeno** (čaka Matejevo odločitev, `docs/vprasanja.md`; `medvode` je zamrznjena): `tests/medvode.test.js` vrstica 192 `opts({})` → `opts({ seed: 13 })` (44/44; 0,2 s sam, 0,6 s skupaj; seme 12: 0,5 s; 0,9 s) in `tests/slip.test.js` semena `1–4` → `7–10` (34 → 50, 1,47×). Meje ostanejo.
+- **`browser/memory`, prilagojen scenarij (trditev nespremenjena):** do 16 naletov (prej 4), pravilo o kolesu izklopljeno samo za to dirko (»Odpadlo kolo: Dirka teče naprej«). Z merilom 1/3,5 obraz avta (`MASK`, `MASK_DMG` 0,7; enako na `main`) drži do 70 % škode, torej do 8. ali 9. naleta (meritvi: 0,08, 0,18, 0,20, 0,20, 0,25, 0,42, 0,66, **0,72** → 3 deli; 0,09, 0,16, 0,19, 0,19, 0,23, 0,39, 0,62, 0,68, **0,91** → 4 deli). S pravilom o kolesu (`WRULE`: nalet od 70 % ali škoda nad 80 % = kolo odpade, konec dirke) bi test uspel samo, če nalet pristane med 70 in 80 %; test meri spomin ob popravilu z deli na progi, ne pravila o kolesu.
+- `browser/redflag` je na veji lokalno zelen.
