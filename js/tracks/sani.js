@@ -39,7 +39,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     dust: { rate: 1.3, life: 2.0, size: 1.3, s0: 2.2, rise: 1.4, alpha: 1.0, drag: 0.6, col: [0.78, 0.68, 0.55] },
     // rain (a choice on the track menu): the puddles in the dips and on the driving line (as Ouninpohja's)
     rain: { seed: 47, puddles: 34 },
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [197, 207, 222], wet: { cs: [223, 234, 251] } },
     // the hairpins, numbered from the bottom: [metres after the start line, altitude, 1 right / -1 left]
     curves: [[3471.4,2635,-1],[3657.1,2668,1],[3749.5,2681,-1],[3825.0,2696,1],[3983.8,2716,-1],[4105.9,2740,1],[4316.7,2774,-1],[4375.6,2786,-1],[4419.3,2791,1],[4548.7,2819,-1],[4598.2,2827,1],[4630.6,2831,-1],[4692.4,2839,1]],

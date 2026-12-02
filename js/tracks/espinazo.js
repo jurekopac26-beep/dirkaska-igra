@@ -37,7 +37,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Espinazo del Diablo, Mexico', desc: 'The old federal road 40 in the Sierra Madre of north-western Mexico: 5 km along the narrow Espinazo del Diablo ridge between two deep canyons, from 2,023 m past the viewpoint, the homesteads and a roadside restaurant and round a hairpin to the village of El Palmito at 1,973 m. Pine and oak forest, grey cliffs, ridge after ridge in a blue haze. A race against rivals, a time trial, a duel in traffic and a run from the police.' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
     elev: ESP_H.map((h, i) => [i / (ESP_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [151, 158, 170], wet: { cs: [182, 191, 206] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // old road since the motorway took its long-distance traffic: the locals' cars and pickups, motorbikes (the bikers' favourite road), a few

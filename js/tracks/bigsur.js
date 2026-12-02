@@ -31,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], finish: [-131.2,3499.4], cps: [[37.5,783.5],[-324.3,1472.4],[-59.5,2119.0],[87.5,2845.2]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: BIGSUR_H.map((h, i) => [i / (BIGSUR_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [89,93,100], wet: { cs: [95,100,108] } },
     // the Rocky Creek Bridge and the Bixby Creek Bridge (OpenStreetMap): [from, to] in metres after the start line
     bridges: [[988.8,1161.6],[2020.8,2267.5]], narrow: [[988.8,1161.6],[2020.8,2267.5]],   // (narrow: the barriers at the parapets, past a sidewalk)

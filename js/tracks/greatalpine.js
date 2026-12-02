@@ -32,7 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], finish: [533.7,5907.2], cps: [[898.7,629.9],[1387.7,2448.7],[1560.0,3740.8],[1197.0,5085.5]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: GA_H.map((h, i) => [i / (GA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: {"cs":[210,220,237],"wet":{"cs":[228,239,257]}},
     // the pull-outs (OpenStreetMap: slow vehicle turnouts, gravel stockpile sites, small dirt parking areas) [from, to, side, metres]: the barrier on
     // that side moves out; the builder lays asphalt or gravel there (def.pulls: [metres after the start line of the middle, side, 0 asphalt / 1 gravel])

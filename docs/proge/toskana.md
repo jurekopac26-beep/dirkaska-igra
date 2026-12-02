@@ -2,7 +2,7 @@
 
 [← Vse proge](../../README.md#proge) · progi `toskana` in `grom` (`js/tracks/toskana.js`, `grom.js`); testni progi, glej `CLAUDE.md`
 
-Progi v slogu arkadnih krožnih prog (posnetek dirke `parta.mp4`), z lastno oblikovanimi ovinki:
+Progi v slogu dveh prog iz igre Circuit Superstars (posnetek dirke `parta.mp4`), z drugače oblikovanimi ovinki, tako da nista enaki originaloma:
 
 - **Toskana** (po Faenzi): dolga ciljna ravnina s tribunami, rešetkastim štartnim portalom in boksi, dvojni levi ovinek, ostra 90° šikana, dolg S-zavoj ob jezeru, zavit vrh, ostra dvojna lasnica in dolg dvojni zavoj po sredini proge (namesto ravnin razvlečeni zavoji za drsenje). Kremno-rdeči robniki (kremni ob asfaltu, rdeči zunaj; zunanji rob je rahlo obrabljen, valovit in se mehko izgubi v travo ali makadam), ob cesti ozek makadamski rob, stene iz zelenih in belih gum, široki oranžni izletni pasovi, ciprese in kmečke hiše z opečnatimi strehami.
 - **Gromski rt** (po Thunder Pointu, zrcaljen): kratka proga z dolgo ravnino, boksi in zastavicami GORIVO, ostrim levim ovinkom, S-zavojem ob kampu, levim na vrhu, ostro 90° šikano, dolgo zavito diagonalo in tesno lasnico. Rdeče-rumeni robniki, stene iz črnih gum, borov gozd in velik kamp z avtodomi, prikolicami, šotori in paviljoni.

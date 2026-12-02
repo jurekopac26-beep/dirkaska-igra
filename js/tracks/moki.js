@@ -36,7 +36,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     paved: [[-400, 1389.6], [4705.3, 600 + 4705]],
     // the dust off the dry gravel (Render): a thick, slow cloud, the pale red-brown of the cliff's sand
     dust: { rate: 1.3, life: 2.0, size: 1.4, s0: 2.4, rise: 1.4, alpha: 1.0, drag: 0.6, col: [0.8, 0.64, 0.5] },
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: {"cs":[147,155,166],"wet":{"cs":[163,171,184]}},
     // the five switchbacks (as the HUD numbers them, from the bottom): [metres after the start line, altitude, 1 right / -1 left]
     curves: [[1381.7,1702,1],[2545.2,1792,-1],[2917.9,1814,1],[3643.9,1872,-1],[4287.4,1922,1]],

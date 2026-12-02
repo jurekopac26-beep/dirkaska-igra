@@ -40,7 +40,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     wearPaved: true,   // (the asphalt patched and cracked as on the other roads: World's roadWear, only on def.paved)
     // the dust off the cinder gravel (Render), dark grey-brown
     dust: { rate: 1.0, life: 1.8, size: 1.3, s0: 2.2, rise: 1.2, alpha: 0.9, drag: 0.6, col: [0.45, 0.4, 0.37] },
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: {"cs":[130,137,147],"wet":{"cs":[140,147,158]}},
     // the bends with chevrons (the S-bends below the antenna, the bends below Lake Waiau, the two hairpins, the last bend before the ridge):
     // [metres after the start line, altitude, 1 right / -1 left]
