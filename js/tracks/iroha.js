@@ -33,7 +33,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 12,
     elev: IROHA_H.map((h, i) => [i / (IROHA_H.length - 1), h / 10]),
     oneWay: true, leftHand: true,   // (the traffic: up the road only, the slow lane on the left)
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[160,168,181],wet:{cs:[177,185,199]}},
     // the 18 numbered curves of the stage (as the signs on the real road, numbered from the bottom: 3 to 20): [metres after the start line, altitude,
     // 1 right / -1 left, the sign's letter, its number]

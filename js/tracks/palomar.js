@@ -30,7 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], finish: [2118.5,-1260.1], cps: [[569.0,-305.3],[922.6,-757.6],[712.1,-1155.0],[1743.2,-1129.6]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: PALOMAR_H.map((h, i) => [i / (PALOMAR_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {"cs":[243,255,274],"wet":{"cs":[267,280,301]}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each
     // way; a favourite of the riders and the cyclists, long vehicles advised against on the grade: no buses, no trucks

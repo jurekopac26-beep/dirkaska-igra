@@ -28,7 +28,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], finish: [1815.0, -1255.7], cps: [[118.2, -29.8], [811.8, -766.9], [1267.5, -1588.7], [1798.8, -1527.4]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: BEARTOOTH_H.map((h, i) => [i / (BEARTOOTH_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [125, 131, 141], wet: { cs: [135, 142, 153] } },
     // the five numbered hairpins (the game's numbering, from the bottom; the real road has no numbers): [metres after the start line, altitude, 1 right / -1 left]
     curves: [[310.0, 2641, -1], [1214.0, 2684, 1], [1724.0, 2707, -1], [3740.0, 2801, 1], [4752.0, 2839, 1]],

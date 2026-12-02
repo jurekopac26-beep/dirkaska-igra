@@ -34,7 +34,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], finish: [3262.9,-3476.8], cps: [[1078.7,-653.0],[1804.6,-1685.8],[1832.9,-2109.3],[2275.7,-2804.3]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: BALDY_H.map((h, i) => [i / (BALDY_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {"cs":[219,230,248],"wet":{"cs":[239,251,270]}},
     // the six hairpins (their signs): [metres after the start line, altitude, 1 right / -1 left]
     curves: [[3243,1544,-1],[3624,1582,1],[4085,1634,-1],[4480,1676,1],[4856,1707,-1],[5232,1744,1]],

@@ -29,7 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], finish: [-1618.4,1580.6], cps: [[-585.0,525.0],[-337.0,887.5],[-856.9,1312.4],[-1383.9,1280.5]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: MULHOLLAND_H.map((h, i) => [i / (MULHOLLAND_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {"cs":[128,134,144],"wet":{"cs":[140,147,158]}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck] and a
     // cyclist every so many metres each way; a favourite road of the motorcyclists: many motorbikes, no trucks

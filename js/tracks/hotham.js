@@ -34,7 +34,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], finish: [4294.4,-2320.7], cps: [[1343.6,-147.7],[1759.6,-1979.4],[2477.7,-2961.6],[3424.7,-3163.4]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: HOTHAM_H.map((h, i) => [i / (HOTHAM_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [187, 196, 211], wet: { cs: [203, 213, 229] } },
     // the main bends, in order up the road (no numbers on the real road): [metres after the start line, altitude, 1 right / -1 left]
     curves: [[326.1,1531,-1],[638.1,1563,-1],[1574.1,1598,-1],[4102.1,1682,-1],[4886.1,1695,-1],[5118.1,1720,1],[5470.1,1757,-1],[5678.1,1776,1],[6006.1,1808,-1],[6110.1,1817,1],[6566.1,1829,-1],[7022.1,1801,1]],

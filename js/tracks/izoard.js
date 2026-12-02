@@ -33,7 +33,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Izoard, France', desc: "The north side of the road over the Col d'Izoard in the French Alps: eighteen hairpins through the larch and pine forest to the col at 2,360 m. The last 5 km of the D902 above the hamlet of Le Laus, from 1,973 m over mountain streams and alpine pastures to the scree under the col. A race against rivals, a time trial, a duel in the traffic and a run from the police.", escTo: 'To the pass' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: IZOARD_H.map((h, i) => [i / (IZOARD_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [186, 196, 210], wet: { cs: [223, 234, 251] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer road over a famous col: cars and campers, many motorbikes, hardly a coach or a truck, and cyclists all the way up

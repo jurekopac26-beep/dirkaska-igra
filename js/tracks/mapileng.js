@@ -35,7 +35,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Mã Pí Lèng, Vietnam', desc: 'The road QL4C on the karst plateau of Đồng Văn in the far north of Vietnam: the twistiest kilometre of the road from Đồng Văn towards the Mã Pí Lèng pass, five corners and three hairpins up a steep slope of grey limestone, from 1184 m to 1256 m. A memorial to the road\'s builders with a small shrine, a museum and a café by the road, a cliff path and a viewpoint just past the finish, karst peaks all round and maize between the rocks. A race, a time trial, a duel in the traffic and a run from the police.', escTo: 'To the Mã Pí Lèng pass' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: MAPILENG_H.map((h, i) => [i / (MAPILENG_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.06 (silver), x 1.14 (bronze), dry and wet (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.06 (silver), x 1.14 (bronze), dry and wet (cs: arcade physics)
     medals: { cs: [37, 38, 41], wet: { cs: [40, 42, 45] } },   // the stock rally car on the autopilot x 1.01, 1.06, 1.14 (36.3 s dry, 39.8 s in the rain; as tools/nova-proga.mjs --medalje)
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // plateau's road: motorbikes above all, cars and vans, the minibuses between the towns, a few lorries, rare cyclists on the climb

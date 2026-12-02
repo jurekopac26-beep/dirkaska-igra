@@ -20,7 +20,7 @@ function izbrane(ids) {
 const najmanj = (n) => progeEnv().length || n;
 const trackIds = (C) => izbrane(C.TRACKS.filter(d => !d.test).map(d => d.id));   // every real track the game has (a new track file is tested
 // automatically; PROGE: only those); not the test tracks (test: true): frozen until they are deleted before Google Play, nothing is checked on them (CLAUDE.md »Testne proge«)
-const PHYSICS = ['cs'];   // (one driving physics: Circuit Superstars)
+const PHYSICS = ['cs'];   // (one driving physics: the arcade physics)
 
 // Park-Miller generator (the same one the physics comparisons used during development)
 const seeded = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };

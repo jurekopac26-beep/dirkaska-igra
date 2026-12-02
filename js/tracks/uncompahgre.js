@@ -32,7 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [-0.1,0.1], finish: [487.1,4113.1], cps: [[307.2,917.6],[857.0,1893.4],[876.8,2773.9],[514.4,3521.9]],
     runoff: 0.25, inner: 2.0, side: 2.2, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: UNC_H.map((h, i) => [i / (UNC_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {"cs":[107,112,121],"wet":{"cs":[115,120,129]}},
     // the bridge at Bear Creek Falls (OpenStreetMap: bridge), the rock tunnel and the Riverside snow shed (OpenStreetMap: tunnel, covered): [from, to]
     // in metres after the start line, a gallery's third value the side of the mountain (-1 left, 1 right), a fourth 1: a tunnel through the rock
