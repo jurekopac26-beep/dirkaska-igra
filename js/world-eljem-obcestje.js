@@ -13,7 +13,7 @@
   if (typeof World === 'undefined' || !World.api || !World.ext) return;
   const API = World.api;
   const { Chunks, clamp, inPoly, lerp, nrGround, nrNear } = API;
-  let T; API.sync.push(() => { ({ T } = API); });
+  let T; API.sync.push(() => { ({ T } = API); ST = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   // [class, joins the road (its first point on the road's centre line), [x, z, ...]]; class: 0 secondary, 1 tertiary, 2 unclassified, 3 residential,
   // 4 a secondary's one-way carriageway
