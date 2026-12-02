@@ -191,6 +191,7 @@
         exclPush(cx, cz, a * 1.45 + 6); nStone++; out.marks[m.lab] = m.c.slice();
       }
       const sph = marks.find(m => m.kind === 'monument');
+      // (the Sphinx stays: the exception to "no statues", decision of 2. 12. 2026, docs/realizem.md, the row Egipt)
       if (sph) {   // the Sphinx (73 m long, 20 m high): the lion's body, the haunches, the forepaws, the chest, the headdress and the head
         const [cx, cz] = sph.c, ang = Math.cos(sph.ang) < 0 ? sph.ang + Math.PI : sph.ang, ca = Math.cos(ang), sa = Math.sin(ang);
         const Ls = sph.L, Ws = sph.W, Hs = 20, y0 = sph.y - 0.5, lime = [0.84, 0.7, 0.5], limeT = [0.88, 0.76, 0.56];
