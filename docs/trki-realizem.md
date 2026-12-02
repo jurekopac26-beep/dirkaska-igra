@@ -2578,3 +2578,13 @@ Uporabnik, 1. 12.: »Vsa vozila tako kot Kolibri. Pri vsakem trku se pozna razli
 - **Promet na neskončni cesti** (`_winSpawn`): tovornjak gre vedno na pas 0, mesto pa je bilo preverjeno samo za izbrani pas, zato je lahko pristal v vozilu na pasu 0. Napaka je bila tudi na `main`; pokazala se je, ko se je s to spremembo premaknila igralčeva pot (`tests/neskoncna.test.js`). Zdaj tovornjak pride samo tja, kjer je prost tudi pas 0.
 - **Odprto:** Silkeborg ima na najbolj obremenjenem mestu 303 klice risanja (meja 300; veja pred to spremembo točno 300, `main` 290). Razlika je v legi avta ob meritvi, ne v izrisu udrtin.
 - Ni izmerjeno: število trkov do konca igre v pravi dirki in videz na telefonu (slike pred `main`).
+## Krog 2. 12. 2026: rdeči testi po O-1-8 (O-1-21, biketraveler)
+
+Naloga: #608 zelen brez dviga mej in referenc, fizika vožnje nespremenjena. Vzrok vseh padcev na b6412243 je privzeti `knockK` 1/3,5 (O-1-8).
+
+- **Popravljeno, krilo in delilnik:** del, ki nosi podtlak (formula, prototip), šteje udarce v svojo cono v celoti (`c.dzA`, `knock` → `applyDamage`), zato pri čelnem trku s 40 m/s spet odpade in avto izgubi polovico podtlaka. Skupna škoda avta ostane po O-1-8.
+- **Popravljeno, trdi pristanek:** škoda ob pristanku ni več »udarec« (brez merila 1/3,5): vzmetenje, ki sede do konca, ni trk. Reli avto pri testnem skoku spet 0,03, tovornjak 0.
+- `tests/cs-handling.test.js` 83/83.
+- **Odprto, ni napaka v kodi trkov:** `medvode` (avto #5 5,5 s na izletni coni, meja 5 s) in `slip` (37/30 prehitevanj, razmerje 1,23, meja 1,3). Z `KNOCK_K = 1` sta oba zelena (1,7 s; 42/32). Sled avta #5: brez stika in brez škode zaniha s polnim volanom na izhodu iz lasnice pri s≈5250 (notranje kolo na travi vštric z drugim avtom). Manjša škoda samo premakne potek dirke; popravek bi bil v vožnji AI, ne v trkih.
+- **Odprto:** `browser/memory` (po štirih naletih škoda 0,35 in noben odpadel del: obraz avta drži do 70 %, O-1-8), `browser/redflag` (avto se ne postavi v vrsto; ni raziskano), `browser/perf` Silkeborg 303 klici (meja 300; lega avta ob meritvi).
+- Reference (`sim`, `races`, `perf`) so po spoju z `main` začasno z `main`; osveži jih potek »Osvežitev golden«.
