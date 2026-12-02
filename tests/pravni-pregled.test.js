@@ -38,7 +38,7 @@ check('znamka, podjetje, prireditev z veliko začetnico: zadetek', z('Avto kot F
 check('male črke in deli imen v kodi niso zadetek (brod, man_made, MAN.t, `MAN`, Ford_x)', z('a river ford, man_made=yes, MAN.t, `MAN`, Ford_x = 1, seatbelt').length === 0, z('a river ford, man_made=yes, MAN.t, `MAN`').join(','));
 check('izjeme: F1, URL, Google Maps, »nikoli Google«, © Airbus, Gulf of', z('znak F1 · https://gulf-times.com/x · nikoli Google Maps ali Google Earth · © Airbus · Gulf of Oman').length === 0,
   z('znak F1 · https://gulf-times.com/x · nikoli Google Maps ali Google Earth · © Airbus · Gulf of Oman').join(','));
-check('osebe se v spremembah ne preverjajo (skupina osebe ni v pregledu)', T.zadetki('Hamilton, Kanada').length === 0);
+check('osebe se v spremembah ne preverjajo (seznam oseb je samo zgoščen, ni v pregledu)', !Array.isArray(require('./lib/prepovedana-imena.js').osebe) && T.zadetki('Ivo Izmisljeni, Kanada').length === 0);
 
 // ---------- diff ----------
 const diff = (pot, telo) => `diff --git a/${pot} b/${pot}\n--- a/${pot}\n+++ b/${pot}\n${telo}`;
