@@ -71,6 +71,11 @@ CFG = {
     'lombok': dict(kind='real', start='Mandalika', country='Indonesia', region='Lombok', l1='lombok'),
     'lusail': dict(kind='real', start='Lusail', country='Qatar', region='Al Daayen', l1='qatar'),
     'medeu': dict(kind='real', start='Medeu', finish='Kishi Almaty gorge', country='Kazakhstan', region='Trans-Ili Alatau', l1='almaty'),
+    # (B3, the menu fly-overs: the origin given here, from tools/<id>/<id>.json; tatev: the game's world starts 160 m east and 122 m south of it)
+    'trebevic': dict(kind='real', lat0=43.850071, lon0=18.4454987, rot=0.0, start='Dolovi', finish='Draguljac', country='Bosnia and Herzegovina', region='Trebević', l1='adriatic'),
+    'chamarel': dict(kind='real', lat0=-20.4180694, lon0=57.3743498, rot=0.0, start='Case Noyale', finish='Plaine Champagne', country='Mauritius', region='Black River', l1='mauritius'),
+    'tatev': dict(kind='real', lat0=39.3959821, lon0=46.2654997, rot=0.0, start='Vorotan Gorge', finish='Tatev', country='Armenia', region='Syunik', l1='armenia'),
+    'envalira': dict(kind='real', lat0=42.539048, lon0=1.720978, rot=0.0, start='Port d\'Envalira', country='Andorra', region='Pyrenees', l1='pyrenees'),
 }
 # the regional boxes (centre lat, lon; size km) shared by the tracks near each other
 L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 7.4, 700), 'japan': (34.9, 136.6, 800), 'colorado': (38.9, -105.1, 800), 'finland': (61.8, 24.9, 800),
@@ -81,7 +86,8 @@ L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 
       'andes': (-32.9, -70.4, 700), 'santacatarina': (-28.3, -49.8, 700), 'altai': (50.9, 87.9, 800), 'hunan': (29.0, 110.6, 800), 'gulfthailand': (13.3, 100.8, 700),
       'carpathians': (45.6, 24.6, 700), 'tuscany': (43.5, 10.9, 600),
       'baltic': (57.0, 24.2, 600), 'isan': (14.9, 103.0, 600), 'srilanka': (7.0, 80.8, 400), 'westalps': (45.7, 7.6, 600), 'caucasus': (42.5, 44.5, 600),
-      'skane': (56.0, 13.4, 600), 'ireland': (53.3, -7.6, 600), 'adriatic': (41.5, 19.2, 700), 'lombok': (-8.7, 116.3, 500), 'qatar': (25.3, 51.3, 500), 'almaty': (43.2, 77.0, 700)}
+      'skane': (56.0, 13.4, 600), 'ireland': (53.3, -7.6, 600), 'adriatic': (41.5, 19.2, 700), 'lombok': (-8.7, 116.3, 500), 'qatar': (25.3, 51.3, 500), 'almaty': (43.2, 77.0, 700),
+      'mauritius': (-20.3, 57.6, 400), 'armenia': (39.9, 45.5, 600), 'pyrenees': (42.6, 1.5, 600)}
 
 def bearing(la1, lo1, la2, lo2):
     p1, p2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)
