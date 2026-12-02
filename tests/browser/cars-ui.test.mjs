@@ -14,7 +14,7 @@
 // - a championship started with the TITAN: its rivals TITANs in the race, in the standings, in the qualifying and the race of the next
 //   round after "Izberi avto" took the player to the PICO TURBO and back; one started in the FORMULA ORKAN (a one-make class): formulas
 //   still when the player drives the PICO TURBO
-// - a destroyed car (the KAZE RS: no parts that come off, so no wheel rule): VOZILO UNIČENO with Odstopi (two taps), not seen through
+// - a destroyed car (the KAZE RS with »Odpadlo kolo: Dirka teče naprej«, so no wheel rule): VOZILO UNIČENO with Odstopi (two taps), not seen through
 //   the pause (its buttons there are the pause's); the results with Odstop (no record), Ogled vozila (close, from over the road, upright
 //   too); in the
 //   statistics a race (Dirke), never a finish (no win, podium, track raced to the line, achievement of the finish), the km as driven
@@ -106,8 +106,8 @@ try {
     await tap('#car-strip [data-car="' + await page.evaluate(() => Core.MODELS.findIndex(m => m.id === 'kamen')) + '"]'); await settle(page, 'car'); const t2 = await now();
     await tap('#car-cats [data-cat="mali"]'); await settle(page, 'car'); const t3 = await now();
     await tap('#car-cats [data-cat="tovornjaki"]'); await settle(page, 'car'); const t4 = await now();
-    T.check('touch: Tovornjaki gives the TITAN (the strip: TITAN, KAMEN, TITAN CISTERNA, ZRCALNI VLAK: by the career price), a tap on KAMEN PUŠČAVA picks it, Mali avti its first (the KOLIBRI, the cheapest), Tovornjaki again the KAMEN (the one last looked at)',
-      t1.id === 'titan' && t1.strip === 'titan,kamen,cisterna,zrcalni' && t1.sel === 'tovornjaki' && /^Tovornjaki · 1\/4$/.test(t1.cat) && t2.id === 'kamen' && t2.name === 'KAMEN PUŠČAVA' && t3.id === 'kolibri' && t3.sel === 'mali' && t4.id === 'kamen',
+    T.check('touch: Tovornjaki gives the TITAN (the strip: TITAN, TITAN AVTOVOZ, KRILO VETRNICE, HRAST, KAMEN, TITAN CISTERNA, LASTOVKA, GASILEC, ZRCALNI VLAK: by the career price), a tap on KAMEN PUŠČAVA picks it, Mali avti its first (the KOLIBRI, the cheapest), Tovornjaki again the KAMEN (the one last looked at)',
+      t1.id === 'titan' && t1.strip === 'titan,avtovoz,vetrnica,hrast,kamen,cisterna,lastovka,gasilec,zrcalni' && t1.sel === 'tovornjaki' && /^Tovornjaki · 1\/9$/.test(t1.cat) && t2.id === 'kamen' && t2.name === 'KAMEN PUŠČAVA' && t3.id === 'kolibri' && t3.sel === 'mali' && t4.id === 'kamen',
       JSON.stringify({ t1, t2, t3, t4 }));
 
     // 3. the gamepad: Start on "Naprej" (as ever), X / Y the categories, LB / RB the cars in the display order
@@ -391,13 +391,14 @@ try {
     const k3s = await said();
     T.check('the player\'s wheel by its name ("rear left wheel"), never "on three wheels": the car stops, retires and the game is over',
       k3s.includes('wheelLost:rear left wheel') && !k3s.includes('threeWheels') && k3.over && k3.out && k3.kmh === 0, JSON.stringify({ k3s, k3 }));
-    // destroyed: VOZILO UNIČENO, the wreck and the fire said; Odstopi asks, then retires. A new race with the KAZE RS: no parts that come
-    // off, so no wheel rule (a vehicle with them, the KOZOROG too, is under it since 1. 11. 2026, game.js WHEEL_RULE: its wreck loses its
-    // wheels and the game is over, KONEC IGRE, wheels.test.mjs)
+    // destroyed: VOZILO UNIČENO, the wreck and the fire said; Odstopi asks, then retires. A new race with the KAZE RS and »Odpadlo kolo:
+    // Dirka teče naprej« (S.wheelOver 0: no wheel rule). In a race at Vklop every vehicle is under the rule (game.js WHEEL_RULE: the ones
+    // with a kit of parts since 1. 11. 2026, the 11 older models since 13. 11. 2026, paket-p K): at 80 % it loses a wheel and the game is
+    // over, KONEC IGRE (wheels.test.mjs, wheels.test.js 12), so a destroyed car that may still retire is one of a race without the rule
     // (the km driven: against the km before this race, not a fixed sum of this page's races: of each race's 9 s the grid takes 5.8 to 6.7 s
     // (the intro 1.3 s, the lights 4 s, their hold 0.5 to 1.4 s by chance, less the frames drawn before the pause), so the sum of the three
     // was 0.26 km on a slow runner and 0.3 km and more on others, 27. 11. 2026; at least 2.3 s of this race are driven either way)
-    const km0 = await page.evaluate((v) => { const g = window.__game; g.S.car = 0; g.S.rivals = v; return g.stats.km; }, riv0); await startTrack(page, 'jezero');
+    const km0 = await page.evaluate((v) => { const g = window.__game; g.S.car = 0; g.S.wheelOver = 0; g.S.rivals = v; return g.stats.km; }, riv0); await startTrack(page, 'jezero');
     const st0 = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(9, true); return g.stats; });
     const w = await page.evaluate(async () => {
       const g = window.__game, r = g.race, P = r.player; window.__said.length = 0;
@@ -406,7 +407,7 @@ try {
       return { car: P.m.id, show: el.classList.contains('show') && getComputedStyle(el).display !== 'none', title: document.getElementById('h-wreck-t').textContent, btn: !b.classList.contains('off') && b.textContent,
         rule: !!(P.wreck && P.wreck.rule), said: window.__said.map(s => s.k) };
     });
-    T.check('destroyed (the KAZE RS, no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck and the fire said',
+    T.check('destroyed (the KAZE RS, »Dirka teče naprej«: no wheel rule): "VOZILO UNIČENO" under the minimap with "Odstopi"; the wreck and the fire said',
       w.car === 'kaze' && !w.rule && w.show && w.title === 'VOZILO UNIČENO' && w.btn === 'Odstopi' && w.said.includes('wreck') && w.said.includes('fireMe'), JSON.stringify(w));
     const p0 = await page.evaluate(() => { window.__game.pause(); const b = document.getElementById('pause-retire'); const v = !b.classList.contains('off'); window.__game.resume(); return v; });
     // the pause over it (a phone 667×375 on its side: the banner's Odstopi sat right under the pause's "Ponovi dirko", which took the tap):
