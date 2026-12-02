@@ -17,12 +17,12 @@ Merjeno: obtičanje in »Na progo«, izhod s ceste (več kot 1,5 m čez rob), av
 | hakone | Brez napak. Krog 26,7 km ≈ 13 min (mokro ≈ 15,5 min); avtopilot zmaga za 4–13 s (0,5–1,7 %), podobno kot na Hivi. | informacija | Ni napaka. | — (ni napaka) |
 | harju | Brez napak (časovna vožnja, suho, mokro, zima). | — | — | — |
 | hiva | Brez napak, 3 krogi šteti pravilno, krogi enakomerni. | — | — | — |
-| krožne (envalira, hakone, hiva) | Končni čas je 2–11 s daljši od vsote krogov: prvi krog teče od prečkanja črte, končni čas od zelene luči (vožnja z mreže do črte). Igralec z 13. mesta izgubi največ. | informacija | Odločitev: ali naj 1. krog šteje od zelene luči (kot v resnici). | vprašanje na strani Odločitve (`cas-1-kroga-krozne`), do odgovora brez kode |
+| krožne (envalira, hakone, hiva) | Končni čas je 2–11 s daljši od vsote krogov: prvi krog teče od prečkanja črte, končni čas od zelene luči (vožnja z mreže do črte). Igralec z 13. mesta izgubi največ. | informacija | **Odločeno 2. 12.: ostane, kot je** (Matej, #1161, komentar 7341290797: »#1331: 1. krog ostane, kot je.«). | — (odločitev: brez kode; vprašanje `cas-1-kroga-krozne` na strani Odločitve odgovorjeno, možnost 2) |
 
 Štartna mreža: vseh 10 prog s 4 in 13 avti v redu (rob ≥ 0,69 m, višina enaka cesti). Predmetov na cesti ni. Avto pod cesto, NaN, neštet krog ali cilj: nič.
 Sovoznik: opombe urejene in vse med štartom in ciljem (odprte ceste); na krožnih se ne bere.
 Ni preverjeno: zatikanje slike, štoparica in nevidne stene v brskalniku (samo Node).
 
-Popravki (O-1-29, ena proga na PR): nobenega PR. Obe najdbi na Elli izvirata iz stika med avtoma (trki, samo Fable); Hakone ni napaka; čas 1. kroga čaka odločitev.
+Popravki (O-1-29, ena proga na PR): nobenega PR. Obe najdbi na Elli izvirata iz stika med avtoma (trki, samo Fable); Hakone ni napaka; čas 1. kroga ostane, kot je (odločitev 2. 12.).
 
 Odprti PR, ki se dotikajo prog skupine: dodelave #1259 gudauri, #1255 hakone, #1252 furka, #1249 ella, #1232 cusco, #1215 eljem, #1209 hiva, #1197 ghoufi; #1098 zamrznitev Harju; #1179 vrsta (Envalira); #1171 grafika chase (Hakone); #1079 realizem (Hakone, Hiva); #1018 stranske ceste (Gudauri); #1016 odcepi (Cusco, Hiva).
