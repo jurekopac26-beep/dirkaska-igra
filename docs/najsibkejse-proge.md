@@ -11,6 +11,7 @@ Odločitev O-1-14, točka 2. Seznam desetih prog, ki so na `main` 2. 12. 2026 na
   - lasten `comm`, `alt` in `turnNos`;
   - višinski model (`dem`), `look`;
   - dolžina opisa `docs/proge/<id>.md`.
+- **Stanje 2. 12. 2026**: na `main` je 115 prog (46 zamrznjenih, 69 aktivnih); vrstni red in meritve so po svežem `main` nespremenjeni, posodobljeni so odprti PR (šest PR `dodelava/*` je bilo zaprtih brez združitve).
 - **Spremembe od 28. 11.**: Kanaba (#1205) in Los Caracoles (#1242) sta dodelani na `main`, zato ju ni več med šibkimi.
 - **Izpuščene**: zamrznjene proge (`test: true`, `pending: true`, 46 datotek) in proge, ki še niso na `main`. Harju gre v test (#1098), zato ga ni v seznamu.
 - **Vrstni red**:
@@ -27,15 +28,15 @@ Okrajšave stolpca »Manjka«: **kom.** = lasten komentator (`comm`), **vrst.** 
 | 1 | Tapini, Papua Nova Gvineja (`tapini`) | 20 vrstic / 0 | Nobene zanimivosti, komentator le za kronometer, brez številk ovinkov. Deževni gozd in strmina nad sotesko nista po kraju. Opis 15 vrstic. | OSM (cesta, vasi), Copernicus DEM GLO-30 (prepad), ESA WorldCover (gozd) | #1208, biketraveler (osnutek, 1. 12.) | #1335: prvi klic sovoznika šele ob štartu (nizka) |
 | 2 | Silkeborg, Danska (`silkeborg`) | 134 / 11, brez vrstic | Brez komentatorja in obcestja, brez `alt`. Jezera in bukov gozd okoli steze nista po kraju. Opis 14 vrstic. | OSM (steza, jezera), Copernicus DEM, ESA WorldCover, Sentinel-2 (zima) | #1202, biketraveler | #1336: brez napak |
 | 3 | Bathurst, Avstralija (`bathurst`) | 125 / 10, brez vrstic | Gorska steza brez terena gore in razgleda nad mestom. Brez komentatorja in `alt`, opis 11 vrstic. | OSM (steza, stavbe ob progi), Copernicus DEM (gora), ESA WorldCover | #1213, biketraveler | #1330: posamezne dolge sličice |
-| 4 | Quezaltepeque, Salvador (`quezaltepeque`) | 162 / 11, brez vrstic | Brez komentatorja in `alt`. Ni ognjeniškega ozadja ne rastja in stavb po kraju. | OSM (steza, naselje), Copernicus DEM (ognjenik), ESA WorldCover | #1206, račun ni naveden (O-28-16) | #1333: brez najdbe za to progo |
+| 4 | Quezaltepeque, Salvador (`quezaltepeque`) | 162 / 11, brez vrstic | Brez komentatorja in `alt`. Ni ognjeniškega ozadja ne rastja in stavb po kraju. | OSM (steza, naselje), Copernicus DEM (ognjenik), ESA WorldCover | **nobenega** (#1206 zaprt 2. 12. brez združitve) | #1333: brez najdbe za to progo |
 | 5 | Sepang, Malezija (`sepang`) | 161 / 18, brez vrstic | Brez komentatorja, obcestja in `alt`. Ni tropskega rastja ne nasadov okoli, tribune niso po obrisih. | OSM (tribune, nasadi), ESA WorldCover, Copernicus DEM | #1201, biketraveler | #1336: brez napak |
 | 6 | Koli, Finska (`koli`) | 17 / 2, 1 z vrstico | Najmanjši lasten svet med pravimi progami. Zima in jezero sta iz skupnega graditelja, manjkata tajga in razgled z vrha. Opis 16 vrstic. | OSM (cesta, jezero Pielinen), Copernicus DEM, ESA WorldCover, Sentinel-2 (zima) | #1200, croatiadata (dva kroga, +428 vrstic) | #1332: avtopilot na mokrem zapelje s ceste, samo s tekmeci (nizka, brez popravka) |
 | 7 | Ghoufi, Alžirija (`ghoufi`) | 215 / 0 | Nobene zanimivosti. Kanjon, palmovi gaji in stare vasi na robu niso narejeni. Opis 13 vrstic. | OSM (cesta, vasi, gaji), Copernicus DEM (kanjon), ESA WorldCover | #1197, biketraveler | #1331: brez napak |
-| 8 | Aguascalientes, Mehika (`aguascalientes`) | 233 / 6, brez vrstic | Brez komentatorja in `alt`. Ni sušnega rastja ne mesta za stezo. Opis 14 vrstic. | OSM (oval, mesto), Copernicus DEM, ESA WorldCover | #1211, jure.kopac26 (O-28-16) | #1330: brez napak |
-| 9 | Livorno, Italija (`livorno`) | 467 / 19, brez vrstic | Edina prava proga brez `look`, DEM in `alt`, brez komentatorja. Stavbe so škatle, manjkajo svetilke in borovci (`realizem.md`, ocena 3,5). | OSM (stavbe, svetilke 178, postajališča 48), Copernicus DEM, ESA WorldCover | #1220, biketraveler (`look` čaka Fable) | #1334: AI po stiku obtiči ob steni → Trki #608 (nizka) |
-| 10 | Hiva, Uzbekistan (`hiva`) | 405 / 8, brez vrstic | Brez DEM, `alt` in vrstic ob zanimivostih. Obzidje in minareti ob cesti niso v pravem razmerju. Opis 14 vrstic. | OSM (obzidje, minareti, vrata), Copernicus DEM, ESA WorldCover | #1209, račun ni naveden (samo komentator) | #1331: avtopilot zmaga za 0,5–1,7 %, ni napaka |
+| 8 | Aguascalientes, Mehika (`aguascalientes`) | 233 / 6, brez vrstic | Brez komentatorja in `alt`. Ni sušnega rastja ne mesta za stezo. Opis 14 vrstic. | OSM (oval, mesto), Copernicus DEM, ESA WorldCover | **nobenega** (#1211 zaprt 2. 12. brez združitve) | #1330: brez napak |
+| 9 | Livorno, Italija (`livorno`) | 467 / 19, brez vrstic | Edina prava proga brez `look`, DEM in `alt`, brez komentatorja. Stavbe so škatle, manjkajo svetilke in borovci (`realizem.md`, ocena 3,5). | OSM (stavbe, svetilke 178, postajališča 48), Copernicus DEM, ESA WorldCover | **nobenega** (#1220 zaprt 2. 12. brez združitve; `look` čaka Fable); #1360 samo opis izletne cone | #1334: AI po stiku obtiči ob steni → Trki #608 (nizka) |
+| 10 | Hiva, Uzbekistan (`hiva`) | 405 / 8, brez vrstic | Brez DEM, `alt` in vrstic ob zanimivostih. Obzidje in minareti ob cesti niso v pravem razmerju. Opis 14 vrstic. | OSM (obzidje, minareti, vrata), Copernicus DEM, ESA WorldCover | **nobenega** (#1209 zaprt 2. 12. brez združitve; bil je samo komentator) | #1331: avtopilot zmaga za 0,5–1,7 %, ni napaka |
 
-**Vseh deset prog že ima odprt PR `dodelava/*`.** Koordinacija zato za ta seznam ne zažene nobene nove seje. Seje, ki te PR vodijo, naj vrzeli iz stolpca »Kaj manjka« preverijo na svoji veji.
+**Šest od desetih prog ima odprt PR `dodelava/*`** (Tapini, Silkeborg, Bathurst, Sepang, Koli, Ghoufi). **Štiri nimajo nobenega:** Quezaltepeque, Aguascalientes, Livorno in Hiva (PR #1206, #1211, #1220, #1209 so bili 2. 12. zaprti brez združitve). Seje, ki vodijo odprte PR, naj vrzeli iz stolpca »Kaj manjka« preverijo na svoji veji; za štiri proge brez PR koordinacija odloči, ali zažene novo sejo (največ ena proga na sejo).
 
 ## Naslednje šibke proge brez odprtega PR
 
@@ -46,10 +47,10 @@ Koordinacija morda želi nove seje. Zato so tu še prave proge za deseterico in 
 | Envalira, Andora (`envalira`) | 233 / 5, brez vrstic | Ni v analizi #1195. Krog 0,7 km nima komentatorja ne `alt`, zanimivosti je le 5. | OSM (krog, prelaz), Copernicus DEM, ESA WorldCover, Sentinel-2 (zima) | **nobenega** | #1331: brez napak |
 | Tuzla, Turčija (`tuzla`) | 299 / 16, brez vrstic | Brez komentatorja in `alt`. Morje in mesto v ozadju nista narejena. | OSM (steza, obala), Copernicus DEM, ESA WorldCover | #1099 (`grafika/tuzla-pikes`), croatiadata | #1335: v redu |
 | Lombok, Indonezija (`lombok`) | 292 / 17, brez vrstic | Brez komentatorja in `alt`. Obala in ognjenik v ozadju nista narejena. | OSM (steza, obala), Copernicus DEM (ognjenik), ESA WorldCover | #1100 (`grafika/lombok-pikes`), croatiadata | #1334: brez napak |
-| Nürburg, Nemčija (`nring`) | 515 / 32, brez vrstic | Brez komentatorja, opis 6 vrstic. Gozd ob progi je v igri trava, od 61 stavb jih je 19 (`realizem.md`, ocena 3,0). | OSM (stavbe), Copernicus DEM, ESA WorldCover | #1224, biketraveler | #1333: AI v dežju zapelje s ceste pri s≈7200–7310 (srednja) |
-| Ujarrás, Kostarika (`ujarras`) | 357 / 0 | Nobene zanimivosti. Manjkajo ruševine, dolina z jezerom in kavni nasadi. | OSM (ruševine, nasadi), Copernicus DEM, ESA WorldCover | #1204 | #1335: kratek izlet tekmeca (nizka) |
+| Nürburg, Nemčija (`nring`) | 515 / 32, brez vrstic | Brez komentatorja, opis 6 vrstic. Gozd ob progi je v igri trava, od 61 stavb jih je 19 (`realizem.md`, ocena 3,0). | OSM (stavbe), Copernicus DEM, ESA WorldCover | **nobenega** (#1224 zaprt 2. 12. brez združitve); #1338 samo popravek vožnje, #1367 samo test | #1333: AI v dežju zapelje s ceste pri s≈7200–7310 (srednja) |
+| Ujarrás, Kostarika (`ujarras`) | 357 / 0 | Nobene zanimivosti. Manjkajo ruševine, dolina z jezerom in kavni nasadi. | OSM (ruševine, nasadi), Copernicus DEM, ESA WorldCover | **nobenega** (#1204 zaprt 2. 12. brez združitve) | #1335: kratek izlet tekmeca (nizka) |
 
-Tuzla in Lombok nimata veje `dodelava/*`, imata pa odprt PR croatiadata »grafika do ravni Pikes Peaka« z enakim namenom. **Brez kakršnega koli odprtega PR je samo Envalira.**
+Tuzla in Lombok nimata veje `dodelava/*`, imata pa odprt PR croatiadata »grafika do ravni Pikes Peaka« z enakim namenom. **Brez kakršnega koli odprtega PR so Envalira, Nürburg in Ujarrás** (Nürburg ima samo popravek vožnje #1338 in test #1367; #1355 za Envalira je samo opis izletne cone).
 
 ## Prekrivanja
 
