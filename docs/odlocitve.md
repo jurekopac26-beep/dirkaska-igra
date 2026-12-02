@@ -323,3 +323,19 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **7**: kratka pravila: `CLAUDE.md` skrajšan na ~20 veljavnih pravil, celotno besedilo ostane tukaj (»Pravila iz `CLAUDE.md`«); predlog v veji `pravila/kratka`, Matej potrdi pred združitvijo.
 - **8**: tedenska igralna različica: ob nedeljah povzetek sprememb tedna in poziv Mateju, da igra 15 min; napake v orodje za napake.
 - **9**: poraba: račun, ki je ob jutranji meritvi več kot 10 točk pod ciljem, prevzame teme računa nad ciljem; razporedi koordinacija jure.kopac26.
+
+## Skrajšanje `CLAUDE.md` (O-2-13-7, 2. 12. 2026): odstranjeno in premaknjeno
+
+Predlog, Matej potrdi pred združitvijo. Vsebina se ni spremenila; spodaj besedilo, ki je izpadlo iz `CLAUDE.md` (ostalo je v razdelku »Pravila iz `CLAUDE.md`« zgoraj).
+
+- **Nove proge se ne začenjajo** (O-1-14, 1. 12.): začete dokončamo, obstoječe posodabljamo (vsaka svoja raziskava in značaj, po virih).
+- Cilj 1.0: **obstoječe proge, posodobljene** (prej 70 prog), **50 avtov**; do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
+- Največ 6 odprtih tem (V16: pri računu z do 30 sejami 10, predlog); **sej s kodo hkrati na račun: več kot 5 točk pod ciljem porabe do 30, do 5 točk pod ciljem 2, nad ciljem nobene nove** (O-1-28, O-2-2; 30 je zgornja meja, ne cilj); pred zagonom `list_sessions`, odprti PR.
+- **Ena tema, ena seja**: Matejeve odločitve iste teme v eno sejo; iskanje in velike izpise bere podagent (O-1-32). **Predaja pri ~80 tisoč konteksta**; velikih sej ne budi po več kot 1 h: nova s predajo.
+- **Poraba 100 % 24 h pred iztekom**: več kot 5 točk pod ciljem seje dodajaj (največ 30, O-2-2), do 5 točk pod ciljem 2, nad ciljem nobene nove.
+- **Varčevanje** (`docs/varcevanje.md`, »Varčevanje 17. 11.«): seja brez commita 2 h ali ponavljajoča: ustavi, sveža s predajo; tabla `since=`; brez preverjanja v zanki; deset pravil 22. 11. (`zetoni-5`: zastareli PR, slike enkrat na skupino, vprašanja enkrat na dan).
+- **Matejeve odločitve** (»Matej (jure.kopac26)«, OWNER) izvede koordinacija računa, odgovor v eni vrstici.
+- **jure.kopac26**: do reseta brez sej s kodo; po resetu v nedeljo 22. 11. ob 10.00 **največ 2 seji, samo Trki #608** (Fable, max; zažene opravilo po urniku). Delo prevzeli: partyslo Združevanje in proge, biketraveler #569 pred Trki, grafika in fizika, croatiadata #679, #663, #688, #672, #657, #666.
+- **Dodelava prog** (O-28-6): ena prava proga = ena seja z lastno raziskavo kraja; stolpec »Račun« v `docs/dodelava-prog.md`; po 15. 12. samo proge in popravki (O-28-3); Giza 5–10 km (O-28-5).
+- **Proge na `main` čim prej**; nova mapa in misije do 2.0 zaustavljene. **Prednost: fizika (trki), grafika**. **Vsaka proga svoja raziskava in značaj.**
+- Še: izpadla datuma »(od 18. 11.)« pri modelu Fable (pravilo o Fable ostane v točki 15); Jezero in Toskana ostaneta obvezni; nova mapa in misije so zaustavljene do 2.0; izjeme izletne cone (Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1; mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz); V16 (10 odprtih tem pri računu z do 30 sejami, predlog, ni potrjen).
