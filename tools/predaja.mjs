@@ -6,6 +6,7 @@
 //   node tools/predaja.mjs --za "Združevanje partyslo" --seja <povezava>   who takes over, the session's link (last line)
 //   node tools/predaja.mjs --test "OK 12 testov"    the result of npm run test:related (or --test-datoteka <file>; without both
 //                                                   test-results/related.txt, if it exists: its last line)
+//   node tools/predaja.mjs --kratko [--seja-ime <ime>] [--pr <št.>]   the 5-line handoff for send_message (docs/predaja.md)
 //   node tools/predaja.mjs --tabla                  also the last lines of the board #382 (gh api; optional, at most --tabla-vrstic 5)
 // What it lists: the changed files by theme (names only), the open questions (keys »vprasanje `ključ`« / »vprasanja: a, b« in the commit
 // messages, and lines the branch added to docs/vprasanja.md), what is left (commit lines that start with TODO, »ostane« or »ostane:«),
@@ -93,6 +94,19 @@ export function build(d) {
   return L.join('\n') + '\n';
 }
 
+// docs/predaja.md: a first line (session, branch, PR) and 5 fixed lines (up to ~100 characters each)
+export function buildKratko(d) {
+  const q = d.questions, qs = [...q.keys.map(k => '`' + k + '`'), ...q.lines];
+  return [
+    cut(`Seja ${d.ime || 'ni imena'}; veja ${d.branch}; PR ${d.pr ? '#' + String(d.pr).replace(/^#/, '') : 'ni'}`),
+    cut('1. Narejeno: ' + (d.commits.length ? d.commits.slice(0, 2).join('; ') + (d.commits.length > 2 ? ` (+${d.commits.length - 2})` : '') : 'nič')),
+    cut('2. Testi: ' + (d.test || 'ni rezultata')),
+    cut('3. Spori: ' + (d.spori || 'ni')),
+    cut('4. Ostane: ' + (d.left.length ? d.left.join('; ') : 'nič')),
+    cut('5. Vprašanje: ' + (qs.length ? qs.join('; ') : 'ni')),
+  ].join('\n') + '\n';
+}
+
 function main() {
   if (git(['rev-parse', '--git-dir']).code) { console.error('predaja: not a git repository'); process.exit(2); }
   const base = opt('--base') || (git(['rev-parse', '--verify', '-q', 'origin/main']).code === 0 ? 'origin/main' : 'main');
@@ -115,6 +129,16 @@ function main() {
     const r = spawnSync('gh', ['api', 'repos/{owner}/{repo}/issues/382/comments?per_page=5&direction=desc', '--jq', '.[-1:] | .[] | .body'], { encoding: 'utf8' });
     const n = +(opt('--tabla-vrstic', '5')) || 5;
     tabla = r.status === 0 ? r.stdout.split('\n').map(s => s.trim()).filter(s => s && !/^(---|_Generated)/.test(s)).slice(0, n) : null;
+  }
+  let spori = null;
+  if (has('--kratko')) {
+    const m = git(['merge-tree', '--write-tree', base, 'HEAD']);
+    spori = m.code === 1 ? 'da, spoji z ' + base : null;
+  }
+  if (has('--kratko')) {
+    const t = buildKratko({ branch, ime: opt('--seja-ime'), pr: opt('--pr'), commits, questions: openQuestions(messages, added), left: leftOver(messages), test, spori });
+    const o = opt('--izpis'); if (o) fs.writeFileSync(o, t); else process.stdout.write(t);
+    return;
   }
   const text = build({ branch, base, files, commits, questions: openQuestions(messages, added), left: leftOver(messages), test, tabla, za: opt('--za'), seja: opt('--seja') });
   const out = opt('--izpis');
