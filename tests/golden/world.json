@@ -2111,5 +2111,25 @@
    "lifeShadow:MeshBasicMaterial": "e5e76a3e",
    "life:MeshBasicMaterial": "7b3e5bbf"
   }
+ },
+ "elektrenai": {
+  "meshes": 824,
+  "verts": 807107,
+  "instances": 31763,
+  "props": 0,
+  "crowd": 44,
+  "world": "e94b0a8c",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshPhongMaterial": "c2af0893",
+   "-:MeshLambertMaterial": "42c072a2",
+   "crowd:MeshLambertMaterial": "28ba4dd3",
+   "flags:MeshLambertMaterial": "a1f7325b",
+   "ao:MeshBasicMaterial": "fc847371",
+   "life:MeshLambertMaterial": "160c9eb3",
+   "lifeShadow:MeshBasicMaterial": "9e79ef8d",
+   "life:MeshBasicMaterial": "57726f16"
+  }
  }
 }

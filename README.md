@@ -81,6 +81,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Canaries, Sveta Lucija](docs/proge/canaries.md)
 - [Savusavu, Fidži](docs/proge/savusavu.md)
 - [Koror, Palau](docs/proge/koror.md)
+- [Elektrėnai, Litva](docs/proge/elektrenai.md)
 - [Irishtown, Jamajka](docs/proge/irishtown.md)
 - [Vaoala, Samoa](docs/proge/vaoala.md)
 
@@ -668,3 +669,7 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Raba tal Minasa: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Drevesa Minasa (višina krošenj evkaliptov in obvodnega gozda): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Zastava Urugvaja v meniju (`assets/flags/uruguay.svg`): državni simbol, narisan po uradnem opisu (1830), brez avtorskih pravic.
+- Proga Elektrėnai (sredinska črta gozdnih cest, gozdne poti, potoki, počivališče, ribnik, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek API OpenStreetMap). Iz njih izpeljani podatki v `js/tracks/elektrenai.js`, `js/data/elektrenai.js` in `tools/elektrenai/` so na voljo pod ODbL 1.0.
+- Višine in teren Elektrėnajev: Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Višina krošenj (odštevanje dreves od tal, gostota gozda): Meta and World Resources Institute (WRI), High Resolution Canopy Height Maps, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Raba tal Elektrėnajev: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Zastava Litve v meniju (`assets/flags/lithuania.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).

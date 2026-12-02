@@ -642,5 +642,12 @@
   "kverts": 386,
   "maxKverts": 593,
   "jsMs": 1.2
+ },
+ "elektrenai": {
+  "calls": 113,
+  "maxCalls": 124,
+  "kverts": 421,
+  "maxKverts": 493,
+  "jsMs": 1.85
  }
 }

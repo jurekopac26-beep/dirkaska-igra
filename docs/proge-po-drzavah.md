@@ -60,6 +60,7 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Sogeri, Papua Nova Gvineja | PR #691 | 0 % v OpenStreetMap (zidov, ograj in hiš ni); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
 | Savusavu, Fidži | PR #693 | 0 % (v igri, povprečno 6,8 m) | izletna cona je |
 | Koror, Palau | PR #694 | 0 % (v igri, povprečno 5,7 m) | izletna cona je |
+| Elektrėnai, Litva | PR #1307 | 0 % v OpenStreetMap (gozd, zidov, ograj in hiš ni do ~3 m) | izletna cona je; padca ni; potrjena 29. 11. 2026 (proga #12 iz `docs/proge-15.md`) |
 | Irishtown, Jamajka | PR #886 | največ 14 % katerega koli 500-metrskega odseka v OpenStreetMap (hiše zaselkov ob cesti); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
 | Vaoala, Samoa | PR #861 | 17,5 % (v igri) | izletna cona je |
 | Killar, Indija | PR #283 | 99 %, obe 58 % (v igri, povprečno 2,3 m) | brez izletne cone (prepad in stena ob ozki polici); v PR, samo javljeno |
@@ -220,6 +221,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Azerbajdžan | Lahıc (proga 9 iz `docs/proge-15.md`; izsek Qəndov–Lahıc 7,3 km potrdil uporabnik 29. 11. 2026, ograja na strani prepada; PR #1309, veja `nove-proge/lahic`) | narejena, čaka na Združevanje; prva proga države |
 | Grčija | nova proga (rezervacija 25. 11. 2026; stara rezerva Meteora iz 8. 11. 2026 je ena od možnosti), veja `proga/<id>` | v delu (partyslo, rezerva croatiadata, od 25. 11. 2026); 2–3 predlogi na strani Odločitve, seznam zanimivosti potrdi uporabnik |
 | Esvatini | Piggs Peak (makadam MR20 Bulembu–Piggs Peak, 6,6 km; proga 15/15 iz `docs/proge-15.md`, uporabnik potrdil 29. 11. 2026; PR #1308, veja `nove-proge/piggspeak`) | v delu (biketraveler; rezerva Mongolija); prva proga države |
+| Litva | Elektrėnai (proga #12 iz `docs/proge-15.md`, namesto Anykščiajev: bolj ovinkasta; izsek 7,7 km potrdil uporabnik 29. 11. 2026) | v delu, PR #1307, veja `nove-proge/anyksciai`; prva proga države |
 
 ## Proge z ledom (izbira uporabnika 6. 11. 2026)
 
