@@ -149,8 +149,8 @@ try {
   // passes above Krásnohorské Podhradie, only the castle's buildings by it), the wind under its 0.3 (624 to 448 m): the same, its own follow-up)
   const BARE = ['ghoufi', 'isalo', 'longyearbyen', 'krasnahorka'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
-  const frozen = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]).concat(Core.TRACKS.filter(d => d.test || d.pending).map(d => [d.id, true])));
-  T.check('the roads counted with the test tracks (SfxOkolje.NO): no zones; the test tracks not in the game', frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
+  const frozen = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]).concat(Core.TRACKS.filter(d => (d.test || d.pending) && !['jezero', 'toskana'].includes(d.id)).map(d => [d.id, true])));
+  T.check('the roads counted with the test tracks (SfxOkolje.NO): no zones; the test tracks not in the game (but Jezero and Toskana, CLAUDE.md)', frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
   T.check('Livorno: its villages, the sea, its churches', has('livorno', 'vas') && has('livorno', 'morje') && Z.livorno.rows.filter(r => r[2] === 'zvon').length >= 3, JSON.stringify(Z.livorno.rows.slice(0, 12)));
   T.check('Nürburg: the forest most of the way, and its villages', cover('nring', 'gozd') > 0.5 && has('nring', 'vas'), 'forest ' + cover('nring', 'gozd').toFixed(2));
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));

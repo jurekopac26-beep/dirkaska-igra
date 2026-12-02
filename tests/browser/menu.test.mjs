@@ -574,14 +574,14 @@ try {
     const be2 = await view();
     T.check('a country of one track (Belgium): its card at once (Spa: a gold 1, Best lap 02:20.210, 1st place); the head\'s back arrow: the countries',
       be.title === 'Spa' && be.sub === 'Belgium' && !!be.card && be.card.best === 'gold:1|Best lap|02:20.2101st place' && be2.title === 'Choose a country', JSON.stringify({ be: be.title, best: be.card && be.card.best, be2: be2.title }));
-    // NEUPORABNO (the title's button): its sheet (no countries): MISSIONS on top; no tracks in it, the frozen tracks as if deleted (O-28-56),
-    // no NEW VERSION (it drove on Toskana, a frozen track)
+    // NEUPORABNO (the title's button): its sheet: NEW VERSION (on Toskana) and MISSIONS on top; the frozen tracks as if deleted (O-28-56)
+    // but Jezero and Toskana, which stay in the game (CLAUDE.md)
     await page.keyboard.press('Escape'); await IZ(0);
     await page.click('.thead [data-act="back"]'); await click(page, 'tsub:');
     await page.click('[data-act="nu"] >> visible=true'); await IZ(1);
     const tl = await view(), nx = await ev(page, 'const s = root.querySelector(".izb-sheet"); return { nu: !!s && s.classList.contains("nu"), label: s && s.getAttribute("aria-label"), top: [...root.querySelectorAll(".izb-nu [data-act]")].map(e => e.dataset.act), cts: [...root.querySelectorAll(".izb .izb-ct")].map(e => e.firstChild.textContent) };');
-    T.check('NEUPORABNO\'s sheet: MISSIONS on top (no NEW VERSION), no tracks (the frozen ones as if deleted), no countries',
-      tl.title === 'NEUPORABNO' && tl.sub === 'not in version 1.0' && nx.nu && /NEUPORABNO/.test(nx.label) && tl.depth === 1 && nx.top[0] === 'game:to-missions' && !nx.top.includes('newver') && !nx.cts.length && !tl.rows.length && !tl.tiles.length,
+    T.check('NEUPORABNO\'s sheet: NEW VERSION (Toskana) and MISSIONS on top; of the frozen tracks (as if deleted) only Jezero and Toskana (CLAUDE.md)',
+      tl.title === 'NEUPORABNO' && /not in version 1\.0$/.test(tl.sub) && nx.nu && /NEUPORABNO/.test(nx.label) && tl.depth === 1 && nx.top[0] === 'newver' && nx.top.includes('game:to-missions') && tl.rows.map(r => r[0]).sort().join() === 'jezero,toskana',
       JSON.stringify({ title: tl.title, sub: tl.sub, nx, rows: tl.rows.map(r => r[0]) }));
     const errs = real(errors).filter(e => !/Failed to load resource: the server responded with a status of 404/.test(e)), n404 = real(errors).length - errs.length;
     T.check('the quick list: no page errors, no picture missing', !errs.length && !miss.length && !n404, errs.concat(miss).join(' | '));
