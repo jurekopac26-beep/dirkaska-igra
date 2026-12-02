@@ -109,11 +109,11 @@ Stanje `main` 2. 12. 2026 (`00fe8eb`): 115 prog, od tega 46 zamrznjenih (`test`,
 - **Oprijem** v dežju in pozimi je splošen (`Car.wx`, `WET`, `COLD`; #647), enak na vseh progah; na suhem natanko ×1. Številke se s tem popisom ne spreminjajo.
 - **Videz dežja** je splošen v `js/render.js` (moker asfalt, megla, kapljice); vseh 69 prog ima obe sliki menija (`<id>.webp`, `<id>-rain.webp`), posneti iz igre.
 - **Videz zime** je splošen sneg (`snowy()` v `js/render.js`) na vsaki progi, razen: Chapman's Peak (`noSnow`), Envalira (zima in led vedno), Koli (svet zgrajen zasnežen, `snow: 'all'`).
-- **Privzete zime po progi ni.** Odločitev »Sever v snegu« (8. 11.: Norveška, Švedska, Danska, Finska imajo zimo za privzeto) v kodi še ni izvedena: Harju, Silkeborg in Kågeröd se odprejo poleti; Koli je zasnežen na pogled, oprijem pa je poleten, dokler igralec ne izbere zime.
+- **Privzeta zima po progi** je od 2. 12. v kodi (spodaj »Privzeta zima na severu«): Harju, Silkeborg, Kågeröd in Koli se odprejo pozimi, drugod ostane letni čas nastavitev igralca.
 
 **Kaj manjka:**
 
-1. **Sever brez privzete zime** (grafika in nastavitev, čaka »ok«): Harju, Silkeborg, Kågeröd; Koli samo oprijem. Zimski videz Silkeborga in Kågeröda pripravlja #1087 (biketraveler, čaka »ok«), tu se ne podvaja. Norveška proga na `main` ni odmrznjena.
+1. **Sever brez privzete zime**: izvedeno 2. 12. (»Privzeta zima na severu«). Zimski videz Silkeborga in Kågeröda pripravlja #1087, tu se ne podvaja; do takrat imata splošni sneg. Norveška proga na `main` ni odmrznjena.
 2. **Sneg v tropih in puščavah** (grafika, čaka »ok«): ob izbiri zime zasneži tudi 26 prog, kjer snega v resnici ni (stolpec »Sneg v resnici«: ne; npr. Lombok, Sakhir, Mombasa). Zgled, kako je prav, je Chapman's Peak (`noSnow`: zima je zelena in deževna).
 3. **Zimske medalje** (ni grafika): 16 cest ima samo dežne medalje (Izoard, Sa Calobra, Kotor, Furka, Santo Antão, Gudauri, Ngorongoro, Medeu, Ella, Llogara, Porto Moniz, Seul, Killar, Mã Pí Lèng, Tatev, Tapini); pozimi pokažejo poletne. `tools/nova-proga.mjs <id> --medalje` jih ne zna (proge niso v tabeli `docs/gorske-proge.md`); potrebna je meritev po istem receptu (reli avto na avtopilotu × 1,01, 1,06, 1,14). Še ni narejeno.
 4. **Videz dežja po kraju** (megla, svetloba; veja `realizem-dez-prave-proge`, `js/world-dez.js`, 8 prog) in **snežni videz** (veja `grafika-sneg-kamera`, `js/world-sneg.js`) nista na `main`; veji sta stari (21. 11. in 19. 11.) in brez odprtega PR.
@@ -191,3 +191,12 @@ Stolpec »Sneg v resnici« je **ocena po podnebju kraja** (višina, zemljepisna 
 | Chamarel, Mavricij | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
 | Tatev, Armenija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da | `rainP` 0.25 |
 | Envalira, Andora | dirkališče | da, da, da | **zima in led vedno** (`forceSeason`, `ice`) | – (dirkališče) | da |  |
+
+## Privzeta zima na severu (2. 12., odločitev V2 »sever«)
+
+- **Katere proge**: Harju, Silkeborg, Kågeröd, Koli; v datoteki proge `defSeason: 'winter'`. Nova severna proga dobi isto zastavico.
+- **Kaj je privzeto**: zima za videz (`Render.setAtmos`, splošni sneg; Koli je zasnežen že po svetu) in za oprijem (`Race.cold`, asfalt ×0,70; številke zgoraj ostanejo). Koli s tem dobi manjkajoči zimski oprijem.
+- **Igralec lahko izbere poletje** (ali jesen): v meniju z drugim vremenom namesto »Sneg« ali z letnim časom v nastavitvah. Izbira velja samo za tisto progo (`S.seaN[id]`) in se shrani; letni čas, izbran drugod, ostane za vse druge proge (`S.seaOwn`) in ne seže na sever.
+- **Kje v kodi**: `js/game.js` (`seaSync`, `seaKeep`): ob izbiri proge v meniju, ob nalaganju proge (tudi prvenstvo, šola, splet) in ob vrnitvi na naslovnico; ponovitev obdrži svoj posneti letni čas.
+- **Testi**: `tests/browser/sever.test.mjs`. Drugi testi so pisani za en letni čas na vseh progah, zato jih `openGame` privzeto pusti tako (`tdgp-nosever`); meritve `perf.json` in `world.json` so še vedno poletne.
+- **Odprto**: kartica Harjuja opisuje »poletni večer«; slike menija štirih prog so poletne (Koli zasnežen). Videz Silkeborga in Kågeröda: #1087.
