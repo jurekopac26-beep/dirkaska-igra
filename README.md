@@ -98,6 +98,7 @@ Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurs
 - [Minas, Urugvaj](docs/proge/minas.md)
 - [Encarnación, Paragvaj](docs/proge/encarnacion.md)
 - [Hatubuilico, Vzhodni Timor](docs/proge/hatubuilico.md)
+- [Maputo, Mozambik](docs/proge/maputo.md)
 
 Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 
@@ -685,3 +686,8 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Raba tal Hatubuilica: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Drevesa Hatubuilica (višina krošenj): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Zastava Vzhodnega Timorja v meniju (`assets/flags/timor-leste.svg`): državni simbol (2002), brez avtorskih pravic; razmerja in lega zvezde po paketu flag-icons 7.2.3 (licenca MIT).
+- Proga Maputo (sredinska črta dirkališča, stavbe, hiše četrti KaMaxaquene, ulice, servisne ceste, kartinška steza, igrišča, obalna cesta): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek API OpenStreetMap). Iz njih izpeljani podatki v `js/tracks/maputo.js` in `tools/maputo/` so na voljo pod ODbL 1.0.
+- Višine in teren Maputa, obala in zaliv (tudi pogled v daljavo): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Maputa: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Drevesa in višine pod krošnjami na progi Maputo: High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Zastava Mozambika v meniju (`assets/flags/mozambique.svg`): državni simbol, narisan po uradnem opisu (1983), poenostavljen, brez avtorskih pravic.

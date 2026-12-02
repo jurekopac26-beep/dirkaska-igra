@@ -663,5 +663,12 @@
   "kverts": 402,
   "maxKverts": 497,
   "jsMs": 1.12
+ },
+ "maputo": {
+  "calls": 200,
+  "maxCalls": 217,
+  "kverts": 644,
+  "maxKverts": 717,
+  "jsMs": 1.26
  }
 }

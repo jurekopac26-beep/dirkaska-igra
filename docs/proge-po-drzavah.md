@@ -225,6 +225,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Litva | Elektrėnai (proga #12 iz `docs/proge-15.md`, namesto Anykščiajev: bolj ovinkasta; izsek 7,7 km potrdil uporabnik 29. 11. 2026) | v delu, PR #1307, veja `nove-proge/anyksciai`; prva proga države |
 | Škotska | Dalbeattie (#11 iz `docs/proge-15.md`; izsek Plantain Loch, 3,8 km, odločitev `p15-dalbeattie` 29. 11. 2026) | v delu (biketraveler), PR #1306, veja `nove-proge/dalbeattie`; prva proga države |
 | Vzhodni Timor | Hatubuilico (proge-15, št. 10; PR #1305, veja `nove-proge/hatubuilico`) | v delu (biketraveler, 29. 11. 2026); ozka cesta iz zemlje in kamenja proti Ramelau, 7,15 km dirke (možnost 1 vprašanja p15-hatubuilico); prva proga države |
+| Mozambik | Maputo (stalno dirkališče ob zalivu, 3,69 km, 12 ovinkov; `docs/proge-15.md`, proga 3; PR #1301, veja `nove-proge/maputo`) | v delu (biketraveler, 29. 11. 2026); zemljepisno ime in znamenitosti potrdil uporabnik (`p15-maputo`, možnost 1); prva proga države |
 
 ## Proge z ledom (izbira uporabnika 6. 11. 2026)
 
