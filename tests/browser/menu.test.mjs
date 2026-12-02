@@ -54,9 +54,9 @@ try {
   // (the slides the menu's script gives an element, not its style's: each "from to delay duration" of its transform, else of its opacity;
   // put into a page's code as `const kf = ${KF};`)
   const KF = '(e) => e ? e.getAnimations().filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).map(a => { const k = a.effect.getKeyframes(), t = a.effect.getTiming(), p = "transform" in k[0] ? "transform" : "opacity"; return [k[0][p], k[k.length - 1][p], t.delay, t.duration].join(" "); }) : null';
-  // 1. the title: the menu is the screen on show; a new player's track is a real one, not the test track the game starts on
+  // 1. the title: the menu is the screen on show; a player's saved track no longer in the game (Jezero, as if deleted, O-28-56) gives the first real one
   {
-    const { ctx, page, errors } = await open();
+    const { ctx, page, errors } = await open({ track: 'jezero' });
     await ready(page);
     const t = await ev(page, 'return { tiles: [...root.querySelectorAll(".tile b")].map(e => e.textContent), small: [...root.querySelectorAll(".tsmall span")].map(e => e.textContent), sub: root.querySelector(".t-single small").textContent, logo: root.querySelector(".logo").textContent };');
     T.check('the title: Single race, Multiplayer, Career; Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
@@ -1133,7 +1133,7 @@ try {
           else if (n > 600) { b.pressed = false; b.value = 0; res(false); } else requestAnimationFrame(check); };
         requestAnimationFrame(check); });
     };
-    const { ctx, page, errors } = await open({}, { width: 412, height: 915 }, { init });
+    const { ctx, page, errors } = await open({ track: 'jezero' }, { width: 412, height: 915 }, { init });   // (a deleted saved track: the menu starts on the first real one)
     await ready(page);
     const press = async (i) => {
       const seen = await page.evaluate((i) => window.__press(i), i); await page.waitForTimeout(700);
