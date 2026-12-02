@@ -54,6 +54,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Proti Plaine Champagne · 341 m", "d": 4755.0, "say": ["The last climb toward Plaine Champagne, the line is close!", "Up through the forest again, nearly there!"]},
       {"n": "Gozd nad Rivière Noire", "d": 4930.0, "say": ["Into the forest above the Rivière Noire gorges, the line is right there!", "The forest of the gorges, the last metres!"]},
     ],
+    // the course flyover before a fresh start from the menus (Render.pkFly, as on Pikes Peak; [metres after the start line (-1: the finish), caption]): places of names[] above
+    fly: [[0, 'START'], [1775, 'Serpentine'], [2900, 'Razgledišče'], [3450, 'Chamarel'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, five kilometres from the coast up into the hills, and you start {grid}.", "Here we are above Case Noyale. A race up the hairpins to Chamarel, and you line up {grid}."],
