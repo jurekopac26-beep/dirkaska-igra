@@ -35,8 +35,10 @@ const Core = (function () {
   // The track definitions (layout, heights, scenery anchors, named places) live in js/tracks/<id>.js, one file per track.
   // Each adds itself to TRACK_DEFS; index.html loads them before this file, in the order of the track menu. (In Node, load
   // Core with tests/lib/core.js, which reads the track files first; a plain require of this file gives a Core without tracks.)
-  // the frozen tracks (def.test, def.pending) are as if deleted (O-28-56): not in TRACKS, so nowhere in the game nor in its tests
-  const TRACKS = (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : []).filter(d => d && !d.test && !d.pending);
+  // the frozen tracks (def.test, def.pending) are as if deleted (O-28-56): not in TRACKS, so nowhere in the game nor in its tests;
+  // Jezero and Toskana stay in the game though frozen (CLAUDE.md: "delovati morata Jezero in Toskana"; until Matej decides otherwise)
+  const KEEP_FROZEN = ['jezero', 'toskana'];
+  const TRACKS = (typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS : []).filter(d => d && ((!d.test && !d.pending) || KEEP_FROZEN.indexOf(d.id) >= 0));
   const TRACK_DEF = TRACKS[0] || null, PIKES_DEF = TRACKS.find(d => d.id === 'pikes');   // (exported by name)
 
   // centripetal Catmull-Rom through the control points. Closed loop by default; open = a road with two ends
