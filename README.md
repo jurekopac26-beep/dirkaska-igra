@@ -92,6 +92,7 @@ Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurs
 - [Trebević, Bosna in Hercegovina](docs/proge/trebevic.md)
 - [Chamarel, Mavricij](docs/proge/chamarel.md)
 - [Minas, Urugvaj](docs/proge/minas.md)
+- [Encarnación, Paragvaj](docs/proge/encarnacion.md)
 
 Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 
@@ -424,6 +425,11 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Višine in teren Trebevića (tudi pogled v daljavo): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Trebevića: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); barve tal: Contains modified Copernicus Sentinel data (2025): Sentinel-2 L2A, posnetek 2. 7. 2025 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)); višina krošenj: High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Zastava Bosne in Hercegovine (`assets/flags/bosnia-and-herzegovina.svg`): narisana za igro po javni državni zastavi.
+- Proga Encarnación (sredinska črta makadamskih cest v San Antonio Ypecurú, stranske ceste in poti, stavbe, ograje, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek `api.openstreetmap.org`); izpeljani podatki proge (`js/tracks/encarnacion.js`, `js/data/encarnacion.js`, `tools/encarnacion/`) pod isto licenco.
+- Višine in teren Encarnacióna (tudi daljna okolica): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Encarnacióna: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Drevesa Encarnacióna (višina krošenj, tla pod drevesi): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Zastava Paragvaja v meniju (`assets/flags/paraguay.svg`): narisana za igro po uradnem opisu zastave, grb poenostavljen (državni simbol, javna domena).
 - Proga Silkeborg (sredinska črta dirkališča, start in cilj, boksarska steza, pesek ob progi, gomile, stavbe, tribune, ograje, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek API OpenStreetMap). Iz njih izpeljani podatki v `js/tracks/silkeborg.js` in `tools/silkeborg/` so na voljo pod ODbL 1.0.
 - Višine in teren Silkeborga: Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Silkeborga: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

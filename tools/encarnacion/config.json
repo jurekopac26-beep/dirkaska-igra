@@ -1,0 +1,65 @@
+{
+  "id": "encarnacion",
+  "about": "Encarnación, Paragvaj (id encarnacion): ~6 km of red-earth gravel roads in San Antonio Ypecurú, north of Encarnación (Itapúa): from the Quiteria road north up the ridge road between two stream valleys, east across the top and back south-east, then a hairpin north to Cuatro Potrero; point to point, unpaved unclassified/residential/tertiary ways (OSM w653784969, w417945415, w501809054, w279115741)",
+  "box": [
+    -27.3,
+    -55.915,
+    -27.235,
+    -55.86
+  ],
+  "closed": false,
+  "drive": [
+    "track"
+  ],
+  "route": [
+    [
+      -27.2826,
+      -55.8903,
+      null,
+      "start | junction of the ridge road w417945415 with the east-west road w653784969 (Quiteria to Itá Paso)"
+    ],
+    [
+      -27.27,
+      -55.8955,
+      null,
+      "ridge road w417945415, the winding climb between two stream valleys"
+    ],
+    [
+      -27.2585,
+      -55.8935,
+      null,
+      "top of the ridge road, turn east onto w501809054"
+    ],
+    [
+      -27.2605,
+      -55.8845,
+      null,
+      "w501809054 down south-east to the junction with the tertiary w279115741 (hairpin left)"
+    ],
+    [
+      -27.252,
+      -55.879,
+      null,
+      "finish | tertiary w279115741 north, near Cuatro Potrero"
+    ]
+  ],
+  "prefer": [],
+  "geoRoads": [],
+  "geoWater": [],
+  "marks": [],
+  "places": [
+    [
+      "Ypecurú",
+      null,
+      0
+    ],
+    [
+      "Cuatro Potrero",
+      null,
+      5900
+    ]
+  ],
+  "dist": {
+    "grid": 150
+  }
+}

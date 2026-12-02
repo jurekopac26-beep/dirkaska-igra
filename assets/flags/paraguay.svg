@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" width="900" height="540">
+<title>Paraguay</title>
+<rect width="900" height="180" fill="#D52B1E"/>
+<rect y="180" width="900" height="180" fill="#FFFFFF"/>
+<rect y="360" width="900" height="180" fill="#0038A8"/>
+<circle cx="450" cy="270" r="66" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="4"/>
+<circle cx="450" cy="270" r="50" fill="none" stroke="#2E8B3A" stroke-width="10" stroke-dasharray="14 6"/>
+<polygon points="450,240 457,261 479,261 461,274 468,295 450,282 432,295 439,274 421,261 443,261" fill="#FFD83D"/>
+</svg>
