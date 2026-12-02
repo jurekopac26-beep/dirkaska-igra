@@ -6,7 +6,7 @@ Odločitev Mateja 2. 12. 2026 (O-1-31, točka 6): izmeri čas prvega nalaganja v
 
 - Meritev: `main` 00fe8eb4, 2. 12. 2026, vseh 77 prog (tudi zamrznjene, samo merjene), brez napak. Mediana 5,7 s; 47 prog nad 5 s, 13 nad 10 s.
 - Skoraj ves čas je **gradnja sveta** (`World.build`, 75–95 %); senčilniki 0,3–1,4 s, postavitev dirke in prva sličica 1–2,5 s. Omrežje (počasni 4G) ni ozko grlo: podatki prog so majhni, slike in zvoki se nalagajo vzporedno.
-- Popravek v tej veji: **Livorno** (najpočasnejša nezamrznjena), razdalja do obale (`seaD` v `js/world-livorno.js`) hitrejša, rezultat enak bit za bitom; glej spodaj.
+- Popravek v tej veji: **Livorno** (najpočasnejša nezamrznjena), na telefonu 17,8 s → 10,9 s; razdalja do obale (`seaD` v `js/world-livorno.js`) hitrejša, rezultat enak bit za bitom; glej spodaj.
 - Kasnejše nalaganje zanimivosti, daljnega terena in okrasja **ni bilo uvedeno**: `finish` v `js/world.js` (sence AO na robovih, `aoWorld`) gre čez vse mreže sveta, zato bi gradnja dela sveta po startu spremenila sence ob cesti; grafika ne bi bila ista. Namesto tega pospešitve, ki dajo isti izid.
 - Pikes in Pikes G: vnaprejšnji izračun dela zbirna veja #758 (biketraveler), tu nedotaknjeni. #758 v koraku 9 načrtuje tudi Livorno in Nürburgring (samo načrt); Hakone, Katu in Lombok v #758 niso.
 - **Medvode** (25,6 s, najpočasnejša) je zamrznjena (`pending: true`): samo izmerjena.
@@ -19,7 +19,14 @@ Odločitev Mateja 2. 12. 2026 (O-1-31, točka 6): izmeri čas prvega nalaganja v
 
 `seaD` (predznačena razdalja do obale, kliče se ~612 tisoč krat med gradnjo terena, morja in obrežja): celice mreže v gostem polju namesto nizov kot ključev, odseki obale v `Float64Array`, odsek se preskoči po kvadratu razdalje, preden se izračuna `Math.hypot`. Isti odseki, isti vrstni red, ista formula za najbližjega: preverjeno s staro funkcijo ob vsakem klicu (0 razlik v 611 931 klicih, `Object.is`). Slike `tools/shot.mjs livorno --m 0,1500,3000 --pokonci --lezece --pred HEAD`: vseh 6 parov enakih bajt za bajtom.
 
-(meritev na telefonu pred in po: v teku)
+Na telefonu (isti postopek, 3 meritve vsake različice zapored, ista naprava; stara iz commita c27cb9f4 prek `GAME_ROOT`):
+
+| Livorno | izbira → prva sličica | svet (World.build) |
+|---|---|---|
+| pred | 17,9 s · 17,5 s · 18,0 s | 15,6 s · 15,3 s · 15,6 s |
+| po | 11,0 s · 10,8 s · 10,8 s | 8,8 s · 8,6 s · 8,5 s |
+
+Prvo nalaganje Livorna je krajše za ~7 s (~40 %). V celotni meritvi spodaj ima Livorno 23,0 s: tisto je bila ena meritev ob drugem delu na isti napravi; za primerjavo veljajo zgornje, merjene zaporedoma.
 
 ## Vse proge (`main` 00fe8eb4, pred popravkom)
 
