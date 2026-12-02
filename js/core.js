@@ -4998,6 +4998,10 @@ const Core = (function () {
     if (c.wreck && c.wreck.nL) vT *= Math.sqrt(1 - 0.175 * c.wreck.nL);   // a kit vehicle on a hub or two (LOSTW): each wheel gone costs ~17.5 % of its grip
     // if displaced from line, be a little more careful
     if (offErr > 2.5) vT *= 0.94;
+    // in the rain, displaced from the line (avoiding a car alongside, knocked aside): no throttle for the faster profile ahead until back
+    // on it, only the profile where it is; the wet profile has no margin left for the other line (nring in the rain: a rival swung out of
+    // Kallenhard on the throttle, 1.7 m past the edge; PR #1367)
+    if (offErr > 2.5 && race.rain > 0.02) vT = Math.min(vT, (c.vprof || race.vprof)[q.i] * 0.94);
     if (c.passing) vT *= 1.01;
     else if (c.aiThreat && !c.isPlayer && !c.pitWant && !c.inPit && c.aiGap < 22 && txv('aiPush', 0, NVK.aiPush, c) > 0) vT *= 1 + txv('aiPush', 0, NVK.aiPush, c);   // (the new physics: right behind a car, pressing it, in a tight train as in the reference video; the following below holds it a car's length behind)
     if (c.alSq) vT = Math.min(vT, Math.max(0, c.alSq.vl - 2));   // (squeezed alongside a car ahead: drop in behind it)
@@ -5075,6 +5079,9 @@ const Core = (function () {
     const ab = Math.abs(c.beta);
     if (c.vl > 6) { const ex = ab - Math.abs(c.csAT || 0) - 0.12; if (ex > 0) thr *= clamp(1 - ex * 4, 0.3, 1); }
     if (c.spin > 0.05) thr *= 0.8;
+    // in the rain, the steering at its limit (the car cannot hold the line it is on): off the throttle until the slide is caught, else it
+    // carries the car wide (nring in the rain: a rival held 0.8 throttle through a 1.5 s slide at full lock, 1.4 m past the edge; PR #1367)
+    if (race.rain > 0.02 && c.vl > 12 && Math.abs(c.inSteer) > 0.95) thr *= offErr > 1.5 || ab > Math.abs(c.csAT || 0) + 0.04 ? 0 : 0.8;
     if (race.tf && v > 3 && race.tf.aeb(c)) { thr = 0; brk = 1; }   // (the open road: about to touch something ahead: stop)
     // off-track: slow down a bit & aim back
     if (c.parkS != null) {   // the race up the road is over for this car: roll up to its slot at the side of the road and stay there
