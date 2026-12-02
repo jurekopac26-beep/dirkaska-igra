@@ -625,5 +625,12 @@
   "kverts": 571,
   "maxKverts": 685,
   "jsMs": 0.93
+ },
+ "moldoashuu": {
+  "calls": 147,
+  "maxCalls": 177,
+  "kverts": 438,
+  "maxKverts": 569,
+  "jsMs": 2.83
  }
 }

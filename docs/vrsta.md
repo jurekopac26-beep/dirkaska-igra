@@ -151,5 +151,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.25 | #1300 | Nova proga Parand, Iran (`docs/proge-15.md`, #1; `nove-proge/iran`) | biketraveler | osnutek; testi za Parand zeleni, golden samo za `parand`; proga, zato zadnje; pred združitvijo svež `main`, `test:related`. |
 | 10.25 | #1299 | Nova proga: Matebeng, Lesoto (proge 15, #7; `nove-proge/matebeng`; makadam ob prepadu, ograja na strani prepada) | biketraveler | osnutek; predaja v opisu PR, pred združitvijo svež `main` in `test:related`. |
+| 10.25 | #1298 | Nova proga Moldo-Ašuu, Kirgizistan (`nove-proge/moldoashuu`; proge-15 #6, izsek 1 potrdil uporabnik, ograja na strani prepada) | biketraveler | osnutek; test:related zelen 29. 11. (po popravkih fleet, rivals-n, gfx2), predaja v opisu PR; proga, zato zadnje |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
