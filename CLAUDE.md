@@ -26,7 +26,7 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 - Commit: »Co-Authored-By: Claude <noreply@anthropic.com>«, »Claude-Session: …«; brez imen modelov.
 - Lokalno `npm run test:related` brez ponavljanja, do 20 min (brskalniški v CI); nestabilni testi najprej; veja nad 3 dni se razdeli (O-1-32); celoten krog samo na zbirnih vejah (ena na temo, en pregled) in ponoči samo na `main`; rdeč zjutraj najprej popravi ena seja, šele nato združevanje (O-1-14). Nove proge prek `tools/proga-podatki.py`.
 - PR osnutek ob začetku; »Ready for review« med prvima dvema v `docs/vrsta.md`; **Združevanje vodi seja Združevanje**, seja s kodo se ne naroči na PR. Pravila enkrat na dan v en PR.
-- Največ 6 odprtih tem; **sej s kodo hkrati na račun: več kot 5 točk pod ciljem porabe do 30, do 5 točk pod ciljem 2, nad ciljem nobene nove** (O-1-28, O-2-2; 30 je zgornja meja, ne cilj); pred zagonom `list_sessions`, odprti PR.
+- Največ 6 odprtih tem (V16: pri računu z do 30 sejami 10, predlog); **sej s kodo hkrati na račun: več kot 5 točk pod ciljem porabe do 30, do 5 točk pod ciljem 2, nad ciljem nobene nove** (O-1-28, O-2-2; 30 je zgornja meja, ne cilj); pred zagonom `list_sessions`, odprti PR.
 - Pred združitvijo: svež `main`, povezani testi, zelena zadnji krog `main` in nočni; rdeč `main` najprej popravi; po združitvi obvesti seje iz `cakanje`.
 - Popravki uporabnika: čez dan Mateju, do 5.00 zbirka, ob 5.00 en sveženj. **Najprej odločitev, nato koda** (stran Odločitve).
 
