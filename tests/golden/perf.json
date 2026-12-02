@@ -109,7 +109,7 @@
   "maxCalls": 175,
   "kverts": 396,
   "maxKverts": 448,
-  "jsMs": 0.94
+  "jsMs": 0.78
  },
  "silkeborg": {
   "calls": 244,
@@ -137,7 +137,7 @@
   "maxCalls": 232,
   "kverts": 428,
   "maxKverts": 543,
-  "jsMs": 1.2
+  "jsMs": 0.96
  },
  "pembrey": {
   "calls": 225,
@@ -158,14 +158,14 @@
   "maxCalls": 295,
   "kverts": 672,
   "maxKverts": 876,
-  "jsMs": 1.38
+  "jsMs": 0.86
  },
  "kotor": {
   "calls": 219,
   "maxCalls": 264,
   "kverts": 693,
   "maxKverts": 887,
-  "jsMs": 1.02
+  "jsMs": 0.63
  },
  "bikernieki": {
   "calls": 195,
@@ -186,7 +186,7 @@
   "maxCalls": 211,
   "kverts": 384,
   "maxKverts": 532,
-  "jsMs": 1.13
+  "jsMs": 0.7
  },
  "santoantao": {
   "calls": 179,
@@ -198,9 +198,9 @@
  "gudauri": {
   "calls": 179,
   "maxCalls": 219,
-  "kverts": 515,
-  "maxKverts": 690,
-  "jsMs": 1.11
+  "kverts": 514,
+  "maxKverts": 689,
+  "jsMs": 0.71
  },
  "ngorongoro": {
   "calls": 161,
@@ -214,7 +214,7 @@
   "maxCalls": 200,
   "kverts": 492,
   "maxKverts": 581,
-  "jsMs": 1.11
+  "jsMs": 0.85
  },
  "ella": {
   "calls": 187,
@@ -228,14 +228,14 @@
   "maxCalls": 180,
   "kverts": 476,
   "maxKverts": 590,
-  "jsMs": 1.29
+  "jsMs": 0.87
  },
  "portomoniz": {
   "calls": 245,
   "maxCalls": 295,
-  "kverts": 659,
+  "kverts": 657,
   "maxKverts": 815,
-  "jsMs": 0.97
+  "jsMs": 0.64
  },
  "seoul": {
   "calls": 137,
@@ -413,11 +413,11 @@
   "jsMs": 0.79
  },
  "kanaba": {
-  "calls": 208,
-  "maxCalls": 269,
-  "kverts": 615,
-  "maxKverts": 779,
-  "jsMs": 1.29
+  "calls": 210,
+  "maxCalls": 271,
+  "kverts": 619,
+  "maxKverts": 787,
+  "jsMs": 0.98
  },
  "tapini": {
   "calls": 84,
@@ -429,23 +429,23 @@
  "canaries": {
   "calls": 210,
   "maxCalls": 223,
-  "kverts": 682,
+  "kverts": 681,
   "maxKverts": 803,
-  "jsMs": 1.06
+  "jsMs": 0.88
  },
  "savusavu": {
   "calls": 191,
   "maxCalls": 226,
-  "kverts": 507,
-  "maxKverts": 610,
-  "jsMs": 0.98
+  "kverts": 504,
+  "maxKverts": 608,
+  "jsMs": 0.64
  },
  "koror": {
   "calls": 161,
   "maxCalls": 192,
-  "kverts": 441,
-  "maxKverts": 676,
-  "jsMs": 0.99
+  "kverts": 440,
+  "maxKverts": 675,
+  "jsMs": 0.71
  },
  "longyearbyen": {
   "calls": 116,
@@ -457,9 +457,9 @@
  "vaoala": {
   "calls": 147,
   "maxCalls": 154,
-  "kverts": 348,
-  "maxKverts": 462,
-  "jsMs": 0.89
+  "kverts": 347,
+  "maxKverts": 461,
+  "jsMs": 0.61
  },
  "krasnahorka": {
   "calls": 113,
@@ -573,14 +573,14 @@
   "maxCalls": 206,
   "kverts": 542,
   "maxKverts": 804,
-  "jsMs": 1.17
+  "jsMs": 0.8
  },
  "trebevic": {
   "calls": 161,
   "maxCalls": 190,
   "kverts": 364,
   "maxKverts": 433,
-  "jsMs": 1.47
+  "jsMs": 0.87
  },
  "envalira": {
   "calls": 140,
