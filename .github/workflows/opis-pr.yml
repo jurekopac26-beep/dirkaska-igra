@@ -1,0 +1,36 @@
+# Opis pull requesta (tools/opis-pr.js, odločitev uporabnika O-2-20; predloga .github/pull_request_template.md, docs/lastniki.md):
+# pull request, ki ni osnutek, ima v opisu vrstici »Lastnik: <račun> …« in »Predaja«, sicer je posel rdeč (osnutek samo opozorilo);
+# iz vrstice Lastnik doda oznako v-delu:<račun> in odstrani druge oznake v-delu: (neznan račun: opozorilo, oznak ne spremeni).
+# Hiter posel (pod 1 min), ločen od kroga testov (tests.yml); kaj popraviti, piše v dnevniku in opombah posla.
+name: Opis PR
+on:
+  pull_request:
+    types: [opened, edited, ready_for_review, synchronize]
+
+permissions:
+  contents: read
+
+# (novo urejanje opisa prekine starega: šteje zadnji opis)
+concurrency:
+  group: opis-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  opis:
+    name: Opis PR (Lastnik, Predaja)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write   # (oznake v-delu:<račun>)
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/opis-pr.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/opis-pr.js --dogodek "$GITHUB_EVENT_PATH" --oznake --github
