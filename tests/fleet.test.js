@@ -16,7 +16,8 @@
 //    vehicle's bigger race (fieldN, fill): its own fieldN spread through the field, the rest its fill's cars in turn; a
 //    one-make race of every vehicle (a big one's: mixed) for 20 s (every rival > 150 m on, every speed profile its model's own and finite, no NaN); retiring:
 //    two wheels off (damage alone, or damage for looks only, never); a retired car drives off onto the run-off (from speed, or standing
-//    across the road; on Spa's Kemmel straight over to the side with room) and stands there, the marshals place one that does not get
+//    across the road; on Spa's Kemmel straight over to the side with room) and stands there, braking behind a slower car in its way (not
+//    for one beside it or in its flank), the marshals place one that does not get
 //    there (never two on one spot; with no spot that takes it, once, and there it stays), never a lap or a finish for it; the flags: an
 //    incident for 30 s (and as long as it stands on the asphalt), no penalty for passing it; a lost wheel: refitted by the marshals
 //    without pits (W.fix counts), a pit stop in a tyre race (in the rain too); whole races on the Nordschleife and in Monaco with wheels
@@ -40,13 +41,18 @@ const { DT, seeded } = require('./lib/sim.js');
 // the registration order (= the script tags' order, append-only: a shipped vehicle is retired, never removed or moved)
 const ROSTER = ['miska', 'kolibri', 'raketa', 'jezek', 'sokol', 'panter', 'jelen', 'lisica', 'perun', 'skorpijon', 'modras', 'jastreb', 'gad', 'blisk', 'lev', 'zmaj',
   'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni'];
+// the traffic's vehicles (js/cars/promet.js: one file, the shared generator mk() and its rows; a vehicle's add-on build of its own in
+// js/cars/<id>-x.js patches its def and pushes none, docs/promet-avti.md): registered after the roster, in the file's order
+const TRAFFIC = (() => { const f = path.join(ROOT, 'js', 'cars', 'promet.js'); if (!fs.existsSync(f)) return [];
+  const ctx = vm.createContext({}); vm.runInContext(fs.readFileSync(f, 'utf8'), ctx); return (ctx.VEHICLE_DEFS || []).map(d => d.id); })();
+const ADDONS = fs.readdirSync(path.join(ROOT, 'js', 'cars')).filter(f => /-x\.js$/.test(f)).sort();
 const OLD = ['kaze', 'vortex', 'pico', 'strega', 'rally', 'p206', 'formula', 'lm', 'muscle', 'ev', 'truck'];
 // category envelopes: 0-100 km/h (s), top speed (km/h), side grip at 100 km/h with full lock (g), 100-0 km/h (m). Anchored on the 11
 // (measured with the rig: t100 2.50 ev .. 3.58 kaze / muscle, vmax 202 truck .. 295 lm, latG 2.07 truck .. 2.86 formula, d100 23.6-24.0
 // the road cars, 18.3 formula, 19.9 lm): each category's own members inside it, widened for what the category adds (a 38 kW micro
 // car, the trucks and the monster, a kart and a 1930s Grand Prix car); every registered vehicle's expect must lie inside its category's
 const ENVELOPE = {
-  mali: { t100: [3.0, 6.5], vmax: [140, 245], latG: [2.0, 2.45], d100: [22.5, 26] },          // pico 3.29 / 226 / 2.32 / 23.9, the retired one at index 5 3.28 / 236 / 2.35 / 23.9
+  mali: { t100: [3.0, 6.5], vmax: [140, 245], latG: [2.0, 2.45], d100: [22.5, 26] },
   sportni: { t100: [2.7, 4.3], vmax: [180, 265], latG: [2.15, 2.45], d100: [21.5, 26] },     // kaze 3.58 / 225 / 2.25 / 23.9, vortex 2.88 / 222 / 2.38 / 23.9
   super: { t100: [2.0, 3.8], vmax: [235, 330], latG: [2.25, 2.65], d100: [20, 25] },          // strega 3.57 / 243 / 2.30 / 24.0
   klasika: { t100: [3.2, 4.8], vmax: [160, 250], latG: [1.85, 2.25], d100: [23, 31] },        // muscle 3.58 / 239 / 2.13 / 23.9
@@ -63,7 +69,7 @@ const STD = ['bumperF', 'bumperR', 'hood', 'trunk', 'fenderL', 'fenderR', 'quart
 const WHEELS = ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
 
 const only = (process.env.FLEET_ONLY || '').split(',').filter(Boolean);
-const IDS = only.length ? ROSTER.filter(id => only.includes(id)) : ROSTER;
+const ALL = ROSTER.concat(TRAFFIC), IDS = only.length ? ALL.filter(id => only.includes(id)) : ALL;
 const fin = (v) => typeof v === 'number' && Number.isFinite(v);
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
@@ -75,10 +81,20 @@ const t0 = Date.now(), orig = Math.random;
 //      page touched while loading) ----
 {
   const dir = path.join(ROOT, 'js', 'cars'), files = fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort();
-  check('js/cars: a file for every roster vehicle and none more', files.length === ROSTER.length && ROSTER.every(id => files.includes(id + '.js')), files.length + ' files');
+  const want = ROSTER.map(id => id + '.js').concat(TRAFFIC.length ? ['promet.js'] : [], ADDONS);
+  check('js/cars: a file for every roster vehicle, the traffic\'s promet.js and its add-ons (<id>-x.js, each of a traffic vehicle), none more', files.length === want.length && want.every(f => files.includes(f)) && ADDONS.every(f => TRAFFIC.includes(f.slice(0, -5))), files.length + ' files');
   for (const f of files) {
     const id = f.slice(0, -3), src = fs.readFileSync(path.join(dir, f), 'utf8'), ctx = vm.createContext({});
     let err = '', k1 = '', n1 = -1;
+    if (f === 'promet.js' || ADDONS.includes(f)) {   // the traffic: promet.js all its defs a run; an add-on after it, run twice, no def of its own
+      const base = f === 'promet.js' ? '' : fs.readFileSync(path.join(dir, 'promet.js'), 'utf8'), nT = TRAFFIC.length;
+      try { if (base) vm.runInContext(base, ctx, { filename: 'promet.js' }); vm.runInContext(src, ctx, { filename: f }); k1 = Object.keys(ctx).join(); n1 = ctx.VEHICLE_DEFS.length;
+        vm.runInContext(src, ctx, { filename: f }); } catch (e) { err = e.message; }
+      const k2 = Object.keys(ctx).join(), D = ctx.VEHICLE_DEFS, ok = base ? n1 === nT && D.length === nT : n1 === nT && D.length === 2 * nT && D.every((d, i) => d && d.id === TRAFFIC[i % nT]);
+      if (!only.length) check(`${f}: ${base ? 'after promet.js, run twice: no def of its own' : 'run twice: its ' + nT + ' defs a run'}, no other global or top-level name`,
+        !err && k1 === 'VEHICLE_DEFS' && k2 === 'VEHICLE_DEFS' && ok, err || `globals ${k2 || '-'}, ${n1} then ${D ? D.length : 0} defs`);
+      continue;
+    }
     try {
       vm.runInContext(src, ctx, { filename: f }); k1 = Object.keys(ctx).join(); n1 = Array.isArray(ctx.VEHICLE_DEFS) ? ctx.VEHICLE_DEFS.length : -1;
       vm.runInContext(src, ctx, { filename: f });   // (a second time in the same scope: a top-level let / const / class declared again throws)
@@ -89,7 +105,7 @@ const t0 = Date.now(), orig = Math.random;
   }
   const S = pageScripts(path.join(ROOT, 'index.html')), cars = S.filter(s => /^js\/cars\//.test(s)), iCars = S.map((s, i) => /^js\/cars\//.test(s) ? i : -1).filter(i => i >= 0);
   const iTrack = Math.max(...S.map((s, i) => /^js\/tracks\//.test(s) ? i : -1)), iCore = S.findIndex(s => /(^|\/)core\.js$/.test(s));
-  check('index.html: the vehicle files after the tracks, before core.js, in the roster (registration) order', cars.map(s => s.slice(8, -3)).join() === ROSTER.join() &&
+  check('index.html: the vehicle files after the tracks, before core.js, in the roster (registration) order', cars.map(s => s.slice(8, -3)).join() === ROSTER.concat(TRAFFIC.length ? ['promet'] : [], ADDONS.map(f => f.slice(0, -3))).join() &&
     iCars[0] > iTrack && iCars[iCars.length - 1] < iCore && iCars.every((v, i) => !i || v === iCars[i - 1] + 1), cars.length + ' tags');   // (js/lang.js may sit between the tracks and the vehicles)
   // the real car the retired model at index 5 once was: gone from the game, its packed model (js/data/p206.js) and its source (a .glb file),
   // its maker's name nowhere in the page, the scripts, the styles, the tools, the tests or the READMEs, nor in a file's name (the name is
@@ -108,8 +124,8 @@ try { C = loadCore(); } catch (e) { check('Core loads with every vehicle file (l
 const H = require('./lib/handling.js')(C);
 const model = (id) => C.MODELS.find(m => m.id === id);
 const track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
-check('Core: the 11 first, in their places, then all the new ones in the roster order; no def skipped', C.MODELS.slice(0, 11).map(m => m.id).join() === OLD.join() && C.MODELS.slice(11).map(m => m.id).join() === ROSTER.join() &&
-  C.DEFS.length === ROSTER.length && C.DEFS_SKIPPED.length === 0, C.MODELS.length + ' models, ' + C.DEFS.length + ' defs, skipped ' + JSON.stringify(C.DEFS_SKIPPED));
+check('Core: the 11 first, in their places, then all the new ones in the roster order; no def skipped', C.MODELS.slice(0, 11).map(m => m.id).join() === OLD.join() && C.MODELS.slice(11).map(m => m.id).join() === ALL.join() &&
+  C.DEFS.length === ALL.length && C.DEFS_SKIPPED.length === 0, C.MODELS.length + ' models, ' + C.DEFS.length + ' defs, skipped ' + JSON.stringify(C.DEFS_SKIPPED));
 
 // ---- 2. the registry: every model sound (the 11 and the new ones) ----
 {
@@ -243,15 +259,16 @@ const MEAS = {};
     c.dmgK = 0.6; C.applyDamage(c, 0.1, c.m.len / 2, 0);
     check('toughness: a hit costs the truck 0.6x, the kart 1.3x, a road car 1x (with the police factor 0.6 on top)', Math.abs(a.dmg - 0.06) < 1e-12 && Math.abs(b.dmg - 0.13) < 1e-12 && Math.abs(c.dmg - 0.16) < 1e-12, [a.dmg, b.dmg, c.dmg].map(v => v.toFixed(3)).join(' / '));
   }
-  { // a knock's damage times the vehicle's knockK (def.phys.knockK: the KOLIBRI's 1 / 3.5, the user's; core.js knock): the same head-on knock
-    // (8 m/s closing; a race's Core.carCollide, the run from the police's Core.crashCollide) costs the KOLIBRI 1 / 3.5 of what it costs it
-    // without one, the other car the same either way; Core.applyDamage called directly as it was (the tests' hits, the fall, wreckCar)
-    const K = model('kolibri'), K1 = Object.assign({}, K, { knockK: undefined }), O = model('levs'), crash = (M, fn) => { const a = new C.Car(M, { phys: 'cs' }), b = new C.Car(O, { phys: 'cs' });
+  { // a knock's damage times the vehicle's knockK (def.phys.knockK: the KOLIBRI's 1 / 3.5, the user's; without one the same, KNOCK_K: every
+    // vehicle as the Kolibri, the user's 1. 12.; core.js knock): the same head-on knock (8 m/s closing; a race's Core.carCollide, the run from
+    // the police's Core.crashCollide) costs the KOLIBRI 1 / 3.5 of what it costs it with a knockK of 1, and as much as without one, the other
+    // car the same either way and 1 / 3.5 of its own with a knockK of 1; Core.applyDamage called directly as it was (the tests' hits, the fall, wreckCar)
+    const K = model('kolibri'), K1 = Object.assign({}, K, { knockK: 1 }), K0 = Object.assign({}, K, { knockK: undefined }), O = model('levs'), O1 = Object.assign({}, O, { knockK: 1 }), crash = (M, fn) => { const a = new C.Car(M, { phys: 'cs' }), b = new C.Car(O, { phys: 'cs' });
       a.dmgMode = b.dmgMode = 2; a.place(0, 0, 0); b.place((M.len + O.len) / 2 - 0.03, 0, Math.PI); a.vx = 4; b.vx = -4; fn(a, b); return [a.dmg, b.dmg]; };
-    const R = [C.carCollide, C.crashCollide].map(fn => [...crash(K, fn), ...crash(K1, fn)]), d = new C.Car(K, { phys: 'cs' }); C.applyDamage(d, 0.1, d.m.len / 2, 0);
-    check('KOLIBRI: a knock (a race\'s car to car, the police run\'s) costs it 1 / 3.5 of what it would (knockK), the other car as much as ever; Core.applyDamage called directly as it was',
-      Math.abs(K.knockK - 1 / 3.5) < 1e-12 && R.every(([k, o, k1, o1]) => k1 > 0.005 && Math.abs(k / k1 - 1 / 3.5) < 1e-9 && o === o1) && Math.abs(d.dmg - 0.1) < 1e-12 && C.MODELS.filter(M => M.knockK).map(M => M.id).join() === 'kolibri',
-      R.map(([k, o, k1, o1], i) => `${i ? 'police' : 'race'}: kolibri ${k.toFixed(4)} (without knockK ${k1.toFixed(4)}), the other ${o.toFixed(4)} / ${o1.toFixed(4)}`).join('; ') + `; applyDamage 0.1 -> ${d.dmg}`);
+    const R = [C.carCollide, C.crashCollide].map(fn => [...crash(K, fn), ...crash(K1, fn), crash(K0, fn)[0], ...crash(O1, fn)]), d = new C.Car(K, { phys: 'cs' }); C.applyDamage(d, 0.1, d.m.len / 2, 0);
+    check('a knock (a race\'s car to car, the police run\'s) costs the KOLIBRI and every vehicle without a knockK of its own 1 / 3.5 of what it would with a knockK of 1; Core.applyDamage called directly as it was',
+      Math.abs(K.knockK - 1 / 3.5) < 1e-12 && R.every(([k, o, k1, o1, k0, a1, b0]) => k1 > 0.005 && Math.abs(k / k1 - 1 / 3.5) < 1e-9 && o === o1 && k0 === k && a1 > 0.005 && Math.abs(b0 / a1 - 1 / 3.5) < 1e-9) && Math.abs(d.dmg - 0.1) < 1e-12 && C.MODELS.filter(M => M.knockK).map(M => M.id).join() === 'kolibri',
+      R.map(([k, o, k1, o1], i) => `${i ? 'police' : 'race'}: kolibri ${k.toFixed(4)} (with a knockK of 1 ${k1.toFixed(4)}), the other ${o.toFixed(4)} / ${o1.toFixed(4)}`).join('; ') + `; applyDamage 0.1 -> ${d.dmg}`);
   }
   { // the wreck queue: the most battered zone's parts first; whatever is already off is not queued (a tail hit to 97 %: the rear's parts off at
     // once, then the wheel at the crushed rear corner, then the front's)
@@ -490,6 +507,27 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
     if (!L || L.finished || r.finishOrder.includes(L) || L.lap > 1) bad.push('retired before the line: ' + (L ? 'lap ' + L.lap + ', finished ' + L.finished : 'no set-up'));
   }
   check('a retired car drives off onto the run-off and stands there: from 15-25 m/s within 12 s, from standing across the road within 15 s; off the asphalt (or at the barrier), no hard knock once it stands, no lap or finish past the line; on Spa\'s Kemmel straight (no room on the right): over to the left, or put there by the marshals once', !bad.length, bad.length ? bad.join('; ') : rows.join('; '));
+}
+{ // a retired car brakes behind a slower car in its way (retireBlocked: the other's middle past its nose), not for one beside it: one
+  // alongside, or running into its flank as it turns for the edge, stopped it on the road before the field (Toskana, 28. 11. 2026: at a
+  // stand 4 m short of the edge for the car in its flank, hit from behind at 13 m/s and destroyed; docs/trki-realizem.md, »korak 3«)
+  const T = track('jezero'); Math.random = seeded(23);
+  const r = new C.Race(T, { numAI: 2, playerGrid: 3, laps: 3, playerModel: model('jelen'), assist: 2, seed: 23, difficulty: 1, damage: 2 });
+  r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(23000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
+  for (let i = 0; i < 3 / DT; i++) step();
+  const [X, Y] = r.cars.filter(c => !c.isPlayer), i0 = (P.q.i + Math.round(300 / T.ds)) % T.N, h0 = T.hd[i0];
+  // (300 m up the road from the field: f m ahead of that point along the road and lat m beside it, turned dh from the road, at v m/s)
+  const put = (c, f, lat, dh, v) => {
+    const h = h0 + dh; c.place(T.px[i0] + Math.cos(h0) * f - Math.sin(h0) * lat, T.pz[i0] + Math.sin(h0) * f + Math.cos(h0) * lat, h); if (T.hasElev) c.y = c.py = T.hy[i0];
+    c.q = T.query(c.x, c.z, i0, c.q); c.sPrev = c.q.s; c.vx = Math.cos(h) * v; c.vz = Math.sin(h) * v; c.vl = v;
+  };
+  put(X, 0, 0, 0, 15); r.retire(X);
+  // (the retired car on the middle of the road at 15 m/s, the other placed by it: the brake it takes in the next step)
+  const brk = (f, lat, dh, v) => { put(X, 0, 0, 0, 15); put(Y, f, lat, dh, v); step(); return X.inBrk; };
+  const flank = (X.m.wid + Y.m.wid * 0.5 + Y.m.len * Math.sin(Math.PI / 3)) * 0.5 + 0.1;   // (turned 60 deg into it: its nearest corner 0.1 m from the retired car's flank)
+  const alone = brk(60, 30, 0, 3), ahead = brk(12, 0, 0, 3), intoR = brk(0.6, flank, -Math.PI / 3, 2), intoL = brk(0.6, -flank, Math.PI / 3, 2), beside = brk(1, (X.m.wid + Y.m.wid) / 2 + 0.15, 0, 3);
+  check('a retired car brakes (0.8) behind a slower car in its way; one beside it does not stop it on the road (alongside 0.15 m off its flank, or turned 60 deg into its flank from either side: the brake as with no car near)',
+    alone > 0.1 && alone < 0.35 && ahead === 0.8 && intoR === alone && intoL === alone && beside === alone, `no car near ${alone}, a slower car 12 m ahead ${ahead}, one into its flank ${intoR} / ${intoL}, one alongside ${beside}`);
 }
 { // the marshals: a retired car that can not get off (here held where it is: locked) is put on its side's run-off after 8 s, clear of a
   // retired car standing there; the flags: a retired car is an incident (a yellow flag) for 30 s, by when it stands off the road, then not
