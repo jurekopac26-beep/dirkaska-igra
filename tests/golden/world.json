@@ -40,7 +40,7 @@
   "instances": 459,
   "props": 352,
   "crowd": 413,
-  "world": "151bb9",
+  "world": "9eb1d528",
   "propsHash": "fed9419e",
   "floor": "67c951b5/12544",
   "groups": {
@@ -63,7 +63,7 @@
    "pkSmoke:ShaderMaterial": "186acc3",
    "pkWaterTruck:MeshLambertMaterial": "6dcf2416",
    "pkSpray:ShaderMaterial": "63b596e6",
-   "rob:MeshLambertMaterial": "a43d12",
+   "rob:MeshLambertMaterial": "f9700f7d",
    "ao:MeshBasicMaterial": "9c8fe09f",
    "sceneThings:MeshLambertMaterial": "7ed2efb7",
    "people:MeshLambertMaterial": "14ba14b"
@@ -313,12 +313,12 @@
   }
  },
  "tianmen": {
-  "meshes": 940,
-  "verts": 887616,
+  "meshes": 953,
+  "verts": 927636,
   "instances": 12657,
   "props": 33,
   "crowd": 5,
-  "world": "ab3c8970",
+  "world": "41bb2956",
   "propsHash": "c514dbc8",
   "floor": "f747cc9e/10332",
   "groups": {
