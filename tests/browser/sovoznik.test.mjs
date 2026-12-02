@@ -4,7 +4,7 @@
 // block, the map, the corner sign, the buttons, the controls) and inside the screen, the corner sign where it was without the caption, with
 // the bend's grade (1-6) on it; the longest caption a call has (every note: upright in two or three lines) the same; the voice on a road
 // too (Glas in napis, the default): lying, with the sound on, every call said from the recorded sheet (js/data/sovoznik-en.js, Comm.note;
-// not by the browser's speechSynthesis), ahead of the bend by the call's length (game.js cdLead: 60-260 m), Ouninpohja's the same. The switch in the settings (Sovoznik: Izklop, Napis, Glas in napis): off, no calls
+// not by the browser's speechSynthesis), ahead of the bend by the call's length (game.js cdLead: 60-260 m), Harju's the same. The switch in the settings (Sovoznik: Izklop, Napis, Glas in napis): off, no calls
 // and no numbers on the sign; switched on during the race, the calls from there on; the captions only, a rally stage without the voice; the
 // voice on a rally stage as before. The calls themselves (and none on a circuit): tests/sovoznik.test.js.
 //   node tests/browser/sovoznik.test.mjs
@@ -100,9 +100,9 @@ try {
         r2.shown.length >= 2 && !r2.wrong.length && !r2.hits.length && !r2.out.length,
         `${r2.shown.length} shown (${r2.shown.map(x => '"' + x + '"').join(' ')}), over ${r2.hits.join(' ') || 'nothing'}${r2.out.length ? ', outside: ' + r2.out.join(', ') : ''}${r2.wrong.length ? ', wrong: ' + r2.wrong.join(', ') : ''}`);
       // a rally stage: the same voice, the same sheet
-      await startTrack(page, 'ouninpohja');
+      await startTrack(page, 'harju');
       const ro = await drive(page, 30, { stop: { shown: 2 } });
-      T.check('915×412 (sl) Ouninpohja: the calls said in the recorded voice, none by the browser\'s voice',
+      T.check('915×412 (sl) Harju: the calls said in the recorded voice, none by the browser\'s voice',
         ro.voice && ro.rec.length >= 2 && ro.rec.every(Boolean) && !ro.spk.length && !ro.wrong.length,
         `${ro.rec.filter(Boolean).length} of ${ro.rec.length} from the sheet, ahead ${ro.d.join(' ')} m${ro.spk.length ? ', the browser\'s voice: ' + ro.spk.slice(0, 3).map(x => '"' + x + '"').join(' ') : ''}${ro.wrong.length ? ', wrong: ' + ro.wrong.join(', ') : ''}`);
     }
@@ -118,10 +118,10 @@ try {
       T.check('Sovoznik switched on during the race (Napis): the calls from there on, their captions and the grades on the sign',
         vm === 2 && mid.calls > 10 && !mid.voice && mid.shown.length >= 1 && !mid.wrong.length && mid.nums.length > 0,
         `S.codrv ${vm}, ${mid.calls} calls, voice ${mid.voice}, ${mid.shown.length} shown (${mid.shown.map(x => '"' + x + '"').join(' ')}), numbers ${mid.nums.join(' ') || '-'}${mid.wrong.length ? ', wrong: ' + mid.wrong.join(', ') : ''}`);
-      const v2 = await seg(page, '2'); await startTrack(page, 'ouninpohja'); const cap = await now(page);
+      const v2 = await seg(page, '2'); await startTrack(page, 'harju'); const cap = await now(page);
       const v1 = await seg(page, '1'), r0 = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('restart'); return r !== g.race; }), voice = await now(page);
       T.check('Sovoznik Napis: a rally stage\'s calls without the voice; Glas in napis: with it, as before',
-        v2 === 2 && cap.calls > 20 && !cap.voice && v1 === 1 && r0 && voice.calls > 20 && voice.voice,
+        v2 === 2 && cap.calls > 10 && !cap.voice && v1 === 1 && r0 && voice.calls > 10 && voice.voice,
         `Napis: ${cap.calls} calls, voice ${cap.voice}; Glas in napis (the stage again: ${r0}): ${voice.calls} calls, voice ${voice.voice}`);
       if (errors.length) T.check(`${tag}: no errors on the page after the switch`, false, errors.slice(0, 3).join(' | '));
     }

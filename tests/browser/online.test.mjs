@@ -52,15 +52,15 @@ try {
   T.check('room: the host has a 4-character code, the friend joins with it (typed in small letters)', /^[A-Z2-9]{4}$/.test(code), code);
   T.check('room: both phones list both players with their cars', /Ana \(ti\) · KAZE RS/.test(rA.players) && /Bor · PICO TURBO/.test(rA.players) && /Bor \(ti\) · PICO TURBO/.test(rB.players) && /Ana · KAZE RS/.test(rB.players), `host: ${rA.players} | friend: ${rB.players}`);
   T.check('room: only the host can start', rA.go && !rB.go, `host ${rA.go}, friend ${rB.go}`);
-  await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '1'; l.dispatchEvent(new Event('change')); });
-  const pick = await until(B.page, () => { const n = window.__game.net; return n.track === 'jezero' && n.laps === 1 ? { track: n.track, laps: n.laps, shown: document.getElementById('on-track').value } : null; });
-  T.check("room: the host's track and laps reach the friend", pick.shown === 'jezero', JSON.stringify(pick));
+  await A.page.evaluate(() => { const t = document.getElementById('on-track'); t.value = 'krasnahorka'; t.dispatchEvent(new Event('change')); const l = document.getElementById('on-laps'); l.value = '1'; l.dispatchEvent(new Event('change')); });
+  const pick = await until(B.page, () => { const n = window.__game.net; return n.track === 'krasnahorka' && n.laps === 1 ? { track: n.track, laps: n.laps, shown: document.getElementById('on-track').value } : null; });
+  T.check("room: the host's track and laps reach the friend", pick.shown === 'krasnahorka', JSON.stringify(pick));
 
   // 3. the clocks: the friend's clock between two readings of the host's
   const a1 = await A.page.evaluate(() => window.__game.now()), b = await B.page.evaluate(() => window.__game.now()), a2 = await A.page.evaluate(() => window.__game.now());
   T.check("clocks: the friend's clock matches the host's", b >= a1 - 30 && b <= a2 + 30, `host ${a1.toFixed(0)}..${a2.toFixed(0)}, friend ${b.toFixed(0)}`);
 
-  // 4. the race (1 lap of Jezero Ring, both on autopilot, in real time)
+  // 4. the race (1 lap of Krásna Hôrka, both on autopilot, in real time)
   for (const p of [A.page, B.page]) await p.evaluate(() => { window.__game.autoDrive = true; });
   // (the start's frames: the shared clock's first reading in every drawn frame, the one the lights go by (updatePhase); only read, the
   // readings the same)
@@ -160,11 +160,11 @@ try {
   T.check('the pursuit: the patrol 8 m behind for 5 s: the host caught (Ulovljen!, pulled over, its finish 100000 s less the time), the friend\'s chase over (Ujel si 1 od 1); on both the patrol first, then the caught',
     caught[0].title === 'Ulovljen!' && caught[0].out && caught[0].mine > 99000 && caught[1].title === 'Ujel si 1 od 1' && caught.every(x => x.rows.length === 2 && /Bor/.test(x.rows[0]) && /Ujel 1 od 1/.test(x.rows[0]) && /Ana/.test(x.rows[1]) && /Ulovljen po/.test(x.rows[1])),
     caught.map(x => `${x.title}: ${x.rows.join(' / ')}`).join(' | '));
-  // 6b. back to the room (by turn the host's patrol next: Po vrsti (Ana)), the race again (Dirka), Jezero; the friend leaves in the middle
+  // 6b. back to the room (by turn the host's patrol next: Po vrsti (Ana)), the race again (Dirka), Krásna Hôrka; the friend leaves in the middle
   await A.page.evaluate(() => window.__game.onAction('net-room')); await B.page.evaluate(() => window.__game.onAction('net-room'));
   await until(A.page, () => !document.getElementById('on-go').disabled || null, null, 20000);
   const turn = await A.page.evaluate(() => { const s = document.getElementById('zb-bgsel'), first = s ? s.options[0].textContent : ''; document.querySelector('#zb-mode [data-zbm=""]').click();
-    const t = document.getElementById('on-track'); t.value = 'jezero'; t.dispatchEvent(new Event('change')); return { first, off: document.getElementById('zb-bgpol').classList.contains('off'), sel: !!document.querySelector('#zb-mode [data-zbm=""].sel') }; });
+    const t = document.getElementById('on-track'); t.value = 'krasnahorka'; t.dispatchEvent(new Event('change')); return { first, off: document.getElementById('zb-bgpol').classList.contains('off'), sel: !!document.querySelector('#zb-mode [data-zbm=""].sel') }; });
   T.check('room again: by turn the host next (Po vrsti (Ana)); back to Dirka, the patrol\'s choice hidden', turn.first === 'Po vrsti (Ana)' && turn.off && turn.sel, JSON.stringify(turn));
   for (const p of [A.page, B.page]) await p.evaluate(() => { window.__game.autoDrive = true; });
   await A.page.evaluate(() => window.__game.onAction('net-go'));
@@ -196,7 +196,7 @@ try {
   T.check('quick match: a third one taps and comes into the same room (up to 22); everyone sees the three, the host can start now', rE.role === 'guest' && rE.host === 'Cene' && /V sobi vas je 3 od 22/.test(room3.status) && /V sobi vas je 3 od 22/.test(d3) &&
     ['Cene', 'Dana', 'Eva'].every(n => room3.players.includes(n)) && room3.go && !room3.locked, `${JSON.stringify(rE)} | host: ${JSON.stringify(room3)} | Dana: ${d3}`);
   // the host starts before the room is full: the race is for the three; the next one to tap waits in a new room
-  for (const x of [C, D, E]) await x.page.evaluate(() => { window.__game.autoDrive = true; const t = document.getElementById('on-track'); if (t.value !== 'jezero' && window.__game.net.role === 'host') { t.value = 'jezero'; t.dispatchEvent(new Event('change')); } });
+  for (const x of [C, D, E]) await x.page.evaluate(() => { window.__game.autoDrive = true; const t = document.getElementById('on-track'); if (t.value !== 'krasnahorka' && window.__game.net.role === 'host') { t.value = 'krasnahorka'; t.dispatchEvent(new Event('change')); } });
   await C.page.evaluate(() => window.__game.onAction('net-go'));
   const lockC = await C.page.evaluate(() => { const g = window.__game.net; return { locked: g.locked, grid: g.setup ? g.setup.grid : g.race ? g.race.grid : null }; });
   await tap(F);
