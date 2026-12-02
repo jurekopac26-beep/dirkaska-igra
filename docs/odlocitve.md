@@ -66,6 +66,9 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Aguascalientes, Mehika (oval):** izjema od izletne cone, odločitev uporabnika v seji proge (PR #687, 14. 11. 2026): »ta proga je posebna zato ni potrebne izletne cone, naredi ograje točno tam kot so na slikah«. Zid tik ob asfaltu in tribune blizu, kot na fotografijah; padca s proge ni.
 - **Padec čez rob samo na Killarju:** odločitev uporabnika 10. 11. 2026 ob ~11.05 prek Mateja, dobesedno: »Padec cez rob naj bo zaenkrat mozen samo na progi killar, da prvo tuki uredimo da bo bilo dobro. drugod naj zaenkrat ostane ograja ki prepreci padec cez rob«. Padec in prevrnitev v prepad na Killarju (#494) ureja tema Trki (#608).
 
+## Dolžina nove proge: izjeme od 1–5 km
+- **El Castaño, Venezuela (7,9 km) in Meteora, Grčija (5,9 km)**: izjema od pravila 1–5 km, odločitev uporabnika 2. 12. 2026 ob 17.00 (Matej (jure.kopac26), #1161, komentar 7351948804, točka 2: »#1241 El Castaño (7,9 km) in Meteora (5,9 km): izjema od 1–5 km, zapiši jo v `docs/` in združi.«). Velja samo za ti progi (zbirna #1241); za druge nove proge ostane 1–5 km.
+
 ## Mejniki do izida
 - Odločitev uporabnika 9. 11. 2026 ob 11.36, tabla, komentar 6737933880; spremembe z odločitvami 9. 11. 2026 ob ~18.30: »naj bo cilj 70 prog in 50 avtov« (prej 50 prog), vseh 70 pravih prog na `main` do 23. 12. 2026 (prej 50 do 1. 12.), »zamrznitev naj bo prestavljena na 23.12.2026« (prej od 15. 12.). Od 23. 12. brez novih funkcij. Veljajo za načrte vseh računov.
 
@@ -228,7 +231,7 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Ime »Kraj, Država« (država v slovenščini; kraj = zemljepisno ime, ne dirkališče, prireditev ali podjetje): `js/tracks/<id>.js`, `js/lang.js`, `README.md`, `docs/proge/`, `docs/igra.md`.
 - **Zamrznjene** do izbrisa pred izidom (23. 12. 2026) oz. izbire: testne (`test: true`) in na odločanju (`pending: true`); nobena seja jih ne spreminja (varovalo `tests/testne-proge.test.js`; `--dovoli` samo ob izrecni prošnji uporabnika). Urejaj samo prave proge. Delovati morata Jezero (privzeta proga, avtošola, testi) in Toskana. Testi čez vse proge testne preskočijo; za slike pred/po vzemi Spa, Belgija.
 - Iz države samo **ena** nova proga, preveri `docs/proge-po-drzavah.md` (tudi v odprtih PR); dve ali več brez izbire = na odločanju. Sever (Norveška, Švedska, Danska, Finska): zima; finska je Koli.
-- Nova proga: 1–5 km, ovinkasta, zanimivosti do 60 m ob cesti, seznam potrdi uporabnik; **izletna cona**: ograja, zid, hiše ali prepad do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjema mestne proge in 4 proge s prepadom, 13. 11.: Kali Gandaki, Musandam, Limalimo, Darvaz, z ograjo na strani prepada). Padec čez rob samo na Killarju.
+- Nova proga: 1–5 km (izjemi 2. 12. 2026: El Castaño 7,9 km, Meteora 5,9 km; »Dolžina nove proge: izjeme od 1–5 km«), ovinkasta, zanimivosti do 60 m ob cesti, seznam potrdi uporabnik; **izletna cona**: ograja, zid, hiše ali prepad do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjema mestne proge in 4 proge s prepadom, 13. 11.: Kali Gandaki, Musandam, Limalimo, Darvaz, z ograjo na strani prepada). Padec čez rob samo na Killarju.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`): PR verige gre na `main` brez vprašanja, ko so testi zeleni; uporabnik ustavi z »stop«. OSM prek `api.openstreetmap.org/api/0.6/map?bbox=…`.
 - Cilj 1.0: **70 pravih prog**, **50 avtov**; vseh 70 na `main` do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
 
