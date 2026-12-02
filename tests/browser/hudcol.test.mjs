@@ -38,7 +38,7 @@ const PIT = { sl: { msg: 'MEHKE GUME · POPRAVLJENO · POLNO', toast: TOAST, rad
 const KINDS = [[['ZADNJI KROG!'], 'flag'], [['POPRAVILO {0} %', 45], 'wrench'], [['START!'], 'go'], [['PREDRTA GUMA!'], 'warn'], [['ZAVORE SE PREGREVAJO'], 'warn'], [['MOTOR SE PREGREVA'], 'warn'],
   [['DVOBOJ V PROMETU!'], 'vs'], [['NOV REKORD!'], 'star'], [['BOKSI · AVTOPILOT'], 'pit']];
 // the longest big messages of the game (the safety car's restart, the walkers run over, the police's mission), in both languages
-const LONG = ['NE PREHITEVAJ DO CILJNE ČRTE', 'NO OVERTAKING UNTIL THE LINE', 'POVOZIL SI PEŠCA! +5 s', 'YOU RAN OVER SOMEONE ON FOOT! +5 s', 'TEKMEC JE POVOZIL KOLESARJA +5 s', 'YOUR RIVAL RAN OVER SOMEONE ON FOOT +5 s',
+const LONG = ['NE PREHITEVAJ DO CILJNE ČRTE', 'NO OVERTAKING UNTIL THE LINE', 'POVOZIL SI PEŠCA! +5 s', 'YOU RAN OVER SOMEONE ON FOOT! +5 s', 'YOUR RIVAL RAN OVER SOMEONE ON FOOT +5 s',
   'MISIJA OPRAVLJENA!', 'MISSION ACCOMPLISHED!', 'CHAMPIONSHIP · RACE 3/8', PIT.sl.msg, PIT.en.msg];
 
 // the column's texts: without the tower (upright the first in it, right under the map)
