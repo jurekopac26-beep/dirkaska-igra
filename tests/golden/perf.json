@@ -149,8 +149,8 @@
  "kildare": {
   "calls": 227,
   "maxCalls": 262,
-  "kverts": 536,
-  "maxKverts": 625,
+  "kverts": 508,
+  "maxKverts": 596,
   "jsMs": 1.63
  },
  "sacalobra": {
