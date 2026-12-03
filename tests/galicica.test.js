@@ -1,6 +1,6 @@
 // Galičica: an open road with four ways to drive it on one card, as Tatev and Mã Pí Lèng (def.modes: the race, the time trial, the duel in
 // the traffic and the run from the police). The road: the real line of the R2332 over the Galičica ridge (North Macedonia), between Lakes
-// Ohrid and Prespa, at full scale and about 4.9 km: from the spring Korita (~1343 m) up the beech slope and its two hairpins to the
+// Ohrid and Prespa, at full scale and about 6.6 km: from the beech forest low on the Ohrid slope (~1245 m) past the spring Korita and up three hairpins to the
 // viewpoint Baba below the pass (~1600 m). Its data as tools/kratke/build.py wrote it and the short roads' world (js/world-kratke.js)
 // reads it: the terrain's rows, the land cover's run-length code, the information board at the viewpoint, the far view's grid with both
 // lakes. A whole race (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the
@@ -22,30 +22,30 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const sOf = (p) => { const q = T.query(p[0], p[1], -1, {}); return { s: q.s - T.startS, d: q.d }; };
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
-// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, 1-5 km (the rule); its name as the rules want it;
+// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, 5-10 km (the user's rule of 3. 12. 2026 for the new tracks); its name as the rules want it;
 // no fall off the edge (the rule: only Killarney)
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 2 checkpoints, named "Kraj, Država", not test, not pending',
   def.open && !def.test && !def.pending && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 2 && def.name === 'Galičica, Severna Makedonija' && def.en.name === 'Galičica, North Macedonia',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
 let top = -1e9, low = 1e9;
 for (let i = T.startIdx; i <= T.finishIdx; i++) { const a = T.altAt(T.hy[i]); low = Math.min(low, a); top = Math.max(top, a); }
-check('track: from the spring Korita (~1343 m) up to the viewpoint Baba (~1600 m, the highest point), 4.8-5.0 km',
-  Math.abs(def.alt[0] - 1343) < 4 && Math.abs(def.alt[1] - 1600) < 4 && Math.abs(top - 1600) < 6 && Math.abs(low - 1343) < 6 &&
-  T.raceLen > 4800 && T.raceLen < 5000 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
+check('track: from the beech forest above Ohrid (~1245 m) up to the viewpoint Baba (~1600 m, the highest point), 6.5-6.7 km (5-10 km)',
+  Math.abs(def.alt[0] - 1245) < 4 && Math.abs(def.alt[1] - 1600) < 4 && Math.abs(top - 1600) < 6 && Math.abs(low - 1245) < 6 &&
+  T.raceLen > 6500 && T.raceLen < 6700 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
   `${Math.round(T.raceLen)} m, the road ${Math.round(low)}-${Math.round(top)} m`);
 check('track: no fall off the edge anywhere (no def.drops: only Killarney has one)', !def.drops && T.dropAt == null, `drops ${JSON.stringify(def.drops)}, dropAt ${T.dropAt}`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('galicica'));
-check('track: the run-up for the grid behind the start (~150 m) and the room for the cars past the finish (~250 m), on the same road',
+check('track: the run-up for the grid behind the start (~380 m) and the room for the cars past the finish (~250 m), on the same road',
   T.startS > 130 && T.len - T.finishS > 230, `${Math.round(T.startS)} m before the line, ${Math.round(T.len - T.finishS)} m past the finish`);
 
-// 2. the bends (def.curves): the two hairpins, in order, each a real bend the way its sign says (135 degrees and more), each sign's
+// 2. the bends (def.curves): the three hairpins, in order, each a real bend the way its sign says (135 degrees and more), each sign's
 // altitude the road's own; the names on the HUD in order, each height the road's
 {
   const turnAt = (c, h) => { const a = T.idx(c - h), b = T.idx(c + h); let s = 0; for (let i = a; i < b; i++) s += wrap(T.hd[i + 1] - T.hd[i]); return s; };
   const cv = def.curves || [], turn = cv.map(([d, , dir]) => { let best = 0; for (let c = d - 40; c <= d + 40; c += 4) for (const h of [20, 30, 40, 50, 60]) best = Math.max(best, turnAt(T.startS + c, h) * dir); return best * dir; });
   const order = cv.every((c, k) => !k || c[0] > cv[k - 1][0] + 50), bends = turn.filter((a, k) => Math.abs(a) > 2.35 && Math.sign(a) === cv[k][2]).length, own = cv.every((c) => Math.abs(c[1] - altD(c[0])) < 3);
-  check('bends: the two hairpins, in order, 135 degrees and more the way their signs say, each sign\'s altitude the road\'s',
-    cv.length === 2 && order && bends === 2 && own, `${cv.length} bends, ${bends} hairpins: ${turn.map(a => Math.round(a * 57.3)).join(' ')}`);
+  check('bends: the three hairpins, in order, 135 degrees and more the way their signs say, each sign\'s altitude the road\'s',
+    cv.length === 3 && order && bends === 3 && own, `${cv.length} bends, ${bends} hairpins: ${turn.map(a => Math.round(a * 57.3)).join(' ')}`);
   const num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
   const nm = T.names.map(q => q.n), signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 3);
   const baba = T.names.find(q => q.n === 'Razgledišče Baba');
@@ -67,7 +67,7 @@ check('track: the run-up for the grid behind the start (~150 m) and the room for
     `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, trees ${cnt[1]}, shrubs ${cnt[2]}, built ${cnt[3]}, bare ${cnt[4]}, fields ${cnt[6]})`);
   const b = (def.boards || []).map(sOf);
   check('data: the information board at the viewpoint Baba, within 60 m of the road, on the race\'s stretch; no buildings by the road',
-    b.length === 1 && b.every(m => Math.abs(m.d) < 60 && m.s > 4600 && m.s < T.raceLen) && !(def.marks || []).length,
+    b.length === 1 && b.every(m => Math.abs(m.d) < 60 && m.s > 6300 && m.s < T.raceLen) && !(def.marks || []).length,
     b.map(m => `board ${Math.round(m.s)} m/${m.d.toFixed(1)}`).join(', '));
   const F = def.farDem, nf = F.nx * F.nz;
   check('data: the far view (~24 km round on a 300 m grid, heights 2 bytes a node; the lakes Ohrid and Prespa)',
@@ -151,8 +151,8 @@ check('track: the run-up for the grid behind the start (~150 m) and the room for
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n)), still = en.filter(e => /[čšž]|Serpentina|Izvir|Razgledišče/.test(e));
-  check('names: the HUD\'s places in English (Korita Spring, Hairpin 1 · 1,377 m, Baba Viewpoint), none left in Slovenian, the escape\'s goal',
-    en.includes('Korita Spring') && en.includes('Hairpin 1 · 1,377 m') && en.includes('Baba Viewpoint') && !still.length && ctx.Lang.place(def.escTo) === 'To the Pass', en.join(' | '));
+  check('names: the HUD\'s places in English (Korita Spring, Hairpin 2 · 1,377 m, Baba Viewpoint), none left in Slovenian, the escape\'s goal',
+    en.includes('Korita Spring') && en.includes('Hairpin 2 · 1,377 m') && en.includes('Baba Viewpoint') && !still.length && ctx.Lang.place(def.escTo) === 'To the Pass', en.join(' | '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

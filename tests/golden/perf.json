@@ -613,10 +613,10 @@
   "jsMs": 1
  },
  "galicica": {
-  "calls": 143,
-  "maxCalls": 179,
-  "kverts": 411,
-  "maxKverts": 596,
-  "jsMs": 0.9
+  "calls": 134,
+  "maxCalls": 158,
+  "kverts": 395,
+  "maxKverts": 580,
+  "jsMs": 1.03
  }
 }

@@ -4,14 +4,14 @@
 
 **Na potrditvi**: odsek je izbrala seja P33 (odločitev #1162, 3. 12. 2026: ena nova proga iz Evrope, iz države brez proge); seznam zanimivosti potrdi uporabnik v pull requestu.
 
-Cesta R2332 v narodnem parku Galičica, na grebenu med Ohridskim in Prespanskim jezerom, v pravem merilu, ~4,9 km: od izvira Korita (1343 m) skozi bukov gozd in čez dve serpentini (1377 m, 1483 m) navzgor po travnatih apnenčastih pašnikih do razgledišča Baba pod prelazom (1600 m, najvišja točka). Vzpon +257 m, največji naklon 12,4 %.
+Cesta R2332 v narodnem parku Galičica, na grebenu med Ohridskim in Prespanskim jezerom, v pravem merilu, ~6,6 km (dolžina nove proge 5–10 km po zahtevi uporabnika 3. 12. 2026): od bukovega gozda nizko na ohridskem pobočju (1245 m) skozi prvo serpentino (1260 m) mimo izvira Korita, čez drugo in tretjo serpentino (1377 m, 1483 m) navzgor po travnatih apnenčastih pašnikih do razgledišča Baba pod prelazom (1600 m, najvišja točka). Vzpon +355 m, največji naklon 12,6 %.
 
 - **Dirka**: tekmeci, leteči start kot na vseh odprtih cestah, ena vožnja do cilja; po cilju vsak avto zapelje na svoje mesto ob cesti (za ciljem je ~250 m ceste); največ 60 tekmecev.
-- **Kronometer**: dve kontrolni točki, medalje (zlata 2:11, srebrna 2:18, bronasta 2:28, v dežju 2:38 / 2:46 / 2:59; zlato je čas relijskega avta na avtopilotu × 1,01).
+- **Kronometer**: dve kontrolni točki, medalje (zlata 2:54, srebrna 3:03, bronasta 3:17, v dežju 3:29 / 3:40 / 3:56; zlato je čas relijskega avta na avtopilotu × 1,01).
 - **Promet**: dvoboj po odprti cesti: največ avtomobilov, nekaj kombijev, avtobusov in tovornjakov, motoristi in kolesarji; v obe smeri.
 - **Policija**: beg pred policijo (napis ПОЛИЦИЈА), v rezultatih pobega piše »Do prelaza v …«.
-- **Imena v HUD** (po vrsti): Izvir Korita, Serpentina 1 · 1.377 m, Serpentina 2 · 1.483 m, Razgledišče Baba. V angleščini prek `js/lang.js`.
-- **Zanimivosti do 60 m** (iz OpenStreetMap; d = metri od starta): izvir Korita s pitno vodo (d ≈ 259, 39 m od ceste), izletniški prostor z nadstreškom in igriščem (≈ 385, ~56 m), vzletišče jadralnih padalcev (≈ 4772, 39 m), parkirišče (≈ 4817, ob cesti), razgledišče Baba z informacijsko tablo (≈ 4828, 17 m), gola skala (≈ 4839, 26 m). Stavb in zidov do 60 m ni.
+- **Imena v HUD** (po vrsti): Serpentina 1 · 1.260 m, Izvir Korita, Serpentina 2 · 1.377 m, Serpentina 3 · 1.483 m, Razgledišče Baba. V angleščini prek `js/lang.js`.
+- **Zanimivosti do 60 m** (iz OpenStreetMap; d = metri od starta): izvir Korita s pitno vodo (d ≈ 1947, 39 m od ceste), izletniški prostor z nadstreškom in igriščem (≈ 2073, ~56 m), vzletišče jadralnih padalcev (≈ 6463, 39 m), parkirišče (≈ 6507, ob cesti), razgledišče Baba z informacijsko tablo (≈ 6519, 17 m), gola skala (≈ 6529, 26 m). Na spodnjem odseku (d 0–1900) samo bukov gozd in gozdne poti. Stavb in zidov do 60 m ni.
 
 Okolica (skupni graditelj kratkih prog `buildKratke` v `js/world-kratke.js`, slog `KR.galicica`):
 
@@ -22,6 +22,6 @@ Okolica (skupni graditelj kratkih prog `buildKratke` v `js/world-kratke.js`, slo
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View.
 - **Približki**: drevesa in skale so razporejeni po rabi tal in naklonu, ne po resničnih legah; izvir in vzletišče nimata svojih modelov (samo ime v HUD oziroma tabla).
 
-Meni: slika proge (`assets/tracks/galicica.webp`, `galicica-rain.webp`) in video zavoja pri Serpentini 2 (`assets/maps/corner-galicica.webm`, `tools/menu-corners.json`).
+Meni: slika proge (`assets/tracks/galicica.webp`, `galicica-rain.webp`) in video zavoja pri Serpentini 3 (`assets/maps/corner-galicica.webm`, `tools/menu-corners.json`).
 
 Podatke proge pripravita `tools/proga-podatki.py` (nastavitve v `tools/galicica/config.json`) in `tools/kratke/build.py` (`python3 -I tools/kratke/build.py galicica --osm <surovi OSM>`). Vire glej v `README.md` pod »Zasluge«. Test: `node tests/galicica.test.js`.
