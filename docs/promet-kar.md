@@ -27,7 +27,7 @@ Države (`PROMET_SETS.kar`): Mexico, Panama, Costa Rica, El Salvador, Jamaica, S
 | 9 | mravljincar | MRAVLJINČAR | škatlast enoprostorec, 7 sedežev | 4,7 m | srebrna | JM: rabljeni japonski uvoz (ponudba izvoznikov rabljenih vozil); LC: zasebni taksiji |
 | 10 | tinamu | TINAMU | srednji SUV s 3 vrstami sedežev | 4,8 m | kovinsko modra | MX AMDA: »usos múltiples« 40,6 %; PA INEC 2023: SUV polovica novih |
 | 11 | manakin | MANAKIN | mikro mestni avto | 3,6 m | rumena | MX: mestni razred med prvimi 10 (AMDA 2024) |
-| 12 | (prosto) | — | lahek tovornjak s stranicami (kesonom) | 5,5 m | modra | SV VMT 2024: lahki tovornjaki 3 %; MX AMDA: »camiones ligeros« 16,7 % skupaj s poltovornjaki |
+| 12 | kajman | KAJMAN | lahek tovornjak s stranicami (kesonom) | 5,5 m | modra | SV VMT 2024: lahki tovornjaki 3 %; MX AMDA: »camiones ligeros« 16,7 % skupaj s poltovornjaki |
 
 Viri (države):
 - **Mehika**: AMDA/INEGI (RAIAVL), prodaja 2024 po modelih (bestsellingcarsblog, focus2move); GTAI 2024 (SUV 40,2 %); park ~58 mio. (Statista 2023).
@@ -37,9 +37,9 @@ Viri (države):
 - **Jamajka**: pretežno rabljeni japonski uvoz: kompaktne limuzine, karavani, škatlasti enoprostorci (ponudba japonskih izvoznikov rabljenih vozil).
 - **Sveta Lucija**: 95.518 vozil (St Lucia Times, junij 2024); PAHO 2013: 52.832 avtov in lahkih vozil, 2.523 avtobusov (kombiji).
 
-Vrstni red: po deležu v parku in prodaji vseh šestih držav skupaj (Mehika prevladuje po številu). Ime 12 še prosto. Oblike so izmišljene,
+Vrstni red: po deležu v parku in prodaji vseh šestih držav skupaj (Mehika prevladuje po številu). Oblike so izmišljene,
 mere po razredu. `ord` 110 + # za 1–5, 7, 8; za ostale (116 MARAL, 121 MUNGO, 122 BIVOL in VEVERICA so zasedeni na drugih vejah
-`promet/regija-*`) prosti: 6 LAMANTIN 128, 9 MRAVLJINČAR 119, 10 TINAMU 120, 11 MANAKIN 129, 12 130.
+`promet/regija-*`) prosti: 6 LAMANTIN 128, 9 MRAVLJINČAR 119, 10 TINAMU 120, 11 MANAKIN 129, 12 KAJMAN 130.
 
 ## Stanje
 
@@ -52,6 +52,8 @@ mere po razredu. `ord` 110 + # za 1–5, 7, 8; za ostale (116 MARAL, 121 MUNGO, 
   luči, tri vrste sedežev, prestavna ročica na armaturi; 1294 / 1234), 10 TINAMU (iz KOATIJA, raztegnjen na 4,8 m: oglata žarometa
   s svetlim trakom čez visoko masko z dvema letvama, steber D v barvi karoserije, velika zadnja stranska okna, pokončne zadnje luči,
   nizka strešna plavut, tri vrste sedežev; 1365 / 1390), 11 MANAKIN (iz AGUTIJA, skrajšan na 3,6 m: višja streha, velika pokončna
-  žarometa ob robu pokrova, ozka reža maske, brez meglenk, pokončne zadnje luči ob robu strmih petih vrat, siv spodnji rob odbijačev; 1312 / 1390).
-- Ostane: 12.
-- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (9), zadeto vozilo razbito, brez napak.
+  žarometa ob robu pokrova, ozka reža maske, brez meglenk, pokončne zadnje luči ob robu strmih petih vrat, siv spodnji rob odbijačev; 1312 / 1390), 12 KAJMAN (iz PEKARIJA, raztegnjen na 5,5 m: višja kabina, ploščad nad
+  kolesi s tremi stranicami, ki se spustijo (način iz NOSANA z veje `promet/regija-jaz`), mreža za kabino, okrogla žarometa na sivi plošči,
+  pod ploščadjo šasija; 1384 / 1114).
+- Vseh 12 narejenih (KOATI, PEKARI in KVEZAL nad 1400: meja čaka odločitev).
+- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (10), zadeto vozilo razbito, brez napak.
