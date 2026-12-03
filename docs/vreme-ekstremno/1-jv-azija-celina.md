@@ -107,5 +107,5 @@ Za Sepang in Buriram: zime v meniju ni, namesto nje ekstremno vreme. Za Mã Pí 
 
 ## Odprto (za stran Odločitve)
 1. Mã Pí Lèng: »zima = mrzli val z ivjem in meglo« namesto splošnega snega — da ali ne?
-2. Sepang: ime pojava v igri (»sumatrski nalet«) je zemljepisno ime pojava, ni blagovna znamka — v redu?
+2. Sepang: ime pojava v igri »sumatrski nalet« je **potrjeno** (2. 12., predaja na #1163): zemljepisno ime pojava, ni blagovna znamka.
 3. Številke z oznako *(preveri)* potrdi seja z dostopom do strani (Wikipedija, JMA, TMD).

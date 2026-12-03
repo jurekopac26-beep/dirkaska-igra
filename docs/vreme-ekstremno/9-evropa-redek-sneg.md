@@ -52,7 +52,7 @@ Viri: Met Éireann, Casement 1991–2020 <https://www.met.ie/cms/assets/uploads/
 
 ## Sa Calobra, Mallorca, Španija (cesta od prelaza ~680 m do morja)
 
-**Sneg.** AEMET, Palma letališče (1981–2010): 0,1 dni snega v januarju in februarju, drugače 0 → ob morju snega ni. Mesečni pregledi AEMET za Mallorco: normalno ~1 dan snega v decembru, ~2 v januarju (za ves otok, večinoma nad 800–1100 m); januarja 2023 izjemno 10 dni, sneg do ~200 m. Ob sneženju na 500–800 m Ma-10 med razgledno točko Ses Barques in odcepom za Sa Calobra zaprejo ali so potrebne verige; spodnji del ceste je skoraj vedno brez snega. Snežna odeja na cesti do morja: manj kot 1 dan na leto → **zima ven**. **Odprto vprašanje za Mateja**: sneg samo na vrhu (prvi ~1–2 km) kot redka različica?
+**Sneg.** AEMET, Palma letališče (1981–2010): 0,1 dni snega v januarju in februarju, drugače 0 → ob morju snega ni. Mesečni pregledi AEMET za Mallorco: normalno ~1 dan snega v decembru, ~2 v januarju (za ves otok, večinoma nad 800–1100 m); januarja 2023 izjemno 10 dni, sneg do ~200 m. Ob sneženju na 500–800 m Ma-10 med razgledno točko Ses Barques in odcepom za Sa Calobra zaprejo ali so potrebne verige; spodnji del ceste je skoraj vedno brez snega. Snežna odeja na cesti do morja: manj kot 1 dan na leto → **zima ven**. **Odprto vprašanje za Mateja**: sneg samo na vrhu (prvi ~1–2 km) kot redka različica? Proga v igri teče od 679 m do 337 m (`js/tracks/sacalobra.js`), ne do morja; zgornja polovica je v pasu zapor.
 
 **1. Jesenska nevihta z nalivom (»gota freda«, DANA)** (september–november; več opozoril na leto, izjemni dogodki redko).
 - Padavine: opozorila AEMET 25–90 l/m² v eni uri; oktobra 2018 na vzhodu otoka 232 l/m² v ~2 h; toča.
@@ -85,6 +85,8 @@ Viri: AEMET, normale Palma B278 <https://www.aemet.es/es/serviciosclimaticos/dat
 Viri: Regione Toscana, CFR, poročilo 9.–10. 9. 2017 <https://www.cfr.toscana.it/supports/download/eventi/report_evento_9-10_settembre_2017.pdf>; LaMMA, podnebje Pise 1991–2020 <https://www.lamma.toscana.it/clima-e-energia/climatologia/clima-pisa>; Comune di Livorno, študija vetra (opazovalnica, 1961–2000) <https://www.comune.livorno.it/sites/default/files/index/comune_editore/2007_04_5_10_11_51.pdf>; Wikipedija, Clima della Toscana <https://it.wikipedia.org/wiki/Clima_della_Toscana> (CC BY-SA 4.0). Licence Regione Toscana, LaMMA in občine: **preveri** (javni dokumenti, licenca ni navedena v izvlečku). Veter 2024 iz novic (samo potrditev).
 
 ## Za Mateja (stran Odločitve)
+
+Možnosti za vprašanji 1 in 2 so v `pregled.md`, »Odprto za stran Odločitve«.
 
 1. Prag za zimo: ~2 dni snežne odeje na leto? (Kildare 3,4 → ostane.)
 2. Sa Calobra: zima ven ali sneg samo na vrhu kot redka različica?
