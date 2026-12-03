@@ -6,8 +6,9 @@
 // 95. percentil, delež sličic nad 33 ms (in nad 50 ms) in verjeten vzrok: »JS« (fizika + AI), »risanje« (priprava risanja na CPU: Render.frame),
 // »nalaganje« (nova senčila, teksture ali geometrije v najdaljših sličicah) ali »GC« (dolg MajorGC). Klici risanja in oglišča samo kot
 // kazalnik (meje: perf.test.mjs); čakanje na GPU (programski WebGL, ne upočasnjen) le okvirno, ni v času sličice. Igre ne spreminja.
-// Ne v CI: krog vseh prog traja ~2 h; --vzorec=20 izbere 20 prog enakomerno po seznamu.
-//   node tools/telefon-zatikanje.mjs [--proge=spa,pembrey | --vzorec=20] [--sek=30] [--cpu=4] [--izhod=test-results/telefon-zatikanje.json]
+// Ne v CI: krog vseh prog traja ~3,5 h (≈ 3 min na progo); --vzorec=20 izbere 20 prog enakomerno po seznamu,
+// --del=2/3 drugo tretjino seznama (cel krog v delih, ker ozadnje opravilo traja največ 2 h).
+//   node tools/telefon-zatikanje.mjs [--proge=spa,pembrey | --vzorec=20 | --del=1/3] [--sek=30] [--cpu=4] [--izhod=test-results/telefon-zatikanje.json]
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -118,6 +119,8 @@ try {
     const pend = new Set(await page.evaluate(() => Core.TRACKS.filter(d => d.pending || d.test).map(d => d.id)));
     ids = (await trackIds(page)).filter(id => !pend.has(id));
     await ctx.close();
+    const del = arg('del', '').split('/').map(Number);
+    if (del.length === 2 && del[1] > 0) { const n = ids.length; ids = ids.slice(Math.round((del[0] - 1) * n / del[1]), Math.round(del[0] * n / del[1])); out.del = arg('del', ''); out.vzorecOd = n; }
     if (VZOREC && VZOREC < ids.length) { const all = ids; ids = Array.from({ length: VZOREC }, (_, k) => all[Math.floor((k + 0.5) * all.length / VZOREC)]); out.vzorecOd = all.length; }
   }
   console.log(`${ids.length} prog: ${ids.join(', ')}`);
