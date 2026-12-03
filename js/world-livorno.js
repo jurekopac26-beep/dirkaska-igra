@@ -162,7 +162,7 @@
     const startArea = (i) => { const d = dS(i * ds); return d > L - 320 || d < 140; };
     const OG = World.ograje && World.ograje.za('livorno') ? World.ograje : null;   // (OSM's guard rails, fences and avenues: js/world-ograje.js, only the look)
     const GV = OG ? OG.varnostne(T, LD.walls, nrNear) : null, PF = OG ? OG.proste(T, LD.walls, nrNear, nrGround) : null;
-    const OB = OG && OG.det ? OG.obcestje(T, { Pt, lc: (x, z) => nrLCf(x, z, 3), onRoad: LD.onRoad, brez: (i) => !!bridgeAt[i] || startArea(i) }) : null;   // (the kerbs, posts and signs by the road)
+    const OB = OG && OG.det ? OG.obcestje(T, { Pt, lc: (x, z) => nrLCf(x, z, 3), onRoad: (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), brez: (i) => !!bridgeAt[i] || startArea(i) }) : null;   // (the kerbs, posts and signs by the road)
     const kindAt = (i, side) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : GV && GV.at(i, side) ? 3 : 0);   // 0 stone wall, 1 white wall and fence, 2 parapet, 3 OSM's guard rail
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const stone = [0.8, 0.72, 0.6], stoneD = [0.62, 0.55, 0.46], stoneT = [0.86, 0.8, 0.7], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72], par = [0.82, 0.8, 0.76];

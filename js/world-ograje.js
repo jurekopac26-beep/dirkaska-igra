@@ -206,6 +206,7 @@
       lik(gr, F, [[-0.16 * s, 0.24], [0.02 * s, 0.24], [0.2 * s, 0], [0.02 * s, 0]], BEL, 0.035); lik(gr, F, [[0.02 * s, 0], [0.2 * s, 0], [0.02 * s, -0.24], [-0.16 * s, -0.24]], BEL, 0.035);
       ST.pusc++;
     };
+    const mesta = { znaki: [], pusc: [] };   // (where the signs and the chevrons stand, s of the samples: the tests, the pictures)
     const tocke = new Map(), add = (i, f) => { let L = tocke.get(i); if (!L) tocke.set(i, L = []); L.push(f); };
     if (det >= 1) for (const side of [-1, 1]) {   // the posts: every 25 m, every 10 m where the radius is under 120 m
       let od = 1e9;
@@ -213,13 +214,14 @@
     }
     if (det >= 2) for (const [s, kind, x] of o.onRoad || []) {
       const i = T.idx(s); if (o.brez(i)) continue;
+      mesta.znaki.push([i * ds, kind]);
       if (kind === 0) { add(i, (gr) => znak(gr, i, 1, 0, 1)); add(i, (gr) => znak(gr, i, -1, 0, -1)); }
       else add(i, (gr) => znak(gr, i, x < 0 ? -1 : 1, kind, x < 0 ? -1 : 1));
     }
     if (det >= 3) for (let i = 0; i < N; i++) {   // the chevrons: bends tighter than 45 m that turn 45 deg or more, outside the settlements, a panel every 10 m
       if (R[i] >= 45 || nas[i]) continue;
       let e = 0, kot = 0; while (e < N && R[(i + e) % N] < 45 && smer[(i + e) % N] === smer[i]) { kot += ds / R[(i + e) % N]; e++; }
-      if (kot >= Math.PI / 4) for (let k = 0; k < e; k += 2) { const j = (i + k) % N, sd = -smer[i], km = smer[i]; if (!o.brez(j) && !nas[j]) add(j, (gr) => puscica(gr, j, sd, km)); }
+      if (kot >= Math.PI / 4) for (let k = 0; k < e; k += Math.max(1, Math.round(10 / ds))) { const j = (i + k) % N, sd = -smer[i], km = smer[i]; if (!o.brez(j) && !nas[j]) { mesta.pusc.push(j * ds); add(j, (gr) => puscica(gr, j, sd, km)); } }
       i += e - 1;
     }
     const dodaj = (gr, i0, i1) => {
@@ -227,7 +229,7 @@
         for (let ii = i0; ii <= i1; ii++) { const i = ii % N; if (!kerbAt(i, side)) { prev = -1; continue; } const r = kerbRow(gr, i, side); if (prev >= 0) { gr.link(prev, r, 0, 3); ST.robM += ds; } prev = r; } }
       for (let i = i0; i < i1; i++) { const L = tocke.get(i); if (L) for (const f of L) f(gr); }
     };
-    return { dodaj, nas, R };
+    return (World.ograje.zadnje = { dodaj, nas, R, mesta });
   }
 
   let DET = 2; try { const v = localStorage.getItem('rra-obcestje'); if (v != null && v !== '') DET = +v || 0; } catch (e) { /* (no storage: the default) */ }   // (the pictures of the choices A, B, C: tools/shot.mjs --ls rra-obcestje=1)
