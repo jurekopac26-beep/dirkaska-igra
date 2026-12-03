@@ -11,3 +11,7 @@ O-3-14 (Matej): partyslo vodi optimizacijo igre, da se proge na telefonu ne zati
 5. Meritev zdaj in potem v predajo (številke, brez slik v repoju).
 
 Brez sprememb fizike vožnje, zamrznjenih prog, kamer in gledalcev.
+
+## Rezultat (3. 12.): ustavljeno, zatikanja ob prvem pojavu ni
+
+Meritev `node tools/prvi-pojav.mjs` (telefon 844×390, CPU 4×, 22 avtov; Spa, Pembrey, Koli pozimi): zavorne luči, iskre, odpadli deli, dež ali sneg z mokro cesto in tekmeci ob prvem pojavu **0 novih programov, 0 tekstur**, sličica enaka kot ob drugem pojavu (Spa 24–40 ms, Pembrey 22–52 ms, Koli 10–26 ms; mediana 26 / 25 / 18 ms). Obstoječi `Render.precompile` jih že pripravi. Edini nov program: prehod dan → noč v vzdržljivostni dirki (`setTodK`): 2–3 programi, a prevajanje le 1–3 ms od 64–133 ms; preostanek je gradnja reflektorjev (gradnja sveta, #1422), ne senčilniki. Zvok se sintetizira, dekodiranja med dirko ni. Kode igre ne spreminjam.
