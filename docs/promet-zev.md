@@ -12,7 +12,32 @@ Države (`PROMET_SETS.zev`): England, Wales, Scotland, Ireland, France, Belgium,
 2. Vozila po vrsti pogostosti, podrobna kot KOLIBRI; najprej 4. Vsako: `js/promet/<id>.js` in vrstica pod oznako `promet zev` v `index.html`.
 3. Ime: žival te regije (slovensko, velike črke), ki je ni med avti ali v drugih vejah `promet/*`.
 
-## Vozila
+## Najpogostejše vrste vozil (raziskava 3. 12. 2026)
 
-| # | id | IME | vrsta | dolžina | barva | vir |
+Vrstni red: delež v prometu (vozni park) in v prodaji novih vozil; vsota virov spodaj. Opis po obliki, brez znamk in modelov.
+
+| # | vrsta (oblika) | mere razreda | zakaj tako visoko | vir |
+|---|---|---|---|---|
+| 1 | kompaktni hatchback, 5 vrat | ~4,3 × 1,8 m | VB: »lower medium« 9,5 mio v prometu; DE: kompaktni razred 18,7 % novih; EU: 19 % novih | S1, S2, S3 |
+| 2 | mali hatchback, 5 vrat | ~4,05 × 1,75 m | VB: »supermini« 11,9 mio, najpogostejši v prometu; DE: mali avti 12,0 %; EU: 16 % | S1, S2, S3 |
+| 3 | kompaktni SUV | ~4,45 × 1,85 m | Evropa: SUV 54 % novih, od tega 42 % kompaktni (~23 % vseh) | S4 |
+| 4 | majhen SUV (crossover) | ~4,2 × 1,78 m | Evropa: 36 % SUV (~19 % vseh novih) | S4 |
+| 5 | srednji dostavni kombi (furgon) | ~5,0 × 2,0 m | EU: 1,59 mio novih kombijev 2024; FR: 6,5 mio lahkih gospodarskih (14 % voznega parka) | S5, S6 |
+| 6 | srednji karavan (kombi, 5 vrat) | ~4,75 × 1,83 m | DE: srednji razred 9 % novih, večinoma karavani (DE, NL, BE, AT, CH) | S2 |
+| 7 | velik SUV | ~4,75 × 1,9 m | DE: terenci 11,3 % novih | S2 |
+| 8 | mestni avto (mini) | ~3,6 × 1,65 m | VB, FR, NL: mestni promet; EU segment »mini« | S3 |
+| 9 | majhen dostavnik (visoka streha na osnovi osebnega) | ~4,4 × 1,85 m | del lahkih gospodarskih vozil (S5, S6) | S5, S6 |
+| 10 | velik dostavnik z visoko streho | ~6,0 × 2,0 × 2,6 m | del lahkih gospodarskih vozil; dostave v mestih | S5 |
+| 11 | limuzina srednjega razreda (4 vrata) | ~4,8 × 1,83 m | DE: srednji razred 9 % (manjši del limuzine) | S2 |
+| 12 | enoprostorec | ~4,5 × 1,82 m | DE: segment »Vans« | S2 |
+
+Viri: S1 SMMT, Motorparc 2024 (vozni park VB, 36,2 mio, superminiji in »lower medium« 59,2 %); S2 KBA, Neuzulassungen 2024 po segmentih
+(SUV 30,2 %, kompaktni 18,7 %, mali 12,0 %, terenci 11,3 %, srednji 9 %); S3 ICCT, European Vehicle Market Statistics 2024/25 (SUV 48 %,
+»lower medium« 19 %, »small« 16 %); S4 JATO Dynamics, evropski trg 2024 (SUV 54 %, C-SUV 42 %, B-SUV 36 % SUV); S5 ACEA, registracije
+gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francije 1. 1. 2024 (39,3 mio osebnih, 6,5 mio lahkih gospodarskih).
+
+## Vozila (najprej 4)
+
+| # | id | IME | vrsta | dolžina | barva | razlika od resničnih vozil razreda |
 |---|---|---|---|---|---|---|
+| 1 | jazbec | JAZBEC | kompaktni hatchback (5 vrat) | 4,28 m | srebrno siva, bela, svetlo modra, peščena | poenostavljen profil (nagnjeno zadnje steklo, pokončen rep), ozke luči, široke vodoravne zadnje luči s svetlobnim trakom; brez znakov in vzorcev posameznih izdelovalcev |
