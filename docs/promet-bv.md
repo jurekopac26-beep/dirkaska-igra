@@ -39,3 +39,7 @@ TÜİK, motorna vozila 2024 (Turčija, park po vrstah); AIVAM, prodaja 2024 (Mar
 automobile.tn, 20 najbolj prodajanih 2024 (Tunizija: 57.137 novih, mali in mikro hatchback na vrhu, enokabinski poltovornjak);
 Focus2move, Alžirija 2024 (+77,5 %, mali avti in limuzine iz domače montaže); Berylls by AlixPartners, Middle East Mobility 2025
 (ZAE: SUV in osebni 85 % registracij); Khaleej Times 2024 (ZAE: veliki SUV in poltovornjaki). Opis po obliki, brez znamk in modelov.
+
+Trikotniki (3. 12.): vseh 12 ima `budget` največ 1400 zunaj in znotraj na Normal (kot veja AFR). Za to so ORIKS, AGAMA, GAZELA, KARAKAL,
+FENEK in DROMEDAR izgubili drobce: aero letvi, notranje diske žarometov in meglenk, gumbe radia, notranje obroče prezračevanja; FENEK
+in DROMEDAR nimata strešnih letev na Normal (ostanejo na High), FENEK eno senčno črto pasu. Oblika, dolžina in barve so enake.

@@ -39,7 +39,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1500, inner: 1400 }, budgetHi: { inner: 1750 },
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },
       body: { len: 4.3, wid: 1.8, door: [0.84, -0.2], bumpY: [0.62, 0.62],
         secs: [[-2.15, 0.85, 0.36, 0.6, 0.8, 0.62, 0.004, 'b', 0.1],
           [-2.11, 0.875, 0.34, 0.61, 0.82, 0.64, 0.006, 'b', 0.1],
@@ -113,7 +113,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) for (const x of HX) K.rect(x, 0.93, sd * (L.prop(x, 'w') + 0.004), 0.13, 0.026, B, { dir: fz(sd), host: x > -0.2 ? (sd < 0 ? 'doorL' : 'doorR') : 'body' }); });
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.55 + Math.cos(i * Math.PI / 3) * 0.05, 0.86 + Math.sin(i * Math.PI / 3) * 0.05, L.prop(-1.55, 'w') + 0.004]), D, { host: 'body' }));
         for (const A of K.arches) for (const sd of [-1, 1]) {
-          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = 10, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.06;
+          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = 7, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.06;
           const Q = (b, r) => [A.x + Math.cos(b) * r / K.sx, A.y + Math.sin(b) * r, z];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], CL, [0, 0, sd]); } }, { part: 'body' });
@@ -124,7 +124,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.rect(HL.x - 0.0035, HL.y, z0, HL.w - 0.02, HL.h - 0.02, [0.05, 0.05, 0.055], { part: 'body' });
           for (const dz of [-0.065, 0.065]) {
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), 8, [0.7, 0.72, 0.76], 1, { host: hz });
-            K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
+          } }
           if (VAR === 'B') for (const sd of [-1, 1]) K.rect(2.1065, 0.835, sd * 0.58, 0.28, 0.014, [0.96, 0.97, 1], { part: 'body' }); });
         K.deli('maska', () => { K.grille(2.106, 0.86, 0, 0.82, 0.2, { slats: 3 }); for (const y of [0.755, 0.965]) K.rect(2.107, y, 0, 0.84, 0.014, [0.7, 0.72, 0.75], { part: 'body' }); });
         K.part('bumperF', () => {
@@ -134,7 +134,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(2.153, 0.555, sd * 0.6, 0.14, 0.04, AMB, { part: 'bumperF' });
           K.rect(1.78, 0.84, sd * (L.prop(1.78, 'w') + 0.003), 0.07, 0.026, AMB, { dir: fz(sd), host: 'body' }); } });
-        K.deli('aero', () => { K.box(2.09, 0.3, 0, 0.13, 0.05, 1.5, 0, SK, null, false, { part: 'bumperF' }); K.box(-2.09, 0.31, 0, 0.13, 0.05, 1.45, 0, SK, null, false, { part: 'bumperR' }); });
+        K.deli('aero', () => {});   // (brez spodnjih letev: meja 1400)
         K.part('hood', () => K.deli('hauba', () => {}));
         K.deli('relijske_luci', () => {});
         for (const z of [-0.36, 0.27]) K.bar([0.91, L.topY(0.91, z - 0.27) + 0.012, z - 0.27], [0.865, L.topY(0.865, z + 0.27) + 0.012, z + 0.27], 0.01, B, { n: 4, part: 'wiperFront' });
@@ -143,7 +143,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
             for (const sd of [-1, 1]) { const z = sd * 0.62;
               K.bar([-1.85, YR, z], [0.05, YR, z], 0.018, SK, { n: 3 });
               for (const x of [-1.8, 0.0]) K.bar([x, y(x, z) - 0.01, z], [x, YR, z], 0.022, CL, { n: 3 }); }
-            for (const x of [-1.4, -0.5]) K.bar([x, YR + 0.004, -0.62], [x, YR + 0.004, 0.62], 0.014, CL, { n: 3 }); }); }, { noDent: true });
+            K.bar([-0.9, YR + 0.004, -0.62], [-0.9, YR + 0.004, 0.62], 0.014, CL, { n: 3 }); }); }, { noDent: true });
         K.part('body', () => { K.deli('stresna_zajemalka', () => {});
           for (const sd of [-1, 1]) { K.box(-0.03, 0.34, sd * (L.prop(-0.03, 'w') + 0.05), 1.62, 0.035, 0.13, 0, SK, [0.42, 0.43, 0.45], false); } });
         K.deli('krilo', () => {});   // (brez stresnega spojlerja: stresni prtljaznik)
