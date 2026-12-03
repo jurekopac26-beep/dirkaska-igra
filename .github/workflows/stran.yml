@@ -21,9 +21,11 @@ permissions:
 # ena gradnja naenkrat: začeta se vedno konča, med njo čaka samo zadnja naslednja (vsaka zgradi vso stran iz trenutnega stanja, zato
 # vmesnih ni treba). S cancel-in-progress: true je vsak nov potisk v katerikoli pull request prekinil gradnjo, ki je še čakala na stroj
 # (ob ~20 odprtih pull requestih ~17 min), in stran se od 31. 10. 2026 ob 19:23 ni objavila (odločitev uporabnika 1. 11. 2026)
+# Od 3. 12. 2026 ima main svojo skupino: v skupni skupini je čakajoči dogodek pull requesta izpodrinil čakajočo gradnjo main (3 runi main
+# »cancelled« 1.–2. 12.). Gradnje pull requestov so v svoji skupini, kjer nova prekine prejšnjo (vsaka zgradi vso stran znova, tudi main).
 concurrency:
-  group: stran
-  cancel-in-progress: false
+  group: stran-${{ github.event_name == 'pull_request_target' && 'pr' || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
   preveri:
