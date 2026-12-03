@@ -35,7 +35,7 @@
      events fill the rest; a stage with more cups grows), a stage opens with the stars of all events (PRAG: of 132; scaled to the path's own
      maximum, so a smaller or bigger path keeps the same share), the class cups in the stages by the price of their class's cheapest car ---- */
   const VELIKOST = [7, 8, 9, 10, 10];
-  const PRAG = [0, 9, 21, 36, 54], PRAG_OD = 132;
+  const PRAG = [0, 9, 21, 32, 54], PRAG_OD = 132;   // kariera-788 (3. 12.): stage 4 at 32 of 132 (was 36), a car of stage 5 within 19 races of stage 4's
   const VRSTE_POS = ['dirka', 'kronometer', 'dvoboj'];   // a stage's single events in turn (a time trial only where the track has one and its medals)
   const POS_IME = { dirka: ['Dirka', 'Race'], dvoboj: ['Dvoboj', 'Duel'], kronometer: ['Kronometer', 'Time trial'] };
   // the stars by the best place: a cup (and a class cup, the final, the time trials' cup) the first three; a single race the first six; a duel only
