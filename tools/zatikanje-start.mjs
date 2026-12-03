@@ -10,7 +10,7 @@
 //   --naprava=telefon (844×390, dotik, CPU 4×) ali racunalnik (1280×720, CPU 1×). Igro iz druge mape (npr. main): GAME_ROOT=pot.
 //   --hz=60,120 (O-3-3, docs/telefon-enakomerne-slicice.md): umetna ura na mreži zaslona (povratni klic na vsak osvežitveni takt, sličica
 //   zasede toliko taktov, kolikor traja njen JS); izpiše razmik narisanih sličic (povp., najdaljši, nihanje = std. odklon), delo JS na sekundo
-//   in stanje avtov po 1200 korakih od zelene (z omejitvijo in brez enako: fizika ista; zelena pride na meji sličice, zato šteje od nje). --naprava=hitri: telefon 844×390 z dotikom, CPU 1×.
+//   in stanje avtov po 1200 korakih od zelene (z omejitvijo in brez enako: fizika ista; zelena pride na meji sličice, zato šteje od nje; primerljivo samo z --seme=<n>, sicer igra žreba iz skupnega Math.random). --naprava=hitri: telefon 844×390 z dotikom, CPU 1×.
 //   node tools/zatikanje-start.mjs --zanka [--proge=spa,pembrey] [--avti=22] [--naprava=telefon,racunalnik] [--ponovi=2] [--lod='{"fb":0}'] [--izhod=pot.json]
 //   node tools/zatikanje-start.mjs [--proge=spa,killar,pembrey] [--avti=6,22,101] [--sek=5] [--cpu=4] [--prehodi=osnova,dohit,dohit4,sence,delci] [--izhod=pot.json]
 import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
@@ -131,7 +131,8 @@ async function zanka(browser, base, id, avti, nap, hz) {
     const Z = window.__zz = { cbs: [], steps: 0, man: false }, raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => { if (Z.man) { Z.cbs.push(cb); return Z.cbs.length; } return raf((ts) => { if (Z.man) Z.cbs.push(cb); else cb(ts); }); };
   };
-  const { ctx, page } = await openGame(browser, base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: id === 'spa' ? 'jezero' : 'spa', sound: 1 }, N.vp, { seed: 12345, touch: N.touch, init });
+  const seme = +arg('seme', '0'), qs = seme ? `?proga=${id}&seme=${seme}` : '';   // (--seme=<n>: igrin testni način, dirke ponovljive: stanje primerljivo)
+  const { ctx, page } = await openGame(browser, base + '/index.html' + qs, { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: id === 'spa' ? 'jezero' : 'spa', sound: 1 }, N.vp, { seed: 12345, touch: N.touch, init });
   try {
     await page.evaluate(async (lod) => { Object.assign(Core.LOD, lod); const RP = Core.Race.prototype, ST = RP._step; RP._step = function (...a) { const Z = window.__zz; Z.steps++; const r = ST.apply(this, a); if (this.state === 'racing' && ++Z.rs === 1200) Z.stanje = this.cars.map(c => [c.x, c.z, c.v].map(x => Math.round(x * 1e4) / 1e4).join(',')).join(';'); return r; }; window.__zz.rs = 0; window.__game.autoDrive = true;
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); }, JSON.parse(arg('lod', '{}')));

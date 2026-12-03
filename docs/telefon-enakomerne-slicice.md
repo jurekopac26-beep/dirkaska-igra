@@ -34,3 +34,10 @@ Brez sprememb fizike vožnje, zamrznjenih prog, kamer in gledalcev. Ne posega v:
 Hiter telefon s 120 Hz: pol manj dela JS na sekundo (Jezero 41,5 → 22,8 %, Toskana 47,8 → 31,7 %), slika enakomerna. Šibek telefon: razlike so v šumu meritev (omejitev se ne vklopi); ostane ~25–37 sl./s z nihanjem 9–13 ms in posameznimi sličicami 67–117 ms. Zato vprašanje o enakomernih 30 sl./s (predaja v PR #1427).
 
 Opomba (zunaj teme): pri 60 Hz `adaptive()` kakovosti ne vrne nikoli, ker povprečje pod 15,5 ms pri 16,7 ms razmiku ni mogoče.
+
+## Ista dirka (fizika s korakom 1/120 s nespremenjena)
+
+`--seme=777`, Jezero, 22 avtov, hitri telefon, stanje avtov po 1200 korakih od zelene:
+- zdaj 60 Hz = potem 60 Hz = potem 120 Hz (dvakrat) = `8cdcb4b5`. Pri 60 Hz je igra ista kot prej; pri 120 Hz zdaj da isto dirko kot 60 Hz.
+- zdaj 120 Hz: `160c40`, `eb1784bb` (dvakrat drugače): ob 1 koraku na sličico vsaka daljša sličica zamakne razporeditev korakov, potek dirke (vožnja in odzivi tekmecev na sličico) pa je od nje odvisen. Z omejitvijo sta vedno 2 koraka na sličico, zato je ponovljiva.
+- Ena izjema: tek s sličico 25 ms (3 koraki) je dal `70e88683` – isto kot zdaj pri 60 Hz ob zatiku.
