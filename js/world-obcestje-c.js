@@ -42,7 +42,8 @@
     if (id === 'luanda' && OB.za(id) && typeof LU_DATA !== 'undefined' && !LU_DATA.onRoad) LU_DATA.onRoad = sOf.map(([s, k, l]) => [((s - T.startS) % T.len + T.len) % T.len, k, l]);
     const w = build0.apply(this, arguments);
     if (!on || !OB.za(id) || !w || !w.root) return w;
-    const L = T.def.lc, lc = NASELJE[id] === 'vse' ? () => 1 : NASELJE[id] === 'lc' && L ? lcNaselje(L) : () => 0;
+    const L = T.def.lc, low = !!opts && opts.tier === 0;   // (NIZKA: Luanda's whole-lap kerbs over the phone's vertex budget, tests/golden/perf.json)
+    const lc = NASELJE[id] === 'vse' ? (low ? () => 0 : () => 1) : NASELJE[id] === 'lc' && L ? lcNaselje(L) : () => 0;
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const brez = (i) => { const d = ((i * T.ds - T.startS) % T.len + T.len) % T.len; return d < 15 || d > T.len - 15; };   // (the start line)
     const G = OB.gradi(T, { id, Pt, lc, onRoad: sOf, brez }), gr = new World.api.RB();
