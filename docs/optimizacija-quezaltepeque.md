@@ -30,4 +30,4 @@ Kje nastane (povprečje vzorcev, klici / tisoč oglišč): `world-rbring.js` 70 
 - Proti zapisanemu v `perf.json` je proga zaradi sprememb drugod že pri −39 % oglišč (530 proti 863 tisoč) in pod mejama ~300 / ~900 tisoč.
 - Več bi dal samo skupni graditelj `world-rbring.js` (odločitev pri #1432) ali `rob` iz #982.
 
-**Predlog:** PR brez kode zapreti kot presežen; vrstico `quezaltepeque` v `perf.json` osveži tema Perf (#1399).
+**Predlog:** PR brez kode zapreti kot presežen; vrstico `quezaltepeque` v `perf.json` osveži naslednji `golden:update` na zbirni veji.
