@@ -384,7 +384,7 @@
     for (const sd of [-1, 1]) {
       const S = sd < 0 ? 'levo' : 'desno', poc = pocena && (sd < 0) === pocL;
       pravLuc(O, 2.266, 0.99, sd * 0.64, 0.28, 0.07, { cona: 'spredaj', del: 'luc-spredaj-' + S, n: 3, poc, okvir: OKV, zarnica: [0.95, 0.97, 1] });
-      O.nastavi({ mat: 'steklo', cona: 'spredaj', del: null, col: [1, 0.75, 0.3] }); O.kv(2.266, 0.84, sd * 0.79, 0.008, 0.045, 0.075);
+      O.nastavi({ mat: 'mat', cona: 'spredaj', del: null, col: [1, 0.75, 0.3] }); O.kv(2.266, 0.84, sd * 0.79, 0.008, 0.045, 0.075);
       // odbijač: ploščati, spenje, kvadratni luči, robovi in vijaki
       const dB = 'odbijac-spredaj';
       O.nastavi({ mat: 'mat', cona: 'spredaj', del: dB, col: SIV }); O.trak([V(2.42, 0.58, sd * 0.95), V(2.42, 0.37, sd * 0.95)], 0.012);
@@ -411,16 +411,16 @@
       O.nastavi({ mat: 'mat', cona: S, del: 'ogledalo-' + S, col: OKV }); O.kv(0.73, 1.26, sd * 0.95, 0.06, 0.04, 0.05); O.valj([0.73, 1.27, sd * 0.94], [0.72, 1.33, sd * 0.98], 0.012, 0.012, 6);
       ogledalce(O, 0.668, 1.33, sd * 0.98, 0.09, 0.12); }
     O.nastavi({ mat: 'mat', cona: 'streha', del: null, col: OKV }); O.kv(0.42, 1.94, 0, 0.06, 0.03, 1.36); for (const sd of [-1, 1]) O.kv(0.42, 1.96, sd * 0.72, 0.05, 0.1, 0.03);
-    if (st >= 2) { O.nastavi({ mat: 'kovina', col: [0.86, 0.87, 0.9] }); const n = O.hi ? 22 : 10; for (let k = 0; k < n; k++) { const z = -0.64 + 1.28 * (k + 0.5) / n; O.valj([0.44, 2.0, z], [0.468, 2.0, z], 0.008, 0.02, 8, true); }
-      O.nastavi({ mat: 'luc', col: [0.95, 0.96, 1] }); for (let k = 0; k < n; k++) O.krogla(0.452, 2.0, -0.64 + 1.28 * (k + 0.5) / n, 0.007); }
+    if (st >= 2) { O.nastavi({ mat: 'mat', col: [0.86, 0.87, 0.9] }); const n = O.hi ? 22 : 10; for (let k = 0; k < n; k++) { const z = -0.64 + 1.28 * (k + 0.5) / n; O.valj([0.44, 2.0, z], [0.468, 2.0, z], 0.008, 0.02, 8, true); }
+      O.nastavi({ mat: 'mat', col: [0.95, 0.96, 1] }); for (let k = 0; k < n; k++) O.krogla(0.452, 2.0, -0.64 + 1.28 * (k + 0.5) / n, 0.007); }
     O.nastavi({ mat: 'mat', cona: 'streha', del: null, col: [0.92, 0.96, 1] }); O.kv(0.47, 2.0, 0, 0.006, 0.05, 1.34);
     // trda streha: šiv ob karoseriji, odtočni žleb, tretja zavorna luč
     O.nastavi({ mat: 'mat', cona: 'streha', del: null, col: SIV }); for (const sd of [-1, 1]) O.trak(O.crta(x => O.bok(x, 1.895, sd, 0.006), -2.02, 0.48, 6), 0.014);
-    O.nastavi({ mat: 'luc', cona: 'zadaj', del: null, col: [0.9, 0.12, 0.1] }); O.kv(-2.06, 1.9, 0, 0.02, 0.025, 0.3);
+    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: null, col: [0.9, 0.12, 0.1] }); O.kv(-2.06, 1.9, 0, 0.02, 0.025, 0.3);
     // ---- zadaj: luči (odsevniki, segmenti), odbijač s spenjami, izpuh ----
     for (const sd of [-1, 1]) { const S = sd < 0 ? 'levo' : 'desno';
       for (const [dy, c] of [[0.08, [0.9, 0.12, 0.1]], [0, [1, 0.55, 0.08]], [-0.08, [0.95, 0.94, 0.9]]]) { O.nastavi({ mat: 'luc', cona: 'zadaj', del: 'luc-zadaj-' + S, col: c }); O.kv(-2.112, 0.95 + dy, sd * 0.76, 0.006, 0.07, 0.07);
-        if (st >= 2) { O.nastavi({ mat: 'steklo', col: c.map(v => Math.min(1, v + 0.1)) }); for (let k = 0; k < 3; k++) O.kv(-2.117, 0.93 + dy + k * 0.02, sd * 0.76, 0.003, 0.004, 0.065); } }
+        if (st >= 2) { O.nastavi({ mat: 'luc', col: c.map(v => Math.min(1, v + 0.1)) }); for (let k = 0; k < 3; k++) O.kv(-2.117, 0.93 + dy + k * 0.02, sd * 0.76, 0.003, 0.004, 0.065); } }
       O.nastavi({ mat: 'kovina', cona: 'zadaj', del: 'odbijac-zadaj', col: RDE }); O.obroc([-2.24, 0.46, sd * 0.62], [0, 0, 1], 0.035, 0.011, 10);
       O.nastavi({ mat: 'mat', col: SIV }); O.trak([V(-2.222, 0.5, sd * 0.88), V(-2.222, 0.34, sd * 0.88)], 0.01); }
     izpuh(O, -2.0, 0.42, 0.62, 0.04, { col: [0.62, 0.62, 0.64], dus: [-1.0, 0.5, 0.25, 0.09, 0.2] });
