@@ -1093,7 +1093,7 @@
     'ZADNJI {0}': 'LAST {0}',
     'Hot lap': 'Hot lap',
     'Brez časa: krog ni bil končan.': 'No time: no lap was completed.',
-    'Najboljši krog {0}': 'Best lap {0}',
+    'Najboljši krog: {0}': 'Best lap: {0}',
     ' ({0} za rekordom)': ' ({0} off the record)',
     'Krogi: {0}.': 'Laps: {0}.',
     // the drag race (js/zabava/drag.js)

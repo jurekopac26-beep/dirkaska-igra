@@ -55,7 +55,7 @@
       const L = P.lapTimes || [], best = L.length ? Math.min(...L) : 0;
       t.textContent = tr('Hot lap');
       if (!best) { s.textContent = tr('Brez časa: krog ni bil končan.'); return; }
-      s.textContent = tr('Najboljši krog {0}', G.fmt(best, true)) + (!S.rec0 || best < S.rec0 ? tr(' (nov rekord proge)') : tr(' ({0} za rekordom)', gapTxt(best, S.rec0))) + '. ' + tr('Krogi: {0}.', L.map(x => G.fmt(x, true)).join(', '));
+      s.textContent = tr('Najboljši krog: {0}', G.fmt(best, true)) + (!S.rec0 || best < S.rec0 ? tr(' (nov rekord proge)') : tr(' ({0} za rekordom)', gapTxt(best, S.rec0))) + '. ' + tr('Krogi: {0}.', L.map(x => G.fmt(x, true)).join(', '));
     },
     stop() {
       this.st = null;
