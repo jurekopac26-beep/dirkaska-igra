@@ -5,4 +5,5 @@ window.GarazaSeznam = [
   'modras',
   'perun',
   'skorpijon',
+  'blisk',
 ];
