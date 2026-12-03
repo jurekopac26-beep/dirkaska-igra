@@ -162,7 +162,7 @@
   // the circuit's service roads (def.sk.svc) 5 m wide, the main road to the west (def.sk.pr) 8 m with its white edge lines, on the asphalt
   // picture; the dirt tracks (def.sk.con) 4 m, the loess pressed paler and greyer, no picture: one draw each
   function paRoads(o, st) {
-    const { root, tex } = o, sk = API.T.def.sk || {}, ra = new RB(true), rd = new RB(true);
+    const { tex } = o, sk = API.T.def.sk || {}, ra = o.asf = new RB(true), rd = new RB(true), root = o.root;   // (o.asf: the motorway joins the roads' mesh, paMotorway: one draw for both)
     const A = [0.86, 0.85, 0.84], LN = [1.9, 1.9, 1.85];
     for (const l of svcLines(sk.svc || [])) for (const r of paRuns(l, 0)) { paRibbon(ra, r, [[-2.5, 0.08], [2.5, 0.08]], [A, A], 6.5, o, 4); st.road += r.s[r.s.length - 1]; }
     for (const l of sk.pr || []) for (const r of paRuns(l, 1)) {
@@ -171,7 +171,6 @@
     }
     const D = [0.94, 0.9, 0.84], DE = [0.9, 0.86, 0.8];
     for (const l of sk.con || []) for (const r of paRuns(l, 0)) { paRibbon(rd, r, [[-2.2, 0.04], [-1.2, 0.06], [1.2, 0.06], [2.2, 0.04]], [DE, D, D, DE], 5, o, 3); st.road += r.s[r.s.length - 1]; }
-    if (!ra.empty) paMesh(root, ra.geometry(), asphaltMat(tex), 'parand roads', true);
     if (!rd.empty) {
       const avg = (tex.grass && tex.grass.avgCol) || [0.35, 0.49, 0.22], m = new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(0.74, 0.68, 0.57), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       paMesh(root, rd.geometry(), m, 'parand dirt tracks', true); void avg;
@@ -204,7 +203,7 @@
   //      plain asphalt. Its traffic: light-coloured cars in all the lanes, lorries in the right one, moving (paTraffic) ----
   const MW_L = 3.65, MW_SL = 1.0, MW_SR = 2.5;
   function paMotorway(o, st) {
-    const { root, tex } = o, sk = API.T.def.sk || {}, rb = new RB(true), rj = new RB(false), runs = [];
+    const { root, tex } = o, sk = API.T.def.sk || {}, rb = o.asf || new RB(true), rj = new RB(false), runs = [];
     const A = [0.94, 0.93, 0.9], SH = [0.84, 0.83, 0.81], LN = [1.9, 1.9, 1.85], BC = [0.8, 0.79, 0.76], BT = [0.88, 0.87, 0.84];
     for (const l of sk.mw || []) {
       const lanes = l[0];
@@ -228,7 +227,7 @@
         st.road += r.s[r.s.length - 1];
       }
     }
-    if (!rb.empty) paMesh(root, rb.geometry(), asphaltMat(tex), 'parand motorway', true);
+    if (!rb.empty) paMesh(root, rb.geometry(), asphaltMat(tex), 'parand roads', true);   // (the roads of paRoads and the motorway: the same material, one mesh, 3. 12. 2026: a draw call less at the start)
     if (!rj.empty) { const m = paMesh(root, rj.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true }), 'parand median barrier', true); m.castShadow = false; }   // (no shadow: it is past the shadow map's reach from the circuit)
     return runs;
   }

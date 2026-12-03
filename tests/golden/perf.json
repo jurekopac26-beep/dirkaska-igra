@@ -613,10 +613,10 @@
   "jsMs": 1
  },
  "parand": {
-  "calls": 220,
-  "maxCalls": 297,
+  "calls": 219,
+  "maxCalls": 296,
   "kverts": 666,
   "maxKverts": 807,
-  "jsMs": 1.54
+  "jsMs": 1.43
  }
 }
