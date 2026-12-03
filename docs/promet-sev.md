@@ -24,17 +24,21 @@ Države (`PROMET_SETS.sev`): Denmark, Finland, Sweden, Norway.
 | 6 | mroz | MROŽ | srednji dostavnik (dizel) | 5,00 m | bela, svetlo siva, srebrna, svetlo sivo modra | [8] |
 | 7 | tjulenj | TJULENJ | električna limuzina s poševnim zadkom | 4,70 m | bela, srebrna, svetlo sivo modra, rdeča | [2] [3] |
 | 8 | hermelin | HERMELIN | majhna kombilimuzina | 4,05 m | bela, srebrna, peščena, modra | [6] |
-| 9 | | | velik SUV | 4,95 m | | [1] [3] |
-| 10 | | | pick-up z dvojno kabino | 5,30 m | | [8] |
-| 11 | | | mestni mali avto | 3,60 m | | [7] |
-| 12 | | | majhen dostavnik na osnovi osebnega avta | 4,40 m | | [8] |
+| 9 | orka | ORKA | velik SUV, tri vrste sedežev, zaprt nos | 4,95 m | bela, srebrna, svetlo sivo modra, peščena | [1] [3] |
+| 10 | rusevec | RUŠEVEC | pick-up z dvojno kabino (dizel) | 5,30 m | bela, srebrna, rdeča, svetlo modra | [8] |
+| 11 | sinica | SINICA | mestni mali avto, 5 vrat, visok | 3,60 m | rumena, turkizna, bela, rdeča | [7] |
+| 12 | belka | BELKA | majhen dostavnik na osnovi osebnega avta | 4,40 m | bela, srebrna, svetlo siva, svetlo modra | [8] |
 
 Narejena prva 4 (risar iz vozil JA, raztegnjen na prave mere, osi v istem razmerju): LOS iz `vikunja.js`, IRVAS iz `nandu.js`
 (streha podaljšana v karavan), LEMING iz `tukan.js`, ROSOMAH iz `tapir.js`; vsa z LED letvijo pred spodnjo odprtino (`relijske_luci`)
 in soljo na pragovih.
 
 Narejena 5–8 (isti način): BOBER iz `ocelot.js`, MROŽ iz `dromedar.js` (veja BV), TJULENJ iz `gazela.js` (veja BV;
-streha podaljšana v poševni zadek, zaprt nos), HERMELIN iz `fenek.js` (veja BV); vsi z zimskim videzom. Vozila 9–12 pozneje.
+streha podaljšana v poševni zadek, zaprt nos), HERMELIN iz `fenek.js` (veja BV); vsi z zimskim videzom.
+
+Narejena 9–12 (isti način, `ord` 148–151): ORKA iz `wapiti.js` (veja `promet sam`; zaprt nos z LED letvijo), RUŠEVEC iz
+`gvanako.js` (meja zunaj znižana s 1700 na 1400), SINICA iz `papiga.js`, BELKA iz `dihur.js` (veja `promet jev`; zaprt tovorni
+prostor); vsi z zimskim videzom, vsi do 1400 trikotnikov zunaj in znotraj.
 
 Zimski videz (sever: zima): zimske gume z ježki (Švedska: zimske gume 1. 12.–31. 3., ježki 1. 10.–15. 4. [9]); dodatne dolge luči
 na odbijaču ali strehi, na Finskem pogoste LED letve (1–3 dovoljene [10]); umazanija in sneg na spodnjem delu karoserije.
