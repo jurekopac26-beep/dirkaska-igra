@@ -13,7 +13,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const lum = (c) => (0.2126 * (c >> 16 & 255) + 0.7152 * (c >> 8 & 255) + 0.0722 * (c & 255)) / 255;
 
 check('registered apart: Core.PROMET, none skipped, none among the cars (garage, menu, career, rivals)',
-  C.PROMET.length >= 1 && C.PROMET_SKIPPED.length === 0 && C.PROMET.every(M => !C.MODELS.some(x => x.id === M.id) && M.traffic === 'ja' && !M.field),
+  C.PROMET.length >= 1 && C.PROMET_SKIPPED.length === 0 && C.PROMET.every(M => !C.MODELS.some(x => x.id === M.id) && !!C.PROMET_SETS[M.traffic] && !M.field),
   C.PROMET.map(M => M.id).join(', ') + (C.PROMET_SKIPPED.length ? '; skipped ' + JSON.stringify(C.PROMET_SKIPPED) : ''));
 check('their paint: no black, no very dark', C.PROMET.every(M => M.colors.length && M.colors.every(c => lum(c) >= 0.22)));
 
