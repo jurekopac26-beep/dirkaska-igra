@@ -404,6 +404,10 @@
       if (st >= 3) { O.nastavi({ mat: 'kovina', col: ALU }); for (const [z, h] of [[-0.36, 0.08], [-0.28, 0.1], [-0.2, 0.1]]) O.kv(0.56, 0.3 + h / 2, z, 0.01, h, 0.04, [0, 0, 0.4]);
         O.nastavi({ mat: 'mat', col: GUMA }); O.kv(-0.1, 0.262, 0, 1.2, 0.01, 1.0); }
     }
+    // najvišja stopnja: globoka platišča z bobni zadaj, odsevnika okroglih luči, tesnila stekel s kapnim žlebom (motor zadaj: brez prednjega prostora in cevi pod podom)
+    visoka(O, { kol: KOL, rim: [0.78, 0.79, 0.82], rimK: 0.68, dish: 0.07, celjust: [0.55, 0.55, 0.57], disk: 'gladek', boben: true, pog: 'zadaj',
+      luci: [[1.53, 0.6, -0.41, 0.055, 1], [1.53, 0.6, 0.41, 0.055, 1], [-1.49, 0.42, -0.45, 0.026, -1, [0.9, 0.15, 0.12]], [-1.49, 0.42, 0.45, 0.026, -1, [0.9, 0.15, 0.12]]],
+      ws: [0.62, 0.27], zs: [-1.2, -0.85], zleb: [0.78, 0.79, 0.82], vr: [0.4, -0.4, 0.52] });
     return O.konec();
   };
 })();
