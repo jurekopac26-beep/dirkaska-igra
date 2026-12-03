@@ -4,6 +4,7 @@ window.GarazaSeznam = [
   'bizon',
   'kolibri',
   'kozorog',
+  'mravlja',
   'orel',
   'strelica',
   'tiger',
