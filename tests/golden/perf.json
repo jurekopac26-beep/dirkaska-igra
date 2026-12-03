@@ -154,11 +154,11 @@
   "jsMs": 1.63
  },
  "sacalobra": {
-  "calls": 247,
-  "maxCalls": 295,
-  "kverts": 672,
-  "maxKverts": 876,
-  "jsMs": 1.38
+  "calls": 237,
+  "maxCalls": 281,
+  "kverts": 570,
+  "maxKverts": 740,
+  "jsMs": 1.11
  },
  "kotor": {
   "calls": 219,
