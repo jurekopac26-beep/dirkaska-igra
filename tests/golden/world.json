@@ -406,16 +406,16 @@
   }
  },
  "livorno": {
-  "meshes": 1958,
-  "verts": 2233594,
+  "meshes": 2079,
+  "verts": 2294620,
   "instances": 34497,
   "props": 9,
   "crowd": 428,
-  "world": "abb14422",
+  "world": "332c3e55",
   "propsHash": "bd604ff5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "cc2f6b1e",
+   "-:MeshLambertMaterial": "1ff0ee6d",
    "-:MeshPhongMaterial": "b6985ac9",
    "crowd:MeshLambertMaterial": "1e51600e",
    "rob:MeshLambertMaterial": "38d7d12a",
@@ -424,7 +424,10 @@
    "tyremarks:MeshBasicMaterial": "c2faa419",
    "roadwear:MeshLambertMaterial": "85e463e5",
    "worn:MeshLambertMaterial": "fb5561fc",
-   "brakeBoards:MeshLambertMaterial": "43625280"
+   "brakeBoards:MeshLambertMaterial": "43625280",
+   "life:MeshLambertMaterial": "97d38fe3",
+   "lifeShadow:MeshBasicMaterial": "44fc18c2",
+   "life:MeshBasicMaterial": "a6e58d58"
   }
  },
  "balea": {
