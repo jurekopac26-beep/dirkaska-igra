@@ -92,7 +92,23 @@ Pripravi Opus, Fable po resetu v nedeljo, 29. 11., ob 10.05 pregleda in dopolni.
   - **Vrstni red** (`cars.slice().sort` na korak do 16 avtov) in `_duels`: skupaj ~1 % koraka, pod šumom.
 - **Kje je prihranek:** `stepCS` za tekmece (točka 3 zgoraj, ni enako do bita, čaka odločitev in sejo #1180) in `_pairs` od 9 avtov (~6 % koraka, enako do bita, Trki #608).
 
-## Osvežitev 3. 12. (biketraveler, O-2-17)
+## Osvežitev 3. 12. 2026 (svež `main` @ 7642d2a)
+
+Lastnik PR od 3. 12.: biketraveler (O-2-17). Veja je spojena s svežim `main`; #1180, na katerem je gradila, je že v celoti na `main`. Koda igre ostane nespremenjena. Ponovljena je samo meritev koraka v node (isti ukaz, `--sek=20`, seme 9); sličice v brskalniku niso ponovljene, zato tabela sličic zgoraj velja za stanje 28. 11.
+
+| Proga | 1 avto | 8 avtov | 16 avtov | 24 avtov |
+|---|---|---|---|---|
+| Spa | 0,024 | 0,105 | 0,119 | 0,188 |
+| Jezero | 0,012 | 0,076 | 0,078 | 0,114 |
+| Monaco | 0,012 | 0,073 | 0,081 | 0,117 |
+
+- En avto stane enako kot 28. 11. (Spa 0,024 ms), polje pa je cenejše: Spa pri 16 avtih 0,119 namesto 0,260 ms, pri 24 avtih 0,188 namesto 0,274 ms. Stroj je torej primerljiv, razlika pride iz kode na `main` od 28. 11.; kateri commit jo je prinesel, tukaj ni razčlenjeno.
+- Vrstni red najdražjih mest na Spa pri 24 avtih ostane: `Car.step` → `stepCS` 0,062 ms skupaj, vodenje `aiControl` 0,039, `Track.query` 0,027, `wallCollide` 0,017, trki parov in `_tow` po ~0,008.
+- Vrstice v `js/core.js` so se premaknile; imena funkcij veljajo. Zdaj: `stepCS` 3195, `get speed` 3167, `Car.step` 3687, `wallCollide` 4333, `carCollide` 4461, `BIG_FIELD` 4796, `aiControl`/`aiDrive` 4844/4845, `Race._step` 8016, `_byDist` 8718, `_pairs` 8727, `_tow` 8783; `Track.query` 1780 in `_qMain` 1820 sta ostala.
+- Lahki test: 24 avtov 8,1× en avto (meja 30×) in 1,59× 8 avtov (meja 4,5×).
+- Kje so predlogi: točka 1 (risanje) v #1319, popravki tekmecev do bita (točki 4 in 5, zavetrje) v #1214, zatikanje v #1318, smeti v `aiDrive`/`updateCars` v svoji seji. Točki 2 in 3 nimata PR; pred delom ju je treba ponovno oceniti s številkami iz te tabele, ker je korak polja zdaj približno pol krajši.
+
+## Osvežitev 3. 12.: zavetrje #1214 (biketraveler, O-2-17)
 
 - Veja združena s svežim `main` (311 commitov; #1180 je že na `main`). `LOD` ima ob novih `kn`, `tc`, `fb`, `fm` še `tw: 8`; okno v `Race._tow` nespremenjeno.
 - Enakost do bita ponovno preverjena na združeni kodi: 15 dirk po 40 s (Spa, Jezero, Monaco × 8, 9, 12, 16, 24 avtov), vsa številska polja vseh avtov na vsak 6. korak, `LOD.tw = 8` proti `LOD.tw = 16` (zanka čez vse do 16 avtov, kot prej): 0 razlik.
