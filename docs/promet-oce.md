@@ -17,7 +17,7 @@ Države (`PROMET_SETS.oce`): Australia, Papua New Guinea, Fiji, Samoa, Palau.
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
 | 1 | kenguru | KENGURU | dvojna kabina, keson, 4×4 (lestvičasta šasija), zaščitni lok spredaj | 5,37 m | bela, srebrna, peščena | [1] [2] [4] |
-| 2 | koala | KOALA | srednji SUV (samonosna karoserija) | 4,60 m | srebrna, bela, svetlo modra | [1] [2] |
+| 2 | koala | KOALA | srednji SUV (samonosna karoserija) | 4,60 m | bela, srebrna, sivo modra, rdeča, peščena | [1] [2] |
 | 3 | vombat | VOMBAT | velik terenski SUV na šasiji, 7 sedežev, škatlast | 4,90 m | bela, peščena, srebrna | [1] [4] |
 | 4 | dingo | DINGO | kompaktni hatchback, 5 vrat | 4,37 m | rdeča, bela, svetlo modra | [3] [5] |
 | 5 | — | — | majhen SUV / crossover | 4,35 m | — | [1] |
