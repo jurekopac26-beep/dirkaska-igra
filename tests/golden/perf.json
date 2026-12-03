@@ -436,9 +436,9 @@
  "savusavu": {
   "calls": 194,
   "maxCalls": 232,
-  "kverts": 555,
-  "maxKverts": 665,
-  "jsMs": 1.37
+  "kverts": 560,
+  "maxKverts": 668,
+  "jsMs": 1.36
  },
  "koror": {
   "calls": 161,

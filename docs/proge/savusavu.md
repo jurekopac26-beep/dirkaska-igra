@@ -54,6 +54,6 @@ Lasten graditelj `js/world-savusavu.js` (ovije `L.extra` skupnega sveta prelaza,
 - **Videz** kot pri drugih hišah skupnega sveta: kamnit podstavek, lesena etaža (velika hiša dve), okna na vsake 4 m stene; streha iz valovite pločevine (barva iz `L.roofs`).
 - **Predpostavke**: OpenStreetMap tu nima višine, oblike strehe ali barve za nobeno od teh stavb, zato je višina tista iz skupnega sveta (3,2 m, velika hiša 6,2 m), streha nizka in ravna na obrisu s 40 cm napusča. Stojnic in lop (manj kot 30 m²) ne spreminja. Stavba, ki bi ji širša cesta v igri ali morje vzela vogal, ostane pravokotna.
 - **Ni uporabljeno**: barve streh iz Sentinel-2 (piksel 10 m je za te strehe pregrob, pri 363 od 960 stavb prevlada rastje); širina ceste (OpenStreetMap je nima); višinski profil že sledi Copernicus DEM (največ 3,5 m odmika).
-- **Zmogljivost**: ZMOGLJIVOST
+- **Zmogljivost**: obrisi v obstoječih kosih okolice: na sliko največ 232 klicev (prej 232), 668 tisoč oglišč (prej 665 tisoč), meja 300 in 900 tisoč.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py savusavu --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
