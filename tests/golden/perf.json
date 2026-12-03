@@ -476,11 +476,11 @@
   "jsMs": 1.12
  },
  "medvode": {
-  "calls": 132,
-  "maxCalls": 147,
-  "kverts": 533,
-  "maxKverts": 780,
-  "jsMs": 1.17
+  "calls": 133,
+  "maxCalls": 150,
+  "kverts": 376,
+  "maxKverts": 581,
+  "jsMs": 0.9
  },
  "marrakesh": {
   "calls": 183,
