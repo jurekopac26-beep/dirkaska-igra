@@ -85,7 +85,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: %(desc)s,
     en: { name: 'Matebeng, Lesotho', desc: %(desc_en)s, escTo: 'To the valley' },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
-    maxRivals: 80,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~160 m of road past the line
+    maxRivals: 70,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~160 m of road past the line (80: the formula and the prototype park on each other, 3. 12. 2026)
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     roadSurface: 'makadam', runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
