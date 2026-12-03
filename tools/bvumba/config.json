@@ -1,0 +1,43 @@
+{
+  "id": "bvumba",
+  "about": "Bvumba, Zimbabve (id bvumba): the paved Bvumba Road through the forested Bvumba mountains southeast of Mutare, eastbound and uphill along the ridge towards the border range, one run (docs/proge/bvumba.md)",
+  "box": [
+    -19.095,
+    32.695,
+    -19.052,
+    32.742
+  ],
+  "closed": false,
+  "dist": {
+    "grid": 400
+  },
+  "route": [
+    [
+      -19.0637201,
+      32.7087986,
+      "Bvumba Road",
+      "start: in the forest east of the Laurenceville turn, eastbound"
+    ],
+    [
+      -19.0831328,
+      32.7287623,
+      "Bvumba Road",
+      "finish: on the ridge, southbound"
+    ]
+  ],
+  "prefer": [
+    "Bvumba Road"
+  ],
+  "geoRoads": [
+    "Bvumba Road"
+  ],
+  "geoWater": [],
+  "marks": [],
+  "places": [
+    [
+      "Bvumba",
+      null,
+      2500
+    ]
+  ]
+}
