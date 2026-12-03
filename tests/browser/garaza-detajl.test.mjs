@@ -3,7 +3,7 @@
 // 2. The snapshot (js/game.js skodaOf): the zones, the lost parts by their garage names, the torn wheels; knocks not repaired add up;
 //    an undamaged car leaves none.
 // 3. The garage: the detailed model loads without an error, its meshes carry a zone (a wheel's parts the wheel, kolo-N), nothing black, within the garage's budget
-//    (60 draw calls, 150 thousand vertices a car); the damage shows (dents, the lost parts and the wheel hidden, the cracks in the
+//    (the 'visoka' level: 120 draw calls, 400 thousand vertices a car); the damage shows (dents, the lost parts and the wheel hidden, the cracks in the
 //    third way), Popravi shows only on a damaged car and clears it, in the career too.
 //   node tests/browser/garaza-detajl.test.mjs
 import fs from 'node:fs';
@@ -59,7 +59,7 @@ try {
       T.check('the detailed model loads', s.id === 'kolibri' && s.det && s.n > 5, JSON.stringify({ id: s.id, n: s.n }));
       T.check('every mesh has a zone (or is a wheel\'s part)', s.bad.length === 0, s.bad.join());
       T.check('nothing black', s.dark.length === 0, s.dark.join());
-      T.check('within the garage\'s budget', s.stev && s.stev.klici <= 60 && s.stev.oglisca <= 150000, JSON.stringify(s.stev));
+      T.check('within the garage\'s budget', s.stev && s.stev.klici <= 120 && s.stev.oglisca <= 400000, JSON.stringify(s.stev));
       T.check('no damage: nothing shown, no Popravi', !s.stanje && !s.pop && s.wheels.every(Boolean));
     } else {
       T.check(nm + ': shown, with Popravi', s.stanje && s.stanje.udrtine && s.pop, JSON.stringify(s.stanje));
