@@ -21,4 +21,4 @@ pot čez Devil's Playground in strm zadnji del pod vrhom.
 Postavitev ostane ročno narisana in sorazmerno skrajšana (~6,2 km od ~20 km), zato se višine ne prepišejo po metrih, ampak po
 deležu poti: točka igre na deležu `f` med startom in ciljem dobi **naklon** resnične ceste na istem deležu (višinski model vzdolž
 črte OSM, zglajen čez ~150 m resnične ceste, da celice 30 m na serpentinah ne delajo stopnic; omejen na −6 do +11,5 %). Višina v igri je vsota teh naklonov
-po metrih igre, zato so vzponi, ravnine in strmine kot v resnici, skupni vzpon pa ostane ~440 m (HUD kaže prave višine linearno).
+po metrih igre, zato so vzponi, ravnine in strmine kot v resnici, skupni vzpon pa ostane ~440 m (HUD kaže prave višine linearno). Za ciljem cesta do vrha rahlo raste (~3 %, kot zadnji metri modela pod vrhom).
