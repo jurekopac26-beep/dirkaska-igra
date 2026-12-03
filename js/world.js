@@ -608,21 +608,21 @@ const World = (function () {
   let T = null;
   let CROWDS = [];   // the spectator crowds (crowdCtx) of the world being built
   let hash = null, HC = 32;
-  function buildHash() {
-    hash = new Map();
-    for (let i = 0; i < T.N; i++) {
-      const k = Math.floor(T.px[i] / HC) + ',' + Math.floor(T.pz[i] / HC);
-      let a = hash.get(k); if (!a) { a = []; hash.set(k, a); } a.push(i);
-    }
+  function buildHash() {   // the samples in HC cells over the track's box (a flat array, cells by number: no string keys in the hot loop)
+    let c0 = 1e9, c1 = -1e9, r0 = 1e9, r1 = -1e9;
+    for (let i = 0; i < T.N; i++) { const a = Math.floor(T.px[i] / HC), b = Math.floor(T.pz[i] / HC); if (a < c0) c0 = a; if (a > c1) c1 = a; if (b < r0) r0 = b; if (b > r1) r1 = b; }
+    const nc = c1 - c0 + 1, nr = r1 - r0 + 1, cells = new Array(nc * nr);
+    for (let i = 0; i < T.N; i++) { const k = (Math.floor(T.pz[i] / HC) - r0) * nc + Math.floor(T.px[i] / HC) - c0; (cells[k] || (cells[k] = [])).push(i); }
+    hash = { c0, r0, nc, nr, cells };
   }
   const _nr = { i: -1, dist: 999, lat: 0, bar: 0 };
   function nearest(x, z) {
-    const cx = Math.floor(x / HC), cz = Math.floor(z / HC);
+    const H = hash, cx = Math.floor(x / HC) - H.c0, cz = Math.floor(z / HC) - H.r0, C = H.cells, px = T.px, pz = T.pz;
     let bi = -1, bd = 1e18;
-    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
-      const arr = hash.get((cx + a) + ',' + (cz + b)); if (!arr) continue;
-      for (const i of arr) { const dx = x - T.px[i], dz = z - T.pz[i]; const d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } }
-    }
+    for (let a = -2; a <= 2; a++) { const ca = cx + a; if (ca < 0 || ca >= H.nc) continue;
+      for (let b = -2; b <= 2; b++) { const cb = cz + b; if (cb < 0 || cb >= H.nr) continue;
+        const arr = C[cb * H.nc + ca]; if (!arr) continue;
+        for (let q = 0; q < arr.length; q++) { const i = arr[q], dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } } } }
     _nr.i = bi;
     if (bi < 0) { _nr.dist = 999; _nr.lat = 999; _nr.bar = 0; return _nr; }
     _nr.dist = Math.sqrt(bd);
@@ -4566,13 +4566,18 @@ const World = (function () {
     const P = NR, D = P.D, gx = clamp((x - D.x0) / D.cell, 0, D.nx - 1.001), gz = clamp((z - D.z0) / D.cell, 0, D.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, W = D.nx, a = P.dem;
     return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - v) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * v;
   }
+  // the last nrNear's answer: asked again for the same point (often, e.g. Livorno: 4 in 10 calls) it is written back as it was computed
+  const NRM = { x: NaN, z: NaN, P: null, T: null, i: -1, d: 0, dd: 0, lat: 0, h: 0, hn: 0 };
   function nrNear(x, z) {   // Shepard blend of the road heights around (x, z): weights fall with the distance beyond each sample's barrier
-    const P = NR, cx = Math.floor(x / NRHC) - P.cx0, cz = Math.floor(z / NRHC) - P.cz0, ds = T.ds, N = T.N;
+    const P = NR, M = NRM;
+    if (x === M.x && z === M.z && P === M.P && T === M.T) { NRN.i = M.i; NRN.d = M.d; NRN.dd = M.dd; NRN.lat = M.lat; if (M.i >= 0) { NRN.h = M.h; NRN.hn = M.hn; } return NRN; }
+    const cx = Math.floor(x / NRHC) - P.cx0, cz = Math.floor(z / NRHC) - P.cz0, ds = T.ds, N = T.N, R2 = (65 + ds) * (65 + ds);   // (R2: past it from the sample, d >= 64 for sure: d >= its distance - ds)
     let ws = 0, hs = 0, bd = 1e9, bi = -1, bl = 0, ba = 0, bdd = 1e9;
     for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
       const Lc = P.cells[b * P.ncx + a]; if (!Lc) continue;
       for (let q = 0; q < Lc.length; q++) {
-        const i = Lc[q], dx = x - T.px[i], dz = z - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
+        const i = Lc[q], dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > R2) continue;
+        const al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
         if (d >= 64) continue;
         const dd = Math.max(0, d - (lat > 0 ? T.br[i] : T.bl[i])), k = 1 / (dd + 1.5), wq = k * k * k * k * (d < 48 ? 1 : sstep(64, 48, d));
         ws += wq; hs += wq * (T.hy[i] + nrBankY(i, lat));
@@ -4580,10 +4585,10 @@ const World = (function () {
         if (dd < bdd) bdd = dd;
       }
     }
-    NRN.i = bi; NRN.d = bd; NRN.dd = bdd; NRN.lat = bl;
+    NRN.i = bi; NRN.d = bd; NRN.dd = bdd; NRN.lat = bl; M.x = x; M.z = z; M.P = P; M.T = T; M.i = bi; M.d = bd; M.dd = bdd; M.lat = bl;
     if (bi < 0) return NRN;
     NRN.h = hs / ws;
-    const f = bi + ba / ds, fi = Math.floor(f), op = T.open, i0 = op ? clamp(fi, 0, N - 2) : ((fi % N) + N) % N, i1 = op ? i0 + 1 : (i0 + 1) % N, tf = op ? clamp(f - i0, 0, 1) : f - fi; NRN.hn = T.hy[i0] + (T.hy[i1] - T.hy[i0]) * tf + nrBankY(i0, bl);   // road height across from the point (the loop wraps; an open road's ends hold their height; the banked edge)
+    const f = bi + ba / ds, fi = Math.floor(f), op = T.open, i0 = op ? clamp(fi, 0, N - 2) : ((fi % N) + N) % N, i1 = op ? i0 + 1 : (i0 + 1) % N, tf = op ? clamp(f - i0, 0, 1) : f - fi; NRN.hn = T.hy[i0] + (T.hy[i1] - T.hy[i0]) * tf + nrBankY(i0, bl); M.h = NRN.h; M.hn = NRN.hn;   // road height across from the point (the loop wraps; an open road's ends hold their height; the banked edge)
     return NRN;
   }
   function nrBankY(i, o) { const b = T.bank ? T.bank[i] : 0; return b > 0 ? -b * clamp(o * T.bankSide[i], -T.w, T.w + 6) : 0; }   // banked corner: height offset at lateral offset o (as Track.bankAt)

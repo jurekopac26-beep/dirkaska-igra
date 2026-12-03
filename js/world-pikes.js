@@ -23,6 +23,7 @@
   const PKC = 5, PKT = 20, PKHC = 32;          // terrain cell (m), tile size (cells), road-sample hash cell (m)
   let PK = null;                               // per-build data: sample hash, far-field grids, terrain height grid, pads, lake
   const PKN = { i: -1, d: 1e9, dd: 1e9, lat: 0, h: 0, hn: 0 };   // pkNear: nearest sample, its distance and lateral offset, distance beyond the barrier, blended and exact road height
+  const PKNM = { x: NaN, z: NaN, P: null, T: null, i: -1, d: 0, dd: 0, lat: 0, h: 0, hn: 0 };   // (pkNear's last point and answer)
   const PKCOL = [0, 0, 0];
   function pkPrep() {
     const N = T.N, M = 520; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -68,12 +69,15 @@
     return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - v) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * v;
   }
   function pkNear(x, z) {   // Shepard blend of the road heights around (x, z): weights fall with the distance beyond each sample's barrier, so stacked legs blend smoothly
-    const P = PK, cx = Math.floor(x / PKHC) - P.cx0, cz = Math.floor(z / PKHC) - P.cz0, ds = T.ds;
+    const P = PK, M = PKNM;
+    if (x === M.x && z === M.z && P === M.P && T === M.T) { PKN.i = M.i; PKN.d = M.d; PKN.dd = M.dd; PKN.lat = M.lat; if (M.i >= 0) { PKN.h = M.h; PKN.hn = M.hn; } return PKN; }   // (the same point as the last call: its answer as it was computed)
+    const cx = Math.floor(x / PKHC) - P.cx0, cz = Math.floor(z / PKHC) - P.cz0, ds = T.ds, R2 = (65 + ds) * (65 + ds);   // (R2: past it from the sample, d >= 64 for sure)
     let ws = 0, hs = 0, bd = 1e9, bi = -1, bl = 0, ba = 0, bdd = 1e9;
     for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
       const L = P.cells[b * P.ncx + a]; if (!L) continue;
       for (let q = 0; q < L.length; q++) {
-        const i = L[q], dx = x - T.px[i], dz = z - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
+        const i = L[q], dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > R2) continue;
+        const al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
         if (d >= 64) continue;
         const dd = Math.max(0, d - (lat > 0 ? T.br[i] : T.bl[i])), k = 1 / (dd + 1.5), wq = k * k * k * k * (d < 48 ? 1 : sstep(64, 48, d));
         ws += wq; hs += wq * T.hy[i];
@@ -81,10 +85,10 @@
         if (dd < bdd) bdd = dd;
       }
     }
-    PKN.i = bi; PKN.d = bd; PKN.dd = bdd; PKN.lat = bl;
+    PKN.i = bi; PKN.d = bd; PKN.dd = bdd; PKN.lat = bl; M.x = x; M.z = z; M.P = P; M.T = T; M.i = bi; M.d = bd; M.dd = bdd; M.lat = bl;
     if (bi < 0) return PKN;
     PKN.h = hs / ws;
-    const f = clamp(bi + ba / ds, 0, T.N - 1), i0 = Math.min(T.N - 2, Math.floor(f)); PKN.hn = T.hy[i0] + (T.hy[i0 + 1] - T.hy[i0]) * (f - i0);   // road height across from the point
+    const f = clamp(bi + ba / ds, 0, T.N - 1), i0 = Math.min(T.N - 2, Math.floor(f)); PKN.hn = T.hy[i0] + (T.hy[i0 + 1] - T.hy[i0]) * (f - i0); M.h = PKN.h; M.hn = PKN.hn;   // road height across from the point
     return PKN;
   }
   function pkFar(x, z, dd) {   // the mountain away from the road
@@ -4010,7 +4014,13 @@
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const excl = [];   // tree exclusion circles (landmarks, crowds)
-    const excluded = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
+    // excluded: is (x, z) in any circle? The circles by 16 m cells (each in every cell its box touches, a cell more around), added as they come: only the circles near are tested, the same answer
+    const EXC = 16, exG = new Map(), exK = (i, j) => (i + 32768) * 65536 + (j + 32768); let exN = 0;
+    const excluded = (x, z) => {
+      for (; exN < excl.length; exN++) { const e = excl[exN], i0 = Math.floor((e.x - e.r) / EXC) - 1, i1 = Math.floor((e.x + e.r) / EXC) + 1, j0 = Math.floor((e.z - e.r) / EXC) - 1, j1 = Math.floor((e.z + e.r) / EXC) + 1;
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = exK(i, j); let L = exG.get(k); if (!L) exG.set(k, L = []); L.push(e); } }
+      const L = exG.get(exK(Math.floor(x / EXC), Math.floor(z / EXC))); if (!L) return false;
+      for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
 
     /* ---- terrain tiles (their meshes are made at the end: the verge and the far scenery that casts no shadow are merged into them, no draw calls of their own) ---- */
     let nFar = 0;   // coarse outer tiles
