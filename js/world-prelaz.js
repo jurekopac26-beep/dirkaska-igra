@@ -538,7 +538,7 @@
   function buildPrelaz(scene, tex, opts, look) {
     L = look;
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
-    const big = plBig(def), plRd = [];   // (O-3-16: coarser chunks; plRd: the road's chunk waiting for the next)
+    const plB = plBig(def), plRd = [];   // (O-3-16: coarser chunks; plRd: the road's chunk waiting for the next)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
     vrPrep(); plPrep();
@@ -625,7 +625,7 @@
       const G = P.G, grp = new THREE.Group(), TB = new Map(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = plTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        if (big) { const kk = (tj >> 1) * 65536 + (ti >> 1); let Lt = TB.get(kk); if (!Lt) TB.set(kk, Lt = []); Lt.push([ti, tj, on]); continue; }   // (O-3-16: 2×2 tiles to a mesh)
+        if (plB) { const kk = (tj >> 1) * 65536 + (ti >> 1); let Lt = TB.get(kk); if (!Lt) TB.set(kk, Lt = []); Lt.push([ti, tj, on]); continue; }   // (O-3-16: 2×2 tiles to a mesh)
         const m = new THREE.Mesh(plTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
       for (const Lt of TB.values()) { plQuiet(() => { const m = new THREE.Mesh(plGeoCat(Lt.map(t => plTileGeo(t[0], t[1], t[2]))), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); }); plPad(2 * Lt.length); }
@@ -794,7 +794,7 @@
           }
         }
         if (L.gravel) L.gravel(gs0, c0, Math.min(c0 + 60, N - 1));   // (a look's own gravel in this chunk's shoulder mesh: the side streets joining the road, js/world-savusavu-obcestje.js)
-        if (!big) { addM(gr0, aMat); addM(gl0, lMat); addM(gs0, sMat); addM(gv0, gMat); }
+        if (!plB) { addM(gr0, aMat); addM(gl0, lMat); addM(gs0, sMat); addM(gv0, gMat); }
         else {   // (O-3-16: two chunks to a mesh; the numbers drawn where each chunk's meshes would have drawn them)
           plRd.push([gr0, gl0, gs0, gv0]); plPad(2 * [gr0, gl0, gs0, gv0].filter(g => !g.empty).length);
           if (plRd.length === 2 || c0 + 60 >= N - 1) { const ms = [aMat, lMat, sMat, gMat]; plQuiet(() => { for (let q = 0; q < 4; q++) { const Lq = plRd.map(r => r[q]).filter(g => !g.empty); if (Lq.length) addM(plCat(Lq), ms[q]); } }); plRd.length = 0; }
@@ -1222,8 +1222,8 @@
        pasture; none on the rock, the scree, the snow or the cliffs ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const larch = L.forest === 'larch', med = L.forest === 'med';   // (the forest's tall trees first: the spruce, or the larch and then the stone pine in tk[3]; the Mediterranean's: the Aleppo pine, the macchia, the càrritx, the holm oak)
-    const tk = (larch ? [3, 1, 2, 4] : med ? [5, 6, 7, 8] : [0, 1, 2]).map(k => plIC(big, plTreeGeo(k), tMatT, 96));
-    const tkOwn = tk.length; if (L.treeGeo) for (const geo of L.treeGeo()) tk.push(plIC(big, geo, tMatT, 96));   // (a pass's own trees after the shared ones, kinds tkOwn, tkOwn + 1, ... for L.tree: Kanaba's, js/world-kanaba.js)
+    const tk = (larch ? [3, 1, 2, 4] : med ? [5, 6, 7, 8] : [0, 1, 2]).map(k => plIC(plB, plTreeGeo(k), tMatT, 96));
+    const tkOwn = tk.length; if (L.treeGeo) for (const geo of L.treeGeo()) tk.push(plIC(plB, geo, tMatT, 96));   // (a pass's own trees after the shared ones, kinds tkOwn, tkOwn + 1, ... for L.tree: Kanaba's, js/world-kanaba.js)
     let nTrees = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(70000 * dens), RT = rng(L.seed + 61), SP = 3.6 / Math.sqrt(dens);
@@ -1270,7 +1270,7 @@
     }
     if (L.bkCap && med) {   // the scrub on the banks under the low walls between the legs (L.bkCap, Kotor's): the macchia's bushes every few metres down
       // the bank, now and then a small holm oak on its lower half (the real slope between the legs is green with them)
-      const RB = rng(L.seed + 67), clump = plIC(big, plTreeGeo(9), tMatT, 96);
+      const RB = rng(L.seed + 67), clump = plIC(plB, plTreeGeo(9), tMatT, 96);
       for (const [si, side] of [[0, -1], [1, 1]]) for (let i = 0; i < N; i++) { const b = bk[si][i]; if (!b || !b.bank) continue;
         const r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(); if (r1 < 0.5) continue;
         const [t, f] = b.bank, oak = r3 < 0.08 && f[1] < -6, u = oak ? 0.55 + 0.25 * r2 : 0.15 + 0.7 * r2, o = lerp(t[0], f[0], u) + 0.35, yy = T.hy[i] + lerp(t[1], f[1], u) - 0.3;
@@ -1285,7 +1285,7 @@
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);   // (the grass: in the wind, and the cut)
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3].map(k => plIC(big, API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
+    const pk = [0, 1, 2, 3].map(k => plIC(plB, API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
     const flowerC = [[1.0, 0.92, 0.35], [0.66, 0.5, 0.95], [1, 1, 1], [0.95, 0.5, 0.75], [0.5, 0.65, 1.0]];
     let nPlants = 0;
     {
@@ -1392,7 +1392,7 @@
     /* ---- the view beyond the corridor (def.farDem: the ridges of the cirque, the valley below; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(L.far.wet || L.far.hz ? Object.assign((A, sl, q) => plFarCol(A, sl, q), { wet: L.far.wet, hz: L.far.hz }) : plFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    if (big) plChunksTo(scen, sceneryGroup, matV, true, true); else scen.addTo(sceneryGroup, matV, true, true);   // (O-3-16: 2×2 cells to a mesh)
+    if (plB) plChunksTo(scen, sceneryGroup, matV, true, true); else scen.addTo(sceneryGroup, matV, true, true);   // (O-3-16: 2×2 cells to a mesh)
     if (FAR && def.farDem.ice) plFarIce(FAR);   // (the glaciers on the horizon)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: plAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: plAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
