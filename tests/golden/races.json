@@ -3892,11 +3892,11 @@
  "gako/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 111.27,
+  "winner": 109.82,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d820c5a4eb7917faaad21d92"
+  "digest": "a27115dc387dc3ba43883235"
  }
 }
