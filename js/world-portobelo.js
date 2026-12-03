@@ -443,7 +443,7 @@
     /* ---- the far land beyond the corridor (200 m cells): the green hills of the rainforest, a little lower so its edge hides under the near tiles ---- */
     {
       const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step,
-        FT = F.cell * 4, ft = new Map(), gf = { quadUp: (A, ...r) => { const k = Math.floor(A[0] / FT) + ',' + Math.floor(A[2] / FT); let g = ft.get(k); if (!g) ft.set(k, g = new GB()); g.quadUp(A, ...r); } };   // (in tiles of 800 m: the camera draws only to 700 m, so three.js leaves out the tiles beyond it, out of the frustum)
+        FT = F.cell * 10, ft = new Map(), gf = { quadUp: (A, ...r) => { const k = Math.floor(A[0] / FT) + ',' + Math.floor(A[2] / FT); let g = ft.get(k); if (!g) ft.set(k, g = new GB()); g.quadUp(A, ...r); } };   // (in tiles of 2 km: the camera draws only to 700 m, so three.js leaves out the tiles beyond it, out of the frustum)
       const colF = (h, x, z) => { const t = clamp(h / 300, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return h < SEA + 2 ? [0.88, 0.84, 0.68] : [lerp(0.3, 0.22, t) * k, lerp(0.44, 0.34, t) * k, lerp(0.22, 0.18, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
