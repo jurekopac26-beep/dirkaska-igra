@@ -735,6 +735,7 @@ V igri je **53 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **JASTREB 6** | zadnji | 272 KM | 1250 kg | 130.000 kovančkov | Britanski GT iz 60-ih: dolg pokrov motorja, ovalna maska in žična platišča. |
 | **VIHAR V8** | zadnji | 517 KM | 1540 kg | 68.000 kovančkov | Ameriški »muscle car« iz 70-ih z velikim V8 (glej spodaj). |
 | **GAD 7L** | zadnji | 408 KM | 1100 kg | 190.000 kovančkov | Ameriški roadster iz 60-ih z velikim V8, stranskimi izpuhi in razširjenimi blatniki. |
+| **SOVA 55** | zadnji | 258 KM | 900 kg | 50.000 kovančkov | Dirkalna barchetta iz 50-ih: vzglavnik za voznikom, nizek vetrobran in žična kolesa. |
 
 ### Reli
 
