@@ -51,6 +51,7 @@ mere po razredu. `ord` 110 + # za 1–5, 7, 8; za ostale (116 MARAL, 121 MUNGO, 
   9 MRAVLJINČAR (iz AKSOLOTLA: visoka ravna streha, kratek pokrov, drsna zadnja vrata z vodilom, okno za njimi, pokončne zadnje
   luči, tri vrste sedežev, prestavna ročica na armaturi; 1294 / 1234), 10 TINAMU (iz KOATIJA, raztegnjen na 4,8 m: oglata žarometa
   s svetlim trakom čez visoko masko z dvema letvama, steber D v barvi karoserije, velika zadnja stranska okna, pokončne zadnje luči,
-  nizka strešna plavut, tri vrste sedežev; 1365 / 1390).
-- Ostanejo: 11–12.
-- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (8), zadeto vozilo razbito, brez napak.
+  nizka strešna plavut, tri vrste sedežev; 1365 / 1390), 11 MANAKIN (iz AGUTIJA, skrajšan na 3,6 m: višja streha, velika pokončna
+  žarometa ob robu pokrova, ozka reža maske, brez meglenk, pokončne zadnje luči ob robu strmih petih vrat, siv spodnji rob odbijačev; 1312 / 1390).
+- Ostane: 12.
+- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (9), zadeto vozilo razbito, brez napak.
