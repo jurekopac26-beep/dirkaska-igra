@@ -1,10 +1,10 @@
 {
   "id": "gako",
-  "about": "Gako, Ruanda (id gako): 3.9 km of red-earth gravel track in Bugesera (Gashora), from the valley west of Lake Rumira along the lake and up the climb to the ridge north of it; point to point, the whole of OSM track w924401724 (the grid on its first ~150 m)",
+  "about": "Gako, Ruanda (id gako): 7.8 km of red-earth gravel in Bugesera (Gashora), from the valley west of Lake Rumira along the lake, up the climb to the ridge north of it and on along the dirt roads over the ridge and down to the lake's northern bay; point to point: the whole of OSM track w924401724 (the grid on its first ~150 m), then the unclassified roads north (the user's choice A, 3. 12. 2026: 5-10 km)",
   "box": [
     -2.232,
     30.195,
-    -2.183,
+    -2.16,
     30.25
   ],
   "closed": false,
@@ -76,7 +76,61 @@
       -2.196929,
       30.214979,
       null,
-      "finish | end of w924401724 at the top of the climb, by Gashora"
+      "end of w924401724 at the top of the climb, by Gashora (the finish up to 3. 12. 2026)"
+    ],
+    [
+      -2.194475,
+      30.217537,
+      null,
+      "unclassified road north from the top of the climb (after the residential road w676856138), s 4365 m"
+    ],
+    [
+      -2.190879,
+      30.218405,
+      null,
+      "unclassified road north down the ridge, s 4780 m"
+    ],
+    [
+      -2.1875,
+      30.22035,
+      null,
+      "unclassified road north, s 5225 m"
+    ],
+    [
+      -2.184975,
+      30.222861,
+      null,
+      "unclassified road north-east, s 5675 m (past the sharp right at ~5555 m)"
+    ],
+    [
+      -2.184909,
+      30.227626,
+      null,
+      "unclassified road, the sharp left at the junction, s 6205 m"
+    ],
+    [
+      -2.181375,
+      30.226654,
+      null,
+      "unclassified road north along the ridge, s 6610 m"
+    ],
+    [
+      -2.177947,
+      30.226145,
+      null,
+      "unclassified road north, s 7010 m (past the bend at ~6960 m)"
+    ],
+    [
+      -2.174329,
+      30.224921,
+      null,
+      "unclassified road down to the bay, s 7455 m"
+    ],
+    [
+      -2.171759,
+      30.223858,
+      null,
+      "finish | unclassified road at the northern bay of Lake Rumira"
     ]
   ],
   "prefer": [],

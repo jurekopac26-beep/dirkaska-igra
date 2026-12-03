@@ -1,7 +1,8 @@
 // Gako: the red-earth gravel in Bugesera, Rwanda (def.open, four ways to drive it on one card as Isalo: the race, the time trial, the duel
 // in the traffic and the run from the police), out of the valley west of Lake Rumira between the fields, under the power line, along the
-// shore, through the sharp left and up the climb to the ridge: 3.66 km of race in the real scale (OSM, Copernicus DEM), on gravel
-// (def.roadSurface 'makadam'), the sharp left in the race's second half (docs/proge/gako.md).
+// shore, through the sharp left, up the climb to the ridge and on over it down to the lake's northern bay: 7.51 km of race in the real
+// scale (OSM, Copernicus DEM; the user's choice A, 3. 12. 2026), on gravel (def.roadSurface 'makadam'), the sharp left in the race's first
+// third (docs/proge/gako.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
 // foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/gako.test.js
@@ -22,17 +23,17 @@ check('track: »Gako, Ruanda« (English »Gako, Rwanda«), its own world (theme 
   def.name === 'Gako, Ruanda' && def.en && def.en.name === 'Gako, Rwanda' && def.theme === 'gako' && def.open && !def.leftHand &&
   def.roadSurface === 'makadam' && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length >= 3 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}, surface ${def.roadSurface}`);
-check('track: 3.4-3.9 km of race in the real scale, from the lake (~1330 m) up to the ridge', T.raceLen > 3400 && T.raceLen < 3900 &&
-  Math.min(...T.hy) > 1300 && Math.max(...T.hy) < 1600 && T.hy[T.idx(T.finishS)] - T.hy[T.idx(T.startS)] > 30,
-  `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m, climb ${(T.hy[T.idx(T.finishS)] - T.hy[T.idx(T.startS)]).toFixed(0)} m`);
+check('track: 7.2-7.8 km of race in the real scale (5-10 km), from the lake (~1330 m) over the ridge (60 m and more above the start) to the northern bay', T.raceLen > 7200 && T.raceLen < 7800 &&
+  Math.min(...T.hy) > 1300 && Math.max(...T.hy) < 1600 && Math.max(...T.hy) - T.hy[T.idx(T.startS)] > 60,
+  `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m, top ${(Math.max(...T.hy) - T.hy[T.idx(T.startS)]).toFixed(0)} m above the start`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('gako'));
 {
   const ws = (def.widths || []).map(w => w[1]);
   check('road: the track widened to 8-10 m', ws.length > 0 && ws.every(w => w >= 4 && w <= 5), ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the sharp left between half and three quarters of the race',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the sharp left in the first third of the race',
     ns.length >= 5 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) && lang.includes(`'${def.escTo || 'Na sleme'}':`) &&
-    T.names.some(q => q.n === 'Ostri levi' && (q.d - T.startS) / T.raceLen > 0.45 && (q.d - T.startS) / T.raceLen < 0.75),
+    T.names.some(q => q.n === 'Ostri levi' && (q.d - T.startS) / T.raceLen > 0.2 && (q.d - T.startS) / T.raceLen < 0.4),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
 }
 
