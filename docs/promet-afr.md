@@ -48,6 +48,7 @@ Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj).
 | ŽIRAFA | 1502/1306 | – | čez mejo, še spustiti |
 | OKAPI | 1398/1370 | 1546/1610 | narejeno (iz IMPALE: višji pas in streha, kolesa 0,345 m, črne obloge; notranjost dvignjena 0,08 m) |
 | NJALA | 1246/1356 | – | narejena (limuzina iz IMPALE: zadnje steklo, prtljažnik, brez strešnih letev, brisalca in spojlerja) |
+| ZEBRA | 1344/1074 | – | narejena (dostavni kombi iz ŽIRAFE: 4,7 m, medosje 2,55 m, streha 1,98 m, brez stranskih oken zadaj, pregrada in tovor) |
 
 Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov v igri):
 
