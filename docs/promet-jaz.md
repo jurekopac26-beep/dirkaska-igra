@@ -38,4 +38,5 @@ Filipini CAMPI 2024 (gmanetwork.com/news/money/motoring/932813); Malezija MAA 20
 
 ## Stanje
 
-- MUNGO, BIVOL, BANTENG, VARAN: v delu (veja `promet/regija-jaz`, PR #1413).
+- MUNGO, BIVOL, BANTENG, VARAN: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
+- Naprej: avtoriksa (tri kolesa) čaka odločitev (stran Odločitve); ostale vrste iz tabele po vrsti.
