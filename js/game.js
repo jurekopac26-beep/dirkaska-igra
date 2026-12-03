@@ -1871,14 +1871,18 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     // the work in steps with a frame shown between them (docs/telefon-start-dirke.md): on a phone the one long task froze the loading screen
     // for many seconds; now its bar moves between the steps and the message counts them. The world as before: the same calls in the same order
     // (the new track and its world set in one step, so no frame sees the one without the other), the race's own set-up (cb) a step of its own
+    // The world itself over several frames too (Render.buildWorldSteps: World.build's heavy pieces one per frame, the world the same bit for bit);
+    // a step that returns true has more to do and runs again after the next frame
+    let gw = null;
     const steps = [
-      () => { track = getTrack(id); Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
+      () => { if (!gw) { track = getTrack(id); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
+        if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
       () => Render.precompile(),
     ];
     let k = 0; loadMs = 0; ldBusy = true;
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (as nvStart: a frame drawn, then the next step)
     const next = () => {
-      if (k < steps.length) { const t0 = performance.now(); try { steps[k++](); } catch (e) { ldBusy = false; throw e; } loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
+      if (k < steps.length) { const t0 = performance.now(); try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; throw e; } loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
       ldBusy = false; $('loading').classList.add('off');
       cb();
     };

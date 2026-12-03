@@ -50,7 +50,7 @@ async function ena(browser, base, id) {
     const m = await page.evaluate(async (id) => {
       const g = window.__game, M = { parts: {}, frames: [], long: [], steps: [] };
       const lap = (name, obj, key) => { const f = obj[key]; obj[key] = function (...a) { const t = performance.now(); try { return f.apply(this, a); } finally { const d = performance.now() - t; M.parts[name] = (M.parts[name] || 0) + d; M.steps.push([name, Math.round(t - M.t0), Math.round(d)]); } }; return () => { obj[key] = f; }; };
-      const un = [lap('World.build', World, 'build'), lap('buildWorld', Render, 'buildWorld'), lap('precompile', Render, 'precompile'), lap('attachRace', Render, 'attachRace')];
+      const un = [lap('World.build', World, 'build'), lap('World.step', World, 'step'), lap('buildWorld', Render, 'buildWorld'), lap('precompile', Render, 'precompile'), lap('attachRace', Render, 'attachRace')];
       try { new PerformanceObserver((l) => { for (const e of l.getEntries()) M.long.push([Math.round(e.startTime - M.t0), Math.round(e.duration)]); }).observe({ type: 'longtask' }); } catch (_) { }
       let first = 0, stop = false;
       const tick = (t) => { const now = performance.now(); M.frames.push(now - M.t0);
@@ -78,7 +78,7 @@ try {
       (res[id] = res[id] || []).push(m);
       const P = m.parts;
       console.log(`${id.padEnd(10)} do prve sličice ${r0(m.first)} ms · najdaljša sličica ${r0(m.maxFrame)} ms (pri ${r0(m.maxAt)}) · zamrznjeno (sličice > 200 ms) ${r0(m.over200)} ms · ` +
-        `World.build ${r0(P['World.build'] || 0)} · buildWorld ${r0(P.buildWorld || 0)} · precompile ${r0(P.precompile || 0)} · attachRace ${r0(P.attachRace || 0)}`);
+        `World.build ${r0((P['World.build'] || 0) + (P['World.step'] || 0))} (najdaljši kos ${r0(Math.max(0, ...m.steps.filter(x => x[0] === 'World.step' || x[0] === 'World.build').map(x => x[2])))}) · buildWorld ${r0(P.buildWorld || 0)} · precompile ${r0(P.precompile || 0)} · attachRace ${r0(P.attachRace || 0)}`);
       console.log('   koraki [ime, začetek, trajanje]:', JSON.stringify(m.steps), ' dolga opravila ≥200 ms:', JSON.stringify(m.long));
       if (m.errors.length) console.log('   napake:', m.errors.slice(0, 3).join(' | '));
     }
