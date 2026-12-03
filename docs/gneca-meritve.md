@@ -67,6 +67,22 @@ Naslednja seja naj izbere sama, pred `main` pa naredi slike in meritve s temi or
 5. **`BIG_FIELD` s 16 na 8.** Vodenje in lovljenje bi pri 9–16 avtih uporabljala okno namesto vseh avtov. Prihranek je majhen (~0,01–0,02 ms pri 16 avtih), tveganje pa je, da se spremeni vedenje tekmecev (prehitevanje). Preveri teste tekmecev (`npm run test:related` za `js/core.js`).
 6. (nizko) **`LOD.min` pod 30** prinese samo ~4 %. Smiselno je šele po točki 3.
 
+## Osvežitev 3. 12. 2026 (svež `main` @ 7642d2a)
+
+Lastnik PR od 3. 12.: biketraveler (O-2-17). Veja je spojena s svežim `main`; #1180, na katerem je gradila, je že v celoti na `main`. Koda igre ostane nespremenjena. Ponovljena je samo meritev koraka v node (isti ukaz, `--sek=20`, seme 9); sličice v brskalniku niso ponovljene, zato tabela sličic zgoraj velja za stanje 28. 11.
+
+| Proga | 1 avto | 8 avtov | 16 avtov | 24 avtov |
+|---|---|---|---|---|
+| Spa | 0,024 | 0,105 | 0,119 | 0,188 |
+| Jezero | 0,012 | 0,076 | 0,078 | 0,114 |
+| Monaco | 0,012 | 0,073 | 0,081 | 0,117 |
+
+- En avto stane enako kot 28. 11. (Spa 0,024 ms), polje pa je cenejše: Spa pri 16 avtih 0,119 namesto 0,260 ms, pri 24 avtih 0,188 namesto 0,274 ms. Stroj je torej primerljiv, razlika pride iz kode na `main` od 28. 11.; kateri commit jo je prinesel, tukaj ni razčlenjeno.
+- Vrstni red najdražjih mest na Spa pri 24 avtih ostane: `Car.step` → `stepCS` 0,062 ms skupaj, vodenje `aiControl` 0,039, `Track.query` 0,027, `wallCollide` 0,017, trki parov in `_tow` po ~0,008.
+- Vrstice v `js/core.js` so se premaknile; imena funkcij veljajo. Zdaj: `stepCS` 3195, `get speed` 3167, `Car.step` 3687, `wallCollide` 4333, `carCollide` 4461, `BIG_FIELD` 4796, `aiControl`/`aiDrive` 4844/4845, `Race._step` 8016, `_byDist` 8718, `_pairs` 8727, `_tow` 8783; `Track.query` 1780 in `_qMain` 1820 sta ostala.
+- Lahki test: 24 avtov 8,1× en avto (meja 30×) in 1,59× 8 avtov (meja 4,5×).
+- Kje so predlogi: točka 1 (risanje) v #1319, popravki tekmecev do bita (točki 4 in 5, zavetrje) v #1214, zatikanje v #1318, smeti v `aiDrive`/`updateCars` v svoji seji. Točki 2 in 3 nimata PR; pred delom ju je treba ponovno oceniti s številkami iz te tabele, ker je korak polja zdaj približno pol krajši.
+
 ## Za sejo, ki prevzame
 
 - Začni z `node tools/gneca-tekmeci.js --proga=spa --avtov=16 --sek=20` in `node tools/gneca-slicica.mjs --proga=spa --tekmeci=15 --mesto=0 --sek=15` (nekaj minut). Ta dva števca primerjaj pred popravkom in po njem. Node in brskalnika ne poganjaj hkrati.
