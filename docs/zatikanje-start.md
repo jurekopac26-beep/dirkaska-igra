@@ -1,0 +1,199 @@
+# Zatikanje na startu (raziskava, 26. 11. 2026)
+
+Lastnik: partyslo. Samo raziskava: meritve in predlogi, brez spremembe kode v igri. Orodje: `node tools/zatikanje-start.mjs`.
+
+## Na kratko
+
+- **Glavni vzrok ni število avtov, ampak risanje in lovljenje zamude.** Risanje (priprava scene in ukazi WebGL) stane 22–32 ms na sličico ne glede na število avtov. Zato manj tekmecev skoraj ne pomaga: že s 6 avti je povprečna sličica 31–38 ms (cilj 16,7 ms).
+- **Ko je sličica počasna, igra v naslednji naredi več korakov fizike** (`game.js` `frame`, do 10 korakov). S 101 avtom to fiziko poveča z 12–14 na 39–40 ms, povprečna sličica naraste za 30–55 % (Spa 51 → 80 ms, p95 78 → 137 ms). To je začarani krog na startu.
+- **Konice do 100–140 ms niso od avtov:** velik čistilni premor (GC) 35–106 ms po nalaganju proge, prva sličica po zelenem (zvok 28 ms in HUD 20 ms naenkrat) in konice risanja 50–110 ms.
+- Trki (0,7 ms) in AI (1,3–1,8 ms) pri 101 avtu sta majhna. LOD na startu deluje (polno se računa ~27 od 101 avta), domneva »LOD na startu ne deluje« ne drži.
+- Killarney: HUD 7,5 ms na sličico (drugje 1,7 ms), skoraj vse v `placeNote` (vsako sličico bere `offsetWidth`, kar sproži prisilni izračun postavitve strani).
+- **29. 11.:** v dirki z več avti je bil poleg risanja drag tudi korak avta v brskalniku (avti različnih oblik za pogon JavaScripta); popravek, proračun lovljenja in meritve `main` → zdaj v razdelku »29. 11.« spodaj (dirka z 22 avti na dušenem telefonu 75–78 % → 94–98 % hitrosti; proračun lovljenja in skupni takt oddaljenih avtov pred `main` čakata na uporabnikov »ok«, vprašanje `odziv-dirka-2911`).
+
+## Metoda
+
+- Chromium v vsebniku, programski WebGL (SwiftShader), CPU upočasnjen 4× (kot srednji telefon), zaslon 844×390, `quality: normal`, `detail: low`, sence vklopljene, kamera `chase`, zvok vklopljen, seme 12345.
+- Dirka od začetka skozi luči, nato 5 s (300 sličic) po zelenem. Sličice si sledijo kot v `game.js` `frame`: koraki fizike (`sim`), `Sfx.update`, `Render.frame`, HUD. Lastna zanka igre (rAF) je ustavljena, da so v profilu samo merjene sličice.
+- **osnova**: 2 koraka na sličico (60 sl./s). **dohit**: koraki po času prejšnje sličice, do 10 (kot v igri). **dohit4**: enako, do 4 (predlog 1). **sence**: sonce brez senc. **delci**: `Render.frame` z `noFx`.
+- Razčlenitev po skupinah iz profila CDP (vzorec 200 µs, lastni čas funkcij), GC iz sledi (MinorGC, MajorGC), klici risanja in oglišča prešteti na `gl.draw*`.
+- Absolutni časi so večji kot na pravem telefonu (programski WebGL riše na CPU), razmerja med deli in prehodi pa veljajo.
+
+## Meritve (ms na sličico, prvih 5 s po zelenem, CPU 4×)
+
+JS = celotna sličica (povprečje / p95 / najdaljša). Fizika = vsi koraki (fizika, AI, trki skupaj). Polno = avtov, ki se računajo vsak korak (LOD).
+
+| Proga, avti | JS povp. / p95 / max | fizika (p95) | zvok | risanje (p95) | HUD | klici | oglišč | polno | GC (manjši; veliki) |
+|---|---|---|---|---|---|---|---|---|---|
+| Spa, 6 | 38,0 / 57,5 / 138,8 | 6,3 (11,8) | 2,7 | 27,3 (43,3) | 1,7 | 208 | 488 k | 6 | 50 × 3,4; **1 × 105,9** |
+| Spa, 22 | 35,3 / 57,9 / 112,9 | 7,5 (14,5) | 2,4 | 23,6 (39,0) | 1,7 | 222 | 523 k | 22 | 8 × 4,9; **1 × 69,7** |
+| Spa, 101 | 51,3 / 78,2 / 123,6 | 14,0 (23,9) | 2,9 | 31,5 (49,8) | 2,9 | 183 | 496 k | 26,7 | 14 × 6,1; 2 × 5,9 |
+| Spa, 101, dohit | **79,9 / 136,5 / 178,1** | **40,2 (72,0)** | 3,1 | 33,0 (53,1) | 3,6 | 198 | 455 k | 28,8 | 24 × 5,7; 2 × 9,4 |
+| Spa, 101, sence | 48,8 / 78,4 / 153,3 | 13,6 | 2,8 | 29,3 | 3,2 | 147 | 388 k | 26,7 | 13 × 6,2; 2 × 12,0 |
+| Spa, 101, delci | 49,4 / 85,4 / 142,9 | 13,8 | 3,0 | 29,8 | 2,8 | 182 | 487 k | 26,7 | 12 × 5,5; 2 × 11,5 |
+| Killarney, 6 | 36,4 / 57,3 / 111,6 | 4,1 (8,6) | 2,6 | 22,1 (35,1) | **7,6** | 167 | 389 k | 6 | 6 × 5,1; 2 × 7,8 |
+| Killarney, 22 | 39,4 / 62,8 / 90,6 | 6,3 (13,6) | 2,6 | 23,1 (36,4) | **7,4** | 167 | 394 k | 22 | 9 × 5,6; 2 × 6,5 |
+| Killarney, 61 (največ) | 41,2 / 73,9 / 113,9 | 5,9 (12,4) | 2,5 | 25,1 (43,2) | **7,8** | 178 | 416 k | 13,2 | 9 × 5,2; 2 × 6,5 |
+| Killarney, 61, dohit | 47,4 / 81,8 / 123,6 | 11,2 (26,7) | 2,4 | 25,6 (41,8) | 8,2 | 171 | 419 k | 12,9 | 13 × 5,7; 2 × 9,4 |
+| Killarney, 61, sence | 38,3 / 59,5 / 81,0 | 6,4 | 2,4 | 22,1 | 7,4 | 139 | 373 k | 13,2 | 9 × 5,3; 2 × 5,8 |
+| Killarney, 61, delci | 39,5 / 59,8 / 91,9 | 5,8 | 2,5 | 23,7 | 7,5 | 177 | 395 k | 13,2 | 8 × 6,8; 2 × 5,4 |
+| Pembrey, 6 | 31,3 / 53,8 / 94,3 | 5,1 (9,8) | 1,9 | 22,7 (39,6) | 1,6 | 224 | 734 k | 6 | 4 × 5,7 |
+| Pembrey, 22 | 34,7 / 58,2 / 107,7 | 7,7 (14,8) | 1,6 | 23,6 (38,9) | 1,7 | 241 | 760 k | 22 | 7 × 4,8; **1 × 35,2** |
+| Pembrey, 101 | 43,2 / 67,5 / 140,5 | 11,7 (21,0) | 2,1 | 26,9 (44,4) | 2,5 | 206 | 733 k | 27,2 | 11 × 5,7; 2 × 5,1 |
+| Pembrey, 101, dohit | **72,5 / 120,7 / 172,8** | **39,4 (75,8)** | 2,4 | 25,7 (40,7) | 4,9 | 201 | 629 k | 33,1 | 25 × 4,9; 2 × 7,7 |
+| Pembrey, 101, sence | 39,3 / 60,7 / 92,4 | 11,6 | 1,8 | 23,5 | 2,4 | 153 | 533 k | 27,2 | 11 × 4,6; 2 × 10,9 |
+| Pembrey, 101, delci | 39,7 / 61,0 / 93,2 | 11,1 | 1,8 | 24,6 | 2,3 | 205 | 708 k | 27,1 | 11 × 5,1; 2 × 10,2 |
+
+**Predlog 1 izmerjen** (drugi zagon, prehod `dohit4`: koraki po času prejšnje sličice, največ 4):
+
+| Proga, avti | prehod | JS povp. / p95 / max | fizika (p95) | risanje | HUD | korakov na sl. |
+|---|---|---|---|---|---|---|
+| Spa, 101 | osnova (ponovitev) | 46,2 / 74,3 / 118,5 | 12,1 (21,8) | 28,7 | 2,8 | 2 |
+| Spa, 101 | dohit (meja 10, kot zdaj) | 79,9 / 136,5 / 178,1 | 40,2 (72,0) | 33,0 | 3,6 | 8,4 |
+| Spa, 101 | **dohit4** (meja 4) | **56,6 / 86,8 / 151,7** | 20,1 (34,2) | 28,7 | 4,8 | 4,0 |
+| Pembrey, 101 | osnova (ponovitev) | 39,2 / 61,0 / 113,8 | 11,0 (17,8) | 24,4 | 2,1 | 2 |
+| Pembrey, 101 | dohit (meja 10, kot zdaj) | 72,5 / 120,7 / 172,8 | 39,4 (75,8) | 25,7 | 4,9 | 7,9 |
+| Pembrey, 101 | **dohit4** (meja 4) | **54,8 / 82,4 / 135,6** | 22,3 (39,8) | 25,9 | 4,4 | 4,0 |
+
+Ponovitev iste meritve se razlikuje do ~10 % (Spa 101 osnova: 51,3 in 46,2 ms).
+
+Vsi klici risanja (do 262) in oglišča (do 760 k) so pod mejo `tests/golden/perf.json` (~300, ~900 k).
+
+### Profil pri največ avtih (lastni čas, ms na sličico, osnova)
+
+| Proga | fizika | AI | trki | three.js | risanje (render.js) | delci | zvok | igra (HUD) | GC |
+|---|---|---|---|---|---|---|---|---|---|
+| Spa, 101 | 9,5 | 1,8 | 0,7 | 17,0 | 7,8 | 1,1 | 2,8 | 3,1 | 0,4 |
+| Spa, 101, dohit | 27,8 | 4,8 | 2,3 | 18,4 | 7,2 | 0,8 | 2,8 | 5,4 | 0,6 |
+| Killarney, 61 | 3,6 | 0,9 | 0,2 | 13,6 | 4,5 | 0,6 | 2,4 | 7,8 | 0,2 |
+| Pembrey, 101 | 8,1 | 1,3 | 0,7 | 14,3 | 6,0 | 0,8 | 2,0 | 2,6 | 0,3 |
+
+Največ časa pri Spa 101: `updateCars` (render.js, 2,2 ms), množenje matrik in `updateMatrixWorld` v three.js (3,2 ms), koraki avtov `step`/`stepCS`/`_step` (4,3 ms), `query` (prostorsko iskanje sosedov, 1,1 ms). Killarney: `placeNote` (game.js, 4,8 ms), `update` (world.js, 2,0 ms).
+
+### Najdaljše sličice (od kod konice)
+
+- Spa 6: sličica 91 = 138,8 ms, od tega fizika 112,7 ms; v isti sličici je velik GC 105,9 ms (smeti nalaganja proge). Sličica 0 po zelenem = 106,5 ms: zvok 27,9, HUD 20,4, risanje 46,1.
+- Spa 22: sličica 259 = 112,9 ms, od tega risanje 101,7 ms. Spa 101: konice risanja do 96,6 ms, fizike do 47 ms.
+- Killarney: konice HUD do 24 ms (`placeNote`). Pembrey 22: velik GC 35,2 ms.
+- **Novi senčilniki med dirko** (beleženje `renderer.info.programs`, drugi zagon): na Spa se v prvih 5 s po zelenem prevede **6 novih programov** v 5 sličicah; 3 od 6 najdaljših sličic (103–152 ms, risanje 85–114 ms) imajo nov program. Pembrey: 1 nov program. Ob nalaganju proge `Render.precompile()` (game.js `ensureTrack`) prevede samo svet, avti in učinki (dim, iskre, sledi) pridejo pozneje.
+- **Nove geometrije**: 74–165 v 5 s (sledi gum, delci), kar daje smeti za GC. Pembrey (drugi zagon): 4 veliki GC, povprečno 31 ms, največ 67 ms (sličica 42: fizika 82 ms).
+
+## Predlogi
+
+| # | Predlog | Prihranek (izmerjeno ali ocena) | Kaj pridobimo | Kaj izgubimo | Fizika vožnje |
+|---|---|---|---|---|---|
+| 1 | **Manj korakov lovljenja na sličico** (sam igralec: meja 10 → 4; na spletu ostane 64) | **Izmerjeno**: Spa 101 povp. 79,9 → 56,6 ms (−23), p95 136,5 → 86,8 (−50); Pembrey 101 povp. 72,5 → 54,8 (−18), p95 120,7 → 82,4 (−38) | Ni več začaranega kroga: počasna sličica ne pomeni še počasnejše naslednje | Do 30 sl./s se nič ne spremeni (4 koraki = 1/30 s). Pod 30 sl./s gre dirka počasneje od ure: pri tej meritvi ~0,6× namesto ~0,9×. Igra že zdaj tako dela pri meji 10, le pozneje | **Ne**: isti korak 1/120 s, isti model; časi krogov se merijo v času dirke |
+| 2 | **Ogrevanje pred zelenim**: `Render.precompile()` še enkrat po postavitvi avtov (zdaj samo ob nalaganju proge, pred avti), med lučmi en skrit izris dimov, isker in dežja; čiščenje smeti (GC) med nalaganjem, ne po zelenem | Ocena: konice 100–150 ms (6 programov na Spa, 1 na Pembreyju, veliki GC 35–106 ms) na pod ~60 ms; povprečje ~1–2 ms | Brez konic 70–140 ms v prvih sekundah (prva sličica, GC, prvo prevajanje) | Luči trajajo enako; nalaganje proge lahko traja ~0,1 s dlje | Ne |
+| 3 | **Prva sličica po zelenem razbremenjena**: zvoki starta in elementi HUD pripravljeni med lučmi | ~40 ms v prvi sličici (zvok 28 + HUD 20 → ~3 + ~2) | Brez sunka točno ob zelenem, ko so vsi avti skupaj | Nič opaznega | Ne |
+| 4 | **HUD brez prisilne postavitve**: `placeNote` naj ključ preveri brez branja `offsetWidth` vsako sličico (samo ob spremembi razreda HUD ali zaslona) | ~5 ms na sličico na Killarneyju (HUD 7,5 → ~2,5), konice HUD do 24 ms | Killarney in proge z znaki ovinkov tečejo enako gladko kot Spa | Nič | Ne |
+| 5 | **Sence na startu ugasnjene na počasni napravi** (samodejno, ko je sličica več kot 25 ms) | 2,3–3,4 ms, 36–53 klicev risanja manj | Manj dela pri risanju, kar je največji stalni strošek | Prve sekunde brez senc avtov na počasnih napravah | Ne |
+
+Drugo: delci brez dima prihranijo 1,7–2,3 ms (manj od senc, izgubimo pa dim na startu). Ostrejši LOD za tekmece daleč za igralcem bi prihranil ~3–4 ms pri 101 avtu, vendar spremeni fiziko tekmecev (manj korakov), zato ni med predlogi.
+
+## Priporočilo
+
+**Predloge 1 + 2 + 3 + 4 izvesti skupaj** (nobeden ne spremeni fizike vožnje; v kodi so to `game.js` `frame`, `ensureTrack` ali začetek luči, `Render.precompile`, `placeNote`).
+
+- 1 odpravi začarani krog (izmerjeno −18 do −23 ms povprečno, −38 do −50 ms p95 pri 101 avtu) in je največji prihranek.
+- 2 in 3 odpravita konice v prvih sekundah, ki jih manj tekmecev ne odpravi (prevajanje senčilnikov, GC po nalaganju, prva sličica po zelenem).
+- 4 je samo Killarney in proge z znaki ovinkov, ~5 ms na sličico.
+- 5 (sence) samo, če po 1–4 še zatika: prihrani 2–3 ms, a vidno vzame sence.
+
+Stalni strošek risanja (22–32 ms pri CPU 4×) ostane; to je tema grafike (#1069 in nadaljnje), ne starta.
+
+## Izvedba (26. 11., veja `zatikanje/start`)
+
+Odločitev uporabnika 26. 11. ob 11.10: DA, s pogojem (korak, sile in vožnja ostanejo enaki).
+
+- **1 izvedeno**: `game.js` `frame`: sam igralec največ 4 koraki na sličico (prej 10), na spletu ostane 64. Korak ostaja 1/120 s; pod 30 sličicami na sekundo gre dirka počasneje od ure (kot prej pod 12).
+- **2 izvedeno**: `Render.precompile(true)` v `newRace` po postavitvi avtov: senčilniki avtov in vse slike materialov gredo na grafično kartico pred uvodom, ne v prvih sličicah po zelenem.
+- **3**: zvok in HUD se na `main` že zaženeta v `newRace` (pred lučmi, `Sfx.setRunning`). Prva sličica po zelenem: dohitevanje fizike (27–31 ms, s 4 koraki pol manj), `Render.frame` 20–22, prisilna postavitev HUD (`h-map`, ~20 ms), zvok starta 4–5 ms. Preostanek ni vreden tveganja v HUD.
+- **4 ni izveden** (`placeNote`, Killarney): ni del te odločitve.
+
+
+### Meritve ZDAJ/POTEM
+
+`node tools/zatikanje-start.mjs --zanka --proge=spa,pembrey --naprava=telefon,racunalnik --ponovi=2` (ZDAJ: `main`, `GAME_ROOT`; POTEM: ta veja). 22 avtov, prvih 5 s po zelenem po uri, ms na sličico (JS z umetno uro, kot zgoraj). Povprečje in prva sličica: povprečje dveh zagonov; najdaljša: največja od dveh.
+
+| Naprava, proga | povp. ZDAJ → POTEM | prva po zelenem | najdaljša | najdaljša med uvodom in lučmi | čas dirke v 5 s |
+|---|---|---|---|---|---|
+| telefon (CPU 4×), Spa | 43,3 → 42,0 | 94,9 → 82,8 | 135,4 → 102,5 | 786 → 732 | 4,9 → 3,8 s |
+| telefon (CPU 4×), Pembrey | 47,4 → 31,5 | 116,6 → 64,4 | 146,8 → 179,8 | 1370 → 654 | 4,9 → 4,4 s |
+| računalnik, Spa | 7,4 → 7,5 | 22,7 → 19,4 | 60,9 → 44,7 | 602 → 586 | 5,0 → 5,0 s |
+| računalnik, Pembrey | 7,1 → 6,5 | 17,4 → 19,0 | 32,3 → 25,7 | 707 → 496 | 5,0 → 5,0 s |
+
+- Telefon: prva sličica po zelenem krajša (−12 do −52 ms), največ korakov na sličico 10 → 4. Pembrey povprečje −16 ms (ni več začaranega kroga). Spa povprečje skoraj enako: risanje ostane (22–32 ms).
+- Pembrey POTEM 179,8 ms: ena sličica v enem zagonu (drugi zagon 61,2 ms), verjetno GC; GC ostaja (predlog 2 ga samo premakne v nalaganje).
+- Čas dirke 3,8–4,4 s v 5 s na telefonu: pod 30 sličicami na sekundo gre dirka počasneje od ure (posledica meje 4, odločitev). Računalnik: brez spremembe, 60 sličic na sekundo.
+- Uvod in luči: najdaljša sličica (prva sličica uvoda, prevajanje in nalaganje slik) na Pembreyju 1370 → 654 ms, drugje −16 do −211 ms.
+
+## 27. 11.: meja korakov v gneči z LOD (#1180)
+
+Z LOD (#1176) gre v korak fizike okoli 66 avtov namesto 101, zato je meja 4 izmerjena znova: Spa, 101 avto, start z mesta 50, telefon 844×390, procesor 4× počasnejši, 20 s, dva kroga izmenično (`tools/gneca-slicica.mjs`, `--lod='{"fs":N}'`).
+
+| največ korakov na sličico | sličica (ms) | p95 (ms) | najdaljša (ms) | hitrost dirke |
+|---|---|---|---|---|
+| 4 (kot od 26. 11.) | 48,8 | 77,6 | 132–192 | 68 % |
+| 6 | 57,9 | 99,3 | 136–166 | 79 % |
+| 10 | 69,7 | 122,7 | 192–223 | 90 % |
+
+- Več korakov dirko približa pravemu času, a podaljša vsako sličico (10 korakov: povprečje +21 ms, p95 +45 ms). Tudi z 10 koraki dirka ne drži ure: na startu je skoraj vse polje ob drugem avtu, zato gre v korak skoraj vseh 101 avtov.
+- **Ostane 4** (odločitev 26. 11.). Izbira 4, 6 ali 10 je vprašanje `gneca-1180-koraki` na strani Odločitve; za poskus na telefonu `?proga=spa&nacin=dirka&tekmeci=99&koraki=6` (4–10, `Core.LOD.fs` za obisk, velja samo v zelo velikem polju). Uporabnik je 29. 11. odgovoril: ostane 4. Istega dne je na veji ob meji 4 dodan proračun lovljenja (do 8 korakov, dodatni samo, če fizika sličice z njim ostane v 16 ms; razdelek »29. 11.« spodaj; pred `main` čaka na uporabnikov »ok«, vprašanje `odziv-dirka-2911`).
+- Najdaljša sličica je ena sama sličica v 20 s (isto stanje med zagoni 115–192 ms); za primerjavo je zanesljivejši p95.
+- Isti PR brez spremembe meje: ura in hitrost na zaslonu ne sprožata več preračuna postavitve strani (4,5 → 1,5 ms na sličico), iskanje vzorcev proge je hitrejše (korak 4,7 → 4,3 ms, sled bit-za-bit enaka); sličica v gneči 50,9 → 48,8 ms, sam 19,7 → 20,1 ms (šum meritve ±5 %).
+
+## 28. 11.: kam gre čas sličice v gneči in kaj ne pomaga (#1180)
+
+Ista meritev (Spa, 101 avto z mreže, igralec 50., telefon 844×390, procesor 4× počasnejši); profil sličice v gneči proti enemu avtu na isti progi (`tools/gneca-slicica.mjs --surovo=pot.cpuprofile`):
+
+| del sličice (ms) | gneča | sam | razlika |
+|---|---|---|---|
+| fizika (gneča: 4 koraki × 4,4 ms) | 17,4 | 0,7 | +16,7 |
+| risanje | 24,8 | 11,9 | +12,9 |
+| prikaz podatkov, zvok, drugo | 8,1 | 3,1 | +5,0 |
+| delo skupaj | 50,3 | 15,7 | +34,6 |
+| razmik sličic (najmanj 16,7 ms, zaslon 60 Hz) | 50,3 | 18,2 | +32,1 |
+
+- V razliki risanja: izris three.js (klici risanja, sprehod prizora, sence) ≈ +7 ms, priprava avtov (`updateCars`) ≈ +4,5 ms, drugo ≈ +1,4 ms; v vrstici pod njo prikaz podatkov ≈ +2 ms, zvok ≈ +1,4 ms (od tega ≈ 0,7 ms priprava zvočnih valov na začetku dirke, `prepRun`: enako skupno delo kot pri enem avtu, razdeljeno na manj sličic). V prizoru je 5–43 avtov, 58–96 od 101 jih `carCull` izloči; oddaljen avto v pogledu stane 3 klice risanja (≈ 0,09 ms). Klici v prosti meritvi (prvih ≈ 15 s dirke) največ 298–301, oglišča do 685 tisoč; zastoj v prvem ovinku pride pozneje (≈ 20.–27. s dirke) in ima v vzorčenju stalnega testa `spa101` (`tests/browser/perf.test.mjs`) do 306 klicev, enako na osnovi #1176.
+- Korak fizike 101 avta po funkcijah (profil v node, `tools/gneca-korak.js`; v koraku je povprečno 66 od 101 avtov): korak avta (`Car.step`) 41 %, vodenje tekmecev (`aiControl`) 19 %, trki med avti (`_pairs`, `pair`) 9 %, trki z zidom (`wallCollide`) 7 %, `_tow` 4 %, lastno delo koraka dirke 10 %. Prihranek, ki se pozna, je zato samo v manj avtih na korak ali v cenejšem koraku oddaljenega tekmeca.
+- Narejeno (na sliki se ne pozna): avtom zunaj pogleda se nagib karoserije in zasuk koles nastavita šele ob vrnitvi v prizor (`carPose` v `js/render.js`): ≈ 0,25 ms na sličico (`updateCars` 9,5 → 8,7 % sličice).
+- Izmerjeno in zavrnjeno, ne ponavljaj: nižji skupni takt za avte ob drugem avtu brez polnega takta za avte, ki se dotikajo (polje se upočasni in zastane; s polnim taktom za dotikajoče se avte deluje: 29. 11. spodaj); redkejše posodabljanje oddaljenih vidnih avtov pri risanju (≈ 0,5 ms, vidno); slog pik na zemljevidu (≈ 0,05 ms, v šumu meritve); krajše držanje pravila »ob drugem avtu« (`LOD.nrT`: ≈ 9 % manj avtov na korak, opuščeno).
+- Ocenjeno iz profila in opuščeno: vodenje oddaljenih tekmecev v nižjem taktu (≈ 1 ms, tveganje zastoja), vreme enkrat na sličico (≤ 0,3 ms), izpuščanje matrik skritih delov oddaljenih avtov (≈ 0,3–0,5 ms, poseg v veliko kode). Učinki in poškodbe izločenih avtov namenoma tečejo naprej, da dirka s semenom in slika ostaneta enaki.
+- Meritev niha z vsem strojem: ista koda 36,5–50,3 ms na sličico, korak fizike 3,5–4,4 ms. Razlika nekaj ms med zagonoma zato ne pove nič; majhne prijeme primerjaj po deležih funkcij v profilu, sličico pa deli z nedotaknjenim korakom fizike.
+- Sklep: majhni prijemi so izčrpani. Dirka teče s polno hitrostjo šele pri sličici pod 33,3 ms (4 koraki po 8,33 ms). Ocene iz profila za večje spremembe (vprašanje `gneca-1180-zgradba` na strani Odločitve): oddaljeni tekmeci na preprostejšem modelu, fizika ≈ 17 → ≈ 6 ms na sličico; prave sence samo bližnjim avtom in pege v enem klicu ≈ −1,6 ms (vse polje brez pravih senc ≈ −3,4 ms).
+
+## 29. 11.: odziv avta v dirki z več avti proti vožnji na čas
+
+Pritožba: v dirki z več avti se avto ne odziva tako kot v vožnji na čas. Model igralčevega avta je v vseh načinih isti; razlika je v zanki igre: korak fizike je stalen (1/120 s) in sličica jih nadoknadi največ 4 (odločitev 26. 11.), zato dirka pri sličici nad 33,3 ms teče počasneje od ure in se vse, tudi volan in zavora, zgodi kasneje. Meritev kot 27. 11. (Spa, telefon 844×390, procesor 4× počasnejši, `tools/gneca-slicica.mjs`), ena serija zaporedoma na mirnem stroju: `main` (c913f90b, prek `GAME_ROOT`) proti tej veji (`main`, #1180 in to delo), po dva ali trije zagoni (sam in razčlenitev: po en zagon). Hitrost dirke = čas dirke proti uri. Pravilo proračuna lovljenja je bilo isti dan spremenjeno (spodaj), zato so vrednosti »zdaj« ter proračuna 16 in 24 ms iz druge serije poldrugo uro kasneje na istem stroju (po dva zagona; 24 ms: po en); `main`, veja #1180, »brez proračuna« in prvo pravilo so iz prve.
+
+| Spa, dušen telefon: `main` → zdaj | sličica (ms) | korak fizike (ms) | risanje (ms) | hitrost dirke |
+|---|---|---|---|---|
+| dirka z 22 avti s semaforja, prvih 30 s | 39,4–42,0 → 30,6–37,4 | 2,78–3,00 → 1,60–1,78 | 22,9–24,0 → 19,9–24,2 | 75–78 % → 94–98 % |
+| 101 avto, start kot v igri (leteči, igralec zadnji), prvih 30 s | 50,0–55,5 → 41,5–45,0 | 4,27–4,87 → 2,60–2,62 | 24,8–27,0 → 22,9–25,8 | 60–66 % → 83–87 % |
+| 101 avto s semaforja, igralec 50., prvih 20 s | 71,0–72,7 → 45,6–47,1 | 7,55–7,79 → 3,50–3,64 | 29,0–29,1 → 23,5–24,4 | 46–47 % → 75–78 % |
+| sam na progi, prvih 20 s | 25,4 → 19,9–20,9 | 0,44 → 0,27–0,28 | 18,7 → 15,1–16,0 | 94 % → 99–100 % |
+
+Razčlenitev po stanjih kode (sličica ms / korak fizike ms / hitrost dirke):
+
+| stanje kode | 22 avtov, 30 s | 101 avto, leteči start, 30 s | 101 avto s semaforja, 20 s |
+|---|---|---|---|
+| `main` | 39,4–42,0 / 2,78–3,00 / 75–78 % | 50,0–55,5 / 4,27–4,87 / 60–66 % | 71,0–72,7 / 7,55–7,79 / 46–47 % |
+| veja #1180 pred tem delom | 39,3 / 2,68 / 78 % | 52,9 / 4,88 / 63 % | 59,4 / 6,25 / 56 % |
+| zdaj brez proračuna lovljenja (`&proracun=0`) | 36,6 / 1,95 / 81 % | 42,9 / 2,78 / 74 % | 49,3–49,7 / 3,83–3,95 / 65–66 % |
+| prvo pravilo proračuna, 16 ms (opuščeno; spodaj) | 33,8–37,1 / 1,58–1,75 / 98 % | 42,3–42,7 / 2,55–2,63 / 89–91 % | 53,1–55,1 / 3,90–4,24 / 68–71 % |
+| zdaj, proračun 16 ms (privzeto) | 30,6–37,4 / 1,60–1,78 / 94–98 % | 41,5–45,0 / 2,60–2,62 / 83–87 % | 45,6–47,1 / 3,50–3,64 / 75–78 % |
+| zdaj, proračun 24 ms (`&proracun=24`) | 36,2 / 1,76 / 99 % | 45,3 / 2,63 / 94 % | 54,5 / 3,85 / 77 % |
+
+Prvih 5 s po zeleni luči z 22 avti (`tools/zatikanje-start.mjs --zanka`, telefon, po dva zagona, `main` → zdaj): Spa sličica 50,1–51,7 → 38,0–42,1 ms, čas dirke v 5 s 3,2–3,3 → 4,3–4,6 s; Pembrey 49,0–49,2 → 39,5–45,2 ms, 3,3–3,4 → 4,2–4,6 s; prva sličica po zelenem 99–109 → 61–111 ms (ena sama sličica, zagoni se razlikujejo).
+
+- **Drag korak avta v brskalniku (na `main`).** Na `main` nov avto nastane s 133 ključi v 12 različnih vrstnih redih (po modelu in možnostih), druge mu igra doda kasneje, vsakemu po svoje. Pogon JavaScripta ima take avte za različne razrede, zato hitra koda fizike in vodenja tekmecev do njihovih podatkov dostopa po počasnejši splošni poti. Gola zanka na strani igre (brez dušenja, µs na korak enega avta po prvih 5 s dirke): `main` 13–31 glede na sestavo polja, zdaj 7–12 (prva dirka po nalaganju 13–17): približno 2-krat ceneje (po dirkah 1,3–2,6-krat), pri 22 avtih enako kot pri 101. Zanke razveljavitev na `main` ni (`tools/razveljavitve.mjs`: največ 10 ponovitev na istem mestu); mehanizem je sklep iz odvisnosti cene od sestave polja, ni izsleden do posameznega dostopa.
+- **Popravek: ena oblika avta.** Konstruktor `Car` (`js/core.js`) na začetku našteje vseh 142 pogojnih in kasnejših ključev (s 129 iz telesa skupaj 271); kasneje se avtu noben ključ ne doda in ne izbriše (`delete` → `undefined` v `js/game.js`). Vseh 101 avtov ima en skriti razred v node in v brskalniku. Obnašanje je do bita enako: 8 dirk v node (0, 21 in 100 tekmecev, semafor in leteči start, po 20 s) da enak razpršek stanja kot pred spremembo oblike; v brskalniku sta dirka z 22 avti in vožnja sam do bita enaki kot na `main`.
+- **Past na poti (na `main` je ni bilo).** Ko so vsi avti dobili isto obliko, je srednja stopnja Chromiumovega prevajalnika funkcijo `stepCS` zavrgla pri `this.csKs += …`: polje, ki je držalo samo `undefined` in ulomke, je dobilo celo število 0 (skoraj vsak avto skoraj vsak korak), preverjanje pred vpisom pade (»Smi«), koda se zgradi enaka in spet pade: 89-krat v 30 s na istem mestu, korak avta 24–32 µs (kot na `main`). Node te stopnje nima, zato testi v node tega ne vidijo. Popravek: vsak našteti ključ je najprej vpisan kot celo število in nato `undefined`.
+- **Prva dirka po nalaganju.** 84 podatkov z ulomki je bilo najprej vpisanih kot cela števila; ob prvem ulomku je pogon razred avtov preuredil (77-krat v prvi dirki: vsi avti se preselijo, hitra koda se zavrže). Zdaj so najprej vpisani kot `NaN`, nato s pravo vrednostjo: preureditev 0. Učinek: v node prva dirka 25–30 % hitrejša, v goli zanki brskalnika brez jasne razlike, v zanki igre v prvih 10 s malenkost bolje (dva zagona).
+- **Manj avtov na korak v zelo velikem polju** (samo nad 30 avti; `LOD.kn`, `LOD.tc`). Avti ob drugem avtu so se daleč od igralca računali vsak korak; zdaj vsi taki na istih korakih, vsak 4. (30 Hz), s polnim taktom (pol sekunde po zadnjem dotiku) samo tisti, ki se dotikajo, z istim trkom in škodo. Spa, 101 avto s semaforja: 60 → 44 avtov na korak. V 288 štartih na vsak način (prvih 40–60 s) je varnostni avto prišel na progo 48-krat in 48-krat, pot polja z zadnjega mesta 93,1 in 95,0 km, s 50. mesta 185,7 in 185,1 km, škoda enaka. Zavrnjeno: brez polnega takta za dotikajoče se avte polje zastane v prvem ostrem ovinku (varnostni avto v 6 štartih od 8); mehak dotik namesto trka pusti avte stati na zunanji strani prvega ostrega ovinka (varnostni avto v prvih 27 s v 17 štartih od 96 proti 6, brez LOD 5). Za poskus `&redko=0` (kot do 29. 11.).
+- **Proračun lovljenja** (`LOD.fb` 16 ms, `LOD.fm` 8; `js/game.js`, `frame`): sličica, ki bi potrebovala več kot 4 korake, jih nadoknadi do 8, vsakega dodatnega samo, če fizika sličice z njim (po povprečni ceni njenih dosedanjih korakov) ostane v 16 ms prave ure: 5. korak pri koraku do 3,2 ms, 6. do 2,67, 7. do 2,29, 8. do 2,0 ms. Fizika sličice zato ne traja dlje kot 16 ms, razen kadar toliko trajajo že 4 koraki; kjer je draga (na `main` 101 avto: 4 koraki 17–31 ms), ostane pri 4 korakih in sličica ni daljša. Velja za dirko vsake velikosti in vožnjo na čas z enim igralcem, ne za splet. Po tabeli: pri 22 avtih da cenejši korak sam 75–78 → 81 % (en zagon, na robu razpona zagonov), s proračunom 94–98 % (prvih 15 s 88–96 %, nato 100 %); 101 avto, leteči start: 74 → 83–87 % ob enako dolgi sličici (prvih 15 s 78–82 %, nato 89–92 %); s semaforja 65–66 % pri 49,3–49,7 ms → 75–78 % pri 45,6–47,1 ms (sličica ni daljša verjetno zato, ker se dirka, ki teče hitreje, prej raztegne; to je sklep, ne meritev. Prvih 15 s 77–82 %; v oknu 15–20 s, kjer korak stane ≈ 4,6 ms, je proračun zaprt: 65–67 % pri 51–52 ms, kot pri 4 korakih). S 24 ms: 99 %, 94 % (sličica enako dolga) in 77 % pri 54,5 ms (s semaforja torej 8 ms daljša sličica brez hitrejše dirke). Prvo pravilo istega dne (dodatni korak, dokler so koraki sličice trajali manj kot 16 ms, torej do enega koraka čez) je dalo 98 %, 89–91 % in s semaforja 68–71 % pri 53,1–55,1 ms: tam 4–6 ms daljšo sličico za 1–5 točk, proti uporabnikovi odločitvi istega dne o vprašanju `gneca-1180-koraki` (ostane 4 koraki: najkrajše sličice), zato je zamenjano. **Na veji 16 ms.** Proračun je delna sprostitev meje 4 (odločitvi 26. in 29. 11.), skupni takt pa pravilo »ob drugem avtu poln korak« iz vprašanja `gneca-1176-razdalja-lod`, zato oba pred `main` čakata na uporabnikov »ok«: vprašanje `odziv-dirka-2911` na strani Odločitve (proračun 16, 24 ali 0); za poskus na telefonu `&proracun=<0–40>` in `&redko=0`.
+- **Kaj ostane.** Sličica je z več avti še vedno daljša kot sam (22 avtov 31–37 ms, v prvih 5 s po zelenem 38–45 ms; 101 avto 42–47 ms; sam 20–21 ms): to je nižje število sličic na sekundo, ne več počasna dirka (počasnejša od ure ostane v prvih sekundah po startu, v prvih 15 s gneče in v gneči s semaforja). V sličici z 22 avti: risanje 20–24 ms (sam 15–19), fizika 6–8 ms (sam ≈ 1), drugo 5–6 ms. Možnosti (odločitev uporabnika): LOD tudi za dirke z 22 avti (spremeni vožnjo oddaljenih tekmecev in referenčne vrednosti), ogrevanje kode fizike med nalaganjem, za gnečo preprostejši model oddaljenih tekmecev (vprašanje `gneca-1180-zgradba`: uporabnik ga je 29. 11. določil za novo temo, najprej zasnova; ta lahko kasneje nadomesti skupni takt). V knjižnici three.js se pri risanju ena razveljavitev ponavlja enako kot na `main` (≈ 85-krat v 30 s, `js/vendor/three.r128.min.js:7:243960`); knjižnice ne spreminjamo, učinek ni izmerjen.
+- **Varovali.** `tests/oblika-avta.test.js` (node, 12 preverjanj: en vrstni red ključev za vse modele in možnosti, nobenega `delete`, prva vrednost vsakega ključa) in `tools/razveljavitve.mjs` (brskalnik: dirka v zanki igre z zapisom pogona, `--log-deopt`; izhod 1, če se razveljavitev na istem mestu naše kode ponovi več kot 40-krat; vmesno stanje z zanko ujame, na `main` in na končni kodi je ni; z `--dnevnik=mapa` pusti zapis z vrsticami `code-deopt`). Meje: test vidi samo lastne ključe avta v svojih dirkah; orodje (≈ 1 min) ni v nočnem krogu.
+- **Testi.** Šest testov, ki so odsotnost ključa preverjali z `in`, zdaj preverja vrednost `undefined` (ključ obstaja od nastanka avta). Test LOD, razdelek 7 (Spa, 100 tekmecev s semaforja, brez zastoja v prvih ovinkih): drugo seme je 1 namesto 7, ker je štart s semenom 7 z novim taktom eden tistih, v katerih se prvi ovinek zamaši (tekmec stoji 3,5 s, varnostni avto po 21 s). To preverjanje pade v 15 štartih od 96 z novim taktom, v 15 od 96 s prejšnjim (druga semena) in v 5 od 48 brez LOD; semeni 9 in 1 uspeta na vse tri načine.
+- **Meritev.** Dušenje »4×« v Chromiumu korak fizike upočasni ≈ 5,4-krat; ura meritve ne šteje časa izrisa slike (programski rasterizator). Zagoni iste kode se razlikujejo za nekaj ms (22 avtov zdaj 30,6 in 37,4 ms) in od dneva do dneva (veja #1180 s semaforja 27. 11. 48,8 ms in 68 %, danes 59,4 ms in 56 %; `main` v prvih 5 s po zelenem na progi Spa 26. 11. 42,0 ms, danes 50–52), zato razponi in primerjava samo znotraj iste serije; en zagon serije je zmotil drug proces na stroju, zavržen je in ponovljen. Med serijama istega dne se stroj ni opazno premaknil (»brez proračuna« s semaforja 49,3 ms in 66 % v prvi, 49,7 ms in 65 % v drugi). Na računalniku brez dušenja je dirka z 22 avti tekla s polno hitrostjo že prej (26. 11.: Spa 7,4–7,5 ms na sličico, v 5 s 5,0 s dirke); tam je korak avta cenejši, hitrost dirke pa enaka. Tudi sam na progi je `main` na dušenem telefonu tekel s 94 % hitrosti (zdaj 99–100 %; od 4,5 ms krajše sličice v prvi seriji je ≈ 4 ms popravek postavitve strani iz #1180: 5,1 → 1,2 ms).
+- **Primerjava na telefonu:** `?proga=spa&nacin=dirka&tekmeci=99&redko=0&proracun=0` (takt in meja kot prej; oblika avta ostane nova) proti `?proga=spa&nacin=dirka&tekmeci=99`; z 22 avti `?proga=spa&nacin=dirka&tekmeci=21&proracun=0` proti `?proga=spa&nacin=dirka&tekmeci=21`.
