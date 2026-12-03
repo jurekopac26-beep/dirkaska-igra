@@ -4837,7 +4837,8 @@ const Render = (function () {
     const cx = camera.position.x, cz = camera.position.z;
     camera.updateMatrixWorld(); _vFr.setFromProjectionMatrix(_vPm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const c of world.cull) { const dx = c.x - cx, dz = c.z - cz, rr = detailDist + c.r, m = c.m; m.visible = dx * dx + dz * dz <= rr * rr;
-      if (m.visible && m.userData.vb && !m.castShadow && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); } }   // (and not this frame's view: World's chunkBoxes)
+      if (m.visible && m.userData.vb && !m.castShadow && !boxesIn(m, _vFr)) { m.visible = false; m.userData.ov = true; offView.push(m); }   // (and not this frame's view: World's chunkBoxes)
+      else if (m.visible && m.userData.farG && boxesFar(m, camera.position)) { m.userData.g0 = m.geometry; m.geometry = m.userData.farG; farOn.push(m); } }   // (NIZKA: a chunk all far, its coarser shape this frame: World's farShapes)
   }
   // a plant chunk none of whose boxes (World's chunkBoxes, made world-wide here once) is in the frustum fr: not drawn this frame. Its shadow
   // copy (NIZKA) is drawn while one of them is in the sun's shadow box (init: the shadow map's show); after the frame they are shown again
@@ -4848,7 +4849,16 @@ const Render = (function () {
     for (let k = 0; k < B.length; k++) if (fr.intersectsBox(B[k])) return true;
     return false;
   }
-  function unviewCull() { for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0; }
+  // a plant chunk none of whose boxes is nearer the camera than FAR_D: drawn this frame with its coarser shape (World's farShapes, NIZKA);
+  // after the frame its own shape is back (unviewCull), so between frames everything is as built
+  const FAR_D = 80, farOn = [];
+  function boxesFar(m, p) {
+    const B = m.userData.vbw || (boxesIn(m, _vFr), m.userData.vbw);
+    for (let k = 0; k < B.length; k++) if (B[k].distanceToPoint(p) < FAR_D) return false;
+    return true;
+  }
+  function unviewCull() { for (const m of offView) { m.visible = true; m.userData.ov = false; } offView.length = 0;
+    for (const m of farOn) { m.geometry = m.userData.g0; m.userData.g0 = null; } farOn.length = 0; }
   // the big screen by the main grandstand (js/world-zaslon.js): its live picture (VISOKA) drawn after the frame from a TV post beside the
   // track, for the next frame's view: the haze for that camera's distance, the sky dome round it, the cars out of the main view (carCull)
   // near the car it follows put back for it, no names over the cars, the glows sized for its lens; all as it was after

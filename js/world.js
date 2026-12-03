@@ -90,6 +90,67 @@ const World = (function () {
     if (base.userData.treeH > 0 && n > 24) out = treeShadow(base, out);   // (a tree's: a few faces over its crown, in its coarse copy's place; a smaller one casts its own)
     SHLO_GEO.set(base, out); return out;
   }
+  // NIZKA (the phone, docs/telefon-lod.md): an instanced plant or rock chunk (IChunks) whose every part is far from the camera is drawn with a
+  // coarser copy of its unit shape (Render's cullByDistance swaps the chunk's geometry for the frame, unviewCull swaps it back), so a far wood
+  // costs about half its vertices; near the road everything is as built. The copy: the shape's vertices merged on a grid over its box, each
+  // cell's green vertices apart from the rest (a crown's from its trunk) at their average, the triangles left (no repeats); the finest
+  // grid that leaves at most FAR_KEEP of the triangles, else none (a small shape: as it is)
+  let FARQ = [];
+  const FAR_GEO = new WeakMap(), FAR_KEEP = 0.55, FAR_GRIDS = [[4, 5, 4], [3, 4, 3], [3, 3, 3], [2, 3, 2]];
+  function farGeo(base) {
+    if (FAR_GEO.has(base)) return FAR_GEO.get(base);
+    const P = base.attributes.position, N = base.attributes.normal, C = base.attributes.color, I = base.index, n = I ? I.count : P.count;
+    let out = null;
+    if (n >= 120 && Object.keys(base.attributes).every(a => a === 'position' || a === 'normal' || a === 'color')) {
+      if (!base.boundingBox) base.computeBoundingBox();
+      const b = base.boundingBox, at = (t) => I ? I.getX(t) : t;
+      for (const [NX, NY, NZ] of FAR_GRIDS) {
+        const wx = (b.max.x - b.min.x) / NX || 1, wy = (b.max.y - b.min.y) / NY || 1, wz = (b.max.z - b.min.z) / NZ || 1;
+        const cell = new Map(), acc = [], vid = new Int32Array(P.count);
+        for (let i = 0; i < P.count; i++) {
+          const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+          let k = (Math.min(NY - 1, Math.floor((y - b.min.y) / wy)) * NZ + Math.min(NZ - 1, Math.floor((z - b.min.z) / wz))) * NX + Math.min(NX - 1, Math.floor((x - b.min.x) / wx));
+          if (C) { const r = C.getX(i), g = C.getY(i); k = k * 2 + (g > r * 1.08 && g > C.getZ(i) * 1.08 ? 1 : 0); }   // (green leaves apart from trunk, rock and flower: each its own average colour)
+          let v = cell.get(k); if (v === undefined) { v = acc.length / 10; cell.set(k, v); acc.push(0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+          const o = v * 10; acc[o] += x; acc[o + 1] += y; acc[o + 2] += z; acc[o + 3]++;
+          if (N) { acc[o + 4] += N.getX(i); acc[o + 5] += N.getY(i); acc[o + 6] += N.getZ(i); }
+          if (C) { acc[o + 7] += C.getX(i); acc[o + 8] += C.getY(i); acc[o + 9] += C.getZ(i); }
+          vid[i] = v;
+        }
+        const idx = [], seen = new Set();
+        for (let t = 0; t + 2 < n; t += 3) {
+          let a = vid[at(t)], c = vid[at(t + 1)], d = vid[at(t + 2)];
+          if (a === c || c === d || a === d) continue;
+          while (a > c || a > d) { const e = a; a = c; c = d; d = e; }   // (turned to start at its least corner: the same face once, its back kept)
+          const key = a + ',' + c + ',' + d; if (seen.has(key)) continue; seen.add(key); idx.push(a, c, d);
+        }
+        if (idx.length > n * FAR_KEEP) continue;
+        if (idx.length < n * 0.08) break;   // (merged to nearly nothing: no copy)
+        const nv = acc.length / 10, pos = new Float32Array(nv * 3), nor = N ? new Float32Array(nv * 3) : null, col = C ? new Float32Array(nv * 3) : null;
+        const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+        for (let v = 0; v < nv; v++) {
+          const o = v * 10, w = acc[o + 3];
+          for (let q = 0; q < 3; q++) pos[v * 3 + q] = acc[o + q] / w;
+          if (nor) { let x = acc[o + 4], y = acc[o + 5], z = acc[o + 6], l = Math.hypot(x, y, z); if (l < 1e-4) { x = pos[v * 3] - cx; y = 0.3; z = pos[v * 3 + 2] - cz; l = Math.hypot(x, y, z) || 1; } nor[v * 3] = x / l; nor[v * 3 + 1] = y / l; nor[v * 3 + 2] = z / l; }
+          if (col) for (let q = 0; q < 3; q++) col[v * 3 + q] = acc[o + 7 + q] / w;
+        }
+        out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        if (nor) out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        out.setIndex(idx); break;
+      }
+    }
+    FAR_GEO.set(base, out); return out;
+  }
+  // after the build (finish), made under World's own numbers: each queued chunk its own geometry over its shape's coarse copy (its own
+  // bounding sphere, the chunk's), on the mesh as userData.farG; FAR.n / FAR.v: how many chunks and vertices saved per instance set (stats)
+  function farShapes() {
+    for (const im of FARQ) {
+      const fg = farGeo(im.userData.farBase); if (!fg) continue;
+      const g = new THREE.BufferGeometry(); for (const a in fg.attributes) g.setAttribute(a, fg.attributes[a]); g.setIndex(fg.index); g.boundingSphere = im.geometry.boundingSphere;
+      im.userData.farG = g;
+    }
+    FARQ = [];
+  }
   // a tree's shadow (NIZKA; Drevesa A, docs/drevesa-a.md): instead of its coarse copy an octahedron over its green crown, from the crown's
   // foot to its top with its waist where the crown is widest (a spruce's near its foot: almost a cone; a beech's in its middle; a hedge's
   // long and thin), 8 faces; the trunk's thin shadow is left out. In the coarse copy (lo) where there is one, so a seeded race draws the
@@ -1443,6 +1504,7 @@ const World = (function () {
     LOD = makeLOD(opts.tier); THIN.n = 0;   // the graphics detail tier for this build (every builder below consults the shared LOD)
     CULLM = [];                 // fresh list of distance-cullable vegetation for this build
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
+    FARQ = [];                  // (and of the plant chunks that get a coarser shape for afar, NIZKA: farShapes)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
@@ -4396,7 +4458,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); ownRnd(farShapes); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Red Bull Ring's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
@@ -4743,6 +4805,7 @@ const World = (function () {
         }
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
         group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt;   // vegetation/rocks: distance-cullable on the lower tiers
+        if (LOD.tier === 0 && !this.mat.map && !this.mat.alphaTest && !this.mat.transparent) { im.userData.farBase = this.base; FARQ.push(im); }   // (NIZKA: a coarser shape afar, farShapes)
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
           const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere;
           const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
