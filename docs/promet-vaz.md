@@ -14,5 +14,28 @@ Države (`PROMET_SETS.vaz`): Japan, South Korea, China.
 
 ## Vozila
 
+Merilo: delež vrste v prodaji in registracijah 2024 posamezne države, utežen z deležem prog regije (Japonska 3 od 5: Hakone,
+Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov in znamk iz virov namenoma niso prepisana.
+
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | takin | TAKIN | kompaktni SUV (5 vrat, dvig), vse tri države; KR 1. in 3. mesto, CN 47 % trga | 4,6 m × 1,86 | bela, srebrna, sivomodra, biserna | [1], [3], [5] |
+| 2 | makak | MAKAK | visok kei avto z drsnimi zadnjimi vrati, JP (kei 35–38 % trga; najbolj prodajan kei) | 3,4 m × 1,48 × 1,79 | bela, bež, svetlo modra, rožnata | [1], [2] |
+| 3 | zerjav | ŽERJAV | kompaktna limuzina (3 prostori), CN 37 % (limuzine in kombilimuzine), KR | 4,65 m × 1,8 | bela, srebrna, svetlo siva, rdeča | [3], [4], [5] |
+| 4 | panda | PANDA | enoprostorec z drsnimi vrati, JP, KR 2. mesto, CN | 4,7 m × 1,75 × 1,87 | bela, srebrna, biserna | [1], [4], [5] |
+| 5 | | | lahki tovornjak s kabino nad motorjem (1 t), KR najbolj prodajano gospodarsko, CN | 5,1 m | | [5], [6] |
+| 6 | | | kei kombilimuzina z nižjo streho, JP | 3,4 m | | [1], [2] |
+| 7 | | | kompaktna kombilimuzina (hibrid), JP | 3,95 m | | [2] |
+| 8 | | | srednja limuzina, KR, CN | 4,9–5,0 m | | [4], [5] |
+| 9 | | | srednji SUV s tremi vrstami sedežev, KR, CN | 4,8 m | | [4], [5] |
+| 10 | | | majhen crossover, JP, CN | 4,2 m | | [2], [4] |
+| 11 | | | kei tovornjak z odprtim kesonom, JP | 3,4 m | | [1] |
+| 12 | | | mikro električni avto s 3 vrati, CN | 2,9 m | | [3], [4] |
+
+Viri (dostop 3. 12. 2026):
+[1] trade.gov, Japan – Automotive (2024: 4,42 mio. novih vozil, kei 1,56 mio.); inovev.com, analiza 10. 5. 2025 (kei 38 %).
+[2] bestsellingcarsblog.com, Japan Full Year 2024; nippon.com, novica 12. 1. 2025.
+[3] marklines.com, Automotive sales in China by month 2024 (CAAM: SUV 14,72 mio., limuzine in kombilimuzine 11,52 mio., MPV 1,05 mio.).
+[4] carnewschina.com, 2024 best-selling sedan, SUV and MPV ranking in China (20. 1. 2025).
+[5] bestsellingcarsblog.com, South Korea Full Year 2024; focus2move.com, Korea best-selling cars 2024.
+[6] just-auto.com, South Korea report (domača prodaja); statista.com, South Korea leading compact cars.
