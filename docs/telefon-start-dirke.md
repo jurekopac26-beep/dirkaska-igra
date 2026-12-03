@@ -77,3 +77,39 @@ Najdaljši kos je zdaj sam graditelj sveta (EXT). Nadaljnje deljenje bi zahteval
 - Cena je ~40–90 ms enkrat med nalaganjem (CPU ×4). Vidnih predmetov in `lookInfo` je pred vajo in po njej enako.
 
 **(c) MajorGC po zeleni luči:** ni narejeno, ostaja za naslednji krog.
+
+### Krog 4 (3. 12. 2026, isti ukaz, `--cpu=4`, povprečje dveh meritev)
+
+**(b) `yield` v graditeljih EXT.** `buildLivorno`, `buildNring`, `buildPikes` in `buildHakone` so generatorji (koraki med cesto, zidovi, stavbami, gledalci, drevesi, obalo in pred `goreRob`; ploščice po tretjinah). `World.build` jih teče z `yield*` (`World.api.isGen`, `extThen`; ovoj `pkFix` v `world-realizem1.js`). Svet je bit za bitom enak (`world.test`).
+
+| proga | najdaljša sličica prej → potem (s) | do prve sličice prej → potem (s) |
+|---|---|---|
+| livorno | 8,1 → 3,1 | 11,8 → 11,3 |
+| nring | 8,8 → 4,5 | 14,8 → 15,9 |
+| pikes | 9,2 → 2,4 | 12,2 → 13,6 |
+| hakone | 8,0 → 2,4 | 11,9 → 12,9 |
+| lombok | 6,6 → 6,8 | 12,5 → 12,6 |
+
+- Do prve sličice je ~1 s dlje (dodatne sličice nalaganja). Pri nring je prva meritev potekala sočasno z drugim brskalnikom.
+- Najdaljši kos livorna je zdaj veriga `goreRob` (`world-chase-bt85.js`, tega ne spreminjamo), ~0,9 s pri CPU ×1.
+- Lombok: najdaljši kos je `World.people` (tribune, žarki do tal, `js/world-ljudje.js`, gledalci), ne EXT. Potrebna je odločitev za naslednji krog.
+
+**(a) MajorGC po zeleni luči: opuščeno.** V pravi zanki igre ni velikega MajorGC v prvih 2 s po zeleni:
+- livorno: brez MajorGC;
+- lusail: 5 ms v 3. sličici;
+- montreal: 4 ms pri 1,2 s;
+- lombok: 5 ms pri 1,7 s.
+
+Najdaljša sličica v prvih 2 s po zeleni:
+- lusail: 197 ms;
+- montreal: 301 ms;
+- lombok: 236 ms;
+- livorno: 1572 ms (prva sličica dirke, leteči start: prevajanje programov).
+
+MajorGC 110–177 ms iz #1425 je artefakt orodja `telefon-zatikanje.mjs` (lastna zanka `g.sim`). Po #1425 je »Mark-Compact (reduce)« V8 memory reducer ~8 s po gradnji sveta (zunaj teh 2 s).
+
+**(c) Predprevajanje: ni narejeno, za naslednji krog.**
+- Na livornu se ob prvi sličici dirke prevede 7 programov: 3 Lambert, 2 Phong ter svetenje (`bright`, `blur`).
+- Noben predmet se takrat ne izriše prvič. To so nove različice materialov, ki so se risali že prej (razlike v ključu: `vertexColors`, `instancing`, `instancingColor`, `doubleSided`, `onBeforeCompile`).
+- Svetenje: `precompile` prevaja brez nastavljenega cilja upodabljanja; to je za preveriti.
+- Lombokov `MeshDepthMaterial` (ob `setTodK` 0,54) je verjetno globina senc. Te `renderer.compile` ne prevede.
