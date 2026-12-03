@@ -25,7 +25,7 @@ const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, 5-10 km (the user's rule of 3. 12. 2026 for the new tracks); its name as the rules want it;
 // no fall off the edge (the rule: only Killarney)
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 2 checkpoints, named "Kraj, Država", not test, not pending',
-  def.open && !def.test && !def.pending && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 2 && def.name === 'Galičica, Severna Makedonija' && def.en.name === 'Galičica, North Macedonia',
+  def.open && !def.test && !def.pending && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 2 && def.name === 'Galičica, Severna Makedonija' && def.en.name === 'Galichica, North Macedonia',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
 let top = -1e9, low = 1e9;
 for (let i = T.startIdx; i <= T.finishIdx; i++) { const a = T.altAt(T.hy[i]); low = Math.min(low, a); top = Math.max(top, a); }
