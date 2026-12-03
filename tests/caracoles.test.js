@@ -129,5 +129,29 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
 }
 
+// 9. drawing (O-3-14): NIZKA swaps the scree's far stone chunks to a 45-vertex cone index over the unit's own 135 vertices (caStoneLod)
+{
+  const fs = require('fs'), src = fs.readFileSync(require('path').join(__dirname, '..', 'js', 'world-caracoles.js'), 'utf8');
+  const a = src.indexOf('function caStoneLoIdx(geo) {'), b = src.indexOf('\n  const CA_STONE_FAR', a);
+  const call = src.indexOf('caStoneLod(root, out, pk[4]);'), add = src.indexOf('for (const t of pk) t.addTo(root, false);');
+  check('stone LOD: caStoneLod exists, only on NIZKA (LOD.tier 0), called after the plants are added', a > 0 && b > a && /API\.LOD\.tier !== 0/.test(src.slice(b, b + 900)) && call > add && add > 0);
+  let f = null; try { f = new Function(src.slice(a, b) + '\nreturn caStoneLoIdx;')(); } catch (e) { /* the check below fails */ }
+  // a mock unit in GB's non-indexed layout: 3 stones x 5 sides x (a quad: 6 vertices, 2 on the foot ring; a cap triangle: 3, the top highest)
+  const P = [];
+  for (let s = 0; s < 3; s++) { const ox = s * 2, h = 0.2 + 0.1 * s, R = (k) => [ox + 0.3 * Math.cos(k * 2 * Math.PI / 5), 0, 0.3 * Math.sin(k * 2 * Math.PI / 5)], U = (k) => { const r = R(k); return [ox + (r[0] - ox) * 0.5, h * 0.7, r[2] * 0.5]; }, T = [ox, h, 0];
+    for (let q = 0; q < 5; q++) { const A = R(q), B = R(q + 1), C = U(q + 1), D = U(q); P.push(A, B, C, A, C, D, D, C, T); } }
+  const mk = (pts, idx) => { const arr = pts.flat(); return { index: idx || null, attributes: { position: { count: pts.length, getX: (k) => arr[k * 3], getY: (k) => arr[k * 3 + 1], getZ: (k) => arr[k * 3 + 2] } } }; };
+  const I = f && f(mk(P));
+  let up = !!I && I.length === 45, outw = up;
+  if (I) for (let t = 0; t < I.length; t += 3) {
+    const [p0, p1, p2] = [I[t], I[t + 1], I[t + 2]].map(k => P[k]), s = Math.floor(t / 15), cx = s * 2;
+    if (!(p2[1] > p0[1] && p2[1] > p1[1])) up = false;
+    const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]], nx = u[1] * v[2] - u[2] * v[1], nz = u[0] * v[1] - u[1] * v[0];
+    if (nx * ((p0[0] + p1[0]) / 2 - cx) + nz * ((p0[2] + p1[2]) / 2) <= 0) outw = false;
+  }
+  check('stone LOD: 45 indices (15 cones\' sides) over the unit\'s own vertices, each from the foot ring to the top, facing outward', up && outw, I ? `${I.length} indices` : 'none');
+  check('stone LOD: another unit (not 135 vertices, or indexed) is left alone', !!f && f(mk(P.slice(0, 90))) === null && f(mk(P, {})) === null);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

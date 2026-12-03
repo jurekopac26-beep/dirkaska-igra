@@ -201,6 +201,56 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  // NIZKA, the scree's stones far from the camera (caStoneLod): each stone of the unit (caPlantGeo(4): 3 stones x 5 x (a side quad, a cap
+  // triangle), 9 vertices each) as a five-sided cone from its foot ring to its top, an index over the unit's own vertices (the foot's from
+  // the sides, the darker; the top from the cap, the lit): 45 of 135, no buffers of its own (what the season paints on the unit, the cones show)
+  function caStoneLoIdx(geo) {
+    const pa = geo && geo.attributes.position; if (!pa || geo.index || pa.count !== 135) return null;
+    const I = [], X = (k) => pa.getX(k), Y = (k) => pa.getY(k), Z = (k) => pa.getZ(k);
+    for (let s = 0; s < 3; s++) {
+      const b0 = s * 45; let cx = 0, cy = 0, cz = 0;
+      for (let k = b0; k < b0 + 45; k++) { cx += X(k); cy += Y(k); cz += Z(k); }
+      cx /= 45; cy /= 45; cz /= 45;
+      for (let q = 0; q < 5; q++) {
+        const b = b0 + q * 9; let t = b + 6, y0 = Infinity; const F = [];
+        for (let k = b + 7; k < b + 9; k++) if (Y(k) > Y(t)) t = k;
+        for (let k = b; k < b + 6; k++) y0 = Math.min(y0, Y(k));
+        for (let k = b; k < b + 6; k++) if (Y(k) - y0 < 1e-6 && !F.some(f => X(f) === X(k) && Z(f) === Z(k))) F.push(k);
+        if (F.length !== 2 || !(Y(t) > y0)) return null;
+        const [a, c] = F, ux = X(c) - X(a), uy = Y(c) - Y(a), uz = Z(c) - Z(a), vx = X(t) - X(a), vy = Y(t) - Y(a), vz = Z(t) - Z(a);
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const out_ = nx * ((X(a) + X(c) + X(t)) / 3 - cx) + ny * ((Y(a) + Y(c) + Y(t)) / 3 - cy) + nz * ((Z(a) + Z(c) + Z(t)) / 3 - cz) >= 0;
+        I.push(out_ ? a : c, out_ ? c : a, t);   // (facing out, as the faces it stands for)
+      }
+    }
+    return new Uint16Array(I);
+  }
+  const CA_STONE_FAR = 25;   // (m from the camera: a chunk all of whose stones are farther shows them as cones; a stone 0.1-0.4 m high is there a few pixels)
+  function caStoneLod(root, out, pk4) {   // NIZKA: the stones' chunks wholly past CA_STONE_FAR swap to the cones (dyn.afterCam: every frame)
+    if (!root || API.LOD.tier !== 0 || !pk4) return 0;
+    const pos = pk4.base.attributes.position, ix = caStoneLoIdx(pk4.base); if (!ix) return 0;
+    const lo = new THREE.BufferAttribute(ix, 1), L = [];   // (one index for every chunk: they share the unit's buffers)
+    for (const m of root.children) {
+      if (!m.isInstancedMesh || m.geometry.attributes.position !== pos) continue;
+      const a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let r = 0;
+      for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], z = a[k * 16 + 14]; xz[k * 2] = x; xz[k * 2 + 1] = z; r = Math.max(r, Math.hypot(x, z)); }
+      L.push({ g: m.geometry, x: m.position.x, z: m.position.z, r: r + 1.5, xz, far: false });   // (the chunk's stones round its centre; a stone's reach)
+    }
+    if (!L.length) return 0;
+    const D = CA_STONE_FAR, D2 = (D - 1.5) * (D - 1.5), prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const px = cam.position.x, pz = cam.position.z;
+      for (const c of L) {
+        const dx = c.x - px, dz = c.z - pz, d = Math.hypot(dx, dz);
+        let far = d - c.r > D;
+        if (!far && d + c.r > D) { far = true; for (let k = 0; k < c.xz.length; k += 2) { const ex = dx + c.xz[k], ez = dz + c.xz[k + 1]; if (ex * ex + ez * ez < D2) { far = false; break; } } }
+        if (far !== c.far) { c.far = far; c.g.setIndex(far ? lo : null); }
+      }
+    };
+    out.dyn.caStoneLod = L;   // (the tests)
+    return L.length;
+  }
   // a truck (a tractor and its semi-trailer, 16.5 m; x along it, the cab at +x): for the queues at the closed road (scenery)
   function caTruck(g, x, y, z, rot, cab, box_, tarp) {
     const c = Math.cos(rot), s = Math.sin(rot), P = (u, v) => [x + c * u - s * v, z + s * u + c * v], K = [0.07, 0.07, 0.08], S = [0.55, 0.56, 0.58];
@@ -728,6 +778,7 @@
       }
     }
     for (const t of pk) t.addTo(root, false);
+    caStoneLod(root, out, pk[4]);   // (NIZKA: the far stones as cones)
 
     /* ---- the verges and the slopes: scree and boulders at the foot of the cuts (grey, rust, ochre), crags where the slope rises steep beside the road,
        a few tufts right behind the barrier ---- */
