@@ -1,6 +1,6 @@
 /* =========================================================================
    WORLD — Bvumba (theme 'bvumba'): the narrow tarred Bvumba Road through the forested Bvumba mountains south-east of Mutare in eastern
-   Zimbabwe, uphill from the turn in the forest to the ridge before the border range (docs/proge/bvumba.md). Its own builder (World.ext.bvumba)
+   Zimbabwe, uphill from the turn in the forest to the ridge and along it into the border range (docs/proge/bvumba.md). Its own builder (World.ext.bvumba)
    in a file of its own, on World's shared corridor helpers (World.api: nrPrep's terrain from the track's dem and land cover, as Isalo) and the
    scenery data of js/data/bvumba.js (OpenStreetMap, Copernicus DEM, ESA WorldCover, Meta / WRI canopy).
    The 60 m rule: the detailed things only within ~60 m of the road, as far as the chase camera sees them: the dark forest floor and the

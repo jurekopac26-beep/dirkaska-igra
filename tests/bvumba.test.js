@@ -1,6 +1,6 @@
 // Bvumba: the narrow tarred Bvumba Road through the forested Bvumba mountains south-east of Mutare, Zimbabwe (def.open, four ways to drive it on
 // one card as Isalo: the race, the time trial, the duel in the traffic and the run from the police), uphill from the turn in the forest to the
-// ridge: 4.69 km of race in the real scale (OSM, Copernicus DEM), on asphalt, left-hand traffic (docs/proge/bvumba.md).
+// ridge: 6.31 km of race in the real scale (OSM, Copernicus DEM), on asphalt, left-hand traffic (docs/proge/bvumba.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
 // foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/bvumba.test.js
@@ -21,7 +21,7 @@ check('track: »Bvumba, Zimbabve« (English »Bvumba, Zimbabwe«), its own world
   def.name === 'Bvumba, Zimbabve' && def.en && def.en.name === 'Bvumba, Zimbabwe' && def.theme === 'bvumba' && def.open && def.leftHand === true &&
   !def.roadSurface && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length >= 3 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 4.5-5 km of race in the real scale, from the forest (~1320 m) up to the ridge (~1620 m)', T.raceLen > 4500 && T.raceLen < 5000 &&
+check('track: 6-6.5 km of race in the real scale, from the forest (~1320 m) up to the ridge (~1620 m)', T.raceLen > 6000 && T.raceLen < 6500 &&
   Math.min(...T.hy) > 1280 && Math.max(...T.hy) < 1660 && T.hy[T.idx(T.finishS)] - T.hy[T.idx(T.startS)] > 200,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m, climb ${(T.hy[T.idx(T.finishS)] - T.hy[T.idx(T.startS)]).toFixed(0)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('bvumba'));
@@ -31,7 +31,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
   check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the sharp bend in the last quarter of the race',
     ns.length >= 5 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) && lang.includes(`'${def.escTo || 'Na sleme'}':`) &&
-    T.names.some(q => q.n === 'Ostri ovinek' && (q.d - T.startS) / T.raceLen > 0.7 && (q.d - T.startS) / T.raceLen < 0.85),
+    T.names.some(q => q.n === 'Ostri ovinek' && (q.d - T.startS) / T.raceLen > 0.5 && (q.d - T.startS) / T.raceLen < 0.65),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
 }
 
