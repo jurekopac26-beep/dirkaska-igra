@@ -10,9 +10,13 @@
 // Then the new map of NEW VERSION · TEST 1 (js/newmap.js over Toskana, its still meshes merged by js/nvbake.js): the same budget at
 // twelve places round it (HOME, the garages, the infield, the hill, the motocross, the coast), behind the car (the
 // game's one camera), as 'newmap'.
+// And the crowd (#1180), as 'spa101': Spa with 101 cars from the grid, stepped through the start and the jam at the first corner; the
+// frame's counts after every second, the cars the physics steps per step and the JavaScript time over the lone car's, against the limits
+// written in its entry (crowd() below). Its average is within the budget; the busiest second (the jam) has only its reference's margin.
 //   node tests/browser/perf.test.mjs            check
 //   node tests/browser/perf.test.mjs --update   write new reference values
-//   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept)
+//   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
+//   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, serve, launch, openGame, startTrack, trackIds, checker, tapNewVersion } from './lib.mjs';
@@ -64,6 +68,125 @@ async function newMap() {
     T.check('newmap (NEW VERSION · TEST 1): within the phone budget', !why.length, line + (why.length ? ' — ' + why.join(', ') : ''));
   }
   T.check('newmap: no page errors', !errors.length, errors.slice(0, 5).join(' | '));
+  await ctx.close();
+}
+// Gneča (the user's, 25. 11. 2026: a field of 100 ran badly, the game stuttered in the dust of all its cars): the biggest field the menu's
+// Opponents gives (rivals: 100; a track that takes fewer, def.maxRivals: its most) on GNECA's tracks, the player at the back of it on the
+// autopilot. The race is stepped and drawn 60 times a second from 3 s before each of four moments of the first half minute (so the smoke and
+// dust in the air are what a player has there), and at each the frame's draw calls and vertices are counted as above, and how much of the
+// screen the live puffs of smoke and dust cover, in screens (Render.fxStats().fill: the see-through sprites over each other are what the
+// phone's graphics chip pays for). As 'gneca-<id>' in perf.json: the busiest moment within +10 % +5 draw calls, +10 % +20k vertices, the
+// budget of CLAUDE.md on a real track, and the cover within +25 % +2 screens of its reference.
+//   PERF_ONLY=gneca node tests/browser/perf.test.mjs [--update]   only these
+const GNECA = ['nring', 'spa', 'killar'], GNECA_T = [6, 12, 20, 30];
+async function gneca() {
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals: 100, ...SHAKE }, { width: 844, height: 390 }, { seed: 12345 });
+  await page.evaluate(() => {
+    window.__gl = { calls: 0, verts: 0 };
+    const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');
+    const P = Object.getPrototypeOf(gl), wrap = (name, count) => { const f = P[name]; if (!f) return; P[name] = function (...a) { window.__gl.calls++; window.__gl.verts += count(a); return f.apply(this, a); }; };
+    wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
+  });
+  for (const id of GNECA) {
+    await startTrack(page, id);
+    const r = await page.evaluate(async (T) => {
+      if (Render.world.landmarkLoad) await Render.world.landmarkLoad;
+      const g = window.__game; let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      g.onAction('restart'); g.pause();
+      const P = g.race.player, s = []; let t = 0, ms = 0, nf = 0;
+      for (const at of T) {
+        Render.scene.visible = false;
+        while (t < at) { g.sim(1 / 60, true); t += 1 / 60; if (t > at - 3) { const t0 = performance.now(); Render.frame(1 / 60, 1, P, g.S.camera, {}); ms += performance.now() - t0; nf++; } }
+        Render.scene.visible = true;
+        const c0 = __gl.calls, v0 = __gl.verts; Render.frame(1 / 60, 1, P, g.S.camera, {}); s.push([__gl.calls - c0, __gl.verts - v0, Render.fxStats().fill]);
+      }
+      const c = s.map(x => x[0]), v = s.map(x => x[1]), f = s.map(x => x[2]);
+      return { cars: g.race.cars.length, calls: Math.round(c.reduce((a, b) => a + b) / c.length), maxCalls: Math.max(...c), kverts: Math.round(v.reduce((a, b) => a + b) / v.length / 1000), maxKverts: Math.round(Math.max(...v) / 1000),
+        fill: +(f.reduce((a, b) => a + b) / f.length).toFixed(1), maxFill: +Math.max(...f).toFixed(1), jsMs: +(ms / nf).toFixed(2), quiet: Render.fxStats().quiet };
+    }, GNECA_T);
+    const key = 'gneca-' + id; out[key] = r;
+    const gd = golden[key], line = `${r.cars} cars, calls/frame ${r.calls} (max ${r.maxCalls}), vertices/frame ${r.kverts}k (max ${r.maxKverts}k), smoke and dust over ${r.fill} screens (max ${r.maxFill}), JS ${r.jsMs} ms/frame`;
+    if (update) { console.log(`${key.padEnd(12)} ${line}`); continue; }
+    if (!gd) { T.check(`${key}: within the phone budget`, false, 'no reference'); continue; }
+    const why = [];
+    if (r.cars !== gd.cars) why.push(`${r.cars} cars, the reference's ${gd.cars}`);
+    if (r.maxCalls > gd.maxCalls * 1.1 + 5) why.push(`draw calls ${r.maxCalls} > ${Math.round(gd.maxCalls * 1.1 + 5)}`);
+    if (r.maxKverts > gd.maxKverts * 1.1 + 20) why.push(`vertices ${r.maxKverts}k > ${Math.round(gd.maxKverts * 1.1 + 20)}k`);
+    if (r.quiet < r.cars - 13) why.push(`smoke, dust and sparks from ${r.cars - r.quiet} cars, more than the 12 nearest`);   // (FX_K, js/render.js)
+    if (r.maxFill > gd.maxFill * 1.25 + 2) why.push(`smoke and dust over ${r.maxFill} screens > ${(gd.maxFill * 1.25 + 2).toFixed(1)}`);
+    if (!(await page.evaluate((id) => !!(Core.TRACKS.find(d => d.id === id) || {}).test, id)) && (r.maxCalls > 300 || r.maxKverts > 900)) why.push('over the budget of CLAUDE.md at the busiest moment (300 draw calls, 900k vertices)');
+    T.check(`${key} (gneča): within the phone budget`, !why.length, line + (why.length ? ' — ' + why.join(', ') : ''));
+  }
+  T.check('gneča: no page errors', !errors.length, errors.slice(0, 5).join(' | '));
+  await ctx.close();
+}
+// the crowd (the big field, #1180): Spa with 100 rivals from the grid, the player 50th of 101 (the game gives a field over 22 cars a flying
+// start with the player last; here the standing start in the middle of it, the heaviest there is). The race is stepped second by second
+// through the start and the jam at the first corner; after every second a frame is counted and ten render-side updates are timed, and of
+// the racing seconds the time of physics+AI and the cars stepped per physics step (Core LOD, Race._lodPlan: about two thirds of the 101).
+// Then the same with no rival in the same page: the crowd's JavaScript time over the lone car's (x) is the one measure of time that
+// does not go with the machine (a busy one slows both alike), so it is checked, but it is a coarse guard: between runs it is 5.1-6.1,
+// hence the limit of 1.4 times the reference, and over it the measure is taken again (twice at most, the lowest counts). It catches
+// what makes every car dearer (about +40 % of the crowd's time); it does NOT see the rivals' LOD going (all 101 cars stepped: the step
+// +26 %, x only +13 %, within its noise). That is what the exact guards are for: the cars per step and the frame's counts repeat to the unit.
+// The limits are written into the entry (limits): the tracks' margins for the counts, +5 % +1 car per step, 1.4 times the time
+const CROWD_S = 34, CROWD_X = (r) => ({ maxCalls: Math.round(r.maxCalls * 1.1 + 5), maxKverts: Math.round(r.maxKverts * 1.1 + 20), cars: +(r.cars * 1.05 + 1).toFixed(1), x: +(r.x * 1.4).toFixed(2) });
+async function crowd() {
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals: 100, ...SHAKE }, { width: 844, height: 390 }, { seed: 12345 });
+  await page.evaluate(() => {
+    window.__gl = { calls: 0, verts: 0 };
+    const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');
+    const P = Object.getPrototypeOf(gl), wrap = (name, count) => { const f = P[name]; if (!f) return; P[name] = function (...a) { window.__gl.calls++; window.__gl.verts += count(a); return f.apply(this, a); }; };
+    wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
+    const R0 = Core.Race; Core.Race = class extends R0 { constructor(t, o) { super(t, o && o.numAI > 21 ? Object.assign({}, o, { playerGrid: 50, flying: 0 }) : o); } };
+    const st = window.__st = { steps: 0, cars: 0 }, step = R0.prototype.step;   // (the cars the step computed: all of them, or the Core LOD's plan)
+    R0.prototype.step = function (dt) { step.call(this, dt); st.steps++; const L = this._lod; if (L && L.on) { for (let i = 0; i < this.cars.length; i++) st.cars += L.st[i]; } else st.cars += this.cars.length; };
+  });
+  await startTrack(page, 'spa');
+  const measure = () => page.evaluate(async (S) => {
+    if (Render.world.landmarkLoad) await Render.world.landmarkLoad;
+    const g = window.__game, st = window.__st;
+    const run = (rivals) => {
+      let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      g.S.rivals = rivals; g.onAction('restart'); g.pause();
+      g.race.lch = null; for (const c of g.race.cars) c.lch = null;
+      g.race.player.kt = null;
+      const P = g.race.player, s = [];
+      let tPhys = 0, tRend = 0, steps = 0, cars = 0;
+      for (let k = 0; k < S; k++) {
+        const racing = g.phase === 'racing', s0 = st.steps, c0 = st.cars;
+        let t0 = performance.now(); g.sim(1, true); if (racing) { tPhys += performance.now() - t0; steps += st.steps - s0; cars += st.cars - c0; }
+        Render.resetCam(); for (let i = 0; i < 10; i++) Render.frame(1 / 60, 1, P, g.S.camera, {});   // the camera settles
+        const c1 = __gl.calls, v1 = __gl.verts; Render.frame(1 / 60, 1, P, g.S.camera, {}); s.push([__gl.calls - c1, __gl.verts - v1]);
+        Render.scene.visible = false; t0 = performance.now(); for (let i = 0; i < 10; i++) Render.frame(1 / 60, 1, P, g.S.camera, {}); tRend += performance.now() - t0; Render.scene.visible = true;
+      }
+      const c = s.map(x => x[0]), v = s.map(x => x[1]);
+      return { n: g.race.cars.length, grid: P.grid, state: g.race.state, calls: Math.round(c.reduce((a, b) => a + b) / c.length), maxCalls: Math.max(...c), kverts: Math.round(v.reduce((a, b) => a + b) / v.length / 1000),
+        maxKverts: Math.round(Math.max(...v) / 1000), cars: steps ? cars / steps : 0, js: steps ? 2 * tPhys / steps + tRend / (10 * S) : 0 };   // (a frame: two physics steps and one update)
+    };
+    const A = run(100), B = run(0);
+    return { n: A.n, grid: A.grid, state: A.state, n1: B.n, state1: B.state, calls: A.calls, maxCalls: A.maxCalls, kverts: A.kverts, maxKverts: A.maxKverts,
+      jsMs: +A.js.toFixed(2), jsMs1: +B.js.toFixed(2), cars: +A.cars.toFixed(1), x: B.js ? +(A.js / B.js).toFixed(2) : 0 };
+  }, CROWD_S);
+  const r = await measure(), gd = golden.spa101;
+  for (let i = 0; i < 2 && !update && gd && gd.limits && r.x > gd.limits.x; i++) { const q = await measure(); if (q.x < r.x) Object.assign(r, { jsMs: q.jsMs, jsMs1: q.jsMs1, x: q.x }); }
+  const e = { calls: r.calls, maxCalls: r.maxCalls, kverts: r.kverts, maxKverts: r.maxKverts, jsMs: r.jsMs, jsMs1: r.jsMs1, cars: r.cars, x: r.x };
+  out.spa101 = Object.assign(e, { limits: CROWD_X(e) });
+  const line =`calls/frame ${r.calls} (max ${r.maxCalls}), vertices/frame ${r.kverts}k (max ${r.maxKverts}k), ${r.cars} cars per physics step, JS ${r.jsMs} ms/frame = ${r.x}x the lone car's ${r.jsMs1} ms`;
+  if (update) console.log(`${'spa101'.padEnd(10)} ${line}`);
+  else if (!gd || !gd.limits) T.check('spa101: within the phone budget', false, 'no reference');
+  else {
+    const L = gd.limits, why = [];
+    if (r.maxCalls > L.maxCalls) why.push(`draw calls ${r.maxCalls} > ${L.maxCalls}`);
+    if (r.maxKverts > L.maxKverts) why.push(`vertices ${r.maxKverts}k > ${L.maxKverts}k`);
+    if (r.calls > 300 || r.kverts > 900 || r.maxKverts > 900) why.push('over the budget of CLAUDE.md (300 draw calls on average, 900k vertices)');
+    if (r.cars > L.cars) why.push(`cars per physics step ${r.cars} > ${L.cars}`);
+    if (r.x > L.x) why.push(`JavaScript time ${r.x}x the lone car's > ${L.x}x`);
+    T.check('spa101 (Spa, 101 cars from the grid): within the phone budget and the crowd no slower', !why.length, line + (why.length ? ' — ' + why.join(', ') : ''));
+  }
+  T.check('spa101: 101 cars racing from the grid, the player 50th; then the car alone', r.n === 101 && r.grid === 50 && r.state === 'racing' && r.n1 === 1 && r.state1 === 'racing' && r.cars > 1 && r.cars < 101,
+    `${r.n} cars, grid ${r.grid}, ${r.state}; alone ${r.n1}, ${r.state1}; ${r.cars} cars per step`);
+  T.check('spa101: no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();
 }
 const update = process.argv.includes('--update');
@@ -125,9 +248,12 @@ try {
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
+  if (!only || only.includes('gneca')) await gneca();
   if (!only || only.includes('newmap')) await newMap();
+  if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
 } finally {
   await browser.close(); await srv.close();
 }
-if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(Object.fromEntries(Object.entries(golden).filter(([k]) => allIds.includes(k) && !(k in out))), out), null, 1) + '\n'); console.log('written ' + FILE); }
+// ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them)
+if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(Object.fromEntries(Object.entries(golden).filter(([k]) => (allIds.includes(k) || k.startsWith('izjema-')) && !(k in out))), out), null, 1) + '\n'); console.log('written ' + FILE); }
 else T.done();
