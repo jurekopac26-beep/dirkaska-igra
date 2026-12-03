@@ -47,6 +47,8 @@ mere po razredu. `ord` 110 + # za 1–5, 7, 8; za ostale (116 MARAL, 121 MUNGO, 
   8 AKSOLOTL (iz IGUANE: zadek karavana, peta vrata, strešni nosilci, sivi odbijači, jeklena platišča s pokrovi; 1358 / 1378),
   5 AGUTI (iz ALPAKE: vodoravna žarometa in široka maska, meglenki, mehka linija boka, raven pas, vodoravne zadnje luči s temnim
   pasom, brez strešnega spojlerja; 1396 / 1376), 6 LAMANTIN (iz ŽIRAFE z veje `promet/regija-afr`, prezrcaljen za desni promet:
-  drsna vrata desno, voznik levo; brez reber na strehi in izbokline na pokrovu, preprostejše podvozje; 1382 / 1306).
-- Ostanejo: 9–12.
-- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (6), zadeto vozilo razbito, brez napak.
+  drsna vrata desno, voznik levo; brez reber na strehi in izbokline na pokrovu, preprostejše podvozje; 1382 / 1306),
+  9 MRAVLJINČAR (iz AKSOLOTLA: visoka ravna streha, kratek pokrov, drsna zadnja vrata z vodilom, okno za njimi, pokončne zadnje
+  luči, tri vrste sedežev, prestavna ročica na armaturi; 1294 / 1234).
+- Ostanejo: 10–12.
+- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (7), zadeto vozilo razbito, brez napak.
