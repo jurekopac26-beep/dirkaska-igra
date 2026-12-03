@@ -31,8 +31,6 @@ def widths():
 # ---- names on the HUD ({n, d: metres after the start line, say}): places and plain descriptions only (no names of people, events or firms) ----
 NAMES = [
     ('Gozd Bvumba', 60, ['Into the Bvumba forest, the trees close overhead!', 'Tall trees on both sides, the road climbs into the mist!']),
-    ('Vzpon', 880, ['The long climb starts here, up through the forest!', 'Climbing now, the tar wet under the trees!']),
-    ('Dolgi levi', 2360, ['A long left around the shoulder of the hill!', 'Hold it through the long left!']),
     ('Stranska cesta', 2840, ['A side road on the left, keep to your lane!', 'Past the side road, still climbing!']),
     ('Zavoji v gozdu', 3015, ['Right, right and right again through the trees!', 'Three right-handers in a row in the forest!']),
     ('Ostri ovinek', 3685, ['The tightest bend of the road, brake hard!', 'Hard on the brakes for the sharp bend!']),
@@ -40,7 +38,7 @@ NAMES = [
     ('Dvojni desni', 4930, ['Two right-handers close together, stay tight!', 'Right and right again along the ridge!']),
     ('Zadnji levi', 5960, ['The last left on the ridge, the finish is close!', 'One more left and then the finish!']),
 ]
-EN_NAMES = {'Gozd Bvumba': 'Bvumba Forest', 'Vzpon': 'The Climb', 'Dolgi levi': 'The Long Left', 'Stranska cesta': 'The Side Road',
+EN_NAMES = {'Gozd Bvumba': 'Bvumba Forest', 'Stranska cesta': 'The Side Road',
             'Zavoji v gozdu': 'Forest Bends', 'Ostri ovinek': 'The Sharp Bend', 'Sleme': 'The Ridge',
             'Dvojni desni': 'Double Right', 'Zadnji levi': 'Last Left'}
 

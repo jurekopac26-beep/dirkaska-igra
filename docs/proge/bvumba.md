@@ -9,7 +9,7 @@ Ozka asfaltna cesta skozi gorski gozd Bvumba jugovzhodno od Mutare na vzhodu Zim
 - **Izletna cona:** v OSM ob cesti ni stavb, zidov, ograj, mostov, predorov ali prepadov (0 % dolžine); drevesa niso ovira.
 - **Znamenitosti (potrdi Matej):** OSM ob tej cesti nima poimenovanih znamenitosti, zato so opisne: gorski gozd Bvumba (krošnje Meta / WRI ob vsej progi), stranska cesta pri ~2,8 km (neasfaltirana cesta iz OSM), zavoji v gozdu, ostri ovinek pri ~3,7 km, sleme na koncu vzpona (~4,4 km), dvojni desni na slemenu (~4,9 km) in zadnji levi (~6,0 km).
 - **Okolica (do ~70 m od ceste):** gozd po višini krošenj in rabi tal ESA WorldCover, trava na jasah, zemeljske poti iz OSM, ki se priključijo cesti; ob robovih nizek zemeljski rob (nevidna ograja prepreči izlet). Živali: pavijani, govedo, kokoši; ob cesti kupi drv. Dlje samo teren po višinah.
-- **Imena na zaslonu:** samo zemljepisna in opisna (Gozd Bvumba, Vzpon, Dolgi levi, Stranska cesta, Zavoji v gozdu, Ostri ovinek, Sleme, Dvojni desni, Zadnji levi).
+- **Imena na zaslonu:** samo zemljepisna in opisna (Gozd Bvumba, Stranska cesta, Zavoji v gozdu, Ostri ovinek, Sleme, Dvojni desni, Zadnji levi).
 - **Medalje (vožnja proti uri):** suho 184 / 194 / 208 s, dež 231 / 242 / 260 s (serijski reli avto na avtopilotu 182,6 s × 1,01 / 1,06 / 1,14; dež × 1,25 kot Gako).
 - **Približki:** enotna dirkalna širina, zemeljski rob namesto jarkov, razporeditev dreves po krošnjah, svet `js/world-bvumba.js` izhaja iz graditelja Gaka (barve tal, gozd, asfalt in živali so svoji).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.

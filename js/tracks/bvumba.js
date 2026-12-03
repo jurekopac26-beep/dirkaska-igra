@@ -33,8 +33,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
       {"n": "Gozd Bvumba", "d": 60, "say": ["Into the Bvumba forest, the trees close overhead!", "Tall trees on both sides, the road climbs into the mist!"]},
-      {"n": "Vzpon", "d": 880, "say": ["The long climb starts here, up through the forest!", "Climbing now, the tar wet under the trees!"]},
-      {"n": "Dolgi levi", "d": 2360, "say": ["A long left around the shoulder of the hill!", "Hold it through the long left!"]},
       {"n": "Stranska cesta", "d": 2840, "say": ["A side road on the left, keep to your lane!", "Past the side road, still climbing!"]},
       {"n": "Zavoji v gozdu", "d": 3015, "say": ["Right, right and right again through the trees!", "Three right-handers in a row in the forest!"]},
       {"n": "Ostri ovinek", "d": 3685, "say": ["The tightest bend of the road, brake hard!", "Hard on the brakes for the sharp bend!"]},
