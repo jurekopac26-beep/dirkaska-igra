@@ -9,6 +9,17 @@ const srv = await serve(), browser = await launch();
 try {
   let { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase', damage: 2, weather: 'dry' }, { width: 800, height: 450 });
   await page.evaluate(async () => { window.__game.onAction('to-car'); await new Promise(r => setTimeout(r, 400)); });
+  // (the regions' vehicles load only before a race there: game.js prometLoad. Here the scripts under the marker `promet vaz` in
+  // <template id="promet-regije"> are added by hand, then registered and given their bodies)
+  await page.evaluate(async () => {
+    const tp = document.getElementById('promet-regije'), src = []; let on = false;
+    for (const n of tp.content.childNodes) {
+      if (n.nodeType === 8) { const m = /^\s*promet ([a-z]+):/.exec(n.data); if (m) on = m[1] === 'vaz'; }
+      else if (on && n.nodeType === 1 && n.tagName === 'SCRIPT' && n.getAttribute('src')) src.push(n.getAttribute('src'));
+    }
+    for (const s of src) await new Promise(ok => { const sc = document.createElement('script'); sc.src = s; sc.onload = sc.onerror = () => ok(); document.head.appendChild(sc); });
+    Core.prometAdd(); if (Render.prometBodies) Render.prometBodies();
+  });
   for (const [v, col] of [['34f', 0xeef0f0], ['34r', 0x8c9cae], ['side', 0xc4c8cc], ['front', 0xe6e0d4], ['rear', 0xe6e0d4]]) {
     const d = await page.evaluate(({ id, v, col }) => { const M = Core.PROMET.find(m => m.id === id); Core.MODELS.push(M);
       try { const c = Render.carShot({ id, color: col, view: v, w: 800, h: 450 }); return c ? c.toDataURL('image/png') : null; } finally { Core.MODELS.pop(); } }, { id, v, col });
