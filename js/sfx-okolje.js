@@ -26,7 +26,7 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], canaries: [13.91, 0], chamarel: [-20.42, 23], gudauri: [42.4594, 1953], koli: [63.10, 159], kotor: [42.404, 609], ngorongoro: [-3.16, 2177], santoantao: [17.15, 672] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Chamarel: tools/chamarel/config.json's start, y = 0 at 373 m less the climb in CHAMAREL_H; Gudauri: the start line, y = 0, OSM and Copernicus GLO-30, js/tracks/gudauri.js; Kotor: the start line, 609 m in Copernicus GLO-30, y = 0; Ngorongoro: y = 0's, the start 2,169 m)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], canaries: [13.91, 0], chamarel: [-20.42, 23], gudauri: [42.4594, 1953], koli: [63.10, 159], kotor: [42.404, 609], ngorongoro: [-3.16, 2177], santoantao: [17.15, 672], vaoala: [-13.88, 306] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Chamarel: tools/chamarel/config.json's start, y = 0 at 373 m less the climb in CHAMAREL_H; Gudauri: the start line, y = 0, OSM and Copernicus GLO-30, js/tracks/gudauri.js; Kotor: the start line, 609 m in Copernicus GLO-30, y = 0; Ngorongoro: y = 0's, the start 2,169 m; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
@@ -44,6 +44,7 @@
     ghoufi: [[115, 385, 0.5]],   // (the old village on the canyon's wall below the road, 20–67 % of the track: mostly ruins, a hamlet, no bells)
     mapileng: [[-60, 110, 0.5]],   // (the hamlet below the road at the start: OSM landuse=residential ~110 m off it, its lane off the road at 30–56 m; a hamlet, no bells)
     chamarel: [[-80, 320, 0.5], [3450, 3790, 1]],   // (Case Noyale above the coast, the village of Chamarel round the junction for Plaine Champagne; docs/proge/chamarel-raziskava.md)
+    vaoala: [[-60, 300, 0.5], [330, 920, 1], [990, 1080, 0.5]],   // (Letava, Vaoala, the houses below Lamosa: OpenStreetMap's buildings within 60 m of the road)
   };
   // the churches within ~600 m of the road (OpenStreetMap, amenity=place_of_worship or building=church, tools/zvoki-pasovi.mjs --osm):
   // [metres from the start, the side (-1 left, 1 right), how far from the road (m)]; only those with bells (not a temple, a hall, a
@@ -55,6 +56,7 @@
     harju: [[50, 1, 239], [1430, 1, 452]],   // (Jyväskylä)
     chapman: [[-466, 1, 385]],   // (Hout Bay; the start moved 326 m up the road)
     chamarel: [[-150, 1, 591], [3670, -1, 26]],   // (Case Noyale by the coast, the village church of Chamarel by the junction)
+    vaoala: [[715, -1, 76], [863, 1, 51]],   // (the two churches of Vaoala by the road)
   };
 
   /* ---------------- the zones ---------------- */
