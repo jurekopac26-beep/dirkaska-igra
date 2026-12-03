@@ -3892,11 +3892,11 @@
  "parand/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 251.07,
+  "winner": 236.51,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f1cecca6a756ee34fd1e2f13"
+  "digest": "96d6b4eb24bc10f6e70a49be"
  }
 }
