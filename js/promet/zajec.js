@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'zajec', name: 'ZAJEC', cat: 'mali', ord: 124, traffic: 'zev',
-    colors: [0xe07a3a, 0x7fb0d8, 0xd8c8a0, 0xd04a3a],   // (oranzna, svetlo modra, pescena, opecnato rdeca; streha svetla; nobene temne: core.js prometBad)
+    colors: [0x969ca2, 0xf0f0ec, 0x6b93c0, 0x8fa88a],   // (siva najpogostejša, bela, modra, sivozelena; streha svetla; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Majhen SUV v prometu Zahodne Evrope.',
     phys: { mass: 1250, a: 1.27, b: 1.33, kI: 0.95, kw: 74, redline: 6500, idle: 800, gears: [3.3, 2.1, 1.48, 1.12, 0.9], final: 5.86, rw: 0.33, cDrag: 0.42, len: 4.2, wid: 1.78, steerMax: 0.66,

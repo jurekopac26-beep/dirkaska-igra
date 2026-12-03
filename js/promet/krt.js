@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'krt', name: 'KRT', cat: 'mali', ord: 128, traffic: 'zev',
-    colors: [0xf0d264, 0xa9d9c4, 0xf4f3ee, 0xc4b6d8],   // (svetlo rumena, metino zelena, bela, svetlo lila; nobene temne: core.js prometBad)
+    colors: [0xf4f3ee, 0x9aa0a6, 0xcc4a36, 0x7aa0cc],   // (bela, siva, rdeča, modra; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Mestni avto s petimi vrati v prometu Zahodne Evrope.',
     phys: { mass: 940, a: 1.115, b: 1.19, kI: 1.05, kw: 52, redline: 6300, idle: 850, gears: [3.64, 1.95, 1.28, 0.95, 0.76], final: 4.3, rw: 0.3, cDrag: 0.33, len: 3.6, wid: 1.65, steerMax: 0.62,

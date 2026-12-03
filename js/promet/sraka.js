@@ -10,7 +10,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   const TL = { y: 0.98, z: 0.62, w: 0.15, h: 0.2 };   // (the tail lamps' centre and size)
   PROMET_DEFS.push({
     id: 'sraka', name: 'SRAKA', cat: 'mali', ord: 127, traffic: 'zev',
-    colors: [0xd6d9dc, 0xeeeeea, 0x9fb4c6, 0xc6b79c],   // (svetlo srebrna, bela, jekleno modro siva, sampanjec; nobene temne)
+    colors: [0x8c9399, 0xeeeeea, 0xd0d4d8, 0x7d97b4],   // (siva najpogostejša, bela, srebrna, modra; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Velik SUV v prometu Zahodne Evrope.',
     phys: { mass: 1900, a: 1.403, b: 1.4694, kI: 1.0, kw: 140, redline: 4800, idle: 760, gears: [3.9, 2.2, 1.45, 1.05, 0.82, 0.68], final: 3.6, rw: 0.36, cDrag: 0.36, len: 4.75, wid: 1.9, steerMax: 0.6,

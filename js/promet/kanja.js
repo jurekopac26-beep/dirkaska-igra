@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'kanja', name: 'KANJA', cat: 'mali', ord: 131, traffic: 'zev',
-    colors: [0xc4c9ce, 0xeeece6, 0x8fb0cf, 0xb8574a],   // (srebrna, biserno bela, svetlo modra, opečnato rdeča; nobene temne: core.js prometBad)
+    colors: [0x949ba2, 0xc4c9ce, 0xeeece6, 0x7090b8],   // (siva najpogostejša, srebrna, bela, modra; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Limuzina srednjega razreda s štirimi vrati v prometu Zahodne Evrope.',
     phys: { mass: 1510, a: 1.42, b: 1.435, kI: 1.05, kw: 110, redline: 6500, idle: 800, gears: [3.55, 1.95, 1.28, 0.97, 0.78], final: 4.07, rw: 0.3, cDrag: 0.33, len: 4.8, wid: 1.83, steerMax: 0.62,

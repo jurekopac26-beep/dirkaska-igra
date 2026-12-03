@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'dihur', name: 'DIHUR', cat: 'mali', ord: 121, traffic: 'zev',
-    colors: [0xb4bcc4, 0xeceeee, 0x8fb4d6, 0xc8c2b4],   // (srebrno siva, bela, svetlo modra, peščena; nobene temne: core.js prometBad)
+    colors: [0x8f969d, 0xeceeee, 0x5f86b0, 0xc3c8cc],   // (siva najpogostejša, bela, modra, srebrna; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktni hatchback s petimi vrati v prometu Zahodne Evrope.',
     phys: { mass: 1290, a: 1.3071, b: 1.3576, kI: 1.05, kw: 85, redline: 6500, idle: 800, gears: [3.55, 1.95, 1.28, 0.97, 0.78], final: 4.07, rw: 0.29, cDrag: 0.33, len: 4.28, wid: 1.79, steerMax: 0.62,

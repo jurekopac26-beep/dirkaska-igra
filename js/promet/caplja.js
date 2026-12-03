@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'caplja', name: 'ČAPLJA', cat: 'mali', ord: 125, traffic: 'zev',
-    colors: [0xa9b4bd, 0xf2f2ee, 0x7fa3c7, 0xb79b7a],   // (kovinsko siva, bela, golobje modra, bronasto bež; nobene temne: core.js prometBad)
+    colors: [0x8f979f, 0xc4cacf, 0xf2f2ee, 0x6f8fb5],   // (siva najpogostejša, srebrna, bela, modra; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Srednji karavan s petimi vrati v prometu Zahodne Evrope.',
     phys: { mass: 1480, a: 1.41, b: 1.42, kI: 1.05, kw: 110, redline: 6500, idle: 800, gears: [3.55, 1.95, 1.28, 0.97, 0.78], final: 4.07, rw: 0.3, cDrag: 0.33, len: 4.75, wid: 1.83, steerMax: 0.62,

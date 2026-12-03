@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'veverica', name: 'VEVERICA', cat: 'mali', ord: 122, traffic: 'zev',
-    colors: [0xd8452e, 0xf2f2ee, 0xc6cacd, 0x9cc4d8],   // (rdeca, bela, svetlo siva, svetlo modra; nobene temne: core.js prometBad)
+    colors: [0x949aa0, 0xf2f2ee, 0xc8402e, 0x6a8fbf],   // (siva najpogostejša, bela, rdeča, modra; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Mali hatchback s petimi vrati v prometu Zahodne Evrope.',
     phys: { mass: 1150, a: 1.2545, b: 1.338, kI: 1.1, kw: 70, redline: 6500, idle: 850, gears: [3.73, 2.05, 1.32, 0.97, 0.78], final: 4.1, rw: 0.3, cDrag: 0.33, len: 4.05, wid: 1.76, steerMax: 0.62,

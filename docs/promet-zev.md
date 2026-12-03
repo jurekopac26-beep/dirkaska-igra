@@ -12,7 +12,39 @@ Države (`PROMET_SETS.zev`): England, Wales, Scotland, Ireland, France, Belgium,
 2. Vozila po vrsti pogostosti, podrobna kot KOLIBRI; najprej 4. Vsako: `js/promet/<id>.js` in vrstica pod oznako `promet zev` v `index.html`.
 3. Ime: žival te regije (slovensko, velike črke), ki je ni med avti ali v drugih vejah `promet/*`.
 
-## Najpogostejše vrste vozil (raziskava 3. 12. 2026)
+## Seznam 12 najpogostejših avtov (posodobitev 3. 12., seja P28)
+
+Naročilo uporabnika 3. 12. (14.20): vozila podobna 12 najbolj prodajanim oziroma najpogostejšim avtom regije. Seznam iz prodaje 2025
+(Evropa skupaj in po državah regije) in voznega parka; vpisana samo vrsta po obliki, dolžina in pogoste barve. Brez znamk in modelov.
+
+| # | vrsta (oblika) | dolžina | pogoste barve | vozilo v igri | vir |
+|---|---|---|---|---|---|
+| 1 | cenovni mali hatchback, 5 vrat, malo višji | ~4,1 m | siva, bela, modra, rdeča | VEVERICA | V1, V2, V4 |
+| 2 | mali hatchback, 5 vrat | ~4,05 m | siva, bela, rdeča, modra | VEVERICA | V1, V2 |
+| 3 | majhen SUV (crossover) | ~4,2–4,25 m | siva, bela, modra, zelena | ZAJEC | V1, V3 |
+| 4 | kompaktni hatchback, 5 vrat | ~4,28 m | siva, bela, modra, srebrna | DIHUR | V1, V4, V5 |
+| 5 | kompaktni SUV | ~4,45–4,55 m | siva, bela, modra, srebrna | SRNA | V1, V3 |
+| 6 | kompaktni liftback / karavan | ~4,7 m | siva, srebrna, bela, modra | ČAPLJA | V1, V4 |
+| 7 | srednji karavan | ~4,75–4,9 m | siva, srebrna, bela, modra | ČAPLJA | V4, V5 |
+| 8 | srednji SUV (tudi električni) | ~4,75 m | siva, bela, srebrna, modra | SRAKA | V1, V3 |
+| 9 | mestni avto (segment »mini«) | ~3,6–3,7 m | bela, siva, rdeča, modra | KRT | V1, V5 |
+| 10 | majhen hatchback, kratek in visok | ~3,95 m | siva, bela, rdeča, modra | VEVERICA | V1 |
+| 11 | limuzina srednjega razreda (4 vrata) | ~4,8 m | siva, srebrna, bela, modra | KANJA | V4, V5 |
+| 12 | enoprostorec / visok kompakt | ~4,5 m | siva, srebrna, bela, modra | VRABEC | V4, V5 |
+
+Barve (vse države): siva 32,4 % novih v Nemčiji 2025, črna 26,8 % (v igri ni dovoljena), bela 18,6 %, modra 10,2 % (V6); VB 2025: siva
+27,6 %, črna, modra, bela 13,1 %, srebrna v prvih petih, zelena 4,9 % (V7). Zato je prva barva vsakega osebnega vozila srednje siva
+(svetlost nad 0,3), sledijo bela, modra, srebrna ali rdeča; oranžna, rumena in lila (prej ZAJEC, KRT) niso med pogostimi in so odstranjene.
+Mere (dolžina, medosje 2,3–2,87 m, višina) obstoječih vozil že ustrezajo razredom, zato so spremenjene samo barve.
+Dostavniki LABOD, GALEB, SOVA niso osebni avti s seznama, so pa pogosti v prometu (lahka gospodarska vozila, S5, S6): ostanejo.
+Manjkajoče vrste: nobene; vrsti 1 in 10 (cenovni in kratek visok mali hatchback) pokriva VEVERICA. Možna dopolnitev v predaji PR #1405.
+
+Viri: V1 JATO / best-selling-cars.com, Evropa 2025 po modelih (prvi trije: cenovni mali hatchback, mali hatchback, majhen SUV; kompaktni
+hatchback 5.); V2 CCFA prek best-selling-cars.com, Francija 2025 (prvi trije mali hatchbacki); V3 SMMT 2025 (prva dva majhen in kompaktni
+SUV); V4 KBA, Neuzulassungen 2025 po modelih in segmentih (kompaktni hatchback, majhen SUV, kompaktni SUV, liftback/karavan);
+V5 vozni park: SMMT Motorparc 2024 in KBA Bestand 2025 (S1, S2 spodaj); V6 KBA prek VDA/autohaus.de, barve 2025; V7 SMMT, barve 2025.
+
+## Najpogostejše vrste vozil (prva raziskava 3. 12. 2026)
 
 Vrstni red: delež v prometu (vozni park) in v prodaji novih vozil; vsota virov spodaj. Opis po obliki, brez znamk in modelov.
 
@@ -40,18 +72,18 @@ gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francij
 
 | # | id | IME | vrsta | dolžina | barva | razlika od resničnih vozil razreda |
 |---|---|---|---|---|---|---|
-| 1 | dihur | DIHUR | kompaktni hatchback (5 vrat) | 4,28 m | srebrno siva, bela, svetlo modra, peščena | poenostavljen profil (nagnjeno zadnje steklo, pokončen rep), ozke luči, široke vodoravne zadnje luči s svetlobnim trakom; brez znakov in vzorcev posameznih izdelovalcev |
-| 2 | veverica | VEVERICA | mali hatchback (5 vrat) | 4,05 m | rdeča, bela, svetlo siva, svetlo modra | solzasti zarometi, šestkotna spodnja maska z mrežo in meglenkami, streha zadaj spuščena, zadnje luči v obliki bumeranga do prtljaznika; brez znakov izdelovalcev |
-| 3 | srna | SRNA | kompaktni SUV | 4,45 m | srebrna, bela, jekleno modra, bronasta | deljeni zarometi (ozek dnevni pas zgoraj, glavna luč nižje), velika maska s štirimi letvami, streha zadaj spuščena, široke ležeče zadnje luči s pokončnim LED robom; brez znakov izdelovalcev |
-| 4 | zajec | ZAJEC | majhen SUV (crossover) | 4,2 m | oranžna, svetlo modra, peščena, opečnato rdeča (streha svetla) | dvobarvna svetla streha z ogledali in plavutasto anteno, trapezni zarometi s pasom dnevnih luči pod njimi, okrogle meglenke, D-stebrički v barvi karoserije, ležeče zadnje luči; brez znakov izdelovalcev |
+| 1 | dihur | DIHUR | kompaktni hatchback (5 vrat) | 4,28 m | siva, bela, modra, srebrna | poenostavljen profil (nagnjeno zadnje steklo, pokončen rep), ozke luči, široke vodoravne zadnje luči s svetlobnim trakom; brez znakov in vzorcev posameznih izdelovalcev |
+| 2 | veverica | VEVERICA | mali hatchback (5 vrat) | 4,05 m | siva, bela, rdeča, modra | solzasti zarometi, šestkotna spodnja maska z mrežo in meglenkami, streha zadaj spuščena, zadnje luči v obliki bumeranga do prtljaznika; brez znakov izdelovalcev |
+| 3 | srna | SRNA | kompaktni SUV | 4,45 m | siva, bela, modra, srebrna | deljeni zarometi (ozek dnevni pas zgoraj, glavna luč nižje), velika maska s štirimi letvami, streha zadaj spuščena, široke ležeče zadnje luči s pokončnim LED robom; brez znakov izdelovalcev |
+| 4 | zajec | ZAJEC | majhen SUV (crossover) | 4,2 m | siva, bela, modra, sivozelena (streha svetla) | dvobarvna svetla streha z ogledali in plavutasto anteno, trapezni zarometi s pasom dnevnih luči pod njimi, okrogle meglenke, D-stebrički v barvi karoserije, ležeče zadnje luči; brez znakov izdelovalcev |
 | 5 | labod | LABOD | srednji dostavni furgon (drsna vrata) | 5,0 m | bela, svetlo siva, srebrna, svetlo modra | kratek pokrov, ozka zgornja maska z dvema letvama med visokimi zarometi z LED robom, široka spodnja odprtina z meglenkama, tovorni bok brez oken s širokim zaščitnim trakom, dvokrilna zadnja vrata s sredinskim šivom, visoke pokončne zadnje luči; izhodišče MROŽ (`promet/regija-sev`), brez zimskega videza; brez znakov izdelovalcev |
-| 6 | caplja | ČAPLJA | srednji karavan (5 vrat) | 4,75 m | kovinsko siva, bela, golobje modra, bronasto bež | dolga ravna streha do skoraj pokončnih zadnjih vrat, tretje stransko okno s črnim okvirjem na D-stebričku, srebrni strešni nosilci na dveh nogah, medosna razdalja 2,83 m; izhodišče DIHUR; brez znakov izdelovalcev |
-| 7 | sraka | SRAKA | velik SUV | 4,75 m | svetlo srebrna, bela, jekleno modro siva, šampanjec | pokončna maska z gosto mrežo in svetlim okvirjem, enodelni ležeči zarometi z dnevno lučjo v obliki črke L, srebrna ščita, srebrni strešni nosilci, višja streha (1,72 m) do skoraj pokončnih zadnjih vrat, pokončne zadnje luči v vogalih, medosje 2,87 m; izhodišče SRNA; brez znakov izdelovalcev |
-| 8 | krt | KRT | mestni avto (segment »mini«, 5 vrat) | 3,6 m | svetlo rumena, metino zelena, bela, svetlo lila | kratek in ozek (1,65 m), kratka previsa, visoka pokončna kabina (streha 1,5 m), medosje 2,3 m; izhodišče VEVERICA; brez znakov izdelovalcev |
+| 6 | caplja | ČAPLJA | srednji karavan (5 vrat) | 4,75 m | siva, srebrna, bela, modra | dolga ravna streha do skoraj pokončnih zadnjih vrat, tretje stransko okno s črnim okvirjem na D-stebričku, srebrni strešni nosilci na dveh nogah, medosna razdalja 2,83 m; izhodišče DIHUR; brez znakov izdelovalcev |
+| 7 | sraka | SRAKA | velik SUV | 4,75 m | siva, bela, srebrna, modra | pokončna maska z gosto mrežo in svetlim okvirjem, enodelni ležeči zarometi z dnevno lučjo v obliki črke L, srebrna ščita, srebrni strešni nosilci, višja streha (1,72 m) do skoraj pokončnih zadnjih vrat, pokončne zadnje luči v vogalih, medosje 2,87 m; izhodišče SRNA; brez znakov izdelovalcev |
+| 8 | krt | KRT | mestni avto (segment »mini«, 5 vrat) | 3,6 m | bela, siva, rdeča, modra | kratek in ozek (1,65 m), kratka previsa, visoka pokončna kabina (streha 1,5 m), medosje 2,3 m; izhodišče VEVERICA; brez znakov izdelovalcev |
 | 9 | galeb | GALEB | majhen dostavnik z visoko streho (na osnovi osebnega) | 4,4 m | bela, svetlo siva, koralno rdeča, nebesno modra | daljši pokrov in bolj nagnjen vetrobran kot furgon, ravna streha 1,8 m, tovorni bok brez oken z drsnimi vrati, dvokrilna zadnja vrata, medosje 2,66 m; izhodišče LABOD; brez znakov izdelovalcev |
 | 10 | sova | SOVA | velik dostavnik z visoko streho | 6,0 m | bela, svetlo siva, peščena, svetlo modra | 6,0 × 2,0 × 2,6 m (fizika zavrne več kot 6,4 m), dolgo medosje, visok tovorni del brez oken, drsna vrata, dvokrilna zadnja vrata; izhodišče LABOD; brez znakov izdelovalcev |
-| 11 | kanja | KANJA | limuzina srednjega razreda (4 vrata) | 4,8 m | srebrna, biserno bela, svetlo modra, opečnato rdeča | stopničasti zadek s pokrovom prtljažnika in robom na njem, nizka streha 1,46 m, zadnja klop naprej; izhodišče ČAPLJA; brez znakov izdelovalcev |
-| 12 | vrabec | VRABEC | enoprostorec | 4,5 m | svetlo srebrna, nebesno modra, peščena, olivno siva | visoka streha 1,7 m, dolg nagnjen vetrobran daleč naprej, kratek pokrov, trikotno okno pred vrati, skoraj pokončna zadnja vrata, brez oblog in meglenk terenca; izhodišče SRNA; brez znakov izdelovalcev |
+| 11 | kanja | KANJA | limuzina srednjega razreda (4 vrata) | 4,8 m | siva, srebrna, bela, modra | stopničasti zadek s pokrovom prtljažnika in robom na njem, nizka streha 1,46 m, zadnja klop naprej; izhodišče ČAPLJA; brez znakov izdelovalcev |
+| 12 | vrabec | VRABEC | enoprostorec | 4,5 m | siva, srebrna, bela, modra | visoka streha 1,7 m, dolg nagnjen vetrobran daleč naprej, kratek pokrov, trikotno okno pred vrati, skoraj pokončna zadnja vrata, brez oblog in meglenk terenca; izhodišče SRNA; brez znakov izdelovalcev |
 
 Trikotniki (Normalni, zunanji plašč, `Render.kitInfo`): DIHUR 1352, VEVERICA 1398, SRNA 1396, ZAJEC 1388 (3. 12.: manj odsekov lokov koles
 in strešnega spojlerja, manjše sklede luči; VEVERICA brez senčnega traku pod ramensko črto, ta je stal 88). JAZBEC preimenovan v DIHUR

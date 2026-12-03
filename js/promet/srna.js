@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   const TL = { y: 0.92, z: 0.58, w: 0.26, h: 0.1 };   // (the tail lamps' centre and size)
   PROMET_DEFS.push({
     id: 'srna', name: 'SRNA', cat: 'mali', ord: 123, traffic: 'zev',
-    colors: [0xc0c6cc, 0xe8e8e4, 0x8aa6c0, 0xb8a890],
+    colors: [0x8e959c, 0xe8e8e4, 0x6688ad, 0xc0c6cc],   // (siva najpogostejša, bela, modra, srebrna; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktni SUV v prometu Zahodne Evrope.',
     phys: { mass: 1450, a: 1.3143, b: 1.3765, kI: 0.95, kw: 96, redline: 6200, idle: 800, gears: [3.6, 1.95, 1.3, 0.98, 0.8], final: 4.2, rw: 0.34, cDrag: 0.38, len: 4.45, wid: 1.84, steerMax: 0.6,

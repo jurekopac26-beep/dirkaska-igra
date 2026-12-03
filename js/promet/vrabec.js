@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   const TL = { y: 0.92, z: 0.58, w: 0.26, h: 0.1 };   // (the tail lamps' centre and size)
   PROMET_DEFS.push({
     id: 'vrabec', name: 'VRABEC', cat: 'mali', ord: 132, traffic: 'zev',
-    colors: [0xd9dcdf, 0x9cc3d8, 0xd8c79e, 0xa9b9a2],   // (svetlo srebrna, nebesno modra, peščena, olivno siva; nobene temne: core.js prometBad)
+    colors: [0x979ea5, 0xd9dcdf, 0xf0f0ec, 0x7c9fc4],   // (siva najpogostejša, srebrna, bela, modra; po KBA 2025 in SMMT 2025, docs/promet-zev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Enoprostorec v prometu Zahodne Evrope.',
     phys: { mass: 1520, a: 1.329, b: 1.392, kI: 0.95, kw: 96, redline: 6200, idle: 800, gears: [3.6, 1.95, 1.3, 0.98, 0.8], final: 4.2, rw: 0.34, cDrag: 0.38, len: 4.5, wid: 1.82, steerMax: 0.6,
