@@ -40,7 +40,7 @@ gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francij
 
 | # | id | IME | vrsta | dolžina | barva | razlika od resničnih vozil razreda |
 |---|---|---|---|---|---|---|
-| 1 | jazbec | JAZBEC | kompaktni hatchback (5 vrat) | 4,28 m | srebrno siva, bela, svetlo modra, peščena | poenostavljen profil (nagnjeno zadnje steklo, pokončen rep), ozke luči, široke vodoravne zadnje luči s svetlobnim trakom; brez znakov in vzorcev posameznih izdelovalcev |
+| 1 | dihur | DIHUR | kompaktni hatchback (5 vrat) | 4,28 m | srebrno siva, bela, svetlo modra, peščena | poenostavljen profil (nagnjeno zadnje steklo, pokončen rep), ozke luči, široke vodoravne zadnje luči s svetlobnim trakom; brez znakov in vzorcev posameznih izdelovalcev |
 | 2 | veverica | VEVERICA | mali hatchback (5 vrat) | 4,05 m | rdeča, bela, svetlo siva, svetlo modra | solzasti zarometi, šestkotna spodnja maska z mrežo in meglenkami, streha zadaj spuščena, zadnje luči v obliki bumeranga do prtljaznika; brez znakov izdelovalcev |
 | 3 | srna | SRNA | kompaktni SUV | 4,45 m | srebrna, bela, jekleno modra, bronasta | deljeni zarometi (ozek dnevni pas zgoraj, glavna luč nižje), velika maska s štirimi letvami, streha zadaj spuščena, široke ležeče zadnje luči s pokončnim LED robom; brez znakov izdelovalcev |
 | 4 | zajec | ZAJEC | majhen SUV (crossover) | 4,2 m | oranžna, svetlo modra, peščena, opečnato rdeča (streha svetla) | dvobarvna svetla streha z ogledali in plavutasto anteno, trapezni zarometi s pasom dnevnih luči pod njimi, okrogle meglenke, D-stebrički v barvi karoserije, ležeče zadnje luči; brez znakov izdelovalcev |

@@ -1,4 +1,4 @@
-/* Prometno vozilo 'jazbec' (Promet ZEV, docs/promet-zev.md) — JAZBEC: kompaktni hatchback s petimi vrati, 4.28 m, v prometu
+/* Prometno vozilo 'dihur' (Promet ZEV, docs/promet-zev.md) — DIHUR: kompaktni hatchback s petimi vrati, 4.28 m, v prometu
    na progah Zahodne Evrope (najpogostejsa vrsta: docs/promet-zev.md); uporabnik ga ne izbere. Razred in mere po statistiki registracij,
    oblika svoja: ozki LED zarometi s pasom dnevnih luci, sirsa maska z dvema letvama, siroke vodoravne zadnje luci, povezane s svetlobnim
    pasom cez prtljaznik, nizji nos in bolj nagnjena streha, platisca z desetimi kraki. Videz v KOLIBRIJEVIH enotah, raztegnjen na
@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'jazbec', name: 'JAZBEC', cat: 'mali', ord: 121, traffic: 'zev',
+    id: 'dihur', name: 'DIHUR', cat: 'mali', ord: 121, traffic: 'zev',
     colors: [0xb4bcc4, 0xeceeee, 0x8fb4d6, 0xc8c2b4],   // (srebrno siva, bela, svetlo modra, peščena; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktni hatchback s petimi vrati v prometu Zahodne Evrope.',
