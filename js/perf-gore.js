@@ -14,6 +14,9 @@
 // joined mesh; anything else in its geometry changed: that heap is never joined again. Of a joined mesh only the stretch from the first
 // to the last of its pieces the camera sees is drawn (each piece's own sphere against the camera's frustum, as three culled the pieces;
 // those between them it does not see fall outside the picture), one call instead of several; after each draw the whole mesh again.
+// The pieces lie in the joined mesh in their order along the heap's longer axis, and a heap whose stretch would hold more than cfg.waste
+// indices of pieces the camera does not see is drawn piece by piece that frame: the joined meshes add no vertices to the frame (Kotor and
+// Sa Calobra stand at the phone budget's 900 thousand vertices).
 // Left as they are: everything the world object itself reaches (its lists: the culling, the low shadows, the weather's meshes, the
 // ground), named, hidden, moving or see-through meshes, and any with userData, own callbacks or shared, changing geometry.
 (function () {
@@ -92,6 +95,18 @@
     return { c: c1.clone().lerp(c2, (r - r1) / d), r };
   }
 
+  // a heap's pieces in their order along the heap's longer horizontal axis (the main axis of their centres): the pieces the camera sees
+  // are then mostly neighbours in the joined mesh, so the stretch drawn (first to last seen) holds few it does not see
+  function along(list) {
+    let mx = 0, mz = 0, xx = 0, xz = 0, zz = 0;
+    const C = list.map(o => o.geometry.boundingSphere.center);
+    for (const c of C) { mx += c.x; mz += c.z; }
+    mx /= C.length; mz /= C.length;
+    for (const c of C) { const x = c.x - mx, z = c.z - mz; xx += x * x; xz += x * z; zz += z * z; }
+    const a = 0.5 * Math.atan2(2 * xz, xx - zz), ax = Math.cos(a), az = Math.sin(a);
+    return list.map((o, i) => [C[i].x * ax + C[i].z * az, i, o]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(p => p[2]);
+  }
+
   // which meshes are joined: those alike (parent, material, attributes), casting no shadow, near one another: each heap no wider than a
   // sphere of radius cfg.r (the camera's frustum takes or leaves the joined mesh as a whole before its stretch is chosen)
   function plan(w, cfg) {
@@ -116,7 +131,7 @@
         for (const h of heaps) { const u = union(h.c, h.r, s.center, s.radius); if (u.r <= cfg.r && (!bu || u.r < bu.r)) { best = h; bu = u; } }
         if (best) { best.c = bu.c; best.r = bu.r; best.list.push(o); } else heaps.push({ c: s.center.clone(), r: s.radius, list: [o] });
       }
-      for (const h of heaps) if (h.list.length > 1) out.push(h.list);
+      for (const h of heaps) if (h.list.length > 1) out.push(along(h.list));
     }
     return out;
   }
@@ -130,6 +145,15 @@
       for (let i = 0; i < sph.length; i++) if (FR.intersectsSphere(SP.copy(sph[i]).applyMatrix4(this.matrixWorld))) { if (a < 0) a = i; b = i; }
       g.drawRange.start = a < 0 ? 0 : parts[a][0]; g.drawRange.count = a < 0 ? 0 : parts[b][0] + parts[b][1] - parts[a][0];
     };
+  }
+  // how much of the stretch that would be drawn (first to last piece the camera sees) the camera does not see (indices or vertices); a
+  // heap that would waste more than cfg.waste is drawn piece by piece that frame, as three culls them (more calls, fewer vertices)
+  const FW = new THREE.Frustum();
+  function wasted(h) {
+    const sph = h.sph, parts = h.parts, mw = h.M.matrixWorld;
+    let a = -1, b = -1, seen = 0;
+    for (let i = 0; i < sph.length; i++) if (FW.intersectsSphere(SP.copy(sph[i]).applyMatrix4(mw))) { if (a < 0) a = i; b = i; seen += parts[i][1]; }
+    return a < 0 ? 0 : parts[b][0] + parts[b][1] - parts[a][0] - seen;
   }
   function whole(r, sc, cam, g) { g.drawRange.start = 0; g.drawRange.count = Infinity; }
 
@@ -149,8 +173,9 @@
       const o0 = G[0], p = o0.parent, { geo, offs, parts } = join(G.map(o => o.geometry)), M = new THREE.Mesh(geo, o0.material);
       M.matrixAutoUpdate = false; M.parent = p;
       if (o0.userData.src) M.userData.src = o0.userData.src;
-      M.onBeforeRender = spanOf(G.map(o => o.geometry.boundingSphere.clone()), parts); M.onAfterRender = whole;
-      const h = { M, G, p, offs, geos: G.map(o => o.geometry), nv: G.map(o => o.geometry.attributes.position.count), ver: G.map(o => vers(o.geometry)), dead: false, on: false };
+      const sph = G.map(o => o.geometry.boundingSphere.clone());
+      M.onBeforeRender = spanOf(sph, parts); M.onAfterRender = whole;
+      const h = { M, G, p, offs, sph, parts, geos: G.map(o => o.geometry), nv: G.map(o => o.geometry.attributes.position.count), ver: G.map(o => vers(o.geometry)), dead: false, on: false };
       L.heaps.push(h);
       let P = by.get(p);
       if (!P) { by.set(p, P = { p, first: new Map(), rest: new Map(), alt: [], own: null }); L.pars.push(P); }
@@ -189,13 +214,14 @@
   }
 
   // before the render: the joined meshes into their parents' lists (each parent's own list kept aside)
-  function swapIn(scene) {
+  function swapIn(scene, cam) {
     swapOut();   // (a render that threw before its end)
+    if (cam) { PS.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FW.setFromProjectionMatrix(PS); }
     for (const L of LIVE) {
       if (L.scene !== scene || L.root.parent !== scene || L.broken) continue;
       try {
         if (!L.heaps) make(L);
-        for (const h of L.heaps) if ((h.on = ready(h))) h.M.matrixWorld.copy(h.p.matrixWorld);
+        for (const h of L.heaps) if ((h.on = ready(h))) { h.M.matrixWorld.copy(h.p.matrixWorld); if (cam && wasted(h) > L.cfg.waste) h.on = false; }
         for (const P of L.pars) {
           const p = P.p, alt = P.alt;
           let any = false;
@@ -222,7 +248,7 @@
     if (HOOKED.has(scene)) return;
     HOOKED.add(scene);
     const b0 = scene.onBeforeRender, a0 = scene.onAfterRender;
-    scene.onBeforeRender = function () { const r = b0.apply(this, arguments); if (!PG.hold && !DEAF.has(scene)) swapIn(scene); return r; };
+    scene.onBeforeRender = function () { const r = b0.apply(this, arguments); if (!PG.hold && !DEAF.has(scene)) swapIn(scene, arguments[2]); return r; };
     scene.onAfterRender = function () { swapOut(); return a0.apply(this, arguments); };
   }
 
@@ -250,5 +276,5 @@
     return w;
   };
   PG.merge = merge; PG.plan = plan;
-  for (const id of ['kotor', 'sacalobra', 'portomoniz', 'tianmen', 'kanaba', 'izoard', 'ella', 'chapman', 'savusavu', 'koror', 'santoantao', 'killar', 'cusco', 'isuna', 'koli', 'medeu', 'llogara', 'gudauri', 'furka', 'balea', 'canaries']) BY[id] = (w) => merge(w, { r: 150 });
+  for (const id of ['kotor', 'sacalobra', 'portomoniz', 'tianmen', 'kanaba', 'izoard', 'ella', 'chapman', 'savusavu', 'koror', 'santoantao', 'killar', 'cusco', 'isuna', 'koli', 'medeu', 'llogara', 'gudauri', 'furka', 'balea', 'canaries']) BY[id] = (w) => merge(w, { r: 150, waste: 500 });
 })();
