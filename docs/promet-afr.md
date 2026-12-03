@@ -24,13 +24,28 @@ Afriki prevladujejo rabljeni uvoženi karavani in terenci; minibus taksiji so po
 | 3 | impala | IMPALA | kompaktni karavan, 5 vrat (rabljen uvožen) | 4,4 m | srebrna, bela, modra | [4], [5] |
 | 4 | zirafa | ŽIRAFA | minibus z visoko streho, 14–15 sedežev (taksi) | 5,4 m | bela, belo-modra | [3], [5], [7] |
 | 5 | gnu | GNU | enokabinski delovni poltovornjak z odprtim kesonom | 5,0 m | bela | [1], [3], [8] |
-| 6 | bivol | BIVOL | velik terenec na okvirju, 4x4 | 4,9 m | bela, srebrna, bež | [5] |
+| 6 | kudu | KUDU | velik terenec na okvirju, 4x4 | 4,9 m | bela, srebrna, bež | [5] |
 | 7 | okapi | OKAPI | kompaktni SUV (crossover) | 4,3 m | srebrna, rdeča | [1], [2] |
-| 8 | gazela | GAZELA | kompaktna limuzina, 4 vrata | 4,4 m | srebrna, bela | [1], [4], [6] |
+| 8 | oriks | ORIKS | kompaktna limuzina, 4 vrata | 4,4 m | srebrna, bela | [1], [4], [6] |
 | 9 | zebra | ZEBRA | dostavni kombi (zaprt) | 4,7 m | bela | [4] |
 | 10 | lemur | LEMUR | majhen enoprostorec, 7 sedežev | 4,3 m | srebrna, modra | [4] |
 | 11 | galago | GALAGO | mikro hatchback | 3,6 m | rumena, oranžna, svetlo modra | [1], [2] |
 | 12 | fosa | FOSA | star škatlast mali avto s 5 vrati (taksi) | 3,7 m | bež, kremna | [9] |
+
+Imena: BIVOL je že na `promet/regija-jaz`, GAZELA na `promet/regija-bv`, zato KUDU in ORIKS. Imena 9–12 (ZEBRA, LEMUR, GALAGO, FOSA)
+so preverjena 3. 12.: niso med avti (`js/cars/`) in ne v drugih vejah `promet/*`. `ord`: 5–8 dobijo 135–138.
+
+Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj). Stanje (Normalni; Visoki):
+
+| vozilo | Normalni | Visoki | stanje |
+|---|---|---|---|
+| GNU | 1386/1042 | 1538/1398 | narejeno |
+| KUDU | 1368/1042 | 1514/1398 | narejeno |
+| IMPALA | 1398/1382 (prej 1782/1496) | 1550/1622 | spuščena; Visoki znotraj ima voznika z rokami (~240) |
+| SURIKATA | 1726/1488 | – | čez mejo, še spustiti |
+| NOSOROG | 1702/1214 | – | čez mejo, še spustiti |
+| ŽIRAFA | 1502/1306 | – | čez mejo, še spustiti |
+| OKAPI, ORIKS | – | – | še narediti |
 
 Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov v igri):
 
