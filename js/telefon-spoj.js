@@ -9,8 +9,11 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.build || typeof THREE === 'undefined') return;
-  const CELL = 600, MIN = 2;   // the side of a cell (m; measured 400/600/1000: docs/telefon-manj-klicev.md); meshes in a cell at least
-  const S = { off: false, last: null, js: [], cfg: { cell: CELL, maxV: Infinity, maxR: Infinity, min: null }, undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
+  // the side of a cell (m; measured 400/600/1000), the indices of one joined piece at most (the cell's meshes in the road's order are cut
+  // into pieces: one mesh over the whole cell put parts out of view on screen, katu 1070k vertices; measured 6000/8000/12000/16000:
+  // docs/telefon-manj-klicev.md), meshes in a piece at least
+  const CELL = 600, MAXV = 8000, MIN = 2;
+  const S = { off: false, last: null, js: [], cfg: { cell: CELL, maxV: MAXV, min: 0 }, undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
   const _v = new THREE.Vector3(), _n = new THREE.Matrix3(), _c = new THREE.Vector3();
 
   // the attributes' layout of a geometry (a joined group must agree on it), or null when it is not a plain one
@@ -36,7 +39,6 @@
     if (t.onBeforeCompile && t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile && !m.matrix.equals(ID)) return null;   // (a shader that reads the points in the mesh's own space: only a mesh that does not move them)
     const s = sig(m.geometry); if (!s) return null;
     if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-    if (m.geometry.boundingSphere.radius * m.matrix.getMaxScaleOnAxis() > S.cfg.maxR) return null;
     _c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrix);
     const C = S.cfg.cell, cell = Math.floor(_c.x / C) + ',' + Math.floor(_c.z / C);
     return [t.uuid, s, m.castShadow ? 1 : 0, m.receiveShadow ? 1 : 0, m.renderOrder, m.frustumCulled ? 1 : 0, m.layers.mask, m.name, cell].join('|');
@@ -109,7 +111,7 @@
       let L = P.get(k); if (!L) P.set(k, L = []); L.push(m);
     });
     let groups = 0, from = 0, cut = 0;
-    const pieces = [];
+    const pieces = [];   // (each piece is drawn from its first part in view to its last one, however few its indices: markOne's min)
     for (const [p, P] of parents) for (const ms0 of P.values()) {
       if (ms0.length < MIN) continue;
       let cur = [], nv = 0;
