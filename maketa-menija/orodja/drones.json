@@ -1037,5 +1037,18 @@
    "kbps": 550,
    "shots": []
   }
+ ],
+ [
+  "envalira",
+  {
+   "mode": "demo",
+   "warm": 2,
+   "kbps": 550,
+   "snow": [
+    -1100,
+    -900
+   ],
+   "shots": []
+  }
  ]
 ]

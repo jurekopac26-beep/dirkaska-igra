@@ -2401,6 +2401,160 @@
   }
  ],
  [
+  "trebevic",
+  {
+   "kbps": 450,
+   "places": [
+    {
+     "n": "Dolovi",
+     "d": 80
+    },
+    {
+     "n": "Beech Forest",
+     "d": 620
+    },
+    {
+     "n": "Hairpins · 944 m",
+     "d": 1043
+    },
+    {
+     "n": "Old Bobsleigh Track",
+     "d": 1571
+    },
+    {
+     "n": "Vidikovac · 1,138 m",
+     "d": 2862
+    },
+    {
+     "n": "Draguljac · 1,154 m",
+     "d": 3157
+    }
+   ],
+   "alt": [
+    813,
+    1114
+   ]
+  }
+ ],
+ [
+  "chamarel",
+  {
+   "kbps": 450,
+   "places": [
+    {
+     "n": "Case Noyale",
+     "d": 120
+    },
+    {
+     "n": "Forest",
+     "d": 860
+    },
+    {
+     "n": "Switchbacks · 196 m",
+     "d": 1775
+    },
+    {
+     "n": "Viewpoint · 300 m",
+     "d": 2900
+    },
+    {
+     "n": "Chamarel",
+     "d": 3450
+    },
+    {
+     "n": "Towards Plaine Champagne · 341 m",
+     "d": 4755
+    }
+   ],
+   "alt": [
+    34,
+    373
+   ]
+  }
+ ],
+ [
+  "tatev",
+  {
+   "kbps": 450,
+   "places": [
+    {
+     "n": "Ruins above the Gorge",
+     "d": 2048
+    },
+    {
+     "n": "Devil's Bridge · 1,013 m",
+     "d": 2465
+    },
+    {
+     "n": "Vorotan River",
+     "d": 2543
+    },
+    {
+     "n": "Warm Spring",
+     "d": 2674
+    },
+    {
+     "n": "Hairpin 1 · 1,042 m",
+     "d": 2828
+    },
+    {
+     "n": "Hairpin 5 · 1,135 m",
+     "d": 3919
+    },
+    {
+     "n": "Fountain",
+     "d": 4404
+    },
+    {
+     "n": "Hairpin 10 · 1,296 m",
+     "d": 5453
+    },
+    {
+     "n": "Last Hairpin · 1,379 m",
+     "d": 6482
+    }
+   ],
+   "alt": [
+    1215,
+    1440
+   ]
+  }
+ ],
+ [
+  "envalira",
+  {
+   "kbps": 450,
+   "places": [
+    {
+     "n": "First Hairpin",
+     "d": 116
+    },
+    {
+     "n": "Left Sweep",
+     "d": 210
+    },
+    {
+     "n": "S Curves",
+     "d": 330
+    },
+    {
+     "n": "Second Hairpin",
+     "d": 456
+    },
+    {
+     "n": "Finish Straight",
+     "d": 651
+    }
+   ],
+   "speed": 88,
+   "back": 114,
+   "up": 72,
+   "ahead": 57,
+   "fogNear": 246,
+   "fogFar": 950
+  }
+ ],
+ [
   "hiva",
   {
    "kbps": 450,
