@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'polh', name: 'POLH', cat: 'mali', ord: 143, traffic: 'jev',
-    colors: [0xf2efe6, 0xc3c7cc, 0x9fd8c4, 0xd8452f],
+    colors: [0xf2efe6, 0x9ba1a7, 0xd8452f, 0x7aa3cf],   // (bela, siva, rdeča, modra; po virih v docs/promet-jev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Mali mestni avto v prometu Južne Evrope.',
     phys: { mass: 940, a: 1.2212, b: 1.2531, kI: 0.95, kw: 51, redline: 8500, idle: 1000, gears: [3.3, 2.1, 1.48, 1.12, 0.9], final: 5.86, rw: 0.27, cDrag: 0.42, len: 3.65, wid: 1.64, steerMax: 0.66,

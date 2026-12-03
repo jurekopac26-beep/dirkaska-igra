@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'muflon', name: 'MUFLON', cat: 'mali', ord: 142, traffic: 'jev',
-    colors: [0xeeeeea, 0xb9bfc6, 0x7fa8d6, 0xc8382a],   // (bela, srebrna, svetlo modra, rdeca; nobene temne: core.js prometBad)
+    colors: [0x959ba1, 0xeeeeea, 0x7fa8d6, 0xc8382a],   // (siva najpogostejša, bela, modra, rdeča; po virih v docs/promet-jev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Majhen SUV v prometu Južne Evrope.',
     phys: { mass: 1230, a: 1.3, b: 1.35, kI: 0.95, kw: 81, redline: 6200, idle: 800, gears: [3.6, 2.0, 1.36, 1.03, 0.82], final: 4.2, rw: 0.33, cDrag: 0.38, len: 4.2, wid: 1.76, steerMax: 0.6,

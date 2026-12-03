@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'geneta', name: 'GENETA', cat: 'mali', ord: 144, traffic: 'jev',
-    colors: [0xe8e6e0, 0xb9c0c8, 0x8fb4d9, 0xe0782a],
+    colors: [0x8f969d, 0xe8e6e0, 0x6f93c0, 0xb9c0c8],   // (siva najpogostejša, bela, modra, srebrna; po virih v docs/promet-jev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktni hatchback v prometu Južne Evrope.',
     phys: { mass: 1250, a: 1.3132, b: 1.364, kI: 1.05, kw: 85, redline: 6500, idle: 800, gears: [3.55, 1.95, 1.28, 0.97, 0.78], final: 4.07, rw: 0.29, cDrag: 0.33, len: 4.3, wid: 1.8, steerMax: 0.62,

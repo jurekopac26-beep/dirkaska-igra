@@ -11,7 +11,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   const TL = VAR === 'A' ? { y: 0.86, z: 0.64, w: 0.12, h: 0.28 } : { y: 0.93, z: 0.52, w: 0.32, h: 0.09 };   // (the tail lamps' centre and size)
   PROMET_DEFS.push({
     id: 'kameleon', name: 'KAMELEON', cat: 'mali', ord: 145, traffic: 'jev',
-    colors: [0xa8b4a0, 0xd8d4cc, 0xc0503a, 0x7aa0c8],   // (svetla kaki zelena, peščena bela, opečno rdeča, modra; nobene temne: core.js prometBad)
+    colors: [0x939aa1, 0xece9e2, 0xa8b4a0, 0x7aa0c8],   // (siva najpogostejša, bela, svetla kaki, modra; po virih v docs/promet-jev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktni SUV v prometu Južne Evrope.',
     phys: { mass: 1380, a: 1.329, b: 1.392, kI: 0.95, kw: 85, redline: 6200, idle: 800, gears: [3.6, 1.95, 1.3, 0.98, 0.8], final: 4.2, rw: 0.34, cDrag: 0.38, len: 4.5, wid: 1.84, steerMax: 0.6,

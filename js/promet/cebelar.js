@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'cebelar', name: 'ČEBELAR', cat: 'mali', ord: 146, traffic: 'jev',
-    colors: [0xc4c8cc, 0xe9e7e1, 0x6f93b8, 0xb8a98c],   // (srebrna, bela, modra, bez; nobene temne: core.js prometBad)
+    colors: [0x8f979f, 0xc4c8cc, 0xe9e7e1, 0x6f93b8],   // (siva najpogostejša, srebrna, bela, modra; po virih v docs/promet-jev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktni karavan v prometu Južne Evrope.',
     phys: { mass: 1340, a: 1.405, b: 1.29, kI: 1.05, kw: 85, redline: 6500, idle: 800, gears: [3.55, 1.95, 1.28, 0.97, 0.78], final: 4.07, rw: 0.29, cDrag: 0.31, len: 4.6, wid: 1.8, steerMax: 0.62,

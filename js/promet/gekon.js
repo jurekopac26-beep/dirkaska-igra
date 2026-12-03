@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'gekon', name: 'GEKON', cat: 'mali', ord: 141, traffic: 'jev',
-    colors: [0xe8e8e2, 0xbfc5cb, 0xd0402c, 0x6f9fd8],   // (bela, srebrna, rdeča, svetlo modra: najpogostejše v regiji; nobene temne: core.js prometBad)
+    colors: [0x969ca2, 0xe8e8e2, 0xd0402c, 0x6f9fd8],   // (siva najpogostejša, bela, rdeča, modra; po virih v docs/promet-jev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Mestni hatchback s petimi vrati v prometu Južne Evrope.',
     phys: { mass: 1090, a: 1.2, b: 1.3, kI: 1.0, kw: 70, redline: 6400, idle: 800, gears: [3.55, 1.95, 1.3, 0.97, 0.78], final: 4.3, rw: 0.3, cDrag: 0.33, len: 4.05, wid: 1.74, steerMax: 0.6,

@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'zelva', name: 'ŽELVA', cat: 'mali', ord: 152, traffic: 'jev',
-    colors: [0xdfe3e6, 0xf0efe8, 0x9fbcd6, 0xd8c9a8, 0xb8c4b0],   // (srebrna, bela, svetlo modra, bez, svetlo zelenkasta; nobene temne: core.js prometBad)
+    colors: [0x979ea5, 0xdfe3e6, 0xf0efe8, 0x9fbcd6],   // (siva najpogostejša, srebrna, bela, modra; po virih v docs/promet-jev.md; črne ni: core.js prometBad)
     drive: 'FF',
     desc: 'Enoprostorec s petimi sedeži v prometu Južne Evrope.',
     phys: { mass: 1150, a: 1.4, b: 1.35, kI: 1.1, kw: 77, redline: 6000, idle: 750, gears: [3.77, 2.04, 1.38, 1.03, 0.82], final: 4.3, rw: 0.31, cDrag: 0.35, len: 4.4, wid: 1.73, steerMax: 0.6,
