@@ -92,51 +92,161 @@ const World = (function () {
   }
   // NIZKA (the phone, docs/telefon-lod.md): an instanced plant or rock chunk (IChunks) whose every part is far from the camera is drawn with a
   // coarser copy of its unit shape (Render's cullByDistance swaps the chunk's geometry for the frame, unviewCull swaps it back), so a far wood
-  // costs about half its vertices; near the road everything is as built. The copy: the shape's vertices merged on a grid over its box, each
-  // cell's green vertices apart from the rest (a crown's from its trunk) at their average, the triangles left (no repeats); the finest
-  // grid that leaves at most FAR_KEEP of the triangles, else none (a small shape: as it is)
+  // costs about half its vertices; near the road everything is as built. The copy: the shape's edges collapsed one after another, the
+  // cheapest first, till FAR_KEEP of each piece's triangles are left. An edge's two ends become one vertex, put where it is nearest to the planes
+  // of the faces that met at either end (so a crown keeps its size, not only its count of corners: an end put onto the other end would
+  // shrink it). A crown stays closed (no hole: an edge is only collapsed where the faces round it stay a surface and none turns over),
+  // an open rim (a trunk's foot, a cone's skirt) stays on its line, and every face left keeps its own colour, so the snow on a spruce
+  // stays snow and a crown's edge against its trunk stays where it was. A small shape (under 40 triangles): as it is
   let FARQ = [];
-  const FAR_GEO = new WeakMap(), FAR_KEEP = 0.55, FAR_GRIDS = [[4, 5, 4], [3, 4, 3], [3, 3, 3], [2, 3, 2]];
+  const FAR_GEO = new WeakMap(), FAR_KEEP = 0.5;
   function farGeo(base) {
     if (FAR_GEO.has(base)) return FAR_GEO.get(base);
     const P = base.attributes.position, N = base.attributes.normal, C = base.attributes.color, I = base.index, n = I ? I.count : P.count;
     let out = null;
-    if (n >= 120 && Object.keys(base.attributes).every(a => a === 'position' || a === 'normal' || a === 'color')) {
-      if (!base.boundingBox) base.computeBoundingBox();
-      const b = base.boundingBox, at = (t) => I ? I.getX(t) : t;
-      for (const [NX, NY, NZ] of FAR_GRIDS) {
-        const wx = (b.max.x - b.min.x) / NX || 1, wy = (b.max.y - b.min.y) / NY || 1, wz = (b.max.z - b.min.z) / NZ || 1;
-        const cell = new Map(), acc = [], vid = new Int32Array(P.count);
-        for (let i = 0; i < P.count; i++) {
-          const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
-          let k = (Math.min(NY - 1, Math.floor((y - b.min.y) / wy)) * NZ + Math.min(NZ - 1, Math.floor((z - b.min.z) / wz))) * NX + Math.min(NX - 1, Math.floor((x - b.min.x) / wx));
-          if (C) { const r = C.getX(i), g = C.getY(i); k = k * 2 + (g > r * 1.08 && g > C.getZ(i) * 1.08 ? 1 : 0); }   // (green leaves apart from trunk, rock and flower: each its own average colour)
-          let v = cell.get(k); if (v === undefined) { v = acc.length / 10; cell.set(k, v); acc.push(0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
-          const o = v * 10; acc[o] += x; acc[o + 1] += y; acc[o + 2] += z; acc[o + 3]++;
-          if (N) { acc[o + 4] += N.getX(i); acc[o + 5] += N.getY(i); acc[o + 6] += N.getZ(i); }
-          if (C) { acc[o + 7] += C.getX(i); acc[o + 8] += C.getY(i); acc[o + 9] += C.getZ(i); }
-          vid[i] = v;
+    if (n >= 120 && n <= 18000 && Object.keys(base.attributes).every(a => a === 'position' || a === 'normal' || a === 'color')) {
+      const at = (t) => I ? I.getX(t) : t;
+      // the vertices at one place as one (a flat-shaded shape has a vertex per face corner); X: their places
+      const wk = new Map(), wid = new Int32Array(P.count), X = [];
+      for (let i = 0; i < P.count; i++) {
+        const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = Math.round(x * 2e4) + ',' + Math.round(y * 2e4) + ',' + Math.round(z * 2e4);
+        let v = wk.get(k); if (v === undefined) { v = X.length / 3; wk.set(k, v); X.push(x, y, z); } wid[i] = v;
+      }
+      const nv = X.length / 3, TA = [], TO = [];   // (a triangle's three vertices and the three corners they came from: their colour and normal)
+      for (let t = 0; t + 2 < n; t += 3) { const a = wid[at(t)], b = wid[at(t + 1)], c = wid[at(t + 2)]; if (a !== b && b !== c && a !== c) { TA.push(a, b, c); TO.push(at(t), at(t + 1), at(t + 2)); } }
+      const nt = TA.length / 3, live = new Uint8Array(nt).fill(1), VT = Array.from({ length: nv }, () => []);
+      for (let t = 0; t < nt; t++) for (let q = 0; q < 3; q++) VT[TA[t * 3 + q]].push(t);
+      const nrm = (t, o) => { const a = TA[t * 3] * 3, b = TA[t * 3 + 1] * 3, c = TA[t * 3 + 2] * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2];
+        o[0] = uy * vz - uz * vy; o[1] = uz * vx - ux * vz; o[2] = ux * vy - uy * vx; return o; };
+      // a face's kind by its colour: leaves (green), snow (light and grey), the rest (trunk, rock, flower); and whether it is shaded flat
+      // (its corners' normals its own: the copy's face then takes its new own one; a plant lit from above keeps the normals it had)
+      const kind = new Uint8Array(nt), flat = new Uint8Array(nt), m = [0, 0, 0];
+      for (let t = 0; t < nt; t++) {
+        if (C) { let r = 0, g = 0, b = 0; for (let q = 0; q < 3; q++) { const o = TO[t * 3 + q]; r += C.getX(o); g += C.getY(o); b += C.getZ(o); }
+          const hi = Math.max(r, g, b), lo = Math.min(r, g, b); kind[t] = g > r * 1.08 && g > b * 1.08 ? 1 : lo > 1.35 && hi - lo < hi * 0.3 ? 2 : 0; }
+        if (N) { nrm(t, m); const l = Math.hypot(m[0], m[1], m[2]) || 1; flat[t] = 1; for (let q = 0; q < 3; q++) { const o = TO[t * 3 + q]; if (N.getX(o) * m[0] + N.getY(o) * m[1] + N.getZ(o) * m[2] < 0.985 * l) flat[t] = 0; } }
+      }
+      // each vertex's quadric (the planes of its faces by their area: how far a place is from them, squared); an open rim's edge adds a
+      // plane square to its face, so the rim's vertices stay on the rim's line
+      const Q = new Float64Array(nv * 10);
+      const plane = (v, a, b, c, d, w) => { const o = v * 10; Q[o] += w * a * a; Q[o + 1] += w * a * b; Q[o + 2] += w * a * c; Q[o + 3] += w * a * d; Q[o + 4] += w * b * b; Q[o + 5] += w * b * c; Q[o + 6] += w * b * d; Q[o + 7] += w * c * c; Q[o + 8] += w * c * d; Q[o + 9] += w * d * d; };
+      const edges = new Map(), ek = (a, b) => a < b ? a * nv + b : b * nv + a;
+      let area = 0;
+      for (let t = 0; t < nt; t++) {
+        nrm(t, m); const l = Math.hypot(m[0], m[1], m[2]) || 1e-12, a = m[0] / l, b = m[1] / l, c = m[2] / l, p = TA[t * 3] * 3, d = -(a * X[p] + b * X[p + 1] + c * X[p + 2]); area += l / 2;
+        for (let q = 0; q < 3; q++) { plane(TA[t * 3 + q], a, b, c, d, l / 2); const k = ek(TA[t * 3 + q], TA[t * 3 + (q + 1) % 3]); edges.set(k, (edges.get(k) || 0) + 1); }
+      }
+      const rim = new Uint8Array(nv);
+      for (let t = 0; t < nt; t++) for (let q = 0; q < 3; q++) {
+        const u = TA[t * 3 + q], v = TA[t * 3 + (q + 1) % 3]; if (edges.get(ek(u, v)) !== 1) continue;
+        rim[u] = rim[v] = 1; nrm(t, m); const ex = X[v * 3] - X[u * 3], ey = X[v * 3 + 1] - X[u * 3 + 1], ez = X[v * 3 + 2] - X[u * 3 + 2];
+        let a = ey * m[2] - ez * m[1], b = ez * m[0] - ex * m[2], c = ex * m[1] - ey * m[0]; const l = Math.hypot(a, b, c) || 1e-12; a /= l; b /= l; c /= l;
+        const d = -(a * X[u * 3] + b * X[u * 3 + 1] + c * X[u * 3 + 2]), w = area * 4; plane(u, a, b, c, d, w); plane(v, a, b, c, d, w);
+      }
+      // the shape's pieces (a crown's balls, a spruce's skirts, the trunk: the faces that hang together), each thinned by the same share,
+      // so none goes altogether (a ball keeps 12 faces, a skirt 5). pc: a vertex's piece, need: the faces a piece keeps, HAS: those it has
+      const pc = new Int32Array(nv); for (let v = 0; v < nv; v++) pc[v] = v;
+      const top = (v) => { while (pc[v] !== v) v = pc[v] = pc[pc[v]]; return v; };
+      for (let t = 0; t < nt; t++) { const a = top(TA[t * 3]); pc[top(TA[t * 3 + 1])] = a; pc[top(TA[t * 3 + 2])] = a; }
+      for (let v = 0; v < nv; v++) pc[v] = top(v);
+      const HAS = new Int32Array(nv), need = new Int32Array(nv), open = new Uint8Array(nv), a0 = new Float64Array(nv);
+      for (let t = 0; t < nt; t++) { const c = pc[TA[t * 3]]; HAS[c]++; nrm(t, m); a0[c] += Math.hypot(m[0], m[1], m[2]); }
+      for (let v = 0; v < nv; v++) if (rim[v]) open[pc[v]] = 1;
+      for (let v = 0; v < nv; v++) need[v] = Math.min(HAS[v], Math.max(open[v] ? 5 : 12, Math.ceil(HAS[v] * FAR_KEEP)));
+      // a vertex where two kinds of face meet (a crown's foot on its trunk, the snow's edge)
+      const seamV = (u) => { let k = -1; for (const t of VT[u]) { if (k < 0) k = kind[t]; else if (kind[t] !== k) return true; } return false; };
+      const q = new Float64Array(10), at3 = [0, 0, 0];
+      const errAt = (x, y, z) => q[0] * x * x + 2 * q[1] * x * y + 2 * q[2] * x * z + 2 * q[3] * x + q[4] * y * y + 2 * q[5] * y * z + 2 * q[6] * y + q[7] * z * z + 2 * q[8] * z + q[9];
+      const dear = area * area * 0.02;
+      // the place for u and v as one vertex, and what it costs (at3: the place). One end on a rim or on a seam, the other not: that end's
+      // place. Else the place nearest all their faces' planes, if there is one near the edge; else the better of the ends and the middle
+      const place = (u, v, sh, along) => {
+        for (let k = 0; k < 10; k++) q[k] = Q[u * 10 + k] + Q[v * 10 + k];
+        const ux = X[u * 3], uy = X[u * 3 + 1], uz = X[u * 3 + 2], vx = X[v * 3], vy = X[v * 3 + 1], vz = X[v * 3 + 2];
+        let pin = rim[u] !== rim[v] ? (rim[u] ? u : v) : -1, add = 0;
+        if (pin < 0 && C) { const su = seamV(u), sv = seamV(v); if (su !== sv) pin = su ? u : v; else if (su && !along) add = dear; }
+        if (pin >= 0) { at3[0] = X[pin * 3]; at3[1] = X[pin * 3 + 1]; at3[2] = X[pin * 3 + 2]; return errAt(at3[0], at3[1], at3[2]); }
+        const mx = (ux + vx) / 2, my = (uy + vy) / 2, mz = (uz + vz) / 2, len = Math.hypot(ux - vx, uy - vy, uz - vz);
+        const c00 = q[4] * q[7] - q[5] * q[5], c01 = q[2] * q[5] - q[1] * q[7], c02 = q[1] * q[5] - q[2] * q[4], det = q[0] * c00 + q[1] * c01 + q[2] * c02, tr = (q[0] + q[4] + q[7]) / 3;
+        if (Math.abs(det) > 1e-7 * tr * tr * tr) {
+          const c11 = q[0] * q[7] - q[2] * q[2], c12 = q[1] * q[2] - q[0] * q[5], c22 = q[0] * q[4] - q[1] * q[1];
+          const x = -(c00 * q[3] + c01 * q[6] + c02 * q[8]) / det, y = -(c01 * q[3] + c11 * q[6] + c12 * q[8]) / det, z = -(c02 * q[3] + c12 * q[6] + c22 * q[8]) / det;
+          if (Math.hypot(x - mx, y - my, z - mz) <= len) { at3[0] = x; at3[1] = y; at3[2] = z; return errAt(x, y, z) + add; }
         }
-        const idx = [], seen = new Set();
-        for (let t = 0; t + 2 < n; t += 3) {
-          let a = vid[at(t)], c = vid[at(t + 1)], d = vid[at(t + 2)];
-          if (a === c || c === d || a === d) continue;
-          while (a > c || a > d) { const e = a; a = c; c = d; d = e; }   // (turned to start at its least corner: the same face once, its back kept)
-          const key = a + ',' + c + ',' + d; if (seen.has(key)) continue; seen.add(key); idx.push(a, c, d);
+        const eu = errAt(ux, uy, uz), ev = errAt(vx, vy, vz), em = errAt(mx, my, mz);
+        if (em <= eu && em <= ev) { at3[0] = mx; at3[1] = my; at3[2] = mz; return em + add; }
+        if (eu <= ev) { at3[0] = ux; at3[1] = uy; at3[2] = uz; return eu + add; }
+        at3[0] = vx; at3[1] = vy; at3[2] = vz; return ev + add;
+      };
+      // the faces the edge u-v has (sh), and whether it runs along a seam; nb: u's other neighbours
+      const nb = new Set(), ks = new Set(); let shN = 0, alongS = false;
+      const edge = (u, v) => { shN = 0; nb.clear(); ks.clear();
+        for (const t of VT[u]) { let has = false; for (let k = 0; k < 3; k++) if (TA[t * 3 + k] === v) has = true; if (has) { shN++; ks.add(kind[t]); } for (let k = 0; k < 3; k++) { const w = TA[t * 3 + k]; if (w !== u && w !== v) nb.add(w); } }
+        alongS = ks.size > 1; };
+      // may u and v become one vertex at x, y, z? The faces round the edge must stay a surface (the two ends share just the third vertices
+      // of the edge's own one or two faces), two rim vertices only join along the rim, a closed corner keeps three faces, and no face left
+      // round either end may turn over or shrink to nothing. (After edge(u, v))
+      const m2 = [0, 0, 0], seen = new Set();
+      const turned = (u, v, x, y, z) => {
+        for (const t of VT[u]) {
+          let q0 = -1, has = false; for (let k = 0; k < 3; k++) { if (TA[t * 3 + k] === u) q0 = k; else if (TA[t * 3 + k] === v) has = true; }
+          if (has) continue;
+          nrm(t, m); const o = u * 3, sx = X[o], sy = X[o + 1], sz = X[o + 2]; X[o] = x; X[o + 1] = y; X[o + 2] = z; nrm(t, m2); X[o] = sx; X[o + 1] = sy; X[o + 2] = sz;
+          const d = m[0] * m2[0] + m[1] * m2[1] + m[2] * m2[2], l1 = Math.hypot(m[0], m[1], m[2]), l2 = Math.hypot(m2[0], m2[1], m2[2]);
+          if (l2 < 1e-9 || d < 0.3 * l1 * l2) return true;
         }
-        if (idx.length > n * FAR_KEEP) continue;
-        if (idx.length < n * 0.08) break;   // (merged to nearly nothing: no copy)
-        const nv = acc.length / 10, pos = new Float32Array(nv * 3), nor = N ? new Float32Array(nv * 3) : null, col = C ? new Float32Array(nv * 3) : null;
-        const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
-        for (let v = 0; v < nv; v++) {
-          const o = v * 10, w = acc[o + 3];
-          for (let q = 0; q < 3; q++) pos[v * 3 + q] = acc[o + q] / w;
-          if (nor) { let x = acc[o + 4], y = acc[o + 5], z = acc[o + 6], l = Math.hypot(x, y, z); if (l < 1e-4) { x = pos[v * 3] - cx; y = 0.3; z = pos[v * 3 + 2] - cz; l = Math.hypot(x, y, z) || 1; } nor[v * 3] = x / l; nor[v * 3 + 1] = y / l; nor[v * 3 + 2] = z / l; }
-          if (col) for (let q = 0; q < 3; q++) col[v * 3 + q] = acc[o + 7 + q] / w;
+        return false;
+      };
+      const may = (u, v, x, y, z) => {
+        if (!shN || shN > 2 || (rim[u] && rim[v] && shN !== 1) || HAS[pc[u]] - shN < need[pc[u]]) return false;
+        if (!(rim[u] || rim[v]) && VT[u].length + VT[v].length - 2 * shN < 3) return false;
+        if (rim[u] !== rim[v]) { const a = rim[u] ? v : u; let inner = false; for (const t of VT[a]) for (let k = 0; k < 3; k++) { const w = TA[t * 3 + k]; if (w !== a && !rim[w]) inner = true; } if (!inner) return false; }   // (a cone's tip stays up)
+        let common = 0; seen.clear();
+        for (const t of VT[v]) for (let k = 0; k < 3; k++) { const w = TA[t * 3 + k]; if (w !== u && w !== v && nb.has(w) && !seen.has(w)) { seen.add(w); common++; } }
+        return common === shN && !turned(u, v, x, y, z) && !turned(v, u, x, y, z);
+      };
+      // each vertex's cheapest edge to a later vertex (bc: its cost, bv: the other end, bp: the place); only the vertices near a collapse
+      // are looked at again
+      const bc = new Float64Array(nv).fill(Infinity), bv = new Int32Array(nv).fill(-1), bp = new Float64Array(nv * 3), dirty = new Uint8Array(nv).fill(1), near = [];
+      const look = (u) => { dirty[u] = 0; bc[u] = Infinity; bv[u] = -1; near.length = 0;
+        for (const t of VT[u]) for (let k = 0; k < 3; k++) { const w = TA[t * 3 + k]; if (w > u && !near.includes(w)) near.push(w); }
+        for (const v of near) { edge(u, v); const c = place(u, v, shN, alongS); if (c < bc[u] && may(u, v, at3[0], at3[1], at3[2])) { bc[u] = c; bv[u] = v; bp[u * 3] = at3[0]; bp[u * 3 + 1] = at3[1]; bp[u * 3 + 2] = at3[2]; } } };
+      let left = nt;
+      for (;;) {
+        let best = Infinity, bu = -1;
+        for (let u = 0; u < nv; u++) { if (!VT[u].length) continue; if (dirty[u]) look(u); if (bc[u] < best) { best = bc[u]; bu = u; } }
+        if (bu < 0) break;
+        const v = bv[bu];
+        for (const t of VT[bu]) {
+          let has = false; for (let k = 0; k < 3; k++) if (TA[t * 3 + k] === v) has = true;
+          if (has) { live[t] = 0; left--; HAS[pc[v]]--; for (let k = 0; k < 3; k++) { const w = TA[t * 3 + k]; if (w !== bu) VT[w].splice(VT[w].indexOf(t), 1); } }
+          else { for (let k = 0; k < 3; k++) if (TA[t * 3 + k] === bu) TA[t * 3 + k] = v; VT[v].push(t); }
         }
-        out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        if (nor) out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-        out.setIndex(idx); break;
+        VT[bu] = []; for (let k = 0; k < 10; k++) Q[v * 10 + k] += Q[bu * 10 + k];
+        X[v * 3] = bp[bu * 3]; X[v * 3 + 1] = bp[bu * 3 + 1]; X[v * 3 + 2] = bp[bu * 3 + 2]; if (rim[bu]) rim[v] = 1;
+        dirty[v] = 1; for (const t of VT[v]) for (let k = 0; k < 3; k++) { const w = TA[t * 3 + k]; dirty[w] = 1; for (const s of VT[w]) for (let j = 0; j < 3; j++) dirty[TA[s * 3 + j]] = 1; }
+      }
+      if (left <= nt * 0.75) {
+        // a thinned piece is a little smaller (fewer corners round the same middle): each is grown about its middle (an open one: about
+        // its rim's, so a trunk's foot stays on the ground) till its faces have the area they had, which is its outline's size from afar
+        const a1 = new Float64Array(nv), mid = new Float64Array(nv * 4);
+        for (let t = 0; t < nt; t++) if (live[t]) { nrm(t, m); a1[pc[TA[t * 3]]] += Math.hypot(m[0], m[1], m[2]); }
+        for (let v = 0; v < nv; v++) if (VT[v].length && (rim[v] || !open[pc[v]])) { const o = pc[v] * 4; mid[o] += X[v * 3]; mid[o + 1] += X[v * 3 + 1]; mid[o + 2] += X[v * 3 + 2]; mid[o + 3]++; }
+        for (let v = 0; v < nv; v++) { const c = pc[v], o = c * 4; if (!VT[v].length || !mid[o + 3] || !(a1[c] > 0) || a1[c] >= a0[c]) continue;
+          const g = Math.min(1.25, Math.sqrt(a0[c] / a1[c])); for (let k = 0; k < 3; k++) { const w = mid[o + k] / mid[o + 3]; X[v * 3 + k] = w + (X[v * 3 + k] - w) * g; } }
+        // the faces left, each corner with the colour it had and its normal (a flat face: its new own one), the same corners once
+        const pos = [], nor = [], col = [], idx = [], vk = new Map();
+        for (let t = 0; t < nt; t++) { if (!live[t]) continue; nrm(t, m); const l = Math.hypot(m[0], m[1], m[2]) || 1;
+          for (let k = 0; k < 3; k++) {
+            const v = TA[t * 3 + k], o = TO[t * 3 + k];
+            const nx = N ? (flat[t] ? m[0] / l : N.getX(o)) : 0, ny = N ? (flat[t] ? m[1] / l : N.getY(o)) : 0, nz = N ? (flat[t] ? m[2] / l : N.getZ(o)) : 0;
+            const key = v + ',' + Math.round(nx * 500) + ',' + Math.round(ny * 500) + ',' + Math.round(nz * 500) + (C ? ',' + Math.round(C.getX(o) * 500) + ',' + Math.round(C.getY(o) * 500) + ',' + Math.round(C.getZ(o) * 500) : '');
+            let i = vk.get(key); if (i === undefined) { i = pos.length / 3; vk.set(key, i); pos.push(X[v * 3], X[v * 3 + 1], X[v * 3 + 2]); if (N) nor.push(nx, ny, nz); if (C) col.push(C.getX(o), C.getY(o), C.getZ(o)); }
+            idx.push(i);
+          } }
+        out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+        if (N) out.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3)); if (C) out.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
+        out.setIndex(idx);
       }
     }
     FAR_GEO.set(base, out); return out;
