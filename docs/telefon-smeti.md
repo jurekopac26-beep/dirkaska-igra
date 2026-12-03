@@ -39,3 +39,18 @@ Orodje #1424 (`tools/telefon-zatikanje.mjs`: Pixel 7, CPU ×4, 30 s, 22 avtov), 
 - Jedro brez risanja v Node (lusail, 22 avtov): 152 KB/sličico, od tega `stepCS` 78, `aiDrive` 15, `hypot` 12, `_drs` 11, `_step` 10.
 
 Zato brez sprememb kode: glavni viri smeti so v izključenih delih (fizika `stepCS`, `aiDrive`, `updateCars`/`emitFx`/`carFx`, priprava risanja v three, `world-*.js`, zvok); dovoljeni deli (`_step`, `pitAt`, `_drs`, `_tow`, posadka) so skupaj ~15 % smeti in ne vplivajo na najdaljšo sličico. Za najdaljšo sličico je prava tema velik GC na startu (#1422).
+
+## Nadaljevanje (3. 12. 2026): kaj sproži stanje »veliko GC«; ustavljeno brez kode
+
+Orodje #1424 (Pixel 7, CPU ×4, 30 s, 22 avtov) s Chromovima zastavicama `--js-flags=--trace-gc --trace-memory-reducer`, vsak GC pripisan sličici.
+
+| Proga | MinorGC / 30 s (po šestinah) | MajorGC (sličica: ms) | V8 pred tem | najdaljša | p95 |
+|---|---|---|---|---|---|
+| silkeborg | 184 (72 31 33 22 13 13) | 0: 92 (reduce), 745: 15 | memory reducer: low alloc → 175,7 → 77,7 MB | 77 | 40,5 |
+| lusail | 179 (73 30 35 20 10 11) | 0: 142 (reduce), 696: 25 | memory reducer: low alloc → 207,2 → 88,0 MB | 227 | 38,2 |
+
+- **Sprožilec ni dogodek v igri, ampak V8 »memory reducer«.** Ko se svet zgradi, ostane razdrobljena stara generacija (zadnji navadni Mark-Compact ob gradnji: 119–164 MB → 73–84 MB živih, zasedeno pa ostane 174–205 MB). ~8 s pozneje V8 presodi, da igra malo dodeljuje (»low alloc«, izkoriščenost > 99,3 %: hitri GC proti ~1 MB na sličico), in zažene `Mark-Compact (reduce)`. Ta zgosti vso staro generacijo (zasedeno 176–207 → 78–88 MB): **premor 92–142 ms** (×4) in to je najdaljša sličica.
+- Isti GC **skrči mlado generacijo** na najmanjšo (~2 MB). Zato je potem ≈ 180 MinorGC / 30 s, ki jih je s časom manj (72 → 13 na šestino), ker V8 mlado generacijo spet počasi poveča. Brez tega GC v oknu meritve je MinorGC 15–30 (prejšnje meritve).
+- Zakaj »niha med vožnjami«: odvisno od tega, ali `reduce` pade v 30-sekundno okno (časovnik V8, hitrost stroja), ne od proge ali vožnje.
+- MinorGC v tem stanju (povp. 2,5–2,6 ms, največ 6,9 ms) skupaj stanejo **0,37–0,40 ms na sličico (1,6 %)**; tudi če bi izginile vse, bi bil p95 nižji za največ ~2,5 ms (~6 %), najdaljša sličica pa nespremenjena. Smeti v dovoljenih delih (`_step`, `pitAt`, `_drs`, `_tow`, posadka) so ~15 % vseh → ~0,06 ms na sličico. Zato brez kode.
+- **Za #1422 (start dirke):** dolg premor je cena zgoščevanja smeti, ki ostanejo od gradnje sveta. Manjši bo, če gradnja ustvari manj začasnih objektov, ki preživijo v staro generacijo (začasna polja in objekti v dolgih sinhronih zankah gradnje). Ali pa naj zasedeni pomnilnik ob koncu gradnje ostane blizu živega (~80 MB), da `reduce` nima česa zgoščevati.
