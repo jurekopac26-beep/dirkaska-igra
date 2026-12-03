@@ -54,5 +54,6 @@ https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 .
 | 6 | maral | MARAL | hibridni liftback s 5 vrati (taksi) | 4,5 m | bela, srebrna, svetlo modra, biserno bež |
 | 7 | irbis | IRBIS | srednja limuzina, 4 vrata | 4,9 m | bela, srebrna, šampanjec, svetlo modrosiva |
 | 8 | korsak | KORSAK | mini poltovornjak na mikro šasiji (kabina iz SAJGE), odprt keson s stranicami | 3,5 m | bela, svetlo modra, srebrna, svetlo bež |
+| 9 | sobolj | SOBOLJ | velik SUV s tremi vrstami sedežev (5+2), 5 vrat, strešni nosilci (kit MANUL raztegnjen) | 4,7 m | biserno bela, srebrna, svetlo modrosiva, peščena |
 
 Naslednji (še ni narejeno): 9 SOBOLJ (`sobolj`, velik SUV s tremi vrstami sedežev, 4,7 m; ime ZOBER odpade, ker je ZUBER (`zuber`) že na `promet/regija-vev`), 10 TEKUNICA (`tekunica`, mikro hatchback s 5 vrati, 3,6 m).
