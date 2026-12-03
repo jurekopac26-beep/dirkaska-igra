@@ -17,9 +17,9 @@ Države (`PROMET_SETS.sev`): Denmark, Finland, Sweden, Norway.
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
 | 1 | los | LOS | srednji električni SUV, poševen zadek, zaprt nos | 4,75 m | svetlo siva, bela, ledeno modra | [1] [2] [5] |
-| 2 | irvas | IRVAS | srednji karavan (najpogostejši v švedskem voznem parku) | 4,80 m | srebrna, bela, bež | [3] [4] |
-| 3 | leming | LEMING | kompaktna kombilimuzina, 5 vrat | 4,30 m | rdeča, srebrna, svetlo modra | [4] [6] |
-| 4 | rosomah | ROSOMAH | kompaktni SUV, pokončen, dolg pokrov (hibrid) | 4,70 m | bela, peščena, svetlo siva | [3] [6] |
+| 2 | irvas | IRVAS | srednji karavan (najpogostejši v švedskem voznem parku) | 4,80 m | srebrna, bela, bež, svetlo sivo modra | [3] [4] |
+| 3 | leming | LEMING | kompaktna kombilimuzina, 5 vrat | 4,30 m | rdeča, srebrna, svetlo modra, bela | [4] [6] |
+| 4 | rosomah | ROSOMAH | kompaktni SUV, pokončen, dolg pokrov (hibrid) | 4,70 m | bela, peščena, svetlo siva, svetlo sivo modra | [3] [6] |
 | 5 | | | majhen crossover | 4,30 m | | [3] [6] [7] |
 | 6 | | | srednji dostavnik (dizel) | 5,00 m | | [8] |
 | 7 | | | električna limuzina s poševnim zadkom | 4,70 m | | [2] [3] |
@@ -28,6 +28,10 @@ Države (`PROMET_SETS.sev`): Denmark, Finland, Sweden, Norway.
 | 10 | | | pick-up z dvojno kabino | 5,30 m | | [8] |
 | 11 | | | mestni mali avto | 3,60 m | | [7] |
 | 12 | | | majhen dostavnik na osnovi osebnega avta | 4,40 m | | [8] |
+
+Narejena prva 4 (risar iz vozil JA, raztegnjen na prave mere, osi v istem razmerju): LOS iz `vikunja.js`, IRVAS iz `nandu.js`
+(streha podaljšana v karavan), LEMING iz `tukan.js`, ROSOMAH iz `tapir.js`; vsa z LED letvijo pred spodnjo odprtino (`relijske_luci`)
+in soljo na pragovih. Vozila 5–12 pozneje.
 
 Zimski videz (sever: zima): zimske gume z ježki (Švedska: zimske gume 1. 12.–31. 3., ježki 1. 10.–15. 4. [9]); dodatne dolge luči
 na odbijaču ali strehi, na Finskem pogoste LED letve (1–3 dovoljene [10]); umazanija in sneg na spodnjem delu karoserije.
