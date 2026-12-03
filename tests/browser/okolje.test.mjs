@@ -181,11 +181,12 @@ try {
       JSON.stringify({ voices: prep[1].voices, songs: prep[1].songs, KB: Math.round(prep[1].bytes / 1024), err: prep[1].err, amb: prep[2], prep: prep[1].prep, s: f0.s }));
     const S = [];
     for (let k = 0; k < 4; k++) S.push(await frame(0.6));   // (by the sea after the start)
-    await page.evaluate(() => { const g = window.__game; g.pause(); for (let k = 0; k < 80 && g.race.player.q.s < 1250; k++) { g.sim(0.5, true); window.__put(); } });   // (on, unheard, to the church at ~1230 m)
-    for (let k = 0; k < 40 && !(S.length > 4 && S[S.length - 1].s > 1750); k++) S.push(await frame(0.5));
+    const bell = Z.livorno.rows.find(r => r[2] === 'zvon' && r[0] > 300) || Z.livorno.rows.find(r => r[2] === 'zvon'), b0 = Math.max(0, bell[0] - 30), b1 = bell[1] + 300;   // (Livorno's first church after the start: its zone in the table)
+    await page.evaluate((b0) => { const g = window.__game; g.pause(); for (let k = 0; k < 200 && g.race.player.q.s < b0; k++) { g.sim(0.5, true); window.__put(); } }, b0);   // (on, unheard, to the church)
+    for (let k = 0; k < 60 && !(S.length > 4 && S[S.length - 1].s > b1); k++) S.push(await frame(0.5));
     const sea = S.slice(0, 4).map(x => x.L.beds.sea || 0), fast = S.filter(x => x.L.kmh >= 160), full = S[0].L.full;   // (L.kmh: the speed the mixer last saw)
     T.check('the sea heard by the road after the start', sea.some(v => v > 0.01), JSON.stringify(S.slice(0, 4).map(x => [x.s, x.L.beds])));
-    T.check('the church\'s bells as the car passes it', S.some(x => x.L.peal) && S[S.length - 1].L.n.bells >= 1, JSON.stringify(S.slice(4).map(x => [x.s, x.L.peal ? 1 : 0].concat(x.put ? ['put back'] : []))));
+    T.check('the church\'s bells as the car passes it', S.some(x => x.L.peal) && S[S.length - 1].L.n.bells >= 1, JSON.stringify({ bell, at: S.slice(4).map(x => [x.s, x.L.peal ? 1 : 0].concat(x.put ? ['put back'] : [])) }));
     T.check('quieter with the speed: at 160 km/h and more at most half of a car that stands', fast.length > 0 && fast.every(x => x.L.master <= 0.5 * full + 1e-4), JSON.stringify(S.map(x => [x.L.kmh, x.L.master])) + ' full ' + full);
     T.check('at most 25 nodes and 1.5 MB at any time', S.every(x => x.L.nodes <= 25 && x.L.bytes <= 1.5e6), 'nodes up to ' + Math.max(...S.map(x => x.L.nodes)));
 
