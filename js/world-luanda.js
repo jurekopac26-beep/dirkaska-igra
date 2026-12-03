@@ -404,11 +404,19 @@
     }
 
     /* the triangles of an indexed geometry sorted into square cells (by their centres), one geometry per cell: the same triangles, but the camera's frustum leaves out the cells it does not see */
-    const splitCells = (g, cell) => {
+    const splitCells = (g, cell, ok) => {
       const I = g.index.array, P0 = g.attributes.position.array, bins = new Map(), names = Object.keys(g.attributes);
       for (let t = 0; t < I.length; t += 3) {
-        const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, k = Math.floor((P0[a] + P0[b] + P0[c]) / 3 / cell) * 65536 + Math.floor((P0[a + 2] + P0[b + 2] + P0[c + 2]) / 3 / cell);
+        const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, k = (Math.floor((P0[a] + P0[b] + P0[c]) / 3 / cell) + 32768) * 65536 + Math.floor((P0[a + 2] + P0[b + 2] + P0[c + 2]) / 3 / cell) + 32768;
         let L = bins.get(k); if (!L) bins.set(k, L = []); L.push(I[t], I[t + 1], I[t + 2]);
+      }
+      if (ok) {   // (a cell that is not a whole band by itself, ok(): it joins the nearest one that is)
+        const good = [...bins.keys()].filter(k => ok(bins.get(k))), bx = k => Math.floor(k / 65536), bz = k => k - bx(k) * 65536;
+        if (!good.length) return [g];
+        for (const [k, L] of [...bins]) if (!good.includes(k)) {
+          let best = good[0], bd = Infinity; for (const q of good) { const d = Math.max(Math.abs(bx(q) - bx(k)), Math.abs(bz(q) - bz(k))); if (d < bd) { bd = d; best = q; } }
+          const D = bins.get(best); for (const v of L) D.push(v); bins.delete(k);
+        }
       }
       if (bins.size < 2) return [g];
       const res = [];
@@ -434,7 +442,8 @@
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, SEA + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, SEA), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) for (const b of splitCells(band, 128)) addShore(root, b, sea.material, WO);   // (the same triangles in 128 m cells: what is off screen is not drawn)
+        const sh = band && band.attributes.shore.array;
+        if (band && sh.some(v => v <= -1.99) && sh.some(v => v >= 9.99)) for (const b of splitCells(band, 128, L => { let lo = 9, hi = -9; const u = new Set(L); for (const v of u) { const w = sh[v]; if (w < lo) lo = w; if (w > hi) hi = w; } return lo <= -1.99 && hi >= 9.99 && u.size >= 60; })) addShore(root, b, sea.material, WO);   // (the same triangles in 128 m cells, each a whole band from the water to the land: what is off screen is not drawn)
       }
     }
 
