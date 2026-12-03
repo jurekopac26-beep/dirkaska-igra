@@ -14,7 +14,7 @@ Zahodni konec obalne ceste vzhodno od Savusavuja na južni obali otoka Vanua Lev
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.savusavu`, tropski kot Hải Vân):
 
 - **Tropski gozd in vrtovi**: vlažen tropski gozd na slemenu, kokosove palme in vrtovi ob hišah, trava na planoti (raba tal iz ESA WorldCover in naklonov višinskega modela). Rdečerjava vulkanska prst v usekih, temen bazalt v redkih pečinah. Barve tal so iz satelitskega posnetka Sentinel-2 (21. 7. 2024). Brez snega, brez ovc in brez predora.
-- **Stavbe**: hiše s strehami iz valovite pločevine ob cesti (obrisi iz OpenStreetMap, 173 stavb do 60 m od ceste, brez imen in napisov), na robu mesta gostejše; potoki pod cesto.
+- **Stavbe**: hiše s strehami iz valovite pločevine ob cesti (obrisi iz OpenStreetMap, 708 stavb do 430 m od ceste, 83 na svojem obrisu: »Stavbe po obrisih«; brez imen in napisov), na robu mesta gostejše; potoki pod cesto.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m): hribi notranjosti otoka, obala in zaliv Savusavu.
 - **Cesta**: bela prekinjena sredinska črta (3 m / 9 m, pred nepreglednimi ovinki neprekinjena), obrabljen asfalt s krpami, rdečerjav prah vulkanske prsti, ki ga dež spere na rob asfalta; jeklene varnostne ograje, kjer teren pada; nobenih imen podjetij ali znakov služb.
 - **Izletna cona** (`docs/proge-po-drzavah.md`): ograja, zid ali prepad do 3 m od roba asfalta na 0 % dolžine (v igri; povprečno 6,8 m do roba proge). Rob proge avto ustavi, zato ne pade čez rob (pravilo »Padec čez rob samo na Killarju«).
@@ -46,5 +46,14 @@ Lasten graditelj `js/world-savusavu.js` (ovije `L.extra` skupnega sveta prelaza,
 - **Daljava**: mokri pas v pogledu v daljavo je modrozelen (zaliv).
 - **Predpostavke**: vrste in deleži dreves po splošnem poznavanju obale Vanua Levu (ni fotografij z istih mest); višina mangrov 4–5 m; mangrove in morje s kamero za avtom niso vidni na slikah (313 m od ceste).
 - **Zmogljivost**: vse v obstoječih kosih okolice, brez novih mrež: na sliko največ 232 klicev (prej 226), 665 tisoč oglišč (prej 610 tisoč), meja 300 in 900 tisoč.
+
+## Stavbe po obrisih (realizem)
+
+`js/world-savusavu.js` (ovije še `L.pre`): 83 od 708 stavb do 430 m od ceste stoji na svojem obrisu iz OpenStreetMap namesto na pravokotniku okoli njega: stavbe v obliki L ali U in druge, ki pokrijejo manj kot 80 % pravokotnika (69), in daljše od 34 m ali širše od 20 m (14; skupni svet jih odreže na 34 × 20 m, npr. 67 m dolgo stavbo ob glavni ulici). Obrisi iz Overture Maps (izdaja 2026-11-18.0, stavbe iz OpenStreetMap), poenostavljeni na 0,3 m. Slike `docs/slike/savusavu/obrisi-<m>m-{pred,po}.webp` (30 m, 2400 m).
+
+- **Videz** kot pri drugih hišah skupnega sveta: kamnit podstavek, lesena etaža (velika hiša dve), okna na vsake 4 m stene; streha iz valovite pločevine (barva iz `L.roofs`).
+- **Predpostavke**: OpenStreetMap tu nima višine, oblike strehe ali barve za nobeno od teh stavb, zato je višina tista iz skupnega sveta (3,2 m, velika hiša 6,2 m), streha nizka in ravna na obrisu s 40 cm napusča. Stojnic in lop (manj kot 30 m²) ne spreminja. Stavba, ki bi ji širša cesta v igri ali morje vzela vogal, ostane pravokotna.
+- **Ni uporabljeno**: barve streh iz Sentinel-2 (piksel 10 m je za te strehe pregrob, pri 363 od 960 stavb prevlada rastje); širina ceste (OpenStreetMap je nima); višinski profil že sledi Copernicus DEM (največ 3,5 m odmika).
+- **Zmogljivost**: ZMOGLJIVOST
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py savusavu --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
