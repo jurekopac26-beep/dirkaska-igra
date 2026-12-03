@@ -27,7 +27,7 @@ Države (`PROMET_SETS.oce`): Australia, Papua New Guinea, Fiji, Samoa, Palau.
 | 9 | kakadu | KAKADU | srednja hibridna limuzina (pogosto taksi) | 4,90 m | bela, srebrna, svetlo siva, svetlo modra, bež | [5] |
 | 10 | kukabura | KUKABURA | majhen karavan, 5 vrat (rabljen uvoz) | 4,40 m | srebrna, bela, svetlo modra, bež, svetlo zelena | [5] [6] |
 | 11 | kuskus | KUSKUS | enoprostorec (MPV), 7 sedežev | 4,60 m | bela, srebrna, svetlo modra, bež, svetlo bronasta | [5] |
-| 12 | (dugong) | (DUGONG) | majhen avtobus (~25 sedežev) | 7,00 m | — | [4] [7] |
+| 12 | dugong | DUGONG | majhen avtobus (~22 sedežev), kratek nos, dvojna zadnja kolesa | 6,30 m | bela, kremna, svetlo modra, rumena, srebrna | [4] [7] |
 
 Viri (pregledano 3. 12. 2026):
 1. Avstralija, prodaja novih vozil 2025 (VFACTS): carsales.com.au, »VFACTS 2025: Toyota tops record year …«; FCAI, »Australia's new
@@ -42,4 +42,4 @@ Viri (pregledano 3. 12. 2026):
    (Pacific Data Hub; OEC).
 7. Pacific Data Hub, registracije po kategorijah (avtobusi v Samoi in Fidžiju).
 
-Kolesarjev in motoristov ni (pravilo regij). Vrste 1–11 so narejene (PR #1414; EMU iz predloge `kazuar.js`, ord 178; KAKADU iz IBIS, `promet/regija-bv`, ord 179; KUKABURA iz AKSOLOTL, `promet/regija-kar`, ord 180; KUSKUS iz BIVOL, `promet/regija-jaz`, ord 181). Vrsta 12 je načrt za naslednjo sejo; ime v oklepaju je predvideno; vsa imena so 3. 12. preverjena prosta na vseh vejah `promet/*` (VARAN je zaseden na `promet/regija-jaz`). Vsako vozilo ima največ 1400 trikotnikov zunanje lupine.
+Kolesarjev in motoristov ni (pravilo regij). Vrste 1–12 so narejene (PR #1414; EMU iz predloge `kazuar.js`, ord 178; KAKADU iz IBIS, `promet/regija-bv`, ord 179; KUKABURA iz AKSOLOTL, `promet/regija-kar`, ord 180; KUSKUS iz BIVOL, `promet/regija-jaz`, ord 181; DUGONG iz EMU, ord 182). DUGONG je krajša izvedba (6,30 m namesto 7,00 m), ker `core.js` (physBad) vozil, daljših od 6,4 m, ne sprejme; zato ~22 sedežev. Vsa imena so 3. 12. preverjena prosta na vseh vejah `promet/*` (VARAN je zaseden na `promet/regija-jaz`). Vsako vozilo ima največ 1400 trikotnikov zunanje lupine.
