@@ -294,11 +294,11 @@
   "jsMs": 1.15
  },
  "hakone": {
-  "calls": 199,
-  "maxCalls": 220,
-  "kverts": 305,
-  "maxKverts": 345,
-  "jsMs": 3.67
+  "calls": 178,
+  "maxCalls": 200,
+  "kverts": 335,
+  "maxKverts": 392,
+  "jsMs": 1.92
  },
  "killar": {
   "calls": 155,
