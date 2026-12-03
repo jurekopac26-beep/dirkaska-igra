@@ -1,4 +1,4 @@
-/* Prometno vozilo 'makak' (Promet BV, docs/promet-bv.md) — MAKAK: mikro hatchback s petimi vrati, 3.6 m, rumen (taksi), svetlo
+/* Prometno vozilo 'magot' (Promet BV, docs/promet-bv.md) — MAGOT: mikro hatchback s petimi vrati, 3.6 m, rumen (taksi), svetlo
    moder ali bel, v prometu na progah Bliznjega vzhoda in Severne Afrike; uporabnik ga ne izbere. Vrsta in mere kot najpogostejsi
    mikro avto regije (3.6 m, 1.6 m siroko, visok in ozek, majhen bencinski motor, sprednji pogon); oblika svoja: visja streha,
    kratek strm pokrov motorja, okrogli zarometi, ozka maska, pokoncen zadek brez spojlerja; brez znamk, logotipov in napisov.
@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'makak', name: 'MAKAK', cat: 'mali', ord: 110, traffic: 'bv',
+    id: 'magot', name: 'MAGOT', cat: 'mali', ord: 110, traffic: 'bv',
     colors: [0xf0c430, 0xa8c8e0, 0xf2f2ee, 0xe6d890, 0xc6cacd],   // (rumen taksi, svetlo moder, bel; nobene temne)
     drive: 'FF',
     desc: 'Mikro hatchback, pogosto taksi, v prometu Bližnjega vzhoda in Severne Afrike.',

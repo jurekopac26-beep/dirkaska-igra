@@ -11,7 +11,7 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
   await startTrack(page, 'eljem', 'traffic');   // (the region's vehicles: in index.html's <template>, loaded before a race on its track)
   const ids = await page.evaluate(() => Core.PROMET.filter(d => d.traffic === 'bv').map(d => d.id));
-  T.check('the region has its vehicles', ids.length >= 8, ids.join(','));
+  T.check('the region has its vehicles', ids.length >= 9, ids.join(','));
   await simulate(page, 2);
   for (let k = 0; k < 40 && !(await page.evaluate(() => { const g = window.__game, P = g.race.player; return g.race.tf.veh.some(v => v.pm && !v.off && Math.hypot(v.x - P.x, v.z - P.z) < 60); })); k++) await simulate(page, 1);
   const st = () => page.evaluate(() => { const g = window.__game, tf = g.race.tf, pm = new Set(tf.pm), I = Render.roadInfo().pm;
