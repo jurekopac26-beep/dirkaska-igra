@@ -613,10 +613,10 @@
   "jsMs": 1
  },
  "gako": {
-  "calls": 89,
-  "maxCalls": 98,
-  "kverts": 362,
-  "maxKverts": 431,
-  "jsMs": 1.29
+  "calls": 90,
+  "maxCalls": 107,
+  "kverts": 395,
+  "maxKverts": 505,
+  "jsMs": 0.77
  }
 }

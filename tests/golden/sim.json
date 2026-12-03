@@ -7546,25 +7546,25 @@
   }
  },
  "gako/race/cs": {
-  "digest": "e92e07b7fddf36b8b364b2cb",
-  "lead": 2135.3,
+  "digest": "d6620dd24f067eb78c7cee96",
+  "lead": 2123.9,
   "car0": [
-   1321.73,
-   -1511.6
+   1282.31,
+   -1489.6
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.06,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "gako/demo/cs": {
-  "digest": "dbe68a227d671aba4a736f91",
-  "lead": 2188.1,
+  "digest": "0f818d060f87d1fc21d14045",
+  "lead": 2187.5,
   "car0": [
-   1418.07,
-   -1584.1
+   1418.48,
+   -1583.62
   ],
   "cover": {
    "dmg": 0,
@@ -7574,11 +7574,11 @@
   }
  },
  "gako/upg/cs": {
-  "digest": "e8261af6cbd0f41210bee4a9",
-  "lead": 2182,
+  "digest": "f6dbef4d2c5756df21033b3f",
+  "lead": 2181.4,
   "car0": [
-   1421.41,
-   -1570.66
+   1421.34,
+   -1570.39
   ],
   "cover": {
    "dmg": 0,
@@ -7588,11 +7588,11 @@
   }
  },
  "gako/crash/cs": {
-  "digest": "1c7d82b77bb18d5854514a1f",
-  "lead": 2116.5,
+  "digest": "9c6edf18449f470829402f53",
+  "lead": 2113,
   "car0": [
-   1239.91,
-   -1471.08
+   1213.14,
+   -1450.6
   ],
   "cover": {
    "dmg": 0.38,
@@ -7602,11 +7602,11 @@
   }
  },
  "gako/formula/cs": {
-  "digest": "902e6103f0de5f667f6ada19",
-  "lead": 2108.9,
+  "digest": "0412df929362b5cfd0cfba55",
+  "lead": 2102.2,
   "car0": [
-   1247.19,
-   -1474.63
+   1242.01,
+   -1471.75
   ],
   "cover": {
    "dmg": 0.41,
@@ -7616,30 +7616,30 @@
   }
  },
  "gako/lm/cs": {
-  "digest": "819631a3f1f228a8e631b488",
-  "lead": 2104.1,
+  "digest": "c63647ad599c8a3b162f1d9e",
+  "lead": 2097.7,
   "car0": [
-   980.47,
-   -1341.14
+   1218.26,
+   -1457.94
   ],
   "cover": {
-   "dmg": 0.37,
+   "dmg": 0.27,
    "loose": 1,
-   "rescues": 1,
+   "rescues": 0,
    "repairs": 0
   }
  },
  "gako/car/cs": {
-  "digest": "ac1f71e1919cc024d761ece7",
-  "lead": 2115.4,
+  "digest": "f1cbbb46ff7fe04b5943a701",
+  "lead": 2114.7,
   "car0": [
-   1077.47,
-   -1379.23
+   1276.23,
+   -1485.72
   ],
   "cover": {
-   "dmg": 0.37,
-   "loose": 3,
-   "rescues": 1,
+   "dmg": 0.36,
+   "loose": 1,
+   "rescues": 0,
    "repairs": 0
   }
  }
