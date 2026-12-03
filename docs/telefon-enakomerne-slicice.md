@@ -27,3 +27,10 @@ Brez sprememb fizike vožnje, zamrznjenih prog, kamer in gledalcev. Ne posega v:
 | hitri, Toskana, 60 Hz | 60, 0 ms, 29,9 % | 60, 0 ms, 28,9 % |
 | hitri, Toskana, 120 Hz | 118,3, 1,0 ms, 47,8 % | 59,9, 0,4 ms, 31,7 % |
 | telefon (CPU 4×), Jezero, 60 Hz | 32,4, 9,3 ms, 71,3 % | 30,9, 10,6 ms, 72,6 % |
+| telefon (CPU 4×), Jezero, 120 Hz | 33,0, 11,0 ms, 85,9 % | 37,2, 9,2 ms, 84,6 % (igra izmeri 60 Hz, omejitve ni) |
+| telefon (CPU 4×), Toskana, 60 Hz | 25,5, 12,7 ms, 76,0 % | 28,9, 9,9 ms, 71,5 % |
+| telefon (CPU 4×), Toskana, 120 Hz | 29,8, 12,9 ms, 87,4 % | 32,0, 9,4 ms, 86,7 % (igra izmeri 40 Hz, omejitve ni) |
+
+Hiter telefon s 120 Hz: pol manj dela JS na sekundo (Jezero 41,5 → 22,8 %, Toskana 47,8 → 31,7 %), slika enakomerna. Šibek telefon: razlike so v šumu meritev (omejitev se ne vklopi); ostane ~25–37 sl./s z nihanjem 9–13 ms in posameznimi sličicami 67–117 ms. Zato vprašanje o enakomernih 30 sl./s (predaja v PR #1427).
+
+Opomba (zunaj teme): pri 60 Hz `adaptive()` kakovosti ne vrne nikoli, ker povprečje pod 15,5 ms pri 16,7 ms razmiku ni mogoče.
