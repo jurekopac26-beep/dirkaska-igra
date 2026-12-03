@@ -2,52 +2,52 @@
  "pikes/cs": {
   "finished": 1,
   "cars": 1,
-  "winner": 182.3,
+  "winner": 182.46,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "73f001afc81e7291031ed14f"
+  "digest": "59af534b58f1e8eae39aa85d"
  },
  "pikes/cs/rain": {
   "finished": 1,
   "cars": 1,
-  "winner": 218.36,
+  "winner": 218.63,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e4057bdd165014ae8ff79b1a"
+  "digest": "45408d4fd4aa87b860335582"
  },
  "pikes/cs/formula": {
   "finished": 1,
   "cars": 1,
-  "winner": 164.26,
+  "winner": 164.36,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0f35bd37b833dd1eb48a1de6"
+  "digest": "10c54c070ae6e6e238ac62c5"
  },
  "pikes/cs/lm": {
   "finished": 1,
   "cars": 1,
-  "winner": 166.21,
+  "winner": 166.33,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2aa6cd3578f20e9f495d7e09"
+  "digest": "39c6f3005397b583bb087da0"
  },
  "pikes/cs/car": {
   "finished": 1,
   "cars": 1,
-  "winner": 179.21,
+  "winner": 179.31,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6d001dace99dffb2816dc4d8"
+  "digest": "36cf0ddaf7e79c57bdd0c8d6"
  },
  "nring/cs": {
   "finished": 21,
@@ -202,52 +202,52 @@
  "pikesg/cs": {
   "finished": 1,
   "cars": 1,
-  "winner": 198.98,
+  "winner": 199.22,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4988b46fec06d64296e5f12f"
+  "digest": "d28a9c268aa14a3d12bbdc3a"
  },
  "pikesg/cs/rain": {
   "finished": 1,
   "cars": 1,
-  "winner": 252.05,
+  "winner": 252.6,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "33be9b028a756303856c0a98"
+  "digest": "45752152b8dbf1a32a109019"
  },
  "pikesg/cs/formula": {
   "finished": 1,
   "cars": 1,
-  "winner": 211.86,
+  "winner": 212.46,
   "spins": 0,
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "2808f6813baa912558a2cca3"
+  "digest": "74e322e55f6b3ee01c2ca139"
  },
  "pikesg/cs/lm": {
   "finished": 1,
   "cars": 1,
-  "winner": 221.12,
+  "winner": 222.02,
   "spins": 0,
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "1b3b4fea505aea6230bcc2ba"
+  "digest": "9da4f2dfbe1334503c770bb3"
  },
  "pikesg/cs/car": {
   "finished": 1,
   "cars": 1,
-  "winner": 192.18,
+  "winner": 192.35,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ea3babc888f1ea5f8e17af13"
+  "digest": "64bbc08f9a73c46798c71590"
  },
  "caracoles/cs": {
   "finished": 13,

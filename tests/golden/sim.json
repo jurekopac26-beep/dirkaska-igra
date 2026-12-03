@@ -1,10 +1,10 @@
 {
  "pikes/race/cs": {
-  "digest": "884daa67ef529510b1c3f867",
-  "lead": 2051.1,
+  "digest": "87b1853d57e46e824ebe00ed",
+  "lead": 2049.8,
   "car0": [
-   -296.07,
-   -1414.14
+   -297.35,
+   -1413.8
   ],
   "cover": {
    "dmg": 0,
@@ -14,11 +14,11 @@
   }
  },
  "pikes/demo/cs": {
-  "digest": "8c374a94c54de3019d9cf588",
-  "lead": 2081.5,
+  "digest": "1af9dda14209f101270d74fc",
+  "lead": 2079.7,
   "car0": [
-   -268.26,
-   -1421.97
+   -269.77,
+   -1421.47
   ],
   "cover": {
    "dmg": 0,
@@ -28,11 +28,11 @@
   }
  },
  "pikes/upg/cs": {
-  "digest": "16d59648a372272078dfce2f",
-  "lead": 2101.6,
+  "digest": "f260c2a1b50e79a3a8c7623f",
+  "lead": 2099.6,
   "car0": [
-   -252.69,
-   -1431.08
+   -253.92,
+   -1429.92
   ],
   "cover": {
    "dmg": 0,
@@ -42,39 +42,39 @@
   }
  },
  "pikes/crash/cs": {
-  "digest": "de6e995d4cc02038c8dd8f1d",
-  "lead": 1900.4,
+  "digest": "06aa98b148eade6e2232be24",
+  "lead": 1865.7,
   "car0": [
-   -327.97,
-   -1368.04
+   -294.07,
+   -1360.79
   ],
   "cover": {
-   "dmg": 0.86,
+   "dmg": 0.88,
    "loose": 3,
    "rescues": 1,
    "repairs": 0
   }
  },
  "pikes/formula/cs": {
-  "digest": "8ae0e3c88b334458c820ba4e",
-  "lead": 1943.3,
+  "digest": "325430d68ac9616064880be1",
+  "lead": 2008.5,
   "car0": [
-   -367.95,
-   -1377.81
+   -337.48,
+   -1403.01
   ],
   "cover": {
    "dmg": 1,
    "loose": 3,
-   "rescues": 0,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "pikes/lm/cs": {
-  "digest": "674461df64b3e727fbccefac",
-  "lead": 1944.9,
+  "digest": "381ffe5ffb003b3db3485d7f",
+  "lead": 1946.9,
   "car0": [
-   -368.49,
-   -1378.14
+   -369.43,
+   -1378.83
   ],
   "cover": {
    "dmg": 1,
@@ -84,11 +84,11 @@
   }
  },
  "pikes/car/cs": {
-  "digest": "0847d013e3c819d611cd3e04",
-  "lead": 1880.7,
+  "digest": "72a041467a3314be88f7dc34",
+  "lead": 1845.9,
   "car0": [
-   -308.64,
-   -1363.9
+   -274.65,
+   -1356.56
   ],
   "cover": {
    "dmg": 0.96,
@@ -392,11 +392,11 @@
   }
  },
  "pikesg/race/cs": {
-  "digest": "698aeb0845982d85536c13bd",
-  "lead": 1935.5,
+  "digest": "f8fd1af864a86772e45ced50",
+  "lead": 1937.5,
   "car0": [
-   -362.23,
-   -1375.55
+   -363.87,
+   -1376.02
   ],
   "cover": {
    "dmg": 0,
@@ -406,25 +406,25 @@
   }
  },
  "pikesg/demo/cs": {
-  "digest": "9f30128b48440cf2d849f9a0",
-  "lead": 1940.2,
+  "digest": "47c67d01e31e3d82e149a4eb",
+  "lead": 1941.7,
   "car0": [
-   -365.2,
-   -1376.44
+   -366.26,
+   -1376.86
   ],
   "cover": {
    "dmg": 0,
-   "loose": 2,
+   "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pikesg/upg/cs": {
-  "digest": "b7bc1654ac1b58d2b93f441e",
-  "lead": 1932.7,
+  "digest": "fb893fc8503905f2eebea915",
+  "lead": 1934.3,
   "car0": [
-   -359.7,
-   -1374.96
+   -361.07,
+   -1375.29
   ],
   "cover": {
    "dmg": 0,
@@ -434,25 +434,25 @@
   }
  },
  "pikesg/crash/cs": {
-  "digest": "dec141007cac99e33e4ce115",
-  "lead": 1798.4,
+  "digest": "32f29409260ac99b0e79fa9b",
+  "lead": 1820.6,
   "car0": [
-   -228.24,
-   -1346.59
+   -250.01,
+   -1351.23
   ],
   "cover": {
-   "dmg": 0.67,
+   "dmg": 0.57,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pikesg/formula/cs": {
-  "digest": "94b8b6ce01313700b82f189e",
-  "lead": 1777.2,
+  "digest": "e7a3edcd66deadec417d5aef",
+  "lead": 1781.8,
   "car0": [
-   -207.4,
-   -1341.91
+   -211.95,
+   -1342.88
   ],
   "cover": {
    "dmg": 0.35,
@@ -462,28 +462,28 @@
   }
  },
  "pikesg/lm/cs": {
-  "digest": "fce55eb49f84b317b85f96e3",
-  "lead": 1736.3,
+  "digest": "b20fc1759453759ce9a864ab",
+  "lead": 1737.5,
   "car0": [
-   -170.5,
-   -1333.36
+   -171.04,
+   -1334.44
   ],
   "cover": {
-   "dmg": 0.55,
+   "dmg": 0.51,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pikesg/car/cs": {
-  "digest": "9a3babd85f52f18d03ee76e2",
-  "lead": 1825.3,
+  "digest": "dd30287e5e8a8172f71184d2",
+  "lead": 1824.3,
   "car0": [
-   -254.59,
-   -1352.18
+   -253.66,
+   -1351.98
   ],
   "cover": {
-   "dmg": 0.75,
+   "dmg": 0.77,
    "loose": 3,
    "rescues": 1,
    "repairs": 0
