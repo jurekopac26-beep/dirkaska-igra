@@ -55,5 +55,6 @@ https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 .
 | 7 | irbis | IRBIS | srednja limuzina, 4 vrata | 4,9 m | bela, srebrna, šampanjec, svetlo modrosiva |
 | 8 | korsak | KORSAK | mini poltovornjak na mikro šasiji (kabina iz SAJGE), odprt keson s stranicami | 3,5 m | bela, svetlo modra, srebrna, svetlo bež |
 | 9 | sobolj | SOBOLJ | velik SUV s tremi vrstami sedežev (5+2), 5 vrat, strešni nosilci (kit MANUL raztegnjen) | 4,7 m | biserno bela, srebrna, svetlo modrosiva, peščena |
+| 10 | tekunica | TEKUNICA | mikro hatchback s 5 vrati: ovalni žarometi, kromirana »nasmejana« maska, visoke zadnje luči z okroglim odsevnikom, črna letev ob boku (kit PAPIGA) | 3,6 m | bela, srebrna, svetlo rumena, svetlo mentolna |
 
-Naslednji (še ni narejeno): 9 SOBOLJ (`sobolj`, velik SUV s tremi vrstami sedežev, 4,7 m; ime ZOBER odpade, ker je ZUBER (`zuber`) že na `promet/regija-vev`), 10 TEKUNICA (`tekunica`, mikro hatchback s 5 vrati, 3,6 m).
+Vseh 10 vozil iz tabele razredov je narejenih (do 1400 trikotnikov zunaj in znotraj).
