@@ -7990,6 +7990,7 @@ const Garage3D = (function () {
       nw.clip.set(new V3(-1, 0, 0), 1e4);
       for (const k in nw.parts) nw.parts[k].visible = true;
       tt.add(nw.root); nw.root.position.copy(cv.root.position); cur = nw; tt.remove(cv.root); nw.lp = cv.lp; planAhead(nw); idleOn(nw);   // (the same body, the same parts: the lift's pads where they were (not measured yet: now))
+      if (typeof GarazaOsnova !== 'undefined' && nw.gd) GarazaOsnova.uporabi(THREE, nw);   // #1508: the traverse above shows every mesh again; the damage (lost wheels, parts, cracks) back on
       freeCar(cv);
       // drying: the glass up, the column out of its hatch, hot; its air over the car from the nose (the paint wet, deep and dull behind
       // the heat's front, a warm glow on it where it is, dry and glossy ahead), glints on the fresh paint
