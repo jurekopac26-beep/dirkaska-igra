@@ -1,4 +1,4 @@
-/* Prometno vozilo 'damjak' (Promet ZEV, docs/promet-zev.md) — DAMJAK: velik SUV, 4.75 m, v prometu na progah Zahodne Evrope
+/* Prometno vozilo 'sraka' (Promet ZEV, docs/promet-zev.md) — SRAKA: velik SUV, 4.75 m, v prometu na progah Zahodne Evrope
    (7. najpogostejsa vrsta: docs/promet-zev.md; DE: terenci 11,3 % novih (KBA)); uporabnik ga ne izbere. Razred in mere po statistiki
    (4.75 x 1.9 m, medosje 2.87 m, visina 1.72 m), oblika svoja: pokoncna maska z gosto mrezo in svetlim okvirjem, enodelni lezeci
    zarometi z dnevno lucjo v obliki crke L, srebrna sciti spredaj in zadaj, srebrni stresni nosilci, visoka streha do skoraj
@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   const TL = { y: 0.98, z: 0.62, w: 0.15, h: 0.2 };   // (the tail lamps' centre and size)
   PROMET_DEFS.push({
-    id: 'damjak', name: 'DAMJAK', cat: 'mali', ord: 127, traffic: 'zev',
+    id: 'sraka', name: 'SRAKA', cat: 'mali', ord: 127, traffic: 'zev',
     colors: [0xd6d9dc, 0xeeeeea, 0x9fb4c6, 0xc6b79c],   // (svetlo srebrna, bela, jekleno modro siva, sampanjec; nobene temne)
     drive: 'FF',
     desc: 'Velik SUV v prometu Zahodne Evrope.',

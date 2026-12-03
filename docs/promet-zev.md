@@ -46,7 +46,7 @@ gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francij
 | 4 | zajec | ZAJEC | majhen SUV (crossover) | 4,2 m | oranžna, svetlo modra, peščena, opečnato rdeča (streha svetla) | dvobarvna svetla streha z ogledali in plavutasto anteno, trapezni zarometi s pasom dnevnih luči pod njimi, okrogle meglenke, D-stebrički v barvi karoserije, ležeče zadnje luči; brez znakov izdelovalcev |
 | 5 | labod | LABOD | srednji dostavni furgon (drsna vrata) | 5,0 m | bela, svetlo siva, srebrna, svetlo modra | kratek pokrov, ozka zgornja maska z dvema letvama med visokimi zarometi z LED robom, široka spodnja odprtina z meglenkama, tovorni bok brez oken s širokim zaščitnim trakom, dvokrilna zadnja vrata s sredinskim šivom, visoke pokončne zadnje luči; izhodišče MROŽ (`promet/regija-sev`), brez zimskega videza; brez znakov izdelovalcev |
 | 6 | caplja | ČAPLJA | srednji karavan (5 vrat) | 4,75 m | kovinsko siva, bela, golobje modra, bronasto bež | dolga ravna streha do skoraj pokončnih zadnjih vrat, tretje stransko okno s črnim okvirjem na D-stebričku, srebrni strešni nosilci na dveh nogah, medosna razdalja 2,83 m; izhodišče DIHUR; brez znakov izdelovalcev |
-| 7 | damjak | DAMJAK | velik SUV | 4,75 m | svetlo srebrna, bela, jekleno modro siva, šampanjec | pokončna maska z gosto mrežo in svetlim okvirjem, enodelni ležeči zarometi z dnevno lučjo v obliki črke L, srebrna ščita, srebrni strešni nosilci, višja streha (1,72 m) do skoraj pokončnih zadnjih vrat, pokončne zadnje luči v vogalih, medosje 2,87 m; izhodišče SRNA; brez znakov izdelovalcev |
+| 7 | sraka | SRAKA | velik SUV | 4,75 m | svetlo srebrna, bela, jekleno modro siva, šampanjec | pokončna maska z gosto mrežo in svetlim okvirjem, enodelni ležeči zarometi z dnevno lučjo v obliki črke L, srebrna ščita, srebrni strešni nosilci, višja streha (1,72 m) do skoraj pokončnih zadnjih vrat, pokončne zadnje luči v vogalih, medosje 2,87 m; izhodišče SRNA; brez znakov izdelovalcev |
 | 8 | krt | KRT | mestni avto (segment »mini«, 5 vrat) | 3,6 m | svetlo rumena, metino zelena, bela, svetlo lila | kratek in ozek (1,65 m), kratka previsa, visoka pokončna kabina (streha 1,5 m), medosje 2,3 m; izhodišče VEVERICA; brez znakov izdelovalcev |
 | 9 | galeb | GALEB | majhen dostavnik z visoko streho (na osnovi osebnega) | 4,4 m | bela, svetlo siva, koralno rdeča, nebesno modra | daljši pokrov in bolj nagnjen vetrobran kot furgon, ravna streha 1,8 m, tovorni bok brez oken z drsnimi vrati, dvokrilna zadnja vrata, medosje 2,66 m; izhodišče LABOD; brez znakov izdelovalcev |
 
@@ -57,15 +57,15 @@ in strešnega spojlerja, manjše sklede luči; VEVERICA brez senčnega traku pod
 ## Vozila 5–8
 
 Imena preverjena 3. 12. na `main`, `promet/regije`, vseh vejah `promet/*` in v opisih PR #1403–#1414. BOBER gradi `promet/regija-sam`
-(#1403), zato furgon dobi drugo ime: `labod` LABOD (prost). Ostala: 6 `caplja` ČAPLJA (narejen 3. 12. kot HERMELIN, `ord` 125; preimenovan, ker je HERMELIN prej zasedla `promet/regija-sev`), 7 `damjak` DAMJAK,
+(#1403), zato furgon dobi drugo ime: `labod` LABOD (prost). Ostala: 6 `caplja` ČAPLJA (narejen 3. 12. kot HERMELIN, `ord` 125; preimenovan, ker je HERMELIN prej zasedla `promet/regija-sev`), 7 `sraka` SRAKA (narejen 3. 12. kot DAMJAK, `ord` 127; preimenovan, ker je DAMJAK prej zasedla `promet/regija-vev`),
 8 `krt` KRT; furgon in naslednji `ord` 126 naprej. Ne uporabi: LISICA, JELEN, JEŽEK, KUNA, VIDRA, MIŠKA (avti), POLH, MUFLON, ŠTORKLJA,
-SVIZEC, ZUBER, JAZBEC, BOBER, KOJOT, RAKUN, HERMELIN, BIVOL, ŽERJAV, PANDA, MAKAK, ORIKS (druge regije).
+SVIZEC, ZUBER, JAZBEC, BOBER, KOJOT, RAKUN, HERMELIN, BIVOL, ŽERJAV, PANDA, MAKAK, ORIKS, DAMJAK (druge regije).
 
 ČAPLJA (prej HERMELIN): 1362 zunanjih trikotnikov, notranji blok 1436 (Normalni); kolesa `seg: 16`. Izpeljan iz `dihur.js` s preslikavo (skripta v predaji
 PR #1405): osi na `a` 1,41 / `b` 1,42 (loki koles in robovi vrat premaknjeni), nove sekcije strehe, spojler, tečaji, zadnji brisalec, antena.
 LABOD: 1398 zunanjih, notranji blok 1364 (Normalni; Visoki 1566 / 1720). Izhodišče `mroz.js` z veje `promet/regija-sev` (isti razred); brez soli in LED letve,
 brez strešnih nosilcev, manj odsekov lokov, poenostavljen strešni rob in sedeži; `ord` 126.
-DAMJAK: 1358 zunanjih, notranji blok 1364 (Normalni; Visoki 1526 / 1720). Izhodišče `srna.js`, raztegnjen na 4,75 × 1,9 m (osi tako, da loki ostanejo na mestu);
+SRAKA (prej DAMJAK): 1358 zunanjih, notranji blok 1364 (Normalni; Visoki 1526 / 1720). Izhodišče `srna.js`, raztegnjen na 4,75 × 1,9 m (osi tako, da loki ostanejo na mestu);
 poenostavljeni sedeži, volan in merilniki kot pri LABODU; `ord` 127.
 Slike: carshots `--no-race` s skripto, ki naloži `js/promet/<id>.js` in kliče `Core.prometAdd()` (vozila regij so v `<template>`).
 KRT: 1372 zunanjih, notranji blok 1374 (Normalni; Visoki 1510 / 1730). Izhodišče `veverica.js`, x raztegnjen na 3,6 × 1,65 m (osi sorazmerno), streha +6 cm
