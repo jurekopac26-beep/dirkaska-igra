@@ -33,7 +33,8 @@ Afriki prevladujejo rabljeni uvoženi karavani in terenci; minibus taksiji so po
 | 12 | fosa | FOSA | star škatlast mali avto s 5 vrati (taksi) | 3,7 m | bež, kremna | [9] |
 
 Imena: BIVOL je že na `promet/regija-jaz`, GAZELA in ORIKS na `promet/regija-bv`, zato KUDU in NJALA. Imena 9–12 (ZEBRA, LEMUR, GALAGO, FOSA)
-so preverjena 3. 12.: niso med avti (`js/cars/`) in ne v drugih vejah `promet/*`. `ord`: 5–8 dobijo 135–138.
+so preverjena 3. 12.: niso med avti (`js/cars/`) in ne v drugih vejah `promet/*`. `ord`: 5–8 dobijo 135–138, ZEBRA 139; 140–148 in
+171–178 imajo druge regije, zato LEMUR 149, GALAGO 150, FOSA 151 (preverjeno čez vse veje `promet/*` 3. 12.).
 
 Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj). Stanje (Normalni; Visoki):
 
@@ -45,8 +46,8 @@ Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj).
 | SURIKATA | 1726/1488 | – | čez mejo, še spustiti |
 | NOSOROG | 1702/1214 | – | čez mejo, še spustiti |
 | ŽIRAFA | 1502/1306 | – | čez mejo, še spustiti |
-| OKAPI | 1398/1370 | 1546/1610 | narejeno (iz IMPALE: višji pas in streha, kolesa 0,345 m, črne obloge) |
-| NJALA | – | – | še narediti |
+| OKAPI | 1398/1370 | 1546/1610 | narejeno (iz IMPALE: višji pas in streha, kolesa 0,345 m, črne obloge; notranjost dvignjena 0,08 m) |
+| NJALA | 1246/1356 | – | narejena (limuzina iz IMPALE: zadnje steklo, prtljažnik, brez strešnih letev, brisalca in spojlerja) |
 
 Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov v igri):
 
