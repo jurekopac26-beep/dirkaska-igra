@@ -20,10 +20,10 @@ Države (`PROMET_SETS.oce`): Australia, Papua New Guinea, Fiji, Samoa, Palau.
 | 2 | koala | KOALA | srednji SUV (samonosna karoserija) | 4,60 m | bela, srebrna, sivo modra, rdeča, peščena | [1] [2] |
 | 3 | vombat | VOMBAT | velik terenski SUV na šasiji, 7 sedežev, škatlast | 4,90 m | bela, peščena, srebrna, svetlo bronasta | [1] [4] |
 | 4 | dingo | DINGO | kompaktni hatchback, 5 vrat | 4,37 m | rdeča, bela, svetlo modra | [3] [5] |
-| 5 | — | — | majhen SUV / crossover | 4,35 m | — | [1] |
+| 5 | valabi | VALABI | majhen SUV / crossover | 4,35 m | bela, srebrna, svetlo modra, oranžna, peščena | [1] |
 | 6 | — | — | kombi / minibus (taksi, PMV), visoka streha | 5,30 m | — | [4] [5] [6] |
-| 7 | — | — | električni srednji crossover, gladek nos | 4,75 m | — | [1] |
-| 8 | — | — | težak škatlast terenec, dolga zadnja kabina s klopmi (»troop carrier«) | 5,20 m | — | [4] |
+| 7 | kljunas | KLJUNAŠ | električni srednji crossover, gladek nos | 4,75 m | bela, srebrna, svetlo modra, rdeča, svetlo siva | [1] |
+| 8 | kazuar | KAZUAR | težak škatlast terenec, dolga zadnja kabina s klopmi (»troop carrier«) | 5,20 m | bela, peščena, svetlo siva, svetlo modro siva | [4] |
 | 9 | — | — | srednja limuzina (taksi) | 4,90 m | — | [5] |
 | 10 | — | — | majhen karavan (rabljen uvoz) | 4,40 m | — | [5] [6] |
 | 11 | — | — | enoprostorec (MPV), 7 sedežev | 4,60 m | — | [5] |
@@ -42,4 +42,4 @@ Viri (pregledano 3. 12. 2026):
    (Pacific Data Hub; OEC).
 7. Pacific Data Hub, registracije po kategorijah (avtobusi v Samoi in Fidžiju).
 
-Kolesarjev in motoristov ni (pravilo regij). Vrste 5–12 so načrt za naslednje seje.
+Kolesarjev in motoristov ni (pravilo regij). Vrste 5, 7 in 8 so narejene (PR #1414); vrsta 6 (kombi, predvideno ime EMU, `emu`) in vrste 9–12 so načrt za naslednje seje. Vsako vozilo ima največ 1400 trikotnikov zunanje lupine.
