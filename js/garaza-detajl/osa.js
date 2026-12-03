@@ -8,8 +8,8 @@
   // Zbira geometrijo po ključu (material, cona, del) in jo na koncu združi: en klic risanja na ključ. Barve so v ogliščih.
   function orodje(THREE, ctx) {
     const sk = ctx.skoda || null, hi = ctx.kakovost !== 'nizka';
-    let izb = 0; try { const q = /[?&]detajl=([123])/.exec(location.search); if (q) izb = +q[1]; } catch (_) {}   // ogled stopenj: garaza.html?detajl=1|2|3
-    const st = hi ? (ctx.stopnja || izb || 2) : 1;                       // stopnja podrobnosti: 1 osnovna, 2 srednja, 3 polna
+    let izb = 0; try { const q = /[?&]detajl=([1234])/.exec(location.search); if (q) izb = +q[1]; } catch (_) {}   // ogled stopenj: garaza.html?detajl=1|2|3|4
+    const st = hi ? (ctx.stopnja || izb || 4) : 2;                       // stopnja: 1 osnovna, 2 srednja (nizka), 3 polna, 4 visoka (privzeta)
     const lost = (sk && sk.lost) || [], brezKolesa = (sk && sk.kolesa) || [];
     const cona = c => (sk && sk.cona && sk.cona[c]) || 0;
     // ctx.car je definicija avta (z look) ali model iz Core.MODELS (potem look poiščemo v VEHICLE_DEFS)
@@ -73,8 +73,8 @@
     function konec() {
       const grp = new THREE.Group(); grp.name = 'garaza-detajl:' + ctx.car.id;
       const MAT = {
-        mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05 }),
-        kovina: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.85 }),
+        mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05, side: THREE.DoubleSide }),
+        kovina: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.85, side: THREE.DoubleSide }),
         lak: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.25 }),
         steklo: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false }),
         luc: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.1, emissive: 0xffffff, emissiveIntensity: 0.0 }),
@@ -88,7 +88,14 @@
       }
       grp.userData.stopnja = st; return grp;
     }
-    return { st, hi, sk, cona, lost, brezKolesa, rez, bok, vrh, nastavi, kv, valj, obroc, krogla, trak, crta, konec, V };
+    // vrtenina: profil [[polmer, višina], …] okrog osi os skozi c (po želji samo lok f0 … f0 + fl)
+    function vrt(prof, c, os, n, f0, fl) {
+      const q = Q.clone().setFromUnitVectors(UP, V(os[0], os[1], os[2]).normalize());
+      daj(new THREE.LatheGeometry(prof.map(t => new THREE.Vector2(t[0], t[1])), n || 24, f0 || 0, fl == null ? Math.PI * 2 : fl), M4.clone().compose(c.isVector3 ? c : V(c[0], c[1], c[2]), q, V(1, 1, 1)));
+    }
+    // cev po gladki krivulji skozi točke (cevi, kabli, pasovi, stabilizator, izpuh)
+    function cev(tocke, r, n) { daj(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tocke.map(t => t.isVector3 ? t : V(t[0], t[1], t[2]))), n || tocke.length * 6, r, hi ? 6 : 4, false)); }
+    return { st, hi, sk, cona, lost, brezKolesa, rez, bok, vrh, nastavi, kv, valj, obroc, vrt, cev, krogla, trak, crta, konec, V };
   }
   // kolesa: čeljust zavore (stoji, zato sedi ob disku nad osjo), matice, pokrovček pesta, ventil; pri odtrganem kolesu ostaneta pesto in čeljust
   // kolesa = [[x, y, z, r, wd], …] (spredaj levo, spredaj desno, zadaj levo, zadaj desno), o = { celjust: barva, matic, boben: zadaj boben }
@@ -230,6 +237,124 @@
     if (o.ogl) { O.nastavi({ mat: 'kovina', col: [0.74, 0.8, 0.86] }); O.kv(o.ogl[0], o.ogl[1], 0, 0.012, 0.05, 0.2); }
   }
 
+  // ---- visoka kakovost (stopnja 4, privzeta v garaži): okno skozi platišče (disk z luknjami ali utori, zvon, čeljust), profil platišča,
+  // obloge blatnikov, pogonske gredi z manšetami, stabilizatorja, zavorne cevi; odsevniki s fresnelovimi lečami; mrežica; tesnila stekel
+  // in kapni žleb; tritočkovni pasovi z zaponkami, sredinska konzola s stikali, gumbi in zračniki, notranje obloge vrat; motorni prostor
+  // (požarna stena, servo z glavnim valjem, posode, varovalke, cevi hladilnika, kabelski snop); izpuh pod podom s katalizatorjem in obešali
+  function visoka(O, p) {
+    if (O.st < 4) return;
+    const V = O.V, PI = Math.PI, TEM = [0.19, 0.19, 0.2], SIV = [0.27, 0.27, 0.29], JEK = [0.6, 0.61, 0.63], GUMA = [0.15, 0.15, 0.16];
+    const pog = p.pog || 'spredaj';
+    p.kol.forEach((w, i) => {
+      const [x, y, z, r, wd] = w, sd = z < 0 ? -1 : 1, spredaj = i < 2, brez = !!O.brezKolesa[i], S = sd < 0 ? 'levo' : 'desno';
+      const C = { cona: S, del: 'kolo-' + i }, os = [0, 0, sd], rr = r * (p.rimK || 0.64), zd = z + sd * (wd / 2 - (p.dish || 0.024)), zo = z + sd * wd / 2;
+      const boben = p.boben && !spredaj, R = r * (boben ? 0.5 : 0.55), Ri = r * 0.3, a0 = spredaj ? 2.2 : 0.95;
+      if (!brez) {
+        // okno skozi platišče: globina do korita, disk, zvon; spredaj in zadaj svoj disk
+        O.nastavi(Object.assign({ mat: 'mat', col: TEM }, C)); O.vrt([[R, 0], [rr * 0.93, 0]], [x, y, zd + sd * 0.0015], os, 30);
+        O.nastavi({ mat: 'kovina', col: boben ? [0.48, 0.48, 0.5] : [0.62, 0.62, 0.64] }); O.vrt([[Ri, 0], [R, 0]], [x, y, zd + sd * 0.002], os, 30);
+        O.nastavi({ col: [0.72, 0.72, 0.74] }); O.vrt([[r * 0.12, 0.005], [Ri * 0.9, 0.005], [Ri, 0.001]], [x, y, zd + sd * 0.002], os, 20);
+        const tip = boben ? 'boben' : spredaj ? (p.disk || 'vrtan') : (p.diskZ || 'gladek');
+        O.nastavi({ mat: 'mat', col: TEM });
+        if (tip === 'vrtan') for (let k = 0; k < 24; k++) { const a = k / 24 * 2 * PI, q = R * (0.66 + 0.11 * (k % 3)), hx = x + Math.cos(a) * q, hy = y + Math.sin(a) * q; O.valj([hx, hy, zd + sd * 0.002], [hx, hy, zd + sd * 0.0032], 0.0055, 0.0055, 6); }
+        if (tip === 'utor') for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI, q = (R + Ri) / 2; O.kv(x + Math.cos(a) * q, y + Math.sin(a) * q, zd + sd * 0.0026, (R - Ri) * 0.85, 0.005, 0.0012, [0, 0, a + 0.55]); }
+        if (tip === 'boben') for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * PI, q = R * 0.96; O.kv(x + Math.cos(a) * q, y + Math.sin(a) * q, zd + sd * 0.0026, 0.01, r * 0.08, 0.002, [0, 0, a]); }
+        O.obroc([x, y, zd + sd * 0.0025], os, R, 0.0022, 30);                                                           // rob diska (reže med vencema)
+        if (!boben) {   // čeljust v oknu: telo z zaobljenima koncema, napis ne (brez znamk)
+          const rd = r * (spredaj ? 0.56 : 0.5), cx = x + Math.cos(a0) * rd, cy = y + Math.sin(a0) * rd, L = r * (spredaj ? 0.34 : 0.26);
+          O.nastavi({ mat: 'lak', col: p.celjust }); O.kv(cx, cy, zd + sd * 0.006, L, r * 0.15, 0.007, [0, 0, a0 - PI / 2]);
+          for (const s of [-1, 1]) { const b = a0 + s * L / 2 / rd; O.valj([x + Math.cos(b) * rd, y + Math.sin(b) * rd, zd + sd * 0.0025], [x + Math.cos(b) * rd, y + Math.sin(b) * rd, zd + sd * 0.0095], r * 0.075, r * 0.075, 10); }
+        }
+        // profil platišča: zaobljena prirobnica in stopnica korita
+        O.nastavi({ mat: 'kovina', col: p.rim }); O.obroc([x, y, zo + sd * 0.006], os, rr * 1.04, 0.0065, 36); O.obroc([x, y, zd + sd * 0.004], os, rr * 0.93, 0.0045, 36);
+      }
+      // obloga blatnika, zavorna cev, pogonska gred z manšetami (ostanejo na avtu tudi brez kolesa)
+      O.nastavi({ mat: 'mat', cona: S, del: null, col: TEM }); O.vrt([[r * 1.14, -wd / 2 - 0.08], [r * 1.14, wd / 2 - 0.02]], [x, y, z], os, 16, 0, PI);
+      O.nastavi({ col: GUMA }); O.cev([[x + Math.cos(a0) * r * 0.4, y + Math.sin(a0) * r * 0.4, z - sd * (wd / 2 - 0.05)], [x - 0.02, y + r * 0.8, z - sd * (wd / 2 + 0.05)], [x - 0.06, y + r * 1.15, z - sd * (wd / 2 + 0.16)]], 0.006);
+      if (pog === 'vsi' || (pog === 'spredaj') === spredaj) {
+        const zi = z - sd * (wd / 2 + 0.02), zs = sd * 0.16;
+        O.nastavi({ mat: 'kovina', col: JEK }); O.valj([x, y, zi], [x, y - 0.01, zs], 0.016, 0.016, 8);
+        O.nastavi({ mat: 'mat', col: GUMA }); for (const [za, zb] of [[zi, zi - sd * 0.08], [zs + sd * 0.08, zs]]) O.valj([x, y, za], [x, y - 0.005, zb], 0.045, 0.024, 10);
+      }
+    });
+    // stabilizatorja pred prednjo in za zadnjo premo
+    for (const [j, dx, c] of [[0, -0.13, 'spredaj'], [2, 0.14, 'zadaj']]) {
+      const [x, y, z] = p.kol[j], a = Math.abs(z) - 0.2;
+      O.nastavi({ mat: 'lak', cona: c, del: null, col: SIV }); O.cev([[x - 0.02, y - 0.02, -a], [x + dx, y - 0.1, -a + 0.12], [x + dx, y - 0.1, a - 0.12], [x - 0.02, y - 0.02, a]], 0.011);
+    }
+    // luči: odsevnik (plitva skleda), žarnica, fresnelovi obroči leče in kupola stekla
+    (p.luci || []).forEach(([x, y, z, r, s, col]) => {
+      const c = s > 0 ? 'spredaj' : 'zadaj', del = 'luc-' + c + '-' + (z < 0 ? 'levo' : 'desno'), os = [s, 0, 0];
+      O.nastavi({ mat: 'kovina', cona: c, del, col: [0.86, 0.87, 0.9] }); O.vrt([[r * 0.18, 0.002], [r * 0.55, 0.004], [r * 0.85, 0.008], [r, 0.012], [r * 1.06, 0.012]], [x, y, z], os, 24);
+      O.nastavi({ mat: 'luc', col: col || [1, 0.97, 0.85] }); O.krogla(x + s * 0.008, y, z, r * 0.16);
+      O.nastavi({ mat: 'steklo', col: [0.92, 0.94, 0.96] }); for (const q of [0.38, 0.62, 0.86]) O.obroc([x + s * 0.013, y, z], os, r * q, 0.0022, 24);
+      O.vrt([[0, 0.02], [r * 0.5, 0.018], [r * 0.9, 0.014], [r, 0.012]], [x, y, z], os, 24);
+    });
+    // mrežica v odprtini: satje ali letve, za njo temno ozadje
+    if (p.res) {
+      const g = p.res, h = g.y1 - g.y0, nag = g.nag || 0;
+      O.nastavi({ mat: 'mat', cona: 'spredaj', del: g.del || null, col: TEM }); O.kv(g.x - 0.012, (g.y0 + g.y1) / 2, 0, 0.004, h, g.z * 2);
+      O.nastavi({ col: g.col || SIV });
+      if (g.tip === 'letve') for (let k = 0; k * 0.024 < h - 0.01; k++) { const yy = g.y0 + 0.012 + k * 0.024; O.kv(g.x + (yy - g.y0) * nag, yy, 0, 0.012, 0.006, g.z * 2, [0, 0, -0.5]); }
+      else { const q = 0.017, dz = q * 1.75, dy = q * 1.52; for (let ry = 0; g.y0 + q + ry * dy <= g.y1 - q * 0.6; ry++) for (let zz = -g.z + q + (ry % 2) * dz / 2; zz <= g.z - q * 0.8; zz += dz) { const yy = g.y0 + q + ry * dy, xx = g.x + (yy - g.y0) * nag; O.valj([xx - 0.006, yy, zz], [xx + 0.006, yy, zz], q, q, 6, true); } }
+    }
+    // tesnila vetrobrana in zadnjega stekla, kapni žleb nad vrati
+    O.nastavi({ mat: 'mat', cona: 'streha', del: null, col: GUMA });
+    for (const [xb, xt] of [p.ws, p.zs].filter(Boolean)) {
+      const rb = O.rez(xb), rt = O.rez(xt), wb = rb.wt * 0.86, wt = rt.wt * 0.84;
+      O.trak(O.crta(zz => O.vrh(xb, zz, 0.006), -wb, wb, 10), 0.018); O.trak(O.crta(zz => O.vrh(xt, zz, 0.006), -wt, wt, 10), 0.018);
+      for (const sd of [-1, 1]) O.trak(O.crta(t => O.bok(xb + (xt - xb) * t, rb.ybelt + (rt.yt - rb.ybelt) * t, sd, 0.008), 0, 1, 6), 0.016);
+    }
+    if (p.ws && p.zs) for (const sd of [-1, 1]) { O.nastavi({ col: p.zleb || GUMA }); O.trak(O.crta(x => O.bok(x, O.rez(x).yt - 0.012, sd, 0.01), p.zs[1] + 0.05, p.ws[1] - 0.03, 12), 0.012); }
+    // tritočkovni pasovi: od stebrička čez prsi do zaponke, medenični del, zaponka na sredinski strani
+    (p.sed || []).forEach(([x, y, z]) => {
+      const sd = z < 0 ? -1 : 1, zv = z + sd * 0.21, zn = z - sd * 0.2;
+      O.nastavi({ mat: 'mat', cona: 'streha', del: null, col: p.pas || [0.3, 0.32, 0.36] });
+      O.cev([[x - 0.34, y + 0.78, zv], [x - 0.18, y + 0.58, z + sd * 0.12], [x - 0.08, y + 0.3, z - sd * 0.06], [x - 0.06, y + 0.12, zn]], 0.01);
+      O.cev([[x - 0.2, y + 0.1, zv], [x - 0.1, y + 0.15, z], [x - 0.06, y + 0.12, zn]], 0.01);
+      O.nastavi({ mat: 'kovina', col: [0.78, 0.79, 0.82] }); O.kv(x - 0.06, y + 0.11, zn, 0.05, 0.03, 0.018); O.kv(x - 0.34, y + 0.78, zv, 0.03, 0.05, 0.012);
+      O.nastavi({ mat: 'mat', col: SIV }); O.valj([x - 0.08, y + 0.08, zn - sd * 0.01], [x - 0.12, y - 0.02, zn - sd * 0.02], 0.014, 0.014, 6);
+    });
+    // sredinska konzola: plošča, dva zračnika z letvicami, stikala, gumbi, rdeče stikalo za smernike
+    if (p.stik) {
+      const [x, y] = p.stik;
+      O.nastavi({ mat: 'mat', cona: 'streha', del: null, col: SIV }); O.kv(x, y - 0.08, 0, 0.03, 0.26, 0.2, [0, 0, -0.35]);
+      const na = (dy, dz, lx, ly, lz) => O.kv(x + 0.016 + (0.08 - dy) * 0.35, y - 0.08 + dy, dz, lx, ly, lz, [0, 0, -0.35]);
+      O.nastavi({ col: TEM }); for (const dz of [-0.055, 0.055]) { na(0.08, dz, 0.006, 0.055, 0.075); }
+      O.nastavi({ col: [0.5, 0.51, 0.54] }); for (const dz of [-0.055, 0.055]) for (const dy of [0.065, 0.08, 0.095]) na(dy, dz, 0.01, 0.004, 0.07);
+      for (let k = 0; k < 5; k++) na(0.025, -0.08 + k * 0.04, 0.012, 0.018, 0.026);
+      O.nastavi({ mat: 'kovina', col: [0.7, 0.71, 0.74] }); for (const dz of [-0.06, 0, 0.06]) { const dy = -0.04; O.valj([x + 0.016 + (0.08 - dy) * 0.35, y - 0.08 + dy, dz], [x + 0.035 + (0.08 - dy) * 0.35, y - 0.08 + dy, dz], 0.017, 0.015, 12); }
+      O.nastavi({ mat: 'luc', col: [0.9, 0.2, 0.15] }); na(0.12, 0, 0.012, 0.016, 0.028);
+    }
+    // notranje obloge vrat: naslon za roko, kljuka, stikalo stekla, mrežica zvočnika
+    if (p.vr) for (const sd of [-1, 1]) {
+      const [xf, xr, y] = p.vr, S = sd < 0 ? 'levo' : 'desno', xm = (xf + xr) / 2, zi = sd * (O.rez(xm).w - 0.06);
+      O.nastavi({ mat: 'mat', cona: S, del: 'vrata-' + S, col: SIV }); O.kv(xm, y, zi - sd * 0.03, (xf - xr) * 0.55, 0.03, 0.06); O.kv(xm, y + 0.12, zi, (xf - xr) * 0.8, 0.012, 0.012);
+      O.nastavi({ col: [0.48, 0.49, 0.52] }); O.kv(xm + 0.1, y + 0.018, zi - sd * 0.04, 0.05, 0.006, 0.025);
+      O.nastavi({ mat: 'kovina', col: [0.76, 0.77, 0.8] }); O.kv(xf - 0.12, y + 0.08, zi - sd * 0.008, 0.07, 0.016, 0.012);
+      O.nastavi({ mat: 'mat', col: TEM }); O.obroc([xf - 0.1, y - 0.16, zi - sd * 0.004], [0, 0, 1], 0.055, 0.006, 18);
+    }
+    // motorni prostor: požarna stena, servo in glavni valj, posode, varovalke, cevi hladilnika, kabelski snop
+    if (p.mp) {
+      const m = p.mp, ld = -1;   // volan levo (−z)
+      O.nastavi({ mat: 'mat', cona: 'spredaj', del: null, col: [0.42, 0.42, 0.44] }); O.kv(m.x0, m.y - 0.04, 0, 0.02, 0.2, m.w * 2);
+      O.nastavi({ mat: 'kovina', col: [0.5, 0.5, 0.53] }); O.valj([m.x0 + 0.01, m.y, ld * m.w * 0.62], [m.x0 + 0.09, m.y, ld * m.w * 0.62], 0.095, 0.095, 18);
+      O.valj([m.x0 + 0.09, m.y, ld * m.w * 0.62], [m.x0 + 0.2, m.y, ld * m.w * 0.62], 0.022, 0.02, 10);
+      O.nastavi({ mat: 'mat', col: [0.86, 0.84, 0.66] }); O.kv(m.x0 + 0.15, m.y + 0.04, ld * m.w * 0.62, 0.06, 0.04, 0.05);
+      O.nastavi({ col: [0.82, 0.83, 0.85] }); O.kv(m.x1 - 0.08, m.y, ld * m.w * 0.8, 0.12, 0.1, 0.1);   // posoda pralnika
+      O.nastavi({ col: SIV }); O.kv(m.x0 + 0.14, m.y + 0.02, -ld * m.w * 0.72, 0.16, 0.06, 0.1);
+      O.nastavi({ col: GUMA }); O.cev([[m.x1 - 0.02, m.y + 0.02, m.w * 0.35], [m.x1 - 0.12, m.y + 0.06, m.w * 0.3], [m.xm + 0.1, m.y + 0.03, m.w * 0.15]], 0.017);
+      O.cev([[m.x1 - 0.02, m.y - 0.15, -m.w * 0.35], [m.x1 - 0.15, m.y - 0.13, -m.w * 0.25], [m.xm + 0.08, m.y - 0.08, -m.w * 0.1]], 0.017);
+      O.nastavi({ col: [0.36, 0.36, 0.38] }); O.cev([[m.x0 + 0.03, m.y + 0.07, -m.w * 0.85], [m.x0 + 0.04, m.y + 0.08, 0], [m.x0 + 0.05, m.y + 0.07, m.w * 0.6], [m.x0 + 0.1, m.y + 0.04, -ld * m.w * 0.72]], 0.009);
+    }
+    // izpuh pod podom: cev, katalizator, srednji lonec, gumijasta obešala
+    (p.izp || []).forEach(([x, y, z]) => {
+      const t = [[x + 0.12, y, z], [x + 0.5, y - 0.03, z * 0.7], [x + 1.1, y - 0.06, z * 0.25], [x + 2.0, y - 0.07, 0], [x + 2.5, y - 0.04, 0]];
+      O.nastavi({ mat: 'kovina', cona: 'zadaj', del: null, col: JEK }); O.cev(t, 0.024, 24);
+      O.valj([x + 1.75, y - 0.07, 0.02], [x + 2.1, y - 0.07, 0.01], 0.065, 0.065, 14); O.valj([x + 1.1, y - 0.06, z * 0.25], [x + 1.4, y - 0.065, z * 0.15], 0.07, 0.07, 14);
+      O.nastavi({ mat: 'mat', col: GUMA }); for (const k of [1, 2]) O.valj([t[k][0], t[k][1] + 0.025, t[k][2]], [t[k][0], t[k][1] + 0.08, t[k][2]], 0.012, 0.012, 6);
+    });
+  }
   window.GarazaDetajl = window.GarazaDetajl || {};
   window.GarazaDetajl['osa'] = function (THREE, ctx) {
     const O = orodje(THREE, ctx), V = O.V, st = O.st;
