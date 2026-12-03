@@ -43,6 +43,9 @@ mere po razredu. `ord` 110 + #.
 ## Stanje
 
 - Narejena: 1–4 (IGUANA, KOATI, PEKARI, KVEZAL); 7 ARA (iz IGUANE, raztegnjena na 4,65 m; zunaj 1398, znotraj 1378 trikotnikov),
-  8 AKSOLOTL (iz IGUANE: zadek karavana, peta vrata, strešni nosilci, sivi odbijači, jeklena platišča s pokrovi; 1358 / 1378).
-- Ostanejo: 5 AGUTI (osnova `alpaka.js` ali `lama.js`), 6 LAMANTIN (osnove za kombi še ni), 9–12.
+  8 AKSOLOTL (iz IGUANE: zadek karavana, peta vrata, strešni nosilci, sivi odbijači, jeklena platišča s pokrovi; 1358 / 1378),
+  5 AGUTI (iz ALPAKE: vodoravna žarometa in široka maska, meglenki, mehka linija boka, raven pas, vodoravne zadnje luči s temnim
+  pasom, brez strešnega spojlerja; 1396 / 1376).
+- Ostanejo: 6 LAMANTIN (osnova: ŽIRAFA z veje `promet/regija-afr`, 1502 trikotnikov; prezrcaliti za desni promet: drsna vrata desno,
+  voznik levo), 9–12.
 - Brskalnik (Portobelo, `PROMET_SLIKE`): vozila regije naložena pred dirko (6), zadeto vozilo razbito, brez napak.
