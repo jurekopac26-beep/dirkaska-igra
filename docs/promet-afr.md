@@ -50,6 +50,7 @@ Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj).
 | NJALA | 1246/1356 | – | narejena (limuzina iz IMPALE: zadnje steklo, prtljažnik, brez strešnih letev, brisalca in spojlerja) |
 | ZEBRA | 1344/1074 | – | narejena (dostavni kombi iz ŽIRAFE: 4,7 m, medosje 2,55 m, streha 1,98 m, brez stranskih oken zadaj, pregrada in tovor) |
 | LEMUR | 1256/1390 | – | narejen (enoprostorec iz OKAPIJA: streha 1,72 m, krajši pokrov motorja, brez črnih oblog in strešnih letev, tri vrste sedežev) |
+| GALAGO | 1356/1394 | – | narejen (mikro hatchback iz IMPALE: 3,6 m, medosje 2,35 m, streha 1,52 m, kolesa 0,285 m s štirimi kraki, brez strešnih letev) |
 
 Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov v igri):
 
