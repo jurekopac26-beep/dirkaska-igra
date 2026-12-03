@@ -16,3 +16,26 @@ Države (`PROMET_SETS.kar`): Mexico, Panama, Costa Rica, El Salvador, Jamaica, S
 
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | iguana | IGUANA | majhna limuzina, 4 vrata (podkompaktni razred) | 4,45 m | srebrna | MX AMDA/INEGI 2024: najbolje prodajano vozilo; SV VMT 2024: avtomobili 42 % parka; PA INEC 2023: 11.452 novih osebnih |
+| 2 | koati | KOATI | kompaktni SUV (crossover) | 4,4 m | bela | MX 2024: SUV 40 % prodaje (AMDA, GTAI); PA INEC 2023: SUV 24.232 od 48.919 novih; CR 2024: najbolje prodajan |
+| 3 | pekari | PEKARI | delovni poltovornjak, enojna kabina, dolg keson | 5,2 m | bela | MX AMDA 2024: 2. najbolje prodajano; SV VMT 2024: pick-up 13,7 % parka; PA INEC 2023: 119.157 v parku |
+| 4 | kvezal | KVEZAL | dvokabinski poltovornjak 4x4 | 5,3 m | sivomodra | CR 2024: vodilni poltovornjaki dvokabinski; PA, SV: pick-up drugi za osebnimi in SUV |
+| 5 | aguti | AGUTI | majhen hatchback, 5 vrat | 4,0 m | rdeča | MX AMDA 2024: 3. najbolje prodajano (podkompaktni); CR: limuzine in hatchbacki ~15 % (El Financiero 2021) |
+| 6 | lamantin | LAMANTIN | visok kombi za 15 potnikov (mikrobus) | 5,4 m | bela | LC PAHO 2013: 2.523 avtobusov (kombiji, javni prevoz); SV VMT 2024: mikrobusi 1,1 % |
+| 7 | ara | ARA | kompaktna limuzina | 4,65 m | bež | JM: rabljeni japonski uvoz (ponudba izvoznikov rabljenih vozil); MX AMDA: kompaktne limuzine med prvimi 10 |
+| 8 | aksolotl | AKSOLOTL | majhen karavan ali dostavni karavan | 4,3 m | bela | JM: rabljeni japonski uvoz, karavani za dostavo (ponudba izvoznikov rabljenih vozil) |
+| 9 | mravljincar | MRAVLJINČAR | škatlast enoprostorec, 7 sedežev | 4,7 m | srebrna | JM: rabljeni japonski uvoz (ponudba izvoznikov rabljenih vozil); LC: zasebni taksiji |
+| 10 | tinamu | TINAMU | srednji SUV s 3 vrstami sedežev | 4,8 m | kovinsko modra | MX AMDA: »usos múltiples« 40,6 %; PA INEC 2023: SUV polovica novih |
+| 11 | manakin | MANAKIN | mikro mestni avto | 3,6 m | rumena | MX: mestni razred med prvimi 10 (AMDA 2024) |
+| 12 | (prosto) | — | lahek tovornjak s stranicami (kesonom) | 5,5 m | modra | SV VMT 2024: lahki tovornjaki 3 %; MX AMDA: »camiones ligeros« 16,7 % skupaj s poltovornjaki |
+
+Viri (države):
+- **Mehika**: AMDA/INEGI (RAIAVL), prodaja 2024 po modelih (bestsellingcarsblog, focus2move); GTAI 2024 (SUV 40,2 %); park ~58 mio. (Statista 2023).
+- **Panama**: INEC, vozila registrirana prvič 2023 (Cuadro 18) in park 2023 (Cuadro 4): 913.362, od tega 119.157 poltovornjakov.
+- **Salvador**: VMT prek Observatorio (diario.elmundo.sv), park konec 2024: 1,87 mio.; avtomobili 42,4 %, pick-up 13,7 %, lahki tovornjaki 3,0 %, mikrobusi 1,1 %.
+- **Kostarika**: 72.857 novih 2024 (bestsellingcarsblog 2025/02); El Financiero 2021 (limuzine in hatchbacki 14,8 %).
+- **Jamajka**: pretežno rabljeni japonski uvoz: kompaktne limuzine, karavani, škatlasti enoprostorci (ponudba japonskih izvoznikov rabljenih vozil).
+- **Sveta Lucija**: 95.518 vozil (St Lucia Times, junij 2024); PAHO 2013: 52.832 avtov in lahkih vozil, 2.523 avtobusov (kombiji).
+
+Vrstni red: po deležu v parku in prodaji vseh šestih držav skupaj (Mehika prevladuje po številu). Ime 12 še prosto. Oblike so izmišljene,
+mere po razredu. `ord` 110 + #.
