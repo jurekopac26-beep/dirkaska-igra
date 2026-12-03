@@ -757,8 +757,8 @@
             prev = { row, f, allIn };
           }
         }
-        const sm = addM(gs, new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })); sm.material.userData.wet = true;   // (the side roads' murram wet as the run-up's)
-        if (sm) { sm.renderOrder = -1; sm.name = 'sideRoads'; }
+        const sm = addM(gs, new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
+        if (sm) { sm.renderOrder = -1; sm.name = 'sideRoads'; sm.material.userData.wet = true; }   // (the side roads' murram wet as the run-up's)
       }
     }
 
