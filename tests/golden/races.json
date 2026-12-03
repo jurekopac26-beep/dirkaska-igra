@@ -3848,5 +3848,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "92e9d0fbe20a324bdaadd8c3"
+ },
+ "maracas/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 213.5,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "325dbb38bd8f0062b7917d2b"
+ },
+ "maracas/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 251.65,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ad55c16c4248448f9d98b4b7"
+ },
+ "maracas/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 191.87,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "36fa019ada3849b83ac51063"
+ },
+ "maracas/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 194.02,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1c88e28ae0b9f1cc5e8210d4"
+ },
+ "maracas/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 208.54,
+  "spins": 0,
+  "walls": 4,
+  "rescues": 0,
+  "nan": false,
+  "digest": "44e593b7895a64ff0cadae1a"
  }
 }
