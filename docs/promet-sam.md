@@ -12,7 +12,37 @@ Države (`PROMET_SETS.sam`): USA, Canada.
 2. Vozila po vrsti pogostosti, podrobna kot KOLIBRI; najprej 4. Vsako: `js/promet/<id>.js` in vrstica pod oznako `promet sam` v `index.html`.
 3. Ime: žival te regije (slovensko, velike črke), ki je ni med avti ali v drugih vejah `promet/*`.
 
+## Viri (prodaja in registracije)
+
+- [Cox Automotive, napoved prodaje dec. 2025](https://www.coxautoinc.com/insights/cox-automotive-forecast-dec-2025-u-s-auto-sales-forecast/)
+  (ZDA, 16,3 mio. vozil v 2025; deleži razredov: srednji SUV 16,8 %, kompaktni SUV 16,2 %; mesečne količine kompaktnih in srednjih limuzin).
+- [Kelley Blue Book, 13. 1. 2026](https://mediaroom.kbb.com/2026-01-13-Kelley-Blue-Book-Report-As-America-Spends-a-Record-15-Billion-on-Full-Size-Pickup-Trucks-in-December,-New-Vehicle-Prices-Hit-New-High)
+  (veliki poltovornjaki: več kot 233 tisoč v decembru, največ v petih letih).
+- [Canadian Auto Dealer, »SUVs still own 2025« (podatki DesRosiers)](https://canadianautodealer.ca/2026/01/suvs-still-own-2025/)
+  (Kanada: kompaktni SUV več kot 553 tisoč, veliki poltovornjaki 314 tisoč; rast majhnih kombijev in srednjih poltovornjakov).
+- [Statistics Canada, prodaja novih vozil, dec. 2025](https://www.statcan.gc.ca/o1/en/app/9018-new-motor-vehicle-sales-december-2025)
+  (»trucks« 88,0 % prodaje 2025: SUV, poltovornjaki, enoprostorci, kombiji; osebnih avtov 234 tisoč).
+- V prometu (vozni park) je več starejših limuzin, kot kaže prodaja: zato limuzini na 4. in 5. mestu.
+
+## Seznam (po pogostosti v prometu, po obliki; brez znamk in modelov)
+
+| # | vrsta | dolžina | vir (razred) |
+|---|---|---|---|
+| 1 | velik poltovornjak, dvojna kabina, 4 vrata, visok pokrov motorja | 5,9 m | KBB, DesRosiers (veliki poltovornjaki) |
+| 2 | kompaktni crossover SUV, 5 vrat | 4,6 m | Cox, DesRosiers (kompaktni SUV, prvi razred v obeh državah) |
+| 3 | srednji SUV s tremi vrstami sedežev | 5,0 m | Cox (srednji SUV) |
+| 4 | kompaktna limuzina, 4 vrata | 4,65 m | Cox (kompaktne limuzine) |
+| 5 | srednja limuzina, 4 vrata | 4,9 m | Cox (srednje limuzine) |
+| 6 | majhen crossover, 5 vrat | 4,35 m | Cox (majhni SUV) |
+| 7 | srednji poltovornjak, dvojna kabina | 5,4 m | DesRosiers (majhni poltovornjaki) |
+| 8 | velik SUV na okvirju, tri vrste | 5,4–5,7 m | Cox (veliki SUV) |
+| 9 | enoprostorec z drsnimi vrati | 5,15 m | StatCan (»trucks«: enoprostorci) |
+| 10 | velik dostavni kombi z visoko streho | 6,0 m | DesRosiers (kombiji), StatCan |
+| 11 | srednji crossover z dvema vrstama sedežev | 4,85 m | Cox (srednji SUV) |
+| 12 | velik poltovornjak z enojno kabino (delovni) | 5,6 m | KBB (veliki poltovornjaki, flota) |
+
 ## Vozila
 
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | kojot | KOJOT | velik dvokabinski poltovornjak (vzor gvanako, višji nos, velika maska, V8) | 5,9 m | bela, srebrna, rdeča, modra, bež | Seznam 1 (KBB, DesRosiers) |
