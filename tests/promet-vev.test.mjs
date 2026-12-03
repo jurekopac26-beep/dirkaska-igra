@@ -1,5 +1,5 @@
 // Promet VEV (docs/promet-vev.md): the traffic-only vehicles of Central and Eastern Europe's tracks (js/promet/*.js, traffic: 'vev') on
-// Krásna Hôrka (Slovakia): only theirs on the road, drawn (near or far), none of the old traffic cars; one hit, a full view of its Car (a
+// Krásna Hôrka (Slovakia): loaded only for a track of the region (index.html <template>), only theirs on the road, drawn (near or far), none of the old traffic cars; one hit, a full view of its Car (a
 // wreck with a wheel off) in place of its instance; no errors. Run by hand: node tests/promet-vev.test.mjs.
 // Pictures: PROMET_SLIKE=dir saves the chase view before and after the hit, and each VEV vehicle's showroom views (34f, 34r, side).
 import fs from 'node:fs';
@@ -13,9 +13,10 @@ const shots = process.env.PROMET_SLIKE || '';
 const png = (f, u) => fs.writeFileSync(path.join(shots, f), Buffer.from(u.split(',')[1], 'base64'));
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
-  const vev = await page.evaluate(() => Core.PROMET.filter(m => m.traffic === 'vev').map(m => m.id));
-  T.check('the region has its vehicles', vev.length > 0, vev.join(' '));
+  const pre = await page.evaluate(() => Core.PROMET.filter(m => m.traffic === 'vev').length);
   await startTrack(page, 'krasnahorka', 'traffic');
+  const vev = await page.evaluate(() => Core.PROMET.filter(m => m.traffic === 'vev').map(m => m.id));
+  T.check('the region\'s vehicles load only for its track (none before, all after)', pre === 0 && vev.length > 0, pre + ' -> ' + vev.join(' '));
   await simulate(page, 2);
   for (let k = 0; k < 40 && !(await page.evaluate(() => { const g = window.__game, P = g.race.player; return g.race.tf.veh.some(v => v.pm && !v.off && Math.hypot(v.x - P.x, v.z - P.z) < 60); })); k++) await simulate(page, 1);
   const st = () => page.evaluate(() => { const g = window.__game, tf = g.race.tf, pm = new Set(tf.pm), I = Render.roadInfo().pm;
