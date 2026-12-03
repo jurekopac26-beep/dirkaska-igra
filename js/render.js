@@ -4884,8 +4884,19 @@ const Render = (function () {
   // (pcDum: stand-ins for the meshes a race builds only once they show, the marbles and the rubbered-in line (mbLn, rbLn, ~7 s after
   // the green light): their programs compiled now, the stand-ins in the scene only for the compile; their materials kept, not disposed,
   // so the programs stay in the cache)
-  let pcDum = null;
-  function precompile(tex) {
+  // (night: an endurance race, from the afternoon into the night (game.js newRace): the night rehearsed once, now, behind the loading screen,
+  // and back to the day before anything is drawn: the floodlights', the pits' lights', the headlight beams', the lit windows' and the glow's
+  // (bloomPass) programs compiled now, not in the one frame of the race they come on in (setTodK, 64-133 ms on a phone); the beams stay
+  // built (hidden by day), the pits' material kept (pcNight: its program in the cache; the floodlights' materials are never disposed))
+  let pcDum = null, pcNight = null;
+  function nightRehearsal() {
+    const k0 = todK; setTodK(1);
+    return () => { const keep = [];   // (after the compile)
+      if (pitL) { const m = pitL.mesh.material; keep.push(m); pitL.mesh.material = m.clone(); }   // (pitLights disposes the clone, not the compiled one)
+      setTodK(k0); return keep; };
+  }
+  function precompile(tex, night) {
+    const back = night && scene && world ? nightRehearsal() : null;
     if (tex && scene) {
       if (!pcDum) {
         if (!mbTex) mbTex = Tex.marbles();
@@ -4901,6 +4912,8 @@ const Render = (function () {
     }
     try { renderer.compile(scene, camera); } catch (_) { }
     if (pcDum) for (const o of pcDum) scene.remove(o);
+    if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
+    if (back) { const keep = back(); if (pcNight) for (const m of pcNight) m.dispose(); pcNight = keep; }   // (the old ones let go once the new ones hold the programs)
     if (!tex || !renderer.initTexture) return;
     const seen = new Set(), up = (t) => { if (t && t.isTexture && !t.isCubeTexture && !t.isDataTexture3D && !t.isDataTexture2DArray && t.image && !seen.has(t)) { seen.add(t); try { renderer.initTexture(t); } catch (_) { } } };
     up(mbTex); up(rbTex);
