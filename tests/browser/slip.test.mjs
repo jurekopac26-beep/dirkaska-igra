@@ -30,7 +30,7 @@ try {
     JSON.stringify({ slip: s.slip, tag: s.tag, inWake, of: s.out.length, pos: s.pos + '/' + s.cars, rescued: s.rescued }));
   await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); });
   await startTrack(page, 'pikes', 'tt');
-  const tt = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(3, true); g.resume(); return { slip: !!g.race.slip, tow: 'tow' in g.race.player }; });
+  const tt = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(3, true); g.resume(); return { slip: !!g.race.slip, tow: g.race.player.tow !== undefined }; });
   T.check('a time trial (Pikes Peak): no slipstream', !tt.slip && !tt.tow, JSON.stringify(tt));
   // Nastavitve: Zavetrje off: a race with rivals without the slipstream, no car with a tow (race.slip null), the choice kept
   // (the default, the user's of 20. 11. 2026: off; the race above with Močno, the strength of before)
@@ -38,7 +38,7 @@ try {
   await page.evaluate(() => { const g = window.__game; g.onAction('to-title'); g.onAction('to-settings'); document.querySelector('[data-set="tow"] button[data-v="0"]').click(); g.onAction('settings-done'); });
   await startTrack(page, 'rbring');
   const off = await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(3, true); g.resume(); const R = g.race;
-    return { slip: R.slip, cars: R.cars.length, tow: R.cars.filter(c => 'tow' in c).length, stored: JSON.parse(localStorage.getItem('tdgp-settings')).tow }; });
+    return { slip: R.slip, cars: R.cars.length, tow: R.cars.filter(c => c.tow !== undefined).length, stored: JSON.parse(localStorage.getItem('tdgp-settings')).tow }; });
   T.check('Nastavitve: Zavetrje Izklop/Šibko/Srednje/Močno; off: a race with rivals without it (race.slip null, no car with a tow), the choice kept',
     def.lv === 'Izklop/Šibko/Srednje/Močno' && def.k === 1 && off.slip === null && off.cars > 1 && off.tow === 0 && off.stored === 0, JSON.stringify(Object.assign({ def }, off)));
   T.check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
