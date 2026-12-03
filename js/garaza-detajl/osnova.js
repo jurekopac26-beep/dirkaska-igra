@@ -14,7 +14,7 @@
   // način prikaza (izbira Mateja, slike v PR): 'udrtine' samo udrtine in praske; 'deli' še manjkajoči deli in kolesa; 'steklo' še razpokano steklo in luči
   const NACINI = ['udrtine', 'deli', 'steklo'];
   let nacin = 'deli';
-  try { const q = /[?&]skoda=([a-z]+)/.exec(location.search); if (q && NACINI.indexOf(q[1]) >= 0) nacin = q[1]; } catch (_) {}
+  try { const q = /[?&]skoda=([a-z]+)/.exec(location.search), n = q && ({ a: 'udrtine', b: 'deli', c: 'steklo' }[q[1]] || q[1]); if (n && NACINI.indexOf(n) >= 0) nacin = n; } catch (_) {}
 
   /* ---------- nalagalnik ---------- */
   const cakajo = {};
@@ -132,7 +132,7 @@
     const geo = v.body && v.body.geometry;
     if (geo && geo.attributes.position && (s || geo.userData.gdP)) { udri(THREE, geo, c, K, null, null);
       const R = geo.userData.ranges || {};
-      for (const ime of lost) { if (LUC[ime] || /^steklo-/.test(ime)) continue; stisni(geo, R[DEL[ime] || ime]); }
+      for (const ime of lost) { if (LUC[ime] || /^steklo-/.test(ime)) continue; stisni(geo, R[DEL[ime] || ime]); if (ime === 'spojler') stisni(geo, R.spoiler); }
       if (stek) for (const ime of lost) if (LUC[ime]) stisni(geo, R[LUC[ime][1]]); }
     for (let k = 0; k < cv.wheels.length; k++) { const o = cv.wheels[k].obj; if (!o) continue; if (kol[k]) { if (o.visible) { o.visible = false; gd.skrita[k] = true; } } else if (gd.skrita[k]) { o.visible = true; gd.skrita[k] = false; } }
     if (s && v.scrU) v.scrU.value = Math.max(v.scrU.value, s.praske || 0);
@@ -156,7 +156,7 @@
     uporabi(THREE, cv);
     nalozi(cv.M.id, (fn) => {
       const gd = cv.gd; if (!fn || !gd || !gd.ziv) return; let G = null;
-      try { G = fn(THREE, { car: cv.M, skoda: cv.spec.skoda || null, kakovost: o.kakovost || 'visoka', deli: cv.spec.deli || null }); } catch (e) { if (window.console) console.warn('garaza-detajl ' + cv.M.id + ': ' + e.message); return; }
+      try { G = fn(THREE, { car: definicija(cv.M.id) || cv.M, skoda: cv.spec.skoda || null, kakovost: o.kakovost || 'visoka', deli: cv.spec.deli || null }); } catch (e) { if (window.console) console.warn('garaza-detajl ' + cv.M.id + ': ' + e.message); return; }
       if (!G || !G.isObject3D) return;
       const W = new THREE.Group(); W.userData.mats = G.userData.mats; G.userData.mats = null;
       for (const ch of G.children.slice()) if (/^kolo-\d$/.test(ch.userData.del || '')) W.add(ch);
@@ -168,6 +168,8 @@
       uporabi(THREE, cv); if (o.koNalozeno) o.koNalozeno(cv);
     });
   }
+  // definicija avta iz js/cars/<id>.js (phys: a, b, rw, wid …), kot jo pozna jedro
+  function definicija(id) { const L = typeof Core !== 'undefined' && Core.MODELS || []; for (let i = 0; i < L.length; i++) if (L[i] && L[i].id === id) return L[i]; return null; }
   function stej(L) { let klici = 0, oglisca = 0; for (const R of L) R.traverse(x => { if (x.isMesh || x.isLine) { klici++; oglisca += x.geometry.attributes.position.count; } }); return { klici, oglisca }; }
   function odstrani(cv) {
     const gd = cv && cv.gd; if (!gd) return; gd.ziv = false;

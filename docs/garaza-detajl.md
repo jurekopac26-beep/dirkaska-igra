@@ -14,7 +14,7 @@ window.GarazaDetajl = window.GarazaDetajl || {};
 GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 ```
 - `ctx = { car, skoda, kakovost }`: `car` definicija avta, `skoda` posnetek škode ali `null`, `kakovost` `'visoka'` ali `'nizka'`.
-- Vrnjeni objekt je v koordinatah avta: **x naprej, y gor, levo je −z**, tla y = 0. Mere beri iz `ctx.car` (medosje, kolotek, polmer koles), ne ugibaj.
+- Vrnjeni objekt je v koordinatah avta: **x naprej, y gor, levo je −z**, tla y = 0. Mere beri iz `ctx.car` (definicija, kot jo pozna jedro: `a`, `b` osi od težišča, `rw` polmer kolesa, `wid` širina, `len` dolžina), ne ugibaj.
 - Vsebina: notranjost (sedeži, volan, armatura), motor ali prtljažnik, zavorni diski in čeljusti, platišča, luči, izpuh, reže med ploščami. **Brez logotipov, napisov in znamk.** Vse po virih (`docs/realizem.md`).
 - Barve: nobene črne ali zelo temne; gume in notranjost temno sive.
 - Cilj na avto: do ~60 dodatnih klicev risanja, do ~150 tisoč oglišč. Kose z istim materialom združi: `GarazaOsnova.gradnik(THREE)`.
@@ -45,3 +45,14 @@ return B.konec();   // ena mreža na (material, cona, del)
 
 ## Preizkus
 `node tests/browser/garaza-detajl.test.mjs` (tudi: vsak id v seznamu ima datoteko in obratno; meje klicev in oglišč). Ogled škode brez dirke: `garaza.html?skoda=a|b|c` izbere način prikaza.
+
+## Možnosti prikaza škode (čaka Matejev »ok«)
+
+Slika zdaj in potem: `docs/slike/garaza-detajl/moznosti-skode.webp`. Način: `GarazaOsnova.nacin` ali `?skoda=a|b|c`.
+
+- **A** `udrtine`: samo udrtine in praske po conah.
+- **B** `deli` (zdaj privzeto): A + skriti izgubljeni deli in odtrgana kolesa; skozi odprtine se vidi podrobni model.
+- **C** `steklo`: B + razpoke na steklih.
+
+Znano: steklo osnovnega modela je ena mreža, zato se izgubljeno steklo v B ne skrije (v C dobi razpoke). Gumb »Popravi« pokliče obstoječi servis karoserije (cena po stanju karoserije).
+
