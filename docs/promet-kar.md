@@ -39,3 +39,10 @@ Viri (države):
 
 Vrstni red: po deležu v parku in prodaji vseh šestih držav skupaj (Mehika prevladuje po številu). Ime 12 še prosto. Oblike so izmišljene,
 mere po razredu. `ord` 110 + #.
+
+## Stanje
+
+- Narejena: 1–4 (IGUANA, KOATI, PEKARI, KVEZAL); 7 ARA (iz IGUANE, raztegnjena na 4,65 m; zunaj 1398, znotraj 1378 trikotnikov),
+  8 AKSOLOTL (iz IGUANE: zadek karavana, peta vrata, strešni nosilci, sivi odbijači, jeklena platišča s pokrovi; 1358 / 1378).
+- Ostanejo: 5 AGUTI (osnova `alpaka.js` ali `lama.js`), 6 LAMANTIN (osnove za kombi še ni), 9–12.
+- Brskalnik (Portobelo, `PROMET_SLIKE`): vozila regije naložena pred dirko (6), zadeto vozilo razbito, brez napak.
