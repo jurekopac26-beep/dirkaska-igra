@@ -107,8 +107,6 @@
   let menuOn = !!window.Menu && location.protocol !== 'file:' && !/[?&]menu=old\b/.test(location.search) && (() => { try { return localStorage.getItem('tdgp-menu') !== 'old'; } catch (_) { return true; } })();
   // once, on the menu (the players' one): a hidden track kept as the game's (most often Jezero, the built-in first choice until 9. 11. 2026) becomes
   // the first real track, so the title's scene and its Single race show a real one; a track chosen later behind NEUPORABNO stays the choice
-  // a saved track no longer in the game (a frozen one is as if deleted, O-28-56: Suzuka, say; Jezero and Toskana stay) becomes the first real one
-  if (!Core.TRACKS.some(d => d.id === S.track)) { S.track = firstTrackId(); try { localStorage.setItem('tdgp-settings', JSON.stringify(S)); } catch (_) { } }
   try { if (menuOn && !localStorage.getItem('tdgp-nu1')) { if (nuTrack(Core.TRACKS.find(d => d.id === S.track))) { S.track = firstTrackId(); localStorage.setItem('tdgp-settings', JSON.stringify(S)); } localStorage.setItem('tdgp-nu1', '1'); } } catch (_) { }
   if (!['off', 'auto', 'on'].includes(S.saver)) S.saver = 'off';
   S.amb = [0, 0.5, 1, 2].includes(+S.amb) ? +S.amb : 1;   // (Zvoki okolja, × their loudness: 0 Izklop, 0.5 Tiho, 1 Normalno (the default), 2 Glasno; js/sfx-okolje.js)

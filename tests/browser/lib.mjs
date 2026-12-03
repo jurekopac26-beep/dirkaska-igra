@@ -86,7 +86,7 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // after a race too: it would play before the results)
   // (carDet normal: the cars as a phone draws them, whatever the test browser's pointer: Nastavitve · Detajli avtov picks Visoki on a computer;
   // damage Vklop and the old timing tower under the map, as the tests were written for: the game's defaults are Samo videz and the tower at the top;
-  // the track Tuzla in its place: the tests were written for Jezero, frozen since 28. 11. 2026 and so out of the game (O-28-56))
+  // the track Tuzla in its place: the tests were written for Jezero, frozen, and the tests leave the frozen tracks out (O-28-56))
   const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'tuzla' }, settings));
   // (tdgp-noadapt: software WebGL is slow, so without it the game would lower the resolution and switch shadows off by itself; tdgp-tips:
   // the hints of the first pit stops all seen, so a test's stop shows only the stop's own toast, as on a phone that has stopped before;
@@ -131,7 +131,7 @@ export async function trackIds(page, all = false) {
   const ids = await page.evaluate(async (all) => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
     g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(350);
-    const test = new Set(Core.TRACKS.filter(d => d.test).map(d => d.id));
+    const test = new Set(Core.TRACKS.filter(d => d.test || d.pending).map(d => d.id));
     return [...new Set([...document.querySelectorAll('[data-track]')].map(e => e.dataset.track))].filter(id => all || !test.has(id));
   }, all);
   return all ? ids : izbrane(ids);

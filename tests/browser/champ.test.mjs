@@ -3,8 +3,8 @@
 // round on the next track; the championship kept over a reload of the page (the title button shows the round); a round left
 // before the finish does not count, a restart drives the same round again; giving it up takes a second tap; the last round of a
 // series ends it: the final standings and the record of the series. A championship has 19 rivals (20 cars) in every round; one kept
-// before there were 19 (no field size saved) goes on with its 12. The frozen tracks (test, pending) are as if deleted (O-28-56): their
-// cups are gone (no CUPS behind NEUPORABNO); Prvenstvo shows Legende and Veliko prvenstvo, real tracks only.
+// before there were 19 (no field size saved) goes on with its 12. The cups of the frozen tracks (test, pending: Domači pokal, Kratke
+// proge) stay behind NEUPORABNO as on main, but the tests leave them out (O-28-56, decision C on #1275); Prvenstvo shows Legende and Veliko prvenstvo.
 //   node tests/browser/champ.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -41,7 +41,7 @@ try {
   const pick = await cards();
   T.check('Prvenstvo: the series to choose from (the first one chosen: Legende, then Veliko prvenstvo), no hidden track in a series; no "Opusti" before one starts', pick.screen === 'champ' && pick.cards.join() === 'legende*,veliko' &&
     !pick.hid.length && pick.go === 'Začni prvenstvo' && pick.quit, JSON.stringify(pick));
-  // (behind NEUPORABNO no cup: the frozen tracks' cups are gone, O-28-56; menu.js shows no CUPS button without one)
+  // (the cups behind NEUPORABNO, of the frozen tracks: in the game as on main, left out of the tests, O-28-56, decision C on #1275)
 
   // 2. "Legende": round 1 on its first track, driven to the finish; the points on the results
   await page.evaluate(() => document.querySelector('[data-champ="legende"]').click());
