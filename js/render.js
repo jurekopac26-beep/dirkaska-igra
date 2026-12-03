@@ -3737,6 +3737,13 @@ const Render = (function () {
   // (wider, a thin pole's shadow would fall between them and break into stripes); three.js r128's PCFSoft, as before on Visoka, keeps its
   // own narrow spread whatever the radius (and takes more samples). Pikes Peak's own (pkLight) back to these when it is left
   const SOFT_SHADOW = { high: 2, normal: 1.6 };
+  // »Sence na računalniku« (a trial, off unless asked for: ?sence=1|2|3 in the address or localStorage tdgp-sence; only VISOKA and no phone,
+  // the pointer not coarse; the phone's own: #1397). 1: a 4096 shadow map over the same 160 m box (texels of 4 cm for 8), 2: the 2048 map
+  // only round the ground the camera sees (fitShadow, as NIZKA has it), 3: both. No draw call more; the Pikes light keeps its own softer map
+  const SH_PC = (() => { try { const v = +(new URLSearchParams(location.search).get('sence') || localStorage.getItem('tdgp-sence') || 0); return v >= 1 && v <= 3 && !(window.matchMedia && matchMedia('(pointer: coarse)').matches) ? v : 0; } catch (e) { return 0; } })();
+  const shPc = () => (SH_PC && settings.quality === 'high' ? SH_PC : 0);
+  const shMs = () => (settings.quality !== 'high' ? 1024 : (shPc() & 1) && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048);
+  const shRad = () => (settings.quality !== 'high' ? SOFT_SHADOW.normal : shMs() === 4096 ? 3 : SOFT_SHADOW.high);   // (4096: 3 texels of 4 cm, a crisper edge than 2 of 8 cm and no steps)
   function applySettings(s) {
     settings = Object.assign(settings, s);
     { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
@@ -3744,8 +3751,8 @@ const Render = (function () {
     basePR = settings.quality === 'retro' ? 0.5 : settings.quality === 'normal' ? 1 : Math.min(dpr, 2);
     renderer.domElement.style.imageRendering = settings.quality === 'retro' ? 'pixelated' : 'auto';
     renderer.shadowMap.enabled = !!settings.shadows;
-    renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.radius = settings.quality === 'high' ? SOFT_SHADOW.high : SOFT_SHADOW.normal;   // (softer shadows: SOFT_SHADOW)
-    const ms = settings.quality === 'high' ? 2048 : 1024;
+    renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.radius = shRad();   // (softer shadows: SOFT_SHADOW)
+    const ms = shMs();
     if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     if (!settings.shadows && sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }   // shadows off: free the shadow map
     // every material is rebuilt, so shadow receiving goes in or out of its shader (three.js r128 has no getter for needsUpdate:
@@ -4147,8 +4154,8 @@ const Render = (function () {
     const on = themeId === 'pikes' && !!curTrack && !!world && !!curTrack.hy, S = sun.shadow;
     if (on !== pkL.on) { pkL.on = on; pkL.b = null;
       if (on) { S.bias = -0.0005; S.normalBias = 0.045; S.radius = settings.quality === 'high' ? 2 : 2.5; }
-      else { S.bias = -0.0006; S.normalBias = 0.03; S.radius = settings.quality === 'high' ? SOFT_SHADOW.high : SOFT_SHADOW.normal; if (post) post.mat.uniforms.uCon.value = 1.04; pkRays(0); pkFlare(0); } }
-    const ms = on ? (settings.quality === 'high' ? 1536 : 1024) : settings.quality === 'high' ? 2048 : 1024;   // (high: a softer PCF-soft edge, ~0.12 m texels)
+      else { S.bias = -0.0006; S.normalBias = 0.03; S.radius = shRad(); if (post) post.mat.uniforms.uCon.value = 1.04; pkRays(0); pkFlare(0); } }
+    const ms = on ? (settings.quality === 'high' ? 1536 : 1024) : shMs();   // (high: a softer PCF-soft edge, ~0.12 m texels)
     if (S.mapSize.x !== ms) { S.mapSize.set(ms, ms); if (S.map) { S.map.dispose(); S.map = null; } }
     if (!on) return;
     const T = curTrack, U = post && post.mat.uniforms, W = pkL.w, dt = clamp(time - pkL.t, 0, 0.25); pkL.t = time;
@@ -10292,7 +10299,7 @@ const Render = (function () {
     const thm = THEMES[themeId], sd = thm && thm.sunDist ? thm.sunDist / Math.hypot(sunOff[0], sunOff[1], sunOff[2]) : 1;   // (theme.sunDist: a low sun placed further up its ray, so the long shadows of casters far up-sun reach the view)
     sun.position.set(cx + sunOff[0] * sd, baseY + sunOff[1] * sd, cz + sunOff[2] * sd);
     sun.target.updateMatrixWorld();
-    fitShadow(tierNow === 0 && !shot && lastMode === 'chase', px, py, pz, tx, ty, tz, vd ? 80 : 160);   // (the camera before the start: a smaller box round what it looks at)
+    fitShadow((tierNow === 0 || shPc() >= 2) && !shot && lastMode === 'chase', px, py, pz, tx, ty, tz, vd ? 80 : 160);   // (the camera before the start: a smaller box round what it looks at)
   }
   // NIZKA (the phone budget), behind the car: the sun's shadow box only round the ground the camera sees (the view's corners and the middles
   // of its top and bottom edges on the road's plane, at most 80 m past the point it looks at, 12 m more round them for the slopes), in steps
