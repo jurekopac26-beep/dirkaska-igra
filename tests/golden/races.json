@@ -3848,5 +3848,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "92e9d0fbe20a324bdaadd8c3"
+ },
+ "galicica/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 183.78,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0cbfe3afeeb8c79f7d98e3cd"
+ },
+ "galicica/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 215.9,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3398eaabd59992979f7b9edb"
+ },
+ "galicica/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 158.73,
+  "spins": 2,
+  "walls": 11,
+  "rescues": 0,
+  "nan": false,
+  "digest": "77f4f1c8b66b751749bfdbad"
+ },
+ "galicica/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 161.37,
+  "spins": 0,
+  "walls": 5,
+  "rescues": 0,
+  "nan": false,
+  "digest": "8dc864dd5aac716baa4f7e45"
+ },
+ "galicica/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 181.75,
+  "spins": 0,
+  "walls": 5,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3989108a94c1dacdb79a1450"
  }
 }

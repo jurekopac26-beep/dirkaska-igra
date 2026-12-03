@@ -95,6 +95,44 @@
       // a few spectators at the rock bridge (the bottom of the gorge)
       fans: (c) => { const q = c.names.find(n => n.n.startsWith('Hudičev')); if (q) c.run(c.sStart + q.d - 25, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.3, clump: 0.9, label: 'KR bridge' }); },
     },
+    // Galičica (North Macedonia): the national park's ridge between Lake Ohrid and Lake Prespa: dense beech forest on the Ohrid side lower
+    // down, then the open limestone meadows of short grass with juniper shrubs and the pale grey karst rock in outcrops; both lakes far below
+    // (far; def.far.lake); the narrow asphalt with a dashed white centre line, low concrete parapets on the drops (red and white blocks round
+    // the hairpins); the boards in Macedonian and English (only places and plain words); a few spectators at the viewpoint Baba
+    galicica: {
+      seed: 8317, dust: [0.66, 0.63, 0.56],
+      pal: { grass: [0.5, 0.56, 0.32], dry: [0.62, 0.62, 0.42], soil: [0.5, 0.44, 0.36], shrub: [0.24, 0.34, 0.2], tree: [0.22, 0.36, 0.17],
+        field: [0.52, 0.58, 0.32], field2: [0.64, 0.62, 0.42], wall: [0.66, 0.65, 0.62], built: [0.64, 0.62, 0.58], bare: [0.7, 0.69, 0.66],
+        rock: [0.72, 0.71, 0.68], rock2: [0.6, 0.59, 0.56], path: [0.66, 0.62, 0.54], verge: [0.58, 0.58, 0.48], karst: 0.5,
+        patch: [0.66, 0.65, 0.6], patchK: 0.35, noise: 0.1 },   // (the pale limestone showing through the grass in patches)
+      far: (A, sl, q) => { const rk = Math.min(1, sstep(0.5, 0.95, sl) * 0.7), wood = sstep(0.12, 0.35, sl) * (1 - rk) * 0.6;
+        let c = [0.54 + q * 0.05, 0.57 + q * 0.04, 0.36 + q * 0.03]; c = [lerp(c[0], 0.22, wood), lerp(c[1], 0.34, wood), lerp(c[2], 0.18, wood)];
+        return [lerp(c[0], 0.68 + q * 0.04, rk), lerp(c[1], 0.67 + q * 0.04, rk), lerp(c[2], 0.63 + q * 0.03, rk)]; },
+      lines: { centre: [0.92, 0.91, 0.86], dash: [3, 6] },
+      para: { stone: [0.72, 0.71, 0.68], top: [0.85, 0.84, 0.81], hp: [0.8, 0.16, 0.13], back: [0.58, 0.57, 0.54], wall: [0.62, 0.61, 0.58], cope: [0.72, 0.71, 0.68] },
+      rocks: { main: [[0.72, 0.71, 0.68], [0.78, 0.77, 0.73], [0.66, 0.65, 0.62], [0.82, 0.8, 0.76]], alt: [[0.58, 0.57, 0.54], [0.64, 0.62, 0.58]], karst: 0.6, scree: 0.2, crag: 0.4 },
+      bank: { ratio: 0.8, batter: 0.2 },
+      kinds: ['broad', 'shrub', 'tuft'],
+      tint: { broad: [0.94, 1.06, 0.92] },   // (the beeches a fresh deep green)
+      mix: { 0: [0.08, [0.02, 0.35, 0.63]], 1: [0.5, [0.86, 0.12, 0.02]], 2: [0.3, [0.06, 0.8, 0.14]], 3: [0.04, [0.3, 0.5, 0.2]], 4: [0.02, [0, 0.6, 0.4]],
+        5: [0, [0, 1, 0]], 6: [0.04, [0, 0.3, 0.7]] },
+      house: { cols: [[0.86, 0.82, 0.74], [0.78, 0.74, 0.66], [0.9, 0.88, 0.84]], roof: [0.62, 0.32, 0.22], flat: [0.6, 0.58, 0.54], gable: 0.9, tall: 0.1 },
+      words: { start: 'СТАРТ · START', finish: 'ЦЕЛ · FINISH', fin: 'ГАЛИЧИЦА · GALIČICA', title: 'ГАЛИЧИЦА · GALIČICA', sub: 'ОХРИД — ПРЕСПА · R2332',
+        cp: ['#1d4fa0', '#f4c20d'], finBg: '#1d4fa0', ban: ['#d20000', '#f4c20d'] },
+      boards: [['ОХРИД\nOHRID', '#1d4f9a'], ['ТРПЕЈЦА\nTRPEJCA', '#1d4f9a'], ['КОРИТА\nKORITA', '#6b4a22'], ['БАБА\nBABA', '#6b4a22'],
+        ['ОПАСНИ КРИВИНИ\nDANGEROUS BENDS', '#f2f0ea'], ['НАМАЛИ БРЗИНА\nSLOW DOWN', '#f2f0ea'], ['ПРЕСПА\nPRESPA', '#1d4f9a'], ['R2332', '#1d4f9a']],
+      // the signs (krAtlas2's boards by number): Ohrid and Trpejca behind the start for the cars going back, the road's number after the start,
+      // the spring's board before it, the dangerous bends before the first hairpin, slow before the second, the viewpoint's before it, Prespa
+      // ahead past the finish
+      signs: (c) => { c.signAt(c.sStart - 60, -1, 0); c.signAt(c.sStart - 110, -1, 1); c.signAt(c.sStart + 40, 1, 7);
+        const k = c.names.find(n => n.n.startsWith('Izvir')); if (k) c.signAt(c.sStart + k.d - 90, 1, 2);
+        if (c.cv[0]) c.signAt(c.sStart + c.cv[0][0] - 110, 1, 4);
+        const h = c.names.find(n => n.n.startsWith('Serpentina 2')); if (h) c.signAt(c.sStart + h.d - 90, 1, 5);
+        const b = c.names.find(n => n.n.startsWith('Razgledišče')); if (b) c.signAt(c.sStart + b.d - 120, 1, 3);
+        c.signAt(c.sFin + 110, -c.sdP, 6); for (const v of c.views) c.signAt(v.i * c.ds - 45, v.sd || 1, 3); },
+      // a few spectators at the viewpoint Baba (the top)
+      fans: (c) => { const q = c.names.find(n => n.n.startsWith('Razgledišče')); if (q) c.run(c.sStart + q.d - 25, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.3, clump: 0.9, label: 'KR viewpoint' }); },
+    },
     // Wadi Mujib (Jordan): the canyon's bare slopes of pale limestone and marl in beds (pal.strata: bands of their colours by height; the
     // harder beds standing out of the scree as long low ledges along the contours: rocks.ledges), boulders, sparse grey-green shrubs and
     // tufts of dry grass, a few umbrella acacias; the dam's lake on the canyon's floor far below (far; def.far.lake); the asphalt with a dashed
@@ -1466,4 +1504,6 @@
   World.ext.atitlan = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.atitlan);
   World.keep('VR', 'tatev');
   World.ext.tatev = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.tatev);
+  World.keep('VR', 'galicica');
+  World.ext.galicica = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.galicica);
 })();
