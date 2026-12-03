@@ -16,3 +16,24 @@ Države (`PROMET_SETS.bv`): United Arab Emirates, Qatar, Bahrain, Turkey, Morocc
 
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | gazela | GAZELA | kompaktna limuzina, 4 vrata, ločen prtljažnik | 4,5 m | bela, srebrna | ODMD 2024 (TR: limuzine 25,4 % novih, več v starem parku), AIVAM 2024 (MA), Focus2move 2024 (DZ), Berylls 2025 (AE) |
+| 2 | karakal | KARAKAL | kompaktni SUV | 4,45 m | bela, svetlo siva | ODMD 2024 (TR: SUV 56,8 % novih), Berylls 2025 (AE, QA, BH) |
+| 3 | fenek | FENEK | mali hatchback, 5 vrat | 4,05 m | rdeča, bela | automobile.tn 2024 (TN: najbolj prodajan), AIVAM 2024 (MA), Focus2move 2024 (DZ) |
+| 4 | dromedar | DROMEDAR | visok kombi (lahki dostavnik), drsna vrata | 4,4 m | bela | TÜİK 2024 (TR: lahka tovorna vozila ~16 % parka), ODMD 2024 (258 tisoč lahkih gospodarskih), AIVAM 2024 |
+| 5 | — | IBIS | srednja limuzina, 4 vrata (taksi) | 4,9 m | bela, krem | Berylls 2025 (AE, QA, BH: limuzine z SUV 85 % registracij) |
+| 6 | — | ORIKS | velik terenski SUV na okvirju | 4,95 m | bela, peščena | Khaleej Times 2024 (AE: veliki SUV in poltovornjaki prevladujejo) |
+| 7 | — | VARAN | enokabinski poltovornjak | 5,3 m | bela | automobile.tn 2024 (TN), Khaleej Times 2024 (AE) |
+| 8 | — | GEKON | mikro hatchback | 3,6 m | rumena, svetlo modra | automobile.tn 2024 (TN: drugi najbolj prodajan) |
+| 9 | — | HIJENA | kombibus z visoko streho (dolmuš, prevoz delavcev) | 5,4 m | bela, rumena | TÜİK 2024 (TR: minibusi ~1,6 % parka) |
+| 10 | — | ADAKS | velik furgon | 5,9 m | bela | TÜİK 2024, ODMD 2024 |
+| 11 | — | FLAMINGO | lahki tovornjak s kabino nad motorjem in kesonom | 5,5 m | bela, svetlo modra | TÜİK 2024 (TR: tovornjaki ~3 %), Khaleej Times 2024 |
+| 12 | — | MUFLON | dvokabinski poltovornjak | 5,3 m | bela, srebrna | Khaleej Times 2024 (AE), automobile.tn 2024 (TN) |
+
+Vrstni red: ocena pogostosti v prometu (novi in stari park skupaj; Turčija ima največ vozil v regiji, zato šteje največ). Imena 5–12 so
+predlogi, preverjeni 3. 12. (niso v `js/cars/` ne na vejah `origin/promet/*`). Barve: bela je v vseh sedmih državah najpogostejša.
+
+Viri: ODMD, letno poročilo o prodaji 2024 (Turčija: 980 tisoč osebnih, 258 tisoč lahkih gospodarskih; SUV 56,8 %, limuzine 25,4 %);
+TÜİK, motorna vozila 2024 (Turčija, park po vrstah); AIVAM, prodaja 2024 (Maroko: 176.401 novih, 19.262 lahkih gospodarskih);
+automobile.tn, 20 najbolj prodajanih 2024 (Tunizija: 57.137 novih, mali in mikro hatchback na vrhu, enokabinski poltovornjak);
+Focus2move, Alžirija 2024 (+77,5 %, mali avti in limuzine iz domače montaže); Berylls by AlixPartners, Middle East Mobility 2025
+(ZAE: SUV in osebni 85 % registracij); Khaleej Times 2024 (ZAE: veliki SUV in poltovornjaki). Opis po obliki, brez znamk in modelov.
