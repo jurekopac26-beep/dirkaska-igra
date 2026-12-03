@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'iguana', name: 'IGUANA', cat: 'mali', ord: 111, traffic: 'kar',
-    colors: [0xc8ccd0, 0xd6d8da, 0xe6e4de, 0x9fb4c8],   // (srebrne, biserno bela, svetlo jeklena modra; nobene temne: core.js prometBad)
+    colors: [0xe8e8e4, 0xc8ccd0, 0x8e9298, 0x9fb4c8],   // (bela, srebrna, siva, svetlo jeklena modra (docs/promet-kar.md, barve 2025); nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Majhna limuzina s štirimi vrati v prometu Srednje Amerike in Karibov.',
     phys: { mass: 1100, a: 1.22, b: 1.38, kI: 1.05, kw: 80, redline: 6300, idle: 800, gears: [3.73, 2.05, 1.32, 0.97, 0.76], final: 4.06, rw: 0.3, cDrag: 0.31, len: 4.45, wid: 1.73, steerMax: 0.6,

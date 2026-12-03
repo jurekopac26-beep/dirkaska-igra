@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'tinamu', name: 'TINAMU', cat: 'mali', ord: 120, traffic: 'kar',
-    colors: [0x4f7fb8, 0xd0d4d8, 0xe6e4de, 0xb8483a],   // (kovinsko modra, srebrna, bela, opecnato rdeca; nobene temne: core.js prometBad)
+    colors: [0xe6e4de, 0x4f7fb8, 0x8e9298, 0xb8483a],   // (bela, kovinsko modra, siva, opečnato rdeča (docs/promet-kar.md, barve 2025); nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Srednji SUV s tremi vrstami sedežev v prometu Srednje Amerike in Karibov.',
     phys: { mass: 1620, a: 1.42, b: 1.44, kI: 1.15, kw: 120, redline: 6200, idle: 750, gears: [3.4, 1.9, 1.3, 1.0, 0.78], final: 4.1, rw: 0.35, cDrag: 0.37, len: 4.8, wid: 1.88, steerMax: 0.6,

@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'ara', name: 'ARA', cat: 'mali', ord: 117, traffic: 'kar',
-    colors: [0xd8c8a4, 0xcbb894, 0xe2d6bc, 0xbfc3c6],   // (bez, temnejsi pescen bez, kremna, srebrna; nobene temne: core.js prometBad)
+    colors: [0xeceae6, 0xd8c8a4, 0x8e9298, 0xbfc3c6],   // (bela, bež, siva, srebrna (docs/promet-kar.md, barve 2025); nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktna limuzina s štirimi vrati v prometu Srednje Amerike in Karibov.',
     phys: { mass: 1230, a: 1.25, b: 1.45, kI: 1.08, kw: 96, redline: 6200, idle: 800, gears: [3.73, 2.05, 1.32, 0.97, 0.76], final: 4.06, rw: 0.3, cDrag: 0.3, len: 4.65, wid: 1.78, steerMax: 0.6,

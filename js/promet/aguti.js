@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'aguti', name: 'AGUTI', cat: 'mali', ord: 115, traffic: 'kar',
-    colors: [0xd0342c, 0xc42a24, 0xe0483a, 0xb83a30],   // (rdece; nobene temne: core.js prometBad)
+    colors: [0xd0342c, 0xeceae6, 0x9a9ea4, 0xc42a24],   // (rdeča, bela, siva, temnejša rdeča (docs/promet-kar.md, barve 2025); nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Majhen petvratni hatchback v prometu Srednje Amerike in Karibov.',
     phys: { mass: 1050, a: 1.239, b: 1.3215, kI: 1.1, kw: 62, redline: 6500, idle: 850, gears: [3.73, 2.05, 1.32, 0.97, 0.78], final: 4.1, rw: 0.3, cDrag: 0.33, len: 4.0, wid: 1.73, steerMax: 0.62,

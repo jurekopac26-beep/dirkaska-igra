@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'manakin', name: 'MANAKIN', cat: 'mali', ord: 129, traffic: 'kar',
-    colors: [0xe8c21c, 0xf0d040, 0xe4e6e2, 0x6cb0d8],   // (rumena, svetlo rumena, bela, nebesno modra; nobene temne: core.js prometBad)
+    colors: [0xe4e6e2, 0xe8c21c, 0x8e9298, 0xc83a30],   // (bela, rumena, siva, rdeča (docs/promet-kar.md, barve 2025); nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Mikro mestni avto s petimi vrati v prometu Srednje Amerike in Karibov.',
     phys: { mass: 880, a: 1.115, b: 1.19, kI: 1.0, kw: 50, redline: 6300, idle: 850, gears: [3.55, 1.95, 1.3, 0.95, 0.76], final: 4.3, rw: 0.29, cDrag: 0.34, len: 3.6, wid: 1.6, steerMax: 0.62,

@@ -38,7 +38,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
       over: { doorL: { lx: 0.17, y: 1.05 }, doorR: { lx: 0.17, y: 1.05 }, mirrorL: { lx: 0.36, y: 1.25 }, mirrorR: { lx: 0.36, y: 1.25 } } },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1700, inner: 1400 }, budgetHi: { inner: 1750 },   // (a long bed and its rack: the shell over a car's 1400)
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },
       body: { len: 5.2, wid: 1.85, door: [0.98, -0.13], bumpY: [0.72, 0.62],
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.755, 0.885, 0.46, 1.13, 0.865, 1.16, 0.006, 'b', 0.1],     // the tailgate's face (the cap)
@@ -106,7 +106,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      fuel cap on the bed's left side (the garage's stripes, decals, sun strip and calipers: K.deli) ----
         K.deli('crte', () => {});
         for (const id of ['nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
-        LD.side([[-2.75, 0.985], [2.37, 0.985], [2.37, 0.996], [-2.75, 0.996]], K.shade(P, 0.82), null, 0.005);
+        LD.side([[-2.75, 0.985], [-0.23, 0.985], [-0.23, 0.996], [-2.75, 0.996]], K.shade(P, 0.82), null, 0.005);   // (the bed's; the cab's two plain strips: a decal over
+        //      the whole length cost a hundred triangles)
+        for (const sd of [-1, 1]) for (const [x, l, host] of [[0.425, 1.1, sd < 0 ? 'doorL' : 'doorR'], [1.675, 1.38, 'body']])
+          K.rect(x, 0.99, sd * (L.prop(x, 'w') + 0.003), l, 0.011, K.shade(P, 0.82), { dir: fz(sd), host });
         for (const x of [0.98, -0.13]) LD.side([[x - 0.006, 0.53], [x + 0.006, 0.53], [x + 0.006, 1.2], [x - 0.006, 1.2]], D, null, 0.005);
         LD.side([[-0.13, 0.53], [0.98, 0.53], [0.98, 0.537], [-0.13, 0.537]], D, null, 0.005);   // (the door's at the sill)
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) for (const [x, host] of [[0.02, sd < 0 ? 'doorL' : 'doorR']])
@@ -114,7 +117,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-0.75 + Math.cos(i * Math.PI / 3) * 0.055, 1.02 + Math.sin(i * Math.PI / 3) * 0.055, -0.914]).reverse(), D, { host: 'body' }));
         // ---- the wheel arches' lips: a band round each arch's rim just off the side, a shade under the paint (the body's) ----
         for (const A of K.arches) for (const sd of [-1, 1]) {
-          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = K.hi ? 10 : 7, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.05;
+          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = K.hi ? 10 : 4, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.05;
           const Q = (b, r) => [A.x + Math.cos(b) * r / K.sx, A.y + Math.sin(b) * r, z];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });
@@ -124,8 +127,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.67;
           K.rect(2.39, 0.95, z, 0.26, 0.2, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           K.headLamp(2.393, 0.97, z, 0.06, { shape: 'rect', w: 0.24, h: 0.15, ring: GRL, host: hz });
-          K.discX(2.3975, 0.97, z, 0.05, 8, [0.72, 0.74, 0.78], 1, { host: hz });
-          K.discX(2.3985, 0.97, z, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz });
+          K.discX(2.3975, 0.97, z, 0.05, 6, [0.72, 0.74, 0.78], 1, { host: hz });
+          K.discX(2.3985, 0.97, z, 0.018, 4, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(2.3955, 0.865, z, 0.24, 0.05, AMB, { host: hz }); } });
         K.deli('maska', () => { K.rect(2.392, 0.92, 0, 1.06, 0.3, GRL, { part: 'body' });
           K.grille(2.397, 0.92, 0, 0.92, 0.22, { slats: 4, col: [0.12, 0.12, 0.13], slatCol: [0.42, 0.43, 0.45] }); });
@@ -139,16 +142,16 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.part('hood', () => K.deli('hauba', () => {}));
         K.deli('relijske_luci', () => {});
         // ---- the windscreen's wipers (a part: both blades come off together) ----
-        for (const z of [-0.38, 0.22]) K.bar([1.1, L.topY(1.1, z - 0.26) + 0.012, z - 0.26], [1.03, L.topY(1.03, z + 0.26) + 0.014, z + 0.26], 0.01, B, { n: 4, part: 'wiperFront' });
+        for (const z of [-0.38, 0.22]) K.bar([1.1, L.topY(1.1, z - 0.26) + 0.012, z - 0.26], [1.03, L.topY(1.03, z + 0.26) + 0.014, z + 0.26], 0.01, B, { n: 3, part: 'wiperFront' });
         // ---- the mirrors (black, big: a work truck's) ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.9, 1.3, sd * 1.0, { col: B, w: 0.13, h: 0.2, d: 0.22, crack: 1 }); });
         // ---- the roof (the garage's: K.deli; stock: nothing), the wing's place (none on a pickup) ----
         K.part('body', () => { K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); K.deli('krilo', () => {}); });
         // ---- the rack behind the cab: two uprights on the bed's front corners, a hoop over the cab's rear window, two rails across ----
         K.part('body', () => { const X = -0.3, T = 1.86, U = [0.5, 0.52, 0.55];
-          for (const sd of [-1, 1]) { K.bar([X, 1.16, sd * 0.84], [X, T - 0.04, sd * 0.84], 0.025, U, { n: 4 }); K.bar([X, T - 0.04, sd * 0.84], [X, T, sd * 0.78], 0.025, U, { n: 4 }); }
-          K.bar([X, T, -0.78], [X, T, 0.78], 0.025, U, { n: 4 });
-          for (const y of [1.36, 1.6]) K.bar([X, y, -0.84], [X, y, 0.84], 0.014, U, { n: 3 }); }, { noDent: true });
+          for (const sd of [-1, 1]) K.bar([X, 1.16, sd * 0.84], [X, T, sd * 0.84], 0.025, U, { n: 4 });
+          K.bar([X, T, -0.84], [X, T, 0.84], 0.025, U, { n: 4 });
+          K.bar([X, 1.48, -0.84], [X, 1.48, 0.84], 0.014, U, { n: 3 }); }, { noDent: true });
         // ---- the bed: the liner over its floor, the wheel tubs' boxes, the tie-down hooks; the tailgate's inside, its handle ----
         { const o = { part: 'body', noCrush: true }, yF = 0.62, W = 0.83;
           face([[-2.69, yF, -W], [-0.23, yF, -W], [-0.23, yF, W], [-2.69, yF, W]], LIN, [0, 1, 0], o);
@@ -176,12 +179,11 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the aerial (a part of its own): on the right A-pillar's foot, raked back ----
         K.part('aerial', () => K.deli('antena', () => { K.box(1.04, 1.18, 0.885, 0.04, 0.02, 0.03, 0, B, null, true);
           K.bar([1.04, 1.2, 0.885], [0.72, 1.76, 0.885], 0.004, B, { n: K.hi ? 4 : 3 }); }), { noDent: true });
-        // ---- under it: the floor pan, narrowed between the wheels; the frame's rails, the rear axle's tube and its differential ----
+        // ---- under it: the floor pan, narrowed between the wheels; the rear axle's tube ----
         K.part('body', () => { for (const [x0, x1, w, y] of [[-2.75, -2.1337, 0.83, 0.45], [-2.1337, -1.2663, 0.6, 0.39], [-1.2663, 1.066, 0.85, 0.39], [1.066, 1.934, 0.6, 0.41], [1.934, 2.44, 0.8, 0.44]])
           face([[x0, y, -w], [x1, y, -w], [x1, y, w], [x0, y, w]], B, [0, -1, 0]);
-          for (const sd of [-1, 1]) K.box(-0.1, 0.3, sd * 0.45, 4.8, 0.09, 0.07, 0, D, D, false);
           K.cyl([-1.7, 0.38, -0.68], [-1.7, 0.38, 0.68], 0.045, D, { n: 6 });
-          K.box(-1.7, 0.27, 0.05, 0.22, 0.22, 0.24, 0, D, D, false); }, { noDent: true });
+          }, { noDent: true });
         K.hinge('hood', [1.08, 1.2, -0.7], [1.08, 1.2, 0.7]);
         K.hinge('tailgate', [-2.74, 0.64, -0.8], [-2.74, 0.64, 0.8]);
         for (const sd of [-1, 1]) K.hinge(sd < 0 ? 'doorL' : 'doorR', [0.97, 0.6, sd * 0.9], [0.97, 1.15, sd * 0.9]);
