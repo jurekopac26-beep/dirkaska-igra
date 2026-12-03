@@ -20,10 +20,10 @@ Države (`PROMET_SETS.sev`): Denmark, Finland, Sweden, Norway.
 | 2 | irvas | IRVAS | srednji karavan (najpogostejši v švedskem voznem parku) | 4,80 m | srebrna, bela, bež, svetlo sivo modra | [3] [4] |
 | 3 | leming | LEMING | kompaktna kombilimuzina, 5 vrat | 4,30 m | rdeča, srebrna, svetlo modra, bela | [4] [6] |
 | 4 | rosomah | ROSOMAH | kompaktni SUV, pokončen, dolg pokrov (hibrid) | 4,70 m | bela, peščena, svetlo siva, svetlo sivo modra | [3] [6] |
-| 5 | | | majhen crossover | 4,30 m | | [3] [6] [7] |
-| 6 | | | srednji dostavnik (dizel) | 5,00 m | | [8] |
-| 7 | | | električna limuzina s poševnim zadkom | 4,70 m | | [2] [3] |
-| 8 | | | majhna kombilimuzina | 4,05 m | | [6] |
+| 5 | bober | BOBER | majhen crossover | 4,30 m | bela, svetlo siva, ledeno modra, bakreno oranžna | [3] [6] [7] |
+| 6 | mroz | MROŽ | srednji dostavnik (dizel) | 5,00 m | bela, svetlo siva, srebrna, svetlo sivo modra | [8] |
+| 7 | tjulenj | TJULENJ | električna limuzina s poševnim zadkom | 4,70 m | bela, srebrna, svetlo sivo modra, rdeča | [2] [3] |
+| 8 | hermelin | HERMELIN | majhna kombilimuzina | 4,05 m | bela, srebrna, peščena, modra | [6] |
 | 9 | | | velik SUV | 4,95 m | | [1] [3] |
 | 10 | | | pick-up z dvojno kabino | 5,30 m | | [8] |
 | 11 | | | mestni mali avto | 3,60 m | | [7] |
@@ -31,7 +31,10 @@ Države (`PROMET_SETS.sev`): Denmark, Finland, Sweden, Norway.
 
 Narejena prva 4 (risar iz vozil JA, raztegnjen na prave mere, osi v istem razmerju): LOS iz `vikunja.js`, IRVAS iz `nandu.js`
 (streha podaljšana v karavan), LEMING iz `tukan.js`, ROSOMAH iz `tapir.js`; vsa z LED letvijo pred spodnjo odprtino (`relijske_luci`)
-in soljo na pragovih. Vozila 5–12 pozneje.
+in soljo na pragovih.
+
+Narejena 5–8 (isti način): BOBER iz `ocelot.js`, MROŽ iz `dromedar.js` (veja BV), TJULENJ iz `gazela.js` (veja BV;
+streha podaljšana v poševni zadek, zaprt nos), HERMELIN iz `fenek.js` (veja BV); vsi z zimskim videzom. Vozila 9–12 pozneje.
 
 Zimski videz (sever: zima): zimske gume z ježki (Švedska: zimske gume 1. 12.–31. 3., ježki 1. 10.–15. 4. [9]); dodatne dolge luči
 na odbijaču ali strehi, na Finskem pogoste LED letve (1–3 dovoljene [10]); umazanija in sneg na spodnjem delu karoserije.
