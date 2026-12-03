@@ -49,6 +49,8 @@ mere po razredu. `ord` 110 + # za 1–5, 7, 8; za ostale (116 MARAL, 121 MUNGO, 
   pasom, brez strešnega spojlerja; 1396 / 1376), 6 LAMANTIN (iz ŽIRAFE z veje `promet/regija-afr`, prezrcaljen za desni promet:
   drsna vrata desno, voznik levo; brez reber na strehi in izbokline na pokrovu, preprostejše podvozje; 1382 / 1306),
   9 MRAVLJINČAR (iz AKSOLOTLA: visoka ravna streha, kratek pokrov, drsna zadnja vrata z vodilom, okno za njimi, pokončne zadnje
-  luči, tri vrste sedežev, prestavna ročica na armaturi; 1294 / 1234).
-- Ostanejo: 10–12.
-- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (7), zadeto vozilo razbito, brez napak.
+  luči, tri vrste sedežev, prestavna ročica na armaturi; 1294 / 1234), 10 TINAMU (iz KOATIJA, raztegnjen na 4,8 m: oglata žarometa
+  s svetlim trakom čez visoko masko z dvema letvama, steber D v barvi karoserije, velika zadnja stranska okna, pokončne zadnje luči,
+  nizka strešna plavut, tri vrste sedežev; 1365 / 1390).
+- Ostanejo: 11–12.
+- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (8), zadeto vozilo razbito, brez napak.
