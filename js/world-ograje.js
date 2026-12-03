@@ -27,7 +27,7 @@
     c: { pw: 0.06, ph: 1.8, pc: [0.5, 0.54, 0.5], rails: [[1.76, 0.04, 0.04], [0.12, 0.02, 0.02], [0.95, 0.015, 0.015]], rc: [0.56, 0.6, 0.56], step: 2.5 },
     '': { pw: 0.06, ph: 1.1, pc: [0.44, 0.46, 0.47], rails: [[1.04, 0.05, 0.04], [0.16, 0.04, 0.04]], rc: [0.5, 0.52, 0.53], step: 2 },
   };
-  const ST = { varn: 0, proste: 0, prosteM: 0, drev: 0, drevBrez: 0 };   // (what the last build drew: tests, the PR's numbers)
+  const ST = { varn: 0, proste: 0, prosteM: 0, drev: 0, drevBrez: 0, robM: 0, smer: 0, znaki: 0, pusc: 0 };   // (what the last build drew: tests, the PR's numbers)
 
   const za = (id) => !!PROGE[id] && !World.ograje.izkl;   // (izkl: the »before« pictures and the tests turn it off)
 
@@ -145,5 +145,91 @@
     }
   }
 
-  World.ograje = { za, varnostne, vrsta, stebri, proste, drevoredi, PROGE, ST, izkl: false };
+  /* ---- 4. OBCESTJE (the kerbs, the delineator posts and the traffic signs by the road; O-3-15, tema 4). Only the look, all of it in the
+     barrier ribbon (no draw call more). o: { Pt, lc(x, z): the settlement's share of the land cover there, onRoad: [s, kind, x] (the data's:
+     0 a pedestrian crossing, 1 a stop sign, 2 a give-way sign; x the lane), brez(i): nothing at sample i (a bridge, the start) }.
+     det (World.ograje.det): 0 nothing, 1 the kerbs and the posts (A), 2 and the signs of OSM (B), 3 and the chevron panels in the tight
+     bends (C). By the sources only: the kerbs where the land cover is a settlement (ESA WorldCover, OSM), the posts outside it (the white
+     posts of the country's open roads: a red reflector on the right, a white one on the left), the signs where OSM has them on the lap's
+     ways, the chevrons where the line's own radius is tight. No words but the stop sign's own ---- */
+  const KERB = [0.7, 0.69, 0.66], KERBT = [0.82, 0.81, 0.78], BEL = [0.93, 0.93, 0.9], CRN = [0.09, 0.09, 0.1], RDE = [0.8, 0.1, 0.08], MOD = [0.1, 0.3, 0.68], SIV = [0.6, 0.62, 0.63];
+  function obcestje(T, o) {
+    const N = T.N, ds = T.ds, det = World.ograje.det, Pt = o.Pt;
+    const nas = new Uint8Array(N), R = new Float32Array(N), smer = new Int8Array(N);
+    for (let i = 0; i < N; i++) nas[i] = o.lc(T.px[i], T.pz[i]) >= 0.5 ? 1 : 0;
+    { const min = Math.round(40 / ds);   // (no settlement or gap in one shorter than 40 m)
+      for (const v of [0, 1]) for (let i = 0; i < N; i++) if (nas[i] === v) { let e = 0; while (e < N && nas[(i + e) % N] === v) e++; if (e < min && e < N) for (let k = 0; k < e; k++) nas[(i + k) % N] = 1 - v; i += e - 1; } }
+    for (let i = 0; i < N; i++) {   // the line's radius over 20 m and the side it turns to (1 right, -1 left)
+      const a = ((i - 2) % N + N) % N, b = (i + 2) % N, cr = T.tx[a] * T.tz[b] - T.tz[a] * T.tx[b], dt = Math.asin(Math.max(-1, Math.min(1, cr)));
+      R[i] = Math.abs(dt) < 1e-4 ? 1e5 : 4 * ds / Math.abs(dt); smer[i] = (T.tx[b] - T.tx[a]) * T.nx[i] + (T.tz[b] - T.tz[a]) * T.nz[i] > 0 ? 1 : -1;
+    }
+    const gapAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]) - T.wAt(i);
+    const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && gapAt(i, side) >= 0.8;
+    const kerbRow = (gr, i, side) => { const w = T.wAt(i); let p = [Pt(i, side * (w + 0.03), -0.02), Pt(i, side * (w + 0.03), 0.13), Pt(i, side * (w + 0.21), 0.13), Pt(i, side * (w + 0.21), -0.1)], c = [KERB, KERBT, KERBT, KERB]; if (side < 0) { p = p.reverse(); c = c.reverse(); } return gr.row(p, c); };
+    /* a flat convex shape in a sign's plane: centre c, u (to the viewer's right) and v (up) in metres, pushed d toward the viewer */
+    const lik = (gr, F, pts, col, d) => { const r = gr.row(pts.map(([u, v]) => [F.x + F.ux * u - F.fx * d, F.y + v, F.z + F.uz * u - F.fz * d]), pts.map(() => col)); for (let k = 1; k + 1 < pts.length; k++) gr.I.push(r, r + k, r + k + 1); };
+    const krog = (n, r, rot) => { const a = []; for (let k = 0; k < n; k++) { const t = rot + k * 2 * Math.PI / n; a.push([Math.sin(t) * r, Math.cos(t) * r]); } return a; };
+    const prav = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+    /* the frame of a sign at sample i: side (1 right, -1 left), offset from the centre line, its centre's height, dir (1: it faces the lap's drivers) */
+    const okvir = (i, off, h, dir) => { const p = Pt(i, off, h); return { x: p[0], y: p[1], z: p[2], ux: T.nx[i] * dir, uz: T.nz[i] * dir, fx: T.tx[i] * dir, fz: T.tz[i] * dir }; };
+    const drog = (gr, i, off, h) => { const p = Pt(i, off, 0); post(gr, p[0], p[2], p[1] - 0.8, p[1] + h, 0.06, T.tx[i], T.tz[i], SIV); };
+    const STOP = [   // (the word of the stop sign in bars: [u0, v0, u1, v1] of a letter 0.09 wide and 0.16 tall, then its place)
+      [[0, 0.13, 0.09, 0.16], [0, 0.065, 0.03, 0.16], [0, 0.065, 0.09, 0.095], [0.06, 0, 0.09, 0.095], [0, 0, 0.09, 0.03]],
+      [[0, 0.13, 0.09, 0.16], [0.03, 0, 0.06, 0.16]],
+      [[0, 0, 0.03, 0.16], [0.06, 0, 0.09, 0.16], [0, 0.13, 0.09, 0.16], [0, 0, 0.09, 0.03]],
+      [[0, 0, 0.03, 0.16], [0, 0.13, 0.09, 0.16], [0.06, 0.065, 0.09, 0.16], [0, 0.065, 0.09, 0.095]]];
+    const znak = (gr, i, side, kind, dir) => {
+      const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], off = side * (bar - w >= 1.3 ? w + 0.85 : bar + 0.55), F = okvir(i, off, 2.3, dir);
+      drog(gr, i, off, 2.3);
+      if (kind === 1) {   // stop: a red octagon with a white rim and the word
+        lik(gr, F, krog(8, 0.325, Math.PI / 8), SIV, -0.02); lik(gr, F, krog(8, 0.325, Math.PI / 8), BEL, 0.02); lik(gr, F, krog(8, 0.3, Math.PI / 8), RDE, 0.035);
+        STOP.forEach((bars, k) => { for (const [u0, v0, u1, v1] of bars) lik(gr, F, prav(-0.225 + k * 0.12 + u0, -0.08 + v0, -0.225 + k * 0.12 + u1, -0.08 + v1), BEL, 0.05); });
+      } else if (kind === 2) {   // give way: a white triangle on its point with a red rim
+        const t = (r) => [[-r * 0.866, r * 0.5], [r * 0.866, r * 0.5], [0, -r]];
+        lik(gr, F, t(0.5), SIV, -0.02); lik(gr, F, t(0.5), RDE, 0.02); lik(gr, F, t(0.32), BEL, 0.035);
+      } else {   // a pedestrian crossing: a blue square, a white triangle, a walker in it
+        lik(gr, F, prav(-0.3, -0.3, 0.3, 0.3), SIV, -0.02); lik(gr, F, prav(-0.3, -0.3, 0.3, 0.3), MOD, 0.02); lik(gr, F, [[-0.24, -0.2], [0.24, -0.2], [0, 0.24]], BEL, 0.035);
+        lik(gr, F, krog(6, 0.03, 0), CRN, 0.05); lik(gr, F, [[-0.025, 0.03], [0.03, 0.03], [0.045, -0.07], [-0.03, -0.07]], CRN, 0.05);
+        lik(gr, F, [[-0.03, -0.07], [0, -0.07], [-0.06, -0.17], [-0.09, -0.17]], CRN, 0.05); lik(gr, F, [[0.01, -0.07], [0.045, -0.07], [0.09, -0.17], [0.06, -0.17]], CRN, 0.05);
+      }
+      ST.znaki++;
+    };
+    const smernik = (gr, i, side) => {   // a white post 1 m tall, its black band and reflector (red on the right, white on the left) to the lap's drivers
+      const w = T.wAt(i), p = Pt(i, side * (w + 0.55), 0), b = (y0, y1, col) => { const nx = T.nx[i] * 0.06, nz = T.nz[i] * 0.06, tx = T.tx[i] * 0.03, tz = T.tz[i] * 0.03, ring = (y) => gr.row([[p[0] - nx - tx, y, p[2] - nz - tz], [p[0] + nx - tx, y, p[2] + nz - tz], [p[0] + nx + tx, y, p[2] + nz + tz], [p[0] - nx + tx, y, p[2] - nz + tz], [p[0] - nx - tx, y, p[2] - nz - tz]], [col, col, col, col, col]); gr.link(ring(y0), ring(y1), 0, 4); };
+      b(p[1] - 0.3, p[1] + 0.72, BEL); b(p[1] + 0.72, p[1] + 0.92, CRN); b(p[1] + 0.92, p[1] + 1, BEL);
+      lik(gr, { x: p[0], y: p[1] + 0.82, z: p[2], ux: T.nx[i], uz: T.nz[i], fx: T.tx[i], fz: T.tz[i] }, prav(-0.035, -0.06, 0.035, 0.06), side > 0 ? [0.95, 0.12, 0.08] : [1, 1, 0.96], 0.04);
+      ST.smer++;
+    };
+    const puscica = (gr, i, side, kam) => {   // a chevron panel behind the barrier on the outside of a tight bend: black, a white chevron toward the bend (kam: 1 right, -1 left)
+      const bar = side > 0 ? T.br[i] : T.bl[i], off = side * (bar + 0.5), F = okvir(i, off, 1.45, 1), s = kam;
+      drog(gr, i, off, 1.45); lik(gr, F, prav(-0.3, -0.3, 0.3, 0.3), SIV, -0.02); lik(gr, F, prav(-0.3, -0.3, 0.3, 0.3), CRN, 0.02);
+      lik(gr, F, [[-0.16 * s, 0.24], [0.02 * s, 0.24], [0.2 * s, 0], [0.02 * s, 0]], BEL, 0.035); lik(gr, F, [[0.02 * s, 0], [0.2 * s, 0], [0.02 * s, -0.24], [-0.16 * s, -0.24]], BEL, 0.035);
+      ST.pusc++;
+    };
+    const tocke = new Map(), add = (i, f) => { let L = tocke.get(i); if (!L) tocke.set(i, L = []); L.push(f); };
+    if (det >= 1) for (const side of [-1, 1]) {   // the posts: every 25 m, every 10 m where the radius is under 120 m
+      let od = 1e9;
+      for (let i = 0; i < N; i++) { od += ds; if (nas[i] || o.brez(i) || gapAt(i, side) < 1) continue; if (od >= (R[i] < 120 ? 10 : 25) - 0.01) { add(i, (gr) => smernik(gr, i, side)); od = 0; } }
+    }
+    if (det >= 2) for (const [s, kind, x] of o.onRoad || []) {
+      const i = T.idx(s); if (o.brez(i)) continue;
+      if (kind === 0) { add(i, (gr) => znak(gr, i, 1, 0, 1)); add(i, (gr) => znak(gr, i, -1, 0, -1)); }
+      else add(i, (gr) => znak(gr, i, x < 0 ? -1 : 1, kind, x < 0 ? -1 : 1));
+    }
+    if (det >= 3) for (let i = 0; i < N; i++) {   // the chevrons: bends tighter than 45 m that turn 45 deg or more, outside the settlements, a panel every 10 m
+      if (R[i] >= 45 || nas[i]) continue;
+      let e = 0, kot = 0; while (e < N && R[(i + e) % N] < 45 && smer[(i + e) % N] === smer[i]) { kot += ds / R[(i + e) % N]; e++; }
+      if (kot >= Math.PI / 4) for (let k = 0; k < e; k += 2) { const j = (i + k) % N, sd = -smer[i], km = smer[i]; if (!o.brez(j) && !nas[j]) add(j, (gr) => puscica(gr, j, sd, km)); }
+      i += e - 1;
+    }
+    const dodaj = (gr, i0, i1) => {
+      for (const side of [-1, 1]) { let prev = -1;
+        for (let ii = i0; ii <= i1; ii++) { const i = ii % N; if (!kerbAt(i, side)) { prev = -1; continue; } const r = kerbRow(gr, i, side); if (prev >= 0) { gr.link(prev, r, 0, 3); ST.robM += ds; } prev = r; } }
+      for (let i = i0; i < i1; i++) { const L = tocke.get(i); if (L) for (const f of L) f(gr); }
+    };
+    return { dodaj, nas, R };
+  }
+
+  let DET = 2; try { const v = localStorage.getItem('rra-obcestje'); if (v != null && v !== '') DET = +v || 0; } catch (e) { /* (no storage: the default) */ }   // (the pictures of the choices A, B, C: tools/shot.mjs --ls rra-obcestje=1)
+  World.ograje = { za, varnostne, vrsta, stebri, proste, drevoredi, obcestje, PROGE, ST, izkl: false, det: DET };
 })();
