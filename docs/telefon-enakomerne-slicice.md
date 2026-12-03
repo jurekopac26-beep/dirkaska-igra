@@ -11,3 +11,19 @@ O-3-3 (Matej): »Proge brez zatikanja na telefonu«. O-3-14: partyslo vodi optim
 5. Če je pridobitev majhna, ustavi in to zapiši v predajo. Meritev zdaj in potem gre v predajo (številke, brez slik v repoju).
 
 Brez sprememb fizike vožnje, zamrznjenih prog, kamer in gledalcev. Ne posega v: zvok (#1415), delce (#1417), HUD (#1416), LOD (#1420), start dirke (#1422).
+
+## Izvedba (3. 12. 2026)
+
+- `js/game.js`, `frame()`: igra iz razmikov povratnih klicev oceni osvežitev zaslona (25. percentil 30 razmikov). Nad 100 Hz riše vsak k-ti klic, k = zaokroženo 60 / Hz (120 Hz: vsak drugi = 60 sl./s, 144 Hz: 72, 240 Hz: vsak četrti). 90 Hz ostane, kot je (vsak drugi bi bil 45). Fizika teče naprej s korakom 1/120 s, samo po dva koraka na sličico namesto enega.
+- `adaptive()`: če je bila sličica zadržana (klic pred njo preskočen), dobi čas, kot bi ga imela brez omejitve (en razmik zaslona), zato omejitve ne bere kot počasnost. Telefon, ki 120 Hz itak ne dohaja (igra izmeri ~60 Hz ali manj), omejitve sploh nima.
+- `tools/zatikanje-start.mjs --zanka --hz=60,120`: navidezni zaslon (povratni klici na mreži 60 ali 120 Hz), naprava `hitri` (telefon brez upočasnitve), meri sl./s, razmik med narisanimi sličicami (povprečje, največji, nihanje = std. odklon), delo JS v % časa in stanje avtov po 1200 korakih od zelene.
+
+## Meritve (22 avtov, 8 s po zeleni)
+
+| naprava, proga, zaslon | zdaj: sl./s, nihanje, delo JS | potem |
+|---|---|---|
+| hitri, Jezero, 60 Hz | 59,9, 0,8 ms, 23,6 % | 60, 0 ms, 22,8 % |
+| hitri, Jezero, 120 Hz | 117,9, 1,3 ms, 41,5 % | 60, 0 ms, 22,8 % |
+| hitri, Toskana, 60 Hz | 60, 0 ms, 29,9 % | 60, 0 ms, 28,9 % |
+| hitri, Toskana, 120 Hz | 118,3, 1,0 ms, 47,8 % | 59,9, 0,4 ms, 31,7 % |
+| telefon (CPU 4×), Jezero, 60 Hz | 32,4, 9,3 ms, 71,3 % | 30,9, 10,6 ms, 72,6 % |
