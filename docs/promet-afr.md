@@ -31,6 +31,12 @@ Afriki prevladujejo rabljeni uvoženi karavani in terenci; minibus taksiji so po
 | 10 | lemur | LEMUR | majhen enoprostorec, 7 sedežev | 4,3 m | srebrna, modra | [4] |
 | 11 | galago | GALAGO | mikro hatchback | 3,6 m | rumena, oranžna, svetlo modra | [1], [2] |
 | 12 | fosa | FOSA | star škatlast mali avto s 5 vrati (taksi) | 3,7 m | bež, kremna | [9] |
+| 13 | bubal | BUBAL | zaobljen dvokabinski poltovornjak | 5,3 m | bela | [1], [3], [10] |
+| 14 | dikdik | DIKDIK | majhen hatchback, 5 vrat | 4,0 m | srebrna | [2], [10] |
+| 15 | serval | SERVAL | zaobljen mestni hatchback, 5 vrat | 3,85 m | rdeča | [2], [10] |
+| 16 | elend | ELEND | širok oglat dvokabinski poltovornjak, kvadratna maska | 5,4 m | modra | [1], [3], [10] |
+
+Vozila 13–24 (P32, 3. 12.): drugi seznam najpogostejših vozil (potrdil uporabnik), `ord` 183–194; oblike drugačne od 1–12.
 
 Imena: BIVOL je že na `promet/regija-jaz`, GAZELA in ORIKS na `promet/regija-bv`, zato KUDU in NJALA. Imena 9–12 (ZEBRA, LEMUR, GALAGO, FOSA)
 so preverjena 3. 12.: niso med avti (`js/cars/`) in ne v drugih vejah `promet/*`. `ord`: 5–8 dobijo 135–138, ZEBRA 139; 140–148 in
@@ -52,6 +58,10 @@ Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj).
 | LEMUR | 1256/1390 | – | narejen (enoprostorec iz OKAPIJA: streha 1,72 m, krajši pokrov motorja, brez črnih oblog in strešnih letev, tri vrste sedežev) |
 | GALAGO | 1356/1394 | – | narejen (mikro hatchback iz IMPALE: 3,6 m, medosje 2,35 m, streha 1,52 m, kolesa 0,285 m s štirimi kraki, brez strešnih letev) |
 | FOSA | 1332/1400 | – | narejena (star škatlast mali avto iz IMPALE: 3,7 m, medosje 2,35 m, nizka ravna streha 1,40 m z ostrimi robovi, navpične stranice, svetli odbijači, brez strešnih letev) |
+| BUBAL | 1400/1214 | 1600/1570 | narejen (iz NOSOROGA: nižji zaobljen nos, streha cr 0,075, ovalni žarometi, črne obrobe blatnikov, stopnici, brez loka nad kesonom; 5,3 m, medosje 3,08 m) |
+| DIKDIK | 1350/1362 | 1498/1602 | narejen (iz GALAGA, fizika SURIKATE: 3,97 m, medosje 2,47 m, nižja streha 1,47 m, višji pas, nagnjena zadnja vrata, nižji nos) |
+| SERVAL | 1398/1400 | 1546/1640 | narejen (iz GALAGA, fizika SURIKATE z dolžino 3,85 m: streha v loku 1,50 m, zaobljeni robovi cr 0,1–0,12, kratek okrogel nos) |
+| ELEND | 1394/1214 | 1554/1570 | narejen (iz BUBALA: oglat pokončen nos 1,17 m, ravna visoka streha 1,82 m, kvadratna maska, pravokotni žarometi, oglate obrobe blatnikov) |
 
 Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov v igri):
 
@@ -69,6 +79,8 @@ Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov
 - [7] Študije prevoza v Luandi (ISCTE, 2002; poročila 2025): modro-beli minibus taksiji (»candongueiros«) prepeljejo večino potnikov.
 - [8] Javni prevoz na Zelenortskih otokih (»aluguer«): poltovornjaki s klopmi in minibusi (pregledni članki).
 - [9] Antananarivo: stari škatlasti mali avti kot taksiji (pregledni članki o mestnem prevozu; podrobnejši vir poišče seja vozila).
+- [10] Mere razredov (dolžina, medosje, širina, višina) iz javnih tehničnih podatkov najbolj prodajanih vozil teh razredov v Južni
+  Afriki (specifikacije na Cars.co.za, 2025); v igri samo razred in mere, brez znamk in modelov.
 
 Opombe za oblike: vsaka oblika svoja (enak razred in razmerja, brez značilnih potez resničnih vozil). Minibus taksi brez napisov in
 logotipov; barvni pas samo kot pas.
