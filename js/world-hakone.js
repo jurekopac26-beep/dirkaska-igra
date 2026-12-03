@@ -400,12 +400,13 @@
     yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+      for (let tj = 0; tj < G.ntz; tj++) { if (tj && tj % Math.ceil(G.ntz / 4) === 0) yield; for (let ti = 0; ti < G.ntx; ti++) {   // (krog 6: the tiles over a few frames)
         const on = hkTileOn(ti, tj); if (!on) continue; if (on === 1) { G.on[tj * G.ntx + ti] = 1; nTiles++; } else nFar++;
         const m = new THREE.Mesh(hkTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
-      }
+      } }
     }
 
+    yield;   // (krog 6: the ground tiles above, the water below: in separate frames)
     /* ---- the water: Lake Shōjin and Otama-ga-ike by the road (4 m grids at their level wherever the ground lies below it), the near shore of
        Lake Ashi (8 m, within the corridor); dark green and still, the sky mirrored in patches ---- */
     {
@@ -427,6 +428,7 @@
       if (P.lakes.length) out.dyn.water = tex.water;
     }
 
+    yield;   // (krog 6: the water above, the road below: in separate frames)
     /* ---- the road, round the whole lap: asphalt, the white dashed line between the two lanes and the solid white edge lines (Japan's markings),
        a gravel shoulder, then the verge out to a ditch past the barrier line; on a bridge the deck out to its parapets (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -451,8 +453,10 @@
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (k === 4) return hkGCol(x, z);
           const sl = k === 2 ? vrSlope(x, z) : 0; return hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
+      yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N; c0 += 60) {
+        if (c0 && (c0 / 60) % Math.ceil(N / 60 / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N); i++) {
           const j = W(i + 1), v0 = i * ds / tileL, v1 = (i + 1) * ds / tileL, s0 = i * ds / 6, s1 = (i + 1) * ds / 6;   // (the lap closes: the last sample joins the first)
