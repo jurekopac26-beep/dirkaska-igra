@@ -47,6 +47,8 @@ gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francij
 | 5 | labod | LABOD | srednji dostavni furgon (drsna vrata) | 5,0 m | bela, svetlo siva, srebrna, svetlo modra | kratek pokrov, ozka zgornja maska z dvema letvama med visokimi zarometi z LED robom, široka spodnja odprtina z meglenkama, tovorni bok brez oken s širokim zaščitnim trakom, dvokrilna zadnja vrata s sredinskim šivom, visoke pokončne zadnje luči; izhodišče MROŽ (`promet/regija-sev`), brez zimskega videza; brez znakov izdelovalcev |
 | 6 | caplja | ČAPLJA | srednji karavan (5 vrat) | 4,75 m | kovinsko siva, bela, golobje modra, bronasto bež | dolga ravna streha do skoraj pokončnih zadnjih vrat, tretje stransko okno s črnim okvirjem na D-stebričku, srebrni strešni nosilci na dveh nogah, medosna razdalja 2,83 m; izhodišče DIHUR; brez znakov izdelovalcev |
 | 7 | damjak | DAMJAK | velik SUV | 4,75 m | svetlo srebrna, bela, jekleno modro siva, šampanjec | pokončna maska z gosto mrežo in svetlim okvirjem, enodelni ležeči zarometi z dnevno lučjo v obliki črke L, srebrna ščita, srebrni strešni nosilci, višja streha (1,72 m) do skoraj pokončnih zadnjih vrat, pokončne zadnje luči v vogalih, medosje 2,87 m; izhodišče SRNA; brez znakov izdelovalcev |
+| 8 | krt | KRT | mestni avto (segment »mini«, 5 vrat) | 3,6 m | svetlo rumena, metino zelena, bela, svetlo lila | kratek in ozek (1,65 m), kratka previsa, visoka pokončna kabina (streha 1,5 m), medosje 2,3 m; izhodišče VEVERICA; brez znakov izdelovalcev |
+| 9 | galeb | GALEB | majhen dostavnik z visoko streho (na osnovi osebnega) | 4,4 m | bela, svetlo siva, koralno rdeča, nebesno modra | daljši pokrov in bolj nagnjen vetrobran kot furgon, ravna streha 1,8 m, tovorni bok brez oken z drsnimi vrati, dvokrilna zadnja vrata, medosje 2,66 m; izhodišče LABOD; brez znakov izdelovalcev |
 
 Trikotniki (Normalni, zunanji plašč, `Render.kitInfo`): DIHUR 1352, VEVERICA 1398, SRNA 1396, ZAJEC 1388 (3. 12.: manj odsekov lokov koles
 in strešnega spojlerja, manjše sklede luči; VEVERICA brez senčnega traku pod ramensko črto, ta je stal 88). JAZBEC preimenovan v DIHUR
@@ -66,3 +68,8 @@ brez strešnih nosilcev, manj odsekov lokov, poenostavljen strešni rob in sede�
 DAMJAK: 1358 zunanjih, notranji blok 1364 (Normalni; Visoki 1526 / 1720). Izhodišče `srna.js`, raztegnjen na 4,75 × 1,9 m (osi tako, da loki ostanejo na mestu);
 poenostavljeni sedeži, volan in merilniki kot pri LABODU; `ord` 127.
 Slike: carshots `--no-race` s skripto, ki naloži `js/promet/<id>.js` in kliče `Core.prometAdd()` (vozila regij so v `<template>`).
+KRT: 1372 zunanjih, notranji blok 1374 (Normalni; Visoki 1510 / 1730). Izhodišče `veverica.js`, x raztegnjen na 3,6 × 1,65 m (osi sorazmerno), streha +6 cm
+(stebrički, tečaji, antena z njo); loki koles n=5, brez stikov odbijačev (stali so 44); `ord` 128.
+GALEB: 1358 zunanjih, notranji blok 1366 (Normalni; Visoki 1526 / 1722). Izhodišče `labod.js`, 4,4 × 1,84 m, streha −8 cm, vetrobran 15 cm nazaj
+(daljši pokrov), pregrada nižja; brez stikov odbijačev; `ord` 129. Imena KRT, GALEB, SOVA, KANJA, VRABEC preverjena 3. 12. (4. seja) na vseh vejah `promet/*`,
+v `js/cars` in opisih PR #1403–#1414: prosta.
