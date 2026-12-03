@@ -39,6 +39,24 @@
       g.quadO([A[0] + p[0], A[1] + p[1], A[2] + p[2]], [B[0] + p[0], B[1] + p[1], B[2] + p[2]], [B[0] + q[0], B[1] + q[1], B[2] + q[2]], [A[0] + q[0], A[1] + q[1], A[2] + q[2]], col, M); }
   }
   const pairs = (a, o = 0) => { const P = []; for (let k = o; k + 1 < a.length; k += 2) P.push([a[k], a[k + 1]]); return P; };
+  // a building on its OSM outline (poly: [[x, z], ...], not closed; it may be concave): its walls from y0 to y1, each facing away from the
+  // outline's inside, a flat roof (col: walls, top: roof) cut into triangles by ear clipping
+  function prism(g, poly, y0, y1, col, top) {
+    const n = poly.length; let a2 = 0; for (let i = 0; i < n; i++) { const p = poly[i], q = poly[(i + 1) % n]; a2 += p[0] * q[1] - q[0] * p[1]; }
+    const sg = a2 > 0 ? 1 : -1;   // (the winding: the inside lies to the left of each edge for sg 1, x east, z south)
+    for (let i = 0; i < n; i++) { const p = poly[i], q = poly[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      const ix = (p[0] + q[0]) / 2 - (q[1] - p[1]) / L * sg, iz = (p[1] + q[1]) / 2 + (q[0] - p[0]) / L * sg;   // (a point 1 m inside the wall)
+      g.quadO([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], col, [ix, (y0 + y1) / 2, iz]); }
+    const idx = poly.map((_, i) => i), cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const inTri = (p, a, b, c) => { const d1 = cr(a, b, p) * sg, d2 = cr(b, c, p) * sg, d3 = cr(c, a, p) * sg; return d1 >= 0 && d2 >= 0 && d3 >= 0; };
+    let guard = 4 * n;
+    while (idx.length > 3 && guard-- > 0) for (let j = 0; j < idx.length; j++) {
+      const ia = idx[(j + idx.length - 1) % idx.length], ib = idx[j], ic = idx[(j + 1) % idx.length], A = poly[ia], B = poly[ib], Cc = poly[ic];
+      if (cr(A, B, Cc) * sg <= 0 || idx.some((m) => m !== ia && m !== ib && m !== ic && inTri(poly[m], A, B, Cc))) continue;
+      g.triO([A[0], y1, A[1]], [B[0], y1, B[1]], [Cc[0], y1, Cc[1]], top, [B[0], y1 - 1, B[1]]); idx.splice(j, 1); break;
+    }
+    if (idx.length === 3) { const [A, B, Cc] = idx.map((i) => poly[i]); g.triO([A[0], y1, A[1]], [B[0], y1, B[1]], [Cc[0], y1, Cc[1]], top, [B[0], y1 - 1, B[1]]); }
+  }
   // the colours by the ring (no logos, no firms' colours: the fuel stations plain white and grey)
   const C = { road: [0.3, 0.31, 0.33], line: [0.92, 0.92, 0.9], packed: [0.8, 0.82, 0.86], side: [0.86, 0.9, 0.96], bank: [0.96, 0.97, 1.0],
     steel: [0.56, 0.58, 0.61], wire: [0.36, 0.37, 0.4], conc: [0.7, 0.7, 0.68], white: [0.93, 0.93, 0.92], glass: [0.42, 0.56, 0.68],
@@ -60,11 +78,14 @@
     const up = (A, B, Cc, D, col) => scen.get((A[0] + Cc[0]) / 2, (A[2] + Cc[2]) / 2).quadUp(A, B, Cc, D, [col, col, col, col]);
     const free = (x, z) => ringD(x, z) > 8.6;   // (beyond the ring's banks of snow)
 
-    // the buildings: boxes on their lowest corner, roofs under snow
+    // the buildings: boxes on their lowest corner, roofs under snow; one whose OSM outline is not a rectangle (sk.bldP) on that outline
     const b6 = sk.bld || [], WALL = [[0.88, 0.86, 0.82], [0.62, 0.58, 0.52], [0.72, 0.66, 0.58], [0.8, 0.8, 0.8]], ROOF = [0.94, 0.95, 0.98], BL = [];
+    const OUTL = {}; for (const o of sk.bldP || []) OUTL[o[0]] = pairs(o, 2);
     for (let k = 0; k < b6.length; k += 6) {
-      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, y = foot(x, z, L, W, rot);
-      box(scen.get(x, z), x, y - 0.6, z, L, h + 0.6, W, rot, WALL[Math.floor(R() * WALL.length)], ROOF, true);
+      const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, ol = OUTL[k / 6], wc = WALL[Math.floor(R() * WALL.length)];
+      const y = ol ? Math.min(...ol.map(([px, pz]) => gy(px, pz)), gy(x, z)) : foot(x, z, L, W, rot);
+      if (ol) prism(scen.get(x, z), ol, y - 0.6, y + h, wc, ROOF);
+      else box(scen.get(x, z), x, y - 0.6, z, L, h + 0.6, W, rot, wc, ROOF, true);
       keep(x, z, Math.hypot(L, W) / 2 + 2); BL.push({ x, z, L, W, rot, y, h, d: ringD(x, z) }); st.buildings++;
     }
 
