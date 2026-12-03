@@ -103,7 +103,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's edges rounded (a bead in paint down to the cowl); the cowl's black scuttle panel ----
         for (const sd of [-1, 1]) {
           const path = [-1.9, 0.12, 0.84].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          K.sweep([[0.006, -0.022], [0.022, 0.002], [-0.002, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[0.86, -0.78], [0.905, -0.82], [0.905, 0.82], [0.86, 0.78]], B, 0.006);
         // ---- the side: the black cladding along the sills between the arches, the shut lines, the repeaters, the fuel cap ----
@@ -115,20 +115,19 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.45 + Math.cos(i * Math.PI / 3) * 0.05, 0.92 + Math.sin(i * Math.PI / 3) * 0.05, L.prop(-1.45, 'w') + 0.003]), D, { host: 'body' }));
         // ---- the wheel arches' cladding: a broad black band round each arch's rim, just off the side (one primitive each, the body's) ----
         for (const A of K.arches) for (const sd of [-1, 1]) {
-          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = 10, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.075;
+          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = 6, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.075;
           const Q = (b, r) => [A.x + Math.cos(b) * r / K.sx, A.y + Math.sin(b) * r, z];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], CL, [0, 0, sd]); } }, { part: 'body' });
         }
         // ---- the nose: the head lamps (parts of their own) on the tall lamp face, the grille between them (the body's) ----
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.6;
-          {   // (slim lamps high on the face's corners, a bowl and a bulb at each end)
+          {   // (slim lamps high on the face's corners)
             K.headLamp(fx(0.87), 0.87, z, 0.06, { shape: 'rect', w: 0.3, h: 0.07, ring: B, host: hz });
             K.rect(fx(0.87) - 0.004, 0.87, z, 0.32, 0.08, [0.05, 0.05, 0.055], { part: 'body' });
-            for (const dz of [-0.08, 0.08]) K.discX(fx(0.87) + 0.004, 0.87, z + dz, 0.025, 6, [1, 0.99, 0.94], 1, { host: hz });
           } } });
         K.deli('maska', () => {
-          K.grille(fx(0.73), 0.73, 0, 1.02, 0.25, { slats: 4 }); K.rect(fx(0.865), 0.865, 0, 0.88, 0.03, SIL);   // (the big grille, a chrome bar along its top between the lamps)
+          K.grille(fx(0.73), 0.73, 0, 1.02, 0.25, { slats: 3 }); K.rect(fx(0.865), 0.865, 0, 0.88, 0.03, SIL);   // (the big grille, a chrome bar along its top between the lamps)
           K.rect(fx(0.6) + 0.002, 0.6, 0, 0.9, 0.014, SIL);   // (and a thin one under it)
         });
         // ---- the front bumper: the intake, the plate, the silver skid plate under it; the fog lamps / indicators, the repeaters ----
@@ -151,14 +150,14 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.part('body', () => { K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {});
           for (const sd of [-1, 1]) { const z = sd * 0.66, ya = L.topY(-1.75, z), yb = L.topY(-0.05, z);
             K.bar([-1.75, ya + 0.05, z], [-0.05, yb + 0.05, z], 0.016, SIL, { n: 4 });
-            for (const [x, y] of [[-1.75, ya], [-0.05, yb]]) K.box(x, y - 0.01, z, 0.08, 0.07, 0.03, 0, B, null, true); } });
+            for (const [x, y] of [[-1.75, ya], [-0.05, yb]]) K.box(x, y - 0.01, z, 0.08, 0.07, 0.03, 0, B, null, false); } });
         // ---- the roof spoiler: a lip on the roof's rear edge over the tailgate's window, the high brake lamp in its trailing face ----
         K.part('spoiler', () => K.deli('krilo', () => {
           const X0 = -1.93, W = 0.735, f = 0.18, o = 0.07, k = 0.024, T = (x, z) => L.topY(Math.max(x, X0), z);
           const prof = (z, kk) => { const y = (x) => T(x, z);
             return [[X0 + f, y(X0 + f) + 0.002], [X0 + f * 0.4, y(X0 + f * 0.4) + k * 0.35 * kk], [X0 - o + 0.012, y(X0) + k * 0.85 * kk], [X0 - o, y(X0) + k * kk],
               [X0 - o - 0.003, y(X0) + k * kk - 0.016], [X0 - 0.02, y(X0) - 0.01]].map(([x, yy]) => [x, yy, z]); };
-          K.skin([-W, -W + 0.05, -0.3, 0.3, W - 0.05, W].map((z, i) => prof(z, [0.35, 1, 1, 1, 1, 0.35][i])), (kk, e) => e === 4 ? K.shade(P, 0.5) : e === 5 ? D : P, P, P);
+          K.skin([-W, -W + 0.05, W - 0.05, W].map((z, i) => prof(z, [0.35, 1, 1, 0.35][i])), (kk, e) => e === 4 ? K.shade(P, 0.5) : e === 5 ? D : P, P, P);
           K.rect(X0 - o - 0.0035, T(X0, 0) + k - 0.009, 0, 0.3, 0.011, RED, { dir: '-x' });
         }), { noCrush: true, noDent: true, hinge: [[-1.75, 1.68, -0.5], [-1.75, 1.68, 0.5]] });
         // ---- the tail: the lamps on the rear corners (parts of their own: the lit lens, its dark copy behind it, the amber), the tailgate's
@@ -229,14 +228,14 @@ var PROMET_DEFS = PROMET_DEFS || [];
           face([[0.468, 0.805, -0.1], [0.468, 0.805, 0.1], [0.468, 0.855, 0.1], [0.468, 0.855, -0.1]], BLK, BK, IN);
           face([[0.466, 0.822, -0.06], [0.466, 0.822, 0.03], [0.466, 0.84, 0.03], [0.466, 0.84, -0.06]], [0.95, 0.55, 0.12], BK, IN);
           for (const dz of [-0.08, 0.06]) K.discX(0.467, 0.831, dz, 0.011, 6, PL3, -1, IN);
-          for (const dz of [-0.07, 0, 0.07]) K.discX(0.47, 0.765, dz, 0.018, 8, PL3, -1, IN);
-          for (const sd of [-1, 1]) { K.discX(0.477, 0.915, sd * 0.66, 0.042, 8, PL3, -1, IN); K.discX(0.475, 0.915, sd * 0.66, 0.032, 8, [0.03, 0.03, 0.035], -1, IN); }
+          for (const dz of [-0.07, 0, 0.07]) K.discX(0.47, 0.765, dz, 0.018, 6, PL3, -1, IN);
+          for (const sd of [-1, 1]) { K.discX(0.477, 0.915, sd * 0.66, 0.042, 6, PL3, -1, IN); K.discX(0.475, 0.915, sd * 0.66, 0.032, 6, [0.03, 0.03, 0.035], -1, IN); }
           face([[0.488, 0.775, 0.2], [0.488, 0.775, 0.55], [0.478, 0.855, 0.55], [0.478, 0.855, 0.2]], PL2, BK, IN);
           face([[0.48, 0.835, 0.33], [0.48, 0.835, 0.41], [0.479, 0.843, 0.41], [0.479, 0.843, 0.33]], BLK, BK, IN);
           // the steering wheel: a round rim, three spokes, the hub, the column
           { const C = [0.35, 1.085, DZ], ax = [0.6, -0.8], R = 0.18, rr = 0.017, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-            const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+            const rings = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, PL2, inn());
             K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
