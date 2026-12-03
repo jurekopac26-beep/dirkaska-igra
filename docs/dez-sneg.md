@@ -129,7 +129,7 @@ Stolpec »Sneg v resnici« je **ocena po podnebju kraja** (višina, zemljepisna 
 | Pikes Peak (makadam), ZDA | cesta | da, da, da | po izbiri igralca, splošni sneg | lastne tabele razredov | da | makadam: pozimi `COLD.snow` |
 | Los Caracoles, Čile | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da | `rainP` 0.2 |
 | Katu-Jaryk, Rusija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da | makadam: pozimi `COLD.snow` |
-| Harju, Finska | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da | **sever**: zima ni privzeta |
+| Harju, Finska | cesta | da, da, da | **zima privzeta** (`defSeason`), splošni sneg; poletje po izbiri | da / da / da | da | **sever**: privzeta zima od 2. 12. |
 | Bathurst, Avstralija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | redko |  |
 | Chapman's Peak, Južna Afrika | cesta | da, da, da | pozimi brez snega (`noSnow`): zeleno in deževno | da / da / da | ne |  |
 | Tianmen, Kitajska | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | občasno |  |
@@ -137,8 +137,8 @@ Stolpec »Sneg v resnici« je **ocena po podnebju kraja** (višina, zemljepisna 
 | Montréal, Kanada | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da |  |
 | Livorno, Italija | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | redko |  |
 | Bâlea, Romunija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | da |  |
-| Silkeborg, Danska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da | **sever**: zima ni privzeta; videz v #1087 |
-| Kågeröd, Švedska | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da | **sever**: zima ni privzeta; videz v #1087 |
+| Silkeborg, Danska | dirkališče | da, da, da | **zima privzeta** (`defSeason`), splošni sneg; poletje po izbiri | – (dirkališče) | da | **sever**: privzeta zima od 2. 12.; videz v #1087 |
+| Kågeröd, Švedska | dirkališče | da, da, da | **zima privzeta** (`defSeason`), splošni sneg; poletje po izbiri | – (dirkališče) | da | **sever**: privzeta zima od 2. 12.; videz v #1087 |
 | Sosnová, Češka | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | da |  |
 | Izoard, Francija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | da |  |
 | Pembrey, Wales | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | redko | `rainP` 0.45 |
@@ -179,7 +179,7 @@ Stolpec »Sneg v resnici« je **ocena po podnebju kraja** (višina, zemljepisna 
 | Batangas, Filipini | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
 | Quezaltepeque, Salvador | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
 | Aguascalientes, Mehika | dirkališče | da, da, da | po izbiri igralca, splošni sneg | – (dirkališče) | ne | sneg ob izbiri zime ni resničen |
-| Koli, Finska | cesta | da, da, da | **sneg vedno** (videz); mrzel oprijem samo ob izbiri zime | da / da / da | da | **sever**: videz že zimski, oprijem ne |
+| Koli, Finska | cesta | da, da, da | **sneg vedno** (videz); **zima privzeta** (`defSeason`), mrzel oprijem z njo | da / da / da | da | **sever**: privzeta zima od 2. 12. |
 | Kanaba, Uganda | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
 | Tapini, Papua Nova Gvineja | cesta | da, da, da | po izbiri igralca, splošni sneg | da / **ne** / **ne** | ne | sneg ob izbiri zime ni resničen |
 | Canaries, Sveta Lucija | cesta | da, da, da | po izbiri igralca, splošni sneg | da / da / da | ne | sneg ob izbiri zime ni resničen |
