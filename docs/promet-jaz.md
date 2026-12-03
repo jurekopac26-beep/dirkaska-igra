@@ -28,6 +28,10 @@ Države (`PROMET_SETS.jaz`): India, Sri Lanka, Bhutan, Vietnam, Thailand, Malays
 | 10 | gibon | GIBON | jeepney (podaljšan avto z vzdolžnima klopema zadaj) | 6,0 m | krem, rumena, modra, rdeča, srebrna | Filipini: javni prevoz (Wikipedia, Jeepney); CAMPI 2024 (gospodarska vozila 74 %) |
 | 11 | binturong | BINTURONG | kombi z visoko streho (kratek pokrov, drsna vrata, dvojna zadnja vrata) | 5,3 m | bela, srebrna, svetlo modra, bež, sivo zelena | Filipini, Tajska, Vietnam: prevoz potnikov (kombiji za 12–15 potnikov); CAMPI 2024 |
 | 12 | duhec | DUHEC | mikro hatchback s petimi vrati (visoka streha, kratek pokrov, trivaljnik) | 3,5 m | bela, srebrna, rdeča, rumena, svetlo modra | Indija, Šrilanka (vozni park): najcenejši mestni avtomobili pod 3,6 m |
+| 13 | nilgaj | NILGAJ | limuzina s 4 vrati | 4,58 m × 1,748 × 1,467 (medosje 2,589) | bela, srebrno bela, biserno bela | [a], [b] |
+| 14 | anoa | ANOA | poltovornjak z dvojno kabino, visoka pokončna kvadratna maska | 5,325 m × 1,855 × 1,815 (medosje 3,085) | bela, kremno bela, biserno bela | [a], [c] |
+| 15 | cital | ČITAL | majhen hatchback s 5 vrati | 4,14 m × 1,73 × 1,5 (medosje 2,55) | bela, srebrno bela, biserno bela | [a], [b] |
+| 16 | tupaja | TUPAJA | majhna limuzina s 4 vrati (pod 4 m) | 3,995 m × 1,735 × 1,525 (medosje 2,45) | srebrna, svetlo srebrna | [d] |
 
 Brez dvokolesnikov (Indija 19,6 mio na leto, večina prometa v Vietnamu in Indoneziji): pravila prometa jih izključujejo.
 
@@ -36,8 +40,16 @@ Gaikindo, LCGC 2024 (otodriver.com); Tajska FTI 2024 (bangkokpost.com/business/m
 Filipini CAMPI 2024 (gmanetwork.com/news/money/motoring/932813); Malezija MAA 2024 (paultan.org, 21. 1. 2025); Šrilanka DMT, vozni park
 8,53 mio (dailymirror.lk, ft.lk, statistics.gov.lk/abstract2024/CHAP7/7.2.pdf).
 
+Vozila 13–16 (naročilo 3. 12., `ord` 268–271; drugačna oblika in razmerja od 1–12): NILGAJ (indijska antilopa), predloga DELFIN, brez
+strešne table taksija; ANOA (pritlikavi bivol Sulavezija), predloga ARUI, višja pokončna maska, brez meglenk; ČITAL (pegasti jelen
+Indije), predloga FENEK; TUPAJA (drevesna rovka JV Azije), predloga KULAN, kratek zadek limuzine pod 4 m. Vsako do 1400 trikotnikov
+zunaj in znotraj (Normalni); preizkus `PROMET_JAZ_ID=<id> node tests/promet-jaz.test.mjs`.
+
+Viri za 13–16 (dostop 3. 12. 2026, samo mere): [a] paultan.org in wapcar.my, tehnični podatki; [b] carwale.com, tehnični podatki;
+[c] autofun.co.th, tehnični podatki; [d] spinny.com, cars24.com in autocarindia.com, tehnični podatki.
+
 ## Stanje
 
 - MUNGO, BIVOL, BANTENG, VARAN, GAVIAL, NOSAN, LORI, GAUR, GIBON, BINTURONG, DUHEC: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
-- #10–12 narejeni (GIBON, BINTURONG, DUHEC). Naprej: samo #6 avtoriksa, po odločitvi (kartica avtoriksa-1413).
+- #10–12 narejeni (GIBON, BINTURONG, DUHEC). #13–16 narejeni (NILGAJ, ANOA, ČITAL, TUPAJA; naročilo 3. 12.). Naprej: samo #6 avtoriksa, po odločitvi (kartica avtoriksa-1413).
   Avtoriksa (tri kolesa) čaka odločitev (stran Odločitve).
