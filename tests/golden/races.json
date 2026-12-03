@@ -3802,51 +3802,51 @@
  "gaub/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 101.27,
+  "winner": 208.69,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f03acf0eba17ca5fbada1306"
+  "digest": "f06a4d918409fe1bc14d0b57"
  },
  "gaub/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 125.36,
+  "winner": 252.61,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b1c55a4fd676a475a963ec04"
+  "digest": "ab2281159c442b67da7b22cf"
  },
  "gaub/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 98.72,
+  "winner": 204.35,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f9f48b8a49b7941bd2f3ffd2"
+  "digest": "ff7e6db96b4138b299385dda"
  },
  "gaub/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 99.44,
+  "winner": 198.02,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "abfd773a570c04277f2a0300"
+  "digest": "3229ca706e30a647a9a0153f"
  },
  "gaub/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 101.77,
+  "winner": 210.67,
   "spins": 0,
-  "walls": 2,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "5cc42fa188f044fd91656e63"
+  "digest": "3cf87f8549f8718a5b499819"
  }
 }

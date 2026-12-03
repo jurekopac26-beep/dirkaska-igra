@@ -553,10 +553,10 @@
   "jsMs": 1.34
  },
  "gaub": {
-  "calls": 94,
-  "maxCalls": 110,
-  "kverts": 259,
-  "maxKverts": 292,
-  "jsMs": 1
+  "calls": 87,
+  "maxCalls": 98,
+  "kverts": 236,
+  "maxKverts": 286,
+  "jsMs": 0.97
  }
 }

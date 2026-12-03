@@ -2004,23 +2004,23 @@
   }
  },
  "gaub": {
-  "meshes": 302,
-  "verts": 338007,
-  "instances": 1484,
+  "meshes": 657,
+  "verts": 644454,
+  "instances": 3431,
   "props": 0,
-  "crowd": 11,
-  "world": "f27eb43f",
+  "crowd": 3,
+  "world": "506b52e1",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
-   "-:MeshPhongMaterial": "a9294163",
-   "-:MeshLambertMaterial": "f91e1f89",
-   "gbFar:MeshLambertMaterial": "c36e0cf7",
-   "crowd:MeshLambertMaterial": "4118618b",
-   "ao:MeshBasicMaterial": "893e30aa",
-   "life:MeshLambertMaterial": "2bdefae9",
-   "lifeShadow:MeshBasicMaterial": "83780c91",
-   "life:MeshBasicMaterial": "c2ae47ba"
+   "-:MeshPhongMaterial": "99e774c7",
+   "-:MeshLambertMaterial": "b070b5a3",
+   "gbFar:MeshLambertMaterial": "76d76199",
+   "crowd:MeshLambertMaterial": "2bea4dcd",
+   "ao:MeshBasicMaterial": "fe128ec0",
+   "life:MeshLambertMaterial": "c1b3f7d5",
+   "lifeShadow:MeshBasicMaterial": "9014760d",
+   "life:MeshBasicMaterial": "7230fe99"
   }
  }
 }
