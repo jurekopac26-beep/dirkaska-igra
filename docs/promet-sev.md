@@ -16,3 +16,26 @@ Države (`PROMET_SETS.sev`): Denmark, Finland, Sweden, Norway.
 
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | los | LOS | srednji električni SUV, poševen zadek, zaprt nos | 4,75 m | svetlo siva, bela, ledeno modra | [1] [2] [5] |
+| 2 | irvas | IRVAS | srednji karavan (najpogostejši v švedskem voznem parku) | 4,80 m | srebrna, bela, bež | [3] [4] |
+| 3 | leming | LEMING | kompaktna kombilimuzina, 5 vrat | 4,30 m | rdeča, srebrna, svetlo modra | [4] [6] |
+| 4 | rosomah | ROSOMAH | kompaktni SUV, pokončen, dolg pokrov (hibrid) | 4,70 m | bela, peščena, svetlo siva | [3] [6] |
+| 5 | | | majhen crossover | 4,30 m | | [3] [6] [7] |
+| 6 | | | srednji dostavnik (dizel) | 5,00 m | | [8] |
+| 7 | | | električna limuzina s poševnim zadkom | 4,70 m | | [2] [3] |
+| 8 | | | majhna kombilimuzina | 4,05 m | | [6] |
+| 9 | | | velik SUV | 4,95 m | | [1] [3] |
+| 10 | | | pick-up z dvojno kabino | 5,30 m | | [8] |
+| 11 | | | mestni mali avto | 3,60 m | | [7] |
+| 12 | | | majhen dostavnik na osnovi osebnega avta | 4,40 m | | [8] |
+
+Zimski videz (sever: zima): zimske gume z ježki (Švedska: zimske gume 1. 12.–31. 3., ježki 1. 10.–15. 4. [9]); dodatne dolge luči
+na odbijaču ali strehi, na Finskem pogoste LED letve (1–3 dovoljene [10]); umazanija in sneg na spodnjem delu karoserije.
+
+Viri: [1] OFV, Bilåret 2025 (Norveška: 95,9 % električnih, največ srednjih električnih SUV), tek.no 2025; [2] FDM, Bilåret 2025
+(Danska: 69 % električnih, največ srednjih električnih SUV), mobilsiden.dk; [3] volvocars.com/se, vibilagare.se 2025 (Švedska: največ
+srednjih SUV, malih crossoverjev, električnih karavanov in limuzin); [4] vibilagare.se, avgust 2025 (švedski vozni park: največ
+srednjih karavanov, nato kompaktnih kombilimuzin); [5] SSB, Bil og transport (vozni park Norveške); [6] moottori.fi 2025 (Finska: največ
+kompaktnih kombilimuzin in karavanov, malih crossoverjev, kompaktnih SUV); [7] verkkouutiset.fi 2025, Traficom, vozni park;
+[8] SSB, kdo še kupuje neelektrične avte (dostavniki večinoma dizel); [9] transportstyrelsen.se, Vinterdäck; [10] moottori.fi, dodatne
+dolge luči; Traficom, zahteve za luči.
