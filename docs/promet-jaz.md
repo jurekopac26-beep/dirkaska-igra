@@ -16,3 +16,26 @@ Države (`PROMET_SETS.jaz`): India, Sri Lanka, Bhutan, Vietnam, Thailand, Malays
 
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | mungo | MUNGO | kompaktni hatchback, 5 vrat | 3,8 m | rdeča, srebrna, bela | Indija SIAM 2024/25: osebni avti ~1,5 mio (hatchback največ); Indonezija LCGC 204.061 (2024) |
+| 2 | bivol | BIVOL | nizek MPV, 7 sedežev | 4,4 m | srebrna, bela, bež | Indonezija Gaikindo 2024: MPV + LMPV 54 % prodaje, najbolj prodajano vozilo; Filipini, Indija (UV) |
+| 3 | banteng | BANTENG | poltovornjak s podaljšano kabino | 5,3 m | bela, srebrna | Tajska FTI 2024: poltovornjaki največji segment (137.456 jan.–okt.); Filipini CAMPI: gospodarska 74 %; Malezija |
+| 4 | varan | VARAN | majhen SUV pod 4 m | 3,99 m | modra, oranžna, bela | Indija SIAM 2024/25: UV 2,80 mio (65 % osebnih), največ pod 4 m; Malezija MAA |
+| 5 | — | — | majhna limuzina | 4,4 m | — | Indija, Malezija, Tajska, Vietnam (prodaja) |
+| 6 | — | — | triciklični avtorikša | 2,7 m | — | Indija SIAM: 741.420 triciklov (2024/25); Šrilanka DMT: 1,19 mio v voznem parku; fizika ima 4 kolesa (vprašanje) |
+| 7 | — | — | mini tovornjak s kabino nad osjo in ravnim kesonom | 3,8 m | — | Indija SIAM: gospodarska 956.671 (največ lahka); Indonezija, Filipini |
+| 8 | — | — | škatlast mikro kombi | 4,0 m | — | Indonezija, Indija, Šrilanka |
+| 9 | — | — | SUV s 7 sedeži na šasiji poltovornjaka | 4,8 m | — | Tajska, Filipini, Indonezija, Malezija |
+| 10 | — | — | jeepney (podaljšan avto z zadnjima klopema) | 6,0 m | — | Filipini (javni prevoz) |
+| 11 | — | — | kombi z visoko streho | 5,3 m | — | Filipini, Tajska, Vietnam (prevoz potnikov) |
+| 12 | — | — | mikro hatchback | 3,5 m | — | Indija, Šrilanka (vozni park) |
+
+Brez dvokolesnikov (Indija 19,6 mio na leto, večina prometa v Vietnamu in Indoneziji): pravila prometa jih izključujejo.
+
+Viri: SIAM letna prodaja 2024/25 (outlookbusiness.com); JETRO o trgu Indonezije 2024 (jetro.go.jp/biz/areareports/2025/a5957b13d4abad41.html);
+Gaikindo, LCGC 2024 (otodriver.com); Tajska FTI 2024 (bangkokpost.com/business/motoring/2931522, data.thaiauto.or.th Facts & Figures 2024);
+Filipini CAMPI 2024 (gmanetwork.com/news/money/motoring/932813); Malezija MAA 2024 (paultan.org, 21. 1. 2025); Šrilanka DMT, vozni park
+8,53 mio (dailymirror.lk, ft.lk, statistics.gov.lk/abstract2024/CHAP7/7.2.pdf).
+
+## Stanje
+
+- MUNGO, BIVOL, BANTENG, VARAN: v delu (veja `promet/regija-jaz`, PR #1413).
