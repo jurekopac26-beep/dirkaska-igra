@@ -16,3 +16,30 @@ Države (`PROMET_SETS.oce`): Australia, Papua New Guinea, Fiji, Samoa, Palau.
 
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | kenguru | KENGURU | dvojna kabina, keson, 4×4 (lestvičasta šasija), zaščitni lok spredaj | 5,37 m | bela, srebrna, peščena | [1] [2] [4] |
+| 2 | koala | KOALA | srednji SUV (samonosna karoserija) | 4,60 m | srebrna, bela, svetlo modra | [1] [2] |
+| 3 | vombat | VOMBAT | velik terenski SUV na šasiji, 7 sedežev, škatlast | 4,90 m | bela, peščena, srebrna | [1] [4] |
+| 4 | dingo | DINGO | kompaktni hatchback, 5 vrat | 4,37 m | rdeča, bela, svetlo modra | [3] [5] |
+| 5 | — | — | majhen SUV / crossover | 4,35 m | — | [1] |
+| 6 | — | — | kombi / minibus (taksi, PMV), visoka streha | 5,30 m | — | [4] [5] [6] |
+| 7 | — | — | električni srednji crossover, gladek nos | 4,75 m | — | [1] |
+| 8 | — | — | težak škatlast terenec, dolga zadnja kabina s klopmi (»troop carrier«) | 5,20 m | — | [4] |
+| 9 | — | — | srednja limuzina (taksi) | 4,90 m | — | [5] |
+| 10 | — | — | majhen karavan (rabljen uvoz) | 4,40 m | — | [5] [6] |
+| 11 | — | — | enoprostorec (MPV), 7 sedežev | 4,60 m | — | [5] |
+| 12 | — | — | majhen avtobus (~25 sedežev) | 7,00 m | — | [4] [7] |
+
+Viri (pregledano 3. 12. 2026):
+1. Avstralija, prodaja novih vozil 2025 (VFACTS): carsales.com.au, »VFACTS 2025: Toyota tops record year …«; FCAI, »Australia's new
+   vehicle market remains resilient« (SUV ~60 %, lahka gospodarska ~21 %, osebni avtomobili 157 484, −22,6 %).
+2. AAP, »Hybrids, SUVs and utes race away with 2025 car sales«.
+3. ABS Motor Vehicle Census in BITRE Road Vehicles Australia (vozni park ~20 mio., velik delež manjših osebnih avtov in hatchbackov).
+4. Papua Nova Gvineja: težki terenci s kabino ali dolgo zadnjo kabino ~30 % prodaje (2014: 30,1 %, 2017: 28,3 %), dvojna kabina 4×4,
+   avtobus ~25 sedežev, minibusi PMV (bestsellingcarsblog.com, poročila PNG 2015 in 2018).
+5. Fidži: rabljeni uvoz iz Japonske, najpogostejši kombi, limuzina in karavan srednjega razreda, MPV, hibridi, taksiji limuzine
+   (Fiji Bureau of Statistics prek Pacific Data Hub; Fiji Sun 2021; fijivillage).
+6. Samoa, LTA registracije 2000–2013 (osebni, pick-up, tovorni, kombi, avtobus, taksi) in Palau, uvoz pretežno iz Japonske
+   (Pacific Data Hub; OEC).
+7. Pacific Data Hub, registracije po kategorijah (avtobusi v Samoi in Fidžiju).
+
+Kolesarjev in motoristov ni (pravilo regij). Vrste 5–12 so načrt za naslednje seje.
