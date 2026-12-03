@@ -1,4 +1,4 @@
-// Garaža, podrobni model: JEŽEK (majhen električni trivratni kombilimuzina, pogon spredaj). Samo za garažo (garaza.html); dirka ga ne naloži.
+// Garaža, podrobni model: JEŽEK (majhna električna trivratna kombilimuzina, pogon spredaj). Samo za garažo (garaza.html); dirka ga ne naloži.
 // Pogodba (#1162): GarazaDetajl['jezek'](THREE, ctx) vrne Object3D v lokalnih koordinatah avta (x naprej, y gor, z bočno, −z levo), ki se doda
 // na obstoječi garažni model. ctx = { car, skoda, kakovost }. Vsak Mesh ima userData.cona in po potrebi userData.del.
 // Značaj: LED pasova spredaj in zadaj s celicami, zaprta maska z radarjem, ploska kljuka, steklena streha s tesnilom, aerodinamična platišča, zadaj bobni, brez izpuha, zaslon čez armaturo.
