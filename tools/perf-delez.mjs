@@ -43,7 +43,7 @@ for (const f of fs.readdirSync(path.join(REPO, 'js')).filter(f => /^world-.*\.js
 }
 
 // cevi: skupna ogrodja (world.js, render.js, …) in ovoji World.build v drugih datotekah (world-sneg.js, …), ki sami ne rišejo
-const PLUMB = /^(world|render|perf-mesta|perf-gore|nvbake|game|core|lestvica)\.js|:(World|Object)\.build@/;
+const PLUMB = /^(world|render|perf-mesta|perf-gore|nvbake|game|core|lestvica)\.js|:World\.build@/;
 const bare = (x) => x.replace(/@\d+$/, '');
 const srv = await serve();
 const browser = await launch();
