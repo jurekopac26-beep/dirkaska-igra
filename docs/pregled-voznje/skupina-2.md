@@ -24,6 +24,8 @@ Sovoznik: opombe urejene in vse med štartom in ciljem (odprte ceste); na krožn
 Štoparica v brskalniku (2. 12., Chromium brez grafične kartice, avtopilot 90 s na vsaki od 10 prog): prikazani čas se ujema s časom dirke (krožne: od začetka kroga, odprte: od štarta) na največ 0,03 s, nikoli ne teče nazaj, brez napak JS; Cusco, Eljem in Ghoufi do cilja, končni čas pravilen.
 Ni preverjeno: zatikanje slike in nevidne stene (zahteva pravo napravo z grafično kartico in pogled; v Node je trk z ograjo merjen, nevidnih ovir ni bilo).
 
+Svež `main` 3. 12. (7642d2a): od zadnje osvežitve nobena od 10 prog ni spremenjena, v `js/` so samo štiri nove datoteke za videz in zmogljivost (`world-dez.js`, `world-sneg.js`, `world-realizem1.js`, `perf-mesta.js`); ugotovitve veljajo, meritve niso ponovljene.
+
 Popravki (O-1-29, ena proga na PR): nobenega PR. Obe najdbi na Elli izvirata iz stika med avtoma (trki, samo Fable); Hakone ni napaka; čas 1. kroga ostane, kot je (odločitev 2. 12.).
 
 Odprti PR, ki se dotikajo prog skupine: dodelave #1259 gudauri, #1255 hakone, #1252 furka, #1249 ella, #1232 cusco, #1215 eljem, #1209 hiva, #1197 ghoufi; #1098 zamrznitev Harju; #1179 vrsta (Envalira); #1171 grafika chase (Hakone); #1079 realizem (Hakone, Hiva); #1018 stranske ceste (Gudauri); #1016 odcepi (Cusco, Hiva).
