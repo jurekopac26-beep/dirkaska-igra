@@ -6,7 +6,7 @@
 // too (Glas in napis, the default): lying, with the sound on, every call said from the recorded sheet (js/data/sovoznik-en.js, Comm.note;
 // not by the browser's speechSynthesis), ahead of the bend by the call's length (game.js cdLead: 60-260 m), Ouninpohja's the same. The switch in the settings (Sovoznik: Izklop, Napis, Glas in napis): off, no calls
 // and no numbers on the sign; switched on during the race, the calls from there on; the captions only, a rally stage without the voice; the
-// voice on a rally stage as before. The calls themselves (and none on a circuit): tests/sovoznik.test.js.
+// voice on a rally stage as before. Tapini: the first call already under the start lights (#1342). The calls themselves (and none on a circuit): tests/sovoznik.test.js.
 //   node tests/browser/sovoznik.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -123,6 +123,18 @@ try {
       T.check('Sovoznik Napis: a rally stage\'s calls without the voice; Glas in napis: with it, as before',
         v2 === 2 && cap.calls > 20 && !cap.voice && v1 === 1 && r0 && voice.calls > 20 && voice.voice,
         `Napis: ${cap.calls} calls, voice ${cap.voice}; Glas in napis (the stage again: ${r0}): ${voice.calls} calls, voice ${voice.voice}`);
+      // the first call already under the start lights (game.js updateCodrv: pre; pregled vožnje 7, #1342): Tapini's first note 14 m past
+      // the start, in reach of the standing car; its caption kept to the green and after it
+      await startTrack(page, 'tapini');
+      const st = await page.evaluate(async () => {
+        const g = window.__game, fr = () => new Promise(r => requestAnimationFrame(() => r()));
+        let lit = 0, pre = 0, cap = '';
+        for (let i = 0; i < 200 && g.phase !== 'racing'; i++) { if (g.phase === 'lights') { lit++; if (g.codrv.log.length) { pre++; cap = g.codrv.cap; } } g.sim(0.2, true); await fr(); }
+        return { lit, pre, cap, at: g.codrv.cap, n: g.codrv.log.length, t: g.codrv.log.length ? g.codrv.log[0].t : -1 };
+      });
+      T.check('Tapini: the first call under the start lights, its caption kept to the green',
+        st.lit > 0 && st.pre > 0 && st.n === 1 && st.t === 0 && !!st.cap && st.at === st.cap,
+        `${st.lit} frames of the lights, ${st.pre} with the call; ${st.n} call(s) at the green (the first at ${st.t} s), caption "${st.cap}" then "${st.at}"`);
       if (errors.length) T.check(`${tag}: no errors on the page after the switch`, false, errors.slice(0, 3).join(' | '));
     }
     await ctx.close();
