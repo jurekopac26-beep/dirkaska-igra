@@ -4823,7 +4823,9 @@ const Core = (function () {
   // sets it for the visit: js/game.js, frame). fb, fm: past that cap a lone player's frame, in a race of any size, catches up to fm steps
   // while one more, at the cost of its steps so far, keeps them within fb ms of the real clock (0: the cap alone, as it was till 29. 11.;
   // the quick entry's proracun=0-40 sets it for the visit)
-  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, off: false };
+  // tw: not the LOD itself, from more than that many cars on Race._tow looks along a window sorted by q.s instead of over the whole field (the same
+  // cars, f their largest: the same tow to the bit, tests/gneca.test.js; Spa, 16 cars: 0.015 -> 0.008 ms a step, docs/gneca-meritve.md)
+  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, off: false, tw: 8 };
   // the indices 0..n-1 in I sorted by cmp, ties by the index (what a stable sort of the list gives), by insertion from the order I had the last
   // time: from one step to the next only a few cars change places (Race._byDist, the order)
   function isortIx(I, n, cmp) {
@@ -8782,9 +8784,10 @@ const Core = (function () {
     }
     _tow(dt) {   // (dt: the step; none, at once: the tests' look at the wake itself)
       const cars = this.cars, T = this.track, L = T.len, lv = T.cross.length > 0, racing = this.state === 'racing' || this.state === 'done';
-      // (a big field: the cars that can give a tow sorted by q.s, each car looks only 3-TOW_RNG m ahead of it, over the line on a circuit)
+      // (more than LOD.tw cars: the cars that can give a tow sorted by q.s, each car looks only 3-TOW_RNG m ahead of it, over the line on a circuit;
+      // the same cars as the loop over all of them, and f their largest, so the same to the bit: docs/gneca-meritve.md)
       let W = null;
-      if (cars.length > BIG_FIELD && racing) { W = this._bpO().tw; W.length = 0; for (const o of cars) if (!o.inPit && o.x !== 1e5 && !(o.speed < 10)) W.push(o); W.sort((a, b) => a.q.s - b.q.s); }
+      if (cars.length > LOD.tw && racing) { W = this._bpO().tw; W.length = 0; for (const o of cars) if (!o.inPit && o.x !== 1e5 && !(o.speed < 10)) W.push(o); W.sort((a, b) => a.q.s - b.q.s); }
       const ST = this._lod && this._lod.on ? this._lod.st : null, SD = ST ? this._lod.dt : null;
       for (let ci = 0; ci < cars.length; ci++) {
         const c = cars[ci]; if (ST && !ST[ci]) continue;   // (LOD: a far car between its steps, its tow as it was)
