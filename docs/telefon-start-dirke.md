@@ -54,3 +54,24 @@ Svet je bit za bitom enak (`world.test`: livorno, nring, pikes, hakone, lombok, 
 - `valueNoise2`: `& 63` namesto dvojnega ostanka pri deljenju.
 
 **Sklep:** povprečno okoli −0,9 s, več na pikes (−2,5 s) in nring (−1,2 s). To je pod mejo ~1 s, zato se ustavim. Ostanejo `tri` (0,25–0,45 s; `Math.hypot` ni dovoljeno zamenjati, ker bi se spremenilo zaokroževanje), `finish` in na Lomboku metanje žarkov three.js (~0,8 s). Večji dobiček prinesejo samo graditelji v fazah.
+
+### Krog 3 (3. 12. 2026, isti ukaz, `--cpu=4`, povprečje dveh meritev)
+
+**(a) Svet po kosih.** `World.build` je zdaj generator (`World.begin` / `World.step`, `Render.buildWorldSteps`). Med graditeljem sveta in koraki `finish` (AO, obraba ceste, trava, table za zaviranje, življenje, ljudje) igra izriše sličico nalaganja. Svet je bit za bitom enak (`world.test`, 13 prog).
+
+| proga | najdaljša sličica prej → potem (s) | do prve sličice prej → potem (s) |
+|---|---|---|
+| livorno | 11,2 → 9,0 | 13,9 → 13,0 |
+| nring | 14,8 → 9,9 | 17,9 → 16,6 |
+| pikes | 11,9 → 10,2 | 13,7 → 13,3 |
+| hakone | 11,0 → 9,3 | 13,3 → 13,5 |
+| lombok | 12,2 → 8,0 | 14,2 → 14,6 |
+
+Najdaljši kos je zdaj sam graditelj sveta (EXT). Nadaljnje deljenje bi zahtevalo `yield` znotraj vsakega graditelja.
+
+**(b) Nočne luči v vzdržljivostni dirki.** `precompile(true, race.endu)` v `newRace` enkrat zaigra noč (`setTodK(1)`), prevede programe in vrne dan, preden se karkoli izriše. Prevede reflektorje, luči boksov, žaromete, okna in sij (`bloomPass`). Žarometi ostanejo zgrajeni (skriti podnevi). Material luči boksov je obdržan (`pcNight`).
+- Novi programi med `setTodK` 0 → 1 (Spa, RBRing): prej 2–3 ob k = 0,005, 1 ob 0,2 in 3 ob 0,25; zdaj nobenega. Lombok: ostane en `MeshDepthMaterial` ob 0,54, ki ni povezan s časom dneva.
+- `setTodK` nikjer več nad 5 ms (prej 6–8 ms ob 0,2).
+- Cena je ~40–90 ms enkrat med nalaganjem (CPU ×4). Vidnih predmetov in `lookInfo` je pred vajo in po njej enako.
+
+**(c) MajorGC po zeleni luči:** ni narejeno, ostaja za naslednji krog.
