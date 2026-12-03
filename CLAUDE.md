@@ -4,7 +4,6 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 
 ## Proge
 - Ime »Kraj, Država«; datoteke: `js/tracks/<id>.js`, `js/lang.js`, `README.md`, `docs/proge/`, `docs/igra.md`.
-- Prevodi proge: `js/lang/<id>.js`.
 - **Zamrznjene** (`test: true`, `pending: true`) ne spreminjaj (`--dovoli` samo na izrecno prošnjo); delovati morata Jezero in Toskana.
 - **Nove proge se ne začenjajo** (O-1-14, 1. 12.): začete dokončamo, obstoječe posodabljamo (vsaka svoja raziskava in značaj, po virih).
 - Iz države **ena** nova proga (`docs/proge-po-drzavah.md`, tudi odprti PR); sever: zima, finska Koli.
@@ -34,7 +33,6 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 ## Seje
 - **Nov Matej vsak dan** ob 5.00 s predajo; ob 5.00 seznam PR, po »ok« jih pripelje Združevanje. Ena tema na sejo; vprašanja na stran Odločitve (`docs/vprasanja.md`); ure ljubljanske.
 - **Ena tema, ena seja**: Matejeve odločitve iste teme v eno sejo; iskanje in velike izpise bere podagent (O-1-32). **Predaja pri ~80 tisoč konteksta**; velikih sej ne budi po več kot 1 h: nova s predajo.
-- Predaja koordinaciji: 5 vrstic po `docs/predaja.md`.
 - **Model**: Opus zasnova, koda, proge, meni; Fable 5.2 grafika, fizika; **Trki samo Fable 5.2**; **rutina samo Haiku/Sonnet**; spori, dokumenti, vrsta, Združevanje Sonnet medium. Modela in napora ne menjaj; max samo trki, grafika, težke napake, zasnova. **Težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli** (od 18. 11.). **Varčuj Fable na partyslo, biketraveler, croatiadata: samo gneča #1319, dokler ni rešeno** (O-1-11). Koordinacija ob zagonu preveri model in napor.
 - **Več agentov samo za trke** (do 5, preverjanje enkrat pred `main`).
 - **Poraba 100 % 24 h pred iztekom**: več kot 5 točk pod ciljem seje dodajaj (največ 30, O-2-2), do 5 točk pod ciljem 2, nad ciljem nobene nove.

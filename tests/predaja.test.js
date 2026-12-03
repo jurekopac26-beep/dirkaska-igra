@@ -68,6 +68,11 @@ const tool = (...a) => spawnSync(process.execPath, [TOOL, ...a], { cwd: dir, enc
     assert.ok(/^1\. Narejeno: /.test(k[1]) && /^2\. Testi: OK 7 testov$/.test(k[2]) && /^3\. Spori: ni$/.test(k[3]), r.stdout);
     assert.ok(/^4\. Ostane: slika menija; dež$/.test(k[4]) && /^5\. Vprašanje: `proga-a`/.test(k[5]), r.stdout);
     assert.ok(k.every(l => l.length <= 100), r.stdout);
+    // a merge commit (main merged into the branch) is not listed as work
+    git('checkout', '-q', 'main'); write('m.txt', 'm\n'); git('add', '-A'); git('commit', '-q', '-m', 'main naprej');
+    git('checkout', '-q', 'veja'); git('merge', '-q', '--no-edit', '-m', 'Merge main into veja', 'main');
+    r = tool('--base', 'main', '--kratko');
+    assert.ok(!/Merge main/.test(r.stdout), r.stdout);
     // a base that does not exist
     r = tool('--base', 'nikjer'); assert.strictEqual(r.status, 2); assert.ok(/no base/.test(r.stderr));
     console.log('OK predaja');

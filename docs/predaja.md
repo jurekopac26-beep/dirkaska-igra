@@ -11,6 +11,6 @@ Seja <ime>; veja <veja>; PR #<št.>
 5. Vprašanje: <ključ na strani Odločitve ali ni>
 ```
 
-Vprašanja so na strani Odločitve (`docs/vprasanja.md`). Commit: vrstici `ostane: …` in `vprasanje \`ključ\`` ju orodje prebere.
+Narejeno: zadnja dva commita veje brez spojitev (`--no-merges`). Vprašanja so na strani Odločitve (`docs/vprasanja.md`). Commit: vrstici `ostane: …` in `vprasanje \`ključ\`` ju orodje prebere.
 
-**Predlog vrstice za `CLAUDE.md`** (Seje, ne spreminjaj brez odločitve): »Predaja koordinaciji: 5 vrstic po `docs/predaja.md` (`tools/predaja.mjs --kratko`).«
+**Predlog vrstice za `CLAUDE.md`** (Seje; gre v dnevni PR pravil, ne v to vejo): »Predaja koordinaciji: 5 vrstic po `docs/predaja.md` (`tools/predaja.mjs --kratko`).«

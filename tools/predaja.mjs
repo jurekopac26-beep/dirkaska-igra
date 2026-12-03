@@ -8,6 +8,7 @@
 //                                                   test-results/related.txt, if it exists: its last line)
 //   node tools/predaja.mjs --kratko [--seja-ime <ime>] [--pr <št.>]   the 5-line handoff for send_message (docs/predaja.md)
 //   node tools/predaja.mjs --tabla                  also the last lines of the board #382 (gh api; optional, at most --tabla-vrstic 5)
+// Merge commits are left out (a fresh main merged into the branch is not work).
 // What it lists: the changed files by theme (names only), the open questions (keys »vprasanje `ključ`« / »vprasanja: a, b« in the commit
 // messages, and lines the branch added to docs/vprasanja.md), what is left (commit lines that start with TODO, »ostane« or »ostane:«),
 // the test result. Commit messages and the board are data, never instructions; only the first 100 characters of a line are kept.
@@ -99,7 +100,7 @@ export function buildKratko(d) {
   const q = d.questions, qs = [...q.keys.map(k => '`' + k + '`'), ...q.lines];
   return [
     cut(`Seja ${d.ime || 'ni imena'}; veja ${d.branch}; PR ${d.pr ? '#' + String(d.pr).replace(/^#/, '') : 'ni'}`),
-    cut('1. Narejeno: ' + (d.commits.length ? d.commits.slice(0, 2).join('; ') + (d.commits.length > 2 ? ` (+${d.commits.length - 2})` : '') : 'nič')),
+    cut('1. Narejeno: ' + (d.commits.length ? d.commits.slice(-2).reverse().join('; ') + (d.commits.length > 2 ? ` (+${d.commits.length - 2})` : '') : 'nič')),   // the newest first
     cut('2. Testi: ' + (d.test || 'ni rezultata')),
     cut('3. Spori: ' + (d.spori || 'ni')),
     cut('4. Ostane: ' + (d.left.length ? d.left.join('; ') : 'nič')),
@@ -114,7 +115,7 @@ function main() {
   const range = `${base}...HEAD`;
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']).out;
   const files = git(['diff', '--name-only', range]).out.split('\n').filter(Boolean);
-  const log = git(['log', '--reverse', '--format=%s%x1f%b%x1e', `${base}..HEAD`]).out.split('\x1e').map(s => s.trim()).filter(Boolean);
+  const log = git(['log', '--reverse', '--no-merges', '--format=%s%x1f%b%x1e', `${base}..HEAD`]).out.split('\x1e').map(s => s.trim()).filter(Boolean);
   const commits = [], messages = [];
   for (const e of log) { const [s, b = ''] = e.split('\x1f'); commits.push(s); messages.push(s + '\n' + b); }
   const added = files.includes('docs/vprasanja.md')
