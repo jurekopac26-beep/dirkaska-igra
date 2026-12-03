@@ -1,6 +1,7 @@
 // Promet JA (docs/promet-juzna-amerika.md): the traffic-only vehicles of South America's tracks (js/promet/*.js, Core.PROMET) drawn: near
 // as their kit body's shell (instanced, colour-coded paint), far as boxes of their size; none of the old traffic cars on such a track; one
 // hit, a full view of its Car (dents, parts off, a wheel off) in place of its instance; within the draw calls' and vertices' limits; no errors.
+// None of them loaded at the start, only before the race on Caracoles (docs/promet-regije.md).
 // Pictures: PROMET_SLIKE=dir saves the chase view before and after the hit (docs/vprasanja.md).
 import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
 
@@ -10,7 +11,13 @@ const browser = await launch();
 const shots = process.env.PROMET_SLIKE || '';
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
+  // the regions' vehicles not loaded at the start, only before a race on a track of their region (docs/promet-regije.md)
+  const pmLoaded = () => page.evaluate(() => ({ n: Core.PROMET.length, js: document.querySelectorAll('script[src*="js/promet/"]').length }));
+  const s0 = await pmLoaded();
+  T.check('no region\'s traffic vehicles loaded at the start', s0.n === 0 && s0.js === 0, JSON.stringify(s0));
   await startTrack(page, 'caracoles', 'traffic');
+  const s1 = await pmLoaded();
+  T.check('Južna Amerika\'s loaded before the race on Caracoles', s1.n >= 12 && s1.js >= 12, JSON.stringify(s1));
   await simulate(page, 2);
   // on until one of them is near the player's car (the oncoming traffic)
   for (let k = 0; k < 40 && !(await page.evaluate(() => { const g = window.__game, P = g.race.player; return g.race.tf.veh.some(v => v.pm && !v.off && Math.hypot(v.x - P.x, v.z - P.z) < 60); })); k++) await simulate(page, 1);
