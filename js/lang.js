@@ -619,6 +619,7 @@
     'Vroči hečbek s prednjim pogonom za drift: bela streha, visoko krilo, zlata platišča.': 'A front-drive hot hatch made for drifting: a white roof, a tall wing, gold rims.',
     'Širok kupe 4x4 za gimkano: veliko krilo, široki blatniki in zajemalka na strehi.': 'A wide 4x4 gymkhana coupe: a big wing, wide arches and a scoop on the roof.',
     'Električni fastback z dvema motorjema za drift: steklena streha, svetlobna pasova.': 'An electric fastback with two motors, made for drifting: a glass roof, two light bars.',
+    'Električni pickup 4x4 z dvema motorjema: zaprt nos s svetlobnim pasom, odprt keson.': 'An electric 4x4 pickup with two motors: a closed nose with a light bar, an open bed.',
     'Terenski poltovornjak na šestih gnanih kolesih: snorkel, svetlobni pas, dolg keson.': 'An off-road pickup on six driven wheels: a snorkel, a light bar, a long bed.',
     'Izvenserijski velik terenec 4x4 s trdo streho, vitlom in rezervnim kolesom zadaj.': 'A one-off big 4x4 with a hardtop, a winch and a spare wheel on the back.',
     'Pošastni tovornjak: lupina poltovornjaka na cevni šasiji in ogromna kolesa.': 'A monster truck: a pickup body on a tube chassis and huge wheels.',
