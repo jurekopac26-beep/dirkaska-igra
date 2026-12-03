@@ -12,3 +12,8 @@ Kratka mestna proga po današnjih cestah El Jema, mesta sredi oljčnih nasadov t
 - **Meni:** slika `assets/tracks/eljem.webp` in `eljem-rain.webp`, ovinek »Ob amfiteatru« (`assets/maps/corner-eljem.webm`, `tools/menu-corners.json`), kraj na globusu in obris Tunizije (`tools/menu-globe.mjs`), zastava `assets/flags/tunisia.svg`.
 - **Približki:** enotna dirkalna širina, ločilne ograje namesto pravih robnikov, višine hiš (OSM jih nima), širine stranskih ulic po razredu ceste, razporeditev dreves po pokrovnosti tal (ESA WorldCover), poenostavljen amfiteater (brez podzemnih hodnikov in notranjih prostorov, brez napisov in kipov).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.
+
+## Primerjava z viri (december 2026)
+- **Sredinska črta:** proti današnjim cestam OSM (prek Overture Maps, izdaja 2026-10-21; API OSM iz okolja ni dosegljiv) odstopa v povprečju 0,04 m, 95 % točk pod 0,2 m, največ 0,8 m (krožišče pred startom, s ≈ 345 m). Ostane, kot je.
+- **Višine:** model tal je od površinskega modela (Copernicus GLO-30) odštel strehe OSM z 0,8 × 9 m = 7,2 m na celico, polno pokrito s strehami. Lokalna regresija (ravnina + delež streh, okna 300–600 m, 31–88 oken) pokaže, da je model nad strehami El Jema višji samo za ~1,3 m na polno pokrito celico (nizke hiše, celice 30 m). Zato je bila cesta skozi gosto mesto (s ≈ 1200–1700 m) 3–4 m prenizko, z umetno kotanjo do 102,7 m.
+- **Širine:** OSM tu nima `width` ne `lanes` (vse terciarne, krožišče sekundarno); dirkalna širina ostane.
