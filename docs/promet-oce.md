@@ -21,13 +21,13 @@ Države (`PROMET_SETS.oce`): Australia, Papua New Guinea, Fiji, Samoa, Palau.
 | 3 | vombat | VOMBAT | velik terenski SUV na šasiji, 7 sedežev, škatlast | 4,90 m | bela, peščena, srebrna, svetlo bronasta | [1] [4] |
 | 4 | dingo | DINGO | kompaktni hatchback, 5 vrat | 4,37 m | rdeča, bela, svetlo modra | [3] [5] |
 | 5 | valabi | VALABI | majhen SUV / crossover | 4,35 m | bela, srebrna, svetlo modra, oranžna, peščena | [1] |
-| 6 | — | — | kombi / minibus (taksi, PMV), visoka streha | 5,30 m | — | [4] [5] [6] |
+| 6 | emu | EMU | kombi / minibus (taksi, PMV), visoka streha | 5,30 m | bela, srebrna, svetlo modra, kremna | [4] [5] [6] |
 | 7 | kljunas | KLJUNAŠ | električni srednji crossover, gladek nos | 4,75 m | bela, srebrna, svetlo modra, rdeča, svetlo siva | [1] |
 | 8 | kazuar | KAZUAR | težak škatlast terenec, dolga zadnja kabina s klopmi (»troop carrier«) | 5,20 m | bela, peščena, svetlo siva, svetlo modro siva | [4] |
-| 9 | — | — | srednja limuzina (taksi) | 4,90 m | — | [5] |
-| 10 | — | — | majhen karavan (rabljen uvoz) | 4,40 m | — | [5] [6] |
-| 11 | — | — | enoprostorec (MPV), 7 sedežev | 4,60 m | — | [5] |
-| 12 | — | — | majhen avtobus (~25 sedežev) | 7,00 m | — | [4] [7] |
+| 9 | (kakadu) | (KAKADU) | srednja limuzina (taksi) | 4,90 m | — | [5] |
+| 10 | (kukabura) | (KUKABURA) | majhen karavan (rabljen uvoz) | 4,40 m | — | [5] [6] |
+| 11 | (kuskus) | (KUSKUS) | enoprostorec (MPV), 7 sedežev | 4,60 m | — | [5] |
+| 12 | (dugong) | (DUGONG) | majhen avtobus (~25 sedežev) | 7,00 m | — | [4] [7] |
 
 Viri (pregledano 3. 12. 2026):
 1. Avstralija, prodaja novih vozil 2025 (VFACTS): carsales.com.au, »VFACTS 2025: Toyota tops record year …«; FCAI, »Australia's new
@@ -42,4 +42,4 @@ Viri (pregledano 3. 12. 2026):
    (Pacific Data Hub; OEC).
 7. Pacific Data Hub, registracije po kategorijah (avtobusi v Samoi in Fidžiju).
 
-Kolesarjev in motoristov ni (pravilo regij). Vrste 5, 7 in 8 so narejene (PR #1414); vrsta 6 (kombi, predvideno ime EMU, `emu`) in vrste 9–12 so načrt za naslednje seje. Vsako vozilo ima največ 1400 trikotnikov zunanje lupine.
+Kolesarjev in motoristov ni (pravilo regij). Vrste 1–8 so narejene (PR #1414; EMU iz predloge `kazuar.js`, ord 178). Vrste 9–12 so načrt za naslednje seje; imena v oklepaju so predvidena in 3. 12. preverjena prosta na vseh vejah `promet/*` (VARAN je zaseden na `promet/regija-jaz`). Vsako vozilo ima največ 1400 trikotnikov zunanje lupine.

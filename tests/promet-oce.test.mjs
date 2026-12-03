@@ -13,9 +13,9 @@ const png = (f, d) => fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
   await startTrack(page, 'koror', 'traffic');   // (the region's vehicles: in index.html's <template>, loaded before a race on its track)
-  const ids = await page.evaluate(() => Core.PROMET.filter(M => M.traffic === 'oce').map(M => M.id));
+  const all = await page.evaluate(() => Core.PROMET.filter(M => M.traffic === 'oce').map(M => M.id)), one = process.env.PROMET_OCE_ID || '', ids = all.filter(i => !one || i === one);   // (PROMET_OCE_ID: only that one's kit)
   await page.evaluate(() => window.__game.onAction('to-title'));
-  T.check('the region has its vehicles', ids.length > 0, ids.join(' '));
+  T.check('the region has its vehicles', ids.length > 0, all.join(' '));
   // the kits: each one's model put among the cars (on this page only), its kit built: ok, within its budget
   await page.evaluate(async () => { const g = window.__game; g.onAction('to-car'); await new Promise(r => setTimeout(r, 400)); });
   for (const id of ids) {
@@ -32,7 +32,7 @@ try {
   const st = () => page.evaluate(() => { const g = window.__game, tf = g.race.tf, pm = new Set(tf.pm), I = Render.roadInfo().pm;
     return Object.assign({ veh: tf.veh.length, pmOnly: tf.veh.filter(v => v.kind === 0).every(v => pm.has(v.pm)), ids: [...new Set(tf.veh.filter(v => v.pm).map(v => v.pm.id))] }, I); });
   const a = await st();
-  T.check('the traffic on Koror is the region\'s vehicles, drawn, none of the old cars', a.pmOnly && a.near + a.far > 0 && a.old === 0 && a.ids.every(i => ids.includes(i)), JSON.stringify(a));
+  T.check('the traffic on Koror is the region\'s vehicles, drawn, none of the old cars', a.pmOnly && a.near + a.far > 0 && a.old === 0 && a.ids.every(i => all.includes(i)), JSON.stringify(a));
   if (shots) await page.screenshot({ path: shots + '/promet-oce-cel.png' });
   const hit = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player;
     const v = tf.veh.filter(v => v.pm && !v.off).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
