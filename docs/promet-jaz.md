@@ -22,7 +22,7 @@ Države (`PROMET_SETS.jaz`): India, Sri Lanka, Bhutan, Vietnam, Thailand, Malays
 | 4 | varan | VARAN | majhen SUV pod 4 m | 3,99 m | modra, oranžna, bela | Indija SIAM 2024/25: UV 2,80 mio (65 % osebnih), največ pod 4 m; Malezija MAA |
 | 5 | gavial | GAVIAL | majhna limuzina, 4 vrata | 4,4 m | bela, srebrna, bež, svetlo modra | Indija SIAM 2024/25 (limuzine v osebnih), Malezija MAA 2024, Tajska FTI 2024, Vietnam (prodaja) |
 | 6 | — | — | triciklični avtorikša | 2,7 m | — | Indija SIAM: 741.420 triciklov (2024/25); Šrilanka DMT: 1,19 mio v voznem parku; fizika ima 4 kolesa (vprašanje) |
-| 7 | — | — | mini tovornjak s kabino nad osjo in ravnim kesonom | 3,8 m | — | Indija SIAM: gospodarska 956.671 (največ lahka); Indonezija, Filipini |
+| 7 | nosan | NOSAN | mini tovornjak s kabino nad osjo in ravnim kesonom | 3,8 m | bela, rumena, svetlo modra, srebrna | Indija SIAM: gospodarska 956.671 (največ lahka); Indonezija, Filipini |
 | 8 | — | — | škatlast mikro kombi | 4,0 m | — | Indonezija, Indija, Šrilanka |
 | 9 | — | — | SUV s 7 sedeži na šasiji poltovornjaka | 4,8 m | — | Tajska, Filipini, Indonezija, Malezija |
 | 10 | — | — | jeepney (podaljšan avto z zadnjima klopema) | 6,0 m | — | Filipini (javni prevoz) |
@@ -38,6 +38,6 @@ Filipini CAMPI 2024 (gmanetwork.com/news/money/motoring/932813); Malezija MAA 20
 
 ## Stanje
 
-- MUNGO, BIVOL, BANTENG, VARAN, GAVIAL: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
-- Naprej: #7 mini tovornjak (ime NOSAN), #8 mikro kombi (LORI), #9 SUV s 7 sedeži (GAUR) — imena preverjena prosta 3. 12.; nato 10–12.
+- MUNGO, BIVOL, BANTENG, VARAN, GAVIAL, NOSAN: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
+- Naprej: #8 mikro kombi (LORI), #9 SUV s 7 sedeži (GAUR) — imena preverjena prosta 3. 12.; nato 10–12.
   Avtoriksa (tri kolesa) čaka odločitev (stran Odločitve).
