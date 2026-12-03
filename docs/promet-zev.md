@@ -44,6 +44,7 @@ gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francij
 | 2 | veverica | VEVERICA | mali hatchback (5 vrat) | 4,05 m | rdeča, bela, svetlo siva, svetlo modra | solzasti zarometi, šestkotna spodnja maska z mrežo in meglenkami, streha zadaj spuščena, zadnje luči v obliki bumeranga do prtljaznika; brez znakov izdelovalcev |
 | 3 | srna | SRNA | kompaktni SUV | 4,45 m | srebrna, bela, jekleno modra, bronasta | deljeni zarometi (ozek dnevni pas zgoraj, glavna luč nižje), velika maska s štirimi letvami, streha zadaj spuščena, široke ležeče zadnje luči s pokončnim LED robom; brez znakov izdelovalcev |
 | 4 | zajec | ZAJEC | majhen SUV (crossover) | 4,2 m | oranžna, svetlo modra, peščena, opečnato rdeča (streha svetla) | dvobarvna svetla streha z ogledali in plavutasto anteno, trapezni zarometi s pasom dnevnih luči pod njimi, okrogle meglenke, D-stebrički v barvi karoserije, ležeče zadnje luči; brez znakov izdelovalcev |
+| 5 | labod | LABOD | srednji dostavni furgon (drsna vrata) | 5,0 m | bela, svetlo siva, srebrna, svetlo modra | kratek pokrov, ozka zgornja maska z dvema letvama med visokimi zarometi z LED robom, široka spodnja odprtina z meglenkama, tovorni bok brez oken s širokim zaščitnim trakom, dvokrilna zadnja vrata s sredinskim šivom, visoke pokončne zadnje luči; izhodišče MROŽ (`promet/regija-sev`), brez zimskega videza; brez znakov izdelovalcev |
 | 6 | caplja | ČAPLJA | srednji karavan (5 vrat) | 4,75 m | kovinsko siva, bela, golobje modra, bronasto bež | dolga ravna streha do skoraj pokončnih zadnjih vrat, tretje stransko okno s črnim okvirjem na D-stebričku, srebrni strešni nosilci na dveh nogah, medosna razdalja 2,83 m; izhodišče DIHUR; brez znakov izdelovalcev |
 
 Trikotniki (Normalni, zunanji plašč, `Render.kitInfo`): DIHUR 1352, VEVERICA 1398, SRNA 1396, ZAJEC 1388 (3. 12.: manj odsekov lokov koles
@@ -59,4 +60,6 @@ SVIZEC, ZUBER, JAZBEC, BOBER, KOJOT, RAKUN, HERMELIN, BIVOL, ŽERJAV, PANDA, MAK
 
 ČAPLJA (prej HERMELIN): 1362 zunanjih trikotnikov, notranji blok 1436 (Normalni); kolesa `seg: 16`. Izpeljan iz `dihur.js` s preslikavo (skripta v predaji
 PR #1405): osi na `a` 1,41 / `b` 1,42 (loki koles in robovi vrat premaknjeni), nove sekcije strehe, spojler, tečaji, zadnji brisalec, antena.
+LABOD: 1398 zunanjih, notranji blok 1364 (Normalni; Visoki 1566 / 1720). Izhodišče `mroz.js` z veje `promet/regija-sev` (isti razred); brez soli in LED letve,
+brez strešnih nosilcev, manj odsekov lokov, poenostavljen strešni rob in sedeži; `ord` 126.
 Slike: carshots `--no-race` s skripto, ki naloži `js/promet/<id>.js` in kliče `Core.prometAdd()` (vozila regij so v `<template>`).
