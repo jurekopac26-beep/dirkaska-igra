@@ -33,3 +33,24 @@ Druge vroče točke s profila (brez upočasnitve), ki veljajo za vse proge NR:
 - `nearest` (world.js:618): 0,35 s;
 - `tri`: 0,26–0,43 s;
 - `finish`: 1,4 s na nring.
+
+### Po vročih točkah (3. 12. 2026, isti ukaz, `--cpu=4`, drug, hitrejši stroj)
+
+Izhodišče je izmerjeno na tem stroju na isti dan. »Potem« je povprečje dveh meritev, ker je šum ±1 s (Lombok 10,9 in 12,6 s).
+
+| proga | najdaljša sličica prej → po vročih točkah (s) | `World.build` prej → potem (s) |
+|---|---|---|
+| livorno | 10,5 → 9,9 | 10,5 → 9,9 |
+| nring | 13,3 → 12,1 | 13,2 → 11,9 |
+| pikes | 13,3 → 10,8 | 13,1 → 10,6 |
+| hakone | 11,3 → 10,6 | 11,2 → 10,5 |
+| lombok | 11,2 → 11,8 (šum) | 10,1 → 10,6 |
+
+Svet je bit za bitom enak (`world.test`: livorno, nring, pikes, hakone, lombok, medvode, spa, rbring, chamarel, tianmen, killar, sacalobra, llogara).
+- `nrNear`, `vrNear`, `pkNear`: zadnji klic je pomnjen (Livorno: 4 od 10 klicev za isto točko), vzorec dlje od (65 m + ds) se izloči brez korena.
+- `nearest`: ploska mreža s številskimi indeksi namesto ključev v obliki niza.
+- Livorno `seaD`: tabela zadnjih 8192 odgovorov (353 tisoč različnih točk na 612 tisoč klicev).
+- Pikes `excluded`: krogi po 16-metrskih celicah namesto pregleda vseh.
+- `valueNoise2`: `& 63` namesto dvojnega ostanka pri deljenju.
+
+**Sklep:** povprečno okoli −0,9 s, več na pikes (−2,5 s) in nring (−1,2 s). To je pod mejo ~1 s, zato se ustavim. Ostanejo `tri` (0,25–0,45 s; `Math.hypot` ni dovoljeno zamenjati, ker bi se spremenilo zaokroževanje), `finish` in na Lomboku metanje žarkov three.js (~0,8 s). Večji dobiček prinesejo samo graditelji v fazah.
