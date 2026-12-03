@@ -32,6 +32,8 @@ prodaja novih). Opis samo po obliki; prave mere razreda, lastna oblika (brez zna
 | 11 | suslik | SUSLIK | mestni mini avto s 5 vrati | 3,6 m | bela, rdeča, svetlo modra, rumena | [5] [8] |
 | 12 | tetrev | TETREV | majhen škatlast terenec | 3,8 m | bela, svetlo zelena, bež, svetlo modra | [6] [9] |
 
+Preverjeno 3. 12. (P29): seznam ostaja (podatki 2025, viri spodaj). Vseh 12 vozil je v Normalnem (zunaj/znotraj) pod 1400 trikotnikov (največ 1400/1394, najmanj 1202/1392); dolžine, barve in vrste se ujemajo s seznamom, popravkov ni bilo treba.
+
 Viri (dostop 3. 12. 2026):
 [1] Češka, prodaja novih 2025 (kompaktni karavan in mali crossover na vrhu): https://bestsellingcarsblog.com/2026/01/czechia-full-year-2025-skoda-octavia-and-kamiq-dominate-strong-market-7-4/ ·
 [2] Češka, sestava voznega parka (6,72 mio osebnih, 16,5 leta): https://autosap.cz/wp-content/uploads/2021/05/vehicle-fleet-composition-1.pdf ·
