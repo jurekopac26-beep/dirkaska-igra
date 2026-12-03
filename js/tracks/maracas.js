@@ -26,7 +26,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: 'Severna obalna cesta čez Severno gorovje na Trinidadu: skoraj pet kilometrov od ~360 m skoraj do morja, mimo razgledišča visoko nad Karibskim morjem in po zelo ovinkasti cesti skozi tropski deževni gozd do zaliva Maracas. Vozi se po levi.',
     en: { name: 'Maracas, Trinidad and Tobago', desc: 'The North Coast Road over the Northern Range of Trinidad: almost five kilometres from ~360 m nearly down to the sea, past the lookout high above the Caribbean and down the very winding road through the tropical rain forest to Maracas Bay. They drive on the left.' },
     roadWear: 1,   // (a worn coastal mountain road: its tar patched after the rains' slides)
-    maxRivals: 45,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
+    maxRivals: 30,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line to the bay
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: MARACAS_H.map((h, i) => [i / (MARACAS_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
