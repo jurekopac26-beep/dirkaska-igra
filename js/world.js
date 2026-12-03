@@ -3621,17 +3621,23 @@ const World = (function () {
   // a build in steps (Render.buildWorldSteps: the frames between them drawn, the longest one at a race's start shorter): World.begin starts it, World.step
   // runs it to its next pause (false once it is done), then World.build with the same scene and track (through every file's wrapper of it) takes its
   // world, the same one bit for bit, as one whole build makes it
-  let PEND = null;
+  // World.afterBuild(fn): fn once the build in steps is over (after every wrapper of World.build, a microtask later), at once when none is under way
+  // (js/znamenitost.js: a landmark loaded meanwhile goes in last, as with one whole build)
+  let PEND = null, WAIT = null;
   function drain(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
+  function afterBuild(fn) { if (PEND) (WAIT = WAIT || []).push(fn); else fn(); }
+  function flush() { const w = WAIT; WAIT = null; if (w) Promise.resolve().then(() => { for (const f of w) f(); }); }
   function build(scene, track, tex, opts) {
     const P = PEND; PEND = null;
-    if (P && P.scene === scene && P.track === track) return P.done ? P.value : drain(P.g);
-    return drain(buildG(scene, track, tex, opts));
+    try {
+      if (P && P.scene === scene && P.track === track) return P.done ? P.value : drain(P.g);
+      return drain(buildG(scene, track, tex, opts));
+    } finally { flush(); }
   }
-  function begin(scene, track, tex, opts) { PEND = { scene, track, g: buildG(scene, track, tex, opts), done: false, value: undefined }; }
+  function begin(scene, track, tex, opts) { flush(); PEND = { scene, track, g: buildG(scene, track, tex, opts), done: false, value: undefined }; }
   function step() {
     const P = PEND; if (!P || P.done) return false;
-    let r; try { r = P.g.next(); } catch (e) { PEND = null; throw e; }
+    let r; try { r = P.g.next(); } catch (e) { PEND = null; flush(); throw e; }
     if (r.done) { P.done = true; P.value = r.value; return false; }
     return true;
   }
@@ -5336,6 +5342,6 @@ const World = (function () {
   }
   const _hjV = new THREE.Vector3();
 
-  return { build, begin, step, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
+  return { build, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
 })();
 

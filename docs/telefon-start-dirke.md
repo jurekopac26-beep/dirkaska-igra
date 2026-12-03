@@ -67,6 +67,8 @@ Svet je bit za bitom enak (`world.test`: livorno, nring, pikes, hakone, lombok, 
 | hakone | 11,0 → 9,3 | 13,3 → 13,5 |
 | lombok | 12,2 → 8,0 | 14,2 → 14,6 |
 
+Znamenitost iz Blenderja (`js/znamenitost.js`), naložena med gradnjo, gre v svet šele po zadnjem kosu (`World.afterBuild`), na isto mesto med predmeti kot prej (isalo, hiva, luanda, eljem, mombasa, portobelo, isuna enako referenci).
+
 Najdaljši kos je zdaj sam graditelj sveta (EXT). Nadaljnje deljenje bi zahtevalo `yield` znotraj vsakega graditelja.
 
 **(b) Nočne luči v vzdržljivostni dirki.** `precompile(true, race.endu)` v `newRace` enkrat zaigra noč (`setTodK(1)`), prevede programe in vrne dan, preden se karkoli izriše. Prevede reflektorje, luči boksov, žaromete, okna in sij (`bloomPass`). Žarometi ostanejo zgrajeni (skriti podnevi). Material luči boksov je obdržan (`pcNight`).
