@@ -3848,5 +3848,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "92e9d0fbe20a324bdaadd8c3"
+ },
+ "bvumba/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 148.79,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "246a6fdb0233db8412164884"
+ },
+ "bvumba/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 181.27,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "53d30d55a5abd1d660bcfce2"
+ },
+ "bvumba/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 134.88,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "7a99c3c911ac22bcb1284850"
+ },
+ "bvumba/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 135.69,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "309964b1fc03bf5f54a47df8"
+ },
+ "bvumba/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 148.5,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "bd9dded2b80fec44fc2495ab"
  }
 }

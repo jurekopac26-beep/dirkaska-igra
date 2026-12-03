@@ -611,5 +611,12 @@
   "kverts": 416,
   "maxKverts": 456,
   "jsMs": 1
+ },
+ "bvumba": {
+  "calls": 101,
+  "maxCalls": 110,
+  "kverts": 445,
+  "maxKverts": 513,
+  "jsMs": 0.77
  }
 }
