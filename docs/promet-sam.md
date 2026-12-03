@@ -46,3 +46,4 @@ Države (`PROMET_SETS.sam`): USA, Canada.
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
 | 1 | kojot | KOJOT | velik dvokabinski poltovornjak (vzor gvanako, višji nos, velika maska, V8) | 5,9 m | bela, srebrna, rdeča, modra, bež | Seznam 1 (KBB, DesRosiers) |
+| 2 | rakun | RAKUN | kompaktni crossover SUV (vzor ocelot, 4,6 m, višja streha, velika maska s kromom, svetlobni pas zadaj) | 4,6 m | srebrna, bela, modra, siva, temno rdeča | Seznam 2 (Cox, DesRosiers) |
