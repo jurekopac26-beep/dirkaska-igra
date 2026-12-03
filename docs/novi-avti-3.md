@@ -9,3 +9,5 @@ Trije novi avti, vsak v svoji seji in svojem PR na `main`: VOLK RS (`js/cars/vol
 | `volk` | sportni (`ord` 13) | AWD | `i6`, turbo | 360 kW / 1590 kg (226 W/kg) | 2,87 s / 230 km/h / 2,33 g / 23,9 m | 1598 / 220 / 595 |
 
 Štirivratna športna limuzina s turbo šestvaljnikom: visoko krilo na dveh nosilcih, zajemalka na pokrovu, široki blatniki, bronasta platišča; 4,78 × 1,92 × 1,42 m, medosje 2,85 m. Značaj: plast AWD hitrih avtov 4x4 (OSA R, RIS G) v večji limuzini, zanesljiv iz vsakega ovinka (`csp.out` 1,15, `tv` 1,1), ob zavijanju malo težak (`arc.amax` 1,78, z 1,84 na 1,78, da je bočni oprijem 2,33 g pod RIS G in VORTEX); ni avto za drift (manj točk kot RIS G in MERJASEC V8, nad mediano voznega parka). Cena 78.000 kovančkov, v Športnih 4. po ceni.
+
+Barva na slikah in v predstavitvi (odločitev uporabnika 3. 12. 2026, možnost 1 od treh): KONDOR GT oranžen, JAZBEC R rdeč, VOLK RS bel (`PLAYER_COLORS` 6 / 0 / 1, privzeto v `tools/novi-avti-3/slike.mjs`); v igri barvo izbere igralec.
