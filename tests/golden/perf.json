@@ -161,11 +161,11 @@
   "jsMs": 1.38
  },
  "kotor": {
-  "calls": 215,
-  "maxCalls": 262,
-  "kverts": 536,
-  "maxKverts": 784,
-  "jsMs": 0.98
+  "calls": 180,
+  "maxCalls": 200,
+  "kverts": 454,
+  "maxKverts": 679,
+  "jsMs": 0.81
  },
  "bikernieki": {
   "calls": 195,
