@@ -28,10 +28,11 @@ Države (`PROMET_SETS.oce`): Australia, Papua New Guinea, Fiji, Samoa, Palau.
 | 10 | kukabura | KUKABURA | majhen karavan, 5 vrat (rabljen uvoz) | 4,40 m | srebrna, bela, svetlo modra, bež, svetlo zelena | [5] [6] |
 | 11 | kuskus | KUSKUS | enoprostorec (MPV), 7 sedežev | 4,60 m | bela, srebrna, svetlo modra, bež, svetlo bronasta | [5] |
 | 12 | dugong | DUGONG | majhen avtobus (~22 sedežev), kratek nos, dvojna zadnja kolesa | 6,30 m | bela, kremna, svetlo modra, rumena, srebrna | [4] [7] |
-| 13 | numbat | NUMBAT | dvojna kabina, keson, 4×4, nižja streha, ozke luči z dnevno črto spodaj | 5,33 m | bela, srebrna, siva, svetlo modra, peščena | [1] [8] |
-| 14 | ehidna | EHIDNA | dvojna kabina, keson, 4×4, široka maska v dveh nivojih, zelo ozke luči, lok za kesonom | 5,33 m | bela, srebrna, sivo modra, rdeča, siva | [1] [8] |
-| 15 | kvol | KVOL | velik SUV na lestvičasti šasiji, 7 sedežev, brez rezervnega kolesa zadaj | 4,91 m | bela, srebrna, peščena, svetlo bronasta | [1] [8] |
+| 13 | numbat | NUMBAT | dvojna kabina, keson, 4×4, nižja streha, velika maska, ozke luči z dnevno črto spodaj | 5,33 m | bela, srebrna, siva, svetlo modra, peščena | [1] [8] |
+| 14 | ehidna | EHIDNA | dvojna kabina, keson, 4×4, široka maska v dveh nivojih s srebrnimi letvami, zelo ozke luči | 5,33 m | bela, srebrna, sivo modra, rdeča, siva | [1] [8] |
+| 15 | kvol | KVOL | velik SUV na lestvičasti šasiji, 7 sedežev, strešna nosilca, brez rezervnega kolesa zadaj | 4,91 m | bela, srebrna, peščena, svetlo bronasta | [1] [8] |
 | 16 | bandikut | BANDIKUT | srednji SUV, velika maska, ozke luči | 4,58 m | rdeča, bela, srebrna, siva, svetlo modra | [1] [8] |
+| 17 | tajpan | TAJPAN | srednji SUV, 7 sedežev, deljeni zarometi (tanek dnevni pas zgoraj, glavne luči nižje) | 4,71 m | bela, srebrna, sivo modra, siva, bež | [1] [8] |
 
 Viri (pregledano 3. 12. 2026):
 1. Avstralija, prodaja novih vozil 2025 (VFACTS): carsales.com.au, poročilo »VFACTS 2025« (rekordno leto, 1 241 037 novih vozil); FCAI, »Australia's new
@@ -73,4 +74,5 @@ vozil 2025) prevlada; zadnji dve mesti sta PNG in Fidži. Samo oblika, dolžina 
 
 Ostala vozila niso na seznamu, so pa pogosta in ostanejo: DINGO (hatchback, vozni park AU), KAKADU (hibridni taksi, Fidži),
 KUKABURA (rabljen karavan, Fidži, Samoa), KUSKUS (MPV, Fidži), DUGONG (minibus PNG ~7 %). Nobeno ni očitno napačno za regijo.
-Nova `ord`: 261–265 (prosta na vseh vejah `promet/*`; Afrika ima 183–194).
+Obstoječa vozila se z merami seznama ujemajo (±2 cm); KENGURU in VOMBAT dobita sivo barvo (siva ~16 % novih vozil). Nova `ord`: 261–265 (prosta na vseh vejah `promet/*`; Afrika ima 183–194).
+Trikotniki zunaj (Normal, `Render.kitInfo`): NUMBAT 1400 (oblika iz ARUI, `promet/regija-bv`), EHIDNA 1378 (iz RUŠEVCA, `promet/regija-sev`, brez zimskega videza), KVOL 1400, BANDIKUT 1400, TAJPAN 1394 (brez strešnega krila, en reflektor v luči, brez stopnic in izpuha pri KVOLU). Starejši KENGURU (~2070), KOALA (~1500) in VOMBAT so nad 1400 (predaja).

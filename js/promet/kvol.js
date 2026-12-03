@@ -1,7 +1,7 @@
 /* Prometno vozilo 'kvol' (Promet Oceanija, docs/promet-oce.md, vrsta 5) — KVOL: velik SUV na sasiji, 7 sedezev, 4.91 m, v prometu
    na oceanijskih progah; uporabnik ga ne izbere. Razred in mere: peto najbolj prodajano vozilo v Avstraliji 2025 (lestvicasta sasija,
    4x4, 7 sedezev; 4.91 m, medosje 2.90 m, 1.92 m siroko, 1.84 m visoko, dizel); oblika svoja (iz VOMBATA): brez rezervnega kolesa na
-   zadnjih vratih (kolo pod podom), velika maska z dvema debelima letvama, stresna nosilca, stopnice ob pragovih. Brez znamk, napisov
+   zadnjih vratih (kolo pod podom), velika maska z dvema debelima letvama, stresna nosilca. Brez znamk, napisov
    in logotipov. */
 var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
@@ -19,11 +19,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 4, grip: 4, weight: 8, drift: 3 },
     price: 0, pk: 'ta1',
     snd: { kind: 'diesel', hz: 0.85, turbo: 0.8, loud: 1.0 },
-    partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.78, y0: 0.26, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {   // (lx, lz: fractions of the half length 2.15 and half width 0.9 (look units); y = y0 + f * (ht - y0))
-        spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
         headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.355 },
         headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.355 },
@@ -43,13 +42,13 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1800, inner: 1500 }, budgetHi: { outer: 2250, inner: 1875 },   // (its cabin: drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1400, inner: 1500 }, budgetHi: { outer: 1750, inner: 1875 },   // (its cabin: drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 4.3, wid: 1.8, door: [0.84, -0.2], bumpY: [0.62, 0.62],
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.15, 0.84, 0.36, 0.6, 0.79, 0.62, 0.004, 'b', 0.1],         // the rear bumper's face (the cap)
           [-2.11, 0.865, 0.34, 0.61, 0.8, 0.64, 0.006, 'b', 0.1],             // its top: the tailgate's lower panel from here (the lamps on it)
           [-2.105, 0.87, 0.33, 1.0, 0.76, 1.02, 0.01, 'gr', 0.1],             // the rear window's foot
-          [-1.95, 0.88, 0.27, 1.0, 0.7, 1.7, 0.03, 'r', 0.07],               // the roof's rear edge (the spoiler over it)
+          [-1.95, 0.88, 0.27, 1.0, 0.7, 1.7, 0.03, 'r', 0.07],               // the roof's rear edge
           [-1.5275, 0.89, 0.26, 0.99, 0.72, 1.72, 0.035, 'r', 0.08],         // the D-pillar's front: the quarter window from here (on an arch cut)
           [0.1, 0.895, 0.26, 0.99, 0.735, 1.725, 0.035, 'gf', 0.08],           // the windscreen's top
           [0.875, 0.895, 0.26, 0.99, 0.8, 1.06, 0.045, 'b', 0.08],            // its base (the cowl, on the front arch's rear end): the bonnet
@@ -61,7 +60,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // the D-pillar's section on the rear arch's cut. A tall glasshouse, the roof flat to the tailgate, the bonnet long and high)
         eye: { x: -0.4, y: 1.42, style: 'closed' },
       },
-      wheels: { style: 'std', spokes: 6, w: 0.255, seg: 32, segHi: 64, rim: [0.78, 0.79, 0.82], cap: [0.3, 0.3, 0.32], gap: 0.055 },
+      wheels: { style: 'std', spokes: 6, w: 0.255, seg: 16, segHi: 64, rim: [0.78, 0.79, 0.82], cap: [0.3, 0.3, 0.32], gap: 0.055 },
       regions: (std) => {
         const XD0 = 0.84, XD1 = -0.2, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.49, 1.24], y: [0.71, 1.24], side: s, out: true, points: true });
@@ -137,7 +136,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;   // (each lamp a part of its own)
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
           K.rect(HL.x - 0.0035, HL.y, z0, HL.w - 0.02, HL.h - 0.02, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
-          for (const dz of [-0.065, 0.065]) {   // (behind the lens two reflector bowls, the main and the dipped beam, a bulb in each)
+          for (const dz of [0]) {   // (behind the lens one reflector bowl, a bulb in it: the 1400 budget)
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
           });
@@ -166,20 +165,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           for (const sd of [-1, 1]) { const z = sd * 0.64;
             K.bar([-1.86, yr(-1.86), z], [-0.02, yr(-0.02), z], 0.018, SK, { n: 4 });
             for (const x of [-1.82, -0.95, -0.06]) K.box(x, yr(x) - 0.035, z, 0.07, 0.07, 0.03, 0, D, D, true); }
-          for (const x of [-1.7, -1.25, -0.8, -0.35]) K.bar([x, yr(x) + 0.01, -0.64], [x, yr(x) + 0.01, 0.64], 0.014, SK, { n: 4 }); }));
-        // ---- the side steps along the sills, between the arches ----
-        K.part('body', () => K.deli('stopnice', () => { for (const sd of [-1, 1]) {
-          K.box(-0.03, 0.33, sd * 0.94, 1.66, 0.035, 0.14, 0, CL, SK, false);
-          for (const x of [-0.7, 0.62]) K.box(x, 0.33, sd * 0.87, 0.06, 0.03, 0.1, 0, D, D, true); } }));
-        // ---- the roof spoiler ----
-        K.part('spoiler', () => K.deli('krilo', () => {
-          const X0 = -1.95, W = 0.68, f = 0.18, o = 0.07, k = 0.024, T = (x, z) => L.topY(Math.max(x, X0), z);
-          const prof = (z, kk) => { const y = (x) => T(x, z);
-            return [[X0 + f, y(X0 + f) + 0.002], [X0 + f * 0.4, y(X0 + f * 0.4) + k * 0.35 * kk], [X0 - o + 0.012, y(X0) + k * 0.85 * kk], [X0 - o, y(X0) + k * kk],
-              [X0 - o - 0.003, y(X0) + k * kk - 0.016], [X0 - 0.02, y(X0) - 0.01]].map(([x, yy]) => [x, yy, z]); };   // (its underside back to the leading edge under the roof)
-          K.skin([-W, -W + 0.05, -0.3, 0.3, W - 0.05, W].map((z, i) => prof(z, [0.35, 1, 1, 1, 1, 0.35][i])), (kk, e) => e === 4 ? K.shade(P, 0.5) : e === 5 ? D : P, P, P);
-          K.rect(X0 - o - 0.0035, T(X0, 0) + k - 0.009, 0, 0.28, 0.011, RED, { dir: '-x' });
-        }), { noCrush: true, noDent: true, hinge: [[-1.77, 1.76, -0.6], [-1.77, 1.76, 0.6]] });
+          for (const x of [-1.7, -1.02, -0.35]) K.bar([x, yr(x) + 0.01, -0.64], [x, yr(x) + 0.01, 0.64], 0.014, SK, { n: 4 }); }));
+        // (no roof spoiler: the 1400 budget)
         // ---- the tail ----
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR', z = sd * TL.z;
           K.tailLamp(-2.091, TL.y, z, TL.w, TL.h, { host: tp });
@@ -195,7 +182,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.part('bumperR', () => {
           for (const sd of [-1, 1]) K.rect(-2.154, 0.45, sd * 0.6, 0.14, 0.04, RED, { dir: '-x' });
         });
-        K.deli('auspuh', () => K.exhaust(-2.17, 0.33, -0.5, 0.035, 0.22, { part: 'body' }));
+        K.deli('auspuh', () => {});   // (the exhaust under the floor: unseen, the 1400 budget)
         K.deli('vlecne_kljuke', () => {}); K.deli('lovilci_blata', () => {});   // (stock: none; the garage's on the bumpers, behind the wheels)
         // ---- the aerial ----
         K.part('aerial', () => K.deli('antena', () => { const y0 = L.topY(-1.7, 0.4);

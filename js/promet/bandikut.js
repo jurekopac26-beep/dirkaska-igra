@@ -18,11 +18,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
     stats: { power: 4, grip: 5, weight: 5, drift: 4 },
     price: 0, pk: 'ta1',
     snd: { kind: 'i4', hz: 1.0, turbo: 0.3, loud: 0.75 },
-    partNames: { spoiler: 'roof spoiler', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
+    partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',
       plate: 'number plate', wiperFront: 'windscreen wiper', wiperRear: 'rear wiper', aerial: 'aerial' },
     parts: { set: 'car', ht: 1.7, y0: 0.26, drop: ['fenderL', 'fenderR', 'quarterL', 'quarterR'],   // (the four fenders the body's: they dent, they never come off)
       extra: {   // (lx, lz: fractions of the half length 2.15 and half width 0.9 (look units); y = y0 + f * (ht - y0))
-        spoiler: { z: 1, th: 0.6, m: 2, r: 0.45, h: 0.05, lx: -0.92, lz: 0, f: 0.97 },
         // (the head lamps parts of their own: a hit on their corner knocks one out of the lamp face)
         headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: -0.62, f: 0.42 },
         headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.18, h: 0.08, lx: 0.98, lz: 0.62, f: 0.42 },
@@ -42,13 +41,13 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1600, inner: 1500 }, budgetHi: { outer: 2000, inner: 1875 },   // (its cabin: drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1400, inner: 1500 }, budgetHi: { outer: 1750, inner: 1875 },   // (its cabin: drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 4.3, wid: 1.8, door: [0.84, -0.2], bumpY: [0.62, 0.62],
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.15, 0.84, 0.36, 0.6, 0.79, 0.62, 0.004, 'b', 0.1],         // the rear bumper's face (the cap)
           [-2.11, 0.865, 0.34, 0.61, 0.8, 0.64, 0.006, 'b', 0.1],             // its top: the tailgate's lower panel from here (the lamps on it)
           [-2.105, 0.87, 0.33, 1.0, 0.76, 1.02, 0.01, 'gr', 0.1],             // the rear window's foot
-          [-1.95, 0.88, 0.27, 1.0, 0.7, 1.62, 0.04, 'r', 0.07],               // the roof's rear edge (the spoiler over it)
+          [-1.95, 0.88, 0.27, 1.0, 0.7, 1.62, 0.04, 'r', 0.07],               // the roof's rear edge
           [-1.5275, 0.89, 0.26, 0.99, 0.72, 1.645, 0.045, 'r', 0.08],         // the D-pillar's front: the quarter window from here (on an arch cut)
           [0.1, 0.895, 0.26, 0.99, 0.735, 1.65, 0.045, 'gf', 0.08],           // the windscreen's top
           [0.875, 0.895, 0.26, 0.99, 0.8, 1.06, 0.045, 'b', 0.08],            // its base (the cowl, on the front arch's rear end): the bonnet
@@ -60,7 +59,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // the D-pillar's section on the rear arch's cut. A tall glasshouse, the roof flat to the tailgate, the bonnet long and high)
         eye: { x: -0.4, y: 1.36, style: 'closed' },
       },
-      wheels: { style: 'std', spokes: 6, w: 0.235, seg: 32, segHi: 64, rim: [0.78, 0.79, 0.82], cap: [0.3, 0.3, 0.32], gap: 0.055 },
+      wheels: { style: 'std', spokes: 6, w: 0.235, seg: 16, segHi: 64, rim: [0.78, 0.79, 0.82], cap: [0.3, 0.3, 0.32], gap: 0.055 },
       regions: (std) => {
         const XD0 = 0.84, XD1 = -0.2, R = [];
         for (const s of 'LR') R.push({ part: 'mirror' + s, x: [0.49, 1.24], y: [0.71, 1.24], side: s, out: true, points: true });
@@ -136,7 +135,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z0 = sd * HL.z;   // (each lamp a part of its own)
           K.headLamp(HL.x, HL.y, z0, 0.08, { shape: 'rect', w: HL.w, h: HL.h, ring: B, host: hz });
           K.rect(HL.x - 0.0035, HL.y, z0, HL.w - 0.02, HL.h - 0.02, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
-          for (const dz of [-0.065, 0.065]) {   // (behind the lens two reflector bowls, the main and the dipped beam, a bulb in each)
+          for (const dz of [0]) {   // (behind the lens one reflector bowl, a bulb in it: the 1400 budget)
             K.discX(HL.x + 0.0055, HL.y, z0 + dz, Math.min(0.05, HL.h * 0.42), 8, [0.7, 0.72, 0.76], 1, { host: hz });
             K.discX(HL.x + 0.0065, HL.y, z0 + dz, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz }); } }
           K.rect(2.099, 0.86, 0, 0.78, 0.018, [0.96, 0.97, 1], { part: 'body' }); });   // (the light bar between the lamps)
@@ -164,15 +163,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.part('body', () => K.deli('stresni_nosilci', () => { for (const sd of [-1, 1]) { const z = sd * 0.63, y0 = L.prop(-1.75, 'yt'), y1 = L.prop(-0.05, 'yt');
           K.bar([-1.78, y0 + 0.045, z], [-0.02, y1 + 0.045, z], 0.016, SK, { n: 4 });
           for (const [x, y] of [[-1.75, y0], [-0.05, y1]]) K.box(x, y - 0.01, z, 0.08, 0.065, 0.03, 0, D, D, true); } }));
-        // ---- the roof spoiler ----
-        K.part('spoiler', () => K.deli('krilo', () => {
-          const X0 = -1.95, W = 0.68, f = 0.18, o = 0.07, k = 0.024, T = (x, z) => L.topY(Math.max(x, X0), z);
-          const prof = (z, kk) => { const y = (x) => T(x, z);
-            return [[X0 + f, y(X0 + f) + 0.002], [X0 + f * 0.4, y(X0 + f * 0.4) + k * 0.35 * kk], [X0 - o + 0.012, y(X0) + k * 0.85 * kk], [X0 - o, y(X0) + k * kk],
-              [X0 - o - 0.003, y(X0) + k * kk - 0.016], [X0 - 0.02, y(X0) - 0.01]].map(([x, yy]) => [x, yy, z]); };   // (its underside back to the leading edge under the roof)
-          K.skin([-W, -W + 0.05, -0.3, 0.3, W - 0.05, W].map((z, i) => prof(z, [0.35, 1, 1, 1, 1, 0.35][i])), (kk, e) => e === 4 ? K.shade(P, 0.5) : e === 5 ? D : P, P, P);
-          K.rect(X0 - o - 0.0035, T(X0, 0) + k - 0.009, 0, 0.28, 0.011, RED, { dir: '-x' });
-        }), { noCrush: true, noDent: true, hinge: [[-1.77, 1.68, -0.6], [-1.77, 1.68, 0.6]] });
+        // (no roof spoiler: the 1400 budget)
         // ---- the tail ----
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR', z = sd * TL.z;
           K.tailLamp(-2.091, TL.y, z, TL.w, TL.h, { host: tp });

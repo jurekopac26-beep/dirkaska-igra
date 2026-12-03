@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'kenguru', name: 'KENGURU', cat: 'mali', ord: 171, traffic: 'oce',
-    colors: [0xf4f4f0, 0xc9ccd0, 0xd9c9a3, 0x9fb4c6, 0xe8e2d4],   // (bele in svetle; nobene temne: core.js prometBad)
+    colors: [0xf4f4f0, 0xc9ccd0, 0xd9c9a3, 0x9fb4c6, 0xa9adb3],   // (bele in svetle; nobene temne: core.js prometBad)
     drive: 'FR',
     desc: 'Dvokabinski poltovornjak 4x4 v prometu Oceanije.',
     // (a 3.0 l diesel's 184 kW, heavy and tall on its 4x4 frame: slow to turn in, a long wheelbase)

@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   const TL = { y: 0.9, z: 0.64, w: 0.12, h: 0.36 };   // (the tail lamps' centre and size)
   PROMET_DEFS.push({
     id: 'vombat', name: 'VOMBAT', cat: 'mali', ord: 173, traffic: 'oce',
-    colors: [0xf2f2ee, 0xd8caa6, 0xc6cacd, 0xb7ad9a],   // (bela, pescena, srebrna, svetlo bronasta; nobene temne: core.js prometBad)
+    colors: [0xf2f2ee, 0xd8caa6, 0xc6cacd, 0xb7ad9a, 0xa9adb3],   // (bela, pescena, srebrna, svetlo bronasta; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Velik terenski SUV s sedmimi sedeži v prometu Oceanije.',
     phys: { mass: 2350, a: 1.4, b: 1.45, kI: 1.15, kw: 150, redline: 4200, idle: 700, gears: [3.5, 2.1, 1.4, 1.0, 0.8, 0.65], final: 3.9, rw: 0.36, cDrag: 0.42, len: 4.9, wid: 1.9, steerMax: 0.55,
