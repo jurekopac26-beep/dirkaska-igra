@@ -23,9 +23,9 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 | 2 | makak | MAKAK | visok kei avto z drsnimi zadnjimi vrati, JP (kei 35–38 % trga; najbolj prodajan kei) | 3,4 m × 1,48 × 1,79 | bela, bež, svetlo modra, rožnata | [1], [2] |
 | 3 | fazan | FAZAN | kompaktna limuzina (3 prostori), CN 37 % (limuzine in kombilimuzine), KR | 4,65 m × 1,8 × 1,45 | bela, srebrna, svetlo siva, rdeča | [3], [4], [5] |
 | 4 | (čaka) | (ime čaka odločitev) | enoprostorec z drsnimi vrati, JP, KR 2. mesto, CN | 4,7 m × 1,75 × 1,87 | bela, srebrna, biserna | [1], [4], [5] |
-| 5 | | | lahki tovornjak s kabino nad motorjem (1 t), KR najbolj prodajano gospodarsko, CN | 5,1 m | | [5], [6] |
-| 6 | | | kei kombilimuzina z nižjo streho, JP | 3,4 m | | [1], [2] |
-| 7 | | | kompaktna kombilimuzina (hibrid), JP | 3,95 m | | [2] |
+| 5 | jak | JAK | lahki tovornjak s kabino nad motorjem (1 t), KR najbolj prodajano gospodarsko, CN | 5,1 m × 1,74 × 1,97 | bela, svetlo modra, svetlo siva, modra | [5], [6] |
+| 6 | mandarinka | MANDARINKA | kei kombilimuzina z nižjo streho, JP | 3,4 m × 1,48 × 1,5 | bela, svetlo rumena, metina, sivka | [1], [2] |
+| 7 | goral | GORAL | kompaktna kombilimuzina (hibrid), JP | 3,95 m × 1,7 × 1,45 | bela, srebrna, svetlo modra, staro rožnata | [2] |
 | 8 | | | srednja limuzina, KR, CN | 4,9–5,0 m | | [4], [5] |
 | 9 | | | srednji SUV s tremi vrstami sedežev, KR, CN | 4,8 m | | [4], [5] |
 | 10 | | | majhen crossover, JP, CN | 4,2 m | | [2], [4] |
@@ -34,6 +34,10 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 
 Ime ŽERJAV je zasedeno (tovornjak v garaži, PR #1173), zato je limuzina FAZAN (zlati fazan, Kitajska; `ord` 143, predloga TAKIN,
 znižana). Ime PANDA je tudi ime modela avtomobila: vozilo 4 čaka odločitev o imenu.
+
+Vozila 5–7 (`ord` 144–146): JAK (Tibet, Himalaja), predloga NOSAN, keson na okvirju nad zadnjimi kolesi (brez zadnjega loka);
+MANDARINKA (mandarinka, raca Vzhodne Azije), predloga MAKAK z nižjo streho; GORAL (gorska kozja antilopa Vzhodne Azije), predloga ALPAKA.
+Vsako do 1400 trikotnikov zunaj in znotraj (Normalni); preizkus `PROMET_VAZ_ID=<id> node tests/promet-vaz.test.mjs`.
 
 Viri (dostop 3. 12. 2026):
 [1] trade.gov, Japan – Automotive (2024: 4,42 mio. novih vozil, kei 1,56 mio.); inovev.com, analiza 10. 5. 2025 (kei 38 %).
