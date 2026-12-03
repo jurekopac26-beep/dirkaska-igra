@@ -11,3 +11,5 @@ Lahek športni kupe s pogonom zadaj (FR), kategorija `sportni` (`ord` 12): dolg 
 | 210 kW / 1120 kg (188 W/kg) | 3,60 s / 227 km/h / 2,35 g / 24,0 m | t100 3,31–3,89, vmax 220–234, latG 2,30–2,40, d100 22,8–25,2 | 1939 / 326 / 612 | 48.000 |
 
 Okvirna fizika iz potrjene veje je že znotraj ovojnice športnih (`tests/fleet.test.js`, ENVELOPE) in značilna za FR (živahen rep ob odvzemu plina in s plinom: `csp.liftP` 0,16, `pwr` 0,14, `tv` 1,25; drift na Jezeru nad SOKOL R 1374 in LISICA 924), zato ostane nespremenjena. V meniju je drugi najcenejši športni avto (za LISICA).
+
+Barva na slikah in v predstavitvi (odločitev uporabnika 3. 12. 2026, možnost 1 od treh): KONDOR GT oranžen, JAZBEC R rdeč, VOLK RS bel (`PLAYER_COLORS` 6 / 0 / 1, privzeto v `tools/novi-avti-3/slike.mjs`); v igri barvo izbere igralec.
