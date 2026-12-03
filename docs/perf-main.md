@@ -1,6 +1,13 @@
-# Proračun risanja na `main` (2. 12. 2026)
+# Proračun risanja na `main` (2. 12. 2026, preverjeno 3. 12.)
 
 Naloga T5, ponovljena meritev (O-2-8). Samo merjenje: koda, grafika in reference nespremenjene. Prejšnja meritev: 28. 11. 2026, `main` pri 721ed76, 74 prog.
+
+## Ponovna meritev 3. 12. 2026
+
+- `main` je še vedno pri 7642d2a (od 2. 12. brez novih commitov); spoj v vejo ni prinesel sprememb.
+- Ponovno izmerjenih vseh 77 pravih prog in Jezero (isti postopek): **nobena prava proga ne preseže** 300 klicev ali 900 tisoč oglišč.
+- Odstopanja od 2. 12. so največ 3 klici oziroma 1 tisoč oglišč (rastro največ 267 → 270 klicev, zdaj enako referenci in zato ni več med različnimi referencami: 17 namesto 18; tuzla, pikesg, caracoles, jezero ±1); spodnje tabele so popravljene.
+- 37 zamrznjenih prog brez Jezera ni merjenih znova (`main` nespremenjen, proge zamrznjene): veljajo vrednosti z 2. 12.
 
 ## Kako je merjeno
 
@@ -76,7 +83,6 @@ V dovoljenem odstopanju testa (+10 % in 5 klicev oziroma 20 tisoč oglišč), za
 | sosnova | 243, 586 | 249, 829 |
 | lusail | 218, 382 | 240, 613 |
 | rbring | 267, 466 | 278, 689 |
-| rastro | 267, 754 | 270, 754 |
 | hakone | 217, 351 | 220, 345 |
 | kanaba | 271, 787 | 269, 779 |
 | nring | 203, 428 | 205, 419 |
@@ -99,8 +105,8 @@ V dovoljenem odstopanju testa (+10 % in 5 klicev oziroma 20 tisoč oglišč), za
 | marrakesh | 183 (237) | 667 (784) |
 | medvode | 132 (147) | 533 (780) |
 | tianmen | 195 (231) | 622 (760) |
-| tuzla | 204 (252) | 595 (757) |
-| rastro | 216 (267) | 629 (754) |
+| tuzla | 204 (252) | 595 (758) |
+| rastro | 216 (270) | 629 (754) |
 | koli | 181 (290) | 632 (748) |
 | katu | 168 (198) | 560 (747) |
 | seoul | 137 (149) | 593 (721) |
@@ -118,14 +124,14 @@ V dovoljenem odstopanju testa (+10 % in 5 klicev oziroma 20 tisoč oglišč), za
 | aguascalientes | 203 (225) | 463 (604) |
 | irishtown | 175 (203) | 488 (592) |
 | llogara | 168 (180) | 476 (590) |
-| pikesg | 146 (161) | 487 (588) |
+| pikesg | 147 (161) | 488 (588) |
 | sosnova | 197 (243) | 405 (586) |
 | chapman | 169 (211) | 515 (586) |
 | santoantao | 179 (217) | 448 (582) |
 | medeu | 181 (200) | 492 (581) |
 | bikernieki | 195 (243) | 471 (563) |
 | bathurst | 175 (254) | 508 (557) |
-| caracoles | 181 (230) | 379 (555) |
+| caracoles | 180 (230) | 379 (555) |
 | izoard | 190 (232) | 428 (543) |
 | furka | 173 (211) | 384 (532) |
 | silkeborg | 236 (290) | 435 (517) |
@@ -184,7 +190,7 @@ V dovoljenem odstopanju testa (+10 % in 5 klicev oziroma 20 tisoč oglišč), za
 | monterey | 203 (247) | 548 (643) |
 | haivan | 162 (190) | 507 (639) |
 | greatalpine | 142 (167) | 464 (583) |
-| jezero | 174 (217) | 449 (581) |
+| jezero | 174 (217) | 448 (581) |
 | gora | 163 (186) | 492 (577) |
 | suzuka | 187 (230) | 444 (557) |
 | iroha | 187 (226) | 430 (554) |

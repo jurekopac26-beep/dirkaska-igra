@@ -1,6 +1,12 @@
-# Perf dodelave prog (stanje 2. 12. 2026)
+# Perf dodelave prog (stanje 2. 12. 2026, Tianmen 3. 12.)
 
 Odločitev O-28-43, tema 2, ponovljena meritev O-2-8. Samo merjenje; grafika, koda in reference nespremenjene. Spodaj je ohranjena prva meritev z 28. 11.
+
+## Stanje 3. 12.: Tianmen na #1323
+
+- #1323 (croatiadata) ima zdaj svež `main` že spojen (glava 2afb70d, vsebuje 7642d2a), zato je merjeno neposredno na glavi, brez poskusnega spoja.
+- **tianmen: klici 201 (242), oglišča 736 (902) tisoč, še vedno 2 tisoč nad mejo 900 na najbolj obremenjeni točki**; `PERF_ONLY=tianmen node tests/browser/perf.test.mjs` na 2afb70d pade (»over the budget of CLAUDE.md at the busiest place«). Referenca na veji: 233 / 882.
+- Samo zapisano, popravek je stvar #1323. Druge veje dodelav 3. 12. niso merjene znova.
 
 ## Stanje vej 2. 12.
 
