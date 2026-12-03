@@ -108,7 +108,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[0.81, -0.64], [0.85, -0.68], [0.85, 0.68], [0.81, 0.64]], B, 0.006);
-        // ---- the side's sharp lines: the shoulder's crease rising from the front fender to the tail lamps (a dark line;
+        // ---- the side's sharp lines: the shoulder's crease rising from the front fender to the tail lamps (a dark line),
         //      the doors' lower crease between the arches; no stripe (the garage's: K.deli, mounts.crte) ----
         K.deli('crte', () => {});
         LD.side([[1.6, 0.775], [-1.63, 0.875], [-1.63, 0.887], [1.6, 0.787]], K.shade(P, 0.7), null, 0.006);
