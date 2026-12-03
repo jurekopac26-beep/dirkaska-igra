@@ -38,14 +38,15 @@ Viri (države):
 - **Sveta Lucija**: 95.518 vozil (St Lucia Times, junij 2024); PAHO 2013: 52.832 avtov in lahkih vozil, 2.523 avtobusov (kombiji).
 
 Vrstni red: po deležu v parku in prodaji vseh šestih držav skupaj (Mehika prevladuje po številu). Ime 12 še prosto. Oblike so izmišljene,
-mere po razredu. `ord` 110 + #.
+mere po razredu. `ord` 110 + # za 1–5, 7, 8; za ostale (116 MARAL, 121 MUNGO, 122 BIVOL in VEVERICA so zasedeni na drugih vejah
+`promet/regija-*`) prosti: 6 LAMANTIN 128, 9 MRAVLJINČAR 119, 10 TINAMU 120, 11 MANAKIN 129, 12 130.
 
 ## Stanje
 
 - Narejena: 1–4 (IGUANA, KOATI, PEKARI, KVEZAL); 7 ARA (iz IGUANE, raztegnjena na 4,65 m; zunaj 1398, znotraj 1378 trikotnikov),
   8 AKSOLOTL (iz IGUANE: zadek karavana, peta vrata, strešni nosilci, sivi odbijači, jeklena platišča s pokrovi; 1358 / 1378),
   5 AGUTI (iz ALPAKE: vodoravna žarometa in široka maska, meglenki, mehka linija boka, raven pas, vodoravne zadnje luči s temnim
-  pasom, brez strešnega spojlerja; 1396 / 1376).
-- Ostanejo: 6 LAMANTIN (osnova: ŽIRAFA z veje `promet/regija-afr`, 1502 trikotnikov; prezrcaliti za desni promet: drsna vrata desno,
-  voznik levo), 9–12.
-- Brskalnik (Portobelo, `PROMET_SLIKE`): vozila regije naložena pred dirko (6), zadeto vozilo razbito, brez napak.
+  pasom, brez strešnega spojlerja; 1396 / 1376), 6 LAMANTIN (iz ŽIRAFE z veje `promet/regija-afr`, prezrcaljen za desni promet:
+  drsna vrata desno, voznik levo; brez reber na strehi in izbokline na pokrovu, preprostejše podvozje; 1382 / 1306).
+- Ostanejo: 9–12.
+- Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (6), zadeto vozilo razbito, brez napak.
