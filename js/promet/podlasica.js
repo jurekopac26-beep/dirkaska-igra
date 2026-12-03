@@ -1,4 +1,4 @@
-/* Prometno vozilo 'dihur' (Promet JEV, docs/promet-jev.md) — DIHUR: majhen kombi z drsnimi vrati, 4.4 m, svetel; v prometu na progah
+/* Prometno vozilo 'podlasica' (Promet JEV, docs/promet-jev.md) — PODLASICA: majhen kombi z drsnimi vrati, 4.4 m, svetel; v prometu na progah
    Juzne Evrope, uporabnik ga ne izbere. Vrsta 7 (UNRAE LCV, ANFAC LCV: majhen dostavnik / kombi, obrtniki in druzine). Osebna izvedenka:
    nizja streha (1.85 m), steklo po vsem boku (drsna vrata z oknom, zadnje bocno okno), vodilo drsnih vrat ob pasu, dvignjena zadnja vrata,
    pokoncne zadnje luci; brez znamk, logotipov in napisov. Ogrodje iz DROMEDARJA (js/promet/dromedar.js, Promet BV); podrobnost in
@@ -9,7 +9,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   const VAR = 'A';
   const TL = VAR === 'A' ? { y: 0.95, z: 0.7, w: 0.13, h: 0.36 } : { y: 1.0, z: 0.69, w: 0.15, h: 0.3 }, RX = -2.121;
   PROMET_DEFS.push({
-    id: 'dihur', name: 'DIHUR', cat: 'mali', ord: 147, traffic: 'jev',
+    id: 'podlasica', name: 'PODLASICA', cat: 'mali', ord: 147, traffic: 'jev',
     colors: [0xf2f2ee, 0xc8ccd0, 0xa9c0d6, 0xd9cfb4, 0xc0392b],
     drive: 'FF',
     desc: 'Majhen kombi z drsnimi vrati v prometu Južne Evrope.',
