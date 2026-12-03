@@ -25,7 +25,7 @@
   "maxCalls": 205,
   "kverts": 388,
   "maxKverts": 419,
-  "jsMs": 3.05
+  "jsMs": 1.7
  },
  "spa": {
   "calls": 186,
@@ -102,7 +102,7 @@
   "maxCalls": 185,
   "kverts": 370,
   "maxKverts": 461,
-  "jsMs": 2.88
+  "jsMs": 2.22
  },
  "balea": {
   "calls": 166,
@@ -298,7 +298,7 @@
   "maxCalls": 220,
   "kverts": 305,
   "maxKverts": 345,
-  "jsMs": 3.67
+  "jsMs": 1.76
  },
  "killar": {
   "calls": 155,
@@ -594,10 +594,10 @@
   "maxCalls": 306,
   "kverts": 511,
   "maxKverts": 630,
-  "jsMs": 2.87,
-  "jsMs1": 0.54,
+  "jsMs": 2.44,
+  "jsMs1": 0.46,
   "cars": 68.1,
-  "x": 5.27,
+  "x": 5.3,
   "limits": {
    "maxCalls": 342,
    "maxKverts": 713,
