@@ -10870,7 +10870,8 @@ const Render = (function () {
      lamps), a car out of the view (carCull: the big screen's camera may add it back), the far cars' wheels and lamps and all of the
      player's but the blob are drawn as ever. The picture is the same; dbg.noBatch: the tests, the rule measured off and on. */
   const CB_MASK = 1 << FAR_LAYER, cbB = new Map(), cbT = [null, null], _cbM = new THREE.Matrix4(), _cbS = new THREE.Vector3(), _cbN = new THREE.Matrix3();
-  let cbUnit = null;
+  let cbUnit = null, cbFresh = false;   // (cbFresh: the scene's matrices updated just before, frame(): each part's read as it is, not worked out again up its parents)
+  function cbWM(o) { if (!cbFresh) o.updateWorldMatrix(true, false); return o.matrixWorld; }
   function cbHide(o) { o.userData.cb = true; o.layers.mask = CB_MASK; }
   function cbShow(o, far) { if (o.userData.cb) { o.userData.cb = false; o.layers.mask = far ? CB_MASK : 1; } }   // (far: farStep's layer, the far mesh drawn in its place)
   function cbSeen(o, grp) { for (let a = o; a; a = a.parent) { if (a === grp) return true; if (!a.visible) return false; } return false; }
@@ -10902,26 +10903,26 @@ const Render = (function () {
     for (const B of cbB.values()) { scene.remove(B.mesh); B.mesh.dispose(); } cbB.clear();
     for (let k = 0; k < 2; k++) if (cbT[k]) { scene.remove(cbT[k].mesh); cbT[k].mesh.geometry.dispose(); cbT[k] = null; }
   }
-  function cbSync() {
-    const on = !!curRace && !dbg.noBatch;
+  function cbSync(fresh) {
+    const on = !!curRace && !dbg.noBatch; cbFresh = !!fresh;
     for (const B of cbB.values()) B.n = 0; for (const T of cbT) if (T) T.n = 0;
     for (const v of views) {
       const live = on && !v.cull && v.grp.visible && v.grp.parent === scene, far = !!(v.far && v.far.on), b = v.blob;
       if (b) { const mt = b.material;
         if (live && b.visible && b.parent === v.grp && (mt === matBlob || mt === matBlobS)) {
           const U = b.userData; if (U.cbW == null) { U.cbW = b.geometry.parameters.width; U.cbH = b.geometry.parameters.height; }
-          cbHide(b); b.updateWorldMatrix(true, false); _cbM.copy(b.matrixWorld).scale(_cbS.set(U.cbW, 1, U.cbH));
+          cbHide(b); _cbM.copy(cbWM(b)).scale(_cbS.set(U.cbW, 1, U.cbH));
           cbPut(mt === matBlob ? 'b' : 's', cbUnit || (cbUnit = ownRnd(() => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2))), mt, b, _cbM);
         } else cbShow(b, false); }
       if (v.car.isPlayer) continue;   // (its wheels cast shadows, its lamps are one call)
       const near = live && !far;
       for (let k = 0; k < 3; k++) { const W = k === 0 ? v.wf : k === 1 ? v.wr : v.wm; if (!W) continue;
         for (const o of W) { if (!o) continue;
-          if (near && o.material === matWheel && o.isMesh && !o.castShadow && cbSeen(o, v.grp) && (o.updateWorldMatrix(true, false), o.matrixWorld.determinant() > 0)) { cbHide(o); cbPut(o.geometry.id, o.geometry, matWheel, o, o.matrixWorld); }   // (determinant: a mirrored one keeps its own winding)
+          if (near && o.material === matWheel && o.isMesh && !o.castShadow && cbSeen(o, v.grp) && cbWM(o).determinant() > 0) { cbHide(o); cbPut(o.geometry.id, o.geometry, matWheel, o, o.matrixWorld); }   // (determinant: a mirrored one keeps its own winding)
           else cbShow(o, far); } }
       const t = v.tail;
       if (t) { const mt = t.material, G = t.geometry, A = G && G.attributes;
-        if (near && (mt === matTailOn || mt === matTailOff) && A.position && A.normal && A.position.array instanceof Float32Array && A.normal.array instanceof Float32Array && !A.position.isInterleavedBufferAttribute && !t.castShadow && cbSeen(t, v.grp) && (t.updateWorldMatrix(true, false), t.matrixWorld.determinant() > 0)) {
+        if (near && (mt === matTailOn || mt === matTailOff) && A.position && A.normal && A.position.array instanceof Float32Array && A.normal.array instanceof Float32Array && !A.position.isInterleavedBufferAttribute && !t.castShadow && cbSeen(t, v.grp) && cbWM(t).determinant() > 0) {
           cbHide(t); cbTail(mt === matTailOn ? 1 : 0, t);
         } else cbShow(t, far); }
     }
@@ -10985,6 +10986,12 @@ const Render = (function () {
       L.length = 0; for (const g of add) scene.remove(g);
     }
   }
+  /* the scene's matrices worked out once a frame (#1319, docs/zatikanje-start.md, 3. 12.): before cbSync, which then reads each wheel's, lamp's and
+     blob's as it stands instead of working it out again up its car (each part its group and body anew), and the frame drawn without three's own pass
+     over the scene that would do it all a second time; nothing between them moves (the particles' flush fills buffers; geoWarm draws as ever).
+     The same products in the same order: the picture is the same to the bit (tests/browser/carcull.test.mjs); dbg.noOnce: as before. */
+  function sceneMW() { if (scene.autoUpdate && !dbg.noOnce) scene.updateMatrixWorld(); }
+  function sceneDraw() { const au = scene.autoUpdate; if (!dbg.noOnce) scene.autoUpdate = false; try { renderer.render(scene, camera); } finally { scene.autoUpdate = au; } }
   function frame(dt, alpha, target, mode, opt) {
     time += dt;
     const cdt = opt && opt.rdt != null ? opt.rdt : dt;   // (the replay: the recording's own step, dt × its speed, 0 while it stands: the pit crew and the film camera on that clock)
@@ -11054,11 +11061,11 @@ const Render = (function () {
       const U = post.mat.uniforms; U.uFocus.value = post.focus; U.uBand.value = (camera.aspect < 1 ? 0.2 : 0.24) + (post.span || 0); U.uBlur.value = 0.8;   // (a soft depth of field only towards the edges)
       if (!cam.shot) U.uBlur.value = 0; else if (cam.shot && cam.shot.blur != null) { U.uBlur.value = cam.shot.blur; if (cam.shot.blur > 0) U.uBand.value = 0.06; }   // (no miniature look in the race, all the cars stay sharp in every camera; the photo mode's own: a narrow sharp band on the car)
       speedLook(target, alpha, U); U.uCas.value = casDrawn = casK();   // (the sharpening: casK)
-      cbSync(); particles.flush(dbg.fxAll); sparkP.flush(dbg.fxAll); if (geoWarmDue && !dbg.noWarm) geoWarm(post.rt);
-      renderer.setRenderTarget(post.rt); renderer.render(scene, camera);   // (cbSync: the field's small parts in few calls, from the cars as they stand now)
+      sceneMW(); cbSync(true); particles.flush(dbg.fxAll); sparkP.flush(dbg.fxAll); if (geoWarmDue && !dbg.noWarm) geoWarm(post.rt);
+      renderer.setRenderTarget(post.rt); sceneDraw();   // (cbSync: the field's small parts in few calls, from the cars as they stand now)
       if (post.bloom > 0) bloomPass(); U.uBloom.value = post.bloom;
       renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
-    } else { casDrawn = 0; cbSync(); particles.flush(dbg.fxAll); sparkP.flush(dbg.fxAll); if (geoWarmDue && !dbg.noWarm) geoWarm(null); renderer.render(scene, camera); }
+    } else { casDrawn = 0; sceneMW(); cbSync(true); particles.flush(dbg.fxAll); sparkP.flush(dbg.fxAll); if (geoWarmDue && !dbg.noWarm) geoWarm(null); sceneDraw(); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     uniCache();
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)

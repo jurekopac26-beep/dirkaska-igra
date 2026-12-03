@@ -13,6 +13,8 @@
 //  - the race's first frame puts every geometry of the scene onto the GPU (geoWarm): the camera taken round the lap afterwards makes no
 //    GL buffer (without the pass, the debug switch noWarm: hundreds, each as it first comes into view, a frame held up mid-race); the
 //    frame the pass runs in shows the same picture to the pixel
+//  - the scene's matrices are worked out once a frame, before cbSync (sceneMW; not again in three's draw): the rivals moved on, the first
+//    frame after drawn so and as before (the debug switch noOnce) does not differ by a pixel
 //  - the particles send the GPU only the slots that changed (Particles.flush): the same still with live smoke, drawn so and with the
 //    whole pools sent (the debug switch fxAll), does not differ by a pixel
 //   node tests/browser/carcull.test.mjs
@@ -63,8 +65,13 @@ try {
       for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const f = G[k]; if (f) { was[k] = f; G[k] = function (...a) { calls++; return f.apply(this, a); }; } }
       const still = (noBatch) => { Render.setDebug({ noBatch }); let n = 0; for (let i = 0; i < 3; i++) { calls = 0; Render.frame(0, 1, P, 'chase', { noFx: true }); n = calls; } return { n, px: grab() }; };
       const A = still(true), B = still(false); let diff = 0; for (let i = 0; i < A.px.length; i++) if (A.px[i] !== B.px[i]) diff++;
+      // the scene's matrices once a frame (sceneMW, before cbSync; three's own pass off): the rivals moved on and the very first frame after
+      // drawn, so and as before (the debug switch noOnce): not a pixel apart (a matrix left a frame behind would put a wheel or blob off)
+      const moved = (noOnce) => { Render.setDebug({ noOnce }); const sh = (d) => { for (const q of AI) { q.x += d; q.px += d; q.z += d; q.pz += d; } };
+        sh(0.35); Render.frame(0, 1, P, 'chase', { noFx: true }); const px = grab(); sh(-0.35); Render.frame(0, 1, P, 'chase', { noFx: true }); return px; };
+      const O = moved(true), N = moved(false); Render.setDebug({ noOnce: false }); let once = 0; for (let i = 0; i < O.length; i++) if (O[i] !== N[i]) once++;
       for (const k in was) G[k] = was[k];
-      return { apart: A.n, gathered: B.n, diff, cars: R.cars.filter(q => { const w = Render.viewOf(q); return !w.cull && !!w.grp.parent; }).length }; })();
+      return { apart: A.n, gathered: B.n, diff, once, cars: R.cars.filter(q => { const w = Render.viewOf(q); return !w.cull && !!w.grp.parent; }).length }; })();
     const out = { warm, player: { partsM: !!pv.partsM, panels: Object.values(pv.parts).filter(m => m.parent && m.visible && m.isMesh).length, inScene: !!pv.grp.parent }, intact: st(v0), lookI: look(c, P), batch };
     // wrecked: the mesh built again
     Core.wreckCar(c); fr(2); out.wreck = st(v0);
@@ -93,6 +100,7 @@ try {
     JSON.stringify({ intact: I, player: r.player }));
   T.check('a rival of the 11 draws at most 9 meshes (body, tail lamps, number, front wheels, blob, the merged panels; a rally body\'s two side numbers)', I.meshes <= 9, 'meshes ' + I.meshes);
   T.check('the field\'s small parts (blobs, wheels, tail lamps) in a few draw calls: at least 10 fewer than drawn one by one, the picture the same to the pixel', r.batch.gathered <= r.batch.apart - 10 && r.batch.diff === 0, JSON.stringify(r.batch));
+  T.check('the scene\'s matrices worked out once a frame (before cbSync, not again in the draw): the rivals moved, the next frame the same to the pixel as with three\'s own pass', r.batch.once === 0, JSON.stringify(r.batch));
   const W = r.wreck;
   T.check('wrecked: the mesh built again with what shows now (panels lost, the parts under them, the smashed tail lamps\' covers)', W.merged && W.lost > 0 && W.verts === W.want && W.verts !== I.verts && W.covers > 0, JSON.stringify(W));
   const E = r.rep[r.rep.length - 1];
