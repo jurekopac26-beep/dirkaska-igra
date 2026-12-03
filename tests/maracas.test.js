@@ -1,6 +1,6 @@
 // Maracas: an open road over the Northern Range of Trinidad (Trinidad and Tobago) with four ways to drive it on one card, as Irishtown
 // (def.modes: the race, the time trial, the duel in the traffic and the run from the police). The road: the real line of the North Coast Road
-// at full scale, ~4.6 km: from ~356 m past the lookout high above the Caribbean and down the coastal bends through the rain forest to ~57 m
+// at full scale, ~7.1 km: from ~356 m past the lookout high above the Caribbean, down the coastal bends through the rain forest and along Maracas Beach to Tyrico Bay at ~2 m
 // above Maracas Bay. They drive on the left (def.leftHand). No car falls over the edge (falling is Killar's alone). Its data as
 // tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover (the rain
 // forest most of it, the sea), the satellite colours, the far view's grid, the houses of the village. A whole race on autopilot, a whole duel
@@ -17,21 +17,21 @@ const def = C.TRACKS.find(d => d.id === 'maracas'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
-// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, ~4.6 km down the range; driven on the left
+// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, ~7.1 km down the range and along the coast; driven on the left
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 8 m wide, on the left, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4 && def.leftHand && def.name === 'Maracas, Trinidad in Tobago' && def.en.name === 'Maracas, Trinidad and Tobago',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~356 m down the Northern Range to ~57 m, 4.5-4.7 km, ~300 m down', Math.abs(def.alt[0] - 356) < 10 && Math.abs(def.alt[1] - 57) < 10 && T.raceLen > 4500 && T.raceLen <= 4700 && T.hStart - T.hFinish > 250,
+check('track: from ~356 m down the Northern Range to the sea, 5-10 km (7.0-7.2), ~350 m down', Math.abs(def.alt[0] - 356) < 10 && def.alt[1] < 15 && T.raceLen > 7000 && T.raceLen <= 7200 && T.hStart - T.hFinish > 250,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m, ${Math.round(T.hStart - T.hFinish)} m down`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('maracas'));
 check('track: no drop to fall into (falling over the edge is Killar\'s alone)', !def.dropAt && !T.def.dropAt);
 
-// 2. the named places: the range, the lookout, the coastal bends, Balata Bay and Maracas Bay, in order down the road; winding (over 200
+// 2. the named places: the range, the lookout, the coastal bends, Balata Bay, Maracas Bay, Maracas Beach and Tyrico Bay, in order down the road; winding (over 200
 // degrees of turning a kilometre); nowhere steeper than ~16 %
 {
   const ns = T.names.map(q => q.n);
-  check('places: the HUD and the commentator know the range, the lookout, the coastal bends and the two bays, in order, all before the finish',
-    ns.join('|') === 'Severno gorovje|Razgledišče|Obalni ovinki|Zaliv Balata|Zaliv Maracas' && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d < T.raceLen,
+  check('places: the HUD and the commentator know the range, the lookout, the coastal bends and the bays and the beach, in order, all before the finish',
+    ns.join('|') === 'Severno gorovje|Razgledišče|Obalni ovinki|Zaliv Balata|Zaliv Maracas|Plaža Maracas|Zaliv Tyrico' && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d < T.raceLen,
     ns.join(' | '));
   let turn = 0; for (let i = T.startIdx; i < T.finishIdx; i++) turn += Math.abs(wrap(T.hd[i + 1] - T.hd[i]));
   check('shape: a winding road, over 200 degrees of turning a kilometre', turn * 57.3 / (T.raceLen / 1000) > 200, `${Math.round(turn * 57.3 / (T.raceLen / 1000))} degrees/km`);
