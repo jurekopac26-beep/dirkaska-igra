@@ -45,19 +45,23 @@ try {
   T.check('the championship on: Jezero Ring, then Riviera, on every page; the host\'s button "Začni dirko 1/2"', lists.every(x => x.li.join() === 'Jezero Ring,Riviera, Francija' && x.row) && lists[0].go === 'Začni dirko 1/2', JSON.stringify(lists));
 
   // 3. the first race: everyone on autopilot in real time; the standings under the results on every page
-  for (const p of pages) await p.evaluate(() => { window.__game.autoDrive = true; });
+  // (stuck or the wrong way more than 3 s in the race: put back on the road, like a player tapping Na progo. The autopilot has no reverse
+  // gear and the race rescues only the rivals; a car left in a wall never finishes, the host waits for it and gives no points (GitHub 2. 12.,
+  // 240 s; docs/nestabilni-testi.md, vzrok 3 and 13). For both races, on every page, in the page's own time)
+  for (const p of pages) await p.evaluate(() => { window.__game.autoDrive = true; window.__put = 0;
+    setInterval(() => { const g = window.__game, R = g.race, P = R && R.player; const b = document.getElementById('btn-rescue'); if (g.phase === 'racing' && P && !P.inPit && !P.finished && (P.stuckT > 3 || P.wrongT > 3) && !b.classList.contains('off')) { b.click(); window.__put++; } }, 250); });
   await A.page.evaluate(() => window.__game.onAction('net-go'));
   await Promise.all(pages.map(p => until(p, () => { const g = window.__game; return !!(g.race && g.net && g.net.race); }, null, 90000)));
   const tr1 = await A.page.evaluate(() => window.__game.race.track.def.id);
   const anaCar = (ps) => Promise.all(ps.map(p => p.evaluate(() => { const r = window.__game.race, c = [r.player].concat(r.remotes).find(x => x.isPlayer ? window.__game.S.name === 'Ana' : x.name === 'Ana'), v = c && Render.viewOf(c); return c ? c.m.id + (v && v.kit ? ':kit' : ':old') : 'none'; })));
   const kit1 = await anaCar(pages);
   // (a wait that timed out names where each page stood: its race's time, whether it finished, the results screen: GitHub 2. 12., 240 s, once, nothing else known)
-  const where = (p) => p.evaluate(() => { const g = window.__game, r = g.race, P = r && r.player; return { phase: g.phase, t: r && +(r.time || 0).toFixed(1), fin: !!(P && P.finished), pl: P && P.place, stuck: P && +(P.stuckT || 0).toFixed(1), res: document.getElementById('s-results').classList.contains('show'), ch: document.getElementById('res-ch').textContent.slice(0, 60) }; }).catch(e => String(e.message || e).split('\n')[0]);
+  const where = (p) => p.evaluate(() => { const g = window.__game, r = g.race, P = r && r.player; return { phase: g.phase, t: r && +(r.time || 0).toFixed(1), fin: !!(P && P.finished), pl: P && P.place, stuck: P && +(P.stuckT || 0).toFixed(1), put: window.__put, res: document.getElementById('s-results').classList.contains('show'), ch: document.getElementById('res-ch').textContent.slice(0, 60) }; }).catch(e => String(e.message || e).split('\n')[0]);
   const res1 = await Promise.all(pages.map(p => until(p, () => { const el = document.getElementById('res-ch'); return document.getElementById('s-results').classList.contains('show') && !el.classList.contains('off') && /po 1\. dirki od 2/.test(el.textContent)
     ? { head: el.querySelector('.ltab-h').textContent, rows: [...el.querySelectorAll('tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), race: [...document.querySelectorAll('#res-table tbody tr')].map(r => r.children[1].textContent.replace(' (ti)', '')) } : null; }, null, 240000).catch(async e => { throw new Error(String(e.message || e).split('\n')[0] + ' — ' + JSON.stringify(await Promise.all(pages.map(where)))); })));
   const pts = (r) => r.rows.map(t => +t.split(' ').filter(w => /^\d+$/.test(w))[1]);
   T.check('after the first race (Jezero Ring): the standings under the results on every page, 25, 18, 15 by the finishing order; Ana\'s KOZOROG TC on every page as itself (its kit body)', tr1 === 'jezero' && res1.every(r => r.rows.length === 3 && pts(r).join() === '25,18,15') && res1.every(r => r.race.join() === res1[0].race.join()) &&
-    kit1.every(k => k === 'kozorog:kit'), JSON.stringify({ res1, kit1 }));
+    kit1.every(k => k === 'kozorog:kit'), JSON.stringify({ res1, kit1, put: await Promise.all(pages.map(p => p.evaluate(() => window.__put))) }));   // (put: Na progo on each page)
 
   // 4. back in the room: the standings, the next track (Riviera, chosen, locked), "Začni dirko 2/2"
   for (const p of pages) await p.evaluate(() => window.__game.onAction('net-room'));
