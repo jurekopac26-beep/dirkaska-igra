@@ -1,4 +1,4 @@
-/* Prometno vozilo 'luskavec' (Promet JAZ, docs/promet-jaz.md) — LUSKAVEC: kombi z visoko streho za prevoz potnikov, kratkim pokrovom
+/* Prometno vozilo 'binturong' (Promet JAZ, docs/promet-jaz.md) — BINTURONG: kombi z visoko streho za prevoz potnikov, kratkim pokrovom
    motorja in drsnimi stranskimi vrati, 5.3 m, v prometu na progah Juzne in Jugovzhodne Azije; uporabnik ga ne izbere. Razred in mere:
    kombiji za 12 do 15 potnikov (Filipini, Tajska, Vietnam: javni in najeti prevoz; 5.3 m, medosje 3.2 m, 1.88 m siroko, 2.28 m visoko,
    2.5-2.8 l dizel ~110 kW spredaj, zadnji pogon, kolesa 15-16 col). Oblika lastna: kratek pokrov in nagnjeno vetrobransko steklo pred
@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'luskavec', name: 'LUSKAVEC', cat: 'mali', ord: 130, traffic: 'jaz',
+    id: 'binturong', name: 'BINTURONG', cat: 'mali', ord: 130, traffic: 'jaz',
     colors: [0xf2f2ee, 0xc4c8cc, 0xa9c6dc, 0xd9cba8, 0xb5c4b1],   // (bela, srebrna, svetlo modra, bez, svetlo sivo zelena; nobene temne: core.js prometBad)
     drive: 'FR',
     desc: 'Kombi z visoko streho za prevoz potnikov v prometu Južne in Jugovzhodne Azije.',
