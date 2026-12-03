@@ -47,6 +47,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Priporočilo:** izbira 1 (po priročniku SIECA).
 - **Izbire:** (1) rumena sredinska, pred ostrimi ovinki dvojna polna = PR #1008, kot je; (2) rumena, enojna polna (brez commita 546e83c); (3) bela kot na `main`, PR zapri.
 - **Slike:** kartica `crte-1008-portobelo`; `node tools/shot.mjs portobelo --m 300,1900 --pred origin/main`.
+- **3. 12. (Matejeva odločitev, preveri uradni vir):** pravilnik ATTT (Decreto Ejecutivo 640/2006, čl. 165) potrdi izbiro 1: rumena sredinska, bele robne, dvojna polna rumena = prepovedano prehitevanje; priročnika MOP z merami ni bilo mogoče najti (mere ostanejo po SIECA). Sliki zdaj/potem na strani Odločitve.
 
 ### Zaprto / zastarelo
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.

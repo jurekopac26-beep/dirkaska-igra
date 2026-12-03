@@ -60,7 +60,7 @@
     'Jamajka':      { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: true },   // (left-hand traffic, white lines as on the Commonwealth's roads; not checked against photos, the mountain roads often unmarked: docs/proge/irishtown.md, »Negotovo«)
     'Samoa':        { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: false },   // (left-hand traffic since 2009; no source on the markings: white lines, a dash to its gap 1 : 3, single solid before blind bends)
     'Palau':        { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true },   // (the US markings, as the country's roads follow them: a yellow centre line, white edges)
-    'Panama':       { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true },   // (SIECA's Central American manual of road markings, after the US one: a yellow centre line, white edges; double solid where overtaking is forbidden)
+    'Panama':       { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true },   // (the ATTT traffic rules, Decreto Ejecutivo 640 of 2006, art. 165: a yellow centre line between the two directions, broken may be crossed, solid not; white lines between lanes of one direction and on the edge; double solid yellow where overtaking is forbidden; dash 3 m to 9 m after SIECA's manual, no MOP manual found)
   };
   const PRIVZETO = { rob: 'bela', sred: 'bela', crta: [3, 6], dvojna: false, prehod: [0.5, 0.5, 3, 4], stop: 0.4, prednost: [0.5, 0.6, 0.25] };   // (a country not in the table: white, as most of the world)
   const drzava = (T) => { const n = (T && T.def && T.def.name) || '', k = n.lastIndexOf(','); return k < 0 ? '' : n.slice(k + 1).trim(); };
