@@ -79,7 +79,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // fenders ahead of them, on the bonnet and the boot lid; the sun strip on the windscreen's own pane (as wide as the glass in its
       // frame); the fuel cap behind the right rear wheel; the calipers
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
-      crte: { z: [0.3, 0.5], x: [[-1.97, -0.72], [0.27, 1.97]] },
+      crte: { z: [0.3, 0.5], x: [[-1.8, -0.72], [0.27, 1.84]] },
       nalepke: { side: [[-0.53, 0.12], [0.29, 0.62]], y: [0.36, 0.64], hood: { x: [1.2, 1.55], z: [0.22, 0.52] }, roof: { x: [-1.7, -1.15] } },
       soncni_pas: { x: [0.13, 0.16], w: 0.6, pane: [[0.125, 0.99, 0.3], [0.125, 0.99, 0.6], [0.258, 0.835, 0.32], [0.258, 0.835, 0.64]], part: 'screen' },
       zamasek: { x: -1.62, y: 0.56, z: 0.849, r: 0.04 },
