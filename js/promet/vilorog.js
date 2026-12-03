@@ -8,7 +8,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'vilorog', name: 'VILOROG', cat: 'mali', ord: 114, traffic: 'sam',
-    colors: [0xf2f2ee, 0xe9e9e4, 0xb4b8bc, 0x5a7fa8, 0xb83a2e, 0xd9c08a],   // (bela, bela voznega parka, srebrna, modra, rdeca, bez; nobene temne: core.js prometBad)
+    colors: [0xf2f2ee, 0xe9e9e4, 0xb4b8bc, 0x5a7fa8, 0xb83a2e, 0x8e9298],   // (bela, bela voznega parka, srebrna, modra, rdeca, siva; docs/promet-sam.md, barve 2025; nobene temne: core.js prometBad)
     drive: 'FR',
     desc: 'Delovni poltovornjak z enojno kabino v prometu Severne Amerike.',
     // (a work truck's 5.3 l V8, 265 kW; a regular cab's long wheelbase (3.6 m) under the long bed, the empty bed light at the rear)

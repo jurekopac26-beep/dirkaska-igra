@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
   'use strict';
   PROMET_DEFS.push({
     id: 'oposum', name: 'OPOSUM', cat: 'mali', ord: 108, traffic: 'sam',
-    colors: [0xd8a23a, 0xe6e8e5, 0x9ea4a8, 0x4f86b0, 0xb0473c],   // (gorcicna, bela, srebrna, modra, opecnata; nobene temne: core.js prometBad)
+    colors: [0xd8a23a, 0xe6e8e5, 0x9ea4a8, 0x4f86b0, 0x8e9298],   // (gorcicna, bela, srebrna, modra, siva; docs/promet-sam.md, barve 2025; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Majhen crossover v prometu Severne Amerike.',
     phys: { mass: 1400, a: 1.27, b: 1.33, kI: 0.95, kw: 115, redline: 6500, idle: 750, gears: [4.6, 2.7, 1.8, 1.4, 1.0, 0.8], final: 3.8, rw: 0.35, cDrag: 0.38, len: 4.35, wid: 1.8, steerMax: 0.7,
