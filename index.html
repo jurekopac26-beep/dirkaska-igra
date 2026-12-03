@@ -749,6 +749,9 @@
 <script src="js/cars/pobli-x.js"></script>
 <script src="js/cars/postri-x.js"></script>
 <script src="js/cars/pterenec-x.js"></script>
+<!-- the regions' traffic vehicles: a <template> runs none of them; game.js prometLoad adds a region's scripts before a race on a track of that region (docs/promet-regije.md); node tests and sw.js still see them all -->
+<template id="promet-regije">
+<!-- promet ja: Južna Amerika (docs/promet-juzna-amerika.md); its vehicles' lines below this one -->
 <script src="js/promet/gvanako.js"></script>
 <script src="js/promet/tukan.js"></script>
 <script src="js/promet/kapibara.js"></script>
@@ -775,6 +778,7 @@
 <!-- promet vaz: Vzhodna Azija (docs/promet-vaz.md); its vehicles' lines below this one -->
 <!-- promet jaz: Južna in Jugovzhodna Azija (docs/promet-jaz.md); its vehicles' lines below this one -->
 <!-- promet oce: Oceanija (docs/promet-oce.md); its vehicles' lines below this one -->
+</template>
 <script src="js/core.js"></script>
 <script src="js/kariera.js"></script>
 <script src="js/tex.js"></script>
