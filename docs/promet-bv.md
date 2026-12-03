@@ -25,7 +25,7 @@ Države (`PROMET_SETS.bv`): United Arab Emirates, Qatar, Bahrain, Turkey, Morocc
 | 7 | agama | AGAMA | enokabinski poltovornjak, dolg keson | 5,3 m | bela, krem, srebrna | automobile.tn 2024 (TN), Khaleej Times 2024 (AE) |
 | 8 | magot | MAGOT | mikro hatchback (pogosto taksi) | 3,6 m | rumena, svetlo modra, bela | automobile.tn 2024 (TN: drugi najbolj prodajan) |
 | 9 | hijena | HIJENA | kombibus z visoko streho (dolmuš, prevoz delavcev) | 5,4 m | bela, rumena, krem, svetlo modra | TÜİK 2024 (TR: minibusi ~1,6 % parka) |
-| 10 | — | ADAKS | velik furgon | 5,9 m | bela | TÜİK 2024, ODMD 2024 |
+| 10 | adaks | ADAKS | velik furgon z visoko streho, zaprte stranice | 5,9 m | bela, srebrna, svetlo modra, peščena | TÜİK 2024, ODMD 2024 |
 | 11 | — | FLAMINGO | lahki tovornjak s kabino nad motorjem in kesonom | 5,5 m | bela, svetlo modra | TÜİK 2024 (TR: tovornjaki ~3 %), Khaleej Times 2024 |
 | 12 | — | DROPLJA | dvokabinski poltovornjak | 5,3 m | bela, srebrna | Khaleej Times 2024 (AE), automobile.tn 2024 (TN) |
 
