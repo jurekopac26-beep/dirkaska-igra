@@ -140,11 +140,11 @@
   "jsMs": 1.2
  },
  "pembrey": {
-  "calls": 225,
-  "maxCalls": 251,
-  "kverts": 633,
-  "maxKverts": 806,
-  "jsMs": 1.05
+  "calls": 198,
+  "maxCalls": 226,
+  "kverts": 562,
+  "maxKverts": 716,
+  "jsMs": 0.53
  },
  "kildare": {
   "calls": 227,
