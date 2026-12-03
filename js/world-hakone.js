@@ -111,16 +111,6 @@
     g.computeBoundingSphere(); return g;
   }
 
-  function hkMergeGeo(a) {   // the same-attribute geometries (hkTileGeo) into one: their attributes end to end, the indices shifted
-    if (a.length === 1) return a[0];
-    const g = new THREE.BufferGeometry(), nv = a.reduce((s, q) => s + q.attributes.position.count, 0), ni = a.reduce((s, q) => s + q.index.count, 0);
-    for (const nm of Object.keys(a[0].attributes)) { const it = a[0].attributes[nm].itemSize, d = new Float32Array(nv * it); let o = 0;
-      for (const q of a) { d.set(q.attributes[nm].array, o); o += q.attributes[nm].array.length; } g.setAttribute(nm, new THREE.BufferAttribute(d, it)); }
-    const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, b = 0;
-    for (const q of a) { const s = q.index.array; for (let i = 0; i < s.length; i++) idx[o + i] = s[i] + b; o += s.length; b += q.attributes.position.count; }
-    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
-  }
-
   /* ---- the railway's bed in the ground (VR.hfix, js/world-vrsic.js vrH): along every stretch on the ground the land levelled to the bed (a bench
      2.6 m either side of the track, back to the land 8 m farther out: the embankments and cuttings), never inside the road's own levelling ---- */
   let HKR = null;   // { cells: Map of 16 m cells -> [segment] (on the ground), all: the same of every stretch out of the tunnels, segs: [[x0, z0, y0, x1, z1, y1]], hills: the far ends' hills, lakeY: Lake Ashi's level above the start line }
@@ -239,7 +229,7 @@
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = j * nx + i, b2 = a + 1, c = a + nx, d = c + 1;
         if (near && Math.min(dr[a], dr[b2], dr[c], dr[d]) < HOLE) continue;   // (none near the road: a cell round the camera, drawn on its far sphere, would cut through the near world)
-        const L = fujiOver && !near && isFuji(F.x0 + i * F.cell, F.z0 + j * F.cell, h[a]) && isFuji(F.x0 + (i + 1) * F.cell, F.z0 + (j + 1) * F.cell, h[d]) ? IF : blk((near ? 'f' : 'j') + Math.floor(i / (near ? 56 : 80)) + ',' + Math.floor(j / (near ? 56 : 90)));
+        const L = fujiOver && !near && isFuji(F.x0 + i * F.cell, F.z0 + j * F.cell, h[a]) && isFuji(F.x0 + (i + 1) * F.cell, F.z0 + (j + 1) * F.cell, h[d]) ? IF : blk((near ? 'f' : 'j') + Math.floor(i / (near ? 42 : 60)) + ',' + Math.floor(j / (near ? 42 : 68)));
         L.push(v0 + a, v0 + c, v0 + b2, v0 + b2, v0 + c, v0 + d);
       }
       return { v0, nx, nz, wet };
@@ -407,12 +397,11 @@
     let nFar = 0, nTiles = 0;
     const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     {
-      const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp; const TG = new Map();
+      const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = hkTileOn(ti, tj); if (!on) continue; if (on === 1) { G.on[tj * G.ntx + ti] = 1; nTiles++; } else nFar++;
-        const k = (ti >> 1) + "," + (tj >> 1); let a = TG.get(k); if (!a) TG.set(k, a = []); a.push(hkTileGeo(ti, tj, on));
+        const m = new THREE.Mesh(hkTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
-      for (const a of TG.values()) { const m = new THREE.Mesh(hkMergeGeo(a), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); }   // (2 x 2 tiles in one draw: fewer calls, the same ground)
     }
 
     /* ---- the water: Lake Shōjin and Otama-ga-ike by the road (4 m grids at their level wherever the ground lies below it), the near shore of
