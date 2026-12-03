@@ -31,6 +31,10 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 | 10 | luskavec | LUSKAVEC | majhen crossover, JP, CN | 4,2 m × 1,8 × 1,6 | bela, peščena, svetlo modra, opečnato rožnata, svetlo siva | [2], [4] |
 | 11 | tanuki | TANUKI | kei tovornjak z odprtim kesonom, JP | 3,4 m × 1,475 × 1,8 | bela, srebrna, svetlo modra, kremna | [1] |
 | 12 | zvizgac | ŽVIŽGAČ | mikro električni avto s 3 vrati, CN | 2,92 m × 1,49 × 1,6 | bela, marelična, mentolna, rožnata, svetlo modra | [3], [4] |
+| 13 | orongo | ORONGO | srednji SUV, hibrid, mehke linije, CN | 4,74 m × 1,86 × 1,71 | modra, svetlo modra, sivomodra | [7] |
+| 14 | dzeren | DZEREN | električni crossover s položnim zadkom, brez maske, KR | 4,75 m × 1,92 × 1,62 | modra, svetlo modra, jekleno modra | [8] |
+| 15 | langur | LANGUR | dolga nizka električna limuzina, CN | 4,72 m × 1,85 × 1,44 | bela, biserno bela | [8] |
+| 16 | harza | HARZA | majhen zaobljen električni hatchback, CN | 3,78 m × 1,715 × 1,54 | svetlo mentolna, bledo zelena | [7], [9] |
 
 Ime ŽERJAV je zasedeno (tovornjak v garaži, PR #1173), zato je limuzina FAZAN (zlati fazan, Kitajska; `ord` 143, predloga TAKIN,
 znižana). Ime PANDA je tudi ime modela avtomobila: vozilo 4 čaka odločitev o imenu.
@@ -44,6 +48,11 @@ osel Tibeta), predloga WAPITI, visoka pokončna maska; LUSKAVEC (kitajski luskav
 predloga NOSAN prek lupine JAKA, krajša in ožja (keson nad zadnjimi kolesi, kvadratni žarometi, reža namesto maske); ŽVIŽGAČ
 (azijski divji pes), predloga LENIVEC, krajša in višja, zaprt nos, brez izpuha. Vsako do 1400 trikotnikov zunaj in znotraj (Normalni).
 
+Vozila 13–20 (naročilo 3. 12., `ord` 260–267; drugačna oblika in razmerja od 1–12): ORONGO (tibetanska antilopa), predloga KOALA,
+višja zaobljena streha, brez strešnih nosilcev; DZEREN (mongolska gazela), predloga KLJUNAŠ, streha položno do zadka, brez maske in
+izpuha; LANGUR (opica Himalaje), predloga TJULENJ brez zimske opreme, brez izpuha; HARZA (rumenogrla kuna), predloga AGUTI, električna,
+gladek zaprt nos, brez meglenk in izpuha. Vsako do 1400 trikotnikov zunaj in znotraj (Normalni).
+
 Viri (dostop 3. 12. 2026):
 [1] trade.gov, Japan – Automotive (2024: 4,42 mio. novih vozil, kei 1,56 mio.); inovev.com, analiza 10. 5. 2025 (kei 38 %).
 [2] bestsellingcarsblog.com, Japan Full Year 2024; nippon.com, novica 12. 1. 2025.
@@ -51,3 +60,6 @@ Viri (dostop 3. 12. 2026):
 [4] carnewschina.com, 2024 best-selling sedan, SUV and MPV ranking in China (20. 1. 2025).
 [5] bestsellingcarsblog.com, South Korea Full Year 2024; focus2move.com, Korea best-selling cars 2024.
 [6] just-auto.com, South Korea report (domača prodaja); statista.com, South Korea leading compact cars.
+[7] carnewschina.com, podatkovna zbirka vozil (mere: dolžina, širina, višina, medosna razdalja); auto-data.net, tehnični podatki.
+[8] proizvajalčev priročnik za lastnike (2017–2024), poglavje o merah in masah; carexpert.com.au, tehnični podatki.
+[9] Wikipedia, članek o vozilu (mere).
