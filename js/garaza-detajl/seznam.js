@@ -8,4 +8,5 @@ window.GarazaSeznam = [
   'panter',
   'ris',
   'sakal',
+  'sokol',
 ];
