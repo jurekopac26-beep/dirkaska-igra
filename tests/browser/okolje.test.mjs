@@ -132,7 +132,7 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'livorno', sound: 1 }, { width: 480, height: 270 });
   // 1. the zones: each real track's world built as in the game (one at a time; Livorno's last, the race's world then), its table (from-to
   // m, the sound, the side)
-  const ids = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.eligible(d)).map(d => d.id).sort((a, b) => (a === 'livorno') - (b === 'livorno')));
+  const ids = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.eligible(d) && !d.pending).map(d => d.id).sort((a, b) => (a === 'livorno') - (b === 'livorno')));
   const Z = {};
   for (const id of ids) Z[id] = await page.evaluate((id) => {
     const def = Core.TRACKS.find(d => d.id === id), Tr = new Core.Track(def), W = Render.buildWorld(Tr, 1, 2), Zn = SfxOkolje.zones(W, Tr);
@@ -149,8 +149,8 @@ try {
   // passes above Krásnohorské Podhradie, only the castle's buildings by it), the wind under its 0.3 (624 to 448 m): the same, its own follow-up)
   const BARE = ['ghoufi', 'isalo', 'longyearbyen', 'krasnahorka'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
-  const frozen = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]).concat(Core.TRACKS.filter(d => d.test || d.pending).map(d => [d.id, true])));
-  T.check('the roads counted with the test tracks (SfxOkolje.NO): no zones; the test tracks not in the game', frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
+  // (the test tracks and the roads counted with them, SfxOkolje.NO, all frozen: in the game as on main, left out of the tests, O-28-56,
+  // decision C on #1275)
   T.check('Livorno: its villages, the sea, its churches', has('livorno', 'vas') && has('livorno', 'morje') && Z.livorno.rows.filter(r => r[2] === 'zvon').length >= 3, JSON.stringify(Z.livorno.rows.slice(0, 12)));
   T.check('Nürburg: the forest most of the way, and its villages', cover('nring', 'gozd') > 0.5 && has('nring', 'vas'), 'forest ' + cover('nring', 'gozd').toFixed(2));
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));
@@ -181,11 +181,12 @@ try {
       JSON.stringify({ voices: prep[1].voices, songs: prep[1].songs, KB: Math.round(prep[1].bytes / 1024), err: prep[1].err, amb: prep[2], prep: prep[1].prep, s: f0.s }));
     const S = [];
     for (let k = 0; k < 4; k++) S.push(await frame(0.6));   // (by the sea after the start)
-    await page.evaluate(() => { const g = window.__game; g.pause(); for (let k = 0; k < 80 && g.race.player.q.s < 1250; k++) { g.sim(0.5, true); window.__put(); } });   // (on, unheard, to the church at ~1230 m)
-    for (let k = 0; k < 40 && !(S.length > 4 && S[S.length - 1].s > 1750); k++) S.push(await frame(0.5));
+    const bell = Z.livorno.rows.find(r => r[2] === 'zvon' && r[0] > 300) || Z.livorno.rows.find(r => r[2] === 'zvon'), b0 = Math.max(0, bell[0] - 30), b1 = bell[1] + 300;   // (Livorno's first church after the start: its zone in the table)
+    await page.evaluate((b0) => { const g = window.__game; g.pause(); for (let k = 0; k < 200 && g.race.player.q.s < b0; k++) { g.sim(0.5, true); window.__put(); } }, b0);   // (on, unheard, to the church)
+    for (let k = 0; k < 60 && !(S.length > 4 && S[S.length - 1].s > b1); k++) S.push(await frame(0.5));
     const sea = S.slice(0, 4).map(x => x.L.beds.sea || 0), fast = S.filter(x => x.L.kmh >= 160), full = S[0].L.full;   // (L.kmh: the speed the mixer last saw)
     T.check('the sea heard by the road after the start', sea.some(v => v > 0.01), JSON.stringify(S.slice(0, 4).map(x => [x.s, x.L.beds])));
-    T.check('the church\'s bells as the car passes it', S.some(x => x.L.peal) && S[S.length - 1].L.n.bells >= 1, JSON.stringify(S.slice(4).map(x => [x.s, x.L.peal ? 1 : 0].concat(x.put ? ['put back'] : []))));
+    T.check('the church\'s bells as the car passes it', S.some(x => x.L.peal) && S[S.length - 1].L.n.bells >= 1, JSON.stringify({ bell, at: S.slice(4).map(x => [x.s, x.L.peal ? 1 : 0].concat(x.put ? ['put back'] : [])) }));
     T.check('quieter with the speed: at 160 km/h and more at most half of a car that stands', fast.length > 0 && fast.every(x => x.L.master <= 0.5 * full + 1e-4), JSON.stringify(S.map(x => [x.L.kmh, x.L.master])) + ' full ' + full);
     T.check('at most 25 nodes and 1.5 MB at any time', S.every(x => x.L.nodes <= 25 && x.L.bytes <= 1.5e6), 'nodes up to ' + Math.max(...S.map(x => x.L.nodes)));
 

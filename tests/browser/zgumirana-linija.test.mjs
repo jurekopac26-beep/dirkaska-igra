@@ -5,7 +5,7 @@
 //    line, one mesh and one draw call, never off the asphalt, as dark as the race has laid it; the marbles beside that line;
 //  - an open road (Tianmen, the player's measured line): the layer is there in the dry without a race laying it, in pieces (the far ones
 //    not drawn), a few draw calls, and gone in the rain;
-//  - the frozen tracks (test tracks, ones being decided on) are out of the game.
+//  - (the frozen tracks, test tracks and ones being decided on, stay in the game as on main but the tests leave them out: O-28-56, decision C on #1275).
 // The player's car is set down before the place where the two lines are furthest apart; the same frame with the layer and without it
 // is compared (draw calls, the picture's pixels on the player's line).
 //   node tests/browser/zgumirana-linija.test.mjs
@@ -146,10 +146,8 @@ try {
     T.check('in the rain the layer is gone', wet.water > 0.6 && !wet.vis, JSON.stringify(wet));
   }
 
-  // 3. the frozen tracks (a test track, one being decided on, and Suzuka and Medvode of js/game.js GUMA_BREZ, frozen too) are out of
-  // the game (O-28-56): none of them to race, so none with a line of its own
-  const left = await page.evaluate(() => Core.TRACKS.filter(d => d.test || d.pending || ['suzuka', 'medvode'].includes(d.id)).map(d => d.id));
-  T.check('the frozen tracks are out of the game: no test track, none being decided on, no Suzuka or Medvode to race', left.length === 0, left.join(', ') || 'none');
+  // 3. (the frozen tracks, and Suzuka and Medvode of js/game.js GUMA_BREZ, frozen too, keep the computed line in the game; the tests leave
+  // them out: O-28-56, decision C on #1275)
 
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } catch (e) {
