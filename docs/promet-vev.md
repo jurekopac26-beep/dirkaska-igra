@@ -14,5 +14,33 @@ Države (`PROMET_SETS.vev`): Czechia, Slovakia, Poland, Romania, Montenegro, Bos
 
 ## Vozila
 
+Vrstni red: ocena deleža v prometu vseh sedmih držav skupaj (vozni park je star 15–17 let, zato šteje tudi uvoz rabljenih, ne samo
+prodaja novih). Opis samo po obliki; prave mere razreda, lastna oblika (brez znamk, mask, linij in imen modelov).
+
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | storklja | ŠTORKLJA | kompaktni karavan (5 vrat, dolga streha do zadka) | 4,65 m | srebrna, siva, modra | [1] [2] [4] [5] |
+| 2 | jazbec | JAZBEC | kompaktni hatchback s 5 vrati | 4,25 m | modra, srebrna, rdeča | [4] [5] [7] [8] |
+| 3 | svizec | SVIZEC | mali hatchback s 5 vrati | 4,05 m | rdeča, bela, rumena | [1] [3] [6] |
+| 4 | zuber | ZUBER | kompaktni SUV | 4,4 m | bela, siva, bež | [1] [2] [3] [6] |
+| 5 | — | — | limuzina srednjega razreda (4 vrata, starejša, uvožena rabljena) | 4,65 m | — | [5] [8] |
+| 6 | — | — | velika limuzina starejše izvedbe (dizel) | 4,85 m | — | [7] [9] |
+| 7 | — | — | cenovna limuzina malega razreda (4 vrata) | 4,35 m | — | [6] |
+| 8 | — | — | mali crossover | 4,2 m | — | [1] [3] |
+| 9 | — | — | dostavni kombi z visoko streho | 5,4 m | — | [10] [3] |
+| 10 | — | — | mali dostavnik (osebna izvedba s 5 sedeži in zaprta) | 4,4 m | — | [10] [3] |
+| 11 | — | — | mestni mini avto s 5 vrati | 3,6 m | — | [5] [8] |
+| 12 | — | — | majhen škatlast terenec | 3,8 m | — | [6] [9] |
+
+Viri (dostop 3. 12. 2026):
+[1] Češka, prodaja novih 2025 (kompaktni karavan in mali crossover na vrhu): https://bestsellingcarsblog.com/2026/01/czechia-full-year-2025-skoda-octavia-and-kamiq-dominate-strong-market-7-4/ ·
+[2] Češka, sestava voznega parka (6,72 mio osebnih, 16,5 leta): https://autosap.cz/wp-content/uploads/2021/05/vehicle-fleet-composition-1.pdf ·
+[3] Slovaška, registracije 2025 (osebna, N1): https://zapsr.sk/wp-content/uploads/2026/03/TS-ZAP-SR-registracie-aut-12_2025-en-GB.pdf ·
+[4] Slovaška, junij 2025 (kompaktni karavan, SUV, crossover): https://bestsellingcarsblog.com/2025/07/slovakia-june-2025-skoda-places-six-models-in-top-7/ ·
+[5] Poljska, rabljeni 2025 (kompaktni hatchback in karavan, limuzine srednjega razreda): https://www.carfax.eu/press/new-data-and-expert-commentary-summarizing-the-2025-polish-used-car-market ·
+[6] Romunija, najpogostejše vrste na cesti (cenovna limuzina, hatchback, SUV): https://www.romania-insider.com/news/common-car-brands-romania ·
+[7] Albanija, značilnosti cestnih vozil 2024 (starejše limuzine in kompakti, 72,9 % dizel): https://instat.gov.al/media/vcqfdmgg/publication-characteristics-of-road-vehicles-2024.pdf ·
+[8] Poljska, prve registracije rabljenih 2025 (55 % starejših od 10 let): https://www.pzpm.org.pl/en/News/Used-Passenger-Car-Import-to-Poland-12-2025 ·
+[9] Bosna in Hercegovina, cestna vozila 2025: https://bhas.gov.ba/data/Publikacije/Saopstenja/2026/TRA_06_2025_Y1_1_EN.pdf ; Črna gora in Albanija,
+starost parka (Eurostat): https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/25886.pdf ·
+[10] Poljska, gospodarska vozila do 3,5 t 2025: https://www.pzpm.org.pl/en/Automotive-market/FIRST-REGISTRATIONS-PZPM-CEP/Commercial-Vehicles-incl.-Buses/Year-20252
