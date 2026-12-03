@@ -41,7 +41,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1700, inner: 1500 }, budgetHi: { inner: 1850 },   // (a tall van: the shell for its sliding doors' rails and shut lines and its upright rear, the winter bar, the salt; its cabin: KOLIBRI's with a bulkhead and a load floor)
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1850 },   // (a tall van: the shell for its sliding doors' rails and shut lines and its upright rear, the winter bar, the salt; its cabin: KOLIBRI's with a bulkhead and a load floor)
       body: { len: 4.3, wid: 1.8, door: [0.84, -0.2], bumpY: [0.62, 0.62],
         secs: [[-2.15, 0.85, 0.36, 0.6, 0.8, 0.62, 0.004, 'b', 0.1],
           [-2.122, 0.875, 0.34, 0.61, 0.82, 0.64, 0.006, 'b', 0.1],
@@ -89,16 +89,29 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }, { caps: { front: { col: P, low: 'bumperF', high: 'bumperF' }, rear: { col: P, low: 'bumperR', high: 'bumperR' } }, glassBend: [20, 38],
           glassBendTop: { gf: [20, 38], gr: [0, 40] } });
         const LD = L.decal;
+        // (LQ: the side's and the glasshouse's lines as flat faces, as LD.side / LD.band take them, cut at the sections, the doors' cuts and
+        //  the polygon's own corners; LD lays them round the arches and the panels at ~60-100 triangles a line, these ~4 a span)
+        const LQ = (() => { const DR = [[-0.2, 0.84, -9, 'door']], XS = L.secs.map(q => q.x);
+          const clip = (P, keep, V) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], ia = keep(a[0]), ib = keep(b[0]); if (ia) out.push(a);
+            if (ia !== ib) { const t = (V - a[0]) / (b[0] - a[0]); out.push([V, a[1] + (b[1] - a[1]) * t]); } } return out; };
+          const put = (band) => (poly, col, sides, lift) => { lift = lift || 0.012; const xs0 = poly.map(p => p[0]), x0 = Math.min(...xs0), x1 = Math.max(...xs0);
+            const br = [x0, ...[...XS, ...DR.flatMap(d => [d[0], d[1]]), ...xs0].filter(x => x > x0 + 1e-4 && x < x1 - 1e-4).sort((a, b) => a - b), x1].filter((x, i, a) => !i || x > a[i - 1] + 1e-5);
+            for (let i = 0; i + 1 < br.length; i++) { const pc = clip(clip(poly, p => p[0] >= br[i], br[i]), p => p[0] <= br[i + 1], br[i + 1]); if (pc.length < 3) continue;
+              const xm = (br[i] + br[i + 1]) / 2, vm = pc.reduce((m, q) => m + q[1], 0) / pc.length;
+              for (const sd of sides || [-1, 1]) { const d = DR.find(q => xm > q[0] && xm < q[1] && (band || vm >= q[2]));
+                face(pc.map(([x, v]) => band ? [x, L.prop(x, 'ybelt') + v * (L.prop(x, 'yt') - L.prop(x, 'ybelt')), sd * (L.prop(x, 'w') + v * (L.prop(x, 'wt') - L.prop(x, 'w')) + lift)]
+                  : [x, v, sd * (L.prop(x, 'w') + lift)]), col, band ? [0, 0.3, sd] : [0, 0, sd], { host: d ? d[3] + (sd < 0 ? 'L' : 'R') : 'body' }); } } };
+          return { side: put(false), band: put(true) }; })();
         const XQ = -0.24, XS = -1.22;
-        LD.band([[XQ, 0], [1.1, 0], [1.1, 0.07], [XQ, 0.07]], B, null, 0.009);
-        LD.band([[XQ, 0.86], [0.6, 0.86], [0.6, 0.94], [XQ, 0.94]], B, null, 0.009);
-        LD.band([[XQ, 0.07], [-0.2, 0.07], [-0.2, 0.94], [XQ, 0.94]], B, null, 0.009);
-        LD.band([[0.81, 0.07], [0.85, 0.07], [0.85, 0.74], [0.81, 0.74]], B, null, 0.009);
-        LD.band([[0.64, 0.86], [1.12, 0.07], [1.12, 1], [0.6, 1]], P, null, 0.01);
-        for (const x of [XQ - 0.03, XS]) LD.band([[x - 0.006, 0], [x + 0.006, 0], [x + 0.006, 0.95], [x - 0.006, 0.95]], D, null, 0.007);
-        LD.band([[XS - 0.006, 0.93], [XQ - 0.024, 0.93], [XQ - 0.024, 0.95], [XS - 0.006, 0.95]], D, null, 0.007);
-        LD.band([[-2.06, 0.13], [XS, 0.13], [XS, 0.18], [-2.06, 0.18]], [0.2, 0.2, 0.21], null, 0.008);
-        LD.band([[-2.06, 0.18], [XS, 0.18], [XS, 0.19], [-2.06, 0.19]], K.shade(P, 0.7), null, 0.008);
+        LQ.band([[XQ, 0], [1.1, 0], [1.1, 0.07], [XQ, 0.07]], B, null, 0.009);
+        LQ.band([[XQ, 0.86], [0.6, 0.86], [0.6, 0.94], [XQ, 0.94]], B, null, 0.009);
+        LQ.band([[XQ, 0.07], [-0.2, 0.07], [-0.2, 0.94], [XQ, 0.94]], B, null, 0.009);
+        LQ.band([[0.81, 0.07], [0.85, 0.07], [0.85, 0.74], [0.81, 0.74]], B, null, 0.009);
+        LQ.band([[0.64, 0.86], [1.12, 0.07], [1.12, 1], [0.6, 1]], P, null, 0.01);
+        for (const x of [XQ - 0.03, XS]) LQ.band([[x - 0.006, 0], [x + 0.006, 0], [x + 0.006, 0.95], [x - 0.006, 0.95]], D, null, 0.007);
+        LQ.band([[XS - 0.006, 0.93], [XQ - 0.024, 0.93], [XQ - 0.024, 0.95], [XS - 0.006, 0.95]], D, null, 0.007);
+        LQ.band([[-2.06, 0.13], [XS, 0.13], [XS, 0.18], [-2.06, 0.18]], [0.2, 0.2, 0.21], null, 0.008);
+        LQ.band([[-2.06, 0.18], [XS, 0.18], [XS, 0.19], [-2.06, 0.19]], K.shade(P, 0.7), null, 0.008);
         for (const sd of [-1, 1]) {
           const path = [-2.06, -0.21, 0.6, 1.25].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
           K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
@@ -107,18 +120,18 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('crte', () => {});
         { const R1 = K.arches[0].r + 0.06, s = (y) => Math.sqrt(Math.max(0, R1 * R1 - (y - 0.34) * (y - 0.34))), xf = K.arches[0].x, xr = K.arches[1].x, W = (x) => L.prop(x, 'w') + 0.008;
           const y0 = 0.34, y1 = 0.44;
-          LD.side([[xr + s(y0), y0], [xf - s(y0), y0], [xf - s(y1), y1], [xr + s(y1), y1]], CL, null, 0.006);
+          LQ.side([[xr + s(y0), y0], [xf - s(y0), y0], [xf - s(y1), y1], [xr + s(y1), y1]], CL, null, 0.006);
           const strip = (xs, part) => { for (const sd of [-1, 1]) for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1];
             face([[a[0], y0, sd * W(a[0])], [b[0], y0, sd * W(b[0])], [b[1], y1, sd * W(b[1])], [a[1], y1, sd * W(a[1])]], CL, [0, 0, sd], { part }); } };
           strip([[-2.05, -2.05], [xr - s(y0), xr - s(y1)]], 'bumperR');
           strip([[xf + s(y0), xf + s(y1)], [2.0, 2.0]], 'bumperF'); }
         for (const id of ['nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
-        for (const x of [0.84, -0.2, XQ - 0.03, XS]) LD.side([[x - 0.006, 0.44], [x + 0.006, 0.44], [x + 0.006, 0.995], [x - 0.006, 0.995]], D, null, 0.005);
-        for (const [xa, xb] of [[1.665, 2.15], [-2.15, -1.725]]) LD.side([[xa, 0.614], [xb, 0.614], [xb, 0.626], [xa, 0.626]], D, null, 0.005);
+        for (const x of [0.84, -0.2, XQ - 0.03, XS]) LQ.side([[x - 0.006, 0.44], [x + 0.006, 0.44], [x + 0.006, 0.995], [x - 0.006, 0.995]], D, null, 0.005);
+        for (const [xa, xb] of [[1.665, 2.15], [-2.15, -1.725]]) LQ.side([[xa, 0.614], [xb, 0.614], [xb, 0.626], [xa, 0.626]], D, null, 0.005);
         { // (winter: road salt and slush dried on the sills between the arches, its top edge ragged; docs/promet-sev.md)
           const SALT = [0.66, 0.64, 0.6], xa = -0.91, xb = 0.85, y0 = 0.3, N = 9, top = [];
           for (let i = 0; i <= N; i++) top.push([xb - (xb - xa) * i / N, y0 + 0.04 + (i % 2 ? 0.016 : 0) + (i % 3 ? 0 : 0.01)]);
-          LD.side([[xa, y0], [xb, y0]].concat(top), SALT, null, 0.004); }
+          LQ.side([[xa, y0], [xb, y0]].concat(top), SALT, null, 0.004); }
         const HX = [-0.05, -0.38];
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) for (const x of HX) K.rect(x, 0.95, sd * (L.prop(x, 'w') + 0.004), x > -0.2 ? 0.13 : 0.2, 0.03, B, { dir: fz(sd), host: x > -0.2 ? (sd < 0 ? 'doorL' : 'doorR') : 'body' }); });
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.6 + Math.cos(i * Math.PI / 3) * 0.05, 0.86 + Math.sin(i * Math.PI / 3) * 0.05, -(L.prop(-1.6, 'w') + 0.004)]).reverse(), D, { host: 'body' }));
@@ -189,9 +202,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
           const CH = K.chrome;
           if (!vrata) for (const sd of [-1, 1]) for (const x of HX) K.box(x, 0.921, sd * (L.prop(x, 'w') + 0.011), 0.11, 0.016, 0.012, 0, [0.12, 0.12, 0.13], null, false, { host: x > -0.2 ? (sd < 0 ? 'doorL' : 'doorR') : 'body' });
           for (const sd of [-1, 1]) LD.top([[0.91, sd * 0.75], [2.07, sd * 0.71], [2.07, sd * 0.717], [0.91, sd * 0.757]], D, 0.004);
-          LD.side([[XS, 0.44], [0.84, 0.44], [0.84, 0.447], [XS, 0.447]], D, null, 0.005);
+          LQ.side([[XS, 0.44], [0.84, 0.44], [0.84, 0.447], [XS, 0.447]], D, null, 0.005);
           K.rect(RX - 0.002, 0.66, 0, 1.3, 0.006, D, { dir: '-x', host: 'trunk' });
-          LD.band([[XQ, 0.07], [1.1, 0.07], [1.1, 0.085], [XQ, 0.085]], CH, null, 0.01);
+          LQ.band([[XQ, 0.07], [1.1, 0.07], [1.1, 0.085], [XQ, 0.085]], CH, null, 0.01);
           for (const [x, y, dir, host, w, h] of [[2.1545, 0.535, 1, 'bumperF', 0.34, 0.1], [RX - 0.006, 0.815, -1, 'plate', 0.34, 0.11]]) {
             K.rect(x - dir * 0.0008, y, 0, w + 0.024, h + 0.02, D, { dir: dir > 0 ? 'x' : '-x', host });
             for (let i = 0; i < 4; i++) K.rect(x + dir * 0.0012, y, (i - 1.5) * w * 0.21, w * 0.12, h * 0.48, [0.16, 0.17, 0.2], { dir: dir > 0 ? 'x' : '-x', host });
@@ -210,7 +223,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           bx(0.5, 0.835, DZ, 0.16, 0.07, 0.34, PL, PL, IN);
           K.face([[0.42, 0.905, DZ - 0.17], [0.42, 0.905, DZ + 0.17], [0.58, 0.905, DZ + 0.17], [0.58, 0.905, DZ - 0.17]].map(Q), PL, IN);
           for (const dz of [-0.065, 0.065]) { const z = Z(DZ + dz), r = 0.052, x = X(0.418), y = Y(0.79);
-            K.discX(x, y, z, r + 0.008, 10, [0.6, 0.61, 0.64], -1, IN); K.discX(x - 0.002, y, z, r, 10, BLK, -1, IN);
+            K.discX(x, y, z, r + 0.008, K.hi ? 10 : 8, [0.6, 0.61, 0.64], -1, IN); K.discX(x - 0.002, y, z, r, K.hi ? 10 : 8, BLK, -1, IN);
             for (let i = 0; i < 5; i++) { const a = Math.PI * (1.25 - i * 0.375), c = Math.cos(a), sn = Math.sin(a), xx = x - 0.0035;
               face([[xx, y + sn * r * 0.72, z + c * r * 0.72 - sn * 0.003], [xx, y + sn * r * 0.72, z + c * r * 0.72 + sn * 0.003], [xx, y + sn * r * 0.95 + c * 0.003, z + c * r * 0.95], [xx, y + sn * r * 0.95 - c * 0.003, z + c * r * 0.95]], WH, BK, IN); }
             face([[x - 0.004, y - 0.004, z - 0.003], [x - 0.004, y + 0.004, z + 0.003], [x - 0.004, y + 0.036, z + (dz < 0 ? 0.024 : -0.015)]], [0.85, 0.12, 0.08], BK, IN); }
@@ -229,13 +242,13 @@ var PROMET_DEFS = PROMET_DEFS || [];
             const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, PL2, inn());
-            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.05, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
-            K.cyl(at(0, 0, 0.02), Q([0.47, 0.81, DZ]), 0.03, PL, inn({ n: 6 })); }
+            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.05, PL, inn({ n: K.hi ? 8 : 6, capB: [0.25, 0.25, 0.27] }));
+            K.cyl(at(0, 0, 0.02), Q([0.47, 0.81, DZ]), 0.03, PL, inn({ n: K.hi ? 6 : 4 })); }
           for (const sd of [-1, 1]) { const z = sd * 0.31, x0 = -0.22;
             bx(x0, 0.32, z, 0.46, 0.13, 0.4, SEAT2, SEAT, IN);
             for (const s2 of [-1, 1]) bx(x0 - 0.02, 0.4, z + s2 * 0.205, 0.44, 0.1, 0.06, SEAT2, SEAT2, IN);
             K.plate([[x0 - 0.25, 0.47, z - 0.18], [x0 - 0.25, 0.47, z + 0.18], [x0 - 0.38, 1.08, z + 0.162], [x0 - 0.38, 1.08, z - 0.162]].map(Q), 0.1, SEAT, IN);
-            for (const s2 of [-1, 1]) K.plate([[x0 - 0.22, 0.5, z + s2 * 0.2], [x0 - 0.3, 0.52, z + s2 * 0.2], [x0 - 0.4, 0.98, z + s2 * 0.19], [x0 - 0.32, 0.98, z + s2 * 0.19]].map(Q), 0.07, SEAT2, IN);
+            if (K.hi) for (const s2 of [-1, 1]) K.plate([[x0 - 0.22, 0.5, z + s2 * 0.2], [x0 - 0.3, 0.52, z + s2 * 0.2], [x0 - 0.4, 0.98, z + s2 * 0.19], [x0 - 0.32, 0.98, z + s2 * 0.19]].map(Q), 0.07, SEAT2, IN);
             K.plate([[x0 - 0.37, 1.0, z - 0.11], [x0 - 0.37, 1.0, z + 0.11], [x0 - 0.39, 1.12, z + 0.1], [x0 - 0.39, 1.12, z - 0.1]].map(Q), 0.08, SEAT2, IN);
             K.bar(Q([x0 - 0.33, 1.03, z + sd * 0.17]), Q([x0 + 0.08, 0.5, z - sd * 0.12]), 0.012, [0.32, 0.32, 0.34], inn({ n: 3 })); }
           K.box(-0.52, 0.3, 0, 0.03, 1.52, 1.6, 0, PL2, null, true, IN);
