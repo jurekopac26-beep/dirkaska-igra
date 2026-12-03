@@ -50,3 +50,5 @@ https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 .
 | 2 | manul | MANUL | kompaktni SUV | 4,4 m | bela, srebrna, rdeča |
 | 3 | bobak | BOBAK | škatlasta limuzina 70. in 80. let | 4,15 m | bež, svetlo modra, rumena |
 | 4 | argali | ARGALI | majhen terenec s 3 vrati | 3,74 m | svetlo zelena, bela, bež |
+| 6 | maral | MARAL | hibridni liftback s 5 vrati (taksi) | 4,5 m | bela, srebrna, svetlo modra, biserno bež |
+| 7 | irbis | IRBIS | srednja limuzina, 4 vrata | 4,9 m | bela, srebrna, šampanjec, svetlo modrosiva |
