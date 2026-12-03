@@ -26,12 +26,12 @@ Države (`PROMET_SETS.bv`): United Arab Emirates, Qatar, Bahrain, Turkey, Morocc
 | 8 | magot | MAGOT | mikro hatchback (pogosto taksi) | 3,6 m | rumena, svetlo modra, bela | automobile.tn 2024 (TN: drugi najbolj prodajan) |
 | 9 | hijena | HIJENA | kombibus z visoko streho (dolmuš, prevoz delavcev) | 5,4 m | bela, rumena, krem, svetlo modra | TÜİK 2024 (TR: minibusi ~1,6 % parka) |
 | 10 | adaks | ADAKS | velik furgon z visoko streho, zaprte stranice | 5,9 m | bela, srebrna, svetlo modra, peščena | TÜİK 2024, ODMD 2024 |
-| 11 | — | FLAMINGO | lahki tovornjak s kabino nad motorjem in kesonom | 5,5 m | bela, svetlo modra | TÜİK 2024 (TR: tovornjaki ~3 %), Khaleej Times 2024 |
-| 12 | — | DROPLJA | dvokabinski poltovornjak | 5,3 m | bela, srebrna | Khaleej Times 2024 (AE), automobile.tn 2024 (TN) |
+| 11 | flamingo | FLAMINGO | lahki tovornjak s kabino nad motorjem in ravnim kesonom z aluminijastimi stranicami | 5,5 m | bela, kremasta, svetlo modra, svetlo siva | TÜİK 2024 (TR: tovornjaki ~3 %), Khaleej Times 2024 |
+| 12 | arui | ARUI | dvokabinski poltovornjak, visoka hauba, črne obloge blatnikov | 5,3 m | bela, srebrna, svetlo siva, peščena | Khaleej Times 2024 (AE), automobile.tn 2024 (TN) |
 
 Vrstni red: ocena pogostosti v prometu (novi in stari park skupaj; Turčija ima največ vozil v regiji, zato šteje največ). Vozila 1–8 so v
 `js/promet/`; VARAN in GEKON sta preimenovana v AGAMA in MAKAK; MAKAK je nato (3. 12.) MAGOT (berberska opica, MA, DZ), ker je `makak` zaseden na
-`promet/regija-vaz`. MUFLON (zaseden na `promet/regija-jev`) je DROPLJA (ovratničarska droplja, AE, MA, DZ, TN). Imena 9–12 preverjena
+`promet/regija-vaz`. MUFLON (zaseden na `promet/regija-jev`) je bil DROPLJA, ta je zasedena na #1408, zato je 12 ARUI (grivasti ovn, MA, DZ, TN). Imena 9–12 preverjena
 3. 12. (niso v `js/cars/` ne na vejah `origin/promet/*`). Barve: bela je v vseh sedmih državah najpogostejša.
 
 Viri: ODMD, letno poročilo o prodaji 2024 (Turčija: 980 tisoč osebnih, 258 tisoč lahkih gospodarskih; SUV 56,8 %, limuzine 25,4 %);
