@@ -14,5 +14,40 @@ Države (`PROMET_SETS.afr`): Kenya, Uganda, Tanzania, South Africa, Angola, Mada
 
 ## Vozila
 
-| # | id | IME | vrsta | dolžina | barva | vir |
+Vrstni red: pogostost v prometu regije (Južna Afrika ima največji vozni park regije, zato njena prodaja šteje največ; v Vzhodni
+Afriki prevladujejo rabljeni uvoženi karavani in terenci; minibus taksiji so povsod, malo jih je, a vozijo ves dan).
+
+| # | id | IME | vrsta (po obliki) | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
+| 1 | surikata | SURIKATA | mestni hatchback, 5 vrat | 3,97 m | bela, srebrna, rdeča | [1], [2], [6] |
+| 2 | nosorog | NOSOROG | dvokabinski poltovornjak | 5,3 m | bela, srebrna | [1], [3] |
+| 3 | impala | IMPALA | kompaktni karavan, 5 vrat (rabljen uvožen) | 4,4 m | srebrna, bela, modra | [4], [5] |
+| 4 | zirafa | ŽIRAFA | minibus z visoko streho, 14–15 sedežev (taksi) | 5,4 m | bela, belo-modra | [3], [5], [7] |
+| 5 | gnu | GNU | enokabinski delovni poltovornjak z odprtim kesonom | 5,0 m | bela | [1], [3], [8] |
+| 6 | bivol | BIVOL | velik terenec na okvirju, 4x4 | 4,9 m | bela, srebrna, bež | [5] |
+| 7 | okapi | OKAPI | kompaktni SUV (crossover) | 4,3 m | srebrna, rdeča | [1], [2] |
+| 8 | gazela | GAZELA | kompaktna limuzina, 4 vrata | 4,4 m | srebrna, bela | [1], [4], [6] |
+| 9 | zebra | ZEBRA | dostavni kombi (zaprt) | 4,7 m | bela | [4] |
+| 10 | lemur | LEMUR | majhen enoprostorec, 7 sedežev | 4,3 m | srebrna, modra | [4] |
+| 11 | galago | GALAGO | mikro hatchback | 3,6 m | rumena, oranžna, svetlo modra | [1], [2] |
+| 12 | fosa | FOSA | star škatlast mali avto s 5 vrati (taksi) | 3,7 m | bež, kremna | [9] |
+
+Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov v igri):
+
+- [1] NAAMSA, letna prodaja 2025 (Južna Afrika): 596.818 novih vozil, osebni 422.292 (70,8 %), lahka gospodarska (poltovornjaki in
+  minibusi) 143.637 (24,1 %); najbolj prodajano vozilo leta je dvokabinski/enokabinski poltovornjak. (poročila TimesLIVE, Engineering
+  News, Lightstone, jan. 2026)
+- [2] Mesečni seznami najbolj prodajanih osebnih vozil v Južni Afriki 2025 (Cars.co.za, NAAMSA): na vrhu majhni hatchbacki in
+  kompaktni crossoverji.
+- [3] Cars.co.za, »SA's best- and worst-selling bakkies of 2025« (NAAMSA): poltovornjaki prvih treh razredov, dvokabinski vodijo.
+- [4] KNBS Economic Survey 2025 (Kenija, nove registracije 2024): karavani in terenci (»station wagons«) 64.204 od 93.646, limuzine
+  −15,9 %, dostavni kombiji in poltovornjaki 5.879, avtobusi in minibusi (matatu) −53,5 %. (Business Daily, The Star)
+- [5] Uvoz rabljenih vozil iz Japonske v Tanzanijo, Kenijo, Ugando (OEC 2023, poročila 2024): karavani, terenci, minibusi.
+- [6] Statistics Mauritius, »Road Transport and Road Traffic Accident Statistics« jan.–jun. 2024: 692.798 vozil, 55,4 % osebni,
+  dvokabinski poltovornjaki in vozila dvojne rabe.
+- [7] Študije prevoza v Luandi (ISCTE, 2002; poročila 2025): modro-beli minibus taksiji (»candongueiros«) prepeljejo večino potnikov.
+- [8] Javni prevoz na Zelenortskih otokih (»aluguer«): poltovornjaki s klopmi in minibusi (pregledni članki).
+- [9] Antananarivo: stari škatlasti mali avti kot taksiji (pregledni članki o mestnem prevozu; podrobnejši vir poišče seja vozila).
+
+Opombe za oblike: vsaka oblika svoja (enak razred in razmerja, brez značilnih potez resničnih vozil). Minibus taksi brez napisov in
+logotipov; barvni pas samo kot pas.
