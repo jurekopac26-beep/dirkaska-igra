@@ -152,6 +152,83 @@ silkeborg 290/785 → 290/517; rbring 278/689 → 267/466; riohondo 286/833 → 
 | krasnahorka | 124 | 239 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 41/12 | 59/88 |
 | tapini | 91 | 271 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 | 30/3 | 70/97 |
 
+### Pet največjih porabnikov na progo (3. 12. zvečer, 69 nezamrznjenih prog)
+Svež `main`, `node tools/perf-delez.mjs` na vseh progah brez `test: true` in `pending: true`. Najtežji okvir; porabnik = skupina: datoteka in funkcija, klici/oglišča. Razvrščeno po klicih.
+
+| Proga | Klici | Oglišča | Pet največjih porabnikov |
+|---|---|---|---|
+| sacalobra | 295 | 876k | ostalo: world-prelaz.js buildPrelaz 93/298k; avti: render.js makeCarMesh 57/32k; ostalo: world-prelaz.js addM 40/59k; avti: render.js farBuild 27/34k; chase-bt: world-chase-bt6.js done 26/128k |
+| portomoniz | 295 | 815k | ostalo: world-prelaz.js buildPrelaz 92/387k; ostalo: world-prelaz.js addM 51/74k; chase-bt: world-chase-bt6.js done 42/171k; avti: render.js makeCarMesh 35/26k; proga: world-portomoniz.js LOOK.extra 16/50k |
+| silkeborg | 290 | 517k | avti: render.js makeCarMesh 135/113k; rbring: world-rbring.js buildRbring 38/156k; rbring: world-rbring.js addM 26/90k; avti: render.js remerge 18/6k; avti: render.js add 16/1k |
+| koli | 290 | 748k | avti: render.js makeCarMesh 127/96k; ostalo: world-gore.js build 56/422k; ostalo: world-gore.js addM 31/48k; chase-bt: world-chase-bt6.js done 18/91k; avti: render.js remerge 17/6k |
+| batangas | 287 | 862k | avti: render.js makeCarMesh 98/78k; rbring: world-rbring.js buildRbring 52/209k; rbring: world-rbring.js addM 48/366k; avti: render.js add 16/1k; avti: render.js remerge 12/4k |
+| montreal | 272 | 682k | avti: render.js makeCarMesh 73/58k; chase-bt: world-chase-bt6.js done 29/137k; proga: world-montreal.js addM 25/83k; avti: render.js add 16/1k; avti: render.js mk 14/32k |
+| kanaba | 271 | 787k | ostalo: world-prelaz.js buildPrelaz 106/469k; chase-bt: world-chase-bt6.js done 43/163k; ostalo: world-prelaz.js addM 33/50k; avti: render.js makeCarMesh 29/17k; avti: render.js add 16/1k |
+| rastro | 269 | 754k | avti: render.js makeCarMesh 49/36k; proga: world-rastro.js addM 46/72k; proga: world-rastro.js 43/160k; chase-bt: world-chase-bt6.js done 42/303k; proga: world-rastro.js buildRastro 31/112k |
+| rbring | 267 | 466k | avti: render.js makeCarMesh 114/95k; rbring: world-rbring.js buildRbring 36/75k; rbring: world-rbring.js addM 25/80k; avti: render.js add 16/1k; avti: render.js remerge 15/5k |
+| riohondo | 265 | 449k | avti: render.js makeCarMesh 98/78k; rbring: world-rbring.js buildRbring 30/77k; rbring: world-rbring.js addM 27/83k; chase-bt: world-chase-bt6.js done 16/14k; avti: render.js add 16/1k |
+| kotor | 264 | 887k | ostalo: world-prelaz.js buildPrelaz 88/332k; ostalo: world-prelaz.js addM 81/133k; avti: render.js makeCarMesh 23/17k; avti: render.js add 16/1k; ostalo: render.js rubberRoad 12/55k |
+| quezaltepeque | 262 | 502k | avti: render.js makeCarMesh 94/72k; rbring: world-rbring.js buildRbring 43/148k; rbring: world-rbring.js addM 22/63k; chase-bt: world-chase-bt6.js done 19/24k; avti: render.js add 16/1k |
+| kildare | 262 | 625k | avti: render.js makeCarMesh 93/69k; rbring: world-rbring.js buildRbring 34/132k; chase-bt: world-chase-bt6.js done 30/90k; rbring: world-rbring.js addM 23/150k; avti: render.js add 16/1k |
+| bathurst | 254 | 557k | avti: render.js makeCarMesh 115/94k; rbring: world-rbring.js buildRbring 44/177k; rbring: world-rbring.js addM 16/93k; avti: render.js add 16/1k; avti: render.js remerge 14/5k |
+| tuzla | 252 | 757k | avti: render.js makeCarMesh 81/66k; chase-bt: world-chase-bt6.js done 53/109k; rbring: world-rbring.js buildRbring 27/104k; rbring: world-rbring.js addM 23/219k; avti: render.js add 16/1k |
+| pembrey | 251 | 806k | avti: render.js makeCarMesh 63/47k; chase-bt: world-chase-bt6.js done 36/119k; rbring: world-rbring.js buildRbring 32/244k; rbring: world-rbring.js addM 26/229k; avti: render.js mk 23/57k |
+| kagerod | 247 | 419k | avti: render.js makeCarMesh 114/93k; rbring: world-rbring.js buildRbring 24/102k; rbring: world-rbring.js addM 17/38k; avti: render.js add 16/1k; avti: render.js remerge 15/5k |
+| sosnova | 243 | 586k | avti: render.js makeCarMesh 58/34k; rbring: world-rbring.js addM 32/104k; rbring: world-rbring.js buildRbring 28/238k; avti: render.js farBuild 27/34k; chase-bt: world-chase-bt6.js done 22/62k |
+| bikernieki | 243 | 563k | avti: render.js makeCarMesh 100/78k; rbring: world-rbring.js buildRbring 34/98k; rbring: world-rbring.js addM 17/118k; avti: render.js add 16/1k; avti: render.js farBuild 15/19k |
+| buriram | 240 | 489k | avti: render.js makeCarMesh 69/53k; rbring: world-rbring.js addM 33/84k; rbring: world-rbring.js buildRbring 23/113k; avti: render.js mk 23/80k; avti: render.js add 16/1k |
+| zandvoort | 235 | 605k | avti: render.js makeCarMesh 61/52k; rbring: world-rbring.js addM 29/83k; rbring: world-rbring.js buildRbring 21/79k; proga: world-zandvoort-obcestje.js lay 19/23k; avti: render.js add 16/1k |
+| harju | 234 | 825k | proga: world-harju.js buildHarju 133/544k; chase-bt: world-chase-bt6.js done 25/108k; proga: world-harju.js addM 20/105k; avti: render.js add 16/1k; avti: render.js makeCarMesh 9/7k |
+| lombok | 232 | 451k | avti: render.js makeCarMesh 69/53k; rbring: world-rbring.js buildRbring 27/81k; chase-bt: world-chase-bt6.js done 24/25k; avti: render.js mk 22/52k; rbring: world-rbring.js addM 17/55k |
+| spa | 232 | 618k | proga: world-spa.js buildSpa 51/203k; avti: render.js makeCarMesh 47/32k; proga: world-spa.js addM 26/127k; avti: render.js farBuild 16/20k; avti: render.js add 16/1k |
+| izoard | 232 | 543k | ostalo: world-prelaz.js buildPrelaz 80/230k; avti: render.js makeCarMesh 66/49k; ostalo: world-prelaz.js addM 19/27k; avti: render.js add 16/1k; chase-bt: world-chase-bt6.js done 12/52k |
+| ella | 232 | 704k | proga: world-ella.js 60/282k; proga: world-ella.js buildElla 43/93k; avti: render.js makeCarMesh 34/26k; proga: world-ella.js addM 26/34k; chase-bt: world-chase-bt6.js done 17/93k |
+| tianmen | 231 | 760k | avti: render.js makeCarMesh 46/37k; proga: world-tianmen.js buildTianmen 44/256k; proga: world-tianmen.js addM 37/46k; proga: world-tianmen.js 23/62k; chase-bt: world-chase-bt6.js done 16/141k |
+| caracoles | 230 | 555k | proga: world-caracoles.js buildCaracoles 58/256k; proga: world-caracoles.js addM 56/86k; chase-bt: world-chase-bt6.js done 32/125k; avti: render.js makeCarMesh 27/18k; avti: render.js add 16/1k |
+| savusavu | 226 | 610k | avti: render.js makeCarMesh 90/64k; ostalo: world-prelaz.js buildPrelaz 57/213k; chase-bt: world-chase-bt6.js done 16/58k; avti: render.js add 16/1k; avti: render.js remerge 11/4k |
+| aguascalientes | 225 | 604k | avti: render.js makeCarMesh 69/53k; rbring: world-rbring.js buildRbring 31/185k; rbring: world-rbring.js addM 30/101k; avti: render.js mk 23/78k; avti: render.js add 16/1k |
+| canaries | 223 | 803k | ostalo: world-prelaz.js buildPrelaz 81/464k; chase-bt: world-chase-bt6.js done 31/74k; avti: render.js makeCarMesh 28/20k; ostalo: world-prelaz.js addM 27/38k; avti: render.js add 16/1k |
+| gudauri | 219 | 690k | ostalo: world-prelaz.js buildPrelaz 71/317k; ostalo: world-prelaz.js addM 37/53k; chase-bt: world-chase-bt6.js done 31/184k; avti: render.js makeCarMesh 23/17k; avti: render.js add 16/1k |
+| lusail | 218 | 382k | avti: render.js makeCarMesh 83/71k; rbring: world-rbring.js buildRbring 33/76k; rbring: world-rbring.js addM 16/60k; chase-bt: world-chase-bt6.js done 16/17k; avti: render.js add 16/1k |
+| hakone | 217 | 351k | avti: render.js makeCarMesh 74/49k; proga: world-hakone.js buildHakone 60/107k; avti: render.js add 16/1k; chase-bt: world-chase-bt6.js done 14/70k; proga: world-hakone.js part 12/72k |
+| santoantao | 217 | 582k | avti: render.js makeCarMesh 43/22k; proga: world-santoantao.js buildSantoAntao 41/134k; chase-bt: world-chase-bt6.js done 26/242k; proga: world-santoantao.js addM 26/53k; proga: world-santoantao.js 18/19k |
+| mombasa | 215 | 385k | avti: render.js makeCarMesh 92/71k; proga: world-mombasa.js buildMombasa 35/84k; chase-bt: world-chase-bt6.js done 19/86k; avti: render.js add 16/1k; proga: world-mombasa.js addM 14/96k |
+| sepang | 211 | 469k | avti: render.js makeCarMesh 70/53k; avti: render.js mk 23/90k; rbring: world-rbring.js addM 22/54k; rbring: world-rbring.js buildRbring 21/106k; avti: render.js add 16/1k |
+| chapman | 211 | 586k | avti: render.js makeCarMesh 76/55k; proga: world-chapman.js buildChapman 56/214k; avti: render.js add 16/1k; chase-bt: world-chase-bt6.js done 15/85k; proga: world-chapman.js addM 15/30k |
+| furka | 211 | 532k | ostalo: world-prelaz.js buildPrelaz 62/203k; avti: render.js makeCarMesh 46/35k; ostalo: world-prelaz.js addM 26/41k; chase-bt: world-chase-bt6.js done 19/89k; avti: render.js add 16/1k |
+| ujarras | 211 | 371k | avti: render.js makeCarMesh 103/77k; ostalo: world-gore.js build 24/137k; chase-bt: world-chase-bt6.js done 16/43k; avti: render.js add 16/1k; avti: render.js remerge 13/4k |
+| hiva | 206 | 611k | avti: render.js makeCarMesh 69/48k; proga: world-hiva.js buildHiva 37/68k; chase-bt: world-chase-bt6.js done 25/119k; proga: world-hiva.js addM 17/137k; avti: render.js add 16/1k |
+| chamarel | 206 | 804k | ostalo: world-prelaz.js buildPrelaz 100/665k; ostalo: world-prelaz.js addM 29/44k; avti: render.js makeCarMesh 24/17k; avti: render.js add 16/1k; ostalo: render.js rubberRoad 5/23k |
+| sakhir | 205 | 431k | avti: render.js makeCarMesh 56/42k; rbring: world-rbring.js buildRbring 24/64k; avti: render.js mk 23/99k; rbring: world-rbring.js addM 21/53k; avti: render.js add 16/1k |
+| tatev | 205 | 455k | avti: render.js makeCarMesh 51/35k; ostalo: world-kratke.js addM 43/49k; ostalo: world-kratke.js buildKratke 26/101k; ostalo: world-kratke.js 22/78k; avti: render.js add 16/1k |
+| nring | 203 | 428k | avti: render.js makeCarMesh 63/38k; proga: world-nring.js buildNring 35/97k; chase-bt: world-chase-bt6.js done 27/119k; proga: world-nring.js addM 19/77k; avti: render.js add 16/1k |
+| ghoufi | 201 | 364k | avti: render.js makeCarMesh 118/91k; ostalo: world-gore.js build 17/50k; avti: render.js add 16/1k; avti: render.js remerge 15/5k; chase-bt: world-chase-bt6.js done 13/38k |
+| medeu | 200 | 581k | ostalo: world-prelaz.js buildPrelaz 78/339k; avti: render.js makeCarMesh 37/28k; chase-bt: world-chase-bt6.js done 20/60k; ostalo: world-prelaz.js addM 16/23k; avti: render.js add 16/1k |
+| katu | 198 | 747k | proga: world-katu.js buildKatu 96/445k; chase-bt: world-chase-bt6.js done 37/161k; proga: world-katu.js addM 24/83k; avti: render.js add 16/1k; avti: render.js makeCarMesh 9/7k |
+| koror | 192 | 676k | ostalo: world-prelaz.js buildPrelaz 74/283k; avti: render.js makeCarMesh 30/23k; chase-bt: world-chase-bt6.js done 27/123k; ostalo: world-prelaz.js addM 20/32k; avti: render.js add 16/1k |
+| trebevic | 190 | 433k | ostalo: world-prelaz.js buildPrelaz 79/277k; avti: render.js makeCarMesh 44/39k; ostalo: world-prelaz.js addM 19/27k; avti: render.js add 16/1k; avti: render.js remerge 5/2k |
+| ngorongoro | 188 | 450k | avti: render.js makeCarMesh 42/28k; proga: world-ngorongoro.js 32/95k; proga: world-ngorongoro.js buildNgorongoro 28/65k; chase-bt: world-chase-bt6.js done 24/138k; avti: render.js add 16/1k |
+| killar | 182 | 424k | proga: world-killar.js buildUncompahgre 87/283k; avti: render.js makeCarMesh 24/18k; chase-bt: world-chase-bt6.js done 18/49k; avti: render.js add 16/1k; proga: world-killar.js addM 15/24k |
+| llogara | 180 | 590k | ostalo: world-prelaz.js buildPrelaz 62/245k; avti: render.js makeCarMesh 30/22k; ostalo: world-prelaz.js addM 21/31k; avti: render.js add 16/1k; proga: world-llogara.js LOOK.extra 11/8k |
+| cusco | 180 | 468k | avti: render.js makeCarMesh 41/32k; ostalo: world-gore.js build 36/260k; chase-bt: world-chase-bt6.js done 23/83k; ostalo: world-gore.js addM 23/39k; avti: render.js add 16/1k |
+| isuna | 178 | 287k | avti: render.js makeCarMesh 69/48k; ostalo: world-gore.js build 24/60k; chase-bt: world-chase-bt6.js done 22/52k; avti: render.js add 16/1k; avti: render.js farBuild 12/15k |
+| balea | 175 | 448k | ostalo: world-prelaz.js buildPrelaz 69/202k; ostalo: world-prelaz.js addM 25/39k; chase-bt: world-chase-bt6.js done 22/74k; avti: render.js add 16/1k; avti: render.js makeCarMesh 10/7k |
+| livorno | 174 | 483k | avti: render.js makeCarMesh 57/38k; proga: world-livorno.js buildLivorno 25/151k; proga: world-livorno.js addM 18/114k; chase-bt: world-chase-bt6.js done 17/120k; avti: render.js add 16/1k |
+| mapileng | 171 | 281k | avti: render.js makeCarMesh 43/34k; ostalo: world-kratke.js buildKratke 30/107k; ostalo: world-kratke.js addM 27/32k; ostalo: world-kratke.js 24/39k; avti: render.js add 16/1k |
+| luanda | 167 | 449k | avti: render.js makeCarMesh 65/50k; proga: world-luanda.js buildLuanda 29/54k; chase-bt: world-chase-bt6.js done 19/49k; avti: render.js add 16/1k; proga: world-luanda.js addM 8/59k |
+| pikesg | 161 | 588k | avti: render.js makeCarMesh 39/33k; chase-bt: world-chase-bt6.js done 34/226k; ostalo: world-pikes.js buildPikes 20/101k; avti: render.js add 16/1k; ostalo: world-pikes.js add 12/74k |
+| envalira | 155 | 352k | avti: render.js makeCarMesh 62/38k; avti: render.js farBuild 21/27k; rbring: world-rbring.js buildRbring 19/186k; avti: render.js add 16/1k; rbring: world-rbring.js addM 13/81k |
+| vaoala | 154 | 462k | ostalo: world-prelaz.js buildPrelaz 76/337k; avti: render.js makeCarMesh 24/17k; ostalo: world-prelaz.js addM 14/17k; avti: render.js add 14/1k; ostalo: render.js rubberRoad 2/9k |
+| pikes | 151 | 402k | avti: render.js makeCarMesh 24/18k; ostalo: world-pikes.js buildPikes 21/87k; chase-bt: world-chase-bt6.js done 20/43k; ostalo: world-pikes.js add 17/83k; avti: render.js add 16/1k |
+| seoul | 149 | 721k | proga: world-seoul.js buildSeoul 47/583k; avti: render.js makeCarMesh 39/28k; proga: world-seoul.js addM 23/77k; avti: render.js add 16/1k; avti: render.js farBuild 4/5k |
+| portobelo | 148 | 352k | avti: render.js makeCarMesh 65/50k; proga: world-portobelo.js buildPortobelo 25/56k; avti: render.js add 16/1k; proga: world-portobelo.js addM 13/69k; chase-bt: world-chase-bt6.js done 9/34k |
+| isalo | 142 | 376k | avti: render.js makeCarMesh 43/33k; proga: world-isalo.js buildIsalo 25/59k; chase-bt: world-chase-bt6.js done 24/112k; proga: world-isalo.js addM 17/143k; avti: render.js add 16/1k |
+| eljem | 136 | 496k | avti: render.js makeCarMesh 36/27k; proga: world-eljem.js buildElJem 19/52k; proga: world-eljem.js addM 17/143k; avti: render.js add 16/1k; chase-bt: world-chase-bt6.js done 14/68k |
+| krasnahorka | 124 | 239k | ostalo: world-gore.js build 32/140k; avti: render.js makeCarMesh 26/19k; ostalo: world-gore.js addM 19/39k; avti: render.js add 16/1k; ostalo: render.js rubberRoad 4/18k |
+| tapini | 91 | 271k | ostalo: world-gore.js build 44/233k; avti: render.js add 16/1k; ostalo: world-gore.js addM 11/26k; avti: render.js makeCarMesh 9/7k; ostalo: world.js finish>aoWorld 3/0k |
+
+Najbližje meji iz `tests/golden/perf.json` (300 klicev, 900 tisoč oglišč): **kotor** 264/887k (99 % oglišč), **sacalobra** 295/876k (98 % klicev, 97 % oglišč), **portomoniz** 295/815k (98 % klicev). Izmerjeno se ujema z `perf.json`.
+
 ### Ostane
 - Pravila teren/obzorje so hevristična (teren skoraj povsod 0: tla so večinoma v kosih graditelja, npr. `world-prelaz.js` @589, in štejejo pod ta graditelj); za mejne primere `--dump`.
 - Prihranek je ocena; pred spremembo gradnika izmeri z `tools/perf-delez.mjs <id>` in preveri sliko.
