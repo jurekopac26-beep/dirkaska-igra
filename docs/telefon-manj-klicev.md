@@ -41,10 +41,30 @@ brez vidne spremembe slike.
 - Kvadrat 400 m: rbring 199 / 420 (−7 %), spa 165 / 447; 1000 m: rbring 191 / 618, spa 161 / 509.
   Izbran 600 m (oglišča pod mejo ~900 k).
 
-## Naprej (možnosti)
+## Narejeno (3. 12., tretji del): kosi do 8000 indeksov
 
-- rbring: dolgi trakovi (robniki, cesta, `world-rbring.js` addM) dvignejo oglišča; ločiti jih
-  po odsekih proge bi vrnilo oglišča brez izgube klicev.
+- En mesh čez cel kvadrat je risal tudi dele zunaj pogleda: katu 1070 k, harju 1042 k, rastro
+  1054 k oglišč (`perf.test.mjs` rdeč). Zdaj se kvadrat po vrstnem redu proge razreže na kose
+  do 8000 indeksov; `markOne(M, scene, 0)` riše samo vidni odsek tudi pri manjših kosih.
+- Preizkušeno: (b) brez dolgih trakov (polmer 40 m) skoraj ne združi ničesar (brez dobička);
+  kvadrat 300 m ≈ 600 m; 12000 in 16000 indeksov: rastro 894 k / 923 k (čez mejo 849 k);
+  8000 brez odseka za majhne kose: rastro 896 k. Izbrano 600 m, 8000, odsek za vse.
+- `perf.test.mjs` (7 prog) zelen; klici / oglišča k, povprečje (največ):
+
+| proga | prej | potem | klici |
+|---|---|---|---|
+| jezero | 173 / 448 (581) | 164 / 434 (553) | −5 % |
+| rbring | 214 / 378 (466) | 200 / 361 (453) | −7 % |
+| spa | 187 / 499 (618) | 169 / 469 (567) | −10 % |
+| nring | 175 / 387 (428) | 173 / 378 (417) | −1 % |
+| katu | 167 / 560 (747) | 156 / 603 (768) | −7 % |
+| harju | 192 / 564 (825) | 158 / 521 (758) | −18 % |
+| rastro | 215 / 629 (754) | 197 / 685 (831) | −8 % |
+
+- Slika: rbring 1 od 3 okvirjev 1 piksel za 1–2 ravni barve (≈0,0003 %, prekrivajoči se zeleni
+  ploskvi v enem kosu); nring okvirji nestabilni že brez spoja (animacija), primerjava neveljavna.
+
+## Naprej (možnosti)
 
 - Avti so na gostih progah ~55 % klicev (rbring 124 od ~228): tekmeci bližnje ravni
   (karoserija, rep, leče, nalepka) v manj meshov, po #1319 (`cbSync`), da ne podvajamo.
