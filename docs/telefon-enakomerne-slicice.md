@@ -16,6 +16,7 @@ Brez sprememb fizike vožnje, zamrznjenih prog, kamer in gledalcev. Ne posega v:
 
 - `js/game.js`, `frame()`: igra iz razmikov povratnih klicev oceni osvežitev zaslona (25. percentil 30 razmikov). Nad 100 Hz riše vsak k-ti klic, k = zaokroženo 60 / Hz (120 Hz: vsak drugi = 60 sl./s, 144 Hz: 72, 240 Hz: vsak četrti). 90 Hz ostane, kot je (vsak drugi bi bil 45). Fizika teče naprej s korakom 1/120 s, samo po dva koraka na sličico namesto enega.
 - `adaptive()`: če je bila sličica zadržana (klic pred njo preskočen), dobi čas, kot bi ga imela brez omejitve (en razmik zaslona), zato omejitve ne bere kot počasnost. Telefon, ki 120 Hz itak ne dohaja (igra izmeri ~60 Hz ali manj), omejitve sploh nima.
+- Samodejni testi (`tdgp-noadapt`) omejitve nimajo: njihova lastna ura podeli vsako sličico (npr. `tests/browser/padec.test.mjs` s koraki 8,3 ms bi sicer veljal za 120 Hz in izgubil sličice). Orodje spodaj jo vklopi s `tdgp-hzcap`.
 - `tools/zatikanje-start.mjs --zanka --hz=60,120`: navidezni zaslon (povratni klici na mreži 60 ali 120 Hz), naprava `hitri` (telefon brez upočasnitve), meri sl./s, razmik med narisanimi sličicami (povprečje, največji, nihanje = std. odklon), delo JS v % časa in stanje avtov po 1200 korakih od zelene.
 
 ## Meritve (22 avtov, 8 s po zeleni)

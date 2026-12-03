@@ -128,6 +128,7 @@ const NAPRAVE = { telefon: { vp: { width: 844, height: 390 }, touch: true, cpu: 
 async function zanka(browser, base, id, avti, nap, hz) {
   const N = NAPRAVE[nap], rivals = Math.min(avti - 1, MAXR[id] || 100);
   const init = () => {
+    localStorage.setItem('tdgp-hzcap', '1');   // (omejitev na 60 sl./s nad 100 Hz tudi ob tdgp-noadapt, glej vs v js/game.js)
     const Z = window.__zz = { cbs: [], steps: 0, man: false }, raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => { if (Z.man) { Z.cbs.push(cb); return Z.cbs.length; } return raf((ts) => { if (Z.man) Z.cbs.push(cb); else cb(ts); }); };
   };
