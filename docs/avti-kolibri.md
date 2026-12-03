@@ -80,6 +80,7 @@ Istih avtov ne delata dve seji. Novi avti iz #460 (prej #361 in #396) niso med 3
 ## Predaja
 - **30 avtov, 25. 11. (partyslo, veja `avti-kolibri/trideset`, osnutek #1077)**: #480 (`avti-kolibri/starejsi`) spreminja vseh 30 avtov tega seznama in `js/render.js`, `js/deli.js`, `tests/fleet.test.js`, vsebuje pilot (`avti-kolibri/pilot`) in je pripravljen za Združevanje (odgovor seje #480, 25. 11.). Zato ta tema začne **po združitvi #480**, na svežem `main`: najprej seznam, kaj od notranjosti, Visokih in videza razbijanja kateremu od 30 avtov še manjka (primerjava s KOLIBRIJEM), nato skupine po 4–5 avtov.
   - Fizike vožnje ne spreminjaj; `knockK`, `roof0`, `spinK` so fizika trkov (pravilo »Trki« v `CLAUDE.md`). Barve brez črnih in zelo temnih. Slike pred/po enkrat na skupino na stran Odločitve, »ok« pred `main`.
+  - Preverjeno 3. 12. (partyslo, #480 `80df5f5`): TITAN CISTERNA nima svojih koles, ker jih deli s TITANOM (`js/cars/cisterna.js`, `look`: `get wheels() { return titan().wheels; }`, enako `body`, `hi`, `budget`). Okrogla guma (`wheels.segHi`) na TITANU velja tudi za cisterno; posebej je ne dodajaj. Ob svežem `main` po #480 ponovi.
 
 | Skupina | Stanje | Kaj sledi |
 |---|---|---|
