@@ -124,7 +124,9 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
-  const same = (g, r) => { const a = g.attributes.position.array, b = r.attributes.position.array; if (a.length !== b.length) return false; for (let k = 0; k < a.length; k++) if (Math.abs(a[k] - b[k]) > 1e-6) return false; return true; };
+  const flat = (g) => g.index ? g.index.count : g.attributes.position.count;   // (the builder's tree shapes welded in IChunks: indexed; the plants and those made here: not)
+  const same = (g, r) => { const a = g.attributes.position.array, b = r.attributes.position.array, I = g.index && g.index.array, n = flat(g); if (n !== flat(r) || r.index) return false;
+    for (let k = 0; k < n; k++) { const q = (I ? I[k] : k) * 3; for (let j = 0; j < 3; j++) if (Math.abs(a[q + j] - b[k * 3 + j]) > 1e-6) return false; } return true; };
   function farLod(root, out, st) {
     st.farLod = 0;
     if (!root || LOD.tier !== 0) return;
@@ -134,9 +136,9 @@
     const L = [];
     for (const m of root.children) {
       if (!m.isInstancedMesh || !m.instanceColor || !m.count) continue;
-      const g = m.geometry, K = KINDS.find(([key, full]) => { const r = mk(key, full); return r.attributes.position.count === g.attributes.position.count && (r.index ? r.index.count : 0) === (g.index ? g.index.count : 0) && same(g, r); });
+      const g = m.geometry, K = KINDS.find(([key, full]) => same(g, mk(key, full)));
       if (!K) continue;
-      const lg = mk(K[0] + 'lo', K[2]);
+      const lg = g.index ? mk(K[0] + 'lw', () => new IChunks(K[2](), null, 96).base) : mk(K[0] + 'lo', K[2]);   // (welded as the full one was: IChunks' own weldGeo)
       if (Object.keys(lg.attributes).sort().join() !== Object.keys(g.attributes).sort().join()) continue;
       const lo = API.ownRnd(() => new THREE.BufferGeometry());   // (the light buffers shared, the bounds the chunk's own)
       for (const k in lg.attributes) lo.setAttribute(k, lg.attributes[k]);
