@@ -2602,52 +2602,52 @@
  "ghoufi/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 19.1,
+  "winner": 19.26,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "04dc83aea84ccf4e92cc4086"
+  "digest": "c7714777253af21af89b5234"
  },
  "ghoufi/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 23.33,
+  "winner": 23.66,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f359df4f630f1e1058e247c1"
+  "digest": "5d801f912a72e696ea7ea950"
  },
  "ghoufi/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 16.8,
+  "winner": 16.96,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "06c421ed2caddfc67e6455d5"
+  "digest": "40c0a6e7238bedaf28d16406"
  },
  "ghoufi/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 17.07,
+  "winner": 17.23,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ca871f5f0f17bbd895d88936"
+  "digest": "cf0e73be2e6e2415290b22f5"
  },
  "ghoufi/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 19.13,
+  "winner": 19.29,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "de6d1e191754d3441d223f6c"
+  "digest": "a9c7530d612ffcc78847d0bb"
  },
  "cusco/cs": {
   "finished": 13,
