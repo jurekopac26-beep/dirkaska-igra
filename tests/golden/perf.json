@@ -553,10 +553,10 @@
   "jsMs": 1.34
  },
  "matebeng": {
-  "calls": 124,
-  "maxCalls": 162,
-  "kverts": 571,
-  "maxKverts": 685,
-  "jsMs": 0.93
+  "calls": 115,
+  "maxCalls": 163,
+  "kverts": 485,
+  "maxKverts": 702,
+  "jsMs": 0.85
  }
 }

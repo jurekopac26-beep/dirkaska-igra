@@ -1,10 +1,10 @@
 {
   "id": "matebeng",
-  "about": "Matebeng, Lesoto (id matebeng): the chosen section of the Matebeng Pass road (w427583355, s 3440-8590 of the whole road): the ford of the Matebeng, the saddle Lekhalo la Matebeng, the eastern hairpins (the user's choice of 29. 11. 2026, docs/proge/matebeng.md)",
+  "about": "Matebeng, Lesoto (id matebeng): the chosen section of the Matebeng Pass road (w427583355, s 0-8590 of the whole road): the hamlet Khoiting Likotase, the western hairpins, the ford of the Matebeng, the saddle Lekhalo la Matebeng, the eastern hairpins (the user's choices of 29. 11. and 3. 12. 2026, docs/proge/matebeng.md)",
   "box": [
     -29.892,
-    28.952,
-    -29.862,
+    28.925,
+    -29.852,
     28.992
   ],
   "closed": false,
@@ -12,6 +12,48 @@
     "track"
   ],
   "route": [
+    [
+      -29.8615245,
+      28.9394402,
+      "Matebeng Pass",
+      "s 0 m (whole road)"
+    ],
+    [
+      -29.8641908,
+      28.9435565,
+      "Matebeng Pass",
+      "s 501 m (whole road)"
+    ],
+    [
+      -29.8663191,
+      28.9471605,
+      "Matebeng Pass",
+      "s 987 m (whole road)"
+    ],
+    [
+      -29.868917,
+      28.9506063,
+      "Matebeng Pass",
+      "s 1503 m (whole road)"
+    ],
+    [
+      -29.8706942,
+      28.9552483,
+      "Matebeng Pass",
+      "s 2000 m (whole road)"
+    ],
+    [
+      -29.8724072,
+      28.9575939,
+      "Matebeng Pass",
+      "s 2524 m (whole road)"
+    ],
+    [
+      -29.8738761,
+      28.9607688,
+      "Matebeng Pass",
+      "s 2989 m (whole road)"
+    ],
     [
       -29.8748974,
       28.9653094,
