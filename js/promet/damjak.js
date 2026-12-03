@@ -1,4 +1,4 @@
-/* Prometno vozilo 'bober' (Promet VEV, docs/promet-vev.md) — BOBER: velika starejsa limuzina z dizelskim motorjem, stiri vrata in
+/* Prometno vozilo 'damjak' (Promet VEV, docs/promet-vev.md) — DAMJAK: velika starejsa limuzina z dizelskim motorjem, stiri vrata in
    locena prtljaznica, 4.85 m; v regiji pogosta med rabljenimi (Albanija: 72.9 % dizel, BiH, Crna gora); uporabnik ga ne izbere. Razred
    in mere iz tabele v docs/promet-vev.md, oblika svoja (brez znamk, mask in linij resnicnih vozil): dolg pokrov motorja, visja ravna
    streha, sirok C-stebricek, pravokotni zarometi z rezo maske, okrogle meglenke, jeklena platisca s pokrovom; izhodisce gradnje
@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'bober', name: 'BOBER', cat: 'mali', ord: 108, traffic: 'vev',
+    id: 'damjak', name: 'DAMJAK', cat: 'mali', ord: 108, traffic: 'vev',
     colors: [0xc0c4c8, 0x8e959c, 0x7c8fa4, 0x8fa294, 0xe8e8e4],   // (srebrna, siva, modrosiva, sivozelena, bela; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Velika starejša dizelska limuzina v prometu Srednje in Vzhodne Evrope.',

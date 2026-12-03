@@ -24,9 +24,9 @@ prodaja novih). Opis samo po obliki; prave mere razreda, lastna oblika (brez zna
 | 3 | svizec | SVIZEC | mali hatchback s 5 vrati | 4,05 m | rdeča, bela, rumena | [1] [3] [6] |
 | 4 | zuber | ZUBER | kompaktni SUV | 4,4 m | bela, siva, bež | [1] [2] [3] [6] |
 | 5 | volk | VOLK | limuzina srednjega razreda (4 vrata, starejša, uvožena rabljena) | 4,65 m | srebrna, modra, siva, opečnato rdeča, bež | [5] [8] |
-| 6 | bober | BOBER | velika limuzina starejše izvedbe (dizel) | 4,85 m | srebrna, siva, modrosiva, sivozelena, bela | [7] [9] |
-| 7 | srna | SRNA | cenovna limuzina malega razreda (4 vrata) | 4,35 m | bela, srebrna, bež, modra, rdeča | [6] |
-| 8 | dihur | DIHUR | mali crossover | 4,2 m | oranžna, bela, srebrna, rumena, modra | [1] [3] |
+| 6 | damjak | DAMJAK | velika limuzina starejše izvedbe (dizel) | 4,85 m | srebrna, siva, modrosiva, sivozelena, bela | [7] [9] |
+| 7 | lasica | LASICA | cenovna limuzina malega razreda (4 vrata) | 4,35 m | bela, srebrna, bež, modra, rdeča | [6] |
+| 8 | hrcek | HRČEK | mali crossover | 4,2 m | oranžna, bela, srebrna, rumena, modra | [1] [3] |
 | 9 | — | — | dostavni kombi z visoko streho | 5,4 m | — | [10] [3] |
 | 10 | — | — | mali dostavnik (osebna izvedba s 5 sedeži in zaprta) | 4,4 m | — | [10] [3] |
 | 11 | — | — | mestni mini avto s 5 vrati | 3,6 m | — | [5] [8] |

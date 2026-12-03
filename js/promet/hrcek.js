@@ -1,4 +1,4 @@
-/* Prometno vozilo 'dihur' (Promet VEV, docs/promet-vev.md) — DIHUR: majhen crossover s petimi vrati, 4.2 m, v vrhu prodaje novih na
+/* Prometno vozilo 'hrcek' (Promet VEV, docs/promet-vev.md) — HRČEK: majhen crossover s petimi vrati, 4.2 m, v vrhu prodaje novih na
    Ceskem in Slovaskem; uporabnik ga ne izbere. Razred in mere iz tabele v docs/promet-vev.md, oblika svoja (brez znamk, mask in linij
    resnicnih vozil): krajsi in nizji od kompaktnega SUV, crne obrobe blatnikov in pragov, stresna nosilca, ozki zarometi; izhodisce
    gradnje RAKUN (Promet SAM), videz raztegnjen na phys.len / phys.wid. */
@@ -6,7 +6,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'dihur', name: 'DIHUR', cat: 'mali', ord: 110, traffic: 'vev',
+    id: 'hrcek', name: 'HRČEK', cat: 'mali', ord: 110, traffic: 'vev',
     colors: [0xd8742c, 0xeceeec, 0xb4b8bc, 0xd8b440, 0x4a7ab8],   // (oranzna, bela, srebrna, rumena, modra; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Majhen crossover s petimi vrati v prometu Srednje in Vzhodne Evrope.',

@@ -1,4 +1,4 @@
-/* Prometno vozilo 'srna' (Promet VEV, docs/promet-vev.md) — SRNA: cenovna limuzina malega razreda s stirimi vrati, 4.35 m, zelo
+/* Prometno vozilo 'lasica' (Promet VEV, docs/promet-vev.md) — LASICA: cenovna limuzina malega razreda s stirimi vrati, 4.35 m, zelo
    pogosta na romunskih cestah in v regiji; uporabnik je ne izbere. Razred in mere iz tabele v docs/promet-vev.md, oblika svoja (brez
    znamk, mask in linij resnicnih vozil): visja, pokoncna kabina, kratek visok zadek s ploskim pokrovom prtljaznika, preprosti
    zarometi, jeklena platisca; izhodisce gradnje IGUANA (Promet KAR), videz v metrih, raztegnjen na phys.len / phys.wid. */
@@ -6,7 +6,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'srna', name: 'SRNA', cat: 'mali', ord: 109, traffic: 'vev',
+    id: 'lasica', name: 'LASICA', cat: 'mali', ord: 109, traffic: 'vev',
     colors: [0xf0f0ec, 0xc4c8cc, 0xd4c8ae, 0x4f78b0, 0xc0443a],   // (bela, srebrna, bez, modra, rdeca; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Cenovna majhna limuzina s štirimi vrati v prometu Srednje in Vzhodne Evrope.',
