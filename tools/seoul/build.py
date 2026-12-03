@@ -75,7 +75,7 @@ DESC_EN = ('A city track over Namsan hill in the middle of Seoul: 2.5 km of one-
            'slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.')
 
 # medal times of the time trial (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje), dry and wet
-MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [90, 95, 102]}}   # the stock rally car on the autopilot (74.2 s, in the rain 81.1 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [90, 95, 102]}}   # the stock rally car on the autopilot (74.2 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje); rain medals as on main (~89 s x the same factors)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
