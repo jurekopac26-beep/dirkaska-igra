@@ -3892,11 +3892,11 @@
  "khubayb/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 163.85,
+  "winner": 160.58,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ce220487ea8758183df794e1"
+  "digest": "0e345b9bd01183d43ae8984b"
  }
 }
