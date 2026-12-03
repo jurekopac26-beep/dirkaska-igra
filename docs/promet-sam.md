@@ -48,6 +48,6 @@ Države (`PROMET_SETS.sam`): USA, Canada.
 | 1 | kojot | KOJOT | velik dvokabinski poltovornjak (vzor gvanako, višji nos, velika maska, V8) | 5,9 m | bela, srebrna, rdeča, modra, bež | Seznam 1 (KBB, DesRosiers) |
 | 2 | rakun | RAKUN | kompaktni crossover SUV (vzor ocelot, 4,6 m, višja streha, velika maska s kromom, svetlobni pas zadaj) | 4,6 m | srebrna, bela, modra, siva, temno rdeča | Seznam 2 (Cox, DesRosiers); zunanji oklep 1390 / 1400 trikotnikov |
 | 3 | wapiti | WAPITI | srednji SUV s tremi vrstami sedežev (vzor rakun, 5,0 m, višja oglata streha, široka kromirana letev spredaj, visoke kotne luči zadaj) | 5,0 m | bela, srebrna, siva, modra, bež | Seznam 3 (Cox) |
-| 4 | bober | BOBER | kompaktna limuzina, 4 vrata (vzor rakun, nizka streha, ločen prtljažnik z robom spojlerja, široke zadnje luči s kromom) | 4,65 m | srebrna, bela, siva, modra, rdeča | Seznam 4 (Cox) |
-| 5 | karibu | KARIBU | srednja limuzina, 4 vrata (lupina bober, daljša in širša) | 4,9 m | bela, srebrna, siva, sivo modra, bež | Seznam 5 (Cox) |
+| 4 | skunk | SKUNK | kompaktna limuzina, 4 vrata (vzor rakun, nizka streha, ločen prtljažnik z robom spojlerja, široke zadnje luči s kromom) | 4,65 m | srebrna, bela, siva, modra, rdeča | Seznam 4 (Cox) |
+| 5 | karibu | KARIBU | srednja limuzina, 4 vrata (lupina skunk, daljša in širša) | 4,9 m | bela, srebrna, siva, sivo modra, bež | Seznam 5 (Cox) |
 | 6 | oposum | OPOSUM | majhen crossover, 5 vrat (lupina rakun, krajša in 7 cm nižja streha) | 4,35 m | gorčična, bela, srebrna, modra, opečnata | Seznam 6 (Cox) |

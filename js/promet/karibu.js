@@ -1,6 +1,6 @@
 /* Prometno vozilo 'karibu' (Promet SAM, docs/promet-sam.md) — KARIBU: srednja limuzina s stirimi vrati, 4.9 m, v prometu na progah
    ZDA in Kanade; uporabnik ga ne izbere. Razred in mere: peti najpogostejsi razred v prometu Severne Amerike (srednja limuzina:
-   4.9 m, medosje 2.83 m, 1.84 m siroko, 1.45 m visoko, bencinski 4-valjnik, prednji pogon); oblika svoja (lupina sorodna BOBRU,
+   4.9 m, medosje 2.83 m, 1.84 m siroko, 1.45 m visoko, bencinski 4-valjnik, prednji pogon); oblika svoja (lupina sorodna SKUNKU,
    daljsa in sirsa): nizek nos s podolgovatimi zarometi, ozka maska, dolga posevna streha, locen prtljaznik, siroke zadnje luci. Brez znamk. */
 var PROMET_DEFS = PROMET_DEFS || [];
 (function () {

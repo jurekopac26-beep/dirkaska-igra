@@ -1,4 +1,4 @@
-/* Prometno vozilo 'bober' (Promet SAM, docs/promet-sam.md) — BOBER: kompaktna limuzina s stirimi vrati, 4.65 m, v prometu na progah
+/* Prometno vozilo 'skunk' (Promet SAM, docs/promet-sam.md) — SKUNK: kompaktna limuzina s stirimi vrati, 4.65 m, v prometu na progah
    ZDA in Kanade; uporabnik ga ne izbere. Razred in mere: cetrti najpogostejsi razred v prometu Severne Amerike (kompaktna limuzina:
    4.65 m, medosje 2.7 m, 1.8 m siroko, 1.45 m visoko, bencinski 4-valjnik, prednji pogon); oblika svoja: nizek nos s podolgovatimi
    zarometi, ozka maska, dolga posevna streha z debelim C-stebrickom, locen prtljaznik z robom spojlerja, siroke zadnje luci cez boke,
@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'bober', name: 'BOBER', cat: 'mali', ord: 106, traffic: 'sam',
+    id: 'skunk', name: 'SKUNK', cat: 'mali', ord: 106, traffic: 'sam',
     colors: [0xb9bdc1, 0xeef0ee, 0x8c9298, 0x3e66a0, 0x9a2e34],   // (srebrna, bela, siva, modra, rdeca; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Kompaktna limuzina s stirimi vrati v prometu Severne Amerike.',
