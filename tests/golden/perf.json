@@ -50,10 +50,10 @@
  },
  "katu": {
   "calls": 168,
-  "maxCalls": 198,
-  "kverts": 560,
-  "maxKverts": 747,
-  "jsMs": 0.63
+  "maxCalls": 197,
+  "kverts": 556,
+  "maxKverts": 745,
+  "jsMs": 0.9
  },
  "harju": {
   "calls": 193,
