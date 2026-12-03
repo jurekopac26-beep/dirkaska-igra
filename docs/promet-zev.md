@@ -49,6 +49,9 @@ gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francij
 | 7 | sraka | SRAKA | velik SUV | 4,75 m | svetlo srebrna, bela, jekleno modro siva, šampanjec | pokončna maska z gosto mrežo in svetlim okvirjem, enodelni ležeči zarometi z dnevno lučjo v obliki črke L, srebrna ščita, srebrni strešni nosilci, višja streha (1,72 m) do skoraj pokončnih zadnjih vrat, pokončne zadnje luči v vogalih, medosje 2,87 m; izhodišče SRNA; brez znakov izdelovalcev |
 | 8 | krt | KRT | mestni avto (segment »mini«, 5 vrat) | 3,6 m | svetlo rumena, metino zelena, bela, svetlo lila | kratek in ozek (1,65 m), kratka previsa, visoka pokončna kabina (streha 1,5 m), medosje 2,3 m; izhodišče VEVERICA; brez znakov izdelovalcev |
 | 9 | galeb | GALEB | majhen dostavnik z visoko streho (na osnovi osebnega) | 4,4 m | bela, svetlo siva, koralno rdeča, nebesno modra | daljši pokrov in bolj nagnjen vetrobran kot furgon, ravna streha 1,8 m, tovorni bok brez oken z drsnimi vrati, dvokrilna zadnja vrata, medosje 2,66 m; izhodišče LABOD; brez znakov izdelovalcev |
+| 10 | sova | SOVA | velik dostavnik z visoko streho | 6,0 m | bela, svetlo siva, peščena, svetlo modra | 6,0 × 2,0 × 2,6 m (fizika zavrne več kot 6,4 m), dolgo medosje, visok tovorni del brez oken, drsna vrata, dvokrilna zadnja vrata; izhodišče LABOD; brez znakov izdelovalcev |
+| 11 | kanja | KANJA | limuzina srednjega razreda (4 vrata) | 4,8 m | srebrna, biserno bela, svetlo modra, opečnato rdeča | stopničasti zadek s pokrovom prtljažnika in robom na njem, nizka streha 1,46 m, zadnja klop naprej; izhodišče ČAPLJA; brez znakov izdelovalcev |
+| 12 | vrabec | VRABEC | enoprostorec | 4,5 m | svetlo srebrna, nebesno modra, peščena, olivno siva | visoka streha 1,7 m, dolg nagnjen vetrobran daleč naprej, kratek pokrov, trikotno okno pred vrati, skoraj pokončna zadnja vrata, brez oblog in meglenk terenca; izhodišče SRNA; brez znakov izdelovalcev |
 
 Trikotniki (Normalni, zunanji plašč, `Render.kitInfo`): DIHUR 1352, VEVERICA 1398, SRNA 1396, ZAJEC 1388 (3. 12.: manj odsekov lokov koles
 in strešnega spojlerja, manjše sklede luči; VEVERICA brez senčnega traku pod ramensko črto, ta je stal 88). JAZBEC preimenovan v DIHUR
@@ -73,3 +76,8 @@ KRT: 1372 zunanjih, notranji blok 1374 (Normalni; Visoki 1510 / 1730). Izhodiš�
 GALEB: 1358 zunanjih, notranji blok 1366 (Normalni; Visoki 1526 / 1722). Izhodišče `labod.js`, 4,4 × 1,84 m, streha −8 cm, vetrobran 15 cm nazaj
 (daljši pokrov), pregrada nižja; brez stikov odbijačev; `ord` 129. Imena KRT, GALEB, SOVA, KANJA, VRABEC preverjena 3. 12. (4. seja) na vseh vejah `promet/*`,
 v `js/cars` in opisih PR #1403–#1414: prosta.
+SOVA: 1366 zunanjih, notranji blok 1388 (Normalni; Visoki 1542 / 1744). Izhodišče `labod.js`, raztegnjen na 6,0 × 2,0 m, streha 2,6 m; `ord` 130.
+KANJA: 1304 zunanjih, notranji blok 1399 (Normalni; Visoki 1432 / 1755). Izhodišče `caplja.js`; nove zadnje sekcije (prtljažnik), brez zadnjega brisalca, četrtinskega
+okna in strešnih nosilcev; notranjost poenostavljena (brez ročic oken in reber hladilnika, volan 8 odsekov); `ord` 131.
+VRABEC: 1376 zunanjih, notranji blok 1390 (Normalni; Visoki 1548 / 1746). Izhodišče `srna.js`, 4,5 × 1,82 m, streha +13 cm, vetrobran in pokrov 43 cm naprej
+(armatura, brisalca, tečaj z njima), brez oblog, meglenk in spodnjih ščitnikov terenca; volan 8 odsekov, zračnika en disk; `ord` 132.
