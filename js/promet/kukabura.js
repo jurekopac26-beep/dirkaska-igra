@@ -12,7 +12,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     colors: [0xc6cacf, 0xf2f2ee, 0xa6c0d8, 0xd8cdb4, 0xb8ccb4],   // (srebrna, bela, svetlo modra, bez, svetlo zelena; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Majhen karavan s petimi vrati (rabljen uvoz) v prometu Oceanije.',
-    phys: { mass: 1180, a: 1.2, b: 1.4, kI: 1.08, kw: 79, redline: 6000, idle: 800, gears: [3.73, 2.05, 1.32, 0.97, 0.76], final: 4.06, rw: 0.3, cDrag: 0.33, len: 4.4, wid: 1.7, steerMax: 0.6,
+    phys: { mass: 1180, a: 1.23, b: 1.43, kI: 1.08, kw: 79, redline: 6000, idle: 800, gears: [3.73, 2.05, 1.32, 0.97, 0.76], final: 4.06, rw: 0.3, cDrag: 0.33, len: 4.4, wid: 1.7, steerMax: 0.6,
       spinK: 0.4, roof0: 0 },
     arc: { amax: 1.5, kv: 2.1, rmin: 4.6 },
     csp: { bx: 0.15, coast: -0.095, thr: -0.03, liftP: 0, pwr: 0, out: 1, turn: 1, w: 1.02 },   // (the FF layer: pivots on the brakes, the throttle pulls it straight)
