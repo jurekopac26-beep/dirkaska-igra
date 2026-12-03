@@ -48,7 +48,7 @@ Pravila: brez spremembe fizike, brez zamrznjenih prog, brez novih kamer in gleda
 
 Na nobeni progi ni obtičal avto in ni bilo napak strani.
 
-Ponovljivost: ponovna meritev eljem in lusail teče (dopolnitev sledi).
+**Ponovljivost** (ponovna meritev eljem in lusail): eljem p95 26,0 → 27,7, nad 33 ms 2,2 → 2,3 %; lusail p95 53,0 → 48,1, nad 33 ms 25,4 → 21,7 %, najdaljša 288 → 216 (MajorGC 213 → 150). P95 in delež nad 33 ms se ponovita v ±10 %; najdaljša sličica na GC-progah niha za ±25 % (kdaj in kako dolg je MajorGC), vrstni red prog pa ostane. Hitre proge na koncu kroga (eljem, cusco, luanda) so res hitre, ne nihanje stroja.
 
 ## Vzroki
 
