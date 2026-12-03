@@ -287,11 +287,11 @@
   "jsMs": 0.98
  },
  "riohondo": {
-  "calls": 202,
-  "maxCalls": 298,
-  "kverts": 655,
-  "maxKverts": 867,
-  "jsMs": 1.44
+  "calls": 188,
+  "maxCalls": 255,
+  "kverts": 335,
+  "maxKverts": 436,
+  "jsMs": 0.75
  },
  "hakone": {
   "calls": 199,
@@ -389,7 +389,7 @@
   "maxCalls": 277,
   "kverts": 781,
   "maxKverts": 830,
-  "jsMs": 1.45
+  "jsMs": 0.86
  },
  "quezaltepeque": {
   "calls": 249,
