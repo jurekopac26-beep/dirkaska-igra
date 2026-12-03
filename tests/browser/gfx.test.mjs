@@ -27,7 +27,7 @@ try {
       const m = o.material, k = key(m);
       if (m.userData && m.userData.dirt) cars.body[k] = (cars.body[k] || 0) + 1;   // (a car's body)
       else if (m.isMeshPhongMaterial && m.envMap && !m.vertexColors && m.reflectivity === 0.2) cars.paint[k] = (cars.paint[k] || 0) + 1;   // (its painted panels)
-      if (k.startsWith('water|')) { const a = o.geometry.attributes.shore; if (a) { let B = bm.get(o.material); if (!B) { bm.set(o.material, B = [1e9, -1e9, 0]); bands.push(B); } for (let i = 0; i < a.count; i++) { B[0] = Math.min(B[0], a.getX(i)); B[1] = Math.max(B[1], a.getX(i)); } B[2] += a.count; }   // (a band cut into pieces, each culled on its own: one material, one band) else water.push(o.geometry.attributes.position.count); }
+      if (k.startsWith('water|')) { const a = o.geometry.attributes.shore; if (a) { let B = bm.get(o.material); if (!B) { bm.set(o.material, B = [1e9, -1e9, 0]); bands.push(B); } for (let i = 0; i < a.count; i++) { B[0] = Math.min(B[0], a.getX(i)); B[1] = Math.max(B[1], a.getX(i)); } B[2] += a.count; } else water.push(o.geometry.attributes.position.count); }   // (a band cut into pieces, each culled on its own: one material, one band)
       if (o.name === 'roadwear') { wear.meshes++; const c = o.geometry.attributes.color; wear.verts += c.count; for (let i = 3; i < c.array.length; i += 4) wear.alpha = Math.max(wear.alpha, c.array[i]); }
     });
     const g = window.__game, TT = g && g.race && g.race.track; wear.len = TT && TT.len || 1e9;   // (the track's length: a short road has fewer patches)
