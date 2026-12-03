@@ -596,6 +596,7 @@
     'Sodoben superšportnik z V10 na sredini in ostrimi šesterokotnimi linijami.': 'A modern mid-engined V10 supercar with sharp hexagonal lines.',
     'Britanski GT iz 60-ih: dolg pokrov motorja, ovalna maska in žična platišča.': 'A British GT from the 60s: a long bonnet, an oval grille and wire wheels.',
     'Ameriški roadster iz 60-ih z velikim V8, stranskimi izpuhi in razširjenimi blatniki.': 'An American roadster from the 60s with a big V8, side exhausts and flared wheel arches.',
+    'Dirkalna barchetta iz 50-ih: vzglavnik za voznikom, nizek vetrobran in žična kolesa.': 'A racing barchetta from the 50s: a headrest fairing behind the driver, a low aeroscreen and wire wheels.',
     'Dirkalnik za veliko nagrado iz 30-ih: ovalna maska, žična kolesa in čolnast rep.': 'A Grand Prix car from the 30s: an oval grille, wire wheels and a boat tail.',
     'Relijski dirkač za svetovno prvenstvo: široki blatniki, veliko krilo, zajemalka na strehi.': 'A world championship rally car: wide arches, a big wing, a scoop on the roof.',
     'Relijska pošast skupine B iz leta 1985: kratka medosna razdalja in ogromna krila.': 'A Group B rally monster from 1985: a short wheelbase and huge wings.',
