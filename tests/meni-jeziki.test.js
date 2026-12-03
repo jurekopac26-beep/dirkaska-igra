@@ -16,12 +16,6 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 
 // the tracks on main today without a text (track.key) in English: shown in Slovenian on the English page (2. 12. 2026)
 const IZJEME = {
-  'seoul.escTo': 'brez en.escTo (»V mesto«)',
-  'savusavu.escTo': 'brez en.escTo (»Do Savusavuja«)',
-  'vaoala.escTo': 'brez en.escTo (»Do Tiapapate«)',
-  'trebevic.escTo': 'brez en.escTo (»Mimo Draguljca«)',
-  'chamarel.escTo': 'brez en.escTo (»Do Plaine Champagne«)',
-  'tatev.escTo': 'brez en.escTo (»Do Tateva«)',
 };
 
 // a track's English texts. Today the track's own def.en (js/tracks/<id>.js); when they move to files of their own (js/lang/<id>.js, the
