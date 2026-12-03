@@ -21,7 +21,30 @@ brez vidne spremembe slike.
   ostanejo (jezero 174, rbring 215); prihranek je na odsekih brez rekvizitov 2–4 klice.
   Zlato `rbring` (228) je zastarelo že na `main` (215).
 
+## Narejeno (3. 12., drugi del): združevanje mirujočih meshov na NIZKI
+
+- `js/telefon-spoj.js`: po `World.build` (samo NIZKA) se mirujoči meshi z istim staršem in
+  materialom (in enakimi sencami, vrstnim redom, imenom) združijo v en mesh na kvadrat 600 m;
+  deli so urejeni po progi, `perf-mesta.js` (`markOne`) riše samo vidni odsek. Kar se pozneje
+  spremeni (vidnost, material, geometrija, matrika), se najprej razdruži nazaj.
+- Avti, gledalci, promet, fizika in `world.cull` niso dotaknjeni.
+- Slika: v istem okvirju združeno in razdruženo, **0 % različnih pikslov** (4 proge × 3 okvirji).
+- Meritev (6 vzorcev kot `perf.test.mjs`, telefon; klici / oglišča k):
+
+| proga | prej | potem | klici |
+|---|---|---|---|
+| jezero | 173 / 448 | 162 / 436 | −6 % |
+| rbring | 214 / 378 | 193 / 499 | −10 % |
+| spa | 187 / 499 | 165 / 480 | −12 % |
+| nring | 175 / 387 | 168 / 373 | −4 % |
+
+- Kvadrat 400 m: rbring 199 / 420 (−7 %), spa 165 / 447; 1000 m: rbring 191 / 618, spa 161 / 509.
+  Izbran 600 m (oglišča pod mejo ~900 k).
+
 ## Naprej (možnosti)
+
+- rbring: dolgi trakovi (robniki, cesta, `world-rbring.js` addM) dvignejo oglišča; ločiti jih
+  po odsekih proge bi vrnilo oglišča brez izgube klicev.
 
 - Avti so na gostih progah ~55 % klicev (rbring 124 od ~228): tekmeci bližnje ravni
   (karoserija, rep, leče, nalepka) v manj meshov, po #1319 (`cbSync`), da ne podvajamo.
