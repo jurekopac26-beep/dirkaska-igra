@@ -2335,5 +2335,79 @@
     "ime_h": "CHAMAREL_H",
     "razmik": 15.0,
     "desetinka": true
+  },
+  "maracas": {
+    "ime": "Maracas, Trinidad in Tobago",
+    "okvir": [
+      10.735,
+      -61.485,
+      10.775,
+      -61.435
+    ],
+    "pot": [
+      [
+        10.75258,
+        -61.47638
+      ],
+      [
+        10.75872,
+        -61.4699
+      ],
+      [
+        10.7624,
+        -61.46849
+      ],
+      [
+        10.761,
+        -61.4627
+      ],
+      [
+        10.76083,
+        -61.45822
+      ],
+      [
+        10.76269,
+        -61.4491
+      ],
+      [
+        10.76038,
+        -61.44467
+      ],
+      [
+        10.75915,
+        -61.44247
+      ]
+    ],
+    "start": [
+      10.75438,
+      -61.47542
+    ],
+    "cilj": [
+      10.76038,
+      -61.44467
+    ],
+    "zalet": 160,
+    "po_cilju": 190,
+    "polsirina": 4,
+    "gauss": 2.5,
+    "razredi": [
+      "secondary"
+    ],
+    "visine": {
+      "mediana": 50,
+      "glajenje": 30,
+      "naklon": 0.16,
+      "serpentine": 0.3,
+      "serpentine_m": 20,
+      "gor": false,
+      "dol": true,
+      "tesno": true
+    },
+    "s2": "S2B_20PPS_20240328_0_L2A",
+    "dalec": 9000,
+    "dalec_celica": 250,
+    "drevesa": 0,
+    "ime_h": "MARACAS_H",
+    "morje": 0
   }
 }

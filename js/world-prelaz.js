@@ -230,6 +230,22 @@
       roofs: [[0.52, 0.54, 0.56], [0.62, 0.24, 0.18], [0.24, 0.36, 0.5], [0.3, 0.44, 0.3]],   // (corrugated iron: bare, red, blue, green)
       sheep: 0, portal: 0, far: { lo: [0.13, 0.29, 0.12], hi: [0.28, 0.38, 0.24], dw: [0.1, 0.23, 0.1], snow: 9000 },
     },
+    // Maracas (Trinidad, the North Coast Road over the Northern Range): the wet coastal rain forest of the range's north slope, tall broadleaves
+    // and palms in the gullies (L.trop), bamboo and tree ferns by the streams, brown weathered earth in the cuttings, grey-green schist in the
+    // crags; the Caribbean below; no snow, no sheep, no tunnel; the houses of Maracas with tin roofs at the bay; a steel rail where the slope falls
+    maracas: {
+      seed: 7860, board: 'MARACAS', sub: 'TRINIDAD', banner: ['MARACAS', 'NORTH COAST ROAD'], trop: 1,
+      grass: [0.29, 0.5, 0.17], grassDry: [0.45, 0.5, 0.24], grassLush: [0.21, 0.47, 0.14], shrub: [0.12, 0.29, 0.1],
+      rock: [0.44, 0.45, 0.4], rockWarm: [0.54, 0.44, 0.34], lichen: [0.35, 0.37, 0.3], scree: [0.56, 0.48, 0.38],
+      sat: 0.56, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
+      rockCols: [[0.44, 0.45, 0.41], [0.5, 0.5, 0.46], [0.38, 0.4, 0.37], [0.56, 0.46, 0.36], [0.46, 0.47, 0.43], [0.52, 0.5, 0.45]],   // (the grey-green schist of the Northern Range, browned by the earth)
+      centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 9 m, solid through the blind bends)
+      chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.46, 0.37],
+      fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.98, 0.84, 0.12], [0.12, 0.3, 0.62], [0.2, 0.55, 0.32], [0.95, 0.5, 0.14], [0.4, 0.66, 0.82], [0.55, 0.62, 0.7]],
+      cars: [[0.9, 0.9, 0.88], [0.55, 0.57, 0.6], [0.2, 0.36, 0.62], [0.68, 0.14, 0.12], [0.78, 0.72, 0.6], [0.3, 0.5, 0.36]],   // (no black or very dark cars)
+      roofs: [[0.52, 0.54, 0.56], [0.62, 0.24, 0.18], [0.24, 0.36, 0.5], [0.3, 0.44, 0.3]],   // (corrugated iron: bare, red, blue, green)
+      sheep: 0, portal: 0, far: { lo: [0.13, 0.3, 0.12], hi: [0.28, 0.39, 0.24], dw: [0.1, 0.24, 0.1], snow: 9000 },
+    },
     // Vaoala (Samoa, Upolu): the wet rain forest of the island's central ridge, darker and lusher than the coast's, the gardens, the taro and
     // the banana round the villages, dark basalt in the cuttings under a red-brown soil; the houses' roofs of corrugated iron
     vaoala: {

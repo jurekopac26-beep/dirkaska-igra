@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 594" width="990" height="594">
+  <title>Trinidad and Tobago</title>
+  <!-- Ratio 3:5. A red field; a black diagonal band edged in white from the upper hoist to the lower fly. Colours: red #CE1126, white #FFFFFF,
+       black #000000. -->
+  <rect x="0" y="0" width="990" height="594" fill="#CE1126"/>
+  <path d="M0,0H274.5L990,594H715.5Z" fill="#FFFFFF"/>
+  <path d="M35.9,0H238.6L954.1,594H751.4Z" fill="#000000"/>
+</svg>

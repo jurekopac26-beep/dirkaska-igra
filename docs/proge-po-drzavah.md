@@ -141,6 +141,7 @@ Odločitvi uporabnika 8. 11. 2026 ob ~22.00 in 22.03 (prek Mateja, tabla #382, k
 | Fidži | Savusavu (PR #693) | – | – |
 | Palau | Koror (PR #694) | – | – |
 | Jamajka | Irishtown (PR #886, `pending: true`, zanimivosti potrdi uporabnik) | – | – |
+| Trinidad in Tobago | Maracas (seja P34, `pending: true`, zanimivosti potrdi uporabnik) | – | – |
 | Samoa | Vaoala (PR #861, osnutek) | – | – |
 
 ## Ocene prog v igri: ena proga na državo
