@@ -1,4 +1,4 @@
-/* Prometno vozilo 'hermelin' (Promet ZEV, docs/promet-zev.md) — HERMELIN: srednji karavan s petimi vrati, 4.75 m, v prometu na
+/* Prometno vozilo 'caplja' (Promet ZEV, docs/promet-zev.md) — ČAPLJA: srednji karavan s petimi vrati, 4.75 m, v prometu na
    progah Zahodne Evrope (6. najpogostejsa vrsta: docs/promet-zev.md; v Nemciji, na Nizozemskem, v Belgiji, Avstriji in Svici je srednji
    razred vecinoma karavan); uporabnik ga ne izbere. Razred in mere po statistiki registracij (KBA), oblika svoja: dolga ravna streha do
    skoraj pokoncnih zadnjih vrat, tretje stransko okno za zadnjimi vrati, strešni nosilci, ozki zarometi, siroke zadnje luci.
@@ -7,7 +7,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'hermelin', name: 'HERMELIN', cat: 'mali', ord: 125, traffic: 'zev',
+    id: 'caplja', name: 'ČAPLJA', cat: 'mali', ord: 125, traffic: 'zev',
     colors: [0xa9b4bd, 0xf2f2ee, 0x7fa3c7, 0xb79b7a],   // (kovinsko siva, bela, golobje modra, bronasto bež; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Srednji karavan s petimi vrati v prometu Zahodne Evrope.',

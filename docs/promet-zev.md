@@ -44,7 +44,7 @@ gospodarskih vozil 2024 (kombiji 1.586.688, +8,3 %); S6 SDES, vozni park Francij
 | 2 | veverica | VEVERICA | mali hatchback (5 vrat) | 4,05 m | rdeča, bela, svetlo siva, svetlo modra | solzasti zarometi, šestkotna spodnja maska z mrežo in meglenkami, streha zadaj spuščena, zadnje luči v obliki bumeranga do prtljaznika; brez znakov izdelovalcev |
 | 3 | srna | SRNA | kompaktni SUV | 4,45 m | srebrna, bela, jekleno modra, bronasta | deljeni zarometi (ozek dnevni pas zgoraj, glavna luč nižje), velika maska s štirimi letvami, streha zadaj spuščena, široke ležeče zadnje luči s pokončnim LED robom; brez znakov izdelovalcev |
 | 4 | zajec | ZAJEC | majhen SUV (crossover) | 4,2 m | oranžna, svetlo modra, peščena, opečnato rdeča (streha svetla) | dvobarvna svetla streha z ogledali in plavutasto anteno, trapezni zarometi s pasom dnevnih luči pod njimi, okrogle meglenke, D-stebrički v barvi karoserije, ležeče zadnje luči; brez znakov izdelovalcev |
-| 6 | hermelin | HERMELIN | srednji karavan (5 vrat) | 4,75 m | kovinsko siva, bela, golobje modra, bronasto bež | dolga ravna streha do skoraj pokončnih zadnjih vrat, tretje stransko okno s črnim okvirjem na D-stebričku, srebrni strešni nosilci na dveh nogah, medosna razdalja 2,83 m; izhodišče DIHUR; brez znakov izdelovalcev |
+| 6 | caplja | ČAPLJA | srednji karavan (5 vrat) | 4,75 m | kovinsko siva, bela, golobje modra, bronasto bež | dolga ravna streha do skoraj pokončnih zadnjih vrat, tretje stransko okno s črnim okvirjem na D-stebričku, srebrni strešni nosilci na dveh nogah, medosna razdalja 2,83 m; izhodišče DIHUR; brez znakov izdelovalcev |
 
 Trikotniki (Normalni, zunanji plašč, `Render.kitInfo`): DIHUR 1352, VEVERICA 1398, SRNA 1396, ZAJEC 1388 (3. 12.: manj odsekov lokov koles
 in strešnega spojlerja, manjše sklede luči; VEVERICA brez senčnega traku pod ramensko črto, ta je stal 88). JAZBEC preimenovan v DIHUR
@@ -53,10 +53,10 @@ in strešnega spojlerja, manjše sklede luči; VEVERICA brez senčnega traku pod
 ## Vozila 5–8
 
 Imena preverjena 3. 12. na `main`, `promet/regije`, vseh vejah `promet/*` in v opisih PR #1403–#1414. BOBER gradi `promet/regija-sam`
-(#1403), zato furgon dobi drugo ime: `labod` LABOD (prost). Ostala: 6 `hermelin` HERMELIN (narejen 3. 12., `ord` 125), 7 `damjak` DAMJAK,
+(#1403), zato furgon dobi drugo ime: `labod` LABOD (prost). Ostala: 6 `caplja` ČAPLJA (narejen 3. 12. kot HERMELIN, `ord` 125; preimenovan, ker je HERMELIN prej zasedla `promet/regija-sev`), 7 `damjak` DAMJAK,
 8 `krt` KRT; furgon in naslednji `ord` 126 naprej. Ne uporabi: LISICA, JELEN, JEŽEK, KUNA, VIDRA, MIŠKA (avti), POLH, MUFLON, ŠTORKLJA,
-SVIZEC, ZUBER, JAZBEC, BOBER, KOJOT, RAKUN (druge regije).
+SVIZEC, ZUBER, JAZBEC, BOBER, KOJOT, RAKUN, HERMELIN, BIVOL, ŽERJAV, PANDA, MAKAK, ORIKS (druge regije).
 
-HERMELIN: 1362 zunanjih trikotnikov, notranji blok 1436 (Normalni); kolesa `seg: 16`. Izpeljan iz `dihur.js` s preslikavo (skripta v predaji
+ČAPLJA (prej HERMELIN): 1362 zunanjih trikotnikov, notranji blok 1436 (Normalni); kolesa `seg: 16`. Izpeljan iz `dihur.js` s preslikavo (skripta v predaji
 PR #1405): osi na `a` 1,41 / `b` 1,42 (loki koles in robovi vrat premaknjeni), nove sekcije strehe, spojler, tečaji, zadnji brisalec, antena.
 Slike: carshots `--no-race` s skripto, ki naloži `js/promet/<id>.js` in kliče `Core.prometAdd()` (vozila regij so v `<template>`).
