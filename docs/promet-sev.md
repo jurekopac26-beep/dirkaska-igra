@@ -40,6 +40,12 @@ Narejena 9–12 (isti način, `ord` 148–151): ORKA iz `wapiti.js` (veja `prome
 `gvanako.js` (meja zunaj znižana s 1700 na 1400), SINICA iz `papiga.js`, BELKA iz `dihur.js` (veja `promet jev`; zaprt tovorni
 prostor); vsi z zimskim videzom, vsi do 1400 trikotnikov zunaj in znotraj.
 
+Preverjeno 3. 12. (P29): seznam ostaja (podatki 2025, viri spodaj). Meritev v Normalnem (zunaj/znotraj) je pokazala, da so bili
+LOS (1498/1430), IRVAS (1782/1478), LEMING (1442/1496) in ROSOMAH (1636/1384) nad 1400; zdaj LOS 1398/1396, IRVAS 1300/1388,
+LEMING 1216/1394, ROSOMAH 1388/1334, meje 1400. Črte na boku in okvirji oken so ploskve namesto nalepk (kot pri IMPALI, #1411);
+v Normalnem preprostejši brisalci, spojler, merilniki, volan in stranski boki sedežev (ti samo v Visokem). Ostanejo BOBER, MROŽ,
+TJULENJ in HERMELIN (1448–1670 zunaj, do 1500 znotraj).
+
 Zimski videz (sever: zima): zimske gume z ježki (Švedska: zimske gume 1. 12.–31. 3., ježki 1. 10.–15. 4. [9]); dodatne dolge luči
 na odbijaču ali strehi, na Finskem pogoste LED letve (1–3 dovoljene [10]); umazanija in sneg na spodnjem delu karoserije.
 
