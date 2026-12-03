@@ -497,9 +497,48 @@
     const sn = sstep(F.snow, F.snow + 150, A) * sstep(0.9, 0.5, sl) * (0.5 + q); return [lerp(c[0], 0.95, sn), lerp(c[1], 0.96, sn), lerp(c[2], 0.98, sn)];
   }
 
+  /* ---- fewer draw calls (O-3-16, docs/optimizacija-world-prelaz.md; not on the frozen tracks nor Trebević, plBig): the vegetation's and the scenery's
+     chunks twice as wide, the terrain tiles 2×2 to a mesh, the road's chunks two to one. The browser tests seed Math.random and share it with the race,
+     so a merged build draws exactly as many numbers as the finer one it replaces (its meshes' names: plPad), the merged meshes their own (plQuiet) ---- */
+  const plPad = (n) => { for (let u = 0; u < n; u++) THREE.MathUtils.generateUUID(); };
+  const PL_UU = { s: 40961 };
+  const plQuiet = (fn) => { const r = Math.random; Math.random = () => (PL_UU.s = (PL_UU.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
+  const plBig = (def) => !def.test && !def.pending && def.id !== 'trebevic';
+  function plIC(big, base, mat, old) {   // an IChunks of old m cells, or (big) of twice that drawing as the old one would: 2 names a chunk, 4 with a shadow copy on Math.random
+    const ic = new IChunks(base, mat, big ? old * 2 : old); if (!big) return ic;
+    const keys = new Set(), add = ic.add, addTo = ic.addTo;
+    ic.add = function (x, y, z, ...a) { keys.add(Math.floor(x / old) + ',' + Math.floor(z / old)); return add.call(this, x, y, z, ...a); };
+    ic.addTo = function (group, cast) {
+      const r = Math.random, at = []; let d = 0; Math.random = function () { d++; return r.apply(this, arguments); };
+      const ownAdd = Object.prototype.hasOwnProperty.call(group, 'add'), ga = group.add; group.add = function () { at.push(d); return ga.apply(this, arguments); };
+      let n; try { n = addTo.call(this, group, cast); } finally { Math.random = r; if (ownAdd) group.add = ga; else delete group.add; }
+      const K = this.map.size; let kAll = K; if (this.gone) for (const k of this.gone) if (!this.map.has(k)) kAll++;
+      const per = K ? (at.length === 2 * K && at[2 * K - 1] > at[2 * K - 2] ? 4 : 2) : (kAll && d >= 16 * kAll ? 4 : 2);
+      plPad((keys.size - kAll) * per); return n;
+    };
+    return ic;
+  }
+  function plCat(L) {   // GBs (the same kind) to one
+    const g = new GB(!!L[0].U, L[0].A); g.P = [].concat(...L.map(q => q.P)); g.N = [].concat(...L.map(q => q.N)); g.C = [].concat(...L.map(q => q.C)); if (g.U) g.U = [].concat(...L.map(q => q.U)); return g;
+  }
+  function plChunksTo(ch, group, mat, cast, recv) {   // a Chunks' cells 2×2 to a mesh (as Chunks.addTo), drawing as cell by cell
+    const M = new Map(); let n0 = 0;
+    for (const [k, g] of ch.map) { if (g.empty) continue; n0++; const ab = k.split(','), kk = Math.floor(+ab[0] / 2) + ',' + Math.floor(+ab[1] / 2); let L = M.get(kk); if (!L) M.set(kk, L = []); L.push(g); }
+    plQuiet(() => { for (const L of M.values()) { const m = new THREE.Mesh(plCat(L).geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); } });
+    plPad(2 * n0);
+  }
+  function plGeoCat(L) {   // indexed tiles (the same attributes) to one geometry
+    const g = new THREE.BufferGeometry(), nv = L.reduce((s, q) => s + q.attributes.position.count, 0), ni = L.reduce((s, q) => s + q.index.count, 0);
+    for (const a in L[0].attributes) { const sz = L[0].attributes[a].itemSize, A = new Float32Array(nv * sz); let o = 0; for (const q of L) { A.set(q.attributes[a].array, o); o += q.attributes[a].array.length; } g.setAttribute(a, new THREE.BufferAttribute(A, sz)); }
+    const I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, b = 0;
+    for (const q of L) { const s = q.index.array; for (let k = 0; k < s.length; k++) I[o + k] = s[k] + b; o += s.length; b += q.attributes.position.count; }
+    g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g;
+  }
+
   function buildPrelaz(scene, tex, opts, look) {
     L = look;
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
+    const big = plBig(def), plRd = [];   // (O-3-16: coarser chunks; plRd: the road's chunk waiting for the next)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
     vrPrep(); plPrep();
@@ -583,11 +622,13 @@
     let nFar = 0;
     const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     {
-      const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
+      const G = P.G, grp = new THREE.Group(), TB = new Map(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = plTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
+        if (big) { const kk = (tj >> 1) * 65536 + (ti >> 1); let Lt = TB.get(kk); if (!Lt) TB.set(kk, Lt = []); Lt.push([ti, tj, on]); continue; }   // (O-3-16: 2×2 tiles to a mesh)
         const m = new THREE.Mesh(plTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
+      for (const Lt of TB.values()) { plQuiet(() => { const m = new THREE.Mesh(plGeoCat(Lt.map(t => plTileGeo(t[0], t[1], t[2]))), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); }); plPad(2 * Lt.length); }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 });
       for (const Lk of P.lakes) {   // a 4 m grid near the road, 8 m farther out: the glacial lake's deep blue-green, paler at the shore, the sky in it
         const deep = [0.05, 0.2, 0.26], shal = [0.22, 0.4, 0.4], sky = [0.5, 0.62, 0.74];
@@ -753,7 +794,11 @@
           }
         }
         if (L.gravel) L.gravel(gs0, c0, Math.min(c0 + 60, N - 1));   // (a look's own gravel in this chunk's shoulder mesh: the side streets joining the road, js/world-savusavu-obcestje.js)
-        addM(gr0, aMat); addM(gl0, lMat); addM(gs0, sMat); addM(gv0, gMat);
+        if (!big) { addM(gr0, aMat); addM(gl0, lMat); addM(gs0, sMat); addM(gv0, gMat); }
+        else {   // (O-3-16: two chunks to a mesh; the numbers drawn where each chunk's meshes would have drawn them)
+          plRd.push([gr0, gl0, gs0, gv0]); plPad(2 * [gr0, gl0, gs0, gv0].filter(g => !g.empty).length);
+          if (plRd.length === 2 || c0 + 60 >= N - 1) { const ms = [aMat, lMat, sMat, gMat]; plQuiet(() => { for (let q = 0; q < 4; q++) { const Lq = plRd.map(r => r[q]).filter(g => !g.empty); if (Lq.length) addM(plCat(Lq), ms[q]); } }); plRd.length = 0; }
+        }
       }
       // the bridges (KN): the face walls under the upper road's verges (to the arch, with a ring of lighter dressed stones round it, and either side of it to
       // the ground; at the ends on to the verge's ditch), the arch's barrel, darker, and its abutments at the lower road's barriers
@@ -1177,8 +1222,8 @@
        pasture; none on the rock, the scree, the snow or the cliffs ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const larch = L.forest === 'larch', med = L.forest === 'med';   // (the forest's tall trees first: the spruce, or the larch and then the stone pine in tk[3]; the Mediterranean's: the Aleppo pine, the macchia, the càrritx, the holm oak)
-    const tk = (larch ? [3, 1, 2, 4] : med ? [5, 6, 7, 8] : [0, 1, 2]).map(k => new IChunks(plTreeGeo(k), tMatT, 96));
-    const tkOwn = tk.length; if (L.treeGeo) for (const geo of L.treeGeo()) tk.push(new IChunks(geo, tMatT, 96));   // (a pass's own trees after the shared ones, kinds tkOwn, tkOwn + 1, ... for L.tree: Kanaba's, js/world-kanaba.js)
+    const tk = (larch ? [3, 1, 2, 4] : med ? [5, 6, 7, 8] : [0, 1, 2]).map(k => plIC(big, plTreeGeo(k), tMatT, 96));
+    const tkOwn = tk.length; if (L.treeGeo) for (const geo of L.treeGeo()) tk.push(plIC(big, geo, tMatT, 96));   // (a pass's own trees after the shared ones, kinds tkOwn, tkOwn + 1, ... for L.tree: Kanaba's, js/world-kanaba.js)
     let nTrees = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(70000 * dens), RT = rng(L.seed + 61), SP = 3.6 / Math.sqrt(dens);
@@ -1225,7 +1270,7 @@
     }
     if (L.bkCap && med) {   // the scrub on the banks under the low walls between the legs (L.bkCap, Kotor's): the macchia's bushes every few metres down
       // the bank, now and then a small holm oak on its lower half (the real slope between the legs is green with them)
-      const RB = rng(L.seed + 67), clump = new IChunks(plTreeGeo(9), tMatT, 96);
+      const RB = rng(L.seed + 67), clump = plIC(big, plTreeGeo(9), tMatT, 96);
       for (const [si, side] of [[0, -1], [1, 1]]) for (let i = 0; i < N; i++) { const b = bk[si][i]; if (!b || !b.bank) continue;
         const r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(); if (r1 < 0.5) continue;
         const [t, f] = b.bank, oak = r3 < 0.08 && f[1] < -6, u = oak ? 0.55 + 0.25 * r2 : 0.15 + 0.7 * r2, o = lerp(t[0], f[0], u) + 0.35, yy = T.hy[i] + lerp(t[1], f[1], u) - 0.3;
@@ -1240,7 +1285,7 @@
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);   // (the grass: in the wind, and the cut)
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3].map(k => new IChunks(API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
+    const pk = [0, 1, 2, 3].map(k => plIC(big, API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
     const flowerC = [[1.0, 0.92, 0.35], [0.66, 0.5, 0.95], [1, 1, 1], [0.95, 0.5, 0.75], [0.5, 0.65, 1.0]];
     let nPlants = 0;
     {
@@ -1347,7 +1392,7 @@
     /* ---- the view beyond the corridor (def.farDem: the ridges of the cirque, the valley below; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(L.far.wet || L.far.hz ? Object.assign((A, sl, q) => plFarCol(A, sl, q), { wet: L.far.wet, hz: L.far.hz }) : plFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true);
+    if (big) plChunksTo(scen, sceneryGroup, matV, true, true); else scen.addTo(sceneryGroup, matV, true, true);   // (O-3-16: 2×2 cells to a mesh)
     if (FAR && def.farDem.ice) plFarIce(FAR);   // (the glaciers on the horizon)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: plAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: plAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
