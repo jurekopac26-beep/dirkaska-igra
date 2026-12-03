@@ -92,6 +92,11 @@ Pripravi Opus, Fable po resetu v nedeljo, 29. 11., ob 10.05 pregleda in dopolni.
   - **Vrstni red** (`cars.slice().sort` na korak do 16 avtov) in `_duels`: skupaj ~1 % koraka, pod šumom.
 - **Kje je prihranek:** `stepCS` za tekmece (točka 3 zgoraj, ni enako do bita, čaka odločitev in sejo #1180) in `_pairs` od 9 avtov (~6 % koraka, enako do bita, Trki #608).
 
+## Osvežitev 3. 12. (biketraveler, O-2-17)
+
+- Veja združena s svežim `main` (311 commitov; #1180 je že na `main`). `LOD` ima ob novih `kn`, `tc`, `fb`, `fm` še `tw: 8`; okno v `Race._tow` nespremenjeno.
+- Enakost do bita ponovno preverjena na združeni kodi: 15 dirk po 40 s (Spa, Jezero, Monaco × 8, 9, 12, 16, 24 avtov), vsa številska polja vseh avtov na vsak 6. korak, `LOD.tw = 8` proti `LOD.tw = 16` (zanka čez vse do 16 avtov, kot prej): 0 razlik.
+
 ## Za sejo, ki prevzame
 
 - Začni z `node tools/gneca-tekmeci.js --proga=spa --avtov=16 --sek=20` in `node tools/gneca-slicica.mjs --proga=spa --tekmeci=15 --mesto=0 --sek=15` (nekaj minut). Ta dva števca primerjaj pred popravkom in po njem. Node in brskalnika ne poganjaj hkrati.
