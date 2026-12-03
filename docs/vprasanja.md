@@ -159,6 +159,19 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `barve-kondor-jazbec-volk`
+
+Barve treh novih avtov (#1276 KONDOR GT, #1278 JAZBEC R, #1293 VOLK RS), vsak a/b/c; slike `tools/carshots.mjs` (pogled `34f`, isti kot in svetloba), nobena temna. Slike so na strani Odločitve (ne v repozitoriju).
+
+- KONDOR GT: a rubinasto rdeča `0xc8281e`; b srebrna `0xc9cdd3`; c zlata, šampanjec `0xd9b25a`.
+- JAZBEC R: a oranžna `0xff7a1a`; b rumena `0xf2c230`; c bela `0xf5f5f0`.
+- VOLK RS: a svetlo modra `0x2f7fe0`; b bela `0xeef0f2`; c limeta zelena `0x8cc63f`.
+
+1. **Ok, vse a (priporočeno).**
+2. Vse b.
+3. Vse c.
+4. Svoja kombinacija v opombi.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
