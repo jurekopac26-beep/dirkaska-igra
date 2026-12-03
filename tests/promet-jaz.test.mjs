@@ -11,9 +11,12 @@ const shots = process.env.PROMET_SLIKE || '', only = process.env.PROMET_JAZ_ID |
 const frames = (page, n = 2) => page.evaluate((n) => new Promise(r => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', carDet: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
-  const ids = await page.evaluate((only) => { const P = Core.PROMET; for (let i = P.length - 1; i >= 0; i--) if (P[i].traffic !== 'jaz' || (only && P[i].id !== only)) P.splice(i, 1); return P.map(M => M.id); }, only);
-  T.check('the region\'s vehicles registered' + (only ? ' (' + only + ')' : ''), ids.length > 0 && (!only || ids[0] === only), ids.join(' '));
+  // (the region's scripts load before the race (game.js prometLoad, a <template> in index.html): the others are taken out after each registration)
+  await page.evaluate((only) => { const keep = () => { const P = Core.PROMET; for (let i = P.length - 1; i >= 0; i--) if (P[i].traffic !== 'jaz' || (only && P[i].id !== only)) P.splice(i, 1); };
+    const add = Core.prometAdd; Core.prometAdd = (...a) => { const r = add(...a); keep(); return r; }; keep(); }, only);
   await startTrack(page, track, 'traffic');
+  const ids = await page.evaluate(() => Core.PROMET.map(M => M.id));
+  T.check('the region\'s vehicles registered' + (only ? ' (' + only + ')' : ''), ids.length > 0 && (!only || ids[0] === only), ids.join(' '));
   await simulate(page, 2);
   for (let k = 0; k < 40 && !(await page.evaluate(() => { const g = window.__game, P = g.race.player; return g.race.tf.veh.some(v => v.pm && !v.off && Math.hypot(v.x - P.x, v.z - P.z) < 60); })); k++) await simulate(page, 1);
   const st = () => page.evaluate(() => { const g = window.__game, tf = g.race.tf, pm = new Set(tf.pm), I = Render.roadInfo().pm;
