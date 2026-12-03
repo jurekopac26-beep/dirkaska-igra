@@ -2,7 +2,7 @@
 
 [← Vse proge](../../README.md#proge) · proga `kanaba` (`js/tracks/kanaba.js`)
 
-Cesta Kabale–Kisoro čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande, v pravem merilu. Proga se začne na grebenu zahodno od Kabaleja (2.313 m, 1,2573° J, 29,8005° V), se spusti v kotanjo, spet vzpne na prelaz Kanaba (2.343 m), kjer se odpre pogled proti vulkanom Virunga, in se po ovinkih zahodnega pobočja spusti do 2.195 m (1,2480° J, 29,7797° V): 4,99 km, večinoma navzdol (kot Chapman's Peak). V Ugandi se vozi **po levi** (`leftHand`: promet in tekmeci vozijo po levem pasu). Kartica proge je ena, na njej stikalo **Dirka / Kronometer / Promet / Policija** (kot na Limalimu):
+Cesta Kabale–Kisoro čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande, v pravem merilu. Proga se začne na grebenu zahodno od Kabaleja (2.313 m, 1,2573° J, 29,8005° V), se spusti v kotanjo, spet vzpne na prelaz Kanaba (2.343 m), kjer se odpre pogled proti vulkanom Virunga, in se po ovinkih zahodnega pobočja spusti do 2.174 m (1,2480° J, 29,7797° V): 4,99 km, večinoma navzdol (kot Chapman's Peak). V Ugandi se vozi **po levi** (`leftHand`: promet in tekmeci vozijo po levem pasu). Kartica proge je ena, na njej stikalo **Dirka / Kronometer / Promet / Policija** (kot na Limalimu):
 
 - **Dirka**: 21 tekmecev (v meniju *Opponents* do največ 85: za ciljem je ~190 m ceste, `maxRivals`), start na grebenu, en spust do cilja; po cilju vsak avto zapelje na svoje mesto ob cesti. Kvalifikacij ni (odprta cesta).
 - **Kronometer**: sam proti uri, kontrolne točke z vmesnimi časi in višino, duh in medalje (zlata 2:35, srebrna 2:43, bronasta 2:55, v dežju 3:07 / 3:16 / 3:31; zlato je čas relijskega avta na avtopilotu).
