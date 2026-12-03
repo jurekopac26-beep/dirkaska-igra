@@ -1863,18 +1863,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   }
   // a track loaded: its world built and its shaders compiled while the loading screen is up. The title demo on it is made only when a menu
   // shows it (demoOn): a race started from the menus does not wait for its cars to drive their first seconds
-  // a track where it never snows (def.noWinter: true, docs/tropi-brez-zime.md): no winter on it. The menu does not offer it
-  // (js/menu.js nwT); a winter chosen elsewhere is set aside when such a track is loaded (the summer instead) and comes back with the
-  // next track that has one. A challenge driven in winter (an old link): its season the summer too
-  const noWinter = (d) => !!(d && d.noWinter);
-  let winterHeld = false;
-  function seasonGuard(id) {
-    const d = Core.TRACKS.find(x => x.id === id), nw = noWinter(d);
-    if (nw && S.season === 'winter') { winterHeld = true; S.season = 'summer'; } else if (!nw && winterHeld) { winterHeld = false; if (S.season === 'summer') S.season = 'winter'; } else return;
-    save(); applySettings(); Render.setAtmos({ season: S.season, tod: S.tod });
-  }
   function ensureTrack(id, cb) {
-    seasonGuard(id);
     if (track && track.def.id === id && !Render.worldStale) { cb(); return; }   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     $('ld-msg').textContent = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
     $('loading').classList.remove('off');
@@ -1892,6 +1881,20 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     }, 40);
   }
   let loadMs = 0;   // (tests: how long the last track took to load)
+  // a track where it never snows (def.noWinter: true, docs/tropi-brez-zime.md): no winter on it. The menu does not offer it
+  // (js/menu.js nwT); a winter chosen elsewhere is set aside when such a track is loaded (the summer instead) and comes back with the
+  // next track that has one. A challenge driven in winter (an old link): its season the summer too
+  const noWinter = (d) => !!(d && d.noWinter);
+  let winterHeld = false;
+  function seasonGuard(id) {
+    const d = Core.TRACKS.find(x => x.id === id), nw = noWinter(d);
+    if (nw && S.season === 'winter') { winterHeld = true; S.season = 'summer'; } else if (!nw && winterHeld) { winterHeld = false; if (S.season === 'summer') S.season = 'winter'; } else return;
+    save(); applySettings(); Render.setAtmos({ season: S.season, tod: S.tod });
+  }
+  // (the guard around every load, ensureTrack itself as it was: before it, so the world is built out of winter, and again before the race,
+  // so a season the load itself sets for the track is guarded too)
+  const loadTrack = ensureTrack;
+  ensureTrack = function (id, cb, ...more) { seasonGuard(id); loadTrack(id, () => { seasonGuard(id); cb(); }, ...more); };
   // the title demo: ten cars racing on the loaded track behind the menus, their first seconds driven at once
   function demoMake(sec) {
     demo = new Core.Race(track, Object.assign({ numAI: 10, noPlayer: true, difficulty: 2, laps: 9999, seed: 11, phys: physOf(), rain: demoRain() }, demoField()));   // (the AI in the field of the demo's category: demoField)
