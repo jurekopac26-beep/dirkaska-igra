@@ -1740,7 +1740,7 @@
   const AR = { apron: 6.5, path: 3, gate: 26, kiosk: 34, lamp: 22, bin: 13, door: 20 };
   const AR_COL = { kiosk: [[0.82, 0.18, 0.14], [0.13, 0.34, 0.66], [0.1, 0.48, 0.28], [0.9, 0.6, 0.1]], lamp: [0.3, 0.32, 0.35], steel: [0.66, 0.68, 0.72], dark: [0.16, 0.18, 0.21],
     sign: [0.1, 0.22, 0.48], white: [0.96, 0.96, 0.94], warm: [1, 0.95, 0.8], pave: [0.8, 0.79, 0.76], booth: [0.86, 0.85, 0.82], clad: [0.72, 0.75, 0.79], boards: [0.56, 0.43, 0.3] };
-  function standAround(o, A, feet, sbAt, tier, def, circles, ms) {
+  function* standAround(o, A, feet, sbAt, tier, def, circles, ms) {   // (a generator: a yield before each stand, World.peopleSteps)
     if (!feet.length) return;
     const gH = o.groundH, T = A.T, q = {}, gr = (x, z, y) => { const h = gH(x, z); return Number.isFinite(h) ? h : y; }, temp = STAND_TEMP.has(def.id), up = [0, 1, 0];
     const PLU = kq(KIT.plain, 0, 1, 0.5, 0.5), clear = (x, z, r) => circles.push([x, z, r]);
@@ -1794,7 +1794,7 @@
     o.root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.visible || (m.userData && m.userData.lj) || !m.geometry || !m.geometry.attributes.position || (o.ground && onGround(m))) return; const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox.clone().applyMatrix4(m.matrixWorld); if (b.max.x - b.min.x > 300 && b.max.z - b.min.z > 300) return; solids.push({ m, b }); });   // (not the ground's big pieces: under the rays' reach, and many triangles)
     let near2 = [];
     const free = (x, z, r) => { for (const [dx, dz] of [[0, 0], [r, r], [r, -r], [-r, r], [-r, -r]]) { const g0 = gr(x + dx, z + dz, 0); rc.set(new THREE.Vector3(x + dx, g0 + 30, z + dz), DOWN); rc.far = 29.65; if (rc.intersectObjects(near2, false).length) return false; } return true; };
-    for (const f of feet) {
+    for (const f of feet) { yield;
       if (f.fr3.length < 2 || f.bk3.length < 2) continue;
       near2 = solids.filter(({ b }) => !(b.max.x < f.bb[0] - 40 || b.min.x > f.bb[1] + 40 || b.max.z < f.bb[2] - 40 || b.min.z > f.bb[3] + 40)).map(e => e.m);
       let nx = 0, nz = 0; for (const e of f.fr3) { nx += e.f[0]; nz += e.f[1]; } const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;   // (towards the road)
@@ -2041,13 +2041,14 @@
       for (const g of C.slice(1)) feet.splice(feet.indexOf(g), 1);
     }
   }
-  function standBuild(o, A, hsh, def, circles) {
+  function* standBuild(o, A, hsh, def, circles) {
     const t0 = performance.now(), seats = [], flat = new Map(), cells = new Map(), feet = [], standWays = [], temp = STAND_TEMP.has(def.id), tier = A.LOD.tier, gH = o.groundH;
     const sbAt = (x, z) => { const k = Math.floor(x / 128) + ',' + Math.floor(z / 128); let g = cells.get(k); if (!g) cells.set(k, g = new SB()); return g; };   // (128 m pieces: only those in view drawn)
     const FLU = kq(KIT.plain, 0, 1, 0.5, 0.5), bench = STAND_BENCH[def.id] || null, conc = bench ? DECK_COL[bench] : temp ? ST_DECK : ST_CONC, wall = bench === 'wood' ? DECK_COL.wood : ST_CONC, H2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]), tq = {}, trackD = (p) => { A.T.query(p[0], p[2], -1, tq); return Math.abs(tq.d); };
     o.root.updateMatrixWorld(true);
     let mid = 0;
-    o.root.traverse(m => {
+    const SL = []; o.root.traverse(m => { if (isStand(m)) SL.push(m); });   // (the stands first, then one by one with a yield after each: World.peopleSteps)
+    const one = (m) => {
       if (!isStand(m)) return;
       const M = m.material, g = m.geometry, uv = g.attributes.uv, Pa = g.attributes.position, cv = M.userData.crowdUV || [1, 1 / 16, 1 / 16], pit = cv[1];
       let keep = false, built = false; mid++;
@@ -2304,11 +2305,12 @@
         }
       }
       if (keep && !built) flat.set(M, cv); else if (built) { m.visible = false; if (keep) flat.set(M, cv); }
-    });
-    const t1 = performance.now(), ms = worldStatics(o); standRoofs(o, feet, sbAt, ms); const t2 = performance.now();   // (each piece's roof over its own top tread: before the pieces are joined)
+    };
+    for (const m of SL) { one(m); yield; }
+    const t1 = performance.now(), ms = worldStatics(o); standRoofs(o, feet, sbAt, ms); const t2 = performance.now(); yield;   // (each piece's roof over its own top tread: before the pieces are joined)
     mergeChains(feet);
     for (const ws of standWays) { const f = feet.find(f => ws[0].some(p => inPoly(f.poly, p[0], p[2]))); if (f) f.ways = (f.ways || []).concat(ws); }   // (each stand's aisles' ways)
-    standAround(o, A, feet, sbAt, tier, def, circles, ms); const t3 = performance.now();
+    yield* standAround(o, A, feet, sbAt, tier, def, circles, ms); const t3 = performance.now(); yield;
     const mat = standMat(), meshes = [];
     for (const gb of cells.values()) { if (gb.empty) continue; const mm = new THREE.Mesh(gb.geometry(), mat); mm.castShadow = false; mm.receiveShadow = true; mm.matrixAutoUpdate = false; mm.updateMatrix(); mm.name = 'standSteps'; meshes.push(mm); }
     return { seats, flat, meshes, feet, msT: [Math.round(t1 - t0), Math.round(t2 - t1), Math.round(t3 - t2), Math.round(performance.now() - t3)] };
@@ -2320,8 +2322,8 @@
     const nx = fx / dep, nz = fz / dep, w = BENCH.back + BENCH.depth / 2;
     st.x = Bp[0] + nx * w; st.y = Bp[1]; st.z = Bp[2] + nz * w; st.fx = nx; st.fz = nz; return true;
   }
-  function standsOf(o, T, gH, LOD, hsh, si0, addScene, stats, circles) {
-    const A = World.api, ts = performance.now(), { seats, flat, meshes, feet, msT } = A.ownRnd(() => standBuild(o, A, hsh, T.def, circles)); stats.msStands = Math.round(performance.now() - ts); stats.msStandParts = msT;
+  function* standsOf(o, T, gH, LOD, hsh, si0, addScene, stats, circles) {
+    const A = World.api, ts = performance.now(), sb = standBuild(o, A, hsh, T.def, circles); let sr; while (!(sr = A.ownRnd(() => sb.next())).done) yield; const { seats, flat, meshes, feet, msT } = sr.value; stats.msStands = Math.round(performance.now() - ts); stats.msStandParts = msT;
     stats.standFeet = feet.map(f => ({ poly: f.poly, top: f.top, tx: f.tx, tz: f.tz, at: f.at || null }));   // (for the tools and tests: each stand's footprint, where its kiosk, gate and stairs are)
     for (const mm of meshes) { o.root.add(mm); const bs = mm.geometry.boundingSphere; if (o.cull) o.cull.push({ m: mm, x: bs.center.x, z: bs.center.z, r: bs.radius }); }
     // the steep ones' pictures: their seats empty (nobody on them)
@@ -2329,7 +2331,7 @@
       A.ownRnd(() => { M.map = Tex.crowdSeats(hsh % 997 + ms++ * 31); });
       const uCV = { value: new THREE.Vector3(cv[0], cv[1], cv[2]) };
       M.onBeforeCompile = (sh) => { sh.uniforms.uCV = uCV; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uCV;').replace('#include <map_fragment>', STAND_EMPTY_FS); };
-      M.customProgramCacheKey = () => 'standSeats'; M.needsUpdate = true; M.userData.seats = true;
+      M.customProgramCacheKey = () => 'standSeats'; M.needsUpdate = true; M.userData.seats = true; yield;
     }
     stats.standMeshes = meshes.length; if (!seats.length) return 0;
     // who sits: along each tier now and then a group of friends (2-6), empty seats between; the most for the tier
@@ -2396,13 +2398,16 @@
         for (const p of wk.pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cy, p[2] - cz));
         P.roof = roofed(feet, wk.pts[wk.pts.length >> 1][0], wk.pts[wk.pts.length >> 1][1], wk.pts[wk.pts.length >> 1][2]) || !!wk.vendor;   // (a vendor's hands are full: no umbrella)
       }
-      const Sc = addScene('tribune', F, s0, sd, { stand: true }, C, si0 + j, Math.round(s0 - (T.startS || 0)), [cx, cy + 1, cz, r + 3]); Sc.lift = 0; Sc.fwd = 0.45; j++; n += N + walk.length;
+      const Sc = addScene('tribune', F, s0, sd, { stand: true }, C, si0 + j, Math.round(s0 - (T.startS || 0)), [cx, cy + 1, cz, r + 3]); Sc.lift = 0; Sc.fwd = 0.45; j++; n += N + walk.length; yield;
     }
     stats.standWalkers = wn;
     stats.standSeats = seats.length; stats.standPeople = n; stats.standScenes = j;
     return n;
   }
-  World.people = function (o) {
+  // (World.peopleSteps: the same build as a generator, a yield after each scene and before the stands and the clearing, so World.build
+  // can spread it over frames (docs/telefon-start-dirke.md krog 5); the same calls in the same order, the world the same bit for bit)
+  World.people = function (o) { const it = World.peopleSteps(o); let r; while (!(r = it.next()).done); return r.value; };
+  World.peopleSteps = function* (o) {
     const A = World.api, T = A.T, def = T && T.def;
     if (!def || def.test || !o || !o.root || typeof o.groundH !== 'function') return null;
     const list = (SITES[def.id] || []).slice();
@@ -2453,16 +2458,19 @@
       stats.people += Sc.people.length; stats.verts += nv; stats.propVerts += pv;
       return Sc;
     };
-    list.forEach(([name, at, side, opt], si) => {
-      const d = S[name]; if (!d) return;
-      const s = T.startS + at; if (T.open && (s < 0 || s > T.len)) return;
+    for (let si = 0; si < list.length; si++) {
+      const [name, at, side, opt] = list[si];
+      const d = S[name]; if (!d) continue;
+      const s = T.startS + at; if (T.open && (s < 0 || s > T.len)) continue;
       const sd = side === 'room' ? roomSide(T, s) : side, F = frame(T, gH, s, sd), K = Object.assign({ flag: DE }, K0, opt || {});
       seed(1000 + (d.seed || 5) * 7919 + hsh + si * 31);
       const C = ctxOf(F); d.build(C, F, K);
       addScene(name, F, s, sd, d, C, si, at);
-    });
-    if (STANDS) standsOf(o, T, gH, LOD, hsh, list.length, addScene, stats, circles);
+      yield;
+    }
+    if (STANDS) yield* standsOf(o, T, gH, LOD, hsh, list.length, addScene, stats, circles);
     if (!W.scenes.length) return null;
+    yield;
     if (nPuff) {   // the smoke of every scene of this world: one instanced mesh (ROAD DECAL ORDER: blended over the road's decals, as Longford's)
       const M = W.smoke = new THREE.InstancedMesh(puffGeo(), new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.32, depthWrite: false }), nPuff);
       const c = new THREE.Color(); for (const Sc of W.scenes) for (const e of Sc.smoke) { c.setHex(e.col); for (let k = 0; k < e.n; k++) M.setColorAt(e.i + k, c); } M.instanceColor.noSeason = true;

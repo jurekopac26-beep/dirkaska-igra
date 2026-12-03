@@ -113,3 +113,30 @@ MajorGC 110–177 ms iz #1425 je artefakt orodja `telefon-zatikanje.mjs` (lastna
 - Noben predmet se takrat ne izriše prvič. To so nove različice materialov, ki so se risali že prej (razlike v ključu: `vertexColors`, `instancing`, `instancingColor`, `doubleSided`, `onBeforeCompile`).
 - Svetenje: `precompile` prevaja brez nastavljenega cilja upodabljanja; to je za preveriti.
 - Lombokov `MeshDepthMaterial` (ob `setTodK` 0,54) je verjetno globina senc. Te `renderer.compile` ne prevede.
+
+### Krog 5 (3. 12. 2026, isti ukaz, `--cpu=4`, povprečje dveh meritev)
+
+**(a) Programi senčilnikov pred zeleno.** `Render.precompile` zdaj prevede tudi prižgane zadnje luči (`matTailOn`, prižgejo se šele ob prvem zaviranju) in zastavice redarjev (`flagMeshes`, prej jih je naredila šele prva sličica dirke). Videz, sence in kakovost so enaki.
+
+| proga | programov v 2 s po zeleni prej → potem | prva sličica dirke prej → potem (ms) |
+|---|---|---|
+| livorno | 2 → 0 | 1701 → 1757 |
+| nring | 2 → 0 | 1877 → 1914 |
+| pikes | 0 → 0 | 1563 → 1678 |
+| hakone | 2 → 0 | 1669 → 1549 |
+| lombok | 0 → 0 | — (najdaljša v 2 s po zeleni 192 → 230) |
+
+- Prva sličica dirke ostane ~1,5–1,9 s: v brskalniku brez GPU (SwiftShader) je to čakanje na GPU, ne prevajanje. Na telefonu tega ne merimo.
+
+**(b) `yield` v `World.people`.** `World.peopleSteps` je generator (`yield` po vsakem prizoru, pred tribunami in čiščenjem). Tudi `standsOf`, `standBuild` in `standAround` imajo `yield` (po vsaki tribuni in pred vsakim kosom tribune). `World.build` ga teče z `ownRnd` na vsak korak. Gledalci in svet so bit za bitom enaki (`world.test`, 5 prog).
+
+| proga | najdaljša sličica prej → potem (s) | do prve sličice prej → potem (s) |
+|---|---|---|
+| livorno | 3,3 → 3,1 | 12,2 → 11,2 |
+| nring | 4,9 → 4,3 | 15,2 → 15,1 |
+| pikes | 2,5 → 2,4 | 12,5 → 12,1 |
+| hakone | 2,4 → 2,2 | 13,2 → 12,0 |
+| lombok | 7,6 → 2,7 | 13,3 → 13,7 |
+
+- Lombok: najdaljši kos je bil `standAround` (21 kosov tribun, vsak do ~0,7 s). Zdaj je najdaljši kos drug korak sveta (~2,2–2,9 s), ne gledalci.
+- Pri drugih progah gledalci niso bili najdaljši kos; razlike so šum meritve.
