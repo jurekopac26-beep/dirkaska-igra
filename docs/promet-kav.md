@@ -29,6 +29,8 @@ prodaje in proizvodnje (Rusija, Kazahstan, Uzbekistan, Latvija) in uvoza (Gruzij
 | 8 | mini poltovornjak na mikro šasiji | 3,4 m | Uzbekistan | [6] |
 | 9 | velik SUV s tremi vrstami sedežev | 4,7 m | Latvija (prvi po prodaji 2024) | [8] |
 | 10 | mikro hatchback s 5 vrati | 3,6 m | Uzbekistan, Kazahstan | [6], [5] |
+| 11 | klinast hatchback s 5 vrati iz 80. in 90. let, sprednji pogon | 4,0 m | Rusija (okoli 0,9 mio. v voznem parku), Kavkaz, Srednja Azija | [10] |
+| 12 | kompaktni hatchback s 5 vrati | 4,3–4,4 m | Rusija (okoli 0,75 mio. v voznem parku), Latvija, Kazahstan | [10] |
 
 Viri: [1] vozni park Rusije 2025 (2107 1,2 mio., kompaktna limuzina 1,1 mio., terenec 1 mio.):
 https://www.zr.ru/content/news/976689-nazvany-samye-populyarnye-avtom/ ; [2] prodaja Rusija 2025 (Autostat):
@@ -40,9 +42,10 @@ proizvodnja 2025: https://kun.uz/en/news/2025/10/10/uzbekistans-car-market-sees-
 https://stat.uz/en/press-center/news-of-committee/66468-2025-jilda-zbekistonda-eng-k-p-cobalt-avtomobili-ishlab-chi-arildi-4 ; [7] rabljeni v
 Rusiji 2025: https://www1.ru/en/news/2026/01/27/lada-2107-vozglavila-reiting-bu-avtomobilei-v-rossii-v-2025-godu.html ; [8] Latvija 2024:
 https://bestsellingcarsblog.com/2025/02/latvia-full-year-2024-skoda-kodiaq-upsets-toyota-rav4/ ; [9] Gruzija, uvoz po modelih:
-https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 .
+https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 ; [10] vozni park Rusije 1. 7. 2025 (Autostat):
+https://www.autonews.ru/news/688363159a79476f4f1419f0 .
 
-## Vozila (najprej 4)
+## Vozila
 
 | # | id | IME | vrsta | dolžina | barva |
 |---|---|---|---|---|---|
@@ -56,5 +59,8 @@ https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 .
 | 8 | korsak | KORSAK | mini poltovornjak na mikro šasiji (kabina iz SAJGE), odprt keson s stranicami | 3,5 m | bela, svetlo modra, srebrna, svetlo bež |
 | 9 | sobolj | SOBOLJ | velik SUV s tremi vrstami sedežev (5+2), 5 vrat, strešni nosilci (kit MANUL raztegnjen) | 4,7 m | biserno bela, srebrna, svetlo modrosiva, peščena |
 | 10 | tekunica | TEKUNICA | mikro hatchback s 5 vrati: ovalni žarometi, kromirana »nasmejana« maska, visoke zadnje luči z okroglim odsevnikom, črna letev ob boku (kit PAPIGA) | 3,6 m | bela, srebrna, svetlo rumena, svetlo mentolna |
+| 11 | vihuhol | VIHUHOL | klinast hatchback s 5 vrati (80. in 90. leta): pravokotni žarometi, črni plastični odbijači, jeklena platišča s pokrovi | 4,0 m | kremno bela, bež, svetlo modra, srebrna |
+| 12 | dzejran | DŽEJRAN | kompaktni hatchback s 5 vrati, platišča s 5 kraki, pokončne zadnje luči | 4,35 m | srebrna, bela, svetlo modrosiva, rdeča |
 
-Vseh 10 vozil iz tabele razredov je narejenih (do 1400 trikotnikov zunaj in znotraj).
+Vseh 12 vozil iz tabele razredov je narejenih, vsa imajo `budget` največ 1400 trikotnikov zunaj in znotraj na Normal (kot veja AFR).
+MANUL, BOBAK in ARGALI so za to (3. 12.) izgubili senčno črto pasu in notranji disk meglenk; MANUL in ARGALI imata manj delov obrob lokov.

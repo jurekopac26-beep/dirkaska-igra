@@ -39,7 +39,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1550, inner: 1400 }, budgetHi: { inner: 1750 },
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },
       body: { len: 4.15, wid: 1.62, door: [0.86, -0.1], bumpY: [0.555, 0.555],
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.075, 0.775, 0.34, 0.54, 0.69, 0.555, 0.004, 'b', 0.1],    // the rear valance's face (the cap; the chrome bar on it)
@@ -113,7 +113,6 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('crte', () => {}, () => { LD.side([[-2.04, 0.735], [1.98, 0.735], [1.98, 0.75], [-2.04, 0.75]], CH, null, 0.006);
           LD.side([[-2.04, 0.729], [1.98, 0.729], [1.98, 0.735], [-2.04, 0.735]], B, null, 0.005); });
         for (const id of ['nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
-        LD.side([[-2.04, 0.83], [1.98, 0.83], [1.98, 0.837], [-2.04, 0.837]], K.shade(P, 0.8), null, 0.004);
         for (const x of [0.86, -0.1, -0.86]) LD.side([[x - 0.006, 0.36], [x + 0.006, 0.36], [x + 0.006, 0.9], [x - 0.006, 0.9]], D, null, 0.005);
         for (const [xa, xb] of [[1.56, 2.04], [-2.06, -1.54]]) LD.side([[xa, 0.555], [xb, 0.555], [xb, 0.565], [xa, 0.565]], D, null, 0.005);
         const HX = [[0.0, 'door'], [-0.74, 'door2']], HZ = (x) => L.prop(x, 'w') + 0.004;
