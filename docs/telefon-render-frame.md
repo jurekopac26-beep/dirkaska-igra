@@ -16,4 +16,10 @@ Meritev #1424 (`docs/telefon-zatikanje.md` na veji `telefon/meritev-zatikanja`, 
 - Fizika vožnje, zamrznjene proge, nove kamere in gledalci.
 
 ## Predaja
-(seja dopolni)
+Ustavljeno, `js/render.js` ni spremenjen: dobiček p95 je pod 5 % na vseh treh progah, slika pa se ni ohranila.
+- **Prej** (`tools/telefon-zatikanje.mjs`, Pixel 7, CPU ×4, nizka, 30 s): montreal p95 45.1, max 93.5, 17.7 % >33 ms; lombok 41.7/74.9/14.8 %; canaries 44.5/72.6/13.4 %. Risanje je 18–21 ms, JS 3–5 ms.
+- **Profil Render.frame**: samo `renderer.render` je ~80 %. Po draw klicih se razdeli na renderBufferDirect, setProgram, VAO in uniforme (skupaj ~60 %). updateMatrixWorld in multiplyMatrices sta 1.5–2.6 ms, culling (intersectsObject) 0.5–1.6 ms, senca 2.3 ms (#1397).
+- **Poskus**: v `Object3D.updateMatrix` preskočimo compose, kadar se pozicija, rotacija, merilo in starš niso spremenili. Prihranek je 0.5–1.6 ms (3–5 % Render.frame). p95 v A/B (400 sličic, 2 kroga) skače: montreal −10 %/+7 %, lombok −1 %/−8 %, canaries +8 %/+21 %.
+- **Slika**: kontrolne vsote pikslov na montrealu (deterministični tek) se razlikujejo v 7 od 9 sličic, zato je poskus zavržen. Kakšen objekt očitno računa matrixWorld mimo zastavic.
+- **Testi**: koda se ni spremenila, zato `test:related` in `golden:update` nista bila potrebna; `stamp --check` je bil pognan.
+- **Odprto**: večji dobiček je mogoč samo z manj klici risanja (združevanje statične geometrije v `world-*`, ni v tem obsegu) ali s posegom v three.js (setProgram/uniforme). To je stvar odločitve.
