@@ -26,7 +26,7 @@ Države (`PROMET_SETS.jaz`): India, Sri Lanka, Bhutan, Vietnam, Thailand, Malays
 | 8 | lori | LORI | škatlast mikro kombi z drsnimi vrati | 4,0 m | bela, srebrna, svetlo modra, bež | Indija SIAM 2024/25 (segment kombijev v osebnih); Indonezija Gaikindo 2024 (lahka gospodarska, mestni kombiji javnega prevoza); Šrilanka DMT (vozni park) |
 | 9 | gaur | GAUR | SUV s 7 sedeži na šasiji poltovornjaka | 4,8 m | bela, srebrna, peščena, sivo modra | Tajska FTI 2024 (PPV, SUV na šasiji poltovornjaka); Filipini CAMPI 2024 (SUV); Indonezija Gaikindo 2024 (SUV s 7 sedeži); Malezija MAA 2024 (SUV) |
 | 10 | gibon | GIBON | jeepney (podaljšan avto z vzdolžnima klopema zadaj) | 6,0 m | krem, rumena, modra, rdeča, srebrna | Filipini: javni prevoz (Wikipedia, Jeepney); CAMPI 2024 (gospodarska vozila 74 %) |
-| 11 | — | — | kombi z visoko streho | 5,3 m | — | Filipini, Tajska, Vietnam (prevoz potnikov) |
+| 11 | luskavec | LUSKAVEC | kombi z visoko streho (kratek pokrov, drsna vrata, dvojna zadnja vrata) | 5,3 m | bela, srebrna, svetlo modra, bež, sivo zelena | Filipini, Tajska, Vietnam: prevoz potnikov (kombiji za 12–15 potnikov); CAMPI 2024 |
 | 12 | — | — | mikro hatchback | 3,5 m | — | Indija, Šrilanka (vozni park) |
 
 Brez dvokolesnikov (Indija 19,6 mio na leto, večina prometa v Vietnamu in Indoneziji): pravila prometa jih izključujejo.
@@ -38,6 +38,6 @@ Filipini CAMPI 2024 (gmanetwork.com/news/money/motoring/932813); Malezija MAA 20
 
 ## Stanje
 
-- MUNGO, BIVOL, BANTENG, VARAN, GAVIAL, NOSAN, LORI, GAUR, GIBON: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
+- MUNGO, BIVOL, BANTENG, VARAN, GAVIAL, NOSAN, LORI, GAUR, GIBON, LUSKAVEC: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
 - Naprej: #10–12 (džipni, visok kombi, mikro hatchback); #6 avtoriksa čaka na odločitev (kartica avtoriksa-1413).
   Avtoriksa (tri kolesa) čaka odločitev (stran Odločitve).
