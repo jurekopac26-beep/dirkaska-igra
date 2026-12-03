@@ -35,6 +35,14 @@ Afriki prevladujejo rabljeni uvoženi karavani in terenci; minibus taksiji so po
 | 14 | dikdik | DIKDIK | majhen hatchback, 5 vrat | 4,0 m | srebrna | [2], [10] |
 | 15 | serval | SERVAL | zaobljen mestni hatchback, 5 vrat | 3,85 m | rdeča | [2], [10] |
 | 16 | elend | ELEND | širok oglat dvokabinski poltovornjak, kvadratna maska | 5,4 m | modra | [1], [3], [10] |
+| 17 | oribi | ORIBI | cenen višji hatchback, 5 vrat | 4,1 m | srednje siva | [2], [10] |
+| 18 | bongo | BONGO | dvokabinski poltovornjak, ostri robovi | 5,3 m | bela | [1], [3], [10] |
+| 19 | topi | TOPI | limuzina, 4 vrata | 4,6 m | srebrna | [2], [10] |
+| 20 | gepard | GEPARD | kompaktni SUV | 4,3 m | bela, rdeča | [2], [10] |
+| 21 | ratel | RATEL | mikro hatchback, 5 vrat | 3,8 m | svetlo modra | [2], [10] |
+| 22 | slon | SLON | terenec na okvirju, 7 sedežev | 4,8 m | bronasto rjava | [1], [3], [10] |
+| 23 | pavian | PAVIAN | kompaktni SUV, ravni boki | 4,5 m | svetlejša siva | [2], [10] |
+| 24 | marabu | MARABU | hatchback z zaobljenim zadkom, 5 vrat | 4,0 m | bela | [2], [10] |
 
 Vozila 13–24 (P32, 3. 12.): drugi seznam najpogostejših vozil (potrdil uporabnik), `ord` 183–194; oblike drugačne od 1–12.
 
@@ -62,6 +70,14 @@ Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj).
 | DIKDIK | 1350/1362 | 1498/1602 | narejen (iz GALAGA, fizika SURIKATE: 3,97 m, medosje 2,47 m, nižja streha 1,47 m, višji pas, nagnjena zadnja vrata, nižji nos) |
 | SERVAL | 1398/1400 | 1546/1640 | narejen (iz GALAGA, fizika SURIKATE z dolžino 3,85 m: streha v loku 1,50 m, zaobljeni robovi cr 0,1–0,12, kratek okrogel nos) |
 | ELEND | 1394/1214 | 1554/1570 | narejen (iz BUBALA: oglat pokončen nos 1,17 m, ravna visoka streha 1,82 m, kvadratna maska, pravokotni žarometi, oglate obrobe blatnikov) |
+| ORIBI | 1358/1362 | 1506/1602 | narejen (iz DIKDIKA, fizika SURIKATE z dolžino 4,1 m: ravna visoka streha 1,56 m, pokončna zadnja vrata, kratek visok nos) |
+| BONGO | 1392/1214 | 1552/1570 | narejen (iz ELENDA: ostri robovi cr 0,004–0,012, nižji naprej nagnjen nos, ozki poševni žarometi, nizka široka maska, visok keson) |
+| TOPI | 1282/1380 | 1424/1620 | narejen (iz NJALE, dolžina 4,6 m: daljši nos in prtljažnik, višji zadek, strmejše zadnje steklo, nižja streha 1,43 m) |
+| GEPARD | 1400/1374 | 1548/1614 | narejen (iz OKAPIJA: streha pada proti zadku, pas se dviga, bolj nagnjena zadnja vrata, nižji nos) |
+| RATEL | 1372/1394 | 1524/1634 | narejen (iz GALAGA, dolžina 3,8 m: nižja zaobljena streha 1,49 m, cr 0,08, dolgo nagnjeno vetrobransko steklo, nagnjena zadnja vrata) |
+| SLON | 1398/1064 | 1544/1420 | narejen (iz KUDUJA, dolžina 4,8 m: streha pada proti zadku, nagnjena zadnja vrata, nižji zaobljen nos) |
+| PAVIAN | 1390/1362 | 1538/1602 | narejen (iz OKAPIJA, dolžina 4,5 m: ravni pokončni boki, ravna visoka streha 1,66 m, pokončna zadnja vrata, visok raven nos) |
+| MARABU | 1392/1390 | 1540/1630 | narejen (iz SERVALA, dolžina 4,0 m: zaobljen zadek, streha pada v loku, nizek pas, kratek nos) |
 
 Viri (statistike registracij in prodaje; samo vrste vozil, brez znamk in modelov v igri):
 
