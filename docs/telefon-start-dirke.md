@@ -140,3 +140,21 @@ MajorGC 110–177 ms iz #1425 je artefakt orodja `telefon-zatikanje.mjs` (lastna
 
 - Lombok: najdaljši kos je bil `standAround` (21 kosov tribun, vsak do ~0,7 s). Zdaj je najdaljši kos drug korak sveta (~2,2–2,9 s), ne gledalci.
 - Pri drugih progah gledalci niso bili najdaljši kos; razlike so šum meritve.
+
+### Krog 6 (3. 12. 2026, isti ukaz, `--cpu=4`, povprečje dveh meritev)
+
+**`yield` v gradnji sveta tam, kjer je en korak trajal nad ~2 s.** Videz, število in postavitev predmetov so enaki (`world.test`: 26 prog, 74 preverjanj OK).
+- Lombok in 21 drugih prog iste družine: `buildRbring` (`js/world-rbring.js`) je generator s premori med deli (jame, ploščice, cesta, ograje, tribune, gozd ...). Ovoji aguascalientes, sakhir in envalira prek `API.extThen`.
+- Pikes: gradnja ceste je razdeljena na nalepke in štiri skupine kosov.
+- Hakone: ploščice tal (4 skupine), voda, robni pas in kosi ceste (4 skupine).
+
+| proga | najdaljša sličica prej → potem (s) | do prve sličice prej → potem (s) | najdaljši kos zdaj |
+|---|---|---|---|
+| livorno | 4,2 → 3,9 | 13,1 → 14,2 | `goreRob` (~3,5–4,9 s) |
+| nring | 4,7 → 5,2 | 15,7 → 16,5 | `goreRob` (~4,4–5,0 s) |
+| pikes | 2,3 → 1,5 | 12,8 → 13,8 | ~1,1–1,4 s (dokončanje kulis, `goreRob`) |
+| hakone | 3,0 → 2,7 | 14,2 → 14,9 | `hakoneRob` (~2,6 s) |
+| lombok | 2,9 → 1,6 | 15,1 → 15,0 | ~0,8–1,4 s |
+
+- Livorno in nring sta nespremenjena; razlike so šum stroja (tudi pri časih do prve sličice drugih prog).
+- Ostanek nad ~2 s je samo še ob `goreRob` (livorno, nring) in `hakoneRob` (hakone). Oba sta v `js/world-chase-bt*.js`, ki jih ta naloga ne sme spreminjati.
