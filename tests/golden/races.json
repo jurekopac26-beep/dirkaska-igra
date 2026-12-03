@@ -3799,6 +3799,56 @@
   "nan": false,
   "digest": "988b587c30283e45e73373ee"
  },
+ "galicica/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 137.58,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "8732466bc9784d772d011e9b"
+ },
+ "galicica/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 165.61,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "8d1f41ed72f6733640e2d913"
+ },
+ "galicica/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 120.2,
+  "spins": 0,
+  "walls": 9,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ef9dc9d69f4671e2650afac8"
+ },
+ "galicica/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 121.98,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "30225bf42afdd0c5916b95fd"
+ },
+ "galicica/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 138.86,
+  "spins": 0,
+  "walls": 4,
+  "rescues": 0,
+  "nan": false,
+  "digest": "9229d6841decb30df9fc6cdd"
+ },
  "envalira/cs": {
   "finished": 13,
   "cars": 13,

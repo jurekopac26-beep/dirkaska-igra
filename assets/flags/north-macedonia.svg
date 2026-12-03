@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -70 280 140" width="1000" height="500">
+  <title>North Macedonia</title>
+  <!-- Ratio 1:2. A red field with a yellow sun: a disc of diameter 2/7 of the height in a red ring, and eight rays widening from the
+       centre to the edges and the corners (Law on the Flag of the Republic of North Macedonia). Red #D20000, yellow #FFE600. -->
+  <rect x="-140" y="-70" width="280" height="140" fill="#D20000"/>
+  <path fill="#FFE600" d="M-140 14v-28l280 28v-28zM-14-70h28L0-15zM14 70h-28L0 15zM-140-70h42L140 70H98zM-140 70h42L140-70H98z"/>
+  <circle r="25" fill="#D20000"/>
+  <circle r="20" fill="#FFE600"/>
+</svg>

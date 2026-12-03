@@ -611,5 +611,12 @@
   "kverts": 416,
   "maxKverts": 456,
   "jsMs": 1
+ },
+ "galicica": {
+  "calls": 143,
+  "maxCalls": 179,
+  "kverts": 411,
+  "maxKverts": 596,
+  "jsMs": 0.9
  }
 }
