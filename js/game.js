@@ -2534,6 +2534,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   function newRace(mode) {
     mkFlush();   // (the run before it, left before its finish (Ponovi): its tyre marks kept)
     Napake.pusti();   // (the race before, if any: kept among Zadnji posnetki when over the finish, js/napake.js)
+    try { const sw = typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller; if (sw) sw.postMessage('leno-vse'); } catch (e) { }   // (sw.js: the first race has begun, the rest of the lazy files are saved in the background now, also on mobile data; docs/hitro-nalaganje.md, korak 8)
     if (repro) repro.R = Core.rng((repro.seed * 2731 + 19) >>> 0);   // (the test mode: this race's draws from its seed, from the start)
     const ch = mode === 'chal' && chal && chal.track === track.def.id && !(mp && mp.race) ? chal : null;   // a friend's challenge: alone, with the friend's car and conditions
     const on = mp && mp.race, md = on ? 'race' : modeSet(track.def), tt = !on && (track.def.modes ? md === 'tt' : !!track.def.timeTrial), M = ch ? modelById(ch.car) : nv ? modelById('medved') : Core.MODELS[S.car];   // (online: always the race; NEW VERSION · TEST 1: the new map starts in the MEDVED 4x4)

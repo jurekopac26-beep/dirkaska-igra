@@ -7,7 +7,8 @@ Predlog I17, odločitev uporabnika 7. 11. 2026 ob 16.05 in 8. 11. ob ~17.40 (tab
 - [x] Korak 1: meritve (skripte po skupinah, čas do menija in do vožnje s CPU 4× in 6×, počasno in hitro 4G, HTTP/1.1, gradnja vseh pravih prog z 2D platnom na procesorju in v procesu GPU, profili) in ta načrt (8. 11. 2026).
 - [x] Korak 2: nujni CSS zaslona z nalaganjem v `index.html`, ostali CSS ne zavira prvega izrisa, vrstica napredka na `#loading`, CSS menija iz povezave (13. 11. 2026, #514; »Izvedba« pri koraku).
 - [x] Korak 3: hiter vstop zgradi samo progo dirke, brez naslovnega sveta in predstavitvene dirke; navaden zagon ostane, kot je (13. 11. 2026, #514).
-- [ ] Koraki 4–10 (spodaj, »Vrstni red«): vsak svoja seja in svoj pull request; vsak izmeri učinek z `tools/zagon.mjs` in dopiše številke v tabelo »Učinek po korakih«.
+- [x] Koraki 4–9 (spodaj, »Vrstni red«): zbirna veja `zbirna/hitro-nalaganje` (#758; »Izvedba« ali »Narejeno« pri vsakem koraku). Korak 9 samo Pikes; ostale težke proge (`ouninpohja`, `livorno`, `nring`, `medvode`) so svoje seje.
+- [ ] Korak 10: po izbrisu testnih prog (pred Google Play).
 
 ## Na kratko
 
@@ -119,7 +120,7 @@ K temu pride proga prve dirke s svojim svetom (pomanjšano gzip): 31 kB (`bathur
 - **Narejeno (#731, samo `sw.js`):** ob namestitvi se shrani stran in vse povezano razen lenih skript (`<link rel="x-lazy-script">`); lena datoteka, ki jo igra naloži, se shrani ob prenosu. Ostale lene skripte se shranijo v ozadju (po 2 hkrati, nizka prednost, 3 s po namestitvi): takoj na Wi-Fi ali kjer brskalnik ne pove (računalnik), na mobilnih podatkih (`cellular`, `saveData`) šele po začetku prve dirke. Znak za dirko brez spremembe `js/game.js`: lena proga, zahtevana več kot 10 s po odprtju strani (prej je to proga naslovnice), ali sporočilo `'leno-vse'` delavcu.
 - Posodobitev: nova stran znova prenese lene datoteke, ki so bile shranjene (po poti), zato proga brez povezave nikoli ne izgine; stare različice (žigi) in tuje vnose pobriše `activate` in vsako shranjevanje strani.
 - Test `tests/browser/sw.test.mjs` (telefon in Wi-Fi, brez povezave, posodobitev); `app.test` ostane zelen.
-- Ostane: `js/game.js` naj ob začetku dirke pošlje `navigator.serviceWorker.controller?.postMessage('leno-vse')` (zdaj na mobilnih podatkih prva dirka v prvih 10 s ali na že naloženi progi ozadja ne sproži).
+- Znak iz igre (3. 12. 2026, #758): `newRace` v `js/game.js` ob vsaki dirki pošlje delavcu `'leno-vse'`, zato tudi prva dirka v prvih 10 s ali na progi naslovnice sproži shranjevanje v ozadju.
 
 ### Korak 9 · Hitrejša gradnja težkih svetov
 - Najprej meritev na pravem telefonu (Chrome z oddaljenim razhroščevanjem, plošča Performance): gradnja, senčilniki, prve slike. SwiftShader in upočasnitev CDP tega ne posnemata natančno (platno v procesu GPU 26–41 s, na procesorju 3–24 s).
