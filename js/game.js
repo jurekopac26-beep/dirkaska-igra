@@ -1865,22 +1865,26 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // shows it (demoOn): a race started from the menus does not wait for its cars to drive their first seconds
   function ensureTrack(id, cb) {
     if (track && track.def.id === id && !Render.worldStale) { cb(); return; }   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
-    $('ld-msg').textContent = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
+    const msg = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
+    $('ld-msg').textContent = msg;
     $('loading').classList.remove('off');
-    setTimeout(() => {
-      const t0 = performance.now();
-      track = getTrack(id);
-      Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
-      applyDetailDist();   // the new world's far-vegetation cull distance for this tier
-      Render.precompile();
-      demo = null;
-      mm.img = null; mm.w = 0;
-      loadMs = performance.now() - t0;
-      $('loading').classList.add('off');
+    // the work in steps with a frame shown between them (docs/telefon-start-dirke.md): on a phone the one long task froze the loading screen
+    // for many seconds; now its bar moves between the steps and the message counts them. The world as before: the same calls in the same order
+    // (the new track and its world set in one step, so no frame sees the one without the other), the race's own set-up (cb) a step of its own
+    const steps = [
+      () => { track = getTrack(id); Render.buildWorld(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); applyDetailDist(); demo = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier)
+      () => Render.precompile(),
+    ];
+    let k = 0; loadMs = 0; ldBusy = true;
+    const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (as nvStart: a frame drawn, then the next step)
+    const next = () => {
+      if (k < steps.length) { const t0 = performance.now(); try { steps[k++](); } catch (e) { ldBusy = false; throw e; } loadMs += performance.now() - t0; $('ld-msg').textContent = msg + ' ' + k + '/' + (steps.length + 1); paint(next); return; }
+      ldBusy = false; $('loading').classList.add('off');
       cb();
-    }, 40);
+    };
+    setTimeout(next, 40);
   }
-  let loadMs = 0;   // (tests: how long the last track took to load)
+  let loadMs = 0, ldBusy = false;   // (tests: how long the last track took to load)
   // the title demo: ten cars racing on the loaded track behind the menus, their first seconds driven at once
   function demoMake(sec) {
     demo = new Core.Race(track, Object.assign({ numAI: 10, noPlayer: true, difficulty: 2, laps: 9999, seed: 11, phys: physOf(), rain: demoRain() }, demoField()));   // (the AI in the field of the demo's category: demoField)
@@ -6630,6 +6634,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   function frame(now) {
     requestAnimationFrame(frame); fr.raf++;
     if (garOn) { last = now; return; }   // (the garage over the game: its picture still)
+    if (ldBusy) { last = now; return; }   // (a track loading in steps, ensureTrack: nothing stepped or drawn between them, as when it was one task; only the loading screen moves)
     if (saverOn() && now - last < 1000 / 30 - 3) return;   // the battery saver: 30 frames a second (every other one at 60 Hz, every fourth at 120 Hz)
     fr.drawn++; PH.tick(now); Napake.okvir(now, bg === 'race' && !!race && race.state === 'racing' && screen === 'none' && !paused && !replay);   // (Orodje za napake: a hitch in the race, under 20 frames a second for over 1 s)
     let dt = (now - last) / 1000; last = now;
