@@ -721,7 +721,7 @@
       // behind the pit shed: open trailers with the racing car on them, the towing car in front
       if (PD) for (let q = PD[1] + 15; q < PD[2] - 15; q += 24) { const s0 = sStart + q, p = T.pitAt(s0); if (!p) continue;
         const [x, z, , i] = atSf(s0, p.o + 3.5 + 9 + 6.2 + 5.5), hd = T.hd[i]; if (excluded(x, z) || wet(x, z, 3)) continue;
-        const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(hd), sn = Math.sin(hd), at = (a) => [x + c * a, z + sn * a], CAR = [[0.26, 0.66, 0.44], [0.74, 0.17, 0.15], [0.26, 0.37, 0.68], [0.86, 0.84, 0.78], [0.6, 0.6, 0.66]][nTrail % 5];
+        const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(hd), sn = Math.sin(hd), at = (a) => [x + c * a, z + sn * a], CAR = [[0.12, 0.3, 0.2], [0.72, 0.12, 0.1], [0.18, 0.28, 0.56], [0.86, 0.84, 0.78], [0.2, 0.2, 0.22]][nTrail % 5];
         let [px, pz] = at(-1.5); box(g, px, y + 0.45, pz, 4.6, 0.12, 1.9, hd, [0.36, 0.34, 0.32]);   // the trailer's bed, its wheels
         for (const e of [-1, 1]) box(g, px - sn * e * 1.0, y - 0.05, pz + c * e * 1.0, 0.65, 0.65, 0.22, hd, [0.08, 0.08, 0.08], null, true);
         box(g, px, y + 0.57, pz, 3.6, 0.42, 1.25, hd, CAR); [px, pz] = at(-1.2); box(g, px, y + 0.99, pz, 0.6, 0.3, 0.6, hd, [0.1, 0.1, 0.12], null, true);   // the racing car (a slim cigar shape, its cockpit)

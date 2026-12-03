@@ -521,7 +521,7 @@
       cyl(g, x, y - 0.2, z, 0.07, 5.6, 5, [0.5, 0.42, 0.32], null);
       for (let k = 0; k < 7; k++) { const f = (k + 0.5) / 7, u = -f * 6.5, fy = y + 5.2 - f * 3.2 - Math.sin(f * PI) * 0.4; box(g, x + c * u, fy - 0.45, z + s * u, 0.62, 0.45, 0.03, rot, cols[k % 5]); }
     };
-    const carCols = [[0.85, 0.85, 0.83], [0.7, 0.23, 0.21], [0.23, 0.38, 0.68], [0.6, 0.6, 0.66], [0.61, 0.64, 0.66], [0.42, 0.66, 0.45], [0.95, 0.95, 0.94]];
+    const carCols = [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.2, 0.2, 0.22], [0.5, 0.52, 0.54], [0.24, 0.38, 0.26], [0.95, 0.95, 0.94]];
     const camper = (g, x, y, z, rot, col) => {   // a camper van: a tall box on a van chassis, the cab at +x
       const c = Math.cos(rot), s = Math.sin(rot);
       box(g, x - c * 0.6, y + 0.5, z - s * 0.6, 5.4, 2.6, 2.3, rot, [0.94, 0.93, 0.9], null, true); box(g, x + c * 2.6, y + 0.45, z + s * 2.6, 1.6, 1.6, 2.2, rot, col, null, true);

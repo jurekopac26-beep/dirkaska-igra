@@ -559,7 +559,7 @@
       cyl(g, x, -0.2, z, 0.09, 8.6, 5, [0.55, 0.56, 0.58], null, 0.06); box(g, x + Math.cos(a) * 1.0, 8.2, z + Math.sin(a) * 1.0, 2.0, 0.1, 0.1, a, [0.55, 0.56, 0.58]); box(g, x + Math.cos(a) * 2.0, 8.0, z + Math.sin(a) * 2.0, 0.7, 0.2, 0.3, a, [0.4, 0.42, 0.45], [0.5, 0.52, 0.55]); }
     // the car parks: white bays and parked cars (the teams', the staff's on race day)
     const carG = mtCarGeo(), cars = new K.IChunks(carG, new THREE.MeshLambertMaterial({ vertexColors: true }), 192), R = rng(767);
-    const CARC = [[0.9, 0.9, 0.9], [0.61, 0.61, 0.66], [0.6, 0.62, 0.66], [0.72, 0.15, 0.15], [0.28, 0.38, 0.7], [0.78, 0.78, 0.8], [0.57, 0.6, 0.66], [0.95, 0.95, 0.95]];
+    const CARC = [[0.9, 0.9, 0.9], [0.12, 0.12, 0.13], [0.5, 0.52, 0.55], [0.7, 0.1, 0.1], [0.15, 0.25, 0.55], [0.78, 0.78, 0.8], [0.3, 0.32, 0.35], [0.95, 0.95, 0.95]];
     let nCars = 0;
     for (const [cl, ring] of D.lu) { if (cl !== 'parking') continue;
       let best = 0, ux = 1, uz = 0; for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; ux = (b[0] - a[0]) / l; uz = (b[1] - a[1]) / l; } }

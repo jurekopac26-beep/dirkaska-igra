@@ -291,7 +291,7 @@
     const carGeo = (() => { const g = new GB(); box(g, 0, 0.3, 0, 5.0, 0.72, 1.95, 0, [1, 1, 1], [1, 1, 1], true); box(g, -0.25, 1.02, 0, 2.5, 0.55, 1.75, 0, [0.85, 0.87, 0.9], [1, 1, 1], true);
       box(g, 2.35, 0.36, 0, 0.3, 0.28, 1.9, 0, [0.86, 0.86, 0.88], null, true); box(g, -2.35, 0.36, 0, 0.3, 0.28, 1.9, 0, [0.86, 0.86, 0.88], null, true); return g.geometry(); })();   // a 1950s sedan: long, low, chrome bumpers (the paint: instance colour)
     const cars = new IChunks(carGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 256);
-    const CARC = [[0.93, 0.92, 0.86], [0.55, 0.75, 0.78], [0.86, 0.55, 0.55], [0.34, 0.48, 0.66], [0.57, 0.61, 0.66], [0.86, 0.8, 0.5], [0.42, 0.66, 0.48], [0.7, 0.18, 0.16], [0.62, 0.66, 0.7], [0.95, 0.75, 0.62]];
+    const CARC = [[0.93, 0.92, 0.86], [0.55, 0.75, 0.78], [0.86, 0.55, 0.55], [0.32, 0.45, 0.62], [0.12, 0.13, 0.14], [0.86, 0.8, 0.5], [0.35, 0.55, 0.4], [0.7, 0.18, 0.16], [0.62, 0.66, 0.7], [0.95, 0.75, 0.62]];
     let nCars = 0;
     const parkRow = (s0, s1, side, extra, rows) => {   // cars nose to tail-gate behind the spectators, on level ground
       for (let s = s0; s < s1; s += 3.2) for (let r = 0; r < rows; r++) { if (R() < 0.25) continue;

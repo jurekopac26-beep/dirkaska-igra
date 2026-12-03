@@ -12,12 +12,11 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'rbring', weather: 'dry' }, { width: 844, height: 390 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   const pick = (set, v) => page.evaluate(([set, v]) => document.querySelector(`[data-set="${set}"] button[data-v="${v}"]`).click(), [set, v]);
-  // the world's colours: how green its plants are on average (vertex colours of the ground and the leaves), the grass pictures, the lights;
-  // the colours as built only: not an animated effect's (DynamicDrawUsage, e.g. rbring's jet smoke, left over the straight after the race's flyover)
+  // the world's colours: how green its plants are on average (vertex colours of the ground and the leaves), the grass pictures, the lights
   const look = () => page.evaluate(() => {
     let g = 0, lum = 0, n = 0, snowMaps = 0, pools = 0, beams = 0, beamOn = 0;
     const W = Render.world; W.root.traverse(o => {
-      const a = o.geometry && o.geometry.attributes && o.geometry.attributes.color; if (a && a.usage !== THREE.DynamicDrawUsage && n < 400000) { const d = a.array, is = a.itemSize; for (let i = 0; i < d.length && n < 400000; i += is * 7) { g += d[i + 1] - Math.max(d[i], d[i + 2]); lum += (d[i] + d[i + 1] + d[i + 2]) / 3; n++; } }
+      const a = o.geometry && o.geometry.attributes && o.geometry.attributes.color; if (a && n < 400000) { const d = a.array, is = a.itemSize; for (let i = 0; i < d.length && n < 400000; i += is * 7) { g += d[i + 1] - Math.max(d[i], d[i + 2]); lum += (d[i] + d[i + 1] + d[i + 2]) / 3; n++; } }
       for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) if (m.userData && m.map && m.map === m.userData.snowMap) snowMaps++; });
     Render.scene.traverse(o => { if (o.isInstancedMesh && o.name !== 'streaks' && o.material && o.material.blending === THREE.AdditiveBlending) pools = o.count; if (o.isMesh && o.material && o.material.map && o.material.blending === THREE.AdditiveBlending && !o.isInstancedMesh && o.parent && o.parent.type === 'Group') { beams++; if (o.visible) beamOn++; } });
     return { green: +(g / Math.max(1, n)).toFixed(4), lum: +(lum / Math.max(1, n)).toFixed(4), snowMaps, pools, beams, beamOn, fog: Render.scene.fog.color.getHexString(), atmos: Render.atmos, emissive: Render.scene && (() => { let e = 0; Render.scene.traverse(o => { if (o.isMesh && o.material && o.material.emissive && o.material.vertexColors && o.material.envMap) e = Math.max(e, o.material.emissive.r); }); return e; })() };

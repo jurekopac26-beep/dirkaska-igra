@@ -6896,18 +6896,6 @@ const Core = (function () {
     [0.4, 0.1], [0.3, 0.35], [0.25, 0.5], [0.55, 0.6], [0.75, 0.15], [0.35, 0.6], [0.5, 0.25], [0.75, 0.5], [0.4, 0.35], [0.25, 0.35],
     [0.7, 0.35], [0.65, 0.45], [0.65, 0.25], [0.5, 0.75], [0.8, 0.4], [0.75, 0.25], [0.8, 0.45], [0.6, 0.3], [0.65, 0.35]];
   const driverChar = (k) => { const d = DRIVER_CHAR[((k % DRIVER_CHAR.length) + DRIVER_CHAR.length) % DRIVER_CHAR.length]; return { agg: d[0], err: d[1] }; };
-  // a car's paint never black or very dark (CLAUDE.md, »Barve avtov: nobenih črnih ali zelo temnih«; tests/barve-avtov.test.js):
-  // an RGB triple (0..1) whose strongest channel is under 0.66 is scaled up to it (its hue kept), then mixed toward white until its CIE L* is
-  // 40 or more; a light colour comes back as it is. The parked cars (js/world.js parkedCar) go through it, whatever a world gives them.
-  const PAINT_LIN = (c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  const paintL = (c) => { const Y = 0.2126 * PAINT_LIN(c[0]) + 0.7152 * PAINT_LIN(c[1]) + 0.0722 * PAINT_LIN(c[2]); return 116 * (Y > 0.008856 ? Math.cbrt(Y) : 7.787 * Y + 16 / 116) - 16; };
-  const lightPaint = (col) => {
-    let c = [col[0], col[1], col[2]], m = Math.max(c[0], c[1], c[2]);
-    if (m >= 0.66 && paintL(c) >= 40) return col;
-    if (m < 0.66) { const k = 0.66 / Math.max(m, 0.01); c = c.map(v => Math.min(1, v * k)); m = Math.max(c[0], c[1], c[2]); if (m < 0.66) c = c.map(v => v + 0.66 - m); }   // (black: a grey)
-    for (let i = 0; i < 40 && paintL(c) < 40; i++) c = c.map(v => v + (1 - v) * 0.06);
-    return c;
-  };
   const AI_COLORS = [0xe8e8ee, 0x1c5fd6, 0xf2c230, 0xb9bfc7, 0x2fa84f, 0xf07a1a, 0x9a2bd8, 0x19b7c7, 0xd81f45, 0xc9c3b0, 0x7fa829, 0xff5fa2, 0x8b93c5, 0xdf6273, 0x1ba771, 0x8ec9e8, 0xb87333, 0x919ca8, 0xb4dc2c, 0xc2187a,
     0x1dc980, 0xb384c8, 0xd2ef39, 0x4d85b3, 0xc32c53, 0x7cde80, 0xaa70ea, 0xa87b31, 0x39efde, 0xb34d9e, 0x64a81e, 0x7c91de, 0xc92a1d, 0x31a85d, 0xb139ef, 0xb3ae4d, 0x1e90a8, 0xde7caa, 0x3ac91d, 0x6a55cd,
     0xef8439, 0x4db394, 0xb328a6, 0xc2de7c, 0x39ef56, 0x7b4db3, 0xa9871e, 0x7cdbde, 0x5fa831, 0x3949ef, 0xb3614d, 0xca7cde, 0xbbc91d, 0x399fc1, 0xef3976, 0x51b34d, 0x834de0, 0xdeb17c, 0x1dc9ac, 0xa3ef39,
@@ -9439,7 +9427,7 @@ const Core = (function () {
     return q;
   }
 
-  return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, ASSISTS, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, lightPaint, paintL, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, ASSISTS, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };

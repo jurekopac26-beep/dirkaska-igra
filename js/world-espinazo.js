@@ -332,7 +332,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, col) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: col || fans[Math.floor(R() * fans.length)] }, 1);
-    const carCols = [[0.92, 0.92, 0.9], [0.66, 0.66, 0.64], [0.59, 0.59, 0.66], [0.7, 0.2, 0.2], [0.8, 0.76, 0.64], [0.26, 0.4, 0.66], [0.95, 0.95, 0.94]];
+    const carCols = [[0.92, 0.92, 0.9], [0.62, 0.62, 0.6], [0.16, 0.16, 0.18], [0.66, 0.1, 0.1], [0.8, 0.76, 0.64], [0.2, 0.3, 0.5], [0.95, 0.95, 0.94]];
     const pkCols = [[0.94, 0.94, 0.92], [0.58, 0.6, 0.62], [0.12, 0.13, 0.15], [0.56, 0.12, 0.1], [0.18, 0.28, 0.5], [0.74, 0.7, 0.6], [0.3, 0.36, 0.26]];
     const park = (g, x, z, rot, k) => { const y = caGround(x, z); if (k % 2) pickup(g, x, y, z, rot, vary(pkCols[k % pkCols.length], R, 0.08)); else parkOn(caCar, caGround, 4.4, g, x, y, z, rot, vary(carCols[k % carCols.length], R, 0.2)); };
 

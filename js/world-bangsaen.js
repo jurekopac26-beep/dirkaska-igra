@@ -493,7 +493,7 @@
         else if (r < 0.4) { spirit(g, x, z, hd + (side > 0 ? -Math.PI / 2 : Math.PI / 2)); nSp++; }
       }
       // plastic water barriers (red and white) across each side street a little behind the wall, cars parked behind them
-      const CARS = [[0.92, 0.92, 0.92], [0.6, 0.6, 0.66], [0.62, 0.64, 0.68], [0.75, 0.12, 0.12], [0.27, 0.39, 0.68], [0.95, 0.95, 0.95]];
+      const CARS = [[0.92, 0.92, 0.92], [0.2, 0.2, 0.22], [0.62, 0.64, 0.68], [0.75, 0.12, 0.12], [0.2, 0.32, 0.6], [0.95, 0.95, 0.95]];
       for (const [d, side, ang, sw, kind] of BSD.jn) { if (!kind) continue; const s = sAt(d), i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i];
         for (let a = -sw / 2; a <= sw / 2; a += 1.1) { const [x, z] = atSf(s + a, side * (bar + 3.5)); if (inTrack(x, z)) continue; const y = nrGround(x, z); box(scen.get(x, z), x, y, z, 1.0, 0.8, 0.45, T.hd[i], Math.round(a) % 2 ? [0.85, 0.12, 0.1] : [0.95, 0.95, 0.94]); }
         for (let k = 0; k < 3; k++) { const [x, z] = atSf(s + (k % 2 ? 1.6 : -1.6), side * (bar + 9 + k * 6)); if (inTrack(x, z) || ocGet(x, z) === 2) continue; const y = nrGround(x, z), c = CARS[Math.floor(crH(d, k, 47) * CARS.length)], rot = out2rot(i, side);

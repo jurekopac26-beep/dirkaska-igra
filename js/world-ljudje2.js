@@ -67,7 +67,7 @@
       return g;
     }
     const CHAIR = [0xd8262a, 0x2f9a48, 0xf0c22e, 0x2f63c9, 0x15171c, 0xf07a1c], PARA = [[0xd8262a, 0xf2f2ee], [0x2f63c9, 0xf2f2ee], [0xf07a1c, 0xf2f2ee], [0x2f9a48, 0xf0c22e], [0x22848f, 0xf2f2ee]];
-    const CARS = [0xb8bcc4, 0x5a74ae, 0x909eae, 0xd8d8d2, 0xae3f39, 0x62ae75, 0x8b94ae];
+    const CARS = [0xb8bcc4, 0x2f3f63, 0x7c8a99, 0xd8d8d2, 0x8a2a24, 0x2f5a3a, 0x1d1f25];
     const deal = (arr, n) => { const a = arr.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; };
 
     S.karte = { seed: 263, clear: [[0, 5, 9.5], [-3.5, 9.5, 6]],   // (the second: round their car)
@@ -280,7 +280,7 @@
       C.prop(L.chair(0x31406e), -1.6, 2.3, [-0.75, -0.65]); C.prop(L.chair(0x2f5a3a), 0.0, 3.1, [0.1, -1]); C.prop(L.chair(0x7c4a2e), 1.6, 3.9, [-0.2, -1]);   // (a slanting row: each seen from the road)
       C.prop(L.table(0.9, 0.6, { things: false, top: 0xd9d6cc }), 0.8, 5.1, [0, -1]); const th = radioThermos(); th.position.y = 0.74; C.prop(grp(th), 0.8, 5.1, [0, -1]);
       C.prop(L.cooler(0xf2f2ee), -2.7, 4.0, [1, 0]); C.prop(L.bag(0x5b5040), -2.3, 4.8, 0.4); C.prop(L.parasol(0x2f5a3a, 0xf2f2ee), 2.9, 5.6);
-      C.prop(L.car(pick([0xae3f39, 0x5a74ae, 0xc8b070, 0x62ae75]), { L: 4.5 }), 0.6, 9.4, [1, 0]); C.prop(L.flagPole(K.flag, 3.4), -1.6, 6.6);
+      C.prop(L.car(pick([0x8a2a24, 0x2f3f63, 0xc8b070, 0x2f5a3a]), { L: 4.5 }), 0.6, 9.4, [1, 0]); C.prop(L.flagPole(K.flag, 3.4), -1.6, 6.6);
       C.pet(L.dog(pick([0x5c3a22, 0x2a221c, 0xc8a878])), { act: { a: -0.6, b: 4.3, face: [-1, -0.4] }, fence: { a: 0.6, b: 1.2, face: [-1, -0.2] }, run: { f: 0.2 } });
       const P1 = C.man({ shirt: 0x7c4a2e, pants: 0x5b5040, long: true, hair: 'short', hairCol: pick(GREY), scale: 0.95 }, { act: { a: 0.0, b: 3.1, pose: 'radio_slusa', face: [0.1, -1], hold: [['radio', 0]] },
         zac: { look: 'car' }, run: { f: 0, pose: 'walk', hold: [['radio', 0]] }, fence: { a: -0.2, b: 0.9, pose: 'radio', hold: [['radio', 0]], look: 'car' } });
@@ -433,7 +433,7 @@
       zmajFlat(C, F, zmajBlanket(bl[0], bl[1]), 4.2, 5.2, [0, -1]); C.prop(zmajBasket(), 5.1, 4.7, [0.3, -1], null, -0.06); C.prop(L.cooler(pick([0x2f63c9, 0xd8262a, 0xf2f2f2])), 5.7, 6.0);
       C.prop(L.parasol(pick([0xf0c22e, 0xd8262a, 0x22848f]), 0xf2f2ee), 4.9, 6.1); C.prop(L.chair(pick([0x2f9a48, 0x2f63c9, 0xd8262a])), 7.0, 4.4, [-0.6, -1], 'zmajChair');
       C.prop(grp(), 1.0, 3.6, [-1, 0.45], 'zmajDad'); C.prop(grp(), 4.5, 5.5, [-0.8, -0.5], 'zmajBaby');
-      C.prop(L.car(pick([0xb8bcc4, 0x5a74ae, 0x909eae, 0xd8d8d2, 0xae3f39])), 4.0, 10.6, [1, 0]); C.prop(grp(L.sph(0.12, 6, 3, pick([0xf2f2f2, 0xd8262a, 0xf0c22e]), 0, 0.12, 0)), 2.6, 3.4);
+      C.prop(L.car(pick([0xb8bcc4, 0x2f3f63, 0x7c8a99, 0xd8d8d2, 0x8a2a24])), 4.0, 10.6, [1, 0]); C.prop(grp(L.sph(0.12, 6, 3, pick([0xf2f2f2, 0xd8262a, 0xf0c22e]), 0, 0.12, 0)), 2.6, 3.4);
       const kite = [['zmaj_kite', 1, { c: kc }], ['zmaj_reel', 0]];
       // the father: the kite up all the time; as the car passes his head to the road (not his body: the kite stays where it flies)
       C.man({ shirt: pick(pal.SHIRT), pants: pick(pal.PANTS), hat: 'cap', hatCol: pick(pal.SHIRT) }, { act: { on: 'zmajDad', a: 0, b: 0, pose: 'zmaj_line', hold: kite }, run: false,
@@ -504,7 +504,7 @@
     // a few split logs for the fire, on the ground
     const kotlicek_wood = () => { const g = grp(); for (const [x, z, y, ry] of [[0, 0, 0.07, 0.1], [0.05, 0.19, 0.07, -0.05], [-0.02, 0.38, 0.07, 0.12], [0.02, 0.1, 0.2, 0], [0.03, 0.29, 0.2, 0.08]]) g.add(cyl(0.075, 0.075, 0.62, 5, y > 0.1 ? 0xa07a4a : 0x8a6a45, x, y, z, { rz: Math.PI / 2, ry }));
       return g; };
-    const BOWL = [0xf2f0ea, 0x2f63c9, 0x2f9a48, 0xf0c22e, 0x22848f], CARS = [0xb8bcc4, 0x5a74ae, 0x909eae, 0xd8d8d2, 0xae3f39, 0x62ae75, 0x8b94ae];
+    const BOWL = [0xf2f0ea, 0x2f63c9, 0x2f9a48, 0xf0c22e, 0x22848f], CARS = [0xb8bcc4, 0x2f3f63, 0x7c8a99, 0xd8d8d2, 0x8a2a24, 0x2f5a3a, 0x1d1f25];
     const deal = (arr, n) => { const a = arr.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; };
 
     S.kotlicek = { seed: 307, clear: [[0, 5.5, 10.5], [4.8, 10, 5.5]],
@@ -834,7 +834,7 @@
     build(C, F, K) {
       const wrap = (x) => x - Math.PI * 2 * Math.round(x / (Math.PI * 2)), up = wrap(F.yaw(-0.9, -1) - F.yaw(-0.25, -1));   // (on the stepladder: turned up the road, to where the car comes from)
       const low = (a, b, da, db) => { let m = 1e9; for (const sa of [-1, 1]) for (const sb of [-1, 1]) m = Math.min(m, F.y(a + sa * da, b + sb * db)); return F.y(a, b) - m; };   // (on a slope: the lowest foot on the ground)
-      const pk = lestvePickup(pick([0xf0f0ea, 0xb8312c, 0x4a6cae, 0xa9aeb5, 0x62ae75, 0xc8b070]), K.flag), cl = L.cooler(pick([0xd8262a, 0x2f63c9, 0xf2f2f2]));
+      const pk = lestvePickup(pick([0xf0f0ea, 0xb3241f, 0x253a63, 0xa9aeb5, 0x2f5a3a, 0xc8b070]), K.flag), cl = L.cooler(pick([0xd8262a, 0x2f63c9, 0xf2f2f2]));
       cl.position.set(-2.2, 0.96, -0.5); pk.add(cl);   // (the cooler on the bed)
       const mx = F.side > 0 ? -1 : 1; pk.scale.x = mx;   // (mirrored on the right: its bed towards the coming car, the cab ahead)
       C.prop(pk, -3.4, 4.3, [0, -1], 'pk', low(-3.4, 4.3, 1.7, 0.85));

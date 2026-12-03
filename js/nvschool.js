@@ -24,7 +24,7 @@ const NVSchool = (function () {
   const DEF_CONES = () => SLALOM().concat(PCONES());
   // the cars parked by the bays: either side of bay 5 (reverse parking), before and behind the parallel box
   const PARKED = () => [{ x: BAY(4).x, z: BAY(4).z + 0.2, h: -Math.PI / 2, col: 0x2a5ab8 }, { x: BAY(6).x, z: BAY(6).z + 0.2, h: Math.PI / 2, col: 0xd8282a },
-    { x: pu(43.4), z: pv(38), h: 0, col: 0xf4f4f0 }, { x: pu(60.6), z: pv(38), h: 0, col: 0x929eae }];
+    { x: pu(43.4), z: pv(38), h: 0, col: 0xf4f4f0 }, { x: pu(60.6), z: pv(38), h: 0, col: 0x3a3f46 }];
 
   // ---- the cones: one instanced mesh; a knocked one slides, tips over and lies
   const CONE_R = 0.3, CONE_N = 24;

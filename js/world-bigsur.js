@@ -441,7 +441,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, col) => crowdPut(CR, x, bsGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: col || shirts[Math.floor(R() * shirts.length)] }, 1);
-    const carCols = [[0.85, 0.85, 0.83], [0.74, 0.17, 0.15], [0.23, 0.39, 0.7], [0.59, 0.59, 0.66], [0.61, 0.63, 0.66], [0.35, 0.66, 0.41], [0.9, 0.86, 0.72]];
+    const carCols = [[0.85, 0.85, 0.83], [0.72, 0.12, 0.1], [0.12, 0.28, 0.6], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.24, 0.45, 0.28], [0.9, 0.86, 0.72]];
 
     /* ---- the houses on the slopes (white and grey clapboard, wood, dark roofs), sheds ---- */
     let nBld = 0;

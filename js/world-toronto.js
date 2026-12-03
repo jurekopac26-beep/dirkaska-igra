@@ -478,7 +478,7 @@
     /* ---- parked cars in the car parks (rows along each lot's long side, instanced, no shadows) ---- */
     const carGeo = (() => { const g = new GB(); box(g, 0, 0.18, 0, 4.4, 0.72, 1.8, 0, [1, 1, 1], [0.95, 0.95, 0.95]); box(g, -0.15, 0.88, 0, 2.3, 0.56, 1.6, 0, [0.22, 0.26, 0.32], [1, 1, 1]); return g.geometry(); })();
     const cars = new IChunks(carGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 384);
-    const CARC = [[0.92, 0.92, 0.92], [0.61, 0.61, 0.66], [0.62, 0.63, 0.66], [0.75, 0.1, 0.1], [0.26, 0.38, 0.68], [0.85, 0.85, 0.8], [0.61, 0.63, 0.66], [0.68, 0.21, 0.21], [0.36, 0.66, 0.49]];
+    const CARC = [[0.92, 0.92, 0.92], [0.12, 0.12, 0.13], [0.62, 0.63, 0.66], [0.75, 0.1, 0.1], [0.16, 0.26, 0.5], [0.85, 0.85, 0.8], [0.35, 0.36, 0.38], [0.5, 0.12, 0.12], [0.22, 0.4, 0.3]];
     let nCars = 0;
     for (const [x, y, z, rot, sc, col] of traffic) cars.add(x, y, z, rot, sc, sc, col);
     for (const pk of D.parks) { const ang = pk[0], Pp = H2(pk.slice(1)), ux = Math.cos(ang), uz = Math.sin(ang);

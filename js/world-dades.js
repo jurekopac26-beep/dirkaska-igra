@@ -352,7 +352,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const person = (x, z, ro, col) => crowdPut(CR, x, caGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: col || fans[Math.floor(R() * fans.length)] }, 1);
-    const carCols = [[0.9, 0.9, 0.88], [0.74, 0.17, 0.15], [0.66, 0.64, 0.6], [0.59, 0.59, 0.66], [0.82, 0.76, 0.62], [0.32, 0.48, 0.66], [0.95, 0.95, 0.94]];
+    const carCols = [[0.9, 0.9, 0.88], [0.72, 0.12, 0.1], [0.62, 0.6, 0.56], [0.16, 0.16, 0.18], [0.82, 0.76, 0.62], [0.24, 0.36, 0.5], [0.95, 0.95, 0.94]];
 
     /* ---- the buildings: rammed earth under flat roofs, a parapet round the roof, small dark windows; the bigger ones with towers at the corners
        (the old kasbahs' way, as the hotels at the top of the hairpins are built) ---- */

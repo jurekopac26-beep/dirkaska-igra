@@ -464,7 +464,7 @@
     const carGeo = (() => { const g = new GB(); box(g, 0, 0.18, 0, 4.5, 0.74, 1.82, 0, [1, 1, 1], [0.95, 0.95, 0.95]); box(g, -0.2, 0.9, 0, 2.4, 0.58, 1.62, 0, [0.22, 0.26, 0.32], [1, 1, 1]); return g.geometry(); })();
     const utesGeo = (() => { const g = new GB(); box(g, 0, 0.3, 0, 5.2, 0.8, 1.9, 0, [1, 1, 1], [0.95, 0.95, 0.95]); box(g, 0.75, 1.1, 0, 1.9, 0.62, 1.7, 0, [0.22, 0.26, 0.32], [1, 1, 1]); box(g, -1.4, 1.1, 0, 2.2, 0.1, 1.9, 0, [0.3, 0.3, 0.3]); return g.geometry(); })();   // (a utility: the cab and the tray)
     const cars = new IChunks(carGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 384), utes = new IChunks(utesGeo, new THREE.MeshLambertMaterial({ vertexColors: true }), 384);
-    const CARC = [[0.95, 0.95, 0.95], [0.61, 0.61, 0.66], [0.66, 0.67, 0.7], [0.75, 0.1, 0.1], [0.26, 0.38, 0.68], [0.85, 0.85, 0.8], [0.61, 0.63, 0.66], [0.92, 0.92, 0.92], [0.36, 0.66, 0.49]];
+    const CARC = [[0.95, 0.95, 0.95], [0.12, 0.12, 0.13], [0.66, 0.67, 0.7], [0.75, 0.1, 0.1], [0.16, 0.26, 0.5], [0.85, 0.85, 0.8], [0.35, 0.36, 0.38], [0.92, 0.92, 0.92], [0.22, 0.4, 0.3]];
     let nCars = 0;
     const park = (x, y, z, rot) => { (R() < 0.22 ? utes : cars).add(x, y, z, rot, 1, 1, CARC[Math.floor(R() * CARC.length)]); nCars++; };
     for (const [x, y, z, rot] of kerbCars) { const q = near(x, z, 20); if (q.i < 0 || q.dd > barO(q.i, q.lat > 0 ? 1 : -1) - WA[q.i] + 4) park(x, y, z, rot); }

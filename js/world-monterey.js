@@ -615,7 +615,7 @@
     const tentGeo = (() => { const g = new GB(); shd(g, 2.9, 2.5); gable(g, 0, 0, 0, 2.6, 2.2, 1.4, 0, [1, 1, 1], [0.9, 0.9, 0.9]); return g.geometry(); })();
     const vMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const cars = new IChunks(carGeo, vMat, 768), rvs = new IChunks(rvGeo, vMat, 768), trls = new IChunks(trlGeo, vMat, 768), tents = new IChunks(tentGeo, vMat, 768);
-    const CARC = [[0.95, 0.95, 0.94], [0.57, 0.61, 0.66], [0.6, 0.62, 0.66], [0.74, 0.17, 0.17], [0.24, 0.36, 0.66], [0.85, 0.85, 0.82], [0.61, 0.63, 0.66], [0.31, 0.66, 0.52], [0.78, 0.68, 0.5], [0.33, 0.46, 0.66]];
+    const CARC = [[0.95, 0.95, 0.94], [0.12, 0.13, 0.14], [0.6, 0.62, 0.66], [0.72, 0.12, 0.12], [0.2, 0.3, 0.55], [0.85, 0.85, 0.82], [0.35, 0.36, 0.38], [0.15, 0.32, 0.25], [0.78, 0.68, 0.5], [0.3, 0.42, 0.6]];
     let nCars = 0, nCamp = 0;
     const lotFill = (Pp, f, put) => {   // rows across the lot's longest side, 6 m apart, a slot every 2.8 m
       const n = Pp.length / 2; let best = 0, bk = 0; for (let k = 0; k < n; k++) { const j = (k + 1) % n, l = Math.hypot(Pp[j * 2] - Pp[k * 2], Pp[j * 2 + 1] - Pp[k * 2 + 1]); if (l > best) { best = l; bk = k; } }
