@@ -50,7 +50,7 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
-  function buildLivorno(scene, tex, opts) {
+  function* buildLivorno(scene, tex, opts) {
     const R = rng(1922), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LV_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
@@ -58,6 +58,7 @@
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const dS = (s) => ((s - sStart) % L + L) % L, sAt = (d) => ((sStart + d) % L + L) % L;
     nrPrep();
+    yield;
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
@@ -155,6 +156,7 @@
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
       addM(gr, aMat); addM(gl, lMat);
     }
+    yield;
     {   // the chequered line on the bridge over the Rio Ardenza
       const gq = new GB(true), i = T.startIdx, w = T.wAt(i), uM = Math.round(w * 2 / 0.8) / 16, HYp = (p) => T.hy[p[3]];
       const a = atSf(sStart - 0.8, -w), b = atSf(sStart - 0.8, w), c = atSf(sStart + 0.8, w), d = atSf(sStart + 0.8, -w);
@@ -196,6 +198,7 @@
           const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = r; acc += 2; } }
       addM(gf, fMat);
     }
+    yield;
 
     /* ---- the verges between the asphalt, the walls and the terrain (lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
@@ -253,6 +256,7 @@
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
       }
     }
+    yield;
     // the sanctuary on the hill above Montenero (445 m from the road: one simple building for the view, no details)
     for (const m of marks) if (m.kind === 'sanctuary' && m.pts.length > 2) {
       let cx = 0, cz = 0; for (const [x, z] of m.pts) { cx += x; cz += z; } cx /= m.pts.length; cz /= m.pts.length;
@@ -326,6 +330,7 @@
           nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
       }
     }
+    yield;
 
     /* ---- the trees, within 60 m of the road only: umbrella and maritime pines, holm oaks and cypresses in the woods (pines by the sea, more oaks up
        on the hills), the macchia's bushes on the scrub, garden trees between the houses, umbrella pines in the park by the seafront terrace,
@@ -383,6 +388,7 @@
       }
     }
     for (const t of TK) t.addTo(root, true);
+    yield;
 
     /* ---- the stone walls and hedges of OSM by the road (within 30 m): a low wall or a hedge along each line ---- */
     for (const [k, fl] of LD.walls) {
@@ -423,6 +429,7 @@
         if (band && band.attributes.shore.array.some(v => v <= -1.99)) addShore(root, band, sea.material, WO);   // (only a band with a shore in it: reaching 2 m in under the land; no ring of foam round a speck of rock)
       }
     }
+    yield;
 
     /* ---- the far land beyond the corridor (200 m cells, ±12 km): the hills and the town, a little lower so its edge hides under the near tiles ---- */
     {
@@ -442,7 +449,7 @@
     let nTiles = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      for (let k = 0; k < tiles.length; k += 3) { if (k && k % (3 * Math.ceil(tiles.length / 9)) === 0) yield; const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vg = [0.94, 0.9, 0.74], dirt = [0.98, 0.86, 0.7];
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
@@ -463,6 +470,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
+    yield;
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'livorno', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => { const sd = seaD(x, z); return sd > -2 || (sd > -16 && nrDem(x, z) < 2.0) || (BRC.length > 0 && deckH(x, z) != null); } });   // (the roadside ground for the chase camera: js/world-chase-bt18.js)
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, fans: nFans, rocks: out.rocks };   // (read by the tests)
     return out;

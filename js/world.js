@@ -1449,7 +1449,7 @@ const World = (function () {
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
-    if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); const o = EXT[THEME](scene, tex, opts, extAPI()); if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
+    if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); let o = EXT[THEME](scene, tex, opts, extAPI()); if (isGen(o)) o = yield* o; if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
     const R = rng(4242);
     hillN = valueNoise2(77, 60);
     mtnN = valueNoise2(83, 130); mtnN2 = valueNoise2(91, 55); mtnPeak = valueNoise2(97, 220);
@@ -3625,6 +3625,10 @@ const World = (function () {
   // (js/znamenitost.js: a landmark loaded meanwhile goes in last, as with one whole build)
   let PEND = null, WAIT = null;
   function drain(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
+  // a builder of World.ext may be a generator too (pauses between its heavy pieces, as buildG's): isGen tells its result; extThen(r, f): f on the world it builds,
+  // a generator again when it is one (a wrapper of such a builder: js/world-realizem1.js); drain: its world at once (a builder that builds with another's)
+  function isGen(r) { return !!r && typeof r.next === 'function' && typeof r[Symbol.iterator] === 'function' && !r.isObject3D; }
+  function extThen(r, f) { return isGen(r) ? (function* () { return f(yield* r); })() : f(r); }
   function afterBuild(fn) { if (PEND) (WAIT = WAIT || []).push(fn); else fn(); }
   function flush() { const w = WAIT; WAIT = null; if (w) Promise.resolve().then(() => { for (const f of w) f(); }); }
   function build(scene, track, tex, opts) {
@@ -5249,6 +5253,7 @@ const World = (function () {
      bindings at each build (SYNC, before the builders run); each such file adds what this file uses of it (API.<name>) ---- */
   const SYNC = [];
   const API = {
+    isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable,
     gravelSeams, hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
