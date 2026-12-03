@@ -12,6 +12,6 @@ Odločitev Mateja na #1162 (3. 12. 2026): en nov avto na sejo do 50 avtov. Seja 
 | `expect` | t100 3,05–3,45, vmax 189–203, latG 2,25–2,35, d100 25,0–26 |
 | Cena | 110.000 kovančkov |
 | Proračun | zunanji 1284 trikotnikov, notranji 402; igralec 13 klicev / 14,6 tisoč oglišč, tekmec 9 / 9,1 tisoč; `nring` ×99: 423 klicev, 742 tisoč oglišč |
-| Videz | zaprt nos s svetlobnim pasom LED, vitki žarometi, odprt keson (obloga, dva zaboja), rdeč pas na zadnjih vratih, ledeno moder prag, temni blatniki, strešni nosilci |
+| Videz | zaprt nos s svetlobnim pasom LED, vitki žarometi, odprt keson (obloga, dva zaboja), rdeč pas na zadnjih vratih, ledeno moder pas nad grafitnim pragom, grafitni blatniki, odbijača in ogledala (nič črnega), strešni nosilci |
 
-Fizika vožnje se ne spreminja: samo nastavitve v obstoječem okviru (`phys`, `arc`). Barve za izbiro (`docs/slike/mroz/`): ledeno modra 0x7fb8d8 (privzeta), bela 0xeef2f4, oranžna 0xe0892c.
+Fizika vožnje se ne spreminja: samo nastavitve v obstoječem okviru (`phys`, `arc`). Barve za izbiro (`docs/slike/mroz/`): ledeno modra 0x7fb8d8 (izbrana, odločitev 3. 12.; tudi pas nad pragom), bela 0xeef2f4, oranžna 0xe0892c. V garaži je privzeta najbližja barva palete, srednje modra (16 barv nima ledeno modre).
