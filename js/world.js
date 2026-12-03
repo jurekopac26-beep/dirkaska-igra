@@ -144,6 +144,7 @@ const World = (function () {
   // after the build (finish), made under World's own numbers: each queued chunk its own geometry over its shape's coarse copy (its own
   // bounding sphere, the chunk's), on the mesh as userData.farG; FAR.n / FAR.v: how many chunks and vertices saved per instance set (stats)
   function farShapes() {
+    if (T.def.id === 'tianmen') { FARQ = []; return; }   // (Tianmen's wood as it is: its own work, #1323/#1271)
     for (const im of FARQ) {
       const fg = farGeo(im.userData.farBase); if (!fg) continue;
       const g = new THREE.BufferGeometry(); for (const a in fg.attributes) g.setAttribute(a, fg.attributes[a]); g.setIndex(fg.index); g.boundingSphere = im.geometry.boundingSphere;
