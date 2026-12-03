@@ -1006,12 +1006,12 @@
   }
  },
  "lombok": {
-  "meshes": 1267,
-  "verts": 1140767,
+  "meshes": 957,
+  "verts": 1131467,
   "instances": 38637,
   "props": 51,
   "crowd": 19,
-  "world": "db2fd3e8",
+  "world": "6b357fbf",
   "propsHash": "b21d4ce1",
   "floor": "1feaa0d3/8596",
   "groups": {
@@ -1019,7 +1019,7 @@
    "-:MeshBasicMaterial": "36ac0d23",
    "lombok service roads:MeshLambertMaterial": "a91d8",
    "lombok dirt tracks:MeshLambertMaterial": "84b255eb",
-   "lombok tussocks:MeshLambertMaterial": "25f76337",
+   "lombok tussocks:MeshLambertMaterial": "f5dcf150",
    "lombok sea:MeshPhongMaterial": "9d3f4fbd",
    "-:MeshPhongMaterial": "336642e",
    "rsFar:MeshBasicMaterial": "dc6c7bd3",
