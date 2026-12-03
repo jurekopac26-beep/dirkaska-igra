@@ -24,6 +24,8 @@ const Core = loadCore();
 const win = { Core, console, location: { search: '' }, document: { createElement: () => ({}), head: { appendChild() {} } } };
 const ctx = vm.createContext(win); win.window = win;
 vm.runInContext(read('js/vendor/three.r128.min.js'), ctx, { filename: 'three.r128.min.js' });
+// as on the page: the car files define the global VEHICLE_DEFS (a car's look), which the detailed models read for ctx.car from Core.MODELS
+for (const f of [...read('index.html').matchAll(/<script\b[^>]*\bsrc="(js\/cars\/[^"?#]+)/g)].map(m => m[1])) vm.runInContext(read(f), ctx, { filename: f });
 vm.runInContext(read('js/garaza-detajl/osnova.js'), ctx, { filename: 'osnova.js' });
 vm.runInContext(read('js/garaza-detajl/seznam.js'), ctx, { filename: 'seznam.js' });
 const THREE = win.THREE, SEZNAM = win.GarazaSeznam, OS = win.GarazaOsnova;
