@@ -387,7 +387,7 @@
     // ---- kromirana dimnika: objemke, lopute na vrhu, rešetki toplotnih ščitov ----
     for (const sd of [-1, 1]) { const S = sd < 0 ? 'levo' : 'desno';
       O.nastavi({ mat: 'kovina', cona: S, del: 'izpuh', col: [0.74, 0.75, 0.78] }); for (const y of [1.4, 2.95, 3.1]) O.obroc([-0.56, y, sd * 0.98], [0, 1, 0], 0.08, 0.012, 14);
-      O.kv(-0.56, 3.29, sd * 0.98, 0.16, 0.012, 0.15, [0, 0, 0.35]); O.valj([-0.64, 3.27, sd * 0.98 - 0.05], [-0.64, 3.27, sd * 0.98 + 0.05], 0.01, 0.01, 6);
+      O.kv(-0.56, 3.255, sd * 0.98, 0.16, 0.012, 0.15, [0, 0, 0.12]); O.valj([-0.64, 3.25, sd * 0.98 - 0.05], [-0.64, 3.25, sd * 0.98 + 0.05], 0.01, 0.01, 6);
       if (st >= 2) { O.nastavi({ col: [0.55, 0.56, 0.6] }); for (let k = 0; k < 8; k++) O.obroc([-0.56, 2.0 + k * 0.11, sd * 0.98], [0, 1, 0], 0.102, 0.005, 12); } }
     // ---- svetlobna letev zadaj: lečne luči, odsevniki; zadnji odbijač: vijaki, vlečna kljuka ----
     for (const sd of [-1, 1]) { const S = sd < 0 ? 'levo' : 'desno';

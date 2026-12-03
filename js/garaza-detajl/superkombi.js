@@ -361,13 +361,13 @@
     resetka(O, 2.33, 0.29, 0, 0.9, 0.2, { n: 7 });
     if (st >= 2) { O.nastavi({ mat: 'mat', cona: 'spredaj', del: 'odbijac-spredaj', col: [0.3, 0.3, 0.32] }); for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) O.kv(2.33, 0.22 + k * 0.035, sd * 0.64, 0.01, 0.006, 0.16); }
     { O.nastavi({ mat: 'kovina', cona: 'spredaj', del: 'odbijac-spredaj', col: KOV }); for (const sd of [-1, 1]) O.trak([V(2.3, 0.05, sd * 0.6), V(2.22, 0.3, sd * 0.55)], 0.006);
-      O.nastavi({ mat: 'mat', col: RDE }); O.obroc([2.4, 0.12, 0.3], 'y', 0.04, 0.008, 10); }
+      O.nastavi({ mat: 'mat', col: RDE }); O.obroc([2.4, 0.12, 0.3], [0, 1, 0], 0.04, 0.008, 10); }
     // ---- zadaj: luči na vogalnih stebrih z lečami, odsevnik, difuzor z rebri, izpuha, vlečna zanka ----
     for (const sd of [-1, 1]) { const S = sd < 0 ? 'levo' : 'desno';
       O.nastavi({ mat: 'steklo', cona: 'zadaj', del: 'luc-zadaj-' + S, col: [1, 0.45, 0.4] }); for (const y of [0.68, 0.84, 0.96]) O.valj([-2.343, y, sd * 0.77], [-2.35, y, sd * 0.77], 0.035, 0.03, 10);
       O.nastavi({ mat: 'mat', cona: 'zadaj', del: 'odbijac-zadaj', col: [0.86, 0.12, 0.1] }); O.kv(-2.36, 0.36, sd * 0.6, 0.004, 0.035, 0.12); }
     { O.nastavi({ mat: 'mat', cona: 'zadaj', del: 'odbijac-zadaj', col: [0.3, 0.3, 0.32] }); for (const z of [-0.5, -0.25, 0.25, 0.5]) O.kv(-2.25, 0.1, z, 0.36, 0.12, 0.01);
-      O.nastavi({ col: RDE }); O.obroc([-2.4, 0.18, -0.4], 'y', 0.04, 0.008, 10); }
+      O.nastavi({ col: RDE }); O.obroc([-2.4, 0.18, -0.4], [0, 1, 0], 0.04, 0.008, 10); }
     for (const sd of [-1, 1]) izpuh(O, -2.37, 0.32, sd * 0.22, 0.05, { col: [0.7, 0.62, 0.5] });
     // ---- V10 za sedeži: zbiralnik, sesalni trobljici, vžigalne tuljave, ročica menjalnika, hladilnika z ventilatorjem ----
     if (st >= 2) {
