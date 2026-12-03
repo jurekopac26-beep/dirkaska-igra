@@ -10,7 +10,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.build || typeof THREE === 'undefined') return;
   const CELL = 600, MIN = 2;   // the side of a cell (m; measured 400/600/1000: docs/telefon-manj-klicev.md); meshes in a cell at least
-  const S = { off: false, last: null, js: [], undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
+  const S = { off: false, last: null, js: [], cfg: { cell: CELL, maxV: Infinity, maxR: Infinity, min: null }, undo() { for (const J of S.js) split(J); S.js = []; } };   // (undo: every cell back as it was, for a check of the picture)
   const _v = new THREE.Vector3(), _n = new THREE.Matrix3(), _c = new THREE.Vector3();
 
   // the attributes' layout of a geometry (a joined group must agree on it), or null when it is not a plain one
@@ -36,8 +36,9 @@
     if (t.onBeforeCompile && t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile && !m.matrix.equals(ID)) return null;   // (a shader that reads the points in the mesh's own space: only a mesh that does not move them)
     const s = sig(m.geometry); if (!s) return null;
     if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    if (m.geometry.boundingSphere.radius * m.matrix.getMaxScaleOnAxis() > S.cfg.maxR) return null;
     _c.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrix);
-    const cell = Math.floor(_c.x / CELL) + ',' + Math.floor(_c.z / CELL);
+    const C = S.cfg.cell, cell = Math.floor(_c.x / C) + ',' + Math.floor(_c.z / C);
     return [t.uuid, s, m.castShadow ? 1 : 0, m.receiveShadow ? 1 : 0, m.renderOrder, m.frustumCulled ? 1 : 0, m.layers.mask, m.name, cell].join('|');
   }
   const ID = new THREE.Matrix4();
@@ -108,17 +109,28 @@
       let L = P.get(k); if (!L) P.set(k, L = []); L.push(m);
     });
     let groups = 0, from = 0, cut = 0;
-    for (const [p, P] of parents) for (const ms of P.values()) {
+    const pieces = [];
+    for (const [p, P] of parents) for (const ms0 of P.values()) {
+      if (ms0.length < MIN) continue;
+      let cur = [], nv = 0;
+      for (const m of order(ms0, track)) {
+        const c = m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count;
+        if (cur.length && nv + c > S.cfg.maxV) { pieces.push([p, cur]); cur = []; nv = 0; }
+        cur.push(m); nv += c;
+      }
+      if (cur.length) pieces.push([p, cur]);
+    }
+    for (const [p, ms] of pieces) {
       if (ms.length < MIN) continue;
-      const zs = order(ms, track), g = join(zs), m0 = ms[0], M = new THREE.Mesh(g, m0.material);
+      const zs = ms, g = join(zs), m0 = ms[0], M = new THREE.Mesh(g, m0.material);
       M.castShadow = m0.castShadow; M.receiveShadow = m0.receiveShadow; M.renderOrder = m0.renderOrder; M.frustumCulled = m0.frustumCulled;
       M.layers.mask = m0.layers.mask; M.name = m0.name; M.matrixAutoUpdate = false; M.updateMatrix();
       const J = { mesh: M, ms, done: false };
-      const at = p.children.indexOf(m0); for (const m of ms) p.remove(m);
+      let at = Infinity; for (const m of ms) at = Math.min(at, p.children.indexOf(m)); for (const m of ms) p.remove(m);
       p.children.splice(Math.min(at, p.children.length), 0, M); M.parent = p;
       for (const m of ms) trap(m, J);
       S.js.push(J);
-      if (World.perfMesta && World.perfMesta.markOne && World.perfMesta.markOne(M, scene)) cut++;
+      if (World.perfMesta && World.perfMesta.markOne && World.perfMesta.markOne(M, scene, S.cfg.min)) cut++;
       groups++; from += ms.length;
     }
     return { groups, from, cut };

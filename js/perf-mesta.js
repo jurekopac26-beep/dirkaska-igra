@@ -13,7 +13,7 @@
     MeshPhysicalMaterial: 'physical', MeshToonMaterial: 'toon', MeshMatcapMaterial: 'matcap', MeshNormalMaterial: 'normal',
     MeshDepthMaterial: 'depth', MeshDistanceMaterial: 'distanceRGBA' };
   const MIN = 6000, PAD = 0.5, BLK = 16;   // the indices a mesh needs at least; m around each run's box; runs in a block
-  const OBJ = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
+  const LOW = new WeakMap(), OBJ = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
   const PM = { BY, mark, markOne: null, last: null, off: false, n: { draws: 0, cut: 0, skip: 0 } };
 
   // the stock vertex shaders' placing of points, read at load (a global chunk changed later makes a compiled one differ: drawn whole)
@@ -39,7 +39,7 @@
     if (!g || !g.isBufferGeometry || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return false;
     const p = g.attributes.position;
     if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || p.normalized) return false;
-    return (g.index ? g.index.count : p.count) >= MIN;
+    return (g.index ? g.index.count : p.count) >= (LOW.has(g) ? LOW.get(g) : MIN);
   }
   // a mesh drawn as three.js draws a plain one: one stock material, no skin, morphs or displacement, culled by the view
   function fit(m) {
@@ -66,7 +66,8 @@
     }
   }
   // one mesh marked on any track (js/telefon-spoj.js: the joined meshes, their parts laid out near to near); true if it fits
-  function markOne(m, scene) { if (!fit(m)) return false; OBJ.add(m); hook(scene); return true; }
+  // (min: the indices it needs at least, lower than MIN for a joined mesh, whose parts are laid out along the road)
+  function markOne(m, scene, min) { if (min != null && m.geometry) LOW.set(m.geometry, min); if (!fit(m)) return false; OBJ.add(m); hook(scene); return true; }
 
   // does this compiled program place points as the stock shader of the material's kind does? (once per program)
   function ok(gl, p, mat) {
