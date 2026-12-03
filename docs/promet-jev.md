@@ -43,3 +43,4 @@ vozila), ACEA (EU, segmenti), European Alternative Fuels Observatory (Italija 20
 | # | id | IME | vrsta | dolžina | barva | vir |
 |---|---|---|---|---|---|---|
 | 1 | gekon | GEKON | mestni hatchback B, 5 vrat (zaobljena streha, pas oken se dviga, pokončne zadnje luči) | 4.05 m | bela, srebrna, rdeča, svetlo modra | vrsta 1 zgoraj (UNRAE, ANFAC, ACAP) |
+| 2 | muflon | MUFLON | majhen SUV B, 5 vrat (zadaj padajoča streha, razdeljeni žarometi, vodoravne luči s trakom) | 4.2 m | bela, srebrna, svetlo modra, rdeča | vrsta 2 zgoraj (ANFAC, UNRAE, ACAP) |
