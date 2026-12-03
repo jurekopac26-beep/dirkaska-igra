@@ -26,11 +26,11 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 | 5 | jak | JAK | lahki tovornjak s kabino nad motorjem (1 t), KR najbolj prodajano gospodarsko, CN | 5,1 m × 1,74 × 1,97 | bela, svetlo modra, svetlo siva, modra | [5], [6] |
 | 6 | mandarinka | MANDARINKA | kei kombilimuzina z nižjo streho, JP | 3,4 m × 1,48 × 1,5 | bela, svetlo rumena, metina, sivka | [1], [2] |
 | 7 | goral | GORAL | kompaktna kombilimuzina (hibrid), JP | 3,95 m × 1,7 × 1,45 | bela, srebrna, svetlo modra, staro rožnata | [2] |
-| 8 | | | srednja limuzina, KR, CN | 4,9–5,0 m | | [4], [5] |
-| 9 | | | srednji SUV s tremi vrstami sedežev, KR, CN | 4,8 m | | [4], [5] |
-| 10 | | | majhen crossover, JP, CN | 4,2 m | | [2], [4] |
-| 11 | | | kei tovornjak z odprtim kesonom, JP | 3,4 m | | [1] |
-| 12 | | | mikro električni avto s 3 vrati, CN | 2,9 m | | [3], [4] |
+| 8 | mocerad | MOČERAD | srednja limuzina (4 vrata), KR, CN | 4,95 m × 1,86 × 1,45 | bela, srebrna, svetlo siva, sivomodra, bež | [4], [5] |
+| 9 | kiang | KIANG | srednji SUV s tremi vrstami sedežev, KR, CN | 4,8 m × 1,9 × 1,72 | bela, srebrna, bež, sivomodra, olivno siva | [4], [5] |
+| 10 | luskavec | LUSKAVEC | majhen crossover, JP, CN | 4,2 m × 1,8 × 1,6 | bela, peščena, svetlo modra, opečnato rožnata, svetlo siva | [2], [4] |
+| 11 | tanuki | TANUKI | kei tovornjak z odprtim kesonom, JP | 3,4 m × 1,475 × 1,8 | bela, srebrna, svetlo modra, kremna | [1] |
+| 12 | zvizgac | ŽVIŽGAČ | mikro električni avto s 3 vrati, CN | 2,92 m × 1,49 × 1,6 | bela, marelična, mentolna, rožnata, svetlo modra | [3], [4] |
 
 Ime ŽERJAV je zasedeno (tovornjak v garaži, PR #1173), zato je limuzina FAZAN (zlati fazan, Kitajska; `ord` 143, predloga TAKIN,
 znižana). Ime PANDA je tudi ime modela avtomobila: vozilo 4 čaka odločitev o imenu.
@@ -38,6 +38,11 @@ znižana). Ime PANDA je tudi ime modela avtomobila: vozilo 4 čaka odločitev o 
 Vozila 5–7 (`ord` 144–146): JAK (Tibet, Himalaja), predloga NOSAN, keson na okvirju nad zadnjimi kolesi (brez zadnjega loka);
 MANDARINKA (mandarinka, raca Vzhodne Azije), predloga MAKAK z nižjo streho; GORAL (gorska kozja antilopa Vzhodne Azije), predloga ALPAKA.
 Vsako do 1400 trikotnikov zunaj in znotraj (Normalni); preizkus `PROMET_VAZ_ID=<id> node tests/promet-vaz.test.mjs`.
+
+Vozila 8–12 (`ord` 147–151): MOČERAD (veliki kitajski močerad), predloga KARIBU, široka maska in svetlobni pas zadaj; KIANG (divji
+osel Tibeta), predloga WAPITI, visoka pokončna maska; LUSKAVEC (kitajski luskavec), predloga OPOSUM; TANUKI (rakunasti pes, Japonska),
+predloga NOSAN prek lupine JAKA, krajša in ožja (keson nad zadnjimi kolesi, kvadratni žarometi, reža namesto maske); ŽVIŽGAČ
+(azijski divji pes), predloga LENIVEC, krajša in višja, zaprt nos, brez izpuha. Vsako do 1400 trikotnikov zunaj in znotraj (Normalni).
 
 Viri (dostop 3. 12. 2026):
 [1] trade.gov, Japan – Automotive (2024: 4,42 mio. novih vozil, kei 1,56 mio.); inovev.com, analiza 10. 5. 2025 (kei 38 %).
