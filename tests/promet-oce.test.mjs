@@ -12,7 +12,9 @@ const shots = process.env.PROMET_SLIKE || '';
 const png = (f, d) => fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64'));
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
+  await startTrack(page, 'koror', 'traffic');   // (the region's vehicles: in index.html's <template>, loaded before a race on its track)
   const ids = await page.evaluate(() => Core.PROMET.filter(M => M.traffic === 'oce').map(M => M.id));
+  await page.evaluate(() => window.__game.onAction('to-title'));
   T.check('the region has its vehicles', ids.length > 0, ids.join(' '));
   // the kits: each one's model put among the cars (on this page only), its kit built: ok, within its budget
   await page.evaluate(async () => { const g = window.__game; g.onAction('to-car'); await new Promise(r => setTimeout(r, 400)); });
