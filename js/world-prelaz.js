@@ -625,7 +625,7 @@
       const G = P.G, grp = new THREE.Group(), TB = new Map(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = plTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
-        if (plB) { const kk = (tj >> 1) * 65536 + (ti >> 1); let Lt = TB.get(kk); if (!Lt) TB.set(kk, Lt = []); Lt.push([ti, tj, on]); continue; }   // (O-3-16: 2×2 tiles to a mesh)
+        if (false && plB) { const kk = (tj >> 1) * 65536 + (ti >> 1); let Lt = TB.get(kk); if (!Lt) TB.set(kk, Lt = []); Lt.push([ti, tj, on]); continue; }   // (O-3-16: 2×2 tiles to a mesh)
         const m = new THREE.Mesh(plTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
       for (const Lt of TB.values()) { plQuiet(() => { const m = new THREE.Mesh(plGeoCat(Lt.map(t => plTileGeo(t[0], t[1], t[2]))), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); }); plPad(2 * Lt.length); }
@@ -1392,7 +1392,7 @@
     /* ---- the view beyond the corridor (def.farDem: the ridges of the cirque, the valley below; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(L.far.wet || L.far.hz ? Object.assign((A, sl, q) => plFarCol(A, sl, q), { wet: L.far.wet, hz: L.far.hz }) : plFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    if (plB) plChunksTo(scen, sceneryGroup, matV, true, true); else scen.addTo(sceneryGroup, matV, true, true);   // (O-3-16: 2×2 cells to a mesh)
+    if (false && plB) plChunksTo(scen, sceneryGroup, matV, true, true); else scen.addTo(sceneryGroup, matV, true, true);   // (O-3-16: 2×2 cells to a mesh)
     if (FAR && def.farDem.ice) plFarIce(FAR);   // (the glaciers on the horizon)
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: plAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: plAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
