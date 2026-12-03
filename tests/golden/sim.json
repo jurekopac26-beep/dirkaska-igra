@@ -7546,25 +7546,25 @@
   }
  },
  "bvumba/race/cs": {
-  "digest": "3061119d72507334446c4afd",
-  "lead": 1793.1,
+  "digest": "8949313e2f02caaf4df7b669",
+  "lead": 1807.7,
   "car0": [
-   1610.54,
-   231.78
+   1639.03,
+   238.27
   ],
   "cover": {
-   "dmg": 0.08,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "bvumba/demo/cs": {
-  "digest": "90ca1089326897efc115a14b",
-  "lead": 1983,
+  "digest": "9736864de4fb948b4194d7ce",
+  "lead": 1988.3,
   "car0": [
-   1661.52,
-   466.09
+   1660.98,
+   471.39
   ],
   "cover": {
    "dmg": 0,
@@ -7574,11 +7574,11 @@
   }
  },
  "bvumba/upg/cs": {
-  "digest": "49ff82141a7aafc6b63aa624",
-  "lead": 1960.2,
+  "digest": "96df4e069fbefba0af8cb44a",
+  "lead": 1967,
   "car0": [
-   1669.8,
-   388.9
+   1668.66,
+   399.79
   ],
   "cover": {
    "dmg": 0,
@@ -7588,53 +7588,53 @@
   }
  },
  "bvumba/crash/cs": {
-  "digest": "5ab9c8c72409fd58e25261b9",
-  "lead": 1774.6,
+  "digest": "c0e1da57c3cb5b4bdfdc68e0",
+  "lead": 1778.7,
   "car0": [
-   1548.05,
-   234.59
+   1542.8,
+   231.76
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 4,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "bvumba/formula/cs": {
-  "digest": "749ad19a798fbba80419549d",
-  "lead": 2009.4,
-  "car0": [
-   1674.2,
-   369.31
-  ],
-  "cover": {
-   "dmg": 0.75,
+   "dmg": 0.83,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
- "bvumba/lm/cs": {
-  "digest": "9a986080b677e68b01821b0f",
-  "lead": 1988.7,
+ "bvumba/formula/cs": {
+  "digest": "b9e0707b7ae72584092335b2",
+  "lead": 2015,
   "car0": [
-   1594.54,
-   234.2
+   1674.41,
+   362.47
   ],
   "cover": {
-   "dmg": 0.51,
+   "dmg": 0.68,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "bvumba/lm/cs": {
+  "digest": "1cf739ae435a8e3bd86e5eb1",
+  "lead": 1992.6,
+  "car0": [
+   1644.17,
+   238.95
+  ],
+  "cover": {
+   "dmg": 0.55,
    "loose": 1,
    "rescues": 1,
    "repairs": 0
   }
  },
  "bvumba/car/cs": {
-  "digest": "e5452f496d37eeb50f3876ab",
-  "lead": 1775.6,
+  "digest": "abacf5b01583cef5973a67a2",
+  "lead": 1779.5,
   "car0": [
-   1565.53,
-   232.72
+   1573.8,
+   233.04
   ],
   "cover": {
    "dmg": 0.85,

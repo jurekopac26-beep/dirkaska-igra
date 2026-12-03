@@ -613,10 +613,10 @@
   "jsMs": 1
  },
  "bvumba": {
-  "calls": 101,
-  "maxCalls": 110,
-  "kverts": 445,
-  "maxKverts": 513,
-  "jsMs": 0.77
+  "calls": 108,
+  "maxCalls": 122,
+  "kverts": 544,
+  "maxKverts": 847,
+  "jsMs": 0.83
  }
 }
