@@ -16,3 +16,5 @@ Odprti PR-ji z datotekami teh prog (ugotovitve samo zapisane, brez popravkov v n
 | vse | Predmeti na cesti: 0 od 555 premičnih predmetov na asfaltu (+0,3 m). Boks (rbring, riohondo, sakhir, sepang, silkeborg, suho in mokro): vsi zapeljejo noter in ven, nihče ne obtiči. Sovoznik in table ovinkov (`sovoznik`, `hudsigns`), golden, races, serpentine, shards, lestvica: zeleno. | — | — | — |
 
 Popravkov ni: ni jasne napake zunaj fizike vožnje in trkov. Preverjeno 1. 12. 2026 (svež `main`): avtopilot igralca in AI, 3 in 12 tekmecev, suho in mokro, cele dirke.
+
+3. 12. 2026: spojen svež `main` (7642d2a); datoteke teh desetih prog so od pregleda nespremenjene, ugotovitve veljajo. `test:related` 1/1.
