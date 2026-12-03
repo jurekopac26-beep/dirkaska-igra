@@ -3,6 +3,7 @@
 window.GarazaSeznam = [
   'gams',
   'gozdar',
+  'hrosc',
   'kolibri',
   'lev',
   'zmaj',
