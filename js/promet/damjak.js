@@ -98,7 +98,6 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      light behind a black divider, the C-pillar's edge, the A-pillar's foot in paint ----
         const XQ = -0.8;
         LD.band([[XQ, 0], [0.93, 0], [0.93, 0.05], [XQ, 0.05]], B, null, 0.009);
-        LD.band([[XQ, 0.92], [0.25, 0.92], [0.25, 0.975], [-0.4, 0.975], [XQ, 1]], B, null, 0.009);
         LD.band([[-0.11, 0], [0.01, 0], [0.01, 0.975], [-0.11, 0.975]], B, null, 0.009);
         LD.band([[-0.6, 0], [-0.565, 0], [-0.565, 0.975], [-0.6, 0.975]], B, null, 0.009);
         LD.band([[XQ, 0], [-0.77, 0], [-0.77, 1], [XQ, 1]], B, null, 0.009);
@@ -106,7 +105,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's edges rounded (a bead in paint to the cowl); the cowl's black scuttle ----
         for (const sd of [-1, 1]) {
           const path = [-0.95, 0.25, 0.93].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          K.sweep([[0.012, -0.022], [0.018, 0.016], [-0.016, 0.014]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[0.955, -0.76], [0.995, -0.8], [0.995, 0.8], [0.955, 0.76]], B, 0.006);
         // ---- the side: the crease along the shoulder, the dark rubbing strip between the arches, the shut lines, the fuel cap ----
@@ -205,7 +204,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.face([[0.54, 0.955, DZ - 0.2], [0.54, 0.955, DZ + 0.2], [0.7, 0.955, DZ + 0.2], [0.7, 0.955, DZ - 0.2]], PL, IN);
           for (const dz of [-0.12, 0, 0.12]) { const z = DZ + dz, r = dz ? 0.036 : 0.046, yc = 0.85;
             K.discX(0.538, yc, z, r + 0.007, 10, [0.6, 0.61, 0.64], -1, IN); K.discX(0.536, yc, z, r, 10, BLK, -1, IN);
-            for (let i = 0; i < 5; i++) { const a = Math.PI * (1.25 - i * 0.375), c = Math.cos(a), sn = Math.sin(a);
+            for (let i = 0; i < 3; i++) { const a = Math.PI * (1.25 - i * 0.75), c = Math.cos(a), sn = Math.sin(a);
               face([[0.5345, yc + sn * r * 0.72, z + c * r * 0.72 - sn * 0.003], [0.5345, yc + sn * r * 0.72, z + c * r * 0.72 + sn * 0.003], [0.5345, yc + sn * r * 0.95 + c * 0.003, z + c * r * 0.95], [0.5345, yc + sn * r * 0.95 - c * 0.003, z + c * r * 0.95]], WH, BK, IN); }
             face([[0.534, yc - 0.004, z - 0.003], [0.534, yc + 0.004, z + 0.003], [0.534, yc + r * 0.75, z + r * 0.4]], [0.95, 0.5, 0.1], BK, IN); }
           K.box(0.56, 0.665, 0, 0.06, 0.2, 0.28, 0, PL2, PL2, true, IN);
@@ -221,15 +220,14 @@ var PROMET_DEFS = PROMET_DEFS || [];
           // the steering wheel: a round rim, two spokes and a cross bar, the hub, the column
           { const C = [0.41, 1.015, DZ], ax = [0.6, -0.8], R = 0.19, rr = 0.016, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-            const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+            const rings = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.06, 0.06, 0.065], null, null, IN);
             for (const a of [Math.PI / 2, -Math.PI / 2]) K.bar(at(a, 0.045, 0), at(a, R - rr, 0), 0.012, PL2, inn());
-            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.055, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
+            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.055, PL, inn({ n: 6, capB: [0.25, 0.25, 0.27] }));
             K.cyl(at(0, 0, 0.02), [0.59, 0.875, DZ], 0.028, PL, inn({ n: 6 })); }
           // the front seats: beige cloth, brown bolsters, a headrest each; the belts across
           for (const sd of [-1, 1]) { const z = sd * 0.37, x0 = -0.15;
             K.box(x0, 0.42, z, 0.48, 0.12, 0.44, 0, SEAT2, SEAT, true, IN);
-            for (const s2 of [-1, 1]) K.box(x0 - 0.02, 0.495, z + s2 * 0.225, 0.46, 0.06, 0.05, 0, SEAT2, SEAT2, true, IN);
             K.plate([[x0 - 0.26, 0.56, z - 0.2], [x0 - 0.26, 0.56, z + 0.2], [x0 - 0.38, 1.12, z + 0.18], [x0 - 0.38, 1.12, z - 0.18]], 0.09, SEAT, IN);
             K.plate([[x0 - 0.37, 1.14, z - 0.11], [x0 - 0.37, 1.14, z + 0.11], [x0 - 0.39, 1.25, z + 0.1], [x0 - 0.39, 1.25, z - 0.1]], 0.07, SEAT2, IN);
             K.bar([x0 - 0.33, 1.1, z + sd * 0.18], [x0 + 0.08, 0.6, z - sd * 0.13], 0.012, [0.32, 0.32, 0.34], inn({ n: 3 })); }

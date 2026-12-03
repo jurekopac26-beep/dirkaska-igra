@@ -102,7 +102,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's beads (the drip rail's moulding, down the A-pillar to the cowl) and the cowl's scuttle ----
         for (const sd of [-1, 1]) {
           const path = [-1.28, 0.22, 1.02].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          K.sweep([[0.012, -0.022], [0.018, 0.016], [-0.016, 0.014]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[1.04, -0.73], [1.085, -0.77], [1.085, 0.77], [1.04, 0.73]], B, 0.006);
         // ---- the side: the shoulder's crease rising from the front fender to the tail (a line a shade under the paint), the shut lines,
@@ -153,7 +153,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the tail: wide horizontal lamps on the boot lid's rear face under its edge (parts of their own: the lit lens, its dark copy
         //      behind it, the reversing strip, the amber strip and the ribs leave together), a dark garnish between them, the plate under it ----
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR', z = sd * 0.57;
-          K.tailLamp(-2.352, 0.88, z, 0.33, 0.1, { host: tp, pts: [[-0.16, -0.04], [0.13, -0.05], [0.17, -0.01], [0.17, 0.05], [-0.16, 0.05]].map(([u, v]) => [sd * u, v]) });
+          K.tailLamp(-2.352, 0.88, z, 0.33, 0.1, { host: tp, pts: [[-0.16, -0.04], [0.13, -0.05], [0.17, 0.05], [-0.16, 0.05]].map(([u, v]) => [sd * u, v]) });
           K.rect(-2.349, 0.88, z, 0.31, 0.09, DRED, { dir: '-x', host: tp });
           K.rect(-2.356, 0.865, z - sd * 0.11, 0.08, 0.03, [0.85, 0.85, 0.86], { dir: '-x', host: tp });
           K.rect(-2.356, 0.865, z + sd * 0.1, 0.09, 0.025, AMB, { dir: '-x', host: tp });
@@ -211,15 +211,14 @@ var PROMET_DEFS = PROMET_DEFS || [];
           // the steering wheel: a round rim, three spokes, the hub, the column
           { const C = [0.51, 1.01, DZ], ax = [0.6, -0.8], R = 0.18, rr = 0.017, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-            const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+            const rings = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.045, 0), at(a, R - rr, 0), 0.011, PL2, inn());
-            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.05, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
+            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.05, PL, inn({ n: 6, capB: [0.25, 0.25, 0.27] }));
             K.cyl(at(0, 0, 0.02), [0.69, 0.87, DZ], 0.03, PL, inn({ n: 6 })); }
           // the front seats: grey-blue cloth, dark bolsters, a headrest each; the belts across
           for (const sd of [-1, 1]) { const z = sd * 0.36, x0 = 0.0;
             K.box(x0, 0.32, z, 0.48, 0.13, 0.44, 0, SEAT2, SEAT, true, IN);
-            for (const s2 of [-1, 1]) K.box(x0 - 0.02, 0.4, z + s2 * 0.225, 0.46, 0.1, 0.06, 0, SEAT2, SEAT2, true, IN);
             K.plate([[x0 - 0.26, 0.47, z - 0.2], [x0 - 0.26, 0.47, z + 0.2], [x0 - 0.39, 1.06, z + 0.18], [x0 - 0.39, 1.06, z - 0.18]], 0.09, SEAT, IN);
             for (const s2 of [-1, 1]) K.plate([[x0 - 0.23, 0.5, z + s2 * 0.22], [x0 - 0.31, 0.52, z + s2 * 0.22], [x0 - 0.41, 0.97, z + s2 * 0.21], [x0 - 0.33, 0.97, z + s2 * 0.21]], 0.06, SEAT2, IN);
             K.plate([[x0 - 0.38, 0.99, z - 0.12], [x0 - 0.38, 0.99, z + 0.12], [x0 - 0.4, 1.11, z + 0.11], [x0 - 0.4, 1.11, z - 0.11]], 0.07, SEAT2, IN);

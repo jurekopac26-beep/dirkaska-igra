@@ -95,7 +95,6 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      C-pillar between the rear door's glass and the quarter window), the A-pillar's foot in paint ----
         const XQ = -1.64;
         LD.band([[XQ, 0], [0.84, 0], [0.84, 0.05], [XQ, 0.05]], B, null, 0.009);
-        LD.band([[XQ, 0.92], [0.12, 0.92], [0.12, 0.975], [-0.6, 0.975], [XQ, 1]], B, null, 0.009);
         LD.band([[-0.36, 0], [-0.24, 0], [-0.24, 0.975], [-0.36, 0.975]], B, null, 0.009);
         LD.band([[-1.16, 0], [-1.06, 0], [-1.06, 0.975], [-1.16, 0.975]], B, null, 0.009);
         LD.band([[XQ, 0], [-1.58, 0], [-1.58, 1], [XQ, 1]], B, null, 0.009);
@@ -103,7 +102,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's edges rounded (a bead in paint down to the cowl); the cowl's black scuttle panel ----
         for (const sd of [-1, 1]) {
           const path = [-1.9, 0.12, 0.84].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          K.sweep([[0.012, -0.022], [0.018, 0.016], [-0.016, 0.014]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[0.86, -0.78], [0.905, -0.82], [0.905, 0.82], [0.86, 0.78]], B, 0.006);
         // ---- the side: the black cladding along the sills between the arches, the shut lines, the repeaters, the fuel cap ----
@@ -155,8 +154,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.part('spoiler', () => K.deli('krilo', () => {
           const X0 = -1.93, W = 0.735, f = 0.18, o = 0.07, k = 0.024, T = (x, z) => L.topY(Math.max(x, X0), z);
           const prof = (z, kk) => { const y = (x) => T(x, z);
-            return [[X0 + f, y(X0 + f) + 0.002], [X0 + f * 0.4, y(X0 + f * 0.4) + k * 0.35 * kk], [X0 - o + 0.012, y(X0) + k * 0.85 * kk], [X0 - o, y(X0) + k * kk],
-              [X0 - o - 0.003, y(X0) + k * kk - 0.016], [X0 - 0.02, y(X0) - 0.01]].map(([x, yy]) => [x, yy, z]); };
+            return [[X0 + f, y(X0 + f) + 0.002], [X0 - o + 0.012, y(X0) + k * 0.85 * kk], [X0 - o - 0.003, y(X0) + k * kk - 0.016], [X0 - 0.02, y(X0) - 0.01]].map(([x, yy]) => [x, yy, z]); };
           K.skin([-W, -W + 0.05, W - 0.05, W].map((z, i) => prof(z, [0.35, 1, 1, 0.35][i])), (kk, e) => e === 4 ? K.shade(P, 0.5) : e === 5 ? D : P, P, P);
           K.rect(X0 - o - 0.0035, T(X0, 0) + k - 0.009, 0, 0.3, 0.011, RED, { dir: '-x' });
         }), { noCrush: true, noDent: true, hinge: [[-1.75, 1.68, -0.5], [-1.75, 1.68, 0.5]] });
@@ -219,7 +217,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.face([[0.48, 1.04, DZ - 0.17], [0.48, 1.04, DZ + 0.17], [0.64, 1.04, DZ + 0.17], [0.64, 1.04, DZ - 0.17]], PL, IN);
           for (const dz of [-0.065, 0.065]) { const z = DZ + dz, r = 0.048, yc = 0.925;
             K.discX(0.478, yc, z, r + 0.008, 10, [0.6, 0.61, 0.64], -1, IN); K.discX(0.476, yc, z, r, 10, BLK, -1, IN);
-            for (let i = 0; i < 5; i++) { const a = Math.PI * (1.25 - i * 0.375), c = Math.cos(a), sn = Math.sin(a);
+            for (let i = 0; i < 3; i++) { const a = Math.PI * (1.25 - i * 0.75), c = Math.cos(a), sn = Math.sin(a);
               face([[0.4745, yc + sn * r * 0.72, z + c * r * 0.72 - sn * 0.003], [0.4745, yc + sn * r * 0.72, z + c * r * 0.72 + sn * 0.003], [0.4745, yc + sn * r * 0.95 + c * 0.003, z + c * r * 0.95], [0.4745, yc + sn * r * 0.95 - c * 0.003, z + c * r * 0.95]], WH, BK, IN); }
             face([[0.474, yc - 0.004, z - 0.003], [0.474, yc + 0.004, z + 0.003], [0.474, yc + 0.036, z + (dz < 0 ? 0.022 : -0.014)]], [0.85, 0.12, 0.08], BK, IN); }
           K.box(0.5, 0.735, 0, 0.06, 0.2, 0.28, 0, PL2, PL2, true, IN);
@@ -235,10 +233,10 @@ var PROMET_DEFS = PROMET_DEFS || [];
           // the steering wheel: a round rim, three spokes, the hub, the column
           { const C = [0.35, 1.085, DZ], ax = [0.6, -0.8], R = 0.18, rr = 0.017, e2 = [-ax[1], ax[0]];
             const at = (a, q, d) => [C[0] + Math.sin(a) * e2[0] * q + ax[0] * d, C[1] + Math.sin(a) * e2[1] * q + ax[1] * d, C[2] + Math.cos(a) * q];
-            const rings = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
+            const rings = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2; rings.push([[R - rr, -rr * 0.8], [R + rr, -rr * 0.8], [R, rr * 1.2]].map(([q, d]) => at(a, q, d))); }
             K.skin(rings, [0.05, 0.05, 0.055], null, null, IN);
             for (const a of [0, Math.PI, -Math.PI / 2]) K.bar(at(a, 0.04, 0), at(a, R - rr, 0), 0.011, PL2, inn());
-            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 8, capB: [0.25, 0.25, 0.27] }));
+            K.cyl(at(0, 0, -0.01), at(0, 0, 0.02), 0.045, PL, inn({ n: 6, capB: [0.25, 0.25, 0.27] }));
             K.cyl(at(0, 0, 0.02), [0.53, 0.945, DZ], 0.028, PL, inn({ n: 6 })); }
           // the front seats: grey cloth, black bolsters, a headrest each; the belts across
           for (const sd of [-1, 1]) { const z = sd * 0.37, x0 = -0.2;

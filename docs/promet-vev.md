@@ -27,10 +27,10 @@ prodaja novih). Opis samo po obliki; prave mere razreda, lastna oblika (brez zna
 | 6 | damjak | DAMJAK | velika limuzina starejše izvedbe (dizel) | 4,85 m | srebrna, siva, modrosiva, sivozelena, bela | [7] [9] |
 | 7 | lasica | LASICA | cenovna limuzina malega razreda (4 vrata) | 4,35 m | bela, srebrna, bež, modra, rdeča | [6] |
 | 8 | hrcek | HRČEK | mali crossover | 4,2 m | oranžna, bela, srebrna, rumena, modra | [1] [3] |
-| 9 | — | — | dostavni kombi z visoko streho | 5,4 m | — | [10] [3] |
-| 10 | — | — | mali dostavnik (osebna izvedba s 5 sedeži in zaprta) | 4,4 m | — | [10] [3] |
-| 11 | — | — | mestni mini avto s 5 vrati | 3,6 m | — | [5] [8] |
-| 12 | — | — | majhen škatlast terenec | 3,8 m | — | [6] [9] |
+| 9 | droplja | DROPLJA | dostavni kombi z visoko streho | 5,4 m | bela, srebrna, svetlo siva, svetlo modra | [10] [3] |
+| 10 | detel | DETEL | mali dostavnik (osebna izvedba s 5 sedeži in zaprta) | 4,4 m | bela, svetlo siva, rdeča, svetlo modra | [10] [3] |
+| 11 | suslik | SUSLIK | mestni mini avto s 5 vrati | 3,6 m | bela, rdeča, svetlo modra, rumena | [5] [8] |
+| 12 | tetrev | TETREV | majhen škatlast terenec | 3,8 m | bela, svetlo zelena, bež, svetlo modra | [6] [9] |
 
 Viri (dostop 3. 12. 2026):
 [1] Češka, prodaja novih 2025 (kompaktni karavan in mali crossover na vrhu): https://bestsellingcarsblog.com/2026/01/czechia-full-year-2025-skoda-octavia-and-kamiq-dominate-strong-market-7-4/ ·
