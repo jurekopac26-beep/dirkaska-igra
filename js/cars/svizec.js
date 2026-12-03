@@ -1,4 +1,4 @@
-/* Vehicle 'jazbec' — JAZBEC 02: a compact four-door rally saloon for gravel (the early 2000s). Signature features: 1) rounded-rectangle
+/* Vehicle 'svizec' — SVIZEC 02: a compact four-door rally saloon for gravel (the early 2000s). Signature features: 1) rounded-rectangle
    head lamps, each with two equal round lenses and a narrow orange indicator under it, 2) a bonnet scoop split by an upright rib (a slot
    each side), 3) a single-plane wing with slanted endplates on two legs over the boot lid, 4) six double-spoke gold wheels, 5) horizontal
    tail lamps with two round elements each. The livery: medium blue, a white slanted band across the rear doors to the rear wings, a thin
@@ -12,7 +12,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     for (let i = 0; i <= n; i++) { const a = a0 + Math.PI / 2 * i / n; o.push([cu + Math.cos(a) * r, cv + Math.sin(a) * r]); } return o; };
   const LAMP = rrect(0.03), LAMPD = rrect(0.03, 1), GOLD = [0.83, 0.66, 0.26];
   VEHICLE_DEFS.push({
-    id: 'jazbec', name: 'JAZBEC 02', cat: 'reli', ord: 6, drive: 'AWD',
+    id: 'svizec', name: 'SVIZEC 02', cat: 'reli', ord: 6, drive: 'AWD',
     desc: 'Kompaktna relijska limuzina za makadam: nizek bokser, zajemalka na pokrovu, visoko krilo.',
     // a 2.0-litre turbo boxer on a restrictor (the class: about 210-225 kW, 1200-1250 kg); the game's scale puts it at 305 kW (as the other
     // rally cars: Stanje in docs/reli-avti.md). The low boxer: the most balanced of the three (the axles nearly even round the centre of
@@ -22,7 +22,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.82, kv: 2.05, rmin: 4.0 },
     csp: { bx: 0.135, coast: -0.075, thr: -0.012, liftP: 0, pwr: 0.04, out: 0.96, turn: 1.06, w: 1 },   // (the AWD layer: calm, balanced, pulls straight out)
     stats: { power: 8, grip: 8, weight: 8, drift: 6 },
-    price: 650000, pk: 'open', field: ['jazbec'],
+    price: 650000, pk: 'open', field: ['svizec'],
     snd: { kind: 'flat4', hz: 1.05, turbo: 1, loud: 1.1 },
     expect: { t100: [2.35, 2.78], vmax: [227, 243], latG: [2.33, 2.43], d100: [21.8, 24] },
     partNames: { scoop: 'roof scoop', flapL: 'left mudflap', flapR: 'right mudflap', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

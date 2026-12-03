@@ -1,4 +1,4 @@
-/* Vehicle 'kragulj' — KRAGULJ 98: a late-90s four-door rally saloon (invented; no real model), a 2.0 turbo four, four-wheel drive, built
+/* Vehicle 'skobec' — SKOBEC 98: a late-90s four-door rally saloon (invented; no real model), a 2.0 turbo four, four-wheel drive, built
    for fast gravel. Signature features: 1) narrow slanted head lamps, one round lens each with the indicator under it; 2) a front bumper
    whose big opening is split in three, rectangular fog lamps in its corners; 3) one wide grille across the bonnet; 4) a tall wing on two
    legs with triangular end plates; 5) white wheels with five double spokes; 6) a red body with a white nose, the border a straight slant
@@ -7,14 +7,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'kragulj', name: 'KRAGULJ 98', cat: 'reli', ord: 5, drive: 'AWD',
+    id: 'skobec', name: 'SKOBEC 98', cat: 'reli', ord: 5, drive: 'AWD',
     desc: 'Relijska limuzina s konca 90-ih: dolge prestave, mirna v hitrih ovinkih na makadamu.',
     phys: { mass: 1230, a: 1.17, b: 1.34, kI: 1.1, kw: 255, redline: 7200, idle: 950, gears: [2.7, 1.85, 1.4, 1.1, 0.9, 0.76], final: 3.75, rw: 0.32, cDrag: 0.31, len: 4.35, wid: 1.77, steerMax: 0.6,
       tracK: 1.0, brakeK: 1.04, spinK: 0.3, loose: 1.07, landV: 13, landK: 0.65 },
     arc: { amax: 1.8, kv: 2.1, rmin: 4.3 },
     csp: { bx: 0.12, coast: -0.07, thr: -0.012, liftP: 0, pwr: 0.03, out: 0.88, turn: 0.95, w: 1 },
     stats: { power: 7, grip: 8, weight: 7, drift: 4 },
-    price: 600000, pk: 'open', field: ['kragulj'],
+    price: 600000, pk: 'open', field: ['skobec'],
     snd: { kind: 'i4', hz: 0.95, turbo: 1, loud: 1.1 },
     expect: { t100: [2.65, 3.1], vmax: [238, 256], latG: [2.3, 2.42], d100: [22.3, 24.3] },   // (measured: 2.87 s, 247 km/h, 2.35 g, 23.3 m)
     partNames: { door2L: 'rear left door', door2R: 'rear right door', spoiler: 'rear wing', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp',

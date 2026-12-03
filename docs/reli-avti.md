@@ -1,9 +1,10 @@
-# Reli avti za makadam: DIHUR 90, KRAGULJ 98, JAZBEC 02
+# Reli avti za makadam: DIHUR 90, SKOBEC 98, SVIZEC 02
 
 Odločitev uporabnika 29. 11. 2026 (račun croatiadata, seja »Tri dirkalniki za makadamske proge«, session_01BFNqNLgh7fCwuEF2geWR8v): »Naredi nove 3 avte za dirkanje. Te avti naj bodo primerni za makedam. Naj bodo podobni kot na sliki ampak ne enaki da nas nebo kdo tozil. Vsak avto delaj v svoji seji. Avti naj bodo dodelani zelo podrobno tako kot kolibri« in »Prilagam se nekaj slik za pomoc pri izdelavi«. Vzori so trije resnični relijski avti. Slike in načrti so samo v pogovoru uporabnika, ker so na njih znamke, nalepke in avtorske pravice, zato jih v repozitoriju ni. Seje avtov dobijo opis vzora v besedilu.
 
 ## Na kratko
 
+- **Preimenovanje 3. 12. 2026** (odločitev uporabnika, spor z #1302 in #1278): KRAGULJ 98 je zdaj **SKOBEC 98** (`skobec`), JAZBEC 02 je **SVIZEC 02** (`svizec`); imeni vej in vprašanj spodaj sta ostali stari.
 - Trije novi avti kategorije `reli` s pogonom AWD, za makadam. Vsak se dela v svoji seji (model in napor po pravilih za grafiko) na svoji veji `reli-avti/<id>`. Zbirna veja je `ccr-36d38157-0mpgy0` z enim osnutkom PR na `main` (ena tema). Koordinira seja zgoraj.
 - **Raven KOLIBRI** (`docs/avti-kolibri.md`): vsi elementi garaže s pritrdišči, serijski deli v ovojih `K.deli`, lomljivi deli, notranjost, `look.hi` in nastavitve trkov. Prenese se raven KOLIBRIJA, ne njegov serijski videz.
 - **Podoben, ne enak:** razmerja razreda in obdobja ostanejo kot pri vzoru. Prepoznavne podrobnosti vzora (žarometi, maska, krilo, platišča, poslikava) so izmišljene. Brez znamk, logotipov, sponzorjev, imen modelov, prireditev in oseb; nalepke so samo številke in splošni vzorci (`docs/novi-avti.md`).
@@ -16,10 +17,10 @@ Odločitev uporabnika 29. 11. 2026 (račun croatiadata, seja »Tri dirkalniki za
 | id | Ime | `ord` | Vzor (razred, obdobje) | Mere d × š × v, medosje | Zvok | Barva, platišča |
 |---|---|---|---|---|---|---|
 | `dihur` | DIHUR 90 | 4 | oglat relijski hečbek s petimi vrati, skupina A, konec 80-ih in začetek 90-ih | 3,90 × 1,77 × 1,36 m, 2,48 m | `i4`, turbo | bela; srebrno bela platišča |
-| `kragulj` | KRAGULJ 98 | 5 | relijska limuzina s štirimi vrati, konec 90-ih | 4,35 × 1,77 × 1,40 m, 2,51 m | `i4`, turbo | živo rdeča z belim prednjim delom; bela platišča |
-| `jazbec` | JAZBEC 02 | 6 | kompaktna relijska limuzina s štirimi vrati, začetek 2000-ih | 4,34 × 1,77 × 1,39 m, 2,52 m | `flat4`, turbo | srednje modra (ne temna); zlata platišča |
+| `skobec` | SKOBEC 98 | 5 | relijska limuzina s štirimi vrati, konec 90-ih | 4,35 × 1,77 × 1,40 m, 2,51 m | `i4`, turbo | živo rdeča z belim prednjim delom; bela platišča |
+| `svizec` | SVIZEC 02 | 6 | kompaktna relijska limuzina s štirimi vrati, začetek 2000-ih | 4,34 × 1,77 × 1,39 m, 2,52 m | `flat4`, turbo | srednje modra (ne temna); zlata platišča |
 
-Okvir za fiziko je razred z 2,0-litrskim turbo motorjem in omejevalnikom zraka (okoli 210–225 kW) ter najmanjšo maso razreda (okoli 1200–1250 kg). Natančne vrednosti so po virih; če z resničnimi vrednostmi meje kategorije niso dosegljive, se uskladijo z lestvico igre kot pri drugih avtih, odstopanje pa se zapiše v Stanje. Značaj: DIHUR je najkrajši in najbolj okreten, vendar najpočasnejši na ravnini. KRAGULJ je najmirnejši pri veliki hitrosti. JAZBEC ima nizko težišče (bokser) in je najbolj uravnotežen. Moč, masa, cena in meritve gredo v Stanje, ko je avto narejen. Imena lahko uporabnik spremeni (vprašanje na strani Odločitve).
+Okvir za fiziko je razred z 2,0-litrskim turbo motorjem in omejevalnikom zraka (okoli 210–225 kW) ter najmanjšo maso razreda (okoli 1200–1250 kg). Natančne vrednosti so po virih; če z resničnimi vrednostmi meje kategorije niso dosegljive, se uskladijo z lestvico igre kot pri drugih avtih, odstopanje pa se zapiše v Stanje. Značaj: DIHUR je najkrajši in najbolj okreten, vendar najpočasnejši na ravnini. SKOBEC je najmirnejši pri veliki hitrosti. SVIZEC ima nizko težišče (bokser) in je najbolj uravnotežen. Moč, masa, cena in meritve gredo v Stanje, ko je avto narejen. Imena lahko uporabnik spremeni (vprašanje na strani Odločitve).
 
 ## Podoben, ne enak (kaj je izmišljeno)
 
@@ -32,7 +33,7 @@ Okvir za fiziko je razred z 2,0-litrskim turbo motorjem in omejevalnikom zraka (
   - Platišča imajo 8 ravnih krakov.
   - Poslikava: oranžna in svetlo siva črta vodoravno ob pragu ter ozka oranžna črta ob strani pokrova. Ne tri črte čez bok in streho; ne svetlo modra, temno modra ali rdeča.
 
-**KRAGULJ 98.**
+**SKOBEC 98.**
 - *Kot vzor:* limuzina s štirimi vrati, velik prednji odbijač z odprtino in meglenkami, odprtine na pokrovu, veliko krilo s stranskimi ploščami, antena na strehi, zavesice za kolesi, rdeča z belim prednjim delom, bela platišča, črta ob boku.
 - *Drugače:*
   - Žarometi so ozki in poševni, z eno okroglo lečo in smernikom pod njo.
@@ -42,7 +43,7 @@ Okvir za fiziko je razred z 2,0-litrskim turbo motorjem in omejevalnikom zraka (
   - Platišča imajo pet dvojnih krakov.
   - Meja med belo in rdečo je ravna in poševna, s tanko svetlo sivo črto (brez puščice ali šivronov); bela črta je ob pragu.
 
-**JAZBEC 02.**
+**SVIZEC 02.**
 - *Kot vzor:* kompaktna limuzina s štirimi vrati, okrogli žarometi, zajemalka na pokrovu in na strehi, visoko krilo na dveh nogah, zavesice za kolesi, modra z rumeno-belimi poudarki, zlata platišča.
 - *Drugače:*
   - Ohišji žarometov sta zaobljeno pravokotni, vsako z dvema enako velikima okroglima lečama in ozkim oranžnim smernikom pod njima.
@@ -106,10 +107,10 @@ Koordinacija nato zažene svežo sejo z istim modelom in naporom na isti veji.
 | Avto | Seja | Veja |
 |---|---|---|
 | DIHUR 90 | narejen, v zbirni veji (commit 58bd6dc); 2. seja session_01BFNqNKd8XTGu67Te8Dd8yB, 1.: session_01BFNqNHNAoRCfHD6LnBZeJb | `reli-avti/dihur` |
-| KRAGULJ 98 | narejen, v zbirni veji (commit ef8eee7); 1. seja session_01BFNqNJxbn45QuL82ZAaQqN | `reli-avti/kragulj` |
-| JAZBEC 02 | narejen, v zbirni veji (commit 0e7c457); 1. seja session_01BFNqNLHAWUwbbUiaZNQDN1 | `reli-avti/jazbec` |
+| SKOBEC 98 | narejen, v zbirni veji (commit ef8eee7); 1. seja session_01BFNqNJxbn45QuL82ZAaQqN | `reli-avti/kragulj` |
+| SVIZEC 02 | narejen, v zbirni veji (commit 0e7c457); 1. seja session_01BFNqNLHAWUwbbUiaZNQDN1 | `reli-avti/jazbec` |
 
-Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden so kaj potisnile. DIHURJA je naredila 2. seja s predajo (od 23.16), končan je bil 1. 12. ob 14.48 in je spojen v zbirno vejo. Prvi seji KRAGULJA in JAZBECA je uporabnik 1. 12. spet zagnal, zato novih sej zanju ni. JAZBEC je bil končan 1. 12. ob 16.29, KRAGULJ ob 19.54 (1. seja je po predaji ob 17.21 nadaljevala sama, zato 2. seje ni); oba sta spojena v zbirno vejo. Vsi trije avti so narejeni.
+Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden so kaj potisnile. DIHURJA je naredila 2. seja s predajo (od 23.16), končan je bil 1. 12. ob 14.48 in je spojen v zbirno vejo. Prvi seji SKOBCA in SVIZCA je uporabnik 1. 12. spet zagnal, zato novih sej zanju ni. SVIZEC je bil končan 1. 12. ob 16.29, SKOBEC ob 19.54 (1. seja je po predaji ob 17.21 nadaljevala sama, zato 2. seje ni); oba sta spojena v zbirno vejo. Vsi trije avti so narejeni.
 
 ## Stanje
 
@@ -123,19 +124,19 @@ Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden 
 - Slike zdaj: narejene (kamera za avtom na Bathurstu, razstavni prostor spredaj in zadaj), serijski videz in tri različice (relijske luči v barvi karoserije, višje krilo na lok, beli lovilci blata s številko); priporočena serijska. Serijski: bel, oranžna in svetlo siva črta ob pragu, oranžni črti ob pokrovu motorja, oranžen pas na vetrobranu, svetlo sivi lovilci blata. Vprašanje `reli-avti-dihur-videz` je v pogovoru seje, ker croatiadata nima strani Odločitve; slike so samo v scratchpadu seje.
 - Preizkusi (po spoju zbirne veje): povezani zeleni; `browser/fleet` 41/42, edina napaka je opozorilo gonilnika »GPU stall due to ReadPixels«, ki ga preizkus na `main` že izpušča (tam 42/42). Spoj z `main`: spor v seznamih avtov (`index.html`, `tests/fleet.test.js`, `tests/browser/lang.test.mjs`, obdrži vse vrstice), števec vozil na `main` 53, tu 54.
 
-### KRAGULJ 98
+### SKOBEC 98
 
-- Stanje: narejen na veji `reli-avti/kragulj` (deli na ravni KOLIBRIJA, vseh 38 elementov), končan 1. 12.; zbirna veja z DIHURJEM in JAZBECEM je spojena vanjo.
-- Podatki: 255 kW (347 KM), 1230 kg, AWD, `loose` 1,07, cena 600.000, zvok `i4` s turbom (globlji od DIHURJA), najdaljše prestave in najmanjši zračni upor od treh. V resnici okoli 220 kW; 255 kW je lestvica igre, da je pri vmax nad DIHURJEM in JAZBECEM (značaj: najmirnejši pri veliki hitrosti).
-- Asfalt: 0–100 2,87 s (najpočasnejši pospešek od treh, enak BURJI R7), vmax 247 km/h (najvišja od treh, za ZMAJ 251), 2,35 g, 100–0 23,3 m. Makadam (100 km/h): 0–100 3,77 s, 2,01 g, 100–0 22,4 m; pospešek je najpočasnejši od treh (DIHUR 3,42 s, JAZBEC 3,25 s, ZMAJ in LEV 3,67 s), ker dolge prestave na makadamu bolj zdrsnejo. Značaj ostane; sporočeno koordinaciji.
-- Avtopilot (sam na progi, enake nastavitve za vse avte): Sani Pass 190,5 s (najpočasnejši, tik za ZMAJ 190,0 s in LEV 190,2 s), Ouninpohja 231,0 s (četrti, za GAMS 221,7 s, ZMAJ 222,2 s in JAZBEC 228,2 s; pred LEV 231,6 s in DIHUR 232,4 s), Spa 151,3 s (peti, pred DIHUR 153,0 s; ZMAJ 145,8 s, GAMS 148,1 s, JAZBEC 150,2 s, LEV 150,7 s). Na Spa je to drugi od dveh krogov, kot pri DIHURJU; JAZBEC je Spa meril drugače, zato se njegove številke (153,4 s) s temi ne ujemajo. Na hitri progi blizu sredine, na ozkem gorskem prelazu zadnji.
+- Stanje: narejen na veji `reli-avti/kragulj` (deli na ravni KOLIBRIJA, vseh 38 elementov), končan 1. 12.; zbirna veja z DIHURJEM in SVIZCEM je spojena vanjo.
+- Podatki: 255 kW (347 KM), 1230 kg, AWD, `loose` 1,07, cena 600.000, zvok `i4` s turbom (globlji od DIHURJA), najdaljše prestave in najmanjši zračni upor od treh. V resnici okoli 220 kW; 255 kW je lestvica igre, da je pri vmax nad DIHURJEM in SVIZCEM (značaj: najmirnejši pri veliki hitrosti).
+- Asfalt: 0–100 2,87 s (najpočasnejši pospešek od treh, enak BURJI R7), vmax 247 km/h (najvišja od treh, za ZMAJ 251), 2,35 g, 100–0 23,3 m. Makadam (100 km/h): 0–100 3,77 s, 2,01 g, 100–0 22,4 m; pospešek je najpočasnejši od treh (DIHUR 3,42 s, SVIZEC 3,25 s, ZMAJ in LEV 3,67 s), ker dolge prestave na makadamu bolj zdrsnejo. Značaj ostane; sporočeno koordinaciji.
+- Avtopilot (sam na progi, enake nastavitve za vse avte): Sani Pass 190,5 s (najpočasnejši, tik za ZMAJ 190,0 s in LEV 190,2 s), Ouninpohja 231,0 s (četrti, za GAMS 221,7 s, ZMAJ 222,2 s in SVIZEC 228,2 s; pred LEV 231,6 s in DIHUR 232,4 s), Spa 151,3 s (peti, pred DIHUR 153,0 s; ZMAJ 145,8 s, GAMS 148,1 s, SVIZEC 150,2 s, LEV 150,7 s). Na Spa je to drugi od dveh krogov, kot pri DIHURJU; SVIZEC je Spa meril drugače, zato se njegove številke (153,4 s) s temi ne ujemajo. Na hitri progi blizu sredine, na ozkem gorskem prelazu zadnji.
 - Obremenitev (Spa): serijski do 221 klicev risanja (meja 260) in 642 tisoč oglišč (meja 700 tisoč); z vsemi najtežjimi deli (4690 zunanjih trikotnikov) 239 in 668 tisoč.
 - Preverjanje delov: `deli.test.js` 27/27, `deli-pregled` 15/15 (tudi »dva dela hkrati« in »vse hkrati«), `kit`, `deli-barve` (tudi v brskalniku) in `fleet` (reli avti) zeleni, `stamp --check` zelen. Antena z bičem stoji na sredini strehe (`whip` −0,4), da ne gre skozi zgornjo lamelo žaluzij; ščitnika pragov sta krajša, da ne gresta v pragova kita.
 - Slike zdaj: narejene (kamera za avtom na Bathurstu, bližnji pogled spredaj in zadaj, razstavni prostor spredaj in zadaj), serijski videz in tri različice (oranžen z belim nosom, bel z rdečim nosom, enobarven rdeč brez belega nosu); priporočen serijski; uporabnik je izbral serijski videz (koda brez sprememb). Serijski: živo rdeč, bel nos za poševnim robom s svetlo sivo obrobo, bela črta ob pragu, bela platišča s petimi dvojnimi kraki. Rumeni obroč na gumah na slikah z dirke je oznaka srednje zmesi (enaka na vseh avtih), ne del videza. Vprašanje `reli-avti-kragulj-videz` je v pogovoru seje, ker croatiadata nima strani Odločitve; slike so samo v scratchpadu seje.
 - Slike potem: serijski videz s kamere za avtom na Bathurstu (asfalt) in na Ouninpohji (makadam), bližnji pogled spredaj in zadaj, razstavni prostor spredaj in zadaj; enak kot na slikah zdaj; samo v scratchpadu seje.
-- Preizkusi (po spoju zbirne veje z DIHURJEM in JAZBECEM): povezani 22/23 zeleni (med njimi brskalniški `garage`, `cars-ui`, `lang`, `quick`, `nova`, `denar`); `browser/fleet` 41/42, edina napaka je opozorilo gonilnika »GPU stall due to ReadPixels«, ki ga preizkus na `main` že izpušča (KRAGULJ je med izmerjenimi vozili).
+- Preizkusi (po spoju zbirne veje z DIHURJEM in SVIZCEM): povezani 22/23 zeleni (med njimi brskalniški `garage`, `cars-ui`, `lang`, `quick`, `nova`, `denar`); `browser/fleet` 41/42, edina napaka je opozorilo gonilnika »GPU stall due to ReadPixels«, ki ga preizkus na `main` že izpušča (SKOBEC je med izmerjenimi vozili).
 
-### JAZBEC 02
+### SVIZEC 02
 
 - Stanje: narejen na veji `reli-avti/jazbec` (deli na ravni KOLIBRIJA, vseh 38 elementov), končan 1. 12.; zbirna veja z DIHURJEM je spojena vanjo, veja je pripravljena za spoj v zbirno vejo.
 - Podatki: 305 kW (415 KM), 1240 kg, AWD, `loose` 1,08, nizko težišče, cena 650.000, zvok `flat4` s turbom. V resnici okoli 220 kW; z 221 kW bi bil 0–100 2,70 s in vmax 210 km/h (pod spodnjo mejo razreda `reli`, 215 km/h, in počasnejši od LEV in ZMAJ), zato 305 kW.
@@ -145,4 +146,4 @@ Prve tri seje (29. 11. od 18.07) je ob 19.47 ustavila tedenska omejitev, preden 
 - Preverjanje delov: `deli.test.js` 27/27, `kit` 13/13, `deli-pregled` 15/15, `deli-barve` 14/14, videz 16/16, `fleet` (reli avti) zelen, `stamp --check` zelen. Za mejo +300 trikotnikov ima obris žarometov iz garaže 8 točk (prirezani vogali), nalepke na sprednjem blatniku segajo do 1,52 m.
 - Slike zdaj: narejene (kamera za avtom na Bathurstu, razstavni prostor spredaj in zadaj), serijski videz in tri različice (bel s samodejno modrim pasom, jeklena reli platišča, rdeč z belim pasom); priporočen serijski. Serijski: srednje moder, bel poševen pas čez zadnja vrata do zadnjega blatnika, tanka rumena črta ob pragu, zlata platišča s šestimi dvojnimi kraki. Vprašanje `reli-avti-jazbec-videz` je v pogovoru seje, ker croatiadata nima strani Odločitve; slike so samo v scratchpadu seje.
 - Slike potem: serijski videz s kamere za avtom na Bathurstu (asfalt) in na Ouninpohji (makadam), razstavni prostor spredaj in zadaj; enak kot na slikah zdaj (popravka žarometov in nalepk iz garaže serijskega avta ne spremenita); samo v scratchpadu seje.
-- Preizkusi (po spoju zbirne veje): povezani 22/23 zeleni (med njimi brskalniški `garage`, `cars-ui`, `lang`, `quick`); `browser/fleet` 41/42, edina napaka je opozorilo gonilnika »GPU stall due to ReadPixels«, ki ga preizkus na `main` že izpušča. Poskusni spoj z `main` (e198b01, 1. 12.): spori v `index.html` (obdrži obe skupini, DIHUR in JAZBEC pred vrsticami prometa), `tests/fleet.test.js` (seznam z DIHURJEM in JAZBECEM ter blok prometa z `main`) in `tests/browser/lang.test.mjs` (»Rally · 1/6« in kategorija Traffic z `main`); števec vozil na `main` 53, tu 55.
+- Preizkusi (po spoju zbirne veje): povezani 22/23 zeleni (med njimi brskalniški `garage`, `cars-ui`, `lang`, `quick`); `browser/fleet` 41/42, edina napaka je opozorilo gonilnika »GPU stall due to ReadPixels«, ki ga preizkus na `main` že izpušča. Poskusni spoj z `main` (e198b01, 1. 12.): spori v `index.html` (obdrži obe skupini, DIHUR in SVIZEC pred vrsticami prometa), `tests/fleet.test.js` (seznam z DIHURJEM in SVIZCEM ter blok prometa z `main`) in `tests/browser/lang.test.mjs` (»Rally · 1/6« in kategorija Traffic z `main`); števec vozil na `main` 53, tu 55.
