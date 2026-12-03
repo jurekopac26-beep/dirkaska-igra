@@ -1,7 +1,7 @@
 /* Vehicle 'mroz' — MROŽ E: a big electric double-cab pickup with a motor on each axle, the first electric off-roader (invented; no real
    model). Signature features: 1) the closed nose with a light bar across it and slim lamps on its corners (no grille), the skid plate
-   under it, 2) the light bar across the tailgate, 3) the dark sills (the battery's) with a thin ice-blue line over them, 4) the open bed
-   with two crates strapped in it and the rails along its sides, 5) the roof rails and the dark flares over the all-terrain tyres.
+   under it, 2) the light bar across the tailgate, 3) the graphite sills (the battery's) with a thin ice-blue line over them, 4) the open bed
+   with two crates strapped in it and the rails along its sides, 5) the roof rails and the graphite flares over the all-terrain tyres.
    L 6.00 W 2.10 H 1.96, wheelbase 3.70, overhangs F 1.05 R 1.15 (m). */
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
@@ -63,8 +63,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         { part: 'fenderL', x: [1.65, 2.85], bands: ['tuck', 'side', 'window'], side: 'L' }, { part: 'fenderR', x: [1.65, 2.85], bands: ['tuck', 'side', 'window'], side: 'R' },
         { part: 'hood', x: [1.65, 2.85], bands: ['edge', 'crown'] }],
       build(K) {
-        const P = K.paint, B = K.black, G = K.GLASS, DK = [0.08, 0.08, 0.09], D = [0.12, 0.12, 0.13], LED = [0.95, 0.96, 1.0], RED = [0.62, 0.04, 0.06];
-        const ICE = [0.5, 0.82, 0.95], ST = [0.55, 0.56, 0.58], WOOD = [0.62, 0.47, 0.3];
+        const P = K.paint, G = K.GLASS, DK = [0.4, 0.44, 0.48], B = [0.33, 0.36, 0.4], D = [0.33, 0.36, 0.4],   // (colour A, ice blue: graphite trim, nothing black)
+          LED = [0.95, 0.96, 1.0], RED = [0.62, 0.04, 0.06];
+        const ICE = [0.5, 0.72, 0.85], ST = [0.55, 0.56, 0.58], WOOD = [0.62, 0.47, 0.3];
         // the shell: the paint; the bed open on top (segment 1), the cab's back wall (2) with its window, the roof (3), the windscreen (4);
         // the side windows along the roof; the lower edge dark
         const L = K.loft(K.secs(K.body.secs), (k, e, kind, at) => {
@@ -76,7 +77,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           return P;
         }, { caps: { front: { col: P, colLow: DK, cut: 0.8, low: 'bumperF', high: 'body' }, rear: { col: P, colLow: DK, cut: 0.72, low: 'bumperR', high: 'tailgate' } } });
         const DC = L.decal;
-        // the B-pillar; the dark sills (the battery's) and the thin ice-blue line over them; the start number and the flush handles
+        // the B-pillar; the graphite sills (the battery's) and the thin ice-blue line over them; the start number and the flush handles
         DC.band([[-0.04, 0], [0.08, 0], [0.08, 1], [-0.04, 1]], B, null, 0.01);
         DC.side([[-1.4, 0.64], [1.4, 0.64], [1.4, 0.8], [-1.4, 0.8]], DK, null, 0.006);
         DC.side([[-1.4, 0.81], [1.4, 0.81], [1.4, 0.835], [-1.4, 0.835]], ICE, null, 0.007);
@@ -86,7 +87,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(0.25, 1.2, sd * 1.038, 0.14, 0.025, D, { dir: f, host: door });
           K.hinge(door, [1.5, 0.66, sd * 1.03], [1.5, 1.24, sd * 1.03]);
         }
-        // the dark flares over the four wheels
+        // the graphite flares over the four wheels
         for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, 0.54, 0.6, sd * 0.98, sd * 1.06, DK);
         // the closed nose: the light bar across it, the slim lamps on its corners (each a part of its own; the garage's lamps in their
         // place: K.deli, mounts.zarometi); the front bumper: the low intake, the light skid plate
@@ -99,12 +100,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         }, { hinge: [[2.8, 0.66, -0.9], [2.8, 0.66, 0.9]] });
         // the roof rails
         for (const sd of [-1, 1]) K.bar([-0.6, 1.94, sd * 0.78], [0.4, 1.96, sd * 0.78], 0.025, DK, { n: 5 });
-        // the bed: the liner's foot along its walls (closes the floor's seam), the rails along its sides, two crates strapped in it
-        for (const sd of [-1, 1]) K.box(-1.86, 0.62, sd * 0.97, 2.1, 0.22, 0.05, 0, DK, null, false, { part: 'body' });
+        // the bed: the liner along its walls, its floor and ends (closes the floor's seam), the rails along its sides, two crates strapped in it
+        for (const sd of [-1, 1]) K.box(-1.86, 0.62, sd * 0.97, 2.1, 0.58, 0.05, 0, DK, null, false, { part: 'body' });
+        K.box(-1.86, 0.6, 0, 2.1, 0.04, 1.9, 0, DK, null, false, { part: 'body' });   // (the liner's floor and its two ends: the bed graphite inside, never black)
+        for (const ex of [-2.9, -0.82]) K.box(ex, 0.62, 0, 0.05, 0.58, 1.9, 0, DK, null, false, { part: 'body' });
         for (const sd of [-1, 1]) K.bar([-2.85, 1.34, sd * 0.98], [-0.85, 1.36, sd * 0.98], 0.02, ST, { n: 5 });
         K.box(-1.35, 0.64, -0.4, 0.6, 0.45, 0.6, 0, WOOD, null, false, { part: 'body' });
         K.box(-2.4, 0.64, 0.35, 0.55, 0.35, 0.55, 0, WOOD, null, false, { part: 'body' });
-        // the tail: the light bar across the tailgate, the lamps on the bed's corners (each a part of its own, in its black surround), the
+        // the tail: the light bar across the tailgate, the lamps on the bed's corners (each a part of its own, in its graphite surround), the
         // rear bumper with its step
         K.rect(-3.003, 1.08, 0, 1.3, 0.03, RED, { dir: '-x', part: 'tailgate' });
         for (const sd of [-1, 1]) { const tp = sd < 0 ? 'tailL' : 'tailR';
