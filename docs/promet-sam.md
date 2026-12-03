@@ -51,3 +51,6 @@ Države (`PROMET_SETS.sam`): USA, Canada.
 | 4 | skunk | SKUNK | kompaktna limuzina, 4 vrata (vzor rakun, nizka streha, ločen prtljažnik z robom spojlerja, široke zadnje luči s kromom) | 4,65 m | srebrna, bela, siva, modra, rdeča | Seznam 4 (Cox) |
 | 5 | karibu | KARIBU | srednja limuzina, 4 vrata (lupina skunk, daljša in širša) | 4,9 m | bela, srebrna, siva, sivo modra, bež | Seznam 5 (Cox) |
 | 6 | oposum | OPOSUM | majhen crossover, 5 vrat (lupina rakun, krajša in 7 cm nižja streha) | 4,35 m | gorčična, bela, srebrna, modra, opečnata | Seznam 6 (Cox) |
+| 8 | grizli | GRIZLI | velik SUV na okvirju, tri vrste (lupina wapiti, 5,4 m, širši, pogon FR, V8, menjalnik in lok kojota; streha 1,78 m namesto 1,94 m, dvig ostane) | 5,4 m | bela, srebrna, siva, modra, rdeča | Seznam 8 (Cox); zunanji oklep 1382 / 1400 |
+| 9 | pizmovka | PIŽMOVKA | enoprostorec (lupina wapiti, 5,15 m, 1,99 m širok; drsna vrata in nižji nos ostaneta) | 5,15 m | bela, srebrna, sivo modra, temno rdeča, bež | Seznam 9 (StatCan); zunanji oklep 1380 / 1400 |
+| 11 | klopotaca | KLOPOTAČA | srednji crossover, dve vrsti (lupina rakun, 4,85 m, 1,95 m širok, turbo i4) | 4,85 m | srebrna, bela, sivo zelena, modra, rdeča | Seznam 11 (Cox); zunanji oklep 1388 / 1400 |
