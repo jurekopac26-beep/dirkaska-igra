@@ -20,7 +20,7 @@ Države (`PROMET_SETS.jaz`): India, Sri Lanka, Bhutan, Vietnam, Thailand, Malays
 | 2 | bivol | BIVOL | nizek MPV, 7 sedežev | 4,4 m | srebrna, bela, bež | Indonezija Gaikindo 2024: MPV + LMPV 54 % prodaje, najbolj prodajano vozilo; Filipini, Indija (UV) |
 | 3 | banteng | BANTENG | poltovornjak s podaljšano kabino | 5,3 m | bela, srebrna | Tajska FTI 2024: poltovornjaki največji segment (137.456 jan.–okt.); Filipini CAMPI: gospodarska 74 %; Malezija |
 | 4 | varan | VARAN | majhen SUV pod 4 m | 3,99 m | modra, oranžna, bela | Indija SIAM 2024/25: UV 2,80 mio (65 % osebnih), največ pod 4 m; Malezija MAA |
-| 5 | — | — | majhna limuzina | 4,4 m | — | Indija, Malezija, Tajska, Vietnam (prodaja) |
+| 5 | gavial | GAVIAL | majhna limuzina, 4 vrata | 4,4 m | bela, srebrna, bež, svetlo modra | Indija SIAM 2024/25 (limuzine v osebnih), Malezija MAA 2024, Tajska FTI 2024, Vietnam (prodaja) |
 | 6 | — | — | triciklični avtorikša | 2,7 m | — | Indija SIAM: 741.420 triciklov (2024/25); Šrilanka DMT: 1,19 mio v voznem parku; fizika ima 4 kolesa (vprašanje) |
 | 7 | — | — | mini tovornjak s kabino nad osjo in ravnim kesonom | 3,8 m | — | Indija SIAM: gospodarska 956.671 (največ lahka); Indonezija, Filipini |
 | 8 | — | — | škatlast mikro kombi | 4,0 m | — | Indonezija, Indija, Šrilanka |
@@ -38,5 +38,6 @@ Filipini CAMPI 2024 (gmanetwork.com/news/money/motoring/932813); Malezija MAA 20
 
 ## Stanje
 
-- MUNGO, BIVOL, BANTENG, VARAN: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
-- Naprej: avtoriksa (tri kolesa) čaka odločitev (stran Odločitve); ostale vrste iz tabele po vrsti.
+- MUNGO, BIVOL, BANTENG, VARAN, GAVIAL: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
+- Naprej: #7 mini tovornjak (ime NOSAN), #8 mikro kombi (LORI), #9 SUV s 7 sedeži (GAUR) — imena preverjena prosta 3. 12.; nato 10–12.
+  Avtoriksa (tri kolesa) čaka odločitev (stran Odločitve).
