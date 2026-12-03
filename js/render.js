@@ -3821,6 +3821,7 @@ const Render = (function () {
       if (EXT.vecer && curTrack) EXT.vecer.dusk(K, curTrack.def, r);   // (a real track's evening: a little later, js/render-vecer.js)
     }
     if (EXT.sonce && curTrack) EXT.sonce.apply(D, K, dawn, curTrack.def, id);   // (a real track's sun from its place, date and hour: js/render-sonce.js)
+    if (EXT.nebo && curTrack && atmos.season !== 'winter') EXT.nebo.light(D, curTrack.def, id, r);   // (the shade under the hour's sky: js/render-nebo.js)
     N.fog.setHex(0x070b16); N.sky.setHex(0x26324f); N.gnd.setHex(0x06080b); N.sunC.setHex(0x93aaff); N.hemiI = 0.55; N.sunI = 0.2 * (1 - 0.6 * r);
     N.off = [-40, 110, 60]; N.tint = [0.86, 0.93, 1.12]; N.sat = D.sat * 0.85; N.uHaze = 0; N.postHaze = 0; N.hazeCol = K.hazeCol.slice();   // (no sun glow at night, not even Pikes Peak's)
     N.shT = [1, 1, 1]; N.hiT = [1.02, 1.0, 0.97]; N.bloom = 1.05 + 0.25 * r; N.bThr = 0.62; N.lit = [0.36, 0.4, 0.5];   // (the lamps' light a little warm)
@@ -10530,6 +10531,7 @@ const Render = (function () {
   function skyTop(out) {   // (day blue .. dusk blue .. night: by todK; a theme's own zenith by day: theme.skyTop, skyK)
     const r = Math.max(0, wet), T = THEMES[themeId] || {}, own = T.skyTop != null && atmos.season !== 'winter';
     _skA.setHex(own ? T.skyTop : atmos.season === 'winter' ? 0x86a6d0 : 0x3f7cd0);
+    if (EXT.nebo && curTrack && !own && atmos.season !== 'winter') EXT.nebo.zenith(_skA, curTrack.def);   // (a real track's hour: js/render-nebo.js)
     if (todK > 0) { if (todK <= 0.5) _skA.lerp(_skB.setHex(0x34497f), todK / 0.5); else _skA.setHex(0x34497f).lerp(_skB.setHex(0x010207), (todK - 0.5) / 0.5); }
     const k = own ? T.skyK + (0.55 - T.skyK) * Math.min(1, todK / 0.5) : 0.55;   // (the theme's own share by day, the usual one from dusk on)
     return out.copy(scene.fog.color).lerp(_skA, (k + 0.25 * sstep(0.5, 1, todK)) * (1 - 0.8 * r));
@@ -10577,6 +10579,7 @@ const Render = (function () {
     U.uBot.value.copy(scene.fog.color); skyTop(U.uTop.value);
     const T = THEMES[themeId] || {}, own = T.skyTop != null && atmos.season !== 'winter';   // (theme.skyWarm, skyWarmK: the glow towards the sun by day, gone by dusk as the theme's own zenith)
     U.uWarmK.value = own && T.skyWarm != null ? T.skyWarmK * (1 - r) * (1 - Math.min(1, todK / 0.5)) : 0; if (U.uWarmK.value > 0) U.uWarm.value.setHex(T.skyWarm);
+    if (EXT.nebo && curTrack && atmos.season !== 'winter') EXT.nebo.warm(U, curTrack.def, (1 - r) * (1 - Math.min(1, todK / 0.5)));   // (the warm band towards a real track's low sun)
     const sl = Math.hypot(sunOff[0], sunOff[1], sunOff[2]); U.uSun.value.set(sunOff[0] / sl, sunOff[1] / sl, sunOff[2] / sl);
     U.uSunC.value.copy(sun.color); U.uSunA.value = (todK <= 0.5 ? 1 + 0.6 * todK : 1.3 - 1.9 * (todK - 0.5)) * (1 - 0.85 * r); U.uStar.value = 0.9 * sstep(0.7, 1, todK) * (1 - 0.95 * r);   // (the rain's clouds hide them)
     // the clouds (quality 'high'): white by day (a touch of the sun's colour), pink and orange at dusk and at dawn, dark at night, grey and

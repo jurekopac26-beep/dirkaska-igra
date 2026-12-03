@@ -55,7 +55,7 @@
   // applyTheme's hook: the day's light (D) and the dusk's or the dawn's (K) of the track (def) whose theme (id) is being applied
   function apply(D, K, dawn, def, id) {
     if (!real(def) || (def.theme && def.theme !== id)) return;   // (a theme applied while the previous track was still curTrack: as it was)
-    const S = pos(def.sonce), L = Math.hypot(D.off[0], D.off[1], D.off[2]);
+    const N = Render.ext.nebo, S = pos(def.sonce, N ? N.ura(def) : null), L = Math.hypot(D.off[0], D.off[1], D.off[2]);
     const el = Math.max(MIN_EL, S.el) * R, hl = Math.hypot(S.d[0], S.d[2]) || 1;
     D.off = [S.d[0] / hl * Math.cos(el) * L, Math.sin(el) * L, S.d[2] / hl * Math.cos(el) * L];
     if (S.el < WARM) { const k = WARM_K * (WARM - Math.max(0, S.el)) / WARM; D.sunC.setRGB(D.sunC.r * (1 + (WARM_C[0] - 1) * k), D.sunC.g * (1 + (WARM_C[1] - 1) * k), D.sunC.b * (1 + (WARM_C[2] - 1) * k)); }

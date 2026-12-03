@@ -14,8 +14,8 @@ const FV = '#ifdef USE_FOG\n\tfogDepth = - mvPosition.z;\n#endif';
 const lib = { basic: { uniforms: { fogColor: { value: 0 } } }, depth: { uniforms: {} } };
 const ctx = vm.createContext({ Render: { ext: {}, buildWorld() {} }, Math, Float32Array, WeakMap, isFinite,
   THREE: { ShaderChunk: { fog_vertex: FV, fog_pars_vertex: '', fog_pars_fragment: '', fog_fragment: '#ifdef USE_FOG\n\tx;\n#endif' }, ShaderLib: lib, UniformsLib: { fog: { fogColor: { value: 0 } } } } });
-for (const f of ['render-sonce.js', 'render-megla.js']) vm.runInContext(fs.readFileSync(path.join(REPO, 'js', f), 'utf8'), ctx);
-const S = ctx.Render.ext.sonce, M = ctx.Render.ext.megla;
+for (const f of ['render-sonce.js', 'render-megla.js', 'render-nebo.js']) vm.runInContext(fs.readFileSync(path.join(REPO, 'js', f), 'utf8'), ctx);
+const S = ctx.Render.ext.sonce, M = ctx.Render.ext.megla, NB = ctx.Render.ext.nebo;
 
 // the tracks' own days, read from their files (the line that names sonce and megla)
 const defs = [];
@@ -53,6 +53,21 @@ for (const d of defs) {
   M.frame(T, [0, 3, 4], { r: 1, g: 0.9, b: 0.8 }, { color: { r: 0.5, g: 0.6, b: 0.7 } });
   check(`${d.id}: the fog on, its density 3.912 / visibility at the road's lowest point`, P[3] === 1 && Math.abs(P[0] - 3.912 / (d.megla.vid * 1000)) < 1e-9 && Math.abs(P[1] - 1 / d.megla.H) < 1e-9 && P[2] === 5, Array.from(P).join(', '));
   check(`${d.id}: the fog's share at most 60 %, none nearer than 30 m`, Math.abs(M.U.hzF[3] - 0.6) < 1e-6 && M.U.hzC[3] === 30 && Math.abs(Math.hypot(M.U.hzS[0], M.U.hzS[1], M.U.hzS[2]) - 1) < 1e-6);
+  // the sky and the light of the hour (js/render-nebo.js): the options' hours, the season, the valley's layer, the zenith
+  {
+    const hA = NB.ura(d), vA = NB.dol(d), z = (def) => { const c = { r: 0.25, g: 0.49, b: 0.82 }; NB.zenith(c, def); return c; }, zA = z(d);
+    NB.debug.v = 'B'; const hB = NB.ura(d), pB = S.pos(d.sonce, hB), vB = NB.dol(d), zB = z(d);
+    NB.debug.v = 'C'; const hC = NB.ura(d), pC = S.pos(d.sonce, hC), vC = NB.dol(d);
+    const off = [{ ...d, test: true }, { ...d, pending: true }, { id: 'x' }].every(x => NB.dol(x) === null && z(x).b === 0.82);
+    NB.debug.v = null;
+    check(`${d.id}: the hour as the track names it; option B the sun ${NB.LOW_EL}° high in the west, option C in the east`,
+      hA === d.sonce.ura && Math.abs(pB.el - NB.LOW_EL) < 0.5 && pB.d[0] < 0 && hB > hA && Math.abs(pC.el - NB.LOW_EL) < 0.5 && pC.d[0] > 0 && hC < hA, `A ${hA}, B ${hB.toFixed(2)}, C ${hC.toFixed(2)}`);
+    check(`${d.id}: the season of its date`, NB.season(d) === 'summer' && NB.season({ sonce: { ...d.sonce, lat: -30 } }) === 'winter' && NB.season({ sonce: { ...d.sonce, datum: '10-05' } }) === 'autumn');
+    check(`${d.id}: the valley's mist thickest in the morning, thinnest in the afternoon; the zenith deeper under a lower sun; none on a test, a pending, a plain track`,
+      vC.vid < vB.vid && vB.vid < vA.vid && vC.H < vA.H && zB.b <= zA.b && zB.r < zA.r && zA.r <= 0.25 && off, `visibility ${vA.vid.toFixed(0)} / ${vB.vid.toFixed(0)} / ${vC.vid.toFixed(0)} km`);
+    const T2 = { def: d, len: 1000, elevAt: () => ({ y: 0 }) }; M.frame(T2, [0, 3, 4], { r: 1, g: 1, b: 1 }, { color: { r: 0.5, g: 0.6, b: 0.7 } });
+    check(`${d.id}: the valley's layer in the fog's numbers, 3.912 / its visibility`, Math.abs(M.U.hzN[0] - 3.912 / (vA.vid * 1000)) < 1e-9 && Math.abs(M.U.hzN[1] - 1 / vA.H) < 1e-9);
+  }
   for (const [name, def] of [['a test track', { ...d, test: true }], ['a pending track', { ...d, pending: true }], ['a track without def.sonce and def.megla', { id: 'x' }]]) {
     const D2 = { off: [-80, 96, 70], sunC: { setRGB() { this.hit = 1; } } }, K2 = { off: [-120, 30, 40] };
     S.apply(D2, K2, false, def, undefined); M.frame({ def, len: 1000, elevAt: () => ({ y: 0 }) }, [0, 3, 4], col, { color: col });
