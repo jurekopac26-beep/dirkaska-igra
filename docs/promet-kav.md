@@ -12,7 +12,41 @@ Države (`PROMET_SETS.kav`): Latvia, Russia, Georgia, Armenia, Kazakhstan, Uzbek
 2. Vozila po vrsti pogostosti, podrobna kot KOLIBRI; najprej 4. Vsako: `js/promet/<id>.js` in vrstica pod oznako `promet kav` v `index.html`.
 3. Ime: žival te regije (slovensko, velike črke), ki je ni med avti ali v drugih vejah `promet/*`.
 
-## Vozila
+## Vrste vozil v prometu (po pogostosti, viri spodaj)
 
-| # | id | IME | vrsta | dolžina | barva | vir |
-|---|---|---|---|---|---|---|
+Statistike voznih parkov po obliki karoserije teh držav niso objavljene; vrstni red je iz števila vozil v voznem parku (Rusija),
+prodaje in proizvodnje (Rusija, Kazahstan, Uzbekistan, Latvija) in uvoza (Gruzija). Samo oblika in mere razreda, brez znamk in modelov.
+
+| # | vrsta (oblika) | mere razreda | kje pogosta | vir |
+|---|---|---|---|---|
+| 1 | kompaktna limuzina s 4 vrati, sprednji pogon | 4,3–4,4 m | vse države; največ novih in v voznem parku | [1], [2], [4], [5] |
+| 2 | kompaktni SUV (crossover), 5 vrat | 4,3–4,5 m | Rusija (več kot 70 % prodaje 2025), Kazahstan, Uzbekistan, Latvija | [3], [5], [6], [8] |
+| 3 | škatlasta limuzina iz 70. in 80. let, zadnji pogon | 4,1 m | Rusija (največ v voznem parku, prva med rabljenimi 2025), Kavkaz, Srednja Azija | [1], [7] |
+| 4 | majhen terenec s 3 vrati, stalni štirikolesni pogon | 3,7 m | Rusija (okoli 1 milijon v voznem parku), Kazahstan | [1], [2] |
+| 5 | mikrokombi (enoprostorec na mikro šasiji) | 3,5 m | Uzbekistan (druga po prodaji 2025) | [6] |
+| 6 | hibridni liftback srednjega razreda | 4,5 m | Gruzija (prvi po uvozu), Armenija; taksiji | [9] |
+| 7 | srednja limuzina | 4,9 m | Gruzija (drugi po uvozu), Kazahstan | [9] |
+| 8 | mini poltovornjak na mikro šasiji | 3,4 m | Uzbekistan | [6] |
+| 9 | velik SUV s tremi vrstami sedežev | 4,7 m | Latvija (prvi po prodaji 2024) | [8] |
+| 10 | mikro hatchback s 5 vrati | 3,6 m | Uzbekistan, Kazahstan | [6], [5] |
+
+Viri: [1] vozni park Rusije 2025 (2107 1,2 mio., kompaktna limuzina 1,1 mio., terenec 1 mio.):
+https://www.zr.ru/content/news/976689-nazvany-samye-populyarnye-avtom/ ; [2] prodaja Rusija 2025 (Autostat):
+https://finance.mail.ru/article/avtostat-prodazhi-novyh-lada-v-rf-v-2025-godu-snizilis-na-244-69194720/ ; [3] delež SUV v Rusiji 2025:
+https://www1.ru/en/news/2025/10/04/dolia-segmenta-krossoverov-na-rynke-novyx-masin-v-rossii-ustanovila-rekord.html ; [4] limuzine in hatchbacki
+v Rusiji 2025: https://www1.ru/en/news/2025/07/10/na-rossiiskom-avtorynke-pocti-ne-ostalos-xetcbekov.html ; [5] Kazahstan, najbolj prodajani
+2025: https://en.tengrinews.kz/kazakhstan_news/top-5-most-popular-car-brands-in-kazakhstan-named-269094 ; [6] Uzbekistan, prodaja in
+proizvodnja 2025: https://kun.uz/en/news/2025/10/10/uzbekistans-car-market-sees-growing-competition-as-chevrolet-share-drops ,
+https://stat.uz/en/press-center/news-of-committee/66468-2025-jilda-zbekistonda-eng-k-p-cobalt-avtomobili-ishlab-chi-arildi-4 ; [7] rabljeni v
+Rusiji 2025: https://www1.ru/en/news/2026/01/27/lada-2107-vozglavila-reiting-bu-avtomobilei-v-rossii-v-2025-godu.html ; [8] Latvija 2024:
+https://bestsellingcarsblog.com/2025/02/latvia-full-year-2024-skoda-kodiaq-upsets-toyota-rav4/ ; [9] Gruzija, uvoz po modelih:
+https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 .
+
+## Vozila (najprej 4)
+
+| # | id | IME | vrsta | dolžina | barva |
+|---|---|---|---|---|---|
+| 1 | kulan | KULAN | kompaktna limuzina, 4 vrata | 4,4 m | srebrna, bela, bež |
+| 2 | manul | MANUL | kompaktni SUV | 4,4 m | bela, srebrna, rdeča |
+| 3 | bobak | BOBAK | škatlasta limuzina 70. in 80. let | 4,15 m | bež, svetlo modra, rumena |
+| 4 | argali | ARGALI | majhen terenec s 3 vrati | 3,74 m | svetlo zelena, bela, bež |
