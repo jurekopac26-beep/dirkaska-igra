@@ -1,7 +1,7 @@
 // Koror: an open road with four ways to drive it on one card, as Savusavu (def.modes: the race, the time trial, the duel in the traffic and
 // the run from the police). The road: the real line of the main road from the southern tip of Babeldaob over the bridge, along the causeways by the lagoon and
-// up the wooded hill into Koror (Palau), at full scale and about 3.3 km: from ~5 m above the bridge down to the causeways (~3 m) and up the
-// hill to the town (~56 m); right-hand traffic. The bridge is drawn as a walled causeway (def.bridges: the sea floor right past its barriers).
+// up the wooded hill into Koror (Palau), at full scale and about 3.3 km: from ~3 m before the bridge (~11 m at its middle) down to the causeways (~2.5 m) and up the
+// hill to the town (~51 m; the ground model, tools/koror-visine.py); right-hand traffic. The bridge is drawn as a walled causeway (def.bridges: the sea floor right past its barriers).
 // Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land
 // cover's run-length code, the satellite colours (one RGB 5-6-5 per terrain cell near the road), the far view's grid with the lagoon. A whole
 // race into the town (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the
@@ -21,7 +21,7 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 10 m wide, right-hand traffic, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && !def.leftHand && def.name === 'Koror, Palau' && def.en.name === 'Koror, Palau',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~5 m above the bridge over the lagoon and up to the town (~56 m), 3.2-3.4 km', Math.abs(def.alt[0] - 5) < 5 && Math.abs(def.alt[1] - 56) < 5 && T.raceLen > 3200 && T.raceLen <= 3400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~3 m before the bridge over the lagoon and up to the town (~51 m), 3.2-3.4 km', Math.abs(def.alt[0] - 3) < 5 && Math.abs(def.alt[1] - 51) < 5 && T.raceLen > 3200 && T.raceLen <= 3400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('koror'));
 
