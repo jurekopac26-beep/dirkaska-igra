@@ -18,11 +18,12 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
     `${A}:js/tracks/a.js:TRACK_DEFS.push`,
     `${A}:js/tracks/b.js:TRACK_DEFS.push`, `${A}:js/tracks/b.js:id: 'b', test: true`,
     `${A}:js/tracks/c.js:TRACK_DEFS.push`, `${A}:js/tracks/c.js:id: 'c', name: 'C', pending: true`,
+    `${A}:js/tracks/d.js:TRACK_DEFS.push`, `${A}:js/tracks/d.js:variantOf: '`,
     `${A}:js/cars/x.js:VEHICLE_DEFS.push`, `${A}:js/cars/x.js:cat: '`,
     `${A}:js/cars/promet.js:VEHICLE_DEFS.push`,
     '', 'neznano',
   ], [A]).get(A);
-  check('a real track counts, a test and a pending one do not; a car needs a category', st.proge === 1 && st.avti === 1 && st.imaAvte, JSON.stringify(st));
+  check('a real track counts, a test, a pending one and a variant do not; a car needs a category', st.proge === 1 && st.avti === 1 && st.imaAvte, JSON.stringify(st));
 
   // 22.30 UTC on 2. 12. is 23.30 in Ljubljana (still 2. 12.); 23.30 UTC is 3. 12.
   const s = (iso) => Date.parse(iso) / 1000;

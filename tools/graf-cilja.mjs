@@ -4,7 +4,7 @@
 //   node tools/graf-cilja.mjs                 posodobi docs/graf-cilja.svg in tabelo v docs/graf-cilja.md iz zgodovine origin/main (ali main)
 //   node tools/graf-cilja.mjs --ref <veja>    iz druge veje
 //   node tools/graf-cilja.mjs --izpis         samo izpiše dneve (brez pisanja datotek)
-// Štetje (isto kot meni): proga = datoteka js/tracks/*.js s TRACK_DEFS.push, ki v vrstici z `id:` nima `test: true` ali `pending: true`;
+// Štetje (isto kot meni): proga = datoteka js/tracks/*.js s TRACK_DEFS.push, ki v vrstici z `id:` nima `test: true` ali `pending: true` in ni različica druge (`variantOf`, kot meni);
 // avto = datoteka js/cars/*.js z VEHICLE_DEFS.push in kategorijo (`cat:`); prometna vozila (brez kategorije) ne štejejo.
 // Dan je zadnji commit prve linije `main` tistega dne; dan brez commita prevzame prejšnje stanje. Plitev klon da samo del zgodovine
 // (orodje opozori; `git fetch --unshallow origin main`).
@@ -39,7 +39,7 @@ export function prestej(vrstice, revs) {
     if (/TRACK_DEFS\.push/.test(z)) o.add('proga');
     else if (/VEHICLE_DEFS\.push/.test(z)) o.add('vozilo');
     else if (/\bcat: '/.test(z)) o.add('cat');
-    else if (/\b(test|pending): true/.test(z)) o.add('skrita');
+    else if (/\b(test|pending): true|\bvariantOf: '/.test(z)) o.add('skrita');
     g.set(pot, o);
   }
   const out = new Map();
@@ -142,7 +142,7 @@ export function iz_gita(ref, cwd) {
   const poDnevih = zadnjiPoDnevih(commits), revs = [...new Set(poDnevih.values())];
   const vrstice = [];
   for (let i = 0; i < revs.length; i += 50) {   // (git grep čez več revizij naenkrat; ukazna vrstica ostane kratka)
-    const r = spawnSync('git', ['grep', '-o', '-E', "TRACK_DEFS\\.push|VEHICLE_DEFS\\.push|\\bcat: '|id: '[a-z0-9_-]+'.*\\b(test|pending): true", ...revs.slice(i, i + 50), '--', 'js/tracks/*.js', 'js/cars/*.js'], { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+    const r = spawnSync('git', ['grep', '-o', '-E', "TRACK_DEFS\\.push|VEHICLE_DEFS\\.push|\\bcat: '|id: '[a-z0-9_-]+'.*\\b(test|pending): true|\\bvariantOf: '", ...revs.slice(i, i + 50), '--', 'js/tracks/*.js', 'js/cars/*.js'], { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
     if (r.status > 1) throw new Error('git grep: ' + r.stderr);
     vrstice.push(...r.stdout.split('\n'));
   }
