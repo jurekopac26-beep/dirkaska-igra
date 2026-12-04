@@ -13,11 +13,11 @@
 //   node tools/shot.mjs suzuka --m 0 --cas vecer                        (the time of day: jutro, dan (default), vecer, noc)
 //   node tools/shot.mjs --nabor --pred HEAD^1                           (the set the workflow uses: NABOR and the real tracks the change touches)
 //   node tools/shot.mjs spa --m 400 --avto miska --pred main            (--avto <id>: the player's car, as the quick entry's avto=)
-//   node tools/shot.mjs livorno --m 270 --q <key>=<value>               (--q <query>: more of the address's parameters, for a build's temporary switch)
 //   node tools/shot.mjs spa --m 900 --guma 0.8 --velika --pred main    (--guma <0-1>: the rubber laid on a circuit, Race mb.rb, as late in a long
 //                                                                       race: at the start none is laid, so the rubbered-in line and the marbles
 //                                                                       would not show; an open road has no race rubber, there it does nothing.
 //                                                                       --velika: pictures twice the size, 1280 x 720 and 720 x 1280, to show a person)
+//   node tools/shot.mjs livorno --m 270 --q <key>=<value>               (--q <query>: more of the address's parameters, for a build's temporary switch)
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -35,7 +35,7 @@ const CHANGED = 0.5;   // (a picture counts as changed from this share of change
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; }, has = (k) => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const CAS = { jutro: 'dawn', dan: 'day', vecer: 'dusk', 'večer': 'dusk', noc: 'night', 'noč': 'night' };
-const mArg = flag('--m'), tArg = flag('--t'), vreme = flag('--vreme'), avto = flag('--avto'), cas = flag('--cas'), pred = flag('--pred'), extra = flag('--q'), gumaArg = flag('--guma'), out = path.resolve(flag('--out') || path.join(REPO, 'test-results', 'shots'));
+const mArg = flag('--m'), tArg = flag('--t'), vreme = flag('--vreme'), avto = flag('--avto'), cas = flag('--cas'), pred = flag('--pred'), gumaArg = flag('--guma'), extra = flag('--q'), out = path.resolve(flag('--out') || path.join(REPO, 'test-results', 'shots'));
 const root = path.resolve(flag('--root') || process.env.GAME_ROOT || REPO), nabor = has('--nabor'), nizka = has('--nizka'), velika = has('--velika');   // (--nizka: the graphics detail NIZKA, as perf.test.mjs measures the phone's load)
 let orient = ['pokonci', 'lezece'].filter(o => has('--' + o)); if (!orient.length) orient = ['pokonci', 'lezece'];
 const ids = args.filter(a => !a.startsWith('--')), bad = args.filter(a => a.startsWith('--'));
@@ -96,6 +96,7 @@ async function takeAll(browser, gameRoot, tag) {
       const n0 = errors.length;
       await page.goto(srv.base + '/index.html?' + q);
       await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+      await page.evaluate(async () => { const W = window.Render && Render.world; if (W && W.landmarkLoad) await W.landmarkLoad; });   // (a landmark made in Blender, js/znamenitost.js: its model, not the simple one drawn until it comes)
       const st = await page.evaluate((id) => { const g = window.__game; return { bad: g.quick.q.bad, race: !!(g.race && g.race.track.def.id === id), test: !!(Core.TRACKS.find(d => d.id === id) || {}).test }; }, id);
       if (st.bad.length || !st.race) { problems.push(`${tag}: ${id}: no race (${st.bad.join(', ') || 'the quick entry did not start one'})`); continue; }
       if (st.test) console.log(`(${id} is a test track: CLAUDE.md asks for a real one for pictures before / after)`);
