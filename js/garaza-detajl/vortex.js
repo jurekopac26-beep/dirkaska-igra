@@ -96,7 +96,8 @@
       B.kvader(M.reza, 'spredaj', null, x + 0.01, y + 0.02, z + smer * L * 0.45, 0.014, 0.01, L * 0.9, [0, smer * 0.1, nag || 0]);
       B.kvader(M.plast, 'spredaj', null, x + 0.025, y + 0.03, z + smer * L * 0.5, 0.008, 0.016, L, [0, smer * 0.1, nag || 0]); }
     // ploščati hladilnik z rebri
-    function hladilnik(c, x, y, z, h, w, rebra, mat) { B.kvader(mat || M.alu, c, null, x, y, z, 0.03, h, w); if (fino) for (let i = 0; i < rebra; i++) B.kvader(M.reza, c, null, x + 0.017, y, z - w / 2 + (i + 0.5) * w / rebra, 0.002, h * 0.92, 0.006); }
+    function hladilnik(c, x, y, z, h, w, rebra, mat) { B.notr(true); hladilnik0(c, x, y, z, h, w, rebra, mat); B.notr(false); }   // notranjost (osnova.js B.notr)
+    function hladilnik0(c, x, y, z, h, w, rebra, mat) { B.kvader(mat || M.alu, c, null, x, y, z, 0.03, h, w); if (fino) for (let i = 0; i < rebra; i++) B.kvader(M.reza, c, null, x + 0.017, y, z - w / 2 + (i + 0.5) * w / rebra, 0.002, h * 0.92, 0.006); }
     // rezervno kolo leže (pnevmatika in platišče)
     function rezervno(c, x, y, z, r, sir) { B.kos(M.guma, c, null, new THREE.TorusGeometry(r - sir * 0.5, sir * 0.5, 8, seg + 4).rotateX(Math.PI / 2), [x, y, z]); B.valj(M.alu, c, null, x, y, z, r - sir * 0.9, sir * 0.7, 'y', seg); }
     // zadnja odsevnika v odbijaču
@@ -104,9 +105,10 @@
     // štiri zavore in vzmetne noge za kolesa K = [[x, y, z] × 4]
     function kolesa(K, R, tipi, vz) { for (let k = 0; k < 4; k++) { const [x, y, z] = K[k], s = z < 0 ? -1 : 1; zavora(k, x, y, z - s * 0.045, s, R, tipi[k]);
         if (vz) { const c = s < 0 ? 'levo' : 'desno'; vzmet(c, x + (vz.dx || 0), y - 0.06, z - s * vz.dz, vz.h, vz.r);
-          B.kvader(M.lito, c, null, x, y - 0.05, z - s * (vz.dz + 0.12), 0.06, 0.03, 0.34); } } }   // spodnja roka
+          B.notr(true); B.kvader(M.lito, c, null, x, y - 0.05, z - s * (vz.dz + 0.12), 0.06, 0.03, 0.34); B.notr(false); } } }   // spodnja roka (notranjost)
     // motor: o = {x, y (spodaj bloka), z, n valjev, os 'x' vzdolžno | 'z' prečno, v (V-motor), turbo, c cona, L dolžina, menjalnik}
-    function motor(o) { const c = o.c || 'spredaj', n = o.n || 4, L = o.L || n * 0.11, vzd = o.os !== 'z', h = 0.24;
+    function motor(o) { B.notr(true); motor0(o); B.notr(false); }   // notranjost (osnova.js B.notr)
+    function motor0(o) { const c = o.c || 'spredaj', n = o.n || 4, L = o.L || n * 0.11, vzd = o.os !== 'z', h = 0.24;
       const P = (u, y, w) => vzd ? [o.x + u, y, o.z + w] : [o.x + w, y, o.z + u];   // u vzdolž ročične gredi, w prečno
       const kv = (m, u, y, w, su, sy, sw, r) => { const p = P(u, y, w); vzd ? B.kvader(m, c, null, p[0], p[1], p[2], su, sy, sw, r) : B.kvader(m, c, null, p[0], p[1], p[2], sw, sy, su, r); };
       const vl = (m, u, y, w, r0, d, osv, sg) => { const p = P(u, y, w); B.valj(m, c, null, p[0], p[1], p[2], r0, d, osv, sg || 10); };
@@ -162,6 +164,7 @@
       brisalci: [[1.06, 0.89, -0.52, 0.52, 1, 0.5], [1.06, 0.89, 0.02, 0.48, 1, 0.5]] });
     T.motor({ x: 1.45, y: 0.4, z: 0, n: 4, os: 'x', turbo: true, turboW: 1, L: 0.44, v: false });
     B.kvader(M.alu, 'spredaj', null, 1.25, 0.8, 0, 0.3, 0.05, 0.42); if (T.fino) for (let i = 0; i < 16; i++) B.kvader(M.reza, 'spredaj', null, 1.25, 0.826, -0.2 + i * 0.027, 0.28, 0.002, 0.006);   // zgornji hladilnik zraka pod zajemalnikom
+    B.notr(true);   // pod pokrovom in podvozje: notranjost (riše se le ob odprtem delu ali luknji)
     T.hladilnik('spredaj', 2.0, 0.55, 0, 0.34, 0.86, 18, M.lito); B.valj(M.plast, 'spredaj', null, 1.92, 0.55, -0.2, 0.15, 0.05, 'x', seg); B.valj(M.plast, 'spredaj', null, 1.92, 0.55, 0.22, 0.13, 0.05, 'x', seg);
     for (const s of [-1, 1]) B.valj(M.alu, 'spredaj', null, 1.32, 0.76, s * 0.62, 0.06, 0.04, 'y', 12);
     T.palica(M.alu, 'spredaj', null, [1.32, 0.77, -0.62], [1.32, 0.77, 0.62], 0.016, 8);
@@ -169,6 +172,7 @@
     B.valj(M.alu, 'streha', null, 0.55, 0.36, 0, 0.12, 0.2, 'x', seg);   // sredinski diferencial
     T.palica(M.jeklo, 'streha', null, [0.45, 0.35, 0], [-1.25, 0.32, 0], 0.03, 8); B.valj(M.jeklo, 'zadaj', null, -1.37, 0.32, 0, 0.11, 0.2, 'z', seg);
     for (const s of [-1, 1]) { T.palica(M.jeklo, 'zadaj', null, [-1.37, 0.32, s * 0.12], [-1.37, 0.32, s * 0.7], 0.025, 8); T.palica(M.jeklo, 'spredaj', null, [1.32, 0.32, s * 0.15], [1.32, 0.32, s * 0.7], 0.025, 8); }
+    B.notr(false);
     B.kvader(M.plast, 'zadaj', null, -1.95, 1.0, 0, 0.35, 0.03, 1.25); B.kvader(M.alu, 'zadaj', null, -2.2, 0.32, 0, 0.18, 0.02, 1.0);   // polica, zaščita pod odbijačem
     return B.konec();
   };

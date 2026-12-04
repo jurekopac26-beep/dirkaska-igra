@@ -49,7 +49,7 @@ try {
     await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 240000 });
     await page.waitForFunction(() => { const c = __garage.G.cur; return c && c.gd && c.gd.detajl; }, null, { timeout: 30000 }).catch(() => {});
     const st = () => page.evaluate(() => { const c = __garage.G.cur, gd = c.gd || {}, bad = [], dark = []; let n = 0;
-      for (const R of gd.obj || []) R.traverse(o => { if (!o.isMesh) return; n++; if (GarazaOsnova.CONE.indexOf(o.userData.cona) < 0 && !/^kolo-[0-3]$/.test(o.userData.del || '')) bad.push(o.name);
+      for (const R of gd.obj || []) R.traverse(o => { if (!o.isMesh) return; n++; if (GarazaOsnova.CONE.indexOf(o.userData.cona) < 0 && !/^kol(o-[0-3]|a)$/.test(o.userData.del || '')) bad.push(o.name);
         const k = o.material && o.material.color; if (k && Math.max(k.r, k.g, k.b) < 0.12) dark.push(o.material.name || k.getHexString()); });
       const hid = []; for (const R of gd.obj || []) R.traverse(o => { if (o.isMesh && !o.visible && o.userData.del) hid.push(o.userData.del); });
       return { id: c.M.id, det: !!gd.detajl, n, bad, dark, stev: gd.stevilke, stanje: gd.stanje, hid, wheels: c.wheels.map(w => w.obj.visible), pop: !document.getElementById('g-popravi').hidden,

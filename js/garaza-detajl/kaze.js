@@ -96,7 +96,8 @@
       B.kvader(M.reza, 'spredaj', null, x + 0.01, y + 0.02, z + smer * L * 0.45, 0.014, 0.01, L * 0.9, [0, smer * 0.1, nag || 0]);
       B.kvader(M.plast, 'spredaj', null, x + 0.025, y + 0.03, z + smer * L * 0.5, 0.008, 0.016, L, [0, smer * 0.1, nag || 0]); }
     // ploščati hladilnik z rebri
-    function hladilnik(c, x, y, z, h, w, rebra, mat) { B.kvader(mat || M.alu, c, null, x, y, z, 0.03, h, w); if (fino) for (let i = 0; i < rebra; i++) B.kvader(M.reza, c, null, x + 0.017, y, z - w / 2 + (i + 0.5) * w / rebra, 0.002, h * 0.92, 0.006); }
+    function hladilnik(c, x, y, z, h, w, rebra, mat) { B.notr(true); hladilnik0(c, x, y, z, h, w, rebra, mat); B.notr(false); }   // notranjost (osnova.js B.notr)
+    function hladilnik0(c, x, y, z, h, w, rebra, mat) { B.kvader(mat || M.alu, c, null, x, y, z, 0.03, h, w); if (fino) for (let i = 0; i < rebra; i++) B.kvader(M.reza, c, null, x + 0.017, y, z - w / 2 + (i + 0.5) * w / rebra, 0.002, h * 0.92, 0.006); }
     // rezervno kolo leže (pnevmatika in platišče)
     function rezervno(c, x, y, z, r, sir) { B.kos(M.guma, c, null, new THREE.TorusGeometry(r - sir * 0.5, sir * 0.5, 8, seg + 4).rotateX(Math.PI / 2), [x, y, z]); B.valj(M.alu, c, null, x, y, z, r - sir * 0.9, sir * 0.7, 'y', seg); }
     // zadnja odsevnika v odbijaču
@@ -104,9 +105,10 @@
     // štiri zavore in vzmetne noge za kolesa K = [[x, y, z] × 4]
     function kolesa(K, R, tipi, vz) { for (let k = 0; k < 4; k++) { const [x, y, z] = K[k], s = z < 0 ? -1 : 1; zavora(k, x, y, z - s * 0.045, s, R, tipi[k]);
         if (vz) { const c = s < 0 ? 'levo' : 'desno'; vzmet(c, x + (vz.dx || 0), y - 0.06, z - s * vz.dz, vz.h, vz.r);
-          B.kvader(M.lito, c, null, x, y - 0.05, z - s * (vz.dz + 0.12), 0.06, 0.03, 0.34); } } }   // spodnja roka
+          B.notr(true); B.kvader(M.lito, c, null, x, y - 0.05, z - s * (vz.dz + 0.12), 0.06, 0.03, 0.34); B.notr(false); } } }   // spodnja roka (notranjost)
     // motor: o = {x, y (spodaj bloka), z, n valjev, os 'x' vzdolžno | 'z' prečno, v (V-motor), turbo, c cona, L dolžina, menjalnik}
-    function motor(o) { const c = o.c || 'spredaj', n = o.n || 4, L = o.L || n * 0.11, vzd = o.os !== 'z', h = 0.24;
+    function motor(o) { B.notr(true); motor0(o); B.notr(false); }   // notranjost (osnova.js B.notr)
+    function motor0(o) { const c = o.c || 'spredaj', n = o.n || 4, L = o.L || n * 0.11, vzd = o.os !== 'z', h = 0.24;
       const P = (u, y, w) => vzd ? [o.x + u, y, o.z + w] : [o.x + w, y, o.z + u];   // u vzdolž ročične gredi, w prečno
       const kv = (m, u, y, w, su, sy, sw, r) => { const p = P(u, y, w); vzd ? B.kvader(m, c, null, p[0], p[1], p[2], su, sy, sw, r) : B.kvader(m, c, null, p[0], p[1], p[2], sw, sy, su, r); };
       const vl = (m, u, y, w, r0, d, osv, sg) => { const p = P(u, y, w); B.valj(m, c, null, p[0], p[1], p[2], r0, d, osv, sg || 10); };
@@ -164,6 +166,7 @@
     T.hladilnik('spredaj', 2.08, 0.42, 0, 0.18, 1.1, 24);   // sprednji hladilnik polnilnega zraka
     T.hladilnik('spredaj', 1.88, 0.6, 0, 0.32, 0.8, 18, M.lito);   // hladilnik vode
     T.palica(M.alu, 'spredaj', null, [2.06, 0.42, 0.5], [1.3, 0.55, 0.32], 0.035, 10); T.palica(M.alu, 'spredaj', null, [2.06, 0.42, -0.5], [1.45, 0.66, -0.22], 0.035, 10);   // cevi polnilnega zraka
+    B.notr(true);   // pod pokrovom in podvozje: notranjost (riše se le ob odprtem delu ali luknji)
     B.valj(M.plast, 'spredaj', null, 1.7, 0.6, 0, 0.17, 0.05, 'x', seg);   // ventilator
     for (const s of [-1, 1]) { B.valj(M.alu, 'spredaj', null, 1.21, 0.74, s * 0.6, 0.06, 0.04, 'y', 12); }   // vrha vzmetnih nog
     T.palica(M.alu, 'spredaj', null, [1.21, 0.75, -0.6], [1.21, 0.75, 0.6], 0.016, 8);   // opornica med njima
@@ -172,6 +175,7 @@
     B.valj(M.jeklo, 'zadaj', null, -1.26, 0.31, 0, 0.11, 0.2, 'z', seg);   // diferencial
     T.palica(M.jeklo, 'zadaj', null, [-1.26, 0.31, -0.12], [-1.26, 0.31, -0.7], 0.025, 8); T.palica(M.jeklo, 'zadaj', null, [-1.26, 0.31, 0.12], [-1.26, 0.31, 0.7], 0.025, 8);   // polgredi
     T.palica(M.jeklo, 'streha', null, [-1.15, 0.33, 0], [0.4, 0.4, 0], 0.03, 8);   // kardanska gred
+    B.notr(false);
     for (const s of [-1, 1]) B.kvader(M.oranzno, s < 0 ? 'levo' : 'desno', null, 1.75, 0.56, s * 0.88, 0.07, 0.025, 0.006);   // stranska smernika
     B.kvader(M.plast, 'zadaj', null, -2.0, 0.92, 0, 0.3, 0.03, 1.2);   // polica
     return B.konec();
