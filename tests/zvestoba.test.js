@@ -28,6 +28,8 @@ const opozori = (name, detail) => { warn++; console.log(`WARN ${name}${detail ? 
   check('skupna = povprečje vrst s podatkom', Z.skupna({ ceste: 80, stavbe: 40, gozd: null, voda: null, ograje: 60 }) === 60 && Z.skupna({}) === null);
   check('legenda lc: drevje, brez ruševja', JSON.stringify(Z.lcGozd('// lc: 0 grass, 1 beech forest, 2 dwarf pine, 3 rock, 4 spruce woods\n')) === '[1,4]');
   check('legenda lc: brez legende = null', Z.lcGozd('// no land cover here\n') === null);
+  check('legenda lc: seznam »forest / scrub / settlement« = razredi od 1', JSON.stringify(Z.lcGozd('// data: land cover (OSM: forest / scrub /\n  // settlement, 16 m cells)\n')) === '[1]');
+  check('legenda lc: omembe »(lc N)« v kodi sveta', JSON.stringify(Z.lcGozdOpis('  // grass (lc 0), the forest floor (lc 1), the scrub (lc 2)\n')) === '[1]');
   // zapisane ocene prog
   const jf = path.join(ROOT, 'docs', 'realizem-zvestoba.json');
   check('docs/realizem-zvestoba.json obstaja', fs.existsSync(jf));

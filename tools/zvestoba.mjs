@@ -135,16 +135,33 @@ function lcRazred(L) {
   return (x, z) => { const i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? -1 : a[j * L.nx + i]; };
 }
 const DREVO = /\b(trees?|forests?|woods?|woodland|palms?|pines?|jungle|groves?|orchards?|plantations?|firs?|spruces?|oaks?|beech(es)?|larch\w*|eucalypt\w*|rainforest|thickets?)\b/i;
-export function lcGozd(src) {    // razredi lc, ki so po legendi v komentarju proge drevje (null: legende ni)
+const NIDREVO = /\b(dwarf|shrubs?|scrub|no|without|bare)\b/i;
+export function lcGozd(src) {    // razredi lc, ki so po legendi v komentarju drevje (null: legende ni)
   const lines = src.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const L = lines[i], k = L.search(/\blc\b[^:\n]{0,60}:\s*\d/); if (k < 0 || L.slice(0, k).indexOf('//') < 0) continue;
-    let t = L.slice(k); for (let j = 1; j < 4 && i + j < lines.length && /^\s*\/\//.test(lines[i + j]); j++) t += ' ' + lines[i + j].replace(/^\s*\/\/\s*/, '');
-    t = t.replace(/^[^:]*:/, ''); const ent = []; let prev = -1;
+    const L = lines[i], k = L.search(/\b(?:lc|land[ -]cover)\b[^:(\n]{0,60}[:(]\s*\d/); if (k < 0 || !/\/\/|\/\*|^\s*\*/.test(L.slice(0, k))) continue;
+    let t = L.slice(k); for (let j = 1; j < 4 && i + j < lines.length && /^\s*(\/\/|\*)/.test(lines[i + j]); j++) t += ' ' + lines[i + j].replace(/^\s*(\/\/|\*)\s*/, '');
+    t = t.replace(/^[^:(]*[:(]/, ''); const ent = []; let prev = -1;
     for (const e of t.matchAll(/(?:^|[,;(]|\band\b)\s*(\d{1,2})\s*(?:=|:)?\s+([^,;)]{2,60})/g)) { if (+e[1] <= prev) break; prev = +e[1]; ent.push([+e[1], e[2]]); }
-    if (ent.length >= 2) return ent.filter(e => DREVO.test(e[1]) && !/\b(dwarf|shrubs?|scrub|no|without|bare)\b/i.test(e[1])).map(e => e[0]);
+    if (ent.length >= 2) return ent.filter(e => DREVO.test(e[1]) && !NIDREVO.test(e[1])).map(e => e[0]);
   }
+  const m = src.match(/\/\/[^\n]*\bland cover \((?:OSM: )?([a-z]+(?: \/\s*(?:\/\/\s*)?[a-z]+)+)/i);   // »land cover (OSM: forest / scrub / settlement«: razredi 1, 2, 3 (0 odprto), kot legenda graditelja v js/world.js
+  if (m) return m[1].split('/').map(w => w.replace(/\/\/|\s/g, '')).map((w, i) => DREVO.test(w) && !NIDREVO.test(w) ? i + 1 : -1).filter(c => c > 0);
   return null;
+}
+export function lcGozdOpis(src) {   // brez legende: omembe »(lc N)« v komentarjih kode sveta, pred katerimi stoji drevje (»where the trees grow (lc 2)«)
+  const c = new Map();
+  for (const m of src.matchAll(/([^\n()]{0,70})\(lc (\d)\b/g)) { const t = m[1]; if (!/\/\/|\/\*|^\s*\*/.test(src.slice(Math.max(0, m.index - 300), m.index + 1).split('\n').pop() + t) && !/^\s*(\/\/|\*)/.test(t)) continue;
+    const w = t.split(/[,;:]/).pop(); if (DREVO.test(w) && !NIDREVO.test(w)) c.set(+m[2], (c.get(+m[2]) || 0) + 1); }
+  return c.size ? [...c.keys()].sort() : null;
+}
+function lcLegenda(id, srcProge) {   // [razredi, vir]: legenda proge, nato koda sveta te proge, nato skupni graditelj (js/world.js), nato omembe »(lc N)«
+  let r = lcGozd(srcProge); if (r) return [r, 'proga'];
+  const W = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /^world.*\.js$/.test(f)), beri = f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
+  const lastna = W.includes(`world-${id}.js`) ? [`world-${id}.js`] : [], druge = W.filter(f => f !== `world-${id}.js` && f !== 'world.js' && beri(f).includes(`'${id}'`));
+  for (const f of [...lastna, ...druge, ...(beri('world.js').includes(`'${id}'`) ? ['world.js'] : [])]) if ((r = lcGozd(beri(f)))) return [r, 'js/' + f];
+  for (const f of lastna) if ((r = lcGozdOpis(beri(f)))) return [r, 'js/' + f + ' (opis)'];
+  return [null, null];
 }
 function crta(arr) {             // ravna tabela števil -> točke [x, z]: glava 0-3 števila, korak 2 ali 3 (x, z, y); izbere najbolj gladko
   if (!Array.isArray(arr)) return [];
@@ -243,7 +260,7 @@ export function oceniProgo(id, C, GEO, dir) {
   const pol = list => poligoni(list.map(q => Array.isArray(q) ? q : q.P).map(vIgro)).map((q, i) => ({ ...q, luknje: (list[i].luknje || []).map(vIgro) }));
   const oG = pol(Opoly.gozd), oV = pol(Opoly.voda);
   // igra
-  const src = fs.readFileSync(path.join(ROOT, 'js', 'tracks', id + '.js'), 'utf8'), drevo = def.lc ? lcGozd(src) : null, lc = def.lc && drevo && drevo.length ? lcRazred(def.lc) : null;
+  const src = fs.readFileSync(path.join(ROOT, 'js', 'tracks', id + '.js'), 'utf8'), [drevo, drevoVir] = def.lc ? lcLegenda(id, src) : [null, null], lc = def.lc && drevo && drevo.length ? lcRazred(def.lc) : null;
   const gV = poligoni([...crte(def.lakes), ...(def.river && def.river.polys ? def.river.polys.map(crta) : [])]);
   for (let i = 0; i < M.nI; i++) for (let b = 0; b < 6; b++) {
     const k = i * 6 + b, P = M.tocke(k);
@@ -268,6 +285,7 @@ export function oceniProgo(id, C, GEO, dir) {
   const ocene = {}, podrobno = {};
   for (const k of VRSTE) { const r = f1(cel.G[k], cel.O[k]); podrobno[k] = { igra: cel.G[k].size, osm: cel.O[k].size, p: r && +r.p.toFixed(2), r: r && +r.r.toFixed(2) }; ocene[k] = r ? Math.round(r.f * 100) : null; }
   if (!lc && !(def.trees || []).length && ocene.gozd != null) { ocene.gozd = null; podrobno.gozd.op = 'v igri ni zapisa gozda (lc brez legende)'; }
+  if (lc && podrobno.gozd) podrobno.gozd.legenda = drevoVir + ': lc ' + drevo.join(', ');
   const stranske = ocene.ceste; ocene.ceste = Math.round(stranske == null ? fit.os * 100 : (fit.os * 100 + stranske) / 2);
   podrobno.ceste.os = +fit.os.toFixed(2); podrobno.ceste.stranske = stranske;
   return { id, vir: L.vir, ploscic: tiles, premik: Math.round(Math.hypot(fit.tx, fit.tz)), zasuk: fit.th, os0: +fit.os0.toFixed(2), ocene, skupaj: skupna(ocene), morje: !!def.sea, podrobno };
