@@ -25,4 +25,4 @@ Pregled grafike (O-28-6, točka 5): **sonce z jugovzhoda** (`sunOff`, kot v resn
 
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
 
-Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps; Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (Slovaški narodni muzej snm.sk, The Slovak Spectator, waymarking.com) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
+Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps; Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (stran državnega muzeja, časopisni članki, spletni popis znamenitosti) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
