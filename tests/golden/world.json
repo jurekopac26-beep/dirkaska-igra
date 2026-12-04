@@ -863,7 +863,7 @@
   "instances": 34197,
   "props": 81,
   "crowd": 54,
-  "world": "4597abb5",
+  "world": "80c28050",
   "propsHash": "8b8ca7eb",
   "floor": "1a7d8cff/8848",
   "groups": {
@@ -879,7 +879,7 @@
    "life:MeshLambertMaterial": "62d1775e",
    "lifeShadow:MeshBasicMaterial": "56960893",
    "life:MeshBasicMaterial": "abfcb4da",
-   "dolina:MeshLambertMaterial": "6ccc3622"
+   "dolina:MeshLambertMaterial": "8be9ccc5"
   }
  },
  "llogara": {
