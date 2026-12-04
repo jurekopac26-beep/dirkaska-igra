@@ -701,6 +701,20 @@
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) }, uA: { value: new THREE.Vector4(0, 0, -1e6, 1) }, uB: { value: new THREE.Vector4(0, 0, -1e6, 1) } };   // (ouCutMat: the trees and the small things between the camera and the car fade; hjCutMat: the buildings over the car and the road ahead)
     const matV = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); out.matV = matV;
     const addM = (g, mat, cast, grp) => { if (!g || g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
+    // (O-3-16) a static mesh spread over the whole map (the markings, the sidewalks' setts, the rings' ground) split into square cells of C metres by its
+    // triangles' middles: the same triangles, attributes and material, but three.js leaves out each cell out of the camera's view (one bounding sphere round
+    // the whole map: the mesh was drawn whole in every frame). Called once its attributes are final (aRo, the skirt's normals)
+    const MV_CELL = 300;
+    const mvSplit = (m, C) => { if (!m) return m; const g = m.geometry, I = g.index ? g.index.array : null, Pp = g.attributes.position.array, nT = (I ? I.length : Pp.length / 3) / 3, cells = new Map();
+      for (let t = 0; t < nT; t++) { const a = I ? I[t * 3] : t * 3, b = I ? I[t * 3 + 1] : t * 3 + 1, c = I ? I[t * 3 + 2] : t * 3 + 2, k = Math.floor((Pp[a * 3] + Pp[b * 3] + Pp[c * 3]) / 3 / C) + ',' + Math.floor((Pp[a * 3 + 2] + Pp[b * 3 + 2] + Pp[c * 3 + 2]) / 3 / C);
+        let L = cells.get(k); if (!L) cells.set(k, L = []); L.push(a, b, c); }
+      if (cells.size < 2) return m; const par = m.parent; par.remove(m); g.dispose();
+      for (const L of cells.values()) { const re = new Map(), ix = new Uint32Array(L.length); for (let k = 0; k < L.length; k++) { let n = re.get(L[k]); if (n === undefined) re.set(L[k], n = re.size); ix[k] = n; }
+        const ng = new THREE.BufferGeometry(), src = [...re.keys()];
+        for (const nm in g.attributes) { const A = g.attributes[nm], s = A.itemSize, arr = new A.array.constructor(src.length * s); for (let j = 0; j < src.length; j++) for (let q = 0; q < s; q++) arr[j * s + q] = A.array[src[j] * s + q]; ng.setAttribute(nm, new THREE.BufferAttribute(arr, s, A.normalized)); }
+        if (I) ng.setIndex(new THREE.BufferAttribute(src.length > 65535 ? ix : new Uint16Array(ix), 1)); ng.computeBoundingSphere();
+        const n = new THREE.Mesh(ng, m.material); n.name = m.name; n.castShadow = m.castShadow; n.receiveShadow = m.receiveShadow; n.renderOrder = m.renderOrder; n.matrixAutoUpdate = false; par.add(n); }
+      return null; };
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (buildings, crowds, things beside the road) for the trees, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
     const excluded = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
@@ -945,7 +959,7 @@
         }
         addM(ga, aMat); addM(gg, sMat); addM(gk, matV); addM(gs, sMat); addM(gv, gMat);
       }
-      addM(gwAll, gwMat);
+      mvSplit(addM(gwAll, gwMat), MV_CELL);
       // the asphalt giving way to the gravel (def.surf: the castle road) worn, not cut straight across: the overlay over each seam (gravelSeams)
       gravelSeams(root, T, { gravel: (i) => SF[i] === 5 && SF[i + 1] === 5, map: tex.asphalt, grav: tex.makadam, gs: tileL / 6, gt: [1.06, 1.17, 1.29], tileL, FR,
         wa: (i) => WA[i], shade, y: 0.035, own: out.ownTex });
@@ -1009,11 +1023,11 @@
           if (q.length === 4) { wQuad(gl, q[0], q[1], q[2], q[3], hP, c); continue; }
           for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(q.map(p => new THREE.Vector2(p[0], p[1])), [])) wTri(gl, q[a], q[b], q[d], hP, c); }
         gl.winOff = false; }
-      tex.checker.repeat.set(1, 1); const qMat = new THREE.MeshLambertMaterial({ map: tex.checker }); addM(gq, qMat); addM(gqF, qMat, false, finG); addM(gl, lMat);
+      tex.checker.repeat.set(1, 1); const qMat = new THREE.MeshLambertMaterial({ map: tex.checker }); addM(gq, qMat); addM(gqF, qMat, false, finG); mvSplit(addM(gl, lMat), MV_CELL);
     }
 
     /* ---- scenery helpers (vertex coloured, 140 m chunks), the boards ---- */
-    const scen = new Chunks(230), ban = new GB(true), ban3 = new GB(true), W1 = [1, 1, 1];
+    const scen = new Chunks(160), ban = new GB(true), ban3 = new GB(true), W1 = [1, 1, 1];
     const finG = out.dyn.mvFin, finS = new GB(), finB = new GB(true);
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * (wE(side > 0 ? 1 : 0, i) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const bannerQ = (cx, cy, cz, tx, tz, W, H, v0, v1, u0, u1, gb, tilt) => {   // double-sided board (bottom centre cx, cy, cz) readable from +t and -t (as Vršič's)
@@ -1226,7 +1240,7 @@
           for (const R_ of [r.r + r.hw - 0.22, r.r - r.hw + 0.18]) for (let k = 0; k < n; k++) { const a0 = k / n * TAU, a1 = (k + 1) / n * TAU, P = (a, rr) => { const x = r.x + Math.cos(a) * rr, z = r.z + Math.sin(a) * rr; return [x, yQ(x, z) + 0.045, z]; };
             gm.quadUp(P(a0, R_ - 0.06), P(a0, R_ + 0.06), P(a1, R_ + 0.06), P(a1, R_ - 0.06), [WHr, WHr, WHr, WHr]); }
         }
-        addM(gd, aR); const md = addM(gdR, roMatR); if (md) md.geometry.setAttribute('aRo', new THREE.Float32BufferAttribute(aRoR, 3));
+        mvSplit(addM(gd, aR), MV_CELL); const md = addM(gdR, roMatR); if (md) md.geometry.setAttribute('aRo', new THREE.Float32BufferAttribute(aRoR, 3)); mvSplit(md, MV_CELL);
         addM(gm, lMat);
       } else { const ga = new GB(true), aR = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), sh = [0.83, 0.82, 0.84];
         for (const r of M.rings) { const n = 48, r0 = r.r - r.hw, r1 = r.r + r.hw, at = (a, rad) => [r.x + Math.cos(a) * rad, lerp(r.y, r.yAt(a), clamp(rad / r.ri, 0, 1)) - 0.03, r.z + Math.sin(a) * rad];
