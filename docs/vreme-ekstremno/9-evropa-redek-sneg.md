@@ -84,10 +84,15 @@ Viri: AEMET, normale Palma B278 <https://www.aemet.es/es/serviciosclimaticos/dat
 
 Viri: Regione Toscana, CFR, poročilo 9.–10. 9. 2017 <https://www.cfr.toscana.it/supports/download/eventi/report_evento_9-10_settembre_2017.pdf>; LaMMA, podnebje Pise 1991–2020 <https://www.lamma.toscana.it/clima-e-energia/climatologia/clima-pisa>; Comune di Livorno, študija vetra (opazovalnica, 1961–2000) <https://www.comune.livorno.it/sites/default/files/index/comune_editore/2007_04_5_10_11_51.pdf>; Wikipedija, Clima della Toscana <https://it.wikipedia.org/wiki/Clima_della_Toscana> (CC BY-SA 4.0). Licence Regione Toscana, LaMMA in občine: **preveri** (javni dokumenti, licenca ni navedena v izvlečku). Veter 2024 iz novic (samo potrditev).
 
-## Za Mateja (stran Odločitve)
+## Odločitev 4. 12. 2026 (Matej)
 
-Možnosti za vprašanji 1 in 2 so v `pregled.md`, »Odprto za stran Odločitve«.
+Prag ni v dnevih, ampak po virih za sneg na sami cesti (`pregled.md`, »Odločitev 4. 12.«, možnost B):
 
-1. Prag za zimo: ~2 dni snežne odeje na leto? (Kildare 3,4 → ostane.)
-2. Sa Calobra: zima ven ali sneg samo na vrhu kot redka različica?
-3. Številke z oznako »preveri« potrdi seja z dostopom do met.ie, metoffice.gov.uk, aemet.es.
+- **Kildare: zima ostane** (Met Éireann, 3,4 dni snežne odeje na leto).
+- **Sa Calobra: zima ven** (možnost A); ekstremno vreme **»gota freda«** (jesenski naliv, zgoraj 1.). Sneg samo na vrhu ni izbran.
+- **Pembrey: zima ven**; ekstremno vreme atlantski vihar.
+- **Livorno: zima ven**; ekstremno vreme libeccio ali jesenski naliv (izbira imena pred kodo).
+
+## Odprto
+
+1. Številke z oznako »preveri« potrdi seja z dostopom do met.ie, metoffice.gov.uk, aemet.es.

@@ -1,11 +1,31 @@
 # Ekstremno vreme po državah: pregled raziskave
 
-Zbir devetih skupin (`1-…md` do `9-…md` v tej mapi) za odločitev V3 (#1343): kjer snega v resnici ni, zime v meniju ni; namesto nje ima država svoje ekstremno vreme. Samo raziskava, brez kode. Stanje 3. 12. 2026.
+Zbir devetih skupin (`1-…md` do `9-…md` v tej mapi) za odločitev V3 (#1343): kjer snega v resnici ni, zime v meniju ni; namesto nje ima država svoje ekstremno vreme. Samo raziskava, brez kode. Stanje 3. 12. 2026; prag za zimo in Sa Calobra odločena 4. 12. (spodaj).
 
 - **Obseg**: vseh 36 prog z oceno »ne« (27) ali »redko« (9) iz popisa 2. 12. (`docs/dez-sneg.md`, #1343). Nobena ne manjka.
 - **Izid**: ocena iz popisa se potrdi pri vseh 36. Edini popravek besedila: Aguascalientes »izjemoma (12. 12. 1997)«, za igro ostane »ne«.
-- **Kaj sledi**: zastavico `noWinter` in ime v `extreme` (mehanizem v #1376, `docs/tropi-brez-zime.md`) dobi proga šele po odločitvah spodaj in po potrditvi številk z oznako »preveri«. Videz ekstremnega vremena: 2–3 možnosti s slikami in »ok«, nato koda.
+- **Kaj sledi**: zastavico `noWinter` in ime v `extreme` (mehanizem v #1376, `docs/tropi-brez-zime.md`) dobi **30 prog** (27 »ne« in Pembrey, Livorno, Sa Calobra), šele po potrditvi številk z oznako »preveri«. Videz ekstremnega vremena: 2–3 možnosti s slikami in »ok«, nato koda.
 - **Fizika**: vsi predlogi so videz in obstoječi dežni ali zimski oprijem. Bočni veter, pesek na asfaltu in luže z novim oprijemom bi bili sprememba fizike vožnje: samo z odločitvijo (izjema »Dež in sneg«).
+
+## Odločitev 4. 12. 2026 (Matej)
+
+- **(A) Sa Calobra brez zime**; njeno ekstremno vreme je **»gota freda«** (jesenski naliv, DANA).
+- **(B) Prag za zimo** (možnost B spodaj): zima ostane samo tam, kjer viri potrjujejo **sneg na sami cesti**. Od 9 prog »redko« jo obdrži 6, 3 jo izgubijo.
+- Skupaj: **zima ven na 30 progah** (27 »ne« + Pembrey, Livorno, Sa Calobra), **zima ostane na 6**. Podatki prog (zima da/ne): popis v `docs/dez-sneg.md` (#1343).
+
+| Proga | Zima | Vir za sneg na progi (podrobno v skupini) |
+|---|---|---|
+| Kildare, Irska | ostane | Met Éireann, Casement 1991–2020: 3,4 dni snežne odeje na leto (CC BY 4.0); skupina 9 |
+| Bathurst, Avstralija | ostane | sneg obležal v mestu julija 2015 in avgusta 2020, julij 1900 več kot 60 cm (viri [17]–[19]); skupina 7 |
+| Rio do Rastro, Brazilija | ostane | prometna policija cesto SC-390 zapira zaradi snega in ledu (zadnjič 2025; novice, samo dejstva); skupina 8 |
+| Cusco, Peru | ostane | sneg v mestu in vseh 13 provincah 7.–8. 5. 2023 (Andina, SENAMHI); skupina 8 |
+| Ghoufi, Alžirija | ostane | sneg in pozeba v Aurèsu pozimi običajna, v kanjonu redek in kratek (Britannica, Wikipedija CC BY-SA 4.0, ENTV); skupina 3 |
+| Mã Pí Lèng, Vietnam | ostane | sneg na planoti Đồng Văn 15. 12. 2013 in januarja 2014 (vietnamska tiskovna agencija, samo dejstva); skupina 1 |
+| Sa Calobra, Španija | **ven** (odločitev A) | AEMET: Palma 0,1 dni snega na mesec v jan. in feb.; odeja na cesti manj kot 1 dan na leto; skupina 9 |
+| Pembrey, Wales | **ven** | Met Office: obala JZ Walesa med najmanj snežnimi v VB, ocena 0–2 dni odeje (OGL v3.0); skupina 9 |
+| Livorno, Italija | **ven** | Pisa San Giusto 0,25 cm snega na leto (2001–2012), obala manj kot 1 dan sneženja (LaMMA, Regione Toscana: licenca »preveri«); skupina 9 |
+
+Številke z oznako »preveri« v skupinah ostanejo za potrditev pred kodo (spodaj, »Pred kodo«); odločitev nanje ne čaka, ker je narejena po vrsti vira (sneg na cesti da ali ne), ne po številki.
 
 ## 27 prog z oceno »ne«: zima ven
 
@@ -41,7 +61,7 @@ Zbir devetih skupin (`1-…md` do `9-…md` v tej mapi) za odločitev V3 (#1343)
 
 Chapman's Peak je že zdaj brez snega (`noSnow`: zima zelena in deževna); odprto je samo, ali vihar to zimo nadomesti ali pride poleg nje.
 
-## 9 prog z oceno »redko«: odvisno od praga
+## 9 prog z oceno »redko«: odločeno 4. 12. (prag B)
 
 Številko o snežni odeji ima samo Kildare. Pri drugih osmih viri dajo le opis (dogodki, zapore cest), zato strog prag v dnevih brez dodatnega pravila ne odloči. Stolpec »Predlog skupine« je iz datotek skupin; skupine niso uporabile istega merila.
 
@@ -61,11 +81,13 @@ Opomba k Sa Calobri: proga v igri teče od 679 m do 337 m (`js/tracks/sacalobra.
 
 ## Odprto za stran Odločitve
 
-1. **Prag za zimo** pri 9 progah »redko« (možnosti; priporočena B):
+Vprašanji 1 in 2 sta odločeni 4. 12. (B in A, zgoraj »Odločitev 4. 12.«); možnosti ostanejo zapisane za sled.
+
+1. **Prag za zimo** pri 9 progah »redko« — **odločeno: B** (možnosti; priporočena B):
    - A. Strogo: zima ostane samo z virom za vsaj ~2 dni snežne odeje na leto. Ostane Kildare; drugih 8 zima ven.
    - B. Po virih za sam kraj proge: zima ostane, kjer viri potrjujejo sneg na progi (Kildare, Bathurst, Rio do Rastro, Cusco, Ghoufi, Mã Pí Lèng); ven Pembrey, Livorno in Sa Calobra (ta po vprašanju 2). Ujema se s predlogi skupin.
    - C. Brez praga: vseh 9 obdrži zimo; ekstremno vreme samo za 27 prog »ne«.
-2. **Sa Calobra** (možnosti; priporočena A):
+2. **Sa Calobra** — **odločeno: A** (možnosti; priporočena A):
    - A. Zima ven, ekstremno vreme »gota freda«.
    - B. Zima ostane kot redka različica: sneg samo na zgornjem delu (nad ~500 m), spodaj mokro. Nova grafika, slike pred »ok«.
    - C. Zima ostane s splošnim snegom kot zdaj (ni po virih).
