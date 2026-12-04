@@ -16,7 +16,7 @@ const path = require('path');
 const os = require('os');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const { loadCore } = require('./lib/core.js');
-const { trackIds, PHYSICS, SETUPS, runScenario } = require('./lib/sim.js');
+const { trackIds, PHYSICS, SETUPS, runScenario, ownModel } = require('./lib/sim.js');
 
 if (!isMainThread) {   // a worker: Core of its own, scenarios one at a time as the main thread hands them out
   const C = loadCore();
@@ -37,6 +37,7 @@ const golden = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) :
 const keys = [], todo = [];
 for (const tid of trackIds(C)) for (const sn of Object.keys(SETUPS)) for (const phys of PHYSICS) {
   const key = `${tid}/${sn}/${phys}`;
+  if (ownModel(C, tid) && (sn === 'formula' || sn === 'lm' || sn === 'car')) continue;   // (a track's own vehicle, def.vehicle: no other car to put the player in)
   keys.push(key);
   if (!(only.length && !only.every(o => key.split('/').includes(o)))) todo.push(key);
 }
@@ -48,7 +49,7 @@ function report(key, r) {
   out[key] = r; n++;
   const g = golden[key], cv = r.cover;
   const ok = g && g.digest === r.digest;
-  const covered = !SETUPS[sn].drive || (cv.dmg >= 0.2 && cv.loose >= 1 && (!C.TRACKS.find(d => d.id === tid).pit || cv.repairs >= 1));   // (the crash set-ups)
+  const covered = !SETUPS[sn].drive || (ownModel(C, tid) ? cv.dmg >= 0.05 : cv.dmg >= 0.2 && cv.loose >= 1 && (!C.TRACKS.find(d => d.id === tid).pit || cv.repairs >= 1));   // (the crash set-ups; the tanker, slow and heavy, dents but sheds no panel)
   if ((!update && !ok) || !covered) bad++;
   console.log(`${key.padEnd(26)} ${r.digest} lead ${String(r.lead).padStart(7)} m ${SETUPS[sn].drive ? `damage ${cv.dmg} loose ${cv.loose} rescues ${cv.rescues} repairs ${cv.repairs} ` : ''}` +
     `${!covered ? 'FAIL: this run does not really crash (damage 0.2+, a loose panel; the pit repair on a track with pits): adjust crashDrive in tests/lib/sim.js ' : ''}` +
