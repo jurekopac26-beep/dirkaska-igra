@@ -2,4 +2,8 @@
    Avto, ki ga tu ni, ostane v garaži tak kot doslej (datoteka se ne išče). Pogodba: docs/garaza-detajl.md */
 window.GarazaSeznam = [
   'kolibri',
+  'modras',
+  'perun',
+  'skorpijon',
+  'blisk',
 ];
