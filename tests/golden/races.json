@@ -3848,5 +3848,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "92e9d0fbe20a324bdaadd8c3"
+ },
+ "matebeng/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 312.69,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0795e4873d0a2f2148ea3dd3"
+ },
+ "matebeng/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 384.83,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "8f045afc9bf8fd25b336ab9f"
+ },
+ "matebeng/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 319.31,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d713f58781672df581eb1a9d"
+ },
+ "matebeng/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 327.57,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f83968a977d805d654e1d02d"
+ },
+ "matebeng/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 311.07,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c34c6ce05586494816359e09"
  }
 }

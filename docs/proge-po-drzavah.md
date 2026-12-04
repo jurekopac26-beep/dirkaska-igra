@@ -217,6 +217,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Bolgarija | izbira ceste (2–3 predlogi na strani Odločitve, 25. 11. 2026; med njimi Šipka, rezerva uporabnika 8. 11. 2026) | rezervirano 25. 11. 2026 (partyslo, rezerva croatiadata), veja `proga/<id>`; prva proga države |
 | Armenija | Tatev (cesta H-46 čez sotesko Vorotana; odsek izbrala seja proge, uporabnik potrdil 26. 11. 2026; PR #1097, veja `proga/tatev`) | v delu (partyslo, rezerva croatiadata); prva proga države |
 | Grčija | nova proga (rezervacija 25. 11. 2026; stara rezerva Meteora iz 8. 11. 2026 je ena od možnosti), veja `proga/<id>` | v delu (partyslo, rezerva croatiadata, od 25. 11. 2026); 2–3 predlogi na strani Odločitve, seznam zanimivosti potrdi uporabnik |
+| Lesoto | Matebeng (prelaz Matebeng, 4,8 km makadama od brodu čez sedlo do vzhodnih serpentin; proge 15, #7; izsek, znamenitosti in izjemo izletne cone z ograjo na strani prepada potrdil uporabnik 29. 11. 2026) | v delu, veja `nove-proge/matebeng`; prva proga države |
 
 ## Proge z ledom (izbira uporabnika 6. 11. 2026)
 

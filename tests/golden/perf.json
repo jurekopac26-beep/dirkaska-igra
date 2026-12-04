@@ -611,5 +611,12 @@
   "kverts": 416,
   "maxKverts": 456,
   "jsMs": 1
+ },
+ "matebeng": {
+  "calls": 115,
+  "maxCalls": 163,
+  "kverts": 485,
+  "maxKverts": 702,
+  "jsMs": 0.85
  }
 }
