@@ -14,3 +14,5 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** odprti PR, ki spreminjajo `js/world-llogara.js`: #783, #1253; njihovih hunkov ne spreminjaj (pred začetkom poglej `gh api repos/jurekopac26-beep/dirkaska-igra/pulls/<n>/files`); `js/tracks/llogara.js` spreminjajo #783, #1349, #1375 (te datoteke ne spreminjaj). Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/llogara.test.js`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**Skrajšanje (#1539, 4. 12.):** proga gre na 5 km (start 814 m, vseh 7 serpentin); po #1539 perf 182 klicev, 475 tisoč oglišč. Meritve zgoraj veljajo za staro dolžino: po združitvi #1539 izmeri znova in šele nato začni; podatkov proge iz #1539 ne spreminjaj.
