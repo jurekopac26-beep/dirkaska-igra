@@ -599,14 +599,14 @@
   "instances": 1299,
   "props": 60,
   "crowd": 4,
-  "world": "c602c273",
+  "world": "1829be6c",
   "propsHash": "d6b8ce25",
   "floor": "ddcb77c9/2296",
   "groups": {
-   "-:MeshLambertMaterial": "510e5126",
+   "-:MeshLambertMaterial": "2912a379",
    "-:MeshPhongMaterial": "4656b0ee",
    "-:MeshBasicMaterial": "f488fa01",
-   "rsFar:MeshBasicMaterial": "633e48c1",
+   "rsFar:MeshBasicMaterial": "9894f00f",
    "osmWays:MeshLambertMaterial": "3319bd4a",
    "kdObcestje:MeshLambertMaterial": "6df82cd3",
    "rob:MeshLambertMaterial": "c33f3d91",
@@ -863,14 +863,14 @@
   "instances": 34197,
   "props": 81,
   "crowd": 54,
-  "world": "4597abb5",
+  "world": "d050cc50",
   "propsHash": "8b8ca7eb",
   "floor": "1a7d8cff/8848",
   "groups": {
    "-:MeshLambertMaterial": "4db65a7c",
    "-:MeshPhongMaterial": "ef8414fc",
    "-:MeshBasicMaterial": "c30bcc47",
-   "irFar:MeshLambertMaterial": "b164b94c",
+   "irFar:MeshLambertMaterial": "6089d1a8",
    "crowd:MeshLambertMaterial": "115cee79",
    "rob:MeshLambertMaterial": "5d5c4406",
    "ao:MeshBasicMaterial": "b428a68a",
@@ -879,7 +879,7 @@
    "life:MeshLambertMaterial": "62d1775e",
    "lifeShadow:MeshBasicMaterial": "56960893",
    "life:MeshBasicMaterial": "abfcb4da",
-   "dolina:MeshLambertMaterial": "6ccc3622"
+   "dolina:MeshLambertMaterial": "7d8ebbe9"
   }
  },
  "llogara": {
