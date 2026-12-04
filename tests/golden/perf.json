@@ -224,11 +224,11 @@
   "jsMs": 1.34
  },
  "llogara": {
-  "calls": 173,
-  "maxCalls": 199,
-  "kverts": 455,
-  "maxKverts": 560,
-  "jsMs": 1.34
+  "calls": 182,
+  "maxCalls": 213,
+  "kverts": 475,
+  "maxKverts": 594,
+  "jsMs": 1.29
  },
  "portomoniz": {
   "calls": 245,
