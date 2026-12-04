@@ -12,7 +12,7 @@ Raziskava (biketraveler, 4. 12. 2026), brez kode. Države niso v igri, v `docs/p
 | Pregrada ≤3 m | ~2 % + kratki predori v skali ~4 % | 0 % | 0 % |
 | Izletna cona | je | je | je |
 | Do 60 m (OSM) | 3 razgledišča (Zelenika), 4 ograje, 6 zavetišč, 3 stavbe | 3 razgledišča (jezero, slap), 16 stavb, igrišči, opornik | naravni spomenik slapa Jimenoa, gozd |
-| Značaj | **predori v steni**: serpentine s štirimi kratkimi predori, izklesanimi v skalo, pogled na jezero Perućac in kanjon Drine; borov gozd | **spust k vulkanskemu jezeru**: hitri zavoji po pobočju, ob cesti razgledišča na jezero Atitlán in tri vulkane v daljavi, slap ob cesti | **tropska gozdna serpentina**: zelo gost niz zavojev skozi borov gozd Kordiljere, rečna soteska Jimenoa |
+| Značaj | **predori v steni**: serpentine s tremi kratkimi predori (izbrani odsek), izklesanimi v skalo, pogled na jezero Perućac in kanjon Drine; borov gozd | **spust k vulkanskemu jezeru**: hitri zavoji po pobočju, ob cesti razgledišča na jezero Atitlán in tri vulkane v daljavi, slap ob cesti | **tropska gozdna serpentina**: zelo gost niz zavojev skozi borov gozd Kordiljere, rečna soteska Jimenoa |
 
 ## Opombe
 

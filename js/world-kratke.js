@@ -95,6 +95,37 @@
       // a few spectators at the rock bridge (the bottom of the gorge)
       fans: (c) => { const q = c.names.find(n => n.n.startsWith('Hudičev')); if (q) c.run(c.sStart + q.d - 25, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.3, clump: 0.9, label: 'KR bridge' }); },
     },
+    // Perućac (Serbia, Tara): the steep side of the Drina's canyon under the national park's forest, beech and fir and spruce (kinds broad and
+    // pine), the grey limestone in the cuts and crags by the road (rocks.crag), the lake Perućac far below (far: the forest dark on the
+    // slopes, the rock pale on the steepest); the asphalt with a dashed white centre line, low concrete parapets on the drops (red and white
+    // blocks round the serpentines); the boards in Serbian, Cyrillic and Latin (only places and plain words); no spectators and no places of
+    // their own until they are confirmed (#1544)
+    perucac: {
+      seed: 7611, dust: [0.58, 0.54, 0.47],
+      pal: { grass: [0.36, 0.48, 0.22], dry: [0.47, 0.52, 0.29], soil: [0.44, 0.37, 0.29], shrub: [0.25, 0.37, 0.16], tree: [0.17, 0.28, 0.12],
+        field: [0.42, 0.52, 0.24], field2: [0.52, 0.55, 0.3], wall: [0.62, 0.6, 0.56], built: [0.58, 0.56, 0.52], bare: [0.64, 0.62, 0.57],
+        rock: [0.66, 0.64, 0.6], rock2: [0.5, 0.49, 0.46], path: [0.55, 0.48, 0.38], verge: [0.46, 0.45, 0.36], karst: 0 },
+      far: (A, sl, q) => { const rk = Math.min(1, sstep(0.75, 1.2, sl) * 0.7);   // (the forest dark on the canyon's sides, the limestone pale on its steepest)
+        const c = [0.18 + q * 0.04, 0.29 + q * 0.04, 0.14 + q * 0.03];
+        return [lerp(c[0], 0.62 + q * 0.05, rk), lerp(c[1], 0.61 + q * 0.05, rk), lerp(c[2], 0.57 + q * 0.04, rk)]; },
+      lines: { centre: [0.92, 0.92, 0.88], dash: [3, 6] },
+      para: { stone: [0.72, 0.71, 0.68], top: [0.86, 0.86, 0.84], hp: [0.8, 0.16, 0.13], back: [0.6, 0.6, 0.58], wall: [0.6, 0.59, 0.56], cope: [0.75, 0.74, 0.71] },
+      rocks: { main: [[0.66, 0.64, 0.6], [0.7, 0.68, 0.63], [0.6, 0.59, 0.56], [0.74, 0.71, 0.66]], alt: [[0.46, 0.45, 0.43], [0.52, 0.5, 0.47]], karst: 0, crag: 0.6 },
+      kinds: ['broad', 'pine', 'shrub', 'tuft'],
+      mix: { 0: [0.08, [0.2, 0.1, 0.3, 0.4]], 1: [0.44, [0.58, 0.32, 0.1, 0]], 2: [0.3, [0.15, 0.1, 0.6, 0.15]], 3: [0.05, [0.4, 0.2, 0.2, 0.2]], 4: [0.01, [0, 0.4, 0.4, 0.2]],
+        5: [0, [0, 0, 1, 0]], 6: [0.04, [0.2, 0, 0.3, 0.5]] },
+      house: { cols: [[0.9, 0.87, 0.8], [0.84, 0.8, 0.72], [0.92, 0.9, 0.86]], roof: [0.55, 0.27, 0.2], flat: [0.6, 0.58, 0.54], gable: 0.9, tall: 0.1 },
+      words: { start: 'СТАРТ · START', finish: 'ЦИЉ · CILJ', fin: 'ТАРА · TARA', title: 'ПЕРУЋАЦ · PERUĆAC', sub: 'КАЊОН ДРИНЕ · KANJON DRINE',
+        cp: ['#0c4076', '#f2f0ea'], finBg: '#0c4076', ban: ['#c6363c', '#0c4076'] },
+      boards: [['ПЕРУЋАЦ\nPERUĆAC', '#1d4f9a'], ['БАЈИНА БАШТА\nBAJINA BAŠTA', '#1d4f9a'], ['МИТРОВАЦ\nMITROVAC', '#1d4f9a'], ['ТАРА\nTARA', '#6b4a22'],
+        ['ОПАСНЕ КРИВИНЕ\nOPASNE KRIVINE', '#f2f0ea'], ['УСПОРИ\nUSPORI', '#f2f0ea']],
+      // the signs (krAtlas2's boards by number): Perućac and Bajina Bašta behind the start for the cars going down, the national park's board
+      // after the start, the dangerous bends before the first serpentine, slow before the second, Mitrovac ahead past the finish
+      signs: (c) => { c.signAt(c.sStart - 60, -1, 0); c.signAt(c.sStart - 115, -1, 1); c.signAt(c.sStart + 40, 1, 3);
+        if (c.cv[0]) c.signAt(c.sStart + c.cv[0][0] - 110, 1, 4);
+        if (c.cv[1]) c.signAt(c.sStart + c.cv[1][0] - 90, 1, 5);
+        c.signAt(c.sFin + 110, -c.sdP, 2); },
+    },
     // Wadi Mujib (Jordan): the canyon's bare slopes of pale limestone and marl in beds (pal.strata: bands of their colours by height; the
     // harder beds standing out of the scree as long low ledges along the contours: rocks.ledges), boulders, sparse grey-green shrubs and
     // tufts of dry grass, a few umbrella acacias; the dam's lake on the canyon's floor far below (far; def.far.lake); the asphalt with a dashed
@@ -1466,4 +1497,6 @@
   World.ext.atitlan = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.atitlan);
   World.keep('VR', 'tatev');
   World.ext.tatev = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.tatev);
+  World.keep('VR', 'perucac');
+  World.ext.perucac = (scene, tex, opts) => buildKratke(scene, tex, opts, KR.perucac);
 })();
