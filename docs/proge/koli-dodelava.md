@@ -51,3 +51,18 @@ Slike (kamera za avtom, pred / po): `docs/slike/koli/dodelava2-{pred,po}-{1590,1
 Risanje: `tools/obremenitev.mjs koli` največ 283 klicev in 811 tisoč oglišč; telefon 182 klicev in 687 tisoč oglišč (meji 292 in 799 tisoč).
 
 **Ostane za Fable (senčilniki in svetloba):** lesk ivja in modrikasta senca na tykky; meglica in daljni razgled na Pielinen (zahteva `fogK` v `js/render.js` oziroma temo, ker kamera ne seže dlje od megle); mehkejše sence v gozdu; bilke iz `world-chase-bt19.js` so od zgoraj videti kot »zvezdice«.
+
+## Tretji krog (O-28-6, 4. 12. 2026): prelet, postajališča, pipa
+
+Vir: OpenStreetMap (glavni API, stanje 28. 11. 2026, isti posnetek kot v drugem krogu). Vse do ~60 m od ceste je zdaj narisano. Napisov in imen ni.
+
+- **Prelet pred dirko** (`fly:` v `js/tracks/koli.js`, Render.pkFly): START, Jerontie, Ukko-Koli, Serpentina 1, Ylä-Koli, CILJ. Le zemljepisna imena. Prelet v meniju (`ROUTES.koli`) ostane orodju `routes.py`.
+- **Jerontie** (`names`, d 331): stranska cesta, ki se priključi 4 m od asfalta, s tremi vrsticami komentatorja.
+- **Avtobusna postajališča** (`highway=bus_stop`, `shelter=no`, `bench=no`; vozlišča 6270986172, 801072184, 6270986173): pri odcepu Jerontie (d 265 in 374) in pod Ukko-Koli (d 1565). Na vsakem je siv jeklen drog z modro kvadratno tablo in belim avtobusom na obeh straneh, brez napisa in številke.
+- **Pipa s pitno vodo** (`man_made=water_tap`, `amenity=drinking_water`, vozlišče 14077985736): 42 m za ciljem in 11 m od ceste. Nizek lit steber z izlivom, kamnito korito in sneg na vrhu.
+- Ognjišče (d 1993, 58 m od ceste, za ciljem) ni narisano, ker je na meji in skrito za drevesi. Razpoka Uhrihalkeama je 80 m od ceste, zato je zunaj meje.
+- Prevodi so bili že popolni (`en`, komentator). Moduli realizma že vsebujejo Koli. Daljnovodi (»Koli C«) so na veji `realizem/izvedba-skupina-4` in tu niso ponovljeni.
+
+Slike (kamera za avtom, pred / po): `docs/slike/koli/dodelava3-{pred,po}-{250,1550}m.webp`. Spremenjenih je 0,06 % in 0,04 % pikslov.
+
+Risanje: `tools/obremenitev.mjs koli` največ 283 klicev in 779 tisoč oglišč. Vse je zlito v kose scenerije.

@@ -16,7 +16,8 @@
    - the places by the road from OpenStreetMap (O-28-49, the second round): the 60 m lattice mast by the finish, the funicular over the hairpin
      on its low deck, the concrete stairs with handrails (117, 70, 58 and 10 steps), the zebra crossing and the bicycle stands at the upper car
      park, the hotel's retaining wall, the ski tracks' map at the start, the groomed ski tracks (a skating lane and a classic track), and the bare
-     quartzite and cliffs the map has beside the upper road (OSM)
+     quartzite and cliffs the map has beside the upper road (OSM); the third round (O-28-6): the three bus stops' signs (a pole, the blue square
+     with a white bus) and the drinking-water tap past the finish
    No signs, inscriptions or names. The roadside ground of the chase camera stays js/world-chase-bt*.js's (goreRob).
    ========================================================================= */
 (function () {
@@ -39,6 +40,10 @@
     zebra: [913.7, 587.4],   // (highway=crossing, crossing:markings=yes: from the bus stop to the upper car park)
     bikes: [918.1, 587.2, 12],   // (bicycle_parking=stands, 12 places)
     board: [-67.9, -32.1],   // (tourism=information, information=map: the ski tracks' map at the start, no text drawn)
+    // the bus stops (highway=bus_stop; shelter=no, bench=no, bin=no: a sign on a pole only): the two at the Jerontie turning, the one under Ukko-Koli
+    // (nodes 6270986172, 801072184, 6270986173)
+    stops: [[157.6, 208.1], [214.2, 290.8], [925.0, 618.4]],
+    tap: [1035.8, 565.0],   // (man_made=water_tap, amenity=drinking_water, node 14077985736: past the finish, 11 m from the road)
     wall: [[999.4, 507.7], [1004.8, 519.8], [1010.6, 517.1], [1011.7, 516.6], [1017.6, 529.2]],   // (barrier=retaining_wall)
     // the groomed ski tracks (piste:type=nordic, classic and skating), the parts near the road
     ski: [[[1067.9, 617.2], [1063.8, 633.8], [1068, 664.3], [1068.8, 672.2], [1075.9, 682.6], [1080.7, 688.2], [1084.1, 694.3], [1093, 700.2], [1097.6, 706.4], [1103.8, 717.6]],
@@ -66,7 +71,7 @@
   }
 
   const STEEL = [0.6, 0.62, 0.65], STEEL2 = [0.48, 0.5, 0.53], CONC = [0.62, 0.62, 0.6], CONC2 = [0.52, 0.52, 0.5], GROOVE = [0.76, 0.81, 0.9], LANE = [0.86, 0.9, 0.96];
-  const WOOD = [0.42, 0.3, 0.2], BOARD = [0.86, 0.87, 0.83];
+  const WOOD = [0.42, 0.3, 0.2], BOARD = [0.86, 0.87, 0.83], SIGN = [0.08, 0.32, 0.66], WHITE = [0.95, 0.95, 0.93], TAP = [0.3, 0.38, 0.34];
 
   // the lattice mast: three legs closing from a 4.5 m triangle at its foot to 1 m at its top, a horizontal and an X of bracing on each face every
   // 5 m, a small platform near the top with a few panel antennas
@@ -171,6 +176,37 @@
     const fx = Math.cos(face), fz = Math.sin(face), P = (u, v) => [x + c * u + fx * 0.04, y + v, z + s * u + fz * 0.04];
     const lines = [[[-0.65, 1.2], [-0.2, 1.55], [0.3, 1.4], [0.6, 1.8]], [[-0.6, 1.8], [-0.1, 1.3], [0.55, 1.15]], [[-0.5, 1.1], [0, 1.85]]], cols = [[0.2, 0.36, 0.7], [0.72, 0.18, 0.15], [0.2, 0.5, 0.25]];
     lines.forEach((ln, j) => { for (let k = 0; k + 1 < ln.length; k++) A.ouRod(g, P(ln[k][0], ln[k][1]), P(ln[k + 1][0], ln[k + 1][1]), 0.02, cols[j], 3); });
+    return 1;
+  }
+
+  // the bus stops: a grey steel pole by the roadside with the square blue sign at the top, a white bus pictogram on both faces (no text, no
+  // number), facing along the road; snow on the sign's top edge
+  function stops(scen, A) {
+    const T = A.T; let n = 0;
+    for (const [x0, z0] of OSM.stops) {
+      const nr = A.vrNear(x0, z0); if (nr.i < 0 || nr.dd > 60) continue;
+      const i = nr.i, h = T.hd[i], side = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1, o = Math.max(T.w + 0.9, Math.min(nr.dd, T.w + 3));
+      const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, y = A.vrGround(x, z), g = scen.get(x, z), rot = h + Math.PI / 2, fx = Math.cos(h), fz = Math.sin(h);
+      A.ouRod(g, [x, y - 0.2, z], [x, y + 2.85, z], 0.035, STEEL, 4);
+      A.box(g, x, y + 2.25, z, 0.6, 0.6, 0.03, rot, SIGN, SNOWC);
+      for (const f of [-1, 1]) {   // (the pictogram: the body, the windows' band in the blue, the two wheels)
+        const px = x + fx * f * 0.02, pz = z + fz * f * 0.02;
+        A.box(g, px, y + 2.42, pz, 0.38, 0.22, 0.03, rot, WHITE);
+        A.box(g, px + fx * f * 0.003, y + 2.56, pz + fz * f * 0.003, 0.3, 0.05, 0.03, rot, SIGN);
+        for (const u of [-0.11, 0.11]) A.box(g, px + Math.cos(rot) * u, y + 2.37, pz + Math.sin(rot) * u, 0.07, 0.06, 0.03, rot, WHITE);
+      }
+      n++;
+    }
+    return n;
+  }
+
+  // the drinking-water tap: a short green-grey cast post with a spout and a little basin of stone at its foot, a snow cap
+  function tap(scen, A) {
+    const [x, z] = OSM.tap, nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd > 60) return 0;
+    const y = A.vrGround(x, z), g = scen.get(x, z), face = Math.atan2(A.T.pz[nr.i] - z, A.T.px[nr.i] - x), fx = Math.cos(face), fz = Math.sin(face);
+    A.box(g, x + fx * 0.25, y - 0.1, z + fz * 0.25, 0.5, 0.25, 0.4, face, CONC, SNOWC);
+    A.cyl(g, x, y - 0.1, z, 0.09, 1.1, 6, TAP, SNOWC);
+    A.ouRod(g, [x, y + 0.85, z], [x + fx * 0.22, y + 0.8, z + fz * 0.22], 0.03, TAP, 4);
     return 1;
   }
 
@@ -343,7 +379,7 @@
     }
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
     const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff),
-      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: board(scen, A),
+      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: board(scen, A), stops: stops(scen, A), tap: tap(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
     World.ext.koli.plan = P;   // (for the checks: tests/browser)

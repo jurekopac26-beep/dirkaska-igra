@@ -20,9 +20,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xccdce0, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0xd8dee6, hemiI: 0.7, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    // the flyover before the race (Render.pkFly: metres after the start line, the caption; only the places' own names, OSM)
+    fly: [[0, 'START'], [331, 'Jerontie'], [1440, 'Ukko-Koli'], [1726, 'Serpentina 1'], [1880, 'Ylä-Koli'], [-1, 'CILJ']],
     names: [
       // (docs/proge/koli-dodelava.md: only the places' own names; d from the start line, the hairpins where the import put them)
       { n: 'Ylä-Kolintie', d: 40, say: ['Up the Ylä-Kolintie, into the snowy forest!', 'The Ylä-Kolintie climbs away through the spruces!', 'Into the taiga, snow on every branch!'] },
+      { n: 'Jerontie', d: 331, say: ['Past the Jerontie turning, the bus stop in the snow!', 'The Jerontie joins from the side, keep it tidy!', 'By the Jerontie, the blue bus sign on its pole!'] },
       { n: 'Ukko-Koli', d: 1440, say: ['Under Ukko-Koli now, the spruces bent white with snow!', 'Up onto the hill of Koli, bare quartzite under the snow!', 'Long left below Ukko-Koli, the trees heavy with rime!'] },
       { n: 'Serpentina 1', d: 1726, say: ['Into the hairpin!', 'The tight right-hander, hard on the brakes on the packed snow!', 'Round the hairpin, the village just above!', 'Under the little funicular, the stairs climbing beside it!'] },
       { n: 'Ylä-Koli', d: 1880, say: ['Into Ylä-Koli, the finish is in sight!', 'Past the wooden houses of Ylä-Koli, nearly there!', 'Ylä-Koli, the top of the hill, one more push!', 'The tall mast by the finish, nearly there!'] },
