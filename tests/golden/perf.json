@@ -260,10 +260,10 @@
  },
  "lombok": {
   "calls": 205,
-  "maxCalls": 232,
+  "maxCalls": 231,
   "kverts": 395,
-  "maxKverts": 451,
-  "jsMs": 0.86
+  "maxKverts": 455,
+  "jsMs": 1.07
  },
  "buriram": {
   "calls": 194,
