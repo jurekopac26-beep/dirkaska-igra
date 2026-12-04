@@ -1,34 +1,31 @@
 # Stran na GitHub Pages z predogledom vej (sklop 14 v docs/orodje-za-napake.md): main v korenu strani (brez maketa-menija/), vsak odprt pull
 # request iz tega repozitorija (največ 12 najnovejših, vsa stran do ~950 MB, ker Pages objavi do 1 GB; datoteke iz assets/, enake kot na main, predogled naloži iz korena, tools/predogled-deljene.js) v beta/<številka>/, seznam v beta/
-# (tools/predogled.mjs; dnevnik gradnje izpiše velikost vsakega drevesa in vse strani). Ob vsaki spremembi main in ob vsakem odprtju,
-# spremembi ali zaprtju pull requesta se zgradi in objavi vsa stran znova. Žigi (?v=… na povezavah v index.html in garaza.html, da brskalnik
+# (tools/predogled.mjs; dnevnik gradnje izpiše velikost vsakega drevesa in vse strani). Ob vsaki spremembi main (in ročno) se zgradi in
+# objavi vsa stran znova; predogledi pull requestov se osvežijo takrat (od 4. 12. 2026 pull requesti poteka ne sprožijo, odločitev
+# uporabnika). Žigi (?v=… na povezavah v index.html in garaza.html, da brskalnik
 # in predpomnilnik ne pomešata starih in novih datotek) so samo na objavljeni strani: v repozitoriju jih ni, predogled.mjs pa vsako drevo
 # (main v korenu, vsak predogled v beta/<številka>/) označi iz njegovih datotek s tools/stamp.js iz main in vsa drevesa nato še preverimo.
 # Deluje šele, ko je v Settings → Pages → Build and deployment → Source izbrano »GitHub Actions« (do tedaj Pages objavlja main kot prej
-# in ta potek samo javi, da nastavitve še ni). Teče vedno v okolju veje main (pull_request_target): kode iz pull requesta ne poganja, samo
-# kopira njene datoteke; pull requesti iz forkov ne dobijo predogleda.
+# in ta potek samo javi, da nastavitve še ni). Teče vedno na kodi veje main: kode iz pull requesta ne poganja, samo kopira njene datoteke;
+# pull requesti iz forkov ne dobijo predogleda.
 name: Stran
 on:
   push:
     branches: [main]
-  pull_request_target:
-    types: [opened, reopened, synchronize, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 # ena gradnja naenkrat: začeta se vedno konča, med njo čaka samo zadnja naslednja (vsaka zgradi vso stran iz trenutnega stanja, zato
-# vmesnih ni treba). S cancel-in-progress: true je vsak nov potisk v katerikoli pull request prekinil gradnjo, ki je še čakala na stroj
-# (ob ~20 odprtih pull requestih ~17 min), in stran se od 31. 10. 2026 ob 19:23 ni objavila (odločitev uporabnika 1. 11. 2026)
-# Od 3. 12. 2026 ima main svojo skupino: v skupni skupini je čakajoči dogodek pull requesta izpodrinil čakajočo gradnjo main (3 runi main
-# »cancelled« 1.–2. 12.). Gradnje pull requestov so v svoji skupini, kjer nova prekine prejšnjo (vsaka zgradi vso stran znova, tudi main).
+# vmesnih ni treba; cancel-in-progress: true je od 31. 10. 2026 ustavil objave, odločitev uporabnika 1. 11. 2026).
+# Od 4. 12. 2026 brez pull_request_target: dogodki pull requestov so v skupni skupini izpodrivali gradnje main (1.–2. 12. trikrat
+# »cancelled«, 3.–4. 12. main 13 h v vrsti), vsi zagoni iz pull requestov pa so od 2. 12. končali s startup_failure.
 concurrency:
-  group: stran-${{ github.event_name == 'pull_request_target' && 'pr' || 'main' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
+  group: stran
+  cancel-in-progress: false
 
-# En posel namesto dveh (od 4. 12. 2026): vsak posel čaka na prost stroj posebej. 3.–4. 12. je run main 13 h čakal v skupini za gradnjo
-# pull requesta (ta 21 h na stroj), nato še 5 h na stroj za preverbo Pages in šele potem na drugi stroj za gradnjo.
+# En posel namesto dveh (od 4. 12. 2026): vsak posel čaka na prost stroj posebej (3.–4. 12. še 5 h za preverbo Pages pred gradnjo).
 jobs:
   stran:
     name: Gradnja in objava
@@ -41,7 +38,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.objava.outputs.page_url || steps.objava2.outputs.page_url }}
+      url: ${{ steps.objava.outputs.page_url }}
     steps:
       - id: p
         env:
@@ -76,18 +73,10 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      # main in pull requesti so v ločenih skupinah, zato lahko objavljata hkrati; Pages zavrne objavo, dokler druga še teče
-      # (~1 min), zato še en poskus čez 90 s
       - id: objava
         if: steps.p.outputs.ok == '1'
-        continue-on-error: true
-        uses: actions/deploy-pages@v4
-      - if: steps.p.outputs.ok == '1' && steps.objava.outcome == 'failure'
-        run: sleep 90
-      - id: objava2
-        if: steps.p.outputs.ok == '1' && steps.objava.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - if: steps.p.outputs.ok == '1'
         run: |
-          u="${{ steps.objava.outputs.page_url || steps.objava2.outputs.page_url }}"
+          u="${{ steps.objava.outputs.page_url }}"
           echo "Stran $u · predogled ${u}beta/" >> "$GITHUB_STEP_SUMMARY"
