@@ -107,7 +107,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
-| Nov avto SOVA 55 (klasika, dirkalna barchetta iz 50-ih, `js/cars/sova.js`); barva na izbiro (#1162) | biketraveler | osnutek, seja P37 3. 12. |
+| Nov avto SOVA 55 (klasika, dirkalna barchetta iz 50-ih, `js/cars/sova.js`); barva rdeča (Matej, stran Odločitve, 4. 12.) | jure.kopac26 (prevzem od biketraveler) | osnutek, ustavljen 4. 12. (meja 45 avtov) |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
 
