@@ -2,23 +2,21 @@
 // in the dry and in the rain ('/rain': every car with the wet grip, the AI's pace from it), with the player in the formula car
 // ('/formula': every car a formula, as in the game) and in the prototype ('/lm': every car a prototype), and in one of the newer road
 // cars ('/car': the V8, the electric car and the truck in turn, by the track's place in the list; the rivals in their own cars).
-// Checks that every car finishes and compares with tests/golden/races.json: the exact result (finish order, finish times
+// Checks that every car finishes and compares with tests/golden/proge/<id>.json (races): the exact result (finish order, finish times
 // and the final state of every car, as a digest) must be the same. When it is not, the other values show how big the
 // change is: spins (at most 2 more than the reference), wall contacts, rescues and the winner's time (within +-3 %).
 // A race in the rain must also be slower than the same race in the dry, by 0.5-30 % (6-9 % on most tracks).
 //   node tests/races.test.js [--update] [--only=gozd,cs] [--only=spa,rain]
 'use strict';
-const fs = require('fs');
-const path = require('path');
 const { loadCore } = require('../../tests/lib/core.js');
 const crypto = require('crypto');
 const { DT, trackIds, PHYSICS, NEW_CARS, seeded, raceState } = require('../../tests/lib/sim.js');
 
-const FILE = require('path').join(__dirname, '../../tests/golden/races.json');
+const G = require('../../tests/lib/golden.js');
 const update = false;
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const C = loadCore();
-const ref = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
+const ref = G.beri('races');
 
 function race(tid, phys, rain, model) {
   const orig = Math.random;
@@ -73,5 +71,5 @@ for (const tid of (process.env.TR ? process.env.TR.split(',') : C.TRACKS.filter(
     (why.length ? 'FAIL: ' + why.join('; ') : changed ? `CHANGED: not the same result as the reference (was ${g.digest}, winner ${g.winner} s); if the change was intended: npm run golden:update` : 'OK'));
 }
 const secs = ((Date.now() - t0) / 1000).toFixed(0);
-if (update) { if (bad) { console.log('not written: fix the failures first'); process.exit(1); } fs.writeFileSync(FILE, JSON.stringify(out, null, 1) + '\n'); console.log(`written ${FILE} (${secs} s)`); }
+if (update) { if (bad) { console.log('not written: fix the failures first'); process.exit(1); } console.log(`written ${G.pisi('races', out, { polno: true })} (${secs} s)`); }
 else { console.log(bad ? `FAIL: ${bad} race(s)` : `OK: all races fine (${secs} s)`); process.exit(bad ? 1 : 0); }
