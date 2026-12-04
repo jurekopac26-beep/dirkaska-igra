@@ -67,8 +67,8 @@
   };
   const PRIVZETO = { rob: 'bela', sred: 'bela', crta: [3, 6], dvojna: false, prehod: [0.5, 0.5, 3, 4], stop: 0.4, prednost: [0.5, 0.6, 0.25], napis: 'STOP' };   // (the main road of a country not in the table, crte(): white, as most of the world; stranske() falls back to Italija's lines instead, mouths painted: pass barva: false where the country's rules were not found)
   const drzava = (T) => { const n = (T && T.def && T.def.name) || '', k = n.lastIndexOf(','); return k < 0 ? '' : n.slice(k + 1).trim(); };
-  // the countries of the tracks that keep left (a track's def.leftHand says so too): the entering lane of a side road is its left half
-  const LEVO = new Set(['Japonska', 'Avstralija', 'Južna Afrika', 'Uganda', 'Kenija', 'Tanzanija', 'Papua Nova Gvineja', 'Sveta Lucija', 'Fidži', 'Jamajka', 'Samoa', 'Šrilanka', 'Butan', 'Indija', 'Indonezija', 'Malezija', 'Tajska', 'Irska', 'Anglija', 'Wales']);
+  // the countries of the tracks that keep left (a track's def.leftHand says so too; Mavricij: Chamarel's def.leftHand, docs/proge/chamarel.md): the entering lane of a side road is its left half
+  const LEVO = new Set(['Japonska', 'Avstralija', 'Južna Afrika', 'Uganda', 'Kenija', 'Tanzanija', 'Papua Nova Gvineja', 'Sveta Lucija', 'Fidži', 'Jamajka', 'Samoa', 'Šrilanka', 'Mavricij', 'Butan', 'Indija', 'Indonezija', 'Malezija', 'Tajska', 'Irska', 'Anglija', 'Wales']);
   // the letters of a word on a road (the general pattern: block letters in a box 1 wide and 1 long, y toward the junction, x from the
   // reader's left; a stroke along the road 0.25 wide, one across 0.2 long): rectangles [x0, y0, x1, y1], a slanted stroke by its corners
   const CRKE = (() => {
