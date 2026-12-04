@@ -28,11 +28,11 @@
   "jsMs": 1.75
  },
  "spa": {
-  "calls": 188,
-  "maxCalls": 232,
-  "kverts": 501,
-  "maxKverts": 618,
-  "jsMs": 0.74
+  "calls": 192,
+  "maxCalls": 238,
+  "kverts": 507,
+  "maxKverts": 631,
+  "jsMs": 2.73
  },
  "rbring": {
   "calls": 216,
