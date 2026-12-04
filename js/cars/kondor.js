@@ -15,6 +15,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.12, coast: -0.035, thr: 0.03, liftP: 0.12, pwr: 0.12, out: 1.25, turn: 1.0, w: 1.0, tv: 1.15 },
     stats: { power: 10, grip: 8, weight: 3, drift: 7 },
     price: 320000, pk: 'ppo', field: ['kondor'],
+    paint: 0xc8281e,   // (ruby red: the user's choice 4. 12. 2026, option 1)
     expect: { t100: [3.15, 3.6], vmax: [265, 283], latG: [2.38, 2.48], d100: [23.0, 24.9] },   // (measured 3.38 / 274 / 2.43 / 24.0)
     snd: { kind: 'v12', hz: 1.0, loud: 1.15 },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
