@@ -30,9 +30,9 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Kildare, Irska | `kildare` | krog | 1,1 km | 712 | 43 % | 2 | ravno |
 | Harju, Finska | `harju` | kronometer | 2,5 km | 692 | 57 % | 2 | +5 m |
 | Džebel Hafit, Združeni arabski emirati | `hafit` | odprta cesta | 4,8 km | 692 | 30 % | 11 | +394 m |
-| Llogara, Albanija | `llogara` | odprta cesta | 5,0 km | 681 | 42 % | 7 | +90 m |
 | Chamarel, Mavricij | `chamarel` | odprta cesta | 5,0 km | 675 | 39 % | 3 | +339 m |
 | Bâlea, Romunija | `balea` | odprta cesta | 3,5 km | 673 | 38 % | 4 | +232 m |
+| Llogara, Albanija | `llogara` | odprta cesta | 7,5 km | 656 | 44 % | 11 | +330 m |
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |

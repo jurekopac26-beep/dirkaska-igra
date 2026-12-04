@@ -3724,25 +3724,25 @@
   }
  },
  "llogara/race/cs": {
-  "digest": "dd575834d45bc2d47d2a7d3b",
-  "lead": 1777.3,
+  "digest": "46aaac5e1651e69dab6d7301",
+  "lead": 1796.5,
   "car0": [
-   655.2,
-   965.83
+   313.9,
+   1153.97
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.07,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "llogara/demo/cs": {
-  "digest": "19507310bb82e102e366bf4a",
-  "lead": 1842.2,
+  "digest": "23d2516598a2306c86693595",
+  "lead": 1898.5,
   "car0": [
-   714.4,
-   1121.21
+   350.58,
+   1308.05
   ],
   "cover": {
    "dmg": 0,
@@ -3752,11 +3752,11 @@
   }
  },
  "llogara/upg/cs": {
-  "digest": "ed4aea9ca6fa0713821084ad",
-  "lead": 1838.9,
+  "digest": "d338ba92079b54c434a8f37c",
+  "lead": 1872,
   "car0": [
-   711.86,
-   1123.01
+   377.17,
+   1267.33
   ],
   "cover": {
    "dmg": 0,
@@ -3766,58 +3766,58 @@
   }
  },
  "llogara/crash/cs": {
-  "digest": "e638902f28aba551e0dd130a",
-  "lead": 1754,
+  "digest": "1f0f66bdbc400dfebd37a5ba",
+  "lead": 1782.9,
   "car0": [
-   647.98,
-   880.18
+   380.52,
+   1031.31
   ],
   "cover": {
-   "dmg": 0.93,
-   "loose": 2,
+   "dmg": 0.75,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "llogara/formula/cs": {
-  "digest": "f74b30bb082e38a5f9a20e11",
-  "lead": 1879.1,
+  "digest": "998d6c710c2d79fd761c38c7",
+  "lead": 1936.2,
   "car0": [
-   699.9,
-   1120.77
+   336.09,
+   1221.12
   ],
   "cover": {
-   "dmg": 0.92,
-   "loose": 2,
-   "rescues": 0,
+   "dmg": 0.82,
+   "loose": 4,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "llogara/lm/cs": {
-  "digest": "716d1b7bb1b3f7f1341f2f40",
-  "lead": 1869.7,
+  "digest": "e58996a780b50b2ce684b2ed",
+  "lead": 1915.8,
   "car0": [
-   679.01,
-   1018.54
+   303.56,
+   1180.22
   ],
   "cover": {
-   "dmg": 0.91,
-   "loose": 2,
-   "rescues": 0,
+   "dmg": 0.59,
+   "loose": 1,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "llogara/car/cs": {
-  "digest": "a8e64f596b54206733823ca1",
-  "lead": 1748.2,
+  "digest": "8272f541d6548bd36e8b3c96",
+  "lead": 1782.6,
   "car0": [
-   630.4,
-   886.36
+   397.85,
+   992.74
   ],
   "cover": {
-   "dmg": 0.87,
-   "loose": 7,
-   "rescues": 1,
+   "dmg": 0.73,
+   "loose": 3,
+   "rescues": 0,
    "repairs": 0
   }
  },
