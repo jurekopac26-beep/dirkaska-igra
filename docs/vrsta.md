@@ -150,5 +150,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.24 | #1030 | Grafika: telefon, gumirana linija kroga v enem obsegu risanja (`grafika/telefon-oglisca`) | partyslo | osnutek; konflikt z `main`, počaka (grafika, ne rešuje Združevanje). |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
+| 10.27 | #1532 | Obcestje skupina C: Luanda, Kotor, Krásna Hôrka, Medeu, Porto Moniz (`grafika/obcestje-skupina-c`; odobril uporabnik 4. 12., #382 7397280663) | biketraveler | osnutek na osnovi #1125 (gre na `main` prej ali skupaj); 4. 12. svež `main`, `test:related` 22/22 po osvežitvi `world.json` za 5 prog, perf in `stamp --check` zeleni; vodi Združevanje (partyslo). |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
