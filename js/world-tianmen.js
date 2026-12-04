@@ -644,7 +644,7 @@
     if (TMT || lt) out.rastje = { moc: World.rastje.MOC, tla: TMT, drevesa: lt };
     {   // the undergrowth by the road: in the forest within 30 m of the road (WorldCover lc 0) shrubs and saplings under the crowns, so the
       // shoulder and the slopes between the legs read as the forest's edge, not a lawn (one in ~30 m2; none on the road, the plots, the cliffs)
-      const G = P.G, Lt = VRC * VRT, RU = rng(3987), SU = 5.6 / Math.sqrt(dens);
+      const G = P.G, Lt = VRC * VRT, RU = rng(3987), SU = 6.2 / Math.sqrt(dens);
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
