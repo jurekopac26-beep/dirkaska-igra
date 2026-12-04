@@ -126,7 +126,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 3. Kamera in meni (#650), jure.kopac26, ~13. 11. po »ok«
 4. (združeno v 2.)
 6. Najboljše vožnje, jure.kopac26, ~14. 11.
-7. Mesta za dele (#480 + #626) in 30 avtov KOLIBRI, partyslo (od 17. 11.), ~25. 11.
+7. Mesta za dele na 21 avtih (#480; #626 se zapre) in 30 avtov KOLIBRI, partyslo (od 17. 11.), ~25. 11.
 8. (združeno v 7.)
 9. Trki + Poškodbe (#608), biketraveler, ~5. 12.
 10. Proge v dveh delih: #569 + #494 popravljene ~17.–20. 11.; nove proge potrjene 13. 11. (19 prog do 70), partyslo in croatiadata
@@ -140,6 +140,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 
 | # | Pull request | Kaj | Račun | Stanje |
 |---|---|---|---|---|
+| 7 | #480 | Mesta za dele iz garaže na 21 avtih in 30 avtov KOLIBRI (#661, #662 spojena): 10 starejših (KAZE RS, VORTEX 4WD, PICO TURBO, STREGA MR, VIHAR V8, BURJA R7, SAMUM 4x4, STRELA EV, FORMULA ORKAN, TAIFUN LM) in 11 iz #460; serijski avti trikotnik za trikotnikom enaki, fizika vožnje ista | partyslo (prevzem od biketravelerja, odločitev uporabnika prek Mateja 17. 11. 2026, tabla #382, komentarja 6935582938 in 6937084140) | pripravljen; svež `main` spojen 25. 11.; grafika odobrena (Matej: »ok, vseh 27 avtov tako na main«, tabla #382, komentar 7165510143); **pred #608** (spor v `js/cars/medved.js`, vrata `door2`, razreši #608); vodi seja Združevanje partyslo; brez rezervnega kolesa na nobenem avtu (odločitev uporabnika 12. 11. 2026 ob ~3.10 prek Mateja, tabla #382, komentar 6812399354), #626 se zapre |
 | 10.3 | #1093 | Nova proga Kudowa-Zdrój, Poljska (`proga/kudowa`; odločitev uporabnika 26. 11. ob 11.03: po #1069 in #1119) | partyslo | osnutek; »Ready for review« ob mestu med prvima dvema; pred združitvijo spoji svež `main`, `test:related`, `stamp --check`. |
 | 10.4 | #1068 | Profil igralca: dosežki, statistika, izvoz, kopije, primerjava avtov, »ZA TO PROGO« | jure.kopac26 | osnutek; testi zeleni 27. 11. (`test:related` 26/26, `menu.test` 322/322, `stamp --check`); »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.19 | — Grčija, nova proga (rezervacija) | ena nova proga iz Grčije, 2–3 predlogi na strani Odločitve; veja `proga/<id>`; proga, zato zadnje | partyslo (rezerva croatiadata) | raziskava od 25. 11. |
