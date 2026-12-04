@@ -3357,7 +3357,7 @@ const Render = (function () {
   let particles, skids, sandRuts = null, views = [];   // (sandRuts: the player's tracks in the new map's run-offs, fading over 10 minutes; made when first needed)
   let rain = null, wet = -1, wetW = -1, dryLn = null, themeId = 'lake', birds = null, streaks = null, splash = null, pud = null;   // rain streaks; the weather drawn now (race.rain, the rain, and race.water, the water on the road; -1: not applied yet), the dry racing line, the world's theme
   let basePR = 1, dynScale = 1, saverK = 1, tierNow = 2;   // (saverK: the battery saver's lower resolution, setSaver; tierNow: the graphics detail tier the world was built at, buildWorld)
-  let settings = { quality: 'high', shadows: true, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
+  let settings = { quality: 'high', shadows: true, shadowLite: false, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
   const cam = { x: 0, z: 0, zoom: 1, hs: 0, shake: 0, init: false, userZoom: 1, userBack: 0, userTilt: 0.3, look: null, shOn: { hit: 0, land: 0, kerb: 0, mis: 0 } };   // shOn: which shakes of the view are on (Nastavitve · Tresenje kamere: ob trku, ob pristanku, na robnikih, v misijah; all off by default; shake); userBack: how many metres the car sits further back/lower in the frame (Nastavitve · Položaj avta; behind the car, scaled into the screen's room: updateCamera)
   let time = 0;
   let showScene = null, showCam = null, showCar = null, showAngle = 0.6, showFloor = null, showArgs = null;
@@ -3742,6 +3742,15 @@ const Render = (function () {
   // (wider, a thin pole's shadow would fall between them and break into stripes); three.js r128's PCFSoft, as before on Visoka, keeps its
   // own narrow spread whatever the radius (and takes more samples). Pikes Peak's own (pkLight) back to these when it is left
   const SOFT_SHADOW = { high: 2, normal: 1.6 };
+  // cheaper shadows (Telefon: samodejna kakovost in sence, O-3-15 10a): settings.shadowLite (a phone, or adaptive() a step before no
+  // shadows at all) draws them with BasicShadowMap, whose one look-up (r128's #else branch, nowhere else used) is made five here: the
+  // middle and four corners a radius apart, the soft edge kept at ~30 % of PCF's 17 look-ups per pixel, into a 1024 map (NIZKA's box
+  // fitted to the view, fitShadow: as many texels a metre as Visoka's 2048 on its 160 m). The shadow-map type is part of three.js's
+  // program key, so the switch builds the shaders again (applySettings' needsUpdate) and the two kinds never share one
+  THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('#else\n\t\t\tshadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );',
+    '#else\n\t\t\tvec2 lt = shadowRadius * 0.75 / shadowMapSize;\n\t\t\tshadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) * 2.0 +\n' +
+    '\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( -lt.x, -lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( lt.x, -lt.y ), shadowCoord.z ) +\n' +
+    '\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( -lt.x, lt.y ), shadowCoord.z ) + texture2DCompare( shadowMap, shadowCoord.xy + vec2( lt.x, lt.y ), shadowCoord.z ) ) / 6.0;');
   function applySettings(s) {
     settings = Object.assign(settings, s);
     { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
@@ -3749,8 +3758,9 @@ const Render = (function () {
     basePR = settings.quality === 'retro' ? 0.5 : settings.quality === 'normal' ? 1 : Math.min(dpr, 2);
     renderer.domElement.style.imageRendering = settings.quality === 'retro' ? 'pixelated' : 'auto';
     renderer.shadowMap.enabled = !!settings.shadows;
-    renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.radius = settings.quality === 'high' ? SOFT_SHADOW.high : SOFT_SHADOW.normal;   // (softer shadows: SOFT_SHADOW)
-    const ms = settings.quality === 'high' ? 2048 : 1024;
+    const lite = !!settings.shadowLite;   // (the cheaper shadows: above)
+    renderer.shadowMap.type = lite ? THREE.BasicShadowMap : THREE.PCFShadowMap; sun.shadow.radius = settings.quality === 'high' && !lite ? SOFT_SHADOW.high : SOFT_SHADOW.normal;   // (softer shadows: SOFT_SHADOW)
+    const ms = settings.quality === 'high' && !lite ? 2048 : 1024;
     if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     if (!settings.shadows && sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }   // shadows off: free the shadow map
     // every material is rebuilt, so shadow receiving goes in or out of its shader (three.js r128 has no getter for needsUpdate:
@@ -4152,8 +4162,8 @@ const Render = (function () {
     const on = themeId === 'pikes' && !!curTrack && !!world && !!curTrack.hy, S = sun.shadow;
     if (on !== pkL.on) { pkL.on = on; pkL.b = null;
       if (on) { S.bias = -0.0005; S.normalBias = 0.045; S.radius = settings.quality === 'high' ? 2 : 2.5; }
-      else { S.bias = -0.0006; S.normalBias = 0.03; S.radius = settings.quality === 'high' ? SOFT_SHADOW.high : SOFT_SHADOW.normal; if (post) post.mat.uniforms.uCon.value = 1.04; pkRays(0); pkFlare(0); } }
-    const ms = on ? (settings.quality === 'high' ? 1536 : 1024) : settings.quality === 'high' ? 2048 : 1024;   // (high: a softer PCF-soft edge, ~0.12 m texels)
+      else { S.bias = -0.0006; S.normalBias = 0.03; S.radius = settings.quality === 'high' && !settings.shadowLite ? SOFT_SHADOW.high : SOFT_SHADOW.normal; if (post) post.mat.uniforms.uCon.value = 1.04; pkRays(0); pkFlare(0); } }
+    const hiQ = settings.quality === 'high' && !settings.shadowLite, ms = on ? (hiQ ? 1536 : 1024) : hiQ ? 2048 : 1024;   // (high: a softer PCF-soft edge, ~0.12 m texels; the cheaper shadows: 1024, applySettings)
     if (S.mapSize.x !== ms) { S.mapSize.set(ms, ms); if (S.map) { S.map.dispose(); S.map = null; } }
     if (!on) return;
     const T = curTrack, U = post && post.mat.uniforms, W = pkL.w, dt = clamp(time - pkL.t, 0, 0.25); pkL.t = time;
