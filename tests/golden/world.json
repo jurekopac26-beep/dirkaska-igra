@@ -643,12 +643,12 @@
   }
  },
  "kotor": {
-  "meshes": 985,
-  "verts": 857893,
+  "meshes": 986,
+  "verts": 858977,
   "instances": 15415,
   "props": 79,
   "crowd": 125,
-  "world": "b7a089b2",
+  "world": "4f0fe22d",
   "propsHash": "67c890c8",
   "floor": "c3122f3f/10696",
   "groups": {
@@ -660,7 +660,8 @@
    "crowd:MeshLambertMaterial": "e78ee90f",
    "ao:MeshBasicMaterial": "836866b6",
    "tyremarks:MeshBasicMaterial": "5d9ae004",
-   "roadwear:MeshLambertMaterial": "206e9f05"
+   "roadwear:MeshLambertMaterial": "206e9f05",
+   "obcestje-c:MeshLambertMaterial": "8cbd6c8d"
   }
  },
  "bikernieki": {
@@ -829,12 +830,12 @@
   }
  },
  "medeu": {
-  "meshes": 2791,
-  "verts": 1437627,
+  "meshes": 2792,
+  "verts": 1437773,
   "instances": 63848,
   "props": 110,
   "crowd": 149,
-  "world": "a244eaa7",
+  "world": "204e2dd1",
   "propsHash": "45703e67",
   "floor": "142ca7aa/10724",
   "groups": {
@@ -849,7 +850,8 @@
    "roadwear:MeshLambertMaterial": "6dfd23a7",
    "life:MeshLambertMaterial": "facaf55a",
    "lifeShadow:MeshBasicMaterial": "105e9b27",
-   "life:MeshBasicMaterial": "dcdf2680"
+   "life:MeshBasicMaterial": "dcdf2680",
+   "obcestje-c:MeshLambertMaterial": "2199ab2c"
   }
  },
  "ella": {
@@ -904,12 +906,12 @@
   }
  },
  "portomoniz": {
-  "meshes": 1703,
-  "verts": 1065193,
+  "meshes": 1704,
+  "verts": 1065573,
   "instances": 29839,
   "props": 81,
   "crowd": 143,
-  "world": "399ec16b",
+  "world": "f15d9a2d",
   "propsHash": "8f77dc8c",
   "floor": "9fc8b0b0/8708",
   "groups": {
@@ -924,7 +926,8 @@
    "roadwear:MeshLambertMaterial": "c2c87467",
    "life:MeshLambertMaterial": "5da61c48",
    "lifeShadow:MeshBasicMaterial": "86610555",
-   "life:MeshBasicMaterial": "82eebeaa"
+   "life:MeshBasicMaterial": "82eebeaa",
+   "obcestje-c:MeshLambertMaterial": "7c928c54"
   }
  },
  "seoul": {
@@ -1230,12 +1233,12 @@
   }
  },
  "luanda": {
-  "meshes": 495,
-  "verts": 714674,
+  "meshes": 496,
+  "verts": 730606,
   "instances": 690,
   "props": 0,
   "crowd": 20,
-  "world": "7131fcc5",
+  "world": "386e0f5b",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
@@ -1251,7 +1254,8 @@
    "tyremarks:MeshBasicMaterial": "2b98039d",
    "roadwear:MeshLambertMaterial": "3f424efa",
    "life:MeshLambertMaterial": "46c5bc79",
-   "lifeShadow:MeshBasicMaterial": "cb5bcbdc"
+   "lifeShadow:MeshBasicMaterial": "cb5bcbdc",
+   "obcestje-c:MeshLambertMaterial": "b4cda79c"
   }
  },
  "ujarras": {
@@ -1708,12 +1712,12 @@
   }
  },
  "krasnahorka": {
-  "meshes": 426,
-  "verts": 371949,
+  "meshes": 427,
+  "verts": 372299,
   "instances": 3827,
   "props": 154,
   "crowd": 12,
-  "world": "964654e4",
+  "world": "e16e63a7",
   "propsHash": "89028a26",
   "floor": "436e5379/7364",
   "groups": {
@@ -1724,7 +1728,8 @@
    "flags:MeshLambertMaterial": "303dbfda",
    "ao:MeshBasicMaterial": "4ba83a39",
    "tyremarks:MeshBasicMaterial": "394556b2",
-   "roadwear:MeshLambertMaterial": "c1369259"
+   "roadwear:MeshLambertMaterial": "c1369259",
+   "obcestje-c:MeshLambertMaterial": "8b54e6f9"
   }
  },
  "trebevic": {
