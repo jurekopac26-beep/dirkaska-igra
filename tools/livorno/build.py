@@ -106,8 +106,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Livorno, Italy', desc: %(desc_en)s },
     // ---- its own (docs/proge/livorno.md, »Raziskava kraja«): alt [start, high point], the commentator, the life by the road, the flyover
     alt: [4, 287],
-    // (Monti Livornesi: boar on the hill roads, fox; magpies; picnic spots and signposts in the park; Ardenza and Antignano are town)
-    zivali: { a: ['boar', 'fox', 'magpie'], t: ['picnic', 'signPost', 'logPile'], city: true },
+    // (Monti Livornesi: boar on the hill roads, fox; magpies; picnic spots and signposts in the park; not a town course: no city, the decision of
+    // 4. 12. on #1311, so no town's traffic and pigeons heard the whole 19 km and the animals as on any road)
+    zivali: { a: ['boar', 'fox', 'magpie'], t: ['picnic', 'signPost', 'logPile'] },
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, the old road course by the sea, and you start {grid}.", "Here we are on the seafront at {track}. Up through Montenero to the ridge, down through the pines and back along the cliffs, and you line up {grid}.", "Welcome to the hills above the Tuscan sea! {rivals} rivals on one long lap, and you start {grid}."],
       goPass: ["And they're away along the seafront!", "And they're off! {cars} cars heading for the hills!", "The race is on! Next stop, the ridge at Castellaccio!"]

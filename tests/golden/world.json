@@ -406,16 +406,16 @@
   }
  },
  "livorno": {
-  "meshes": 2079,
-  "verts": 2294620,
+  "meshes": 2222,
+  "verts": 2423140,
   "instances": 34497,
   "props": 9,
   "crowd": 428,
-  "world": "332c3e55",
+  "world": "67680d6c",
   "propsHash": "bd604ff5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "1ff0ee6d",
+   "-:MeshLambertMaterial": "ec653616",
    "-:MeshPhongMaterial": "b6985ac9",
    "crowd:MeshLambertMaterial": "1e51600e",
    "rob:MeshLambertMaterial": "38d7d12a",
@@ -425,9 +425,9 @@
    "roadwear:MeshLambertMaterial": "85e463e5",
    "worn:MeshLambertMaterial": "fb5561fc",
    "brakeBoards:MeshLambertMaterial": "43625280",
-   "life:MeshLambertMaterial": "97d38fe3",
-   "lifeShadow:MeshBasicMaterial": "44fc18c2",
-   "life:MeshBasicMaterial": "a6e58d58"
+   "life:MeshLambertMaterial": "a9187555",
+   "lifeShadow:MeshBasicMaterial": "4561497d",
+   "life:MeshBasicMaterial": "52cea517"
   }
  },
  "balea": {
