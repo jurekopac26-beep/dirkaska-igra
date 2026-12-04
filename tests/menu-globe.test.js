@@ -52,8 +52,8 @@ check(`every real track (${real.length}) has its place for the globe's ring, in 
 // (a country geo.js has: only the part round a real track it left out, more than 30 km off its outline)
 const spare = Object.keys(GB.outlines).filter(c => !all.includes(c) || (GEO.outlines[c] && !real.some(d => { const gt = GEO.tracks[d.id]; return countryOf(d) === c && gt && !inside(GEO.outlines[c], gt.lon0, gt.lat0) && nearKm(GEO.outlines[c], gt.lon0, gt.lat0) > 30; })));
 check('the menu\'s outlines: a country geo.js has not got, or the part of one round a real track it left out (Hawaii)', !spare.length, spare.join(', '));
-const pspare = Object.keys(GB.places).filter(id => GEO.tracks[id] || !real.some(d => d.id === id));
-check('no place in the menu\'s table that geo.js has, or for a track that is not a real one of the game', !pspare.length, pspare.join(', '));
+const pspare = Object.keys(GB.places).filter(id => GEO.tracks[id] || !defs.some(d => d.id === id && (!d.test || countryOf(d))));
+check('no place in the menu\'s table that geo.js has, or for a track that is not a real one of the game (a test track with a country keeps its place: the menu test wants a globe for it)', !pspare.length, pspare.join(', '));
 
 // the small Earth: a WebP 1024 x 512 (its size in the file's header: VP8X, VP8 or VP8L), small enough for a phone
 const E = path.join(ROOT, 'assets', 'geo', 'earth-s.webp'), b = fs.existsSync(E) ? fs.readFileSync(E) : null, kind = b && b.toString('latin1', 0, 4) === 'RIFF' ? b.toString('latin1', 12, 16) : '';
