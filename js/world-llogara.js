@@ -36,14 +36,14 @@
   };
 
   /* ---- the places of the landmarks (OpenStreetMap, game metres: x east, z south from the start line) ---- */
-  const BUNKERS = [[516.8, 816.0], [510.0, 826.3], [478.1, 858.7], [1504.5, 1695.8]];   // (the concrete pillboxes in the pines below the pass and on the south face)
-  const FOUNTAINS = [[67.6, 171.8], [219.9, 380.7]];   // (the water point by the first hairpins, the spring by the fifth)
-  const MONUMENT = [1148.0, 1210.7], SHRINE = [1463.7, 1681.2], GUIDE = [1018.6, 1094.4];
+  const BUNKERS = [[1367.5, 3464.4], [1360.7, 3474.7], [1328.8, 3507.1], [2355.2, 4344.2]];   // (the concrete pillboxes in the pines below the pass and on the south face)
+  const FOUNTAINS = [[918.3, 2820.2], [1070.6, 3029.1]];   // (the water point by the first hairpins, the spring by the fifth)
+  const MONUMENT = [1998.7, 3859.1], SHRINE = [2314.4, 4329.6], GUIDE = [1869.3, 3742.8];
   // (by the road, OpenStreetMap read 23. 11. 2026: the information point at the car park by the line, the viewpoint on the knoll west of the
   // pass, 58 m from the road)
-  const BOARD = [1221.8, 2052.7], VIEW = [676.5, 1066.5];
-  const LAUNCH = [1213.1, 2099.3], SOCK = [1226.0, 2079.0];   // (the paragliders' launch: the grass below the viewpoint at the line, the windsock at its top)
-  const WINGS = [[1208.0, 2096.0, 0.4], [1226.0, 2104.0, -0.3]];   // (the wings laid out on the grass: their middles, the way their span lies)
+  const BOARD = [2072.5, 4701.1], VIEW = [1527.2, 3714.9];
+  const LAUNCH = [2063.8, 4747.7], SOCK = [2076.7, 4727.4];   // (the paragliders' launch: the grass below the viewpoint at the line, the windsock at its top)
+  const WINGS = [[2058.7, 4744.4, 0.4], [2076.7, 4752.4, -0.3]];   // (the wings laid out on the grass: their middles, the way their span lies)
   const marks = [];   // (the build under way: [what, x, z, rot] where each landmark stands)
 
   // a place by the road beyond its barrier: the map's point, moved out along the road's normal when it lies within the road's room (o: metres
@@ -204,7 +204,7 @@
     // landmarks' room
     {
       const tp = new IChunks(pineGeo(), matV, 96), RP = rng(LOOK.seed + 63), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1);
-      const pass = sStart + 1720, sp = 6.5 / Math.sqrt(dens);
+      const pass = sStart + 5255, sp = 6.5 / Math.sqrt(dens);
       for (let s = Math.max(4, sStart - 140); s < Math.min(T.len - 4, sFin + 190); s += sp) {
         const i = T.idx(s);
         for (const side of [-1, 1]) for (const [o0, o1] of [[4.5, 18], [18, 44]]) {
@@ -225,7 +225,7 @@
     // the open top round the pass), in three bands out from the barrier; none on the rock faces, on the steepest slopes or in the landmarks' room
     {
       const tb = new IChunks(bushGeo(), matV, 96), RB = rng(LOOK.seed + 65), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sp = 2.7 / Math.sqrt(dens);
-      for (let s = sStart + 1480; s < Math.min(T.len - 4, sFin + 190); s += sp) {
+      for (let s = sStart + 5015; s < Math.min(T.len - 4, sFin + 190); s += sp) {
         const i = T.idx(s);
         for (const side of [-1, 1]) for (const [o0, o1] of [[3.5, 14], [14, 34], [34, 64]]) {
           const o = (side > 0 ? T.br[i] : T.bl[i]) + o0 + RB() * (o1 - o0), x = T.px[i] + T.nx[i] * side * o + (RB() - 0.5) * 3, z = T.pz[i] + T.nz[i] * side * o + (RB() - 0.5) * 3, r = RB(), r2 = RB(), r3 = RB();
