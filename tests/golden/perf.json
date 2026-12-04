@@ -44,9 +44,9 @@
  "caracoles": {
   "calls": 180,
   "maxCalls": 230,
-  "kverts": 379,
-  "maxKverts": 555,
-  "jsMs": 1
+  "kverts": 342,
+  "maxKverts": 493,
+  "jsMs": 1.02
  },
  "katu": {
   "calls": 168,
