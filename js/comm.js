@@ -491,7 +491,7 @@ const Comm = (() => {
   // news from the world: the Pikes Peak TV helicopter shows up (World's dyn.pk.news: { key, n }, each said once)
   let heliSeen = null;
   function heliNews() {
-    const w = typeof Render !== 'undefined' && Render.world, pk = w && w.dyn && (w.dyn.pk || w.dyn.air), nw = pk && pk.news;   // (the Red Bull Ring's: dyn.air)
+    const w = typeof Render !== 'undefined' && Render.world, pk = w && w.dyn && (w.dyn.pk || w.dyn.air), nw = pk && pk.news;   // (the Styria circuit's: dyn.air)
     if (!nw || nw === heliSeen) return;
     heliSeen = nw; say(nw.key, null, 1, { ttl: 4000 });
   }
