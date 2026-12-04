@@ -355,7 +355,10 @@ def scenery(X, Z, ox, oz, u, s, i0):   # (u: the data's arc length at each of th
     E = json.load(open(os.path.join(TD, 'extra.json')))
     T = cKDTree(np.stack([X, Z], 1)); out = {}
     sh = lambda p: [r1(v - (ox if k % 2 == 0 else oz)) for k, v in enumerate(p)]
-    out['views'] = [[r1(v[0] - ox), r1(v[1] - oz)] for v in E['views']]
+    vw = []   # (one viewpoint per place: the map's nodes within 15 m of one already kept are the same lay-by, e.g. Perućac's Zelenika, so one terrace)
+    for v in E['views']:
+        if all(math.hypot(v[0] - u[0], v[1] - u[1]) >= 15 for u in vw): vw.append(v)
+    out['views'] = [[r1(v[0] - ox), r1(v[1] - oz)] for v in vw]
     out['boards'] = [[r1(v[0] - ox), r1(v[1] - oz)] for v in E['boards']]
     out['marks'] = [[r1(v[0] - ox), r1(v[1] - oz), v[2]] for v in E['marks']]
     out['paths'] = [sh(p) for p in E['paths']]

@@ -98,8 +98,8 @@
     // Perućac (Serbia, Tara): the steep side of the Drina's canyon under the national park's forest, beech and fir and spruce (kinds broad and
     // pine), the grey limestone in the cuts and crags by the road (rocks.crag), the lake Perućac far below (far: the forest dark on the
     // slopes, the rock pale on the steepest); the asphalt with a dashed white centre line, low concrete parapets on the drops (red and white
-    // blocks round the serpentines); the boards in Serbian, Cyrillic and Latin (only places and plain words); no spectators and no places of
-    // their own until they are confirmed (#1544)
+    // blocks round the serpentines); the boards in Serbian, Cyrillic and Latin (only places and plain words); no spectators; the places by the road
+    // confirmed on #1544 (def.views: Zelenika with its board, the one above the lake; Rastište's houses, def.bld)
     perucac: {
       seed: 7611, dust: [0.58, 0.54, 0.47],
       pal: { grass: [0.36, 0.48, 0.22], dry: [0.47, 0.52, 0.29], soil: [0.44, 0.37, 0.29], shrub: [0.25, 0.37, 0.16], tree: [0.17, 0.28, 0.12],
