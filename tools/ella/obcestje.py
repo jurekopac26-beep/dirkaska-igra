@@ -4,7 +4,7 @@
 #   python3 -I tools/ella/obcestje.py OSM [--dry]   -> »ways« and »crossings« in js/tracks/ella.js, between »obcestje (tools/ella/obcestje.py)«
 #                                                    and »konec obcestja« (after build.py's block; the block is added there the first time)
 # OSM: the API's map call for the track's box (config.json box), saved as an .osm file:
-#   https://api.openstreetmap.org/api/0.6/map?bbox=81.032,6.84,81.074,6.885   (© OpenStreetMap contributors, ODbL)
+#   https://api.openstreetmap.org/api/0.6/map?bbox=81.032,6.826,81.074,6.885   (© OpenStreetMap contributors, ODbL)
 # Only the geometry and the tags highway, service, bridge, surface, tracktype and width are read; no names.
 # ways: [kind, surface, width in dm, x0, z0, x1, z1, ...] in the game's frame (metres, the start line at 0, 0), the parts of each way between the
 #   game's asphalt edge (the centre line + HW) and RMAX m from it (none beyond the line's ends), simplified to 0.25 m; a part that comes from
