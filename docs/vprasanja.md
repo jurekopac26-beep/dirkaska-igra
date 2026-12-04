@@ -167,7 +167,7 @@ Barve treh novih avtov (#1276 KONDOR GT, #1278 JAZBEC R, #1293 VOLK RS; odločit
 - JAZBEC R: A jantarna `0xffa41c`; B meta `0x6fd6b4`; C lososova `0xff8c86`.
 - VOLK RS: A fjordno modra `0x2b93c9`; B olivna `0x9fb05a`; C ametist `0x7c58dc`.
 
-**Odločeno 4. 12. ob 3.01** (stran Odločitve): KONDOR B šampanjec `0xd8b878`, JAZBEC A jantarna `0xffa41c`, VOLK A fjordno modra `0x2b93c9`. V #1500: barve 16–18 v paleti (`js/game.js`, `js/garage.js`, zavihek »Nove«), privzete za `kondor`, `jazbec`, `volk`; ostali avti brez spremembe.
+**Odločeno 4. 12. ob 10.31** (stran Odločitve, možnost 1; nadomesti zapis ob 3.01): KONDOR rubinasto rdeča `0xc8281e`, JAZBEC oranžna `0xff7a1a` (obstoječa barva 6), VOLK svetlo modra `0x2f7fe0`. V #1500: rdeča in modra kot barvi 16 in 17 v paleti (`js/game.js`, `js/garage.js`, zavihek »Nove«), privzete za `kondor`, `jazbec`, `volk` (`COLOR0`), ko se avti združijo.
 
 ## Preklic
 
