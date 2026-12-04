@@ -331,7 +331,13 @@ def scenery(X, Z, s, i0, ox, oz):
     out['poi'] = [[r1(p[0] - ox), r1(p[1] - oz), p[2]] for p in E['poi']]
     # the bus stops (OSM within 30 m: [metres after the start line, side (1 right, -1 left), a shelter]) and the bridges ([from, to] after the start line)
     su = s[i0]
-    out['stops'] = [[round(st[0] - su, 1), st[1], st[3]] for st in J['stops']]
+    # (one stop drawn twice in OSM, a pole and a platform a few metres apart on the same side: one stop, else a bus would stop at each in
+    # turn for ever)
+    stops = []
+    for st in J['stops']:
+        if stops and stops[-1][1] == st[1] and st[0] - su - stops[-1][0] < 20: stops[-1][2] = max(stops[-1][2], st[3]); continue
+        stops.append([round(st[0] - su, 1), st[1], st[3]])
+    out['stops'] = stops
     out['bridges'] = [[round(a - su, 1), round(b - su, 1)] for a, b in J['bridges']]
     return out
 

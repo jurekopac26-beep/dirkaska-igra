@@ -1,6 +1,7 @@
 // Ella: an open road with four ways to drive it on one card, as Dadès (def.modes: the race, the time trial, the duel in the traffic and the
-// run from the police). The road: the real line of road A23 in the hill country of Sri Lanka, at full scale and about 3.95 km: from the hamlet
-// of Pattiyakumbura (~681 m) up through the forest under Ella Rock, over the two streams (two bridges), up the three hairpins below the town
+// run from the police). The road: the real line of road A23 in the hill country of Sri Lanka, at full scale and about 6.7 km (decision of 4. 12. 2026): from
+// below the Ravana falls (~638 m) past the falls, along the valley to the hamlet of Pattiyakumbura, up through the forest under Ella Rock, over
+// the three streams (three bridges), up the three hairpins below the town
 // (def.curves, the game's numbering of the hairpins from the bottom) to Ella (~992 m). They drive on the left in Sri Lanka (def.leftHand): the
 // traffic keeps to the left half of the road both ways. Its data as tools/ella/build.py wrote it and its own world (js/world-ella.js) reads
 // it: the terrain's rows, the land cover's run-length code (8 classes: forest most of it, grass, the town, the tea gardens, the fields), the
@@ -23,8 +24,8 @@ const def = C.TRACKS.find(d => d.id === 'ella'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 const left = (v) => v.d * v.dir < -0.5;   // (a vehicle on its own half when they keep left: + across the road is the right looking uphill)
 
-// 1. the track: an open road, four ways to drive it, its checkpoints, the traffic on the left; at full scale, about 3.95 km, up from ~681 m
-// to ~992 m; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints, the traffic on the left; at full scale, about 6.7 km, up from ~638 m
+// (along the valley it dips to ~625 m first) to ~992 m; its name as the rules want it
 check('track: an open road with four ways to drive it (race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, on the left (def.leftHand), named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.leftHand === true &&
   def.name === 'Ella, Šrilanka' && def.en.name === 'Ella, Sri Lanka' && !def.test && !def.pending,
@@ -33,9 +34,9 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   let top = -1e9, low = 1e9, gmax = 0, gmin = 0;
   for (let i = T.startIdx; i <= T.finishIdx; i++) { const a = T.altAt(T.hy[i]); top = Math.max(top, a); low = Math.min(low, a); }
   for (let i = T.startIdx; i < T.finishIdx; i++) { gmax = Math.max(gmax, T.grade[i]); gmin = Math.min(gmin, T.grade[i]); }
-  check('track: from Pattiyakumbura (~681 m) up to Ella (~992 m), 3.9-4.0 km, a climb: up to ~12 %, down at most ~4 %; ~260 m past the line for the slots',
-    Math.abs(def.alt[0] - 681) < 5 && Math.abs(def.alt[1] - 992) < 5 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && low > def.alt[0] - 3 && top < def.alt[1] + 3 &&
-    T.raceLen > 3900 && T.raceLen <= 4000 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02 && gmax < 0.125 && gmin > -0.045 && T.len - T.finishS > 200,
+  check('track: from below the Ravana falls (~638 m) up to Ella (~992 m), 6.6-6.7 km, a climb (along the valley first a little down, to ~625 m): up to ~12 %, down at most ~4 %; ~260 m past the line for the slots',
+    Math.abs(def.alt[0] - 638) < 5 && Math.abs(def.alt[1] - 992) < 5 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && low > def.alt[0] - 18 && top < def.alt[1] + 3 &&
+    T.raceLen > 6600 && T.raceLen <= 6700 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02 && gmax < 0.125 && gmin > -0.045 && T.len - T.finishS > 200,
     `${Math.round(T.raceLen)} m, the road ${Math.round(low)}-${Math.round(top)} m, steepest ${(gmax * 100).toFixed(1)} % up, ${(-gmin * 100).toFixed(1)} % down, ${Math.round(T.len - T.finishS)} m past the line`);
   check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('ella'));
 }
@@ -56,14 +57,14 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
     cv.map((c, q) => `${c[0]} m: ${Math.round(turn[q].s * 57.3)} deg r ${turn[q].r.toFixed(1)} m at ${Math.round(alt[q])} m`).join(', '));
   const nm = T.names.map(q => q.n), at = (q) => T.altAt(T.hy[T.idx(T.startS + q.d)]), num = (q) => { const m = q.n.match(/ · (\d+) m$/); return m ? +m[1] : NaN; };
   const hp = T.names.filter(q => /^Serpentina \d · \d+ m$/.test(q.n));
-  check('names: the hairpins (Serpentina 1 .. 3) on def.curves\' three tightest, Pattiyakumbura, Ella Rock and Ella, in order, each altitude the road\'s, each with the commentator\'s lines',
-    hp.length === 3 && hp.every((q, j) => Math.abs(q.d - cv[j + 1][0]) < 1 && Math.abs(num(q) - at(q)) < 3) && /^Pattiyakumbura · \d+ m$/.test(nm[0]) && Math.abs(num(T.names[0]) - at(T.names[0])) < 3 &&
+  check('names: the hairpins (Serpentina 1 .. 3) on def.curves\' three tightest, the Ravana falls, Pattiyakumbura, Ella Rock and Ella, in order, each altitude the road\'s, each with the commentator\'s lines',
+    hp.length === 3 && hp.every((q, j) => Math.abs(q.d - cv[j + 1][0]) < 1 && Math.abs(num(q) - at(q)) < 3) && /^Slap Ravana · \d+ m$/.test(nm[0]) && /^Pattiyakumbura · \d+ m$/.test(nm[1]) && [0, 1].every(j => Math.abs(num(T.names[j]) - at(T.names[j])) < 3) &&
     nm.includes('Ella Rock') && /^Ella · 99\d m$/.test(nm[nm.length - 1]) && Math.abs(num(T.names[nm.length - 1]) - at(T.names[nm.length - 1])) < 3 &&
     T.names.every((q, j) => (!j || q.d > T.names[j - 1].d) && q.say && q.say.length >= 2) && T.names[T.names.length - 1].d <= T.raceLen, nm.join(' | '));
 }
 
 // 3. the data for the road's own world (tools/ella/build.py): the terrain rows, the land cover cell for cell (forest most of it, the grass,
-// the town, the tea gardens, the fields), the streams crossing the road under its two bridges, the buildings, the bus stops, the viewpoints,
+// the town, the tea gardens, the fields), the streams crossing the road under its three bridges, the buildings, the bus stops, the viewpoints,
 // the car parks, the far view's grid
 {
   const D = def.dem, L = def.lc, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -73,18 +74,19 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   check('data: the terrain rows and residuals, the land cover cell for cell (forest most, grass, the town, the tea gardens, the fields)',
     rows && res && cells === L.nx * L.nz && maxC <= 7 && cnt[1] > cells / 2 && cnt[0] > cells / 10 && cnt[3] > 200 && cnt[6] > 100 && cnt[7] > 100,
     `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, trees ${cnt[1]}, built ${cnt[3]}, tea ${cnt[6]}, fields ${cnt[7]})`);
-  // the streams (OpenStreetMap's waterways): each bridge over one of them, the two crossings of the road there
+  // the streams (OpenStreetMap's waterways): each bridge over one of them, the crossings of the road there (where the stream's line crosses
+  // the road's, between two of its points: the one below the Ravana falls has them ~50 m apart along the road)
   const cross = [];
   (def.streams || []).forEach((p) => { let prev = null; for (let j = 0; j + 1 < p.length; j += 2) { const q = T.query(p[j], p[j + 1], -1, {});
-    if (prev && Math.sign(q.d) !== Math.sign(prev.d) && Math.abs(q.s - prev.s) < 30 && Math.abs(q.d) < 60 && Math.abs(prev.d) < 60) cross.push(q.s - T.startS); prev = q; } });
+    if (prev && Math.sign(q.d) !== Math.sign(prev.d) && Math.abs(q.s - prev.s) < 60 && Math.abs(q.d) < 60 && Math.abs(prev.d) < 60) cross.push(prev.s + (q.s - prev.s) * prev.d / (prev.d - q.d) - T.startS); prev = q; } });
   const br = def.bridges || [], over = br.every(([a, b]) => cross.some(s => s > a - 15 && s < b + 15));
-  check('data: the streams, the two bridges each over one where it crosses the road (the second at the first hairpin: the stream from the Kital Ella falls)',
-    (def.streams || []).length >= 8 && br.length === 2 && br.every(([a, b]) => b > a + 10 && b - a < 40) && over && Math.abs(br[1][0] - def.curves[1][0]) < 60,
+  check('data: the streams, the three bridges each over one where it crosses the road (the first below the Ravana falls, the third at the first hairpin: the stream from the Kital Ella falls)',
+    (def.streams || []).length >= 8 && br.length === 3 && br.every(([a, b]) => b > a + 10 && b - a < 40) && over && Math.abs(br[2][0] - def.curves[1][0]) < 60 && br[0][1] < 1000,
     `${def.streams.length} streams, crossing at ${cross.map(s => Math.round(s)).join(', ')} m, bridges ${br.map(([a, b]) => `${a}-${b}`).join(', ')} m`);
   const F = def.farDem, nf = F.nx * F.nz, B = def.bld || [], st = def.stops || [];
-  check('data: the buildings (generic: houses, guesthouses and shops, public), the bus stops by the road, 2 viewpoints, 2 car parks, the shops and cafés, the far view (~10 km round on a 250 m grid)',
-    B.length > 400 && B.every(b => b.length === 7 && [0, 1, 5, 6].includes(b[5])) && B.filter(b => b[5] === 5).length > 20 && st.length >= 4 && st.every(s => s.length === 3 && Math.abs(s[1]) === 1) &&
-    (def.views || []).length === 2 && (def.parks || []).length === 2 && (def.poi || []).length >= 8 && Buffer.from(F.b64, 'base64').length === 2 * nf && F.lake.reduce((a, b) => a + b, 0) === nf && F.cell === 250,
+  check('data: the buildings (generic: houses, guesthouses and shops, public), the bus stops by the road (one each, none a few metres from another on its side), the viewpoints (the Ravana falls among them), 2 car parks, the shops and cafés, the far view (~10 km round on a 250 m grid)',
+    B.length > 400 && B.every(b => b.length === 7 && [0, 1, 5, 6].includes(b[5])) && B.filter(b => b[5] === 5).length > 20 && st.length >= 4 && st.every(s => s.length === 3 && Math.abs(s[1]) === 1) && st.every((s, j) => !j || s[1] !== st[j - 1][1] || s[0] - st[j - 1][0] >= 20) &&
+    (def.views || []).length >= 2 && (def.parks || []).length === 2 && (def.poi || []).length >= 8 && Buffer.from(F.b64, 'base64').length === 2 * nf && F.lake.reduce((a, b) => a + b, 0) === nf && F.cell === 250,
     `${B.length} buildings (${B.filter(b => b[5] === 5).length} guesthouses and shops), ${st.length} stops, ${def.views.length} viewpoints, ${def.parks.length} car parks, ${def.poi.length} shops and cafés, far ${F.nx}x${F.nz} from ${F.lo} m`);
   // the lanes by the road (tools/ella/obcestje.py, OpenStreetMap): scenery on the ground, numbers only (no names); each part off the asphalt
   // and near the road, the steps and the footbridge among them; the zebra on the road past the line
@@ -182,8 +184,8 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
-  check('names: the HUD\'s places in English (Pattiyakumbura, Ella Rock, Hairpin 1 .. 3 with their altitudes, Ella), the escape\'s "To Ella"',
-    en[0] === T.names[0].n && en[1] === 'Ella Rock' && /^Hairpin 1 · 8\d\d m$/.test(en[2]) && /^Hairpin 3 · 9\d\d m$/.test(en[4]) && en[5] === T.names[5].n && ctx.Lang.place(def.escTo) === 'To Ella', en.join(' | '));
+  check('names: the HUD\'s places in English (Ravana Falls with its altitude, Pattiyakumbura, Ella Rock, Hairpin 1 .. 3 with their altitudes, Ella), the escape\'s "To Ella"',
+    /^Ravana Falls · 6\d\d m$/.test(en[0]) && en[1] === T.names[1].n && en[2] === 'Ella Rock' && /^Hairpin 1 · 8\d\d m$/.test(en[3]) && /^Hairpin 3 · 9\d\d m$/.test(en[5]) && en[6] === T.names[6].n && ctx.Lang.place(def.escTo) === 'To Ella', en.join(' | '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
