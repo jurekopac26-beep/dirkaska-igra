@@ -413,11 +413,11 @@
   "jsMs": 0.79
  },
  "kanaba": {
-  "calls": 208,
-  "maxCalls": 269,
-  "kverts": 615,
-  "maxKverts": 779,
-  "jsMs": 1.29
+  "calls": 210,
+  "maxCalls": 271,
+  "kverts": 538,
+  "maxKverts": 655,
+  "jsMs": 1
  },
  "tapini": {
   "calls": 84,
