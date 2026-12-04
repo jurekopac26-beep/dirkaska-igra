@@ -109,7 +109,7 @@
   "maxCalls": 175,
   "kverts": 396,
   "maxKverts": 448,
-  "jsMs": 0.78
+  "jsMs": 0.68
  },
  "silkeborg": {
   "calls": 244,
@@ -137,7 +137,7 @@
   "maxCalls": 232,
   "kverts": 428,
   "maxKverts": 543,
-  "jsMs": 0.96
+  "jsMs": 0.78
  },
  "pembrey": {
   "calls": 225,
@@ -186,7 +186,7 @@
   "maxCalls": 211,
   "kverts": 384,
   "maxKverts": 532,
-  "jsMs": 0.7
+  "jsMs": 0.76
  },
  "santoantao": {
   "calls": 179,
@@ -199,8 +199,8 @@
   "calls": 179,
   "maxCalls": 219,
   "kverts": 514,
-  "maxKverts": 689,
-  "jsMs": 0.71
+  "maxKverts": 690,
+  "jsMs": 0.69
  },
  "ngorongoro": {
   "calls": 161,
@@ -214,7 +214,7 @@
   "maxCalls": 200,
   "kverts": 492,
   "maxKverts": 581,
-  "jsMs": 0.85
+  "jsMs": 0.63
  },
  "ella": {
   "calls": 187,
@@ -228,14 +228,14 @@
   "maxCalls": 180,
   "kverts": 476,
   "maxKverts": 590,
-  "jsMs": 0.87
+  "jsMs": 0.71
  },
  "portomoniz": {
   "calls": 245,
   "maxCalls": 295,
-  "kverts": 657,
+  "kverts": 658,
   "maxKverts": 815,
-  "jsMs": 0.64
+  "jsMs": 0.6
  },
  "seoul": {
   "calls": 137,
@@ -417,7 +417,7 @@
   "maxCalls": 271,
   "kverts": 619,
   "maxKverts": 787,
-  "jsMs": 0.98
+  "jsMs": 0.7
  },
  "tapini": {
   "calls": 84,
@@ -429,23 +429,23 @@
  "canaries": {
   "calls": 210,
   "maxCalls": 223,
-  "kverts": 681,
+  "kverts": 682,
   "maxKverts": 803,
-  "jsMs": 0.88
+  "jsMs": 0.95
  },
  "savusavu": {
   "calls": 191,
   "maxCalls": 226,
   "kverts": 504,
-  "maxKverts": 608,
-  "jsMs": 0.64
+  "maxKverts": 609,
+  "jsMs": 0.65
  },
  "koror": {
   "calls": 161,
   "maxCalls": 192,
   "kverts": 440,
   "maxKverts": 675,
-  "jsMs": 0.71
+  "jsMs": 0.7
  },
  "longyearbyen": {
   "calls": 116,
@@ -459,7 +459,7 @@
   "maxCalls": 154,
   "kverts": 347,
   "maxKverts": 461,
-  "jsMs": 0.61
+  "jsMs": 0.74
  },
  "krasnahorka": {
   "calls": 113,
@@ -573,14 +573,14 @@
   "maxCalls": 206,
   "kverts": 542,
   "maxKverts": 804,
-  "jsMs": 0.8
+  "jsMs": 0.74
  },
  "trebevic": {
   "calls": 161,
   "maxCalls": 190,
   "kverts": 364,
   "maxKverts": 433,
-  "jsMs": 0.87
+  "jsMs": 0.85
  },
  "envalira": {
   "calls": 140,

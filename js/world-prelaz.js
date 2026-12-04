@@ -497,6 +497,30 @@
     const sn = sstep(F.snow, F.snow + 150, A) * sstep(0.9, 0.5, sl) * (0.5 + q); return [lerp(c[0], 0.95, sn), lerp(c[1], 0.96, sn), lerp(c[2], 0.98, sn)];
   }
 
+  // The storeys under a house's floor on its downhill side (the user's decision of 4. 12., option 1 of the question hise-840-pobocje: where a
+  // house stands on a slope it has lower storeys with windows on its lower side, as houses on a hillside do, not a tall blank wall or a
+  // foundation). Under the floor F0 a storey every o.SH metres down, as far as the lowest ground under the footprint (lo) leaves room; on each
+  // of the four sides a window (o.us(len, long): where along a side of that length) wherever its sill is 0.3 m clear of the ground under both
+  // its ends, so none on the uphill side and on the side walls only as far down as the slope lets. o.band (the hotels' window bands): one
+  // band a storey and side, over the longest run of the wall clear of the ground. One face each, 0.03 m off the wall (not a box: 6 indices,
+  // not 36; they stand only where a tall wall was). b: the footprint (x, z, L, W, ang). No draw from any random stream.
+  function plLower(g, b, F0, lo, o) {
+    const c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v]; let n = 0;
+    const face = (long, off, a0, a1, wy) => { const A = long ? at(a0, off) : at(off, a0), B = long ? at(a1, off) : at(off, a1);
+      g.quadO([A[0], wy, A[1]], [B[0], wy, B[1]], [B[0], wy + o.h, B[1]], [A[0], wy + o.h, A[1]], o.col, [b.x, wy + o.h / 2, b.z]); n++; };
+    const clear = (long, off, a, wy) => { const [x, z] = long ? at(a, off) : at(off, a); return wy >= caGround(x, z) + 0.3; };
+    for (let k = 1; k <= 8; k++) { const wy = F0 - k * o.SH + o.sill; if (wy < lo + 0.3) break;
+      for (const long of [1, 0]) { const len = long ? b.L : b.W; if (!long && o.ends && !o.ends(b)) continue;
+        for (const sd of [-1, 1]) { const off = sd * ((long ? b.W : b.L) / 2 + 0.03);
+          if (o.band != null) { const h = len / 2 - o.band(long), st = 0.5; let r0 = null, best = null;   // (the longest clear run, in half-metre steps)
+            for (let a = -h; a <= h + st; a += st) { const ok = a <= h + 1e-6 && clear(long, off, a, wy); if (ok && r0 == null) r0 = a;
+              if (!ok && r0 != null) { if (!best || a - st - r0 > best[1] - best[0]) best = [r0, a - st]; r0 = null; } }
+            if (best && best[1] - best[0] >= 2) face(long, off, best[0], best[1], wy);
+          } else for (const a of o.us(len, long)) if (clear(long, off, a - o.w / 2, wy) && clear(long, off, a + o.w / 2, wy)) face(long, off, a - o.w / 2, a + o.w / 2, wy);
+        } } }
+    return n;
+  }
+
   function buildPrelaz(scene, tex, opts, look) {
     L = look;
     const FROZEN = !!(T.def.test || T.def.pending);   // (the frozen tracks, CLAUDE.md »Proge«: Hải Vân and Sogeri (test), Irishtown (pending) keep their houses and timing hut as they were; a track that leaves the freeze takes the others' houses, its references then anew)
@@ -853,6 +877,7 @@
                 box(g, b.x - s * v2, wy - 0.77, b.z + c * v2, b.L - 1.2, 0.95, 0.05, b.ang, BALC[1], null, true); } }
             if (b.W > 7) for (const sd of [-1, 1]) { const u = sd * (b.L / 2 + 0.03); if (!f && sunk(b.x + c * u, b.z + s * u, -s * (b.W / 2 - 1.2), c * (b.W / 2 - 1.2), wy)) continue; box(g, b.x + c * u, wy, b.z + s * u, 0.06, 1.3, b.W - 2.4, b.ang, GLASS, null, true); }
           }
+          if (det) plLower(g, b, y0, lo, { SH: FL, sill: 0.9, h: 1.3, col: GLASS, band: (long) => long ? 0.8 : 1.2, ends: (q) => q.W > 7 });   // (the storeys under the floor on the downhill side: their window bands)
           gable(g, b.x, y0 + nF * FL, b.z, b.L + 1.0, b.W + 1.0, Math.min(b.W, 18) * 0.3, b.ang, rf, wl);
         } else if (b.kind === 1) {   // a stall: timber walls, a tarp roof
           box(g, b.x, lo - 0.3, b.z, b.L, hi - lo + 2.5, b.W, b.ang, vary(wood[nBld % 3], RB, 0.1), null, true);
@@ -881,6 +906,7 @@
           for (const f of [-1, 1]) for (let q = -1; q <= 1; q++) { if (b.L < 7 && q) continue; const u = q * b.L * 0.28, v = f * (b.W / 2 + 0.03), wx = b.x + c * u - s * v, wz = b.z + s * u + c * v;   // (windows on the long sides)
             if (F0 + H1 * 0.55 < caGround(wx, wz) + 0.3) continue;   // (none with its sill in the ground: where the hillside rises over the footprint's corners)
             box(g, wx, F0 + H1 * 0.55, wz, 1.0, 0.9, 0.06, b.ang, [0.14, 0.17, 0.2]); }
+          plLower(g, b, F0, lo, { SH: 2.9, sill: 1.0, w: 1.0, h: 0.9, col: [0.14, 0.17, 0.2], us: (len, long) => long ? (len < 7 ? [0] : [-len * 0.28, 0, len * 0.28]) : len < 6.5 ? [0] : [-len * 0.24, len * 0.24] });   // (the storeys under the floor on the downhill side: their windows, under the upper ones on the long sides, one or two on an end)
           gable(g, b.x, F0 + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, pl || wd);
         }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
@@ -1382,7 +1408,7 @@
     return out;
   }
 
-  Object.assign(API, { PL_LOOK, buildPrelaz });   // (what World and the other worlds use of this one)
+  Object.assign(API, { PL_LOOK, buildPrelaz, plLower });   // (what World and the other worlds use of this one)
   for (const th of Object.keys(PL_LOOK)) World.keep('caBank', th);   // (the walls' terrain kept between the passes' builds; World.build frees it for the other worlds: caBank.f's closure holds this build's whole world)
   for (const th of Object.keys(PL_LOOK)) World.ext[th] = (scene, tex, opts) => buildPrelaz(scene, tex, opts, PL_LOOK[th]);
 })();

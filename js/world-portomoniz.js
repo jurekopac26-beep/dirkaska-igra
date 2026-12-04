@@ -177,7 +177,8 @@
         if (d < 110) { const n = Math.max(1, Math.min(3, Math.floor(b.L / 3.4))), sc = shut[Math.floor(RB() * shut.length)];
           for (let f = 0; f < Math.min(fl, 3); f++) for (const sd of [-1, 1]) for (let q = 0; q < n; q++) { const u = (q - (n - 1) / 2) * b.L / n, v = sd * (b.W / 2 + 0.03), wx = b.x + c * u - s * v, wz = b.z + s * u + c * v;
             if (!f && F0 + 1.0 < G(wx, wz) + 0.3) continue;   // (none with its sill in the ground: where the hillside rises over the footprint's corners)
-            box(g, wx, F0 + 1.0 + f * 3.0, wz, 0.95, 1.25, 0.07, b.ang, sc, null, true); st.windows++; } }
+            box(g, wx, F0 + 1.0 + f * 3.0, wz, 0.95, 1.25, 0.07, b.ang, sc, null, true); st.windows++; }
+          st.windows += API.plLower(g, b, F0, lo, { SH: 3.0, sill: 1.0, w: 0.95, h: 1.25, col: sc, us: (len) => { const m = Math.max(1, Math.min(3, Math.floor(len / 3.4))), r = []; for (let q = 0; q < m; q++) r.push((q - (m - 1) / 2) * len / m); return r; } }); }   // (the storeys under the floor on the downhill side, js/world-prelaz.js plLower: their shutters, on all four sides wherever clear of the ground; the user's decision of 4. 12.)
         st.houses++;
       }
     }
