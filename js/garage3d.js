@@ -396,15 +396,8 @@ const Garage3D = (function () {
   // the workshop: 18 m x 14 m, 4.8 m high. The back wall (z = -5) faces the camera; a roll-up door in each side wall (x = +-9, 5 m wide):
   // the cars drive in through the left one and out through the right one. In the middle of the floor the turntable, the lift behind it.
   const ROOM = { x0: -9, x1: 9, z0: -5, z1: 9, h: 4.8, door: 2.5, doorH: 3.9, R: 3.0 };
-  // the scene round the car (prizorišče; ?prizorisce=a|b|c, none: today's picture): the lights on the car (hemi, key, fill, rim: x their
-  // strength; front: one more from the camera's side, 0 none), the plate (tint: its steel lighter; k, rough, metal: its mirror; ring: a lit
-  // line round it), the floor's mirror (floor: its roughness), the room away from the plate (dim: its light there, from r0 to r1 metres
-  // off the middle), the sky behind the windows (bg)
-  const PRIZ_ALL = {
-    a: { hemi: 1.2, key: 1.2, fill: 1.5, rim: 1.5, front: 0.18, tint: 1.0, k: 1.0, rough: 1.2, metal: 0.75, ring: 0, floor: 1.0, dim: 1.0, r0: 4, r1: 9, bg: 0x0d1420 },
-    b: { hemi: 1.15, key: 1.25, fill: 1.5, rim: 1.7, front: 0.22, tint: 1.7, k: 1.15, rough: 0.8, metal: 0.8, ring: 0.5, floor: 0.85, dim: 0.62, r0: 3.4, r1: 8, bg: 0x0a1018 },
-    c: { hemi: 1.0, key: 1.35, fill: 1.7, rim: 2.1, front: 0.26, tint: 0.8, k: 1.5, rough: 0.5, metal: 0.9, ring: 1.0, floor: 0.6, dim: 0.34, r0: 3.1, r1: 6.5, bg: 0x05080d } };
-  const PRIZ = PRIZ_ALL[((typeof location !== 'undefined' && /[?&]prizorisce=([abc])\b/.exec(location.search)) || [])[1]] || null;
+  // the scene round the car (prizorišče, P89: the soft one chosen): more light on the car (the hemisphere, key, fill and rim lights x 1.2-1.5,
+  // one more from the camera's side), the plate's steel a little less rough
   let signGlow = null, ringMat = null, ringGlow = null, motes = null, monitor = null;
 
   /* ---------------- the room's light: one chunk in the shaders of the room's own materials (walls, ceiling, floor, every piece's), no
@@ -437,7 +430,6 @@ const Garage3D = (function () {
       // (a pool of light under each linear lamp: the rows at z -3.9 and 6.2, the lamps every 4.35 m across; less of it high up)
       '  { float dzb = p.z + 3.9, dzf = p.z - 6.2, cx = cos((p.x - 2.2) * 1.4444); k *= 1.0 + 0.3 * (exp(-dzb * dzb / 1.3) + exp(-dzf * dzf / 1.3)) * cx * cx * step(0.0, cx) * (1.0 - 0.5 * smoothstep(1.0, 3.8, p.y)); }',
       '  k *= mix(0.52, 1.0, smoothstep(0.0, 1.3, dw + p.y)) * mix(0.62, 1.0, smoothstep(0.0, 1.4, dw + ' + f(h) + ' - p.y)) * mix(0.6, 1.0, smoothstep(0.0, 1.8, max(dx, dz)));',   // (the floor's and the ceiling's edges, the corners)
-      PRIZ && PRIZ.dim < 1 ? '  k *= mix(1.0, ' + f(PRIZ.dim) + ', smoothstep(' + f(PRIZ.r0) + ', ' + f(PRIZ.r1) + ', length(p.xz)));' : '',   // (the scene: the room darker away from the plate)
       '  float wash = 0.0;',   // (the washers: a fan of light down the back wall from each)
       '  if (n.z > 0.5 && p.z < ' + f(z0 + 0.4) + ') { float iw = 1.0 / (0.35 + 0.22 * (' + f(ly) + ' - p.y)), e;',
       WASH_X.map(x => '    e = ' + at('p.x', x) + ' * iw; wash += exp(-e * e);').join('\n'),
@@ -2675,12 +2667,8 @@ const Garage3D = (function () {
     const R = ROOM.R;
     tt = new THREE.Group(); scene.add(tt);
     ttTop = new THREE.Group(); tt.add(ttTop);
-    const discTop = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMaterial(TX.disc, PRIZ ? 0.8 * PRIZ.k : 0.8, { rough: PRIZ ? 1.6 * PRIZ.rough : 1.6, metal: PRIZ ? PRIZ.metal : 0.75, wet: true }));   // (brushed steel: the car soft in it, not a chrome mirror)
+    const discTop = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMaterial(TX.disc, 0.8, { rough: 1.6 * 1.2, metal: 0.75, wet: true }));   // (brushed steel: the car soft in it, not a chrome mirror)
     discTop.rotation.x = -Math.PI / 2; discTop.position.y = 0.002; discTop.receiveShadow = true; ttTop.add(discTop);
-    if (PRIZ) discTop.material.color.setScalar(PRIZ.tint);
-    if (PRIZ && PRIZ.ring) {   // (the scene: a lit line round the plate)
-      const ring = new THREE.Mesh(new THREE.RingGeometry(R - 0.05, R - 0.015, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xdfeaf2).multiplyScalar(0.55 + 0.75 * PRIZ.ring) }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; ttTop.add(ring); }
     buildLift();
   }
 
@@ -4415,7 +4403,7 @@ const Garage3D = (function () {
     const hole = new THREE.Path(); hole.absarc(0, 0, ROOM.R + 0.07, 0, TAU, true); sh.holes.push(hole);
     const geo = new THREE.ShapeGeometry(sh, 48); geo.rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4);
-    floorMat = floorMaterial(TX.floor, 1, { rough: PRIZ ? PRIZ.floor : 1.0, lay: TX.floorL || TX.layN, wet: true });
+    floorMat = floorMaterial(TX.floor, 1, { rough: 1.0, lay: TX.floorL || TX.layN, wet: true });
     const f = new THREE.Mesh(geo, floorMat); f.receiveShadow = true; scene.add(f); refl = f;
     // the mirror image: half-float with HDR (the lamps and the doorway over 1 in it too), its depth in a texture where there can be one
     const o = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, type: HDR ? THREE.HalfFloatType : THREE.UnsignedByteType };
@@ -4459,15 +4447,15 @@ const Garage3D = (function () {
   // washers and the sun through the windows are the room light's
   let shadowDirty = 2;   // (frames still to draw the shadow map in)
   function buildLights() {
-    const P = PRIZ || { hemi: 1, key: 1, fill: 1, rim: 1, front: 0 };
+    const P = { hemi: 1.2, key: 1.2, fill: 1.5, rim: 1.5, front: 0.18 };   // (the scene, P89: more light on the car)
     scene.add(new THREE.HemisphereLight(0xf3f2ef, 0x3a3631, 0.5 * P.hemi));
-    keyLight = new THREE.DirectionalLight(PRIZ ? 0xfff8ee : 0xfff3e2, 0.85 * P.key); keyLight.target.position.set(0, 0, 2); keyLight.position.copy(KEY_DIR).multiplyScalar(12).add(keyLight.target.position); keyLight.castShadow = true;
+    keyLight = new THREE.DirectionalLight(0xfff8ee, 0.85 * P.key); keyLight.target.position.set(0, 0, 2); keyLight.position.copy(KEY_DIR).multiplyScalar(12).add(keyLight.target.position); keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024); const sc = keyLight.shadow.camera; sc.left = -9.8; sc.right = 9.8; sc.top = 8.6; sc.bottom = -8.6; sc.near = 2; sc.far = 30;
     sc.up.set(0, 0, -1);   // (the map's box square with the room: x across, z up the map)
     keyLight.shadow.bias = -0.0006; keyLight.shadow.normalBias = 0.03; keyLight.shadow.radius = 4; scene.add(keyLight, keyLight.target);
     const fill = new THREE.DirectionalLight(0xe4e4e2, 0.24 * P.fill); fill.position.set(-6, 3, 4); scene.add(fill);
     const rim = new THREE.DirectionalLight(0xecebe8, 0.42 * P.rim); rim.position.set(-2, 4, -8); scene.add(rim);
-    if (P.front) { const front = new THREE.DirectionalLight(0xf2f4f6, P.front); front.position.set(5, 2.2, 7); scene.add(front); }   // (the scene: the car's near side out of the shade)
+    { const front = new THREE.DirectionalLight(0xf2f4f6, P.front); front.position.set(5, 2.2, 7); scene.add(front); }   // (the scene: the car's near side out of the shade)
   }
 
   /* ---------------- the camera: round the car (the user drags it left and right only), moved by the animations ---------------- */
@@ -8139,7 +8127,7 @@ const Garage3D = (function () {
     renderer.localClippingEnabled = true;
     renderer.setClearColor(0x0d1420, 1);
     renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // (drawn only when something moves: frame())
-    scene = new THREE.Scene(); scene.background = new THREE.Color(PRIZ ? PRIZ.bg : 0x0d1420);
+    scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1420);
     camera = new THREE.PerspectiveCamera(HOME.fov, 1.6, 0.25, 700); camera.layers.enable(NOREFL);
     makeTextures(); makeLightTextures();
     buildLights(); buildFloor(); buildRoom(); buildTurntable(); buildFixtures(); buildDecor(); finishFixtures(); buildOutside(); buildPost();
