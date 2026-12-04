@@ -1902,52 +1902,52 @@
  "llogara/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 141.52,
+  "winner": 242.52,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "806f80d12ef82fd50ec517b5"
+  "digest": "ea8a2928c0091e5becc011e7"
  },
  "llogara/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 166.67,
+  "winner": 288.28,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1786561b09f044d7c378bfe0"
+  "digest": "63ceb5cfa019ebab7f1e47b2"
  },
  "llogara/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 129.44,
+  "winner": 219.88,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "74817caa96d3ac4cc6cc505f"
+  "digest": "e7889fe0ea20a27d694ce9e4"
  },
  "llogara/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 131.3,
+  "winner": 223.45,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b21a021019f4bab2b6c73001"
+  "digest": "23c05b93e1375b7a045966d8"
  },
  "llogara/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 141.62,
+  "winner": 246.21,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "1a2b201d6be12ad530f69d4f"
+  "digest": "32dfa720cb01d0a1bf6d4049"
  },
  "portomoniz/cs": {
   "finished": 13,

@@ -1,8 +1,8 @@
 /* Track definition 'llogara'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Llogara (Albania, the Ceraunian Mountains above the Ionian Sea): 4 km of the old road SH8 over the pass, not the new tunnel: from ~894 m in
-  // the forest of black pine and fir on the north side up six hairpins (def.curves) and on through the forest past the old concrete bunkers to
+  // Llogara (Albania, the Ceraunian Mountains above the Ionian Sea): 7.5 km of the old road SH8 over the pass, not the new tunnel: from ~574 m in
+  // the forest of the north side (past the memorial of 1943, a shape only), then through black pine and fir up six hairpins (def.curves) and on through the forest past the old concrete bunkers to
   // the saddle of Qafa e Llogarasë (~1027 m), across the top past the viewpoint, the restaurants, the hotel and the monument, and down the
   // open south face with the whole coast below, past the wayside shrine and the seventh hairpin to the paragliders' launch (~905 m). One card,
   // four ways to drive it (def.modes), as Bâlea: a race against the rivals over the closed road, a time trial, a duel with one rival on the open
@@ -14,8 +14,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // (a 2.5 m Gaussian), the tightest bends opened to a radius of ~9 m, the legs of the triple hairpin on the north side kept 17 m apart (as
   // the map has them).
   // Heights (LLOGARA_H): Copernicus DEM GLO-30 along the line, cleaned (a running median, smoothed, the grade limited to 15 % only where the
-  // model is steeper: up to the pass and down the other side, so not monotone), every 1/1088 of the road from points[0], decimetres above the
-  // start line (~894 m).
+  // model is steeper: up to the pass and down the other side, so not monotone), every 1/N of the road from points[0] (N = the length of LLOGARA_H - 1),
+  // decimetres above the start line (~574 m).
   // Scenery data for the shared world of the passes (js/world-prelaz.js, buildPrelaz; Llogara's own: js/world-llogara.js): the terrain (dem: the
   // same model, 32 m cells), the land cover (lc, 16 m cells: 0 grass, 1 forest, 2 shrubs, 3 built-up, 4 rock faces, 5 water, 6 snow, 7 scree;
   // from ESA WorldCover 2021, Sentinel-2 (10 August 2025), the canopy height map and the model's slopes), the ground's colours (col: Sentinel-2's
@@ -28,12 +28,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['goatW', 'cowB', 'donkey', 'fox', 'boar', 'roe'], t: ['beehive', 'picnic', 'trough', 'signPost', 'logPile'], open: true },   // (the goats and the cows of the herders by the pass, a donkey, the wild ones in the forest; the beehives by the road)
     id: 'llogara', name: 'Llogara, Albanija', theme: 'llogara', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.75,
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Bâlea's
-    desc: 'Llogara nad Jonskim morjem v Albaniji: 4 km stare ceste SH8 čez prelaz, ne skozi novi predor. Od 894 m po šestih serpentinah skozi gozd črnega bora in jelke, mimo starih betonskih bunkerjev na prelaz Qafa e Llogarasë (1.027 m), čez vrh mimo razgledišča, restavracij in spomenika ter po odprtem južnem pobočju s celo obalo pod sabo, mimo znamenja in sedme serpentine do vzletišča jadralnih padalcev na 905 m. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',
-    en: { name: 'Llogara, Albania', desc: 'Llogara above the Ionian Sea in Albania: 4 km of the old SH8 over the pass, not through the new tunnel. From 894 m up six hairpins through the forest of black pine and fir, past the old concrete bunkers to the saddle of Qafa e Llogarasë (1,027 m), across the top past the viewpoint, the restaurants and the monument, and down the open south face with the whole coast below, past the wayside shrine and the seventh hairpin to the paragliders\' launch at 905 m. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'Over the pass' },
+    desc: 'Llogara nad Jonskim morjem v Albaniji: 7,5 km stare ceste SH8 čez prelaz, ne skozi novi predor. Od 574 m skozi gozd severne strani mimo spomenika 1943, nato po šestih serpentinah skozi gozd črnega bora in jelke, mimo starih betonskih bunkerjev na prelaz Qafa e Llogarasë (1.027 m), čez vrh mimo razgledišča, restavracij in spomenika ter po odprtem južnem pobočju s celo obalo pod sabo, mimo znamenja in sedme serpentine do vzletišča jadralnih padalcev na 905 m. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',
+    en: { name: 'Llogara, Albania', desc: 'Llogara above the Ionian Sea in Albania: 7.5 km of the old SH8 over the pass, not through the new tunnel. From 574 m up through the forest of the north side past the 1943 memorial, then up six hairpins through the forest of black pine and fir, past the old concrete bunkers to the saddle of Qafa e Llogarasë (1,027 m), across the top past the viewpoint, the restaurants and the monument, and down the open south face with the whole coast below, past the wayside shrine and the seventh hairpin to the paragliders\' launch at 905 m. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'Over the pass' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: LLOGARA_H.map((h, i) => [i / (LLOGARA_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [135, 142, 153], wet: { cs: [160, 168, 181] } },
+    medals: { cs: [235, 246, 265], wet: { cs: [278, 291, 313] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the old road over
     // the pass in summer: the holidaymakers' cars, many minibuses and coaches, motorbikes, a few trucks (the through traffic goes by the tunnel)
     traffic: { mix: [0.56, 0.2, 0.1, 0.1, 0.04], bike: 3500 },
@@ -41,28 +41,31 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICIA', band: '#1d3f8f', text: '#f4f6fa' }, escTo: 'Čez prelaz',   // (and the results of an escape: 'Čez prelaz v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
-      {"n": "Serpentina 1 · 916 m", "d": 230.0, "say": ["Hairpin one, and up into the pines!", "Into the first hairpin, five more to come in the forest!"]},
-      {"n": "Serpentina 2 · 921 m", "d": 326.0},
-      {"n": "Serpentina 3 · 933 m", "d": 449.0, "say": ["Hairpin three, the legs stacked right on top of each other!", "Round hairpin three, the road doubling back above you!"]},
-      {"n": "Serpentina 4 · 940 m", "d": 545.0},
-      {"n": "Serpentina 5 · 970 m", "d": 840.0, "say": ["Past the spring on the left and into hairpin five!", "Hairpin five, by the fountain in the trees!"]},
-      {"n": "Serpentina 6 · 975 m", "d": 929.0, "say": ["Hairpin six, the last one on this side!", "The last hairpin up through the forest!"]},
-      {"n": "Bunkerji · 1.026 m", "d": 1532.0, "say": ["Past the old concrete bunkers among the pines!", "The bunkers either side, nearly at the top!"]},
-      {"n": "Qafa e Llogarasë · 1.027 m", "d": 1720.0, "say": ["Over the Llogara Pass, a thousand and twenty-seven metres!", "The top of the pass, and there is the Ionian Sea!"]},
-      {"n": "Razgledišče · 1.024 m", "d": 1825.0, "say": ["The viewpoint on the right, the whole coast laid out below!", "Past the viewpoint, the sea a kilometre down!"]},
-      {"n": "Spomenik · 1.031 m", "d": 2368.0, "say": ["Past the monument on the right, the highest point of the road!", "The monument on the right, and now it is all downhill!"]},
-      {"n": "Znamenje · 987 m", "d": 2982.0, "say": ["Past the little roadside shrine, and on down towards the sea!", "The shrine on the right, mind the drop!"]},
-      {"n": "Serpentina 7 · 963 m", "d": 3289.0, "say": ["Hairpin seven, the last one!", "Into the last hairpin, the beaches far below!"]},
-      {"n": "Vzletišče · 905 m", "d": 3990.0, "say": ["To the line at the paragliders' launch, the sea far below!", "The paragliders' launch, and the line!"]},
+      {"n": "Gozd · 586 m", "d": 110.0, "say": ["Straight into the bends in the pines, a long climb ahead!", "Up through the forest, the pass is still four hundred metres above you!"]},
+      {"n": "Spomenik 1943 · 730 m", "d": 1549.0, "say": ["Past the memorial of 1943 on the left, deep in the forest!", "The old memorial by the road, and on up through the trees!"]},
+      {"n": "Izvir · 769 m", "d": 1859.0, "say": ["Past the spring by the road, keep climbing!", "The water by the roadside, and the bends tighten again!"]},
+      {"n": "Serpentina 1 · 916 m", "d": 3765.0, "say": ["Hairpin one, and up into the pines!", "Into the first hairpin, five more to come in the forest!"]},
+      {"n": "Serpentina 2 · 921 m", "d": 3861.0},
+      {"n": "Serpentina 3 · 933 m", "d": 3984.0, "say": ["Hairpin three, the legs stacked right on top of each other!", "Round hairpin three, the road doubling back above you!"]},
+      {"n": "Serpentina 4 · 940 m", "d": 4080.0},
+      {"n": "Serpentina 5 · 970 m", "d": 4375.0, "say": ["Past the spring on the left and into hairpin five!", "Hairpin five, by the fountain in the trees!"]},
+      {"n": "Serpentina 6 · 975 m", "d": 4464.0, "say": ["Hairpin six, the last one on this side!", "The last hairpin up through the forest!"]},
+      {"n": "Bunkerji · 1.026 m", "d": 5067.0, "say": ["Past the old concrete bunkers among the pines!", "The bunkers either side, nearly at the top!"]},
+      {"n": "Qafa e Llogarasë · 1.027 m", "d": 5255.0, "say": ["Over the Llogara Pass, a thousand and twenty-seven metres!", "The top of the pass, and there is the Ionian Sea!"]},
+      {"n": "Razgledišče · 1.024 m", "d": 5360.0, "say": ["The viewpoint on the right, the whole coast laid out below!", "Past the viewpoint, the sea a kilometre down!"]},
+      {"n": "Spomenik · 1.031 m", "d": 5903.0, "say": ["Past the monument on the right, the highest point of the road!", "The monument on the right, and now it is all downhill!"]},
+      {"n": "Znamenje · 987 m", "d": 6517.0, "say": ["Past the little roadside shrine, and on down towards the sea!", "The shrine on the right, mind the drop!"]},
+      {"n": "Serpentina 7 · 963 m", "d": 6824.0, "say": ["Hairpin seven, the last one!", "Into the last hairpin, the beaches far below!"]},
+      {"n": "Vzletišče · 905 m", "d": 7525.0, "say": ["To the line at the paragliders' launch, the sea far below!", "The paragliders' launch, and the line!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, four kilometres and seven hairpins over the pass to the sea, and you start {grid}.", "Here we are in the pines below the Llogara Pass. A race over the top and down to the coast, and you line up {grid}.", "Welcome to the Ceraunian Mountains! {cars} cars heading for the pass. You start {grid}."],
+      introPass: ["Welcome to {track}! {cars} cars, seven and a half kilometres and seven hairpins over the pass to the sea, and you start {grid}.", "Here we are in the pines below the Llogara Pass. A race over the top and down to the coast, and you line up {grid}.", "Welcome to the Ceraunian Mountains! {cars} cars heading for the pass. You start {grid}."],
       goPass: ["And away they go, up into the pines!", "And they're off! Six hairpins to the top!", "The race is on! The pack charges up through the forest!"],
       introPassTT: ["Welcome to {track}! Seven hairpins and a pass, just you and the clock.", "Here we are in the forest below the pass. {cps} checkpoints between you and the sea.", "Welcome to {track}! No rivals this time, only the clock and the mountain."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the hairpins!", "And you're away! Up to the pass!"],
       introTraffic: ["Welcome to {track}, and the road is open today: holidaymakers, minibuses and coaches both ways. Just you and {rival}, first over the pass wins!", "Here we are below the Llogara Pass. A duel with {rival} through the summer traffic. Mind the coaches in the hairpins!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get over the pass without getting caught!", "Here we are in the pines, and the lights are already flashing. Four kilometres to the other side. Do not stop!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get over the pass without getting caught!", "Here we are in the pines, and the lights are already flashing. Seven and a half kilometres to the other side. Do not stop!"],
       escaped: ["You made it over the pass! The police will have to wait for another day!", "Escaped! Over the top and away down to the sea!"],
       summitRecord: ["Over the pass! A new personal best, {time}!", "Record run! {time} over the Llogara Pass!", "What a run! New personal best, {time}!"],
       summitEven: ["At the line in {time}. That is your record to the thousandth!", "{time} at the launch, dead level with your best!"],
