@@ -31,3 +31,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 Meni: slika proge (`assets/tracks/gudauri.webp`, `gudauri-rain.webp`; maketa z zasukom 1,3 in razširjenim otokom, `extra` v `maketa-menija/orodja/proge_igra.json`, ker je proga dolga in ozka) in video zavoja pri Serpentini 1 (`assets/maps/corner-gudauri.webm`, `tools/menu-corners.json`). Oprema ob cesti (poti, stopnice, prehoda, peron, klopi, smerokaz, stolp) doda ~8 tisoč oglišč v obstoječe kose pokrajine, brez novih mrež (2303); brez ulic v celi dolžini ima svet 63 tisoč oglišč manj (1,02 milijona). Obremenitev telefona: v povprečju 158 klicev risanja in 359 tisoč oglišč, največ 188 in 501 tisoč (`tests/golden/perf.json`). Test: `tests/gudauri.test.js`.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py gudauri --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js gudauri`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je.
