@@ -157,7 +157,36 @@ def scenery():
         q = mv(r[-1])
         if r[0] == 'service': svc += [len(q) // 2] + q
         elif r[0] == 'track': trk += [len(q) // 2] + q
-    return D, LC, dict(bld=bld, svc=svc, trk=trk)
+    return D, LC, dict(bld=bld, svc=svc, trk=trk, ind=industry(svc))
+
+
+# ---- the industrial estates north and east of the circuit: OSM's landuse=industrial where ESA WorldCover (10 m) has it built up. OSM has
+# no building outlines there, so the halls are an approximation: low halls on a grid along the estates' blocks (the eastern estate's long
+# axis, ~53 deg from east towards south; the northern one's is square to it), each one only where its whole footprint is built-up
+# industrial land, 70-330 m from the track and at least 12 m from a service road: [x, z, length, width, angle (deg), height] ----
+def industry(svc, ang=53.0, pu=44.0, pv=32.0):
+    g1, a1 = grid('lc'); g2, a2 = grid('lu')
+    m = ndimage.binary_opening((a1 == 50) & (a2 == 2), iterations=1)
+    lab, n = ndimage.label(m); sz = ndimage.sum(m, lab, range(1, n + 1)); m = np.isin(lab, 1 + np.nonzero(sz >= 100)[0])
+    inside = lambda x, z: bool(m[int((z - g1['z0']) // g1['cell']), int((x - g1['x0']) // g1['cell'])]) if 0 <= (z - g1['z0']) / g1['cell'] < m.shape[0] and 0 <= (x - g1['x0']) / g1['cell'] < m.shape[1] else False
+    roads = []; i = 0
+    while i < len(svc): k = svc[i]; roads += [svc[i + 1 + 2 * j: i + 3 + 2 * j] for j in range(k)]; i += 1 + 2 * k
+    roads = np.array(roads) if roads else np.zeros((0, 2))
+    ys, xs = np.nonzero(m); X = g1['x0'] + (xs + 0.5) * g1['cell']; Z = g1['z0'] + (ys + 0.5) * g1['cell']
+    a = math.radians(ang); ux, uz, vx, vz = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+    U = X * ux + Z * uz; V = X * vx + Z * vz; rng = np.random.default_rng(1859); out = []
+    for jv in range(int(V.min() // pv), int(V.max() // pv) + 1):
+        for ju in range(int(U.min() // pu), int(U.max() // pu) + 1):
+            u = (ju + 0.5 + (0.25 if jv & 1 else 0)) * pu + rng.uniform(-3, 3); v = (jv + 0.5) * pv + rng.uniform(-2, 2)
+            l = rng.uniform(22, 36); w = rng.uniform(14, 24); h = rng.uniform(6, 9.5); r = rng.random()
+            x = u * ux + v * vx; z = u * uz + v * vz
+            if r < 0.12: continue   # (a yard, a lot of its own)
+            if not all(inside(x + ux * su * (l / 2 + 2) + vx * sv * (w / 2 + 2), z + uz * su * (l / 2 + 2) + vz * sv * (w / 2 + 2)) for su in (-1, 0, 1) for sv in (-1, 0, 1)): continue
+            dl = np.hypot(P[:, 0] - x, P[:, 1] - z).min()
+            if dl < 70 + l / 2 or dl > 330 - l / 2: continue   # (the world's ground reaches surely 330 m from the track: none past it)
+            if len(roads) and np.hypot(roads[:, 0] - x, roads[:, 1] - z).min() < 12 + l / 2: continue
+            out += [round(float(x), 1), round(float(z), 1), round(float(l), 1), round(float(w), 1), ang, round(float(h), 1)]
+    return out
 
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the low hills and the sierras round the valley of Aguascalientes) ----
@@ -214,7 +243,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-aguascalientes.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells,
   // heights above the finish line), land cover (lc, 16 m cells: 0 the dry grass and the fields, 1 the trees, 2 the scrub, 3 the villages
   // and the car parks: ESA WorldCover, the canopy height and OSM), and sk: the buildings by the circuit (bld: [x, z, length, width, angle
-  // (deg), height]: OSM), the service roads round the circuit (svc, trk: [points, x, z, ...]: OSM); the horizon (far: the highest ground
+  // (deg), height]: OSM), the service roads round the circuit (svc, trk: [points, x, z, ...]: OSM), the halls of the industrial estates north
+  // and east of it (ind: the same six numbers; OSM's landuse=industrial where ESA WorldCover has it built up, an approximation: OSM has no
+  // building outlines there); the horizon (far: the highest ground
   // in rings round the circuit, Copernicus DEM, for Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -269,7 +300,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), pads=json.dumps([[o, mv(q)] for o, q in json.load(open(os.path.join(HERE, 'pads.json')))['pads']], separators=(', ', ': ')).replace(', ', ',').replace('],[', '], ['), tunnel=json.dumps(mv(json.load(open(os.path.join(HERE, 'pads.json')))['tunnel'])).replace(' ', ''), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'aguascalientes.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights (%.1f .. %.1f m above the finish line, %.1f m a.s.l.);' % (hk.min() - H0, hk.max() - H0, H0),
-          'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6,
+          'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6, '; halls', len(SK['ind']) // 6,
           '; service roads', sum(1 for _ in svc_iter(SK['svc'])), '; tracks', sum(1 for _ in svc_iter(SK['trk'])))
     g = np.abs(np.roll(H, -2) - np.roll(H, 2)) / (4 * STEP); print('  steepest grade %.1f %% at s %.0f' % (g.max() * 100, CUM[int(g.argmax())]))
     for k, v in (('dem', D), ('lc', LC), ('sk', SK), ('far', FAR)): print('  %-4s %5d KB' % (k, len(js(v).encode()) // 1024))

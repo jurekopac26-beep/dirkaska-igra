@@ -213,8 +213,33 @@
       }
       exclPush(mx, mz, 9); CR.exclAdd(mx, mz, 7);
     }
+    agHalls(K);
+  }
+  // the industrial estates north and east of the circuit (def.sk.ind, tools/aguascalientes/build.py: OSM's landuse=industrial where ESA
+  // WorldCover has it built up; OSM has no outlines there, so the halls stand on a grid along the estates' blocks): low halls of pale
+  // concrete block under shallow gabled sheet-metal roofs, a roller door in a long side; merged into the scenery (no draw calls of their own)
+  let agInd = [];
+  const AG_HW = [[0.88, 0.86, 0.8], [0.82, 0.82, 0.8], [0.91, 0.9, 0.87], [0.85, 0.78, 0.65]], AG_HR = [[0.74, 0.76, 0.78], [0.83, 0.84, 0.85], [0.62, 0.67, 0.72]];
+  function agHalls(K) {
+    const { scen, nrGround, exclPush, CR } = K, A = (K.def.sk && K.def.sk.ind) || []; agInd = [];
+    for (let k = 0; k + 5 < A.length; k += 6) {
+      const [x, z, l, w, deg, h] = A.slice(k, k + 6), a = deg * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a), vx = -uz, vz = ux, hl = l / 2, hw = w / 2;
+      const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => [x + ux * su * hl + vx * sv * hw, z + uz * su * hl + vz * sv * hw]);
+      const gs = C.map(([cx, cz]) => nrGround(cx, cz)), y0 = Math.min(...gs) - 0.4, yt = Math.max(...gs) + h, yr = yt + Math.min(1.6, w * 0.07);
+      const hs = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1, wc = AG_HW[Math.floor(hs * 4)], rc = AG_HR[Math.floor(hs * 13) % 3], wd = wc.map((c) => c * 0.86);
+      const g = scen.get(x, z), I = [x, (y0 + yt) / 2, z], p = (i, y) => [C[i][0], y, C[i][1]], ridge = (su) => [x + ux * su * hl, yr, z + uz * su * hl];
+      g.quadO(p(0, y0), p(1, y0), p(1, yt), p(0, yt), wc, I); g.quadO(p(2, y0), p(3, y0), p(3, yt), p(2, yt), wc, I);   // the long sides
+      g.quadO(p(1, y0), p(2, y0), p(2, yt), p(1, yt), wd, I); g.quadO(p(3, y0), p(0, y0), p(0, yt), p(3, yt), wd, I);   // the ends, and their gables
+      g.triO(p(1, yt), p(2, yt), ridge(1), wd, I); g.triO(p(3, yt), p(0, yt), ridge(-1), wd, I);
+      g.quadO(p(0, yt), p(1, yt), ridge(1), ridge(-1), rc, I); g.quadO(p(2, yt), p(3, yt), ridge(-1), ridge(1), rc, I);   // the roof
+      { const sd = hs < 0.5 ? -1 : 1, o = sd * (hw + 0.06), dw = Math.min(5, l * 0.18), u0 = (hs * 7 % 1 - 0.5) * (hl - dw - 2);   // the roller door
+        const D = (u, y) => [x + ux * u + vx * o, y, z + uz * u + vz * o], gy = nrGround(x + ux * u0 + vx * o, z + uz * u0 + vz * o);
+        g.quadO(D(u0 - dw / 2, gy - 0.2), D(u0 + dw / 2, gy - 0.2), D(u0 + dw / 2, gy + 4.6), D(u0 - dw / 2, gy + 4.6), [0.6, 0.61, 0.62], I); }
+      exclPush(x, z, Math.hypot(hl, hw) + 6); CR.exclAdd(x, z, Math.hypot(hl, hw)); agInd.push(x, z);
+    }
   }
   API.rbLook.aguascalientes.build = agBuild;
+  API.rbLook.aguascalientes.lotOk = (x, z) => { for (let k = 0; k < agInd.length; k += 2) if (Math.hypot(agInd[k] - x, agInd[k + 1] - z) < 45) return false; return true; };   // (no fans' lots on the estates)
   // the horizon's colours by height (m a.s.l.) and distance: the dry plain, the scrub on the low hills, the oak woods higher up, the haze
   function agFarCol(h, d) {
     let c = h < 1900 ? [0.68, 0.6, 0.45] : h < 2050 ? [0.55, 0.5, 0.38] : [0.4, 0.42, 0.33];

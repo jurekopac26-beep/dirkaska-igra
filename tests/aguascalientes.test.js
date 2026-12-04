@@ -2,7 +2,7 @@
 // The layout at its real length, counter-clockwise; its places by plain descriptions in their order round the lap, the four lefts each turning
 // left (Turn 4, the end of the oval before the dogleg front stretch, the tightest); the heights (a plain at 1860 m: under 3 m from the lowest
 // to the highest, the front stretch level); the pits on the left of the front stretch (the infield); the walls as in the photographs all round;
-// the scenery data (terrain, land cover, the hills on the horizon, the track's own stands and towers, the service roads; no
+// the scenery data (terrain, land cover, the hills on the horizon, the track's own stands and towers, the service roads, the halls of the industrial estates; no
 // names of the circuit or the airport); a whole AI race in the dry and in the rain.
 //   node tests/aguascalientes.test.js
 'use strict';
@@ -99,6 +99,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const sv = ways(sk.svc);
   check('scenery: 3 or more service roads (OSM), each of 2 points or more, at most a quarter of their points inside the barriers',
     sv.nr >= 3 && !sv.short && sv.inb / sv.np <= 0.25, `${sv.nr} roads, ${sv.np} points, ${sv.inb} inside the barriers`);
+  // the industrial estates north and east (OSM landuse=industrial, built up in WorldCover): low halls, clear of the track and of the ground's edge
+  const ind = sk.ind || [], hd = []; for (let k = 0; k < ind.length; k += 6) hd.push(near(ind[k], ind[k + 1]).off);
+  const hOk = ind.length % 6 === 0 && hd.length >= 20 && ind.every((v, k) => k % 6 !== 5 || (v >= 5 && v <= 10));
+  check('scenery: 20 or more halls on the industrial estates, 6-10 m high, all 60-350 m from the road', hOk && Math.min(...hd) >= 60 && Math.max(...hd) <= 350,
+    `${hd.length} halls, ${Math.min(...hd).toFixed(0)}-${Math.max(...hd).toFixed(0)} m from the road`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races, sponsors or the airport)', !/autódromo|autodromo|racing circuit|raceway|formula|grand prix|\bgp\b|nascar|speedway|aeropuerto|airport|jes[uú]s ter[aá]n/i.test(words));
 }
