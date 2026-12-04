@@ -63,6 +63,17 @@ try {
   T.check('the morning: the mist in Spa\'s valleys (layers over the low land), none on flat Riviera', m0.dawn && m0.mist === 0 && m1.dawn && m1.mist >= 2 && m1.mistTop > 0, JSON.stringify({ m0, m1 }));
   T.check('the Eau Rouge brook: its water flows (its own clock on)', br != null && br2 > br, JSON.stringify({ br, br2 }));
 
+  // 6. a cloud forest (Realizem rastje F): its own low mist among the trees on Ujarrás at any time of day, one mesh (one draw call), thicker in the rain
+  await page.evaluate(() => { window.__game.onAction('to-title'); document.querySelector('[data-set="tod"] button[data-v="day"]').click(); });
+  await startTrack(page, 'ujarras'); await frames(4);
+  const c0 = await show();
+  await page.evaluate(() => { window.__game.onAction('to-title'); document.querySelector('[data-set="weather"] button[data-v="rain"]').click(); });
+  await startTrack(page, 'ujarras');
+  const c1 = await page.waitForFunction((k) => { const c = Render.show.cloudMist; return c && c.k > k && Render.show; }, c0.cloudMist ? c0.cloudMist.k : 9, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => page.evaluate(() => Render.show));
+  await page.evaluate(() => { window.__game.onAction('to-title'); document.querySelector('[data-set="weather"] button[data-v="dry"]').click(); });
+  T.check('a cloud forest (Ujarrás): low mist among the trees by day, one mesh, thicker in the rain; Spa keeps its own valley mist', !m1.cloudMist && c0.cloudMist && c0.mist === 1 && c0.cloudMist.verts > 1000 && c0.cloudMist.verts < 60000 && c1.cloudMist && c1.cloudMist.k > c0.cloudMist.k,
+    JSON.stringify({ c0: c0.cloudMist, mist0: c0.mist, c1: c1.cloudMist, m1: m1.cloudMist }));
+
   T.check('no page errors (no shader errors)', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
