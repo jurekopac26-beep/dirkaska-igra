@@ -106,7 +106,10 @@ Pravila: brez spremembe fizike, brez zamrznjenih prog, brez novih kamer in gleda
 2. **Risanje (p95 in delež nad 33 ms).** `Render.frame` (priprava prizora v three.js) stane 10–31 ms povprečno in je vzrok skoraj vseh najdaljših 5 % sličic na vseh progah; JS (fizika + AI, 22 avtov) 1,5–9 ms. Najslabše po p95: hakone, nring, portomoniz (risanje 26–31 ms).
 3. **Nalaganje** je redko (0–2 nova shaderja na progo); na vsaki progi pa v 30 s nastane ≈ 80–520 novih geometrij.
 
-## Predlogi naslednjih tem
+## Izidi sorodnih osnutkov (zaprti 4. 12.)
 
-- **A + C** (smeti, nove geometrije) dela #1425: namig iz tega kroga je, da išče dogodek med vožnjo, ki preklopi v stanje veliko GC (bathurst, silkeborg, lusail ga imajo zanesljivo).
-- **B** (`Render.frame`) dela #1447: najprej hakone, nring, portomoniz.
+Vsi štirje so ustavljeni brez spremembe igre; tu ostanejo samo ugotovitve (zapiski in orodje so v zaprtih PR).
+- **#1425 smeti (A + C):** stanje »veliko GC« sproži V8 *memory reducer* (`Mark-Compact (reduce)` ≈ 8 s po gradnji sveta, premor 92–142 ms), ne koda vožnje. MinorGC v tem stanju 0,37–0,48 ms na sličico (~1,6 %), pod mejo 10 %. Nadaljevanje: manj začasnih objektov pri gradnji sveta (#1422).
+- **#1447 `Render.frame` (B):** `renderer.render` je ~80 % časa, večinoma klici risanja. Preskok `updateMatrix` prihrani 3–5 %, a spremeni sliko, zato zavržen. Odprto: manj klicev risanja (združevanje statike) — najprej odločitev.
+- **#1426 prvi pojav:** ob prvih lučeh, iskrah, delih, dežju ali snegu 0 novih programov in tekstur; `Render.precompile` vse pripravi. Izjema: prehod v noč v vzdržljivostni dirki (`setTodK`).
+- **#1421 teksture:** prenos tekstur 0,7–2 % nalaganja, prihranek pod 1,5 %; 1024 px so večinoma napisni atlasi (manjša ločljivost poslabša berljivost).
