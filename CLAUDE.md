@@ -8,7 +8,7 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 - **Nove proge se ne začenjajo** (O-1-14, 1. 12.): začete dokončamo, obstoječe posodabljamo (vsaka svoja raziskava in značaj, po virih); iz države **ena** nova proga (`docs/proge-po-drzavah.md`, tudi odprti PR); sever: zima, finska Koli.
 - Nova proga: 1–5 km, ovinkasta, zanimivosti do 60 m, seznam potrdi uporabnik; **izletna cona** do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjemi: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz; še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1). Padec čez rob samo Killarney.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato izboljšave (O-1-15).
-- Cilj 1.0: **obstoječe proge, posodobljene** (prej 70 prog), **45 avtov** (meja, novih prog in avtov ne začenjamo; 4. 12.); do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
+- Cilj 1.0: **obstoječe proge, posodobljene** (prej 70 prog), **45 avtov** (meja, novih prog in avtov ne začenjamo; začete avte dokončamo ne glede na mejo; 4. 12.); do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
 
 ## Grafika
 - Samo kamera **za avtom** (`chase`), brez novih; gledalcev čim manj; do ~300 klicev risanja, ~900 tisoč oglišč (`tests/golden/perf.json`); v gneči (≥12 avtov) ločljivost ne pod ×0,8 (O-1-13).
