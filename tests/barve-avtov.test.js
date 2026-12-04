@@ -1,5 +1,5 @@
 // The cars' colours (CLAUDE.md »Barve avtov: nobenih črnih ali zelo temnih«): every colour a car gets from the code, the AI drivers'
-// (Core.aiDriver), the traffic's (render.js RD_CAR, RD_VAN, RD_TRUCK, RD_MOTO), the police's, the safety car's and the player's
+// (Core.aiDriver), the traffic's (render.js RD_CAR, RD_VAN, RD_TRUCK, RD_BOX, RD_BUS, RD_MOTO), the police's, the safety car's and the player's
 // (game.js PLAYER_COLORS, garage.js COLORS, garage3d.js CIRC_COLS), is light: at least L* 38 (CIE lightness of its sRGB) AND its
 // strongest channel at least 160 of 255. The second rule is the one a grey, a brown or a bottle green fails: the graphite 0x5c6168
 // (L* 40.9, strongest channel 104) passed L* alone and still drew as a dark car, its faces away from the sun near black (the user's
@@ -41,9 +41,9 @@ for (let i = 0; i < ai.length; i++) {
 check('AI drivers: no two alike (ΔE ≥ 5)', mA >= 5, `min ΔE ${mA.toFixed(1)} (${pA})`);
 check('AI drivers: none like the one before it on the grid (ΔE ≥ 30)', mC >= 30, `min ΔE ${mC.toFixed(1)} (${pC})`);
 
-// 3. the traffic's cars, vans, trucks' cabs and motorbikes (render.js)
+// 3. the traffic's cars, vans, trucks' and box trucks' cabs, buses and motorbikes (render.js)
 const R = src('js/render.js');
-for (const k of ['RD_CAR', 'RD_VAN', 'RD_TRUCK', 'RD_MOTO']) {
+for (const k of ['RD_CAR', 'RD_VAN', 'RD_TRUCK', 'RD_BOX', 'RD_BUS', 'RD_MOTO']) {
   const cols = grab(R, new RegExp(k + ' = \\[([^\\]]*)\\]'));
   check(`traffic ${k}: ${cols.length} colours, none dark`, cols.length > 3 && !dark(cols).length, dark(cols).join(', '));
 }
