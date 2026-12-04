@@ -14,3 +14,5 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** #1252 (ledenik, Muttbach) spreminja `js/tracks/furka.js` in dodaja `js/world-furka-*.js`; #1132, #1375, #1349 in #783 spreminjajo posamezne vrstice v `js/tracks/furka.js`. Teh hunkov in datotek ne spreminjaj; pred začetkom preglej `gh api repos/jurekopac26-beep/dirkaska-igra/pulls/1252/files`. Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/furka.test.js`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**#1531 (obcestje skupina A):** doda na Furki mrežo `obcestje-a` (smerniki, +1 klic risanja, `js/world-obcestje-a.js`, ovoj okoli `World.cesta.finish`). Ta optimizacija te datoteke in mreže ne spreminja; meritve zgoraj so pred #1531, po njem pričakuj 174 klicev (največ 212), še vedno pod mejo 300 / 900 tisoč. Če se #1531 združi prej, ponovi meritev pred primerjavo.
