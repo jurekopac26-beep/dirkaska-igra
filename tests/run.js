@@ -6,6 +6,7 @@
 //   node tests/run.js browser --shard 2/10        one share of a suite (GitHub runs the browser tests on 10 machines at once, see SECS)
 //   node tests/run.js browser --shard 2/10 --list only print which tests that share has
 //   node tests/run.js --related   only the tests related to what changed against main (npm run test:related; see RELATED below)
+//                 a test passed on exactly this code is not run again: a stopped run, started again, goes on (PREJ below); --znova: every test
 //   node tests/run.js --related --files js/lang.js,docs/proge/spa.md --list   the same for the files given (no git)
 //   PROGE=kotor node tests/run.js --related   the tests over every track (PO_PROGAH) only on these; without PROGE on the tracks of a change
 //                 of only tracks (tests/lib/krog.js), else on every track
@@ -339,10 +340,12 @@ const SLOW = +process.env.TEST_SLOW || 4;
 const LIMIT_OF = (f) => Math.round(Math.max((/memory2?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet\.test|browser\/garage\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
 // How many tests at once (22. 11. 2026, »npm run test:related se obesi«: one after another a session's 59 related tests took 48 min, longer
 // than its command may run, and --quiet printed nothing before the end, so it was stopped with no word of what failed): TEST_JOBS (default:
-// half the processors, at least 1; on GitHub 1, its shares are timed one after another, SECS), of them at most TEST_BROWSER_JOBS browser
+// every processor, at least 1; on GitHub 1, its shares are timed one after another, SECS), of them at most TEST_BROWSER_JOBS browser
 // tests (default 1: each draws with software WebGL on several threads). Each test still in its own process, its output kept and printed
-// whole when it ends (one at a time: straight through, as before)
-const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHUB_ACTIONS ? 1 : require('os').cpus().length / 2)));
+// whole when it ends (one at a time: straight through, as before). (4. 12. 2026: half the processors before; js/core.js's 31 tests on 4
+// processors took 234 s with 2 at once, 205 s with 4 (~600 s of the processors' work: little more to gain by order or more at once; the
+// time limit of a session's command is met by PREJ below)
+const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHUB_ACTIONS ? 1 : require('os').cpus().length)));
 const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BROWSER_JOBS || 1)));
 // every minute without a word, the tests still running and how long (a hung one is seen before its limit); TEST_UTRIP: s, 0 = never
 const BEAT = (process.env.TEST_UTRIP != null ? +process.env.TEST_UTRIP : 60) * 1000;
