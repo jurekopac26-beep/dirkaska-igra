@@ -35,7 +35,8 @@ A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 # farR, farCell (if given) the far view's reach round the road's middle and its step (11700 m, 300 m; within far.png's reach), farBox (if
 # given) its reach [west, north, east, south] instead (Atitlán's: the volcanoes ~20 km south, far.png's with config farBox); resid the
 # weight of OSM's residential land in the land cover (1.2: a village among trees stays trees where WorldCover sees them, less); lanes: the
-# village's lanes and drives that meet the road (def.lanes, from the data's other roads); hpDeg the least turn of a hairpin (135 deg)
+# village's lanes and drives that meet the road (def.lanes, from the data's other roads); hpDeg the least turn of a hairpin (135 deg);
+# beyond the class of the land cover's cells beyond its reach (0 grass; Perućac's 1 trees: the forest all round)
 PAR = {
     'mapileng': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.6),
     'mujib': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.4, sea=False),   # (no sea: the canyon falls below the sea's level towards the Dead Sea)
@@ -43,6 +44,7 @@ PAR = {
     'banaue': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.8),
     'atitlan': dict(gmax=0.12, gtip=0.5, ncp=2, bare=0.8, farBox=(14000, 9000, 9000, 22500), lanes=True, hpDeg=130),   # (the lake and its three volcanoes south of the road, ~3-20 km; the streets of Sololá and the hospital's drives; the second hairpin turns 133 deg, 8.8 m round)
     'tatev': dict(gmax=0.12, gtip=0.5, ncp=3, bare=0.6, sea=False),   # (Armenia: no sea; the gorge's rock faces and scree on the steeper slopes)
+    'perucac': dict(gmax=0.13, gtip=0.5, ncp=3, bare=0.6, sea=False, beyond=1),   # (Serbia: no sea; the lake Perućac below the road a reservoir, as a lake; the national park's forest on all the slopes round, beyond the land cover's 700 m too)
 }[ID]
 GMAX, GTIP = PAR['gmax'], PAR['gtip']
 
@@ -305,7 +307,7 @@ def landcover(X, Z, ox, oz):
             a = bilin(lc.astype(float), g, GX + fx * cell + ox, GZ + fz * cell + oz, 0).astype(int); b = bilin(lu.astype(float), g, GX + fx * cell + ox, GZ + fz * cell + oz, 0).astype(int)
             for k, c in MAPC.items(): votes[c] += (a == k)
             votes[6] += 1.5 * (b == 3); votes[1] += 1.5 * ((b == 7) | (b == 9)); votes[2] += 1.2 * (b == 8); votes[3] += PAR.get('resid', 1.2) * (b == 1); votes[5] += 2 * (b == 13)
-            votes[0] += (a == 0) * 0.5   # (beyond the land cover's reach: grass)
+            votes[PAR.get('beyond', 0)] += (a == 0) * 0.5   # (beyond the land cover's reach: grass, PAR beyond another class where the land round is all one cover)
     hx = bilin(Hg, gd, GX + ox + 8, GZ + oz) - bilin(Hg, gd, GX + ox - 8, GZ + oz); hz = bilin(Hg, gd, GX + ox, GZ + oz + 8) - bilin(Hg, gd, GX + ox, GZ + oz - 8)
     sl = np.hypot(hx, hz) / 16; b = bilin(lu.astype(float), g, GX + ox, GZ + oz, 0).astype(int)
     votes[4] += 3 * ((b == 11) & (sl > PAR['bare']))   # (OSM's bare rock where it is steep: below that the ground's own cover)
@@ -353,7 +355,10 @@ def scenery(X, Z, ox, oz, u, s, i0):   # (u: the data's arc length at each of th
     E = json.load(open(os.path.join(TD, 'extra.json')))
     T = cKDTree(np.stack([X, Z], 1)); out = {}
     sh = lambda p: [r1(v - (ox if k % 2 == 0 else oz)) for k, v in enumerate(p)]
-    out['views'] = [[r1(v[0] - ox), r1(v[1] - oz)] for v in E['views']]
+    vw = []   # (one viewpoint per place: the map's nodes within 15 m of one already kept are the same lay-by, e.g. Perućac's Zelenika, so one terrace)
+    for v in E['views']:
+        if all(math.hypot(v[0] - u[0], v[1] - u[1]) >= 15 for u in vw): vw.append(v)
+    out['views'] = [[r1(v[0] - ox), r1(v[1] - oz)] for v in vw]
     out['boards'] = [[r1(v[0] - ox), r1(v[1] - oz)] for v in E['boards']]
     out['marks'] = [[r1(v[0] - ox), r1(v[1] - oz), v[2]] for v in E['marks']]
     out['paths'] = [sh(p) for p in E['paths']]

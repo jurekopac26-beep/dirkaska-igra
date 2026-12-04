@@ -33,21 +33,21 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Džebel Hafit, Združeni arabski emirati | `hafit` | odprta cesta | 4,8 km | 692 | 30 % | 11 | +394 m |
 | Chamarel, Mavricij | `chamarel` | odprta cesta | 5,0 km | 675 | 39 % | 3 | +339 m |
 | Bâlea, Romunija | `balea` | odprta cesta | 3,5 km | 673 | 38 % | 4 | +232 m |
+| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
 | Tapini, Papua Nova Gvineja | `tapini` | kronometer | 0,5 km | 618 | 30 % | 0 | −46 m |
+| Perućac, Srbija | `perucac` | odprta cesta | 4,5 km | 597 | 31 % | 3 | +362 m |
 | Silkeborg, Danska | `silkeborg` | krog | 2,3 km | 595 | 49 % | 1 | ravno |
 | Gudauri, Gruzija | `gudauri` | odprta cesta | 4,8 km | 587 | 39 % | 5 | +260 m |
 | Kågeröd, Švedska | `kagerod` | krog | 2,1 km | 557 | 45 % | 2 | 13 m razpona |
 | Los Caracoles, Čile | `caracoles` | odprta cesta | 10,8 km | 556 | 55 % | 26 | +666 m |
 | Pikes Peak, ZDA | `pikes` | kronometer | 6,1 km | 552 | 54 % | 11 | +439 m |
 | Ngorongoro, Tanzanija | `ngorongoro` | odprta cesta | 3,0 km | 532 | 43 % | 1 | −351 m |
-| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Furka, Švica | `furka` | odprta cesta | 5,0 km | 519 | 45 % | 7 | +371 m |
 | Katu-Jaryk, Rusija | `katu` | kronometer | 4,7 km | 509 | 53 % | 7 | −560 m |
 | Crystal Palace, Anglija | `cpalace` | krog | 3,2 km | 506 | 43 % | 1 | 26 m razpona |
-| Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
 | Seul, Južna Koreja | `seoul` | odprta cesta | 2,5 km | 501 | 44 % | 0 | −77 m |
 | Medvode, Slovenija | `medvode` | odprta cesta | 6,3 km | 493 | 57 % | 4 | +183 m |
 | Ujarrás, Kostarika | `ujarras` | odprta cesta | 0,7 km | 490 | 43 % | 0 | +41 m |
@@ -65,6 +65,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Zandvoort, Nizozemska | `zandvoort` | krog | 4,3 km | 366 | 55 % | 4 | ravno |
 | Vaoala, Samoa | `vaoala` | odprta cesta | 1,9 km | 366 | 48 % | 0 | +174 m |
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
+| Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
 | Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 335 | 69 % | 0 | −16 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 1,5 km | 335 | 66 % | 0 | −3 m |
 | Sepang, Malezija | `sepang` | krog | 5,5 km | 304 | 63 % | 4 | 21 m razpona |
@@ -88,7 +89,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
 | Luanda, Angola | `luanda` | odprta cesta | 3,5 km | 119 | 85 % | 0 | +0 m |
-| Longyearbyen, Norveška | `longyearbyen` | odprta cesta | 4,3 km | 60 | 92 % | 0 | +112 m |
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
 
@@ -110,6 +110,7 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Hải Vân, Vietnam** (`haivan`, asfalt): Jeklene varnostne ograje, kjer teren pada, in na zunanji strani ovinkov; rumena prekinjena sredinska črta, v serpentini neprekinjena; rdečerjav prah iz usekov ob robu asfalta in zakrpan asfalt; Usek v rdečerjavi laterilni prsti, siv granit v pečinah in balvanih; Gost zimzelen tropski gozd do morja (vitka svetla debla, široke krošnje), v zaplatah grmovje in trava; Hiše in stojnice ob cesti (43 stavb iz OSM, brez napisov), na sedlu parkirišče z avtomobili; potok pod cesto; Pogled na greben nad prelazom, pobočja in zaliv Lăng Cô; Ob cesti skuterji, kombiji, avtobusi in kolesarji (promet).
 - **Mã Pí Lèng, Vietnam** (`mapileng`, asfalt): Nizki betonski parapeti, kjer teren pada, okoli serpentin rdeči in beli bloki; podporni zidovi pod zgornjim krakom serpentin; beli smerni stebrički, table s puščicami; Travnata kraška pobočja z zaplatami sivega apnenca, skupine skalnih stolpičev in balvani, koruza med skalami s suhozidi, grmičevje, bori in listavci; Spomenik graditeljem ceste (bel obelisk na stopničastem podstavku) s svetiščem, majhen muzej in kavarna s teraso na grebenu, informacijska tabla; razgledišče s teraso ~205 m za ciljem; table krajev (Đồng Văn, Lũng Cú, Mèo Vạc, Mã Pí Lèng, QL4C), nevarna prelaška cesta, vozi počasi; krave, konji, koze in prašiči ob cesti; malo gledalcev pri spomeniku.
 - **Tatev, Armenija** (`tatev`, asfalt): Cesta H-46 čez sotesko reke Vorotan: tri serpentine navzdol, Hudičev most (naravni skalni most, 1013 m), topli izvir ob reki, serpentine vzhodne stene proti Tatevu; nizki kamniti parapeti, okoli serpentin rdeči in beli, podporni zidovi; suha slamnata trava, grmičevje in listavci na policah, sipari in skalne stene; ruševine nad sotesko, kavarna, informacijska tabla; table v armenščini in angleščini; nekaj gledalcev pri mostu.
+- **Perućac, Srbija** (`perucac`, asfalt): Cesta iz Perućca ob jezeru Perućac proti Mitrovcu na Tari: vzpon po gozdnatem pobočju kanjona Drine, tri serpentine, trije kratki predori v skali (v igri zaenkrat odprti useki); betonski parapeti, okoli serpentin rdeči; gost bukov in borov gozd, apnenčaste stene; v daljavi jezero in kanjon; table v srbski cirilici in latinici. Ob cesti razgledišči Zelenika (s tablo) in nad jezerom ter hiše Rastišta (OSM).
 - **Savusavu, Fidži** (`savusavu`, asfalt): Jeklene varnostne ograje, kjer teren pada; bela prekinjena sredinska črta, pred nepreglednimi ovinki neprekinjena; rdečerjav prah vulkanske prsti ob robu asfalta; Vlažen tropski gozd na slemenu, kokosove palme, grmovje in vrtovi; 173 hiš s strehami iz valovite pločevine (OSM, brez napisov) ob cesti; potoki pod cesto; Pogled na zaliv Savusavu in griče Vanua Levuja; Ob cesti avti, kombiji, avtobusi in tovornjaki (promet).
 - **Dadès, Maroko** (`dades`, asfalt): Kamniti podporni zidovi med kraki štirih serpentin, rdeče-beli kamniti parapeti, kjer teren pada, in na zunanji strani ovinkov, beli smerni stebrički, table z belimi puščicami na rdečem v serpentinah; gola rdeča in okrasta kamnita stepa s sivozelenim grmičevjem, pasovi rdečega in vijoličastorjavega konglomerata v pobočjih; na vrhu serpentin ploščate hiše iz nabite zemlje, deset razgledišč z nizkimi kamnitimi zidci in ljudmi, parkirišča z avtomobili; v soteski reka Dadès z zelenim pasom polj, topolov, orehov, mandljevcev in fig ter tamariskami ob strugi; osli, ovce in redke kamele ob cesti.
 - **Furka, Švica** (`furka`, asfalt): Jeklene varnostne ograje, kjer teren pada, in na zunanji strani ovinkov, beli smerni stebrički; opozorilne table pred vsako serpentino in table s črnimi puščicami na belem; pod zgornjim krakom ob serpentinah kamnit podporni zid; zaprt hotel v peti serpentini med krakoma (tri nadstropja, okrasta fasada, zelena polkna, mansardna streha iz skrilavca), ograji ob njem 1,6 m od asfalta; granitni miljnik in razgledišče s klopjo in daljnogledom; Alpski pašniki s šopi trave in nizkim cvetjem, zaplate grmičevja, dreves ni; svetel granit in gnajs v ploščah in balvanih, obsežna melišča, potoki; Tropi ovc s pastirjem, redki gledalci ob startu, cilju in serpentinah; koče ob cesti, parkirišča in izogibališča z avtomobili; za ciljem betonski bloki čez cesto. Dlje: Ronski ledenik in drugi ledeniki na obzorju, vrhovi nad 3.000 m s snegom, ledeniško jezero (~16 ha) v dolini pod hotelom, dolina Gletscha.

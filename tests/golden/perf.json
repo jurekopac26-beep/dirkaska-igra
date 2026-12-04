@@ -611,5 +611,12 @@
   "kverts": 416,
   "maxKverts": 456,
   "jsMs": 1
+ },
+ "perucac": {
+  "calls": 144,
+  "maxCalls": 160,
+  "kverts": 301,
+  "maxKverts": 414,
+  "jsMs": 1.23
  }
 }
