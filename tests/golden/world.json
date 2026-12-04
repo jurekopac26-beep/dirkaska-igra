@@ -1688,25 +1688,26 @@
   }
  },
  "vaoala": {
-  "meshes": 1376,
-  "verts": 554548,
-  "instances": 33601,
+  "meshes": 1367,
+  "verts": 432692,
+  "instances": 34576,
   "props": 61,
   "crowd": 140,
-  "world": "78bb3d4b",
+  "world": "9be03af3",
   "propsHash": "eb9d0e5a",
   "floor": "129d9b8e/4508",
   "groups": {
-   "-:MeshLambertMaterial": "5ec855e",
+   "-:MeshLambertMaterial": "83f02358",
    "-:MeshPhongMaterial": "3ff42de6",
    "-:MeshBasicMaterial": "2075e6b0",
    "irFar:MeshLambertMaterial": "164c345e",
    "crowd:MeshLambertMaterial": "398263f1",
-   "ao:MeshBasicMaterial": "2f4c8a45",
+   "ao:MeshBasicMaterial": "80b43e47",
    "tyremarks:MeshBasicMaterial": "f878fee6",
    "roadwear:MeshLambertMaterial": "af9e14b8",
-   "life:MeshLambertMaterial": "ae823743",
-   "life:MeshBasicMaterial": "994825db"
+   "life:MeshLambertMaterial": "feedaf6",
+   "lifeShadow:MeshBasicMaterial": "d91243c",
+   "life:MeshBasicMaterial": "d21b58e2"
   }
  },
  "krasnahorka": {
