@@ -54,6 +54,18 @@
   /* the valley's mesh. F: the track's far view (API.irFar's object) or null. With one, the grid reaches 1000 m past the road's box and
      only the part within 880 m of the road is kept (the far view starts at 470 m; the two overlap, this one in front), its heights past
      def.dem's box the far model's own; without, def.dem's box, fading into the haze at its edge */
+  /* cloud lying in the valleys below the road: the nodes under its top raised to a gently uneven sheet in the cloud's grey-white, the ground just above
+     it fading in; [top in m above sea level, the band below the top over which the ground goes into it, colour]. Ella: the hill country at ~1,000 m,
+     mist and low cloud in the valleys in the monsoon, the colours damper (docs/realizem-predlogi/skupina-2.md, Ella 3); the road 681-992 m, the
+     cloud's top below it, the plain to the south-east and the Ella Gap under it */
+  const MIST = { ella: [600, 70, [0.86, 0.88, 0.89]] };
+  function mist(id, base, P0, C) { const M = MIST[id]; if (!M) return false; const top = M[0], band = M[1], w0 = M[2];
+    for (let k = 0; k < P0.length; k += 3) { const a = P0[k + 1] + base, w = sstep(top + 25, top - band, a); if (w <= 0) continue;
+      const q = hash(Math.round(P0[k] / 97), Math.round(P0[k + 2] / 97)) - 0.5, s = 1 + q * 0.05;
+      for (let c = 0; c < 3; c++) C[k + c] = lerp(C[k + c], w0[c] * s, w);
+      P0[k + 1] = Math.max(P0[k + 1], top - base + q * 10); }
+    return true; }
+
   function valley(T, out, F) {
     const def = T.def, D = def.dem, FD = F && def.farDem; if (!D || !out.groundH) return null;
     const dx1 = D.x0 + (D.nx - 1) * D.cell, dz1 = D.z0 + (D.nz - 1) * D.cell, st = Math.max(1, Math.round(T.N / 700));
@@ -79,6 +91,7 @@
       if (fC) { c = fC(x, z); const w = sstep(880, 560, dr[k]), v = 1 + q * 0.1 * w; c = mix3([c[0] * v, c[1] * v, c[2] * v], rock, sstep(0.75, 1.3, sl) * 0.4 * w); }   // (the far view's own colour of the place, the steep faces a little barer; towards this mesh's edge the far view's colour alone)
       else c = land ? land.col(h + D.base, sl, q, x, z, def) : rock;
       P0[k * 3] = x; P0[k * 3 + 1] = h; P0[k * 3 + 2] = z; C[k * 3] = c[0]; C[k * 3 + 1] = c[1]; C[k * 3 + 2] = c[2]; }
+    mist(def.id, D.base, P0, C);   // (Ella's cloud in the valleys; the far view has it already)
     for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
       if (fH && Math.min(dr[a], dr[b], dr[c], dr[d]) > 880) continue; I.push(a, c, b, b, c, d); }
     if (!I.length) return null;
@@ -120,6 +133,7 @@
       const a = F.cx, b = F.cy, c = F.cz, f = F.cf; prev(F, cam);
       if (!cam) { if (V) update(V, null); return; }
       if (!tried) { tried = true;   // (built after the far view's first frame: Llogara colours its sea then)
+        if (T.def.dem && mist(T.def.id, T.def.dem.base, F.P0, F.mesh.geometry.attributes.color.array)) { F.mesh.geometry.attributes.color.needsUpdate = true; F.cx = 1e9; }
         try { V = valley(T, out, F); } catch (e) { V = null; if (typeof console !== 'undefined') console.warn('dolina', e); }
         if (V) { F.rim.fill(0); near = []; const st = Math.max(1, Math.round(T.N / 700)); for (let k = 0; k < F.rim.length; k++) if (roadD(T, F.P0[k * 3], F.P0[k * 3 + 2], st) < 1500) near.push(k); F.cx = 1e9; prev(F, cam); } }
       if (!V) return;
