@@ -91,7 +91,9 @@ try {
   for (let k = 0; k < 80 && !back; k++) {
     await sim(0.5); s = await st(); toldGo.push(...await told()); saidGo.push(...await said());
     if (s.red === 'go' && !go) { await sim(1); go = await st(); }
-    if (go && !s.rq) back = s;
+    // (let go by the queue in the last step of the chunk: the game's hand-back (redCtl: VOZIŠ TI!, the autopilot's bar and sign off) comes in the next step,
+    // so one more quarter second before the state is taken; GitHub 2. 12., bar and sign still on at the first look)
+    if (go && !s.rq) { await sim(0.25); toldGo.push(...await told()); saidGo.push(...await said()); back = await st(); }
   }
   T.check('the restart: PONOVNI ŠTART, the team radio, the commentator; the safety car\'s board on the HUD, the bar behind it, the exit\'s light green', !!go && toldGo.includes('h-msg: PONOVNI ŠTART') && toldGo.includes('h-teamradio: Ponovni štart za varnostnim avtom. Ogrej gume.') && saidGo.includes('redGo') &&
     go.flag === 'on sc:VARNOSTNI AVTO' && go.label === 'Za varnostnim avtom' && go.exit[0] === 'g', JSON.stringify({ go, toldGo, saidGo }));
