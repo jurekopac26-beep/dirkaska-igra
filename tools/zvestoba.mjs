@@ -292,10 +292,11 @@ export function oceniProgo(id, C, GEO, dir) {
 }
 
 // ---------- tabela ----------
+export const negotova = r => !r.ni && r.podrobno && r.podrobno.ceste && r.podrobno.ceste.os != null && r.podrobno.ceste.os < 0.5;   // os ceste se po poravnavi ujema z OSM manj kot polovično: lega orodja ni zanesljiva
 export function tabela(R) {
   const f = v => v == null ? 'n/a' : String(v);
   const rows = R.map(r => r.ni ? `| ${r.id} | ${r.ni} | | | | | | | |` :
-    `| ${r.id} | **${f(r.skupaj)}**${r.skupaj != null && r.skupaj < PRAG ? ' ⚠' : ''} | ${VRSTE.map(k => f(r.ocene[k])).join(' | ')} | ${r.premik} m, ${r.zasuk}° | ${r.vir}${r.morje ? '; morje brez oblike' : ''} |`);
+    `| ${r.id} | **${f(r.skupaj)}**${r.skupaj != null && r.skupaj < PRAG ? ' ⚠' : ''} | ${VRSTE.map(k => f(r.ocene[k])).join(' | ')} | ${r.premik} m, ${r.zasuk}° | ${r.vir}${r.morje ? '; morje brez oblike' : ''}${negotova(r) ? `; **lega negotova** (os po poravnavi ${r.podrobno.ceste.os}): ocena je lahko napaka sidra, ne proge` : ''} |`);
   return ['| Proga | Skupaj | Ceste | Stavbe | Gozd | Voda | Ograje | Poravnava | Lega, opombe |', '|---|---|---|---|---|---|---|---|---|', ...rows].join('\n');
 }
 

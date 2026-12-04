@@ -39,7 +39,7 @@ const opozori = (name, detail) => { warn++; console.log(`WARN ${name}${detail ? 
       const z = J[d.id];
       if (!z) opozori(d.id, 'ni ocene zvestobe (node tools/zvestoba.mjs ' + d.id + ' --zapisi)');
       else if (z.ni) continue;
-      else if (z.skupaj == null || z.skupaj < Z.PRAG) opozori(d.id, `zvestoba ${z.skupaj} < ${Z.PRAG} (${Z.VRSTE.map(k => k + ' ' + (z.ocene[k] ?? 'n/a')).join(', ')})`);
+      else if (z.skupaj == null || z.skupaj < Z.PRAG) opozori(d.id, `zvestoba ${z.skupaj} < ${Z.PRAG}${Z.negotova(z) ? ', lega negotova' : ''} (${Z.VRSTE.map(k => k + ' ' + (z.ocene[k] ?? 'n/a')).join(', ')})`);
     }
   }
   console.log(`\n${n - bad}/${n} OK, ${warn} opozoril (opozorila niso napaka)`);
