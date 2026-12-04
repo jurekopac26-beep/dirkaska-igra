@@ -1984,6 +1984,7 @@ const Render = (function () {
       }, Object.assign({}, o, { part: kx.ex ? null : 'body', noCrush: true, noDent: true, sub: 'driver' }));   // (sub 'driver': the char never blackens him, see aIn)
     };
     K.lookOf = (id) => { const m = Core.MODELS.find(q => q.id === id), d = m && m.def || (Core.DEFS || []).find(q => q && q.id === id); if (!d || !d.look) kitFail('lookOf: no look for ' + id); return d.look; };
+    if (kx.real) kitRealLamps(K, kx);   // (avti za dirko B, ?avtib=a|b|c: the lamps' detail, docs on branch grafika/avti-realizem-b)
     return K;
   }
 
@@ -2047,7 +2048,7 @@ const Render = (function () {
     for (let i = 0; i < outerN; i++) if (Cl[i * 3] === KIT_LINE[0] && Cl[i * 3 + 1] === KIT_LINE[1] && Cl[i * 3 + 2] === KIT_LINE[2]) ain[i] = 128;
     geo.setAttribute('aIn', new THREE.BufferAttribute(ain, 1, true));
     geo.computeBoundingSphere(); geo.computeBoundingBox(); geo.setDrawRange(0, outerN);
-    const B = Object.assign(kx.hi ? { outer: 2400, inner: 1200 } : kitBudget(kx.M), kx.look && kx.look[kx.hi ? 'budgetHi' : 'budget'] || {}), tris = { outer: outerN / 3, inner: (total - outerN) / 3 };   // (Visoki: the big vehicles' budget; look.budget / budgetHi: a vehicle's own)
+    const B = Object.assign(kx.hi ? { outer: 2400, inner: 1200 } : kitBudget(kx.M), kx.look && kx.look[kx.hi ? 'budgetHi' : 'budget'] || {}); if (kx.real) B.outer += KIT_REAL_ADD[kx.real] + (kx.hi && kx.real === 'c' ? 200 : 0); const tris = { outer: outerN / 3, inner: (total - outerN) / 3 };   // (Visoki: the big vehicles' budget; look.budget / budgetHi: a vehicle's own)
     // the lining's twins: each inner vertex's outer vertex (the shell's point it is inset from; -1: none: the cabin, the floor, the engine)
     const twin = new Int32Array(total - outerN).fill(-1), kM = (x, y, z) => Math.round(x * 1e5) + ',' + Math.round(y * 1e5) + ',' + Math.round(z * 1e5);
     if (kx.twins.size && total > outerN) { const idx = new Map(); for (let i = 0; i < outerN; i++) { const k = kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (!idx.has(k)) idx.set(k, i); }
@@ -2079,6 +2080,52 @@ const Render = (function () {
   }
 
   // ---- the cache: one colour-neutral geometry (and tail, wheels) per kit model, built on first use; Render.kitStatus(id) ----
+  // ---- avti za dirko B (Matej 4. 12.: the racing cars more like real ones; ?avtib=a|b|c, off by default, only these 22 cars) ----
+  // a: the lamps (head lamps' reflector bowls and bulbs, tail lamps' reverse and indicator segments, amber front indicators where none);
+  // b: a + blank plates (no text) with a dark frame, rear reflectors, a third stop lamp (lit when braking), side repeaters;
+  // c: b + Visoki only (the player's car, the showroom): the plates' screws, a daytime running strip over each head lamp, rounder lamps
+  const KIT_REAL_IDS = new Set(['modras', 'mravlja', 'orel', 'osa', 'panter', 'perun', 'pescenjak', 'predsednik', 'raketa', 'ris', 'sakal', 'skorpijon', 'sokol', 'strelica', 'superkombi', 'tiger', 'titan', 'tornado', 'tur', 'vidra', 'vran', 'zmaj']);
+  const KIT_REAL = (() => { try { const m = /[?&]avtib=([abc])\b/.exec(location.search); return m ? m[1] : ''; } catch (e) { return ''; } })();
+  const KIT_REAL_ADD = { a: 240, b: 340, c: 340 };   // (the outer budget's rise: what the option adds at most)
+  const KIT_REAL_NOIND = new Set(['osa', 'ris', 'sakal', 'tur', 'vidra']);   // (road cars with no amber indicator at the front)
+  const KIT_REAL_PLATE = new Set(['modras', 'osa', 'predsednik', 'ris', 'sakal', 'skorpijon', 'superkombi', 'titan', 'tur', 'vidra', 'vran']);   // (road cars with no plate: the racers have none, six have theirs)
+  const KIT_REAL_NOSTOP = new Set(['mravlja', 'strelica', 'titan']);   // (no third stop lamp: the open-wheelers, the truck's cab)
+  const REAL_BOWL = [0.7, 0.72, 0.76], REAL_BULB = [1, 0.99, 0.94], REAL_AMB = [1, 0.55, 0.08], REAL_REV = [0.95, 0.95, 0.92], REAL_PLATE = [0.94, 0.94, 0.92], REAL_FRAME = [0.2, 0.2, 0.21], REAL_REFL = [0.62, 0.05, 0.04];
+  function kitRealLamps(K, kx) {
+    const g = kx.g, h0 = K.headLamp, t0 = kx.realT0 = K.tailLamp, hi = kx.hi && kx.real === 'c', nb = hi ? 16 : 8, nl = hi ? 10 : 6;
+    K.headLamp = (x, y, z, r, o) => {
+      h0(x, y, z, r, o); o = o || {}; const dir = o.dir || 1, sd = z < 0 ? -1 : 1, po = { host: o.host, part: o.part };
+      let C = [], R, low, wid;   // (the bowls' centres, their radius; the lamp's bottom, its width)
+      if (o.pts || o.polys) { const P = (o.polys || [o.pts])[0], us = P.map(q => q[0]), vs = P.map(q => q[1]), cu = us.reduce((a, b) => a + b, 0) / P.length, cv = vs.reduce((a, b) => a + b, 0) / P.length;
+        const du = Math.max(...us) - Math.min(...us), dv = Math.max(...vs) - Math.min(...vs), ln = o.lean || 0, xf = x + dir * (0.006 + (o.bulge || 0)) - ln * cv;
+        R = 0.3 * Math.min(du, dv); C = du > 1.8 * dv ? [[xf, y + cv, z + sd * (cu - du / 4)], [xf, y + cv, z + sd * (cu + du / 4)]] : [[xf, y + cv, z + sd * cu]]; low = y + Math.min(...vs); wid = du; }
+      else if (o.shape === 'rect') { const w = o.w || r * 2, h = o.h || r * 2, xf = x + dir * 0.006; R = 0.32 * Math.min(h, w);
+        C = w > 1.6 * h ? [[xf, y, z - w / 4], [xf, y, z + w / 4]] : [[xf, y, z]]; low = y - h / 2; wid = w; }
+      else { R = r * 0.62; C = [[x + dir * 0.008, y, z]]; low = y - r; wid = r * 2; }
+      kx.prim(x, y, z, () => { for (const c of C) { discX(g, c[0], c[1], c[2], R, nb, REAL_BOWL, dir); discX(g, c[0] + dir * 0.003, c[1], c[2], R * 0.38, nl, REAL_BULB, dir); }
+        if (KIT_REAL_NOIND.has(kx.M.id)) World.box(g, x - dir * 0.004, low - 0.05, z, 0.02, 0.035, wid * 0.55, 0, REAL_AMB);   // (an amber indicator under it)
+        if (hi) World.box(g, x - dir * 0.004, low + (C[0][1] - low) * 2 + 0.012, z, 0.02, 0.012, wid * 0.8, 0, REAL_BULB);   // (Visoki: a daytime running strip over it)
+      }, po);
+    };
+    K.tailLamp = (x, y, z, w, h, o) => {
+      t0(x, y, z, w, h, o); o = o || {}; if (o.pts) return; const dir = o.dir || -1, sd = z < 0 ? -1 : 1, po = { host: o.host };
+      if (o.round) { kx.prim(x, y, z, () => discX(g, x + dir * 0.009, y, z, w * 0.17, nl, REAL_REV, dir), po); return; }   // (a round lamp: a reverse lamp in its middle)
+      const xf = x + dir * (0.008 + (o.d || 0.03) / 2 + 0.002);
+      kx.prim(x, y, z, () => { World.box(g, xf, y - h * 0.45, z - sd * w * 0.35, 0.004, h * 0.9, w * 0.3, 0, REAL_REV); World.box(g, xf, y - h * 0.45, z + sd * w * 0.39, 0.004, h * 0.9, w * 0.22, 0, REAL_AMB); }, po);   // (inside: the reverse lamp, outside: the indicator)
+    };
+  }
+  function kitRealAfter(K, kx) {
+    if (kx.real === 'a') return; const S = kx.mainS, g = kx.g, id = kx.M.id, hi = kx.hi && kx.real === 'c'; if (!S) return;
+    const r0 = S[0], r1 = S[S.length - 1], TA = kx.tailAt.map(p => [p[0] / kx.sx, p[1], p[2] / kx.sz]);
+    const plate = (x, y, dir) => kx.prim(x, y, 0, () => { World.box(g, x + dir * 0.004, y - 0.067, 0, 0.008, 0.134, 0.36, 0, REAL_FRAME); World.box(g, x + dir * 0.009, y - 0.055, 0, 0.004, 0.11, 0.32, 0, REAL_PLATE);   // (blank: no text)
+      if (hi) for (const s of [-1, 1]) discX(g, x + dir * 0.012, y + 0.035, s * 0.12, 0.009, 6, REAL_FRAME, dir); });   // (Visoki: its two screws)
+    const ly = TA.length ? Math.min(...TA.map(p => p[1])) : (r0.yb + r0.ybelt) / 2, py = Math.max(r0.yb + 0.09, ly - 0.15);
+    if (KIT_REAL_PLATE.has(id)) { plate(r0.x, py, -1); plate(r1.x, Math.min(r1.ybelt - 0.08, r1.yb + 0.13), 1); }
+    for (const s of [-1, 1]) kx.prim(r0.x, py, s, () => discX(g, r0.x - 0.006, Math.max(r0.yb + 0.05, py - 0.11), s * r0.w * 0.72, 0.03, 8, REAL_REFL, -1));   // (the rear reflectors, low at its corners)
+    if (!KIT_REAL_NOSTOP.has(id)) for (const s of [-1, 1]) kx.realT0(r0.x, r0.yt - 0.03, s * 0.07, 0.14, 0.025, { d: 0.012 });   // (the third stop lamp: lit with the others)
+    const xr = K.fx - K.rw / kx.sx - 0.18, sr = kitSecAt(S, xr);   // (the side repeaters, behind the front wheel)
+    if (sr && !['mravlja', 'strelica', 'titan'].includes(id)) for (const s of [-1, 1]) kx.prim(xr, sr.ybelt - 0.1, s, () => World.box(g, xr, sr.ybelt - 0.12, s * (sr.w + 0.004), 0.06, 0.022, 0.012, 0, REAL_AMB));
+  }
   const kitCache = new Map(), kitCacheHi = new Map(), kitDeliCache = new Map(), kitWheelCache = new Map(), kitShowLRU = [];
   const KIT_WHEEL_DELI = ['zavore', 'matice'];   // (the garage's parts drawn on the wheels, not in build(K): the brakes, the wheel nuts; the rims are the wheels' look)   // (kitCacheHi: the Visoki bodies, Nastavitve · Detajli avtov)
   function kitBuild(M, look, fb, hi, deli) {
@@ -2090,11 +2137,12 @@ const Render = (function () {
     if (hi && kx.spare.segHi) kx.spare.seg = kx.spare.segHi;   // (the spare's: its stock rim's, as on the stock car)
     const wd = deli && typeof DELI !== 'undefined' ? KIT_WHEEL_DELI.filter(id => deli[id] && DELI.has(id) && M.def.mounts && M.def.mounts[id]) : [];
     if (wd.length) kx.wheels.deliW = wd.map(id => [id, deli[id], M.def.mounts[id], M, !!hi, deli]);   // (the wheel parts: drawn on the player's wheels, kitWheelGeo)
-    kx.hi = !!hi; const K = kitMakeK(kx); K.hi = kx.hi; K.fitted = kx.deli || {};
+    kx.hi = !!hi; kx.real = KIT_REAL && KIT_REAL_IDS.has(M.id) ? KIT_REAL : ''; const K = kitMakeK(kx); K.hi = kx.hi; K.fitted = kx.deli || {};
     kx.regions = look.regions != null ? (typeof look.regions === 'string' ? (K.regions(look.regions), kx.regions) : typeof look.regions === 'function' ? (K.regions(look.regions), kx.regions) : kitRegionsIn(kx, look.regions)) : kitStdRegions(kx);
     if (!kx.std) kitStdRegions(kx);   // (the bumper heights and the like, for the loft's ends)
     if (typeof look.build !== 'function') kitFail('look.build(K) missing');
     look.build(K);
+    if (kx.real) kitRealAfter(K, kx);
     if ((kx.mainHoles || []).some(h => h[2] === 'r')) {   // (an open top: the main loft's roof, kind 'r', with a top panel null: the defaults assume a roof over the driver)
       const b = look.body || {};
       if (!(b.eye && Number.isFinite(b.eye.y) && KIT_EYES.indexOf(b.eye.style) >= 0)) kitFail('an open top (the main loft\'s roof has a top panel null): give body.eye { x, y, style } (the default eye, roofY - 0.22, is under a roof)');
