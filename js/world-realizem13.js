@@ -1,7 +1,7 @@
 /* =========================================================================
    WORLD — realizem 13: the fences and walls OpenStreetMap has round seven more real circuits on the shared builder (js/world-rbring.js)
-   outside the 15 tracks of the packages (docs/realizem.md) and the game did not draw: Silkeborg's metal wall, Sosnová's noise barrier and
-   the fence along its lap, Pembrey's fences, Zandvoort's fences that stand outside the game's barriers, the fences past the barriers of
+   outside the 15 tracks of the packages (docs/realizem.md) and the game did not draw: Silkeborg's metal wall, Sosnová's noise barrier, its
+   retaining wall by the I/9, the heads of its stream's culvert and the fence along its lap, Pembrey's fences, Zandvoort's fences that stand outside the game's barriers, the fences past the barriers of
    Sakhir, Sepang and Quezaltepeque and the walls Sakhir and Quezaltepeque have behind their first line. (Kågeröd: the one thing OSM has
    more is the fence round its grounds, whose course its own note calls uncertain: not drawn. Kildare, Aguascalientes, Río Hondo: OSM has
    no fence or wall within 60 m of their laps. Biķernieki: most of its fences follow the track where the game's barriers stand and the
@@ -121,6 +121,12 @@
   ], fence: [
     [-105.7, -277.2, -14.8, -250.9, 45, -200.6, 86, -138, 112.2, -83.3, 146.8, -46.8, 178, -8.4, 166.1, 31.1, 132, 43.4, 91, 55.7, -128, 34.5, -244.7, 25.6, -271.4, 3.9, -284.3, -56.7,
       -277.6, -115, -254, -189, -231.9, -234.8],   // w1532982736: 1149 m, round the lap on its left
+  ], retain: [
+    [-318, 47.9, -312.2, -21.1, -312.6, -33.6],   // w759353585 (barrier=retaining_wall): 82 m west of the I/9, no height in OSM: 2 m
+  ], culvert: [
+    // w295726234 (waterway=stream, tunnel=yes, layer=-1): the stream's pipe under the circuit and the I/9; at each of its two ends a
+    // concrete head 4 m across the stream and 1.5 m high (OSM maps the pipe, not its heads: their size assumed)
+    [-240.7, -136.4, -242.9, -133.2], [-344.4, -177.7, -345.4, -173.9],
   ] };
   // Pembrey: the fences (barrier=fence) OSM has within 60 m of the circuit: the long one along its left side, shorter ones on its right
   const PE13 = { fence: [
@@ -221,7 +227,7 @@
   ] };
 
   chain('silkeborg', (K) => { for (const f of SI13.wall) wall(K, f, 2, METAL); });
-  chain('sosnova', (K) => { for (const f of SO13.wall) wall(K, f, 3, PANEL); fences(K, SO13.fence); });
+  chain('sosnova', (K) => { for (const f of SO13.wall) wall(K, f, 3, PANEL); for (const f of SO13.retain) wall(K, f, 2, CONC); for (const f of SO13.culvert) wall(K, f, 1.5, CONC); fences(K, SO13.fence); });
   chain('pembrey', (K) => { fences(K, PE13.fence); });
   chain('zandvoort', (K) => { fences(K, ZA13.fence); });
   chain('sakhir', (K) => { for (const f of SK13.wall) wall(K, f, 2, CONC); fences(K, SK13.fence); });
