@@ -229,7 +229,7 @@
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = j * nx + i, b2 = a + 1, c = a + nx, d = c + 1;
         if (near && Math.min(dr[a], dr[b2], dr[c], dr[d]) < HOLE) continue;   // (none near the road: a cell round the camera, drawn on its far sphere, would cut through the near world)
-        const L = fujiOver && !near && isFuji(F.x0 + i * F.cell, F.z0 + j * F.cell, h[a]) && isFuji(F.x0 + (i + 1) * F.cell, F.z0 + (j + 1) * F.cell, h[d]) ? IF : blk((near ? 'f' : 'j') + Math.floor(i / (near ? 28 : 40)) + ',' + Math.floor(j / (near ? 28 : 45)));
+        const L = fujiOver && !near && isFuji(F.x0 + i * F.cell, F.z0 + j * F.cell, h[a]) && isFuji(F.x0 + (i + 1) * F.cell, F.z0 + (j + 1) * F.cell, h[d]) ? IF : blk((near ? 'f' : 'j') + Math.floor(i / (near ? 42 : 60)) + ',' + Math.floor(j / (near ? 42 : 68)));
         L.push(v0 + a, v0 + c, v0 + b2, v0 + b2, v0 + c, v0 + d);
       }
       return { v0, nx, nz, wet };
@@ -794,7 +794,7 @@
        the lower tiers), the fill sparser, the cedars' stands smaller; none on the railway's bed or under its bridges. Sasa (dwarf bamboo, green
        the year round) in clumps on the verges ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), tMatT, 96)); out.treeMat = tMatT;
+    const tk = [0, 1, 2, 3, 5].map(k => new IChunks(hkPlantGeo(k), tMatT, 288)); out.treeMat = tMatT;
     let nTrees = 0, nFill = 0, nSasa = 0, nCedar = 0;
     if (H) {
       const av = D.avenue || [0, 0], avA = at(av[0]), avB = at(av[1]), inAv = (i) => { const s = i * ds; return avA < avB ? s > avA && s < avB : s > avA || s < avB; };
