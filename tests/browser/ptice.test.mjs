@@ -1,11 +1,15 @@
-// The kind of bird over a track by its country (the def's ptice in the track's file, BIRD_KIND in js/render.js; the sources in docs/ptice.md): the common crane's wedge
-// over Nürburg and Kågeröd (a V with the lead at its point, every bird beating), the black vulture's circling over Aguascalientes (a few on
-// flat wings round a slow middle, black, white by the wingtips); a track without a kind (Medvode) and a frozen one keep the plain flock;
-// all in the one draw call, within the 16 birds.
+// The birds over a track. A circuit (World.noAnimals: the menu's group circuit, not the frozen ones) has none, as it has no animals (the
+// user's choice of 4. 12. 2026): Biķernieki, Buriram, Nürburg and Aguascalientes fly none through the game's own frames; a road (Rio do
+// Rastro, Medvode) and a frozen track (Jezero) fly theirs. The kind of bird by the track's country (the def's ptice in the track's file,
+// BIRD_KIND in js/render.js; the sources in docs/ptice.md): the black vulture's circling over Rio do Rastro (a few on flat wings round a slow
+// middle, black, white by the wingtips); the common crane's wedge (a V with the lead at its point, every bird beating) is written for Nürburg
+// and Kågeröd, circuits, so the game does not fly it: its form is checked through the test's own steps (birdsInfo().step). A track without
+// a kind and a frozen one keep the plain flock; all in the one draw call, within the 16 birds.
 //   node tests/browser/ptice.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
-const WANT = { nring: 'wedge', kagerod: 'wedge', aguascalientes: 'soar', medvode: null, jezero: null };
+const WANT = { nring: 'wedge', aguascalientes: 'soar', bikernieki: null, buriram: null, rastro: 'soar', medvode: null, jezero: null };
+const CIRC = ['nring', 'aguascalientes', 'bikernieki', 'buriram'];   // (circuits: no birds)
 const T = checker('the kind of bird by the country');
 const srv = await serve();
 const browser = await launch();
@@ -14,19 +18,26 @@ try {
   for (const id of Object.keys(WANT)) {
     await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 });
     await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
-    const r = await page.evaluate(() => {
+    const r = await page.evaluate(async () => {
+      const g = window.__game, P = g.race.player; g.pause();
+      // the game's own frames, 13 s of the birds' time (a flock's first wait is 2-10 s): the most birds drawn in any of them
+      let most = 0; for (let k = 0; k < 130; k++) { Render.frame(0.1, 1, P, 'chase', {}); most = Math.max(most, Render.birdsInfo().drawn); }
       const B = Render.birdsInfo(), c = Render.camera.position; let i = 0;
       const fresh = () => Render.birdsInfo().flocks.findIndex(f => f.on && f.dur < 0.15);   // (a flock that has just come: it stays for the next seconds)
-      let at = -1; while ((at = fresh()) < 0 && i++ < 40000) B.step(0.1, c.x, c.z);   // (rare over a circuit)
-      if (at < 0) return { kind: B.kind, none: true };
+      let at = -1; while ((at = fresh()) < 0 && i++ < 4000) B.step(0.1, c.x, c.z);
+      if (at < 0) return { kind: B.kind, off: B.off, shown: B.shown, most, circuit: World.noAnimals(g.race.track.def), none: true };
       const a = Render.birdsInfo().flocks[at];
       for (let k = 0; k < 50; k++) B.step(0.1, c.x, c.z);
       const I = Render.birdsInfo(), b = I.flocks[at];
       const tips = []; for (let v = 0; v < I.drawn; v++) tips.push(I.col(v * 3).reduce((s, x) => s + x, 0) / 3);
-      return { kind: B.kind, n: a.m.length, total: I.flocks.reduce((s, f) => s + (f.on ? f.m.length : 0), 0), drawn: I.drawn, m0: a.m, m1: b.m, moved: Math.hypot(b.x - a.x, b.z - a.z), dark: Math.min(...tips), light: Math.max(...tips) };
+      return { kind: B.kind, off: B.off, shown: B.shown, most, circuit: World.noAnimals(g.race.track.def), n: a.m.length, total: I.flocks.reduce((s, f) => s + (f.on ? f.m.length : 0), 0), drawn: I.drawn, m0: a.m, m1: b.m, moved: Math.hypot(b.x - a.x, b.z - a.z), dark: Math.min(...tips), light: Math.max(...tips) };
     });
     const want = WANT[id];
+    const circ = CIRC.includes(id);
     T.check(`${id}: the kind is ${want}`, r.kind === want, JSON.stringify(r.kind));
+    T.check(`${id}: ${circ ? 'a circuit' : 'not a circuit'}`, r.circuit === circ, String(r.circuit));
+    if (circ) T.check(`${id}: no birds over a circuit (off, the mesh hidden, none drawn in the game's frames)`, r.off === true && r.shown === false && r.most === 0, JSON.stringify({ off: r.off, shown: r.shown, most: r.most }));
+    else T.check(`${id}: the birds fly (a flock drawn in the game's frames)`, r.off === false && r.shown === true && r.most >= 3 * 66, JSON.stringify({ off: r.off, shown: r.shown, most: r.most }));
     if (r.none) { T.check(`${id}: a flock comes`, false); continue; }
     T.check(`${id}: all the birds in the air within the 16, drawn in the one mesh`, r.total <= 16 && r.drawn === r.total * 66, `${r.total} birds, ${r.drawn} vertices`);
     if (want === 'wedge') {

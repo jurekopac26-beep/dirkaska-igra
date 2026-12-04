@@ -4,11 +4,13 @@ Odločitev uporabnika 24. 11. 2026 (tabla #382, komentar 7120588492). Veja `graf
 **Stanje 25. 11.:** točke 1–3 so v kodi (PR #1060). Točka 4: v kodi sta dve vrsti, ki ju potrjujejo prebrani viri [1]–[18]
 (žerjav v klinu: Nürburg, Kågeröd; črni jastreb v kroženju: Aguascalientes, Quezaltepeque, Ujarrás, Rio do Rastro). Viri [19]–[38] iz okolja
 niso dosegljivi (glej »Predaja«), zato druge vrste ostajajo zunaj kode.
+**Stanje 4. 12.:** Matej je izbral možnost 2: dirkališča so brez živali **in brez ptic** (glej »Dirkališča brez ptic (4. 12.)«). Zapis odločitve
+je seja prejela v nalogi koordinacije croatiadata; na tabli #382 in v `docs/odlocitve.md` ga 4. 12. še ni.
 
 ## Odločitev (povzetek)
 
 1. Dirkališča (skupina `circuit`): brez živali; na cestnih in rally progah ostanejo.
-2. Ptice na dirkališčih ostanejo, a le v petini časa drugih prog.
+2. ~~Ptice na dirkališčih ostanejo, a le v petini časa drugih prog.~~ Od 4. 12.: na dirkališčih ptic ni.
 3. Bolj podrobne ptice (trup, glava, krila v več delih, barve vrste), v mejah `tests/golden/perf.json`.
 4. Vrsta ptice po državi proge: število v jati, formacija, let (mahanje ali jadranje), vse po virih.
 5. Pred `main`: 2–3 možnosti podrobnosti s slikami, potrdi uporabnik.
@@ -83,7 +85,7 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 | Črni škarnik, jadranje | Japonska, Rusija (Altaj), Vietnam | potrjena Japonska [13] |
 | Rumenokljuni škarnik, jadranje | Južna Afrika, Kenija, Tanzanija, Uganda | Južna Afrika potrjena (jate, avgust–marec) [24] [25]; Kenija, Tanzanija le prisotnost; Uganda ni vira |
 | Kanadska gos, klin | Kanada, ZDA | klin potrjen [22]; kraj in število manjkata (hww.ca iz okolja ni dosegljiv) |
-| Galah, ohlapna jata | Avstralija | potrjeno [23]; število manjka (Bathurst je dirkališče: ptice v petini časa) |
+| Galah, ohlapna jata | Avstralija | potrjeno [23]; število manjka (Bathurst je dirkališče: ptic ni) |
 | Andski kondor, jadranje posamič | Čile | **ni potrjeno**: meritev [26] je iz Argentine (Bariloche); za Čile in za število manjka vir, v kodo ne gre |
 | Bela štorklja, jadranje | Romunija | kraj potrjen [28]; število v jati manjka |
 | Veliki plamenec | Katar, Bahrajn, Angola (Luanda) | kraj potrjen [29]; Angola: jate ob polotoku Mussulo [32], nad mestno cesto ni vira; formacija in število manjkata |
@@ -95,7 +97,7 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 | Papuanski kljunorožec | Papua Nova Gvineja (Sogeri, Tapini) | potrjen v parku nad planoto Sogeri [36]; let v parih ali jatah ni potrjen; Tapini ni vira |
 | Velika burnica, jadranje | Fidži, Samoa, Palau | let potrjen [27]; otoki izrecno ne; Sveta Lucija (sorodna vrsta *Fregata magnificens*): zapisi samo z juga otoka, zahodna obala ni potrjena |
 | Rumenonogi galeb, ohlapna jata | Italija, Črna gora, Albanija, Španija, Portugalska (Madeira), Turčija | kraji potrjeni [14] [15]; število in formacija manjkata |
-| Azijski odprtokljuni štrk | Tajska (Buriram) | potrjeno [16]; število manjka |
+| Azijski odprtokljuni štrk | Tajska (Buriram) | potrjeno [16]; število manjka (Buriram je dirkališče: ptic ni) |
 | Kravja čaplja | Filipini, Indonezija, Šrilanka, Malezija | potrjena Šrilanka [17]; formacija manjka |
 | Brez potrjene vrste (iskanje 25. 11.) | Zelenortski otoki (Santo Antão) | ni seznama vrst za otok; ujede so tam redke (črni škarnik, kanja) [37]; ostane sedanja ptica |
 | Brez potrjene vrste (iskanje 25. 11.) | Alžirija (Ghoufi) | pri Ghoufiju zapisana le magrebska sraka (marec 2019) [38], brez podatka o jatah; ostane sedanja ptica |
@@ -106,8 +108,8 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 - `World.noAnimals(def)` v `js/world-zivali.js`: res za skupino `circuit` (kot `gr` v meniju), razen zamrznjenih (`pending`).
   Na takih progah `World.life` ne postavi prizorov (`SCENE`), čred ne živih živali; jase obdržijo samo stvari (`Z.t`). 25 dirkališč.
 - Kenguruji v Bathurstu (`LK.roos`, `js/world-rbring.js`): na dirkališču jih ni.
-- Ptice (`Birds`, `js/render.js`): `birds.rare = 5` na dirkališčih; čakanje je 5-kratno in še 4-kratni čas zadnjega preleta,
-  torej so v zraku petino časa kot drugje.
+- Ptice (`Birds`, `js/render.js`): do 4. 12. `birds.rare = 5` na dirkališčih (v zraku petino časa kot drugje); od 4. 12. jih tam ni
+  (glej »Dirkališča brez ptic (4. 12.)«).
 - Test `tests/browser/zivali.test.mjs`: Nürburg, Bathurst in Spa brez živali; Katu-Jaryk, Caracoles, Medvode kot prej.
 - **Odločeno 24. 11. (uporabnik, prek koordinacije biketraveler): »Pusti zamrznjene«.** Crystal Palace, London, Marrakech ostanejo nespremenjena.
   Zvoki: kravji zvonci nastanejo iz čred sveta, zato jih na dirkališčih (Spa, Red Bull Ring) ni več; napovedovalec ostane.
@@ -127,13 +129,33 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 - Polje `ptice` v datoteki proge (`js/tracks/<id>.js`), opis vrste v `BIRD_KIND` (`js/render.js`, pred razredom `Birds`). Proga brez polja,
   testna ali zamrznjena ima sedanjo ptico (ob morju galeba).
 - `ptice: 'zerjav'` (Nürburg, Kågeröd): klin 9–16 ptic, vodilna na konici, druge izmenično levo in desno za njo, vse mahajo ves čas
-  [1] [2] [3]. Pravi klini štejejo do 400 ptic; meja je 16 ptic razreda `Birds`. Nürburg je dirkališče: jata pride v petini časa.
+  [1] [2] [3]. Pravi klini štejejo do 400 ptic; meja je 16 ptic razreda `Birds`. Nürburg in Kågeröd sta dirkališči: od 4. 12. klina igra ne pokaže.
 - `ptice: 'jastreb'` (Aguascalientes, Quezaltepeque, Ujarrás, Rio do Rastro): 3–7 ptic kroži v termiki, vsaka na svojem krogu (7–19 m),
   vse v isto smer, nagnjene v zavoj; ravna krila, vsakih 4–9 s sekunda hitrih plitvih zamahov; črne, bele lise ob konicah kril [10] [11] [12].
 - Jata vrste pride cela ali je ni (če je v zraku premalo prostih ptic, počaka). Velikost ptice je enaka kot prej (za razpone kril ni prebranega vira).
 - Brez vrste ostanejo: Finska (Koli in Harju sta zimski, Ouninpohja testna; žerjavi so pozimi na jugu), Cusco (za višino nad 3000 m ni vira),
   Portobelo (ob morju ostanejo galebi), Pembrey in italijanske proge (glej vprašanje o škorcih spodaj), vse zamrznjene proge.
 - Test `tests/browser/ptice.test.mjs`; `Render.birdsInfo()` je odprt samo zanj. Klici risanja in oglišča se ne spremenijo (isti en klic, največ 1056 oglišč).
+
+## Dirkališča brez ptic (4. 12.)
+
+- **Odločitev (Matej, 4. 12., možnost 2):** dirkališča (krožne proge, npr. Biķernieki, Buriram) ostanejo brez živali in brez ptic.
+- Pravilo je eno za oboje: `World.noAnimals(def)` (skupina `circuit` kot `gr` v meniju; testne in zamrznjene proge niso zajete).
+  Po njem je 26 dirkališč: Aguascalientes, Batangas, Bathurst, Biķernieki, Buriram, Envalira, Hakone, Hiva, Kågeröd, Kildare, Livorno,
+  Lombok, Lusail, Montreal, Nürburg, Pembrey, Quezaltepeque, Red Bull Ring, Río Hondo, Sakhir, Sepang, Silkeborg, Sosnová, Spa, Tuzla, Zandvoort.
+- Živali: že od 24. 11. brez prizorov, čred in živih živali na vseh 26 (pregled 4. 12.: posebnih živali v svetovih dirkališč ni,
+  kenguruji v Bathurstu so izklopljeni z istim pravilom).
+- Ptice: `birds.off` v `js/render.js` je res tudi na dirkališču (prej samo `def.noBirds`); `birds.rare` je odstranjen. Ptic se ne
+  računa in ne riše (nič oglišč).
+- **Posledica:** klin žerjavov (Nürburg, Kågeröd) in jastrebi nad Aguascalientesom in Quezaltepequejem, potrjeni 26. 11.
+  (`ptice-vrste-1060`), se v igri ne pokažejo več; jastrebi ostanejo nad cestama Ujarrás in Rio do Rastro. Polje `ptice` v teh štirih
+  progah in vrsta `zerjav` v `BIRD_KIND` ostaneta zapisana (oblika klina je še preverjena v testu), da se vrsta lahko uporabi na cesti.
+- **Odprto (zvoki):** ptičje petje, galebi ob morju in golobi (`zivali.city`: Hiva, Montreal) v `js/sfx-okolje.js` na dirkališčih
+  ostanejo, ker odločitev govori o živalih in pticah na sliki. Če naj utihnejo tudi ti, je to ločena odločitev.
+- Slike pred/po (jata je za sliko »pred« pripeljana pred avto): `docs/slike/bikernieki/ptice-325m-pred.webp`, `-po.webp`;
+  `docs/slike/buriram/ptice-600m-pred.webp`, `-po.webp`.
+- Test `tests/browser/ptice.test.mjs`: Nürburg, Aguascalientes, Biķernieki in Buriram v 13 s sličic igre ne narišejo nobene ptice;
+  Rio do Rastro, Medvode in Jezero (zamrznjena) jih.
 
 ## Predaja (naslednja seja)
 
@@ -147,7 +169,8 @@ Predlog je delovna domneva seje, **ne vir**. Vsaka vrstica potrebuje vir za kraj
 3. Iz izpisov iskanja 25. 11.: [26] drži za 1 % mahanja in osem ptic, kraj je Argentina (popravljeno zgoraj). Drugi viri [19]–[38] niso preverjeni.
 4. **Kartica `ptice-vrste-1060`** (26. 11.): slike zdaj/potem za žerjave (Kågeröd) in jastrebe (Aguascalientes); odgovor **1 · Ok, tako na main**.
 5. Naslednje vrste, ko bodo viri prebrani: siva gos (NL, DK; klin: formacija `wedge` je že v kodi), kanadska gos, črni škarnik (Japonska; `soar`),
-   bela štorklja (Romunija; `soar`), rumenokljuni škarnik (Južna Afrika). Nova vrsta = vnos v `BIRD_KIND` in polje `ptice` v progi.
+   bela štorklja (Romunija; `soar`), rumenokljuni škarnik (Južna Afrika). Nova vrsta = vnos v `BIRD_KIND` in polje `ptice` v progi;
+   samo na cestnih in rally progah (dirkališča so od 4. 12. brez ptic).
 6. Sepang: na `main` je pri 899 od 900 tisoč oglišč; ptice tega ne spreminjajo (Sepang nima polja `ptice`). Rezerva zahteva poseg v progo: ločena tema.
 7. Zamrznjena dirkališča (Crystal Palace, London, Marrakech) ostanejo nespremenjena (odločeno 24. 11.); zvonci: »1 · Ok, brez zvoncev«.
 8. Viri v kodi so v `README.md`, »Zasluge« (vrstica »Ptice po državi proge«); ob novi vrsti jo dopolni.
