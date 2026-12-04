@@ -431,8 +431,13 @@
       const LT = NRC * 32, onT = new Set(); for (let k = 0; k < tiles.length; k += 3) onT.add(tiles[k] + ',' + tiles[k + 1]);
       const inG = (x, z) => x > G.x0 + NRC && x < G.x0 + (G.nx - 2) * NRC && z > G.z0 + NRC && z < G.z0 + (G.nz - 2) * NRC;   // (inside the corridor's grid: the near terrain's own height and colour, so a gap between the near tiles (inside the loop) matches them)
       const inner = (x, z) => onT.has(Math.floor((x - G.x0) / LT) + ',' + Math.floor((z - G.z0) / LT));
+      // (beyond the camera's reach: its far plane is at most 700 m (js/render.js, farClip), so a cell whose centre is over 1500 m from the road
+      // (700 m, half the cell's diagonal and a wide margin for the camera off the road) is never drawn on screen; left out, the picture the same)
+      const RS = [], RK = Math.max(1, Math.round(25 / ds)), FAR = 1500 * 1500; for (let i = 0; i < N; i += RK) RS.push(T.px[i], T.pz[i]); RS.push(T.px[iE], T.pz[iE]);
+      const inReach = (x, z) => { for (let k = 0; k < RS.length; k += 2) if ((x - RS[k]) ** 2 + (z - RS[k + 1]) ** 2 < FAR) return true; return false; };
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const xa = F.x0 + (i + 0.5) * F.cell, za = F.z0 + (j + 0.5) * F.cell, xb = xa + F.cell, zb = za + F.cell;
+        if (!inReach((xa + xb) / 2, (za + zb) / 2)) continue;
         if (inner(xa, za) && inner(xb, za) && inner(xa, zb) && inner(xb, zb)) continue;
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, (inG(xx, zz) ? nrGround(xx, zz) : H(a, b)) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
