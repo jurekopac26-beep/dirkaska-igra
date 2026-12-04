@@ -84,11 +84,11 @@
   "jsMs": 1.16
  },
  "rastro": {
-  "calls": 216,
-  "maxCalls": 270,
-  "kverts": 629,
-  "maxKverts": 754,
-  "jsMs": 1
+  "calls": 217,
+  "maxCalls": 269,
+  "kverts": 536,
+  "maxKverts": 634,
+  "jsMs": 0.96
  },
  "montreal": {
   "calls": 209,
