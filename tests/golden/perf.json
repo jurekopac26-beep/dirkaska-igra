@@ -611,5 +611,12 @@
   "kverts": 416,
   "maxKverts": 456,
   "jsMs": 1
+ },
+ "khubayb": {
+  "calls": 193,
+  "maxCalls": 217,
+  "kverts": 610,
+  "maxKverts": 646,
+  "jsMs": 2.65
  }
 }
