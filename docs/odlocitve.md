@@ -246,6 +246,8 @@ Pravila 4. 12. 2026 (seja Pravila, račun jure.kopac26); kratke vrstice so v `CL
 - **p18** po resetu 6. 12. druga seja Fable max na ločenem delu trkov (testi in posnetki).
 - **p19** `CLAUDE.md` največ 60 vrstic; podrobnosti v razdelku »Pravila iz `CLAUDE.md`« spodaj (dolge vrstice skrajšane, pomen enak).
 - **p20** vsako nedeljo po zelenem nočnem krogu oznaka `teden-NN` na `main`.
+- **Realizem za vse proge (uporabnik 4. 12. 2026, stran Odločitve realizma):** »Realizem prog - naredi vse predloge«; realizem (`docs/realizem.md`) velja za vse nezamrznjene proge, ne samo za 15; izbrani predlogi: zvestoba (orodje in opozorilni test), presek ceste, sonce na jugu, plastni rob, žive meje in zidovi, sledi gume, oprema dirkališč, snežne zaplate; višinski modeli (21 prog) in kamnina (Sentinel-2) čakajo na razširitev omrežja. Samo po virih; fizika vožnje, potek in dolžina prog ostanejo.
+- **Meja vsebine 1.0 (uporabnik 4. 12. 2026):** »Zaenkrat ne delamo vec novih prog in novih avtov. 45 avtov in 70 prog naj bo meja«; novih prog in avtov ne začenjamo, obstoječe se posodablja (realizem); nadomesti cilj 50 avtov.
 - **Prenos #1327 (1.–2. 12.)**: v to vejo spojeni O-1-14/15/28/32, O-2-1/2/13–16, V16, `docs/lastniki.md`, `docs/zaloga.md`, predloga PR; pri nasprotju velja 4. 12. (obrazec 25 h /143). Odprto za Mateja: (1) ~~meja sej 30/2 (O-2-2) ali 10/2 iz vrstice 4. 12.~~ rešeno: 30 (uporabnik 4. 12., spodaj); (2) števec h-10 »proge na `main` / 70« proti O-1-14 (obstoječe proge, posodobljene); (3) h-03 (nad 100) proti O-2-13 (cilj pod 80); (4) skrajšanje na ~20 pravil (#1378) nadomešča p19 (največ 60 vrstic).
 
 ## Pravila iz `CLAUDE.md`: celotno besedilo (stanje 17. 11. 2026)
