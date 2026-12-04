@@ -7447,6 +7447,104 @@
    "repairs": 0
   }
  },
+ "perucac/race/cs": {
+  "digest": "d7047e8ab8a066795319e8b8",
+  "lead": 1796.2,
+  "car0": [
+   463.39,
+   456.72
+  ],
+  "cover": {
+   "dmg": 0.01,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "perucac/demo/cs": {
+  "digest": "7350db990eda0bb8700bfcc0",
+  "lead": 2006.4,
+  "car0": [
+   123.87,
+   351.91
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 3,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "perucac/upg/cs": {
+  "digest": "044d555dc25feff1233266b9",
+  "lead": 1978.1,
+  "car0": [
+   339.82,
+   416.93
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "perucac/crash/cs": {
+  "digest": "66e2255f20a72b384c4929e6",
+  "lead": 1782.5,
+  "car0": [
+   459.12,
+   438.26
+  ],
+  "cover": {
+   "dmg": 0.56,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "perucac/formula/cs": {
+  "digest": "5a02119cd20f82d17d63d5b1",
+  "lead": 2122.7,
+  "car0": [
+   275.29,
+   398.84
+  ],
+  "cover": {
+   "dmg": 0.92,
+   "loose": 2,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "perucac/lm/cs": {
+  "digest": "490ad30ad52afcf18a3b6603",
+  "lead": 2076.1,
+  "car0": [
+   360.87,
+   420.8
+  ],
+  "cover": {
+   "dmg": 0.84,
+   "loose": 4,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "perucac/car/cs": {
+  "digest": "ae6694b642e33eb89bb2cd11",
+  "lead": 1782.2,
+  "car0": [
+   362.09,
+   394.99
+  ],
+  "cover": {
+   "dmg": 0.71,
+   "loose": 3,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
  "envalira/race/cs": {
   "digest": "cbc0ad7bf43b202e3f763336",
   "lead": 688,
