@@ -185,7 +185,7 @@
   // izpušna cev: kroman zavihek, sajasta notranjost, dušilec in cev pod dnom; pri udarcu zadaj povešena
   function izpuh(O, x, y, z, r, o) {
     o = o || {}; const pov = O.cona('zadaj') > 0.5 ? -0.05 : 0;
-    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: 'izpuh', col: o.col || KROM0 }); O.obroc([x, y + pov, z], [1, 0, 0], r, r * 0.16, O.hi ? 14 : 8);
+    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: z < 0 ? 'pipeL' : 'pipeR', col: o.col || KROM0 }); O.obroc([x, y + pov, z], [1, 0, 0], r, r * 0.16, O.hi ? 14 : 8);
     O.nastavi({ mat: 'mat', col: [0.2, 0.19, 0.18] }); O.valj([x + 0.12, y + pov * 0.5, z], [x + 0.008, y + pov, z], r * 0.8, r * 0.8, O.hi ? 12 : 8);
     if (O.st >= 2 && o.dus) { const d = o.dus;   // [x, z, polovica dolžine, polmer, x konca cevi]
       O.nastavi({ mat: 'kovina', col: ALU0 }); O.valj([x + 0.12, y, z], [d[0], y - 0.02, d[1]], r * 0.7, r * 0.7, 8);
@@ -203,7 +203,7 @@
   // prečni vrstni motor pod pokrovom: pokrov ventilov, sesalne cevi, zbiralnik, filter, akumulator, posoda, palica, pokrov olja
   function motor(O, x, y, o) {
     if (O.st < 2) return; const n = o.n || 4, zs = o.zs || 0.56, kor = 0.14;
-    O.nastavi({ mat: 'lak', cona: 'spredaj', del: 'motor', col: o.col }); O.kv(x, y, 0.02, 0.2, 0.05, kor * n);
+    O.nastavi({ mat: 'lak', cona: 'spredaj', del: null, col: o.col }); O.kv(x, y, 0.02, 0.2, 0.05, kor * n);
     O.nastavi({ mat: 'kovina', col: ALU0 });
     for (let k = 0; k < n; k++) { const z = 0.02 - kor * (n - 1) / 2 + k * kor; O.valj([x - 0.11, y, z], [x - 0.25, y + 0.05, z], 0.024, 0.024, 8); O.valj([x, y + 0.025, z], [x, y + 0.04, z], 0.018, 0.018, 6); }
     O.valj([x - 0.27, y + 0.05, -kor * n / 2 - 0.02], [x - 0.27, y + 0.05, kor * n / 2 + 0.02], 0.05, 0.05, 10);
@@ -303,8 +303,8 @@
 
     // ---- motorni prostor: elektromotor z reduktorjem, razsmernik z oranžnima priključkoma, posode, nosilci vzmetnih nog, rešetka pred steklom ----
     if (st >= 2) {
-      O.nastavi({ mat: 'kovina', cona: 'spredaj', del: 'motor', col: [0.66, 0.67, 0.7] }); O.valj([1.4, 0.3, -0.36], [1.4, 0.3, 0.2], 0.15, 0.15, 16);   // stator
-      for (let k = 0; k < 8; k++) O.kv(1.4, 0.3 + 0.152 * Math.sin(k * 0.785), -0.08 + 0, 0.012, 0.012, 0.5, [k * 0.785, 0, 0]);
+      O.nastavi({ mat: 'kovina', cona: 'spredaj', del: null, col: [0.66, 0.67, 0.7] }); O.valj([1.4, 0.3, -0.36], [1.4, 0.3, 0.2], 0.15, 0.15, 16);   // stator
+      for (let k = 0; k < 8; k++) { const a = k * 0.785; O.kv(1.4 + 0.152 * Math.cos(a), 0.3 + 0.152 * Math.sin(a), -0.08, 0.012, 0.012, 0.5, [0, 0, a]); }   // rebra vzdolž osi statorja (z)
       O.nastavi({ mat: 'kovina', col: [0.58, 0.59, 0.62] }); O.kv(1.42, 0.69, 0, 0.32, 0.04, 0.42);   // pokrov razsmernika
       O.nastavi({ mat: 'mat', col: [0.95, 0.5, 0.12] }); for (const z of [-0.12, 0.12]) O.kv(1.62, 0.66, z, 0.06, 0.07, 0.07);   // oranžna visokonapetostna priključka
       O.nastavi({ mat: 'mat', col: [0.88, 0.88, 0.82] }); O.valj([1.66, 0.54, -0.44], [1.66, 0.62, -0.44], 0.04, 0.035, 10); O.valj([1.0, 0.82, 0.48], [1.0, 0.9, 0.48], 0.03, 0.028, 10);   // posodi hladila in zavorne tekočine
