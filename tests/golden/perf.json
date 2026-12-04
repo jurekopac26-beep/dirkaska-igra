@@ -294,11 +294,11 @@
   "jsMs": 0.64
  },
  "hakone": {
-  "calls": 195,
+  "calls": 196,
   "maxCalls": 219,
   "kverts": 309,
   "maxKverts": 356,
-  "jsMs": 2.52
+  "jsMs": 3.27
  },
  "killar": {
   "calls": 155,
@@ -371,11 +371,11 @@
   "jsMs": 0.56
  },
  "hiva": {
-  "calls": 172,
+  "calls": 171,
   "maxCalls": 207,
-  "kverts": 553,
-  "maxKverts": 618,
-  "jsMs": 0.37
+  "kverts": 552,
+  "maxKverts": 633,
+  "jsMs": 0.85
  },
  "mapileng": {
   "calls": 142,
