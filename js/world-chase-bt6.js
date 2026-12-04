@@ -149,11 +149,11 @@
     walk(rbEnv(excluded), 9539, 5, 44, 16, ok, (gx, gz, k, R, free) => {
       const q0 = sstep(0.3, 0.75, P.n1(gx * 0.9 - 210, gz * 0.9 + 75)), mq = nrLC(gx, gz) === 2;
       if (R() < 0.13 && nrSlope(gx, gz) < 0.35 && free(gx, gz, 17)) { soil(scen, nrGround, gx, gz, 1.2 + R() * 1.7, vary(earth, R, 0.025), R); m++; }
-      for (let q = 0, cnt = 4 + Math.floor(R() * 4); q < cnt; q++) {
+      for (let q = 0, cnt = 3 + Math.floor(R() * 3); q < cnt; q++) {
         const x = gx + (R() - 0.5) * 6.5, z = gz + (R() - 0.5) * 6.5, h = R(), a = R(), c = nrLC(x, z);
         if ((c !== 0 && c !== 2) || !free(x, z, 15)) { R(); continue; }
         if (mq && a < 0.4) { cushion(soft.get(x, z), x, nrGround(x, z), z, 0.9 + h * 1.0, 0.45 + h * 0.5, vary(maq, R, 0.025), R); b++; }
-        else { tuft(soft.get(x, z), x, nrGround(x, z), z, 0.45 + h * 0.55, 0.32 + h * 0.44, vary(a < 0.25 ? brown : mix3(gold, pale, q0 * 0.7 + a * 0.3), R, 0.03), R, 4); n++; }
+        else { tuft(soft.get(x, z), x, nrGround(x, z), z, 0.5 + h * 0.62, 0.34 + h * 0.46, vary(a < 0.25 ? brown : mix3(gold, pale, q0 * 0.7 + a * 0.3), R, 0.03), R, 4); n++; }
       }
     });
     if (soft.done) soft.done();
