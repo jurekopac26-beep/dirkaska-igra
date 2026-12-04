@@ -27,6 +27,7 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
   - kolesa: `kolo-0` … `kolo-3` (spredaj levo, spredaj desno, zadaj levo, zadaj desno); ti deli se pripnejo ob kolo in se ne udirajo
   - steklo: `steklo-spredaj|zadaj|levo|desno`; luči: `luc-spredaj-levo|desno`, `luc-zadaj-levo|desno`
 - Kar je **pod** ploščo (motor pod pokrovom, sedeži za vrati), naj nima `del` te plošče: vidi se prav takrat, ko plošča manjka.
+- **Notranjost** (motorni prostor, hladilniki, akumulator, podvozje): med `B.notr(true)` in `B.notr(false)`. Riše se le, ko je plošča odprta ali kak del oz. kolo manjka; zaprt avto ima manj klicev risanja (odločitev 4. 12., #1530). Kabina ni notranjost: vidi se skozi stekla.
 
 ## Posnetek škode
 `{ dmg: 0..1, cona: { spredaj, zadaj, levo, desno, streha } 0..1, lost: [imena delov], kolesa: [4× true, če je kolo odtrgano], praske: 0..1 }`
@@ -41,7 +42,7 @@ const B = GarazaOsnova.gradnik(THREE);
 const jeklo = B.mat('jeklo', 0x8a8f96, { sijaj: 60 });
 B.kvader(jeklo, 'spredaj', null, x, y, z, sx, sy, sz);
 B.valj(jeklo, null, 'kolo-0', x, y, z, polmer, debelina);   // os prečno; 'x' vzdolžno, 'y' pokonci
-return B.konec();   // ena mreža na (material, cona, del)
+return B.konec();   // ena mreža na (material, del): cona ostane po ogliščih; deli 'kolo-N' so ena mreža 'kola' na material
 ```
 
 ## Preizkus

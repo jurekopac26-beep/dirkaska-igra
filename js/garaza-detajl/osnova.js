@@ -39,22 +39,33 @@
     out.computeBoundingSphere(); return out;
   }
   // B = gradnik(THREE): B.mat(ime, barva, opts) določi material; B.kos(mat, cona, del, geometrija, [x, y, z], [rx, ry, rz]) doda kos;
-  // bližnjice B.kvader, B.valj, B.krog; B.konec() vrne THREE.Group z eno mrežo na (material, cona, del)
+  // bližnjice B.kvader, B.valj, B.krog; B.konec() vrne THREE.Group z eno mrežo na (material, del); deli 'kolo-N' vseh štirih koles so ena mreža na material
+  // (del 'kola', kolo po ogliščih v geometry.userData.gdKola; odtrgano kolo se stisne v točko, kolesa())
+  // B.notr(true) … B.notr(false): kosi vmes so notranjost (motorni prostor, hladilniki, podvozje): svoje mreže z userData.notranje,
+  // narisane samo, ko je plošča odprta ali del zaradi škode manjka (zaprt avto: manj klicev risanja, odločitev 4. 12.)
   function gradnik(THREE) {
-    const mats = {}, kupi = {}, m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), v1 = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1);
+    let notr = 0; const mats = {}, kupi = {}, m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), v1 = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1);
     const B = {
       mat(ime, barva, o) { o = o || {}; const M = o.sijaj ? new THREE.MeshPhongMaterial({ color: barva, shininess: o.sijaj, specular: 0x666666 }) : new THREE.MeshLambertMaterial({ color: barva });
         if (o.prosojno != null) { M.transparent = true; M.opacity = o.prosojno; M.depthWrite = false; } if (o.sveti) M.emissive = new THREE.Color(o.sveti); if (o.obojestransko) M.side = THREE.DoubleSide;
         M.userData.own = true; mats[ime] = M; return ime; },
       kos(mat, cona, del, g, p, r) { p = p || [0, 0, 0]; r = r || [0, 0, 0];
         m4.compose(v1.set(p[0], p[1], p[2]), q.setFromEuler(e.set(r[0], r[1], r[2])), s1); g.applyMatrix4(m4);
-        const k = mat + '|' + (cona || '') + '|' + (del || ''); (kupi[k] || (kupi[k] = [])).push(g); return B; },
+        const kn = /^kolo-(\d)$/.exec(del || ''), k = mat + '|' + (kn ? 'kola' : del || '') + (notr > 0 ? '|n' : ''); g.userData.gdC = cona || ''; g.userData.gdK = kn ? +kn[1] : 255; (kupi[k] || (kupi[k] = [])).push(g); return B; },
+      notr(on) { notr = Math.max(0, notr + (on ? 1 : -1)); return B; },
       kvader(mat, cona, del, x, y, z, sx, sy, sz, r) { return B.kos(mat, cona, del, new THREE.BoxGeometry(sx, sy, sz), [x, y, z], r); },
       // valj z osjo vzdolž z (prečno na avto: kolesa, zavore), os: 'x' vzdolžno (izpuh), 'y' pokonci
       valj(mat, cona, del, x, y, z, r0, d, os, seg, r1) { const g = new THREE.CylinderGeometry(r1 == null ? r0 : r1, r0, d, seg || 16); if (os === 'x') g.rotateZ(Math.PI / 2); else if (os !== 'y') g.rotateX(Math.PI / 2); return B.kos(mat, cona, del, g, [x, y, z]); },
       obroc(mat, cona, del, x, y, z, r, cev, os, seg) { const g = new THREE.TorusGeometry(r, cev, 6, seg || 20); if (os === 'x') g.rotateY(Math.PI / 2); else if (os === 'y') g.rotateX(Math.PI / 2); return B.kos(mat, cona, del, g, [x, y, z]); },
       konec() { const G = new THREE.Group();
-        for (const k in kupi) { const [mat, cona, del] = k.split('|'), me = new THREE.Mesh(zdruzi(THREE, kupi[k]), mats[mat]); if (cona) me.userData.cona = cona; if (del) me.userData.del = del; me.name = k; G.add(me); }
+        // (cone različnih kosov ene mreže: po ogliščih, geometry.userData.gdCone (indeks v CONE, 255 brez); userData.cona je cona večine oglišč, userData.cone vse)
+        for (const k in kupi) { const [mat, del, n] = k.split('|'), L = kupi[k], cnt = L.map(g => g.index ? g.index.count : g.attributes.position.count), zc = L.map(g => g.userData.gdC);
+          const zv = new Uint8Array(cnt.reduce((a, b) => a + b, 0)), tez = {}; let o = 0;
+          L.forEach((g, i) => { const z = CONE.indexOf(zc[i]); zv.fill(z < 0 ? 255 : z, o, o + cnt[i]); o += cnt[i]; if (zc[i]) tez[zc[i]] = (tez[zc[i]] || 0) + cnt[i]; });
+          const geo = zdruzi(THREE, L), cone = Object.keys(tez), me = new THREE.Mesh(geo, mats[mat]);
+          if (cone.length) { me.userData.cona = cone.sort((a, b) => tez[b] - tez[a])[0]; me.userData.cone = cone; if (cone.length > 1 || zc.indexOf('') >= 0) geo.userData.gdCone = zv; }
+          if (del === 'kola') { const wk = new Uint8Array(zv.length); o = 0; L.forEach((g, i) => { wk.fill(g.userData.gdK, o, o + cnt[i]); o += cnt[i]; }); geo.userData.gdKola = wk; }
+          if (del) me.userData.del = del; if (n) me.userData.notranje = true; me.name = k; G.add(me); }
         // materiali so skupni mrežam enega avta: sprostijo se enkrat (odstrani)
         G.userData.mats = Object.keys(mats).map(k => mats[k]); return G; }
     };
@@ -89,10 +100,10 @@
     P.array.set(ud.gdP); if (N) N.array.set(ud.gdN);
     if (c) { const a = P.array, nn = N && N.array, v = new THREE.Vector3(), inv = rel ? new THREE.Matrix4().copy(rel).invert() : null;
       // del z oznako cone se udre samo za svojo cono (motor ne gre v kabino zaradi udarca v bok)
-      const cc = cona ? { [cona]: c[cona] || 0 } : c;
+      const zv = ud.gdCone, czv = zv ? CONE.map(z => ({ [z]: c[z] || 0 })) : null, cc = cona ? { [cona]: c[cona] || 0 } : c;   // (zv: cona po ogliščih, mreža več con)
       for (let i = 0; i < a.length; i += 3) {
         v.set(a[i], a[i + 1], a[i + 2]); if (rel) v.applyMatrix4(rel);
-        const m = premik(v.x, v.y, v.z, cc, K); if (m < 1e-4) continue;
+        const m = premik(v.x, v.y, v.z, zv ? (zv[i / 3] < 255 ? czv[zv[i / 3]] : c) : cc, K); if (m < 1e-4) continue;
         const x = v.x, y = v.y, z = v.z; v.set(x + _d[0], y + _d[1], z + _d[2]); if (inv) v.applyMatrix4(inv); a[i] = v.x; a[i + 1] = v.y; a[i + 2] = v.z;
         if (nn) { const k = Math.min(1, m / 0.05) * 0.9, gx = sum(x * 13, y * 13, z * 13) - 0.5, gy = sum(x * 13 + 5, y * 13, z * 13) - 0.5, gz = sum(x * 13, y * 13 + 5, z * 13) - 0.5;
           let nx = nn[i] + gx * k, ny = nn[i + 1] + gy * k, nz = nn[i + 2] + gz * k; const l = Math.hypot(nx, ny, nz) || 1; nn[i] = nx / l; nn[i + 1] = ny / l; nn[i + 2] = nz / l; } } }
@@ -101,6 +112,11 @@
   // del osnovnega modela (območje oglišč v eni mreži) skrit: njegovi trikotniki se stisnejo v točko
   function stisni(geo, r) { if (!r) return; const a = geo.attributes.position.array;
     for (const q of [r.o, r.i]) if (q && q[1] > q[0]) { const x = a[q[0] * 3], y = a[q[0] * 3 + 1], z = a[q[0] * 3 + 2]; for (let i = q[0]; i < q[1]; i++) { a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; } } }
+  // mreža vseh koles (del 'kola'): oglišča odtrganih koles stisnjena v točko, drugo kot ob izdelavi
+  function kolesa(geo, kol) { const wk = geo.userData.gdKola, P = geo.attributes.position; if (!wk || !P) return; const ud = geo.userData;
+    if (!kol.some(Boolean) && !ud.gdK0) return; if (!ud.gdK0) ud.gdK0 = P.array.slice(); const a = P.array; a.set(ud.gdK0);
+    for (let i = 0; i < wk.length; i++) if (kol[wk[i]]) { a[i * 3] = 0; a[i * 3 + 1] = 0; a[i * 3 + 2] = 0; }
+    P.needsUpdate = true; geo.computeBoundingSphere(); }
   // razpoke na šipi cone: žarki od zunaj zadenejo karoserijo nad pasom, črte ležijo na njej (zvezda in obroči okrog mesta udarca)
   function razpoke(THREE, cv, cona, a) {
     const K = cv.kit, v = cv.v, hw = K.hw + 1.5, y0 = K.hoodY + 0.06, y1 = K.top - 0.05, yc = y0 + (y1 - y0) * 0.55, xc = (K.front + K.rear) / 2 - 0.1, s = cona.length * 3.1;
@@ -136,11 +152,12 @@
       if (stek) for (const ime of lost) if (LUC[ime]) stisni(geo, R[LUC[ime][1]]); }
     for (let k = 0; k < cv.wheels.length; k++) { const o = cv.wheels[k].obj; if (!o) continue; if (kol[k]) { if (o.visible) { o.visible = false; gd.skrita[k] = true; } } else if (gd.skrita[k]) { o.visible = true; gd.skrita[k] = false; } }
     if (s && v.scrU) v.scrU.value = Math.max(v.scrU.value, s.praske || 0);
-    // podrobni model: po userData.cona in userData.del
+    // podrobni model: po userData.cona in userData.del; notranjost samo z odprto ploščo ali manjkajočim delom (vidnost)
+    gd.luknja = lost.length > 0 || kol.some(Boolean); const notrV = !!(gd.luknja || gd.odprto.length);
     for (const root of gd.obj) { root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
       root.traverse(o => { if (!o.isMesh) return; const u = o.userData, del = u.del || '', kn = /^kolo-(\d)$/.exec(del);
         let skrit = lost.indexOf(del) >= 0 || !!(kn && kol[+kn[1]]); if (!stek && (LUC[del] || /^steklo-/.test(del))) skrit = false;
-        o.visible = !skrit && !u.skrito; if (kn || !o.geometry.attributes.position || !(c || o.geometry.userData.gdP)) return;
+        u.gdSkrit = skrit; o.visible = !skrit && !u.skrito && (!u.notranje || notrV); if (del === 'kola') { kolesa(o.geometry, kol); return; } if (kn || !o.geometry.attributes.position || !(c || o.geometry.userData.gdP)) return;
         const rel = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), id = rel.elements.every((e, i) => Math.abs(e - (i % 5 ? 0 : 1)) < 1e-6);
         udri(THREE, o.geometry, c, K, id ? null : rel, u.cona || null); }); }
     if (stek) for (const cona of ['spredaj', 'zadaj', 'levo', 'desno']) { const a = Math.max(c && c[cona] || 0, lost.indexOf('steklo-' + cona) >= 0 ? 0.7 : 0);
@@ -152,14 +169,14 @@
   // dodaj(THREE, cv, { plast, kakovost, koNalozeno }): cv je avto garaže (js/garage3d.js makeCar). Najprej pokaže škodo na osnovnem modelu,
   // potem naloži podrobni model (če je v seznamu) in ga doda: deli 'kolo-N' ob kolesa (v.grp), vse drugo na karoserijo (v.bodyG)
   function dodaj(THREE, cv, o) {
-    o = o || {}; cv.gd = { ziv: true, obj: [], crte: [], skrita: [], plast: o.plast, stanje: null, detajl: false };
+    o = o || {}; cv.gd = { ziv: true, obj: [], crte: [], skrita: [], plast: o.plast, stanje: null, detajl: false, odprto: [], luknja: false };
     uporabi(THREE, cv);
     nalozi(cv.M.id, (fn) => {
       const gd = cv.gd; if (!fn || !gd || !gd.ziv) return; let G = null;
       try { G = fn(THREE, { car: definicija(cv.M.id) || cv.M, skoda: cv.spec.skoda || null, kakovost: o.kakovost || 'visoka', deli: cv.spec.deli || null }); } catch (e) { if (window.console) console.warn('garaza-detajl ' + cv.M.id + ': ' + e.message); return; }
       if (!G || !G.isObject3D) return;
       const W = new THREE.Group(); W.userData.mats = G.userData.mats; G.userData.mats = null;
-      for (const ch of G.children.slice()) if (/^kolo-\d$/.test(ch.userData.del || '')) W.add(ch);
+      for (const ch of G.children.slice()) if (/^kol(o-\d|a)$/.test(ch.userData.del || '')) W.add(ch);
       const seen = new Set(W.userData.mats || []);
       for (const R of [G, W]) R.traverse(x => { if (x.material) { seen.add(x.material); if (o.plast != null) x.layers.set(o.plast); } });
       seen.forEach(m => { m.userData.own = true; if (!m.clippingPlanes || !m.clippingPlanes.length) m.clippingPlanes = [cv.clip]; });
@@ -179,5 +196,10 @@
   }
   // nov posnetek (ali null: popravljeno) na avtu, ki stoji v garaži
   function skoda(THREE, cv, s) { if (!cv || !cv.gd) return; cv.spec.skoda = s || null; uporabi(THREE, cv); }
-  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, prazen, stej };
+  // plošča avta garaže odprta (on) ali zaprta: 'hood', 'doorL', 'doorR', 'trunk', 'tailgate' (js/garage3d.js bonnet, hinged); samo vidnost notranjosti
+  function odpri(cv, ime, on) { const gd = cv && cv.gd; if (!gd) return false; const i = gd.odprto.indexOf(ime); if (on === i >= 0) return false;
+    if (on) gd.odprto.push(ime); else gd.odprto.splice(i, 1); vidnost(gd); return true; }
+  function vidnost(gd) { const notrV = !!(gd.luknja || gd.odprto.length);
+    for (const root of gd.obj) root.traverse(o => { const u = o.userData; if (o.isMesh && u.notranje) o.visible = !u.gdSkrit && !u.skrito && notrV; }); }
+  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, odpri, prazen, stej };
 })();
