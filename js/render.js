@@ -6713,6 +6713,54 @@ const Render = (function () {
     g = G(); World.box(g, 0, 0.12, -0.2, 0.3, 0.46, 0.17, 0, TM, [0.2, 0.2, 0.22]); out.pack = g.geometry();   // a hiker's backpack
     return out;
   }
+  // ---- Promet: možnosti nadgradnje vozil v prometu (grafika/promet-vozila; ?vozila=a|b|c, brez: zdaj) ----
+  // A: lupine parkiranih avtov (World.parkedCar, 3 oblike); B: 6 oblik, okrogla kolesa s platišči, ogledala, kljuke, letve, antena;
+  // C: avtomobili iz garaže (p*, js/cars/p*-x.js) od blizu (do RD_NEAR m), dlje lupine B. En klic risanja na obliko (instancing).
+  const RD_NEAR = 35;
+  const rdCi = (u, n) => n === 3 ? Math.floor(u * 7.3) % 3 : Math.min(n - 1, Math.floor(((u * 31.7) % 1) * n));   // (a car's shape from its colour's number: the three of now as before)
+  const RD_VZ = (() => { try { const q = new URLSearchParams(location.search).get('vozila'); return /^[abc]$/.test(q || '') ? q : ''; } catch (e) { return ''; } })();
+  // barve kot na cesti (bela, srebrna, siva prevladujejo; temne le dve od šestnajstih: »ne prevladujejo«)
+  const RD_CAR2 = [0xf2f2ef, 0xeeeeea, 0xc4c8cc, 0xb3b8bd, 0x8f959c, 0x6e747b, 0x3a3f46, 0x24344f, 0x2e63b0, 0x6f8fb0, 0xb3261f, 0x8c2a2a, 0x4f7f5a, 0xb59a72, 0xd8cdb4, 0xe0b23a];
+  function rdFixCode(geo) {   // (parkedCar's paint shaded off the exact code: back onto it, its shade in r)
+    const a = geo.attributes.color.array;
+    for (let i = 0; i < a.length; i += 3) if (a[i] > 0.25 && a[i + 2] > 0.25 && Math.abs(a[i] - a[i + 2]) < 0.06 && a[i + 1] < 0.06) { const s = Math.min(1, (a[i] + a[i + 2]) / 2); a[i] = s; a[i + 1] = 0; a[i + 2] = s; }
+    return geo;
+  }
+  const RD_PK = [1, 3, 5, 0, 2, 4];   // (parkedCar's kinds: small hatch, SUV, saloon, hatch, estate, MPV)
+  function rdShellGeo(k, rich) {
+    const g = new GB(); World.api.parkedCar(g, 0, 0, 0, 0, [0.91, 0, 0.91], k, false);
+    if (rich) {
+      const L = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, W = k >= 3 ? 1.9 : 1.8, hw = W / 2, rw = k >= 3 ? 0.36 : 0.31, ax = L / 2 - (k === 1 ? 0.7 : 0.85), yt = k >= 3 ? 0.98 : 0.8;
+      const P = [1, 0, 1], dk = [0.07, 0.07, 0.08], tr = [0.16, 0.16, 0.17], ch = [0.72, 0.74, 0.77];
+      for (const x of [ax, -ax]) for (const sd of [-1, 1]) wheelInto(g, x, rw, sd * (hw - 0.08), rw, 0.22, [0.06, 0.06, 0.065], [0.66, 0.68, 0.71]);
+      const mx = k === 5 ? 1.15 : k === 4 ? 1.55 : k === 3 ? 1.05 : 0.95;
+      for (const sd of [-1, 1]) {
+        World.box(g, mx, yt + 0.06, sd * (hw + 0.1), 0.1, 0.12, 0.2, 0, P);   // the mirrors (painted housing, dark glass outside)
+        World.box(g, mx - 0.06, yt + 0.07, sd * (hw + 0.2), 0.02, 0.1, 0.03, 0, dk);
+        World.box(g, 0, 0.4, sd * (hw + 0.005), L - 1.4, 0.07, 0.02, 0, tr);   // the side rubbing strip
+        for (const hx of k === 1 ? [0.1] : [0.25, -0.75]) World.box(g, hx, yt - 0.08, sd * (hw + 0.012), 0.16, 0.03, 0.02, 0, ch);   // door handles
+      }
+      World.box(g, L / 2 + 0.005, 0.42, 0, 0.02, 0.14, W * 0.42, 0, dk);   // the grille's lower intake
+      World.box(g, -0.6, yt + (k === 4 ? 0.85 : k >= 3 ? 0.6 : 0.52), 0.4, 0.015, 0.22, 0.015, 0, dk);   // the roof antenna
+    }
+    return rdFixCode(rdMerge([g.geometry()]));
+  }
+  const RD_KIT = ['pmalix', 'pkompaktnix', 'plimuzina', 'pdruzinski', 'pterenec', 'pelektricni', 'pobli', 'postri', 'pkupex'];
+  function rdKitGeo(id) {   // a car of the garage (its own look, js/cars/<id>-x.js), its paint the colour code, all four wheels
+    const M = Core.MODELS.find(m => m.id === id), E = kitEntry(M), body = kitRecolour(E.geo.clone(), 0xff00ff, false, 0), g = new GB();
+    for (const x of [M.a, -M.b]) for (const sd of [-1, 1]) wheelInto(g, x, M.rw, sd * (M.wid * 0.5 - 0.1), M.rw, 0.22, [0.06, 0.06, 0.065], [0.66, 0.68, 0.71]);
+    const keep = (geo) => { const out = new THREE.BufferGeometry(), src = geo.index ? geo.toNonIndexed() : geo;
+      for (const k of ['position', 'normal', 'color']) out.setAttribute(k, src.attributes[k] || new THREE.BufferAttribute(new Float32Array(src.attributes.position.count * 3).fill(0.5), 3));
+      if (!src.attributes.normal) out.computeVertexNormals(); return out; };
+    return rdFixCode(rdMerge([keep(body), keep(E.tail), g.geometry()]));
+  }
+  function rdCarSet() {   // the cars' meshes' geometries for the option chosen: near, (C) mid
+    if (RD_VZ === 'a') return { near: [rdShellGeo(1), rdShellGeo(5), rdShellGeo(3)], pal: RD_CAR };
+    if (RD_VZ === 'b') return { near: RD_PK.map(k => rdShellGeo(k, true)), pal: RD_CAR2 };
+    if (RD_VZ === 'c') { const ids = RD_KIT.filter(id => { const M = Core.MODELS.find(m => m.id === id); return M && M.kit && kitEntry(M).status === 'ok'; });
+      return { near: ids.map(rdKitGeo), mid: ids.map((id, i) => rdShellGeo(RD_PK[i % 6], true)), pal: RD_CAR2 }; }
+    return null;
+  }
   function setupRoad(race) {
     if (road) { scene.remove(road.grp); for (const m of road.meshes) { m.geometry.dispose(); if (m.dispose) m.dispose(); } road.mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
       if (road.heli) road.heli.heli.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
@@ -6725,9 +6773,11 @@ const Render = (function () {
     // (the endless drive: in each mesh as many places as the window's pool has vehicles for it, never fewer than a race has; at x4 the
     // window can put more of a kind round the camera than a race's road, Tianmen up to 12 buses within 90 m and 13 beyond, and a vehicle
     // over its mesh's places is not drawn, updateRoad's put. The keys as updateRoad picks the mesh: a car by its colour, a truck on its own)
-    const pc = {}; if (race.en) for (const v of race.tf.veh) { const k = v.kind === 0 ? 'c' + Math.floor(v.col * 7.3) % 3 : v.kind === 2 && v.p === 5 ? 't' : v.kind === 2 && v.p === 6 ? 'b' : v.kind; pc[k] = (pc[k] || 0) + 1; }
+    const CS = rdCarSet(), NC = CS ? CS.near.length : 3;   // (?vozila=a|b|c: the option's car shapes, rdCarSet)
+    const pc = {}; if (race.en) for (const v of race.tf.veh) { const k = v.kind === 0 ? 'c' + rdCi(v.col, NC) : v.kind === 2 && v.p === 5 ? 't' : v.kind === 2 && v.p === 6 ? 'b' : v.kind; pc[k] = (pc[k] || 0) + 1; }
     const nf = (k, n) => Math.max(n, pc[k] || 0);
-    const V = { car: [mk(rdCarGeo('hatch', 'pico'), nf('c0', 40), matP, true), mk(rdCarGeo('sedan', 'vortex'), nf('c1', 40), matP, true), mk(rdCarGeo('coupe', 'kaze'), nf('c2', 24), matP, true)],
+    const V = { car: CS ? CS.near.map((geo, i) => mk(geo, nf('c' + i, Math.ceil(110 / NC) + 6), matP, true)) : [mk(rdCarGeo('hatch', 'pico'), nf('c0', 40), matP, true), mk(rdCarGeo('sedan', 'vortex'), nf('c1', 40), matP, true), mk(rdCarGeo('coupe', 'kaze'), nf('c2', 24), matP, true)],
+      carMid: CS && CS.mid ? CS.mid.map((geo, i) => mk(geo, nf('c' + i, Math.ceil(110 / NC) + 6), matP, true)) : null,
       van: mk(rdVanGeo(), nf(1, 24), matP, true), bus: mk(rdBusGeo(), nf(2, 8), matP, true), truck: mk(rdTruckGeo(), nf('t', 20), matP, true), box: mk(rdBoxTruckGeo(), nf('b', 12), matP, true), moto: mk(rdMotoGeo(), nf(3, 12), matP, true), bike: mk(rdBikeGeo(), 64, matP, false),
       pvan: mk(rdPolVanGeo(), 4, matP, true), pmoto: mk(rdPolMotoGeo(), 6, matP, true) };   // (the police's van and motorbikes)
     const NP = 140, PG = pedGeos();
@@ -6763,12 +6813,12 @@ const Render = (function () {
     // the endless drive (race.en): each vehicle's mesh with a twin that casts no shadow, for the vehicles outside the sun's shadow box
     // (updateRoad): with its frustum culling off a mesh draws all its vehicles into the shadow map, at the densest traffic on the hairpin
     // roads tens of them for nothing (Tianmen, Rio do Rastro: 50-70k vertices a frame). The same geometry (disposed with the first)
-    const tw = new Map(); if (race.en) for (const im of [...V.car, V.van, V.bus, V.truck, V.box, V.moto]) { const t = mk(im.geometry, im.instanceMatrix.count, matP, false); t.visible = false; tw.set(im, t); }
+    const tw = new Map(); if (race.en) for (const im of [...V.car, ...(V.carMid || []), V.van, V.bus, V.truck, V.box, V.moto]) { const t = mk(im.geometry, im.instanceMatrix.count, matP, false); t.visible = false; tw.set(im, t); }
     const far = race.en ? { car: [mk(rdFarGeo('car', 'pico'), nf('c0', 40), matP, false), mk(rdFarGeo('car', 'vortex'), nf('c1', 40), matP, false), mk(rdFarGeo('car', 'kaze'), nf('c2', 24), matP, false)],
       van: mk(rdFarGeo('van'), nf(1, 24), matP, false), bus: mk(rdFarGeo('bus'), nf(2, 8), matP, false), truck: mk(rdFarGeo('truck'), nf('t', 20), matP, false), box: mk(rdFarGeo('box'), nf('b', 12), matP, false), moto: mk(rdFarGeo('moto'), nf(3, 12), matP, false) } : null;   // (and the stand-ins far away, rdFarGeo)
     if (far) for (const im of [...far.car, far.van, far.bus, far.truck, far.box, far.moto]) im.visible = false;
     scene.add(grp);
-    road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, tw, far, P, NP, S, LG, SK, SKB, DG, DL, LS, BL, heli, extra, ck, men: new Map(), pol: new Map(), n: { veh: 0, ped: 0, off: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0, cop: 0, drv: 0 }, arrest: null };
+    road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, pal: CS ? CS.pal : RD_CAR, tw, far, P, NP, S, LG, SK, SKB, DG, DL, LS, BL, heli, extra, ck, men: new Map(), pol: new Map(), n: { veh: 0, ped: 0, off: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0, cop: 0, drv: 0 }, arrest: null };
   }
   function rdPoolTex() {   // the searchlight's pool of light: a soft disc
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 31);
@@ -6881,8 +6931,8 @@ const Render = (function () {
       return _rdSh.x > sc.left - m && _rdSh.x < sc.right + m && _rdSh.y > sc.bottom - m && _rdSh.y < sc.top + m ? im : TW.get(im); };
     for (const v of tf.veh) {
       if (v.off || v.hid) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
-      const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = Math.floor(u * 7.3) % 3;   // (fr: far away, the endless drive's stand-in)
-      const ok = K === 0 ? put(fr ? FR.car[ci] : sw(V.car[ci], v), v, rdPick(RD_CAR, (u * 13.7) % 1)) : K === 1 ? put(fr ? FR.van : sw(V.van, v), v, rdPick(RD_VAN, u)) :
+      const K = v.kind, u = v.col, lay = v.st > 0 && K >= 3, fr = FR && d2 > RD_FAR * RD_FAR, ci = rdCi(u, V.car.length);   // (fr: far away, the endless drive's stand-in)
+      const ok = K === 0 ? put(fr ? FR.car[ci % FR.car.length] : sw((V.carMid && d2 > RD_NEAR * RD_NEAR ? V.carMid : V.car)[ci], v), v, rdPick(Q.pal, (u * 13.7) % 1)) : K === 1 ? put(fr ? FR.van : sw(V.van, v), v, rdPick(RD_VAN, u)) :
         K === 2 ? (v.p === 5 ? put(fr ? FR.truck : sw(V.truck, v), v, rdPick(RD_TRUCK, u)) : v.p === 6 ? put(fr ? FR.box : sw(V.box, v), v, rdPick(RD_BOX, u)) : put(fr ? FR.bus : sw(V.bus, v), v, rdPick(RD_BUS, u))) :
         put(K === 3 ? (fr ? FR.moto : sw(V.moto, v)) : V.bike, v, rdPick(K === 3 ? RD_MOTO : RD_BIKE, u), lay ? 1.45 * (u > 0.5 ? 1 : -1) : v.lean, lay ? 0.05 : 0);
       if (!ok) continue; nv++;
@@ -6898,7 +6948,7 @@ const Render = (function () {
         }
         if (v.ind && v.st === 0) { nind++; if ((time + v.id * 0.137) % 0.7 < 0.38) { const sd = v.ind * v.dir, lw = K === 3 ? 0.14 : v.wid / 2 + 0.04; for (const e of [hl + 0.03, -hl - 0.03]) { const [x, z] = at(e, sd * lw); glows.add(x, hy + 0.06, z, 1.1, 1.0, 0.6, 0.0, 1.0); } } } }
     }
-    for (const im of [...V.car, V.van, V.bus, V.truck, V.box, V.moto, V.bike]) { im.count = cnt.get(im) || 0; im.visible = im.count > 0; if (im.count) {   // (an empty mesh not drawn: no call for nothing)
+    for (const im of [...V.car, ...(V.carMid || []), V.van, V.bus, V.truck, V.box, V.moto, V.bike]) { im.count = cnt.get(im) || 0; im.visible = im.count > 0; if (im.count) {   // (an empty mesh not drawn: no call for nothing)
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } }
     for (const im of FR ? [...TW.values(), ...FR.car, FR.van, FR.bus, FR.truck, FR.box, FR.moto] : TW.values()) { im.count = cnt.get(im) || 0; im.visible = im.count > 0; if (im.count) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } }   // (the twins and the stand-ins: drawn only when used)
     // the people: the Core's (on foot; a rider thrown off), the riders on their bicycles and motorbikes, an officer by each parked patrol car
