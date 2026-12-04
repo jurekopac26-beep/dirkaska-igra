@@ -7,18 +7,18 @@
   "jsMs": 0.67
  },
  "pikes": {
-  "calls": 137,
-  "maxCalls": 151,
-  "kverts": 335,
-  "maxKverts": 402,
+  "calls": 133,
+  "maxCalls": 145,
+  "kverts": 323,
+  "maxKverts": 408,
   "jsMs": 0.78
  },
  "pikesg": {
-  "calls": 146,
-  "maxCalls": 161,
-  "kverts": 487,
-  "maxKverts": 588,
-  "jsMs": 0.7
+  "calls": 147,
+  "maxCalls": 160,
+  "kverts": 466,
+  "maxKverts": 552,
+  "jsMs": 0.81
  },
  "nring": {
   "calls": 176,
@@ -168,11 +168,11 @@
   "jsMs": 0.65
  },
  "bikernieki": {
-  "calls": 195,
-  "maxCalls": 243,
-  "kverts": 470,
-  "maxKverts": 553,
-  "jsMs": 0.74
+  "calls": 196,
+  "maxCalls": 236,
+  "kverts": 383,
+  "maxKverts": 447,
+  "jsMs": 1.39
  },
  "zandvoort": {
   "calls": 198,
@@ -322,11 +322,11 @@
   "jsMs": 0.43
  },
  "ghoufi": {
-  "calls": 130,
-  "maxCalls": 191,
-  "kverts": 231,
-  "maxKverts": 325,
-  "jsMs": 0.35
+  "calls": 129,
+  "maxCalls": 194,
+  "kverts": 226,
+  "maxKverts": 291,
+  "jsMs": 0.53
  },
  "cusco": {
   "calls": 149,
@@ -357,11 +357,11 @@
   "jsMs": 0.37
  },
  "eljem": {
-  "calls": 114,
-  "maxCalls": 131,
-  "kverts": 310,
-  "maxKverts": 436,
-  "jsMs": 0.32
+  "calls": 110,
+  "maxCalls": 128,
+  "kverts": 307,
+  "maxKverts": 439,
+  "jsMs": 0.41
  },
  "isuna": {
   "calls": 154,
@@ -371,11 +371,11 @@
   "jsMs": 0.56
  },
  "hiva": {
-  "calls": 172,
+  "calls": 173,
   "maxCalls": 207,
-  "kverts": 553,
-  "maxKverts": 618,
-  "jsMs": 0.37
+  "kverts": 718,
+  "maxKverts": 847,
+  "jsMs": 0.52
  },
  "mapileng": {
   "calls": 142,
@@ -413,11 +413,11 @@
   "jsMs": 0.56
  },
  "kanaba": {
-  "calls": 210,
-  "maxCalls": 271,
-  "kverts": 620,
-  "maxKverts": 789,
-  "jsMs": 0.98
+  "calls": 215,
+  "maxCalls": 276,
+  "kverts": 610,
+  "maxKverts": 774,
+  "jsMs": 0.92
  },
  "tapini": {
   "calls": 84,
@@ -441,11 +441,11 @@
   "jsMs": 0.81
  },
  "koror": {
-  "calls": 161,
-  "maxCalls": 192,
-  "kverts": 450,
-  "maxKverts": 695,
-  "jsMs": 0.79
+  "calls": 163,
+  "maxCalls": 191,
+  "kverts": 441,
+  "maxKverts": 690,
+  "jsMs": 0.98
  },
  "vaoala": {
   "calls": 147,
@@ -487,7 +487,7 @@
   "maxCalls": 155,
   "kverts": 338,
   "maxKverts": 352,
-  "jsMs": 0.42
+  "jsMs": 0.41
  },
  "cpalace": {
   "calls": 206,
