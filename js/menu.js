@@ -767,10 +767,10 @@
   })[w] + '</svg>';
   // the one shown chosen: Snow in winter, else the game's weather (Random, the options' own: none)
   // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md): no Snow among its weathers and no Winter among its
-  // seasons; the place after Storm is kept for the country's own extreme weather (def.extreme: { name }, no weather behind it yet: the
-  // icon is shown but cannot be chosen). A winter chosen on another track: here the game's weather shows (the race is run out of winter: G.noWinter)
+  // seasons; in Snow's place a grey icon for the country's own extreme weather (decision tropi-brez-zime, 2: on every such track; its
+  // name from def.extreme: { name }, else 'Extreme'; no weather behind it yet: shown, cannot be chosen). A winter chosen on another track: here the game's weather shows (the race is run out of winter: G.noWinter)
   const nwT = (t) => { t = t || curTrack(); return !!(t && t.def && G.noWinter && G.noWinter(t.def)); };
-  const wxList = (t) => !nwT(t) ? WX5 : WX5.filter(w => w[0] !== 'snow').concat(t.def.extreme ? [['extreme', t.def.extreme.name || 'Extreme']] : []);
+  const wxList = (t) => !nwT(t) ? WX5 : WX5.filter(w => w[0] !== 'snow').concat([['extreme', (t.def.extreme && t.def.extreme.name) || 'Extreme']]);
   const wxOn = () => G.S.season === 'winter' && !nwT() ? 'snow' : G.S.weather;
   // the weather over the whole track screen (js/menu-vreme.js, sklop 12): its look (Random as Changing), the stage's class for the first
   // picture (the wet model, the clouds), the tapped weather icon's place (its ring)
