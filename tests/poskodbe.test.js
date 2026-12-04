@@ -115,12 +115,13 @@ const run = (mid, mode, hurt, sec) => withRnd(7, () => { const r = race(mid, mod
 {
   // the player at the back of ten on Spa, full throttle into the field for 12 s; the draws of Math.random counted (the race's own numbers:
   // Race.rnd, not counted). On 205f89b2: SOKOL 940 / 991, KAZE 940 / 945 (Izklop / Samo videz); with every vehicle's knocks times KNOCK_K
-  // (1. 12.: less damage, fewer parts off and so fewer draws at Samo videz) 940 / 945 and 940 / 940; a car hurt: 3 % or more
+  // (1. 12.: less damage, fewer parts off and so fewer draws at Samo videz) 940 / 945 and 940 / 940; with the heirs as the default
+// rivals (the content of #1010, 4. 12.: the crash plays out among other cars) 940 / 940 and 940 / 940; a car hurt: 3 % or more
   const draws = (mid, mode) => { const orig = Math.random; let cnt = 0; try { Math.random = seeded(7);
     const r = new C.Race(SPA, { numAI: 9, playerGrid: 10, laps: 2, playerModel: MOD(mid), assist: 2, seed: 9, difficulty: 1, damage: mode }); r.start(); const P = r.player;
     for (let k = 1; k <= Math.round(12 / DT); k++) { const s = seeded(1000 + k); Math.random = () => { cnt++; return s(); }; C.aiControl(P, r, DT); P.inThr = 1; P.inBrk = 0; r.step(DT); }
     return { cnt, hurt: r.cars.filter(c => c.dmg > 0.03).length }; } finally { Math.random = orig; } };
-  const got = [draws('sokol', 0), draws('sokol', 1), draws('kaze', 0), draws('kaze', 1)], want = [940, 945, 940, 940];
+  const got = [draws('sokol', 0), draws('sokol', 1), draws('kaze', 0), draws('kaze', 1)], want = [940, 940, 940, 940];
   check('Math.random in a crash scene (ten cars on Spa, the player into the field): as many draws as before the package at Izklop and Samo videz', got.every((g, i) => g.cnt === want[i]) && got[1].hurt >= 3,
     got.map((g, i) => `${g.cnt}/${want[i]}`).join(', ') + `; cars hurt at Samo videz: ${got[1].hurt}`);
 }

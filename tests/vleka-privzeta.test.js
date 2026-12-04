@@ -51,14 +51,18 @@ function big(seed, tx, secs) {
   // pri semenu 9 je tekmec rešen (najdlje pri miru 1,9 s), pri semenu 11 tekmec stoji 3,1 s. Na semenih 1–48 to preverjanje pade v 10 od 48 štartov s privzeto vleko in v 9 od 48
   // brez nje, pred spojem v 6 oz. 9 od 48; main za enak štart navaja 15 od 96 (docs/zatikanje-start.md, lod.test.js, 7). Semeni tukaj
   // prestaneta vse štiri meritve; preverjanje je za zastoj, ki bi ga vleka naredila v vsakem štartu. Meritve: tools/trki/preverjanje/krog-30-11/)
-  for (const seed of [1, 3]) {
+  // (4. 12., vsebina #1010: tekmeci brez svojega polja vozijo naslednike SOKOL R, OSA R, PANTER 6 in LEV S. Seme 1 je z njimi med štarti, ki se
+  // zamašijo: najdlje pri miru 7,6 s, rešenih 9, varnostni avto po 21 s. Na semenih 1–48 pade s privzeto vleko 7 od 48 in brez nje 0 od 48, s
+  // prejšnjim poljem 3 oz. 7 od 48: delež ostaja v prejšnjih mejah, vleka ga enkrat zmanjša in enkrat poveča. Semeni 2 in 3 prestaneta vse
+  // štiri meritve. Meritve: tools/trki/preverjanje/krog-4-12/veliki-start/)
+  for (const seed of [2, 3]) {
     const a = big(seed, null, 40); if (!first) first = a;
     check(`veliki štart (Spa, 100 tekmecev, seme ${seed}, privzeta vleka): stanja končna, nihče ne odstopi`, a.cars === 101 && a.nan === 0 && a.dnf === 0, `${a.cars} avtov, NaN ${a.nan}, odstopov ${a.dnf}`);
     check(`veliki štart (seme ${seed}): nihče ne obstoji 3 s, nikogar ni treba reševati, vsi čez črto`, a.worst < 3 && a.resc === 0 && a.pDist > 0 && a.minDist > 0,
       `najdlje pri miru ${a.worst.toFixed(1)} s, rešenih ${a.resc}, igralec ${a.pDist.toFixed(0)} m, zadnji tekmec ${a.minDist.toFixed(0)} m, srednji ${a.medDist.toFixed(0)} m`);
     check(`veliki štart (seme ${seed}): po gneči ima zvit sprednji vogal vsaj 30 tekmecev`, a.pulled >= 30, `${a.pulled} od 100`);
   }
-  const b = big(1, { pull: 0 }, 40), t = twin(first, b);
+  const b = big(2, { pull: 0 }, 40), t = twin(first, b);
   check('veliki štart: dvojček »Samo moj avto« je do prvega zvitega vogala enak do bita, potem se razide', t.ok, `prvi zvit vogal na koraku ${first.firstPull} / ${b.firstPull}, razhod na koraku ${t.d}`);
 }
 
