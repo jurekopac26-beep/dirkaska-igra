@@ -70,11 +70,11 @@
   "jsMs": 1.21
  },
  "chapman": {
-  "calls": 169,
-  "maxCalls": 211,
-  "kverts": 515,
-  "maxKverts": 586,
-  "jsMs": 1.05
+  "calls": 171,
+  "maxCalls": 213,
+  "kverts": 417,
+  "maxKverts": 475,
+  "jsMs": 0.77
  },
  "tianmen": {
   "calls": 189,

@@ -26,6 +26,7 @@
      beds, boats and the beach at Hout Bay, generic signs (no words); the gulls: the render's flock by the sea (def.sea); winter without snow (noSnow). South African road
      markings: yellow edge lines, a white double centre line. */
   const CHCOL = [0, 0, 0];
+  const FAR_CH = 640;   // the far land's pieces (m): a few calls more, ~half its vertices out of view
   function chFar(x, z) {   // the land away from the road: the real terrain, a little made-up relief inland; under the sea (the model's 0 m) dug down
     const P = API.VR, d = vrDem(x, z), alt = d + P.D.base;
     if (alt < 4) return d - (4 - Math.max(0, alt)) * 1.6 - Math.max(0, -alt);   // (the shore: the water line at ~2.5 m of the model)
@@ -150,9 +151,24 @@
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = '#f2f2ee'; x.lineWidth = 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112); txt(n, x0 + 256, y0 + 66, 54, '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (chA2Tex = t);
   }
-  function chPlantGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a restio (a tuft of reed-like stems), 1 a fynbos shrub (grey-green
+  /* ---- NIZKA (the phones: O-3-14): far from the camera the same plants lighter. chPlantGeo(kind, true): each lump an octahedron (8 faces) for
+     the icosahedron (20), each stone and boulder one too (8 for 33), at the same spot, size and shade; the flower heads and the stems as they
+     are. The full shape is still drawn (on a scrap builder) for its random numbers, so the next part lands where it did ---- */
+  const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
+  function chOct(g, cx, cy, cz, rx, ry, rz, rot, col, smooth, dark) {   // (dark: the shade at the foot, 1.0 + 0.3 at the top, as ico and rock)
+    const c = Math.cos(rot), s = Math.sin(rot), inn = [cx, cy, cz];
+    const P = OCT_V.map(v => { const lx = v[0] * rx, lz = v[2] * rz; return [cx + lx * c - lz * s, cy + v[1] * ry, cz + lx * s + lz * c]; });
+    const sh = (y) => { const k = dark + 0.3 * ((y - cy) / ry * 0.5 + 0.5); return [col[0] * k, col[1] * k, col[2] * k]; };
+    const N = (p) => { const x = (p[0] - cx) / (rx * rx), y = (p[1] - cy) / (ry * ry), z = (p[2] - cz) / (rz * rz), l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    for (const f of OCT_F) { const a = P[f[0]], b = P[f[1]], d = P[f[2]];
+      if (smooth) g.triON(a, b, d, N(a), N(b), N(d), inn, sh(a[1]), sh(b[1]), sh(d[1]));
+      else g.triO(a, b, d, sh((a[1] + b[1] + d[1]) / 3), inn); }
+  }
+  function chPlantGeo(kind, lo) {   // unit plants (height 1; the instances scale and tint them): 0 a restio (a tuft of reed-like stems), 1 a fynbos shrub (grey-green
     // lumps), 2 a protea bush (green with pink flower heads), 3 a granite boulder (rounded, grey), 4 a few stones, 5 a tree (a stone pine: a trunk, a flat crown)
-    const g = new GB(), R = rng(760 + kind), rs = API.ROCK_SMOOTH;
+    const g = new GB(), R = rng(760 + kind), rs = API.ROCK_SMOOTH, scrap = lo ? new GB() : null;
+    const ico = !lo ? API.ico : (g_, cx, cy, cz, r, sy, col, R_, jit) => { API.ico(scrap, cx, cy, cz, r, sy, col, R_, jit); chOct(g_, cx, cy, cz, r, r * sy, r, 0, col, API.ROCK_SMOOTH, 0.82); };
+    const rock = !lo ? API.rock : (g_, cx, cy, cz, rx, ry, rz, rot, col, R_, jit) => { API.rock(scrap, cx, cy, cz, rx, ry, rz, rot, col, R_, jit); chOct(g_, cx, cy + 0.1 * ry, cz, rx, 0.5 * ry, rz, rot, col, API.ROCK_SMOOTH, 0.8); };
     const dot = (x, y, z, r, col) => { const a = R() * TAU, c = Math.cos(a) * r, s = Math.sin(a) * r, A = [x + c, y, z + s], B = [x - s, y + r * 0.5, z + c], C = [x - c, y, z - s], D = [x + s, y + r * 0.5, z - c];   // (a flower head: a little tent of two faces, seen from above)
       g.triO(A, B, C, col, [x, y - 1, z]); g.triO(A, C, D, col, [x, y - 1, z]); };
     if (kind === 0) {   // nine stems from a tight base, leaning out, olive with brown tips
@@ -161,7 +177,9 @@
         g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
     } else if (kind === 1) {   // two soft grey-green lumps
       API.ROCK_SMOOTH = true; const col = [0.4, 0.45, 0.3];
-      ico(g, 0, 0.42, 0, 0.47, 0.85, col, R, 0.3); ico(g, 0.3, 0.3, 0.12, 0.32, 0.8, [col[0] * 0.9, col[1] * 0.95, col[2] * 0.9], R, 0.35);
+      const c2 = [col[0] * 0.9, col[1] * 0.95, col[2] * 0.9];
+      if (lo) { API.ico(scrap, 0, 0.42, 0, 0.47, 0.85, col, R, 0.3); API.ico(scrap, 0.3, 0.3, 0.12, 0.32, 0.8, c2, R, 0.35); chOct(g, 0.1, 0.38, 0.04, 0.6, 0.38, 0.5, 0.35, col, true, 0.82); }   // (far: one lump round both)
+      else { ico(g, 0, 0.42, 0, 0.47, 0.85, col, R, 0.3); ico(g, 0.3, 0.3, 0.12, 0.32, 0.8, c2, R, 0.35); }
     } else if (kind === 2) {   // a rounded bush, dark green, five pink-and-cream flower heads on top
       API.ROCK_SMOOTH = true; ico(g, 0, 0.42, 0, 0.48, 0.9, [0.26, 0.36, 0.2], R, 0.25);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R(), d = 0.16 + R() * 0.16; dot(Math.cos(a) * d, 0.8 + R() * 0.1, Math.sin(a) * d, 0.13, k % 2 ? [0.92, 0.5, 0.6] : [0.9, 0.66, 0.7]); }
@@ -181,6 +199,36 @@
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }
+  // NIZKA: a chunk of plants none of which is nearer the camera than CH_FAR[kind] m is drawn with the lighter shape (dyn.afterCam, every frame;
+  // its geometry swapped in place: no new mesh, no new names under the race's numbers, ownRnd). The stems (0) are light already
+  const CH_FAR = [0, 45, 60, 60, 45, 90, 60, 60];
+  function chFarLod(out, pkM) {
+    const L = [];
+    for (let k = 1; k < 8; k++) {
+      if (!pkM[k].length) continue;
+      const lg = API.ownRnd(() => chPlantGeo(k, true)), d = CH_FAR[k];
+      for (const m of pkM[k]) {
+        const g = m.geometry, lo = API.ownRnd(() => new THREE.BufferGeometry());
+        for (const a in lg.attributes) lo.setAttribute(a, lg.attributes[a]);
+        lo.boundingSphere = g.boundingSphere.clone();
+        const e = m.matrix.elements, A = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let r = 0;
+        for (let i = 0; i < m.count; i++) { xz[i * 2] = A[i * 16 + 12] + e[12]; xz[i * 2 + 1] = A[i * 16 + 14] + e[14]; r = Math.max(r, Math.hypot(A[i * 16 + 12], A[i * 16 + 14])); }
+        L.push({ m, full: g, lo, xz, cx: e[12], cz: e[14], far: (d + r) ** 2, d2: d * d });
+      }
+    }
+    out.chFarLod = L.length;   // (the tests: how many chunks may swap)
+    if (!L.length) return;
+    const prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const px = cam.position.x, pz = cam.position.z;
+      for (const c of L) {
+        let near = (c.cx - px) ** 2 + (c.cz - pz) ** 2 < c.far;   // (the chunk's centre beyond its reach and the distance: far, not looked into)
+        if (near) { near = false; const P = c.xz; for (let i = 0; i < P.length && !near; i += 2) near = (P[i] - px) ** 2 + (P[i + 1] - pz) ** 2 < c.d2; }
+        const g = near ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g;
+      }
+    };
   }
   function chBaboonGeo() {   // a chacma baboon sitting (x forward, ~0.75 m): grey-brown body leaning forward, the long dark muzzle, arms on the ground, the tail's arch
     const g = new GB(), F = [0.52, 0.47, 0.39], D = [0.3, 0.27, 0.24], R = rng(3001);
@@ -264,15 +312,17 @@
         }
         fc.addTo(root, fm, false, false); }
       // the land beyond the corridor (the bay's shores, The Sentinel, the mountain behind): a coarse 32 m mesh of the model, sunk under the corridor's tiles
-      const fg = new GB(true), fc = (x, z, h) => { const c = chCol(x, z, h, 0.8, 999); return [c[0] * 0.92, c[1] * 0.94, c[2] * 0.98]; }, cs = D.cell;
+      const fgc = new Chunks(FAR_CH, true), fc = (x, z, h) => { const c = chCol(x, z, h, 0.8, 999); return [c[0] * 0.92, c[1] * 0.94, c[2] * 0.98]; }, cs = D.cell;
       const fh = (x, z) => chFar(x, z) - 40 * sstep(480, 380, vrDist(x, z));
       for (let z = Z0; z < Z1; z += cs) for (let x = X0; x < X1; x += cs) {
         if (vrDist(x + cs / 2, z + cs / 2) < 300) continue;
         const A = [x, fh(x, z), z], B = [x + cs, fh(x + cs, z), z], C = [x + cs, fh(x + cs, z + cs), z + cs], E = [x, fh(x, z + cs), z + cs];
         if (Math.max(A[1], B[1], C[1], E[1]) < seaY - 0.5) continue;
-        fg.quadUp(A, B, C, E, [fc(A[0], A[2], A[1]), fc(B[0], B[2], B[1]), fc(C[0], C[2], C[1]), fc(E[0], E[2], E[1])], [uv(A[0], A[2]), uv(B[0], B[2]), uv(C[0], C[2]), uv(E[0], E[2])]);
+        fgc.get(x + cs / 2, z + cs / 2).quadUp(A, B, C, E, [fc(A[0], A[2], A[1]), fc(B[0], B[2], B[1]), fc(C[0], C[2], C[1]), fc(E[0], E[2], E[1])], [uv(A[0], A[2]), uv(B[0], B[2]), uv(C[0], C[2]), uv(E[0], E[2])]);
       }
-      if (!fg.empty) { const fm = new THREE.Mesh(fg.geometry(), gMat); fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm); }
+      if ([...fgc.map.values()].some(g => !g.empty)) {   // (in FAR_CH m pieces, not one mesh: those behind and beside the camera are culled, the picture the same;
+        THREE.MathUtils.generateUUID(); THREE.MathUtils.generateUUID();   // the one mesh's two names drawn as they were, the pieces' under World's own numbers: the seeded race as it was)
+        API.ownRnd(() => fgc.addTo(root, gMat, false, true)); }
     }
 
     /* ---- the road: asphalt with yellow edge lines and a white double centre line (South Africa), a gravel shoulder, then the verge out past the
@@ -618,7 +668,8 @@
         if (++nS >= maxS) break edge;
       }
     }
-    for (const t of pk) t.addTo(root, false);
+    const pkM = pk.map(t => { const n0 = root.children.length; t.addTo(root, false); return root.children.slice(n0).filter(m => m.isInstancedMesh); });
+    if (API.LOD.tier === 0) chFarLod(out, pkM);
 
     /* ---- the cliffs: crags where the slope beside the road is steep (granite boulders low down, the orange sandstone higher up) ---- */
     {
