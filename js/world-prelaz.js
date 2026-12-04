@@ -268,6 +268,9 @@
   };
 
   let L = PL_LOOK.balea;   // (the look of the build under way)
+  // ?presek=a|b (realizem, presek ceste; preview only, off by default): the centre line follows OpenStreetMap where the look carries
+  // L.osmBrezSred = { a: [[f0, f1], ...], b: [...] } (fractions of the way from the start to the finish line): no centre line on those parts
+  let PRESEK = null; try { PRESEK = new URLSearchParams(location.search).get('presek'); } catch (_) { PRESEK = null; }
   const PLCOL = [0, 0, 0], PLBANK = [0.5, 0.47, 0.36];   // (PLBANK: the banks' earth, unless the look has its own: L.bank)
   let SAT = null;          // the satellite colours on the terrain grid (def.col), RGB, NaN outside the rows near the road
   function plPrep() {   // the satellite colours (def.col: RGB 5-6-5 in each row's span of the 32 m grid, as the terrain's residuals)
@@ -744,6 +747,7 @@
         (gq || gW).quadO(a, b, c, d, null, Pt(i, side * (ti[0] - 3), (ti[1] + bi[1]) / 2), [[s0, a[1] / 3.5], [s0, b[1] / 3.5], [s1, c[1] / 3.5], [s1, d[1] / 3.5]], [top, foot, footj, topj]); };
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const solid = (s) => hairS.some(h => Math.abs(s - h) < L.solidNear) || s < sStart + 20 || s > sFin - 10;
+      const osmR = PRESEK && L.osmBrezSred && L.osmBrezSred[PRESEK], brezSred = (s) => !!osmR && osmR.some(r => s > sStart + r[0] * (sFin - sStart) && s < sStart + r[1] * (sFin - sStart));
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr0 = new GB(true), gl0 = new GB(), gs0 = new GB(true), gv0 = new GB(true);
         if (SR) { const cE = Math.min(c0 + 60, N - 1);   // (with side roads: the white edge lines open at their mouths, then broken across them where the rules say so)
@@ -759,7 +763,7 @@
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           if (!SR) for (const [o0a, o1a, ec] of [[-(w - 0.3), -(w - 0.45), L.edgeL || wht], [w - 0.45, w - 0.3, wht]]) for (const [o0, o1] of SB.edges(i, j, [[o0a, o1a]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ec, ec, ec, ec]);   // (SB: the six passes' side roads; SR: def.stranske elsewhere)
           { const sm = (i + 0.5) * T.ds, ph = ((sm % (L.dash[0] + L.dash[1])) + (L.dash[0] + L.dash[1])) % (L.dash[0] + L.dash[1]);
-            if (solid(sm) || ph < L.dash[0]) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
+            if (!brezSred(sm) && (solid(sm) || ph < L.dash[0])) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
