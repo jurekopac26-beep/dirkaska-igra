@@ -1867,6 +1867,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     if (track && track.def.id === id && !Render.worldStale) { cb(); return; }   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     $('ld-msg').textContent = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
     $('loading').classList.remove('off');
+    if (typeof NaloziPodatke !== 'undefined' && !NaloziPodatke.nalozeno(id)) {   // (the track's scenery data, js/data/<theme>.js, loaded only now: js/nalozi-podatke.js)
+      NaloziPodatke.nalozi(id).then(() => ensureTrack(id, cb), () => { $('loading').classList.add('off'); toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); });
+      return;
+    }
     setTimeout(() => {
       const t0 = performance.now();
       track = getTrack(id);
@@ -7267,6 +7271,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
       $('ld-msg').textContent = tr('Napaka pri zagonu: {0}', e.message);
     }
   }
-  window.addEventListener('load', () => setTimeout(boot, 30));
+  window.addEventListener('load', () => setTimeout(() => {   // (the first track's scenery data first, when it has its own: js/nalozi-podatke.js)
+    if (typeof NaloziPodatke === 'undefined' || typeof Core === 'undefined' || NaloziPodatke.nalozeno(S.track)) { boot(); return; }
+    NaloziPodatke.nalozi(S.track).then(boot, () => { $('ld-msg').textContent = tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'); });
+  }, 30));
 })();
 
