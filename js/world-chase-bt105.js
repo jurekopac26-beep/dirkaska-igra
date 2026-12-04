@@ -15,7 +15,7 @@
    needles and twigs under the trees and bare twigs of the undergrowth through the snow, on open ground (0, 2) dry stalks and bare
    twigs, on rock (4) and steep faces grey stones. No wide flat patches (on the snowy slope they show as stars: js/world-chase-bt19.js).
    Nothing on built ground (3), on Koli's water and ski runs (5, 6), on the pits' side along the pits, in the builders' excluded
-   places, where another leg's road is nearer, on a face too steep or far below the road. All of it in meshes of their own (softScen:
+   places, where another leg's road is nearer, on a face too steep or far below the road. All of it in meshes of their own (softScen; Koli 512 m:
    256 m chunks, no shadow); the terrain, the road, the barriers, the trees and the driving stay as they are.
    ========================================================================= */
 (function () {
@@ -116,13 +116,16 @@
       if (r < 0.78) return { c: 'bilke', k: 't', w: 0.4 * w, h: 0.6, col: T3(R, KO.stalk[0], KO.stalk[1]), n: 6 };
       return { c: 'vejice', k: 't', w: 0.5 * w, h: 0.75, col: T3(R, KO.twig[0], KO.twig[1]), n: 6 }; } };
 
+  const soft512 = (root, matV) => { const ch = new API.Chunks(512); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, true, true);
+    for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
   const koli = (ctx, o) => {
     const T = API.T; if (!T || !T.br || !T.wAt || !ctx.out || !ctx.root || !ctx.out.matV) return null;
     const gT = o.gH || API.vrGround, slope = o.slope || API.vrSlope, near0 = o.near || API.vrNear, lc = o.lc || API.vrLC; if (!gT || !slope || !near0) return null;
     const ex = ctx.excluded || (() => false), bad = (x, z) => ex(x, z) || (o.bad && o.bad(x, z));
     const q2 = { i: -1, lat: 0 }, near = (x, z) => { const q = near0(x, z); q2.i = q.i;
       q2.lat = q.i >= 0 ? (x - T.px[q.i]) * T.nx[q.i] + (z - T.pz[q.i]) * T.nz[q.i] : 1e9; return q2; };
-    const R = rng(105200), soft = softScen(ctx.root, ctx.out.matV), st = {};
+    /* (512 m chunks, not softScen's 256: with fresh main Koli's busiest place was 301 draws, over the budget of 300) */
+    const R = rng(105200), soft = API.Chunks ? soft512(ctx.root, ctx.out.matV) : softScen(ctx.root, ctx.out.matV), st = {};
     band(soft, near, gT, slope, lc, bad, R, KOF, st);
     soft.done(); return st;
   };

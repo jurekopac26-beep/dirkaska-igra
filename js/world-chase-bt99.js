@@ -87,8 +87,8 @@
     carritx: [[0.57, 0.57, 0.34], [0.68, 0.63, 0.4]], straw: [[0.58, 0.55, 0.4], [0.63, 0.59, 0.43]], maq: [[0.22, 0.27, 0.16], [0.27, 0.31, 0.2]],
     stone: [[0.55, 0.54, 0.5], [0.66, 0.65, 0.6]], rossa: [[0.48, 0.37, 0.29], [0.52, 0.4, 0.3]],
   };
-  const SCF = { seed: 9931, step: 5.5, n: 2, grp: 3, spread: 3.8, from: 1.5, reach: 48, pw: 1.35, drop: 28, rise: 30, maxSl: 1.15,
-    keep: (d) => d < 30 ? 0.85 : 0.6,
+  const SCF = { seed: 9931, step: 9, n: 1, grp: 3, spread: 3.8, from: 1.5, reach: 48, pw: 1.35, drop: 28, rise: 30, maxSl: 1.15,
+    keep: (d) => d < 30 ? 0.65 : 0.4,   // (step 9 m, not 5.5, one try, not two, sparser: with fresh main the busiest place was 909k vertices, over the 900k budget)
     pick: (R, d, s) => { const r = R(), w = d < 25 ? 1 : 1.35;
       if (s > 0.75) return r < 0.6 ? { c: 'kamni', k: 's', w: 0.8 * w, h: 0.4, col: T3(R, SC.stone[0], SC.stone[1], 0.95) } : { c: 'carritx', k: 't', w: 0.7 * w, h: 0.8, col: T3(R, SC.carritx[0], SC.carritx[1]) };
       if (r < 0.46) return { c: 'carritx', k: 't', w: 0.9 * w, h: 1.0, col: T3(R, SC.carritx[0], SC.carritx[1]) };   // (càrritx: a broad standing tussock)
