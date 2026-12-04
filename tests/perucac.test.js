@@ -2,8 +2,8 @@
 // the traffic and the run from the police). The road: the real line of the road from Perućac by the lake up the side of the Drina's canyon
 // towards Mitrovac on Tara (Serbia), at full scale and about 4.5 km: from ~472 m by the lake to ~834 m, three serpentines, one long climb.
 // Its data as tools/kratke/build.py wrote it and the short roads' world (js/world-kratke.js) reads it: the terrain's rows, the land cover's
-// run-length code (7 classes: the national park's forest the most of it), the far view's grid with the lake. The places by the road wait
-// for the user's confirmation (#1544): no views, boards or marks yet, no houses within 60 m. A whole race (12 AI + the player on autopilot):
+// run-length code (7 classes: the national park's forest the most of it), the far view's grid with the lake. The places by the road as the user
+// confirmed them (#1544, perucac-1): the viewpoints Zelenika (with its board) and above the lake, Rastište's three houses within 60 m. A whole race (12 AI + the player on autopilot):
 // every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the finish and the
 // traffic keeps moving. The medal times of the time trial: the stock rally car on the autopilot. The places on the HUD in English
 // (js/lang.js, Lang.place).
@@ -25,7 +25,7 @@ const sOf = (p) => { const q = T.query(p[0], p[1], -1, {}); return { s: q.s - T.
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, 1-5 km (the rule for a new track); its name as the rules
-// want it; no fall off the edge (the rule: only Killarney); not yet confirmed (pending until the user confirms the places, #1544)
+// want it; no fall off the edge (the rule: only Killarney); the places confirmed (#1544)
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 3 checkpoints, named "Kraj, Država"',
   def.open && !def.test && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 3 && def.name === 'Perućac, Srbija' && def.en.name === 'Perućac, Serbia',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
@@ -50,7 +50,7 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
     cv.length === 3 && order && bends === 3 && own, `${cv.length} bends, ${bends} hairpins: ${turn.map(a => Math.round(a * 57.3)).join(' ')}`);
   const num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
   const nm = T.names.map(q => q.n), signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 3);
-  check('names: the HUD and the commentator know the three serpentines (the other places wait for the user\'s confirmation, #1544), in order, each height the road\'s',
+  check('names: the HUD and the commentator know the three serpentines (the viewpoints have no names on the HUD), in order, each height the road\'s',
     nm.length === 3 && nm.every((x, k) => x.startsWith('Serpentina ' + (k + 1))) && T.names.every((q, k) => q.say && (!k || q.d > T.names[k - 1].d)) && T.names[2].d <= T.raceLen && signs,
     nm.join(' | '));
   let gmax = 0; for (let i = T.startIdx; i < T.finishIdx; i++) gmax = Math.max(gmax, Math.abs(T.grade[i]));
@@ -58,7 +58,7 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
 }
 
 // 3. the data for the road's own world (tools/kratke/build.py): the terrain rows, the land cover cell for cell (the national park's forest
-// the most of it), no places by the road until they are confirmed (#1544), the far view's grid with the lake Perućac
+// the most of it), the places by the road as confirmed (#1544), the far view's grid with the lake Perućac
 {
   const D = def.dem, L = def.lc, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const rows = D.rows.length === D.nz && D.rows.every(([a, k]) => a >= 0 && a + k <= D.nx), cellsNear = D.rows.reduce((s, r) => s + r[1], 0), res = Buffer.from(D.res, 'base64').length === cellsNear;
@@ -67,8 +67,10 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
   check('data: the terrain rows and residuals, the land cover cell for cell (the forest most of it)', rows && res && cells === L.nx * L.nz && maxC <= 6 && cnt[1] > cells / 2,
     `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, trees ${cnt[1]}, shrubs ${cnt[2]}, built ${cnt[3]}, bare ${cnt[4]}, water ${cnt[5]}, fields ${cnt[6]})`);
   const near = (def.bld || []).filter(b => Math.abs(sOf(b).d) < 60).length;
-  check('data: no views, boards or marks and no houses within 60 m of the road until the places are confirmed (#1544)',
-    !(def.views || []).length && !(def.boards || []).length && !(def.marks || []).length && !near, `views ${(def.views || []).length}, boards ${(def.boards || []).length}, marks ${(def.marks || []).length}, houses within 60 m ${near}`);
+  const vs = (def.views || []).map(v => sOf(v)), bs = (def.boards || []).map(b => sOf(b));
+  check('data: the places confirmed (#1544): two viewpoints (Zelenika ~1.1 km in, the one above the lake ~3.8 km), Zelenika\'s board, Rastište\'s three houses within 60 m, no marks',
+    vs.length === 2 && vs.every(v => Math.abs(v.d) < 30) && vs[0].s > 900 && vs[0].s < 1400 && vs[1].s > 3500 && vs[1].s < 4000 && bs.length === 1 && Math.abs(bs[0].s - vs[0].s) < 30
+      && !(def.marks || []).length && near === 3, `views ${vs.map(v => Math.round(v.s) + ' m (' + Math.round(v.d) + ' m off)').join(', ')}, boards ${bs.map(b => Math.round(b.s) + ' m').join(', ')}, marks ${(def.marks || []).length}, houses within 60 m ${near}`);
   const F = def.farDem, nf = F.nx * F.nz;
   check('data: the far view (~24 km round on a 300 m grid, heights 2 bytes a node) with the lake Perućac',
     Buffer.from(F.b64, 'base64').length === 2 * nf && F.cell === 300 && F.nx * F.cell > 23000 && Array.isArray(F.lake) && F.lake.length > 2, `far ${F.nx}x${F.nz} from ${F.lo} m, lake ${(F.lake || []).length} runs`);
