@@ -15,6 +15,9 @@ Skupna vrsta PR za `main` vseh računov (`CLAUDE.md`, Postopek). Naenkrat gre na
 - **#1324** (f25123f): popravek rdečega `main` (fleet in nring proračun). **#1205** Kanaba (c0235be), **#1277** Avti (4cb3a5e): združena ob zeleni GitHub rundi.
 - **#608** Trki preskočen: `tests/longyearbyen.test.js` »every car stands in a slot of its own« rdeč samo na #608 (avta 57 in 56 na -2.2).
 
+## Pripravljeno za `main` (4. 12.)
+- **#1121** nebo in svetloba (Spa, Killar), biketraveler: izbira uporabnika B (pozno popoldne, zahodno sonce), na `main` samostojno, brez #1130; svež `main`, povezani testi in perf v opisu PR.
+
 ## Pravila
 - **Pred združitvijo**: `git fetch origin main && git show origin/main:docs/vrsta.md`; združi samo, če je tvoj PR prvi ali pred njim ni nikogar zelenega.
 - **Nov PR** se vpiše na konec vrste in ostane osnutek; hitri popravki rdečega `main` gredo na začetek.
