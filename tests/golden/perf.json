@@ -273,11 +273,11 @@
   "jsMs": 1.05
  },
  "sakhir": {
-  "calls": 209,
-  "maxCalls": 236,
-  "kverts": 741,
-  "maxKverts": 860,
-  "jsMs": 1.3
+  "calls": 185,
+  "maxCalls": 205,
+  "kverts": 350,
+  "maxKverts": 428,
+  "jsMs": 0.64
  },
  "lusail": {
   "calls": 174,
