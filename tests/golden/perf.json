@@ -175,11 +175,11 @@
   "jsMs": 1.22
  },
  "zandvoort": {
-  "calls": 212,
-  "maxCalls": 253,
-  "kverts": 700,
-  "maxKverts": 885,
-  "jsMs": 1.09
+  "calls": 199,
+  "maxCalls": 232,
+  "kverts": 400,
+  "maxKverts": 509,
+  "jsMs": 0.67
  },
  "furka": {
   "calls": 173,
