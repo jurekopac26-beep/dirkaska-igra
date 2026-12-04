@@ -65,6 +65,7 @@ Proge v vrstnem redu menija (`index.html`). Opis vsake proge (oblika, višine, o
 - [Cusco, Peru](docs/proge/cusco.md)
 - [Mombasa, Kenija](docs/proge/mombasa.md)
 - [Isalo, Madagaskar](docs/proge/isalo.md)
+- [Bvumba, Zimbabve](docs/proge/bvumba.md)
 - [Portobelo, Panama](docs/proge/portobelo.md)
 - [El Jem, Tunizija](docs/proge/eljem.md)
 - [Isuna, Butan](docs/proge/isuna.md)
@@ -574,6 +575,11 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Barve tal Cusca in Isala v deževni in suhi dobi (trava, grmičevje, drevesna odeja, gola tla in peščenjak; `js/world-realizem9.js`, orodje `tools/realizem9/s2barve.py`): Contains modified Copernicus Sentinel data (2023–2025): Sentinel-2 L2A, posnetki 9. 1. 2024 in 4. 7. 2025 (Cusco) ter 12. 1. 2025 in 10. 8. 2025 (Isalo), za zeleno jesen in odsotnost snega še 3. 6. 2023, 28. 4., 7. 6., 17. 7. in 16. 8. 2024 (Cusco) ter 28. 3. 2025 (Isalo) (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)), po razredih rabe tal ESA WorldCover 2021 (zgoraj).
 - Drevesa Isala (višina krošenj, tla pod drevesi): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Zastava Madagaskarja v meniju (`assets/flags/madagascar.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
+- Proga Bvumba (sredinska črta ceste Bvumba, stranske ceste in poti, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek `api.openstreetmap.org`); izpeljani podatki proge (`js/data/bvumba.js`, `tools/bvumba/`) pod isto licenco.
+- Višine in teren Bvumbe (tudi daljna okolica): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Bvumbe: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Drevesa Bvumbe (višina krošenj, tla pod drevesi): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Zastava Zimbabveja v meniju (`assets/flags/zimbabwe.svg`): narisana po uradnem opisu zastave (državni simbol, javna domena).
 - Proga Portobelo (sredinska črta, ceste, stranske ceste in križišča, stavbe, obala, obris obalne trdnjave, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek `api.openstreetmap.org`). Iz njih izpeljani podatki v `js/tracks/portobelo.js`, `js/data/portobelo.js` in model trdnjave `assets/landmarks/portobelo.glb`, `portobelo-far.glb` (narejen v Blenderju, `tools/znamenitost/portobelo.py`) so na voljo pod ODbL 1.0.
 - Višine in teren Portobela (tudi daljna okolica): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Portobela: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
