@@ -15,6 +15,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.1, coast: -0.04, thr: 0.02, liftP: 0.1, pwr: 0.08, out: 1.15, turn: 1.0, w: 1.0, tv: 1.1 },
     stats: { power: 8, grip: 9, weight: 4, drift: 6 },
     price: 78000, pk: 'open', field: ['volk'],
+    paint: 0x2f7fe0,   // (light blue: the user's choice 4. 12. 2026, option 1)
     snd: { kind: 'i6', hz: 1.0, turbo: 0.8, loud: 1.1 },
     expect: { t100: [2.72, 3.07], vmax: [222, 238], latG: [2.28, 2.38], d100: [23.0, 24.8] },   // (measured 2.87 / 230 / 2.33 / 23.9)
     partNames: { spoiler: 'rear wing', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
