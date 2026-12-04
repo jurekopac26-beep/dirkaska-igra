@@ -108,7 +108,62 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
 
-## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
+## Vrsta (vrstni red po #1542, stanje 4. 12. 2026)
+
+Vir: `docs/vrstni-red-zdruzevanja.md` v #1542 (odločitev uporabnika 4. 12. »ok 4«); zaprti in združeni PR so izpuščeni. Prednost: CI → proge → grafika in obcestje → garaža → igra/meni → dokumenti. »Ready for review« samo prva dva; pred združitvijo svež `main`, `test:related`, `stamp --check`.
+
+| # | PR | Kaj | Skupina | Odvisnosti | Stanje |
+|---|---|---|---|---|---|
+| 1 | #1533 | CI: Stran na main v svoji skupini concurrency | CI/orodja | — | pripravljen |
+| 2 | #1379 | CI: nočni zapis izida na tablo #382 | CI/orodja | — | pripravljen |
+| 3 | #1383 | CI: meja telefona na vsakem PR z grafiko (O-2-14) | CI/orodja | — | pripravljen |
+| 4 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (O-2-20) | CI/orodja | — | pripravljen |
+| 5 | #1392 | CI: po dva testa hkrati v brskalniških delih, Fiziki in Vozilih | CI/orodja | — | pripravljen |
+| 6 | #1541 | test:related: nadaljevanje po prekinitvi, razporejanje po jedrih | CI/orodja | — | pripravljen |
+| 7 | #1320 | Zbirka: nove proge 30. 11. (Minas) | proge | — | pripravljen |
+| 8 | #1356 | Zbirka proge-15 A: 7 prog (Encarnación, Lahıc, Piggs Peak, Elektrėnai, | proge | #1320 | pripravljen |
+| 9 | #1369 | Zbirka proge-15 B: 7 prog (Parand, Matebeng, Moldo-Ašuu, Arifjan, Gaub | proge | — | pripravljen |
+| 10 | #1241 | Zbirna: proge 28. 11. (El Castaño, Meteora) | proge | — | pripravljen |
+| 11 | #788 | Proge 3 (partyslo) | proge | — | pripravljen |
+| 12 | #1267 | Zbirna: dodelava prog biketraveler 28. 11. (O-28-41 A) | proge | — | pripravljen |
+| 13 | #1311 | Zbirna dodelave 28. 11. (O-28-57) | proge | — | pripravljen |
+| 14 | #1323 | Zbirka: dodelave prog 30. 11. | proge | — | pripravljen |
+| 15 | #1149 | Anglija in Maroko: Crystal Palace in Dadès ostaneta, London in Marrake | proge | — | pripravljen |
+| 16 | #1122 | Meni: uvod (INTRO) za 11 novih prog na main | proge | — | pripravljen |
+| 17 | #1526 | Pravno: Pikes Peak, ovinek pod vrhom po OSM (P118) | proge | — | pripravljen (ok uporabnika) |
+| 18 | #1505 | Nova proga: Galičica, Severna Makedonija (6,6 km, #1162) | proge | — | pripravljen |
+| 19 | #1503 | Nova proga: Maracas, Trinidad in Tobago (7,1 km) | proge | — | pripravljen |
+| 20 | #1504 | Nova proga: Bvumba, Zimbabve | proge | — | pripravljen (ok uporabnika) |
+| 21 | #1212 | Nova proga: Giza, Egipt (v6) | proge | — | pripravljen |
+| 22 | #1539 | Llogara, Albanija: podaljšanje na 7,5 km (severna stran) | proge | — | pripravljen |
+| 23 | #1081 | Boksi na krožnih progah (Kildare, Sosnová, Nürburg) | proge | — | pripravljen |
+| 24 | #1098 | Harju, Finska: zamrznitev (test: true) | proge | — | pripravljen |
+| 25 | #754 | Preleti 45 prog iz #569 z orodjem #246 | igra/meni | — | pripravljen |
+| 26 | #1131 | Preleti: 6 prog brez preleta | proge | #754 | pripravljen |
+| 27 | #1196 | Dodelava proge: Luanda, Angola | proge | — | pripravljen |
+| 28 | #1197 | Ghoufi: dodelava – zanimivosti, prelet, vklesana bivališča, raziskava | proge | — | pripravljen |
+| 29 | #1199 | Dodelava proge: Isuna, Butan | proge | — | pripravljen |
+| 30 | #1200 | Dodelava proge: Koli, Finska | proge | — | pripravljen |
+| 31 | #1201 | Dodelava: Sepang, Malezija (raziskava, komentator) | proge | — | pripravljen |
+| 32 | #1203 | Dodelava proge: Medeu, Kazahstan | proge | — | pripravljen |
+| 33 | #1208 | Dodelava proge: Tapini, Papua Nova Gvineja | proge | — | pripravljen |
+| 34 | #1236 | Dodelava proge: Mã Pí Lèng, Vietnam | proge | — | pripravljen |
+| 35 | #1237 | Dodelava proge: Vaoala, Samoa | proge | — | pripravljen |
+| 36 | #1240 | Dodelava proge: Kotor, Črna gora | proge | — | pripravljen |
+| 37 | #1245 | Dodelava proge: Ngorongoro, Tanzanija | proge | — | pripravljen |
+| 38 | #1248 | Dodelava proge: Izoard, Francija | proge | — | pripravljen |
+| 39 | #1250 | Dodelava: Killar, Indija (raziskava, številke ovinkov, lasten zvok) | proge | — | pripravljen |
+| 40 | #1252 | Dodelava proge: Furka, Švica | proge | — | pripravljen |
+
+**41–297** (pripravljeni, po vrsti; podrobnosti v #1542): #1253, #1256, #1259, #1260, #1264, #1352, #1353, #1354, #1355, #1371, #1372, #1373, #1381, #1393, #1517, #1125, #1531, #1536, #1529, #1532, #1537, #1540, #1424, #763, #1023, #1133, #1143, #1079, #1171, #1088, #1174, #1190, #1194, #1130, #657, #668, #678, #714, #713, #758, #783, #803, #862, #949, #982, #1008, #1013, #1016, #1030, #1033, #1060, #1061, #1062, #1078, #1080, #1087, #1099, #1100, #1116, #1132, #1181, #1183, #1192, #1214, #1271, #1274, #1314, #1315, #1317, #1318, #1319, #1343, #1344, #1370, #1376, #1390, #1391, #1395, #1396, #1397, #1398, #1399, #1400, #1401, #1322, #1402, #1403, #1404, #1405, #1406, #1407, #1408, #1409, #1410, #1411, #1412, #1413, #1414, #1415, #1416, #1417, #1418, #1419, #1422, #1423, #1427, #1428, #1429, #1431, #1433, #1434, #1435, #1437, #1439, #1443, #1444, #1446, #1448, #1449, #1450, #1451, #1452, #1453, #1454, #1455, #1456, #1457, #1458, #1459, #1461, #1462, #1463, #1464, #1465, #1466, #1467, #1468, #1469, #1470, #1471, #1472, #1473, #1474, #1475, #1476, #1477, #1478, #1479, #1480, #1481, #1483, #1484, #1485, #1486, #1490, #1492, #1493, #1276, #1500, #1506, #1509, #1510, #1511, #1535, #1538, #1508, #1512, #480, #1077, #1514, #1530, #1518, #1519, #1520, #1523, #1524, #1501, #1525, #955, #1084, #1101, #1173, #1278, #1290, #1293, #1302, #1502, #1515, #1516, #1083, #1089, #1170, #1275, #1347, #1350, #1363, #1365, #1366, #1367, #1384, #1386, #1387, #1496, #1497, #1499, #1507, #1527, #605, #663, #666, #672, #673, #679, #685, #688, #954, #1067, #1068, #1082, #1169, #1193, #1273, #1316, #1325, #1330, #1337, #1339, #1342, #1348, #1349, #1368, #1374, #1375, #1377, #1327, #1388, #1394, #1113, #1185, #1331, #1332, #1333, #1334, #1335, #1336, #1340, #1357, #1358, #1359, #1360, #1361, #1362, #1364, #1380, #1498, #1542, #1543.
+
+**Čakajo (na koncu):** čaka odločitev: #840, #1420, #1534, #1513, #1048, #1191; rdeč CI: #1238, #1246, #1254, #1255, #608, #1345, #1346, #1389; spor z main: #1121, #1010, #1052, #1124, #743, #1378; v zbirki (zapri po združitvi zbirke): #1294, #1202, #1235, #1295, #1296, #1297, #1298, #1299; izključen (KANAL): #1161, #1162, #1163, #1160.
+
+**Novi, še brez mesta v #1542:** #1544 (raziskava predlogov prog 4. 12.), #1545 (pravila 4. 12.); vpišeta se na konec.
+**Zaprti ali združeni od #1542:** #1430, #1436, #1438, #1441, #1442, #1489, #1491, #1494, #1495.
+**Rezervacije brez PR:** Grčija, nova proga (partyslo, raziskava od 25. 11.).
+
+## Starejši načrti (16., 12. in 11. 11.)
 
 **Nov vrstni red 16. 11. 2026** (odločitvi uporabnika 16. 11. 2026 ob ~2.47 »uporabi vse 4 predloge« in ob ~2.52 »Sprememba. Proge naj gredo na main cimprej«, prek Mateja; `docs/odlocitve.md`, »Seje«; velja pred načrtom 11. 11. in tabelo spodaj, kjer si nasprotujeta). En PR naenkrat na `main`, »Ready for review« imata samo prva dva v vrsti; vsak račun ima eno sejo Združevanje.
 1. Majhni PR, ki zmanjšajo spore (jure.kopac26 po vrsti): #698 Popravki 15. 11. (združen) → zbirni PR pravil 12.–17. 11. (#664 + #674 + #701 v enem, odločitev uporabnika 17. 11. ob ~3.00: pravila enkrat na dan) → #709; majhni PR drugih računov enako, po vrsti na tabli.
@@ -137,18 +192,5 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 **Manj sklopov** (11. 11., `docs/varcevanje.md`): #480 in 30 avtov v eni zbirni veji; Chapman, Samsung in ikona v enem PR; osnutki prog se zaprejo, ko so v #569; PR vodi do `main` seja Združevanje.
 
 **Poraba do resetov**: jure.kopac26 95 % do ned 15. 11., nato stoji do 10.00, do 3 seje s kodo; biketraveler do 3 seje (do ned 15. 11. 12.00 do 4), cilj 100 %; partyslo do čet ~15.00 1 seja s kodo, reset pet 03.00.
-
-| # | Pull request | Kaj | Račun | Stanje |
-|---|---|---|---|---|
-| 10.3 | #1093 | Nova proga Kudowa-Zdrój, Poljska (`proga/kudowa`; odločitev uporabnika 26. 11. ob 11.03: po #1069 in #1119) | partyslo | osnutek; »Ready for review« ob mestu med prvima dvema; pred združitvijo spoji svež `main`, `test:related`, `stamp --check`. |
-| 10.4 | #1068 | Profil igralca: dosežki, statistika, izvoz, kopije, primerjava avtov, »ZA TO PROGO« | jure.kopac26 | osnutek; testi zeleni 27. 11. (`test:related` 26/26, `menu.test` 322/322, `stamp --check`); »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
-| 10.19 | — Grčija, nova proga (rezervacija) | ena nova proga iz Grčije, 2–3 predlogi na strani Odločitve; veja `proga/<id>`; proga, zato zadnje | partyslo (rezerva croatiadata) | raziskava od 25. 11. |
-| 10.19 | #1085 Zbirka realizem ostanki 25. 11. | #798 kamera skupina 1 (Tianmen, Pikes Peak), #811 dež na pravih progah, #818 sneg pozimi, #809 zmogljivost mest; grafika, pred `main` »ok« na slikah (kartica `realizem-ostanki-2511-ok`) | partyslo (rezerva croatiadata) | 25. 11.: celoten krog v CI teče, rdeče popravlja seja partyslo; osnutek do vrste. |
-| 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
-| 10.21 | #1243 | Dodelava: Tianmen, Kitajska (gozd po WorldCover; `dodelava/tianmen`) | jure.kopac26 | osnutek, testi zeleni; po #1242; pred združitvijo svež `main`, `test:related`. |
-| 10.23 | #1085 | Zbirka: realizem ostanki 25. 11. (#798, #811, #818, #809; `zbirna/realizem-ostanki`) | partyslo | osnutek; partyslo javlja zeleno na svežem `main`; Matej potrdil 28. 11. (O-28-48). |
-| 10.24 | #1030 | Grafika: telefon, gumirana linija kroga v enem obsegu risanja (`grafika/telefon-oglisca`) | partyslo | osnutek; konflikt z `main`, počaka (grafika, ne rešuje Združevanje). |
-| 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
-| 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
