@@ -899,8 +899,8 @@ const Render = (function () {
 
      BREAKING APART (stage B2: render only, from the core's state, the same every time; kitParts)
        loose   a part whose zone has taken 60 % of what knocks it off (c.dz[z] >= 0.6 th) turns once about its hinge, its shell and its
-               lining together (enough to see from the chase camera): a bonnet (hood) pops 18 degrees, a boot lid or a tailgate (trunk,
-               tailgate) opens 30, a cover 20, a hardtop and a deflector 14, a door hangs 28 ajar, a fender stands 12 out, a quarter stays shut (a
+               lining together (enough to see from the chase camera): a bonnet (hood) opens 55 degrees, a boot lid or a tailgate (trunk,
+               tailgate) 70, a cover 55, a hardtop and a deflector 14, a door hangs 28 ajar, a fender stands 12 out, a quarter stays shut (a
                side extra 12), a mirror dangles 45, a bumper's free end drops 16 cm, a wing's 12 cm, an extra at an end of the car tips 10
                off it (one on top tilts as a wing); what lies on it (its lamps, its start number) and the parts mounted on it (their
                entry's on, js/core.js: a number plate, a wiper on a tailgate) turn with it. The hinge:
@@ -7538,7 +7538,7 @@ const Render = (function () {
   /* ---------------- the kit's destruction (stage B2: KIT API v1, PARTS AND RANGES): how a registered vehicle comes apart ----------------
      Render only, from the core's state (c.dz, c.cd, c.lost, c.lightOut, c.winOut, c.wreck.wl / fix), the same each time it is drawn:
      - loose: a part whose zone has taken 60 % of what knocks it off (dz >= 0.6 th) turns once about its hinge (K.part opts.hinge,
-       K.hinge; else one from its range's box: KIT_LOOSE): a bonnet pops 18 degrees open, a boot lid or a tailgate 30, a door hangs 28 ajar,
+       K.hinge; else one from its range's box: KIT_LOOSE): a bonnet stands 55 degrees open, a boot lid or a tailgate 70, a door hangs 28 ajar,
        a fender stands 12 out (a quarter never opens: kitLoosen), a mirror dangles 45, a bumper's free end drops 16 cm, a wing's 12 cm, a deflector tilts 14 up;
        the inner block shows from then on (the gap it opens is not a hole into nothing)
      - lost (c.lost): its live ranges (dented, scraped, loose, frosted) are copied into a geometry of its own (car space: v.loose[name],
@@ -7638,7 +7638,6 @@ const Render = (function () {
     for (let i = R.o[0]; i < R.o[1]; i++) { const px = pa[i * 3], py = pa[i * 3 + 1], pz = pa[i * 3 + 2];
       if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
       cen[0] += px / no; cen[1] += py / no; cen[2] += pz / no; N[0] += na[i * 3]; N[1] += na[i * 3 + 1]; N[2] += na[i * 3 + 2]; }
-    if (!v.xc && (name === 'doorL' || name === 'doorR')) (K.hx0 || (K.hx0 = {}))[name] = x0;   // (a front door's rear edge while shut, for xRearDoor: with no damage field yet (a view drawn afresh in a race under way) nothing else keeps it, and the field made after has the door swung)
     const sd = cen[2] < 0 ? -1 : 1, T = KIT_LOOSE[name] || (Math.abs(cen[2]) > 0.15 * M.wid ? ['side', 12] : Math.abs(cen[0]) > 0.15 * M.len ? ['drop', 10] : ['wing', 0]), kind = T[0];   // (an extra: a side one swings out, one at an end drops, one on top tilts)
     const xin = Math.abs(x0) < Math.abs(x1) ? x0 : x1, zo = sd < 0 ? z0 : z1, zin = sd < 0 ? z1 : z0;   // (its edge by the car's middle; its outer and inner face)
     let A, B;
@@ -8113,21 +8112,9 @@ const Render = (function () {
       K.tailOut[s] = 0; }
     ownRnd(() => beams(v));
   }
-  // the computed rear doors (xRearDoor) shut with the front ones: their panels as built again; a pane fallen out of one stays out, as a
-  // front door's, till the car is built afresh
-  function xRearShut(v, R) {
-    const K = v.kit, P = R && R.P; if (!K.xRD || !P) return;
-    if (R.kmax < 1) return;   // (a part repair, 'Nujno': the quarter around it stays dented, the panel as built would stand out of it; it stays as it is till the car is built afresh)
-    const A = v.body.geometry.attributes, a = A.position.array, dv = K.deadV;
-    for (const sel of K.xRDt || []) if (sel) for (const t of sel) { const o = t * 9;
-      if (a[o] === a[o + 3] && a[o] === a[o + 6] && a[o + 1] === a[o + 4] && a[o + 1] === a[o + 7] && a[o + 2] === a[o + 5] && a[o + 2] === a[o + 8]) continue;   // (glass gone: xBreakPane)
-      for (const [key, pk] of [['position', 'p'], ['normal', 'n'], ['color', 'c']]) { if (!A[key] || !P[pk]) continue; const s = P[pk].subarray(o, o + 9); A[key].array.set(s, o); R.D[pk].set(s, o); A[key].needsUpdate = true; }
-      if (dv) dv.fill(0, t * 3, t * 3 + 3); }
-    K.xRD = null; K.xRDt = null; K.xOpen = false;
-  }
   function repTrim(v, R) {
     for (const o of [v.dec, v.polBar, v.scBar]) if (o && o.userData.dmgHid) { o.visible = true; o.userData.dmgHid = 0; }
-    if (v.kit) { v.kit.ajar = {}; xRearShut(v, R); v.kit.ver++; }
+    if (v.kit) { v.kit.ajar = {}; v.kit.ver++; }
     else if (v.oAjar) for (const n of Object.keys(v.oAjar)) oldShut(v, n);   // (an older model's doors, bonnet and boot shut: oldAjar)
   }
 
