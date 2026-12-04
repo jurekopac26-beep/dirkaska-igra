@@ -87,6 +87,15 @@ check('track: the lap 1.81 km (the rule for the new tracks: 1-5 km; the big citi
     labs.join(', '));
   const said = def.names.flatMap(a => a[3] || []).concat([def.desc, def.en.desc]);
   check('data: the commentator\'s lines and the descriptions with no names of people or buildings', !said.some(l => names.test(l)), `${said.length} lines`);
+  // the town beyond the corridor (D.far, 200 m cells to ±12 km): the world draws only the cells the camera can reach (js/world-london.js,
+  // REACH from the road); the far plane of a farClip world (js/render.js) at most 700 m, the camera within 300 m of the road, so a reach
+  // under that would cut into the view. The cells beyond it, ~80k vertices a frame, were past the far plane all along.
+  const W = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-london.js'), 'utf8'), Rn = fs.readFileSync(path.join(__dirname, '..', 'js', 'render.js'), 'utf8');
+  const reach = +((W.match(/REACH = (\d+) \+ F\.cell \* 0\.71/) || [])[1] || 0), cap = +((Rn.match(/world\.farClip[^\n]*?Math\.min\((\d+), scene\.fog\.far/) || [])[1] || 1e9);
+  const F = D.far, tk = []; for (let i = 0; i < T.N; i += 10) tk.push([T.px[i], T.pz[i]]);
+  let kept = 0, cells = 0; for (let j = 0; j + 1 < F.n; j++) for (let i = 0; i + 1 < F.n; i++) { cells++; const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (tk.some(p => Math.hypot(p[0] - x, p[1] - z) < reach + F.cell * 0.71)) kept++; }
+  check('world: the town beyond the corridor drawn only as far as the camera can see (the far plane of a farClip world, the camera 300 m off the road), the rest left out',
+    W.includes('farClip: true') && reach >= cap + 300 && kept > 50 && kept < 0.1 * cells, `reach ${reach} m + half a cell's diagonal, the far plane at most ${cap} m; ${kept} of ${cells} cells within it`);
 }
 
 // 5. the grid: 12 cars (11 rivals and the player) on the straight behind the line (Parliament Street), on the asphalt, short of Parliament Square
