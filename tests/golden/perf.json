@@ -294,11 +294,11 @@
   "jsMs": 1.15
  },
  "hakone": {
-  "calls": 199,
-  "maxCalls": 220,
-  "kverts": 305,
-  "maxKverts": 345,
-  "jsMs": 3.67
+  "calls": 197,
+  "maxCalls": 217,
+  "kverts": 304,
+  "maxKverts": 351,
+  "jsMs": 2.99
  },
  "killar": {
   "calls": 155,
@@ -406,11 +406,11 @@
   "jsMs": 1.56
  },
  "koli": {
-  "calls": 181,
-  "maxCalls": 290,
-  "kverts": 632,
-  "maxKverts": 748,
-  "jsMs": 0.79
+  "calls": 182,
+  "maxCalls": 292,
+  "kverts": 634,
+  "maxKverts": 751,
+  "jsMs": 1.25
  },
  "kanaba": {
   "calls": 208,
