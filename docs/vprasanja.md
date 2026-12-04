@@ -41,15 +41,8 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Izbire:** (1) vse ok; (2) brez arhiva sej; (3) pakete razdeli; (4) kasneje.
 - **Slike:** ni.
 
-### Odprto 2. 12. · Portobelo, sredinska črta (#1008)
-- **Kaj:** kartica `crte-1008-portobelo` (stran 3, od 23. 11.) še nima odgovora, ki bi ga seja croatiadata lahko prebrala (stran 3 ji ni dosegljiva). PR #1008 je spojen s svežim `main` 2. 12. in čaka samo to izbiro.
-- **Od koga:** croatiadata (O-2-12), prej partyslo.
-- **Priporočilo:** izbira 1 (po priročniku SIECA).
-- **Izbire:** (1) rumena sredinska, pred ostrimi ovinki dvojna polna = PR #1008, kot je; (2) rumena, enojna polna (brez commita 546e83c); (3) bela kot na `main`, PR zapri.
-- **Slike:** kartica `crte-1008-portobelo`; `node tools/shot.mjs portobelo --m 300,1900 --pred origin/main`.
-- **3. 12. (Matejeva odločitev, preveri uradni vir):** pravilnik ATTT (Decreto Ejecutivo 640/2006, čl. 165) potrdi izbiro 1: rumena sredinska, bele robne, dvojna polna rumena = prepovedano prehitevanje; priročnika MOP z merami ni bilo mogoče najti (mere ostanejo po SIECA). Sliki zdaj/potem na strani Odločitve.
-
 ### Zaprto / zastarelo
+- Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
 - Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
 
