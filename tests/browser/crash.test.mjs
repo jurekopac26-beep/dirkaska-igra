@@ -36,7 +36,7 @@ try {
   const base = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.1, damage: 2, weather: 'dry', carId: 'tornado', carV: 3 };
   const run = async (settings, fn, arg) => {
     const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html', Object.assign({}, base, settings), { width: 640, height: 296 }, { seed: 4242 });
-    await startTrack(page, 'jezero');
+    await startTrack(page, 'sosnova');   // (Jezero frozen, O-28-56)
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 400 && g.race.state !== 'racing'; i++) g.sim(0.05, true); g.sim(6, true);
       const R = g.race, P = R.player; for (const c of R.cars) if (c !== P && Math.hypot(c.x - P.x, c.z - P.z) < 25) { c.x -= Math.cos(P.h) * 40; c.z -= Math.sin(P.h) * 40; c.px = c.x; c.pz = c.z; }
       R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); Render.frame(0.016, 1, P, 'chase', {}); });
@@ -472,9 +472,9 @@ try {
   // fleet.test.mjs 4c's, the old way's)
   const po = await run({ xBody: 1, xGlass: 1, xPaint: 1, xParts: 1 }, async () => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), mode = async (md) => { g.resume(); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
-      document.querySelector('[data-track="vrsic"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
+      document.querySelector('[data-track="caracoles"] .tc-mode button[data-v="' + md + '"]').click(); await wait(200); };
     await mode('police');
-    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'vrsic' && g.race.pol); k++) await wait(100);
+    g.onAction('start'); for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === 'caracoles' && g.race.pol); k++) await wait(100);
     g.pause(); const R = g.race, P = R.player;
     for (let i = 0; i < 40 && !R.pol.cars.length; i++) g.sim(0.25, true);
     Render.frame(1 / 60, 1, P, 'chase', { noFx: true });
@@ -509,7 +509,7 @@ try {
   await lp.evaluate(() => { window.__gl = { calls: 0, verts: 0 }; const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');
     const P = Object.getPrototypeOf(gl), wrap = (name, count) => { const f = P[name]; if (!f) return; P[name] = function (...a) { window.__gl.calls++; window.__gl.verts += count(a); return f.apply(this, a); }; };
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]); });
-  await startTrack(lp, 'jezero');
+  await startTrack(lp, 'sosnova');   // (Jezero frozen, O-28-56)
   const load = await lp.evaluate(() => { const g = window.__game; let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     g.onAction('restart'); g.pause(); const P = g.race.player, out = { off: 0, lite: 0, full: 0 };
     const set = (k, v) => document.querySelector(`[data-set="${k}"] button[data-v="${v}"]`).click();

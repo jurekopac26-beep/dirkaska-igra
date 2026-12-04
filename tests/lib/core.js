@@ -44,4 +44,10 @@ function culprit(where) {
   return '';
 }
 
-module.exports = { loadCore, coreSource, pageScripts, ROOT };
+// the frozen tracks (def.test, def.pending): in the game as on main, but the tests leave them out (O-28-56, decision C on #1275)
+function frozenDefs(where) {
+  const defs = new Function('module', 'exports', 'require', coreSource(where) + '\n;return typeof TRACK_DEFS !== "undefined" ? TRACK_DEFS : [];')({ exports: {} }, {}, require);
+  return defs.filter(d => d && (d.test || d.pending));
+}
+const frozenIds = (where) => frozenDefs(where).map(d => d.id);
+module.exports = { loadCore, coreSource, pageScripts, frozenDefs, frozenIds, ROOT };

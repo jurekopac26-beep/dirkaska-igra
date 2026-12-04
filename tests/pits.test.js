@@ -126,8 +126,8 @@ const IN0 = -C.BAY.inL - 10;   // (metres before the box where the S onto the ap
 // own box on the apron parked straight; on the pit road nobody touches anybody and nobody is damaged, the ghosts keep out of each other; everybody to
 // the line, no ghost left
 const ov = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, ch = Math.cos(a.h), sh = Math.sin(a.h), lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch; return Math.abs(lx) < (a.m.len + b.m.len) * 0.5 - 0.3 && Math.abs(lz) < (a.m.wid + b.m.wid) * 0.5 - 0.2; };   // (two cars in each other)
-for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5, 1]]) {
-  const T = new C.Track(C.TRACKS.find(d => d.id === tid)), orig = Math.random; Math.random = seeded(7);
+for (const [tid, laps, sd] of [['kagerod', 6, 7], ['spa', 4, 4], ['bathurst', 5, 1]]) {
+  const T = new C.Track(Object.assign({}, C.TRACKS.find(d => d.id === tid), tid === 'kagerod' ? { laps: 3 } : {})), orig = Math.random; Math.random = seeded(7);   // (Kagerod's tank for 3 laps: a stop needed in 6)
   try {
     // (every car off the line at once, as before the start's reaction, Core LAUNCH: the reactions reshuffle the field and with it who meets
     // whom in the lane; how often two ghosts end up in each other depends on that draw, not on the pit lane: on main Toronto's seed 3 or 7
@@ -179,7 +179,7 @@ for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5,
 // it asked (the damage, the tyres, the fuel, repairN, the dents left for what is still bent), the plan gone after it; a tank filled to half:
 // the burn a metre right after it (not as if it had been filled to the brim)
 {
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'troisrivieres')), orig = Math.random; Math.random = seeded(11);
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'kagerod')), orig = Math.random; Math.random = seeded(11);
   try {
     const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 5, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 4, difficulty: 1, damage: 2, tyres: true, compounds: true, fuel: true });
     const P = r.player, D = (pl) => +C.stopDur(P, r, pl).toFixed(3), J = (pl) => C.stopJobs(P, r, pl);
@@ -195,7 +195,7 @@ for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5,
     let t = 0, k = 0, ns = 0, inLane = false, st = null, hb = false, pm = null;
     while (t < 900 && ns < PLANS.length) {
       Math.random = seeded(7000 + (++k));
-      if (!P.inPit && !inLane && P.lap >= 1 && !T.pitAt(P.q.s) && !P.pitWant && (ns === 0 || P.lap > out[ns - 1].lap)) P.pitWant = true;
+      if (!P.inPit && !inLane && P.lap >= 1 && !T.pitAt(P.q.s) && !P.pitWant && (ns === 0 || P.lap > out[ns - 1].lap + (ns === 1 ? 1 : 0))) P.pitWant = true;   // (a lap more after the first: its burn measured over a whole lap)
       if (P.inPit && !inLane) {   // (into the lane: the plan, the damage and the fuel it is made for)
         inLane = true; const pl = PLANS[ns]; if (pl) P.pitPlan = Object.assign({}, pl);
         P.dmg = 0.6; P.dz = [0.7, 0.1, 0.5, 0.05]; P.lost = ns === 1 ? { hood: 1, trunk: 1 } : {}; if (ns === 0) { pm = P.fuelPm; P.fuel = 0.3; }
@@ -207,7 +207,7 @@ for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5,
       if (st && P.pitState === 'repair') { st.rt += DT; if (st.dur == null) st.dur = +P.pitDur.toFixed(3); }
       if (st && P.pitDone && !st.after) st.after = { dmg: +P.dmg.toFixed(3), dz0: +P.dz[0].toFixed(3), dents: P.dents.length, lost: Object.keys(P.lost).length, rep: P.repairN || 0, fuel: +P.fuel.toFixed(3), fuelF: P.fuelF, ty: P.ty && { k: P.ty.k, c: P.ty.c, wear: P.ty.wear }, plan: P.pitPlan || null };
       if (inLane && !P.inPit) { inLane = false; hb = false; out.push(st); ns++; if (ns === 1) st.d1 = P.dist; }
-      if (ns === 1 && out[0].d1 != null && out[0].pm == null && P.dist - out[0].d1 > 1500) out[0].pm = { before: pm, after: P.fuelPm };
+      if (ns === 1 && out[0].d1 != null && out[0].pm == null && P.dist - out[0].d1 > T.len * 1.04) out[0].pm = { before: pm, after: P.fuelPm };
       P.hitWall = 0; P.hitCar = 0;
     }
     const [a, b, c] = out, f3 = (x) => +x.toFixed(3);

@@ -107,7 +107,7 @@ try {
     await startTrack(page, id);
     const d0 = await page.evaluate(() => window.__game.race.player.dist);   // (where it starts: its slot on the grid, or a flying start's place in the column below the line)
     const { nan, resc, rt } = await drive(20);
-    const r = await page.evaluate(() => { const g = window.__game, P = g.race.player; return { repro: !!(g.repro && g.repro.on), phase: g.phase, fin: !!P.finished, dist: Math.round(P.dist), phys: P.phys, crew: Render.crew ? Render.crew.men.length : 0, id: g.race.track.def.id, pit: !!g.race.track.def.pit }; });
+    const r = await page.evaluate(() => { const g = window.__game, P = g.race.player; return { repro: !!(g.repro && g.repro.on), phase: g.phase, fin: !!P.finished, dist: Math.round(P.dist), phys: P.phys, crew: Render.crew ? Render.crew.men.length : 0, id: g.race.track.def.id, pit: !!g.race.track.def.pit, left: g.race.track.open ? g.race.track.raceLen - P.dist : Infinity }; });
     // (more than 200 m from where it started in 20 s, measured from there: a car that does not move stays there; the player at the back of
     // 22 cars on a grid stands up to ~170 m behind the line; a flying start (an open road, the Nordschleife's 100 cars) puts it 3 s below the
     // line; Tianmen's 45 hairpins give ~430 m)
@@ -139,8 +139,10 @@ try {
     }, s);
     // (the race started again taken to its green light: the sign is shown only while racing (game.js updateNote), and the new race stands
     // in its intro and lights; Ghoufi got there in real time during the waits below, Tapini's time trial (from 23. 11. across its line in the
-    // 20 s) did not: the sign empty, '' top 12 px on GitHub)
-    if (r.fin) { await startTrack(page, id); await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 150 && g.phase !== 'racing'; i++) g.sim(0.1, true); }); }
+    // 20 s) did not: the sign empty, '' top 12 px on GitHub). Also a road whose line is under 150 m ahead: the car rolls on in real time
+    // while the sign is measured (~2 s) and crosses it (Ghoufi 2. 12. on GitHub: 568 and 572 m of its 572.5 m after the 20 s, then
+    // finished in the measuring, '' top 12 px on #1200 and #1252))
+    if (r.fin || r.left < 150) { await startTrack(page, id); await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 150 && g.phase !== 'racing'; i++) g.sim(0.1, true); }); }
     const n1 = await sign(null);
     {
       // (upright: right under the clock's block, 6 px under its bottom as placeNote puts it, or where css puts it higher up, 82 px on this
@@ -207,7 +209,10 @@ try {
   // 6b. the Ouninpohja rally stage to the flying finish: the distance to go under the clock (no altitude), the record under
   //     'ouninpohja2@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
   //     distances, the medal and the longest jump (the Yellow House kept with the record), the co-driver's calls ready
-  if (DVA) {
+  // (6b, 6c and 6d run on Ouninpohja and Vršič, frozen, as if deleted (O-28-56): skipped while they are; the run from the police on a real
+  //  track: fleet.test.mjs 4c, crash.test.mjs, on Caracoles)
+  const zive = await page.evaluate(() => Core.TRACKS.map(d => d.id));
+  if (DVA && zive.includes('ouninpohja')) {
     await startTrack(page, 'ouninpohja');
     const r = await page.evaluate(async () => {
       const g = window.__game;
@@ -228,7 +233,7 @@ try {
 
   // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs,
   //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja2-wet@cs'); then back to dry, the puddles gone
-  if (DVA) {
+  if (DVA && zive.includes('ouninpohja')) {
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
@@ -260,7 +265,7 @@ try {
   //     stars: the helicopter drawn over the player, the radio hears of it (Bober); the radio names the real places (the streets of Kranjska
   //     Gora, Jasna, the hairpins by number, the huts, the pass); placed below the building at the top, the autopilot drives into it: the
   //     mission done, the rap sheet with the checkpoint
-  if (DVA) {
+  if (DVA && zive.includes('vrsic')) {
     const r = await page.evaluate(async (SEME) => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
@@ -453,7 +458,7 @@ try {
   //    choice in Nastavitve brings them back for good
   if (ENA) {
     const { ctx: c2, page: p2, errors: e2 } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { adaptive: true });
-    await startTrack(p2, 'gozd');
+    await startTrack(p2, 'rbring');   // (Bakreni gozd frozen, O-28-56)
     const r = await p2.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); let t = 0;
       while (t < 300 && !g.adapt.pending) { await wait(1000); t++; }

@@ -97,19 +97,19 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
     `${W.length} parts (by kind ${kc.join('/')}), the zebra ${zc.map(([s, d]) => `${Math.round(s - T.finishS)} m past the line, ${d.toFixed(1)} m across`).join('')}`);
 }
 
-// 4. the traffic keeps left (Ella) and right (Vršič): every vehicle on its own half, both ways; the trunk road's own mix: cars, vans, many
+// 4. the traffic keeps left (Ella) and right (Furka): every vehicle on its own half, both ways; the trunk road's own mix: cars, vans, many
 // buses and motorbikes, lorries, a few cyclists at the left edge
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
-  const V = new C.Track(C.TRACKS.find(x => x.id === 'vrsic')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
+  const V = new C.Track(C.TRACKS.find(x => x.id === 'furka')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
   Math.random = orig;
   const own = tf.veh.filter(left), kinds = [0, 1, 2, 3, 4].map(k => tf.veh.filter(v => v.kind === k).length), cyc = tf.veh.filter(v => v.kind === 4);
   check('traffic: keeps left (uphill on the left half, downhill on the right as the race sees it), cyclists at the left edge; cars, vans, buses, motorbikes and lorries',
     tf.sd === -1 && own.length === tf.veh.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && cyc.every(v => v.d * v.dir < -(T.w - 1)) &&
     kinds[0] > 0 && kinds[3] > 0 && tf.veh.some(v => v.p === 5) && tf.veh.length > 8,
     `${tf.veh.length} vehicles (${tf.veh.filter(v => v.dir > 0).length} up, ${tf.veh.filter(v => v.dir < 0).length} down), on the left ${own.length}; cars ${kinds[0]}, vans ${kinds[1]}, buses ${kinds[2]}, motorbikes ${kinds[3]}, cyclists ${kinds[4]}, lorries ${tf.veh.filter(v => v.p === 5).length}`);
-  check('traffic: Vršič keeps right as before', dv.tf.sd === 1 && dv.tf.veh.every(v => v.d * v.dir > 0.5), `${dv.tf.veh.length} vehicles`);
+  check('traffic: Furka keeps right as before', dv.tf.sd === 1 && dv.tf.veh.every(v => v.d * v.dir > 0.5), `${dv.tf.veh.length} vehicles`);
 }
 
 // 5. the ways to drive it (and an online race: always the race); the run from the police starts on the left half

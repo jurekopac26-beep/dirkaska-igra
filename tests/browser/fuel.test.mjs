@@ -1,5 +1,5 @@
 // Fuel, the race's length and the endurance race in the game: the settings on the track menu (Dolžina dirke: kratka / običajna / dolga /
-// vzdržljivostna; Gorivo) on the title's line; a race at Toskana with fuel: the gauge on the HUD (full, a tick at what it takes to the
+// vzdržljivostna; Gorivo) on the title's line; a race at Zandvoort with fuel: the gauge on the HUD (full, a tick at what it takes to the
 // line), a long race: no tick at first (a stop needed), the warning on the lap it would not last another, the player driven into the pits
 // (on autopilot): filled up (POLNO), the gauge full again. The endurance race (three times the laps): the afternoon turns to evening and to
 // night with the leader's progress (VEČER, PADA NOČ, the floodlights on), the race to the line; the track's best race time kept only for
@@ -12,7 +12,7 @@ const T = checker('fuel');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'toskana', fuel: 0, length: 'normal', weather: 'dry', tod: 'day' }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', fuel: 0, length: 'normal', weather: 'dry', tod: 'day' }, { width: 390, height: 844 });
   const click = (set, v) => page.evaluate(([set, v]) => document.querySelector(`[data-set="${set}"] button[data-v="${v}"]`).click(), [set, v]);
   const sub = () => page.evaluate(() => { window.__game.onAction('to-title'); return document.getElementById('title-sub').textContent; });
   // (every text set, from the records: a stretch simulated in one go gives a single callback, by then a later message may have replaced it)
@@ -35,19 +35,19 @@ try {
 
   // 2. a race of the usual length with fuel: the gauge full, the tick at what it takes to the line
   await click('length', 'normal');
-  await startTrack(page, 'toskana');
-  await page.evaluate(() => { const g = window.__game; g.pause(); __simA(12); g.hud(); });
+  await startTrack(page, 'zandvoort');
+  await page.evaluate(() => { const g = window.__game; g.pause(); __simA(30); g.hud(); });   // (a real circuit: the start lights first, then the gauge moves)
   const f1 = await page.evaluate(() => { const E = document.getElementById('h-fuel'), b = E.querySelector('b'), P = window.__game.race.player;
     return { shown: getComputedStyle(E).display !== 'none', text: E.textContent, tick: b ? parseFloat(b.style.left) : null, fuel: P.fuel, laps: window.__game.race.laps, tank: P.tankKg, strat: !!window.__game.race.strat }; });
   T.check('a race with fuel: the gauge on the HUD (GORIVO 9x %), a tick at what it takes to the line (about three quarters of the tank); no strategies in a race of the usual length', f1.shown && /^GORIVO 9\d%$/.test(f1.text) && f1.tick > 55 && f1.tick < 90 && f1.laps === 3 && f1.tank > 0 && !f1.strat, JSON.stringify(f1));
 
   // 3. a long race: no tick at first (it will not reach the line on one tank); the warning; in the pits (on autopilot): filled up
   await page.evaluate(() => window.__game.onAction('to-title')); await click('length', 'long');
-  await startTrack(page, 'toskana');
+  await startTrack(page, 'zandvoort');
   await page.evaluate(() => { const g = window.__game; g.pause(); __simA(12); g.hud(); });
   const f2 = await page.evaluate(() => ({ laps: window.__game.race.laps, tick: !!document.querySelector('#h-fuel b') }));
   const w = await page.evaluate(async () => { const g = window.__game, P = g.race.player; g.pause();
-    for (let k = 0; k < 60 && !window.__msgs.some(m => /Malo goriva/.test(m)); k++) { __simA(4); g.hud(); await null; }   // (await: the message log's observer is told)
+    for (let k = 0; k < 150 && !window.__msgs.some(m => /Malo goriva/.test(m)); k++) { __simA(4); g.hud(); await null; }   // (await: the message log's observer is told)
     return { fuel: P.fuel, lap: P.lap, warned: window.__msgs.some(m => /Malo goriva/.test(m)) }; });
   const pit = await page.evaluate(async () => { const g = window.__game, P = g.race.player; let done = false, low = 1;
     // (most of the field comes in on the same lap: a car knocked across the crowded lane is pushed straight by the marshals, the player's too)
@@ -61,9 +61,9 @@ try {
 
   // 4. the endurance race: from the afternoon into the night with the leader's progress; to the line
   await click('fuel', '0'); await click('length', 'endurance');
-  const rec0 = await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('tdgp-records') || '{}'); return (r.tracks || {})['toskana@cs'] || null; });
+  const rec0 = await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('tdgp-records') || '{}'); return (r.tracks || {})['zandvoort@cs'] || null; });
   await page.evaluate(() => { window.__msgs.length = 0; });
-  await startTrack(page, 'toskana');
+  await startTrack(page, 'zandvoort');
   const st0 = await page.evaluate(() => { const r = window.__game.race; return { strat: !!r.strat, plans: r.cars.filter(c => !c.isPlayer).map(c => c.st && c.st.p ? c.st.p.seq + '@' + c.st.p.at.join(',') : null), told: window.__msgs.filter(m => /^Dolga dirka: /.test(m)) }; });
   const e = await page.evaluate(async () => { const g = window.__game, out = []; window.__msgs.length = 0; g.pause();
     for (let k = 0; k < 400; k++) { __simA(10); if (g.phase === 'done') break;   // (the results up: no resume, it would close them)
@@ -82,7 +82,7 @@ try {
   T.check('a strategy race (endurance): every rival with a plan of 1 or 2 stops, told at the start (Dolga dirka: …); on the results every car\'s stops and sets (e.g. 2 · M → H → S, chips in the compounds\' colours) under Postanki · gume, the key below',
     st0.strat && st0.plans.every(p => /^[SMH]{2,3}@\d+(,\d+)?$/.test(p)) && st0.told.length === 1 && lt.head === 'Postanki · gume' && lt.cells.length === st0.plans.length + 1 && lt.cells.every((t, i) => okCell(t, lt.chips[i])) && lt.cells.some(t => /^[12] · /.test(t)) && lt.key === 'Gume: S mehke, M srednje, H trde, W dežne.',
     JSON.stringify({ st0, cells: lt.cells, head: lt.head, key: lt.key }));
-  const rec1 = await page.evaluate(() => (JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {})['toskana@cs'] || null);
+  const rec1 = await page.evaluate(() => (JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {})['zandvoort@cs'] || null);
   T.check('to the line: the lap record counts, the best race time and place only for a race of the usual length', rec1 && rec1.bestLap > 0 && (rec0 ? rec1.bestRace === rec0.bestRace : !rec1.bestRace) && (rec0 ? rec1.bestPos === rec0.bestPos : !rec1.bestPos), JSON.stringify({ rec0, rec1 }));
 
   // 5. the title after it: the usual light again (the chosen time of day)
@@ -93,7 +93,7 @@ try {
   // 6. the JEŽEK E (electric, js/cars/jezek.js) in a race with fuel: BATERIJA on the HUD, its battery 0 kg; in the pits it is charged
   await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'jezek'); window.__msgs.length = 0; });
   await click('fuel', '1'); await click('length', 'normal');
-  await startTrack(page, 'toskana');
+  await startTrack(page, 'zandvoort');
   await page.evaluate(() => { const g = window.__game; g.pause(); __simA(12); g.hud(); });
   const e1 = await page.evaluate(() => { const P = window.__game.race.player; return { car: P.m.id, text: document.getElementById('h-fuel').textContent, fuel: +P.fuel.toFixed(3), tank: P.tankKg, kg: P.fuelKg }; });
   const e2 = await page.evaluate(async () => { const g = window.__game, P = g.race.player; let done = false, low = 1; g.pause();

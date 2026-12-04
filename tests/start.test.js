@@ -77,7 +77,7 @@ function aiRace(seed, sec) {
   const orig = Math.random;
   try {
     Math.random = seeded(7);
-    const r = new C.Race(track('jezero'), { numAI: 12, playerGrid: 12, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed, difficulty: 1 });
+    const r = new C.Race(track('sosnova'), { numAI: 12, playerGrid: 12, laps: 2, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed, difficulty: 1 });
     r.start();
     const AI = r.cars.filter(c => !c.isPlayer), re = AI.map(c => c.lch.re), moved = new Map();
     for (let k = 0; k < sec / DT; k++) {
@@ -103,13 +103,13 @@ function aiRace(seed, sec) {
 // time trial, a flying lap (qualifying, a challenge's lap), the run from the police, the title demo and when the game turns it off
 {
   const has = (r) => r.cars.some(c => c.lch) || !!r.lch;
-  const race = new C.Race(track('jezero'), { numAI: 3, playerGrid: 4, laps: 2, phys: 'cs', seed: 3 });
-  const online = new C.Race(track('jezero'), { numAI: 0, playerGrid: 1, laps: 2, phys: 'cs', seed: 3, remote: { id: 'h', model: C.MODELS[1], grid: 2, name: 'Prijatelj' } });
+  const race = new C.Race(track('sosnova'), { numAI: 3, playerGrid: 4, laps: 2, phys: 'cs', seed: 3 });
+  const online = new C.Race(track('sosnova'), { numAI: 0, playerGrid: 1, laps: 2, phys: 'cs', seed: 3, remote: { id: 'h', model: C.MODELS[1], grid: 2, name: 'Prijatelj' } });
   const tt = new C.Race(track('pikes'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3 });
-  const quali = new C.Race(track('jezero'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, qualiBack: 120 });
-  const demo = new C.Race(track('jezero'), { numAI: 5, noPlayer: true, laps: 9, phys: 'cs', seed: 3 });
-  const off = new C.Race(track('jezero'), { numAI: 3, playerGrid: 4, laps: 2, phys: 'cs', seed: 3, launch: false });
-  const vrsic = C.TRACKS.find(d => d.id === 'vrsic'), pol = vrsic ? new C.Race(track('vrsic'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, police: true }) : null;
+  const quali = new C.Race(track('sosnova'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, qualiBack: 120 });
+  const demo = new C.Race(track('sosnova'), { numAI: 5, noPlayer: true, laps: 9, phys: 'cs', seed: 3 });
+  const off = new C.Race(track('sosnova'), { numAI: 3, playerGrid: 4, laps: 2, phys: 'cs', seed: 3, launch: false });
+  const vrsic = C.TRACKS.find(d => d.id === 'furka'), pol = vrsic ? new C.Race(track('furka'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, police: true }) : null;
   check('on in a race from the grid (every car), online (the player\'s car only: the friend\'s sets off on its own phone)', has(race) && race.cars.every(c => c.lch) && has(online) && online.player.lch && !online.remotes[0].lch, '');
   check('off in a time trial, on a flying lap, in the title demo, in the run from the police and when turned off (no car with it)', !has(tt) && !has(quali) && !has(demo) && !has(off) && !(pol && has(pol)), '');
 }
@@ -122,7 +122,7 @@ function aiRace(seed, sec) {
 // (it has not got away); the race on autopilot to the finish, every car there
 {
   const orig = Math.random; Math.random = seeded(3);
-  const T = track('bigsur'), r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3 });
+  const T = track('caracoles'), r = new C.Race(T, { numAI: 12, playerGrid: 7, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3 });
   r.start();
   const along = r.cars.map(c => { const i = c.q.i >= 0 ? c.q.i : T.idx(c.q.s); return (c.vx * Math.cos(T.hd[i]) + c.vz * Math.sin(T.hd[i])) / c.speed; });
   const rev = r.cars.map(c => c.speed / c.m.rw * c.m.gears[c.gear - 1] * c.m.final * 9.5493 / c.m.redline);
@@ -138,18 +138,18 @@ function aiRace(seed, sec) {
   }
   const A = line[line.length - 2], gA = A.dist - r.player.dist;
   check('flying start: the player\'s car over the start line as the countdown ends (~3 s), no one passing until then, no two cars close, the car right ahead still right ahead (under 20 m, as fast)', !r.flyOn && t > 2.9 && t < 3.6 && r.player.dist >= 0 && kept && near > 8 && gA > 6 && gA < 20 && Math.abs(A.speed - r.player.speed) < 2, `over the line at ${t.toFixed(2)} s, the nearest two ${near.toFixed(1)} m apart, the car ahead ${gA.toFixed(1)} m ahead at ${Math.round(A.speed * 3.6)} km/h (the player ${Math.round(r.player.speed * 3.6)})`);
-  while (t < 300 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); r.step(DT); t += DT; if (r.player.stuckT > 3 || r.player.wrongT > 3) r.rescue(r.player); }
+  while (t < 420 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); r.step(DT); t += DT; if (r.player.stuckT > 3 || r.player.wrongT > 3) r.rescue(r.player); }
   Math.random = orig;
   const fin = r.cars.filter(c => c.finished).sort((a, b) => a.finishTime - b.finishTime), still = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], phys: 'cs', seed: 11 });
   check('flying start: the race on autopilot, all 13 cars at the finish; without opts.flying the standing start with its reaction', fin.length === 13 && !!still.lch && still.cars.every(c => c.speed === 0),
     `winner ${fin[0] ? fin[0].finishTime.toFixed(1) : '-'} s`);
 }
 
-// the flying start with long vehicles on twisty roads (Iroha's downhill hairpins, Tianmen's, Rastro's): the car right ahead of the player
+// the flying start with long vehicles on twisty roads (Bâlea's hairpins, Tianmen's, Rastro's): the car right ahead of the player
 // placed by both vehicles' lengths, so up to the line no contact and a car's gap at least between their bumpers, the player over it in time
 {
   const orig = Math.random, out = []; let ok = true;
-  for (const mid of ['titan', 'kamen', 'predsednik']) for (const id of ['iroha', 'tianmen', 'rastro']) {
+  for (const mid of ['titan', 'kamen', 'predsednik']) for (const id of ['balea', 'tianmen', 'rastro']) {
     Math.random = seeded(3);
     const T = track(id), M = C.MODELS.find(m => m.id === mid), r = new C.Race(T, { numAI: 12, playerGrid: 99, laps: 1, playerModel: M, assist: 2, phys: 'cs', seed: 11, difficulty: 1, flying: 3, damage: 2 });
     r.start();

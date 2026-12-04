@@ -63,9 +63,9 @@ const ghost = (r, secs, each) => {
 }
 {
   const r = new C.Race(track(ID), { numAI: 0, playerGrid: 1, laps: 2, phys: 'cs', seed: 3, playerModel: C.MODELS[4], traffic: true });
-  const o = new C.Race(track('vrsic'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, playerModel: C.MODELS[4], traffic: true, endless: true });
+  const o = new C.Race(track('caracoles'), { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', seed: 3, playerModel: C.MODELS[4], traffic: true, endless: true });
   const np = new C.Race(track(ID), { numAI: 3, noPlayer: true, laps: 2, phys: 'cs', seed: 3, endless: true });
-  check('without opts.endless, Bathurst: no traffic; an open road (Vršič) with opts.endless: its own traffic, no endless drive; no player (the menu\'s demo): none', !r.tf && !r.en && !!o.tf && !o.tf.loop && !o.en && !np.en && !np.tf);
+  check('without opts.endless, Bathurst: no traffic; an open road (Los Caracoles; Vršič is frozen, O-28-56) with opts.endless: its own traffic, no endless drive; no player (the menu\'s demo): none', !r.tf && !r.en && !!o.tf && !o.tf.loop && !o.en && !np.en && !np.tf);
 }
 
 // 2. a long drive (the contacts off, the clock kept up): new vehicles only out of sight (300 m along the road, 260 m in a straight line),
@@ -216,12 +216,12 @@ const ghost = (r, secs, each) => {
   const o = F.opts(ctx(ID));
   check('its options: alone, endless, laps without end, the flying start, no fuel, no flags, no rivals; not online, in the career or on another track',
     !!o && o.numAI === 0 && o.endless === true && o.laps === 999 && o.flying === 3 && o.fuel === false && o.flags === false && o.traffic === false && o.police === false &&
-    !F.opts(ctx(ID, { on: true })) && !F.opts(ctx(ID, { cr: 0 })) && !F.opts(ctx(ID, { md: 'race' })) && !F.opts(ctx('spa')) && !F.opts(ctx('vrsic')));
+    !F.opts(ctx(ID, { on: true })) && !F.opts(ctx(ID, { cr: 0 })) && !F.opts(ctx(ID, { md: 'race' })) && !F.opts(ctx('spa')) && !F.opts(ctx('caracoles')));
   const B = F.boardOf({ enBoard: [null, 'x', { s: -5 }, { s: 0 }].concat(Array.from({ length: 12 }, (_, k) => ({ s: 1000 + 37 * ((k * 5) % 12), km: 3.2, t: 95, lap: 1, car: 'm' + k, d: 100 + k }))) });
   check(`the top ${F.BOARD}: the best first, nothing else kept`, B.length === F.BOARD && B.every((e, k) => k === 0 || B[k - 1].s >= e.s) && B[0].s === 1000 + 37 * 11 && B.every(e => e.s > 0 && e.lap === 1 && e.km === 3.2), B.map(e => e.s).join(' '));
   const Q = C.quickArgs;
-  check('quick entry: nacin=neskoncno / endless on Bathurst; not on an open road (Vršič) or another circuit (Spa)',
-    Q('?proga=bathurst&nacin=neskoncno').mode === 'endless' && Q('?proga=bathurst&nacin=endless').mode === 'endless' && Q('?proga=vrsic&nacin=neskoncno').mode === null && Q('?proga=spa&nacin=neskoncno').mode === null);
+  check('quick entry: nacin=neskoncno / endless on Bathurst; not on an open road (Los Caracoles) or another circuit (Spa)',
+    Q('?proga=bathurst&nacin=neskoncno').mode === 'endless' && Q('?proga=bathurst&nacin=endless').mode === 'endless' && Q('?proga=caracoles&nacin=neskoncno').mode === null && Q('?proga=spa&nacin=neskoncno').mode === null);
 }
 
 // 8. a run repeatable bit for bit

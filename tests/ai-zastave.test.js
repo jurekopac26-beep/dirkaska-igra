@@ -96,7 +96,7 @@ function stopRun(pit) {
 // --- J1: 40 rivals (more than 21: the flying start on a circuit too, js/game.js), the column's first car starts past the line of sector 1
 {
   Math.random = seeded(3);
-  const T = track('marrakesh'), r = new C.Race(T, { numAI: 40, playerGrid: 41, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 9, difficulty: 1, flying: 3, damage: 0 });
+  const T = track('silkeborg'), r = new C.Race(T, { numAI: 40, playerGrid: 41, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 9, difficulty: 1, flying: 3, damage: 0 });
   r.start(); const P = r.player, past = r.cars.filter(c => c.dist >= T.sectors[1]);
   let t = 0, k = 0;
   while (t < 400 && r.cars.some(c => !c.finished)) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); if (P.stuckT > 3) r.rescue(P); r.step(DT); t += DT; }
