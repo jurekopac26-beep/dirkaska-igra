@@ -3892,11 +3892,11 @@
  "gaub/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 210.67,
+  "winner": 202.31,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3cf87f8549f8718a5b499819"
+  "digest": "18ad0fbae42b04d0230d6f83"
  }
 }
