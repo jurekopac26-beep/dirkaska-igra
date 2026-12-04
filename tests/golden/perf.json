@@ -308,11 +308,11 @@
   "jsMs": 1.56
  },
  "luanda": {
-  "calls": 140,
-  "maxCalls": 167,
-  "kverts": 328,
-  "maxKverts": 449,
-  "jsMs": 0.81
+  "calls": 142,
+  "maxCalls": 171,
+  "kverts": 276,
+  "maxKverts": 383,
+  "jsMs": 0.45
  },
  "ujarras": {
   "calls": 156,
