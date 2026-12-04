@@ -9443,7 +9443,21 @@ const Core = (function () {
      the menus, the career or the fields. Its model goes to PROMET; Traffic takes them for the cars on a track of that set, a hit one gets
      a full Car of its model (its damage, its parts off, a wheel torn off: Traffic._dent).
      --------------------------------------------------------------------- */
-  const PROMET_SETS = { ja: ['Argentina', 'Bolivia', 'Brazil', 'Chile', 'Colombia', 'Ecuador', 'Paraguay', 'Peru', 'Uruguay', 'Venezuela'] };
+  const PROMET_SETS = {   // one line per region (docs/promet-regije.md): its countries as in the tracks' English names ("Place, Country")
+    ja: ['Argentina', 'Bolivia', 'Brazil', 'Chile', 'Colombia', 'Ecuador', 'Paraguay', 'Peru', 'Uruguay', 'Venezuela'],
+    sam: ['USA', 'Canada'],
+    kar: ['Mexico', 'Panama', 'Costa Rica', 'El Salvador', 'Jamaica', 'Saint Lucia'],
+    zev: ['England', 'Wales', 'Scotland', 'Ireland', 'France', 'Belgium', 'Netherlands', 'Germany', 'Austria', 'Switzerland', 'Monaco', 'Andorra'],
+    jev: ['Italy', 'Spain', 'Portugal', 'Slovenia'],
+    sev: ['Denmark', 'Finland', 'Sweden', 'Norway'],
+    vev: ['Czechia', 'Slovakia', 'Poland', 'Romania', 'Montenegro', 'Bosnia and Herzegovina', 'Albania'],
+    kav: ['Latvia', 'Russia', 'Georgia', 'Armenia', 'Kazakhstan', 'Uzbekistan'],
+    bv: ['United Arab Emirates', 'Qatar', 'Bahrain', 'Turkey', 'Morocco', 'Algeria', 'Tunisia'],
+    afr: ['Kenya', 'Uganda', 'Tanzania', 'South Africa', 'Angola', 'Madagascar', 'Mauritius', 'Cape Verde'],
+    vaz: ['Japan', 'South Korea', 'China'],
+    jaz: ['India', 'Sri Lanka', 'Bhutan', 'Vietnam', 'Thailand', 'Malaysia', 'Indonesia', 'Philippines'],
+    oce: ['Australia', 'Papua New Guinea', 'Fiji', 'Samoa', 'Palau'],
+  };
   const PROMET = [], PROMET_SKIPPED = [];
   const pmDark = (c) => { const r = (c >> 16 & 255) / 255, g = (c >> 8 & 255) / 255, b = (c & 255) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.22 || Math.max(r, g, b) < 0.3; };
   function prometBad(d) {
@@ -9454,8 +9468,11 @@ const Core = (function () {
     const e = Object.assign({}, d); delete e.traffic; delete e.colors;
     return defBad(e) || (MODELS.some(m => m.id === d.id) || PROMET.some(m => m.id === d.id) ? 'id ' + d.id + ' taken' : BODY_KEYS.indexOf(d.id) >= 0 ? 'id ' + d.id + ' is a body name' : '');
   }
+  // (again after a region's scripts came in, the game's prometLoad: only the defs pushed since the last time; the node tests have them all at once)
+  let pmDefsN = 0;
   function registerPromet() {
-    for (const d of (typeof PROMET_DEFS !== 'undefined' ? PROMET_DEFS : [])) {
+    const DS = typeof PROMET_DEFS !== 'undefined' ? PROMET_DEFS : [], add = DS.slice(pmDefsN); pmDefsN = DS.length;
+    for (const d of add) {
       const why = prometBad(d);
       if (why) { PROMET_SKIPPED.push({ id: d && d.id, why }); if (typeof console !== 'undefined') console.warn('traffic vehicle ' + (d && d.id) + ' skipped: ' + why); continue; }
       const M = modelOf(d, true); M.traffic = d.traffic; M.colors = d.colors.slice(); M.field = null; PROMET.push(M);
@@ -9463,7 +9480,10 @@ const Core = (function () {
   }
   registerPromet();
   // the traffic-only models of a track's traffic (its country, the last part of its name: a set's), none elsewhere
-  const prometOf = (T) => { const n = String((T.def.en && T.def.en.name) || T.def.name || ''), k = n.lastIndexOf(','), cn = k >= 0 ? n.slice(k + 1).trim() : ''; return PROMET.filter(M => PROMET_SETS[M.traffic].indexOf(cn) >= 0); };
+  const pmCountry = (def) => { const n = String((def.en && def.en.name) || def.name || ''), k = n.lastIndexOf(','); return k >= 0 ? n.slice(k + 1).trim() : ''; };
+  const prometOf = (T) => { const cn = pmCountry(T.def); return PROMET.filter(M => PROMET_SETS[M.traffic].indexOf(cn) >= 0); };
+  // the regions (PROMET_SETS' keys) of a track's country: whose vehicles the page loads before a race there (game.js prometLoad, docs/promet-regije.md)
+  const prometKeys = (def) => { const cn = def ? pmCountry(def) : ''; return cn ? Object.keys(PROMET_SETS).filter(k => PROMET_SETS[k].indexOf(cn) >= 0) : []; };
 
   // the drag race's straights (js/zabava/drag.js, docs/drag-dirka.md): per real track, where the start line is (s, m along the lap) and
   // how far each lane is from the centre line (lane, m: the player's car on the right, the rival's on the left); the lanes run along the
@@ -9497,7 +9517,7 @@ const Core = (function () {
     return q;
   }
 
-  return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, ASSISTS, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };

@@ -13,7 +13,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const lum = (c) => (0.2126 * (c >> 16 & 255) + 0.7152 * (c >> 8 & 255) + 0.0722 * (c & 255)) / 255;
 
 check('registered apart: Core.PROMET, none skipped, none among the cars (garage, menu, career, rivals)',
-  C.PROMET.length >= 1 && C.PROMET_SKIPPED.length === 0 && C.PROMET.every(M => !C.MODELS.some(x => x.id === M.id) && M.traffic === 'ja' && !M.field),
+  C.PROMET.length >= 1 && C.PROMET_SKIPPED.length === 0 && C.PROMET.every(M => !C.MODELS.some(x => x.id === M.id) && !!C.PROMET_SETS[M.traffic] && !M.field),
   C.PROMET.map(M => M.id).join(', ') + (C.PROMET_SKIPPED.length ? '; skipped ' + JSON.stringify(C.PROMET_SKIPPED) : ''));
 check('their paint: no black, no very dark', C.PROMET.every(M => M.colors.length && M.colors.every(c => lum(c) >= 0.22)));
 
@@ -24,8 +24,10 @@ const pmOf = (r) => r.tf ? r.tf.veh.filter(v => v.pm) : [];
 const sa = ['caracoles', 'cusco', 'rastro', 'riohondo'].filter(id => C.TRACKS.some(d => d.id === id));
 const got = sa.map(id => { const r = race(id); return [id, r.tf ? r.tf.veh.filter(v => v.kind === 0).length : -1, pmOf(r).length]; }).filter(g => g[1] >= 0);   // (a road without traffic left out)
 check('on the South American open roads: the traffic\'s cars are theirs', got.length >= 2 && got.every(g => g[1] > 0 && g[2] === g[1]), got.map(g => g.join(' ')).join('; '));
-const vr = race('vrsic');
-check('elsewhere never (Vršič)', vr.tf && pmOf(vr).length === 0);
+// elsewhere: Vršič's road with a country in no region of PROMET_SETS (a made-up one: every real country gets a region in time, #1406)
+const vd = C.TRACKS.find(d => d.id === 'vrsic'), nowhere = Object.assign({}, vd, { name: 'Vršič, Nikjer', en: Object.assign({}, vd.en, { name: 'Vrsic, Nowhere' }) });
+Math.random = seeded(3); const vr = new C.Race(new C.Track(nowhere), opts()); vr.start();
+check('elsewhere never (a country in no region)', C.prometKeys(nowhere).length === 0 && vr.tf && pmOf(vr).length === 0);
 
 const a = race('cusco'), b = race('cusco');
 check('the same seed, the same vehicles and colours', JSON.stringify(pmOf(a).map(v => [v.id, v.pm.id, v.pc])) === JSON.stringify(pmOf(b).map(v => [v.id, v.pm.id, v.pc])));
