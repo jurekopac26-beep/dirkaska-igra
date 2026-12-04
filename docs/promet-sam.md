@@ -22,7 +22,7 @@ Države (`PROMET_SETS.sam`): USA, Canada.
   (Kanada: kompaktni SUV več kot 553 tisoč, veliki poltovornjaki 314 tisoč; rast majhnih kombijev in srednjih poltovornjakov).
 - [Statistics Canada, prodaja novih vozil, dec. 2025](https://www.statcan.gc.ca/o1/en/app/9018-new-motor-vehicle-sales-december-2025)
   (»trucks« 88,0 % prodaje 2025: SUV, poltovornjaki, enoprostorci, kombiji; osebnih avtov 234 tisoč).
-- Barve (ZDA, novi avti 2025, raziskava spletnega prodajnega portala Edmunds): bela 26 %, siva 19 %, srebrna 14 %, modra 9 %, nato
+- Barve (ZDA, novi avti 2025, javna raziskava prodaje novih avtov): bela 26 %, siva 19 %, srebrna 14 %, modra 9 %, nato
   rdeča; črna je izločena po pravilu (brez črnih in zelo temnih). Barva v igri je izbrana enakomerno iz palete vozila, zato ima
   vsaka paleta belo, srebrno ali sivo in modro, siva namesto bež ali opečnate pri KOJOTU, OPOSUMU in VILOROGU (seja P27).
 - V prometu (vozni park) je več starejših limuzin, kot kaže prodaja: zato limuzini na 4. in 5. mestu.
