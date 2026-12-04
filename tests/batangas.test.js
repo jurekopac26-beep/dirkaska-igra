@@ -80,7 +80,23 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let farIn = 0; for (const [a, b, sd] of def.stands) for (let d = a; d <= b; d += 5) { const i = T.idx(T.startS + d); if ((sd > 0 ? T.br[i] : T.bl[i]) < 9) farIn++; }
   check('scenery: terrain and land cover 300 m and more round the whole track; 5 grandstands (' + names + '), BATANGAS roofed, each behind its barrier 9 m or more from the centre line; 15 buildings or more (OSM), no sea',
     inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === names && roofed === 'BATANGAS' && !farIn && sk.bld.length / 6 >= 15 && !sk.sea, `${sk.bld.length / 6} buildings, roofed ${roofed}, ${farIn} stand places nearer`);
-  check('scenery: the hills and the mountains on the horizon (def.far, 10 rings to 11.5 km)', def.far && def.far.r.length === 10 && def.far.r[9] === 11500);
+  check('scenery: the hills and the mountains on the horizon (def.far, 10 rings to 11.5 km)', def.far && def.far.r.length >= 10 && def.far.r[9] === 11500);
+  { // the outer horizon (tools/batangas/obzorje.py, Copernicus GLO-30): 7 more rings to 50 km at 10 m steps; the highest mountain to the
+    // north-east (about 2160 m, azimuth about 40 degrees, 33-40 km) and the sea (0 m) to the east (azimuth 80-100 degrees) from 27 km out
+    const F = def.far, b = Buffer.from(F.b64, 'base64'), H = (k, a) => F.lo + b[k * F.na + (a % F.na)] * (F.steps ? F.steps[k] : F.step);
+    let top = 0, topAz = 0, sea = 0; for (let k = 10; k < (F.r || []).length; k++) for (let a = 0; a < F.na; a++) { const h = H(k, a), az = a * 360 / F.na;
+      if (h > top) { top = h; topAz = az; } if (F.r[k] >= 27000 && az >= 80 && az <= 100 && h === 0) sea++; }
+    check('scenery: the outer horizon (17 rings to 50 km, 10 m steps beyond 11.5 km): the mountains to the north-east over 2000 m, the sea to the east',
+      F.r.length === 17 && F.r[16] === 50000 && F.steps && F.steps.length === 17 && F.steps[16] === 10 && b.length === 17 * F.na && top > 2000 && topAz >= 30 && topAz <= 50 && sea >= 20,
+      `highest ${top} m at ${topAz}°, ${sea} sea bins east`);
+  }
+  { // the canopy's height (def.sk.ch: Meta / WRI on 32 m cells, the groves' and the plantations' trees as tall as it): round the whole track,
+    // the trees of the plateau mostly 4-16 m (mangoes, palms, bamboo), none over 32 m
+    const c = sk.ch, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', h = c ? [...c.s].map(q => A.indexOf(q) / 2) : [], t = h.filter(v => v >= 5);
+    const mid = t.slice().sort((a, b) => a - b)[t.length >> 1] || 0;
+    check('scenery: the canopy\'s height on 32 m cells (Meta / WRI) round the whole track, its trees\' middle height 6-14 m',
+      !!c && c.s.length === c.nx * c.nz && h.every(v => v >= 0) && inGrid(c) && t.length > 300 && mid >= 6 && mid <= 14, c ? `${c.nx} x ${c.nz}, ${t.length} cells with trees, middle ${mid} m` : 'none');
+  }
   const ways = (S) => { let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < S.length;) { const m = S[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(S[k + 1 + q * 2], S[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; } return { nr, np, inb, short }; };
   const sv = ways(sk.svc);

@@ -1,0 +1,10 @@
+{
+ "file": "far2.png",
+ "x0": -52400.0,
+ "z0": -52400.0,
+ "nx": 260,
+ "nz": 260,
+ "cell": 400.0,
+ "enc": "uint16 (h + 100) * 10, h in m above sea level; row 0 = z0 (north), col 0 = x0 (west)",
+ "what": "surface (Copernicus DEM GLO-30 at 90 m, the highest within ~200 m of each cell), 0 = sea"
+}
