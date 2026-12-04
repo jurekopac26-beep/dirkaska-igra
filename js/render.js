@@ -2784,12 +2784,14 @@ const Render = (function () {
     if (KE && KE.deli && DELI.clean(car.deli, M).streha) dec.visible = false;   // (a sunroof fitted, js/deli/streha.js: no start number over its glass, the user's)
     if (M.body === 'rally') {
       const sxr = M.len / def.len, szr = M.wid / def.wid;
+      // (the two side decals in one geometry, one mesh: one draw call, not two; each plane where its own mesh stood)
+      const pos = [], nrm = [], uv = [], idx = [];
       for (const sd of [-1, 1]) {
-        const dd = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), dec.material);
-        dd.position.set(-0.28 * sxr, 0.66, sd * (0.90 * szr + 0.02));
-        dd.rotation.y = sd > 0 ? 0 : Math.PI;
-        bodyG.add(dd);
+        const g = new THREE.PlaneGeometry(0.46, 0.46); if (sd < 0) g.rotateY(Math.PI); g.translate(-0.28 * sxr, 0.66, sd * (0.90 * szr + 0.02));
+        const o = pos.length / 3; pos.push(...g.attributes.position.array); nrm.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); for (const i of g.index.array) idx.push(o + i); g.dispose();
       }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); sg.setIndex(idx);
+      bodyG.add(new THREE.Mesh(sg, dec.material));
     }
     const wf = [], wr = [], wm = [];
     const fx = M.a * (M.len / 4.4) * 0.98 + 0.05;
@@ -3696,7 +3698,7 @@ const Render = (function () {
         const geo = propGeometry(kind);
         m = new THREE.InstancedMesh(geo, atlas ? rsPropMat(geo, cap[kind]) : kind === 'tyre' || kind === 'tstack' ? propMatTyre : propMat, cap[kind]); m.userData.cap = cap[kind]; m.userData.rg = rg; m.userData.atlas = atlas;
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = !PROP_NOSHADOW.has(kind); m.receiveShadow = true; m.frustumCulled = false;   // (the thin signs and the bench cast none: one draw call less each in the shadow pass)
-        scene.add(m); propMeshes[kind] = m;
+        m.userData.warm = 2; scene.add(m); propMeshes[kind] = m;
       }
       m.visible = true;
       for (let i = 0; i < cap[kind]; i++) m.setColorAt(i, _pc.setRGB(1, 1, 1));
@@ -3733,7 +3735,8 @@ const Render = (function () {
       const c = (b.kind === 'tyre' || b.kind === 'tstack') ? (PROP_COLS[b.col] || PROP_COLS[1]) : (b.kind === 'post' || b.kind === 'dpost') && b.col === 1 ? POST_SNOW : null;   // (col 1 posts: orange snow poles)
       if (c) m.setColorAt(n, _pc.setRGB(c[0], c[1], c[2])); else if (m.instanceColor) m.setColorAt(n, _pc.setRGB(1, 1, 1));
     }
-    for (const k in propMeshes) { const m = propMeshes[k]; m.count = m.userData.n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; if (m.userData.atlas) m.geometry.attributes.iuv.needsUpdate = true; }
+    for (const k in propMeshes) { const m = propMeshes[k]; m.count = m.userData.n; m.visible = m.userData.n > 0 || m.userData.warm-- > 0;   // (none around the view: not drawn at all, an instanced draw of 0 is still a draw call, in the shadow pass too; warm: its first frames drawn anyway, its shaders and buffers made at the start)
+      if (!m.visible) continue; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; if (m.userData.atlas) m.geometry.attributes.iuv.needsUpdate = true; }
   }
 
 
@@ -5388,7 +5391,7 @@ const Render = (function () {
     const body = new THREE.BufferGeometry(); body.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); body.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); body.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     const men = new THREE.InstancedMesh(body, new THREE.MeshLambertMaterial({ vertexColors: true }), 4);
     const cloth = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.95, 0.62).translate(0.5, 0, 0), new THREE.MeshLambertMaterial({ color: 0xffd21f, side: THREE.DoubleSide }), 4);
-    for (const m of [men, cloth]) { m.count = 0; m.frustumCulled = false; scene.add(m); }
+    for (const m of [men, cloth]) { m.count = 0; m.frustumCulled = false; m.userData.warm = 2; scene.add(m); }
     return { men, cloth };
   }
   function updateFlags() {
@@ -5404,10 +5407,10 @@ const Render = (function () {
     if (scView) { const on = F.sc.state === 'out', ph = (time * 2.6) % 1 < 0.5; scView.lamps[0].material = on && ph ? matScOn : matScOff; scView.lamps[1].material = on && !ph ? matScOn : matScOff; }
     const Y = F && T && !T.open ? F.yel : [], n = Math.min(4, Y.length);
     if (!F && !flagInst) return;
-    // (made with the first race that has flags, not at its first yellow, and drawn all through such a race (no yellow: count 0, nothing
-    // drawn): the marshals' shaders compile and their geometry loads at the start, never in the middle of a race)
+    // (made with the first race that has flags, not at its first yellow, and drawn in its first two frames (count 0, nothing drawn): the
+    // marshals' shaders compile and their geometry loads at the start, never in the middle of a race; then hidden until a yellow)
     if (!flagInst) flagInst = flagMeshes();
-    const { men, cloth } = flagInst; men.count = cloth.count = n; men.visible = cloth.visible = !!F;
+    const { men, cloth } = flagInst; men.count = cloth.count = n; men.visible = cloth.visible = !!F && (n > 0 || men.userData.warm-- > 0);   // (no marshal out: not drawn, not even an empty instanced draw, after its first two frames)
     for (let k = 0; k < n; k++) {
       const y = Y[k], i = T.idx(y.s - 110), br = T.br ? T.br[i] : T.w, d = br + 1.6, j = (i + 1) % T.N;
       const yaw = -Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]) + Math.PI / 2;
