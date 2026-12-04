@@ -220,6 +220,31 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Gorske proge** (`docs/gorske-proge.md`): načrt, odločitve, podatki OSM in stanje 16 kratkih prog iz 16 držav (4 skozi smučišča, 9 z zanimivostmi ob cesti, 3 dirkališča). Proga 1 je svoja seja; proge 2–16 gredo v 4 skupinah (»Naredi skupino X po docs/gorske-proge.md«), vsaka skupina svoja veja (`gorske-proge/skupina-<X>`) in en PR. Odločitve uporabnika 31. 10. in 1. 11. 2026: vse proge so en sklop; PR gre na `main` brez vprašanja, ko so na GitHubu zeleni vsi testi (združi ga koordinacijska seja), nato se brez vprašanja zažene naslednja proga; uporabnik verigo ustavi z »stop«. Napor je bil: proga 1 max, proge 2–16 xhigh; od 11. 11. 2026 velja »Model in napor« (proge high). Skupni gradniki (žičnice, sneg, živali) so v `js/world-gore.js`, uvoz OSM in višin v `tools/proga-uvoz.mjs`; merilo pasu ~60 m je v načrtu.
 - **Nove proge** (`docs/nove-proge.md`): načrt, viri, pravila, Recept in stanje 8 novih prog (Bâlea, Furka, Gudauri, Llogara, Porto Moniz, Yungas, Pau, Ngorongoro). Ostalih prog iz predstavitve »60 kratkih prog« ne delamo (odločitev uporabnika 31. 10. 2026; Ngorongoro, z veliko živalmi, je dodal isti dan). Odločitve uporabnika 31. 10. 2026: proga naj bo čim bolj podobna pravi in grafično čim boljša, v mejah obremenitve telefona in pravne varnosti; viri samo odprti; seje gredo ena za drugo (»Naredi sejo <N><A|B> po docs/nove-proge.md«, model `claude-opus-5-5`, ena seja brez več agentov po odločitvi 10. 11. 2026 ob ~00.57; 9. in 10. 11. `claude-fable-5-2` z besedo »ultracode«), dve seji na progo na veji `nove-proge/<id>`. Seja A odpre PR, seja B ga združi sama, ko so zeleni vsi testi na GitHubu, brez čakanja na preizkus uporabnika na telefonu; nato zažene naslednjo sejo (sama ali prek koordinacijske seje). Verigo ustavi uporabnikov »stop«.
 
+## Odločitve 4. 12.
+
+Pravila 4. 12. 2026 (seja Pravila, račun jure.kopac26); kratke vrstice so v `CLAUDE.md`.
+
+- **h-01** Združevanje: do 6 pripravljenih PR hkrati na `main`.
+- **h-02** golden/perf samo na `main` po združitvi.
+- **h-03** novih PR ne odpiramo, dokler je odprtih več kot 100.
+- **h-04** največ 15 odprtih PR na račun.
+- **h-05** dve seji Združevanje: proge in ostalo.
+- **h-06** Združevanje tudi ob 23.30 in 3.30.
+- **h-07** posnetki pred/po samo na zbirnih PR, z oznako.
+- **h-08** predogled strani samo za zbirne in pripravljene PR.
+- **h-09** PR brez lastnika: seznam na kanalih, zapri po 24 h s komentarjem, veja ostane.
+- **h-10** ob 5.00 v predaji števec (odprti PR, včeraj na `main`, proge na `main` / 70, napoved datuma); cilj 10 na dan; manj kot 5 na dan dva dni zapored = pomoč Združevanju.
+- **p11** namestnik Združevanja je biketraveler, ko Združevanje molči več kot 3 h.
+- **p12** golden po progah: naloga za partyslo.
+- **p13** osnutke brez commita 14 dni zapremo s komentarjem, veja ostane.
+- **p14** pred zagonom vsake seje preveri odprte PR in seje za iste proge (obvezno za vse račune).
+- **p15** lokalno `menu.test.mjs` samo za spremenjeno progo; celoten na zbirnih in ponoči.
+- **p16** #1468 rok 24 h.
+- **p17** podaljšanja Llogara, Dadès, Bâlea, Ella prevzame croatiadata.
+- **p18** po resetu 6. 12. druga seja Fable max na ločenem delu trkov (testi in posnetki).
+- **p19** `CLAUDE.md` največ 60 vrstic; podrobnosti v razdelku »Pravila iz `CLAUDE.md`« spodaj (dolge vrstice skrajšane, pomen enak).
+- **p20** vsako nedeljo po zelenem nočnem krogu oznaka `teden-NN` na `main`.
+
 ## Pravila iz `CLAUDE.md`: celotno besedilo (stanje 17. 11. 2026)
 
 Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev uporabnika 17. 11. 2026 ob 17.05, komentar 6953506391); pravila se niso spremenila, `CLAUDE.md` ima kratko obliko in sklic sem. Razdelki so enaki kot v `CLAUDE.md`.
@@ -276,3 +301,8 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Orodje za napake (`js/napake.js`): samo slovenščina, sklopa 0 in 8 odložena; slik in seznamov napak ne shranjuj.
 - `docs/kazalo.md`: samo »Na kratko«, ostalo z grepom; velikih datotek ne beri v celoti. O progah `docs/proge-pregled.md`. Orodje za napake: `docs/orodje-za-napake.md`.
 - Žetoni: odločitve enkrat v docs; slike samo za vprašanja in ob koncu (≤300 KB); opis PR do ~20 vrstic. V `docs/vrsta.md` celica do ~2 stavka, starejše v `docs/arhiv/vrsta-zgodovina.md`.
+
+### Dopolnitve 4. 12. (celotno besedilo skrajšanih vrstic)
+- **Model**: Opus za zasnovo, kodo, proge, meni; Fable 5.2 za grafiko in fiziko; Trki samo Fable 5.2; rutina samo Haiku/Sonnet; spori, dokumenti, vrsta, Združevanje Sonnet medium. Modela in napora ne menjaj; max samo trki, grafika, težke napake, zasnova. Težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli (od 18. 11.).
+- **jure.kopac26**: po resetu v nedeljo 22. 11. ob 10.00 največ 2 seji, samo Trki #608 (Fable, max; zažene opravilo po urniku). Delo prevzeli: partyslo Združevanje in proge, biketraveler #569 pred Trki, grafika in fizika, croatiadata #679, #663, #688, #672, #657, #666.
+- **Tabla**: croatiadata 2.15, 8.15, 14.15, 20.15; komentar konča z nogo `---` / `_Generated by [Claude Code](https://claude.ai/code)_`; koordinacija partyslo ob 21.00 napiše 5-vrstični povzetek na stran Odločitve.
