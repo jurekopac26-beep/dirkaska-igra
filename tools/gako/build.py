@@ -15,7 +15,7 @@ def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road:
 def xz(s): i = sidx(s); return [round(float(LINE[i, 0]), 1), round(float(LINE[i, 1]), 1)]
 
 S0 = 120.0          # the start line, metres along the road's line (the grid lines up behind it), in the valley by the lake
-S1 = L - 150.0      # the finish line on the ridge (the user's choice 29. 11. 2026: the cut of 3.93 km up from the lake; the road past it: a slot for every car of the field, tests/rivals-n.test.js)
+S1 = L - 150.0      # the finish line by the lake's northern bay (the user's choice A, 3. 12. 2026: 5-10 km, on from the ridge to the bay; the road past it: a slot for every car of the field, tests/rivals-n.test.js)
 def d2s(d): return S0 + d   # metres after the start line -> along the line
 
 # ---- half widths by road (metres after the start line): the real track in proportion, widened to race width ----
@@ -37,18 +37,27 @@ NAMES = [
     ('Vzpon', 2400, ['Up the climb away from the lake!', 'Climbing now, the red dust behind!']),
     ('Esa na slemenu', 3220, ['Right then left, the S on the ridge!', 'Through the esses near the top!']),
     ('Razgled na Rumiro', 3500, ['The lake down below on the left!', 'Nearly at the top, the whole lake behind you!']),
+    ('Desni na slemenu', 3820, ['Hard right on the top of the ridge!', 'Brake for the right at the junction on the ridge!']),
+    ('Spust z grebena', 4300, ['Down off the ridge to the north!', 'Over the top and down the other side!']),
+    ('Spet pod daljnovodom', 5760, ['Under the power line again!', 'The wires overhead once more!']),
+    ('Levi na križišču', 6060, ['Sharp left at the junction!', 'Hard on the brakes, left at the crossroads!']),
+    ('Spust k zalivu', 7150, ['Down to the lake again!', 'The bay below, flat out down the hill!']),
+    ('Severni zaliv', 7420, ['The northern bay of Rumira, the line is near!', 'The water ahead, nearly home!']),
 ]
 EN_NAMES = {'Ob jezeru Rumira': 'By Lake Rumira', 'Pod daljnovodom': 'Under the Power Line', 'Breg jezera': 'The Lake Shore', 'Ostri levi': 'The Sharp Left',
-            'Vzpon': 'The Climb', 'Esa na slemenu': 'Esses on the Ridge', 'Razgled na Rumiro': 'View of Rumira'}
+            'Vzpon': 'The Climb', 'Esa na slemenu': 'Esses on the Ridge', 'Razgled na Rumiro': 'View of Rumira', 'Desni na slemenu': 'Right on the Ridge',
+            'Spust z grebena': 'Down off the Ridge', 'Spet pod daljnovodom': 'Under the Line Again', 'Levi na križišču': 'Left at the Junction',
+            'Spust k zalivu': 'Down to the Bay', 'Severni zaliv': 'The Northern Bay'}
 
 DESC = ('Makadam iz rdeče zemlje v Bugeseri na jugovzhodu Ruande: iz doline ob jezeru Rumira med njivami in nasadi banan, mimo domačij in pod '
-        'daljnovodom, ob bregu jezera, nato skozi ostri levi ovinek po vzponu na sleme nad jezerom. '
+        'daljnovodom, ob bregu jezera, skozi ostri levi ovinek in po vzponu na sleme nad jezerom, nato po makadamu čez greben, še dvakrat pod daljnovodom, '
+        'in navzdol do severnega zaliva jezera. '
         'Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
 DESC_EN = ('Red-earth gravel in Bugesera in the south-east of Rwanda: out of the valley by Lake Rumira between the fields and the banana groves, '
-           'past the homesteads and under the power line, along the lake shore, then through the sharp left and up the climb to the ridge above '
-           'the lake. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
+           'past the homesteads and under the power line, along the lake shore, through the sharp left and up the climb to the ridge above '
+           'the lake, then on over the ridge, twice more under the power line, and down to the northern bay of the lake. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [106, 112, 120], 'wet': {'cs': [133, 140, 150]}, 'winter': {'cs': [229, 241, 259], 'wet': {'cs': [229, 241, 259]}}}   # (measured: the stock rally car on the autopilot x 1.01, 1.06, 1.14; as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [216, 227, 244], 'wet': {'cs': [266, 279, 301]}, 'winter': {'cs': [444, 466, 501], 'wet': {'cs': [444, 466, 501]}}}   # (measured: the stock rally car on the autopilot x 1.01, 1.06, 1.14; as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -64,7 +73,8 @@ def build_track():
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Gako, Ruanda: a red-earth track in Bugesera, Rwanda (docs/proge/gako.md): out of the valley west of Lake Rumira between the fields, past
-  // two homesteads and under the 110 kV line, along the shore, through the sharp left and up the climb to the ridge north of the lake:
+  // two homesteads and under the 110 kV line, along the shore, through the sharp left and up the climb to the ridge north of the lake, then over
+  // the ridge, twice more under the line, and down to the lake's northern bay:
   // %(km)s km of racing on gravel (def.roadSurface 'makadam'). One card, four ways to drive it (def.modes). They drive on the right in Rwanda.
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/gako/config.json); metres, origin = the
   // first point of the road (the start line 120 m on), x east, z south. GENERATED by tools/gako/build.py (edit the names, widths and text there).
@@ -82,7 +92,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     halfWidth: 4.5,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~150 m of road past the line, two rows a side
     desc: %(desc)s,
-    en: { name: 'Gako, Rwanda', desc: %(desc_en)s, escTo: 'To the ridge' },
+    en: { name: 'Gako, Rwanda', desc: %(desc_en)s, escTo: 'To the bay' },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     roadSurface: 'makadam', runoff: 0.4, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
@@ -92,23 +102,23 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way (many bicycles and motorbikes on Rwanda's rural roads)
     traffic: { mix: [0.25, 0.2, 0.08, 0.37, 0.1], bike: 1500 },
-    police: { label: 'POLICE', band: '#1d4f91', text: '#ffffff' }, escTo: 'Na sleme',
+    police: { label: 'POLICE', band: '#1d4f91', text: '#ffffff' }, escTo: 'Do zaliva',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
 %(names)s
     ],
     // the commentator's own lines on this road
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, red earth, the lake and a climb to the ridge, and you start {grid}.", "Here we are by Lake Rumira. Along the shore and up the hill on the red earth, and you line up {grid}."],
-      goPass: ["And away they go along the lake!", "And they're off! The red dust is flying!", "The race is on! Next stop, the ridge!"],
-      introPassTT: ["Welcome to {track}! Just you, the red earth and the clock.", "Here we are by the lake. {cps} checkpoints between you and the ridge."],
+      introPass: ["Welcome to {track}! {cars} cars, red earth, the lake, the ridge and the lake again, and you start {grid}.", "Here we are by Lake Rumira. Along the shore, over the ridge and down to the bay on the red earth, and you line up {grid}."],
+      goPass: ["And away they go along the lake!", "And they're off! The red dust is flying!", "The race is on! Next stop, the northern bay!"],
+      introPassTT: ["Welcome to {track}! Just you, the red earth and the clock.", "Here we are by the lake. {cps} checkpoints between you and the bay."],
       goPassTT: ["Green light! The clock is running!", "Go! Along the lake and up the hill!"],
-      introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first to the ridge wins!", "Here we are on the red earth. A duel with {rival}, mind the bicycles and the motorbikes. Keep right!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the ridge without getting caught!", "Here we are by the lake, and the lights are already flashing. Do not stop!"],
-      escaped: ["You made it to the ridge! The police will have to wait for another day!", "Escaped! Up the hill and away!"],
-      summitRecord: ["On the ridge! A new personal best, {time}!", "Record run! {time} from the lake to the top!"],
-      summitEven: ["On the ridge in {time}. That is your record to the thousandth!", "{time}, dead level with your best!"],
-      summit: ["On the ridge in {time}, {delta} seconds off your best.", "Across the line at the top. {time}, just {delta} short of the record."],
+      introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first to the bay wins!", "Here we are on the red earth. A duel with {rival}, mind the bicycles and the motorbikes. Keep right!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the bay without getting caught!", "Here we are by the lake, and the lights are already flashing. Do not stop!"],
+      escaped: ["You made it to the bay! The police will have to wait for another day!", "Escaped! Over the ridge and away!"],
+      summitRecord: ["At the bay! A new personal best, {time}!", "Record run! {time} from lake to lake!"],
+      summitEven: ["At the bay in {time}. That is your record to the thousandth!", "{time}, dead level with your best!"],
+      summit: ["At the bay in {time}, {delta} seconds off your best.", "Across the line by the water. {time}, just {delta} short of the record."],
     },
     points: [%(pts)s]
   });
@@ -161,8 +171,10 @@ HEAD = """/* Gako (theme 'gako'): the scenery data for js/world-gako.js (metres,
 var GK_DATA = """
 
 # the 110 kV line's towers (OSM way 1245266881, power=line, voltage 110000: its nodes, in this frame; © OpenStreetMap contributors, ODbL),
-# the stretch within ~3 km of the road (taken from the OSM extract of tools/proga-podatki.py's scan; fixed here so the build needs no download)
-POWER = [[472, -1388], [543, -1086], [600, -848], [721, -336], [766, -145], [846, 194], [925, 527], [1011, 891],
+# the stretch within ~3 km of the road (the towers north of z -3680 added for the road on to the northern bay, 3. 12. 2026) (taken from the OSM extract of tools/proga-podatki.py's scan; fixed here so the build needs no download)
+POWER = [[1514, -8068], [1708, -7819], [1887, -7591], [2021, -7419], [2049, -7383], [2192, -7201], [2554, -6752], [2285, -6484], [2066, -6264],
+         [1861, -6058], [1797, -5827], [1614, -5198], [1490, -4750], [1395, -4409], [1287, -4026],
+         [472, -1388], [543, -1086], [600, -848], [721, -336], [766, -145], [846, 194], [925, 527], [1011, 891],
          [593, -1745], [690, -2036], [785, -2312], [879, -2605], [983, -2959], [1091, -3309], [1190, -3680]]
 POWER = sorted(POWER, key=lambda p: p[1])
 LAKE_LEVEL = 1328.0   # Lake Rumira: the ground model is flat at 1328 m over the water (the road by the shore at 1332-1339 m)

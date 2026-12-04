@@ -1,14 +1,15 @@
 /* =========================================================================
-   WORLD — Gaub (theme 'gaub'): the gravel C14 over the Gaub Pass in central Namibia (docs/proge/gaub.md), off the stony plateau down the
-   north wall of the Gaub river's gorge, over the low concrete bridge across its dry sandy bed and up the south side again. Its own builder
+   WORLD — Gaub (theme 'gaub'): the gravel C14 over the whole Gaub Pass in central Namibia (docs/proge/gaub.md), across the stony plateau,
+   down the north wall of the Gaub river's gorge, over the low concrete bridge across its dry sandy bed, up the south side again and past
+   the board on the Tropic of Capricorn. Its own builder
    (World.ext.gaub) on World's shared corridor helpers (World.api: nrPrep's terrain from the track's dem and land cover) and the scenery data
    of js/data/gaub.js (OpenStreetMap, Copernicus DEM, ESA WorldCover, Meta / WRI canopy).
    The 60 m rule: the detailed things only within ~60 m of the road, as far as the chase camera sees them: the graded gravel between its
    windrows (two packed wheel tracks, loose gravel on the crown and the shoulders), the bare schist of the gorge's walls (grey-brown, in
    tilted slabs, with white quartz veins and boulders), the ochre gravel of the plateau with its pale grass tufts and grey shrubs, the pale
    sand of the dry bed with its broad acacias, the bridge (a concrete deck on piers, low kerbs), the viewpoint's pull-out ringed with
-   whitewashed stones, the parking pads and the concrete picnic table by the river, the plain board at the pass, the warning triangles
-   before the sharp bends and the side tracks. The steep slopes have no fence, as on the real road: Core's invisible barrier keeps the
+   whitewashed stones, the parking pads and the concrete picnic table by the river, the plain board at the pass and the one on the Tropic, the warning
+   triangles before the sharp bends and the side tracks. The steep slopes have no fence, as on the real road: Core's invisible barrier keeps the
    cars on it (falling over the edge is Killar's alone). Farther out only the terrain from the heights and the far land. Only geographic
    and plain names (no people, events, firms or brands).
    ========================================================================= */
@@ -190,7 +191,7 @@
     let nStone = 0, nSigns = 0;
 
     /* ---- the places by the road: the viewpoint's pull-out ringed with whitewashed stones, the parking pads' border stones, the concrete
-       picnic table and its benches by the river, the plain board at the pass (no words) ---- */
+       picnic table and its benches by the river, the plain board at the pass (no words), the board on the Tropic of Capricorn ---- */
     for (const [k, s, x, z] of LD.pois) {
       const g = scen.get(x, z), Rp = rng(3330 + Math.round(s)), y = nrGround(x, z);
       if (k === 0 || k === 1) {
@@ -210,6 +211,11 @@
         for (const sd of [-1, 1]) cyl(g, bx + Math.cos(h) * 0.7 * sd, by - 0.1, bz + Math.sin(h) * 0.7 * sd, 0.05, 2.3, 5, [0.6, 0.58, 0.56]);
         box(g, bx, by + 1.35, bz, 1.7, 0.85, 0.06, h, [0.56, 0.4, 0.26], [0.5, 0.36, 0.24]);
         exclPush(bx, bz, 2.5); CR.avoid(bx, bz, 1.5);
+      } else if (k === 4) {   // the information board on the Tropic of Capricorn (OSM: tourism=information, board), 18 m off the road: a wider plain board (no words) on two posts, facing the road
+        const h = T.hd[T.idx(lineS(s))];
+        for (const sd of [-1, 1]) cyl(g, x + Math.cos(h) * 1.2 * sd, y - 0.1, z + Math.sin(h) * 1.2 * sd, 0.06, 2.6, 5, [0.6, 0.58, 0.56]);
+        box(g, x, y + 1.5, z, 2.8, 1.3, 0.06, h, [0.56, 0.4, 0.26], [0.5, 0.36, 0.24]);
+        exclPush(x, z, 3.5);
       }
     }
 

@@ -1,6 +1,7 @@
 // Gaub: the open gravel C14 over the Gaub Pass in central Namibia (def.open, three ways to drive it on one card: the race, the time trial
 // and the duel in the traffic; left-hand traffic), off the plateau and down the north wall of the Gaub river gorge along unfenced slopes,
-// over the bridge across the dry riverbed and up the south side to the plateau: 3.5 km in the real scale (OSM, Copernicus DEM; docs/proge/gaub.md).
+// over the bridge across the dry riverbed, up the south side and across the southern plateau past the board on the Tropic of Capricorn:
+// the whole pass, 8.3 km in the real scale (OSM, Copernicus DEM; docs/proge/gaub.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
 // foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/gaub.test.js
@@ -21,7 +22,7 @@ check('track: »Gaub, Namibija« (English »Gaub, Namibia«), its own world (the
   def.name === 'Gaub, Namibija' && def.en && def.en.name === 'Gaub, Namibia' && def.theme === 'gaub' && def.open && def.leftHand &&
   (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 3.3-3.7 km of race in the real scale, from the plateau down to the riverbed and up again (the heights ~720-820 m)', T.raceLen > 3300 && T.raceLen < 3700 && Math.max(...T.hy) < 820 && Math.min(...T.hy) > 720 && Math.max(...T.hy) - Math.min(...T.hy) > 60,
+check('track: 8.0-8.6 km of race in the real scale, the whole pass from plateau to plateau (the heights ~725-850 m)', T.raceLen > 8000 && T.raceLen < 8600 && Math.max(...T.hy) < 860 && Math.min(...T.hy) > 720 && Math.max(...T.hy) - Math.min(...T.hy) > 60,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('gaub'));
 {

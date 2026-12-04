@@ -1,6 +1,6 @@
 // Matebeng: the stony gravel road over the Matebeng Pass in the Maloti Mountains of eastern Lesotho (def.open, four ways to drive it on one
-// card: the race, the time trial, the duel in the traffic and the run from the police), from the ford up the western hairpins to the saddle
-// Lekhalo la Matebeng and down the eastern hairpins along the drop: 4.8 km in the real scale (OSM, Copernicus DEM; docs/proge/matebeng.md).
+// card: the race, the time trial, the duel in the traffic and the run from the police), from the hamlet Khoiting Likotase over the ford of the Matebeng, up the western hairpins to the saddle
+// Lekhalo la Matebeng and down the eastern hairpins along the drop: 8.3 km in the real scale (OSM, Copernicus DEM; docs/proge/matebeng.md).
 // Gravel, driven on the left, no fall over the edge (Killar's alone): the walls keep every car on the road. A whole race on autopilot
 // (12 AI + the player): every car reaches the line; a whole duel in the traffic. The medal times: the stock rally car on the autopilot.
 //   node tests/matebeng.test.js
@@ -21,8 +21,8 @@ check('track: »Matebeng, Lesoto« (English »Matebeng, Lesotho«), its own worl
   def.name === 'Matebeng, Lesoto' && def.en && def.en.name === 'Matebeng, Lesotho' && def.theme === 'matebeng' && def.open && def.leftHand &&
   (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 4.6-5.0 km of race in the real scale, high in the Maloti (the heights ~2700-2980 m), gravel with gravity on the slopes',
-  T.raceLen > 4600 && T.raceLen < 5000 && Math.max(...T.hy) < 2980 && Math.min(...T.hy) > 2700 && def.roadSurface === 'makadam' && def.gradeForce,
+check('track: 8.1-8.5 km of race in the real scale, high in the Maloti (the heights ~2380-2980 m), gravel with gravity on the slopes',
+  T.raceLen > 8100 && T.raceLen < 8500 && Math.max(...T.hy) < 2980 && Math.min(...T.hy) > 2380 && def.roadSurface === 'makadam' && def.gradeForce,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: no fall over the edge (def.unfenced and def.drops belong to Killar alone), not in the big championship',
   !def.unfenced && !def.drops && !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('matebeng'));
@@ -35,7 +35,7 @@ check('track: no fall over the edge (def.unfenced and def.drops belong to Killar
     T.names.some(q => q.n === 'Lekhalo la Matebeng' && (q.d - T.startS) / T.raceLen > 0.25 && (q.d - T.startS) / T.raceLen < 0.75),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
   let up = 0, dn = 0; for (let i = 0; i < T.grade.length; i++) { up = Math.max(up, T.grade[i]); dn = Math.min(dn, T.grade[i]); }
-  check('road: up and down the hairpins, no grade over ~13 %', up > 0.08 && dn < -0.08 && up < 0.13 && dn > -0.13, `up ${(up * 100).toFixed(1)} %, down ${(-dn * 100).toFixed(1)} %`);
+  check('road: up and down the hairpins, no grade over ~15.5 % (the real road climbs 14-15 % above the hamlet, docs/proge/matebeng.md)', up > 0.08 && dn < -0.08 && up < 0.155 && dn > -0.155, `up ${(up * 100).toFixed(1)} %, down ${(-dn * 100).toFixed(1)} %`);
 }
 
 // 2. the ways to drive it
@@ -53,7 +53,7 @@ check('track: no fall over the edge (def.unfenced and def.drops belong to Killar
   const orig = Math.random; Math.random = seeded(3);
   const r = new C.Race(T, opts({})), P = r.player; r.start();
   let t = 0, k = 0, resc = 0;
-  while (t < 600 && r.cars.some(c => !c.finished)) {
+  while (t < 900 && r.cars.some(c => !c.finished)) {
     Math.random = seeded(5000 + (++k));
     C.aiControl(P, r, DT); r.step(DT); t += DT;
     if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; }
@@ -69,7 +69,7 @@ check('track: no fall over the edge (def.unfenced and def.drops belong to Killar
   const orig = Math.random; Math.random = seeded(3);
   const r = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), P = r.player; r.start();
   let t = 0, k = 0;
-  while (t < 600 && r.cars.some(c => !c.finished)) {
+  while (t < 900 && r.cars.some(c => !c.finished)) {
     Math.random = seeded(7000 + (++k));
     C.aiControl(P, r, DT); r.step(DT); t += DT;
     if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
@@ -86,7 +86,7 @@ check('track: no fall over the edge (def.unfenced and def.drops belong to Killar
   const orig = Math.random; Math.random = seeded(3);
   const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1 })), P = r.player; r.start();
   let t = 0, k = 0;
-  while (t < 600 && !P.finished) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
+  while (t < 900 && !P.finished) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower, no winter set (as the other gravel tracks); gold = the stock rally car on the autopilot x 1.01',
     !M.winter && asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,

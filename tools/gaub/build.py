@@ -9,18 +9,21 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 J = json.load(open(os.path.join(HERE, 'gaub.json')))
-STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
+STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h'])
+# the line ends at the route's last OSM node, ~660 m on along the straight past the Tropic of Capricorn: cut it 150 m past the finish line
+CUT = 8650.0
+NP = min(len(LINE), int(round(CUT / STEP)) + 1); LINE = LINE[:NP]; H = H[:NP]; L = (NP - 1) * STEP
 
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
 def xz(s): i = sidx(s); return [round(float(LINE[i, 0]), 1), round(float(LINE[i, 1]), 1)]
 
-S0 = 180.0          # the start line, metres along the road's line: on the straight across the plateau north of the gorge (the 170 m behind it hold a grid of 22, tests/grid.test.js)
-S1 = L - 150.0      # the finish line, on the long straight across the plateau south of the gorge, 150 m before the end of the line (the road past it: a slot for every car of the field, tests/rivals-n.test.js)
+S0 = 180.0          # the start line, metres along the road's line: on the plateau north of the gorge, 670 m past the small bridge over a stream (the 170 m behind it hold a grid of 22, tests/grid.test.js)
+S1 = L - 150.0      # the finish line, on the long straight across the plateau south of the gorge 650 m past the Tropic of Capricorn, 150 m before the end of the line (the road past it: a slot for every car of the field, tests/rivals-n.test.js)
 def d2s(d): return S0 + d   # metres after the start line -> along the line
 def s2d(s): return round(s - S0, 1)
 
 # ---- half widths (metres after the start line): the graded gravel C14, ~7-8 m between its windrows; the bridge's deck a little narrower ----
-BR = J['bridges'][0]   # the bridge over the dry Gaub (OSM: s 1972.5-2035.2 along the line)
+BR = J['bridges'][0]   # the bridge over the dry Gaub (OSM: s 5171.1-5233.8 along the line)
 WIDTHS = [  # [from, to, half width]
     (-S0, s2d(BR[0]) - 25, 4.0),
     (s2d(BR[0]) - 8, s2d(BR[1]) + 8, 3.7),
@@ -33,24 +36,25 @@ def widths():
 
 # ---- names on the HUD ({n, d: metres after the start line, say}): places and plain descriptions only (no names of people, events or firms) ----
 NAMES = [
-    ('Planota', 10, ['Off across the gravel plain, the gorge is coming!', 'Flat and fast on the plateau, enjoy it while it lasts!']),
-    ('Rob soteske', s2d(390), ['The edge of the gorge, and the drop is on the left!', 'Down the north wall now, the canyon on the left!']),
-    ('Razgledišče', s2d(960) - 40, ['The viewpoint on the left, no time to stop for the view!', 'Past the viewpoint, the whole gorge below you!']),
+    ('Severna planota', 10, ['Off across the gravel plain, the gorge is still a long way off!', 'Long fast bends on the plateau, enjoy them while they last!']),
+    ('Rob soteske', s2d(3590), ['The edge of the gorge, and the drop is on the left!', 'Down the north wall now, the canyon on the left!']),
+    ('Razgledišče', s2d(4154) - 40, ['The viewpoint on the left, no time to stop for the view!', 'Past the viewpoint, the whole gorge below you!']),
     ('Most čez Gaub', s2d(BR[0]) - 10, ['Over the bridge across the dry Gaub!', 'Down at the riverbed, over the bridge!']),
-    ('Prelaz Gaub', s2d(2100), ['The Gaub Pass! Now the climb out of the gorge!', 'Up the south side of the pass, hard on the gas!']),
-    ('Južna planota', s2d(3090), ['Out of the gorge and onto the plateau, flat out to the finish!', 'The long straight to the line, nothing but gravel and sky!']),
+    ('Prelaz Gaub', s2d(5300), ['The Gaub Pass! Now the climb out of the gorge!', 'Up the south side of the pass, hard on the gas!']),
+    ('Južna planota', s2d(6290), ['Out of the gorge and onto the plateau, flat out now!', 'Nothing but gravel and sky, and the Tropic ahead!']),
+    ('Južni povratnik', s2d(7848) - 40, ['The Tropic of Capricorn! The long straight to the line!', 'Past the board on the Tropic, flat out to the finish!']),
 ]
-EN_NAMES = {'Planota': 'The Plateau', 'Rob soteske': 'Edge of the Gorge', 'Razgledišče': 'Viewpoint', 'Most čez Gaub': 'Gaub Bridge',
-            'Prelaz Gaub': 'Gaub Pass', 'Južna planota': 'Southern Plateau'}
+EN_NAMES = {'Severna planota': 'Northern Plateau', 'Rob soteske': 'Edge of the Gorge', 'Razgledišče': 'Viewpoint', 'Most čez Gaub': 'Gaub Bridge',
+            'Prelaz Gaub': 'Gaub Pass', 'Južna planota': 'Southern Plateau', 'Južni povratnik': 'Tropic of Capricorn'}
 
-DESC = ('Makadamska cesta C14 v osrednji Namibiji čez prelaz Gaub: s kamnite planote po severni steni soteske reke Gaub navzdol, '
-        'ob strmem bregu brez ograje, mimo razgledišča do mostu čez suho strugo in po južni strani prelaza spet na planoto. '
+DESC = ('Makadamska cesta C14 v osrednji Namibiji čez celoten prelaz Gaub: v dolgih ovinkih čez kamnito planoto, po severni steni soteske reke Gaub navzdol, '
+        'ob strmem bregu brez ograje, mimo razgledišča do mostu čez suho strugo, po južni strani prelaza spet na planoto in mimo table na južnem povratniku. '
         'Dirka s tekmeci, vožnja proti uri ali dvoboj v prometu.')
-DESC_EN = ('The gravel C14 in central Namibia over the Gaub Pass: off the stony plateau and down the north wall of the Gaub river gorge, '
-           'along steep unfenced slopes, past the viewpoint to the bridge over the dry riverbed and up the south side of the pass to the plateau again. '
+DESC_EN = ('The gravel C14 in central Namibia over the whole Gaub Pass: long bends across the stony plateau, down the north wall of the Gaub river gorge, '
+           'along steep unfenced slopes, past the viewpoint to the bridge over the dry riverbed, up the south side of the pass to the plateau again and past the board on the Tropic of Capricorn. '
            'A race against rivals, a run against the clock or a duel in the traffic.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [97, 102, 110], 'wet': {'cs': [121, 127, 136]}, 'winter': {'cs': [197, 207, 223], 'wet': {'cs': [197, 207, 223]}}}
+MEDALS = {'cs': [201, 211, 227], 'wet': {'cs': [245, 258, 277]}, 'winter': {'cs': [409, 429, 462], 'wet': {'cs': [409, 429, 462]}}}
 MAXRIV = 30   # tests/rivals-n.test.js: the 150 m of narrow gravel past the line hold 31, 30 with a margin
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
@@ -65,10 +69,10 @@ def build_track():
     src = '''/* Track definition 'gaub'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Gaub, Namibia: the gravel C14 over the Gaub Pass (docs/proge/gaub.md): off the stony plateau north of the gorge, down its north wall
+  // Gaub, Namibia: the gravel C14 over the whole Gaub Pass (docs/proge/gaub.md): across the stony plateau north of the gorge, down its north wall
   // along steep unfenced slopes (in the game an invisible barrier keeps the cars on the road: falling over the edge is Killar's alone), past the
-  // viewpoint, over the low bridge across the dry bed of the Gaub, past the pass and up the south side onto the plateau again: %(km)s km of
-  // racing. One card, three ways to drive it (def.modes). They drive on the left in Namibia (def.leftHand).
+  // viewpoint, over the low bridge across the dry bed of the Gaub, past the pass, up the south side onto the plateau again and past the board
+  // on the Tropic of Capricorn: %(km)s km of racing. One card, three ways to drive it (def.modes). They drive on the left in Namibia (def.leftHand).
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/gaub/config.json); metres, origin = the
   // first point of the road (the start line 180 m on), x east, z south. GENERATED by tools/gaub/build.py (edit the names, widths and text there).
   // Heights (GAUB_H): Copernicus DEM GLO-30 less the canopy (Meta / WRI), smoothed; every 5 m from points[0], decimetres above the sea.
@@ -150,14 +154,14 @@ def rle_lc(c):   # World's land-cover classes (0-3), run-length coded as World.n
 
 def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).decode()
 
-HEAD = """/* Gaub (theme 'gaub'): the scenery data for js/world-gaub.js (metres, origin = the first point of the road (60 m before the start line),
+HEAD = """/* Gaub (theme 'gaub'): the scenery data for js/world-gaub.js (metres, origin = the first point of the road (180 m before the start line),
    x east, z south). GENERATED by tools/gaub/build.py world from tools/gaub/gaub.json (tools/proga-podatki.py; docs/proge/gaub.md).
    dem: the ground (Copernicus DEM GLO-30 less the canopy; 24 m cells, bytes: lo + v * step m above the sea, World.nrPrep's form: lo 700 m,
-   0.5 m steps); lc: the land cover (16 m cells, run-length coded as World.nrPrep reads it: 0 bare rock and gravel, 1 the sandy bed of the
+   0.8 m steps); lc: the land cover (16 m cells, run-length coded as World.nrPrep reads it: 0 bare rock and gravel, 1 the sandy bed of the
    Gaub and its side streams, 2 low shrubs and grass tufts, 3 trees (acacias by the riverbed); ESA WorldCover, the canopy, OSM's waterways);
    far: the surface (200 m cells, +-12 km, bytes: 600 + 4 v m); water [kind 0 river, 1 stream, [x, z, ...]] (dry beds: OSM's waterways);
    side [s, side, [x, z, ...]] (the tracks off the road: OSM highway=track); marks [label, kind, s, d, outline]; bridges [s0, s1];
-   pois [kind, s, x, z]: OSM's points by the road (0 the viewpoint, 1 a parking area, 2 a picnic table, 3 the pass). Data: © OpenStreetMap
+   pois [kind, s, x, z]: OSM's points by the road (0 the viewpoint, 1 a parking area, 2 a picnic table, 3 the pass, 4 the board on the Tropic of Capricorn). Data: © OpenStreetMap
    contributors (ODbL 1.0: the derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V.
    2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved); ESA
    WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0). Only geographic and
@@ -165,8 +169,9 @@ HEAD = """/* Gaub (theme 'gaub'): the scenery data for js/world-gaub.js (metres,
 var GAUB_DATA = """
 
 # OSM's points by the road (node ids: the viewpoint 3955850938, the parking areas 5456832985 and 542721980, the picnic table 12895210638,
-# the locality 'Gaub Pass' 9962195957): [kind, s along the line, x, z]
-POIS = [[0, 960, -272.0, 808.0], [1, 1865, -1035.0, 1145.0], [1, 1945, -1106.0, 1195.0], [2, 1945, -1102.0, 1194.0], [3, 2035, -1119.0, 1281.0]]
+# the locality 'Gaub Pass' 9962195957, the information board 'Tropic of Capricorn' 974106491): [kind, s along the line, x, z]
+POIS = [[0, 4154, -884.5, 3182.8], [1, 5064, -1647.3, 3519.0], [1, 5144, -1718.8, 3569.4], [2, 5144, -1714.2, 3568.8], [3, 5234, -1731.2, 3655.8],
+        [4, 7848, -586.3, 5598.1]]
 
 def seg_dist(X, Z, pts):
     """the distance from each point (X, Z) to a polyline [x, z, ...]"""
@@ -181,10 +186,10 @@ def build_world():
     P = LINE; M = 800
     x0 = math.floor((P[:, 0].min() - M) / 24) * 24; z0 = math.floor((P[:, 1].min() - M) / 24) * 24
     x1 = P[:, 0].max() + M; z1 = P[:, 1].max() + M
-    # terrain: the ground model (20 m) resampled to 24 m cells, 0.5 m steps from 700 m (the gorge's floor ~720 m, the plateaus ~815-835 m)
+    # terrain: the ground model (20 m) resampled to 24 m cells, 0.8 m steps from 700 m (the gorge's floor ~720 m, the plateaus ~815-850 m, the hills ~900 m)
     gd, ad = grid('dem'); c = 24; nx = int(math.ceil((x1 - x0) / c)) + 1; nz = int(math.ceil((z1 - z0) / c)) + 1
     X, Z = np.meshgrid(x0 + np.arange(nx) * c, z0 + np.arange(nz) * c); hv = sample(gd, ad, X, Z, True)
-    lo, step = 700.0, 0.5; dem = np.clip(np.round((hv - lo) / step), 0, 255)
+    lo, step = 700.0, 0.8; dem = np.clip(np.round((hv - lo) / step), 0, 255)
     D = dict(x0=x0, z0=z0, nx=nx, nz=nz, cell=c, lo=lo, step=step, base=0, noise=0.35, b64=b64bytes(dem))
     # land cover: 16 m cells; 0 bare (WorldCover 60 and the rest), 1 the dry beds (within 22 m of the Gaub's line, 9 m of a stream's),
     # 2 shrubs and grass (WorldCover 20, 30), 3 trees (WorldCover 10 or a canopy over 3 m: the acacias along the beds)

@@ -215,7 +215,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Venezuela | El Castaño (rezerva uporabnika 13. 11. 2026; točno pot in zanimivosti potrdi kartica na strani Odločitve) | v delu (partyslo, od 25. 11. 2026), veja `proga/el-castano`; prva proga države |
 | Poljska | Kudowa-Zdrój (Cesta stotih ovinkov, DW387), PR #1093 | v delu (partyslo), veja `proga/kudowa`, `pending: true`; prva proga države |
 | Mavricij | Chamarel (rezerva uporabnika 13. 11. 2026; PR #1091, veja `proga/chamarel`) | v delu (partyslo, od 25. 11. 2026); pot Case Noyale – Chamarel 5,0 km (možnost 1 kartice, odgovor 25. 11. 2026); na `main` po #788; prva proga države |
-| Namibija | Gaub (proge 15, #8; osnutek PR #1296, veja `nove-proge/gaub`) | v delu (biketraveler, 29. 11. 2026); C14 čez prelaz Gaub sever → jug, 3,4 km, makadam (možnost 1 na strani Odločitve); prva proga države |
+| Namibija | Gaub (proge 15, #8; osnutek PR #1296, veja `nove-proge/gaub`) | v delu (biketraveler, 29. 11. 2026); C14 čez celoten prelaz Gaub sever → jug, 8,3 km (podaljšano 3. 12. 2026, prej 3,4 km), makadam (možnost 1 na strani Odločitve); prva proga države |
 | Bosna in Hercegovina | Trebević (Dolovi–Vidikovac–Draguljac, 4,3 km; cesta izbrana 26. 11. 2026, uporabnik potrdi ali zamenja na strani Odločitve) | v delu (partyslo), PR #1096, veja `proga/trebevic`; prva proga države |
 | Ciper | izbira ceste (2–3 predlogi na strani Odločitve, 25. 11. 2026) | rezervirano 25. 11. 2026 (partyslo, rezerva croatiadata), veja `proga/<id>`; prva proga države |
 | Bolgarija | izbira ceste (2–3 predlogi na strani Odločitve, 25. 11. 2026; med njimi Šipka, rezerva uporabnika 8. 11. 2026) | rezervirano 25. 11. 2026 (partyslo, rezerva croatiadata), veja `proga/<id>`; prva proga države |
