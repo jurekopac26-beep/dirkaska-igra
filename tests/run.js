@@ -224,11 +224,11 @@ function koda(ref = 'HEAD') {
   return require('crypto').createHash('sha256').update(kept.join('\0')).digest('hex');
 }
 
-const args = process.argv.slice(2), opt = { which: null, shard: null, list: false, quiet: false, related: false, files: null, koda: false, dokumenti: false, krog: false, base: null, head: null, github: false, kratek: null, vzrok: false, od: null, padli: null };
+const args = process.argv.slice(2), opt = { znova: false, which: null, shard: null, list: false, quiet: false, related: false, files: null, koda: false, dokumenti: false, krog: false, base: null, head: null, github: false, kratek: null, vzrok: false, od: null, padli: null };
 for (let i = 0; i < args.length; i++) {
   const val = () => (args[i + 1] !== undefined && !args[i + 1].startsWith('--') ? args[++i] : '');   // (an empty value too: --od "")
   if (args[i] === '--shard') opt.shard = val();
-  else if (args[i] === '--list') opt.list = true; else if (args[i] === '--quiet') opt.quiet = true; else if (args[i] === '--related') opt.related = true;
+  else if (args[i] === '--list') opt.list = true; else if (args[i] === '--quiet') opt.quiet = true; else if (args[i] === '--related') opt.related = true; else if (args[i] === '--znova') opt.znova = true;
   else if (args[i] === '--koda') opt.koda = true; else if (args[i] === '--dokumenti') opt.dokumenti = true;
   else if (args[i] === '--files') opt.files = val().split(',').map(f => f.trim()).filter(Boolean);
   else if (args[i] === '--krog') opt.krog = true; else if (args[i] === '--github') opt.github = true; else if (args[i] === '--vzrok') opt.vzrok = true;
@@ -347,6 +347,40 @@ const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BRO
 // every minute without a word, the tests still running and how long (a hung one is seen before its limit); TEST_UTRIP: s, 0 = never
 const BEAT = (process.env.TEST_UTRIP != null ? +process.env.TEST_UTRIP : 60) * 1000;
 
+// --related keeps what passed (4. 12. 2026, »test:related pade na časovni omejitvi«: a session's command stops after ~5-10 min, the run with
+// it, 10-26 of 22-98 tests ended; the next try began again from the first): every test that passes is written down at once with the code it
+// passed on (the working tree as it is: the commits, what is not committed, the new files; PROGE; Node), in the repository's .git
+// (test-related.json, never committed), and a run of exactly the same code takes its pass from there instead of running it again (»prej«),
+// as GitHub's --koda does for a whole round. So a stopped run, started again, goes on where it stopped. A failed test always runs again,
+// any change of a file is another code (every test of it runs). --znova (or TEST_ZNOVA=1): every test runs. Not on GitHub
+const fs = require('fs');
+const PREJ = opt.related && !opt.znova && !process.env.TEST_ZNOVA && !process.env.GITHUB_ACTIONS ? prejsnji() : null;
+function prejsnji() {
+  const gd = git('rev-parse', '--absolute-git-dir');
+  if (!gd) return null;
+  // (the tree of the working tree: git add -A into a copy of the index, which keeps the index's file times, so only changed files are read)
+  const idx = path.join(gd, 'test-related.index'), file = path.join(gd, 'test-related.json');
+  try { fs.copyFileSync(path.join(gd, 'index'), idx); } catch (e) { return null; }
+  const env = Object.assign({}, process.env, { GIT_INDEX_FILE: idx }), o = { encoding: 'utf8', cwd: path.join(__dirname, '..'), env, maxBuffer: 64 * 1024 * 1024 };
+  const tree = spawnSync('git', ['add', '-A'], o).status === 0 ? (spawnSync('git', ['write-tree'], o).stdout || '').trim() : '';
+  try { fs.unlinkSync(idx); } catch (e) { /* gone */ }
+  if (!/^[0-9a-f]{40,64}$/.test(tree)) return null;
+  const key = [tree, process.env.PROGE || '', process.env.GAME_ROOT || '', process.version].join(' ');
+  let all = {};
+  try { all = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* none yet */ }
+  const mine = all[key] || {};
+  const write = (f, s) => {   // (read again first: another run may have written meanwhile; only the last 8 codes kept)
+    let now = {};
+    try { now = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* none yet */ }
+    const cur = Object.assign({}, now[key], { [f]: +s }); delete now[key];
+    const keep = Object.keys(now).slice(-7), out = {};
+    for (const k of keep) out[k] = now[k];
+    out[key] = cur;
+    try { fs.writeFileSync(file + '.tmp', JSON.stringify(out)); fs.renameSync(file + '.tmp', file); } catch (e) { /* not kept: the next run runs it */ }
+  };
+  return { passed: (f) => mine[f], write, tree: tree.slice(0, 8) };
+}
+
 const results = new Array(list.length), running = new Map(), t00 = Date.now();
 let lastWord = Date.now(), done = 0;
 const say = (s) => { process.stdout.write(s + '\n'); lastWord = Date.now(); };
@@ -356,6 +390,11 @@ const sec = (t) => ((Date.now() - t) / 1000).toFixed(0);
 const killGroup = (ch) => { try { process.kill(-ch.pid, 'SIGKILL'); } catch (e) { try { ch.kill('SIGKILL'); } catch (e2) { /* gone */ } } };
 function run(i) {
   const f = list[i], t0 = Date.now(), live = JOBS === 1 && !opt.quiet, out = [];
+  if (PREJ && PREJ.passed(f) != null) {   // (passed on this very code already: prejsnji)
+    done++; results[i] = { f, ok: true, s: String(PREJ.passed(f)), prej: true };
+    say(`OK   [${done}/${list.length}] ${f} (${PREJ.passed(f)} s, prej: ista koda ${PREJ.tree})`);
+    return Promise.resolve();
+  }
   if (live) say(`\n### ${f}`);
   return new Promise((resolve) => {
     const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true });
@@ -376,6 +415,7 @@ function run(i) {
       if (timedOut) say(`FAIL ${f}: stopped after ${LIMIT_OF(f) / 60000} min (TEST_TIMEOUT_MIN, TEST_SLOW)`);
       if (opt.quiet || !live) say(`${ok ? 'OK  ' : 'FAIL'} [${done}/${list.length}] ${f} (${s} s)`);   // (each test as it ends, not only at the end)
       results[i] = { f, ok, s, timedOut };
+      if (ok && PREJ) PREJ.write(f, s);
       if (!ok && process.env.GITHUB_ACTIONS) say(`::error title=${f}::${timedOut ? `stopped after ${LIMIT_OF(f) / 60000} min` : `exit ${code != null ? code : signal}`} (${s} s)`);   // (on GitHub: an annotation of the check run, readable where the job's log is not)
       resolve();
     });
@@ -384,9 +424,10 @@ function run(i) {
 function summary(stopped) {
   const res = results.filter(Boolean);
   say(`\n=== summary${stopped ? ` (stopped by ${stopped}: ${res.length} of ${list.length} tests ended)` : ''}`);
-  for (const r of res) if (!opt.quiet || !r.ok) say(`${r.ok ? 'OK  ' : 'FAIL'} ${r.f} (${r.s} s)${r.timedOut ? ' — timed out' : ''}`);
+  for (const r of res) if (!opt.quiet || !r.ok) say(`${r.ok ? 'OK  ' : 'FAIL'} ${r.f} (${r.s} s)${r.timedOut ? ' — timed out' : ''}${r.prej ? ' — prej (ista koda)' : ''}`);
   for (const [f, { t0 }] of running) say(`FAIL ${f} (${sec(t0)} s) — not ended, stopped with the run`);
-  if (opt.quiet) say(`${res.filter(r => r.ok).length} of ${list.length} tests passed (${res.reduce((a, r) => a + +r.s, 0)} s of tests, ${sec(t00)} s in all${JOBS > 1 ? `, ${JOBS} at once` : ''})`);
+  const nPrej = res.filter(r => r.prej).length;
+  if (opt.quiet) say(`${res.filter(r => r.ok).length} of ${list.length} tests passed (${res.reduce((a, r) => a + (r.prej ? 0 : +r.s), 0)} s of tests, ${sec(t00)} s in all${JOBS > 1 ? `, ${JOBS} at once` : ''}${nPrej ? `; ${nPrej} passed before on the same code, not run again (--znova: every test)` : ''})`);
   else if (JOBS > 1) say(`(${sec(t00)} s in all, ${JOBS} tests at once)`);
   const bad = [...res.filter(r => !r.ok).map(r => r.f), ...running.keys()];
   if (process.env.TEST_PADLI && bad.length) require('fs').appendFileSync(process.env.TEST_PADLI, bad.join('\n') + '\n');
@@ -398,6 +439,10 @@ process.on('exit', () => { for (const { ch } of running.values()) killGroup(ch);
 
 (async () => {
   if (JOBS > 1 && list.length > 1) say(`${list.length} tests, ${JOBS} at once (TEST_JOBS; browser ${BROWSER_JOBS}, TEST_BROWSER_JOBS)`);
+  // (where a run can stay a long time: the tests of many minutes, by their times on GitHub, a session's machine ~2 times as long)
+  const dolgi = list.filter(f => secs(f) >= 180 && !(PREJ && PREJ.passed(f) != null));
+  if (dolgi.length) say(`long: ${dolgi.map(f => `${f} ~${Math.round(secs(f) / 60)} min`).join(', ')} (on GitHub; a session's machine ~2x)`);
+  if (PREJ) say(`passes kept in .git/test-related.json (code ${PREJ.tree}): stopped, the same command goes on where it stopped; --znova runs every test`);
   const beat = BEAT > 0 && setInterval(() => {
     if (running.size && Date.now() - lastWord >= BEAT) say(`… ${sec(t00)} s: ${[...running].map(([f, { t0 }]) => `${f} ${sec(t0)} s`).join(', ')}`);
   }, Math.min(BEAT, 10000));
