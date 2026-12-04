@@ -333,3 +333,10 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **7**: CI s telefonskim profilom (upočasnjen procesor, majhen zaslon).
 - **8**: nočni krog testov zapiše na #382 eno vrstico (zeleno ali imena padlih testov).
 - **10**: kanali računov #1160–#1163 se ukinejo; vsak račun piše en dnevni komentar na tablo #382.
+
+## O-2-15 (2. 12. 2026, Matej)
+- **1–3**: partyslo (Opus) in biketraveler (Fable) dodata seje do skupaj 30; teme: svoj seznam O-2-12, biketraveler še #480, #685, #605 (AI, dovoljena izjema), #668, #678, #713, #673. biketraveler ustavi Trke #608 in seje na #1344, #1264, #1262 (te so croatiadata; #1262 nadomešča #1371). jure.kopac26 doda 2–3 seje Opus za Združevanje in Perf.
+
+## O-2-16 (2. 12. 2026, Matej)
+- **Usklajevanje računov (velja takoj)**: PR ima oznako `v-delu:<račun>`, brez commita 2 h je zaklep prost; proste teme v `docs/zaloga.md`, lastniki v `docs/lastniki.md`; vrstice na tabli začnejo z ZAHTEVA / PREVZEMAM / PREDAJAM / KONČANO in številko PR.
+- Opis PR ima razdelek »Predaja« (narejeno, testi, ostane; do 5 vrstic). Vsaka koordinacija ima opravilo na 2 h, ki dopolni seje do meje. Proste teme dobi račun z največ rezerve do cilja; velike teme se razdelijo (ena seja = en PR); ob 5.00 teme dneva razdeli koordinacija jure.kopac26.
