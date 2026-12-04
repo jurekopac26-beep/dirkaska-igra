@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 360" width="630" height="360">
+  <title>Iran</title>
+  <!-- Ratio 4:7. Three equal horizontal bands, green #239f40, white #ffffff, red #da0000; along the inner edges of the green and the
+       red bands a white ornamental border (drawn here as a plain repeated pattern, 11 marks each); in the middle of the white band the
+       national emblem in red (drawn simplified: four crescents round an upright blade). -->
+  <rect width="630" height="120" fill="#239f40"/>
+  <rect y="120" width="630" height="120" fill="#fff"/>
+  <rect y="240" width="630" height="120" fill="#da0000"/>
+  <g fill="#fff">
+    <path id="m" d="M18 108h20v4h-6v4h-8v-4h-6z"/>
+    <use href="#m" x="54"/><use href="#m" x="108"/><use href="#m" x="162"/><use href="#m" x="216"/><use href="#m" x="270"/>
+    <use href="#m" x="324"/><use href="#m" x="378"/><use href="#m" x="432"/><use href="#m" x="486"/><use href="#m" x="540"/>
+    <g transform="translate(0 360) scale(1 -1)">
+      <use href="#m"/><use href="#m" x="54"/><use href="#m" x="108"/><use href="#m" x="162"/><use href="#m" x="216"/><use href="#m" x="270"/>
+      <use href="#m" x="324"/><use href="#m" x="378"/><use href="#m" x="432"/><use href="#m" x="486"/><use href="#m" x="540"/>
+    </g>
+  </g>
+  <g fill="#da0000">
+    <path d="M315 136l5 10v62l-5 6-5-6v-62z"/>
+    <path d="M300 144a42 42 0 0 0 0 70a34 34 0 0 1 0-70z"/>
+    <path d="M330 144a42 42 0 0 1 0 70a34 34 0 0 0 0-70z"/>
+    <path d="M306 158a24 24 0 0 0 0 42a19 19 0 0 1 0-42z"/>
+    <path d="M324 158a24 24 0 0 1 0 42a19 19 0 0 0 0-42z"/>
+  </g>
+</svg>

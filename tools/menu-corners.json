@@ -1,4 +1,17 @@
 {
+ "khubayb": {
+  "s": 1996,
+  "o": "Leva lasnica, najostrejši zavoj kroga",
+  "cam": [
+   227.9,
+   38.8,
+   364.7,
+   246,
+   1.2,
+   297.1,
+   57.8
+  ]
+ },
  "vrsic": {
   "s": 7128,
   "o": "8. serpentina, Ruska kapelica",
@@ -726,6 +739,20 @@
    57.2
   ]
  },
+ "gaub": {
+  "s": 5188,
+  "o": "Most čez suho strugo Gauba",
+  "watch": 200,
+  "cam": [
+   -1724.4,
+   798,
+   3517.5,
+   -1724.4,
+   732.7,
+   3612.5,
+   61.4
+  ]
+ },
  "portobelo": {
   "s": 1755,
   "o": "Ob obzidju trdnjave",
@@ -988,7 +1015,8 @@
    -3.9,
    -29.5,
    55.8
-  ] },
+  ]
+ },
  "hafit": {
   "s": 2028,
   "o": "Serpentine pod apnenčasto steno",
@@ -1052,6 +1080,71 @@
    -172.3,
    109.6,
    49.9
+  ]
+ },
+ "parand": {
+  "s": 3642,
+  "o": "Desna lasnica na vzhodu",
+  "cam": [
+   379.9,
+   21.5,
+   6.6,
+   398,
+   -4.5,
+   -61,
+   57.4
+  ]
+ },
+ "matebeng": {
+  "s": 7131,
+  "o": "Vzhodne serpentine ob prepadu",
+  "cam": [
+   3818.6,
+   2861,
+   1786.4,
+   3788.3,
+   2845.6,
+   1768.9,
+   58.4
+  ]
+ },
+ "moldoashuu": {
+  "s": 564,
+  "o": "Serpentina 1",
+  "cam": [
+   -399.8,
+   40.9,
+   -75.2,
+   -364.8,
+   26,
+   -75.2,
+   61.8
+  ]
+ },
+ "arifjan": {
+  "s": 1630,
+  "o": "Severni levi",
+  "cam": [
+   683.9,
+   13.8,
+   -1269.2,
+   659.4,
+   -10,
+   -1361,
+   55.7
+  ]
+ },
+ "gako": {
+  "s": 2280,
+  "o": "Ostri levi nad jezerom Rumira",
+  "cam": [
+   1371.5,
+   1373.7,
+   -1509.7,
+   1406.5,
+   1336.5,
+   -1570.3,
+   55.9
   ]
  }
 }

@@ -11,7 +11,7 @@
    +x, as World's box turns a box), the cloth's length W and height H, its look: stripes across, top to bottom ([[r, g, b], ...]),
    { up: [...] } upright bands from the pole out, { chq: [nx, ny, c0, c1] } a chequer, { grid: [u edges, v edges, colours by row] } a
    canton or a cross, { tri: colour } a pennant, { wedge: [top, bottom, colour, a] } two stripes with a wedge at the pole to a of the length (Czechia's), { serr: [band, field, a, b, n] } a band at the pole
-   serrated into the field, n points from a to b of the length (Bahrain's, Qatar's), { uv: [u0, u1, v top, v bottom], tex } a picture from a texture (one mesh for each texture, o.map); any look may carry emblems, look.sym (symbols(): a crescent, a star; Turkey's, Malaysia's); amp: how much it waves (1 = a cloth flag; a banner held at both ends less). o.own: the THREE objects named with World's own generator (World.api.ownRnd), so a seeded race runs as it did before
+   serrated into the field, n points from a to b of the length (Bahrain's, Qatar's), { trap: [top, middle, bottom, hoist, a] } three stripes with a trapezoid at the pole to a of the length (Kuwait's), { uv: [u0, u1, v top, v bottom], tex } a picture from a texture (one mesh for each texture, o.map); any look may carry emblems, look.sym (symbols(): a crescent, a star; Turkey's, Malaysia's); amp: how much it waves (1 = a cloth flag; a banner held at both ends less). o.own: the THREE objects named with World's own generator (World.api.ownRnd), so a seeded race runs as it did before
    for a world that had no such mesh (the worlds that had one, rbFlags, make theirs with Math.random as they always did).
    World.api.flags: the flags of the build under way (add as they are put up; World's build makes their mesh at the end), its clock the
    world's wind; canton(): the look of stripes with a canton.
@@ -38,6 +38,7 @@
       for (let k = 0; k < n; k++) { const c = (k + 0.5) / n, lo = (u) => c - hw(u), hi = (u) => c + hw(u); out.push([a, b, k / n, lo, field], [a, b, lo, hi, band], [a, b, hi, (k + 1) / n, field]); }
       return out;
     }
+    if (look && look.trap) { const [top, mid, bot, hc, a] = look.trap, f = (u) => Math.min(1 / 3, u / (3 * a)), g = (u) => 1 - f(u); return [[0, 1, 0, f, top], [a, 1, 1 / 3, 2 / 3, mid], [0, a, f, g, hc], [0, 1, g, 1, bot]]; }   // three stripes with a trapezoid at the pole, its short side a of the length out (Kuwait's)
     if (look && look.uv) return [[0, 1, 0, 1, [1, 1, 1]]];   // a picture: the cloth white under its texture (look.tex)
     return [[0, 1, 0, 1, [0.92, 0.92, 0.9]]];
   }
