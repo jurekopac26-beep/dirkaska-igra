@@ -65,9 +65,9 @@
  "bathurst": {
   "calls": 175,
   "maxCalls": 254,
-  "kverts": 508,
-  "maxKverts": 557,
-  "jsMs": 1.21
+  "kverts": 510,
+  "maxKverts": 562,
+  "jsMs": 0.97
  },
  "chapman": {
   "calls": 169,
@@ -77,11 +77,11 @@
   "jsMs": 1.05
  },
  "tianmen": {
-  "calls": 189,
-  "maxCalls": 222,
-  "kverts": 610,
-  "maxKverts": 738,
-  "jsMs": 1.16
+  "calls": 194,
+  "maxCalls": 233,
+  "kverts": 723,
+  "maxKverts": 882,
+  "jsMs": 1.62
  },
  "rastro": {
   "calls": 216,
@@ -161,11 +161,11 @@
   "jsMs": 1.38
  },
  "kotor": {
-  "calls": 219,
-  "maxCalls": 264,
-  "kverts": 693,
-  "maxKverts": 887,
-  "jsMs": 1.02
+  "calls": 224,
+  "maxCalls": 262,
+  "kverts": 599,
+  "maxKverts": 835,
+  "jsMs": 0.78
  },
  "bikernieki": {
   "calls": 195,
@@ -198,9 +198,9 @@
  "gudauri": {
   "calls": 179,
   "maxCalls": 219,
-  "kverts": 515,
-  "maxKverts": 690,
-  "jsMs": 1.11
+  "kverts": 545,
+  "maxKverts": 720,
+  "jsMs": 1.59
  },
  "ngorongoro": {
   "calls": 161,
@@ -210,11 +210,11 @@
   "jsMs": 1.14
  },
  "medeu": {
-  "calls": 181,
-  "maxCalls": 200,
-  "kverts": 492,
+  "calls": 182,
+  "maxCalls": 204,
+  "kverts": 500,
   "maxKverts": 581,
-  "jsMs": 1.11
+  "jsMs": 1.4
  },
  "ella": {
   "calls": 187,
@@ -224,11 +224,11 @@
   "jsMs": 1.34
  },
  "llogara": {
-  "calls": 168,
-  "maxCalls": 180,
-  "kverts": 476,
-  "maxKverts": 590,
-  "jsMs": 1.29
+  "calls": 177,
+  "maxCalls": 194,
+  "kverts": 536,
+  "maxKverts": 633,
+  "jsMs": 1.68
  },
  "portomoniz": {
   "calls": 245,
@@ -252,11 +252,11 @@
   "jsMs": 1.24
  },
  "sepang": {
-  "calls": 195,
-  "maxCalls": 234,
-  "kverts": 731,
-  "maxKverts": 899,
-  "jsMs": 1.02
+  "calls": 196,
+  "maxCalls": 235,
+  "kverts": 709,
+  "maxKverts": 867,
+  "jsMs": 1.22
  },
  "lombok": {
   "calls": 219,
@@ -266,11 +266,11 @@
   "jsMs": 1.02
  },
  "buriram": {
-  "calls": 207,
+  "calls": 205,
   "maxCalls": 257,
-  "kverts": 719,
+  "kverts": 714,
   "maxKverts": 879,
-  "jsMs": 1.05
+  "jsMs": 0.83
  },
  "sakhir": {
   "calls": 209,
@@ -315,11 +315,11 @@
   "jsMs": 0.81
  },
  "ujarras": {
-  "calls": 156,
-  "maxCalls": 211,
-  "kverts": 310,
-  "maxKverts": 371,
-  "jsMs": 0.82
+  "calls": 157,
+  "maxCalls": 212,
+  "kverts": 370,
+  "maxKverts": 431,
+  "jsMs": 1.81
  },
  "ghoufi": {
   "calls": 143,
@@ -378,11 +378,11 @@
   "jsMs": 0.94
  },
  "mapileng": {
-  "calls": 141,
-  "maxCalls": 171,
-  "kverts": 242,
-  "maxKverts": 281,
-  "jsMs": 0.89
+  "calls": 149,
+  "maxCalls": 178,
+  "kverts": 494,
+  "maxKverts": 583,
+  "jsMs": 1.59
  },
  "batangas": {
   "calls": 244,
@@ -420,32 +420,32 @@
   "jsMs": 1.29
  },
  "tapini": {
-  "calls": 84,
-  "maxCalls": 91,
-  "kverts": 246,
-  "maxKverts": 271,
-  "jsMs": 0.09
+  "calls": 123,
+  "maxCalls": 128,
+  "kverts": 493,
+  "maxKverts": 563,
+  "jsMs": 0.28
  },
  "canaries": {
-  "calls": 210,
-  "maxCalls": 223,
-  "kverts": 682,
-  "maxKverts": 803,
-  "jsMs": 1.06
+  "calls": 215,
+  "maxCalls": 232,
+  "kverts": 667,
+  "maxKverts": 792,
+  "jsMs": 1.31
  },
  "savusavu": {
-  "calls": 191,
-  "maxCalls": 226,
-  "kverts": 507,
-  "maxKverts": 610,
-  "jsMs": 0.98
+  "calls": 194,
+  "maxCalls": 232,
+  "kverts": 555,
+  "maxKverts": 665,
+  "jsMs": 1.37
  },
  "koror": {
   "calls": 161,
   "maxCalls": 192,
-  "kverts": 441,
-  "maxKverts": 676,
-  "jsMs": 0.99
+  "kverts": 475,
+  "maxKverts": 707,
+  "jsMs": 1.33
  },
  "longyearbyen": {
   "calls": 116,
