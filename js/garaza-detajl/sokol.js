@@ -35,7 +35,10 @@
       const r = rez(x), a = Math.abs(z), k = Math.max(0, Math.min(1, (a - 0.38 * r.wt) / (0.62 * r.wt || 1)));
       return V(x, r.yt + r.cr * (1 - k) + (ven == null ? 0.004 : ven), z);
     }
-    function nastavi(o) { Object.assign(T, o); return T; }
+    // deli po pogodbi (docs/garaza-detajl.md, »Oznake delov«): drugo ime dobi svoj pogodbeni del ali nobenega (motor, izpuh, brisalci … so pod ploščo ali nanjo pritrjeni)
+    const PREIMENUJ = { 'blatnik-spredaj-levo': 'blatnik-levo', 'blatnik-spredaj-desno': 'blatnik-desno', 'blatnik-zadaj-levo': 'bok-levo', 'blatnik-zadaj-desno': 'bok-desno', prtljaznik: 'pokrov-prtljaznika', krilo: 'spojler', 'luci-pokrov': 'pokrov-motorja' };
+    const pogodbeni = (d) => !d || /^kolo-\d$/.test(d) || /^(steklo|luc)-/.test(d) || d in GarazaOsnova.DEL ? d : PREIMENUJ[d] || null;
+    function nastavi(o) { Object.assign(T, o); T.del = pogodbeni(T.del); return T; }
     function daj(geo, m) {
       const g = geo.index ? geo.toNonIndexed() : geo; if (m) g.applyMatrix4(m);
       const k = T.mat + '|' + T.cona + '|' + (T.del || ''), z = zbir[k] || (zbir[k] = { mat: T.mat, cona: T.cona, del: T.del, p: [], n: [], c: [] });
