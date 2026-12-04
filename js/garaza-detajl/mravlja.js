@@ -391,6 +391,10 @@
     if (st >= 2) { O.nastavi({ mat: 'lak', col: [0.55, 0.75, 0.6] }); O.kv(0.1, 0.517, 0, 0.004, 0.04, 0.085, [0, 0, 2.18]); }
     O.nastavi({ mat: 'kovina', col: [0.72, 0.72, 0.74] }); O.kv(0.32, 0.215, 0.022, 0.03, 0.03, 0.025, [0, 0, 0.6]);
     O.nastavi({ mat: 'lak', col: [0.85, 0.15, 0.12] }); O.valj([0.32, 0.215, 0.034], [0.32, 0.215, 0.05], 0.011, 0.011, 8);
+    // zadnji odbijač (bumperR, v škodi odbijac-zadaj): objemki na ceveh in vijaki skozi plastiko; izginejo z njim
+    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: 'odbijac-zadaj', col: [0.72, 0.73, 0.76] });
+    for (const s of [-1, 1]) { O.valj([-0.84, 0.09, s * 0.3 - 0.02], [-0.84, 0.09, s * 0.3 + 0.02], 0.024, 0.024, O.hi ? 12 : 8);
+      if (st >= 2) for (const z of [0.6, 0.675]) O.valj([-0.8, 0.05 + 0.16 * (z > 0.65 ? 0.8 : 1) - 0.004, s * z], [-0.8, 0.05 + 0.16 * (z > 0.65 ? 0.8 : 1) + 0.008, s * z], 0.011, 0.011, 8); }
     return O.konec();
   };
 })();
