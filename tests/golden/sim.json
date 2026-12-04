@@ -7630,16 +7630,16 @@
   }
  },
  "envalira/car/cs": {
-  "digest": "fab473a4ad8335d9fa394f03",
-  "lead": 685.4,
+  "digest": "0920e963e0dea12a2486dd1a",
+  "lead": 676.3,
   "car0": [
-   -78.11,
-   141.52
+   -83.04,
+   141.07
   ],
   "cover": {
-   "dmg": 0.21,
+   "dmg": 0.48,
    "loose": 1,
-   "rescues": 0,
+   "rescues": 1,
    "repairs": 0
   }
  }
