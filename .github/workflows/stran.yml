@@ -27,15 +27,21 @@ concurrency:
   group: stran-${{ github.event_name == 'pull_request_target' && 'pr' || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
+# En posel namesto dveh (od 4. 12. 2026): vsak posel čaka na prost stroj posebej. 3.–4. 12. je run main 13 h čakal v skupini za gradnjo
+# pull requesta (ta 21 h na stroj), nato še 5 h na stroj za preverbo Pages in šele potem na drugi stroj za gradnjo.
 jobs:
-  preveri:
-    name: Nastavitev Pages
+  stran:
+    name: Gradnja in objava
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 30
     permissions:
-      pages: read
-    outputs:
-      ok: ${{ steps.p.outputs.ok }}
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.objava.outputs.page_url || steps.objava2.outputs.page_url }}
     steps:
       - id: p
         env:
@@ -46,41 +52,42 @@ jobs:
             echo "ok=0" >> "$GITHUB_OUTPUT"
             echo "Pages ne objavlja z GitHub Actions (build_type: $t): predogleda ni. Nastavitev: Settings → Pages → Source → GitHub Actions." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
-
-  stran:
-    name: Gradnja in objava
-    needs: preveri
-    if: needs.preveri.outputs.ok == '1'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      pull-requests: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.objava.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v5
+      - if: steps.p.outputs.ok == '1'
+        uses: actions/checkout@v5
         with:
           ref: main
-      - uses: actions/setup-node@v5
+      - if: steps.p.outputs.ok == '1'
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: node tools/predogled.mjs _site
+      - if: steps.p.outputs.ok == '1'
+        run: node tools/predogled.mjs _site
         env:
           GH_TOKEN: ${{ github.token }}
       # vsako drevo strani: vsaka povezava kaže na obstoječo datoteko in ima njen trenutni žig, sicer se stran ne objavi (ostane prejšnja)
       - name: Preverba žigov
+        if: steps.p.outputs.ok == '1'
         run: |
           for d in _site _site/beta/*/; do
             [ -f "$d/index.html" ] || continue
             GAME_ROOT="$d" node tools/stamp.js --check-stamped || exit 1
           done
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.p.outputs.ok == '1'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # main in pull requesti so v ločenih skupinah, zato lahko objavljata hkrati; Pages zavrne objavo, dokler druga še teče
+      # (~1 min), zato še en poskus čez 90 s
       - id: objava
+        if: steps.p.outputs.ok == '1'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
-      - run: echo "Stran ${{ steps.objava.outputs.page_url }} · predogled ${{ steps.objava.outputs.page_url }}beta/" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.p.outputs.ok == '1' && steps.objava.outcome == 'failure'
+        run: sleep 90
+      - id: objava2
+        if: steps.p.outputs.ok == '1' && steps.objava.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - if: steps.p.outputs.ok == '1'
+        run: |
+          u="${{ steps.objava.outputs.page_url || steps.objava2.outputs.page_url }}"
+          echo "Stran $u · predogled ${u}beta/" >> "$GITHUB_STEP_SUMMARY"
