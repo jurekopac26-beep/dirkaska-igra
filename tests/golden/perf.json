@@ -371,11 +371,11 @@
   "jsMs": 0.92
  },
  "hiva": {
-  "calls": 167,
-  "maxCalls": 206,
-  "kverts": 543,
-  "maxKverts": 611,
-  "jsMs": 0.94
+  "calls": 170,
+  "maxCalls": 208,
+  "kverts": 459,
+  "maxKverts": 527,
+  "jsMs": 1.25
  },
  "mapileng": {
   "calls": 141,
