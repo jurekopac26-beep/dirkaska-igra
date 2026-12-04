@@ -193,7 +193,7 @@
   // izpušna cev: kroman zavihek, sajasta notranjost, dušilec in cev pod dnom; pri udarcu zadaj povešena
   function izpuh(O, x, y, z, r, o) {
     o = o || {}; const pov = O.cona('zadaj') > 0.5 ? -0.05 : 0;
-    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: 'izpuh', col: o.col || KROM0 }); O.obroc([x, y + pov, z], [1, 0, 0], r, r * 0.16, O.hi ? 14 : 8);
+    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: z < 0 ? 'pipeL' : 'pipeR', col: o.col || KROM0 }); O.obroc([x, y + pov, z], [1, 0, 0], r, r * 0.16, O.hi ? 14 : 8);
     O.nastavi({ mat: 'mat', col: [0.2, 0.19, 0.18] }); O.valj([x + 0.12, y + pov * 0.5, z], [x + 0.008, y + pov, z], r * 0.8, r * 0.8, O.hi ? 12 : 8);
     if (O.st >= 2 && o.dus) { const d = o.dus;   // [x, z, polovica dolžine, polmer, x konca cevi]
       O.nastavi({ mat: 'kovina', col: ALU0 }); O.valj([x + 0.12, y, z], [d[0], y - 0.02, d[1]], r * 0.7, r * 0.7, 8);
@@ -211,7 +211,7 @@
   // prečni vrstni motor pod pokrovom: pokrov ventilov, sesalne cevi, zbiralnik, filter, akumulator, posoda, palica, pokrov olja
   function motor(O, x, y, o) {
     if (O.st < 2) return; const n = o.n || 4, zs = o.zs || 0.56, kor = 0.14;
-    O.nastavi({ mat: 'lak', cona: 'spredaj', del: 'motor', col: o.col }); O.kv(x, y, 0.02, 0.2, 0.05, kor * n);
+    O.nastavi({ mat: 'lak', cona: 'spredaj', del: null, col: o.col }); O.kv(x, y, 0.02, 0.2, 0.05, kor * n);
     O.nastavi({ mat: 'kovina', col: ALU0 });
     for (let k = 0; k < n; k++) { const z = 0.02 - kor * (n - 1) / 2 + k * kor; O.valj([x - 0.11, y, z], [x - 0.25, y + 0.05, z], 0.024, 0.024, 8); O.valj([x, y + 0.025, z], [x, y + 0.04, z], 0.018, 0.018, 6); }
     O.valj([x - 0.27, y + 0.05, -kor * n / 2 - 0.02], [x - 0.27, y + 0.05, kor * n / 2 + 0.02], 0.05, 0.05, 10);
@@ -251,7 +251,7 @@
   }
   // brisalec: os, ročica, metlica z gumo; a = os (Vector3), b0/b1 = konca metlice
   function brisalec(O, a, b0, b1, cona) {
-    const V = O.V; O.nastavi({ mat: 'mat', cona: cona || 'spredaj', del: 'brisalci', col: [0.17, 0.17, 0.18] });
+    const V = O.V; O.nastavi({ mat: 'mat', cona: cona || 'spredaj', del: cona === 'zadaj' ? 'wiperRear' : 'wiperFront', col: [0.17, 0.17, 0.18] });
     O.valj(a, a.clone().add(V(0, 0.025, 0)), 0.016, 0.014, 8); const m = b0.clone().add(b1).multiplyScalar(0.5);
     O.trak([a.clone().add(V(0, 0.014, 0)), m], 0.014, 0.009); O.trak([b0, b1], 0.018, 0.012);
     if (O.st >= 2) { O.nastavi({ col: [0.13, 0.13, 0.14] }); O.trak([b0.clone().add(V(0, -0.008, 0)), b1.clone().add(V(0, -0.008, 0))], 0.006, 0.006); }
@@ -304,7 +304,7 @@
   // vrstni dizelski motor (tovornjak, terenec): blok, pokrov ventilov, brizgalke, turbo, hladilnik spredaj, jermen
   function dizel(O, x, y, o) {
     if (O.st < 2) return; const n = o.n || 6, kor = o.kor || 0.14, L = kor * n, ox = o.vzdolz !== false;
-    O.nastavi({ mat: 'lak', cona: o.cona || 'spredaj', del: 'motor', col: o.col || [0.55, 0.6, 0.66] }); O.kv(x, y, 0, L, 0.42, 0.42);
+    O.nastavi({ mat: 'lak', cona: o.cona || 'spredaj', del: null, col: o.col || [0.55, 0.6, 0.66] }); O.kv(x, y, 0, L, 0.42, 0.42);
     O.nastavi({ mat: 'lak', col: o.ventili || [0.78, 0.14, 0.12] }); O.kv(x, y + 0.24, 0, L * 0.96, 0.07, 0.3);
     O.nastavi({ mat: 'kovina', col: [0.72, 0.73, 0.76] }); for (let k = 0; k < n; k++) { const xx = x - L / 2 + kor * (k + 0.5); O.valj([xx, y + 0.27, 0.06], [xx, y + 0.31, 0.06], 0.014, 0.014, 6); O.valj([xx, y + 0.1, -0.22], [xx, y + 0.04, -0.34], 0.026, 0.026, 8); }
     O.valj([x - L / 2, y + 0.04, -0.34], [x + L / 2, y + 0.04, -0.34], 0.04, 0.04, 10);   // izpušni zbiralnik
@@ -320,7 +320,7 @@
   // V-motor (limuzina, vran): dve glavi pod kotom, sesalni zbiralnik, filter, razdelilec ali tuljave
   function vmotor(O, x, y, o) {
     if (O.st < 2) return; const L = o.L || 0.62, n = o.n || 4;
-    O.nastavi({ mat: 'lak', cona: o.cona || 'spredaj', del: 'motor', col: o.col || [0.55, 0.6, 0.66] }); O.kv(x, y - 0.06, 0, L, 0.3, 0.36);
+    O.nastavi({ mat: 'lak', cona: o.cona || 'spredaj', del: null, col: o.col || [0.55, 0.6, 0.66] }); O.kv(x, y - 0.06, 0, L, 0.3, 0.36);
     for (const sd of [-1, 1]) { O.nastavi({ mat: 'lak', col: o.ventili || o.col || [0.55, 0.6, 0.66] }); O.kv(x, y + 0.1, sd * 0.24, L * 0.95, 0.07, 0.16, [sd * 0.5, 0, 0]);
       O.nastavi({ mat: 'kovina', col: [0.62, 0.62, 0.65] }); for (let k = 0; k < n; k++) { const xx = x - L / 2 + L * (k + 0.5) / n; O.valj([xx, y - 0.02, sd * 0.3], [xx, y - 0.1, sd * 0.42], 0.022, 0.022, 6); }
       O.valj([x - L / 2, y - 0.1, sd * 0.42], [x + L / 2, y - 0.12, sd * 0.42], 0.03, 0.03, 8);
@@ -401,7 +401,7 @@
     { const dB = 'odbijac-spredaj';
       O.nastavi({ mat: 'mat', cona: 'spredaj', del: dB, col: GUMA }); O.kv(2.524, 1.3, 0, 0.012, 0.05, 2.2);
       O.nastavi({ mat: 'kovina', col: [0.6, 0.61, 0.64] }); for (const z of [-0.95, -0.5, 0.5, 0.95]) O.valj([2.52, 1.4, z], [2.53, 1.4, z], 0.016, 0.016, 6);
-      O.nastavi({ mat: 'lak', col: [0.86, 0.2, 0.15] }); for (const sd of [-1, 1]) { O.kv(2.53, 1.24, sd * 0.68, 0.06, 0.04, 0.03); O.obroc([2.57, 1.22, sd * 0.68], [0, 0, 1], 0.04, 0.012, 10); } }
+      O.nastavi({ mat: 'lak', col: [0.86, 0.2, 0.15] }); for (const sd of [-1, 1]) { O.kv(2.49, 1.24, sd * 0.68, 0.06, 0.04, 0.03); O.obroc([2.47, 1.22, sd * 0.68], [0, 0, 1], 0.04, 0.012, 10); } }
     zaOdbijacem(O, 2.42, -2.42, 1.3, 1.9, null);
     // ---- streha: varnostna luč (prekinitev vžiga), antena; zadnja stena kabine: tesnilo stekla ----
     O.nastavi({ mat: 'mat', cona: 'streha', del: null, col: OKV }); O.valj([-0.1, 3.08, 0], [-0.1, 3.12, 0], 0.07, 0.07, 12);
@@ -424,9 +424,9 @@
         if (st >= 2) { O.nastavi({ mat: 'steklo', col: c.map(v => Math.min(1, v + 0.08)) }); for (let k = 0; k < 3; k++) O.kv(-2.514, 1.95 + dy + k * 0.03, sd * 0.94, 0.003, 0.005, 0.13); } } }
     { O.nastavi({ mat: 'mat', cona: 'zadaj', del: 'odbijac-zadaj', col: GUMA }); O.kv(-2.524, 1.3, 0, 0.012, 0.05, 2.2);
       O.nastavi({ mat: 'kovina', col: [0.6, 0.61, 0.64] }); for (const z of [-0.95, -0.5, 0.5, 0.95]) O.valj([-2.52, 1.4, z], [-2.53, 1.4, z], 0.016, 0.016, 6);
-      O.nastavi({ mat: 'lak', col: [0.86, 0.2, 0.15] }); O.obroc([-2.57, 1.22, 0], [0, 0, 1], 0.045, 0.013, 10); }
+      O.nastavi({ mat: 'lak', col: [0.86, 0.2, 0.15] }); O.obroc([-2.47, 1.22, 0], [0, 0, 1], 0.045, 0.013, 10); }
     // ---- motor V8 pod kompresorjem (viden brez pokrova), hladilnik, akumulator ----
-    if (st >= 2) { O.nastavi({ mat: 'kovina', cona: 'spredaj', del: 'motor', col: [0.62, 0.62, 0.65] }); for (const sd of [-1, 1]) for (let k = 0; k < 5; k++) O.valj([1.38 + k * 0.17, 2.035, sd * 0.3], [1.38 + k * 0.17, 2.05, sd * 0.3], 0.012, 0.012, 6);
+    if (st >= 2) { O.nastavi({ mat: 'kovina', cona: 'spredaj', del: null, col: [0.62, 0.62, 0.65] }); for (const sd of [-1, 1]) for (let k = 0; k < 5; k++) O.valj([1.38 + k * 0.17, 2.035, sd * 0.3], [1.38 + k * 0.17, 2.05, sd * 0.3], 0.012, 0.012, 6);
       O.nastavi({ mat: 'mat', col: [0.86, 0.85, 0.8] }); for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) O.valj([1.43 + k * 0.17, 1.98, sd * 0.4], [1.43 + k * 0.17, 1.9, sd * 0.5], 0.008, 0.008, 5);
       O.nastavi({ mat: 'kovina', cona: 'spredaj', del: null, col: ALU }); O.kv(2.3, 1.42, 0, 0.05, 0.56, 1.3); O.nastavi({ mat: 'mat', col: [0.3, 0.31, 0.33] }); for (let k = 0; k < 9; k++) O.kv(2.33, 1.17 + k * 0.06, 0, 0.006, 0.008, 1.26); }
     // ---- notranjost: sedež s pasovi (pettočkovni), volan na sredini, armatura s stikali, gasilni aparat, blazine na kletki ----
