@@ -126,11 +126,11 @@
   "jsMs": 1.8
  },
  "sosnova": {
-  "calls": 204,
-  "maxCalls": 249,
-  "kverts": 654,
-  "maxKverts": 829,
-  "jsMs": 0.82
+  "calls": 201,
+  "maxCalls": 246,
+  "kverts": 379,
+  "maxKverts": 552,
+  "jsMs": 0.53
  },
  "izoard": {
   "calls": 190,
@@ -149,9 +149,9 @@
  "kildare": {
   "calls": 227,
   "maxCalls": 262,
-  "kverts": 536,
-  "maxKverts": 625,
-  "jsMs": 1.63
+  "kverts": 511,
+  "maxKverts": 595,
+  "jsMs": 0.5
  },
  "sacalobra": {
   "calls": 237,

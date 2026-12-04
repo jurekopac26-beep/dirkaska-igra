@@ -162,10 +162,12 @@
     35: { h: 12.5, b0: 1.15, b1: 0.4, pn: 4, head: 'small', arms: [[11.4, 2.3]], ph: [[-2.2, 11.8], [2.2, 11.8], [0, 13.7]], ew: [], r: 0.06, wr: 0.03 },
   };
   const STEEL = [0.55, 0.57, 0.57], STEEL2 = [0.48, 0.5, 0.5], GLASSI = [0.6, 0.66, 0.62], WIRE = [0.34, 0.35, 0.36];
-  // a pylon at (x, y, z), its arms across rot (the line's way + 90°): legs, bracing (none far from the road: lite), arms, insulators; ->
-  // its conductors' points in the world (the phases, then the earth wires)
-  function soPylon(g, x, y, z, rot, Q, pole, lite, pc) {
-    const rod = API.ouRod, c = Math.cos(rot), s = Math.sin(rot), W = (u, h, v) => [x + c * u - s * v, y + h, z + s * u + c * v];   // (u across, along the arms; v along the line)
+  // a pylon at (x, y, z), its arms across rot (the line's way + 90°): legs, bracing (none far from the road: lite; there the struts
+  // of every other panel only), arms, insulators; ->
+  // its conductors' points in the world (the phases, then the earth wires). g2: where its thin members go (the struts and the bracing,
+  // a few centimetres: their shadows less than a texel of the shadow map's; a chunk without shadows), g if none
+  function soPylon(g, x, y, z, rot, Q, pole, lite, pc, g2) {
+    const rod = API.ouRod, t = g2 || g, c = Math.cos(rot), s = Math.sin(rot), W = (u, h, v) => [x + c * u - s * v, y + h, z + s * u + c * v];   // (u across, along the arms; v along the line)
     if (pole) {   // a concrete pole: a slim tapering shaft, a steel crossarm, the insulators on top of it (pc: another pole's colour, Kildare's wooden ones)
       const PC = pc || [0.68, 0.67, 0.63];
       box(g, x, y - 0.3, z, 0.42, Q.h + 1.5, 0.3, rot, PC); box(g, x, y + Q.h + 1.2, z, 0.26, 0.3, 0.2, rot, PC);
@@ -175,16 +177,16 @@
       for (const f of legs) rod(g, at(f, -0.3), at(f, H), Q.r, STEEL, 3);   // the four legs
       const ys = []; for (let k = 0; k <= Q.pn; k++) ys.push(H * Math.pow(k / Q.pn, 0.82));   // (the panels: taller at the foot)
       for (let k = 0; k <= Q.pn; k++) for (let f = 0; f < 4; f++) { const a = legs[f], b = legs[(f + 1) % 4];
-        if (k > 0) rod(g, at(a, ys[k]), at(b, ys[k]), Q.r * 0.55, STEEL2, 3);   // the struts at each panel's top
+        if (k > 0 && (!lite || k % 2 === 0 || k === Q.pn)) rod(t, at(a, ys[k]), at(b, ys[k]), Q.r * 0.55, STEEL2, 3);   // the struts at each panel's top
         if (lite || k === Q.pn) continue;
-        rod(g, at(a, ys[k]), at(b, ys[k + 1]), Q.r * 0.4, STEEL2, 3); rod(g, at(b, ys[k]), at(a, ys[k + 1]), Q.r * 0.4, STEEL2, 3); }   // the X bracing on the four faces
+        rod(t, at(a, ys[k]), at(b, ys[k + 1]), Q.r * 0.4, STEEL2, 3); rod(t, at(b, ys[k]), at(a, ys[k + 1]), Q.r * 0.4, STEEL2, 3); }   // the X bracing on the four faces
       const b1 = Q.b1;
       if (Q.head === 'y') {   // two legs from the waist out and up to the beam, the beam across, the earth-wire peaks
         const T = Q.top, A = Q.A;
-        for (const sd of [-1, 1]) for (const v of [-1, 1]) { rod(g, W(sd * b1, H, v * b1), W(sd * 6.2, T, v * 0.9), Q.r, STEEL, 3); if (!lite) rod(g, W(-sd * b1, H, v * b1), W(sd * 6.2, T - 2.2, v * 0.9), Q.r * 0.45, STEEL2, 3); }
+        for (const sd of [-1, 1]) for (const v of [-1, 1]) { rod(g, W(sd * b1, H, v * b1), W(sd * 6.2, T, v * 0.9), Q.r, STEEL, 3); if (!lite) rod(t, W(-sd * b1, H, v * b1), W(sd * 6.2, T - 2.2, v * 0.9), Q.r * 0.45, STEEL2, 3); }
         for (const v of [-1, 1]) { rod(g, W(-A, T, v * 0.9), W(A, T, v * 0.9), Q.r * 0.8, STEEL, 3); rod(g, W(-A + 1.5, T - 1.6, v * 0.5), W(A - 1.5, T - 1.6, v * 0.5), Q.r * 0.6, STEEL2, 3);
           for (const sd of [-1, 1]) rod(g, W(sd * A, T, v * 0.9), W(sd * (A - 1.5), T - 1.6, v * 0.5), Q.r * 0.6, STEEL2, 3); }
-        if (!lite) for (let u = -A + 2.5; u < A - 1; u += 2.5) rod(g, W(u, T, 0.9), W(u + 1.25, T - 1.6, 0.5), Q.r * 0.35, STEEL2, 3);
+        if (!lite) for (let u = -A + 2.5; u < A - 1; u += 2.5) rod(t, W(u, T, 0.9), W(u + 1.25, T - 1.6, 0.5), Q.r * 0.35, STEEL2, 3);
         for (const [u, hh] of Q.ew) rod(g, W(u, T, 0), W(u, hh, 0), Q.r * 0.7, STEEL, 3);
         for (const [u, hh] of Q.ph) rod(g, W(u, T - 0.1, 0), W(u, hh, 0), 0.13, GLASSI, 3);   // the insulator strings
       } else {   // the crossarms: two lower chords and an upper one from the shaft to the tip; the insulators
@@ -206,26 +208,29 @@
   }
 
   // the power lines: their pylons within 700 m of the road (the bracing up to 280 m out), the conductors and the earth wires sagging
-  // between them (8 segments a span, a thin ribbon each way); no pylon on the road or in its run-offs (OSM's poles in the wide one before
-  // the east hairpin, a 35 kV line's: left out, the wires carried across from the pole before to the one after them). The near
-  // pylons in the scenery's chunks (their shadows), the far ones and the wires in chunks of their own, 1 km, without shadows (in the
-  // scenery's they made a draw call of each far one)
+  // between them (2 to 8 segments a span, as many as keep the chords within 15 cm of the curve; a thin ribbon each way); no pylon on
+  // the road or in its run-offs (OSM's poles in the wide one before the east hairpin, a 35 kV line's: left out, the wires carried
+  // across from the pole before to the one after them). The near
+  // pylons in the scenery's chunks (their shadows), their thin members in chunks of their own as big as those, 256 m, without shadows
+  // (theirs less than a texel of the shadow map's: they only cost); the far ones and the wires in chunks of their own, 512 m, without
+  // shadows (in the scenery's they made a draw call of each far one; at 1 km all of them were in view from everywhere)
   function soPower({ root, scen, matV, exclPush, CR }, st, pc) {   // (pc: the poles' colour, if not concrete)
-    const farW = new Chunks(1024);
+    const farW = new Chunks(512), thin = new Chunks(256);
     for (const [kv, p] of (API.T.def.sk || {}).power || []) {
       const Q = SO_PY[kv] || SO_PY[35], pts = []; for (let k = 0; k + 2 < p.length; k += 3) pts.push([p[k], p[k + 1], p[k + 2]]);
       const tops = pts.map(([x, z, kind], k) => {
         const rd = nrDist(x, z), q = nrNear(x, z); if (rd > 700) return null; if (q.i >= 0 && q.dd < 1) return 0;   // (0: a pole in a run-off, left out: the wires go across to the next one)
         const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], rot = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;
         let y = 1e9; for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + dx * Q.b0, z + dz * Q.b0));
-        const T = soPylon(rd > 280 ? farW.get(x, z) : scen.get(x, z), x, y, z, rot, Q, kind === 2 && kv <= 35, rd > 280, pc);
+        const T = soPylon(rd > 280 ? farW.get(x, z) : scen.get(x, z), x, y, z, rot, Q, kind === 2 && kv <= 35, rd > 280, pc, (rd > 280 ? farW : thin).get(x, z));
         exclPush(x, z, Q.b0 * 1.5 + 2); CR.avoid(x, z, Q.b0 + 1); st.pylons++;
         return T;
       });
       for (let k = 0, j = -1; k < pts.length; k++) { if (tops[k] === 0) continue;   // (the span from the last pole drawn, across those left out)
         const A = j >= 0 && tops[j], B = tops[k]; j = k; if (!A || !B) continue;
         for (let m = 0; m < Math.min(A.length, B.length); m++) { const a = A[m], b = B[m], L = Math.hypot(b[0] - a[0], b[2] - a[2]), sag = L * L / 8 / (m < Q.ph.length ? 1500 : 1900), wr = m < Q.ph.length ? Q.wr : 0.025;
-          for (let q = 0; q < 8; q++) { const t0 = q / 8, t1 = (q + 1) / 8, p0 = [lerp(a[0], b[0], t0), lerp(a[1], b[1], t0) - 4 * sag * t0 * (1 - t0), lerp(a[2], b[2], t0)], p1 = [lerp(a[0], b[0], t1), lerp(a[1], b[1], t1) - 4 * sag * t1 * (1 - t1), lerp(a[2], b[2], t1)];
+          const ns = clamp(Math.ceil(Math.sqrt(sag / 0.15)), 2, 8);   // (a chord's off the parabola by sag / ns²)
+          for (let q = 0; q < ns; q++) { const t0 = q / ns, t1 = (q + 1) / ns, p0 = [lerp(a[0], b[0], t0), lerp(a[1], b[1], t0) - 4 * sag * t0 * (1 - t0), lerp(a[2], b[2], t0)], p1 = [lerp(a[0], b[0], t1), lerp(a[1], b[1], t1) - 4 * sag * t1 * (1 - t1), lerp(a[2], b[2], t1)];
             const g = farW.get(p0[0], p0[2]), dx = p1[0] - p0[0], dz = p1[2] - p0[2], dl = Math.hypot(dx, dz) || 1, ox = -dz / dl * wr, oz = dx / dl * wr;
             g.quadO(p0, p1, [p1[0], p1[1] + wr * 2, p1[2]], [p0[0], p0[1] + wr * 2, p0[2]], WIRE, [(p0[0] + p1[0]) / 2 + ox * 10, p0[1], (p0[2] + p1[2]) / 2 + oz * 10]);
             g.quadO(p0, p1, [p1[0], p1[1] + wr * 2, p1[2]], [p0[0], p0[1] + wr * 2, p0[2]], WIRE, [(p0[0] + p1[0]) / 2 - ox * 10, p0[1], (p0[2] + p1[2]) / 2 - oz * 10]);
@@ -233,6 +238,7 @@
           st.spans++; } }
     }
     farW.addTo(root, matV, false, true);
+    thin.addTo(root, matV, false, true);
   }
   API.soPower = soPower;   // (Kildare's power lines too: js/world-kildare.js)
 
