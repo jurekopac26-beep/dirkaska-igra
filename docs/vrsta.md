@@ -151,6 +151,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.24 | #1030 | Grafika: telefon, gumirana linija kroga v enem obsegu risanja (`grafika/telefon-oglisca`) | partyslo | osnutek; konflikt z `main`, počaka (grafika, ne rešuje Združevanje). |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
-| 10.27 | #1013 Porto Moniz: manj klicev risanja | robni sloji (bt7, bt44, bt73) združeni po 256 m celicah, slike pred/po enake. Osnova `zbirna/grafika-chase-bt-3` (#982): na `main` za #982 ali z njo | croatiadata | 2. 12.: svež `main` spojen, klici preverjeni; osnutek do vrste, predaja v opisu PR |
+| 10.27 | #1013 Porto Moniz: manj klicev risanja | robni sloji (bt7, bt44, bt73) združeni po 256 m celicah, slike pred/po enake. Osnova `zbirna/grafika-chase-bt-3` (#982): na `main` za #982 ali z njo | croatiadata | 4. 12.: merjeno od vrednosti po #982 (odločitev 4. 12.; #982 gre prva na `main`): vrh klicev 288 → 263, slike pred/po v `docs/slike/portomoniz-klici/`. Osnutek do vrste, predaja v opisu PR |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
