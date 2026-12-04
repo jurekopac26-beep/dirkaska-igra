@@ -1648,14 +1648,14 @@
  "savusavu": {
   "meshes": 2043,
   "verts": 1385247,
-  "instances": 35688,
+  "instances": 35690,
   "props": 72,
   "crowd": 160,
-  "world": "e048971e",
+  "world": "ff6ad441",
   "propsHash": "37e200a6",
   "floor": "b69196fb/5684",
   "groups": {
-   "-:MeshLambertMaterial": "5978874f",
+   "-:MeshLambertMaterial": "d21c064b",
    "-:MeshPhongMaterial": "e8681707",
    "-:MeshBasicMaterial": "d683e0f1",
    "rob:MeshLambertMaterial": "862c1410",
