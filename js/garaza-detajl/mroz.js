@@ -101,7 +101,7 @@
     }
     B.kvader(plast, 'zadaj', null, -2.95, 0.98, 0, 0.02, 0.6, 1.88);   // notranja stran vrat kesona
     B.kvader(alu, 'zadaj', null, -3.01, 1.22, 0, 0.012, 0.04, 0.22);   // ročaj vrat kesona
-    B.kvader(jeklo, 'zadaj', 'odbijac-zadaj', -3.08, 0.5, 0, 0.16, 0.08, 0.1); B.kvader(jeklo, 'zadaj', 'odbijac-zadaj', -3.17, 0.5, 0, 0.04, 0.06, 0.06);   // sprejemnik vlečne kljuke
+    B.kvader(jeklo, 'zadaj', 'odbijac-zadaj', -2.97, 0.5, 0, 0.12, 0.08, 0.1); B.kvader(jeklo, 'zadaj', 'odbijac-zadaj', -3.02, 0.5, 0, 0.04, 0.06, 0.06);   // (v obrisu dirkalnega avta)   // sprejemnik vlečne kljuke
     B.kvader(jeklo, 'zadaj', 'odbijac-zadaj', -3.03, 0.62, 0, 0.04, 0.04, 0.3);   // stopnica v odbijaču
 
     /* kabina: armatura z zaslonom, volan, pedala, sedeži s pasovi, sredinska konzola s stikali */
@@ -135,9 +135,9 @@
       B.kvader(alu, c, v, 0.95, 1.12, s * (hw - 0.08), 0.12, 0.025, 0.02);   // notranja kljuka
       B.kvader(alu, c, v, 0.25, 1.2, s * (hw + 0.012), 0.16, 0.024, 0.008);   // ploska zunanja kljuka
       B.kvader(plast, c, v, 0.75, 1.27, s * (hw - 0.01), 1.46, 0.02, 0.03);   // tesnilo okna
-      B.kvader(steklo, 'streha', 'ogledalo-' + c, 1.47, 1.36, s * 1.13, 0.01, 0.1, 0.17);   // steklo ogledala
-      B.kvader(plast, 'streha', 'ogledalo-' + c, 1.47, 1.29, s * 1.06, 0.06, 0.03, 0.08);   // podnožje
-      B.kvader(oranzno, 'streha', 'ogledalo-' + c, 1.43, 1.32, s * 1.18, 0.02, 0.012, 0.09);   // smernik v ogledalu
+      B.kvader(steklo, c, 'ogledalo-' + c, 1.47, 1.36, s * 1.06, 0.01, 0.1, 0.17);   // steklo ogledala
+      B.kvader(plast, c, 'ogledalo-' + c, 1.47, 1.29, s * 0.99, 0.06, 0.03, 0.08);   // podnožje
+      B.kvader(oranzno, c, 'ogledalo-' + c, 1.43, 1.32, s * 1.11, 0.02, 0.012, 0.09);   // smernik v ogledalu
     }
 
     /* streha in vetrobransko steklo: tesnila, brisalca, nosilca prtljage, tretja zavorna luč, kamera kesona */
