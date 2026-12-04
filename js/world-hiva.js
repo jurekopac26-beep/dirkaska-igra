@@ -174,6 +174,7 @@
        crowd behind it (a closed lap: no barriers across the road) ---- */
     const startArea = (i) => { const d = dS(i * ds); return d < 140 || d > L - 120; };
     const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 concrete, 1 white wall and fence
+    const OB = World.obcestje && World.obcestje.za('hiva') ? World.obcestje.gradi(T, { id: 'hiva', Pt, lc: (x, z) => nrLCf(x, z, 3), onRoad: (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), brez: startArea }) : null;   // (the kerbs and signs by the road: js/world-obcestje.js, js/world-obcestje-b.js)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const conc = [0.84, 0.82, 0.78], concD = [0.64, 0.62, 0.58], concT = [0.9, 0.88, 0.84], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
     const wallRow = (gr, f, side, k) => {   // (f: a station, fractional at a side road's mouth)
@@ -193,6 +194,7 @@
           const r = wallRow(gr, f, side, k); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
         }
       }
+      if (OB) OB.dodaj(gr, c0, Math.min(c0 + RC, N));
       addM(gr, rMat, true);
     }
     const scen = new Chunks(128);
