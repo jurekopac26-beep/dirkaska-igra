@@ -9,7 +9,7 @@ Zahodni konec obalne ceste vzhodno od Savusavuja na južni obali otoka Vanua Lev
 - **Promet**: dvoboj z enim tekmecem po odprti cesti v obe smeri: predvsem avtomobili in poltovornjaki, kombiji in odprti avtobusi med vasmi, tovornjaki, malo motorjev; ob cesti redki kolesarji.
 - **Policija**: beg pred policijo do Savusavuja. Patrulje imajo ob bokih generičen napis POLICE (brez imena ali znaka katere koli službe), v rezultatih pobega piše »Do Savusavuja v …«.
 - **Imena pod uro**: Planota pri letališču, Sleme · 78 m, Nad zalivom Savusavu in Savusavu na cilju; komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu.
-- **Oblika in višine**: sredinska črta je iz OpenStreetMap (zglajena). OpenStreetMap nima podatka o širini ceste; v igri je cesta široka 10 m, da je prostora za tekmece. Višine so iz višinskega modela Copernicus DEM GLO-30, očiščene (drseča mediana, gor in dol, kot gre cesta, glajenje, največ 12 %).
+- **Oblika in višine**: sredinska črta je iz OpenStreetMap (zglajena). OpenStreetMap nima podatka o širini ceste (oznake ceste: »Viri stavb in oznake ceste«); v igri je cesta široka 10 m, da je prostora za tekmece. Višine so iz višinskega modela Copernicus DEM GLO-30, očiščene (drseča mediana, gor in dol, kot gre cesta, glajenje, največ 12 %).
 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.savusavu`, tropski kot Hải Vân):
 
@@ -49,11 +49,22 @@ Lasten graditelj `js/world-savusavu.js` (ovije `L.extra` skupnega sveta prelaza,
 
 ## Stavbe po obrisih (realizem)
 
-`js/world-savusavu.js` (ovije še `L.pre`): 83 od 708 stavb do 430 m od ceste stoji na svojem obrisu iz OpenStreetMap namesto na pravokotniku okoli njega: stavbe v obliki L ali U in druge, ki pokrijejo manj kot 80 % pravokotnika (69), in daljše od 34 m ali širše od 20 m (14; skupni svet jih odreže na 34 × 20 m, npr. 67 m dolgo stavbo ob glavni ulici). Obrisi iz Overture Maps (izdaja 2026-11-18.0, stavbe iz OpenStreetMap), poenostavljeni na 0,3 m. Slike `docs/slike/savusavu/obrisi-<m>m-{pred,po}.webp` (30 m, 2400 m).
+`js/world-savusavu.js` (ovije še `L.pre`): 83 od 708 stavb do 430 m od ceste stoji na svojem obrisu iz OpenStreetMap namesto na pravokotniku okoli njega: stavbe v obliki L ali U in druge, ki pokrijejo manj kot 80 % pravokotnika (69), in daljše od 34 m ali širše od 20 m (14; skupni svet jih odreže na 34 × 20 m, npr. 67 m dolgo stavbo ob glavni ulici). Obrisi iz OpenStreetMap, poenostavljeni na 0,3 m (prvič prenešeni prek Overture Maps, izdaja 2026-11-18.0; preverjeni proti OpenStreetMap 4. 12. 2026: »Viri stavb in oznake ceste«). Slike `docs/slike/savusavu/obrisi-<m>m-{pred,po}.webp` (30 m, 2400 m).
 
 - **Videz** kot pri drugih hišah skupnega sveta: kamnit podstavek, lesena etaža (velika hiša dve), okna na vsake 4 m stene; streha iz valovite pločevine (barva iz `L.roofs`).
 - **Predpostavke**: OpenStreetMap tu nima višine, oblike strehe ali barve za nobeno od teh stavb, zato je višina tista iz skupnega sveta (3,2 m, velika hiša 6,2 m), streha nizka in ravna na obrisu s 40 cm napusča. Stojnic in lop (manj kot 30 m²) ne spreminja. Stavba, ki bi ji širša cesta v igri ali morje vzela vogal, ostane pravokotna.
 - **Ni uporabljeno**: barve streh iz Sentinel-2 (piksel 10 m je za te strehe pregrob, pri 363 od 960 stavb prevlada rastje); širina ceste (OpenStreetMap je nima); višinski profil že sledi Copernicus DEM (največ 3,5 m odmika).
 - **Zmogljivost**: obrisi v obstoječih kosih okolice: na sliko največ 232 klicev (prej 232), 668 tisoč oglišč (prej 665 tisoč), meja 300 in 900 tisoč.
+
+## Viri stavb in oznake ceste (4. 12. 2026)
+
+Primerjava z OpenStreetMap neposredno (`api.openstreetmap.org`, okvir proge, 1695 stavb), prej dosegljiv samo prek Overture Maps.
+
+- **Stavbe** (`def.bld`, 960 do 700 m od ceste): 958 se z OpenStreetMap ujema (središče do 0,3 m, enake mere, smer in višina iz `building:levels` pri treh). Dve sta bili v kopiji Overture zamaknjeni in sta zdaj tam, kjer ju ima OpenStreetMap: pot 1148279736 (7,5 m, 257 m od ceste) in 1148279737 (3,6 m, 165 m od ceste). Novih stavb v OpenStreetMap v pasu ni.
+- **Obrisi** (83, »Stavbe po obrisih«): vsi se z obrisi iz OpenStreetMap, poenostavljenimi na 0,3 m, ujemajo do 0,26 m, zato ostanejo. Nobena stavba ni samo iz Overture (orodje je že prej vzelo samo stavbe z virom OpenStreetMap).
+- **Cesta proge** (vidik 6): ves odsek od starta do cilja je `highway=secondary`, `lanes=2`, `surface=asphalt` (poti 223935821, 508816750, 508816753, 508816755); oznake `width` nima nobena. V igri ostane kot je: dva pasova z belo sredinsko črto, asfalt, širina 10 m (`halfWidth: 5`, prostor za tekmece). ~100 m za ciljem ima OpenStreetMap 50 m ceste razdeljene na dva enosmerna kraka (`oneway=yes`, 2 pasova); v igri ostane ena cesta.
+- **Stranske poti** (»Ob cesti«): `surface=unpaved` ima še vedno 7 poti, 7 jih nima oznake; `width` in `lanes` nima nobena, zato ostanejo širine po razredu.
+- **Zmogljivost**: brez sprememb (isto število stavb in obrisov).
+- Ročni popravek dveh stavb v `js/tracks/savusavu.js` bi ponoven zagon orodja (Overture) povozil; zapisano v komentarju tam.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py savusavu --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
