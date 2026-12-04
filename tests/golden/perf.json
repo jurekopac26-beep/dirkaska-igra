@@ -98,11 +98,11 @@
   "jsMs": 1.22
  },
  "livorno": {
-  "calls": 155,
-  "maxCalls": 185,
-  "kverts": 370,
-  "maxKverts": 461,
-  "jsMs": 2.88
+  "calls": 154,
+  "maxCalls": 174,
+  "kverts": 335,
+  "maxKverts": 443,
+  "jsMs": 1.53
  },
  "balea": {
   "calls": 166,
