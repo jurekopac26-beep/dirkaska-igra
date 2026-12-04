@@ -571,9 +571,9 @@
  "chamarel": {
   "calls": 171,
   "maxCalls": 206,
-  "kverts": 542,
-  "maxKverts": 804,
-  "jsMs": 1.17
+  "kverts": 488,
+  "maxKverts": 676,
+  "jsMs": 0.95
  },
  "trebevic": {
   "calls": 161,
