@@ -471,6 +471,13 @@
     const kerb = [new Uint8Array(N), new Uint8Array(N)];   // inside of every bend, outside in the tighter ones
     for (let i = 0; i < N; i++) if (T.curb[i]) { const k = T.k[i]; for (const side of [-1, 1]) { const inside = side * k > 0; if (inside || Math.abs(k) > 1 / 70) kerb[side > 0 ? 1 : 0][i] = 1; } }
     pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
+    // oprema (?oprema=1 or 2): where the track has def.kerbs (the kerbs OpenStreetMap maps, js/tracks/<id>.js), the kerbs only there, each on its own
+    // side; drawn only: T.curb (the surface, the physics, the AI) stays as it is. With 2 also def.kerbCol, the kerb's two colours as OSM tags them
+    const OPR = (() => { try { return typeof location !== 'undefined' ? +(new URLSearchParams(location.search).get('oprema') || 0) : 0; } catch (e) { return 0; } })();
+    if (OPR && def.kerbs) { kerb[0].fill(0); kerb[1].fill(0); for (const [s0, len, sd] of def.kerbs) for (let q = 0; q <= len; q += ds / 2) kerb[sd > 0 ? 1 : 0][T.idx(s0 + q)] = 1;
+      if (OPR === 2 && def.kerbCol) { const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d');   // (two 1 m blocks, as tex.curb)
+        x.fillStyle = def.kerbCol[0]; x.fillRect(0, 0, 32, 32); x.fillStyle = def.kerbCol[1]; x.fillRect(0, 32, 32, 32);
+        const t = ownTex(new THREE.CanvasTexture(c)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tex.curb.anisotropy || 4; cMat.map = t; } }
     // a road of tarmac and gravel (def.surf: Kildare's rallycross): its gravel (Core's sf 5) drawn as gravel (js/world.js's makadam: the
     // driven line darker and browner, the loose stones paler, a berm at the edges), no lines on it, no kerbs (Core) and no marks (below)
     const SFG = T.sf ? T.sf.map(v => (v === 5 ? 1 : 0)) : null;
