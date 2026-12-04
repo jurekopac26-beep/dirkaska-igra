@@ -1344,16 +1344,16 @@
   }
  },
  "isalo": {
-  "meshes": 468,
+  "meshes": 548,
   "verts": 852580,
   "instances": 1274,
   "props": 0,
   "crowd": 84,
-  "world": "d5d02e0c",
+  "world": "ec00b8f8",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "d58dd273",
+   "-:MeshLambertMaterial": "4a7ea5d7",
    "crowd:MeshLambertMaterial": "bbf55e50",
    "rob:MeshLambertMaterial": "59b3f049",
    "flags:MeshLambertMaterial": "c3d43254",
