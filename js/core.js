@@ -245,7 +245,7 @@ const Core = (function () {
         const i = this.idx(this.startS + d), f = Math.min(sstep(a - e, a, d), sstep(b + e, b, d)); if (sd < 0) this.bl[i] += m * f; else this.br[i] += m * f;
       } }
       // gravel strips (def.gravelStrips = [[from, to, side, width], ...], metres after the start line, side -1 left / 1 right; closed
-      // circuits): a band of gravel from the kerb's outer edge outwards, as the strips the Red Bull Ring laid at the exits of Turns 9 and
+      // circuits): a band of gravel from the kerb's outer edge outwards, as the strips the Styria circuit laid at the exits of Turns 9 and
       // 10 in 2024 against running wide (see surface: gravel there even where the run-off beyond it is asphalt)
       this.gstrip = null;
       if (def.gravelStrips && !open) {
@@ -1779,12 +1779,18 @@ const Core = (function () {
     }
 
     // nearest point search around hint index; returns object (reused)
+    queryLook(x, z, hint, out) { this._look = 1; try { return this.query(x, z, hint, out); } finally { this._look = 0; } }   // (as query, with the side roads of def.sideLook: their surfaces as the builders draw them)
     query(x, z, hint, out) {
       const N = this.N, px = this.px, pz = this.pz;
       out = out || {};
       let bi = -1, bd = 1e18;
       const open = this.open;
-      if (hint >= 0) {
+      if (hint >= 10 && hint < N - 10) {   // (away from the ends of the lap: the 21 samples round the hint with no wrap to work out, the same samples in the same order as below; a very big field asks hundreds of times a frame)
+        for (let i = hint - 10, e = hint + 10; i <= e; i++) {
+          const dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz;
+          if (d < bd) { bd = d; bi = i; }
+        }
+      } else if (hint >= 0) {
         for (let o = -10; o <= 10; o++) {
           const i = open ? hint + o : (hint + o + N) % N;
           if (open && (i < 0 || i >= N)) continue;
@@ -1794,12 +1800,13 @@ const Core = (function () {
       }
       const pk = out.k, pj = out.kj; out.k = -1; out.deep = false;   // (a side road: out.k its index, -1 none; pk / pj: this result's last one, a hint)
       const zq = this.def.barrier && this.inZone(x, z);   // (def.barrier: in a roundabout's zone the ring's own ground, never a side road's: its legs are closed at the zone's edge)
-      if (this.stubs && hint >= 0 && bd > 400 && !zq && this._stubQ(x, z, hint, out, false, pk, pj)) return out;   // deep in a side road (the hint its junction): the road not searched
+      const sq = this.stubs && (!this.def.sideLook || this._look);   // (def.sideLook: the side roads only for the look, the world's builders' queryLook; the cars never in one)
+      if (sq && hint >= 0 && bd > 400 && !zq && this._stubQ(x, z, hint, out, false, pk, pj)) return out;   // deep in a side road (the hint its junction): the road not searched
       if (bi < 0 || bd > 60 * 60) {
         for (let i = 0; i < N; i++) { const dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } }
       }
       this._qMain(x, z, bi, out);
-      if (this.stubs && Math.abs(out.d) > this.wAt(out.a) - 1 && !zq) this._stubQ(x, z, out.a, out, true, pk, pj);   // off the asphalt: perhaps in a side road
+      if (sq && Math.abs(out.d) > this.wAt(out.a) - 1 && !zq) this._stubQ(x, z, out.a, out, true, pk, pj);   // off the asphalt: perhaps in a side road
       return out;
     }
     // is (x, z) inside a roundabout's zone (its free ground round the island, out to zr)
@@ -2011,7 +2018,9 @@ const Core = (function () {
   // in winter): its share stays COLD.snow (a makadam road in winter: Race.cold.rk 0, the rain's water does not count for the grip; the gravel
   // of a mixed stage: its wheels without the rain's share, snowK / wx.r), or a rear-driven car no longer climbs a snowy road; on winter's
   // tarmac the two multiply (0.7 x 0.65: the tarmac under falling snow about as a road packed with it)
-  const WET = 0.65, WET_BRK = 0.7, COLD = { road: 0.7, snow: 0.45 };
+  // Ice (def.ice: a track on ice, Envalira): x COLD.ice in every season and weather, its share of dry tarmac within the 11-23 % of
+  // docs/dez-sneg.md (winter tyres on groomed ice, the upper part); the rain does not count for it (rk 0, as snow on snow)
+  const WET = 0.65, WET_BRK = 0.7, COLD = { road: 0.7, snow: 0.45, ice: 0.2 };
   // tyres (Race opts tyres): slicks and rain tyres, their grip on a road with water w (0 dry .. 1 wet): slicks lose half of theirs in the wet,
   // rain tyres have less on a dry road (and wear fast there); the right ones give the plain grip (1 dry, WET in the rain). Worn out: 10 % less.
   // TYRE_BRK: the same for the brakes (of the slicks' on a dry road; the rain tyres' 0.955 there is what the grip's 0.9 leaves them: Car.stepCS)
@@ -3029,6 +3038,52 @@ const Core = (function () {
   const _wpos = [[0, 0], [0, 0], [0, 0], [0, 0]], _elv = { y: 0, grade: 0, curv: 0 }, _elv2 = { y: 0, grade: 0, curv: 0 };   // (Car.stepCS's scratch: the wheels' places, the road's height; _elv2 def.barrier's over the run-off)
   class Car {
     constructor(model, opts) {
+      // One hidden class for every car (29. 11., docs/zatikanje-start.md). Every key a car gets only sometimes or only later (below here by a
+      // condition; by the race, the rivals' driving, the pits, the parts, the look, the replay, the game's and the fun modes' own) is declared
+      // here first, in one fixed order, and left undefined: `=== undefined`, `== null` and the falsy tests read as before, the golden references
+      // are the same to the bit; only `in` and Object.keys see the keys. Without it the cars of one field ended in several hidden classes
+      // (the keys added in different orders, some on some cars only), the engine's property caches of the physics and the rivals' driving
+      // went megamorphic and the code was thrown out of its optimised form again and again: a step of a 101-car field cost about twice
+      // as much (node, Spa: 0.79 -> 0.38 ms with the far rivals at the lower rate, 1.39 -> 0.65 ms at the full rate; one car alone the same).
+      // A new key set on a car anywhere (here, game.js, render.js, a fun mode): add it to this list. Never `delete` a car's key (that drops
+      // the car to a dictionary): set it to undefined. tests/oblika-avta.test.js and tests/browser/quick.test.mjs hold the cars to one order of keys.
+      // Each key is written as a small integer first and as undefined right after (the loop under the list; the car has no other key yet), and
+      // so are the keys of the last line: those the lines below start as null or undefined and that hold a number later. A key that has held
+      // nothing but null, undefined or an object is a field of objects only to the browser's engine; a number worked out in optimised code and
+      // stored into such a field is checked on the way, a whole one (csKs is exactly 0 for most cars in most steps) fails the check, the code
+      // is thrown away and built again the same, over and over: Chromium did that to stepCS at `this.csKs += …` 76 times in two races and
+      // never got it to its top tier (22–31 -> 9–10 µs a car's step in the browser once fixed; node, which lacks that tier, never showed it).
+      // After an integer and then undefined the field takes any value and nothing is checked. A key that ever holds a number: a number first.
+      this.aeroK0 = this.aiGap = this.aiHold = this.aiThreat = this.alD = this.alSq = this.alU = this.bankSl = this.bnx = this.bnz = this.boxD = 0;
+      this.busted = this.chr = this.ck = this.ctl = this.dLower = this.dTint = this.dTy = this.deli = this.digitalSteer = this.dirt0 = this.dmgK = this.drs = 0;
+      this.drsA = this.drsEv = this.fall = this.falls = this.fenceN = this.fenceT = this.fl = this.flat = this.flt = this.flyA = this.flyG0 = this.flyP = 0;
+      this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
+      this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = this.man = 0;
+      this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvG = this.nvH = this.nvKb = this.nvP = this.nvR = 0;
+      this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
+      this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
+      this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
+      this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
+      this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
+      this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
+      this.cSr = this.color = this.csKs = this.vAngP = 0;
+      for (const k of Object.keys(this)) this[k] = undefined;
+      // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
+      // field to the engine, and the first fraction stored into it re-makes the car's hidden class from that key to the last: every car moves
+      // to the new class and the optimised code that knew the old one is thrown away and built again. In the first race after the page
+      // loaded that happened 77 times, field by field (the pose as the grid is set, the speeds at the first step, cSx at the first touch),
+      // and an early key re-made under a car still being built sent the later ones round once more. Written with a non-integer first, the
+      // field is a number field from the first car on and nothing is re-made. NaN, so that a key the lines below failed to set would show at
+      // once (tests/oblika-avta.test.js); every one of them is set to its real first value below, as before. A new key that holds fractions:
+      // add it here; one that counts or flags (id, gear, lap, cp ...) stays an integer field and is not listed.
+      this.aeroK = this.aiOff = this.aiOffT = this.airT = this.aiT = this.axF = this.beta = this.brakeG = this.contactX = this.contactZ = NaN;
+      this.csAn = this.csAT = this.csB = this.csBx = this.csCo = this.csK = this.csKc = this.csLp = this.csLt = this.csS = this.csThrP = this.csWcap = NaN;
+      this.csWd = this.cSx = this.cSz = this.curvNow = this.delta = this.dist = this.dmg = this.drift = this.finishTime = this.fxCar = this.fxWall = NaN;
+      this.gradeNow = this.h = this.hitCar = this.hitDebris = this.hitWall = this.I = this.impactVY = this.inBrk = this.inSteer = this.inThr = NaN;
+      this.landT = this.laneBias = this.lapStart = this.ph = this.pitDur = this.pitT = this.px = this.py = this.pz = this.rad = this.revHold = NaN;
+      this.roadY = this.roofDmg = this.rpm = this.shiftT = this.skill = this.slipF = this.slipR = this.spin = this.sPrev = this.steer = this.stuckT = NaN;
+      this.tracG = this.tw = this.upgGrip = this.vl = this.vt = this.vx = this.vy = this.vz = this.w = this.wallX = this.wallZ = this.wet = NaN;
+      this.wPath = this.wrongT = this.x = this.xgl = this.xglT = this.y = this.z = NaN;
       // upgrades: the car drives a CLONE of the model (MODELS / ARC entries are shared by every car and the menus: never mutate them)
       const U = opts.upg ? upgMods(opts.upg) : null;
       if (U) {
@@ -3139,7 +3194,7 @@ const Core = (function () {
       const s = Math.min(1, r.t / r.T); this.y = this.roadY + r.H * 4 * s * (1 - s); this.vy = 0;
       const k = Math.floor(s * r.turns + 0.5);
       if (k > r.k) { r.k = k; if (this.dmgMode && !this.pitG) { this.dents.push({ lx: (((k * 7 + this.id * 3) % 5) / 4 - 0.5) * this.m.len * 0.5, lz: -r.dir * this.m.wid * 0.2, amt: 0.1, top: 1 }); this.roofDmg = Math.min(1, this.roofDmg + 0.3); const d0 = this.dmg; this.dmg = Math.max(this.dmg, Math.min(0.97, this.dmg + 0.04 * knockK(this))); if (this.wreck) wheelRule(this, d0, 0); } }   // (the wheel rule: its 80 % mark only, the knock that rolled it was a hit already)   // (never lowers a wreck's)
-      if (r.t >= r.T) { delete this.rl; this.y = this.roadY; this.vx *= 0.8; this.vz *= 0.8; this.w = 0; }
+      if (r.t >= r.T) { this.rl = undefined; this.y = this.roadY; this.vx *= 0.8; this.vz *= 0.8; this.w = 0; }
     }
     stepCS(dt, trk) {
       const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = CSK;
@@ -4402,6 +4457,9 @@ const Core = (function () {
     F.pw = (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0); F.pk = 0; F.ev = 'puncture';   // (the wheel: 0 front left, 1 front right, 2 rear left, 3 rear right)
   }
 
+  // KTCH: set by a knock when the bodies of its two cars overlap (kCollide: their boxes; the old knock below: their circles). Race._step
+  // reads it for each pair of a very big field: two cars that touch are worked out at the full rate for LOD.tc steps (LOD, Race._lodPlan)
+  let KTCH = 0;
   // the old knock (Trki med avti: Stara; and in the pit lane): the cars as three circles each, the classic's bounce CSK.carE and its turn as an
   // attitude kick (CSK.tapT), the new physics' NVK.carE, carMu, carYaw; as it was before the versions
   function carCollide(a, b) {
@@ -4430,6 +4488,7 @@ const Core = (function () {
       if (b.net) { a.x += nx; a.z += nz; } else if (!a.net) { a.x += nx * ia / tot; a.z += nz * ia / tot; }
       if (a.net) { b.x -= nx; b.z -= nz; } else if (!b.net) { b.x -= nx * ib / tot; b.z -= nz * ib / tot; }
       return 0; }
+    KTCH = 1;   // (the circles overlap: a very big field's LOD, as in kCollide)
     const ma = a.m.mass, mb = b.m.mass, ia = 1 / ma, ib = 1 / mb;
     // separate. A friend's car in an online race (net) is not moved here (its own phone moves it): the local car takes the
     // whole separation and, below, only its own share of the impulse (the friend's phone gives the friend's car its share)
@@ -4472,7 +4531,7 @@ const Core = (function () {
   const SL_T = 0.006;
   // RB_FOL: with the boxes (the versions' knock, KC) a rival keeps at least that much between its bumper and the car's ahead (the old 3 m from middle
   // to middle let the round ends nest; before a braking zone the slipstream's rule adds 0.12 s of its speed), in the wake of the car ahead too
-  // (closer there, 0.1 m, the field passed less with the slipstream, not more: Red Bull Ring, seeds 1-8, 91 passes against 96, and the car
+  // (closer there, 0.1 m, the field passed less with the slipstream, not more: Styria circuit, seeds 1-8, 91 passes against 96, and the car
   // behind ran into the one ahead under braking). Not in the run from the police (its knocks are crashCollide's) nor in the pit lane (the old
   // knock there): the old rules, as before
   const RB_FOL = 0.4;
@@ -4487,7 +4546,7 @@ const Core = (function () {
     if (dx0 * dx0 + dz0 * dz0 > R * R) return 0;
     const fa = a.isPlayer && !b.isPlayer ? K.pm : 1, fb = b.isPlayer && !a.isPlayer ? K.pm : 1;
     const ma = (a.m.mass + (a.fuelKg || 0)) * fa, mb = (b.m.mass + (b.fuelKg || 0)) * fb, Ia = a.I * ma / a.m.mass, Ib = b.I * mb / b.m.mass, ia = 1 / ma, ib = 1 / mb, tot = ia + ib;
-    if (!obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid)) return 0;   // (the whole boxes apart: so are the round ones, which lie inside them; a rival in a train 0.4 m behind is right at the reach above, the corners' search below each step for nothing)
+    if (!obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid)) return 0;   KTCH = 1;   // (the whole boxes apart: so are the round ones, which lie inside them; a rival in a train 0.4 m behind is right at the reach above, the corners' search below each step for nothing)
     const o = rboxHit(a, b);
     if (!o) {   // (the round corners apart, the cars' bodies, as drawn, still into each other at a corner: only pushed apart, softly; no knock)
       const q = obbHit(a.x, a.z, a.h, a.m.len, a.m.wid, b.x, b.z, b.h, b.m.len, b.m.wid), c = q ? (q.pen - RB_SLOP) * RB_PUSH : 0; if (c <= 0) return 0;
@@ -4742,16 +4801,33 @@ const Core = (function () {
   // a very big field (more than LOD.min cars, with the player, not online): an AI car away from the player is worked out at a lower rate, its AI,
   // physics, walls, tow, debris and progress every k-th step over the time since its last one (Race._lodPlan): at the full rate within LOD.a m
   // ahead of the player or LOD.b m behind it along the race or LOD.r m of it in the world, every LOD.k-th step (30 Hz) up to LOD.r2 m, every
-  // LOD.k2-th (15 Hz) beyond. A car between its steps is touched where it would be by now (Race._lodPair: on along its speed since its last
+  // LOD.k2-th beyond (30 Hz too: with 15 Hz there, k2 8, Spa's 101 cars from the grid with the player 50th jammed in the first corner in 6
+  // races of 20, a yellow, the safety car, the field in reverse behind it; at 30 Hz in 1 of 20, as with LOD off: tests/lod.test.js, 8).
+  // A car between its steps is touched where it would be by now (Race._lodPair: on along its speed since its last
   // step), so none drives into where another was a few steps ago; the turns spread by the grid slot, so each step has about the same work.
   // Alone, the cs physics and the AI drive a lap 0.2-0.3 % slower at 30 Hz, about 0.7 % at 15 Hz (Nürburg); lap, sector and finish times
   // are taken where the line was crossed inside the longer step. The safety car on the track: the full rate within LOD.r m of it too.
   // fol: in such a field a rival follows a car that many metres bumper to bumper (as TX.aiFol; else RB_FOL with the versions' knock, M.aiGap from
   // middle to middle with the old one: Nürburg, 100 cars, the default knock, with nr below 0.081 -> 0.048 hard knocks a car-minute, as many passes). A car within 1 m of another's
-  // bumper or 0.6 m of its side, more by nrV s of their speed apart, stays at the full rate for nrT steps (Race._pairs, _lodPlan): no touch
-  // on an extrapolated place, and two far cars between their steps do not run through each other (Nürburg, 100 cars: hard knocks far ahead
-  // 0.4-1.2 a car-minute -> 0.04-0.1, as with LOD off; about a third more time a step). off: LOD off for the visit (the quick entry's lod=0)
-  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 8, fol: 1, nrT: 60, nrV: 0.15, off: false };
+  // bumper or 0.6 m of its side, more by nrV s of their speed apart, is marked for nrT steps (nr: Race._pairs, _lodPlan). Away from the
+  // player the marked cars are all worked out on the same steps, every LOD.kn-th (4: 30 Hz), so two of them next to each other step
+  // together: no touch on an extrapolated place, and none runs through another between its steps. Two cars that touch (their bodies
+  // overlap in the knock: KTCH) are worked out at the full rate for tc steps from the next one on (60: half a second after their last
+  // touch), so a touch that lasts, a push, a rub, a jam, is worked out as near the player, with the same knock and the same damage;
+  // only the first step of a touch between two far cars is a longer one. kn 1 (the quick entry's redko=0), tc 0 or the old knock (Trki
+  // med avti: Stara): every marked car at the full rate, as it was till 29. 11. (Nürburg, 100 cars: hard knocks far ahead 0.4-1.2 a
+  // car-minute -> 0.04-0.1, as with LOD off; but in a crowd most of the field is marked: Spa's 101 cars from the grid 60 cars a step,
+  // with kn 4 and tc 60 44. 288 starts each way, the first 40-60 s: the safety car out in 48 and in 48, the field's way from the back of
+  // the grid 93.1 and 95.0 km, from the 50th slot 185.7 and 185.1 km, the damage the same). The marked cars at 30 Hz with the knock and
+  // no full rate for those that touch stalled the crowd in Spa's first corner (the safety car out in 6 starts of 8); a soft touch for
+  // them in place of the knock (pushed apart, no bounce, no damage) left cars standing at the outside of the first hairpin (the safety
+  // car in the first 27 s in 17 starts of 96 against 6 as here and as before, 5 with LOD off; docs/zatikanje-start.md, 29. 11.).
+  // off: LOD off for the visit (the quick entry's lod=0).
+  // fs: with the LOD on the game catches up at most that many steps a frame (4 as in every other race; the quick entry's koraki=4-10
+  // sets it for the visit: js/game.js, frame). fb, fm: past that cap a lone player's frame, in a race of any size, catches up to fm steps
+  // while one more, at the cost of its steps so far, keeps them within fb ms of the real clock (0: the cap alone, as it was till 29. 11.;
+  // the quick entry's proracun=0-40 sets it for the visit)
+  const LOD = { min: 30, a: 60, b: 30, r: 60, k: 4, r2: 300, k2: 4, fol: 1, nrT: 60, nrV: 0.15, kn: 4, tc: 60, fs: 4, fb: 16, fm: 8, off: false };
   // the indices 0..n-1 in I sorted by cmp, ties by the index (what a stable sort of the list gives), by insertion from the order I had the last
   // time: from one step to the next only a few cars change places (Race._byDist, the order)
   function isortIx(I, n, cmp) {
@@ -5023,7 +5099,10 @@ const Core = (function () {
   // something is about to be hit), drives calmly (50 km/h where there are sidewalks, 70 elsewhere, gently through the bends; across the
   // road smoothly, the nose never more than ~10 degrees off the road), a bus stops at its bus stops; a race car coming up fast behind
   // makes it give a little room, one coming at it on its side of the road makes it move toward its edge and sound the horn; it drives
-  // round something standing in its lane when the other side is clear. In the run from the police a patrol car in the chase very close
+  // round something standing in its lane when the other side is clear (indicating while it waits; a bus indicates as it leaves its stop).
+  // The rules of the road (docs/promet-po-pravilih.md): a traffic signal (def.tfSignals) stops it at its stop line on red and on amber when
+  // it can still stop gently; meeting a wide vehicle where the road is too narrow for both, both keep to their edges, and where they cannot
+  // pass at all the one going downhill waits short of the narrow part (uphill has priority). In the run from the police a patrol car in the chase very close
   // (coming up behind within ~60 m, coming down at it within ~80 m, alongside) makes it indicate, pull over to the edge of its side and stop
   // there until they have gone by, then indicate the other way and pull back into its lane. A hard knock turns a vehicle into a loose body
   // that slides and spins to a stop (hazard lights), then it drives on if it can; a motorcyclist knocked off is thrown onto the road; a
@@ -5041,12 +5120,17 @@ const Core = (function () {
     { len: 2.1, wid: 0.8, mass: 290, v0: [14.5, 19], lat: 2.4, acc: 2.2, dec: 3.0, lane: 0.42, dl: 1.4 },      // 3 motorbike
     { len: 1.8, wid: 0.6, mass: 90, v0: [4.2, 6.2], lat: 2.1, acc: 0.6, dec: 2.5, lane: 0, dl: 0.7 },          // 4 bicycle (uphill; downhill 2.1 x as fast; at the road's edge)
     { len: 16.5, wid: 2.55, mass: 32000, v0: [8.5, 11.5], lat: 1.5, acc: 0.45, dec: 2.0, lane: 0.53, dl: 0.55 },   // 5 a truck and its semi-trailer (Los Caracoles: def.traffic; a big vehicle as the bus, kind 2, on these figures)
+    { len: 8.0, wid: 2.45, mass: 7500, v0: [11, 14.5], lat: 1.65, acc: 0.8, dec: 2.2, lane: 0.5, dl: 0.95 },   // 6 a box truck (7.5 t, no trailer: deliveries; kind 2 on these figures, no bus stops)
   ];
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
   const TF_ROW = 0.95, TF_COL = 0.6, TF_PACE = 2.6;   // m: a group on foot, the rows (two abreast) and the two side by side; a group of cyclists, one behind the other
   const TF_DOGS = [0x3a2414, 0x8a5a2b, 0xd8b070, 0x1a1a1a, 0xe8e4dc, 0x6b6b6b, 0xb04a1c];   // a dog's coat (the game draws it)
+  // traffic signals on the open road (def.tfSignals: [[metres after the start line, cycle (s), offset (s), stop line (m before it)], ...]): the
+  // road's own phase, green for g of the cycle, amber a s, red, then red and amber ra s before green (as in Slovenia); the traffic stops at the
+  // stop line on red (and on amber when it can stop there at its comfortable braking), both ways. Traffic.sigState: 0 green, 1 amber, 2 red, 3 red and amber
+  const TF_SIG = { cyc: 60, g: 0.5, a: 3, ra: 1.5, line: 8 };
   const tfSide = (T) => (T.def.leftHand ? -1 : 1);   // the side the traffic keeps to: 1 the right (uphill on the right half), -1 the left
   // a race car in the patrol car's look, in the chase (online, beg s prijatelji, docs/novosti-e.md): its lights and siren (the game:
   // polGear, roadSound), the traffic pulls over for it (Traffic._siren); driven by its player, not by the Police
@@ -5065,6 +5149,7 @@ const Core = (function () {
       this.veh = []; this.ped = []; this.grp = []; this.t = 0; this.nid = 0;
       this.zeb = (T.def.zebras || []).map(z => ({ s: T.startS + z, want: 0, busy: 0 }));
       this.stops = (T.def.stops || []).map(([d, side]) => ({ s: T.startS + d, side }));
+      this.sig = (T.def.tfSignals || []).map(([d, cyc, off, line]) => ({ s: T.startS + d, cyc: cyc || TF_SIG.cyc, off: off || 0, line: line != null ? line : TF_SIG.line }));   // (see TF_SIG)
       this.s0 = T.startS + 30; this.s1 = T.def.trafficEnd != null ? T.startS + T.def.trafficEnd : T.len - 20;   // the stretch the vehicles use: from just past the start line to the far end over the pass (def.trafficEnd: a dead end's own, metres after the start line: none on Medvode's castle road)
       // the events for the game and the police ('ped', 'bike': someone run over; 'crash'): log, in order, { n, k, c (the car), x, z } (the
       // last 24; n counts them, = ev); ev / evK / evCar / evX / evZ: the last one
@@ -5096,6 +5181,7 @@ const Core = (function () {
       for (let i = 1; i < N; i++) dn[i] = Math.min(dn[i], Math.sqrt(dn[i - 1] * dn[i - 1] + 3 * ds));
       this.vp = [dn, up];
     }
+    sigState(S) { const u = ((this.t + S.off) % S.cyc + S.cyc) % S.cyc, g = S.cyc * TF_SIG.g; return u < g ? 0 : u < g + TF_SIG.a ? 1 : u < S.cyc - TF_SIG.ra ? 2 : 3; }   // (TF_SIG: 0 green, 1 amber, 2 red, 3 red and amber)
     _dn(dir) { return this.T.def.descent ? dir > 0 : dir < 0; }   // a cyclist riding downhill: against the road's way, or along it on a descent (def.descent: Sa Calobra)
     _vpAt(v) { return Math.min(this.loop ? EN.vTop : TF_VMAX, this.vp[v.dir > 0 ? 1 : 0][this.T.idx(v.s)] * Math.sqrt(TFK[v.p].lat / 2.1)) * (v.kind === 4 && this._dn(v.dir) ? 0.8 : 1); }
     _lane(v) { if (this.loop) return this._laneD(v.s, v.lane, v.p); const w = this.T.wS(v.s), sd = v.ln || v.dir * this.sd; return v.kind === 4 ? sd * (w - 0.7) : sd * w * TFK[v.p].lane; }
@@ -5111,18 +5197,18 @@ const Core = (function () {
       const po = T.def.pullOff; if (po && v.kind !== 4) { const i = T.idx(v.s), bar = (sg > 0 ? T.br[i] : T.bl[i]) - v.wid / 2 - 0.4; e = Math.max(e, Math.min(e + po, bar)); }   // (def.pullOff: a narrow road's, onto the shoulder that far, short of the barrier)
       return sg * e; }
 
-    // the vehicles (uphill one every ~290 m, downhill one every ~250 m; a one-way road: one every ~200 m, all going up; one in 14 a bus, one in 6 a van, one in 12 a motorbike, or the road's own
-    // mix, def.traffic: Los Caracoles' trucks; the cyclists every ~2.4 km each way (def.traffic.bike: a cyclist every so many metres instead of
+    // the vehicles (uphill one every ~290 m, downhill one every ~250 m; a one-way road: one every ~200 m, all going up; one in 14 a bus, one in 6 a van, one in 12 a motorbike, one in 25 a box truck, or the road's own
+    // mix, def.traffic [car, van, bus, motorbike, truck, box truck (optional)]: Los Caracoles' trucks; the cyclists every ~2.4 km each way (def.traffic.bike: a cyclist every so many metres instead of
     // ~650; 0: none, Ngorongoro's crater), a quarter of them alone, the rest training groups of 3-7 in single file; the first 180 m past the start line
     // clear of uphill traffic) and the people (def.traffic.foot 0: nobody on foot by the road, Ngorongoro's: the animals')
     _populate(dens) {
       if (this.win) return this._winPool();   // (the endless drive: its own pool, parked until the window needs it)
-      const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 3, 5];   // (opts.tfCars: a special mission's own mix [car, van, bus, motorbike, truck], no bicycles and nobody on foot)
+      const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 3, 5, 6];   // (opts.tfCars: a special mission's own mix [car, van, bus, motorbike, truck, box truck], no bicycles and nobody on foot)
       for (const dir of this.ow ? [1] : [1, -1]) {
         const a = dir > 0 ? T.startS + 180 : this.s0 + 60, L = this.s1 - 30 - a, n = Math.max(1, Math.round(L / (dir > 0 ? (this.ow ? 200 : 290) : 250) * dens)), nb = M && M.bike === 0 ? 0 : Math.max(1, Math.round(L / (2400 * (M && M.bike ? M.bike / 650 : 1)) * dens));
         for (let k = 0; k < n; k++) { const u = R();
-          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p === 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); }   // (a truck: kind 2 on its own figures)
-          else this._veh(dir, u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.32 ? 3 : 0, a + (k + 0.15 + 0.7 * R()) * L / n); }
+          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p >= 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); }   // (a truck, a box truck: kind 2 on its own figures)
+          else { const p = u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.32 ? 3 : u < 0.36 ? 6 : 0; this._veh(dir, p === 6 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); } }
         for (let k = 0; k < nb && !CO; k++) {
           const s = a + (k + 0.1 + 0.8 * R()) * L / nb, m = R() < 0.25 ? 1 : 3 + Math.floor(R() * 5), g = m > 1 ? { m: [] } : null;
           for (let i = 0; i < m; i++) { const v = this._veh(dir, 4, s - dir * i * TF_PACE);
@@ -5256,7 +5342,7 @@ const Core = (function () {
       // move toward its edge and sound the horn; one alongside, a little away from it once (no sliding away from it all along). The
       // police very close with their sirens (see _yield): over to the edge and stop
       if (this.loop) this._whim(a, lead, gap, dt);   // (the loop: a lane change, a sudden braking)
-      let dT = this._lane(a), fromBehind = false, horn = false, side = 0, pol = 0;
+      let dT = this._lane(a), fromBehind = false, horn = false, side = 0, pol = 0, pre = 0;   // (pre: indicating before it moves over: out of a bus stop, round something)
       if (!a.alt) for (const c of this.cl) {   // (one on its own line round: not on the road the race cars drive)
         const g = (this._cs(c) - a.s) * dir, cw = c.m.wid, vs = (c.vx * T.tx[c.q.i] + c.vz * T.tz[c.q.i]) * dir, al = (a.len + c.m.len) / 2;
         if (g - al > -0.5 && g < 160 && over(c.q.d, cw)) { if (vs < -1) cand(g - al, 0, c, false, true); else cand(g - al, vs, c, Math.abs(vs) < 0.5 && c.speed < 0.5); }   // (one coming at it in its lane: as if standing there, no panic: it is theirs to get out of the way)
@@ -5272,10 +5358,27 @@ const Core = (function () {
       else if (fromBehind) dT += (fromBehind === true ? sd : fromBehind) * 0.4;
       if (side && !(a.sdT > 0)) { a.sdT = 1; a.sdD = a.d + side * 0.5; }
       if (a.sdT > 0) { a.sdT -= dt; dT = a.sdD; }
+      // a traffic signal ahead (TF_SIG): on red, and on amber when it can still stop at its comfortable braking, it stops at the stop line
+      if (!a.alt) for (const S of this.sig) { const g = (S.s - a.s) * dir - S.line - a.len / 2; if (g < -0.5 || g > 120) continue; const st = this.sigState(S);
+        if (st >= 2 || (st === 1 && g > a.v * a.v / (2 * K.dec) + 1)) cand(Math.max(0, g), 0, S, false); }
+      // meeting one coming the other way on a narrow road (two ways; not on its own line round): within 50 m, where their lanes leave less than
+      // ~1 m between them, both keep to their edges; where even that leaves less than 0.4 m (the narrow bit), the one going downhill gives way
+      // (on a level road the one going down the road's way, dir -1): it stops before the narrow bit (or where it is, inside it) at its edge
+      // until the other has gone by, braking gently; the other comes through it slowly (meet 2). No indicator for keeping to the edge
+      let meet = 0;
+      if (!this.ow && !a.alt && a.kind !== 4) { const O = dir > 0 ? this.dn : this.up, po = T.def.pullOff || 0;
+        const out = (x) => { const ed = this._edge(a); return sd * ed > sd * x ? ed : x; };   // (toward its edge, never in from its lane)
+        for (const b of O) { if (b.off || b.st !== 0 || b.alt || b.kind === 4) continue; const g = (b.s - a.s) * dir - (a.len + b.len) / 2; if (g < -1 || g > 90) continue;
+          const need = a.wid + b.wid + 0.4; let tight = false, uN = -1;
+          for (let u = 0; u <= g + a.len / 2; u += 4) { const w = T.wS(a.s + dir * u); if (2 * w - 0.6 < need + 1) tight = true; if (2 * (w + po) - 0.6 < need) { uN = u; break; } }
+          if (!tight) continue; if (g < 50) { dT = out(dT); meet = Math.max(meet, 1); }
+          if (uN < 0) continue;
+          const hA = T.hy[T.idx(a.s)], hB = T.hy[T.idx(b.s)], down = Math.abs(hA - hB) > 0.5 ? hB < hA : dir < 0;
+          if (down) { dT = out(dT); meet = Math.max(meet, 1); cand(Math.max(0, uN - a.len / 2 - 3), 0, b, false, true); } else if (g < 40) meet = 2; } }
       // a zebra crossing someone waits at or walks over: stop before it; a bus: its bus stops (2 m past, at the edge, 6 s)
       if (!a.alt) for (const z of this.zeb) { if (!(z.want + z.busy)) continue; const g = (z.s - a.s) * dir - 3.5 - a.len / 2; if (g > -0.5 && g < 50) cand(g, 0, z, false); }
-      if (a.kind === 2) for (const st of this.stops) if (st.side === sd && st.s !== a.stopS) { const g = (st.s - a.s) * dir - a.len / 2; if (g > -1 && g < 70) { cand(Math.max(0, g), 0, st, false); dT = sd * (T.wS(a.s) - hw - 0.2);
-        if (g < 4 && a.v < 0.4) { a.stopT += dt; if (a.stopT > 6) { a.stopS = st.s; a.stopT = 0; } } } }
+      if (a.kind === 2 && a.p === 2) for (const st of this.stops) if (st.side === sd && st.s !== a.stopS) { const g = (st.s - a.s) * dir - a.len / 2; if (g > -1 && g < 70) { cand(Math.max(0, g), 0, st, false); dT = sd * (T.wS(a.s) - hw - 0.2);
+        if (g < 4 && a.v < 0.4) { a.stopT += dt; if (a.stopT > 6) { a.stopS = st.s; a.stopT = 0; } else if (a.stopT > 4) pre = -sd; } } }   // (its last 2 s at the stop: indicating out into its lane)
       const yld = this._yield(a, pol, dt); if (yld) { dT = this._edge(a); a.pass = null; }
       // going round something standing in its lane (a wreck, a car pulled up): when it has waited 2 s and the other half is clear 90 m ahead
       if (a.pass) { const o = a.pass, os = o.m ? this._cs(o) : o.s, od = o.m ? o.q.d : o.d, ow = o.m ? o.m.wid : o.wid || 0.8, ol = o.m ? o.m.len : o.len || 0.6;
@@ -5286,11 +5389,13 @@ const Core = (function () {
         for (const c of this.cl) if (c !== lead) { const g = (this._cs(c) - a.s) * dir; if (g > -10 && g < 60 && c.q.d * sd < 0.5) { clear = false; break; } }
         if (clear) { a.pass = lead; a.wait = 0; a.t = 0; }
       } else if (!still) a.wait = 0;
+      if (!a.pass && a.wait > 0.8 && !a.yl) pre = -sd;   // (waiting behind something standing in its lane: indicating toward the other half before it goes round)
       if (a.pass && lead === a.pass) { gap = 1e9; lv = 0; }
       // speed: the intelligent driver model toward the road's speed and its own; braking at most its comfortable rate unless it takes more
       // not to hit what is ahead (then up to 9 m/s^2); something standing: it stops ~6 m short (room to drive round it); a group of
       // cyclists: a paceline, ~1 m behind the wheel ahead
       let vDes = Math.max(0.5, Math.min(a.v0, this._vpAt(a)));
+      if (meet === 2) vDes = Math.min(vDes, 6);   // (through a narrow bit with one waiting for it: slowly)
       if (pace) { vDes = Math.max(vDes, Math.min(a.v0 * 1.2, lead.v)); vDes = Math.min(vDes * 1.25, vDes + Math.max(0, gap - 0.4 - 0.15 * a.v) * 0.25); }   // (one of a group: on the wheel ahead, as quick as it (not the bend's own pace); dropped back a little: a little quicker, up to it again)
       const KA = K.acc * (a.kind === 4 && this._dn(dir) ? 2 : 1) * (pace && gap > 0.6 + 0.15 * a.v ? 1.5 : 1);   // (a bicycle downhill: the slope pulls it; one of a group dropped back: pedalling harder)
       let acc = KA * (1 - Math.pow(a.v / vDes, 4)), lim = K.dec;
@@ -5310,7 +5415,7 @@ const Core = (function () {
       const e = a.dT - a.d, cap = Math.min(K.dl, a.v * (a.pass ? 0.45 : 0.18)), want = Math.sign(e) * Math.min(cap, Math.sqrt(2 * Math.abs(e)), 2 * Math.abs(e));
       a.sv += clamp(want - a.sv, -1.5 * dt, 1.5 * dt); a.sv = clamp(a.sv, -cap, cap);
       const dd = a.sv * dt; a.d += dd;
-      a.ind = a.kind === 4 ? 0 : a.yl === 1 ? sd : a.lcW > 0 ? Math.sign(this._laneD(a.s, a.lcTo, a.p) - a.d) : Math.abs(e) > 0.6 ? Math.sign(e) : 0;   // (the loop: indicating before it moves over)
+      a.ind = a.kind === 4 ? 0 : a.yl === 1 ? sd : a.lcW > 0 ? Math.sign(this._laneD(a.s, a.lcTo, a.p) - a.d) : Math.abs(e) > 0.6 && !meet ? Math.sign(e) : pre;   // (the loop: indicating before it moves over; pre: before it pulls out)
       a.lean += ((a.kind >= 3 ? -clamp(a.v * a.v * T.k[a.i] * dir / 9.8, -0.6, 0.6) : 0) - a.lean) * Math.min(1, dt * 4);   // (two wheels lean into the bends)
       this._pose(a, a.sv);
       if (!this.loop && (a.s > this.s1 || a.s < this.s0)) this._recycle(a);
@@ -5427,8 +5532,8 @@ const Core = (function () {
     // anything standing; a bus or a truck in the lane on the country's side), out of sight in a straight line too (EN.spawnR: across the
     // infield)
     _winPool() {
-      const T = this.T, R = this.R, M = this.race.opts.tfCars || (T.def.traffic && T.def.traffic.mix) || EN.mix, PK = [0, 1, 2, 3, 5], n = Math.ceil(EN.densMax * EN.ahead / EN.sp) + 4;
-      for (let k = 0; k < n; k++) { const u = R(); let q = 0, c = M[0]; while (q < M.length - 1 && u >= c) c += M[++q]; const p = PK[q]; this._veh(1, p === 5 ? 2 : p, T.startS, p).off = true; }   // (a truck: kind 2 on its own figures)
+      const T = this.T, R = this.R, M = this.race.opts.tfCars || (T.def.traffic && T.def.traffic.mix) || EN.mix, PK = [0, 1, 2, 3, 5, 6], n = Math.ceil(EN.densMax * EN.ahead / EN.sp) + 4;
+      for (let k = 0; k < n; k++) { const u = R(); let q = 0, c = M[0]; while (q < M.length - 1 && u >= c) c += M[++q]; const p = PK[q]; this._veh(1, p >= 5 ? 2 : p, T.startS, p).off = true; }   // (a truck, a box truck: kind 2 on its own figures)
     }
     _winStep() {
       const W = this.win, P = this.race.player; if (!P) return;
@@ -5900,7 +6005,7 @@ const Core = (function () {
     clock: [45, 30, 25, 20], clockMax: 2, nearT: [3, 2, 1.5, 1], vnearT: [5, 4, 3, 2], comboAdd: 0.25, vRef: [35, 50, 65, 80],
     dens0: [1, 1.5, 2, 2.5], densUp: [0.25, 0.5, 0.5, 0.75], densT: 30, densMax: 4, lc: [0.02, 0.03, 0.04, 0.05], sb: [0.006, 0.01, 0.014, 0.02], heatT: 60, heatMax: 3,
     ahead: 1600, behind: 150, spawn: 300, spawnR: 260, reset: 150, gap: 45, sp: 200,
-    v: [[70, 110], [65, 100], [60, 85], [80, 110], [15, 25], [60, 85]], vTop: 110 / 3.6, lat: 1.6, lane3: 6.5, lcInd: 1.2, sbDec: 5, fair: 2,
+    v: [[70, 110], [65, 100], [60, 85], [80, 110], [15, 25], [60, 85], [65, 90]], vTop: 110 / 3.6, lat: 1.6, lane3: 6.5, lcInd: 1.2, sbDec: 5, fair: 2,
     vMin: 60 / 3.6, vPts: 40 / 3.6, nearV: 70 / 3.6, near: 1.0, vnear: 0.5, nearPts: 200, vnearPts: 500, passDv: 20 / 3.6,
     comboT: 5, comboMax: 5, wallEnd: 6, wallTap: 1.5, low: 5, mix: [0.62, 0.16, 0.06, 0.08, 0.08] };
 
@@ -7303,8 +7408,8 @@ const Core = (function () {
       for (const c of this.remotes) c.num = c.netOf.num;
       if (opts.chars) this.chr = { q: [] };   // the characters' events for the game ({ k, c }, taken by it): 'mistake' (under pressure), 'duel' and 'duelEnd' (with the player)
       // winter (opts.winter): cold tarmac grips less (x COLD.road), a gravel road packed with snow much less (x COLD.snow): on every car's grip, its brakes and the AI's profile
-      this.cold = { gk: opts.winter ? (track.def.roadSurface === 'makadam' ? COLD.snow : COLD.road) : 1, mk: opts.winter && track.sf ? COLD.snow / COLD.road : 0, rk: opts.winter && track.def.roadSurface === 'makadam' ? 0 : 1 };   // (in an object: the golden references digest only the plain fields; mk: a stage of tarmac and gravel, its gravel's grip on top of the tarmac's)
-      if (opts.winter) for (const c of this.cars) if (c.dTy) c.dTy.winter = 1;   // (the garage's tyres on a winter's road: their snow grip)
+      this.cold = track.def.ice ? { gk: COLD.ice, mk: 0, rk: 0 } : { gk: opts.winter ? (track.def.roadSurface === 'makadam' ? COLD.snow : COLD.road) : 1, mk: opts.winter && track.sf ? COLD.snow / COLD.road : 0, rk: opts.winter && track.def.roadSurface === 'makadam' ? 0 : 1 };   // (in an object: the golden references digest only the plain fields; mk: a stage of tarmac and gravel, its gravel's grip on top of the tarmac's)
+      if (opts.winter || track.def.ice) for (const c of this.cars) if (c.dTy) c.dTy.winter = 1;   // (the garage's tyres on a winter's road: their snow grip)
       this.rain = 0; this._wet(opts.rain);
       // tyres and a changing weather (opts.tyres; opts.weather = { at, dur, to }: the rain goes from opts.rain to `to` over dur s from race time
       // at). The water on the road follows the rain (wet in about a minute, dry in about four, the racing line twice as fast); a car's grip
@@ -7998,7 +8103,7 @@ const Core = (function () {
       const pk = T.open && !this.timeTrial;   // (a race up an open road: the cars past the finish pull up in their slots and do not push each other about)
       const pair = (i, j) => { if ((!lv || Math.abs((cars[i].y || 0) - (cars[j].y || 0)) < 3) && !(pk && cars[i].finished && cars[j].finished) && !cars[i].fall && !cars[j].fall && !cars[i].pitG && !cars[j].pitG) carCollide(cars[i], cars[j]); };   // (a car on the pit road: a ghost to every other, Race.pitStep)
       if (cars.length <= BIG_FIELD) { for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) pair(i, j); }
-      else for (const p of this._pairs(ST)) { const i = p >> 10, j = p & 1023; if (ST && !(ST[i] && ST[j])) this._lodPair(i, j, pair, dt); else pair(i, j); }   // (a big field: only the pairs close enough to touch, in the same order; LOD: not two cars both between their steps)
+      else for (const p of this._pairs(ST)) { const i = p >> 10, j = p & 1023; KTCH = 0; if (ST && !(ST[i] && ST[j])) this._lodPair(i, j, pair, dt); else pair(i, j); if (KTCH && LD) { LD.tc[i] = LOD.tc; LD.tc[j] = LOD.tc; } }   // (a big field: only the pairs close enough to touch, in the same order; LOD: not two cars both between their steps; two that touch: the full rate for LOD.tc steps, _lodPlan)
       if (SC) { for (const c of cars) if (!c.net && !c.pitG && (!lv || Math.abs((c.y || 0) - (SC.y || 0)) < 3)) carCollide(SC, c); wallCollide(SC, T, false, null, dt); }
       if (this.pol) this.pol.collide();
       if (T.def.pit && !T.free) for (const c of cars) {   // (free driving, the new map: no pit road, the track's own lies under it) which side of the pit wall the car is on, on the pit road or not (before the walls push it; AI: on the way in for tyres)
@@ -8049,7 +8154,7 @@ const Core = (function () {
           }
         }
         if (this.drsLast) this._drs(c, ds, cdt);
-        if (this.secBest) this._sectors(c, ds, cdt);   // (TV sectors: the Red Bull Ring's)
+        if (this.secBest) this._sectors(c, ds, cdt);   // (TV sectors: the Styria circuit's)
         else if (!T.open && this.state !== 'grid') this._thirds(c, ds, m, dt);   // (elsewhere: the thirds of the lap)
         if (c.kt && ds > 0 && this.state === 'racing') ktWear(c, this, ds);   // (the Kolibri's tyres, each its own: KT)
         if (c.ty && ds > 0 && this.state === 'racing' && !c.kt) {   // tyre wear: 0.8 % a km, up to 4 % more a km in a full slide; rain tyres on a drying road 2.5 times as fast (a strategy race: x wst.wk)
@@ -8604,21 +8709,25 @@ const Core = (function () {
     // on the grid, in or for the pits, falling, rolling, in the air, retired or held by the marshals: the full rate. The safety car on the
     // track (driven every step, it touches every car): the full rate within LOD.r m of it as well; the queue further back as any other far car
     // (Nürburg, 100 cars, the safety car out: as many knocks in the queue as at the full rate, at less than half the time). A car close to another
-    // one lately (nr, a count of steps down from LOD.nrT, Race._pairs) as well: a touch is never worked out on where a car would be by now
+    // one lately (nr, a count of steps down from LOD.nrT, Race._pairs): near the player at the full rate as any car there; away from it
+    // every LOD.kn-th step, and all such cars on the same steps (not in turn by the grid slot), so the two of a pair are worked out
+    // together and touch where they are. A car that touched another lately (tc, a count of steps down from LOD.tc, set by Race._step
+    // where the two of a pair overlap in their knock): the full rate, wherever it is. LOD.kn 1, LOD.tc 0 or the old knock (KC null):
+    // every car close to another at the full rate, as it was till 29. 11.
     _lodPlan(dt) {
       const cars = this.cars, P = this.player, n = cars.length;
       if (LOD.off || n <= LOD.min || !P || this.remotes.length || this.timeTrial || this.pol || this.tf) { if (this._lod) this._lod.on = false; return null; }
-      const L = this._lod || (this._lod = { on: false, n: 0, h: dt, st: new Uint8Array(n), dt: new Float64Array(n), owe: new Float64Array(n), ow: new Uint8Array(n), kk: new Uint8Array(n), ex: new Float64Array(n), nr: new Uint8Array(n), pd: new Float64Array(n) });
-      const was = L.on; L.n++; L.on = true; L.h = dt;
+      const L = this._lod || (this._lod = { on: false, n: 0, h: dt, st: new Uint8Array(n), dt: new Float64Array(n), owe: new Float64Array(n), ow: new Uint8Array(n), kk: new Uint8Array(n), ex: new Float64Array(n), nr: new Uint8Array(n), tc: new Uint8Array(n), pd: new Float64Array(n) });
+      const was = L.on, kn = LOD.tc > 0 && KC ? LOD.kn : 1; L.n++; L.on = true; L.h = dt;
       const go = this.state === 'racing', X = this.fl && this.fl.sc && this.fl.sc.car;   // (X: the safety car on the track)
       for (let i = 0; i < n; i++) {
-        const c = cars[i]; let k = 1;
-        if (go && c !== P && !c.net && !c.locked && !c.inPit && !c.pitWant && !c.pitG && !c.pitState && !c.fall && !c.air && !c.rl && !L.nr[i] && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) {
+        const c = cars[i]; let k = 1, cm = false;   // (cm: on the steps common to the cars close to another one)
+        if (go && c !== P && !c.net && !c.locked && !c.inPit && !c.pitWant && !c.pitG && !c.pitState && !c.fall && !c.air && !c.rl && (!L.nr[i] || kn > 1) && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) {
           const g = c.dist - P.dist, dx = c.x - P.x, dz = c.z - P.z, d2 = dx * dx + dz * dz, sx = X ? c.x - X.x : 1e9, sz = X ? c.z - X.z : 0;
-          if ((g > LOD.a || g < -LOD.b) && d2 > LOD.r * LOD.r && sx * sx + sz * sz > LOD.r * LOD.r) k = Math.abs(g) > LOD.r2 && d2 > LOD.r2 * LOD.r2 ? LOD.k2 : LOD.k;
+          if ((g > LOD.a || g < -LOD.b) && d2 > LOD.r * LOD.r && sx * sx + sz * sz > LOD.r * LOD.r) { if (L.tc[i] && kn > 1) k = 1; else if (L.nr[i]) { k = kn; cm = true; } else k = Math.abs(g) > LOD.r2 && d2 > LOD.r2 * LOD.r2 ? LOD.k2 : LOD.k; }
         }
         L.kk[i] = k; L.owe[i] += dt;
-        if (k === 1 || (L.n + c.grid) % k === 0 || L.ow[i] + 1 >= k) { L.st[i] = 1; L.pd[i] = was ? L.dt[i] : 0; L.dt[i] = L.owe[i]; L.owe[i] = 0; L.ow[i] = 0; L.ex[i] = 0; }   // (in turn by its grid slot; never more than k steps apart)
+        if (k === 1 || (cm ? L.n : L.n + c.grid) % k === 0 || L.ow[i] + 1 >= k) { L.st[i] = 1; L.pd[i] = was ? L.dt[i] : 0; L.dt[i] = L.owe[i]; L.owe[i] = 0; L.ow[i] = 0; L.ex[i] = 0; }   // (in turn by its grid slot, the cars close to another one all on the same steps; never more than k steps apart)
         else { L.st[i] = 0; L.ow[i]++; L.ex[i] = L.ow[i] * dt * c.speed; }
       }
       return L;
@@ -8650,9 +8759,10 @@ const Core = (function () {
     // (i < j, indices in this.cars), in the order of the loop over all pairs: a sweep along x
     _pairs(ST) {   // (ST: LOD, who is worked out this step; a car between its steps is touched where it would be by now, _lodPair: its reach so much longer, ex;
       // NR: LOD, the cars of every pair within 1 m of each other's bumper or 0.6 m of its side, more by LOD.nrV s of their speed apart (where
-      // they would be by now, as _lodPair), two between their steps too: the full rate for LOD.nrT steps from the next one on, _lodPlan)
+      // they would be by now, as _lodPair), two between their steps too: marked for LOD.nrT steps from the next one on, away from the
+      // player worked out on the steps common to all the marked cars, _lodPlan)
       const cars = this.cars, n = cars.length, B0 = this._bpO(), X = B0.x, P = B0.p, M = 2.5, L = ST ? this._lod : null, E = L ? L.ex : null, NR = L ? L.nr : null;
-      X.length = 0; P.length = 0; let rM = 0; if (NR) for (let i = 0; i < n; i++) if (NR[i]) NR[i]--;
+      X.length = 0; P.length = 0; let rM = 0; if (NR) for (let i = 0; i < n; i++) { if (NR[i]) NR[i]--; if (L.tc[i]) L.tc[i]--; }   // (the marks and the touches run down)
       for (let i = 0; i < n; i++) { const c = cars[i]; if (Number.isFinite(c.x) && Number.isFinite(c.z)) X.push(i); const r = c.circles[c.circles.length - 1] + c.rad + (E ? E[i] : 0); if (r > rM) rM = r; }
       X.sort((a, b) => cars[a].x - cars[b].x);
       for (let a = 0; a < X.length; a++) {
@@ -8947,7 +9057,7 @@ const Core = (function () {
       const T = this.track; if (this._bp) this._bp.bd = null;
       if (c.ty && !c.isPlayer) c.pitWant = false;   // (an AI car in for tyres: it tries again from the next lap)
       if (c.fall) { c.fall = null; c.air = 0; c.vy = 0; }   // (put back while falling off a drop)
-      if (c.rl) delete c.rl;   // (Razbijanje · nov način: put back while rolling over: on its wheels)
+      if (c.rl) c.rl = undefined;   // (Razbijanje · nov način: put back while rolling over: on its wheels)
       const s = c.q.s, s0d = c.q.d || 0;
       let i = T.idx(s);
       if (T.open) i = clamp(i, 3, T.N - 4);   // not into the wall at an end of the road
@@ -9196,7 +9306,7 @@ const Core = (function () {
   const PHYS_OPT = { tracK: [0.2, 3], brakeK: [0.2, 3], spinK: [0.02, 3], aero: [0, 0.0005], loose: [0.2, 2], looseDrag: [0.1, 2], landV: [3, 40], landK: [0, 2], ev: null, sway: [0, 4],
     dmgK: [0.3, 2], knockK: [0.1, 1], roof0: [0, 0.9], vLim: [20, 400], aiGap: [2, 10], aiPass: [2, 8], aiEdge: [0.5, 4], aiLat: [1, 8], aiFol: [1, 6], circ: [3, 9] };
   const DEF_REQ = ['id', 'name', 'cat', 'drive', 'desc', 'phys', 'arc', 'csp', 'stats', 'price', 'pk', 'snd', 'parts'];
-  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer'];
+  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer', 'traffic'];
   const PATCH_KEYS = ['cat', 'ord', 'desc', 'stats', 'price', 'pk', 'field', 'fieldN', 'fill', 'snd', 'expect', 'partNames', 'parts', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts'];
   const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -9331,7 +9441,7 @@ const Core = (function () {
   function quickArgs(search) {
     const P = new URLSearchParams(search || ''), id = P.get('proga');
     if (id == null) return null;
-    const q = { track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, bad: [] }, low = (k) => (P.get(k) || '').trim().toLowerCase();
+    const q = { track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }, low = (k) => (P.get(k) || '').trim().toLowerCase();
     const d = TRACKS.find(x => x.id === id.trim().toLowerCase());
     if (d) q.track = d.id; else q.bad.push('proga=' + id);
     if (P.has('nacin')) {   // (a track with ways to drive it: one of them; else only its own: a race, or a time trial)
@@ -9344,6 +9454,9 @@ const Core = (function () {
     if (P.has('avto')) { const M = MODELS.find(m => m.id === low('avto')); if (M) q.car = heirOf(M).id; else q.bad.push('avto=' + P.get('avto')); }   // (a retired model's: its heir)
     if (P.has('tekmeci')) { const v = P.get('tekmeci').trim(); if (/^\d{1,2}$/.test(v)) q.rivals = +v; else q.bad.push('tekmeci=' + P.get('tekmeci')); }   // (the race's rivals, 0-99: the Nordschleife's 100 cars against 22 or 1 on the same road)
     if (P.has('lod')) { const v = low('lod'); if (v === '0' || v === '1') q.lod = +v; else q.bad.push('lod=' + P.get('lod')); }   // (0: a big field's cars all at the full rate, LOD off)
+    if (P.has('koraki')) { const v = low('koraki'); if (/^\d{1,2}$/.test(v) && +v >= 4 && +v <= 10) q.steps = +v; else q.bad.push('koraki=' + P.get('koraki')); }   // (a big field: at most that many steps caught up a frame, 4-10; LOD.fs)
+    if (P.has('proracun')) { const v = low('proracun'); if (/^\d{1,2}$/.test(v) && +v <= 40) q.budget = +v; else q.bad.push('proracun=' + P.get('proracun')); }   // (the ms of steps a frame after which no more are caught up past the cap, 0-40; 0: the cap alone; LOD.fb)
+    if (P.has('redko')) { const v = low('redko'); if (v === '0' || v === '1') q.sparse = +v; else q.bad.push('redko=' + P.get('redko')); }   // (0: a big field's far cars close to another one all at the full rate, as till 29. 11.; LOD.kn)
     return q;
   }
 
