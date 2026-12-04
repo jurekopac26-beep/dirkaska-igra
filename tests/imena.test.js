@@ -20,7 +20,7 @@ const rx = (w) => new RegExp('(^|[^a-z0-9])' + fold(w).replace(/[.*+?^${}()|[\]\
 const GROUPS = Object.keys(W).filter(g => Array.isArray(W[g]));   // (izjemeSprememb ni skupina: tools/pravni-pregled.js)
 const RX = {}; for (const g of GROUPS) RX[g] = W[g].map(w => [w, rx(w)]);
 // osebe: samo zgoščene vrednosti (sha256 n-gramov 1–3 besed, pravilo v tests/lib/prepovedana-imena.js); zadetek pokaže n-gram iz besedila
-const mkOsebe = (hs) => { const S = new Set(hs); return (text) => [...W.ngrami(text)].filter(([h]) => S.has(h)).map(([h, g]) => 'osebe: ' + g + ' (' + h.slice(0, 8) + ')'); };
+const mkOsebe = (hs) => { const S = new Set(hs); return (text) => W.ngrami(text).filter(([h]) => S.has(h)).map(([h, g]) => 'osebe: ' + g + ' (' + h.slice(0, 8) + ')'); };
 const OSEBE = W.osebe.sha256, osebeIn = mkOsebe(OSEBE);
 const hitsIn = (text) => { const f = fold(text), out = []; for (const g of GROUPS) for (const [w, re] of RX[g]) if (re.test(f)) out.push(g + ': ' + w); return out.concat(osebeIn(text)); };
 
