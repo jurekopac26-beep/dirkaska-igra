@@ -17,7 +17,8 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 - Vrnjeni objekt je v koordinatah avta: **x naprej, y gor, levo je −z**, tla y = 0. Mere beri iz `ctx.car` (definicija, kot jo pozna jedro: `a`, `b` osi od težišča, `rw` polmer kolesa, `wid` širina, `len` dolžina), ne ugibaj.
 - Vsebina: notranjost (sedeži, volan, armatura), motor ali prtljažnik, zavorni diski in čeljusti, platišča, luči, izpuh, reže med ploščami. **Brez logotipov, napisov in znamk.** Vse po virih (`docs/realizem.md`).
 - Barve: nobene črne ali zelo temne; gume in notranjost temno sive.
-- Cilj na avto: do ~60 dodatnih klicev risanja, do ~150 tisoč oglišč. Kose z istim materialom združi: `GarazaOsnova.gradnik(THREE)`.
+- Cilj na avto (#1162, komentar 7387739068): privzeta raven `visoka` do ~120 dodatnih klicev risanja in ~400 tisoč oglišč, `nizka` do ~60 in ~150 tisoč. Kose z istim materialom združi: `GarazaOsnova.gradnik(THREE)`.
+- Obvezno: zaobljeni paneli, pravi profili platišč, prezračeni diski, notranjost s pasovi in stikali, motorni prostor, rešetke, luči z odsevniki in lečami, tesnila, brisalci, ogledala, izpuh, vzmetenje.
 
 ## Oznake delov
 - `mesh.userData.cona`: `'spredaj' | 'zadaj' | 'levo' | 'desno' | 'streha'` – del se udre s to cono.
