@@ -39,3 +39,4 @@ Stranske ulice in dovozi, ki se priključijo na glavno cesto (`js/world-koror-ob
 - **Zmogljivost**: makadam je v mreži bankine glavne ceste, brežine ob robovih v kosih okolice: brez lastnih klicev risanja (1776 mrež kot prej). Na telefonu 145 klicev na sliko (največ 166, prej 142 in 164), 357 tisoč oglišč (največ 562 tisoč, prej 349 in 553 tisoč).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py koror --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+- **Obcestje, skupina B** (odločitev 3. 12. 2026, P122; pregled 4. 12. 2026): **ni podatkov v OSM**. API OSM (`/api/0.6/map`, 6 kosov) na Main Street in mostu ima samo `lit=yes`, `lanes=2` in `surface=asphalt`: nobenih prehodov, znakov stop ali »daj prednost«, semaforjev, robnikov ali pločnikov (`sidewalk`); vira za smernike in puščice ni. Obcestje ostane, kot je.
