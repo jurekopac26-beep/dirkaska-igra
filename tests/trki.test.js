@@ -48,13 +48,18 @@
 //   at the barrier in each of the six versions; after a wanted change of a version: node tests/trki.test.js --update); the exempt (Core krOn:
 //   a truck with its semi-trailer, a car in the run from the police and a car in the pit lane keep Simulacija's rules at the knock, in the
 //   slide a knock leaves, at the barrier, at the things by the road and at a loose part; beside each the same scene without the mark, which
-//   differs; a real run from the police on Chapman's Peak and Spa's real pit lane); the safety car (c.sc: a knock
+//   differs; a real run from the police on Chapman's Peak and Spa's real pit lane); the online race (js/game.js testOf(true) is {}, every
+//   Core.setTest there goes through it, and its two calls hand it whether the race is online: testOf(!!on) at the start, testOf(a friend's
+//   car is in the race) at a change of the settings: a friend's car into the local one ends as Simulacija's); the safety car (c.sc: a knock
 //   never takes its grip, beside it the same knock without the mark); races (as the other versions, and no launch: no knock gives a car more
 //   than 8 m/s in a step, none faster than in the other versions, none turning faster than 9 rad/s)
+// - Nastavitve (the user's buttons, 10. 11. 2026): the game's default is Realistična (js/game.js DEF, the one-time move tdgp-defaults-v6,
+//   the rows of index.html: Trki Realistično / Kot zdaj, the older versions in Preizkus), the core's own stays Simulacija (the references
+//   of the drive do not move); Odpadli deli: Izklop is Core TX.deb 0, never with a friend
 //   node tests/trki.test.js            (--update: writes the reference tests/golden/trki.json)
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const { loadCore } = require('./lib/core.js');
+const { loadCore, ROOT } = require('./lib/core.js');
 const { seeded, stateLine, raceState } = require('./lib/sim.js');
 
 const C = loadCore();
@@ -638,6 +643,54 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     ok('Realistična, exempt: a car in the pit lane keeps Simulacija\'s rules: in a real pit lane (Spa, 30 deg into the lane\'s wall at 55 km/h, in the lane at every step) the whole state after every step is the same in cv 6 as in cv 1; a car with the lane\'s mark at the barrier (30 deg, 120 km/h), at a bale, at a loose part (a bonnet at 120 km/h) and in the slide a knock leaves is the same after every step; a knock on it is the old knock (Stara\'s) in both',
       base && pl.pit === Math.round(2 / DT) && pl.hw > 3 && !pl.diff && eqL(lines(pw)) && pw[0].first > 0 && eqL(lines(pp)) && pp[0].first > 0 && eqL(lines(pd)) && pd[0].first > 0 && eqL(ps) && eqL(lines(pk)) && pk[0].hits > 0 && same(pk[1].L, po.L),
       `the lane: in it for ${pl.pit} steps, its wall first at step ${pl.wallAt} (the hardest ${f(pl.hw, 1)} m/s), ${pl.diff ? `cv 6 differs at step ${pl.diff}: ${pl.fld}` : 'no difference'}; the barrier at step ${pw[0].first}, the bale ${f(pp[0].loss, 2)} / ${f(pp[1].loss, 2)} %, the bonnet ${f(pd[0].loss, 2)} / ${f(pd[1].loss, 2)} %; the knock: ${pk[0].hits} touches, the car hit turned ${f(pk[1].turn, 1)} deg (without the mark ${f(knR.turn, 1)}, Simulacija ${f(knS.turn, 1)})`);
+  }
+
+  // -- the online race: with a friend's car in the race the game gives the core no choice (js/game.js testOf(net): {}), so the knocks are
+  // Simulacija's on both sides whatever is chosen in the menu
+  {
+    const src = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), m = /const testOf = \(net\) => \{[^\n]*\n[^\n]*\}; \};/.exec(src);
+    let on = null, off = null, err = '';
+    try { const S = new Proxy({ crV: 5 }, { get: (o, k) => (k in o ? o[k] : 0) }), LV = new Proxy({}, { get: () => [null] });
+      const testOf = new Function('S', 'TEST_LV', m[0] + '\nreturn testOf;')(S, LV); on = testOf(true); off = testOf(false); } catch (e) { err = String(e && e.message || e); }
+    C.setTest(on || REAL); const cvOn = C.TX.cv; C.setTest(off); const cvOff = C.TX.cv; C.setTest(null);
+    const calls = (src.match(/setTest\(/g) || []).length, via = (src.match(/Core\.setTest\(testOf\(/g) || []).length;
+    // what the game hands testOf: at the start of a race the race's own word that it is online (on), and when the settings change during a race
+    // whether a friend's car is in it; a call with anything else (testOf(false): the menu's choice online too) is a miss
+    const atStart = (src.match(/Core\.setTest\(testOf\(!!on\)\);/g) || []).length, atSet = (src.match(/Core\.setTest\(testOf\(race && race\.player && race\.cars\.some\(c => c\.net\)\)\);/g) || []).length;
+    // a friend's car (net) into the front part of the standing local car: the local car takes its share by the version
+    const net = (tx) => { const S = tb(); S.A.net = true; return knock(HC, tx, S, 1, { lines: true }); };
+    const nOn = net(on || REAL), nS = net(SIM), nR = net(REAL);
+    ok('the online race: with a friend\'s car in the race the game gives the core no choice (js/game.js: testOf(true) is {}, every Core.setTest there goes through testOf, and the two calls there hand it whether the race is online: testOf(!!on) at the start, testOf(a friend\'s car is in the race) when the settings change), so Realistična chosen in the menu (testOf(false): cv 6) is Simulacija online: a friend\'s car into the local one ends as Simulacija\'s to the last digit, not as Realistična\'s',
+      !!m && !err && !!on && JSON.stringify(on) === '{}' && !!off && off.cv === 6 && cvOn === null && cvOff === 6 && calls === 2 && via === 2 && atStart === 1 && atSet === 1 && !!nOn.first && same(nOn.L, nS.L) && !same(nR.L, nS.L),
+      err || `testOf(true) ${JSON.stringify(on)}, testOf(false).cv ${off && off.cv}; setTest calls in the game ${calls}, through testOf ${via} (at the start with the race's word ${atStart}, at a change of the settings with the friend's car ${atSet}); the local car turned ${f(nOn.turn, 1)} deg (Simulacija ${f(nS.turn, 1)}, Realistična ${f(nR.turn, 1)})`);
+  }
+
+  // -- Nastavitve: the game's default is Realistična (js/game.js DEF, the one-time move tdgp-defaults-v6, the rows of index.html), the core's
+  // own stays Simulacija (KV_DEF: a Core nobody tells anything, as the Node tests and the online race have it; the choice, above), so no
+  // reference of the drive moves; »Odpadli deli: Izklop« is Core TX.deb 0 (tests/odpadli-deli.test.js), »Trk s prometom« Core TX.tf; neither
+  // reaches a race with a friend
+  {
+    const src = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const m = /const testOf = \(net\) => \{[^\n]*\n[^\n]*\}; \};/.exec(src), def = (/\n  const DEF = \{[^\n]*/.exec(src) || [''])[0];
+    const v6 = (/if \(!localStorage\.getItem\('tdgp-defaults-v6'\)\) \{ ([^\n]*?) localStorage\.setItem\('tdgp-defaults-v6', '1'\);/.exec(src) || [])[1] || '';
+    const has = (t, k, v) => new RegExp('(^|[^A-Za-z.])' + k + '(: | = )' + v + '([,; }]|$)').test(t);
+    const of = (o, friend) => { const S = new Proxy(o, { get: (t, k) => (k in t ? t[k] : 0) }), LV = new Proxy({}, { get: () => [null] }); return new Function('S', 'TEST_LV', m[0] + '\nreturn testOf;')(S, LV)(friend); };
+    let on = null, off = null, net = null, err = '';
+    try { on = of({ crV: 5, debris: 1 }, false); off = of({ crV: 5, debris: 0 }, false); net = of({ crV: 5, debris: 0 }, true); } catch (e) { err = String(e && e.message || e); }
+    const txOf = (o) => { C.setTest(o); const r = { cv: C.TX.cv, deb: C.TX.deb }; C.setTest(null); return r; };
+    const core = txOf(null), tOn = txOf(on || { deb: 0 }), tOff = txOf(off || {}), tNet = txOf(net || { cv: 6, deb: 0 });
+    const row = (key) => { const out = [], re = new RegExp('data-set="' + key + '">(.*?)</div>', 'g'); let x; while ((x = re.exec(html))) out.push((x[1].match(/data-v="[^"]*"/g) || []).map(t => t.replace(/[^0-9]/g, '')).join(',')); return out.join(' | '); };
+    const rows = { crV: row('crV'), debris: row('debris'), damage: row('damage') };
+    { let t = [], e2 = '';   // Trk s prometom: Po masah (the default: nothing to the core) / Tovornjak izbit od 120 km/h (TX.tf 1) / Stari dotik (TX.tf 2); never to a race with a friend
+      try { t = [of({ crV: 5 }, false), of({ crV: 5, crTf: 1 }, false), of({ crV: 5, crTf: 2 }, false), of({ crV: 5, crTf: 2 }, true)]; } catch (e) { e2 = String(e && e.message || e); }
+      ok('Nastavitve, Trk s prometom: the default 0 (Po masah) gives the core nothing, 1 and 2 are Core TX.tf, a race with a friend gets none; a stored value out of range is the default; the row has the three choices',
+        !e2 && t.length === 4 && t[0].tf === null && t[1].tf === 1 && t[2].tf === 2 && JSON.stringify(t[3]) === '{}' && has(def, 'crTf', '0') && /S\.crTf = \[1, 2\]\.includes\(\+S\.crTf\) \? \+S\.crTf : 0;/.test(src) && row('crTf') === '0,1,2', e2 || JSON.stringify(t.map(x => x && x.tf)) + ' ' + row('crTf')); }
+    const valid = /S\.crV = Number\.isInteger\(\+S\.crV\) && \+S\.crV >= 0 && \+S\.crV <= CR_REAL \? \+S\.crV : CR_REAL;/.test(src) && /CR_OLD = 4, CR_REAL = 5;/.test(src);
+    ok('Nastavitve: the game\'s default is Realistična (js/game.js DEF: Trki 5, Odpadli deli Vklop, Poškodbe Samo videz; the one-time move tdgp-defaults-v6 sets the first two and leaves Poškodbe; a stored version out of range becomes Realistična; index.html: Trki Realistično / Kot zdaj in Nastavitve and in the pause, the four older versions in Preizkus), the core\'s own stays Simulacija (no choice given: no version, no deb), so the references of the drive do not move; Odpadli deli: Vklop gives the core nothing, Izklop TX.deb 0, a race with a friend neither (and no version)',
+      !!m && !err && !!def && has(def, 'crV', '5') && has(def, 'debris', '1') && has(def, 'damage', '1') && has(v6, 'S\\.crV', '5') && has(v6, 'S\\.debris', '1') && !/damage/.test(v6) && valid
+        && C.KV_IDS[1] === 'sim' && C.KV_IDS[6] === 'real' && core.cv === null && core.deb === null && !!on && on.cv === 6 && on.deb === null && tOn.cv === 6 && tOn.deb === null && !!off && off.cv === 6 && off.deb === 0 && tOff.cv === 6 && tOff.deb === 0
+        && !!net && JSON.stringify(net) === '{}' && tNet.cv === null && tNet.deb === null && rows.crV === '5,0 | 1,2,3,4 | 5,0' && rows.debris === '0,1' && rows.damage === '0,1,2',
+      err || `DEF: crV ${has(def, 'crV', '5') ? 5 : '?'}, debris ${has(def, 'debris', '1') ? 1 : '?'}, damage ${has(def, 'damage', '1') ? 1 : '?'}; the move: ${v6.trim()}; the core alone: cv ${core.cv}, deb ${core.deb}; Vklop: cv ${tOn.cv}, deb ${tOn.deb}; Izklop: cv ${tOff.cv}, deb ${tOff.deb}; with a friend ${JSON.stringify(net)}: cv ${tNet.cv}, deb ${tNet.deb}; the rows: crV ${rows.crV}; debris ${rows.debris}; damage ${rows.damage}`);
   }
 }
 
