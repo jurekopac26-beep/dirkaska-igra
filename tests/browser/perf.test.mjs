@@ -252,7 +252,8 @@ try {
 } finally {
   await browser.close(); await srv.close();
 }
-// ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them)
-const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-')));
+// ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them;
+// gneca16: the crowd's slow frames, gneca.test.mjs writes and checks it)
+const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-') || k === 'gneca16'));
 if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
 else T.done();
