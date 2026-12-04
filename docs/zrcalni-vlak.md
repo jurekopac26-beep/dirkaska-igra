@@ -42,7 +42,7 @@ Sproti zapisano, da je delo varno ob nenadni ustavitvi računa. Vse spodaj je po
 
 Na desetih drugih progah zgib 2 doseže mejo samo v serpentinah s polmerom 7–15 m pri 25–42 km/h (Tianmen, Pikes, Harju, Katu, Spa La Source): oba zgiba sta zložena v isto smer, cisterna 2 skoraj ne drsi. To je geometrija 28 m dolgega vlaka, ne nihanje.
 
-**Obremenitev telefona** (`FLEET_ONLY=zrcalni,cisterna node tests/browser/fleet.test.mjs`, 41/41; preverjanje »each vehicle's own field« vsebuje vlak samo od sebe): polje treh vlakov, vsi narisani v celoti, Jezero 142 klicev in 594 tisoč oglišč (meja 240 in 673 tisoč), z razbitino 40 kosov v proračunu; Nürburgring 145 klicev in 377 tisoč (meja 198 in 393 tisoč). Vlak sam: igralec 22 klicev, tekmec 17 (prikolica 4 klice več na cisterno). Proge z navadnim poljem: brez spremembe (vlak ni v privzetem polju, `perf.json` ostane).
+**Obremenitev telefona** (`FLEET_ONLY=zrcalni,cisterna node tests/browser/fleet.test.mjs`, 41/41; preverjanje »each vehicle's own field« vsebuje vlak samo od sebe): polje treh vlakov, vsi narisani v celoti, Jezero 142 klicev in 594 tisoč oglišč (meja 240 in 673 tisoč), z razbitino 40 kosov v proračunu; Nürburg 145 klicev in 377 tisoč (meja 198 in 393 tisoč). Vlak sam: igralec 22 klicev, tekmec 17 (prikolica 4 klice več na cisterno). Proge z navadnim poljem: brez spremembe (vlak ni v privzetem polju, `perf.json` ostane).
 
 **Brskalniški test** (`tests/browser/zrcalni.test.mjs`, 17/17): kamera ima v kadru tudi rep druge cisterne (24 točk: obe cisterni in vlačilec; rep pri −0,84 do −0,95 višine zaslona), posnetek hrani in vrne oba kota (9. število), »Nazaj na dirko« vrne obe cisterni, duh nariše drugo cisterno (`v.tlG2`, otrok skupine prve) na sedlu dollyja (2,8 cm od njega, kot natančen na 0,0001 rad).
 
@@ -131,8 +131,8 @@ Vožnja (`expect`): t100 14,0 s, vmax 137 km/h, latG 1,25 g, d100 44,2 m.
   - Meni: vlak 28,25 m, 15 klicev risanja, 30.922 trikotnikov.
 - `FLEET_ONLY=zrcalni,cisterna node tests/browser/fleet.test.mjs`:
   - Garaža je zdaj v redu (prej je vlak segal čez ploščo). Razbitina in popravilo sta v redu.
-  - Strošek polja treh vlakov je bil na Nürburgringu za las nad mejo oglišč 393k. Tekmeci imajo zato lažje obroče (vsak drugi, brez stranic, `B.hoop` `flat`).
-  - Zdaj: Nürburgring 163 klicev in 387k oglišč, Jezero 160 klicev in 603k (TITAN 377k in 594k, kot prej).
+  - Strošek polja treh vlakov je bil na Nürburgu za las nad mejo oglišč 393k. Tekmeci imajo zato lažje obroče (vsak drugi, brez stranic, `B.hoop` `flat`).
+  - Zdaj: Nürburg 163 klicev in 387k oglišč, Jezero 160 klicev in 603k (TITAN 377k in 594k, kot prej).
 
 ## Po spoju z mainom (8. 11. 2026, seja računa partyslo): garaža in cena
 - **Garaža** (sklopi 6–8 na `main`, `js/garage3d.js`): na poti iz vrat so spodnja letev dvignjene zavese vrat in svetilke na 3,46 m, zato noben del avta ne sme biti nad 3,3 m (KAMEN 3,28 m). Vlačilec je segal do 3,67 m (dve rezervni gumi na nosilcu, kantice 0,36 m), `laneWay` je javil »garage: no clear way for zrcalni«, `garage.test.mjs` je padel (korak 4/6 na GitHubu). Nato: ena rezervna guma (0,22 m široka, leži na strehi), kantice ležeče (0,2 m), izpuha do 3,28 m, trak čez kantice na 3,28 m; najvišji del je bil 3,29 m. Od 9. 11. 2026 strešnega nosilca ni (gume in kantic na kabini ni): najvišji so izpuha in strešne luči do 3,28 m. Pogoj za vsako novo vozilo: `node tests/browser/garage.test.mjs` (»no page errors« ne sme javiti »no clear way«).

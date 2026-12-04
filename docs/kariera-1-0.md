@@ -71,7 +71,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
   - Odstop ne plača nič, igra na spletu tudi ne.
 - **Stalni tekmec** (`career.rival`) se določi v prvi dirki kariere in šteje po vsaki dirki.
 - **Prvenstva** (`CHAMPS` v `js/core.js` ~9042; `openChamp` in `buildChampScreen` v `js/game.js` ~3405):
-  - Točkuje se kot v F1. Vozi 20 avtov, pred vsako dirko so kvalifikacije, med dirkami lahko zamenjaš avto.
+  - Točkuje se kot v vrhunskem prvenstvu formul (25, 18, 15 … točk). Vozi 20 avtov, pred vsako dirko so kvalifikacije, med dirkami lahko zamenjaš avto.
   - Shramba je `tdgp-champ`, rekordi `records.champ`, dosežka `champ` in `legend`.
   - Pokali:
     - Domači pokal (Jezero, Gora, Riviera) in Kratke proge (Gozd, Toskana, Grom, Monaco) sta v celoti na testnih progah. Zato gresta za NEUPORABNO (`nu`, `nuTrack`).

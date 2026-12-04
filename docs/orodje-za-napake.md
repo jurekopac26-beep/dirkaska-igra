@@ -37,7 +37,7 @@ Načrt za orodje, s katerim uporabnik med igranjem označi napake in jih pošlje
 ## Odločitve (veljajo za vse sklope)
 
 - **Izbrana zasnova:** različica 5 (»zastavica že med dirko«) z oblački ob krogih (3), zbiranjem več trenutkov (A), podatki o progi na sliki (B) in pošiljanjem (C), plus »Posnetek do sem« sredi dirke.
-- **Naprave:** Samsung Galaxy S25 Ultra in Galaxy A25 (oba Chrome), računalnik z Microsoft Edge. Ležeče in pokonci. A25 je merilo hitrosti: orodje med dirko ne sme ničesar upočasniti (zastavica si zapomni samo čas, slike nastanejo šele v posnetku).
+- **Naprave:** velik in srednji telefon Android (oba s Chromom), računalnik s privzetim brskalnikom. Ležeče in pokonci. Srednji telefon je merilo hitrosti: orodje med dirko ne sme ničesar upočasniti (zastavica si zapomni samo čas, slike nastanejo šele v posnetku).
 - **Igra:** https://jurekopac26-beep.github.io/dirkaska-igra/ (GitHub Pages z `main`; uporabnik naslova še ni potrdil).
 - **Jezik:** orodje samo v slovenščini. `tests/lang.test.js` zahteva angleščino za vsak `tr()` in vsako besedilo v `index.html`, zato je orodje v `js/napake.js`, gradi svoj DOM in ne uporablja `tr()`. Izboljšave obstoječega posnetka (časovnica, gumbi) so del igre in dobijo kratke prevode v `js/lang.js`.
 - **Tipke na računalniku** (nastavljive v Kontrolah): **F** zastavica, **I** Posnetek do sem, **O** prikaz za razvijalca. **P** in **Esc** ostaneta Pavza. Plošček: zastavica na Select/Back (predlog).
@@ -87,11 +87,11 @@ Načrt za orodje, s katerim uporabnik med igranjem označi napake in jih pošlje
   - sličica z oznakami in beležko (zapisi po barvah, eden nad drugim);
   - vrstica »#n · čas · krog · metri od štarta«;
   - 4 sličice gibanja (−0,6 s, −0,3 s, 0, +0,3 s).
-- **Podatki (B):** proga, način, vreme, različica (žig `js/game.js`, ki ga objava doda s `tools/stamp.js`; lokalno brez žigov `lokalno`), naprava z modelom telefona (npr. »Galaxy A25«), datum, zemljevid z oštevilčenimi mesti.
+- **Podatki (B):** proga, način, vreme, različica (žig `js/game.js`, ki ga objava doda s `tools/stamp.js`; lokalno brez žigov `lokalno`), naprava z modelom telefona, datum, zemljevid z oštevilčenimi mesti.
 - **Ime datoteke:** `napake_<proga>_<LLLLMMDD-UUMM>.png`.
 - **Ob koncu** (ali z gumbom Deli kadar koli) se odpre izbira:
   - **Deli zdaj** – na telefonu meni Deli (Web Share), na računalniku je prva izbira **Kopiraj sliko** za Ctrl + V;
-  - **Samo shrani sliko** – v Prenose; obvestilo pove, kje je (Samsung: *Moje datoteke → Prenosi*, Edge: mapa *Prenosi*);
+  - **Samo shrani sliko** – v Prenose; obvestilo pove, kje je (telefon: *Moje datoteke → Prenosi*, računalnik: mapa *Prenosi*);
   - **Kopiraj besedilo** – oblika spodaj.
 - **Shranjene napake** (od sklopa 18 **Zgodovina napak**):
   - zadnjih 100 zbirk ostane v igri (IndexedDB), najnovejših 20 s polnimi slikami, starejše z malo sliko in besedilom;
