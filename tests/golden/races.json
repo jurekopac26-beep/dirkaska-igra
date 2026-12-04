@@ -1252,22 +1252,22 @@
  "kildare/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.59,
+  "winner": 80.64,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6e9832c9cc9efdaeaa103f4f"
+  "digest": "ed1a36be85f0254c569bfc65"
  },
  "kildare/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 96.19,
+  "winner": 96.15,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ed60159c7da87391f49b5f3f"
+  "digest": "2b0e3af0cb1c2bf3c9537b4a"
  },
  "kildare/cs/formula": {
   "finished": 13,
@@ -1292,12 +1292,12 @@
  "kildare/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.78,
+  "winner": 80.92,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "980bef86311c7d3827ecbb43"
+  "digest": "6074bbd0493d6969245c63e5"
  },
  "sacalobra/cs": {
   "finished": 13,
