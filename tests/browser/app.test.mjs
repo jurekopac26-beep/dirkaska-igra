@@ -34,14 +34,14 @@ try {
       const href = document.querySelector('link[rel="manifest"]').href, man = await (await fetch(href)).json();
       const size = async (u) => { const r = await fetch(u); if (!r.ok) return 'missing'; const b = await createImageBitmap(await r.blob()); return b.width + 'x' + b.height; };
       const icons = []; for (const ic of man.icons) icons.push({ sizes: ic.sizes, purpose: ic.purpose || 'any', real: await size(new URL(ic.src, href)) });
-      return { man, icons, apple: await size(document.querySelector('link[rel="apple-touch-icon"]').href), tab: await size(document.querySelector('link[rel="icon"]').href) };
+      return { man, icons, apple: await size(document.querySelector('link[rel="apple-touch-icon"]').href), tab: await size(document.querySelector('link[rel="icon"]').href), tabs: await Promise.all([...document.querySelectorAll('link[rel="icon"]')].map(async (l) => l.sizes.value + ':' + await size(l.href))) };
     });
     const { man, icons } = m;
     T.check('manifest: name, start address and scope, full screen, colours', man.name === 'Real Roads Atlas' && man.short_name.length <= 12 && man.start_url === './' && man.scope === './' && man.display === 'fullscreen' && !!man.theme_color && !!man.background_color,
       `${man.name} / ${man.short_name}, start ${man.start_url}, display ${man.display}`);
     T.check('icons: 192 and 512 px and a maskable one for Android, each file the stated size', icons.every(i => i.real === i.sizes) && ['192x192', '512x512'].every(s => icons.some(i => i.sizes === s && i.purpose === 'any')) && icons.some(i => i.purpose === 'maskable'),
       icons.map(i => `${i.sizes} ${i.purpose}: ${i.real}`).join(', '));
-    T.check('home screen icon for the iPhone (180 px) and the browser tab icon', m.apple === '180x180' && m.tab === '192x192', `apple ${m.apple}, tab ${m.tab}`);
+    T.check('home screen icon for the iPhone (180 px) and the browser tab icons (192 and 32 px, each file the stated size)', m.apple === '180x180' && m.tab === '192x192' && m.tabs.includes('32x32:32x32') && m.tabs.every(t => t.split(':')[0] === t.split(':')[1]), `apple ${m.apple}, tab ${m.tabs.join(', ')}`);
 
     // 2. "Namesti igro": hidden until the browser offers the installation; a tap asks for it; after it a message
     const inst = await page.evaluate(async () => {
