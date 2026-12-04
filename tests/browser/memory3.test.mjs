@@ -15,6 +15,9 @@ const N = 10;
 // they stop), a screen's few listeners and nodes; the heap ~2 MB per new world (its code compiled, the bounded caches: car geometries, number
 // textures), a world kept alive is hundreds of geometries and tens of MB)
 const MORE = { geometries: 10, textures: 10, programs: 8, heapMB: 30, listeners: 20, nodes: 200 }, STEP = 12;
+// (the step into the 2nd and 3rd race is the warm-up's: the shaders, textures and geometries made late once, 13-17 MB with the first world
+// beside them (silkeborg, 3rd); a kept world is far above it, 37-88 MB, and from the 4th race on a step is a world's own, STEP)
+const WARM = 24;
 const SKIP = ['medvode'];   // (frozen, pending: its MVWIN keeps its last build, ~130 MB, until it is built again; free it in its sync when it is unfrozen)
 const T = checker('memory on a phone: 10 races');
 const srv = await serve();
@@ -62,8 +65,8 @@ try {
   // of the last 3 races, which a leak raises)
   const w = races[0], z = Object.assign({}, races[races.length - 1], { nodes: Math.min(...races.slice(-3).map(r => r.nodes)) }), what = { geometries: 'GPU geometries', textures: 'textures', programs: 'shader programs', heapMB: 'JavaScript memory (MB)', listeners: 'event listeners', nodes: 'DOM nodes' };
   for (const k in MORE) T.check(`${what[k]} do not grow after the 1st race (more than ${MORE[k]})`, z[k] <= w[k] + MORE[k], `${+w[k].toFixed(1)} -> ${+z[k].toFixed(1)}`);
-  const steps = races.slice(1).map((r, k) => r.heapMB - races[k].heapMB), big = Math.max(...steps), at = steps.indexOf(big) + 1;
-  T.check(`no race adds more than ${STEP} MB of JavaScript memory (a world kept alive after its race)`, big <= STEP, `most ${+big.toFixed(1)} MB, race ${at + 1} (${pick[at]})`);
+  const steps = races.slice(1).map((r, k) => r.heapMB - races[k].heapMB), lim = (k) => k < 2 ? WARM : STEP, over = steps.map((d, k) => d - lim(k)), at = over.indexOf(Math.max(...over)) + 1, big = steps[at - 1];
+  T.check(`no race adds more than ${STEP} MB of JavaScript memory (${WARM} MB for the 2nd and 3rd; a world kept alive after its race)`, over[at - 1] <= 0, `most ${+big.toFixed(1)} MB, race ${at + 1} (${pick[at]})`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();
