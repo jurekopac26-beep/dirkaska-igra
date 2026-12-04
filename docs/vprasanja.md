@@ -161,16 +161,13 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `barve-kondor-jazbec-volk`
 
-Barve treh novih avtov (#1276 KONDOR GT, #1278 JAZBEC R, #1293 VOLK RS), vsak a/b/c; slike `tools/carshots.mjs` (pogled `34f`, isti kot in svetloba), nobena temna. Slike so na strani Odločitve (ne v repozitoriju).
+Barve treh novih avtov (#1276 KONDOR GT, #1278 JAZBEC R, #1293 VOLK RS; odločitev 4. 12.: »10«): po 3 možnosti, nobena temna, vse drugačne od 16 barv igralca in barv nasprotnikov (ΔE ≥ 16). Ena slika na avto (garaža, pogled `34f`, isti kader): [KONDOR](https://github.com/jurekopac26-beep/dirkaska-igra/blob/b3e3abb/docs/slike/odlocitve/pr1500-kondor-barve.webp?raw=true), [JAZBEC](https://github.com/jurekopac26-beep/dirkaska-igra/blob/b3e3abb/docs/slike/odlocitve/pr1500-jazbec-barve.webp?raw=true), [VOLK](https://github.com/jurekopac26-beep/dirkaska-igra/blob/b3e3abb/docs/slike/odlocitve/pr1500-volk-barve.webp?raw=true); komentar na #1500.
 
-- KONDOR GT: a rubinasto rdeča `0xc8281e`; b srebrna `0xc9cdd3`; c zlata, šampanjec `0xd9b25a`.
-- JAZBEC R: a oranžna `0xff7a1a`; b rumena `0xf2c230`; c bela `0xf5f5f0`.
-- VOLK RS: a svetlo modra `0x2f7fe0`; b bela `0xeef0f2`; c limeta zelena `0x8cc63f`.
+- KONDOR GT: A ognjeno koralna `0xea6a3c`; B šampanjec `0xd8b878`; C lavanda `0xb6a6dc`.
+- JAZBEC R: A jantarna `0xffa41c`; B meta `0x6fd6b4`; C lososova `0xff8c86`.
+- VOLK RS: A fjordno modra `0x2b93c9`; B olivna `0x9fb05a`; C ametist `0x7c58dc`.
 
-1. **Ok, vse a (priporočeno).**
-2. Vse b.
-3. Vse c.
-4. Svoja kombinacija v opombi.
+Odgovor v eni vrstici: **»KONDOR: ok A/B/C, JAZBEC: ok A/B/C, VOLK: ok A/B/C«** (priporočeno: KONDOR A, JAZBEC A, VOLK A). Koda barv se ne spremeni pred odgovorom.
 
 ## Preklic
 
