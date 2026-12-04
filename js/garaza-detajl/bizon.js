@@ -185,7 +185,7 @@
   // izpušna cev: kroman zavihek, sajasta notranjost, dušilec in cev pod dnom; pri udarcu zadaj povešena
   function izpuh(O, x, y, z, r, o) {
     o = o || {}; const pov = O.cona('zadaj') > 0.5 ? -0.05 : 0;
-    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: 'izpuh', col: o.col || KROM0 }); O.obroc([x, y + pov, z], [1, 0, 0], r, r * 0.16, O.hi ? 14 : 8);
+    O.nastavi({ mat: 'kovina', cona: 'zadaj', del: null, col: o.col || KROM0 }); O.obroc([x, y + pov, z], [1, 0, 0], r, r * 0.16, O.hi ? 14 : 8);
     O.nastavi({ mat: 'mat', col: [0.2, 0.19, 0.18] }); O.valj([x + 0.12, y + pov * 0.5, z], [x + 0.008, y + pov, z], r * 0.8, r * 0.8, O.hi ? 12 : 8);
     if (O.st >= 2 && o.dus) { const d = o.dus;   // [x, z, polovica dolžine, polmer, x konca cevi]
       O.nastavi({ mat: 'kovina', col: ALU0 }); O.valj([x + 0.12, y, z], [d[0], y - 0.02, d[1]], r * 0.7, r * 0.7, 8);
@@ -203,7 +203,7 @@
   // prečni vrstni motor pod pokrovom: pokrov ventilov, sesalne cevi, zbiralnik, filter, akumulator, posoda, palica, pokrov olja
   function motor(O, x, y, o) {
     if (O.st < 2) return; const n = o.n || 4, zs = o.zs || 0.56, kor = 0.14;
-    O.nastavi({ mat: 'lak', cona: 'spredaj', del: 'motor', col: o.col }); O.kv(x, y, 0.02, 0.2, 0.05, kor * n);
+    O.nastavi({ mat: 'lak', cona: 'spredaj', del: null, col: o.col }); O.kv(x, y, 0.02, 0.2, 0.05, kor * n);
     O.nastavi({ mat: 'kovina', col: ALU0 });
     for (let k = 0; k < n; k++) { const z = 0.02 - kor * (n - 1) / 2 + k * kor; O.valj([x - 0.11, y, z], [x - 0.25, y + 0.05, z], 0.024, 0.024, 8); O.valj([x, y + 0.025, z], [x, y + 0.04, z], 0.018, 0.018, 6); }
     O.valj([x - 0.27, y + 0.05, -kor * n / 2 - 0.02], [x - 0.27, y + 0.05, kor * n / 2 + 0.02], 0.05, 0.05, 10);
@@ -314,7 +314,7 @@
       for (const sd of [-1, 1]) { const p = O.vrh(0.62, sd * 0.62, 0.003); O.nastavi({ mat: 'kovina', cona: sd < 0 ? 'levo' : 'desno', del: null, col: ALU }); O.valj([p.x, p.y - 0.01, p.z], [p.x, p.y + 0.008, p.z], 0.05, 0.05, 14); O.nastavi({ mat: 'mat', col: SIV }); O.obroc([p.x, p.y + 0.009, p.z], [0, 1, 0], 0.05, 0.006, 14); } }
     // izpuh: štiri cevi na vsaki strani pod krilom, ukrivljene navzgor (osem posamičnih cevi motorja V8)
     for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) { const z = sd * (0.2 + k * 0.075), y = 0.36 + (k % 2) * 0.05;
-      O.nastavi({ mat: 'kovina', cona: 'zadaj', del: 'izpuh', col: [0.72, 0.62, 0.5] }); O.valj([-1.55, 0.3, sd * (0.18 + k * 0.03)], [-2.0, y - 0.02, z], 0.024, 0.024, 8); O.valj([-2.0, y - 0.02, z], [-2.18, y + 0.03, z], 0.024, 0.028, 8);
+      O.nastavi({ mat: 'kovina', cona: 'zadaj', del: null, col: [0.72, 0.62, 0.5] }); O.valj([-1.55, 0.3, sd * (0.18 + k * 0.03)], [-2.0, y - 0.02, z], 0.024, 0.024, 8); O.valj([-2.0, y - 0.02, z], [-2.18, y + 0.03, z], 0.024, 0.028, 8);
       O.nastavi({ mat: 'mat', col: [0.2, 0.19, 0.18] }); O.valj([-2.16, y + 0.025, z], [-2.185, y + 0.032, z], 0.02, 0.02, 8); }
     // zadnji luči z reflektorjem in lečo, rdeča luč za dež na sredini
     for (const sd of [-1, 1]) { const S = sd < 0 ? 'levo' : 'desno', del = 'luc-zadaj-' + S;
