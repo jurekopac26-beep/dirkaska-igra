@@ -9,7 +9,8 @@
 // away; 5 s in the duel for either. A traffic car waits at a zebra crossing someone walks over; one knocked hard comes loose, slides to a
 // stop (and the race car takes damage). The groups keep together as they walk and ride; a dog stays on its leash and sits when its owner
 // stands. In the run from the police the traffic pulls over and stops at the edge only for a patrol car in the chase very close, then
-// drives on; one 150 m behind changes nothing.
+// drives on; one 150 m behind changes nothing. The rules of the road: it stops at a red traffic signal and drives on on green, indicates
+// before it pulls out round something standing, and on a narrow road the one going downhill waits for the one coming up.
 //   node tests/traffic.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -292,6 +293,47 @@ const orig = Math.random;
   const D = duel({}); let dy = 0; for (let k = 0; k < 120 * 10; k++) { Math.random = seeded(9700 + k); C.aiControl(D.player, D, DT); D.step(DT); for (const v of D.tf.veh) if (v.yl) dy++; }
   Math.random = orig;
   check('a patrol car 150 m behind: the car drives on as it was; in the duel (no police) nobody pulls over', calm && !dy, `150 m behind: ${calm ? 'no reaction' : 'pulled over'}, ${(B.c.q.s - B.v.s).toFixed(0)} m behind after 1.5 s; the duel ${dy}`);
+}
+
+// 10. the rules of the road (docs/promet-po-pravilih.md): a traffic signal (def.tfSignals; here one put on the road by hand): a car stops at
+//     its stop line on red and drives on on green; one waiting behind something standing in its lane indicates toward the other half before
+//     it goes round it; meeting on a narrow road (Trebević, a truck and a bus): both keep to their edges (never in from their lanes), the one going downhill gives way
+{
+  const orig = Math.random;
+  const r = duel({}, true), tf = r.tf, P = r.player; for (const c of r.cars) c.locked = true;
+  put(r, 200, -3, 0); P.locked = true; P.vx = P.vz = 0;
+  const v = tf.veh.find(x => x.kind === 0 && x.dir > 0 && x.s - T.startS > 3000 && x.s - T.startS < 6000);
+  for (const o of tf.veh) if (o !== v && Math.abs(o.s - v.s) < 300) o.off = true;
+  const S = { s: v.s + 80, cyc: 40, off: 0, line: 8 }; tf.sig.push(S); S.off = 40 * 0.5 + 3 + 1 - tf.t;   // (red now, for 40 - 20 - 3 = 17 s)
+  let stopAt = null, maxV = 0, rr = null;
+  for (let k = 0; k < 120 * 12; k++) { r.step(DT); if (tf.sigState(S) >= 2) { maxV = v.v; if (v.v < 0.1 && stopAt == null) stopAt = S.s - S.line - v.s - v.len / 2; } }
+  const sR = v.s; for (let k = 0; k < 120 * 14 && tf.sigState(S) !== 0; k++) r.step(DT); rr = v.s - sR; for (let k = 0; k < 120 * 12; k++) r.step(DT);
+  check('a traffic signal: the car stops before its stop line on red, waits there, drives through on green', stopAt != null && stopAt > 0 && stopAt < 6 && rr < 1 && v.s > S.s + 20,
+    `stopped ${stopAt != null ? stopAt.toFixed(1) : '-'} m before the line, crept ${rr.toFixed(1)} m on red, now ${(v.s - S.s).toFixed(0)} m past it`);
+  tf.sig.length = 0;
+
+  const r2 = duel({}, true), t2 = r2.tf, P2 = r2.player; for (const c of r2.cars) c.locked = true;
+  const w = t2.veh.find(x => x.kind === 0 && x.dir > 0 && x.s - T.startS > 3000 && x.s - T.startS < 6000);
+  for (const o of t2.veh) if (o !== w && Math.abs(o.s - w.s) < 400) o.off = true;
+  put(r2, w.s - T.startS + 60, w.d, 0); P2.locked = true; P2.vx = P2.vz = 0;
+  let indBefore = false, passT = null;
+  for (let k = 0; k < 120 * 12; k++) { r2.step(DT); if (!w.pass && w.v < 0.5 && w.ind === -t2.sd) indBefore = true; if (w.pass && passT == null) passT = k * DT; }
+  check('waiting behind a car standing in its lane: it indicates toward the other half before it pulls out round it', indBefore && passT != null, `indicated ${indBefore}, went round after ${passT != null ? passT.toFixed(1) : '-'} s`);
+
+  const dT = C.TRACKS.find(d => d.id === 'trebevic'), T3 = new C.Track(dT); Math.random = seeded(3);
+  const r3 = new C.Race(T3, opts({})); r3.start(); const t3 = r3.tf; for (const c of r3.cars) { c.locked = true; const i = T3.idx(T3.finishS - 60); c.place(T3.px[i], T3.pz[i], T3.hd[i]); c.q = T3.query(c.x, c.z, i, c.q); }
+  const up = t3.veh.find(x => x.dir > 0 && x.kind === 0), dn = t3.veh.find(x => x.dir < 0 && x.kind === 0);
+  let sm = -1; for (let s = T3.startS + 300; s < T3.finishS - 300; s += 10) if (T3.wS(s) * 2 - 0.6 < 5.45) { sm = s; break; }
+  for (const o of t3.veh) if (o !== up && o !== dn && Math.abs(o.s - sm) < 400) o.off = true;
+  for (const [x, s, dir] of [[up, sm - 70, 1], [dn, sm + 70, -1]]) { x.p = 5; x.len = 16.5; x.wid = dir > 0 ? 2.55 : 2.5; x.s = s; x.d = x.dT = t3._lane(x); x.v = 8; x.v0 = 9; x.pass = null; x.st = 0; t3._pose(x, 0); }
+  const hiUp = T3.hy[T3.idx(sm + 70)] > T3.hy[T3.idx(sm - 70)], dnV = hiUp ? dn : up, upV = hiUp ? up : dn;
+  let edges = true, gaveWay = false, minA = 0, met = false, indE = false;
+  for (let k = 0; k < 120 * 30; k++) { r3.step(DT); const g = (dn.s - up.s) - 16.5;
+    if (g > 0 && g < 40) edges = edges && Math.abs(up.d) > Math.abs(t3._lane(up)) - 0.1 && Math.abs(dn.d) > Math.abs(t3._lane(dn)) - 0.1;
+    if (g > 0 && dnV.v < 0.2) gaveWay = true; if (g < -5) met = true; if (g > 0 && g < 40 && (up.ind || dn.ind)) indE = true; minA = Math.min(minA, up.acc, dn.acc); }
+  Math.random = orig;
+  check('a narrow road: a truck and a bus meeting keep to their edges, never in toward the middle (no indicator); the one going downhill stops for the other; both get by, braking gently',
+    sm > 0 && edges && gaveWay && met && !indE && minA > -3.5 && upV.v > 3, `narrow at ${(sm - T3.startS).toFixed(0)} m; edges ${edges}, gave way ${gaveWay}, by ${met}, indicator ${indE}, braking ${minA.toFixed(1)} m/s^2`);
 }
 
 // Nastavitve, Tovornjak v prometu (opts.tfTruck, docs/tovornjak-v-prometu.md): a truck (p 5) in its lane hit by a car: 0 it keeps its
