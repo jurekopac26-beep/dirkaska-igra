@@ -203,10 +203,10 @@
   "jsMs": 1.11
  },
  "ngorongoro": {
-  "calls": 161,
+  "calls": 160,
   "maxCalls": 188,
-  "kverts": 396,
-  "maxKverts": 450,
+  "kverts": 336,
+  "maxKverts": 399,
   "jsMs": 1.14
  },
  "medeu": {
