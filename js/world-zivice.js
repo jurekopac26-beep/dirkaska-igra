@@ -2,7 +2,7 @@
    only what the sources show). The rows are js/data/zivice.js (tools/cesta/zivice.py): the ways with barrier=hedge, barrier=wall and
    barrier=dry_stone_wall within 60 m of a track's centre line and off its road, laid on the game's line by a fit of the map's roads.
    Drawn: each row as straight pieces of at most 4 m, one instance of a unit shape each, one InstancedMesh (one draw call, one material) per
-   kind and area of 250 m (the areas out of the camera's view are not drawn): a hedge, a dry stone wall, a wall, a brick wall, a concrete wall. Each piece stands on o.groundH at its middle and reaches
+   kind on a track: a hedge, a dry stone wall, a wall, a brick wall, a concrete wall. Each piece stands on o.groundH at its middle and reaches
    down past the lower of its two ends (a slope does not lift it off the ground); its colour varies a little per piece (a seeded hash, no
    random draw: a seeded race runs as before). No collision: the rows are beyond the road's edge (1.5 m; 4 m on a circuit), where the cars
    have the game's own verges and barriers.
@@ -21,7 +21,7 @@
   const LOOK = (() => { try { const v = new URLSearchParams(location.search).get('zivice'); return v === '0' ? 0 : v === '2' ? 2 : v === '3' ? 3 : 1; } catch (_) { return 1; } })();
   //            height, thickness, colour,   colour spread
   const KIND = [[1.5, 0.9, 0x3d5a2c, 0.16], [1.0, 0.6, 0x857d6e, 0.12], [1.2, 0.35, 0x958f83, 0.08], [1.6, 0.25, 0x8e4f3c, 0.08], [1.4, 0.25, 0xa3a097, 0.05]];
-  const SEG = 4, MAX = 6000, AREA = 250;   // (a piece's longest; the pieces on a track at most; the side of an area drawn as one (m))
+  const SEG = 4, MAX = 3000;   // (a piece's longest (m); the pieces on a track at most: 3000 boxes, 108k vertices drawn)
 
   // the unit shapes (1 long on x, 1 high from y 0, 1 thick on z), per kind and look
   const GEO = new Map();
@@ -71,23 +71,20 @@
     per.forEach((L, kind) => {
       if (!L.length) return; const K = KIND[kind], base = shape(kind);
       const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-      // one mesh per area of AREA metres, its own bounding sphere on a shape that shares the unit shape's buffers: the camera's frustum
-      // leaves out the areas behind and beside it (r128 culls an instanced mesh by its shape's sphere, which the unit shape's would be)
-      const cell = new Map();
-      for (const e of L) { const k = Math.floor(e[0] / AREA) + ',' + Math.floor(e[2] / AREA); let c = cell.get(k); if (!c) cell.set(k, c = []); c.push(e); }
-      for (const A of cell.values()) {
-        const g = new THREE.BufferGeometry(); for (const a in base.attributes) g.setAttribute(a, base.attributes[a]); if (base.index) g.setIndex(base.index);
-        const im = new THREE.InstancedMesh(g, mat, A.length); im.name = 'zivice' + kind;
-        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-        A.forEach((e, i) => {
-          Q.setFromAxisAngle(Y, e[3]); V.set(e[0], e[1], e[2]); S.set(e[4], e[5], e[6]); M.compose(V, Q, S); im.setMatrixAt(i, M);
-          C.setHex(K[2]); const f = 1 + K[3] * (e[7] * 2 - 1); C.r *= f; C.g *= f * (kind === 0 ? 1 + 0.06 * (e[7] - 0.5) : 1); C.b *= f; im.setColorAt(i, C);
-          x0 = Math.min(x0, e[0]); x1 = Math.max(x1, e[0]); y0 = Math.min(y0, e[1]); y1 = Math.max(y1, e[1] + e[5]); z0 = Math.min(z0, e[2]); z1 = Math.max(z1, e[2]);
-        });
-        g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + SEG);
-        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-        im.receiveShadow = true; o.root.add(im); meshes++;
-      }
+      // one mesh for the kind (one draw call): its own bounding sphere round all its pieces, on a shape that shares the unit shape's
+      // buffers (r128 culls an instanced mesh by its shape's sphere, which the unit shape's would be: a mesh away from the camera's view
+      // is left out whole). (Areas of their own cost more draw calls than they save vertices: Livorno's 842 pieces are 30k vertices.)
+      const g = new THREE.BufferGeometry(); for (const a in base.attributes) g.setAttribute(a, base.attributes[a]); if (base.index) g.setIndex(base.index);
+      const im = new THREE.InstancedMesh(g, mat, L.length); im.name = 'zivice' + kind;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      L.forEach((e, i) => {
+        Q.setFromAxisAngle(Y, e[3]); V.set(e[0], e[1], e[2]); S.set(e[4], e[5], e[6]); M.compose(V, Q, S); im.setMatrixAt(i, M);
+        C.setHex(K[2]); const f = 1 + K[3] * (e[7] * 2 - 1); C.r *= f; C.g *= f * (kind === 0 ? 1 + 0.06 * (e[7] - 0.5) : 1); C.b *= f; im.setColorAt(i, C);
+        x0 = Math.min(x0, e[0]); x1 = Math.max(x1, e[0]); y0 = Math.min(y0, e[1]); y1 = Math.max(y1, e[1] + e[5]); z0 = Math.min(z0, e[2]); z1 = Math.max(z1, e[2]);
+      });
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + SEG);
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.receiveShadow = true; o.root.add(im); meshes++;
     });
     o.zivice = n; o.ziviceMeshes = meshes;
   }
