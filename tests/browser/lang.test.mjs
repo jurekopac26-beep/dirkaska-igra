@@ -177,10 +177,14 @@ try {
     await gp.waitForTimeout(1500);
     const g9 = await gp.evaluate(() => {
       const names = new Set(['Vršič', 'Kovač', 'Slovenščina']);
-      if (window.Core) for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);
+      // (a vehicle's name stays as it is in every language. Core is the page's script-scope name, never a property of window, so the names
+      // were not added here; unseen until the garage's first car became the heir LEV S (the content of #1010, 4. 12. 2026): the car before
+      // it in the garage's order is MIŠKA, where before PICO TURBO it was LEV KABRIO. A label is read without the vehicles' names)
+      if (typeof Core !== 'undefined') for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);
       const sl = new Set(['je', 'za', 'se', 'pri', 'ki', 'ni', 'izberi', 'nazaj', 'naprej', 'avto', 'kariera', 'brezplačno', 'najemi', 'proga', 'progo', 'kovanci', 'zvok', 'prej', 'potem', 'preskoči']);
       const words = document.body.innerText.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
-      const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(a));
+      const rest = (a) => a.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(w => w && !names.has(w)).join(' ');
+      const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(rest(a)));
       return { lang: document.documentElement.lang, modes: document.getElementById('g-modes').textContent, track: document.getElementById('g-track').textContent,
         go: document.getElementById('g-go').textContent, prev: document.getElementById('g-prev').getAttribute('aria-label'),
         sl: [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };
