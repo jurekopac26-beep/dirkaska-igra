@@ -44,9 +44,10 @@ for (const d of defs) {
   const col = { r: 1, g: 1, b: 1, setRGB(r, g, b) { this.r = r; this.g = g; this.b = b; } };
   const D = { off: [-80, 96, 70], sunC: col }, K = { off: [-120, 30, 40] }, L0 = Math.hypot(...D.off), kh = Math.hypot(K.off[0], K.off[2]);
   S.apply(D, K, false, d, undefined);
+  const pL = S.pos(d.sonce, NB.ura(d));   // (the light at the hour js/render-nebo.js sets: the late afternoon)
   const el = Math.asin(D.off[1] / Math.hypot(...D.off)) / R, az = (Math.atan2(D.off[0], -D.off[2]) / R + 360) % 360;
   check(`${d.id}: the day's light from the real azimuth, at the real height (at least ${S.MIN_EL}°), its length kept`,
-    Math.abs(Math.hypot(...D.off) - L0) < 1e-6 && Math.abs(az - p.az) < 1e-6 && Math.abs(el - Math.max(S.MIN_EL, p.el)) < 1e-6, `elevation ${el.toFixed(2)}°, azimuth ${az.toFixed(2)}°`);
+    Math.abs(Math.hypot(...D.off) - L0) < 1e-6 && Math.abs(az - pL.az) < 1e-6 && Math.abs(el - Math.max(S.MIN_EL, pL.el)) < 1e-6, `elevation ${el.toFixed(2)}°, azimuth ${az.toFixed(2)}°`);
   check(`${d.id}: the dusk's light from where the sun sets, its height kept`, K.off[1] === 30 && Math.abs(Math.hypot(K.off[0], K.off[2]) - kh) < 1e-6 && K.off[0] < 0);
   // the fog's numbers
   const T = { def: d, len: 1000, elevAt: (s) => ({ y: 5 + s / 100 }) }, P = M.U.hzP;
@@ -55,18 +56,16 @@ for (const d of defs) {
   check(`${d.id}: the fog's share at most 60 %, none nearer than 30 m`, Math.abs(M.U.hzF[3] - 0.6) < 1e-6 && M.U.hzC[3] === 30 && Math.abs(Math.hypot(M.U.hzS[0], M.U.hzS[1], M.U.hzS[2]) - 1) < 1e-6);
   // the sky and the light of the hour (js/render-nebo.js): the options' hours, the season, the valley's layer, the zenith
   {
-    const hA = NB.ura(d), vA = NB.dol(d), z = (def) => { const c = { r: 0.25, g: 0.49, b: 0.82 }; NB.zenith(c, def); return c; }, zA = z(d);
-    NB.debug.v = 'B'; const hB = NB.ura(d), pB = S.pos(d.sonce, hB), vB = NB.dol(d), zB = z(d);
-    NB.debug.v = 'C'; const hC = NB.ura(d), pC = S.pos(d.sonce, hC), vC = NB.dol(d);
+    const z = (def) => { const c = { r: 0.25, g: 0.49, b: 0.82 }; NB.zenith(c, def); return c; };
+    const hB = NB.ura(d), pB = S.pos(d.sonce, hB), vB = NB.dol(d), zB = z(d);
     const off = [{ ...d, test: true }, { ...d, pending: true }, { id: 'x' }].every(x => NB.dol(x) === null && z(x).b === 0.82);
-    NB.debug.v = null;
-    check(`${d.id}: the hour as the track names it; option B the sun ${NB.LOW_EL}° high in the west, option C in the east`,
-      hA === d.sonce.ura && Math.abs(pB.el - NB.LOW_EL) < 0.5 && pB.d[0] < 0 && hB > hA && Math.abs(pC.el - NB.LOW_EL) < 0.5 && pC.d[0] > 0 && hC < hA, `A ${hA}, B ${hB.toFixed(2)}, C ${hC.toFixed(2)}`);
+    check(`${d.id}: late afternoon (Matej's choice B): the sun ${NB.LOW_EL}° high in the west, later than the track's own hour`,
+      Math.abs(pB.el - NB.LOW_EL) < 0.5 && pB.d[0] < 0 && hB > d.sonce.ura && NB.debug === undefined, `B ${hB.toFixed(2)}, the track's ${d.sonce.ura}`);
     check(`${d.id}: the season of its date`, NB.season(d) === 'summer' && NB.season({ sonce: { ...d.sonce, lat: -30 } }) === 'winter' && NB.season({ sonce: { ...d.sonce, datum: '10-05' } }) === 'autumn');
-    check(`${d.id}: the valley's mist thickest in the morning, thinnest in the afternoon; the zenith deeper under a lower sun; none on a test, a pending, a plain track`,
-      vC.vid < vB.vid && vB.vid < vA.vid && vC.H < vA.H && zB.b <= zA.b && zB.r < zA.r && zA.r <= 0.25 && off, `visibility ${vA.vid.toFixed(0)} / ${vB.vid.toFixed(0)} / ${vC.vid.toFixed(0)} km`);
+    check(`${d.id}: the valley's mist thicker than the afternoon's, the zenith deeper under the low sun; none on a test, a pending, a plain track`,
+      vB.vid < 30 && vB.vid >= 14 && vB.H <= 150 && zB.r < 0.25 && zB.b <= 0.82 && off, `visibility ${vB.vid.toFixed(0)} km`);
     const T2 = { def: d, len: 1000, elevAt: () => ({ y: 0 }) }; M.frame(T2, [0, 3, 4], { r: 1, g: 1, b: 1 }, { color: { r: 0.5, g: 0.6, b: 0.7 } });
-    check(`${d.id}: the valley's layer in the fog's numbers, 3.912 / its visibility`, Math.abs(M.U.hzN[0] - 3.912 / (vA.vid * 1000)) < 1e-9 && Math.abs(M.U.hzN[1] - 1 / vA.H) < 1e-9);
+    check(`${d.id}: the valley's layer in the fog's numbers, 3.912 / its visibility`, Math.abs(M.U.hzN[0] - 3.912 / (vB.vid * 1000)) < 1e-9 && Math.abs(M.U.hzN[1] - 1 / vB.H) < 1e-9);
   }
   for (const [name, def] of [['a test track', { ...d, test: true }], ['a pending track', { ...d, pending: true }], ['a track without def.sonce and def.megla', { id: 'x' }]]) {
     const D2 = { off: [-80, 96, 70], sunC: { setRGB() { this.hit = 1; } } }, K2 = { off: [-120, 30, 40] };
