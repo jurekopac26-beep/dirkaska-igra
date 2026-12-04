@@ -32,7 +32,9 @@ CELL = 0.008                                  # the boxes downloaded (degrees, b
 REACH, PAD = 60.0, 150.0                      # what is kept (m from the centre line); the corridor downloaded (m)
 OFF_ROAD, OFF_CIRCUIT, MIN_RUN, SIMPL = 1.5, 4.0, 3.0, 0.3
 # the tracks whose own modules draw OSM's hedges and walls already: kept only beyond the band they draw (m; REACH: none kept)
-OWN = {}
+OWN = {'cusco': REACH, 'harju': REACH, 'isuna': REACH, 'izoard': REACH, 'luanda': REACH, 'lusail': REACH, 'portomoniz': REACH,
+       'quezaltepeque': REACH, 'sacalobra': REACH, 'sakhir': REACH, 'seoul': REACH, 'silkeborg': REACH, 'sosnova': REACH,
+       'eljem': 30.0, 'hiva': 30.0, 'livorno': 30.0, 'mombasa': 30.0, 'portobelo': 30.0, 'chapman': 15.0}
 
 def kind_of(t):
     """The kind of a barrier way, or None (not a hedge nor a wall of these)."""
@@ -93,6 +95,7 @@ def track(C, raw):
     """The rows of one track and a line of what was done."""
     g = C['geo']
     if not g: return None, 'no place on the Earth (js/geo.js, the track\'s own origin)'
+    if OWN.get(C['id'], 0.0) >= REACH: return None, 'its own module draws OSM\'s hedges and walls within 60 m already: nothing kept'
     geo = osm.Geo(g['lat0'], g['lon0'], g['rot'], g.get('scale', 1.0)); px, pz = np.asarray(C['px']), np.asarray(C['pz'])
     paths = []
     for b in boxes(geo, px, pz): paths += fetch(b, raw)
@@ -136,7 +139,7 @@ def track(C, raw):
             q = simplify([tuple(p) for p in r], SIMPL)
             rows.append([kd, h, [round(float(v), 1) for p in q for v in p]]); cnt[kd] += 1
     m = sum(sum(math.hypot(r[2][i + 2] - r[2][i], r[2][i + 3] - r[2][i + 1]) for i in range(0, len(r[2]) - 2, 2)) for r in rows)
-    return rows, head + '; %d hedges, %d dry stone, %d walls, %d brick, %d concrete (%.0f m); dropped points: %d on the road (or the track's own band), %d short runs, %d walls by a circuit' % (*cnt, m, drop['road'], drop['short'], drop['circuit'])
+    return rows, head + '; %d hedges, %d dry stone, %d walls, %d brick, %d concrete (%.0f m); dropped points: %d on the road (or the track\'s own band), %d short runs, %d walls by a circuit' % (*cnt, m, drop['road'], drop['short'], drop['circuit'])
 
 def write(res):
     old = {}
