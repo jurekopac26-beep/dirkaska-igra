@@ -10,7 +10,7 @@ Raziskava je po virih: OpenStreetMap, višinski model Copernicus DEM GLO-30, kar
 
 ## Podnebje
 - Ob ekvatorju, a visoko. Sušna doba traja od junija do oktobra, kratko deževje novembra in decembra, dolgo deževje od marca do maja, ko dežuje v nevihtnih nalivih.
-- Rob je zjutraj pogosto v megli in oblakih, dno je sončno. Na dnu je čez dan ~23 °C, na robu je ponoči 6–10 °C, včasih slana (Discover Africa; Mountain Forecast, Crater Rim Road).
+- Rob je zjutraj pogosto v megli in oblakih, dno je sončno. Na dnu je čez dan ~23 °C, na robu je ponoči 6–10 °C, včasih slana.
 - Vzhodni pasati prinašajo vlago na vzhodno in južno pobočje, zato je tam gozd. Na zahodni strani, kjer je proga, je padavin precej manj in stena je travnata (Key Biodiversity Areas, »Ngorongoro Conservation Area«). Ime Windy Gap pove, da je sedlo na robu vetrovno.
 
 ## Rastje po višini (ob cesti, do 60 m)
@@ -46,7 +46,7 @@ Karta rabe tal (ESA WorldCover 2021, celice 16 m) v pasu 8–60 m ob cesti:
 - Na robu piha veter skozi sedlo Windy Gap, v gozdnem pasu šumi listje.
 - Na dnu se oglašajo živali iz čred ob cesti. Te vrste so ob cesti že v igri (`ngLife`), zvok jim sledi:
   - **gnuji**: nosno, »brenčeče« godrnjanje (»kwoink«), kratki klici v čredi (iNaturalist, opis klicev gnujev);
-  - **zebre**: visok lajajoč kontaktni klic »kwa-ha, kwa-ha, ha«, po katerem je ime *quagga*; ob njem prhanje (Xie in sod., Royal Society Open Science 2024);
+  - **zebre**: visok lajajoč kontaktni klic »kwa-ha, kwa-ha, ha«, po katerem je ime *quagga*; ob njem prhanje (Royal Society Open Science 2024);
   - **kronasti žerjavi**: trobljenje v dveh tonih in bobnenje iz napihnjene grlene vreče;
   - **bivoli**: nizko godrnjanje. Sloni (infrazvok), levi in drugi so v igri tihi.
 
@@ -67,5 +67,4 @@ Karta rabe tal (ESA WorldCover 2021, celice 16 m) v pasu 8–60 m ob cesti:
 - BirdLife International, IBA »Ngorongoro Conservation Area«: https://datazone.birdlife.org/site/factsheet/ngorongoro-conservation-area-iba-tanzania/text
 - »List of Ngorongoro Crater plants«: https://en.wikipedia.org/wiki/List_of_Ngorongoro_Crater_plants
 - African Birdlife, »Highland Highlights: Ngorongoro, Tanzania«: https://www.magzter.com/en/stories/Animals-and-Pets/African-Birdlife/Highland-Highlights-Ngorongoro-Tanzania
-- Klici živali: https://inaturalist.ala.org.au/posts/72062-two-species-of-brindled-gnu-differ-in-their-vocalisations-a-new-distinction-between-connochaetes-taurinus-and-connochaetes-mearnsi, https://doaj.org/article/f3b6749df7fb4f189fac587fc82ff045 (Xie in sod. 2024, podatki https://datadryad.org/dataset/doi:10.5061/dryad.v9s4mw73w), https://wildliferanchtexas.com/call-of-the-wild; zvoki so sintetizirani v igri, posnetkov ni.
-- Podnebje: https://www.discoverafrica.com/safaris/ngorongoro/weather-in-ngorongoro/, https://www.mountain-forecast.com/passes/Ngorongoro-Crater-Rim-Road-Summit/forecasts/2300
+- Klici živali: https://inaturalist.ala.org.au/posts/72062-two-species-of-brindled-gnu-differ-in-their-vocalisations-a-new-distinction-between-connochaetes-taurinus-and-connochaetes-mearnsi, https://doaj.org/article/f3b6749df7fb4f189fac587fc82ff045 (podatki https://datadryad.org/dataset/doi:10.5061/dryad.v9s4mw73w), https://wildliferanchtexas.com/call-of-the-wild; zvoki so sintetizirani v igri, posnetkov ni.
