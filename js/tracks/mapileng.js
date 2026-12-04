@@ -36,7 +36,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: MAPILENG_H.map((h, i) => [i / (MAPILENG_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.06 (silver), x 1.14 (bronze), dry and wet (cs: Circuit Superstars physics)
-    medals: { cs: [37, 38, 41], wet: { cs: [40, 42, 45] } },   // the stock rally car on the autopilot x 1.01, 1.06, 1.14 (36.3 s dry, 39.8 s in the rain; as tools/nova-proga.mjs --medalje)
+    medals: { cs: [37, 38, 41], wet: { cs: [40, 42, 45] }, winter: { cs: [43, 45, 49], wet: { cs: [53, 56, 60] } } },   // the stock rally car on the autopilot x 1.01, 1.06, 1.14 (36.3 s dry, 39.8 s in the rain; as tools/nova-proga.mjs --medalje)
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // plateau's road: motorbikes above all, cars and vans, the minibuses between the towns, a few lorries, rare cyclists on the climb
     traffic: { mix: [0.26, 0.16, 0.08, 0.44, 0.06], bike: 5000 },
