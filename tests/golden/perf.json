@@ -254,9 +254,9 @@
  "sepang": {
   "calls": 175,
   "maxCalls": 212,
-  "kverts": 349,
+  "kverts": 350,
   "maxKverts": 473,
-  "jsMs": 0.73
+  "jsMs": 0.96
  },
  "lombok": {
   "calls": 205,
@@ -287,11 +287,11 @@
   "jsMs": 0.53
  },
  "riohondo": {
-  "calls": 197,
-  "maxCalls": 265,
-  "kverts": 362,
-  "maxKverts": 449,
-  "jsMs": 0.64
+  "calls": 196,
+  "maxCalls": 268,
+  "kverts": 386,
+  "maxKverts": 495,
+  "jsMs": 0.72
  },
  "hakone": {
   "calls": 195,
