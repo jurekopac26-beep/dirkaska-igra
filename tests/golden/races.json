@@ -3848,5 +3848,55 @@
   "rescues": 0,
   "nan": false,
   "digest": "92e9d0fbe20a324bdaadd8c3"
+ },
+ "arifjan/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 257.51,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "64504e9c5a3d8f46002a9bd2"
+ },
+ "arifjan/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 299.09,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "a62baa7f47d8c32b89a9dd77"
+ },
+ "arifjan/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 220.92,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "fe8042e0b3c904b6b80d1942"
+ },
+ "arifjan/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 222.76,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "da0bf5eac0deebb20024c58a"
+ },
+ "arifjan/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 251,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "28adebbb5c59bb6dfa3cef9a"
  }
 }
