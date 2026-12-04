@@ -67,7 +67,7 @@
   "maxCalls": 255,
   "kverts": 517,
   "maxKverts": 567,
-  "jsMs": 0.79
+  "jsMs": 0.87
  },
  "chapman": {
   "calls": 169,
@@ -399,11 +399,11 @@
   "jsMs": 0.7
  },
  "aguascalientes": {
-  "calls": 203,
+  "calls": 204,
   "maxCalls": 225,
-  "kverts": 463,
-  "maxKverts": 604,
-  "jsMs": 0.77
+  "kverts": 460,
+  "maxKverts": 600,
+  "jsMs": 0.88
  },
  "koli": {
   "calls": 183,
