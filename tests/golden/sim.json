@@ -7544,5 +7544,103 @@
    "rescues": 0,
    "repairs": 0
   }
+ },
+ "maracas/race/cs": {
+  "digest": "4c3daf16aabf91fda487dc5f",
+  "lead": 1641.5,
+  "car0": [
+   732.05,
+   -897.59
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "maracas/demo/cs": {
+  "digest": "0e5a04e04ffdf1dd503772d7",
+  "lead": 1784.7,
+  "car0": [
+   848.93,
+   -781.41
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 4,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "maracas/upg/cs": {
+  "digest": "969acbc02fb753c864f1af67",
+  "lead": 1753.7,
+  "car0": [
+   759.69,
+   -882.33
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "maracas/crash/cs": {
+  "digest": "5eb9431fcf8642b2ea836007",
+  "lead": 1623.1,
+  "car0": [
+   655.78,
+   -786.86
+  ],
+  "cover": {
+   "dmg": 0.79,
+   "loose": 4,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "maracas/formula/cs": {
+  "digest": "44eb5d5b39e4782c17aed751",
+  "lead": 1774.4,
+  "car0": [
+   645.92,
+   -736.92
+  ],
+  "cover": {
+   "dmg": 0.91,
+   "loose": 5,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "maracas/lm/cs": {
+  "digest": "0fb49ae495d0be3a18b05992",
+  "lead": 1744.6,
+  "car0": [
+   727.44,
+   -894.29
+  ],
+  "cover": {
+   "dmg": 0.89,
+   "loose": 3,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "maracas/car/cs": {
+  "digest": "0edc0a20ffd2439d08bbec60",
+  "lead": 1623.2,
+  "car0": [
+   669.46,
+   -815.88
+  ],
+  "cover": {
+   "dmg": 0.46,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
  }
 }

@@ -2032,5 +2032,25 @@
    "tyremarks:MeshBasicMaterial": "26675b3f",
    "roadwear:MeshLambertMaterial": "bec63044"
   }
+ },
+ "maracas": {
+  "meshes": 3116,
+  "verts": 1342978,
+  "instances": 83322,
+  "props": 189,
+  "crowd": 176,
+  "world": "42593f6",
+  "propsHash": "1783b8b1",
+  "floor": "36c82072/14952",
+  "groups": {
+   "-:MeshLambertMaterial": "85ad4c5f",
+   "-:MeshPhongMaterial": "a3d41eee",
+   "-:MeshBasicMaterial": "1a4d3b23",
+   "irFar:MeshLambertMaterial": "31ecfce5",
+   "crowd:MeshLambertMaterial": "9b3965bb",
+   "ao:MeshBasicMaterial": "8a5f5f15",
+   "tyremarks:MeshBasicMaterial": "9cc1dfdb",
+   "roadwear:MeshLambertMaterial": "25377410"
+  }
  }
 }
