@@ -4839,10 +4839,13 @@ const Garage3D = (function () {
     ub.material.userData.own = true; ub.rotation.x = Math.PI / 2; ub.position.set((cv.kit.front + cv.kit.rear) / 2, Math.max(0.1, cv.kit.bottom * 0.9), 0); v.bodyG.add(ub); cv.under = ub;
     buildParts(cv);
     setCond(cv, spec.cond, true);
+    // the detailed model and the damage of the last race (the garage only: js/garaza-detajl/osnova.js, docs/garaza-detajl.md); not on a thumbnail
+    if (!spec.brezDetajla && typeof GarazaOsnova !== 'undefined') GarazaOsnova.dodaj(THREE, cv, { plast: NOREFL });
     return cv;
   }
   function freeCar(cv) {
     if (!cv) return; flamesOf(cv);
+    if (typeof GarazaOsnova !== 'undefined') GarazaOsnova.odstrani(cv);
     if (cv.root.parent) cv.root.parent.remove(cv.root);
     for (const s of cv.head.concat(cv.tailG)) s.material.dispose();
     cv.contact.geometry.dispose(); cv.contact.material.dispose();
@@ -4853,9 +4856,10 @@ const Garage3D = (function () {
   const _dirtC = new THREE.Color();
   function setCond(cv, c, now) {   // the wear on the car: dirt (clean), scratches (body); the engine's state shows when it runs
     if (c) Object.assign(cv.spec.cond, c);
-    const cc = cv.spec.cond, v = cv.v;
-    if (v.dirtU) v.dirtU.value = (1 - clamp(cc.clean, 0, 1)) * 0.75;
-    if (v.scrU) v.scrU.value = (1 - clamp(cc.body, 0, 1)) * 1.0;
+    const cc = cv.spec.cond, v = cv.v, d = cv.spec.skoda && cv.spec.skoda.dirka;   // (d: the dirt and scratches exactly as the race left them, docs/garaza-detajl.md)
+    if (v.dirtU) v.dirtU.value = d ? clamp(+d.k || 0, 0, 1) : (1 - clamp(cc.clean, 0, 1)) * 0.75;
+    if (v.dirtW && d) v.dirtW.value = clamp(+d.blato || 0, 0, 1);
+    if (v.scrU) v.scrU.value = d ? clamp(+d.scr || 0, 0, 1) : (1 - clamp(cc.body, 0, 1)) * 1.0;
     wheelDirt(cv, v.dirtU ? v.dirtU.value : 0);   // (the wheels of their own get the mud the body's rear ones have)
   }
   function lamps(cv, head, tail) {   // (a glow that is off is not drawn)
@@ -7819,9 +7823,9 @@ const Garage3D = (function () {
   // (n.*, f.*, m.*) the beats they wait for one another by
   function* svcMain(cv, items, cond) {
     for (let j = 0; j < items.length; j++) { const it = items[j], nx = items[j + 1]; SV.item = it; svcPlan(cv, it); cue('m.' + it);
-      if (it === 'clean') { yield* svcCam('S', 1.4); yield* until('n.air', 30); yield* until('f.scrubbed', 6); yield* wait(0.2); svcSparkle(cv); SFX.ping(2349); setCond(cv, { clean: cond.clean }); svcReset('clean'); svcDone('clean'); }
+      if (it === 'clean') { yield* svcCam('S', 1.4); yield* until('n.air', 30); yield* until('f.scrubbed', 6); yield* wait(0.2); svcSparkle(cv); SFX.ping(2349); const GO = typeof GarazaOsnova !== 'undefined' ? GarazaOsnova : null; if (GO && cv.spec.skoda) cv.spec.skoda = GO.oprano(cv.spec.skoda); setCond(cv, { clean: cond.clean }); if (GO) GO.skoda(THREE, cv, cv.spec.skoda); svcReset('clean'); svcDone('clean'); }
       else if (it === 'body') { yield* svcCam('S', 1.2); yield* until('n.scanned', 20); cue('m.scan');
-        yield* svcCam('POL', 1.6, EZ.sine); yield* until('n.verified', 10); yield* until('f.padOff', 6); svcGloss(); sparkle(cv, 4); SFX.ping(2637); setCond(cv, { body: cond.body }); svcReset('body'); svcDone('body'); }
+        yield* svcCam('POL', 1.6, EZ.sine); yield* until('n.verified', 10); yield* until('f.padOff', 6); svcGloss(); sparkle(cv, 4); SFX.ping(2637); const GO = typeof GarazaOsnova !== 'undefined' ? GarazaOsnova : null; if (GO) cv.spec.skoda = GO.popravljeno(cv.spec.skoda); setCond(cv, { body: cond.body }); if (GO) GO.skoda(THREE, cv, cv.spec.skoda); svcReset('body'); svcDone('body'); }
       else {
         // the engine: the car up once both arms are out of its way (staged beside it, their tools down); the camera low and head-on;
         // the old engine started (rough and smoking if it is worn), then the lamp and the wrench in; the oil let out while the lamp
@@ -8207,7 +8211,7 @@ const Garage3D = (function () {
   // a car's picture (a canvas w x h, drawn twice as big): o.yaw the side it is seen from (0.55: the list's), o.back how much further
   // back it stands (m), o.lit its lamps on
   function thumbCanvas(spec, w, h, o) {
-    o = o || {}; THB.at = THB.n; const cv = makeCar(Object.assign({ cond: { clean: 1, body: 1, engine: 1 }, upg: {} }, spec)), sc = new THREE.Scene();
+    o = o || {}; THB.at = THB.n; const cv = makeCar(Object.assign({ cond: { clean: 1, body: 1, engine: 1 }, upg: {} }, spec, { brezDetajla: true, skoda: null })), sc = new THREE.Scene();
     sc.add(new THREE.HemisphereLight(0xe8efff, 0x40444c, 0.8)); const d = new THREE.DirectionalLight(0xffffff, 0.75); d.position.set(3, 6, 4); sc.add(d);
     const r = new THREE.DirectionalLight(0x9fc8ff, 0.4); r.position.set(-4, 2, -5); sc.add(r);
     sc.add(cv.root); cv.v.blob && (cv.v.blob.material.opacity = 0.85); if (o.lit) lamps(cv, 1, 1);
