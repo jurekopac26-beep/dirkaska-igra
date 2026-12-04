@@ -1428,15 +1428,15 @@
  },
  "hiva": {
   "meshes": 294,
-  "verts": 502557,
+  "verts": 513963,
   "instances": 493,
   "props": 5,
   "crowd": 31,
-  "world": "525ba283",
+  "world": "c4af68b3",
   "propsHash": "12b55bf0",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "8dc659dd",
+   "-:MeshLambertMaterial": "c831c359",
    "rob:MeshLambertMaterial": "e88cda35",
    "crowd:MeshLambertMaterial": "39ef093d",
    "flags:MeshLambertMaterial": "d7310529",
