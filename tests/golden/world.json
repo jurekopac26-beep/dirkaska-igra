@@ -731,12 +731,12 @@
   }
  },
  "furka": {
-  "meshes": 1728,
-  "verts": 978954,
+  "meshes": 1729,
+  "verts": 989906,
   "instances": 39627,
   "props": 85,
   "crowd": 225,
-  "world": "27ececd8",
+  "world": "16a18a9a",
   "propsHash": "76117e6c",
   "floor": "1291237b/10640",
   "groups": {
@@ -748,7 +748,8 @@
    "crowd:MeshLambertMaterial": "92ed66fb",
    "ao:MeshBasicMaterial": "bbdfb9fa",
    "tyremarks:MeshBasicMaterial": "a2198a47",
-   "roadwear:MeshLambertMaterial": "992b7a38"
+   "roadwear:MeshLambertMaterial": "992b7a38",
+   "obcestje-a:MeshLambertMaterial": "d39b3fe6"
   }
  },
  "santoantao": {
