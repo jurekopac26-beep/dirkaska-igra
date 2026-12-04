@@ -461,34 +461,6 @@
   "maxKverts": 239,
   "jsMs": 0.47
  },
- "trebevic": {
-  "calls": 161,
-  "maxCalls": 190,
-  "kverts": 364,
-  "maxKverts": 433,
-  "jsMs": 0.86
- },
- "chamarel": {
-  "calls": 171,
-  "maxCalls": 206,
-  "kverts": 542,
-  "maxKverts": 804,
-  "jsMs": 0.85
- },
- "tatev": {
-  "calls": 169,
-  "maxCalls": 205,
-  "kverts": 364,
-  "maxKverts": 455,
-  "jsMs": 0.64
- },
- "envalira": {
-  "calls": 140,
-  "maxCalls": 155,
-  "kverts": 338,
-  "maxKverts": 352,
-  "jsMs": 0.42
- },
  "cpalace": {
   "calls": 206,
   "maxCalls": 236,
@@ -510,20 +482,6 @@
   "maxKverts": 784,
   "jsMs": 0.54
  },
- "hafit": {
-  "calls": 133,
-  "maxCalls": 165,
-  "kverts": 426,
-  "maxKverts": 632,
-  "jsMs": 0.63
- },
- "kudowa": {
-  "calls": 165,
-  "maxCalls": 192,
-  "kverts": 416,
-  "maxKverts": 456,
-  "jsMs": 0.92
- },
  "london": {
   "calls": 169,
   "maxCalls": 205,
@@ -544,6 +502,20 @@
   "kverts": 488,
   "maxKverts": 592,
   "jsMs": 0.71
+ },
+ "newmap": {
+  "calls": 262,
+  "maxCalls": 344,
+  "kverts": 1340,
+  "maxKverts": 1516,
+  "jsMs": 0
+ },
+ "hafit": {
+  "calls": 133,
+  "maxCalls": 165,
+  "kverts": 426,
+  "maxKverts": 632,
+  "jsMs": 0.63
  },
  "gneca-nring": {
   "cars": 101,
@@ -578,12 +550,40 @@
   "jsMs": 1.29,
   "quiet": 49
  },
- "newmap": {
-  "calls": 262,
-  "maxCalls": 344,
-  "kverts": 1340,
-  "maxKverts": 1516,
-  "jsMs": 0
+ "izjema-gneca-spa-visoka": {
+  "detail": "high",
+  "cars": 101,
+  "maxCalls": 293,
+  "maxKverts": 1078,
+  "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
+ },
+ "tatev": {
+  "calls": 169,
+  "maxCalls": 205,
+  "kverts": 364,
+  "maxKverts": 455,
+  "jsMs": 0.64
+ },
+ "chamarel": {
+  "calls": 171,
+  "maxCalls": 206,
+  "kverts": 542,
+  "maxKverts": 804,
+  "jsMs": 0.85
+ },
+ "trebevic": {
+  "calls": 161,
+  "maxCalls": 190,
+  "kverts": 364,
+  "maxKverts": 433,
+  "jsMs": 0.86
+ },
+ "envalira": {
+  "calls": 140,
+  "maxCalls": 155,
+  "kverts": 338,
+  "maxKverts": 352,
+  "jsMs": 0.42
  },
  "spa101": {
   "calls": 229,
@@ -601,11 +601,11 @@
    "x": 6.82
   }
  },
- "izjema-gneca-spa-visoka": {
-  "detail": "high",
-  "cars": 101,
-  "maxCalls": 293,
-  "maxKverts": 1078,
-  "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
+ "kudowa": {
+  "calls": 165,
+  "maxCalls": 192,
+  "kverts": 416,
+  "maxKverts": 456,
+  "jsMs": 0.92
  }
 }
