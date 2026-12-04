@@ -857,80 +857,6 @@
         bliza: { pose: 'stand', yaw: 0, look: 'car' }, run: false, fence: { on: 'pk', a: -2.3, b: 0.4, y: Y, pose: 'jump', look: 'car' }, kid: true });
     } };
 
-  /* 2 · Motoristi (Rio do Rastro, Vršič, Great Alpine Road): riders in dark leathers have stopped in a gravel lay-by, four road bikes parked side by
-     side: one polishes his tank, one sits on his bike with his helmet on, two talk with cans (one his helmet in his hand), the pillion looks at
-     her phone. As the car comes they walk to the fence and wave (the pillion films it); the one on his bike stays in the saddle and waves */
-  const motoTYRE = 0x16171a, motoDK = 0x2a2c31, motoMET = 0xb9bec6, motoVIS = 0x1a1d24, motoGRAVEL = 0x857f72;
-  const motoKaciga = (c) => grp(sph(0.15, 8, 5, c, 0, 0, 0, { s: [0.95, 1, 1.1] }), box(0.19, 0.075, 0.05, motoVIS, 0, 0.0, 0.15));   // (a helmet lying about)
-  // a plain road bike along x (front +x; no badge, no writing): the seat's top at 0.79, the grips at (0.52, 1.04, ±0.33), the tank's top ~1.0;
-  // o.lean: parked on its side stand, leaning to -z; o.helmet: [x, y, z] where its rider's helmet lies (the seat, the tank)
-  const motoMotor = (col, o) => {
-    o = o || {}; const g = grp(), r = 0.31;
-    for (const x of [-0.72, 0.72]) { g.add(cyl(r, r, 0.13, 10, motoTYRE, x, r, 0, { rx: Math.PI / 2 })); g.add(cyl(0.19, 0.19, 0.14, 6, motoDK, x, r, 0, { rx: Math.PI / 2 })); }
-    g.add(box(0.5, 0.34, 0.3, 0x4a4d52, 0.02, 0.5, 0)); g.add(bar([0.6, 1.0, 0], [-0.25, 0.55, 0], 0.08, motoDK));   // (the engine, the frame)
-    g.add(box(0.52, 0.2, 0.34, col, 0.22, 0.9, 0, { rz: -0.1 })); g.add(box(0.58, 0.08, 0.28, 0x15171c, -0.38, 0.75, 0));   // (the tank, the seat)
-    g.add(box(0.42, 0.13, 0.2, col, -0.78, 0.83, 0, { rz: 0.22 })); g.add(box(0.04, 0.05, 0.12, 0xb01515, -0.99, 0.92, 0));   // (the tail, its lamp)
-    for (const z of [0.1, -0.1]) g.add(bar([-0.2, 0.48, z], [-0.72, r, z], 0.05, motoDK));   // (the swingarm)
-    for (const z of [0.09, -0.09]) g.add(bar([0.74, r, z], [0.57, 1.0, z], 0.045, motoMET));   // (the fork)
-    g.add(box(0.05, 0.05, 0.72, motoDK, 0.52, 1.04, 0)); g.add(box(0.36, 0.03, 0.14, col, 0.74, 0.63, 0));   // (the handlebar, the mudguard)
-    g.add(box(0.2, 0.32, 0.42, col, 0.68, 0.98, 0, { rz: 0.3 })); g.add(box(0.03, 0.22, 0.34, 0x56616d, 0.62, 1.24, 0, { rz: 0.45 }));   // (the fairing, its screen)
-    g.add(box(0.03, 0.09, 0.2, 0xe8e4d4, 0.79, 0.95, 0, { rz: 0.3 })); g.add(cyl(0.065, 0.065, 0.55, 7, motoMET, -0.48, 0.42, 0.17, { rz: Math.PI / 2 - 0.2 }));   // (the lamp, the exhaust)
-    if (o.helmet) { const h = motoKaciga(o.hcol || 0xf2f2f2); h.position.set(o.helmet[0], o.helmet[1], o.helmet[2]); h.rotation.y = 1.2; g.add(h); }
-    if (!o.lean) return grp(g);
-    g.add(bar([-0.02, 0.4, -0.12], [-0.12, 0.36 * Math.tan(0.12), -0.36], 0.03, motoDK)); g.rotation.x = -0.12;   // (on its stand: the stand's foot on the ground)
-    return grp(g);
-  };
-  // a full-face helmet worn (a head thing: its frame 0.12 over the head's foot and 0.14 before it), one carried by the chin strap, a cloth
-  ITEMX.moto_kaciga = (o) => grp(sph(0.168, 8, 6, o.c || 0xd8262a, 0, 0.0, -0.13, { s: [0.92, 1.0, 1.08] }), box(0.2, 0.075, 0.05, motoVIS, 0, 0.01, 0.04));
-  ITEMX.moto_kacigaR = (o) => grp(sph(0.15, 8, 5, o.c || 0xf2f2f2, 0, -0.2, 0.03, { s: [0.95, 1, 1.1] }), box(0.18, 0.07, 0.04, motoVIS, 0, -0.2, 0.19));
-  ITEMX.moto_krpa = () => grp(box(0.13, 0.04, 0.17, 0xf0c22e, 0, -0.04, 0.03));
-  // astride (the arms solved for the grips: the seat's top 0.79 under the hips, the rider's root 0.276 over the bike's foot at x -0.15), and
-  // waving from the saddle (the left hand stays on its grip); polishing the tank with both hands, each wiping a small circle (the joints of
-  // the circle's middle and their change for 6 cm across and 5 cm forwards, solved on the figure)
-  const motoSedi = { hy: 0.62, hp: [0.3, 0.3], kn: [0.4, 0.4], hpz: [0.2, 0.2], lean: 0.4, shz: [0.95, 0.95], shx: [1.3, 1.3], shy: [-0.2, -0.2], el: [0.125, 0.125] };
-  POSEX.moto_sedi = () => Object.assign({}, motoSedi);
-  POSEX.moto_sediMaha = (t, s) => Object.assign({}, motoSedi, { lean: 0.4, shz: [0.95, 2.35 + 0.25 * s], shx: [1.3, 0.2], shy: [-0.2, 0], el: [0.125, 0.55] });
-  RATE.moto_sediMaha = 7.5;
-  const motoP0 = [0.384, 0.725, -0.744, 1.291], motoPX = [0.219, -0.031, 0.112, 0.044], motoPZ = [-0.125, 0.081, 0.069, -0.172];
-  POSEX.moto_polira = (t) => { const c = Math.cos(t), s = Math.sin(t), J = { hy: 0.9, lean: 0.4, hz: -0.04, nod: 0.25 }, k = ['shz', 'shx', 'shy', 'el'];
-    k.forEach((n, i) => { J[n] = [motoP0[i] - motoPX[i] * c - motoPZ[i] * s, motoP0[i] + motoPX[i] * c + motoPZ[i] * s]; }); return J; };
-  MOTION.moto_polira = { rate: 4.2 };
-  S.motoristi = { seed: 251, clear: [[0, 3.5, 9.5], [-8, 3.5, 5]],
-    build(C, F, K) {
-      const fw = (fa, fb) => { const l = Math.hypot(fa, fb); return [-F.side * fb / l, F.side * fa / l]; };   // (the dir that turns a model's +x, its front, to (fa, fb))
-      const mz = F.side > 0 ? -1 : 1;   // (mirrored on the right: the bikes lean towards the coming car, the side their riders stand on)
-      // the lay-by: one slab of gravel laid on the ground's plane there (its slopes along and across), raised so the ground does not show
-      // through it, its top 5 cm over that; onTop: how high the slab's top is over the ground at a place (the bikes and the riders stand on it).
-      // K.lay false: a place that has its own (a parking place's gravel)
-      const lay = { a: -0.6, b: 3.55, L: 12, W: 4.5 }, sa = (F.y(lay.a + 5, lay.b) - F.y(lay.a - 5, lay.b)) / 10, sb = (F.y(lay.a, lay.b + 1.8) - F.y(lay.a, lay.b - 1.8)) / 3.6;
-      const plane = (a, b) => F.y(lay.a, lay.b) + sa * (a - lay.a) + sb * (b - lay.b);
-      let up = 0; for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) { const a = lay.a + i * lay.L / 6.4, b = lay.b + j * lay.W / 4.4; up = Math.max(up, F.y(a, b) - plane(a, b)); }
-      up = Math.min(up, 0.2); const onTop = (a, b) => K.lay === false ? 0 : plane(a, b) + up + 0.05 - F.y(a, b);
-      if (K.lay !== false) { const slab = grp(box(lay.L, 0.42, lay.W, motoGRAVEL, 0, -0.16, 0)); slab.rotation.order = 'YXZ'; slab.rotation.z = Math.atan(-F.side * sa); slab.rotation.x = Math.atan(sb);
-        C.prop(slab, lay.a, lay.b, [0, -1], null, -up); }
-      const PC = [0xc8201c, 0x15171c, 0xe8e8e4, 0x1f4aa8, 0xf0c22e, 0xf07a1c, 0x2f7a3a, 0x9aa0a8], cols = [];
-      for (let k = 0; k < 4; k++) { let c; do c = pick(PC); while (cols.includes(c)); cols.push(c); }
-      const park = [[-3.7, 3.2], [-1.8, 3.45], [0.1, 3.45]], f0 = [0.5, 0.87];   // (three backed in, their fronts away from the road)
-      const hcol = [0xf2f2f2, pick([0x15171c, 0xd8262a, 0x1f4aa8]), 0xf0c22e];
-      park.forEach(([a, b], k) => { const m = motoMotor(cols[k], { lean: true, helmet: k === 1 ? [-0.36, 0.94, 0] : k === 2 ? [0.25, 1.15, 0] : null, hcol: hcol[k] });
-        m.scale.z = mz; C.prop(m, a, b, fw(f0[0], f0[1]), null, -onTop(a, b)); });
-      const m4 = motoMotor(cols[3]); C.prop(m4, 2.7, 3.0, fw(-0.55, -0.83), 'bk', -onTop(2.7, 3.0));   // (the fourth faces the road: its rider in the saddle)
-      const LEA = { pants: 0x15171c, long: true, shoes: 0x15171c };
-      // the polisher at the first bike's tank, on its near side (towards the coming car), facing it
-      const [pa, pb] = park[0], ux = -f0[1], uz = f0[0], px = pa + 0.2 * f0[0] + 0.52 * ux, pz = pb + 0.2 * f0[1] + 0.52 * uz;
-      C.man(Object.assign({ shirt: 0x1d1f25, hair: 'short' }, LEA), { act: { a: px, b: pz, y: onTop(px, pz), pose: 'moto_polira', face: [-ux, -uz], hold: [['moto_krpa', 1]] },
-        run: { f: 0.45, pose: 'walk', hold: [['moto_krpa', 1]] }, fence: { a: -5.4, b: 1.0, pose: 'wave', t: 0.3, hold: [['moto_krpa', 1]] } });   // (past his bike: his walk does not go through it)
-      C.man(Object.assign({ shirt: 0x3a2a22, hair: 'bald' }, LEA), { act: { a: -1.4, b: 1.75, y: onTop(-1.4, 1.75), pose: 'talk', face: [1, 0.15], hold: [['can', 1, { c: 0xc8c9cc }], ['moto_kacigaR', 0, { c: hcol[0] }]] },
-        run: { f: 0.45, pose: 'walk' }, fence: { a: -1.5, b: 0.9, pose: 'wave', t: 1.1, hold: [['can', 1, { c: 0xc8c9cc }], ['moto_kacigaR', 0, { c: hcol[0] }]] } });
-      C.man(Object.assign({ shirt: 0xa8241f, hair: 'short' }, LEA), { act: { a: -0.2, b: 1.85, y: onTop(-0.2, 1.85), pose: 'drink', face: [-1, -0.1], hold: [['can', 1, { c: 0xd8262a }]] },
-        run: { f: 0.45, pose: 'walk' }, fence: { a: -0.2, b: 0.95, pose: 'wave2', t: 0.5, hold: [['can', 1, { c: 0xd8262a }]] } });
-      C.man(Object.assign({ shirt: 0x23262c, hair: 'pony', scale: 0.93 }, LEA), { act: { a: 1.2, b: 2.6, y: onTop(1.2, 2.6), pose: 'phone', face: [-0.3, -1], hold: [['phone', 1]] },
-        run: { f: 0.45, pose: 'walk' }, fence: { a: 1.2, b: 0.9, pose: 'phoneUp', hold: [['phone', 1]] } });
-      const kc = [['moto_kaciga', 0, { c: cols[3] === 0x15171c ? 0xf2f2f2 : cols[3] }]];
-      C.man(Object.assign({ shirt: 0x2f3f63, hair: 'bald', gloves: 0x15171c }, LEA), { act: { on: 'bk', a: -0.15, b: 0, y: 0.276, yaw: Math.PI / 2, pose: 'moto_sedi', head: kc },
-        bliza: { look: F.side > 0 ? 0.6 : -0.6 }, run: false, fence: { on: 'bk', a: -0.15, b: 0, y: 0.276, yaw: Math.PI / 2, pose: 'moto_sediMaha', look: F.side > 0 ? 0.6 : -0.6, head: kc } });   // (only his head to the car: his hands stay on the grips)
-    } };
-
   /* 1 · Reševalna postaja (Spa, Bathurst, Suzuka: behind the barrier where the cars brake for a corner) — the ambulance parked with its
      rear to the coming cars, both rear doors swung open, a stretcher on wheels beside it, the orange spine board against its side, a medical
      bag by the step; one paramedic sits on the rear sill with the radio (now and then at his mouth), one talks to him across the stretcher
@@ -1298,7 +1224,7 @@
   // stand by the marshals' posts: 100 m; tools/ljudje/mesta.mjs, --preveri; tests/ljudje-mesta.test.js)
   site('medvode', [['kotlicek', 1384, 1], ['badminton', 2456, 1], ['nogomet', 3208, 1]]);
   site('harju', [['plaza', 1856, -1]]);
-  site('rastro', [['motoristi', 3280, 1], ['glasba', 4000, -1]]);
+  site('rastro', [['glasba', 4000, -1]]);   // (no motorcyclists: the decision of 29. 11. 2026)
   site('caracoles', [['navijaci', 9936, -1, { club: [0xd52b1e, 0xf2f2f2] }]]);
   site('pikes', [['radio', 3824, 1]]);
   site('katu', [['lestve', 64, 1], ['navijaci', 392, -1, { club: [0x1c3f94, 0xf2f2f2] }]]);
