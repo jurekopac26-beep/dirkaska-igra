@@ -449,6 +449,8 @@
           if (k === 4) return hkGCol(x, z);
           const sl = k === 2 ? vrSlope(x, z) : 0; return hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const iS = T.idx(sStart), OB = World.obcestje && World.obcestje.za('hakone') ? World.obcestje.gradi(T, { id: 'hakone', Pt, lc: (x, z) => (API.vrLC(x, z) === 3 ? 1 : 0),
+        onRoad: World.obcestje.osmS(T, 'hakone'), brez: (i) => onBr[i] || Math.min(Math.abs(i - iS), N - Math.abs(i - iS)) * ds < 30 }) : null;   // (the kerbs and signs: js/world-obcestje.js, -b.js)
       for (let c0 = 0; c0 < N; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
         for (let i = c0; i < Math.min(c0 + 60, N); i++) {
@@ -466,6 +468,7 @@
           }
         }
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        if (OB) { const go = new API.RB(); OB.dodaj(go, c0, Math.min(c0 + 60, N)); addM(go, lMat, true); }
       }
       // the chequered start and finish line
       const gq = new GB(true), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];
