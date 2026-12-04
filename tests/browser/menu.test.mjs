@@ -11,7 +11,7 @@
 // layouts (upright, on its side, a small phone), the old menu that stays for ?menu=old, and the career's path of 1.0 (its strip in the
 // Career panel, its hub: stages, cups, class cups; a locked cup refused, an open one started).
 //   node tests/browser/menu.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('menu');
 const srv = await serve();
@@ -299,6 +299,18 @@ try {
     T.check('Snow: the season winter and the rain (snow in the race), Snow the one lit, the picture under snow (not rain)', s.w === 'rain' && s.season === 'winter' && s.snowy && !s.rainy && s.on === 'weather:snow', JSON.stringify(s));
     await click(page, 'weather:storm'); s = await wxNow();
     T.check('Storm after Snow: the season as it was before (summer), the storm, wet again', s.w === 'storm' && s.season === 'summer' && s.rainy && !s.snowy && s.on === 'weather:storm', JSON.stringify(s));
+    // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; no track has the flag yet: set here at run time): no Snow among
+    // the weathers, no Winter among the seasons; the place kept for the country's extreme weather (def.extreme) shown but not to be chosen
+    const nwSet = (o) => page.evaluate((o) => { const d = Core.TRACKS.find(x => x.id === 'nring'); d.noWinter = o.nw; d.extreme = o.ex; }, o);
+    const nwWx = () => ev(page, 'return [...root.querySelectorAll("#track-stage .wxv > button:not(.wxmore)")].map(b => b.className.replace("w-", "") + (b.getAttribute("aria-pressed") === "true" ? "*" : "") + (b.disabled ? "!" : ""));');
+    await nwSet({ nw: true }); await click(page, 'weather:rain'); let nw = await nwWx();
+    T.check('a track without winter (noWinter): Dry, Rain, Changing, Storm, no Snow', JSON.stringify(nw) === '["dry","rain*","change","storm"]', JSON.stringify(nw));
+    await click(page, 'more-options'); nw = await ev(page, 'return [...root.querySelectorAll("[data-act^=\\"opt:season:\\"]")].map(b => b.dataset.act.slice(11));'); await done(page);
+    T.check('a track without winter: the seasons Summer and Autumn only', JSON.stringify(nw) === '["summer","autumn"]', JSON.stringify(nw));
+    await nwSet({ nw: true, ex: { name: 'Extreme' } }); await click(page, 'weather:storm'); nw = await nwWx();
+    T.check('the place for the country\'s extreme weather (def.extreme): after Storm, shown, not to be chosen', JSON.stringify(nw) === '["dry","rain","change","storm*","extreme!"]', JSON.stringify(nw));
+    await nwSet({}); await click(page, 'weather:storm'); nw = await nwWx();
+    T.check('without the flag: Snow back', JSON.stringify(nw) === '["dry","rain","change","storm*","snow"]', JSON.stringify(nw));
     await click(page, 'more-options'); await click(page, 'opt:season:autumn'); await click(page, 'opt:tod:dusk'); await click(page, 'opt:length:short');
     s = await page.evaluate(() => ({ season: __game.S.season, tod: __game.S.tod, length: __game.S.length }));
     T.check('the race options sheet: Autumn, Dusk and a Short race are the game\'s settings', s.season === 'autumn' && s.tod === 'dusk' && s.length === 'short', JSON.stringify(s));
@@ -1791,6 +1803,22 @@ try {
     const d5 = await dl();
     T.check('an event started from the valley: its race, the valley closed, the history cleared', ok && !d5.on && d5.h === 0, JSON.stringify({ r1, d5 }));
     T.check('the career\'s valley: no page errors', !real(errors).length, real(errors).join(' | '));
+    await ctx.close();
+  }
+  // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md; the flag set here at run time): a winter chosen elsewhere is set
+  // aside for its race (the summer, the race not a winter one) and is back on the next track that has a winter (js/game.js seasonGuard)
+  {
+    const { ctx, page, errors } = await openGame(browser, PAGE, { season: 'winter' }, { width: 412, height: 915 }, {});   // (no opts.menu: lib.mjs startTrack goes through the old cards)
+    const sea = () => page.evaluate(() => ({ s: __game.S.season, w: !!(__game.race && __game.race.opts && __game.race.opts.winter), saved: JSON.parse(localStorage.getItem('tdgp-settings')).season }));
+    await page.evaluate(() => { Core.TRACKS.find(x => x.id === 'jezero').noWinter = true; });
+    const s0 = await sea();
+    await startTrack(page, 'jezero'); const s1 = await sea();
+    T.check('a track without winter, the game in winter: its race in summer (not a winter race), the setting saved so', s0.s === 'winter' && s1.s === 'summer' && !s1.w && s1.saved === 'summer', JSON.stringify({ s0, s1 }));
+    await startTrack(page, 'toskana'); const s2 = await sea();
+    T.check('the next track with a winter: the winter back, its race a winter one', s2.s === 'winter' && s2.w && s2.saved === 'winter', JSON.stringify(s2));
+    await startTrack(page, 'jezero'); const s3 = await sea();
+    T.check('and the track without winter again: the summer again', s3.s === 'summer' && !s3.w, JSON.stringify(s3));
+    T.check('a track without winter: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
 } finally {
