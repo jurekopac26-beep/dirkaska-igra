@@ -44,11 +44,19 @@ Izhodišče: zbirna veja `trki/realizem` (`2cb68294`), osnova `655544e1` (`main`
 - V jedru M1 ni: `Core.fxKOf`, `Core.fxSrc`, `Core.partOf`, `Core.aiHazard`, `XR.net`, `TX.pull`, `c.eng`, `c.xd`. Vejin `js/render.js` kliče `Core.fxKOf` (M2).
 - Z naslednjo stopnjo se vrnejo izrezani bloki `trki.test.js`, ki berejo `js/game.js` in `index.html`, ter povezava `js/game.js` → `trki.test.js` v `tests/run.js`.
 
+## Stanje 4. 12. 2026 (po spoju `main` `ae956a9f`)
+
+- Stopnje M1 so narejene vse tri: jedro in Node testi (`ccdd6e72`, `c0da2d36`), Nastavitve in pavza (`4ce07abe`), dokumenti (`ce081e87`); `barKind` po progah (`61612f3f`).
+- Spoj `main` (#862, stranske ceste): `world.barKind` na ustju stranske ceste vrne −1, ker je ograja tam odprta (`World.cesta.stranske`, `rez` bit 1; ovoj v 16 graditeljih prog), v Livornu 0 za jekleno odbojno ograjo, ki je na `main` zamenjala zid (`kindAt`). Preverjanje: `node tools/trki/barkind.mjs` (vse prave proge v brskalniku).
+- `barKind` ima 71 od 77 pravih prog (vrednosti −1 do 4, nobene napačne). Nima ga 6 prog: Mapileng in Tatev iz `js/world-kratke.js` ter štiri zamrznjene (`pending: true`: Medvode, Marrakesh, London, Dades), ki se ne spreminjajo; enako na zbirni veji. Izris prahu ob zidu (M2) to dopušča (`world.barKind &&`); za Mapileng in Tatev naj ga doda M2, ki ga prvi bere.
+- `js/core.js` po spoju je `main` + spremembe M1 (primerjava razlik brez odstopanj). Testi `slip` (7/7) in `medvode` (44/44) so na spojenem drevesu zeleni.
+- Za M3: enkratni preklop `tdgp-defaults-v6` je porabljen z M1 (privzeto Realistično), `wheelOver` potrebuje svojega; `tools/menu-corner.mjs` žetona `tdgp-defaults-v6` nima.
+
 ## Odprti dvomi
 
-1. `tests/hotham.test.js` (zamrznjena proga) z jedrom M1 in semenom pregona 11 pade v 1 od 25 preverjanj (samo celoten krog, ne `test:related`). Z vejinim semenom 29 je zelen; dovoljenje `trki-hotham-seme` (13. 11. 2026) je bilo dano za zbirno vejo. Za M1 je potreben nov izrecni »da« za `--dovoli`.
-2. Odpadli deli niso vezani na `cv`, zato premaknejo reference vseh različic: `sim.json` 331 od 539 prizorov (vseh 308 trčnih, 8 dirk, 15 demo), `races.json` 87 od 385 dirk. Dve dirki sta zunaj tolerance stare reference: `mombasa/cs` reševanja 0 → 2, `trebevic/cs/formula` vrtenja 2 → 5. Brez odpadlih delov je M1 enak `main` (539/539, `hotham` zelen, `trki` cv 1–5 enaki). Ali odpadli deli ostanejo v M1 ali gredo v svoj PR?
+1. `tests/hotham.test.js` (zamrznjena proga) z jedrom M1 in semenom pregona 11 pade v 1 od 25 preverjanj (samo celoten krog, ne `test:related`); enako po spoju `main` `ae956a9f` (4. 12. 2026: seme 11 ujet po 163 s, s semenom 29 vseh 25). Z vejinim semenom 29 je zelen; dovoljenje `trki-hotham-seme` (13. 11. 2026) je bilo dano za zbirno vejo. Za M1 je potreben nov izrecni »da« za `--dovoli`.
+2. Odpadli deli niso vezani na `cv`, zato premaknejo reference vseh različic: `sim.json` 331 od 539 prizorov (vseh 308 trčnih, 8 dirk, 15 demo), `races.json` 86 od 385 dirk (po spoju `main` `ae956a9f`; pred njim 87), vse dirke končane. Dve dirki sta zunaj tolerance stare reference: `mombasa/cs` reševanja 0 → 2, `trebevic/cs/formula` vrtenja 2 → 5. Brez odpadlih delov je M1 enak `main` (539/539, `hotham` zelen, `trki` cv 1–5 enaki). Ali odpadli deli ostanejo v M1 ali gredo v svoj PR?
 3. Popravka cilja odprte ceste (`708ebe4a`, `1958b215`) nista v nobenem mejniku in sta izpuščena. Kam sodita?
 4. Zavora razbitine F3 (`retireBlocked`) je ostala v M3, čeprav dopolnjuje to, da razbitine lastni deli ne zavirajo več (M1).
 5. P3 simetrična udrtina ob ograji je ostala v M3, `GLASS.mu` (oprijem na steklu) v M2: potrditev razvrstitve.
-6. `tests/README.md` se v prinesenih vrsticah sklicuje na `docs/trki-realizem.md`, ki pride šele s stopnjo dokumentov.
+6. Rešeno s stopnjo dokumentov (`ce081e87`): `docs/trki-realizem.md` je na veji cel z zbirne veje.
