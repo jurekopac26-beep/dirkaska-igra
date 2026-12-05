@@ -180,7 +180,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.box(-1.22, y0 - 0.004, 0.36, 0.05, 0.02, 0.024, 0, B, null, true);
           K.bar([-1.22, y0 + 0.012, 0.36], [-1.56, 1.555, 0.36], 0.0035, B, { n: K.hi ? 4 : 3 }); }), { noDent: true });
         // ---- the underbody: a black floor pan under the whole car, narrowed between the wheels over the axles (no seeing the road
-        K.part('body', () => { for (const [x0, x1, w, y] of [[-1.655, -1.505, 0.655, 0.226], [-1.505, -0.855, 0.52, 0.2], [-0.855, 0.825, 0.672, 0.186], [0.825, 1.475, 0.52, 0.19], [1.475, 1.686, 0.645, 0.226]])
+        K.part('body', () => { for (const [x0, x1, w, y] of [[-1.655, -0.855, 0.52, 0.2], [-0.855, 0.825, 0.672, 0.186], [0.825, 1.475, 0.52, 0.19], [1.475, 1.686, 0.645, 0.226]])
           face([[x0, y, -w], [x1, y, -w], [x1, y, w], [x0, y, w]], B, [0, -1, 0]); }, { noCrush: true });
         K.hinge('hood', [0.85, 0.91, -0.6], [0.85, 0.91, 0.6]);
         K.hinge('trunk', [-1.59, 1.46, -0.5], [-1.59, 1.46, 0.5]);
