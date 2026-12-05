@@ -70,16 +70,23 @@
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
 
     // ---- the coast: the signed distance to OSM's coastline (+ on the sea: the land lies on the left of each line), the sea's floor under the shore ----
-    const CO = [], CH = 48, chash = new Map();
+    const CO = [], CH = 48, chash = new Map(), ck = (i, j) => (i + 32768) * 65536 + (j + 32768);
     for (const fl of LD.coast) { for (let k = 0; k + 3 < fl.length; k += 2) CO.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3]]); }
     CO.forEach((e, n) => { const x0 = Math.floor(Math.min(e[0], e[2]) / CH), x1 = Math.floor(Math.max(e[0], e[2]) / CH), z0 = Math.floor(Math.min(e[1], e[3]) / CH), z1 = Math.floor(Math.max(e[1], e[3]) / CH);
-      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i + ',' + j; let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
-    const seaD = (x, z) => {
-      let bd = 1e9, bs = 1; const i0 = Math.floor(x / CH), j0 = Math.floor(z / CH);
+      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = ck(i, j); let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
+    // (for seaD: the cells' lists in a plain array over the coast's cells (none outside them), and each piece once: its start, its direction and
+    // its length squared, in one flat array; the same sums as before, so the same distances)
+    let ci0 = 1e9, ci1 = -1e9, cj0 = 1e9, cj1 = -1e9; for (const k of chash.keys()) { const i = Math.floor(k / 65536) - 32768, j = k % 65536 - 32768; ci0 = Math.min(ci0, i); ci1 = Math.max(ci1, i); cj0 = Math.min(cj0, j); cj1 = Math.max(cj1, j); }
+    const CW = Math.max(0, cj1 - cj0 + 1), CC = new Array(Math.max(0, (ci1 - ci0 + 1) * CW)).fill(null); for (const [k, Lc] of chash) CC[(Math.floor(k / 65536) - 32768 - ci0) * CW + k % 65536 - 32768 - cj0] = Lc;
+    const cell = (i, j) => i < ci0 || i > ci1 || j < cj0 || j > cj1 ? null : CC[(i - ci0) * CW + j - cj0];
+    const CF = new Float64Array(CO.length * 5); CO.forEach(([ax, az, bx, bz], n) => { const vx = bx - ax, vz = bz - az; CF.set([ax, az, vx, vz, vx * vx + vz * vz || 1], n * 5); });
+    const seaD = (x, z) => {   // (a piece farther than the best one so far is passed over on its squared distance, without Math.hypot: the result is the same, docs/nalaganje-telefon.md)
+      let bd = 1e9, bd2 = Infinity, bs = 1; const i0 = Math.floor(x / CH), j0 = Math.floor(z / CH);
       for (let r = 0; r <= 3 && bd > r * CH - CH; r++) for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) {
-        if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue; const Lc = chash.get(i + ',' + j); if (!Lc) continue;
-        for (const k of Lc) { const [ax, az, bx, bz] = CO[k], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1), dx = x - ax - vx * t, dz = z - az - vz * t, d = Math.hypot(dx, dz);
-          if (d < bd) { bd = d; bs = (dx * vz - dz * vx) > 0 ? -1 : 1; } } }
+        if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue; const Lc = cell(i, j); if (!Lc) continue;
+        for (let q = 0; q < Lc.length; q++) { const o = Lc[q] * 5, ax = CF[o], az = CF[o + 1], vx = CF[o + 2], vz = CF[o + 3], u = ((x - ax) * vx + (z - az) * vz) / CF[o + 4], t = u < 0 ? 0 : u > 1 ? 1 : u, dx = x - ax - vx * t, dz = z - az - vz * t;
+          if (dx * dx + dz * dz > bd2) continue; const d = Math.hypot(dx, dz);
+          if (d < bd) { bd = d; bd2 = d * d * (1 + 1e-9); bs = (dx * vz - dz * vx) > 0 ? -1 : 1; } } }
       if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights: past a piece's end the line's own side is unreliable)
       return bd * bs; };
     // the road on its bridges (over the coves and the streams): the ground under them as the land is, not raised to the road

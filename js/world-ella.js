@@ -14,7 +14,7 @@
     valueNoise2, vary, vrDem, vrDist, vrFar, vrGritTex, vrLC, vrLCf, vrNear, vrPrep
   } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); ST = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   /* ================= ELLA (theme 'ella') =================
      The A23 from the valley at Pattiyakumbura up to Ella in the hill country of Sri Lanka (Uva Province): three hairpins and two sharp bends on a forested slope
