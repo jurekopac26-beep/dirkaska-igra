@@ -8,7 +8,8 @@
 # What it does: the centre line (OpenStreetMap, every 5 m) on 1 m samples, the legs of the hairpin stack pushed apart to GAP m (the game's road
 # is 9 m wide, the real one ~6 m with its legs 8-15 m apart), the tips of the hairpins opened to RMIN m; the heights (the ground model in the
 # gorge is unreliable: 30 m cells across a road cut into the foot of a cliff), shaped by hand from it: along the valley floor to the foot of the
-# hairpins, up the hairpins (flatter in their tips, as built) to the saddle above them, down into the gorge and gently up along the river;
+# hairpins, up the hairpins (flatter in their tips, as built) to the saddle above them, down into the gorge, along the river through its
+# narrows (a straight line at the water's level, ~1705 -> 1711 m: the model can't see the road there at all) and up along it towards Msemrir;
 # the terrain (dem: the ground model on its 20 m grid, an 80 m trend in 0.1 m steps and 1 m residuals within 600 m of the road, the forms
 # js/world-vrsic.js vrPrep reads), the land cover (lc, 16 m cells, run-length coded: 0 steppe, 1 trees (the oasis by the river), 2 shrubs,
 # 3 built-up, 4 bare ground and rock, 5 water, 6 fields; ESA WorldCover 2021 and OpenStreetMap's orchards), the land beyond the corridor
@@ -157,6 +158,8 @@ S5 = np.arange(len(J['h'])) * J['step']; HRAW = np.array(J['hRaw'])
 # run-up to the foot of the hairpins (S_FOOT), the climb up them to the saddle (S_TOP), the descent into the gorge to the river (S_RIVER) and
 # gently up along it to the end of the road; the heights at those points from the ground model where it is good (the open slopes)
 S_FOOT, S_TOP, S_RIVER = 450.0, 1600.0, 2980.0
+S_OLD = 3433.0            # the old finish (3.2 km; the data's arc length u)
+S_NAR = [4880.0, 5560.0]  # the narrows of the gorge (u): the road at the river's level
 
 def profile(u, s, hairpins):
     hr = ndimage.median_filter(np.interp(u, S5, HRAW), size=35, mode='nearest')   # (the ground model under the line, a 35 m running median)
@@ -178,9 +181,16 @@ def profile(u, s, hairpins):
         for _ in range(60): g = np.clip(g * (tot / (np.sum(g) * ds or 1e-9)), -0.12, 0.12)
         out[idx] = ha + np.concatenate([[0], np.cumsum((g[1:] + g[:-1]) / 2 * ds)])
     shaped((u >= S_FOOT) & (u < S_TOP), S_FOOT, S_TOP, hF, hT, True, hairpins)
-    # 3. down into the gorge (monotone), 4. along the river to the end (gently up, as the model)
+    # 3. down into the gorge (monotone), 4. along the river to the old finish (gently up, as the model; the first 3.2 km as they were)
     shaped((u >= S_TOP) & (u < S_RIVER), S_TOP, S_RIVER, hT, hR, False, [])
-    m = u >= S_RIVER; hE = max(hR + 2, float(np.median(hr[u > u.max() - 80]))); shaped(m, S_RIVER, u.max(), hR, hE, True, [])
+    m = (u >= S_RIVER) & (u < S_OLD); hE = max(hR + 2, float(np.median(hr[seg(S_OLD - 80, S_OLD)]))); shaped(m, S_RIVER, S_OLD, hR, hE, True, [])
+    # 5. on to Msemrir (O-5-1): the model, but in the narrows (the river 9-24 m from the road, the cliffs 24-55 m) its 30 m cells read the
+    # cliffs' tops (a hump to ~1810 m), so there the road runs straight at the river's level from one end of the slot to the other; the rest
+    # the model as it is (down beside the river to ~1705 m, then up above it, past the two streams' bridges, to ~1785 m), smoothed, at most 10 %
+    m = u >= S_OLD; idx = np.where(m)[0]; h = hr[idx].copy(); uu = u[idx]
+    na = (uu >= S_NAR[0]) & (uu <= S_NAR[1]); h[na] = np.interp(uu[na], S_NAR, [float(np.interp(S_NAR[0], uu, h)), float(np.interp(S_NAR[1], uu, h))])
+    h = gaussian_filter1d(h, 30, mode='nearest'); g = np.clip(np.gradient(h, ds), -0.10, 0.10)
+    out[idx] = hE + np.concatenate([[0], np.cumsum((g[1:] + g[:-1]) / 2 * ds)])
     out = gaussian_filter1d(out, 9, mode='nearest')   # (the joints rounded: the crest at the saddle, the dips at the foot and at the river)
     return out, (h0, hF, hT, hR, hE)
 
@@ -288,19 +298,41 @@ def scenery(X, Z, Hs, ox, oz, base):
             while len(lv) > 1 and lv[-2][0] < lv[-1][0]:
                 (a, n), (b, m) = lv[-2], lv[-1]; lv[-2:] = [[(a * n + b * m) / (n + m), n + m]]
         return np.concatenate([[v] * n for v, n in lv])
-    for p in E['river']:
+    # OpenStreetMap draws the river in pieces, each starting where the one upstream of it ends: chained into one course first
+    ch = [list(p) for p in E['river']]
+    while True:
+        j = next(((a, b) for a in range(len(ch)) for b in range(len(ch)) if a != b and abs(ch[a][-2] - ch[b][0]) < 0.2 and abs(ch[a][-1] - ch[b][1]) < 0.2), None)
+        if not j: break
+        a, b = j; ch[a] += ch[b][2:]; del ch[b]
+    for p in ch:
         P = np.array(p).reshape(-1, 2) - [ox, oz]; x, z, s = resample(P[:, 0], P[:, 1], 8.0)
         d, i = T.query(np.stack([x, z], 1)); road = Hs[i] + base
         near = (d < 70) & (Hs[i] < 12)
         if near.sum() < 2: continue
         a = (road - 5 - 0.08 * d)[near]; sa = s[near]
-        lv = np.interp(s, sa, a)
-        lv = np.where(s < sa[0], a[0] + (sa[0] - s) * 0.004, lv); lv = np.where(s > sa[-1], a[-1] - (s - sa[-1]) * 0.004, lv)
-        lv = pav(lv)
-        lv = np.where(near, np.minimum(lv, road - 4), lv); lv = np.minimum.accumulate(lv)
-        keep = d < 640
-        rv.append([v for k in np.where(keep)[0] for v in (r1(x[k]), r1(z[k]), int(round((lv[k] - base) * 10)))])
-        log('river: %d points within 640 m of the road, its level %.1f -> %.1f m (the road %.1f -> %.1f where it runs beside it)' % (keep.sum(), lv[keep][0], lv[keep][-1], road[near][0], road[near][-1]))
+        # the stretches beside the road more than 800 m apart along the river levelled each on its own (never up downstream): the ground model
+        # does not agree with itself between the start (the river ~5 m under the road at ~1728 m, its strip of fields) and the narrows north of
+        # the hairpins (the road at ~1705 m right by the water); between them the river is out of sight in its slot under the plateau: where
+        # the two levels (~20 m apart) can't be joined going down, the course is cut in two halfway between them (each half falling gently, 0.4 %)
+        gi = np.split(np.arange(len(sa)), np.where(np.diff(sa) > 800)[0] + 1); grp = [gi[0]]
+        for g in gi[1:]:   # (a few metres' disagreement averaged as one stretch, as before; only the narrows' ~20 m cut off)
+            if pav(a[grp[-1]])[-1] + 15 >= pav(a[g])[0]: grp[-1] = np.concatenate([grp[-1], g])
+            else: grp.append(g)
+        lv = np.interp(s, sa, a); brk = []
+        for k, g in enumerate(grp):
+            m = (s >= sa[g][0]) & (s <= sa[g][-1]); lv[m] = pav(np.interp(s[m], sa[g], a[g])); grp[k] = (s[m], lv[m]); sg, ag = grp[k]
+            if k:
+                s0, l0, s1, l1 = grp[k - 1][0][-1], grp[k - 1][1][-1], sg[0], ag[0]; m = (s > s0) & (s < s1)
+                if l0 >= l1: lv[m] = np.interp(s[m], [s0, s1], [l0, l1])
+                else: h = (s0 + s1) / 2; brk.append(h); lv[m] = np.where(s[m] < h, l0 - (s[m] - s0) * 0.004, l1 + (s1 - s[m]) * 0.004)
+        lv = np.where(s < sa[0], a[0] + (sa[0] - s) * 0.004, lv); lv = np.where(s > sa[-1], grp[-1][1][-1] - (s - sa[-1]) * 0.004, lv)
+        lv = np.where(d < 150, np.minimum(lv, road - 4), lv)   # (never less than 4 m under the road within 150 m of it)
+        piece = np.searchsorted(brk, s)   # (which half of the course)
+        for q in range(len(brk) + 1): m = piece == q; lv[m] = np.minimum.accumulate(lv[m])
+        keep = d < 640; idx = np.where(keep)[0]
+        for run in np.split(idx, np.where((np.diff(idx) > 1) | (np.diff(piece[idx]) != 0))[0] + 1):   # (the stretches within 640 m, each its own piece)
+            if len(run) > 1: rv.append([v for k in run for v in (r1(x[k]), r1(z[k]), int(round((lv[k] - base) * 10)))])
+        log('river: %d points within 640 m of the road in %d pieces, its level %.1f -> %.1f m (the road %.1f -> %.1f where it runs beside it)' % (keep.sum(), len(rv), lv[keep][0], lv[keep][-1], road[near][0], road[near][-1]))
     out['river'] = rv
     # the buildings (all generic: the hotels, the restaurants and the houses of the place; the game names none): [x, z, length, width, angle]
     out['bld'] = [[r1(b[0] - ox), r1(b[1] - oz), b[2], b[3], b[4]] for b in E['bld']]
@@ -336,7 +368,7 @@ def main():
     # a metre would stretch every altitude by several %
     dF = round(H[i1] - H[i0]) - (H[i1] - H[i0]); H = H + dF * np.clip((s - (s[i1] - 400)) / 400, 0, 1)
     base = float(H[i0]); Hs = H - base; g = np.gradient(H, s)
-    log('heights: run-up %.0f, foot of the hairpins %.0f, the saddle %.0f, the river %.0f, the end %.0f; start %.1f, finish %.1f m; steepest %.1f %% up, %.1f %% down' % (
+    log('heights: run-up %.0f, foot of the hairpins %.0f, the saddle %.0f, the river %.0f, the old finish %.0f; start %.1f, finish %.1f m; steepest %.1f %% up, %.1f %% down' % (
         h0, hF, hT, hR, hE, H[i0], H[i1], g[i0:i1].max() * 100, -g[i0:i1].min() * 100))
     nE = int(round(s[-1] / 4)); fr = np.linspace(0, s[-1], nE + 1); HE = np.round(np.interp(fr, s, Hs) * 10).astype(int).tolist()
     pts = [[round(float(X[i]), 2), round(float(Z[i]), 2)] for i in range(0, len(X), 5)]

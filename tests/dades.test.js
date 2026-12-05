@@ -1,7 +1,7 @@
 // Dadès: an open road with four ways to drive it on one card, as Bâlea (def.modes: the race, the time trial, the duel in the traffic and the
 // run from the police). The road: the real line of road R704 up the valley of the Oued Dadès in the High Atlas (Morocco), at full scale and
-// about 3.2 km: from the valley floor (~1733 m) up the famous stack of four hairpins (def.curves, the game's numbering from the bottom) to the
-// saddle above them (~1830 m, def.altTop: the HUD's altitude goes up to it), then down into the gorge and along the river to the finish (~1738 m).
+// about 7.5 km: from the valley floor (~1733 m) up the famous stack of four hairpins (def.curves, the game's numbering from the bottom) to the
+// saddle above them (~1830 m, def.altTop: the HUD's altitude goes up to it), then down into the gorge, along the river through its narrows and on towards Msemrir to the finish (~1775 m).
 // Its data as tools/dades/build.py wrote it and its own world (js/world-dades.js) reads it: the terrain's rows, the land cover's run-length
 // code (7 classes), the river with its water level, the buildings, the viewpoints and the car parks, the far view's grid. The open road's
 // traffic is its own mix (def.traffic). A whole race (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past
@@ -22,38 +22,38 @@ const def = C.TRACKS.find(d => d.id === 'dades'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
-// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 3.2 km; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 7.5 km; its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 9 m wide, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Dadès, Maroko' && def.en.name === 'Dadès, Morocco',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt[0]} -> ${def.altTop} -> ${def.alt[1]} m, modes ${(def.modes || []).join(',')}`);
 let top = -1e9, low = 1e9;
 for (let i = T.startIdx; i <= T.finishIdx; i++) { const a = T.altAt(T.hy[i]); top = Math.max(top, a); low = Math.min(low, a); }
-check('track: from the valley floor (~1733 m) up to the saddle (~1830 m, def.altTop: the road\'s own top) and down to the river (~1738 m), 3.1-3.3 km',
-  Math.abs(def.alt[0] - 1733) < 10 && Math.abs(def.alt[1] - 1738) < 10 && Math.abs(def.altTop - 1830) < 10 && Math.abs(top - def.altTop) < 3 && low > def.alt[0] - 8 &&
-  T.raceLen > 3100 && T.raceLen <= 3300 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
+check('track: from the valley floor (~1733 m) up to the saddle (~1830 m, def.altTop: the road\'s own top), down to the river, through its narrows (the road\'s lowest, ~1705 m) and on towards Msemrir (~1775 m), 7.3-7.6 km',
+  Math.abs(def.alt[0] - 1733) < 10 && Math.abs(def.alt[1] - 1775) < 10 && Math.abs(def.altTop - 1830) < 10 && Math.abs(top - def.altTop) < 3 && Math.abs(low - 1705) < 8 &&
+  T.raceLen > 7300 && T.raceLen <= 7600 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
   `${Math.round(T.raceLen)} m, the road ${Math.round(low)}-${Math.round(top)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('dades'));
 
-// 2. the four hairpins: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it),
+// 2. the four hairpins and the fifth at the stream bridge beyond the narrows: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it),
 // each sign's altitude the road's own; the HUD knows them, the top of the hairpins, the gorge and the river at the finish
 {
   const cv = def.curves || [], turn = cv.map(([d]) => { const a = T.idx(T.startS + d - 60), b = T.idx(T.startS + d + 60); let s = 0; for (let i = a; i < b; i++) s += wrap(T.hd[i + 1] - T.hd[i]); return s; });
   const alt = cv.map(([d]) => T.altAt(T.hy[T.idx(T.startS + d)]));
   const order = cv.every((c, k) => !k || c[0] > cv[k - 1][0] + 50), bends = turn.every((a, k) => Math.abs(a) > 2.55 && Math.sign(a) === cv[k][2]), own = cv.every((c, k) => Math.abs(c[1] - alt[k]) < 3);
-  check('hairpins: 4, in order up the road, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 4 && order && bends && own,
+  check('hairpins: the four up the stack and the one at the stream bridge beyond the narrows, in order, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 5 && cv[4][0] > 6000 && order && bends && own,
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
-  const nm = (re) => T.names.find(q => re.test(q.n)), tp = nm(/^Vrh serpentin · \d\.\d{3} m$/), riv = T.names[T.names.length - 1];
+  const nm = (re) => T.names.find(q => re.test(q.n)), tp = nm(/^Vrh serpentin · \d\.\d{3} m$/), riv = nm(/^Reka Dadès · 1\.7\d\d m$/), nar = nm(/^Ožina soteske · 1\.7\d\d m$/), fin = T.names[T.names.length - 1];
   const at = (q) => T.altAt(T.hy[T.idx(T.startS + q.d)]), num = (q) => +q.n.match(/(\d)\.(\d{3}) m$/).slice(1).join('');
-  check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 4), the top of the hairpins at its altitude, the gorge and the river at the finish',
+  check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 4), the top of the hairpins at its altitude, the gorge, the river, its narrows and the viewpoint at the finish',
     T.names.filter(q => /^Serpentina \d+ · \d\.\d{3} m$/.test(q.n) && q.say).length === 4 && tp && Math.abs(num(tp) - at(tp)) < 3 && T.names.some(q => q.n === 'Soteska Dadès' && q.say) &&
-    /^Reka Dadès · 1\.7\d\d m$/.test(riv.n) && Math.abs(num(riv) - at(riv)) < 3, T.names.map(q => q.n).join(' | '));
+    riv && Math.abs(num(riv) - at(riv)) < 3 && nar && nar.say && Math.abs(num(nar) - at(nar)) < 3 && nar.d > riv.d && /^Razgledišče · 1\.7\d\d m$/.test(fin.n) && Math.abs(num(fin) - at(fin)) < 3, T.names.map(q => q.n).join(' | '));
   // up the hairpins and down into the gorge: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them; nowhere
   // steeper than ~12 %
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;
   const near = (s) => cv.some(([d]) => Math.abs(s - T.startS - d) < 12), far = (s) => cv.every(([d]) => Math.abs(s - T.startS - d) > 45) && s - T.startS > 300 && s - T.startS < 1050;
   for (let i = T.startIdx; i < T.finishIdx; i++) { const s = i * T.ds, g = T.grade[i]; gmax = Math.max(gmax, Math.abs(g)); if (near(s)) { gin += g; nin++; } else if (far(s)) { gout += g; nout++; } }
   const hTop = Math.max(...Array.from(T.hy.slice(T.startIdx, T.finishIdx)));
-  check('grades: the hairpins flatter than the legs, nowhere steeper than ~12 %, ~95 m up to the saddle and down again to the river', gin / nin < 0.9 * gout / nout && gmax < 0.122 && hTop > T.hStart + 85 && Math.abs(T.hFinish - T.hStart) < 10,
+  check('grades: the hairpins flatter than the legs, nowhere steeper than ~12 %, ~95 m up to the saddle, down to the river and ~40 m up beyond the gorge', gin / nin < 0.9 * gout / nout && gmax < 0.122 && hTop > T.hStart + 85 && Math.abs(T.hFinish - T.hStart - 41) < 10,
     `through the hairpins ${(gin / nin * 100).toFixed(1)} %, on the legs ${(gout / nout * 100).toFixed(1)} %, steepest ${(gmax * 100).toFixed(1)} %, up ${Math.round(hTop - T.hStart)} m, finish ${(T.hFinish - T.hStart).toFixed(1)} m`);
 }
 
@@ -66,14 +66,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   for (let p = 0; p < L.rle.length;) { const s = A64.indexOf(L.rle[p++]); let k = (s & 7) + 1; if ((s & 7) === 7) { let e; do { e = A64.indexOf(L.rle[p++]); k += e; } while (e === 63 && p < L.rle.length); } cells += k; maxC = Math.max(maxC, s >> 3); cnt[s >> 3] += k; }
   check('data: the terrain rows and residuals, the land cover cell for cell (stony steppe most, bare rock, the river\'s trees)', rows && res && cells === L.nx * L.nz && maxC <= 6 && cnt[0] > cells / 2 && cnt[4] > 500 && cnt[1] > 100,
     `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: steppe ${cnt[0]}, trees ${cnt[1]}, shrubs ${cnt[2]}, built ${cnt[3]}, bare ${cnt[4]})`);
-  const R = (def.river || [])[0] || [], nr = R.length / 3;
-  let below = true, close = 1e9; for (let k = 0; k < nr; k++) { const q = T.query(R[3 * k], R[3 * k + 1], -1, {}); close = Math.min(close, q.d < 0 ? -q.d : q.d); if (R[3 * k + 2] / 10 > T.hy[q.i] - 0.5) below = false; }
-  let down = true; for (let k = 1; k < nr; k++) if (R[3 * k + 2] > R[3 * k - 1]) down = false;
-  check('data: the river (OpenStreetMap\'s Oued Dadès), its water below the road and never flowing uphill, beside the road in the valley', nr > 200 && below && down && close < 40,
+  const RR = def.river || [], R = [].concat(...RR), nr = R.length / 3;   // (its pieces within 640 m of the road, downstream one after another)
+  let below = true, close = 1e9; for (let k = 0; k < nr; k++) { const q = T.query(R[3 * k], R[3 * k + 1], -1, {}); close = Math.min(close, q.d < 0 ? -q.d : q.d); if (Math.abs(q.d) < 150 && R[3 * k + 2] / 10 > T.hy[q.i] - 0.5) below = false; }   // (within 150 m: farther up its valley the river may lie above the road elsewhere)
+  let down = true; for (const P of RR) for (let k = 1; k < P.length / 3; k++) if (P[3 * k + 2] > P[3 * k - 1]) down = false;   // (each piece: the model's levels at the start and in the narrows don't agree, the course cut where hidden in its slot)
+  check('data: the river (OpenStreetMap\'s Oued Dadès), its water below the road near it and never flowing uphill, beside the road in the valley and the narrows', nr > 200 && below && down && close < 40,
     `${nr} points, ${(R[2] / 10).toFixed(1)} -> ${(R[R.length - 1] / 10).toFixed(1)} m from the start line's height, nearest ${close.toFixed(0)} m from the road's centre line`);
   const F = def.farDem, nf = F.nx * F.nz;
-  check('data: the buildings (generic), 10 viewpoints, the car parks, the far view (~9 km round on a 250 m grid, heights 2 bytes a node)',
-    (def.bld || []).length >= 2 && (def.views || []).length === 10 && (def.parks || []).length >= 2 && Buffer.from(F.b64, 'base64').length === 2 * nf && F.lake.reduce((a, b) => a + b, 0) === nf && F.cell === 250,
+  check('data: the buildings (generic), 11 viewpoints, the car parks, the far view (~9 km round on a 250 m grid, heights 2 bytes a node)',
+    (def.bld || []).length >= 2 && (def.views || []).length === 11 && (def.parks || []).length >= 2 && Buffer.from(F.b64, 'base64').length === 2 * nf && F.lake.reduce((a, b) => a + b, 0) === nf && F.cell === 250,
     `${def.bld.length} buildings, ${def.views.length} viewpoints, ${def.parks.length} car parks, far ${F.nx}x${F.nz} from ${F.lo} m`);
 }
 

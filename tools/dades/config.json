@@ -1,7 +1,7 @@
 {
   "id": "dades",
-  "about": "Dadès, Maroko (id dades): 3.2 km of the RR704 up the serpentines and along the Dadès gorge, 4 hairpins (docs/nove-proge-1-0.md); the line from 204 m before the start line (the grid) to 256 m past the finish (the cars' slots)",
-  "box": [31.511, -5.943, 31.556, -5.9],
+  "about": "Dadès, Maroko (id dades): 7.5 km of the RR704 up the serpentines, along the Dadès gorge and through its narrows towards Msemrir (Matej O-5-1, 5. 12. 2026: option B), 4 hairpins, 2 bridges; the line from 204 m before the start line (the grid) to 256 m past the finish (the cars' slots)",
+  "box": [31.511, -5.943, 31.578, -5.885],
   "closed": false,
   "route": [
     [31.5234, -5.92742, null, "run-up for the grid | secondary, w431452482, 204 m before the start line"],
@@ -26,13 +26,43 @@
     [31.53858, -5.91905, null, "secondary, w431452482, s 2697 m"],
     [31.53937, -5.91785, null, "secondary, w431452482, s 2843 m"],
     [31.54077, -5.91775, null, "secondary, w431452482, s 3004 m"],
-    [31.54172, -5.91628, null, "finish | secondary, w431452482, s 3233 m"],
-    [31.54342, -5.91452, null, "the cars' slots past the finish line | secondary, w431452482, 256 m past it"]
+    [31.54172, -5.91628, null, "secondary, w431452482, s 3233 m (the old finish)"],
+    [31.54301, -5.91512, null, "secondary, w431452482, s 3417 m"],
+    [31.54422, -5.91369, null, "secondary, w431452482, s 3614 m"],
+    [31.54552, -5.91339, null, "secondary, w431452482, s 3764 m"],
+    [31.54676, -5.91255, null, "secondary, w431452482, s 3930 m"],
+    [31.54791, -5.9117, null, "secondary, w431452482, s 4081 m"],
+    [31.54927, -5.91057, null, "secondary, w431452482, s 4270 m"],
+    [31.55052, -5.90948, null, "secondary, w431452482, s 4444 m"],
+    [31.5515, -5.90822, null, "secondary, w431452482, s 4605 m"],
+    [31.55273, -5.90768, null, "secondary, w431452481, s 4759 m"],
+    [31.55433, -5.90823, null, "secondary, w431452481, s 4948 m"],
+    [31.55568, -5.9083, null, "secondary, w431452481, s 5100 m"],
+    [31.55697, -5.90903, null, "secondary, w1101340350, s 5262 m"],
+    [31.55833, -5.90941, null, "secondary, w1101340350, s 5419 m"],
+    [31.55933, -5.90825, null, "secondary, w1101340350, s 5579 m"],
+    [31.56019, -5.90703, null, "secondary, w1101340350, s 5730 m"],
+    [31.56163, -5.90664, null, "secondary, w1101340350, s 5899 m"],
+    [31.5629, -5.90717, null, "secondary, w1101340350, s 6050 m"],
+    [31.56399, -5.90687, null, "secondary, w1101340350, s 6201 m"],
+    [31.56456, -5.90535, null, "secondary, w1101340350, s 6360 m"],
+    [31.56511, -5.90376, null, "secondary, w1101340350, s 6527 m"],
+    [31.56548, -5.90233, null, "secondary, w1101340350, s 6682 m"],
+    [31.56547, -5.90073, null, "secondary, w1101340350, s 6842 m"],
+    [31.56569, -5.89969, null, "secondary, w1101340352, s 6992 m"],
+    [31.56647, -5.8996, null, "secondary, w1101340352, s 7144 m"],
+    [31.56765, -5.89889, null, "secondary, w1101340352, s 7294 m"],
+    [31.56872, -5.89779, null, "finish | secondary, w49024927, s 7500 m"],
+    [31.56947, -5.8972, null, "the cars' slots past the finish line | secondary, w49024927, 256 m past it"]
   ],
-  "prefer": [""],
+  "prefer": [
+    ""
+  ],
   "geoRoads": [],
   "geoWater": [],
   "marks": [],
   "places": [],
-  "dist": {"grid": 480}
+  "dist": {
+    "grid": 480
+  }
 }
