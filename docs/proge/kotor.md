@@ -28,3 +28,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Pravno**: samo zemljepisna imena (Kotor, Kotorski zaliv, Boka Kotorska, Lovćen, Vrmac, Njeguši, Cetinje); nobenih imen lokalov, gostiln in razgledišč po podjetjih ob cesti.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py kotor --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kotor`): pregrada do 3 m od roba asfalta na 47 % dolžine (levo 26 %, desno 22 %, obe 1 %; povprečno 6,3 m od roba), manj kot polovica: izletna cona je.
