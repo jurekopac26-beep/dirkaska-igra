@@ -5,13 +5,15 @@
    pavements are other builders'). The land is the track's own OSM land use and ESA WorldCover grids (tools/<id>/lu.png, lc.png),
    classed every 10 m by tools/rob/rob.py into js/world-rob-data.js (ROB_DATA). One mesh a track (+1 draw), vertex colours, laid on
    the world's own ground (out.groundH; at least the road's height there, its banking as Track.bankAt) between the road's edge and the barriers (T.bl / T.br); nothing driven on, no physics.
-   Off unless the URL asks for it (?rob=a|b|c, the options for the choice): a: the shoulder only; b: the shoulder and the layer;
-   c: as b, wider and taller (the shrub line ~1.1 m).
+   Option c (Matej's choice, 5. 12. 2026: the layers of b and the shrubs) is built by default on the tracks a–k (by id) of ROB_DATA;
+   the URL picks another for comparison, on every track of ROB_DATA (?rob=a|b|c: a: the shoulder only; b: the shoulder and the layer;
+   c: as b, wider and taller, the shrub line ~1.1 m), or none (?rob=0).
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext || typeof ROB_DATA === 'undefined') return;
   let V = null; try { V = new URLSearchParams(location.search).get('rob'); } catch (e) { /* no URL */ }
+  const ALL = V !== null; if (!ALL) V = 'c';   // (by default: c, on the tracks a–k only)
   const OPT = {   // bw: the shoulder; m: the mown strip; sw, sh: the shrub band's width and height; dw, dd: the ditch's width and depth
     a: { bw: 0.7, only: true },
     b: { bw: 0.6, m: 2.0, mg: 0.9, sw: 1.4, sh: 0.7, dw: 0.8, dd: 0.45 },
@@ -95,6 +97,7 @@
   }
 
   for (const id of Object.keys(ROB_DATA)) {
+    if (!ALL && !/^[a-k]/.test(id)) continue;
     const orig = World.ext[id]; if (typeof orig !== 'function') continue;
     World.ext[id] = function (scene, tex, opts, api) {
       const out = orig.apply(this, arguments);

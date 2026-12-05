@@ -1,6 +1,7 @@
 // Plastni rob ceste (realizem »rob«, js/world-rob.js, js/world-rob-data.js from tools/rob/rob.py): every track of ROB_DATA is a track of
-// the game, neither frozen nor a test, its data on the track, one class every 10 m on each side; without ?rob the
-// world is built as before (no mesh of it); with ?rob=b one mesh (one draw) on Kanaba, under 40 000 vertices; Jezero is built as before.
+// the game, neither frozen nor a test, its data on the track, one class every 10 m on each side; option c is
+// built by default on the tracks a–k (Kanaba: one mesh, one draw, under 40 000 vertices), not on the others of ROB_DATA (Mapileng);
+// with ?rob=0 none; with ?rob=b one mesh on Kanaba; Jezero is built as before.
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('plastni rob ceste');
@@ -22,9 +23,17 @@ try {
   await startTrack(a.page, 'kanaba');
   const fk = await onTrack(a.page, 'kanaba');
   T.check('Kanaba: the data on the race (nearly every sample within 25 m of it)', fk < 0.03, String(fk));
-  T.check('without ?rob: no mesh of it', (await count(a.page)).n === 0);
+  const kc = await count(a.page);
+  T.check('without ?rob (option c), Kanaba: one mesh, under 40 000 vertices', kc.n === 1 && kc.v > 0 && kc.v < 40000, JSON.stringify(kc));
+  await startTrack(a.page, 'mapileng');
+  T.check('without ?rob, Mapileng (not a–k): no mesh of it', (await count(a.page)).n === 0);
   T.check('no errors without ?rob', !a.errors.length, a.errors.slice(0, 3).join(' | '));
   await a.page.close();
+
+  const z = await openGame(browser, srv.base + '/index.html?rob=0', { camera: 'chase' }, { width: 320, height: 180 });
+  await startTrack(z.page, 'kanaba');
+  T.check('?rob=0, Kanaba: no mesh of it', (await count(z.page)).n === 0);
+  await z.page.close();
 
   const b = await openGame(browser, srv.base + '/index.html?rob=b', { camera: 'chase' }, { width: 320, height: 180 });
   await startTrack(b.page, 'kanaba');
