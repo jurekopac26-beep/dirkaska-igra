@@ -14,3 +14,5 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** zbirka #783 (croatiadata, realizem E) spreminja nekaj vrstic `js/tracks/zandvoort.js`; teh vrstic ne spreminjaj, samo risanje in spajanje. `docs/proge/zandvoort.md` (#1323) ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**Stanje 5. 12. (biketraveler):** veja usklajena z main; lokalna meritev `PERF_ONLY=zandvoort node tests/browser/perf.test.mjs` (brez `--update`): 201 klicev (najv. 234), 408 tisoč oglišč (najv. 513 tisoč); referenca na main 198 (236), 436 tisoč (603 tisoč): −15 % oglišč na najbolj obremenjenem mestu, klici enaki. `perf.json` piše `golden.yml` (zagon 47558440961, v vrsti); nato v PR ostane samo vrstica `zandvoort`.
