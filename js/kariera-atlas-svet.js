@@ -167,5 +167,23 @@
     for (let i = 0; i < pts.length - 1; i++) { const a = o + i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   }
 
-  window.AtlasSvet = { build, PLACES, at };
+  // the four race categories of the map (#1554): RALLY (rally car or a gravel road), OPEN ROADS (def.open),
+  // STREET RACE (a city track), CIRCUIT (the rest). An event goes where most of its tracks go; one rally track makes it RALLY.
+  const KAT = ['circuit', 'street', 'openroads', 'rally'];
+  const makadam = (d) => d.roadSurface === 'makadam' || (Array.isArray(d.surf) && d.surf.some(s => s && s[2] === 'makadam'));
+  function vrstaProge(d) {
+    if (!d) return 'circuit';
+    if (d.rally || makadam(d)) return 'rally';
+    if (d.open) return 'openroads';
+    if (d.zivali && d.zivali.city) return 'street';
+    return 'circuit';
+  }
+  function kategorija(ev, defs) {
+    const by = new Map((defs || []).map(d => [d.id, d])), n = { circuit: 0, street: 0, openroads: 0, rally: 0 };
+    for (const id of (ev && ev.tracks) || []) n[vrstaProge(by.get(id))]++;
+    if (n.rally) return 'rally';
+    return KAT.reduce((a, k) => n[k] > n[a] ? k : a, 'circuit');
+  }
+
+  window.AtlasSvet = { build, PLACES, at, KAT, vrstaProge, kategorija };
 })();
