@@ -42,6 +42,9 @@
     { w: 1.2, c: 'sneg', p: [[90, 21]].concat(zig(84, 4, -62, 7, 8, -1)) },
     { w: 1.2, p: [[-36, 4], [-36, -32]] },
   ];
+  // the roads' joins with the highway (the open question of the six roads, #1554): one line. 'T': straight on, no ramps (answer 1 B);
+  // 'krog': a small roundabout on the highway at each join
+  const KRIZISCE = 'T';
   const CIRCUIT = { x: 48, z: 12, rx: 18, rz: 7 };
   const RAIL = [[-130, 15], [-60, 14], [-16, 18], [30, 18], [60, 32], [130, 34]];
 
@@ -72,6 +75,14 @@
     const lines = ROADS.map(r => ({ r, pts: smooth(T3, r.p) })), riv = smooth(T3, RIVER, 2);
     const ov = []; for (let a = 0; a <= 64; a++) ov.push(new T3.Vector3(CIRCUIT.x + Math.cos(a / 32 * Math.PI) * CIRCUIT.rx * (1 + .25 * Math.sin(a / 16 * Math.PI)), 0, CIRCUIT.z + Math.sin(a / 32 * Math.PI) * CIRCUIT.rz));
     lines.push({ r: { w: 1.5, c: 'krog' }, pts: ov });
+    if (KRIZISCE === 'krog') {   // (a ring where a road leaves the highway)
+      const hw = lines[0].pts;
+      for (const L of lines.slice(1, ROADS.length)) {
+        const p = L.pts[0]; if (segDist(p.x, p.z, hw) > 4) continue;
+        const ring = []; for (let a = 0; a <= 24; a++) ring.push(new T3.Vector3(p.x + Math.cos(a / 12 * Math.PI) * 4.2, 0, p.z + Math.sin(a / 12 * Math.PI) * 4.2));
+        lines.push({ r: { w: 1.3 }, pts: ring });
+      }
+    }
     // the ground (flattened under the roads, the river cut in), its colours by height and slope
     const cols = NX + 1, nv = cols * (NZ + 1), pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), dx = (X1 - X0) / NX, dz = (Z1 - Z0) / NZ, road = new Float32Array(nv);
     for (let j = 0; j <= NZ; j++) for (let i = 0; i < cols; i++) {
@@ -185,5 +196,5 @@
     return KAT.reduce((a, k) => n[k] > n[a] ? k : a, 'circuit');
   }
 
-  window.AtlasSvet = { build, PLACES, at, KAT, vrstaProge, kategorija };
+  window.AtlasSvet = { build, PLACES, at, KAT, vrstaProge, kategorija, KRIZISCE };
 })();

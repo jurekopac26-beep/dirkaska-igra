@@ -552,7 +552,13 @@
   }
   // o: { root, view (MenuBridge.kariera(): its atlas), izid (the event just raced, or null), from (the strip it opens from), start(id) (true:
   // started), close() (once, however it closes) }. False: not opened (no 3D, no atlas, or the build failed; nothing left behind)
+  // the Atlas map (js/kariera-atlas-zemljevid.js, MenuAtlas; #1554): the career's top when its files are there; the valley stays for an
+  // event's result (izid) and as the map's fallback (no AtlasSvet). One line: false, the valley as before
+  const ZEMLJEVID = true;
+  const MA = () => (window.MenuAtlas && window.MenuAtlas.isOpen() ? window.MenuAtlas : null);
   function open(opts) {
+    if (MA()) MA().close(true);
+    if (ZEMLJEVID && opts && !opts.izid && window.MenuAtlas && window.AtlasSvet && window.MenuAtlas.open(opts)) return true;
     if (el) close(true);
     const T3 = window.THREE, v = opts && opts.view;
     if (!T3 || !v || !v.atlas || !opts.root) return false;
@@ -580,10 +586,13 @@
   }
 
   window.MenuDolina = {
-    open, close, back,
-    isOpen: () => !!el,
-    root: () => el,
-    _R() {   // (the tests: the draws and vertices of the last picture, where the camera is, what is chosen)
+    open,
+    close: (now) => (MA() ? MA().close(now) : close(now)),
+    back: () => (MA() ? MA().back() : back()),
+    isOpen: () => !!el || !!MA(),
+    root: () => (MA() ? MA().root() : el),
+    _R() {   // (the tests: the draws and vertices of the last picture, where the camera is, what is chosen; the map's own when it is open)
+      if (MA()) return MA()._R();
       if (!R) return null;
       const i = R.r.info.render;
       return { calls: i.calls, tris: i.triangles, verts: R.verts, u: R.u, lat: R.lat, sel: R.sel, over: R.over ? R.over.dataset.k : null, moving: !!(R.raf || R.fly || R.drag), SIDE, W, H, off: R.off, frames: R.frames };
