@@ -41,7 +41,7 @@
   function build(o, T, m) {
     const def = T.def, info = { mode: m, n: 0, verts: 0, bushes: 0, by: {} };
     o.robInfo = info;
-    if (!def || def.test || def.pending || !def.open || !def.lc || !o.root) return info;
+    if (!def || !/^[l-z]/.test(def.id || '') || def.test || def.pending || !def.open || !def.lc || !o.root) return info;   // (the tracks L–Ž only: the others have their own task)
     const lcAt = decode(def.lc), gH = o.groundH, q = {}, step = 3;
     const P = [], C = [], I = [];   // the strips: positions, colours, indices
     const BP = [], BC = [];         // the bushes (non-indexed triangles)
