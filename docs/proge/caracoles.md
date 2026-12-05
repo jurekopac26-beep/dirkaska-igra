@@ -37,3 +37,5 @@ Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): sta
 Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel asfalt z lastnimi medaljami (`docs/dez-sneg.md`). Zvok: veter, ki narašča z višino (`js/sfx-okolje.js`), in odmev motorja od skalnih sten lestve (`js/sfx.js`).
 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
+
+- **Izletna cona** (izmerjeno v igri 3. 12. 2026: `node tools/izletna-cona.js caracoles`): pregrada do 3 m od roba asfalta na 5 % dolžine (levo 5 %, desno 5 %, obe 5 %; povprečno 5,4 m od roba), manj kot polovica: izletna cona je.
