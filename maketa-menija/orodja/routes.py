@@ -18,7 +18,7 @@ os.makedirs(OUT, exist_ok=True)
 TRACKS = [j[0] for j in json.load(open('maps.json'))]   # (every track with a map from above, in maps.json's order)
 ROADS = ('vrsic', 'pikes')   # the open roads (the others' corners, by number, name the places of a track that has no names of its own)
 # the game's own names of the places along a track, in English where they are Slovenian words (proper names stay)
-EN = {'Prvi ovinek': 'First Curve', 'S-zavoji': 'S Curves', 'Pod mostom': 'Under the Bridge', 'Lasnica': 'Hairpin', 'Zadnja ravnina': 'Back Straight',
+EN = {'Prvi ovinek': 'First Curve', 'S-zavoji': 'S Curves', 'Pod mostom': 'Under the Bridge', 'Lasnica': 'Hairpin', 'Zadnja ravnina': 'Back Straight', 'Levi lok': 'Left Sweep', 'Druga lasnica': 'Second Hairpin',
       'Zadnji ovinek': 'Last Corner', 'Predor': 'Tunnel', 'tržnica': 'Market', 'mestni trg': 'Town Square', 'stari trg': 'Old Square',
       'trg ob mostovih': 'Bridges Square', 'nabrežje': 'Riverside', 'Gozdni vrhovi': 'Forest crests', 'Ribnik': 'Pond', 'Vas': 'Village', 'Vrh za vasjo': 'Crest past the village'}
 # the game's names of corners that are brands, people or a circuit's famous (some registered) corner names: plain English words in the
@@ -37,7 +37,7 @@ def game_en(names):
 def en(n):
     m = re.match(r'(Zavoj|Serpentina) (\d+)(.*)$', n)
     if m and n not in GAME_EN: return ('Turn ' if m.group(1) == 'Zavoj' else 'Hairpin ') + m.group(2) + m.group(3)
-    if n.startswith('Lasnica ') and not n.startswith('Lasnica · '): return n[8:] + ' Hairpin'   # (Lasnica · <place>: the game's own English)
+    if n.startswith('Lasnica ') and not n.startswith('Lasnica · ') and GAME_EN.get(n, n) == n: return n[8:] + ' Hairpin'   # (unless the game says it in English)   # (Lasnica · <place>: the game's own English)
     return EN.get(n, GAME_EN.get(n, n))
 
 def grade(im):   # the rainy grade of the game (less saturated, a little cooler)
