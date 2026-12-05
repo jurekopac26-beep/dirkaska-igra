@@ -147,6 +147,7 @@ const Core = (function () {
     }
     return cap(0, 0, 0);
   }
+  const _qShape = (o) => { o.i = -1; o.a = 0; o.t = 0.5; o.x = 0.5; o.z = 0.5; o.s = 0.5; o.d = 0.5; o.nx = 0.5; o.nz = 0.5; o.tx = 0.5; o.tz = 0.5; o.bl = 0.5; o.br = 0.5; };   // (Track._qMain)
   class Track {
     constructor(def) {
       this.def = def;
@@ -1818,8 +1819,11 @@ const Core = (function () {
       if (bi < 0 || bd > 3600) for (let i = 0; i < N; i++) { const d = (x - px[i]) ** 2 + (z - pz[i]) ** 2; if (d < bd) { bd = d; bi = i; } }
       out.k = -1; out.deep = false; return this._qMain(x, z, bi, out);
     }
-    // the projection onto the road's centre line from its sample bi (Track.query without the side roads)
+    // the projection onto the road's centre line from its sample bi (Track.query without the side roads). _qShape: a result's first fill, away from the stores
+    // below: those then meet only filled results, of a few shapes, and write their numbers in place (met half filled too, of every caller's own shape, each store
+    // made a new number: with a field of cars the most of a frame's litter). Every field it sets is set again below, in the same call
     _qMain(x, z, bi, out) {
+      if (out.br === undefined) _qShape(out);
       const N = this.N, px = this.px, pz = this.pz, open = this.open;
       // refine with neighbouring segment projection
       let i = bi;
