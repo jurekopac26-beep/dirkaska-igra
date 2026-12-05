@@ -4844,6 +4844,19 @@ const Core = (function () {
     const bo = race._boxD(o); return bo != null && bo !== race._boxD(c);
   }
   function aiControl(c, race, dt) { const R0 = RAND; RAND = race.rnd || MR; try { aiDrive(c, race, dt); } finally { RAND = R0; } }   // (the AI's reactions and mistakes: the race's numbers, rand)
+  // aiDrive's look at one car o, gap ahead of c (X: race._tlX, BD: the list sorted by dist of a big field, or null): the nearest in the way to
+  // _see.threat / tgap, the nearest alongside on either side to _see.aU / aD (a function of the module with its finds in one object, not a closure
+  // in aiDrive: that cost a context and three closures every call)
+  const _see = { threat: null, tgap: 1e9, aU: null, aD: null };
+  function aiSee(c, race, o, gap, X, BD) {
+    const S = _see, q = c.q, M = c.m;
+    if (X) gap = tlGap(c, o, gap);
+    if (gap < -8 || gap > 22) return;
+    const lat = (X && gap > 0 ? tlD(o, q.d) : o.q.d) - q.d;   // (a rig ahead: its tractor or its trailer, tlD)
+    const closing = Math.max(0, c.vl) - Math.max(0, o.vl);
+    if (gap > 0 && Math.abs(lat) < (M.aiLat || 3.2) && (closing > -1 || gap < 7) && gap < S.tgap) { S.threat = o; S.tgap = gap; }   // (M.aiLat: a wide vehicle sees a car further to its side as in its way)
+    if (Math.abs(gap) < (M.len + o.m.len) * 0.5 + 1 && Math.abs(lat) > 1.2 && !o.pitG && !o.inPit && !c.pol) { const aU = S.aU, aD = S.aD; if (lat > 0) { if (!aU || o.q.d < aU.q.d || (BD && o.q.d === aU.q.d && race.cars.indexOf(o) < race.cars.indexOf(aU))) S.aU = o; } else if (!aD || o.q.d > aD.q.d || (BD && o.q.d === aD.q.d && race.cars.indexOf(o) < race.cars.indexOf(aD))) S.aD = o; }   // (level on the side: the first of race.cars, as the loop over all of them)   // (a car alongside, on either side: the nearest; the steering below keeps clear of it; a patrol car goes for the player as ever)
+  }
   function aiDrive(c, race, dt) {
     const T = race.track, M = c.m, A = c.assist, RL = c.uRl || T.rl;   // (the racing line, or the player's: Race._voznja)
     const q = c.q;
@@ -4854,21 +4867,12 @@ const Core = (function () {
     if (c.aiT <= 0) {
       c.aiT = 0.12 + rand() * 0.08;
       let target = c.laneBias;
-      let threat = null, tgap = 1e9, aU = null, aD = null;
+      const SE = _see; SE.threat = null; SE.tgap = 1e9; SE.aU = null; SE.aD = null;   // (aiSee's finds: no closure, nothing allocated per call)
       const X = race._tlX || 0;   // (semi-trailers in the race: a gap to a car as to its trailer's tail, tlGap)
       const BD = race.cars.length > BIG_FIELD && race._byDist ? race._byDist() : null, L0 = BD ? distFrom(BD, c.dist - 8.5 - X) : 0;   // (a big field: only the cars alongside and just ahead, from the list sorted by dist)
-      const ix = (o) => BD ? race.cars.indexOf(o) : 0;   // (level on the side: the first of race.cars, as the loop over all of them)
       // a circuit: a car laps apart (one lapping c, or lapped by it) where it is on the track, its gap less the whole laps between them: a slow,
       // stopped or damaged car a lap down in the way too (J14 in docs/pregled-jedra.md; before, only the dist of the race counted and the AI drove into it)
       const Lw = T.open ? 0 : T.len;
-      const see = (o, gap) => {
-        if (X) gap = tlGap(c, o, gap);
-        if (gap < -8 || gap > 22) return;
-        const lat = (X && gap > 0 ? tlD(o, q.d) : o.q.d) - q.d;   // (a rig ahead: its tractor or its trailer, tlD)
-        const closing = v - Math.max(0, o.vl);
-        if (gap > 0 && Math.abs(lat) < (M.aiLat || 3.2) && (closing > -1 || gap < 7) && gap < tgap) { threat = o; tgap = gap; }   // (M.aiLat: a wide vehicle sees a car further to its side as in its way)
-        if (Math.abs(gap) < (M.len + o.m.len) * 0.5 + 1 && Math.abs(lat) > 1.2 && !o.pitG && !o.inPit && !c.pol) { if (lat > 0) { if (!aU || o.q.d < aU.q.d || (BD && o.q.d === aU.q.d && ix(o) < ix(aU))) aU = o; } else if (!aD || o.q.d > aD.q.d || (BD && o.q.d === aD.q.d && ix(o) < ix(aD))) aD = o; }   // (a car alongside, on either side: the nearest; the steering below keeps clear of it; a patrol car goes for the player as ever)
-      };
       for (let k = L0, nk = BD ? BD.length : race.cars.length; k < nk; k++) {
         const o = BD ? BD[k] : race.cars[k];
         if (BD && o.dist - c.dist > 22.5 + X) break;
@@ -4876,13 +4880,14 @@ const Core = (function () {
         let gap = o.dist - c.dist;
         if (c.pitG && o.pitG && !T.open) { const L = T.len; gap = ((gap % L) + L) % L; if (gap > L / 2) gap -= L; }   // (two on the pit road: where they are, whatever lap each is on; a lapped car in the lane is in the way too)
         else if (Lw && !BD && (gap > Lw / 2 || gap < -Lw / 2)) gap -= Lw * Math.round(gap / Lw);   // (a car laps apart, see Lw)
-        see(o, gap);
+        aiSee(c, race, o, gap, X, BD);
       }
       if (Lw && BD && Number.isFinite(BD[0].dist + BD[BD.length - 1].dist + c.dist)) {   // (a big field: the cars laps apart from the list sorted by dist, a window a lap ahead and behind at a time, as far as the field reaches)
         const lo = BD[0].dist, hi = BD[BD.length - 1].dist;
-        for (let j = 1; c.dist + j * Lw - 8.5 - X <= hi; j++) { const b = c.dist + j * Lw; for (let k = distFrom(BD, b - 8.5 - X); k < BD.length && BD[k].dist - b <= 22.5 + X; k++) if (BD[k] !== c) see(BD[k], BD[k].dist - b); }
-        for (let j = 1; c.dist - j * Lw + 22.5 + X >= lo; j++) { const b = c.dist - j * Lw; for (let k = distFrom(BD, b - 8.5 - X); k < BD.length && BD[k].dist - b <= 22.5 + X; k++) if (BD[k] !== c) see(BD[k], BD[k].dist - b); }
+        for (let j = 1; c.dist + j * Lw - 8.5 - X <= hi; j++) { const b = c.dist + j * Lw; for (let k = distFrom(BD, b - 8.5 - X); k < BD.length && BD[k].dist - b <= 22.5 + X; k++) if (BD[k] !== c) aiSee(c, race, BD[k], BD[k].dist - b, X, BD); }
+        for (let j = 1; c.dist - j * Lw + 22.5 + X >= lo; j++) { const b = c.dist - j * Lw; for (let k = distFrom(BD, b - 8.5 - X); k < BD.length && BD[k].dist - b <= 22.5 + X; k++) if (BD[k] !== c) aiSee(c, race, BD[k], BD[k].dist - b, X, BD); }
       }
+      const threat = SE.threat, tgap = SE.tgap, aU = SE.aU, aD = SE.aD; SE.threat = SE.aU = SE.aD = null;
       c.aiThreat = threat; c.aiGap = tgap; c.alU = aU; c.alD = aD;
       if (T.def.barrier && !c.police && T.roPv) {   // (def.roSurf: where the paved road at the car ahead has no room for two side by side with 0.65 m to spare either side (a village street, the castle road between grass and forest floor): no pass, behind it a car's length back; not behind a patrol car)
         let hold = null; if (threat && threat.m && !threat.police) { const pv = T.roPv, ia = threat.q.a, wq = T.wAt(ia), lm = wq - (M.aiEdge || 1.25), eL = Math.max(lm, Math.min(wq + 2.2, T.bl[ia] - 1.6, pv[0][ia] - 1.2)), eR = Math.max(lm, Math.min(wq + 2.2, T.br[ia] - 1.6, pv[1][ia] - 1.2));
@@ -4899,9 +4904,9 @@ const Core = (function () {
         else {
           // choose side with more room
           const wq = T.wa ? T.wa[q.i] : T.w, roomL = oPos - (-wq + 1.2), roomR = (wq - 1.2) - oPos;   // (a road of several widths: its width here)
-          const pw = (M.aiPass || 3.3) * (c.chr ? 1.08 - 0.16 * Math.min(1, aiAgg(c) + (threat.isPlayer && c.chr.zbMad > 0.3 ? 0.3 : 0)) : 1), room = (s) => s > 0 ? roomR : roomL, dl = q.d - oPos;   // (aiPass: the formula passes wider; an aggressive driver a little closer)
-          let side = Math.abs(dl) > 0.8 && room(Math.sign(dl)) > pw - 1 && !c.pol ? Math.sign(dl) : roomR > roomL ? 1 : -1;   // (already out on one side of it, with room there: that side, not across behind it)
-          if (aiLaneBusy(c, race, threat, oPos + side * pw, tgap)) side = room(-side) > pw - 1 && !aiLaneBusy(c, race, threat, oPos - side * pw, tgap) ? -side : 0;   // (a car in that lane, alongside or beside the car ahead: the other side, or behind it in its wake)
+          const pw = (M.aiPass || 3.3) * (c.chr ? 1.08 - 0.16 * Math.min(1, aiAgg(c) + (threat.isPlayer && c.chr.zbMad > 0.3 ? 0.3 : 0)) : 1), dl = q.d - oPos;   // (aiPass: the formula passes wider; an aggressive driver a little closer)
+          let side = Math.abs(dl) > 0.8 && (Math.sign(dl) > 0 ? roomR : roomL) > pw - 1 && !c.pol ? Math.sign(dl) : roomR > roomL ? 1 : -1;   // (already out on one side of it, with room there: that side, not across behind it)
+          if (aiLaneBusy(c, race, threat, oPos + side * pw, tgap)) side = (-side > 0 ? roomR : roomL) > pw - 1 && !aiLaneBusy(c, race, threat, oPos - side * pw, tgap) ? -side : 0;   // (a car in that lane, alongside or beside the car ahead: the other side, or behind it in its wake)
           target = clamp(oPos + side * pw - rlHere, -2 * wq, 2 * wq);
           c.passing = side ? 1 : 0;
         }
@@ -4935,11 +4940,10 @@ const Core = (function () {
     if (T.def.barrier && !c.police) { const pv = T.roPv; limL = Math.max(lim, Math.min(wl + 2.2, lerp(T.bl[i0], T.bl[i1], ft) - 1.6, pv ? lerp(pv[0][i0], pv[0][i1], ft) - 1.2 : 1e9)); limR = Math.max(lim, Math.min(wl + 2.2, lerp(T.br[i0], T.br[i1], ft) - 1.6, pv ? lerp(pv[1][i0], pv[1][i1], ft) - 1.2 : 1e9)); }   // (def.barrier: to pass or to get away, onto the run-off, up to 2.2 m past the road's edge, only where it is paved (Track.roPv: 1.2 m inside it); not the patrol cars)
     let off = clamp(rlv + c.aiOff, -limL, limR);
     if ((c.alU || c.alD) && !c.inPit && !c.pitG) {   // a car alongside (the nearest on each side): not across into it, the offset held where that leaves it (between two: in the middle)
-      const a = c.alU, b = c.alD, gs = txv('aiSide', 0.6, NVK.aiSide, c), w2 = KC && !race.pol ? (o) => aiReach(c) + aiReach(o) : (o) => (M.wid + o.m.wid) * 0.5;   // (Trki: ravni odbijači: the boxes' corners, turned to the road, reach further out)
-      const gp = (o) => gs + (o.isPlayer && c.chr && c.chr.zbR >= 20 && !(c.chr.zbMad > 0.3) ? 0.5 : 0);   // (Zabava: the player's clean racing respected: more room alongside it)
-      const hi = a ? a.q.d - w2(a) - gp(a) : 1e9, lo = b ? b.q.d + w2(b) + gp(b) : -1e9;   // (gs: the new physics' rivals closer alongside, wheel to wheel as in the reference video)
+      const a = c.alU, b = c.alD, gs = txv('aiSide', 0.6, NVK.aiSide, c), kc = KC && !race.pol, pl = c.chr && c.chr.zbR >= 20 && !(c.chr.zbMad > 0.3);   // (Trki: ravni odbijači: the boxes' corners, turned to the road, reach further out)
+      const rc = kc ? aiReach(c) : 0, hi = a ? a.q.d - (kc ? rc + aiReach(a) : (M.wid + a.m.wid) * 0.5) - (gs + (a.isPlayer && pl ? 0.5 : 0)) : 1e9, lo = b ? b.q.d + (kc ? rc + aiReach(b) : (M.wid + b.m.wid) * 0.5) + (gs + (b.isPlayer && pl ? 0.5 : 0)) : -1e9;   // (Zabava: the player's clean racing respected: more room alongside it)   // (gs: the new physics' rivals closer alongside, wheel to wheel as in the reference video)
       if (off > hi || off < lo) { off = clamp(lo > hi ? (lo + hi) * 0.5 : clamp(off, lo, hi), -limL, limR); c.aiOff = clamp(off - rlv, -2 * T.w, 2 * T.w); }
-      const ah = (o) => o && o.dist > c.dist && o.vl > Math.max(5, v - 4) ? o : null, fa = ah(a), fb = ah(b);
+      const vm = Math.max(5, v - 4), fa = a && a.dist > c.dist && a.vl > vm ? a : null, fb = b && b.dist > c.dist && b.vl > vm ? b : null;
       c.alSq = lo > hi ? (fa && fb ? (fa.vl < fb.vl ? fa : fb) : fa || fb) : lo > limR ? fb : hi < -limL ? fa : null;   // (no room between them, or against the road's edge: the one further back lifts, below; a stopped or much slower car is passed)
     } else c.alSq = null;
     if (race.tf && c.tfLo != null) { const E = Math.max(Math.max(limL, limR) + 0.4, c.tfEdge || 0); off = clamp(off, Math.max(-E, c.tfLo), Math.min(E, c.tfHi)); }   // (the open road: within the corridor the traffic leaves; round a roadblock over the verge)
@@ -4951,9 +4955,8 @@ const Core = (function () {
         // (round a car standing in the lane, on the side away from it: not waiting behind it)
         let D = c.pitDodge; if (D && (c.dist - D.o.dist > (D.o.m.len + M.len) * 0.5 + 1 || D.o.dist - c.dist > 35 || !D.o.inPit)) D = c.pitDodge = null;
         // (which side: by the lane's centre where that car stands, which in the way in still moves out)
-        const ofs = (o) => o.q.d * pz.sd - (T.pitAt(o.q.s) || pz).o;
-        if (!D) for (const o of race.cars) { const g = o.dist - c.dist; if (o === c || !o.inPit || o.speed > 2 || g < 0 || g > 30) continue; const e = ofs(o); if (Math.abs(e) < 2.4) { D = c.pitDodge = { o, side: e < 0 ? 1 : -1 }; break; } }
-        if (D) { const e = ofs(D.o), dg = Math.abs(e) < 2.4 ? D.o.q.d * pz.sd + D.side * 2.4 : pz.o; if (!bo) u = dg; else if (c.pitDone && D.side > 0) u = Math.max(u, dg); }   // (2.4 m clear of it; pulling out of the box: kept out on the garages' side until past it)
+        if (!D) for (const o of race.cars) { const g = o.dist - c.dist; if (o === c || !o.inPit || o.speed > 2 || g < 0 || g > 30) continue; const e = o.q.d * pz.sd - (T.pitAt(o.q.s) || pz).o; if (Math.abs(e) < 2.4) { D = c.pitDodge = { o, side: e < 0 ? 1 : -1 }; break; } }
+        if (D) { const e = D.o.q.d * pz.sd - (T.pitAt(D.o.q.s) || pz).o, dg = Math.abs(e) < 2.4 ? D.o.q.d * pz.sd + D.side * 2.4 : pz.o; if (!bo) u = dg; else if (c.pitDone && D.side > 0) u = Math.max(u, dg); }   // (2.4 m clear of it; pulling out of the box: kept out on the garages' side until past it)
         off = u * pz.sd;
       } else if (!c.isPlayer && !pz) { const P = T.def.pit, L = T.len; let d = sT - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L; if (d > P[1] - 220 && d < P[1]) off = P[0] < 0 ? -lim : lim; }   // (an AI car in for tyres: over to the lane's side of the road first)
     }
@@ -4966,7 +4969,7 @@ const Core = (function () {
     if (c.parkS != null) off = lerp(off, c.parkD, sstep(c.parkS - 90, c.parkS - 30, sT));   // (past the finish of a race up the road: over to its slot, see Race._progressOpen)
     const tx = lerp(T.px[i0], T.px[i1], ft) + lerp(T.nx[i0], T.nx[i1], ft) * off;
     const tz = lerp(T.pz[i0], T.pz[i1], ft) + lerp(T.nz[i0], T.nz[i1], ft) * off;
-    const hA = c.speed > 3 ? Math.atan2(c.vz, c.vx) : c.h;   // the arc starts along the travel, not the nose
+    const s2 = c.vx * c.vx + c.vz * c.vz, hA = s2 > 9.01 || (s2 > 8.99 && c.speed > 3) ? Math.atan2(c.vz, c.vx) : c.h;   // (c.speed > 3, its Math.hypot (which allocates) asked only within a hair of 3 m/s: the same answer)   // the arc starts along the travel, not the nose
     const ch = Math.cos(hA), sh = Math.sin(hA);
     const tg = XR.ai && !c.isPlayer && race.state === 'racing' && !c.pitWant && c.parkS == null ? xRamTarget(c, race) : null;   // (Razbijanje · nov način: on the attack, xRamTarget)
     const dx = (tg ? tg[0] : tx) - c.x, dz = (tg ? tg[1] : tz) - c.z;
