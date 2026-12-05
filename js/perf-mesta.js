@@ -171,6 +171,8 @@
   // Over or near the limit, dry or in the rain (at least 720 thousand vertices or 270 draw calls; the measurements are in the pull request).
   BY.sepang = BY.zandvoort = BY.sakhir = BY.lombok = mark;
   BY.buriram = BY.lusail = BY.quezaltepeque = BY.riohondo = BY.sosnova = BY.rbring = BY.silkeborg = BY.kagerod = mark;
+  // the heaviest real tracks outside js/perf-gore.js on main of 2. 12. 2026 (at least 800 thousand vertices at the busiest of the six places)
+  BY.batangas = BY.harju = BY.pembrey = mark;
 
   const build = World.build;
   World.build = function (scene, track, tex, opts) {

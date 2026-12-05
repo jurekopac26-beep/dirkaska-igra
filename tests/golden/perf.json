@@ -56,11 +56,11 @@
   "jsMs": 0.59
  },
  "harju": {
-  "calls": 193,
-  "maxCalls": 234,
-  "kverts": 564,
-  "maxKverts": 825,
-  "jsMs": 0.2
+  "calls": 184,
+  "maxCalls": 222,
+  "kverts": 401,
+  "maxKverts": 569,
+  "jsMs": 0.33
  },
  "bathurst": {
   "calls": 175,
@@ -140,11 +140,11 @@
   "jsMs": 0.76
  },
  "pembrey": {
-  "calls": 225,
-  "maxCalls": 252,
-  "kverts": 649,
-  "maxKverts": 815,
-  "jsMs": 0.66
+  "calls": 212,
+  "maxCalls": 243,
+  "kverts": 381,
+  "maxKverts": 482,
+  "jsMs": 1.2
  },
  "kildare": {
   "calls": 226,
@@ -385,11 +385,11 @@
   "jsMs": 0.43
  },
  "batangas": {
-  "calls": 244,
-  "maxCalls": 287,
-  "kverts": 818,
-  "maxKverts": 862,
-  "jsMs": 0.7
+  "calls": 224,
+  "maxCalls": 260,
+  "kverts": 466,
+  "maxKverts": 514,
+  "jsMs": 1.02
  },
  "quezaltepeque": {
   "calls": 235,
