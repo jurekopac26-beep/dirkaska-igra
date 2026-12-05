@@ -11,3 +11,5 @@ Odprta cesta ob karibski obali Paname: po obalni cesti od zahoda v zaliv Portobe
 - **Imena na zaslonu:** samo zemljepisna in opisna (Ob zalivu, Obalna cesta, Nad zalivom, Trdnjava, Staro mesto, Most čez potok, Vzhodni breg).
 - **Približki:** enotna dirkalna širina, ograje namesto pravih robov, razporeditev dodatnih hiš in dreves, terasa in jasa pod trdnjavo (zgoraj), poenostavljeno obzidje (brez topov in notranjih prostorov).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js portobelo`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 5,8 m od roba): izletna cona je.
