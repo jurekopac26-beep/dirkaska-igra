@@ -17,7 +17,8 @@
      on its low deck, the concrete stairs with handrails (117, 70, 58 and 10 steps), the zebra crossing and the bicycle stands at the upper car
      park, the hotel's retaining wall, the ski tracks' map at the start, the groomed ski tracks (a skating lane and a classic track), and the bare
      quartzite and cliffs the map has beside the upper road (OSM); the third round (O-28-6): the three bus stops' signs (a pole, the blue square
-     with a white bus) and the drinking-water tap past the finish
+     with a white bus) and the drinking-water tap past the finish; the fourth (5. 12. 2026): the open snowy fields beside the lower road kept clear
+     of trees (landuse=farmland, meadow)
    No signs, inscriptions or names. The roadside ground of the chase camera stays js/world-chase-bt*.js's (goreRob).
    ========================================================================= */
 (function () {
@@ -56,6 +57,11 @@
       [[1130.7, 609.5], [1132.9, 619.8], [1134.2, 633.8], [1134, 640.9], [1134.8, 652.2], [1137.5, 660.4], [1139.7, 669.8], [1139.9, 678], [1137.8, 684.2], [1132.6, 680.1], [1130.5, 670.4], [1127.2, 661.7], [1126.4, 652.5], [1124.8, 639.8], [1126.4, 628.4], [1126.4, 624.1], [1127.2, 614.6], [1127.2, 608.4]],
       [[982.4, 447.7], [978.5, 454.2], [974, 460.6], [969.4, 468.4], [971, 476.1], [972.5, 479.9], [976.9, 487.5], [978.3, 493.7], [977.1, 499.1], [973.9, 502.5], [968.1, 499.5], [964.4, 496], [959.7, 481.4], [959.2, 473.8], [960.7, 463], [962.6, 456.5], [968.6, 447.3], [970.4, 441.2], [973, 437.9], [986.4, 438.2], [998.4, 440.1], [1013.3, 447.8], [1019.4, 449.2], [1027.4, 451.8], [1033.3, 457.7], [1034.6, 469.5], [1034.3, 476.9], [1029.4, 474.8], [1022.1, 469.6], [1015.7, 461.1], [1010.3, 451.6], [1001.2, 446.5], [993, 445.1], [987.1, 444.9]]],
     cliff: [[[957.5, 659.2], [982.7, 719.8]], [[934.6, 472.2], [934.6, 512.9]], [[912.4, 535.8], [926.4, 581.6]], [[1093.7, 597.1], [1087, 606.7], [1087, 632.6]]],
+
+    // the open fields beside the lower road (landuse=farmland w665923079, 9 m from the road at d 0-215; landuse=meadow w665922939 by the start, 49 m out;
+    // the map of 5. 12. 2026): under the snow in winter, no trees on them
+    field: [[[-2, 9.3], [30.1, 33.9], [52.5, 54], [77.6, 80.8], [115.9, 135.7], [102.4, 142.5], [74.7, 158.1], [56.5, 165.6], [46.5, 157.9], [26, 135.6], [15.1, 127.1], [-0.6, 108.6], [-11, 82.1], [-12.3, 80.7], [-15.8, 72.3], [-26.7, 50.4], [-26.1, 31.4], [-15.9, 26.9], [-8.9, 21.7], [-2, 9.3]],
+      [[-127.9, 145.3], [-135.7, 129.1], [-130.4, 116.5], [-107, 101.1], [-122.6, 67.6], [-136.1, 72.2], [-146.3, 62], [-165.9, 68.6], [-218.2, 40.2], [-216.4, -78.5], [-187.9, -68], [-181.5, -51], [-131.5, -17.3], [-105.5, -2.9], [-77.5, 23.9], [-69.8, 23.3], [-57.1, 17.6], [-41.3, 33.5], [-44.1, 53.2], [-44.5, 85.7], [-48.9, 111.1], [-80, 125], [-94.6, 129.4], [-106.6, 136.4], [-127.9, 145.3]]],
   };
   const inPoly = (x, z, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], b = pl[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   // (along a polyline every step metres: [x, z, heading, the metres so far])
@@ -297,11 +303,14 @@
       for (const b of blds) if (Math.hypot(x - b[0], z - b[1]) < b[2] + r) return false;
       for (const s of lines) if (segD(x, z, s) < 8 + r) return false;
       for (const p of def.pulls || []) if (Math.hypot(x - p[0], z - p[1]) < Math.max(p[2], p[3]) / 2 + 4 + r) return false;
+      for (const pl of OSM.field) if (inPoly(x, z, pl)) return false;
       return true;
     };
     const P = { rock: [], tyk: [], bir: [] }, taken = [];
     const clash = (x, z, r) => taken.some(t => Math.hypot(x - t[0], z - t[1]) < t[2] + r);
     const take = (x, z, r, e) => { taken.push([x, z, r]); push(x, z, e); };
+    const grid = (pl, st, fn) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pl) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      for (let gx = x0; gx <= x1; gx += st) for (let gz = z0; gz <= z1; gz += st) fn(gx, gz); };
     // the summit's bare rock: no trees on its top
     push(SUMMIT[0], SUMMIT[1], 35);
     // the quartzite of the ridge: a jittered grid over the crest (high, or steep and high), within the terrain's reach of the road
@@ -362,6 +371,8 @@
       if (o < 10 || o > 70 || clash(x, z, 1.2)) continue;
       P.cliff.push([x, z, p[2], (o < 25 ? 1.3 : 2.2) + R() * 1.4]); take(x, z, 1.5, 3);
     }
+    // the fields: kept clear of trees (a keep-out every 7 m inside each), an open white field beside the road
+    for (const pl of OSM.field) grid(pl, 7, (x, z) => { if (inPoly(x, z, pl)) push(x, z, 6); });
     return P;
   }
 

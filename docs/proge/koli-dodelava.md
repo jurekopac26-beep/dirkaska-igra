@@ -66,3 +66,15 @@ Vir: OpenStreetMap (glavni API, stanje 28. 11. 2026, isti posnetek kot v drugem 
 Slike (kamera za avtom, pred / po): `docs/slike/koli/dodelava3-{pred,po}-{250,1550}m.webp`. Spremenjenih je 0,06 % in 0,04 % pikslov.
 
 Risanje: `tools/obremenitev.mjs koli` največ 283 klicev in 779 tisoč oglišč. Vse je zlito v kose scenerije.
+
+## Četrti krog (O-28-6, 5. 12. 2026): lasten svet spet narisan, polja
+
+- **Napaka v skupnem graditelju:** `js/world-gore.js` na `main` ni več klical `S.keepOut`. Klic je izginil ob spoju v #1011 (23. 11.), popravek 650150350 iz #1029 pa ni prišel na `main`. Zato Koli od takrat ni risal nič iz svojega načrta: tykky, kvarcit, breze, goli kvarcit in stene iz OSM. Ostali so le predmeti iz OSM, ki jih `extra` nariše neposredno. Vrnjena je samo ta ena vrstica (po `stubExcl`). Na isti kavelj računajo tudi Cusco (obzidje), Ghoufi (struga), `isuna-`, `ujarras-` in `cusco-obcestje`; njihove zlate slike se zato spremenijo.
+- **Polja** (OSM, glavni API, stanje 5. 12. 2026): `landuse=farmland` w665923079 ob spodnji cesti (9 m od ceste, d 0–215) in `landuse=meadow` w665922939 pri startu (49 m). Pozimi so to odprta bela polja brez dreves. Tam ni dreves ne smrečic iz obcestja.
+- **Mlad gozd ni narisan:** `natural=scrub` w965431977 pri spodnjem parkirišču leži na smučišču. Prvih 70 m poseke w466180910 za ciljem pa prečka vlečnica, zato po pravilih načrta (8 m od vlečnice, nič na smučišču) ni prostora.
+- **Komentator:** pri Ylä-Kolintie nova vrstica o belem polju.
+- Daljni razgled na Pielinen še vedno ostaja za Fable (`fogK` v `js/render.js`, glej drugi krog).
+
+Slike (kamera za avtom, pred / po): `docs/slike/koli/dodelava4-{pred,po}-{100,1550}m.webp`. Spremenjenih je 8,9 % (polje) in 13,6 % (tykky) pikslov.
+
+Risanje: `tools/obremenitev.mjs koli` največ 286 klicev in 832 tisoč oglišč (prej 283 in 779 tisoč). Vse je zlito v kose scenerije.
