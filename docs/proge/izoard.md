@@ -39,6 +39,8 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py izoard --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js izoard`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je.
+
 ## Dodelava do ravni Pikes Peak (november 2026)
 
 - **Melišča pod vrhom** (`js/world-izoard.js`, gradi `tools/proga/izoard-casse.py` iz predloge `tools/proga/izoard-casse.tpl.js`): od ~3,7 km do vrha je ob cesti (9–70 m od nje) posuto kamenje in nekaj večjih blokov iz bledega apnenca in rumenkaste breče; gostota po golosti tal (NDVI iz posnetka Sentinel-2 L2A 9. 7. 2025, celice 8 m, pragovi 0,28 / 0,21 / 0,14). Kamni so v geometriji tal (brez novih klicev risanja), vsak vogal njihovega vznožja na tleh pod njim (višina tal iste funkcije kot teren, zato sedejo tudi na teren IGN z veje `realizem/dem-1`), ne na cesti, ograjah ali parkiriščih; na najnižji grafiki tretjina.
