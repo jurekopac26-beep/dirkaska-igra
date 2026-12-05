@@ -8,7 +8,8 @@
    5 water, 6 snow, 7 bare), 16 m cells: nothing is invented where the track has no such data (those tracks are listed in the doc).
    On by default as the user chose it (5. 12., option C: the shoulder, the mown strip, the ditch and the bushes); ?rob=0 turns it off,
    ?rob=a (the shoulder and the mown strip) and ?rob=b (also the ditch) to compare; frozen tracks (test, pending) and closed circuits stay as they are.
-   Cost: the strips one mesh (one draw call), the bushes another (one draw call); the vertices counted in o.robInfo. Nothing is driven
+   Cost: the strips and the bushes one mesh per ~250 m of road (one draw call each, the pieces out of view culled); the vertices counted in o.robInfo;
+   not drawn on NIZKA (the phone budget), coarser on SREDNJA. Nothing is driven
    on: the strips lie on the ground (the world's groundH) outside the asphalt, on the verge only (Track.surface 2, 3 or 5: grass, the gravel beside an open road, makadam), inside the barriers.
    ========================================================================= */
 (function () {
@@ -38,31 +39,38 @@
     4: { name: 'skala', bank: [0, 0.8, STONE] },
     7: { name: 'golo', bank: [0, 0.8, STONE] },
   };
-  function build(o, T, m) {
+  function build(o, T, m, lod) {
     const def = T.def, info = { mode: m, n: 0, verts: 0, bushes: 0, by: {} };
     o.robInfo = info;
     if (!def || !/^[l-z]/.test(def.id || '') || def.test || def.pending || !def.open || !def.lc || !o.root) return info;   // (the tracks L–Ž only: the others have their own task)
-    const lcAt = decode(def.lc), gH = o.groundH, q = {}, step = 3;
-    const P = [], C = [], I = [];   // the strips: positions, colours, indices
-    const BP = [], BC = [];         // the bushes (non-indexed triangles)
+    if (lod && lod.tier < 1) return info;   // (not on NIZKA, the phone budget: a decoration as the world's LOD's extraTrees; Sa Calobra and Porto Moniz are within a few draw calls of 300 there)
+    const low = !!lod && lod.tier < 2;   // (SREDNJA: a coarser row, fewer bushes, longer pieces)
+    const lcAt = decode(def.lc), gH = o.groundH, q = {}, step = low ? 6 : 4;
+    // one mesh per piece of ~CH m of the road (the strips and the bushes together, one draw call each): the pieces out of view are culled
+    const CH = low ? 400 : 250, pieces = [];
+    let P, C, I, cur = -1;
+    const piece = (s) => { const c = Math.floor(s / CH); if (c !== cur) { cur = c; pieces.push(P = [], C = [], I = []); } };
     const wAt = (i) => (T.wAt ? T.wAt(i) : T.w);
     const bridge = (s) => (def.bridges || []).some(b => s >= b[0] - 4 && s <= b[1] + 4);
     // one row of quads along a side: the points at d0 and d1 from the centre line at the stations s, s + step (one segment)
     const pt = (i, side, d) => { const x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side; return [x, (gH ? gH(x, z) : T.hy ? T.hy[i] : 0) + 0.035, z]; };
     const onGrass = (x, z, i) => { const s = T.surface(T.query(x, z, i, q)); return s === 2 || s === 3 || s === 5; };   // (beside an open road the verge is driven as gravel, 3, or makadam, 5)
-    const quad = (a, b, c, d, col, k) => {
-      const n = P.length / 3;
-      for (const p of [a, b, c, d]) { P.push(p[0], p[1], p[2]); const v = 0.92 + 0.16 * hh(p[0] * 0.7 + k, p[2] * 0.7); C.push(col[0] * v, col[1] * v, col[2] * v); }
-      I.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
+    const vert = (p, col, k) => { P.push(p[0], p[1], p[2]); const v = 0.92 + 0.16 * hh(p[0] * 0.7 + k, p[2] * 0.7); C.push(col[0] * v, col[1] * v, col[2] * v); return P.length / 3 - 1; };
+    const last = {};   // a row's far end of the segment before (side:row -> [s, d0, d1, index at d0, index at d1]): the next segment shares its two vertices
+    const quad = (key, s, d0, d1, a, b, c, d, col, k) => {
+      const L = last[key], sh = L && L[0] === s && L[1] === d0 && L[2] === d1 && L[5] === cur;
+      const ia = sh ? L[3] : vert(a, col, k), ic = sh ? L[4] : vert(c, col, k), ib = vert(b, col, k), id = vert(d, col, k);
+      I.push(ia, ic, ib, ib, ic, id);
+      last[key] = [s + step, d0, d1, ib, id, cur];
     };
-    const bush = (x, y, z, r, h, col, seed) => {   // a low clump: an octahedron squashed, its top lighter
-      const v = [[x - r, y, z], [x + r, y, z], [x, y, z - r], [x, y, z + r]], top = [x + (seed - 0.5) * r * 0.3, y + h, z], bot = [x, y - 0.1, z];
-      const ring = [v[0], v[2], v[1], v[3]], lt = [col[0] * 1.25, col[1] * 1.25, col[2] * 1.2];
-      for (let k = 0; k < 4; k++) { const p = ring[k], q2 = ring[(k + 1) % 4];
-        for (const t of [top, q2, p]) { BP.push(t[0], t[1], t[2]); const c = t === top ? lt : col; BC.push(c[0], c[1], c[2]); }
-        for (const t of [bot, p, q2]) { BP.push(t[0], t[1], t[2]); BC.push(col[0] * 0.7, col[1] * 0.7, col[2] * 0.7); } }
+    const bush = (x, y, z, r, h, col, seed) => {   // a low clump: the top half of a squashed octahedron, its top lighter (no underside: the camera behind the car never sees it)
+      const ring = [[x - r, y, z], [x, y, z - r], [x + r, y, z], [x, y, z + r]], top = [x + (seed - 0.5) * r * 0.3, y + h, z];
+      const n = P.length / 3; P.push(top[0], top[1], top[2]); C.push(col[0] * 1.25, col[1] * 1.25, col[2] * 1.2);
+      for (const p of ring) { P.push(p[0], p[1], p[2]); C.push(col[0], col[1], col[2]); }
+      for (let k = 0; k < 4; k++) I.push(n, n + 1 + (k + 1) % 4, n + 1 + k);
     };
     for (let s = 0; s + step < T.len; s += step) {
+      piece(s);
       if (bridge(s) || bridge(s + step)) continue;
       const i = T.idx(s), j = T.idx(s + step);
       for (const side of [-1, 1]) {
@@ -77,11 +85,11 @@
         for (const r of rows) {
           const d0 = Math.min(r[0], lim), d1 = Math.min(r[1], lim); if (d1 - d0 < 0.15) continue;
           const wj = wAt(j);
-          quad(pt(i, side, w + d0), pt(j, side, wj + d0), pt(i, side, w + d1), pt(j, side, wj + d1), r[2], r[0]);
+          quad(side + ':' + ty.name + ':' + r[0], s, d0, d1, pt(i, side, w + d0), pt(j, side, wj + d0), pt(i, side, w + d1), pt(j, side, wj + d1), r[2], r[0]);
         }
         if (ty.g && m === 'c') {
           const g = ty.g, every = g[2];
-          if (hh(s * 0.37, side * 11.3) < step / every) {
+          if (hh(s * 0.37, side * 11.3) < step / every * (low ? lod.dens : 1)) {
             const d = g[0] + (g[1] - g[0]) * hh(s, side * 3.1);
             if (d < lim) { const p = pt(i, side, w + d), u = hh(p[0], p[2]);
               if (onGrass(p[0], p[2], i)) { bush(p[0], p[1] - 0.05, p[2], 0.6 + 0.6 * u, 0.5 + 0.7 * hh(p[2], p[0]), g[3].map(c => c * (0.85 + 0.3 * u)), u); info.bushes++; } }
@@ -89,24 +97,18 @@
         }
       }
     }
-    const grp = new THREE.Group(); grp.name = 'rob'; o.root.add(grp);
-    if (I.length) {
+    const grp = new THREE.Group(); grp.name = 'rob-plasti'; o.root.add(grp);
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    for (let k = 0; k < pieces.length; k += 3) {
+      const p = pieces[k], c = pieces[k + 1], ix = pieces[k + 2]; if (!ix.length) continue;
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-      geo.setIndex(I); geo.computeVertexNormals();
-      const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+      geo.setIndex(ix); geo.computeVertexNormals(); geo.computeBoundingSphere();
       const me = new THREE.Mesh(geo, mat); me.receiveShadow = true; me.matrixAutoUpdate = false; me.updateMatrix(); grp.add(me);
-      info.n++; info.verts += P.length / 3;
-    }
-    if (BP.length) {
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(BC, 3));
-      geo.computeVertexNormals();
-      const me = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); me.castShadow = false; me.receiveShadow = true;
-      me.matrixAutoUpdate = false; me.updateMatrix(); grp.add(me); info.n++; info.verts += BP.length / 3;
+      info.n++; info.verts += p.length / 3;
     }
     return info;
   }
-  World.rob = (o, T) => { const m = mode(); return m ? build(o, T, m) : null; };
+  World.rob = (o, T, lod) => { const m = mode(); return m ? build(o, T, m, lod) : null; };
   World.rob.build = build; World.rob.TYPE = TYPE; World.rob.decode = decode;
 })();
