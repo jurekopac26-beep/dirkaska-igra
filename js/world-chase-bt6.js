@@ -3,7 +3,7 @@
    world of the passes, js/world-prelaz.js: the look's own L.extra chained), Zandvoort and Tuzla (the shared circuit builder,
    js/world-rbring.js: the look's own LK.extra chained), Hiva (its own builder calls World.ext.hivaRob just before its scenery chunks
    are closed). What is added goes into the builders' own scenery chunks (scen.get) or, where a track asks for it (C.soft), into meshes of
-   its own (softScen: 256 m chunks, a few draws more); only the named tracks
+   its own (softScen: 256 m chunks, a few draws more, no shadow); only the named tracks
    change. What stands where follows each track's description (docs/proge/<id>.md). Nothing here is driven on: all of it is behind the
    barriers, off the built ground and what the build keeps clear; the terrain, the road and the fences stay as they are.
    ========================================================================= */
@@ -47,7 +47,7 @@
   };
   /* The tufts and the cushions in meshes of their own (256 m chunks, the scenery's material), which the animals' and the people's
      tests of a free place leave out (userData.rob, userData.lj): grass is no obstacle, a herd and a stand's ways stay where they were. */
-  const softScen = (root, matV) => { const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, true, true);
+  const softScen = (root, matV) => { const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);   // (no shadow: tufts and cushions, as every file using it says)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
   const chain = (L, fn) => { const base = L.extra; L.extra = function (ctx) { const r = base ? base.call(this, ctx) : null; try { fn(ctx, r); } catch (e) { console.error('chase-bt6:', e); } return r; }; };
   /* the side roads (World.cesta.stranske, def.stranske: ctx.naCesti, the circles that keep the trees off a side road's strip): every edge
