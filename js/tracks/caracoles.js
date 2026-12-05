@@ -35,9 +35,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [293, 308, 331], wet: { cs: [350, 368, 396] }, winter: { cs: [340, 357, 384], wet: { cs: [418, 439, 472] } } },
     // the bridge over the Juncalillo and the two avalanche galleries over the road (OpenStreetMap: covered, layer -1): [from, to] in metres after the
-    // start line, a gallery's last value the side of the mountain (its closed wall: -1 left, 1 right; the open side looks down the valley)
+    // start line, a gallery's third value the side of the mountain (its closed wall: -1 left, 1 right; the open side looks down the valley), then
+    // [from, to] of its middle stretch that OpenStreetMap maps as a tunnel (ways 1131055874, 1131055872: closed on the valley side too, no pillars)
     bridges: [[306.9,329.6]],
-    galleries: [[6905.9,7181.9,1],[7338.5,7605.2,-1]],
+    galleries: [[6905.9,7181.9,1,7008.4,7073.3],[7338.5,7605.2,-1,7486.2,7541.8]],
     // the 29 numbered curves (as the signs on the real road, from the bottom): [metres after the start line, altitude, 1 right / -1 left]
     curves: [[1092.0,2271,1],[1326.0,2290,-1],[1930.0,2334,1],[2072.0,2345,-1],[2248.0,2357,1],[2366.0,2365,-1],[2564.0,2378,1],[2685.9,2385,-1],[2851.9,2396,1],[3019.9,2406,-1],[3257.9,2419,1],[3465.9,2433,-1],[3721.8,2451,1],[3921.8,2466,-1],[4197.8,2487,1],[4427.8,2505,-1],[4741.8,2530,1],[5055.8,2538,-1],[5271.8,2553,1],[5433.8,2562,-1],[6471.8,2603,-1],[7261.8,2658,1],[8137.9,2720,-1],[8237.8,2726,1],[8421.8,2739,-1],[8747.8,2758,1],[9155.8,2770,-1],[9383.8,2788,1],[9679.8,2796,-1]],
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck] and a
