@@ -39,3 +39,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Pečine**: OSM nima `natural=cliff`; stene so iz obalne črte OSM in naklona Copernicus DEM (kjer pobočje ob obali v 40 m zraste za več kot ~25 m).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py portomoniz --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js portomoniz`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7 m od roba): izletna cona je.
