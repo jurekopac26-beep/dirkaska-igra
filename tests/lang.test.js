@@ -144,7 +144,10 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
 
 // 4. the same slots in both languages; English with no Slovenian letters; no text twice in the dictionary (the second would win unseen)
 {
-  const src = read('js/lang.js'), body = src.slice(src.indexOf('const EN = {'), src.indexOf('const SAME')), seen = new Set(), twice = [];
+  // (the dictionary of js/lang.js and the tracks' own tables, js/lang/<id>.js, together)
+  const src = read('js/lang.js'), seen = new Set(), twice = [];
+  const body = [src.slice(src.indexOf('const EN = {'), src.indexOf('const SAME'))].concat(fs.readdirSync(path.join(ROOT, 'js', 'lang')).filter(f => f.endsWith('.js'))
+    .map(f => { const t = read('js/lang/' + f); return t.slice(t.indexOf('const t = {'), t.indexOf('\n  };')); })).join('\n');
   for (let i = 0; i < body.length; i++) if (body[i] === "'") { const [v, e] = strAt(body, i); if (/^\s*:/.test(body.slice(e))) { if (seen.has(v)) twice.push(v); seen.add(v); } i = e - 1; }
   check('the dictionary: no text twice', !twice.length && seen.size === Object.keys(EN).length, twice.join(' | ') + ' (' + seen.size + ' / ' + Object.keys(EN).length + ')');
   const slots = (s) => (s.match(/\{\d+\}/g) || []).sort().join(), wrong = [], sl = [];

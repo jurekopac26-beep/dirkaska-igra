@@ -180,7 +180,7 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
 {
   const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
+  vm.runInContext(require('./lib/lang-vir.js')(), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
   check('names: the HUD\'s places in English (Pattiyakumbura, Ella Rock, Hairpin 1 .. 3 with their altitudes, Ella), the escape\'s "To Ella"',

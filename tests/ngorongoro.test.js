@@ -182,7 +182,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 {
   const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
   ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
+  vm.runInContext(require('./lib/lang-vir.js')(), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
   check('names: the HUD\'s places in English (The Gate · 2,157 m, Hairpin · 2,145 m, Crater Wall · 2,055 m, The Ledge · 1,984 m, Crater Floor · 1,831 m)',
