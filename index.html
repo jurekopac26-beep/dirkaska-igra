@@ -298,15 +298,17 @@
         <div class="row"><span class="rlbl">Zvoki okolja</span><div class="seg" data-set="amb"><button data-v="0">Izklop</button><button data-v="0.5">Tiho</button><button data-v="1">Normalno</button><button data-v="2">Glasno</button></div></div>
         <div class="row" title="Osnovno: kratki sunki ob trkih in pristankih, v boksih le postanek, izpust in VOZIŠ TI!. Vse: v boksih še vsak trenutek dela mehanikov ter pot v bokse in iz njih."><span class="rlbl">Vibracija</span><div class="seg" data-set="vibrate"><button data-v="0">Izklop</button><button data-v="1">Osnovno</button><button data-v="2">Vse</button></div></div>
         <div class="prof-box">
-          <div class="row"><span class="rlbl">Profil</span><button class="btn mini" data-act="prof-export">Izvozi v datoteko</button><button class="btn mini" data-act="prof-import">Uvozi iz datoteke</button></div>
-          <div class="set-note" id="prof-note"></div>
+          <div class="set-sub">Shranjena igra</div>
+          <div class="row prof-row"><span class="rlbl">Izvozi v datoteko<small id="prof-exp-t"></small></span><button class="btn mini" data-act="prof-export">Izvozi</button></div>
+          <div class="row prof-row"><span class="rlbl">Uvozi iz datoteke<small>zamenja trenutni napredek</small></span><button class="btn mini" data-act="prof-import">Uvozi</button></div>
           <details class="set-cat" id="set-kopije">
-            <summary>Samodejne kopije napredka</summary>
+            <summary>Varnostne kopije <small id="kop-n"></small></summary>
             <div class="set-body">
-              <div class="set-note">Igra sama shrani kopijo napredka ob prvem zagonu dneva, pred uvozom profila in pred obnovo kopije (brez duhov, zadnjih pet). Kopije so v tem brskalniku: če telefon izbriše podatke brskalnika, izginejo skupaj z igro. Za to je izvoz v datoteko.</div>
+              <div class="set-note">Igra sama shrani kopijo napredka po vsaki končani dirki (zadnji dve), pred uvozom profila in pred obnovo kopije (brez duhov). Kopije so v tem brskalniku: če telefon izbriše podatke brskalnika, izginejo skupaj z igro. Za to je izvoz v datoteko.</div>
               <div id="kopije-list"></div>
             </div>
           </details>
+          <div class="set-note" id="prof-note"></div>
         </div>
         <details class="set-cat" id="set-test">
           <summary>Preizkus: tekmeci in trki</summary>
@@ -772,6 +774,18 @@
 <!-- promet vev: Srednja in Vzhodna Evropa (docs/promet-vev.md); its vehicles' lines below this one -->
 <!-- promet kav: Baltik, Rusija, Kavkaz in Srednja Azija (docs/promet-kav.md); its vehicles' lines below this one -->
 <!-- promet bv: Bližnji vzhod in Severna Afrika (docs/promet-bv.md); its vehicles' lines below this one -->
+<script src="js/promet/gazela.js"></script>
+<script src="js/promet/karakal.js"></script>
+<script src="js/promet/fenek.js"></script>
+<script src="js/promet/dromedar.js"></script>
+<script src="js/promet/ibis.js"></script>
+<script src="js/promet/oriks.js"></script>
+<script src="js/promet/agama.js"></script>
+<script src="js/promet/magot.js"></script>
+<script src="js/promet/hijena.js"></script>
+<script src="js/promet/adaks.js"></script>
+<script src="js/promet/flamingo.js"></script>
+<script src="js/promet/arui.js"></script>
 <!-- promet afr: Podsaharska Afrika (docs/promet-afr.md); its vehicles' lines below this one -->
 <!-- promet vaz: Vzhodna Azija (docs/promet-vaz.md); its vehicles' lines below this one -->
 <!-- promet jaz: Južna in Jugovzhodna Azija (docs/promet-jaz.md); its vehicles' lines below this one -->
@@ -794,7 +808,7 @@
 <script src="js/world-nring.js"></script>
 <script src="js/world-townsville.js"></script>
 <script src="js/world-toronto.js"></script>
-<script src="js/data/montreal.js"></script>
+<link rel="x-lazy-script" data-tema="montreal" href="js/data/montreal.js">
 <script src="js/world-montreal.js"></script>
 <script src="js/world-harju.js"></script>
 <script src="js/world-spa.js"></script>
@@ -811,6 +825,7 @@
 <script src="js/world-pembrey.js"></script>
 <script src="js/world-pembrey-obcestje.js"></script>
 <script src="js/world-kildare.js"></script>
+<script src="js/world-realizem15.js"></script>
 <script src="js/world-bikernieki.js"></script>
 <script src="js/world-bikernieki-obcestje.js"></script>
 <script src="js/world-zandvoort.js"></script>
@@ -829,6 +844,9 @@
 <script src="js/world-batangas-obcestje.js"></script>
 <script src="js/world-quezaltepeque.js"></script>
 <script src="js/world-rbring.js"></script>
+<script src="js/world-realizem6.js"></script>
+<script src="js/world-realizem13.js"></script>
+<script src="js/world-realizem14.js"></script>
 <script src="js/world-realizem-bt3.js"></script>
 <script src="js/world-realizem-bt4.js"></script>
 <script src="js/world-riverside.js"></script>
@@ -839,6 +857,7 @@
 <script src="js/world-medvode.js"></script>
 <script src="js/world-katu.js"></script>
 <script src="js/world-chapman.js"></script>
+<script src="js/world-realizem3.js"></script>
 <script src="js/world-bigsur.js"></script>
 <script src="js/world-uncompahgre.js"></script>
 <script src="js/world-killar.js"></script>
@@ -861,57 +880,60 @@
 <script src="js/world-marrakesh.js"></script>
 <script src="js/world-troisrivieres.js"></script>
 <script src="js/world-prelaz.js"></script>
+<script src="js/world-realizem4.js"></script>
 <script src="js/world-gudauri-obcestje.js"></script>
-<script src="js/world-koror-obcestje.js"></script>
 <script src="js/world-medeu.js"></script>
 <script src="js/world-sacalobra.js"></script>
 <script src="js/world-medeu-obcestje.js"></script>
 <script src="js/world-realizem-bt.js"></script>
 <script src="js/world-llogara.js"></script>
+<script src="js/world-realizem8.js"></script>
 <script src="js/world-portomoniz.js"></script>
 <script src="js/world-kanaba.js"></script>
-<script src="js/world-savusavu-obcestje.js"></script>
 <script src="js/world-portomoniz-obcestje.js"></script>
-<script src="js/data/livorno.js"></script>
+<link rel="x-lazy-script" data-tema="livorno" href="js/data/livorno.js">
 <script src="js/world-livorno.js"></script>
+<script src="js/world-realizem2.js"></script>
+<script src="js/world-realizem11.js"></script>
 <script src="js/world-gore.js"></script>
 <script src="js/world-mountbuller.js"></script>
 <script src="js/world-tapini.js"></script>
 <script src="js/world-kratke.js"></script>
 <script src="js/world-sneg.js"></script>
-<script src="js/data/london.js"></script>
+<link rel="x-lazy-script" data-tema="london" href="js/data/london.js">
 <script src="js/world-london.js"></script>
 <script src="js/world-dades.js"></script>
 <script src="js/world-santoantao.js"></script>
 <script src="js/world-ngorongoro.js"></script>
 <script src="js/world-ella.js"></script>
-<script src="js/data/seoul.js"></script>
+<link rel="x-lazy-script" data-tema="seoul" href="js/data/seoul.js">
 <script src="js/world-seoul.js"></script>
 <script src="js/world-espinazo.js"></script>
 <script src="js/world-furka-obcestje.js"></script>
 <script src="js/world-izoard-obcestje.js"></script>
-<script src="js/data/hakone.js"></script>
+<link rel="x-lazy-script" data-tema="hakone" href="js/data/hakone.js">
 <script src="js/world-hakone.js"></script>
-<script src="js/data/zurich.js"></script>
+<script src="js/world-realizem15-hakone.js"></script>
+<link rel="x-lazy-script" data-tema="zurich" href="js/data/zurich.js">
 <script src="js/world-zurich.js"></script>
+<script src="js/world-realizem12.js"></script>
 <script src="js/znamenitost.js"></script>
-<script src="js/data/luanda.js"></script>
+<link rel="x-lazy-script" data-tema="luanda" href="js/data/luanda.js">
 <script src="js/world-luanda.js"></script>
-<script src="js/world-luanda-obcestje.js"></script>
-<script src="js/data/mombasa.js"></script>
+<link rel="x-lazy-script" data-tema="mombasa" href="js/data/mombasa.js">
 <script src="js/world-mombasa.js"></script>
 <script src="js/world-mombasa-obcestje.js"></script>
-<script src="js/data/isalo.js"></script>
+<link rel="x-lazy-script" data-tema="isalo" href="js/data/isalo.js">
 <script src="js/world-isalo.js"></script>
-<script src="js/data/portobelo.js"></script>
+<link rel="x-lazy-script" data-tema="portobelo" href="js/data/portobelo.js">
 <script src="js/world-portobelo.js"></script>
-<script src="js/data/eljem.js"></script>
+<link rel="x-lazy-script" data-tema="eljem" href="js/data/eljem.js">
 <script src="js/world-eljem.js"></script>
-<script src="js/world-eljem-obcestje.js"></script>
-<script src="js/data/hiva.js"></script>
+<link rel="x-lazy-script" data-tema="hiva" href="js/data/hiva.js">
 <script src="js/world-hiva.js"></script>
 <script src="js/world-chase-bt6.js"></script>
 <script src="js/world-chase-bt7.js"></script>
+<script src="js/world-realizem15-hiva.js"></script>
 <script src="js/world-zaslon.js"></script>
 <script src="js/world-hafit.js"></script>
 <script src="js/world-kudowa.js"></script>
@@ -919,6 +941,7 @@
 <script src="js/world-chamarel.js"></script>
 <script src="js/world-krasnahorka.js"></script>
 <script src="js/world-ujarras.js"></script>
+<script src="js/world-realizem7.js"></script>
 <script src="js/world-ujarras-obcestje.js"></script>
 <script src="js/world-chase-bt8.js"></script>
 <script src="js/world-chase-bt9.js"></script>
@@ -997,9 +1020,12 @@
 <script src="js/world-ghoufi.js"></script>
 <script src="js/world-cusco.js"></script>
 <script src="js/world-cusco-obcestje.js"></script>
+<script src="js/world-realizem9.js"></script>
 <script src="js/world-isuna.js"></script>
 <script src="js/world-isuna-obcestje.js"></script>
+<script src="js/world-realizem5.js"></script>
 <script src="js/world-koli.js"></script>
+<script src="js/world-realizem10.js"></script>
 <script src="js/world-dolina-bt.js"></script>
 <script src="js/world-longyearbyen.js"></script>
 <script src="js/render.js"></script>
@@ -1075,6 +1101,8 @@
 <script src="js/denar.js"></script>
 <script src="js/tester.js"></script>
 <script src="js/lestvica.js"></script>
+<script src="js/ocena.js"></script>
+<script src="js/nalozi-podatke.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
