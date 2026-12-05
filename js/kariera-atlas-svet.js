@@ -95,7 +95,7 @@
     [1760, 470, 140, 34], [1050, 800, 60, 14], [1530, 860, 50, 14], [1880, 620, 50, 8], [790, 620, 50, 10], [360, 960, 80, 10], [600, 1010, 80, 8], [1000, 990, 90, 10],
     [140, 640, 60, 10], [920, 420, 60, 10], [470, 520, 50, 8], [1090, 700, 50, 8], [1640, 820, 50, 8], [270, 545, 50, 8], [1460, 470, 60, 10]];
 
-  function build(T3, scene) {
+  function build(T3, scene, opt) {
     let verts = 0;
     const add = (mesh, n) => { scene.add(mesh); verts += mesh.geometry.attributes.position.count * (n == null ? 1 : n); return mesh; };
     const W3 = (u, v, lift) => { const p = toWorld(u, v); return new T3.Vector3(p[0], p[1] + (lift || 0), p[2]); };
@@ -196,25 +196,24 @@
     };
     for (const pl of PLACES) {
       const w = toWorld(pl.u, pl.v); pl.x = w[0]; pl.z = w[2]; pl.y = w[1];
-      for (const [dx, dz, bw, bh, bd, c, rf] of B[pl.k] || []) {
+      for (const [dx, dz, bw, bh, bd, c, rf] of (window.AtlasElementi && AtlasElementi.IDS.includes(pl.id) ? [] : B[pl.k]) || []) {   // (the 12 places: their dioramas, below)
         const x = pl.x + dx, z = pl.z + dz, y = H(x, z);
         boxes.push([x, y, z, bw, bh, bd, c]); if (rf) tops.push([x, y + bh, z, bw, bd, rf]);
       }
       pl.top = { x: pl.x, y: pl.y, z: pl.z };
     }
-    const S = (k) => at(k);
-    domes.push([S('atlascup').x, H(S('atlascup').x, S('atlascup').z + 4) + 2, S('atlascup').z + 4, 6, 3.4, [.94, .95, .97]]);
-    domes.push([S('raceweek').x - 3, H(S('raceweek').x - 3, S('raceweek').z + 3), S('raceweek').z + 3, 4.5, 3.2, [.9, .9, .92]]);
-    domes.push([S('national').x - 1, H(S('national').x, S('national').z + 4) + 3, S('national').z + 4, 5.4, 1.2, [.62, .5, .86]]);
+    /* the 12 places as their pictures (js/kariera-atlas-elementi.js: one mesh) */
+    let dio = null;
+    if (window.AtlasElementi) { dio = AtlasElementi.build(T3, PLACES, H, opt); add(dio.mesh); for (const id in dio.top) at(id).top = dio.top[id]; }
+    const onDio = (u, v) => { if (!dio) return false; const w = toWorld(u, v); for (const id in dio.info) { const i = dio.info[id]; if (Math.abs(w[0] - i.x) < i.w / 2 + 2.5 && Math.abs(w[2] - i.z) < i.d / 2 + 2.5) return true; } return false; };
     { const p = W3(1230, 765); domes.push([p.x, p.y, p.z, 2.6, .25, [.3, .6, .9]]); }   // (the fountain of the street race's square)
     { const a = W3(1495, 812), b = W3(1770, 722), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(-(b.z - a.z), b.x - a.x);   // (the runway)
       boxes.push([cx, Math.max(a.y, b.y) - .1, cz, L, .3, 3.4, [.36, .37, .4], ang]); boxes.push([cx, Math.max(a.y, b.y) + .05, cz, L * .8, .3, .25, [.92, .92, .9], ang]); }
     { const p = W3(950, 500); boxes.push([p.x, .2, p.z, 3.2, .9, 5, [.6, .6, .62]]); const r = W3(932, 556); boxes.push([r.x, .3, r.z, 2.4, 1.6, 6, [.3, .32, .36]]); }   // (the bridges)
     { const p = W3(652, 744); boxes.push([p.x, p.y - .5, p.z, 3.6, 3, 1.2, [.7, .7, .68]]); }   // (the tunnel's portal)
-    for (const [u, v] of [[1360, 560], [1150, 560]]) { const p = W3(u, v); boxes.push([p.x, p.y, p.z, 5, 1.6, 2, BL]); }   // (the circuit's two stands)
     for (let t = 0, n = 0; n < 32 && t < 1500; t++) {   // (the farmhouses)
       const u = lerp(0, 1900, rnd()), v = lerp(380, 1060, rnd()), L = landH(u, v);
-      if (L.s > -20 || L.m > .3 || L.lk > 0 || segD(u, v, RIVER) < 30 || PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;
+      if (L.s > -20 || L.m > .3 || L.lk > 0 || segD(u, v, RIVER) < 30 || onDio(u, v) || PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;
       const w = toWorld(u, v); boxes.push([w[0], w[1], w[2], 2.6, 1.6, 2, WH, rnd() * 3]); tops.push([w[0], w[1] + 1.6, w[2], 2.6, 2, rnd() < .7 ? RD : [.5, .36, .28], boxes[boxes.length - 1][7]]); n++;
     }
     const bx = new T3.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0);
@@ -231,9 +230,9 @@
     add(dm, domes.length);
 
     /* the trees: round ones in groups on the plain, pines on the mountains' edges */
-    const rg2 = new T3.SphereGeometry(1, 6, 4); rg2.translate(0, 1, 0);
-    const NR = 900, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff }), NR); round.frustumCulled = false;
-    const free = (u, v) => { const L = landH(u, v); return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
+    const rg2 = new T3.SphereGeometry(1, 5, 3); rg2.translate(0, 1, 0);
+    const NR = 520, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff }), NR); round.frustumCulled = false;
+    const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
     let n = 0;
     const tree = (u, v, big) => {
       if (n >= NR || !free(u, v)) return;
@@ -245,11 +244,11 @@
     for (let t = 0; n < NR && t < 4000; t++) tree(lerp(-300, 2200, rnd()), lerp(360, 1300, rnd()));
     round.count = n; add(round, n);
     const cg = new T3.ConeGeometry(1, 1, 6, 1, true); cg.translate(0, .5, 0);
-    const NP = 560, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff }), NP); pines.frustumCulled = false;
+    const NP = 330, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff }), NP); pines.frustumCulled = false;
     let m = 0;
     for (let t = 0; m < NP && t < 12000; t++) {
       const u = lerp(-300, 2200, rnd()), v = lerp(120, 520, rnd()), L = landH(u, v);
-      if (L.m < .15 || L.h > 33 || L.r > 0 || L.s > -6 || L.lk > 0 || ROADS.some(r => segD(u, v, r.p) < 10) || PLACES.some(p => Math.hypot(p.u - u, p.v - v) < 30)) continue;
+      if (L.m < .15 || L.h > 33 || L.r > 0 || L.s > -6 || L.lk > 0 || ROADS.some(r => segD(u, v, r.p) < 10) || PLACES.some(p => Math.hypot(p.u - u, p.v - v) < 30) || onDio(u, v)) continue;
       if (fbm(u * .008 - 4, v * .012 + 9) + L.m * .15 < .42) continue;
       const w = toWorld(u, v), h = lerp(2.4, 4.2, rnd());
       pines.setMatrixAt(m, m4.compose(p3.set(w[0], w[1] - .3, w[2]), q.setFromAxisAngle(up, rnd() * 6.28), sc.set(h * .36, h, h * .36)));
@@ -257,7 +256,7 @@
     }
     pines.count = m; add(pines, m);
     const fb = flat(-200, 1300), fe = flat(2100, -100);
-    return { verts, hAt: H, bounds: { x0: -30, x1: 30, z0: -22, z1: 14 }, far: [fb, fe] };
+    return { verts, dio, hAt: H, bounds: { x0: -30, x1: 30, z0: -22, z1: 14 }, far: [fb, fe] };
   }
   function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
   // a ribbon along points (half width w): pt(i, side) gives a vertex; side is the normal scaled by ±w; colour(i) per vertex (two per point)
