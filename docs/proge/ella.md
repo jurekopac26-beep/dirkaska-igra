@@ -25,3 +25,5 @@ Okolica (gradi jo svoj graditelj `buildElla` v `js/world-ella.js`; teren s pomo�
 - **Pravno**: samo zemljepisna imena (Ella, Ella Rock, Kital Ella, Pattiyakumbura, Wellawaya, Bandarawela, Passara, Uva, A23). Gostišča, hoteli, kavarne in trgovine so brez imen.
 
 Podatke proge pripravita orodji `tools/proga-podatki.py` (nastavitve v `tools/ella/config.json`) in `tools/ella/build.py` (`python3 -I tools/ella/build.py`: podatkovni blok in višine `ELLA_H` v `js/tracks/ella.js`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js ella`): pregrada do 3 m od roba asfalta na 22 % dolžine (levo 11 %, desno 12 %, obe 1 %; povprečno 7,9 m od roba), manj kot polovica: izletna cona je.

@@ -95,7 +95,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's edges rounded (a bead along each crease, down the A-pillar to the cowl); the cowl's black scuttle panel ----
         for (const sd of [-1, 1]) {
           const path = [-0.38, 0.4, 1.0].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          if (K.hi) K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[1.03, -0.7], [1.075, -0.75], [1.075, 0.75], [1.03, 0.7]], B, 0.006);
         // ---- the side: one straight shoulder line from the tail lamps to the head lamps (a shade under the paint: the crease), the shut
@@ -124,8 +124,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR', z = sd * 0.58;
           K.headLamp(2.194, 0.715, z, 0.1, { shape: 'rect', w: 0.26, h: 0.25, ring: B, host: hz, lean: 0.14 });
           K.rect(2.19, 0.715, z, 0.24, 0.23, [0.05, 0.05, 0.055], { part: 'body' });
-          K.discX(2.2, 0.76, z, 0.065, 8, [0.7, 0.72, 0.76], 1, { host: hz });
-          K.discX(2.201, 0.76, z, 0.022, 6, [1, 0.99, 0.94], 1, { host: hz });
+          if (K.hi) K.discX(2.2, 0.76, z, 0.065, 8, [0.7, 0.72, 0.76], 1, { host: hz });
+          if (K.hi) K.discX(2.201, 0.76, z, 0.022, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(2.2, 0.635, z, 0.2, 0.04, AMB, { dir: 'x', host: hz }); } });
         K.deli('maska', () => K.grille(2.196, 0.79, 0, 0.66, 0.035, { slats: 1 }));
         // ---- the front bumper: a wide low intake (narrower at its foot), the plate over it; the indicators in its corners; the black
