@@ -6,10 +6,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // its character: forest S-bends, two ladders of hairpins (the "W's"), a fast ridge and the Boulder Park switchbacks below the summit.
   // Game axes: x east, z south (north = up on the minimap). The road is OPEN: points[0] is the bottom end, the last point the top end.
   //   start / finish / cps : [x, z] positions, snapped to the nearest centreline sample (cps = checkpoints CP1..CP4)
-  //   elev                 : [x, z, h] keyframes (h = metres above the start line), snapped to samples, interpolated along s (not periodic)
+  //   elev                 : PIKES_H, the height (decimetres above the start line) every 1/300 of the road, interpolated along s (not periodic)
   //   alt                  : real altitude shown in the HUD at the start line and at the finish (linear in h)
   // Two ways to drive it (def.modes): the time trial first (def.timeTrial: its records, ghosts, boards, medals and lines are the hill climb's,
   // as before), and the race up it against 21 rivals (Race: opts.tt false; ~40 m of road below the start line: the grid in rows four abreast, Race _gridWide).
+  // The height profile (PIKES_H) follows the real road's (docs/proge/pikes-profil.md): the Pikes Peak Highway's centreline from OpenStreetMap
+  // (via Overture Maps) sampled on Copernicus DEM GLO-30, its grade smoothed over ~150 m and capped at -6 / +11.5 %; each metre of this road
+  // climbs at the real road's grade at the same share of the course (19.99 km onto ~6.1 km), scaled to the ~440 m between start and finish:
+  // the gentle first stretch past Crystal Reservoir, the steep middle, the dip on the ridge past Devil's Playground and the steep last climb; past the line ~3 % up to the summit, as the model's last metres.
+  const PIKES_H = [-14,-8,1,10,18,25,28,26,23,23,27,35,45,55,61,62,56,46,43,49,56,62,69,72,70,71,77,85,92,98,103,106,107,108,108,109,112,117,126,143,159,167,166,164,167,180,196,210,224,239,254,268,278,290,309,334,354,368,382,400,420,439,459,480,503,526,548,571,593,615,635,654,675,698,722,745,767,788,807,823,845,869,894,917,934,941,950,967,991,1013,1033,1051,1072,1095,1117,1135,1156,1181,1205,1229,1254,1278,1300,1320,1337,1352,1368,1380,1391,1408,1431,1455,1475,1490,1509,1531,1552,1570,1587,1601,1614,1628,1645,1663,1683,1704,1726,1744,1761,1781,1806,1829,1848,1867,1889,1911,1930,1947,1967,1991,2015,2039,2056,2069,2082,2095,2107,2119,2133,2150,2171,2193,2212,2230,2251,2275,2300,2322,2343,2362,2379,2397,2421,2446,2469,2490,2512,2533,2554,2573,2594,2616,2639,2658,2669,2677,2689,2711,2735,2757,2776,2791,2806,2823,2842,2861,2882,2904,2927,2949,2972,2996,3017,3033,3048,3066,3089,3113,3137,3161,3185,3202,3217,3232,3248,3266,3284,3300,3311,3319,3327,3334,3341,3345,3348,3348,3343,3335,3325,3314,3305,3299,3297,3301,3315,3336,3358,3379,3398,3415,3427,3435,3441,3451,3464,3475,3479,3476,3469,3465,3466,3470,3473,3474,3472,3473,3481,3496,3515,3536,3558,3579,3597,3614,3629,3646,3667,3689,3709,3729,3749,3770,3792,3813,3836,3860,3883,3904,3926,3950,3972,3988,4000,4013,4030,4050,4071,4094,4116,4137,4157,4176,4194,4212,4232,4255,4280,4304,4328,4346,4357,4364,4370,4381,4393,4400,4407,4413,4419,4426,4432];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xdfd0cc, sun: 0xffcc8f, sunI: 1.58, sky: 0x9fbbf1, gnd: 0x70604e, hemiI: 0.75, tint: [1.05, 1.0, 0.925], sat: 1.13, haze: 0.25, hazeCol: [1, 0.77, 0.48], sunOff: [104, 48, -60], split: [[0.96, 0.99, 1.06], [1.03, 1.0, 0.95]] },   // early morning on race day: a low golden sun from the east-north-east (long shadows down the slopes, its warm glow at the edge of the view when it is ahead), cool blue shade from the clear sky, a light warm haze over the valleys
@@ -37,7 +42,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       return (T.turnList = out);
     },
     start: [10, -39], finish: [-536, -3695], cps: [[-199,-991],[-186,-1666],[-362,-2164],[-519,-3202]],
-    elev: [[0,0,-1],[10,-39,0],[-199,-991,57],[-186,-1666,150],[-362,-2164,244],[-519,-3202,337],[-536,-3695,440],[-483,-3781,443]],
+    elev: PIKES_H.map((h, i) => [i / (PIKES_H.length - 1), h / 10]),
     runoff: 0.55, inner: 3.2, side: 3.6, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true,
     // named places of the real course, in its order (the scaled road cannot match every one, so d = metres after the start line,
     // chosen from the real order and altitudes: Brown Bush Corner and the Ski Area on the first hairpins, Glen Cove at the foot of the

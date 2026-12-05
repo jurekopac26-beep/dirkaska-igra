@@ -218,7 +218,7 @@
   LK.extra = function (o) { const mine = lay(o); const st = base(o) || {}; st.roadside = mine; return st; };
   // the car parks' camp cells (js/world-rbring.js lays them before this scenery) keep off these roads: none whose 16 m square (11 m to its
   // corners) would reach the asphalt (the land cover's built-up cells lie over the service roads and the car parks ~600 m north of the start)
-  LK.lotOk = (x, z) => { for (const W of WAYS) { const m = wide(W) / 2 + 11; for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < m) return false; } return true; };
+  LK.lotOk = (x, z) => { for (const W of WAYS) { const m = wide(W) / 2 + 11; for (let q = 2; q + 3 < W.length; q += 2) if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < m) return false; } return !LK.lotFar || LK.lotFar(x, z); };   // (LK.lotFar: the far lots are left out, js/world-bikernieki.js)
 
   function lay(o) {
     const { root, scen, exclPush, CR, tex } = o, { RB, nrGround, nrNear, box } = A, cyl = A.cyl;
@@ -234,7 +234,8 @@
     // of a cut or of a free end (one that meets no other road drawn here: a road at an underpass, the edge of the data) the asphalt fades
     // out: those stretches go into a see-through mesh per tile, so no road stops with a hard edge in the grass
     const FADE = 20, tilesF = new Map();
-    const rbFade = (x, z) => { const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tilesF.get(key); if (!t) tilesF.set(key, t = new RB(true, true)); return t; };
+    const rbFade = (x, z) => { const key = Math.floor(x / (2 * TILE)) + ',' + Math.floor(z / (2 * TILE));   // (the fades are short: a mesh per 480 m square, fewer draws)
+      let t = tilesF.get(key); if (!t) tilesF.set(key, t = new RB(true, true)); return t; };
     const joined = (W, x, z) => {   // the parking aisles end in the car park; any other end must meet another way
       if (W[0] === 4) return true;
       for (const V of WAYS) if (V !== W) for (let q = 2; q + 3 < V.length; q += 2) if (segD(x, z, V[q], V[q + 1], V[q + 2], V[q + 3]) < 1.5) return true;

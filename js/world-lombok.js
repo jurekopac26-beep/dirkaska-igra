@@ -251,6 +251,18 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    // the pit building's paddock half behind the garages (pitBox: 9 m deep, OSM's building ~23 m) and its annexes: OSM's outline, the
+    // garages' white, up to their roof (s's road + 8.25 m)
+    const pb = sk.pb || [], T = API.T, PW = [0.95, 0.95, 0.94], PR = [0.84, 0.85, 0.87];
+    for (let k = 0; k < pb.length; k += 6) {
+      const [x, z, L, W, deg, q] = pb.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
+      const top = T.elevAt((((T.startS + q) % T.len) + T.len) % T.len).y + 8.25;
+      let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
+      box(scen.get(x, z), x, y - 0.4, z, L, top - y + 0.4, W, rot, PW, PR, true);
+      const nk = Math.max(1, Math.round(L / W));   // (circles along a long block: none reach the garages or the pit lane)
+      for (let j = 0; j < nk; j++) { const f = ((j + 0.5) / nk - 0.5) * L, ex = x + c * f, ez = z + s * f, r = Math.hypot(L / nk, W) / 2; exclPush(ex, ez, r + 1); CR.avoid(ex, ez, r); }
+      st.buildings++;
+    }
     lbStreams(o, st);
     lbSea(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, lbFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
@@ -259,7 +271,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lombok: { ban: LB_BAN, at: LB_AT, nums: 17, numC: ['#ce1126', '#fff', '#fff'], shirts: LB_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.12, 1.02, 0.86], gravel: false, noVid: true,
-      pitBox: [-230, 190, -1], mow: 0.7,   // (the pit building on the left of the main straight, its garages from the pit entry's end to Turn 1's brakes; fainter mowing stripes; no farms by the circuit)
+      pitBox: [-217, 120, -1], mow: 0.7,   // (the pit building on the left of the main straight, its garages along OSM's building (-216.7 .. 120.9 m), its paddock half: LK.extra; fainter mowing stripes; no farms by the circuit)
       woods: LB_WOODS, extra: lbExtra, lane: true, fl: { id: ID }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       pad: lbPad, padTrees: (x, z) => !!lbPad0 && lbPad0(x, z, 0) === 0,   // (the streams' swales cut into the plain; trees on their banks, not on the pit complex's pad)
       flags: { stand: [{ id: 0.8, rb: 0.2 }, { id: 0.7, tm: 0.15, rb: 0.15 }], ga: { id: 0.8, tm: 0.2 }, camp: { id: 0.85, tm: 0.15 }, pole: 'id', podium: 'id' },
