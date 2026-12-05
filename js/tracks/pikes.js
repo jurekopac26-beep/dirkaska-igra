@@ -7,6 +7,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Game axes: x east, z south (north = up on the minimap). The road is OPEN: points[0] is the bottom end, the last point the top end.
   //   start / finish / cps : [x, z] positions, snapped to the nearest centreline sample (cps = checkpoints CP1..CP4)
   //   elev                 : [x, z, h] keyframes (h = metres above the start line), snapped to samples, interpolated along s (not periodic)
+  //                          every ~100 m of game road, from the real road's height (USGS 3DEP 1/3", OSM centreline, smoothed over ~200 m)
+  //                          mapped linearly: game d -> real distance from the summit 19.99 km*(1-d/L), height scaled 2858..4296 m -> 0..440
   //   alt                  : real altitude shown in the HUD at the start line and at the finish (linear in h)
   // Two ways to drive it (def.modes): the time trial first (def.timeTrial: its records, ghosts, boards, medals and lines are the hill climb's,
   // as before), and the race up it against 21 rivals (Race: opts.tt false; ~40 m of road below the start line: the grid in rows four abreast, Race _gridWide).
@@ -37,7 +39,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       return (T.turnList = out);
     },
     start: [10, -39], finish: [-536, -3695], cps: [[-199,-991],[-186,-1666],[-362,-2164],[-519,-3202]],
-    elev: [[0,0,-1],[10,-39,0],[-199,-991,57],[-186,-1666,150],[-362,-2164,244],[-519,-3202,337],[-536,-3695,440],[-483,-3781,443]],
+    elev: [[0,0,-1],[10.3,-38.6,0],[35.7,-135.8,1.4],[16.3,-235.3,3.8],[69,-318.4,3.6],[70.3,-401.3,5.9],[37.9,-495.8,8.5],[21.7,-596,10.2],[-44.2,-664.5,10.6],[-27.4,-756.3,14.9],[-60,-838.6,19.3],[-137.8,-899,26.2],[-189.7,-986.1,33],[-277.2,-1035.2,42.2],[-309,-1128.3,51.2],[-380.9,-1197.8,61.2],[-375.1,-1278.7,71.2],[-276.1,-1294.1,79.9],[-177.8,-1311.1,89.9],[-232.6,-1349.7,99.4],[-332.6,-1365.5,108.9],[-342,-1404.3,118.7],[-246.3,-1430.4,128.8],[-243.1,-1528.8,138.1],[-199.1,-1605.8,147.9],[-198.5,-1701,157],[-285.1,-1748.5,164],[-379.1,-1761.7,173.5],[-436.9,-1799.8,183.2],[-342.6,-1811.6,192.5],[-238.9,-1827.7,201.6],[-296.7,-1865.8,208.7],[-390.6,-1879,217.4],[-425.3,-1917.1,226.9],[-322.9,-1930.7,237.1],[-227.6,-1951.3,247.1],[-313.2,-1983.7,257.2],[-369.9,-2045,265.7],[-355.8,-2143.8,274.4],[-392.7,-2230.8,283.8],[-422.2,-2330.7,293.8],[-414.6,-2421.8,303.4],[-414.8,-2529.8,313.5],[-466.4,-2614.3,323],[-520.4,-2697.8,330.8],[-527,-2791.7,333.9],[-550.5,-2890.3,333.1],[-582.7,-2976.9,330.8],[-489.2,-3017,337.8],[-392.2,-3034.2,344.4],[-416.4,-3074.3,347.2],[-502.1,-3113.6,348.2],[-521,-3215.3,349.4],[-575.2,-3280.4,357.4],[-684.1,-3299.7,366.5],[-684.1,-3336.6,376.1],[-588.1,-3353.5,385.9],[-601,-3392.7,395.8],[-697,-3409.7,405.6],[-660.7,-3448.4,415.6],[-586.9,-3505.8,425.2],[-575.3,-3596.3,434.2],[-544.9,-3685.7,439.7],[-536,-3694.6,440],[-483,-3781,443]],
     runoff: 0.55, inner: 3.2, side: 3.6, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true,
     // named places of the real course, in its order (the scaled road cannot match every one, so d = metres after the start line,
     // chosen from the real order and altitudes: Brown Bush Corner and the Ski Area on the first hairpins, Glen Cove at the foot of the
