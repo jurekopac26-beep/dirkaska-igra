@@ -317,7 +317,7 @@
     /* ---- the far land beyond the corridor (200 m cells): the golden plain and the massif's sandstone, a little lower so its edge hides under
        the near tiles ---- */
     {
-      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
+      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, fc = new Chunks(F.cell * 15), gf = { quadUp: (A, D, C, B, c) => fc.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, D, C, B, c) };   // (3 km blocks: the camera's frustum, its far plane at most 700 m, leaves out those not in view)
       const colF = (h, x, z, sl) => { const t = clamp((h - 820) / 260, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15, rk = clamp(sl * 2.5, 0, 1) * 0.8;
         return [lerp(lerp(0.82, 0.62, t), 0.84, rk) * k, lerp(lerp(0.7, 0.54, t), 0.62, rk) * k, lerp(lerp(0.42, 0.38, t), 0.48, rk) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
@@ -327,7 +327,7 @@
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1), sl = (Math.max(A[1], B2[1], C[1], Dd[1]) - Math.min(A[1], B2[1], C[1], Dd[1])) / F.cell;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2], sl), colF(Dd[1], Dd[0], Dd[2], sl), colF(C[1], C[0], C[2], sl), colF(B2[1], B2[0], B2[2], sl)]);
       }
-      const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+      for (const g of fc.map.values()) { const fm = addM(g, matV); if (fm) fm.castShadow = false; }
     }
 
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the shade under the trees ---- */

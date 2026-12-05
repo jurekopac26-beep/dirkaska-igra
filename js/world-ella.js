@@ -11,7 +11,7 @@
   const {
     AB, Chunks, GB, IChunks, RB, TAU, VRC, VRT, aPuff, aTier, aTrunk, atSf, box, brookMat, caCar, caGH, caGround, caSlope, caTileOn, clamp, crowdCtx,
     crowdFinish, crowdPut, crowdRun, cyl, gable, lerp, ouCutMat, parkOn, pkGroundMat, propFloorTable, rng, roadsideProps, rock, rpHash, sstep,
-    valueNoise2, vary, vrDem, vrDist, vrFar, vrGritTex, vrLC, vrLCf, vrNear, vrPrep
+    valueNoise2, vary, vrDem, vrDist, vrFar, vrGritTex, vrLC, vrLCf, vrNear, vrPrep, ownRnd
   } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); ST = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
@@ -190,6 +190,8 @@
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.6, 0.42, 0.3] };
     vrPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS;
+    // (optimizacija Ella, #1434: perf-mesta draws only the stretch of the joined road in view; it wraps World.build after this file loads)
+    if (World.perfMesta && !World.perfMesta.BY.ella) World.perfMesta.BY.ella = World.perfMesta.mark;
     P.c1 = valueNoise2(931, 150); P.c2 = valueNoise2(932, 64); P.c3 = valueNoise2(933, 90); P.c4 = valueNoise2(934, 120); P.c5 = valueNoise2(935, 26);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
     // the streams (def.streams: [x, z, ...] each, as OSM draws them): points every ~4 m, the water's level from the ground model (smoothed, never
@@ -366,6 +368,12 @@
           const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - w - sw)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const solid = (s) => hairS.some(h => Math.abs(s - h) < 55), dashOn = (s) => solid(s) || (s % 9) < 3;
+      // (optimizacija Ella, #1434: the 60-sample pieces joined along the road in one mesh per material, the verge's and the walls' grit in
+      // one; perf-mesta then draws only the stretch in view. The names the pieces' own meshes would have taken still drawn from Math.random,
+      // the joined ones under World's own numbers, ownRnd)
+      const jn = [new GB(true), new GB(), new GB(true), new GB(true)], jm = [aMat, lMat, sMat, gMat];
+      const join = (a, b) => { if (b.empty) return 0; for (const k of ['P', 'N', 'C']) for (let q = 0; q < b[k].length; q++) a[k].push(b[k][q]); if (a.U) for (let q = 0; q < b.U.length; q++) a.U.push(b.U[q]); return 1; };
+      const flush = () => { jn.forEach((g, k) => { if (!g.empty) ownRnd(() => addM(g, jm[k])); jn[k] = new GB(!!g.U); }); };
       const iL0 = Math.floor(3 / T.ds) + 1;   // (the lines' first station: as the centre line's, i * T.ds > 3)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), gw = new GB(true);
@@ -394,9 +402,11 @@
               gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
           }
         }
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, gMat);
+        let n = join(jn[0], gr) + join(jn[1], gl) + join(jn[2], gs) + join(jn[3], gv) + join(jn[3], gw);
+        while (n--) { THREE.MathUtils.generateUUID(); THREE.MathUtils.generateUUID(); }   // (a piece's mesh and its geometry)
         if (SC) { const gb = new RB(true); SC.robovi(gb, c0, Math.min(c0 + 60, N), eGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and material)
       }
+      flush();
       if (SC) { const sM = aMat.clone(); for (const g of SC.asfalt(RB, eGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;

@@ -421,6 +421,35 @@
       out.rocks = nR;
     }
 
+    /* the triangles of an indexed geometry sorted into square cells (by their centres), one geometry per cell: the same triangles, but the camera's frustum leaves out the cells it does not see */
+    const splitCells = (g, cell, ok) => {
+      const I = g.index.array, P0 = g.attributes.position.array, bins = new Map(), names = Object.keys(g.attributes);
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, k = (Math.floor((P0[a] + P0[b] + P0[c]) / 3 / cell) + 32768) * 65536 + Math.floor((P0[a + 2] + P0[b + 2] + P0[c + 2]) / 3 / cell) + 32768;
+        let L = bins.get(k); if (!L) bins.set(k, L = []); L.push(I[t], I[t + 1], I[t + 2]);
+      }
+      if (ok) {   // (a cell that is not a whole band by itself, ok(): it joins the nearest one that is)
+        const good = [...bins.keys()].filter(k => ok(bins.get(k))), bx = k => Math.floor(k / 65536), bz = k => k - bx(k) * 65536;
+        if (!good.length) return [g];
+        for (const [k, L] of [...bins]) if (!good.includes(k)) {
+          let best = good[0], bd = Infinity; for (const q of good) { const d = Math.max(Math.abs(bx(q) - bx(k)), Math.abs(bz(q) - bz(k))); if (d < bd) { bd = d; best = q; } }
+          const D = bins.get(best); for (const v of L) D.push(v); bins.delete(k);
+        }
+      }
+      if (bins.size < 2) return [g];
+      const res = [];
+      for (const L of bins.values()) {
+        const map = new Map(), idx = new Array(L.length);
+        for (let k = 0; k < L.length; k++) { let v = map.get(L[k]); if (v === undefined) { v = map.size; map.set(L[k], v); } idx[k] = v; }
+        const o = new THREE.BufferGeometry(), src = [...map.keys()];
+        for (const nm of names) { const at = g.attributes[nm], it = at.itemSize, arr = new Float32Array(src.length * it);
+          for (let k = 0; k < src.length; k++) for (let q = 0; q < it; q++) arr[k * it + q] = at.array[src[k] * it + q];
+          o.setAttribute(nm, new THREE.BufferAttribute(arr, it)); }
+        o.setIndex(src.length > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); o.computeBoundingSphere(); res.push(o);
+      }
+      g.dispose(); return res;
+    };
+
     /* ---- the sea to the horizon (the calm bay), the shore band (foam) along the coast near the road ---- */
     {
       const WO = { len: 2.2, amp: 0.7, refl: 0.42, shal: 0.6, lap: 0.6, surf: 0.5 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
@@ -431,22 +460,24 @@
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, SEA + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, SEA), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WO);
+        const sh = band && band.attributes.shore.array;
+        if (band && sh.some(v => v <= -1.99) && sh.some(v => v >= 9.99)) for (const b of splitCells(band, 128, L => { let lo = 9, hi = -9; const u = new Set(L); for (const v of u) { const w = sh[v]; if (w < lo) lo = w; if (w > hi) hi = w; } return lo <= -1.99 && hi >= 9.99 && u.size >= 60; })) addShore(root, b, sea.material, WO);   // (the same triangles in 128 m cells, each a whole band from the water to the land: what is off screen is not drawn)
       }
     }
 
-    /* ---- the far land beyond the corridor (200 m cells): the dry savanna and the city, a little lower so its edge hides under the near tiles ---- */
+    /* ---- the far land beyond the corridor (200 m cells): the dry savanna and the city, a little lower so its edge hides under the near tiles;
+       in 800 m chunks, so that what lies past the camera's far edge (the fog's, out.farClip: under 700 m) or behind it is not drawn ---- */
     {
-      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
+      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, fch = new Chunks(800);
       const colF = (h, x, z) => { const t = clamp(h / 120, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return h < SEA + 3 ? [0.9, 0.82, 0.66] : [lerp(0.72, 0.52, t) * k, lerp(0.62, 0.5, t) * k, lerp(0.44, 0.34, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, H(a, b) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
-        gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
+        fch.get(x, z).quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
       }
-      const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+      fch.addTo(root, matV, false, true);
     }
 
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the leaf litter under the trees ---- */

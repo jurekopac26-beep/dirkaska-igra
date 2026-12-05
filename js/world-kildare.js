@@ -133,6 +133,28 @@
   // moved out to the barrier's back, the parts with none outside left out: the junctions closed by the lap's barriers); the trees and the
   // crowds keep off them. In 512 m chunks (a few draws: the asphalt, the gravel)
   const KD_RACE_HW = () => API.T.def.halfWidth || 5.5;
+  // the spans the ribbons are drawn in (#1433: fewer vertices, the same image): the sections next to each other joined into one span while
+  // they have the same points outside the barriers and the same edge lines, and every point of the sections between lies within 1.5 cm of
+  // the line between the span's ends (positions, planar UVs and constant colours, so the span is the same surface); at most 48 sections
+  const KD_TOL2 = 0.015 * 0.015;
+  const kdSig = (S) => S.row.map(p => p.ok ? 1 : 0).join('') + (S.ln ? S.ln.map(l => l ? 1 : 0).join('') : '');
+  const kdPts = (S) => { const r = S.row.map(p => [p.x, p.y, p.z]); if (S.ln) for (const l of S.ln) if (l) r.push(l[0], l[1]); return r; };
+  const kdOff2 = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const t = dd > 0 ? Math.max(0, Math.min(1, (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / dd)) : 0; return (w[0] - t * d[0]) ** 2 + (w[1] - t * d[1]) ** 2 + (w[2] - t * d[2]) ** 2; };
+  function kdSpans(secs) {
+    const out = [];
+    for (let s = 0; s + 1 < secs.length; s++) {
+      if (!secs[s] || !secs[s + 1]) continue;
+      const sg = kdSig(secs[s]), PS = kdPts(secs[s]); let e = s + 1;
+      if (kdSig(secs[e]) === sg) while (e + 1 < secs.length && e + 1 - s <= 48 && secs[e + 1] && kdSig(secs[e + 1]) === sg) {
+        const PE = kdPts(secs[e + 1]); let fit = true;
+        for (let m = s + 1; m <= e && fit; m++) { const PM = kdPts(secs[m]); for (let q = 0; q < PM.length; q++) if (kdOff2(PM[q], PS[q], PE[q]) > KD_TOL2) { fit = false; break; } }
+        if (!fit) break; e++;
+      }
+      out.push([s, e]); s = e - 1;
+    }
+    return out;
+  }
   API.kdRaceHW = KD_RACE_HW;
   function kdRace({ root, tex, exclPush, CR }, st) {
     const R0 = (API.T.def.sk || {}).race || []; if (!R0.length) return;
@@ -168,8 +190,8 @@
         if (t >= Lr) break;
         t = Math.min(Lr, t + (rd < 40 ? 1.5 : 3));
       }
-      for (let j = 0; j + 1 < secs.length; j++) {
-        const A = secs[j], B = secs[j + 1]; if (!A || !B) continue;
+      for (const [ja, jb] of kdSpans(secs)) {
+        const A = secs[ja], B = secs[jb];
         for (let a = 0; a + 1 < NA; a++) {
           const p = [A.row[a], B.row[a], B.row[a + 1], A.row[a + 1]]; if (!p.every(q => q.ok)) continue;
           const v = p.map(q => [q.x, q.y, q.z]); C.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [col, col, col, col], v.map(q => uv(q, UVK)));

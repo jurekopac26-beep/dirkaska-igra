@@ -92,6 +92,23 @@
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingSphere(); return g;
   }
+  function saMergeRoad(root, mats, K) {   // the root's static vertex-coloured meshes of these materials (non-indexed, as GB makes them) joined in the order they were
+    // added, K at a time: neighbouring stretches of road in one draw call; the same triangles, materials and shadow flags, so the same picture
+    const by = new Map();
+    for (const m of root.children) {
+      if (!m.isMesh || m.isInstancedMesh || mats.indexOf(m.material) < 0 || m.matrixAutoUpdate || m.geometry.index || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) continue;
+      const key = mats.indexOf(m.material) + (m.castShadow ? 'c' : '') + (m.receiveShadow ? 'r' : ''); if (!by.has(key)) by.set(key, []); by.get(key).push(m);
+    }
+    for (const list of by.values()) for (let a = 0; a + 1 < list.length; a += K) {
+      const part = list.slice(a, a + K), g0 = part[0].geometry, names = Object.keys(g0.attributes);
+      if (part.some(m => Object.keys(m.geometry.attributes).join() !== names.join())) continue;
+      const g = new THREE.BufferGeometry();
+      for (const nm of names) { const sz = g0.attributes[nm].itemSize, arr = new Float32Array(part.reduce((s, m) => s + m.geometry.attributes[nm].array.length, 0)); let o = 0;
+        for (const m of part) { arr.set(m.geometry.attributes[nm].array, o); o += m.geometry.attributes[nm].array.length; } g.setAttribute(nm, new THREE.BufferAttribute(arr, sz)); }
+      g.computeBoundingSphere(); part[0].geometry.dispose(); part[0].geometry = g;
+      for (let q = 1; q < part.length; q++) { part[q].geometry.dispose(); root.remove(part[q]); }
+    }
+  }
   function saFarCol(A, sl, q) {   // the land beyond the corridor (irFar; the sea it paints itself): green slopes, the dark basalt and the red-brown tuff of the
     // ridges' steep faces, the pine woods up high, the drier brown coast
     const rk = Math.min(1, sstep(0.5, 0.95, sl) * 0.85), pine = sstep(900, 1200, A) * 0.6, dry = sstep(140, 30, A) * 0.5;
@@ -580,6 +597,7 @@
       for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[2].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 7, [1, 1, 0.95]); nTrees++; }   // (the map's lone tree: an old acacia)
     }
     tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 ? k !== 5 : k < 3));   // (NIZKA: only the trees cast shadows)
+    saMergeRoad(root, [aMat, gMat, lMat], 3);   // (fewer draw calls: the road's 60-segment chunks joined by threes, the same geometry: docs/optimizacija-santoantao.md)
 
     /* ---- the stones and the rock: basalt stones strewn on the grass by the road, blocks at the foot of the cuts, crags of the dark basalt where the
        slope rises steep beside the road, along the map's cliffs and on its bare rock (def.cliffs, def.rocks) ---- */

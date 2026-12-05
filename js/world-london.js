@@ -537,8 +537,15 @@
       const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
       const colF = (h, x, z) => { const k = 0.88 + crH(Math.floor(x / 400), Math.floor(z / 400), 3) * 0.16, t = clamp(h / 40, 0, 1); return [lerp(0.5, 0.62, t) * k, lerp(0.5, 0.6, t) * k, lerp(0.46, 0.57, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
+      // (only the cells the camera can reach: Render's far plane on a farClip world is at most 700 m, the camera within ~300 m of the road even
+      // before the start; the cells farther out were always past it, ~80k vertices a frame for nothing)
+      const REACH = 1000 + F.cell * 0.71, tk = [], stp = Math.max(1, Math.round(20 / ds));
+      let tx0 = 1e9, tx1 = -1e9, tz0 = 1e9, tz1 = -1e9;
+      for (let i = 0; i < N; i += stp) { tk.push(T.px[i], T.pz[i]); tx0 = Math.min(tx0, T.px[i]); tx1 = Math.max(tx1, T.px[i]); tz0 = Math.min(tz0, T.pz[i]); tz1 = Math.max(tz1, T.pz[i]); }
+      const seen = (x, z) => { if (x < tx0 - REACH || x > tx1 + REACH || z < tz0 - REACH || z > tz1 + REACH) return false;
+        for (let k = 0; k < tk.length; k += 2) if ((tk[k] - x) ** 2 + (tk[k + 1] - z) ** 2 < REACH * REACH) return true; return false; };
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
+        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z) || !seen(x, z)) continue;
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell, hv = H(a, b); return [xx, hv <= F.lo + 1.01 ? RIVER - 3 : hv - (inner(xx, zz) ? 14 : 0.3), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < RIVER - 0.5) continue;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);

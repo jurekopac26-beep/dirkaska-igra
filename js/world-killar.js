@@ -13,7 +13,7 @@
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, brookMat, caCar, caCondors, caNear, clamp, cone, crowdCtx, crowdFinish, crowdPut,
     crowdRun, cyl, gable, ico, lerp, ouCutMat, ouRod, pkGroundMat, propFloorTable, puff, rng, roadsideProps, rock, rpHash, sstep, starCone,
     stubExcl, stubGeo, stubProps, stubVerge, tuftGeo, tuftWindMat, valueNoise2, vary, vrDem, vrDist, vrFar, vrGritTex, vrLC, vrLCf, vrNear,
-    vrPrep, vrStubH, vrWater, parkOn
+    vrPrep, vrStubH, vrWater, parkOn, ownRnd
   } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
@@ -209,19 +209,19 @@
       txt(n, x0 + 256, y0 + 66, 54, dark ? '#16181c' : '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (unA2Tex = t);
   }
-  function unTreeGeo(kind) {   // unit trees (height 1; the instances scale and tint them), shaped for the high cameras: 0 Engelmann spruce and subalpine fir (four drooping
+  function unTreeGeo(kind, lo) {   // (lo: the lighter shape of the far chunks, farLo: fewer tiers and tips, the same outline) unit trees (height 1; the instances scale and tint them), shaped for the high cameras: 0 Engelmann spruce and subalpine fir (four drooping
     // tiers, the sunlit tips lighter), 1 the same far from the road (three tiers of four tips: the outline from above is what reads), 2 quaking aspen (a white trunk, a
     // round, lumpy crown of light leaves: green in summer, gold in autumn), 4 the spruce under snow
     const g = new GB(), R = rng(560 + kind), rs = API.ROCK_SMOOTH, au = UNS !== 'summer', snow = [0.93, 0.95, 0.99];
     API.ROCK_SMOOTH = false;
     if (kind === 0 || kind === 4) {
       const col = [0.075, 0.16, 0.115], tip = [0.19, 0.31, 0.22];
-      [[0.02, 0.31, 0.32, 0.06], [0.23, 0.25, 0.31, 0.05], [0.44, 0.19, 0.28, 0.045], [0.61, 0.13, 0.24, 0.035]].forEach(([y, r, h, dr], k) => {
-        const kk = k % 2 ? 1.1 : 1, c = [col[0] * kk, col[1] * kk, col[2] * kk]; starCone(g, 0, y, 0, r, h, 5, kind === 4 ? snow : c, kind === 4 ? c : tip, k * 0.66, dr); });
-      cone(g, 0, 0.78, 0, 0.055, 0.22, 4, kind === 4 ? snow : col, tip, 0.4);
+      (lo ? [[0.02, 0.31, 0.4, 0.06], [0.32, 0.23, 0.36, 0.05], [0.56, 0.15, 0.3, 0.035]] : [[0.02, 0.31, 0.32, 0.06], [0.23, 0.25, 0.31, 0.05], [0.44, 0.19, 0.28, 0.045], [0.61, 0.13, 0.24, 0.035]]).forEach(([y, r, h, dr], k) => {
+        const kk = k % 2 ? 1.1 : 1, c = [col[0] * kk, col[1] * kk, col[2] * kk]; starCone(g, 0, y, 0, r, h, lo ? 3 : 5, kind === 4 ? snow : c, kind === 4 ? c : tip, k * 0.66, dr); });
+      cone(g, 0, 0.78, 0, 0.055, 0.22, lo ? 3 : 4, kind === 4 ? snow : col, tip, 0.4);
     } else if (kind === 1) {
       const col = [0.08, 0.165, 0.12], tip = [0.18, 0.3, 0.21];
-      [[0.03, 0.31, 0.4, 0.06], [0.33, 0.22, 0.34, 0.045], [0.58, 0.14, 0.27, 0.035]].forEach(([y, r, h, dr], k) => starCone(g, 0, y, 0, r, h, 4, k % 2 ? [col[0] * 1.1, col[1] * 1.1, col[2] * 1.1] : col, tip, k * 0.8, dr));
+      (lo ? [[0.03, 0.31, 0.5, 0.06], [0.4, 0.19, 0.42, 0.04]] : [[0.03, 0.31, 0.4, 0.06], [0.33, 0.22, 0.34, 0.045], [0.58, 0.14, 0.27, 0.035]]).forEach(([y, r, h, dr], k) => starCone(g, 0, y, 0, r, h, lo ? 3 : 4, k % 2 ? [col[0] * 1.1, col[1] * 1.1, col[2] * 1.1] : col, tip, k * 0.8, dr));
       cone(g, 0, 0.8, 0, 0.05, 0.2, 3, col, tip, 0.3);
     } else {
       const leaf = au ? [0.95, 0.72, 0.18] : [0.38, 0.55, 0.2], bark = [0.86, 0.86, 0.8];
@@ -239,15 +239,56 @@
     cyl(g, x, y - 0.3, z, Math.max(0.12, h * 0.016), h + 0.3, 3, bk, null, 0.03);
     for (const [f, r] of [[0.3, 0.5], [0.52, 0.36], [0.72, 0.22]]) starCone(g, x, y + h * f, z, w * r * (red ? 0.7 : 1), h * (red ? 0.24 : 0.1), red ? 5 : 3, br, red ? [br[0] * 1.15, br[1] * 1.08, br[2]] : br, rot + f * 5, h * 0.03);
   }
-  function unFlowerGeo() {   // a clump of wildflowers (the unit about a metre across, height 1; the instance tints the petals): five heads on short stems, each a little
+  function unFlowerGeo(lo) {   // (lo: the far chunks' shape, farLo: no stems, two crossed petals a head)   // a clump of wildflowers (the unit about a metre across, height 1; the instance tints the petals): five heads on short stems, each a little
     // star of petals facing up (both faces), a darker heart
     const g = new GB(), R = rng(571), stem = [0.26, 0.36, 0.16];
     for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R(), d = k ? 0.18 + R() * 0.25 : 0, cx = Math.cos(a) * d, cz = Math.sin(a) * d, h = 0.35 + R() * 0.3, r = 0.07 + R() * 0.04, w = [1, 1, 1], hc = [0.9, 0.85, 0.6];
-      g.triO([cx - 0.012, 0, cz], [cx + 0.012, 0, cz], [cx, h, cz], stem, [cx, h * 0.5, cz + 1]); g.triO([cx - 0.012, 0, cz], [cx, h, cz], [cx + 0.012, 0, cz], stem, [cx, h * 0.5, cz - 1]);
-      for (let q = 0; q < 4; q++) { const b = q / 4 * TAU + a, c = Math.cos(b), s = Math.sin(b), c2 = Math.cos(b + 0.6), s2 = Math.sin(b + 0.6), P0 = [cx, h + 0.02, cz], P1 = [cx + c * r, h, cz + s * r], P2 = [cx + c2 * r * 0.7, h + 0.01, cz + s2 * r * 0.7];
+      if (!lo) { g.triO([cx - 0.012, 0, cz], [cx + 0.012, 0, cz], [cx, h, cz], stem, [cx, h * 0.5, cz + 1]); g.triO([cx - 0.012, 0, cz], [cx, h, cz], [cx + 0.012, 0, cz], stem, [cx, h * 0.5, cz - 1]); }
+      for (let q = 0, nq = lo ? 2 : 4; q < nq; q++) { const b = q / nq * TAU + a, c = Math.cos(b), s = Math.sin(b), c2 = Math.cos(b + 0.6), s2 = Math.sin(b + 0.6), P0 = [cx, h + 0.02, cz], P1 = [cx + c * r, h, cz + s * r], P2 = [cx + c2 * r * 0.7, h + 0.01, cz + s2 * r * 0.7];
         g.triO(P0, P1, P2, w, [cx, h - 1, cz], hc, w); g.triO(P0, P2, P1, w, [cx, h + 1, cz], hc, w); } }
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }  function unTuftLo() {   // the far chunks' tuft (farLo; as World's tuftGeo, lit like the ground): a low mound of four faces, four of its eight blades
+    const P = [], C = [], D = [0.64, 0.66, 0.6], M = [0.8, 0.82, 0.76], TIP = [1.16, 1.12, 0.9];
+    for (let k = 0; k < 4; k++) { const a0 = k / 4 * TAU, a1 = (k + 1) / 4 * TAU; P.push(0, 0.3, 0, Math.cos(a0) * 0.36, 0.02, Math.sin(a0) * 0.36, Math.cos(a1) * 0.36, 0.02, Math.sin(a1) * 0.36); C.push(...M, ...D, ...D); }
+    for (let k = 0; k < 8; k += 2) { const a = k / 8 * TAU, lean = 0.36 + 0.07 * (k % 3), h = 0.72 + 0.14 * ((k * 5) % 3), w = 0.11, bx = Math.cos(a) * 0.12, bz = Math.sin(a) * 0.12, px = -Math.sin(a) * w, pz = Math.cos(a) * w;
+      P.push(bx - px, 0.05, bz - pz, bx + px, 0.05, bz + pz, Math.cos(a) * (0.12 + lean), h, Math.sin(a) * (0.12 + lean)); C.push(...D, ...D, ...TIP); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((v, k) => (k % 3 === 1 ? 1 : 0)), 3)); return g;
   }
+  function unTileLoIdx(m) {   // a full tile's far index (farLo) on its own vertices: 10 m cells of two faces inside, its rim at 5 m (fans from the cells' centres), so no cracks against a neighbour drawn whole
+    const n = m + 1, v = (a, b) => b * n + a, I = [];
+    for (let b = 0; b < m; b += 2) for (let a = 0; a < m; a += 2) {
+      if (a && b && a + 2 < m && b + 2 < m) { const p = v(a, b), q = v(a + 2, b), c = v(a, b + 2), d = v(a + 2, b + 2); I.push(p, c, q, q, c, d); continue; }
+      const R = [v(a, b)]; if (!b) R.push(v(a + 1, b)); R.push(v(a + 2, b)); if (a + 2 === m) R.push(v(a + 2, b + 1)); R.push(v(a + 2, b + 2)); if (b + 2 === m) R.push(v(a + 1, b + 2)); R.push(v(a, b + 2)); if (!a) R.push(v(a, b + 1));
+      const e = v(a + 1, b + 1); for (let k = 0; k < R.length; k++) I.push(e, R[(k + 1) % R.length], R[k]);
+    }
+    return new THREE.BufferAttribute(new Uint16Array(I), 1);
+  }
+  // NIZKA (LOD.tier 0): a chunk of plants none of which is within far metres of the camera drawn with its lighter shape, a terrain tile as far with its far index (as
+  // Kanaba's farLod; dyn.afterCam swaps the geometry every frame: no draws more); L: the list, lg: the lighter geometry, xz: the plants' places (null: a tile, box: its x0, z0, x1, z1)
+  function farLo(L, m, lg, far, box) {
+    const g = m.geometry, lo = ownRnd(() => new THREE.BufferGeometry());   // (World's own numbers: the seeded race's draws as ever)
+    for (const k in lg.attributes) lo.setAttribute(k, lg.attributes[k]); lo.setIndex(lg.index); lo.boundingSphere = g.boundingSphere;
+    let xz = null;
+    if (!box) { const a = m.instanceMatrix.array; xz = new Float32Array(m.count * 2); for (let k = 0; k < m.count; k++) { xz[k * 2] = m.position.x + a[k * 16 + 12]; xz[k * 2 + 1] = m.position.z + a[k * 16 + 14]; } }
+    L.push({ m, full: g, lo, xz, box, d2: far * far, r: g.boundingSphere.radius });
+  }
+  function farLoAll(L, root, ic, lg, far) {   // every chunk of an IChunks drawn (not its shadow copies: their own material)
+    if (!L.hold) { L.hold = new THREE.Group(); L.hold.visible = false; root.add(L.hold); }   // (a hidden mesh of each lighter shape: the seasons (render.js seasonWorld) paint it as the full one, no draws)
+    L.hold.add(ownRnd(() => new THREE.Mesh(lg, ic.mat)));
+    const pa = ic.base.attributes.position; for (const m of root.children) if (m.isInstancedMesh && m.geometry.attributes.position === pa && m.material === ic.mat) { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); farLo(L, m, lg, far); }
+  }
+  function farLoRun(L, cam) {
+    const cx = cam.position.x, cz = cam.position.z;
+    for (const c of L) {
+      let near;
+      if (c.box) { const b = c.box, dx = Math.max(b[0] - cx, 0, cx - b[2]), dz = Math.max(b[1] - cz, 0, cz - b[3]); near = dx * dx + dz * dz < c.d2; }
+      else { const dx = c.m.position.x - cx, dz = c.m.position.z - cz, d = Math.sqrt(dx * dx + dz * dz) - c.r; near = d < 0 || d * d < c.d2;   // (the whole chunk far: lo at once)
+        if (near) { near = false; const P = c.xz; for (let k = 0; k < P.length && !near; k += 2) { const ex = P[k] - cx, ez = P[k + 1] - cz; near = ex * ex + ez * ez < c.d2; } } }
+      const g = near ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g;
+    }
+  }
+
   // the animals of the gorge, life size and a little more (they read from the high cameras), merged into the scenery: 0 a bighorn sheep (brown, the white rump,
   // a ram's heavy curls), 1 a mountain goat (white, short black horns), 2 a mule deer (grey-brown, the white rump, big ears), 3 an elk (tan, the dark neck and
   // head, the pale rump, a bull's antlers). +x forward; graze: the head down in the grass
@@ -384,12 +425,14 @@
 
     /* ---- terrain tiles, the reservoir below the start ---- */
     let nFar = 0;
-    const tMat = pkGroundMat();
+    const tMat = pkGroundMat(), FL = LOD.tier === 0 ? [] : null, FAR = { tile: 115, tree: 90, plant: 60 };   // (farLo's list: NIZKA only)
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         const on = unTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const m = new THREE.Mesh(unTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+        if (FL && on === 1) { const L = VRC * VRT, x0 = G.x0 + ti * L, z0 = G.z0 + tj * L; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+          farLo(FL, m, { attributes: m.geometry.attributes, index: FL.tIdx || (FL.tIdx = unTileLoIdx(VRT)) }, FAR.tile, [x0, z0, x0 + L, z0 + L]); }
       }
       const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x24343c });
       for (const L of P.lakes) {
@@ -486,8 +529,25 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker })); addM(gw, lMat);
     }
 
-    /* ---- scenery (vertex coloured, 110 m chunks) ---- */
-    const scen = new Chunks(110), det = scen, ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (det: the flat details on the ground, in the scenery's chunks: no draws of their own; ban: the race's boards, ban2: the signs)
+    /* ---- NIZKA's draws and vertices: the scenery and the plants planted in small cells, then each block of 2 x 2 cells that holds fewer than T
+       vertices in all drawn as one (and so on up, lv times): the dense cells by the road culled finely, the sparse ones away from it in few draws ---- */
+    function cellMerge(map, w, cat, T, lv) {
+      let E = [...map].map(([k, v]) => { const [i, j] = k.split(',').map(Number); return { i, j, P: [v], w: w(v), ok: true }; });
+      for (let l = 0; l < lv; l++) {
+        const G = new Map(), N = [];
+        for (const e of E) { if (!e.ok) { N.push(e); continue; } const k = Math.floor(e.i / 2) + ',' + Math.floor(e.j / 2); let g = G.get(k); if (!g) G.set(k, g = []); g.push(e); }
+        for (const g of G.values()) { const s = g.reduce((a, e) => a + e.w, 0);
+          if (s < T) N.push({ i: Math.floor(g[0].i / 2), j: Math.floor(g[0].j / 2), P: g.flatMap(e => e.P), w: s, ok: true }); else for (const e of g) { e.ok = false; N.push(e); } }
+        E = N;
+      }
+      map.clear(); E.forEach((e, n) => map.set('m' + n, e.P.length > 1 ? cat(e.P) : e.P[0]));   // (keys of their own: never a cell's, IChunks.gone)
+    }
+    const MT = { scen: 6000, tree: 12000, tuft: 12000 };   // (the scenery merged less: no lighter shape of its own far away, as farLo the plants')
+    const gbCat = (L) => { const g = new GB(!!L[0].U, L[0].A); for (const k of ['P', 'N', 'C', 'U']) if (g[k]) g[k] = [].concat(...L.map(b => b[k])); return g; };
+    const icMerge = (ic, T) => { const b = ic.base, n = b.index ? b.index.count : b.attributes.position.count; cellMerge(ic.map, (L) => L.length / 9 * n, (P) => [].concat(...P), T, 2); };
+
+    /* ---- scenery (vertex coloured, 55 m cells, merged as above) ---- */
+    const scen = new Chunks(55), det = scen, ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (det: the flat details on the ground, in the scenery's chunks: no draws of their own; ban: the race's boards, ban2: the signs)
     const fans = [[0.7, 0.13, 0.17], [0.95, 0.95, 0.95], [0.16, 0.2, 0.42], [0.36, 0.5, 0.3], [0.95, 0.95, 0.95], [0.9, 0.62, 0.16], [0.24, 0.26, 0.3], [0.5, 0.3, 0.2], [0.2, 0.42, 0.62], [0.95, 0.5, 0.12]];
     const CR = crowdCtx({ gH: unGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: (x, z) => vrWater(x, z).e > -4, shirts: fans }), crSoft = new Set();
     const bannerQ = (cx, cy, cz, tx, tz, W, H, v0, v1, u0, u1, gb, tilt) => {   // double-sided board (bottom centre cx, cy, cz) readable from +t and -t; atlas cell u0..u1 x v0..v1; tilt leans its top towards +t
@@ -967,7 +1027,7 @@
        green in summer, gold and orange in autumn), willow scrub; lone conifers on the ledges of the cliffs; none on the sheerest faces, the road or
        the water; under the snow the spruces white ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 4].map(k => new IChunks(unTreeGeo(k), tMatT, k === 1 ? 128 : 96));   // (0 / 1 spruce near / far from the road, 2 aspen, 3 spruce under snow; the far spruce in bigger chunks: fewer draws)
+    const tk = [0, 1, 2, 4].map(k => new IChunks(unTreeGeo(k), tMatT, k === 1 ? 64 : 48));   // (0 / 1 spruce near / far from the road, 2 aspen, 3 spruce under snow; the far spruce in bigger chunks: fewer draws)
     let nTrees = 0, nSnag = 0, nShrub = 0, nLog = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(70000 * dens), RT = rng(5561), SP = 5.2 / Math.sqrt(dens), au = UNS !== 'summer', NEAR = 46;
@@ -1015,7 +1075,8 @@
         }
       }
     }
-    for (const t of tk) t.addTo(root, true);
+    for (const t of tk) { icMerge(t, MT.tree); t.addTo(root, true); }
+    if (FL) [0, 1, -1, 4].forEach((k, n) => { if (k >= 0) farLoAll(FL, root, tk[n], ownRnd(() => new IChunks(unTreeGeo(k, true), tMatT).base), FAR.tree); });   // (welded as the full ones: IChunks; the aspens as they are)
 
     /* ---- the ground cover (instanced per 64 m chunk, no shadow pass): tufts of grass bending in the wind on the meadows, along the verges and in the
        clearings, green in summer and straw in autumn; in summer the wildflowers of the high meadows in patches (purple lupine, red paintbrush, yellow
@@ -1024,7 +1085,7 @@
     {
       const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
       { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-      const tu = new IChunks(tuftGeo(false), wMat, 128), fl = UNS === 'summer' ? new IChunks(unFlowerGeo(), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 128) : null;
+      const tu = new IChunks(tuftGeo(false), wMat, 64), fl = UNS === 'summer' ? new IChunks(unFlowerGeo(), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 64) : null;
       const G = P.G, Lt = VRC * VRT, RG = rng(5601), SPg = 2.5 / Math.sqrt(dens), au = UNS !== 'summer', maxT = Math.round(30000 * dens);
       const flC = [[0.55, 0.36, 0.86], [0.5, 0.32, 0.8], [0.9, 0.22, 0.16], [0.98, 0.82, 0.22], [0.97, 0.96, 0.92]];
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1045,7 +1106,8 @@
           if (++nTufts >= maxT) break grid;
         }
       }
-      tu.addTo(root, false); if (fl) fl.addTo(root, false);
+      icMerge(tu, MT.tuft); tu.addTo(root, false); if (fl) { icMerge(fl, MT.tuft); fl.addTo(root, false); }
+      if (FL) { farLoAll(FL, root, tu, ownRnd(unTuftLo), FAR.plant); if (fl) farLoAll(FL, root, fl, ownRnd(() => unFlowerGeo(true)), FAR.plant); }
       for (const m of root.children) if (m.isInstancedMesh && m.instanceColor && m.material === wMat) m.instanceColor.ground = true;   // (the seasons' code: the tufts are grass)
     }
 
@@ -1128,7 +1190,7 @@
 
     /* ---- finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true);
+    cellMerge(scen.map, (g) => g.P.length / 3, gbCat, MT.scen, 2); scen.addTo(sceneryGroup, matV, true, true);
     {   // ravens soaring over the gorge (one instanced mesh; Los Caracoles' condors' flight: caCondors poses them, here through stand-ins that write the instances)
       const im = new THREE.InstancedMesh(unRavenGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 4), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(1.15, 1.15, 1.15), i0 = T.idx(sStart);
       im.castShadow = true; im.frustumCulled = false; im.matrixAutoUpdate = false; root.add(im);
@@ -1215,6 +1277,7 @@
     let dropM = 0; if (T.dropAt) for (let i = 0; i < N; i++) dropM += (T.dropAt[0][i] | T.dropAt[1][i]) * T.ds;
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
     out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
+    if (FL && FL.length) { const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); farLoRun(FL, cam); }; }
     return out;
   }
 

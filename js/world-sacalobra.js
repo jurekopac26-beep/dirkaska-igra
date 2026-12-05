@@ -309,4 +309,152 @@
     for (const k of ['faceM', 'terraceM', 'wallM']) st[k] = Math.round(st[k]);
     out.sacalobra = st;   // (what was built: Render.world.sacalobra in the page, for tools/shot.mjs and a check by hand)
   };
+  /* ---- lighter to draw on a phone (docs/optimizacija-sacalobra.md; O-3-14, O-3-16): the same picture in fewer draw calls and vertices.
+     (1) the static meshes of one material laid out again in 200 m cells (the road's 120 m chunks merged, the stone wall's one mesh along the
+     whole road cut, so what lies behind the camera is left out); the terrain's 100 m tiles stay as they are (merged they drew more than they
+     saved). (2) The instanced rocks and plants of a chunk whose nearest one is more than LOD_FAR from the camera drawn from a coarser copy of
+     their shape (its vertices merged on the finest of LOD_GRIDS that saves 40 %, flat faces kept flat, each face its own colours), past
+     LOD_FAR2 from the coarsest. Nothing moves: the same triangles where they were; nothing a car can touch ---- */
+  const uu = { s: 104729 };   // (three.js names what it makes with Math.random, which the tests seed: all made here under numbers of its own)
+  function own(fn) { const r = Math.random; Math.random = () => { uu.s = (uu.s * 48271) % 2147483647; return uu.s / 2147483647; }; try { return fn(); } finally { Math.random = r; } }
+  const CELL = 200, LOD_FAR = 45, LOD_FAR2 = 100, LOD_GRIDS = [[4, 5, 4], [3, 4, 3], [3, 3, 3], [2, 3, 2]], ID4 = new THREE.Matrix4();
+  const sig = (g) => Object.keys(g.attributes).sort().map(a => { const A = g.attributes[a]; return a + A.itemSize + A.array.constructor.name + (A.normalized ? 'n' : ''); }).join(',') + (g.index ? '|i' : '');
+  function plainMesh(m, skip) {
+    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.visible || m.name || Array.isArray(m.material) || skip.has(m.material)) return false;
+    const g = m.geometry, mt = m.material;
+    if (mt.transparent || mt.isShaderMaterial || Object.keys(m.userData).some(k => k !== 'src') || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || m.renderOrder || !m.frustumCulled) return false;
+    if (!g || !g.attributes.position || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || g.drawRange.count !== Infinity) return false;
+    for (const a in g.attributes) if (g.attributes[a].isInterleavedBufferAttribute) return false;
+    return m.matrix.equals(ID4) && m.position.lengthSq() === 0 && m.quaternion.w === 1 && m.scale.x === 1 && m.scale.y === 1 && m.scale.z === 1;   // (in their parent's space as they are: no transform)
+  }
+  // one group's meshes (same material and attributes) again as one mesh per CELL x CELL cell (each triangle to the cell of its middle)
+  function recut(list, parent, cell) {
+    const g0 = list[0].geometry, names = Object.keys(g0.attributes), idx = !!g0.index;
+    let ox = Infinity, oz = Infinity;
+    for (const m of list) { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); ox = Math.min(ox, g.boundingBox.min.x); oz = Math.min(oz, g.boundingBox.min.z); }
+    const cells = new Map();
+    for (const m of list) {
+      const g = m.geometry, P = g.attributes.position.array, I = g.index ? g.index.array : null, n = I ? I.length : P.length / 3, map = new Map();
+      for (let t = 0; t + 2 < n; t += 3) {
+        const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2;
+        const k = Math.floor(((P[a * 3] + P[b * 3] + P[c * 3]) / 3 - ox) / cell) + ',' + Math.floor(((P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3 - oz) / cell);
+        let C = cells.get(k); if (!C) cells.set(k, C = { A: names.map(() => []), I: [], nv: 0 });
+        let R = map.get(C); if (!R) map.set(C, R = new Int32Array(P.length / 3).fill(-1));
+        for (const v of [a, b, c]) {
+          if (!idx || R[v] < 0) { names.forEach((nm, q) => { const A = g.attributes[nm], s = A.itemSize; for (let j = 0; j < s; j++) C.A[q].push(A.array[v * s + j]); }); R[v] = C.nv++; }
+          if (idx) C.I.push(R[v]);
+        }
+      }
+    }
+    const L = list[0];
+    for (const C of cells.values()) {
+      const g = own(() => new THREE.BufferGeometry());
+      names.forEach((nm, q) => { const A = g0.attributes[nm]; g.setAttribute(nm, new THREE.BufferAttribute(new A.array.constructor(C.A[q]), A.itemSize, A.normalized)); });
+      if (idx) g.setIndex(new THREE.BufferAttribute(C.nv > 65535 ? new Uint32Array(C.I) : new Uint16Array(C.I), 1));
+      g.computeBoundingSphere(); g.computeBoundingBox();
+      const m = own(() => new THREE.Mesh(g, L.material)); m.castShadow = L.castShadow; m.receiveShadow = L.receiveShadow; m.matrixAutoUpdate = false; m.updateMatrix();
+      if (L.userData.src) m.userData.src = 'merged<' + L.userData.src;   // (tools/obremenitev.mjs: where it came from)
+      parent.add(m);
+    }
+    for (const m of list) { parent.remove(m); m.geometry.dispose(); }
+    return cells.size;
+  }
+  function merge(parent, skip, st, cell) {
+    const groups = new Map();
+    for (const m of parent.children) if (plainMesh(m, skip)) {
+      const k = m.material.uuid + '|' + (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0) + '|' + sig(m.geometry);
+      let G = groups.get(k); if (!G) groups.set(k, G = []); G.push(m);
+    }
+    for (const G of groups.values()) {
+      if (G.length < 2) { const g = G[0].geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius < cell * 1.5) continue; }   // (one small mesh: as it is)
+      st.meshes += G.length; st.cells += recut(G, parent, cell);
+    }
+  }
+  // a coarser copy of a unit rock or plant (attributes position, normal, colour alone): its vertices merged on a grid over its box; a flat
+  // shape (not indexed) stays flat (each face's normal its own, its colours those of the face it stands for), an indexed one smooth (each
+  // merged vertex its vertices' average): { lo, lo2 } (lo2 the coarsest grid's, where it saves 40 % more), null where no grid saves 40 %
+  const drawn = (g) => g.index ? g.index.count : g.attributes.position.count;
+  function coarse(base) {
+    for (const G of LOD_GRIDS) { const g = coarseOn(base, G); if (g === null) return null; if (g === undefined) continue;
+      const g2 = G === LOD_GRIDS[LOD_GRIDS.length - 1] ? null : coarseOn(base, LOD_GRIDS[LOD_GRIDS.length - 1]);   // (and for the farthest the coarsest, where it saves 40 % more)
+      return { lo: g, lo2: g2 && drawn(g2) <= drawn(g) * 0.6 ? g2 : g }; }
+    return null;
+  }
+  function coarseOn(base, LOD_GRID) {
+    const at = base.attributes, P = at.position, N = at.normal, C = at.color, I = base.index, n = I ? I.count : P.count;
+    if (!N || n < 48 || Object.keys(at).some(a => a !== 'position' && a !== 'normal' && a !== 'color') || (C && C.itemSize !== 3)) return null;
+    if (!base.boundingBox) base.computeBoundingBox();
+    const b = base.boundingBox, [NX, NY, NZ] = LOD_GRID, wx = (b.max.x - b.min.x) / NX || 1, wy = (b.max.y - b.min.y) / NY || 1, wz = (b.max.z - b.min.z) / NZ || 1;
+    const cell = new Map(), acc = [], vid = new Int32Array(P.count);
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = (Math.min(NY - 1, Math.floor((y - b.min.y) / wy)) * NZ + Math.min(NZ - 1, Math.floor((z - b.min.z) / wz))) * NX + Math.min(NX - 1, Math.floor((x - b.min.x) / wx));
+      let v = cell.get(k); if (v === undefined) { v = acc.length / 10; cell.set(k, v); for (let q = 0; q < 10; q++) acc.push(0); }
+      const o = v * 10; acc[o] += x; acc[o + 1] += y; acc[o + 2] += z; acc[o + 3] += N.getX(i); acc[o + 4] += N.getY(i); acc[o + 5] += N.getZ(i);
+      if (C) { acc[o + 6] += C.getX(i); acc[o + 7] += C.getY(i); acc[o + 8] += C.getZ(i); } acc[o + 9]++; vid[i] = v;
+    }
+    const tri = [], seen = new Set();
+    for (let t = 0; t + 2 < n; t += 3) {
+      const i0 = I ? I.getX(t) : t, i1 = I ? I.getX(t + 1) : t + 1, i2 = I ? I.getX(t + 2) : t + 2, a = vid[i0], c = vid[i1], d = vid[i2];
+      if (a === c || c === d || a === d) continue;
+      const key = [a, c, d].sort((p, q) => p - q).join(','); if (seen.has(key)) continue; seen.add(key); tri.push([i0, i1, i2]);
+    }
+    if (tri.length * 3 > n * 0.6) return undefined;
+    const nv = acc.length / 10, cp = (v, q) => acc[v * 10 + q] / acc[v * 10 + 9];
+    const g = own(() => new THREE.BufferGeometry());
+    if (I) {
+      const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = C ? new Float32Array(nv * 3) : null;
+      for (let v = 0; v < nv; v++) { for (let q = 0; q < 3; q++) { pos[v * 3 + q] = cp(v, q); if (col) col[v * 3 + q] = cp(v, 6 + q); }
+        const l = Math.hypot(acc[v * 10 + 3], acc[v * 10 + 4], acc[v * 10 + 5]) || 1; for (let q = 0; q < 3; q++) nor[v * 3 + q] = acc[v * 10 + 3 + q] / l; }
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.setIndex(tri.flatMap(T3 => T3.map(i => vid[i])));
+    } else {
+      const pos = new Float32Array(tri.length * 9), nor = new Float32Array(tri.length * 9), col = C ? new Float32Array(tri.length * 9) : null, e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), fn = new THREE.Vector3(), on = new THREE.Vector3();
+      tri.forEach((T3, t) => {
+        const p = T3.map(i => [cp(vid[i], 0), cp(vid[i], 1), cp(vid[i], 2)]);
+        e1.set(p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]); e2.set(p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]); fn.crossVectors(e1, e2).normalize();
+        on.set(0, 0, 0); for (const i of T3) on.x += N.getX(i), on.y += N.getY(i), on.z += N.getZ(i);
+        if (fn.lengthSq() < 0.5) fn.copy(on).normalize(); else if (fn.dot(on) < 0) fn.negate();   // (facing out as the face it stands for)
+        T3.forEach((i, k) => { const o = t * 9 + k * 3; for (let q = 0; q < 3; q++) pos[o + q] = p[k][q]; nor[o] = fn.x; nor[o + 1] = fn.y; nor[o + 2] = fn.z; if (col) { col[o] = C.getX(i); col[o + 1] = C.getY(i); col[o + 2] = C.getZ(i); } });
+      });
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
+    return g;
+  }
+  function farLod(root, st) {
+    const lo = new Map(), L = [], m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+    root.traverse(m => {
+      if (!m.isInstancedMesh || !m.visible || Array.isArray(m.material) || !m.material.isMeshLambertMaterial || m.material.alphaTest || m.material.transparent) return;
+      const g = m.geometry, key = g.attributes.position;
+      if (!lo.has(key)) lo.set(key, coarse(g));
+      const c = lo.get(key); if (!c) return;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const share = (c) => { const lg = own(() => new THREE.BufferGeometry()); for (const a in c.attributes) lg.setAttribute(a, c.attributes[a]); if (c.index) lg.setIndex(c.index);
+        lg.boundingSphere = g.boundingSphere; if (g.boundingBox) lg.boundingBox = g.boundingBox; return lg; };
+      const lg = share(c.lo), lg2 = c.lo2 === c.lo ? lg : share(c.lo2);
+      let r = 0; for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); r = Math.max(r, Math.hypot(v.x, v.z)); }
+      L.push({ im: m, hi: g, lo: lg, lo2: lg2, x: m.position.x, z: m.position.z, r: r + 3 }); st.lod++;
+    });
+    return L;
+  }
+
+  const base = World.ext.sacalobra;
+  World.ext.sacalobra = function (scene, tex, opts, api) {
+    const out = base(scene, tex, opts, api);
+    if (!out || !out.root) return out;
+    const st = { meshes: 0, cells: 0, lod: 0 }, skip = new Set(out.dyn && out.dyn.tunnel && out.dyn.tunnel.mats || []);
+    merge(out.root, skip, st, CELL);
+    const L = farLod(out.root, st);
+    if (L.length) {
+      const prevExt = out.dyn.ext;
+      out.dyn.ext = (t, car, cam, race) => {
+        if (prevExt) prevExt(t, car, cam, race);
+        // (no car or no camera, World.update(W, 0, null): every chunk as built, as Lusail's luLod; else the world test's fingerprint
+        // depended on where the camera stood at the last frame drawn: verts 1108518 / 1108476 / 1108515 from run to run)
+        const c = car && cam ? cam.position : null;
+        for (const E of L) { const d = c ? Math.hypot(c.x - E.x, c.z - E.z) - E.r : 0, g = d > LOD_FAR2 ? E.lo2 : d > LOD_FAR ? E.lo : E.hi; if (E.im.geometry !== g) E.im.geometry = g; }
+      };
+    }
+    if (out.sacalobra) out.sacalobra.light = st;   // (what was merged: Render.world.sacalobra.light)
+    return out;
+  };
 })();
