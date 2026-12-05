@@ -2,7 +2,7 @@
 // race as the race left it, the career on or not, and stays so until Popravi / the wash / the service:
 //  1. a race on Jezero with the career off (pico, the player's own): its state at the finish kept (tdgp-career skoda.pico, the cond worn),
 //     the career still off
-//  2. the garage (its real profile, the career's, off): the car with its damage, Popravi offered, the dirt plain to see
+//  2. the garage (its real profile, the career's, off): the car with its damage, Popravi offered, the dirt exactly as the race left it
 //  3. Popravi: the damage gone, kept so
 //   node tests/browser/garaza-skoda-brez.test.mjs
 import { serve, launch, openGame, startTrack, driveToResults, checker } from './lib.mjs';
@@ -31,7 +31,7 @@ try {
     return { id: c.M.id, mode: __garage.S.mode, stanje: c.gd && c.gd.stanje, dirt: c.v.dirtU && c.v.dirtU.value, pop: !document.getElementById('g-popravi').hidden, sk: k.skoda && k.skoda.pico, on: k.on }; });
   const g = await st();
   T.check('the garage with the career off: the race\'s damage on the car, Popravi offered', g.id === 'pico' && g.mode === 'game' && g.stanje && g.pop, JSON.stringify({ id: g.id, mode: g.mode, stanje: g.stanje, pop: g.pop }));
-  T.check('the garage: the dirt plain to see (not washed since the race)', g.dirt >= 0.45, String(g.dirt));
+  T.check('the garage: the dirt exactly the race\'s (not washed since the race)', g.sk && g.sk.dirka && g.dirt === Math.max(0, Math.min(1, +g.sk.dirka.k || 0)), JSON.stringify([g.dirt, g.sk && g.sk.dirka && g.sk.dirka.k]));
 
   // 3. Popravi
   await page.click('#g-popravi');
