@@ -1,6 +1,6 @@
 /* =========================================================================
    WORLD — Canaries, Saint Lucia (docs/proge/canaries.md, docs/proge/canaries-raziskava.md): the west coast road north from the village of
-   Canaries past Anse La Verdue over the forested ridge, built by the shared world of the mountain passes (js/world-prelaz.js, buildPrelaz)
+   Canaries over the forested ridge and through the hamlet of Anse La Verdue, built by the shared world of the mountain passes (js/world-prelaz.js, buildPrelaz)
    with a look of its own (PL_LOOK.canaries) and its own trees and houses: the lowland rainforest of the Caribbean's volcanic islands in
    place of the shared builder's broadleaf (tall trees with pale trunks under layered umbrella crowns, a few emergents over the canopy),
    the coconut palms along the shore and on the low slopes above the bay, the banana plots by the houses; the houses of the village
@@ -30,7 +30,7 @@
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
     chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', shoulder: [0.55, 0.47, 0.38],
     fans: [[0.98, 0.84, 0.12], [0.12, 0.3, 0.7], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.55, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.75, 0.85]],
-    cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
+    cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.86, 0.78, 0.52], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
     roofs: [[0.62, 0.22, 0.16], [0.5, 0.52, 0.54], [0.2, 0.38, 0.5], [0.3, 0.46, 0.28]],
     sheep: 0, portal: 0,
     far: { lo: [0.15, 0.3, 0.12], hi: [0.36, 0.42, 0.28], dw: [0.11, 0.24, 0.09], snow: 9000 }
