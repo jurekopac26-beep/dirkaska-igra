@@ -6,8 +6,8 @@
    land a shoulder of crushed stone. What the land is comes from the track's own data, as tools/proga/proga.py wrote it (def.lc: ESA
    WorldCover 2021 with OpenStreetMap's lakes and the slope; classes 0 grass and fields, 1 forest, 2 shrubs, 3 built-up, 4 rock,
    5 water, 6 snow, 7 bare), 16 m cells: nothing is invented where the track has no such data (those tracks are listed in the doc).
-   A choice for the user first: off unless the page's address asks for it (?rob=a the shoulder and the mown strip, ?rob=b also the ditch,
-   ?rob=c also the bushes); frozen tracks (test, pending), closed circuits and the default world stay as they are.
+   On by default as the user chose it (5. 12., option C: the shoulder, the mown strip, the ditch and the bushes); ?rob=0 turns it off,
+   ?rob=a (the shoulder and the mown strip) and ?rob=b (also the ditch) to compare; frozen tracks (test, pending) and closed circuits stay as they are.
    Cost: the strips one mesh (one draw call), the bushes another (one draw call); the vertices counted in o.robInfo. Nothing is driven
    on: the strips lie on the ground (the world's groundH) outside the asphalt, on the verge only (Track.surface 2, 3 or 5: grass, the gravel beside an open road, makadam), inside the barriers.
    ========================================================================= */
@@ -15,7 +15,8 @@
   'use strict';
   if (typeof World === 'undefined') return;
   const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-  const mode = () => { try { const m = /[?&]rob=([abc])\b/.exec(location.search); return m ? m[1] : null; } catch (e) { return null; } };
+  // Matej's choice of 5. 12. (Odločitve, v2-rob-l-z): C, the layers and the bushes, on by default; ?rob=0 off, ?rob=a|b the lighter ones to compare
+  const mode = () => { try { const m = /[?&]rob=([0abc])\b/.exec(location.search); return m ? (m[1] === '0' ? null : m[1]) : 'c'; } catch (e) { return 'c'; } };
   const hh = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
   // def.lc's run-length code (as World's nrPrep reads it)
   function decode(L) {
