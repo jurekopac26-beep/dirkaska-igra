@@ -2143,7 +2143,9 @@
         const aisleRec = new Map();   // (the treads drawn in each aisle where its handrail runs, for the walkers' ways: aisleRec)
         rows.forEach((row, ri) => {
           const { part, vf, vb } = row, Q = part.Q, U = part.U, prev = ri > 0 ? rows[ri - 1] : null, Qb = (u) => { const p = Q(u, vb); return p && [p[0], p[1] + row.dy, p[2]]; };   // (Qb: the back edge, the row's tread)
-          const yPrev = (u, F) => row.flat ? (row.dyP != null ? F[1] + row.dyP : prev && prev.yb < row.yb - 0.05 ? prev.yb : null) : F[1];   // (the tread in front of its riser)
+          const yPrev = (u, F) => { if (!row.flat) return F[1]; if (row.dyP != null) return F[1] + row.dyP; if (!prev) return null;
+            const p = prev.part.Q(u, prev.vb), y = p && H2(p, F) < 1.5 ? p[1] + prev.dy : prev.yb, yo = p && H2(p, F) < 1.5 ? F[1] + row.dy : row.yb;
+            return y < yo - 0.05 ? y : null; };   // (the tread in front of its riser: the row below's at this u, a stand that leans along its length (on a slope) not level)
           // the back edge's length along u (the seats' places), each block's seats (centred, whole ones)
           const D = [0]; for (let j = 1; j < U.length; j++) { const a = Q(U[j - 1], vb), b = Q(U[j], vb); D.push(D[j - 1] + (a && b ? H2(a, b) : (U[j] - U[j - 1]) * len / (uB - uA))); }
           const dAt = (u) => { let j = 0; while (j < U.length - 2 && U[j + 1] < u) j++; return D[j] + (D[j + 1] - D[j]) * (u - U[j]) / ((U[j + 1] - U[j]) || 1); };
