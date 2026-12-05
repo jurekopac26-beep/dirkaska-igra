@@ -7,8 +7,8 @@
 (function () {
   'use strict';
   /* ---- the open choices (the coordination's page of questions): each one line ---- */
-  const PRAGI = null;          // the stages' stars on the map. null: the game's own (career 1.0: 9/21/36/54 of 132); the Atlas plan: [0, 9, 20, 33, 46]
-  const PRVENSTVA = [5, 6, 7]; // the races of a stage's championships (step 3): [5, 6, 7] one more each, or [5] five in each
+  const PRAGI = null;          // Matej 5. 12.: 9/21/36/54 (null = the game's own). the stages' stars on the map. null: the game's own (career 1.0: 9/21/36/54 of 132); the Atlas plan: [0, 9, 20, 33, 46]
+  const PRVENSTVA = [5, 6, 7]; // Matej 5. 12.: 5/6/7. the races of a stage's championships (step 3): [5, 6, 7] one more each, or [5] five in each
 
   const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null, calm = () => !!(calmQ && calmQ.matches);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -34,7 +34,7 @@
     { id: 'club', name: 'CLUB', w: 'st', n: 2, i: 'star', c: '#3d7fd6' }, { id: 'national', name: 'NATIONAL', w: 'st', n: 3, i: 'star', c: '#3d7fd6' },
     { id: 'elite', name: 'ELITE', w: 'st', n: 4, i: 'star', c: '#3d7fd6' }, { id: 'atlascup', name: 'ATLAS CUP', w: 'st', n: 5, i: 'cup', c: '#3d7fd6' },
     { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e' },
-    { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: 'Helicopter or plane' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
+    { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: '★ 0/3' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
     { id: 'trophies', name: 'TROPHIES', i: 'cup', c: '#c9a21e' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
     { id: 'train', name: 'TRAIN', i: 'train', c: '#1f8fb0', sub: 'In development' }, { id: 'guestcars', name: 'GUEST CARS', i: 'car', c: '#4a6a8a' },
     { id: 'garage', name: 'GARAGE', i: 'home', c: '#4a6a8a' }, { id: 'dealer', name: 'DEALER', i: 'tag', c: '#3a6fb0' },

@@ -44,7 +44,7 @@
   ];
   // the roads' joins with the highway (the open question of the six roads, #1554): one line. 'T': straight on, no ramps (answer 1 B);
   // 'krog': a small roundabout on the highway at each join
-  const KRIZISCE = 'T';
+  const KRIZISCE = 'krog';   // Matej 5. 12.: krožišče
   const CIRCUIT = { x: 48, z: 12, rx: 18, rz: 7 };
   const RAIL = [[-130, 15], [-60, 14], [-16, 18], [30, 18], [60, 32], [130, 34]];
 
