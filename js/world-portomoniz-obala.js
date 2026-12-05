@@ -235,13 +235,13 @@
     const mine = lay(o); if (o.out.portomoniz) o.out.portomoniz.coast = mine; else o.out.portomonizCoast = mine; return r; };
 
   const BASALT = [0.31, 0.29, 0.28], WET = [0.21, 0.205, 0.2], TUFF = [0.52, 0.3, 0.22], LEDGE = [0.33, 0.4, 0.22], LAVAC = [0.27, 0.255, 0.245];
-  const CONC = [0.7, 0.69, 0.66], WALLC = [0.87, 0.86, 0.82], POOLW = [0.17, 0.46, 0.5], PEBBLE = [0.56, 0.54, 0.5];
+  const CONC = [0.7, 0.69, 0.66], WALLC = [0.87, 0.86, 0.82], POOLW = [0.17, 0.46, 0.5], PEBBLE = [0.56, 0.54, 0.5], RUST = [0.33, 0.26, 0.22];
   const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const smooth = (x, z) => 0.5 + 0.5 * Math.sin(x * 0.013 + z * 0.009 + 1.7) * Math.cos(z * 0.017 - x * 0.006);
   const hsh = (x, z) => rpHash(Math.round(x * 4) | 0, Math.round(z * 4) | 0);
 
   function lay({ root, matV, out }) {
-    const ch = new Chunks(4000), g = ch.get(0, 0), R = rng(5713), st = { cliff: 0, shore: 0, boulders: 0, poolRocks: 0, paths: 0, walls: 0, lava: 0, shingle: 0 };
+    const ch = new Chunks(4000), g = ch.get(0, 0), R = rng(5713), st = { cliff: 0, shore: 0, boulders: 0, poolRocks: 0, paths: 0, walls: 0, lava: 0, shingle: 0, foam: 0, poolRim: 0, lavaBlocks: 0 };
     const B = out.ground ? new THREE.Box3().setFromObject(out.ground) : null;   // (only over the world's ground: past its edge the sea alone)
     const nearRoad = (x, z) => API.vrDist(x, z) < 30 || (B && (x < B.min.x + 12 || x > B.max.x - 12 || z < B.min.z + 12 || z > B.max.z - 12));
 
@@ -262,6 +262,25 @@
         return [x - p.nx * 0.8, y, z - p.nz * 0.8]; });
       p.rise = p.v[ROWS.length - 1][1] - SEA;
     }
+    // the foam: a flat fan on the water, white in the middle and the sea's green-blue at its ragged rim (round a boulder, off the pools)
+    // (the rim in the deep water's own blue, so the foam fades into the sea and shows no edge)
+    const FOAM = [0.9, 0.93, 0.93], FOAM2 = [0.17, 0.35, 0.47], yF = SEA + 0.1;
+    const blob = (x, z, r) => { const n = 7, c = [x, yF + 0.02, z], q = [];
+      for (let k = 0; k < n; k++) { const t = (k + R() * 0.7) / n * Math.PI * 2, rr = r * (0.6 + 0.6 * R()); q.push([x + Math.cos(t) * rr, yF, z + Math.sin(t) * rr]); }
+      for (let k = 0; k < n; k++) g.triUp(c, q[k], q[(k + 1) % n], [FOAM, FOAM2, FOAM2]); st.foam++; };
+    // a ring walked in pieces of at most `step` m, with its outward normal (the side the ring's own test says is outside)
+    const walk = (P, step, f) => { const a = P.a, m = a.length; let sg = 0;
+      for (let i = 0, j = m - 2; i < m && !sg; j = i, i += 2) { const ex = a[i] - a[j], ez = a[i + 1] - a[j + 1], L = Math.hypot(ex, ez); if (L < 0.5) continue;
+        sg = pip(a, (a[i] + a[j]) / 2 + ez / L * 0.25, (a[i + 1] + a[j + 1]) / 2 - ex / L * 0.25) ? -1 : 1; }
+      for (let i = 0, j = m - 2; i < m; j = i, i += 2) { const ax = a[j], az = a[j + 1], ex = a[i] - ax, ez = a[i + 1] - az, L = Math.hypot(ex, ez); if (L < 0.05) continue;
+        const n = Math.max(1, Math.round(L / step)), nx = sg * ez / L, nz = -sg * ex / L;
+        for (let k = 0; k < n; k++) f(ax + ex * k / n, az + ez * k / n, ax + ex * (k + 1) / n, az + ez * (k + 1) / n, nx, nz); } };
+    // a band of surf along a piece of a ring, from just inside it (under the rock) out over the water; only where the water is there
+    // (the width a function of the point, so two neighbouring pieces meet at the same width)
+    const surf = (ax, az, bx, bz, nx, nz, d0, w0, w1) => { const wa = w0 + w1 * hsh(ax * 0.37 + 2.2, az * 0.37 - 0.4), wb = w0 + w1 * hsh(bx * 0.37 + 2.2, bz * 0.37 - 0.4);
+      if (!(caGround(ax + nx * (d0 + wa), az + nz * (d0 + wa)) < SEA - 0.1)) return;
+      const F = (x, z, d) => [x + nx * d, yF, z + nz * d];
+      g.quadUp(F(ax, az, d0), F(bx, bz, d0), F(bx, bz, d0 + wb), F(ax, az, d0 + wa), [FOAM, FOAM, FOAM2, FOAM2]); st.foam++; };
     const rockCol = (v, r, p) => { const t = v[1] - SEA; if (t < 1.3) return mul(WET, 0.9 + 0.2 * hsh(v[0], v[2]));
       const k = 0.86 + 0.28 * hsh(v[0] + 0.5, v[2]);
       if (r > 1) { const run = ROWS[r] - ROWS[r - 1], dy = v[1] - p.v[r - 1][1]; if (t > 6 && dy / run < 0.75) return mul(LEDGE, k); }
@@ -277,8 +296,13 @@
       }
       if (cliff) st.cliff++; else st.shore++;
       // the boulders at the foot of the cliffs, the rocks along the low shore
-      if (R() < (cliff ? 0.38 : 0.3)) { const d = -3.5 + R() * 4, rr = cliff ? 0.9 + R() * 1.5 : 0.5 + R() * 1.0;
-        ico(g, a.x + a.nx * d, SEA - 0.2 * rr, a.z + a.nz * d, rr, cliff ? 0.75 : 0.55, mul(BASALT, 0.8 + 0.25 * R()), R, 0.35); st.boulders++; }
+      if (R() < (cliff ? 0.38 : 0.3)) { const d = -3.5 + R() * 4, rr = cliff ? 0.9 + R() * 1.5 : 0.5 + R() * 1.0, bx = a.x + a.nx * d, bz = a.z + a.nz * d;
+        ico(g, bx, SEA - 0.2 * rr, bz, rr, cliff ? 0.75 : 0.55, mul(BASALT, 0.8 + 0.25 * R()), R, 0.35); st.boulders++;
+        if (d < -1.2) blob(bx, bz, rr * (cliff ? 1.9 : 1.5)); }   // (the swell breaking round the boulder in the water)
+      // the surf at the rock's foot: a broken white band on the water, from inside the rock out over the sea, white at the rock and the sea's
+      // own green-blue at its outer edge; wider at the cliffs, where the Atlantic's swell breaks
+      if (hsh(a.x + 3.1, a.z - 1.7) > 0.2) { const wd = (p) => 0.3 + (cliff ? 2.2 : 1.1) * (0.6 + 0.9 * hsh(p.x - 2.3, p.z + 4.1)), F = (p, d) => [p.x + p.nx * d, yF, p.z + p.nz * d];
+        g.quadUp(F(a, -0.3), F(b, -0.3), F(b, -wd(b)), F(a, -wd(a)), [FOAM, FOAM, FOAM2, FOAM2]); st.foam++; }
     }
 
     // the natural pools: the basins' water, the black lava between them, the footways and the walls
@@ -293,6 +317,13 @@
       for (const w of PATHS) { strip(w, 2.0, SEA - 0.9, SEA + 1.45, mul(CONC, 0.9), CONC); st.paths++; }
       for (const w of WALLS) { strip(w, 0.6, SEA - 0.9, SEA + 1.9, mul(WALLC, 0.93), WALLC); st.walls++; }
       const b = PL.b;
+      // the basins' rim: wet black stone from under the water up onto the lava round them; off the seaward side the swell's foam (the sea
+      // comes over the outer rocks into the pools)
+      walk(PL, 6, (ax, az, bx, bz, nx, nz) => { if (nearRoad(ax, az)) return;
+        const up = (x, z) => Math.max(caGround(x, z), SEA + 0.3) + 0.05, ox = nx * 1.2, oz = nz * 1.2;
+        g.quadUp([ax - nx * 0.2, yW - 0.1, az - nz * 0.2], [bx - nx * 0.2, yW - 0.1, bz - nz * 0.2], [bx + ox, up(bx + ox, bz + oz), bz + oz], [ax + ox, up(ax + ox, az + oz), az + oz],
+          [WET, WET, mul(WET, 1.15), mul(WET, 1.15)]); st.poolRim++;
+        if (sdAt(ax + nx * 3, az + nz * 3) < 0) surf(ax, az, bx, bz, nx, nz, 0.8, 1.5, 2.5); });
       for (let z = b[2] + 2; z < b[3]; z += 5.5) for (let x = b[0] + 2; x < b[1]; x += 5.5) {
         const px = x + (R() - 0.5) * 3, pz = z + (R() - 0.5) * 3; if (!inP(PL, px, pz) || R() > 0.3 || segD(px, pz) < 3.2) continue;
         const rr = 1.2 + R() * 1.6; ico(g, px, SEA - 0.1, pz, rr, 0.38, mul(LAVAC, 0.8 + 0.3 * R()), R, 0.4); st.poolRocks++; }
@@ -306,8 +337,19 @@
         const v = [[x, z], [x + cell, z], [x + cell, z + cell], [x, z + cell]].map(([vx, vz]) => { const gnd = caGround(vx, vz);
           return [vx, inP(P, vx, vz) ? yAt(vx, vz, gnd) : Math.max(gnd, SEA - 1.2) - 0.2, vz]; });
         g.quadUp(v[0], v[1], v[2], v[3], v.map(colAt)); st[key]++; } };
-    for (const p of LV) field(p, 4, (x, z, gnd) => Math.max(gnd + 0.15, SEA + 0.25) + 1.0 * rpHash(Math.round(x) | 0, Math.round(z) | 0) * smooth(z, x),
-      (v) => (v[1] < SEA + 0.6 ? mul(WET, 0.95 + 0.15 * hsh(v[0], v[2])) : mul(LAVAC, 0.85 + 0.3 * hsh(v[0], v[2]))), 'lava');
+    // (the lava rough everywhere, not only where the broad swell of `smooth` lifts it: a floor of ~0.4 m with ~1.4 m humps; here and there
+    // the rusty red-brown of the oxidised flows)
+    for (const p of LV) field(p, 4, (x, z, gnd) => Math.max(gnd + 0.15, SEA + 0.25) + (0.4 + 1.0 * smooth(z, x)) * rpHash(Math.round(x) | 0, Math.round(z) | 0),
+      (v) => { const k = 0.8 + 0.35 * hsh(v[0], v[2]); return v[1] < SEA + 0.6 ? mul(WET, 0.95 + 0.15 * hsh(v[0], v[2])) : hsh(v[0] + 7, v[2] - 3) > 0.9 ? mul(RUST, k) : mul(LAVAC, k); }, 'lava');
+    // the lava's broken edge to the sea: the surf along it, and loose blocks on the shore, wet low down
+    for (const p of LV) walk(p, 5, (ax, az, bx, bz, nx, nz) => { if (!(sdAt(ax, az) < 3) || nearRoad(ax, az) || inP(PL, ax + nx, az + nz)) return;
+      if (hsh(ax + 0.7, az - 5.3) > 0.18) surf(ax, az, bx, bz, nx, nz, -0.4, 1.2, 2.4);
+      if (R() > 0.3) return;
+      const d = R() * 2.5, x = ax + nx * d, z = az + nz * d, rr = 0.6 + R() * 0.7, y = Math.max(caGround(x, z), SEA - 0.4), wet = y < SEA + 0.3;
+      ico(g, x, y, z, rr, 0.55, mul(wet ? WET : LAVAC, 0.8 + 0.25 * R()), R, 0.5); st.lavaBlocks++; });
+    // the islets off the pools: the swell's white round their foot (only where the islet's ground is out of the water and the sea beside it)
+    for (const p of IS) walk(p, 6, (ax, az, bx, bz, nx, nz) => { if (nearRoad(ax, az) || hsh(ax - 1.3, az + 2.9) < 0.25) return;
+      if (caGround(ax - nx * 1.5, az - nz * 1.5) > SEA - 0.3) surf(ax, az, bx, bz, nx, nz, -0.5, 1.2, 2.2); });
     for (const p of SH) field(p, 4, (x, z, gnd) => Math.max(gnd + 0.1, SEA + 0.2) + 0.1 * rpHash(Math.round(x) | 0, Math.round(z) | 0),
       (v) => mul(PEBBLE, 0.88 + 0.2 * hsh(v[0], v[2])), 'shingle');
 
