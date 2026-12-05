@@ -14,3 +14,5 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** odprti PR, ki spreminjajo `js/world-mombasa.js`: #608, #783, #1061, #1062, #1174, #1267, #1391, #1423; njihovih hunkov ne spreminjaj (pred začetkom poglej `gh api repos/jurekopac26-beep/dirkaska-igra/pulls/<n>/files`); `js/tracks/mombasa.js` spreminjajo #783, #1267, #1339, #1375 (te datoteke ne spreminjaj); `js/world-mombasa-obcestje.js` ne spreminjaj. Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/mombasa.test.js`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**Izid (5. 12.):** telefon, najtežji okvir: 138 → 136 klicev risanja, 362 → 302 tisoč oglišč (−17 %). Kako: daljna pokrajina samo do 1,5 km od ceste (dlje kamera ne vidi, daljna ravnina 700 m), prizorišče v kosih po 96 m namesto 128 m, drevesa v kosih po 384 m namesto 256 m (ista drevesa, manj klicev). Slika enaka; fizika in podatki proge nespremenjeni.
