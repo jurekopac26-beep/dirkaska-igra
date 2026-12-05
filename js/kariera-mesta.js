@@ -6,9 +6,9 @@
   'use strict';
   const K = (typeof window !== 'undefined' && window.Kariera) || (typeof require === 'function' ? require('./kariera.js') : null);
 
-  // the decisions: letalo, »does the plane bring its own 3 ★?« (open, docs/vprasanja.md): 'skupne' (one filming of 3 ★, either aircraft;
-  // the default until decided: the path's stars do not change) or 'svoje' (3 ★ each, 6 in all)
-  const ODLOCITVE = { letalo: 'skupne' };
+  // the decisions: letalo, »does the plane bring its own 3 ★?« (decided 5. 12.: 'svoje'); 'skupne' would be one filming of 3 ★, either aircraft;
+  // 'svoje': 3 ★ each, 6 in all
+  const ODLOCITVE = { letalo: 'svoje' };
   const DEPO_N = 6;                          // the depot's races (26. 11.)
   const DEPO_STOPNJE = [1, 1, 2, 2, 3, 3];   // a race's stage: its money (Kariera's posamezna) and its rivals' pace
   const DEPO_CAT = 'tovornjaki';             // the depot lends its truck: no truck of the player's needed

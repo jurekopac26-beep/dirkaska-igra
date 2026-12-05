@@ -1,6 +1,6 @@
 // Kariera Atlas: TRUCK DEPOT and AIRFIELD (js/kariera-mesta.js, docs/kariera-atlas.md): the depot's 6 races on real circuits, its 18 stars
 // and money as the career's single races, a race open when the one before has a star; the filming's % in frame → stars, 0 %: no pay and no
-// stars (4 B), a better filming pays the difference, the plane's stars by the decision (open: 'skupne').
+// stars (4 B), a better filming pays the difference, the plane's stars by the decision ('svoje', 5. 12.).
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const C = loadCore();
@@ -53,7 +53,7 @@ r = M.poSnemanju(c2, 'letalo', 90, P);
 check('the plane (\'' + M.ODLOCITVE.letalo + '\'): ' + (M.ODLOCITVE.letalo === 'skupne' ? 'the same 3 ★, the difference paid' : 'its own 3 ★'),
   M.ODLOCITVE.letalo === 'skupne' ? r.zvezdice.prej === 2 && r.zvezdice.zdaj === 3 : r.zvezdice.prej === 0 && r.zvezdice.zdaj === 3);
 const lv = M.letalisceView(r.career);
-check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === 3 && lv.max === (M.ODLOCITVE.letalo === 'skupne' ? 3 : 6) && lv.letala.length === 2);
+check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.letalo === 'skupne' ? 3 : 5) && lv.max === (M.ODLOCITVE.letalo === 'skupne' ? 3 : 6) && lv.letala.length === 2);
 
 console.log(`\n${n - bad}/${n} OK`);
 if (bad) process.exit(1);
