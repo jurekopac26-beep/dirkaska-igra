@@ -31,7 +31,8 @@ Krogi `.github/workflows/tests.yml` na `main` in v pull requestih od 1388 do 183
 | `zrcalni` | #698 (16. 11.) | 1: dirka je med obračanjem zaslona tekla naprej, pogled je padel ali prestal po trenutku | popravljeno (dirka ustavljena, vsi štirje pogledi ob 18,3 s) |
 | `memory` | #698 (16. 11.), prej 129 → 130 | ena tekstura več (135 → 136) samo enkrat | popravljeno (ob rasti en krog več: puščanje raste znova) |
 | `haptics` | 44128443086 (#569, 18. 11., tudi ponovitev) | 4, 3: dirka iz menija vsakič druga; na počasnem stroju je avto zapustil stezo boksov po 0,6 s ali do boksov sploh ni prišel | popravljeno (testni način `?proga=bathurst&t=1&seme=7`, rešitev obtičanega avta; isti izid do številke pri semenih 1–4, 7, 17 in na enem jedru) |
-| po enkrat | `redflag`, `pitstats`, `pitsound`, `m06`, `voices`, `fuel`, `wear`, `online`, `online4` (60 s), `rivals`, `shramba` (180 s) | | naslednja seja |
+| `wear` | 46949130092 (2. 12.) | 14: igralčevo sporočilo je prekrilo sporočilo tekmečeve napake; čas sporočil je tekel na pravih sličicah | popravljeno 5. 12. (ikona ob prikazu, HUD s korakom) |
+| po enkrat | `redflag`, `pitstats`, `pitsound`, `m06`, `voices`, `fuel`, `online`, `online4` (60 s), `rivals`, `shramba` (180 s) | | naslednja seja; `pitsound` (4. 12., CI 47246088749, dvigalki) in `fuel` (30. 11., CI 46535726252, čakanje 180 s) 5. 12. preskočena: datoteke v odprtih #1275, #1311 (dvigalki tam že povprečene) |
 
 Prejšnji popravki nestabilnih testov na `main`: #317, #404, #429, #443, #445.
 
@@ -52,6 +53,7 @@ Padci po enkrat od 8. do 19. 11. (štetje 19. 11.): `redflag` 4-krat (8., 10., 1
 11. **Duh v naslednjih kvalifikacijah** (`quali`, 2. 12.). `__gh` nastavi šele izrisan okvir (`ghShow`); na obremenjenem gonilniku okvira ni 20 s (`{"gRun":null}`, `gLap` brez vrednosti). Popravek: `ghostNow` čaka do dveh minut (samo test).
 12. **Pregled zastojev 2. 12.** (dela 4, 5, 9, 10 in `node`). Del 4 (`ghoufi`, dvakrat enako '' top 12 px) je vzrok 8. Dela 9 in 10 (`gfx2`, `world2`, `minas`: 1 002 342 oglišč, obrabljeni asfalt 0) sta določena, ne nestabilna (veja trki/realizem, omejitev oglišč). Del 5: `onchamp` je enkrat (12:13, 240 s) čakal na rezultate prve dirke treh strani, drugih padcev ni; vzrok 13, napaka zdaj izpiše tudi stanje vsake strani (faza, čas dirke, cilj, rešitve, rezultati). Node `shares` (tests/shards.test.js, CI 46853257592) je določen, ne nestabilen: na commitu 80a8f08 (`zbirka/proge-30-11`) je bil `minas.test.js` v `SUITES.node` dvakrat (223 vnosov, deli dajo 222 različnih); zdaj izpiše manjkajoče, dvojne in tuje teste.
 13. **Obtičanje na spletni dirki** (`onchamp`, del 5, 2. 12., CI 46783964740). Vse tri strani vozijo z `autoDrive` (avtopilot brez vzvratne prestave, igra rešuje samo tekmece, vzrok 3). Avto, ki obstane v zidu, ne pride v cilj, gostitelj pa ga čaka (`waiting` v `netResults`) in točk ne podeli (`chAward`), zato ni »po 1. dirki od 2«. Spletna dirka teče po skupni uri (do 64 korakov na sličico), zato časovno okno ni vzrok (lokalno ena dirka ~50 s, okno 240 s). Popravek: na vsaki strani, obtičan ali obrnjen več kot 3 s med dirko, tap »Na progo« (`btn-rescue`), za obe dirki. Lokalno 4× zeleno, rešitev 0 (padca lokalno ni bilo, zato napaka izpiše število rešitev `put`).
+14. **Sporočilo HUD-a prekrito, čas sporočil na sličicah** (`wear`, 5. 12., CI 46949130092). Na GitHubu je bilo POČILA GUMA! prikazano (v zapisu sporočil), ob branju pa je na zaslonu že bila tekmečeva napaka (»NAPAKA: …«), test pa je bral trenutno sporočilo. Poleg tega je čas sporočila (2,4 s) tekel samo na dveh pravih sličicah na korak (~0,02 s na hitrem stroju), zato je inženirjev klic prišel po 8 do več kot 80 korakih. Popravek (samo test): ikona se zapiše ob prikazu sporočila (`__ics`), dirka ostane ustavljena, HUD pa teče s korakom (`g.sim(d)`, `g.hud(d)`, po 0,25 s).
 
 ## Ugotovitve za kodo igre
 
@@ -79,5 +81,6 @@ Ostale ugotovitve tu niso popravljene:
 - 28. 11., `carcull` v testnem načinu (`?proga=spa&seme=4242`) dvakrat zapored: 9 od 9, formula vsakič 8 slikovnih točk (največ 36), poškodovan avto 1 (55); pred popravkom na GitHubu 0, 8 in 21.
 - 2. 12., `pitstats` (Bathurst, #1254, krog 46778051162): ni zastal. Krog je bil preklican od zunaj ob 9.38, skupaj s krogoma za Koli in Koror, po ~68 min od 160. Prvi del je trajal ~329 s, drugi je bil pri ~304 s. Na Kororju je cel test trajal 555 s (proračun v `tests/run.js` je 530 s). Test je počasen, ni pa nestabilen, zato ga nisem spreminjal.
 - 2. 12., `pitsound` po popravku (vzrok 9) 5-krat zapored: 15 od 15. Dvig dvigalke je imel povprečje 0,60–0,69.
+- 5. 12., `wear` po popravku (vzrok 14) trikrat (enkrat na enem jedru, `taskset -c 0`): 9 od 9, inženirjev klic vsakič po 12 korakih.
 
 - 2. 12., `redflag` po popravku (vzrok 10) lokalno: 11 od 11. `quali` (vzrok 11) lokalno spodaj.

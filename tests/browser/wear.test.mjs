@@ -17,20 +17,24 @@ try {
   // set's wear checked here on a car without them, as in a race with a friend, as tests/browser/hud.test.mjs does)
   const ownT = await page.evaluate(() => { const g = window.__game, P = g.race.player, kt = !!P.kt; P.kt = null; g.hud(); return { id: P.m.id, kt }; });
   T.check('the player\'s car with its own tyres (Car.kt); the set\'s wear below on a car without them, as in a race with a friend', ownT.kt, JSON.stringify(ownT));
-  // step the race (paused, on autopilot), then two drawn frames (the HUD follows the race only while it runs)
-  const sim = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause(); g.sim(t, true); g.resume();
-    requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); res(); })); }), t);
+  // step the race (paused, on autopilot) and the HUD with it, a quarter of a second at a time (g.hud: the messages' time, the engineer's
+  // calls), then two drawn frames with the race still paused. (Before 5. 12. the race was let run for two real frames instead: the HUD's
+  // time was the frames' (~0.02 s a pass on a fast machine, up to 0.2 on a slow one), so the box call below came after 8 to 80+ passes.)
+  const sim = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause();
+    for (let r = t; r > 1e-6; r -= 0.25) { const d = Math.min(0.25, r); g.sim(d, true); g.hud(d); }
+    requestAnimationFrame(() => requestAnimationFrame(() => res())); }), t);
   // the HUD's messages (with their icon) and the commentator's lines as they come (a rival's mistake near the player, NAPAKA: <name>
-  // from js/game.js's 'mistake', can come in the same window as the tyres' message and before it: not the player's, so not counted)
-  await page.evaluate(() => { window.__msgs = []; const M = document.getElementById('h-msg');
-    new MutationObserver(() => { const t = M.textContent; if (t && !/^(NAPAKA|MISTAKE): /.test(t) && window.__msgs[window.__msgs.length - 1] !== t) window.__msgs.push(t); }).observe(M, { childList: true, subtree: true, characterData: true });
+  // from js/game.js's 'mistake', can come in the same window as the tyres' message, before it or over it: not the player's, so not counted;
+  // each message's icon as it is shown, __ics: on GitHub 2. 12. a rival's mistake came over POČILA GUMA! before the HUD was read)
+  await page.evaluate(() => { window.__msgs = []; window.__ics = {}; const M = document.getElementById('h-msg');
+    new MutationObserver(() => { const t = M.textContent; if (t && !/^(NAPAKA|MISTAKE): /.test(t) && window.__msgs[window.__msgs.length - 1] !== t) { window.__msgs.push(t); window.__ics[t] = M.dataset.ic || ''; } }).observe(M, { childList: true, subtree: true, characterData: true });
     const C = window.__game.comm, o = C.say; window.__said = []; C.say = function (k) { window.__said.push(k); return o.apply(this, arguments); }; });
   const hud = () => page.evaluate(() => { const g = window.__game, P = g.race.player, ty = document.getElementById('h-tyre'), fl = document.getElementById('h-flt'), M = document.getElementById('h-msg');
     const box = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
     const dts = [...ty.querySelectorAll('.dts i')], w4 = Core.tyreWear4(P.ty, [0, 0, 0, 0]);   // (each dot its own tyre: Core.tyreWear4)
     return { tyre: ty.lastElementChild.textContent, td: dts.map(i => i.style.getPropertyValue('--td')).join(' '), cls: ty.className, blink: getComputedStyle(ty.lastElementChild).animationName, dotBlink: getComputedStyle(dts[0]).animationName,
       dotsOk: dts.length === 4 && dts.every((i, k) => (getComputedStyle(i).animationName === 'fuelBlink') === (w4[k] >= Core.TYRE_CLIFF[0])) && w4.some(w => w >= Core.TYRE_CLIFF[0]), w4: w4.map(w => +w.toFixed(3)), tyIn: box(ty), flt: [...fl.children].map(s => s.className + ':' + s.textContent), fltOn: getComputedStyle(fl).display !== 'none', fltIn: !fl.children.length || box(fl),
-      msg: M.textContent, ic: M.dataset.ic || '', toast: document.getElementById('toast').textContent, msgs: window.__msgs.splice(0), said: window.__said.splice(0), radio: g.teamRadio.log.slice(),
+      msg: M.textContent, ic: M.dataset.ic || '', ics: Object.assign({}, window.__ics), toast: document.getElementById('toast').textContent, msgs: window.__msgs.splice(0), said: window.__said.splice(0), radio: g.teamRadio.log.slice(),
       wear: +P.ty.wear.toFixed(3), bp: P.ty.bp, bw: P.ty.bw, flat: P.flat || 0, lap: P.lap }; });
 
   await sim(14);
@@ -42,8 +46,8 @@ try {
   await sim(0.3);
   const h1 = await hud();
   T.check('worn past 75 %: GUME IZRABLJENE (the warning icon), the commentator, the toast (the cliff at 80 %, a burst past 100 %: into the pits), the colour of the dots changed',
-    h1.msgs[0] === 'GUME IZRABLJENE' && h1.msg === 'GUME IZRABLJENE' && h1.ic === 'warn' && h1.said.includes('tyresWorn') && /nad 80 % obrabe hitro izgubljajo oprijem, nad 100 % lahko guma poči\. Zapelji v bokse/.test(h1.toast) && h1.td !== h0.td && !/cliff/.test(h1.cls) && h1.tyre === 'SREDNJE' && !h1.radio.some(t => /izrabljene/.test(t)), JSON.stringify(h1));
-  // (the message's time runs in drawn frames, at most 0.1 s each: on, a fifth of a second and two frames at a time, until the engineer speaks)
+    h1.msgs[0] === 'GUME IZRABLJENE' && h1.ics['GUME IZRABLJENE'] === 'warn' && h1.said.includes('tyresWorn') && /nad 80 % obrabe hitro izgubljajo oprijem, nad 100 % lahko guma poči\. Zapelji v bokse/.test(h1.toast) && h1.td !== h0.td && !/cliff/.test(h1.cls) && h1.tyre === 'SREDNJE' && !h1.radio.some(t => /izrabljene/.test(t)), JSON.stringify(h1));
+  // (the message's time runs with the steps: on, a fifth of a second at a time, until the engineer speaks; 2.4 s less the 0.3 above: 11 or 12 steps)
   let k = 0, h2 = null;
   for (; k < 80 && !(await page.evaluate(() => window.__game.teamRadio.log.some(t => /izrabljene/.test(t)))); k++) { await sim(0.2); const h = await hud(); h2 = h2 ? Object.assign(h, { msgs: h2.msgs.concat(h.msgs), said: h2.said.concat(h.said) }) : h; }
   if (!h2) h2 = await hud();
@@ -61,7 +65,7 @@ try {
   await page.evaluate(() => { const P = window.__game.race.player; P.ty.wear = P.ty.bp - 0.0001; });
   let h4 = null; for (let k = 0; k < 10 && !(h4 && h4.bw >= 0); k++) { await sim(0.5); const h = await hud(); h4 = h4 ? Object.assign(h, { msgs: h4.msgs.concat(h.msgs), said: h4.said.concat(h.said) }) : h; }
   T.check('past its burst point: POČILA GUMA! (the warning icon), the commentator, the toast (into the pits), the pill POČENA GUMA (failures off), the tyres still over the cliff (no percent on the new HUD), a wheel flat',
-    h4.bw >= 0 && h4.flat === (1 << h4.bw) && h4.msgs.includes('POČILA GUMA!') && h4.msg === 'POČILA GUMA!' && h4.ic === 'warn' && h4.said.includes('tyreBurst') && /^Guma je počila: .*Zapelji v bokse/.test(h4.toast) && h4.flt.join() === 'pk:POČENA GUMA' && h4.fltOn && h4.fltIn && h4.tyre === 'SREDNJE' && /cliff/.test(h4.cls),
+    h4.bw >= 0 && h4.flat === (1 << h4.bw) && h4.msgs.includes('POČILA GUMA!') && h4.ics['POČILA GUMA!'] === 'warn' && h4.said.includes('tyreBurst') && /^Guma je počila: .*Zapelji v bokse/.test(h4.toast) && h4.flt.join() === 'pk:POČENA GUMA' && h4.fltOn && h4.fltIn && h4.tyre === 'SREDNJE' && /cliff/.test(h4.cls),
     JSON.stringify(h4));
   // on its side: the pills still on the screen
   await page.setViewportSize({ width: 844, height: 390 }); await sim(0.2);
