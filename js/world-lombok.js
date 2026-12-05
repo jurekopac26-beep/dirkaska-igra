@@ -134,6 +134,7 @@
     LBC = { def, at }; return at;
   }
   let LBS = null, lbPad0 = null;
+  API.sync.push(() => { LBS = null; lbPad0 = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
   function lbStrPrep() {   // once per track definition (the terrain grid is kept between builds: the same swales every time)
     const T = API.T, def = T.def; if (LBS && LBS.def === def) return LBS;
     const sk = def.sk || {}, L = T.len, sAt = (d) => (((T.startS + d) % L) + L) % L;
