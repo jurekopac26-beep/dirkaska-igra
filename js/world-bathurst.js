@@ -102,12 +102,11 @@
 
   // the ground under the gums (docs/proge/bathurst.md, »Tla pod evkalipti«): the hill's remnant woods are box-gum grassy woodland: widely spaced
   // eucalypts over tussock grasses (kangaroo grass, Themeda triandra; grey tussock-grass, Poa sieberiana) and herbs, the shrub layer sparse
-  // (sweet bursaria, wattles). BT_TLA: 'A' the ground's colours alone (colMod: grey-green and straw tussock grass, rusty where the kangaroo
-  // grass stands, instead of the dark floor of a closed forest), 'B' and more tussocks by the road (js/world-chase-bt33.js has the verge's),
-  // 'C' and the sparse shrubs. Its own random numbers (the builder's stay as they were); nothing of it is solid
-  const BT_TLA = 'B';
+  // (sweet bursaria, wattles). Matej's choice C (5. 12.): the ground's colours (colMod: grey-green and straw tussock grass, rusty where the
+  // kangaroo grass stands, instead of the dark floor of a closed forest), more tussocks by the road (js/world-chase-bt33.js has the verge's)
+  // and the sparse shrubs. Its own random numbers (the builder's stay as they were); nothing of it is solid
   function btExtra({ scen, root, matV }) {
-    const st = { tussocks: 0, shrubs: 0 }; if (BT_TLA === 'A') return st;
+    const st = { tussocks: 0, shrubs: 0 };
     const BT = API.chaseBt, soft = BT && BT.softScen && root && matV ? BT.softScen(root, matV) : null;   // (the tussocks in meshes of their own, as the roadside's: the animals' and the people's tests of a free place leave them out)
     const T = API.T, P = API.NR, R = rng(4821), rs = API.ROCK_SMOOTH; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < T.px.length; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
@@ -120,7 +119,7 @@
       const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 1.5) continue;   // (not inside the barriers)
       if (P.pad && P.pad(x, z, 0) !== 0) continue;
       const y = nrGround(x, z);
-      if (BT_TLA === 'C' && r1 < 0.07) { const g = scen.get(x, z);   // a shrub 1-2.5 m: sweet bursaria or a young wattle, dark and small-leaved, two lumps
+      if (r1 < 0.07) { const g = scen.get(x, z);   // a shrub 1-2.5 m: sweet bursaria or a young wattle, dark and small-leaved, two lumps
         const h = 1 + r2 * 1.5, c = BUR[Math.floor(R() * 3)];
         ico(g, x, y + h * 0.42, z, h * 0.5, 0.9, c, R, 0.25); ico(g, x + (R() - 0.5) * h * 0.5, y + h * 0.72, z + (R() - 0.5) * h * 0.5, h * 0.32, 0.9, vary(c, R, 0.1), R, 0.25);
         st.shrubs++; continue;
