@@ -1,5 +1,5 @@
 // Promet JEV (docs/promet-jev.md): the traffic-only vehicles of Southern Europe's tracks (Italy, Spain, Portugal, Slovenia) on Sa Calobra:
-// only theirs (none of the old traffic cars), drawn near or far; one hit, a full view of its Car, a wreck with a wheel off; no errors.
+// only theirs (none of the old traffic cars), drawn near or far, each under 1400 triangles near; one hit, a full view of its Car, a wreck with a wheel off; no errors.
 // Pictures: PROMET_SLIKE=dir saves the chase view before and after the hit (promet-jev-cel.png, promet-jev-poskodovan.png).
 import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
 
@@ -20,6 +20,7 @@ try {
     return Object.assign({ veh: tf.veh.length, pmOnly: tf.veh.filter(v => v.kind === 0).every(v => pm.has(v.pm)) }, I); });
   const a = await st();
   T.check('the traffic is the traffic-only vehicles, drawn (near or far), none of the old cars', a.pmOnly && a.near + a.far > 0 && a.old === 0, JSON.stringify(a));
+  T.check('each vehicle near under 1400 triangles (body and wheels, rdPmGeo)', a.tris > 0 && a.tris < 1400, String(a.tris));
   if (shots) await page.screenshot({ path: shots + '/promet-jev-cel.png' });
   const hit = await page.evaluate(() => { const g = window.__game, tf = g.race.tf, P = g.race.player;
     const v = tf.veh.filter(v => v.pm && !v.off).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
