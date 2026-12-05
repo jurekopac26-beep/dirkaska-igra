@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: MO_H.map((h, i) => [i / (MO_H.length - 1), h / 10]),
     widths: [[-120.0, 5.4], [241, 5.4], [265, 6.0], [279, 6.0], [303, 5.0], [1015, 5.0], [1039, 4.4], [1308, 4.4], [1332, 5.4], [3402.3, 5.4]],
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[90,94,101],wet:{cs:[105,110,118]},winter:{cs:[102,107,115],wet:{cs:[124,130,140]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.5, 0.22, 0.08, 0.16, 0.04], bike: 2500 },

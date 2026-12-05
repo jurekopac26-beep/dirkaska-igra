@@ -34,7 +34,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Furka, Switzerland', desc: 'The west side of the road over the Furka Pass in Switzerland: seven hairpins above the Rhône Glacier, from 2,045 m to 2,416 m just below the pass. 5 km of road above Gletsch among alpine pastures, granite rocks and mountain streams, past the closed hotel above the glacier. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'To the top' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: FURKA_H.map((h, i) => [i / (FURKA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [138, 145, 156], wet: { cs: [165, 173, 187] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer road over a famous Alpine pass: cars and campers, very many motorbikes, a few coaches, hardly a truck, and cyclists on the climb

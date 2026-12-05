@@ -36,7 +36,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Dadès, Morocco', desc: 'Road R704 up the valley of the Dadès river in the High Atlas of Morocco: 3.2 km from the valley floor at 1,733 m up four famous hairpins stacked one above the other to the saddle at 1,830 m, then down into the gorge to the river. Bare red and ochre rock, stony steppe, fields and poplars by the river, low stone walls and viewpoints. A race against rivals, a time trial, a duel in traffic and a run from the police.', escTo: 'To the gorge' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: DADES_H.map((h, i) => [i / (DADES_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [114, 120, 129], wet: { cs: [123, 130, 139] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road up the valley: cars and the tourists' 4x4s, vans and minibuses, motorbikes, a few lorries to the villages up the gorge, a few cyclists

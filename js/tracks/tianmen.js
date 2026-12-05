@@ -37,7 +37,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [153.95, 327.71], finish: [-34.3,830.3], cps: [[219.9,408.7],[-54.5,484.1],[5.0,659.5],[-240.4,540.8]],
     runoff: 0.55, inner: 2.0, side: 2.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 8,
     elev: TIANMEN_H.map((h, i) => [i / (TIANMEN_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {"cs":[177,186,200],"wet":{"cs":[211,221,238]},"winter":{"cs":[204,215,231],"wet":{"cs":[254,267,287]}}},
     // the loop's bridge: the upper leg over the lower one at bend 90 ([from, to] metres after the start line; Track finds the crossing itself)
     loopBridge: [3313.1,3361.1],
