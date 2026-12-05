@@ -35,11 +35,11 @@
   "jsMs": 1.4
  },
  "rbring": {
-  "calls": 216,
-  "maxCalls": 268,
-  "kverts": 381,
-  "maxKverts": 466,
-  "jsMs": 0.96
+  "calls": 219,
+  "maxCalls": 272,
+  "kverts": 360,
+  "maxKverts": 435,
+  "jsMs": 1.56
  },
  "caracoles": {
   "calls": 180,
@@ -112,25 +112,25 @@
   "jsMs": 1.18
  },
  "silkeborg": {
-  "calls": 237,
-  "maxCalls": 290,
-  "kverts": 437,
-  "maxKverts": 519,
-  "jsMs": 1.22
+  "calls": 239,
+  "maxCalls": 293,
+  "kverts": 441,
+  "maxKverts": 525,
+  "jsMs": 1.29
  },
  "kagerod": {
-  "calls": 223,
-  "maxCalls": 247,
-  "kverts": 374,
-  "maxKverts": 419,
-  "jsMs": 0.66
+  "calls": 225,
+  "maxCalls": 249,
+  "kverts": 376,
+  "maxKverts": 422,
+  "jsMs": 1.01
  },
  "sosnova": {
-  "calls": 198,
-  "maxCalls": 244,
-  "kverts": 424,
-  "maxKverts": 597,
-  "jsMs": 0.47
+  "calls": 199,
+  "maxCalls": 246,
+  "kverts": 426,
+  "maxKverts": 591,
+  "jsMs": 0.75
  },
  "izoard": {
   "calls": 190,
@@ -142,16 +142,16 @@
  "pembrey": {
   "calls": 225,
   "maxCalls": 252,
-  "kverts": 649,
-  "maxKverts": 815,
-  "jsMs": 0.66
+  "kverts": 595,
+  "maxKverts": 735,
+  "jsMs": 0.74
  },
  "kildare": {
   "calls": 226,
-  "maxCalls": 263,
-  "kverts": 548,
-  "maxKverts": 639,
-  "jsMs": 0.48
+  "maxCalls": 262,
+  "kverts": 527,
+  "maxKverts": 614,
+  "jsMs": 0.85
  },
  "sacalobra": {
   "calls": 247,
@@ -170,16 +170,16 @@
  "bikernieki": {
   "calls": 195,
   "maxCalls": 243,
-  "kverts": 470,
-  "maxKverts": 553,
-  "jsMs": 0.77
+  "kverts": 416,
+  "maxKverts": 509,
+  "jsMs": 0.95
  },
  "zandvoort": {
-  "calls": 198,
-  "maxCalls": 236,
-  "kverts": 436,
-  "maxKverts": 603,
-  "jsMs": 0.66
+  "calls": 200,
+  "maxCalls": 239,
+  "kverts": 430,
+  "maxKverts": 593,
+  "jsMs": 0.67
  },
  "furka": {
   "calls": 174,
@@ -247,51 +247,51 @@
  "tuzla": {
   "calls": 206,
   "maxCalls": 256,
-  "kverts": 600,
-  "maxKverts": 765,
-  "jsMs": 0.76
+  "kverts": 544,
+  "maxKverts": 671,
+  "jsMs": 0.74
  },
  "sepang": {
-  "calls": 175,
-  "maxCalls": 212,
-  "kverts": 349,
-  "maxKverts": 473,
-  "jsMs": 0.83
+  "calls": 180,
+  "maxCalls": 219,
+  "kverts": 359,
+  "maxKverts": 476,
+  "jsMs": 0.65
  },
  "lombok": {
-  "calls": 205,
-  "maxCalls": 232,
-  "kverts": 395,
-  "maxKverts": 451,
-  "jsMs": 0.86
+  "calls": 207,
+  "maxCalls": 235,
+  "kverts": 400,
+  "maxKverts": 457,
+  "jsMs": 0.74
  },
  "buriram": {
-  "calls": 194,
-  "maxCalls": 241,
-  "kverts": 387,
-  "maxKverts": 489,
-  "jsMs": 0.61
+  "calls": 198,
+  "maxCalls": 245,
+  "kverts": 396,
+  "maxKverts": 507,
+  "jsMs": 0.75
  },
  "sakhir": {
-  "calls": 189,
-  "maxCalls": 208,
-  "kverts": 378,
-  "maxKverts": 452,
-  "jsMs": 0.77
+  "calls": 196,
+  "maxCalls": 214,
+  "kverts": 398,
+  "maxKverts": 474,
+  "jsMs": 0.73
  },
  "lusail": {
-  "calls": 174,
-  "maxCalls": 218,
-  "kverts": 289,
-  "maxKverts": 382,
-  "jsMs": 0.54
+  "calls": 177,
+  "maxCalls": 225,
+  "kverts": 295,
+  "maxKverts": 398,
+  "jsMs": 0.71
  },
  "riohondo": {
-  "calls": 197,
-  "maxCalls": 265,
-  "kverts": 362,
-  "maxKverts": 449,
-  "jsMs": 0.6
+  "calls": 200,
+  "maxCalls": 271,
+  "kverts": 379,
+  "maxKverts": 476,
+  "jsMs": 0.66
  },
  "hakone": {
   "calls": 195,
@@ -387,23 +387,23 @@
  "batangas": {
   "calls": 244,
   "maxCalls": 287,
-  "kverts": 818,
-  "maxKverts": 862,
-  "jsMs": 0.7
+  "kverts": 707,
+  "maxKverts": 748,
+  "jsMs": 0.84
  },
  "quezaltepeque": {
-  "calls": 235,
-  "maxCalls": 261,
-  "kverts": 424,
-  "maxKverts": 510,
-  "jsMs": 0.63
+  "calls": 238,
+  "maxCalls": 265,
+  "kverts": 432,
+  "maxKverts": 520,
+  "jsMs": 0.58
  },
  "aguascalientes": {
   "calls": 204,
   "maxCalls": 225,
-  "kverts": 460,
-  "maxKverts": 600,
-  "jsMs": 0.74
+  "kverts": 430,
+  "maxKverts": 566,
+  "jsMs": 0.92
  },
  "koli": {
   "calls": 183,
@@ -485,16 +485,16 @@
  "envalira": {
   "calls": 140,
   "maxCalls": 155,
-  "kverts": 338,
-  "maxKverts": 352,
-  "jsMs": 0.44
+  "kverts": 321,
+  "maxKverts": 334,
+  "jsMs": 0.61
  },
  "cpalace": {
   "calls": 206,
   "maxCalls": 236,
-  "kverts": 548,
-  "maxKverts": 635,
-  "jsMs": 0.88
+  "kverts": 517,
+  "maxKverts": 597,
+  "jsMs": 1.2
  },
  "medvode": {
   "calls": 132,
