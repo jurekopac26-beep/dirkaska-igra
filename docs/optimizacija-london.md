@@ -14,3 +14,5 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** `js/world-london.js` ne spreminja noben odprti PR; `js/tracks/london.js` spreminjajo #1149 (te datoteke ne spreminjaj). Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/london.test.js`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**Izid (5. 12., biketraveler, izjema `--dovoli` po odločitvi lon-1469):** mesto onkraj koridorja samo do dosega kamere; telefon 169 klicev (enako), 238 tisoč oglišč (prej 321 tisoč, −26 %). `perf.json` in `world.json` posodobi `golden.yml` v Actions (O-1-32).
