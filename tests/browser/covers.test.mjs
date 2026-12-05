@@ -9,7 +9,8 @@
 // transparent, not written to the depth buffer, still depth-tested; Longford's patches 0.4 < the road's wear 0.5 < Harju's and Detroit's
 // covers 0.75 < the baked tyre marks 1 < the crowds' shade strips 1.5 < the live marks 2; nothing else transparent without a depth write
 // drawn before the covers (a crowd's shade, smoke or dust at 0 would be painted over by them).
-//   node tests/browser/covers.test.mjs              (COVERS_ONLY=detroit: only these tracks)
+// Longford and Detroit are frozen (as if deleted, O-28-56): only Harju is driven; their branches below wait for them.
+//   node tests/browser/covers.test.mjs              (COVERS_ONLY=harju: only these tracks)
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
 const T = checker('tyre marks over covers, grates and patches');
@@ -95,7 +96,8 @@ try {
   for (const [orient, vp, dists] of [['on its side', { width: 640, height: 360 }, [10, 35]], ['upright', { width: 360, height: 640 }, [10, 35, 70]]]) {
     const set = { quality: 'high', shadows: 1, camera: 'chase', zoom: 1.1, weather: 'dry', tod: 'day', season: 'summer' }; if (orient === 'upright') set.camTilt = 2;
     const s = await openGame(browser, srv.base + '/index.html', set, vp, { seed: 4242 });
-    for (const id of ['harju', 'longford', 'detroit'].filter(id => !process.env.COVERS_ONLY || process.env.COVERS_ONLY.split(',').includes(id))) {
+    for (const id of ['harju']   // (Longford and Detroit frozen, as if deleted: O-28-56)
+      .filter(id => !process.env.COVERS_ONLY || process.env.COVERS_ONLY.split(',').includes(id))) {
       await startTrack(s.page, id);
       const r = await s.page.evaluate(MEASURE, dists);
       console.log(JSON.stringify({ id, orient, ...r }));

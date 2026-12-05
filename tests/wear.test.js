@@ -106,7 +106,7 @@ const T = track('rbring');
 {
   const wr = {}; for (const k in C.TYRE_CMP) { wr[k] = C.TYRE_CMP[k].wr; C.TYRE_CMP[k].wr *= 6; }
   try {
-    const CP = track('cpalace');
+    const CP = track('bikernieki');
     Math.random = seeded(31);
     const r = new C.Race(CP, { numAI: 8, noPlayer: true, laps: 3, assist: 2, phys: 'cs', seed: 31, difficulty: 1, tyres: true, compounds: true });
     const due = r._tyresDue.bind(r), sent = new Set();

@@ -205,8 +205,8 @@ try {
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]);
     wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]);
   });
-  // (Jezero too, a test track trackIds leaves out: tests/browser/fleet.test.mjs reads its budget from here)
-  const ids = await trackIds(page); if (!ids.includes('jezero')) ids.unshift('jezero');
+  // (Jezero, the test track once measured here too, is frozen: in the game, left out of the tests (O-28-56, decision C on #1275); tests/browser/fleet.test.mjs reads Spa's and the Nürburgring's budgets)
+  const ids = await trackIds(page), Core0 = await page.evaluate(() => Core.TRACKS.map(d => d.id));
   for (const id of ids) {
     if (only && !only.includes(id)) continue;
     await startTrack(page, id);
@@ -247,7 +247,8 @@ try {
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
   if (!only || only.includes('gneca')) await gneca();
-  if (!only || only.includes('newmap')) await newMap();
+  // (the new map drives on Toskana, frozen but in the game (decision C on #1275): its button behind NEUPORABNO, its budget here while Toskana is in Core.TRACKS)
+  if ((!only || only.includes('newmap')) && Core0.some(id => id === 'toskana')) await newMap();
   if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
 } finally {
   await browser.close(); await srv.close();

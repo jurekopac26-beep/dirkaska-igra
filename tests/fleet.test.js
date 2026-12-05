@@ -194,7 +194,7 @@ check('Core: the 11 first, in their places, then all the new ones in the roster 
   // the fuel a vehicle carries full (a race with fuel on a circuit with pits: c.tankKg, Core.fuelTank): an electric one its battery (0),
   // every other some, by its size: the trucks and the monster truck the most (over twice any road car's), the limousine more than any
   // road car, the kart and the small cars less than a road car's 45 kg; the 11 as they always were
-  const Tf = track('toskana'), tank = {};
+  const Tf = track('rbring'), tank = {};
   for (const M of C.MODELS) { const c = new C.Race(Tf, { numAI: 0, playerGrid: 1, laps: 3, playerModel: M, phys: 'cs', seed: 5, fuel: true }).player; tank[M.id] = c.fuelKg === c.tankKg ? c.tankKg : NaN; }
   const kitT = C.MODELS.filter(M => M.kit), road = C.MODELS.filter(M => !M.retired && ['mali', 'sportni', 'super', 'klasika'].includes(M.cat)), maxRoad = Math.max(...road.map(M => tank[M.id]));
   const tBad = kitT.filter(M => !(M.ev ? tank[M.id] === 0 : tank[M.id] > 0 && tank[M.id] <= 400) || tank[M.id] !== C.fuelTank(M)).map(M => M.id + ' ' + tank[M.id]);
@@ -278,7 +278,7 @@ const MEAS = {};
   }
   { // the wreck sequence: a side hit to 97 % sheds the side's panels at once, then the bonnet, boot, bumpers and wing one by one, 0.4 s apart
     Math.random = seeded(41);
-    const r = new C.Race(track('jezero'), { numAI: 3, playerGrid: 4, laps: 2, playerModel: model('modras'), assist: 2, seed: 4, difficulty: 1, damage: 2 });
+    const r = new C.Race(track('sosnova'), { numAI: 3, playerGrid: 4, laps: 2, playerModel: model('modras'), assist: 2, seed: 4, difficulty: 1, damage: 2 });
     r.start(); for (let k = 0; k < 600; k++) { Math.random = seeded(4000 + k); C.aiControl(r.player, r, DT); r.step(DT); }
     const c = r.cars.find(o => !o.isPlayer), hw = c.m.wid / 2;
     C.applyDamage(c, 0.97, 0, -hw);
@@ -293,7 +293,7 @@ const MEAS = {};
   }
   { // ... and from a hard landing (applyDamage without an impact point: every zone alike, no corner): the same queue, shed in the race
     Math.random = seeded(43);
-    const r = new C.Race(track('jezero'), { numAI: 3, playerGrid: 4, laps: 2, playerModel: model('kozorog'), assist: 2, seed: 4, difficulty: 1, damage: 2 });
+    const r = new C.Race(track('sosnova'), { numAI: 3, playerGrid: 4, laps: 2, playerModel: model('kozorog'), assist: 2, seed: 4, difficulty: 1, damage: 2 });
     r.start(); for (let k = 0; k < 600; k++) { Math.random = seeded(4300 + k); C.aiControl(r.player, r, DT); r.step(DT); }
     const c = r.cars.find(o => !o.isPlayer); C.applyDamage(c, 0.97);
     const seq = c.wreck.seq ? c.wreck.seq.slice() : [], lost0 = Object.keys(c.lost).length;
@@ -302,7 +302,7 @@ const MEAS = {};
       seq.join() === 'hood,trunk,bumperF,bumperR,wing' && !lost0 && seq.every(k => c.lost[k]) && c.wreck.seq.length === 0 && !c.wreck.dnf, `queue ${seq.join(',') || '(none)'}, lost now ${Object.keys(c.lost).join(',')}`);
   }
   { // every contact circle of a long vehicle touches: another car, a loose part, a cone, each right at its nose (past its third circle)
-    const Tj = track('jezero'), i0 = 40, K = model('kaze'), miss = [], longs = C.MODELS.filter(M => M.kit && new C.Car(M, { phys: 'cs' }).circles.length > 3);
+    const Tj = track('sosnova'), i0 = 40, K = model('kaze'), miss = [], longs = C.MODELS.filter(M => M.kit && new C.Car(M, { phys: 'cs' }).circles.length > 3);
     for (const M of longs) {
       const A = new C.Car(M, { phys: 'cs' }), B = new C.Car(K, { phys: 'cs' }), nose = A.circles[A.circles.length - 1];
       A.place(0, 0, 0); B.place(nose + A.rad + K.len * 0.3 + B.rad - 0.3, 0, 0); A.vx = 10;   // (B's rear circle 0.3 m into A's nose circle, clear of the others)
@@ -385,7 +385,7 @@ const MEAS = {};
 
 // ---- 7. a one-make race of every vehicle, 20 s ----
 {
-  const Tj = track('jezero');
+  const Tj = track('rbring');   // (Jezero Ring is frozen, O-28-56: a wide real circuit)
   for (const id of IDS) {
     const M = model(id); Math.random = seeded(7);
     const r = new C.Race(Tj, { numAI: 12, playerGrid: 12, laps: 3, playerModel: M, assist: 2, seed: 7, difficulty: 1, damage: 2 });
@@ -410,7 +410,7 @@ const standOf = (T, c) => { const q = T.query(c.x, c.z, c.q.i, {}), hw = c.m.wid
 const parkedOff = (T, c) => { const p = standOf(T, c); return !!(c.wreck.stop && c.speed < 0.5 && (p.inner >= -0.3 || (p.inner >= -0.7 && p.slack <= 0.6))); };
 const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inner >= 0 ? p.inner.toFixed(2) + ' m off' : (-p.inner).toFixed(2) + ' m on'} the asphalt, ${p.slack.toFixed(2)} m to the barrier limit, ${c.wreck.stop ? 'standing' : 'moving ' + c.speed.toFixed(1) + ' m/s'}`; };
 { // a destroyed rival retires: off onto the run-off, stops there, last in the order, a DNF in the results; it never blocks the race end
-  const T = track('jezero'); Math.random = seeded(11);
+  const T = track('sosnova'); Math.random = seeded(11);
   const r = new C.Race(T, { numAI: 5, playerGrid: 6, laps: 1, playerModel: model('tornado'), assist: 2, seed: 11, difficulty: 1, damage: 2 });
   r.start(); const P = r.player;
   let k = 0; const run = (sec) => { for (let i = 0; i < sec / DT; i++) { Math.random = seeded(11000 + ++k); C.aiControl(P, r, DT); r.step(DT); } };
@@ -430,7 +430,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
 }
 { // the rule: an AI car with two wheels off at once can not race on: it retires. Destroyed at dmg 1 with one or none off it limps on (as
   // every car does); with damage for looks only (dmgMode 1, "Samo videz") nothing comes off that matters and nobody retires
-  const T = track('jezero'), mk = (dm) => { Math.random = seeded(13); const r = new C.Race(T, { numAI: 4, playerGrid: 5, laps: 3, playerModel: model('jelen'), assist: 2, seed: 13, difficulty: 1, damage: dm }); r.start(); return r; };
+  const T = track('sosnova'), mk = (dm) => { Math.random = seeded(13); const r = new C.Race(T, { numAI: 4, playerGrid: 5, laps: 3, playerModel: model('jelen'), assist: 2, seed: 13, difficulty: 1, damage: dm }); r.start(); return r; };
   const run = (r, sec, s0) => { for (let i = 0; i < sec / DT; i++) { Math.random = seeded(s0 + i); C.aiControl(r.player, r, DT); r.step(DT); } };
   const r2 = mk(2); run(r2, 10, 13000);
   const [a, b, c] = r2.cars.filter(o => !o.isPlayer);
@@ -440,7 +440,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
   run(r2, 4, 13600);
   const r1 = mk(1); run(r1, 10, 14000); const v = r1.cars.find(o => !o.isPlayer); C.wreckCar(v); run(r1, 4, 14500);
   // the title screen's demo (no player, never over; a field by opts.fieldModel) has no retirements: the marshals refit the wheels, pits or not
-  Math.random = seeded(15); const rd = new C.Race(track('gozd'), { numAI: 6, noPlayer: true, fieldModel: model('kozorog'), laps: 9999, seed: 15, difficulty: 2, damage: 2 }); rd.start();
+  Math.random = seeded(15); const rd = new C.Race(track('rbring'), { numAI: 6, noPlayer: true, fieldModel: model('kozorog'), laps: 9999, seed: 15, difficulty: 2, damage: 2 }); rd.start();
   for (let i = 0; i < 10 / DT; i++) { Math.random = seeded(15000 + i); rd.step(DT); }
   const dm = rd.cars[2]; C.detachPart(dm, 'wheelFL'); C.detachPart(dm, 'wheelRL'); for (let i = 0; i < 2.5 / DT; i++) { Math.random = seeded(15500 + i); rd.step(DT); }
   check('the rule: two wheels off -> retired at once; destroyed (dmg 1) with no wheel off, or one (refitted), races on; damage for looks only: a total wreck keeps its wheels and races on; the title demo (no player): no retirement, its wheels refitted (a pit track too)',
@@ -452,7 +452,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
   // Kemmel straight, where its own side has no room; off the asphalt (or at the barrier), no hard knock from the others once it stands,
   // never a lap or a finish for it
   const bad = [], rows = [];
-  for (const [tid, id] of [['gora', 'titan'], ['toskana', 'jelen'], ['grom', 'titan'], ['monaco', 'goljat'], ['monaco', 'jelen']]) {
+  for (const [tid, id] of [['hiva', 'titan'], ['sosnova', 'jelen'], ['kildare', 'titan'], ['kildare', 'goljat'], ['envalira', 'jelen']]) {
     const T = track(tid); Math.random = seeded(3);
     const r = new C.Race(T, { numAI: 6, playerGrid: 7, laps: 3, playerModel: model(id), assist: 2, seed: 3, difficulty: 1, damage: 2, flags: true });
     r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(3000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
@@ -465,7 +465,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
     rows.push(`${tid}/${id} at ${v0.toFixed(0)} m/s: stood after ${tStop.toFixed(1)} s`);
     if (!parkedOff(T, X) || tStop < 0 || tStop > 12 || hard) bad.push(`${tid}/${id}: ${fmtStand(T, X)}, stood after ${tStop.toFixed(1)} s, ${hard} hard knocks`);
   }
-  for (const [tid, id] of [['jezero', 'tiger'], ['monaco', 'titan']]) {   // standing across the road (spun by the crash that ended it)
+  for (const [tid, id] of [['sosnova', 'tiger'], ['envalira', 'titan']]) {   // standing across the road (spun by the crash that ended it)
     const T = track(tid); Math.random = seeded(4);
     const r = new C.Race(T, { numAI: 4, playerGrid: 5, laps: 3, playerModel: model(id), assist: 2, seed: 4, difficulty: 1, damage: 2, flags: true });
     r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(4000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
@@ -497,7 +497,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
       bad.push(`${what}: ${fmtStand(T, X)}, on the ${X.wreck.side > 0 ? 'right' : 'left'}, stood after ${tStop.toFixed(1)} s, ${places} placements by the marshals`);
   }
   { // the leading rival retiring 40 m before the line of a one-lap race rolls over it: no lap, no finish (the first rival in the order: the player on the autopilot may lead)
-    const T = track('jezero'); Math.random = seeded(17);
+    const T = track('sosnova'); Math.random = seeded(17);
     const r = new C.Race(T, { numAI: 4, playerGrid: 5, laps: 1, playerModel: model('jelen'), assist: 2, seed: 17, difficulty: 1, damage: 2 });
     r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(17000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
     let L = null; for (let i = 0; i < 200 / DT && !L; i++) { step(); const o = r.order.find(c => !c.isPlayer && !c.finished); if (o && o.dist > T.len - 40) L = o; }
@@ -509,7 +509,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
 }
 { // the marshals: a retired car that can not get off (here held where it is: locked) is put on its side's run-off after 8 s, clear of a
   // retired car standing there; the flags: a retired car is an incident (a yellow flag) for 30 s, by when it stands off the road, then not
-  const T = track('jezero'); Math.random = seeded(19);
+  const T = track('sosnova'); Math.random = seeded(19);
   const r = new C.Race(T, { numAI: 5, playerGrid: 6, laps: 3, playerModel: model('jelen'), assist: 2, seed: 19, difficulty: 1, damage: 2, flags: true });
   r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(19000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
   for (let i = 0; i < 25 / DT; i++) step();
@@ -528,7 +528,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
 }
 { // ... and where no spot takes it (the barrier 0.6 m past the asphalt all round): the marshals put it where it is least on the asphalt,
   // once, and leave it there (no placing it again every 8 s); the flags keep the yellow for it past 30 s (it stands on the asphalt)
-  const T = track('jezero'); T.br.fill(T.w + 0.6); T.bl.fill(T.w + 0.6); Math.random = seeded(19);
+  const T = track('rbring'); T.br.fill(T.w + 0.6); T.bl.fill(T.w + 0.6); Math.random = seeded(19);
   const r = new C.Race(T, { numAI: 3, playerGrid: 4, laps: 3, playerModel: model('jelen'), assist: 2, seed: 19, difficulty: 1, damage: 2, flags: true });
   r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(19000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
   for (let i = 0; i < 20 / DT; i++) step();
@@ -541,7 +541,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
     places === 1 && tp > 7.9 && tp < 9.5 && !!X.wreck.fin && X.wreck.stop && p.slack < 0.05 && yel, `${places} placement${places === 1 ? '' : 's'} (the first after ${tp.toFixed(1)} s), ${fmtStand(T, X)}, yellow at 45 s ${yel}`);
 }
 { // the flags: the player overtaking a retired car under the safety car owes nothing (it never comes back past)
-  const T = track('jezero'); let found = 0, warned = 0, pen = 0;
+  const T = track('sosnova'); let found = 0, warned = 0, pen = 0;
   for (const seed of [1, 2, 3]) {
     Math.random = seeded(seed);
     const r = new C.Race(T, { numAI: 6, playerGrid: 7, laps: 4, playerModel: model('jelen'), assist: 2, seed, difficulty: 1, damage: 2, flags: true });
@@ -557,7 +557,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
   check('the flags: passing a retired car under the safety car owes nothing (no warning, no penalty)', found >= 2 && !warned && !pen, `${found} set-ups, ${warned} warnings for it, +${pen} s`);
 }
 { // a wheel knocked off where there are no pits: the marshals refit it (the AI after 1.5 s, the player with the rescue button); 6 s standing
-  const T = track('jezero'); Math.random = seeded(21);
+  const T = track('sosnova'); Math.random = seeded(21);
   const r = new C.Race(T, { numAI: 4, playerGrid: 5, laps: 2, playerModel: model('jelen'), assist: 2, seed: 21, difficulty: 1, damage: 2 });
   r.start(); const P = r.player, A = r.cars.find(c => !c.isPlayer);
   let k = 0; const run = (sec) => { for (let i = 0; i < sec / DT; i++) { Math.random = seeded(21000 + ++k); C.aiControl(P, r, DT); r.step(DT); } };
@@ -572,7 +572,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
 }
 { // failures (okvare) and a lost wheel: a cut tyre that came off with its wheel is gone with it (the marshals fit a new wheel, its tyre
   // whole); a cut tyre on a wheel that stayed on stays cut (no pits here: it limps on, as always)
-  const T = track('jezero'), mk = (seed) => { Math.random = seeded(seed); const r = new C.Race(T, { numAI: 2, playerGrid: 3, laps: 2, playerModel: model('kozorog'), assist: 2, seed, difficulty: 1, damage: 2, faults: true }); r.start(); return r; };
+  const T = track('sosnova'), mk = (seed) => { Math.random = seeded(seed); const r = new C.Race(T, { numAI: 2, playerGrid: 3, laps: 2, playerModel: model('kozorog'), assist: 2, seed, difficulty: 1, damage: 2, faults: true }); r.start(); return r; };
   const cut = (wh, lost) => { const r = mk(31 + wh), P = r.player; for (let i = 0; i < 6 / DT; i++) { C.aiControl(P, r, DT); r.step(DT); }
     P.flt.pw = wh; P.flt.pk = 1; C.detachPart(P, lost); r.rescue(P); return { pw: P.flt.pw, pk: P.flt.pk, fix: P.wreck.fix, wl: P.wreck.wl }; };
   const same = cut(2, 'wheelRL'), other = cut(1, 'wheelRL');
@@ -580,7 +580,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
     same.fix === 1 && same.wl === 0 && same.pw === -1 && same.pk === 0 && other.fix === 1 && other.pw === 1 && other.pk === 1, JSON.stringify({ same, other }));
 }
 { // the team radio's plan for a stop (Race.plan: the place a stop now would give): a retired car is no car to lose a place to
-  const T = track('toskana'); Math.random = seeded(41);
+  const T = track('rbring'); Math.random = seeded(41);
   const r = new C.Race(T, { numAI: 5, playerGrid: 6, laps: 4, playerModel: model('kozorog'), assist: 2, seed: 41, difficulty: 1, damage: 0, radio: true, tyres: true });
   r.start(); const P = r.player; for (let k = 0; k < 45 / DT; k++) { Math.random = seeded(4100 + k); C.aiControl(P, r, DT); r.step(DT); }
   const A = r.order[r.order.indexOf(P) - 1] || null, p1 = r.plan(P); if (A) r.retire(A); const p2 = r.plan(P);
@@ -588,7 +588,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
     !!A && !!p1 && !!p2 && p2.pos === p1.pos - 1 && p2.ahead !== A && p2.behind !== A, JSON.stringify({ A: A && A.name, p1: p1 && p1.pos, p2: p2 && p2.pos, ahead: p2 && p2.ahead && p2.ahead.name }));
 }
 { // a pit track, a race with tyres: a rival with a wheel off comes in for a new one (the stop 1 s longer for it)
-  const T = track('gozd'); Math.random = seeded(31);
+  const T = track('rbring'); Math.random = seeded(31);
   const r = new C.Race(T, { numAI: 5, playerGrid: 6, laps: 4, playerModel: model('modras'), assist: 2, seed: 31, difficulty: 1, damage: 2, tyres: true });
   r.start(); const P = r.player, A = r.cars.find(c => !c.isPlayer);
   let k = 0, want = false, dur = 0, wlAt = -1;
@@ -601,7 +601,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
 }
 { // ... in the rain too: on slicks with the line wet past the wet tyres' mark but below this driver's own (no tyre stop yet), it still
   // comes in at once for the wheel
-  const T = track('gozd'); Math.random = seeded(31);
+  const T = track('rbring'); Math.random = seeded(31);
   const r = new C.Race(T, { numAI: 5, playerGrid: 6, laps: 6, playerModel: model('modras'), assist: 2, seed: 31, difficulty: 1, damage: 2, tyres: true, rain: 0, weather: { at: 0, dur: 30, to: 0.45 } });
   r.start(); const P = r.player, A = r.cars.filter(c => !c.isPlayer).sort((a, b) => ((b.grid * 7) % 13) - ((a.grid * 7) % 13))[0];
   let wl = false, want = false, t = 0, line = 0;
@@ -618,7 +618,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
   // over every car, not one seed's outcomes: the two-wheel rival out at once; the one-wheel rivals refitted (or out with two off); the
   // player's wheel refitted by its rescue, then it drives on; every car out (finished or retired); every retired one with two wheels off;
   // the retired last in the results; no NaN
-  for (const [tid, id, laps] of [['nring', 'kozorog', 1], ['monaco', 'lev', 2]]) {
+  for (const [tid, id, laps] of [['nring', 'kozorog', 1], ['hiva', 'lev', 2]]) {
     const T = track(tid), bad = [], rows = [];
     for (const sd of [51, 53, 55]) {
       Math.random = seeded(sd);
@@ -681,7 +681,7 @@ if (!only.length || only.includes('sokol') || only.includes('panter')) {
     for (let k = 1; k < (T.len * 2 / 15 + 60) / DT && !P.finished; k++) { Math.random = seeded(61000 + k); C.aiControl(P, r, DT); r.step(DT); if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
     return P.lapTimes[1];
   };
-  for (const tid of ['jezero', 'spa', 'monaco']) {
+  for (const tid of ['sosnova', 'spa', 'hiva']) {
     const k = lap('kaze', tid), s = lap('sokol', tid), p = lap('panter', tid);
     check(`${tid}: SOKOL R and PANTER 6 within 2.5 % of the KAZE RS's lap`, Math.abs(s / k - 1) <= 0.025 && Math.abs(p / k - 1) <= 0.025, `kaze ${k.toFixed(2)} s, sokol ${(100 * (s / k - 1)).toFixed(2)} %, panter ${(100 * (p / k - 1)).toFixed(2)} %`);
   }
@@ -730,7 +730,7 @@ if (!only.length) {
     const all = !!w.wreck && Object.keys(pico.parts).every(k => w.lost[k]) && w.wreck.wl === 15 && w.wreck.nL === 4 && !new X.Car(m('kaze'), { phys: 'cs' }).wreck;
     const run30 = (wl) => { const c = HX.mkCar(pico, { v: 0 }); if (wl) { c.wreck.wl = wl; c.wreck.nL = 2; } for (let k = 0; k < 30 / DT; k++) HX.step(c, { thr: 1 }); return c.x; };
     const dOn = run30(0), dHub = run30(3);
-    const T = new X.Track(X.TRACKS.find(d => d.id === 'jezero')); Math.random = seeded(23);
+    const T = new X.Track(X.TRACKS.find(d => d.id === 'sosnova')); Math.random = seeded(23);
     const r = new X.Race(T, { numAI: 4, playerGrid: 5, laps: 3, playerModel: pico, assist: 2, seed: 23, difficulty: 1, damage: 2 });
     r.start(); let k = 0; const run = (sec) => { for (let i = 0; i < sec / DT; i++) { Math.random = seeded(23000 + ++k); X.aiControl(r.player, r, DT); r.step(DT); } };
     run(10); const [a, b, c] = r.cars.filter(o => !o.isPlayer);
@@ -748,7 +748,7 @@ if (!only.length) {
   const { SETUPS } = require('./lib/sim.js'), rows = [];
   let wl = 0, nr = 0;
   for (const id of ['miska', 'sokol', 'perun', 'gad', 'lev', 'pescenjak', 'tiger', 'mravlja', 'titan', 'goljat']) {
-    for (const tid of ['jezero', 'gozd']) {
+    for (const tid of ['sosnova', 'rbring']) {
       const T = track(tid); Math.random = seeded(7);
       const r = new C.Race(T, Object.assign(SETUPS.crash.opts(C, false, 'cs'), { playerModel: model(id) })); r.start();
       let lost = 0;

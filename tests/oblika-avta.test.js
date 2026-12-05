@@ -128,8 +128,8 @@ run('a race from the grid (the Red Bull Ring, 21 rivals: tyres, fuel, strategies
 // 4. the other physics
 run('the other physics (Spa, 5 rivals)', race('spa', { numAI: 5, playerGrid: 3, seed: 4, phys: 'nova', tyres: true }), 10);
 // 5. the open road: the duel in traffic, the run from the police
-run('the duel in traffic (Mount Baldy)', race('baldy', { numAI: 1, playerGrid: 2, laps: 1, seed: 3, traffic: true }), 15);
-run('the run from the police (Mount Baldy)', race('baldy', { numAI: 0, playerGrid: 1, laps: 1, seed: 11, police: true }), 25);
+run('the duel in traffic (Caracoles; Mount Baldy frozen, O-28-56)', race('caracoles', { numAI: 1, playerGrid: 2, laps: 1, seed: 3, traffic: true }), 15);
+run('the run from the police (Caracoles)', race('caracoles', { numAI: 0, playerGrid: 1, laps: 1, seed: 11, police: true }), 25);
 // 6. alone, as in a time trial
 run('a time trial (Pikes Peak)', race('pikes', { numAI: 0, playerGrid: 1, laps: 1, seed: 3, timeTrial: true }), 10);
 
