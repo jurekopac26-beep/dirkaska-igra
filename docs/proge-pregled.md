@@ -37,22 +37,20 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Chamarel, Mavricij | `chamarel` | odprta cesta | 5,0 km | 675 | 39 % | 3 | +339 m |
 | Bâlea, Romunija | `balea` | odprta cesta | 3,5 km | 673 | 38 % | 4 | +232 m |
 | Tapini, Papua Nova Gvineja | `tapini` | kronometer | 0,5 km | 618 | 30 % | 0 | −46 m |
+| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
-| Tapini, Papua Nova Gvineja | `tapini` | kronometer | 0,5 km | 618 | 30 % | 0 | −46 m |
 | Silkeborg, Danska | `silkeborg` | krog | 2,3 km | 595 | 49 % | 1 | ravno |
 | Gudauri, Gruzija | `gudauri` | odprta cesta | 4,8 km | 587 | 39 % | 5 | +260 m |
 | Kågeröd, Švedska | `kagerod` | krog | 2,1 km | 557 | 45 % | 2 | 13 m razpona |
 | Los Caracoles, Čile | `caracoles` | odprta cesta | 10,8 km | 556 | 55 % | 26 | +666 m |
 | Pikes Peak, ZDA | `pikes` | kronometer | 6,1 km | 552 | 54 % | 11 | +439 m |
 | Ngorongoro, Tanzanija | `ngorongoro` | odprta cesta | 3,0 km | 532 | 43 % | 1 | −351 m |
-| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Furka, Švica | `furka` | odprta cesta | 5,0 km | 519 | 45 % | 7 | +371 m |
 | Katu-Jaryk, Rusija | `katu` | kronometer | 4,7 km | 509 | 53 % | 7 | −560 m |
 | Crystal Palace, Anglija | `cpalace` | krog | 3,2 km | 506 | 43 % | 1 | 26 m razpona |
 | Svalvogar, Islandija | `svalvogar` | kronometer | 0,5 km | 463 | 26 % | 0 | −4 m |
-| Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
 | Seul, Južna Koreja | `seoul` | odprta cesta | 2,5 km | 501 | 44 % | 0 | −77 m |
 | Medvode, Slovenija | `medvode` | odprta cesta | 6,3 km | 493 | 57 % | 4 | +183 m |
 | Ujarrás, Kostarika | `ujarras` | odprta cesta | 0,7 km | 490 | 43 % | 0 | +41 m |
@@ -70,6 +68,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Zandvoort, Nizozemska | `zandvoort` | krog | 4,3 km | 366 | 55 % | 4 | ravno |
 | Vaoala, Samoa | `vaoala` | odprta cesta | 1,9 km | 366 | 48 % | 0 | +174 m |
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
+| Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
 | Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 335 | 69 % | 0 | −16 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 1,5 km | 335 | 66 % | 0 | −3 m |
 | Sepang, Malezija | `sepang` | krog | 5,5 km | 304 | 63 % | 4 | 21 m razpona |
@@ -93,9 +92,11 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
 | Luanda, Angola | `luanda` | odprta cesta | 3,5 km | 119 | 85 % | 0 | +0 m |
-| Longyearbyen, Norveška | `longyearbyen` | odprta cesta | 4,3 km | 60 | 92 % | 0 | +112 m |
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
+
+## Izletna cona: obstoječe izjeme
+Merilo: pregrada do ~3 m od roba asfalta na več kot polovici dolžine = izletne cone ni (`node tools/izletna-cona.js <id>`). Pet prog na `main` je to že imelo, ostanejo **nespremenjene** (odločitev O-2-1, 2. 12. 2026) in se ne štejejo kot napaka: Envalira (100 %), Tapini (100 %, padec brez ograje), Mapileng (64 %), Sa Calobra (59 %), Tianmen (52 %). Izjeme mest, Kali Gandaki, Musandam, Limalimo in Darvaz veljajo kot doslej.
 
 ## Do 60 m ob cesti
 
@@ -182,7 +183,6 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Spa, Belgija** (`spa`, asfalt): Rdeče-beli robniki, zelen pas, nato asfaltni izteki; gramoz zunaj šestih ovinkov (upočasni avto); Betonski zidovi ob ciljni ravnini, gumijaste pregrade pri počasnih ovinkih, drugod dvojne jeklene ograje; Smrekovi nasadi v vrstah, jase z orlovo praprotjo in brezami, bukovi gozdovi, pokošeni pašniki; Stavba boksov in garaže, tribune z barvnimi sedeži, hiše s skrilastimi strehami, redarske postaje; Potok Eau Rouge dvakrat pod progo: rjasto rdeč, brzice, pena pri propustih; Odri s TV kamero, veliki zasloni, table 300/200/100 m; gledalci v redkih skupinah. Dlje: Gozdovi Arden s strmimi pobočji.
 - **Suzuka, Japonska** (`suzuka`, asfalt): Rdeče-beli robniki, gramozni izleti s stenami iz gum, lovilne ograje; Table za zaviranje 300/200/100 m pred prvim ovinkom, lasnico, Spoonom in šikano; Križanje osmice: most z betonskimi ograjami, spodaj cesta med opornimi zidovi; Prave tribune ob progi in stavba boksov s kontrolnim stolpom; stavbe v okolici; Gozdovi, ribniki in češnje v cvetu (aprilski dan); Trava ob progi in na zelenicah pokošena v svetle in temnejše pasove. Dlje: Za tribunami zabavišče z velikim kolesom, ki se vrti.
 - **Svalvogar, Islandija** (`svalvogar`, makadam, proga za cisterno): Brez ograj: na strani morja prepad tik ob robu (polica v pobočju nad morjem), na drugi strani lomljena skalna stopnica; Grbine in jame v makadamu; Mah in trava brez dreves, temna skala na strminah, balvani; Morje pod cesto; ovce ob cesti
-- **Tapini, Papua Nova Gvineja** (`tapini`, zemlja, proga za cisterno): Brez ograj: prepad na desni skoraj vso pot tik ob robu, pod njim gozd v sopari; na levi lomljena skalna stopnica in gozdnato pobočje; Grbine v rjavi zemlji; Deževni gozd z listavci, trava na grebenih; Papige nad cesto
 - **Tianmen, Kitajska** (`tianmen`, asfalt): Jeklene ograje, kjer teren pada; belo-črni betonski bloki na zunanji strani serpentin; Betonski podporni zidovi, kjer krak leži nad spodnjim; 14 ostrih serpentin; Strme apnenčaste stene in skalni stebri s progami, skale ob cesti; Gost subtropski gozd: zimzeleni listavci, bori, bambus ob cesti, grmičevje na policah; Zanka pri 90. ovinku: most ~12 m nad spodnjo cesto, betonski parapeti, nizka zidova; Modre table s številko ovinka; promet večinoma avtobusi in kombiji, pri cilju parkirišče. Dlje: Gore, dolina z mestom, apnenčasti stolpi, žičnica z rdečimi kabinami, nizki oblaki.
 - **Yungas, Bolivija** (`yungas`, makadam, proga za cisterno): Brez ograj: prepad na levi skoraj vso pot tik ob robu, pod njim megla nad oblačnim gozdom; na desni lomljena skalna stopnica in zeleno pobočje; Grbine v makadamu; Gost oblačni gozd z listavci, megla; Kondorji nad dolino, nosati medvedki ob cesti
 - **Ujarrás, Kostarika** (`ujarras`, asfalt): Tropski gozd do ceste, ob cesti trava, papige; Jeklene ograje, kjer teren pada in na zunanji strani ostrejših ovinkov; Razgledišče na ~40 % dolžine dirke tik ob cesti: terasa s ploščicami na podpornem zidu, bela balustrada, nadstrešek z mizami, kiosk, korita z bugenvilijami, cvetoča drevesa in palma
