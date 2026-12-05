@@ -8,13 +8,32 @@
   const t = (o, a, b) => sl(o) ? a : b;
   const denar = (n) => '$' + Math.round(n).toLocaleString('en-US');
   const zv = (n, od) => '<span class="km-z">' + '★'.repeat(n) + '<i>' + '★'.repeat(Math.max(0, od - n)) + '</i></span>';
-  const SVG_HELI = '<svg viewBox="0 0 160 80" aria-hidden="true"><path d="M20 22h120" stroke="#2a3340" stroke-width="3"/><path d="M80 22v8" stroke="#2a3340" stroke-width="4"/>'
-    + '<path d="M44 52c0-14 12-22 32-22h18c14 0 22 8 22 18v6H54c-6 0-10-1-10-2z" fill="#e9eef4"/><path d="M44 52c0-14 12-22 32-22h4v24H54c-6 0-10-1-10-2z" fill="#2e7fc1"/>'
-    + '<path d="M84 34h14v12H84z" fill="#24303d"/><path d="M114 44l34-6v6l-34 6z" fill="#2e7fc1"/><path d="M144 30l6 14h-6z" fill="#2e7fc1"/>'
-    + '<path d="M52 66h56M62 56v10M98 56v10" stroke="#2a3340" stroke-width="3"/></svg>';
-  const SVG_LETALO = '<svg viewBox="0 0 160 80" aria-hidden="true"><path d="M30 34h104l-8 6H40z" fill="#f2f5f8"/><path d="M26 46c0-6 6-10 14-10h70l30 4v8l-30 4H40c-8 0-14-2-14-6z" fill="#e9eef4"/>'
-    + '<path d="M120 40l14-18h8l-6 22z" fill="#2e7fc1"/><path d="M46 40h18v6H46z" fill="#24303d"/><path d="M26 46h104" stroke="#2e7fc1" stroke-width="3"/>'
-    + '<path d="M20 38v16" stroke="#2a3340" stroke-width="3"/><circle cx="52" cy="62" r="4" fill="#24303d"/><circle cx="76" cy="62" r="4" fill="#24303d"/></svg>';
+  // the cards' pictures as in the plan (airfield.webp): white and blue, shaded, on the sky's gradient. Nothing black: the glass is navy.
+  const DEF = '<defs><linearGradient id="kmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fb"/><stop offset=".6" stop-color="#dfe6ee"/><stop offset="1" stop-color="#b9c5d3"/></linearGradient>'
+    + '<linearGradient id="kmM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a9ad6"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>'
+    + '<linearGradient id="kmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d5674"/><stop offset="1" stop-color="#1c2a3e"/></linearGradient></defs>';
+  const SVG_HELI = '<svg viewBox="0 0 240 130" aria-hidden="true">' + DEF
+    + '<ellipse cx="112" cy="112" rx="64" ry="4" fill="#1d3f66" opacity=".35"/>'
+    + '<path d="M28 30 L206 22" stroke="#5c6878" stroke-width="2.4" stroke-linecap="round"/><rect x="114" y="24" width="8" height="12" rx="2" fill="#7b8796"/>'
+    + '<path d="M150 64 L214 52 L216 60 L152 76 Z" fill="url(#kmB)"/><path d="M152 72 L215 58 L216 61 L152 76 Z" fill="url(#kmM)"/>'
+    + '<path d="M204 54 L214 30 L222 30 L218 58 Z" fill="url(#kmM)"/><circle cx="216" cy="58" r="7" fill="none" stroke="#7b8796" stroke-width="2"/>'
+    + '<path d="M40 82 C40 56 64 40 98 38 L132 38 C150 38 162 50 164 66 L164 80 C164 88 156 92 146 92 L62 92 C48 92 40 90 40 82 Z" fill="url(#kmB)"/>'
+    + '<path d="M40 82 C40 76 42 72 46 68 L164 68 L164 80 C164 88 156 92 146 92 L62 92 C48 92 40 90 40 82 Z" fill="url(#kmM)"/>'
+    + '<path d="M44 74 C46 56 62 44 86 42 L92 42 L92 70 L44 74 Z" fill="url(#kmG)"/><rect x="98" y="46" width="18" height="18" rx="3" fill="url(#kmG)"/><rect x="120" y="46" width="18" height="18" rx="3" fill="url(#kmG)"/>'
+    + '<path d="M66 92 L60 104 M140 92 L146 104 M44 106 L170 104" stroke="#5c6878" stroke-width="3" stroke-linecap="round" fill="none"/>'
+    + '<path d="M44 106 C40 106 38 102 40 100" stroke="#5c6878" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  const SVG_LETALO = '<svg viewBox="0 0 240 130" aria-hidden="true">' + DEF
+    + '<ellipse cx="120" cy="116" rx="72" ry="4" fill="#1d3f66" opacity=".35"/>'
+    + '<path d="M18 40 L226 26 L228 34 L20 50 Z" fill="url(#kmB)"/><path d="M20 46 L228 31 L228 34 L20 50 Z" fill="url(#kmM)"/>'
+    + '<path d="M44 74 C44 62 58 56 76 56 L170 58 L214 66 L214 76 L170 82 L74 88 C56 88 44 84 44 74 Z" fill="url(#kmB)"/>'
+    + '<path d="M46 78 L214 70 L214 74 L170 80 L74 86 C60 86 50 84 46 78 Z" fill="url(#kmM)"/>'
+    + '<path d="M188 62 L206 30 L218 30 L214 66 Z" fill="url(#kmB)"/><path d="M204 34 L218 30 L216 46 L200 44 Z" fill="url(#kmM)"/>'
+    + '<path d="M188 70 L230 64 L230 70 L190 76 Z" fill="url(#kmB)"/>'
+    + '<path d="M90 58 L102 46 L140 44 L146 60 Z" fill="url(#kmG)"/><path d="M112 46 L114 60" stroke="#dfe6ee" stroke-width="2"/>'
+    + '<path d="M100 40 L92 56 M146 38 L148 56" stroke="#9aa6b4" stroke-width="2.4"/>'
+    + '<ellipse cx="40" cy="74" rx="6" ry="9" fill="url(#kmM)"/><path d="M36 52 L34 96" stroke="#8a96a4" stroke-width="3" stroke-linecap="round" opacity=".8"/>'
+    + '<path d="M70 86 L64 104 M128 84 L132 104" stroke="#5c6878" stroke-width="3"/><circle cx="64" cy="106" r="6" fill="#4a5568"/><circle cx="64" cy="106" r="2.4" fill="#c9d3e0"/>'
+    + '<circle cx="132" cy="106" r="6" fill="#4a5568"/><circle cx="132" cy="106" r="2.4" fill="#c9d3e0"/><path d="M120 100 L144 98 L146 104 L122 106 Z" fill="url(#kmM)"/></svg>';
 
   function okno(root, cls, html, onClick, back) {
     const el = document.createElement('div');
@@ -45,37 +64,66 @@
     return w;
   }
 
-  // AIRFIELD. o: { view (KarieraMesta.letalisceView), film(id) ('heli' | 'letalo'; the touch starts it, no START), close(), sl }
+  // AIRFIELD, as in the plan: TV FILMING / AIRFIELD, ✕, two cards (picture, name, »Can hover«, ›); the chosen one has the orange border,
+  // the check and the record button. o: { view (KarieraMesta.letalisceView), izbran ('heli'), film(id) (the touch starts it, no START), close(), sl }
   function letalisce(root, o) {
-    const v = o.view;
-    const kart = v.letala.map(l => '<button class="km-letalo" data-km-film="' + l.id + '"><span class="km-slika">' + (l.id === 'heli' ? SVG_HELI : SVG_LETALO) + '</span>'
-      + '<span class="km-ime">' + esc(sl(o) ? l.sl : l.name) + '<small>' + esc(sl(o) ? l.subSl : l.sub) + '</small></span><span class="km-rec" aria-hidden="true"></span></button>').join('');
+    const v = o.view, izb = o.izbran || 'heli';
+    const kart = v.letala.map(l => '<button class="km-letalo' + (l.id === izb ? ' sel' : '') + '" data-km-film="' + l.id + '"><span class="km-slika">' + (l.id === 'heli' ? SVG_HELI : SVG_LETALO) + '</span>'
+      + '<span class="km-ime">' + esc(sl(o) ? l.sl : l.name).toUpperCase() + '<small>' + esc(sl(o) ? l.subSl : l.sub) + '</small></span><span class="km-pus" aria-hidden="true">›</span>'
+      + '<span class="km-kljuk" aria-hidden="true"></span><span class="km-rec" aria-hidden="true"></span></button>').join('');
     let gre = false;
-    const w = okno(root, 'km-letalisce', '<div class="km-okno">' + glava(o, t(o, 'TV SNEMANJE', 'TV FILMING'), v.name, v.zvezdice, v.max)
+    const w = okno(root, 'km-letalisce', '<div class="km-okno">' + glava(o, t(o, 'TV SNEMANJE', 'TV FILMING'), t(o, 'LETALIŠČE', 'AIRFIELD'))
       + '<div class="km-letala">' + kart + '</div></div>',
-      (q) => { const b = q('[data-km-film]'); if (!b || gre) return; gre = true; b.classList.add('sel'); w.close(); if (o.film) o.film(b.dataset.kmFilm); }, o.close);
+      (q) => { const b = q('[data-km-film]'); if (!b || gre) return; gre = true; w.el.querySelectorAll('.km-letalo').forEach(x => x.classList.toggle('sel', x === b)); w.close(); if (o.film) o.film(b.dataset.kmFilm); }, o.close);
     return w;
   }
 
-  // the filming's screen (over the replay): REC m:ss and IN FRAME %, the star marks on its bar. set(seconds, %) each frame or less
+  // the filming's screen over the replay, as in the plan: ● REC m:ss, REPLAY <race>, IN FRAME % with the bar and its stars, the orange corners
+  // and »YOU« round the car, ❚❚, MOVE (the stick), UP and DOWN. set(seconds, %, car) — car: { x, y, w, h } in px on the screen, or null (out).
+  // o: { ime, kader, pause(), move(dx, dy) (-1..1, 0 0 on release), gor(on), dol(on), sl }. DOM only; only what changed is written.
   function hud(root, o) {
     o = o || {};
-    const k = (o.kader || M.KADER), marks = k.map((p, i) => '<i style="left:' + p + '%"><b>★</b></i>').join('');
+    const k = (o.kader || M.KADER), marks = k.map((p) => '<i style="left:' + p + '%"></i><em style="left:' + p + '%">★</em>').join('');
     const el = document.createElement('div');
     el.className = 'km-hud';
-    el.innerHTML = '<div class="km-rec-c"><span class="km-pika"></span>REC <span data-t>0:00</span></div>'
-      + (o.ime ? '<div class="km-repl"><b>REPLAY</b> ' + esc(o.ime) + '</div>' : '')
-      + '<div class="km-kader"><div class="km-kv"><span>IN FRAME</span><b data-p>0</b><small>%</small></div><div class="km-bar"><u data-b></u>' + marks + '</div></div>';
+    el.innerHTML = '<div class="km-lev"><div class="km-pil"><span class="km-pika"></span>REC <span data-t>0:00</span></div>'
+      + (o.ime ? '<div class="km-pil km-repl"><b>REPLAY</b>' + esc(o.ime) + '</div>' : '')
+      + '<div class="km-kader"><div class="km-kv"><span class="km-ok-ik" aria-hidden="true"></span><span>IN FRAME</span><b data-p>0</b><small>%</small></div><div class="km-bar"><u data-b></u>' + marks + '</div></div></div>'
+      + '<div class="km-okv" hidden><span class="km-you">' + t(o, 'TI', 'YOU') + '</span><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>'
+      + '<button class="km-pavza" data-h="p" aria-label="' + t(o, 'Premor', 'Pause') + '"></button>'
+      + '<div class="km-move"><span>' + t(o, 'PREMIK', 'MOVE') + '</span><div class="km-pal" data-h="m"><b>‹</b><b>›</b><b>˄</b><b>˅</b><i></i></div></div>'
+      + '<div class="km-gd"><button data-h="u"><b>˄</b>' + t(o, 'GOR', 'UP') + '</button><button data-h="d"><b>˅</b>' + t(o, 'DOL', 'DOWN') + '</button></div>';
     (root || document.body).appendChild(el);
-    const T = el.querySelector('[data-t]'), Pn = el.querySelector('[data-p]'), B = el.querySelector('[data-b]'), I = el.querySelectorAll('.km-bar i');
-    let last = '';
+    const T = el.querySelector('[data-t]'), Pn = el.querySelector('[data-p]'), B = el.querySelector('[data-b]'), E = el.querySelectorAll('.km-bar em'), F = el.querySelector('.km-okv');
+    const pal = el.querySelector('[data-h="m"]'), gumb = pal.querySelector('i');
+    // the controls (pointer events; the rest of the screen lets the touches through)
+    el.querySelector('[data-h="p"]').addEventListener('click', () => { if (o.pause) o.pause(); });
+    for (const [h, f] of [['u', 'gor'], ['d', 'dol']]) {
+      const b = el.querySelector('[data-h="' + h + '"]');
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (o[f]) o[f](true); });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (o[f]) o[f](false); });
+    }
+    let id = null;
+    const premik = (e) => {
+      const r = pal.getBoundingClientRect(), R = r.width / 2;
+      let dx = (e.clientX - r.left - R) / R, dy = (e.clientY - r.top - R) / R; const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; }
+      gumb.style.transform = 'translate(' + (dx * R * .55) + 'px,' + (dy * R * .55) + 'px)'; if (o.move) o.move(dx, dy);
+    };
+    pal.addEventListener('pointerdown', (e) => { id = e.pointerId; try { pal.setPointerCapture(id); } catch (x) { /* (old browsers) */ } premik(e); });
+    pal.addEventListener('pointermove', (e) => { if (e.pointerId === id) premik(e); });
+    for (const ev of ['pointerup', 'pointercancel']) pal.addEventListener(ev, (e) => { if (e.pointerId !== id) return; id = null; gumb.style.transform = ''; if (o.move) o.move(0, 0); });
+    let last = '', lastF = '';
     return {
       el,
-      set(s, pct) {
+      set(s, pct, car) {
         const p = Math.max(0, Math.min(100, Math.floor(pct))), m = Math.floor(s / 60), c = Math.floor(s % 60), key = m + ':' + c + ':' + p;
-        if (key === last) return; last = key;   // (only when it changes: no layout every frame)
-        T.textContent = m + ':' + String(c).padStart(2, '0'); Pn.textContent = p; B.style.width = p + '%';
-        I.forEach((x, i) => x.classList.toggle('dos', p >= k[i]));
+        if (key !== last) {   // (only when it changes: no layout every frame)
+          last = key; T.textContent = m + ':' + String(c).padStart(2, '0'); Pn.textContent = p; B.style.width = p + '%';
+          E.forEach((x, i) => x.classList.toggle('dos', p >= k[i]));
+        }
+        const fk = car ? Math.round(car.x) + ',' + Math.round(car.y) + ',' + Math.round(car.w || 120) + ',' + Math.round(car.h || 90) : '';
+        if (fk === lastF) return; lastF = fk; F.hidden = !car;
+        if (car) { const w = car.w || 120, h = car.h || 90; F.style.cssText = 'left:' + (car.x - w / 2) + 'px;top:' + (car.y - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px'; }
       },
       close() { el.remove(); },
     };
