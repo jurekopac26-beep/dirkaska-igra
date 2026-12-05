@@ -33,6 +33,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Džebel Hafit, Združeni arabski emirati | `hafit` | odprta cesta | 4,8 km | 692 | 30 % | 11 | +394 m |
 | Chamarel, Mavricij | `chamarel` | odprta cesta | 5,0 km | 675 | 39 % | 3 | +339 m |
 | Bâlea, Romunija | `balea` | odprta cesta | 3,5 km | 673 | 38 % | 4 | +232 m |
+| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
@@ -44,11 +45,9 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Pikes Peak, ZDA | `pikes` | kronometer | 6,1 km | 552 | 54 % | 11 | +439 m |
 | Minas, Urugvaj | `minas` | kronometer | 5,6 km | 552 | 37 % | 1 | −21 m |
 | Ngorongoro, Tanzanija | `ngorongoro` | odprta cesta | 3,0 km | 532 | 43 % | 1 | −351 m |
-| Tatev, Armenija | `tatev` | odprta cesta | 7,2 km | 673 | 51 % | 19 | +225 m |
 | Furka, Švica | `furka` | odprta cesta | 5,0 km | 519 | 45 % | 7 | +371 m |
 | Katu-Jaryk, Rusija | `katu` | kronometer | 4,7 km | 509 | 53 % | 7 | −560 m |
 | Crystal Palace, Anglija | `cpalace` | krog | 3,2 km | 506 | 43 % | 1 | 26 m razpona |
-| Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
 | Seul, Južna Koreja | `seoul` | odprta cesta | 2,5 km | 501 | 44 % | 0 | −77 m |
 | Medvode, Slovenija | `medvode` | odprta cesta | 6,3 km | 493 | 57 % | 4 | +183 m |
 | Ujarrás, Kostarika | `ujarras` | odprta cesta | 0,7 km | 490 | 43 % | 0 | +41 m |
@@ -66,6 +65,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Zandvoort, Nizozemska | `zandvoort` | krog | 4,3 km | 366 | 55 % | 4 | ravno |
 | Vaoala, Samoa | `vaoala` | odprta cesta | 1,9 km | 366 | 48 % | 0 | +174 m |
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
+| Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
 | Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 335 | 69 % | 0 | −16 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 1,5 km | 335 | 66 % | 0 | −3 m |
 | Sepang, Malezija | `sepang` | krog | 5,5 km | 304 | 63 % | 4 | 21 m razpona |
@@ -89,9 +89,11 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
 | Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
 | Luanda, Angola | `luanda` | odprta cesta | 3,5 km | 119 | 85 % | 0 | +0 m |
-| Longyearbyen, Norveška | `longyearbyen` | odprta cesta | 4,3 km | 60 | 92 % | 0 | +112 m |
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
+
+## Izletna cona: obstoječe izjeme
+Merilo: pregrada do ~3 m od roba asfalta na več kot polovici dolžine = izletne cone ni (`node tools/izletna-cona.js <id>`). Pet prog na `main` je to že imelo, ostanejo **nespremenjene** (odločitev O-2-1, 2. 12. 2026) in se ne štejejo kot napaka: Envalira (100 %), Tapini (100 %, padec brez ograje), Mapileng (64 %), Sa Calobra (59 %), Tianmen (52 %). Izjeme mest, Kali Gandaki, Musandam, Limalimo in Darvaz veljajo kot doslej.
 
 ## Do 60 m ob cesti
 
