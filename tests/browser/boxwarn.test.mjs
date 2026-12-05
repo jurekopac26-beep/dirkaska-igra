@@ -11,14 +11,31 @@
 // warning (at the left, under the stack) and the sign (at the middle of the top) both shown and not one over the other, in every way of steering.
 //   node tests/browser/boxwarn.test.mjs            (SHOTS=<folder>: a picture of each place)
 import path from 'node:path';
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('BOKSI');
 const SHOTS = process.env.SHOTS || '';
+const SEME = +process.env.BOXWARN_SEME || 7;
 const srv = await serve();
 const browser = await launch();
 const OR = { port: { width: 360, height: 640 }, land: { width: 640, height: 360 } };
 // on to the race (the intro and the lights stepped, no gas)
+// the race from the menu as lib.mjs's startTrack starts it, but paused as it is there, before the main loop steps it in real time (the loading
+// screen's off: the observer's call comes before the next frame), as tests/browser/pits.test.mjs starts it: with startTrack's 300 ms of real
+// frames the race was a different one each run even in the test mode (the stop due in the second lap or the third)
+const startPaused = (page, id) => page.evaluate(async (id) => {
+  const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), there = () => g.race && g.race.track.def.id === id;
+  g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
+  const card = document.querySelector(`[data-track="${id}"]`); if (!card) throw new Error('no track card ' + id);
+  card.click(); await wait(150);
+  const mo = new MutationObserver(() => { if (there()) { g.pause(); mo.disconnect(); } });
+  mo.observe(document.getElementById('loading'), { attributes: true, attributeFilter: ['class'] });
+  g.onAction('start'); if (there()) { g.pause(); mo.disconnect(); }   // (its world built already: the race there at once)
+  for (let k = 0; k < 1200 && !there(); k++) await wait(100);
+  mo.disconnect();
+  if (!there()) throw new Error('race did not start on ' + id);
+  return { phase: g.phase, t: g.race.time, repro: !!(g.repro && g.repro.on) };
+}, id);
 const toRacing = (page) => page.evaluate(() => { const g = window.__game; g.pause(); for (let k = 0; k < 800 && g.phase !== 'racing'; k++) g.sim(0.05, false, 0, 0); return g.phase; });
 const frames = (page, n = 2) => page.evaluate((n) => new Promise(r => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 // the race on (paused, a quarter of a second at a time on autopilot, the HUD after each) until fn(g, P, dE, opt) (dE: the metres to this lap's
@@ -126,10 +143,15 @@ async function clearOfSign(page) {
 const unhold = (page) => page.evaluate(() => { const $ = (id) => document.getElementById(id); $('h-flt').className = ''; $('h-flag').className = ''; $('h-note').className = ''; $('h-split').className = ''; $('h-msg').className = ''; $('toast').classList.remove('show'); });
 
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', fuel: 1, length: 'long', radio: 0, damage: 0, weather: 'dry', tod: 'day', tower: 1 }, OR.land, { touch: true, context: { reducedMotion: 'reduce' }, seed: 11 });
+  // (the races repeatable: the test mode's seed (?proga=rbring&t=1&seme=, the quick entry), each race of the visit started from the menu
+  // with its own dice. Started with the page's dice, a race was a different one each run (docs/nestabilni-testi.md, cause 4): Trois-Rivières'
+  // car stood in its first lap through all the steps (1632, 1673, 1675; then without the rescue in run, cause 3). BOXWARN_SEME: another race)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=rbring&t=1&seme=' + SEME, { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', fuel: 1, length: 'long', radio: 0, damage: 0, weather: 'dry', tod: 'day', tower: 1 }, OR.land, { touch: true, context: { reducedMotion: 'reduce' }, seed: SEME });
+  await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });   // (the quick entry's race, 1 s after the start: not used)
 
   // 1. the Red Bull Ring: to the lap the stop is due, on to 300 m before its way in
-  await startTrack(page, 'rbring');
+  const st_rbring = await startPaused(page, 'rbring');
+  T.check('the Red Bull Ring: the race repeatable (the test mode, the seed), paused on the grid (its intro, not started)', st_rbring.phase === 'intro' && st_rbring.t === 0 && st_rbring.repro, JSON.stringify(st_rbring));
   await page.evaluate(() => { const F = window.__game.race.fl; if (F) F.scUsed = true; });   // (no safety car: two AI cars stopped together early on would bring one out, and the timed laps and stops here would not hold)
   await page.evaluate(() => { window.__game.race.player.kt = null; });   // (every car offline has a tyre each of its own since 1. 11. 2026, Car.kt, on a circuit worn four times as fast: the stop for the fuel checked on a car without them, as in a race with a friend, as tests/browser/hud.test.mjs does)
   await toRacing(page);
@@ -159,7 +181,8 @@ try {
   // 2. Trois-Rivières in English (the lane on the left): a stop due at the second lap's line (half a tank left at the end of the first, the
   // burn measured: it would not reach the third lap's way in), not made
   await page.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); g.onAction('to-settings'); document.querySelector('[data-set="lang"] button[data-v="en"]').click(); g.onAction('settings-done'); });
-  await startTrack(page, 'troisrivieres');
+  const st_troisrivieres = await startPaused(page, 'troisrivieres');
+  T.check('Trois-Rivières: the race repeatable (the test mode, the seed), paused on the grid (its intro, not started)', st_troisrivieres.phase === 'intro' && st_troisrivieres.t === 0 && st_troisrivieres.repro, JSON.stringify(st_troisrivieres));
   await page.evaluate(() => { const F = window.__game.race.fl; if (F) F.scUsed = true; });   // (no safety car: two AI cars stopped together early on would bring one out, and the timed laps and stops here would not hold)
   await page.evaluate(() => { window.__game.race.player.kt = null; });   // (every car offline has a tyre each of its own since 1. 11. 2026, Car.kt, on a circuit worn four times as fast: the stop for the fuel checked on a car without them, as in a race with a friend, as tests/browser/hud.test.mjs does)
   await toRacing(page);
