@@ -110,15 +110,12 @@
 
   // the sheen: shared uniforms (the patched programs are the same on every rebuild)
   const U = { dzQ: { value: new THREE.Vector4() }, dzW: { value: 0 }, dzSky: { value: new THREE.Color(0.6, 0.63, 0.66) }, dzC: { value: new THREE.Vector3() } };   // (dzC: the camera; three.js r128 gives a Lambert material no cameraPosition)
-  /* the wet asphalt's look, three versions to choose from (docs/mokra-cesta.md; until one is chosen none is on: the sheen as it was).
-     Only the picture: the same materials and programs' count, no mesh, no draw call, no vertex more. dzQ = (glare, puddles, drops, time):
+  /* the wet asphalt's look (docs/mokra-cesta.md, Matej's choice B, 5. 12.): only the picture, no mesh, no draw call, no vertex more.
+     dzQ = (glare, puddles, drops, time):
        glare    the wet road bright towards the horizon (the low sky in the film of water, a broader lobe than the smooth water's Fresnel)
        puddles  standing water where the film is thickest: a darker bottom looking down into it, a mirror of the sky towards a glancing view
-       drops    the rain's rings on the water, spreading and fading (near the camera only: far away they would only flicker)
-     index.html?mokro=a|b|c (or World.dez.mokro = 'a') shows one. */
-  const MOKRO = { a: [1, 0, 0.5], b: [0.6, 0.6, 0.8], c: [1, 1, 1] };
-  let mokro = '';
-  try { const q = new URLSearchParams(location.search).get('mokro'); if (q && MOKRO[q]) mokro = q; } catch (_) { /* no address */ }
+       drops    the rain's rings on the water, spreading and fading (near the camera only: far away they would only flicker) */
+  const MOKRO = [0.6, 0.6, 0.8];
   const VS = '#include <common>\nvarying vec3 dzP;\nvarying vec3 dzU;';
   const VB = '#include <project_vertex>\n{ vec4 dzQ = vec4( transformed, 1.0 ); vec3 dzM = objectNormal;\n#ifdef USE_INSTANCING\ndzQ = instanceMatrix * dzQ; dzM = mat3( instanceMatrix ) * dzM;\n#endif\n' +
     'dzP = ( modelMatrix * dzQ ).xyz; dzM = mat3( modelMatrix ) * dzM; dzU = dot( dzM, dzM ) > 1e-8 ? normalize( dzM ) : vec3( 0.0, 1.0, 0.0 ); }';
@@ -134,7 +131,7 @@
     '  float dzT = 0.65 * dzN( dzP.xz * 0.05 ) + 0.35 * dzN( dzP.xz * 0.23 + 11.0 );\n' +   // (where the film of water is thicker: still patches, a mirror; else the rough, wet stone)
     '  float dzK = smoothstep( 0.75, 0.95, dzM.y );\n' +   // (only what faces the sky holds a film of water: the road, not a kerb's side or a wall)
     '  float dzA = clamp( dzF * ( 0.7 + 0.35 * smoothstep( 0.45, 0.8, dzT ) ), 0.0, 0.85 );\n' +
-    '  if ( dzQ.x + dzQ.y + dzQ.z > 0.0 ) {\n' +   // (a version of the wet look chosen: MOKRO)
+    '  {\n' +
     '    float dzE = 1.0 - clamp( abs( dot( dzV, dzM ) ), 0.0, 1.0 ), dzG = 0.74 - 0.14 * dzQ.y;\n' +
     '    float dzL = dzQ.y * smoothstep( dzG, dzG + 0.05, 0.6 * dzN( dzP.xz * 0.13 + 3.7 ) + 0.4 * dzN( dzP.xz * 0.41 + 7.1 ) );\n' +   // (the puddles: more and larger with dzQ.y)
     '    float dzO = dzQ.z * dzR( dzP.xz, dzQ.w ) * ( 1.0 - smoothstep( 16.0, 38.0, length( dzC - dzP ) ) );\n' +
@@ -184,7 +181,7 @@
     if (!S || out !== S.o) return;
     const r = race && !S.snow ? Math.max(0, Math.min(1, +race.rain || 0)) : 0, w = race && !S.snow ? Math.max(0, Math.min(1, race.water != null ? +race.water : r)) : 0;   // (in the snow: no rain's look)
     S.r = r; S.w = w; U.dzW.value = w * S.L.sheen;
-    const Q = MOKRO[mokro]; if (Q) U.dzQ.value.set(Q[0], Q[1], Q[2] * Math.min(1, r * 1.5), (+t || 0) % 600); else U.dzQ.value.set(0, 0, 0, 0);   // (the rings only while it rains: a road still wet after the rain has none)
+    U.dzQ.value.set(MOKRO[0], MOKRO[1], MOKRO[2] * Math.min(1, r * 1.5), (+t || 0) % 600);   // (the rings only while it rains: a road still wet after the rain has none)
   };
 
   // for one picture: render.js's values kept (K), this place's rain on them, then K put back after the picture (a picture inside a picture,
@@ -224,5 +221,5 @@
     if (S && S.L.sea) S.sea.forEach((m, i) => { if (K.sea[i]) m.color.copy(K.sea[i]); });
   }
 
-  World.dez = { LOOK, U, MOKRO, get mokro() { return mokro; }, set mokro(v) { mokro = MOKRO[v] ? v : ''; }, get S() { return S; }, get K() { return { depth: K.depth, on: K.on, cams: camD }; } };   // (for the tests and tools)
+  World.dez = { LOOK, U, MOKRO, get S() { return S; }, get K() { return { depth: K.depth, on: K.on, cams: camD }; } };   // (for the tests and tools)
 })();
