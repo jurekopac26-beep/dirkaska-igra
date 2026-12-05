@@ -1715,23 +1715,26 @@
   }
  },
  "krasnahorka": {
-  "meshes": 426,
-  "verts": 372871,
+  "meshes": 491,
+  "verts": 409242,
   "instances": 3905,
   "props": 166,
   "crowd": 79,
-  "world": "ebfd0c95",
+  "world": "c80f1b09",
   "propsHash": "a4c00588",
   "floor": "4011899b/7364",
   "groups": {
-   "-:MeshLambertMaterial": "926d76a1",
+   "-:MeshLambertMaterial": "8d15b864",
    "-:MeshPhongMaterial": "bad9563f",
    "-:MeshBasicMaterial": "53339fdc",
    "crowd:MeshLambertMaterial": "f2cb8e6",
    "flags:MeshLambertMaterial": "303dbfda",
-   "ao:MeshBasicMaterial": "330ea12b",
+   "ao:MeshBasicMaterial": "928c12e0",
    "tyremarks:MeshBasicMaterial": "394556b2",
-   "roadwear:MeshLambertMaterial": "c1369259"
+   "roadwear:MeshLambertMaterial": "c1369259",
+   "life:MeshLambertMaterial": "f6c383a3",
+   "lifeShadow:MeshBasicMaterial": "82130dbd",
+   "life:MeshBasicMaterial": "3832c2e"
   }
  },
  "trebevic": {
