@@ -62,29 +62,37 @@
       for (let k = a; k < b; k++) { const dx = XZ[2 * k] - T.px[i], dz = XZ[2 * k + 1] - T.pz[i], d = dx * dx + dz * dz; if (d < best) { best = d; bk = k; } }
       if (best > 625 && k0 >= 0) { k0 = -1; i--; continue; }   // (lost: search the whole line again)
       near[i] = best <= 625 ? bk : -1; if (best <= 625) k0 = bk; }
-    const GC = groundCol(out), COLS = 6, pos = new Float32Array(N * 2 * COLS * 3), col = new Float32Array(N * 2 * COLS * 3), idx = [], live = new Uint8Array(N * 2);
+    /* the samples the mesh is built on (the data is per 10 m): one at most every ~6 m, and every one where the road turns by more than
+       ~0.1 rad since the last kept (a hairpin keeps its curve: the chord never cuts into the asphalt by more than a few cm) */
+    const I = [0];
+    for (let i = 1, l = 0; i < N; i++) { const a = I[I.length - 1], ds = Math.hypot(T.px[i] - T.px[a], T.pz[i] - T.pz[a]), dt = Math.acos(Math.max(-1, Math.min(1, T.nx[i] * T.nx[a] + T.nz[i] * T.nz[a])));
+      if (ds >= 6 || dt >= 0.1 || i === N - 1 || near[i] !== near[i - 1] && (near[i] < 0 || near[i - 1] < 0)) I.push(i); }
+    const M = I.length;
+    const GC = groundCol(out), COLS = 6, pos = new Float32Array(M * 2 * COLS * 3), col = new Float32Array(M * 2 * COLS * 3), idx = [], live = new Uint8Array(M * 2), OF = new Float32Array(M * 2 * COLS * 2);
     for (let sd = 0; sd < 2; sd++) {
       const S = sd ? R.R : R.L, sg = sd ? 1 : -1;
-      for (let i = 0; i < N; i++) {
+      for (let m = 0; m < M; m++) { const i = I[m];
         const k = near[i], w = T.wAt(i) + (T.walk ? T.walk[sd][i] : 0), bar = sd ? T.br[i] : T.bl[i];
         const gc = GC && GC(T.px[i] + T.nx[i] * sg * (w + 3), T.pz[i] + T.nz[i] * sg * (w + 3));
         let P = k < 0 ? null : profile(gc ? S[k] : (S[k] === '-' ? '-' : 'b'), gc ? OPT : { bw: OPT.bw, only: true }); const room = (bar > 0 && isFinite(bar) ? bar : 1e9) - w - 0.15;
         if (P && room < 0.3) P = null;
-        const base = (sd * N + i) * COLS, q = hash(i, sd) - 0.5;
-        live[sd * N + i] = P ? 1 : 0;
+        const base = (sd * M + m) * COLS, q = hash(i, sd) - 0.5;
+        live[sd * M + m] = P ? 1 : 0;
         for (let c = 0; c < COLS; c++) {
           const pc = P ? P[c] : [0, 0, GRAV], off = Math.min(pc[0], Math.max(0, room)), d = w + off;
           const x = T.px[i] + T.nx[i] * sg * d, z = T.pz[i] + T.nz[i] * sg * d;
           const bk = T.bank ? T.bank[i] : 0, yr = T.hy[i] - (bk > 0 ? bk * Math.max(-T.w, Math.min(T.w + 6, sg * d * T.bankSide[i])) : 0);
           const y = (c === 0 ? yr + 0.02 : Math.max(yr + 0.03, out.groundH(x, z) + 0.06)) + pc[1], v = (base + c) * 3;
           const K = tint(pc[2], (GC && GC(x, z)) || gc || [0.4, 0.48, 0.25]), t = 1 + q * (pc[2] === GRAV || pc[2] === CONC ? 0.08 : 0.12);
+          OF[(base + c) * 2] = d; OF[(base + c) * 2 + 1] = pc[1];
           pos[v] = x; pos[v + 1] = y; pos[v + 2] = z; col[v] = K[0] * t; col[v + 1] = K[1] * t; col[v + 2] = K[2] * t;
         }
       }
-      for (let i = 0; i < (T.open ? N - 1 : N); i++) {
-        const j = (i + 1) % N; if (!live[sd * N + i] && !live[sd * N + j]) continue;
-        const a = (sd * N + i) * COLS, b = (sd * N + j) * COLS;
-        for (let c = 0; c < COLS - 1; c++) if (sd) idx.push(a + c, b + c, a + c + 1, a + c + 1, b + c, b + c + 1); else idx.push(a + c, a + c + 1, b + c, a + c + 1, b + c + 1, b + c);
+      for (let m = 0; m < (T.open ? M - 1 : M); m++) {
+        const n = (m + 1) % M; if (!live[sd * M + m] && !live[sd * M + n]) continue;
+        const a = (sd * M + m) * COLS, b = (sd * M + n) * COLS;
+        const flat = (e, c) => Math.abs(OF[(e + c + 1) * 2] - OF[(e + c) * 2]) < 1e-3 && Math.abs(OF[(e + c + 1) * 2 + 1] - OF[(e + c) * 2 + 1]) < 1e-3;
+        for (let c = 0; c < COLS - 1; c++) if (flat(a, c) && flat(b, c)) continue; else if (sd) idx.push(a + c, b + c, a + c + 1, a + c + 1, b + c, b + c + 1); else idx.push(a + c, a + c + 1, b + c, a + c + 1, b + c + 1, b + c);
       }
     }
     if (!idx.length) return null;
