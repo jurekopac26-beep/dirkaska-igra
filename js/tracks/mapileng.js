@@ -53,6 +53,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Spomenik", "d": 855.0, "say": ["Past the memorial to the road's builders, the top of the climb!", "The memorial on the right, and the finish just over the crest!", "Past the memorial and the museum, this road was cut into the rock by hand!"]},
       {"n": "Steza nad prepadom · 1.256 m", "d": 893.0, "say": ["The highest point, the cliff path runs off along the edge!", "Over the top at twelve hundred and fifty-six metres, the finish is right there!", "The highest point of the run, the cliff edge right beside the road!"]},
     ],
+    // the course flyover before a fresh time trial (Render.pkFly, as Katu-Jaryk's and Los Caracoles'): [metres after the start line (-1: the finish), caption];
+    // the places of names[] whose captions the dictionary knows (js/lang.js: tr, not Lang.place, so no 'Serpentina N')
+    fly: [[0, 'START'], [230, 'Kamnite terase'], [580, 'Kanjon Nho Quế'], [855, 'Spomenik'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, one kilometre of the twistiest road on the karst plateau, three hairpins up the limestone, and you start {grid}.", "Here we are below the Mã Pí Lèng pass, on the road up from Đồng Văn. One short climb, three hairpins, and you line up {grid}.", "Welcome to the far north of Vietnam! {cars} cars on a kilometre of hairpins, and you start {grid}."],

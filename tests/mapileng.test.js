@@ -169,6 +169,10 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   check('names: the HUD\'s places in English (Hairpin 1 · 1,210 m .. Hairpin 3 · 1,243 m, Monument: the word Spomenik as Llogara has it; the plateau, the terraces, the canyon, the cliff path), the escape\'s goal',
     en.join(' | ') === 'Đồng Văn Plateau · 1,184 m | Stone Terraces | Hairpin 1 · 1,210 m | Hairpin 2 · 1,216 m | Nho Quế Canyon | Hairpin 3 · 1,243 m | Monument | Cliff Path · 1,256 m' &&
     T.names.every(q => q.say && q.say.length) && ctx.Lang.place(def.escTo) === 'To the Mã Pí Lèng pass', en.join(' | '));
+  const F = def.fly || [], fd = F.map(f => f[0]).filter(d => d >= 0), fen = F.map(f => ctx.Lang.tr(f[1]));
+  check('flyover: the start, three places of names[] in order along the road (their captions in English from the dictionary), the finish',
+    F.length === 5 && F[0][0] === 0 && F[F.length - 1][0] === -1 && fd.every((d, k) => !k || d > fd[k - 1]) && fd.every(d => d < T.finishS) &&
+    F.slice(1, -1).every(f => T.names.some(q => q.n === f[1] && Math.abs(q.d - f[0]) < 1)) && fen.join(' | ') === 'START | Stone Terraces | Nho Quế Canyon | Monument | FINISH', fen.join(' | '));
 }
 
 // Realizem E (docs/realizem/paket-e.md, #1025): the side road from OpenStreetMap (def.stranske, World.cesta.stranske in js/world-kratke.js)
