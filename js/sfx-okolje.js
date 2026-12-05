@@ -2,7 +2,7 @@
    river, a waterfall, a lake, the sea with its gulls), the church bells in a village, the wind on a pass, the crickets and the cicadas.
    All made here (Web Audio synthesis, nothing downloaded), quiet under the engine; on the real tracks only (not the test tracks, not the
    tracks moved to them: NO, not the new map). And where the game has them: the cows' bells and their moos, the sheep's bleats (the herds
-   of World.life), a town's far traffic and its pigeons (def.zivali.city), and at a circuit with its stands the announcer and the people's
+   of World.life, the passes' flocks: FLOCKS), a town's far traffic and its pigeons (def.zivali.city), and at a circuit with its stands the announcer and the people's
    shouts, in English (the browser's speech as the commentator's, js/comm.js: quiet, never with the commentator or the co-driver).
    - the zones: along the road every 20 m, on each side, what the track's own world has there: the trees (World.woods: the instanced
      trees), the water (the world's water meshes, each piece's kind by its shape), the villages (the open roads' lamp zones, VAS), the
@@ -26,7 +26,10 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], gudauri: [42.4594, 1953] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Gudauri: the start line, y = 0, OSM and Copernicus GLO-30, js/tracks/gudauri.js)
+  // the passes whose flocks js/world-prelaz.js draws (o.flocks: [metres after the start, the side, the middle's metres off the road, how many]),
+  // heard as World.life's sheep where the track's own research has them: Gudauri (flocks on the Georgian Military Road's pastures, docs/proge/gudauri.md)
+  const FLOCKS = new Set(['gudauri']);
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
@@ -120,6 +123,7 @@
     const LS = o.lifeStats;
     if (LS && LS.at) for (const a of LS.at) { const kd = /^cow/.test(a[3]) ? 'cow' : a[3] === 'sheep' ? 'sheep' : null; if (!kd) continue;
       const s = sOf(a[0]), i = T.idx(clamp(s, 0, len - 0.01)), bar = (a[1] > 0 ? T.br : T.bl) || null; Z.herds.push([s, a[1], (bar ? bar[i] : 5) + a[2] + 3, kd]); }
+    if (FLOCKS.has(id) && o.flocks) for (const f of o.flocks) if (f[3] > 0) Z.herds.push([sOf(f[0]), f[1], f[2], 'sheep']);
     Z.city = !!(def.zivali && def.zivali.city);   // (a town round the road: its far traffic, its pigeons)
     Z.pa = loop && !!(o.crowdPts && o.crowdPts.length);   // (a circuit with its stands: the announcer, the people's shouts)
     // the climate; the wind: up a real climb the higher the more, the altitude, the open land (trees shelter), by the sea a breeze

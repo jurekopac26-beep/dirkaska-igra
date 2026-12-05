@@ -782,21 +782,21 @@
  },
  "gudauri": {
   "meshes": 2392,
-  "verts": 1457504,
-  "instances": 53849,
+  "verts": 1477554,
+  "instances": 53848,
   "props": 123,
   "crowd": 153,
-  "world": "5f086be9",
+  "world": "11a8e85",
   "propsHash": "7842045f",
   "floor": "1d27c64f/10248",
   "groups": {
-   "-:MeshLambertMaterial": "d9de5df",
+   "-:MeshLambertMaterial": "3dc6a175",
    "-:MeshPhongMaterial": "1a23c8ef",
    "-:MeshBasicMaterial": "170fb582",
-   "rob:MeshLambertMaterial": "1532e885",
-   "irFar:MeshLambertMaterial": "d6264d7",
+   "rob:MeshLambertMaterial": "4cb6d475",
+   "irFar:MeshLambertMaterial": "bea13c8c",
    "crowd:MeshLambertMaterial": "be9c0426",
-   "ao:MeshBasicMaterial": "88a2f963",
+   "ao:MeshBasicMaterial": "40f110ea",
    "tyremarks:MeshBasicMaterial": "98977a4",
    "roadwear:MeshLambertMaterial": "be470039"
   }
