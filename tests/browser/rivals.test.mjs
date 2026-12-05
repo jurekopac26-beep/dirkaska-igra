@@ -9,7 +9,8 @@ const T = checker('rivals');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', weather: 'dry', tod: 'day' }, { width: 390, height: 844 }, { seed: 5 });
+  // (damage 0: with damage 2 the autopilot can knock off a wheel against the barrier: the wheel rule ends the race on KONEC IGRE and the results never come; docs/nestabilni-testi.md)
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', weather: 'dry', tod: 'day', damage: 0 }, { width: 390, height: 844 }, { seed: 5 });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   await page.evaluate(() => { window.__msgs = []; new MutationObserver(() => { const t = document.getElementById('h-msg').textContent; if (t) window.__msgs.push(t); }).observe(document.getElementById('h-msg'), { childList: true, characterData: true, subtree: true }); });
 

@@ -15,7 +15,8 @@ const st = (page) => page.evaluate(() => { const g = window.__game, R = g.race, 
     kinds: tf ? [...new Set(tf.veh.filter(v => !v.off).map(v => v.kind))].sort() : null, peds: tf ? tf.ped.length : -1, yl: tf ? tf.veh.filter(v => v.yl === 1).length : 0, run: r && { end: r.end, why: r.why, t: r.t, temp: r.temp },
     rows: m ? [...m.querySelectorAll('.mis-row')].map(e => e.innerText.replace(/\s+/g, ' ').trim()) : [], tower: vis('#tw-strip') || vis('#h-tower'), res: document.getElementById('mis-res') && document.getElementById('mis-res').innerText.replace(/\s+/g, ' ') }; });
 try {
-  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=06', {}, { width: 360, height: 640 }, { touch: true });
+  // (a fixed seed: the traffic and the AI from Math.random are the same every run; unseeded, some layouts lost the escort or overheated the cargo in CI; docs/nestabilni-testi.md)
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html?misija=06', {}, { width: 360, height: 640 }, { touch: true, seed: 23858 });
   await ready(page); await page.waitForTimeout(300);
   let s = await st(page);
   T.check('?misija=06: the Santa Monica Mountains, the JELEN GT, the escort (VORTEX, police) ahead of the player', s.track === 'mulholland' && s.car === 'jelen' && s.esc && s.esc.m === 'vortex' && s.esc.police && s.esc.ahead > 0 && s.cars === 2, JSON.stringify({ track: s.track, car: s.car, esc: s.esc, cars: s.cars }));

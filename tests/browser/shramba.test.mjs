@@ -20,7 +20,8 @@ try {
     try { Object.defineProperty(navigator, 'storage', { configurable: true, value: { persisted: async () => window.__persist.asked > 0, persist: async () => { window.__persist.asked++; return true; } } }); } catch (_) { /* (kept as it is) */ }
     if (!localStorage.getItem('tdgp-stats')) { localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, races: 4, km: 31, time: 1200, tracks: {}, goldT: {}, ach: {} })); localStorage.setItem('rra-misije', '{"06":{"stars":3,"t":95.2}}'); }
   };
-  const A = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, track: 'troisrivieres', name: 'Ana', length: 'short', weather: 'dry' }, { width: 390, height: 844 }, { init });
+  // (damage 0: a wheel knocked off on autopilot ends the race on KONEC IGRE, not on the results; docs/nestabilni-testi.md)
+  const A = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, track: 'troisrivieres', name: 'Ana', length: 'short', weather: 'dry', damage: 0 }, { width: 390, height: 844 }, { init });
   const pa = A.page;
   const dialogs = [];
   pa.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
