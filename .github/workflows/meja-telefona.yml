@@ -1,0 +1,44 @@
+# Meja telefona na vsakem pull requestu z grafiko (O-2-14): klici risanja in oglišča na sliko na telefonskem zaslonu (844 × 390, NIZKA,
+# sence) na dveh pravih progah z največ oglišči v tests/golden/perf.json (PERF_TEZKE=2: najbolj obremenjeno mesto in povprečje). Meja je
+# ~300 klicev risanja in ~900 tisoč oglišč (CLAUDE.md, »Grafika«) in referenca vsake proge v tests/golden/perf.json (te datoteke posel ne
+# spreminja). Presežena meja: posel je rdeč, z napako v slovenščini (proga, klici, oglišča, meja) in s preglednico v povzetku posla.
+# Isti test (tests/browser/perf.test.mjs) teče v celotnem naboru (tests.yml) čez vse proge in v nočnem robotu; tu samo hitro, ~3 min.
+# Osnutek (draft) ne požene ničesar, kot tests.yml (odločitev uporabnika 31. 10. 2026); teče ob »Ready for review« in vsakem potisku.
+name: Meja telefona
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:   # (grafika: risanje, luči, avti, proge, slike; in sam test z mejo)
+      - 'js/**'
+      - 'assets/**'
+      - 'index.html'
+      - 'tests/browser/perf.test.mjs'
+      - 'tests/browser/lib.mjs'
+      - 'tests/golden/perf.json'
+      - '.github/workflows/meja-telefona.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meja-telefona-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  meja:
+    name: Meja telefona (najtežji progi)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Klici risanja in oglišča na najtežjih progah
+        run: node tests/browser/perf.test.mjs
+        env:
+          PERF_TEZKE: 2
