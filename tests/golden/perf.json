@@ -471,8 +471,8 @@
  "chamarel": {
   "calls": 171,
   "maxCalls": 206,
-  "kverts": 542,
-  "maxKverts": 804,
+  "kverts": 488,
+  "maxKverts": 676,
   "jsMs": 0.87
  },
  "tatev": {
