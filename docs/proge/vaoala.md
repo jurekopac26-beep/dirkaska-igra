@@ -22,6 +22,7 @@ Kraj (raziskava za dodelavo; viri OpenStreetMap, Copernicus DEM, ESA WorldCover,
 Ob cesti (`js/world-vaoala.js`, samo za Vaoalo, na vrhu skupne okolice prelazov):
 
 - **Rob gozda in grmovje** (raba tal gozd ali grmovje): drevesne praproti, divji bananovci (en list suh), nizke odeje ovijalke čez grmovje, 1–17 m od roba ceste.
+- **Deževni gozd za robom** (raba tal gozd ali grmovje, ne ob hišah): drugi, gostejši pas v dveh vrstah 14–36 m od ceste: velike odeje ovijalke (*Merremia peltata*), drevesne praproti, pionirska drevesa sekundarnega gozda s ploščatimi krošnjami (albicija, makaranga: vrsti sta predpostavka po vrsti gozda, ESA WorldCover vrst ne navaja) in divji bananovci; cesta teče v zeleni zarezi.
 - **Vasi** (raba tal pozidano ali hiša iz OpenStreetMap do 30 m): bananovci, kruhovci dlje od ceste, grmi krotona.
 - **Odprt svet**: posamezne skupine praproti, bananovcev in grmovja.
 - **Žive meje**: tri žive meje iz OpenStreetMap v Vaoali (`barrier=hedge`) kot vrste krotona (vrsta je predpostavka; OpenStreetMap je ne navaja).
@@ -31,7 +32,7 @@ Ob cesti (`js/world-vaoala.js`, samo za Vaoalo, na vrhu skupne okolice prelazov)
 - **Vrste dreves** (`natural=tree_row`, tri v Vaoali): kruhovci na ~7 m (vrsta je predpostavka; OpenStreetMap je ne navaja).
 - **Živali in stvari ob cesti** (`def.zivali`): črni in rožnati prašiči, kokoši, odprti *fale* in vodni zbiralniki ob hišah; oblaki so temnejši (`cloudTh` 0,22: sleme pogosto v nizkih oblakih).
 - **Zvoki okolja** (`js/sfx-okolje.js`): podnebje Upolu (13,9° J; murni ponoči, škržati podnevi), vasi Letava, Vaoala in hiše pod Lamoso (stavbe iz OpenStreetMap do 60 m od ceste), zvonova dveh cerkva ob cesti v Vaoali, ptice v gozdu.
-- **Morje na obzorju**: temno modra odprte vode namesto privzete sivomodre (mreža obzorja 250 m je pregroba za laguno in greben, zato sta ena barva).
+- **Morje in obala pod cesto** (obzorje): temno modra odprte vode namesto privzete sivomodre; obala pri Apii po OpenStreetMap (`tools/vaoala/obala.py`, točke mreže obzorja 250 m): greben (`natural=reef`, vzhodno od pristanišča, Palolo Deep) svetlo turkizen, valovi na robu grebena belosivi, plitvine do 300 m od obale (`natural=coastline`) svetlejše, mangrove (`wetland=mangrove`: zaliv Vaiusu, Vaiala) temno zelene. Mreža je groba (250 m), zato so obrisi le približni.
 - **Približki**: lege rastlin niso resnične (raba tal, naklon, naključje); start ±22 m in cilj ±30 m sta prosta (portala, redarji, gledalci).
 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.vaoala`, tropski kot Savusavu, a bolj oblačno in vlažno višavje):
