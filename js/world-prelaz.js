@@ -207,7 +207,7 @@
       sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.62, 0.6, 0.56], [0.68, 0.66, 0.6], [0.52, 0.52, 0.5], [0.58, 0.54, 0.48], [0.46, 0.47, 0.44], [0.7, 0.68, 0.64]],   // (the limestone and the weathered volcanic rock of the islands)
       centre: [0.98, 0.8, 0.12], dash: [3, 9], solidNear: 70,   // (yellow centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 9 m, solid before the blind bends)
-      chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.54, 0.5],
+      chev: ['#1c1c1c', '#f2d21a'], warn: 'romb', rail: 'steel', shoulder: [0.56, 0.54, 0.5],   // (warn 'romb': Palau's warning signs are yellow diamonds, the map »Road Warning signs around the World« on Wikimedia Commons, CC BY-SA 4.0)
       fans: [[0.12, 0.3, 0.62], [0.95, 0.95, 0.95], [0.98, 0.84, 0.12], [0.84, 0.14, 0.14], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.66, 0.82]],
       cars: [[0.9, 0.9, 0.88], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.14, 0.26, 0.5], [0.62, 0.12, 0.1], [0.78, 0.72, 0.6]],
       roofs: [[0.52, 0.54, 0.56], [0.62, 0.24, 0.18], [0.24, 0.36, 0.5], [0.3, 0.42, 0.3]],   // (corrugated iron: bare, red, blue, green)
@@ -413,11 +413,15 @@
     if (plATex.b) plATex.b.dispose(); plATex.bk = L.seed;
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
     const txt = (s, cx, cy, px, col, w) => { x.fillStyle = col; x.font = '900 ' + px + 'px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, cx, cy, w || 110); };
-    for (const [k, dir] of [[0, 1], [1, -1]]) {   // the triangle: white, a red border, the black arrow bending the road's way
-      const x0 = k * 128; x.fillStyle = '#c8201a'; x.beginPath(); x.moveTo(x0 + 64, 6); x.lineTo(x0 + 124, 116); x.lineTo(x0 + 4, 116); x.fill();
-      x.fillStyle = '#f6f6f2'; x.beginPath(); x.moveTo(x0 + 64, 30); x.lineTo(x0 + 106, 104); x.lineTo(x0 + 22, 104); x.fill();
-      x.strokeStyle = '#16181c'; x.lineWidth = 8; x.beginPath(); x.moveTo(x0 + 64 - 8 * dir, 98); x.lineTo(x0 + 64 - 8 * dir, 70); x.quadraticCurveTo(x0 + 64 - 8 * dir, 54, x0 + 64 + 10 * dir, 54); x.stroke();
-      x.fillStyle = '#16181c'; x.beginPath(); x.moveTo(x0 + 64 + 8 * dir, 44); x.lineTo(x0 + 64 + 24 * dir, 54); x.lineTo(x0 + 64 + 8 * dir, 64); x.fill(); }
+    const romb = L.warn === 'romb', oy = romb ? -6 : 0;   // (L.warn 'romb': the yellow diamond with a black border instead of the triangle, as in the country's signs)
+    const dia = (x0, r) => { x.beginPath(); x.moveTo(x0 + 64, 64 - r); x.lineTo(x0 + 64 + r, 64); x.lineTo(x0 + 64, 64 + r); x.lineTo(x0 + 64 - r, 64); x.closePath(); };
+    for (const [k, dir] of [[0, 1], [1, -1]]) {   // the triangle: white, a red border (or the diamond: yellow, a black border), the black arrow bending the road's way
+      const x0 = k * 128;
+      if (romb) { x.fillStyle = '#16181c'; dia(x0, 62); x.fill(); x.fillStyle = '#f2c81a'; dia(x0, 59); x.fill(); x.strokeStyle = '#16181c'; x.lineWidth = 4; dia(x0, 51); x.stroke(); }
+      else { x.fillStyle = '#c8201a'; x.beginPath(); x.moveTo(x0 + 64, 6); x.lineTo(x0 + 124, 116); x.lineTo(x0 + 4, 116); x.fill();
+        x.fillStyle = '#f6f6f2'; x.beginPath(); x.moveTo(x0 + 64, 30); x.lineTo(x0 + 106, 104); x.lineTo(x0 + 22, 104); x.fill(); }
+      x.strokeStyle = '#16181c'; x.lineWidth = 8; x.beginPath(); x.moveTo(x0 + 64 - 8 * dir, 98 + oy); x.lineTo(x0 + 64 - 8 * dir, 70 + oy); x.quadraticCurveTo(x0 + 64 - 8 * dir, 54 + oy, x0 + 64 + 10 * dir, 54 + oy); x.stroke();
+      x.fillStyle = '#16181c'; x.beginPath(); x.moveTo(x0 + 64 + 8 * dir, 44 + oy); x.lineTo(x0 + 64 + 24 * dir, 54 + oy); x.lineTo(x0 + 64 + 8 * dir, 64 + oy); x.fill(); }
     for (const [k, dir] of [[2, 1], [3, -1]]) {   // the chevrons
       const x0 = k * 128; x.fillStyle = L.chev[0]; x.fillRect(x0, 0, 128, 128); x.fillStyle = L.chev[1];
       for (const o of [-26, 14]) { x.beginPath(); const cx = x0 + 64 + o * dir; x.moveTo(cx - 14 * dir, 22); x.lineTo(cx + 18 * dir, 64); x.lineTo(cx - 14 * dir, 106); x.lineTo(cx - 34 * dir, 106); x.lineTo(cx - 2 * dir, 64); x.lineTo(cx - 34 * dir, 22); x.closePath(); x.fill(); } }
@@ -1064,7 +1068,7 @@
         floor: out.propFloor, skip: (i, side, x, z) => { const s = i * T.ds; return s < sStart + 30 || s > sFin - 30 || (x !== undefined && naSR(x, z)); } });
     }
     (def.curves || []).forEach(([d, , turn], k) => {
-      const r = signPost(sStart + d - 90, 1, 0.9, turn > 0 ? 0 : 1, 0.95, 0.85, 2.3);
+      const r = signPost(sStart + d - 90, 1, 0.9, turn > 0 ? 0 : 1, 0.95, L.warn === 'romb' ? 0.95 : 0.85, 2.3);   // (the diamond square, not squashed)
       if (r && k < 24 && L.plates !== 0) { const [px, py, pz, ii] = r, c2 = cell(8 + k); bannerQ(px, py + 0.2, pz, -T.tx[ii], -T.tz[ii], 0.5, 0.5, c2[0], c2[1], c2[2], c2[3], ban2); }
       const c = T.corners.find(q => sStart + d >= q.i0 * T.ds - 6 && sStart + d <= q.i1 * T.ds + 6); if (!c || c.sev < 2) return;
       const out_ = -turn, cc = cell(turn > 0 ? 2 : 3);
