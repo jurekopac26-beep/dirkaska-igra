@@ -144,7 +144,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.part('hood', () => K.deli('hauba', () => {}));
         K.deli('relijske_luci', () => {});
         // ---- the windscreen's wipers (a part: both blades come off together) ----
-        for (const z of [-0.36, 0.26]) K.bar([0.9, L.topY(0.9, z - 0.26) + 0.012, z - 0.26], [0.85, L.topY(0.85, z + 0.26) + 0.012, z + 0.26], 0.01, B, { n: 4, part: 'wiperFront' });
+        for (const z of [-0.36, 0.26]) K.bar([0.9, L.topY(0.9, z - 0.26) + 0.012, z - 0.26], [0.85, L.topY(0.85, z + 0.26) + 0.012, z + 0.26], 0.01, B, { n: 3, part: 'wiperFront' });
         // ---- the mirrors (black; B in paint) ----
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(0.74, 1.17, sd * 0.97, { col: B, w: 0.12, h: 0.1, d: 0.15, crack: 1 }); });
         // ---- the roof: the rails along its edges (A and C), the sunroof's and scoop's mounts (stock: neither) ----
@@ -172,7 +172,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.part('trunk', () => K.deli('svetlobni_pas', () => { K.rect(rx(0.98) - 0.002, 0.98, 0, 0.98, 0.026, [0.62, 0.06, 0.06], { dir: '-x' }); }));   // (the red light strip across the tailgate between the lamps)
         K.part('trunk', () => K.deli('prtljaznik', () => { K.rect(rx(0.98), 0.98, 0, 0.96, 0.04, D, { dir: '-x' }); }));
         K.box(rx(0.8) - 0.004, 0.745, 0, 0.006, 0.11, 0.34, 0, WH, null, true, { part: 'plate' });
-        K.part('trunk', () => K.deli('zaluzije', () => {}, (n) => K.bar([-2.092, 1.11, 0], n ? [-2.092, 1.115, 0.34] : [-2.035, 1.44, 0.34], 0.01, B, { n: 4, part: 'wiperRear' })));
+        K.part('trunk', () => K.deli('zaluzije', () => {}, (n) => K.bar([-2.092, 1.11, 0], n ? [-2.092, 1.115, 0.34] : [-2.035, 1.44, 0.34], 0.01, B, { n: 3, part: 'wiperRear' })));
         // ---- the rear bumper: the reflectors, the silver skid plate; the exhaust under it ----
         K.part('bumperR', () => {
           for (const sd of [-1, 1]) K.rect(-2.124, 0.5, sd * 0.66, 0.14, 0.04, RED, { dir: '-x' });

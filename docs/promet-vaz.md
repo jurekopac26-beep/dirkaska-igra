@@ -45,7 +45,7 @@ znižana). Ime PANDA je tudi ime modela avtomobila: vozilo 4 čaka odločitev o 
 
 Vozila 5–7 (`ord` 144–146): JAK (Tibet, Himalaja), predloga NOSAN, keson na okvirju nad zadnjimi kolesi (brez zadnjega loka);
 MANDARINKA (mandarinka, raca Vzhodne Azije), predloga MAKAK z nižjo streho; GORAL (gorska kozja antilopa Vzhodne Azije), predloga ALPAKA.
-Vsako do 1400 trikotnikov zunaj in znotraj (Normalni); preizkus `PROMET_VAZ_ID=<id> node tests/promet-vaz.test.mjs`.
+Vsako do 1400 trikotnikov zunaj in znotraj (Normalni); preizkus `PROMET_VAZ_ID=<id> node tests/promet-vaz.test.mjs`. Matej 5. 12.: vsako pod 1400 (največ 1398); takin, makak, fazan poenostavljeni (manj stranic krogov, lok blatnika v 6 kot karoserija), obris in barve isti.
 
 Vozila 8–12 (`ord` 147–151): MOČERAD (veliki kitajski močerad), predloga KARIBU, široka maska in svetlobni pas zadaj; KIANG (divji
 osel Tibeta), predloga WAPITI, visoka pokončna maska; LUSKAVEC (kitajski luskavec), predloga OPOSUM; TANUKI (rakunasti pes, Japonska),

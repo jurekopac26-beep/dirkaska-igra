@@ -37,7 +37,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,
-      budget: { outer: 1400, inner: 1550 }, budgetHi: { inner: 1900 },   // (outer: the fastback's long pane; its cabin: drawn only once a door opens, a pane breaks or a part is off)
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1900 },   // (outer: the fastback's long pane; its cabin: drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 3.75, wid: 1.49, door: [0.75, -0.085], bumpY: [0.53, 0.62],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-1.875, 0.707, 0.27, 0.6, 0.643, 0.61, 0.004, 'b', 0.1],      // zadnji odbijac (pokrov)
