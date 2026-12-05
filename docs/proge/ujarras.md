@@ -17,3 +17,5 @@ Okolica:
 - **Ljudje**: gledalcev je čim manj (redke mirne skupine), redarji in snemalci ob startu in cilju.
 - **Podatki**: sredinska črta, stranske ceste, razgledišče in parkirišča iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`). Viri so v `README.md`, »Zasluge«.
 - **Približki**: drevesa, skale, živali in gledalci so razporejeni po rabi tal in naklonu, ne po resničnih legah; razgledišče je poenostavljeno in generično, table generične (START, FINISH, HILL CLIMB), brez imen podjetij in prireditev.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js ujarras`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 5,8 m od roba): izletna cona je.
