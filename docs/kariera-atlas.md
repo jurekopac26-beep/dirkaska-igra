@@ -61,6 +61,8 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
 
 - Odgovor 2 A: na vrhu vsake od treh gorskih cest je koča, samo na zemljevidu.
 - 5. 12.: RALLY, STREET RACE in OPEN ROADS nimajo svojega elementa. Na vrhu proge je samo koča. Kategorijo odpre klik na kočo ali na cesto.
+- 6. 12. (A): podrobne koče, ~1,6× stare, barve zmehčane proti zemljevidu. Levo penzion z balkonom (RALLY), v sredini planinska koča s teraso in parkiriščem (OPEN ROADS), desno brunarica v snegu. Avti so splošne škatle, smerokazi brez napisov.
+- STREET RACE (6. 12., A): mestne ulice ob CIRCUIT s hiško ob štartu, brez stavb kompleksa.
 
 ## Cesta v snegu
 ![Cesta v snegu](kariera-atlas/cesta-v-snegu.webp)
@@ -96,9 +98,9 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
   - Pokali stopenj gredo v Atlas (01.19).
   - Po »Ok naredi« sta načrt in slike prenesena v ta osnutek.
   - RALLY, STREET RACE, OPEN ROADS: brez elementa, samo koča na vrhu proge; klik na kočo ali cesto odpre kategorijo.
+- 6. 12.: podrobne koče v velikosti A; STREET RACE so mestne ulice ob CIRCUIT s hiško ob štartu (A).
 
 ## Odprto
-- STREET RACE nima gorske ceste: mestne ulice s hiško ob štartu, zasnežena cesta desno ali ostane kompleks (vprašanje 5. 12.).
 - Ali letalo prinese svoje 3 ★, še ni odločeno.
 - Slika križišča 6 cest z avtocesto (brez ramp).
 - Pragovi stopenj: Atlas 9/20/33/46 ali kariera 1.0 9/21/36/54 od 132.
