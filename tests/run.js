@@ -7,6 +7,8 @@
 //   node tests/run.js browser --shard 2/10 --list only print which tests that share has
 //   node tests/run.js --related   only the tests related to what changed against main (npm run test:related; see RELATED below)
 //   node tests/run.js --related --files js/lang.js,docs/proge/spa.md --list   the same for the files given (no git)
+//   PROGE=kotor node tests/run.js --related   the tests over every track (PO_PROGAH) only on these; without PROGE on the tracks of a change
+//                 of only tracks (tests/lib/krog.js), else on every track
 //   node tests/run.js --koda      the fingerprint of the code under test (KODA_MD below): GitHub runs the heavy jobs once for each
 //   node tests/run.js --dokumenti only the tests that read the .md files (MD_TESTS below): what GitHub runs when that code has passed
 //   node tests/run.js --krog [--base <ref>] [--head <ref>]   which tests a change needs on GitHub (tests/lib/krog.js): only documents, only
@@ -310,6 +312,20 @@ if (opt.related) {
   const files = opt.files || changedFiles();
   list = related(files, list);
   console.log(`related to ${files.length} changed file${files.length === 1 ? '' : 's'}: ${list.length} test${list.length === 1 ? '' : 's'}${list.length ? '' : ' (nothing to run)'}`);
+  // the tests over every track (PO_PROGAH: perf, smoke, memory ...) only on the tracks of the change (3. 12. 2026, Kotor #1330: perf alone over
+  // ~70 tracks ran past a cloud session's 25 min with no result): PROGE as given, else the tracks tests/lib/krog.js finds in the commits when
+  // they change only tracks (GitHub's short round) and nothing of code is uncommitted; otherwise every track, as before. Not with --files
+  const po = list.filter(t => PO_PROGAH.includes(t));
+  if (!opt.files && po.length) {
+    let ids = (process.env.PROGE || '').split(',').map(s => s.trim()).filter(Boolean), zakaj = 'PROGE';
+    const nezap = (git('status', '--porcelain') || '').split('\n').filter(l => l && !/\.md$/.test(l.slice(3)));
+    if (!ids.length && !nezap.length) {
+      try { const r = require('./lib/krog.js').razvrsti({ base: mainBase(), head: 'HEAD', kodaMd: KODA_MD }); if (r.vrsta === 'proge') { ids = r.proge; zakaj = 'tests/lib/krog.js: ' + r.zakaj[0]; } }
+      catch (e) { /* not sorted: every track */ }
+    }
+    if (ids.length) { process.env.PROGE = ids.join(','); nProg = ids.length; console.log(`${po.join(', ')}: only on ${ids.join(', ')} (${zakaj})`); }
+    else console.log(`${po.join(', ')}: on every track (the change is not only tracks'); for a change of some tracks: PROGE=<id,id> npm run test:related`);
+  }
 }
 if (opt.shard != null) {
   const m = /^(\d+)\/(\d+)$/.exec(opt.shard), k = m ? +m[1] : 0, n = m ? +m[2] : 0;
