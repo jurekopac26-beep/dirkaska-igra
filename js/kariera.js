@@ -171,8 +171,9 @@
   }
 
   /* ---- the path: every stage's events (the cups, the class cups, the single events). tracks: Core.TRACKS (or any list of track defs); cats:
-     Core.CATS; cene: { class: the price of its cheapest car } (the game's Core.CAREER.car; none: RAZRED_RED) ---- */
-  function pot(tracks, cats, cene) {
+     Core.CATS; cene: { class: the price of its cheapest car } (the game's Core.CAREER.car; none: RAZRED_RED); avti: the game's cars
+     [{ id, cat, cena }] (none: no event names a car) ---- */
+  function pot(tracks, cats, cene, avti) {
     const T = (tracks || []).filter(prava), byId = new Map(T.map(d => [d.id, d])), L = new Map(T.map(d => [d.id, km(d)]));
     const sort = (ids) => ids.slice().sort((a, b) => L.get(a) - L.get(b) || (a < b ? -1 : 1));
     const pokali = [];
@@ -247,12 +248,29 @@
       posamezne.push(...mine); mine.forEach(e => prej.add(e.tracks[0])); zv.push(3 * (mine.length + cups.length));
       stopnje.push({ n: s, name: st.name, en: { name: st.en }, diff: st.diff, pokali: cups.map(p => p.id), dogodki: dog.map(x => x.id) });
     });
+    avtiPoti(avti, razredi, posamezne, pokali);
     const vse = pokali.concat(razredi, posamezne), max = vse.length * 3;
     const dirk = vse.reduce((a, x) => a + x.tracks.length, 0), faktor = dirk && DIRK_REF ? Math.min(1, DIRK_REF / dirk) : 1;
     // a threshold at most the stars of the stages before without their class cups (a small or odd set of tracks: every stage can open)
     const pragovi = PRAG.map((x, i) => Math.min(i === 1 ? x : Math.round(x * max / PRAG_OD), zv.slice(0, i).reduce((a, b) => a + b, 0)));   // (proge3-kariera: stage 2 at 9★ always; stage 1 does not grow)
     const nagrade = {}; for (const k in NAGRADE) nagrade[k] = skaliraj(NAGRADE[k], faktor);
     return { stopnje, pokali, razredi, posamezne, vse, max, pragovi, dirk, faktor, nagrade };
+  }
+  // every car of the game in the path at least once (5. 12., #1547): a class cup's rivals drive all its class's cars (r.avti, the cheapest
+  // first); a car whose class has no cup is the rivals' car (avto) of a race or a duel (or else a cup that is not a time trial) of the stage
+  // its price is worth (AVTO_STOPNJE), the nearest stage with one free. A time trial has no rivals: none
+  const stopnjaAvta = (cena) => { let s = 1; for (let i = 2; i < AVTO_STOPNJE.length; i++) if (cena >= AVTO_STOPNJE[i]) s = i; return s; };
+  function avtiPoti(avti, razredi, posamezne, pokali) {
+    const A = (Array.isArray(avti) ? avti : []).filter(a => isObj(a) && typeof a.id === 'string' && a.id)
+      .map(a => ({ id: a.id, cat: a.cat, cena: Number.isFinite(a.cena) ? a.cena : 0 })).sort((a, b) => a.cena - b.cena || (a.id < b.id ? -1 : 1));
+    razredi.forEach(r => { const ids = A.filter(a => a.cat === r.cat).map(a => a.id); if (ids.length) r.avti = ids; });
+    const prosti = posamezne.filter(e => e.kind === 'dirka' || e.kind === 'dvoboj').concat(pokali.filter(p => p.vrsta !== 'tt'));
+    for (const a of A) {
+      if (razredi.some(r => r.avti && r.avti.includes(a.id))) continue;
+      const s = stopnjaAvta(a.cena); let b = null;
+      for (const e of prosti) if (!e.avto && (!b || Math.abs(e.stopnja - s) < Math.abs(b.stopnja - s))) b = e;
+      if (b) b.avto = a.id;
+    }
   }
   // the final (kariera-7, option 1): circuits shorter than DOLGA, one continent after another (the longest of each first), FINALE_N of them
   function finale(T, L) {
@@ -380,11 +398,11 @@
   /* ---- the menu's view (part C): a plain object, nothing to call. cats: the classes of the cars the player owns (the game knows them) ---- */
   // napredek: the stars and the next stage's threshold (need 0: every stage open); stopnje[].pokali and .dogodki: all the stage's events in the
   // valley's order (an event: id, name, en, stopnja, vrsta, kind, tracks, km, diff, kovanci [1★, 2★, 3★], cat (a class cup), n (a duel: 1
-  // rival), laps, stanje, best, zvezdice); atlas: the same stages with the stars of the path
+  // rival), laps, avti (a class cup: its rivals' cars), avto (the rivals' car), stanje, best, zvezdice); atlas: the same stages with the stars of the path
   function view(car, P, cats) {
     const c = isObj(car) ? car : {}, p = cistaPot(c.pot), s = odprta(p, P), own = cats || [];
     const cup = (x) => { const o = Object.assign({ id: x.id, name: x.name, en: x.en, stopnja: x.stopnja, vrsta: x.vrsta, kind: kindOf(x), tracks: x.tracks.slice(), km: x.km, diff: x.diff, kovanci: kovanci(x, P) },
-      stanjeS(p, x, s, own)); if (x.cat) o.cat = x.cat; if (x.n) o.n = x.n; if (x.laps) o.laps = x.laps; return o; };
+      stanjeS(p, x, s, own)); if (x.cat) o.cat = x.cat; if (x.n) o.n = x.n; if (x.laps) o.laps = x.laps; if (x.avti) o.avti = x.avti.slice(); if (x.avto) o.avto = x.avto; return o; };
     const z = vseZvezdice(p, P), pr = P.pragovi || [];
     const stopnje = P.stopnje.map(st => {
       const ev = (st.dogodki || st.pokali).map(id => cup(cupOf(P, id)));
@@ -402,7 +420,7 @@
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, stopnjaAvta, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

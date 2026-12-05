@@ -336,7 +336,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // Core.Race's rule, its prizes at 3's). Only in the career, started from the menu's G.karieraStart
   // (Atlas: the class cups' stages by the price of each class's cheapest car on sale, Core.CAREER.car; a retired model none)
   const KP_CENE = {}; for (const M of Core.MODELS) { const p = Core.CAREER.car[M.id]; if (!M.retired && M.cat && Number.isFinite(p) && !(KP_CENE[M.cat] <= p)) KP_CENE[M.cat] = p; }
-  const KP = Kariera.pot(Core.TRACKS, Core.CATS, KP_CENE);
+  // every car of the game in the path (5. 12., #1547): the cars on sale, not the traffic's, an old one or a retired one; a class cup's rivals
+  // drive its class's cars, another event's its car (potField, below)
+  const KP_AVTI = Core.MODELS.filter(M => M.def && !M.def.traffic && !M.retired && M.cat && Number.isFinite(Core.CAREER.car[M.id])).map(M => ({ id: M.id, cat: M.cat, cena: Core.CAREER.car[M.id] }));
+  const KP = Kariera.pot(Core.TRACKS, Core.CATS, KP_CENE, KP_AVTI);
   const KPC = KP.vse.filter(c => c.tracks.length).map(c => Object.assign({}, c, { pot: true, desc: '' }));
   const champCup = (id) => CHAMPS.find(c => c.id === id) || KPC.find(c => c.id === id) || null;
   const ownedCats = () => inCareer() ? [...new Set(career.cars.map(id => (Core.MODELS.find(m => m.id === id) || {}).cat).filter(Boolean))] : [];
@@ -367,7 +370,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // from the player's car, so a championship started in one hands the race a field of that class alone (champField): its rivals stay in
   // it whatever the player drives. A one-make class the player drives races its own cars, as every race does
   const champCar = () => champ && champ.car ? Core.MODELS.find(m => m.id === champ.car) || null : null;
-  const champField = () => { const M = champCar(); return M && M.oneMake && !(M.field && M.field.length) ? { id: M.id, name: M.name, field: [M.id] } : M; };
+  // an event of the path that names its cars (kariera.js avtiPoti): its rivals in them whatever the player drives, the named car first; a
+  // class of big vehicles at most as many of each as the smallest fieldN of them (Core.aiModel: the field's cars in turn)
+  const potField = (d) => {
+    const ids = (d.avti || (d.avto ? [d.avto] : [])).filter(id => Core.MODELS.some(m => m.id === id && !m.retired));
+    if (!ids.length) return null;
+    if (!d.avti) { const M = Core.MODELS.find(m => m.id === ids[0]); return { id: M.id, name: M.name, field: [M.id].concat((M.field || []).filter(x => x !== M.id)), fieldN: M.fieldN, fill: M.fill }; }
+    const lim = Math.min(...ids.map(id => Core.MODELS.find(m => m.id === id).fieldN || Infinity));
+    return Object.assign({ id: d.id, name: d.name, field: ids.slice() }, Number.isFinite(lim) ? { fieldN: lim * ids.length } : null);
+  };
+  const champField = () => { const d = champDef(), P = d && d.pot ? potField(d) : null; if (P) return P; const M = champCar(); return M && M.oneMake && !(M.field && M.field.length) ? { id: M.id, name: M.name, field: [M.id] } : M; };
   const fieldFor = (pm, fm) => pm.oneMake ? null : fm || pm;   // (the vehicle whose field a race's rivals drive: Core.Race's rule)
   function champSave() { if (champ) Shramba.keep('tdgp-champ', JSON.stringify(champ)); else try { localStorage.removeItem('tdgp-champ'); } catch (_) { } }
 
