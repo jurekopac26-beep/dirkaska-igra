@@ -3796,14 +3796,10 @@ const Render = (function () {
     return o;
   }
   const _bl = _st();
-  // the sun of the tracks south of the equator on the north side of the sky (realism, the user's choice of 4. 12. 2026): ?sonce=1 the
-  // theme's sun mirrored across the east-west line (same height, same hour), ?sonce=2 its real place on the date of the track's
-  // Sentinel-2 picture at the same height (theme.sunJ[0], [1]); 0 (the default, until the choice): as before
-  const SONCE = (() => { try { const v = +(new URLSearchParams(location.search).get('sonce') || 0); return v === 1 || v === 2 ? v : 0; } catch (_) { return 0; } })();
   function applyTheme(id) {
     const t = THEMES[id] || THEMES.lake, r = Math.max(0, wet); themeId = id;
     // rain: an overcast sky (grey haze, a weak sun, more light from the whole sky), a cooler, paler grade
-    const mix = (hex, to, k) => _c1.setHex(hex).lerp(_c2.setHex(to), k * r), [D, K, N] = TD, s0 = (SONCE && t.sunJ && t.sunJ[SONCE - 1]) || t.sunOff || [-80, 96, 70];   // (low evening sun where the theme asks for it: long shadows)
+    const mix = (hex, to, k) => _c1.setHex(hex).lerp(_c2.setHex(to), k * r), [D, K, N] = TD, s0 = t.sunOff || [-80, 96, 70];   // (low evening sun where the theme asks for it: long shadows)
     D.fog.copy(mix(t.fog, 0x949ea7, 0.75)); D.sky.copy(mix(t.sky, 0xaab4bd, 0.7)); D.gnd.copy(mix(t.gnd, 0x3a4032, 0.5)); D.sunC.copy(mix(t.sun, 0xe8eef4, 0.8));
     D.hemiI = t.hemiI * (1 + 0.3 * r); D.sunI = t.sunI * (1 - 0.62 * r); D.off = s0.slice(); D.tint = [t.tint[0] - 0.03 * r, t.tint[1], t.tint[2] + 0.03 * r]; D.sat = t.sat * (1 - 0.2 * r);
     D.uHaze = 0; D.postHaze = (t.haze || 0) * (1 - r); D.hazeCol = t.hazeCol ? t.hazeCol.slice() : [1, 0.8, 0.6];
