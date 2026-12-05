@@ -42,7 +42,7 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const FOV = 38, CAM_UP = 118, CAM_BACK = 92, LOOK = 6;
+  const PIN = { rally: 32, openroads: 68, trophies: 24, atlascup: 112, elite: 30, guestcars: 15, train: 16, circuit: 58, raceweek: 128, national: 18, street: 17, airfield: 130, school: 27, garage: 28, police: 28, club: 169, dealer: 23, truck: 30 };   // (the pins' lengths in the plan, px at 1080)
 
   function stages() { return (o.view.atlas.stopnje || []); }
   function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
@@ -67,10 +67,16 @@
       '<div class="atl-head"><div class="atl-z"><span><i>★</i> ' + (nxt ? z + '/' + need + ' <small>to</small> ' + esc(enName(nxt).toUpperCase()) : z + ' <small>· every stage open</small>') + '</span>' +
       '<div class="atl-bar"><b style="width:' + Math.round(w * 100) + '%"></b></div></div><div class="atl-coins"><i></i>' + fmt(v.money) + '</div></div>';
   }
+  // the NEXT capsule (yellow border): the first category with an event not yet won 3 ★, else the next stage; in the plan OPEN ROADS
+  function NEXT() {
+    for (const id of ['openroads', 'circuit', 'street', 'rally']) { const ev = evsOf(CAPS.find(c => c.id === id)); if (ev.some(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < 3)) return id; }
+    return 'openroads';   // (no events yet: the plan's NEXT)
+  }
   function capHtml(c) {
     const lk = c.w === 'st' && !(stages()[c.n - 1] || {}).odprta;
-    return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
-      '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span></button>';
+    const nx = c.id === NEXT();
+    return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
+      '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
   }
   function listHtml(c) {
     const ev = evsOf(c);
@@ -86,21 +92,21 @@
     e.innerHTML = '<canvas aria-hidden="true"></canvas><div class="atl-caps">' + CAPS.map(capHtml).join('') + '</div><div class="atl-ui">' + headHtml() + '</div>';
     o.root.appendChild(e);
     const cv = e.querySelector('canvas');
-    R = { cv, cx: 0, cz: 8, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
+    R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
-    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0xcfe4f4, 170, 330);
+    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x8fa3b4, 230, 520);
     scene.add(new T3.HemisphereLight(0xe8f1ff, 0x5d6b4a, .66));
     const sun = new T3.DirectionalLight(0xfff4e0, .6); sun.position.set(-60, 90, 40); scene.add(sun);
     const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
-    R.cam = new T3.PerspectiveCamera(FOV, W / H, 1, 600);
+    R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
     e.addEventListener('click', onClick);
     cv.addEventListener('pointerdown', (ev) => { R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
       const d = R && R.drag; if (!d) return;
-      const k = 2 * Math.hypot(CAM_UP, CAM_BACK) * Math.tan(FOV / 2 * Math.PI / 180) / H, now = performance.now(), dt = Math.max(1, now - d.t);
+      const C = window.AtlasSvet.CAM, k = 2 * C.dist * Math.tan(C.fov / 2 * Math.PI / 180) / H, now = performance.now(), dt = Math.max(1, now - d.t);
       R.vx = -(ev.clientX - d.px) * k / dt * 1000; R.vz = -(ev.clientY - d.py) * k * 1.4 / dt * 1000; d.px = ev.clientX; d.py = ev.clientY; d.t = now;
       setC(d.cx - (ev.clientX - d.x) * k, d.cz - (ev.clientY - d.y) * k * 1.4); kick();
     };
@@ -112,7 +118,7 @@
     requestAnimationFrame(() => { if (el === e) e.classList.add('on'); });
     kick();
   }
-  function setC(x, z) { const b = R.bounds; R.cx = clamp(x, b.x0 * .55, b.x1 * .55); R.cz = clamp(z, b.z0 * .5, b.z1 * .45); }
+  function setC(x, z) { const b = R.bounds; R.cx = clamp(x, b.x0, b.x1); R.cz = clamp(z, b.z0, b.z1); }
 
   /* ---- the picture: the camera over the land, the capsules where their places are ---- */
   function kick() { if (R && !R.raf) { R.last = performance.now(); R.raf = requestAnimationFrame(frame); } }
@@ -127,14 +133,15 @@
     if (moving) kick();
   }
   function place() {
-    const c = R.cam, narrow = W < H;
-    c.fov = narrow ? 2 * Math.atan(Math.tan(FOV / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : FOV; c.aspect = W / H; c.updateProjectionMatrix();
-    c.position.set(R.cx, CAM_UP, R.cz + CAM_BACK); c.lookAt(R.cx, 0, R.cz - LOOK); c.updateMatrixWorld();
+    const c = R.cam, C = window.AtlasSvet.CAM, th = C.pitch * Math.PI / 180, narrow = W < H, sc = H / 1080;
+    c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
+    c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0); c.updateMatrixWorld();
     const v = R.v3;
     for (const m of R.marks) {
-      v.set(m.pl.top.x, m.pl.top.y + 3, m.pl.top.z); v.project(c);
-      const sx = (v.x + 1) * .5 * W, sy = (1 - v.y) * .5 * H, off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 80;
-      m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) translate(-50%,-100%)';
+      v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
+      const sx = (v.x + 1) * .5 * W, sy = (1 - v.y) * .5 * H, off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
+      m.el.style.setProperty('--pin', ((PIN[m.c.id] || 24) * sc).toFixed(1) + 'px');
+      m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
     }
   }
