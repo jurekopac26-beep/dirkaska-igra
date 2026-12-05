@@ -5290,6 +5290,7 @@ const Render = (function () {
     m.castShadow = !v.hull || hs; m.receiveShadow = false; m.visible = false; v.bodyG.add(m);   // (a kit car's shadow stays its hull's but for hs; the others' from this)
     v.far = { mesh: m, list, on: false, ok: true, dirty: false, sig: farSig(v), ver: v.kit ? v.kit.ver : 0, pv: v.kit ? v.kit.ver - v.kit.dk : 0, hs }; carGlow(v);
   }
+  function anyKey(o) { for (const k in o) return true; return false; }   // (Object.keys(o).length > 0 without the array: farStep asks it of every far car a frame)
   function farSig(v) { let s = v.roofStep || 0; for (let k = 0; k < 4; k++) s += (v.winBroken && v.winBroken[k] ? 8 : 0) * (1 << k) + (v.lightBroken && v.lightBroken[k] ? 128 : 0) * (1 << k); return s; }
   function farRebuild(v) {   // (the far mesh built again from the car as it is now: its parts back on the camera's layer first, farStep then shows the new one)
     const F = v.far; if (F.on) { for (const o of F.list) o.layers.set(0); if (F.hs) v.hull.castShadow = true; }
@@ -5331,7 +5332,7 @@ const Render = (function () {
   }
   function farStep(v, x, y, z) {
     const F = v.far, c = v.car;
-    if (F.ok && ((c.dmg || 0) >= FAR_DMG || (c.detach && c.detach.length) || (c.lost && Object.keys(c.lost).length) || (v.kit && v.kit.ver - v.kit.dk !== F.pv) || (v.wheelOff && v.wheelOff.some(Boolean)))) F.ok = false;   // (a kit car: its pieces changed, not only knocked: pv)
+    if (F.ok && ((c.dmg || 0) >= FAR_DMG || (c.detach && c.detach.length) || (c.lost && anyKey(c.lost)) || (v.kit && v.kit.ver - v.kit.dk !== F.pv) || (v.wheelOff && v.wheelOff.some(Boolean)))) F.ok = false;   // (a kit car: its pieces changed, not only knocked: pv)
     if (F.ok && !F.dirty && ((c.dents && c.dents.length) || farSig(v) !== F.sig || (v.kit && v.kit.ver !== F.ver))) F.dirty = true;   // (c.dents: taken into the body later this frame; a kit car's dent or roof: kit.dk)
     const cp = camera.position, R = (cam.vd || 40) + 35, d2 = (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2;
     let far = F.ok && lastMode !== 'tv' && (!cam.shot || cam.shot.crowd) && ((!cam.shot && d2 > R * R) || d2 > crowd2 * (F.on ? 0.81 : 1.21));   // (a big field: past the CROWD_K nearest, crowdCut; a shot only by that rule)
@@ -7404,7 +7405,8 @@ const Render = (function () {
     if (crushed || c.lost.lightbar || (v.kit && c.lost[v.kit.E.body.decalPart])) roofGear(v, c, crushed);
     if (v.kit) return;
     // parts that just came off: hide the panel, reveal what is underneath, a puff of bits
-    for (const name in v.parts) {
+    let lost = false; for (const name in c.lost) if (c.lost[name]) { lost = true; break; }   // (nothing lost: no part comes off, the loop below over every part not run)
+    if (lost) for (const name in v.parts) {
       const m = v.parts[name];
       if (!m.visible || !c.lost[name]) continue;
       m.visible = false; if (v.under[name]) v.under[name].visible = true; v.detDirty = true;
