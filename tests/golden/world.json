@@ -541,22 +541,22 @@
   }
  },
  "izoard": {
-  "meshes": 1915,
-  "verts": 957502,
+  "meshes": 1919,
+  "verts": 993096,
   "instances": 45120,
   "props": 93,
   "crowd": 364,
-  "world": "51a04513",
+  "world": "523d5e37",
   "propsHash": "da8d385b",
   "floor": "f9be99b0/10612",
   "groups": {
-   "-:MeshLambertMaterial": "85394a5f",
+   "-:MeshLambertMaterial": "ac60c086",
    "-:MeshPhongMaterial": "2eceaecb",
    "-:MeshBasicMaterial": "c2129465",
    "rob:MeshLambertMaterial": "c166844e",
-   "irFar:MeshLambertMaterial": "8870fc3",
+   "irFar:MeshLambertMaterial": "24ed488f",
    "crowd:MeshLambertMaterial": "7c92df44",
-   "ao:MeshBasicMaterial": "26022d59",
+   "ao:MeshBasicMaterial": "b1272467",
    "tyremarks:MeshBasicMaterial": "3a99f907",
    "roadwear:MeshLambertMaterial": "5d2457d5"
   }
