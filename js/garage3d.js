@@ -4857,7 +4857,8 @@ const Garage3D = (function () {
   function setCond(cv, c, now) {   // the wear on the car: dirt (clean), scratches (body); the engine's state shows when it runs
     if (c) Object.assign(cv.spec.cond, c);
     const cc = cv.spec.cond, v = cv.v, d = cv.spec.skoda && cv.spec.skoda.dirka;   // (d: the dirt and scratches exactly as the race left them, docs/garaza-detajl.md)
-    if (v.dirtU) v.dirtU.value = d ? clamp(+d.k || 0, 0, 1) : (1 - clamp(cc.clean, 0, 1)) * 0.75;
+    // (the race's dirt plain to see, Matej 5. 12. 2026: GarazaOsnova.umazanija)
+    if (v.dirtU) v.dirtU.value = d && typeof GarazaOsnova !== 'undefined' ? GarazaOsnova.umazanija(d, cc) : d ? clamp(+d.k || 0, 0, 1) : (1 - clamp(cc.clean, 0, 1)) * 0.75;
     if (v.dirtW && d) v.dirtW.value = clamp(+d.blato || 0, 0, 1);
     if (v.scrU) v.scrU.value = d ? clamp(+d.scr || 0, 0, 1) : (1 - clamp(cc.body, 0, 1)) * 1.0;
     wheelDirt(cv, v.dirtU ? v.dirtU.value : 0);   // (the wheels of their own get the mud the body's rear ones have)
