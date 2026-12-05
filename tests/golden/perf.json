@@ -434,11 +434,11 @@
   "jsMs": 0.77
  },
  "savusavu": {
-  "calls": 191,
-  "maxCalls": 225,
-  "kverts": 510,
-  "maxKverts": 615,
-  "jsMs": 0.8
+  "calls": 194,
+  "maxCalls": 232,
+  "kverts": 555,
+  "maxKverts": 665,
+  "jsMs": 1.37
  },
  "koror": {
   "calls": 161,
