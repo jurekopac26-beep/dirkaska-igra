@@ -933,20 +933,19 @@
   }
  },
  "seoul": {
-  "meshes": 478,
-  "verts": 571268,
-  "instances": 27728,
+  "meshes": 473,
+  "verts": 561853,
+  "instances": 27813,
   "props": 0,
-  "crowd": 3,
-  "world": "110261d6",
+  "crowd": 0,
+  "world": "7e2875a1",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "215fef87",
-   "crowd:MeshLambertMaterial": "998832b5",
-   "ao:MeshBasicMaterial": "5515689",
-   "tyremarks:MeshBasicMaterial": "a337b480",
-   "roadwear:MeshLambertMaterial": "90b2ad82"
+   "-:MeshLambertMaterial": "a39fd278",
+   "ao:MeshBasicMaterial": "6c035f35",
+   "tyremarks:MeshBasicMaterial": "3532dc31",
+   "roadwear:MeshLambertMaterial": "31bf8c41"
   }
  },
  "tuzla": {
