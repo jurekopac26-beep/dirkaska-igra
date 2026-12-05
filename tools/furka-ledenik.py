@@ -8,8 +8,8 @@
 # ujemajo z oglišči oddaljene mreže (world-furka-ledenik.js tam zapolni luknjo brez šiva). Na oglišče: višina (2 bajta: lo + v / 2 m;
 # swissALTI3D, glajen na celico in postavljen na raven Copernicusa ob ledeniku, na kateri je oddaljeni pogled), delež ledu (obris
 # swissTLM3D, 4 x 4 vzorci: 0–255), voda (jezero pod ledenikom, swissTLM3D) in gola skala ali grušč (WorldCover 60 in tla, s katerih se je
-# led umaknil po letu 2021: WorldCover jih ima še za led, swissTLM3D ne). Na obzorju (farDem.ice) isti obris v oknu okoli ledenika.
-#   python3 tools/furka-ledenik.py            (zapiše podatkovni del v js/world-furka-ledenik.js in farDem.ice v js/tracks/furka.js)
+# led umaknil po letu 2021: WorldCover jih ima še za led, swissTLM3D ne). Na obzorju (farDem.ice, farDem.lake) isti obrisi v oknu okoli ledenika.
+#   python3 tools/furka-ledenik.py            (zapiše podatkovni del v js/world-furka-ledenik.js ter farDem.ice in farDem.lake v js/tracks/furka.js)
 import io, json, math, os, re, struct, sys, urllib.request, zipfile
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'proga'))
@@ -123,22 +123,24 @@ def sample(A, e0, n1, E, N, cell):
     r = np.clip(r, 0, S.shape[0] - 1.001); c = np.clip(c, 0, S.shape[1] - 1.001); i = np.floor(r).astype(int); j = np.floor(c).astype(int); u = r - i; v = c - j
     return (S[i, j] * (1 - v) + S[i, j + 1] * v) * (1 - u) + (S[i + 1, j] * (1 - v) + S[i + 1, j + 1] * v) * u
 
-def far_ice(G, polys):
-    """farDem.ice anew in the window (swissTLM3D's glaciers and firn fields at each node), WorldCover's as it was outside it."""
+def far_cover(G, polys):
+    """farDem.ice and farDem.lake anew in the window (swissTLM3D's glaciers and firn fields, its standing waters at each node), WorldCover's
+    as they were outside it."""
     src = open(TRACK, encoding='utf-8').read(); m = re.search(r'^    farDem: (\{.*\}),\n', src, re.M); D = json.loads(m.group(1))
-    old = np.zeros(D['nx'] * D['nz'], bool); p = 0; v = False
-    for k in D['ice']: old[p:p + k] = v; p += k; v = not v
-    old = old.reshape(D['nz'], D['nx'])
     GX, GZ = np.meshgrid(D['x0'] + np.arange(D['nx']) * D['cell'], D['z0'] + np.arange(D['nz']) * D['cell'])
     E, N = lv95(*G.to_ll(GX, GZ)); win = (GX >= WIN[0]) & (GX <= WIN[1]) & (GZ >= WIN[2]) & (GZ <= WIN[3])
-    new = np.where(win, inside(E, N, polys, ICE), old)
-    runs = []; cur = False; k = 0
-    for w in new.ravel():
-        if bool(w) != cur: runs.append(k); k = 0; cur = not cur
-        k += 1
-    runs.append(k)
-    log('obzorje: led na %d -> %d vozliščih v oknu (%d zunaj nespremenjenih)' % (int(old[win].sum()), int(new[win].sum()), int(old[~win].sum())))
-    D['ice'] = runs
+    for key, kinds, name in (('ice', ICE, 'led'), ('lake', WAT, 'voda')):
+        old = np.zeros(D['nx'] * D['nz'], bool); p = 0; v = False
+        for k in D[key]: old[p:p + k] = v; p += k; v = not v
+        old = old.reshape(D['nz'], D['nx'])
+        new = np.where(win, inside(E, N, polys, kinds), old)
+        runs = []; cur = False; k = 0
+        for w in new.ravel():
+            if bool(w) != cur: runs.append(k); k = 0; cur = not cur
+            k += 1
+        runs.append(k)
+        log('obzorje: %s na %d -> %d vozliščih v oknu (%d zunaj nespremenjenih)' % (name, int(old[win].sum()), int(new[win].sum()), int(old[~win].sum())))
+        D[key] = runs
     src2 = src[:m.start(1)] + json.dumps(D, separators=(',', ':')) + src[m.end(1):]
     open(TRACK, 'w', encoding='utf-8').write(src2)
 
@@ -183,7 +185,7 @@ def main():
     src2 = re.sub(r'(// podatki \(tools/furka-ledenik\.py\)\n).*?(\n  // konec podatkov)', lambda m: m.group(1) + js + m.group(2), src, flags=re.S)
     if src2 == src and js not in src: sys.exit('ni oznak podatkov v ' + OUT)
     open(OUT, 'w', encoding='utf-8').write(src2); log('zapisano', OUT)
-    far_ice(G, polys); log('zapisano', TRACK)
+    far_cover(G, polys); log('zapisano', TRACK)
 
 if __name__ == '__main__':
     main()

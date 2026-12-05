@@ -39,6 +39,7 @@
       cars: [[0.88, 0.88, 0.86], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.26, 0.5], [0.66, 0.12, 0.1], [0.74, 0.72, 0.66]],
       roofs: [[0.28, 0.29, 0.31], [0.36, 0.35, 0.34], [0.24, 0.25, 0.27], [0.4, 0.3, 0.22]],   // (grey stone slabs and metal, a few of old larch)
       sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
+      sneg: 1,   // (the old snow as flat patches on the land cover's snow cells by default, the decision of 5. 12. on #1252; the address's sneg= still wins)
     },
     // Bâlea (the Făgăraș Mountains, Romania): the glacial valley of the Bâlea under the cirque, green alpine pasture on the slopes with mats of
     // dwarf pine and juniper, grey-brown crystalline schist in crags, slabs and scree under the walls, snow lying on into the summer in the shady
@@ -504,7 +505,7 @@
   }
 
   function buildPrelaz(scene, tex, opts, look) {
-    L = look; SNEG = 0; try { const v = new URLSearchParams(location.search).get('sneg'); SNEG = v === '1' ? 1 : v === '2' ? 2 : 0; } catch (_) { }
+    L = look; SNEG = L.sneg || 0; try { const v = new URLSearchParams(location.search).get('sneg'); if (v != null) SNEG = v === '1' ? 1 : v === '2' ? 2 : 0; } catch (_) { }
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
