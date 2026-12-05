@@ -14,3 +14,5 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** #1311, #1267 in zbirka #783 spreminjajo `js/tracks/sakhir.js`; teh vrstic ne spreminjaj, samo risanje in spajanje. `docs/proge/sakhir.md` ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**Izid (5. 12.):** poti v celicah ob progi (ena mreža), oddaljene palme (>70 m) preprostejše. Meritev: 189 klicev (največ 208, enako kot `main`), 371 tisoč oglišč (največ 450 tisoč; `main` 378/452), torej −2 % oglišč. Poskus z ločenimi kosi za parkirišča (`campLot`, 96–384 m) je dodal 2–4 klice in ni prinesel opazno manj oglišč, zato je opuščen. Največ dela je v skupnih kosih okolice (`js/world-rbring.js`, parkirišča, oboje v senčnem prehodu). Za cilj −15 % bi bilo treba spremeniti skupni gradnik, ki ga uporabljajo druge proge, zato je to zunaj teme.

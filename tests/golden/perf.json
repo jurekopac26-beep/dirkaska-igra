@@ -275,9 +275,9 @@
  "sakhir": {
   "calls": 189,
   "maxCalls": 208,
-  "kverts": 378,
-  "maxKverts": 452,
-  "jsMs": 0.77
+  "kverts": 371,
+  "maxKverts": 450,
+  "jsMs": 1.15
  },
  "lusail": {
   "calls": 174,
