@@ -28,7 +28,7 @@
      the park: the lakes' water, the sculptures of 1854 on the islands and the shore of the lake (simplified figures), the terrace walls with
      their balustrades, the central steps, the sphinxes, a lattice mast on the hill (generic), the houses round the park; cpTrees the old
      trees (planes, oaks, horse chestnuts). */
-  let CPK = null;   // per build: the lakes and the terrace walls (cpPrep)
+  let CPK = null;   // per build: the lakes and the terrace walls (cpPrep; freed at the end of cpTrees)
   function cpPrep(P) {
     const C = T.def.cp, pr = (a) => { const o = []; for (let k = 0; k < a.length; k += 2) o.push([a[k], a[k + 1]]); return o; };
     const bb = (poly, m) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return [x0 - m, x1 + m, z0 - m, z1 + m]; };
@@ -260,6 +260,7 @@
     }
     for (const t of new Set(tk)) t.addTo(root, true);
     fg.addTo(root, false);
+    CPK = null;   // (the build's last use of it: its closures hold cpPrep's scope, the whole terrain grid, which stayed until the next Crystal Palace build, ~37 MB: O-1-31, 5)
     return n;
   }
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it: tools/razdeli-proge.mjs)
