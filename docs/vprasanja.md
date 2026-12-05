@@ -170,6 +170,45 @@ Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na ra
 - 3. 11. 2026 (seja »Predlogi za prihranek tokenov«, `docs/varcevanje.md`): obvestili tečeta na modelu Haiku in bereta samo odprta vprašanja; zbiranje dobi koraka 7 (čakanje) in 9 (nova seja zbiranja; pregled sej dela podagent), `list_sessions` do 25. Po prvi zamenjavi sta trenutna seja zbiranja in id-ja njenih opravil v `zbiranje/stanje` (`seja_zbiranja`, `opravila`); id-ji v prejšnji vrstici veljajo do takrat.
 - 3. 11. 2026, račun strani 2 (nastavila seja »Ure dela na računu«, `session_01Ck3D3TFW7AsQDT1b3or5eX`): stran 2; seja zbiranja `session_01Ck3D3SLhNMzHbU5saoCxWG` (Sonnet); opravila `trig_01PVFpiqntbvATKGsj4Xtv2M` (zbiranje 10.30 in 14.30), `trig_015J3bKoJM5YbhC3Fhpa6yHo` (zbiranje 23.00), `trig_01JvhvDxRzq8UxyxxE5LiL7M` (obvestilo 10.30 in 14.30), `trig_01BYG2XN16gzY64hBvN9REy4` (obvestilo 23.00). Stran 2 kaže sliko možnosti iz `moznosti[].slika`; odgovor, ki začne novo delo, zbiranje pošlje koordinacijski seji računa (naslov »Koordinacija …«), ki ga da v vrsto.
 - 3. 11. 2026 popoldne: stran ne more pošiljati sejam (`send_message` in opravilo v obstoječo sejo: `blocked_by_policy`, izpis ob odgovoru na `zbiranje-napaka`); od zdaj stran odgovor samo shrani, seja ga prebere sama (razdelek Odgovor), zbiranje sporoči neprebrane.
+
+## Vprašanja brez strani Odločitve
+
+Račun croatiadata strani Odločitve še nima (točka 4 zgoraj), strani 1–3 pa sejam tega računa vrnejo »no access«. Samostojna seja zato vprašanje zapiše sem in na svojo stran s slikami, kjer se odgovor shrani v zbirko `vprasanja` (isti dokument in polja kot zgoraj); koordinacija ga prebere tam (`ArtifactData` `get`).
+
+### `e-stranske-sirina` (23. 11. 2026, PR #1025, odgovorjeno in izvedeno 24. 11. 2026)
+
+- Seja »Realizem E (#1025) nadaljevanje: izvoz prog, črte, oznake na križiščih, slike« (`session_01BFNqNJyR8tZ8UQU4zTTJCS`); stran s slikami in odgovorom: https://claude.ai/artifact/PjVSKCT2VRNAamEVgP3r6r (`vprasanja/e-stranske-sirina`; zasebna, dokler je lastnik ne deli).
+- Vprašanje: Gredo stranske ceste po pravih širinah tako na `main`? Zdaj: pas 3,25 m, merilo proge od 1,25×, meja 22 m za ustje, brez napisov STOP in puščic (zanje ni vira), Canaries brez cest 2604 in 3476 (hiše). Izbere se lahko več možnosti od 2 do 5.
+- Možnosti (slike na strani, kamera za avtom, ležeče):
+  1. ok, vse tako (priporočeno); slika `livorno-po` (Livorno 286 m, merilo 1,6×)
+  2. druga širina: pas 3,0 ali 3,5 m ali drug prag merila (v opombo); `hakone-pred` in `hakone-po` (Hakone 248 m: 5,2 m proti 9,3 m)
+  3. meja 30 m namesto 22 m: še 12 cest na 10 progah, Izoard ostane brez; `portomoniz-pred` in `portomoniz-po` (cesta 693 m desno, ročno izpuščena)
+  4. napisi STOP in puščice po splošnem vzorcu, brez vira; `livorno-ustje`
+  5. rez ob hišah iz OSM namesto ročnih izpustov (nova naloga; Canaries 2604 in 3476 se vrneta skrajšani); `canaries-pred` in `canaries-po`
+- Podvprašanje B, širina sistema B (`def.sideRoads`: Chapman's Peak, Koli 334 m): 1 · ostane, kot je (priporočeno; `chapman-po`); 2 · tudi sistem B po pravih širinah (nova naloga; primer `hakone-po`).
+- **Odgovor** (24. 11. 2026, Matej prek koordinacije jure.kopac26): **1, 3, 4 in 5**, 2 ne; podvprašanje **B2**: osnova ostane (pas 3,25 m, merilo od 1,25×), meja 30 m, napisi STOP in puščice po splošnem vzorcu, rez ob hišah iz OSM (Canaries 2604 in 3476 se vrneta skrajšani), tudi sistem B po pravih širinah. Na strani dokument ostane »odprto« (odgovor je prišel prek koordinacije). Izvedeno 24. 11. 2026 v PR #1025 (`docs/realizem/paket-e.md`).
+
+### `e-obcestje` (24. 11. 2026, PR #1025)
+
+- Seja »Realizem E (#1025): izvedba odločitve e-stranske-sirina« (`session_01BFNqNJTHevvNwbHod8Hwkb`); stran s slikami in odgovorom: https://claude.ai/artifact/PjVSKCT2VRNAamEVgP3r6r (`vprasanja/e-obcestje`).
+- Vprašanje: Obcestje po OSM z main (`js/world-<id>-obcestje.js`, Ella, Tianmen) na progah Cusco, El Jem, Ella, Gudauri, Kågeröd (od #1040), Koror, Luanda, Medeu, Pembrey, Savusavu, Tianmen in Zandvoort že riše stranske ceste in postaje. Tam izvoz tega paketa svojih cest ne zapiše (110 vrstic manj), da ni nič narisano dvakrat. Naj ceste tega paketa (prave širine, bele črte, STOP in puščice) zamenjajo ceste obcestja?
+- Možnosti (slike na strani, kamera za avtom, ležeče):
+  1. ne, obcestje z main ostane, kot je (priporočeno; brez novega dela); slika `gudauri-obcestje` (Gudauri 580 m desno: ulica obcestja za ograjo, brez odprtine in črt)
+  2. da, ceste tega paketa zamenjajo ceste obcestja (nova naloga na teh progah; obcestje obdrži ostalo opremo); ceste bi bile kot na sliki `e24-livorno-286-po` (odprta ograja, bele črte, STOP)
+- Podvprašanje B (Hakone): rez ob hišah (odločitev 5) gleda trak v narisani širini (merilo proge 1,69×), zato se ozke vaške ulice ustavijo že ob prvi hiši in odpadejo: **47** cest namesto 92.
+  - B1: ostane tako (priporočeno; hiše ostanejo vse); slika `e24-hakone-250-po`
+  - B2: rez gleda resnično širino ulice: **okoli 70** cest (Canaries 2793 levo se vrne), narisani trak pa seže do ~1,4 m v hiše ob ustju, ki jih igra potem odstrani; slika `e24-hakone-250-pred` (osnova `fd24575`, 92 cest)
 - 30. 11. 2026 (Združevanje): #803 ni združen; spoj z mainom brez sporov (rubberLap in rubberArc se ne bijeta), a povezani testi (27) v 3500 s niso končani (9 OK, nobenega pravega padca), zato ni potrjen zelen; potrebna sta posebna tek (npr. `PERF_ONLY` po progah) in Matejeva odločitev iz opisa PR.
 - 30. 11. 2026 (Združevanje): #1277 ni združen; vse 12 vej vozil sem spojil vanjo (spori v `js/cars/promet.js`, `index.html` rešeni, veja `promet-avti` pushana), a `npm run test:related` pade v `lang.test.js` (angleški opisi 10 vozil), `kit.test.js` (`-x.js` datoteke, roster) in ob razbitju delov (pkompaktnix, postri, pkupex, pterenec, pelektricni: kos višji od 0,30 m); treba ločiti znane padce od novih na `main` in popraviti.
 - #1277 (promet-avti) ni združen: test:related se je ustavil po časovni omejitvi (37 od 64, browser/fleet 1979 s ni končan, brez prave napake), Promet seja poroča 63 od 64 z isto rdečo fleet nring kot main; potrebna je Matejeva odločitev ali nočni krog.
+
+## trki-zastoj
+
+Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1391) in Trki #1061 obstala. Viri: #608, #1391, #1061, #1162, `docs/vrsta.md`.
+
+- **Zadnji commiti:** #608 (`trki/realizem`) 2. 12. 21.43 (`0212ff01`); #1391 (`trki/m1-jedro`) 2. 12. 23.05 (`ccdd6e72`, »v delu«); #1061 2. 12. 23.03 (spoj #608). Od takrat ni novih commitov.
+- **#608:** zadnji krog CI na glavi je rdeč (»Fizika, AI in dirke«, brskalnik 5/10); `slip` in `medvode` sta odvisna od semena že na `main`. Po predaji čaka odločitev `trki-608-semena-2-12` (novi semeni, `dovoli medvode`). Tega ključa v `docs/vprasanja.md` ni, odgovora ne najdem. Ob tem pravilo (30. 11.) dovoljuje `main` ob zelenih testih.
+- **#1391 (M1):** narejen samo `barKind`; cv 6 v `js/core.js`, vrstica »Trki«, odpadli deli, testi in slike so odprti. CI preskočen ali preklican (osnutek). Seja je obstala sredi razreza `core.js`; vzrok (Fable omejitev ali konec seje) iz GitHuba ni razviden.
+- **#1061:** osnutek, dvakrat spojen s #608; čaka #608 na `main` in odločitev `velika-vozila-1061-vozila` (7 datotek vozil; spreminjata jih še #685 in #480).
+- **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
+- **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
