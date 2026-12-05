@@ -89,7 +89,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | |
 | Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | |
 | Medeu, Kazahstan (`medeu`) | Obcestje 872 vrstic, 9 zanimivosti z vrsticami. Manjkata drsališče in jez kot glavni točki. | 2 | — | croatiadata |
-| Porto Moniz, Portugalska (`portomoniz`) | Svet, obcestje in obala po meri (naravni bazeni v lavi, pečine, pena ob skalah), 12 zanimivosti. Manjkajo še 3 zanimivosti do 15. | 2 | #1018, #1013, #982, #840 | |
+| Porto Moniz, Portugalska (`portomoniz`) | Svet, obcestje in obala po meri (naravni bazeni v lavi, pečine, pena ob skalah), 12 zanimivosti. Ocena 3 po Matejevem »ok« (5. 12.); do 15 manjkajo še 3 zanimivosti. | 3 | #1018, #1013, #982, #840 | |
 | Sa Calobra, Španija (`sacalobra`) | Svet 313 vrstic, 17 zanimivosti z vrsticami. Manjka »vozel« ceste kot glavna točka. | 2 | #1151 | biketraveler |
 | Los Caracoles, Čile (`caracoles`) | Svet 775 vrstic, 32 zanimivosti (14 z vrsticami). Hotel in koče so škatle (`realizem.md`). | 2 | #1052, #763 | |
 | El Castaño, Venezuela (`elcastano`) | Na `main` še ni. Svet 49 vrstic, 4 zanimivosti z vrsticami. Oblačni gozd narodnega parka in reka sta le v podatkih rastja, brez obcestja, preleta, lastnega zvoka in številk ovinkov. | 4 | #1241 | biketraveler |
