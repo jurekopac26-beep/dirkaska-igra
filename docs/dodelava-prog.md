@@ -84,7 +84,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Gudauri, Gruzija (`gudauri`) | Skupni prelaz z obcestjem (702), 7 zanimivosti z vrsticami. Manjkata lasten teren Kavkaza in zvok. | 2 | #1018, #840, #1154 | |
 | Izoard, Francija (`izoard`) | Skupni prelaz z obcestjem, 21 zanimivosti z vrsticami. Manjkata melišča pod vrhom in lasten zvok. | 2 | #1137 | |
 | Koror, Palau (`koror`) | Skupni prelaz z obcestjem (512), 4 zanimivosti. Manjkajo laguna in otočki. | 2 | #1142 | |
-| Savusavu, Fidži (`savusavu`) | V #1256 lasten svet, 8 zanimivosti, mangrove Nawija (313 m, s kamero za avtom nevidne). Zaliv: obala do 60 m od glavne ceste šele ~860 m za koncem proge, mangrove nikjer bliže kot ~220 m od ceste (OSM, 5. 12.); podaljšanje čaka Mateja. | 2 | #1256 (#1148 zaprt, v #1174) | jure.kopac26 |
+| Savusavu, Fidži (`savusavu`) | V #1256 lasten svet, 8 zanimivosti, mangrove Nawija (313 m, s kamero za avtom nevidne). Podaljšana (Matejev »ok«, 5. 12.) po glavni cesti skozi mesto do obale zaliva: 3,33 km, obala do 60 m zadnjih ~50 m (OSM); mangrove ~220 m od ceste. Odprto: znak slemena (preverjanje 81,5 proti 78 m). | 2 | #1256 (#1148 zaprt, v #1174) | jure.kopac26 |
 | Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | |
 | Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | |
 | Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | |
