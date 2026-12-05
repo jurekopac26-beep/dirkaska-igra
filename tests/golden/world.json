@@ -1973,15 +1973,15 @@
  },
  "london": {
   "meshes": 204,
-  "verts": 269579,
+  "verts": 185639,
   "instances": 142,
   "props": 0,
   "crowd": 14,
-  "world": "f9ad33d",
+  "world": "c4d66661",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "e779a79b",
+   "-:MeshLambertMaterial": "8a049eb8",
    "-:MeshPhongMaterial": "e2af48fe",
    "crowd:MeshLambertMaterial": "f9d54b85",
    "ao:MeshBasicMaterial": "66c7a3f2",
