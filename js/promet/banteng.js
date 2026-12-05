@@ -40,7 +40,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
       over: { doorL: { lx: 0.18, y: 1.05 }, doorR: { lx: 0.18, y: 1.05 }, mirrorL: { lx: 0.34, y: 1.25 }, mirrorR: { lx: 0.34, y: 1.25 } } },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1700, inner: 1400 }, budgetHi: { inner: 1750 },   // (a long cab and bed: the shell over a car's 1400; its cabin: the dashboard with its dials, the wheel, the seats, the doors' cards)
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },   // (a long cab and bed: the shell over a car's 1400; its cabin: the dashboard with its dials, the wheel, the seats, the doors' cards)
       body: { len: 5.3, wid: 1.85, door: [0.98, -0.02], bumpY: [0.72, 0.62],
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.855, 0.885, 0.46, 1.13, 0.865, 1.16, 0.006, 'b', 0.1],     // the tailgate's face (the cap)
@@ -101,7 +101,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.rect(-0.565, 1.47, 0, 1.22, 0.34, G, { dir: '-x', part: 'body' });
         // ---- the roof's edges rounded: a bead in paint along each crease of the roof and down the A-pillar to the cowl; the cowl's black
         //      scuttle panel ----
-        for (const sd of [-1, 1]) {
+        if (K.hi) for (const sd of [-1, 1]) {   // (Normalni: the edges plain)
           const path = [-0.53, 0.36, 1.04].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
           K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
@@ -110,7 +110,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         //      fuel cap on the bed's left side (the garage's stripes, decals, sun strip and calipers: K.deli) ----
         K.deli('crte', () => {});
         for (const id of ['nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
-        LD.side([[-2.85, 0.985], [2.37, 0.985], [2.37, 0.996], [-2.85, 0.996]], K.shade(P, 0.82), null, 0.005);
+        if (K.hi) LD.side([[-2.85, 0.985], [2.37, 0.985], [2.37, 0.996], [-2.85, 0.996]], K.shade(P, 0.82), null, 0.005);   // (Normalni: no crease)
         for (const x of [0.98, -0.02, -0.55]) LD.side([[x - 0.006, 0.53], [x + 0.006, 0.53], [x + 0.006, 1.2], [x - 0.006, 1.2]], D, null, 0.005);
         LD.side([[-0.55, 0.53], [0.98, 0.53], [0.98, 0.537], [-0.55, 0.537]], D, null, 0.005);   // (the doors' at the sill)
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) for (const [x, host] of [[0.12, sd < 0 ? 'doorL' : 'doorR']])
@@ -118,7 +118,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.25 + Math.cos(i * Math.PI / 3) * 0.055, 1.02 + Math.sin(i * Math.PI / 3) * 0.055, -0.914]).reverse(), D, { host: 'body' }));
         // ---- the wheel arches' lips: a band round each arch's rim just off the side, a shade under the paint (the body's) ----
         for (const A of K.arches) for (const sd of [-1, 1]) {
-          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = K.hi ? 10 : 7, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.05;
+          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = K.hi ? 10 : 5, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.05;
           const Q = (b, r) => [A.x + Math.cos(b) * r / K.sx, A.y + Math.sin(b) * r, z];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });
@@ -128,7 +128,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
           K.headLamp(2.389, 0.97, sd * 0.6, 0.06, { shape: 'rect', w: 0.36, h: 0.13, ring: B, host: hz });
           K.rect(2.385, 0.97, sd * 0.6, 0.34, 0.12, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
-          K.discX(2.3935, 0.97, sd * 0.55, 0.045, 10, [0.7, 0.72, 0.76], 1, { host: hz });
+          if (K.hi) K.discX(2.3935, 0.97, sd * 0.55, 0.045, 10, [0.7, 0.72, 0.76], 1, { host: hz });
           K.discX(2.3945, 0.97, sd * 0.55, 0.018, 6, [1, 0.99, 0.94], 1, { host: hz });
           K.rect(2.393, 0.97, sd * 0.69, 0.1, 0.06, [0.86, 0.87, 0.9], { dir: 'x', host: hz }); } });
         K.deli('maska', () => { K.rect(2.388, 0.995, 0, 0.84, 0.05, K.shade(P, 0.9), { part: 'body' });
@@ -139,7 +139,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.grille(2.447, 0.53, 0, 0.9, 0.09, { slats: 1 });   // (the wide intake under the plate)
           K.rect(2.448, 0.635, 0, 0.4, 0.11, WH);
           for (const sd of [-1, 1]) {
-            K.discX(2.447, 0.56, sd * 0.68, 0.036, 8, B, 1); K.discX(2.448, 0.56, sd * 0.68, 0.028, 8, WH, 1); }
+            if (K.hi) K.discX(2.447, 0.56, sd * 0.68, 0.036, 8, B, 1); K.discX(2.448, 0.56, sd * 0.68, 0.028, 8, WH, 1); }
         });
         K.deli('zmigavci', () => { for (const sd of [-1, 1]) { K.rect(2.3915, 0.97, sd * 0.765, 0.04, 0.1, AMB, { host: sd < 0 ? 'headL' : 'headR' });
           K.rect(2.06, 0.9, sd * (L.prop(2.06, 'w') + 0.003), 0.06, 0.022, AMB, { dir: fz(sd), host: 'body' }); } });
@@ -186,9 +186,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- under it: the floor pan, narrowed between the wheels; the frame's rails, the rear axle's tube and its differential ----
         K.part('body', () => { for (const [x0, x1, w, y] of [[-2.85, -2.0137, 0.83, 0.45], [-2.0137, -1.1463, 0.6, 0.39], [-1.1463, 1.066, 0.85, 0.39], [1.066, 1.934, 0.6, 0.41], [1.934, 2.44, 0.8, 0.44]])
           face([[x0, y, -w], [x1, y, -w], [x1, y, w], [x0, y, w]], B, [0, -1, 0]);
-          for (const sd of [-1, 1]) K.box(0, 0.3, sd * 0.45, 4.9, 0.09, 0.07, 0, D, D, false);
-          K.cyl([-1.58, 0.38, -0.68], [-1.58, 0.38, 0.68], 0.045, D, { n: 6 });
-          K.box(-1.58, 0.27, 0.05, 0.22, 0.22, 0.24, 0, D, D, false); }, { noCrush: true });
+          if (K.hi) { for (const sd of [-1, 1]) K.box(0, 0.3, sd * 0.45, 4.9, 0.09, 0.07, 0, D, D, false);   // (Normalni: the floor pan alone)
+            K.cyl([-1.58, 0.38, -0.68], [-1.58, 0.38, 0.68], 0.045, D, { n: 6 });
+            K.box(-1.58, 0.27, 0.05, 0.22, 0.22, 0.24, 0, D, D, false); } }, { noCrush: true });
         K.hinge('hood', [1.08, 1.2, -0.7], [1.08, 1.2, 0.7]);
         K.hinge('tailgate', [-2.84, 0.64, -0.8], [-2.84, 0.64, 0.8]);
         for (const sd of [-1, 1]) { K.hinge(sd < 0 ? 'doorL' : 'doorR', [0.97, 0.6, sd * 0.9], [0.97, 1.15, sd * 0.9]);
