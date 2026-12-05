@@ -156,3 +156,30 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
+
+## Čiščenje PR 5. 12. 2026 (predlog 3, seznam za Mateja)
+- **Stanje**: 304 odprtih PR (267 osnutkov), cilj pod 40; **nobenega PR nisem zaprl**: po h-09 ni kandidatov (najstarejši zadnji commit 25. 11., osnutki brez commita 14 dni: 0), PR brez lastnika po 24 h: 0 (vsak ima avtorja, 74 jih nima polja »Lastnik« v opisu, a jih vodijo žive seje).
+- **Opomba**: zaprtje ni bilo izvedeno, ker potrditev »predlog 3« ni zapisana na strani Odločitve ali #1160; za zaprtje člena po združitvi zbirnega PR zadošča ukaz Mateja. Veje ostanejo.
+- **Ne zapirati** (seznam Združevanja): #1237 #1254 #1256 #1501 #1502 #1415–#1418 #1424 #1428 #1444 #1451–#1453 #1538 #1541 #1543 #685.
+- **Predlog zbirnih PR** (ena tema = en zbirni, odpre ga Združevanje, ne ta seja):
+  - `zbirna/optimizacija` (42): #1429 #1431 #1433 #1434 #1435 #1437 #1439 #1443 #1448 #1449 #1450 #1454 #1455 #1456 #1457 #1458 #1459 #1461 #1462 #1463 #1464 #1465 #1466 #1467 #1468 #1469 #1470 #1471 #1472 #1473 #1474 #1475 #1476 #1477 #1478 #1479 #1480 #1481 #1483 #1484 #1485 #1486
+  - `zbirna/proge` (30): #1113 #1122 #1149 #1212 #1294 #1295 #1296 #1297 #1298 #1299 #1352 #1353 #1354 #1355 #1357 #1358 #1359 #1360 #1361 #1362 #1364 #1372 #1373 #1381 #1393 #1503 #1504 #1505 #1539 #1544
+  - `zbirna/obstojece-zbirne` (26, spoj v večje ali pusti): #758 #763 #788 #1023 #1078 #1079 #1080 #1130 #1133 #1174 #1190 #1194 #1241 #1267 #1311 #1320 #1322 #1323 #1356 #1369 #1534 #1548 #1550 #1551 #1552 #1553
+  - `zbirna/grafika` (24): #840 #1033 #1087 #1088 #1116 #1121 #1124 #1125 #1132 #1143 #1171 #1181 #1274 #1500 #1509 #1510 #1511 #1529 #1531 #1532 #1535 #1536 #1537 #1540
+  - `zbirna/dodelava` (24): #1196 #1197 #1199 #1200 #1201 #1202 #1203 #1208 #1235 #1236 #1238 #1240 #1245 #1246 #1248 #1250 #1252 #1253 #1255 #1259 #1260 #1264 #1371 #1517
+  - `zbirna/garaza` (18): #1084 #1101 #1173 #1302 #1508 #1512 #1513 #1514 #1515 #1516 #1518 #1519 #1520 #1523 #1524 #1525 #1530 #1549
+  - `zbirna/promet` (18): #1290 #1314 #1315 #1317 #1402 #1403 #1404 #1405 #1406 #1407 #1408 #1409 #1410 #1411 #1412 #1413 #1414 #1419
+  - `zbirna/voznja` (13): #605 #679 #1330 #1331 #1332 #1333 #1334 #1335 #1336 #1337 #1339 #1342 #1394
+  - `zbirna/realizem` (12): #657 #668 #678 #713 #714 #783 #1008 #1052 #1401 #1490 #1492 #1493
+  - `zbirna/test` (10): #1083 #1170 #1363 #1365 #1366 #1367 #1384 #1387 #1496 #1497
+  - `zbirna/perf` (10): #803 #1192 #1214 #1271 #1318 #1319 #1390 #1399 #1400 #1446
+  - `zbirna/pravno` (6): #1273 #1374 #1375 #1377 #1386 #1526
+  - `zbirna/telefon` (5): #1397 #1398 #1422 #1423 #1427
+  - `zbirna/avti` (5): #480 #1077 #1276 #1278 #1293
+  - Sledilne teme, ne združevati: #754 #1160 #1161 #1162 #1163
+  - `zbirna/kariera` (4): #672 #688 #743 #1554
+  - `zbirna/docs` (4): #1340 #1542 #1546 #1547
+  - `zbirna/ci` (4): #1383 #1385 #1392 #1507
+  - `zbirna/trki` (3): #608 #1010 #1391
+  - Posamezni (po 1–2 na temo, vsak v svojo temo ali čaka): #663 #666 #673 #949 #954 #955 #1048 #1061 #1062 #1067 #1081 #1098 #1131 #1169 #1183 #1185 #1191 #1275 #1389 #1499 #1527 #1545
+- **Za Mateja**: PR #1160, #1161, #1162, #1163, #754 so sledilne teme (ne zapirati); 37 PR ni osnutkov, potrebujejo ponovni pregled pred zbirno.
