@@ -3,8 +3,10 @@
 Analiza fizike vožnje **primerjalne igre** (podobna rally igra s pogledom od zgoraj, izdana januarja 2026) in
 iz nje izpeljano stikalo **Nastavitve → Nov način vožnje** (privzeto izklopljeno). Odločitev: kartica
 `fizika-nova-0512`, možnost 1; jakost: kartica `fizika-1559-ok`, možnost 2 (srednja: 0,75 poti od današnjih številk
-do prvotnega predloga). Izklopljeno stikalo ne spremeni obstoječe fizike niti za bit; vključeno velja samo za
-igralčev avto v klasični fiziki (`Car.stepCS`), tekmeci in trki ostanejo nespremenjeni.
+do prvotnega predloga). Po uporabnikovi prošnji 5. 12. so v stikalu za preizkus v igri **vse tri jakosti**:
+**1 Blažji** (0,5 poti), **2 Srednji** (0,75 poti, predlog) in **3 Izrazit** (prvotni predlog). Izklopljeno stikalo
+ne spremeni obstoječe fizike niti za bit; vključeno velja samo za igralčev avto v klasični fiziki (`Car.stepCS`),
+tekmeci in trki ostanejo nespremenjeni.
 
 ## Viri in način
 
@@ -41,6 +43,9 @@ Naša klasična fizika (`stepCS` v `js/core.js`) je kinematično drsenje: iz krm
 `wD`, iz nje kot karoserije `aSS = tv · wD` (`tv` = `CSK.tv0 · (v/27,78)^tvE`, na sipki podlagi daljši za
 `tvLoose`), ki mu sledi servo kota (`tIn`, `tOutK`, `rateN`, `rateB`); bočni pospešek omejuje elipsa
 (`aL = CSK.aL · amax · g · oprijem podlage`).
+
+Številke pri »Nov način« v točkah so **srednja jakost (2)**. Jakosti 1 in 3 nastaneta po istem pravilu: vrednost =
+današnja + k · (prvotni predlog − današnja), k = 0,5 / 0,75 / 1 (tabeli `NNT` in `NNF` v `js/core.js`).
 
 ### 1. Oprijem in drsenje (zadek, sprednji del)
 
@@ -124,42 +129,49 @@ Naša klasična fizika (`stepCS` v `js/core.js`) je kinematično drsenje: iz krm
 
 Ploskev (`tests/lib/handling.js`), model rally, najvišja pomoč; krogi z avtopilotom (`Core.aiControl`), en krog.
 
-| Meritev | Zdaj | Nov način |
-|---|---|---|
-| serpentina s 100 km/h, asfalt: največji kot | 34° | 44° |
-| serpentina, asfalt: kot nad 30° traja | 0,6 s | 2,3 s |
-| serpentina, asfalt: 180° v / hitrost na izhodu | 2,72 s / 60 km/h | 2,63 s / 60 km/h |
-| serpentina s 100 km/h, makadam: največji kot | 35° | 46° |
-| serpentina, makadam: 180° v / hitrost na izhodu | 2,87 s / 43 km/h | 2,81 s / 41 km/h |
-| polni odklon pri 110 km/h, asfalt / makadam: kot (ista pot) | 20° / 18° | 23° / 22° |
-| zaviranje 120→60 km/h, asfalt | 1,68 g | 1,87 g |
-| popuščanje plina v ovinku pri 90 km/h | kot se ne poveča | zadek +4° |
-| krog Koli, privzeti letni čas: čas, največji kot | 52,7 s, 33° | 52,6 s, 39° |
-| krog Koli, letni čas Zima: čas, največji kot | 61,2 s, 33° | 62,1 s, 54° |
-| krog Harju (makadam): čas, čas s kotom nad 25° | 90,0 s, 5 s | 90,5 s, 11 s |
-| krog Spa (asfalt): čas, največji kot | 154,4 s, 29° | 154,5 s, 34° |
+| Meritev | Zdaj | 1 Blažji | 2 Srednji | 3 Izrazit |
+|---|---|---|---|---|
+| serpentina s 100 km/h, asfalt: največji kot | 34° | 40° | 44° | 47° |
+| serpentina, asfalt: kot nad 30° traja | 0,6 s | 2,2 s | 2,3 s | 2,3 s |
+| serpentina, asfalt: 180° v / hitrost na izhodu | 2,72 s / 60 km/h | 2,66 s / 60 km/h | 2,63 s / 60 km/h | 2,61 s / 61 km/h |
+| serpentina s 100 km/h, makadam: največji kot | 35° | 42° | 46° | 50° |
+| serpentina, makadam: 180° v / hitrost na izhodu | 2,87 s / 43 km/h | 2,82 s / 42 km/h | 2,81 s / 41 km/h | 2,81 s / 41 km/h |
+| polni odklon pri 110 km/h, asfalt / makadam: kot (ista pot) | 20° / 18° | 22° / 21° | 23° / 22° | 24° / 24° |
+| zaviranje 120→60 km/h, asfalt | 1,68 g | 1,80 g | 1,87 g | 1,92 g |
+| popuščanje plina v ovinku pri 90 km/h | kot se ne poveča | zadek +2° | zadek +4° | zadek +6° |
+| krog Koli, privzeti letni čas: čas, največji kot | 52,7 s, 33° | 52,6 s, 37° | 52,6 s, 39° | 52,6 s, 41° |
+| krog Koli, letni čas Zima: čas, največji kot, škoda | 61,2 s, 33°, 0 | 61,1 s, 38°, 0 | 62,1 s, 54°, 0 | 63,9 s, 55°, 18 % |
+| krog Harju (makadam): čas, čas s kotom nad 25°, škoda | 90,0 s, 5 s, 0 | 90,2 s, 9 s, 1 % | 90,5 s, 11 s, 1 % | 91,0 s, 13 s, 24 % |
+| krog Spa (asfalt): čas, največji kot | 154,4 s, 29° | 154,4 s, 32° | 154,5 s, 34° | 154,3 s, 35° |
 
-Drugi modeli v asfaltni serpentini (največji kot zdaj → nov način): kaze 33° → 44°, pico 34° → 45°, formula
-19° → 25°, truck 34° → 45°; čas skozi 180° enak ali malo krajši. Avto se v nobeni meritvi ne zavrti.
+Drugi modeli v asfaltni serpentini (največji kot zdaj → jakost 1 / 2 / 3): kaze 33° → 40° / 44° / 47°, pico
+34° → 42° / 45° / 49°, formula 19° → 23° / 25° / 27°, truck 34° → 41° / 45° / 48°; čas skozi 180° enak ali malo
+krajši. Avto se v nobeni meritvi ne zavrti.
 
 Avtopilot novemu načinu ni prilagojen, zato krogi kažejo rezervo. Z letnim časom Zima (manjši oprijem,
-`race.cold.gk` 0,7) gre avto na Koliju enkrat za 1,1 s do 1,1 m čez rob cestišča, brez škode; na Harjuju je škoda
-1 % (zdaj 0). S prvotnim, močnejšim predlogom je avtopilot na zimskem Koliju trikrat zapustil cesto (škoda 18 %),
-na Harjuju je bila škoda 24 %; zato srednja jakost.
+`race.cold.gk` 0,7) avto na Koliju z jakostjo 1 ne zapusti cestišča, z jakostjo 2 gre enkrat za 1,1 s do 1,1 m čez
+rob, brez škode, z jakostjo 3 avtopilot trikrat zapusti cesto (škoda 18 %). Na Harjuju je škoda z jakostma 1 in 2
+1 % (zdaj 0), z jakostjo 3 pa 24 %. Zato ostaja predlog srednja jakost; vse tri so v stikalu, da jih uporabnik
+preizkusi v igri.
 
 ## Kako deluje stikalo
 
-- `S.novNacin` (0/1, privzeto 0) → možnost dirke `novNacin` → samo igralčev avto dobi `Car.nn`; fizika dirke je
-  takrat klasična (`cs`), tekmeci vozijo kot doslej. V dirkah s prijatelji je izklopljeno.
-- `stepCS`: `K = this.nn ? NNK : CSK`; `NNK` je kopija `CSK` s parametri iz zgornjih točk, množitelji po modelu
-  in pomoči so v `NN`. Pot z izklopljenim stikalom uporablja iste predmete in iste izraze kot prej.
+- `S.novNacin` (0–3, privzeto 0: Izklop, 1 Blažji, 2 Srednji, 3 Izrazit; druga vrednost v shranjenih nastavitvah
+  pomeni Izklop) → možnost dirke `novNacin` → samo igralčev avto dobi `Car.nn` (jakost 1–3; brez novega načina
+  ključ ostane prazen kot pri vseh drugih avtih); fizika dirke je takrat klasična (`cs`), tekmeci vozijo kot
+  doslej. V dirkah s prijatelji je izklopljeno.
+- `stepCS`: `K = nn ? NNK[nn] : CSK`; `NNK[1..3]` so kopije `CSK` s parametri iz zgornjih točk (tabela `NNT`),
+  množitelji po modelu in pomoči so v `NN[1..3]` (tabela `NNF`). Pot z izklopljenim stikalom uporablja iste
+  predmete in iste izraze kot prej.
 - Trki, stene, profil hitrosti proge in AI berejo `CSK` kot doslej.
-- Rekordi, duhovi in šola vožnje se z vključenim stikalom hranijo pod ločenim ključem (`@nn`), da se časi ne
-  mešajo s klasično fiziko.
-- Lestvice na spletu časov novega načina ne sprejmejo (ključ `@nn` ni v njihovi tabeli); medalje se merijo s
-  klasičnimi časi.
-- Testi: `tests/nov-nacin.test.js` (izklopljeno: dirka z možnostjo `novNacin: false` je korak za korakom enaka
-  dirki brez nje, `CSK` se ne spremeni; vključeno: samo igralčev avto, večji in daljši kot, enak čas skozi ovinek,
-  močnejše zavore, krog Koli v ±4 % klasičnega in z letnim časom Zima v −3 do +5 %, oba brez škode; vrstica v
-  Nastavitvah in angleški prevod). Da je klasična fizika enaka kot pred stikalom, potrjujejo nespremenjene
-  reference `tests/golden.test.js`.
+- Rekordi, duhovi in šola vožnje se z vključenim stikalom hranijo pod ločenimi ključi, za vsako jakost svojim
+  (`@nn1`, `@nn2`, `@nn3`), da se časi ne mešajo ne s klasično fiziko ne med jakostmi.
+- Lestvice na spletu časov novega načina ne sprejmejo (ključev `@nn1`–`@nn3` ni v njihovi tabeli); medalje se
+  merijo s klasičnimi časi.
+- Testi: `tests/nov-nacin.test.js` (izklopljeno: dirka z možnostjo `novNacin: false` ali `0` je korak za korakom
+  enaka dirki brez nje, `CSK` se ne spremeni, neveljavne vrednosti ne vklopijo ničesar; vsaka jakost: samo
+  igralčev avto, večji in daljši kot, enak čas skozi ovinek, močnejše zavore, vsaka jakost drsi dlje in zavira
+  močneje od prejšnje, številke jakosti 1 in 2 so po pravilu izpeljane iz jakosti 3; krog Koli v ±4 % klasičnega
+  brez škode; z letnim časom Zima jakosti 1 in 2 brez škode, jakost 3 kot zapis s širšo mejo: do +12 % časa,
+  škoda do 40 %; vrstica s štirimi gumbi v Nastavitvah in angleški prevod). Da je klasična fizika enaka kot pred
+  stikalom, potrjujejo nespremenjene reference `tests/golden.test.js`.

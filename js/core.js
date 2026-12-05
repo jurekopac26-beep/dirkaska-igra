@@ -2410,24 +2410,34 @@ const Core = (function () {
     { lock: 1.02, bx: 1.12, layer: 1.2, kick: 1.15, out: 1.05, hard: 0.87, stOn: 0.33 },  // srednja
     { lock: 1.0, bx: 1.0, layer: 1.0, kick: 1.0, out: 1.0, hard: 0.8, stOn: 0.36 },       // visoka
   ];
-  // Nov način vožnje (Nastavitve, S.novNacin; docs/fizika-primerjava.md): the player's car only, in stepCS (Car.nn). Its own
-  // parameters: NNK is CSK with the values below, NN the factors on the car's CSP and CSASSIST rows. With the switch off stepCS
-  // reads CSK, CSP and CSASSIST themselves, as ever; walls, collisions, the track's speed profile and the AI read CSK either way.
+  // Nov način vožnje (Nastavitve, S.novNacin 0..3; docs/fizika-primerjava.md): the player's car only, in stepCS (Car.nn, the
+  // strength: 1 milder, 2 medium, 3 strong). Its own parameters: NNK[strength] is CSK with the values below, NN[strength] the
+  // factors on the car's CSP and CSASSIST rows. With the switch off stepCS reads CSK, CSP and CSASSIST themselves, as ever;
+  // walls, collisions, the track's speed profile and the AI read CSK either way.
   // A bigger and longer slide that costs less speed, more rotation from the brakes and from a lift, a quicker turn-in.
-  const NNK = Object.assign({}, CSK, {
-    ceil: 0.8775,                            // soft attitude ceiling 50 deg (CSK: 38)
-    tv0: 0.5175, tvLo: 0.4025, tvHi: 0.69,   // a bigger drift attitude for the same turn (tau_v x 1.15)
-    tvLoose: 1.175,                          // bigger again on loose ground and snow
-    scrub: 0.42,                             // a slide costs less speed
-    tIn: 0.12, tOutK: 1.0625, tRev: 0.105,   // quicker in, the slide held longer, a quick flick to the other side
-    rateN: 2.05, rateB: 2.825, rMax: 2.75, rAcc: 9.5, rAccB: 13.25,   // the nose turns quicker
-    brk: 0.695,                              // stronger brakes (~1.9 g on dry asphalt)
-    liftA: 0.3875,                           // a lift rotates the car from a lighter corner on
-  });
-  const NN = { bxK: 1.675, coast: 0.02575, thrK: 1.375, liftAll: 0.075, hardK: 1.2625, hardMax: 1.2, stOnK: 0.85, drvA: 0.7 };   // (coast: off the throttle in a corner the tail steps out, on every car; drvA: the drive along the travel fades with 0.7 of the slide's angle)
-  const _nnCP = new WeakMap(), _nnCA = new WeakMap();
-  const nnCP = (p) => { let o = _nnCP.get(p); if (!o) { o = Object.assign({}, p, { bx: p.bx * NN.bxK, coast: NN.coast, thr: p.thr * NN.thrK, liftP: Math.max(p.liftP || 0, NN.liftAll) }); _nnCP.set(p, o); } return o; };
-  const nnCA = (p) => { let o = _nnCA.get(p); if (!o) { o = Object.assign({}, p, { hard: Math.min(NN.hardMax, p.hard * NN.hardK), stOn: p.stOn * NN.stOnK }); _nnCA.set(p, o); } return o; };
+  // Every number of a strength: today's + k * (the strong one - today's), k = 0.5, 0.75, 1.
+  const NNT = {                                    // NNK: [1 milder, 2 medium, 3 strong]
+    ceil: [0.805, 0.8775, 0.95],                   // soft attitude ceiling 46, 50, 54 deg (CSK: 38)
+    tv0: [0.495, 0.5175, 0.54], tvLo: [0.385, 0.4025, 0.42], tvHi: [0.66, 0.69, 0.72],   // a bigger drift attitude for the same turn (tau_v x 1.1, 1.15, 1.2)
+    tvLoose: [1.05, 1.175, 1.3],                   // bigger again on loose ground and snow
+    scrub: [0.48, 0.42, 0.36],                     // a slide costs less speed
+    tIn: [0.13, 0.12, 0.11], tOutK: [0.975, 1.0625, 1.15], tRev: [0.11, 0.105, 0.1],   // quicker in, the slide held longer, a quick flick to the other side
+    rateN: [1.9, 2.05, 2.2], rateB: [2.65, 2.825, 3], rMax: [2.6, 2.75, 2.9], rAcc: [9, 9.5, 10], rAccB: [12.5, 13.25, 14],   // the nose turns quicker
+    brk: [0.67, 0.695, 0.72],                      // stronger brakes (~1.8, 1.9, 1.9 g on dry asphalt)
+    liftA: [0.425, 0.3875, 0.35],                  // a lift rotates the car from a lighter corner on
+  };
+  const NNF = {                                    // NN: [1 milder, 2 medium, 3 strong]
+    bxK: [1.45, 1.675, 1.9], thrK: [1.25, 1.375, 1.5],
+    coast: [-0.0085, 0.02575, 0.06], liftAll: [0.05, 0.075, 0.1],   // off the throttle in a corner, on every car: 1 near neutral, 2 and 3 the tail steps out
+    hardK: [1.175, 1.2625, 1.35], hardMax: [1.2, 1.2, 1.2], stOnK: [0.9, 0.85, 0.8],
+    drvA: [0.8, 0.7, 0.6],                         // the drive along the travel fades with this part of the slide's angle
+  };
+  const nnPick = (T, i) => { const o = {}; for (const k in T) o[k] = T[k][i]; return o; };
+  const NNK = [null], NN = [null];                 // by the strength, 1..3 (0: off, no table)
+  for (let i = 0; i < 3; i++) { NNK.push(Object.assign({}, CSK, nnPick(NNT, i))); NN.push(nnPick(NNF, i)); }
+  const _nnCP = NN.map(() => new WeakMap()), _nnCA = NN.map(() => new WeakMap());
+  const nnCP = (p, lv) => { const N = NN[lv], W = _nnCP[lv]; let o = W.get(p); if (!o) { o = Object.assign({}, p, { bx: p.bx * N.bxK, coast: N.coast, thr: p.thr * N.thrK, liftP: Math.max(p.liftP || 0, N.liftAll) }); W.set(p, o); } return o; };
+  const nnCA = (p, lv) => { const N = NN[lv], W = _nnCA[lv]; let o = W.get(p); if (!o) { o = Object.assign({}, p, { hard: Math.min(N.hardMax, p.hard * N.hardK), stOn: p.stOn * N.stOnK }); W.set(p, o); } return o; };
   // ---- 'nova' handling (Nastavitve → Fizika vožnje: Nova; Car.stepNova): the tyres' forces. Two axles (a bicycle model, each axle on its
   // wheels' own surfaces) with a slip-angle curve that rises to its peak and falls past it (a slide keeps NVK.fall of the grip), a friction
   // ellipse shared with the drive and the brakes, the load moving to the front on the brakes and to the rear on the throttle; the yaw is a
@@ -3124,7 +3134,7 @@ const Core = (function () {
       if (opts.slide) this.nvSl = true;   // (the new physics' sliding style, Nastavitve → Slog nove fizike: Drseč; NVK.slide)
       if (opts.net) this.net = true;   // a friend's car in an online race: its own phone drives it, this one only shows it (Race.step leaves it alone)
       this.phys = opts.phys === 'nova' ? 'nova' : 'cs';   // 'cs' the kinematic drift (stepCS), 'nova' the tyres' forces (stepNova); the old 'rally' and 'arcade' physics were removed
-      if (opts.nn && this.phys === 'cs') this.nn = true;   // (Nov način vožnje, Nastavitve: stepCS with its own parameters, NNK; the player's car only)
+      if ((opts.nn === 1 || opts.nn === 2 || opts.nn === 3) && this.phys === 'cs') this.nn = opts.nn;   // (Nov način vožnje, Nastavitve: stepCS with its own parameters, NNK of the strength 1..3; anything else is off; the player's car only)
       this.name = opts.name || model.name;
       this.color = opts.color;
       this.assist = ASSISTS[opts.assist == null ? 1 : opts.assist];
@@ -3214,8 +3224,8 @@ const Core = (function () {
       if (r.t >= r.T) { this.rl = undefined; this.y = this.roadY; this.vx *= 0.8; this.vz *= 0.8; this.w = 0; }
     }
     stepCS(dt, trk) {
-      const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, nn = this.nn, K = nn ? NNK : CSK;   // (Nov način vožnje: its own parameters, NNK; off: CSK, as ever)
-      const CA0 = CSASSIST[ASSISTS.indexOf(A)] || CSASSIST[2], CP0 = CSP[M.id] || CSP.kaze, CA = nn ? nnCA(CA0) : CA0, CP = nn ? nnCP(CP0) : CP0, ai = this.isPlayer ? 1 : K.aiBx;
+      const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, nn = this.nn, K = nn ? NNK[nn] : CSK;   // (Nov način vožnje: its own parameters, NNK of its strength; off: CSK, as ever)
+      const CA0 = CSASSIST[ASSISTS.indexOf(A)] || CSASSIST[2], CP0 = CSP[M.id] || CSP.kaze, CA = nn ? nnCA(CA0, nn) : CA0, CP = nn ? nnCP(CP0, nn) : CP0, ai = this.isPlayer ? 1 : K.aiBx;
       this.px = this.x; this.pz = this.z; this.ph = this.h; this.py = this.y;
       if (trk.hasElev) { trk.query(this.x, this.z, this.q.i, this.q); const e = trk.elevAt(this.q.s, _elv); this.roadY = trk.def.barrier ? trk.elevAt(trk.hs(this.q), _elv2).y : e.y; this.gradeNow = e.grade; this.curvNow = e.curv;   // (def.barrier: the height continuous over the run-off, Track.hs)
         if (this.q.k >= 0 && this.q.fb > 0) { this.roadY = this.q.y; this.gradeNow = this.q.g; this.curvNow *= 1 - this.q.fb; }   // (in a side road past the road's asphalt: its own height and grade, Track._stubQ)
@@ -3394,7 +3404,7 @@ const Core = (function () {
       // ---- forces (body frame): drive along the body (its sideways part is inside the path law), brakes along the travel, slide scrub ----
       let Fx = 0, Fy = 0;
       const ux = spd > 0.05 ? vl / spd : 1, uy = spd > 0.05 ? vt / spd : 0;
-      if (fwd && spd > 1) { const Fd = F * (nn ? Math.cos(Math.min(1.2, ab) * NN.drvA) : Math.cos(Math.min(1.2, ab))); Fx += ux * Fd; Fy += uy * Fd; } else Fx += F;
+      if (fwd && spd > 1) { const Fd = F * (nn ? Math.cos(Math.min(1.2, ab) * NN[nn].drvA) : Math.cos(Math.min(1.2, ab))); Fx += ux * Fd; Fy += uy * Fd; } else Fx += F;
       if (fb > 0) { Fx -= ux * fb; Fy -= uy * fb; }
       if (fwd && grounded && spd > 1.5) { const sc = m * K.scrub * Math.abs(this.csAn) * Math.min(2, Math.tan(Math.min(1.1, ab))); Fx -= ux * sc; Fy -= uy * sc; }
       const lowGrip = 1 - sstep(3, 8, spd);
@@ -7385,7 +7395,7 @@ const Core = (function () {
       for (let g = 1; g <= total; g++) {
         let c;
         if (g === playerGrid) {
-          c = new Car(opts.playerModel || MODELS[0], { id: g, isPlayer: true, phys: opts.phys, name: 'TI', color: opts.playerColor, assist: opts.assist, upg: opts.playerUpg, setup: opts.playerSetup, slide: opts.playerSlide, nn: !!opts.novNacin, deli: opts.playerDeli });
+          c = new Car(opts.playerModel || MODELS[0], { id: g, isPlayer: true, phys: opts.phys, name: 'TI', color: opts.playerColor, assist: opts.assist, upg: opts.playerUpg, setup: opts.playerSetup, slide: opts.playerSlide, nn: opts.novNacin, deli: opts.playerDeli });
           if (opts.playerLook) dressOnly(c, opts.playerDeli ? { stripe: opts.playerLook.stripe, sc: opts.playerLook.sc } : opts.playerLook);   // (the garage's look without its effects: a championship's, online; with the parts fitted only the stripes)
           this.player = c; if (launch) c.lch = lch(-1);   // (the player's reaction: measured at the press, _launch)
           if (opts.playerPolice) patrolCar(c);   // (online, beg s prijatelji: I drive the patrol car)
