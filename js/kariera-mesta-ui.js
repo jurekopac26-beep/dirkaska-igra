@@ -129,6 +129,19 @@
     };
   }
 
+  // the capsule over a place in the valley, as on the map: the round icon, the name in bold italic, the line below (★ n/max or a yellow
+  // note), the stem down to the ring on the ground. o: { mesto: 'depo' | 'letalisce', z, max, sl }; P521 places it (x, y on the screen).
+  const IK_TOV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v9H2zM14 9h4.5l3.5 3.5V15h-8z" fill="#fff"/><circle cx="6" cy="17" r="2.2" fill="#fff"/><circle cx="17.5" cy="17" r="2.2" fill="#fff"/></svg>';
+  const IK_LET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.9 0 1.4.8 1.4 1.8V9l8 4.6v2l-8-2.4v5l2.2 1.6V21L12 20l-3.6 1v-1.2l2.2-1.6v-5l-8 2.4v-2l8-4.6V3.8C10.6 2.8 11.1 2 12 2z" fill="#fff"/></svg>';
+  function kapsula(root, o) {
+    const d = o.mesto === 'depo', el = document.createElement('div');
+    el.className = 'km-kaps ' + (d ? 'tov' : 'let');
+    el.innerHTML = '<div class="km-kaps-t"><span class="km-kaps-ik">' + (d ? IK_TOV : IK_LET) + '</span><span><b>' + (d ? t(o, 'TOVORNI DEPO', 'TRUCK DEPOT') : t(o, 'LETALIŠČE', 'AIRFIELD')) + '</b>'
+      + (d ? '<small>★ ' + (o.z || 0) + '/' + (o.max || 18) + '</small>' : '<small class="km-kaps-op">' + t(o, 'Helikopter ali letalo', 'Helicopter or plane') + '</small>') + '</span></div><i class="km-kaps-s"></i><i class="km-kaps-r"></i>';
+    (root || document.body).appendChild(el);
+    return { el, close() { el.remove(); } };
+  }
+
   // the end of a filming. o: { ocena (KarieraMesta.ocena), nagrade, again(), done(), sl }. 0 %: »TV DID NOT BUY THE FOOTAGE« (4 B)
   function konec(root, o) {
     const r = o.ocena, pay = (o.nagrade || []).reduce((a, n) => a + n.amount, 0);
@@ -140,5 +153,5 @@
     return w;
   }
 
-  M.ui = { depo, letalisce, hud, konec };
+  M.ui = { depo, letalisce, hud, konec, kapsula };
 })();

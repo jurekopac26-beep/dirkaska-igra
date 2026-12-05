@@ -2,7 +2,7 @@
 // airfield.webp; #1554). One mesh (one draw call, vertex colours, ~3 thousand vertices) for both; the world (js/kariera-atlas-svet.js) adds it
 // where its blocks 'skladisce' (truck) and 'stolp' (airfield) were: KarieraMesta.svet(T3, { depo: {x, z, rot}, letalisce: {x, z, rot} }, hAt).
 // Depot: a large light grey hall with a flat roof, an orange band, the dark doors, an office, an asphalt yard with parked trucks and trailers.
-// Airfield: a dark asphalt runway with white marks and thresholds, a hangar and a small tower, a strip of grass. Calm colours, no black.
+// Airfield: a dark asphalt runway with white marks and thresholds, a taxiway, the helicopter's round pad, grass. Calm colours, no black.
 (function () {
   'use strict';
   const C = {   // (the calm colours of the plan; none black or very dark)
@@ -46,50 +46,45 @@
     return { box, valj, tovornjak, P, N, K, I };
   }
 
-  // the depot: about 34 × 20 units, the hall along x; o = { x, z, r }, y the ground
+  // the depot as on the map (zemljevid.webp, truck-depot.webp): a long light grey hall with a low rounded roof and its doors to the yard, the
+  // office of two floors at its side, the yard of asphalt with the trucks in two rows (tankers, trailers, a flatbed, a bus), the gate's canopy
   function depo(Z, o, y) {
     Z.box(o, 0, y - 1.5, 2, 34, 1.58, 20, C.asfalt);                       // (the yard, its slab down into the slope)
     Z.box(o, 0, y + .06, 11.6, 34, .06, .5, C.rob);                        // (the kerb at the front)
-    Z.box(o, -4, y, -3, 22, 5.2, 9, C.hala);                               // the hall
-    Z.box(o, -4, y + 5.2, -3, 22.4, .35, 9.4, C.streha);                   // its flat roof
-    Z.box(o, -4, y + 4.25, -3, 22.1, .45, 9.1, C.pas);                     // the orange band under the roof
-    for (let k = 0; k < 5; k++) Z.box(o, -13 + k * 4.5, y, 1.53, 3.2, 3.4, .1, C.vrata);   // the five doors to the yard
-    Z.box(o, 10.5, y, -4, 6, 3, 5, C.pisarna);                             // the office
-    Z.box(o, 10.5, y + 3, -4, 6.2, .25, 5.2, C.streha);
-    for (let k = 0; k < 3; k++) Z.box(o, 8.6 + k * 1.9, y + 1.5, -1.47, 1.3, .9, .08, C.okno);
-    Z.box(o, 12, y, 9, 2.2, 2.2, 2.2, C.pisarna);                          // the gatehouse
-    Z.box(o, 12, y + 2.2, 9, 2.6, .2, 2.6, C.streha);
-    Z.box(o, 14.5, y + 1, 10, .15, .15, 3.6, C.pas);                       // the barrier
-    const parki = [[-12, 4.5, 5, 0, 0], [-6.5, 4.5, 0, 1, 1], [-1, 4.5, 4.5, 2, 2], [4.5, 4.5, 0, 3, 0],
-      [-11, 8.2, 6.5, 4, 1, 1], [-3, 8.2, 6.5, 0, 0, 1], [5, 8.2, 0, 2, 2, 1]];
+    Z.box(o, -4, y, -3, 22, 4.4, 9, C.hala);                               // the hall
+    Z.box(o, -4, y + 4.0, -3, 22.1, .3, 9.1, C.pas);                       // the orange band under the roof
+    const lok = [[9.6, 0], [8.2, .45], [6.4, .8], [4.2, 1.05], [1.8, 1.18]];   // the low rounded roof: slabs, each narrower and higher
+    for (const [d, h] of lok) Z.box(o, -4, y + 4.3, -3, 22.6, h + .25, d, C.streha);
+    for (let k = 0; k < 5; k++) Z.box(o, -13 + k * 4.5, y, 1.53, 3.2, 3.2, .1, C.vrata);   // the five doors to the yard
+    Z.box(o, 10.6, y, -3.2, 6.6, 5.4, 6, C.pisarna);                       // the office, two floors, at the hall's side
+    Z.box(o, 10.6, y + 5.4, -3.2, 6.8, .25, 6.2, C.streha);
+    for (let f = 0; f < 2; f++) for (let k = 0; k < 3; k++) Z.box(o, 8.6 + k * 2, y + 1.1 + f * 2.5, -.15, 1.4, 1.1, .08, C.okno);
+    Z.box(o, 12, y, 9.4, 3.6, 2.4, 2.4, C.pisarna);                        // the gate's canopy and its booth
+    Z.box(o, 12, y + 2.4, 9.4, 4.4, .2, 3.4, C.streha);
+    Z.box(o, 15, y + 1, 10, .15, .15, 3.6, C.pas);                         // the barrier
+    const parki = [[-12, 4.5, 5, 0, 0], [-6.5, 4.5, 0, 1, 1], [-1.5, 4.5, 4.5, 2, 2], [4, 4.5, 0, 3, 0],
+      [-12, 8.2, 6.5, 0, 1, 1], [-4, 8.2, 6.5, 3, 0, 1], [4.5, 8.2, 0, 2, 2, 1]];
     for (const [x, z, d, ci, pi, ob] of parki) Z.tovornjak(o, x, y, z, d, ci, pi, ob);
+    for (const x of [-12, -4]) Z.valj(o, x, y + .9, 8.2, .55, .01, C.prik[1], 6);   // (the tankers' ends: round)
     for (let k = 0; k < 6; k++) Z.box(o, -14 + k * 4, y + .05, 6.4, .12, .03, 2.2, C.crta);   // (the bays' lines)
-    for (let k = 0; k < 4; k++) Z.box(o, 8.2 + k * 1.4, y, 5 + (k % 2) * .4, 1, .9, .9, C.prik[k % 3]);   // (a few containers by the office)
+    for (let k = 0; k < 3; k++) Z.box(o, 8.4 + k * 1.6, y, 3, 1.2, .7, 2, C.kab[(k + 2) % 5]);   // (cars by the office)
   }
 
-  // the airfield: the runway along the local x (~50 × 4.4), the hangar and the tower beside it; o = { x, z, r }
+  // the airfield as on the map (airfield.webp, zemljevid.webp): the runway of dark asphalt along the shore, the piano keys at both ends, the
+  // centre dashes, the taxiway with its zebra to the side, the round pad with the helicopter; around it grass. (No hangar, no tower.)
   function letalisce(Z, o, y) {
     const L = 50, W = 4.4;
-    Z.box(o, 0, y - 1.2, 3, L + 8, 1.24, 18, C.trava);                     // (the strip of grass, down into the slope)
+    Z.box(o, 0, y - 1.2, 2, L + 8, 1.24, 16, C.trava);                     // (the strip of grass, down into the slope)
     Z.box(o, 0, y + .04, 0, L, .06, W, C.stp);                             // the runway
-    for (let k = -L / 2 + 6; k <= L / 2 - 6; k += 3.4) Z.box(o, k, y + .1, 0, 1.8, .02, .22, C.crta);   // its centre line
-    for (const s of [-1, 1]) {
-      for (let k = 0; k < 6; k++) Z.box(o, s * (L / 2 - 1.4), y + .1, -1.6 + k * .64, 2, .02, .34, C.crta);   // the thresholds (piano keys)
-      Z.box(o, s * (L / 2 - 4.2), y + .1, -1.2, 2.4, .02, .5, C.crta); Z.box(o, s * (L / 2 - 4.2), y + .1, 1.2, 2.4, .02, .5, C.crta);   // the aiming marks
-    }
-    Z.box(o, 0, y + .1, -W / 2 + .1, L - 1, .02, .1, C.crta); Z.box(o, 0, y + .1, W / 2 - .1, L - 1, .02, .1, C.crta);   // the side lines
-    Z.box(o, -6, y + .04, 4.4, 2, .06, 4.4, C.stp);                        // the taxiway to the apron
-    Z.box(o, -6, y + .04, 8.4, 16, .06, 4.2, C.stp);                       // the apron
-    Z.box(o, -10, y, 12.6, 9, 3.6, 5.5, C.hangar);                         // the hangar
-    Z.box(o, -10, y + 3.6, 12.6, 9.3, .6, 5.8, C.hstreha);
-    Z.box(o, -10, y, 9.8, 6.4, 3, .1, C.vrata);
-    Z.valj(o, 2, y, 11.4, .9, 5.2, C.stolp);                               // the tower
-    Z.valj(o, 2, y + 5.2, 11.4, 1.5, 1.3, C.steklo);                       // its glass cab
-    Z.valj(o, 2, y + 6.5, 11.4, 1.7, .25, C.hstreha);
-    Z.box(o, 5.2, y, 11.6, 4, 1.8, 3, C.stolp);                            // the building at its foot
-    // a small plane and a helicopter on the apron (white and blue, as on the cards)
-    Z.box(o, -5, y + .4, 8.2, 3, .55, .6, C.crta); Z.box(o, -5.2, y + .75, 8.2, .7, .08, 4, C.crta); Z.box(o, -6.5, y + .8, 8.2, .2, .7, .2, C.kab[2]);
-    Z.box(o, 0, y + .3, 8.6, 1.4, .8, .9, C.kab[2]); Z.box(o, -1.3, y + .55, 8.6, 1.4, .18, .18, C.kab[2]); Z.box(o, 0, y + 1.15, 8.6, 4, .05, .16, C.vrata);
+    for (let k = -L / 2 + 7; k <= L / 2 - 7; k += 4.2) Z.box(o, k, y + .1, 0, 2.2, .02, .22, C.crta);   // its centre dashes
+    for (const s of [-1, 1]) for (let k = 0; k < 6; k++) Z.box(o, s * (L / 2 - 1.5), y + .1, -1.6 + k * .64, 2.2, .02, .34, C.crta);   // the piano keys
+    Z.box(o, -12, y + .04, 5.4, 2.6, .06, 6.6, C.stp);                     // the taxiway to the side
+    for (let k = 0; k < 5; k++) Z.box(o, -12.9 + k * .45, y + .1, 3.4, .22, .02, 1.4, C.crta);   // its zebra
+    Z.valj(o, 20, y, 5.6, 2.3, .14, C.rob, 16);                            // the round pad
+    Z.valj(o, 20, y + .14, 5.6, 1.6, .02, C.stp, 16);
+    // the helicopter on the pad (white and blue, as on the card)
+    Z.box(o, 20, y + .5, 5.6, 1.4, .8, .9, C.kab[2]); Z.box(o, 18.7, y + .75, 5.6, 1.4, .18, .18, C.kab[2]); Z.box(o, 20, y + 1.35, 5.6, 4, .05, .16, C.vrata);
+    Z.box(o, 20, y + .16, 5.6, 1.6, .1, .9, C.vrata);
   }
 
   // build both (either may be left out); hAt(x, z) the ground's height. Returns { mesh, verts }
