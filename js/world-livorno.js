@@ -189,6 +189,9 @@
        is the same line ---- */
     const bridgeAt = new Uint8Array(N); for (const [a, b] of BR) for (let s = a - 4; s <= b + 4; s += ds / 2) bridgeAt[T.idx(s)] = 1;
     const startArea = (i) => { const d = dS(i * ds); return d > L - 320 || d < 140; };
+    const OG = World.ograje && World.ograje.za('livorno') ? World.ograje : null;   // (OSM's guard rails, fences and avenues: js/world-ograje.js, only the look)
+    const PF = OG ? OG.proste(T, LD.walls, nrNear, nrGround) : null;   // (OSM's guard rails need no varnostne() here: the road's barrier is a guard rail already, js/world-livorno.js)
+    const OB = World.obcestje && World.obcestje.za('livorno') ? World.obcestje.gradi(T, { id: 'livorno', Pt, lc: (x, z) => nrLCf(x, z, 3), onRoad: (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), brez: (i) => !!bridgeAt[i] || startArea(i) }) : null;   // (the kerbs, posts, signs and chevrons by the road: js/world-obcestje.js)
     const kindAt = (i) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : 0);   // 0 guard rail, 1 white wall and fence, 2 parapet
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const stone = [0.8, 0.72, 0.6], stoneT = [0.86, 0.8, 0.7], wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72], par = [0.82, 0.8, 0.76];
@@ -238,6 +241,8 @@
         if (run.z0 && kindF(run[0])) wallCap(gr, run[0], side, kindF(run[0]));
         if (run.z1 && kindF(run[nR - 1])) wallCap(gr, run[nR - 1], side, kindF(run[nR - 1]));
       }
+      if (PF) PF.dodaj(gr, c0, Math.min(c0 + RC, N));
+      if (OB) OB.dodaj(gr, c0, Math.min(c0 + RC, N));
       addM(gr, rMat, true);
     }
     {   // the catch fence along the start's white walls
@@ -428,6 +433,7 @@
         const hq = crH(x, z, 28), sp = k === 'c' ? 2 : k === 'p' ? 0 : 1, hgt = sp === 2 ? 10 + hq * 5 : sp === 0 ? 12 + hq * 5 : 6 + hq * 4, wid = sp === 2 ? hgt * 0.17 : sp === 0 ? hgt * 0.85 : hgt * 0.9;
         plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]);
       }
+      if (OG && LD.treeRows) OG.drevoredi(LD.treeRows, nrNear, excluded, plant, (sp, x, z) => { const c = TK[sp === 2 ? 2 : sp === 1 || sp === 4 ? 1 : 0]; return c.map.has(Math.floor(x / c.size) + ',' + Math.floor(z / c.size)); }, crH);   // (OSM's avenues)
     }
     for (const t of TK) t.addTo(root, true);
 
