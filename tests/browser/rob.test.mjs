@@ -10,7 +10,7 @@ const count = (page) => page.evaluate(() => { let n = 0, v = 0; Render.world.roo
 try {
   const a = await openGame(browser, srv.base + '/index.html', { camera: 'chase' }, { width: 320, height: 180 });
   const tab = await a.page.evaluate(() => { const by = new Map(Core.TRACKS.map(d => [d.id, d])), r = [];
-    for (const [id, D] of Object.entries(ROB_DATA)) { const d = by.get(id); r.push({ id, ok: !!d && !d.test && !d.pending, n: D.L.length === D.R.length && D.L.length === Math.floor(D.len / D.step) + 1, cls: /^[-bpgj]+$/.test(D.L + D.R) }); }
+    for (const [id, D] of Object.entries(ROB_DATA)) { const d = by.get(id); r.push({ id, ok: !!d && !d.test && !d.pending, n: D.L.length === D.R.length && D.L.length === Math.floor(D.len / D.step) + 1, cls: /^[-bmckpgj]+$/.test(D.L + D.R) }); }
     return r; });
   T.check('the tracks of ROB_DATA are in the game, none frozen; one class every 10 m on each side', tab.length >= 5 && tab.every(t => t.ok && t.n && t.cls), JSON.stringify(tab));
   const onTrack = (page, id) => page.evaluate((id) => { const Tr = window.__game.race.track, X = ROB_DATA[id].xz; let n = 0, m = 0;

@@ -20,9 +20,11 @@
   if (!OPT) return;
   const API = World.api;
   const GRAV = [0.56, 0.53, 0.47], MOWN = [0.44, 0.52, 0.27], GRASS = [0.38, 0.46, 0.24], SHRUB = [0.22, 0.32, 0.15], MUD = [0.3, 0.31, 0.21];
+  const EARTH = [0.5, 0.44, 0.34], CONC = [0.62, 0.61, 0.58], ROCK = [0.46, 0.45, 0.43];   // makadam, beton, skala (the last two its own grey, a little of the land's)
   /* the layer's colour from the land's own (the terrain's vertex colour there): the mown strip a little lighter, the shrubs and the
      ditch's floor darker and (the shrubs) greener; the gravel its own */
-  const tint = (K, g) => K === GRAV ? K : K === MOWN ? [g[0] * 0.8, g[1] * 0.8, g[2] * 0.7] : K === GRASS ? [g[0] * 0.72, g[1] * 0.72, g[2] * 0.68]
+  const mix = (A, g, f) => [A[0] * (1 - f) + g[0] * 0.72 * f, A[1] * (1 - f) + g[1] * 0.72 * f, A[2] * (1 - f) + g[2] * 0.72 * f];
+  const tint = (K, g) => K === GRAV ? mix(K, g, 0.25) : K === CONC ? K : K === EARTH ? mix(K, g, 0.6) : K === ROCK ? mix(K, g, 0.3) : K === MOWN ? [g[0] * 0.8, g[1] * 0.8, g[2] * 0.7] : K === GRASS ? [g[0] * 0.72, g[1] * 0.72, g[2] * 0.68]
     : K === SHRUB ? [g[0] * 0.42, g[1] * 0.52, g[2] * 0.36] : [g[0] * 0.5, g[1] * 0.5, g[2] * 0.45];   // (the ground's texture darkens its vertex colours: ~0.72)
   const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -32,6 +34,9 @@
     if (c === 'b' || (o.only && c !== '-')) { const w = c === 'b' ? b * 1.6 : b; return P([[0, 0, GRAV], [w, 0, GRAV], [w, 0, GRAV], [w, 0, GRAV], [w, 0, GRAV], [w, 0, GRAV]]); }
     if (c === 'p') { const e = b + 0.05 + o.m; return P([[0, 0, GRAV], [b, 0, GRAV], [b + 0.05, 0, MOWN], [e, 0, MOWN], [e, 0, MOWN], [e, 0, MOWN]]); }
     if (c === 'g') { const e = b + 0.05 + o.mg; return P([[0, 0, GRAV], [b, 0, GRAV], [b + 0.05, 0, MOWN], [e, 0, GRASS], [e + o.sw * 0.4, o.sh, SHRUB], [e + o.sw, o.sh * 0.7, SHRUB]]); }
+    if (c === 'm') { const e = b * 1.8; return P([[0, 0, EARTH], [e, 0, EARTH], [e + 0.6, 0, EARTH], [e + 0.65, 0, GRASS], [e + 0.65 + o.mg, 0, GRASS], [e + 0.65 + o.mg, 0, GRASS]]); }   // makadam: a wide earth shoulder
+    if (c === 'c') return P([[0, 0, CONC], [0.25, -0.07, CONC], [0.5, 0, CONC], [0.55, 0.02, CONC], [0.6, 0, GRASS], [0.6, 0, GRASS]]);   // beton: a gutter under the wall
+    if (c === 'k') { const e = b * 0.7; return P([[0, 0, GRAV], [e, 0, GRAV], [e + 0.1, 0.15, ROCK], [e + 0.8, 0.3, ROCK], [e + 1.6, 0.22, ROCK], [e + 2.4, 0, ROCK]]); }   // skala: gravel, then rubble against the rock
     if (c === 'j') { const e = b + 0.3; return P([[0, 0, GRAV], [b, 0, GRAV], [e, 0, GRASS], [e + o.dw, -o.dd, MUD], [e + o.dw + 0.4, -o.dd, MUD], [e + 2 * o.dw + 0.4, 0, GRASS]]); }
     return null;
   }
@@ -70,7 +75,7 @@
           const x = T.px[i] + T.nx[i] * sg * d, z = T.pz[i] + T.nz[i] * sg * d;
           const bk = T.bank ? T.bank[i] : 0, yr = T.hy[i] - (bk > 0 ? bk * Math.max(-T.w, Math.min(T.w + 6, sg * d * T.bankSide[i])) : 0);
           const y = (c === 0 ? yr + 0.02 : Math.max(yr + 0.03, out.groundH(x, z) + 0.06)) + pc[1], v = (base + c) * 3;
-          const K = tint(pc[2], (GC && GC(x, z)) || gc || [0.4, 0.48, 0.25]), t = 1 + q * (pc[2] === GRAV ? 0.08 : 0.12);
+          const K = tint(pc[2], (GC && GC(x, z)) || gc || [0.4, 0.48, 0.25]), t = 1 + q * (pc[2] === GRAV || pc[2] === CONC ? 0.08 : 0.12);
           pos[v] = x; pos[v + 1] = y; pos[v + 2] = z; col[v] = K[0] * t; col[v + 1] = K[1] * t; col[v + 2] = K[2] * t;
         }
       }
