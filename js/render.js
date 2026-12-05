@@ -3737,12 +3737,10 @@ const Render = (function () {
   // (wider, a thin pole's shadow would fall between them and break into stripes); three.js r128's PCFSoft, as before on Visoka, keeps its
   // own narrow spread whatever the radius (and takes more samples). Pikes Peak's own (pkLight) back to these when it is left
   const SOFT_SHADOW = { high: 2, normal: 1.6 };
-  // »Sence na računalniku« (a trial, off unless asked for: ?sence=1|2|3 in the address or localStorage tdgp-sence; only VISOKA and no phone,
-  // the pointer not coarse; the phone's own: #1397). 1: a 4096 shadow map over the same 160 m box (texels of 4 cm for 8), 2: the 2048 map
-  // only round the ground the camera sees (fitShadow, as NIZKA has it), 3: both. No draw call more; the Pikes light keeps its own softer map
-  const SH_PC = (() => { try { const v = +(new URLSearchParams(location.search).get('sence') || localStorage.getItem('tdgp-sence') || 0); return v >= 1 && v <= 3 && !(window.matchMedia && matchMedia('(pointer: coarse)').matches) ? v : 0; } catch (e) { return 0; } })();
-  const shPc = () => (SH_PC && settings.quality === 'high' ? SH_PC : 0);
-  const shMs = () => (settings.quality !== 'high' ? 1024 : (shPc() & 1) && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048);
+  // »Sence na računalniku« (Matej's choice 1, 5. 12.): on VISOKA on a computer (the pointer not coarse; the phone's own: #1397) a 4096
+  // shadow map over the same 160 m box (texels of 4 cm for 8), where the GPU has it. No draw call more; the Pikes light keeps its own softer map
+  const SH_PC = (() => { try { return !(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } })();
+  const shMs = () => (settings.quality !== 'high' ? 1024 : SH_PC && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048);
   const shRad = () => (settings.quality !== 'high' ? SOFT_SHADOW.normal : shMs() === 4096 ? 3 : SOFT_SHADOW.high);   // (4096: 3 texels of 4 cm, a crisper edge than 2 of 8 cm and no steps)
   function applySettings(s) {
     settings = Object.assign(settings, s);
@@ -10318,7 +10316,7 @@ const Render = (function () {
     const thm = THEMES[themeId], sd = thm && thm.sunDist ? thm.sunDist / Math.hypot(sunOff[0], sunOff[1], sunOff[2]) : 1;   // (theme.sunDist: a low sun placed further up its ray, so the long shadows of casters far up-sun reach the view)
     sun.position.set(cx + sunOff[0] * sd, baseY + sunOff[1] * sd, cz + sunOff[2] * sd);
     sun.target.updateMatrixWorld();
-    fitShadow((tierNow === 0 || shPc() >= 2) && !shot && lastMode === 'chase', px, py, pz, tx, ty, tz, vd ? 80 : 160);   // (the camera before the start: a smaller box round what it looks at)
+    fitShadow(tierNow === 0 && !shot && lastMode === 'chase', px, py, pz, tx, ty, tz, vd ? 80 : 160);   // (the camera before the start: a smaller box round what it looks at)
   }
   // NIZKA (the phone budget), behind the car: the sun's shadow box only round the ground the camera sees (the view's corners and the middles
   // of its top and bottom edges on the road's plane, at most 80 m past the point it looks at, 12 m more round them for the slopes), in steps
