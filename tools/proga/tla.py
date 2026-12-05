@@ -2,7 +2,7 @@
 #   python3 -I tools/proga/tla.py <id> [--zapisi]
 # Mreža terena `dem` (32 m) iz tal, ki jih naredi tools/proga-podatki.py (mapa iz `tla`: <id>.json in dem.png, Copernicus DEM GLO-30
 # brez 0,8 × krošenj Meta/WRI in 0,8 × stavb OSM), namesto iz površinskega modela. Zamenja samo vrstico `dem:` v js/tracks/<id>.js;
-# sredinska črta, profil ceste, base, obseg mreže in vrstice ostanejo (brez prenosov iz omrežja: dovolj sta datoteki v mapi `tla`).
+# sredinska črta, profil ceste, base, obseg mreže in vrstice pasu ostanejo (lc in col sta po celicah v njih) (brez prenosov iz omrežja: dovolj sta datoteki v mapi `tla`).
 # Brez --zapisi izpiše samo primerjavo s sedanjim terenom.
 import json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,10 +31,9 @@ def main():
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]; s1 = np.arange(0, s[-1], 1.0)
     x, z = np.interp(s1, s, pts[:, 0]), np.interp(s1, s, pts[:, 1])   # (the line on ~1 m samples, as proga.py's)
     G = Geo(*C['start'])   # (the game's origin: the start line, within a fraction of a metre of `start`)
-    dem, _ = proga.grids(C, G, x, z, proga.Ground(C['tla']), old['base'])
+    dem, _ = proga.grids(C, G, x, z, proga.Ground(C['tla']), old['base'], old['rows'])   # (the same spans: lc and col are per cell in them)
     for k in ('x0', 'z0', 'nx', 'nz', 'cell'):
         if dem[k] != old[k]: sys.exit('%s: the grid differs (%s %s, now %s)' % (tid, k, old[k], dem[k]))
-    if dem['rows'] != old['rows']: print('rows: %d of %d differ' % (sum(a != b for a, b in zip(dem['rows'], old['rows'])), len(old['rows'])))
     A, B = decode(old), decode(dem); d = A - B; ok = ~np.isnan(d)
     from scipy.spatial import cKDTree
     GX, GZ = np.meshgrid(old['x0'] + np.arange(old['nx']) * old['cell'], old['z0'] + np.arange(old['nz']) * old['cell'])
