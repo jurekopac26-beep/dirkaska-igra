@@ -34,7 +34,7 @@ GUESS = {
     'tianmen': (29.0570, 110.4800, 2500),      # bend 54 (from the square below the cave back along the road)
     # (the worlds whose origin is known: the start line of the track's own data, tools/proga/proge.json, the track's header, tools/livorno/livorno.json;
     # the search only checks it: `moved` stays within the heights' own cells)
-    'balea': (45.6107785, 24.6144425, 150),
+    'balea': (45.614529, 24.612583, 150),
     'bathurst': (-33.43930, 149.55846, 150),
     'livorno': (43.51202, 10.3188882, 150),
 }

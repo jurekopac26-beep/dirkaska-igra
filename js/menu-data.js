@@ -89,6 +89,7 @@ window.MENU = {
   "katu": 300,
   "tianmen": 300,
   "bangsaen": 240,
+  "balea": 300,
   "bathurst": 240,
   "livorno": 240
  },
