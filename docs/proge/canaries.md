@@ -22,3 +22,5 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js`, videz `PL
 - **Pravno**: samo zemljepisna imena (Canaries, Anse La Verdue, Anse La Raye, Sveta Lucija); brez imen gora po osebah, lokalov in trgovin ob cesti.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py canaries --zapisi`, nastavitve v `tools/proga/proge.json`, vmesni podatki v `tools/canaries/`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js canaries`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 8 m od roba): izletna cona je.
