@@ -21,11 +21,11 @@
   "jsMs": 0.91
  },
  "nring": {
-  "calls": 179,
-  "maxCalls": 205,
-  "kverts": 388,
-  "maxKverts": 419,
-  "jsMs": 3.05
+  "calls": 157,
+  "maxCalls": 181,
+  "kverts": 360,
+  "maxKverts": 384,
+  "jsMs": 2.12
  },
  "spa": {
   "calls": 186,
