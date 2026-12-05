@@ -37,3 +37,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Pravno**: samo zemljepisna imena (Llogara, Qafa e Llogarasë, Vlorë). Brez imen restavracij, hotela in šole jadralnega padalstva, spomenik je samo oblika brez besedila, bunkerji so generični.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py llogara --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`), preverja jih test `tests/llogara.test.js`. Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js llogara`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,6 m od roba): izletna cona je.
