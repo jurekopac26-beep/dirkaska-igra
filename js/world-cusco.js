@@ -41,6 +41,14 @@
     }
   }
 
+  // the least distance from the road of a wall's segment (its two ends and points between, every ~4 m)
+  const FAR = 125;
+  function roadDist(ax, az, bx, bz, T) {
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); let b = 1e9;
+    for (let j = 0; j <= n; j++) { const x = lerp(ax, bx, j / n), z = lerp(az, bz, j / n); for (let i = 0; i < T.px.length; i++) b = Math.min(b, Math.hypot(T.px[i] - x, T.pz[i] - z)); }
+    return b;
+  }
+
   // a stone: the polygon (its corners on the wall's face) as a fan from its centre, pushed out of the face (the pillowed Inca stone)
   function stone(g, poly, ctr, out, col, R) {
     const d = 0.1 + R() * 0.16, c = [ctr[0] + out[0] * d, ctr[1] + d * 0.15, ctr[2] + out[2] * d], inside = [ctr[0] - out[0] * 3, ctr[1], ctr[2] - out[2] * 3];
@@ -89,6 +97,8 @@
     const cope = [0.6, 0.58, 0.53], grass = [0.46, 0.5, 0.3], earth = [0.4, 0.38, 0.3];
     for (let i = 0; i + 1 < n; i++) {
       const A = V[i], B = V[i + 1], s = seg[i], L = s.L, g = scen.get((A.x + B.x) / 2, (A.z + B.z) / 2), out = [s.nx, 0, s.nz];
+      // far from the road (> FAR m along the whole segment): the courses' boundaries straight (no knots: fewer corners a stone; under a pixel there)
+      const far = roadDist(A.x, A.z, B.x, B.z, T) > FAR;
       // a point of the face: u along the segment (0..L), d down from the top (the face leans back: lower is further out)
       const at = (u, d) => { const t = clamp(u / L, 0, 1), mx = lerp(A.mx, B.mx, t), mz = lerp(A.mz, B.mz, t), o = d * BATTER;
         return [lerp(A.x, B.x, t) + mx * o, lerp(A.top, B.top, t) - d, lerp(A.z, B.z, t) + mz * o]; };
@@ -96,7 +106,7 @@
       const D = Math.max(A.top - A.foot, B.top - B.foot) + 0.2, rows = [0];
       for (let d = 0; d < D;) { d += W.big * (0.6 + R() * 0.55) * (d > D * 0.5 ? 1.25 : 1); if (D - d < W.big * 0.45) d = D; rows.push(d); }
       const knots = rows.map((d, r) => { const K = []; for (let u = 0; u <= L;) { K.push([u, r === 0 || r === rows.length - 1 ? 0 : (R() - 0.5) * W.big * 0.36]); u += W.big * (0.7 + R() * 0.9); }
-        K[K.length - 1][0] = L; if (K.length < 2) K.push([L, 0]); return K; });
+        K[K.length - 1][0] = L; if (K.length < 2) K.push([L, 0]); return far ? [[0, K[0][1]], [L, K[K.length - 1][1]]] : K; });   // (far: only the ends, the draws the same)
       const bd = (r, u) => { const K = knots[r]; let j = 0; while (j + 1 < K.length && K[j + 1][0] < u) j++; const a = K[j], b = K[Math.min(j + 1, K.length - 1)];
         return rows[r] + (b[0] > a[0] ? lerp(a[1], b[1], clamp((u - a[0]) / (b[0] - a[0]), 0, 1)) : a[1]); };
       for (let r = 0; r + 1 < rows.length; r++) {
