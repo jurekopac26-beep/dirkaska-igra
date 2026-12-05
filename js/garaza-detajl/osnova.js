@@ -141,6 +141,7 @@
     if (geo && geo.attributes.position && geo.userData.gdP && d) udri(THREE, geo, null, K, null, null);
     const RS = typeof Render !== 'undefined' && Render.garageState ? Render.garageState : null;
     if (tocno && RS) { RS(v, d, { m: cv.spec.M, color: cv.spec.color, num: cv.spec.num || 0, stripe: cv.spec.stripe !== false }); gd.dirka = !!d; }
+    if (d && RS && v.dirtU) v.dirtU.value = umazanija(d, cv.spec.cond);   // (umazanija z dirke povsem enaka: umazanija)
     if (!(d && RS) && geo && geo.attributes.position && (s || geo.userData.gdP)) { udri(THREE, geo, c, K, null, null);
       const R = geo.userData.ranges || {};
       for (const ime of lost) { if (LUC[ime] || /^steklo-/.test(ime)) continue; stisni(geo, R[DEL[ime] || ime]); if (ime === 'spojler') stisni(geo, R.spoiler); }
@@ -189,6 +190,9 @@
     gd.obj = []; gd.crte = []; cv.gd = null;
   }
   // nov posnetek (ali null: popravljeno) na avtu, ki stoji v garaži
+  // umazanija v garaži povsem enaka kot na dirki (Matej 5. 12. 2026: »prenesi vse poškodbe in umazanije povsem enake«): s posnetkom dirke
+  // njegova vrednost brez preračunavanja; brez posnetka (samo obraba iz cond) prah ceste kot doslej; opran: nič
+  function umazanija(d, cond) { const cl = (x) => Math.max(0, Math.min(1, +x || 0)); return d ? cl(d.k) : (1 - cl(cond && Number.isFinite(+cond.clean) ? cond.clean : 1)) * 0.75; }
   function skoda(THREE, cv, s) { if (!cv || !cv.gd) return; cv.spec.skoda = s || null; uporabi(THREE, cv); }
-  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, prazen, popravljeno, oprano, dirkaOf, stej };
+  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, prazen, popravljeno, oprano, dirkaOf, stej, umazanija };
 })();

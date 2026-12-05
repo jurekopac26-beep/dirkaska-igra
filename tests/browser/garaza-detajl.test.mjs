@@ -80,14 +80,14 @@ try {
       else T.check(nm + ': the lost parts and the wheel hidden', SK.lost.every(n => s.stanje.skriti.includes(n)) && s.wheels.join() === 'true,false,true,true' && s.hid.includes('vrata-desno'), JSON.stringify([s.stanje.skriti, s.wheels, s.hid]));
       if (mode === 'd') {
         T.check(nm + ': the race\'s state, everything shown whatever the way', s.stanje.nacin === 'dirka' && s.stanje.udarci === 3 && SK.lost.every(n => s.stanje.skriti.includes(n)) && s.stanje.razpoke >= 0 && s.wheels.join() === 'true,false,true,true', JSON.stringify(s.stanje));
-        T.check(nm + ': the dirt, the mud and the scratches as the race left them', s.dirt === 0.7 && s.mud === 0.6 && s.scr === 0.55, JSON.stringify([s.dirt, s.mud, s.scr]));
+        T.check(nm + ': the dirt (exactly the race\'s, Matej 5. 12.), the mud and the scratches as the race left them', s.dirt === 0.7 && s.mud === 0.6 && s.scr === 0.55, JSON.stringify([s.dirt, s.mud, s.scr]));
         await page.click('#g-popravi');
         const ok = await page.waitForFunction(() => { const c = __garage.G.cur, k = JSON.parse(localStorage.getItem('tdgp-career') || '{}').skoda; return c.gd && c.gd.stanje && !c.gd.stanje.udrtine && document.getElementById('g-popravi').hidden && k && k.kolibri && k.kolibri.dirka && !k.kolibri.dirka.udarci.length; }, null, { timeout: 90000 }).then(() => true, () => false);
         const z = await st();
         T.check(nm + ': Popravi repairs it, the dirt stays (no Popravi for dirt)', ok && z.wheels.every(Boolean) && !z.hid.length && z.dirt === 0.7 && z.scr === 0 && z.car.skoda.kolibri.dirka.k === 0.7, JSON.stringify([z.stanje, z.dirt, z.scr, z.car.skoda]));
         const w = await page.evaluate(() => { const O = GarazaOsnova, s = JSON.parse(localStorage.getItem('tdgp-career')).skoda.kolibri, d = { dmg: 0.5, cona: { spredaj: 0.5 }, lost: [], kolesa: [0, 0, 0, 0], praske: 0, dirka: { k: 0.5, blato: 0.2, udarci: [] } };
-          return { a: O.oprano(s), b: O.oprano(d) }; });
-        T.check(nm + ': washed: the dirt alone, gone; with damage the damage stays, the dirt gone', w.a === null && w.b && w.b.dmg === 0.5 && w.b.dirka.k === 0 && w.b.dirka.blato === 0, JSON.stringify(w));
+          return { a: O.oprano(s), b: O.oprano(d), u0: O.umazanija({ k: 0.7 }, { clean: 0.2 }), u1: O.umazanija(null, { clean: 0.6 }), u2: O.umazanija({ k: 0 }, { clean: 1 }) }; });
+        T.check(nm + ': washed: the dirt alone, gone; with damage the damage stays, the dirt gone', w.a === null && w.b && w.b.dmg === 0.5 && w.b.dirka.k === 0 && w.b.dirka.blato === 0 && w.u0 === 0.7 && Math.abs(w.u1 - 0.3) < 1e-9 && w.u2 === 0, JSON.stringify(w));
       }
       if (mode === 'c') T.check(nm + ': the cracks in the glass', s.stanje.nacin === 'steklo' && s.stanje.razpoke > 0, String(s.stanje.razpoke));
       if (mode === 'b') {
