@@ -159,7 +159,7 @@ export const lazyKey = (f) => 'svet-' + f.replace(/^js\/world-/, '').replace(/^j
 // <script src>; datoteka, ki se je ne da več naložiti leno (rabi jo kaj ob zagonu), spet <script src>
 export function rewrite(html) {
   const M = manifest(html);
-  return html.replace(/^(?:<script src="(js\/(?:world-[a-z0-9]+|data\/[a-z0-9]+)\.js)"><\/script>|<link rel="x-lazy-script" data-lazy="[^"]*" data-svet="[^"]*" href="(js\/(?:world-[a-z0-9]+|data\/[a-z0-9]+)\.js)">)$/gm, (line, a, b) => {
+  return html.replace(/^(?:<script src="(js\/(?:world-[a-z0-9]+(?:-[a-z0-9]+)*|data\/[a-z0-9]+)\.js)"><\/script>|<link rel="x-lazy-script" data-lazy="[^"]*" data-svet="[^"]*" href="(js\/(?:world-[a-z0-9]+(?:-[a-z0-9]+)*|data\/[a-z0-9]+)\.js)">)$/gm, (line, a, b) => {
     const f = a || b;
     return M.lazy.includes(f) ? `<link rel="x-lazy-script" data-lazy="${lazyKey(f)}" data-svet="${M.themes[f].join(' ')}" href="${f}">` : `<script src="${f}"></script>`;
   });
