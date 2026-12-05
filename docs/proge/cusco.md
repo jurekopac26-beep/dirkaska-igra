@@ -13,3 +13,5 @@ Kratka cesta iz Cusca v hrib nad mestom, mimo inkovskih zidov Sacsayhuamána, v 
 - **Pravno**: samo zemljepisna imena (Cusco, Sacsayhuamán). Kipa na hribu nad mestom v igri ni; cesta in ovinki nimajo imen po osebah.
 
 Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js cusco`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,3 m od roba): izletna cona je.
