@@ -107,7 +107,7 @@ try {
     await startTrack(page, id);
     const d0 = await page.evaluate(() => window.__game.race.player.dist);   // (where it starts: its slot on the grid, or a flying start's place in the column below the line)
     const { nan, resc, rt } = await drive(20);
-    const r = await page.evaluate(() => { const g = window.__game, P = g.race.player; return { repro: !!(g.repro && g.repro.on), phase: g.phase, fin: !!P.finished, dist: Math.round(P.dist), phys: P.phys, crew: Render.crew ? Render.crew.men.length : 0, id: g.race.track.def.id, pit: !!g.race.track.def.pit }; });
+    const r = await page.evaluate(() => { const g = window.__game, P = g.race.player; return { repro: !!(g.repro && g.repro.on), phase: g.phase, fin: !!P.finished, dist: Math.round(P.dist), phys: P.phys, crew: Render.crew ? Render.crew.men.length : 0, id: g.race.track.def.id, pit: !!g.race.track.def.pit, left: g.race.track.open ? g.race.track.raceLen - P.dist : Infinity }; });
     // (more than 200 m from where it started in 20 s, measured from there: a car that does not move stays there; the player at the back of
     // 22 cars on a grid stands up to ~170 m behind the line; a flying start (an open road, the Nordschleife's 100 cars) puts it 3 s below the
     // line; Tianmen's 45 hairpins give ~430 m)
@@ -139,8 +139,10 @@ try {
     }, s);
     // (the race started again taken to its green light: the sign is shown only while racing (game.js updateNote), and the new race stands
     // in its intro and lights; Ghoufi got there in real time during the waits below, Tapini's time trial (from 23. 11. across its line in the
-    // 20 s) did not: the sign empty, '' top 12 px on GitHub)
-    if (r.fin) { await startTrack(page, id); await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 150 && g.phase !== 'racing'; i++) g.sim(0.1, true); }); }
+    // 20 s) did not: the sign empty, '' top 12 px on GitHub). Also a road whose line is under 150 m ahead: the car rolls on in real time
+    // while the sign is measured (~2 s) and crosses it (Ghoufi 2. 12. on GitHub: 568 and 572 m of its 572.5 m after the 20 s, then
+    // finished in the measuring, '' top 12 px on #1200 and #1252))
+    if (r.fin || r.left < 150) { await startTrack(page, id); await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 150 && g.phase !== 'racing'; i++) g.sim(0.1, true); }); }
     const n1 = await sign(null);
     {
       // (upright: right under the clock's block, 6 px under its bottom as placeNote puts it, or where css puts it higher up, 82 px on this
