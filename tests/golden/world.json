@@ -752,12 +752,12 @@
   }
  },
  "santoantao": {
-  "meshes": 2146,
+  "meshes": 2104,
   "verts": 2518845,
   "instances": 17834,
   "props": 80,
   "crowd": 70,
-  "world": "1522f54c",
+  "world": "8607e03e",
   "propsHash": "5a2abb45",
   "floor": "fa877770/10864",
   "groups": {
@@ -765,7 +765,7 @@
    "-:MeshBasicMaterial": "f34f6dbd",
    "irFar:MeshLambertMaterial": "739667b0",
    "crowd:MeshLambertMaterial": "363ce3b6",
-   "rob:MeshLambertMaterial": "31438cb2",
+   "rob:MeshLambertMaterial": "3f2109cb",
    "ao:MeshBasicMaterial": "7f7e406b",
    "tyremarks:MeshBasicMaterial": "e570ad62",
    "roadwear:MeshLambertMaterial": "ce73204e",

@@ -189,11 +189,11 @@
   "jsMs": 1.13
  },
  "santoantao": {
-  "calls": 172,
-  "maxCalls": 206,
+  "calls": 163,
+  "maxCalls": 193,
   "kverts": 464,
   "maxKverts": 608,
-  "jsMs": 1.15
+  "jsMs": 1.3
  },
  "gudauri": {
   "calls": 179,
