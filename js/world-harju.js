@@ -574,6 +574,10 @@
         }
         addM(gA, aMat); addM(gK, kMat); addM(gP, pMat); addM(gK2, matV); addM(gV, gMat);
       }
+      if (World.obcestje && World.obcestje.za('harju')) {   // (OSM's one pair of crossing signs by the zebra: js/world-obcestje-b.js; the kerbs stay this builder's own, lc 0)
+        const OB = World.obcestje.gradi(T, { id: 'harju', Pt, lc: () => 0, onRoad: World.obcestje.osmS ? World.obcestje.osmS(T, 'harju') : [], brez: () => false }), gO = new API.RB();
+        OB.dodaj(gO, 0, N - 1); if (!gO.empty) addM(gO, matV, true);
+      }
       for (let i = 0; i < N - 1; i++) { const a = [T.px[i], T.pz[i]], b = [T.px[i + 1], T.pz[i + 1]]; hjMarkSeg(a[0], a[1], b[0], b[1], Math.max(WA[i], (T.bl[i] + T.br[i]) / 2) + 0.6, 2); }   // (no trees in the corridor)
       // markings: the white dashed lane line down a carriageway of two lanes (def.marks); the start, split and finish lines in lime; zebra crossings where
       // the town's crossings meet the stage
