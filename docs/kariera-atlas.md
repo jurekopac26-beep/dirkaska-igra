@@ -105,3 +105,9 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
 - Zemljevid: ~53 ur (44–62). Matejev čas je ~1 ura.
 - Z dvema vzporednima sejama traja 28–40 ur.
 - Pokali stopenj dodajo ~1–2 dni.
+
+## Slike elementov
+Ena slika za vsak element zemljevida, v `docs/kariera-atlas/elementi/`. Slike so oblikovni prikazi, ne posnetki igre.
+- Iz predstavitve 24. 11.: `police`, `club`, `dealer`, `school`, `train`, `trophies`, `guest-cars-national` (GUEST CARS levo, NATIONAL desno), `race-of-the-week`, `atlas-cup`, `elite`, `circuit`, `garage`.
+- Izrezi iz zemljevida (5. 12.): `rally`, `street-race`, `open-roads`. Ti trije so dobili kategorijo šele 25. 11., zato v predstavitvi niso imeli svoje slike.
+- AIRFIELD in TRUCK DEPOT imata sliki zgoraj.
