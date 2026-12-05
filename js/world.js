@@ -3647,7 +3647,7 @@ const World = (function () {
   }
 
   // the TV helicopter: a light single-engine type in white with a blue livery (+x forward, y up, 11.4 m nose to tail); the main and the tail rotor
-  // spin on their own (Pikes Peak's, Ouninpohja's, the Red Bull Ring's)
+  // spin on their own (Pikes Peak's, Ouninpohja's, the Styria circuit's)
   function tvHeli(root) {
     const wht = [0.93, 0.93, 0.95], blu = [0.13, 0.3, 0.68], gls = [0.07, 0.09, 0.13], gry = [0.36, 0.37, 0.4], drk = [0.16, 0.16, 0.18];
     const hull = (g, x0, ya0, yb0, hw0, x1, ya1, yb1, hw1, col, colTop, colEnd) => {   // a tapered box between two cross-sections (at x0: y ya0..yb0, half-width hw0; at x1 likewise)
@@ -3770,7 +3770,7 @@ const World = (function () {
      colour (lit, its shadows on them; the rain darkens them with it: userData.wear), indexed, in 256 m chunks (culled) ---- */
   // ROAD DECAL ORDER (renderOrder; each transparent and not written to the depth buffer, so this order alone decides what lies on what, at the
   // post target's 16-bit depth and the canvas' 24-bit alike; each still depth-tested: a car or a kerb in front hides it):
-  //   0.25 the drying line (Render) < 0.4 a builder's own patches (Longford) < 0.45 the decal atlas (Nordschleife, Red Bull Ring & co.)
+  //   0.25 the drying line (Render) < 0.4 a builder's own patches (Longford) < 0.45 the decal atlas (Nordschleife, Styria circuit & co.)
   //   < 0.5 the road's wear < 0.75 a builder's covers, grates and paint (Harju, Detroit) < 1 the baked tyre marks (the blob shadows, the
   //   lights; the rain's puddles, faded where the drying line has dried: Render's buildPuddles) < 1.5 the crowds' shade strips (crowdLayer:
   //   multiplied over whatever lies under them) < 2 the live tyre marks (Render's Skids; a road surface over the track's height lifts them:
@@ -4036,14 +4036,14 @@ const World = (function () {
         for (let k = 0; k < 3; k++) c[k] = lerp(c[k], (Lm + (c[k] - Lm) * 0.72) * f[k], gg); }
       return c;
     };
-    const L = T.len;
+    const L = T.len, ck = o.cestaKrogi, onRoad = (x, z) => { for (const k of ck) { const r = k[2] - 1.2; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };   // (a builder's access roads for the look, World.cesta.stranske: circles [x, z, r] along their strips)
     for (let s = 0; s < L; s += 2.2) for (const side of [-1, 1]) {
       const i = T.idx(s), h0 = crH(s, side, 5);
       if (h0 < 0.14) continue;   // (gaps)
       const bar = T.br ? (side > 0 ? T.br[i] : (T.bl ? T.bl[i] : T.w + 8)) : T.w + 8, d0 = T.w + 2.0, d1 = Math.min(bar - 0.7, T.w + 13);
       if (d1 < d0 + 0.3) continue;
       const d = d0 + (d1 - d0) * Math.pow(crH(s, side, 6), 1.6), x = T.px[i] + T.nx[i] * d * side, z = T.pz[i] + T.nz[i] * d * side;
-      if (T.surface(T.query(x, z, i, q)) !== 2 || pitRoadAt(x, z, 1)) continue;   // (on the grass only: not on the gravel, the run-off, the paths; its blades not over the pit road's junctions)
+      if (T.surface(T.query(x, z, i, q)) !== 2 || pitRoadAt(x, z, 1) || (ck && onRoad(x, z))) continue;   // (on the grass only: not on the gravel, the run-off, the paths; its blades not over the pit road's junctions or an access road's strip)
       const y = (gH ? gH(x, z) : (T.hasElev && T.hy ? T.hy[i] : 0)) - 0.02, u = crH(x, z, 7), g = 0.9 + 0.2 * crH(x, z, 8), lc = lawn(x, z);
       tu.add(x, y, z, u * 26, 0.9 + 0.8 * crH(x, z, 9), 0.34 + 0.3 * crH(x, z, 10), [lc[0] * g, lc[1] * g, lc[2] * g]);
       if (u < 0.2) { const f = 0.85 + 0.15 * crH(x, z, 11); fl.add(x + 0.2, y, z - 0.1, u * 41, 0.8 + 0.3 * crH(x, z, 12), 0.5 + 0.2 * crH(x, z, 13), [f, f, f]); }
@@ -4426,7 +4426,7 @@ const World = (function () {
   }
   function finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions)
      o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
-  // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Red Bull Ring's
+  // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
     const cells = new Map(), put = (x, z, n) => { const k = Math.floor(x / 24) + ',' + Math.floor(z / 24); const e = cells.get(k); if (e) { e[0] += x * n; e[1] += z * n; e[2] += n; } else cells.set(k, [x * n, z * n, n]); };
@@ -4435,7 +4435,7 @@ const World = (function () {
       const P = m.geometry.attributes.position.array; for (let i = 0; i < P.length; i += 3 * 24) put(P[i], P[i + 2], 6); });   // (the grandstands' vertices: in world coordinates)
     const out = []; for (const e of cells.values()) if (e[2] >= 6) out.push(e[0] / e[2], e[1] / e[2], Math.min(1, 0.3 + e[2] / 60));
     return Float32Array.from(out);
-  }   // (every world, at the end of its build; the Nordschleife's and the Red Bull Ring's builders paint their own tyre marks)
+  }   // (every world, at the end of its build; the Nordschleife's and the Styria circuit's builders paint their own tyre marks)
 
   /* ---- moving things: the TV helicopter with the car the whole run (Ouninpohja, Harju; Pikes Peak has none) (built at the end of the builder;
      pkUpdate runs every frame from World.update; the cloud shadows are every world's, see clouds above) ---- */
@@ -4513,7 +4513,7 @@ const World = (function () {
      Terrain: an 8 m height grid in 256 m tiles; near the track it is the road's own height (blended from the nearby road samples),
      farther out the real terrain (def.dem, forest canopy removed) with a little noise. The OpenStreetMap land cover (def.lc) colours
      the ground and decides where the forest stands; the trees are instanced per 128 m chunk. Road, verges, kerbs, lines and guardrails
-     are indexed ribbons. Hot loops live in these small functions (the big builder is not optimised by V8). The Red Bull Ring and Spa build
+     are indexed ribbons. Hot loops live in these small functions (the big builder is not optimised by V8). The Styria circuit and Spa build
      on the same terrain helpers, each with its own scenery (buildRbring, buildSpa). */
   const NRC = 8, NRT = 32, NRHC = 32;          // terrain cell (m), tile size (cells), road-sample hash cell (m)
   let NR = null;                               // per-build data: sample hash, land cover, terrain grids
@@ -4533,7 +4533,7 @@ const World = (function () {
     const L = def.lc, lc = new Uint8Array(L.nx * L.nz);
     for (let p = 0, k = 0; k < lc.length;) { const v = NR_A64.indexOf(L.rle[p++]); let n = (v & 15) + 1; if ((v & 15) === 15) { let e; do { e = NR_A64.indexOf(L.rle[p++]); n += e; } while (e === 63); } lc.fill(v >> 4, k, Math.min(lc.length, k + n)); k += n; }
     P.lc = lc; P.L = L; P.edge = new Float32Array(lc.length).fill(NaN);
-    // real terrain: def.dem's grid (the Nordschleife 64 m, Spa and the Red Bull Ring 16 m), heights above the road's zero (D.base: the grid's
+    // real terrain: def.dem's grid (the Nordschleife 64 m, Spa and the Styria circuit 16 m), heights above the road's zero (D.base: the grid's
     // height of the road's zero, if not 300 m a.s.l. as on the Nordschleife)
     const D = def.dem, bin = atob(D.b64), dem = new Float32Array(D.nx * D.nz), base = D.base != null ? D.base : 300;
     for (let k = 0; k < dem.length; k++) dem[k] = D.lo + bin.charCodeAt(k) * D.step - base;
@@ -4631,7 +4631,7 @@ const World = (function () {
       if (al < 18 && lat < 95) h = Math.min(h, lerp(h, b.y, sstep(95, 45, lat)) + Math.max(0, al - 6) * 1.1);
     }
     NRN.dd = i >= 0 ? dd : 999;
-    return NR.pad ? NR.pad(x, z, h) : h;   // (pad: level ground the world builder asks for, e.g. under the Red Bull Ring's pit building)
+    return NR.pad ? NR.pad(x, z, h) : h;   // (pad: level ground the world builder asks for, e.g. under the Styria circuit's pit building)
   }
   function nrGH(i, j) {   // terrain height at grid vertex (i, j), computed once
     const G = NR.G; i = clamp(i, 0, G.nx - 1); j = clamp(j, 0, G.nz - 1); const k = j * G.nx + i; let h = G.h[k];
@@ -5278,7 +5278,7 @@ const World = (function () {
   function update(out, t, car, cam, rp, race) {   // (race: the cars and the traffic, for a world of its own file (d.ext))
     if (!out) return;
     const d = out.dyn, tw = rp ? rp.t : t;   // (a replay, rp: the spectators on its timeline, back, paused or slower as it goes (js/game.js replayFrame); the rest on the clock)
-    if (d.fade && cam) {   // Red Bull Ring: the wing fades out while the camera is inside it (the high kino / iso views over Start-Ziel)
+    if (d.fade && cam) {   // Styria circuit: the wing fades out while the camera is inside it (the high kino / iso views over Start-Ziel)
       const f = d.fade, p = cam.position, P = f.poly; let inside = p.y < f.yTop, sg = 0;
       for (let k = 0; k < 4 && inside; k++) {   // (inside the footprint: on the same side of all four edges)
         const a = P[k], b = P[(k + 1) % 4], c = Math.sign((b[0] - a[0]) * (p.z - a[1]) - (b[1] - a[1]) * (p.x - a[0]));
@@ -5289,12 +5289,12 @@ const World = (function () {
     }
     if (d.crowd) { d.crowd.uTime.value = tw % 1000; if (car) d.crowd.uCar.value.set(car.x, car.roadY || 0, car.z); }   // spectators: arm waving, cheering near the followed car
     if (d.people) d.people(tw, car, cam, rp);   // the scenes with people (js/world-ljudje.js): what they do, their run to the fence as the followed car comes
-    if (d.air) API.rbAirStep(d.air, t, car);   // Red Bull Ring: the TV helicopter's pass, the jets and their smoke
-    if (d.podium) d.podium.step(t);   // Red Bull Ring: the podium after the race
+    if (d.air) API.rbAirStep(d.air, t, car);   // Styria circuit: the TV helicopter's pass, the jets and their smoke
+    if (d.podium) d.podium.step(t);   // Styria circuit: the podium after the race
     if (d.cpMast && (cam || !car)) API.cpMastStep(d.cpMast, car ? cam : null, out.root.parent && out.root.parent.fog);   // Crystal Palace: the mast on the hill, seen from afar (no car: on its own place, the world test's pose)
     if (d.far && !car) { d.far.position.set(0, 0, 0); d.far.scale.setScalar(1); d.far.updateMatrix(); }   // Riverside: the far ring follows the camera as it is drawn (rsFar); no car: as built, the world test's pose
     if (d.mrFar && !car) { d.mrFar.position.set(0, 0, 0); d.mrFar.scale.setScalar(1); d.mrFar.updateMatrix(); }   // Marrakesh: the minaret on the horizon follows the camera as it is drawn (mrFarTower); no car: as built, the world test's pose
-    if (d.screens) { const f = Math.floor(t / 6) % 4; if (f !== d.screens.f) { d.screens.f = f; d.screens.tex.offset.x = f * 0.25; } }   // Red Bull Ring: the video walls' next picture every 6 s
+    if (d.screens) { const f = Math.floor(t / 6) % 4; if (f !== d.screens.f) { d.screens.f = f; d.screens.tex.offset.x = f * 0.25; } }   // Styria circuit: the video walls' next picture every 6 s
     if (d.water) { d.water.offset.x = (t * 0.012) % 1; d.water.offset.y = (t * 0.007) % 1; }
     if (d.wind) d.wind.value = t % 1000;   // the trees sway (Nordschleife, Spa)
     if (d.brook) d.brook.uT.value = t % 1000;   // Spa: the Eau Rouge brook flows
