@@ -124,8 +124,9 @@
         if (Math.abs(nr.lat) < (nr.lat >= 0 ? T.br[nr.i] : T.bl[nr.i]) + 1.8) continue;   // (off the road, clear of its barrier)
         const q = hash(e * 101 + cx, cz * 3 + e), big = q < 0.12, r = big ? 0.9 + q * 9 : 0.18 + q * 0.75, ht = r * (big ? 0.85 : 0.6 + 0.4 * hash(e, cx + cz));
         const c0 = STONE[Math.floor(hash(cx + e, e * 5 + cz) * STONE.length)], c = c0.map((v) => v * (0.92 + 0.12 * h2)), cd = c.map((v) => v * 0.8);
+        // (each corner of its foot on the ground under it, not level with its middle: on a steep slope no edge hangs in the air; never above a third of its height)
         const g = scen.get(x, z), y = caGround(x, z) - 0.08 * r, a0 = h1 * 6.283, ns = big ? 6 : 4, ring = [];
-        for (let s = 0; s < ns; s++) { const an = a0 + s * 6.283 / ns, j = 0.7 + 0.6 * hash(s + e, cx * s + cz); ring.push([x + Math.cos(an) * r * j, y, z + Math.sin(an) * r * j]); }
+        for (let s = 0; s < ns; s++) { const an = a0 + s * 6.283 / ns, j = 0.7 + 0.6 * hash(s + e, cx * s + cz); const rx = x + Math.cos(an) * r * j, rz = z + Math.sin(an) * r * j; ring.push([rx, Math.min(y + 0.3 * ht, caGround(rx, rz) - 0.08 * r), rz]); }
         const top = [x + (h2 - 0.5) * r * 0.5, y + ht, z + (h1 - 0.5) * r * 0.5], mid = [x, y + ht * 0.3, z];
         if (big) {   // (a block: a flat top of four of its corners, sides down to the ground)
           const up = ring.map(([px, , pz], s) => [x + (px - x) * 0.7, y + ht * (0.8 + 0.3 * hash(s, e + cx)), z + (pz - z) * 0.7]);
