@@ -55,14 +55,25 @@ function Geo(lat0, lon0, rot) {
     ll(x, z) { const e = x * Math.cos(r) + z * Math.sin(r), so = -x * Math.sin(r) + z * Math.cos(r); return [lat0 - so / M * 180 / Math.PI, lon0 + e / (N * c) * 180 / Math.PI]; },
   };
 }
+// start line (= x 0, z 0 of the game) of the real tracks whose file has no import marker: the tables the tools already hold
+const START = {
+  balea: [45.6107785, 24.6144425, 'tools/proga/proge.json (start_opomba)'],
+  killar: [33.09397, 76.3751, 'tools/menu-globe.mjs (PLACES)'],
+  hakone: [35.2336134, 139.1046511, 'tools/menu-globe.mjs (PLACES)'],
+};
+const KOPIJA = { pikesg: 'pikes' };   // (the same road with another surface: the place and scale are the original's)
 function lega(id, def, T, GEO) {
-  const g = GEO[id];
+  const g = GEO[KOPIJA[id] || id];
   if (g) return g.kind === 'real' ? { lat0: g.lat0, lon0: g.lon0, rot: g.rot || 0, vir: 'js/geo.js', r: 60 } : { ni: g.kind === 'scaled' ? 'pomanjšana proga (merilo ni 1:1)' : 'izmišljena proga' };
   const j = path.join(ROOT, 'tools', id, id + '.json');
   if (fs.existsSync(j)) { const d = JSON.parse(fs.readFileSync(j, 'utf8')); if (d.lat0 != null) return { lat0: d.lat0, lon0: d.lon0, rot: 0, vir: `tools/${id}/${id}.json`, r: 80 }; }
   const c = path.join(ROOT, 'tools', id, 'config.json');
   if (fs.existsSync(c)) { const d = JSON.parse(fs.readFileSync(c, 'utf8')); if (d.route && d.route[0]) return { lat0: d.route[0][0], lon0: d.route[0][1], rot: 0, vir: `tools/${id}/config.json`, r: 250 }; }
-  const src = fs.readFileSync(path.join(ROOT, 'js', 'tracks', id + '.js'), 'utf8').slice(0, 4000);
+  const full = fs.readFileSync(path.join(ROOT, 'js', 'tracks', id + '.js'), 'utf8');
+  const iz = full.match(/izhodišče\s+(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/);   // (proge-uvoz.mjs: izhodišče = x 0, z 0 igre)
+  if (iz) return { lat0: +iz[1], lon0: +iz[2], rot: 0, vir: 'js/tracks/' + id + '.js (izhodišče)', r: 80 };
+  if (START[id]) return { lat0: START[id][0], lon0: START[id][1], rot: 0, vir: START[id][2], r: 80 };
+  const src = full.slice(0, 4000);
   const m = src.match(/(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/);
   if (m) { const g0 = Geo(+m[1], +m[2], 0), [x, z] = [T.px[0], T.pz[0]], [la, lo] = g0.ll(-x, -z); return { lat0: la, lon0: lo, rot: 0, vir: 'komentar proge', r: 300 }; }
   return { ni: 'ni podatka o legi' };

@@ -9,7 +9,7 @@ rdeč zaradi ocene: pod pragom 50 ali brez ocene samo opozori (`WARN`). Koda pro
   za večdelne gozdove in vode. © sodelavci OpenStreetMap, licenca ODbL (`README.md`, »Zasluge«). Podatki OSM niso v gitu (predpomnilnik v
   začasni mapi, `--osm <mapa>`).
 - **Lega proge** iz repozitorija: `js/geo.js` (lat0, lon0, zasuk), sicer `tools/<id>/<id>.json`, `tools/<id>/config.json` (prva točka poti)
-  ali koordinate štarta v komentarju proge. Nato poravnava osi na ceste OSM (premik in zasuk do 1° pri `js/geo.js`, do 3° drugje); premik je v tabeli.
+  ali koordinate v komentarju proge (`izhodišče` uvoza iz OSM; štart balea, killar, hakone iz `tools/proga/proge.json` in `tools/menu-globe.mjs`). Nato poravnava osi na ceste OSM (premik in zasuk do 1° pri `js/geo.js`, do 3° drugje); premik je v tabeli.
 - Brez Overpassa, Wikipedije, državnih višinskih modelov, Sentinel-2 in Commons (niso dosegljivi; seznam na #1160).
 
 ## Metoda
@@ -30,7 +30,7 @@ rdeč zaradi ocene: pod pragom 50 ali brez ocene samo opozori (`WARN`). Koda pro
 - Kar postavi koda sveta (`js/world-*.js`: hiše, ograje, varnostne ograje) mimo def proge, ni šteto; tak primer ima nižjo oceno, kot si jo zasluži.
 - OSM ni popoln (stavbe in ograje na podeželju pogosto manjkajo); nizek priklic ali natančnost je lahko tudi napaka OSM.
 - **Lega negotova**: če se os ceste po poravnavi z OSM ujema manj kot polovično (sidro iz glave proge ali `config.json` ni na začetku proge, druga projekcija), ocena meri napako sidra, ne proge; take vrstice so označene.
-- Pomanjšane in izmišljene proge (`js/geo.js`, kind ni `real`) nimajo ocene.
+- Pomanjšane in izmišljene proge (`js/geo.js`, kind ni `real`; `pikesg` je makadamska kopija `pikes`) nimajo ocene.
 
 ## Tabela
 Osveži: `node tools/zvestoba.mjs --zapisi` (vse) ali `node tools/zvestoba.mjs <id> --zapisi`. Podrobnosti (natančnost, priklic, število celic) v
@@ -40,7 +40,7 @@ Osveži: `node tools/zvestoba.mjs --zapisi` (vse) ali `node tools/zvestoba.mjs <
 | Proga | Skupaj | Ceste | Stavbe | Gozd | Voda | Ograje | Poravnava | Lega, opombe |
 |---|---|---|---|---|---|---|---|---|
 | aguascalientes | **17** ⚠ | 50 | n/a | 0 | n/a | 0 | 0 m, 0° | tools/aguascalientes/aguascalientes.json |
-| balea | ni podatka o legi | | | | | | | |
+| balea | **86** | 62 | 97 | n/a | 100 | n/a | 0 m, 0° | tools/proga/proge.json (start_opomba) |
 | batangas | **13** ⚠ | 50 | 0 | 0 | n/a | 0 | 0 m, 0° | tools/batangas/batangas.json |
 | bathurst | **33** ⚠ | 50 | 0 | n/a | 0 | 82 | 4 m, 0° | komentar proge |
 | bikernieki | **26** ⚠ | 54 | 0 | 71 | 0 | 7 | 0 m, 0° | tools/bikernieki/bikernieki.json |
@@ -54,23 +54,23 @@ Osveži: `node tools/zvestoba.mjs --zapisi` (vse) ali `node tools/zvestoba.mjs <
 | ella | **27** ⚠ | 17 | 44 | 45 | 3 | n/a | 87 m, -2° | tools/ella/ella.json; **lega negotova** (os po poravnavi 0.14): ocena je lahko napaka sidra, ne proge |
 | envalira | **25** ⚠ | 50 | 0 | n/a | n/a | n/a | 0 m, 0° | tools/envalira/envalira.json |
 | furka | **87** | 63 | 100 | n/a | 97 | n/a | 0 m, 0° | tools/furka/config.json |
-| ghoufi | ni podatka o legi | | | | | | | |
+| ghoufi | **50** | 100 | n/a | n/a | 0 | n/a | 0 m, 0° | js/tracks/ghoufi.js (izhodišče) |
 | gudauri | **54** | 70 | 98 | 0 | 100 | 0 | 0 m, 0° | tools/gudauri/config.json |
-| hakone | ni podatka o legi | | | | | | | |
+| hakone | **17** ⚠ | 69 | 0 | n/a | 0 | 0 | 0 m, 0° | tools/menu-globe.mjs (PLACES) |
 | harju | **27** ⚠ | 40 | 0 | n/a | n/a | 40 | 4 m, 0.25° | js/geo.js |
 | hiva | **27** ⚠ | 79 | 0 | n/a | 0 | 28 | 38 m, 0° | tools/hiva/hiva.json |
 | isalo | **71** | 71 | n/a | n/a | n/a | n/a | 0 m, 0° | tools/isalo/isalo.json |
-| isuna | ni podatka o legi | | | | | | | |
+| isuna | **73** | 93 | 100 | n/a | 100 | 0 | 0 m, 0° | js/tracks/isuna.js (izhodišče) |
 | izoard | **63** | 48 | 81 | 90 | 98 | 0 | 62 m, 0° | tools/izoard/config.json |
 | kagerod | **22** ⚠ | 50 | 0 | 47 | 0 | 11 | 0 m, 0° | tools/kagerod/kagerod.json |
 | kanaba | **82** | 70 | 93 | n/a | n/a | n/a | 0 m, 0° | tools/kanaba/kanaba.json |
 | katu | **55** | 77 | 100 | 42 | n/a | 0 | 1 m, 0° | js/geo.js |
 | kildare | **17** ⚠ | 67 | 0 | 0 | n/a | 0 | 0 m, 0° | tools/kildare/kildare.json |
-| killar | ni podatka o legi | | | | | | | |
+| killar | **25** ⚠ | 28 | 0 | 0 | 99 | 0 | 44 m, 0.25° | tools/menu-globe.mjs (PLACES) |
 | koli | **53** | 72 | 88 | n/a | n/a | 0 | 138 m, 0° | tools/koli/config.json |
 | koror | **9** ⚠ | 12 | 13 | n/a | 2 | n/a | 4 m, 0° | tools/koror/koror.json; morje brez oblike; **lega negotova** (os po poravnavi 0.24): ocena je lahko napaka sidra, ne proge |
 | kotor | **86** | 47 | 100 | 96 | 100 | n/a | 107 m, -0.25° | tools/kotor/config.json |
-| krasnahorka | ni podatka o legi | | | | | | | |
+| krasnahorka | **42** ⚠ | 80 | 89 | 0 | n/a | 0 | 0 m, 0° | js/tracks/krasnahorka.js (izhodišče) |
 | livorno | **13** ⚠ | 50 | 0 | n/a | 0 | 0 | 0 m, 0° | tools/livorno/livorno.json |
 | llogara | **67** | 72 | 100 | 96 | n/a | 0 | 0 m, 0° | tools/llogara/config.json |
 | lombok | **4** ⚠ | 21 | 0 | 0 | 0 | 0 | 87 m, 0.75° | tools/lombok/lombok.json; **lega negotova** (os po poravnavi 0.41): ocena je lahko napaka sidra, ne proge |
@@ -84,7 +84,7 @@ Osveži: `node tools/zvestoba.mjs --zapisi` (vse) ali `node tools/zvestoba.mjs <
 | nring | **32** ⚠ | 30 | 68 | 61 | 0 | 0 | 18 m, -0.25° | js/geo.js |
 | pembrey | **18** ⚠ | 50 | 0 | 16 | n/a | 7 | 0 m, 0° | tools/pembrey/pembrey.json |
 | pikes | pomanjšana proga (merilo ni 1:1) | | | | | | | |
-| pikesg | ni podatka o legi | | | | | | | |
+| pikesg | pomanjšana proga (merilo ni 1:1) | | | | | | | |
 | portobelo | **22** ⚠ | 88 | 0 | n/a | 0 | 0 | 0 m, 0° | tools/portobelo/portobelo.json; morje brez oblike |
 | portomoniz | **52** | 59 | 100 | 47 | 56 | 0 | 46 m, 0° | tools/portomoniz/config.json; morje brez oblike |
 | quezaltepeque | **4** ⚠ | 17 | 0 | 0 | n/a | 0 | 50 m, -1° | tools/quezaltepeque/quezaltepeque.json; **lega negotova** (os po poravnavi 0.34): ocena je lahko napaka sidra, ne proge |
@@ -100,12 +100,12 @@ Osveži: `node tools/zvestoba.mjs --zapisi` (vse) ali `node tools/zvestoba.mjs <
 | silkeborg | **25** ⚠ | 54 | 0 | 38 | n/a | 8 | 0 m, 0° | tools/silkeborg/silkeborg.json |
 | sosnova | **15** ⚠ | 50 | 0 | 6 | 0 | 21 | 0 m, 0° | tools/sosnova/sosnova.json |
 | spa | **38** ⚠ | 55 | 77 | 50 | 0 | 6 | 35 m, -0.75° | js/geo.js |
-| tapini | ni podatka o legi | | | | | | | |
+| tapini | **100** | 100 | n/a | n/a | n/a | n/a | 0 m, 0° | js/tracks/tapini.js (izhodišče) |
 | tatev | **2** ⚠ | 9 | 0 | 1 | 0 | 0 | 97 m, -0.5° | tools/tatev/tatev.json; **lega negotova** (os po poravnavi 0.18): ocena je lahko napaka sidra, ne proge |
 | tianmen | **74** | 97 | 100 | 97 | 0 | n/a | 2 m, -0.25° | js/geo.js |
 | trebevic | **49** ⚠ | 48 | 100 | n/a | n/a | 0 | 2 m, 0° | tools/trebevic/trebevic.json |
 | tuzla | **13** ⚠ | 50 | 0 | 0 | n/a | 0 | 0 m, 0° | tools/tuzla/tuzla.json |
-| ujarras | ni podatka o legi | | | | | | | |
+| ujarras | **80** | 80 | n/a | n/a | n/a | n/a | 0 m, 0° | js/tracks/ujarras.js (izhodišče) |
 | vaoala | **50** | 50 | 99 | n/a | n/a | 0 | 0 m, 0° | tools/vaoala/vaoala.json |
 | zandvoort | **11** ⚠ | 50 | 0 | 0 | 0 | 6 | 0 m, 0° | tools/zandvoort/zandvoort.json |
 <!-- /TABELA -->
