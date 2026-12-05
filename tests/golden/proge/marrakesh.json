@@ -1,0 +1,197 @@
+{
+ "sim": {
+  "marrakesh/race/cs": {
+   "digest": "aa6475d7068be980005ed0a4",
+   "lead": 1945.9,
+   "car0": [
+    -239.52,
+    -683.45
+   ],
+   "cover": {
+    "dmg": 0.03,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "marrakesh/demo/cs": {
+   "digest": "f7e1cf35a86a7778998ad420",
+   "lead": 2074.2,
+   "car0": [
+    -421.43,
+    -613.96
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "marrakesh/upg/cs": {
+   "digest": "0763915505c4161ea0cf5ba7",
+   "lead": 2070.1,
+   "car0": [
+    -418.28,
+    -614
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "marrakesh/crash/cs": {
+   "digest": "4114e6a29cff09c870d9c456",
+   "lead": 1930.6,
+   "car0": [
+    -223.63,
+    -691.75
+   ],
+   "cover": {
+    "dmg": 0.55,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "marrakesh/formula/cs": {
+   "digest": "27b8e5d17d6844142f88d3cd",
+   "lead": 2166.2,
+   "car0": [
+    -431.08,
+    -613.05
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 7,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "marrakesh/lm/cs": {
+   "digest": "58d2c6b2b43c478ba7a5e9fd",
+   "lead": 2115.5,
+   "car0": [
+    -252.75,
+    -667.98
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 7,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "marrakesh/car/cs": {
+   "digest": "52acc6decd0f7304f2271afb",
+   "lead": 1941.6,
+   "car0": [
+    -236.65,
+    -690.03
+   ],
+   "cover": {
+    "dmg": 0.43,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "marrakesh/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 173.9,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "4eee922e11dfb8f5123e7fe7"
+  },
+  "marrakesh/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 201.65,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "b19e095c84f0cb6e036f1fca"
+  },
+  "marrakesh/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 154.78,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "80145bf99fd7555a905c1ff5"
+  },
+  "marrakesh/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 155.46,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "14327fb716f6b0bafcef6af0"
+  },
+  "marrakesh/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 168.78,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "e010b335417aba8a3a2029d2"
+  }
+ },
+ "world": {
+  "marrakesh": {
+   "meshes": 209,
+   "verts": 632954,
+   "instances": 1285,
+   "props": 78,
+   "crowd": 61,
+   "world": "29e7562e",
+   "propsHash": "ddd14867",
+   "floor": "13ba048b/5936",
+   "groups": {
+    "mr verge:MeshLambertMaterial": "f66a4714",
+    "mr kerbs:MeshLambertMaterial": "4f3bf466",
+    "mr marks:MeshLambertMaterial": "ee66da8a",
+    "mr barriers:MeshLambertMaterial": "6e510584",
+    "mr streets:MeshLambertMaterial": "f053306d",
+    "mr buildings:MeshLambertMaterial": "29babd47",
+    "mr agdal wall:MeshLambertMaterial": "ff25f880",
+    "mr pools:MeshPhongMaterial": "43e99cfc",
+    "mr pools:MeshLambertMaterial": "2cb9910",
+    "mr paddock:MeshLambertMaterial": "e59bc09f",
+    "mr stands:MeshLambertMaterial": "f4789784",
+    "mr trees:MeshLambertMaterial": "3da1ea41",
+    "mr lamps:MeshLambertMaterial": "1c58508f",
+    "mr terrain:MeshLambertMaterial": "15c1db56",
+    "mr scenery:MeshLambertMaterial": "dee80c7d",
+    "crowd:MeshLambertMaterial": "23bcc5d2",
+    "rsFar:MeshBasicMaterial": "ca0cd57",
+    "mrFar:MeshBasicMaterial": "ace4a660",
+    "flags:MeshLambertMaterial": "54077dd7",
+    "ao:MeshBasicMaterial": "4452b22d",
+    "tyremarks:MeshBasicMaterial": "619f7c92",
+    "roadwear:MeshLambertMaterial": "1d7af542",
+    "brakeBoards:MeshLambertMaterial": "c1fbda8",
+    "life:MeshLambertMaterial": "f940e6ca",
+    "sceneThings:MeshLambertMaterial": "640218ef",
+    "sceneLamps:MeshBasicMaterial": "661812b5",
+    "people:MeshLambertMaterial": "aec7b8d5",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "5597dca1"
+   }
+  }
+ }
+}

@@ -4,7 +4,7 @@
 //    (stran Odločitve 3, lp-povezava 2), as many as fit in 16 000 characters, the friend heard from last first
 // 2. the signature: a changed character of a packet, a cut link, another player's signature, a packet of another kind or version, a
 //    link of another kind: not taken; a broken friend's packet in a good link is left out, the rest taken
-// 3. the bound (the fastest a run could be): on every real track the winner of the reference races (tests/golden/races.json: the usual
+// 3. the bound (the fastest a run could be): on every real track the winner of the reference races (tests/golden/proge/<id>.json, races: the usual
 //    field, the formulas, the prototypes, the newer road car) is more than 1.2 times slower, and the bound at least 0.35 times the
 //    winner's time; the run from the police to the building at the top shorter than the whole road
 // 4. merging: each time the best its owner ever sent; the same link twice changes nothing; an older packet after a newer one spoils
@@ -20,7 +20,7 @@ const path = require('path');
 const { loadCore } = require('./lib/core.js');
 const { trackIds } = require('./lib/sim.js');
 const L = require(path.join(__dirname, '..', 'js', 'lestvica.js'));
-const GOLD = require(path.join(__dirname, 'golden', 'races.json'));
+const GOLD = require('./lib/golden.js').beri('races');
 
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };

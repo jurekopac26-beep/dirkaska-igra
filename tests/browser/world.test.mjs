@@ -1,4 +1,4 @@
-// World fingerprint: for every track the built 3D world is hashed and compared with tests/golden/world.json: every mesh's
+// World fingerprint: for every track the built 3D world is hashed and compared with tests/golden/proge/<id>.json (world; tests/lib/golden.js): every mesh's
 // vertex data (positions, colours, UVs, normals and any other attribute), indices, placement, instances and material
 // (type, colours, texture size and tiling, transparency), the knockable props and the prop floor. Textures' pixels are not
 // included (canvas drawing may differ between systems). Proves that a code reorganisation left every track as it was. Also the
@@ -11,17 +11,15 @@
 //   WORLD_ONLY=medvode,spa node tests/browser/world.test.mjs [--update]   only these tracks (--update: the others' values kept)
 //   node tests/browser/world.test.mjs (without --update)   the first half of the tracks (every other one from the first); world2.test.mjs
 //   the other half (WORLD_DEL=2): each part within GitHub's time limit; WORLD_DEL=vse, --update, WORLD_ONLY or PROGE: every track (named)
-import fs from 'node:fs';
-import path from 'node:path';
-import { REPO, serve, launch, openGame, startTrack, trackIds, checker, pwNote } from './lib.mjs';
+import { serve, launch, openGame, startTrack, trackIds, checker, pwNote } from './lib.mjs';
 import { DL as HILL_DL, probe as hillProbe, hills, line as hillsLine, fileLine as hillsFile } from '../../tools/chapman-hribi.mjs';
 import { probe as saProbe, fileLine as saFile } from '../../tools/sacalobra-hribi.mjs';
+import G from '../lib/golden.js';
 
-const FILE = path.join(REPO, 'tests', 'golden', 'world.json');
 const update = process.argv.includes('--update');
 const only = process.env.WORLD_ONLY ? process.env.WORLD_ONLY.split(',') : null;
 const PROGE = !!(process.env.PROGE || '').trim(), DEL = process.env.WORLD_DEL || (update || only || PROGE ? 'vse' : '1');
-const golden = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
+const golden = G.beri('world');
 const T = checker('world fingerprint');
 const srv = await serve();
 const browser = await launch();
@@ -133,5 +131,5 @@ try {
 } finally {
   await browser.close(); await srv.close();
 }
-if (update) { fs.writeFileSync(FILE, JSON.stringify(only || DEL !== 'vse' ? Object.assign({}, golden, out) : out, null, 1) + '\n'); console.log('written ' + FILE); }
+if (update) console.log('written ' + G.pisi('world', out, { polno: !only && DEL === 'vse' }));
 else T.done();

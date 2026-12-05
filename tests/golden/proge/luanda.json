@@ -1,0 +1,178 @@
+{
+ "sim": {
+  "luanda/race/cs": {
+   "digest": "6794fac480f40aaae57f90e3",
+   "lead": 2645.4,
+   "car0": [
+    1253.75,
+    -1003.27
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "luanda/demo/cs": {
+   "digest": "05de485497898389727d37da",
+   "lead": 2829,
+   "car0": [
+    1496.49,
+    -1016.46
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "luanda/upg/cs": {
+   "digest": "2ef2e5ddf01dc5d43efa7bc7",
+   "lead": 2895,
+   "car0": [
+    1562.63,
+    -1026.99
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "luanda/crash/cs": {
+   "digest": "e3eef27c994bcc91883115d9",
+   "lead": 2611.6,
+   "car0": [
+    1143.99,
+    -1038.87
+   ],
+   "cover": {
+    "dmg": 0.61,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "luanda/formula/cs": {
+   "digest": "0410c57ff0f5f6c604abfda5",
+   "lead": 3374.1,
+   "car0": [
+    1700.11,
+    -1049.71
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "luanda/lm/cs": {
+   "digest": "4d0365d56a3e7c46bd8359d4",
+   "lead": 3305.7,
+   "car0": [
+    1692.7,
+    -1048.47
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "luanda/car/cs": {
+   "digest": "202cfc33023317d8670475d9",
+   "lead": 2620.4,
+   "car0": [
+    1204.01,
+    -1017
+   ],
+   "cover": {
+    "dmg": 0.64,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "luanda/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 76.07,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "70c6904b0a3b3487505d2637"
+  },
+  "luanda/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 87.77,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "2c05a61602897d50df3ca6ee"
+  },
+  "luanda/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 61.3,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "8f876002a4c7d1c87d14ed82"
+  },
+  "luanda/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 62.07,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "0b47fc7aab754f89f5a82e96"
+  },
+  "luanda/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 75.65,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "ec99b662a2191c926ee3adfa"
+  }
+ },
+ "world": {
+  "luanda": {
+   "meshes": 459,
+   "verts": 903655,
+   "instances": 797,
+   "props": 0,
+   "crowd": 45,
+   "world": "4e45c301",
+   "propsHash": "811c9dc5",
+   "floor": null,
+   "groups": {
+    "-:MeshLambertMaterial": "bd425aa5",
+    "-:MeshPhongMaterial": "de617b90",
+    "rob:MeshLambertMaterial": "9772a00b",
+    "crowd:MeshLambertMaterial": "f328cadd",
+    "flags:MeshLambertMaterial": "7307d96c",
+    "ao:MeshBasicMaterial": "b5dca807",
+    "tyremarks:MeshBasicMaterial": "2b98039d",
+    "roadwear:MeshLambertMaterial": "3f424efa",
+    "life:MeshLambertMaterial": "98d13852",
+    "lifeShadow:MeshBasicMaterial": "cb5bcbdc"
+   }
+  }
+ }
+}
