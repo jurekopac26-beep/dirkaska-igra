@@ -18,7 +18,7 @@
     vrLCf, vrNear, vrPrep
   } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); PA = null; ST = null; DU = []; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
   const PI = Math.PI, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
   /* ================= NGORONGORO (theme 'ngorongoro') =================
