@@ -74,5 +74,16 @@ for (const phys of ['cs', 'nova']) {
     ok && v0 > 80 && relB > relT + 0.05 && relB <= LIM + 0.01 && relS < 0.05, ok ? '' : 'not finite');
 }
 
+// the trailer left at home (the player's choice before the race, opts.noTl: js/game.js noTl): no trailer on that car, the tractor
+// drives on finite; the same model without the option keeps its trailer (the rivals' rigs, the default)
+for (const id of ['cisterna', 'vihar']) {
+  const M = C.MODELS.find(m => m.id === id);
+  if (!M) { check(`${id}: registered`, false); continue; }
+  const H = require('./lib/handling.js')(C, 'nova'), a = H.mkCar(M, { v: 60, assist: 0 }), b = new C.Car(M, { isPlayer: true, phys: 'nova', assist: 0, noTl: true });
+  b.place(0, 0, 0); b.locked = false; b.q = a.q; b.vx = 60 / 3.6; b.gear = a.gear; b._thrI = 0.3; b._vT = b._v = b.vx; b._t = 0; b._om = 0;
+  let fin = true; for (let i = 0; i < 3 / H.DT; i++) { H.step(b, { thr: 0.5, st: 0.3 }); fin = fin && finite(b, CK); }
+  check(`${id}: with opts.noTl the car has no trailer and drives on finite (3 s in a bend), without it it has one`, b.tl === null && !!a.tl && fin, `noTl ${b.tl}, default ${!!a.tl}, finite ${fin}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);

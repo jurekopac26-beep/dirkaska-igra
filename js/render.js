@@ -987,6 +987,7 @@ const Render = (function () {
        K.inner(fn)             everything fn draws goes into the inner block (of the part it is classified to)
        K.at(x, y, z, fn, o)    everything fn draws is ONE primitive classified at the point (x, y, z); o: { part, host, inner, noCrush, noDent }
        K.hinge(part, a, b)     the axis [x, y, z] -> [x, y, z] a loose part swings about (see BREAKING APART)
+       K.spin(sub, a, b, rpm)  a sub of the body turning by itself about the axis a -> b (a mixer's drum; render only)
        K.deli(id, stock, around)   the garage's parts (js/deli.js, docs/deli.md): option car.deli[id] of element id drawn where the def's
                                mounts[id] says (DELI.build, in the current scope: the stock part's ids), else stock() (the stock part, as
                                ever); around(n): the car's own housing round it, drawn either way after option n (0: stock; with an option
@@ -1795,6 +1796,11 @@ const Render = (function () {
       if (!ok) stock();
       if (around) kx.scope('dl', ok ? id + '+' : kx.dl || '', () => around(ok ? n : 0));   // (the car's own housing round it, drawn after the option fitted (0: stock); with an option, part of it: id + '+')
       return ok ? n : 0; };
+    // (a sub of the body that turns by itself, render only: the mixer's drum. Its axis from a to b (look units, as K.hinge's), rpm about it,
+    // right-handed; drawn with K.part('body', fn, { sub, noCrush: true, noDent: true }); turned each frame by kitSpare)
+    K.spin = (sub, a, b, rpm) => { if (typeof sub !== 'string' || !sub || ![a, b].every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)) || !Number.isFinite(rpm)) kitFail('spin: a sub name, two points [x, y, z], rpm');
+      const A = [a[0] * sx, a[1], a[2] * sz], d = [b[0] * sx - A[0], b[1] - A[1], b[2] * sz - A[2]], l = Math.hypot(d[0], d[1], d[2]); if (!(l > 1e-6)) kitFail('spin: the two points apart');
+      (kx.spins || (kx.spins = [])).push({ sub, A, u: d.map(q => q / l), w: rpm * Math.PI / 30 }); };
     K.hinge = (part, a, b) => { kx.partOk(part); if (![a, b].every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) kitFail('hinge: two points [x, y, z]'); kx.hinges[part] = [[a[0] * sx, a[1], a[2] * sz], [b[0] * sx, b[1], b[2] * sz]]; };
     K.regions = (r) => {
       if (typeof r === 'string') { if (['car', 'race', 'open', 'truck', 'std'].indexOf(r) >= 0) kx.regions = kitStdRegions(kx); else if (r === 'none') kx.regions = []; else kitFail('regions: car race open truck std none, a list or fn(std)'); }
@@ -2034,6 +2040,7 @@ const Render = (function () {
     }
     for (const name of order) if (name !== 'body' && ranges[name].o[1] <= ranges[name].o[0]) kitFail('part "' + name + '" has no geometry (every part of the table needs some: the loft\'s regions, K.part or a helper)');
     for (const n in kx.hinges) ranges[n].hinge = kx.hinges[n];
+    if (kx.spins) { for (const q of kx.spins) if (!ranges.body.subs.some(t => t.name === q.sub)) kitFail('spin: no sub "' + q.sub + '" of the body'); ranges.body.spins = kx.spins; }   // (K.spin)
     if (kx.mirs) for (const n in kx.mirs) if (ranges[n]) ranges[n].mir = kx.mirs[n];   // (a mirror's place: its fold, kitFold)
     const total = P.length / 3, mk = (a, b) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.slice(a * 3, b * 3), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N.slice(a * 3, b * 3), 3)); return g; };
     const nor = new Float32Array(total * 3);
@@ -3739,7 +3746,7 @@ const Render = (function () {
   const SOFT_SHADOW = { high: 2, normal: 1.6 };
   function applySettings(s) {
     settings = Object.assign(settings, s);
-    { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
+    { const h = settings.carDetail === 'high'; if (h !== carHi) { carHi = h; if (showCar && showArgs) setShowCar(showArgs[0], showArgs[1], showArgs[2], showArgs[3], showArgs[4]); } }   // (the showroom's car again in the other detail; a race's cars: from the next race)
     const dpr = window.devicePixelRatio || 1;
     basePR = settings.quality === 'retro' ? 0.5 : settings.quality === 'normal' ? 1 : Math.min(dpr, 2);
     renderer.domElement.style.imageRendering = settings.quality === 'retro' ? 'pixelated' : 'auto';
@@ -5091,8 +5098,8 @@ const Render = (function () {
   // workshop, which takes the tractor alone): its group in the tractor's (v.grp), straight behind on the kingpin, its tail lamps off, its blob
   // (v.rigS: no part of the vehicle's shape). v.rig: the whole rig from the tractor's nose to the trailer's tail, car frame { x0, x1, len,
   // mid, wid, ht }; null (nothing added) for a vehicle without a trailer
-  function tlShow(v, M) {
-    const D = M.trailer, R = D && D.look ? tlBuild(M) : null; if (!R) return null;
+  function tlShow(v, M, off) {   // (off: the tractor alone, the choice »brez prikolice«: nothing added)
+    const D = M.trailer, R = !off && D && D.look ? tlBuild(M) : null; if (!R) return null;
     const G = new THREE.Group(), bl = new THREE.Mesh(R.blob, matBlob); bl.renderOrder = 1;
     G.add(new THREE.Mesh(R.geo, R.mat), new THREE.Mesh(R.lgeo, matTailOff), bl); G.position.set(D.kp[0], D.kp[1], 0); v.grp.add(G);
     let x0 = Math.min(-M.len / 2, D.kp[0] + D.f - D.len); const x1 = Math.max(M.len / 2, D.kp[0] + D.f);
@@ -7486,7 +7493,8 @@ const Render = (function () {
   function kitSpare(v, c) {
     const K = v.kit, geo = v.body.geometry, U = geo.userData, A = geo.attributes;
     if (K.spares === undefined) { const PT = Core.partsOf(c.m), L = Object.keys(U.ranges).filter(n => PT[n] && PT[n].spare); K.spares = L.length ? L : null; }
-    if (!K.spares && !K.wobV) return;
+    const SP = U.ranges.body && U.ranges.body.spins;   // (K.spin: the drum)
+    if (!K.spares && !K.wobV && !SP) return;
     const W = K.wob || (K.wob = {}), pa = A.position.array, na = A.normal.array;
     let lo = Infinity, hi = -1;
     for (let j = 0; K.spares && j < K.spares.length; j++) {
@@ -7501,6 +7509,11 @@ const Render = (function () {
         a[i] = b[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * e; a[i + 1] = b[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * e; a[i + 2] = b[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * e; };
       for (const [a0, b0] of [R.o, R.i]) { if (b0 <= a0) continue; for (let i = a0; i < b0; i++) { turn(pa, i * 3, P0); turn(na, i * 3, O); } lo = Math.min(lo, a0); hi = Math.max(hi, b0); }
     }
+    if (SP) { const dt = time - (K.spinT === undefined ? time : K.spinT); K.spinT = time;   // (by the clock's step: stands in a pause)
+      if (dt > 0 && dt < 1) for (const s of SP) { const d = s.w * dt, u = s.u, P0 = s.A, cs = Math.cos(d), sn = Math.sin(d), O = [0, 0, 0], turn = (a, i, b) => {
+        const qx = a[i] - b[0], qy = a[i + 1] - b[1], qz = a[i + 2] - b[2], e = (qx * u[0] + qy * u[1] + qz * u[2]) * (1 - cs);
+        a[i] = b[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * e; a[i + 1] = b[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * e; a[i + 2] = b[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * e; };
+        for (const q of U.ranges.body.subs) if (q.name === s.sub) for (const r of [q.o, q.i]) { if (!r || r[1] <= r[0]) continue; for (let i = r[0]; i < r[1]; i++) { turn(pa, i * 3, P0); turn(na, i * 3, O); } lo = Math.min(lo, r[0]); hi = Math.max(hi, r[1]); } } }
     const V = K.wobV, mine = V && A.position.version === V[0] && A.normal.version === V[1];   // (no one else has changed the body since our last send)
     if (hi < 0) { if (V && !mine) { for (const at of [A.position, A.normal]) { at.updateRange.count = -1; at.needsUpdate = true; } } if (V) K.wobV = null; return; }   // (none moved: what another sent after ours goes whole once)
     for (const at of [A.position, A.normal]) { const r = at.updateRange; if (mine) { r.offset = lo * 3; r.count = (hi - lo) * 3; } else { r.offset = 0; r.count = -1; } at.needsUpdate = true; }
@@ -10987,13 +11000,13 @@ const Render = (function () {
     }
     showFloor = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); showScene.add(showFloor);
   }
-  function setShowCar(model, color, num, deli) {   // (deli: the garage's parts fitted, car.deli)
+  function setShowCar(model, color, num, deli, noTl) {   // (deli: the garage's parts fitted, car.deli; noTl: a rig's tractor alone)
     if (!showScene) initShowroom();
-    showArgs = [model, color, num, deli];
+    showArgs = [model, color, num, deli, !!noTl];
     const prev = showCar;
     const fake = { m: model, color, num, stripe: true, isPlayer: false, deli };
     showCar = makeCarMesh(fake, { noMarker: true, show: true });
-    const rig = tlShow(showCar, model);   // (a semi-trailer behind the tractor, docs/titan-cisterna.md: the turntable turns the whole rig round its middle, showTurn)
+    const rig = tlShow(showCar, model, noTl);   // (a semi-trailer behind the tractor, docs/titan-cisterna.md: the turntable turns the whole rig round its middle, showTurn)
     showCar.cx = rig ? -rig.mid : 0;
     showCar.grp.position.set(0, 0, 0);
     showScene.add(showCar.grp);

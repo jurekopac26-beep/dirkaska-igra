@@ -61,6 +61,12 @@ Po vsakem sklopu uporabnik dobi eno sliko (kamera za avtom) ali kratek opis.
 - Razbitina: slika »razbitina, kot jo vidi igralec« (`browser/fleet.test.mjs`) je brez prikolice: od zadaj cisterna zakrije ogenj vlačilca (dim je viden).
 - `README.md`, razdelek »Novo vozilo«: polje `trailer` (masa, mere, osi, kingpin, oprijem in zavore, videz s tremi stopnjami; zgled `js/cars/cisterna.js`).
 
+## Brez prikolice (1. 12. 2026, odločitev tovornjaki-bt-2: izbira samo pred dirko)
+- Vozila s prikolico (TITAN CISTERNA, VIHAR, ZRCALNI VLAK) imajo stikalo »Prikolica: S prikolico / Brez«: na zaslonu avta v meniju in v garaži (meni Barva). Shrani se po vozilu (`tdgp-settings`, `brezPrik[id]`). Med vožnjo se nič ne spremeni, novih tipk ni.
+- Velja samo za igralca (`js/game.js` `noTl` → `playerNoTl` → `Car` `opts.noTl`: `tl` je `null`); tekmeci vozijo s prikolico, v izzivih tudi igralec. Predogledi (dvorišče, garaža, sličica) jo skrijejo.
+- Fizika vožnje je nespremenjena: vlačilec brez prikolice vozi po istih enačbah in z istimi mejami kompleta (`arc`, `vLim`). Test: `tests/cisterna.test.js` (zadnji sklop).
+- Znano: rekordi vozila so skupni (z in brez prikolice); duh take vožnje se nariše s prikolico.
+
 ## Stanje in predaja (5. 11. 2026)
 Sklopi 1–5 so narejeni na veji `titan-cisterna` (pull request #304, osnutek do vrste); povezani testi (`npm run test:related`) lokalno zeleni po spoju `main` (glej zadnji commit veje). Pull request je v vrsti za `main` (`docs/vrsta.md`); seja čaka v zbirki `cakanje` (stran Odločitve).
 

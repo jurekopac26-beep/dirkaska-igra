@@ -775,8 +775,13 @@ V igri je **53 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | Vozilo | Pogon | Moč | Masa | Cena | Opis |
 |---|---|---|---|---|---|
 | **TITAN** | zadnji | 1115 KM | 5300 kg | 500.000 kovančkov | Dirkalni tovornjak: kabina nad motorjem, strešni deflektor in omejilnik pri 160 km/h. |
+| **VRTINEC** | zadnji | 1115 KM | 5300 kg | 600.000 kovančkov | Mešalec betona na dirkalni šasiji: boben za kabino se med vožnjo počasi vrti. |
+| **BIVOL** | zadnji | 1115 KM | 5300 kg | 650.000 kovančkov | Kamnolomski prekucnik: visok keson s ščitom čez kabino in jeklen odbijač z lokom. |
+| **ŽERJAV** | zadnji | 1115 KM | 5300 kg | 700.000 kovančkov | Avtovleka: kabina s spalnikom, dvignjena roka z vitloma in vlečne vilice zadaj. |
+| **FENIKS** | zadnji | 1115 KM | 5300 kg | 750.000 kovančkov | Gasilsko vozilo: dolga kabina za posadko, rolete, lestev na strehi in modre luči. |
 | **KAMEN PUŠČAVA** | 4WD | 1088 KM | 7000 kg | 800.000 kovančkov | Puščavski relijski tovornjak s kabino za motorjem, velikimi kolesi in rezervnimi kolesi. |
 | **TITAN CISTERNA** | zadnji | 1115 KM | 5300 kg in 12 t prikolice | 850.000 kovančkov | TITAN s cisterno na sedlu: prikolica se v ovinku lomi, pri zaviranju potiska in je težka (glej spodaj). |
+| **VIHAR** | zadnji | 1115 KM | 5300 kg in 11 t prikolice | 900.000 kovančkov | Dolgonosi dirkalni vlačilec s prikolico: v ovinku se lomi, lahko jo pustiš doma. |
 | **ZRCALNI VLAK** | 4WD | 1360 KM | 7000 kg in 2 × 11 t cistern | 1.000.000 kovančkov | Cestni vlak: črna kabina, dve zrcalni cisterni in dolly, dva zgiba (glej spodaj). |
 
 ### Električni

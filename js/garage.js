@@ -109,6 +109,10 @@
   // (the game's colour (its car screen's, tdgp-settings; none: its first, red): an owned car the garage has not saved yet is drawn in it)
   function S0color() { try { const s = JSON.parse(localStorage.getItem('tdgp-settings') || 'null'), k = s && s.color; if (Number.isInteger(k) && k >= 0 && k < COLORS.length) return k; } catch (_) { } return 0; }
   function S0lang() { try { const s = JSON.parse(localStorage.getItem('tdgp-settings') || 'null'); if (s && s.lang === 'en') return 'en'; } catch (_) { } return 'sl'; }
+  // a rig without its trailer: the game's own choice (tdgp-settings, brezPrik: { vehicle id: 1 }, js/game.js noTl), read and written here
+  // too: free, at once, the tractor alone on the grid of the next race (docs/titan-cisterna.md »Brez prikolice«)
+  function rigOff(id) { try { const s = JSON.parse(localStorage.getItem('tdgp-settings') || 'null'); return !!(s && s.brezPrik && s.brezPrik[id]); } catch (_) { return false; } }
+  function rigSet(id, off) { try { const s = JSON.parse(localStorage.getItem('tdgp-settings') || 'null') || {}, o = Object.assign({}, s.brezPrik); if (off) o[id] = 1; else delete o[id]; s.brezPrik = o; keepItem('tdgp-settings', JSON.stringify(s)); } catch (_) { } }
   let S = null;
   // (a car's parts as the game's contract has them (docs/deli.md): { element: its option 1 .. 16 }; here [tab, place] each)
   const toDeli = (parts) => { const o = {}; for (const el in parts) o[el] = parts[el][0] * 4 + parts[el][1] + 1; return o; };
@@ -408,7 +412,8 @@
       const sc = c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1;   // (V2: the stripes' colour and the car's number, free, at once: docs/novosti-e.md)
       html += '<div class="g-cx">' + (M().kit ? '<div class="g-vr"><span>' + esc(tr('Barva črt')) + '</span><button class="g-sa' + (sc === -1 ? ' sel' : '') + '" data-sc="-1">' + esc(tr('Samodejno')) + '</button>' +   // (the stripes' colour: a kit body's only, render.js kitBodyGeo; docs/novosti-e.md videz-1 = 2)
         COLORS.map((q, i) => '<button class="g-sw' + (sc === i ? ' sel' : '') + '" data-sc="' + i + '" style="background:' + CSS(q[0]) + '" aria-label="' + esc(tr(q[1])) + '"></button>').join('') +
-        '<button class="g-sa' + (sc === 'off' ? ' sel' : '') + '" data-sc="off">' + esc(tr('Brez črt')) + '</button></div>' : '') + '<div class="g-vr"><span>' + esc(tr('Številka')) + '</span><button class="g-sa" data-num="-1" aria-label="−">−</button><b class="g-nm">' + numOf(S.car) + '</b><button class="g-sa" data-num="1" aria-label="+">+</button></div></div>';
+        '<button class="g-sa' + (sc === 'off' ? ' sel' : '') + '" data-sc="off">' + esc(tr('Brez črt')) + '</button></div>' : '') + '<div class="g-vr"><span>' + esc(tr('Številka')) + '</span><button class="g-sa" data-num="-1" aria-label="−">−</button><b class="g-nm">' + numOf(S.car) + '</b><button class="g-sa" data-num="1" aria-label="+">+</button></div>' +
+        (M().trailer ? '<div class="g-vr"><span>' + esc(tr('Prikolica')) + '</span><button class="g-sa' + (rigOff(S.car) ? '' : ' sel') + '" data-rig="1">' + esc(tr('S prikolico')) + '</button><button class="g-sa' + (rigOff(S.car) ? ' sel' : '') + '" data-rig="0">' + esc(tr('Brez')) + '</button></div>' : '') + '</div>';   // (a rig: with its trailer or the tractor alone on the grid, rigSet)
       if (m.car) html += '<div class="g-mx"><button data-mact="aero">' + esc(tr('AERO PAKET')) + ' ›</button></div>';   // (opened from the car: its aero kits a tap away)
     } else {
       const E = EL[el], t = m.tab;
@@ -691,6 +696,7 @@
       if (t.dataset.col) { G.sound(S.sound); if (menu) { menu.color = +t.dataset.col; drawMenu(); } return; }
       if (t.dataset.sc) { G.sound(S.sound); doStripe(t.dataset.sc === 'off' ? 'off' : +t.dataset.sc); return; }
       if (t.dataset.num) { G.sound(S.sound); doNum(+t.dataset.num); return; }
+      if (t.dataset.rig) { G.sound(S.sound); rigSet(S.car, t.dataset.rig === '0'); drawMenu(); return; }
       if (t.dataset.mact) { G.sound(S.sound); if (t.dataset.mact === 'close') closeMenu(); else if (t.dataset.mact === 'buy') buyMenu(); else if (t.dataset.mact === 'stock') stock(); else if (t.dataset.mact === 'aero') { menu = null; openMenu({ el: 'aero', key: null, car: true }); } return; }
       if (t.dataset.mode) { const g = S.guide, fl = S.flag; S = t.dataset.mode === 'game' ? fromCareer() : profile(t.dataset.mode); S.demo = true; S.guide = g; S.flag = fl; save(); closeMenu(); markMode(); render(); carAgain(); return; }
     });
