@@ -251,6 +251,59 @@
       K.hedge(-20, -16, 8, -16); K.fence(-21, -6, -21, 16, 1.2, WH); K.fence(-21, 16, 21, 16, 1.2, WH); K.bx(-12, 0, -2, 7, 1, 1, HEDGE);
       for (const [x, z, s] of [[-16, -12, 1], [2, -18, 1.1], [8, -18, 1], [19, -8, 1.2], [8, 14, .7], [19, 2, .9]]) K.tr(x, z, s); K.pn(17, -14, .9);
     } },
+    // the huts on top of the mountain roads (6. 12., A: ~1.6x the old hut; no slab: on the land, on a stone plinth)
+    rally: { w: 26, d: 20, az: 25, s: .38, dz: 1.5, hut: 1, f(K, v) {   // a guesthouse with a balcony
+      const ST = [.55, .53, .5];
+      K.bx(0, -6, -2, 13, 6.8, 9.4, ST); K.bx(0, .8, -2, 12.6, 5.4, 9, OFF); K.gb(0, 6.2, -2, 14.4, 11, 4.6, ROOF, 0, OFF);
+      K.bx(0, 8.4, -4, 2.4, 1.2, 1.6, ROOF); K.bx(-3, 9, -5.8, .9, 2.6, .9, DSTEEL);
+      K.bx(0, 3.3, 3.2, 13, .25, 1.6, WOOD); K.bx(0, 3.55, 3.95, 13, .9, .12, WOOD);
+      for (const x of [-4.5, -1.5, 1.5, 4.5]) { K.bx(x, 1.6, 2.72, 1.1, 1.3, .1, GLS); K.bx(x - .85, 1.6, 2.72, .45, 1.3, .1, [.3, .5, .3]); K.bx(x + .85, 1.6, 2.72, .45, 1.3, .1, [.3, .5, .3]);
+        K.bx(x, 4.4, 2.72, 1.1, 1.2, .1, GLS); K.bx(x, 4.45, 3.9, 1.2, .3, .3, [.86, .36, .5]); }
+      K.bx(0, .8, 2.75, 1.6, 2.2, .1, WOOD); K.bx(0, 0, 3.6, 3, .8, 1.6, ST);
+      if (v !== 3) { K.bx(-8.5, 0, 0, 1.8, .9, 4, WOOD); K.bx(5, 0, 7, 3, .8, 1, WOOD); K.cy(8, 0, 6, .08, 2.4, WH, 4); K.lathe(8, 2.2, 6, [[2, 0], [0, .8]], 8, [.9, .32, .28]);
+        K.bx(7.5, 0, 7.6, 2.6, .8, 1, WOOD); K.bx(-6, 0, 7.5, .15, 2.2, .15, WOOD); K.bx(-5.4, 1.8, 7.5, 1.4, .3, .1, YEL);
+        for (const [x, c] of [[-3, PINK], [-2.2, YEL], [-1.4, MAG]]) K.cy(x, 0, 6.5, .35, .6, c, 6); }
+      K.tr(-10, -8, .8); K.pn(10, -8, .8);
+    } },
+    openroads: { w: 34, d: 22, az: 20, s: .38, dx: 1, dz: 1.5, hut: 1, f(K, v) {   // a mountain hut with a terrace and a car park
+      const ST = [.5, .49, .47], LOG = [.5, .33, .22];
+      K.bx(-6, -6, -2, 13, 9, 9.4, ST); K.bx(-6, 3, -2, 12.6, 3.6, 9, LOG); K.gb(-6, 6.6, -2, 14.4, 11, 4.4, ROOF, 0, LOG);
+      K.bx(-3, 8.6, -4, 1, 1.6, 1, ST); K.cy(-10, 6.6, -4, .1, 6, DSTEEL, 4); K.bx(-10, 11, -4, 1.4, .1, .1, DSTEEL);
+      K.bx(-6, 0, 4.2, 10, 3, 3.4, [.25, .28, .3]); K.bx(-6, .4, 5.95, 9, 2.2, .1, GLS);
+      K.bx(-6, 3, 4.2, 10.4, .3, 3.8, WOOD); K.fence(-11.2, 6.1, -.8, 6.1, 1, WOOD); K.fence(-11.2, 2.4, -11.2, 6.1, 1, WOOD); K.fence(-.8, 2.4, -.8, 6.1, 1, WOOD);
+      for (const x of [-10, -7, -4, -1.5]) K.bx(x, 4.2, 2.75, 1.1, 1.2, .1, GLS);
+      K.ar(8, 0, 13, 11, ASPH, .05); for (const x of [4, 7, 10, 13]) K.ar(x - 1.5, 0, .15, 9, WH, .07);
+      K.ar(8, -6, 14, 1, [.88, .88, .86], .1); K.ar(8, 6, 14, 1, [.88, .88, .86], .1);
+      if (v !== 3) { K.car(4, -2.5, Math.PI / 2, RED, 3.8); K.car(7, -2.5, Math.PI / 2, SBLUE, 3.8); K.car(10, -2.5, Math.PI / 2, YEL, 3.8); K.car(7, 2.5, Math.PI / 2, CAR[0], 3.8); K.car(10, 2.5, Math.PI / 2, SBLUE, 3.8);
+        K.bx(-14, 0, 6, .15, 2.2, .15, WOOD); K.bx(-13.4, 1.8, 6, 1.4, .3, .1, YEL); K.bx(-9, 0, 7.4, 2.6, .8, .8, WOOD); }
+      K.pn(15, -9, .8); K.pn(-14, -8, .9);
+    } },
+    snow: { w: 26, d: 22, az: 30, s: .38, dz: 1.5, hut: 1, f(K, v) {   // a log cabin in the snow
+      const LOG = [.48, .3, .2], SN = [.95, .96, .98];
+      K.lathe(0, -.2, 0, [[13, 0], [12, .5], [8, .9], [0, 1]], 14, SN);
+      K.bx(0, -6, -1, 11, 6.6, 8, [.5, .49, .47]); K.bx(0, .6, -1, 10.6, 3.8, 7.6, LOG);
+      for (let y = 1; y < 4.4; y += .8) { K.bx(0, y, 2.84, 10.8, .12, .1, [.36, .22, .14]); K.bx(-5.36, y, -1, .1, .12, 7.8, [.36, .22, .14]); }
+      K.gb(0, 4.4, -1, 12.4, 9.6, 4, SN, 0, LOG); K.bx(2.5, 6.8, -3, 1, 2.2, 1, DSTEEL);
+      K.bx(-2.5, 1.6, 2.86, 1.6, 1.3, .1, [.95, .8, .45]); K.bx(2.5, 1.6, 2.86, 1.6, 1.3, .1, [.95, .8, .45]);
+      K.bx(0, .6, 3.6, 3.4, .3, 2, WOOD); K.gb(0, 3, 3.8, 3.6, 2.2, 1, SN, Math.PI / 2, WOOD); K.bx(0, .6, 2.86, 1.2, 2.2, .1, [.36, .22, .14]);
+      if (v !== 3) { K.cy(-5, 0, 6, .08, 2.6, DSTEEL, 4); K.bx(-5, 2.6, 6, .5, .4, .5, YEL); K.bx(-7.5, 0, 1, 1.6, 1.2, 3, LOG, SN);
+        K.lathe(2.5, 9.2, -3, [[.6, 0], [.9, 1.4], [.4, 3]], 5, [.82, .82, .84]); }
+      K.pn(-10, -7, .9); K.pn(9, -8, .7); K.pn(10, 6, .6);
+    } },
+    // STREET RACE (6. 12., A): city streets by the circuit, a small house at the start; no buildings of a complex
+    street: { w: 44, d: 30, az: 20, f(K, v) {
+      K.ar(0, 0, 44, 7, ASPH, .05); K.ar(-6, 0, 7, 30, ASPH, .06); K.ar(14, 0, 7, 30, ASPH, .06);
+      for (const z of [-4.2, 4.2]) { K.ar(-16, z, 13, 1.4, LPAVE, .1); K.ar(4, z, 13, 1.4, LPAVE, .1); K.ar(19.5, z, 3, 1.4, LPAVE, .1); }
+      for (const x of [-10.2, -1.8, 9.8, 18.2]) { K.ar(x, -10, 1.4, 10, LPAVE, .1); K.ar(x, 10, 1.4, 10, LPAVE, .1); }
+      for (let i = 0; i < 12; i++) for (const z of [-3.4, 3.4]) K.ar(-21.25 + i * 1.5, z, 1.5, .4, i % 2 ? WH : RED, .08);
+      for (let i = 0; i < 7; i++) K.ar(4, -3 + i, .9, .9, i % 2 ? WH : [.1, .1, .1], .08);
+      K.bx(4, 0, -6.6, 4, 2.6, 3, OFF, ROOF); K.gb(4, 2.6, -6.6, 4.4, 3.4, 1.2, ROOF, 0, OFF); K.bx(4, 1, -5.06, 2.6, .9, .1, GLS);
+      K.bx(4, 0, 4.2, .25, 4.2, .25, STEEL); K.bx(4, 3.8, 0, .2, .5, 8.6, WH);
+      for (const x of [-14, -8, 2, 8]) { K.bx(x, 0, -3.9, 3.6, .9, .3, WH); K.bx(x, 0, 3.9, 3.6, .9, .3, RED); }
+      if (v !== 3) { K.car(-12, 0, 0, SBLUE, 3.8); K.car(-17, -1.2, 0, YEL, 3.8); for (const x of [-12, 0, 12]) K.lamp(x, -5.4, 4.5); for (const x of [-18, 6, 18]) K.lamp(x, 5.4, 4.5); }
+      for (const [x, z] of [[-16, -10], [-16, 10], [-1, -12], [6, 11], [20, -11], [20, 11]]) K.tr(x, z, .8);
+      K.ar(-17, -11, 10, 8, LAWN, .08); K.ar(-17, 11, 10, 8, LAWN, .08); K.ar(5, -11, 8, 8, LAWN, .08); K.ar(5, 11, 8, 8, LAWN, .08);
+    } },
   };
   const IDS = Object.keys(EL);
 
@@ -262,9 +315,10 @@
       const e = EL[id], k = e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5);
       let mx = -1e9, mn = 1e9;
       for (let i = -1; i <= 1; i += .5) for (let j = -1; j <= 1; j += .5) { const hh = hAt(cx + i * e.w / 2 * k, cz + j * e.d / 2 * k); mx = Math.max(mx, hh); mn = Math.min(mn, hh); }
-      const base = v === 2 ? (mx + mn) / 2 + .05 : mx + .25, o0 = K.P.length / 3;
+      let base = v === 2 ? (mx + mn) / 2 + .05 : mx + .25, o0 = K.P.length / 3;
       K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k });
-      if (v === 2) K.ar(0, 0, e.w, e.d, LAWN, 0); else K.slab(e.w, e.d, null, (base - mn) / k + 1.5);
+      if (e.hut) { base = mx + .05; K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k }); }   // (the huts: on the land, their plinths reach down the slope)
+      else if (v === 2) K.ar(0, 0, e.w, e.d, LAWN, 0); else K.slab(e.w, e.d, null, (base - mn) / k + 1.5);
       e.f(K, v);
       let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);
       top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: e.w * k, d: e.d * k, az: e.az, pitch: e.pitch || 38 };
