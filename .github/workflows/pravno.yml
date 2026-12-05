@@ -1,0 +1,27 @@
+# Pravni pregled pull requesta (CLAUDE.md, »Pravna varnost«; Matejevo naročilo 5. 12. 2026): tools/pravni-pregled.mjs preveri samo vrstice,
+# ki jih pull request doda (združitveni commit proti prvemu staršu, main): prepovedani viri zemljevidov, znamke avtov in podjetja. Seznam:
+# tools/pravni-seznam.json in tests/lib/prepovedana-imena.js; izjema za eno vrstico z oznako »pravni-pregled: dovoljeno«. Lahek (brez npm ci
+# in brskalnika), svoj potek, da ne čaka v vrsti s testi. Osnutka ne preverja (kot tests.yml): teče ob »Ready for review« in vsakem potisku.
+name: Pravno
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pravno-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pravno:
+    name: Pravno
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - run: node tools/pravni-pregled.mjs --base HEAD^1
