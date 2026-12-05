@@ -1,5 +1,7 @@
 # Lastniki tem po računih
 
+> Od 5. 12. (O-2-17) je edini vir lastništva `docs/vrsta.md` (ena tema = ena vrstica); ta datoteka je samo zgodovina.
+
 Vir: tabla #382, »Kdo kaj dela« (O-2-8, O-2-9, O-2-11, O-2-12, dopolnitev O-2-12; O-2-15 in O-2-16; novejše velja). Zaklep teme: PR ima oznako `v-delu:<račun>`; brez commita 2 h je zaklep prost (O-2-16). Spremembe tuje teme samo po dogovoru na tabli.
 
 | Račun | Model | Teme (številke PR in vprašanj) |
