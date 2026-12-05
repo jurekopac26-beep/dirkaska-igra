@@ -43,7 +43,7 @@
    }
   },
   "katu/crash/cs": {
-   "digest": "63cf2ab9885d757324d2bbe3",
+   "digest": "0c6c3a45c6ff92db070a677a",
    "lead": 1826.5,
    "car0": [
     969.24,
@@ -57,7 +57,7 @@
    }
   },
   "katu/formula/cs": {
-   "digest": "13140cfa11108776cc157074",
+   "digest": "414cb100c29b8eea8b9fcdd4",
    "lead": 1694.4,
    "car0": [
     880.29,
@@ -85,7 +85,7 @@
    }
   },
   "katu/car/cs": {
-   "digest": "a2cf47581bfd50e0e779ea46",
+   "digest": "dec353c8b0994aea829ff372",
    "lead": 1876.9,
    "car0": [
     1006.78,
@@ -153,28 +153,28 @@
  },
  "world": {
   "katu": {
-   "meshes": 1898,
-   "verts": 1276198,
-   "instances": 20414,
-   "props": 117,
+   "meshes": 1903,
+   "verts": 1264800,
+   "instances": 20402,
+   "props": 124,
    "crowd": 126,
-   "world": "4e24b0f8",
-   "propsHash": "f4e9249f",
-   "floor": "c390a1c7/10304",
+   "world": "c352c0cb",
+   "propsHash": "4f7c62f6",
+   "floor": "1c59008e/10304",
    "groups": {
-    "-:MeshLambertMaterial": "4118109a",
-    "roadStrip:MeshLambertMaterial": "c153d49d",
-    "-:MeshPhongMaterial": "fba9f054",
+    "-:MeshLambertMaterial": "822d11b1",
+    "roadStrip:MeshLambertMaterial": "e32d2702",
+    "-:MeshPhongMaterial": "dd7992bb",
     "-:MeshBasicMaterial": "4d8f072f",
     "rapids:MeshLambertMaterial": "a65a0a4d",
-    "crowd:MeshLambertMaterial": "845e2ab1",
-    "rob:MeshLambertMaterial": "1dc8165c",
-    "dolina:MeshLambertMaterial": "62a906c3",
+    "crowd:MeshLambertMaterial": "8c26ae07",
+    "rob:MeshLambertMaterial": "ef17109f",
+    "dolina:MeshLambertMaterial": "6b4f5036",
     "flags:MeshLambertMaterial": "41eb7c9d",
-    "ao:MeshBasicMaterial": "d1e61631",
-    "life:MeshLambertMaterial": "f47b9cfd",
-    "lifeShadow:MeshBasicMaterial": "42af5832",
-    "life:MeshBasicMaterial": "9fd93005",
+    "ao:MeshBasicMaterial": "553a2bb",
+    "life:MeshLambertMaterial": "e85e4ffb",
+    "lifeShadow:MeshBasicMaterial": "c86f3182",
+    "life:MeshBasicMaterial": "6d233fc0",
     "sceneThings:MeshLambertMaterial": "8091efb3",
     "sceneLamps:MeshBasicMaterial": "6b95f99a",
     "people:MeshLambertMaterial": "8801243d",

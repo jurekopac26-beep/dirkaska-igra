@@ -153,18 +153,18 @@
  },
  "world": {
   "aguascalientes": {
-   "meshes": 335,
-   "verts": 728940,
+   "meshes": 336,
+   "verts": 726027,
    "instances": 1478,
    "props": 6,
    "crowd": 1,
-   "world": "439d524a",
+   "world": "596a0203",
    "propsHash": "650d3a89",
    "floor": "bbd1c4c5/2688",
    "groups": {
-    "-:MeshLambertMaterial": "cfcf0a87",
+    "-:MeshLambertMaterial": "41bc4802",
     "-:MeshBasicMaterial": "180b5f09",
-    "rob:MeshLambertMaterial": "327cd165",
+    "rob:MeshLambertMaterial": "73685529",
     "crowd:MeshLambertMaterial": "6fa60f04",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "605d1584",

@@ -43,7 +43,7 @@
    }
   },
   "krasnahorka/crash/cs": {
-   "digest": "43e60bbf75f4fb08b96b81e8",
+   "digest": "05495fc0a23705bbda554534",
    "lead": 2049.8,
    "car0": [
     -675.38,
@@ -144,30 +144,30 @@
    "finished": 13,
    "cars": 13,
    "winner": 95.92,
-   "spins": 2,
-   "walls": 3,
+   "spins": 1,
+   "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "4b664885af5afafd6dd8391d"
+   "digest": "0137b4617d1342de15658f0e"
   }
  },
  "world": {
   "krasnahorka": {
    "meshes": 426,
-   "verts": 371949,
-   "instances": 3827,
-   "props": 154,
-   "crowd": 12,
-   "world": "964654e4",
-   "propsHash": "89028a26",
-   "floor": "436e5379/7364",
+   "verts": 372871,
+   "instances": 3905,
+   "props": 166,
+   "crowd": 79,
+   "world": "ebfd0c95",
+   "propsHash": "a4c00588",
+   "floor": "4011899b/7364",
    "groups": {
-    "-:MeshLambertMaterial": "428ae687",
-    "-:MeshPhongMaterial": "f177a5c0",
+    "-:MeshLambertMaterial": "926d76a1",
+    "-:MeshPhongMaterial": "bad9563f",
     "-:MeshBasicMaterial": "53339fdc",
-    "crowd:MeshLambertMaterial": "fb825c43",
+    "crowd:MeshLambertMaterial": "f2cb8e6",
     "flags:MeshLambertMaterial": "303dbfda",
-    "ao:MeshBasicMaterial": "4ba83a39",
+    "ao:MeshBasicMaterial": "330ea12b",
     "tyremarks:MeshBasicMaterial": "394556b2",
     "roadwear:MeshLambertMaterial": "c1369259"
    }

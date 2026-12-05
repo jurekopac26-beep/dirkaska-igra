@@ -153,18 +153,18 @@
  },
  "world": {
   "seoul": {
-   "meshes": 474,
-   "verts": 565142,
-   "instances": 27765,
+   "meshes": 478,
+   "verts": 571268,
+   "instances": 27728,
    "props": 0,
    "crowd": 3,
-   "world": "63c35611",
+   "world": "110261d6",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "de13ad14",
+    "-:MeshLambertMaterial": "215fef87",
     "crowd:MeshLambertMaterial": "998832b5",
-    "ao:MeshBasicMaterial": "cdefbc19",
+    "ao:MeshBasicMaterial": "5515689",
     "tyremarks:MeshBasicMaterial": "a337b480",
     "roadwear:MeshLambertMaterial": "90b2ad82"
    }

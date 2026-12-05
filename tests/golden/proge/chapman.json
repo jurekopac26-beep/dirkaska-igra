@@ -153,26 +153,26 @@
  },
  "world": {
   "chapman": {
-   "meshes": 2398,
-   "verts": 1750459,
-   "instances": 78711,
-   "props": 188,
+   "meshes": 2390,
+   "verts": 1749826,
+   "instances": 78682,
+   "props": 199,
    "crowd": 29,
-   "world": "1707e1f0",
-   "propsHash": "8581e956",
-   "floor": "86d0eaad/10808",
+   "world": "bf46c11b",
+   "propsHash": "72fb11",
+   "floor": "78ea8ff4/10808",
    "groups": {
-    "-:MeshLambertMaterial": "e6ed299d",
-    "-:MeshPhongMaterial": "8a6e71fa",
+    "-:MeshLambertMaterial": "9b9a6026",
+    "-:MeshPhongMaterial": "69deac0c",
     "-:MeshBasicMaterial": "7aba95f0",
     "crowd:MeshLambertMaterial": "27308d95",
-    "rob:MeshLambertMaterial": "add4e4b4",
-    "ao:MeshBasicMaterial": "13b0f689",
+    "rob:MeshLambertMaterial": "fbefd026",
+    "ao:MeshBasicMaterial": "3d2d69a",
     "tyremarks:MeshBasicMaterial": "7b39af58",
     "roadwear:MeshLambertMaterial": "35b69101",
-    "life:MeshLambertMaterial": "ddf31a1",
-    "lifeShadow:MeshBasicMaterial": "be1d63fa",
-    "life:MeshBasicMaterial": "c697d752"
+    "life:MeshLambertMaterial": "620e6ad3",
+    "lifeShadow:MeshBasicMaterial": "56855f5e",
+    "life:MeshBasicMaterial": "14c30585"
    }
   }
  }
