@@ -31,3 +31,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Pravno**: cesta in hotel sta znana iz filma; v igri in opisih ni nobene omembe filma, njegovih junakov ali igralcev, ne imena hotela; postajališča so brez imen postaj in prevoznika. Samo zemljepisna imena (Furka, Gletsch, Ronski ledenik, Wallis, Grimsel).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py furka --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`; `led` doda ledenike na daljni teren). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js furka`): pregrada do 3 m od roba asfalta na 3 % dolžine (levo 3 %, desno 3 %, obe 3 %; povprečno 6,3 m od roba), manj kot polovica: izletna cona je.
