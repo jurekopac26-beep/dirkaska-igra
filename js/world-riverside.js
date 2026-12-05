@@ -47,7 +47,7 @@
   // forests, rock), the haze of the distance baked in; snow by the season the world is built for. Its colours are its own attribute
   // (aCol: the season code paints vertex colours, not these), tinted by the fog's colour each frame (dusk, night, the rain's grey)
   function rsFar(root, F, season, eyeY, colFn) {   // eyeY: the eye's height in the world (F.base: the world's zero a.s.l.); colFn(h, d): another world's colours (Monterey)
-    const bin = atob(F.b64), NA = F.na, RD = F.r, NRg = RD.length, H = (k, a) => F.lo + bin.charCodeAt(k * NA + (a % NA)) * (F.steps ? F.steps[k] : F.step);
+    const bin = atob(F.b64), NA = F.na, RD = F.r, NRg = RD.length, H = (k, a) => F.lo + bin.charCodeAt(k * NA + (a % NA)) * F.step;
     const P = [], C = [], I = [], snowH = F.snow ? F.snow[season] || 1e9 : season === 'winter' ? 1450 : season === 'autumn' ? 2950 : 1e9, SUN = 3.87;   // (F.snow: a range's own snow line per season, m)   // (SUN: the sun's bearing, south-west)
     const col = colFn || ((h, d, a) => {
       let c = h < 650 ? [0.66, 0.58, 0.44] : h < 1500 ? [0.44, 0.43, 0.32] : h < 2700 ? [0.27, 0.32, 0.26] : [0.5, 0.48, 0.45];

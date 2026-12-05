@@ -116,6 +116,26 @@
     return c.map((v, k) => lerp(v, [0.8, 0.86, 0.88][k], f));
   };
 
+  // def.far's rings in groups by their height step (F.steps: 2 m to ~11.5 km, 10 m for the mountains out to 50 km, whose 2,160 m a byte
+  // of 2 m cannot hold): Riverside's rsFar once per group (its file is frozen: one step per call), their curtains then merged into the
+  // first group's mesh, so one draw call as before; the nearer groups 4 % nearer still, so they hide the farther ones behind them
+  function btFar(root, F) {
+    if (!F.steps) return API.rsFar(root, F, 'summer', 6, btFarCol);
+    const bin = atob(F.b64), NA = F.na, gs = [];
+    for (let k = 0; k < F.r.length; k++) { const g = gs[gs.length - 1]; if (g && g.step === F.steps[k]) g.n++; else gs.push({ k, n: 1, step: F.steps[k] }); }
+    const ms = gs.map((g) => { const f = Object.assign({}, F, { r: F.r.slice(g.k, g.k + g.n), b64: btoa(bin.slice(g.k * NA, (g.k + g.n) * NA)), step: g.step }); delete f.steps; return API.rsFar(root, f, 'summer', 6, btFarCol); });
+    const P = [], C = [], I = [];
+    ms.forEach((m, j) => {
+      const g = m.geometry, p = g.getAttribute('position').array, c = g.getAttribute('aCol').array, ix = g.getIndex().array, b0 = P.length / 3, sc = Math.pow(0.96, ms.length - 1 - j);
+      for (let i = 0; i < p.length; i++) P.push(p[i] * sc);
+      for (let i = 0; i < c.length; i++) C.push(c[i]);
+      for (let i = 0; i < ix.length; i++) I.push(ix[i] + b0);
+      if (j) { root.remove(m); g.dispose(); m.material.dispose(); }
+    });
+    const g = ms[0].geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+    return ms[0];
+  }
+
   // LK.extra: the service roads, the houses and the huts by the circuit (OSM outlines as boxes: white or pale render, a grey or rusty red
   // roof), the horizon; before the crowds and the trees, which keep clear of them
   function btExtra(o) {
@@ -129,7 +149,7 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
-    if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, btFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (API.T.def.far && API.rsFar) { out.dyn.far = btFar(root, API.T.def.far); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
 
