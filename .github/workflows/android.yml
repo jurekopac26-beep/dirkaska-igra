@@ -1,0 +1,44 @@
+# Android (Capacitor, docs/android.md): ob spremembi android/, capacitor.config.json ali tools/android.mjs in ročno (workflow_dispatch)
+# zgradi APK za razhroščevanje (namestitev na telefon brez trgovine, artefakt »android-apk«) in nepodpisan AAB (preveri paket sredstev
+# »mediji«; za Google Play ga Matej zgradi in podpiše sam, ključa ni v repozitoriju). Igre ne spreminja: tools/android.mjs jo samo prekopira.
+name: Android
+on:
+  push:
+    paths: ['android/**', 'capacitor.config.json', 'tools/android.mjs', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: APK in AAB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: node tools/android.mjs
+      - name: Gradle (assembleDebug, bundleRelease)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug bundleRelease
+      - run: ls -l android/app/build/outputs/apk/debug android/app/build/outputs/bundle/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          compression-level: 0
