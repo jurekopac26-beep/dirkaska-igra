@@ -217,11 +217,11 @@
   "jsMs": 1.18
  },
  "ella": {
-  "calls": 186,
-  "maxCalls": 231,
-  "kverts": 489,
-  "maxKverts": 690,
-  "jsMs": 0.86
+  "calls": 187,
+  "maxCalls": 232,
+  "kverts": 523,
+  "maxKverts": 725,
+  "jsMs": 1.26
  },
  "llogara": {
   "calls": 168,
@@ -343,11 +343,11 @@
   "jsMs": 0.37
  },
  "isalo": {
-  "calls": 125,
-  "maxCalls": 141,
-  "kverts": 354,
-  "maxKverts": 375,
-  "jsMs": 0.41
+  "calls": 126,
+  "maxCalls": 142,
+  "kverts": 378,
+  "maxKverts": 399,
+  "jsMs": 0.63
  },
  "portobelo": {
   "calls": 123,
@@ -413,11 +413,11 @@
   "jsMs": 0.44
  },
  "kanaba": {
-  "calls": 210,
-  "maxCalls": 271,
-  "kverts": 620,
-  "maxKverts": 789,
-  "jsMs": 0.86
+  "calls": 211,
+  "maxCalls": 272,
+  "kverts": 660,
+  "maxKverts": 829,
+  "jsMs": 0.99
  },
  "tapini": {
   "calls": 84,
@@ -427,11 +427,11 @@
   "jsMs": 0.1
  },
  "canaries": {
-  "calls": 210,
-  "maxCalls": 221,
-  "kverts": 704,
-  "maxKverts": 842,
-  "jsMs": 0.77
+  "calls": 211,
+  "maxCalls": 222,
+  "kverts": 752,
+  "maxKverts": 890,
+  "jsMs": 0.84
  },
  "savusavu": {
   "calls": 191,
@@ -469,11 +469,11 @@
   "jsMs": 0.77
  },
  "chamarel": {
-  "calls": 171,
-  "maxCalls": 206,
-  "kverts": 542,
-  "maxKverts": 804,
-  "jsMs": 0.87
+  "calls": 172,
+  "maxCalls": 207,
+  "kverts": 590,
+  "maxKverts": 852,
+  "jsMs": 0.92
  },
  "tatev": {
   "calls": 169,
