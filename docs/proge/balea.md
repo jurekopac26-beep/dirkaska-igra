@@ -55,3 +55,4 @@ Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (
 **Obremenitev** je prej in potem enaka: 156 klicev na sliko (največ 187) in 362 tisoč oglišč (največ 436 tisoč). Število mrež, oglišč in primerkov v referenci sveta je enako (1300 / 652011 / 31948); spremenil se je samo prstni odtis barv.
 
 **Ostane:** stavbe iz #699 sprememba ne zadeva (samo barve, nobene nove postavitve). Vrstico Bâlea v »Zaslugah« (`README.md`, Realizem G) doda seja, ki ureja skupne datoteke.
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js balea`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
