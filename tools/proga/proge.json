@@ -574,8 +574,8 @@
     ],
     "pot": [
       [
-        45.6116644,
-        24.613546
+        45.618023,
+        24.612529
       ],
       [
         45.6024757,
@@ -583,10 +583,10 @@
       ]
     ],
     "start": [
-      45.6099761,
-      24.614722
+      45.614529,
+      24.612583
     ],
-    "start_opomba": "15. 11. 2026 premaknjen 502 m naprej (na ravnino za 2. serpentino); izhodišče x, z v js/tracks/balea.js je še stari start [45.6107785, 24.6144425], zato je tam start [21.8, 89.18]: po ponovnem zagonu z --zapisi ga nastavi na [0, 0]",
+    "start_opomba": "5. 12. 2026 (O-5-2): podaljšana na ~5 km po DN7C navzdol (štart na ravnini pri ~1.706 m, 4,97 km pred jezerom); prej od 15. 11. 3,53 km od ~1.802 m, pred tem 4,03 km od ~1.768 m",
     "cilj": [
       45.6042455,
       24.6137231

@@ -1,7 +1,7 @@
 // Bâlea: an open road with four ways to drive it on one card, as Beartooth (def.modes: the race, the time trial, the duel in the traffic and
 // the run from the police). The road: the real line of the Transfăgărășan's north side up the glacial Bâlea valley (Romania), at full scale and
-// about 3.5 km (since 15. 11. 2026 from the straight past the second hairpin, ~1802 m): up the last four of the six hairpins (def.curves, the
-// game's numbering from the bottom; the first two before the start) to the lake (~2034 m), the hairpins flatter than
+// about 5 km (since 5. 12. 2026, O-5-2: from a straight down the road towards the Bâlea waterfall, ~1709 m; before 3.5 km from ~1802 m): up
+// nine hairpins (def.curves, numbered from the start), over the stream Bâlea, to the lake (~2034 m), the hairpins flatter than
 // the legs between them. Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's
 // rows, the land cover's run-length code (8 classes), the satellite colours (one RGB 5-6-5 per terrain cell near the road), the lake by the
 // finish, the cable car's line and pylons, the far view's grid. The open road's traffic is its own mix (def.traffic): a summer tourist road,
@@ -20,27 +20,27 @@ const def = C.TRACKS.find(d => d.id === 'balea'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
-// 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 4 km; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 5 km; its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5.5 && def.name === 'Bâlea, Romunija' && def.en.name === 'Bâlea, Romania',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~1802 m (past the second hairpin) up to the lake (~2034 m), 3.4-3.6 km', Math.abs(def.alt[0] - 1802) < 15 && Math.abs(def.alt[1] - 2034) < 10 && T.raceLen > 3400 && T.raceLen <= 3600 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~1709 m (down the road towards the waterfall) up to the lake (~2034 m), 4.8-5.0 km (the rule\'s 1-5 km)', Math.abs(def.alt[0] - 1709) < 15 && Math.abs(def.alt[1] - 2034) < 10 && T.raceLen > 4800 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('balea'));
 
-// 2. the six hairpins: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it), each
-// sign's altitude the road's own; the HUD knows the four past the start (3 .. 6), the valley and the lake at the finish
+// 2. the nine hairpins: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it), each
+// sign's altitude the road's own; the HUD knows all nine (1 .. 9), the stream, the valley and the lake at the finish
 {
   const cv = def.curves || [], turn = cv.map(([d]) => { const a = T.idx(T.startS + d - 60), b = T.idx(T.startS + d + 60); let s = 0; for (let i = a; i < b; i++) s += wrap(T.hd[i + 1] - T.hd[i]); return s; });
   const alt = cv.map(([d]) => T.altAt(T.hy[T.idx(T.startS + d)]));
   const order = cv.every((c, k) => !k || c[0] > cv[k - 1][0] + 50), bends = turn.every((a, k) => Math.abs(a) > 2.55 && Math.sign(a) === cv[k][2]), own = cv.every((c, k) => Math.abs(c[1] - alt[k]) < 3);
-  check('hairpins: 6, in order up the road, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 6 && order && bends && own,
+  check('hairpins: 9, in order up the road, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 9 && order && bends && own,
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
-  check('hairpins: the HUD and the commentator know them (Serpentina 3 .. 6, the Bâlea valley, the lake at the finish)',
-    T.names.filter(q => /^Serpentina [3-6] · \d\.\d{3} m$/.test(q.n)).length === 4 && T.names.some(q => q.n === 'Valea Bâlii' && q.say) && /^Lacul Bâlea · 2\.03\d m$/.test(T.names[T.names.length - 1].n),
+  check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 9, the stream Bâlea, the Bâlea valley, the lake at the finish)',
+    T.names.filter(q => /^Serpentina [1-9] · \d\.\d{3} m$/.test(q.n)).length === 9 && T.names.some(q => q.n === 'Valea Bâlii' && q.say) && T.names.some(q => q.n === 'Râul Bâlea' && q.say) && /^Lacul Bâlea · 2\.03\d m$/.test(T.names[T.names.length - 1].n),
     T.names.map(q => q.n).join(' | '));
-  // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them (by a tenth: the two flattest
-  // before the start since 15. 11. 2026); nowhere steeper than ~11.5 %
+  // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them (by a tenth);
+  // nowhere steeper than ~11.5 %
   let gin = 0, nin = 0, gout = 0, nout = 0, gmax = 0;
   const near = (s) => cv.some(([d]) => Math.abs(s - T.startS - d) < 12), far = (s) => cv.every(([d]) => Math.abs(s - T.startS - d) > 45);
   for (let i = T.startIdx; i < T.finishIdx; i++) { const s = i * T.ds, g = T.grade[i]; gmax = Math.max(gmax, g); if (near(s)) { gin += g; nin++; } else if (far(s)) { gout += g; nout++; } }
