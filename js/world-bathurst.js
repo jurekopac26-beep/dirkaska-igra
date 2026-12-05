@@ -7,7 +7,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, TAU, box, clamp, cyl, ico, lerp, nrLCf, nrLump, nrPN, pixAvg, rng, sstep } = API;
+  const { GB, TAU, box, clamp, cone, cyl, ico, lerp, nrDist, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPN, pixAvg, rng, sstep, vary } = API;
   // Bathurst on the same builder (theme 'bathurst'): its own banners (no names of the circuit, its races or sponsors: the town and the state),
   // 18 turn numbers, the cells after them
   const BT_BAN = [['BATHURST', '#0b3b2a', '#f2c21a', '#f2c21a'], ['START · FINISH', '#16181c', '#fff', '#f2c21a'], ['GRANDSTAND', '#0b3b2a', '#fff', '#f2c21a'],
@@ -100,10 +100,45 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
 
+  // the ground under the gums (docs/proge/bathurst.md, »Tla pod evkalipti«): the hill's remnant woods are box-gum grassy woodland: widely spaced
+  // eucalypts over tussock grasses (kangaroo grass, Themeda triandra; grey tussock-grass, Poa sieberiana) and herbs, the shrub layer sparse
+  // (sweet bursaria, wattles). Matej's choice C (5. 12.): the ground's colours (colMod: grey-green and straw tussock grass, rusty where the
+  // kangaroo grass stands, instead of the dark floor of a closed forest), more tussocks by the road (js/world-chase-bt33.js has the verge's)
+  // and the sparse shrubs. Its own random numbers (the builder's stay as they were); nothing of it is solid
+  function btExtra({ scen, root, matV }) {
+    const st = { tussocks: 0, shrubs: 0 };
+    const BT = API.chaseBt, soft = BT && BT.softScen && root && matV ? BT.softScen(root, matV) : null;   // (the tussocks in meshes of their own, as the roadside's: the animals' and the people's tests of a free place leave them out)
+    const T = API.T, P = API.NR, R = rng(4821), rs = API.ROCK_SMOOTH; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < T.px.length; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
+    const POA = [[0.5, 0.58, 0.36], [0.56, 0.62, 0.38], [0.62, 0.63, 0.4]], THE = [[0.56, 0.57, 0.3], [0.62, 0.58, 0.32]], straw = [0.86, 0.8, 0.56], rust = [0.74, 0.54, 0.34];
+    const BUR = [[0.2, 0.29, 0.17], [0.24, 0.32, 0.18], [0.3, 0.36, 0.2]], S = 4.6;
+    API.ROCK_SMOOTH = true;
+    for (let zz = z0 - 30; zz < z1 + 30; zz += S) for (let xx = x0 - 30; xx < x1 + 30; xx += S) {
+      const x = xx + (R() - 0.5) * 4, z = zz + (R() - 0.5) * 4, r1 = R(), r2 = R(), rd = nrDist(x, z);
+      if (rd > 26 || rd < 7 || nrLC(x, z) !== 1 || nrLCf(x, z, 1) < 0.6) continue;   // (in the woods by the road: what the camera behind the car sees)
+      const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 1.5) continue;   // (not inside the barriers)
+      if (P.pad && P.pad(x, z, 0) !== 0) continue;
+      const y = nrGround(x, z);
+      if (r1 < 0.07) { const g = scen.get(x, z);   // a shrub 1-2.5 m: sweet bursaria or a young wattle, dark and small-leaved, two lumps
+        const h = 1 + r2 * 1.5, c = BUR[Math.floor(R() * 3)];
+        ico(g, x, y + h * 0.42, z, h * 0.5, 0.9, c, R, 0.25); ico(g, x + (R() - 0.5) * h * 0.5, y + h * 0.72, z + (R() - 0.5) * h * 0.5, h * 0.32, 0.9, vary(c, R, 0.1), R, 0.25);
+        st.shrubs++; continue;
+      }
+      if (r1 > 0.62) continue;
+      const th = P.n2(x * 1.4 + 40, z * 1.4 - 310) > 0.55, col = th ? THE[Math.floor(R() * 2)] : POA[Math.floor(R() * 3)];   // (kangaroo grass in its patches: taller, the old seed heads rusty)
+      const g = (soft || scen).get(x, z);
+      for (let q = 0, n = 2 + Math.floor(R() * 2); q < n; q++) { const a = R() * TAU, d = R() * 0.7;
+        cone(g, x + Math.cos(a) * d, y - 0.1, z + Math.sin(a) * d, 0.38 + R() * 0.24, (th ? 0.7 : 0.45) + R() * 0.35, 4, vary(col, R, 0.1), th ? rust : straw, R() * TAU); }
+      st.tussocks++;
+    }
+    if (soft) soft.done();
+    API.ROCK_SMOOTH = rs; return st;
+  }
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it: tools/razdeli-proge.mjs)
     bathurst: { ban: BT_BAN, at: BT_AT, nums: 18, shirts: BT_SHIRTS, smoke: false, camps: 9, trees: 'bt', grass: 'bt', seC: [1.22, 1.06, 0.8],
       pitBox: [-215, 235, -1], town: 150, vg: [0.98, 0.97, 0.8], edge: [1.1, 0.96, 0.92], mow: 0.35, wear: [1700, 3820, 3], cut: [1790, 1905],   // (grass: its own pasture under the vertex colours; edge: the verge worn and dusty by the asphalt; mow: fainter mowing stripes; wear: more patches and tyre marks between the walls on the hill; cut: the rock cutting at Turn 4)
-      roos: true, hillCamp: [2620, 3060, 1], street: [380, 1250],   // (kangaroos on the pastures, the fans' camp on the top of the hill, houses along the climb)   // the pit building as scenery (from, to, side), houses on the built-up land past 150 m, the verge's drier grass
+      roos: true, hillCamp: [2620, 3060, 1], street: [380, 1250], extra: btExtra,   // (kangaroos on the pastures, the fans' camp on the top of the hill, houses along the climb)   // the pit building as scenery (from, to, side), houses on the built-up land past 150 m, the verge's drier grass
       flags: { stand: [{ gg: 0.6, au: 0.4 }, { gg: 0.5, au: 0.3, tm: 0.2 }], ga: { gg: 0.45, au: 0.3, tm: 0.25 }, camp: { gg: 0.4, au: 0.35, tm: 0.25 }, pole: 'au', podium: 'au' },
       vid: [['GRANDSTAND', -1]], poles: [-190, 190, 1], runoff: ['BATHURST', 'NEW SOUTH WALES', 'BATHURST'], straight: [-250, 250, 1],
       farm: { wall: [0.93, 0.9, 0.82], roof: [0.62, 0.2, 0.14], end: [0.9, 0.87, 0.8], barn: [0.66, 0.67, 0.68], barnRoof: [0.72, 0.73, 0.75], barnEnd: [0.62, 0.63, 0.64] },   // a homestead: weatherboard under red iron, a corrugated iron shed
@@ -116,6 +151,9 @@
         const dry = sstep(0.5, 0.74, P.n3(x * 0.8 + 90, z * 0.8 - 40)) * 0.7 * fm, lush = sstep(0.6, 0.8, P.n1(x * 1.2 - 210, z * 1.2 + 75)) * 0.5 * fm;
         c[0] = lerp(c[0], c[0] * 1.2 + 0.04, dry); c[1] = lerp(c[1], c[1] * 1.06 + 0.02, dry); c[2] = lerp(c[2], c[2] * 1.1 + 0.04, dry);   // (drying off: paler and yellower, not orange)
         c[0] = lerp(c[0], c[0] * 0.84, lush); c[2] = lerp(c[2], c[2] * 0.92, lush);
+        const fo = nrLCf(x, z, 1);   // (under the gums a grassy woodland's tussock grass, not a closed forest's dark floor: grey-green and straw, rusty in the kangaroo grass)
+        if (fo > 0) { const t = fo * 0.8, th = sstep(0.45, 0.7, P.n2(x * 1.4 + 40, z * 1.4 - 310));
+          c[0] = lerp(c[0], 1.04 + 0.1 * m + th * 0.1, t); c[1] = lerp(c[1], 0.95 + 0.06 * m - th * 0.02, t); c[2] = lerp(c[2], 0.9 + 0.05 * m - th * 0.08, t); }
       } },
   });
   Object.assign(API, { auTreeGeo, auRooGeo, auRoos, btGrassTex, btGumGeo });   // (what js/world-rbring.js, World and the other worlds use: tools/razdeli-proge.mjs)
