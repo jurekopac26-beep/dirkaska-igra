@@ -109,5 +109,5 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
 ## Slike elementov
 Ena slika za vsak element zemljevida, v `docs/kariera-atlas/elementi/`. Slike so oblikovni prikazi, ne posnetki igre.
 - Iz predstavitve 24. 11.: `police`, `club`, `dealer`, `school`, `train`, `trophies`, `guest-cars-national` (GUEST CARS levo, NATIONAL desno), `race-of-the-week`, `atlas-cup`, `elite`, `circuit`, `garage`.
-- Izrezi iz zemljevida (5. 12.): `rally`, `street-race`, `open-roads`. Ti trije so dobili kategorijo šele 25. 11., zato v predstavitvi niso imeli svoje slike.
+- Upodobljeni 5. 12. v istem slogu kot ostalih 12: `rally`, `street-race`, `open-roads` (prej začasni izrezi iz zemljevida; kategorijo so dobili šele 25. 11.).
 - AIRFIELD in TRUCK DEPOT imata sliki zgoraj.
