@@ -1042,9 +1042,11 @@ const Core = (function () {
       return best;
     }
 
-    // real altitude (metres above sea level) for a road height y, if the track defines def.alt = [alt at start, alt at finish]; else null
+    // real altitude (metres above sea level) for a road height y, if the track defines def.alt = [alt at start, alt at finish]; else null.
+    // A closed lap (Hakone): no finish of its own, its heights the real ones (1:1), so the start line's altitude and the height above it
     altAt(y) {
       const A = this.def.alt; if (!A) return null;
+      if (!this.open) return A[0] + (y - this.hy[this.startIdx]);
       const dh = this.hFinish - this.hStart;
       return A[0] + (dh ? (y - this.hStart) / dh : 0) * (A[1] - A[0]);
     }
