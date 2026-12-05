@@ -62,4 +62,6 @@ mere po razredu. `ord` 110 + # za 1–5, 7, 8; za ostale (116 MARAL, 121 MUNGO, 
   pod ploščadjo šasija; 1384 / 1114).
 - Vseh 12 narejenih. Seja P27 (3. 12.): KOATI 1398, PEKARI 1398, KVEZAL 1400 trikotnikov zunaj (prej 1550, 1544, 1658; manj segmentov
   lokov in diskov, krajši pregib na boku, preprostejše podvozje in nosilec); vsi `budget.outer` 1400.
+- Odločitev Mateja 5. 12.: vsako vozilo pod 1400 trikotnikov zunaj. Preštetih 12 (`Render.kitInfo`): 1294–1398, KVEZAL 1400 → 1396
+  (cev zadnje preme pod vozilom 5 namesto 6 stranic; obris in barve nespremenjeni).
 - Brskalnik (`tests/promet-kar.test.mjs`, Portobelo, `PROMET_KAR_ID=<id>` samo to vozilo, `PROMET_SLIKE`): vozila regije naložena pred dirko (10), zadeto vozilo razbito, brez napak.
