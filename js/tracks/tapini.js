@@ -19,8 +19,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     relief: { seed: 67, ruts: { h: 0.13, at: 0.95, w: 0.32, ridge: 0.45, cover: 0.9, g: 0.85 }, logs: { n: 1.2, n0: 2, len: [6, 11], gap: [0.3, 0.38], h: [0.11, 0.15], g: 0.8 },
       mud: { n: 10, r: [0.8, 2.4], g: 0.62 }, holes: { n: 8, r: [0.35, 0.8], h: [0.06, 0.14], wet: 0.5 }, wave: { h: 0.05, l: 8.5, twist: 0.8 },
       tilt: { amp: 0.03, l: 30 }, ai: { v: 9.5, k: 26, min: 4 } },
-    // medal times of the time trial (s), dry and in the rain: the tanker on the autopilot x 1.02 (gold), 1.15 (silver), 1.40 (bronze) (tools/nova-proga.mjs --medalje)
-    medals: {cs:[72,82,99],wet:{cs:[80,90,110]}},
+    // medal times of the time trial (s), dry and in the rain, as on the other roads: the tanker on the autopilot (43.5 s dry, 44.3 s in the rain) x 1.01 (gold), 1.06 (silver), 1.14 (bronze); the bronze in the rain one second up, above the dry one (decision #1161, 2. 12.)
+    medals: {cs:[44,46,50],wet:{cs:[45,47,51]}},
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xd6dcd4, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     names: [],
