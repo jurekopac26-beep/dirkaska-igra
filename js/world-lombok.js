@@ -111,6 +111,7 @@
   const lbSegD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 > 0 ? clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1) : 0; return Math.hypot(x - ax - dx * t, z - az - dz * t); };
   const lbHs = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
   let LBS = null, lbPad0 = null;
+  API.sync.push(() => { LBS = null; lbPad0 = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
   function lbStrPrep() {   // once per track definition (the terrain grid is kept between builds: the same swales every time)
     const T = API.T, def = T.def; if (LBS && LBS.def === def) return LBS;
     const sk = def.sk || {}, L = T.len, sAt = (d) => (((T.startS + d) % L) + L) % L;

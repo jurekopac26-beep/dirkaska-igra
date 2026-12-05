@@ -48,3 +48,5 @@ Narejeno (O-28-16, 28. 11. 2026):
 - **Višine**: do d ≈ 3600 se igra s Copernicus DEM GLO-30 ujema na ~3 m, nato je previsoko (d 4400: 21 m, cilj 2195 m namesto 2174 m po DEM). Vzrok: `profile()` pri `gor: false` brez `tesno` samo poreže naklon na 12 %, spusta pa ne nadomesti, zato cesta v strmejših odsekih »izgubi« spust.
 - **Popravek**: `"do_modela": true` v `tools/proga/proge.json` (kot Kanarski otoki): profil ostane na modelu, naklon omejen na 12 %. Preračunan je samo `KANABA_H` (in `alt`) ob obstoječi črti; pokrajina se ne spremeni.
 - Viri: Copernicus DEM GLO-30, OpenStreetMap (ODbL 1.0) prek Overture; oboje že v `README.md`, »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kanaba`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,8 m od roba): izletna cona je.
