@@ -12,7 +12,13 @@ tudi `tests/browser/menu.test.mjs`). Po pravilu prekrivanja te datoteke tu niso 
 
 ## Meritev (oblak, 4 jedra, svež `main` 3422e6f)
 
-Meritev v teku (sprememba ene proge, `--files js/tracks/kotor.js`, 17 testov); časi bodo dopisani.
+| Primer | Testov | Skupaj | Najdaljši koraki |
+|---|---:|---:|---|
+| `npm run test:related`, sveža veja brez sprememb | 0 | 0,5 s | — |
+| sprememba ene proge (`--related --quiet --files js/tracks/kotor.js`) | 17 (17 zelenih) | **1250 s (20,8 min)** | `browser/menu` 1096 s, `browser/ljudje` 154 s, `rivals-n` 38 s, `grid` 31 s; ostalih 13 vozliščnih skupaj ~60 s |
+
+Vozliščni testi (2 hkrati) so končani v ~2 min, ves preostali čas sta brskalniška testa **drug za drugim** (`TEST_BROWSER_JOBS` 1):
+1096 + 154 = 1250 s = ves čas. Menijski test je v oblaku hitrejši od `SECS` (1096 proti 1374 s). Meritev »po« ni, ker koda ni spremenjena.
 
 ## Izbira: katere datoteke sprožijo katere teste
 
@@ -50,7 +56,8 @@ Meritev v teku (sprememba ene proge, `--files js/tracks/kotor.js`, 17 testov); �
 2. Pod 20 min je **mediana vseh datotek** (~1 min), nad oceno 20 min pa je **576 od 3486 datotek**: vse `js/world-*.js` (221, mediana
    ~63 min), vse `js/tracks/*.js` (115, ~26 min), vse `js/cars/*.js` (55, ~20 min) in 152 posnetkov ovinkov `assets/maps/corner-*`.
 3. #1507 (PROGE) odpravi največji del: `world`/`gfx` na eni progi ~2 min namesto ~62 min (`PROGA_SECS`).
-4. Menijski test je pri spremembi proge vedno izbran in sam traja ~23 min (`SECS`); delitev #1170 sama ne skrajša časa, dokler brskalniški
-   testi tečejo po eden. Za to ni treba spreminjati kode: `TEST_BROWSER_JOBS=2 npm run test:related` (spremenljivka že obstaja) po #1170.
+4. Menijski test je pri spremembi proge vedno izbran in sam traja 1096 s v oblaku (meritev zgoraj): sprememba ene proge je že zdaj nad
+   20 min. Delitev #1170 sama ne skrajša časa, dokler brskalniški testi tečejo po eden; po #1170 je smiseln
+   `TEST_BROWSER_JOBS=2 npm run test:related` (spremenljivka že obstaja, brez spremembe kode). Ni izmerjeno.
 5. Za `js/cars/*.js` (`garage` + `deli`) ni odprtega PR; predlog za sejo, ki ima `tests/run.js`: ne naročam, samo zapisano.
 6. Vrstni red združevanja: #1507 → #1541 → #1170; nato meritev »po« z `node tools/related-pregled.js` (brez zagona testov).
