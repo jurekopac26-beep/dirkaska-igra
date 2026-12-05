@@ -448,9 +448,10 @@
       const prevExt = out.dyn.ext;
       out.dyn.ext = (t, car, cam, race) => {
         if (prevExt) prevExt(t, car, cam, race);
-        if (!cam) return;
-        const cx = cam.position.x, cz = cam.position.z;
-        for (const E of L) { const d = Math.hypot(cx - E.x, cz - E.z) - E.r, g = d > LOD_FAR2 ? E.lo2 : d > LOD_FAR ? E.lo : E.hi; if (E.im.geometry !== g) E.im.geometry = g; }
+        // (no car or no camera, World.update(W, 0, null): every chunk as built, as Lusail's luLod; else the world test's fingerprint
+        // depended on where the camera stood at the last frame drawn: verts 1108518 / 1108476 / 1108515 from run to run)
+        const c = car && cam ? cam.position : null;
+        for (const E of L) { const d = c ? Math.hypot(c.x - E.x, c.z - E.z) - E.r : 0, g = d > LOD_FAR2 ? E.lo2 : d > LOD_FAR ? E.lo : E.hi; if (E.im.geometry !== g) E.im.geometry = g; }
       };
     }
     if (out.sacalobra) out.sacalobra.light = st;   // (what was merged: Render.world.sacalobra.light)
