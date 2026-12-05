@@ -60,6 +60,7 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
 ![Koča](kariera-atlas/koca.webp)
 
 - Odgovor 2 A: na vrhu vsake od treh gorskih cest je koča, samo na zemljevidu.
+- 5. 12.: RALLY, STREET RACE in OPEN ROADS nimajo svojega elementa. Na vrhu proge je samo koča. Kategorijo odpre klik na kočo ali na cesto.
 
 ## Cesta v snegu
 ![Cesta v snegu](kariera-atlas/cesta-v-snegu.webp)
@@ -94,8 +95,10 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
   - AIRFIELD je brez gumba START (01.17).
   - Pokali stopenj gredo v Atlas (01.19).
   - Po »Ok naredi« sta načrt in slike prenesena v ta osnutek.
+  - RALLY, STREET RACE, OPEN ROADS: brez elementa, samo koča na vrhu proge; klik na kočo ali cesto odpre kategorijo.
 
 ## Odprto
+- STREET RACE nima gorske ceste: mestne ulice s hiško ob štartu, zasnežena cesta desno ali ostane kompleks (vprašanje 5. 12.).
 - Ali letalo prinese svoje 3 ★, še ni odločeno.
 - Slika križišča 6 cest z avtocesto (brez ramp).
 - Pragovi stopenj: Atlas 9/20/33/46 ali kariera 1.0 9/21/36/54 od 132.
@@ -109,5 +112,5 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
 ## Slike elementov
 Ena slika za vsak element zemljevida, v `docs/kariera-atlas/elementi/`. Slike so oblikovni prikazi, ne posnetki igre.
 - Iz predstavitve 24. 11.: `police`, `club`, `dealer`, `school`, `train`, `trophies`, `guest-cars-national` (GUEST CARS levo, NATIONAL desno), `race-of-the-week`, `atlas-cup`, `elite`, `circuit`, `garage`.
-- Upodobljeni 5. 12. v istem slogu kot ostalih 12: `rally`, `street-race`, `open-roads` (prej začasni izrezi iz zemljevida; kategorijo so dobili šele 25. 11.).
+- RALLY, STREET RACE in OPEN ROADS nimajo slike elementa: na zemljevidu je samo koča na vrhu proge (5. 12.).
 - AIRFIELD in TRUCK DEPOT imata sliki zgoraj.
