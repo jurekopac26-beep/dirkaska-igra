@@ -256,11 +256,11 @@
  },
  "bathurst": {
   "meshes": 1125,
-  "verts": 1535301,
+  "verts": 1534914,
   "instances": 8802,
   "props": 103,
   "crowd": 151,
-  "world": "6a9a7aa9",
+  "world": "adcdb1e3",
   "propsHash": "31c86d06",
   "floor": "8a20442b/12404",
   "groups": {
@@ -268,7 +268,7 @@
    "-:MeshBasicMaterial": "7fcf189d",
    "osmFences:MeshLambertMaterial": "2c21f1a9",
    "kangaroos:MeshLambertMaterial": "c1cb820e",
-   "rob:MeshLambertMaterial": "b2f0a6d",
+   "rob:MeshLambertMaterial": "36bdc92d",
    "crowd:MeshLambertMaterial": "34b7de35",
    "smoke:ShaderMaterial": "f113577b",
    "jet smoke:MeshBasicMaterial": "684b759b",
