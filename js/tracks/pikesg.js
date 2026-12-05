@@ -28,8 +28,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   };
   TRACK_DEFS.push(Object.assign({}, P, {
     id: 'pikesg', name: 'Pikes Peak (makadam), ZDA', variantOf: 'pikes', roadSurface: 'makadam',
-    desc: 'Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011: ista cesta od 2862 m do vrha na 4301 m, a po rožnato sivem granitnem gramozu s kolesnicami in valovi. Manj oprijema, prah na grmičju ob cesti, kamenje za avtom in popoldanske nevihte.',
-    en: { name: 'Pikes Peak (gravel), USA', desc: 'The historic climb up Pikes Peak on gravel, as before 2011: the same road from 2,862 m to the summit at 4,301 m, but on pinkish grey granite gravel with ruts and washboard. Less grip, dust on the bushes by the road, stones behind the car and the afternoon storms.' },   // (the English page: Jezik · Language)
+    desc: 'Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011: ista cesta od 2862 m do vrha na 4301 m, a po rožnato sivem granitnem gramozu s kolesnicami in valovi. Manj oprijema, prah na grmičju ob cesti, kamenje za avtom in popoldanske nevihte. Od starta med rumenimi bori, duglazijami in trepetlikami skozi smrekov gozd do ščetinastih borov na gozdni meji, nad njo tundra, granitne skale in sneg pod vrhom.',
+    en: { name: 'Pikes Peak (gravel), USA', desc: 'The historic climb up Pikes Peak on gravel, as before 2011: the same road from 2,862 m to the summit at 4,301 m, but on pinkish grey granite gravel with ruts and washboard. Less grip, dust on the bushes by the road, stones behind the car and the afternoon storms. From the start among ponderosa pines, Douglas firs and aspens, through the spruce forest to the bristlecone pines at the treeline, then tundra, granite boulders and snow below the summit.' },   // (the English page: Jezik · Language)
     rainP: 0.45,   // (the summer afternoon storms on the Front Range, nearly every day in July; on asphalt the default 0.35: an assumption, docs/proge/pikesg.md)
     zivali: { a: ['bighorn', 'muleDeer', 'elk', 'coyote'], t: ['signPost', 'picnic', 'logPile', 'stumps'] },   // (the road builders' stumps and log piles by the gravel road)
     comm: {
