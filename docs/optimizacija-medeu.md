@@ -14,3 +14,5 @@ Lastnik: partyslo (O-3-16)
 **Prekrivanje:** odprti PR, ki spreminjajo `js/world-medeu.js`: #1203; njihovih hunkov ne spreminjaj (pred začetkom poglej `gh api repos/jurekopac26-beep/dirkaska-igra/pulls/<n>/files`); `js/tracks/medeu.js` spreminjajo #783, #1203, #1349, #1375 (te datoteke ne spreminjaj); `js/world-medeu-obcestje.js` ne spreminjaj. Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/medeu.test.js`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+
+**Razširitev (koordinacija, 5. 12.):** dovoljeno tudi `js/world-medeu-obcestje.js` in Medeujev del `js/world-chase-bt20.js` / `bt35.js` (videz enak, druge proge nedotaknjene). Narejeno: pasovi bt35 in tla bt20 spojeni v eno mrežo na 256-m kos, nizke zaplate brez lastne sence (kot bt20): 181 → 167 klicev, 492 → 480 tisoč oglišč. Do −15 % manjka: preostanek riše skupni `js/world-prelaz.js` (drevesa, skale, tla), zunaj dovoljenega.
