@@ -54,6 +54,14 @@ Lasten graditelj `js/world-savusavu.js` (ovije `L.extra` skupnega sveta prelaza,
 - **Ni uporabljeno**: barve streh iz Sentinel-2 (piksel 10 m je za te strehe pregrob, pri 363 od 960 stavb prevlada rastje); širina ceste (OpenStreetMap je nima); višinski profil že sledi Copernicus DEM (največ 3,5 m odmika).
 - **Zmogljivost**: obrisi v obstoječih kosih okolice: na sliko največ 232 klicev (prej 232), 668 tisoč oglišč (prej 665 tisoč), meja 300 in 900 tisoč.
 
+## Teren iz tal (vidik 5, 5. 12. 2026)
+
+Mreža terena ob cesti (`dem`, 32 m, pas 650 m) je zdaj iz tal, ne iz površinskega modela: Copernicus DEM GLO-30 je površina (vrhovi krošenj in strehe), zato je bil teren pod gozdom na slemenu dvignjen za del višine drevja. `tools/proga-podatki.py` naredi tla (`tools/savusavu/dem.png`, 20 m: Copernicus brez 0,8 × višine krošenj iz karte Meta in WRI in 0,8 × stavb iz OpenStreetMap), `tools/proga/tla.py savusavu --zapisi` (nastavitev `tla` v `tools/proga/proge.json`) iz njih zapiše samo mrežo `dem`; vse drugo v `js/tracks/savusavu.js` ostane (tudi ročno postavljeni stavbi).
+
+- **Razlika**: do 60 m od ceste so tla povprečno 1,9 m nižje od prejšnjega terena (−0,8 do 6,8 m, največ pod gozdom na slemenu), do 650 m 2,2 m (do 14,5 m). Obseg mreže enak, vrstice pasu drugačne v 4 od 102.
+- **Ostane**: profil ceste (`SAVUSAVU_H`) je že bil očiščen z mediano in je od tal oddaljen −2,4 do +3,1 m, zato se cesta, medalje, kontrolne točke in vožnja ne spremenijo. Daljni teren (`farDem`, 9 km) ostane površina, kot se vidi od daleč (gozdnati hribi).
+- **Slike** `docs/slike/savusavu/teren-<m>m-{pred,po}.webp` (900 m gozd ob cesti, 1615 m sleme): rastje in hiše sedijo nižje ob cesti, brez lukenj ali lebdečih predmetov.
+
 ## Viri stavb in oznake ceste (4. 12. 2026)
 
 Primerjava z OpenStreetMap neposredno (`api.openstreetmap.org`, okvir proge, 1695 stavb), prej dosegljiv samo prek Overture Maps.

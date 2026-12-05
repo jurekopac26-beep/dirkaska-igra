@@ -1376,7 +1376,8 @@
     "dalec": 9000,
     "dalec_celica": 250,
     "drevesa": 0,
-    "ime_h": "SAVUSAVU_H"
+    "ime_h": "SAVUSAVU_H",
+    "tla": "tools/savusavu"
   },
   "koror": {
     "ime": "Koror, Palau",
