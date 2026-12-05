@@ -15,7 +15,7 @@
    the road's edge standing tufts of the straw and the paler grass, low grey-olive thorny cushions, small spots of bare earth; in the
    monte (1) the thorny shrubs' cushions and dry leaves; in the fields (2) low pale stubble in groups. Nothing at the lake or its shore.
    Nothing on built ground (3) or water (6), on the pits' side along the pits, in the builder's excluded places, by another leg's road,
-   on a face too steep. All of it in meshes of their own (softScen: 256 m chunks, no shadow), sparse: both circuits are near the
+   on a face too steep. All of it in meshes of their own (512 m chunks, no shadow: bigScen below), sparse: both circuits are near the
    phone's budget. The terrain, the road, the run-offs, the barriers, the trees and the driving stay as they are.
    ========================================================================= */
 (function () {
@@ -108,10 +108,15 @@
     const pitI = (i) => !!T.pitAt && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25)) || (T.pitLead ? T.pitLead(i * ds) >= 0 : false);
     const bad = (x, z) => { if (excluded(x, z) || (water && water(x, z))) return true; if (!PSD) return false; const q = nrNear(x, z); return q.i >= 0 && Math.sign(q.lat) === PSD && pitI(q.i); };
     const slope = (x, z) => { const d = 1.0, a = nrGround(x + d, z) - nrGround(x - d, z), b = nrGround(x, z + d) - nrGround(x, z - d); return Math.hypot(a, b) / (2 * d); };
-    const R = rng(seed), soft = softScen(root, matV), st = {};
+    const R = rng(seed), soft = API.Chunks ? bigScen(root, matV) : softScen(root, matV), st = {};
     band(soft, (x, z) => nrNear(x, z), nrGround, slope, nrLC, bad, R, C, st);
     soft.done(); return st;
   };
+  /* softScen's meshes (js/world-chase-bt6.js), but in 512 m chunks and casting no shadow: Batangas stood at 295 of the phone's 300
+     draw calls at its busiest place (a chunk's mesh is drawn in the shadow pass too); these sparse things are low and few vertices per
+     chunk, so the bigger chunks and no shadow pass take 4 calls there (295 → 291) and 6 on Río Hondo, and fewer vertices, not more */
+  const bigScen = (root, matV) => { const ch = new API.Chunks(512); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);
+    for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
   const L = API.rbLook || {};
   const add = (id, C, seed, wet) => { if (L[id]) chain(L[id], (ctx) => { try { if (API.T && API.T.def && API.T.def.id === id && ctx.out) ctx.out.pasBt103 = build(ctx, C, seed, wet); } catch (e) { console.error('chase-bt103 (' + id + '):', e); } }); };
   add('batangas', BAF, 103100);
