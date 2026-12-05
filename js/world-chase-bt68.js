@@ -32,12 +32,19 @@
     tuft: [[0.36, 0.5, 0.2], [0.62, 0.6, 0.36]], tuftW: [[0.3, 0.44, 0.18], [0.4, 0.48, 0.22]],
   };
   const qzLava = (x, z) => (API.qzLava ? API.qzLava(x, z) : 0);
+  /* the dry season (the game's winter: API.qzDry, js/world-quezaltepeque.js): the greens in Sentinel-2's tint of 12. 2. 2026 (grassland
+     0.371/0.324/0.296, shrubland 0.269/0.246/0.204), at each colour's own brightness */
+  const qzT = (pr, T) => pr.map(c => { const l = (v) => 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2], k = l(c) / l(T); return T.map(v => v * k); });
+  const QZG = [0.371, 0.324, 0.296], QZS = [0.269, 0.246, 0.204];
+  const QZD = Object.assign({}, QZ, { lawn: qzT(QZ.lawn, QZG), green: qzT(QZ.green, QZG), pale: qzT(QZ.pale, QZG), scrub: qzT(QZ.scrub, QZS),
+    tuft: [qzT([QZ.tuft[0]], QZG)[0], QZ.tuft[1]], tuftW: qzT(QZ.tuftW, QZG) });
+  const qzP = () => (API.qzDry && API.qzDry() ? QZD : QZ);
   const LQZ = { seed: 68101, step: 4.0, share: 0.75, foot: 0.08, farStep: 5, farShare: 0.85, from: 10, to: 60, drop: 8,
-    verge: (R, o, e0, e1, c, x, z) => { const u = R(), lip = o > e1 - 1.2;
+    verge: (R, o, e0, e1, c, x, z) => { const u = R(), lip = o > e1 - 1.2, QZ = qzP();
       if (qzLava(x, z) > 0.5) return u < 0.5 ? P(R, QZ.ash, 1, 0.6, 0.8) : P(R, QZ.dust, 1, 0.5, 0.7);
       return lip && u < 0.12 ? P(R, QZ.dust, 1, 0.45, 0.5) : u < 0.32 ? P(R, QZ.green, 1, 0.8, 1.2) : u < 0.62 ? P(R, QZ.pale, 1, 0.8, 1.2) : u < 0.86 ? P(R, QZ.dry, 1, 0.7, 1.1) : P(R, QZ.lawn, 1, 0.8, 1.0); },
-    tuft: QZ.tuft, tuftW: QZ.tuftW,
-    far: (R, o, c, k, x, z) => { const u = R();
+    get tuft() { return qzP().tuft; }, get tuftW() { return qzP().tuftW; },
+    far: (R, o, c, k, x, z) => { const u = R(), QZ = qzP();
       if (qzLava(x, z) > 0.5) return u < 0.55 ? P(R, QZ.lava, k, 1.4, 1.4) : u < 0.85 ? P(R, QZ.ash, k, 1.4, 1.2) : P(R, QZ.scrub, k, 1.2, 1.0);
       return c === 1 ? (u < 0.6 ? P(R, QZ.litter, k, 1.4, 1.2) : P(R, QZ.scrub, k, 1.4, 1.2))
         : c === 2 ? (u < 0.55 ? P(R, QZ.scrub, k, 1.6, 1.4) : u < 0.8 ? P(R, QZ.dry, k, 1.4, 1.4) : P(R, QZ.dust, k, 1.2, 1.0))
