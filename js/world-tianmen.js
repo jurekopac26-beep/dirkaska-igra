@@ -168,6 +168,7 @@
     } else if (kind === 3) {
       API.ROCK_SMOOTH = true; const col = [0.25, 0.36, 0.16];
       ico(g, 0, 0.42, 0, 0.42, 0.85, col, R, 0.28); ico(g, 0.3, 0.3, 0.14, 0.3, 0.8, [0.22, 0.33, 0.15], R, 0.3); ico(g, -0.26, 0.28, -0.16, 0.3, 0.8, [0.28, 0.39, 0.17], R, 0.3);
+    } else if (kind === 5) { API.ROCK_SMOOTH = true; ico(g, 0, 0.45, 0, 0.5, 0.9, [0.24, 0.35, 0.16], R, 0.3);   // 5 the forest's undergrowth: one soft lump (12 vertices, a third of the shrub)
     } else { API.ROCK_SMOOTH = false; rock(g, 0, 0.3, 0, 0.6, 0.62, 0.5, 0, [0.66, 0.65, 0.61], R, 0.3); }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -609,7 +610,7 @@
     /* ---- the forest (instanced per 96 m chunk): evergreen broadleaves and pines thick on the slopes, bamboo near the road lower down, shrubs on
        the ledges of the cliffs; none on the bare faces, the road, the plots; limestone boulders at the foot of the cuts ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const pk = [0, 1, 2, 3, 4].map(k => new IChunks(tmPlantGeo(k), pMat, 128));
+    const pk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(tmPlantGeo(k), pMat, 128));
     let nPlants = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(40000 * dens), RT = rng(3981), SP = 5.6 / Math.sqrt(dens);
@@ -640,11 +641,11 @@
         }
       }
     }
-    const lt = World.rastje ? World.rastje.listje(def, pk.slice(0, 4)) : null;   // (Realizem G: the measured hue on the leaves, the unit plants' green vertices; the trunks and the boulders keep theirs)
+    const lt = World.rastje ? World.rastje.listje(def, [...pk.slice(0, 4), pk[5]]) : null;   // (Realizem G: the measured hue on the leaves, the unit plants' green vertices; the trunks and the boulders keep theirs)
     if (TMT || lt) out.rastje = { moc: World.rastje.MOC, tla: TMT, drevesa: lt };
     {   // the undergrowth by the road: in the forest within 30 m of the road (WorldCover lc 0) shrubs and saplings under the crowns, so the
       // shoulder and the slopes between the legs read as the forest's edge, not a lawn (one in ~30 m2; none on the road, the plots, the cliffs)
-      const G = P.G, Lt = VRC * VRT, RU = rng(3987), SU = 5.6 / Math.sqrt(dens);
+      const G = P.G, Lt = VRC * VRT, RU = rng(3987), SU = 6.4 / Math.sqrt(dens);
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
         if (!G.on[tj * G.ntx + ti]) continue;
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
@@ -658,8 +659,8 @@
           if (nn.i >= 0 && nn.dd < 0.9) { const bar = nn.lat > 0 ? T.br[nn.i] : T.bl[nn.i]; if (nn.dd > 0 || nn.d < Math.max(w + 2.5, bar - 4) || nn.d > bar - 0.3) continue; low = true; }
           if (excluded(x, z)) continue;
           const y0 = tmGround(x, z);
-          if (low) pk[3].add(x, y0 - 0.05, z, r2 * TAU, 0.9 + r3 * 0.8, 0.5 + r2 * 0.5, [0.78 + r2 * 0.18, 0.84 + r3 * 0.16, 0.8]);
-          else if (r1 < 0.8) pk[3].add(x, y0 - 0.1, z, r2 * TAU, 1.0 + r3 * 1.4, 0.8 + r2 * 1.2, [0.82 + r2 * 0.22, 0.86 + r3 * 0.2, 0.84]);
+          if (low) pk[5].add(x, y0 - 0.05, z, r2 * TAU, 1.0 + r3 * 0.9, 0.5 + r2 * 0.5, [0.78 + r2 * 0.18, 0.84 + r3 * 0.16, 0.8]);
+          else if (r1 < 0.9) pk[5].add(x, y0 - 0.1, z, r2 * TAU, 1.2 + r3 * 1.6, 0.8 + r2 * 1.2, [0.82 + r2 * 0.22, 0.86 + r3 * 0.2, 0.84]);
           else pk[0].add(x, y0 - 0.1, z, r2 * TAU, 2.2 + r3 * 1.5, 3.0 + r2 * 2.2, [0.85 + r2 * 0.25, 0.9 + r3 * 0.2, 0.86]);   // (a sapling, under 5.2 m)
         }
       }
