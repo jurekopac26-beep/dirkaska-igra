@@ -2,8 +2,9 @@
 
 Analiza fizike vožnje **primerjalne igre** (podobna rally igra s pogledom od zgoraj, izdana januarja 2026) in
 iz nje izpeljano stikalo **Nastavitve → Nov način vožnje** (privzeto izklopljeno). Odločitev: kartica
-`fizika-nova-0512`, možnost 1. Izklopljeno stikalo ne spremeni obstoječe fizike niti za bit; vključeno velja samo
-za igralčev avto v klasični fiziki (`Car.stepCS`), tekmeci in trki ostanejo nespremenjeni.
+`fizika-nova-0512`, možnost 1; jakost: kartica `fizika-1559-ok`, možnost 2 (srednja: 0,75 poti od današnjih številk
+do prvotnega predloga). Izklopljeno stikalo ne spremeni obstoječe fizike niti za bit; vključeno velja samo za
+igralčev avto v klasični fiziki (`Car.stepCS`), tekmeci in trki ostanejo nespremenjeni.
 
 ## Viri in način
 
@@ -50,10 +51,10 @@ Naša klasična fizika (`stepCS` v `js/core.js`) je kinematično drsenje: iz krm
 - **Pri nas:** kot je mehko omejen s `CSK.ceil` = 0,66 rad (38°) in trdo s `CSASSIST.hard` (0,8–1,0 rad po
   pomoči); drsenje zavira z `CSK.scrub · a_n · tan(kot)` (0,6); izstop iz drsenja je hiter (`tOutK` 0,8); pogon
   deluje vzdolž karoserije, zato ga v smeri gibanja ostane `cos(kot)`. Kot nad ~40° je mogoč samo po trku.
-- **Nov način:** `ceil` 0,95 rad (54°), trda meja ×1,35 (`NN.hardK`, največ `NN.hardMax` 1,2 rad: 62–69° po
-  pomoči), kot pri istem ovinku ×1,2 (`tv0` 0,54, `tvLo` 0,42, `tvHi` 0,72), `scrub` 0,36, `tOutK` 1,15 (drsenje
-  traja dlje), `tvLoose` 1,3 (na makadamu in snegu večji kot pri istem ovinku), pogon v smeri gibanja
-  `cos(0,6 · kot)` (`NN.drvA`: zasukan avto pospešuje skoraj kot poravnan). Bočna meja `aL` ostane, da je hitrost
+- **Nov način:** `ceil` 0,8775 rad (50°), trda meja ×1,2625 (`NN.hardK`, največ `NN.hardMax` 1,2 rad: 58–69° po
+  pomoči), kot pri istem ovinku ×1,15 (`tv0` 0,5175, `tvLo` 0,4025, `tvHi` 0,69), `scrub` 0,42, `tOutK` 1,0625
+  (drsenje traja dlje), `tvLoose` 1,175 (na makadamu in snegu večji kot pri istem ovinku), pogon v smeri gibanja
+  `cos(0,7 · kot)` (`NN.drvA`: zasukan avto pospešuje skoraj kot poravnan). Bočna meja `aL` ostane, da je hitrost
   v ovinku primerljiva s tekmeci.
 
 ### 2. Prenos teže
@@ -64,9 +65,10 @@ Naša klasična fizika (`stepCS` v `js/core.js`) je kinematično drsenje: iz krm
 - **Pri nas:** zavorni zasuk `CSP.bx` (0,09–0,16 rad po modelih) krat pritisk zavore; brez plina se avto v
   ovinku poravna (`CSP.coast` je pri vseh modelih negativen, −0,03 do −0,10 rad); sunek ob popuščanju plina
   (`CSP.liftP`) ima 6 od 11 modelov, in to šele v zelo obremenjenem ovinku (`liftA` 0,5 bočne meje).
-- **Nov način:** zavorni zasuk ×1,9 (`NN.bxK`); brez plina zadek v ovinku stopi ven pri vseh avtih (`NN.coast`
-  +0,06 rad namesto negativnega `CSP.coast`); sunek ob popuščanju plina za vse avte (`NN.liftAll` 0,10 rad, upada
-  s `liftT`) že v lažjem ovinku (`liftA` 0,35); plin poravna (`NN.thrK` ×1,5 pri modelih, ki jih plin poravnava).
+- **Nov način:** zavorni zasuk ×1,675 (`NN.bxK`); brez plina zadek v ovinku stopi ven pri vseh avtih (`NN.coast`
+  +0,026 rad namesto negativnega `CSP.coast`); sunek ob popuščanju plina za vse avte (`NN.liftAll` 0,075 rad,
+  upada s `liftT`) že v lažjem ovinku (`liftA` 0,3875); plin poravna (`NN.thrK` ×1,375 pri modelih, ki jih plin
+  poravnava).
 
 ### 3. Odziv krmila
 
@@ -74,8 +76,8 @@ Naša klasična fizika (`stepCS` v `js/core.js`) je kinematično drsenje: iz krm
   pri 110–130 km/h; menjava smeri v zaporednih ovinkih je hitra in brez nihanja.
 - **Pri nas:** `tIn` 0,15 s, hitrost kota `rateN` 1,6 rad/s (zaviranje `rateB` 2,3), zasuk karoserije do
   `rMax` 2,3 rad/s, krmilo doseže polni odklon v `stOn` 0,36 s (najvišja pomoč).
-- **Nov način:** `tIn` 0,11 s, `rateN` 2,2, `rateB` 3,0, `rMax` 2,9 rad/s, `tRev` 0,10 s, krmilo ×0,8 časa
-  (`stOnK`). Največja kotna hitrost poti (`wMax`, `rMin`) ostane.
+- **Nov način:** `tIn` 0,12 s, `rateN` 2,05, `rateB` 2,825, `rMax` 2,75 rad/s, `tRev` 0,105 s, krmilo ×0,85
+  časa (`stOnK`). Največja kotna hitrost poti (`wMax`, `rMin`) ostane.
 
 ### 4. Zaviranje
 
@@ -84,7 +86,7 @@ Naša klasična fizika (`stepCS` v `js/core.js`) je kinematično drsenje: iz krm
 - **Pri nas:** `CSK.brk · brakeG · (0,55 + 0,45 · oprijem zavor podlage) · vreme`: na ploskvi 1,68 g na asfaltu;
   makadam ima 92 % zavorne sile, kotalni upor sipke podlage pa doda ~0,2 g, zato je tam enako (1,7 g). Moker in
   zimski cestišče zmanjša `vreme` (`docs/dez-sneg.md`).
-- **Nov način:** `brk` 0,72: asfalt 1,92 g, kot izmerjeno. **Ni preneseno:** primerjalna igra na suhem makadamu
+- **Nov način:** `brk` 0,695: asfalt 1,87 g, blizu izmerjenih ~2 g. **Ni preneseno:** primerjalna igra na suhem makadamu
   zavira s ~55 % asfaltne sile, pri nas s ~100 %. To bi dosegla strmejša odvisnost od podlage (`oprijem zavor`
   na potenco ~3,5 namesto `0,55 + 0,45 · …`), a tekmeci zavirajo po klasičnih številkah in bi igralec na makadamu
   moral zavirati skoraj dvakrat prej kot oni; zato ostane kot zdaj.
@@ -105,7 +107,7 @@ Naša klasična fizika (`stepCS` v `js/core.js`) je kinematično drsenje: iz krm
   stalnim vlekom (pospešek ~3,8 m/s² proti ~6,3 na makadamu).
 - **Pri nas:** `CSSURF` (asfalt 1,0, makadam 0,8 bočno / 0,82 vlek, pesek 0,58, trava 0,66), sneg prek
   `trk.snowK` in `Car.wx`; kot drsenja na sipki podlagi raste s `tvLoose` 0,8.
-- **Nov način:** tabele podlag ostanejo (hitrost in vlek kot zdaj), razliko naredi `tvLoose` 1,3 in višja meja
+- **Nov način:** tabele podlag ostanejo (hitrost in vlek kot zdaj), razliko naredi `tvLoose` 1,175 in višja meja
   kota: makadam in sneg dobita izrazito večji in daljši kot, asfalt ostane oster.
 
 ### 7. Občutek hitrosti
@@ -124,20 +126,26 @@ Ploskev (`tests/lib/handling.js`), model rally, najvišja pomoč; krogi z avtopi
 
 | Meritev | Zdaj | Nov način |
 |---|---|---|
-| serpentina s 100 km/h, asfalt: največji kot | 34° | 47° |
+| serpentina s 100 km/h, asfalt: največji kot | 34° | 44° |
 | serpentina, asfalt: kot nad 30° traja | 0,6 s | 2,3 s |
-| serpentina, asfalt: 180° v / hitrost na izhodu | 2,72 s / 60 km/h | 2,61 s / 61 km/h |
-| serpentina s 100 km/h, makadam: največji kot | 35° | 50° |
+| serpentina, asfalt: 180° v / hitrost na izhodu | 2,72 s / 60 km/h | 2,63 s / 60 km/h |
+| serpentina s 100 km/h, makadam: največji kot | 35° | 46° |
 | serpentina, makadam: 180° v / hitrost na izhodu | 2,87 s / 43 km/h | 2,81 s / 41 km/h |
-| polni odklon pri 110 km/h, asfalt / makadam: kot (ista pot) | 20° / 18° | 24° / 24° |
-| zaviranje 120→60 km/h, asfalt | 1,68 g | 1,92 g |
-| popuščanje plina v ovinku pri 90 km/h | kot se ne poveča | zadek +6° |
-| krog Koli (sneg): čas, največji kot | 52,7 s, 33° | 52,6 s, 41° |
-| krog Harju (makadam): čas, čas s kotom nad 25° | 90,0 s, 5 s | 90,8 s, 14 s |
-| krog Spa (asfalt): čas, največji kot | 154,4 s, 29° | 154,3 s, 35° |
+| polni odklon pri 110 km/h, asfalt / makadam: kot (ista pot) | 20° / 18° | 23° / 22° |
+| zaviranje 120→60 km/h, asfalt | 1,68 g | 1,87 g |
+| popuščanje plina v ovinku pri 90 km/h | kot se ne poveča | zadek +4° |
+| krog Koli, privzeti letni čas: čas, največji kot | 52,7 s, 33° | 52,6 s, 39° |
+| krog Koli, letni čas Zima: čas, največji kot | 61,2 s, 33° | 62,1 s, 54° |
+| krog Harju (makadam): čas, čas s kotom nad 25° | 90,0 s, 5 s | 90,5 s, 11 s |
+| krog Spa (asfalt): čas, največji kot | 154,4 s, 29° | 154,5 s, 34° |
 
-Drugi modeli v asfaltni serpentini (največji kot zdaj → nov način): kaze 33° → 47°, pico 34° → 49°, formula
-19° → 27°, truck 34° → 48°; čas skozi 180° enak ali malo krajši. Avto se v nobeni meritvi ne zavrti.
+Drugi modeli v asfaltni serpentini (največji kot zdaj → nov način): kaze 33° → 44°, pico 34° → 45°, formula
+19° → 25°, truck 34° → 45°; čas skozi 180° enak ali malo krajši. Avto se v nobeni meritvi ne zavrti.
+
+Avtopilot novemu načinu ni prilagojen, zato krogi kažejo rezervo. Z letnim časom Zima (manjši oprijem,
+`race.cold.gk` 0,7) gre avto na Koliju enkrat za 1,1 s do 1,1 m čez rob cestišča, brez škode; na Harjuju je škoda
+1 % (zdaj 0). S prvotnim, močnejšim predlogom je avtopilot na zimskem Koliju trikrat zapustil cesto (škoda 18 %),
+na Harjuju je bila škoda 24 %; zato srednja jakost.
 
 ## Kako deluje stikalo
 
@@ -152,5 +160,6 @@ Drugi modeli v asfaltni serpentini (največji kot zdaj → nov način): kaze 33�
   klasičnimi časi.
 - Testi: `tests/nov-nacin.test.js` (izklopljeno: dirka z možnostjo `novNacin: false` je korak za korakom enaka
   dirki brez nje, `CSK` se ne spremeni; vključeno: samo igralčev avto, večji in daljši kot, enak čas skozi ovinek,
-  močnejše zavore, krog Koli v ±4 % klasičnega; vrstica v Nastavitvah in angleški prevod). Da je klasična fizika
-  enaka kot pred stikalom, potrjujejo nespremenjene reference `tests/golden.test.js`.
+  močnejše zavore, krog Koli v ±4 % klasičnega in z letnim časom Zima v −3 do +5 %, oba brez škode; vrstica v
+  Nastavitvah in angleški prevod). Da je klasična fizika enaka kot pred stikalom, potrjujejo nespremenjene
+  reference `tests/golden.test.js`.

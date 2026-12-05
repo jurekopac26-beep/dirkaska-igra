@@ -2415,16 +2415,16 @@ const Core = (function () {
   // reads CSK, CSP and CSASSIST themselves, as ever; walls, collisions, the track's speed profile and the AI read CSK either way.
   // A bigger and longer slide that costs less speed, more rotation from the brakes and from a lift, a quicker turn-in.
   const NNK = Object.assign({}, CSK, {
-    ceil: 0.95,                              // soft attitude ceiling 54 deg (CSK: 38)
-    tv0: 0.54, tvLo: 0.42, tvHi: 0.72,       // a bigger drift attitude for the same turn (tau_v x 1.2)
-    tvLoose: 1.3,                            // bigger again on loose ground and snow
-    scrub: 0.36,                             // a slide costs less speed
-    tIn: 0.11, tOutK: 1.15, tRev: 0.10,      // quicker in, the slide held longer, a quick flick to the other side
-    rateN: 2.2, rateB: 3.0, rMax: 2.9, rAcc: 10, rAccB: 14,   // the nose turns quicker
-    brk: 0.72,                               // stronger brakes (~1.9 g on dry asphalt)
-    liftA: 0.35,                             // a lift rotates the car from a lighter corner on
+    ceil: 0.8775,                            // soft attitude ceiling 50 deg (CSK: 38)
+    tv0: 0.5175, tvLo: 0.4025, tvHi: 0.69,   // a bigger drift attitude for the same turn (tau_v x 1.15)
+    tvLoose: 1.175,                          // bigger again on loose ground and snow
+    scrub: 0.42,                             // a slide costs less speed
+    tIn: 0.12, tOutK: 1.0625, tRev: 0.105,   // quicker in, the slide held longer, a quick flick to the other side
+    rateN: 2.05, rateB: 2.825, rMax: 2.75, rAcc: 9.5, rAccB: 13.25,   // the nose turns quicker
+    brk: 0.695,                              // stronger brakes (~1.9 g on dry asphalt)
+    liftA: 0.3875,                           // a lift rotates the car from a lighter corner on
   });
-  const NN = { bxK: 1.9, coast: 0.06, thrK: 1.5, liftAll: 0.10, hardK: 1.35, hardMax: 1.2, stOnK: 0.8, drvA: 0.6 };   // (coast: off the throttle in a corner the tail steps out, on every car; drvA: the drive along the travel fades with 0.6 of the slide's angle)
+  const NN = { bxK: 1.675, coast: 0.02575, thrK: 1.375, liftAll: 0.075, hardK: 1.2625, hardMax: 1.2, stOnK: 0.85, drvA: 0.7 };   // (coast: off the throttle in a corner the tail steps out, on every car; drvA: the drive along the travel fades with 0.7 of the slide's angle)
   const _nnCP = new WeakMap(), _nnCA = new WeakMap();
   const nnCP = (p) => { let o = _nnCP.get(p); if (!o) { o = Object.assign({}, p, { bx: p.bx * NN.bxK, coast: NN.coast, thr: p.thr * NN.thrK, liftP: Math.max(p.liftP || 0, NN.liftAll) }); _nnCP.set(p, o); } return o; };
   const nnCA = (p) => { let o = _nnCA.get(p); if (!o) { o = Object.assign({}, p, { hard: Math.min(NN.hardMax, p.hard * NN.hardK), stOn: p.stOn * NN.stOnK }); _nnCA.set(p, o); } return o; };

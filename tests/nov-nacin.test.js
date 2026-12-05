@@ -87,7 +87,7 @@ for (const [sf, name] of [[0, 'tarmac'], [5, 'makadam']]) {
   const a = hairpin(0, sf, 100), b = hairpin(1, sf, 100);
   band(`${name} hairpin: the classic car's greatest attitude`, a.maxB, 28, 40, ' deg');
   band(`${name} hairpin: the new mode's`, b.maxB, 42, 62, ' deg');
-  band(`${name} hairpin: the slide over 30 deg lasts longer`, b.over30 - a.over30, 0.2, 3, ' s');
+  band(`${name} hairpin: the slide over 30 deg lasts longer`, b.over30 - a.over30, 0.1, 3, ' s');
   band(`${name} hairpin: the 180 deg as quick as the classic car's`, b.t180 / a.t180, 0.85, 1.03);
   band(`${name} hairpin: the speed out of it`, b.vOut / a.vOut, 0.92, 1.15);
   const s0 = steady(0, sf, 110), s1 = steady(1, sf, 110);
@@ -105,21 +105,27 @@ for (const id of ['kaze', 'pico', 'formula', 'truck']) {
 }
 H.surf(0); H.wear(null);
 
-// ---- on: a lap of a track by the autopilot (a time trial: Koli, a winter rally stage)
+// ---- on: a lap of a track by the autopilot (a time trial on Koli, a rally stage: with the default season, then with the season Zima, less grip)
 {
   const orig = Math.random;
   try {
-    const lap = (nn) => {
-      const r = S.makeRace(C, 'koli', () => ({ numAI: 0, playerGrid: 1, laps: 1, playerModel: rally(), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs', novNacin: !!nn }));
+    const lap = (nn, winter) => {
+      const r = S.makeRace(C, 'koli', () => ({ numAI: 0, playerGrid: 1, laps: 1, playerModel: rally(), assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs', novNacin: !!nn, winter: !!winter }));
       const P = r.player; let k = 0, mb = 0;
       for (; k < 300 / DT && !P.finished && !r.over; k++) { S.stepRace(C, r, k); mb = Math.max(mb, Math.abs(P.beta || 0)); }
-      return { t: k * DT, fin: !!(P.finished || r.over), mb: mb * D, dmg: P.dmg || 0, nn: !!P.nn };
+      return { t: k * DT, fin: !!(P.finished || r.over), mb: mb * D, dmg: P.dmg || 0, nn: !!P.nn, gk: r.cold ? r.cold.gk : 1 };
     };
     const a = lap(0), b = lap(1);
     yes('Koli: both laps end', a.fin && b.fin && !a.nn && b.nn);
     band('Koli: the new mode\'s lap against the classic one', b.t / a.t, 0.96, 1.04);
     band('Koli: more attitude on the way', b.mb - a.mb, 3, 25, ' deg');
     band('Koli: no damage', b.dmg, 0, 0.02);
+    const wa = lap(0, 1), wb = lap(1, 1);   // the autopilot is not tuned to the new mode: on the winter road its lap is a little slower, the slide far bigger
+    yes('Koli, Zima: both laps end, on less grip', wa.fin && wb.fin && !wa.nn && wb.nn && wa.gk < 1 && wb.gk === wa.gk);
+    band('Koli, Zima: the classic lap slower than with the default season', wa.t / a.t, 1.05, 1.3);
+    band('Koli, Zima: the new mode\'s lap against the classic one', wb.t / wa.t, 0.97, 1.05);
+    band('Koli, Zima: more attitude on the way', wb.mb - wa.mb, 5, 32, ' deg');
+    band('Koli, Zima: no damage', wb.dmg, 0, 0.02);
   } finally { Math.random = orig; }
 }
 
