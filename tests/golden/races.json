@@ -749,56 +749,6 @@
   "nan": false,
   "digest": "01f78c7cd9a79f85da68e4d1"
  },
- "marrakesh/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 173.9,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "4eee922e11dfb8f5123e7fe7"
- },
- "marrakesh/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 201.65,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "b19e095c84f0cb6e036f1fca"
- },
- "marrakesh/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 154.78,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "80145bf99fd7555a905c1ff5"
- },
- "marrakesh/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 155.46,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "14327fb716f6b0bafcef6af0"
- },
- "marrakesh/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 168.78,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "e010b335417aba8a3a2029d2"
- },
  "livorno/cs": {
   "finished": 21,
   "cars": 21,
@@ -1448,56 +1398,6 @@
   "rescues": 0,
   "nan": false,
   "digest": "d16d19465a0a51f6a47e55c5"
- },
- "london/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 92.4,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "2d134217305a062cb441b6d3"
- },
- "london/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 106.73,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "7aeb3a2f236b4eefaa266b8f"
- },
- "london/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 79.31,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "d50975875f5878cf02721c8b"
- },
- "london/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 79.94,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "a5f83b720e208e0ef4f89319"
- },
- "london/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 93.27,
-  "spins": 0,
-  "walls": 2,
-  "rescues": 0,
-  "nan": false,
-  "digest": "01cc7c6727dfa83d79fc3963"
  },
  "zandvoort/cs": {
   "finished": 13,

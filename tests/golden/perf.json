@@ -503,13 +503,6 @@
   "maxKverts": 780,
   "jsMs": 0.67
  },
- "marrakesh": {
-  "calls": 183,
-  "maxCalls": 237,
-  "kverts": 667,
-  "maxKverts": 784,
-  "jsMs": 0.42
- },
  "hafit": {
   "calls": 133,
   "maxCalls": 165,
@@ -523,13 +516,6 @@
   "kverts": 416,
   "maxKverts": 456,
   "jsMs": 0.82
- },
- "london": {
-  "calls": 169,
-  "maxCalls": 205,
-  "kverts": 321,
-  "maxKverts": 359,
-  "jsMs": 0.23
  },
  "dades": {
   "calls": 140,
