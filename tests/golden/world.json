@@ -107,7 +107,7 @@
   "crowd": 400,
   "world": "f97a715d",
   "propsHash": "2afe5d7",
-  "floor": "5755fdd4/14000",
+  "floor": "fa5b864f/14000",
   "groups": {
    "-:MeshLambertMaterial": "d327ed0d",
    "-:MeshBasicMaterial": "a2c28e88",
@@ -117,19 +117,19 @@
    "ao:MeshBasicMaterial": "ea260320",
    "tyremarks:MeshBasicMaterial": "9cf8d483",
    "roadwear:MeshLambertMaterial": "46c1e186",
-   "worn:MeshLambertMaterial": "6756b117",
-   "brakeBoards:MeshLambertMaterial": "b799107d",
-   "life:MeshLambertMaterial": "612699a1",
-   "lifeShadow:MeshBasicMaterial": "c28c23fb",
-   "life:MeshBasicMaterial": "6a8c2567",
-   "sceneThings:MeshLambertMaterial": "b771080f",
-   "sceneLamps:MeshBasicMaterial": "82a540c6",
-   "people:MeshLambertMaterial": "b2e31fc8",
-   "sceneSmoke:MeshLambertMaterial": "7cd47305",
+   "worn:MeshLambertMaterial": "595b303d",
+   "brakeBoards:MeshLambertMaterial": "fe8c1a5d",
+   "life:MeshLambertMaterial": "f05de93e",
+   "lifeShadow:MeshBasicMaterial": "6e70a265",
+   "life:MeshBasicMaterial": "1d556a63",
+   "sceneThings:MeshLambertMaterial": "5d8021cc",
+   "sceneLamps:MeshBasicMaterial": "84f659c0",
+   "people:MeshLambertMaterial": "2e7b47cc",
+   "sceneSmoke:MeshLambertMaterial": "f255e450",
    "umbrellas:MeshLambertMaterial": "80253bfd",
-   "standSteps:MeshLambertMaterial": "db7db40e",
-   "zaslon-okvir:MeshLambertMaterial": "c371e41b",
-   "zaslon-slika:MeshBasicMaterial": "c09a8807"
+   "standSteps:MeshLambertMaterial": "8f6eee67",
+   "zaslon-okvir:MeshLambertMaterial": "51176d12",
+   "zaslon-slika:MeshBasicMaterial": "1c69e207"
   }
  },
  "rbring": {
@@ -569,7 +569,7 @@
   "crowd": 5,
   "world": "cde521aa",
   "propsHash": "f0b7f66c",
-  "floor": "cb4f29c2/4676",
+  "floor": "8c339ed8/4676",
   "groups": {
    "-:MeshLambertMaterial": "ed1dd178",
    "-:MeshBasicMaterial": "b3abe476",
@@ -588,9 +588,9 @@
    "life:MeshBasicMaterial": "9a6ab3f7",
    "people:MeshLambertMaterial": "24ad4d0",
    "umbrellas:MeshLambertMaterial": "80253bfd",
-   "standSteps:MeshLambertMaterial": "86bc7302",
-   "zaslon-okvir:MeshLambertMaterial": "ea0b517e",
-   "zaslon-slika:MeshBasicMaterial": "d0c16475"
+   "standSteps:MeshLambertMaterial": "3d210c35",
+   "zaslon-okvir:MeshLambertMaterial": "f08d321c",
+   "zaslon-slika:MeshBasicMaterial": "5de85dd7"
   }
  },
  "kildare": {
