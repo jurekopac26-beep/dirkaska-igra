@@ -1614,19 +1614,19 @@
   }
  },
  "tapini": {
-  "meshes": 197,
-  "verts": 162307,
-  "instances": 3555,
+  "meshes": 198,
+  "verts": 156537,
+  "instances": 3598,
   "props": 0,
-  "crowd": 3,
-  "world": "5ddc490e",
+  "crowd": 46,
+  "world": "ad23dc29",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "985d773b",
-   "-:MeshPhongMaterial": "1bc8c5f8",
+   "-:MeshLambertMaterial": "7d69ef6",
+   "-:MeshPhongMaterial": "71841734",
    "-:MeshBasicMaterial": "5e4531fb",
-   "crowd:MeshLambertMaterial": "df1ec218",
+   "crowd:MeshLambertMaterial": "b023b004",
    "flags:MeshLambertMaterial": "2c3879b7",
    "ao:MeshBasicMaterial": "4a860b07"
   }
