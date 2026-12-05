@@ -450,16 +450,16 @@
   }
  },
  "silkeborg": {
-  "meshes": 343,
-  "verts": 379657,
+  "meshes": 342,
+  "verts": 378932,
   "instances": 4721,
   "props": 39,
   "crowd": 8,
-  "world": "16ca6d73",
+  "world": "72893461",
   "propsHash": "f9f3905d",
   "floor": "371f690a/4536",
   "groups": {
-   "-:MeshLambertMaterial": "7f8a7408",
+   "-:MeshLambertMaterial": "73ed7c0b",
    "-:MeshBasicMaterial": "238cf015",
    "fences:MeshLambertMaterial": "a8231266",
    "rob:MeshLambertMaterial": "44b9010b",
