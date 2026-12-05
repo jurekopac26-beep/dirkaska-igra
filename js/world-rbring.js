@@ -425,8 +425,8 @@
     const PD = def.pit, PB = def.pitBuilding || [-230, 70];
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
     const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period;
-    // ?gumi=1|2: a trial of the tyre marks out of the corners (Odločitve, »realizem-gumi«); off on frozen tracks, on ice and on the 1930s' tracks
-    const GUMI = def.test || def.pending || def.ice || PER ? 0 : (() => { try { const g = new URLSearchParams(location.search).get('gumi'); return g === '1' ? 1 : g === '2' ? 2 : 0; } catch (_) { return 0; } })();   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
+    // the tyre marks out of the corners (Odločitve, »realizem-gumi«, option 2 since 5. 12.): on by default, ?gumi=0 off, ?gumi=1 the exits alone; off on frozen tracks, on ice and on the 1930s' tracks
+    const GUMI = def.test || def.pending || def.ice || PER ? 0 : (() => { try { const g = new URLSearchParams(location.search).get('gumi'); return g === '0' ? 0 : g === '1' ? 1 : 2; } catch (_) { return 2; } })();   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
     nrPrep();
     const P = API.NR, G = P.G;
@@ -581,7 +581,7 @@
       }
       for (const c of T.corners) if (c.sev >= 2) for (let n = c.sev >= 3 ? 5 : 3; n > 0; n--)   // tyre marks into the corner, along the racing line
         put((c.i0 - 4 - Math.floor(RD() * 34) + N) % N, 10 + Math.floor(RD() * 7), (RD() - 0.5) * 1.8, 1.25, 26 + (RD() < 0.35 ? 1 : 0), 0.45 + RD() * 0.4, 2, true);
-      if (GUMI) {   // ?gumi=1|2 (a trial, off by default): the marks out of the corners as well, from the slowest point on, lighter and wider
+      if (GUMI) {   // by default (option 2); ?gumi=0 off, ?gumi=1 the exits alone: the marks out of the corners as well, from the slowest point on, lighter and wider
         // spread (the cars slide out under power), and denser braking marks; the zones as js/world.js's tyreMarks finds them (the pace falls by
         // 8 m/s or more), their own random stream (RD's sequence above stays the same)
         const v = T.speedProfile(16.5, 13, 85), RG = rng(4321), falls = (k) => v[(k + 1) % N] < v[k % N] - 0.005;
