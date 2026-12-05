@@ -2,7 +2,8 @@
    WORLD — Medeu, Kazakhstan (docs/proge/medeu.md): the valley of the Kishi Almaty above Almaty, built by the shared world of the mountain
    passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.medeu) and its own landmarks (L.pre, L.extra): the great
    open-air ice rink at the start (OpenStreetMap's model of it, part by part: the terraces and stairs up from the square, the deck round
-   the ice, the stands, the corner buildings; the eight floodlight masts), the open pavilions on the mudflow dam and by the road below it,
+   the ice, the stands, the corner buildings; the eight floodlight masts), the mudflow dam (its crest level out to its downstream edge, a concrete parapet along it
+   round the balconies of the pavilions), the open pavilions on it and by the road below it,
    the spillways in the basin behind it, the gondola's cabins on their ropes, the concrete mushrooms of the bus stop, the two monuments and
    the memorial in the gorge. Shapes and heights from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
    ========================================================================= */
@@ -109,6 +110,11 @@
     [529.9, 692.6, 506, 719.1, 490.6, 737, 482, 744.5, 469.2, 750.6, 464.1, 753.1, 452.3, 754.9, 371.4, 755.7], [367.4, 831.3, 250.9, 835.9, 242.6, 842.3], [422.3, 828.4, 372.8, 831]];
   const BERM = [[278.3, 740.4, 367.9, 738.1, 435.3, 734.1, 442.6, 731.8, 447.6, 728.5, 449.8, 725.7, 451.2, 723.9, 458.8, 710.1, 460.1, 705.5, 459.8, 700.2, 457.9, 696.4, 457.2, 694.9, 451.9, 690.3, 443.9, 686.7, 433.3, 682.7],
     [283.2, 762.5, 368.7, 760.6, 459.8, 757.9, 469.7, 756.2, 478.3, 752.6, 484.9, 748.6, 492.5, 743.4, 536.9, 696]];
+  // the dam's crest: the downstream edge of the dam's area (waterway=dam, area=yes; the road on the crest, along the dam's line), east to west;
+  // its notches are the four pavilions on the edge (OWN) and the stair's head; x, z, ...
+  const DAM_N = [717.2, 1039.1, 632.9, 1030.5, 571.2, 1029.7, 545.5, 1030.1, 544.7, 1025.9, 519.7, 1026.3, 519.7, 1030.6, 456.7, 1032.0, 456.3, 1027.5,
+    432.4, 1027.3, 432.3, 1032.0, 380.6, 1032.4, 368.2, 1028.1, 340.3, 1028.7, 340.7, 1032.7, 277.8, 1033.5, 278.5, 1031.6, 257.7, 1031.8, 258.0, 1035.8,
+    152.3, 1036.6, 150.5, 1040.1, 140.9, 1058.4];
   // (a polyline [x, z, ...] cut into pieces of at most m metres: [x0, z0, x1, z1, length, angle] each)
   const pieces = (a, m) => { const r = []; for (let i = 0; i + 3 < a.length; i += 2) { const x0 = a[i], z0 = a[i + 1], dx = a[i + 2] - x0, dz = a[i + 3] - z0, L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / m));
     for (let k = 0; k < n; k++) r.push([x0 + dx * k / n, z0 + dz * k / n, x0 + dx * (k + 1) / n, z0 + dz * (k + 1) / n, L / n, Math.atan2(dz, dx)]); } return r; };
@@ -174,6 +180,14 @@
     for (const r of REST) exclPush(r[2], r[3], 3);
     for (const w of RWALL) for (const [x, z] of pieces(w, 4)) exclPush(x, z, 2);
     for (const b of BERM) for (const [x, z] of pieces(b, 4)) exclPush(x, z, 3.2);
+    // the dam's crest level from the road out to its downstream edge (the model has it so, within ~2 m: its 32 m cells round the edge off),
+    // the slope falling away beyond it; no trees or rocks on the crest or on the face's top just below it
+    for (const [x0, z0, x1, z1] of pieces(DAM_N, 12)) {
+      const x = (x0 + x1) / 2, z = (z0 + z1) / 2, n = vrNear(x, z); if (n.i < 0 || n.d > 30) continue;
+      const i = n.i, h = n.hn - 0.25, tx = T.px[i] - x, tz = T.pz[i] - z, l = Math.hypot(tx, tz) || 1, k = Math.min(6, l / 2);
+      P.pads.push({ x: x + tx / l * k, z: z + tz / l * k, r: k + 1, b: 5, h }); exclPush(x, z, 4);
+    }
+    for (const [x0, z0, x1, z1, L] of pieces(DAM_N, 6)) exclPush((x0 + x1) / 2 - (z1 - z0) / L * 4, (z0 + z1) / 2 + (x1 - x0) / L * 4, 6);   // (nor on the edge of the face below it)
   };
 
   /* ---- the landmarks, after the rest of the pass is built ---- */
@@ -397,6 +411,19 @@
         const lo = G(x + nx * 1.5, z + nz * 1.5), hi = G(x - nx * 1.5, z - nz * 1.5), y0 = Math.min(lo, hi) - 0.3, y1 = Math.max(hi + 0.4, lo + 1.4);
         box(scen.get(x, z), x, y0, z, L + 0.06, y1 - y0, 0.5, a, vary(con, RL, 0.03), [0.64, 0.63, 0.6], true); st.walls++;
       }
+      // the dam's crest: a parapet of concrete along its downstream edge (0.5 m thick, 1.0 m over the crest: the map gives no heights, a guess,
+      // docs/proge/medeu.md), round the notches of the balconies; none in the pavilions, at the stair's head or where the road crosses the edge
+      st.parapet = 0;
+      const inOwn = (x, z) => own.some(b => { if (b.what !== 'roof') return false; const c = Math.cos(b.ang), s = Math.sin(b.ang), u = (x - b.x) * c + (z - b.z) * s, v = -(x - b.x) * s + (z - b.z) * c;
+        return Math.abs(u) < b.L / 2 + 0.6 && Math.abs(v) < b.W / 2 + 0.6; });
+      const atStair = (x, z) => STAIR.some(f => pieces(f.slice(1), 4).some(([ax, az, bx, bz]) => Math.hypot(x - (ax + bx) / 2, z - (az + bz) / 2) < STAIR_W / 2 + 2.4));
+      for (const [x0, z0, x1, z1, L, a] of pieces(DAM_N, 4)) {
+        const x = (x0 + x1) / 2, z = (z0 + z1) / 2, nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
+        if (onRoad(x0, z0, 2.5) || onRoad(x1, z1, 2.5) || inOwn(x, z) || atStair(x, z)) continue;
+        const lo = G(x + nx * 1.2, z + nz * 1.2), hi = G(x - nx * 1.2, z - nz * 1.2), y0 = Math.min(lo, hi, G(x, z)) - 0.3, y1 = Math.max(hi, G(x, z)) + 1.0;   // (the normal to the left of east to west: downstream)
+        box(scen.get(x, z), x, y0, z, L + 0.06, y1 - y0, 0.5, a, vary(con, RL, 0.02), [0.7, 0.69, 0.66], true); st.parapet++;
+      }
+      out.marks.dam = st.parapet;
       // the two asphalt footways along the terraces (4 m, as the map has them): a ribbon on the ground
       st.berms = 0;
       const asph = [0.33, 0.33, 0.34];

@@ -45,6 +45,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Medeu · 1.682 m", "d": 221.0, "say": ["Past the great open-air ice rink of Medeu, its stands right by the road!", "The rink of Medeu on the left, and the climb begins!"]},
       {"n": "Serpentina 1 · 1.736 m", "d": 836.0, "say": ["Hairpin one, and up through the spruce forest!", "Into the first hairpin, the dam is high above you!"]},
       {"n": "Razgledišče · 1.871 m", "d": 2176.0, "say": ["Past the viewpoint, the whole valley falling away to the city!", "The viewing shelters on the left, nearly up to the dam!"]},
+      {"n": "Čelo jezu · 1.889 m", "d": 2330.0, "say": ["Across the face of the dam, its crest just above on the right!", "Up the dam's face, the parapet on the skyline above you!"]},
       {"n": "Serpentina 2 · 1.898 m", "d": 2453.0, "say": ["Hairpin two, and up onto the dam!", "The last hairpin, onto the crest of the dam!"]},
       {"n": "Jez Medeu", "d": 2650.0, "say": ["Along the crest of the Medeu dam, the valley a long way down on the right!", "On top of the dam! The gondola passes right overhead!"]},
       {"n": "Za jezom · 1.896 m", "d": 3300.0, "say": ["Over the dam and down into the basin behind it!", "Down behind the dam, the gorge ahead!"]},
