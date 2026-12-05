@@ -182,11 +182,11 @@
   "jsMs": 0.66
  },
  "furka": {
-  "calls": 174,
-  "maxCalls": 211,
-  "kverts": 384,
-  "maxKverts": 532,
-  "jsMs": 0.7
+  "calls": 167,
+  "maxCalls": 198,
+  "kverts": 324,
+  "maxKverts": 468,
+  "jsMs": 1.05
  },
  "santoantao": {
   "calls": 179,
