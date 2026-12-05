@@ -134,6 +134,7 @@
     LBC = { def, at }; return at;
   }
   let LBS = null, lbPad0 = null;
+  API.sync.push(() => { LBS = null; lbPad0 = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
   function lbStrPrep() {   // once per track definition (the terrain grid is kept between builds: the same swales every time)
     const T = API.T, def = T.def; if (LBS && LBS.def === def) return LBS;
     const sk = def.sk || {}, L = T.len, sAt = (d) => (((T.startS + d) % L) + L) % L;
@@ -364,7 +365,7 @@
   // red earth and on the mown strip by the barriers; none on the roads, round the buildings, on the paved car park (LB_PARK), in the streams'
   // swales, on the beaches, by the pits. One clump geometry, an InstancedMesh per 32 m chunk under a THREE.LOD (gone past
   // LBV_FAR, each clump shrinking into the ground before that), casting no shadows
-  const LBV_FAR = 125, LBV_C = 32, LBV_G = 8;
+  const LBV_FAR = 125, LBV_C = 32, LBV_K = 64, LBV_G = 8;   // (LBV_K: the draw chunks, two cells a side: fewer draws on the phone, the same clumps)
   const LB_PARK = [396.1, -152.8, 448.1, -166.1, 445.5, -180.1, 447.3, -201.5, 438.9, -195.4, 392.5, -181.6, 391.1, -177.7, 387.3, -176.6];   // (the paved car park's outline, OSM way 1194049492, x and z by pairs: no grass through its slab)
   function lbClumpGeo() {   // a star of 10 broad blades from a small ring (7 leaning far out, 3 steeper inside them): 10 triangles; the normals nearly upright (lit as the ground under them), dark at the foot (as its own shadow), pale at the tips
     const P = [], N = [], C = [], R = rng(7351);
@@ -373,7 +374,7 @@
       P.push(c * r0 - s * hw, 0, s * r0 + c * hw, c * r0 + s * hw, 0, s * r0 - c * hw, c * rt, ht, s * rt);
       for (let v = 0; v < 3; v++) { const sh = v < 2 ? 0.42 : 1.15; N.push(c * 0.45 / n, 1 / n, s * 0.45 / n); C.push(sh, sh, sh); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), LBV_C * 0.75 + 8);   // (a whole chunk's: the instances lie round the chunk's centre)
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), LBV_K * 0.75 + 8);   // (a whole chunk's: the instances lie round the chunk's centre)
     return g;
   }
   function lbVegMat() {
@@ -422,19 +423,19 @@
         // (olive clumps and pale dry ones side by side, more of the pale where the land is paler; lusher by the watered lawns; the scrub's tall clumps dark)
         const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75)), wet = sstep(14, 6, dd), big = lc === 2 && u2 < 0.14, pal = !big && u2 > lerp(0.62, 0.45, q) + 0.2 * wet;
         const s = big ? 1.6 + u3 * 0.6 : 0.85 + u3 * 0.65, j = 0.88 + u4 * 0.24;
-        const key = Math.floor((x - x0) / LBV_C) * 4096 + Math.floor((z - z0) / LBV_C); let L = chunks.get(key); if (!L) chunks.set(key, L = []);
+        const key = Math.floor((x - x0) / LBV_K) * 4096 + Math.floor((z - z0) / LBV_K); let L = chunks.get(key); if (!L) chunks.set(key, L = []);
         L.push(x, nrGround(x, z), z, u5 * TAU, s, s * (0.7 + u4 * 0.5), (big ? 0.3 : pal ? lerp(0.86, 0.94, q) : lerp(0.4, 0.34, wet)) * j, (big ? 0.4 : pal ? lerp(0.76, 0.82, q) : lerp(0.47, 0.52, wet)) * j, (big ? 0.16 : pal ? lerp(0.46, 0.54, q) : lerp(0.19, 0.17, wet)) * j);
       }
     }
     const geo = lbClumpGeo(), mat = lbVegMat(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
     for (const [key, L] of chunks) {
-      const n = L.length / 9, cx = x0 + (Math.floor(key / 4096) + 0.5) * LBV_C, cz = z0 + (key % 4096 + 0.5) * LBV_C; let cy = 0; for (let q = 1; q < L.length; q += 9) cy += L[q]; cy /= n;
+      const n = L.length / 9, cx = x0 + (Math.floor(key / 4096) + 0.5) * LBV_K, cz = z0 + (key % 4096 + 0.5) * LBV_K; let cy = 0; for (let q = 1; q < L.length; q += 9) cy += L[q]; cy /= n;
       const mesh = new THREE.InstancedMesh(geo, mat, n);
       for (let k = 0, q = 0; k < n; k++, q += 9) { M.compose(V.set(L[q] - cx, L[q + 1] - cy - 0.03, L[q + 2] - cz), Q.setFromAxisAngle(UP, L[q + 3]), S.set(L[q + 4], L[q + 5], L[q + 4]));
         mesh.setMatrixAt(k, M); mesh.setColorAt(k, C.setRGB(L[q + 6], L[q + 7], L[q + 8])); }
       mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.instanceColor.ground = true;   // (the seasons paint the clumps as grass)
       mesh.name = 'lombok tussocks'; mesh.castShadow = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.frustumCulled = true;   // (an InstancedMesh is not culled unless asked: the geometry's sphere is the chunk's)
-      const lod = new THREE.LOD(); lod.name = 'lombok tussocks'; lod.addLevel(mesh, 0); lod.addLevel(new THREE.Object3D(), LBV_FAR + LBV_C * 0.75);
+      const lod = new THREE.LOD(); lod.name = 'lombok tussocks'; lod.addLevel(mesh, 0); lod.addLevel(new THREE.Object3D(), LBV_FAR + LBV_K * 0.75);
       root.add(lod); lod.position.set(cx, cy, cz); lod.matrixAutoUpdate = false; lod.updateMatrix(); lod.updateMatrixWorld(true);
       st.tufts += n; st.tuftChunks++;
     }
