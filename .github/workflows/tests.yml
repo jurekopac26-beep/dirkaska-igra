@@ -114,6 +114,21 @@ jobs:
             echo "Koda $odtis: tečejo $posli." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
+  # pravni pregled dodanih vrstic (CLAUDE.md, »Pravna varnost«; predlog 5. 12.): prepovedani viri zemljevidov, znamke avtov in podjetja;
+  # lahek (brez npm ci in brskalnika), samo na pull requestu: združitveni commit proti prvemu staršu (main). Seznam: tools/pravni-seznam.json
+  pravno:
+    name: Pravno
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.action != 'closed' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - run: node tools/pravni-pregled.mjs --base HEAD^1
+
   node:
     name: Fizika, AI in dirke
     needs: koda
