@@ -39,7 +39,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
       over: { doorL: { lx: 0.52, y: 1.2 }, doorR: { lx: 0.52, y: 1.2 }, mirrorL: { lx: 0.69, y: 1.62 }, mirrorR: { lx: 0.69, y: 1.62 } } },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1700, inner: 1400 }, budgetHi: { inner: 1750 },   // (a long box with a row of windows; its cabin: four rows of benches)
+      budget: { outer: 1400, inner: 1400 }, budgetHi: { inner: 1750 },   // (a long box with a row of windows; its cabin: four rows of benches)
       body: { len: 5.38, wid: 1.88, door: [1.9, 0.92], bumpY: [0.72, 0.62],
         //       x       w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.84, 0.9, 0.42, 1.2, 0.85, 2.18, 0.03, 'b', 0.1],          // the rear door's face (the cap)
@@ -81,21 +81,32 @@ var PROMET_DEFS = PROMET_DEFS || [];
         }, { caps: { front: { col: P, low: 'bumperF', high: 'bumperF' }, rear: { col: P, cut: 0.62, low: 'bumperR', high: 'tailgate' } },
           glassBendTop: { gf: [20, 38] }, tubCol: [0.05, 0.05, 0.055] });
         const LD = L.decal;
+        // (flat polygons on the window band and the side, clipped at the sections and the doors' cuts: LD.band / LD.side cost ~60
+        //  triangles a line, these a few a span; the band and the side are flat between two sections, so these lie on them exactly)
+        const CUT = [-2.79, -0.1, 0.92, 1.2, 1.42, 1.92, 2.42], hostAt = (xm, s) => xm > 0.92 && xm < 1.92 ? { host: 'door' + s } : s === 'L' && xm > -0.1 && xm < 0.92 ? { host: 'quarterL' } : { part: 'body' };
+        const clipX = (poly, a, b) => { let q = poly; for (const [lim, k] of [[a, 1], [b, -1]]) { const r = [];
+          q.forEach((p, i) => { const n = q[(i + 1) % q.length], ip = k * (p[0] - lim) >= 0, inn = k * (n[0] - lim) >= 0;
+            if (ip) r.push(p); if (ip !== inn) { const t = (lim - p[0]) / (n[0] - p[0]); r.push([lim, p[1] + t * (n[1] - p[1])]); } }); q = r; } return q; };
+        const lay = (poly, map, col, sides, lift, o, out) => { const xs = [-9, ...CUT, 9];
+          for (const sd of sides || [-1, 1]) for (let i = 0; i + 1 < xs.length; i++) { const q = clipX(poly, xs[i], xs[i + 1]); if (q.length < 3) continue;
+            const xm = q.reduce((a, p) => a + p[0], 0) / q.length; face(q.map(p => map(p, sd)), col, [0, out, sd], o || hostAt(xm, sd < 0 ? 'L' : 'R')); } };
+        const bandF = (poly, col, sides, lift, o) => lay(poly, ([x, u], sd) => [x, L.prop(x, 'ybelt') + u * (L.prop(x, 'yt') - L.prop(x, 'ybelt')), sd * (L.prop(x, 'w') + u * (L.prop(x, 'wt') - L.prop(x, 'w')) + lift)], col, sides, lift, o, 0.3);
+        const sideF = (poly, col, sides, lift, o) => lay(poly, ([x, y], sd) => [x, y, sd * (L.prop(x, 'w') + lift)], col, sides, lift, o, 0);
         // ---- the glasshouse: one black frame along the side from the tail to the B-pillar, the panes in it (the sliding door's on the
         //      left goes with it); the front doors' windows under the A-pillar; the A-pillar in paint ----
         const PANES = [[-2.6, -1.8], [-1.7, -0.95], [-0.85, -0.16], [0.0, 0.84]];
-        LD.band([[-2.66, 0.03], [0.9, 0.03], [0.9, 0.62], [-2.66, 0.62]], B, null, 0.008);
+        bandF([[-2.66, 0.03], [0.9, 0.03], [0.9, 0.62], [-2.66, 0.62]], B, null, 0.008);
         for (const [x0, x1] of PANES) for (const sd of [-1, 1]) {
           const o = x0 >= 0 && sd < 0 ? { host: 'quarterL' } : { part: 'body' };
-          LD.band([[x0, 0.06], [x1, 0.06], [x1, 0.59], [x0, 0.59]], G, [sd], 0.011, o);
+          bandF([[x0, 0.06], [x1, 0.06], [x1, 0.59], [x0, 0.59]], G, [sd], 0.011, o);
         }
         for (const sd of [-1, 1]) { const o = { host: sd < 0 ? 'doorL' : 'doorR' };
-          LD.band([[0.98, 0.04], [1.2, 0.04], [1.2, 0.6], [0.98, 0.6]], B, [sd], 0.008, o);
-          LD.band([[1.2, 0.04], [1.42, 0.04], [1.42, 0.88], [1.2, 0.6]], B, [sd], 0.008, o);
-          LD.band([[1.42, 0.04], [1.84, 0.14], [1.47, 0.9], [1.42, 0.9]], B, [sd], 0.008, o);
-          LD.band([[1.01, 0.07], [1.2, 0.07], [1.2, 0.57], [1.01, 0.57]], G, [sd], 0.011, o);
-          LD.band([[1.2, 0.07], [1.42, 0.07], [1.42, 0.85], [1.2, 0.57]], G, [sd], 0.011, o);
-          LD.band([[1.42, 0.07], [1.79, 0.16], [1.46, 0.86], [1.42, 0.86]], G, [sd], 0.011, o); }
+          bandF([[0.98, 0.04], [1.2, 0.04], [1.2, 0.6], [0.98, 0.6]], B, [sd], 0.008, o);
+          bandF([[1.2, 0.04], [1.42, 0.04], [1.42, 0.88], [1.2, 0.6]], B, [sd], 0.008, o);
+          bandF([[1.42, 0.04], [1.84, 0.14], [1.47, 0.9], [1.42, 0.9]], B, [sd], 0.008, o);
+          bandF([[1.01, 0.07], [1.2, 0.07], [1.2, 0.57], [1.01, 0.57]], G, [sd], 0.011, o);
+          bandF([[1.2, 0.07], [1.42, 0.07], [1.42, 0.85], [1.2, 0.57]], G, [sd], 0.011, o);
+          bandF([[1.42, 0.07], [1.79, 0.16], [1.46, 0.86], [1.42, 0.86]], G, [sd], 0.011, o); }
         // ---- the rear door's window, its frame (the tailgate's) ----
         K.part('tailgate', () => { K.rect(-2.843, 1.66, 0, 1.36, 0.66, B, { dir: '-x' }); K.rect(-2.845, 1.66, 0, 1.28, 0.58, G, { dir: '-x' }); });
         // ---- the roof's edges rounded: a bead in paint along each crease of the roof, down its brow to the windscreen's top; the cowl's
@@ -109,15 +120,15 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the side: the blue stripe under the windows (the garage's stripes in its place: K.deli; none on the cream one), the shut
         //      lines, the handles, the sliding door's rail, the fuel cap, the repeaters ----
         K.deli('crte', () => { if (P[0] - P[2] > 0.03) return;
-          LD.side([[-2.82, 1.06], [2.36, 1.06], [2.36, 1.14], [-2.82, 1.14]], BLUE, null, 0.005); });
+          sideF([[-2.82, 1.06], [2.36, 1.06], [2.36, 1.14], [-2.82, 1.14]], BLUE, null, 0.005); });
         for (const id of ['nalepke', 'soncni_pas', 'celjusti']) K.deli(id, () => {});
-        LD.side([[-2.82, 0.9], [2.4, 0.9], [2.4, 0.91], [-2.82, 0.91]], K.shade(P, 0.84), null, 0.005);
+        sideF([[-2.82, 0.9], [2.4, 0.9], [2.4, 0.91], [-2.82, 0.91]], K.shade(P, 0.84), null, 0.005);
         for (const sd of [-1, 1]) { const xs = sd < 0 ? [0.92, -0.1] : [0.92];
-          for (const x of xs) { LD.side([[x - 0.006, 0.5], [x + 0.006, 0.5], [x + 0.006, 1.27], [x - 0.006, 1.27]], D, [sd], 0.005);
-            LD.band([[x - 0.006, 0], [x + 0.006, 0], [x + 0.006, 0.66], [x - 0.006, 0.66]], D, [sd], 0.009); }
-          LD.side([[1.86, 0.5], [1.872, 0.5], [1.94, 1.25], [1.928, 1.25]], D, [sd], 0.005); }
-        LD.band([[-0.1, 0.66], [0.92, 0.66], [0.92, 0.672], [-0.1, 0.672]], D, [-1], 0.009);
-        LD.side([[-2.3, 1.22], [-0.1, 1.22], [-0.1, 1.24], [-2.3, 1.24]], D, [-1], 0.005);   // (the sliding door's rail)
+          for (const x of xs) { sideF([[x - 0.006, 0.5], [x + 0.006, 0.5], [x + 0.006, 1.27], [x - 0.006, 1.27]], D, [sd], 0.005);
+            bandF([[x - 0.006, 0], [x + 0.006, 0], [x + 0.006, 0.66], [x - 0.006, 0.66]], D, [sd], 0.009); }
+          sideF([[1.86, 0.5], [1.872, 0.5], [1.94, 1.25], [1.928, 1.25]], D, [sd], 0.005); }
+        bandF([[-0.1, 0.66], [0.92, 0.66], [0.92, 0.672], [-0.1, 0.672]], D, [-1], 0.009);
+        sideF([[-2.3, 1.22], [-0.1, 1.22], [-0.1, 1.24], [-2.3, 1.24]], D, [-1], 0.005);   // (the sliding door's rail)
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) { const hs = sd < 0 ? 'doorL' : 'doorR';
           K.rect(1.02, 1.18, sd * (L.prop(1.02, 'w') + 0.003), 0.16, 0.03, B, { dir: fz(sd), host: hs }); }
           K.rect(0.8, 1.14, -(L.prop(0.8, 'w') + 0.003), 0.2, 0.035, B, { dir: '-z', host: 'quarterL' });

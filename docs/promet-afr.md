@@ -57,9 +57,9 @@ Trikotniki (O-3-14, 3. 12.): največ 1400 na vozilo v Normalnem (zunaj/znotraj).
 | GNU | 1386/1042 | 1538/1398 | narejeno |
 | KUDU | 1368/1042 | 1514/1398 | narejeno |
 | IMPALA | 1398/1382 (prej 1782/1496) | 1550/1622 | spuščena; Visoki znotraj ima voznika z rokami (~240) |
-| SURIKATA | 1726/1488 | – | čez mejo, še spustiti |
-| NOSOROG | 1702/1214 | – | čez mejo, še spustiti |
-| ŽIRAFA | 1502/1306 | – | čez mejo, še spustiti |
+| SURIKATA | 1394/1394 (prej 1726/1488) | 1534/1750 | spuščena: pasovi oken in boka ravni, manj segmentov |
+| NOSOROG | 1392/1214 (prej 1702/1214) | 1638/1570 | spuščen: pasovi oken in boka ravni, manj segmentov; drobni deli samo v Visokih |
+| ŽIRAFA | 1278/1306 (prej 1502/1306) | 1354/1662 | spuščena: okna, črte in stik vrat ravni (po odsekih) |
 | OKAPI | 1398/1370 | 1546/1610 | narejeno (iz IMPALE: višji pas in streha, kolesa 0,345 m, črne obloge; notranjost dvignjena 0,08 m) |
 | NJALA | 1246/1356 | – | narejena (limuzina iz IMPALE: zadnje steklo, prtljažnik, brez strešnih letev, brisalca in spojlerja) |
 | ZEBRA | 1344/1074 | – | narejena (dostavni kombi iz ŽIRAFE: 4,7 m, medosje 2,55 m, streha 1,98 m, brez stranskih oken zadaj, pregrada in tovor) |
