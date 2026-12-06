@@ -29,7 +29,7 @@ Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datiran
 - **Odločitve enkrat na dan**: ena predstavitev s slikami in kliki (`docs/vprasanja.md`, stran Odločitve). **Najprej odločitev, nato koda.**
 - **Predaja** pri ~80 tisoč konteksta v 5 vrsticah (veja, PR, narejeno, naslednje, odprte odločitve; `docs/predaja.md`); velikih sej ne budi po več kot 1 h: nova s predajo.
 - **Model ob zagonu seje** (modela in napora med sejo ne menjamo): rutina Haiku/Sonnet; težko delo Fable 5.2 ali Opus: Opus zasnova, koda, proge, meni; Fable 5.2 grafika, fizika, **Trki samo Fable 5.2**; spori, dokumenti, vrsta, Združevanje Sonnet medium. Max samo trki, grafika, težke napake, zasnova. Fable varčno (O-1-11). **Več agentov samo za trke** (do 5, preverjanje enkrat pred `main`).
-- **Poraba 100 % 25 h pred iztekom** (cilj = 100 × ure od reseta / 143): **pod ciljem do 30 sej s kodo hkrati, nad ciljem nobene nove** (O-6-1; nadomešča vse prejšnje: »5 točk«, »2 seji«, »4 teme«).
+- **Poraba 100 % 24 h pred iztekom, vsi računi** (cilj = 100 × ure od reseta / 144; O-6-3): **pod ciljem do 30 sej s kodo hkrati, nad ciljem nobene nove** (O-6-1; nadomešča vse prejšnje: »5 točk«, »2 seji«, »4 teme«).
 - **Varčevanje** (`docs/varcevanje.md`): seja brez commita 2 h ali ponavljajoča: ustavi, sveža s predajo; tabla `since=`; brez preverjanja v zanki. Čakanje: `cakanje`, brez `sleep`.
 
 ## Tabla (issue #382) in račun
