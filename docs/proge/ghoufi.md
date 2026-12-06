@@ -10,3 +10,5 @@ Ghoufi (Alžirija). Proga 17 sklopa kratkih prog (`docs/gorske-proge.md`): kratk
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici).
 - **Podatki**: sredinska črta, reka in sadovnjak oaze iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`).
 - **Približki**: drevesa, palme, skale in gledalci so razporejeni po rabi tal in naklonu, ne po resničnih legah; hiše vasi so izmišljene in poenostavljene (lega na pobočju pod cesto, ne resnični tlorisi), table generične, brez imen podjetij. Reka teče po najnižji črti terena blizu črte OSM (GLO-30 zgladi kanjon, zato je črta OSM v igri na pobočju), struga in voda ležita na terenu (teren ni izkopan); ESA WorldCover na dnu nima vode (njive, trava, malo golih tal), zato je voda ozek potok (8 m) v strugi 20 m, ne širina OSM 60 m (širini sta približka; 60 m vode je možnost b v PR #1005).
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js ghoufi`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,8 m od roba): izletna cona je.
