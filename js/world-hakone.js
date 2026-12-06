@@ -12,7 +12,7 @@
     rng, rpHash, sstep, starCone, vary, vrDist, vrGH, vrGritTex, vrGround, vrLCf, vrNear, vrPrep, vrSlope, vrWater
   } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); HKR = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   /* ================= HAKONE (theme 'hakone') =================
      One lap of the public roads round Hakone (Japan, docs/proga-hakone.md): national road 1 up from Yumoto past Miyanoshita and Kowakidani to
