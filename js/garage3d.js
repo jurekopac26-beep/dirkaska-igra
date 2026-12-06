@@ -396,6 +396,8 @@ const Garage3D = (function () {
   // the workshop: 18 m x 14 m, 4.8 m high. The back wall (z = -5) faces the camera; a roll-up door in each side wall (x = +-9, 5 m wide):
   // the cars drive in through the left one and out through the right one. In the middle of the floor the turntable, the lift behind it.
   const ROOM = { x0: -9, x1: 9, z0: -5, z1: 9, h: 4.8, door: 2.5, doorH: 3.9, R: 3.0 };
+  // the scene round the car (prizorišče, P89: the soft one chosen): more light on the car (the hemisphere, key, fill and rim lights x 1.2-1.5,
+  // one more from the camera's side), the plate's steel a little less rough
   let signGlow = null, ringMat = null, ringGlow = null, motes = null, monitor = null;
 
   /* ---------------- the room's light: one chunk in the shaders of the room's own materials (walls, ceiling, floor, every piece's), no
@@ -2665,7 +2667,7 @@ const Garage3D = (function () {
     const R = ROOM.R;
     tt = new THREE.Group(); scene.add(tt);
     ttTop = new THREE.Group(); tt.add(ttTop);
-    const discTop = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMaterial(TX.disc, 0.8, { rough: 1.6, metal: 0.75, wet: true }));   // (brushed steel: the car soft in it, not a chrome mirror)
+    const discTop = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMaterial(TX.disc, 0.8, { rough: 1.6 * 1.2, metal: 0.75, wet: true }));   // (brushed steel: the car soft in it, not a chrome mirror)
     discTop.rotation.x = -Math.PI / 2; discTop.position.y = 0.002; discTop.receiveShadow = true; ttTop.add(discTop);
     buildLift();
   }
@@ -4445,13 +4447,15 @@ const Garage3D = (function () {
   // washers and the sun through the windows are the room light's
   let shadowDirty = 2;   // (frames still to draw the shadow map in)
   function buildLights() {
-    scene.add(new THREE.HemisphereLight(0xf3f2ef, 0x3a3631, 0.5));
-    keyLight = new THREE.DirectionalLight(0xfff3e2, 0.85); keyLight.target.position.set(0, 0, 2); keyLight.position.copy(KEY_DIR).multiplyScalar(12).add(keyLight.target.position); keyLight.castShadow = true;
+    const P = { hemi: 1.2, key: 1.2, fill: 1.5, rim: 1.5, front: 0.18 };   // (the scene, P89: more light on the car)
+    scene.add(new THREE.HemisphereLight(0xf3f2ef, 0x3a3631, 0.5 * P.hemi));
+    keyLight = new THREE.DirectionalLight(0xfff8ee, 0.85 * P.key); keyLight.target.position.set(0, 0, 2); keyLight.position.copy(KEY_DIR).multiplyScalar(12).add(keyLight.target.position); keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024); const sc = keyLight.shadow.camera; sc.left = -9.8; sc.right = 9.8; sc.top = 8.6; sc.bottom = -8.6; sc.near = 2; sc.far = 30;
     sc.up.set(0, 0, -1);   // (the map's box square with the room: x across, z up the map)
     keyLight.shadow.bias = -0.0006; keyLight.shadow.normalBias = 0.03; keyLight.shadow.radius = 4; scene.add(keyLight, keyLight.target);
-    const fill = new THREE.DirectionalLight(0xe4e4e2, 0.24); fill.position.set(-6, 3, 4); scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xecebe8, 0.42); rim.position.set(-2, 4, -8); scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xe4e4e2, 0.24 * P.fill); fill.position.set(-6, 3, 4); scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xecebe8, 0.42 * P.rim); rim.position.set(-2, 4, -8); scene.add(rim);
+    { const front = new THREE.DirectionalLight(0xf2f4f6, P.front); front.position.set(5, 2.2, 7); scene.add(front); }   // (the scene: the car's near side out of the shade)
   }
 
   /* ---------------- the camera: round the car (the user drags it left and right only), moved by the animations ---------------- */
