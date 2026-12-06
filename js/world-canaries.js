@@ -1,6 +1,6 @@
 /* =========================================================================
    WORLD — Canaries, Saint Lucia (docs/proge/canaries.md, docs/proge/canaries-raziskava.md): the west coast road north from the village of
-   Canaries past Anse La Verdue over the forested ridge, built by the shared world of the mountain passes (js/world-prelaz.js, buildPrelaz)
+   Canaries over the forested ridge and through the hamlet of Anse La Verdue, built by the shared world of the mountain passes (js/world-prelaz.js, buildPrelaz)
    with a look of its own (PL_LOOK.canaries) and its own trees and houses: the lowland rainforest of the Caribbean's volcanic islands in
    place of the shared builder's broadleaf (tall trees with pale trunks under layered umbrella crowns, a few emergents over the canopy),
    the coconut palms along the shore and on the low slopes above the bay, the banana plots by the houses; the houses of the village
