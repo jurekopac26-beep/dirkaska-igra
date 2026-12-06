@@ -382,44 +382,57 @@
     for (const box of app.querySelectorAll('.dio.topmap[data-map]')) {   // (the track screen's maps: the intro's is fitted by fitIntroMap)
       const T = RT[box.dataset.map].top, svg = $('svg', box), W = box.clientWidth, H = box.clientHeight;
       if (!W || !H) continue;
-      const tall = isLand() && !!box.closest('#track-stage.tall'), turn = +box.dataset.turn || 0, a = turn && (W / H < 1.3 || tall) ? turn : 0, rg = $('g.rot', svg), bg = $('.mapbg', box);
+      const tall = isLand() && !!box.closest('#track-stage.tall'), turn = +box.dataset.turn || 0, rg = $('g.rot', svg), bg = $('.mapbg', box), K = keepOut(box), E = (D.wideMaps || {})[box.dataset.map] || 0;
+      const padL = 10, padR = Math.max(10, K.right + 6), padTop = Math.max(10, K.top) + (isLand() ? NAME_ROOM_LAND : NAME_ROOM), padBot = Math.max(10, K.bottom + 6), availW = Math.max(60, W - padL - padR), availH = Math.max(60, H - padTop - padBot);
+      // (the land turned with the map: a quarter turn swaps its sides)
+      const land = b => { const q = Math.abs(b) === 90; return [(q ? T.H : T.W) + 2 * E, (q ? T.W : T.H) + 2 * E]; };
+      const turn0 = turn && (W / H < 1.3 || tall) ? turn : 0;
+      // (on its side the land painted round the map fills the whole card, edge to edge, no blurred backdrop at its sides: the user, 6. 12. 2026;
+      // a turned route that the land's size then makes too big to keep clear of the card's rows lies along the card instead, where it fits better)
+      const O = tall ? obstacles(box) : [];
+      const place = (a) => {
+        // the route is centred in what the screen's own things leave of the picture (keepOut: the head over it, the weather down its right
+        // side, the counter and the cameras at its foot), with room at the top for the finish's name over its flag (NAME_ROOM); where the
+        // track has the real land painted round its map (D.wideMaps: E, the land's margin) it reaches every edge of the picture: the map at
+        // least as big as that takes, the view kept inside the land (the route a little off the middle, or a little bigger, where it must be);
+        // otherwise the blurred backdrop fills whatever falls outside the map tile, so nothing is cropped or left empty
+        const [x0, y0, x1, y1] = routeBox(T, a), rw = Math.max(1, x1 - x0), rh = Math.max(1, y1 - y0), [LW, LH] = land(a);
+        const sMin = E ? Math.max(W / LW, H / LH) : 0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        // the view at a scale with the route's middle my px down the frame, kept in the land
+        const view = (s, my, ox = 0) => {
+          const vw = W / s, vh = H / s; let vx = cx - (padL + availW / 2 + ox) / s, vy = cy - my / s;
+          // (a view wider or taller than the land, only a turned map on its side smaller than sMin: the land in it along that side, the blurred backdrop beyond)
+          if (E) { const lx = T.W / 2 - LW / 2, ly = T.H / 2 - LH / 2; vx = vw > LW ? Math.min(Math.max(vx, lx + LW - vw), lx) : Math.min(Math.max(vx, lx), lx + LW - vw); vy = vh > LH ? Math.min(Math.max(vy, ly + LH - vh), ly) : Math.min(Math.max(vy, ly), ly + LH - vh); }
+          return { vx, vy, vw, vh, s };
+        };
+        let V = view(Math.max(Math.min(availW / rw, availH / rh), sMin), padTop + availH / 2), n = 0;
+        // on its side an open road's turned map in the chosen card: the route as big as keeps it clear of the graph, the cameras, the counter, the weather and the
+        // carousel's arrows (it may reach in beside them where it is narrow), in the middle or a little to a side; where the land makes it
+        // bigger than the room between them (sMin), smaller (the land narrower than the card), else where it lies under the fewest of them
+        if (tall) {
+          const P = routeTurned(T, a);
+          const hits = (c, most) => { let n = 0; for (const [x, y] of P) { const X = (x - c.vx) * c.s, Y = (y - c.vy) * c.s; if ((X < 10 || X > W - 10 || Y < 10 || Y > H - 10 || O.some(o => X > o[0] && X < o[2] && Y > o[1] && Y < o[3])) && ++n >= most) break; } return n; };   // (nor out to the card's edges)
+          // (the nearest places first: a little to a side, or up into the finish's name's room, its name then beside its flag: mapLabels)
+          const OFF = []; for (const oy of [0, -10, -20, -30, -40]) for (const ox of [0, -12, 12, -24, 24, -36, 36]) OFF.push([ox, oy]);
+          OFF.sort((p, q) => Math.abs(p[0]) / 12 + Math.abs(p[1]) / 10 - Math.abs(q[0]) / 12 - Math.abs(q[1]) / 10);
+          // (smaller where it must, down to half the room between the card's edges (the user, 12. 11. 2026), but never smaller than the land
+          // round it allows: the land fills the card to its edges (the user, 6. 12. 2026))
+          const s0 = Math.max(sMin, Math.min(V.s, Math.min((W - 20) / rw, (H - 20) / rh) * 0.5)); let bn = hits(V, Infinity);
+          size: for (let f = Math.max(Math.min((W - 20) / rw, availH / rh), V.s); ; f = Math.max(s0, f * 0.97)) {
+            for (const [ox, oy] of OFF) { const c = view(f, padTop + availH / 2 + oy, ox), m = hits(c, bn); if (!m) { V = c; bn = 0; break size; } if (m < bn) { bn = m; V = c; } }
+            if (f <= s0) break;
+          }
+          n = bn;   // (how many of the route's points still under them: 0, clear)
+        }
+        return { V, n, a };
+      };
+      let pl = place(turn0);
+      if (tall && turn0 && E && pl.n) { const ly = place(0); if (ly.n < pl.n) pl = ly; }   // (turned where it keeps clear, else lying along the card where that is clearer)
+      const { V, a } = pl;
+      // (marked where the land, filling the card, leaves the route no place clear of the card's rows: it then passes under the fewest of them; the test reads it)
+      if (pl.n) box.dataset.tight = '1'; else delete box.dataset.tight;
       if (rg) { if (a) rg.setAttribute('transform', 'rotate(' + a + ' ' + T.W / 2 + ' ' + T.H / 2 + ')'); else rg.removeAttribute('transform'); }
       if (bg) bg.style.transform = a ? 'rotate(' + a + 'deg) scale(' + (Math.max(W / H, H / W) * 1.06).toFixed(3) + ')' : '';   // (the blurred backdrop turns with the map)
-      // the route is centred in what the screen's own things leave of the picture (keepOut: the head over it, the weather down its right
-      // side, the counter and the cameras at its foot), with room at the top for the finish's name over its flag (NAME_ROOM); where the
-      // track has the real land painted round its map (D.wideMaps: E, the land's margin) it reaches every edge of the picture: the map at
-      // least as big as that takes, the view kept inside the land (the route a little off the middle, or a little bigger, where it must be);
-      // otherwise the blurred backdrop fills whatever falls outside the map tile, so nothing is cropped or left empty
-      const [x0, y0, x1, y1] = routeBox(T, a), rw = Math.max(1, x1 - x0), rh = Math.max(1, y1 - y0), K = keepOut(box), E = (D.wideMaps || {})[box.dataset.map] || 0;
-      const padL = 10, padR = Math.max(10, K.right + 6), padTop = Math.max(10, K.top) + (isLand() ? NAME_ROOM_LAND : NAME_ROOM), padBot = Math.max(10, K.bottom + 6), availW = Math.max(60, W - padL - padR), availH = Math.max(60, H - padTop - padBot);
-      const q = Math.abs(a) === 90, LW = (q ? T.H : T.W) + 2 * E, LH = (q ? T.W : T.H) + 2 * E;   // (the land turned with the map: a quarter turn swaps its sides)
-      const sMin = E ? Math.max(W / LW, H / LH) : 0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      // the view at a scale with the route's middle my px down the frame, kept in the land
-      const view = (s, my, ox = 0) => {
-        const vw = W / s, vh = H / s; let vx = cx - (padL + availW / 2 + ox) / s, vy = cy - my / s;
-        // (a view wider or taller than the land, only a turned map on its side smaller than sMin: the land in it along that side, the blurred backdrop beyond)
-        if (E) { const lx = T.W / 2 - LW / 2, ly = T.H / 2 - LH / 2; vx = vw > LW ? Math.min(Math.max(vx, lx + LW - vw), lx) : Math.min(Math.max(vx, lx), lx + LW - vw); vy = vh > LH ? Math.min(Math.max(vy, ly + LH - vh), ly) : Math.min(Math.max(vy, ly), ly + LH - vh); }
-        return { vx, vy, vw, vh, s };
-      };
-      let V = view(Math.max(Math.min(availW / rw, availH / rh), sMin), padTop + availH / 2);
-      // on its side an open road's turned map in the chosen card: the route as big as keeps it clear of the graph, the cameras, the counter, the weather and the
-      // carousel's arrows (it may reach in beside them where it is narrow), in the middle or a little to a side; where the land makes it
-      // bigger than the room between them (sMin), smaller (the land narrower than the card), else where it lies under the fewest of them
-      if (tall) {
-        const fb = box.getBoundingClientRect(), O = [...box.parentNode.querySelectorAll(':scope > .cams, :scope > .tcount, :scope > .tlen, :scope > .hgraph, :scope > .wxv > button'), ...app.querySelectorAll('#s-track .rarw')]
-          .map(e => e.getBoundingClientRect()).filter(r => r.width > 0).map(r => [r.left - fb.left - 8, r.top - fb.top - 8, r.right - fb.left + 8, r.bottom - fb.top + 8]), P = routeTurned(T, a);
-        const hits = (c, most) => { let n = 0; for (const [x, y] of P) { const X = (x - c.vx) * c.s, Y = (y - c.vy) * c.s; if ((X < 10 || X > W - 10 || Y < 10 || Y > H - 10 || O.some(o => X > o[0] && X < o[2] && Y > o[1] && Y < o[3])) && ++n >= most) break; } return n; };   // (nor out to the card's edges)
-        // (the nearest places first: a little to a side, or up into the finish's name's room, its name then beside its flag: mapLabels)
-        const OFF = []; for (const oy of [0, -10, -20, -30, -40]) for (const ox of [0, -12, 12, -24, 24, -36, 36]) OFF.push([ox, oy]);
-        OFF.sort((p, q) => Math.abs(p[0]) / 12 + Math.abs(p[1]) / 10 - Math.abs(q[0]) / 12 - Math.abs(q[1]) / 10);
-        // (smaller than the land allows where it must, down to half the room between the card's edges: the user, 12. 11. 2026, the card its
-        // size as it was, so a turned route clear of the weather's row is smaller than the land round it; the blurred backdrop at the sides)
-        const s0 = Math.min(V.s, Math.min((W - 20) / rw, (H - 20) / rh) * 0.5); let bn = hits(V, Infinity);
-        size: for (let f = Math.max(Math.min((W - 20) / rw, availH / rh), V.s); ; f = Math.max(s0, f * 0.97)) {
-          for (const [ox, oy] of OFF) { const c = view(f, padTop + availH / 2 + oy, ox), n = hits(c, bn); if (!n) { V = c; break size; } if (n < bn) { bn = n; V = c; } }
-          if (f <= s0) break;
-        }
-      }
       const { vx, vy, vw, vh, s } = V, k = 0.5 / s;
       svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
       svg.style.setProperty('--k', k.toFixed(3));
@@ -428,6 +441,13 @@
       for (const g of svg.querySelectorAll('.dz')) g.setAttribute('transform', 'scale(' + k.toFixed(3) + ')');
       mapLabels(box, svg);
     }
+  }
+  // on its side the things over a turned open road's card the route keeps clear of (px in the card, 8 px round each): the graph, the
+  // cameras, the counter, the length, the weather's buttons and the carousel's arrows
+  function obstacles(box) {
+    const fb = box.getBoundingClientRect();
+    return [...box.parentNode.querySelectorAll(':scope > .cams, :scope > .tcount, :scope > .tlen, :scope > .hgraph, :scope > .wxv > button'), ...app.querySelectorAll('#s-track .rarw')]
+      .map(e => e.getBoundingClientRect()).filter(r => r.width > 0).map(r => [r.left - fb.left - 8, r.top - fb.top - 8, r.right - fb.left + 8, r.bottom - fb.top + 8]);
   }
   // what of the stage's picture the screen's own things cover (px in from its edges): the head over its top (upright: the screen's head lies
   // over the picture), the weather down its right side, the counter and the cameras at its foot

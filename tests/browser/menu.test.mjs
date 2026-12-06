@@ -1258,6 +1258,7 @@ try {
       const out = { name: root.querySelector(".where .w2").textContent, head: root.querySelector(".where").textContent.replace(/\\s+/g, " ").trim(), pic: c(pic), nb: [...root.querySelectorAll(innerWidth > innerHeight ? ".rcard[data-k='-1'], .rcard[data-k='1']" : ".nb")].map(c), scr: [innerWidth, innerHeight] };
       if (svg) { out.rot = svg.querySelector("g.rot").getAttribute("transform") || ""; out.s = c(svg.querySelector(".mk.s circle")); const f = svg.querySelector(".mk.f circle"), e = svg.querySelector("path.rt-o"), q = e.getPointAtLength(e.getTotalLength()), N = e.getScreenCTM(); out.f = f ? c(f) : { x: N.a * q.x + N.c * q.y + N.e, y: N.b * q.x + N.d * q.y + N.f }; out.line = c(svg.querySelector("path.rt-o")); const gw = (e) => { const q = e && /(\\d+), (\\d+), (\\d+)/.exec(getComputedStyle(e).fill); return !!q && Math.min(+q[1], +q[2], +q[3]) >= 110 && Math.max(+q[1], +q[2], +q[3]) <= 215 && Math.max(+q[1], +q[2], +q[3]) - Math.min(+q[1], +q[2], +q[3]) <= 30; }; out.flags = [...svg.querySelectorAll(".mk")].map(g => [!!g.querySelector(".fl .ck"), +g.querySelector(".fl rect").getAttribute("width"), !!g.querySelector("text"), gw(g.querySelector(".fl .ck")) && !g.querySelector(".fg")]); out.sp = svg.querySelectorAll(".sp").length + [...svg.querySelectorAll("text")].filter(e => /^S\\d$/.test(e.textContent.trim())).length; out.names = [...st.querySelectorAll(".mlab .fl-s")].map(c); out.boxes = [...st.querySelectorAll(".mlab .fl-s")].map(e => { const b = e.querySelector("b").getBoundingClientRect(), m = e.querySelector("small"), r = m && m.getBoundingClientRect(); return [e.className, getComputedStyle(e.querySelector("b")).backgroundColor, r ? +(r.top >= b.bottom - 1 && Math.abs(r.right - b.right) < 12) : -1]; }); const ld = svg.querySelector("image.land"); out.land = ld ? c(ld) : null; out.keep = [...st.querySelectorAll(":scope > .cams, :scope > .wxv, :scope > .hgraph, :scope > .tcount")].concat([...root.querySelector(".thead").children]).map(c); }
       out.tall = st.classList.contains("tall"); out.st = c(st); out.th = c(root.querySelector(".thead")); out.row = c(root.querySelector(".trow")); out.wx = c(st.querySelector(".wxv")); out.cams = c(st.querySelector(".cams")); out.cnt = c(st.querySelector(".tcount")); const gr = st.querySelector(".hgraph"); out.gr = gr ? c(gr) : null;
+      out.tight = !!(svg && svg.closest('.dio').dataset.tight);
       if (svg && out.tall) {   // (the route's line on the screen, 201 points along it: under none of the things over the card or beside it)
         const p = svg.querySelector("path.rt-o"), L = p.getTotalLength(), M = p.getScreenCTM(), pts = []; for (let i = 0; i <= 200; i++) { const q = p.getPointAtLength(L * i / 200); pts.push([M.a * q.x + M.c * q.y + M.e, M.b * q.x + M.d * q.y + M.f]); }
         const ob = { arrows: ".rarw", weather: "#track-stage .wxv > button", cameras: "#track-stage .cams", counter: "#track-stage .tcount", graph: "#track-stage .hgraph", cards: ".rcard[data-k='-1'], .rcard[data-k='1']" };
@@ -1280,16 +1281,13 @@ try {
     T.check(`${w}x${h}: the whole route (start to finish) and the start's flag are inside the picture`, inPic(v1.line, v1.pic, 6) && inPic(v1.s, v1.pic, 1), JSON.stringify({ line: v1.line, pic: v1.pic, s: v1.s }));
     // the real land painted round the map (wide-<id>.webp, wide_map.py) covers the whole picture: no blurred or empty edge, in the frame turned or not
     const covers = (l, p) => !!l && l.l <= p.l + 1 && l.r >= p.r - 1 && l.t <= p.t + 1 && l.b >= p.b - 1;
-    // (on its side a turned open road's map smaller than its land where the route must stay clear of the card's rows: the land then reaches
-    // most of the way across the picture one way, the blurred backdrop round it; on the smallest screen, the card 276 × 169, not quite across:
-    // the route clear of the weather first; the user, 12. 11. 2026: the card its size as it was)
-    const across = (l, p) => !l ? 0 : Math.max((Math.min(l.r, p.r) - Math.max(l.l, p.l)) / p.w, (Math.min(l.b, p.b) - Math.max(l.t, p.t)) / p.h);
-    const along = (l, p) => across(l, p) >= 0.6;
+    // (on its side too, a turned open road's map: the land reaches every edge of the card, no dark or grey band at its sides; the user,
+    // 6. 12. 2026, the card meni-chapman-0612: where its land turned would not cover the card at the route's size, the route lies along it)
     T.check(`${w}x${h}: the open road's map has the real land painted over the whole picture (the wide map reaches every edge of the frame)`, covers(v1.land, v1.pic), JSON.stringify({ land: v1.land, pic: v1.pic }));
     // every real track with a map (the real list again: back to the title, Single race, Circuit race): the route and its names inside the
     // picture, the painted land over all of it
     await page.click('.thead [data-act="back"]'); await click(page, 'single'); await click(page, 'mode:race'); await click(page, 'cam:1'); await page.waitForTimeout(500);
-    const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], talls = [], tallBad = [], hits = [], shape = []; let maps = 0, pk = null;
+    const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], talls = [], tallBad = [], hits = [], tight = [], shape = []; let maps = 0, pk = null;
     for (let k = 0; k < ids.length; k++) {
       const id = await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; });
       if (await page.evaluate((id) => !!(window.ROUTES || {})[id] && !Core.TRACKS.find(d => d.id === id).test, id)) {   // (the test tracks aside)
@@ -1299,25 +1297,25 @@ try {
         if (side && m.names) {   // (on its side, camera 1: an open road's map turned in its card, every card its size)
           const open = await page.evaluate((id) => { const d = Core.TRACKS.find(x => x.id === id), R = (window.ROUTES || {})[id]; return !d.test && !d.rally && !d.descent && !!d.open && !!(R && R.open); }, id);
           if (m.tall !== open) tallBad.push(id);
-          if (m.tall) { talls.push(id); if (m.hit.length) hits.push(id + ': ' + m.hit.join(' ')); if (!/^rotate\((-90|-?180) /.test(m.rot || '')) shape.push(id + ' not turned'); }
+          if (m.tall) { talls.push(id); if (m.hit.length) (m.tight && m.hit.join() === 'weather' ? tight : hits).push(id + ': ' + m.hit.join(' ')); }
           if (Math.abs(m.st.h - 236 * g.k) > 1 || Math.abs(m.st.w - 384 * g.k) > 1) shape.push(id);
         }
-        if (m.names) { maps++; if (!inPic(m.line, m.pic, 6) || !inPic(m.s, m.pic, 1) || m.names.length || m.flags.length !== 1 || !m.flags[0][3] || m.sp) cut.push(m.name); if (m.land && !(side && m.tall ? along(m.land, m.pic) : covers(m.land, m.pic))) bare.push(m.name + (side && m.tall ? ' ' + across(m.land, m.pic).toFixed(2) : '')); }
+        if (m.names) { maps++; if (!inPic(m.line, m.pic, 6) || !inPic(m.s, m.pic, 1) || m.names.length || m.flags.length !== 1 || !m.flags[0][3] || m.sp) cut.push(m.name); if (m.land && !covers(m.land, m.pic)) bare.push(m.name); }
       }
       await click(page, 'track:1');
     }
     T.check(`${w}x${h}: on every real track's map (${maps}) the route and the start's flag inside the picture, one grey and white flag, no names, no S1 or S2`, maps >= 5 && !cut.length, JSON.stringify(cut));
     // an open road's map is turned to run up the frame (start below, finish above) in a frame not much wider than tall, else it lies; on
-    // its side always (its card tall, below)
-    const tall = !!pk && (side || pk.pic.w / pk.pic.h < 1.3), turned = !!pk && /^rotate\(-90 /.test(pk.rot || '');
+    // its side turned when its land turned still covers the card, else lying along it (6. 12. 2026)
+    const turned = !!pk && /^rotate\(-90 /.test(pk.rot || ''), tall = !!pk && (side ? turned : pk.pic.w / pk.pic.h < 1.3);
     const upright = !!pk && !!pk.f && (tall ? pk.s.y > pk.f.y + pk.pic.h * 0.4 && Math.abs(pk.s.x - pk.f.x) < pk.pic.w * 0.35 : pk.f.x > pk.s.x + pk.pic.w * 0.4);
-    T.check(`${w}x${h}: the open road's map ${tall ? 'runs up the frame (Pikes Peak: Crystal Reservoir, the start, below; the Summit, the finish, above)' : 'lies along the frame (it is wide and short): the start left, the finish right'}`, !!pk && turned === tall && upright, JSON.stringify(pk && { name: pk.name, rot: pk.rot, pic: pk.pic, s: pk.s, f: pk.f }));
+    T.check(`${w}x${h}: the open road's map ${tall ? 'runs up the frame (Pikes Peak: Crystal Reservoir, the start, below; the Summit, the finish, above)' : 'lies along the frame (it is wide and short): the start left, the finish right'}`, !!pk && turned === tall && upright && (!side || covers(pk.land, pk.pic)), JSON.stringify(pk && { name: pk.name, rot: pk.rot, pic: pk.pic, s: pk.s, f: pk.f }));
     // on its side an open road's map as upright (the user, 11. 11. 2026: »Gorske proge naj bodo v ležečem načinu postavljene tako kot gorske proge v stoječem
     // načinu«), the card its size as before (12. 11. 2026: »vrni velikost okvirja in pozicije na isto kot je bila predno si obracal sliko, obrni
     // samo sliko v okvirju«; docs/meni-izbira-proge.md)
-    if (side) T.check(`${w}x${h}: on its side, camera 1, an open road's map (${talls.join(', ')}) turned in its card, every card its size as before (384 × 236 of the drawing's px); the route clear of the weather, the cameras, the counter, the graph, the arrows and the neighbours' cards`,
-      talls.length >= 5 && !tallBad.length && !hits.length && !shape.length, JSON.stringify({ talls, tallBad, hits, shape }));
-    T.check(`${w}x${h}: on every map the painted land covers the whole picture (on its side a turned open road's map: most of the way across it one way)`, !bare.length, JSON.stringify(bare));
+    if (side) T.check(`${w}x${h}: on its side, camera 1, an open road's map (${talls.join(', ')}) in its card (turned, or lying along it where its land turned would not cover the card), every card its size as before (384 × 236 of the drawing's px); the route clear of the weather, the cameras, the counter, the graph, the arrows and the neighbours' cards (only under the weather where the land filling the card leaves it no clear place${tight.length ? ': ' + tight.join(', ') : ''})`,
+      talls.length >= 5 && !tallBad.length && !hits.length && !shape.length && tight.length <= 6, JSON.stringify({ talls, tallBad, hits, tight, shape }));
+    T.check(`${w}x${h}: on every map the painted land covers the whole picture (on its side an open road's map too: no band at its sides)`, !bare.length, JSON.stringify(bare));
     // the quick list (sklop 8): upright a sheet from the bottom the screen's width, on its side a panel at the right the screen's height;
     // its buttons big enough for a finger, the flags and the countries' names not cut; a country's tracks and a track's card in it, the
     // card's Select and Race! in sight without scrolling
