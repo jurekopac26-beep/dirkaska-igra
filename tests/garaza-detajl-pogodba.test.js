@@ -58,7 +58,7 @@ for (const id of ids) {
     check(id + ' (' + kak + '): no black or very dark colour', dark(G).length === 0, dark(G).join());
     if (kak === 'visoka') {
       const slabi = []; let deli = 0;
-      G.traverse(o => { if (!o.isMesh) return; const d = o.userData.del, c = o.userData.cona, kolo = /^kolo-[0-3]$/.test(d || '');
+      G.traverse(o => { if (!o.isMesh) return; const d = o.userData.del, c = o.userData.cona, kolo = /^kol(o-[0-3]|a)$/.test(d || '');   // (kola: vsa kolesa v eni mreži, #1530; odtrgano kolo po gdKola, ne po coni)
         if (d && !kolo) deli++;
         if (c != null && CONE.indexOf(c) < 0) slabi.push(o.name + ' cona=' + c);
         if (d && !kolo && CONE.indexOf(c) < 0) slabi.push(o.name + ' (' + d + ') without a zone'); });
