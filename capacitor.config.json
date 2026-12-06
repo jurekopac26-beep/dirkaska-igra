@@ -1,0 +1,12 @@
+{
+  "appId": "com.realroadsatlas.racing",
+  "appName": "Real Roads Atlas",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#161b23",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 }
+  }
+}
