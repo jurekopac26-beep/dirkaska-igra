@@ -387,7 +387,7 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **6** Model se določi ob zagonu seje: rutina Haiku/Sonnet, težko delo Fable/Opus; modela med sejo ne menjamo.
 - **8** Testi v treh ravneh: lokalno povezani (`npm run test:related`); v CI brskalniški; ponoči na `main` celoten krog in golden. Rdeč `main` popravi ena seja.
 - **9** Združevanje dvakrat na dan v stalnem oknu: rebase, testi, združitev v paketu. Seje s kodo ne rebasajo in ne spremljajo PR (nadomešča `subscribe_pr_activity` pri sejah s kodo). Ure okna Matej ni določil: privzeto obstoječi 23.30 in 3.30 (h-06); koordinacija jih lahko premakne.
-- **10** Največ 4 teme na račun; nova tema šele, ko je prejšnja na `main`. Od 15. 12. samo proge in popravki (O-28-3). Ker je tema = seja s kodo, to nadomešča zgornjo mejo 30 sej (O-1-28, O-2-2), omejitev 6 odprtih tem in predlog 10 (V16); poraba (cilj ure/143) še odloča, ali račun sme začeti novo temo.
+- **10** (**nadomeščeno z O-6-1**, 6. 12.: pod ciljem do 30 sej) Največ 4 teme na račun; nova tema šele, ko je prejšnja na `main`. Od 15. 12. samo proge in popravki (O-28-3). Ker je tema = seja s kodo, to nadomešča zgornjo mejo 30 sej (O-1-28, O-2-2), omejitev 6 odprtih tem in predlog 10 (V16); poraba (cilj ure/143) še odloča, ali račun sme začeti novo temo.
 - Številke 3 in 7 predlogov v tej veji niso zapisane (orodja).
 
 ### O-2-18: Matejeve odločitve 5. 12. (dobesedno povzete)
@@ -408,6 +408,9 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-5-4** #666 promet: ok.
 - **O-5-5** #1420 (Telefon: LOD dreves in stavb) se zapre; zapre Združevanje ali Matej, ne seja Pravila.
 - **O-5-6** Skupina do 30 sej hkrati na račun (30 je zgornja meja, ne cilj).
+
+### O-6: Matejeve odločitve 6. 12. (nadomeščajo starejše)
+- **O-6-1** Seje s kodo hkrati na račun (Matej, 6. 12. 2026 ob ~12.45, klepet koordinacije jure.kopac26, dobesedno »Ce je racun pod ciljem dela do 30sej«): račun **pod ciljem porabe** (cilj = 100 × ure od reseta / 143) sme imeti **do 30** sej s kodo hkrati; **nad ciljem** nobene nove. Pasu »do 5 točk pod ciljem 2 seji« ni več. Nadomešča O-1-28, O-2-2, O-2-17 točko 10 (»največ 4 teme«), O-2-23 in V16. 30 je zgornja meja; tekočih sej zaradi porabe ne ustavljamo; ena proga ali tema = ena seja, pred zagonom preveri odprte PR in veje (brez podvajanja).
 
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
