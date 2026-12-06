@@ -17,7 +17,7 @@
   const API = World.api, LK = API.PL_LOOK.gudauri;
   if (!LK) return;
   const { box, cyl, caGround, vrNear, rpHash } = API;
-  let T; API.sync.push(() => { ({ T } = API); });
+  let T; API.sync.push(() => { ({ T } = API); PATHS = []; SPOT = null; BLD = []; BLDS = []; PF = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   const TOWER_B = false;   // (a) false: a lattice tower; (b) true: a tubular one (the user's choice in the PR)
 
