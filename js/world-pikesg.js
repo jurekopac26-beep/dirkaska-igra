@@ -2,7 +2,8 @@
    WORLD — Pikes Peak on its historic gravel road ('pikesg', js/tracks/pikesg.js): its own roadside plants, from the place itself
    (docs/proge/pikesg.md, »Kraj«). Until 2011 the graders kept the Highway's pink granite gravel (grus of the Pikes Peak granite) loose,
    and every car left a cloud of it on the plants beside the road; the summer storms washed the gravel off the road down the slopes.
-   So, along the road on its own builder's ground (js/world-pikes.js: goreRob(ctx, 'pikes', { gH, slope, lc, near })), only for def.id 'pikesg':
+   So, along the road on its own builder's ground (js/world-pikes.js: goreRob(ctx, 'pikes', { gH, slope, lc, near })), for def.id 'pikesg'
+   (the paved 'pikes' gets only the last, the ponderosa pines):
      - below the treeline (land cover 1 forest, 2 the treeline band): low common juniper mounds, kinnikinnick mats and shrubby cinquefoil,
        powdered with the road's pinkish grey dust, heavier by the road, fading out by ~18 m;
      - above it (0, the alpine tundra): moss campion cushions and sedge tufts among the bare grus, dusted near the road;
@@ -38,14 +39,15 @@
 
   const build = (ctx, o) => {
     const T = API.T;
-    if (!ctx.out || !ctx.root || !ctx.out.matV || !o || !o.gH || !o.near || !T || !T.br || !T.def || T.def.id !== 'pikesg') return;
+    if (!ctx.out || !ctx.root || !ctx.out.matV || !o || !o.gH || !o.near || !T || !T.br || !T.def || (T.def.id !== 'pikesg' && T.def.id !== 'pikes')) return;
     const gH = o.gH, near = o.near, lc = o.lc || (() => 1), bad = ctx.excluded || (() => false);
     const R = rng(64701), soft = softScen(ctx.root, ctx.out.matV), N = T.px.length, st = { brin: 0, medvednica: 0, petoprstnik: 0, blazinice: 0, sasi: 0, vrsaji: 0, ponderosa: 0 };
     const slope = (x, z) => { const a = gH(x + 1, z) - gH(x - 1, z), b = gH(x, z + 1) - gH(x, z - 1); return Math.hypot(a, b) / 2; };
     const mine = (x, z, i, sd, bar) => { const q = near(x, z); return q.i >= 0 && Math.abs(q.i - i) * T.ds < 14 + Math.abs(q.lat) && Math.abs(q.lat) > bar + 0.3 && q.lat * sd > 0 && !bad(x, z); };
     const pos = (i, sd, off, a) => [T.px[i] + T.nx[i] * sd * off + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * off + T.tz[i] * a];
     const step = Math.max(1, Math.round(5 / T.ds));
-    for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
+    // the dusty plants and the gravel fans are the gravel road's; the paved 'pikes' takes only the ponderosa pines below (Matej, Odločitve 6. 12.)
+    if (T.def.id === 'pikesg') for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
       // the plants: four places a side every ~5 m, from the barrier line out to ~18 m, most of them near the road (where the verge is open)
       for (let k = 0; k < 4; k++) {
