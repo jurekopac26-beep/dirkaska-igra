@@ -28,3 +28,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Pravno**: cesta je znana s kolesarskih dirk; v igri in opisih ni nobene omembe dirk, kolesarjev, zavetišča po imenu ali oseb, ki se jih spominjajo spomeniki ob cesti in na prelazu. Samo zemljepisna imena (Izoard, Col d'Izoard, Le Laus, Ravin d'Izoard, Ravin du Col d'Izoard, Hautes-Alpes, Briançonnais, Queyras). Pri opremi ob cesti brez imen (zavetišče, upravljavec kažipotov, cilji na kažipotih, ime table) in brez fotografij.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py izoard --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js izoard`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je.
