@@ -93,9 +93,11 @@
     tuft: [[0.26, 0.42, 0.14], [0.36, 0.5, 0.2]],
   };
   const buriram = (ctx) => {
-    const st = verge(ctx, 62101, { step: 5, eShare: 0.55, share: 0.6, size: 1.0, foot: 0.12, tuftC: BR.tuft,
-      edge: (R, u) => C_(R, u < 0.85 ? BR.worn : BR.dust),
-      mid: (R, u, t) => C_(R, u < 0.42 ? BR.lawnD : u < 0.8 ? BR.lawnL : u < 0.96 ? BR.dry : BR.dust) });
+    // (the dry season, js/world-realizem9.js: the grass in the satellite's yellowed hue, the dust as it is)
+    const H = World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null, dry = (ab) => (D ? ab.map(c => D.tint(c)) : ab);
+    const st = verge(ctx, 62101, { step: 5, eShare: 0.55, share: 0.6, size: 1.0, foot: 0.12, tuftC: dry(BR.tuft),
+      edge: (R, u) => C_(R, u < 0.85 ? dry(BR.worn) : BR.dust),
+      mid: (R, u, t) => C_(R, u < 0.42 ? dry(BR.lawnD) : u < 0.8 ? dry(BR.lawnL) : u < 0.96 ? dry(BR.dry) : BR.dust) });
     if (ctx.out) ctx.out.robBt62 = st;
   };
 

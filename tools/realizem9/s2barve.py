@@ -1,11 +1,13 @@
 # Barve tal ob progi iz enega posnetka Sentinel-2 L2A po razredih ESA WorldCover (mediana, četrtini), kot barve igre (gama 1/2.2).
-# Vir vrednosti v js/world-realizem9.js (Cusco, Isalo). Uporaba (iz korena repozitorija):
+# Vir vrednosti v js/world-realizem9.js (Cusco, Isalo, Buriram). Uporaba (iz korena repozitorija):
 #   python3 -I tools/realizem9/s2barve.py <mapa za predpomnilnik> tools/cusco/config.json sentinel-s2-l2a-cogs/18/L/ZL/2025/7/S2A_18LZL_20250704_0_L2A/ 600
 #   python3 -I tools/realizem9/s2barve.py <mapa za predpomnilnik> tools/isalo/config.json sentinel-s2-l2a-cogs/38/K/NV/2025/8/S2C_38KNV_20250810_0_L2A/ 120   (in 900: drevesa, gola tla)
 #   deževna doba: tools/cusco/config.json sentinel-s2-l2a-cogs/18/L/ZL/2024/1/S2A_18LZL_20240109_0_L2A/ 600 (jesen: 18/L/ZL/2024/4/S2A_18LZL_20240428_0_L2A/),
 #   tools/isalo/config.json sentinel-s2-l2a-cogs/38/K/NV/2025/1/S2A_38KNV_20250112_0_L2A/ 120 in 900 (jesen: 38/K/NV/2025/3/S2B_38KNV_20250328_0_L2A/)
 #   snega (SCL 11 v izpisu »SCL counts«) ni na nobenem, niti v suhi dobi Cusca: še 18/L/ZL/2023/6/S2A_18LZL_20230603_0_L2A/,
 #   2024/6/S2A_18LZL_20240607_0_L2A/, 2024/7/S2A_18LZL_20240717_0_L2A/, 2024/8/S2A_18LZL_20240816_0_L2A/ (600)
+#   Buriram (suha doba pozimi; pasovi razdalje: tools/realizem9/s2trate.py): tools/buriram/config.json sentinel-s2-l2a-cogs/48/P/TB/2025/1/S2C_48PTB_20250122_0_L2A/ 120,
+#   deževna doba 48/P/TB/2024/10/S2A_48PTB_20241014_0_L2A/ 120
 # Zadnji argument: do katere razdalje od ceste (m) se vzorči. Contains modified Copernicus Sentinel data (2023–2025); ESA WorldCover 2021 (CC BY 4.0).
 import sys, os, json, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'proga'))
