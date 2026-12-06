@@ -401,6 +401,14 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **Tapini**: 46 gledalcev sprejeto.
 - **Pikes #1526**: »Ovinek pod vrhom«.
 
+### O-5: Matejeve odločitve 5. 12. (ena vrstica na odločitev; nadomeščajo starejše)
+- **O-5-1** Dadès: možnost B, podaljšanje na 7,46 km; zamrznjena proga (`pending: true`) se spremeni samo z `--dovoli dades`.
+- **O-5-2** Bâlea: možnost A, podaljšanje ~5 km do slapa. Opomba: veja `proge/balea-podaljsanje` ima 4,96 km do jezera, ne do slapa; odprto vprašanje (predaja).
+- **O-5-3** Luanda: brez zidu ob obali (Marginal).
+- **O-5-4** #666 promet: ok.
+- **O-5-5** #1420 (Telefon: LOD dreves in stavb) se zapre; zapre Združevanje ali Matej, ne seja Pravila.
+- **O-5-6** Skupina do 30 sej hkrati na račun (30 je zgornja meja, ne cilj).
+
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15). Cilj 1.0: obstoječe proge, posodobljene (prej 70 prog), 45 avtov (meja, 4. 12.; začete avte dokončamo ne glede na mejo).
