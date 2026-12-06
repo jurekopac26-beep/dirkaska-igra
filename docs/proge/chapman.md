@@ -28,3 +28,5 @@ Okolica:
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js chapman`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
