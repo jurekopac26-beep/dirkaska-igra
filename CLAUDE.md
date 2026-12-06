@@ -3,7 +3,7 @@
 Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datirane naloge in imena računov pri nalogah)**: `docs/odlocitve.md` (»Pravila iz `CLAUDE.md`«, »Odločitve 4. 12.«, »Odločitve 5. 12.«); varčevanje `docs/varcevanje.md`. Novejša odločitev pred starejšo.
 
 ## Proge
-- Ime »Kraj, Država«; datoteke `js/tracks/<id>.js`, `js/lang.js`, `js/lang/<id>.js`, `README.md`, `docs/proge/`, `docs/igra.md`. **Zamrznjene** (`test: true`, `pending: true`) ne spreminjaj (`--dovoli` samo na izrecno prošnjo); delovati morata Jezero in Toskana.
+- Ime »Kraj, Država«; datoteke `js/tracks/<id>.js`, `js/lang.js`, `js/lang/<id>.js`, `README.md`, `docs/proge/`, `docs/igra.md`. **Zamrznjene** (`test: true`, `pending: true`) ne spreminjaj (`--dovoli` samo na izrecno prošnjo); **niso na seznamih urejanja, ne urejaj, ne ocenjuj, ne odpiraj PR** (gredo v izbris; pred zagonom preveri `js/tracks/<id>.js`, O-6-2); delovati morata Jezero in Toskana.
 - **Novih prog in avtov ne začenjamo** (O-1-14, O-1-15, 4. 12.): začete dokončamo, obstoječe posodabljamo (vsaka proga svoja raziskava in značaj, po virih; ena proga = ena seja, O-28-6); verigi prog ustavljeni; iz države **ena** proga (`docs/proge-po-drzavah.md`); sever: zima, finska Koli.
 - Začeta nova proga: 1–5 km, ovinkasta, zanimivosti do 60 m, seznam potrdi uporabnik; **izletna cona** do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjeme v odločitvah); padec čez rob samo Killarney.
 - Cilj 1.0: obstoječe proge, posodobljene; **45 avtov** (meja; začete dokončamo); do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid. **Od 15. 12. samo proge in popravki** (O-28-3). Proge na `main` čim prej; prednost fizika (trki), grafika.
