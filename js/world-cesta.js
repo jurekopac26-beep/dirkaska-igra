@@ -522,6 +522,7 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     const d = T && T.def; if (!d || d.test || d.pending || (tier == null ? 2 : tier) < 1) return null;
     const z = ZRNO[d.id]; return z && z.on ? z : null;
   }
+
   /* ---- side roads for the look only (package E, docs/realizem/paket-e.md) ----
      ceste: the generator's rows [s, side, class (0 a driveway or a track, 1 a street, 2 tertiary, 3 secondary or a main road), width (m),
      one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, …]]; the side and the place of the mouth are taken

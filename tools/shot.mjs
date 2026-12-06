@@ -43,7 +43,7 @@ const ids = args.filter(a => !a.startsWith('--')), bad = args.filter(a => a.star
 const guma = gumaArg != null ? Number(gumaArg) : null;
 if (velika) for (const o of Object.values(SIZE)) { o.width *= BIG; o.height *= BIG; }
 if ((!ids.length && !nabor) || bad.length || (vreme && !/^(suho|dez|dež)$/.test(vreme)) || (cas && !CAS[cas]) || (guma != null && !(guma >= 0 && guma <= 1))) {
-  console.log('usage: node tools/shot.mjs <id …> [--m 1284[,400…]] [--t <s>] [--pokonci] [--lezece] [--vreme suho|dez] [--cas jutro|dan|vecer|noc] [--nizka] [--guma <0-1>] [--velika] [--q <query>] [--ls key=value] [--pred <ref|folder>] [--root <folder>] [--out <folder>]\n' +
+  console.log('usage: node tools/shot.mjs <id …> [--m 1284[,400…]] [--t <s>] [--pokonci] [--lezece] [--vreme suho|dez] [--cas jutro|dan|vecer|noc] [--nizka] [--guma <0-1>] [--velika] [--ls key=value] [--q <query>] [--pred <ref|folder>] [--root <folder>] [--out <folder>]\n' +
     '       node tools/shot.mjs --nabor [--pred <ref|folder>]' + (bad.length ? '\nunknown: ' + bad.join(' ') : ''));
   process.exit(2);
 }
