@@ -4710,15 +4710,25 @@ const World = (function () {
   // place's hash, half of them to 12 m, seven in ten beyond (no random draws: the builders' own as ever); a chunk left empty still takes the
   // names its meshes would have (Math.random: a seeded race as before). THIN.n: how many left out (stats.thinned)
   const THIN = { n: 0, near: 12, far: 35, keepNear: 0.5, keepFar: 0.72, h: 3.2, gx: NaN, gz: NaN };
+  // the forest away from the road thinned too, track by track (Odločitve, funkcije-0612, 6. 12. 2026: »Redčenje gozda zmanjša število oglišč«):
+  // most of a wooded track's tree vertices are of trees 60 m and more from the camera, where a crown is a few pixels. THIN_FAR[id] = [from, keep,
+  // wide]: of the trees `from` metres and more beyond the barrier `keep` are planted (by the place's hash, as by the road: no random draws), and
+  // each is `wide` times as broad, so the canopy stays closed and the forest stands where the sources have it. A track not listed: as before
+  const THIN_FAR = {};
+  let TF_Q; const thinFar = () => { const d = T && T.def; if (!d || d.test || d.pending) return null;
+    if (TF_Q === undefined) { TF_Q = null; try { const m = /[?&]gozd=([\d.]+),([\d.]+),([\d.]+)/.exec(location.search); if (m) TF_Q = [+m[1], +m[2], +m[3]]; } catch (_) { } }   // (?gozd=from,keep,wide: a trial's values for the track opened, tools/shot.mjs --q)
+    return TF_Q || THIN_FAR[d.id] || null; };
   const treeGeo = (g) => { if (g.userData.treeH != null) return g.userData.treeH;   // (decided once, on its first build: a shared shape the season (render.js seasonWorld) has painted since is still a tree)
     const ca = g.attributes.color, pa = g.attributes.position; if (!ca || !pa) return (g.userData.treeH = 0); let r = 0, gg = 0, b = 0, y0 = Infinity, y1 = -Infinity;
     for (let k = 0; k < ca.count; k++) { r += ca.getX(k); gg += ca.getY(k); b += ca.getZ(k); } for (let k = 0; k < pa.count; k++) { y0 = Math.min(y0, pa.getY(k)); y1 = Math.max(y1, pa.getY(k)); }
     return (g.userData.treeH = gg > r * 1.08 && gg > b * 1.08 ? y1 - y0 : 0); };   // (its height if it is green: a tree's crown, a bush; else 0)
   class IChunks {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
-      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; }
+      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; }
     add(x, y, z, rot, sxz, sy, col) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);
-      if (this.th && this.th * sy >= THIN.h) { const c = clearance(x, z); if (c < THIN.far && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar)) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; } }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
+      if (this.th && this.th * sy >= THIN.h) { const c = clearance(x, z), f = this.tf;
+        if (c < THIN.far ? crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
+        if (f && c >= f[0]) sxz *= f[2]; }   // (THIN_FAR: the trees left stand broader)
       let L = this.map.get(k); if (!L) this.map.set(k, L = []); L.push(x, y, z, rot, sxz, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1); }
     addTo(group, cast) {
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), bs = this.base.boundingSphere || (this.base.computeBoundingSphere(), this.base.boundingSphere);
