@@ -6791,7 +6791,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
       if (screen === 'settings') updateTiltLive();
     }
   }
-  // Adaptive quality, measured over 2 s windows while racing. First the resolution goes down (to x0.55). If the game is still
+  // Adaptive quality, measured over 2 s windows while racing. First the resolution goes down (to x0.6, in a crowd of 12 cars or more x0.8). If the game is still
   // under ~42 fps there for 6 s, the shadow pass (about 40 % of the drawing) goes off for this visit: at the next pause or race
   // start, never mid-corner (the shaders compile again, which stalls a frame). If it is no faster without shadows (a frame-rate
   // cap such as a battery saver, not a heavy scene), they come back at the next break and are not switched off again.
@@ -6812,16 +6812,19 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     // at the next break and not tried again this visit
     if (perf.trial && --perf.trial === 0 && avg > Math.max(20, goodT * 1.15)) { perf.pending = 'back'; perf.upLock = true; }
     const k = Render.getDynScale(), fl = Render.getFxLevel();
+    // the resolution's floor: x0.6, in a crowd (12 cars or more) x0.8 (O-1-13, 1. 12. 2026: a pack drawn too coarse reads badly)
+    const kMin = race && race.cars && race.cars.length >= 12 ? 0.8 : 0.6, atMin = k <= kMin + 1e-6;
+    if (k < kMin - 1e-6) { Render.setDynScale(kMin); return; }   // (left lower by a smaller field before: up to the crowd's floor at once)
     // (gneča, 25. 11. 2026) the cheapest lever first: under 50 frames/s fewer cars smoke and cast a shadow, shorter puffs (Render.setFxLevel);
     // it comes back last, once the resolution is whole again
     if (avg > 20 && fl < 2) { Render.setFxLevel(fl + 1); down(); }
-    else if (avg > 21 && k > 0.6) { Render.setDynScale(k - 0.1); down(); }
+    else if (avg > 21 && !atMin) { Render.setDynScale(Math.max(kMin, k - 0.1)); down(); }
     else if (good) { perf.slow = 0; if (++perf.good >= perf.need && (k < 1 || fl > 0)) { if (k < 1) Render.setDynScale(Math.min(1, k + 0.05)); else Render.setFxLevel(fl - 1); perf.good = 0; perf.upW = perf.w; } }
     else {
       perf.good = 0;
       // still slow at the lowest resolution: first the cheaper shadows (no message: the picture hardly changes), then none (at the next
       // pause or race start, never mid-corner: the shaders compile again, which stalls a frame)
-      if (avg > 24 && k <= 0.6 && shadowsOn() && !perf.keep && !perf.pending) {
+      if (avg > 24 && atMin && shadowsOn() && !perf.keep && !perf.pending) {
         if (++perf.slow >= 3) { perf.slow = 0; perf.slowAvg = avg;
           if (!shadowLite()) perf.pending = 'lite';
           else { perf.pending = 'off'; toast(tr('Igra na tej napravi teče počasi: od naslednjega premora ali dirke bo brez senc (vklopiš jih v Nastavitvah).'), 4200); } }
@@ -6833,7 +6836,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     // adaptive graphics detail (LOD), the deepest lever: once the resolution is at its floor and the shadows are already off and it is still
     // slow, pull the far-vegetation cull distance in; when the frame rate recovers, let it back out. Only on the lower tiers (VISOKA never culls).
     if (detailTier() < 2) {
-      if (avg > 24 && k <= 0.6 && autoNoShadows && detailDistK > 0.5) { detailDistK = Math.max(0.5, detailDistK - 0.1); applyDetailDist(); }
+      if (avg > 24 && atMin && autoNoShadows && detailDistK > 0.5) { detailDistK = Math.max(0.5, detailDistK - 0.1); applyDetailDist(); }
       else if (good && detailDistK < 1) { detailDistK = Math.min(1, detailDistK + 0.05); applyDetailDist(); }
     }
   }
