@@ -268,11 +268,13 @@
   };
 
   let L = PL_LOOK.balea;   // (the look of the build under way)
-  // the old snow in summer, a choice for the pictures before and after (docs/realizem.md, »realizem-sneg«, 4. 12.; the address's sneg=, read at
-  // each build): 0 (none, as before) the snow above the look's snow line in the shady patches and the land cover's snow (lc 6); 1 and on the
-  // land cover's snow cells (Sentinel-2's clear summer scene of tools/proga: its NDSI, the real places of the snow left that day) flat
-  // patches too, where the terrain's tiles reach (Furka: 7 cells at ~290-550 m from the road); 2 that without the snow line's patches, which
-  // no source puts there (Bâlea: ~2,070-2,200 m on the north faces, where the summer scene of 26. 7. 2025 has none)
+  // the old snow in summer (docs/realizem.md, »Stanje«, »Stari sneg poleti«; the choice »Sneg 2« of 6. 12.): on the passes with a snow line of their look
+  // (snowLine under 9000: Furka, Bâlea, Izoard, Gudauri, Medeu) 2, the land cover's snow (lc 6: Sentinel-2's clear summer scene of
+  // tools/proga, its NDSI, the real places of the snow left that day) in the ground's colour and as flat patches over its cells where the
+  // terrain's tiles reach (Furka: 7 cells at ~290-550 m from the road), and none of the snow line's own patches, which no source puts there
+  // (Bâlea: ~2,070-2,200 m on the north faces, where the summer scene of 26. 7. 2025 has none). The looks without a snow line (9000) build
+  // as before (0). The address's sneg= (read at each build) is for the pictures before and after: 0 the snow line's patches and the land
+  // cover's colour as before, 1 those and the patches over the cells, 2 as above
   let SNEG = 0;
   const PLCOL = [0, 0, 0], PLBANK = [0.5, 0.47, 0.36];   // (PLBANK: the banks' earth, unless the look has its own: L.bank)
   let SAT = null;          // the satellite colours on the terrain grid (def.col), RGB, NaN outside the rows near the road
@@ -504,7 +506,7 @@
   }
 
   function buildPrelaz(scene, tex, opts, look) {
-    L = look; SNEG = 0; try { const v = new URLSearchParams(location.search).get('sneg'); SNEG = v === '1' ? 1 : v === '2' ? 2 : 0; } catch (_) { }
+    L = look; SNEG = L.snowLine < 9000 ? 2 : 0; try { const v = new URLSearchParams(location.search).get('sneg'); if (v === '0' || v === '1' || v === '2') SNEG = +v; } catch (_) { }
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
