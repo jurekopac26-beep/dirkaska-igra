@@ -4716,7 +4716,7 @@ const World = (function () {
   // each is `wide` times as broad, so the canopy stays closed and the forest stands where the sources have it. A track not listed: as before
   const THIN_FAR = {};
   let TF_Q; const thinFar = () => { const d = T && T.def; if (!d || d.test || d.pending) return null;
-    if (TF_Q === undefined) { TF_Q = null; try { const m = /[?&]gozd=([\d.]+),([\d.]+),([\d.]+)/.exec(location.search); if (m) TF_Q = [+m[1], +m[2], +m[3]]; } catch (_) { } }   // (?gozd=from,keep,wide: a trial's values for the track opened, tools/shot.mjs --q)
+    if (TF_Q === undefined) { TF_Q = null; try { const m = (new URLSearchParams(location.search).get('gozd') || '').split(',').map(Number); if (m.length === 3 && m.every(v => v >= 0)) TF_Q = m; } catch (_) { } }   // (?gozd=from,keep,wide: a trial's values for the track opened, tools/shot.mjs --q)
     return TF_Q || THIN_FAR[d.id] || null; };
   const treeGeo = (g) => { if (g.userData.treeH != null) return g.userData.treeH;   // (decided once, on its first build: a shared shape the season (render.js seasonWorld) has painted since is still a tree)
     const ca = g.attributes.color, pa = g.attributes.position; if (!ca || !pa) return (g.userData.treeH = 0); let r = 0, gg = 0, b = 0, y0 = Infinity, y1 = -Infinity;
@@ -4726,8 +4726,9 @@ const World = (function () {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
       this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; }
     add(x, y, z, rot, sxz, sy, col) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);
-      if (this.th && this.th * sy >= THIN.h) { const c = clearance(x, z), f = this.tf;
-        if (c < THIN.far ? crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
+      const f = this.tf, tall = this.th && this.th * sy >= THIN.h;
+      if (tall || f) { const c = clearance(x, z);   // (THIN_FAR thins the low trees of the forest's understorey too: far from the road they stand behind the tall ones)
+        if (c < THIN.far ? tall && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
         if (f && c >= f[0]) sxz *= f[2]; }   // (THIN_FAR: the trees left stand broader)
       let L = this.map.get(k); if (!L) this.map.set(k, L = []); L.push(x, y, z, rot, sxz, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1); }
     addTo(group, cast) {
