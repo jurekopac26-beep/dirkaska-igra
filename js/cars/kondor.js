@@ -9,7 +9,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     id: 'kondor', name: 'KONDOR GT', cat: 'super', ord: 4, drive: 'FR',
     desc: 'Dolg turni avto z V12 spredaj in zadnjim pogonom: miren v dolgih ovinkih, štirje izpuhi.',
     // the FR layer of the big front-engined cars (TIGER GT, JELEN GT): stable and fast in long corners, the tail steps out on the power
-    phys: { mass: 1720, a: 1.3, b: 1.55, kI: 1.2, kw: 530, redline: 8200, idle: 900, gears: [3.1, 2.1, 1.6, 1.28, 1.05, 0.88, 0.75], final: 3.5, rw: 0.35, cDrag: 0.34, len: 4.78, wid: 1.98, steerMax: 0.7,
+    phys: { mass: 1720, a: 1.3, b: 1.55, kI: 1.2, kw: 530, redline: 8200, idle: 900, gears: [3.1, 2.1, 1.6, 1.28, 1.05, 0.88], final: 3.5, rw: 0.35, cDrag: 0.34, len: 4.78, wid: 1.98, steerMax: 0.7,
       tracK: 1.05, spinK: 0.3 },
     arc: { amax: 1.86, kv: 2.0, rmin: 4.5 },
     csp: { bx: 0.12, coast: -0.035, thr: 0.03, liftP: 0.12, pwr: 0.12, out: 1.25, turn: 1.0, w: 1.0, tv: 1.15 },
