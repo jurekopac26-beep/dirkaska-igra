@@ -263,7 +263,7 @@
   const flagSvg = (fin) => fin ? '<g class="fl fin"><path d="M0 0V-26" /><rect x="0" y="-26" width="16" height="11"/><path class="ck" d="M0-26h4v3.7h-4zM8-26h4v3.7h-4zM4-22.3h4v3.6h-4zM12-22.3h4v3.6h-4zM0-18.7h4v3.7h-4zM8-18.7h4v3.7h-4z"/></g>'
     : '<g class="fl"><path d="M0 0V-26"/><path class="fg" d="M0-26h16l-4 5.5 4 5.5H0z"/></g>';
   // the map's flag (Matej's choice 27. 11. 2026, option 1): black and white squares, 1.5 times the flyover's, at the start and at the finish alike
-  const MAPFLAG = '<g class="fl fin big"><path d="M0 0V-39"/><rect x="0" y="-39" width="24" height="16.5"/><path class="ck" d="M0-39h6v5.5h-6zM12-39h6v5.5h-6zM6-33.5h6v5.5h-6zM18-33.5h6v5.5h-6zM0-28h6v5.5h-6zM12-28h6v5.5h-6z"/></g>';
+  const MAPFLAG = '<g class="fl fin big gw"><path d="M0 0V-39"/><rect x="0" y="-39" width="24" height="16.5"/><path class="ck" d="M0-39h6v5.5h-6zM12-39h6v5.5h-6zM6-33.5h6v5.5h-6zM18-33.5h6v5.5h-6zM0-28h6v5.5h-6zM12-28h6v5.5h-6z"/></g>';
   function mark(x, y, name, sub, fin, cls) {   // a flag on the map and its name (with a dark edge round the letters: readable on any land; no name: the flag alone)
     return '<g class="mk ' + (cls || '') + '" transform="translate(' + x + ' ' + y + ')"><circle r="6"/>' + MAPFLAG + (name ? '<text x="' + (fin ? -6 : 6) + '" y="-46" text-anchor="' + (fin ? 'end' : 'start') + '">' + esc(name) + (sub ? '<tspan class="sub" x="' + (fin ? -6 : 6) + '" dy="-20">' + esc(sub) + '</tspan>' : '') + '</text>' : '') + '</g>';
   }
@@ -275,9 +275,6 @@
     return '<defs><radialGradient id="rg-' + id + '"><stop offset="0" stop-color="#fff8d0"/><stop offset=".35" stop-color="' + c[0] + '" stop-opacity=".75"/><stop offset="1" stop-color="' + c[1] + '" stop-opacity="0"/></radialGradient></defs>' +
       '<path class="rt-o" d="' + d + '"/><path class="rt" d="' + d + '" pathLength="1"/><g class="rt-tr"></g>' + (rally ? '<path class="rt-c" d="' + d + '"/>' : '') +
       '<g class="rt-dot" opacity="0"><g class="dz"><circle r="30" fill="url(#rg-' + id + ')"/><circle class="c" r="9"/></g></g>';
-  }
-  function splitMarks(pts) {   // a rally stage (a circuit: its sectors): the two split times at a third and two thirds of it
-    return [1, 2].map(k => { const p = pts[Math.round((pts.length - 1) * k / 3)]; return '<g class="sp" transform="translate(' + p[0] + ' ' + p[1] + ')"><rect x="-15" y="-15" width="30" height="30" rx="6"/><text y="6" text-anchor="middle">S' + k + '</text></g>'; }).join('');
   }
   // a video of the track screen or of the flight before a race (assets/maps/: fly-, corner-, heli-<id>.webm). A pull request's preview on the
   // site (beta/<number>/, tools/predogled.mjs) has no copy of a video that is the same file as main's: MENU.mainVideos, written by that tool,
@@ -327,7 +324,7 @@
     // a soft, blurred copy of the map fills the stage behind the fitted map (beyond even the wide map), so nothing is ever left empty;
     // everything on the map is in g.rot, which fitMaps turns (an open road) about the middle of the map
     return '<div class="dio topmap' + (rally ? ' rally' : '') + (lockd ? ' lock' : '') + '" data-map="' + t.id + '"' + (turn ? ' data-turn="' + turn + '"' : '') + '><div class="mapbg" style="background-image:url(' + L.bg + ')"></div><svg class="mapsvg" viewBox="0 0 ' + T.W + ' ' + T.H + '" preserveAspectRatio="xMidYMid slice" aria-label="Map of ' + esc(t.name) + '"><g class="rot">' +
-      L.html + routeLines(t.id, pts, rally) + (t.group !== 'road' ? splitMarks(pts) : '') + marks(R, M, pts, rally) + '</g></svg><div class="mlab" aria-hidden="true"></div></div>';
+      L.html + routeLines(t.id, pts, rally) + marks(R, M, pts, rally) + '</g></svg><div class="mlab" aria-hidden="true"></div></div>';
   }
   // the cameras' icons (the mockup's, docs/meni-izbira-proge.md »Zadnje odločitve«): 1 a frame with a road in it, 2 a mountain's line and a
   // flag (the flyover), 3 a video camera, 4 two people (the friends' times)
@@ -620,7 +617,7 @@
   function flyLabels() {
     cancelAnimationFrame(flyRaf); flyRaf = 0;
     const box = $('#track-stage .dio.fly', app); if (!box) return;
-    const id = box.dataset.route, R = RT[id], F = R.fly, M = D.routeMaps[id] || {}, v = $('video', box), lab = $('.flab', box), L = R.len;
+    const id = box.dataset.route, R = RT[id], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
     const K = keepOut(box), foot = K.bottom + 8, top = K.top + 46;   // (no name under the head over the picture, nor under the counter and the cameras at its foot)
     // the flyover plays from the run's moment: on a new run from its first frame (the point at the start), not wherever autoplay's clock
     // reached while the video loaded (it is played only once that frame is ready; the poster, with the point at the start, shows until then);
@@ -644,10 +641,9 @@
       v.addEventListener('error', fail, { once: true }); setTimeout(fail, 5000);
       if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
     }
-    const alt = M.alt ? M.alt.map(a => num(a) + ' m') : ['', ''];
-    const tag = (cls, name, sub, icon) => '<div class="fl-' + cls + '">' + (icon || '') + '<b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
-    const loop = !R.open, ring = !!F.loop && loop, sub0 = alt[0] || (M.stage ? M.stage + ' start' : ''), sub1 = alt[1] || '';
-    lab.innerHTML = tag('s start', loop ? 'Start · finish' : M.start || 'Start', sub0, flagSvg(false).replace('<g', '<svg viewBox="-2 -28 20 30" width="18" height="26"><g') + '</svg>') + tag('s finish', loop ? 'Finish' : M.finish || 'Finish', sub1, '<svg viewBox="-2 -28 20 30" width="18" height="26">' + flagSvg(true) + '</svg>');
+    const ring = !!F.loop && !R.open;
+    // over the flyover only the start's grey-white chequered flag, no name, no box and no finish (Matej's choice 6. 12. 2026 on the card meni-chapman-0612)
+    lab.innerHTML = '<div class="fl-s start"><svg viewBox="-2 -28 20 30" width="18" height="26">' + flagSvg(true).replace('fl fin', 'fl fin gw') + '</svg></div>';
     const els = [...lab.children];
     let last = 0, looped = false;
     const step = () => {
@@ -660,7 +656,7 @@
       const f = F.frames[Math.min(F.frames.length - 1, Math.floor(t * F.fps))], W = box.clientWidth, H = box.clientHeight, k = Math.max(W / F.W, H / F.H), ox = (W - F.W * k) / 2, oy = (H - F.H * k) / 2;
       const put = (el, P, on) => { const y = P ? oy + P[1] * k : 0, vis = on && P && P[2] && P[0] > -40 && P[0] < F.W + 40 && P[1] > 0 && y > top && y < H - foot; el.style.opacity = vis ? 1 : 0; if (vis) el.style.transform = 'translate(' + (ox + P[0] * k).toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; };
       const d = f[0];
-      put(els[0], f[1], d < L * 0.12 || (ring && d > L * 0.8)); put(els[1], f[2], !ring && d > L * 0.8);
+      put(els[0], f[1], d < L * 0.12 || (ring && d > L * 0.8));
       flyRaf = requestAnimationFrame(step);
     };
     flyRaf = requestAnimationFrame(step);

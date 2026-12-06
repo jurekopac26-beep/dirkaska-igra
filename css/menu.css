@@ -618,6 +618,7 @@ svg { display: block; }
 .fl .fg { fill: #3fd0ff; stroke: none; }
 .fl.fin rect { fill: #fff; stroke: none; }
 .fl.fin .ck { fill: #10151d; stroke: none; }
+.fl.gw .ck { fill: #9aa2ac; }   /* (the menu's maps: the start's flag grey and white, Matej's choice 6. 12. 2026) */
 /* the route on the map: gold, orange with a white centre line on a rally stage; a point runs along it */
 .rt-o { fill: none; stroke: rgba(8, 12, 20, .75); stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
 path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
@@ -640,8 +641,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .mlab .fl-s { position: absolute; translate: 0 -100%; transform-origin: 0 100%; }   /* (left, top: its bottom left corner; made smaller about it: mapLabels) */
 .mk text .sub { font-size: 16px; font-weight: 600; fill: var(--gold); text-transform: none; }
 /* (2,862 m: a metre, not M) */
-.sp rect { fill: #10151d; stroke: #fff; stroke-width: 2.5; }
-.sp text { font: 900 italic 15px/1 var(--f-ui); fill: #fff; }
 /* version 2: the map from above, nothing over the route but its flags */
 .dio.topmap { display: block; background: #1a2634; }
 .topmap .mapbg { position: absolute; inset: 0; background-position: center; background-size: cover; filter: blur(16px) brightness(.5) saturate(.85); transform: scale(1.18); }
