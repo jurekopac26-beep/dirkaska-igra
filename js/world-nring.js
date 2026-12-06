@@ -15,12 +15,22 @@
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
+  // the forest by the road (OSM: ~82 % of the 60 m band is woods): a tree's trunk no nearer than NR_T0 m past the barrier, a third of them
+  // thinned out to NR_T1 m (the strip the road keepers clear behind the rails); the floor there litter and moss, not a mown lawn (nrForestFloor)
+  const NR_T0 = 2.0, NR_T1 = 4.5;
+  function nrForestFloor(P) {   // NR.colMod: in the woods the mown verge ends ~2 m past the barrier, the forest floor from ~4 m (lighter where no crown is above)
+    const fl = API.nrLCf;
+    return (x, z, c, dd) => { if (dd >= 14 || dd < 1.2) return; const fo = fl(x, z, 1); if (fo < 0.05) return;
+      const m = P.n3(x, z), t = fo * sstep(1.2, 4, dd) * (1 - sstep(9, 14, dd)) * 0.8;
+      c[0] = lerp(c[0], 0.56 + m * 0.16, t); c[1] = lerp(c[1], 0.52 + m * 0.1, t); c[2] = lerp(c[2], 0.52 + m * 0.06, t); };
+  }
+
   function buildNring(scene, tex, opts) {
     const R = rng(9120), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [], ownMarks: true };   // (ownMarks: the decals below paint the tyre marks)
     nrPrep();
-    const P = API.NR, G = P.G;
+    const P = API.NR, G = P.G; if (!P.colMod) P.colMod = nrForestFloor(P);
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const excl = [], eh = new Map(), EHC = 64;   // tree exclusion circles (buildings, crowds, bridges), hashed
@@ -467,14 +477,14 @@
           if (r1 > p) {   // no tree by the land cover: the edge of the woods may still grow here
             if (far || cl === 1 || cl === 3) continue;
             const e = nrEdge(x, z); if (!e || crH(x, z, 5) >= e) continue;
-            let dd = 99; if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0) dd = nn.dd; } if (dd < 3.2 || (dd < 7 && crH(x, z, 6) < 0.35) || excluded(x, z)) continue;
+            let dd = 99; if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0) dd = nn.dd; } if (dd < NR_T0 || (dd < NR_T1 && crH(x, z, 6) < 0.35) || excluded(x, z)) continue;
             const h = crH(x, z, 7), hq = crH(x, z, 8), young = dd < 8 || h < 0.5, sp = young ? (h < 0.3 ? 2 : h < 0.42 ? 0 : 1) : P.n1(x * 2.2 + 500, z * 2.2) < 0.55 ? 0 : 1;
             const hgt = sp === 2 ? Math.min(2.4 + hq * 3.6, (dd - 0.6) * 1.8) : young ? 4.5 + hq * 4 : sp === 0 ? 9 + hq * 5 : 7.5 + hq * 4.5, cv = 0.86 + crH(x, z, 9) * 0.28;   // (a bush by the rails stays clear of them)
             if (sp !== 2 && !clear(x, z, hgt * 0.28)) continue;
             if (plant(sp, false, x, nrGround(x, z) - 0.1, z, crH(x, z, 10) * TAU, hgt * (sp === 2 ? 1.15 : sp === 1 ? 1.05 : 0.95), hgt, [cv, cv, cv * (0.95 + hq * 0.1)])) nEdge++;
             continue;
           }
-          if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 3.2) continue; if (nn.i >= 0 && nn.dd < 7 && r2 < 0.35) continue; }   // (farther out no tree can reach the barriers)
+          if (rd < 48) { const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < NR_T0) continue; if (nn.i >= 0 && nn.dd < NR_T1 && r2 < 0.35) continue; }   // (farther out no tree can reach the barriers)
           if (excluded(x, z)) continue;
           const y = nrGround(x, z), sp = cl === 1 ? (P.n1(x * 2.2 + 500, z * 2.2) < 0.55 + (R() - 0.5) * 0.3 ? 0 : 1) : cl === 2 ? 2 : 1;
           const hgt = sp === 0 ? (10 + R() * 5.5) * (far ? 1.15 : 1) : sp === 1 ? (8.5 + R() * 4.5) * (far ? 1.2 : 1) : 1.6 + R() * 2.4, wid = hgt * (sp === 0 ? 1 : sp === 1 ? 0.95 + R() * 0.25 : 1.1);
