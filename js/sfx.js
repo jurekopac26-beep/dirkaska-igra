@@ -8,7 +8,7 @@ const Sfx = (function () {
   let noiseBuf = null;
   let eng = null, ai = [], squeal = null, rumble = null, wind = null, curbV = null, rainV = null, hiss = null, heli = null, echo = null;
   let gravel = null, spray = null, crowd = null, lastT = 0, pudPrev = false;
-  let stands = null, jet = null, tun = null;   // the grandstands' crowd (every circuit), the Red Bull Ring's jets before the start, a tunnel's ring
+  let stands = null, jet = null, tun = null;   // the grandstands' crowd (every circuit), the Styria circuit's jets before the start, a tunnel's ring
   let sirenV = null, radioV = null;   // the open road: the police siren (the nearest patrol car chasing), the police radio's static
   let lastCrash = 0, running = false;
 
@@ -182,7 +182,7 @@ const Sfx = (function () {
     src.start(); body.start(); mod.start(); wh.start();
     return { out, pn };
   }
-  // the crowd in the grandstands and on the grass (a world with World's crowdPts: the Red Bull Ring): the roar of many voices (noise in
+  // the crowd in the grandstands and on the grass (a world with World's crowdPts: the Styria circuit): the roar of many voices (noise in
   // two bands, swelling slowly), with drums and air horns from the orange fans now and then (standsStep)
   function standsVoice() {
     const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = 0.9;
@@ -1427,7 +1427,7 @@ const Sfx = (function () {
     set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : killarEcho(race, player), 0.6);   // (Los Caracoles: off the rock walls of the ladder)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
-    const W = Wd, pk = W && W.dyn ? W.dyn.pk || W.dyn.air : null, cam = typeof Render !== 'undefined' ? Render.camera : null;   // (the Red Bull Ring's: dyn.air)
+    const W = Wd, pk = W && W.dyn ? W.dyn.pk || W.dyn.air : null, cam = typeof Render !== 'undefined' ? Render.camera : null;   // (the Styria circuit's: dyn.air)
     let hv = 0, hp = 0;
     if (pk && pk.heli && (pk.on || (pk.follow && pk.heli.visible))) {
       const q = pk.heli.position, lx = cam ? cam.position.x : player.x, ly = cam ? cam.position.y : (player.roadY || 0), lz = cam ? cam.position.z : player.z;
@@ -1445,7 +1445,7 @@ const Sfx = (function () {
     if (race) pitStep(race, player, cam);   // (the player's pit stop: the guns, the jacks, the release, the hose, the limiter)
     if (typeof SfxOkolje !== 'undefined') SfxOkolje.step(ctx, bus, race, player, cam, { crowd: cl, stands: stands.lev || 0, tunnel: tun.send.gain.value, pikes, en: enabled, run: running });   // (the sounds by the road: js/sfx-okolje.js)
     if (typeof SfxFurka !== 'undefined') SfxFurka.step(ctx, bus, race, player, cam, enabled && running);   // (Furka: the altitude's own sound, js/sfx-furka.js)
-    // the Red Bull Ring's jets before the start: a roar by the distance to the nearest one
+    // the Styria circuit's jets before the start: a roar by the distance to the nearest one
     let jv = 0; const A = W && W.dyn && W.dyn.air;
     if (A && A.t0 >= 0) for (const m of A.jets) if (m.visible) { const q = m.position, lx = cam ? cam.position.x : player.x, ly = cam ? cam.position.y : 0, lz = cam ? cam.position.z : player.z; jv = Math.max(jv, clamp(1 - Math.hypot(q.x - lx, q.y - ly, q.z - lz) / 420, 0, 1) ** 2); }
     set(jet.out.gain, jv * 0.55, 0.12); set(jet.flt.frequency, 300 + jv * 900, 0.12);

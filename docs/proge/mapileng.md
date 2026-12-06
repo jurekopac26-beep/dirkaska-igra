@@ -34,3 +34,5 @@ Okolica (lasten graditelj `buildMapileng` v `js/world-mapileng.js` s slogom `KR.
 Obremenitev telefona (`tests/golden/perf.json`, nizka podrobnost): v povprečju 149 klicev risanja in 494 tisoč oglišč, največ 178 klicev in 583 tisoč oglišč (od dodelave s terasami).
 
 Podatke proge pripravita orodji `tools/proga-podatki.py` (nastavitve v `tools/mapileng/config.json`) in skupno orodje kratkih prog `tools/kratke/build.py` (`python3 -I tools/kratke/build.py mapileng --osm <surovi OSM>`: podatkovni blok in višine `MAPILENG_H` v `js/tracks/mapileng.js`, zanimivosti ob cesti v `tools/mapileng/extra.json`; `--png` načrt in profil). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js mapileng`): pregrada do 3 m od roba asfalta na 64 % dolžine (levo 33 %, desno 33 %, obe 3 %; povprečno 6,4 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).

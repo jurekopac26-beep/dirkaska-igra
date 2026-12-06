@@ -10,6 +10,8 @@ Cesta II/549 s severa v dolino pod gradom Krásna Hôrka (Slovaška, Gemer), nat
 - **Podatki**: sredinska črta (zadnjih ~90 m pred ciljem makadam, kot v OSM), stranske ceste, stavbe in parkirišča iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`).
 - **Približki**: drevesa, skale in gledalci so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe in grad so poenostavljeni (krila in strehe po obrisih, okna v enakih razmikih), table generične, brez imen podjetij.
 
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js krasnahorka`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,4 m od roba): izletna cona je.
+
 ## Raziskava in dodelava (O-28-6, O-28-7)
 
 Kraj: grad stoji na golem apnenčastem hribu (vrh ~485 m) nad vasjo Krásnohorské Podhradie v Gemerju. Cesta s severa se spušča čez travnike in pas njiv, vas je 230 m in več od ceste; pokopališče in jami Malá in Veľká pivnica sta ~220 m stran (zunaj 60 m, zato ne v igri). Požar 2012 je zanetil ogorek v suhem rastju na pobočju, strehe so bile obnovljene do oktobra 2015 (igra kaže grad celega).

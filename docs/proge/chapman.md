@@ -29,6 +29,8 @@ Okolica:
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
 
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js chapman`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
+
 ## Raziskava za dodelavo (28. 11. 2026, `dodelava/chapman`)
 
 Merilo je Pikes Peak (`docs/dodelava-prog.md`). Spodaj so samo dejstva iz virov; česar vir ne pove, ni v igri.

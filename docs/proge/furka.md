@@ -43,6 +43,8 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py furka --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`; `led` doda ledenike na daljni teren). Vire glej v `README.md` pod »Zasluge«.
 
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js furka`): pregrada do 3 m od roba asfalta na 3 % dolžine (levo 3 %, desno 3 %, obe 3 %; povprečno 6,3 m od roba), manj kot polovica: izletna cona je.
+
 ## Dodelava (O-28-36): kaj je narejeno
 - **Ronski ledenik od blizu** (`js/world-furka-ledenik.js`, podatki `tools/furka-ledenik.py`): v oddaljenem pogledu se blok 2,25 × 3,75 km (jezik, ledni slap, spodnji del zgornjega ledenika, jezero) nadomesti z lastno mrežo na 41,7 m (55 × 91 oglišč, 9216 trikotnikov, en klic risanja) iz Copernicus DEM GLO-30 in ESA WorldCover 2021: led po višini in naklonu, razpoke, ledni slap, morene ob robu, pokrivala nad lednim jezikom ob hotelu, mlečno jezero. Robna oglišča so enaka oddaljeni mreži (brez šiva).
 - **Zvok višine** (`js/sfx-furka.js`): veter od 2.045 m do sedla vse močnejši, na sedlu piš; ob hotelu zavetje pobočja; talnica ledenika ob iztoku jezera (stran po kameri); redki žvižgi svizcev nad 2.100 m podnevi. Splošni veter `js/sfx-okolje.js` za Furko utihne.

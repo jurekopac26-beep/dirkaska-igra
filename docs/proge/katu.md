@@ -20,6 +20,8 @@ Okolica:
 - **Dolina**: reka Čulišman (bregovi iz OpenStreetMap; zelenkasto modra ledeniška voda, ki ob dolini pada navzdol) z brzicami, kjer bela voda teče s tokom mimo skal, kamp ob vznožju spusta z jurtami, brunaricami, ograjami in tablo na vhodu, kampi turistov iz OpenStreetMap (Kurkure, Ažu, baza Ajhan in dva brez imena) s šotori, jurtami, ognjišči, ljudmi in avtomobili, lesena stranišča, viseča brv čez reko (pot do slapov) z blagajno na začetku, leteči cilj s tablami kot na Ouninpohji (rumena 100 m pred ciljem, rdeča na cilju, STOP 200 m za njim).
 - Navijači stojijo na startu, na vrhu, ob lasnicah, pri kontrolnih točkah in na cilju ter vzklikajo, ko pripelješ mimo. Jeseni macesni porumenijo in trava postane slamnata, pozimi je vse pod snegom (makadam je steptan).
 
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js katu`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,2 m od roba): izletna cona je.
+
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
 
 - **Lega**: Republika Altaj, okraj Ulagan, ~47 km od vasi Ulagan; rob Ulaganske planote nad kanjonom Čulišmana (50,91° S, 88,21° V). Kartografi ga imajo za uročišče, ne pravo sedlo: »prelaz« so ga poimenovali turisti; ime pomeni »soteska« oz. »trdna razpoka« (Plantarium; Altapress).
