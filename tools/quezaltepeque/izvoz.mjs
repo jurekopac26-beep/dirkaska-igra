@@ -14,5 +14,7 @@ try {
     return { N: T.N, len: T.len, line, lc: g, cls, test: !!def.test, pending: !!def.pending, rastje: w.rastje || null };
   });
   fs.writeFileSync(process.argv[2], JSON.stringify(d));
+  const km = /const QZ_TLA = \[([^\]]+)\]/.exec(fs.readFileSync(new URL('../../js/world-quezaltepeque.js', import.meta.url), 'utf8')), K = km ? km[1].split(',').map(Number) : null;
+  if (K && d.rastje && d.rastje.tla && d.rastje.tla.some((v, k) => Math.abs(v - K[k]) > 0.005)) console.log('OPOZORILO: QZ_TLA', K, 'ni množilnik graditelja', d.rastje.tla.map(v => +v.toFixed(3)), '(popravi QZ_TLA v js/world-quezaltepeque.js)');
   console.log('N', d.N, 'len', d.len, 'lc', d.lc, 'test', d.test, d.pending, 'clsN', d.cls.length, 'rastje', JSON.stringify(d.rastje));
 } finally { await browser.close(); srv.close && srv.close(); }
