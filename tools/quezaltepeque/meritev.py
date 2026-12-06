@@ -32,3 +32,13 @@ if '-v' in sys.argv:
     for sd, nm in ((0, 'left'), (1, 'right')):
         print(nm, 'game trees ', ' '.join('%3d' % v for v in game(1)[sd])); print(nm, 'WC trees   ', ' '.join('%3d' % v for v in wc([10])[sd]))
         print(nm, 'game scrub ', ' '.join('%3d' % v for v in game(2)[sd])); print(nm, 'game built ', ' '.join('%3d' % v for v in game(3)[sd])); print(nm, 'WC built   ', ' '.join('%3d' % v for v in wc([50])[sd]))
+if '-k' in sys.argv:   # the crowns' height (Meta / WRI canopy height, chm.png) where the game has scrub (class 2) off the old lava (OSM's bare rock, lu 11):
+    from PIL import Image   # by 250 m of the game's lap (from the start line) within 60 m of the road, and one share for the land farther out
+    cx = lc['x0'] + (np.arange(lc['nx']) + .5) * lc['cell']; cz = lc['z0'] + (np.arange(lc['nz']) + .5) * lc['cell']; gx, gz = np.meshgrid(cx, cz); o = np.arange(4) * 4.0 - 6
+    P = np.concatenate([np.stack([(gx + a).ravel() + OX, (gz + b).ravel() + OZ], 1) for a in o for b in o]); kk = np.tile(cls.ravel(), 16); s2, d2 = A.query(P)
+    def cell(name):
+        G = J['grids'][name]; a = np.asarray(Image.open(os.path.join(HERE, G['file']))); jx = np.floor((P[:, 0] - G['x0']) / G['cell']).astype(int); jz = np.floor((P[:, 1] - G['z0']) / G['cell']).astype(int)
+        ok = (jx >= 0) & (jx < a.shape[1]) & (jz >= 0) & (jz < a.shape[0]); v = np.full(len(P), -1.0); v[ok] = a[jz[ok], jx[ok]]; return v
+    ch = cell('chm'); lu = cell('lu'); q = (kk == 2) & (lu != 11) & (ch >= 0); t = q & (ch >= 5); nr = np.abs(d2) <= hi; S = 250.0; ns = int(np.ceil(A.L / S)); sc = np.minimum((((s2 - K0 * step) % A.L) / S).astype(int), ns - 1)
+    print('scrub off the lava within %d m: crowns >= 5 m %.1f %%, their height (quartiles)' % (hi, 100 * (t & nr).sum() / (q & nr).sum()), np.percentile(ch[t & nr], [25, 50, 75]).round(1), '; farther out %.1f %%' % (100 * (t & ~nr).sum() / (q & ~nr).sum()), np.percentile(ch[t & ~nr], [25, 50, 75]).round(1))
+    print('by 250 m of the lap (share >= 5 m, %):', ' '.join('%d' % round(100 * (t & nr & (sc == i)).sum() / max(1, (q & nr & (sc == i)).sum())) for i in range(ns)), ' cells:', ' '.join('%d' % (q & nr & (sc == i)).sum() for i in range(ns)))
