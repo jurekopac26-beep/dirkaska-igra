@@ -1,0 +1,13 @@
+// Paket sredstev »mediji«: zemljevidi (assets/maps) in glasba (assets/music).
+// Namesti se skupaj z aplikacijo (install-time), ker je osnovni modul AAB omejen na ~200 MB.
+// Vsebino napolni: node tools/android.mjs
+plugins {
+    id 'com.android.asset-pack'
+}
+
+assetPack {
+    packName = "mediji"
+    dynamicDelivery {
+        deliveryType = "install-time"
+    }
+}
