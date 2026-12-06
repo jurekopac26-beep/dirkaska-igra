@@ -81,10 +81,10 @@ def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e
 
 # the junction of the park road with Sowol-ro (the tool's s ~2406-2466): OSM's two ways meet at a node with a 3 m sideways jog (left R31,
 # right R8, left R48 on the raw line) that is not on the road; smoothed there only, tapered in and out (docs/pregled-voznje/skupina-6.md)
-JUNCTION = (2406, 2466)
+JUNCTION = (2406, 2466); JUNCTION_W = 0.4
 def line_smoothed():
     P = LINE.copy(); sm = ndimage.gaussian_filter1d(LINE, 3.0, axis=0, mode='nearest'); s = np.arange(NP) * STEP
-    a, b = JUNCTION; w = np.clip(np.minimum(s - (a - 20), (b + 20) - s) / 20, 0, 1)[:, None]
+    a, b = JUNCTION; w = np.clip(np.minimum(s - (a - 20), (b + 20) - s) / 20, 0, 1)[:, None] * JUNCTION_W
     return P * (1 - w) + sm * w
 
 def build_track():
@@ -166,7 +166,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), a0=alt[0], a1=alt[1], atop=int(round(HT.max())), hs=hs, desc=json.dumps(DESC, ensure_ascii=False),
            desc_en=json.dumps(DESC_EN), widths=json.dumps(widths()), names='\n'.join(names), pts=pts, start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)),
            alt=json.dumps(alt), cps=json.dumps(cps), mcs=json.dumps(MEDALS['cs']), mwet=json.dumps(MEDALS['wet']['cs']))
-    path = os.path.join(ROOT, 'js', 'tracks', 'seoul.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'tracks', 'seoul.js')
+    # keep the side-road rows that tools/cesta/izvoz.py wrote (comment + stranske line) right before points
+    if os.path.exists(path):
+        old = open(path).read().split('\n'); i = next((k for k, l in enumerate(old) if l.startswith('    stranske: ')), None)
+        if i is not None:
+            j = i
+            while j > 0 and old[j - 1].startswith('    //'): j -= 1
+            src = src.replace('    points: [', '\n'.join(old[j:i + 1]) + '\n    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB; heights %.1f-%.1f m above the sea; names %s' % (hk.min(), hk.max(), [nm.split('"n": ')[1].split(',')[0] for nm in names]))
 
 # ---- the scenery data for js/world-seoul.js (js/data/seoul.js: var SE_DATA) ----
