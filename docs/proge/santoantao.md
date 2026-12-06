@@ -30,3 +30,5 @@ Okolica (gradi jo svoj graditelj `buildSantoAntao` v `js/world-santoantao.js`; t
 Obremenitev telefona (`tests/golden/perf.json`, nizka podrobnost): v povprečju 158 klicev risanja in 284 tisoč oglišč, največ 190 klicev in 320 tisoč oglišč.
 
 Podatke proge pripravijo orodja `tools/proga-podatki.py` (nastavitve v `tools/santoantao/config.json`), `tools/santoantao/build.py` (`python3 -I tools/santoantao/build.py`: podatkovni blok in višine `SANTOANTAO_H` v `js/tracks/santoantao.js`; `--png` načrt in profil) in za drevesa ob cesti `tools/santoantao/krosnje.py` (`python3 -I tools/santoantao/krosnje.py`: `krosnje.png` in blok krošenj `ch` v `js/tracks/santoantao.js`; `--zapisi` samo blok). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js santoantao`): pregrada do 3 m od roba asfalta na 24 % dolžine (levo 10 %, desno 15 %, obe 0 %; povprečno 7,7 m od roba), manj kot polovica: izletna cona je.
