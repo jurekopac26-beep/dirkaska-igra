@@ -860,5 +860,5 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     box(g, x - c * 0.62, y, z - s * 0.62, 3.4, 2.3, 0.06, u, [0.55, 0.68, 0.76], null, true);
   }
 
-  World.cesta = { finish, crte, precne, oznake, OZNAKE, zrno, ZRNO, stranske, svetilka, postaja, CRTE, PROGE, BELA, RUMENA };
+  World.cesta = { finish, crte, precne, stranske, svetilka, postaja, oznake, OZNAKE, zrno, ZRNO, CRTE, PROGE, BELA, RUMENA };
 })();
