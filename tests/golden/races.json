@@ -2557,7 +2557,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0acf2830324e508eda6ae319"
+  "digest": "e82b4c98cbbee9641ba5a386"
  },
  "ujarras/cs/rain": {
   "finished": 13,
@@ -2597,7 +2597,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "792e9ae4b461d1a608ef6fdc"
+  "digest": "d46c33f60915aa5fa9475285"
  },
  "ghoufi/cs": {
   "finished": 13,
@@ -2952,52 +2952,52 @@
  "hiva/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 176.86,
+  "winner": 177.28,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c0b8afaf8bcc2fb0c5d49467"
+  "digest": "2612d84f803f2e25e3e0f21d"
  },
  "hiva/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 207.46,
+  "winner": 207.82,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1531557239eab5214a5d0d20"
+  "digest": "5c3fbd81992933e81b1cebb9"
  },
  "hiva/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 158.52,
+  "winner": 159.41,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fc30bedcc52e37e31ca744d9"
+  "digest": "d56c115af37c2360f41427f3"
  },
  "hiva/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 161.28,
+  "winner": 161.07,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1bd202c115a8fc911593335a"
+  "digest": "3dc44fd4a5be6023d66ee872"
  },
  "hiva/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 171.98,
+  "winner": 172.42,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f0015df4c0c68791ee17f840"
+  "digest": "72c753a0703f32123945cb3e"
  },
  "mapileng/cs": {
   "finished": 13,
@@ -3607,7 +3607,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0e20eeadf19f411902d40bf5"
+  "digest": "840cd8dff9a5c3dc02987d57"
  },
  "krasnahorka/cs/rain": {
   "finished": 13,
@@ -3617,7 +3617,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7b86f79ab9f163c946d2aa90"
+  "digest": "e29b9dbe7ae3e608e39e743f"
  },
  "krasnahorka/cs/formula": {
   "finished": 13,
@@ -3647,7 +3647,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1656cb3b0d8fabfcf486e6d1"
+  "digest": "5c060afe43ff8124f4c48785"
  },
  "trebevic/cs": {
   "finished": 13,
