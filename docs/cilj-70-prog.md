@@ -1,4 +1,4 @@
-# Cilj 1.0: 70 prog na `main` (pregled 4. 12. 2026, osvežen ob 16.00)
+# Cilj 1.0: 70 prog na `main` (pregled 4. 12. 2026, osvežen 6. 12.)
 
 Naloga: odločitev uporabnika 4. 12. (»25«). Rok: 70 pravih prog na `main` do 23. 12. 2026. Stanje `main` in odprtih PR 4. 12. ob 16.00 (osvežitev: svež `origin/main`, štetje datotek v `js/tracks/`, stanje PR po GitHubu). Kode ta pregled ne spreminja.
 
@@ -9,6 +9,12 @@ Naloga: odločitev uporabnika 4. 12. (»25«). Rok: 70 pravih prog na `main` do 
 - **Novo od jutra:** #1149 in #1212 sta v »Ready for review« (CI teče), #1539 ni več osnutek; #1544 Perućac je nov osnutek; spor z `main` imajo zdaj #1212, #1241, #1320, #1369, #1503, #1504, #1505, #1544 (po jutranjem pregledu jih je bilo manj).
 - Verigi `docs/nove-proge.md` in `docs/gorske-proge.md`: **nobena proga brez PR**. Vse so na `main`, prenesene v `docs/nove-proge-1-0.md` ali »ne začni« (Yungas, Pau, Punta del Este, Puerto Madero; brez izletne cone), ostale odpadejo po pravilu ena proga na državo.
 - Na `main` z `pending: true` (ne štejejo): Crystal Palace in Dadès (pravi po #1149), Džebel Hafit (odločanje), Irishtown (zanimivosti potrdi uporabnik), Kudowa-Zdrój, Medvode (ne šteje med 70), London in Marrakesh (v test po #1149).
+
+## Osvežitev 6. 12.
+- Na `main` je še vedno **115 datotek, 69 brez `test`/`pending`** (67 brez dvojnikov države); od 4. 12. ni bila združena nobena proga. Manjkajo še **3**.
+- **#1149**: Ready for review, CI rdeč (5 neuspehov, 9 uspehov) → najprej popravek CI.
+- Spor z `main` zdaj: #1212, #1356, #1369, #1503, #1504, #1505, #1539, #1544, #1468, #1294; **brez spora**: #1241 (novo), #1496, #1497. #788 in #1295–#1299, #1098: GitHub stanja še ni izračunal.
+- Spremeni napoved: #1356 ima spor, #1241 ga nima več; pot do 70 ostaja #1149 → #788.
 
 ## Odprti PR z novimi progami
 
