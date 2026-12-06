@@ -209,3 +209,14 @@ Račun croatiadata strani Odločitve še nima (točka 4 zgoraj), strani 1–3 pa
 - 30. 11. 2026 (Združevanje): #803 ni združen; spoj z mainom brez sporov (rubberLap in rubberArc se ne bijeta), a povezani testi (27) v 3500 s niso končani (9 OK, nobenega pravega padca), zato ni potrjen zelen; potrebna sta posebna tek (npr. `PERF_ONLY` po progah) in Matejeva odločitev iz opisa PR.
 - 30. 11. 2026 (Združevanje): #1277 ni združen; vse 12 vej vozil sem spojil vanjo (spori v `js/cars/promet.js`, `index.html` rešeni, veja `promet-avti` pushana), a `npm run test:related` pade v `lang.test.js` (angleški opisi 10 vozil), `kit.test.js` (`-x.js` datoteke, roster) in ob razbitju delov (pkompaktnix, postri, pkupex, pterenec, pelektricni: kos višji od 0,30 m); treba ločiti znane padce od novih na `main` in popraviti.
 - #1277 (promet-avti) ni združen: test:related se je ustavil po časovni omejitvi (37 od 64, browser/fleet 1979 s ni končan, brez prave napake), Promet seja poroča 63 od 64 z isto rdečo fleet nring kot main; potrebna je Matejeva odločitev ali nočni krog.
+
+## trki-zastoj
+
+Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1391) in Trki #1061 obstala. Viri: #608, #1391, #1061, #1162, `docs/vrsta.md`.
+
+- **Zadnji commiti:** #608 (`trki/realizem`) 2. 12. 21.43 (`0212ff01`); #1391 (`trki/m1-jedro`) 2. 12. 23.05 (`ccdd6e72`, »v delu«); #1061 2. 12. 23.03 (spoj #608). Od takrat ni novih commitov.
+- **#608:** zadnji krog CI na glavi je rdeč (»Fizika, AI in dirke«, brskalnik 5/10); `slip` in `medvode` sta odvisna od semena že na `main`. Po predaji čaka odločitev `trki-608-semena-2-12` (novi semeni, `dovoli medvode`). Tega ključa v `docs/vprasanja.md` ni, odgovora ne najdem. Ob tem pravilo (30. 11.) dovoljuje `main` ob zelenih testih.
+- **#1391 (M1):** narejen samo `barKind`; cv 6 v `js/core.js`, vrstica »Trki«, odpadli deli, testi in slike so odprti. CI preskočen ali preklican (osnutek). Seja je obstala sredi razreza `core.js`; vzrok (Fable omejitev ali konec seje) iz GitHuba ni razviden.
+- **#1061:** osnutek, dvakrat spojen s #608; čaka #608 na `main` in odločitev `velika-vozila-1061-vozila` (7 datotek vozil; spreminjata jih še #685 in #480).
+- **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
+- **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
