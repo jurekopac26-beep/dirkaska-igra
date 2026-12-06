@@ -27,3 +27,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 - **Pravno**: cesta je znana s kolesarskih dirk in priprav kolesarjev; v igri in opisih ni nobene omembe dirk, kolesarjev, ekip ali oseb, ne imen lokala in kioskov ob vozlu. Samo zemljepisna imena (Sa Calobra, Coll dels Reis, Nus de sa Corbata, Font de sa Mata, Torrent d'Es Racó, Els Castellots, Replà de sa Neu, Serra de Tramuntana, Mallorca) in številka ceste (Ma-2141).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py sacalobra --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js sacalobra`): pregrada do 3 m od roba asfalta na 59 % dolžine (levo 31 %, desno 34 %, obe 6 %; povprečno 6,1 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
