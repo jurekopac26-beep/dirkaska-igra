@@ -1552,52 +1552,52 @@
  "dades/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 119.14,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
+  "winner": 228.35,
+  "spins": 1,
+  "walls": 3,
+  "rescues": 1,
   "nan": false,
-  "digest": "8e0b8a5cbf916f9696610857"
+  "digest": "c91c3270d126d4de24e329e6"
  },
  "dades/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 142.17,
+  "winner": 270.67,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "df16841eb6214957f32cd0c3"
+  "digest": "57dcce773a528ffd68a784ee"
  },
  "dades/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 111.54,
+  "winner": 202.8,
   "spins": 0,
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "85b0970fd4a0d55a083c9e96"
+  "digest": "a85ae98b375dd12b57a496e7"
  },
  "dades/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 111.45,
+  "winner": 205.18,
   "spins": 0,
-  "walls": 0,
+  "walls": 5,
   "rescues": 0,
   "nan": false,
-  "digest": "517d9495d52447e3079aafcf"
+  "digest": "e7e82c7da77da69e1fc96a60"
  },
  "dades/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 119.14,
+  "winner": 227.18,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6d68a6dbd42e7cebd7a6af3e"
+  "digest": "c76f3493ccd6495174d8ebbb"
  },
  "furka/cs": {
   "finished": 13,
