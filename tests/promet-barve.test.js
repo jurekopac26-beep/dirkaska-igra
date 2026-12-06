@@ -1,4 +1,4 @@
-// The traffic's colours (js/render.js, RD_CAR … RD_BIKE): no black and no very dark vehicles (CLAUDE.md, »Barve avtov«), every colour at
+// The traffic's colours (js/render.js, RD_CAR, RD_CAR2 … RD_BIKE): no black and no very dark vehicles (CLAUDE.md, »Barve avtov«), every colour at
 // least LUMA_MIN in Rec.601 luma (0-255); and the kinds of traffic vehicles all have their colours (the box truck too, js/core.js TFK[6]).
 //   node tests/promet-barve.test.js
 'use strict';
@@ -9,7 +9,7 @@ const LUMA_MIN = 80;
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const luma = (c) => 0.299 * (c >> 16 & 255) + 0.587 * (c >> 8 & 255) + 0.114 * (c & 255);
-for (const name of ['RD_CAR', 'RD_VAN', 'RD_TRUCK', 'RD_BOX', 'RD_BUS', 'RD_MOTO', 'RD_BIKE']) {
+for (const name of ['RD_CAR', 'RD_CAR2', 'RD_VAN', 'RD_TRUCK', 'RD_BOX', 'RD_BUS', 'RD_MOTO', 'RD_BIKE']) {
   const m = src.match(new RegExp(`\\b${name}\\s*=\\s*\\[([^\\]]*)\\]`));
   check(`${name} is there`, !!m);
   if (!m) continue;

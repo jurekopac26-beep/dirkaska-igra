@@ -6713,14 +6713,15 @@ const Render = (function () {
     g = G(); World.box(g, 0, 0.12, -0.2, 0.3, 0.46, 0.17, 0, TM, [0.2, 0.2, 0.22]); out.pack = g.geometry();   // a hiker's backpack
     return out;
   }
-  // ---- Promet: možnosti nadgradnje vozil v prometu (grafika/promet-vozila; ?vozila=a|b|c, brez: zdaj) ----
+  // ---- Promet: vozila v prometu. Privzeto različica C (odločitev 6. 12. 2026); za primerjavo ?vozila=zdaj|a|b|c ----
+  // zdaj: prejšnje tri oblike (rdCarGeo, ploščata kolesa, paleta RD_CAR);
   // A: lupine parkiranih avtov (World.parkedCar, 3 oblike); B: 6 oblik, okrogla kolesa s platišči, ogledala, kljuke, letve, antena;
   // C: avtomobili iz garaže (p*, js/cars/p*-x.js) od blizu (do RD_NEAR m), dlje lupine B. En klic risanja na obliko (instancing).
   const RD_NEAR = 35;
   const rdCi = (u, n) => n === 3 ? Math.floor(u * 7.3) % 3 : Math.min(n - 1, Math.floor(((u * 31.7) % 1) * n));   // (a car's shape from its colour's number: the three of now as before)
-  const RD_VZ = (() => { try { const q = new URLSearchParams(location.search).get('vozila'); return /^[abc]$/.test(q || '') ? q : ''; } catch (e) { return ''; } })();
-  // barve kot na cesti (bela, srebrna, siva prevladujejo; temne le dve od šestnajstih: »ne prevladujejo«)
-  const RD_CAR2 = [0xf2f2ef, 0xeeeeea, 0xc4c8cc, 0xb3b8bd, 0x8f959c, 0x6e747b, 0x3a3f46, 0x24344f, 0x2e63b0, 0x6f8fb0, 0xb3261f, 0x8c2a2a, 0x4f7f5a, 0xb59a72, 0xd8cdb4, 0xe0b23a];
+  const RD_VZ = (() => { try { const q = new URLSearchParams(location.search).get('vozila'); return q === 'zdaj' ? '' : /^[abc]$/.test(q || '') ? q : 'c'; } catch (e) { return 'c'; } })();
+  // barve kot na cesti (bela, srebrna, siva prevladujejo); nobene črne ali zelo temne (CLAUDE.md, »Barve avtov«; tests/promet-barve.test.js)
+  const RD_CAR2 = [0xf2f2ef, 0xeeeeea, 0xc4c8cc, 0xb3b8bd, 0x8f959c, 0x7a8087, 0x9fb6c9, 0x3f8f9a, 0x2e63b0, 0x6f8fb0, 0xc02a24, 0xb0383a, 0x4f8a5c, 0xb59a72, 0xd8cdb4, 0xe0b23a];
   function rdFixCode(geo) {   // (parkedCar's paint shaded off the exact code: back onto it, its shade in r)
     const a = geo.attributes.color.array;
     for (let i = 0; i < a.length; i += 3) if (a[i] > 0.25 && a[i + 2] > 0.25 && Math.abs(a[i] - a[i + 2]) < 0.06 && a[i + 1] < 0.06) { const s = Math.min(1, (a[i] + a[i + 2]) / 2); a[i] = s; a[i + 1] = 0; a[i + 2] = s; }
@@ -6758,6 +6759,7 @@ const Render = (function () {
     if (RD_VZ === 'a') return { near: [rdShellGeo(1), rdShellGeo(5), rdShellGeo(3)], pal: RD_CAR };
     if (RD_VZ === 'b') return { near: RD_PK.map(k => rdShellGeo(k, true)), pal: RD_CAR2 };
     if (RD_VZ === 'c') { const ids = RD_KIT.filter(id => { const M = Core.MODELS.find(m => m.id === id); return M && M.kit && kitEntry(M).status === 'ok'; });
+      if (!ids.length) return { near: RD_PK.map(k => rdShellGeo(k, true)), pal: RD_CAR2 };   // no kit to be had: B
       return { near: ids.map(rdKitGeo), mid: ids.map((id, i) => rdShellGeo(RD_PK[i % 6], true)), pal: RD_CAR2 }; }
     return null;
   }
