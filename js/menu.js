@@ -267,9 +267,8 @@
   function mark(x, y, name, sub, fin, cls) {   // a flag on the map and its name (with a dark edge round the letters: readable on any land; no name: the flag alone)
     return '<g class="mk ' + (cls || '') + '" transform="translate(' + x + ' ' + y + ')"><circle r="6"/>' + MAPFLAG + (name ? '<text x="' + (fin ? -6 : 6) + '" y="-46" text-anchor="' + (fin ? 'end' : 'start') + '">' + esc(name) + (sub ? '<tspan class="sub" x="' + (fin ? -6 : 6) + '" dy="-20">' + esc(sub) + '</tspan>' : '') + '</text>' : '') + '</g>';
   }
-  function marks(R, M, pts, rally) {   // the start and the finish (a closed track: one flag, no name)
-    const a = pts[0], b = pts[pts.length - 1], A = M.alt;
-    return R.open ? mark(a[0], a[1], M.start || 'Start', A ? num(A[0]) + ' m' : rally ? 'SS start' : '', false, 's') + mark(b[0], b[1], M.finish || 'Finish', A ? num(A[1]) + ' m' : '', true, 'f') : mark(a[0], a[1], '', '', false, 's');
+  function marks(R, M, pts) {   // the start's flag alone, no name and no finish (Matej's comment 6. 12. 2026 on the card meni-chapman-0612: the boxes with the names go)
+    return mark(pts[0][0], pts[0][1], '', '', false, 's');
   }
   function routeLines(id, pts, rally) {   // the route (whole from the start), its trail (mapTrail), then a glowing point running along it (mapDots moves it; its glow a gradient: cheap to move)
     const d = pathD(pts), c = rally ? ['#fff0dc', '#ffffff'] : ['#ffe07a', '#ffd23a'];

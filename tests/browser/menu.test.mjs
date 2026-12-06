@@ -1256,7 +1256,7 @@ try {
       const c = (e) => { const r = e.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
       const st = root.querySelector("#track-stage"), pic = st.querySelector(".dio"), svg = st.querySelector(".topmap svg");
       const out = { name: root.querySelector(".where .w2").textContent, head: root.querySelector(".where").textContent.replace(/\\s+/g, " ").trim(), pic: c(pic), nb: [...root.querySelectorAll(innerWidth > innerHeight ? ".rcard[data-k='-1'], .rcard[data-k='1']" : ".nb")].map(c), scr: [innerWidth, innerHeight] };
-      if (svg) { out.rot = svg.querySelector("g.rot").getAttribute("transform") || ""; out.s = c(svg.querySelector(".mk.s circle")); const f = svg.querySelector(".mk.f circle"); out.f = f ? c(f) : null; out.line = c(svg.querySelector("path.rt-o")); out.flags = [...svg.querySelectorAll(".mk")].map(g => [!!g.querySelector(".fl .ck"), +g.querySelector(".fl rect").getAttribute("width"), !!g.querySelector("text")]); out.names = [...st.querySelectorAll(".mlab .fl-s")].map(c); out.boxes = [...st.querySelectorAll(".mlab .fl-s")].map(e => { const b = e.querySelector("b").getBoundingClientRect(), m = e.querySelector("small"), r = m && m.getBoundingClientRect(); return [e.className, getComputedStyle(e.querySelector("b")).backgroundColor, r ? +(r.top >= b.bottom - 1 && Math.abs(r.right - b.right) < 12) : -1]; }); const ld = svg.querySelector("image.land"); out.land = ld ? c(ld) : null; out.keep = [...st.querySelectorAll(":scope > .cams, :scope > .wxv, :scope > .hgraph, :scope > .tcount")].concat([...root.querySelector(".thead").children]).map(c); }
+      if (svg) { out.rot = svg.querySelector("g.rot").getAttribute("transform") || ""; out.s = c(svg.querySelector(".mk.s circle")); const f = svg.querySelector(".mk.f circle"), e = svg.querySelector("path.rt-o"), q = e.getPointAtLength(e.getTotalLength()), N = e.getScreenCTM(); out.f = f ? c(f) : { x: N.a * q.x + N.c * q.y + N.e, y: N.b * q.x + N.d * q.y + N.f }; out.line = c(svg.querySelector("path.rt-o")); out.flags = [...svg.querySelectorAll(".mk")].map(g => [!!g.querySelector(".fl .ck"), +g.querySelector(".fl rect").getAttribute("width"), !!g.querySelector("text")]); out.names = [...st.querySelectorAll(".mlab .fl-s")].map(c); out.boxes = [...st.querySelectorAll(".mlab .fl-s")].map(e => { const b = e.querySelector("b").getBoundingClientRect(), m = e.querySelector("small"), r = m && m.getBoundingClientRect(); return [e.className, getComputedStyle(e.querySelector("b")).backgroundColor, r ? +(r.top >= b.bottom - 1 && Math.abs(r.right - b.right) < 12) : -1]; }); const ld = svg.querySelector("image.land"); out.land = ld ? c(ld) : null; out.keep = [...st.querySelectorAll(":scope > .cams, :scope > .wxv, :scope > .hgraph, :scope > .tcount")].concat([...root.querySelector(".thead").children]).map(c); }
       out.tall = st.classList.contains("tall"); out.st = c(st); out.th = c(root.querySelector(".thead")); out.row = c(root.querySelector(".trow")); out.wx = c(st.querySelector(".wxv")); out.cams = c(st.querySelector(".cams")); out.cnt = c(st.querySelector(".tcount")); const gr = st.querySelector(".hgraph"); out.gr = gr ? c(gr) : null;
       if (svg && out.tall) {   // (the route's line on the screen, 201 points along it: under none of the things over the card or beside it)
         const p = svg.querySelector("path.rt-o"), L = p.getTotalLength(), M = p.getScreenCTM(), pts = []; for (let i = 0; i <= 200; i++) { const q = p.getPointAtLength(L * i / 200); pts.push([M.a * q.x + M.c * q.y + M.e, M.b * q.x + M.d * q.y + M.f]); }
@@ -1272,13 +1272,12 @@ try {
     T.check(`${w}x${h}: the neighbours' ${side ? 'cards' : 'buttons'} at the same place on Vršič and on the next track`, v1.name === 'Vršič' && v2.name !== 'Vršič' && v1.nb.length === 2 && v2.nb.length === 2 && same(v1.nb[0], v2.nb[0]) && same(v1.nb[1], v2.nb[1]), JSON.stringify({ v1: v1.nb, v2: v2.nb }));
     if (w === 412) T.check('Vršič\'s head: the place alone, "VRŠIČ" (no height)', v1.head === 'Vršič', v1.head);
     const inPic = (r, p, e) => r.l >= p.l - e && r.r <= p.r + e && r.t >= p.t - e && r.b <= p.b + e;
-    // the flags (Matej's choice 27. 11. 2026, option 1): black and white squares, 1.5 times the flyover's (24 wide); an open road one at the start
-    // and one at the finish, each named; a closed track one flag, no name over it (no "Start · finish")
-    const okF = (v) => v.flags && v.flags.every(f => f[0] && f[1] === 24) && (v.flags.length === 2 ? v.flags.every(f => f[2]) && v.names.length === 2 : v.flags.length === 1 && !v.flags[0][2] && v.names.length === 0);
-    T.check(`${w}x${h}: the map's flags checkered, 1.5 times the flyover's; an open road both named, a closed track one flag without a name (the next track: only if it shows its map)`, okF(v1) && v1.flags.length === 2 && (!v2.flags || okF(v2)), JSON.stringify({ v1: v1.flags, v2: v2.flags, n2: v2.names && v2.names.length }));
-    T.check(`${w}x${h}: the whole route (start to finish) and the names of its flags are inside the picture, the names upright`, inPic(v1.line, v1.pic, 6) && v1.names.length >= 2 && v1.names.every(n => inPic(n, v1.pic, 1) && n.w > n.h), JSON.stringify({ line: v1.line, pic: v1.pic, names: v1.names }));
-    T.check(`${w}x${h}: the flags' names in boxes as the flyover's (the start's white, the finish's dark), the height in a small box under the name at its right`,
-      v1.boxes.length === 2 && v1.boxes[0][0] === 'fl-s start' && v1.boxes[1][0] === 'fl-s finish' && v1.boxes[0][1] === 'rgb(255, 255, 255)' && v1.boxes[1][1] !== v1.boxes[0][1] && v1.boxes.every(b => b[2] === 1), JSON.stringify(v1.boxes));
+    // the flag (Matej's choice 27. 11. 2026, option 1): black and white squares, 1.5 times the flyover's (24 wide); since Matej's comment of
+    // 6. 12. 2026 (the card meni-chapman-0612: »Zbrisi napis v belem in crnem okvircku. Ostane naj samo belo siva zastava na startu proge«)
+    // on every map, an open road's too, one flag at the start, no name over it and no box with a name
+    const okF = (v) => v.flags && v.flags.length === 1 && v.flags[0][0] && v.flags[0][1] === 24 && !v.flags[0][2] && v.names.length === 0;
+    T.check(`${w}x${h}: the map's flag checkered, 1.5 times the flyover's; one at the start, no name, no box with a name (an open road too; the next track: only if it shows its map)`, okF(v1) && (!v2.flags || okF(v2)), JSON.stringify({ v1: v1.flags, v2: v2.flags, n1: v1.names.length, n2: v2.names && v2.names.length }));
+    T.check(`${w}x${h}: the whole route (start to finish) and the start's flag are inside the picture`, inPic(v1.line, v1.pic, 6) && inPic(v1.s, v1.pic, 1), JSON.stringify({ line: v1.line, pic: v1.pic, s: v1.s }));
     // the real land painted round the map (wide-<id>.webp, wide_map.py) covers the whole picture: no blurred or empty edge, in the frame turned or not
     const covers = (l, p) => !!l && l.l <= p.l + 1 && l.r >= p.r - 1 && l.t <= p.t + 1 && l.b >= p.b - 1;
     // (on its side a turned open road's map smaller than its land where the route must stay clear of the card's rows: the land then reaches
@@ -1290,9 +1289,7 @@ try {
     // every real track with a map (the real list again: back to the title, Single race, Circuit race): the route and its names inside the
     // picture, the painted land over all of it
     await page.click('.thead [data-act="back"]'); await click(page, 'single'); await click(page, 'mode:race'); await click(page, 'cam:1'); await page.waitForTimeout(500);
-    const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], under = [], close = [], talls = [], tallBad = [], hits = [], shape = []; let maps = 0, pk = null;
-    const over = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-    const share = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) / Math.min(a.w * a.h, b.w * b.h);   // (how much of the smaller name the other covers)
+    const ids = await page.evaluate(() => Menu.debug().list), cut = [], bare = [], talls = [], tallBad = [], hits = [], shape = []; let maps = 0, pk = null;
     for (let k = 0; k < ids.length; k++) {
       const id = await page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; });
       if (await page.evaluate((id) => !!(window.ROUTES || {})[id] && !Core.TRACKS.find(d => d.id === id).test, id)) {   // (the test tracks aside)
@@ -1305,11 +1302,11 @@ try {
           if (m.tall) { talls.push(id); if (m.hit.length) hits.push(id + ': ' + m.hit.join(' ')); if (!/^rotate\((-90|-?180) /.test(m.rot || '')) shape.push(id + ' not turned'); }
           if (Math.abs(m.st.h - 236 * g.k) > 1 || Math.abs(m.st.w - 384 * g.k) > 1) shape.push(id);
         }
-        if (m.names) { maps++; if (!inPic(m.line, m.pic, 6) || !m.names.every(n => inPic(n, m.pic, 1))) cut.push(m.name); if (m.land && !(side && m.tall ? along(m.land, m.pic) : covers(m.land, m.pic))) bare.push(m.name + (side && m.tall ? ' ' + across(m.land, m.pic).toFixed(2) : '')); if (m.names.some(n => m.keep.some(k => over(n, k)))) under.push(m.name); if (m.names.length === 2 && share(...m.names) > (w === 640 ? 0.15 : 0)) close.push(m.name + ' ' + share(...m.names).toFixed(2)); }
+        if (m.names) { maps++; if (!inPic(m.line, m.pic, 6) || !inPic(m.s, m.pic, 1) || m.names.length || m.flags.length !== 1) cut.push(m.name); if (m.land && !(side && m.tall ? along(m.land, m.pic) : covers(m.land, m.pic))) bare.push(m.name + (side && m.tall ? ' ' + across(m.land, m.pic).toFixed(2) : '')); }
       }
       await click(page, 'track:1');
     }
-    T.check(`${w}x${h}: on every real track's map (${maps}) the route and the names of its flags are inside the picture`, maps >= 5 && !cut.length, JSON.stringify(cut));
+    T.check(`${w}x${h}: on every real track's map (${maps}) the route and the start's flag inside the picture, one flag, no names`, maps >= 5 && !cut.length, JSON.stringify(cut));
     // an open road's map is turned to run up the frame (start below, finish above) in a frame not much wider than tall, else it lies; on
     // its side always (its card tall, below)
     const tall = !!pk && (side || pk.pic.w / pk.pic.h < 1.3), turned = !!pk && /^rotate\(-90 /.test(pk.rot || '');
@@ -1321,9 +1318,6 @@ try {
     if (side) T.check(`${w}x${h}: on its side, camera 1, an open road's map (${talls.join(', ')}) turned in its card, every card its size as before (384 × 236 of the drawing's px); the route clear of the weather, the cameras, the counter, the graph, the arrows and the neighbours' cards`,
       talls.length >= 5 && !tallBad.length && !hits.length && !shape.length, JSON.stringify({ talls, tallBad, hits, shape }));
     T.check(`${w}x${h}: on every map the painted land covers the whole picture (on its side a turned open road's map: most of the way across it one way)`, !bare.length, JSON.stringify(bare));
-    T.check(`${w}x${h}: on every map the names of the flags are not under the head, the graph, the weather, the counter or the cameras' buttons`, maps >= 5 && !under.length, JSON.stringify(under));
-    // (on the smallest screen on its side, the card 276 × 169, two long names over flags close together can't both be clear: there they cover each other least)
-    T.check(`${w}x${h}: on every map the names of the two flags apart${w === 640 ? ' (here at most a corner of one over the other)' : ''}`, maps >= 5 && !close.length, JSON.stringify(close));
     // the quick list (sklop 8): upright a sheet from the bottom the screen's width, on its side a panel at the right the screen's height;
     // its buttons big enough for a finger, the flags and the countries' names not cut; a country's tracks and a track's card in it, the
     // card's Select and Race! in sight without scrolling
