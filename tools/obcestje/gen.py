@@ -52,17 +52,25 @@ if tid=='kagerod':
     out['GATES']=g
 if tid=='batangas':
     H=[]
+    def inpoly(x,z,Q):
+        c=False
+        for i in range(len(Q)):
+            (ax,az),(bx,bz)=Q[i],Q[i-1]
+            if (az>z)!=(bz>z) and x<(bx-ax)*(z-az)/(bz-az)+ax: c=not c
+        return c
+    SCH=[pts(nds) for wid,nds,tg in W if tg.get('amenity')=='school']   # the school's buildings all drawn (two are 231-234 m out)
     for wid,nds,tg in W:
         if 'building' not in tg: continue
         P=pts(nds); d=min(d2(*p) for p in P)
-        if d<=60 or d>230: continue
+        cx=sum(p[0] for p in P)/len(P); cz=sum(p[1] for p in P)/len(P)
+        if d<=60 or (d>230 and not any(inpoly(cx,cz,Q) for Q in SCH)): continue
         x,z,L,Wd,ang=obb(P)
         if L<Wd: L,Wd,ang=Wd,L,ang+math.pi/2
         H.append(('w'+wid,[r1(x),r1(z),r1(L),r1(Wd),round(math.degrees(ang))%180, round(d)]))
     out['HOUSES']=H
     for wid,nds,tg in W:
         lu=tg.get('landuse')
-        if lu in('orchard','farmyard'): out[lu]=('w'+wid,flat(rdpc(pts(nds),0.5)), round(min(d2(*p) for p in pts(nds))))
+        if lu in('orchard','farmyard') and (lu not in out or min(d2(*p) for p in pts(nds))<out[lu][2]): out[lu]=('w'+wid,flat(rdpc(pts(nds),0.5)), round(min(d2(*p) for p in pts(nds))))
     for wid,nds,tg in W:
         if tg.get('amenity')=='school' or tg.get('leisure')=='resort': out[tg.get('amenity') or 'resort']=('w'+wid,round(min(d2(*p) for p in pts(nds))),len(nds))
     for nid,(la,lo,tg) in N.items():
