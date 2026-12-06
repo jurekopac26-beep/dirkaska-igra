@@ -25,7 +25,7 @@ const FILE = path.join(REPO, 'tests', 'golden', 'perf.json');
 // the camera's shake on (Nastavitve · Tresenje kamere, off by default since 2. 11. 2026), as when the references were recorded: its jitter
 // draws from Math.random, which the seeded run shares with the race, so with it off the race goes otherwise and the six samples fall
 // elsewhere on the lap (the jitter itself adds no draw call); tools/obremenitev.mjs the same. And the knocks between cars as when the
-// references were recorded (Trki med avti: Stara, crV 4; the default since 2. 11. 2026 is Simulacija): the knock moves the cars otherwise,
+// references were recorded (Trki med avti: Stara, crV 4; the game's default is Realistična since 12. 11. 2026): the knock moves the cars otherwise,
 // so where the six samples fall and how many rivals are in view there goes with it (the cost of a car is the same in every version; on the
 // Nordschleife the busiest sample took 361k vertices against 354k, the fleet's heaviest one-make fields 430k against 402k: where the cars
 // were, not what they cost). tests/browser/fleet.test.mjs, which measures its fields against these references, the same
@@ -252,7 +252,9 @@ try {
 } finally {
   await browser.close(); await srv.close();
 }
+// (the keys that are not a track's, _wreck: the fleet test's allowance for a wreck with its doors open, are kept as they are)
 // ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them)
 const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-')));
-if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
+if (update) { const keep = {}; for (const k in golden) if (k[0] === '_') keep[k] = golden[k];
+  fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(keep, out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
 else T.done();
