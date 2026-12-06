@@ -190,7 +190,7 @@
     const bridgeAt = new Uint8Array(N); for (const [a, b] of BR) for (let s = a - 4; s <= b + 4; s += ds / 2) bridgeAt[T.idx(s)] = 1;
     const startArea = (i) => { const d = dS(i * ds); return d > L - 320 || d < 140; };
     const OG = World.ograje && World.ograje.za('livorno') ? World.ograje : null;   // (OSM's guard rails, fences and avenues: js/world-ograje.js, only the look)
-    const PF = OG ? OG.proste(T, LD.walls, nrNear, nrGround) : null;   // (OSM's fences away from the road; its guard rails are main's own rail along the whole lap)
+    const PF = OG ? OG.proste(T, LD.walls, nrNear, nrGround) : null;   // (OSM's fences and rails beyond the barrier; the barrier itself is the guard rail below)
     const OB = World.obcestje && World.obcestje.za('livorno') ? World.obcestje.gradi(T, { id: 'livorno', Pt, lc: (x, z) => nrLCf(x, z, 3), onRoad: (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), brez: (i) => !!bridgeAt[i] || startArea(i) }) : null;   // (the kerbs, posts, signs and chevrons by the road: js/world-obcestje.js)
     const kindAt = (i) => (bridgeAt[i] ? 2 : startArea(i) ? 1 : 0);   // 0 guard rail, 1 white wall and fence, 2 parapet
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });

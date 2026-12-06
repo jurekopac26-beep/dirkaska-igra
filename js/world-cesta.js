@@ -503,6 +503,26 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     o.cestaMat = rm; o.cestaRobData = V.rob;
   }
 
+  /* ---- Grafika AAA, H2′ (docs/grafika-aaa.md, N1-N9): the road markings a builder adds by sources, gated per track. OZNAKE[id]: the
+     markings switched on for the track (default none: 0); a frozen track (test, pending) never takes any, whatever the table says.
+     kildare: 'robRumena' the broken yellow edge line (S.I. 205/2026, RRM 025: about 2 m of line, 2 m of gap, 0.1-0.15 m wide) on the
+     two-lane regional road beside the circuit (js/world-kildare-obcestje.js), not on the circuit itself ---- */
+  const OZNAKE = { kildare: { robRumena: 1 } };
+  function oznake(T, kljuc) {
+    const d = T && T.def; if (!d || d.test || d.pending) return 0;
+    const z = OZNAKE[d.id]; return z && z[kljuc] ? 1 : 0;
+  }
+  /* ---- Grafika AAA, SR1: the asphalt's grain in the sun's light, gated per track (default none: 0; a frozen track never). ZRNO[id]:
+     tile (m: the grain texture's tile, Tex's zrno()), dal (m: where the glint has faded out), k (its strength, of the sun's light), sij
+     (the stones' polish: the glint's width). Only from SREDNJA up (tier 1); NIZKA keeps the grain baked into the asphalt's colour alone
+     (0 ms). spa: the pilot (N4/N5); an assumption, no source on its own mix yet: a circuit's fine dense-graded asphalt of crushed stone. on: 0 until N9's
+     measurement on a weak and a mid phone (the coordination's decision); a capture turns it on with ZRNO.spa.on = 1 before the build ---- */
+  const ZRNO = { spa: { on: 0, tile: 1.0, dal: 38, k: 0.42, sij: 90 } };
+  function zrno(T, tier) {
+    const d = T && T.def; if (!d || d.test || d.pending || (tier == null ? 2 : tier) < 1) return null;
+    const z = ZRNO[d.id]; return z && z.on ? z : null;
+  }
+
   /* ---- side roads for the look only (package E, docs/realizem/paket-e.md) ----
      ceste: the generator's rows [s, side, class (0 a driveway or a track, 1 a street, 2 tertiary, 3 secondary or a main road), width (m),
      one-way, end (0 fades into the terrain, 1 joins another of these roads), [x, z, …]]; the side and the place of the mouth are taken
@@ -841,24 +861,5 @@ ${V.paint ? '  float ceA0 = 1.0 - step( 0.03, vPaint );\n  diffuseColor.rgb *= m
     box(g, x - c * 0.62, y, z - s * 0.62, 3.4, 2.3, 0.06, u, [0.55, 0.68, 0.76], null, true);
   }
 
-  /* ---- Grafika AAA, H2′ (docs/grafika-aaa.md, N1-N9): the road markings a builder adds by sources, gated per track. OZNAKE[id]: the
-     markings switched on for the track (default none: 0); a frozen track (test, pending) never takes any, whatever the table says.
-     kildare: 'robRumena' the broken yellow edge line (S.I. 205/2026, RRM 025: about 2 m of line, 2 m of gap, 0.1-0.15 m wide) on the
-     two-lane regional road beside the circuit (js/world-kildare-obcestje.js), not on the circuit itself ---- */
-  const OZNAKE = { kildare: { robRumena: 1 } };
-  function oznake(T, kljuc) {
-    const d = T && T.def; if (!d || d.test || d.pending) return 0;
-    const z = OZNAKE[d.id]; return z && z[kljuc] ? 1 : 0;
-  }
-  /* ---- Grafika AAA, SR1: the asphalt's grain in the sun's light, gated per track (default none: 0; a frozen track never). ZRNO[id]:
-     tile (m: the grain texture's tile, Tex's zrno()), dal (m: where the glint has faded out), k (its strength, of the sun's light), sij
-     (the stones' polish: the glint's width). Only from SREDNJA up (tier 1); NIZKA keeps the grain baked into the asphalt's colour alone
-     (0 ms). spa: the pilot (N4/N5); an assumption, no source on its own mix yet: a circuit's fine dense-graded asphalt of crushed stone. on: 0 until N9's
-     measurement on a weak and a mid phone (the coordination's decision); a capture turns it on with ZRNO.spa.on = 1 before the build ---- */
-  const ZRNO = { spa: { on: 0, tile: 1.0, dal: 38, k: 0.42, sij: 90 } };
-  function zrno(T, tier) {
-    const d = T && T.def; if (!d || d.test || d.pending || (tier == null ? 2 : tier) < 1) return null;
-    const z = ZRNO[d.id]; return z && z.on ? z : null;
-  }
   World.cesta = { finish, crte, precne, stranske, svetilka, postaja, oznake, OZNAKE, zrno, ZRNO, CRTE, PROGE, BELA, RUMENA };
 })();
