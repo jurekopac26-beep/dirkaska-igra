@@ -28,5 +28,5 @@ Dirkališče na planoti province Batangas južno od Manile pri Rosariu, v pravi 
 - **Zanimivosti do 60 m:** ovinki in ravnine (11 z vrsticami komentatorja; seznam potrjen 6. 12., odločitev A), tribune, boksi, sadovnjak w975562695. Drugih zemljepisnih zanimivosti do 60 m OSM nima.
 - **Narejeno 4. 12. 2026:** gore in griči do 50 km na obzorju, pas morja na vzhodu, višine dreves po karti krošenj.
 - **Narejeno 6. 12. 2026:** svež OSM (uradni API, okvir ~2 × 1,7 km) je enak izvlečku iz 23. 11.; dodani zadnji dve stavbi šole (231–234 m). Stavbe letovišča so že narisane. Dvorišča kmetij so 224 m in dlje, njihove stavbe 409 m in dlje (tam ni narisana nobena vaška stavba), pet jih je za mejo pokrovnosti (600 m), zato niso narisana. Uporabnik je potrdil 11 zanimivosti in pas morja.
-- **Kaj še manjka:** nasadi v vrstah na njivah (OSM vrste posevkov nima; samo s potrditvijo uporabnika); golden `world.json` prek `golden.yml`.
+- **Kaj še manjka:** nasadi v vrstah na njivah ostanejo, kot so: OSM vrst posevkov ne pozna (koordinacija 6. 12.). Golden `world.json` samo prek `golden.yml` v Actions. Imena gor ostanejo do Matejeve odločitve na kartici batangas-gore-0612 (predlog: brez imen).
 - **Viri raziskave:** Copernicus DEM GLO-30 (ploščice N13–N14, E120–E121), ESA WorldCover 2021, © OpenStreetMap (ODbL 1.0); vsi so že v »Zaslugah« v `README.md`.
