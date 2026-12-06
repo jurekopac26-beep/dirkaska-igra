@@ -9,3 +9,5 @@ Kronometer: vzpon od starta (2862 m) do vrha (4301 m) proti uri, brez nasprotnik
 - **Vir poti in višin**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js pikes`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
+
+**Rastje po meritvah (Realizem G, 6. 12. 2026)**: gozdna meja, trava in tundra nad gozdom ter odtenki tal in krošenj sledijo 20 izmerjenim pasovom ob pravi cesti (ESA WorldCover 2021, Sentinel-2, OSM). Podrobnosti in številke: `docs/realizem/paket-g.md`, »Pikes Peak, ZDA: pasovi rastja po višini«.
