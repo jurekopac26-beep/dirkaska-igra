@@ -852,52 +852,52 @@
  "balea/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 116.49,
-  "spins": 1,
-  "walls": 1,
+  "winner": 163.96,
+  "spins": 0,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "86263bba276e02adb1cc90e1"
+  "digest": "c13184c062e443f67df616af"
  },
  "balea/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 139.23,
+  "winner": 195.06,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "23d3e25d556b44cafe8bc1b5"
+  "digest": "baacbd1dac13e14087549b74"
  },
  "balea/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 104.81,
+  "winner": 149.88,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4fbe93a1a25d38599f5e981c"
+  "digest": "294a74bd7733617103f4a2c0"
  },
  "balea/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 106.24,
+  "winner": 150.37,
   "spins": 0,
-  "walls": 0,
+  "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "f3048a3d5675d5fb3688b82e"
+  "digest": "7b2fd6eca2d1638e27ac486b"
  },
  "balea/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 116.78,
-  "spins": 0,
-  "walls": 0,
+  "winner": 165.68,
+  "spins": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "2fa2deb6d9228882bfbc751c"
+  "digest": "01e2039f7a5cf043eb587604"
  },
  "hafit/cs": {
   "finished": 13,
