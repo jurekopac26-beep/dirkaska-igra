@@ -1,6 +1,6 @@
 # Vrstni red združevanja (4. 12. 2026, osvežen)
 
-Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode; **nič ni združeno**, `main` je še na 69ea2be (3. 12. 06:33 UTC). Vir: stanje odprtih PR na GitHubu 4. 12. (spor, preverjanje, zaostanek za `main`, skupne datoteke) in poročila na #1160 od 4. 12. 0.00 UTC.
+Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode; 4. 12. je bil `main` na 69ea2be; stanje 6. 12. glej »Spremembe«. Vir: stanje odprtih PR na GitHubu 4. 12. (spor, preverjanje, zaostanek za `main`, skupne datoteke) in poročila na #1160 od 4. 12. 0.00 UTC.
 
 **Prednost:** (1) PR brez skupnih datotek z drugimi odprtimi PR, CI in dokumenti, #1533 prvi; (2) proge (cilj 70 na `main`), najprej zbirke prog, nato posamezne; (3) ostale zbirne veje (grafika, obcestje, garaža), #1548 (golden po progah) zadnji. Rdeči, sporni in čakajoči so v razdelku B.
 
@@ -14,6 +14,7 @@ Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode;
 
 ## Spremembe od prejšnje različice
 
+- **6. 12.:** `main` na ea27ade (svež spoj); iz A združenih 10 (#1193, #1348, #1368, #1380, #1388, #1395, #1396, #1401, #1498, #1533), zaprtih brez združitve 6 (#1454, #1455, #1458, #1466, #1476, #1485). Odprtih PR zdaj 322; ostali vrstni red velja.
 - Zaprtih brez združitve: 27 (prej 338 odprtih); novih: 9 (#1544–#1552). Odločitev o #1398, #1539, #788, #1389, #1392 še čaka uporabnika.
 - Zamenjave: #1327 in #1378 prehiteva #1545; #1290, #1314, #1315 so v #1317 in #1322; #1295, #1296, #1299 so dvojniki #1369. Odvisnosti #1399 in #1493 (#1100) ter #1330 (#1506) kažejo na zaprte PR: pred združitvijo preveri, ali še veljajo.
 - Red prog: #1253 pred #1539; #955 → #1365 → #1208; #788 → #1212 → #1241. Veja `proge/ella-6-7-km` (a8e4c90) nima PR.
@@ -23,7 +24,7 @@ Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode;
 
 | # | PR | Naslov | Skupina | Odvisnosti | Stanje |
 |---|---|---|---|---|---|
-| 1 | #1533 | CI: Stran na main v svoji skupini concurrency | CI/orodja | — | pripravljen: preverjen 4. 12. |
+| 1 | #1533 | CI: Stran na main v svoji skupini concurrency | CI/orodja | — | **združen do 6. 12.** |
 | 2 | #1545 | Pravila 4. 12. | dokumenti | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 3 | #1383 | CI: meja telefona na vsakem PR z grafiko (O-2-14) | CI/orodja | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 4 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (O-2-20) | CI/orodja | — | pripravljen: preverjen 4. 12. |
@@ -37,23 +38,23 @@ Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode;
 | 12 | #1444 | Optimizacija: delež klicev in oglišč po gradnikih (O-3-16) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 13 | #1451 | Optimizacija: skupni gradnik world-gore.js (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 14 | #1452 | Optimizacija: skupni gradnik world-prelaz.js (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 15 | #1454 | Optimizacija Bâlea, Romunija (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 16 | #1455 | Optimizacija Trebević, Bosna in Hercegovina (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
+| 15 | #1454 | Optimizacija Bâlea, Romunija (partyslo) | grafika | — | **zaprt brez združitve do 6. 12.** |
+| 16 | #1455 | Optimizacija Trebević, Bosna in Hercegovina (partyslo) | grafika | — | **zaprt brez združitve do 6. 12.** |
 | 17 | #1456 | Optimizacija Izoard, Francija (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 18 | #1457 | Optimizacija Furka, Švica (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 19 | #1458 | Optimizacija Gudauri, Gruzija (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
+| 19 | #1458 | Optimizacija Gudauri, Gruzija (partyslo) | grafika | — | **zaprt brez združitve do 6. 12.** |
 | 20 | #1459 | Optimizacija Porto Moniz, Portugalska (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 21 | #1464 | Optimizacija El Jem, Tunizija (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 22 | #1465 | Optimizacija Mombasa, Kenija (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 23 | #1466 | Optimizacija Harju, Finska (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
+| 23 | #1466 | Optimizacija Harju, Finska (partyslo) | grafika | — | **zaprt brez združitve do 6. 12.** |
 | 24 | #1472 | Optimizacija: Santo Antão, Zelenortski otoki – manj klicev risanja in oglišč (O-3-16, partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 25 | #1473 | Optimizacija: Nürburg, Nemčija – manj klicev risanja in oglišč (O-3-16, partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 26 | #1475 | Optimizacija: Isalo, Madagaskar – manj klicev risanja in oglišč (O-3-16, partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 27 | #1476 | Optimizacija Cusco, Peru (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
+| 27 | #1476 | Optimizacija Cusco, Peru (partyslo) | grafika | — | **zaprt brez združitve do 6. 12.** |
 | 28 | #1477 | Optimizacija Pikes Peak, ZDA (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 29 | #1479 | Optimizacija Spa, Belgija (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 30 | #1484 | Optimizacija Medeu, Kazahstan (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 31 | #1485 | Optimizacija Llogara, Albanija (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
+| 31 | #1485 | Optimizacija Llogara, Albanija (partyslo) | grafika | — | **zaprt brez združitve do 6. 12.** |
 | 32 | #1486 | Optimizacija Hiva, Uzbekistan (partyslo) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 33 | #1535 | Obcestje skupine B, 1. del: Ghoufi, Izoard, Kågeröd, Kildare brez podatkov v OSM (P122) | obcestje | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 34 | #1538 | Obcestje: pregled vseh prog in podatkov v OSM | obcestje | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
@@ -85,8 +86,8 @@ Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode;
 | 60 | #1361 | Pikes Peak (asfalt): opis izletne cone (manjkajoče po #1193) | dokumenti | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 61 | #1362 | Portobelo: opis izletne cone (po #1193) | dokumenti | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 62 | #1364 | Katu-Jaryk: opis izletne cone (0 %, po pregledu #1193) | dokumenti | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 63 | #1380 | Predloga za seje (O-2-14-4) | dokumenti | #1545 | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 64 | #1498 | Pregled: zakaj Trki M1 in #1061 stojita (trki-zastoj) | dokumenti | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
+| 63 | #1380 | Predloga za seje (O-2-14-4) | dokumenti | #1545 | **združen do 6. 12.** |
+| 64 | #1498 | Pregled: zakaj Trki M1 in #1061 stojita (trki-zastoj) | dokumenti | — | **združen do 6. 12.** |
 | 65 | #1542 | Dokumenti: vrstni red združevanja odprtih PR (4. 12.) | dokumenti | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 66 | #1543 | Dokumenti: pregled cilja 70 prog (4. 12.) | dokumenti | — | pripravljen: preverjen 4. 12. |
 | 67 | #1544 | Raziskava: predlogi prog 4. 12. (Srbija, Gvatemala, Dominikanska republika) | dokumenti | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
@@ -173,12 +174,12 @@ Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode;
 | 148 | #1319 | Gneča: risanje tekmecev v manj klicih, popravki brez vidne spremembe | obcestje | — | pripravljen: preverjen 4. 12. |
 | 149 | #1390 | Perf: meje na vseh progah (batangas, harju, pembrey) | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 150 | #1391 | Trki M1: jedro trkov (cv 6, vrstica Trki, barKind, odpadli deli) | grafika | — | zelen, a zaostaja za `main` (4): najprej spoj `main` |
-| 151 | #1395 | Promet: več vrst vozil (O-3-15, partyslo) | obcestje | — | pripravljen: preverjen 4. 12. |
-| 152 | #1396 | Promet po pravilih (O-3-15, partyslo) | obcestje | — | pripravljen: preverjen 4. 12. |
+| 151 | #1395 | Promet: več vrst vozil (O-3-15, partyslo) | obcestje | — | **združen do 6. 12.** |
+| 152 | #1396 | Promet po pravilih (O-3-15, partyslo) | obcestje | — | **združen do 6. 12.** |
 | 153 | #1397 | Telefon: samodejna kakovost in sence (O-3-15, partyslo) | grafika | — | pripravljen: preverjen 4. 12. |
 | 154 | #1399 | Lombok za telefon: manj klicev risanja (spoji šele za #1100) | grafika | #1100 (zaprt) | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 155 | #1400 | Perf: manj JS na sličico (matrike, risanje) | grafika | — | pripravljen: preverjen 4. 12. |
-| 156 | #1401 | Katu-Jaryk: gostota macesnov po virih (realizem, O-3-3) | grafika | — | pripravljen: preverjen 4. 12. |
+| 156 | #1401 | Katu-Jaryk: gostota macesnov po virih (realizem, O-3-3) | grafika | — | **združen do 6. 12.** |
 | 157 | #1422 | Telefon: start dirke brez zamrznitve (O-3-14) | grafika | — | pripravljen: preverjen 4. 12. |
 | 158 | #1423 | Telefon: teren daleč z manj oglišči (O-3-14) | grafika | — | pripravljen: preverjen 4. 12. |
 | 159 | #1427 | Telefon: enakomerne sličice (O-3-16, partyslo) | grafika | — | pripravljen: preverjen 4. 12. |
@@ -253,19 +254,19 @@ Za sejo Združevanje (partyslo). Pripravila koordinacija jure.kopac26 brez kode;
 | 228 | #954 | Meni: graf višine na skupnem merilu, brez dolžine (osnutek) | igra/meni | — | pripravljen: preverjen 4. 12. |
 | 229 | #1067 | Kratko prvenstvo: 5 pravih prog zapored s točkami (osnutek) | igra/meni | — | pripravljen: preverjen 4. 12. |
 | 230 | #1169 | Meni, kamera 1: proga cela od začetka, šahovska zastava 1,5× (b+c) | igra/meni | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 231 | #1193 | Pregled 70 prog (O-28-3): orodje in popis, kaj manjka progam | igra/meni | — | pripravljen: preverjen 4. 12. |
+| 231 | #1193 | Pregled 70 prog (O-28-3): orodje in popis, kaj manjka progam | igra/meni | — | **združen do 6. 12.** |
 | 232 | #1357 | Ella: opis izletne cone (po #1193) | dokumenti | #1193 | pripravljen: preverjen 4. 12. |
 | 233 | #1273 | Pravno: Caracoles brez imena lokala (Hotel Portillo) | igra/meni | — | pripravljen: preverjen 4. 12. |
 | 234 | #1330 | Pregled vožnje, skupina 1 | igra/meni | #1506 (zaprt) | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 235 | #1337 | Seoul: zgladi skok črte na križišču s Sowol-ro (popravek vožnje) | igra/meni | — | pripravljen: preverjen 4. 12. |
 | 236 | #1339 | Popravek vožnje: Mombasa, Kenija – zaobljena križišča | igra/meni | — | pripravljen: preverjen 4. 12. |
 | 237 | #1342 | Popravek vožnje: sovoznik prvi klic med lučmi (Tapini, skupina 7) | igra/meni | — | pripravljen: preverjen 4. 12. |
-| 238 | #1348 | Nestabilni testi 2. 12.: radio.test bere okno za gorivo v zapisu | igra/meni | — | pripravljen: preverjen 4. 12. |
-| 239 | #1368 | Pravno: rbring brez imen resničnih oseb | igra/meni | — | pripravljen: preverjen 4. 12. |
+| 238 | #1348 | Nestabilni testi 2. 12.: radio.test bere okno za gorivo v zapisu | igra/meni | — | **združen do 6. 12.** |
+| 239 | #1368 | Pravno: rbring brez imen resničnih oseb | igra/meni | — | **združen do 6. 12.** |
 | 240 | #1374 | Pravno: Harju brez vira z imenom prireditve in imen šol; Zasluge brez imena osebe | igra/meni | — | pripravljen: preverjen 4. 12. |
 | 241 | #1375 | Pravno: fizika brez imena komercialne igre (arkadna fizika) | igra/meni | — | pripravljen (96/97; ena časovna meritev v menu.test nestabilna) |
 | 242 | #1377 | Pravno: Montréal brez imena prireditve (prenos iz #1265) | igra/meni | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
-| 243 | #1388 | Predaja: predloga 5 vrstic in --kratko (O-2-22) | igra/meni | #1545 | pripravljen: preverjen 4. 12. |
+| 243 | #1388 | Predaja: predloga 5 vrstic in --kratko (O-2-22) | igra/meni | #1545 | **združen do 6. 12.** |
 | 244 | #1394 | AI v dežju (paket): aiPace nring + brez plina pri polnem volanu (#1338) | igra/meni | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 245 | #1549 | Garaža: enako razbit in umazan avto kot na cilju dirke | garaža | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
 | 246 | #763 | Zbirna Realizem G: rastje in tla po meritvah na 12 pravih progah | grafika | — | pripravljen: svež `main`, brez rdečega; testi še niso ponovljeni |
