@@ -53,3 +53,98 @@ Nadaljnje meritve so na Spa.
   - klici risanja pri polju razbitih avtov (283 od ~300);
   - vpliv na vožnjo pri »Vklop« spremeni čase krogov in teste voženj (privzeto ga ni);
   - začetek je odvisen od #460, #480 in #516.
+
+## Zasnova izvedbe (12. 11. 2026)
+
+Navodilo za graditelje paketa v #608 (veja `trki/realizem`, stanje `205f89b2`). Kratice: R `js/render.js`, C `js/core.js`, G `js/game.js`, H `index.html`, L `js/lang.js`; številke so vrstice tega stanja (išči po imenu funkcije). Sidra prve polovice so preverjena v kodi; sidra druge polovice so bila preverjena 19. 11. (oznaka »Preverjeno 19. 11.« pri točki; kjer koda po poznejši odločitvi odstopa, velja zapis v `docs/trki-realizem.md`). **Prva polovica:** K (odpadlo kolo) in P1, nato vmesno preverjanje z več agenti. **Druga polovica:** P4 → P2 → P5 → P3 → P6.
+
+**Mejnik M2 (6. 12. 2026, veja `trki/m2-sledi-steklo`).** Ta razdelek je z zbirne veje prinesen po delih: v kodi so P1, P4, P5, P6, prah ob betonskem zidu in iz P3 samo videz koles (P3.1). K (odpadlo kolo), P2 (motor), vleka in tresenje krmila (P3.2–5) ter vmesno preverjanje pridejo z mejnikom M3; njihovih razdelkov in vrstic tabele tu še ni, zato številke točk niso povsod zaporedne. Točke so zasnova z 12. 11.; kjer zgrajena koda odstopa, velja `docs/trki-realizem.md`. Za M2 posebej:
+
+- P1: ključi `xBody` … `xShake` niso izbrisani, njihovih deset vrstic je skritih (`hidden`), vrstica `xHandle` ostane vidna do M3; `DEF.dmgDet` je 0, Podrobne vklopi enkratni preklop `tdgp-defaults-v7`; `XC.near`, `xNearStep` in `xWant` niso zgrajeni, `xGroundCap` ostane 48; drobci 1–3 cm so prišli s P4 (»Poškodbe P1: videz Razbijanja privzeto«, »Razlike od »Zasnove izvedbe««).
+- Pravilo 1 v celoti velja šele s K (M3): na M2 odpadlo krilo formule še vzame podtlak (`aeroK`) in goreča guma KOLIBRIja bočni oprijem (`KT.burn`) tudi pri Samo videz. S K prideta tudi dela (a) in (b) testa P1.12.
+- P1.14: reference se posodabljajo samo z `golden.yml` v Actions (O-1-32), ne lokalno.
+- P4.1: vir barve sledi zapiše jedro (`fxSrc`, `Core.fxKOf`; »Dva avta v istem koraku (20. 11.)«). P4.4: brazda golega pesta se na M2 riše samo pri avtih s kompletom delov.
+- P5.3: v dirki s prijatelji da `xPhys` na M2 `{}` (stekla na cesti ni); `{ net: 1 }` pride z M3.
+- Odstopanji M2 od zbirne veje: **prah ob betonskem zidu se na zamrznjenih progah (`test: true`, `pending: true`) ne riše** (izris jih izpusti); `barKind` imata tudi Mapileng in Tatev.
+
+Razrez po datotekah: `tools/trki/m2-razrez.md`.
+
+### Pravila za vse korake
+
+1. **Samo videz ne spremeni vožnje.** Vožnja (`stepCS`, `stepNova`, `aiDrive`, strategija boksov) bere poškodbe samo pri `dmgMode === 2`. Vsak nov člen je pri nepoškodovanem avtu točna identiteta (`* (1 - k * x)` z `x = 0` ali `+ (pogoj ? člen : 0)`), enak v obeh poteh (C:2890/3135, C:2903/3146, C:2935/3178), brez prerazporeditve izrazov. Avto, ki se ničesar ne dotakne, vozi v vseh treh načinih do številke enako.
+2. **Brez novih naključnih števil v jedru** in brez spremembe števila ali vrstnega reda obstoječih (`spawnDebris` C:7640, `debrisHit` C:3782, `ruleDrop` C:3475, `wheelRule` C:3482, `puncture` C:4177). Kar vpliva na stanje, je funkcija stanja (`dmg`, `dz`, `cd`, pot, hitrost) ali zgoščena vrednost (vzorec `xRollStart` C:2271).
+3. **Videz je določen s podatki trka.** Razpored drobcev, razpok in lusk pride iz semena (`c.id`, točka stika `lx, lz`, moč `amt`) v lastnem generatorju izrisa (`uuRng`/`ownRnd` R:3346–3347). Nova koda izrisa ne kliče `Math.random` in nikoli ne piše v `Car` ali `Race`.
+4. **Novo stanje jedra** gre v predmet na avtu (kot `flt`, `kt`, `wreck`), ne v navadno polje ali seznam (`stateLine` v `tests/lib/sim.js` bi premaknil vse reference); ponastavita ga `repairCar` C:8555 in `_mend` C:8566. Avtov `c.net` nič ne premika, poškoduje ali upočasni; dirka s prijatelji ostane `setCrash({})`, `setTest({})`.
+5. **Splošno, ne po modelih.** Nova koda bere vloge delov in okvirje (`geometry.userData.ranges[ime]`, `look.regions`, `PART_STD`/`PART_KEYS`, mere iz `xInit` R:7976), ne imen modelov; podatek po avtu je samo neobvezen ključ s splošno rezervo (kot `phys.knockK`). Brez sprememb v `js/cars/*.js`, v območju kompleta R:2139–2375 (tam so tudi `kitPieceCull`, `kitLod`, `kitLampOut`) in v `makeCarMesh` R:2759–2845: to spreminja #480 (še R:10822–10826, seznama skript v H in `garaza.html`, `tests/run.js`, `tests/fleet.test.js`, `tests/browser/fleet.test.mjs`, `tests/README.md`, `docs/kazalo.md`). Tabel po avtih (`XT_CARS` R:8961) ne širimo.
+6. **Kamera za avtom.** Podrobnosti gredo tja, kjer jih kamera vidi: zadek, boka in streha svojega avta; pri avtih spredaj boka in del, obrnjen h kameri. Poenostavljeno ostane: podvozje (samo med prevračanjem, `xUnder`), notranjost, motor pod pokrovom (ena mreža), avti onkraj 5 najbližjih (stare udrtine, barve oglišč), drobci dlje kot ~40 m od kamere.
+7. **Pravno.** Brez imen, logotipov, napisov in resničnih oseb na delih, drobcih in sledeh; nič z zamrznjenih testnih prog: meritve, slike in novi testi so na Spa, Belgija.
+
+**Obremenitev** (Spa, nastavitve telefona kot `tests/browser/perf.test.mjs`; zdaj 181 klicev povprečno, 222 na najbolj obremenjenem mestu, 442 in 573 tisoč oglišč; meja ~300 in ~900 tisoč):
+
+| Korak | Klici | Oglišča | Kako je omejeno |
+|---|---|---|---|
+| P1 | brez trkov +0; po trkih največ +18 (6 polnih teles × največ 3: motor, premični panel ali prekrivna mreža, zrcalo) | igralec ~+13 tisoč; polni tekmeci pri Detajlih avtov Visoki ~+13 tisoč vsak | polno telo šele ob prvi udrtini, `X_NEAR = 5`; narisanih kosov na cesti največ 24 najbližjih; drobci `xSh` en klic, največ 6000 |
+| P4 | 0 | 0 (drobci so že v `xSh`) | vse v `xSh`, `skids`, `sparkP` |
+| P5 | 0; pri Podrobnih −1 na razbito šipo (brez `crackDecal`) | 0 | barve oglišč |
+| P3 | 0 | 0 | poza koles, `kitSag` |
+| P6 | 0 | 0 | samo premik oglišč polnih teles |
+
+### Prva polovica
+
+#### P1 · Novi videz poškodb privzeto
+
+1. G:49 `DEF`: nov ključ `dmgDet: 1` (0 Preproste, 1 Podrobne); ključi `xBody`, `xGlass`, `xPaint`, `xParts`, `xDrag`, `xDust` se izbrišejo; `xRoll`, `xBump`, `xAi`, `xHandle`, `xShake` ostanejo (0). G:652 `num` dobi `dmgDet`. Enkratni preklop ni potreben (nov ključ dobi privzeto vrednost v G:80).
+2. H:274–284: šest vrstic videza zamenja ena, `data-set="dmgDet"`, »Podrobnosti poškodb«: »Preproste« (0) / »Podrobne« (1). Vrstice `xRoll`, `xBump`, `xAi`, `xHandle`, `xShake` se nespremenjene preselijo v `details#set-test` (H:312). L:72–82: novi ključi 'Podrobnosti poškodb': 'Damage detail', 'Preproste': 'Simple', 'Podrobne': 'Detailed' in opis vrstice; šest starih oznak z opisi se izbriše.
+3. G:590 `xPhys`: brez `glass` (steklo na cesti v jedru ostane izklopljeno do P5). G:597 `applySettings`: `const d = +S.dmgDet; Render.setCrash({ body: d, glass: d, paint: d, parts: d, drag: d, dust: d, detail: S.carDet === 'high' ? 'full' : 'lite', near: 5 })`.
+4. R:7835–7836 `XC`, `setCrash`: nov `XC.near` (privzeto 0 = vsi avti, da stari klici in testi veljajo). Preproste = današnji videz (`applyDent`, `crackDecal`); Podrobne = vsa stikala videza.
+5. R, nova `xNearStep()` v `updateCars` R:6993 (vsakih 20 sličic): razvrsti tekmece po kvadratu razdalje do igralca (avti za igralcem štejejo dvojno razdaljo) in vzame prvih `XC.near`; član ostane, dokler ne pade pod mesto `near + 2`. `xWant(c)` = igralec, ali tekmec v naboru, ki ima vsaj eno udrtino.
+6. R:5095–5101 `makeView`: `v.xOn = XC.body && xWant(c)` (formula in LM nikoli, kot zdaj). Tekmec brez udrtin ni nikoli poln: nepoškodovano polje ne stane nič.
+7. R, dnevnik udrtin: ob porabi vrste R:7076 se vsaka udrtina prepiše v `v.dl` (največ 40 zapisov, najšibkejši izpade); nov pogled ga dobi od starega in ga ponovi z `old: 1` (brez drobcev in zvoka, kot `careerWear`), največ 8 zapisov na sličico.
+8. R `frame` R:10689 (kjer popravljen avto dobi nov pogled): pogled, pri katerem `v.xOn !== (XC.body && xWant(c))`, se zgradi znova; največ en pogled na sličico in ne v sličici z `xInit` R:7082. Nazaj v preprostega gre samo avto, ki je izrezan (`carCull` R:10670) ali dlje kot 60 m.
+9. R:7156 (pogoj `remerge`): paneli starejšega modela se združijo tudi pri polnem tekmecu; zunaj združitve ostane samo panel, ki se giblje (strgan pokrov `xTear` R:8575, zadnja vrata `xRearDoor` R:8592).
+10. R `syncDebrisAfter` R:7625, `xGround` R:8825, `xGroundCap` R:8857: narisanih kosov na cesti je skupaj največ 24 najbližjih kameri (kosi jedra in obležali); `xGroundCap` 48 → 24.
+11. R `xShardsMake` R:8887 in `xChips` R:8860: drobci stekla in barve 1–3 cm (zdaj 10–25 cm × 0,6–1,7); `XSH_N` ostane 6000.
+12. Testi (Node), nov `tests/poskodbe.test.js` (v `tests/run.js`: nabor node in povezava z `js/core.js`, `js/game.js`): (c) število klicev `Math.random` v prizoru trka je enako kot na `205f89b2`; (d) `DEF` in `applySettings`: `dmgDet` 1, šestih ključev ni, `xPhys` ne da `glass`, vrstica v H.
+13. Testi (brskalnik): `tests/browser/lib.mjs:92` pripne `dmgDet: 0` (obstoječi testi ostanejo pri starem videzu, kot `crV: 0`); `tests/browser/perf.test.mjs` nastavi `dmgDet: 1` (meri privzeto). `crash.test.mjs`, `kolibri.test.mjs`, `repair.test.mjs`: `xBody/xGlass/xPaint/xParts/xDust/xDrag` → `dmgDet`, kliki na `[data-set="dmgDet"]`. Nov `tests/browser/poskodbe.test.mjs` (Spa, telefon 844 × 390, igralec in 20 tekmecev v gruči pred njim; narejeno brez `X_NEAR`, meje prilagojene: ta prizor ima tudi na `main` več kot 300 klicev): brez trkov je poln samo igralec in klicev je največ 5 več kot pri Preprostih; razpoka luči pri Preprostih (0,08 spredaj) in zlom (0,1); 19 tekmecev po šestih udarcih ≤ 360 klicev; vsi razbiti (12 × 0,3) ≤ 400, zamenjava na Preproste med dirko ≤ 460; oglišča povsod < 900 tisoč; udrtine preživijo ponovno gradnjo pogleda (`Render.crashInfo().cl`); `Math.random` ni vprašan. Meritve: `docs/trki-realizem.md`, »Poškodbe P1.12 in P1.13«.
+14. Reference: samo `tests/golden/perf.json` (`PERF_ONLY=spa node tests/browser/perf.test.mjs --update`, nato prave proge). `sim.json`, `races.json` in `trki.json` se v prvi polovici ne smejo premakniti.
+
+### Druga polovica
+
+#### P4 · Sledi trkov in pravi delci
+
+1. Vir sledi brez spremembe jedra: R ob porabi udrtin (R:7076) `xSrc(c)`: `c.fxWall >= c.fxCar` → zid (siva), sicer tekmec z isto točko stika (`contactX/Z`) → barva njegovega laka; hitrost `sp = max(c.fxCar, c.fxWall)`. Zapiše se v dnevnik udrtin (`col`, `sp`), ne v `c.dents`. **Preverjeno in popravljeno 19. 11.** V kodi: vir se vsako sličico prepiše na pogled pred `emitFx` (`v.xsW`, `v.xsC`) in ostane, dokler udrtine čakajo (močnejši stik obvelja); barvo da `xSrcCol`, hitrost `max(v.xsW, v.xsC)`; oboje se zapiše v dnevnik udrtin (`xcol`, `xsp`), zato na novo zgrajen pogled ohrani sled in skrčenje. Stara udrtina iz kariere (`d.old`) ne prenese barve in ne skrči nosu.
+2. Na avtu: barvni korak `applyDent` R:7784 in `xPaint` R:8473 mešata barve oglišč v krogli udrtine proti `col` (delež `min(0.6, 2 * amt)`); zid pusti sivo odrgnino in golo kovino. Pas odrgnin ob boku (`uScrS`, `dirtyCarMat` R:2738) za vsa polna telesa, višina iz okvirja telesa (zdaj samo KOLIBRI, `xtScrape` R:9312). **Preverjeno 19. 11., delno.** V kodi: prenos barve samo s Podrobnimi v `xPaint` (uteži `xc.tw`, `xc.tc`, močneje na odrgnjenem laku; zid sivina `XSRC_WALL`), `applyDent` barvnega koraka nima (»Poškodbe P4«). Pas odrgnin od 20. 11. na vseh polnih telesih (`scrFrame`: polovična širina, prag in pas iz prerezov telesa; brez formule, LM in teles brez ravnega boka, to je ožjih od 75 % širine avta ali z bokom pod 16 cm: BLISK, STRELICA, MRAVLJA, GOLJAT); bok se prepozna po legi in normali ploskve (`vScN`). Drobne udrtine ob oplaženju ostajajo samo pri Kolibriju.
+3. Na cesti: `xShards` R:8869 dobi barvi črne plastike (udarec v odbijač, coni 0 in 1) in lusk v barvi avta; število `min(24, 4 + 60 * amt)`, razpored iz semena trka; steklo samo ob razbiti šipi ali luči. **Preverjeno 19. 11.**, po »Poškodbe P4« drugače: `xChips` da luske laka `min(40, 6 + 80 * amt)` (1–3 cm) in črno plastiko `min(16, 2 + 30 * amt)` (3–8 cm) pri `|lx| > 0,38 * dolžine` (konec ali vogal, spredaj in zadaj); razpored iz `rRnd`, ne iz semena trka (obnovljen pogled drobcev ne polaga).
+4. Podvozje: `emitFx` R:9756–9773: iskre (`sparkP`) in svetla brazda (`skids.add` R:5431) pri pestu brez kolesa, vlečenem odbijaču, povešenem vogalu (P3) nad 15 m/s in ob pristanku (`fallFx` R:8658). **Preverjeno 19. 11., delno.** V kodi (`emitFx`): svetla brazda samo pri golem pestu nad 15 m/s (`v.hubG`), iskre pri pestu in vlečenem odbijaču (»Poškodbe P4«); povešeni vogal je od 20. 11. do 27. 11. iskril, kjer je narisana lupina res prišla do ceste (reža ≤ 1,5 cm, nad 15 m/s; meritev `tools/trki/iskre-vogal.mjs`, `docs/trki-realizem.md`, »četrti del«); 27. 11. so te iskre odstranjene po odločitvi uporabnika (kartica `trki-iskre-vogal` = 2: brez isker, kot na `main`), poves vogala ostane. Brazda pod odbijačem in iskre ob pristanku namenoma niso dodane (plastika asfalta ne zareže, nasedanja podvozja ob pristanku ni). Brazda nima testa.
+5. Testi: `tests/browser/poskodbe.test.mjs`: udrtina po trku z avtom nosi barvo drugega avta, po zidu sivo; klici enaki kot pred korakom. Reference: nobene.
+
+#### P5 · Steklo in luči
+
+1. R `XGL` R:8762, `xBreakPane` R:8789: vetrobransko steklo samo zvezda, razpoka ali pajčevina (ostane do `dmg ≥ 0.92`); stranska in zadnja šipa razpadeta, kocke gredo v `xSh`. **Preverjeno 19. 11.** (vetrobransko steklo se samo obarva in ostane, tudi pri razbitini; »Poškodbe P5«).
+2. Luč s tremi stanji v zanki R:7217 (nova funkcija v bloku razbijanja, ne `kitLampOut`): cela; počena pri `cd[k] ≥ 0.08` (sij × 0,6 v `carGlows` R:10646, snop v `beams` R:4581 zasukan do 12° navzven in navzdol po `cd[k]`); ugasnjena pri `c.lightOut[k]`, kot zdaj. Jedro se ne spremeni. **Preverjeno 19. 11.**, po »Poškodbe P5« drugače: `xLampCrack` (`v.lCr[k] = min(1, cd[k] / 0,16)`, določi se ob prvem prehodu praga); snop se zasuče navzven do 12° in skrajša do 30 % (ne navzdol); pri obeh počenih žarometih raven in krajši; avto prijatelja na spletu brez.
+3. C: `GLASS.mu` C:3780 0,2 → 0,05; C:7964 `c.glassK = 1 - (c.dmgMode === 2 ? GLASS.mu : 0) * k`. G:590 `xPhys`: `glass: 1` v krajevni dirki (splet `{}`), neodvisno od Podrobnosti poškodb. **Preverjeno 19. 11.** (`_glassStep`; na spletu `xPhys` da `{ net: 1 }`, stekla ni).
+4. Testi: `tests/debris.test.js` L40–60 (Vklop 0,95, Samo videz 1), `tests/poskodbe.test.js` (steklo pri Samo videz ne spremeni vožnje), `crash.test.mjs` preverjanje 3. Reference: nobene (jedro ima stikalo privzeto izklopljeno).
+
+#### P3 · Kolesa in obese
+
+1. Videz (oba načina), poza koles R:7027–7030: `b = sstep(0.35, 0.7, c.cd[k])`; nagib kolesa do 12°, stekanje do 6°, opletanje platišča `2° * b` po kotu vrtenja; poves vogala do `0.25 * rw * b` prek `v.sagQ`/`v.sagP` (`kitSag` R:7514). Model brez mrež zadnjih koles: samo poves. **Preverjeno 19. 11.** (`wheelBend`, `kitSag`; `b` v korakih po 0,05, avto prijatelja na spletu 0).
+
+#### P6 · Karoserija kot pri testih trkov
+
+1. Samo izris, samo polna telesa (igralec in 5 najbližjih); preprosti avti ostanejo pri `applyDent` (največ 0,2 m).
+2. Hitrost trka `sp` je `fxWall` ali `fxCar` jedra iz iste sličice (P4.1), ne iz dnevnika: stara udrtina nosu ne skrči. Čelni udarec s `sp ≥ 14 m/s`: `xDent` kliče `xCrush(v, xc, K, sp)`, utež vzdolž nosu da `xcAt` (0 pri požarni steni, 1 na nosu); oglišča pred požarno steno gredo nazaj za `L * utež`, `L = min(0.7 * sstep(8, 18, sp), B.capF)` (`B.capF` ≤ 0,42 dolžine). `X_SOFT` še omeji globino gruče, skrčenje se doda povrh, potisk gruče se šteje. Avti s svojo tabelo poškodb so preskočeni. **Preverjeno 19. 11.** (»Poškodbe P6«).
+3. Pokrov v obrnjen V: oglišča dela pokrova (vloga `hood`/`bonnet` v `ranges`, pri starejših modelih panel) se dvignejo za `0.5 * L` na sredini dolžine; `xTear` R:8575 in `xEngine` R:8722 ostaneta. Trk z vogalom: kolo nazaj z `xWheels` R:8671. Kabina: `kitMask`/`crushOf` R:2593/2600. **Preverjeno 19. 11.** V kodi (`xCrush`): dvig `0.5 * L` na sredini dolžine, proti robovom do 35 % manj, samo pri avtih s kompletom (vloga `hood`/`bonnet`); sprednji kolesi gresta nazaj z nosom. Starejše karoserije brez kompleta imajo pokrov kot svojo ravno ploščo nad lupino, zato se lupina pod njim ne dvigne (prebila bi ploščo in dvignila stekla pred požarno steno). Test: `crash.test.mjs`, dvig 0,3–0,5 skrajšanja pri 15 in 20 m/s (tornado), 0 pri starejši karoseriji (rally).
+4. Znana meja: trkalna škatla ostane polne dolžine (fizika trkov se ne spremeni), senca trupa in oddaljena mreža sta iz celega telesa.
+5. Testi: `crash.test.mjs` preverjanje 2 (zdaj ≤ 0,3 m do 70 %): čelni trk nad 50 km/h skrajša nos za 0,4–0,7 m, oglišča kabine se premaknejo manj kot 2 cm; reference: nobene.
+
+### Slike zdaj in potem (Spa, `tools/trki/slike.mjs`)
+
+1. Orodje dobi možnosti `--a-nastavitve <json>` in `--b-nastavitve <json>`, ki se zlijeta v nastavitve strani (`slike.mjs:301`); brez tega stran »potem« dobi `dmgDet: 0` iz `tests/browser/lib.mjs`.
+2. Koda »zdaj«: `git worktree add <delovna mapa>/zdaj 205f89b2`. Ukaz: `node tools/trki/slike.mjs <prizor> --a-root <delovna mapa>/zdaj --b-root . --a-cv 6 --b-cv 6 --a-opis zdaj --b-opis potem --b-nastavitve '{"dmgDet":1}' --velikost 1280x720 --out <delovna mapa>/slike`.
+3. Prizori: P1 `sam120 --deli`, `deli120`, `svez200`, nov prizor `polje` (igralec in 6 načetih tekmecev); P4 `bok`, `zid30`, `tbone`; P5 `tbone`, `zid90`; P6 `celni`, `zid90`. Slike do ~300 KB, ne v repozitorij.
+
+**M2 (6. 12. 2026):** orodje je na veji. Možnosti nastavitev sta `--a-nast` in `--b-nast k=v,k=v` (ne `--a-nastavitve <json>`), koda »zdaj« je delovno drevo stanja pred M2 (veja `trki/m1-jedro`): `node tools/trki/slike.mjs <prizor> --a-root <delovna mapa>/zdaj --b-root . --a-cv 6 --b-cv 6 --a-opis zdaj --b-opis potem --b-nast dmgDet=1 --velikost 1280x720 --out <delovna mapa>/slike`. Prizorov `kolostari` in `polje` v `tools/trki/slike-scenariji.json` ni; `kolo` in `kolosam` sta za M3.
+
+### Odprto za uporabnika
+
+1. Imeni nove vrstice: »Podrobnosti poškodb: Preproste / Podrobne« (angleško Damage detail: Simple / Detailed): v igri tako; uporabnik je 13. 11. 2026 potrdil Realistično s pripombo »dodaj nastavitve da lahko se kaj spremenim« (`trki-cv6-slike` = 1): vrstice Trki, Poškodbe avtov, Odpadli deli so v Nastavitvah.

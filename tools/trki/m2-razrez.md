@@ -1,0 +1,59 @@
+# Trki M2 »Vidne posledice trkov«: razrez
+
+Izhodišče: mejnik M1 (veja `trki/m1-jedro`, `4fca2e9d`); vir je zbirna veja `trki/realizem` (`0c6b799c`, skupna osnova `b3a5f3dc`). Veja `trki/m2-sledi-steklo`. M2 so vidne posledice trkov: podrobni videz poškodb privzeto (P1), sledi barve (P4), steklo (P5), karoserija (P6) in prah ob betonskem zidu. Zunaj ostanejo M3 (odpadlo kolo K, motor P2, vleka in tresenje krmila, razbitina na cesti F3, simetrična udrtina ob ograji) in M4 (vrata, pokrov, prtljažnik). Razvrstitev lastnosti jedra po mejnikih: `tools/trki/m1-razrez.md`.
+
+## Jedro
+
+`js/core.js`, commit `eb07d515`: 29 vrstic dodanih, 19 odstranjenih; jedro ima 9871 vrstic (M1 9861, zbirna veja 10028). Vse drugo v jedru je kot na M1.
+
+| Lastnost | Mesto | Identifikatorji |
+|---|---|---|
+| P4 vir barve sledi | pred `carCollide` | `_fxK` (`WeakMap` ob avtu, ne polje avta, zato zapisano stanje dirk ostane enako), `fxSrc(c, o, fx)`, `fxKOf(c, take)`, `fxKFrom(c, o)` |
+| P4 zapis vira | pred vsakim dvigom `fxCar`, 11 mest | avto ob avto (`fxSrc(a, b, …); fxSrc(b, a, …)`): `kCollide`, `carKnockFx`, `crashCollide`; stvari brez barve (`fxSrc(c, null, …)`): `_hitVeh`, `_hitVehR`, `_hitVehP`, `_runBike`, `_runBikeR`, `_hitPeds`, `_hitPedR`, `_logs` |
+| P4 prikolica | `_tlStep`, obe prikolici | vlačilec prevzame vir prikolice (`fxKFrom(c, R)`), prikoličin se pobriše (`_fxK.delete(R)`); enako `R2` |
+| P4 izvoz | zadnja vrstica jedra | `Core.fxSrc`, `Core.fxKOf` (`fxKFrom` in `_fxK` ostaneta notranja) |
+| P5 steklo na cesti | `GLASS`, korak avta | `GLASS.mu` 0,2 → 0,05; `c.glassK = 1 - (c.dmgMode === 2 ? GLASS.mu : 0) * k`: oprijem vzame samo pri Poškodbe: Vklop |
+
+Odstopanje od zbirne veje: samo komentar ob `GLASS` (»20 %« → »5 %, with damage Vklop only, P5«), ki je tam ostal star.
+
+## Dokumenti in orodja
+
+Stanje 6. 12. 2026. Dokumenti opisujejo kodo po M2; kar pride z M3 ali M4, ni opisano kot narejeno.
+
+- `docs/realizem/paket-p.md` (55 → 150 vrstic, zbirna veja 177): »Zasnova izvedbe (12. 11. 2026)« je prinesena po delih: pravila, tabela obremenitve (P1, P4, P5, P3, P6), koraki P1, P4, P5, P3.1, P6, »Slike zdaj in potem«, »Odprto za uporabnika«. Izpuščeno za M3: K, P2, P3.2–5, vmesno preverjanje, vrstici tabele K in P2, odgovor o pregrevanju; iz mešanih vrstic je izrezano samo, kar govori o K, P2 in vleki (P1.12 (a) in (b), zadnji stavek P3.1, prizori K, P2 in P3, »Odpadlo kolo« v zadnji vrstici). Dodani sta opomba »Mejnik M2« (kje zgrajena koda odstopa od zasnove) in pripomba pri slikah (ukaz).
+- `docs/igra.md`, »Gumbi trkov v Nastavitvah«: vrstica »Podrobnosti poškodb« (`S.dmgDet`) in enkratni preklop `tdgp-defaults-v7`; pri delih: steklo na cesti vzame 5 % oprijema samo pri Poškodbe: Vklop (prej 20 %). Ni prineseno: vrstice »Odpadlo kolo«, »Vleka krmila po trku«, »Pregrevanje motorja«, besedilo o odpadlem kolesu, odločitev O-1-8 in alineja »Vrata«.
+- `docs/kazalo.md`: vrstica `docs/trki-realizem.md` (kaj je z M2 v kodi) in nova vrstica `tools/trki/`. `docs/deli.md` je nespremenjen.
+- `docs/trki-realizem.md` je enak zbirni veji (cel je prišel z M1) in ni urejan. Kaj od razdelkov od »Poškodbe P1« naprej je v kodi:
+
+| Razdelki `docs/trki-realizem.md` | Mejnik |
+|---|---|
+| »Poškodbe P1«, »Poškodbe P1.12 in P1.13: testi«, »Poškodbe P4«, »Poškodbe P5«, »Poškodbe P6«, »Dva avta v istem koraku (20. 11.)«, prah ob betonskem zidu (»Krog 20. 11. 2026«, drugi in četrti del), »Meritev obremenitve pri hudem trku« | M2 |
+| »Poškodbe P3: kolesa in obese« | M2 samo videz koles; vleka in tresenje krmila M3 |
+| »Poškodbe P2: motor«, »Poškodbe K: odpadlo kolo za vse avte«, »Popravka po rdečih testih: udarec ob ograjo in vleka krmila«, »Vleka krmila za vse avte« | M3 |
+| »Vrata: po narisanih črtah«, »Vrata v poškodbah: vgrajeno«, »Vrata, pokrov in prtljažnik starejših modelov« | M4 (glej »Vrata« spodaj) |
+
+- Kje M2 odstopa od zapisanega v `docs/trki-realizem.md`: **prah ob betonskem zidu se na zamrznjenih progah (`test: true`, `pending: true`) ne riše** in `barKind` imata tudi Mapileng in Tatev; skritih je deset vrstic »Razbijanje: …«, ne enajst (`xHandle` ostane vidna do M3); dela (a) in (b) testa P1.12 prideta s K; odločitve O-1-8 (»Krog 1. 12. 2026«: privzeti `KNOCK_K`, `roof0` 0) v jedru ni; številke meritev so z zbirne veje in na M2 še niso ponovljene; slik, ki jih dokument imenuje v `docs/trki-slike/`, na veji ni.
+- `docs/trki-realizem-podatki.md` (zbirna veja, 1559 vrstic) ni prinesen: razdelki M2 se nanj ne sklicujejo kot na vir; pride z M3.
+- Slik ni prinesenih; iz P4.2 v `paket-p.md` je izpuščen stavek, ki kaže na `p-odrgnine-spa.jpg`.
+
+Orodja v `tools/trki/` (z zbirne veje znak za znakom; brskalniška, tečejo prek `tests/browser/lib.mjs`):
+
+- `slike.mjs` s prizori `slike-scenariji.json`: isti trk z dvema kodama ali nastavitvama, sličice iz kamere za avtom, samo prave proge; slike gredo v mapo `--out`, nikoli v repozitorij. Zdaj/potem za M2 (»zdaj« je delovno drevo veje `trki/m1-jedro`): `node tools/trki/slike.mjs <prizor> --a-root <mapa>/zdaj --b-root . --a-cv 6 --b-cv 6 --a-opis zdaj --b-opis potem --b-nast dmgDet=1 --velikost 1280x720 --out <mapa>/slike`. Prizori: P1 `sam120 --deli`, `deli120`, `svez200`; P4 `bok`, `zid30`, `tbone`; P5 `tbone`, `zid90`; P6 `celni`, `zid90`. V `slike-scenariji.json` je edina razlika od zbirne veje opomba, da sta `kolo` in `kolosam` za M3.
+- `prah-klici.mjs`: klici risanja v sličicah udarca v zid s prahom in brez njega (cv 6, cv 6 brez `barKind`, cv 5) ob mejah iz `tests/golden/perf.json`: `node tools/trki/prah-klici.mjs --proge spa --detajl low,high --vreme suho,dez`; izpis `test-results/obremenitev/prah-klici.json`.
+- `obremenitev-trk.mjs`: obremenitev izrisa ob hudem trku (prizori `zid200`, `start`, `tbone120`, vsak s Podrobnimi in Preprostimi poškodbami; Spa, vse ~5 min): `node tools/trki/obremenitev-trk.mjs`, en prizor `node tools/trki/obremenitev-trk.mjs start --dmgdet 1`; izpis `test-results/obremenitev/trk.json`. Prizor `start` je meritev gneče (O-1-13).
+- Pogoj: `tests/browser/lib.mjs` nastavi enkratni preklop `tdgp-defaults-v7` (pride z brskalniškimi testi M2). Brez tega stran ob nalaganju sama vklopi Podrobne in `--dmgdet 0` oziroma `--b-nast dmgDet=0` ne primeta.
+- Ni prineseno: `tools/trki/preverjanje/` in druga orodja zbirne veje (med njimi `iskre-vogal.mjs`, ki ga navaja P4.4). Razliki zbirne veje v `tools/menu-corner.mjs` (`tdgp-defaults-v6`) in `tools/obremenitev.mjs` (`pullAll`, M3) nista M2.
+
+**Vrata.** Po razrezu M1 so vrata, pokrov in prtljažnik tema M4. Vmesno stanje izrisa in modelov na tej veji (`7adac457`, `3b26dace`) je z zbirne veje vseeno prineslo vrata po narisanih črtah (`vrata.split`, `nalepke.band`, `door2L` / `door2R`; MEDVED, KOZOROG, RIS). `docs/igra.md` in `docs/deli.md` jih zato še ne opisujeta. Če vrata ostanejo v M2, se dodata vrstici zbirne veje: alineja »Vrata« v `docs/igra.md` (`git show 0c6b799c:docs/igra.md`, vrstica 868; med »Stekla in luči« in »Kolesa«) in zadnja vrstica `docs/deli.md` (`git show 0c6b799c:docs/deli.md`, vrstica 371).
+
+## Izris
+
+## Meni in igra
+
+## Ograje Mapileng, Tatev
+
+## Testi
+
+## Za M3
+
+## Odprti dvomi
