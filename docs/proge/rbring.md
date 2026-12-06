@@ -19,3 +19,5 @@ Dirkališče v Spielbergu na avstrijskem Štajerskem v pravem merilu: en krog je
 - **Navijači**: ko pelješ mimo tribun in navijačev na travi, se slišijo množica, bobni in trobente. Ob startu, ko koga prehitiš, in v cilju zagrmi glasneje.
 - **Prelet letal in TV helikopter**: pred startom kamera s tal pokaže tri letala, ki z rdeče-belo-rdečim dimom (avstrijska zastava) preletijo ciljno ravnino. Med dirko TV helikopter samo enkrat, ko drugič pripelješ na ciljno ravnino, nizko preleti progo pred tabo in odleti, da ne moti vožnje.
 - **Zmagovalni oder**: po cilju kamera za 8 s pokaže oder na strehi stavbe boksov: prve tri v barvah njihovih avtov (imena so na zaslonu), pokal, avstrijske zastave, šampanjec in oranžen dim. V dirki s prijateljem odra ni.
+
+- **Izletna cona** (izmerjeno v igri 3. 12. 2026: `node tools/izletna-cona.js rbring`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,4 m od roba): izletna cona je.

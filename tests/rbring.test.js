@@ -97,6 +97,7 @@ const apex = def.turns.map(([x, z]) => near(x, z).d);   // (Turns 1-10, metres a
   check('grandstands: Start-Ziel (covered, the wing on it), Steiermark, Berg (15 sections, orange), T3 (orange), Nord (covered), T9, T10 (covered)',
     def.stands.map(s => s[7]).join() === 'START · ZIEL,STEIERMARK,BERG,T3,NORD,T9,T10' && def.stands.filter(s => s[4]).map(s => s[7]).join() === 'START · ZIEL,NORD,T10'
       && def.stands.filter(s => s[6]).map(s => s[7]).join() === 'BERG,T3' && def.stands[2][5] === 15 && Array.isArray(def.wing));
+  check('scenery: the terrain model and the land cover (def.dem, def.lc)', !!def.dem && !!def.lc);
 }
 
 // 6. a whole race on autopilot: 21 AI and the player, 2 laps, in the dry and in the rain; every car to the finish; nobody put back (no rescue
