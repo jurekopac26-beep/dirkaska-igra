@@ -67,7 +67,7 @@
   "maxCalls": 255,
   "kverts": 517,
   "maxKverts": 567,
-  "jsMs": 1.07
+  "jsMs": 1.08
  },
  "chapman": {
   "calls": 169,
@@ -254,9 +254,9 @@
  "sepang": {
   "calls": 175,
   "maxCalls": 212,
-  "kverts": 349,
+  "kverts": 350,
   "maxKverts": 473,
-  "jsMs": 0.83
+  "jsMs": 0.96
  },
  "lombok": {
   "calls": 205,
@@ -287,11 +287,11 @@
   "jsMs": 0.54
  },
  "riohondo": {
-  "calls": 197,
-  "maxCalls": 265,
-  "kverts": 362,
-  "maxKverts": 449,
-  "jsMs": 0.6
+  "calls": 196,
+  "maxCalls": 268,
+  "kverts": 386,
+  "maxKverts": 495,
+  "jsMs": 0.72
  },
  "hakone": {
   "calls": 195,
@@ -403,7 +403,7 @@
   "maxCalls": 225,
   "kverts": 460,
   "maxKverts": 600,
-  "jsMs": 0.74
+  "jsMs": 0.82
  },
  "koli": {
   "calls": 183,
