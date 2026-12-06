@@ -2,10 +2,13 @@
    Avto, ki ga tu ni, ostane v garaži tak kot doslej (datoteka se ne išče). Pogodba: docs/garaza-detajl.md */
 window.GarazaSeznam = [
   'bizon',
+  'gad',
   'gams',
   'gozdar',
   'hrosc',
+  'jastreb',
   'jelen',
+  'jezek',
   'kolibri',
   'kozorog',
   'kuna',
@@ -29,5 +32,6 @@ window.GarazaSeznam = [
   'tiger',
   'tornado',
   'tur',
+  'vidra',
   'zmaj',
 ];
