@@ -137,5 +137,28 @@ const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x));
     up > 0.8 && dn > 0.5 * up && dn < 0.9 * up && back > dn && back < up, `of the full wake: ${f2(up)} after 2 s, ${f2(dn)} 0.25 s into a lift, ${f2(back)} 0.25 s back on the throttle`);
 }
 
+// 7. the default as it was (the choice of 6. 12. 2026, card zavetrje-0612: the third choice is one more in Nastavitve, the default stays):
+// the game's default is 1 (Vklop), the game hands the race true for it and 2 only for the third choice; a race with opts.slip 1 is the
+// race with opts.slip true step for step, bit for bit (no car flat out or not: the pedals are not looked at), only opts.slip 2 differs
+{
+  const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const game = rd('js/game.js'), html = rd('index.html'), lang = rd('js/lang.js');
+  const seg = (html.match(/data-set="slip">(.*?)<\/div>/) || [])[1] || '', btn = [...seg.matchAll(/<button data-v="(\d)">([^<]*)<\/button>/g)].map(m => m[1] + ' ' + m[2]);
+  check('Nastavitve: Zavetrje with Izklop / Vklop / Samo s polnim plinom, the default Vklop (1); the game gives the race true for it, 2 only for the third; the words in js/lang.js',
+    /const DEF = \{[^\n]*\bslip: 1,/.test(game) && game.includes('slip: !solo && (+S.slip === 2 ? 2 : !!S.slip)') && btn.join('|') === '0 Izklop|1 Vklop|2 Samo s polnim plinom' && lang.includes("'Samo s polnim plinom': 'Full throttle only'"),
+    btn.join(' | '));
+  const T = track('rbring'), H = require('crypto');
+  const run = (slip) => {
+    Math.random = seeded(5 * 31);
+    const r = new C.Race(T, { numAI: 8, noPlayer: true, laps: 3, assist: 2, phys: 'cs', seed: 5, difficulty: 1, slip }), h = H.createHash('sha256'), b = Buffer.alloc(8 * 7);
+    r.start();
+    for (let t = 0; t < 60; t += DT) { r.step(DT); for (const c of r.cars) { [c.x, c.z, c.vx, c.vz, c.hd, c.tow || 0, c.dist].forEach((v, i) => b.writeDoubleLE(+v || 0, i * 8)); h.update(b); } }
+    return { h: h.digest('hex').slice(0, 16), full: !!(r.slip && r.slip.full) };
+  };
+  const a = run(true), b1 = run(1), b2 = run(2);
+  check('the default as before: 60 s of a race of 8 with opts.slip 1 the same as with true, bit for bit; only flat out (2) another race',
+    a.h === b1.h && !a.full && !b1.full && b2.full && b2.h !== a.h, `true ${a.h}, 1 ${b1.h}, 2 ${b2.h}`);
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
