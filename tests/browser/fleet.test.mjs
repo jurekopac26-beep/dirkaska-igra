@@ -434,7 +434,7 @@ try {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
       let seed = 5150; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
+      g.S.car = Core.MODELS.indexOf(M); g.S.wheelOver = M.kit ? 1 : 0; g.onAction('restart'); g.pause();   // (a car without parts that come off: »Odpadlo kolo: Dirka teče naprej«, see below)
       const R = g.race, P = R.player, S = Render.scene, world = S.children.filter(o => !o.isLight && !o.isPoints && !R.cars.some(c => Render.viewOf(c) && Render.viewOf(c).grp === o));
       const tl0 = P.tl; P.tl = null;   // (a semi-trailer's rig: its trailer off for the pictures (Render's tlDraw hides it): from behind its tank hides the tractor's fire, docs/titan-cisterna.md)
       const vis0 = world.map(o => o.visible); for (const o of world) o.visible = false;   // (the world hidden throughout; the cars, their pieces, the effects (points) drawn)
@@ -457,7 +457,10 @@ try {
       const intact = FL.costOf(v, P), f0 = Render.fxStats();
       // two frames free (the camera's own), the wreck, its fire burning six frames, then the wreck from the chase camera, pinned as before.
       // A car under the wheel rule (every vehicle with parts since 1. 11. 2026, its own tyres): the whole car's fire grows from its middle
-      // over render.js FIRE_SPREAD (3 s), so it burns 3 s first
+      // over render.js FIRE_SPREAD (3 s), so it burns 3 s first. The cars without parts that come off are under the rule too since paket-p K
+      // (13. 11. 2026), but Core.wreckCar takes no wheel off them, so the rule would light no fire and the renderer burns a rule's car only
+      // by its rule: they are wrecked in a race with »Odpadlo kolo: Dirka teče naprej« (S.wheelOver 0, no rule: the wreck burns as before K);
+      // the rule's own way with such a car (a wheel off at 80 %, the fire, the race over) is in browser/wheels.test.mjs
       Render.setShot(null); run(2, 'chase', false);
       Core.wreckCar(P); run(P.wreck && P.wreck.rule ? 30 : 6, 'chase', true);
       // the wreck from the chase camera, then the same frame without the particles (the flames, the smoke, the bits: what they add is what
@@ -484,6 +487,7 @@ try {
       for (const k in r.pics) fs.writeFileSync(path.join(dir, `${r.id}-${k}.png`), Buffer.from(r.pics[k].split(',')[1], 'base64')); delete r.pics; }
     R6.push(r);
   }
+  await page.evaluate(() => { window.__game.S.wheelOver = 1; });   // (»Odpadlo kolo: Konec dirke« again for the sections below)
   // ---- 4e. a field on fire (stage B2's caps): every car of a race wrecked where it stands (the field held still: no contact sparks, no
   //          dust), burning: at most 6 emit (the nearest to the camera), each at most 40 flames (sparks) and 12 smoke particles a second; the
   //          player's car under the wheel rule (every vehicle with parts since 1. 11. 2026) burns as the whole car's fire of its rule, out of
