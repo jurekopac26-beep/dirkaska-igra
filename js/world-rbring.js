@@ -17,6 +17,49 @@
   let LOD, T, THEME;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T, THEME } = API); });
 
+  // a ribbon (RB) whose rows run along the track, thinned when it is built: a row that lies on the straight line between the rows kept round
+  // it (each point within 3 cm across and 1 cm in height, under a pixel from the chase camera on a phone; each colour within 3/255, each uv
+  // within 1/250) and is linked once in and once out the same way is left out,
+  // its neighbours linked past it, up to 32 rows at a time. On the straights and the even bends many fewer triangles, the picture the same:
+  // the seams, kerbs, bales and every change of the cross-section keep their rows (O-3-14: draws and vertices on a phone)
+  class LRB extends RB {
+    constructor(uv, alpha) { super(uv, alpha); this.L = []; }
+    link(r0, r1, k0, k1) { this.L.push(r0, r1, k0, k1); }
+    get empty() { return this.L.length === 0; }
+    geometry() {
+      const L = this.L, E = new Map(), inn = new Map(), out = new Map(), P = this.P, C = this.C, U = this.U, A = this.A, I = this.I, rn = new Map();
+      for (let q = 0; q < L.length; q += 4) {   // the links grouped by their pair of rows: each pair's spans
+        const a = L[q], b = L[q + 1], k = a + ',' + b; let e = E.get(k);
+        if (!e) { E.set(k, e = { a, b, s: [] }); (out.get(a) || out.set(a, []).get(a)).push(e); (inn.get(b) || inn.set(b, []).get(b)).push(e); }
+        e.s.push(L[q + 2], L[q + 3]); rn.set(a, Math.max(rn.get(a) || 0, L[q + 3] + 1)); rn.set(b, Math.max(rn.get(b) || 0, L[q + 3] + 1));
+      }
+      for (const e of E.values()) e.k = e.s.join();
+      const thru = (r) => { const i = inn.get(r), o = out.get(r); return !!(i && o && i.length === 1 && o.length === 1 && i[0].k === o[0].k); };
+      const near = (a, j, b, t) => {   // row j against the straight line from row a to row b, at t
+        for (let k = 0, n = rn.get(j); k < n; k++) {
+          for (let c = 0; c < 3; c++) { const x = P[(a + k) * 3 + c], y = P[(b + k) * 3 + c]; if (Math.abs(P[(j + k) * 3 + c] - x - (y - x) * t) > (c === 1 ? 0.01 : 0.03)) return false; }
+          for (let c = 0; c < A; c++) { const x = C[(a + k) * A + c], y = C[(b + k) * A + c]; if (Math.abs(C[(j + k) * A + c] - x - (y - x) * t) > 0.012) return false; }
+          if (U) for (let c = 0; c < 2; c++) { const x = U[(a + k) * 2 + c], y = U[(b + k) * 2 + c]; if (Math.abs(U[(j + k) * 2 + c] - x - (y - x) * t) > 0.004) return false; }
+        }
+        return true;
+      };
+      const put = (a, b, s) => { for (let q = 0; q < s.length; q += 2) for (let k = s[q]; k < s[q + 1]; k++) { const p = a + k, p1 = p + 1, c = b + k + 1, d = b + k; I.push(p, p1, d, p1, c, d); } };
+      const done = new Set(), walk = (e) => {   // the chain of rows from e's first, while each row passes straight on to the next the same way
+        const ch = [e.a, e.b]; done.add(e);
+        for (let r = e.b; thru(r) && r !== e.a;) { const f = out.get(r)[0]; done.add(f); r = f.b; ch.push(r); }
+        let a = 0;
+        while (a < ch.length - 1) {
+          let b = a + 1;
+          while (b + 1 < ch.length && b + 1 - a <= 32) { let ok = true; for (let j = a + 1; j <= b && ok; j++) ok = near(ch[a], ch[j], ch[b + 1], (j - a) / (b + 1 - a)); if (!ok) break; b++; }
+          put(ch[a], ch[b], e.s); a = b;
+        }
+      };
+      for (const e of E.values()) if (!thru(e.a)) walk(e);
+      for (const e of E.values()) if (!done.has(e)) walk(e);   // (a ring of rows with no start)
+      return super.geometry();
+    }
+  }
+
   /* ================= STYRIA CIRCUIT (theme 'rbring') =================
      The top-category circuit at Spielberg in Styria (4.3 km), in its real layout and heights. The terrain tiles, the land cover forest and the
      road ribbons are the Nordschleife's corridor builder (nrPrep and the nr* helpers read def.dem and def.lc); the scenery is its own: pale
@@ -426,6 +469,7 @@
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
     const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period;   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
+    const XRB = THEME === 'bathurst' ? RB : LRB;   // (the road's, the barriers' and the verges' ribbons thinned where they run straight; Bathurst as it was)
     nrPrep();
     const P = API.NR, G = P.G;
     P.seC = LK.seC;   // built-up land (car parks on grass, service areas): dry, trampled grass
@@ -491,7 +535,7 @@
     const MOW_D = LK.trees === 'rio' ? [0.05, 0.035, 0.045] : [0.22, 0.15, 0.18].map(v => v * (LK.mow || 1)), vg = LK.vg || (LK.trees === 'rio' ? [0.92, 0.95, 0.78] : [0.9, 0.99, 0.86]), vgD = vg.map((v, k) => v * (1 - MOW_D[k]));   // (Rio: the verge drier in the sun, the stripes fainter)   // the verge inside the barriers: mown, in stripes along the track (MOW_W m bands, dark and light in turn, from 1.2 m past the edge; the dark ones a deeper green)
     const MOW_W = 3, MOW_N = 6, MOW_B = 5, MOW_O = 3.5;   // (MOW_B: the darker bands, MOW_O m wide, on the lawns out past the barrier)
     for (let c0 = 0; c0 < N; c0 += CH) {
-      const gr = new RB(true), gl = new RB(), gk = new RB(true), gg = SFG ? new RB(true) : null;
+      const gr = new XRB(true), gl = new XRB(), gk = new XRB(true), gg = SFG ? new XRB(true) : null;
       let pr = -1, pl = -1, pg = -1; const pk = [-1, -1];
       for (let ii = c0, ie = Math.min(c0 + CH, N); ii <= ie; ii++) {
         const i = ii % N, v = ii * ds / tileL;
@@ -681,7 +725,7 @@
       return gt.row(p, c, uv);
     };
     for (let c0 = 0; c0 < N; c0 += CH) {
-      const gr = new RB(), gt = new RB(true);
+      const gr = new XRB(), gt = new XRB(true);
       for (const side of [-1, 1]) for (const run of tek(side2(side), 1, c0, Math.min(c0 + CH, N))) {   // (open at the side roads' mouths)
         let prev = -1, pk = -2, acc = 0; const nR = run.length;
         for (let q = 0; q < nR; q++) {
@@ -1491,7 +1535,7 @@
         const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])), c = nrGCol(x, z);
         return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
       for (let c0 = 0; c0 < N; c0 += CH) {
-        const gv = new RB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
+        const gv = new XRB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
         for (let ii = c0; ii <= Math.min(c0 + CH, N); ii++) {
           const i = ii % N;
           for (const side of [-1, 1]) {
