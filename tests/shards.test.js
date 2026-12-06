@@ -29,7 +29,10 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
       let got = [];
       for (let j = 1; j <= k; j++) got = got.concat(lines(run(suite, '--shard', `${j}/${k}`, '--list')).slice(1));
       const ok = all.length > 0 && got.length === all.length && new Set(got).size === got.length && all.every(f => got.includes(f));
-      if (!ok) out.push(`${suite} in ${k}: ${got.length} of ${all.length}`);
+      if (!ok) {
+        const miss = all.filter(f => !got.includes(f)), extra = got.filter(f => !all.includes(f)), dup = got.filter((f, i) => got.indexOf(f) !== i);
+        out.push(`${suite} in ${k}: ${got.length} of ${all.length}${miss.length ? ', missing ' + miss.slice(0, 3).join(' ') : ''}${extra.length ? ', not in the whole list ' + extra.slice(0, 3).join(' ') : ''}${dup.length ? ', twice ' + dup.slice(0, 3).join(' ') : ''}`);
+      }
     }
   }
   check('every suite in 1-10 shares: each test in exactly one share, none left out', !out.length, out.join('; ') || 'node, fleet, browser');
