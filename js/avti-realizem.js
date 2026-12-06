@@ -1,17 +1,19 @@
-/* Avti, realizem skupine A (Matej 4. 12., grafika/avti-realizem-a): tri možnosti za dirkalna vozila prve polovice abecede, izbira z
-   ?realizem=a | b | c v naslovu (brez: vozila kot na main). Datotek vozil ne spreminja (PR #480 / #1077 jih urejata): ovije look.build
-   in doda podrobnosti s kompletom (K) po glavnem plašču. Klici risanja ostanejo isti (vse v telesu avta), raste samo število trikotnikov.
+/* Avti, realizem skupine A (grafika/avti-realizem-a): podrobnosti dirkalnih vozil prve polovice abecede. Matej je 6. 12. izmed treh
+   možnosti izbral C, zato je C privzeta; za primerjavo ostane ?realizem=a | b | c | 0 v naslovu (0: vozila kot prej, brez dodatkov).
+   Datotek vozil ne spreminja (PR #480 / #1077 jih urejata): ovije look.build in doda podrobnosti s kompletom (K) po glavnem plašču.
+   Klici risanja ostanejo isti (vse v telesu avta), raste samo število trikotnikov.
      A (malo)     steklo zaobljeno (glassBend: le senčenje, 0 trikotnikov) in rdeči odsevniki zadaj (cestna vozila in reli: obvezni)
      B (srednje)  A + zadnja tablica brez napisa (520 x 110 mm, modri pas EU), manjkajoča vzvratna ogledala
-     C (veliko)   B + podrobnosti samo za Visoki (igralčev avto): brisalci, antena, kljuke, zadnji brisalec; rivali kot pri B
+     C (privzeto) B + podrobnosti samo za Visoki (igralčev avto): brisalci, antena, kljuke, zadnji brisalec; rivali in telefon kot pri B
    Viri: tablica en.wikipedia.org/wiki/Vehicle_registration_plates_of_Europe (520 x 110, modri pas); odsevniki in luči
    en.wikipedia.org/wiki/Automotive_lighting (rear reflectors); ogledala en.wikipedia.org/wiki/Wing_mirror. */
 (function () {
   'use strict';
   if (typeof VEHICLE_DEFS === 'undefined') return;
-  let L = '';
-  try { L = (new URLSearchParams(location.search).get('realizem') || '').toLowerCase(); } catch (e) { L = ''; }
-  if (!['a', 'b', 'c'].includes(L)) return;
+  let L = 'c';
+  try { const q = new URLSearchParams(location.search).get('realizem'); if (q != null) L = q.toLowerCase(); } catch (e) { L = 'c'; }
+  if (L === '0') return;   // (the vehicles as their files draw them: for the before / after pictures)
+  if (!['a', 'b', 'c'].includes(L)) L = 'c';
   const RANK = { a: 1, b: 2, c: 3 }[L];
   // vozila: cesta (odsevniki; tablica, kjer je še ni: plate false, ko jo avto že ima), zaprto (zaobljeno steklo), ogl (manjkajoče ogledalo: x, y, z), ty (tablica: y), plate false: brez
   const T = {
