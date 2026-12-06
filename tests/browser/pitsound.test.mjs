@@ -33,7 +33,9 @@ try {
       const o = { fin, pk: +pk.toFixed(3), loud: +loud.toFixed(4), low: low(d) };
       // (a wheel gun's hammer is noise, random in each render: one render's low share swings ~0.03 to ~0.22 round ~0.09, now and then over
       // 0.2; its mean over four renders stays well under it)
-      if (k === 'gunOff' || k === 'gunOn') { let sum = o.low; for (let n = 0; n < 3; n++) sum += low(await Sfx.probe({ pit: k, dur: 0.8, sr: SR })); o.low = +(sum / 4).toFixed(2); }
+      // (so the jacks' hiss (noise through a band) and the drop's knock: a jack going up rendered 40 times here 0.47-0.76 round 0.62, on
+      // GitHub once 0.85 (#1260, 2. 12.) over the 0.8 it must stay under; the mean of four)
+      if (k === 'gunOff' || k === 'gunOn' || k === 'jackUp' || k === 'jackDown' || k === 'drop') { let sum = o.low; for (let n = 0; n < 3; n++) sum += low(await Sfx.probe({ pit: k, dur: 0.8, sr: SR })); o.low = +(sum / 4).toFixed(2); }
       if (k === 'gunOff') { o.hammer = rate(d, 0.03, 0.21); o.free = rate(d, 0.24, 0.36); }   // (off: the hammer first, then the nut spins free)
       if (k === 'gunOn') { o.free = rate(d, 0.03, 0.15); o.hammer = rate(d, 0.17, 0.42); }   // (on: it spins down the thread first, the hammer tightens it)
       if (k === 'release') { let bf = 0, bv = 0; for (let f = 1000; f <= 6000; f += 25) { const v = gz(d.subarray(Math.round(0.05 * SR), Math.round(0.4 * SR)), f, SR); if (v > bv) { bv = v; bf = f; } } o.f = bf; o.trill = rate(d, 0.06, 0.44); }
