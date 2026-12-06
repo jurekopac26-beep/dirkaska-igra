@@ -195,6 +195,8 @@
   const srvPrice = (s, c, id) => { const w = 1 - c.cond[s.id]; if (w < 0.02) return 0; const f = Math.pow(worth(id) / 68000, s.e); return round((s.a + s.b * Math.pow(w, s.p)) * f); };
   const stripeOf = (c) => c.stripe === false ? false : c.sc >= 0 && COLORS[c.sc] ? COLORS[c.sc][0] : true;   // (the stripes as render.js kitRecolour takes them: off, the garage's colour, or auto)
   const numOf = (id) => S.cars[id].num || model(id).num || 1;
+  const GO = () => typeof GarazaOsnova !== 'undefined' ? GarazaOsnova : null;
+  const skodaJe = (c) => !!(c.own && c.skoda) && !(GO() && GO().prazen(c.skoda));   // (damage to repair; a snapshot of dirt alone is washed, not repaired)
   const spec = (id) => { const c = S.cars[id]; return { M: model(id), color: COLORS[c.color][0], stripe: stripeOf(c), upg: levels(c.parts), deli: toDeli(c.parts), cond: Object.assign({}, c.cond), num: 0, skoda: c.own && c.skoda || null }; };
   // (the aero kits' RACE tab is locked till the SPORT kit or more is fitted)
   const raceLocked = (c) => { const p = c.parts.aero; return !p || (p[0] < 1 || (p[0] === 1 && p[1] < 2)); };
@@ -316,7 +318,7 @@
     $('g-sub').textContent = own ? '' : rented ? tr('NAJET ZA ENO DIRKO') : locked(S.car) ? tr('V POLNI IGRI') : eur(PRICE[S.car] || 0);
     // the go button: choose this car (the player's, or rented), buy it, or it comes with the full game; the RENT A CAR maquette's car
     // can be rented for one race too (its own button before it)
-    const pb = $('g-popravi'); if (pb) { const cena = own && c.skoda ? svcCost(c, ['body']).p : 0; pb.hidden = !(own && c.skoda); if (!pb.hidden) pb.innerHTML = esc(tr('Popravi')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
+    const pb = $('g-popravi'); if (pb) { const cena = skodaJe(c) ? svcCost(c, ['body']).p : 0; pb.hidden = !skodaJe(c); if (!pb.hidden) pb.innerHTML = esc(tr('Popravi')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
     const go = $('g-go'), rb = $('g-rent'), rentable = !own && !rented && !locked(S.car) && cab[1] === S.car; go.className = 'g-btn g-btn-go';
     rb.hidden = !rentable; rb.parentElement.classList.toggle('two', rentable);
     if (rentable) rb.innerHTML = esc(tr('Najemi')) + '<small>' + esc(eur(rentOf(S.car))) + '</small>';   // (two buttons: each its word over its price)
@@ -514,14 +516,16 @@
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
   let svcChip = null;
   // POPRAVI: the bodywork service straight from the car's view, while it stands there with the damage of a race (none to pay for: just gone)
-  function popravi() { const c = C(); if (!c.own || !c.skoda) return; if (svcCost(c, ['body']).list.length) doService(['body']); else { delete c.skoda; save(); render(); if (typeof GarazaOsnova !== 'undefined' && G.cur) GarazaOsnova.skoda(THREE, G.cur, null); } }
+  function popravi() { const c = C(); if (!skodaJe(c)) return; if (svcCost(c, ['body']).list.length) doService(['body']); else { pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); save(); render(); if (GO() && G.cur) GO().skoda(THREE, G.cur, c.skoda || null); } }
+  function pustiSkodo(c, s) { if (s) c.skoda = s; else delete c.skoda; }
   function doService(ids) {
     const c = C(); if (!c.own) return;
     const { list, p } = svcCost(c, ids);
     if (!list.length) return;
     if (!pay(p)) return;
     const a = condPc(c); for (const s of list) c.cond[s.id] = 1;
-    if (list.some(s => s.id === 'body')) delete c.skoda;   // (the bodywork service repairs the race's damage too; the garage shows it gone at the service's end)
+    if (list.some(s => s.id === 'body')) pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null);   // (the bodywork service repairs the race's damage too; the garage shows it gone at the service's end)
+    if (c.skoda && list.some(s => s.id === 'clean')) pustiSkodo(c, GO() ? GO().oprano(c.skoda) : null);   // (washed: the race's dirt is gone, its damage stays)
     svcChip = { a, b: condPc(c), left: list.length };   // (its end on the chip: the state before → after, as the power after an upgrade)
     save(); render();
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });

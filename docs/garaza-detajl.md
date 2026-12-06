@@ -3,7 +3,8 @@
 Skupna pogodba sej P52–P58 (dogovor: #1162). Spremembe pogodbe samo po dogovoru tam.
 
 ## Na kratko
-- Podrobni modeli so **samo v garaži** (`garaza.html`, `js/garage3d.js`). Dirka, `js/cars/*.js`, `js/render.js` in proračun dirke (`tests/golden/perf.json`) ostanejo nespremenjeni.
+- Podrobni modeli so **samo v garaži** (`garaza.html`, `js/garage3d.js`). Dirka, `js/cars/*.js` in proračun dirke (`tests/golden/perf.json`) ostanejo nespremenjeni; `js/render.js` le zapiše stanje avta na cilju (`stanjeOf`) in ga v garaži ponovi (`garageState`).
+- Avto v garaži je **enako razbit in umazan kot na cilju** (spodaj, »Enako stanje«).
 - Avto dobi datoteko `js/garaza-detajl/<id>.js` in **vrstico v `js/garaza-detajl/seznam.js`** (po abecedi). Brez vrstice se datoteka ne naloži in avto ostane kot doslej.
 - Osnova (`js/garaza-detajl/osnova.js`) datoteko naloži šele, ko avto pride v garažo, model doda na obstoječi avto in na njem pokaže škodo.
 - Vzorec za prepis: `js/garaza-detajl/kolibri.js`.
@@ -33,6 +34,14 @@ GarazaDetajl['<id>'] = function (THREE, ctx) { … return THREE.Object3D; };
 
 - Shrani ga `js/game.js` ob koncu karierne dirke za avto, ki ga je vozil igralec: `career.skoda[<id>]` v obstoječi shrambi kariere. Nepopravljena škoda se sešteva (največja vrednost cone, unija delov).
 - V garaži ga bere `js/garage.js` (`spec.skoda`); servis »Karoserija« ali gumb »Popravi« ga izbriše.
+
+### Enako stanje kot na cilju (odločitev 4. 12.)
+Avto v garaži je enako razbit in umazan kot na cilju dirke. Posnetek ima zato še blok `dirka` (`Render.stanjeOf` ob koncu dirke):
+`{ k, blato, scr, udarci: [[amt, lx, lz, …]] (do 96), lost, luc, okna, wl, roof, dmg, dz, cd }`.
+- Garaža (`Render.garageState`) na avtu ponovi iste udarce (`applyDent`), iste izgubljene dele, kolesa, steklo in luči; umazanija, blato in praske so iste vrednosti kot na cilju. Prikaz je tedaj vedno poln (način `dirka`), ne glede na `?skoda`.
+- Nepopravljeno: udarci prejšnje dirke ostanejo in se dodajo novi; popravilo v boksu jih izbriše. Umazanija je vedno tista z zadnjega cilja.
+- **Popravi** / »Karoserija« pusti umazanijo (`GarazaOsnova.popravljeno`), **Pranje** pusti škodo (`GarazaOsnova.oprano`); oboje izbriše posnetek.
+- Dirka se ne spremeni: `js/render.js` udarce samo zapiše (`udLog`). Približek: pri novem načinu razbijanja (`xOn`) garaža udrtine ponovi s starim `applyDent` (isti kraji in moč, oblika malo drugačna).
 - Prikaz je splošen (`GarazaOsnova.uporabi`): udrtine po conah na osnovnem in podrobnem modelu, skriti izgubljeni deli in kolesa, praske, razpoke stekla. Datoteki avta za škodo ni treba narediti nič razen oznak.
 
 ## Gradnik

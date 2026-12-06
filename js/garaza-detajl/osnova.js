@@ -122,20 +122,31 @@
     const m = new THREE.LineBasicMaterial({ color: 0xe9eff3, transparent: true, opacity: 0.85 }); m.userData.own = true; m.clippingPlanes = [cv.clip];
     const l = new THREE.LineSegments(g, m); l.userData.cona = cona; l.renderOrder = 2; if (cv.gd && cv.gd.plast != null) l.layers.set(cv.gd.plast); return l;
   }
+  const dirkaOf = (s) => s && typeof s === 'object' && s.dirka && typeof s.dirka === 'object' ? s.dirka : null;
+  const NIC4 = () => [0, 0, 0, 0];
+  // popravljeno (karoserija): škode ni več, umazanija z dirke ostane (null: ni ostalo nič); oprano: umazanije ni več, škoda ostane
+  function popravljeno(s) { const d = dirkaOf(s); if (!d || !(d.k >= 0.005)) return null;
+    return { dmg: 0, cona: {}, lost: [], kolesa: NIC4(), praske: 0, dirka: { k: d.k, blato: d.blato || 0, scr: 0, udarci: [], lost: [], luc: NIC4(), okna: NIC4(), wl: 0, roof: 0, dmg: 0, dz: NIC4(), cd: NIC4() } }; }
+  function oprano(s) { const d = dirkaOf(s); if (!d) return s || null; if (prazen(s)) return null; return Object.assign({}, s, { dirka: Object.assign({}, d, { k: 0, blato: 0 }) }); }
   const prazen = (s) => !s || !(s.dmg > 0.005 || CONE.some(k => s.cona && s.cona[k] > 0.005) || (s.lost && s.lost.length) || (s.kolesa && s.kolesa.some(Boolean)) || s.praske > 0.005);
   // posnetek škode na avtu garaže (cv.spec.skoda; brez njega je avto cel)
   function uporabi(THREE, cv) {
     const gd = cv.gd; if (!gd) return; const v = cv.v, K = cv.kit, s = prazen(cv.spec.skoda) ? null : cv.spec.skoda, c = s && s.cona || null;
-    const lost = s && nacin !== 'udrtine' ? s.lost || [] : [], kol = s && nacin !== 'udrtine' ? s.kolesa || [] : [], stek = !!s && nacin === 'steklo';
+    // točno stanje z dirke (skoda.dirka, odločitev 4. 12.): osnovni model ga ponovi, kot ga je naredila dirka (Render.garageState); vse je vidno ne glede na način
+    const d0 = dirkaOf(cv.spec.skoda), d = d0 && typeof Render !== 'undefined' && Render.garageState ? d0 : null, tocno = !!d || !!gd.dirka, vse = !!d && !!s;
+    const lost = s && (vse || nacin !== 'udrtine') ? s.lost || [] : [], kol = s && (vse || nacin !== 'udrtine') ? s.kolesa || [] : [], stek = !!s && (vse || nacin === 'steklo');
     for (const l of gd.crte) { if (l.parent) l.parent.remove(l); l.geometry.dispose(); l.material.dispose(); } gd.crte = [];
     // osnovni model: udrtine, potem skriti deli
     const geo = v.body && v.body.geometry;
-    if (geo && geo.attributes.position && (s || geo.userData.gdP)) { udri(THREE, geo, c, K, null, null);
+    if (geo && geo.attributes.position && geo.userData.gdP && d) udri(THREE, geo, null, K, null, null);
+    const RS = typeof Render !== 'undefined' && Render.garageState ? Render.garageState : null;
+    if (tocno && RS) { RS(v, d, { m: cv.spec.M, color: cv.spec.color, num: cv.spec.num || 0, stripe: cv.spec.stripe !== false }); gd.dirka = !!d; }
+    if (!(d && RS) && geo && geo.attributes.position && (s || geo.userData.gdP)) { udri(THREE, geo, c, K, null, null);
       const R = geo.userData.ranges || {};
       for (const ime of lost) { if (LUC[ime] || /^steklo-/.test(ime)) continue; stisni(geo, R[DEL[ime] || ime]); if (ime === 'spojler') stisni(geo, R.spoiler); }
       if (stek) for (const ime of lost) if (LUC[ime]) stisni(geo, R[LUC[ime][1]]); }
     for (let k = 0; k < cv.wheels.length; k++) { const o = cv.wheels[k].obj; if (!o) continue; if (kol[k]) { if (o.visible) { o.visible = false; gd.skrita[k] = true; } } else if (gd.skrita[k]) { o.visible = true; gd.skrita[k] = false; } }
-    if (s && v.scrU) v.scrU.value = Math.max(v.scrU.value, s.praske || 0);
+    if (s && v.scrU && !d) v.scrU.value = Math.max(v.scrU.value, s.praske || 0);
     // podrobni model: po userData.cona in userData.del
     for (const root of gd.obj) { root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
       root.traverse(o => { if (!o.isMesh) return; const u = o.userData, del = u.del || '', kn = /^kolo-(\d)$/.exec(del);
@@ -145,7 +156,7 @@
         udri(THREE, o.geometry, c, K, id ? null : rel, u.cona || null); }); }
     if (stek) for (const cona of ['spredaj', 'zadaj', 'levo', 'desno']) { const a = Math.max(c && c[cona] || 0, lost.indexOf('steklo-' + cona) >= 0 ? 0.7 : 0);
       if (a >= 0.45) { const l = razpoke(THREE, cv, cona, a); if (l) { v.bodyG.add(l); gd.crte.push(l); } } }
-    gd.stanje = s ? { nacin, udrtine: true, skriti: lost.slice(), kolesa: kol.map(Boolean), razpoke: gd.crte.length } : null;
+    gd.stanje = s || d ? { nacin: vse ? 'dirka' : nacin, udrtine: !!s, skriti: lost.slice(), kolesa: kol.map(Boolean), razpoke: gd.crte.length, udarci: d ? (d.udarci || []).length : 0, umazanija: d ? d.k : null } : null;
   }
 
   /* ---------- avto garaže ---------- */
@@ -179,5 +190,5 @@
   }
   // nov posnetek (ali null: popravljeno) na avtu, ki stoji v garaži
   function skoda(THREE, cv, s) { if (!cv || !cv.gd) return; cv.spec.skoda = s || null; uporabi(THREE, cv); }
-  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, prazen, stej };
+  window.GarazaOsnova = { CONE, DEL, NACINI, get nacin() { return nacin; }, set nacin(n) { if (NACINI.indexOf(n) >= 0) nacin = n; }, ima, nalozi, zdruzi, gradnik, dodaj, odstrani, skoda, uporabi, prazen, popravljeno, oprano, dirkaOf, stej };
 })();
