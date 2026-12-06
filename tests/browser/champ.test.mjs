@@ -85,13 +85,13 @@ try {
   // 7. the last round of a series (Veliko prvenstvo): all but the last driven (the player 2nd, 1st, then 13th: no points), the last one to the finish
   await page.evaluate(() => {
     const K = Core.champKeys(12), ord = (p) => { const o = K.slice(1); o.splice(p - 1, 0, Core.PLAYER_KEY); return o; };
-    const V = Core.CHAMPS.find(c => c.id === 'veliko').tracks; window.__vel = V;
+    const V = Core.CHAMPS.find(c => c.id === 'veliko').tracks.filter(id => { const d = Core.TRACKS.find(x => x.id === id); return !(d && (d.test || d.pending)); });   // (as the game offers it: its frozen tracks left out)
     localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'veliko', diff: 1, rounds: V.slice(0, -1).map((track, i) => ({ track, order: ord(i === 0 ? 2 : i === 1 ? 1 : 13) })) }));
   });
   await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
   await act('to-champ'); await page.waitForTimeout(300);
   const s4 = await standings();
-  await act('champ-go'); const VL = await page.evaluate(() => Core.CHAMPS.find(c => c.id === 'veliko').tracks); await raceOn(VL[VL.length - 1], VL.length - 1);
+  await act('champ-go'); const VL = await page.evaluate(() => Core.CHAMPS.find(c => c.id === 'veliko').tracks.filter(id => { const d = Core.TRACKS.find(x => x.id === id); return !(d && (d.test || d.pending)); })); await raceOn(VL[VL.length - 1], VL.length - 1);
   const old = await page.evaluate(() => window.__game.race.cars.length);
   const r4 = await finish();
   await page.evaluate(() => document.getElementById('res-restart').click()); await page.waitForTimeout(300);

@@ -8,7 +8,7 @@ const T = checker('Nagib kamere: always 30 %, the chase camera looks further ahe
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { camera: 'chase', weather: 'dry', track: 'zandvoort', camTilt: 0 }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { camera: 'chase', weather: 'dry', track: 'jezero', camTilt: 0 }, { width: 390, height: 844 });
   // the camera once it has settled, drawn in the chase camera at the given tilt: its tilt below the horizon (degrees), its distance from
   // the point it looks at
   const view = (ut) => page.evaluate((ut) => { const g = window.__game, P = g.race.player, C = Render.camera, keep = Render.cam.userTilt;
@@ -21,10 +21,10 @@ try {
   const row = await page.evaluate(() => ({ seg: !!document.querySelector('[data-set="camTilt"]'), label: [...document.querySelectorAll('.rlbl')].some(e => /Nagib kamere/.test(e.textContent)) }));
   T.check('Nastavitve: no "Nagib kamere" row, none of its choices', !row.seg && !row.label, JSON.stringify(row));
 
-  await startTrack(page, 'zandvoort');
+  await startTrack(page, 'jezero');
   const t0 = await tilt();
   await page.evaluate(() => { const g = window.__game; g.onAction('to-settings'); g.onAction('settings-done'); });
-  await startTrack(page, 'zandvoort');
+  await startTrack(page, 'jezero');
   const t1 = await tilt();
   T.check('always 30 % (an old saved setting of 10 % too), after Nastavitve and a new race as well', t0 === 0.3 && t1 === 0.3, JSON.stringify([t0, t1]));
 
