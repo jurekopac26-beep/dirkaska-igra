@@ -413,6 +413,17 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 
 ### O-6: Matejeve odločitve 6. 12. (nadomeščajo starejše)
 - **O-6-1** Seje s kodo hkrati na račun (Matej, 6. 12. 2026 ob ~12.45, klepet koordinacije jure.kopac26, dobesedno »Ce je racun pod ciljem dela do 30sej«): račun **pod ciljem porabe** (cilj = 100 × ure od reseta / 144, O-6-3) sme imeti **do 30** sej s kodo hkrati; **nad ciljem** nobene nove. Pasu »do 5 točk pod ciljem 2 seji« ni več. Nadomešča O-1-28, O-2-2, O-2-17 točko 10 (»največ 4 teme«), O-2-23 in V16. 30 je zgornja meja; tekočih sej zaradi porabe ne ustavljamo; ena proga ali tema = ena seja, pred zagonom preveri odprte PR in veje (brez podvajanja).
+- **O-6-4** Bâlea (`balea`): proga do slapa, ~10 km (Matej, 6. 12.; croatiadata).
+- **O-6-5** Tuzla (`tuzla`): morje in mesto v ozadju, četudi komaj vidna (Matej, 6. 12.).
+- **O-6-6** Lombok (`lombok`): menijski prelet počaka z drugimi preleti; vrzeli v #1552 (Matej, 6. 12.).
+- **O-6-7** Overpass je v okolju sej za proge dovoljen (Matej, 6. 12.); samo OSM, brez Googla.
+- **O-6-8** Isuna: `isuna-2` gre v #1199; »Svetišče nad mostom« ostane kot izjema (Matej, 6. 12.).
+- **O-6-9** #672 spore reši Združevanje; #688 (strežnik) sledi, ko sta #672 in #688 na `main`, R2 kasneje (Matej, 6. 12.).
+- **O-6-10** Canaries: Anse La Verdue na 2,73 km po OSM (Matej, 6. 12.).
+- **O-6-11** Medeu: parkirani avti posvetljeni v `dodelava/medeu-2`, parapet 1,0 m (Matej, 6. 12.).
+- **O-6-12** Koli: `S.keepOut` ločeno na `main` (Matej, 6. 12.).
+- **O-6-13** Livorno: ograja brez ostrih robov v ovinkih, izvoz brez križišča, stop ostane privzetek (Matej, 6. 12.).
+- **O-6-14** Trki: M2/M3 osnutka PR (Matej, 6. 12.).
 
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
