@@ -85,6 +85,14 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `alt ${def.alt}, ${Math.min(...alts).toFixed(1)}-${Math.max(...alts).toFixed(1)} m`);
 }
 
+// the weather and the sounds by the road: a dry high plain (def.rainP 0.1-0.2: ~55 days a year with rain, nearly all in the summer), and
+// js/sfx-okolje.js's place for it (GEO has not the oval: its latitude and altitude, else 45 deg and 300 m: a temperate lowland's wind and birds)
+{
+  const ok = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), m = ok.match(/aguascalientes: \[([\d.-]+), (\d+)\]/);
+  check('weather and sound: def.rainP 0.1-0.2, the sounds\' place at 21-22.5 deg north and 1850-1860 m', def.rainP >= 0.1 && def.rainP <= 0.2 && !!m && +m[1] > 21 && +m[1] < 22.5 && +m[2] >= 1850 && +m[2] <= 1860,
+    `rainP ${def.rainP}, place ${m ? m[1] + ', ' + m[2] : 'none'}`);
+}
+
 // only place names
 {
   const sk = def.sk, inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };
