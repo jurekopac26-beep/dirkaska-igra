@@ -14,7 +14,7 @@ Regionalna cesta Maracay–Choroní v obalnem gorovju nad Maracayem, v pravem me
 Okolica (`World.gore` s slogom proge v `js/world-elcastano.js`):
 
 - **Gozd**: gost, visok (10–22 m) in moker oblačni gozd listavcev tik ob cesti na obeh straneh (raba tal ESA WorldCover 2021: skoraj ves pas ob cesti je gozd), papige v krošnjah, brez snega.
-- **Voda**: reka Río Madre Vieja in potoki v strugah (OSM, `riverBeds`); gladina vode v strugah stran od ceste (vodni trak tik nad terenom, zato ima okolica zvok potoka); trije kratki mostovi (OSM `bridge=yes`) z betonsko ploščo in nizkim betonskim parapetom na obeh straneh; na 3.649 m in 3.677 m, kjer OSM prečka vodo brez mostu, betonska čela prepustov z odprtino cevi na obeh straneh.
+- **Voda**: reka Río Madre Vieja in potoki v strugah (OSM, `riverBeds`); gladina vode v strugah stran od ceste (vodni trak tik nad terenom, zato ima okolica zvok potoka, podnebje zvoka po `PLACE` v `js/sfx-okolje.js`: 10,35° S, 986 m); trije kratki mostovi (OSM `bridge=yes`) z betonsko ploščo in nizkim betonskim parapetom na obeh straneh; na 3.649 m in 3.677 m, kjer OSM prečka vodo brez mostu, betonska čela prepustov z odprtino cevi na obeh straneh.
 - **Cesta**: brez črt, sivo-rjava bankina, varnostne ograje v ostrih ovinkih, smerniki.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~10 km naokoli (Copernicus DEM, mreža 250 m, `irFar` iz `js/world-iroha.js`): grebeni obalnega gorovja.
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View.
