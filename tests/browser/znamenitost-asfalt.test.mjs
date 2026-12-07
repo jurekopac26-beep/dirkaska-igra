@@ -7,7 +7,7 @@
 //   ZN_ONLY=hiva node tests/browser/znamenitost-asfalt.test.mjs   only these
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
-const IDS = (process.env.ZN_ONLY || 'eljem,hiva,isalo,isuna,luanda,mombasa,portobelo').split(',');
+const IDS = (process.env.ZN_ONLY || 'cusco,eljem,hiva,isalo,isuna,luanda,mombasa,portobelo').split(',');
 const MARGIN = 0.3;
 const BAR = ['hiva'];   // the tracks whose barriers are already checked against their landmark (the others are reported: Eljem's amphitheatre at s 834-870)
 // every vertex of the landmark's near model (fb: of its fallback) against the centre line of the race's track
