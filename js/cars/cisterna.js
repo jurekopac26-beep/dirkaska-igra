@@ -201,7 +201,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.0, kv: 1.8, rmin: 9 },   // (1.3 g: what its axles hold with the kingpin's push, tlHoldSet)
     csp: { bx: 0.12, coast: -0.06, thr: -0.01, liftP: 0.04, pwr: 0.04, out: 1.2, turn: 0.75, w: 0.92, tv: 1.2 },   // (the TITAN's)
     stats: { power: 10, grip: 1, weight: 1, drift: 10 },   // (Core.statsOf: the TITAN's engine, the rig's grip)
-    expect: { t100: [9.15, 10.15], vmax: [144, 152], latG: [1.17, 1.29], d100: [40.9, 45.1] },   // (the rig: tests/fleet.test.js, its envelope 'prikolica')
+    expect: { t100: [16.7, 18.5], vmax: [144, 152], latG: [1.14, 1.26], d100: [44.7, 49.5] },   // (the rig: tests/fleet.test.js, its envelope 'prikolica')
     price: 75000, pk: 'open', field: ['cisterna'], fieldN: 5,   // (5 of its own, no others: a long rig each, the phone's budget)
     snd: { kind: 'diesel', hz: 0.95, turbo: 0.8, loud: 1.35 },
     // (the TITAN's parts and mounts, as in js/cars/titan.js: its tractor is the TITAN's look; tests/cisterna.test.js keeps them the same)
@@ -266,8 +266,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       filter_zraka: { x: 1.6, y: 1.13, z: -0.15 }, akumulator: { x: 1.35, y: 1.2, z: 0.15 }, turbo: { x: 2.1, y: 1.2, z: 0.15, twin: [-0.12, 0.02] }, cip: { x: 1.9, y: 1.2, z: -0.15 },
       vzmeti: { in: 0.55, top: 0.92, seat: 0.6 }, amortizerji: { in: 0.55, top: 0.92 }, stabilizatorji: { in: 0.5, floor: 0.94 }, dim_gum: {},
     },
-    // the semi-trailer (Core: tlDefBad, tlStep): 12 t with its tank full; its kingpin on the TITAN's fifth wheel (x -1.8, 0.98 up)
-    trailer: { mass: 12000, len: 12.4, wid: 2.5, ht: 3.56, f: 0.9, ax: [-7.5, -8.8, -10.1], kp: [-1.8, 0.98], rw: 0.5, mu: 1.5, brk: 7.5, look: { build } },
+    // the semi-trailer (Core: tlDefBad, tlStep): 30 t with its tank full (a real three-axle fuel tank of this length: ~7 t empty, ~30 t full; O-7-22); its kingpin on the TITAN's fifth wheel (x -1.8, 0.98 up)
+    trailer: { mass: 30000, len: 12.4, wid: 2.5, ht: 3.56, f: 0.9, ax: [-7.5, -8.8, -10.1], kp: [-1.8, 0.98], rw: 0.5, mu: 1.5, brk: 7.5, look: { build } },
     // the tractor's look: the TITAN's (its shape, colours, chrome), a little rust low on it: the doors' lower edges, the steps, the bumper's lip
     look: {
       get body() { return titan().body; }, get wheels() { return titan().wheels; }, regions: 'none',
