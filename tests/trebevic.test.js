@@ -45,6 +45,20 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `steepest ${(gmax * 100).toFixed(1)} % up, ${(gmin * 100).toFixed(1)} % down, ${altD(0).toFixed(1)} -> ${altD(T.raceLen).toFixed(1)} m`);
 }
 
+// 2b. the course flyover before a time trial (def.fly: START, the places in order, CILJ) and the time trial's hairpin counter (def.turnNos:
+// the six hairpins 1..6 in road order, each on a corner of the road, below Vidikovac, def.turns 6)
+{
+  const F = def.fly || [], mid = F.slice(1, -1);
+  check('flyover: START, the hairpins, the bob track, Vidikovac, Draguljac, CILJ, in road order, on the road',
+    F.length === 6 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && mid.every((q, k) => q[0] > 0 && q[0] < T.raceLen && (!k || q[0] > mid[k - 1][0])),
+    F.map(q => q[1]).join(' | '));
+  const L = typeof def.turnNos === 'function' ? def.turnNos(T) : [];
+  const onCorner = L.every(q => T.corners.some(c => Math.abs(q.s - c.s0) < 50));
+  check('hairpins: the counter numbers the six hairpins 1..6 in road order, each within 50 m of a corner of the road, all below Vidikovac',
+    def.turns === 6 && L.length === 6 && L.every((q, k) => q.n === k + 1 && (!k || q.s > L[k - 1].s) && q.s > T.startS && q.s < T.startS + 2862) && onCorner,
+    L.map(q => `${q.n}@${Math.round(q.s - T.startS)}`).join(' '));
+}
+
 // 3. the data for the shared world of the passes (tools/proga-podatki.py): the terrain rows, the land cover cell for cell (the forest most of
 // it, the shrubs, the grass and the houses of Sarajevo's edge), one satellite colour per terrain cell near the road, the far view's grid
 // (inland: no sea, no lake), the map's buildings

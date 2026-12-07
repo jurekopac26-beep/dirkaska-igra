@@ -3,7 +3,7 @@
    forested north slope of Trebević past the Vidikovac viewpoint to the ruin of Draguljac on the ridge, built by the shared world of the
    mountain passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.trebevic) and its own landmarks (L.pre, L.extra): the old
    concrete bobsleigh track in the forest beside the road (its pieces near the road, from OpenStreetMap's lines: the trough of its finish, its
-   double bend, its start), the footbridge over the road, the viewpoint's lay-by, the old quarry's pale limestone face and the low broken
+   double bend, its start), the footbridge over the road, the viewpoint's lay-by (its wall, railing and benches), the old quarry's pale limestone face and the low broken
    walls of the ruin on the ridge. The houses are the shared builder's (OpenStreetMap's footprints) under red tiles; the gondola's rope is the
    shared builder's (def.cables). Two narrow lanes, right-hand traffic, the white centre line; the steel guardrails are the shared builder's;
    the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
@@ -83,6 +83,12 @@
         const yy = T.hy[i] - 0.25;
         for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4, gy = Math.min(yy, G(px, pz));
           box(g, px, gy - 0.6, pz, 1.7, yy - gy + 1.3, 0.5, hd, stone, stoneT); }
+        // the steel railing on the wall (its posts, the top rail) and two plain benches of planks facing the city below
+        const rx = x + nx * 4.4, rz = z + nz * 4.4, ry = yy + 0.7, steel = [0.42, 0.44, 0.46];
+        for (let k = -5; k <= 5; k++) box(g, rx + c * k * 1.08, ry, rz + s * k * 1.08, 0.06, 0.95, 0.06, hd, steel);
+        box(g, rx, ry + 0.9, rz, 11.2, 0.06, 0.06, hd, steel);
+        for (const u of [-2.6, 2.6]) { const bx = x + c * u + nx * 2.8, bz = z + s * u + nz * 2.8;
+          box(g, bx, yy, bz, 1.8, 0.45, 0.42, hd, [0.5, 0.36, 0.22]); box(g, bx - nx * 0.22, yy + 0.45, bz - nz * 0.22, 1.8, 0.4, 0.06, hd, [0.5, 0.36, 0.22]); }
         st.views++;
       } else if (what === 'bridge') {   // the footbridge: two concrete piers beyond the barriers, a deck ~5.6 m over the road, its railings
         const yr = T.hy[i], half = Math.max(T.br[i], T.bl[i]) + 1.6, span = half * 2 + 1.2, top = yr + 5.6;
@@ -103,6 +109,8 @@
       const g = scen.get(x, z), gy = G(x, z), c = Math.cos(hd), s = Math.sin(hd), wall = b.bank ? 1.6 : 0.9;
       box(g, x, gy - 0.3, z, len + 0.05, 0.45, 1.8, hd, conc, concT);
       for (const q of [-1, 1]) box(g, x - s * q * 1.05, gy - 0.3, z + c * q * 1.05, len + 0.05, wall + 0.3 + (b.bank && q > 0 ? 0.5 : 0), 0.22, hd, vary(conc, R, 0.06), concT);
+      // the rounded lip along the top of the outer wall in the double bend, leaning in over the trough (the curve's overhang)
+      if (b.bank) box(g, x - s * 0.85, gy + wall + 0.5, z + c * 0.85, len + 0.05, 0.2, 0.55, hd, conc, concT);
       st.bob++;
     });
 
