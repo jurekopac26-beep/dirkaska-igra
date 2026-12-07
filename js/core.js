@@ -1889,17 +1889,17 @@ const Core = (function () {
       gears: [3.20, 2.08, 1.50, 1.17, 0.95, 0.80], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.075, cDrag: 0.42, down: 0.20, brake: 11.5, steerMax: 0.62,
       driftLoss: 0.3, len: 4.35, wid: 1.78, body: 'coupe', stats: { power: 7, grip: 6, weight: 6, drift: 9 } },
-    { id: 'vortex', name: 'VORTEX 4WD', drive: 'AWD', desc: 'Upokojen model: nadomešča ga RIS G',
+    { id: 'vortex', name: 'RIS G', drive: 'AWD', desc: 'Upokojen model: nadomešča ga RIS G',
       mass: 1400, a: 1.25, b: 1.35, hcg: 0.48, kI: 1.25, kw: 297, redline: 7300, idle: 900,
       gears: [3.35, 2.10, 1.52, 1.18, 0.96, 0.81], final: 4.0, rw: 0.32,
       gripF: 1.02, gripR: 1.10, cDrag: 0.44, down: 0.24, brake: 11.8, steerMax: 0.6,
       driftLoss: 0.34, len: 4.55, wid: 1.80, body: 'sedan', retired: true, heir: 'ris', stats: { power: 8, grip: 9, weight: 4, drift: 5 } },
-    { id: 'pico', name: 'PICO TURBO', drive: 'FF', desc: 'Upokojen model: nadomešča ga LEV S',
+    { id: 'pico', name: 'LEV S', drive: 'FF', desc: 'Upokojen model: nadomešča ga LEV S',
       mass: 1040, a: 1.02, b: 1.40, hcg: 0.47, kI: 1.12, kw: 214, redline: 8200, idle: 1000,
       gears: [3.45, 2.20, 1.58, 1.22, 0.99, 0.84], final: 4.3, rw: 0.30,
       gripF: 1.04, gripR: 1.12, cDrag: 0.40, down: 0.16, brake: 12.0, steerMax: 0.64,
       driftLoss: 0.38, len: 3.95, wid: 1.70, body: 'hatch', retired: true, heir: 'levs', stats: { power: 5, grip: 8, weight: 9, drift: 4 } },
-    { id: 'strega', name: 'STREGA MR', drive: 'MR', desc: 'Upokojen model: nadomešča ga MERJASEC V8',
+    { id: 'strega', name: 'MERJASEC V8', drive: 'MR', desc: 'Upokojen model: nadomešča ga MERJASEC V8',
       mass: 1180, a: 1.34, b: 1.12, hcg: 0.44, kI: 1.12, kw: 283, redline: 8300, idle: 1000,
       gears: [3.10, 2.05, 1.50, 1.18, 0.97, 0.82], final: 4.1, rw: 0.31,
       gripF: 1.0, gripR: 1.07, cDrag: 0.38, down: 0.26, brake: 12.2, steerMax: 0.6,
@@ -6950,7 +6950,7 @@ const Core = (function () {
   }
   const fieldOf = (pm) => pm ? modelsOf(pm.field) : null;
   function aiModel(k, pm, n) {
-    const F = fieldOf(pm); if (!F) return MODELS[(k * 3 + 1) % 4];
+    const F = fieldOf(pm); if (!F) return heirOf(MODELS[(k * 3 + 1) % 4]);
     const L = modelsOf(pm.fill), h = pm.fieldN; if (!L || !h || !(n > h)) return F[k % F.length];
     const j = Math.floor(k * h / n);   // (its own cars before driver k)
     return (k * h) % n < h ? F[j % F.length] : L[(k - j - 1) % L.length];
@@ -9228,7 +9228,7 @@ const Core = (function () {
   const champKeys = (nAI) => [PLAYER_KEY].concat(Array.from({ length: nAI }, (_, k) => aiDriver(k).name));
 
   /* ---------------------------------------------------------------------
-     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the PICO TURBO. The prices are real ones
+     CAREER (kariera): prize money from races buys cars and upgrades. Start with 10 000 coins and the LEV S. The prices are real ones
      (1 coin = 1 EUR; the user's choice 3. 11. 2026, nacrti/odlocitve.md): a car what such a car costs new (a classic: one kept well; a
      vehicle not in the table: its def's price). The prize by the finishing place (the winner 15 000, the last of 13 750; in a bigger
      field the 13th and later 750), more for a longer race (by the distance: a 2 km race 0.6x, 8 km 1x, up to 2.5x) and a harder field
