@@ -26,6 +26,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Priporočilo:** vse ok.
 - **Izbire:** (1) vse ok; (2) samo pregled in pravilo po 15. 12.; (3) ne; (4) kasneje.
 - **Slike:** `docs/kanali/slike/biketraveler/` in `.../croatiadata/` (veji kanalov).
+- **Batangas, dež (7. 12., jure.kopac26, veja `dodelava/batangas`):** `rainP` je privzet 0,35; podnebni viri (NASA POWER, Open-Meteo) v okolju niso dosegljivi. Izbire: (1) ostane 0,35 (priporočilo); (2) dovoli dostop do NASA POWER (javni podatki) in delež deževnih dni po virih.
 
 ### S4 · Trki in tehnika
 - **Kaj:** `predlog-1010-trki` (#1010 v Trke #608), `predlog-688-lestvica` (različica trkov v ključu rekorda), `predlog-trki-slike-29` (pregled slik 29. 11.), `predlog-preleti` (#754, #1058), #1100 trailerji, vnos gneče v `tests/golden/perf.json`.
