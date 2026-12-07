@@ -319,11 +319,19 @@
     const isle = (wet) => '<image class="isle' + (wet ? ' wet' : '') + '" href="' + A + 'isle-' + id + (wet ? '-rain' : '') + '.webp" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>';
     return { bg: A + 'wide-' + id + '.webp', html: land(0) + land(1) + isle(0) + isle(1) };
   }
+  // the camera 1's route in the colour the game draws each road in (its asphalt or gravel, measured in the game: the vertex colour times
+  // the texture's mean; the user, 7. 12. 2026), with a light edge; a track not here (frozen or new) gets the usual asphalt's grey
+  const ROADC = { aguascalientes: '616369', balea: '5c5e64', batangas: '63666b', bathurst: '5f6267', bikernieki: '62656a', buriram: '62656a', canaries: '5b5e63',
+    caracoles: '5d6065', chapman: '5c5e61', cusco: '5b5d62', eljem: '5b5d62', ella: '5a5c5f', furka: '5c5f64', ghoufi: '5a5d62', gudauri: '5c5e63', hakone: '5d6065',
+    harju: '64676d', isuna: '5b5e63', izoard: '5b5e63', kanaba: '5b5e63', katu: '9d896f', koli: '5b5d62', koror: '5c5e63', kotor: '5c5e63', livorno: '5d6064',
+    llogara: '5c5e63', lombok: '63656b', luanda: '5b5e63', lusail: '62656a', mapileng: '606267', medeu: '5c5e63', mombasa: '5c5e63', montreal: '5d6065',
+    ngorongoro: '736861', nring: '595b60', pembrey: '63666b', pikes: '5c5e63', portobelo: '5c5e63', portomoniz: '5c5e63', quezaltepeque: '63666b', rastro: '5c5e63',
+    rbring: '62656a', spa: '5f6267', tianmen: '595c61' };
   function topView(t, R, M, lockd) {   // the whole map to the stage's edges (fitMaps: the route as big as fits)
     const T = R.top, pts = T.route, rally = t.group === 'rally', turn = turnOf(t, R), L = mapLayers(t, T);
     // a soft, blurred copy of the map fills the stage behind the fitted map (beyond even the wide map), so nothing is ever left empty;
     // everything on the map is in g.rot, which fitMaps turns (an open road) about the middle of the map
-    return '<div class="dio topmap' + (rally ? ' rally' : '') + (lockd ? ' lock' : '') + '" data-map="' + t.id + '"' + (turn ? ' data-turn="' + turn + '"' : '') + '><div class="mapbg" style="background-image:url(' + L.bg + ')"></div><svg class="mapsvg" viewBox="0 0 ' + T.W + ' ' + T.H + '" preserveAspectRatio="xMidYMid slice" aria-label="Map of ' + esc(t.name) + '"><g class="rot">' +
+    return '<div class="dio topmap' + (rally ? ' rally' : '') + (lockd ? ' lock' : '') + '" data-map="' + t.id + '"' + (turn ? ' data-turn="' + turn + '"' : '') + ' style="--rc:#' + (ROADC[t.id] || '5c5e63') + '"><div class="mapbg" style="background-image:url(' + L.bg + ')"></div><svg class="mapsvg" viewBox="0 0 ' + T.W + ' ' + T.H + '" preserveAspectRatio="xMidYMid slice" aria-label="Map of ' + esc(t.name) + '"><g class="rot">' +
       L.html + routeLines(t.id, pts, rally) + marks(R, M, pts, rally) + '</g></svg><div class="mlab" aria-hidden="true"></div></div>';
   }
   // the cameras' icons (the mockup's, docs/meni-izbira-proge.md »Zadnje odločitve«): 1 a frame with a road in it, 2 a mountain's line and a

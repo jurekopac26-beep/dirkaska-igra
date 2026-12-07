@@ -1637,14 +1637,15 @@ try {
     // the map's point leaves its trail behind it coloured by the climb, as the flyover's point does (js/menu.js mapTrail): Pikes Peak's flyover
     // is a loop on an open road, so the map's trail is the last 0.9 of the run behind the point (TRAIL; the user, 7. 12. 2026: almost the whole
     // run, it was 1.5 km), from the start while the point is nearer to it: every piece of it before the point's own one, thinner towards its
-    // far end, that one up to the point, none ahead; the route under it grey, not gold
+    // far end, that one up to the point, none ahead; the route under it in its road's colour as the game draws it (js/menu.js ROADC: Pikes Peak's
+    // asphalt #5c5e63; the user, 7. 12. 2026), not gold
     const tr = await ev(page, `const b = root.querySelector("#track-stage .dio.topmap"), ps = [...b.querySelectorAll(".rt-tr path")], w = ps.map(p => +p.getAttribute("stroke-width")), n = ps.length - 1, on = w.slice(0, n).filter(x => x > 0).length;
       const h = /^M([-\\d.]+) ([-\\d.]+)L([-\\d.]+) ([-\\d.]+)$/.exec(ps[n].getAttribute("d") || ""), P = window.ROUTES.pikes.top.route, dot = /translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(b.querySelector(".rt-dot").getAttribute("transform") || "");
       let k = -1, bd = 0.2; if (h) P.forEach((q, i) => { const e = Math.hypot(+h[1] - q[0], +h[2] - q[1]); if (e < bd) { bd = e; k = i; } });
       const lit = w.slice(0, n).map((x, i) => x > 0 ? i : -1).filter(i => i >= 0), first = lit.length ? lit[0] : -1, last = lit.length ? lit[lit.length - 1] : -1;
       return { n, on, k, first, last, contig: last - first + 1 === on, full: on > 0 && w[n] > 0 && Math.abs(w[last] - w[n]) < 1e-6, taper: on > 0 && w[first] < w[n], ahead: lit.some(i => i >= k), head: !!h && !!dot && k >= 0 && last === k - 1 && +h[3] === +dot[1] && +h[4] === +dot[2], colours: new Set(lit.map(i => ps[i].getAttribute("stroke"))).size, road: getComputedStyle(b.querySelector("path.rt")).stroke };`);
-    T.check(`the map's trail (Pikes Peak, a loop flyover on an open road): the last 0.9 of the run behind the point coloured by the climb (${tr.on} of ${tr.n} pieces, ${tr.colours} colours), from the start or thinner towards its far end, the point's own piece up to it, nothing ahead; the route grey (${tr.road})`,
-      tr.on > 0 && tr.on <= 0.91 * tr.n && (tr.first === 0 || tr.on >= 0.85 * tr.n) && tr.contig && tr.full && (tr.first === 0 || tr.taper) && !tr.ahead && tr.head && tr.colours >= 2 && tr.road === 'rgb(200, 204, 210)', JSON.stringify(tr));
+    T.check(`the map's trail (Pikes Peak, a loop flyover on an open road): the last 0.9 of the run behind the point coloured by the climb (${tr.on} of ${tr.n} pieces, ${tr.colours} colours), from the start or thinner towards its far end, the point's own piece up to it, nothing ahead; the route in its road's colour (${tr.road})`,
+      tr.on > 0 && tr.on <= 0.91 * tr.n && (tr.first === 0 || tr.on >= 0.85 * tr.n) && tr.contig && tr.full && (tr.first === 0 || tr.taper) && !tr.ahead && tr.head && tr.colours >= 2 && tr.road === 'rgb(92, 94, 99)', JSON.stringify(tr));
     await page.waitForTimeout(2500);
     const c0 = await page.evaluate(() => Menu.debug().run);
     await click(page, 'cam:2');

@@ -635,8 +635,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .rt-tr path { fill: none; stroke-linecap: round; }
 .topmap .rt-o { stroke-width: calc(11px * var(--k, 1)); }
 .topmap path.rt { stroke-width: calc(6px * var(--k, 1)); }
-/* the camera 1's map: the route grey, not gold (on a rally stage too), the point's trail behind it in the climb's colours (the user, 7. 12. 2026) */
-#track-stage .topmap path.rt { stroke: #c8ccd2; }
+/* the camera 1's map: the route in its road's colour (js/menu.js ROADC, as --rc), not gold (on a rally stage too), with a light edge;
+   the point's trail behind it in the climb's colours (the user, 7. 12. 2026) */
+#track-stage .topmap path.rt { stroke: var(--rc, #5c5e63); }
+#track-stage .topmap .rt-o { stroke: rgba(238, 241, 245, .92); }
 /* (fitMaps: the same width on the screen at any zoom) */
 .topmap .rt-c { stroke-width: calc(1.6px * var(--k, 1)); stroke-dasharray: calc(10px * var(--k, 1)) calc(9px * var(--k, 1)); }
 /* the cameras 1 and 2: the other view of the same run waits for its picture over the one shown (pend), then fades in; the one under it then goes */
