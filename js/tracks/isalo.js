@@ -32,6 +32,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.45, 0.2, 0.15, 0.08, 0.12], bike: 4000 },
     police: { label: 'POLISY', band: '#1e5aa8', text: '#ffffff' }, escTo: 'Do ravnine',
     hudSigns: [[1916, 1938, 'bend']],   // the corner sign (Core hudSigns: a track's own bends): the one bend of the road sharp enough, 98 m, by the Queen of Isalo (the other bends gentler than 250 m: no corner, no fast bend of 0.35 rad)
+    // the flyover before the start (Render: the camera along the road, the captions at these metres after the start line)
+    fly: [[0, 'START'], [460, 'Dolinica'], [1000, 'Masiv Isalo'], [1450, 'Pogorišča'], [1700, 'Meja narodnega parka'], [1880, 'Kraljica Isala'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
       {"n": "Planota Isalo", "d": 60, "say": ["Down off the Isalo plateau!", "The grass plain all round, the rocks ahead!"]},
@@ -39,10 +41,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Pašniki", "d": 330, "say": ["Across the grazing land, watch for the zebu!", "Open grass both sides, the herds graze right up to the road!"]},
       {"n": "Dolinica", "d": 460, "say": ["Down into the little dip and up again!", "Through the hollow at the bottom, 831 metres!"]},
       {"n": "Pod skalami", "d": 700, "say": ["Into the bends under the sandstone!", "The rocks close in, left and right now!"]},
+      {"n": "Pogled na masiv", "d": 1000, "say": ["The massif on the right, the sandstone rises to a thousand metres!", "Look right, the walls of the Isalo massif, red and grey!"]},
       {"n": "Vrh klanca", "d": 1200, "say": ["Over the crest of the rise!", "Up on the top of the rise, 851 metres, and down the other side!"]},
       {"n": "Pogorišča", "d": 1450, "say": ["Burnt grass by the road, the fresh green coming through!", "Black patches in the grass, burnt off for the grazing!"]},
       {"n": "Palme na ravnini", "d": 1650, "say": ["Lone fan palms out on the grass!", "The palms standing alone on the plain, left and right!"]},
-      {"n": "Kraljica Isala", "d": 1850, "say": ["There she is on the left, the Queen of Isalo!", "Past the Queen of Isalo, the rock that looks like a crowned head!"]},
+      {"n": "Meja narodnega parka", "d": 1700, "say": ["The national park right beside us now, its edge just off the road!", "Along the edge of the Isalo park on the right!"]},
+      {"n": "Kraljica Isala", "d": 1880, "say": ["There she is on the left, the Queen of Isalo!", "Past the Queen of Isalo, the rock that looks like a crowned head!"]},
       {"n": "Ravnina proti jugu", "d": 2250, "say": ["Out onto the plain, flat out to the south!", "The long straight across the grass, nothing but sky!"]},
     ],
     // the commentator's own lines on this road

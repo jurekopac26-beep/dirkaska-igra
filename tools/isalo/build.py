@@ -35,13 +35,15 @@ NAMES = [
     ('Pašniki', 330, ['Across the grazing land, watch for the zebu!', 'Open grass both sides, the herds graze right up to the road!']),
     ('Dolinica', 460, ['Down into the little dip and up again!', 'Through the hollow at the bottom, 831 metres!']),
     ('Pod skalami', 700, ['Into the bends under the sandstone!', 'The rocks close in, left and right now!']),
+    ('Pogled na masiv', 1000, ['The massif on the right, the sandstone rises to a thousand metres!', 'Look right, the walls of the Isalo massif, red and grey!']),
     ('Vrh klanca', 1200, ['Over the crest of the rise!', 'Up on the top of the rise, 851 metres, and down the other side!']),
     ('Pogorišča', 1450, ['Burnt grass by the road, the fresh green coming through!', 'Black patches in the grass, burnt off for the grazing!']),
     ('Palme na ravnini', 1650, ['Lone fan palms out on the grass!', 'The palms standing alone on the plain, left and right!']),
-    ('Kraljica Isala', 1850, ['There she is on the left, the Queen of Isalo!', 'Past the Queen of Isalo, the rock that looks like a crowned head!']),
+    ('Meja narodnega parka', 1700, ['The national park right beside us now, its edge just off the road!', 'Along the edge of the Isalo park on the right!']),
+    ('Kraljica Isala', 1880, ['There she is on the left, the Queen of Isalo!', 'Past the Queen of Isalo, the rock that looks like a crowned head!']),
     ('Ravnina proti jugu', 2250, ['Out onto the plain, flat out to the south!', 'The long straight across the grass, nothing but sky!']),
 ]
-EN_NAMES = {'Planota Isalo': 'Isalo Plateau', 'Skalni stolpi': 'Sandstone Towers', 'Pašniki': 'The Grazing Land', 'Dolinica': 'The Dip', 'Vrh klanca': 'Top of the Rise', 'Pogorišča': 'The Burnt Grass', 'Palme na ravnini': 'Palms on the Plain', 'Pod skalami': 'Under the Rocks', 'Kraljica Isala': 'Queen of Isalo', 'Ravnina proti jugu': 'The Plain to the South'}
+EN_NAMES = {'Planota Isalo': 'Isalo Plateau', 'Skalni stolpi': 'Sandstone Towers', 'Pašniki': 'The Grazing Land', 'Dolinica': 'The Dip', 'Vrh klanca': 'Top of the Rise', 'Pogorišča': 'The Burnt Grass', 'Palme na ravnini': 'Palms on the Plain', 'Pod skalami': 'Under the Rocks', 'Kraljica Isala': 'Queen of Isalo', 'Pogled na masiv': 'View of the Massif', 'Meja narodnega parka': 'Edge of the National Park', 'Ravnina proti jugu': 'The Plain to the South'}
 
 DESC = ('Odprta cesta RN7 na jugu Madagaskarja, ob narodnem parku Isalo: s travnate planote na višini 860 m med skale iz rdečega peščenjaka, '
         'skozi zavoje ob stenah in mimo Kraljice Isala, skale v obliki glave s krono, ki stoji tik ob cesti, nato po ravnini proti jugu. '
@@ -96,6 +98,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.45, 0.2, 0.15, 0.08, 0.12], bike: 4000 },
     police: { label: 'POLISY', band: '#1e5aa8', text: '#ffffff' }, escTo: 'Do ravnine',
     hudSigns: [[1916, 1938, 'bend']],   // the corner sign (Core hudSigns: a track's own bends): the one bend of the road sharp enough, 98 m, by the Queen of Isalo (the other bends gentler than 250 m: no corner, no fast bend of 0.35 rad)
+    // the flyover before the start (Render: the camera along the road, the captions at these metres after the start line)
+    fly: [[0, 'START'], [460, 'Dolinica'], [1000, 'Masiv Isalo'], [1450, 'Pogorišča'], [1700, 'Meja narodnega parka'], [1880, 'Kraljica Isala'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
 %(names)s

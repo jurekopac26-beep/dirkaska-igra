@@ -39,3 +39,10 @@
 - © OpenStreetMap contributors (ODbL 1.0); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0) — že v `README.md`, »Zasluge«.
 - Javni opisi parka (geologija, podnebje, rastje): https://wildmadagascar.org/conservation/parks/Isalo.html, https://national-parks.org/madagascar/isalo-national-park/, https://beta.grida.no/?p=2875 (UNEP GRID-Arendal), https://en.wikivoyage.org/wiki/Isalo_National_Park.
 - Požigi in paša na RN7: https://photos.wildmadagascar.org/topics/rn7-andringitra%20to%20isalo1.shtml; o požiganju pašnikov: https://serval.unil.ch/resource/serval:BIB_1749FB1B97D9.P001/REF.
+
+## Dopolnitev 7. 12. 2026 (OSM API `map`, višinski model proge)
+
+- **Do 60 m od dirkalnega dela** (en OSM odsek RN7, 121726804): kolovoz levo pri s ≈ 700 m (543187071, proti JV); meja narodnega parka (relacija 1155249) desno, najbližje pri s ≈ 1711 m (18 m), med ~1500 in ~1900 m do 45 m; skala Kraljica Isala (726552822, `natural=rock`) pri s ≈ 1894 m, 30 m levo. Stavb, kilometrskih kamnov in prepustov ni; vodotok cesto ne prečka (najbližji most 1,9 km SV pred začetkom poti, proti Ranohiri).
+- **Daljava (višine iz `js/data/isalo.js`, od sredine dirke):** glavna peščenjaška fronta SSZ, vrh 1013 m ~1 km (9° nad obzorjem); 1118 m 4,7 km SSV; greben 950–995 m 2–2,5 km V (za startom); 911–953 m ~3,5 km Z (za ciljem); na JV le nizke vzpetine, ravnina pade na 740–780 m. OSM ima pečine in golo skalo le v majhni skupini 2,2–2,8 km JZ.
+- **Raba tal do 500 m (ESA WorldCover):** levo 85,5 % trave, 10,9 % grmičevja, 3,1 % drevja; desno 80,7 % trave, 18,8 % grmičevja.
+- Vira: © OpenStreetMap contributors (ODbL 1.0), ESA WorldCover (CC BY 4.0); oba že v `README.md`, »Zasluge«.
