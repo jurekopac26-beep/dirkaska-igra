@@ -77,7 +77,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Bâlea, Romunija (`balea`) | Svet je skupni prelaz, 6 zanimivosti. Koče in postaja žičnice so preproste (`realizem.md`). | 3 | #1018, #763, #678, #1139 | |
 | Canaries, Sveta Lucija (`canaries`) | Svet je skupni prelaz, 4 zanimivosti. Manjkata tropski gozd in vas ob zalivu. | 3 | #1018, #1141 | croatiadata |
 | Vaoala, Samoa (`vaoala`) | Svet je skupni prelaz brez obcestja, 4 zanimivosti. Manjkata deževni gozd in obala pod cesto. | 3 | #1138 | croatiadata |
-| Mã Pí Lèng, Vietnam (`mapileng`) | Na veji `dodelava/mapileng` (#1236) zaprto: lasten svet `world-mapileng.js`, kanjon Nho Quế, terase, 8 krajev s stavki, prelet (`def.fly`), zapornica (`def.gates`). | 3 | #1153 | biketraveler |
+| Mã Pí Lèng, Vietnam (`mapileng`) | Na veji `dodelava/mapileng` (#1236) zaprto: lasten svet `world-mapileng.js`, kanjon Nho Quế, terase, 8 krajev s stavki, prelet (`def.fly`), zapornica (`def.gates`). Manjkata senčila in svetloba (grafika) ter 8 namesto 15 krajev. | 2 | #1153 | biketraveler |
 | Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov. Manjka rastje (paket G), opis je kratek. | 2 | #1166 | |
 | Kotor, Črna gora (`kotor`) | Svet je skupni prelaz brez obcestja, ima 14 zanimivosti z vrsticami. Zaliv in staro mesto spodaj nista po meri. | 2 | #1150 | croatiadata |
 | Furka, Švica (`furka`) | Skupni prelaz z obcestjem, 9 zanimivosti z vrsticami. Manjkajo ledenik in lastni zvok višine. | 2 | #1132, #1154 | |
