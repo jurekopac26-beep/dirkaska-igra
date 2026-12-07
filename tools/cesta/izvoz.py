@@ -97,7 +97,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # Izoard 3871 m right: a track at its real width (4.8 m with the road scale 1.38, 23. 11. 2026, #1025) whose left edge meets the
          # barrier's line 22.5 m in (the verge is 11.7 m deep), beyond the builder's 22 m of the time; it stays left out at 30 m by the
          # decision of 24. 11. 2026 (e-stranske-sirina 3): Izoard has no side road
-         'hakone': dict(predmeti=False), 'izoard': dict(predmeti=False, izpusti=[(3871, 1)]),
+         'hakone': dict(predmeti=False, rez='pravi'), 'izoard': dict(predmeti=False, izpusti=[(3871, 1)]),
          # group 569e (17. 11. 2026): the circuits' own roads are not side roads, the same as the other circuits; Sakhir 1816 m right and
          # 4727 m left: service ways that cross a run-off (a pale asphalt apron to the barrier 32 m out, T.gravL/gravR), as Buriram's.
          # Left out too where World.cesta.stranske finds no opening (an edge of the strip not across the fence line within 22 m, 30 m since
@@ -464,7 +464,7 @@ def main():
                 hs = False                                                                # the houses of the map: beyond the track's edge the strip (its drawn
                 k1 = next((k2 for k2, (d, sm) in enumerate(N_[:cut]) if d > hw0), cut)    # width) stops 1 m short of the first it would touch (Canaries 3476 m)
                 if HT is not None and k1 < cut:
-                    dh, _ = HT.query((np.asarray(Wk[k1:cut]) - sh - tl) @ Rl, distance_upper_bound=w / 2 + HOUSE_GAP); hk = np.flatnonzero(np.isfinite(dh))
+                    dh, _ = HT.query((np.asarray(Wk[k1:cut]) - sh - tl) @ Rl, distance_upper_bound=(w / kk_ if cfg.get('rez') == 'pravi' else w) / 2 + HOUSE_GAP); hk = np.flatnonzero(np.isfinite(dh))
                     if len(hk): cut = max(0, k1 + int(hk[0]) - 1); hs = True
                 if cut - 1 < 14 or max(d for d, sm in N_[:cut]) < hw0 + 10: drop('house' if hs else 'own' if pk else 'link' if ret else 'short'); continue   # never really leaves the roadside
                 k0 = int(round(s0 / st)) % nd; o = 0.0
