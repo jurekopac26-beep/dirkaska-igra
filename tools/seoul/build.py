@@ -56,14 +56,21 @@ def widths():
 # ---- names on the HUD ({n: label, d: metres after the start line, say}): geographic and plain descriptions only (docs/nove-proge-1-0.md,
 #      Pravna varnost: the road and the park named after the poet without a name, the tower without its name). English: js/lang.js ----
 def h_at(d): return int(round(float(np.interp(S0 + d, np.arange(NP) * STEP, HT))))
-NAMES = [
+NAMES = [   # (each within 60 m of a real thing on the map: OSM's wood, viewpoints, the wall, the bus park, the poem stone, the library)
     ('Borov gozd', 45, ['Into the pine wood!', 'Up through the pines of Namsan!']),
+    ('Južno pobočje', 160, ['Climbing the south slope, the pines close in!', 'Up the south slope, flat out between the trees!']),
     ('Razgledišče', 290, ['Past the viewpoint, the whole city on the left!', 'The viewpoint, and Seoul spread out below!']),
     ('Mestno obzidje', 575, ['Through the gap in the old city wall!', 'Along the old city wall now!']),
+    ('Ob obzidju', 780, ['Right beside the old stones of the wall!', 'The wall on the left, centuries old, and the car inches from it!']),
+    ('Parkirišče avtobusov', 900, ['Past the bus park below the summit!', 'The buses wait here, the race does not!']),
     ('Namsan', None, ['Over the top of Namsan!', 'The top of the hill, and down the other side!']),
     ('Pod stolpom', 1112, ['Under the tower on the summit!', 'Past the tower, flat out!']),
     ('Dvojni desni', 1425, ['Two rights through the woods!', 'Double right, hard on the brakes!']),
+    ('Zahodno pobočje', 1600, ['Down the west slope now, the city through the trees!', 'Diving down the west slope!']),
+    ('Levi ovinek', 1830, ['A tight left in the woods!', 'Hard left, and keep it off the barrier!']),
+    ('Kamen s pesmijo', 2100, ['Past the poem stone in the park!', 'The old poem stone flashes by on the left!']),
     ('V mesto', 2183, ['Out of the park and into the city!', 'Onto the city street, the line is close!']),
+    ('Knjižnica', 2350, ['Past the library, nearly there!', 'The library on the left, the line just ahead!']),
     ('Huam-dong', None, ['Into Huam-dong and the line!', 'Down among the houses, and the line!']),
 ]
 
@@ -75,7 +82,7 @@ DESC_EN = ('A city track over Namsan hill in the middle of Seoul: 2.5 km of one-
            'slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.')
 
 # medal times of the time trial (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje), dry and wet
-MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [82, 86, 92]}}   # the stock rally car on the autopilot (74.2 s, in the rain 81.1 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [90, 95, 102]}}   # (the rain's as set on main) # the stock rally car on the autopilot (74.2 s, in the rain 81.1 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -116,6 +123,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9d3dc, sun: 0xfff1de, sunI: 1.08, sky: 0xa9c3dc, gnd: 0x4d5f3e, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [-52, 86, 72], split: [[0.96, 0.99, 1.05], [1.03, 1.0, 0.96]] },   // Seoul: a clear spring afternoon, the city's haze in the distance, the sun from the south-west
     say: 'Seoul',
+    zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: %(desc)s,
@@ -150,6 +158,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: %(start)s,
     cps: %(cps)s,
     alt: %(alt)s,
+    // the course flyover before a fresh time trial (Render.pkFly): its places, metres after the start line (-1: the finish)
+    fly: [[0, 'START'], [290, 'Razgledišče'], [575, 'Mestno obzidje'], [%(top)s, 'Namsan'], [1112, 'Pod stolpom'], [1600, 'Zahodno pobočje'], [2183, 'V mesto'], [-1, 'CILJ']],
     realKm: %(km)s,
     finish: %(finish)s,
     points: [%(pts)s]
@@ -157,8 +167,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), a0=alt[0], a1=alt[1], atop=int(round(HT.max())), hs=hs, desc=json.dumps(DESC, ensure_ascii=False),
            desc_en=json.dumps(DESC_EN), widths=json.dumps(widths()), names='\n'.join(names), pts=pts, start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)),
-           alt=json.dumps(alt), cps=json.dumps(cps), mcs=json.dumps(MEDALS['cs']), mwet=json.dumps(MEDALS['wet']['cs']))
-    path = os.path.join(ROOT, 'js', 'tracks', 'seoul.js'); open(path, 'w').write(src)
+           alt=json.dumps(alt), top=f1(round(top - S0)), cps=json.dumps(cps), mcs=json.dumps(MEDALS['cs']), mwet=json.dumps(MEDALS['wet']['cs']))
+    path = os.path.join(ROOT, 'js', 'tracks', 'seoul.js')
+    if os.path.exists(path):   # (the side roads of the look, written into the file by tools/cesta/izvoz.py: kept as they are)
+        old = open(path).read(); k = old.find('    // roads for the look only')
+        if k >= 0 and 'stranske:' not in src:
+            e = old.index('\n', old.index('    stranske:', k)) + 1; m = src.index('    points:'); src = src[:m] + old[k:e] + src[m:]
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB; heights %.1f-%.1f m above the sea; names %s' % (hk.min(), hk.max(), [nm.split('"n": ')[1].split(',')[0] for nm in names]))
 
 # ---- the scenery data for js/world-seoul.js (js/data/seoul.js: var SE_DATA) ----
@@ -294,7 +309,11 @@ def build_world():
         'lamps': J['lamps'],
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
-    path = os.path.join(ROOT, 'js', 'data', 'seoul.js'); open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'data', 'seoul.js')
+    if os.path.exists(path) and '"sky":' in open(path).read():   # (the horizon to 32 km, added by tools/seoul/obzorje.py: kept)
+        old = json.loads(open(path).read().split('var SE_DATA = ', 1)[1].rstrip().rstrip(';')); data['sky'] = old['sky']
+        src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB; dem', D['nx'], 'x', D['nz'], 'lo', lo, 'step', step, '; lc', lnx, 'x', lnz, 'classes', np.bincount(lc.ravel(), minlength=4).tolist(), '; towers', len(towers))
     for k in data: print('  %-7s %6d KB' % (k, len(json.dumps(data[k], ensure_ascii=False, separators=(',', ':')).encode()) // 1024))
 

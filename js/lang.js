@@ -453,7 +453,8 @@
     'Vodni stolp': 'Water Tower', 'Viadukt': 'Viaduct', 'Most čez South Esk': 'South Esk Bridge', 'Nivojski prehod': 'Level Crossing', 'Ravnina pri strojarni': 'Tannery Straight',
     'Ovinek pri strojarni': 'Tannery Corner', 'Dolgi most': 'Long Bridge', 'Leteča milja': 'Flying Mile',   // (Longford: the HUD)
     'Razgledišče': 'Viewpoint', 'Cestninska postaja': 'Toll Plaza',   // (the viewpoints and the toll plaza above Hout Bay; the viewpoint of the Santa Monica Mountains road)
-    'Borov gozd': 'Pine Wood', 'Mestno obzidje': 'City Wall', 'Pod stolpom': 'Below the Tower', 'V mesto': 'Into the City',   // (Seoul: the HUD, the results of an escape; Razgledišče and Dvojni desni are in the dictionary already, Namsan and Huam-dong stay as they are)
+    'Borov gozd': 'Pine Wood', 'Mestno obzidje': 'City Wall', 'Pod stolpom': 'Below the Tower', 'V mesto': 'Into the City',
+    'Južno pobočje': 'South Slope', 'Parkirišče avtobusov': 'Bus Park', 'Zahodno pobočje': 'West Slope', 'Levi ovinek': 'Left Bend', 'Kamen s pesmijo': 'Poem Stone', 'Knjižnica': 'Library',   // (Seoul, round 2; Ob obzidju is in the dictionary already)   // (Seoul: the HUD, the results of an escape; Razgledišče and Dvojni desni are in the dictionary already, Namsan and Huam-dong stay as they are)
     'Dolina Rock Creek': 'Rock Creek Valley', 'Vrh serpentin': 'Top of the Switchbacks',   // (Beartooth: Serpentina N and the heights by the rules of Lang.place)
     'Most čez kanal': 'Channel Bridge', 'Nasipi ob laguni': 'Lagoon Causeways', 'Gozdnati grič': 'Wooded Hill', 'Do Kororja': 'To Koror',   // (Koror: the HUD, the results of an escape)
     'Valea Bâlii': 'Bâlea Valley', 'Lacul Bâlea': 'Bâlea Lake', 'Do jezera': 'To the lake',   // (Bâlea: the HUD, the results of an escape; Serpentina N and the heights by the rules of Lang.place)

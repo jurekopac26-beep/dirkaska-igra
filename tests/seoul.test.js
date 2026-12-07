@@ -47,12 +47,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     tight < 15 && Math.abs(turn) > 0.4, `tightest ${tight.toFixed(1)} m, the turn into the side street ${Math.round(turn * 57.3)} degrees`);
 }
 
-// 3. the places on the HUD: eight, in order along the road, each with its English lines for the commentator; Namsan's altitude the road's top
+// 3. the places on the HUD: fifteen, in order along the road, each with its English lines for the commentator; Namsan's altitude the road's top
 {
-  const N8 = ['Borov gozd', 'Razgledišče', 'Mestno obzidje', 'Namsan', 'Pod stolpom', 'Dvojni desni', 'V mesto', 'Huam-dong'];
+  const N8 = ['Borov gozd', 'Južno pobočje', 'Razgledišče', 'Mestno obzidje', 'Ob obzidju', 'Parkirišče avtobusov', 'Namsan', 'Pod stolpom', 'Dvojni desni', 'Zahodno pobočje', 'Levi ovinek', 'Kamen s pesmijo', 'V mesto', 'Knjižnica', 'Huam-dong'];
   const own = T.names.every(q => { const m = /· (\d+) m$/.exec(q.n); return m && Math.abs(+m[1] - T.altAt(T.hy[at(q.d)])) < 3; });
-  check('places: the HUD and the commentator know the eight, in order along the road before the line, each with two English lines, each altitude the road\'s own',
-    T.names.map(q => q.n.split(' · ')[0]).join('|') === N8.join('|') && T.names.every((q, k) => q.say && q.say.length === 2 && (!k || q.d > T.names[k - 1].d)) && T.names[7].d < T.raceLen && own,
+  check('places: the HUD and the commentator know the fifteen, in order along the road before the line, each with two English lines, each altitude the road\'s own',
+    T.names.map(q => q.n.split(' · ')[0]).join('|') === N8.join('|') && T.names.every((q, k) => q.say && q.say.length === 2 && (!k || q.d > T.names[k - 1].d)) && T.names[N8.length - 1].d < T.raceLen && own,
     T.names.map(q => `${q.n} ${Math.round(q.d)} m`).join(', '));
 }
 

@@ -19,6 +19,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9d3dc, sun: 0xfff1de, sunI: 1.08, sky: 0xa9c3dc, gnd: 0x4d5f3e, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [-52, 86, 72], split: [[0.96, 0.99, 1.05], [1.03, 1.0, 0.96]] },   // Seoul: a clear spring afternoon, the city's haze in the distance, the sun from the south-west
     say: 'Seoul',
+    zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: "Mestna proga čez hrib Namsan sredi Seula: 2,5 km enosmernih parkovnih cest od južnega pobočja skozi borov gozd, mimo razgledišča nad mestom in skozi vrzel v starem mestnem obzidju, ob obzidju na vrh pod stolpom, nato po zahodnem pobočju navzdol in po mestni ulici do cilja v Huam-dongu. Ograje ulične dirke, mesto in reka Han v daljavi.",
@@ -36,12 +37,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Borov gozd · 185 m", "d": 45, "say": ["Into the pine wood!", "Up through the pines of Namsan!"]},
+      {"n": "Južno pobočje · 195 m", "d": 160, "say": ["Climbing the south slope, the pines close in!", "Up the south slope, flat out between the trees!"]},
       {"n": "Razgledišče · 207 m", "d": 290, "say": ["Past the viewpoint, the whole city on the left!", "The viewpoint, and Seoul spread out below!"]},
       {"n": "Mestno obzidje · 227 m", "d": 575, "say": ["Through the gap in the old city wall!", "Along the old city wall now!"]},
+      {"n": "Ob obzidju · 230 m", "d": 780, "say": ["Right beside the old stones of the wall!", "The wall on the left, centuries old, and the car inches from it!"]},
+      {"n": "Parkirišče avtobusov · 236 m", "d": 900, "say": ["Past the bus park below the summit!", "The buses wait here, the race does not!"]},
       {"n": "Namsan · 241 m", "d": 990, "say": ["Over the top of Namsan!", "The top of the hill, and down the other side!"]},
       {"n": "Pod stolpom · 226 m", "d": 1112, "say": ["Under the tower on the summit!", "Past the tower, flat out!"]},
       {"n": "Dvojni desni · 185 m", "d": 1425, "say": ["Two rights through the woods!", "Double right, hard on the brakes!"]},
+      {"n": "Zahodno pobočje · 170 m", "d": 1600, "say": ["Down the west slope now, the city through the trees!", "Diving down the west slope!"]},
+      {"n": "Levi ovinek · 150 m", "d": 1830, "say": ["A tight left in the woods!", "Hard left, and keep it off the barrier!"]},
+      {"n": "Kamen s pesmijo · 116 m", "d": 2100, "say": ["Past the poem stone in the park!", "The old poem stone flashes by on the left!"]},
       {"n": "V mesto · 107 m", "d": 2183, "say": ["Out of the park and into the city!", "Onto the city street, the line is close!"]},
+      {"n": "Knjižnica · 107 m", "d": 2350, "say": ["Past the library, nearly there!", "The library on the left, the line just ahead!"]},
       {"n": "Huam-dong · 106 m", "d": 2421, "say": ["Into Huam-dong and the line!", "Down among the houses, and the line!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
@@ -60,6 +68,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [-152.9, 1.1],
     cps: [[-378.6, -328.8], [-639.1, -666.5], [-975.5, -370.2], [-1226.6, -706.4]],
     alt: [184, 107],
+    // the course flyover before a fresh time trial (Render.pkFly): its places, metres after the start line (-1: the finish)
+    fly: [[0, 'START'], [290, 'Razgledišče'], [575, 'Mestno obzidje'], [990, 'Namsan'], [1112, 'Pod stolpom'], [1600, 'Zahodno pobočje'], [2183, 'V mesto'], [-1, 'CILJ']],
     realKm: 2.48,
     finish: [-1621.5, -910.3],
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
