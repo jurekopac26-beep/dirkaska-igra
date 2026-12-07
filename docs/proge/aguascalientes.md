@@ -14,7 +14,7 @@ Zanimivosti ob progi (9, vse z imenom na zaslonu in vrsticami komentatorja):
 
 - **Izhod iz boksov** (175 m po cilju): konec boksne steze na notranji strani pred Prvim levim.
 - **Prvi levi** in **Drugi levi** (330 m, 450 m): prvi polkrog.
-- **Zadnja ravnina** (590 m) in **Predor pod progo** (680 m): servisna cesta (OSM w184905700) gre v malem predoru pod zadnjo ravnino; betonska portala sta ~35–40 m vsak na svoji strani.
+- **Zadnja ravnina** (640 m) in **Predor pod progo** (720 m; ime se zaradi 70 m vnaprej pokaže ~20 m pred predorom pri 670 m): servisna cesta (OSM w184905700) gre v malem predoru pod zadnjo ravnino; betonska portala sta ~35–40 m vsak na svoji strani.
 - **Tretji levi** in **Četrti levi** (900 m, 1.000 m): drugi polkrog, ob Tretjem levem stolp v notranjosti.
 - **Vhod v bokse** (1.105 m): boksna steza se odcepi na levo.
 - **Lomljena ravnina** (1.240 m): lom ciljne ravnine pred glavno tribuno in stolpom z mostom čez progo.
