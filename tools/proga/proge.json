@@ -574,6 +574,14 @@
     ],
     "pot": [
       [
+        45.6505,
+        24.6043
+      ],
+      [
+        45.6370394,
+        24.6064807
+      ],
+      [
         45.618023,
         24.612529
       ],
@@ -583,10 +591,10 @@
       ]
     ],
     "start": [
-      45.614529,
-      24.612583
+      45.637509,
+      24.60634
     ],
-    "start_opomba": "5. 12. 2026 (O-5-2): podaljšana na ~5 km po DN7C navzdol (štart na ravnini pri ~1.706 m, 4,97 km pred jezerom); prej od 15. 11. 3,53 km od ~1.802 m, pred tem 4,03 km od ~1.768 m",
+    "start_opomba": "7. 12. 2026 (odločitev 6. 12., B): podaljšana do Bâlea Cascadă (koča in spodnja postaja žičnice pod slapom Bâlea): štart na DN7C tik pred obratom pri koči, ~12,9 km pred jezerom; prej od 5. 12. 4,96 km od ~1.709 m, od 15. 11. 3,53 km od ~1.802 m, pred tem 4,03 km od ~1.768 m",
     "cilj": [
       45.6042455,
       24.6137231
