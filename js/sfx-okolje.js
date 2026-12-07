@@ -26,7 +26,10 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], giza: [29.98, 17] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
+  // the desert tracks: the open sand's own wind, never still, and the sand it blows along the ground (a fine hiss), out of the town
+  // (Giza: the plateau and the desert road, docs/proge/giza.md; the base wind of the open sand, 0..1)
+  const DESERT = { giza: 0.5 };
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
@@ -39,7 +42,8 @@
     ouninpohja: [[1476, 1676, 0.5], [8534, 8734, 0.5]],   // (Ouni, Kakaristo: a farm, the junction in the fields; js/world.js OB)
     livorno: [[-400, 400, 1], [3250, 3750, 1], [4300, 4580, 0.5], [7330, 7590, 0.5], [16500, 17300, 1]],   // (Livorno, Montenero, Savolano, Castellaccio, Antignano)
     nring: [[7850, 8050, 0.5], [20100, 20500, 0.5]],   // (Breidscheid, Nürburg)
-    ghoufi: [[115, 385, 0.5]],   // (the old village on the canyon's wall below the road, 20–67 % of the track: mostly ruins, a hamlet, no bells)
+    ghoufi: [[115, 385, 0.5]],
+    giza: [[-300, 150, 0.5], [7900, 9750, 0.7]],   // (the houses below the Sphinx, the town's streets to the main road; OSM; no church bells: under 0.75)   // (the old village on the canyon's wall below the road, 20–67 % of the track: mostly ruins, a hamlet, no bells)
   };
   // the churches within ~600 m of the road (OpenStreetMap, amenity=place_of_worship or building=church, tools/zvoki-pasovi.mjs --osm):
   // [metres from the start, the side (-1 left, 1 right), how far from the road (m)]; only those with bells (not a temple, a hall, a
@@ -76,7 +80,7 @@
   function* zonesGen(o, T, dbg) {
     const t0 = performance.now(), def = T.def, id = def.id, len = T.len, n = Math.max(2, Math.ceil(len / ZDS)), loop = !T.open;
     const Z = { id, n, len, open: !loop, s0: T.startS || 0, s1: loop ? (T.startS || 0) + len : T.finishS, fL: new Float32Array(n), fR: new Float32Array(n), wL: new Float32Array(n), wR: new Float32Array(n),
-      kL: new Uint8Array(n), kR: new Uint8Array(n), vas: new Float32Array(n), wind: new Float32Array(n), bells: [], ring: [], herds: [], city: false, pa: false, clim: null, st: { trees: 0, water: [0, 0, 0, 0, 0, 0], cells: 0, ms: 0, slices: 0 }, dbg: dbg ? [] : null };
+      kL: new Uint8Array(n), kR: new Uint8Array(n), vas: new Float32Array(n), wind: new Float32Array(n), sand: new Float32Array(n), bells: [], ring: [], herds: [], city: false, pa: false, clim: null, st: { trees: 0, water: [0, 0, 0, 0, 0, 0], cells: 0, ms: 0, slices: 0 }, dbg: dbg ? [] : null };
     const P = new Float32Array(n * 5);   // (each sample: x, z, the normal (+: the right), the road's height)
     for (let k = 0; k < n; k++) { const i = T.idx(Math.min(len - 0.01, (k + 0.5) * ZDS)); P[k * 5] = T.px[i]; P[k * 5 + 1] = T.pz[i]; P[k * 5 + 2] = T.nx[i]; P[k * 5 + 3] = T.nz[i]; P[k * 5 + 4] = T.hy ? T.hy[i] : 0; }
     const smooth = (A) => { const B = A.slice(); for (let k = 0; k < n; k++) { const a = loop ? (k + n - 1) % n : Math.max(0, k - 1), b = loop ? (k + 1) % n : Math.min(n - 1, k + 1); A[k] = 0.25 * B[a] + 0.5 * B[k] + 0.25 * B[b]; } };
@@ -125,11 +129,13 @@
     // the climate; the wind: up a real climb the higher the more, the altitude, the open land (trees shelter), by the sea a breeze
     const g = geoOf(id), H = T.hy; let h0 = 0, h1 = 0;
     if (H) { h0 = Infinity; h1 = -Infinity; for (let i = 0; i < H.length; i++) { if (H[i] < h0) h0 = H[i]; if (H[i] > h1) h1 = H[i]; } }
-    const alt0 = g ? g[1] : 300, relief = sstep(60, 400, h1 - h0), seaB = def.sea || SEA.has(id) ? 0.2 : 0;
+    const desB = DESERT[id] || 0, alt0 = g ? g[1] : 300, relief = sstep(60, 400, h1 - h0), seaB = def.sea || SEA.has(id) ? 0.2 : 0;
     Z.clim = { lat: g ? g[0] : 45, alt: alt0 + (h0 + h1) / 2 };
     if (def.theme !== 'pikes') for (let k = 0; k < n; k++) {   // (Pikes Peak: its own wind, js/sfx.js atmo)
       const y = P[k * 5 + 4], hn = h1 > h0 ? (y - h0) / (h1 - h0) : 0, open = 1 - 0.75 * Math.max(Z.fL[k], Z.fR[k]), sn = Math.max(Z.kL[k] === SEAK ? Z.wL[k] : 0, Z.kR[k] === SEAK ? Z.wR[k] : 0);
-      Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open, 0, 1);
+      const des = desB * open * (1 - Math.min(1, Z.vas[k] * 1.3));   // (the open sand, out of the town)
+      Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open + des, 0, 1);
+      Z.sand[k] = desB ? clamp(des / desB, 0, 1) : 0;
     }
     Z.st.ms = Math.round(performance.now() - t0);
     return Z;
@@ -276,6 +282,7 @@
     for (let kind = 1; kind <= 5; kind++) runs(['', 'potok', 'reka', 'slap', 'jezero', 'morje'][kind], k => (Z.kL[k] === kind && Z.wL[k] >= 0.35 * KG[kind] ? 1 : 0) | (Z.kR[k] === kind && Z.wR[k] >= 0.35 * KG[kind] ? 2 : 0));
     runs('vas', k => Z.vas[k] >= 0.45 ? 3 : 0);
     runs('veter', k => Z.wind[k] >= 0.3 ? 3 : 0);
+    runs('pesek', k => Z.sand[k] >= 0.4 ? 3 : 0);
     for (const b of Z.bells) { let d = b[0] - Z.s0; if (!Z.open) d = ((d % Z.len) + Z.len) % Z.len; rows.push([Math.round(d), Math.round(d), 'zvon', b[1] < 0 ? 'L' : 'D']); }
     for (const h of Z.herds) { let d = h[0] - Z.s0; if (!Z.open) d = ((d % Z.len) + Z.len) % Z.len; rows.push([Math.round(d), Math.round(d), h[3] === 'cow' ? 'krave' : 'ovce', h[1] < 0 ? 'L' : 'D']); }
     const all = Z.open ? Math.round(Z.s1 - Z.s0) : Math.round(Z.len);
@@ -426,9 +433,9 @@
   const BASE = 0.09, MAXN = 25, PREP_GRID = 1.5, PREP_RACE = 0.75;   // (prep: on the grid; a slow phone's rest after the start)
   // each bed at a full zone (with the water's KG at its nearest: ~24 dB under a car's engine at mid revs on Tiho, tuned with probe); the
   // one-shots at their nearest and loudest (up to ~18 dB under it)
-  const BG = { rustle: 0.37, brook: 0.52, river: 0.5, fall: 0.32, lake: 2.6, sea: 0.58, wind: 1.17, crickets: 0.5, cicadas: 0.55, traffic: 1 };
+  const BG = { rustle: 0.37, brook: 0.52, river: 0.5, fall: 0.32, lake: 2.6, sea: 0.58, wind: 1.17, sand: 0.3, crickets: 0.5, cicadas: 0.55, traffic: 1 };
   const SP = { bird: 0.73, gull: 0.85, bell: 0.65, herd: 0.8, coo: 0.28 };
-  const TC = { rustle: 0.7, wind: 0.7, cicadas: 1, traffic: 0.8 }, BUFB = new Set(['brook', 'river', 'crickets', 'cicadas']);
+  const TC = { rustle: 0.7, wind: 0.7, sand: 0.9, cicadas: 1, traffic: 0.8 }, BUFB = new Set(['brook', 'river', 'crickets', 'cicadas']);
   const TOD_B = { dawn: 1.4, day: 1, dusk: 0.4, night: 0 }, SEASON_B = { summer: 1, autumn: 0.5, winter: 0.15 };
   // (a peal's chance by a church, the seconds between two; the announcer's and the shouts' least seconds apart, their chance a second by
   // the stands; a pigeon's chance a second in a town; the birds' rate (× the forest's); all: every voice made, whatever the track has (the
@@ -493,6 +500,7 @@
     else if (name === 'lake') { const f = flt('lowpass', 520, 0.6), e = gn(0.2); nz().connect(f); f.connect(e); e.connect(out); B.p.env = e; }
     else if (name === 'sea') { const f = flt('lowpass', 450, 0.5), e = gn(0.3); nz().connect(f); f.connect(e); e.connect(out); B.p.env = e; B.p.flt = f; }
     else if (name === 'wind') { const a = flt('lowpass', 420, 0.5), b = flt('bandpass', 800, 6), g = gn(0); nz().connect(a); nz().connect(b); b.connect(g); a.connect(out); g.connect(out); B.p.wg = g; B.p.bp = b; }
+    else if (name === 'sand') { const f = flt('bandpass', 5200, 0.8), h = flt('highpass', 2500, 0.5); nz().connect(h); h.connect(f); f.connect(out); }   // (the sand blown along the ground: a fine high hiss)
     else if (name === 'traffic') { const a = flt('lowpass', 240, 0.6), b = flt('bandpass', 750, 0.9), g = gn(0.12); nz().connect(a); nz().connect(b); b.connect(g); a.connect(out); g.connect(out); B.p.tg = g; B.p.bp = b; }   // (a town's far rumble, a car passing far now and then)
     A.nodes += B.nodes.length; A.beds[name] = B; return B;
   }
@@ -502,6 +510,7 @@
     if (B.name === 'rustle') { if (c > p.next) { p.g = 0.25 + 0.75 * R(); p.next = c + 1.5 + 2.5 * R(); } v *= p.g; }
     else if (B.name === 'wind') { if (c > p.next) { p.g = 0.15 + 0.85 * R() * R(); p.next = c + 1 + 3 * R(); p.bp.frequency.setTargetAtTime(550 + 700 * p.g + 120 * R(), c, 0.9); }
       tgt(p.wg.gain, v * p.g * p.g * 0.9, p, 'wv', 0.7, c); v *= 0.4 + 0.6 * p.g; }
+    else if (B.name === 'sand') { const w = A.beds.wind; if (c > p.next) { p.g = 0.2 + 0.8 * R() * R(); p.next = c + 0.8 + 2.5 * R(); } v *= w ? 0.25 + 0.75 * w.p.g : p.g; }   // (with the gusts of the wind)
     else if (B.name === 'lake') { if (c > p.next) { const e = p.env.gain; e.setTargetAtTime(0.45 + 0.55 * R(), c, 0.06); e.setTargetAtTime(0.15, c + 0.18, 0.4); p.next = c + 1.2 + 1.6 * R(); } }
     else if (B.name === 'sea') { if (c > p.next) { const e = p.env.gain, f = p.flt.frequency, t = c + 2.2 + 0.6 * R();   // (a wave: it rises, breaks with a hiss, washes back)
       e.setTargetAtTime(0.85, c, 0.8); f.setTargetAtTime(800, c, 0.8); e.setTargetAtTime(1.3, t, 0.05); f.setTargetAtTime(2600, t, 0.05); e.setTargetAtTime(0.28, t + 0.3, 1.1); f.setTargetAtTime(420, t + 0.3, 1.1); p.next = c + 7 + 4 * R(); } }
@@ -658,13 +667,14 @@
     const cl = climate(Z), tg = A.tg;
     tg.rustle = F * (win ? 0.5 : 1); tg.brook = W[BROOK]; tg.river = W[RIVER]; tg.fall = W[FALL]; tg.lake = W[LAKE]; tg.sea = Math.max(W[SEAK], def.sea ? 0.3 : 0);
     tg.wind = lv.pikes ? 0 : Math.min(1.2, L(Z.wind) * (win ? 1.4 : 1));   // (Pikes Peak: its own, js/sfx.js atmo)
+    tg.sand = lv.pikes ? 0 : L(Z.sand) * (1 - sstep(0.05, 0.4, rain));   // (the desert's blown sand; the rain lays it)
     tg.crickets = sum && A.buf.crickets ? cl.cr * (tod === 'night' || tod === 'dusk' ? 1 : tod === 'dawn' ? 0.3 : 0) * (1 - rain) * (0.6 + 0.4 * F) : 0;
     tg.cicadas = sum && A.buf.cicadas && tod === 'day' ? cl.ci * (1 - rain) * (0.3 + 0.7 * F) : 0;
     tg.traffic = Z.city ? (tod === 'night' ? 0.55 : tod === 'dawn' ? 0.75 : 1) * (1 - 0.3 * F) : 0;   // (a town: quieter at night, among trees)
     const lev = (b) => tg[b] * BG[b] * (A.beds[b] ? 1.25 : 1);   // (one that plays keeps its place a little longer)
     const top = Object.keys(tg).filter(b => tg[b] * BG[b] > 0.004 && (!BUFB.has(b) || A.buf[b])).sort((a, b) => lev(b) - lev(a)).slice(0, 3);
     if (G > 1e-4) for (const b of top) if (!A.beds[b]) bedOn(b);
-    const pans = { rustle: pan2(fl, fr), brook: pan2(WL[1], WR[1]), river: pan2(WL[2], WR[2]), fall: pan2(WL[3], WR[3]), lake: pan2(WL[4], WR[4]), sea: pan2(WL[5], WR[5]), wind: 0, crickets: 0.4 * pan2(fl, fr), cicadas: 0.5 * pan2(fl, fr), traffic: 0 };
+    const pans = { rustle: pan2(fl, fr), brook: pan2(WL[1], WR[1]), river: pan2(WL[2], WR[2]), fall: pan2(WL[3], WR[3]), lake: pan2(WL[4], WR[4]), sea: pan2(WL[5], WR[5]), wind: 0, sand: 0, crickets: 0.4 * pan2(fl, fr), cicadas: 0.5 * pan2(fl, fr), traffic: 0 };
     const dt = clamp(now - (A.tL || now), 0, 0.5); A.tL = now;
     for (const b in A.beds) { const B = A.beds[b], v = top.includes(b) ? tg[b] * BG[b] : 0; bedTick(B, v, pans[b], now);
       if (v * G < 1e-3) { B.quiet += dt; if (B.quiet > 2) bedOff(B); } else B.quiet = 0; }

@@ -34,6 +34,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.58, 0.2, 0.12, 0.06, 0.04], bike: 4000 },
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do glavne ceste',
+    // the course flyover before a race (Render.pkFly, as Katu-Jaryk's and Caracoles'): [metres after the start line (-1: the finish), caption]; the places of names[]
+    fly: [[0, 'START'], [100, 'Sfinga'], [600, 'Piramide'], [1750, 'Pod tretjo piramido'], [2650, 'Razgledišče'], [4050, 'Puščavska cesta'], [7900, 'Mesto'], [9450, 'Do glavne ceste'], [-1, 'CILJ']],
+    // the corner numbers on the time trial's HUD (game.js hxStart): no official numbering exists on these roads, so every modelled corner of the
+    // OSM centre line between the start and the finish is numbered in road order, 1..N ([{ s, n, sev, dir }])
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const L = T.corners.filter(c => c.s0 > T.startS && c.s0 < T.finishS).sort((a, b) => a.s0 - b.s0);
+      return (T.turnList = L.map((c, i) => ({ s: c.s0, n: i + 1, sev: c.sev, dir: c.dir })));
+    },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
       {"n": "Sfinga", "d": 100, "say": ["The Sphinx on your left, look at it!", "Past the Sphinx and up onto the plateau!"]},

@@ -11,5 +11,8 @@ Odprta cesta (dirka, kronometer, dvoboj v prometu, beg pred policijo) po današn
 - **Imena na zaslonu:** samo opisna (Sfinga, Piramide, Pod tretjo piramido, Razgledišče, Puščavska cesta, Mesto, Do glavne ceste).
 - **Meni:** slika `assets/tracks/giza.webp` in `giza-rain.webp` (`maketa-menija/orodja/proge_igra.json`), video zavoja pod Veliko piramido `assets/maps/corner-giza.webm` (`tools/menu-corners.json`, kamera 2 iskanja), kraj na globusu in obris Egipta (`tools/menu-globe.mjs`), zastava `assets/flags/egypt.svg`.
 - **Medalje** (kronometer, serijski reli avto na avtopilotu × 1,01): suho 267 / 280 / 301 s, dež 309 / 324 / 349 s, zima 302 / 317 / 341 s, sneg 361 / 379 / 408 s.
+- **Prelet** pred dirko (kot Katu-Jaryk in Caracoles): start, sedem imenovanih krajev, cilj.
+- **Številke ovinkov** na zaslonu kronometra: uradnega številčenja ni, zato so oštevilčeni vsi modelirani ovinki med startom in ciljem po vrsti črte OSM (1–33).
+- **Zvok okolja** (`js/sfx-okolje.js`): puščavski veter na odprtem pesku in prah, ki ga nosi veter (nov glas »pesek«); v mestu in pri vasi ob startu hiše, brez zvonov.
 - **Približki:** enotna dirkalna širina, piramide brez stopnic, hodnikov in razpok, Sfinga poenostavljena, višine hiš (OSM jih nima), razporeditev dreves po pokrovnosti tal (ESA WorldCover).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0), Natural Earth (javna last, obris države); glej `README.md`, »Zasluge«.

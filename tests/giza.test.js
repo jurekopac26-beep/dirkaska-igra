@@ -109,5 +109,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `gold ${M.cs[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
 }
 
+// 6. the flyover (Render.pkFly) over the named places, and the corner numbers of the time trial's HUD (game.js hxStart)
+{
+  const F = def.fly || [], ds = def.names.map(p => p.d), L = def.turnNos(T);
+  check('flyover: the start, every named place in road order, the finish', F.length === ds.length + 2 && F[0][0] === 0 && F[F.length - 1][0] === -1 && ds.every((d, i) => F[i + 1][0] === d && F[i + 1][1] === def.names[i].n), JSON.stringify(F));
+  const inRace = L.every(c => c.s > T.startS && c.s < T.finishS), seq = L.every((c, i) => c.n === i + 1 && (!i || c.s > L[i - 1].s));
+  check('corner numbers: every modelled corner between the start and the finish, 1..N in road order; no apex array in def.turns', L.length >= 10 && inRace && seq && def.turns === undefined, `${L.length} corners`);
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

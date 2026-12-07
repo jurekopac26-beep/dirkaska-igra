@@ -103,6 +103,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.58, 0.2, 0.12, 0.06, 0.04], bike: 4000 },
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do glavne ceste',
+    // the course flyover before a race (Render.pkFly, as Katu-Jaryk's and Caracoles'): [metres after the start line (-1: the finish), caption]; the places of names[]
+    fly: %(fly)s,
+    // the corner numbers on the time trial's HUD (game.js hxStart): no official numbering exists on these roads, so every modelled corner of the
+    // OSM centre line between the start and the finish is numbered in road order, 1..N ([{ s, n, sev, dir }])
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const L = T.corners.filter(c => c.s0 > T.startS && c.s0 < T.finishS).sort((a, b) => a.s0 - b.s0);
+      return (T.turnList = L.map((c, i) => ({ s: c.s0, n: i + 1, sev: c.sev, dir: c.dir })));
+    },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
 %(names)s
@@ -125,7 +134,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''), walls=json.dumps([[TOWN[0], round(TOWN[1], 1), -1, 3.4], [TOWN[0], round(TOWN[1], 1), 1, 3.4]]),
-           names='\n'.join(names), pts=pts)
+           names='\n'.join(names), fly=json.dumps([[0, 'START']] + [[d, lab] for lab, d, _ in NAMES] + [[-1, 'CILJ']], ensure_ascii=False).replace('"', "'"), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'giza.js'); open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
 
