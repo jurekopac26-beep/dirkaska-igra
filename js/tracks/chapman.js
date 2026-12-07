@@ -44,12 +44,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.6, 0.14, 0.08, 0.18, 0], bike: 900 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the body's)
     police: { label: 'POLICE', band: '#1d3f8f', text: '#ffffff' }, escTo: 'Do razgledišča',   // (and the results of an escape: 'Do razgledišča v ...')
-    // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
+    // the flyover before a fresh start (Render: pkFly): [metres after the start line (-1: the finish), caption]
+    fly: [[0, 'START'], [521, 'East Fort'], [1083, 'Razgledišče'], [1610, 'Blackburn Kloof'], [1899, 'Cestninska postaja'], [2320, 'Watervalletjie'], [2888, 'The Sentinel'], [-1, 'CILJ']],
+    // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }): OpenStreetMap, within 60 m of the road (East Fort: historic=fort;
+    // the lookout: the whale-watching board; Blackburn Kloof: the stream under the bridge; Watervalletjie: tourism=picnic_site; the benches: leisure=picnic_table;
+    // the picnic spot: tourism=picnic_site with toilets; the view point: tourism=viewpoint)
     names: [
       {"n":"East Fort","d":521,"say":["Past the old East Fort, its cannons still watching the bay!","The East Fort, guarding Hout Bay since the seventeen hundreds!"]},
       {"n":"Razgledišče","d":1083,"say":["The lookout over the bay! Whales are seen from here in spring!","Hout Bay far below, the Sentinel across the water!"]},
+      {"n":"Blackburn Kloof","d":1610,"say":["Over the little bridge at Blackburn Kloof!","Across the gully of Blackburn Kloof, the stream far below!"]},
       {"n":"Cestninska postaja","d":1899,"say":["Through the toll plaza, no stopping today!","Past the toll booths, and onto the cliffs!"]},
+      {"n":"Watervalletjie","d":2320,"say":["Watervalletjie, the shady picnic spot in the gully!","Past Watervalletjie, trees in the ravine for once!"]},
+      {"n":"Izogibališče s klopmi","d":2532,"say":["Picnic tables by the lay-by, and the bay below!","A lay-by with benches, the best seats on the cliffs!"]},
       {"n":"Razgledišče · The Sentinel","d":2888,"say":["The Sentinel across the bay, guarding Hout Bay!","Look across the water, that's the Sentinel!"]},
+      {"n":"Počivališče nad morjem","d":3285,"say":["The picnic spot high above the Atlantic!","Picnic tables on the cliff edge, nobody's eating today!"]},
       {"n":"Chapman's Peak · 153 m","d":4649,"say":["The view point at Chapman's Peak, the top of the road!","At the top of Chapman's Peak Drive, the Atlantic below!","Chapman's Peak! What a view over the ocean!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)

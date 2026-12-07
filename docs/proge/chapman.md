@@ -9,7 +9,7 @@ Cesta Chapman's Peak Drive na polotoku Cape Peninsula v Južnoafriški republiki
 - **Promet**: dvoboj z enim tekmecem po odprti cesti, **po levi**: navzgor vozijo po levi polovici, navzdol po desni (kot jo vidiš iz dirkalnika), umikajo se k levemu robu, kar stoji na cesti, obvozijo po desni, kolesarji vozijo ob levem robu. Vozijo avtomobili, kombiji, turistični avtobusi in veliko motoristov, ob robu kolesarji; tovornjakov ni (težka vozila na cesto ne smejo).
 - **Policija**: beg pred policijo do razgledišča; kot na Los Caracoles se pregon začne že na startu (na levi polovici ceste), pobegneš čez cilj (»Do razgledišča v …«). Drugo je kot na Vršiču (bodičasti trakovi, zapore, helikopter, motoristi, trki kot v GTA V, štiri težavnosti); patrulje imajo ob bokih moder pas z napisom POLICE.
 - **Levostranski promet je lastnost proge** (`leftHand: true` v `js/tracks/<id>.js`): `js/core.js` (`tfSide`) zrcali pasove, rob za umik, obvoz, avtobusne postaje, smernike, prehitevanje tekmeca (mimo počasnejših po desni, mimo nasproti vozečih po levi), neoznačeno patruljo in začetni položaj v begu pred policijo. Proge brez te lastnosti (Vršič, Los Caracoles) vozijo po desni kot prej.
-- Med vožnjo se pod uro izpišejo kraji (East Fort, Razgledišče, Cestninska postaja, Razgledišče · The Sentinel, Chapman's Peak · 153 m), komentator jih občasno omeni in ima na tej progi svoje stavke ob startu, cilju in pobegu.
+- Med vožnjo se pod uro izpišejo kraji (East Fort, Razgledišče, Blackburn Kloof, Cestninska postaja, Watervalletjie, Izogibališče s klopmi, Razgledišče · The Sentinel, Počivališče nad morjem, Chapman's Peak · 153 m), komentator jih občasno omeni in ima na tej progi svoje stavke ob startu, cilju in pobegu. Pred svežim startom prelet proge pokaže East Fort, razgledišče, Blackburn Kloof, cestninsko postajo, Watervalletjie in The Sentinel (`fly`).
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (zglajena, povprečno za 0,05 m, največ 1,6 m; dve enosmerni vozišči pri cestninski postaji sta v igri ena cesta). Višine so iz satelitskega višinskega modela Copernicus (drseča mediana na 200 m, zglajene). Cesta je v igri široka 13 m (prava je ožja, ~7 m; razširjena kot na drugih odprtih cestah, da je prostor za promet in prehitevanje).
 
 Okolica:
@@ -30,3 +30,22 @@ Okolica:
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js chapman`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
+
+## Raziskava kraja (dodelava, 7. 12. 2026)
+
+Vsi kraji so iz OpenStreetMap (© OpenStreetMap contributors, ODbL), največ 60 m od ceste; mesta na progi so izmerjena na sredinski črti igre (ujemanje ceste iz OSM s progo: povprečno 0,6 m).
+
+| Kraj | m od starta | V OSM |
+|---|---|---|
+| East Fort | 521 | ruševine trdnjave (`historic=fort`), razgledišče ob ruševinah |
+| Razgledišče | 1083 | tabla o opazovanju kitov, klopi za piknik |
+| Blackburn Kloof | 1610 | potok v grapi pod mostičkom (`bridge=yes`, 1605–1615 m) |
+| Cestninska postaja | 1899 | kabine na obeh voziščih, zapornice, pitna voda, počivališče |
+| Watervalletjie | 2320 | počivališče s klopmi in sanitarijami v gozdnati grapi |
+| Izogibališče s klopmi | 2532 | betonske mize s klopmi na obeh straneh izogibališča |
+| Razgledišče · The Sentinel | 2888 | počivališče s sanitarijami, pogled čez zaliv na The Sentinel |
+| Počivališče nad morjem | 3285 | počivališče, parkirišče in sanitarije na strani morja |
+| Chapman's Peak · 153 m | 4649 | najvišja točka ceste (`tourism=viewpoint`), parkirišče za avtobuse, vetrna vreča |
+
+Česar ni: cesta nima uradno oštevilčenih ovinkov (zato brez `turnNos`).
+
