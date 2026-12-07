@@ -487,6 +487,12 @@ svg { display: block; }
    its line coloured by the steepness over the colours of the height above the sea, strong, the rest a thin white line over the same, faint */
 .hgraph { position: absolute; left: 14px; top: calc(88px + var(--st, 0px)); width: 78px; height: 47px; padding-top: 6px; z-index: 4; pointer-events: none; overflow: hidden; border-radius: 8px; background: rgba(10, 14, 20, .45); }
 .hgraph svg { display: block; }
+/* the frame's colour: the track's kind (js/menu.js vrCls; the user's of 26. 11. 2026); the dangerous black with a thin light rim. The card's frame
+   on its side; the height graph's thin frame the same colour, on its side and upright (the user, 7. 12. 2026) */
+#s-track :is(.stage, .rcard) { --vc: 255, 198, 41; --vo: 0; }
+#s-track :is(.stage, .rcard).v-dirkalisce { --vc: 30, 150, 255; } #s-track :is(.stage, .rcard).v-sneg { --vc: 255, 255, 255; } #s-track :is(.stage, .rcard).v-trava { --vc: 40, 200, 80; }
+#s-track :is(.stage, .rcard).v-mivka { --vc: 255, 205, 40; } #s-track :is(.stage, .rcard).v-nevarne { --vc: 8, 8, 8; --vo: .8; }
+#s-track .hgraph { box-shadow: inset 0 0 0 1.5px rgb(var(--vc)), inset 0 0 0 2.5px rgba(255, 255, 255, calc(.6 * var(--vo))); }
 .hgraph .ah { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 1.8; stroke-linejoin: round; }
 .hgraph .ln { fill: none; stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
 .hgraph .pt circle { fill: #fff; stroke: #ffd23a; stroke-width: 1.6; }
@@ -1047,10 +1053,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   #s-track :is(.stage, .rcard) { position: absolute; flex: none; min-height: 0; overflow: hidden; touch-action: pan-y;
     left: calc(var(--ox) + var(--x) * var(--u)); top: calc(var(--oy) + var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); border-radius: calc(var(--r) * var(--u));
     box-shadow: 0 0 0 calc(3 * var(--g) * var(--u)) rgba(var(--vc), var(--g)), 0 0 0 calc(3 * var(--g) * var(--u) + 1.5px) rgba(255, 255, 255, calc(var(--vo) * var(--g))), 0 calc((12 - 4 * var(--t)) * var(--u)) calc((30 - 10 * var(--t)) * var(--u)) rgba(0, 0, 0, calc(.6 - .1 * var(--t))), inset 0 0 0 1px rgba(255, 255, 255, calc(.2 * var(--t))); }
-  /* the frame's colour: the track's kind (js/menu.js vrCls; the user's of 26. 11. 2026); the dangerous black with a thin light rim */
-  #s-track :is(.stage, .rcard) { --vc: 255, 198, 41; --vo: 0; }
-  #s-track :is(.stage, .rcard).v-dirkalisce { --vc: 30, 150, 255; } #s-track :is(.stage, .rcard).v-sneg { --vc: 255, 255, 255; } #s-track :is(.stage, .rcard).v-trava { --vc: 40, 200, 80; }
-  #s-track :is(.stage, .rcard).v-mivka { --vc: 255, 205, 40; } #s-track :is(.stage, .rcard).v-nevarne { --vc: 8, 8, 8; --vo: .8; }
+  /* (the frame's colour, --vc and --vo: the track's kind, at the height graph's rule, upright too) */
   #s-track .stage { --x: 254; --y: 70; --w: 384; --h: 236; --r: 16; --g: 1; --t: 0; z-index: 4; }
   #s-track .rcard { display: block; z-index: 3; cursor: pointer; filter: brightness(var(--b)) var(--wxk, ); background: var(--pic) center / cover no-repeat, #16263c; }
   #s-track .rcard.mdl { background: var(--pic) center 42% / 92% auto no-repeat, linear-gradient(180deg, #2c4b72, #172a44 70%, #101d31); }   /* (the model on the sky) */

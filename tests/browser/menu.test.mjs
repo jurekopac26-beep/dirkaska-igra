@@ -1278,6 +1278,9 @@ try {
     // on every map, an open road's too, one flag at the start, no name over it and no box with a name
     const okF = (v) => v.flags && v.flags.length === 1 && v.flags[0][0] && v.flags[0][1] === 24 && !v.flags[0][2] && v.flags[0][3] && v.names.length === 0 && !v.sp;
     T.check(`${w}x${h}: the map's flag checkered grey and white (no blue), 1.5 times the flyover's; one at the start, no name, no box with a name, no S1 or S2 (an open road too; the next track: only if it shows its map)`, okF(v1) && (!v2.flags || okF(v2)), JSON.stringify({ v1: v1.flags, v2: v2.flags, n1: v1.names.length, n2: v2.names && v2.names.length, s1: v1.sp, s2: v2.sp }));
+    // the height graph's thin frame (1.5 px) in the colour of the track's kind, the card's frame's on its side, on its side and upright (the user, 7. 12. 2026)
+    const fr = await ev(page, 'const st = root.querySelector("#track-stage"), g = st.querySelector(".hgraph"); return g ? { c: getComputedStyle(g).boxShadow, v: getComputedStyle(st).getPropertyValue("--vc").trim(), k: [...st.classList].find(c => /^v-/.test(c)) || "" } : null;');
+    T.check(`${w}x${h}: the height graph's thin frame (1.5 px) in the colour of the track's kind (the card's frame's on its side)`, !!fr && !!fr.k && /^\d+, \d+, \d+$/.test(fr.v) && fr.c.startsWith('rgb(' + fr.v + ') 0px 0px 0px 1.5px inset'), JSON.stringify(fr));
     T.check(`${w}x${h}: the whole route (start to finish) and the start's flag are inside the picture`, inPic(v1.line, v1.pic, 6) && inPic(v1.s, v1.pic, 1), JSON.stringify({ line: v1.line, pic: v1.pic, s: v1.s }));
     // the real land painted round the map (wide-<id>.webp, wide_map.py) covers the whole picture: no blurred or empty edge, in the frame turned or not
     const covers = (l, p) => !!l && l.l <= p.l + 1 && l.r >= p.r - 1 && l.t <= p.t + 1 && l.b >= p.b - 1;
