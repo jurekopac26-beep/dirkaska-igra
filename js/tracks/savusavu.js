@@ -2,7 +2,7 @@
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Savusavu (Fiji, the south coast of Vanua Levu): the western end of the coast road east of the town (the island's main road on its south
-  // side), from the plateau by the airfield north over a low wooded ridge (~78 m) down into the town and along its main road to the shore of the bay, 3.3 km
+  // side), from the plateau by the airfield north over a low wooded ridge (~82 m) down into the town and along its main road to the shore of the bay, 3.3 km
   // (extended 5. 12. 2026 from 2.5 km: OpenStreetMap brings the shore within 60 m of the main road only ~860 m past the old finish).
   // Left-hand traffic (def.leftHand). One card, four ways to drive it (def.modes), as Hải Vân: a race against the rivals on the closed road,
   // a time trial, a duel with one rival on the open road (cars, minibuses, buses and lorries both ways: def.traffic) and a run from the police
@@ -37,7 +37,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Planota pri letališču", "d": 300.0, "say": ["Flat out across the plateau by the airfield!", "The plateau by the airfield, the only easy part of the run!", "Coconut palms on both sides, and the road dead straight across the plateau!"]},
       {"n": "Mlaka ob cesti", "d": 420.0, "say": ["The pond right by the road on the left, reeds at its edge, keep it on the tarmac!", "Past the little pond on the left! One slip and you're in with the frogs!"]},
       {"n": "Gozd na pobočju", "d": 1100.0, "say": ["Into the forest on the slope, tree ferns and breadfruit right by the road!", "Up through the wet forest! The orange crowns are the African tulip trees!", "The climb starts in the forest, banana plots by the houses!"]},
-      {"n": "Sleme · 78 m", "d": 1615.0, "say": ["Over the top of the ridge, seventy-eight metres, and now it all goes down!", "The crest of the ridge! Watch the car go light!"]},
+      {"n": "Sleme · 82 m", "d": 1615.0, "say": ["Over the top of the ridge, eighty-two metres, and now it all goes down!", "The crest of the ridge! Watch the car go light!"]},
       {"n": "Spust k zalivu", "d": 1900.0, "say": ["Downhill now, the sea is getting close!", "Off the ridge and down through the palms towards the bay!"]},
       {"n": "Nad zalivom Savusavu", "d": 2150.0, "say": ["The bay of Savusavu opens up below on the left!", "Down through the forest towards the bay!", "There's the bay, a sheltered natural harbour!"]},
       {"n": "Mangrove pri otoku Nawi", "d": 2380.0, "say": ["The mangroves round Nawi island down by the water!", "Mangroves along the shore of the bay, and little Nawi island just off it!"]},

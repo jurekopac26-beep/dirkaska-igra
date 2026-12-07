@@ -1,6 +1,6 @@
 // Savusavu: an open road with four ways to drive it on one card, as Hải Vân (def.modes: the race, the time trial, the duel in the traffic and
 // the run from the police). The road: the real line of the coast road east of Savusavu on Vanua Levu (Fiji), at full scale and about 2.5 km:
-// from the plateau by the airfield (~5 m) north over a low wooded ridge (~78 m) and down through the town to the shore of the bay (~1 m; 3.3 km since 5. 12. 2026); no hairpins, left-hand
+// from the plateau by the airfield (~5 m) north over a low wooded ridge (~82 m) and down through the town to the shore of the bay (~1 m; 3.3 km since 5. 12. 2026); no hairpins, left-hand
 // traffic. Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the
 // land cover's run-length code (8 classes, forest and bush most of it), the satellite colours (one RGB 5-6-5 per terrain cell near the road),
 // the far view's grid with the sea of the bay. The open road's traffic is its own mix (def.traffic): cars, minibuses, buses and lorries. A whole
@@ -21,7 +21,7 @@ const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerMo
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 10 m wide, left-hand traffic, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && def.leftHand === true && def.name === 'Savusavu, Fidži' && def.en.name === 'Savusavu, Fiji',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~5 m by the airfield over the ridge (~78 m) through the town to the shore of the bay (~1 m), 3.2-3.4 km', Math.abs(def.alt[0] - 5) < 5 && Math.abs(def.alt[1] - 1) < 3 && T.raceLen > 3200 && T.raceLen <= 3400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~5 m by the airfield over the ridge (~82 m) through the town to the shore of the bay (~1 m), 3.2-3.4 km', Math.abs(def.alt[0] - 5) < 5 && Math.abs(def.alt[1] - 1) < 3 && T.raceLen > 3200 && T.raceLen <= 3400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('savusavu'));
 
