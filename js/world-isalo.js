@@ -382,6 +382,49 @@
       const fm = addM(gf, matV); if (fm) fm.castShadow = false;
     }
 
+    /* ---- the massif's sandstone ridges in the distance (docs/proge/isalo-raziskava.md: the Isalo sandstone worn into cliffs, towers and
+       flat tops, the "ruiniform" relief): the far land's 200 m cells are too coarse for its walls, so on its steep cells (the massif's
+       scarps by the heights of the DEM, north and west of the road) stand stepped blocks of banded sandstone, sheer sides and flat tops, as
+       high as the scarp there; one instanced mesh, out of the corridor (0.7-9 km) ---- */
+    {
+      const F = LD.far, bin = atob(F.b64), n = F.n, Hc = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step;
+      const Hb = (x, z) => { const u = (x - F.x0) / F.cell - 0.5, v = (z - F.z0) / F.cell - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+        return lerp(lerp(Hc(i, j), Hc(i + 1, j), a), lerp(Hc(i, j + 1), Hc(i + 1, j + 1), a), b); };
+      const ruinGeo = () => {   // unit block: three tiers of the bedded sandstone (ochre and pink below, paler, a grey crust on top), 6 sides
+        const g = new GB(), R = rng(2231), K = 6, tiers = [[0, 0.5, 0.5, [0.84, 0.6, 0.46]], [0.5, 0.82, 0.41, [0.93, 0.74, 0.58]], [0.82, 1, 0.3, [0.7, 0.6, 0.52]]];
+        for (const [y0, y1, r, c] of tiers) {
+          const ring = []; for (let k = 0; k < K; k++) { const a = k / K * TAU + R() * 0.3, rr = r * (0.8 + R() * 0.35); ring.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+          const cD = [c[0] * 0.8, c[1] * 0.78, c[2] * 0.78], ctr = [0, (y0 + y1) / 2, 0];
+          for (let k = 0; k < K; k++) { const p = ring[k], q = ring[(k + 1) % K];
+            g.quadO([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], c, ctr, null, [cD, cD, c, c]);
+            g.triO([0, y1, 0], [p[0], y1, p[1]], [q[0], y1, q[1]], [c[0] * 1.04, c[1] * 1.02, c[2]], [0, y0, 0]); }
+        }
+        const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+      };
+      const RU = new IChunks(ruinGeo(), matV, 12000);
+      const cand = [], MAXR = Math.round(450 * Math.min(1, opts.density || 1));
+      for (let j = 1; j + 1 < n; j++) for (let i = 1; i + 1 < n; i++) {
+        const h = Hc(i, j); if (h < 870) continue;
+        const hs = [Hc(i - 1, j), Hc(i + 1, j), Hc(i, j - 1), Hc(i, j + 1)], rel = Math.max(h, ...hs) - Math.min(h, ...hs);
+        if (rel < 34) continue;   // (the scarps of the massif only: the plain and its gentle swells keep the far land's slopes)
+        const cx = F.x0 + (i + 0.5) * F.cell, cz = F.z0 + (j + 0.5) * F.cell, rd = nrDist(cx, cz);
+        if (rd >= 700 && rd <= 9000) cand.push([rd, i, j, rel]);
+      }
+      cand.sort((a, b) => a[0] - b[0]);   // (the nearest scarps first: those the road sees)
+      let nRu = 0;
+      for (const [, i, j, rel] of cand) {
+        if (nRu >= MAXR) break;
+        const cx = F.x0 + (i + 0.5) * F.cell, cz = F.z0 + (j + 0.5) * F.cell, m = 1 + Math.floor(crH(i, j, 31) * 3);
+        for (let k = 0; k < m && nRu < MAXR; k++) {
+          const x = cx + (crH(i, j, 32 + k) - 0.5) * F.cell * 0.9, z = cz + (crH(i, j, 36 + k) - 0.5) * F.cell * 0.9;
+          const hgt = clamp(rel * (0.35 + crH(x, z, 40) * 0.3), 14, 70), wid = clamp(hgt * (1.1 + crH(x, z, 41) * 1.2), 24, 120);
+          const v = 0.88 + crH(x, z, 42) * 0.2, red = crH(x, z, 43) * 0.08;
+          RU.add(x, Hb(x, z) - 3 - hgt * 0.12, z, crH(x, z, 44) * TAU, wid, hgt, [v + red, v, v - red]); nRu++;
+        }
+      }
+      RU.addTo(root, false); out.ridges = nRu;
+    }
+
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the shade under the trees ---- */
     let nTiles = 0;
     {
@@ -413,7 +456,7 @@
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'isalo', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear });   // (the roadside ground for the chase camera: js/world-chase-bt14.js)
-    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, stone: nStone, fans: nFans, rocks: out.rocks, towers: out.towers, clumps: nClump, burnt: nBurn, pachy: nPachy, ridges: out.ridges };   // (read by the tests)
     if (SR) Object.assign(out.stats, { stranske: SR.n, stebricki: nStb });
     return out;
   }
