@@ -13,7 +13,7 @@
   const { TAU, box, caGround, rng, vary, vrNear } = API;
   const LOOK = API.PL_LOOK.kanaba;
   let T;   // (World's track, for the build under way)
-  API.sync.push(() => { ({ T } = API); });
+  API.sync.push(() => { ({ T } = API); PP = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
 
   /* ---- the Echuya reserve near the road (OpenStreetMap way 711261246, boundary=protected_area, simplified; game metres: x east, z south from
      the start line; to the east, beyond the world's edge, closed by a box): the track's points 0..523 lie in it ---- */
