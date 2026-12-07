@@ -55,6 +55,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Pred plazovno galerijo · 2.213 m", "d": 4771.0, "say": ["At the top of Gudauri, two thousand two hundred and thirteen metres!", "The finish! The avalanche gallery is just ahead!", "Up through Gudauri! The road to the pass goes on into the gallery!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
+    fly: [[0, 'START'], [971, 'Serpentina 1'], [1597, 'Serpentina 2'], [2377, 'Serpentina 3'], [2985, 'Serpentina 4'], [3250, 'Razgled na dolino Aragvija'], [3800, 'Gudauri'], [-1, 'CILJ']],   // the flyover over the start (js/render.js: def.fly): the four hairpins, the view over the Aragvi valley and the upper village, as names[]
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, five kilometres and four hairpins up the Georgian Military Road, and you start {grid}.", "Here we are at the bottom of Gudauri. A race all the way up through the ski village, and you line up {grid}.", "Welcome to Gudauri! {cars} cars heading up the road over the Caucasus. You start {grid}."],
       goPass: ["And away they go, up through Gudauri!", "And they're off! Four hairpins to the top!", "The race is on! The pack charges up the Georgian Military Road!"],
