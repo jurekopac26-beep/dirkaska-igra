@@ -14,7 +14,7 @@
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.kanaba) return;
   const API = World.api, LK = API.PL_LOOK.kanaba;
   const { caGround, vrNear, rpHash } = API;
-  let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; });
+  let T; API.sync.push(() => { ({ T } = API); PATHS = []; BLDS = []; PF = null; MCELLS = []; });
 
   // [OSM way, kind (0 path, 1 unclassified, 2 tertiary), x, z, ...]: the end at the road first, in the game's metres (x east, z south)
   const WAYS = [
@@ -86,11 +86,58 @@
     return 0;
   }
 
+  /* ---- the marsh by the start (OSM w1284644176, natural=wetland, wetland=marsh: the swamp in the Echuya forest, 5.8 km²; its edge 37–60 m
+     left of the road over the first ~240 m): its outline near the road (clipped to x −300…110, z −60…200, the game's metres), the cells of a
+     3 m grid inside it out to MR m from the road drawn as the sedge's olive and straw, a few pools of dark water and sedge tussocks; trees, plants
+     and rocks kept off it (a marsh grows none). The look (sedge, open water between) is what wetland=marsh means on the map, not a photograph ---- */
+  const MARSH = [110.0, 200.0, 110.0, -1.8, 54.8, 13.5, 38.1, 25.4, 19.0, 39.6, -0.2, 49.1, -14.5, 60.9, -28.8, 75.2, -148.2, 89.4, -172.1, 84.7,
+    -193.6, 84.7, -212.7, 89.4, -227.0, 103.6, -239.0, 120.2, -241.3, 139.2, -241.3, 200.0];
+  const MR = 110, MG = 3, M_EDGE = 3;   // (m) how far from the road it is drawn; the grid; the edge's band (the sedge thinner, the ground showing)
+  const M_SEDGE = [[0.4, 0.45, 0.22], [0.47, 0.5, 0.26], [0.55, 0.5, 0.3]], M_WATER = [0.16, 0.21, 0.23], M_TUFT = [0.5, 0.52, 0.27];
+  const inMarsh = (x, z) => { let c = false; const A = MARSH, n = A.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) { const xi = A[2 * i], zi = A[2 * i + 1], xj = A[2 * j], zj = A[2 * j + 1];
+      if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; }
+    return c; };
+  const edgeDist = (x, z) => { let b = 1e9; const A = MARSH, n = A.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) { const ax = A[2 * j], az = A[2 * j + 1], dx = A[2 * i] - ax, dz = A[2 * i + 1] - az, L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); b = Math.min(b, Math.hypot(ax + t * dx - x, az + t * dz - z)); }
+    return b; };
+  // the road's nearest sample (the first 400 m only: the marsh is by the start) and how far, past its barrier
+  const roadOff = (x, z) => { let b = 1e9, bi = 0; const n = Math.min(T.N, Math.ceil(400 / T.ds));
+    for (let i = 0; i < n; i++) { const d = Math.hypot(x - T.px[i], z - T.pz[i]); if (d < b) { b = d; bi = i; } }
+    const lat = (x - T.px[bi]) * T.nx[bi] + (z - T.pz[bi]) * T.nz[bi]; return { d: b, past: b - bar(bi, lat >= 0 ? 1 : -1) }; };
+  let MCELLS = [];
+  function marshCells() {
+    const out = []; if (!T || !T.N) return out;
+    for (let x = -300 + MG / 2; x < 110; x += MG) for (let z = -60 + MG / 2; z < 200; z += MG) {
+      if (!inMarsh(x, z)) continue; const r = roadOff(x, z); if (r.d > MR || r.past < 4) continue;
+      out.push([x, z, edgeDist(x, z)]); }
+    return out;
+  }
+  function layMarsh(scen, st) {
+    const quad = (A, B, C, D, col) => scen.get((A[0] + C[0]) / 2, (A[2] + C[2]) / 2).quadUp(A, B, C, D, [col, col, col, col]);
+    const h = (x, z, l) => caGround(x, z) + l, s = MG / 2;
+    for (const [x, z, e] of MCELLS) {
+      const k = Math.floor(x / MG), m = Math.floor(z / MG), r1 = rpHash(k, m * 7 + 1291), r2 = rpHash(k, m * 7 + 1292);
+      const ed = e < M_EDGE, c = M_SEDGE[r1 < 0.45 ? 0 : r1 < 0.82 ? 1 : 2], q = ed ? 0.94 : 0.95 + 0.1 * r2, col = [c[0] * q, c[1] * q, c[2] * q];
+      const lift = ed ? 0.05 : 0.08;
+      quad([x - s, h(x - s, z - s, lift), z - s], [x + s, h(x + s, z - s, lift), z - s], [x + s, h(x + s, z + s, lift), z + s], [x - s, h(x - s, z + s, lift), z + s], col); st.marshCells++;
+      // the open water: about one cell in twelve away from the edge, a pool of 1.2–2.4 m, a shade over the sedge
+      if (!ed && e > 6 && r2 > 0.92) { const w = 0.6 + 1.2 * rpHash(m, k + 1293), y = h(x, z, 0.11);
+        quad([x - w, y, z - w * 0.8], [x + w, y, z - w * 0.7], [x + w * 0.9, y, z + w], [x - w * 0.8, y, z + w * 0.9], M_WATER); st.pools++; }
+      // the sedge's tussocks: a low four-sided tuft, about one cell in four
+      else if (r2 < 0.25 && !ed) { const tx = x + (r1 - 0.5) * 1.6, tz = z + (r2 * 4 - 0.5) * 1.6, g = h(tx, tz, 0.06), R = 0.35 + 0.25 * r1, H = 0.45 + 0.35 * r2, top = [tx, g + H, tz];
+        const tc = [M_TUFT[0] * (0.9 + 0.2 * r1), M_TUFT[1] * (0.9 + 0.2 * r1), M_TUFT[2]];
+        const B = [[tx - R, g, tz], [tx, g, tz - R], [tx + R, g, tz], [tx, g, tz + R]];
+        for (let f = 0; f < 4; f++) { const a = B[f], b = B[(f + 1) % 4]; scen.get(tx, tz).quadO(a, b, top, top, tc, [tx, g + H * 0.3, tz]); } st.tufts++; } }
+  }
+
   /* ---- before the terrain: the shared builder's trees, plants and rocks (and js/world-kanaba.js's terraces) kept off the ways ---- */
   const basePre = LK.pre;
   LK.pre = function (o) {
     const r = basePre ? basePre.call(this, o) : undefined; if (!T || !o || !o.exclPush) return r;
-    BLDS = o.blds || []; PATHS = paths();
+    BLDS = o.blds || []; PATHS = paths(); MCELLS = marshCells();
+    for (const [x, z] of MCELLS) if (Math.floor(x / MG) % 2 === 0 && Math.floor(z / MG) % 2 === 0) o.exclPush(x + MG / 2, z + MG / 2, MG * 1.5);
     for (const pa of PATHS) { const Q = pa.P; let acc = 99;
       for (let j = 1; j < Q.length; j++) { acc += Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1]); if (acc < 2.5) continue; acc = 0;
         const [x, z, hw] = Q[j]; if (hw <= 0) continue; const rr = keep(o.exclPush, x, z, hw + 0.8);
@@ -101,7 +148,7 @@
 
   /* ---- the ways: laid after the road's own landmarks (out.kanabaRoadside: what was built, the tests) ---- */
   const baseX = LK.extra;
-  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || !PATHS.length || !o || !o.scen) return r; PF = (o.out && o.out.propFloor) || null;
+  LK.extra = function (o) { const r = baseX ? baseX.call(this, o) : undefined; if (!T || (!PATHS.length && !MCELLS.length) || !o || !o.scen) return r; PF = (o.out && o.out.propFloor) || null;
     const st = lay(o); if (o.out) o.out.kanabaRoadside = st; return r; };
 
   // the verge's own top at a point within the road's room (between the two samples about it)
@@ -138,7 +185,7 @@
   }
 
   function lay({ scen, P }) {
-    const st = { ways: 0, ids: [], per: [], ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bldCells: 0, verts: 0 };
+    const st = { ways: 0, ids: [], per: [], ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bldCells: 0, verts: 0, marshCells: 0, pools: 0, tufts: 0 };
     let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
     const pads = (P && P.pads) || [], need = railNeed(pads);
     const inPad = (x, z) => { for (const p of pads) if (Math.hypot(x - p.x, z - p.z) < p.r - 0.5) return true; return false; };
@@ -173,6 +220,7 @@
           const c = A[M >> 1]; wall([a[0], a[3] - 0.1, a[2]], [d[0], d[3] - 0.1, d[2]], [d[0], d[1], d[2]], [a[0], a[1], a[2]], SKIRT, [c[0], c[1] - 0.3, c[2]]); st.skirts++; } }
       st.per.push([pa.id, st.cells - c0n, Math.round(pa.len)]);
     });
+    layMarsh(scen, st);
     st.ribbon = Math.round(st.ribbon);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
     return st;
