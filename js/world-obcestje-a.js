@@ -12,7 +12,8 @@
      its sign's look in Sri Lanka not yet sourced); the delineators' look of their countries not yet sourced: nothing yet (the PR's list);
    - furka (Switzerland): the delineators, white with a black band (the Swiss and German practice: a rectangular reflector on the right,
      two round ones on the left, both white; canton Schwyz, drawings D 18.11 and D 18.12), every 50 m, 25 m in bends under 120 m; none
-     inside the place OSM marks with its city-limit signs (n11105697142, n11105697143, by the hotel); no chevrons (their Swiss look not
+     inside the place OSM marks with its city-limit signs (n11105697142, n11105697143, by the hotel); none on a side where the pass's
+     builder stands its own posts (no rail there: never two posts side by side); no chevrons (their Swiss look not
      sourced), no signs (OSM: none on the lap's way).
    ========================================================================= */
 (function () {
@@ -45,7 +46,23 @@
       const id = T && T.def && T.def.id, a = id && A[id];
       if (a && OBC.za(id) && o && o.root) {
         const Pt = (i, off, y) => [T.px[i] + T.nx[i] * off, (T.hy ? T.hy[i] : 0) + y, T.pz[i] + T.nz[i] * off];
-        const OB = OBC.gradi(T, { id, Pt, lc: a.lc, onRoad: a.onRoad, brez: (i) => i * T.ds < 30 });   // (nothing on the start's first 30 m)
+        /* no post twice: where the builder already stands its own knockable posts on a side (o.props, kind 'post': js/world-prelaz.js, every
+           50 m where there is no rail), the module's posts leave that side to them (26 m either way of each: the stretch between two and half
+           a step past its ends). The module reads a side's room from T.br / T.bl, so it gets a view of T with no room there; the place's
+           kerbs (a.lc) keep theirs. */
+        let Tv = T;
+        const svoji = (o.props || []).filter((p) => p.kind === 'post');
+        if (svoji.length) {
+          const N = T.N, e = Math.round(26 / T.ds), br = Float32Array.from(T.br), bl = Float32Array.from(T.bl);
+          for (const p of svoji) {
+            let b = 0, bd = 1e18;
+            for (let i = 0; i < N; i++) { const d = (T.px[i] - p.x) ** 2 + (T.pz[i] - p.z) ** 2; if (d < bd) { bd = d; b = i; } }
+            const desno = (p.x - T.px[b]) * T.nx[b] + (p.z - T.pz[b]) * T.nz[b] > 0, B = desno ? br : bl;
+            for (let k = -e; k <= e; k++) { const j = T.open ? b + k : ((b + k) % N + N) % N; if (j >= 0 && j < N && a.lc(T.px[j], T.pz[j]) < 0.5) B[j] = Math.min(B[j], T.wAt(j)); }
+          }
+          Tv = Object.create(T); Tv.br = br; Tv.bl = bl;
+        }
+        const OB = OBC.gradi(Tv, { id, Pt, lc: a.lc, onRoad: a.onRoad, brez: (i) => i * T.ds < 30 });   // (nothing on the start's first 30 m)
         const gr = trak(); OB.dodaj(gr, 0, T.N);
         if (gr.I.length) {
           const g = new THREE.BufferGeometry();
