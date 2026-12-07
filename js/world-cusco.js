@@ -10,7 +10,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.gore || !World.api) return;
   const API = World.api;
-  const { clamp, lerp, rng, vrGround } = API;
+  const { clamp, lerp, rng, vrGround, sstep } = API;
 
   // the walls (track frame x, z pairs from OpenStreetMap) with their height above the ground at their foot (m) and the stones' size (m)
   const WALLS = [
@@ -133,7 +133,17 @@
     }
   }
 
-  World.ext.cusco = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
+  function cFarCol(A, sl, q) {   // the land beyond the corridor (irFar): the town's terracotta roofs filling the basin's floor (below ~3450 m), eucalyptus and
+    // grass on the slopes round it, brown-ochre puna grass on the high ridges, grey rock on the steepest faces
+    const town = sstep(3470, 3400, A) * sstep(0.35, 0.15, sl), puna = sstep(3750, 3950, A), rk = sstep(0.6, 1.1, sl) * 0.7, gum = sstep(3450, 3550, A) * sstep(3850, 3700, A) * sstep(0.5, 0.2, sl) * 0.45;
+    let c = [0.42 + q * 0.06, 0.4 + q * 0.05, 0.26];
+    c = [lerp(c[0], 0.23, gum), lerp(c[1], 0.3, gum), lerp(c[2], 0.18, gum)];
+    c = [lerp(c[0], 0.55, puna * 0.6), lerp(c[1], 0.48, puna * 0.6), lerp(c[2], 0.3, puna * 0.6)];
+    c = [lerp(c[0], 0.5, rk), lerp(c[1], 0.47, rk), lerp(c[2], 0.43, rk)];
+    return [lerp(c[0], 0.6 + q * 0.08, town), lerp(c[1], 0.38 + q * 0.05, town), lerp(c[2], 0.27, town)];
+  }
+
+  World.ext.cusco = (scene, tex, opts) => { const out = World.gore.build(scene, tex, opts, {
     seed: 2121, snow: 'none',
     road: { line: 'yellow' },
     trees: { kinds: ['gum'], forest: 0.14 },
@@ -142,4 +152,7 @@
     keepOut,
     extra: (ctx) => { for (const W of WALLS) wall(ctx.scen, W, API.T); if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco'); },   // (the landmark: this one call; a Blender model (.glb in assets/landmarks/, odločitev 15. 11.) replaces wall() here, WALLS and keepOut stay its place)
   });
+    /* the view beyond the corridor (def.farDem: the basin of Cusco below, the ridges round it; irFar, World.update moves it with the camera) */
+    const FAR = API.irFar ? API.irFar(cFarCol) : null; if (FAR) { FAR.mesh.visible = false; out.root.add(FAR.mesh); out.dyn.irFar = FAR; }
+    return out; };
 })();
