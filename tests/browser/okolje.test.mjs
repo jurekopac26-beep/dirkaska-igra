@@ -134,7 +134,7 @@ try {
   // m, the sound, the side)
   const ids = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.eligible(d) && !d.pending).map(d => d.id).sort((a, b) => (a === 'livorno') - (b === 'livorno')));
   const Z = {};
-  for (const id of ids) Z[id] = await page.evaluate((id) => {
+  for (const id of ids) Z[id] = await page.evaluate(async (id) => { await NaloziPodatke.nalozi(id);   // (the scenery data of a track that has its own: loaded as the game loads it, js/nalozi-podatke.js)
     const def = Core.TRACKS.find(d => d.id === id), Tr = new Core.Track(def), W = Render.buildWorld(Tr, 1, 2), Zn = SfxOkolje.zones(W, Tr);
     const len = Zn.open ? Zn.s1 - Zn.s0 : Zn.len, hw = [];   // (the wind by the road's height: the highest and the lowest quarter)
     for (let k = 0; k < Zn.n; k++) { const s = (k + 0.5) * 20; if (Zn.open && (s < Zn.s0 || s > Zn.s1)) continue; hw.push([Tr.hy[Tr.idx(s)], Zn.wind[k]]); }
