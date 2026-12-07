@@ -126,7 +126,10 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
       frames.push(JSON.parse(fs.readFileSync(f, 'utf8')));
     }
     const name = path.join(OUT, 'fly-' + track + '.webm'), ff = (args) => new Promise((res) => spawn(FF, args, { stdio: 'inherit' }).on('close', res));
-    const src = ['-hide_banner', '-loglevel', 'error', '-y', '-framerate', String(info.fps), '-i', path.join(dir, '%05d.jpg')];
+    // (the workers' light evened out, deflicker.py: into dir/dfl when some worker's frames came out lighter or darker; env DEFLICKER=0: not)
+    if (process.env.DEFLICKER !== '0') await new Promise((res) => spawn('python3', [path.join(HERE, 'deflicker.py'), dir, String(P)], { stdio: 'inherit' }).on('close', res));
+    const dfl = path.join(dir, 'dfl'), fdir = process.env.DEFLICKER !== '0' && fs.existsSync(path.join(dfl, num(info.frames - 1) + '.jpg')) ? dfl : dir;
+    const src = ['-hide_banner', '-loglevel', 'error', '-y', '-framerate', String(info.fps), '-i', path.join(fdir, '%05d.jpg')];
     // (the slower search and the stronger filtered reference frames: at the same size the picture is closer to the frames, measured on Medvode
     // at 450 kbit/s: SSIM 0.740 -> 0.748, the file 2 % smaller)
     const vp9 = ['-c:v', 'libvpx-vp9', '-row-mt', '1', '-threads', '4', '-deadline', 'good', '-cpu-used', '1', '-lag-in-frames', '25', '-auto-alt-ref', '6', '-arnr-maxframes', '7', '-arnr-strength', '5',
@@ -137,7 +140,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
       const log = path.join(dir, 'pass'), q = [...crf, '-b:v', opt.kbps + 'k'];
       code = await ff([...src, ...vp9, ...q, '-pass', '1', '-passlogfile', log, '-f', 'null', '/dev/null']) || await ff([...src, ...vp9, ...q, '-pass', '2', '-passlogfile', log, name]);
     } else code = await ff([...src, ...vp9, ...crf, '-b:v', '0', name]);
-    fs.copyFileSync(path.join(dir, num(0) + '.jpg'), path.join(OUT, 'fly-' + track + '-poster.jpg'));
+    fs.copyFileSync(path.join(fdir, num(0) + '.jpg'), path.join(OUT, 'fly-' + track + '-poster.jpg'));
     fs.writeFileSync(path.join(OUT, 'fly-' + track + '.json'), JSON.stringify(Object.assign({ fps: info.fps, W: info.W, H: info.H, raceLen: info.raceLen }, info.loop ? { loop: 1 } : {}, { places: (opt.places || []).map(q => q.n), frames })));
     console.log(track, 'done', info.frames, 'frames', ((Date.now() - t0) / 1000).toFixed(0) + ' s', 'ffmpeg', code, fs.existsSync(name) ? (fs.statSync(name).size / 1024).toFixed(0) + ' KB' : '');
   }
