@@ -45,4 +45,8 @@ Narejeno (5. 12. 2026):
 - **Približki**: širine niso na zemljevidu: steza 1,5 m, kolovoz 3,5 m, cesta 5 m.
 - **Odprto**: #1137 in #1018 sta zaprta brez združitve; kamni in jarki ob cesti zunaj vasi ostanejo, kot jih nariše skupni graditelj.
 
+Narejeno (7. 12. 2026):
+- **Mokrišče ob startu** (`js/world-kanaba-obcestje.js`, `layMarsh`): OSM pot 1284644176 (`natural=wetland`, `wetland=marsh`, močvirje v gozdu Echuya, ~5,8 km²) je levo od ceste 37–60 m od osi na prvih ~240 m dirke. Narisano kot olivno-slamnate zaplate šaša na tleh, posamezne temne lužice in šopi trave (celice 3 m do 110 m od ceste, 4 m za ograjo); drevesa se v njem redčijo. Videz izhaja iz pomena oznake, ne iz fotografije. Brez novih klicev risanja (~27 tisoč oglišč). Druga jezera s ceste niso vidna (gl. zgoraj), zato je to edina vodna površina ob progi.
+- Slike: `docs/slike/kanaba/mokrisce-od-zgoraj-pred-po.webp`, `mokrisce-170m-pred-po.webp`.
+
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kanaba`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,8 m od roba): izletna cona je.
