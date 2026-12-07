@@ -1,8 +1,8 @@
 // Bâlea: an open road with four ways to drive it on one card, as Beartooth (def.modes: the race, the time trial, the duel in the traffic and
 // the run from the police). The road: the real line of the Transfăgărășan's north side up the glacial Bâlea valley (Romania), at full scale and
-// about 5 km (since 5. 12. 2026, O-5-2: from a straight down the road towards the Bâlea waterfall, ~1709 m; before 3.5 km from ~1802 m): up
-// nine hairpins (def.curves, numbered from the start), over the stream Bâlea, to the lake (~2034 m), the hairpins flatter than
-// the legs between them. Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's
+// about 12.9 km (since 7. 12. 2026, Matej 6. 12. (B): from Bâlea Cascadă, ~1243 m, at the foot of the hairpins; before ~5 km from ~1709 m,
+// before that 3.5 km from ~1802 m; an exception to the 1-5 km rule, as Envalira): up fifteen hairpins (def.curves, numbered from the start,
+// the first one at Bâlea Cascadă), twice over the stream Bâlea, to the lake (~2034 m), the hairpins flatter than the legs between them. Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's
 // rows, the land cover's run-length code (8 classes), the satellite colours (one RGB 5-6-5 per terrain cell near the road), the lake by the
 // finish, the cable car's line and pylons, the far view's grid. The open road's traffic is its own mix (def.traffic): a summer tourist road,
 // very many motorbikes, hardly any trucks. A whole race up to the lake (12 AI + the player on autopilot): every car finishes and pulls up in its
@@ -20,24 +20,25 @@ const def = C.TRACKS.find(d => d.id === 'balea'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
-// 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 5 km; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints and climb; at full scale, about 12.9 km (Matej's decision of 6. 12.,
+// an exception to the 1-5 km rule); its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 11 m wide, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5.5 && def.name === 'Bâlea, Romunija' && def.en.name === 'Bâlea, Romania',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, climb ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~1709 m (down the road towards the waterfall) up to the lake (~2034 m), 4.8-5.0 km (the rule\'s 1-5 km)', Math.abs(def.alt[0] - 1709) < 15 && Math.abs(def.alt[1] - 2034) < 10 && T.raceLen > 4800 && T.raceLen <= 5000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~1243 m (Bâlea Cascadă, at the foot of the hairpins) up to the lake (~2034 m), 12.8-13.0 km (Matej 6. 12.)', Math.abs(def.alt[0] - 1243) < 15 && Math.abs(def.alt[1] - 2034) < 10 && T.raceLen > 12800 && T.raceLen <= 13000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('balea'));
 
-// 2. the nine hairpins: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it), each
-// sign's altitude the road's own; the HUD knows all nine (1 .. 9), the stream, the valley and the lake at the finish
+// 2. the fifteen hairpins: in order up the road, each a real bend of the line the way its sign says (150 degrees and more over 120 m round it), each
+// sign's altitude the road's own; the HUD knows all fifteen (Bâlea Cascadă, 2 .. 15), the stream, the valley and the lake at the finish
 {
   const cv = def.curves || [], turn = cv.map(([d]) => { const a = T.idx(T.startS + d - 60), b = T.idx(T.startS + d + 60); let s = 0; for (let i = a; i < b; i++) s += wrap(T.hd[i + 1] - T.hd[i]); return s; });
   const alt = cv.map(([d]) => T.altAt(T.hy[T.idx(T.startS + d)]));
   const order = cv.every((c, k) => !k || c[0] > cv[k - 1][0] + 50), bends = turn.every((a, k) => Math.abs(a) > 2.55 && Math.sign(a) === cv[k][2]), own = cv.every((c, k) => Math.abs(c[1] - alt[k]) < 3);
-  check('hairpins: 9, in order up the road, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 9 && order && bends && own,
+  check('hairpins: 15, in order up the road, each a bend of 150 degrees and more the way its sign says, each sign\'s altitude the road\'s', cv.length === 15 && order && bends && own,
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
-  check('hairpins: the HUD and the commentator know them (Serpentina 1 .. 9, the stream Bâlea, the Bâlea valley, the lake at the finish)',
-    T.names.filter(q => /^Serpentina [1-9] · \d\.\d{3} m$/.test(q.n)).length === 9 && T.names.some(q => q.n === 'Valea Bâlii' && q.say) && T.names.some(q => q.n === 'Râul Bâlea' && q.say) && /^Lacul Bâlea · 2\.03\d m$/.test(T.names[T.names.length - 1].n),
+  check('hairpins: the HUD and the commentator know them (Bâlea Cascadă, Serpentina 2 .. 15, the stream Bâlea, the Bâlea valley, the lake at the finish)',
+    T.names.filter(q => /^Serpentina ([2-9]|1[0-5]) · \d\.\d{3} m$/.test(q.n)).length === 14 && /^Bâlea Cascadă · 1\.2\d\d m$/.test(T.names[0].n) && T.names.some(q => q.n === 'Valea Bâlii' && q.say) && T.names.some(q => q.n === 'Râul Bâlea' && q.say) && /^Lacul Bâlea · 2\.03\d m$/.test(T.names[T.names.length - 1].n),
     T.names.map(q => q.n).join(' | '));
   // the climb is on the legs: the grade through the hairpins' apexes (+-12 m) lower than on the legs between them (by a tenth);
   // nowhere steeper than ~11.5 %
@@ -48,15 +49,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `through the hairpins ${(gin / nin * 100).toFixed(1)} %, on the legs ${(gout / nout * 100).toFixed(1)} %, steepest ${(gmax * 100).toFixed(1)} %, climb ${Math.round(T.hFinish - T.hStart)} m`);
 }
 
-// 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (pasture most of it, dwarf pine,
+// 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (pasture and the spruce forest most of it, dwarf pine,
 // scree, the lake), one satellite colour per terrain cell near the road, the lake by the finish, the cable car, the far view's grid
 {
   const D = def.dem, L = def.lc, A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const rows = D.rows.length === D.nz && D.rows.every(([a, k]) => a >= 0 && a + k <= D.nx), cellsNear = D.rows.reduce((s, r) => s + r[1], 0), res = Buffer.from(D.res, 'base64').length === cellsNear;
   let cells = 0, maxC = 0; const cnt = new Array(8).fill(0);
   for (let p = 0; p < L.rle.length;) { const s = A64.indexOf(L.rle[p++]); let k = (s & 7) + 1; if ((s & 7) === 7) { let e; do { e = A64.indexOf(L.rle[p++]); k += e; } while (e === 63 && p < L.rle.length); } cells += k; maxC = Math.max(maxC, s >> 3); cnt[s >> 3] += k; }
-  check('data: the terrain rows and residuals, the land cover cell for cell (pasture most, dwarf pine, scree, water)', rows && res && cells === L.nx * L.nz && maxC <= 7 && cnt[0] > cells / 2 && cnt[2] > 200 && cnt[7] > 50 && cnt[5] > 50,
-    `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, shrubs ${cnt[2]}, rock ${cnt[4]}, water ${cnt[5]}, scree ${cnt[7]})`);
+  check('data: the terrain rows and residuals, the land cover cell for cell (pasture and the spruce forest below most, dwarf pine, scree, water)', rows && res && cells === L.nx * L.nz && maxC <= 7 && cnt[0] + cnt[1] > cells / 2 && cnt[0] > cells / 4 && cnt[1] > cells / 4 && cnt[2] > 200 && cnt[7] > 50 && cnt[5] > 50,
+    `dem ${D.nx}x${D.nz}, lc ${L.nx}x${L.nz} (${cells} cells: grass ${cnt[0]}, shrubs ${cnt[2]}, forest ${cnt[1]}, rock ${cnt[4]}, water ${cnt[5]}, scree ${cnt[7]})`);
   check('data: the ground\'s satellite colours, one (RGB 5-6-5) per terrain cell near the road', Buffer.from(def.col.b64, 'base64').length === 2 * cellsNear, `${cellsNear} cells`);
   const lake = (def.lakes || []).map(a => { let x = 0, z = 0; const n2 = (a.length - 1) / 2; for (let k = 1; k < a.length; k += 2) { x += a[k] / n2; z += a[k + 1] / n2; } return { area: a[0], d: Math.hypot(x - def.finish[0], z - def.finish[1]) }; }).sort((a, b) => b.area - a.area)[0];
   check('data: the lake (~4.6 ha) beside the finish', lake && lake.area > 35000 && lake.area < 55000 && lake.d < 400, lake ? `${Math.round(lake.area)} m², ${Math.round(lake.d)} m from the finish` : 'none');
@@ -94,7 +95,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const orig = Math.random; Math.random = seeded(3);
   const r = new C.Race(T, opts({})), P = r.player; r.start();
   let t = 0, k = 0, resc = 0;
-  while (t < 600 && r.cars.some(c => !c.finished)) {
+  while (t < 1200 && r.cars.some(c => !c.finished)) {
     Math.random = seeded(5000 + (++k));
     C.aiControl(P, r, DT); r.step(DT); t += DT;
     if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; }
@@ -113,7 +114,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const orig = Math.random; Math.random = seeded(3);
   const r = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), P = r.player; r.start();
   let t = 0, k = 0, standMax = 0; const stand = new Map();
-  while (t < 600 && r.cars.some(c => !c.finished)) {
+  while (t < 1200 && r.cars.some(c => !c.finished)) {
     Math.random = seeded(7000 + (++k));
     C.aiControl(P, r, DT); r.step(DT); t += DT;
     if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
@@ -130,14 +131,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const M = def.medals, asc = (a) => Array.isArray(a) && a.length === 3 && a[0] < a[1] && a[1] < a[2];
   const orig = Math.random; Math.random = seeded(3);
   const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1 })), P = r.player; r.start();
-  let t = 0, k = 0; while (!P.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
+  let t = 0, k = 0; while (!P.finished && t < 1200) { Math.random = seeded(5000 + (++k)); C.aiControl(P, r, DT); r.step(DT); t += DT; if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P); }
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
   // in winter (the cold tarmac, docs/dez-sneg.md): its own set, slower than the summer's, the snow slower still; gold = the same car's winter run x 1.01
   const Z = M.winter; Math.random = seeded(3);
   const rz = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, winter: true })), Pz = rz.player; rz.start();
-  t = 0; k = 0; while (!Pz.finished && t < 600) { Math.random = seeded(5000 + (++k)); C.aiControl(Pz, rz, DT); rz.step(DT); t += DT; if (Pz.stuckT > 3 || Pz.wrongT > 3) rz.rescue(Pz); }
+  t = 0; k = 0; while (!Pz.finished && t < 1200) { Math.random = seeded(5000 + (++k)); C.aiControl(Pz, rz, DT); rz.step(DT); t += DT; if (Pz.stuckT > 3 || Pz.wrongT > 3) rz.rescue(Pz); }
   Math.random = orig;
   check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest; gold = the stock rally car\'s winter run x 1.01',
     !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0] && Pz.finished && Math.abs(Pz.finishTime * 1.01 - Z.cs[0]) < 1.5,
