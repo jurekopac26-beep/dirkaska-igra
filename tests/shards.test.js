@@ -55,7 +55,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 // 3. SECS: every long browser test has its time; no name in it that is not in the list (a renamed or dropped test)
 {
   const src = fs.readFileSync(RUN, 'utf8'), secs = [...src.slice(src.indexOf('const SECS = {'), src.indexOf('};', src.indexOf('const SECS = {'))).matchAll(/'([^']+)': (\d+)/g)].map(m => [m[1], +m[2]]);
-  const list = lines(run('browser', '--list')), stray = secs.filter(([f]) => !list.includes(f)).map(([f]) => f);
+  const list = lines(run('browser', '--list')).map(f => f.replace(/#\d+\/\d+$/, '')), stray = secs.filter(([f]) => !list.includes(f)).map(([f]) => f);
   const big = ['browser/memory.test.mjs', 'browser/perf.test.mjs', 'browser/smoke.test.mjs', 'browser/gfx.test.mjs', 'browser/world.test.mjs'].filter(f => !secs.some(([g, s]) => g === f && s > 240));
   check('SECS names only tests in the browser list and has the long ones (memory, perf, smoke, gfx, world: over 4 min)', secs.length > 0 && !stray.length && !big.length, `${secs.length} times${stray.length ? ', not in the list: ' + stray.join(', ') : ''}${big.length ? ', missing or short: ' + big.join(', ') : ''}`);
 }
@@ -154,7 +154,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 // (PROGA_SECS: the times with these tracks); a bad --kratek an error
 {
   const src = fs.readFileSync(RUN, 'utf8'), po = (((/const PO_PROGAH = \[([^\]]*)\]/.exec(src) || [])[1] || '').match(/'[^']+'/g) || []).map(q => q.slice(1, -1));
-  const klic = [], all = ['node', 'fleet', 'browser'].flatMap(s => lines(run(s, '--list')));
+  const klic = [], all = ['node', 'fleet', 'browser'].flatMap(s => lines(run(s, '--list'))).map(f => f.replace(/#\d+\/\d+$/, ''));   // (a test in parts by its file)
   for (const d of ['', 'browser']) for (const f of fs.readdirSync(path.join(__dirname, d)).filter(f => /\.test\.m?js$/.test(f))) {
     if (/\btrackIds\(/.test(fs.readFileSync(path.join(__dirname, d, f), 'utf8'))) klic.push(path.posix.join(d, f));
   }

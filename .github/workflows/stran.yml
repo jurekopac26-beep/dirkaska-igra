@@ -8,6 +8,8 @@
 # Deluje šele, ko je v Settings → Pages → Build and deployment → Source izbrano »GitHub Actions« (do tedaj Pages objavlja main kot prej
 # in ta potek samo javi, da nastavitve še ni). Teče vedno na kodi veje main: kode iz pull requesta ne poganja, samo kopira njene datoteke;
 # pull requesti iz forkov ne dobijo predogleda.
+# S spremenljivko repozitorija CF_PROJEKT (ime projekta na Cloudflare Pages) so predogledi na Cloudflare (predogled-cf.yml, ob vsaki
+# spremembi pull requesta): tu se beta/<številka>/ ne gradijo, beta/ samo poveže na https://pr-<številka>.<CF_PROJEKT>.pages.dev/.
 name: Stran
 on:
   push:
@@ -29,7 +31,7 @@ concurrency:
 jobs:
   stran:
     name: Gradnja in objava
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -58,9 +60,10 @@ jobs:
         with:
           node-version: 22
       - if: steps.p.outputs.ok == '1'
-        run: node tools/predogled.mjs _site
+        run: node tools/predogled.mjs _site ${CF_PROJEKT:+--cf "$CF_PROJEKT"}
         env:
           GH_TOKEN: ${{ github.token }}
+          CF_PROJEKT: ${{ vars.CF_PROJEKT }}
       # vsako drevo strani: vsaka povezava kaže na obstoječo datoteko in ima njen trenutni žig, sicer se stran ne objavi (ostane prejšnja)
       - name: Preverba žigov
         if: steps.p.outputs.ok == '1'

@@ -1,0 +1,58 @@
+# Predogled pull requesta na Cloudflare Pages: ob vsaki spremembi igre v pull requestu iz tega repozitorija se igra njegove zadnje
+# različice (samo drevo igre, tools/predogled.mjs --igra, označeno s tools/stamp.js iz main) objavi na https://pr-<številka>.<CF_PROJEKT>.pages.dev/
+# (veja »pr-<številka>« projekta CF_PROJEKT). Vsak predogled ima svoj naslov, zato ne deli datotek z main (kot beta/<številka>/ na GitHub
+# Pages) in ne meje 1 GB; seznam predogledov ostane na glavni strani v beta/ (stran.yml s CF_PROJEKT poveže nanje).
+# Potrebuje spremenljivko repozitorija CF_PROJEKT (ime obstoječega projekta Pages) ter skrivnosti CLOUDFLARE_API_TOKEN (pravica
+# »Cloudflare Pages: Edit«) in CLOUDFLARE_ACCOUNT_ID; brez CF_PROJEKT se ne zažene. Teče na kodi veje main (kode iz pull requesta ne
+# poganja, samo kopira njene datoteke), skrivnosti ima samo korak objave; pull requesti iz forkov predogleda ne dobijo.
+name: Predogled na Cloudflare
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['index.html', 'garaza.html', 'temni-nacin.html', 'zasebnost.html', 'privacy.html', 'sw.js', 'manifest.webmanifest', 'js/**', 'css/**', 'assets/**', 'fonts/**', 'icons/**']
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Številka pull requesta
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: predogled-cf-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+jobs:
+  objava:
+    name: Objava predogleda
+    if: vars.CF_PROJEKT != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      deployments: write
+    environment:
+      name: predogled-cf
+      url: https://pr-${{ github.event.pull_request.number || inputs.pr }}.${{ vars.CF_PROJEKT }}.pages.dev/
+    env:
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+      CF_PROJEKT: ${{ vars.CF_PROJEKT }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Gradnja
+        run: |
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "Številka pull requesta ni številka: $PR"; exit 1; }
+          git fetch --quiet --depth=1 origin "pull/$PR/head"
+          node tools/predogled.mjs _cf --igra FETCH_HEAD
+          GAME_ROOT=_cf node tools/stamp.js --check-stamped
+          echo "SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+      # (wrangler z natančno različico; projekt na Cloudflare mora obstajati)
+      - name: Objava
+        run: npx --yes wrangler@4.163.0 pages deploy _cf --project-name="$CF_PROJEKT" --branch="pr-$PR" --commit-hash="$SHA" --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: echo "Predogled #$PR ($SHA): https://pr-$PR.$CF_PROJEKT.pages.dev/" >> "$GITHUB_STEP_SUMMARY"

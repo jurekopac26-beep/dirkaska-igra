@@ -19,6 +19,8 @@
 // A test that runs longer than TEST_TIMEOUT_MIN minutes (default 15), or than TEST_SLOW (default 4) times its usual time on GitHub (SECS)
 // if that is longer, is stopped and counted as failed, so a hung test still ends with the summary (LIMIT_OF). TEST_PADLI=<file>: the
 // failed tests' names are added to it, one a line (GitHub: for the job Vzrok).
+// A long test over every track (DELI) runs in parts: browser/memory.test.mjs#2/3 is the test on every 3rd of its tracks from the 2nd
+// (TEST_DEL=2/3: tests/lib/sim.js izbrane), each part its own entry in the list, the shares and the summary (not in the short round)
 'use strict';
 const { spawn, spawnSync } = require('child_process');
 const path = require('path');
@@ -95,7 +97,14 @@ let nProg = 0;   // (--kratek: how many tracks)
 // tracks), for their time limit (LIMIT_OF) as SECS for a browser test; without a time they had 15 min, too little on a cloud session's
 // machine: races.test.js took 16 min there (it grows with every track: Bâlea alone 8 s), golden 10 min, deli 8 min, more on a slower one
 const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js': 484, 'police.test.js': 224, 'browser/fleet.test.mjs': 1070, 'browser/cars-ui.test.mjs': 186 };
-const DEF_SECS = 60, secs = (f) => (nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || DEF_SECS);
+// The tests over every track in parts (each part of them a test of its own: none over ~32 min on GitHub, so a share is not one test, and a
+// stopped part loses only its tracks): [parts, s besides the tracks (each part runs it: the start, the restart, the car menu)]
+const DELI = { 'browser/memory.test.mjs': [3, 474], 'browser/memory2.test.mjs': [2, 474], 'browser/perf.test.mjs': [2, 65] };
+const delOf = (f) => { const m = /^(.+)#(\d+)\/(\d+)$/.exec(f); return m ? { file: m[1], k: +m[2], n: +m[3] } : { file: f, k: 0, n: 0 }; };
+const DEF_SECS = 60, secs = (f) => {
+  const d = delOf(f); if (d.n) return Math.round(DELI[d.file][1] + (secs(d.file) - DELI[d.file][1]) / d.n);
+  return nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || DEF_SECS;
+};
 // one share (k of n) of a list: the longest test first, each to the share with the least time so far (ties: the lower share), each share
 // then in the list's own order; the same list always gives the same shares
 function shareOf(list, k, n) {
@@ -114,7 +123,7 @@ const RELATED = [
   [/^js\/data\/|^index\.html$/, ['browser/nalozi-podatke.test.mjs']],   // (the tracks' scenery data loaded only when the track is chosen: js/nalozi-podatke.js, docs/nalaganje-telefon.md)
   [/^js\/render\.js$/, ['promet-barve.test.js']],   // (the traffic's colours: none dark, CLAUDE.md »Barve avtov«)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
-  [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
+  [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/(stran|predogled-cf)\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
   [/^js\/tracks\/|^docs\/proge\/|^assets\/|^maketa-menija\//, ['testne-proge.test.js']],   // (where the test tracks' files are: frozen until they are deleted, CLAUDE.md »Testne proge«)
   [/^tools\/razdeli-proge\.mjs$|^js\/(game|render|world[\w-]*)\.js$|^js\/tracks\/|^index\.html$/, ['razdelitev.test.js']],   // (the real tracks' own settings and world parts in their own files, docs/razdelitev-prog.md)
   [/^js\/core\.js$/, ['golden.test.js', 'cilj-odprte-ceste.test.js', 'start.test.js', 'quick.test.js', 'repro.test.js', 'nova.test.js', 'trki.test.js', 'serpentine.test.js', 'browser/repro.test.mjs']],
@@ -311,6 +320,8 @@ if (opt.related) {
   list = related(files, list);
   console.log(`related to ${files.length} changed file${files.length === 1 ? '' : 's'}: ${list.length} test${list.length === 1 ? '' : 's'}${list.length ? '' : ' (nothing to run)'}`);
 }
+// (the parts after --related: it picks tests by their files' names; the short round's few tracks in one)
+if (!nProg) list = list.flatMap(f => DELI[f] ? Array.from({ length: DELI[f][0] }, (_, i) => `${f}#${i + 1}/${DELI[f][0]}`) : [f]);
 if (opt.shard != null) {
   const m = /^(\d+)\/(\d+)$/.exec(opt.shard), k = m ? +m[1] : 0, n = m ? +m[2] : 0;
   if (!(n >= 1 && k >= 1 && k <= n)) { console.error('bad --shard: ' + opt.shard + ' (k/n, 1 <= k <= n)'); process.exit(2); }
@@ -347,7 +358,8 @@ function run(i) {
   const f = list[i], t0 = Date.now(), live = JOBS === 1 && !opt.quiet, out = [];
   if (live) say(`\n### ${f}`);
   return new Promise((resolve) => {
-    const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true });
+    const d = delOf(f), env = Object.assign({}, process.env, d.n ? { TEST_DEL: `${d.k}/${d.n}` } : {});
+    const ch = spawn(process.execPath, [path.join(__dirname, d.file)], { env, stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true });
     running.set(f, { ch, t0 });
     if (!live) { ch.stdout.on('data', d => out.push(d)); ch.stderr.on('data', d => out.push(d)); }
     let timedOut = false;
@@ -378,7 +390,7 @@ function summary(stopped) {
   if (opt.quiet) say(`${res.filter(r => r.ok).length} of ${list.length} tests passed (${res.reduce((a, r) => a + +r.s, 0)} s of tests, ${sec(t00)} s in all${JOBS > 1 ? `, ${JOBS} at once` : ''})`);
   else if (JOBS > 1) say(`(${sec(t00)} s in all, ${JOBS} tests at once)`);
   const bad = [...res.filter(r => !r.ok).map(r => r.f), ...running.keys()];
-  if (process.env.TEST_PADLI && bad.length) require('fs').appendFileSync(process.env.TEST_PADLI, bad.join('\n') + '\n');
+  if (process.env.TEST_PADLI && bad.length) require('fs').appendFileSync(process.env.TEST_PADLI, [...new Set(bad.map(f => delOf(f).file))].join('\n') + '\n');   // (a part by its file's name)
   return bad.length || res.length < list.length ? 1 : 0;
 }
 // the run itself stopped (Ctrl+C, a session's command out of time): its tests with it, and the summary of what ended

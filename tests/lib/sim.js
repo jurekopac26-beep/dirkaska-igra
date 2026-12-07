@@ -8,16 +8,26 @@ const DT = 1 / 120;
 // .github/workflows/tests.yml); without it every one. A name that is no real track of the game is an error (no test passes having run on
 // nothing), and so is --update with PROGE: the references would keep only these tracks, the others' lost
 const progeEnv = () => (process.env.PROGE || '').split(',').map(s => s.trim()).filter(Boolean);
+// TEST_DEL=k/n (tests/run.js DELI: a long test in parts): every n-th of the tracks from the k-th; an error with --update (the references
+// would keep only these) or a bad k/n
+function delEnv() {
+  const v = (process.env.TEST_DEL || '').trim(); if (!v) return null;
+  const m = /^(\d+)\/(\d+)$/.exec(v), k = m ? +m[1] : 0, n = m ? +m[2] : 0;
+  if (!(n >= 1 && k >= 1 && k <= n)) throw new Error('TEST_DEL: not k/n (1 <= k <= n): ' + v);
+  if (process.argv.includes('--update')) throw new Error(`TEST_DEL=${v} with --update: the references would keep only this part's tracks (update without it)`);
+  return { k, n };
+}
 function izbrane(ids) {
+  const D = delEnv(), del = (l) => (D ? l.filter((_, i) => i % D.n === D.k - 1) : l);
   const P = progeEnv();
-  if (!P.length) return ids;
+  if (!P.length) return del(ids);
   if (process.argv.includes('--update')) throw new Error(`PROGE=${P.join(',')} with --update: the references would keep only these tracks (update without PROGE)`);
   const tuje = P.filter(id => !ids.includes(id));
   if (tuje.length) throw new Error('PROGE: not a real track of the game: ' + tuje.join(', '));
-  return ids.filter(id => P.includes(id));
+  return del(ids.filter(id => P.includes(id)));
 }
 // a check's least number of tracks (the whole list came back): with PROGE exactly as many as named (izbrane: each a real track)
-const najmanj = (n) => progeEnv().length || n;
+const najmanj = (n) => { const D = delEnv(); return progeEnv().length || (D ? Math.floor(n / D.n) : n); };
 const trackIds = (C) => izbrane(C.TRACKS.filter(d => !d.test).map(d => d.id));   // every real track the game has (a new track file is tested
 // automatically; PROGE: only those); not the test tracks (test: true): frozen until they are deleted before Google Play, nothing is checked on them (CLAUDE.md »Testne proge«)
 const PHYSICS = ['cs'];   // (one driving physics: Circuit Superstars)

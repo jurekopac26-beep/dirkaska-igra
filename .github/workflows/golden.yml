@@ -24,7 +24,7 @@ concurrency:
 jobs:
   golden:
     name: Osvežitev golden
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 180   # (golden:update: golden ~11 min, races ~20 min, world in perf po vseh progah; na počasnem stroju do dvakrat toliko)
     permissions:
       contents: write

@@ -13,6 +13,9 @@
 # (tests/run.js --dokumenti: imena znamk, zamrznjene testne proge). Tako odpadeta krog na main po združitvi pull requesta, katerega koda je
 # že prestala svoj krog, in nočni krog, če se koda od zadnjega celotnega nabora ni spremenila.
 # Ročni zagon (workflow_dispatch) teče v celoti, razen z vhodom preskoci.
+# Izvajalec: spremenljivka repozitorija IZVAJALEC (npr. ubicloud-standard-2; brez nje ubuntu-24.04), za posla Igra v brskalniku in
+# Kratek krog (brskalnik) IZVAJALEC_BRSKALNIK, če je nastavljena (npr. ubicloud-standard-4: programski WebGL riše na več nitih).
+# Dolgi testi čez vse proge tečejo v delih (tests/run.js DELI: memory 3, memory2 2, perf 2), vsak del svoj test v deležih.
 name: Testi
 on:
   pull_request:
@@ -47,7 +50,7 @@ jobs:
   koda:
     name: Koda
     if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.action == 'closed')) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -118,7 +121,7 @@ jobs:
     name: Fizika, AI in dirke
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     # (nabor traja na CI 19–21, 27–33 ali 37–42 min, odvisno od stroja, ki ga dodeli GitHub (3. 11. 2026: počasni stroji več kot polovica
     # tekov); pri 40 min je počasen stroj prekinil main in več pull requestov tik pred koncem ali po njem, vsaka nova proga doda 2–3 min.
     # S 29 novimi progami (#569, 11. 11. 2026): 51 min na hitrem stroju, na počasnem je pri 60 min prekinitev prišla šele pri 103. testu
@@ -152,7 +155,7 @@ jobs:
     name: Igra v brskalniku (${{ matrix.shard }}/10)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC_BRSKALNIK || vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 160   # (en del ~61 min, na počasnem stroju ~90 min; več kot omejitev testa memory (2 × SECS = 112 min) in ostalih testov v njegovem delu, da se tudi obstali test konča s povzetkom; pri 120 min je počasen stroj 4. 11. prekinil del 4 pri zadnjem testu)
     strategy:
       fail-fast: false   # (vsak del do konca: napaka v enem ne ustavi drugih)
@@ -183,7 +186,7 @@ jobs:
     name: Vozila
     needs: koda
     if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
     steps:
       - uses: actions/checkout@v5
@@ -212,7 +215,7 @@ jobs:
     name: Kratek krog (Node)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta == 'proge' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -231,7 +234,7 @@ jobs:
     name: Kratek krog (brskalnik ${{ matrix.shard }}/3)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta == 'proge' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC_BRSKALNIK || vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -258,7 +261,7 @@ jobs:
     name: Igra v brskalniku
     needs: [koda, browser, kratek-brskalnik]
     if: ${{ !cancelled() && needs.koda.result != 'skipped' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 5
     steps:
       - env:
@@ -277,7 +280,7 @@ jobs:
     name: Dokumenti
     needs: koda
     if: ${{ needs.koda.outputs.preverjeno == 'true' || needs.koda.outputs.vrsta == 'dokumenti' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -295,7 +298,7 @@ jobs:
       ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.odtis != '' && needs.koda.outputs.preverjeno != 'true' && (
       (needs.koda.outputs.vrsta == 'proge' && needs.kratek-node.result == 'success' && needs.kratek-brskalnik.result == 'success') ||
       (needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && needs.node.result == 'success' && needs.browser.result == 'success' && needs.fleet.result == 'success')) }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 5
     steps:
       - run: printf 'koda %s\nvrsta %s\nproge %s\ntek %s\ndogodek %s\ncommit %s\n' "$ODTIS" "$VRSTA" "$PROGE" "${{ github.run_id }}" "${{ github.event_name }}" "${{ github.sha }}" > koda.txt
@@ -316,7 +319,7 @@ jobs:
     name: Vzrok
     needs: [koda, node, browser, fleet]
     if: ${{ failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.IZVAJALEC || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
       contents: read

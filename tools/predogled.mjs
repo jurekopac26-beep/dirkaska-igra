@@ -13,6 +13,9 @@
 //   node tools/predogled.mjs <site folder>                (the pull requests from gh pr list: GH_TOKEN, GITHUB_REPOSITORY)
 //   node tools/predogled.mjs <site folder> --prs <file>   (the list as gh pr list --json number,title,headRefName,headRefOid,isCrossRepository,updatedAt,labels gives it)
 //   … --limit <MB>                                        (another limit than LIMIT, e.g. to see a preview left out on a short list)
+//   … --cf <project>                                      (the previews on Cloudflare Pages, .github/workflows/predogled-cf.yml: no beta/<number>/ trees,
+//                                                          beta/index.html links each open pull request to https://pr-<number>.<project>.pages.dev/)
+//   node tools/predogled.mjs <folder> --igra <rev>       (one pull request's preview for Cloudflare Pages: only the game of <rev> (GAME), stamped)
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -35,9 +38,11 @@ const LIMIT = 950;
 const ROOT_OUT = ['maketa-menija'];
 const GAME =['index.html', 'garaza.html', 'temni-nacin.html', 'zasebnost.html', 'privacy.html', 'sw.js', 'manifest.webmanifest', 'js', 'css', 'assets', 'fonts', 'icons'];   // (garaza.html: the garage, opened from the game's car screen; temni-nacin.html: the colours in a browser that darkens by force)
 
-const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
-const prsFile = flag('--prs'), limit = Number(flag('--limit') || LIMIT) * 2 ** 20, site = args[0] && path.resolve(args[0]);
-if (!site || args.length !== 1 || !(limit > 0)) { console.log('usage: node tools/predogled.mjs <site folder> [--prs <file>] [--limit <MB>]'); process.exit(2); }
+const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] ?? '' : null; };   // ('': the flag without its value)
+const prsFile = flag('--prs'), lim = flag('--limit'), limit = Number(lim ?? LIMIT) * 2 ** 20, igra = flag('--igra'), cf = flag('--cf'), site = args[0] && path.resolve(args[0]);
+if (!site || args.length !== 1 || !(limit > 0) || (cf != null && !/^[a-z0-9][a-z0-9-]{0,57}$/.test(cf)) || (igra != null && (!igra || cf != null || prsFile))) {
+  console.log('usage: node tools/predogled.mjs <site folder> [--prs <file>] [--limit <MB>] [--cf <project>]\n       node tools/predogled.mjs <folder> --igra <rev>'); process.exit(2);
+}
 
 const run = (cmd, a, o = {}) => execFileSync(cmd, a, Object.assign({ cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }, o));
 // a commit's files into a folder: those under the top-level names that keep(name) keeps
@@ -57,6 +62,15 @@ function stamp(dir) {
   const r = spawnSync(process.execPath, [STAMP], { cwd: REPO, env: Object.assign({}, process.env, { GAME_ROOT: dir }), encoding: 'utf8' });
   if (r.status !== 0) throw new Error('stamps: ' + String(r.stdout || r.stderr || 'exit ' + r.status).trim().split('\n').slice(0, 3).join('; '));
 }
+// --igra: one tree, the game of <rev> as a preview on a site of its own (Cloudflare Pages: its own address, so nothing shared with main)
+if (igra) {
+  const sha = run('git', ['rev-parse', '--verify', igra + '^{commit}']).trim();
+  fs.rmSync(site, { recursive: true, force: true });
+  unpack(sha, site, (n) => GAME.includes(n));
+  stamp(site);
+  console.log(`${sha.slice(0, 7)} → ${path.relative(REPO, site) || '.'}/ (the game, stamped, ${mb(size(site))})`);
+  process.exit(0);
+}
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // the open pull requests: gh pr list gives the newest opened, up to --limit, so with more than 50 open a labelled one opened before them
@@ -67,7 +81,8 @@ const all = prsFile ? JSON.parse(fs.readFileSync(prsFile, 'utf8'))
 // (labelled »predogled«: kept however many newer ones there are (odločitev uporabnika 2. 11. 2026); then the newest)
 const pin = (p) => (p.labels || []).some(l => (l && l.name || l) === 'predogled');
 const prs = all.filter(p => !p.isCrossRepository).sort((a, b) => (pin(b) - pin(a)) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
-const shown = prs.slice(0, MAX), left = prs.slice(MAX);
+const shown = cf ? [] : prs.slice(0, MAX), left = cf ? [] : prs.slice(MAX);
+const cfUrl = (p) => `https://pr-${p.number}.${cf}.pages.dev/`;
 
 fs.rmSync(site, { recursive: true, force: true });
 unpack('HEAD', site, (n) => !ROOT_OUT.includes(n));
@@ -75,7 +90,7 @@ stamp(site);
 const root = size(site);
 let total = root;
 console.log('main (' + run('git', ['rev-parse', '--short', 'HEAD']).trim() + ') → ' + path.relative(REPO, site) + '/ (stamped, ' + mb(root) + ', without ' + ROOT_OUT.join('/, ') + '/)');
-const built = [], failed = [], big = [];
+const built = cf ? prs.map(p => Object.assign({ sha: String(p.headRefOid || ''), bytes: 0 }, p)) : [], failed = [], big = [];
 for (const p of shown) {
   const dir = path.join(site, 'beta', String(p.number));
   try {
@@ -105,7 +120,7 @@ for (const p of shown) {
 // beta/index.html: the previews, newest first (a plain page, light and dark like the phone's setting)
 const when = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 const sl = (n) => mb(n).replace('.', ',');   // (the page is in Slovenian: 206,2 MB)
-const items = built.map(p => `<li><a href="${p.number}/"><b>#${p.number}</b> ${esc(p.title)}</a><small>${esc(p.headRefName)} · ${p.sha.slice(0, 7)} · spremenjeno ${esc(String(p.updatedAt).replace('T', ' ').slice(0, 16))} · ${sl(p.bytes)}</small></li>`).join('\n');
+const items = built.map(p => `<li><a href="${cf ? cfUrl(p) : p.number + '/'}"><b>#${p.number}</b> ${esc(p.title)}</a><small>${esc(p.headRefName)} · ${esc(p.sha.slice(0, 7))} · spremenjeno ${esc(String(p.updatedAt).replace('T', ' ').slice(0, 16))}${cf ? '' : ' · ' + sl(p.bytes)}</small></li>`).join('\n');
 const html = `<!doctype html>
 <html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Predogled vej</title>
@@ -119,7 +134,7 @@ li a { display: block; padding: 12px 14px 2px; color: var(--a); text-decoration:
 </style></head>
 <body><main>
 <h1>Predogled vej</h1>
-<p>Odprti pull requesti, kot bodo v igri po združitvi v <code>main</code>. Igra brez predogleda: <a href="../">glavna stran</a>. Predogled si deli shranjene nastavitve in napredek z glavno igro (isti naslov strani).</p>
+<p>Odprti pull requesti, kot bodo v igri po združitvi v <code>main</code>. Igra brez predogleda: <a href="../">glavna stran</a>. ${cf ? 'Vsak predogled je na svojem naslovu (Cloudflare Pages), s svojimi shranjenimi nastavitvami in napredkom.' : 'Predogled si deli shranjene nastavitve in napredek z glavno igro (isti naslov strani).'}</p>
 ${built.length ? '<ul>\n' + items + '\n</ul>' : prs.length ? '<p>Zdaj ni predogleda.</p>' : '<p>Zdaj ni odprtega pull requesta.</p>'}
 ${left.length ? `<p>Brez predogleda (največ ${MAX} najnovejših): ${left.map(p => '#' + p.number).join(', ')}.</p>` : ''}
 ${big.length ? `<p>Brez predogleda zaradi velikosti strani (GitHub Pages objavi do 1 GB, meja ${sl(limit)}; stran ima ${sl(total)}): ${big.map(p => `#${p.number} (${sl(p.bytes)})`).join(', ')}.</p>` : ''}
@@ -129,5 +144,5 @@ ${failed.length ? `<p>Predogled ni zgrajen (napaka pri gradnji, npr. povezava na
 `;
 fs.mkdirSync(path.join(site, 'beta'), { recursive: true });
 fs.writeFileSync(path.join(site, 'beta', 'index.html'), html);
-console.log('beta/index.html: ' + built.length + ' preview(s)' + (left.length ? ', without one: ' + left.map(p => '#' + p.number).join(', ') : '') + (big.length ? ', left out for size: ' + big.map(p => '#' + p.number).join(', ') : '') + (failed.length ? ', not built: ' + failed.map(p => '#' + p.number).join(', ') : ''));
+console.log('beta/index.html: ' + built.length + ' preview(s)' + (cf ? ' on Cloudflare Pages (' + cf + ')' : '') + (left.length ? ', without one: ' + left.map(p => '#' + p.number).join(', ') : '') + (big.length ? ', left out for size: ' + big.map(p => '#' + p.number).join(', ') : '') + (failed.length ? ', not built: ' + failed.map(p => '#' + p.number).join(', ') : ''));
 console.log('site: ' + mb(total) + ' (main ' + mb(root) + built.map(p => ' + #' + p.number + ' ' + mb(p.bytes)).join('') + '), limit ' + mb(limit));

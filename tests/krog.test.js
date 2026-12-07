@@ -112,8 +112,13 @@ try {
 // 2. PROGE: only these real tracks; an unknown or a test track's id an error, so is --update (the references would keep only these)
 {
   const sim = (env, ...argv) => spawnSync(process.execPath, ['-e', "const s = require(process.argv[1]); try { console.log(JSON.stringify([s.izbrane(['aaa', 'bbb', 'ccc']), s.najmanj(14)])); } catch (e) { console.log('error: ' + e.message); }", path.join(__dirname, 'lib', 'sim.js'), ...argv],
-    { encoding: 'utf8', env: Object.assign({}, process.env, { PROGE: env }) }).stdout.trim();
+    { encoding: 'utf8', env: Object.assign({}, process.env, { PROGE: env, TEST_DEL: sim.del || '' }) }).stdout.trim();
   const got = [sim(''), sim('bbb'), sim(' ccc , aaa '), sim('aaa,zzz'), sim('bbb', '--update')];
+  // TEST_DEL=k/n (tests/run.js DELI, a long test in parts): every n-th track from the k-th (najmanj: its share of n); with PROGE of those
+  const del = (d, env, ...argv) => { sim.del = d; try { return sim(env, ...argv); } finally { sim.del = ''; } };
+  const gd = [del('1/2', ''), del('2/2', ''), del('2/2', 'aaa,ccc'), del('3/2', ''), del('1/2', '', '--update')];
+  check('TEST_DEL=k/n: every n-th real track from the k-th (najmanj a part of n), after PROGE; a bad k/n an error, so is --update',
+    gd[0] === '[["aaa","ccc"],7]' && gd[1] === '[["bbb"],7]' && gd[2] === '[["ccc"],2]' && /^error: TEST_DEL: not k\/n/.test(gd[3]) && /^error: TEST_DEL=1\/2 with --update/.test(gd[4]), gd.join(' | '));
   check('PROGE: every real track without it; only those named, in the game\'s order (najmanj: as many as named); an unknown one an error, so is --update',
     got[0] === '[["aaa","bbb","ccc"],14]' && got[1] === '[["bbb"],1]' && got[2] === '[["aaa","ccc"],2]' && /^error: PROGE: not a real track.*zzz/.test(got[3]) && /^error: PROGE=bbb with --update/.test(got[4]), got.join(' | '));
 }

@@ -314,6 +314,22 @@ try {
   const s = build('--limit', '2'), sl = (k) => (s.out.split('\n').find(l => l.startsWith('#' + k)) || '').trim();
   check('under a short limit the preview without main\'s videos still goes in, the heavy one is left out', s.st === 0 && has(path.join(S, 'beta', '7', 'index.html')) && !has(path.join(S, 'beta', '8')) &&
     /^#8: left out, 1\.4 MB/.test(sl(8)), sl(7) + ' | ' + sl(8));
+
+  // --cf <project>: main in the root as before, no beta/<number>/ trees, beta/ links each open pull request to its address on Cloudflare Pages
+  const c = build('--cf', 'igra-x'), B = has(path.join(S, 'beta', 'index.html')) ? fs.readFileSync(path.join(S, 'beta', 'index.html'), 'utf8') : '';
+  check('--cf: main in the root, no preview tree, beta/ links #7 and #8 to https://pr-<number>.<project>.pages.dev/', c.st === 0 && has(path.join(S, 'index.html')) &&
+    !has(path.join(S, 'beta', '7')) && !has(path.join(S, 'beta', '8')) && B.includes('href="https://pr-7.igra-x.pages.dev/"') && B.includes('href="https://pr-8.igra-x.pages.dev/"') && !/\d MB/.test(B), c.out.trim().split('\n').slice(-2).join(' | '));
+  check('--cf with a name Cloudflare would not take: the usage, nothing built', build('--cf', 'Igra X').st === 2 && build('--cf').st === 2);
+  // --igra <rev>: one pull request's game alone (for Cloudflare Pages): every file of its game, its own videos and main's, stamped
+  const G = path.join(tmp, 'cf'), igra = (...a) => spawnSync(process.execPath, [path.join(repo, 'tools', 'predogled.mjs'), G, ...a], { cwd: repo, encoding: 'utf8', env: ENV });
+  const g = igra('--igra', sha7), gm = path.join(G, 'assets', 'maps');
+  const gchk = spawnSync(process.execPath, [path.join(repo, 'tools', 'stamp.js'), '--check-stamped'], { cwd: repo, encoding: 'utf8', env: Object.assign({}, ENV, { GAME_ROOT: G }) });
+  check('--igra: only the game of the pull request\'s commit (no tools/, no maketa-menija/, no list of main\'s files), all its videos, stamped (--check-stamped passes)', g.status === 0 &&
+    !has(path.join(G, 'tools')) && !has(path.join(G, 'maketa-menija')) && !has(path.join(G, 'beta')) && !has(path.join(G, LIST)) && fs.readFileSync(path.join(G, 'sw.js'), 'utf8') === SW &&
+    ['corner-a.webm', 'fly-a.webm', 'fly-n.webm', 'heli-a.webm'].every(f => has(path.join(gm, f))) && fs.readFileSync(path.join(gm, 'fly-a.webm')).equals(BIG) && gchk.status === 0,
+    String(g.stdout) + String(g.stderr) + String(gchk.stdout).trim().split('\n').slice(0, 2).join(' | '));
+  check('--igra without a commit, with --prs or --cf, or a name that is no commit: no tree', igra('--igra').status === 2 && igra('--igra', sha7, '--cf', 'igra-x').status === 2 &&
+    igra('--igra', 'ni-take-veje').status !== 0);
 } catch (e) { check('the build in a repository of its own', false, String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')); }
 finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 
