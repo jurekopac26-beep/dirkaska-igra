@@ -20,7 +20,8 @@ open road's ends is the track where a long stretch of it lies on the game's line
 open road has no junction from 70 m before its finish line on (the gantry, the crowd, the run-off beyond: finish), and
 a road the track's own model has already (def.sideRoads, def.junctions: driven on, with walls of its own; def.views: a view point's
 lay-by) gets no road for the look beside it (own), nor does a road or a bus stop the track's roadside from OSM draws already
-(js/world-<id>-obcestje.js, obcestje: roadside; until the decision e-obcestje of docs/vprasanja.md). A road stops 1 m short of the
+(js/world-<id>-obcestje.js, obcestje: roadside; not on the tracks with PROGE.<id>.zamenja, where by the decision e-obcestje of
+7. 12. 2026 this package's roads replace the roadside's). A road stops 1 m short of the
 first house of the map its strip would touch beyond the track's edge (OSM's building ways, the road at its drawn width; house where
 too little is left: the decision e-stranske-sirina 5, 24. 11. 2026). A junction the game cannot draw (the road would climb the game's
 hillside) is left out by hand, per track (PROGE, izpusti: hand).
@@ -81,7 +82,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'chapman': dict(izpusti=[(1749, 1), (3307, 1)]),
          # Medeu: the one-way lanes that turn back along the road in front of the rink (226 m and 232 m, left) and a street that runs
          # along the barrier's line 16 m from the road (4098 m, right): built alone, none gives World.cesta.stranske a mouth
-         'medeu': dict(izpusti=[(226, -1), (232, -1), (4098, 1)]),
+         'medeu': dict(izpusti=[(226, -1), (232, -1), (4098, 1)], zamenja=True),
          # the circuits of group 569c: the map's raceway is the track
          'lombok': dict(kinds={'raceway'}), 'lusail': dict(kinds={'raceway'}),
          # Porto Moniz: three streets of the town that leave the road at a slant and run along it inside the game's 16 m verge (268 m, 665 m
@@ -89,9 +90,9 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # open the fence for them; the main road at 693 m right (its real width 9.5 m, 23. 11. 2026) draws at 30 m (24. 11. 2026, #1025)
          'portomoniz': dict(izpusti=[(268, -1), (665, -1), (3128, -1)]),
          # Pembrey and Termas de Río Hondo: circuits (the map's raceway is the track)
-         'pembrey': dict(kinds={'raceway'}), 'riohondo': dict(kinds={'raceway'}),
+         'pembrey': dict(kinds={'raceway'}, zamenja=True), 'riohondo': dict(kinds={'raceway'}),
          # Kågeröd and Kildare: circuits, fitted to their own line (raceway) as the Nürburgring
-         'kagerod': dict(kinds={'raceway'}, predmeti=False), 'kildare': dict(kinds={'raceway'}, predmeti=False),
+         'kagerod': dict(kinds={'raceway'}, predmeti=False, zamenja=True), 'kildare': dict(kinds={'raceway'}, predmeti=False),
          # the tracks from pull requests get the side roads only, no street lamps or bus stops (docs/realizem.md: those are for the 15
          # tracks of main; 16. 11. 2026, group 569b)
          # Izoard 3871 m right: a track at its real width (4.8 m with the road scale 1.38, 23. 11. 2026, #1025) whose left edge meets the
@@ -111,7 +112,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # left and Zandvoort 2325 m and 2339 m left: service ways that cross a run-off (the apron to the barrier 26-28 m out, T.gravL), as
          # Sakhir's (the one at 2325 m comes in with the real widths of 23. 11. 2026, #1025)
          'silkeborg': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1781, -1)]), 'sosnova': dict(kinds={'raceway'}, predmeti=False),
-         'tuzla': dict(kinds={'raceway'}, predmeti=False), 'zandvoort': dict(kinds={'raceway'}, predmeti=False, izpusti=[(2325, -1), (2339, -1)]),
+         'tuzla': dict(kinds={'raceway'}, predmeti=False), 'zandvoort': dict(kinds={'raceway'}, predmeti=False, izpusti=[(2325, -1), (2339, -1)], zamenja=True),
          # group 756a (17. 11. 2026): roads from pull requests, side roads only
          'cusco': dict(predmeti=False), 'eljem': dict(predmeti=False), 'ghoufi': dict(predmeti=False), 'isalo': dict(predmeti=False),
          'isuna': dict(predmeti=False),
@@ -133,6 +134,10 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          'rbring': dict(kinds={'raceway'}, izpusti=[(1254, -1)]), 'hiva': dict(predmeti=False),
          # Ma Pi Leng (a track of main since 22. 11. 2026, not among the 15): the side roads only
          'mapileng': dict(predmeti=False)}
+# zamenja (the decision e-obcestje of 7. 12. 2026, option 2): the roads and the bus stops of this package replace those of the track's
+# roadside (js/world-<id>-obcestje.js, Tianmen's obcestje.stop), which leaves them out where a row of def.stranske lies; nothing is
+# dropped as the roadside's there
+PROGE['tianmen'] = dict(zamenja=True)
 PRIVZETO = dict(start=(150, 330), trk=6.0, kinds=osm.ROADS - {'raceway'}, cilj=70.0)
 RUN, FAR, OWN = 150.0, 25.0, 30.0   # a way that goes on beyond the game's line is the track with this long a stretch on it (m); a junction
                                     # this far off the line is not on the track; no road for the look this near a mouth of the track's own
@@ -275,6 +280,7 @@ def vpisi(id_, data):
 def obcestje(ids):
     """--obcestje <id> ...: the rows already written, without a new download: a side road or a bus stop of the roadside is dropped."""
     for id_ in ids:
+        if PROGE.get(id_, {}).get('zamenja'): print('%s: its side roads replace the roadside\'s (zamenja): nothing dropped' % id_); continue
         src = open(os.path.join(JS, 'tracks', id_ + '.js'), encoding='utf-8').read(); ways, stops = roadside(id_); tr = rs_tree(ways)
         data = [(k, json.loads(m.group(1)) if m else []) for k in ('stranske', 'svetilke', 'postaje') for m in [re.search(r'^    %s: (.*),$' % k, src, re.M)]]
         rows = data[0][1]; keep = [r for r in rows if not on_roadside(tr, osm.dense([tuple(r[6][i:i + 2]) for i in range(0, len(r[6]), 2)], 1.0))]
@@ -375,7 +381,7 @@ def main():
     kk_, rw = road_scale(C, cfg, ways, trk, W_)
     print('%s: the scale of the side roads %.2f (the track %.1f m in the game%s)' % (C['id'], kk_, 2 * float(np.median(W_)), ', %.1f m in OSM' % rw if rw else ''))
     if '--b' in sys.argv: return widths_b(C, ways, xz, at0, trk, kk_, write)
-    RSW, RSS = roadside(C['id']); RST = rs_tree(RSW)
+    RSW, RSS = ([], []) if cfg.get('zamenja') else roadside(C['id']); RST = rs_tree(RSW)
     tn = {r for w in trk for r in ways[w][0]}
     Qt = np.asarray([p for w in trk for p in osm.dense([tuple(xz(r)) for r in ways[w][0] if r in at0])]); qtree = cKDTree(Qt)
     dq, _ = cKDTree(Qt).query(G)

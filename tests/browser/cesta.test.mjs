@@ -124,8 +124,8 @@ try {
   // def.postaje, no W.postaja: decision e-obcestje pending, docs/vprasanja.md), and the map has no road beside this one that a car could take
   const tS = await page.evaluate(() => { const W = Render.world, T = window.__game.race.track;
     return { osm: ((T.def.obcestje || {}).stop || []).length, own: (T.def.postaje || []).length, postaja: !!W.postaja, obc: W.stats.side || 0, side: (T.def.stranske || []).length, mouths: (W.cestaRob || []).filter(u => u[2] !== 0).length }; });
-  T.check('Tianmen: OpenStreetMap\'s bus stop drawn once, by the roadside of main (def.obcestje), none of this package; no side roads (the map has none)',
-    tS.osm === 1 && tS.own === 0 && !tS.postaja && tS.obc >= 1 && tS.side === 0 && tS.mouths === 0, JSON.stringify(tS));
+  T.check('Tianmen: OpenStreetMap\'s bus stop drawn once, at this package\'s row (def.postaje replaces the roadside\'s stop: decision e-obcestje, 7. 12. 2026); no side roads (the map has none)',
+    tS.osm === 1 && tS.own === 1 && !tS.postaja && tS.obc >= 1 && tS.side === 0 && tS.mouths === 0, JSON.stringify(tS));
 
   await startTrack(page, 'livorno');
   const liv = await look(page);
