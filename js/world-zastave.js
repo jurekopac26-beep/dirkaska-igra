@@ -140,7 +140,7 @@
   // the flags of the build under way: World's build opens the list for a world of its own file (begin) and makes its mesh at the end
   // (done: one mesh, made with World's own generator, its clock the world's wind); while it is closed (the test tracks' builder), add()
   // answers false and the builder draws its cloth stiff as before. A world that makes its own flags' mesh takes the list in (take: the
-  // Red Bull Ring's builder and the two that use its rbFlags)
+  // Styria circuit's builder and the two that use its rbFlags)
   let cur = null;
   const flags = {
     // a look: stripes across (top to bottom) with a canton in the top corner at the pole (u 0..cu, v 0..cv) of colour col (the US flag, Chile's)
