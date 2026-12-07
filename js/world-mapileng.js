@@ -659,7 +659,7 @@
     /* ---- the landmarks by the road (def.marks [x, z, kind]; all generic, no names or signs of their own): the memorial (a white obelisk on a
        stepped plinth of grey stone), the shrine (a small altar under a tiled roof, red pillars), the museum (a low hall with a tiled roof), the
        café (a small house with a flat roof and a terrace with a railing); each where the map has it, set back to clear the barrier ---- */
-    let nMarks = 0, nBoards = 0, nKarst = 0, nLedge = 0, nX = 0, nGranite = 0;
+    let nMarks = 0, nBoards = 0, nGates = 0, nKarst = 0, nLedge = 0, nX = 0, nGranite = 0;
     {
       const gm = new GB(), RM = rng(LK.seed + 40);
       for (const { x, z, i, sd, kind, r, pad } of marks) {   // (placed with their plots above, clear of all that stands before them)
@@ -708,6 +708,16 @@
         ends.forEach(([px, pz], k) => box(g, px, gy[k] - 0.25, pz, 0.08, y + 2.0 - gy[k], 0.08, hd, wd));   // (each post into the ground where it stands)
         box(g, x, y + 0.85, z, 1.4, 0.9, 0.07, hd, wd, wd); box(g, x - T.nx[i] * sd * 0.04, y + 0.9, z - T.nz[i] * sd * 0.04, 1.28, 0.8, 0.02, hd, fc, fc);   // (the frame, the panel on its face to the road)
         exclPush(x, z, 1.6); CR.avoid(x, z, 1.0); nBoards++;
+      }
+      for (const [gx, gz, ga] of def.gates || []) {   // the lift gate (def.gates [x, z, the side road's heading]; OSM barrier=lift_gate): across the concrete road
+        // to the memorial ~20 m off the track, its boom down, striped red and white; a post each side of the road's 3.5 m, the counterweight on one
+        const g = scen.get(gx, gz), hb = ga + Math.PI / 2, c = Math.cos(hb), s = Math.sin(hb), red = [0.78, 0.16, 0.13], wh = [0.93, 0.92, 0.9], gr = [0.6, 0.61, 0.6];
+        const ends = [-2.3, 2.3].map(u => [gx + c * u, gz + s * u]), gy = ends.map(([px, pz]) => caGround(px, pz)), y = Math.max(gy[0], gy[1]);
+        ends.forEach(([px, pz], k) => box(g, px, gy[k] - 0.3, pz, 0.2, y + 1.3 - gy[k], 0.2, hb, gr, gr));   // (the posts, each into the ground where it stands)
+        box(g, ends[0][0], y + 1.0, ends[0][1], 0.45, 0.3, 0.35, hb, gr, gr);   // (the pivot's housing)
+        for (let k = 0; k < 6; k++) { const u = -2.1 + (k + 0.5) * 4.2 / 6; box(g, gx + c * u, y + 1.05, gz + s * u, 4.2 / 6, 0.1, 0.1, hb, k % 2 ? wh : red, k % 2 ? wh : red); }
+        box(g, ends[0][0] - c * 0.55, y + 1.0, ends[0][1] - s * 0.55, 0.6, 0.2, 0.2, hb, gr, gr);   // (the counterweight behind the pivot)
+        exclPush(gx, gz, 2.8); CR.avoid(gx, gz, 2.5); nGates++;
       }
       addM(gm, lMat, true);
     }
@@ -1047,7 +1057,7 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: krAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: krAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    out.stats = { trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, karst: nKarst, far: !!FAR };   // (read by the tests)
+    out.stats = { trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, gates: nGates, karst: nKarst, far: !!FAR };   // (read by the tests)
     if (LK.rocks.ledges) out.stats.ledges = nLedge; if (LK.extras) out.stats.extras = nX; if ((def.bld || []).length) Object.assign(out.stats, { bldMoved: nBldMoved, bldOut: nBldOut });
     if (LK.terr) Object.assign(out.stats, { terr: nTerr, terrWalls: nTerrW });
     if (LK.rocks.boulders) out.stats.granite = nGranite; if ((def.lanes || []).length) out.stats.lanes = nLane; if ((def.stops || []).length) out.stats.stops = nStops;
