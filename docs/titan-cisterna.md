@@ -68,3 +68,12 @@ Ob vrsti (ko je pull request drugi v vrsti):
 1. `git fetch origin main`, spoj v `titan-cisterna` (brez force-pusha). Spori: `index.html`/`garaza.html` z `node tools/stamp.js --merge`; v `tests/run.js` (sklop `fleet`, `RELATED`), `tests/shards.test.js`, `docs/kazalo.md`, `tests/README.md` in `docs/vrsta.md` obdrži obe strani.
 2. Če je prišel Killar (#283), ga `tests/cisterna.test.js` vzame sam (z vejo #283 že preverjeno, 18 od 18); zažene ga `npm run test:related` (spremenjen `js/core.js`).
 3. `npm run test:related`, `node tools/stamp.js --check`; nato »Ready for review« in krog na GitHubu (`subscribe_pr_activity`). Po zelenem krogu pravilo »Svež main pred združitvijo« iz `CLAUDE.md`, nato združitev, vrstica #304 iz `docs/vrsta.md`, sporočila sejam iz zbirke `cakanje` (`pr` 304).
+
+## Popravek fizike O-7-22 (7. 12. 2026)
+Meritve pred popravkom (ravna ploskev, `tests/lib/handling.js`, obe fiziki), kaj je narobe:
+1. **Prikolica je prelahka.** `trailer.mass` 12.000 kg »polna«; prava triosna jeklena cisterna za gorivo te dolžine (12,4 m, ~30 m³) ima prazna ~7 t in polna ~30 t (v EU do 24 t na trojni osi in do ~12 t na sedlu). Vlak s 17,3 t pospeši 0–100 km/h v 9,6 s kot osebni avto in vlačilec prikolice skoraj ne čuti (pri zaviranju v ovinku ga komaj potisne: zgib v novi fiziki samo do 17°).
+2. **Zgib sam je miren**: menjava pasu pri 90 in 140 km/h se umiri v ~1 s (zgib do 5–7°, 3–5 prehodov), sunek volana pri 120 km/h v 1,5 s, brez nihanja in brez NaN. Tega ne spreminjamo.
+3. **Nova fizika, poln zasuk pri 25 km/h**: vlačilec se zavrti do omejila zgiba (83°) in vlak se vrti na mestu (polmer ~5 m, prikolica z 8,8 m do osi mu ne more slediti); klasična ima najmanjši polmer 11 m (`TLK.rMin`) in zgib ~70°. Nova fizika potrebuje enako omejitev polmera za vlačilec s prikolico.
+4. Mere, osi (razmik 1,3 m), sedlo (0,25 m pred zadnjo osjo vlačilca) in zavore prikolice (7,5 m/s²) so v okviru pravih; ostanejo (nanje je vezan videz).
+
+Preizkus z maso 30.000 kg (brez drugih sprememb): 0–100 km/h 17,6 s (klasična) in 15,5 s (nova), najvišja ~140 km/h, 100–0 ~44 m, bočno 1,20 / 1,17 g, zgib pri zaviranju v ovinku 36° / 25° (prej 35° / 17°), menjava pasu enako mirna. ZRCALNI VLAK (`js/cars/zrcalni.js`, 2 × 11 t) ostane, kot je (drugih vozil ne spreminjamo); neskladje je zapisano za odločitev.

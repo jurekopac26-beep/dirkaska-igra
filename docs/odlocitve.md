@@ -340,3 +340,6 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 ## O-2-16 (2. 12. 2026, Matej)
 - **Usklajevanje računov (velja takoj)**: PR ima oznako `v-delu:<račun>`, brez commita 2 h je zaklep prost; proste teme v `docs/zaloga.md`, lastniki v `docs/lastniki.md`; vrstice na tabli začnejo z ZAHTEVA / PREVZEMAM / PREDAJAM / KONČANO in številko PR.
 - Opis PR ima razdelek »Predaja« (narejeno, testi, ostane; do 5 vrstic). Vsaka koordinacija ima opravilo na 2 h, ki dopolni seje do meje. Proste teme dobi račun z največ rezerve do cilja; velike teme se razdelijo (ena seja = en PR); ob 5.00 teme dneva razdeli koordinacija jure.kopac26.
+
+## O-7-22 (7. 12. 2026, Matej)
+- **Cisterna in teža vozil** (izjema od »Fizika vožnje se ne spreminja«): »Popravi fiziko cisterne in prikolice zadaj. Vsa vozila med dirko se mi zdijo, kot da so prelahka, naredi v nastavitvah, da lahko izberem še 3 opcije, da je avto težji, da bo bolje za vozit. Splošnih nastavitev ne spreminjaj, edino če v nastavitvah izberem težji, da se potem nastavitve spremenijo.« Izvedba: veja `fizika/cisterna-teza`; cisterna po virih (`docs/titan-cisterna.md`, »Popravek fizike O-7-22«), nastavitev »Teža vozil« (privzeto »Običajna« = fizika bit za bitom kot prej; 3 težje stopnje za igralca in AI enako).
