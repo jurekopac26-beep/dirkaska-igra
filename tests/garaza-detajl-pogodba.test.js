@@ -63,6 +63,9 @@ for (const id of ids) {
         if (c != null && CONE.indexOf(c) < 0) slabi.push(o.name + ' cona=' + c);
         if (d && !kolo && CONE.indexOf(c) < 0) slabi.push(o.name + ' (' + d + ') without a zone'); });
       check(id + ': the parts that can be damaged carry userData.cona of the five', slabi.length === 0 && deli > 0, slabi.join('; ') || (deli ? '' : 'no part with userData.del'));
+      // a part name outside the contract (GarazaOsnova.DEL, glass, lamps, wheels) never goes missing with skoda.lost: a warning only, the group branches still carry such names
+      const tuji = new Set(); G.traverse(o => { const d = o.isMesh && o.userData.del; if (d && !/^kolo-[0-3]$|^steklo-(spredaj|zadaj|levo|desno)$|^luc-(spredaj|zadaj)-(levo|desno)$/.test(d) && !(OS.DEL && d in OS.DEL)) tuji.add(d); });
+      if (tuji.size) console.log(`WARN ${id}: del outside GarazaOsnova.DEL: ${[...tuji].join(', ')}`);
     }
   }
 }
