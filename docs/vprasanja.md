@@ -212,3 +212,15 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **#1061:** osnutek, dvakrat spojen s #608; čaka #608 na `main` in odločitev `velika-vozila-1061-vozila` (7 datotek vozil; spreminjata jih še #685 in #480).
 - **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
 - **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
+
+## harju-zanimivosti
+
+Dodelava Harju (veja `dodelava/harju`, račun jure.kopac26, 7. 12. 2026). Merila 1–12 so izpolnjena razen treh točk; vse tri čakajo odločitev.
+
+- **Vprašanje 1 · nove zanimivosti** (OSM, do 60 m od ceste, samo zemljepisna imena; metri po startu): Harjukatu 160, Harjun kuntoportaat 740, vrh Harju (144 m) 830, Vesilinnan näkötorni 875, Harjun ulkoilupuisto 790, Sepänpuisto 1260, Tanhuantie 1680, Puistopolku 1870, Mäki-Matinkatu 2220, Mäki-Matin perhepuisto 2300. Izpuščeni: lokali, šole, muzej, spomenik, postajališča, ulice z imeni oseb.
+  1. ok, vseh 10 z vrsticami komentatorja, **po** #1374 (preimenovanja šol) in #1496 (test pričakuje 16 imen, popravi se skupaj) (priporočeno)
+  2. samo zemljepisni (brez ulic): vrh Harju, Harjun kuntoportaat, Harjun ulkoilupuisto, Sepänpuisto, Mäki-Matin perhepuisto
+  3. ne, ostane 16 imen
+- **Vprašanje 2 · prelet** (`def.fly`, seznam PL v `js/render.js`): grafika, seja Fable 5.2 s slikami prej/potem. 1 · da, nova seja grafike (priporočeno); 2 · ne.
+- **Opomba**: številke ovinkov (`turnNos`) nimajo vira za mestno preizkušnjo, zato jih ni; `cloudTh` (grafika) ostane privzet 0,2 do seje grafike.
+
