@@ -21,9 +21,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Koror',
     roadWear: 1.1,
     // life in the woods (js/world-zivali.js): egrets (Palau's lagoon shores: the Pacific reef heron, white morph, and the cattle egret; the
-    // birds of Palau, Avibase) and the villages' free-ranging hens (the red junglefowl and the feral fowl kept round the houses), a rainwater
-    // tank by a house (the catchment tanks of Palau's households); no deer, no monkeys (Palau's macaques live on Angaur alone); dry: none in the lagoon
-    zivali: { a: ['egret', 'hen'], t: ['waterTank'], open: true, dry: true },
+    // birds of Palau, Avibase) and the villages' free-ranging hens (the red junglefowl and the feral fowl kept round the houses); no things
+    // (no public source for one by this road); no deer, no monkeys (Palau's macaques live on Angaur alone); dry: none in the lagoon
+    zivali: { a: ['egret', 'hen'], t: [], open: true, dry: true },
     id: 'koror', name: 'Koror, Palau', theme: 'koror', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     desc: 'Koror na Palauu: 3,3 km glavne ceste od južnega roba otoka Babeldaob čez most na Koror, ob laguni po nasipih in čez gozdnati grič do vzhodnega roba mesta.',
     en: { name: 'Koror, Palau', desc: 'Koror in Palau: 3.3 km of the main road from the southern edge of the island of Babeldaob over the bridge to Koror, along the lagoon on its causeways and over the wooded hill to the east end of the town.', escTo: 'To Koror' },
