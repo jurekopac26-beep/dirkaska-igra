@@ -278,12 +278,12 @@
     for (const [sx, sz, y0, labod] of o.ste) { if (labod) { O.valj([sx - 0.1, y0, sz], [sx - 0.04, o.y + 0.12, sz], 0.016, 0.016, 6); O.valj([sx - 0.04, o.y + 0.12, sz], [sx + 0.06, o.y + 0.04, sz], 0.014, 0.014, 6); }
       else O.kv(sx, (y0 + o.y) / 2, sz, 0.12, o.y - y0, 0.014); }
   }
-  // brisalec: ročica od osi p0 do konca p1 in metlica; cona spredaj (na steklu)
-  function brisalec(O, p0, p1) {
+  // brisalec: ročica od osi p0 do konca p1 in metlica; cona spredaj (na steklu). brez: metlico ima že osnovni model (js/cars), tu samo os in ročica do nje
+  function brisalec(O, p0, p1, brez) {
     if (O.st < 2) return; const V = O.V;
     O.nastavi({ mat: 'mat', cona: 'spredaj', del: null, col: [0.2, 0.2, 0.22] }); O.valj(p0, p1, 0.007, 0.006, 5);
     const d = V(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]).normalize();
-    O.trak([V(p1[0] - d.x * 0.25, p1[1] - d.y * 0.25 + 0.01, p1[2] - d.z * 0.25), V(p1[0] + d.x * 0.25, p1[1] + d.y * 0.25 + 0.01, p1[2] + d.z * 0.25)], 0.014, 0.012);
+    if (!brez) O.trak([V(p1[0] - d.x * 0.25, p1[1] - d.y * 0.25 + 0.01, p1[2] - d.z * 0.25), V(p1[0] + d.x * 0.25, p1[1] + d.y * 0.25 + 0.01, p1[2] + d.z * 0.25)], 0.014, 0.012);
     O.nastavi({ mat: 'kovina', col: [0.5, 0.5, 0.52] }); O.valj([p0[0], p0[1] - 0.01, p0[2]], [p0[0], p0[1] + 0.02, p0[2]], 0.016, 0.014, 8);
   }
   // reflektor žarometa: srebrna skleda za lečo (luč s steklom nariše okroglaLuc ali kv)
@@ -316,7 +316,7 @@
     }
     // tesnilo okrog vetrobrana, brisalca
     if (st >= 2) { O.nastavi({ mat: 'mat', cona: 'spredaj', del: null, col: GUMA }); O.trak(O.crta(z => O.vrh(xs - 0.01, z, 0.004), -hw, hw, 8), 0.02, 0.008);
-      for (const z0 of p.brisalci || [-0.42, 0.18]) brisalec(O, [xs - 0.03, ys + 0.02, z0], [xs - 0.06, ys + 0.05, z0 + 0.5]); }
+      for (const z0 of p.brisalci || [-0.42, 0.18]) { if (z0.length) brisalec(O, z0[0], z0[1], true); else brisalec(O, [xs - 0.03, ys + 0.02, z0], [xs - 0.06, ys + 0.05, z0 + 0.5]); } }
     // žarometi: reflektor, žarnica, leča (pri hudem trku spredaj počena)
     const poc = O.cona('spredaj') > 0.5;
     for (const [x, y, z, r] of p.luci || []) { const del = 'luc-spredaj-' + (z < 0 ? 'levo' : 'desno'); reflektor(O, x - 0.01, y, z, r, { del: del }); okroglaLuc(O, x, y, z, r, { cona: 'spredaj', del: del, poc: poc }); }
@@ -346,7 +346,7 @@
   window.GarazaDetajl['kozorog'] = function (THREE, ctx) {
     const O = orodje(THREE, ctx);
     zaprt(O, { kol: [[1.3, 0.33, -0.84, 0.33, 0.25], [1.3, 0.33, 0.84, 0.33, 0.25], [-1.35, 0.33, -0.84, 0.33, 0.25], [-1.35, 0.33, 0.84, 0.33, 0.25]], kolo: { celjust: [0.85, 0.12, 0.1], matic: 5, vzmet: [0.95, 0.8, 0.2], vzmetH: 1.05 },
-      ws: [0.78, 0.9, 0, 1.31], xb: -0.85, hw: 0.72, wid: 1.95, vrata: [0.75, -0.25], pokrov: [0.92, 1.95, 'spredaj', 'pokrov-motorja'], prtljaznik: [-1.55, -2.05, 'zadaj', 'pokrov-prtljaznika'],
+      ws: [0.78, 0.9, 0, 1.31], brisalci: [[[0.805, 0.915, -0.5], [0.77, 0.936, -0.1]]], xb: -0.85, hw: 0.72, wid: 1.95, vrata: [0.75, -0.25], pokrov: [0.92, 1.95, 'spredaj', 'pokrov-motorja'], prtljaznik: [-1.55, -2.05, 'zadaj', 'pokrov-prtljaznika'],
       voz: [-0.5, 0.42, -0.38], barva: [0.85, 0.12, 0.1], luci: [[2.13, 0.63, -0.66, 0.07], [2.13, 0.63, 0.66, 0.07]], izpuh: [[-2.12, 0.25, 0.7, 0.045]],
       odb: [2.0, -2.0, 0.42, 1.5, [0.05, 0.2, 1.0]], motor: { x: 1.5, y: 0.7, col: [0.75, 0.75, 0.78], n: 4, zs: 0.55 } });
     return O.konec();

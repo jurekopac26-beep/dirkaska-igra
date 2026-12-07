@@ -347,7 +347,7 @@
   window.GarazaDetajl['tornado'] = function (THREE, ctx) {
     const O = orodje(THREE, ctx);
     zaprt(O, { kol: [[1.4, 0.34, -0.85, 0.34, 0.28], [1.4, 0.34, 0.85, 0.34, 0.28], [-1.39, 0.34, -0.85, 0.34, 0.28], [-1.39, 0.34, 0.85, 0.34, 0.28]], kolo: { celjust: [0.75, 0.75, 0.78], matic: 5, vzmet: [0.95, 0.8, 0.2], vzmetH: 1.0 },
-      ws: [0.55, 0.935, -0.1, 1.268], xb: -1.1, hw: 0.66, wid: 2.0, vrata: [0.55, -0.56], pokrov: [0.7, 2.25, 'spredaj', 'pokrov-motorja'], prtljaznik: [-1.7, -2.4, 'zadaj', 'pokrov-prtljaznika'],
+      ws: [0.55, 0.935, -0.1, 1.268], brisalci: [-0.62, -0.1], xb: -1.1, hw: 0.66, wid: 2.0, vrata: [0.55, -0.56], pokrov: [0.7, 2.25, 'spredaj', 'pokrov-motorja'], prtljaznik: [-1.7, -2.4, 'zadaj', 'pokrov-prtljaznika'],
       voz: [-0.7, 0.45, -0.36], barva: [0.9, 0.55, 0.1], ogl: false, mreza: false,
       odb: [2.35, -2.4, 0.4, 1.5, [0.05, 0.2, 1.0]], motor: { x: 1.55, y: 0.72, col: [0.2, 0.35, 0.8], n: 8, zs: 0.55 } });
     return O.konec();
