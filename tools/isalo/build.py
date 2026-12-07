@@ -113,6 +113,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       summitEven: ["At the finish in {time}. That is your record to the thousandth!", "{time}, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best.", "Across the line on the plain. {time}, just {delta} short of the record."],
     },
+    // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
+    // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there
+    stranske: [[701,-1,0,4.8,0,0,[-611.0,549.4,-607.7,561.2,-611.9,576.8,-610.2,594.4,-605.2,611.6]]],
     points: [%(pts)s]
   });
 })();
