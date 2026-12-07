@@ -1084,8 +1084,12 @@ try {
     const { ctx, page, errors } = await open({ intro: 0, track: 'chapman', mode: 'race', lastTrack: 'chapman', difficulty: 1 }, { width: 360, height: 640 });
     await ready(page);
     await click(page, 'single'); await click(page, 'mode:race');
-    const seen = [await row(page)];
-    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); }
+    // (the row's cells, their left and width: a mode's change moves none of them, as the difficulty's; the user, 7. 12. 2026)
+    const cells = () => ev(page, 'return [...root.querySelectorAll(".trow > div")].map(e => { const r = e.getBoundingClientRect(); return e.className.split(" ")[0] + ":" + r.left.toFixed(1) + "/" + r.width.toFixed(1); }).join(" ");');
+    const seen = [await row(page)], at = [await cells()];
+    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); at.push(await cells()); }
+    T.check('the row\'s mode, a tap: no cell of the row moves (the last cell, the opponents or the police, as wide in every mode)',
+      at.every(x => x.replace(/ (opp|pol|gt|clk):/, ' last:') === at[0].replace(/ (opp|pol|gt|clk):/, ' last:')), JSON.stringify(at));
     T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Classic race again; Endless traffic skipped)',
       JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","race"]' &&
       seen.every(r => !r.sheet && !r.popup && r.at === 'chapman'), JSON.stringify(seen));
@@ -1631,15 +1635,16 @@ try {
     T.check(`flyover -> map: the map goes on from the flyover's moment (${a.vt.toFixed(1)} s, the run now at ${b.run.t.toFixed(1)} s), its point where the flyover's was, the route already drawn`,
       a.run.id === 'pikes' && b.run.id === 'pikes' && b.run.t >= a.vt - 0.05 && b.run.t < a.vt + 15 && b.best < 2.5 && b.fromStart > 20 && b.drawn && b.views === 1, JSON.stringify({ a, b }));
     // the map's point leaves its trail behind it coloured by the climb, as the flyover's point does (js/menu.js mapTrail): Pikes Peak's flyover
-    // is a loop on an open road, so the map's trail is the last 1.5 km of the route behind the point (TRAIL), not the route from the start:
-    // every piece of it before the point's own one, thinner towards its far end, that one up to the point, none ahead
+    // is a loop on an open road, so the map's trail is the last 0.9 of the run behind the point (TRAIL; the user, 7. 12. 2026: almost the whole
+    // run, it was 1.5 km), from the start while the point is nearer to it: every piece of it before the point's own one, thinner towards its
+    // far end, that one up to the point, none ahead; the route under it grey, not gold
     const tr = await ev(page, `const b = root.querySelector("#track-stage .dio.topmap"), ps = [...b.querySelectorAll(".rt-tr path")], w = ps.map(p => +p.getAttribute("stroke-width")), n = ps.length - 1, on = w.slice(0, n).filter(x => x > 0).length;
       const h = /^M([-\\d.]+) ([-\\d.]+)L([-\\d.]+) ([-\\d.]+)$/.exec(ps[n].getAttribute("d") || ""), P = window.ROUTES.pikes.top.route, dot = /translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(b.querySelector(".rt-dot").getAttribute("transform") || "");
       let k = -1, bd = 0.2; if (h) P.forEach((q, i) => { const e = Math.hypot(+h[1] - q[0], +h[2] - q[1]); if (e < bd) { bd = e; k = i; } });
       const lit = w.slice(0, n).map((x, i) => x > 0 ? i : -1).filter(i => i >= 0), first = lit.length ? lit[0] : -1, last = lit.length ? lit[lit.length - 1] : -1;
-      return { n, on, k, first, last, contig: last - first + 1 === on, full: on > 0 && w[n] > 0 && Math.abs(w[last] - w[n]) < 1e-6, taper: on > 0 && w[first] < w[n], ahead: lit.some(i => i >= k), head: !!h && !!dot && k >= 0 && last === k - 1 && +h[3] === +dot[1] && +h[4] === +dot[2], colours: new Set(lit.map(i => ps[i].getAttribute("stroke"))).size };`);
-    T.check(`the map's trail (Pikes Peak, a loop flyover on an open road): the last 1.5 km of the route behind the point coloured by the climb (${tr.on} of ${tr.n} pieces, ${tr.colours} colours), thinner towards its far end, the point's own piece up to it, nothing ahead`,
-      tr.on > 0 && tr.on <= 0.3 * tr.n && (tr.first === 0 || tr.on >= 0.2 * tr.n) && tr.contig && tr.full && (tr.first === 0 || tr.taper) && !tr.ahead && tr.head && tr.colours >= 2, JSON.stringify(tr));
+      return { n, on, k, first, last, contig: last - first + 1 === on, full: on > 0 && w[n] > 0 && Math.abs(w[last] - w[n]) < 1e-6, taper: on > 0 && w[first] < w[n], ahead: lit.some(i => i >= k), head: !!h && !!dot && k >= 0 && last === k - 1 && +h[3] === +dot[1] && +h[4] === +dot[2], colours: new Set(lit.map(i => ps[i].getAttribute("stroke"))).size, road: getComputedStyle(b.querySelector("path.rt")).stroke };`);
+    T.check(`the map's trail (Pikes Peak, a loop flyover on an open road): the last 0.9 of the run behind the point coloured by the climb (${tr.on} of ${tr.n} pieces, ${tr.colours} colours), from the start or thinner towards its far end, the point's own piece up to it, nothing ahead; the route grey (${tr.road})`,
+      tr.on > 0 && tr.on <= 0.91 * tr.n && (tr.first === 0 || tr.on >= 0.85 * tr.n) && tr.contig && tr.full && (tr.first === 0 || tr.taper) && !tr.ahead && tr.head && tr.colours >= 2 && tr.road === 'rgb(200, 204, 210)', JSON.stringify(tr));
     await page.waitForTimeout(2500);
     const c0 = await page.evaluate(() => Menu.debug().run);
     await click(page, 'cam:2');
@@ -1689,9 +1694,9 @@ try {
         const b = root.querySelector("#track-stage .dio.topmap"), m = b && /translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(b.querySelector(".rt-dot").getAttribute("transform") || "");
         let best = 1e9; if (m) for (let s = run.t - 0.4; s <= run.t + 0.05; s += 0.01) { const p = at(s); best = Math.min(best, Math.hypot(p[0] - +m[1], p[1] - +m[2])); }
         const w = b ? [...b.querySelectorAll(".rt-tr path")].map(p => +p.getAttribute("stroke-width")) : [], n = w.length - 1;
-        return { id, lap: +(run.t - go).toFixed(2), best: +best.toFixed(2), n, head: w[n] > 0, last: w[n - 1] > 0, mid: w[Math.floor(n / 2)], narrow: w.some(x => x > 0 && x < w[n]) };`, mo);
-      T.check(`a track with only its map (${mo}): the point at the flyovers' even pace, at the finish straight on into a new lap (${mp.lap} s into it); its trail round the start line, narrowing, not over the whole lap`,
-        mp.lap > 0.4 && mp.best < 2.5 && mp.head && mp.last && mp.mid === 0 && mp.narrow, JSON.stringify(mp));
+        return { id, lap: +(run.t - go).toFixed(2), best: +best.toFixed(2), n, head: w[n] > 0, last: w[n - 1] > 0, mid: w[Math.floor(n / 2)], gap: w.slice(0, n).some(x => x === 0), narrow: w.some(x => x > 0 && x < w[n]) };`, mo);
+      T.check(`a track with only its map (${mo}): the point at the flyovers' even pace, at the finish straight on into a new lap (${mp.lap} s into it); its trail round the start line over almost the whole lap, narrowing, not over all of it`,
+        mp.lap > 0.4 && mp.best < 2.5 && mp.head && mp.last && mp.mid > 0 && mp.gap && mp.narrow, JSON.stringify(mp));
     } else console.log('  skip: a track with only its map (every real circuit has its flyover)');
     T.check('no page errors in the switches', !real(errors).length, real(errors).join(' | '));
     await ctx.close();

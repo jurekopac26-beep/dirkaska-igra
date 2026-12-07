@@ -606,9 +606,10 @@
   // the trail behind the map's point (the user's wish 10. 11. 2026: the colours the flyover's point leaves behind it): the route behind the
   // point coloured by the climb (GRADE, as the height graph: climbs) over its gold line, which stays as it was ahead of the point. As the
   // track's flyover draws it: an old flyover (R.fly without loop) from the start up to the point; a loop, and a track with only its map, its
-  // last TRAIL m (at most 0.6 of the run; on a circuit round the start line), its further half narrowing to nothing. A piece between each
-  // two of the route's points (the point's own one up to the point), 7 px wide on the screen (over the gold 6, inside the dark edge's 11)
-  const TRAIL = 1500;   // (m: the flyovers' own, maketa-menija/orodja/drone_page.js flyInit trail)
+  // last TRAIL of the run (on a circuit round the start line: almost the whole lap behind the point, the user's wish 7. 12. 2026; it was the
+  // flyovers' own 1.5 km), its far TAPER of it narrowing to nothing. A piece between each two of the route's points (the point's own one up
+  // to the point), 7 px wide on the screen (over the route's grey 6, inside the dark edge's 11)
+  const TRAIL = 0.9, TAPER = 0.25;   // (parts of the run)
   function mapTrail(box, id, f, p) {
     const R = RT[id], P = R.top.route, m = P.length;
     let Z = box.__tr;
@@ -621,11 +622,11 @@
     }
     f = Math.min(1, Math.max(0, f));
     const k = parseFloat(Z.svg.style.getPropertyValue('--k')) || 1, L = R.len, ds = L / (m - 1), d = f * L, i = Math.min(m - 2, Math.floor(f * (m - 1)));
-    const whole = !!R.fly && !R.fly.loop, ring = !R.open && !whole, tl = whole ? Infinity : Math.min(TRAIL, 0.6 * L);
+    const whole = !!R.fly && !R.fly.loop, ring = !R.open && !whole, tl = whole ? Infinity : TRAIL * L, tt = TAPER * tl;
     const set = (j, w) => { const s = (7 * k * w).toFixed(2); if (Z.w[j] !== s) { Z.w[j] = s; Z.el[j].setAttribute('stroke-width', s); } };
     for (let j = 0; j < m - 1; j++) {
       const back = j < i ? d - (j + 0.5) * ds : j > i && ring ? d - (j + 0.5) * ds + L : -1;   // (from the point back to the piece's middle; the last lap's on a circuit)
-      set(j, back < 0 || back >= tl ? 0 : back <= tl / 2 ? 1 : Math.round((tl - back) / (tl / 2) * 20) / 20);
+      set(j, back < 0 || back >= tl ? 0 : back <= tl - tt ? 1 : Math.round((tl - back) / tt * 20) / 20);
     }
     const h = Z.el[m - 1];   // (the point's own piece, at the full width)
     if (Z.hi !== i) { Z.hi = i; h.setAttribute('stroke', Z.col[i]); }

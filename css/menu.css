@@ -635,6 +635,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .rt-tr path { fill: none; stroke-linecap: round; }
 .topmap .rt-o { stroke-width: calc(11px * var(--k, 1)); }
 .topmap path.rt { stroke-width: calc(6px * var(--k, 1)); }
+/* the camera 1's map: the route grey, not gold (on a rally stage too), the point's trail behind it in the climb's colours (the user, 7. 12. 2026) */
+#track-stage .topmap path.rt { stroke: #c8ccd2; }
 /* (fitMaps: the same width on the screen at any zoom) */
 .topmap .rt-c { stroke-width: calc(1.6px * var(--k, 1)); stroke-dasharray: calc(10px * var(--k, 1)) calc(9px * var(--k, 1)); }
 /* the cameras 1 and 2: the other view of the same run waits for its picture over the one shown (pend), then fades in; the one under it then goes */
@@ -1110,6 +1112,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
      from the cells' sides and the gap after the flag and before the opponents, and the opponents' grid and gap shrink with the drawing;
      the bigger flag, the user 11. 11. 2026, left a climb such as +1,439 m cut by 3 px at 640 × 360) */
   #s-track .trow { --tf: max(0px, 12px - 15 * var(--u)); } #s-track .trow :is(.opp, .opp > button) { gap: min(6px, calc(6 * var(--u))); } #s-track .trow .opp .grid { width: min(17px, calc(17 * var(--u))); height: min(16px, calc(16 * var(--u))); }
+  /* (the last cell as wide in every mode: the opponents' two digits, their grid and gap, the cell's sides; the user, 7. 12. 2026) */
+  #s-track .trow > div:last-child:not(.flag) { width: calc(16 * var(--u) - 2 * var(--tf) + 1.16 * max(22px, calc(42 * var(--u))) + min(6px, calc(6 * var(--u))) + min(17px, calc(17 * var(--u))) + 1px); }
   #s-track .foot { position: absolute; z-index: 5; left: auto; right: calc(var(--sr, 0px) + var(--cm)); top: auto; bottom: var(--rb); width: calc(224 * var(--u)); height: max(44px, calc(60 * var(--u))); padding: 0; }
   #s-track .foot .go { height: max(44px, calc(56 * var(--u))); font-size: max(18px, calc(25 * var(--u))); }
   #s-track .yard { position: absolute; z-index: 2; left: var(--ox); top: calc(var(--oy) + 250 * var(--u)); width: calc(252 * var(--u)); bottom: 0; flex: none; min-height: 0; margin: 0; background: none; }
@@ -1436,6 +1440,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .trow > div + div { border-left-color: rgba(255, 255, 255, .16); }
 .trow > :is(.best, .rate, .dif, .md) { flex: 1 1 0; padding: 0 2px; align-self: stretch; justify-content: center; }   /* (each cell its divider, all as high, the same width) */
 .trow > .opp { align-self: stretch; padding: 0 0 0 6px; }
+/* the last cell (the opponents, the police, the gold time, the clock) as wide in every mode, two digits' room by the grid: a mode's change moves
+   nothing in the row, as the difficulty's (the user, 7. 12. 2026) */
+.trow > div:last-child:not(.flag) { flex: 0 0 auto; width: 76px; justify-content: center; }
+@media (max-height: 700px) { .trow > div:last-child:not(.flag) { width: 65px; } }
 .trow > .opp, .trow > .opp > button { gap: 4px; }
 .trow > div > button:is([data-act^="tw:"], [data-act$="-next"]) { width: 100%; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 3px 1px; border-radius: 9px; }
 .trow > .opp > button[data-act^="tw:"] { flex-direction: row; width: auto; }
