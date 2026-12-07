@@ -35,11 +35,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
     elev: AG_H.map((h, i) => [i / AG_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
+      ["Izhod iz boksov", 160.7, 64.5, ["Out of the pit lane, mind the cars on the racing line!", "The pit exit, the cars rejoining on the inside!", "Past the end of the pit lane, Turn 1 is next!"]],
       ["Prvi levi", 306.5, 28.4, ["Into Turn 1, the first of the lefts!", "Down into Turn 1!", "Turn 1, keep it low on the line!"]],
       ["Drugi levi", 339.5, -81.9, ["Through Turn 2 onto the back straight!", "Out of Turn 2, foot down!", "Turn 2, the exit matters here!"]],
-      ["Zadnja ravnina", 215.6, -222.2, ["Flat out down the back straight!", "The back straight, look for the draft!", "Side by side down the back straight!"]],
+      ["Zadnja ravnina", 253.8, -189.9, ["Flat out down the back straight!", "The back straight, look for the draft!", "Side by side down the back straight!"]],
+      ["Predor pod progo", 185.1, -248.1, ["Over the little tunnel under the back straight!", "The service road runs right under us here!", "Across the tunnel, and the far turns are coming!"]],
       ["Tretji levi", -3.3, -349.5, ["Into Turn 3!", "Brake and turn in for Turn 3!", "Turn 3, the far end of the oval!"]],
       ["Četrti levi", -88.5, -302, ["Turn 4, the last of the lefts!", "Through Turn 4 towards the line!", "Out of Turn 4 onto the front straight!"]],
+      ["Vhod v bokse", -107.1, -201.3, ["The pit entry on the left, anyone coming in?", "Past the pit lane entry!", "The pit lane opens up on the inside!"]],
       ["Lomljena ravnina", -64.8, -74.5, ["Through the dogleg of the front straight!", "The kink in front of the grandstand!", "Flat through the dogleg!"]],
     ],
     turns: [[306.5,28.4],[339.5,-81.9],[-3.3,-349.5],[-88.5,-302]],   // the apexes of Turns 1-4 (their number boards): the two half circles at the ends of the oval

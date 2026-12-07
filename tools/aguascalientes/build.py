@@ -45,13 +45,17 @@ def sd(x, z):   # metres after the start line and to the right of the travel dir
     return float(CUM[i]), float(((x - P[i, 0]) * -tz + (z - P[i, 1]) * tx) / tl)
 
 # ---- names on the HUD ([label, s, the commentator's lines]): plain descriptions only, no names of people, firms, races or the circuit
-# (CLAUDE.md, Pravna varnost); four lefts in two half circles, the back straight, the dogleg of the front straight ----
+# (CLAUDE.md, Pravna varnost); four lefts in two half circles, the back straight, the dogleg of the front straight; by the lap: the pit lane's
+# exit and entry (PIT: -230 .. 170 m) and the service road's tunnel under the back straight (OSM w184905700, pads.json: at s 670) ----
 NAMES = [
+    ('Izhod iz boksov', 175, ['Out of the pit lane, mind the cars on the racing line!', 'The pit exit, the cars rejoining on the inside!', 'Past the end of the pit lane, Turn 1 is next!']),
     ('Prvi levi', 330, ['Into Turn 1, the first of the lefts!', 'Down into Turn 1!', 'Turn 1, keep it low on the line!']),
     ('Drugi levi', 450, ['Through Turn 2 onto the back straight!', 'Out of Turn 2, foot down!', 'Turn 2, the exit matters here!']),
-    ('Zadnja ravnina', 640, ['Flat out down the back straight!', 'The back straight, look for the draft!', 'Side by side down the back straight!']),
+    ('Zadnja ravnina', 590, ['Flat out down the back straight!', 'The back straight, look for the draft!', 'Side by side down the back straight!']),
+    ('Predor pod progo', 680, ['Over the little tunnel under the back straight!', 'The service road runs right under us here!', 'Across the tunnel, and the far turns are coming!']),
     ('Tretji levi', 900, ['Into Turn 3!', 'Brake and turn in for Turn 3!', 'Turn 3, the far end of the oval!']),
     ('Četrti levi', 1000, ['Turn 4, the last of the lefts!', 'Through Turn 4 towards the line!', 'Out of Turn 4 onto the front straight!']),
+    ('Vhod v bokse', 1105, ['The pit entry on the left, anyone coming in?', 'Past the pit lane entry!', 'The pit lane opens up on the inside!']),
     ('Lomljena ravnina', 1240, ['Through the dogleg of the front straight!', 'The kink in front of the grandstand!', 'Flat through the dogleg!']),
 ]
 # the apexes of Turns 1-4 (their number boards): the two half circles at the ends of the oval
@@ -81,6 +85,7 @@ WALLS = [[-60, 700, 1, 0.4, 10], [650, 1390, 1, 0.4, 10], [-60, 700, -1, 4, 10],
 STANDS = []   # (both of the oval's stands are models of their own: tools/aguascalientes/blender/modeli.py, js/world-aguascalientes.js)
 SECTORS = [450, 900]
 REAL_KM = 1.41
+# (no def.alt: Core's altAt is for the hill climbs and stages; on a lap it would turn the splits table's distances into one height)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
