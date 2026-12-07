@@ -8,7 +8,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 
 ## Proge brez obcestja (36)
 
-»v PR«: skupina A #1531, B #1528, C #1532, D #1529, zbirna #1078. OSM: P prehodi, Z znaki, R robniki (smernikov OSM ne označuje nikjer).
+»v PR«: skupina A #1531, B #1537 (nadomešča zaprti #1528; deli #1535, #1536, #1540), C #1532, D #1529, zbirna #1078. OSM: P prehodi, Z znaki, R robniki (smernikov OSM ne označuje nikjer).
 
 | Proga | v PR | Podatki v OSM | Kaj | Predlog |
 |---|---|---|---|---|
