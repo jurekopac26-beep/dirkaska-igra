@@ -20,12 +20,15 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - svetel apnenec v usekih in v starem kamnolomu;
   - raba tal iz ESA WorldCover: gozd 81 %, grmičevje 8 %, pozidano 6 %, trava 5 %.
 - **Ob cesti**:
-  - stara bob steza: betonsko korito ob cesti (spodnji konec ~6 m od asfalta pri ~1,6 km, dvojni ovinek z nagibom ~8 m od ceste pri ~2,1 km, start zgoraj); kosi korita bližje kot 9 m od ceste niso narisani;
+  - stara bob steza: betonsko korito ob cesti (spodnji konec ~6 m od asfalta pri ~1,6 km, dvojni ovinek z nagibom in betonskim robom nad koritom ~8 m od ceste pri ~2,1 km, start zgoraj); kosi korita bližje kot 9 m od ceste niso narisani;
   - brv čez cesto na dveh stebrih (~5,6 m nad cesto);
-  - razgledišče Vidikovac: ploščad z zidcem iz apnenčastih blokov na strani, kjer teren pada proti mestu;
+  - razgledišče Vidikovac: ploščad z zidcem iz apnenčastih blokov, jekleno ograjo in dvema klopema na strani, kjer teren pada proti mestu;
   - stari kamnolom (stena in razsuti bloki) in ruševine utrdbe Draguljac (zidovi z vrzelmi) po obrisih iz OpenStreetMap;
   - vrv žičnice nad gozdom;
   - hiše iz obrisov 1234 stavb iz OpenStreetMap, s strehami iz rdeče in rjave opeke, generične in brez napisov.
+- **Prelet** pred vožnjo na čas: Lasnice, Stara bob steza, Vidikovac, Draguljac.
+- **Števec lasnic** pri vožnji na čas (»OVINEK n/6«): šest lasnic po črti iz OpenStreetMap, oštevilčenih navzgor (pri ~1,0, 1,2, 1,3, 1,4, 1,8 in 2,1 km).
+- **Zvok**: veter ob cesti se ravna po pravi nadmorski višini (start 813 m) in po zavetju gozda.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) s sarajevsko kotlino in meglico pod goro.
 - **Cesta**: bela prekinjena sredinska črta, jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Živali**: srne in lisice v gozdu.
