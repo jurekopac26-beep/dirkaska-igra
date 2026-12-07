@@ -150,7 +150,14 @@
       if (v !== 3) { K.van(-14, -13, .2, WH); K.car(-8, -11, .2, CAR[0]); K.car(-3, -10, .2, CAR[3]); K.car(-20, 2, .3, SBLUE); K.car(3, 9, .5, WH); K.car(18, 4, 0, CAR[1]); K.lamp(-6, -4); K.lamp(-6, 6); }
       K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2); K.tr(-1, -18, 1); K.tr(22, 2, 1.1); K.tr(24, -5, 1); K.tr(14, 16, .9);
     } },
-    train: { w: 84, d: 10, az: 40, f(K, v) {
+    train: { w: 84, d: 24, az: 40, f(K, v) {
+      const ST = [.94, .88, .74];   // (the station: its hall with a gable roof, the clock tower, the canopy over the platform, the square)
+      K.ar(0, -3.4, 84, 2.6, LPAVE, .3); K.bx(-6, 0, -8, 24, 4.2, 5, ST); K.bx(-6, 1.2, -5.45, 20, 1.8, .1, GLS); K.gb(-6, 4.2, -8, 25.4, 6.2, 2.6, ROOF, 0, ST);
+      K.bx(10, 0, -8, 4, 9, 4, ST); K.hp(10, 9, -8, 5, 5, 2.6, ROOF); K.cy(10, 6.4, -5.96, 1.1, .1, WH, 10); K.bx(10, 6.2, -5.9, .2, 1.6, .1, WH);
+      for (const x of [-20, -8, 4, 16]) K.bx(x, 0, -3.2, .3, 3.6, .3, STEEL); K.bx(-2, 3.6, -3.6, 40, .3, 3.4, WH, [.3, .5, .56]);
+      K.ar(-4, 7.5, 60, 7, PAVE); K.ar(-12, 8, 30, 5, ASPH, .06); K.stripes(-12, 8, 28, 5, 9, WH, true);
+      if (v !== 3) { K.car(-20, 8, PI / 2, CAR[0], 3.8); K.car(-13.5, 8, PI / 2, CAR[2], 3.8); K.car(-4, 8, PI / 2, CAR[4], 3.8); K.van(14, 8, 0, YEL, 7); K.lamp(26, 6, 5); }
+      K.tr(34, 8, 1.1); K.tr(38, -8, 1.2); K.tr(-36, 8, 1); K.tr(-30, -8, 1.2); K.tr(24, -9, 1);
       K.ar(0, 0, 84, 8, [.55, .55, .56]); for (let i = 0; i < 2; i++) K.bx(0, 0, -.8 + i * 1.6, 84, .25, .2, DSTEEL); for (let i = 0; i < 28; i++) K.ar(-41 + i * 3, 0, .5, 3.4, WOOD, .06);
       const LOC = [.12, .6, .62];
       K.bx(28, .5, 0, 18, 3.6, 3.2, LOC, LOC); K.bx(36.4, .5, 0, 1.4, 2.6, 3.2, YEL); K.bx(28, 2.2, 0, 14, .5, 3.25, GLS); K.cy(24, 4.1, 0, .6, .3, DSTEEL); K.cy(30, 4.1, 0, .6, .3, DSTEEL);
@@ -183,11 +190,12 @@
       for (const [x, z, s] of [[-17, -12, 1], [-17, 0, .9], [-16, 12, 1], [17, 12, 1], [17, -4, .9], [6, 14, .8]]) K.tr(x, z, s);
       for (const [x, z] of [[-13, 9], [13, 9], [16, 4]]) K.pn(x, z, .7);
     } },
-    national: { w: 36, d: 22, az: 0, pitch: 40, f(K, v) {
-      K.ar(0, 0, 34, 20, [.62, .64, .66]); K.bx(-6, 0, -7, 16, 1.4, 4, SBLUE, [.4, .62, .92]); K.bx(10, 0, -6, 9, 2.4, 4, WH, STEEL);
-      for (let i = 0; i < 3; i++) { const x = -10 + i * 10; K.bx(x, 0, 3, 8, .6, 8, [.5, .74, .9], WH); K.cy(x, .6, 3, 2.8, .2, LAWN, 12); K.car(x, 3, .5, CAR[[2, 4, 0][i]]); }
-      K.bx(0, 0, 10.5, 34, .6, .6, SBLUE); K.bx(0, 0, -10.5, 34, .6, .6, SBLUE);
-      if (v !== 3) { K.van(12, 1, 0, WH); K.lamp(-16, 9, 5); K.lamp(16, 9, 5); }
+    national: { w: 38, d: 34, az: 0, pitch: 40, f(K, v) {   // (the arena: a striped vault; the three stages of the cars in front)
+      K.ar(0, 0, 36, 32, [.62, .64, .66]); K.bx(0, 0, -7, 26, 2.2, 14, WH, STEEL); K.bx(0, .5, -7, 26.2, 1.1, 14.2, LGLS);
+      K.vault(0, 2.2, -7, 26, 7, WH, 12, LGLS, (i) => i % 2 ? PURP : WH); K.bx(0, 0, .3, 8, 3.4, .8, PURP, WH);
+      for (let i = 0; i < 3; i++) { const x = -10 + i * 10; K.bx(x, 0, 8, 8, .6, 7, [.5, .74, .9], WH); K.cy(x, .6, 8, 2.8, .2, LAWN, 12); K.car(x, 8, .5, CAR[[2, 4, 0][i]]); }
+      K.bx(0, 0, 15.5, 36, .6, .6, SBLUE);
+      if (v !== 3) { K.van(14, 3, 0, WH); K.lamp(-17, 14, 5); K.lamp(17, 14, 5); K.flag(-15, 2, 6, PURP); K.flag(15, 2, 6, PURP); }
     } },
     raceweek: { w: 46, d: 38, az: 36, f(K, v) {
       K.ar(0, 0, 44, 36, LPAVE); K.ar(-2, 6, 20, 8, ASPH); K.ar(-16, 14, 12, 8, LAWN); K.ar(14, 14, 14, 8, DLAWN);
@@ -206,7 +214,7 @@
       if (v !== 3) { for (let i = 0; i < 5; i++) K.car(-8 + i * 3.2, 6 + (i % 2) * 2.4, .1, [PINK, TEAL, WH, PINK, CAR[1]][i], 3.6); K.bx(-17, 0, -6, 8, .15, 1.2, WH, null, .3); K.lamp(-20, -10, 5); }
       K.fence(23, 19, 23, -19); K.fence(-23, 19, 23, 19); K.pn(22, -14, .8); K.pn(22, -9, .7); K.tr(-20, 4, .8); K.tr(4, 17, .8);
     } },
-    atlascup: { w: 46, d: 42, az: 42, f(K, v) {
+    atlascup: { w: 46, d: 42, az: 42, s: .37, f(K, v) {
       K.ar(0, 0, 44, 40, LPAVE); K.ar(-14, 12, 14, 12, PAVE);
       K.cy(4, 0, -4, 11, 4.4, OFF, 20, WH); K.cy(4, 1.2, -4, 11.1, 2.8, GLS, 20, WH);
       K.lathe(4, 4.4, -4, [[12.4, 0], [12.4, .6], [11, 3], [8, 5.4], [4, 6.8], [0, 7.2]], 24, WH, (i) => i % 3 === 0 ? GOLD : WH);
@@ -218,7 +226,7 @@
       if (v !== 3) { K.car(-20, 10, .2, CAR[0]); K.car(-14, 18, -.2, CAR[1]); K.car(10, 20, .3, CAR[0]); for (const [x, z] of [[14, 3], [17, 5]]) { K.cy(x, 0, z, .08, 2, WH, 4); K.cy(x, 2, z, 1, .15, SBLUE, 8); } }
       for (let i = 0; i < 6; i++) K.pn(-2 + i * 4, 18, .55); for (const [x, z] of [[-21, 2], [-20, -6], [20, 4], [-8, -18]]) K.tr(x, z, .7);
     } },
-    elite: { w: 30, d: 28, az: 40, f(K, v) {
+    elite: { w: 30, d: 28, az: 40, s: .4, f(K, v) {
       K.ar(-2, 7, 26, 10, ASPH); K.ar(9, 9, 9, 8, DASPH); K.ar(-11, -4, 7, 14, LAWN);
       K.bx(2, 0, -2, 18, 5, 11, OFF, PAVE); K.bx(2, 1, -2, 18.2, 2.6, 11.2, LGLS); K.ar(-2, -4, 6, 4, LAWN, 5.06);
       K.bx(2, 5, -4, 7, 30, 6, [.26, .44, .64]); for (let i = 0; i < 10; i++) K.bx(2, 6.5 + i * 2.8, -4, 7.2, .35, 6.2, WH); K.bx(2, 34.6, -4, 7.2, 4, 6.2, WH, PAVE);

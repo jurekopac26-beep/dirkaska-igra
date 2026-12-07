@@ -257,18 +257,22 @@
       kupola: [[6, 2, 7, 3, 4, PK, 0], [11, 1, 2, 6, 2, WH, 0], [9, 6, 10, .15, 4, GR, 0]],
       arena: [[-1, 4, 11, 3.2, 6, [.86, .84, .95], 0]],
       mesto: [[-5, -1, 4, 5, 4, WH, NV2], [0, -2, 4, 3.5, 4, [.9, .82, .7], RD], [5, -1, 4, 6, 4, WH, NV2], [9, 2, 4, 3, 4, [.86, .86, .8], RD], [-9, 2, 4, 3, 4, WH, RD]],
-      letalisce: [[-6, 5, 3, 7, 3, WH, 0], [-12, 4, 7, 2.6, 5, GR, BL]],
+      letalisce: [],
       sola: [[2, 3, 10, 2.6, 5, WH, BL], [-8, 6, 9, .1, 7, [.4, .42, .44], 0]],
       garaza: [[0, 3, 8, 2.4, 5, [.9, .86, .78], NV2], [-6, 4, 4, 2, 4, WH, RD]],
       policija: [[-1, 4, 10, 3.2, 6, [.86, .9, .96], 0], [-1, 4, 10.4, .6, 6.4, BL, 0], [6, 8, 5, .1, 5, GR, 0]],
       klub: [[0, 3, 9, 2.6, 6, WH, 0], [-7, 3, 5, 2, 5, GR, 0]],
       salon: [[0, 4, 16, 2.4, 8, WH, 0], [0, 4, 16.4, .4, 8.4, [.2, .55, .5], 0], [0, 11, 16, .1, 6, GR, 0]],
-      skladisce: [[-2, 3, 20, 3.6, 7, [.82, .84, .86], GR], [11, 4, 5, 2.4, 5, WH, BL], [-2, 9, 22, .1, 5, GR, 0]],
+      skladisce: [[0, 9.5, 24, .1, 7.5, [.47, .48, .52], 0], [-3, 3.5, 13, 3.2, 6, [.86, .87, .89], 0], [-3, 3.5, 13.3, .6, 6.3, [.92, .56, .2], 0, 2.9], [-3, 3.5, 11, .3, 4, GR, 0, 3.5],
+        [-8, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-5.5, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-3, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-.5, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [2, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3],
+        [7, 4, 4.4, 2.4, 4, WH, BL], [-8, 8.6, 1.15, 1.5, 3.4, WH, 0, .45], [-8, 10.9, 1.15, 1.3, 1, [.92, .56, .2], 0, .2], [-5.5, 8.6, 1.15, 1.5, 3.4, WH, 0, .45], [-5.5, 10.9, 1.15, 1.3, 1, BL, 0, .2],
+        [-.5, 8.6, 1.15, 1.5, 3.4, [.86, .88, .9], 0, .45], [-.5, 10.9, 1.15, 1.3, 1, RD, 0, .2], [5.5, 11.6, 3.6, 1.5, 1.15, WH, 0, .45], [8, 11.6, 1, 1.3, 1.15, [.2, .62, .56], 0, .2],
+        [10, 8, 2.6, 1.1, 1.1, [.86, .42, .26], 0], [10, 9.3, 2.6, 1.1, 1.1, BL, 0], [10, 8.6, 2.6, 1.1, 1.1, [.3, .62, .5], 0, 1.1], [-11.9, 9.5, .12, .8, 7.5, GR, 0], [0, 5.8, 24, .8, .12, GR, 0]],
     };
     for (const pl of PLACES) {
       const w = toWorld(pl.u, pl.v); pl.x = w[0]; pl.z = w[2]; pl.y = w[1];
-      for (const [dx, dz, bw, bh, bd, c, rf] of (window.AtlasElementi && AtlasElementi.IDS.includes(pl.id) ? [] : B[pl.k]) || []) {   // (the 12 places: their dioramas, below)
-        const x = pl.x + dx, z = pl.z + dz, y = H(x, z);
+      for (const [dx, dz, bw, bh, bd, c, rf, lf] of (window.AtlasElementi && AtlasElementi.IDS.includes(pl.id) ? [] : B[pl.k]) || []) {   // (the 12 places: their dioramas, below)
+        const x = pl.x + dx, z = pl.z + dz, y = H(pl.x, pl.z + 5) + (lf || 0);
         boxes.push([x, y, z, bw, bh, bd, c]); if (rf) tops.push([x, y + bh, z, bw, bd, rf]);
       }
       pl.top = { x: pl.x, y: pl.y, z: pl.z };
@@ -276,10 +280,21 @@
     /* the 12 places as their pictures (js/kariera-atlas-elementi.js: one mesh) */
     let dio = null;
     if (window.AtlasElementi) { dio = AtlasElementi.build(T3, PLACES, H, opt); add(dio.mesh); for (const id in dio.top) at(id).top = dio.top[id]; }
-    const onDio = (u, v) => { if (!dio) return false; const w = toWorld(u, v); for (const id in dio.info) { const i = dio.info[id]; if (Math.abs(w[0] - i.x) < i.w / 2 + 2.5 && Math.abs(w[2] - i.z) < i.d / 2 + 2.5) return true; } return false; };
+    const tk = at('truck'), onDio = (u, v) => { if (!dio) return false; const w = toWorld(u, v); if (Math.abs(w[0] - tk.x) < 15 && Math.abs(w[2] - tk.z - 7) < 9) return true; for (const id in dio.info) { const i = dio.info[id]; if (Math.abs(w[0] - i.x) < i.w / 2 + 2.5 && Math.abs(w[2] - i.z) < i.d / 2 + 2.5) return true; } return false; };
     { const p = W3(1230, 765); domes.push([p.x, p.y, p.z, 2.6, .25, [.3, .6, .9]]); }   // (the fountain of the street race's square)
-    { const a = W3(1495, 812), b = W3(1770, 722), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(-(b.z - a.z), b.x - a.x);   // (the runway)
-      boxes.push([cx, Math.max(a.y, b.y) - .1, cz, L, .3, 3.4, [.36, .37, .4], ang]); boxes.push([cx, Math.max(a.y, b.y) + .05, cz, L * .8, .3, .25, [.92, .92, .9], ang]); }
+    { const a = W3(1495, 812), b = W3(1770, 722), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(-(b.z - a.z), b.x - a.x);   // (the airfield: the runway, the apron, the hangar, the tower, a plane, the helipad)
+      const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, y0 = Math.max(a.y, b.y), N = proj(cx - uz * 5, cz + ux * 5)[1] < proj(cx, cz)[1] ? 1 : -1, nx = -uz * N, nz = ux * N, RW = [.36, .37, .4], LN = [.93, .93, .9];
+      const R = (t, n, w, h, d, c, lift, land) => { const x = cx + ux * t + nx * n, z = cz + uz * t + nz * n; boxes.push([x, (land ? H(x, z) : y0) + (lift || 0), z, w, h, d, c, ang]); return [x, (land ? H(x, z) : y0) + (lift || 0) + h, z]; };
+      R(0, 0, L, .3, 4.4, RW, -.1);
+      for (let i = -4; i <= 4; i++) R(i * L * .085, 0, L * .045, .34, .22, LN, -.1);
+      for (const e of [-1, 1]) { for (let i = 0; i < 6; i++) R(e * L * .455, (i - 2.5) * .62, 2.2, .34, .3, LN, -.1); R(0, e * 2, L * .97, .34, .1, LN, -.1); }
+      const t0 = L * .12;
+      R(t0, 3.6, 2.2, .3, 3.4, RW, -.1); R(t0 - 1, 7.6, 13, .26, 5.4, [.5, .51, .55], -.08);
+      const hg = R(t0 - 3.6, 8.2, 5.6, 2.3, 3.8, [.86, .87, .89], 0); tops.push([hg[0], hg[1], hg[2], 5.6, 3.8, [.36, .52, .82], ang]); R(t0 - 3.6, 6.26, 4, 1.8, .12, [.45, .52, .62], 0);
+      R(t0 + 3.4, 9, 1.3, 4.6, 1.3, WH, 0); R(t0 + 3.4, 9, 2, 1, 2, GL, 4.6); R(t0 + 3.4, 9, 2.3, .2, 2.3, WH, 5.6); R(t0 + 3.4, 9, .12, 1.2, .12, GR, 5.8);
+      R(t0 + .4, 5.4, 3.4, .5, .6, WH, .7); R(t0 + .7, 5.4, .9, .1, 4.4, [.86, .3, .26], 1.2); R(t0 - 1.1, 5.4, .5, .7, .12, [.86, .3, .26], 1.3); R(t0 - 1.1, 5.4, .5, .1, 1.5, WH, 1.4);
+      R(L * .36, 4.5, 1.6, .3, 5, RW, -.1); const hp = R(L * .36, 8.6, 3.4, .3, 3.4, [.55, .56, .6], -.1); R(L * .36, 8.6, 1.3, .36, .26, LN, -.1); R(L * .36 - .55, 8.6, .26, .36, 1.5, LN, -.1); R(L * .36 + .55, 8.6, .26, .36, 1.5, LN, -.1);
+    }
     for (const b of bridges) {   // (the bridges' parapets; the railway's: a truss)
       const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, len = Math.hypot(dx, dz) + 1.5, ang = Math.atan2(-dz, dx), nx = -dz / (len - 1.5), nz = dx / (len - 1.5), cx = (b.a.x + b.b.x) / 2, cz = (b.a.z + b.b.z) / 2;
       for (const s of [-1, 1]) boxes.push([cx + nx * b.w * s, b.y, cz + nz * b.w * s, len, b.rail ? 1.5 : .4, .14, b.rail ? [.3, .37, .47] : [.84, .84, .8], ang]);
@@ -287,10 +302,10 @@
       else boxes.push([cx, b.y - 1.3, cz, .7, 1.1, b.w * 2, [.7, .7, .68], ang]);
     }
     { const a = flat(578, 428), b = flat(578, 478); boxes.push([a[0], .2, (a[1] + b[1]) / 2, 1, 1.5, b[1] - a[1], [.8, .8, .77]]); boxes.push([a[0] + .9, .2, (a[1] + b[1]) / 2, .8, .7, (b[1] - a[1]) * .5, [.72, .72, .7]]); }   // (the lake's dam)
-    { const p = W3(652, 744); boxes.push([p.x, p.y - .5, p.z, 3.6, 3, 1.2, [.7, .7, .68]]); }   // (the tunnel's portal)
+    { const p = W3(652, 744); boxes.push([p.x, p.y - .5, p.z, 3.8, 3, 1.2, [.74, .74, .72]]); boxes.push([p.x, p.y - .5, p.z + .08, 2.4, 2.1, 1.2, [.3, .32, .37]]); domes.push([p.x, p.y - .6, p.z - 3.3, 3.5, 2.7, [.36, .5, .27]]); }   // (the tunnel's portal in its mound)
     for (let t = 0, n = 0; n < 32 && t < 1500; t++) {   // (the farmhouses)
       const u = lerp(0, 1900, rnd()), v = lerp(380, 1060, rnd()), L = landH(u, v);
-      if (L.s > -20 || L.m > .3 || L.lk > 0 || segD(u, v, RIVER) < 30 || onDio(u, v) || PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;
+      if (L.s > -20 || L.m > .3 || L.e < 1.35 || segD(u, v, RIVER) < 30 || onDio(u, v) || PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;
       const w = toWorld(u, v); boxes.push([w[0], w[1], w[2], 2.6, 1.6, 2, WH, rnd() * 3]); tops.push([w[0], w[1] + 1.6, w[2], 2.6, 2, rnd() < .7 ? RD : [.5, .36, .28], boxes[boxes.length - 1][7]]); n++;
     }
     const bx = new T3.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0);
