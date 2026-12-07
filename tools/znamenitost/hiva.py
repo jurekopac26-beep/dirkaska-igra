@@ -23,8 +23,13 @@ OUT = os.path.join(HERE, '..', '..', 'assets', 'landmarks')
 D = json.load(open(sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else sys.argv[1]))
 CX, CZ = D['FC']
 X0, Z0, ST, NX, NZ, H = D['x0'], D['z0'], D['st'], D['nx'], D['nz'], D['h']
-# the two minarets (OSM nodes, the track's frame, as MINARETS in js/world-hiva.js): x, z, height, base radius, kind
-MINARETS = [(153.6, -109.7, 29.0, 7.0, 'short'), (332.6, 84.3, 45.0, 4.8, 'tall')]
+# the two minarets (OSM nodes, the track's frame, as MINARETS in js/world-hiva.js): x, z, height of the shaft, base radius, kind. Their size
+# after the published measurements (UNESCO's Itchan Kala listing and the encyclopaedias): the short one 29 m high, 14.2 m across at its foot;
+# the tall one 56.6 m to the tip, 9.5 m across at its foot (its shaft to the gallery 48.8 m: the lantern, the dome and the tip add 7.8 m)
+MINARETS = [(153.6, -109.7, 29.0, 7.1, 'short'), (332.6, 84.3, 48.8, 4.75, 'tall')]
+# the walls: about 10 m high (the same sources; OSM gives no height for any of them, tools/hiva/obzidje.py writes its placeholder 9 m), the
+# towers 1.8 m above them
+WALL_H = 10.0
 
 # the materials: the game's colours (js/world-hiva.js, the fallback walls and minarets)
 MATS = [('mud', (0.80, 0.66, 0.48)), ('mud_top', (0.86, 0.73, 0.55)), ('mud_dark', (0.70, 0.56, 0.40)), ('dark', (0.18, 0.14, 0.11)),
@@ -168,7 +173,7 @@ def walls(G, detail):
     """the closed outlines: their skins battered inwards (the feet below the ground) and their tops; the open lines: battered prisms"""
     nm = 0
     for hgt, fl in D['cwall']:
-        hgt = hgt or 9.0
+        hgt = WALL_H if not hgt or hgt == 9.0 else hgt
         P = poly_pts(fl)
         closed = len(P) > 3 and math.hypot(fl[0] - fl[-2], fl[1] - fl[-1]) < 0.5
         if closed:
@@ -299,7 +304,7 @@ def minarets(G, detail):
 def build(detail):
     G = Mesh()
     nm = walls(G, detail)
-    for x, z in D['towers']: tower(G, x, z, 3.8, 9.0 + 1.8, 18 if detail else 8, 7 if detail else 0)
+    for x, z in D['towers']: tower(G, x, z, 3.8, WALL_H + 1.8, 18 if detail else 8, 7 if detail else 0)
     gs = gates(G, detail)
     minarets(G, detail)
     return G, nm, len(gs)
