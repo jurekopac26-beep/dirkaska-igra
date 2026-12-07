@@ -21,8 +21,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xd8dcd4, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
     names: [
+      // the points of interest (OpenStreetMap, within 60 m of the road; d = the race's distance from the start line)
+      {"n": "Evkaliptov gozd", "d": 196.0, "say": ["Into the eucalyptus wood, the town dropping away behind!", "Past the eucalyptus trees, the scent of them in the thin air!"]},
       {"n": "Sacsayhuamán", "d": 270.0, "say": ["The zigzag Inca walls of Sacsayhuamán, right beside the road!", "Look at those walls, huge stones fitted without mortar!"]},
+      {"n": "Vsek v pobočju", "d": 406.0, "say": ["Through the cutting, rock right beside the road!", "The road cut into the hillside, no room for a mistake!"]},
+      {"n": "Arheološki park", "d": 466.0, "say": ["Into the archaeological park, the old fortress all around!", "Inside the park of Sacsayhuamán now, ancient stones on every side!"]},
       {"n": "Serpentina 1 · 3.572 m", "d": 540.0, "say": ["Into the first hairpin, the town far below!", "Hairpin one, tight and steep!"]},
+      {"n": "Parkirišče ob cesti", "d": 611.0, "say": ["Past the parking by the road, careful near the gate!", "Along the roadside parking, then the next hairpin!"]},
       {"n": "Serpentina 2 · 3.577 m", "d": 674.0, "say": ["Hairpin two, and the finish is in sight!"]},
     ],
     comm: {
