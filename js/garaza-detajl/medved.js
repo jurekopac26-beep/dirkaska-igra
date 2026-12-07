@@ -292,6 +292,12 @@
     O.kv(p1.x, p1.y + 0.012, p1.z + dl * 0.05, 0.012, 0.012, dl * 0.95);
     O.nastavi({ col: GUMAT }); O.kv(p1.x + 0.002, p1.y + 0.004, p1.z + dl * 0.05, 0.006, 0.006, dl * 0.95);
   }
+  // ročica brisalca do metlice osnovnega modela (js/cars, del wiperFront: a = spodnji konec metlice, b = zgornji): tu samo os in ročica, metlice ne podvajamo
+  function rocica(O, a, b) {
+    const V = O.V, p0 = [a[0] + 0.025, a[1] - 0.012, a[2]];
+    O.nastavi({ mat: 'mat', cona: 'spredaj', del: 'brisalec', col: [0.24, 0.24, 0.26] }); O.valj([p0[0], p0[1] - 0.005, p0[2]], [p0[0], p0[1] + 0.02, p0[2]], 0.014, 0.012, 8);
+    O.trak([V(p0[0], p0[1] + 0.02, p0[2]), V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.012, (a[2] + b[2]) / 2)], 0.014, 0.008);
+  }
   // blatnik za kolesom: plošča, kovinski nosilec, pri udarcu v bok zvit
   function blatnik(O, x, z, w, h, col) {
     const sd = z < 0 ? -1 : 1, S = sd < 0 ? 'levo' : 'desno', zv = O.cona(S) > 0.5 ? 0.3 : 0;
@@ -386,7 +392,8 @@
     }
     O.nastavi({ mat: 'mat', cona: 'spredaj', del: null, col: GUMAT });
     O.trak(O.crta(z => s(0, z), -O.rez(o.xb).wt * 0.95, O.rez(o.xb).wt * 0.95, 6), 0.022); O.trak(O.crta(z => s(1, z), -O.rez(o.xt).wt * 0.9, O.rez(o.xt).wt * 0.9, 6), 0.02);
-    if (o.brisalca !== false) { const w = O.rez(o.xb).wt; if (o.brisalca === 1) brisalec(O, s, w * 0.1, w * 0.9); else { brisalec(O, s, w * 0.75, w * 0.68); brisalec(O, s, -w * 0.05, w * 0.68); } }
+    if (o.metlice) { for (const m of o.metlice) rocica(O, m[0], m[1]); }
+    else if (o.brisalca !== false) { const w = O.rez(o.xb).wt; if (o.brisalca === 1) brisalec(O, s, w * 0.1, w * 0.9); else { brisalec(O, s, w * 0.75, w * 0.68); brisalec(O, s, -w * 0.05, w * 0.68); } }
   }
   // notranjost: sedeža s pasovi, volan, armatura z merilniki, stikala, ročica, ročna zavora, kletka (prečni lok in diagonala)
   function notri(O, o) {
@@ -409,7 +416,7 @@
     const ORA = [0.85, 0.55, 0.15], SIV = [0.24, 0.24, 0.26], AL = [0.62, 0.63, 0.66];
     const kol = [[1.5, 0.38, -0.845, 0.38, 0.279], [1.5, 0.38, 0.845, 0.38, 0.279], [-1.35, 0.38, -0.845, 0.38, 0.279], [-1.35, 0.38, 0.845, 0.38, 0.279]];
     kolesa(O, kol, { celjust: [0.75, 0.75, 0.78], matic: 6, vzmet: ORA }); diski(O, kol, { disk: 0.6 }); vzmetenje(O, kol, { vzmet: ORA, hod: 1.3 });
-    zunaj(O, { xb: 0.8, xt: -1.9, vrata: [0.78, -1.1], prag: 0.47 });
+    zunaj(O, { metlice: [[[1.09, 1.215, -0.72], [1.075, 1.24, -0.12]], [[1.09, 1.215, -0.02], [1.075, 1.24, 0.58]]], xb: 0.8, xt: -1.9, vrata: [0.78, -1.1], prag: 0.47 });
     sivPokrova(O, 1.1, 2.15, O.rez(1.1).wt * 0.9, O.rez(2.15).wt * 0.88, 'spredaj', 'pokrov-motorja');
     // zunanji tečaji vrat (po dva na vrata) in tečaja pokrova motorja
     for (const sd of [-1, 1]) { const S = sd < 0 ? 'levo' : 'desno'; O.nastavi({ mat: 'kovina', cona: S, del: 'vrata-' + S, col: AL });
