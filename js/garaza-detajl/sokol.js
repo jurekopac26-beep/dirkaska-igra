@@ -415,7 +415,8 @@
       O.nastavi({ mat: 'mat', cona: 'spredaj', del: 'odbijac-spredaj', col: TEMNO0 }); strani(sd => O.kv(2.12, 0.26, sd * 0.52, 0.05, 0.04, 0.12)); }
     zaOdbijacem(O, 2.0, -2.0, 0.34, 1.4, [0.04, 0.26, 1.0]);
     // brisalca, ogledali
-    for (const z of [-0.46, 0.04]) brisalec(O, 0.66, O.vrh(0.66, z).y + 0.006, z, 0.44, 1, 0.12);
+    // metlici nariše že osnovni model (wiperFront): tu ju ne podvajamo
+    // for (const z of [-0.46, 0.04]) brisalec(O, 0.66, O.vrh(0.66, z).y + 0.006, z, 0.44, 1, 0.12);
     strani(sd => ogledalce(O, 0.475, 0.93, sd * 0.955, 0.11, 0.07));
 
     // ---- zadaj: štiri okrogle luči pod temno ploščo, rdeča obroča, vzratni luči, dve cevi desno ----
