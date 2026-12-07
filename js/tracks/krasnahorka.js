@@ -22,11 +22,26 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xd8dfe4, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    // the named places within 60 m of the road (OpenStreetMap, 12. 2026: the picnic place, the guard rail, the viewpoint, the old mine's adit, the
+    // bridge, the junction to the castle, the car park, the castle's information board, the chapel below the castle's gate), metres after the start
     names: [
-      {"n":"Serpentina 1","d":304,"say":["Into the hairpin!"]},
-      {"n":"Serpentina 2","d":1306},
-      {"n":"Serpentina 3","d":1786,"say":["Round the hairpin, and away!"]},
+      {"n":"Gozdno odpočivališče","d":15,"say":["Away into the beech woods, past the picnic clearing!","The forest closes in from the very first metre!"]},
+      {"n":"Serpentina 1","d":304,"say":["Into the hairpin!","First hairpin, and the road starts to fall away!"]},
+      {"n":"Ograja nad pobočjem","d":585,"say":["Guard rail on the outside here, the slope drops straight down!"]},
+      {"n":"Gozdna jasa","d":615,"say":["A glimpse of open meadow through the trees!"]},
+      {"n":"Razgledišče","d":730,"say":["Past the viewpoint, and there's the castle across the valley!","The lookout on the right, the castle on its hill ahead!"]},
+      {"n":"Stari rudniški rov","d":825,"say":["An old mine entrance beside the road. These hills were mined for centuries!","Past the old mine adit in the hillside!"]},
+      {"n":"Serpentina 2","d":1306,"say":["Hairpin two, tight and steep!","Down into hairpin number two!"]},
+      {"n":"Serpentina 3","d":1786,"say":["Round the hairpin, and away!","Hairpin three, the valley floor is getting closer!"]},
+      {"n":"Most čez potok","d":2004,"say":["Over the little bridge across the brook!","Across the stream at the bottom of the valley!"]},
+      {"n":"Dvopasovnica","d":2435,"say":["The road opens out to two lanes, room to pass!"]},
+      {"n":"Odcep h gradu","d":2540,"say":["Off the main road and up towards the castle!","Turning off for the castle hill, the climb begins!"]},
+      {"n":"Parkirišče pod gradom","d":2724,"say":["Past the car park below the castle!"]},
+      {"n":"Grajski hrib","d":3000,"say":["The white walls are right above you now!","Up the castle hill, the towers getting bigger!"]},
+      {"n":"Makadam pod obzidjem","d":3160,"say":["Onto the gravel under the castle walls!","Loose gravel for the last stretch, careful!"]},
+      {"n":"Kapela pod vrati","d":3370,"say":["Past the little chapel below the gate, and that's the line!"]},
     ],
+    fly: [[0, 'START'], [304, 'Serpentina 1'], [730, 'Razgledišče'], [825, 'Stari rudniški rov'], [2004, 'Most čez potok'], [2540, 'Odcep h gradu'], [3000, 'Grajski hrib'], [-1, 'CILJ']],
     comm: {
       introPass: ["Welcome to {track}! {cars} cars on a twisting road down the valley and up to the castle, and you start {grid}.", "Here we are at {track}. One run to the finish, and you line up {grid}."],
       goPass: ["And away they go!", "They're off! Every bend counts on the way to the castle!", "The race is on!"],
