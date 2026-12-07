@@ -85,7 +85,7 @@
   for (const k of ['crNB', 'tCrStyle', 'tCrMass', 'tCrE', 'tCrMu', 'tCrYaw', 'tCrBox', 'tCrScrub', 'tCrFx']) delete S[k];   // (the knocks' rows before the versions: gone, not kept in the settings)
   if (S.slide !== 1) S.slide = 0;   // (the new physics' style, Nastavitve → Slog nove fizike: 1 Drseč, the player's car only: Car.nvSl)
   if (S.phys !== 'nova') S.phys = 'cs';   // two driving physics (Nastavitve → Fizika vožnje): 'cs' the classic kinematic drift, 'nova' the new one (Car.stepNova); the old 'rally' and 'arcade' were removed, their saves get cs
-  S.teza = S.teza === 1 || S.teza === 2 || S.teza === 3 ? S.teza : 0;   // (Nastavitve → Teža vozil: 0 Običajna, the cars as they are; 1 Težja, 2 Veliko težja, 3 Najtežja: Core TEZA, every car of a race, O-7-22)
+  S.teza = S.teza === 1 || S.teza === 2 || S.teza === 3 ? S.teza : 0;   // (Nastavitve → Teža vozil: 0 Običajna, the cars as they are; 1 +15 %, 2 +30 %, 3 +50 % of the mass: Core TEZA, every car of a race, O-7-22)
   const physOf = () => S.phys === 'nova' ? 'nova' : 'cs';
   if (!['dry', 'rain', 'random', 'change', 'storm'].includes(S.weather)) S.weather = 'dry';
   for (const k of ['cmp', 'pitCmp']) if (!['auto', 'S', 'M', 'H'].includes(S[k])) S[k] = 'auto';   // (the slicks: for the start, for a pit stop)

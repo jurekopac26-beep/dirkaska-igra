@@ -66,7 +66,7 @@ for (const phys of ['cs', 'nova']) {
 for (const phys of ['cs', 'nova']) for (const d of [BA, C.TRACKS.find(t => t.id === 'vrsic')].filter(Boolean)) {
   const r = run(d, d.open ? { flying: 15, numAI: 5, playerGrid: 99, playerModel: model('kaze') || C.MODELS[0], laps: 99, assist: 2, phys, seed: 3, difficulty: 1, damage: 2, teza: 3 } : { numAI: 9, playerGrid: 10, playerModel: model('kaze') || C.MODELS[0], laps: 99, assist: 2, phys, seed: 3, difficulty: 1, damage: 2, teza: 3 }, 60);
   const slow = Math.min(...r.gone);
-  check(`${phys} ${d.id}: Najtežja (teza 3), a field of cars, 60 s: every number finite, the slowest at least 0.8 km on, at most 1 rescue of the player`, !r.nan && slow > 800 && r.rescues <= 1, `slowest ${slow.toFixed(0)} m, ${r.rescues} rescues`);
+  check(`${phys} ${d.id}: +50 % (teza 3), a field of cars, 60 s: every number finite, the slowest at least 0.8 km on, at most 1 rescue of the player`, !r.nan && slow > 800 && r.rescues <= 1, `slowest ${slow.toFixed(0)} m, ${r.rescues} rescues`);
 }
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: ${n} checks`);
 process.exit(bad ? 1 : 0);
