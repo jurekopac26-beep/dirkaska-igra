@@ -2567,7 +2567,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "58050b4af8409f3fa056a435"
+  "digest": "dab685b6147bcc59f7724fcb"
  },
  "ujarras/cs/formula": {
   "finished": 13,
@@ -2962,12 +2962,12 @@
  "hiva/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 207.39,
+  "winner": 208.52,
   "spins": 0,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "71c7b769c98309567d94f230"
+  "digest": "38944fdfc24053c1ef9ef4be"
  },
  "hiva/cs/formula": {
   "finished": 13,
