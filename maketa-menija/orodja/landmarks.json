@@ -1161,16 +1161,21 @@
  ],
  "balea": [
   {
-   "n": "Hairpins",
-   "d": 1127
+   "n": "Bâlea Cascadă",
+   "d": 54,
+   "sub": "1,245 m"
   },
   {
    "n": "Bâlea Valley",
-   "d": 2093
+   "d": 4300
+  },
+  {
+   "n": "Hairpins",
+   "d": 9074
   },
   {
    "n": "Bâlea Lake",
-   "d": 4960,
+   "d": 12907,
    "sub": "2,034 m"
   }
  ],

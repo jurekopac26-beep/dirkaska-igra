@@ -53,7 +53,7 @@ CFG = {
     'tianmen': dict(kind='real', start='Tianmen Mountain', finish='Tianmen Cave', country='China', region='Hunan', l1='hunan'),
     'bangsaen': dict(kind='real', start='Bang Saen', country='Thailand', region='Chonburi', l1='gulfthailand'),
     # (their origins known, the start line of the track's own data: geo_match.py only checks them, match.json keeps the known ones)
-    'balea': dict(kind='real', start='Bâlea Valley', finish='Bâlea Lake', country='Romania', region='Făgăraș Mountains', l1='carpathians'),
+    'balea': dict(kind='real', start='Bâlea Cascadă', finish='Bâlea Lake', country='Romania', region='Făgăraș Mountains', l1='carpathians'),
     'bathurst': dict(kind='real', start='Bathurst', country='Australia', region='New South Wales', l1='nsw'),
     'livorno': dict(kind='real', start='Livorno', country='Italy', region='Tuscany', l1='tuscany'),
 }
