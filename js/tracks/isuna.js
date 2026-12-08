@@ -38,7 +38,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Hiše ob cesti", "d": 3330, "say": ["Houses right on the roadside to the left, mind the edge!", "The last houses on the left, almost touching the road!", "Through the houses at the roadside, the finish just ahead!"]},
     ],
     // the course flyover before the lights (js/game.js pkFly, as on Katu-Jaryk): captions at the places along the valley
-    fly: [[0, 'START'], [1560, 'Verižni most'], [1700, 'Svetišče nad mostom'], [2850, 'Terase'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [450, 'Pod gozdom'], [1560, 'Verižni most'], [1700, 'Svetišče nad mostom'], [2100, 'Ovinek ob reki'], [2850, 'Terase'], [-1, 'CILJ']],
     // the animals and things by the road (js/world-zivali.js): brown cattle and horses grazing the valley floor, firewood stacks and hay racks
     zivali: { a: ['cowB', 'horse'], t: ['logPile', 'hayrack'] },
     comm: {
