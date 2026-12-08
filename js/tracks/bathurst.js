@@ -26,6 +26,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'bathurst', name: 'Bathurst, Avstralija', theme: 'bathurst', laps: 2, halfWidth: 5.5, leftHand: true,   // (leftHand: Australia keeps left, the endless drive's traffic, js/core.js Traffic)
     desc: 'Proga po javnih cestah na hribu nad mestom Bathurst v Avstraliji, v pravem merilu: 6,2 km in 172 m višinske razlike. Ostri levi na koncu ciljne ravnine, strm vzpon (do 16 %) na greben, zavoji med betonskimi zidovi na vrhu hriba, strm spust skozi esse, dolga ravnina navzdol z grbino in šikana pred zadnjim zavojem. Evkaliptusovi gozdovi in navijači s šotori na hribu. Podatki: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.',
     en: { name: 'Bathurst, Australia', desc: 'A circuit on the public roads round the hill above the town of Bathurst in Australia, at full scale: 6.2 km and 172 m of height difference. A tight left at the end of the main straight, a steep climb (up to 16 %) to the ridge, corners between concrete walls along the top of the hill, a steep drop through the esses, a long straight downhill over a hump and a chicane before the last corner. Eucalyptus woods and fans camping on the hill. Data: © OpenStreetMap (ODbL), Copernicus DEM, ESA WorldCover.' },   // (the English page: Jezik · Language)
+    // the commentator's own lines for a race round the hill (Comm; a circuit's 'intro' and 'go', js/game.js ownLine): the town on the plain, the
+    // climb, the walls on top, the gum woods; no names of the circuit's corners, its races or people
+    comm: {
+      intro: ["Good day and welcome to {track}! {laps} laps up and over the hill above the town, {cars} cars, and you start {grid}.", "Welcome to {track}! A climb to the ridge, the walls on top and the long run down, {laps} laps of it, and you line up {grid}.", "Here we are on the hill above {track}, the town spread out on the plain below. {cars} cars, {laps} laps, and you start {grid}."],
+      go: ["Lights out, and the pack races down to Turn One!", "And they're away, next stop the climb up the hill!", "Green light! {cars} cars charging for the first corner!"],
+    },
     start: [0, 0], runoff: 0.8, inner: 3.5, side: 4, gradeForce: true, elevSmooth: 12, realKm: 6.213, runoffTarmac: true,
     elev: BAT_H.map((h, i) => [i / BAT_H.length, h / 10]),
     // the walls close to the road (metres after the start line): along the climb, between the walls on top of the hill and down the esses,
