@@ -65,6 +65,9 @@ CFG = {
     'koli': dict(kind='real', start='Koli', finish='Ylä-Koli', country='Finland', region='North Karelia', l1='finland'),
     'isuna': dict(kind='real', start='Chuzom', finish='Isuna', country='Bhutan', region='Paro', l1='himalaya'),
     'hakone': dict(kind='real', start='Hakone', country='Japan', region='Kanagawa', l1='japan'),
+    'koror': dict(kind='real', start='Babeldaob', finish='Koror', country='Palau', region='Koror', l1='palau'),
+    'kotor': dict(kind='real', start='Kotor', finish='Kotor Serpentines', country='Montenegro', region='Bay of Kotor', l1='balkans'),
+    'llogara': dict(kind='real', start='Llogara', finish='Llogara Pass', country='Albania', region='Vlorë', l1='balkans'),
 }
 # the regional boxes (centre lat, lon; size km) shared by the tracks near each other
 L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 7.4, 700), 'japan': (34.9, 136.6, 800), 'colorado': (38.9, -105.1, 800), 'finland': (61.8, 24.9, 800),
@@ -74,7 +77,8 @@ L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 
       'quebec': (45.9, -73.0, 600), 'victoria': (-37.3, 147.4, 600),
       'andes': (-32.9, -70.4, 700), 'santacatarina': (-28.3, -49.8, 700), 'altai': (50.9, 87.9, 800), 'hunan': (29.0, 110.6, 800), 'gulfthailand': (13.3, 100.8, 700),
       'carpathians': (45.6, 24.6, 700), 'tuscany': (43.5, 10.9, 600),
-      'caucasus': (42.5, 44.5, 700), 'aures': (35.1, 6.2, 600), 'virunga': (-1.3, 29.8, 700), 'himalaya': (27.4, 89.6, 700)}
+      'caucasus': (42.5, 44.5, 700), 'aures': (35.1, 6.2, 600), 'virunga': (-1.3, 29.8, 700), 'himalaya': (27.4, 89.6, 700),
+      'balkans': (41.5, 19.4, 600), 'palau': (7.4, 134.5, 300)}
 
 def bearing(la1, lo1, la2, lo2):
     p1, p2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)

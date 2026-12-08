@@ -1155,5 +1155,258 @@
     }
    ]
   }
+ ],
+ [
+  "furka",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 2,090 m",
+     "d": 730
+    },
+    {
+     "n": "Hairpin 3 · 2,201 m",
+     "d": 2163
+    },
+    {
+     "n": "Rhône Glacier",
+     "d": 3050
+    }
+   ],
+   "alt": [
+    2045,
+    2416
+   ]
+  }
+ ],
+ [
+  "gudauri",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 2,012 m",
+     "d": 971
+    },
+    {
+     "n": "Hairpin 3 · 2,097 m",
+     "d": 2377
+    },
+    {
+     "n": "Aragvi Valley View",
+     "d": 3250
+    }
+   ],
+   "alt": [
+    1953,
+    2213
+   ]
+  }
+ ],
+ [
+  "hakone",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Tōnosawa",
+     "d": 1157
+    },
+    {
+     "n": "Miyanoshita",
+     "d": 5910
+    },
+    {
+     "n": "Summit · 874 m",
+     "d": 13372
+    },
+    {
+     "n": "Moto-Hakone",
+     "d": 15238
+    },
+    {
+     "n": "Hatajuku",
+     "d": 20479
+    }
+   ]
+  }
+ ],
+ [
+  "isuna",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "The Valley",
+     "d": 800
+    },
+    {
+     "n": "Chain Bridge",
+     "d": 1560
+    },
+    {
+     "n": "Towards Paro",
+     "d": 2500
+    }
+   ],
+   "alt": [
+    2144,
+    2181
+   ]
+  }
+ ],
+ [
+  "izoard",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 5 · 2,049 m",
+     "d": 944
+    },
+    {
+     "n": "Ravin du Col d'Izoard",
+     "d": 2300
+    },
+    {
+     "n": "Hairpin 15 · 2,287 m",
+     "d": 3996
+    }
+   ],
+   "alt": [
+    1978,
+    2361
+   ]
+  }
+ ],
+ [
+  "kanaba",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "The Dip",
+     "d": 880
+    },
+    {
+     "n": "Kanaba Gap · 2,343 m",
+     "d": 2350
+    },
+    {
+     "n": "Hairpin 1",
+     "d": 4350
+    }
+   ],
+   "alt": [
+    2302,
+    2172
+   ]
+  }
+ ],
+ [
+  "koli",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1",
+     "d": 1726
+    }
+   ],
+   "alt": [
+    158,
+    306
+   ]
+  }
+ ],
+ [
+  "koror",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Channel Bridge",
+     "d": 300
+    },
+    {
+     "n": "Lagoon Causeways",
+     "d": 1000
+    },
+    {
+     "n": "Wooded Hill",
+     "d": 2300
+    }
+   ],
+   "alt": [
+    5,
+    56
+   ]
+  }
+ ],
+ [
+  "kotor",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 618 m",
+     "d": 203
+    },
+    {
+     "n": "Hairpin 6 · 697 m",
+     "d": 1811
+    },
+    {
+     "n": "Hairpin 11 · 798 m",
+     "d": 3844
+    }
+   ],
+   "alt": [
+    609,
+    862
+   ]
+  }
+ ],
+ [
+  "llogara",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 916 m",
+     "d": 230
+    },
+    {
+     "n": "Llogara Pass · 1,027 m",
+     "d": 1720
+    },
+    {
+     "n": "Hairpin 7 · 963 m",
+     "d": 3289
+    }
+   ],
+   "alt": [
+    894,
+    905
+   ]
+  }
+ ],
+ [
+  "ghoufi",
+  {
+   "kbps": 700,
+   "speed": 60,
+   "back": 75,
+   "up": 48,
+   "ahead": 38,
+   "fogNear": 165,
+   "fogFar": 630,
+   "places": [],
+   "alt": [
+    724,
+    741
+   ]
+  }
  ]
 ]
