@@ -36,7 +36,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Proga | Vrzeli | Ocena | Odprti PR | Račun |
 |---|---|---|---|---|
 | Tapini, Papua Nova Gvineja (`tapini`) | Svet 20 vrstic. Nobene zanimivosti, komentator le delno, brez številk ovinkov. Manjkata deževni gozd in strmina nad sotesko. | 5 | #1144 | biketraveler |
-| Quezaltepeque, Salvador (`quezaltepeque`) | Ognjenik na obzorju, komentator in zanimivosti z vrsticami, suha in deževna doba po Sentinel-2 (brez snega), `alt` ni smiseln (krožna). Manjkajo krošnje v suhi dobi in golden `world.json`. | 2 | veja `dodelava/quezaltepeque` | jure.kopac26 |
+| Quezaltepeque, Salvador (`quezaltepeque`) | Ognjenik na obzorju, komentator in zanimivosti z vrsticami, suha in deževna doba po Sentinel-2 (brez snega), `alt` ni smiseln (krožna). Dež po letnem času (normale 1991–2020). Manjkajo krošnje v suhi dobi in drevesa (vprašanje `realizem-g-quezaltepeque`, #1582) in golden `world.json`. | 2 | #1206, #1634 | jure.kopac26 |
 | Silkeborg, Danska (`silkeborg`) | Svet 134 vrstic, brez obcestja in komentatorja, 11 zanimivosti brez vrstic. Manjkata jezera in bukov gozd okoli steze. | 5 | #1087, #1155 | biketraveler |
 | Bathurst, Avstralija (`bathurst`) | Svet 125 vrstic za gorsko stezo. Ni terena gore ne razgleda nad mestom, brez komentatorja, 10 zanimivosti brez vrstic. | 5 | #1140 | biketraveler |
 | Koli, Finska (`koli`) | Lasten svet 17 vrstic, le 2 zanimivosti. Zima in jezero sta v skupnem; manjkata gozd tajge in razgled z vrha. | 4 | #1085, #1147 | croatiadata |

@@ -256,9 +256,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd6dfe0, sun: 0xfff1d8, sunI: 1.12, sky: 0x8bb8e2, gnd: 0x5d7a3c, hemiI: 0.7, tint: [0.99, 1.01, 0.97], sat: 1.04, sunOff: [-58, 88, -36], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // the valley under the San Salvador volcano: a humid tropical haze, a high sun
-    say: 'Quezaltepeque',
+    say: 'Quezaltepeque', rainP: 0.28,
     grassNat: 0.25, lawn: [0.96, 1.04, 0.9],
     zivali: { a: ['cow', 'egret'], t: ['palmHut'], open: true },
+    // the rain by the game's season (js/game.js RAIN_S; rainP above: the year's): the days with rain (1 mm or more) in the normals 1991-2020
+    // of the valley's station (Ilopango, ~25 km east; NOAA / MARN): 101 a year; May-August 60 of 123 (the game's summer), September-October
+    // 31 of 61 (autumn), November-April 10 of 181 (winter: the dry season)
+    rainSeason: { summer: 0.49, autumn: 0.51, winter: 0.06 },
     id: 'quezaltepeque', name: 'Quezaltepeque, Salvador', theme: 'quezaltepeque', laps: 3, halfWidth: 6,
     desc: %(desc)s,
     en: { name: 'Quezaltepeque, El Salvador', desc: %(desc_en)s },

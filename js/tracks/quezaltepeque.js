@@ -26,9 +26,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd6dfe0, sun: 0xfff1d8, sunI: 1.12, sky: 0x8bb8e2, gnd: 0x5d7a3c, hemiI: 0.7, tint: [0.99, 1.01, 0.97], sat: 1.04, sunOff: [-58, 88, -36], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // the valley under the San Salvador volcano: a humid tropical haze, a high sun
-    say: 'Quezaltepeque',
+    say: 'Quezaltepeque', rainP: 0.28,
     grassNat: 0.25, lawn: [0.96, 1.04, 0.9],
     zivali: { a: ['cow', 'egret'], t: ['palmHut'], open: true },
+    // the rain by the game's season (js/game.js RAIN_S; rainP above: the year's): the days with rain (1 mm or more) in the normals 1991-2020
+    // of the valley's station (Ilopango, ~25 km east; NOAA / MARN): 101 a year; May-August 60 of 123 (the game's summer), September-October
+    // 31 of 61 (autumn), November-April 10 of 181 (winter: the dry season)
+    rainSeason: { summer: 0.49, autumn: 0.51, winter: 0.06 },
     id: 'quezaltepeque', name: 'Quezaltepeque, Salvador', theme: 'quezaltepeque', laps: 3, halfWidth: 6,
     desc: "Dirkališče na lavni ravnici ob vznožju ognjenika San Salvador (Quezaltepeque), severozahodno od prestolnice: 3,2 km v smeri urinega kazalca, 11 zavojev (8 desnih in 3 levi) okoli 500 m nad morjem. Ciljna ravnina mimo boksov in tribune, štirje desni, dolgi levi pri tribuni, levi in desni, ostri desni, ravnina ob strjeni lavi, dolgi lasnični, levi lasnični in zadnji lasnični na ciljno ravnino. Tropsko zelenje, črna lava za ograjo, ognjenik na obzorju, tribune ob progi in boksi (zapelji vanje in mehaniki ti popravijo avto).",
     en: { name: 'Quezaltepeque, El Salvador', desc: "A circuit on the lava plain at the foot of the San Salvador volcano (Quezaltepeque), north-west of the capital: 3.2 km, clockwise, 11 turns (8 right, 3 left) about 500 m above the sea. The main straight past the pits and the grandstand, four rights, the long left by the grandstand, a left and a right, the tight right, the straight along the old lava flow, the long hairpin, the hairpin left and the last hairpin onto the main straight. Tropical green, black lava beyond the fence, the volcano on the horizon, grandstands by the track and the pits (drive in and the mechanics fix your car)." },

@@ -45,6 +45,8 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let kmax = 0, ik = 0; for (let i = 0; i < T.N; i++) if (Math.abs(T.k[i]) > kmax) { kmax = Math.abs(T.k[i]); ik = i; }
   const t8 = near(...def.turns[7]).d, dk = dS(ik * T.ds);
   let legs = 1e9; for (let i = 0; i < T.N; i += 2) for (let j = i + 40; j < T.N; j += 2) { const a = Math.abs(i - j) * T.ds; if (Math.min(a, T.len - a) < 80) continue; legs = Math.min(legs, Math.hypot(T.px[i] - T.px[j], T.pz[i] - T.pz[j])); }
+  check('weather: the rain by the season (the station\'s days with rain, 1991-2020): about half the days in summer and autumn (the rainy season), seldom in winter (the dry season), 0.28 over the year',
+    def.rainP === 0.28 && def.rainSeason && def.rainSeason.summer >= 0.4 && def.rainSeason.autumn >= 0.4 && def.rainSeason.winter <= 0.1, JSON.stringify([def.rainP, def.rainSeason]));
   check('track: the tightest bend Turn 8 (the tight right before the lava straight), no bend under a 15 m radius; the legs of the lap at least 15 m apart',
     1 / kmax >= 15 && Math.abs(dk - t8) < 40 && T.k[ik] > 0 && legs >= 15, `tightest radius ${(1 / kmax).toFixed(1)} m at ${Math.round(dk)} m (Turn 8 at ${Math.round(t8)} m), nearest legs ${legs.toFixed(1)} m`);
   check('track: the 11 corners\' apexes (def.turns: the boards and the marshals by them) each on the road, in their order round the lap',
