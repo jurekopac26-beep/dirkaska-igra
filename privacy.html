@@ -3,50 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161b23">
-<title>Real Roads Atlas · privacy</title>
-<!-- the world leaderboard's privacy policy and terms (docs/svetovna-lestvica.md, »Pravilnik o zasebnosti in pogoji«); the Slovenian and the
-     English page say the same, the game links the one of its language (js/game.js svPolicy); no scripts, nothing loaded from elsewhere -->
+<meta name="color-scheme" content="dark light">
+<title>Real Roads Atlas · Privacy</title>
+<!-- Privacy policy (draft, decision O-1-3, docs/google-play.md); Slovenian: zasebnost.html. Fields [in brackets] are filled in by the owner. -->
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #161b23; color: #f6f6f1; font: 15px/1.5 system-ui, Roboto, 'Segoe UI', Arial, sans-serif;
-    padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  main { max-width: 680px; margin: 0 auto; }
-  h1 { margin: 4px 0 6px; font: 900 italic 24px/1.15 system-ui, Roboto, sans-serif; }
-  h2 { margin: 24px 0 8px; font: 800 italic 17px/1.25 system-ui, Roboto, sans-serif; color: #aeb5f7; }
-  p, ul { margin: 0 0 10px; color: #d6dcea; }
-  ul { padding-left: 20px; }
-  li { margin: 0 0 4px; }
-  b { color: #fff; }
-  a { color: #9fd0ff; }
-  .meta { color: #9fb0c3; font-size: 13px; }
-  .todo { margin: 12px 0; padding: 10px 12px; border: 2px dashed #ff8a3d; border-radius: 10px; color: #ffb27a; }
+  :root { --bg: #161b23; --fg: #e8ecf2; --dim: #a9b3c1; --acc: #f2c14e; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f6f7f9; --fg: #1c222b; --dim: #4c5563; --acc: #8a5a00; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6em; margin: 0 0 4px; } h2 { font-size: 1.15em; margin: 28px 0 6px; color: var(--acc); }
+  p, li { color: var(--fg); } .dim { color: var(--dim); } a { color: var(--acc); }
+  ul { padding-left: 20px; } li { margin: 4px 0; }
+  h3 { font-size: 1.02em; margin: 18px 0 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 10px; }
-  th, td { padding: 6px 8px 6px 0; border-top: 1px solid #2a3344; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-  th { color: #9fb0c3; font-weight: 700; }
+  th, td { padding: 6px 8px 6px 0; border-top: 1px solid var(--dim); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { color: var(--dim); font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
-<h1>World leaderboard privacy policy and terms</h1>
-<p class="meta">Real Roads Atlas · effective 1 February 2027 · version 1</p>
-<div class="todo">Draft: the game's administrator fills in the controller's name and contact address before the world leaderboard goes live.</div>
+<p class="dim"><a href="zasebnost.html" lang="sl">Slovenščina</a></p>
+<h1>Privacy Policy</h1>
+<p class="dim">Real Roads Atlas, web game and Android app. Draft, effective from [publication date].</p>
 
 <h2>In short</h2>
 <ul>
-  <li>The game works without an account. Your records, friends and profile stay on your device until you join the world leaderboard.</li>
-  <li>When you join, your nickname, times and replays go to our server in the EU and show on a public leaderboard.</li>
-  <li>We don't collect your real name, email, phone number, location, contacts or advertising ID. No ads, no tracking, and we don't sell data.</li>
-  <li>You can delete your data at any time in the game's Settings.</li>
-  <li>Use a nickname, not your real name. If you're under 15, ask a parent first.</li>
+  <li>The game has no accounts, ads, tracking, analytics or third-party cookies.</li>
+  <li>Your progress, settings and records stay on your device.</li>
+  <li>Data leaves your device only when you choose to: racing friends over a link, sharing a friends leaderboard link, joining the world leaderboard, or rating the app on Google Play.</li>
 </ul>
 
 <h2>Controller</h2>
-<p>The data controller is the administrator of the game Real Roads Atlas. Name and contact address: <b>filled in by the administrator before launch</b>.</p>
+<p>[Controller name chosen by the game's owner], email: [contact address]. We answer all privacy questions and deletion requests at this address.</p>
 
-<h2>What data and why</h2>
+<h2>Data on your device</h2>
+<p>The game stores career progress, records, garage, settings and your nickname (if you enter one) in the browser or app storage (localStorage, IndexedDB). This data does not leave your device. You can delete it by clearing the site data in your browser, or on Android by uninstalling the app (or choosing "Clear storage" in the app settings). A profile file you export is kept by you.</p>
+
+<h2>Racing with friends (optional)</h2>
+<p>When you open or join a room to race with friends, the game connects devices directly (WebRTC). To set up the connection it uses a public signalling server (PeerJS) and STUN and TURN servers; these see your device's IP address and a random room code, but do not store race content. Devices in the room (up to four) exchange the nickname, chosen car and car position during the race; other players in the room may see your IP address, as is usual for direct connections. When you leave the room the connection ends; the game stores nothing on a server.</p>
+
+<h2>Friends leaderboard (optional)</h2>
+<p>A friends leaderboard link contains your nickname, times and a random player code. You share the link yourself (for example in a message); the data is in the link itself and is not sent to any game server. Anyone with the link can see this data.</p>
+
+<h2>Sharing videos and images (optional)</h2>
+<p>You share a race video or image yourself through the system share window, or save it to your device; the game never sends it anywhere on its own.</p>
+
+<h2>Rating on Google Play (app only)</h2>
+<p>After a win or a new record, the app may show the Google Play rating window at most once every 30 days. The window and your rating are handled by Google Play under its own terms; the game does not learn whether or how you rated it.</p>
+
+<h2>Test counter (invited testers only)</h2>
+<p>The web game counts usage only if you open it with a special tester link and explicitly agree. It then sends the tester code, a random visit code, race data (track, mode, weather, car, time, position) and the type of device, system and browser. Names and IP addresses are not stored. The Google Play app does not use this counter.</p>
+
+<h2 id="svetovna-lestvica">World leaderboard (optional)</h2>
+<p>The world leaderboard works only if you join it in Settings. Then your nickname, times and replays go to our server in the EU and show on a public leaderboard. We don't collect your real name, email, phone number, location, contacts or advertising ID. Use a nickname, not your real name.</p>
+
+<h3>What data and why</h3>
 <table>
   <thead><tr><th>Data</th><th>Why</th></tr></thead>
   <tbody>
@@ -63,40 +75,37 @@
 <p>The server sees your IP address with every request (that's how the web works). It keeps only a hash of it, salted with a salt that changes daily, to limit how often data can be sent, and deletes it after 48 hours. We don't derive your location from it.</p>
 <p>Drivers you hide on the leaderboard and your friends list stay on your device and are never sent to the server.</p>
 
-<h2>Legal basis</h2>
+<h3>Legal basis</h3>
 <ul>
   <li>Providing the service you choose by joining (leaderboard, nickname, ghost).</li>
   <li>Legitimate interest in protection against cheating and abuse (replay checks, hashed IP address, nickname reports).</li>
 </ul>
 
-<h2>Who processes the data</h2>
+<h3>Who processes the data</h3>
 <ul>
   <li><b>Server host</b>: the server, database and replays are in the EU; the host processes data only on our instructions (data processing agreement).</li>
   <li><b>Automated checking service</b>: replays are re-run on an automated code testing service. It receives the replays without nicknames or IDs. This service may be outside the EU (including the US); the transfer is protected by standard contractual clauses or the EU-US Data Privacy Framework.</li>
 </ul>
 <p>We don't share data with anyone else and we don't sell it.</p>
 
-<h2>How long we keep it</h2>
+<h3>How long we keep it</h3>
 <ul>
   <li>A time stays as long as it's on the leaderboard or until you delete it.</li>
   <li>A player who sends no time for 24 months is deleted.</li>
   <li>Hashed IP address: 48 hours. Database backups: up to 30 days.</li>
 </ul>
 
-<h2>Your rights</h2>
-<p>You have the right to access, rectification (change your nickname in Settings), erasure and objection, and the right to lodge a complaint with the Information Commissioner of the Republic of Slovenia or the supervisory authority in your country.</p>
-
-<h2>Deleting your data</h2>
+<h3>Deleting your data</h3>
 <ul>
   <li><b>In the game</b>: Settings → World leaderboard → <i>Delete my world leaderboard data</i>. Your nickname, times and replays are deleted at once.</li>
   <li><b>Without your device</b>: write to the contact address above with your nickname and player ID (the game shows it in Settings). We delete within 30 days.</li>
   <li>Leaving the leaderboard (<i>Leave</i>) stops sending; the records on your device stay.</li>
 </ul>
 
-<h2>Young players</h2>
+<h3>Young players</h3>
 <p>In Slovenia you can join on your own from the age of 15. If you're younger, ask a parent or guardian first.</p>
 
-<h2>Terms of use</h2>
+<h3>Terms of use</h3>
 <ul>
   <li>Offensive nicknames, nicknames that impersonate others, and other people's real names are not allowed.</li>
   <li>Cheating (a modified game, forged replays) and automated requests are not allowed.</li>
@@ -104,9 +113,17 @@
   <li>The leaderboard is free and provided as is; it may change or stop.</li>
 </ul>
 
+<h2>Legal basis and retention</h2>
+<p>Data that leaves your device is processed only to run the feature you choose (performance of the service); the test counter is based on your consent, which you can withdraw at any time. The game does not sell data or share it for advertising.</p>
+
+<h2>Children</h2>
+<p>The game is not intended for children under 13. In Slovenia, the age of consent for information society services is 15.</p>
+
+<h2>Your rights</h2>
+<p>You have the right of access, rectification, erasure, restriction and objection, and the right to lodge a complaint with your data protection authority (in Slovenia, the Information Commissioner). Apart from world leaderboard data if you join it (see above), the game keeps nothing about you on servers, so you exercise most rights yourself on your device; for anything else, write to us.</p>
+
 <h2>Changes</h2>
-<p>A changed policy is published on this page with a new version and date.</p>
-<p class="meta"><a href="zasebnost.html" lang="sl">Slovenščina</a> · <a href="index.html">Real Roads Atlas</a></p>
+<p>If the game gains a new feature that sends data, this page will be updated before it launches, and the change will be dated.</p>
 </main>
 </body>
 </html>

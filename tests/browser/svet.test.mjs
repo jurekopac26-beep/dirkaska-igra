@@ -94,7 +94,7 @@ try {
     const v = await view(pa);
     T.check(`2. the address set, the World tab before joining ${how} (${w} × ${h}): Friends / World (World chosen), the consent (EU server, a nickname, delete in Settings, under 15), Join, Not now, the privacy policy; nothing over the edge`,
       J(v.tabs) === J(['Friends', 'World*']) && v.world && /our server in the EU/.test(v.join) && /nickname, not your real name/.test(v.join) && /delete them in Settings/.test(v.join) && /Under 15/.test(v.join) &&
-      v.acts.includes('world-join') && v.acts.includes('ftab:f') && v.pol === 'privacy.html' && !v.over.length && !F.posts.length, J(v));
+      v.acts.includes('world-join') && v.acts.includes('ftab:f') && v.pol === 'privacy.html#svetovna-lestvica' && !v.over.length && !F.posts.length, J(v));
   }
   await pa.setViewportSize({ width: 360, height: 640 }); await pa.waitForTimeout(400);
 

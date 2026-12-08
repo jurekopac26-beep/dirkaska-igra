@@ -3,50 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161b23">
-<title>Real Roads Atlas · zasebnost</title>
-<!-- the world leaderboard's privacy policy and terms (docs/svetovna-lestvica.md, »Pravilnik o zasebnosti in pogoji«); the Slovenian and the
-     English page say the same, the game links the one of its language (js/game.js svPolicy); no scripts, nothing loaded from elsewhere -->
+<meta name="color-scheme" content="dark light">
+<title>Real Roads Atlas · Zasebnost</title>
+<!-- Pravilnik o zasebnosti (osnutek, odločitev O-1-3, docs/google-play.md); angleško: privacy.html. Mesta [v oglatih oklepajih] izpolni lastnik. -->
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #161b23; color: #f6f6f1; font: 15px/1.5 system-ui, Roboto, 'Segoe UI', Arial, sans-serif;
-    padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  main { max-width: 680px; margin: 0 auto; }
-  h1 { margin: 4px 0 6px; font: 900 italic 24px/1.15 system-ui, Roboto, sans-serif; }
-  h2 { margin: 24px 0 8px; font: 800 italic 17px/1.25 system-ui, Roboto, sans-serif; color: #aeb5f7; }
-  p, ul { margin: 0 0 10px; color: #d6dcea; }
-  ul { padding-left: 20px; }
-  li { margin: 0 0 4px; }
-  b { color: #fff; }
-  a { color: #9fd0ff; }
-  .meta { color: #9fb0c3; font-size: 13px; }
-  .todo { margin: 12px 0; padding: 10px 12px; border: 2px dashed #ff8a3d; border-radius: 10px; color: #ffb27a; }
+  :root { --bg: #161b23; --fg: #e8ecf2; --dim: #a9b3c1; --acc: #f2c14e; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f6f7f9; --fg: #1c222b; --dim: #4c5563; --acc: #8a5a00; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6em; margin: 0 0 4px; } h2 { font-size: 1.15em; margin: 28px 0 6px; color: var(--acc); }
+  p, li { color: var(--fg); } .dim { color: var(--dim); } a { color: var(--acc); }
+  ul { padding-left: 20px; } li { margin: 4px 0; }
+  h3 { font-size: 1.02em; margin: 18px 0 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 10px; }
-  th, td { padding: 6px 8px 6px 0; border-top: 1px solid #2a3344; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-  th { color: #9fb0c3; font-weight: 700; }
+  th, td { padding: 6px 8px 6px 0; border-top: 1px solid var(--dim); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { color: var(--dim); font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
-<h1>Pravilnik o zasebnosti in pogoji svetovne lestvice</h1>
-<p class="meta">Real Roads Atlas · velja od 1. 2. 2027 · različica 1</p>
-<div class="todo">Osnutek: ime upravljavca in naslov za stike dopolni skrbnik igre pred objavo svetovne lestvice.</div>
+<p class="dim"><a href="privacy.html" lang="en">English</a></p>
+<h1>Pravilnik o zasebnosti</h1>
+<p class="dim">Real Roads Atlas, spletna igra in aplikacija za Android. Osnutek, velja od [datum objave].</p>
 
 <h2>Na kratko</h2>
 <ul>
-  <li>Igra deluje brez računa. Rekordi, prijatelji in profil ostanejo v tvoji napravi, dokler se ne pridružiš svetovni lestvici.</li>
-  <li>Ko se pridružiš, gredo tvoj vzdevek, časi in posnetki voženj na naš strežnik v EU in se pokažejo na javni lestvici.</li>
-  <li>Ne zbiramo pravega imena, e-pošte, telefona, lokacije, imenika ali oglasnega id-ja. Ni oglasov, ni sledenja, podatkov ne prodajamo.</li>
-  <li>Svoje podatke lahko kadar koli izbrišeš v Nastavitvah igre.</li>
-  <li>Uporabi vzdevek, ne pravega imena. Če še nimaš 15 let, prej vprašaj starše.</li>
+  <li>Igra nima računov, oglasov, sledenja, analitike ali piškotkov tretjih oseb.</li>
+  <li>Napredek, nastavitve in rekordi ostanejo na tvoji napravi.</li>
+  <li>Iz naprave gre nekaj samo, ko sam izbereš: dirko s prijatelji prek povezave, deljenje povezave lestvice prijateljev, pridružitev svetovni lestvici ali oceno v Google Play.</li>
 </ul>
 
 <h2>Upravljavec</h2>
-<p>Upravljavec podatkov je skrbnik igre Real Roads Atlas. Ime in naslov za stike: <b>dopolni skrbnik pred objavo</b>.</p>
+<p>[Ime upravljavca, kot ga izbere lastnik igre], e-pošta: [kontaktni naslov]. Na tem naslovu odgovorimo na vsa vprašanja o zasebnosti in zahteve po izbrisu.</p>
 
-<h2>Kateri podatki in zakaj</h2>
+<h2>Podatki na tvoji napravi</h2>
+<p>Igra v pomnilnik brskalnika oziroma aplikacije (localStorage, IndexedDB) shrani napredek v karieri, rekorde, garažo, nastavitve in vzdevek, če ga vpišeš. Ti podatki ne zapustijo naprave. Izbrišeš jih tako, da počistiš podatke strani v brskalniku ali v Androidu odstraniš aplikacijo (ali v nastavitvah aplikacije izbereš »Počisti shrambo«). Datoteko profila, ki jo morda izvoziš, hraniš sam.</p>
+
+<h2>Dirka s prijatelji (neobvezno)</h2>
+<p>Ko odpreš ali se pridružiš sobi za dirko s prijatelji, igra poveže naprave neposredno (WebRTC). Za vzpostavitev povezave uporabi javni strežnik za posredovanje (PeerJS) ter strežnike STUN in TURN; ti vidijo naslov IP tvoje naprave in naključno oznako sobe, vsebine dirke pa ne hranijo. Med napravami v sobi (do štiri) potujejo vzdevek, izbrani avto in položaj avta med dirko; drugi igralci v sobi lahko vidijo tvoj naslov IP, kot je pri neposrednih povezavah običajno. Ko zapustiš sobo, se povezava prekine; igra ničesar ne shrani na strežniku.</p>
+
+<h2>Lestvica prijateljev (neobvezno)</h2>
+<p>Povezava lestvice prijateljev vsebuje tvoj vzdevek, čase in naključno oznako igralca. Povezavo deliš sam (npr. v sporočilu); podatki so v povezavi sami in ne gredo na noben strežnik igre. Kdor ima povezavo, vidi te podatke.</p>
+
+<h2>Deljenje posnetkov in slik (neobvezno)</h2>
+<p>Posnetek ali sliko dirke deliš sam prek sistemskega okna za deljenje ali jo preneseš na napravo; igra je nikamor ne pošlje sama.</p>
+
+<h2>Ocena v Google Play (samo aplikacija)</h2>
+<p>Po zmagi ali novem rekordu lahko aplikacija največ enkrat v 30 dneh pokaže okno Google Play za oceno. Okno in oceno obdela Google Play po svojih pravilih; igra ne izve, ali in kako si ocenil.</p>
+
+<h2>Preizkusni števec (samo za povabljene preizkuševalce)</h2>
+<p>Spletna igra šteje uporabo samo, če jo odpreš s posebno povezavo za preizkuševalce in to izrecno potrdiš. Takrat pošlje kodo preizkuševalca, naključno oznako obiska, podatke o dirkah (proga, način, vreme, avto, čas, mesto) ter vrsto naprave, sistema in brskalnika. Imen in naslovov IP ne hranimo. Aplikacija v Google Play tega števca ne uporablja.</p>
+
+<h2 id="svetovna-lestvica">Svetovna lestvica (neobvezno)</h2>
+<p>Svetovna lestvica deluje samo, če se ji pridružiš v Nastavitvah. Takrat gredo tvoj vzdevek, časi in posnetki voženj na naš strežnik v EU in se pokažejo na javni lestvici. Ne zbiramo pravega imena, e-pošte, telefona, lokacije, imenika ali oglasnega id-ja. Uporabi vzdevek, ne pravega imena.</p>
+
+<h3>Kateri podatki in zakaj</h3>
 <table>
   <thead><tr><th>Podatek</th><th>Zakaj</th></tr></thead>
   <tbody>
@@ -63,40 +75,37 @@
 <p>Naslov IP strežnik vidi ob vsakem zahtevku (tako deluje splet). Shrani samo njegov zgoščen odtis z dnevno menjano soljo, za omejitev pošiljanja, in ga izbriše po 48 urah. Lokacije iz njega ne izpeljujemo.</p>
 <p>Skrivanje voznikov na lestvici in seznam prijateljev ostaneta v tvoji napravi in ne gresta na strežnik.</p>
 
-<h2>Pravna podlaga</h2>
+<h3>Pravna podlaga</h3>
 <ul>
   <li>Izvedba storitve, ki jo izbereš sam s pridružitvijo (lestvica, vzdevek, duh).</li>
   <li>Zakoniti interes za zaščito pred goljufanjem in zlorabo (preverjanje posnetkov, zgoščeni naslov IP, prijave vzdevkov).</li>
 </ul>
 
-<h2>Kdo podatke obdeluje</h2>
+<h3>Kdo podatke obdeluje</h3>
 <ul>
   <li><b>Gostitelj strežnika</b>: strežnik, baza in posnetki so v EU; gostitelj obdeluje podatke samo po naših navodilih (pogodba o obdelavi).</li>
   <li><b>Storitev za samodejno preverjanje</b>: ponovitev voženj teče v storitvi za samodejne preizkuse kode. Dobi posnetke brez vzdevkov in id-jev. Ta storitev je lahko zunaj EU (tudi v ZDA); prenos ščitijo standardne pogodbene klavzule oziroma okvir EU-ZDA za zasebnost podatkov.</li>
 </ul>
 <p>Podatkov ne delimo z nikomer drugim in jih ne prodajamo.</p>
 
-<h2>Hramba</h2>
+<h3>Hramba</h3>
 <ul>
   <li>Čas ostane, dokler je na lestvici ali ga ne izbrišeš.</li>
   <li>Igralec, ki 24 mesecev ne odda nobenega časa, se izbriše.</li>
   <li>Zgoščeni naslov IP: 48 ur. Varnostne kopije baze: do 30 dni.</li>
 </ul>
 
-<h2>Tvoje pravice</h2>
-<p>Imaš pravico do dostopa, popravka (vzdevek spremeniš v Nastavitvah), izbrisa in ugovora ter pravico do pritožbe pri Informacijskem pooblaščencu Republike Slovenije.</p>
-
-<h2>Izbris podatkov</h2>
+<h3>Izbris podatkov</h3>
 <ul>
   <li><b>V igri</b>: Nastavitve → Svetovna lestvica → <i>Izbriši moje podatke na svetovni lestvici</i>. Izbriše vzdevek, čase in posnetke takoj.</li>
   <li><b>Brez naprave</b>: piši na naslov za stike zgoraj in navedi vzdevek in id igralca (igra ga pokaže v Nastavitvah). Izbrišemo v največ 30 dneh.</li>
   <li>Izstop iz lestvice (<i>Izstopi</i>) ustavi pošiljanje; rekordi v napravi ostanejo.</li>
 </ul>
 
-<h2>Mladi igralci</h2>
+<h3>Mladi igralci</h3>
 <p>V Sloveniji se lahko samostojno pridružiš pri 15 letih. Če si mlajši, prej vprašaj starše ali skrbnike.</p>
 
-<h2>Pogoji uporabe</h2>
+<h3>Pogoji uporabe</h3>
 <ul>
   <li>Prepovedani so žaljivi vzdevki, vzdevki, ki posnemajo druge osebe, in prava imena drugih ljudi.</li>
   <li>Prepovedano je goljufanje (spremenjena igra, ponarejeni posnetki) in samodejno pošiljanje zahtevkov.</li>
@@ -104,9 +113,17 @@
   <li>Lestvica je brezplačna in je na voljo, kot je; lahko se spremeni ali ustavi.</li>
 </ul>
 
+<h2>Pravna podlaga in hramba</h2>
+<p>Podatke, ki zapustijo napravo, obdelujemo samo za delovanje funkcije, ki jo izbereš (izvedba storitve), preizkusni števec pa na podlagi tvoje privolitve, ki jo lahko kadarkoli prekličeš. Igra podatkov ne prodaja in jih ne deli za oglaševanje.</p>
+
+<h2>Otroci</h2>
+<p>Igra ni namenjena otrokom, mlajšim od 13 let. V Sloveniji je starost za samostojno privolitev v storitve informacijske družbe 15 let.</p>
+
+<h2>Tvoje pravice</h2>
+<p>Imaš pravico do dostopa, popravka, izbrisa, omejitve obdelave in ugovora ter pravico do pritožbe pri Informacijskem pooblaščencu Republike Slovenije. Razen podatkov svetovne lestvice, če se ji pridružiš (glej zgoraj), igra o tebi na strežnikih ne hrani ničesar, zato večino pravic uresničiš sam na svoji napravi; za vse drugo nam piši.</p>
+
 <h2>Spremembe</h2>
-<p>Spremenjen pravilnik objavimo na tej strani z novo različico in datumom.</p>
-<p class="meta"><a href="privacy.html" lang="en">English</a> · <a href="index.html">Real Roads Atlas</a></p>
+<p>Če igra dobi novo funkcijo, ki pošilja podatke, bo ta stran posodobljena pred njeno objavo, sprememba pa označena z datumom.</p>
 </main>
 </body>
 </html>
