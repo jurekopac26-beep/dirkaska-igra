@@ -71,3 +71,16 @@ Iz pregleda 8. 12. (nič blokirajočega):
 - Rešeno 8. 12.: `DEF.dmgDet` je 1 (kot v zasnovi P1.1), zato so »Podrobne« privzete tudi brez delujočega `localStorage`; preklop v7 ostane (vrstice Razbijanja nazaj na 0). `tests/browser/lib.mjs` pripne `dmgDet: 0` (obstoječi testi ostanejo pri starem videzu, zasnova P1.13), `perf.test.mjs` meri z `dmgDet: 1`; testi s svežim profilom (`settings` `null`) tečejo s »Podrobne«.
 - `xPhys` ima `glass: 1` tudi pri »Samo videz«: polja `glassN`, `glassReq`, `glassK` se zapišejo, vožnja ostane enaka (`GLASS.mu` samo pri Vklop).
 - `setCrash`: preklop »Podrobnosti poškodb« med popravilom v boksih lahko za hip spet izriše stare udrtine (`rep` se ne prenese).
+
+## Blokira: »Podrobne« čez mejo risanja (8. 12.)
+
+`node tests/browser/perf.test.mjs` z `dmgDet: 1` (telefon 844x390, NIZKA) je rdeč. Čez trdo mejo 300 klicev: silkeborg 322 (referenca 290), batangas 314 (295), sacalobra 307 in 903 tisoč oglišč (292, 894), kildare 304 (263), portomoniz 304 (295). Pod 300, a čez referenco: zandvoort 271 (234), buriram 272 (242), sakhir 249 (208), hakone 238 (209), mombasa 262 (221). Igralci imajo »Podrobne« že od preklopa v7; prej se ni videlo, ker so testi merili »Preproste«. Osvežitev referenc tega ne reši (trda meja).
+
+Domneve iz branja `js/render.js` (podagent, še nepreverjene z meritvijo):
+
+1. `glass` pri modelih `XT_MIN`: vsak rahel dotik (`xtMin`, tudi pod 0,04) sproži `xtFlush` → `xtInit` (mreža razbitega stekla, +1 klic) in `kit.ver++`; ker se `dk` ne spremeni, `farStep` avtu trajno ugasne daljno mrežo (6–8 klicev namesto 1). Najverjetnejši vzrok.
+2. `body` pri avtih brez kompleta: `xNeed` razdruži karoserijo že pri `c.dmg > 0` (7–8 klicev postane 15–19).
+3. `body` pri kompletih: `kitLoosen` in `xTabHit` z `K.ver++` prav tako ugasneta daljno mrežo.
+4. `paint`, `dust`, `drag`: brez dodatnih klicev na avto.
+
+Predlog popravka: ob kozmetičnem `ver++` povečaj tudi `dk`, da `farStep` daljno mrežo zgradi znova (`farRebuild`); `xtInit` in `unmerge` šele pri udrtini ≥ 0,04. Najprej potrdi vzrok: `PERF_ONLY=sakhir,silkeborg` z `dmgDet` 0 in 1.
