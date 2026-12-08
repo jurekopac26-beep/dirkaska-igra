@@ -41,8 +41,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `turns ${turn.map(a => Math.round(a * 57.3)).join(' ')}, altitudes ${alt.map(a => Math.round(a)).join(' ')}`);
   const nm = T.names.map(q => q.n), num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
   const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5);
-  check('names: the HUD and the commentator know them (Serpentina 1-8, the two viewpoints, the shrine, the town at the finish), each height the road\'s, no person\'s or firm\'s name',
-    T.names.filter(q => /^Serpentina \d · \d{3} m$/.test(q.n)).length === 8 && T.names.filter(q => /^Razgledišče · \d{3} m$/.test(q.n)).length === 2 && nm.some(q => /^Kapelica · \d{3} m$/.test(q)) && /^Porto Moniz · \d\d m$/.test(nm[nm.length - 1]) &&
+  check('names: the HUD and the commentator know them (Serpentina 1-8, the two viewpoints, the shrine, the two woods and the stream of OSM, the town at the finish: 15), each height the road\'s, no person\'s or firm\'s name',
+    T.names.filter(q => /^Serpentina \d · \d{3} m$/.test(q.n)).length === 8 && T.names.filter(q => /^Razgledišče · \d{3} m$/.test(q.n)).length === 2 && nm.some(q => /^Kapelica · \d{3} m$/.test(q)) && nm.length === 15 && nm.filter(q => /^Gozd · \d{3} m$/.test(q)).length === 2 && nm.some(q => /^Ribeira do Porto Moniz · \d\d m$/.test(q)) && /^Porto Moniz · \d\d m$/.test(nm[nm.length - 1]) &&
       T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.filter(q => q.say).length >= 8,
     nm.join(' | '));
   // the grades: down to ~14 % on the steepest legs, hardly a metre up all the way; ~436 m down from Santa to the line
