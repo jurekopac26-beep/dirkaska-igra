@@ -5180,15 +5180,15 @@
   }
  },
  "ujarras/car/cs": {
-  "digest": "1f247e542133802fed55bf6f",
+  "digest": "ceedf646199ad494685cb51c",
   "lead": 887.5,
   "car0": [
-   -625.58,
-   -243.08
+   -630.95,
+   -251.15
   ],
   "cover": {
    "dmg": 0.6,
-   "loose": 5,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
@@ -6062,16 +6062,16 @@
   }
  },
  "hiva/car/cs": {
-  "digest": "a4eddd8a3747b96d3570721f",
-  "lead": 1886.7,
+  "digest": "9097c0dbbe7b974fc55107ae",
+  "lead": 1885.8,
   "car0": [
-   637.7,
-   -81.04
+   750.64,
+   -35.45
   ],
   "cover": {
-   "dmg": 0.9,
+   "dmg": 0.91,
    "loose": 3,
-   "rescues": 0,
+   "rescues": 1,
    "repairs": 0
   }
  },

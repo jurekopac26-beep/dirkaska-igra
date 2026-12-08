@@ -2644,10 +2644,10 @@
   "cars": 13,
   "winner": 24,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ef788803f9e537a8ffb44e5e"
+  "digest": "907660fd979dc78960b54634"
  },
  "ghoufi/cs": {
   "finished": 13,
@@ -3092,12 +3092,12 @@
  "hiva/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 175.53,
-  "spins": 0,
+  "winner": 180.31,
+  "spins": 7,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "6627ec78c1e73065182b33d7"
+  "digest": "85d2a70171b2aecbed507573"
  },
  "mapileng/cs": {
   "finished": 13,
@@ -3742,12 +3742,12 @@
  "krasnahorka/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 95.92,
-  "spins": 1,
-  "walls": 2,
+  "winner": 94.94,
+  "spins": 0,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "0137b4617d1342de15658f0e"
+  "digest": "e110ea3a3a347311f5353456"
  },
  "trebevic/cs": {
   "finished": 13,
