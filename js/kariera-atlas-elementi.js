@@ -326,7 +326,7 @@
       let base = v === 2 ? hAt(cx, cz) + .08 : mx + .25, o0 = K.P.length / 3;
       K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k });
       if (e.hut) { base = mx + .05; K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k }); }   // (the huts: on the land, their plinths reach down the slope)
-      else if (v === 2) K.ar(0, 0, e.w, e.d, LAWN, 0); else K.slab(e.w, e.d, null, (base - mn) / k + 1.5);
+      else if (v !== 2) K.slab(e.w, e.d, null, (base - mn) / k + 1.5);
       e.f(K, v);
       let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);
       top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: e.w * k, d: e.d * k, az: e.az, pitch: e.pitch || 38 };
@@ -338,5 +338,7 @@
     return { mesh, verts: K.P.length / 3, top, info };
   }
 
-  window.AtlasElementi = { build, IDS };
+  // the places' lots on the land (the world's metres about a place: half sizes, the offset): the ground's picture paints their lawns, soft edged
+  const lots = () => IDS.filter(id => !EL[id].hut).map(id => { const e = EL[id], k = e.s || .32; return { id, hw: e.w * k / 2, hd: e.d * k / 2, dx: e.dx || 0, dz: e.dz || 4.5 }; });
+  window.AtlasElementi = { build, IDS, lots };
 })();
