@@ -4,6 +4,7 @@
 name: Android
 on:
   push:
+    branches: [main]   # (5. 12. 2026, Matej: delovne veje ne gradijo APK; na veji ročno z workflow_dispatch)
     paths: ['android/**', 'capacitor.config.json', 'tools/android.mjs', '.github/workflows/android.yml']
   workflow_dispatch:
 
