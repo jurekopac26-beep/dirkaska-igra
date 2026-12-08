@@ -83,6 +83,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Curva 29 · Llano La Calavera","d":9679.8,"say":["Curve twenty-nine, the last one! Onto the Plain of the Skull!","The last curve, number twenty-nine! Flat out to Por-tee-yo!"]},
       {"n":"Portillo · 2.866 m","d":10772.6,"say":["Por-tee-yo! The yellow hotel by the Inca lake!","Up at Por-tee-yo, two thousand eight hundred and seventy metres!","At the top of the Caracoles, the Inca lake ahead!"]},
     ],
+    // the time trial's turn counter (OVINEK n/29, Game hxFrame): the real numbered curves 1-29 at the places of their boards in names[] above
+    // (the real road's own numbering, from the bottom), [{ s, n }] in road order; no def.turns (other tracks use that key for corner places)
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const out = [];
+      for (const p of this.names) { const m = /^Curva (\d+)/.exec(p.n); if (m) out.push({ s: T.startS + p.d, n: +m[1] }); }
+      return (T.turnList = out.sort((a, b) => a.s - b.s));
+    },
     // the course flyover before a race up the open road (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]
     fly: [[0, 'START'], [318, 'Río Juncalillo'], [1092, 'Curva 1'], [4742, 'Curva 17 · Mirador'], [6906, 'Galerías'], [9680, 'Llano La Calavera'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
