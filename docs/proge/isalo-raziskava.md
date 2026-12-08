@@ -46,3 +46,11 @@
 - **Daljava (višine iz `js/data/isalo.js`, od sredine dirke):** glavna peščenjaška fronta SSZ, vrh 1013 m ~1 km (9° nad obzorjem); 1118 m 4,7 km SSV; greben 950–995 m 2–2,5 km V (za startom); 911–953 m ~3,5 km Z (za ciljem); na JV le nizke vzpetine, ravnina pade na 740–780 m. OSM ima pečine in golo skalo le v majhni skupini 2,2–2,8 km JZ.
 - **Raba tal do 500 m (ESA WorldCover):** levo 85,5 % trave, 10,9 % grmičevja, 3,1 % drevja; desno 80,7 % trave, 18,8 % grmičevja.
 - Vira: © OpenStreetMap contributors (ODbL 1.0), ESA WorldCover (CC BY 4.0); oba že v `README.md`, »Zasluge«.
+
+## Dopolnitev 8. 12. 2026 (imena do 15, oblaki)
+
+- Do 60 m ima OSM le tri stvari (kolovoz, meja parka, Kraljica Isala); vse so zdaj imena: **Kolovoz** pri 700 m (543187071, levo).
+- Črta OSM: do ~840 m ravno, levi lok 840–1520 m, desni lok mimo skale 1560–2200 m. Zato je **Pod skalami** zdaj pri 860 m (začetek levega loka), novo **Zadnji zavoji** pri 2060 m.
+- **Griči na zahodu** pri 2420 m: Copernicus DEM, 911–953 m ~3,5 km zahodno, pred ciljem desno spredaj.
+- `cloudTh` 0,15: suha doba, malo oblakov, sence svetlejše od privzetih 0,2 (»Podnebje« zgoraj).
+- Številk ovinkov (`turnNos`) RN7 nima; snega ni (južni Madagaskar), zato ostane le različica za dež.
