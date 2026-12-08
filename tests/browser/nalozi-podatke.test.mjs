@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<!-
 const lazy = [...html.matchAll(/<link rel="x-lazy-script" data-tema="([a-z0-9]+)" href="(js\/data\/[a-z0-9]+\.js)">/g)].map(m => ({ tema: m[1], href: m[2] }));
 const eager = [...html.matchAll(/<script src="(js\/data\/[a-z0-9]+\.js)"/g)].map(m => m[1]);
 // 1. index.html: vsaka kasnejša povezava kaže na obstoječo datoteko svoje teme; podatki prog niso več med skriptami ob zagonu (ostaneta deli, voznja)
-T.check('index.html: 12 prog s kasnejšimi podatki, datoteke obstajajo, ime datoteke = tema', lazy.length === 12 && lazy.every(l => l.href === `js/data/${l.tema}.js` && fs.existsSync(path.join(ROOT, l.href))), JSON.stringify(lazy.map(l => l.tema)));
+T.check('index.html: 15 prog s kasnejšimi podatki, datoteke obstajajo, ime datoteke = tema', lazy.length === 15 && lazy.every(l => l.href === `js/data/${l.tema}.js` && fs.existsSync(path.join(ROOT, l.href))), JSON.stringify(lazy.map(l => l.tema)));
 T.check('index.html: nobena od njih ni tudi <script> ob zagonu', !eager.some(h => lazy.some(l => l.href === h)), eager.join(', '));
 
 const srv = await serve(), browser = await launch(), phone = { width: 844, height: 390 }, opts = { touch: true, context: { isMobile: true } };
@@ -21,7 +21,7 @@ try {
   { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { track: 'jezero', quality: 'normal', detail: 'med', shadows: 1, camera: 'chase' }, phone, opts);
     await page.waitForFunction(() => window.__game && window.__game.screen, null, { timeout: 180000 });
     const h0 = await has(page), s0 = await scripts(page), teme = await page.evaluate(() => NaloziPodatke.teme().length);
-    T.check('zagon na Jezeru: podatki prog niso naloženi (Hiva, El Jem, Livorno, Hakone), nobena js/data/<tema>.js med skriptami', !Object.values(h0).some(Boolean) && !s0.some(s => lazy.some(l => l.href === s)) && teme === 12, JSON.stringify({ h0, s0, teme }));
+    T.check('zagon na Jezeru: podatki prog niso naloženi (Hiva, El Jem, Livorno, Hakone), nobena js/data/<tema>.js med skriptami', !Object.values(h0).some(Boolean) && !s0.some(s => lazy.some(l => l.href === s)) && teme === 15, JSON.stringify({ h0, s0, teme }));
     await startTrack(page, 'hiva');
     const h1 = await has(page), s1 = await scripts(page), ok = await page.evaluate(() => { const g = window.__game; return !!(g.race && g.race.track.def.id === 'hiva' && Render.world && Render.world.root); });
     T.check('izbira Hive: njeni podatki naloženi, drugi ne, svet zgrajen, dirka teče', ok && h1.hiva && !h1.eljem && !h1.livorno && !h1.hakone && s1.filter(s => s === 'js/data/hiva.js').length === 1, JSON.stringify({ h1, s1, ok }));

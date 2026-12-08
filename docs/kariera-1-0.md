@@ -47,7 +47,7 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
 - **Stopnja dobi prostor** za dirko, kronometer in dvoboj: velikost stopnje je `VELIKOST` ali več, kolikor potrebujejo njeni pokali, pokali razredov in trije posamični dogodki.
 - **Ekonomija po dolžini poti**: vse nagrade poti (`P.nagrade`) se pomnožijo z `DIRK_REF / dirke na poti` (`DIRK_REF` 124 = dirke pri 65 progah; največ 1, zaokroženo na 500). Simulacija: zadnji avto pri 110 od 124 dirk (65 prog) in pri 124 od 141 (82 prog), obakrat ~88 % poti.
 - **Prag 2. stopnje** ostane 9★ (1. stopnja ne raste); drugi pragovi so sorazmerni z zvezdicami poti.
-- **Testa** `kariera` in `kariera-pot`: velikost stopnje `max(VELIKOST, pokali + pokali razredov + 3)`, dvoboj v vsaki stopnji, zadnji avto pri 80–105 % dirk poti, avto naslednje stopnje vsakih 4–16 dirk (krat dirke poti / 124), zneski iz `P.nagrade`.
+- **Testa** `kariera` in `kariera-pot`: velikost stopnje `max(VELIKOST, pokali + pokali razredov + 3)`, dvoboj v vsaki stopnji, zadnji avto pri 80–105 % dirk poti, avto naslednje stopnje vsakih 4–16 dirk (krat dirke poti / 124) v stopnjah 1–3, avto, kupljen v 4. stopnji, vsaj 4 dirke za prejšnjim in do 34 % dirk poti (odločitev kariera-788, 7. 12.: ravnotežje je v redu, 4. stopnja po 49 od 144 dirk; prag 4. stopnje ostane 36), zneski iz `P.nagrade`.
 
 ## Kaj kariera ima zdaj
 - **Stanje** (`js/game.js`):
