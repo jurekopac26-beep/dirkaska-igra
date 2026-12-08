@@ -75,6 +75,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- konec podatkov ----
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
     // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there
-    stranske: [[1320,-1,0,5.2,0,0,[418.1,1203.4,431.9,1194.9,440.6,1184.7,456.8,1175.9,466.8,1173.2,471.7,1170.6]]],
+    stranske: [[1320,-1,0,7.6,0,0,[418.1,1203.4,431.9,1194.9,440.6,1184.7,456.8,1175.9,466.8,1173.2,471.7,1170.6]]],
   });
 })();
