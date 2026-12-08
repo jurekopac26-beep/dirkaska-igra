@@ -4,7 +4,7 @@
 //   --prevzemi: ob »Prosto« zapiše prevzem v docs/delo.md (stanje »v delu <datum>«, račun); drugi prevzem iste naloge zavrne.
 //   Ob zavrnitvi izpiše naslednjo prosto nalogo računa, če je lastna vrsta prazna ali blokirana, pa prvo iz »Rezerve«.
 // Izhod 0 = sme začeti; 1 = zasedeno ali ni dodeljeno temu računu; 2 = napačna uporaba.
-// Za teste: DELO_MD=<pot> namesto docs/delo.md, PREVERI_TEMO_BREZ_GH=1 brez branja odprtih PR.
+// Za teste: DELO_MD=<pot> namesto docs/delo.md, DODELAVA_MD=<pot> namesto docs/dodelava-prog.md, PREVERI_TEMO_BREZ_GH=1 brez branja odprtih PR.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +29,27 @@ export function beriDelo(besedilo) {
 }
 
 const prosta = n => n?.stanje === 'prosto';
+
+// Lastnik proge iz docs/dodelava-prog.md: stolpec po imenu glave »Račun« (tabeli imata različno število stolpcev, npr. še »Rok«).
+// Vrne null, če proge ni; '' za prazen stolpec.
+export function lastnikProge(besedilo, id) {
+  let k = -1;
+  for (const l of besedilo.split('\n')) {
+    if (!/^\|/.test(l)) { k = -1; continue; }
+    const c = celice(l);
+    if (/^-+$/.test(c[0])) continue;
+    if (c.includes('Račun') && !c.some(x => x.includes('(`'))) { k = c.indexOf('Račun'); continue; }
+    if (k >= 0 && c[0].includes('(`' + id + '`)')) return c[k] ?? '';
+  }
+  return null;
+}
+
+// Odprt PR teme: »ovira« ali »opozorilo«. Oznaka v-delu:<isti račun> je opozorilo (svoj PR); tuja oznaka ali commit v 24 h je ovira.
+export function presodiPR(oznake, ur, racun) {
+  const vd = oznake.filter(x => x.startsWith('v-delu:'));
+  if (racun && vd.length && vd.every(x => x === 'v-delu:' + racun)) return 'opozorilo';
+  return vd.length || ur < 24 ? 'ovira' : null;
+}
 
 // Naslednja naloga za račun: najprej lastna prosta, sicer prva prosta iz rezerve.
 export function naslednja(besedilo, racun, brez = null) {
@@ -92,9 +113,8 @@ function main() {
   else {
     if (zakleni) ovire.push(`naloge ${tema} ni v docs/delo.md (najprej jo vpiše seja Matej)`);
     try {
-      const vrst = readFileSync(new URL('../docs/dodelava-prog.md', import.meta.url), 'utf8').split('\n').find(l => l.includes('(`' + tema + '`)'));
-      const lastnik = vrst?.split('|').slice(-2, -1)[0]?.trim();
-      if (vrst) console.log(`Lastnik proge: ${lastnik || '(prosto)'}`);
+      const lastnik = lastnikProge(readFileSync(process.env.DODELAVA_MD || new URL('../docs/dodelava-prog.md', import.meta.url), 'utf8'), tema);
+      if (lastnik !== null) console.log(`Lastnik proge: ${lastnik || '(prosto)'}`);
       if (racun && lastnik && !lastnik.includes(racun)) ovire.push(`proga je dodeljena računu ${lastnik}`);
     } catch {}
   }
@@ -113,7 +133,9 @@ function main() {
       const delPR = del ? re.test(p.b.toLowerCase()) && p.b.toLowerCase().includes(del.toLowerCase()) : true;
       const opis = `#${p.n} ${p.b} (${vd.join(',') || 'brez v-delu'}, zadnji commit pred ${Math.round(h)} h)`;
       console.log(`PR: ${opis}`);
-      if (delPR && (vd.length || h < 24)) ovire.push(`zasedeno: ${opis}`);
+      const p_ = delPR ? presodiPR(p.l, h, racun) : null;
+      if (p_ === 'ovira') ovire.push(`zasedeno: ${opis}`);
+      else if (p_ === 'opozorilo') console.log(`Opozorilo: svoj PR ${opis}; nadaljuj v njem, ne odpiraj novega.`);
     }
   }
   if (ovire.length) {

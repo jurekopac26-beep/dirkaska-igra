@@ -90,6 +90,43 @@ const vrstica = (id) => fs.readFileSync(DELO, 'utf8').split('\n').find(l => l.st
     r = tool('beta', '--prevzemi');
     assert.strictEqual(r.status, 2);
 
+    // docs/dodelava-prog.md: »Račun« by header name, not by position (tables have a »Rok« column and different widths)
+    const DOD = `| Proga | Vrzeli | Ocena | Odprti PR | Račun | Rok |
+|---|---|---|---|---|---|
+| Kraj A (\`ka\`) | 3 | 2/5 | — | croatiadata (8. 12.) | 15. 12. |
+| Kraj B (\`kb\`) | 1 | 4/5 | #5 |  | 20. 12. |
+
+Besedilo.
+
+| Proga | Odprti PR | Račun | Rok |
+|---|---|---|---|
+| Kraj C (\`kc\`) | — | partyslo | 18. 12. |
+`;
+    assert.strictEqual(M.lastnikProge(DOD, 'ka'), 'croatiadata (8. 12.)');
+    assert.strictEqual(M.lastnikProge(DOD, 'kb'), '');
+    assert.strictEqual(M.lastnikProge(DOD, 'kc'), 'partyslo');
+    assert.strictEqual(M.lastnikProge(DOD, 'kx'), null);
+    const DODP = path.join(dir, 'dodelava.md');
+    fs.writeFileSync(DODP, DOD);
+    const tool2 = (...a) => spawnSync(process.execPath, [TOOL, ...a], { encoding: 'utf8', env: { ...env, DODELAVA_MD: DODP } });
+    r = tool2('kc', '--racun', 'partyslo');
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    assert.ok(/Lastnik proge: partyslo/.test(r.stdout), r.stdout);
+    r = tool2('ka', '--racun', 'croatiadata');
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    r = tool2('ka', '--racun', 'partyslo');
+    assert.strictEqual(r.status, 1, r.stdout);
+    assert.ok(/dodeljena računu croatiadata/.test(r.stdout + r.stderr), r.stdout);
+
+    // open PR: own v-delu label is a warning, another account's label (or a commit in 24 h) an obstacle
+    assert.strictEqual(M.presodiPR(['v-delu:partyslo'], 2, 'partyslo'), 'opozorilo');
+    assert.strictEqual(M.presodiPR(['v-delu:partyslo', 'proge'], 100, 'partyslo'), 'opozorilo');
+    assert.strictEqual(M.presodiPR(['v-delu:croatiadata'], 100, 'partyslo'), 'ovira');
+    assert.strictEqual(M.presodiPR(['v-delu:partyslo', 'v-delu:croatiadata'], 100, 'partyslo'), 'ovira');
+    assert.strictEqual(M.presodiPR(['v-delu:partyslo'], 100, ''), 'ovira');
+    assert.strictEqual(M.presodiPR([], 3, 'partyslo'), 'ovira');
+    assert.strictEqual(M.presodiPR([], 100, 'partyslo'), null);
+
     console.log('OK preveri-temo');
   } catch (e) { console.error(e); process.exitCode = 1; }
   finally { fs.rmSync(dir, { recursive: true, force: true }); }
