@@ -33,7 +33,7 @@ const ALL = C.MODELS.map(m => m.id), MOD = (id) => C.MODELS.find(m => m.id === i
   const G = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8'), H = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const X = ['xBody', 'xGlass', 'xPaint', 'xRoll', 'xBump', 'xAi', 'xParts', 'xDrag', 'xDust', 'xShake'];
   const mig = (G.match(/tdgp-defaults-v7'\)\) \{([^}]*)\}/) || [])[1] || '';
-  check('the defaults: Podrobnosti poškodb Podrobne (dmgDet 1, set once by tdgp-defaults-v7), the Preizkus rows of Razbijanje back to 0 there', /S\.dmgDet = 1/.test(mig) && X.every(k => mig.includes(`'${k}'`)) && /S\[k\] = 0/.test(mig), mig.slice(0, 80));
+  check('the defaults: Podrobnosti poškodb Podrobne (DEF.dmgDet 1, so also without storage; set once by tdgp-defaults-v7 too), the Preizkus rows of Razbijanje back to 0 there', /const DEF = \{[^}]*\bdmgDet: 1\b/.test(G) && /S\.dmgDet = 1/.test(mig) && X.every(k => mig.includes(`'${k}'`)) && /S\[k\] = 0/.test(mig), mig.slice(0, 80));
   const xd = /const xd = \+S\.dmgDet && \+S\.damage > 0 \? 1 : 0/.test(G) && ['body', 'glass', 'paint', 'parts', 'drag', 'dust'].every(k => new RegExp(k + ': \\+S\\.x' + k[0].toUpperCase() + k.slice(1) + ' \\|\\| xd').test(G));
   check('applySettings: Podrobne turns on the six looks of Razbijanje (body, glass, paint, parts, drag, dust) only with damage on; the physics stay the rows\' own', xd);
   const xp = (G.match(/const xPhys = \(net\) => ([^;]*);/) || [])[1] || '';

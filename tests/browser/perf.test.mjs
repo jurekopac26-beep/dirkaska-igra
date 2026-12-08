@@ -29,7 +29,7 @@ const FILE = path.join(REPO, 'tests', 'golden', 'perf.json');
 // so where the six samples fall and how many rivals are in view there goes with it (the cost of a car is the same in every version; on the
 // Nordschleife the busiest sample took 361k vertices against 354k, the fleet's heaviest one-make fields 430k against 402k: where the cars
 // were, not what they cost). tests/browser/fleet.test.mjs, which measures its fields against these references, the same
-const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4 };
+const SHAKE = { camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, dmgDet: 1 };   // (dmgDet 1: Podrobnosti poškodb Podrobne, the game's default, is what the budget is measured with; lib.mjs pins 0 for the other tests)
 // the new map (NEW VERSION · TEST 1, the title's button in the new menu): built and merged, the game stood still, the car put at each
 // place, the camera behind it; the busiest frame is checked as a track's is
 async function newMap() {

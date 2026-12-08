@@ -68,7 +68,6 @@ Node: `trki`, `poskodbe`, `debris`, `shards`, `deli`, `golden` zeleni lokalno (8
 
 Iz pregleda 8. 12. (nič blokirajočega):
 
-- `DEF.dmgDet` je 0, »Podrobne« postavi samo preklop v7; brez delujočega `localStorage` igra teče s »Preproste«, čeprav meni piše »privzeto«.
-- `tests/browser/lib.mjs` pripne v7, zato brskalniški testi brez izrecnega `dmgDet: 1` (tudi `perf`) merijo »Preproste«; klice s »Podrobne« meri samo `poskodbe.test.mjs`.
+- Rešeno 8. 12.: `DEF.dmgDet` je 1 (kot v zasnovi P1.1), zato so »Podrobne« privzete tudi brez delujočega `localStorage`; preklop v7 ostane (vrstice Razbijanja nazaj na 0). `tests/browser/lib.mjs` pripne `dmgDet: 0` (obstoječi testi ostanejo pri starem videzu, zasnova P1.13), `perf.test.mjs` meri z `dmgDet: 1`; testi s svežim profilom (`settings` `null`) tečejo s »Podrobne«.
 - `xPhys` ima `glass: 1` tudi pri »Samo videz«: polja `glassN`, `glassReq`, `glassK` se zapišejo, vožnja ostane enaka (`GLASS.mu` samo pri Vklop).
 - `setCrash`: preklop »Podrobnosti poškodb« med popravilom v boksih lahko za hip spet izriše stare udrtine (`rep` se ne prenese).

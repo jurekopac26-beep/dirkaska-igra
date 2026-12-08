@@ -89,7 +89,7 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // the track Jezero, the game's default the tests were written for: since 9. 11. 2026 the game's default is the first real track, Jezero a test track;
   // crV 0: the knocks the tests were written for, Nastavitve · Trki: Kot zdaj (the version Simulacija): since 12. 11. 2026 the game's default
   // is Realistično (crV 5), which a test asks for itself, as nova.test.mjs does; a fresh profile, settings null, has the game's defaults)
-  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0 }, settings));
+  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero', crV: 0, dmgDet: 0 }, settings));
   // (tdgp-noadapt: software WebGL is slow, so without it the game would lower the resolution and switch shadows off by itself; tdgp-tips:
   // the hints of the first pit stops all seen, so a test's stop shows only the stop's own toast, as on a phone that has stopped before;
   // opts.tips: none seen, as on a new phone (tests/browser/pits.test.mjs). A new hint's id goes in here too)
