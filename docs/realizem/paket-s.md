@@ -221,8 +221,9 @@ Prošnja uporabnika (14. 11. 2026, slika pri 5315 m): »Potka se konca sredi tra
   - `okvir`: pravokotnik po glavni smeri, v obliki vrstice `def.bld` (`x, z, L, W, ang`).
   - `razrez`: obris s pravimi koti razreže na največ 4 pravokotnike in jih izpiše kot `wings` (`x, z, L, W, a, e0..e3` v okvirju hiše). Stena ob lastnem krilu ima številko 2. Streha krila, ki s čelom pride v bok drugega, teče naprej pod njegovo (`ext`, pol razpona). Stopnice v steni, ožje od 1,5 m, izpusti. Obris brez pravih kotov, z več kot 4 kosi ali s pokritostjo zunaj 85–110 % ostane en pravokotnik, razlog je v poročilu.
   - `stik`, `sosedi`: skupna stena dveh obrisov; soseda ob steni da `att` (številka 1). Stavba, ki deli več kot 1 m stene z vsaj 1,5-krat večjo, je **prizidek**: poročilo (`ob`) da smer skupne stene in odklon vrstice od nje.
-- **Omejitvi:** bere samo sklenjene poti (`way`), ne relacij `multipolygon` (stavbe z dvoriščem). Vezava v graditelja ni narejena.
-- **Test:** `node tests/stavbe-osm.test.js` (54 preverjanj: oznake, barve, višine, razrez L, T, U, prizidki; kopija slogov v orodju mora biti enaka tabeli `STYLES` graditelja).
+  - **Relacije `multipolygon`** (hiša z dvoriščem): `obroci` člene `outer` zveže v zunanje obroče (obris), člene `inner` v notranje (dvorišča); `stavbeRelacij` da po eno stavbo na zunanji obroč, z oznakami relacije (pri starem zapisu, ko ima relacija samo `type`, z oznakami zunanje poti). Če je zunanji obroč sklenjena pot, ki je že stavba, je to ista hiša (v poročilu `relation/…`), ne druga. `razrez` celice dvorišča izpusti, zato hiša okoli dvorišča dobi krila okoli njega (do 4; stene proti dvorišču so navadne). Kjer krila dvorišča ne morejo pustiti odprtega, hiša ostane en pravokotnik in poročilo to pove v `opombe`; število dvorišč je v `dvorisca`. Relacija, ki ji v izrezu manjka pot ali točka ali se obroč ne sklene, se ne bere: našteta je v `nepopolneRelacije`.
+- **Omejitvi:** relacij `type=building` (deli stavb v 3D) ne bere. Vezava v graditelja ni narejena.
+- **Test:** `node tests/stavbe-osm.test.js` (72 preverjanj: oznake, barve, višine, razrez L, T, U, prizidki, relacije in dvorišča; kopija slogov v orodju mora biti enaka tabeli `STYLES` graditelja).
 
 **Spa (8. 12. 2026, 216 stavb OSM, 169 vrstic `def.bld`, 68 z obrisom):**
 
@@ -230,6 +231,7 @@ Prošnja uporabnika (14. 11. 2026, slika pri 5315 m): »Potka se konca sredi tra
 - Obrisi dajo več: 8 hiš ima krila (vrstice 0, 17, 18, 71, 92, 100, 104 po dve, 128 štiri), 18 jih stoji ob sosedu, 15 je prizidkov, 5 obrisov nima pravih kotov.
 - Prizidek v vrstici 126 (ob 127): vrstica je 4,1° od skupne stene (10,3 m), okvir orodja 0,4°. Vrstica 127 je 4,6° od glavne smeri svojih sten (obris ima poševen vogal).
 - Prizidek v vrstici 149: vrstica je 1,1° od skupne stene, okvir orodja 0,2°. Večja soseda nima vrstice v `def.bld`.
+- Izrez ima 8 relacij `multipolygon`, nobena ni stavba: ob progi ni hiše z dvoriščem, poročilo je z branjem relacij enako kot prej.
 - Od glavne smeri sten so za več kot 3° zasukane vrstice 127, 158, 126, 55 in 74.
 
 **Naslednji korak:** izpis orodja (krila, `att`, pravi okvirji prizidkov) vezati v `js/tracks/spa.js` in graditelja. To spremeni videz, zato slike prej in potem ter »ok« uporabnika.

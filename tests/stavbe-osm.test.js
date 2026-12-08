@@ -134,6 +134,52 @@ const digits = (a) => [a % 3, (a / 3 | 0) % 3, (a / 9 | 0) % 3, (a / 27 | 0) % 3
     check('a building\'s options: the frame as a row of def.bld, the type, the neighbour', near(S.o.L, 10) && near(S.o.W, 6) && near(deg(S.o.ang), 35, 0.01) && S.o.type === 'house' && J(S.o.att) === '[0,1,0,0]' && !S.o.wings, J(S.o));
     check('a house of wings with a neighbour: the neighbour in the wing\'s own walls', !!S2.o.wings && !S2.o.att && S2.o.wings.some(w => digits(w[4]).includes(1)) && S2.o.wings.every(w => digits(w[4]).filter(v => v === 2).length === 1), J(S2.o.wings)); }
 
+  // ---- the multipolygon relations: a house round a yard (the outer ring its outline, the inner rings its yards) ----
+  { // the map's nodes on a 1 m grid: the id 'x_z' is the point [x, z]
+    const pt = (id) => id.split('_').map(Number), tocke = (ids) => ids.map(pt), way = (id, s, tags = {}) => [id, { id, nds: s.split(' '), tags }];
+    const rel = (id, tags, mem) => ({ id, tags, members: mem.split(' ').map(m => { const [role, ref] = m.split(':'); return { type: 'way', role, ref }; }) });
+    const W = new Map([way('a', '0_0 20_0 20_16'), way('b', '0_0 0_16 20_16'),                       // (the outline in two open ways, the second against the first's direction)
+      way('c', '6_5 14_5 14_11 6_11 6_5'), way('d', '40_0 50_0 50_8 40_8 40_0', { building: 'house', 'building:levels': '2' }),
+      way('e', '43_2 47_2 47_6 43_6 43_2'), way('f', '60_0 70_0 70_8'), way('g', '100_0 110_0 110_8 100_8 100_0', { building: 'yes' }), way('h', '0_40 9_40 9_49 0_49 0_40')]);
+    const O = M.obroci(rel('1', { type: 'multipolygon', building: 'yes' }, 'outer:a outer:b inner:c'), W);
+    check('a relation\'s rings: the outer chained from two ways, the inner a closed way', O.zunanji.length === 1 && O.zunanji[0].length === 5 && O.zunanji[0][0] === O.zunanji[0][4] && O.notranji.length === 1 && !O.manjka && !O.odprti, J(O));
+    const O2 = M.obroci(rel('2', { type: 'multipolygon' }, 'outer:a outer:zz inner:c'), W), O3 = M.obroci(rel('3', { type: 'multipolygon' }, ':f inner:c'), W);
+    check('a member way the extract has not, a ring that does not close: counted, no ring', O2.manjka === 1 && O2.odprti === 1 && !O2.zunanji.length && O3.odprti === 1 && !O3.zunanji.length && O3.notranji.length === 1, J([O2, O3]));
+    const R = M.stavbeRelacij([rel('1', { type: 'multipolygon', building: 'yes', 'roof:shape': 'hipped' }, 'outer:a outer:b inner:c'),
+      rel('4', { type: 'multipolygon', building: 'apartments' }, 'outer:d inner:e'),                 // (the outer ring a building way of its own: the same house)
+      rel('5', { type: 'multipolygon' }, 'outer:g'),                                                 // (the old way of writing: the tags on the outer way)
+      rel('6', { type: 'multipolygon', landuse: 'forest' }, 'outer:h'), rel('7', { type: 'route', building: 'yes' }, 'outer:h'),
+      rel('8', { type: 'multipolygon', building: 'yes' }, 'outer:f'), rel('9', { type: 'multipolygon', building: 'yes' }, 'outer:a outer:b inner:nn'),
+      rel('10', { type: 'multipolygon', building: 'no' }, 'outer:h')], W, tocke), by = (id) => R.stavbe.filter(b => b.osm === 'relation/' + id);
+    check('the relations\' buildings: only multipolygons with building=*, one per outer ring', J(R.stavbe.map(b => b.osm)) === '["relation/1","relation/4","relation/5"]', J(R.stavbe.map(b => b.osm)));
+    check('an incomplete relation is not read, it is named', J(R.nepopolne) === '["relation/8","relation/9"]', J(R.nepopolne));
+    const b1 = by('1')[0], b4 = by('4')[0], b5 = by('5')[0];
+    check('a house round a yard: the outline without the repeated point, the yard, the relation\'s tags', b1.P.length === 4 && near(M.ploscina(b1.P), 320) && b1.luknje.length === 1 && near(M.ploscina(b1.luknje[0]), 48) && b1.pot === null && b1.tags['roof:shape'] === 'hipped', J(b1));
+    check('the outer ring a closed way: its id (the house is one, not two)', b4.pot === 'd' && b4.luknje.length === 1 && b4.tags.building === 'apartments', J([b4.pot, b4.tags]));
+    check('a relation with type only: its outer way\'s tags, with a note', b5.tags.building === 'yes' && b5.pot === 'g' && !b5.luknje.length && b5.opombe.length === 1, J(b5.opombe));
+    const two = M.stavbeRelacij([rel('11', { type: 'multipolygon', building: 'yes' }, 'outer:h outer:d inner:e')], W, tocke).stavbe;
+    check('two outer rings: two buildings, the yard in the one it lies in', two.length === 2 && two[0].luknje.length === 0 && two[1].luknje.length === 1 && two[0].pot === 'h' && two[1].pot === 'd', J(two.map(b => [b.pot, b.luknje.length])));
+    const stray = M.stavbeRelacij([rel('12', { type: 'multipolygon', building: 'yes' }, 'outer:h inner:e')], W, tocke).stavbe;
+    check('an inner ring outside the outline: not a yard, noted', stray.length === 1 && !stray[0].luknje.length && /zunaj/.test(stray[0].opombe.join()), J(stray[0].opombe));
+    check('a node the extract has not: the relation is not read', J(M.stavbeRelacij([rel('1', { type: 'multipolygon', building: 'yes' }, 'outer:a outer:b inner:c')], W, () => null)) === '{"stavbe":[],"nepopolne":["relation/1"]}');
+
+    // the yard cut out of the outline: the wings round it
+    const P = b1.P, H = b1.luknje[0], X = M.razrez(P, { luknje: [H] }), X0 = M.razrez(P);
+    const inW = (x, z, w) => Math.abs(x - w[0]) < w[2] / 2 && Math.abs(z - w[1]) < w[3] / 2, sum = (ws) => ws.reduce((a, w) => a + w[2] * w[3], 0);
+    check('without the yard the outline is one rectangle', X0.wings === null && near(X0.pokritost, 1));
+    check('a house round a yard: four wings, their area the outline\'s less the yard', !!X.wings && X.wings.length === 4 && near(sum(X.wings), 272, 0.1) && near(X.pokritost, 1), J(X.wings));
+    check('no wing over the yard, a wing over every side of it', !!X.wings && !X.wings.some(w => inW(0, 0, w)) && [[-8.5, 0], [8.5, 0], [0, -6.5], [0, 6.5]].every(([x, z]) => X.wings.filter(w => inW(x, z, w)).length === 1), J(X.wings));
+    check('the wings of a yard stand against one another (each has a wall of 2), the walls to the yard are plain', !!X.wings && X.wings.every(w => digits(w[4]).includes(2) && digits(w[4]).includes(0)), X.wings ? J(X.wings.map(w => digits(w[4]))) : '');
+    const a = rad(35), Xt = M.razrez(turn(P, a, 50, 30), { luknje: [turn(H, a, 50, 30)] });
+    check('the same, turned and moved', !!Xt.wings && Xt.wings.length === 4 && near(sum(Xt.wings), 272, 0.1) && near(deg(Xt.okvir[4]), 35, 0.01), J(Xt.wings));
+    const S = M.stavba(P, b1.tags, 'north', [], [H]), S0 = M.stavba(P, b1.tags, 'north');
+    check('a building\'s row: the yard counted, the wings in the options', S.dvorisca === 1 && !!S.o.wings && S.o.wings.length === 4 && S.o.shape === 2 && S0.dvorisca === 0 && !S0.o.wings, J([S.dvorisca, S.razlog, S0.razlog]));
+    // an L-shaped house with a yard in its corner: more pieces than the builder's wings
+    const L2 = [[0, 0], [30, 0], [30, 12], [12, 12], [12, 30], [0, 30]], HL = [[3, 3], [9, 3], [9, 9], [3, 9]], SL = M.stavba(L2, { building: 'yes' }, 'north', [], [HL]);
+    check('a yard the wings cannot leave open: one rectangle, said in the notes', !SL.o.wings && SL.dvorisca === 1 && SL.opombe.some(t => /dvorišče/.test(t)), SL.razlog + ' | ' + SL.opombe.join('; '));
+    const TRI = [[8, 5], [12, 5], [10, 11]], ST = M.razrez(P, { luknje: [TRI] });
+    check('the share of walls in the axes counts the yard\'s walls too', M.pravokotnost([P, TRI], 0) < M.pravokotnost(P, 0) && near(M.pravokotnost(P, 0), 1), M.pravokotnost([P, TRI], 0).toFixed(3) + '; ' + ST.razlog); }
+
   console.log(`\n${n - bad}/${n} checks`);
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e.stack || e.message); process.exit(1); });

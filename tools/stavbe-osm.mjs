@@ -23,8 +23,14 @@
 //   razrez(P)                   obris s pravimi koti razreže na največ 4 pravokotnike (krila) in jih zapiše kot možnost wings graditelja:
 //                               [x, z, dolžina, širina (v okviru), stene (število v osnovi 3: 2 = stena ob drugem krilu), podaljški strehe × 4]
 //   stik(P, Q)                  skupna stena dveh obrisov (dolžina, smer): prizidek stoji v smeri stene, ki si jo deli z večjo stavbo
-// Meja: samo sklenjene poti (building=* na poti); stavb, ki so v OSM relacije z dvorišči, orodje ne bere. Podatki OSM so pod ODbL 1.0
-// (zasluge v README.md).
+// Relacije (stavba okrog dvorišča je v OSM relacija type=multipolygon: zunanji obroč je obris, notranji obroči so dvorišča):
+//   obroci(rel, ways)           obroči relacije, speti iz njenih poti (vloga outer ali prazna: zunanji; inner: notranji), in kaj manjka
+//   stavbeRelacij(rels, ways, tocke)   stavbe iz relacij: obris, dvorišča (luknje), oznake relacije; relacija z več zunanjimi obroči da
+//                               stavbo na obroč; relacije, ki ji v izvlečku manjka pot ali se obroč ne sklene, ne bere (nepopolne)
+//   razrez(P, { luknje })       dvorišča se izrežejo iz obrisa: hiša okrog dvorišča so krila okrog njega (do 4); kjer jih je več, ostane
+//                               en pravokotnik z razlogom in opombo, da dvorišča v možnostih ni
+// Meja: building=* na sklenjeni poti ali na relaciji multipolygon; relacij type=building (deli stavb v 3D) orodje ne bere. Podatki OSM
+// so pod ODbL 1.0 (zasluge v README.md).
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
@@ -116,8 +122,9 @@ export function glavnaSmer(P) {
   const b = mean((e) => Math.abs(mod90(e.th - a)) < 12 * Math.PI / 180);
   return mod90(b == null ? a : b);
 }
-// the share of the walls' length that runs along the two axes of a direction (within tol degrees)
-export function pravokotnost(P, ang, tol = 10) { const E = edges(P); let on = 0, all = 0; for (const e of E) { all += e.l; if (Math.abs(mod90(e.th - ang)) < tol * Math.PI / 180) on += e.l; } return all ? on / all : 0; }
+// the share of the walls' length that runs along the two axes of a direction (within tol degrees); P an outline, or a list of rings (the
+// outline and its yards)
+export function pravokotnost(P, ang, tol = 10) { const E = (Array.isArray(P[0] && P[0][0]) ? P : [P]).flatMap(edges); let on = 0, all = 0; for (const e of E) { all += e.l; if (Math.abs(mod90(e.th - ang)) < tol * Math.PI / 180) on += e.l; } return all ? on / all : 0; }
 // the rectangle round an outline along a direction: [cx, cz, length, width, angle] (the length the longer, the angle -90°..90°, as minRect)
 export function okvir(P, ang) {
   const c = Math.cos(ang), s = Math.sin(ang); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
@@ -135,16 +142,18 @@ const izOkvira = (F, x, z) => { const c = Math.cos(F[4]), s = Math.sin(F[4]); re
 // The walls' lines (corners within `tol` metres are one line) make a grid; a cell is the house's where its centre lies inside the outline;
 // the largest rectangle of free cells is taken, then the next, each beside the ones before (none over another). A piece narrower than
 // `ozko` metres or smaller than `malo` m² is left out (a step, a chimney, a porch's corner).
-export function razrez(P, { max = 4, tol = 0.4, ozko = 1.5, malo = 4, kot = 10 } = {}) {
-  const F = okvir(P, glavnaSmer(P)), A = ploscina(P), one = (razlog, deli = [[-F[2] / 2, F[2] / 2, -F[3] / 2, F[3] / 2]], pokritost = A ? F[2] * F[3] / A : 0) => ({ okvir: F, deli, pokritost: +pokritost.toFixed(3), wings: null, razlog });
+// `luknje`: the yards inside the outline (the inner rings of a multipolygon): their corners join the grid, their cells are not the house's,
+// their area is not the outline's; a house round a yard comes out as the wings round it.
+export function razrez(P, { max = 4, tol = 0.4, ozko = 1.5, malo = 4, kot = 10, luknje = [] } = {}) {
+  const F = okvir(P, glavnaSmer(P)), A = ploscina(P) - luknje.reduce((a, H) => a + ploscina(H), 0), one = (razlog, deli = [[-F[2] / 2, F[2] / 2, -F[3] / 2, F[3] / 2]], pokritost = A ? F[2] * F[3] / A : 0) => ({ okvir: F, deli, pokritost: +pokritost.toFixed(3), wings: null, razlog });
   if (P.length < 4 || !(A > 0)) return one('obris nima štirih točk');
-  const sh = pravokotnost(P, F[4], kot); if (sh < 0.9) return one('stene niso pod pravim kotom (' + Math.round(sh * 100) + ' % dolžine v oseh)');
-  const Q = vOkvir(P, F), lines = (k) => { const v = Q.map(p => p[k]).sort((a, b) => a - b), out = []; let run = [v[0]];
+  const sh = pravokotnost([P, ...luknje], F[4], kot); if (sh < 0.9) return one('stene niso pod pravim kotom (' + Math.round(sh * 100) + ' % dolžine v oseh)');
+  const Q = vOkvir(P, F), HQ = luknje.map(H => vOkvir(H, F)), lines = (k) => { const v = [Q, ...HQ].flat().map(p => p[k]).sort((a, b) => a - b), out = []; let run = [v[0]];
     for (let i = 1; i <= v.length; i++) { if (i < v.length && v[i] - run[0] <= tol) { run.push(v[i]); continue; } out.push(run.reduce((a, b) => a + b, 0) / run.length); run = [v[i]]; } return out; };
   const xs = lines(0), zs = lines(1), nx = xs.length - 1, nz = zs.length - 1;
   if (nx < 1 || nz < 1) return one('obris nima ploščine');
   if (nx * nz > 400) return one('preveč lomov (' + P.length + ' točk)');
-  const cell = []; for (let i = 0; i < nx; i++) { cell.push([]); for (let j = 0; j < nz; j++) cell[i].push(znotraj(Q, (xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2) ? 1 : 0); }
+  const cell = []; for (let i = 0; i < nx; i++) { cell.push([]); for (let j = 0; j < nz; j++) { const cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2; cell[i].push(znotraj(Q, cx, cz) && !HQ.some(H => znotraj(H, cx, cz)) ? 1 : 0); } }
   const deli = []; let cov = 0;
   for (;;) { let best = null;   // (the largest rectangle of the house's cells no piece has yet)
     for (let i0 = 0; i0 < nx; i0++) for (let j0 = 0; j0 < nz; j0++) { if (cell[i0][j0] !== 1) continue; let jMax = nz;
@@ -197,14 +206,58 @@ export function sosedi(F, drugi, tol = 0.35) {
   return at.some(v => v) ? at : null;
 }
 
-// one building of the map for the builder: its outline (the world's metres) and tags → the options of put() and the report's row
-export function stavba(P, tags, slog, drugi = []) {
-  const T = oznake(tags, slog), X = razrez(P), F = X.okvir, o = Object.assign({ x: +F[0].toFixed(2), z: +F[1].toFixed(2), L: +F[2].toFixed(2), W: +F[3].toFixed(2), ang: +F[4].toFixed(4) }, T.o);
+// the rings of a map's multipolygon relation, chained from its member ways (as ringsOf of tools/proga-uvoz.mjs; here also the inner rings
+// and what is missing): { zunanji, notranji: rings of node ids (the first repeated at the end), manjka: member ways the extract has not,
+// odprti: chains that do not close }. ways: Map id → { nds }. A member's role 'outer' or none is an outer ring's way, 'inner' an inner's;
+// other roles and members that are not ways are not the outline's.
+export function obroci(rel, ways) {
+  const out = { zunanji: [], notranji: [], manjka: 0, odprti: 0 };
+  for (const [role, key] of [['outer', 'zunanji'], ['inner', 'notranji']]) { const segs = [];
+    for (const m of rel.members) { if (m.type !== 'way' || (m.role || 'outer') !== role) continue; const w = ways.get(m.ref); if (w && w.nds.length > 1) segs.push(w.nds.slice()); else out.manjka++; }
+    while (segs.length) { let cur = segs.shift(), ch = true;
+      while (cur[0] !== cur[cur.length - 1] && ch) { ch = false;
+        for (let k = 0; k < segs.length; k++) { const s = segs[k], a = cur[0], b = cur[cur.length - 1];
+          if (s[0] === b) cur = cur.concat(s.slice(1)); else if (s[s.length - 1] === b) cur = cur.concat(s.slice().reverse().slice(1));
+          else if (s[s.length - 1] === a) cur = s.slice(0, -1).concat(cur); else if (s[0] === a) cur = s.slice().reverse().slice(0, -1).concat(cur); else continue;
+          segs.splice(k, 1); ch = true; break; } }
+      if (cur[0] === cur[cur.length - 1] && cur.length > 3) out[key].push(cur); else out.odprti++; } }
+  return out;
+}
+// the buildings the map draws as multipolygon relations (a house round a yard: the outer ring its outline, the inner rings its yards):
+//   { stavbe: [{ osm: 'relation/id', tags, P, luknje: [outline, ...], pot, opombe }], nepopolne: ['relation/id', ...] }
+// rels: the relations ({ id, tags, members }); ways: Map id → { nds, tags }; tocke(ids): a ring's points in the world's metres (null: a
+// node the extract has not). The tags are the relation's; a relation with nothing but type=multipolygon (the map's old way of writing)
+// takes its one outer way's. A relation of several outer rings gives a building per ring, each with the inner rings that lie in it.
+// pot: the id of the closed way that alone is the building's outer ring (the same house may also be in the list of the building ways), or
+// null. A relation with a way missing, a ring left open or a node missing is not read (the extract's edge): it is named in nepopolne.
+export function stavbeRelacij(rels, ways, tocke) {
+  const je = (v) => !!v && v !== 'no', stavbe = [], nepopolne = [];
+  for (const r of rels) { if (r.tags.type !== 'multipolygon') continue;
+    const zun = r.members.filter(m => m.type === 'way' && (m.role || 'outer') === 'outer').map(m => ways.get(m.ref)).filter(Boolean);
+    let tags = r.tags; const opombe = [];
+    if (!je(tags.building)) { if (Object.keys(tags).some(k => k !== 'type') || zun.length !== 1 || !je((zun[0].tags || {}).building)) continue;
+      tags = zun[0].tags; opombe.push('oznake so na zunanji poti, relacija ima samo type (stari zapis)'); }
+    const O = obroci(r, ways), pts = (ring) => { const p = tocke(ring.slice(0, -1)); return p && p.length >= 3 ? p : null; };
+    const Z = O.zunanji.map(pts), N = O.notranji.map(pts);
+    if (O.manjka || O.odprti || !Z.length || Z.includes(null) || N.includes(null)) { nepopolne.push('relation/' + r.id); continue; }
+    const sred = (H) => [H.reduce((a, p) => a + p[0], 0) / H.length, H.reduce((a, p) => a + p[1], 0) / H.length], kje = N.map(H => { const c = sred(H); return Z.findIndex(P => znotraj(P, c[0], c[1])); });
+    const zunaj = kje.filter(i => i < 0).length; if (zunaj) opombe.push('notranji obroč zunaj obrisa: ' + zunaj);
+    Z.forEach((P, i) => { const ring = O.zunanji[i], w = zun.find(w => w.nds.length === ring.length && w.nds.every((n, j) => n === ring[j]));
+      stavbe.push({ osm: 'relation/' + r.id, tags, P, luknje: N.filter((H, j) => kje[j] === i), pot: w ? w.id : null, opombe: opombe.slice() }); }); }
+  return { stavbe, nepopolne };
+}
+
+// one building of the map for the builder: its outline (the world's metres) and tags → the options of put() and the report's row;
+// luknje: its yards (the inner rings of a multipolygon)
+export function stavba(P, tags, slog, drugi = [], luknje = []) {
+  const T = oznake(tags, slog), X = razrez(P, { luknje }), F = X.okvir, o = Object.assign({ x: +F[0].toFixed(2), z: +F[1].toFixed(2), L: +F[2].toFixed(2), W: +F[3].toFixed(2), ang: +F[4].toFixed(4) }, T.o);
   // (a neighbour against a wall: on a plain house the option att; on a house of wings in each wing's own walls, where no wing stands)
   if (X.wings) o.wings = X.wings.map(w => { const c = izOkvira(F, w[0], w[1]), at = sosedi([c[0], c[1], w[2], w[3], F[4]], drugi); if (!at) return w;
     const d = [0, 1, 2, 3].map(k => (w[4] / 3 ** k | 0) % 3 || at[k]), v = w.slice(); v[4] = d[0] + d[1] * 3 + d[2] * 9 + d[3] * 27; return v; });
   else { const att = sosedi(F, drugi); if (att) o.att = att; }
-  return { o, viri: T.viri, privzeto: T.privzeto, opombe: T.opombe, pokritost: X.pokritost, razlog: X.razlog, pravokotnost: +pravokotnost(P, F[4]).toFixed(3) };
+  // (a yard the wings do not leave open: the house stays one rectangle, the yard under its roof; said, not hidden)
+  const opombe = luknje.length && !X.wings ? T.opombe.concat('dvorišče (' + luknje.length + ') ni v možnostih: hiša ostane en pravokotnik (' + X.razlog + ')') : T.opombe;
+  return { o, viri: T.viri, privzeto: T.privzeto, opombe, pokritost: X.pokritost, razlog: X.razlog, pravokotnost: +pravokotnost([P, ...luknje], F[4]).toFixed(3), dvorisca: luknje.length };
 }
 
 /* ---------------- the tool ---------------- */
@@ -215,37 +268,45 @@ async function main() {
   const { serve, launch } = await import('../tests/browser/lib.mjs'), { osmLega } = await import('./osm-lega.mjs');
   const srv = await serve(), browser = await launch();
   try {
-    const { page, tr, line, bWays, rects0, ap, XZ } = await osmLega(browser, srv.base, id, osmDir);
+    const { page, tr, line, bWays, rects0, ap, XZ, nodes, ways, rels } = await osmLega(browser, srv.base, id, osmDir), { minRect } = await import('./proga-uvoz.mjs');
     const kit = await page.evaluate(() => { const S = World.stavbe, d = S.drzava(window.__game.race.track); return { drzava: d, style: S.komplet(d).style }; });
     const slog = slogArg || kit.style; if (!STYLES[slog]) throw new Error('neznan slog: ' + slog);
     console.log(`komplet: ${kit.drzava || '(privzeti)'}, slog ${slog}`);
     // every row of def.bld with the map's nearest outline of a like size (the shared module pairs only the houses and the halls)
-    const OUT = bWays.map(w => line(w, XZ).slice(0, -1)), CEN = rects0.map(r => ap(r)), rows = [];
+    // the map's buildings: the closed ways (the shared module's, with their rectangles) and the multipolygon relations (a house round a yard)
+    const B = bWays.map((w, k) => ({ osm: 'way/' + w.id, tags: w.tags, P: line(w, XZ).slice(0, -1), cen: ap(rects0[k]), ar: rects0[k][2] * rects0[k][3], luknje: [], opombe: [] }));
+    const poPoti = new Map(bWays.map((w, k) => [w.id, k])), nWays = B.length;
+    const RB = stavbeRelacij([...rels.values()], ways, (ids) => { const P = []; for (const r of ids) { const n = nodes.get(r); if (!n) return null; P.push(XZ(n.lat, n.lon)); } return P; });
+    for (const s of RB.stavbe) { const k = s.pot != null && poPoti.has(s.pot) ? poPoti.get(s.pot) : -1;
+      if (k >= 0) Object.assign(B[k], { osm: s.osm, tags: Object.assign({}, B[k].tags, s.tags), luknje: s.luknje, opombe: s.opombe });   // (its outer ring is a building way of the list: the same house, now with its yards)
+      else { const r = minRect(s.P); B.push({ osm: s.osm, tags: s.tags, P: s.P, cen: [r[0], r[1]], ar: r[2] * r[3], luknje: s.luknje, opombe: s.opombe }); } }
+    const OUT = B.map(b => b.P), CEN = B.map(b => b.cen), rows = [];
     const deg = (a) => a * 180 / Math.PI, used = new Map();
-    tr.bld.forEach((b, i) => { let best = -1, bd = 3; for (let k = 0; k < CEN.length; k++) { const d = Math.hypot(CEN[k][0] - b[0], CEN[k][1] - b[1]), ar = rects0[k][2] * rects0[k][3] / (b[2] * b[3]); if (d < bd && ar > 0.6 && ar < 1.6) { bd = d; best = k; } }
+    tr.bld.forEach((b, i) => { let best = -1, bd = 3; for (let k = 0; k < CEN.length; k++) { const d = Math.hypot(CEN[k][0] - b[0], CEN[k][1] - b[1]), ar = B[k].ar / (b[2] * b[3]); if (d < bd && ar > 0.6 && ar < 1.6) { bd = d; best = k; } }
       if (best >= 0) { rows.push({ i, k: best, d: bd }); used.set(best, i); } });
     const near = (k) => { const c = CEN[k], out = []; for (let j = 0; j < CEN.length; j++) if (j !== k && Math.hypot(CEN[j][0] - c[0], CEN[j][1] - c[1]) < 60) out.push(j); return out; };
     const tagN = {}, rep = [];
-    for (const r of rows) { const b = tr.bld[r.i], w = bWays[r.k], P = OUT[r.k], nb = near(r.k), S = stavba(P, w.tags, slog, nb.map(j => OUT[j]));
+    for (const r of rows) { const b = tr.bld[r.i], w = B[r.k], P = OUT[r.k], nb = near(r.k), S = stavba(P, w.tags, slog, nb.map(j => OUT[j]), w.luknje);
       for (const k of Object.keys(w.tags)) if (/^(building|roof|height)/.test(k)) tagN[k] = (tagN[k] || 0) + 1;
       // the row's rectangle against the frame along the walls: the turn (modulo 90°) and the centre's shift
       const dAng = deg(mod90(b[4] - S.o.ang)), dC = Math.hypot(b[0] - S.o.x, b[1] - S.o.z);
       // a building it shares a wall with, and that one larger: this one is its annexe (its true direction: the shared wall's)
-      let ob = null; for (const j of nb) { const s = stik(P, OUT[j]); if (s && s.len > 1 && ploscina(OUT[j]) > 1.5 * ploscina(P) && (!ob || s.len > ob.len)) ob = { vrstica: used.has(j) ? used.get(j) : null, osm: 'way/' + bWays[j].id, len: s.len, stena: +deg(s.ang).toFixed(1), odSmeri: +deg(mod90(S.o.ang - s.ang)).toFixed(1), odVrstice: +deg(mod90(b[4] - s.ang)).toFixed(1) }; }
-      rep.push({ vrstica: r.i, bld: b, osm: 'way/' + w.id, tocke: P.length, oznake: Object.fromEntries(Object.entries(w.tags).filter(([k]) => /^(building|roof|height)/.test(k))), o: S.o, viri: S.viri, privzeto: S.privzeto, opombe: S.opombe,
+      let ob = null; for (const j of nb) { const s = stik(P, OUT[j]); if (s && s.len > 1 && ploscina(OUT[j]) > 1.5 * ploscina(P) && (!ob || s.len > ob.len)) ob = { vrstica: used.has(j) ? used.get(j) : null, osm: B[j].osm, len: s.len, stena: +deg(s.ang).toFixed(1), odSmeri: +deg(mod90(S.o.ang - s.ang)).toFixed(1), odVrstice: +deg(mod90(b[4] - s.ang)).toFixed(1) }; }
+      rep.push({ vrstica: r.i, bld: b, osm: w.osm, tocke: P.length, dvorisca: S.dvorisca, oznake: Object.fromEntries(Object.entries(w.tags).filter(([k]) => /^(building|roof|height)/.test(k))), o: S.o, viri: S.viri, privzeto: S.privzeto, opombe: S.opombe.concat(w.opombe),
         pokritost: S.pokritost, razlog: S.razlog, pravokotnost: S.pravokotnost, odVrstice: { kot: +dAng.toFixed(1), sredisce: +dC.toFixed(2) }, ob }); }
     const cnt = (f) => rep.filter(f).length, opt6 = ['type', 'fl', 'hh', 'shape', 'roof', 'wall', 'fin', 'roofK'];
-    console.log(`stavbe: ${tr.bld.length} vrstic def.bld, ${rows.length} z obrisom OSM (od ${bWays.length} stavb OSM)`);
+    console.log(`stavbe: ${tr.bld.length} vrstic def.bld, ${rows.length} z obrisom OSM (od ${B.length} stavb OSM)`);
+    console.log(`relacije multipolygon: ${RB.stavbe.length} stavb (${B.length - nWays} novih obrisov, ${RB.stavbe.length - (B.length - nWays)} na poti s seznama; ${B.filter(b => b.luknje.length).length} z dvoriščem), nepopolnih ${RB.nepopolne.length}${RB.nepopolne.length ? ': ' + RB.nepopolne.join(', ') : ''}`);
     console.log('oznake OSM: ' + (Object.entries(tagN).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + n).join(', ') || 'nobene'));
     console.log('možnosti iz oznak: ' + opt6.map(k => k + ' ' + cnt(r => r.viri[k])).join(', ') + '; privzeto po vrsti: fl ' + cnt(r => r.privzeto.fl));
-    console.log(`obrisi: ${cnt(r => r.o.wings)} s krili, ${cnt(r => r.o.att)} ob sosedu, ${cnt(r => r.ob)} prizidkov, ${cnt(r => r.pravokotnost < 0.9)} brez pravih kotov`);
+    console.log(`obrisi: ${cnt(r => r.o.wings)} s krili, ${cnt(r => r.o.att)} ob sosedu, ${cnt(r => r.ob)} prizidkov, ${cnt(r => r.pravokotnost < 0.9)} brez pravih kotov, ${cnt(r => r.dvorisca)} z dvoriščem`);
     const skew = rep.filter(r => Math.abs(r.odVrstice.kot) > 3).sort((a, b) => Math.abs(b.odVrstice.kot) - Math.abs(a.odVrstice.kot));
     console.log(`vrstice, zasukane od glavne smeri sten za več kot 3°: ${skew.length}`);
     for (const r of skew.slice(0, 30)) console.log(`  ${String(r.vrstica).padStart(3)}  ${r.odVrstice.kot.toFixed(1).padStart(6)}°  ${r.bld[2]} × ${r.bld[3]} m, ${r.tocke} točk, v oseh ${Math.round(r.pravokotnost * 100)} %${r.o.wings ? ', krila ' + r.o.wings.length : ''}`);
     const ann = rep.filter(r => r.ob);
     if (ann.length) console.log('prizidki (vrstica → večja stavba: skupna stena, vrstica od stene, glavna smer od stene):');
     for (const r of ann) console.log(`  ${String(r.vrstica).padStart(3)} → ${r.ob.vrstica == null ? r.ob.osm + ' (brez vrstice)' : String(r.ob.vrstica).padStart(3)}: ${r.ob.len.toFixed(1)} m, ${r.ob.odVrstice.toFixed(1)}°, ${r.ob.odSmeri.toFixed(1)}°`);
-    if (jsonOut) { fs.mkdirSync(path.dirname(path.resolve(jsonOut)), { recursive: true }); fs.writeFileSync(jsonOut, JSON.stringify({ proga: id, slog, drzava: kit.drzava, stavbe: rep }, null, 1)); console.log('poročilo: ' + jsonOut); }
+    if (jsonOut) { fs.mkdirSync(path.dirname(path.resolve(jsonOut)), { recursive: true }); fs.writeFileSync(jsonOut, JSON.stringify({ proga: id, slog, drzava: kit.drzava, nepopolneRelacije: RB.nepopolne, stavbe: rep }, null, 1)); console.log('poročilo: ' + jsonOut); }
   } finally { await browser.close(); srv.close(); }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === url.fileURLToPath(import.meta.url)) main().catch(e => { console.error(e.stack || e.message); process.exit(1); });
