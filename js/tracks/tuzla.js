@@ -30,6 +30,17 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Tuzla',
     grassNat: 0.55, lawn: [1.03, 1.0, 0.86],
     zivali: { a: ['fox', 'hare', 'stork'], t: ['signPost', 'waterTank'], open: true },
+    // rain: a dry, hot summer and the wet months in winter (Istanbul: about 131 days a year with rain, 17 a month in December and January,
+    // about 4 in July and August; the 1991-2020 normals of the Turkish State Meteorological Service, MGM): a race here mostly dry
+    rainP: 0.2, cloudTh: 0.24,
+    // the height above the sea (core.js altAt): the finish line at 129 m (Copernicus GLO-30), the lap 21 m lower at the bottom of the dip, 19 m higher at the top
+    alt: [129, 129],
+    // the commentator's own lines here (game.js ownLine: a one-lap race, a time trial)
+    comm: {
+      introOne: ['Welcome to {track}, on the hills above the Sea of Marmara! One lap of five point three kilometres, and you start {grid}.', 'Here we are above Tuzla, on the Asian side of Istanbul. One lap, a full field, and you line up {grid}.', 'Welcome to {track}! Down into the dip, up the hill and round the long left. One lap, and you start {grid}.'],
+      introTT: ['Welcome to {track}, on the dry hills above the Sea of Marmara! Just you and the clock.', 'Here we are above Tuzla. Fourteen turns, forty metres up and down, and the clock is waiting.', 'Welcome to the hills on the Asian side of Istanbul! One flying lap, here we go!'],
+      goTT: ['Green light! Down the hill into the first left!', 'The clock is running! Over the crest and down to turn one!', 'Go! The long left is waiting at the far end!'],
+    },
     id: 'tuzla', name: 'Tuzla, Turčija', theme: 'tuzla', laps: 2, halfWidth: 6.5,
     desc: "Dirkališče na hribih nad Tuzlo na azijski strani Istanbula: 5,3 km v nasprotni smeri urinega kazalca, 14 zavojev in 40 m višinske razlike. Ciljna ravnina mimo velike tribune in boksov, strm spust v prvi levi, dolgi desni v dolini, vzpon na hrib, ostri desni na vrhu, dvojni levi navzdol in desni na dnu doline. Nato slavni dolgi levi s štirimi temeni, dolg spust do levega zavoja, zadnja ravnina z desnim pregibom in šikana nazaj na ciljno ravnino. Široke asfaltne izletne cone, suhi travnati griči, tribune in boksi (zapelji vanje in mehaniki ti popravijo avto).",
     en: { name: 'Tuzla, Turkey', desc: "A circuit on the hills above Tuzla on the Asian side of Istanbul: 5.3 km, anticlockwise, 14 turns and 40 m of height difference. The main straight past the big grandstand and the pits, the steep drop into the first left, the long right in the dip, the climb up the hill, the tight right at the top, the double left on the way down and the right at the bottom of the valley. Then the famous long left with four apexes, the long drop to the left at its foot, the back straight with its kink and the chicane back onto the main straight. Wide asphalt run-offs, dry grassy hills, grandstands and the pits (drive in and the mechanics fix your car)." },

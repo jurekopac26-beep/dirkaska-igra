@@ -242,6 +242,17 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Tuzla',
     grassNat: 0.55, lawn: [1.03, 1.0, 0.86],
     zivali: { a: ['fox', 'hare', 'stork'], t: ['signPost', 'waterTank'], open: true },
+    // rain: a dry, hot summer and the wet months in winter (Istanbul: about 131 days a year with rain, 17 a month in December and January,
+    // about 4 in July and August; the 1991-2020 normals of the Turkish State Meteorological Service, MGM): a race here mostly dry
+    rainP: 0.2, cloudTh: 0.24,
+    // the height above the sea (core.js altAt): the finish line at 129 m (Copernicus GLO-30), the lap 21 m lower at the bottom of the dip, 19 m higher at the top
+    alt: [129, 129],
+    // the commentator's own lines here (game.js ownLine: a one-lap race, a time trial)
+    comm: {
+      introOne: ['Welcome to {track}, on the hills above the Sea of Marmara! One lap of five point three kilometres, and you start {grid}.', 'Here we are above Tuzla, on the Asian side of Istanbul. One lap, a full field, and you line up {grid}.', 'Welcome to {track}! Down into the dip, up the hill and round the long left. One lap, and you start {grid}.'],
+      introTT: ['Welcome to {track}, on the dry hills above the Sea of Marmara! Just you and the clock.', 'Here we are above Tuzla. Fourteen turns, forty metres up and down, and the clock is waiting.', 'Welcome to the hills on the Asian side of Istanbul! One flying lap, here we go!'],
+      goTT: ['Green light! Down the hill into the first left!', 'The clock is running! Over the crest and down to turn one!', 'Go! The long left is waiting at the far end!'],
+    },
     id: 'tuzla', name: 'Tuzla, Turčija', theme: 'tuzla', laps: 2, halfWidth: 6.5,
     desc: %(desc)s,
     en: { name: 'Tuzla, Turkey', desc: %(desc_en)s },
