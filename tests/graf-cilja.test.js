@@ -1,4 +1,5 @@
-// The daily progress graph toward 1.0 (tools/graf-cilja.mjs): the counting of real tracks (not test, not pending) and cars (with a category)
+// The daily progress graph toward 1.0 (tools/graf-cilja.mjs): the counting of real tracks (not test, not pending), updated tracks (grade 1 in
+// docs/dodelava-prog.md; the goal is all real tracks, O-1-14) and cars (with a category)
 // from `git grep -o`, a day's last commit in Ljubljana time, gaps filled, the ideal line from the decision day to the deadline, the SVG, and the
 // whole run on a small repository of its own (no network, no GitHub).
 //   node tests/graf-cilja.test.js
@@ -30,15 +31,18 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   const m = G.zadnjiPoDnevih([['p', s('2026-12-02T08:00:00Z')], ['q', s('2026-12-02T22:30:00Z')], ['r', s('2026-12-02T23:30:00Z')]]);
   check('a day is the last commit of that day in Ljubljana time', m.get('2026-12-02') === 'q' && m.get('2026-12-03') === 'r', JSON.stringify([...m]));
 
-  const z = G.zapolni(new Map([['2026-11-08', { proge: 10, avti: 40, imaAvte: true }], ['2026-11-11', { proge: 14, avti: 41, imaAvte: true }]]), '2026-11-12');
-  check('the days in between take the previous state, up to the given day', z.length === 5 && z[2].proge === 10 && z[4].proge === 14, z.map(p => p.dan + ':' + p.proge).join(' '));
+  const z = G.zapolni(new Map([['2026-11-08', { proge: 10, avti: 40, imaAvte: true }], ['2026-11-11', { proge: 14, avti: 41, imaAvte: true }],
+    ['2026-11-30', { proge: 20, posodobljene: 2, avti: 44, imaAvte: true }], ['2026-12-03', { proge: 20, posodobljene: 5, avti: 45, imaAvte: true }]]), '2026-12-04');
+  check('the days in between take the previous state, up to the given day', z.length === 27 && z[2].proge === 10 && z[4].proge === 14 && z[23].posodobljene === 2 && z[26].posodobljene === 5, z.map(p => p.dan + ':' + p.proge).join(' '));
 
-  const ip = G.idealna(z, 'proge');
-  check('the ideal line starts at the state of the decision day (9. 11.) and reaches 70 on 23. 12.', ip.od === '2026-11-09' && ip.na('2026-11-09') === 10 && ip.na('2026-12-23') === 70 && ip.na('2026-11-08') === null && Math.abs(ip.na('2026-11-30') - (10 + 60 * 21 / 44)) < 1e-9);
+  const ia = G.idealna(z, 'avti');
+  check('the cars ideal line starts at the state of 9. 11. and reaches 50 on 23. 12.', ia.od === '2026-11-09' && ia.na('2026-11-09') === 40 && ia.na('2026-12-23') === 50 && ia.na('2026-11-08') === null && Math.abs(ia.na('2026-11-30') - (40 + 10 * 21 / 44)) < 1e-9);
+  const ip = G.idealna(z, 'posodobljene');
+  check('the tracks ideal line starts at the updated tracks of 1. 12. (O-1-14) and reaches all real tracks on 23. 12.', ip.od === '2026-12-01' && ip.na('2026-12-01') === 2 && ip.b === 20 && ip.na('2026-12-23') === 20 && ip.na('2026-11-30') === null, JSON.stringify(ip));
 
   const svg = G.svg(z);
-  check('the SVG: two panels, a line each, the ideal lines, the goals, dark mode', /^<svg/.test(svg) && (svg.match(/class="dej"/g) || []).length === 2 && (svg.match(/class="ideal"/g) || []).length === 2 && /cilj 70/.test(svg) && /cilj 50/.test(svg) && /prefers-color-scheme: dark/.test(svg));
-  check('the table: a row a day with the ideal values', /\| 11\. 11\. 2026 \| 14 \| [\d,]+ \| 41 \|/.test(G.tabela(z)), G.tabela(z));
+  check('the SVG: two panels, a line each, the ideal lines, the goals (all 20 tracks, 50 cars), dark mode, no old goal of 70', /^<svg/.test(svg) && (svg.match(/class="dej"/g) || []).length === 2 && (svg.match(/class="ideal"/g) || []).length === 2 && /cilj 20/.test(svg) && /cilj 50/.test(svg) && !/cilj 70/.test(svg) && /Posodobljene proge/.test(svg) && /prefers-color-scheme: dark/.test(svg));
+  check('the table: a row a day with updated tracks, all tracks, cars and the ideal values', /\| 3\. 12\. 2026 \| 5 \| [\d,]+ \| 20 \| 45 \| [\d,]+ \|/.test(G.tabela(z)), G.tabela(z));
 
   // a small repository: day 1 a track and a car, day 2 a test track and a second real one
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'graf-cilja-'));
@@ -48,8 +52,12 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   git(['init', '-q', '-b', 'main']);
   w('js/tracks/a.js', "TRACK_DEFS.push({\n  id: 'a', name: 'A' });\n"); w('js/cars/x.js', "VEHICLE_DEFS.push({\n  id: 'x', cat: 'mali' });\n"); commit('2026-11-20');
   w('js/tracks/b.js', "TRACK_DEFS.push({\n  id: 'b', test: true, name: 'B' });\n"); w('js/tracks/c.js', "TRACK_DEFS.push({\n  id: 'c', name: 'C' });\n"); commit('2026-11-22');
+  const tab = (a, c) => `| Proga | Vrzeli | Ocena | Odprti PR | Račun |\n|---|---|---|---|---|\n| A (\`a\`) | malo | ${a} | #1 | |\n| C (\`c\`) | več | ${c} | | x |\n`;
+  w('docs/dodelava-prog.md', tab(3, 4)); commit('2026-11-28');
+  w('docs/dodelava-prog.md', tab(1, 4)); commit('2026-12-02');
   const r = G.iz_gita('main', dir);
   check('from git: 1 track on 20. 11., 2 on 22. 11. (the test track not), 1 car', r.get('2026-11-20').proge === 1 && r.get('2026-11-22').proge === 2 && r.get('2026-11-22').avti === 1, JSON.stringify([...r]));
+  check('from git: updated tracks unknown before docs/dodelava-prog.md, 0 with no grade 1, 1 after', r.get('2026-11-22').posodobljene == null && r.get('2026-11-28').posodobljene === 0 && r.get('2026-12-02').posodobljene === 1, JSON.stringify([...r]));
   fs.rmSync(dir, { recursive: true, force: true });
 
   console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

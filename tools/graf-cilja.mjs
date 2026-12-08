@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Dnevni napredek proti cilju 1.0: število pravih prog in avtov na `main` po dnevih (ljubljanski čas) proti cilju 70 prog in 50 avtov
-// do 23. 12. 2026, z idealno črto od odločitve o cilju (9. 11. 2026) do roka. Brez zunanjih knjižnic; samo git in Node.
+// Dnevni napredek proti cilju 1.0 na `main` po dnevih (ljubljanski čas): obstoječe proge, posodobljene (O-1-14, 1. 12. 2026; prej 70 prog),
+// in 50 avtov do 23. 12. 2026, z idealnima črtama (proge od 1. 12., avti od 9. 11.) do roka. Brez zunanjih knjižnic; samo git in Node.
 //   node tools/graf-cilja.mjs                 posodobi docs/graf-cilja.svg in tabelo v docs/graf-cilja.md iz zgodovine origin/main (ali main)
 //   node tools/graf-cilja.mjs --ref <veja>    iz druge veje
 //   node tools/graf-cilja.mjs --izpis         samo izpiše dneve (brez pisanja datotek)
 // Štetje (isto kot meni): proga = datoteka js/tracks/*.js s TRACK_DEFS.push, ki v vrstici z `id:` nima `test: true` ali `pending: true` in ni različica druge (`variantOf`, kot meni);
+// posodobljena proga = vrstica z oceno 1 (»skoraj na ravni Pikes Peaka«) v tabeli docs/dodelava-prog.md; cilj so vse prave proge zadnjega dne;
 // avto = datoteka js/cars/*.js z VEHICLE_DEFS.push in kategorijo (`cat:`); prometna vozila (brez kategorije) ne štejejo.
 // Dan je zadnji commit prve linije `main` tistega dne; dan brez commita prevzame prejšnje stanje. Plitev klon da samo del zgodovine
 // (orodje opozori; `git fetch --unshallow origin main`).
@@ -13,7 +14,9 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-export const CILJ = { proge: 70, avti: 50, rok: '2026-12-23', od: '2026-11-09' };
+export const CILJ = { avti: 50, rok: '2026-12-23', od: '2026-11-09', odProge: '2026-12-01' };
+// vrstica tabele v docs/dodelava-prog.md (Proga | Vrzeli | Ocena | Odprti PR | Račun) z oceno 1
+export const POSODOBLJENA = '^\\|[^|]*\\|[^|]*\\| *1 *\\|[^|]*\\|[^|]*\\| *$';
 const TZ = 'Europe/Ljubljana';
 
 export const dan = (sek) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(sek * 1000));
@@ -67,11 +70,15 @@ export function zapolni(poDnevih, doDne) {
   return out;
 }
 
-// idealna črta: od stanja na dan odločitve (CILJ.od) linearno do cilja na rok
+// cilj panela: avti 50; posodobljene proge = vse prave proge zadnjega dne
+export const ciljZa = (podatki, kljuc) => kljuc === 'posodobljene' ? (podatki.length ? podatki[podatki.length - 1].proge : null) : CILJ[kljuc];
+
+// idealna črta: od stanja na dan odločitve (proge 1. 12., avti 9. 11.) linearno do cilja na rok
 export function idealna(podatki, kljuc, cilj = CILJ) {
-  const z = podatki.find(p => p.dan === cilj.od) || podatki.find(p => p.dan > cilj.od);
+  const od = kljuc === 'posodobljene' ? cilj.odProge : cilj.od;
+  const z = podatki.find(p => p.dan === od) || podatki.find(p => p.dan > od);
   if (!z) return null;
-  const n = razlika(z.dan, cilj.rok), a = z[kljuc], b = cilj[kljuc];
+  const n = razlika(z.dan, cilj.rok), a = z[kljuc] || 0, b = kljuc === 'posodobljene' ? ciljZa(podatki, kljuc) : cilj[kljuc];
   return { od: z.dan, a, b, na: (d) => d < z.dan ? null : d >= cilj.rok ? b : a + (b - a) * razlika(z.dan, d) / n };
 }
 
@@ -79,7 +86,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const fmtDan = (d) => +d.slice(8) + '. ' + +d.slice(5, 7) + '.';
 
 function plosca(podatki, kljuc, naslov, x0, y0, w, h) {
-  const cilj = CILJ[kljuc], L = 34, R = 44, T = 34, B = 26, pw = w - L - R, ph = h - T - B;
+  const cilj = ciljZa(podatki, kljuc), L = 34, R = 44, T = 34, B = 26, pw = w - L - R, ph = h - T - B;
   const prvi = podatki[0].dan, n = Math.max(1, razlika(prvi, CILJ.rok));
   const ymax = Math.ceil(Math.max(cilj, ...podatki.map(p => p[kljuc] || 0)) / 10) * 10;
   const X = (d) => x0 + L + pw * razlika(prvi, d) / n, Y = (v) => y0 + T + ph * (1 - v / ymax);
@@ -102,9 +109,12 @@ function plosca(podatki, kljuc, naslov, x0, y0, w, h) {
   return s.join('\n');
 }
 
+// panel prog začne teden pred prvim dnem s tabelo dodelave (prej je ni bilo); cilj panela ostane od vseh podatkov
+const odPosodobitev = (podatki) => { const i = podatki.findIndex(p => p.posodobljene != null); return i < 0 ? podatki : podatki.slice(Math.max(0, i - 7)); };
+
 export function svg(podatki) {
   const W = 720, H = 300;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H * 2 + 36}" width="${W}" height="${H * 2 + 36}" role="img" aria-label="Napredek proti cilju 1.0: proge in avti na main po dnevih">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H * 2 + 36}" width="${W}" height="${H * 2 + 36}" role="img" aria-label="Napredek proti cilju 1.0: posodobljene proge in avti na main po dnevih">
 <style>
 svg{--bg:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e6e6e6;--s1:#257de0}
 @media (prefers-color-scheme: dark){svg{--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#333333;--s1:#338ced}}
@@ -114,20 +124,20 @@ svg{--bg:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e6e6e6;--s1:#257de0}
 .pika{fill:var(--s1);stroke:var(--bg);stroke-width:2}.hit{fill:transparent}
 </style>
 <rect class="bg" width="100%" height="100%"/>
-${plosca(podatki, 'proge', 'Prave proge na main (cilj 70 do 23. 12. 2026)', 0, 0, W, H)}
+${plosca(odPosodobitev(podatki), 'posodobljene', `Posodobljene proge na main (cilj: vseh ${ciljZa(podatki, 'posodobljene')} pravih do 23. 12. 2026)`, 0, 0, W, H)}
 ${plosca(podatki, 'avti', 'Avti na main (cilj 50 do 23. 12. 2026)', 0, H + 20, W, H)}
-<text class="t2" x="${W - 8}" y="${H * 2 + 30}" text-anchor="end">polna črta: stanje · črtkana: idealna črta od ${fmtDan(CILJ.od)}</text>
+<text class="t2" x="${W - 8}" y="${H * 2 + 30}" text-anchor="end">polna črta: stanje · črtkana: idealna črta (proge od ${fmtDan(CILJ.odProge)}, avti od ${fmtDan(CILJ.od)}) · posodobljena = ocena 1 v docs/dodelava-prog.md</text>
 </svg>
 `;
 }
 
 // tabela za docs/graf-cilja.md: zadnjih 14 dni in ena vrstica na teden pred tem
 export function tabela(podatki) {
-  const ip = idealna(podatki, 'proge'), ia = idealna(podatki, 'avti');
+  const ip = idealna(podatki, 'posodobljene'), ia = idealna(podatki, 'avti');
   const zadnji = podatki.length - 1, vrstice = podatki.filter((p, i) => i >= zadnji - 13 || (zadnji - i) % 7 === 0);
   const f = (v) => v == null ? '–' : String(Math.round(v * 10) / 10).replace('.', ',');
-  const r = ['| Dan | Proge | Idealno | Avti | Idealno |', '|---|---|---|---|---|'];
-  for (const p of vrstice) r.push(`| ${fmtDan(p.dan)} ${p.dan.slice(0, 4)} | ${p.proge} | ${f(ip && ip.na(p.dan))} | ${p.imaAvte ? p.avti : '–'} | ${f(ia && ia.na(p.dan))} |`);
+  const r = ['| Dan | Posodobljene proge | Idealno | Prave proge | Avti | Idealno |', '|---|---|---|---|---|---|'];
+  for (const p of vrstice) r.push(`| ${fmtDan(p.dan)} ${p.dan.slice(0, 4)} | ${f(p.posodobljene)} | ${f(ip && ip.na(p.dan))} | ${p.proge} | ${p.imaAvte ? p.avti : '–'} | ${f(ia && ia.na(p.dan))} |`);
   return r.join('\n');
 }
 
@@ -147,6 +157,14 @@ export function iz_gita(ref, cwd) {
     vrstice.push(...r.stdout.split('\n'));
   }
   const st = prestej(vrstice, revs);
+  // posodobljene proge: število vrstic z oceno 1 v docs/dodelava-prog.md (izpis rev:pot:število; brez datoteke ostane null)
+  for (let i = 0; i < revs.length; i += 50) {
+    const r = spawnSync('git', ['grep', '-c', '-E', POSODOBLJENA, ...revs.slice(i, i + 50), '--', 'docs/dodelava-prog.md'], { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+    if (r.status > 1) throw new Error('git grep: ' + r.stderr);
+    for (const v of r.stdout.split('\n')) { const k = v.lastIndexOf(':'), rev = v.slice(0, v.indexOf(':')); if (k > 0 && st.has(rev)) st.get(rev).posodobljene = +v.slice(k + 1); }
+  }
+  // datoteka obstaja, a nobene ocene 1: git grep -c je ne izpiše, štejemo 0
+  for (const rev of revs) if (st.get(rev).posodobljene == null && spawnSync('git', ['cat-file', '-e', rev + ':docs/dodelava-prog.md'], { cwd }).status === 0) st.get(rev).posodobljene = 0;
   const m = new Map();
   for (const [d, sha] of poDnevih) { const s = st.get(sha); if (s.proge || s.imaAvte) m.set(d, s); }
   return m;
@@ -160,9 +178,9 @@ function main() {
   if (git(['rev-parse', '--is-shallow-repository'], { cwd: koren }).trim() === 'true') console.error('opozorilo: plitev klon, zgodovina je nepopolna (git fetch --unshallow origin main)');
   const podatki = zapolni(iz_gita(ref, koren), dan(Date.now() / 1000));
   if (!podatki.length) { console.error('ni podatkov na ' + ref); process.exit(1); }
-  const z = podatki[podatki.length - 1], ip = idealna(podatki, 'proge'), ia = idealna(podatki, 'avti');
-  const povzetek = `${fmtDan(z.dan)} ${z.dan.slice(0, 4)}: ${z.proge}/${CILJ.proge} prog (idealno ${ip ? Math.round(ip.na(z.dan)) : '–'}), ${z.avti}/${CILJ.avti} avtov (idealno ${ia ? Math.round(ia.na(z.dan)) : '–'}); do roka še ${Math.max(0, razlika(z.dan, CILJ.rok))} dni`;
-  if (a.includes('--izpis')) { for (const p of podatki) console.log(p.dan, p.proge, p.imaAvte ? p.avti : '-'); console.log(povzetek); return; }
+  const z = podatki[podatki.length - 1], ip = idealna(podatki, 'posodobljene'), ia = idealna(podatki, 'avti');
+  const povzetek = `${fmtDan(z.dan)} ${z.dan.slice(0, 4)}: ${z.posodobljene ?? 0}/${z.proge} posodobljenih prog (idealno ${ip ? Math.round(ip.na(z.dan)) : '–'}), ${z.avti}/${CILJ.avti} avtov (idealno ${ia ? Math.round(ia.na(z.dan)) : '–'}); do roka še ${Math.max(0, razlika(z.dan, CILJ.rok))} dni`;
+  if (a.includes('--izpis')) { for (const p of podatki) console.log(p.dan, p.posodobljene ?? '-', p.proge, p.imaAvte ? p.avti : '-'); console.log(povzetek); return; }
   writeFileSync(path.join(koren, 'docs/graf-cilja.svg'), svg(podatki));
   const md = path.join(koren, 'docs/graf-cilja.md');
   if (existsSync(md)) {
