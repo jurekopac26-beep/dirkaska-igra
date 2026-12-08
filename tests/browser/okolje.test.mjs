@@ -4,7 +4,7 @@
 // and 1.5 MB of buffers); the beds and the calls under the engine (rendered offline: SfxOkolje.probe against Sfx.probe); the setting (Normalno
 // by default, Tiho half of it, Glasno twice, Izklop nothing; kept between launches); the night, the rain and the winter (no birds, no insects); the load (a frame's share,
 // an offline render); Rio do Rastro's birds and forest (Ouninpohja, a test track since 8. 11. 2026, stood here before); Pikes Peak without our wind; on a second page with the browser's speech stubbed, Spa's
-// announcer and shouts (never over the commentator, cut off by him), its cows' bells, Marrakesh's traffic and pigeons.
+// announcer and shouts (never over the commentator, cut off by him), its cows' bells, Crystal Palace's traffic and pigeons.
 //   node tests/browser/okolje.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 import fs from 'node:fs';
@@ -42,7 +42,7 @@ const stub = () => {
 
 // 9. a second page, the commentator on and the speech stubbed: Spa's announcer and shouts by the stands (the player's car held on the
 // grid; the test's gaps and chances: SfxOkolje.opts) only once the commentator has been quiet 3 s, never over him, his line cutting
-// ours off at once; Spa's cows' bells as the car passes a herd; Marrakesh's traffic and its pigeons; the new calls under the engine
+// ours off at once; Spa's cows' bells as the car passes a herd; Crystal Palace's traffic and its pigeons; the new calls under the engine
 async function speech() {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'spa', sound: 1, comm: 1, rivals: 0 }, { width: 480, height: 270 }, { init: stub });
   await page.evaluate(() => Sfx.resume());
@@ -98,12 +98,12 @@ async function speech() {
   const hl = H.length ? H[H.length - 1].L.n : {};
   T.check('Spa: the cows\' bells as the car passes a herd', !!h0 && H.some(x => x.L.herd) && hl.herds > h0.n0.herds && hl.strikes > h0.n0.strikes, JSON.stringify({ h0, at: H.map(x => [x.s, x.L.herd ? 1 : 0]), n: hl }));
 
-  // Marrakesh: its traffic, its pigeons (now and then: the test's chance)
-  await startTrack(page, 'marrakesh');
+  // Crystal Palace (a town round the park; Marrakesh a test track since 26. 11., no sounds): its traffic, its pigeons (now and then: the test's chance)
+  await startTrack(page, 'cpalace');
   await page.evaluate(() => { window.__game.autoDrive = true; SfxOkolje.opts.cooP = 5; });
   await frame(0); const m0 = await page.evaluate(() => [SfxOkolje.prep(), SfxOkolje.levels()]), M = [];
   for (let k = 0; k < 10; k++) M.push(await frame(0.5));
-  T.check('Marrakesh: the town\'s traffic and its pigeons', m0[0] && m0[1].voices.includes('coos') && M.some(x => (x.L.beds.traffic || 0) > 0.01) && M[M.length - 1].L.n.coos > m0[1].n.coos,
+  T.check('Crystal Palace: the town\'s traffic and its pigeons', m0[0] && m0[1].voices.includes('coos') && M.some(x => (x.L.beds.traffic || 0) > 0.01) && M[M.length - 1].L.n.coos > m0[1].n.coos,
     JSON.stringify({ voices: m0[1].voices, traffic: M.map(x => x.L.beds.traffic || 0), coos: M[M.length - 1].L.n.coos - m0[1].n.coos }));
   await page.evaluate(() => { SfxOkolje.opts.cooP = 0.12; });
 
@@ -155,12 +155,12 @@ try {
   T.check('Nürburg: the forest most of the way, and its villages', cover('nring', 'gozd') > 0.5 && has('nring', 'vas'), 'forest ' + cover('nring', 'gozd').toFixed(2));
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));
   T.check("Chapman's Peak: the sea", cover('chapman', 'morje') > 0.2, 'sea ' + cover('chapman', 'morje').toFixed(2));
-  T.check('Marrakesh (in the town): little forest, no village of its own', cover('marrakesh', 'gozd') < 0.2 && !has('marrakesh', 'vas'), 'forest ' + cover('marrakesh', 'gozd').toFixed(2));
+  T.check('Crystal Palace (in the town): little forest, no village of its own', cover('cpalace', 'gozd') < 0.2 && !has('cpalace', 'vas'), 'forest ' + cover('cpalace', 'gozd').toFixed(2));
   // (nabor 3: the herds where World.life put cows or sheep by the road, a town's traffic and pigeons, a circuit's announcer by its stands)
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
   T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
-  T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
+  T.check('Crystal Palace: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('cpalace', 'mesto') && has('cpalace', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
   T.check('no announcer on an open road (Rio do Rastro), no herd at Medvode, no wind of ours at Pikes Peak (its own: js/sfx.js)', Z.rastro && !has('rastro', 'razglas') && !has('medvode', 'krave') && Z.pikes && !has('pikes', 'veter'), sets);
 
   // 2. a race at Medvode with the sound on (the autopilot, the church's bell certain: SfxOkolje.opts)
