@@ -337,7 +337,7 @@ if (opt.shard != null) {
   list = mine;
 }
 // --related on a session's machine runs the Node tests only (8. 12. 2026, »test:related naj bo lokalno hitrejši«: js/menu.js's 7 related tests
-// took long, the browser's menu test alone ~45 of them, with software WebGL one at a time): the related browser tests are named, and run
+// took 19 min (1140 s), the browser's menu test alone 17 of them, with software WebGL one at a time): the related browser tests are named, and run
 // on GitHub (tests.yml: every browser test, or the short round's, when the pull request is »Ready for review« and on each push after it;
 // none is left out there). --brskalnik (or TEST_BRSKALNIK=1): them too, here. On GitHub (GITHUB_ACTIONS) and with --list: every related test
 const CI_BRSKALNIK = opt.related && !opt.list && !opt.brskalnik && !process.env.TEST_BRSKALNIK && !process.env.GITHUB_ACTIONS ? list.filter(f => f.startsWith('browser/')) : [];
