@@ -37,6 +37,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // above all, minibuses, lorries from the docks, few motorbikes and buses
     traffic: { mix: [0.58, 0.2, 0.06, 0.04, 0.12], bike: 4000 },
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do Kororja',
+    // the course flyover before a fresh time trial (Render.pkFly, as on Pikes Peak and Katu-Jaryk): its captions, [metres after the start line
+    // (-1: the finish), name]: the bridge, the causeways over the lagoon, the mangroves in the shallows and the wooded hill above the town
+    fly: [[0, 'START'], [300, 'Most čez kanal'], [850, 'Nasipi ob laguni'], [1380, 'Mangrove v plitvini'], [2300, 'Gozdnati grič'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Most čez kanal", "d": 300.0, "say": ["Onto the bridge! The lagoon on both sides, turquoise and deep blue!", "Over the channel between the islands, flat out!"]},

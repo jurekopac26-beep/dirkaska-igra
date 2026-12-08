@@ -9,6 +9,7 @@ Glavna cesta z južnega roba otoka Babeldaob čez most na otok Koror, ob laguni 
 - **Promet**: dvoboj z enim tekmecem po odprti cesti v obe smeri: predvsem avtomobili in poltovornjaki, kombiji, tovornjaki; ob cesti redki kolesarji.
 - **Policija**: beg pred policijo do Kororja. Patrulje imajo ob bokih generičen napis POLICE (brez imena ali znaka katere koli službe), v rezultatih pobega piše »Do Kororja v …«.
 - **Imena pod uro**: Most čez kanal, Nasipi ob laguni, Otoček z gozdom, Mangrove v plitvini, Levi ob laguni, Gozdnati grič, Desni na klancu (najostrejši ovinek, ~70°), Zgornji desni in Koror na cilju; komentator ima na tej progi svoje stavke ob startu, ob cilju in ob pobegu.
+- **Prelet proge** (`def.fly`, `Render.pkFly`, kot Pikes Peak in Katu-Jaryk): pred kronometrom (ob startu iz menija) TV kamera v 11,5 s preleti progo od starta čez most, nad nasipi in mangrovami v laguni ter nad gozdnatim gričem do cilja, z napisi START, Most čez kanal, Nasipi ob laguni, Mangrove v plitvini, Gozdnati grič in CILJ (z višino). Preskok s tipko ali dotikom.
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (zglajena). OpenStreetMap nima podatka o širini ceste; v igri je cesta široka 10 m, da je prostora za tekmece. Višine so iz višinskega modela Copernicus DEM GLO-30, očiščene (drseča mediana, glajenje, največ 12 %); most je v višinah poravnan (`mostovi` v `tools/proga/proge.json`).
 
 Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.koror`, tropski kot Savusavu):
