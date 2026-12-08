@@ -46,6 +46,15 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Sedlo · 538 m", "d": 5005.0, "say": ["Over the saddle, the highest point of the road!", "The top of the climb, now down to the end!"]},
       {"n": "Konec ceste · 505 m", "d": 5880.0, "say": ["The end of the road, the last monastery above!", "Nearly there, the road runs out at the rock!"]}
     ],
+    // the flyover before a time trial (Render: pkFly): [metres after the start line (-1: the finish), caption]; the places of def.names
+    fly: [[0, 'START'], [900, 'Pod stebri'], [1600, 'Samostan ob cesti'], [2578, 'Serpentina 1'], [3840, 'Serpentina 2'], [5005, 'Sedlo'], [-1, 'CILJ']],
+    // the turn numbers (the HUD's OVINEK n/N in a time trial, the corner boards): no official count for this road, so the modelled corners
+    // of OpenStreetMap's line between the start and the finish, one after another (N: their number)
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const L = T.corners.filter(c => c.s0 > T.startS && c.s0 < T.finishS).sort((a, b) => a.s0 - b.s0);
+      return (T.turnList = L.map((c, k) => ({ s: c.s0, n: k + 1, sev: c.sev, dir: c.dir })));
+    },
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, six kilometres through the rock pillars, and you start {grid}.", "Here we are in the village below the pillars of Meteora. Tight bends, two hairpins, and you line up {grid}.", "Welcome to the pillars of Meteora! {cars} cars heading for the end of the road. You start {grid}."],

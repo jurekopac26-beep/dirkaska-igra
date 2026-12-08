@@ -2,14 +2,14 @@
    WORLD — Meteora, Greece (docs/proge/meteora.md): the road from the village of Kastraki up between the sandstone and conglomerate pillars
    above the plain of Thessaly, past the monasteries on the rock tops, to the end of the road below the last of them. Built by the shared world
    of the mountain passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.meteora) and its own landmarks (L.pre, L.extra):
-   - the pillars: on the land cover's rock cells (def.lc class 4: ESA WorldCover's bare rock and the model's steep slopes, tools/proga) away
-     from the road, steep, rounded columns of grey conglomerate, darker streaks down them, from the lowest ground round them up to a little
-     above the model's highest point there (Copernicus DEM GLO-30's 30 m cells round off the narrow tops);
+   - the pillars: shaped by the elevation model (Copernicus DEM GLO-30): its local tops with a relief of their own near the land cover's rock
+     cells (def.lc class 4) or a monastery; their outline from where the model's ground falls away round each top, the near-sheer walls the
+     30 m cells round off rebuilt between the foot and a flat lid, grey and buff conglomerate in beds, darker streaks where the rain runs;
    - the monasteries: OpenStreetMap's footprints away from the village (more than ~1.5 km along the road from the start), in place of the
      shared builder's huts: walls of pale stone and ochre plaster on a plinth, low gables of red tiles, small dark windows, one small dome on
      the largest building of each group;
    - in Kastraki the shared builder's houses with red tiled roofs, the oak scrub and the plane trees (forest 'med').
-   Steel barriers and low stone walls on the drop side; the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic:
+   On the drop side the steel barrier in the village and on the hairpins, the low stone wall among the monasteries (L.railStone); the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic:
    no names, letters, signs or symbols
    ========================================================================= */
 (function () {
@@ -43,6 +43,14 @@
   let MONA = [];   // (the monasteries' buildings: OpenStreetMap's footprints away from the village, taken from the shared builder)
   const VILLAGE = 1500;   // (metres along the road from the start: Kastraki's houses; beyond it the monasteries')
 
+  /* ---- the drop side: in Kastraki and on the two hairpins the steel barrier, from the village up among the monasteries the low wall of the
+     conglomerate's stone (the approximation: where each stands is not in the map's data) ---- */
+  const PINS = [2578, 3840];   // (metres from the start: the two hairpins, def.names)
+  LOOK.railStone = function (i) {
+    const d = (i - T.idx(T.startS)) * T.ds;
+    return d > VILLAGE && !PINS.some(p => Math.abs(d - p) < 160);
+  };
+
   /* ---- before the terrain: the monasteries' buildings taken from the shared builder's huts (L.extra builds them), the village's left to it ---- */
   LOOK.pre = function ({ blds }) {
     const i0 = T.idx(T.startS);
@@ -58,41 +66,109 @@
   LOOK.extra = function ({ scen, out }) {
     const G = (x, z) => caGround(x, z);
     const st = { pillars: 0, buildings: 0, windows: 0, domes: 0 };
-    const def = T.def, L = def.lc, R = rng(LOOK.seed + 33);
+    const def = T.def, R = rng(LOOK.seed + 33);
 
-    // the pillars: the rock cells' local tops on a 48 m grid, at least 35 m from the road and 25 m from any monastery
-    if (L) {
-      const cand = new Map();
-      for (let j = 0; j < L.nz; j++) for (let i = 0; i < L.nx; i++) {
-        const x = L.x0 + (i + 0.5) * L.cell, z = L.z0 + (j + 0.5) * L.cell;
-        if (vrLC(x, z) !== 4) continue;
-        if (vrDist(x, z) < 35 || MONA.some(b => Math.hypot(b.x - x, b.z - z) < 25)) continue;
-        const y = G(x, z), key = Math.floor(x / 48) + ',' + Math.floor(z / 48), o = cand.get(key);
-        if (!o || y > o.y) cand.set(key, { x, z, y });
+    // the pillars, shaped by the elevation model: its local tops (the highest within ~32 m) with a relief of their own (at least 25 m above
+    // the lowest ground ~64 m round them), with the rock cells on their sides (within ~120 m) or a monastery, and the tops of the cliffs the
+    // rock cells' clusters climb to; away from the road. From each top, in 24 directions, the model's ground is followed outward (up to
+    // ~70 m): to the lid (rTop, where it falls below the pillar's flat top) and to the foot (rBase, four fifths of the relief down). Between
+    // the foot and the lid stand the near-sheer walls the 30 m cells round off (grey and buff conglomerate in horizontal beds, darker
+    // streaks down them where the rain runs); the flat lid under the model's summit, lowered under the monasteries on it, so they stand on top
+    const stebri = [];
+    if (def.dem) {
+      const D = def.dem, S = 16, gx0 = D.x0 + 8, gz0 = D.z0 + 8, nx = Math.floor((D.nx - 1) * D.cell / S), nz = Math.floor((D.nz - 1) * D.cell / S);
+      const H = new Float32Array(nx * nz);
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = G(gx0 + i * S, gz0 + j * S);
+      const at = (i, j) => H[clamp(j, 0, nz - 1) * nx + clamp(i, 0, nx - 1)], cand = [];
+      for (let j = 3; j < nz - 3; j++) for (let i = 3; i < nx - 3; i++) {
+        const y = at(i, j); let top = true;
+        for (let b = -2; b <= 2 && top; b++) for (let a = -2; a <= 2; a++) if ((a || b) && at(i + a, j + b) > y) { top = false; break; }
+        if (!top) continue;
+        let lo = y; for (let k = 0; k < 16; k++) { const t = k / 16 * Math.PI * 2; lo = Math.min(lo, at(i + Math.round(Math.cos(t) * 4), j + Math.round(Math.sin(t) * 4))); }
+        const x = gx0 + i * S, z = gz0 + j * S, rel = y - lo;
+        if (rel < 25 || vrDist(x, z) < 30 || vrDist(x, z) > 400) continue;   // (within the detailed ground, caGround < 470 m)
+        let rock = MONA.some(b => Math.hypot(b.x - x, b.z - z) < 120);
+        for (let k = 0; k < 12 && !rock; k++) { const t = k / 12 * Math.PI * 2; for (const r of [0, 40, 80, 120]) if (vrLC(x + Math.cos(t) * r, z + Math.sin(t) * r) === 4) { rock = true; break; } }
+        if (rock) cand.push({ x, z, y, rel });
       }
-      const tops = [...cand.values()].sort((a, b) => b.y - a.y).slice(0, 48);
-      const RC = LOOK.rockCols, streak = [0.42, 0.41, 0.38];
-      for (const p of tops) {
-        const r = 9 + R() * 9, sides = 10;
-        let lo = p.y; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; lo = Math.min(lo, G(p.x + Math.cos(a) * r * 1.6, p.z + Math.sin(a) * r * 1.6)); }
-        const top = p.y + 6 + R() * 6, H = top - lo + 2;
-        if (H < 10) continue;
-        const g = scen.get(p.x, p.z), col = vary(RC[Math.floor(R() * RC.length)], R, 0.04);
-        // the column: three stacked drums, the sides nearly sheer, a little narrower to the top; then the rounded cap
-        const h1 = H * 0.45, h2 = H * 0.35, h3 = H * 0.2;
-        cyl(g, p.x, lo - 2, p.z, r * 1.12, h1, sides, col, null, r * 1.04);
-        cyl(g, p.x, lo - 2 + h1, p.z, r * 1.04, h2, sides, vary(col, R, 0.03), null, r * 0.98);
-        cyl(g, p.x, lo - 2 + h1 + h2, p.z, r * 0.98, h3, sides, col, null, r * 0.9);
-        cyl(g, p.x, lo - 2 + H, p.z, r * 0.9, r * 0.22, sides, col, vary(col, R, 0.05), r * 0.62);
-        cyl(g, p.x, lo - 2 + H + r * 0.22, p.z, r * 0.62, r * 0.12, sides, col, col, r * 0.2);
-        // the darker streaks where the rain runs down (thin slabs on the face)
-        for (let k = 0; k < 3; k++) {
-          const a = R() * Math.PI * 2, hh = H * (0.4 + R() * 0.4);
-          box(g, p.x + Math.cos(a) * (r * 1.0 + 0.05), lo - 2 + H - hh / 2 - 1, p.z + Math.sin(a) * (r * 1.0 + 0.05), 1.2 + R() * 1.6, hh, 0.12, Math.PI / 2 - a, streak);
+      // (and the rock cells' clusters on the 96 m grid: from the highest cell of each up the model's slope to the top of its cliff; most of the
+      // pillars are narrower than the model's cells, so its summits are few, but the bare rock of their walls is in the land cover)
+      const LC = def.lc, cl = new Map();
+      if (LC) for (let j = 0; j < LC.nz; j++) for (let i = 0; i < LC.nx; i++) {
+        const x = LC.x0 + (i + 0.5) * LC.cell, z = LC.z0 + (j + 0.5) * LC.cell;
+        if (vrLC(x, z) !== 4) continue;
+        const k = Math.floor(x / 96) + ',' + Math.floor(z / 96), o = cl.get(k) || { x, z, y: -1e9, n: 0 }, y = G(x, z); o.n++;
+        if (y > o.y) { o.x = x; o.z = z; o.y = y; } cl.set(k, o);
+      }
+      for (const o of cl.values()) {
+        if (o.n < 3) continue;
+        let x = o.x, z = o.z, y = o.y;
+        for (let it = 0; it < 12; it++) { let bx = x, bz = z, by = y;
+          for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2, xx = x + Math.cos(t) * 8, zz = z + Math.sin(t) * 8, yy = G(xx, zz); if (yy > by) { bx = xx; bz = zz; by = yy; } }
+          if (by <= y) break; x = bx; z = bz; y = by; }
+        let lo = y; for (let k = 0; k < 16; k++) { const t = k / 16 * Math.PI * 2; lo = Math.min(lo, G(x + Math.cos(t) * 64, z + Math.sin(t) * 64)); }
+        if (y - lo >= 25 && vrDist(x, z) >= 30 && vrDist(x, z) <= 400) cand.push({ x, z, y, rel: y - lo });
+      }
+      // (the monasteries' own rocks first: every one of them stands on a pillar's top; its OSM footprints grouped, the model's ground falling away from it gives the wall)
+      const grp = [];
+      for (const b of MONA) { let q = grp.find(o => Math.hypot(o.x - b.x, o.z - b.z) < 45); if (!q) grp.push(q = { x: b.x, z: b.z, n: 0, sx: 0, sz: 0, bs: [] }); q.bs.push(b); q.sx += b.x; q.sz += b.z; q.n++; q.x = q.sx / q.n; q.z = q.sz / q.n; }
+      for (const q of grp) { if (vrDist(q.x, q.z) > 400) continue; const y = G(q.x, q.z); let lo = 1e9;
+        for (let k = 0; k < 16; k++) { const t = k / 16 * Math.PI * 2; lo = Math.min(lo, G(q.x + Math.cos(t) * 64, q.z + Math.sin(t) * 64)); }
+        if (q.bs.every(b => vrDist(b.x, b.z) > 20)) cand.push({ x: q.x, z: q.z, y, rel: y - lo, mona: q.bs }); }
+      cand.sort((a, b) => (b.mona ? 1e3 : 0) + b.rel - (a.mona ? 1e3 : 0) - a.rel);
+      const ND = 24, RC = LOOK.rockCols, march = (p, t, hh, r0) => { let r = r0; while (r < 48 && G(p.x + Math.cos(t) * r, p.z + Math.sin(t) * r) > hh) r += 4; return r; };
+      for (const p of cand) {
+        if (stebri.length >= 40) break;
+        if (stebri.some(o => Math.hypot(o.x - p.x, o.z - p.z) < Math.max(36, o.r + 24))) continue;   // (no two overlapping)
+        const dirs = []; for (let k = 0; k < ND; k++) dirs.push(k / ND * Math.PI * 2);
+        let lid = p.y - p.rel * 0.15, rT, rB, rW, near = [];
+        if (p.mona) {   // (a monastery's rock: the top its footprint and 6 m round it, 22 m over its highest ground; the wall down to the model's ground all round)
+          const cs = [], cg = b => { const c = Math.cos(b.ang), s = Math.sin(b.ang); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [b.x + c * u * b.L / 2 - s * v * b.W / 2, b.z + s * u * b.L / 2 + c * v * b.W / 2]); };
+          let top = -1e9; for (const b of p.mona) for (const [x, z] of cg(b)) { cs.push([x - p.x, z - p.z]); top = Math.max(top, G(x, z)); }
+          lid = top + 22;
+          rW = dirs.map(t => { let r = 0; for (const [u, v] of cs) { const d = Math.hypot(u, v), a = Math.abs(((Math.atan2(v, u) - t) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI); if (a < 0.7 || d < 4) r = Math.max(r, d * Math.cos(Math.min(a, 1.2))); } return clamp((r + 6) * (0.88 + R() * 0.28), 10, 48); });   // (no round tower: a lumpy rock)
+          for (let q = 0; q < 1; q++) rW = rW.map((r, k) => (r * 2 + rW[(k + 1) % ND] + rW[(k + ND - 1) % ND]) / 4);
+          rT = rW.map(r => r * 0.9);
+          for (const b of p.mona) b.top = lid;
+        } else {
+        const foot = p.y - p.rel * 0.8;
+        rT = dirs.map(t => march(p, t, lid, 0)), rB = dirs.map((t, k) => march(p, t, foot, rT[k]));
+        // (the monasteries on it: the lid under their lowest ground; those far down its side keep their place, the wall drawn in before them)
+        near = MONA.filter(b => Math.hypot(b.x - p.x, b.z - p.z) < Math.max(...rB) + 10);
+        const bLo = b => { const c = Math.cos(b.ang), s = Math.sin(b.ang); let m = 1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) m = Math.min(m, G(b.x + c * u - s * v, b.z + s * u + c * v)); return m; };
+        for (const b of near) { const yb = bLo(b); if (yb > p.y - p.rel * 0.55) lid = Math.min(lid, yb - 0.4); }
+        rT = dirs.map(t => march(p, t, lid, 0)); rB = dirs.map((t, k) => Math.max(march(p, t, foot, rT[k]), rT[k] + 6));
+        rW = rB.map((r, k) => Math.max(r * 0.94, rT[k] + 4));
+        rW = rW.map((r, k) => (r * 2 + rW[(k + 1) % ND] + rW[(k + ND - 1) % ND]) / 4);   // (smoothed)
+        for (const b of near) { if (bLo(b) > lid) continue;
+          const d = Math.hypot(b.x - p.x, b.z - p.z), a = Math.atan2(b.z - p.z, b.x - p.x), hd = Math.hypot(b.L, b.W) / 2 + 2;
+          for (let k = 0; k < ND; k++) { const da = Math.abs(((dirs[k] - a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI); if (da * d < hd + 6 && rW[k] > d - hd) rW[k] = Math.max(rT[k] + 3, d - hd); } }
         }
+        for (let k = 0; k < ND; k++) { const t = dirs[k]; while (rW[k] > rT[k] + 3 && vrDist(p.x + Math.cos(t) * rW[k], p.z + Math.sin(t) * rW[k]) < 14) rW[k] -= 2; }
+        const yB = dirs.map((t, k) => { let m = 1e9; for (let r = rW[k] * 0.9; r <= rW[k] + 12; r += 4) m = Math.min(m, G(p.x + Math.cos(t) * r, p.z + Math.sin(t) * r)); return m - 2; });
+        for (let k = 0; k < ND; k++) yB[k] = Math.min(yB[k], lid - (p.mona ? 22 : 4));   // (where the model's ground runs on into the massif: a short wall, buried)
+        if (yB.map(v => lid - v).sort((u, v) => u - v)[ND >> 1] < 10) continue;   // (a wall of at least 10 m on half its round)
+        const g = scen.get(p.x, p.z), col = vary(RC[Math.floor(R() * RC.length)], R, 0.04), NR = clamp(Math.round((lid - Math.min(...yB)) / 12), 3, 8);
+        const dk = dirs.map(() => R() < 0.3 ? 0.72 + R() * 0.16 : 0.96 + R() * 0.06), bed = [];
+        for (let q = 0; q <= NR; q++) bed.push(q % 2 ? 0.94 : 1.0 + R() * 0.03);
+        const P3 = (k, r, y) => [p.x + Math.cos(dirs[k % ND]) * r, y, p.z + Math.sin(dirs[k % ND]) * r];
+        const yR = (k, q) => yB[k % ND] + (lid - 1.6 - yB[k % ND]) * q / NR, rR = (k, q) => rW[k % ND] * (1 - 0.05 * q / NR) * (q % 2 ? 0.985 : 1);
+        for (let k = 0; k < ND; k++) {
+          for (let q = 0; q < NR; q++) {
+            const c = [col[0] * dk[k] * bed[q], col[1] * dk[k] * bed[q], col[2] * dk[k] * bed[q]];
+            g.quadO(P3(k, rR(k, q), yR(k, q)), P3(k + 1, rR(k + 1, q), yR(k + 1, q)), P3(k + 1, rR(k + 1, q + 1), yR(k + 1, q + 1)), P3(k, rR(k, q + 1), yR(k, q + 1)), c, [p.x, (yR(k, q) + yR(k, q + 1)) / 2, p.z]);
+          }
+          // (the rounded edge, then the flat lid in to the model's summit)
+          const rE = rR(k, NR), rE1 = rR(k + 1, NR), ri = Math.max(rT[k] * 0.9, 2), ri1 = Math.max(rT[(k + 1) % ND] * 0.9, 2), cl = vary(col, R, 0.03);
+          g.quadO(P3(k, rE, lid - 1.6), P3(k + 1, rE1, lid - 1.6), P3(k + 1, rE1 * 0.93, lid), P3(k, rE * 0.93, lid), cl, [p.x, lid - 6, p.z]);
+          g.quadO(P3(k, rE * 0.93, lid), P3(k + 1, rE1 * 0.93, lid), P3(k + 1, ri1, lid), P3(k, ri, lid), cl, [p.x, lid - 6, p.z]);
+          if (Math.min(...rT) < 5) g.triO(P3(k, ri, lid), P3(k + 1, ri1, lid), [p.x, lid, p.z], cl, [p.x, lid - 6, p.z]);
+        }
+        stebri.push({ x: p.x, z: p.z, r: Math.max(...rW), y: lid });
         st.pillars++;
       }
     }
+    out.dyn.stebri = stebri;   // (Sfx: the engine's echo off the pillars' walls)
 
     // the monasteries: pale stone and ochre walls on a plinth, low gables of red tiles, small dark windows near the road
     const WALL = [[0.86, 0.82, 0.74], [0.8, 0.74, 0.62], [0.74, 0.66, 0.52], [0.9, 0.88, 0.82]];
@@ -100,6 +176,7 @@
     for (const b of MONA) {
       const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), d = vrDist(b.x, b.z); let lo = 1e9, hi = -1e9;
       for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const yq = G(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, yq); hi = Math.max(hi, yq); }
+      if (b.top != null) lo = hi = b.top;   // (on its pillar's top)
       const area = b.L * b.W, fl = b.h > 0 ? clamp(Math.round(b.h / 3.4), 1, 3) : area > 250 ? 2 : 1, H = fl * 3.4;
       const wc = vary(WALL[Math.floor(R() * WALL.length)], R, 0.03), rc = vary(LOOK.roofs[Math.floor(R() * LOOK.roofs.length)], R, 0.04);
       box(g, b.x, lo - 0.6, b.z, b.L + 0.3, hi - lo + 1.0, b.W + 0.3, b.ang, stone, null, true);   // (the stone plinth down the slope)

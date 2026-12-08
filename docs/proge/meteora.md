@@ -10,16 +10,19 @@ Cesta k samostanom na stebrih Meteore nad dolino Tesalije v pravem merilu (5,9 k
 - **Policija**: beg pred policijo do konca ceste; patrulje imajo samo generičen napis POLICE.
 - **Imena pod uro**: Kastraki · 262 m, Pod stebri · 290 m, Samostan ob cesti · 337 m, Serpentina 1 · 403 m, Serpentina 2 · 488 m, Sedlo · 538 m, Konec ceste · 505 m (samo zemljepisna in opisna imena; samostani brez imen in svetnikov, brez lokalov in trgovin).
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (zglajena), cesta v igri široka 7 m, po en pas v vsako smer. Višine iz Copernicus DEM GLO-30, očiščene: do ~12 % navzgor, za sedlom do ~7 % navzdol, +250 m od štarta do cilja.
-- **Brez padca**: padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026); v serpentinah jeklena ograja, drugod ob cesti gozd, grmičevje in trava (izletna cona na manj kot polovici dolžine).
+- **Brez padca**: padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026); na strani prepada v vasi in v obeh serpentinah (±160 m) jeklena ograja, med samostani (od 1,5 km dalje) nizek kamnit zid (`L.railStone` v skupnem graditelju); drugod ob cesti gozd, grmičevje in trava (izletna cona na manj kot polovici dolžine).
+- **Prelet** pred kronometrom (`fly`): štart, Pod stebri, Samostan ob cesti, obe serpentini, Sedlo, cilj.
+- **Številke ovinkov** (OVINEK n/N v kronometru, table ob ovinkih): uradnega števila ni, zato so oštevilčeni zaporedno modelirani ovinki črte iz OSM med štartom in ciljem.
+- **Zvok**: odmev motorja od sten stebrov, glasnejši bliže steni (do ~120 m od nje).
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.meteora` in lastnimi deli v `js/world-meteora.js`):
 
-- **Stebri**: sivi konglomerat s temnimi progami, postavljeni na celice gole skale v rabi tal (ESA WorldCover, Sentinel-2), najvišji v vsakem polju 48 m, najmanj 35 m od ceste; do 48 stebrov, vsak od najnižjih tal do vrha in še 6–12 m nad terenom.
+- **Stebri** (8. 12. 2026): samo na podrobnih tleh do ~400 m od ceste (dlje so tla iz grobega DEM 250 m). Najprej skupine stavb samostanov iz OSM (stavbe do 45 m narazen): ob vsaki skupini je steber, njegov vrh je obris stavb in ~6 m okoli njih, 22 m nad najvišjimi tlemi pod njimi, stavbe stojijo na njem, stena se spušča do tal modela vse naokoli (24 smeri, nepravilen obris, plasti konglomerata). Nato lokalni vrhovi Copernicus DEM GLO-30 in gruče gole skale v rabi tal z višinsko razliko najmanj 25 m, obris v 24 smereh tam, kjer tla modela padejo; steber se ne postavi, če je stena na polovici obsega nižja od 10 m. Stebri se ne prekrivajo in so vsaj ~14 m od ceste.
 - **Samostani**: obrisi stavb iz OpenStreetMap več kot 1,5 km od štarta, narisani generično: kamnit podstavek, svetle ali okraste stene, opečnate dvokapne strehe, okna ob cesti, ena kupola v vsaki skupini stavb. Brez napisov, simbolov in imen.
 - **Kastraki**: hiše z opečnatimi strehami po obrisih iz OSM (skupni graditelj).
 - **Raba tal**: gozd 44 %, grmičevje 29 %, trava 19 %, pozidano 6 %, gola skala in melišča 1 %, vode ni.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM): ravnina Tesalije, gore Pinda.
-- **Približki**: stebri stojijo na skalnih celicah rabe tal, ne na resničnih legah posameznih stebrov; drevesa, grmičevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti; stavbe so preproste oblike po obrisih.
+- **Približki**: zglajeni DEM 30 m ob cesti nima prave višine sten, zato so stebri pod samostani dvignjeni za 22 m po oceni, ne po meritvi; ožji stebri brez samostana so zliti ali jih ni, obrisi so zglajeni; kje je zid in kje ograja, v podatkih OSM ni, razdelitev je približek; drevesa, grmičevje, skale in gledalci so razporejeni po rabi tal in legi ob cesti; stavbe so preproste oblike po obrisih.
 - **Meni**: maketa `assets/tracks/meteora.webp` in `-rain.webp` (`maketa-menija/orodja/proge_igra.json`), posnetek Serpentine 1 `assets/maps/corner-meteora.webm` (`tools/menu-corners.json`). Obremenitev telefona: 171 klicev risanja, 386 tisoč oglišč, največ 205 in 543 tisoč (`tests/golden/perf.json`). Test: `tests/meteora.test.js`.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py meteora --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
