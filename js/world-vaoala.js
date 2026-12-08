@@ -10,10 +10,15 @@
 //     OpenStreetMap gives no species; croton is the common hedge plant of Samoan villages);
 //   - OpenStreetMap's houses (def.bld) as the houses of a Samoan village (one storey of painted block walls on a raised concrete floor, a low
 //     hipped roof of corrugated iron), instanced, instead of the shared world's alpine huts (below, »houses«);
-//   - the sea seen from the ridge (the far terrain's wet nodes, def.farDem.lake): the deep blue of open water instead of the default grey-blue.
+//   - behind that edge, 14-36 m from the road where the land cover is forest or bush, a second, denser band: the vine's big blankets, tree
+//     ferns, wild banana and the pioneer trees of the secondary forest with their flat umbrella crowns over it (albizia and Macaranga:
+//     an assumption by the forest's kind, ESA WorldCover gives no species);
+//   - the sea seen from the ridge (the far terrain's wet nodes, def.farDem.lake): the deep blue of open water instead of the default grey-blue,
+//     and the coast below the road by OpenStreetMap (tools/vaoala/obala.py): the reef flat (natural=reef) pale turquoise, the surf on its edge
+//     white-grey, the shallow water inshore (within 300 m of natural=coastline) lighter, the mangroves (wetland=mangrove) dark green.
 // Where each plant stands is not the real place of a plant: they are spread by the land cover, the slope and a hash, as the shared world's
 // trees are. Drawn only into the scenery chunks the shared world already fills (no new chunks); the shared ground-shadow pass adds a
-// few footprint strips under the mounds (perf on the phone budget: 150 calls, at most 157, within tests/golden/perf.json).
+// few footprint strips under the mounds (perf on the phone budget within tests/golden/perf.json; the second band adds ~50k vertices, no draw call).
 // Data: © OpenStreetMap contributors, ODbL 1.0; ESA WorldCover 2021, CC BY 4.0; Copernicus DEM GLO-30 (README.md, »Zasluge«).
 (function () {
   'use strict';
@@ -22,8 +27,17 @@
   const { caGround, caSlope, clamp, cyl, ico, lerp, rpHash, vrLC, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  // the far sea: open water off the north coast of Upolu (the reef's lagoon is too narrow for the far grid's 250 m cells)
+  // the far sea: open water off the north coast of Upolu
   L.far = Object.assign({}, L.far, { wet: [0.07, 0.27, 0.4] });
+  // the coast below the road in the far view: the far grid's nodes (j * nx + i of def.farDem) on OpenStreetMap's reef (R), the surf on the
+  // reef's edge (S), the shallow water inshore (C) and the mangroves (M); tools/vaoala/obala.py
+  const COAST = {"R":[553,625,626,627,698,699,700,701,772,773,774,775,776,777,778,779,846,847,848,849,850,851,852,922,924,925,930,988,996,997,998,999,1002,1003,1004,1070,1071,1072,1075,1076,1077,1143,1144,1145,1147,1148,1149,1150,1151,1152,1153,1217,1218,1220,1221,1222,1223,1224,1225,1226,1227,1228,1290,1291,1292,1293,1294,1295,1296,1297,1298,1299,1300,1301,1302,1370,1371,1372,1373,1374,1375,1376,1445,1446,1447,1448,1518,1519,1520,1591,1592,1665,1666,1740,1892,1897,1967,1970,2042,2043],"S":[551,552,554,555,624,628,697,702,703,704,705,706,771,840,841,853,915,926,927,929,931,989,1000,1001,1005,1073,1074,1078,1079,1080,1146,1154,1155,1219,1229,1303,1449,1521,1593,1594,1667,1668,1741,1814,1891,1893,1894,1896,1964,1968,1969],"C":[16,17,18,90,91,92,166,167,240,313,385,386,387,388,396,397,398,459,460,461,462,469,471,472,534,535,536,542,545,607,608,609,610,615,616,618,619,683,684,688,689,692,696,757,758,759,762,763,765,766,769,831,833,834,835,836,839,842,908,916,917,1450,1451,1452,1522,1523,1524,1525,1595,1596,1597,1598,1669,1670,1742],"M":[690,830,837,907,910,980,981,983,993,1141,1142,1213,1214,1215,1288,1436,1437]};
+  const COASTC = { R: [0.2, 0.5, 0.5], S: [0.55, 0.68, 0.7], C: [0.12, 0.38, 0.45], M: [0.1, 0.22, 0.1] };
+  L.farPost = function (F) {
+    const a = F.mesh.geometry.attributes.color, n = a.count;
+    for (const c in COAST) for (const k of COAST[c]) if (k < n) { const q = (rpHash(k, 41) - 0.5) * 0.06; a.setXYZ(k, COASTC[c][0] + q, COASTC[c][1] + q, COASTC[c][2] + q); }
+    a.needsUpdate = true;
+  };
 
   // the hedges of OpenStreetMap (tools/vaoala/vaoala.json, walls: barrier=hedge), in the game's metres (the extract's frame + 1.1, -1.1)
   const HEDGES = [
@@ -71,6 +85,11 @@
   function breadfruit(g, x, y, z, q, r_) {   // a breadfruit tree: a short trunk, a broad dark crown
     cyl(g, x, y - 0.2, z, 0.22, 3.6, 4, TRUNK, null, 0.17);
     ico(g, x, y + 5.2, z, 3.1 + q, 0.72, BREAD, r_, 0.25);
+  }
+  const BARK = [0.62, 0.6, 0.52], CANOPY = [0.16, 0.34, 0.11], CANOPY2 = [0.22, 0.4, 0.13];
+  function pioneer(g, x, y, z, h, q, r_) {   // a pioneer tree of the secondary forest: a tall thin pale trunk, a flat umbrella crown
+    cyl(g, x, y - 0.2, z, 0.16, h + 0.2, 4, BARK, null, 0.11);
+    ico(g, x, y + h + 0.6, z, 2.8 + 1.6 * q, 0.34, mix(CANOPY, CANOPY2, q), r_, 0.25);
   }
   function vine(g, x, y, z, r, q, r_) {   // the vine's blanket over the bush: a low lime-green mound
     ico(g, x, y + r * 0.35, z, r, 0.55, mix(VINE, VINE2, q), r_, 0.3);
@@ -214,6 +233,23 @@
           else if (q2 < 0.2) { banana(g, x, y, z, 2 + q, q2 * 5, 1); st.banana++; }
           else { ico(g, x, y + 0.5, z, 1.1 + q, 0.7, sh(BUSH, 0.9 + 0.3 * q), r_, 0.3); st.bush++; }
         }
+      }
+    }
+    // the second band, 14-36 m out where the land cover is forest or bush: denser and taller than the edge, so the road runs in a green cut
+    st.band = 0;
+    for (let s = s0 - 40; s < sF + 150; s += 3) {
+      if (Math.abs(s - s0) < 30 || Math.abs(s - sF) < 40) continue;
+      for (const side of [-1, 1]) for (const row of [0, 1]) {   // (two rows: 14-25 m and 25-36 m)
+        const q = rpHash(Math.round(s * 10) + row * 7919, side + 31), o = 14 + 11 * row + 11 * q, [x, z] = onSide(s + row * 1.5, side, o);
+        if (excluded(x, z) || !clearOf(x, z, 4) || caSlope(x, z) > 1.0) continue;
+        const c = vrLC(x, z); if (c !== 1 && c !== 2 || nearHouse(x, z, 25)) continue;
+        const g = chunk(x, z); if (!g) continue;
+        const y = caGround(x, z), q2 = rpHash(Math.round(s * 7) + row * 104729, side + 43);
+        if (q2 < 0.45) { vine(g, x, y, z, 2.4 + 2.4 * q, q2 * 2, r_); st.vine++; }
+        else if (q2 < 0.7) { treeFern(g, x, y, z, 3 + 2.5 * q, 2.4 + q, q2 * 9); st.fern++; }
+        else if (q2 < 0.9) { pioneer(g, x, y, z, 6 + 3 * q, q, r_); st.pioneer = (st.pioneer || 0) + 1; }
+        else { banana(g, x, y, z, 2.4 + q, q2 * 5, 1); st.banana++; }
+        st.band++;
       }
     }
     // the hedges: a row of croton clumps, 1.1 m apart
