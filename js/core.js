@@ -3116,6 +3116,7 @@ const Core = (function () {
       this.stripe = this.stripeCol = this.tankKg = this.tfEdge = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
       this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
       this.cSr = this.color = this.csKs = this.vAngP = 0;
+      this.aiHz = this.eng = this.noPull = this.xd = 0;   // (Trki M3: the car in the road ahead, the engine without its water, the menu cars' no pull, the bent wheel's wobble)
       for (const k of Object.keys(this)) this[k] = undefined;
       // The numbers that are, sooner or later, not whole (same day, same page). A field first written with a small integer is an integer
       // field to the engine, and the first fraction stored into it re-makes the car's hidden class from that key to the last: every car moves
@@ -9590,7 +9591,8 @@ const Core = (function () {
       const s = c.q.s, s0d = c.q.d || 0;
       let i = T.idx(s);
       if (T.open) i = clamp(i, 3, T.N - 4);   // not into the wall at an end of the road
-      const hz = KR && c.aiHz && !c.aiHz.far && c.aiHz.o.q ? c.aiHz : null;   // (Realistična, stopped close behind a car across the road: pushed to the side past it, where its way round leads, hz.off)
+      let hz = KR && c.aiHz && !c.aiHz.far && c.aiHz.o.q ? c.aiHz : null;   // (Realistična, stopped close behind a car across the road: pushed to the side past it, where its way round leads, hz.off)
+      if (hz) { const Lw = T.open ? 0 : T.len; let g = hz.o.q.s - s; if (Lw && (g > Lw / 2 || g < -Lw / 2)) g -= Lw * Math.round(g / Lw); if (!(g > -15 && g < 60)) hz = c.aiHz = null; }   // (an old one, of a car driven by hand since or put back far from it: not that car's side of the road)
       const off = hz ? T.rl[hz.o.q.i] + hz.off : T.rl[i] * 0.5;
       c.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) { c.y = c.py = T.hy[i]; if (T.open) c.roadY = c.y; }
       c.locked = false;
