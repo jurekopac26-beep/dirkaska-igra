@@ -149,9 +149,50 @@
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = '#f2f2ee'; x.lineWidth = 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112); txt(n, x0 + 256, y0 + 66, 54, '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (tmA2Tex = t);
   }
-  function tmPlantGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
+  // ico()'s smooth lump (ROCK_SMOOTH) as an octahedron (8 faces for 20) at the same spot, size and shade, the same 12 draws of R: the far plants (tmFarLod)
+  const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
+  function tmOct(g, cx, cy, cz, r, sy, col, R, jit) {
+    const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (R() - 0.5) * jit);
+    const vs = OCT_V.map((v, q) => [cx + v[0] * r * ks[q * 2], cy + v[1] * r * sy * ks[q * 2], cz + v[2] * r * ks[q * 2]]), inn = [cx, cy, cz];
+    const sc = (p) => { const k = 0.82 + 0.3 * ((p[1] - cy) / (r * sy) * 0.5 + 0.5); return [col[0] * k, col[1] * k, col[2] * k]; };
+    const nn = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / (r * sy * sy), z = (p[2] - cz) / r, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    for (const f of OCT_F) { const a = vs[f[0]], b = vs[f[1]], c = vs[f[2]]; g.triON(a, b, c, nn(a), nn(b), nn(c), inn, sc(a), sc(b), sc(c)); }
+  }
+  // NIZKA (the phones): a chunk of trees, bamboo or shrubs none of whose plants is within TM_FAR (m) of the camera drawn with the lighter shape
+  // (tmPlantGeo(kind, true)); its geometry's buffers swapped in place every frame (dyn.afterCam): no new mesh, the shadow copy as it was
+  const TM_FAR = [90, 90, 60, 60];
+  function tmFarLod(root, pk, out) {
+    if (API.LOD.tier !== 0 || (out.rastje && out.rastje.drevesa)) return 0;   // (the leaves with the measured hue: the lighter shape would bring back the old green)
+    const L = [];
+    pk.slice(0, 4).forEach((t, kind) => {
+      const pos = t.base.attributes.position; let lg = null;
+      for (const m of root.children) {
+        if (!m.isInstancedMesh || m.geometry.attributes.position !== pos) continue;
+        if (!lg) lg = API.ownRnd(() => tmPlantGeo(kind, true));
+        if (Object.keys(lg.attributes).sort().join() !== Object.keys(m.geometry.attributes).sort().join()) return;
+        const g = m.geometry, lo = API.ownRnd(() => new THREE.BufferGeometry());
+        for (const k in g.attributes) lo.setAttribute(k, lg.attributes[k]);
+        lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone();
+        const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2);
+        for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+        L.push({ m, full: g, lo, xz, d2: TM_FAR[kind] * TM_FAR[kind] });
+      }
+    });
+    if (!L.length) return 0;
+    const prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const cx = cam.position.x, cz = cam.position.z;
+      for (const c of L) { const P = c.xz; let near = false;
+        for (let k = 0; k < P.length && !near; k += 2) { const dx = P[k] - cx, dz = P[k + 1] - cz; near = dx * dx + dz * dz < c.d2; }
+        const g = near ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+    };
+    return L.length;
+  }
+  const TM_FAR_CHUNK = 24;   // (the far mountains' pieces: 24 cells of 96 m, ~2.3 km a side)
+  function tmPlantGeo(kind, lo) {   // (lo: the lighter far shape, each lump an octahedron: tmFarLod)   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
     // pine (a bare trunk, flat tiers of needles up top), 2 a clump of bamboo (thin canes, feathery tops), 3 a shrub of the ledges, 4 a limestone boulder
-    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH;
+    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico;
     if (kind === 0) {
       cyl(g, 0, 0, 0, 0.035, 0.45, 5, [0.3, 0.24, 0.18]);
       API.ROCK_SMOOTH = true; const C = [[0.2, 0.33, 0.14], [0.17, 0.3, 0.13], [0.24, 0.37, 0.16]];
@@ -238,19 +279,24 @@
     const inCorr = (x, z) => { const G = P.G, L = VRC * VRT, ti = Math.floor((x - G.x0) / L), tj = Math.floor((z - G.z0) / L); return ti >= 0 && tj >= 0 && ti < G.ntx && tj < G.ntz && caTileOn(ti, tj) > 0; };
     const behind = (x, z) => { const dx = x - TMC.x, dz = z - TMC.z, a = dx * ux + dz * uz, l = Math.abs(dz * ux - dx * uz); return a > TMC.d && l < 90 + a * 0.35; };
     {
-      const g = new GB(), n = FD.nx, Y = new Float32Array(n * FD.nz), C3 = [];
+      const gs = new Map(), n = FD.nx, Y = new Float32Array(n * FD.nz), C3 = [];   // (in pieces of TM_FAR_CHUNK cells a side: the frustum leaves out those behind the camera)
       for (let j = 0; j < FD.nz; j++) for (let i = 0; i < n; i++) { const x = FD.x0 + i * FD.cell, z = FD.z0 + j * FD.cell; let y = farH(i, j);
         if (inCorr(x, z) || inCorr(x - 50, z) || inCorr(x + 50, z) || inCorr(x, z - 50) || inCorr(x, z + 50)) y -= 45;
         if (behind(x, z)) y = Math.min(y, TMC.y - 80);
         Y[j * n + i] = y; }
       for (let j = 0; j < FD.nz - 1; j++) for (let i = 0; i < n - 1; i++) {
         const x = FD.x0 + i * FD.cell, z = FD.z0 + j * FD.cell; if (inCorr(x + 48, z + 48)) continue;
+        const key = Math.floor(i / TM_FAR_CHUNK) + ',' + Math.floor(j / TM_FAR_CHUNK); let g = gs.get(key); if (!g) gs.set(key, g = new GB());
         const a = [x, Y[j * n + i], z], b = [x + FD.cell, Y[j * n + i + 1], z], c = [x + FD.cell, Y[(j + 1) * n + i + 1], z + FD.cell], d = [x, Y[(j + 1) * n + i], z + FD.cell];
         const sl = Math.hypot(b[1] - a[1], d[1] - a[1]) / FD.cell, k = 0.9 + 0.2 * rpHash(i, j), rk = sstep(0.7, 1.3, sl);
         const col = [lerp(0.2, 0.6, rk) * k, lerp(0.29, 0.6, rk) * k, lerp(0.15, 0.56, rk) * k];
         g.quadUp(a, b, c, d, [col, col, col, col]);
       }
-      if (!g.empty) { const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); m.matrixAutoUpdate = false; root.add(m); }
+      if (gs.size) {   // (one material; made with World's own numbers, then the three names the one mesh drew: the seeded race as it was)
+        API.ownRnd(() => { const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+          for (const g of gs.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.matrixAutoUpdate = false; root.add(m); } });
+        for (let u = 0; u < 3; u++) THREE.MathUtils.generateUUID(); }
+      out.farChunks = gs.size;
     }
 
     /* ---- the road: asphalt with white edge lines and a yellow centre line, a grit shoulder, then the verge out to a ditch past the barrier line,
@@ -707,7 +753,8 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: tmAtlas2(def.curves || []), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'tianmen', { gH: tmGround, slope: tmSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
-    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
+    const nLod = tmFarLod(root, pk, out);   // (NIZKA: the far plants lighter)
+    out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
     return out;
   }
 
