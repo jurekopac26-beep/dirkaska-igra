@@ -26,9 +26,9 @@ check('track: "Harju, Finska" (English "Harju, Finland"), open, one run, a rally
 // for each
 {
   const order = ['Yliopistonkatu', 'Prva lasnica', 'Stopnice na pobočju', 'Zavoj na makadam', 'Harjun nousu', 'Vesilinna', 'Ihantolantie', 'Harjun stadion',
-    'Lyseon lukio', 'Keski-Suomen talo', 'Pitkäkatu', 'Stari bor', 'Harjun puisto', 'Löylykatu', 'Normaalikoulu', 'Norssin kulma'];
+    'Obračališče', 'Lasnica na vrhu', 'Pitkäkatu', 'Stari bor', 'Harjun puisto', 'Löylykatu', 'Oikokatu', 'Leteči cilj'];
   const N = def.names;
-  check('corners: the 16 names in their order (Yliopistonkatu ... Norssin kulma), distances rising within the race length, two or more commentator\'s lines each',
+  check('corners: the 16 names in their order (Yliopistonkatu ... Leteči cilj), distances rising within the race length, two or more commentator\'s lines each',
     N.map(c => c.n).join('|') === order.join('|') && N.every((c, k) => c.d >= 0 && c.d <= T.raceLen && (k === 0 || c.d > N[k - 1].d) && Array.isArray(c.say) && c.say.length >= 2 && c.say.every(s => typeof s === 'string' && s.length > 5)),
     N.map(c => `${c.n} ${c.d}`).join(', '));
 }
