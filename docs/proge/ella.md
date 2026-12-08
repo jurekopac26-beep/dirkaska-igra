@@ -22,6 +22,7 @@ Okolica (gradi jo svoj graditelj `buildElla` v `js/world-ella.js`; teren s pomo�
 - **Živali**: makaki, vodni bivoli in čaplje ob cesti, majhna obcestna svetišča (`zivali`).
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View.
 - **Dodelava** (`docs/proge/ella-dodelava.md`): čajni vrtovi v vrstah grmov po plastnicah samo na poligonih OSM (`crop=tea`, 250–650 m od ceste pri prvi serpentini), ob cesti jih ni. Nove zanimivosti s komentarjem: razgledišče, gozd Meegollegama, most čez potok, stojnica ob cesti, polja v soteski, svetišče ob cesti.
+- **Prelet in zvok** (dodelava, PR #1631): pred dirko prelet proge z napisi pri razgledišču, gozdu Meegollegama, gori Ella Rock, poljih v soteski in serpentinah pod Ello. Zvoki okolja poznajo kraj (6,85° severne širine, 681 m), zato zvenijo tropsko. Senca oblakov je malo temnejša (popoldanski kumulusi monsuna).
 - **Približki**: drevesa, palme, grmičevje, čajni grmi in kamni so razporejeni po rabi tal, bližini potokov in naklonu, ne po resničnih legah. Hiše so generične.
 - **Pravno**: samo zemljepisna imena (Ella, Ella Rock, Kital Ella, Pattiyakumbura, Wellawaya, Bandarawela, Passara, Uva, A23). Gostišča, hoteli, kavarne in trgovine so brez imen.
 

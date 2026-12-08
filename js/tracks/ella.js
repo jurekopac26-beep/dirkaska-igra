@@ -30,6 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d4d8, sun: 0xfff2da, sunI: 1.22, sky: 0x94bfe8, gnd: 0x48663a, hemiI: 0.66, tint: [1.0, 1.01, 0.98], sat: 1.08, sunOff: [80, 84, 26], split: [[0.96, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // Ella: a bright, humid morning in the hills, the sun from the east-south-east behind the cars going up to the north-west, a pale blue-green haze over the valleys
     say: 'Ella', rainP: 0.3,
+    cloudTh: 0.22,   // the cloud shadows over the hills: the north-east monsoon's cumulus over the Uva hills most afternoons (the default 0.2, as Spa and the Nürburgring a little darker)
     zivali: { a: ['macaque', 'buffalo', 'egret'], t: ['shrine'] },
     id: 'ella', name: 'Ella, Šrilanka', theme: 'ella', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~260 m)
@@ -59,6 +60,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Svetišče ob cesti", "d": 3895.0, "say": ["A little shrine by the road, Ella is right there!", "Past the roadside shrine, one last push!"]},
       {"n": "Ella · 992 m", "d": 3940.0, "say": ["Into Ella, and the line is just ahead!", "The town of Ella! The finish is in sight!"]},
     ],
+    // the course flyover before the race (prelet proge, Render.pkFly; game.js pkFlyStart): [metres after the start line (-1: the finish), caption] at
+    // the places named above, up the gap: the viewpoint over the valley, the forest reserve, under Ella Rock, the fields, the ladder of the three hairpins
+    fly: [[0, 'START'], [403, 'Razgledišče'], [640, 'Gozd Meegollegama'], [990, 'Ella Rock'], [2050, 'Polja v soteski'], [2715, 'Serpentine pod Ello'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's; an uphill road's, as Izoard: introPass ... summit)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, four kilometres up the hills and three hairpins to Ella, and you start {grid}.", "Here we are at Pattiyakumbura, at the foot of the road to Ella. Up through the forest and the hairpins, and you line up {grid}.", "Welcome to Sri Lanka! {cars} cars on the hill road to Ella. You start {grid}."],

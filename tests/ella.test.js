@@ -187,5 +187,22 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
     en[0] === T.names[0].n && en.includes('Ella Rock') && en.some(x => /^Hairpin 1 · 8\d\d m$/.test(x)) && en.some(x => /^Hairpin 3 · 9\d\d m$/.test(x)) && en[en.length - 1] === T.names[T.names.length - 1].n && ctx.Lang.place(def.escTo) === 'To Ella', en.join(' | '));
 }
 
+// 10. the course flyover before the race (def.fly, Render.pkFly): from the start to the finish, its places in order up the road, each at a
+// named place of the HUD (the hairpins' at the first of them), each caption in English (Lang.tr; Ella Rock as it is); the sounds by the road
+// know the place (js/sfx-okolje.js PLACE: Ella's latitude and altitude, the tropics, not the default 45 degrees north)
+{
+  const F = def.fly || [], mid = F.slice(1, -1), ds = mid.map(f => f[0]);
+  check('flyover: START first, CILJ (-1) last, the places between in order up the road, each at a named place of the HUD',
+    F.length >= 5 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && ds.every((d, i) => !i || d > ds[i - 1]) && ds.every(d => T.names.some(q => Math.abs(q.d - d) < 1)), F.map(f => f[0] + ' ' + f[1]).join(' | '));
+  const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
+  ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
+  ctx.Lang.set('en');
+  const en = mid.map(f => ctx.Lang.tr(f[1]));
+  check('flyover: its captions in English (Ella Rock the same)', en.every((x, i) => x !== mid[i][1] || x === 'Ella Rock'), en.join(' | '));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), m = src.match(/\bella: \[([\d.]+), (\d+)\]/);
+  check('sounds by the road: Ella\'s place (~6.85 degrees north, ~681 m), the tropics', !!m && Math.abs(+m[1] - 6.85) < 0.05 && Math.abs(+m[2] - 681) < 10, m ? m[0] : 'none');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
