@@ -553,5 +553,15 @@
    "wet": true,
    "skirt": false
   }
- ]
+ ],
+["riohondo", "top", "isle-riohondo", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["sakhir", "top", "isle-sakhir", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["sepang", "top", "isle-sepang", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["sosnova", "top", "isle-sosnova", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["seoul", "top", "isle-seoul", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["sacalobra", "top", "isle-sacalobra", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["santoantao", "top", "isle-santoantao", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["savusavu", "top", "isle-savusavu", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["ujarras", "top", "isle-ujarras", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["vaoala", "top", "isle-vaoala", {"W": 824, "H": 620, "wet": true, "skirt": false}]
 ]
