@@ -215,6 +215,7 @@ Odločitev Mateja 25. 11. (#382, točka 2): »Kratko prvenstvo. 5 prog zapored s
 - **Narejeno** (`js/kariera.js`, `KRATKO`): pokal `s3-kratko` »Kratko prvenstvo« / »Short Championship«, `vrsta: 'krog'`, težavnost 3. stopnje, iste proge in točke kot zunaj kariere (samo prave proge iz seznama); zadnji pokal 3. stopnje, za njim v dolini le pokala razredov, nato vrata v 4. stopnjo (Legende). Zvezdice in kovanci kot pri pokalu 3. stopnje (3, 2, 1 za prva tri mesta).
 - Proge pokala ostanejo tudi v svojih pokalih (kot Bathurst v Legendah). Stopnja 3 ostane pri 9 dogodkih (Atlas, `VELIKOST`): pokal vzame mesto tretjemu posamičnemu dogodku (dvoboj), pot ima še vedno 44 dogodkov in 132 zvezdic, pragovi stopenj so isti.
 - Bathurst je tudi v Legendah: ko igra dobi drugo pravo dirkališče iz Oceanije, ga lahko zamenja (nova odločitev).
+- **Atlas z zemljevidom** (8. 12.): odprto vprašanje predaje 3. 12. rešeno z O-28-2 in načrtom #1554 (»pokali stopenj gredo v Atlas«): Atlas `s3-kratko` prevzame kot druge pokale stopenj, ne nadomesti; 44 dogodkov in 132 zvezdic ostane.
 
 8. **`kratko-prvenstvo-kariera` · Kratko prvenstvo v karieri** (odgovorjeno 25. 11.: 1)
    1. Pokal poti v stopnji 3, pred Legendami v stopnji 4 (priporočeno).
