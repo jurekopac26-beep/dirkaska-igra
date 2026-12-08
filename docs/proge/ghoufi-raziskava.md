@@ -40,6 +40,13 @@ Za startom je suha struga `Chaabat Adras N'Teslitn` (OSM 1130916934), 58 m od ce
 - Plasti apnenca in peščenjaka [1]: skalne police na steni pod cesto (`strata`; višine in število so domneva).
 - Polsuha reka [4][6]: voda barve mulja; čistejši zrak (`fogK` 2,6), da se z roba vidi dno kanjona; gledalcev manj (`fans` 0,1).
 
+## Dodelava 8. 12. 2026 (croatiadata)
+- **Zanimivosti**: ponoven pregled OSM (API, 8. 12., isti bbox): do 60 m od proge je le 5 označenih predmetov (cesta, sadovnjak dateljnovih palm, reka, razgledišče, skalni rob); drugi sadovnjak (OSM 520836760) je 179 m, zaselek (OSM 10538957272) 215 m stran. Vse so že med 8 zanimivostmi; 15 kot na Pikes Peaku (20 km) na 0,57 km ni mogoče brez izmišljanja, zato ostane 8.
+- **Vasi na steni**: javni opisi [1][9] naštevajo šest ohranjenih vasi na steni (med njimi Hitesla, Idharene, Ath Mimoune), a ne njihove lege ob cesti, zato v `names[]` ostaja splošno ime »Stara vas«.
+- **Podnebje** [10]: hladno polsuho (Köppen BSk); Arris (15 km više po dolini, ~1050 m) ima 440–570 mm padavin in ~100 dni z vsaj 1 mm, največ aprila, maja in septembra; Ghoufi je niže in bližje robu Sahare, zato bolj suh: `rainP` 0,18 (dež na ~1 dirki od 5), `cloudTh` 0,16 (redki, svetli oblaki).
+- **Komentator**: vrstice za uvod in štart po kraju (rob kanjona, Aurès, stara vas, oaza, turistična cesta v prometu).
+- **Še odprto**: živali (`zivali`): javni viri o paši ob tej cesti niso najdeni (študija [11] navaja koze in ovce v vaseh doline, a strani ni bilo mogoče odpreti); `turnNos` ima samo Pikes Peak (uradne številke ovinkov), Ghoufi jih nima.
+
 ## Viri
 1. Wikipedia, »Ghoufi« (CC BY-SA 4.0): https://en.wikipedia.org/wiki/Ghoufi
 2. Wikipedia, »Abiod Valley« (CC BY-SA 4.0): https://en.wikipedia.org/wiki/Abiod_Valley
@@ -49,5 +56,9 @@ Za startom je suha struga `Chaabat Adras N'Teslitn` (OSM 1130916934), 58 m od ce
 6. algeria.com, »The Aurès Mountains of Algeria«: https://www.algeria.com/blog/the-aures-mountains-of-algeria
 7. TSA Algérie, »Les balcons de Ghoufi«: https://www.tsa-algerie.com/les-balcons-de-ghoufi-un-ancien-village-berbere-taille-dans-une-falaise-en-peril/
 8. UNESCO, poskusni seznam 6833: https://whc.unesco.org/en/tentativelists/6833/
+
+9. aroundus.com, »Ghoufi«: https://aroundus.com/p/11231210-ghoufi
+10. nomadseason.com, »Monthly climate in Arris« (Copernicus ERA5, 2017–2022): https://nomadseason.com/climate/algeria/batna/arris.html; climate-data.org, »Arris«.
+11. Cahiers Agricultures 2025, cagri250038, preglednica 2 (samo povzetek iskalnika).
 
 Višine: Copernicus DEM GLO-30 (© DLR/ESA); raba tal ESA WorldCover 2021 (CC BY 4.0). Spletne strani so bile prebrane prek iskalnika (neposreden dostop do Wikipedije in UNESCO iz seje ni bil mogoč); podrobnosti je dobro še enkrat preveriti.
