@@ -37,13 +37,14 @@
     { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: '★ 0/3' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
     { id: 'trophies', name: 'TROPHIES', i: 'cup', c: '#c9a21e' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
     { id: 'train', name: 'TRAIN', i: 'train', c: '#1f8fb0', sub: 'In development' }, { id: 'guestcars', name: 'GUEST CARS', i: 'car', c: '#4a6a8a' },
-    { id: 'garage', name: 'GARAGE', i: 'home', c: '#4a6a8a' }, { id: 'dealer', name: 'DEALER', i: 'tag', c: '#3a6fb0' },
+    { id: 'garage', name: 'GARAGE', i: 'home', c: '#4a6a8a' }, { id: 'dealer', name: 'DEALER', i: 'tag', c: '#3a6fb0', g: 1 },
   ];
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
   const PIN = { rally: 32, openroads: 68, trophies: 24, atlascup: 112, elite: 30, guestcars: 15, train: 16, circuit: 58, raceweek: 128, national: 18, street: 17, airfield: 130, school: 27, garage: 28, police: 28, club: 169, dealer: 23, truck: 30 };   // (the pins' lengths in the plan, px at 1080)
 
+  const DX = { openroads: -84 };   // (the plan: this capsule's pin under its middle, clear of the head)
   function stages() { return (o.view.atlas.stopnje || []); }
   function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
   function evsOf(cap) {
@@ -64,7 +65,7 @@
     const need = nxt ? prag(nxt) : 0, w = nxt ? clamp(need ? z / need : 1, 0, 1) : 1;
     return '<button type="button" class="zem-sq zem-back atl-back" data-close aria-label="Back"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4 7 11l7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="atl-title"><b>CAREER</b><small>' + esc(enName(cur).toUpperCase()) + '</small></div>' +
-      '<div class="atl-head"><div class="atl-z"><span><i>★</i> ' + (nxt ? z + '/' + need + ' <small>to</small> ' + esc(enName(nxt).toUpperCase()) : z + ' <small>· every stage open</small>') + '</span>' +
+      '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + '</i> <small>· every stage open</small>') + '</span>' +
       '<div class="atl-bar"><b style="width:' + Math.round(w * 100) + '%"></b></div></div><div class="atl-coins"><i></i>' + fmt(v.money) + '</div></div>';
   }
   // the NEXT capsule (yellow border): the first category with an event not yet won 3 ★, else the next stage; in the plan OPEN ROADS
@@ -75,7 +76,7 @@
   function capHtml(c) {
     const lk = c.w === 'st' && !(stages()[c.n - 1] || {}).odprta;
     const nx = c.id === NEXT();
-    return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
+    return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + (c.g ? ' gr' : '') + '" style="--c:' + c.c + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
       '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
   }
   function listHtml(c) {
@@ -140,7 +141,8 @@
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
       const sx = (v.x + 1) * .5 * W, sy = (1 - v.y) * .5 * H, off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
-      m.el.style.setProperty('--pin', ((PIN[m.c.id] || 24) * sc).toFixed(1) + 'px');
+      const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc, 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
+      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
       m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
     }
