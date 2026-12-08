@@ -31,3 +31,5 @@ Raziskava za dodelavo do ravni Pikes Peak (O-28-6, O-28-7, O-28-17). Samo javni 
 ### Kaj ta dodelava spreminja in česa ne
 
 Odprti PR drugih računov že spreminjajo dele te proge, zato jih tu **ne** spreminjamo: #1125 (ograje in vrste dreves iz OSM), #1052 (hiše S5, ključi `yard`/`houseWays`/`okolica`), #1016 (stranske ceste), #763 (barva rastja), #657 (svetilke, postajališča, obcestni predmeti). Tla ob cesti so že v osnutkih `js/world-chase-bt18.js`, `bt48.js`, `bt79.js`. Ta dodelava doda samo ključe v `js/tracks/livorno.js` (prek `tools/livorno/build.py`): komentator (`comm`), tretje vrstice imen, `alt`, živali in predmete (`zivali`), prelet (`fly`).
+
+**Slike za #657 (ograja, 8. 12. 2026):** `docs/realizem/e-ograja-livorno-845m-8-12.jpg` in `-17170m-8-12.jpg` (pred = `main`, po = veja #657 `13caeba`, `tools/shot.mjs --velika`): pri 845 m na notranji strani ovinka ni več prepognjenega trikotnika ograje in na ustju so trikotniki prednosti po OSM; pri 17170 m ograja ob prehodu za pešce ni več prepognjena. Čakata uporabnikov »ok«.
