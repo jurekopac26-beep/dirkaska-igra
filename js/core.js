@@ -4982,7 +4982,7 @@ const Core = (function () {
     // skill > 1 (hard): faster in the quicker corners and on the brakes, but no faster than the profile through the slowest hairpins,
     // where the cars would only slide wide (tested per car model at the limit)
     const vpA = (c.vprof || race.vprof)[ia], offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
-    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1));   // (def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
+    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1)) * (c.isPlayer || race.diff !== DIFF[3] ? 1 : race.supPace);   // (super težka: x DIFF_SUP.pace by the kind of track; def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
     if (sk > 1 && offLine) sk = 1 + (sk - 1) * 0.3;   // away from the ideal line (overtaking, defending, knocked aside) the extra pace is not there
     let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * (!c.isPlayer && race.diff === DIFF[3] ? 1 : sstep(11, 24, vpA)));   // (super težka: its rivals at their skill in the hairpins too, 15. 11. 2026; the player's autopilot and the others as before)
     if (c.uT) {   // the player's driving (Race._voznja): their pace here (uT), on the line up to VZ_CAP over its profile; off it as its own skill's
@@ -6970,7 +6970,7 @@ const Core = (function () {
   // super težka besides (DIFF[3]): its drivers' mistakes under pressure (opts.chars) err x the others', their reactions at the start re s
   // (LAUNCH.ai: the others'), the player's driving (Race._voznja) up to lam (1: the player's quicker laps; on their own profile of the track
   // past it toward their best lap, tools/voznja.mjs keeps no best lap: qh carried on); the pico's cap by difficulty (DIFF[d][6]: none over its own 1.0 below)
-  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5 }, DIFF_PICO = [1, 1, 1, 1.03];
+  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], lam: 1.5, pace: { krog: 1.03, klanec: 1.02 } }, DIFF_PICO = [1, 1, 1, 1.03];
   const LAM = [0.78, 1.02, 1.12];   // (Race._voznja: the skills its pace by difficulty is laid against, lam -1, 0 and 1: easy's slowest, hard's slowest and quickest when it was measured, 4. 11. 2026)
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
@@ -7349,6 +7349,7 @@ const Core = (function () {
       // AI roster
       const dk = clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, 3), diff = DIFF[dk]; this.diff = diff;   // (super težka: a race of its own, DIFF[3]; the police's hardest too, POL_DIFF)
       const reAI = diff === DIFF[3] ? DIFF_SUP.re : LAUNCH.ai;   // (the start's reactions: super težka's quicker)
+      this.supPace = DIFF_SUP.pace[track.open ? 'klanec' : 'krog'];   // (super težka, O-7-24: a circuit (closed road, laps) or a hill climb (open road, track.open: from start to finish))
       if (oneMake) this.oneMake = oneMake;
       const aiSpecs = [];
       const spr = TX.aiSpr != null ? TX.aiSpr : opts.phys === 'nova' ? NVK.aiSpr : 1, sLo = spr === 1 ? diff[0] : diff[1] - (diff[1] - diff[0]) * spr;   // (the new physics, or the setting Tekmeci: razpon hitrosti: the field's paces closer together, NVK.aiSpr)
