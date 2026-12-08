@@ -2,7 +2,7 @@
 
 En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-prog.md` (dodelave prog), odprtih PR z oznako `v-delu:*` (brez pošte in kanalov) in `docs/vrsta.md` (zaprti PR iz vrste so izpuščeni, združeni so »končano«).
 
-- **Stanje**: prosto / v delu (osnutek ali prevzem) / čaka (PR pripravljen, čaka pregled ali CI) / končano.
+- **Stanje**: prosto / v delu (osnutek ali prevzem) / čaka (PR pripravljen, čaka pregled ali CI) / predaja/čaka CI (PR s predajo, 8. 12. zvečer) / zamrznjena / končano.
 - **Ocena ur** pri dodelavah iz ocene vrzeli: 5 → 8 h, 4 → 6, 3 → 4, 2 → 3, 1 → 2 (groba ocena); »—« = ni ocenjeno.
 - **Prevzem**: `node tools/preveri-temo.mjs <id> --racun <ime> --prevzemi` vpiše »v delu <datum>« in račun; drugi prevzem iste naloge zavrne. Prevzemi, starejši od 24 h, se sprostijo ob 5.00 in 17.00 (O-8-7, točka 7).
 - **»Čaka« ni »ni dela«**: seja, ki čaka, vzame naslednjo nalogo svojega računa ali iz rezerve.
@@ -14,7 +14,7 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | tapini | Dodelava: Tapini, Papua Nova Gvineja | 8 | biketraveler | čaka | #1208 |
 | quezaltepeque | Dodelava: Quezaltepeque, Salvador | 8 | jure.kopac26 | prosto | — |
 | silkeborg | Dodelava: Silkeborg, Danska | 8 | croatiadata | čaka | #1202 |
-| bathurst | Dodelava: Bathurst, Avstralija | 8 | partyslo | prosto | — |
+| bathurst | Dodelava: Bathurst, Avstralija | 8 | partyslo | predaja/čaka CI | #1511 |
 | koli | Dodelava: Koli, Finska | 6 | croatiadata | čaka | #1200 |
 | kanaba | Dodelava: Kanaba, Uganda | 6 | biketraveler | čaka | #1599 |
 | krasnahorka | Dodelava: Krásna Hôrka, Slovaška | 6 | croatiadata | čaka | #1235 |
@@ -22,8 +22,8 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | ghoufi | Dodelava: Ghoufi, Alžirija | 6 | croatiadata | čaka | #1197 |
 | aguascalientes | Dodelava: Aguascalientes, Mehika | 6 | jure.kopac26 | v delu | #1608 |
 | ujarras | Dodelava: Ujarrás, Kostarika | 6 | jure.kopac26 | v delu | #1607 |
-| nring | Dodelava: Nürburg, Nemčija | 6 | partyslo | v delu | #1587 |
-| livorno | Dodelava: Livorno, Italija | 6 | partyslo | prosto | — |
+| nring | Dodelava: Nürburg, Nemčija | 6 | partyslo | predaja/čaka CI | #1587 |
+| livorno | Dodelava: Livorno, Italija | 6 | partyslo | predaja/čaka CI | #1663 |
 | hiva | Dodelava: Hiva, Uzbekistan | 6 | croatiadata | prosto | — |
 | buriram | Dodelava: Buriram, Tajska | 6 | croatiadata | čaka | #1630 |
 | sakhir | Dodelava: Sakhir, Bahrajn | 6 | croatiadata | prosto | — |
@@ -40,17 +40,17 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | cusco | Dodelava: Cusco, Peru | 4 | biketraveler | čaka | #1605 |
 | bikernieki | Dodelava: Biķernieki, Latvija | 4 | biketraveler | v delu | #1657 |
 | lusail | Dodelava: Lusail, Katar | 4 | biketraveler | v delu | #1653 |
-| spa | Dodelava: Spa, Belgija | 4 | partyslo | prosto | — |
+| spa | Dodelava: Spa, Belgija | 4 | partyslo | prosto | #1479, #1586 |
 | rbring | Dodelava: Štajerska, Avstrija | 4 | biketraveler | v delu | #1655 |
-| montreal | Dodelava: Montréal, Kanada | 4 | partyslo | prosto | — |
+| montreal | Dodelava: Montréal, Kanada | 4 | partyslo | predaja/čaka CI | #1664 |
 | katu | Dodelava: Katu-Jaryk, Rusija | 4 | biketraveler | prosto | — |
 | eljem | Dodelava: El Jem, Tunizija | 4 | croatiadata | čaka | #1632 |
-| isalo | Dodelava: Isalo, Madagaskar | 4 | partyslo | prosto | — |
+| isalo | Dodelava: Isalo, Madagaskar | 4 | partyslo | predaja/čaka CI | #1602 |
 | luanda | Dodelava: Luanda, Angola | 4 | croatiadata | čaka | #1196 |
 | mombasa | Dodelava: Mombasa, Kenija | 4 | biketraveler | v delu | #1617 |
 | portobelo | Dodelava: Portobelo, Panama | 4 | croatiadata | prosto | — |
-| seoul | Dodelava: Seul, Južna Koreja | 4 | partyslo | prosto | — |
-| balea | Dodelava: Bâlea, Romunija | 4 | partyslo | v delu | #1562 |
+| seoul | Dodelava: Seul, Južna Koreja | 4 | partyslo | predaja/čaka CI | #1603 |
+| balea | Dodelava: Bâlea, Romunija | 4 | partyslo | predaja/čaka CI | #1562 |
 | canaries | Dodelava: Canaries, Sveta Lucija | 4 | jure.kopac26 | v delu | #1646 |
 | vaoala | Dodelava: Vaoala, Samoa | 4 | croatiadata | čaka | #1237 |
 | mapileng | Dodelava: Mã Pí Lèng, Vietnam | 4 | croatiadata | čaka | #1236 |
@@ -69,20 +69,20 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | sacalobra | Dodelava: Sa Calobra, Španija | 3 | croatiadata | čaka | #1638 |
 | caracoles | Dodelava: Los Caracoles, Čile | 3 | biketraveler | v delu | #1648 |
 | elcastano | Dodelava: El Castaño, Venezuela | 6 | biketraveler | čaka | #1611 |
-| kudowa | Dodelava: Kudowa-Zdrój, Poljska | 6 | partyslo | prosto | — |
-| tatev | Dodelava: Tatev, Armenija | 4 | partyslo | prosto | — |
+| kudowa | Dodelava: Kudowa-Zdrój, Poljska | 6 | partyslo | zamrznjena (brez dela) | — |
+| tatev | Dodelava: Tatev, Armenija | 4 | partyslo | predaja/čaka CI | #1371 |
 | chamarel | Dodelava: Chamarel, Mavricij | 4 | biketraveler | prosto | — |
-| trebevic | Dodelava: Trebević, Bosna in Hercegovina | 4 | partyslo | prosto | — |
-| meteora | Dodelava: Meteora, Grčija | 4 | partyslo | prosto | — |
-| sipka | Dodelava: Šipka, Bolgarija | 4 | partyslo | prosto | — |
-| stavrovouni | Dodelava: Stavrovouni, Ciper | 4 | partyslo | prosto | — |
-| giza | Dodelava: Giza, Egipt | 4 | partyslo | prosto | — |
+| trebevic | Dodelava: Trebević, Bosna in Hercegovina | 4 | partyslo | predaja/čaka CI | #1610 |
+| meteora | Dodelava: Meteora, Grčija | 4 | partyslo | predaja/čaka CI | #1665 |
+| sipka | Dodelava: Šipka, Bolgarija | 4 | partyslo | predaja/čaka CI | #1095 |
+| stavrovouni | Dodelava: Stavrovouni, Ciper | 4 | partyslo | predaja/čaka CI | #1661 |
+| giza | Dodelava: Giza, Egipt | 4 | partyslo | predaja/čaka CI | #1212 |
 | chapman | Dodelava: Chapman's Peak, Južna Afrika | 3 | jure.kopac26 | v delu | #1645 |
 | ella | Dodelava: Ella, Šrilanka | 3 | croatiadata | čaka | #1631 |
 | rastro | Dodelava: Rio do Rastro, Brazilija | 3 | croatiadata | čaka | #1639 |
-| tianmen | Dodelava: Tianmen, Kitajska | 3 | partyslo | v delu | #1561 |
+| tianmen | Dodelava: Tianmen, Kitajska | 3 | partyslo | predaja/čaka CI | #1561 |
 | santoantao | Dodelava: Santo Antão, Zelenortski otoki | 2 | croatiadata | čaka | #1637 |
-| ngorongoro | Dodelava: Ngorongoro, Tanzanija | 2 | partyslo | prosto | — |
+| ngorongoro | Dodelava: Ngorongoro, Tanzanija | 2 | partyslo | predaja/čaka CI | #1245 |
 | killar | Dodelava: Killar, Indija | 2 | biketraveler | prosto | — |
 | pikes | Dodelava: Pikes Peak, ZDA | 2 | jure.kopac26 | v delu | #1641 |
 | ai/super-tezka | Hitrejši tekmeci: super težka v dirki svoja raven, težka hitrejša | — | biketraveler | v delu | #605 |
@@ -151,25 +151,12 @@ Skupna rezerva (O-8-7, točka 5): ko je lastna vrsta prazna ali blokirana, seja 
 
 | Id | Naloga | Ocena ur | Prej račun |
 |---|---|---|---|
-| bathurst | Dodelava: Bathurst, Avstralija | 8 | partyslo |
 | quezaltepeque | Dodelava: Quezaltepeque, Salvador | 8 | jure.kopac26 |
 | hiva | Dodelava: Hiva, Uzbekistan | 6 | croatiadata |
-| kudowa | Dodelava: Kudowa-Zdrój, Poljska | 6 | partyslo |
-| livorno | Dodelava: Livorno, Italija | 6 | partyslo |
 | sakhir | Dodelava: Sakhir, Bahrajn | 6 | croatiadata |
 | sepang | Dodelava: Sepang, Malezija | 6 | croatiadata |
 | chamarel | Dodelava: Chamarel, Mavricij | 4 | biketraveler |
-| giza | Dodelava: Giza, Egipt | 4 | partyslo |
-| isalo | Dodelava: Isalo, Madagaskar | 4 | partyslo |
 | katu | Dodelava: Katu-Jaryk, Rusija | 4 | biketraveler |
-| meteora | Dodelava: Meteora, Grčija | 4 | partyslo |
-| montreal | Dodelava: Montréal, Kanada | 4 | partyslo |
 | portobelo | Dodelava: Portobelo, Panama | 4 | croatiadata |
-| seoul | Dodelava: Seul, Južna Koreja | 4 | partyslo |
-| sipka | Dodelava: Šipka, Bolgarija | 4 | partyslo |
 | spa | Dodelava: Spa, Belgija | 4 | partyslo |
-| stavrovouni | Dodelava: Stavrovouni, Ciper | 4 | partyslo |
-| tatev | Dodelava: Tatev, Armenija | 4 | partyslo |
-| trebevic | Dodelava: Trebević, Bosna in Hercegovina | 4 | partyslo |
 | killar | Dodelava: Killar, Indija | 2 | biketraveler |
-| ngorongoro | Dodelava: Ngorongoro, Tanzanija | 2 | partyslo |
