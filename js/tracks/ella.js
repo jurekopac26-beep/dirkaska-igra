@@ -44,6 +44,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.36, 0.18, 0.14, 0.24, 0.08], bike: 3000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1b3a8a', text: '#f4f6f0' }, escTo: 'Do Elle',   // (and the results of an escape: 'Do Elle v ...')
+    // the bridge over the stream ~1.3 km up (OpenStreetMap's bridge, def.bridges[0]): its parapets at the road's edges, as on the A23's narrow
+    // bridges (core.js def.narrow; as Baldy's), not out at the wide grassy verge's barrier 15 m off the line on the left
+    narrow: [[1315.4, 1339.1]],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Pattiyakumbura · 686 m", "d": 40.0, "say": ["Past Pattiyakumbura, and the climb begins!", "Through the hamlet of Pattiyakumbura, the hills ahead!"]},
