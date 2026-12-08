@@ -66,7 +66,7 @@ for (const id of ['kildare', 'tianmen', 'livorno']) {
   const up = P.vse.filter(x => { const k = K.kovanci(x, P); return !(k[0] > 0 && k[0] < k[1] && k[1] < k[2]); });
   check('the coins: 1★ < 2★ < 3★ for every event', !up.length, up.map(x => x.id).join(', '));
   check('the coins grow with the stage', [2, 3, 4, 5].every(s => P.nagrade.posamezna[s].every((x, i) => x > P.nagrade.posamezna[s - 1][i])));
-  check('the thresholds: 0/9/21/36/54 of 132 stars, scaled (stage 2 at 9 always) to the path\'s ' + P.max, P.max === 3 * P.vse.length && P.pragovi.join('/') === K.PRAG.map((x, i) => i === 1 ? x : Math.round(x * P.max / 132)).join('/'), P.max + ': ' + P.pragovi.join('/'));
+  check('the thresholds: 0/9/21/36/54 as they are (Matej 8. 12.), not scaled to the path\'s ' + P.max, P.max === 3 * P.vse.length && P.pragovi.join('/') === '0/9/21/36/54', P.max + ': ' + P.pragovi.join('/'));
   check('the rewards: times DIRK_REF / the path\'s races (' + K.DIRK_REF + ' / ' + P.dirk + '), 1 at most, rounded to 500', P.faktor === Math.min(1, K.DIRK_REF / P.dirk)
     && P.nagrade.pokal[1].every((x, i) => x === Math.max(500, Math.round(K.NAGRADE.pokal[1][i] * P.faktor / 500) * 500)), P.faktor + '');
   const cene = {}; for (const m of C.MODELS) { const pr = C.CAREER.car[m.id]; if (pr && !m.retired && !(cene[m.cat] <= pr)) cene[m.cat] = pr; }
