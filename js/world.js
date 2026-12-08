@@ -1317,7 +1317,7 @@ const World = (function () {
   /* ---- the pit lane (Bakreni gozd, Toskana, Gromski rt, as in the reference; Spa): an asphalt lane on the outside of the straight behind a bare rail
      on a grass strip, a pale concrete apron with painted boxes where the crews stand in rows, a row of garages behind. opt: the builder's R, scen,
      prop(kind, x, z, yaw), excl(x, z, r), root, out, ownTex; Y(s): the road's height at s (the flat circuits: none, everything at the heights
-     given); spa: the Spa pit building ---- */
+     given); spa: the Spa pit building; lightGarages: fewer vertices in the garages (the inside in the pit lane's mesh, no shadow pass) ---- */
   function pitLaneScenery(opt) {
     const { R, scen, prop, excl, root, out, ownTex } = opt, fd = T.def, foPit = (i) => T.pitAt(i * T.ds), Y = opt.Y || null;
     const yS = (y, s) => (Y ? y + Y(s) : y), yK = (y, k) => (Y ? y + T.hy[k] : y);   // a height above the road at s / at sample k
@@ -1339,7 +1339,7 @@ const World = (function () {
       if (Y) { const dy = Y(s0 + (a0 + a1) / 2); y0 += dy; y1 += dy; }
       g.quadO([x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], col, [xb, (y0 + y1) / 2, zb]); };
     const CAB = [[0.78, 0.14, 0.12], [0.2, 0.21, 0.24], [0.15, 0.3, 0.62], [0.12, 0.12, 0.13]], CMP = [[0.86, 0.14, 0.12], [0.95, 0.8, 0.14], [0.92, 0.92, 0.9]], BLK = [0.13, 0.13, 0.15], SIL = [0.66, 0.68, 0.72], SCR = [0.16, 0.24, 0.38];
-    const LT = !!opt.spa, nb = LT ? 6 : 8;   // Spa (the user's decision on #1479): lighter garages, the same look from the pit lane: 6-sided tyre stacks, no hidden faces, the inside not in the shadow pass
+    const LT = !!opt.lightGarages, nb = LT ? 6 : 8;   // opt.lightGarages (the user's decision on #1479, Spa): lighter garages, the same look from the pit lane: 6-sided tyre stacks, no hidden faces, the inside not in the shadow pass
     const blankets = (g, s0, a, w, y, n, h, cmp) => {   // a stack of n tyres in warming blankets, each banded in the compound colour
       kcyl(g, s0, a, w, y, 0.36, n * h, nb, BLK, [0.17, 0.17, 0.19]); for (let l = 0; l < n; l++) kcyl(g, s0, a, w, y + (l + 0.42) * h, 0.366, h * 0.16, nb, cmp); };
     const cabinet = (g, s0, a, w, sx, sy, sz, col) => {   // a roll cab on a dark plinth (the casters), silver drawer lines on the face toward the lane
