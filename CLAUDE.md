@@ -36,7 +36,7 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 - **Ena tema, ena seja**: Matejeve odločitve iste teme v eno sejo; iskanje in velike izpise bere podagent (O-1-32). **Predaja pri ~80 tisoč konteksta**; velikih sej ne budi po več kot 1 h: nova s predajo.
 - **Model**: Opus zasnova, koda, proge, meni; Fable 5.2 grafika, fizika; **Trki samo Fable 5.2**; **rutina samo Haiku/Sonnet**; spori, dokumenti, vrsta, Združevanje Sonnet medium. Modela in napora ne menjaj; max samo trki, grafika, težke napake, zasnova. **Težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli** (od 18. 11.). **Varčuj Fable na partyslo, biketraveler, croatiadata: samo gneča #1319, dokler ni rešeno** (O-1-11). Koordinacija ob zagonu preveri model in napor.
 - **Več agentov samo za trke** (do 5, preverjanje enkrat pred `main`).
-- **Poraba 100 % 24 h pred iztekom**: število sej po O-8-3 (pod ciljem 30 … 8 ali več nad ciljem 2); manjkajoče zaženi takoj.
+- **Poraba 100 % 24 h pred iztekom**: število sej po O-8-3 (pod ciljem 30 … 8 ali več nad ciljem 2); manjkajoče zaženi takoj; postopek (meritve, napoved, varovalka, opravilo računa ob :50, delitev dela): `docs/poraba-postopek.md`.
 - **Varčevanje** (`docs/varcevanje.md`, »Varčevanje 17. 11.«): seja brez commita 2 h ali ponavljajoča: ustavi, sveža s predajo; tabla `since=`; brez preverjanja v zanki; deset pravil 22. 11. (`zetoni-5`: zastareli PR, slike enkrat na skupino, vprašanja enkrat na dan).
 - **Fizika vožnje se ne spreminja** (samo trki; izjemi: »Dež in sneg«, #605).
 - Čakanje: `subscribe_pr_activity`; drugo `cakanje`; brez `sleep`.
