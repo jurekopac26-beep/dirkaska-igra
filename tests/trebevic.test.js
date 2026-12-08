@@ -1,9 +1,9 @@
 // Trebević, Bosna in Hercegovina: an open road with four ways to drive it on one card, as Džebel Hafit (def.modes: the race, the time trial,
 // the duel in the traffic and the run from the police). The road: the real line of the road from Sarajevo's south-east edge up the north face of
 // Trebević, at full scale and about 4.3 km: from the clearings of Dolovi (~813 m) through the beech forest and its six hairpins, past the
-// old bobsleigh track (its concrete trough beside and over the road), up to the viewpoint high over the city and on past Draguljac, to the
+// old bobsleigh track (its concrete trough beside the road, its bridge over the side road), up to the viewpoint high over the city and on past Draguljac, to the
 // line (~1114 m). Its data as tools/proga-podatki.py wrote it and the shared world of the passes (js/world-prelaz.js, with Trebević's
-// viewpoint, bob track, footbridge, ruin and quarry in js/world-trebevic.js) reads it: the terrain's rows, the land cover's run-length code
+// viewpoint, bob track and its bridge, side road, ruin and quarry in js/world-trebevic.js) reads it: the terrain's rows, the land cover's run-length code
 // (8 classes: the forest most of it), the satellite colours, the far view's grid (no sea, no lake), the map's buildings (OpenStreetMap's only).
 // No fall anywhere (only Killar has one). Right-hand traffic. A whole race (12 AI + the player on autopilot): every car finishes and pulls up
 // in its own slot past the line; a whole duel in the traffic on autopilot: both reach the line and the traffic keeps moving. The medal times
@@ -55,7 +55,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const L = typeof def.turnNos === 'function' ? def.turnNos(T) : [];
   const onCorner = L.every(q => T.corners.some(c => Math.abs(q.s - c.s0) < 50));
   check('hairpins: the counter numbers the six hairpins 1..6 in road order, each within 50 m of a corner of the road, all below Vidikovac',
-    def.turns === 6 && L.length === 6 && L.every((q, k) => q.n === k + 1 && (!k || q.s > L[k - 1].s) && q.s > T.startS && q.s < T.startS + 2862) && onCorner,
+    def.turns === 6 && L.length === 6 && L.every((q, k) => q.n === k + 1 && (!k || q.s > L[k - 1].s) && q.s > T.startS && q.s < T.startS + 2566) && onCorner,
     L.map(q => `${q.n}@${Math.round(q.s - T.startS)}`).join(' '));
 }
 
