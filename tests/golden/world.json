@@ -1213,16 +1213,16 @@
   }
  },
  "killar": {
-  "meshes": 1650,
-  "verts": 1401443,
+  "meshes": 1682,
+  "verts": 1405224,
   "instances": 43063,
   "props": 95,
   "crowd": 146,
-  "world": "e45d9bae",
+  "world": "5cbd6a67",
   "propsHash": "5a404b3",
   "floor": "ab9d352f/9520",
   "groups": {
-   "-:MeshLambertMaterial": "78dfa5ae",
+   "-:MeshLambertMaterial": "d9c93d9d",
    "-:MeshPhongMaterial": "b4c1bf16",
    "-:MeshBasicMaterial": "c58331d7",
    "roadside-ways:MeshLambertMaterial": "711f7733",
@@ -1230,7 +1230,7 @@
    "crowd:MeshLambertMaterial": "73fc1991",
    "rob:MeshLambertMaterial": "4e1cf33c",
    "dolina:MeshLambertMaterial": "27ba5586",
-   "ao:MeshBasicMaterial": "cd120927",
+   "ao:MeshBasicMaterial": "2601d8ad",
    "life:MeshLambertMaterial": "ccf078f7",
    "lifeShadow:MeshBasicMaterial": "9e8374d3",
    "life:MeshBasicMaterial": "b21f261a"
