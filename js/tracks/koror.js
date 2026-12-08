@@ -20,6 +20,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xcfdfe4, sun: 0xfff3dc, sunI: 1.34, sky: 0x8fc0ec, gnd: 0x3a5a2a, hemiI: 0.66, tint: [0.99, 1.01, 1.0], sat: 1.14, sunOff: [-50, 100, -40], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.96]] },   // Koror: a bright, humid tropical late morning
     say: 'Koror',
     roadWear: 1.1,
+    // life in the woods (js/world-zivali.js): egrets (Palau's lagoon shores: the Pacific reef heron, white morph, and the cattle egret; the
+    // birds of Palau, Avibase) and the villages' free-ranging hens (the red junglefowl and the feral fowl kept round the houses); no things
+    // (no public source for one by this road); no deer, no monkeys (Palau's macaques live on Angaur alone); dry: none in the lagoon
+    zivali: { a: ['egret', 'hen'], t: [], open: true, dry: true },
     id: 'koror', name: 'Koror, Palau', theme: 'koror', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     desc: 'Koror na Palauu: 3,3 km glavne ceste od južnega roba otoka Babeldaob čez most na Koror, ob laguni po nasipih in čez gozdnati grič do vzhodnega roba mesta.',
     en: { name: 'Koror, Palau', desc: 'Koror in Palau: 3.3 km of the main road from the southern edge of the island of Babeldaob over the bridge to Koror, along the lagoon on its causeways and over the wooded hill to the east end of the town.', escTo: 'To Koror' },
@@ -27,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     elev: KOROR_H.map((h, i) => [i / (KOROR_H.length - 1), h / 10]),
     sea: { y: 0 },   // the lagoon: its level above the sea (js/world-vrsic.js P.sea, js/world-prelaz.js the sea plane; the gulls and the surf's sound by def.sea)
     bridges: [[245, 675]],   // (the bridge between the two islands, drawn as a walled causeway: the sea floor right past its barriers, P.brS)
-    medals: { cs: [80, 85, 90], wet: { cs: [98, 103, 110] }, winter: { cs: [92, 97, 103], wet: { cs: [112, 118, 126] } } },
+    medals: { cs: [80, 85, 90], wet: { cs: [95, 99, 107] }, winter: { cs: [92, 97, 103], wet: { cs: [112, 118, 126] } } },
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; Palau: cars and pick-ups
     // above all, minibuses, lorries from the docks, few motorbikes and buses
@@ -36,8 +40,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Most čez kanal", "d": 300.0, "say": ["Onto the bridge! The lagoon on both sides, turquoise and deep blue!", "Over the channel between the islands, flat out!"]},
-      {"n": "Nasipi ob laguni", "d": 1000.0, "say": ["Along the causeways now, nothing but sea either side of the walls!", "The causeways across the lagoon, keep it straight and keep it flat!"]},
+      {"n": "Nasipi ob laguni", "d": 850.0, "say": ["Along the causeways now, nothing but sea either side of the walls!", "The causeways across the lagoon, keep it straight and keep it flat!"]},
+      {"n": "Otoček z gozdom", "d": 1000.0, "say": ["Past the little wooded islet, the causeway runs right by its shore!", "A tiny island of jungle beside the road, mud and mangroves round its rim!"]},
+      {"n": "Mangrove v plitvini", "d": 1380.0, "say": ["Mangroves out in the shallows on the left, standing on their roots in the sea!", "Look left, the mangroves wading in the lagoon!"]},
+      {"n": "Levi ob laguni", "d": 1655.0, "say": ["A quick left by the water, don't run wide into the verge!", "Left-hander along the lagoon, tighter than it looks!"]},
       {"n": "Gozdnati grič", "d": 2300.0, "say": ["Up into the jungle on the hill! The road starts to twist!", "Climbing the wooded hill, the lagoon falls away behind you!"]},
+      {"n": "Desni na klancu", "d": 2600.0, "say": ["The sharpest corner of the run, a right on the climb!", "Hard right, uphill, the tightest bend on the island!"]},
+      {"n": "Zgornji desni", "d": 2920.0, "say": ["Another right near the top, carry the speed!", "The upper right-hander, the town is close now!"]},
       {"n": "Koror", "d": 3200.0, "say": ["Into Koror! The finish is right there!", "The town at last! Bring it home!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
