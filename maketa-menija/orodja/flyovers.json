@@ -1822,5 +1822,228 @@
     }
    ]
   }
+ ],
+ [
+  "riohondo",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Long Right",
+     "d": 416
+    },
+    {
+     "n": "Long Straight",
+     "d": 1400
+    },
+    {
+     "n": "Infield Left",
+     "d": 3390
+    }
+   ]
+  }
+ ],
+ [
+  "sacalobra",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 622 m",
+     "d": 767
+    },
+    {
+     "n": "Hairpin 8 · 481 m",
+     "d": 2739
+    },
+    {
+     "n": "Torrent d'Es Racó",
+     "d": 3574
+    }
+   ],
+   "alt": [
+    679,
+    337
+   ]
+  }
+ ],
+ [
+  "sakhir",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Right Hairpin",
+     "d": 540
+    },
+    {
+     "n": "Hairpin in the Valley",
+     "d": 2086
+    },
+    {
+     "n": "Right at the Top of the Climb",
+     "d": 3946
+    }
+   ]
+  }
+ ],
+ [
+  "santoantao",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Top of the Ridge · 710 m",
+     "d": 746
+    },
+    {
+     "n": "Hairpin 3 · 631 m",
+     "d": 1612
+    },
+    {
+     "n": "Hairpin 5 · 405 m",
+     "d": 4279
+    }
+   ],
+   "alt": [
+    672,
+    336
+   ]
+  }
+ ],
+ [
+  "savusavu",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Airfield Plateau",
+     "d": 300
+    },
+    {
+     "n": "Ridge · 78 m",
+     "d": 1615
+    },
+    {
+     "n": "Above Savusavu Bay",
+     "d": 2150
+    }
+   ],
+   "alt": [
+    5,
+    12
+   ]
+  }
+ ],
+ [
+  "seoul",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "City Wall · 227 m",
+     "d": 575
+    },
+    {
+     "n": "Namsan · 241 m",
+     "d": 990
+    },
+    {
+     "n": "Into the City · 107 m",
+     "d": 2183
+    }
+   ],
+   "alt": [
+    184,
+    107
+   ]
+  }
+ ],
+ [
+  "sepang",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Left Hairpin",
+     "d": 790
+    },
+    {
+     "n": "Hairpin at the Bottom",
+     "d": 3176
+    },
+    {
+     "n": "Back Straight",
+     "d": 4650
+    }
+   ]
+  }
+ ],
+ [
+  "sosnova",
+  {
+   "kbps": 700,
+   "speed": 150,
+   "back": 200,
+   "up": 130,
+   "ahead": 100,
+   "fogNear": 420,
+   "fogFar": 1700,
+   "places": [
+    {
+     "n": "West Hairpin",
+     "d": 576
+    },
+    {
+     "n": "The Esses",
+     "d": 1106
+    },
+    {
+     "n": "Last Hairpin",
+     "d": 1556
+    }
+   ]
+  }
+ ],
+ [
+  "ujarras",
+  {
+   "kbps": 700,
+   "speed": 80,
+   "back": 130,
+   "up": 85,
+   "ahead": 66,
+   "fogNear": 290,
+   "fogFar": 1100,
+   "places": [],
+   "alt": [
+    1215,
+    1255
+   ]
+  }
+ ],
+ [
+  "vaoala",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Letava",
+     "d": 150
+    },
+    {
+     "n": "Vaoala",
+     "d": 554
+    },
+    {
+     "n": "Forest above Vaoala",
+     "d": 1250
+    }
+   ],
+   "alt": [
+    306,
+    480
+   ]
+  }
  ]
 ]
