@@ -45,7 +45,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Sepang, Malezija (`sepang`) | Svet 161 vrstic, brez obcestja in komentatorja, 18 zanimivosti brez vrstic. Manjkajo tropsko rastje, nasadi okoli in tribune po obrisih. | 4 | #1133 | biketraveler |
 | Ghoufi, Alžirija (`ghoufi`) | Svet 215 vrstic, nobene zanimivosti. Manjkajo kanjon, palmovi gaji in stare vasi ob robu. | 4 | — | biketraveler |
 | Aguascalientes, Mehika (`aguascalientes`) | Svet 233 vrstic, brez komentatorja, 6 zanimivosti brez vrstic. Ni sušnega rastja ne mesta za stezo, ni `alt`. | 4 | #1060, #1139 | |
-| Ujarrás, Kostarika (`ujarras`) | Svet 136 + obcestje 442 vrstic, nobene zanimivosti. Manjkajo ruševine, dolina z jezerom in kavni nasadi. | 4 | #1060, #1159, #1393 | jure.kopac26 |
+| Ujarrás, Kostarika (`ujarras`) | 8. 12.: lastni svet z razglediščem, daljni pogled (dolina, jezero Cachí, kavni nasadi ob jezeru), ruševine cerkve v bližnjem svetu, 3 zanimivosti ob cesti po OSM. Odprto le vprašanje `ujarras-prehod-7-12` (risanje prehoda in pokopališča). | 4 | #1060, #1159, #1393 | jure.kopac26 |
 | Nürburg, Nemčija (`nring`) | Svet 515 vrstic, brez komentatorja, 32 zanimivosti brez vrstic, opis 6 vrstic. V pasu ob progi je gozd, v igri trava; od 61 stavb ob progi jih je v igri 19 (`realizem.md`). | 4 | #1060, #1052, #763, #678 | biketraveler |
 | Livorno, Italija (`livorno`) | Mestna proga brez `look` in DEM, brez komentatorja, 19 zanimivosti brez vrstic. Stavbe so škatle, manjkajo svetilke in borovci (`realizem.md`). | 4 | #1125, #1052, #1016, #763, #657 | biketraveler |
 | Hiva, Uzbekistan (`hiva`) | Svet 405 vrstic, brez DEM, komentatorja in vrstic ob 8 zanimivostih. Manjkata obzidje in minareti ob cesti v pravem razmerju. | 4 | #1171, #1079, #1016 | |
