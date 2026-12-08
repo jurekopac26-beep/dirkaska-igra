@@ -1,6 +1,14 @@
-# Proračun risanja na `main` (2. 12. 2026, preverjeno 3. 12.)
+# Proračun risanja na `main` (2. 12. 2026, preverjeno 3. 12., stanje 8. 12.)
 
 Naloga T5, ponovljena meritev (O-2-8). Samo merjenje: koda, grafika in reference nespremenjene. Prejšnja meritev: 28. 11. 2026, `main` pri 721ed76, 74 prog.
+
+## Stanje 8. 12. 2026 (`main` pri ea27ade)
+
+- Vir: zadnji krog Testi na `main` (7. 12., ea27ade, posel »Igra v brskalniku (2/10)«, `perf.test.mjs` zelen): 83 referenc iz `tests/golden/perf.json`, vse izmerjene.
+- **Nobena prava proga ne preseže meje** (300 klicev, 900 tisoč oglišč, povprečje in najbolj obremenjena točka). Najbližje: sacalobra 295 / 894, portomoniz 295 / 818, koli 292 / 754, silkeborg 290 / 519, kotor 264 / 887, batangas 287 / 862.
+- Nad mejo sta samo vnosa, za katera meja ne velja: `newmap` (nova mapa, samo rob reference; 344 / 1516) in `izjema-gneca-spa-visoka` (zapis izjeme uporabnika 26. 11., se ne meri).
+- Tianmen na `main`: 231 / 760 (pod mejo); prekoračitev 902 tisoč je samo na veji dodelave (#1561), tam se tudi popravlja.
+- **17 različnih referenc iz 3. 12. ne velja več**: `perf.json` je bil osvežen na `main` 4. 12. (79680d2, »Golden in perf po združitvi #862«). Zdaj se od meritve razlikuje 5 referenc, 4 za največ 1 klic ali 5 tisoč oglišč (katu, rastro, hakone, vaoala), gneca-spa je pod referenco (210 / 573 proti 242 / 591). **Osvežitev golden ni potrebna**, golden.yml zato ni zagnan.
 
 ## Ponovna meritev 3. 12. 2026
 
@@ -65,7 +73,7 @@ Naloga T5, ponovljena meritev (O-2-8). Samo merjenje: koda, grafika in reference
 - Nove prave proge od 28. 11. (3): kudowa 192 klicev, 456 tisoč; trebevic 190 klicev, 433 tisoč; envalira 155 klicev, 352 tisoč.
 - Padci so največji na dirkališčih. Od 28. 11. sta bila na `main` združena grafična PR #1313 (zmogljivost-1, lažji prizor) in #1069 (zmogljivost v gneči); kateri je vzrok, ni preverjeno z razpolovitvijo (naloga je samo meritev).
 
-### Reference, ki se od meritve razlikujejo
+### Reference, ki se od meritve razlikujejo (3. 12.; razrešeno z osvežitvijo 4. 12., glej »Stanje 8. 12.«)
 
 V dovoljenem odstopanju testa (+10 % in 5 klicev oziroma 20 tisoč oglišč), zato je test zelen; `tests/golden/perf.json` ni spremenjen. Pri 12 progah je referenca vsaj 100 tisoč oglišč nad meritvijo, zato test tam ne bi opazil ponovne rasti do stare vrednosti: predlog za `npm run golden:update` v ločeni temi.
 
