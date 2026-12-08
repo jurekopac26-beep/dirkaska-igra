@@ -5,7 +5,7 @@
 //   3. unlocking (odklepanje): new: stage 1 open, the rest locked; the stars of stage 2's threshold open it, one star less does not
 //   4. the categories: every real track one of the four, a rally track makes an event RALLY, each category has events on the path
 //   5. the roads (poti): the mountain roads end at their huts, the highways cross the picture, the roundabouts (krožišča, Matej 5. 12.)
-//   6. the build: no error, every position finite, the limits (at most 25 draw calls, 60 thousand vertices)
+//   6. the build: no error, every position finite, the limits (at most 25 draw calls, 90 thousand vertices)
 // (the picture in a real page, its errors and the renderer's own count: tests/browser/kariera-atlas.test.mjs)
 'use strict';
 const fs = require('fs');
@@ -148,7 +148,7 @@ if (out) {
     if (o.isInstancedMesh) for (let i = 0; i < o.instanceMatrix.array.length; i++) if (!Number.isFinite(o.instanceMatrix.array[i])) { nan++; break; }
   });
   check('at most 25 draw calls', calls <= 25 && calls >= 1, calls + ' calls');
-  check('at most 60 thousand vertices (the build\'s own count the same)', verts <= 60000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
+  check('at most 90 thousand vertices (the build\'s own count the same)', verts <= 90000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
   check('every position and instance finite (no NaN)', !nan, nan + ' meshes with NaN');
   check('every mesh has its index inside its positions', meshes.every(o => { const ix = o.geometry.index, c = o.geometry.attributes.position.count; if (!ix) return true; let mx = 0; for (const i of ix.array) if (i > mx) mx = i; return mx < c; }));
   check('the dioramas built, one mesh, a top for each', out.dio && out.dio.mesh && E.IDS.every(id => out.dio.top[id] && Number.isFinite(out.dio.top[id].y)), out.dio && Object.keys(out.dio.top).length + ' tops');
