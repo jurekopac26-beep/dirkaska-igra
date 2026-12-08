@@ -397,7 +397,7 @@
       razredi: P.razredi.map(r => Object.assign(cup(r), { cat: r.cat, cilji: r.cilji.map(g => ({ id: g.id, name: g.name, en: g.en, need: g.need,
         done: !!p.cilji[g.id], progress: g.id.endsWith('-km') ? Math.min(g.need, Math.floor(p.km[r.cat] || 0)) : p.cilji[g.id] ? 1 : 0 })) })),
       prve: p.prve.length,
-      atlas: { stopnje, zvezdice: z, max: P.max || 0, pragovi: pr.slice() },
+      atlas: { stopnje, zvezdice: z, max: P.max || 0, pragovi: pr.slice(), avti: (c.cars || []).length },
     };
   }
 

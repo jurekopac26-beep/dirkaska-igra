@@ -33,8 +33,8 @@
     { id: 'street', name: 'STREET RACE', w: 'kat', i: 'city', c: '#e07a1c' }, { id: 'rally', name: 'RALLY', w: 'kat', i: 'wheel', c: '#b88a2a' },
     { id: 'club', name: 'CLUB', w: 'st', n: 2, i: 'star', c: '#3d7fd6' }, { id: 'national', name: 'NATIONAL', w: 'st', n: 3, i: 'star', c: '#3d7fd6' },
     { id: 'elite', name: 'ELITE', w: 'st', n: 4, i: 'star', c: '#3d7fd6' }, { id: 'atlascup', name: 'ATLAS CUP', w: 'st', n: 5, i: 'cup', c: '#3d7fd6' },
-    { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e' },
-    { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: '★ 0/3' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
+    { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0', sub: '★ 0/24' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e', sub: '★ 0/12' },
+    { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: 'Helicopter or plane' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
     { id: 'trophies', name: 'TROPHIES', i: 'cup', c: '#c9a21e' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
     { id: 'train', name: 'TRAIN', i: 'train', c: '#1f8fb0', sub: 'In development' }, { id: 'guestcars', name: 'GUEST CARS', i: 'car', c: '#4a6a8a' },
     { id: 'garage', name: 'GARAGE', i: 'home', c: '#4a6a8a' }, { id: 'dealer', name: 'DEALER', i: 'tag', c: '#3a6fb0', g: 1 },
@@ -57,7 +57,12 @@
   function subOf(cap) {
     if (cap.w === 'st') { const s = stages()[cap.n - 1]; if (!s) return ''; return s.odprta ? '★ ' + (s.zvezdice | 0) + '/' + (s.max | 0) : 'Opens at ' + prag(s) + ' ★'; }
     if (cap.w === 'kat') { const ev = evsOf(cap); return '★ ' + ev.reduce((a, e) => a + (e.zvezdice | 0), 0) + '/' + ev.length * 3; }
-    if (cap.id === 'dealer') { const n = ((typeof Core !== 'undefined' && Core.CARS) || window.CARS || []).length; return n ? n + ' cars' : ''; }
+    const a = o.view.atlas || {};
+    if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }
+    if (cap.id === 'raceweek') { const d = (8 - new Date().getDay()) % 7 || 7; return 'Ends in ' + d + ' d'; }   // (the week ends on Sunday night)
+    if (cap.id === 'trophies') return 'Grows at ' + (Math.floor((a.zvezdice | 0) / 20) + 1) * 20 + ' ★';
+    if (cap.id === 'guestcars') { const s = stages()[1]; return s && !s.odprta ? 'Opens at ' + prag(s) + ' ★' : 'Open'; }   // (with the CLUB stage)
+    if (cap.id === 'dealer') { const M = (typeof Core !== 'undefined' && (Core.MODELS || Core.CARS)) || window.CARS || [], n = M.filter(m => !m.retired).length; return n ? n + ' cars' : ''; }
     return cap.sub || '';
   }
   function headHtml() {
@@ -96,9 +101,9 @@
     R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
-    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x566573, 230, 520);
-    scene.add(new T3.HemisphereLight(0xe8f1ff, 0x5d6b4a, .66));
-    const sun = new T3.DirectionalLight(0xfff4e0, .6); sun.position.set(-60, 90, 40); scene.add(sun);
+    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x8d9aa6, 210, 520);
+    scene.add(new T3.HemisphereLight(0xeef4ff, 0x6b7350, .72));
+    const sun = new T3.DirectionalLight(0xffe8c8, .7); sun.position.set(-60, 90, 40); scene.add(sun);
     const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
