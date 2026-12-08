@@ -4714,10 +4714,9 @@ const World = (function () {
   // most of a wooded track's tree vertices are of trees 60 m and more from the camera, where a crown is a few pixels. THIN_FAR[id] = [from, keep,
   // wide]: of the trees `from` metres and more beyond the barrier `keep` are planted (by the place's hash, as by the road: no random draws), and
   // each is `wide` times as broad, so the canopy stays closed and the forest stands where the sources have it. A track not listed: as before
-  const THIN_FAR = {};
-  let TF_Q; const thinFar = () => { const d = T && T.def; if (!d || d.test || d.pending) return null;
-    if (TF_Q === undefined) { TF_Q = null; try { const m = (new URLSearchParams(location.search).get('gozd') || '').split(',').map(Number); if (m.length === 3 && m.every(v => v >= 0)) TF_Q = m; } catch (_) { } }   // (?gozd=from,keep,wide: a trial's values for the track opened, tools/shot.mjs --q)
-    return TF_Q || THIN_FAR[d.id] || null; };
+  const TF_B = [35, 0.45, 1.4];
+  const THIN_FAR = { canaries: TF_B, ella: TF_B, koror: TF_B, savusavu: TF_B, medeu: TF_B, llogara: TF_B };
+  const thinFar = () => { const d = T && T.def; if (!d || d.test || d.pending) return null; return THIN_FAR[d.id] || null; };
   const treeGeo = (g) => { if (g.userData.treeH != null) return g.userData.treeH;   // (decided once, on its first build: a shared shape the season (render.js seasonWorld) has painted since is still a tree)
     const ca = g.attributes.color, pa = g.attributes.position; if (!ca || !pa) return (g.userData.treeH = 0); let r = 0, gg = 0, b = 0, y0 = Infinity, y1 = -Infinity;
     for (let k = 0; k < ca.count; k++) { r += ca.getX(k); gg += ca.getY(k); b += ca.getZ(k); } for (let k = 0; k < pa.count; k++) { y0 = Math.min(y0, pa.getY(k)); y1 = Math.max(y1, pa.getY(k)); }
