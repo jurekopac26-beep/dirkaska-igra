@@ -167,6 +167,13 @@ Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 t
 2. **Izjema za vse tri.** Ostanejo, kot so; izjemo zapišem v `docs/promet-oce.md`. Okoli 950 trikotnikov več na komplet treh vozil.
 3. **Mešano (priporočeno).** KOALA in VOMBAT pod 1400 kot pri 1; KENGURU izjema (2070), ker je edini z avstralsko opremo (zaščitni lok, snorkel) in najbolj prodajana vrsta.
 
+### `promet-zbirna-regije` (8. 12. 2026, zbirna veja `promet/regije-zbirna`: #1402, #1403–#1414)
+
+1. **Živali nad 1400 (#1414):** na veji je že commit `8b3dbf8`: KENGURU 1399, KOALA 1366, VOMBAT 1393 (manj zaobljenih robov, nalepke kot trakovi). Kartica `promet-oce-stari` je še odprta. Izbire: (1) ok, vsi trije pod 1400, kot je na veji (priporočeno, kartica se zapre); (2) KENGURU nazaj na 2070 kot izjema (možnost 3 s kartice).
+2. **#1413 (Južna Azija):** odprto samo vozilo #6 avtoriksa (tri kolesa), kartica `avtoriksa-1413`. Izbire: (1) brez avtorikše, #1413 je končan (priporočeno za 1.0); (2) avtoriksa kot novo vozilo po odločitvi s kartice.
+3. **#1412 (Vzhodna Azija), vozili 3 in 4:** 3 = FAZAN (ŽERJAV je tovornjak v garaži, #1173); 4 = enoprostorec z drsnimi vrati brez imena (PANDA je ime modela avta). Izbire: (1) FAZAN ok, 4 = SERAU (japonski serau; priporočeno, ime še ni rabljeno, LORI je že v #1413); (2) FAZAN ok, 4 izpade iz seznama do odločitve; (3) drugo ime (v opombo).
+4. **Opomba:** VAZ 18 (limuzina, ki je v `regija-vaz` imela isti id `dzejran` kot žival v `regija-kav`) je zdaj `mosusar` MOŠUSAR. Golden na veji je kot na `main`; osvežitev samo z `golden.yml` v Actions.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
