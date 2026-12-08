@@ -32,11 +32,11 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 {
   const want = { 'Lasnica na koncu ravnine': [-1, 120], 'Desni za boksi': [-1, 50], 'Nagnjeni levi': [1, 120], 'Desni v dolino': [-1, 45], 'Ostri desni': [-1, 50], 'Desni ob ribniku': [-1, 90],
     'Levi okoli sipine': [1, 100], 'Desni pred zadnjim': [-1, 75], 'Nagnjeni zadnji ovinek': [-1, 35] };
-  const order = ['Lasnica na koncu ravnine', 'Desni za boksi', 'Nagnjeni levi', 'Greben sipine', 'Hitra esa', 'Desni v dolino', 'Ostri desni', 'Desni ob ribniku', 'Levi okoli sipine', 'Šikana',
+  const order = ['Lasnica na koncu ravnine', 'Desni za boksi', 'Nagnjeni levi', 'Greben sipine', 'Hitra esa', 'Desni v dolino', 'Ostri desni', 'Igrišče za golf', 'Desni ob ribniku', 'Levi okoli sipine', 'Stolp v sipinah', 'Šikana',
     'Desni pred zadnjim', 'Nagnjeni zadnji ovinek', 'Ciljna ravnina'];
   const turn = (s) => { let a = 0; for (let d = -50; d <= 50; d += T.ds) a += T.k[T.idx(s + d)] * T.ds; return -a * 180 / Math.PI; };   // (Track.k > 0: a right-hander; here + left)
   const at = def.names.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off, deg: turn(q.i * T.ds) }; });
-  check('corners: the 13 named places in their order round the lap (the hairpin at the end of the straight ... the finish straight), each on the road, the commentator\'s lines for each',
+  check('corners: the 15 named places in their order round the lap (the hairpin at the end of the straight ... the golf course, the mast in the dunes ... the finish straight), each on the road, the commentator\'s lines for each',
     at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
   const cs = at.filter(c => want[c.nm]);

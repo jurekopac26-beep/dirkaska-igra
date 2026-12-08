@@ -27,6 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Zandvoort',
     grassNat: 0.5, lawn: [1.0, 1.0, 0.92],
     zivali: { a: ['fox', 'hare', 'roe', 'goose'], t: ['signPost', 'picnic'], open: true },
+    sea: { gulls: true, bed: 0.15 },   // the North Sea ~450 m west past the first dunes (OSM natural=coastline): the gulls, the sea breeze, the surf faint (js/sfx-okolje.js)
     id: 'zandvoort', name: 'Zandvoort, Nizozemska', theme: 'zandvoort', laps: 3, halfWidth: 5.5,
     desc: "Dirkališče v sipinah ob Severnem morju pri Zandvoortu: 4,3 km v smeri urinega kazalca, ozko in zavito, s klanci čez sipine. Ciljna ravnina ob obali, lasnica na njenem koncu, nagnjeni levi, čez greben sipine v hitro eso in v dolino, zanka okoli sipin in ribnikov, po zadnji ravnini v šikano in skozi nagnjeni zadnji ovinek nazaj na ravnino. Ob progi sipine s šopi trave in rakitovcem, peščeni žepi, velike tribune in boksi ob ciljni ravnini (zapelji vanje in mehaniki ti popravijo avto).",
     en: { name: 'Zandvoort, Netherlands', desc: "A circuit in the dunes by the North Sea at Zandvoort: 4.3 km, clockwise, narrow and twisty, up and down over the dunes. The main straight along the coast, the hairpin at its end, the banked left, over the crest of a dune into the fast esses and down into the valley, a loop round the dunes and the ponds, along the back straight into the chicane and round the banked last corner onto the straight. Dunes of marram grass and sea buckthorn, sand, big grandstands and the pits along the main straight (drive in and the mechanics fix your car)." },
@@ -48,8 +49,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Hitra esa", 493.8, 46.9, ["Left and right through the fast esses!", "Flat through the esses in the dunes!", "Through the fast S on the ridge!"]],
       ["Desni v dolino", 828.2, 97.4, ["The long fast right, down into the dune valley!", "Downhill into the fast right!", "Holding it through the right into the valley!"]],
       ["Ostri desni", 697.6, 356.4, ["The sharp right at the far end!", "Brake for the sharp right-hander!", "Round the sharp right!"]],
+      ["Igrišče za golf", 571.8, 345.7, ["The golf course on the left, its greens in the dunes!", "Past a tee of the golf course on the left!", "Mown greens flash by on the left!"]],
       ["Desni ob ribniku", 499.6, 276.5, ["The tight right by the ponds!", "Right, past the pond in the dunes!", "Round the right by the water!", "The reeds of the dune pond flash by on the right!"]],
       ["Levi okoli sipine", 698.2, 157.5, ["The long left round the dune!", "Round the dune, a long left-hander!", "Through the left round the sand hill!", "Round the dune, bare sand blown out of the grass!"]],
+      ["Stolp v sipinah", 337, 136.2, ["The tower on the dune to the right, thirty metres of steel!", "Past the mast on the right, flat out!", "Under the tall mast on the right, the chicane coming up!"]],
       ["Šikana", 128, 175.7, ["Right and left through the chicane!", "Hard on the brakes for the chicane!", "Through the chicane at the end of the back straight!"]],
       ["Desni pred zadnjim", 99.3, 496.1, ["The right before the last corner!", "Through the right, the banking ahead!", "Right-hander, set it up for the bowl!"]],
       ["Nagnjeni zadnji ovinek", -122.6, 458, ["The banked last corner, flat out on the slope!", "Round the banked bowl onto the straight!", "All the way round the banking!", "Round the steep bowl, the orange flags waving on the bank!"]],
