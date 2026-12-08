@@ -40,6 +40,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.5, 0.17, 0.04, 0.27, 0.02], bike: 2200 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d3f7a', text: '#f4f6f0' }, escTo: 'Do jezera',   // (and the results of an escape: 'Do jezera v ...')
+    // the course flyover before a fresh start (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]
+    fly: [[0, 'START'], [271, 'Serpentina 3'], [648, 'Valea Bâlii'], [1560, 'Căldarea Văiugii'], [2885, 'Serpentina 6'], [3175, 'Panoramă Transfăgărășan'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Serpentina 3 · 1.823 m", "d":271, "say": ["Hairpin three! Look at the road snaking up the valley ahead!", "Hairpin three, the cable car is right above you!", "Snow fences up on the slope: the snow lies here into the summer!"]},
