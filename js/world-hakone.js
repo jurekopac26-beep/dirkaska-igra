@@ -328,12 +328,13 @@
     g.quadO(a, b, r1, r0, col, inn); g.quadO(cc, d, r0, r1, col2 || col, inn); g.triO(b, cc, r1, col2 || col, inn); g.triO(d, a, r0, col, inn);
   }
 
-  function buildHakone(scene, tex, opts) {
+  function* buildHakone(scene, tex, opts) {
     const N = T.N, w = T.w, dens = opts.density || 1, def = T.def, ds = T.ds, W = (i) => (i % N + N) % N, L = T.len, H = hkData(), D = H ? H.D : null;
     const root = new THREE.Group(); scene.add(root);
     API.VRS = opts.season === 'autumn' || opts.season === 'winter' ? 'autumn' : 'summer'; HKS = API.VRS === 'summer';   // (as Vršič: the autumn colours; winter snows them over)
     const su = HKS, out = { root, dyn: {}, groundH: vrGround, camFloor: vrGround, props: [], farClip: true, ownTex: [], season: API.VRS, paintFor: (s) => (s === 'autumn' || s === 'winter' ? 'autumn' : 'summer') };
     { const lk = def.lakes; def.lakes = D ? D.lakes.filter(l => l[0] < 1e6) : null; vrPrep(); def.lakes = lk; }   // (Lake Shōjin and Otama-ga-ike: their basins in the ground; Lake Ashi's surface is the levelled ground and the far view's)
+    yield;
     const P = API.VR, sStart = T.startS, base = P.D.base, R = rng(4431), at = (d) => ((sStart + d) % L + L) % L;
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const cut = out.dyn.ouCut = { uCam: { value: new THREE.Vector3() }, uCar: { value: new THREE.Vector3(1e6, 0, 1e6) } };   // (ouCutMat: the trees between the camera and the car fade out)
@@ -397,14 +398,16 @@
     /* ---- terrain tiles ---- */
     let nFar = 0, nTiles = 0;
     const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+      for (let tj = 0; tj < G.ntz; tj++) { if (tj && tj % Math.ceil(G.ntz / 4) === 0) yield; for (let ti = 0; ti < G.ntx; ti++) {   // (krog 6: the tiles over a few frames)
         const on = hkTileOn(ti, tj); if (!on) continue; if (on === 1) { G.on[tj * G.ntx + ti] = 1; nTiles++; } else nFar++;
         const m = new THREE.Mesh(hkTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
-      }
+      } }
     }
 
+    yield;   // (krog 6: the ground tiles above, the water below: in separate frames)
     /* ---- the water: Lake Shōjin and Otama-ga-ike by the road (4 m grids at their level wherever the ground lies below it), the near shore of
        Lake Ashi (8 m, within the corridor); dark green and still, the sky mirrored in patches ---- */
     {
@@ -426,6 +429,7 @@
       if (P.lakes.length) out.dyn.water = tex.water;
     }
 
+    yield;   // (krog 6: the water above, the road below: in separate frames)
     /* ---- the road, round the whole lap: asphalt, the white dashed line between the two lanes and the solid white edge lines (Japan's markings),
        a gravel shoulder, then the verge out to a ditch past the barrier line; on a bridge the deck out to its parapets (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -440,6 +444,7 @@
       const y = T.hy[i], gAt = (o) => { const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    yield;
     // the side roads for the look only (package Realizem E, docs/realizem/paket-e.md; OpenStreetMap's within ~60 m, def.stranske): an open road's
     // junctions, so the white edge line breaks off across each mouth, the guardrail opens there and a row of orange posts stands across the opening
     // (the track's model and its barrier stay); Japan paints no give-way triangles, so a side road ends in a stop line (a tertiary or a main road too)
@@ -459,8 +464,10 @@
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (k === 4) return hkGCol(x, z);
           const sl = k === 2 ? vrSlope(x, z) : 0; return hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
+      yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       for (let c0 = 0; c0 < N; c0 += 60) {
+        if (c0 && (c0 / 60) % Math.ceil(N / 60 / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N);
         for (let i = c0; i < cE; i++) {
           const j = W(i + 1), v0 = i * ds / tileL, v1 = (i + 1) * ds / tileL, s0 = i * ds / 6, s1 = (i + 1) * ds / 6;   // (the lap closes: the last sample joins the first)
@@ -489,6 +496,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
+    yield;
     const scen = new Chunks(110);
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.86, 0.14, 0.12], [0.96, 0.82, 0.2], [0.16, 0.36, 0.78], [0.95, 0.95, 0.95], [0.2, 0.6, 0.3], [1, 0.55, 0.1], [0.12, 0.14, 0.2], [0.55, 0.3, 0.6]];
@@ -514,6 +522,7 @@
     /* ---- concrete parapets on the bridges, white guardrails where the ground falls away beside the road and round the outside of the tighter
        bends; a delineator post every ~50 m where there is neither ---- */
     let nRail = 0;
+    yield;
     {
       const need = [new Uint8Array(N), new Uint8Array(N)];
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let n = -8; n <= (c.i1 - c.i0 + N) % N + 8; n++) need[sd][W(c.i0 + n)] = 1; }
@@ -632,6 +641,7 @@
     /* ---- the utility poles along the road through the villages (where houses stand beside it): grey concrete poles every ~34 m on one side, a
        cross arm, now and then a transformer, the wires sagging from pole to pole ---- */
     let nPoles = 0;
+    yield;
     {
       const town = (x, z) => { let n = 0; const i0 = Math.floor(x / 20), j0 = Math.floor(z / 20); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) n += bldAt.get(i * 65536 + j) || 0; return n; };
       const pc = [0.66, 0.66, 0.64];
@@ -660,6 +670,7 @@
        the tunnels' portals; the level crossing (the rails across the road, its gates and signals each side); the stations' platforms with a
        shelter; hydrangeas along the line, in flower in early summer ---- */
     let nHyd = 0, nCross = 0, nRailM = 0, nStop = 0, nPortal = 0;
+    yield;
     const hyd = new IChunks(hkPlantGeo(4), ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), 96);
     if (rail.length) {
       const bal = [0.42, 0.4, 0.38], balD = [0.34, 0.32, 0.3], top = [0.6, 0.6, 0.62], rust = [0.4, 0.3, 0.24], red = [0.66, 0.2, 0.13], conc = [0.68, 0.67, 0.64], mast = [0.5, 0.55, 0.52];
@@ -798,6 +809,7 @@
     }
 
     /* ---- spectators: the start, a few groups at the Ōhiradai hairpin, the summit, the Seven Bends and Sanmaibashi (CLAUDE.md: few on the real tracks) ---- */
+    yield;
     {
       const M = { first: 2.6, gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: (x, z) => excluded(x, z) || inRect(x, z), sit: 0.25, flag: 0.1, keepBar: 1.6 };
       for (const sd of [-1, 1]) crowdRun(CR, sStart - 70, sStart + 70, sd, Object.assign({}, M, { rows: 3, dens: 0.6, label: 'HK start' }));
@@ -875,6 +887,7 @@
       }
     }
     for (const t of tk) t.addTo(root, true);
+    yield;
 
     /* ---- the view: the caldera, Lake Ashi, the sea and Mount Fuji beyond the corridor (hkFar; World.update moves it with the camera: dyn.ext) ---- */
     const FAR = hkFar(base, def.fuji !== 'real');
@@ -886,6 +899,7 @@
     if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); g.computeBoundingSphere();
       const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1c1d1f })); m.matrixAutoUpdate = false; m.name = 'hkWires'; root.add(m); }
     crowdFinish(CR, root, out);
+    yield;
     if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, prof: (i, sd) => vp[sd > 0 ? 1 : 0][i], out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js)
     out.stats = { trees: nTrees, fill: nFill, sasa: nSasa, tiles: nTiles, farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3), base, buildings: nBld, poles: nPoles, hydrangeas: nHyd, crossings: nCross, railM: Math.round(nRailM), stops: nStop, portals: nPortal, cedars: nCedar, paving: nPave, far: FAR ? FAR.P0.length / 3 : 0, boats: FAR ? FAR.boats.length : 0, fujiOver: !!(FAR && FAR.mesh2), stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
     return out;

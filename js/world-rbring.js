@@ -17,6 +17,49 @@
   let LOD, T, THEME;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T, THEME } = API); });
 
+  // a ribbon (RB) whose rows run along the track, thinned when it is built: a row that lies on the straight line between the rows kept round
+  // it (each point within 3 cm across and 1 cm in height, under a pixel from the chase camera on a phone; each colour within 3/255, each uv
+  // within 1/250) and is linked once in and once out the same way is left out,
+  // its neighbours linked past it, up to 32 rows at a time. On the straights and the even bends many fewer triangles, the picture the same:
+  // the seams, kerbs, bales and every change of the cross-section keep their rows (O-3-14: draws and vertices on a phone)
+  class LRB extends RB {
+    constructor(uv, alpha) { super(uv, alpha); this.L = []; }
+    link(r0, r1, k0, k1) { this.L.push(r0, r1, k0, k1); }
+    get empty() { return this.L.length === 0; }
+    geometry() {
+      const L = this.L, E = new Map(), inn = new Map(), out = new Map(), P = this.P, C = this.C, U = this.U, A = this.A, I = this.I, rn = new Map();
+      for (let q = 0; q < L.length; q += 4) {   // the links grouped by their pair of rows: each pair's spans
+        const a = L[q], b = L[q + 1], k = a + ',' + b; let e = E.get(k);
+        if (!e) { E.set(k, e = { a, b, s: [] }); (out.get(a) || out.set(a, []).get(a)).push(e); (inn.get(b) || inn.set(b, []).get(b)).push(e); }
+        e.s.push(L[q + 2], L[q + 3]); rn.set(a, Math.max(rn.get(a) || 0, L[q + 3] + 1)); rn.set(b, Math.max(rn.get(b) || 0, L[q + 3] + 1));
+      }
+      for (const e of E.values()) e.k = e.s.join();
+      const thru = (r) => { const i = inn.get(r), o = out.get(r); return !!(i && o && i.length === 1 && o.length === 1 && i[0].k === o[0].k); };
+      const near = (a, j, b, t) => {   // row j against the straight line from row a to row b, at t
+        for (let k = 0, n = rn.get(j); k < n; k++) {
+          for (let c = 0; c < 3; c++) { const x = P[(a + k) * 3 + c], y = P[(b + k) * 3 + c]; if (Math.abs(P[(j + k) * 3 + c] - x - (y - x) * t) > (c === 1 ? 0.01 : 0.03)) return false; }
+          for (let c = 0; c < A; c++) { const x = C[(a + k) * A + c], y = C[(b + k) * A + c]; if (Math.abs(C[(j + k) * A + c] - x - (y - x) * t) > 0.012) return false; }
+          if (U) for (let c = 0; c < 2; c++) { const x = U[(a + k) * 2 + c], y = U[(b + k) * 2 + c]; if (Math.abs(U[(j + k) * 2 + c] - x - (y - x) * t) > 0.004) return false; }
+        }
+        return true;
+      };
+      const put = (a, b, s) => { for (let q = 0; q < s.length; q += 2) for (let k = s[q]; k < s[q + 1]; k++) { const p = a + k, p1 = p + 1, c = b + k + 1, d = b + k; I.push(p, p1, d, p1, c, d); } };
+      const done = new Set(), walk = (e) => {   // the chain of rows from e's first, while each row passes straight on to the next the same way
+        const ch = [e.a, e.b]; done.add(e);
+        for (let r = e.b; thru(r) && r !== e.a;) { const f = out.get(r)[0]; done.add(f); r = f.b; ch.push(r); }
+        let a = 0;
+        while (a < ch.length - 1) {
+          let b = a + 1;
+          while (b + 1 < ch.length && b + 1 - a <= 32) { let ok = true; for (let j = a + 1; j <= b && ok; j++) ok = near(ch[a], ch[j], ch[b + 1], (j - a) / (b + 1 - a)); if (!ok) break; b++; }
+          put(ch[a], ch[b], e.s); a = b;
+        }
+      };
+      for (const e of E.values()) if (!thru(e.a)) walk(e);
+      for (const e of E.values()) if (!done.has(e)) walk(e);   // (a ring of rows with no start)
+      return super.geometry();
+    }
+  }
+
   /* ================= STYRIA CIRCUIT (theme 'rbring') =================
      The top-category circuit at Spielberg in Styria (4.3 km), in its real layout and heights. The terrain tiles, the land cover forest and the
      road ribbons are the Nordschleife's corridor builder (nrPrep and the nr* helpers read def.dem and def.lc); the scenery is its own: pale
@@ -414,7 +457,7 @@
       floor: out.propFloor, skip: (i, side) => skip(i, side) || !!(side > 0 ? T.gravR[i] : T.gravL[i]) });
   }
 
-  function buildRbring(scene, tex, opts) {
+  function* buildRbring(scene, tex, opts) {   // (a generator: it pauses (yield) between its parts, World.begin/step; a wrapper on its world: API.extThen)
     const R = rng(4318), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def, L = T.len;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [], ownMarks: true };   // (ownMarks: its decals paint the tyre marks)
@@ -426,10 +469,12 @@
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
     const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period;   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
+    const XRB = THEME === 'bathurst' ? RB : LRB;   // (the road's, the barriers' and the verges' ribbons thinned where they run straight; Bathurst as it was)
     nrPrep();
     const P = API.NR, G = P.G;
     P.seC = LK.seC;   // built-up land (car parks on grass, service areas): dry, trampled grass
     P.colMod = LK.colMod(P);   // the open land's own colours
+    yield;
     // the pit complex on level ground: the terrain right of the straight (lane, apron, pit building, paddock) pulled to the road's height
     // (the straight is straight here: a point is projected on the chord between its two ends); none without pits
     P.pad = (x, z, h) => h;
@@ -457,11 +502,13 @@
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (let k = 0; k < Lc.length; k++) { const e = Lc[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
 
+    yield;
     /* ---- terrain tiles: which ones (they are built at the end, when the trees have darkened the ground under them) ---- */
     const gMat = new THREE.MeshLambertMaterial({ map: ownTex((LK.grass === 'bt' ? btGrassTex : nrGrassTex)(tex.grass.anisotropy)), vertexColors: true }), tiles = [];   // (the Nordschleife's meadow grass: no mowing stripes; the vertex colours make it Styrian; Bathurst: its own pasture)
     if (LK.ground) LK.ground(gMat, ownTex);   // (Rio: its own patches in the ground's shader)
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
+    yield;
     /* ---- road: asphalt, white edge lines, red and white kerbs (256 m chunks, culled; the grass verges out past the barriers at the end) ---- */
     const Pt = T.bank ? (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y + nrBankY(i, o), T.pz[i] + T.nz[i] * o]   // (a banked corner tilts the road, its kerbs, verges and barriers: Zandvoort)
       : (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -488,7 +535,7 @@
     const MOW_D = LK.trees === 'rio' ? [0.05, 0.035, 0.045] : [0.22, 0.15, 0.18].map(v => v * (LK.mow || 1)), vg = LK.vg || (LK.trees === 'rio' ? [0.92, 0.95, 0.78] : [0.9, 0.99, 0.86]), vgD = vg.map((v, k) => v * (1 - MOW_D[k]));   // (Rio: the verge drier in the sun, the stripes fainter)   // the verge inside the barriers: mown, in stripes along the track (MOW_W m bands, dark and light in turn, from 1.2 m past the edge; the dark ones a deeper green)
     const MOW_W = 3, MOW_N = 6, MOW_B = 5, MOW_O = 3.5;   // (MOW_B: the darker bands, MOW_O m wide, on the lawns out past the barrier)
     for (let c0 = 0; c0 < N; c0 += CH) {
-      const gr = new RB(true), gl = new RB(), gk = new RB(true), gg = SFG ? new RB(true) : null;
+      const gr = new XRB(true), gl = new XRB(), gk = new XRB(true), gg = SFG ? new XRB(true) : null;
       let pr = -1, pl = -1, pg = -1; const pk = [-1, -1];
       for (let ii = c0, ie = Math.min(c0 + CH, N); ii <= ie; ii++) {
         const i = ii % N, v = ii * ds / tileL;
@@ -520,6 +567,7 @@
       }
       addM(gr, aMat); addM(gl, lMat); addM(gk, cMat); if (gg) addM(gg, gvMat);
     }
+    yield;
     /* ---- run-offs: pale asphalt from the kerb (or the edge) to just before the barrier where the barrier stands far out (Core: T.gravL /
        gravR; with def.runoffTarmac the cars drive on asphalt there), tapering in and out; a green band along the track limit ---- */
     const roMat = new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : tex.asphalt, vertexColors: true });   // (LK.gravel: sand traps instead, Rio in the 1980s)
@@ -562,6 +610,7 @@
       }
       addM(gs, new THREE.MeshLambertMaterial({ map: LK.gravel ? tex.sand : ownTex(rbGravelTex()), vertexColors: true })); addM(gbl, lMat);   // (Rio: the sand traps of its time)
     }
+    yield;
     /* ---- on the asphalt: black tyre marks into the slower corners (many: a top-category circuit), a few repair patches and sealed cracks (the
        Nordschleife's decal atlas, its marks only: no fans' paint on this track), and the DRS lines across the road: a solid one at each
        detection point, a dashed one where the zone opens. Strips that follow the road 5 cm up, per road chunk, drawn without writing depth ---- */
@@ -616,6 +665,7 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker })); addM(gw, lMat);
     }
 
+    yield;
     /* ---- the side roads for the look (World.cesta's stranske, def.stranske from OpenStreetMap: docs/realizem/paket-e.md): measured here,
        before the barriers, which open at their mouths (the barrier of the track's model stays: nobody drives there) ---- */
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a, i = ((a % N) + N) % N; if (t < 1e-4) return Pt(i, o, y); const p = Pt(i, o, y), q = Pt((i + 1) % N, o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };   // (a fractional station: a barrier's end beside a mouth)
@@ -675,7 +725,7 @@
       return gt.row(p, c, uv);
     };
     for (let c0 = 0; c0 < N; c0 += CH) {
-      const gr = new RB(), gt = new RB(true);
+      const gr = new XRB(), gt = new XRB(true);
       for (const side of [-1, 1]) for (const run of tek(side2(side), 1, c0, Math.min(c0 + CH, N))) {   // (open at the side roads' mouths)
         let prev = -1, pk = -2, acc = 0; const nR = run.length;
         for (let q = 0; q < nR; q++) {
@@ -720,6 +770,7 @@
       }
     }
 
+    yield;
     /* ---- scenery helpers (vertex coloured, 128 m chunks) ---- */
     const atlas = ownTex(rbAtlas(LK)), AUV = (k) => { const u0 = (k % 4) / 4, v1 = 1 - Math.floor(k / 4) / 16; return [u0, v1 - 1 / 16, u0 + 0.25, v1]; };
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
@@ -778,6 +829,7 @@
       }
     }
 
+    yield;
     /* ---- START / FINISH: the gantry with the start lights and the banner (the 1930s: a banner on two white poles, a flag start) ---- */
     if (PER) {
       const [x, z, h, i] = atS(sStart, 0), gy = T.hy[i], g = scen.get(x, z), span = Math.max(T.bl[i], T.br[i]) + 0.8, nx = T.nx[i], nz = T.nz[i];
@@ -858,6 +910,7 @@
       addM(gq, aMat); addM(gl, lMat); addM(fac, new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }));
     }
 
+    yield;
     /* ---- the pit lane (Core.Track.pitAt): the lane and its lines, the concrete apron with the boxes and the crews' kit, the team stands on the
        strip behind the pit wall, the garages; the renderer's crews work in the 13 boxes (out.pitBoxes, the player's out.pitBox) ---- */
     if (PD && !LK.pitBox) {   // (Bathurst: its own, above)
@@ -1043,6 +1096,7 @@
       }   // (Rio: the else of its 1970s pit building)
     }
 
+    yield;
     /* ---- grandstands along the barriers: tiers following the track and the ground, a seated crowd on every tier, covered stands under a roof
        on columns; the wing on the stand on top of Start-Ziel ---- */
     const crowdMats = [ownTex(PER ? Tex.crowdPic(['#3a3a3e', '#4d4236', '#6e6352', '#2c3040', '#8a7f6a', '#5c5c60', '#d8d4c8', '#665040', '#3d4a3c', '#9a8c72'], 79) : rbCrowdTex(false)), ownTex(rbCrowdTex(true))], crowdG = [new GB(true), new GB(true)];
@@ -1169,6 +1223,7 @@
     if (LK.build) LK.build({ def, T, L, sAt, dS, hyS, atSf, nrGround, scen, exclPush, CR, crowdG, crowdPts, root, out, W1 });   // (a track's own buildings: js/world-aguascalientes.js)
     addM(crowdG[0], crowdUV(new THREE.MeshLambertMaterial({ map: crowdMats[0], vertexColors: true }), 1, 0.11, 0.1)); addM(crowdG[1], crowdUV(new THREE.MeshLambertMaterial({ map: crowdMats[1], vertexColors: true }), 1, 0.11, 0.1));
 
+    yield;
     /* ---- marshal posts, turn numbers, braking boards ---- */
     const roomSide = (s) => { let l = 0, r = 0; for (let d = -30; d <= 30; d += 6) { const i = T.idx(s + d); l += T.bl[i]; r += T.br[i]; } return r > l ? 1 : -1; };
     for (let d = 200, k = 0; !PER && d < L - 480; d += 360, k++) {   // marshal post: a white hut with an orange roof and a flag pole
@@ -1247,6 +1302,7 @@
       }
       const mp = addM(gp, new THREE.MeshLambertMaterial({ map: atlas, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); if (mp) mp.castShadow = false; }
 
+    yield;
     /* ---- more of the big day: a video wall at Turn 1, flag poles with the Austrian colours along the straight, tents and camper vans at the
        campsites on the fields, farms around ---- */
     let nScr = 0, nPh = 0;
@@ -1300,6 +1356,7 @@
         }
       }
     }
+    yield;
     // campsites and farms on the open land (the land cover's meadows) 120-420 m from the track, level ground, nothing else there
     const tcols = [[0.85, 0.16, 0.14], [0.15, 0.36, 0.8], [0.95, 0.75, 0.12], [0.2, 0.62, 0.3], [0.92, 0.92, 0.9], [0.98, 0.5, 0.1]];
     const carPk = (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot);
@@ -1386,6 +1443,7 @@
         out.dyn.roos = { mesh, L: L2, gH: nrGround, ok, t: null }; auRoos(out.dyn.roos, 0, null); }
     }
 
+    yield;
     // where the car parks were (the built-up land of the land cover round the circuit, 45-420 m from the track, level ground): the fans' camp,
     // the motorhomes and caravans, the fans' area (campLot in js/world.js: the user's choice, »Združi kamp navijačev in avtodom in prikolice in
     // prostor za navijače«), a kind to each 48 m block, as each circuit has them on a race weekend (Styria and Bathurst all three, Rio its fans'
@@ -1409,6 +1467,7 @@
     const xScen = garZ.length ? Object.assign(Object.create(scen), { get(x, z) { for (let k = 0; k < garZ.length; k += 2) if ((x - garZ[k]) ** 2 + (z - garZ[k + 1]) ** 2 < 49) return xScen.off || (xScen.off = new GB()); return scen.get(x, z); } }) : scen;   // (not where a garage stands: Batangas' OSM pit building, its front 0.8 m before the player's garage; the piece is built and dropped)
     const xSt = LK.extra ? LK.extra({ root, tex, scen: xScen, exclPush, excluded, CR, out, matV, naCesti }) : null;   // (a world's own scenery, before the crowds and the trees keep clear of it: Silkeborg's mounds, buildings, fences)
 
+    yield;
     /* ---- spectators on the grass (the hill between Turns 3 and 4, the infield), fans along the fences, a few everywhere ---- */
     {
       const M = { first: 1.4, gap: 1.2, excluded, below: 4, above: 30, sit: 0.35, flag: PER ? 0 : 0.1, maxSlope: 0.9 };   // (the 1930s: no fans' flags in the crowd)
@@ -1420,6 +1479,7 @@
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
 
+    yield;
     /* ---- the woods: spruce and beech where the land cover has forest, bushes on the scrub, lone trees on the meadows and round the farms ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const WD = LK.woods, AU = LK.trees === 'au' || LK.trees === 'bt', RIO = LK.trees === 'rio', TG = WD ? WD.geo : RIO ? rioTreeGeo : LK.trees === 'bt' ? btGumGeo : AU ? auTreeGeo : nrTreeGeo, NSP = WD ? WD.n : RIO ? 3 : 2;   // (LK.woods: a world's own trees, Silkeborg's)   // (Styria: spruce and beech; Bathurst: eucalypts and wattle; Rio: palms, tropical trees, mangroves)
@@ -1460,6 +1520,7 @@
     if (fl) fl.addTo(root, false);   // (no shadows of their own: a few draws less)
     for (const t of tf) t.addTo(root, false);
 
+    yield;
     /* ---- terrain tiles and the grass verges out past the barriers (256 m chunks), coloured now: the forest floor under the trees ---- */
     let nTiles = 0, nStb = 0;
     {
@@ -1474,7 +1535,7 @@
         const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])), c = nrGCol(x, z);
         return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
       for (let c0 = 0; c0 < N; c0 += CH) {
-        const gv = new RB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
+        const gv = new XRB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
         for (let ii = c0; ii <= Math.min(c0 + CH, N); ii++) {
           const i = ii % N;
           for (const side of [-1, 1]) {
@@ -1519,6 +1580,7 @@
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
+    yield;
     const vUstju = (i, side) => { if (SC) for (let o = -3; o <= 3; o++) if (SC.rez[side > 0 ? 1 : 0][((i + o) % N + N) % N] & 3) return true; return false; };   // (a side road's mouth: no post nor tyre wall on it)
     rbringProps(out, (i, side) => { const d = dS(i * ds); return (d > -440 && d < 280) || (side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 25) || T.pitAt(i * ds - 25))) || vUstju(i, side); }, PER);
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);

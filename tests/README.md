@@ -81,6 +81,10 @@ oglišč je dlje kot 60/100/150 m od kamere. Izpiše vzorce, nato najtežjega po
 prevajalnika), zato orodje poženi po spremembi stalnih podatkov avta ali vročih zank fizike; ni del nobenega kroga testov (≈ 1 min). Skupno število
 razveljavitev ni mera hitrosti. Opis najdbe in meritve sličic v dirki (`tools/gneca-slicica.mjs`, `tools/zatikanje-start.mjs`): `docs/zatikanje-start.md`, 29. 11.
 
+**Zatikanje na telefonu po progah** (`tools/telefon-zatikanje.mjs`): na vsaki nezamrznjeni progi (ali `--vzorec=20`, `--proge=…`) avtopilot odpelje
+30 s kot Pixel 7 s CPU ×4; najdaljša sličica, 95. percentil, delež nad 33 ms in verjeten vzrok (JS, risanje, nalaganje, GC). Ni v CI (≈ 3 min na progo);
+rezultati in razlaga: `docs/telefon-zatikanje.md`.
+
 **Datoteka s posnetkom** (`tools/posnetek.mjs`, sklop 12 orodja za napake): uporabnik v Nastavitvah orodja (Posnetek dirke → Shrani) ali ob
 zbirki (Shrani posnetek (.rrp)) shrani posnetek dirke `posnetek_<proga>_<LLLLMMDD-UUMM>.rrp` in ga pošlje. `node tools/posnetek.mjs <datoteka>`
 ga odpre v igri v brskalniku brez zaslona in izpiše progo, način, različico (žig `js/game.js`; če ni ista kot tu, ukaz `node tools/stamp.js --find <žig>`, ki najde njen commit), napravo, zastavice
