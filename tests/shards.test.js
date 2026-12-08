@@ -27,7 +27,10 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
       let got = [];
       for (let j = 1; j <= k; j++) got = got.concat(lines(run(suite, '--shard', `${j}/${k}`, '--list')).slice(1));
       const ok = all.length > 0 && got.length === all.length && new Set(got).size === got.length && all.every(f => got.includes(f));
-      if (!ok) out.push(`${suite} in ${k}: ${got.length} of ${all.length}`);
+      if (!ok) {
+        const miss = all.filter(f => !got.includes(f)), extra = got.filter(f => !all.includes(f)), dup = got.filter((f, i) => got.indexOf(f) !== i);
+        out.push(`${suite} in ${k}: ${got.length} of ${all.length}${miss.length ? ', missing ' + miss.slice(0, 3).join(' ') : ''}${extra.length ? ', not in the whole list ' + extra.slice(0, 3).join(' ') : ''}${dup.length ? ', twice ' + dup.slice(0, 3).join(' ') : ''}`);
+      }
     }
   }
   check('every suite in 1-10 shares: each test in exactly one share, none left out', !out.length, out.join('; ') || 'node, fleet, browser');
@@ -69,7 +72,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const cases = [
     ['docs/proge/medvode.md', ['testne-proge.test.js', 'medvode.test.js', 'medvode-props.test.js', 'medvode-fence.test.js', 'fleet.test.js', 'browser/medvode-castle.test.mjs', 'browser/medvode-fence.test.mjs', 'browser/medvode-net.test.mjs', 'browser/medvode-props.test.mjs']],
     ['js/world-montreal.js', ['stamp.test.js', 'razdelitev.test.js', 'montreal.test.js', 'browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs']],
-    ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'nova.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'quick.test.js', 'neskoncna.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
+    ['js/core.js', ['stamp.test.js', 'menu-lens.test.js', 'golden.test.js', 'repro.test.js', 'cilj-odprte-ceste.test.js', 'nova.test.js', 'trki.test.js', 'padec.test.js', 'kariera.test.js', 'kariera-pot.test.js', 'rally.test.js', 'sovoznik.test.js', 'sovoznik-glas.test.js', 'weather.test.js', 'oprijem.test.js', 'zgumirana-linija.test.js', 'ljudje-mesta.test.js', 'katu.test.js', 'serpentine.test.js', 'start.test.js', 'grid.test.js', 'rivals-n.test.js', 'oblika-avta.test.js', 'quick.test.js', 'neskoncna.test.js', 'videz.test.js', 'cisterna.test.js', 'zrcalni.test.js', 'rezervna-kolesa.test.js', 'browser/repro.test.mjs', 'browser/padec.test.mjs']],
     ['tests/browser/quick.test.mjs', ['quick.test.js', 'browser/quick.test.mjs']],   // (and the Node test of its theme)
     ['README.md', ['viri.test.js', 'fleet.test.js']],
     ['tools/carshots.mjs', []],

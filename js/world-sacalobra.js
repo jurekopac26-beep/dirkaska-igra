@@ -14,7 +14,7 @@
   const API = World.api;
   const { caGround, clamp, vrDist, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push(() => { ({ LOD, T } = API); ST = null; EXC = null; });   // (free the last build's grids at the next build, whichever world it is: O-1-31, 5)
   const LOOK = API.PL_LOOK.sacalobra;
 
   // the cliffs: [the drop by the DEM (m), x,z, x,z, …] (OSM natural=cliff: the line along the top, the face right of the way it is drawn)
