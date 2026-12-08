@@ -39,26 +39,26 @@ Stolpec »Račun« (8. 12., `docs/poraba-postopek.md`): račun jemlje samo proge
 |---|---|---|---|---|
 | Tapini, Papua Nova Gvineja (`tapini`) | Svet 20 vrstic. Nobene zanimivosti, komentator le delno, brez številk ovinkov. Manjkata deževni gozd in strmina nad sotesko. | 5 | #1144 | biketraveler |
 | Quezaltepeque, Salvador (`quezaltepeque`) | Svet 162 vrstic, 11 zanimivosti brez vrstic, brez komentatorja. Ni ognjeniškega ozadja ne rastja in stavb po kraju, ni `alt`. | 5 | #1060, #1080, #1146 | jure.kopac26 |
-| Silkeborg, Danska (`silkeborg`) | Svet 134 vrstic, brez obcestja in komentatorja, 11 zanimivosti brez vrstic. Manjkata jezera in bukov gozd okoli steze. | 5 | #1087, #1155 | biketraveler |
-| Bathurst, Avstralija (`bathurst`) | Svet 125 vrstic za gorsko stezo. Ni terena gore ne razgleda nad mestom, brez komentatorja, 10 zanimivosti brez vrstic. | 5 | #1140 | biketraveler |
+| Silkeborg, Danska (`silkeborg`) | Svet 134 vrstic, brez obcestja in komentatorja, 11 zanimivosti brez vrstic. Manjkata jezera in bukov gozd okoli steze. | 5 | #1087, #1155 | croatiadata (8. 12., O-8-7) |
+| Bathurst, Avstralija (`bathurst`) | Svet 125 vrstic za gorsko stezo. Ni terena gore ne razgleda nad mestom, brez komentatorja, 10 zanimivosti brez vrstic. | 5 | #1140 | partyslo (8. 12., O-8-7) |
 | Koli, Finska (`koli`) | Lasten svet 17 vrstic, le 2 zanimivosti. Zima in jezero sta v skupnem; manjkata gozd tajge in razgled z vrha. | 4 | #1085, #1147 | croatiadata |
 | Kanaba, Uganda (`kanaba`) | Svet 107 vrstic, 4 zanimivosti, brez obcestja. Manjkajo terase in jezera pod prelazom ter vasi ob cesti. | 4 | #1018, #1137 | biketraveler |
-| Krásna Hôrka, Slovaška (`krasnahorka`) | Svet 134 vrstic, 3 zanimivosti. Grad na griču kot glavna točka ni dodelan, manjkata vas in polja. | 4 | #1150 | biketraveler |
-| Sepang, Malezija (`sepang`) | Svet 161 vrstic, brez obcestja in komentatorja, 18 zanimivosti brez vrstic. Manjkajo tropsko rastje, nasadi okoli in tribune po obrisih. | 4 | #1133 | biketraveler |
-| Ghoufi, Alžirija (`ghoufi`) | Svet 215 vrstic, nobene zanimivosti. Manjkajo kanjon, palmovi gaji in stare vasi ob robu. | 4 | — | biketraveler |
+| Krásna Hôrka, Slovaška (`krasnahorka`) | Svet 134 vrstic, 3 zanimivosti. Grad na griču kot glavna točka ni dodelan, manjkata vas in polja. | 4 | #1150 | croatiadata (8. 12., O-8-7) |
+| Sepang, Malezija (`sepang`) | Svet 161 vrstic, brez obcestja in komentatorja, 18 zanimivosti brez vrstic. Manjkajo tropsko rastje, nasadi okoli in tribune po obrisih. | 4 | #1133 | croatiadata (8. 12., O-8-7) |
+| Ghoufi, Alžirija (`ghoufi`) | Svet 215 vrstic, nobene zanimivosti. Manjkajo kanjon, palmovi gaji in stare vasi ob robu. | 4 | — | croatiadata (8. 12., O-8-7) |
 | Aguascalientes, Mehika (`aguascalientes`) | Svet 233 vrstic, brez komentatorja, 6 zanimivosti brez vrstic. Ni sušnega rastja ne mesta za stezo, ni `alt`. | 4 | #1060, #1139 | jure.kopac26 |
 | Ujarrás, Kostarika (`ujarras`) | Svet 136 + obcestje 442 vrstic, nobene zanimivosti. Manjkajo ruševine, dolina z jezerom in kavni nasadi. | 4 | #1060, #1159 | jure.kopac26 |
 | Nürburg, Nemčija (`nring`) | Svet 515 vrstic, brez komentatorja, 32 zanimivosti brez vrstic, opis 6 vrstic. V pasu ob progi je gozd, v igri trava; od 61 stavb ob progi jih je v igri 19 (`realizem.md`). | 4 | #1060, #1052, #763, #678 | partyslo |
-| Livorno, Italija (`livorno`) | Mestna proga brez `look` in DEM, brez komentatorja, 19 zanimivosti brez vrstic. Stavbe so škatle, manjkajo svetilke in borovci (`realizem.md`). | 4 | #1125, #1052, #1016, #763, #657 | biketraveler |
-| Hiva, Uzbekistan (`hiva`) | Svet 405 vrstic, brez DEM, komentatorja in vrstic ob 8 zanimivostih. Manjkata obzidje in minareti ob cesti v pravem razmerju. | 4 | #1171, #1079, #1016 | biketraveler |
+| Livorno, Italija (`livorno`) | Mestna proga brez `look` in DEM, brez komentatorja, 19 zanimivosti brez vrstic. Stavbe so škatle, manjkajo svetilke in borovci (`realizem.md`). | 4 | #1125, #1052, #1016, #763, #657 | partyslo (8. 12., O-8-7) |
+| Hiva, Uzbekistan (`hiva`) | Svet 405 vrstic, brez DEM, komentatorja in vrstic ob 8 zanimivostih. Manjkata obzidje in minareti ob cesti v pravem razmerju. | 4 | #1171, #1079, #1016 | croatiadata (8. 12., O-8-7) |
 | Buriram, Tajska (`buriram`) | Svet 320 vrstic, brez obcestja in komentatorja, 14 zanimivosti brez vrstic. Manjkajo riževa polja okoli in stavbe po obrisih. | 4 | #1141 | croatiadata (tribune #1517: partyslo) |
-| Sakhir, Bahrajn (`sakhir`) | Svet 385 vrstic, brez komentatorja, 16 zanimivosti brez vrstic. Puščava in svetloba nočne dirke nista po kraju. | 4 | #1155 | biketraveler |
+| Sakhir, Bahrajn (`sakhir`) | Svet 385 vrstic, brez komentatorja, 16 zanimivosti brez vrstic. Puščava in svetloba nočne dirke nista po kraju. | 4 | #1155 | croatiadata (8. 12., O-8-7) |
 | Batangas, Filipini (`batangas`) | Svet 146 + obcestje 222 vrstic, brez komentatorja, 11 zanimivosti brez vrstic. Manjkajo morje, griči in nasadi. | 4 | #1088, #1143 | jure.kopac26 |
 | Kågeröd, Švedska (`kagerod`) | Svet 174 + obcestje 276 vrstic, brez komentatorja, 12 zanimivosti brez vrstic. Manjkajo gozd in polja Skanije. | 4 | #1087, #1060, #1152, #1147 | biketraveler |
 | Pembrey, Wales (`pembrey`) | Svet 143 + obcestje 326 vrstic, brez komentatorja, 10 zanimivosti brez vrstic. Manjkajo sipine in gozd ob obali. | 4 | #1132, #1146 | biketraveler |
 | Termas de Río Hondo, Argentina (`riohondo`) | Svet 181 + obcestje 290 vrstic, brez komentatorja, 16 zanimivosti brez vrstic. Manjka jezero in grmičje ob stezi. | 4 | #1088, #1143, #1133 | biketraveler |
 | Kildare, Irska (`kildare`) | Svet 223 + obcestje 252 vrstic, brez komentatorja, 9 zanimivosti brez vrstic. Manjkajo žive meje in barje. | 4 | #1125, #1123, #1120, #1081, #1142 | biketraveler |
-| Zandvoort, Nizozemska (`zandvoort`) | Svet 267 + obcestje 406 vrstic, brez komentatorja, 13 zanimivosti brez vrstic. Sipine in morje niso dodelani. | 4 | #1138 | biketraveler |
+| Zandvoort, Nizozemska (`zandvoort`) | Svet 267 + obcestje 406 vrstic, brez komentatorja, 13 zanimivosti brez vrstic. Sipine in morje niso dodelani. | 4 | #1138 | croatiadata (8. 12., O-8-7) |
 | Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic, brez komentatorja, 14 zanimivosti brez vrstic, brez `alt`. | 4 | #1081, #1013, #982, #1144 | biketraveler |
 | Lombok, Indonezija (`lombok`) | Svet 292 vrstic, brez komentatorja, 17 zanimivosti brez vrstic. Manjkajo obala in ognjenik v ozadju. | 4 | #1100, #1156 | croatiadata |
 | Tuzla, Turčija (`tuzla`) | Svet 299 vrstic, brez komentatorja, 16 zanimivosti brez vrstic. Manjkajo morje in mesto v ozadju. | 4 | #1099 | croatiadata |
@@ -68,14 +68,14 @@ Stolpec »Račun« (8. 12., `docs/poraba-postopek.md`): račun jemlje samo proge
 | Lusail, Katar (`lusail`) | Obcestje 614 vrstic, svet 230, brez komentatorja, 17 zanimivosti brez vrstic. Nočna svetloba ni po kraju. | 3 | #1013, #982, #1153 | biketraveler |
 | Spa, Belgija (`spa`) | Svet 763 vrstic, brez komentatorja, 14 zanimivosti brez vrstic, opis 8 vrstic. Stavbe so škatle, manjka gozd ob progi (`realizem.md`). | 3 | #1132, #1130, #1128, #1124, #1121, #1052, #668 | partyslo |
 | Štajerska, Avstrija (`rbring`) | Velik svet (1529), brez komentatorja, 8 zanimivosti brez vrstic. Tribune in boksi niso na pravih obrisih (`realizem.md`). | 3 | #1052, #763, #1151 | biketraveler |
-| Montréal, Kanada (`montreal`) | Svet 910 vrstic, brez komentatorja in DEM, 16 zanimivosti, le 2 z vrsticami. Paviljoni so poenostavljeni. | 3 | #1052, #763 | biketraveler |
+| Montréal, Kanada (`montreal`) | Svet 910 vrstic, brez komentatorja in DEM, 16 zanimivosti, le 2 z vrsticami. Paviljoni so poenostavljeni. | 3 | #1052, #763 | partyslo (8. 12., O-8-7) |
 | Katu-Jaryk, Rusija (`katu`) | Svet 944 vrstic, brez komentatorja. Macesni so povsod enako gosti (`realizem.md`). | 3 | #763 | biketraveler |
 | El Jem, Tunizija (`eljem`) | Svet 413 + obcestje 658 vrstic, brez DEM in rastja. Amfiteater je glavna točka, mesto okoli je skopo. | 3 | #1158 | croatiadata |
-| Isalo, Madagaskar (`isalo`) | Svet 346 vrstic, brez DEM in rastja, 4 zanimivosti. Manjkajo peščenjaški grebeni in savana. | 3 | — | biketraveler |
+| Isalo, Madagaskar (`isalo`) | Svet 346 vrstic, brez DEM in rastja, 4 zanimivosti. Manjkajo peščenjaški grebeni in savana. | 3 | — | partyslo (8. 12., O-8-7) |
 | Luanda, Angola (`luanda`) | Svet 466 + obcestje 402 vrstic, brez DEM. Manjkata zaliv z obalo in višina terena. | 3 | — | croatiadata |
 | Mombasa, Kenija (`mombasa`) | Svet 477 + obcestje 452 vrstic, brez DEM. Manjkajo staro mesto in obala z otokom. | 3 | #1174, #1145 | biketraveler |
 | Portobelo, Panama (`portobelo`) | Svet 476 vrstic, brez DEM in rastja. Manjkajo trdnjave ob zalivu in deževni gozd. | 3 | #1008 | croatiadata |
-| Seul, Južna Koreja (`seoul`) | Svet 557 vrstic, brez DEM. Manjkata gore za mestom in reka. | 3 | #1148 | biketraveler |
+| Seul, Južna Koreja (`seoul`) | Svet 557 vrstic, brez DEM. Manjkata gore za mestom in reka. | 3 | #1148 | partyslo (8. 12., O-8-7) |
 | Bâlea, Romunija (`balea`) | Svet je skupni prelaz, 6 zanimivosti. Koče in postaja žičnice so preproste (`realizem.md`). | 3 | #1018, #763, #678, #1139 | partyslo |
 | Canaries, Sveta Lucija (`canaries`) | Svet je skupni prelaz, 4 zanimivosti. Manjkata tropski gozd in vas ob zalivu. | 3 | #1018, #1141 | jure.kopac26 |
 | Vaoala, Samoa (`vaoala`) | Svet je skupni prelaz brez obcestja, 4 zanimivosti. Manjkata deževni gozd in obala pod cesto. | 3 | #1138 | croatiadata |
@@ -95,20 +95,20 @@ Stolpec »Račun« (8. 12., `docs/poraba-postopek.md`): račun jemlje samo proge
 | Sa Calobra, Španija (`sacalobra`) | Svet 313 vrstic, 17 zanimivosti z vrsticami. Manjka »vozel« ceste kot glavna točka. | 2 | #1151 | croatiadata |
 | Los Caracoles, Čile (`caracoles`) | Svet 775 vrstic, 32 zanimivosti (14 z vrsticami). Hotel in koče so škatle (`realizem.md`). | 2 | #1052, #763 | biketraveler |
 | El Castaño, Venezuela (`elcastano`) | Na `main` še ni. Svet 49 vrstic, 4 zanimivosti z vrsticami. Oblačni gozd narodnega parka in reka sta le v podatkih rastja, brez obcestja, preleta, lastnega zvoka in številk ovinkov. | 4 | #1241 | biketraveler |
-| Kudowa-Zdrój, Poljska (`kudowa`) | Na `main` še ni. Svet 35 vrstic, 5 zanimivosti z vrsticami. Za Cesto stotih ovinkov manjkajo številke ovinkov, smrekov in bukov gozd tik ob cesti ter potok; brez obcestja, preleta in zvoka. | 4 | #1241 | biketraveler |
-| Tatev, Armenija (`tatev`) | Skupni graditelj `world-kratke.js`, 9 zanimivosti z vrsticami, komentator. Manjkajo naravni kamniti most in samostan na skali kot glavni točki, žičnica čez sotesko, prelet, lasten zvok in številke 19 serpentin. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/tatev` | biketraveler |
+| Kudowa-Zdrój, Poljska (`kudowa`) | Na `main` še ni. Svet 35 vrstic, 5 zanimivosti z vrsticami. Za Cesto stotih ovinkov manjkajo številke ovinkov, smrekov in bukov gozd tik ob cesti ter potok; brez obcestja, preleta in zvoka. | 4 | #1241 | partyslo (8. 12., O-8-7) |
+| Tatev, Armenija (`tatev`) | Skupni graditelj `world-kratke.js`, 9 zanimivosti z vrsticami, komentator. Manjkajo naravni kamniti most in samostan na skali kot glavni točki, žičnica čez sotesko, prelet, lasten zvok in številke 19 serpentin. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/tatev` | partyslo (8. 12., O-8-7) |
 | Chamarel, Mavricij (`chamarel`) | Svet 99 vrstic, 6 zanimivosti z vrsticami, komentator. Manjkajo razgled na laguno in Le Morne, sladkorni trs in rdeča vulkanska prst ob vasi, obcestje, prelet in zvok. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/chamarel` | biketraveler |
-| Trebević, Bosna in Hercegovina (`trebevic`) | Na `main` še ni. Svet 128 vrstic, 6 zanimivosti z vrsticami. Stara bob steza z brvjo čez cesto, razgled nad Sarajevom in ruševine utrdbe še niso dodelani; brez preleta, zvoka in številk lasnic. | 3 | #1241 | biketraveler |
-| Meteora, Grčija (`meteora`) | Na `main` še ni. Svet 133 vrstic, 7 zanimivosti z vrsticami. Skalni stebri in samostani na vrhovih so glavna točka, a brez lastne oblike po DEM; manjka nizek kamnit zid ob prepadu, prelet, zvok in številke ovinkov. | 3 | #1241 | biketraveler |
-| Šipka, Bolgarija (`sipka`) | Na `main` še ni. Svet 93 vrstic, 6 zanimivosti z vrsticami. Kamnit stolp spomenika na vrhu ni dodelan, izvir in znamenje manjkata (ni točke v OSM); brez preleta, zvoka in številk serpentin. | 3 | #1095 | biketraveler |
-| Stavrovouni, Ciper (`stavrovouni`) | Na `main` še ni. Svet 126 vrstic, 6 zanimivosti z vrsticami. Samostan na vrhu je le zanimivost, manjkajo redki borovci in grmičevje po pasovih, nizek zid ob prepadu, prelet in zvok. | 3 | #1092 | biketraveler |
-| Giza, Egipt (`giza`) | Na `main` še ni. Svet 366 vrstic, 7 zanimivosti z vrsticami. Proga ima 9,9 km, več od meje 5 km za nove proge. Manjkajo prelet, lasten zvok (veter, pesek) in številke ovinkov. | 3 | #1212 | biketraveler |
+| Trebević, Bosna in Hercegovina (`trebevic`) | Na `main` še ni. Svet 128 vrstic, 6 zanimivosti z vrsticami. Stara bob steza z brvjo čez cesto, razgled nad Sarajevom in ruševine utrdbe še niso dodelani; brez preleta, zvoka in številk lasnic. | 3 | #1241 | partyslo (8. 12., O-8-7) |
+| Meteora, Grčija (`meteora`) | Na `main` še ni. Svet 133 vrstic, 7 zanimivosti z vrsticami. Skalni stebri in samostani na vrhovih so glavna točka, a brez lastne oblike po DEM; manjka nizek kamnit zid ob prepadu, prelet, zvok in številke ovinkov. | 3 | #1241 | partyslo (8. 12., O-8-7) |
+| Šipka, Bolgarija (`sipka`) | Na `main` še ni. Svet 93 vrstic, 6 zanimivosti z vrsticami. Kamnit stolp spomenika na vrhu ni dodelan, izvir in znamenje manjkata (ni točke v OSM); brez preleta, zvoka in številk serpentin. | 3 | #1095 | partyslo (8. 12., O-8-7) |
+| Stavrovouni, Ciper (`stavrovouni`) | Na `main` še ni. Svet 126 vrstic, 6 zanimivosti z vrsticami. Samostan na vrhu je le zanimivost, manjkajo redki borovci in grmičevje po pasovih, nizek zid ob prepadu, prelet in zvok. | 3 | #1092 | partyslo (8. 12., O-8-7) |
+| Giza, Egipt (`giza`) | Na `main` še ni. Svet 366 vrstic, 7 zanimivosti z vrsticami. Proga ima 9,9 km, več od meje 5 km za nove proge. Manjkajo prelet, lasten zvok (veter, pesek) in številke ovinkov. | 3 | #1212 | partyslo (8. 12., O-8-7) |
 | Chapman's Peak, Južna Afrika (`chapman`) | Svet 727 vrstic. DEM s 30 m zgladi pečine nad morjem (`realizem.md`). | 2 | #1052, #763, #678 | jure.kopac26 |
 | Ella, Šrilanka (`ella`) | Svet 830 vrstic, 6 zanimivosti z vrsticami. Manjkata čajni nasadi kot glavni pas rastja. | 2 | #1167 | croatiadata |
 | Rio do Rastro, Brazilija (`rastro`) | Svet 572 vrstic. Pri 3,9 km je trava, v resnici je več kot pol gozda (`realizem.md`). | 2 | #1060, #1052, #763, #678, #1166 | croatiadata |
 | Tianmen, Kitajska (`tianmen`) | Svet 673 vrstic, 39 zanimivosti. Pobočja so travnata, v resnici je gost gozd (`realizem.md`). | 2 | #763, #678 | partyslo |
 | Santo Antão, Zelenortski otoki (`santoantao`) | Svet 637 vrstic, vse glavne točke. Manjkata lasten zvok in svetloba po kraju. | 1 | #1190, #1019 | croatiadata |
-| Ngorongoro, Tanzanija (`ngorongoro`) | Svet 1049 vrstic. Manjkata pas rastja ob robu kraterja in lasten zvok. | 1 | #1164 | biketraveler |
+| Ngorongoro, Tanzanija (`ngorongoro`) | Svet 1049 vrstic. Manjkata pas rastja ob robu kraterja in lasten zvok. | 1 | #1164 | partyslo (8. 12., O-8-7) |
 | Killar, Indija (`killar`) | Svet 1224 + obcestje 388 vrstic. Ima vse razen lastnega zvoka in številk ovinkov. | 1 | #1130, #1128, #1124, #1121, #1165 | biketraveler |
 | Pikes Peak, ZDA (`pikes`) | Merilo. Manjkata rastje (paket G) in daljši opis. | 1 | #763, #758 | jure.kopac26 |
 
@@ -119,9 +119,9 @@ Tatev in Chamarel sta na `main` (#1097, #1091). Ocena ostalih je v tabeli zgoraj
 | Proga | Odprti PR | Račun |
 |---|---|---|
 | El Castaño, Venezuela (`elcastano`) | #1090, #1118, #1241 | biketraveler |
-| Stavrovouni, Ciper (`stavrovouni`) | #1092 | biketraveler |
-| Kudowa-Zdrój, Poljska (`kudowa`) | #1093, #1241 | biketraveler |
-| Meteora, Grčija (`meteora`) | #1094, #1118, #1241 | biketraveler |
-| Šipka, Bolgarija (`sipka`) | #1095, #1118 | biketraveler |
-| Trebević, Bosna in Hercegovina (`trebevic`) | #1096, #1118, #1241 | biketraveler |
-| Giza, Egipt (`giza`) | #1212 | biketraveler |
+| Stavrovouni, Ciper (`stavrovouni`) | #1092 | partyslo (8. 12., O-8-7) |
+| Kudowa-Zdrój, Poljska (`kudowa`) | #1093, #1241 | partyslo (8. 12., O-8-7) |
+| Meteora, Grčija (`meteora`) | #1094, #1118, #1241 | partyslo (8. 12., O-8-7) |
+| Šipka, Bolgarija (`sipka`) | #1095, #1118 | partyslo (8. 12., O-8-7) |
+| Trebević, Bosna in Hercegovina (`trebevic`) | #1096, #1118, #1241 | partyslo (8. 12., O-8-7) |
+| Giza, Egipt (`giza`) | #1212 | partyslo (8. 12., O-8-7) |
