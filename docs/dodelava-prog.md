@@ -88,7 +88,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | |
 | Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | |
 | Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | |
-| Medeu, Kazahstan (`medeu`) | Obcestje 872 vrstic, 10 zanimivosti z vrsticami. Drsališče in jez (ravna krona, parapet po obrisu OSM, »Čelo jezu«) sta glavni točki (veja `dodelava/medeu-2`). | 2 | — | croatiadata |
+| Medeu, Kazahstan (`medeu`) | Obcestje 872 vrstic, 15 zanimivosti z vrsticami (OSM); drsališče (oblike) in jez s stopniščem v #1203. Ostane za Fable: AO betona, luč na jezu, odsev ledu. | 1 | #1203 | biketraveler |
 | Porto Moniz, Portugalska (`portomoniz`) | Svet in obcestje, 12 zanimivosti. Manjkajo naravni bazeni in pečine po meri. | 2 | #1018, #1013, #982, #840 | |
 | Sa Calobra, Španija (`sacalobra`) | Svet 313 vrstic, 17 zanimivosti z vrsticami. Manjka »vozel« ceste kot glavna točka. | 2 | #1151 | biketraveler |
 | Los Caracoles, Čile (`caracoles`) | Svet 775 vrstic, 32 zanimivosti (14 z vrsticami). Hotel in koče so škatle (`realizem.md`). | 2 | #1052, #763 | |
