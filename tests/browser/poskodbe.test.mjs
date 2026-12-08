@@ -216,6 +216,7 @@ try {
     const fx = Math.cos(P.h), fz = Math.sin(P.h), rv = R.cars.filter(c => c !== P && Render.viewOf(c) && Render.viewOf(c).xOn && Render.viewOf(c).det).slice(0, 10);
     rv.forEach((c, i) => { const f = 9 + 6 * (i >> 1), l = i & 1 ? 1.7 : -1.7; c.place(P.x + fx * f - fz * l, P.z + fz * f + fx * l, P.h); c.y = c.py = P.y; c.roadY = P.roadY; });
     for (const c of R.cars) if (c !== P && rv.indexOf(c) < 0) { c.place(P.x - fx * 400, P.z - fz * 400, P.h); }   // (the others out of the view)
+    Render.setDebug({ xLtS: 1e9 });   // (the pile-up's rule alone: a knocked rival left alone is light without it too, render.js XLT_S)
     Render.resetCam(); const fr = (n) => { for (let i = 0; i < n; i++) Render.frame(1 / 60, 1, P, 'chase', {}); };
     const meas = () => { const c0 = __gl.calls, v0 = __gl.verts; Render.frame(1 / 60, 1, P, 'chase', {}); return [__gl.calls - c0, __gl.verts - v0]; };
     const st = () => rv.map(c => { const v = Render.viewOf(c); return v.xLt ? 'L' : v.mrg ? 'm' : 'A'; }).join('');   // (L light, A apart: its own panels, m one mesh as built)
@@ -231,12 +232,14 @@ try {
     Core.applyDamage(q, 0.2, 0, q.m.wid / 2); o.wait = (q.dents || []).length; fr(1);
     o.hit = { lt: !!v.xLt, mrg: !!v.mrg, det: !!(v.det && v.det.visible), left: (q.dents || []).length, log: (v.dLog || []).length, dmg: +q.dmg.toFixed(3), sum: sum(v) };
     fr(60); o.st5 = st(); o.sum1 = sum(v); o.cOn3 = meas();
+    Render.setDebug({ xLtK: 99, xLtS: null }); fr(30); o.st6 = st(); o.cQ = meas(); Render.setDebug({ xLtK: null });   // (no pile-up's rule: a knocked rival left alone 6 m off or more is light all the same, XLT_S, XLT_D)
     Core.TX.cv = cv0; return o; });
   T.check('10. ten rivals in two files ahead, whole: each one mesh as built', pu.n === 10 && pu.st0 === 'mmmmmmmmmm', `${pu.n} rivals (${pu.ids}), ${pu.st0}, calls ${pu.c0}`);
   T.check('10. all ten knocked: the 3 nearest keep their own panels, the 7 behind them light (one mesh again)', pu.st2 === 'AAALLLLLLL' && pu.st1.indexOf('m') < 0, `${pu.st1} → ${pu.st2}, dmg ${pu.dmg}`);
   T.check('10. the rule off (xLtK 99): all ten their own panels, at least 20 calls more and no fewer vertices; on again: as before', pu.st3 === 'AAAAAAAAAA' && pu.cOff[0] - pu.cOn[0] >= 20 && pu.cOn[1] <= pu.cOff[1] && pu.st4 === 'AAALLLLLLL' && Math.abs(pu.cOn2[0] - pu.cOn[0]) <= 2, `on ${pu.cOn}, off ${pu.cOff}, on again ${pu.cOn2}; ${pu.st3} → ${pu.st4}`);
   T.check('10. a new knock on a light rival: taken apart that frame, the dent in its panels, none left waiting (light again that frame: the dent in its mesh)', pu.wait > 0 && (pu.hit.lt ? pu.hit.mrg && pu.hit.sum !== pu.sum0 : !pu.hit.mrg && pu.hit.det) && pu.hit.left === 0 && pu.hit.log > pu.log0 && pu.hit.dmg > pu.d0, JSON.stringify({ waiting: pu.wait, hit: pu.hit, log0: pu.log0, dmg0: pu.d0 }));
   T.check('10. light again after it, the dent in its one mesh', pu.st5 === 'AAALLLLLLL' && pu.sum0 != null && pu.sum1 != null && pu.sum1 !== pu.sum0, `${pu.st5}, mesh ${pu.sum0} → ${pu.sum1}, calls ${pu.cOn3}`);
+  T.check('10. left alone (no pile-up, XLT_S): the knocked rivals 6 m off or more light as well, fewer calls than each its own panels', /L/.test(pu.st6) && pu.st6.indexOf('m') < 0 && pu.cQ[0] < pu.cOff[0], `${pu.st6}, calls ${pu.cQ}, apart ${pu.cOff}`);
   T.check('10. no page errors', !p10.errors.length, p10.errors.slice(0, 2).join(' | '));
   T.check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
 } finally { await browser.close(); await srv.close(); }

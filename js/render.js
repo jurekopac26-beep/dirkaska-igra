@@ -5338,7 +5338,7 @@ const Render = (function () {
   // the XLT_F-th this frame, Infinity while the rule is off (on with XLT_K + 1 in the view, off again with XLT_K - 1); a car goes light
   // past it, full again 10 % inside it, not within XLT_Q s of the crew or a part coming off (v.xLq), not within XLT_H s of being made full
   // again by the rule (v.xLw), and XLT_N cars a frame (ltRb: a light one's knock, taken apart and made light again that frame, among them)
-  const XLT_K = 6, XLT_F = 3, XLT_Q = 0.25, XLT_H = 0.4, XLT_N = 3, XLT_S = 0.1, XLT_D = 6, _xlt = [];
+  const XLT_K = 6, XLT_F = 3, XLT_Q = 0.25, XLT_H = 0.4, XLT_N = 3, XLT_S = 0.05, XLT_D = 6, _xlt = [];
   let xLt2 = Infinity, xLtOn = false, xPile = false, ltRb = 0;   // (xPile: more than XLT_K damaged rivals in the view, either way of drawing the damage)   // (ltRb: rivals made light or full again by the rule this frame: frame() sets it back)
   function xLtCut() {
     const cp = camera.position, K = dbg.xLtK != null ? dbg.xLtK : XLT_K; _xlt.length = 0; let nD = 0;   // (dbg.xLtK: the tests, the rule measured off and on)
@@ -5352,7 +5352,7 @@ const Render = (function () {
     const cp = camera.position, d2 = (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2;
     // (a knocked rival left alone, no pile-up: nothing has happened to it for XLT_S s and it is XLT_D m off or more: light as well, the same
     // picture for 8 to 11 draws fewer each; tests/browser/perf.test.mjs, Podrobne: batangas 314, sacalobra 307 draws of the 300)
-    const cut = Math.min(xLt2, time - (v.xLtT || 0) > XLT_S ? XLT_D * XLT_D : Infinity);
+    const cut = Math.min(xLt2, time - (v.xLtT || 0) > (dbg.xLtS != null ? dbg.xLtS : XLT_S) ? XLT_D * XLT_D : Infinity);   // (dbg.xLtS: the tests, the pile-up's rule measured alone)
     if (v.xLt) { if (d2 < cut * 0.81 && ltRb < XLT_N) { ltRb++; unmerge(v); v.xLw = time; } return; }   // (among the nearest again, or the rule off: its own panels back)
     if (!vis || d2 <= cut || ltRb >= XLT_N || time - (v.xLq || 0) < XLT_Q || time - (v.xLw || 0) < XLT_H || (c.dents && c.dents.length) || (v.far && v.far.on)) return;
     ltRb++; v.xLt = true; v.mrg = true; v.det.updateMatrixWorld = () => {}; ownRnd(() => remerge(v));
