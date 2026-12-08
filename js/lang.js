@@ -515,7 +515,7 @@
     'Bukov gozd': 'Beech Forest', 'Lasnice': 'Hairpins', 'Stara bob steza': 'Old Bobsleigh Track', 'Mimo Draguljca': 'Past Draguljac',   // (Trebević: the HUD, the results of an escape; Dolovi, Vidikovac and Draguljac the same in English)
     'Gozd': 'Forest', 'Proti Plaine Champagne': 'Towards Plaine Champagne', 'Do Plaine Champagne': 'To Plaine Champagne',   // (Chamarel: the HUD, the results of an escape; Case Noyale and Chamarel the same in English)
     'Zahodna vrata': 'West Gate', 'Ob obzidju': 'Along the Walls', 'Severna vrata': 'North Gate', 'Zunanje mesto': 'Outer Town', 'Vzhodna vrata': 'East Gate', 'Pod minaretom': 'Under the Minaret', 'Južna vrata': 'South Gate', 'Ob južnem obzidju': 'Along the South Wall', 'Obzidje': 'City Walls',   // (Hiva: the HUD)
-    'veslaški kanal': 'rowing basin', 'paviljoni': 'pavilions',   // (Montréal)
+    'veslaški kanal': 'rowing basin', 'paviljoni': 'pavilions', 'plaža': 'beach', 'močvirje': 'marsh', 'kanadski paviljon': 'Canadian pavilion', 'reka sv. Lovrenca': 'St. Lawrence River', 'most med otokoma': 'bridge between the islands', 'laguna': 'lagoon',   // (Montréal)
     'Reka Chenab': 'Chenab River',   // (Killar; Killar and Hangrung Nala are the same in English)
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
