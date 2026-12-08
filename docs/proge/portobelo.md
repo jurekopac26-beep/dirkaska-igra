@@ -37,3 +37,4 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Svetovna dediščina:** UNESCO 135, »Utrdbe na karibski strani Paname: Portobelo–San Lorenzo« (1980, na seznamu ogroženih od 2012). Spletna stran UNESCO iz seje ni bila dosegljiva; podatek iz javnih opisov.
 - **Ne spreminjaj tukaj:** oznake na cesti (dvojna rumena) ureja odprti PR #1008 (partyslo) v `js/world-portobelo.js` in `js/world-cesta.js`; ta dodelava jih ne spreminja.
 - **Viri raziskave:** © OpenStreetMap contributors (ODbL 1.0); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); Meta / WRI Canopy Height (CC BY 4.0); World Bank Climate Knowledge Portal (Panama); EGU General Assembly 2012, povzetek EGU2012-7968 (CC BY 3.0); PanamaLex (formacija Ocú); UNESCO WHC 135 (javni opis).
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js portobelo`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 5,8 m od roba): izletna cona je.

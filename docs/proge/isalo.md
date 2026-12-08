@@ -10,3 +10,5 @@ Odprta cesta RN7 na jugu Madagaskarja ob narodnem parku Isalo: s travnate planot
 - **Imena na zaslonu:** samo zemljepisna in opisna (Planota Isalo, Skalni stolpi, Pašniki, Dolinica, Pod skalami, Vrh klanca, Pogorišča, Palme na ravnini, Kraljica Isala, Ravnina proti jugu; Dolinica in Vrh klanca po profilu DEM: 831 m pri ~460 m, 851 m pri ~1200 m).
 - **Približki:** enotna dirkalna širina, nasip namesto pravih robov, razporeditev skal in dreves, ročna lega skale, poenostavljena oblika skale.
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js isalo`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 3,8 m od roba): izletna cona je.

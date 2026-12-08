@@ -24,3 +24,4 @@ Dodano v `js/world-krasnahorka.js` (`okolica`), vse po legah iz OSM/Overture:
 Tla ob cesti od 2,5 do 55 m ureja PR #1150 (chase), tu niso podvojena. Fizika vožnje nespremenjena.
 
 Viri: © OpenStreetMap contributors (ODbL 1.0), prek Overture Maps; Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); javni opisi (Slovaški narodni muzej snm.sk, The Slovak Spectator, waymarking.com) samo za dejstva o kraju in požaru. Wikipedija, Overpass in Nominatim iz seje niso bili dosegljivi.
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js krasnahorka`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,4 m od roba): izletna cona je.

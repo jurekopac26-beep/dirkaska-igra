@@ -11,3 +11,11 @@ tools/predogled/podatki/
 # ostanki spajanja (git merge, patch): ne gredo v git
 *.orig
 *.rej
+
+# Android (Capacitor): ustvarjeno z node tools/android.mjs
+www/
+android/mediji/src/main/assets/
+# podpisni ključ in gesla nikoli v git
+*.jks
+*.keystore
+keystore.properties
