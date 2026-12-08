@@ -1,4 +1,4 @@
-// Harju, Finska: the 2.7 km road in the Finnish forest (docs/proge/harju.md). Its name, an open road, the length, the heights (about 40 m), the 16 named places, a whole run on the autopilot. (Harju gets test: true when Koli is on main; the test stays as it is.)
+// Harju, Finska: the 2.7 km road in the Finnish forest (docs/proge/harju.md). Its name, an open road, the length, the heights (about 40 m), the 24 named places (16 + 8 from OSM), the flyover, the turn numbers, a whole run on the autopilot. (Harju gets test: true when Koli is on main; the test stays as it is.)
 //   node tests/harju.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -21,7 +21,13 @@ check('track: "Harju, Finska" (English "Harju, Finland"), an open road of one ru
   check('heights: 20-60 m from the lowest to the highest, the steepest grade under 30 %', hi - lo > 20 && hi - lo < 60 && g < 0.3, `${(hi - lo).toFixed(1)} m, steepest ${(g * 100).toFixed(1)} %`);
 }
 // 3. the scenery data
-check('scenery: the 16 named places', (def.names || []).length === 16, '');
+check('scenery: the 24 named places, in order along the road', (def.names || []).length === 24 && def.names.every((p, i) => !i || p.d > def.names[i - 1].d) && def.names.every(p => p.say && p.say.length >= 2), '');
+// 3b. the flyover (start, places along the road, finish) and the turn numbers (in order along the modelled road)
+{
+  const f = def.fly || [], tn = typeof def.turnNos === 'function' ? def.turnNos(T) : [];
+  check('flyover: START first, CILJ last, the places in order', f.length >= 4 && f[0][1] === 'START' && f[f.length - 1][0] === -1 && f.slice(1, -1).every((p, i, a) => p[0] > 0 && (!i || p[0] > a[i - 1][0])), `${f.length} points`);
+  check('turn numbers: 1..N in order between the start and the finish', tn.length > 5 && tn.every((t, i) => t.n === i + 1 && t.s > T.startS && t.s < T.finishS && (!i || t.s >= tn[i - 1].s)), `${tn.length} turns`);
+}
 
 // 4. a whole run on the autopilot: the player alone to the finish
 {
