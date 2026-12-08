@@ -3402,52 +3402,52 @@
  "savusavu/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 69.45,
+  "winner": 91.16,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e966067cac9fb95f6832f6ae"
+  "digest": "3266ea75db768ccb62637beb"
  },
  "savusavu/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 83.16,
+  "winner": 108.49,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ec28f80d2f65710792082f32"
+  "digest": "392b9b5b1765fc5fb69d1108"
  },
  "savusavu/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 60.66,
+  "winner": 79.06,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "743f075f7a63c71da09603ef"
+  "digest": "15c7e849b0417df1406c8646"
  },
  "savusavu/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 61.38,
+  "winner": 80.52,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a6efb39119b04a5f65dea57b"
+  "digest": "8c5d764becc17ab702e2ee7f"
  },
  "savusavu/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 69.76,
+  "winner": 91.92,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0bb2765da6479eba2f5a740a"
+  "digest": "052fbe42bfb926bb21f81315"
  },
  "koror/cs": {
   "finished": 13,
