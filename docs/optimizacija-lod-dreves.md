@@ -22,7 +22,19 @@ prelaze (`js/world-prelaz.js`) in gorske svetove (`js/world-gore.js`)**, samo na
 Preizkus: `?lodd=A|B|C`, `?lodd=0` izklopi. Po izbiri ostane samo izbrana (`TREE_LOD_DEF`).
 
 ## Meritve (`PERF_ONLY=… node tests/browser/perf.test.mjs`, telefon 844×390, NIZKA)
-MERITVE
+Oglišča na sličico, povprečje / največ (tisoč); klici risanja nespremenjeni povsod (izoard 190, koli 183, kanaba 210, tapini 84, chamarel 171).
+
+| proga | brez (main) | A | B | C |
+|---|---|---|---|---|
+| Izoard | 428 / 543 | 419 / 526 | 419 / 526 | 409 / 526 |
+| Koli | 635 / 754 | 591 / 693 | 589 / 693 | 573 / 687 |
+| Kanaba | 620 / 789 | 587 / 762 | 587 / 762 | 554 / 701 |
+| Tapini | 246 / 271 | 213 / 239 | 210 / 234 | 205 / 239 |
+| Chamarel | 542 / 804 | 501 / 703 | 501 / 703 | 466 / 641 |
+| **skupaj povprečje** | 2471 | 2311 (−6,5 %) | 2306 (−6,7 %) | 2207 (−10,7 %) |
+
+Slike pred/po (`tools/shot.mjs koli chamarel --m 400,1500 --nizka --velika --pred origin/main --q lodd=…`): spremenjenih pikslov
+A 0–0,02 %, B 0–0,02 %, C 0–0,12 % (samo nekaj daljnih debel na vrhu slike). B skoraj nič ne doda (dlje od 180 m je dreves malo).
 
 Golden `tests/golden/perf.json` samo prek `golden.yml` v Actions.
 
