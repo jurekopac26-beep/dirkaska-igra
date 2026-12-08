@@ -30,7 +30,7 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 - **Dodelitev** (O-8-4): račun dela samo naloge, ki mu jih Matej dodeli v pošti; vsaka proga ima lastnika (`docs/dodelava-prog.md`); pred ZAČETKOM obvezno `node tools/preveri-temo.mjs <proga> --racun <ime>`; ob :50 seznam sej v odgovoru UKAZ; zastareli `v-delu` (24 h) sprosti `tools/sprosti-v-delu.mjs`.
 - Največ 6 odprtih tem (V16: pri računu z do 30 sejami 10, predlog); **sej s kodo hkrati na račun (O-8-3, velja takoj): pod ciljem porabe 30; nad ciljem 0–3 točke 10, 3–5 točk 5, 5–8 točk 3, 8 ali več vedno 2**; pred zagonom `list_sessions`, odprti PR.
 - Pred združitvijo: svež `main`, povezani testi, zelena zadnji krog `main` in nočni; rdeč `main` najprej popravi; po združitvi obvesti seje iz `cakanje`.
-- **Pretok (O-8-6, O-8-7)**: združevanje v svežnjih 8.00, 14.00, 20.00; rdeč `main` = stop, popravek dodeli Matej v 30 min; golden samo ročno, enkrat na pripravljen PR. Delo iz `docs/delo.md` (zaklep ob prevzemu, rezerva); »čaka« = naslednja naloga; vprašanja enkrat na dan v enem svežnju.
+- **Pretok (O-8-6, O-8-7, O-8-8)**: združevanje v svežnjih 8.00, 14.00, 20.00 (en sveženj do 10 PR, en krog); PR in `main` hitri krog, celoten nabor ponoči; **vrsta CI nad 30 zagonov ali najstarejši nad 6 h = nobene nove seje s kodo**; vrsta nad 10: največ 5 sej s kodo skupaj, brez ponovnih pushev v pripravljene PR; rdeč `main` = stop, popravek dodeli Matej v 30 min; golden samo ročno, enkrat na pripravljen PR. Delo iz `docs/delo.md` (zaklep ob prevzemu, rezerva); »čaka« = naslednja naloga; vprašanja enkrat na dan v enem svežnju.
 - Popravki uporabnika: čez dan Mateju, do 5.00 zbirka, ob 5.00 en sveženj. **Najprej odločitev, nato koda** (stran Odločitve).
 
 ## Seje

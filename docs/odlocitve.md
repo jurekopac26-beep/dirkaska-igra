@@ -388,3 +388,13 @@ Delitev dela med računi, da se seje ne podvajajo (postopek: `docs/poraba-postop
 8. **Blokirajoča vprašanja** enkrat na dan v enem svežnju na stran Odločitve.
 9. **UKAZ ob :50** našteje konkretne naloge po sejah, ne samo števila.
 10. **Tedenski pregled** preostalega dela proti roku 1. 1. 2027 (ponedeljek, seja Matej).
+
+## O-8-8 (8. 12. 2026 ob 20.50, Matej: »Naredi vse 2–10«) — vrsta CI
+1. Golden in ročni krogi Testi, ki niso za pripravljen PR, se prekličejo (8. 12. preklicani vsi čakajoči golden); golden sproži samo seja s pripravljenim PR, enkrat, ko je `main` zelen.
+2. Posnetki samo za pripravljene PR (tudi zbirne veje ne v osnutku).
+3. PR in potisk na `main`: hitri krog (Koda, Fizika, povezani testi spremenjenih datotek); celoten nabor (brskalnik 1–10, Vozila) ponoči in ob ročnem zagonu na `main`; osnutki in ročni zagoni na drugih vejah nič (PR #1659).
+4. Dokler je v vrsti Actions več kot 10 zagonov: v pripravljene PR in zbirne veje ne pushaj večkrat.
+5. Združevanje: en sveženj 10 najzrelejših pripravljenih PR na eno vejo (`zbirna/svezenj-<d>-<m>`), en krog testov, nato na `main`.
+6. Največ 5 sej s kodo na vseh računih skupaj, dokler vrsta ni pod 10 (jure.kopac26 1 Trki, biketraveler 2, partyslo 1 + Združevanje, croatiadata 1).
+7. Osnutki, katerih vrh je že v zbirni veji, se zaprejo (8. 12.: 68).
+8. **Varovalka (trajno)**: v vrsti več kot 30 zagonov ali najstarejši čaka več kot 6 h → nobene nove seje s kodo na nobenem računu.
