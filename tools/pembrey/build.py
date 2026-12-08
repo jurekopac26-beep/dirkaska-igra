@@ -144,18 +144,19 @@ def scenery():
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
 def far_rings(na=180, step=2):
     g = J['grids']['far']; A = np.array(Image.open(os.path.join(HERE, g['file'])), dtype=np.float64) / 10 - 100   # (m above the sea; the sea 0)
-    cx, cz = float(P[:, 0].mean()), float(P[:, 1].mean()); out = bytearray()
+    LC = np.array(Image.open(os.path.join(HERE, 'farlc.png'))) // 10   # (the land cover of the same cells, tools/pembrey/far-lc.py: ESA WorldCover's class / 10)
+    cx, cz = float(P[:, 0].mean()), float(P[:, 1].mean()); out = bytearray(); lc = bytearray()
     for k, r1 in enumerate(FAR_R):
         r0 = FAR_R[k - 1] if k else 1100
         for a in range(na):
-            m = 0.0
+            m = 0.0; c = 8
             for da in (-0.33, 0, 0.33):   # (a third of a direction's width either side: no peak missed between two)
                 az = (a + da) / na * 2 * math.pi
                 for r in np.arange(r0, r1 + 1, 40):
                     i = int((cx + math.sin(az) * r - g['x0']) / g['cell']); j = int((cz - math.cos(az) * r - g['z0']) / g['cell'])   # (az clockwise from north: x east, z south)
-                    if 0 <= i < g['nx'] and 0 <= j < g['nz']: m = max(m, A[j, i])
-            out.append(int(min(255, max(0, round(m / step)))))
-    return dict(x=round(cx, 1), z=round(cz, 1), base=round(H0, 1), na=na, r=FAR_R, lo=0, step=step, b64=base64.b64encode(bytes(out)).decode())
+                    if 0 <= i < g['nx'] and 0 <= j < g['nz'] and A[j, i] > m: m = A[j, i]; c = int(LC[j, i])   # (the skyline's cell, and what covers it)
+            out.append(int(min(255, max(0, round(m / step))))); lc.append(c if m > 0 else 8)
+    return dict(x=round(cx, 1), z=round(cz, 1), base=round(H0, 1), na=na, r=FAR_R, lo=0, step=step, b64=base64.b64encode(bytes(out)).decode(), lc=base64.b64encode(bytes(lc)).decode())
 
 def info():
     print('length %.1f m, %d points; heights %.1f .. %.1f m above the sea (start %.1f)' % (LEN, NP, H.min(), H.max(), H0))
@@ -225,7 +226,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     lc: %(lc)s,
     sk: %(sk)s,
     // the horizon (js/world-pembrey.js: Riverside's rsFar): the highest ground in %(nfar)d rings out to %(rfar)s km round the circuit in 2 deg directions, m above the
-    // sea (lo + byte x step: Copernicus DEM GLO-30 as it is, the woods and the towns with it): Mynydd Pen-bre and the hills of Carmarthenshire, the Gower across the estuary
+    // sea (lo + byte x step: Copernicus DEM GLO-30 as it is, the woods and the towns with it): Mynydd Pen-bre and the hills of Carmarthenshire, the Gower across the estuary;
+    // lc: what covers each skyline (ESA WorldCover's class / 10: 1 trees, 3 grass, 4 crops, 5 built-up, 6 bare sand, 8 the sea, 9 saltmarsh; tools/pembrey/far-lc.py)
     far: %(far)s,
     points: [%(pts)s]
   });
