@@ -2,17 +2,40 @@
 
 Izhodišče: zbirna veja `trki/realizem` (`2cb68294`), osnova `655544e1` (`main`); veja `trki/m3-okvare` izhaja iz `trki/m1-jedro` (#1391). M3 prinese vleko in tresenje krmila po trku, pregrevanje motorja (P2), pravilo koles za vse modele (K), razbitino počez na cesti (F3) in simetrično udrtino ob ograji (P3). Videz teh okvar (dim motorja, zvito kolo, izris udrtine) ostane stopnji M2.
 
-## Jedro (dopolni glavna seja)
+## Jedro
 
-Razrez `js/core.js` in testov Node dopolni glavna seja iz poročila o jedru. Obseg po `tools/trki/m1-razrez.md` (vrstice »zunaj (M3)«):
+`js/core.js` proti `trki/m1-jedro` (`5544689`): 208 vrstic dodanih, 42 odstranjenih (stanje 8. 12. 2026). Obseg po `tools/trki/m1-razrez.md` (vrstice »zunaj (M3)«):
 
-| Lastnost | Identifikatorji |
-|---|---|
-| Vleka in tresenje krmila po trku | `TX.pull`, `dmgSteer`, `_aiS`, `XR.net`, `c.xd`, `c.noPull` |
-| P2 motor (pregrevanje) | `ENG`, `engStep`, `engK`, `c.eng` |
-| K · odpadlo kolo, goreča guma | `partOf`, `wheelEntry`, `OLD_WH`; pogoji `dmgMode` v `ktGrip`, `aeroK`, `wheelRule` |
-| F3 razbitina, avto počez na cesti | `aiHazard`, `HZ`, `_hzGo`, `c.aiHz`, `retireBlocked`, trda zavora razbitine |
-| P3 simetrična udrtina ob ograji | `tch`, `u0x`, `u0z`, `u0w` |
+| Lastnost | Identifikatorji | Kako |
+|---|---|---|
+| Vleka in tresenje krmila po trku | `TX.pull`, `dmgSteer` (2611), `_aiS`, `XR.net`, `c.xd`, `c.noPull` | `dmgSteer` se prišteje krmilu v obeh fizikah (3310, 3555); vrne 0, če `c.dmgMode !== 2`, v spletni dirki (`XR.net`), pri enako zmečkanih sprednjih vogalih (`cd[0] === cd[1]`) in za krmilo, ki ga ne drži človek, pri `TX.pull === 0` ali `c.noPull`. Velja v vseh različicah trkov. |
+| P2 motor (pregrevanje) | `ENG` (3836), `engStep` (3837), `engK`, `c.eng` | `engStep` teče iz koraka dirke (9688) samo za avto s pravilom koles (`wreck.rule`); `c.eng` nastane šele ob preluknjanem hladilniku, `engK` zmanjša moč (3343, 3588) samo, kadar `c.eng` obstaja; ugasel motor konča dirko v `_wreckStep` (`rule.why = 'engine'`). |
+| K · odpadlo kolo za vse modele | `partOf` (4055), `wheelEntry` (4050), `OLD_WH` | starejši model brez delov dobi vnosa sprednjih koles (`OLD_WH`), zato pravilo koles velja za vseh 68 modelov; odtrgano kolo = konec dirke. |
+| F3 razbitina, avto počez na cesti | `HZ` (5203), `aiHazard` (5204), `_hzGo`, `c.aiHz`, `retireBlocked` (7345), trda zavora razbitine (7336) | samo Realistična: samodejni voznik avto počez ali razbitino pred sabo obvozi ali pred njo zavre; `c.aiHz` se nastavi in briše v `aiControl` (5302), `rescue` avto, ki stoji tik za oviro, postavi na stran, kjer vodi pot mimo nje (`hz.off`). |
+| P3 simetrična udrtina ob ograji | `tch`, `u0x`, `u0z`, `u0w` | v dotiku z ograjo (blok P3 okoli 4600). |
+
+Nepoškodovana vožnja: vsak od teh kosov se pred prvim dotikom vrne brez računa (`dmgSteer` 0, `engStep` in `engK` brez `c.eng`, `aiHazard` brez ovire). Dokaz je `tests/neposkodovan.test.js`: 15 prizorov brez dotika (sam na cesti in v polju 6 do 12 avtov do sekunde pred prvim dotikom; Poškodbe Vklop s pravilom koles, Samo videz, Izklop; Realistična in Simulacija; suho in dež), odtisi `tests/odtisi/neposkodovan-m1.json` so izračunani iz jedra `trki/m1-jedro` (`--odtisi <mapa>`), ne iz M3; 34/34. Sneg, postanek v boksih in prikolica v odtisih niso zajeti.
+
+Stanje, ki se ponastavi: `repairCar` (`c.xd = null`, `c.eng = null`), `_mend`, nov `Race` (konstruktor `Car`). Ključi `aiHz`, `eng`, `noPull`, `xd` so od 8. 12. v seznamu konstruktorja (`tests/oblika-avta.test.js` 12/12; odtisov ne spremenijo, ker `stateLine` bere samo navadne vrednosti).
+
+Popravki 8. 12. 2026 (pregled razlike):
+
+- `rescue`: zastarel `c.aiHz` (avto, ki ga je vmes vozil človek ali je bil postavljen daleč stran) se zavrže, če ovira ni med 15 m za mestom reševanja in 60 m pred njim; prej je reševanje avto lahko postavilo na stran ceste po stari oviri.
+- `_progressOpen` (dobesedno z zbirne veje, `1958b215`): avta, ki prečkata cilj odprte ceste v istem koraku, se uvrstita po času prečkanja; mesto za ciljem po `finishOrder`, ne po `c.finishPos`.
+- `aiControl`, mesto za ciljem (dobesedno z zbirne veje, `708ebe4a`): avto, ki se pri svojem mestu ni mogel ustaviti, pelje do prvega prostega mesta in ne obstane v avtu, ki tam že stoji. Velja samo za avte za ciljno črto.
+
+Testi Node proti M1: novi `neposkodovan`, `poskodbe`, `vleka-privzeta`; spremenjeni `baldy`, `cilj-odprte-ceste`, `fleet`, `knock`, `kolibri-tyres`, `lod`, `montreal`, `pits`, `police`, `redflag`, `shards`, `trki`, `wheels`, `tests/lib/sim.js`, `tests/run.js`. `cilj-odprte-ceste`, `redflag` in `baldy` so v celoti z zbirne veje (`2cb68294`). V `tests/lib/sim.js` so časi in smer trka (`CRASH_AT`, `CRASH_STEER`) za `envalira/formula`, `ella/lm`, `furka/lm`, `krasnahorka/rally` z zbirne veje: prizori spet dosežejo prag škode (0,4 do 1; 2 do 6 odpadlih delov).
+
+Stanje testov Node 8. 12. 2026 (posamezno, po popravkih): `neposkodovan` 34/34, `poskodbe` 9/9, `vleka-privzeta` 43/43, `oblika-avta` 12/12, `shards` 16/16, `cilj-odprte-ceste` 7/7, `redflag` 21/21, `baldy` 23, `longyearbyen` 16, `fleet` 344, `flags` 12/12, `pits` 21, `wheels` 27/27, `knock` 13, `net-core` 23, `rivals-n` 7. Celoten krog Node pred popravki: 218 od 227.
+
+Čakajo osvežitev referenc v Actions (`golden.yml`; lokalno se ne osvežuje):
+
+| Test | Referenca | Izid | Zakaj |
+|---|---|---|---|
+| `golden.test.js` | `tests/golden/sim.json` | 423 od 539 prizorov spremenjenih | prizori z dotikom: poškodbe zdaj vplivajo na vožnjo (vleka, motor, kolo); do prvega dotika enaki |
+| `odpadli-deli.test.js` | `tests/golden/sim.json` (`spa/race/cs`) | 47/49 | isti vzrok |
+| `races.test.js` | `tests/golden/races.json` | 355 dirk | isti vzrok; pragova `trebevic/cs/car` (vrtenja 4, ref. 0; dotiki ograje 18, ref. 3) in `chamarel/cs/lm` (vrtenja 5, ref. 0) |
+| `trki.test.js` | `tests/golden/trki.json` | 1 od 74 preverb (80 prizorov v vseh šestih različicah) | vseh 80 novih odtisov je enakih referenci zbirne veje (`2cb68294`) |
 
 ## Vmesnik po datotekah
 
@@ -45,6 +68,7 @@ Ni preneseno, čeprav bere stanje M3 (vse M2, razen kjer piše drugače): `wheel
 - Preneseni deli M3: `nova` (vrstici, shranjene vrednosti, obvestilo, novi in obstoječi igralec z v8), `wheels` (starejši model: sprednje kolo, KONEC IGRE), `crash` (`XR` z `net`), `cars-ui`, `memory`, `repair`, `fleet` (`wheelOver: 0`, kjer test vozi naprej brez kolesa), `tester`, `lang`, `perf`, `lib`.
 - Ni preneseno: `poskodbe.test.mjs` (nov na zbirni veji, v celoti videz M2), `sled-zapah`, `gfx`, `kit`, `kolibri` (M2 ali M4); v `fleet` preverba zvitega kolesa (`refitOk`, M2) in vrata (M4); v `crash` P5, P6 in vrata.
 - Stanje 6. 12. 2026 (vmesnik, pred koncem dela na jedru): vse spremenjene datoteke prestanejo `node --check`; `node tools/stamp.js --check` v redu (588 povezav); `tests/lang.test.js` 21/21, `tests/imena.test.js` 8/8, `tests/viri.test.js` 8/8, `tests/ocena.test.js` 25/25. Spremenjeni brskalniški testi: ni pognano, čaka jedro. `tests/browser/menu.test.mjs`: ni pognano (vrstic Nastavitev ne bere, samo odpre zaslon; okoli 23 min).
+- Stanje 8. 12. 2026 (po koncu dela na jedru, glava `395beb42`): posamezno pognani `tests/browser/wheels.test.mjs` 26/26, `tests/browser/nova.test.mjs` 42/42, `tests/browser/crash.test.mjs` 183/183, `tests/browser/memory.test.mjs` v redu (848 s). `npm run test:related` (124 testov) je bil na deljenem stroju prekinjen po 20 min (končani 4, brez padca) in ni ponovljen. Ni pognano: `perf`, `menu`, `fleet`, `cars-ui`, `repair`, `tester`, `lang` (brskalniški); zlata `tests/golden/perf.json` ni preverjena.
 - Enkratni ogled v brskalniku (46 s, brez napak strani; ni test): vrstici v slovenščini in angleščini, `pullAll` → `Core.TX.pull`, preklop v8, dirka Jezero s pravilom koles za vseh 68 modelov, novi meni odpre Nastavitve.
 
 ## API in stanje za naslednji stopnji (M2, M4)
@@ -64,4 +88,7 @@ Ni preneseno, čeprav bere stanje M3 (vse M2, razen kjer piše drugače): `wheel
 5. Številke v komentarju `tests/browser/perf.test.mjs` (910 in 885 tisoč oglišč, 902 in 860 tisoč) so meritve zbirne veje, na tej veji niso ponovljene.
 6. `docs/realizem/paket-p.md` zbirne veje ima »Zasnovo izvedbe« (123 vrstic več) z razdelkom »K · Odpadlo kolo« (točke 1–7); komentarji M3 se nanje sklicujejo (K.3, K.5), ta veja ga nima. Kdaj se prenese?
 7. O-1-8 (`85fd8b02`, `4928d000`, `2b592e50`) in O-1-21 (`c877794b`, `32b5dd88`) nista prenesena; kam sodita? `docs/trki-realizem.md` (na veji od M1) ju že opisuje (»Krog 1. 12. 2026«, »Krog 2. 12. 2026«, vrstica »Škoda ob trku« s `KNOCK_K`), v `js/` pa `KNOCK_K` ni.
-8. `c.noPull` dobijo avti dirke za meniji po konstruktorju (`demoMake` v `js/game.js`); v seznamu ključev konstruktorja `Car` ga ni (enako na zbirni veji). Pravilo `tests/oblika-avta.test.js` pravi, da ključ sodi v seznam. Ali se doda v jedru?
+8. Rešeno 8. 12. 2026: `c.noPull` (in `aiHz`, `eng`, `xd`) so v seznamu ključev konstruktorja `Car`.
+9. Ugasel motor v boksih: avto se pripelje do svojega boksa in je popravljen; če v uvozu skoraj stoji, se dirka konča (`why: 'engine'`) šele po do okoli 43 s. Ali naj se konča prej?
+10. `trebevic/cs/car` in `chamarel/cs/lm` v `races.test.js` po poškodbi presežeta pragova vrtenj (odtis `chamarel` je enak sprejetemu na zbirni veji). Sprejeti z osvežitvijo `races.json` ali omiliti vleko?
+11. Popravka cilja odprte ceste (`1958b215`, `708ebe4a`) sta z zbirne veje prenesena v M3, ker ju testa `cilj-odprte-ceste` in `longyearbyen` z okvarami potrebujeta; nista okvari. Ostaneta v M3 ali gresta v M1?
