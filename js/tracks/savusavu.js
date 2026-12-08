@@ -52,12 +52,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     sea: { y: 0 },
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, two and a half kilometres over the ridge and down into the town, and you start {grid}.", "Here we are on the plateau by the airfield. A race over the ridge to Savusavu, and you line up {grid}.", "Welcome to Vanua Levu! Palms, a forested ridge and the bay at the bottom. {rivals} rivals, and you start {grid}."],
-      goPass: ["And away they go, up towards the ridge!", "And they're off! Two and a half kilometres to Savusavu!", "The race is on! The pack charges across the plateau!", "Go! Through the palms and up into the forest!"],
+      introPass: ["Welcome to {track}! {cars} cars, three kilometres and a bit over the ridge, through the town and down to the bay, and you start {grid}.", "Here we are on the plateau by the airfield. A race over the ridge to Savusavu, and you line up {grid}.", "Welcome to Vanua Levu! Palms, a forested ridge and the bay at the bottom. {rivals} rivals, and you start {grid}."],
+      goPass: ["And away they go, up towards the ridge!", "And they're off! Over three kilometres to the bay at Savusavu!", "The race is on! The pack charges across the plateau!", "Go! Through the palms and up into the forest!"],
       introPassTT: ["Welcome to {track}! Just you, the clock and the forest.", "Here we are by the airfield. {cps} checkpoints between you and the town.", "Welcome to {track}! No rivals this time, only the clock and the ridge."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the ridge!", "And you're away! Over the top and down to the bay!"],
       introTraffic: ["Welcome to {track}, and the road is open today: cars, minibuses and buses both ways, and they keep left. Just you and {rival}, first into town wins!", "Here we are by the airfield. A duel with {rival} through the traffic of the coast road. Mind the buses!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the town without getting caught!", "Here we are on the plateau, and the lights are already flashing. Two and a half kilometres to Savusavu. Go!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the town without getting caught!", "Here we are on the plateau, and the lights are already flashing. Over three kilometres to the bay at Savusavu. Go!"],
       escaped: ["You made it to Savusavu! The police will have to wait for another day!", "Escaped! Over the ridge and gone into the town!"],
       summitRecord: ["Across the line! A new personal best, {time}!", "Record run! {time} into Savusavu!", "What a run! New personal best, {time}!"],
       summitEven: ["Across the line in {time}. That is your record to the thousandth!", "{time} into town, dead level with your best!"],
