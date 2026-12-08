@@ -7,6 +7,7 @@
 //   node tests/run.js browser --shard 2/10 --list only print which tests that share has
 //   node tests/run.js --related   only the tests related to what changed against main (npm run test:related; see RELATED below)
 //                 a test passed on exactly this code is not run again: a stopped run, started again, goes on (PREJ below); --znova: every test
+//                 the browser tests only named (they run on GitHub, CI_BRSKALNIK below); --brskalnik: here too
 //   node tests/run.js --related --files js/lang.js,docs/proge/spa.md --list   the same for the files given (no git)
 //   PROGE=kotor node tests/run.js --related   the tests over every track (PO_PROGAH) only on these; without PROGE on the tracks of a change
 //                 of only tracks (tests/lib/krog.js), else on every track
@@ -230,11 +231,11 @@ function koda(ref = 'HEAD') {
   return require('crypto').createHash('sha256').update(kept.join('\0')).digest('hex');
 }
 
-const args = process.argv.slice(2), opt = { znova: false, which: null, shard: null, list: false, quiet: false, related: false, files: null, koda: false, dokumenti: false, krog: false, base: null, head: null, github: false, kratek: null, vzrok: false, od: null, padli: null };
+const args = process.argv.slice(2), opt = { znova: false, brskalnik: false, which: null, shard: null, list: false, quiet: false, related: false, files: null, koda: false, dokumenti: false, krog: false, base: null, head: null, github: false, kratek: null, vzrok: false, od: null, padli: null };
 for (let i = 0; i < args.length; i++) {
   const val = () => (args[i + 1] !== undefined && !args[i + 1].startsWith('--') ? args[++i] : '');   // (an empty value too: --od "")
   if (args[i] === '--shard') opt.shard = val();
-  else if (args[i] === '--list') opt.list = true; else if (args[i] === '--quiet') opt.quiet = true; else if (args[i] === '--related') opt.related = true; else if (args[i] === '--znova') opt.znova = true;
+  else if (args[i] === '--list') opt.list = true; else if (args[i] === '--quiet') opt.quiet = true; else if (args[i] === '--related') opt.related = true; else if (args[i] === '--znova') opt.znova = true; else if (args[i] === '--brskalnik') opt.brskalnik = true;
   else if (args[i] === '--koda') opt.koda = true; else if (args[i] === '--dokumenti') opt.dokumenti = true;
   else if (args[i] === '--files') opt.files = val().split(',').map(f => f.trim()).filter(Boolean);
   else if (args[i] === '--krog') opt.krog = true; else if (args[i] === '--github') opt.github = true; else if (args[i] === '--vzrok') opt.vzrok = true;
@@ -334,6 +335,15 @@ if (opt.shard != null) {
   const { mine, load } = shareOf(list, k, n);
   console.log(`share ${k}/${n}: ${mine.length} of ${list.length} tests, ~${Math.round(load[k - 1] / 60)} min on GitHub (the shares: ${load.map(l => Math.round(l / 60)).join(', ')} min)`);
   list = mine;
+}
+// --related on a session's machine runs the Node tests only (8. 12. 2026, »test:related naj bo lokalno hitrejši«: js/menu.js's 7 related tests
+// took long, the browser's menu test alone ~45 of them, with software WebGL one at a time): the related browser tests are named, and run
+// on GitHub (tests.yml: every browser test, or the short round's, when the pull request is »Ready for review« and on each push after it;
+// none is left out there). --brskalnik (or TEST_BRSKALNIK=1): them too, here. On GitHub (GITHUB_ACTIONS) and with --list: every related test
+const CI_BRSKALNIK = opt.related && !opt.list && !opt.brskalnik && !process.env.TEST_BRSKALNIK && !process.env.GITHUB_ACTIONS ? list.filter(f => f.startsWith('browser/')) : [];
+if (CI_BRSKALNIK.length) {
+  list = list.filter(f => !CI_BRSKALNIK.includes(f));
+  console.log(`browser, on GitHub when the pull request is Ready for review (--brskalnik: here too): ${CI_BRSKALNIK.join(', ')}`);
 }
 if (opt.list) { for (const f of list) console.log(f); process.exit(0); }
 const LIMIT = (+process.env.TEST_TIMEOUT_MIN || 15) * 60000;
