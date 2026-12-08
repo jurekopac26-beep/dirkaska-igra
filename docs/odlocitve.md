@@ -343,3 +343,6 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 
 ## O-8-1 (8. 12. 2026, Matej)
 - **Rok 1.0 prestavljen na 1. 1. 2027** (prej 23. 12. 2026): do takrat obstoječe proge posodobljene in 50 avtov, nato brez novih funkcij (zamrznitev in izbris testnih prog se premakneta skupaj z rokom). Kandidat 15. 1. 2027 in izid 1. 2. 2027 ostaneta. Neposredna odločitev v koordinaciji jure.kopac26.
+
+## O-8-2 (8. 12. 2026, Matej)
+- **Novo delo v obstoječi PR teme namesto novega PR**: seja najprej poišče odprti PR svoje teme (zbirna veja teme ali PR za isto progo) in doda commite tja; nov PR samo, če tema še nima odprtega PR. Na eni veji hkrati piše ena seja (vrstica ZAČETEK v pošti računa je zaklep). Dodelava prog: ena proga = ena seja, commiti gredo v zbirni PR dodelave računa. Velja za nove seje od 9. 12. ob 5.00; tekoče seje dokončajo svoj PR. Klik na strani Odločitve.
