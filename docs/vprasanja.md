@@ -2,6 +2,49 @@
 
 Odločitev uporabnika 3. 11. 2026 (seja »Dnevna vprašanja za seje«): »Pripravi mi vsa vprašanja v prihodnje, dokler ne prekličem, vsak dan vsa za vse seje ob 10.30h, 14.30h in 23.00h, da samo kliknem na izbiro. Pri grafičnih vprašanjih dodaj sliko.« Velja do preklica (razdelek Preklic). Nadgradi pravilo z 31. 10. 2026 (vsa vprašanja na strani Odločitve, uporabnik samo klikne izbiro).
 
+## Skupine odločitev 28. 11.
+
+Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na skupino. Stran Odločitve: https://claude.ai/artifact/PCXaC5F3xSgjAQ1cAhe3kR (slike v karticah). Priporočilo = v vseh točkah skupine »ok«, razen kjer piše drugače.
+
+### S1 · Slike za »ok« (grafika)
+- **Kaj:** ikona igre `ikona-1` (#1183), iskre pod vogalom `trki-iskre-vogal`, zavetrje `predlog-zavetrje`, barve brez temnih `predlog-1033-barve`, še #1181 garaža, #1173 tovornjaki, #1087 nove slike, #1176/#1180 gneča.
+- **Od koga:** jure.kopac26, biketraveler, partyslo (kanali #1160–#1163).
+- **Priporočilo:** ikona 3 (Za avtom, najbolj berljiva pri 48 px); iskre kot na sliki; ostalo ok.
+- **Izbire:** (1) vse po priporočilu; (2) ikona 1 ali 2, ostalo ok; (3) manj isker; (4) kasneje.
+- **Slike:** kartice `ikona-1`, `trki-iskre-vogal`, `predlog-zavetrje` na strani Odločitve; PR #1183; `docs/kanali/slike/<račun>/` na vejah `claude/kanal-<račun>`.
+
+### S2 · Kariera: prvenstvo in Atlas
+- **Kaj:** `kariera-prvenstvo` (5 dirk s točkami v karieri) in odprta vprašanja Atlas q7.
+- **Od koga:** Matej (16), partyslo (`docs/kariera-1-0.md`).
+- **Priporočilo:** izbira 1 (pokali na stopnjah dobijo po 5 dirk; 44 dogodkov, 132★ ostanejo).
+- **Izbire:** (1) 5 dirk v pokalih; (2) pokali ostanejo, dodatno prvenstvo stopnje; (3) tedensko prvenstvo; (4) kasneje.
+- **Slike:** kartica `kariera-prvenstvo`; predstavitev https://claude.ai/artifact/4gTWLCfbh4KC5CAdD6yoDQ
+
+### S3 · Proge
+- **Kaj:** #1095 Šipka pot, `obcestje-2311-ostale`, `predlog-70-prog-tedensko` (nedeljski pregled 70 prog), `predlog-po-15-12` (po 15. 12. samo proge in popravki).
+- **Od koga:** biketraveler, croatiadata, Matej (21).
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) samo pregled in pravilo po 15. 12.; (3) ne; (4) kasneje.
+- **Slike:** `docs/kanali/slike/biketraveler/` in `.../croatiadata/` (veji kanalov).
+
+### S4 · Trki in tehnika
+- **Kaj:** `predlog-1010-trki` (#1010 v Trke #608), `predlog-688-lestvica` (različica trkov v ključu rekorda), `predlog-trki-slike-29` (pregled slik 29. 11.), `predlog-preleti` (#754, #1058), #1100 trailerji, vnos gneče v `tests/golden/perf.json`.
+- **Od koga:** Matej (21), partyslo, Trki #608.
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) brez #688; (3) preleti pred Trki; (4) kasneje.
+- **Slike:** kartica `trki-iskre-vogal` (prej, potem, primerjava).
+
+### S5 · Proces in združevanje
+- **Kaj:** `predlog-arhiv-sej`, `predlog-vrsta-osvezi`, `predlog-842-vrsta`, `predlog-partyslo-paket` (#605, #755, #770, #1048), `predlog-telefon-paket` (#963, #966–#975).
+- **Od koga:** Matej (21), Združevanje.
+- **Priporočilo:** vse ok.
+- **Izbire:** (1) vse ok; (2) brez arhiva sej; (3) pakete razdeli; (4) kasneje.
+- **Slike:** ni.
+
+### Zaprto / zastarelo
+- `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
+- Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
+
 ## Na kratko
 
 - Seja zapiše vprašanje na stran Odločitve svojega računa takoj, ko ga ima, in dela naprej pri tem, kar od odgovora ni odvisno (ali konča korak). Uporabnika ne sprašuje v pogovoru in ga ne obvešča sproti (brez `PushNotification`).
@@ -116,14 +159,6 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
-### `proga-1092-stavrovouni-samostan`
-
-Stavrovouni (#1092), 25. 11. 2026: samostan na vrhu. a (priporočeno) kupola in zvonik na stavbi, ki jo OSM označi kot cerkev, brez zidu okoli dvorišča (zid nima vira in na pobočju visi v zraku); b tako kot zdaj, z zidom; c samo obrisi stavb iz OSM. Slike so na strani Odločitve.
-
-### `proge-registracija-prekrivanje`
-
-Nove proge (#1090, #1091, #1092), 26. 11. 2026: ali je vrstica za registracijo nove proge (zastavica v `js/menu.js`, kraj na globusu v `js/menu-data.js` in `tools/menu-globe.mjs`) prekrivanje? A (priporočeno) ni prekrivanje, velja za vse nove proge; kdor se združi drugi, na svežem mainu znova zgradi sezname in zlate datoteke; B vsako tako vrstico vprašamo posebej. #783 gre v #862, zato se ne šteje. Odgovor (Matej, 26. 11. 0.52): **A**; vrstni red na main #788, #1090, #1091, #1092.
-
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
@@ -135,3 +170,45 @@ Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na ra
 - 3. 11. 2026 (seja »Predlogi za prihranek tokenov«, `docs/varcevanje.md`): obvestili tečeta na modelu Haiku in bereta samo odprta vprašanja; zbiranje dobi koraka 7 (čakanje) in 9 (nova seja zbiranja; pregled sej dela podagent), `list_sessions` do 25. Po prvi zamenjavi sta trenutna seja zbiranja in id-ja njenih opravil v `zbiranje/stanje` (`seja_zbiranja`, `opravila`); id-ji v prejšnji vrstici veljajo do takrat.
 - 3. 11. 2026, račun strani 2 (nastavila seja »Ure dela na računu«, `session_01Ck3D3TFW7AsQDT1b3or5eX`): stran 2; seja zbiranja `session_01Ck3D3SLhNMzHbU5saoCxWG` (Sonnet); opravila `trig_01PVFpiqntbvATKGsj4Xtv2M` (zbiranje 10.30 in 14.30), `trig_015J3bKoJM5YbhC3Fhpa6yHo` (zbiranje 23.00), `trig_01JvhvDxRzq8UxyxxE5LiL7M` (obvestilo 10.30 in 14.30), `trig_01BYG2XN16gzY64hBvN9REy4` (obvestilo 23.00). Stran 2 kaže sliko možnosti iz `moznosti[].slika`; odgovor, ki začne novo delo, zbiranje pošlje koordinacijski seji računa (naslov »Koordinacija …«), ki ga da v vrsto.
 - 3. 11. 2026 popoldne: stran ne more pošiljati sejam (`send_message` in opravilo v obstoječo sejo: `blocked_by_policy`, izpis ob odgovoru na `zbiranje-napaka`); od zdaj stran odgovor samo shrani, seja ga prebere sama (razdelek Odgovor), zbiranje sporoči neprebrane.
+
+## Vprašanja brez strani Odločitve
+
+Račun croatiadata strani Odločitve še nima (točka 4 zgoraj), strani 1–3 pa sejam tega računa vrnejo »no access«. Samostojna seja zato vprašanje zapiše sem in na svojo stran s slikami, kjer se odgovor shrani v zbirko `vprasanja` (isti dokument in polja kot zgoraj); koordinacija ga prebere tam (`ArtifactData` `get`).
+
+### `e-stranske-sirina` (23. 11. 2026, PR #1025, odgovorjeno in izvedeno 24. 11. 2026)
+
+- Seja »Realizem E (#1025) nadaljevanje: izvoz prog, črte, oznake na križiščih, slike« (`session_01BFNqNJyR8tZ8UQU4zTTJCS`); stran s slikami in odgovorom: https://claude.ai/artifact/PjVSKCT2VRNAamEVgP3r6r (`vprasanja/e-stranske-sirina`; zasebna, dokler je lastnik ne deli).
+- Vprašanje: Gredo stranske ceste po pravih širinah tako na `main`? Zdaj: pas 3,25 m, merilo proge od 1,25×, meja 22 m za ustje, brez napisov STOP in puščic (zanje ni vira), Canaries brez cest 2604 in 3476 (hiše). Izbere se lahko več možnosti od 2 do 5.
+- Možnosti (slike na strani, kamera za avtom, ležeče):
+  1. ok, vse tako (priporočeno); slika `livorno-po` (Livorno 286 m, merilo 1,6×)
+  2. druga širina: pas 3,0 ali 3,5 m ali drug prag merila (v opombo); `hakone-pred` in `hakone-po` (Hakone 248 m: 5,2 m proti 9,3 m)
+  3. meja 30 m namesto 22 m: še 12 cest na 10 progah, Izoard ostane brez; `portomoniz-pred` in `portomoniz-po` (cesta 693 m desno, ročno izpuščena)
+  4. napisi STOP in puščice po splošnem vzorcu, brez vira; `livorno-ustje`
+  5. rez ob hišah iz OSM namesto ročnih izpustov (nova naloga; Canaries 2604 in 3476 se vrneta skrajšani); `canaries-pred` in `canaries-po`
+- Podvprašanje B, širina sistema B (`def.sideRoads`: Chapman's Peak, Koli 334 m): 1 · ostane, kot je (priporočeno; `chapman-po`); 2 · tudi sistem B po pravih širinah (nova naloga; primer `hakone-po`).
+- **Odgovor** (24. 11. 2026, Matej prek koordinacije jure.kopac26): **1, 3, 4 in 5**, 2 ne; podvprašanje **B2**: osnova ostane (pas 3,25 m, merilo od 1,25×), meja 30 m, napisi STOP in puščice po splošnem vzorcu, rez ob hišah iz OSM (Canaries 2604 in 3476 se vrneta skrajšani), tudi sistem B po pravih širinah. Na strani dokument ostane »odprto« (odgovor je prišel prek koordinacije). Izvedeno 24. 11. 2026 v PR #1025 (`docs/realizem/paket-e.md`).
+
+### `e-obcestje` (24. 11. 2026, PR #1025)
+
+- Seja »Realizem E (#1025): izvedba odločitve e-stranske-sirina« (`session_01BFNqNJTHevvNwbHod8Hwkb`); stran s slikami in odgovorom: https://claude.ai/artifact/PjVSKCT2VRNAamEVgP3r6r (`vprasanja/e-obcestje`).
+- Vprašanje: Obcestje po OSM z main (`js/world-<id>-obcestje.js`, Ella, Tianmen) na progah Cusco, El Jem, Ella, Gudauri, Kågeröd (od #1040), Koror, Luanda, Medeu, Pembrey, Savusavu, Tianmen in Zandvoort že riše stranske ceste in postaje. Tam izvoz tega paketa svojih cest ne zapiše (110 vrstic manj), da ni nič narisano dvakrat. Naj ceste tega paketa (prave širine, bele črte, STOP in puščice) zamenjajo ceste obcestja?
+- Možnosti (slike na strani, kamera za avtom, ležeče):
+  1. ne, obcestje z main ostane, kot je (priporočeno; brez novega dela); slika `gudauri-obcestje` (Gudauri 580 m desno: ulica obcestja za ograjo, brez odprtine in črt)
+  2. da, ceste tega paketa zamenjajo ceste obcestja (nova naloga na teh progah; obcestje obdrži ostalo opremo); ceste bi bile kot na sliki `e24-livorno-286-po` (odprta ograja, bele črte, STOP)
+- Podvprašanje B (Hakone): rez ob hišah (odločitev 5) gleda trak v narisani širini (merilo proge 1,69×), zato se ozke vaške ulice ustavijo že ob prvi hiši in odpadejo: **47** cest namesto 92.
+  - B1: ostane tako (priporočeno; hiše ostanejo vse); slika `e24-hakone-250-po`
+  - B2: rez gleda resnično širino ulice: **okoli 70** cest (Canaries 2793 levo se vrne), narisani trak pa seže do ~1,4 m v hiše ob ustju, ki jih igra potem odstrani; slika `e24-hakone-250-pred` (osnova `fd24575`, 92 cest)
+- 30. 11. 2026 (Združevanje): #803 ni združen; spoj z mainom brez sporov (rubberLap in rubberArc se ne bijeta), a povezani testi (27) v 3500 s niso končani (9 OK, nobenega pravega padca), zato ni potrjen zelen; potrebna sta posebna tek (npr. `PERF_ONLY` po progah) in Matejeva odločitev iz opisa PR.
+- 30. 11. 2026 (Združevanje): #1277 ni združen; vse 12 vej vozil sem spojil vanjo (spori v `js/cars/promet.js`, `index.html` rešeni, veja `promet-avti` pushana), a `npm run test:related` pade v `lang.test.js` (angleški opisi 10 vozil), `kit.test.js` (`-x.js` datoteke, roster) in ob razbitju delov (pkompaktnix, postri, pkupex, pterenec, pelektricni: kos višji od 0,30 m); treba ločiti znane padce od novih na `main` in popraviti.
+- #1277 (promet-avti) ni združen: test:related se je ustavil po časovni omejitvi (37 od 64, browser/fleet 1979 s ni končan, brez prave napake), Promet seja poroča 63 od 64 z isto rdečo fleet nring kot main; potrebna je Matejeva odločitev ali nočni krog.
+
+## trki-zastoj
+
+Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1391) in Trki #1061 obstala. Viri: #608, #1391, #1061, #1162, `docs/vrsta.md`.
+
+- **Zadnji commiti:** #608 (`trki/realizem`) 2. 12. 21.43 (`0212ff01`); #1391 (`trki/m1-jedro`) 2. 12. 23.05 (`ccdd6e72`, »v delu«); #1061 2. 12. 23.03 (spoj #608). Od takrat ni novih commitov.
+- **#608:** zadnji krog CI na glavi je rdeč (»Fizika, AI in dirke«, brskalnik 5/10); `slip` in `medvode` sta odvisna od semena že na `main`. Po predaji čaka odločitev `trki-608-semena-2-12` (novi semeni, `dovoli medvode`). Tega ključa v `docs/vprasanja.md` ni, odgovora ne najdem. Ob tem pravilo (30. 11.) dovoljuje `main` ob zelenih testih.
+- **#1391 (M1):** narejen samo `barKind`; cv 6 v `js/core.js`, vrstica »Trki«, odpadli deli, testi in slike so odprti. CI preskočen ali preklican (osnutek). Seja je obstala sredi razreza `core.js`; vzrok (Fable omejitev ali konec seje) iz GitHuba ni razviden.
+- **#1061:** osnutek, dvakrat spojen s #608; čaka #608 na `main` in odločitev `velika-vozila-1061-vozila` (7 datotek vozil; spreminjata jih še #685 in #480).
+- **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
+- **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
