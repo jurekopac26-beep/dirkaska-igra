@@ -77,9 +77,9 @@
   "jsMs": 1.66
  },
  "tianmen": {
-  "calls": 195,
+  "calls": 196,
   "maxCalls": 231,
-  "kverts": 622,
+  "kverts": 624,
   "maxKverts": 760,
   "jsMs": 1.36
  },
@@ -520,7 +520,7 @@
  "kudowa": {
   "calls": 165,
   "maxCalls": 192,
-  "kverts": 416,
+  "kverts": 415,
   "maxKverts": 456,
   "jsMs": 1.86
  },
