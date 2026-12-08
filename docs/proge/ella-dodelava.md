@@ -28,7 +28,7 @@ Ploščine iz OSM v pasu do 600 m od ceste:
 | # | Merilo | Ella |
 |---|---|---|
 | 1 | Svet in teren | Svoj graditelj `js/world-ella.js` (~880 vrstic), teren Copernicus GLO-30 (20 m), daljni svet ~10 km, 16 potokov. |
-| 2 | Obcestje | Odtočni jarki, podporni zidovi, črno-beli parapeti, poti, stopnice, brv in zebra iz OSM (#1167). |
+| 2 | Obcestje | Odtočni jarki, podporni zidovi, črno-beli parapeti, poti, stopnice, brv in zebra iz OSM (#1167). Most čez potok (~1,32 km, OSM) ima ograji ob robu asfalta (`narrow`), kot ozki mostovi na A23, ne pregrade 15 m od osi (prevzeto z #1323, odločitev 8. 12. »Ella B′«). |
 | 3 | Zanimivosti | 12 krajev s komentarjem; **nov prelet proge** (`fly`): razgledišče, gozd Meegollegama, Ella Rock, polja, serpentine. |
 | 4 | Rastje | Gozd, trava, polja, vrtovi in čajni vrtovi po WorldCover in OSM. Gozdne meje na 681–992 m ni (spodnji gorski pas). |
 | 5 | Gradnja | 556 obrisov stavb iz OSM, generičnih. |

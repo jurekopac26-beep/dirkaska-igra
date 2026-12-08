@@ -204,5 +204,15 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   check('sounds by the road: Ella\'s place (~6.85 degrees north, ~681 m), the tropics', !!m && Math.abs(+m[1] - 6.85) < 0.05 && Math.abs(+m[2] - 681) < 10, m ? m[0] : 'none');
 }
 
+// 11. the bridge over the stream ~1.3 km up (def.narrow, OSM's def.bridges[0]): its parapets at the road's edges (core.js: 1.6 m past the edge),
+// not the wide verge's barrier off the line; past the bridge's ends the limits open out again
+{
+  const [a, b] = (def.narrow || [])[0] || [0, 0], at = d => T.idx(T.startS + d), lim = i => Math.max(T.bl[i], T.br[i]) - T.wAt(i);
+  let on = 0; for (let d = a + 1; d <= b - 1; d++) on = Math.max(on, lim(at(d)));
+  const br = def.bridges && def.bridges[0];
+  check('bridge: the parapets at the road\'s edges over the stream (~1.3 km, OSM\'s bridge), the limits wider away from it',
+    !!br && Math.abs(br[0] - a) < 1 && Math.abs(br[1] - b) < 1 && on <= 1.7 && lim(at(a - 120)) > on + 1, `narrow ${a}-${b}, on the bridge ${on.toFixed(2)} m past the edge, 120 m before ${lim(at(a - 120)).toFixed(2)} m`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
