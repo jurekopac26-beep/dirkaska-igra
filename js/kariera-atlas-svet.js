@@ -35,6 +35,9 @@
   const SEA = [[2600, 515], [1680, 548], [1610, 600], [1640, 660], [1790, 712], [1890, 780], [1830, 850], [1650, 905], [1450, 962], [1350, 1030], [1320, 1500], [2600, 1500]];
   const LAKE = { u: 425, v: 455, ru: 122, rv: 26 };
   const PEAKS = [[1290, 305, 320, 128, 20], [1250, 215, 150, 60, 8], [1640, 285, 185, 118, 18], [1690, 150, 160, 70, 12], [1990, 330, 200, 90, 15], [300, 290, 300, 90, 20], [40, 190, 220, 80, 14], [690, 300, 150, 80, 17], [900, 300, 110, 70, 18]];
+  // the left massif as the plan: rock faces among the firs (patches of a noise), the bare ridge above them
+  const lrock = (u, v) => step(660, 520, u) * step(370, 300, v) * Math.max(step(.47, .54, fbm(u * .013 + 7, v * .022 + 3)), step(200, 130, v));
+  const lsnow = (u, v) => step(660, 520, u) * step(250, 185, v) * step(.44, .5, fbm(u * .016 + v * .012 + 1, v * .02 - u * .005 + 5));
   function segD(px, py, L) {
     let best = 1e9;
     for (let i = 0; i < L.length - 1; i++) {
@@ -47,7 +50,7 @@
   const seaD = (u, v) => { const d = segD(u, v, SEA.concat([SEA[0]])); return inPoly(u, v, SEA) ? d : -d; };   // (> 0: in the sea)
   const MTN = (v) => step(470, 235, v);
   let TERR = null;
-  function terraces() { if (!TERR) { TERR = []; TERR = PLACES.filter(p => !/koca|vrh/.test(p.k)).map(p => p.id === 'trophies' ? { u: p.u, v: 362, h: 7, ru: 75, rv: 34 } : { u: p.u, v: p.v + 35, h: landH(p.u, p.v + 35, true).h, ru: 112, rv: 78 }); } return TERR; }
+  function terraces() { if (!TERR) { TERR = []; TERR = PLACES.filter(p => !/koca|vrh/.test(p.k)).map(p => p.id === 'trophies' ? { u: p.u, v: 377, h: 7, ru: 75, rv: 34 } : { u: p.u, v: p.v + 35, h: landH(p.u, p.v + 35, true).h, ru: 112, rv: 78 }); } return TERR; }
   function landH(u, v, raw) {   // (the height at a footprint pixel and what it is: m mountain, r river, s sea, lk lake; dr, e: the distances)
     const m = MTN(v), back = step(175, -70, v), n = fbm(u * .006, v * .011), r = fbm(u * .0045 + 3, v * .008 - 1), rg = 1 - Math.abs(2 * fbm(u * .011 + 5, v * .016 + 2) - 1);
     let h = .6 + (n - .5) * 1.2 + 6 * Math.exp(-(((u - 610) / 120) ** 2 + ((v - 690) / 60) ** 2)), hm = 0;   // (the low hill with the tunnel)
@@ -74,8 +77,8 @@
     for (let j = 0, k = 0; j <= GV; j++) for (let i = 0; i <= GU; i++, k++) {
       const u = lerp(U0, U1, i / GU), v = lerp(V0, V1, j / GV), L = landH(u, v), f = flat(u, v);
       h[k] = L.h; sd[k] = L.s; lk[k] = L.e; rd[k] = L.dr; mm[k] = L.m; fx[k] = f[0]; fz[k] = f[1];
-      fo[k] = fbm(u * .008 - 4, v * .012 + 9); sb[k] = Math.exp(-(((u - 1670) / 230) ** 2 + ((v - 215) / 150) ** 2));
-      ob[k] = Math.max(Math.exp(-(((u - 1290) / 310) ** 2 + ((v - 385) / 135) ** 2)), .62 * Math.exp(-(((u - 1730) / 190) ** 2 + ((v - 345) / 95) ** 2)), .4 * Math.exp(-(((u - 330) / 340) ** 2 + ((v - 150) / 120) ** 2)));   // (the open roads' massif: rock and snow)
+      fo[k] = fbm(u * .008 - 4, v * .012 + 9); sb[k] = Math.max(Math.exp(-(((u - 1670) / 230) ** 2 + ((v - 215) / 150) ** 2)), lsnow(u, v));   // (the snow: the right massif; patches on the left one's ridges, as the plan)
+      ob[k] = Math.max(Math.exp(-(((u - 1290) / 310) ** 2 + ((v - 385) / 135) ** 2)), .62 * Math.exp(-(((u - 1730) / 190) ** 2 + ((v - 345) / 95) ** 2)), .95 * lrock(u, v));   // (the open roads' massif: rock and snow)
       for (const [cu, cv, cr] of WOODS.concat(FLOOR)) wd[k] = Math.max(wd[k], 1 - Math.hypot(u - cu, (v - cv) / .55) / (cr * 1.15));   // (the forests' floor)
     }
     F = { h, sh, sl, sd, lk, rd, mm, fo, sb, ob, wd };
@@ -113,10 +116,10 @@
         }
         if (m > .02) {
           const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .02, v * .3) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .034 + gw, v * .009 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .05 + 8) * 5) / 5,
-            rc = (lerp(.3, .4, st) + ob * .07 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
+            rc = (lerp(.3, .4, st) + ob * .07 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3))) * (1 + .5 * step(900, 560, u));   // (the rock: cut faces, the gullies' shadows)
           mix(.17 * fc, .25 * fc, .22 * fc, step(.1, .35, m) * step(.12, .26, B(f.fo) + m * .3) * (1 - step(tl, tl + 6, h)) * (1 - step(.7, .86, sl)) * (1 - step(.3, .62, ob)));   // (the forests)
           mix(rc, rc * 1.01, rc, Math.max(step(.66, .84, sl) * step(.05, .3, m) * (.55 + .45 * step(.1, .4, ob)), step(tl, tl + 9, h), step(.32, .62, ob + (n1 - .5) * .3) * .92));   // (the rock)
-          mix(.9, .92, .96, step(44, 54, h + (n1 - .5) * 12 + sbm * 44 + ob * 10) * (1 - step(.62, .82, sl)));   // (the snow)
+          mix(.9, .92, .96, step(44, 54, h + (n1 - .5) * 12 + sbm * 44 + ob * 10) * (1 - step(.62, .82, sl)) + step(900, 560, u) * step(.35, .6, sbm));   // (the snow)
         }
         const L = .62 + .52 * B(f.sh); r *= L * 1.04; g *= L; b *= L * (L < .8 ? 1.1 : .94);   // (the warm afternoon: the sunny side warmer, the shade bluer)
         const dr = B(f.rd); if (dr < 34) { mix(.2, .33, .19, step(15, 20, dr) * (1 - step(24, 34, dr)) * (.25 + .5 * n2)); mix(.68 + .08 * n2, .67 + .08 * n2, .57, (1 - step(13, 19, dr + (n1 - .5) * 4)) * .9); }   // (the river's banks)
@@ -125,7 +128,7 @@
           mix(.7, .65, .5, step(-12, -4, s));
           if (s > -3) { const t = step(0, 240, s), q = Math.sqrt(t), wv = (n2 - .5) * .05; mix(lerp(.22, .04, q) + wv, lerp(.5, .1, q) + wv, lerp(.56, .2, q) + wv, step(-3, 3, s)); mix(.03, .07, .14, step(60, 260, s) * .8); mix(.8, .86, .88, (1 - step(2, 7, s)) * step(-1, 2, s) * (.3 + n2 * .4)); }
         }
-        const hz = step(350, 30, v) * (.36 + .3 * step(1000, 300, u)); mix(.33 + .05 * n1, .39 + .05 * n1, .46 + .05 * n1, hz);   // (the far ranges in the haze; more on the left, as the plan)
+        const hz = step(350, 30, v) * (.36 + .1 * step(1000, 300, u)); mix(.33 + .05 * n1, .39 + .05 * n1, .46 + .05 * n1, hz);   // (the far ranges in the haze; more on the left, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
@@ -158,12 +161,12 @@
 
   /* ---- the places: where the plan's pins stand (u, v) and what is built there ---- */
   const PLACES = [
-    { id: 'rally', u: 655, v: 160, k: 'koca' }, { id: 'openroads', u: 1225, v: 188, k: 'vrh' }, { id: 'snow', u: 1610, v: 175, k: 'koca' },
-    { id: 'trophies', u: 474, v: 340, k: 'hisa' }, { id: 'atlascup', u: 817, v: 384, k: 'stadion' }, { id: 'elite', u: 329, v: 435, k: 'stolp' },
-    { id: 'guestcars', u: 709, v: 497, k: 'hala' }, { id: 'train', u: 766, v: 584, k: 'postaja' }, { id: 'circuit', u: 1278, v: 520, k: 'tribuna' },
-    { id: 'raceweek', u: 1402, v: 640, k: 'kupola' }, { id: 'national', u: 1212, v: 660, k: 'arena' }, { id: 'street', u: 1350, v: 767, k: 'mesto' },
-    { id: 'airfield', u: 1612, v: 755, k: 'letalisce' }, { id: 'school', u: 280, v: 657, k: 'sola' }, { id: 'garage', u: 441, v: 763, k: 'garaza' },
-    { id: 'police', u: 882, v: 740, k: 'policija' }, { id: 'club', u: 953, v: 877, k: 'klub' }, { id: 'dealer', u: 719, v: 893, k: 'salon' }, { id: 'truck', u: 196, v: 868, k: 'skladisce' },
+    { id: 'rally', u: 655, v: 185, k: 'koca' }, { id: 'openroads', u: 1225, v: 188, k: 'vrh' }, { id: 'snow', u: 1600, v: 160, k: 'koca' },
+    { id: 'trophies', u: 484, v: 355, k: 'hisa' }, { id: 'atlascup', u: 817, v: 409, k: 'stadion' }, { id: 'elite', u: 345, v: 528, k: 'stolp' },
+    { id: 'guestcars', u: 700, v: 522, k: 'hala' }, { id: 'train', u: 766, v: 584, k: 'postaja' }, { id: 'circuit', u: 1268, v: 535, k: 'tribuna' },
+    { id: 'raceweek', u: 1402, v: 655, k: 'kupola' }, { id: 'national', u: 1212, v: 660, k: 'arena' }, { id: 'street', u: 1350, v: 767, k: 'mesto' },
+    { id: 'airfield', u: 1612, v: 755, k: 'letalisce' }, { id: 'school', u: 300, v: 672, k: 'sola' }, { id: 'garage', u: 441, v: 763, k: 'garaza' },
+    { id: 'police', u: 882, v: 775, k: 'policija' }, { id: 'club', u: 953, v: 877, k: 'klub' }, { id: 'dealer', u: 709, v: 918, k: 'salon' }, { id: 'truck', u: 226, v: 868, k: 'skladisce' },
   ];
   const at = (id) => PLACES.find(p => p.id === id) || null;
   // the roads in the plan's pixels (what the picture shows; w: the half width in world units; c: hw highway, gramoz, sneg, krog the circuit)
@@ -171,14 +174,14 @@
     { w: 1, c: 'hw', p: [[-500, 790], [0, 810], [170, 832], [330, 852], [520, 861], [720, 868], [900, 870], [1060, 862], [1200, 842], [1300, 815], [1385, 768], [1440, 738], [1530, 700], [1590, 640], [1612, 570], [1618, 527]] },
     { w: 1, c: 'hw', p: [[-500, 500], [0, 498], [200, 495], [580, 496], [800, 498], [950, 500], [1150, 506], [1400, 517], [1920, 526], [2500, 530]] },
     { w: .62, p: [[575, 497], [592, 600], [630, 700], [650, 742]] }, { w: .62, p: [[662, 770], [700, 830], [722, 866]] },
-    { w: .62, p: [[330, 851], [295, 790], [262, 730], [282, 690]] }, { w: .62, p: [[196, 840], [200, 830]] }, { w: .62, p: [[441, 770], [448, 820], [452, 860]] },
-    { w: .62, p: [[882, 760], [870, 820], [858, 869]] }, { w: .62, p: [[329, 455], [330, 497]] }, { w: .62, p: [[817, 400], [812, 470], [810, 497]] },
-    { w: .62, p: [[709, 498], [712, 530]] }, { w: .62, p: [[1300, 815], [1262, 760], [1228, 708]] }, { w: .62, p: [[1385, 768], [1400, 700], [1402, 655]] },
+    { w: .62, p: [[330, 851], [295, 790], [262, 730], [302, 705]] }, { w: .62, p: [[226, 845], [228, 832]] }, { w: .62, p: [[441, 770], [448, 820], [452, 860]] },
+    { w: .62, p: [[882, 795], [870, 830], [858, 869]] }, { w: .62, p: [[343, 497], [345, 520]] }, { w: .62, p: [[817, 425], [812, 470], [810, 497]] },
+    { w: .62, p: [[730, 498], [728, 524]] }, { w: .62, p: [[1300, 815], [1262, 760], [1228, 708]] }, { w: .62, p: [[1385, 768], [1400, 710], [1402, 672]] },
     { w: .62, p: [[1060, 862], [1030, 800], [1010, 760]] },
-    { w: .5, c: 'gramoz', p: [[700, 497], [690, 440], [705, 400], [610, 360], [700, 330], [540, 300], [640, 272], [560, 240], [690, 218], [655, 172]] },
-    { w: .5, c: 'gramoz', p: [[474, 345], [520, 380], [600, 372]] },
+    { w: .5, c: 'gramoz', p: [[700, 497], [690, 440], [705, 400], [610, 360], [700, 330], [540, 300], [640, 272], [560, 240], [690, 228], [655, 197]] },
+    { w: .5, c: 'gramoz', p: [[484, 361], [530, 385], [600, 372]] },
     { w: .78, c: 'gora', p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
-    { w: .55, c: 'sneg', p: [[1620, 520], [1632, 420], [1610, 330], [1510, 262], [1670, 232], [1540, 212], [1670, 192], [1560, 178], [1610, 168]] },
+    { w: .55, c: 'sneg', p: [[1620, 520], [1632, 420], [1610, 330], [1510, 262], [1670, 232], [1540, 212], [1670, 192], [1560, 172], [1600, 153]] },
   ];
   // the circuit round the national arena (a loop in the plan's pixels), the railway and its bridge
   const LOOP = [[1065, 600], [1090, 578], [1200, 566], [1380, 570], [1495, 578], [1525, 600], [1500, 624], [1400, 620], [1310, 612], [1262, 632], [1150, 642], [1085, 628]];
@@ -300,19 +303,22 @@
     let dio = null;
     if (window.AtlasElementi) { dio = AtlasElementi.build(T3, PLACES, H, opt || { v: 2 }); add(dio.mesh); for (const id in dio.top) at(id).top = dio.top[id]; }
     const tk = at('truck'), onDio = (u, v) => { if (!dio) return false; const w = toWorld(u, v); if (Math.abs(w[0] - tk.x) < 15 && Math.abs(w[2] - tk.z - 7) < 9) return true; for (const id in dio.info) { const i = dio.info[id]; if (Math.abs(w[0] - i.x) < i.w / 2 + 2.5 && Math.abs(w[2] - i.z) < i.d / 2 + 2.5) return true; } return false; };
-    { const p = W3(1230, 765); domes.push([p.x, p.y, p.z, 2.6, .25, [.3, .6, .9]]); }   // (the fountain of the street race's square)
-    { const a = W3(1495, 812), b = W3(1770, 722), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(-(b.z - a.z), b.x - a.x);   // (the airfield: the runway, the apron, the hangar, the tower, a plane, the helipad)
+    { const p = W3(1230, 765); domes.push([p.x, p.y, p.z, 4.4, .1, [.86, .87, .85]], [p.x, p.y + .05, p.z, 2.5, .22, [.3, .6, .9]]); boxes.push([p.x, p.y, p.z, .3, 1.3, .3, WH]); }   // (the street race's round square and its fountain, as the plan)
+    { const a = W3(1314, 807), b = W3(1373, 775), L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, ang = Math.atan2(-uz, ux);   // (the street race: the road's own kerbs, the cars, the start's gantry)
+      const S = (t, n, w, h, d, c, lift) => { const x = a.x + ux * t * L - uz * n, z = a.z + uz * t * L + ux * n; boxes.push([x, H(x, z) + (lift || 0), z, w, h, d, c, ang]); };
+      for (let i = 0; i < 12; i++) for (const n of [-1.22, 1.22]) S((i + .5) / 12, n, L / 12, .16, .22, i % 2 ? WH : RD);
+      for (const [t, n, c] of [[.16, -.45, BL], [.4, .45, [.92, .56, .2]], [.66, -.45, WH], [.88, .4, [.2, .62, .56]]]) { S(t, n, 1.35, .28, .62, c, .1); S(t - .012, n, .7, .22, .54, GL, .38); }
+      for (const n of [-1.3, 1.3]) S(.52, n, .14, 1.7, .14, GR); S(.52, 0, .16, .26, 2.7, RD, 1.7);
+    }
+    { const a = W3(1495, 812), b = W3(1770, 722), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(-(b.z - a.z), b.x - a.x);   // (the airfield as the plan: the runway, a short link, the helipad with a helicopter)
       const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, y0 = Math.max(a.y, b.y), N = proj(cx - uz * 5, cz + ux * 5)[1] < proj(cx, cz)[1] ? 1 : -1, nx = -uz * N, nz = ux * N, RW = [.36, .37, .4], LN = [.93, .93, .9];
       const R = (t, n, w, h, d, c, lift, land) => { const x = cx + ux * t + nx * n, z = cz + uz * t + nz * n; boxes.push([x, (land ? H(x, z) : y0) + (lift || 0), z, w, h, d, c, ang]); return [x, (land ? H(x, z) : y0) + (lift || 0) + h, z]; };
       R(0, 0, L, .3, 4.4, RW, -.1);
       for (let i = -4; i <= 4; i++) R(i * L * .085, 0, L * .045, .34, .22, LN, -.1);
       for (const e of [-1, 1]) { for (let i = 0; i < 6; i++) R(e * L * .455, (i - 2.5) * .62, 2.2, .34, .3, LN, -.1); R(0, e * 2, L * .97, .34, .1, LN, -.1); }
-      const t0 = L * .12;
-      R(t0, 3.6, 2.2, .3, 3.4, RW, -.1); R(t0 - 1, 7.6, 13, .26, 5.4, [.5, .51, .55], -.08);
-      const hg = R(t0 - 3.6, 8.2, 5.6, 2.3, 3.8, [.86, .87, .89], 0); tops.push([hg[0], hg[1], hg[2], 5.6, 3.8, [.36, .52, .82], ang]); R(t0 - 3.6, 6.26, 4, 1.8, .12, [.45, .52, .62], 0);
-      R(t0 + 3.4, 9, 1.3, 4.6, 1.3, WH, 0); R(t0 + 3.4, 9, 2, 1, 2, GL, 4.6); R(t0 + 3.4, 9, 2.3, .2, 2.3, WH, 5.6); R(t0 + 3.4, 9, .12, 1.2, .12, GR, 5.8);
-      R(t0 + .4, 5.4, 3.4, .5, .6, WH, .7); R(t0 + .7, 5.4, .9, .1, 4.4, [.86, .3, .26], 1.2); R(t0 - 1.1, 5.4, .5, .7, .12, [.86, .3, .26], 1.3); R(t0 - 1.1, 5.4, .5, .1, 1.5, WH, 1.4);
-      R(L * .36, 4.5, 1.6, .3, 5, RW, -.1); const hp = R(L * .36, 8.6, 3.4, .3, 3.4, [.55, .56, .6], -.1); R(L * .36, 8.6, 1.3, .36, .26, LN, -.1); R(L * .36 - .55, 8.6, .26, .36, 1.5, LN, -.1); R(L * .36 + .55, 8.6, .26, .36, 1.5, LN, -.1);
+      R(-L * .23, 4.6, 2, .3, 5, RW, -.1); for (let i = 0; i < 4; i++) R(-L * .23 + (i - 1.5) * .42, 3, .16, .34, 1.3, LN, -.1);
+      const hp = W3(1767, 755), HB = [.84, .86, .9]; domes.push([hp.x, hp.y, hp.z, 2.1, .1, [.9, .9, .88]]);
+      for (const [dx, lf, w, h, d, c] of [[0, .3, 1.3, .55, .6, HB], [.35, .42, .5, .36, .5, GL], [-1.05, .5, 1.1, .16, .16, HB], [-1.6, .5, .16, .5, .1, [.86, .3, .26]], [0, .92, 2.6, .05, .16, GR], [0, .93, .16, .05, 2.6, GR], [0, .12, 1.2, .06, .9, GR]]) boxes.push([hp.x + ux * dx, hp.y + lf, hp.z + uz * dx, w, h, d, c, ang]);
     }
     for (const { r, pts } of all) {   // (the guardrails: the mountain roads both sides, a white rail on low posts)
       if (r.c !== 'gora' && r.c !== 'sneg') continue;
