@@ -46,6 +46,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Serpentina 3 · 1296 m", "d": 4584.0, "say": ["Hairpin three, back the other way!", "The third hairpin, keep it tidy!"]},
       {"n": "Pod vrhom Šipka · 1304 m", "d": 4753.0, "say": ["The last hairpin below the summit, the line just ahead!", "Hairpin four, the stone tower right above!"]},
     ],
+    // the flyover before the start (Render.pkFly: the camera along the road, a caption at each place): the first hairpin, the spring by the
+    // road in the beech forest, the pass, the battery of cannons by the second hairpin, the tower on the summit at the finish
+    fly: [[0, 'START'], [664, 'Serpentina 1'], [2164, 'Izvir'], [3481, 'Šipčenski prelaz'], [4180, 'Serpentina 2'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, almost five kilometres over the pass and up to the summit, and you start {grid}.", "Here we are on the north side of the Shipka Pass. The beech forest, the pass, three hairpins up the ridge, and you line up {grid}.", "Welcome to the Balkan range! {cars} cars heading for the summit. You start {grid}."],

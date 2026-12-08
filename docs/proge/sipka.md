@@ -15,12 +15,16 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 
 - **Stara planina poleti**: temno zelen bukov gozd na severnih pobočjih, travniki na grebenu, sivi peščenjak in skrilavec v usekih (raba tal iz ESA WorldCover, Sentinel-2 in karte višin krošenj). Barve tal iz satelitskega posnetka Sentinel-2 (3. 7. 2025). Snega poleti ni.
 - **Drevesa** (`js/world-sipka.js`): v gozdu visoke bukve (*Fagus sylvatica*, gladka siva debla pod ovalnimi krošnjami), približno vsako sedmo drevo je iglavec iz nasadov (v zaplatah); na travnikih grebena nekaj samotnih bukev z nizko široko krošnjo. Lege dreves so iz rabe tal.
-- **Stolp na vrhu**: nad ciljem kamnit stolp spomenika na stopničastem podstavku po obrisu iz OpenStreetMap (~16 m), visok ~31 m; samo oblika, brez napisa, kipa in imena.
+- **Stolp na vrhu**: nad ciljem kamnit stolp spomenika na stopničastem podstavku po obrisu iz OpenStreetMap (~16 m), visok ~31 m: ozke line oken v zgornjih vrstah kamna, vrata na severni strani (tja vodijo stopnice iz OSM), venec, ograja razgledne ploščadi in strelovod; samo oblika, brez napisa, kipa in imena.
+- **Okoli stolpa in pri drugi serpentini** (točke iz OpenStreetMap): stopnice do vrat, dva topova na vrhu, drog z bolgarsko trobojnico (bela, zelena, rdeča), pod vrhom baterija štirih topov in dva spominska kamna (*historic=cannon*, *historic=memorial*); vse 19–53 m od ceste.
+- **Izvir** (km 2,2, *natural=spring* iz OSM, ~6 m od ceste v bukovem gozdu): kamnit zid s koritom in cevjo proti cesti.
 - **Hiše**: obrisi iz OpenStreetMap ob prelazu, generične; brez imen in napisov.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m), spodaj v meglici ravnina proti Gabrovu.
 - **Cesta**: bela prekinjena sredinska črta (3 m / 6 m, v ostrih ovinkih neprekinjena), opozorilni trikotniki in rdeče-bele table s puščicami v ostrih ovinkih, jeklene varnostne ograje, kjer teren pada.
 - **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarneyju).
 - **Živali**: srne in lisice v gozdu, zajci, konji na pašnikih grebena.
+- **Prelet**: pred kronometrom kamera preleti progo (START, Serpentina 1, Izvir, Šipčenski prelaz, Serpentina 2, CILJ).
+- **Zvok**: zvoki okolja ob cesti, izbrani po zemljepisni širini in višini starta (`js/sfx-okolje.js`).
 - **Dirka**: start z lučmi, kontrolne točke, cilj s tablo SHIPKA, transparent SHIPKA PASS / 4 HAIRPINS · SHIPKA PEAK (samo zemljepisna imena), redki gledalci.
 
 ## Negotovo
@@ -28,7 +32,8 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Črte na cesti**: stara cesta od prelaza proti vrhu ima v resnici morda le robne črte ali nobene; v igri ima sredinsko črto kot glavna cesta (fotografij z istega mesta iz okolja seje ni bilo mogoče preveriti).
 - **Drevesa**: delež iglavcev med bukvami je ocenjen; drevesa so generična, razporejena po rabi tal, ne po resničnih legah.
 - **Stolp**: višina (~31 m) je iz besedilnih virov, oblika poenostavljena (kvadraten stolp, rahlo ožji proti vrhu).
-- **Izvir (km 2,2) in obcestno znamenje (km 4,2)**: na potrjenem seznamu zanimivosti, a podatki proge (OSM) zanju nimajo točke, zato v svetu še nista; Overpass iz okolja seje 26. 11. ni bil dosegljiv.
+- **Obcestno znamenje (km 4,2)**: na potrjenem seznamu zanimivosti, a OpenStreetMap ob cesti nima nobenega (*wayside_shrine*, *wayside_cross*), zato ga v svetu ni (ni izmišljeno). Izvir je zdaj iz OSM (točka ob cesti km 2,2; drug izvir je 72 m od ceste, predaleč).
+- **Topovi baterije**: smer cevi (proti zahodu) je ocenjena; OSM smeri nima.
 - **Dolžina in lasnice**: kartica je navajala ~5,0 km in 6 lasnic; proga v igri meri 4,84 km s 4 izrazitimi lasnicami (manjši zavoji niso šteti).
 
 Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py sipka --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.

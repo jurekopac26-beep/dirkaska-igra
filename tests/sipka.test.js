@@ -43,6 +43,10 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
     T.names.map(q => q.n).join(' | '));
   const pass = T.names.find(q => q.n.startsWith('Šipčenski prelaz'));
   check('places: from the pass the old road climbs ~100 m more to the line', !!pass && alt(T.raceLen) - alt(pass.d) > 80, pass ? `${alt(pass.d).toFixed(0)} -> ${alt(T.raceLen).toFixed(0)} m` : '-');
+  const fly = def.fly || [], fd = fly.map(f => f[0]).filter(d => d >= 0);
+  check('flyover: from the start over the hairpins, the spring and the pass to the finish, in order, every caption on the race\'s road',
+    fly.length >= 4 && fly[0][1] === 'START' && fly[fly.length - 1][0] === -1 && fd.every((d, k) => (!k || d > fd[k - 1]) && d <= T.raceLen) && fly.some(f => f[1] === 'Izvir'),
+    fly.map(f => f[0] + ' ' + f[1]).join(' | '));
   let gmax = 0; for (let i = T.startIdx; i < T.finishIdx; i++) gmax = Math.max(gmax, Math.abs(T.grade[i]));
   check('grades: uphill all the way, nowhere steeper than ~12.5 %', gmax < 0.125 && T.hFinish > T.hStart + 200, `steepest ${(gmax * 100).toFixed(1)} %, ${Math.round(T.hFinish - T.hStart)} m start to finish`);
 }

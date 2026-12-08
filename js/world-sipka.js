@@ -4,7 +4,10 @@
    own (L.treeGeo, L.tree) in place of the shared builder's spruce and one landmark (L.pre, L.extra): the beech forest of the Balkan range's
    northern slopes (Fagus sylvatica, the tall smooth grey trunks under the oval crowns), a few conifers of the plantings between them, and on
    the summit above the finish the stone tower of the monument on its stepped plinth, after OpenStreetMap's footprint (~16 m square; its
-   height from the sources, ~31 m) — a shape only: no inscription, no figure, no name. Places from OpenStreetMap (ODbL 1.0); the trees' places
+   height from the sources, ~31 m) — a shape only: no inscription, no figure, no name; its door on the north face, where OpenStreetMap's
+   steps come up to it, the steps, the two cannons of the summit and the flagpole (each an OpenStreetMap node); below, by the second
+   hairpin, the battery of four cannons and two memorial stones (OpenStreetMap's historic=cannon, historic=memorial), and in the beech forest
+   the spring by the road (natural=spring). No wayside shrine: OpenStreetMap has none on the road. Places from OpenStreetMap (ODbL 1.0); the trees' places
    the land cover's (the shared builder's), not the real ones; the species from the sources (README »Zasluge«), their shares estimated
    ========================================================================= */
 (function () {
@@ -34,6 +37,12 @@
 
   /* ---- the monument's footprint on the summit (OpenStreetMap, game metres: x east, z south from the start line; ~47 m west of the line) ---- */
   const TOWER = [888.6, 2463.0], TW = 15.6, TH = 31;
+  // (the rest from OpenStreetMap's nodes and ways, game metres: the steps up to the door (two ways of highway=steps), the summit's two
+  // cannons and its flagpole, the battery by the second hairpin (four cannons in a row north-south, 35-46 m from the road), two memorial
+  // stones there (19 m and 44 m from the road), the spring in the forest (2.2 m from the line: its basin set out to 6.5 m, the same way))
+  const STEPS = [[893.4, 2444.5], [890.8, 2455.2]], FLAG = [896.1, 2445.4];
+  const CANNONS = [[913.6, 2453.9, 'out'], [878.7, 2447.2, 'out'], [1273.0, 2287.0, 'W'], [1274.9, 2265.5, 'W'], [1276.9, 2275.3, 'W'], [1275.7, 2281.9, 'W']];
+  const MEMORIALS = [[1228.8, 2327.4], [1280.6, 2280.4]], SPRING = [997.8, 1026.5], SPRING_ROAD = [1004.3, 1025.9];
 
   /* ---- the trees in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit height 1, the instances
      scale and tint them ---- */
@@ -55,7 +64,12 @@
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
   LOOK.pre = ({ P, exclPush }) => {
     PP = P; st = { beech: 0, edge: 0, conifer: 0, towers: 0 };
+    st.cannons = 0; st.flag = 0; st.steps = 0; st.memorials = 0; st.spring = 0;
     exclPush(TOWER[0], TOWER[1], TW * 0.75 + 3);   // (the summit clear of trees round the tower)
+    for (const [cx, cz] of CANNONS) exclPush(cx, cz, 4);
+    for (const [mx, mz] of MEMORIALS) exclPush(mx, mz, 3);
+    exclPush(FLAG[0], FLAG[1], 3); exclPush(SPRING[0], SPRING[1], 3.5);
+    exclPush((STEPS[0][0] + STEPS[1][0]) / 2, (STEPS[0][1] + STEPS[1][1]) / 2, 7);
   };
   LOOK.treeGeo = () => [beechGeo(), edgeGeo()];   // (the kinds own, own + 1 of LOOK.tree)
 
@@ -72,20 +86,91 @@
     return [sp, hgt, wid, col];
   };
 
+  /* ---- a field gun of the old kind on its two spoked wheels (no maker's mark, no inscription): the wheels octagons, the barrel an
+     eight-sided cone on the carriage, its trail to the ground; local +z the muzzle (~200 vertices) ---- */
+  function cannon(g, x, z, h, RL) {
+    const y = caGround(x, z), c = Math.cos(h), s = Math.sin(h);
+    const W = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
+    const iron = vary([0.27, 0.28, 0.25], RL, 0.03), wood = vary([0.36, 0.29, 0.21], RL, 0.04), dark = [0.1, 0.1, 0.09];
+    for (const sx of [-1, 1]) {   // (the wheels: 0.62 m in radius, their faces both ways)
+      const lx = sx * 0.78, rim = [];
+      for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4; rim.push(W(lx, 0.62 + Math.sin(a) * 0.62, Math.cos(a) * 0.62)); }
+      const hub = W(lx, 0.62, 0);
+      for (let k = 0; k < 8; k++) { const r0 = rim[k], r1 = rim[(k + 1) % 8]; g.triO(hub, r0, r1, wood, W(lx - sx, 0.62, 0)); g.triO(hub, r1, r0, wood, W(lx + sx, 0.62, 0)); }
+    }
+    box(g, ...W(0, 0.5, 0), 1.62, 0.12, 0.12, h, wood);   // (the axle)
+    box(g, ...W(0, 0.18, -1.15), 0.34, 0.34, 1.9, h, wood);   // (the trail, down to the ground behind)
+    box(g, ...W(0, 0.6, -0.1), 0.56, 0.3, 1.2, h, wood);   // (the cheeks under the barrel)
+    const ring = (lz, r, ly) => { const o = []; for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4; o.push(W(Math.cos(a) * r, ly + Math.sin(a) * r, lz)); } return o; };
+    const B = ring(-0.75, 0.22, 0.92), F = ring(1.55, 0.13, 1.06), ax = W(0, 0.99, 0.4);
+    for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; g.quadO(B[k], B[j], F[j], F[k], iron, ax); }
+    const bc = W(0, 0.92, -0.75), fc = W(0, 1.06, 1.55);
+    for (let k = 0; k < 8; k++) { const j = (k + 1) % 8; g.triO(bc, B[j], B[k], iron, ax); g.triO(fc, F[k], F[j], dark, ax); }   // (the breech, the bore)
+    st.cannons++;
+  }
+
   /* ---- the tower of the monument: a square tower of grey stone, a little narrower towards the top, on a three-stepped plinth, a plain
-     cornice and a low parapet; no inscription, no figure, no name ---- */
+     cornice and a low parapet round the viewing platform on top; its door on the north face under a plain stone frame, narrow slits of
+     windows up the four faces; no inscription, no figure, no name ---- */
   LOOK.extra = ({ scen, out }) => {
     const RL = rng(LOOK.seed + 71), [x, z] = TOWER, g = scen.get(x, z);
     let y = Infinity; for (const [u, v] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, caGround(x + u * TW / 2, z + v * TW / 2));
-    const stone = [0.62, 0.6, 0.55], stoneD = [0.5, 0.49, 0.45], hd = -0.26;   // (the footprint's turn from OpenStreetMap)
+    const stone = [0.62, 0.6, 0.55], stoneD = [0.5, 0.49, 0.45], slit = [0.16, 0.16, 0.15], hd = 0.26;   // (the footprint's turn from OpenStreetMap: its sides 0.26 rad off north)
+    const c = Math.cos(hd), s = Math.sin(hd), L = (lx, lz) => [x + lx * c - lz * s, z + lx * s + lz * c];   // (the tower's frame: local -z the north face)
     for (let k = 0; k < 3; k++) box(g, x, y - 1.2 + k * 0.9, z, TW - k * 1.6, 1.6, TW - k * 1.6, hd, vary(stoneD, RL, 0.03), vary(stone, RL, 0.03));
     const y0 = y + 1.6, w0 = TW - 6.2, w1 = w0 * 0.84, n = 5, hh = (TH - 4.5) / n;
-    for (let k = 0; k < n; k++) { const w = w0 + (w1 - w0) * k / (n - 1); box(g, x, y0 + k * hh, z, w, hh + 0.02, w, hd, vary(stone, RL, 0.025)); }
+    for (let k = 0; k < n; k++) {
+      const w = w0 + (w1 - w0) * k / (n - 1);
+      box(g, x, y0 + k * hh, z, w, hh + 0.02, w, hd, vary(stone, RL, 0.025));
+      if (k === 0) continue;   // (the slits: one up each face of the four upper courses)
+      const yw = y0 + k * hh + hh * 0.25, f = w / 2 + 0.03;
+      for (const [fx, fz, sx, sz] of [[0, -f, 0.5, 0.1], [0, f, 0.5, 0.1], [-f, 0, 0.1, 0.5], [f, 0, 0.1, 0.5]]) { const [px, pz] = L(fx, fz); box(g, px, yw, pz, sx, hh * 0.5, sz, hd, slit); }
+    }
+    { const [px, pz] = L(0, -w0 / 2 - 0.2); box(g, px, y0, pz, 3.4, 4.8, 0.5, hd, vary(stoneD, RL, 0.02), stone);   // (the door's frame)
+      const [qx, qz] = L(0, -w0 / 2 - 0.5); box(g, qx, y0, qz, 2.2, 3.7, 0.12, hd, [0.3, 0.26, 0.2]); }   // (the door)
     const yt = y0 + n * hh;
     box(g, x, yt, z, w1 + 1.0, 0.7, w1 + 1.0, hd, stoneD, stone);   // (the cornice)
-    box(g, x, yt + 0.7, z, w1 + 0.6, 1.1, w1 + 0.6, hd, vary(stone, RL, 0.03), [0.46, 0.45, 0.42]);   // (the parapet)
+    for (const [fx, fz, sx, sz] of [[0, -1, 1, 0], [0, 1, 1, 0], [-1, 0, 0, 1], [1, 0, 0, 1]]) {   // (the parapet round the viewing platform)
+      const e = (w1 + 0.6) / 2 - 0.25, [px, pz] = L(fx * e, fz * e);
+      box(g, px, yt + 0.7, pz, sx ? w1 + 0.6 : 0.5, 1.1, sz ? w1 + 0.6 : 0.5, hd, vary(stone, RL, 0.03), [0.46, 0.45, 0.42]);
+    }
+    box(g, x, yt + 0.7, z, w1 + 0.1, 0.15, w1 + 0.1, hd, stoneD, [0.5, 0.49, 0.46]);   // (the platform's floor)
     cyl(g, x, yt + 1.8, z, 0.08, 1.2, 4, [0.55, 0.57, 0.6]);   // (the lightning rod)
     st.towers++;
+
+    { // the steps up to the door, along OpenStreetMap's way: slabs of stone, each a little above the ground under it
+      const [[ax, az], [bx, bz]] = STEPS, len = Math.hypot(bx - ax, bz - az), r = Math.atan2(-(bx - ax), bz - az), m = 9, gs = scen.get(ax, az);
+      for (let i = 0; i < m; i++) {
+        const t = (i + 0.5) / m, sx = ax + (bx - ax) * t, sz = az + (bz - az) * t, gy = caGround(sx, sz);
+        box(gs, sx, gy - 0.5, sz, 3.2, 0.72, len / m + 0.05, r, vary(stoneD, RL, 0.03), vary(stone, RL, 0.03));
+      }
+      st.steps = m;
+    }
+    { // the flagpole: a white steel mast ~10 m with the national flag (white, green, red: the flag of the country, OpenStreetMap's flag:type=national)
+      const [fx, fz] = FLAG, fy = caGround(fx, fz), gf = scen.get(fx, fz);
+      box(gf, fx, fy - 0.3, fz, 1.1, 0.6, 1.1, 0, stoneD, stone);
+      cyl(gf, fx, fy + 0.3, fz, 0.07, 9.8, 6, [0.86, 0.87, 0.86]);
+      const cols = [[0.95, 0.95, 0.94], [0.0, 0.59, 0.43], [0.84, 0.15, 0.0]];
+      for (let k = 0; k < 3; k++) box(gf, fx + 1.0, fy + 9.4 - k * 0.42, fz, 1.9, 0.42, 0.04, 0, cols[k]);
+      st.flag++;
+    }
+    // the cannons: the summit's two turned out from the tower; the battery's four abreast in their row (north-south), their muzzles west
+    // towards the road (the way they point not in OpenStreetMap: a guess)
+    for (const [cx, cz, dir] of CANNONS) cannon(scen.get(cx, cz), cx, cz, dir === 'out' ? Math.atan2(-(cx - x), cz - z) : Math.PI / 2, RL);
+    for (const [mx, mz] of MEMORIALS) {   // (the memorial stones: a plain block of grey stone on a low base; no inscription, no name)
+      const my = caGround(mx, mz), gm = scen.get(mx, mz), r = RL() * Math.PI;
+      box(gm, mx, my - 0.4, mz, 2.2, 0.7, 1.6, r, stoneD, vary(stone, RL, 0.03));
+      box(gm, mx, my + 0.3, mz, 1.1, 1.7, 0.5, r, vary(stone, RL, 0.03), [0.56, 0.55, 0.51]);
+      st.memorials++;
+    }
+    { // the spring by the road in the beech forest: a low wall of stone with a pipe, the water into a trough below it, its back to the forest
+      const [sx, sz] = SPRING, sy = caGround(sx, sz), gw = scen.get(sx, sz), r = Math.atan2(-(SPRING_ROAD[0] - sx), SPRING_ROAD[1] - sz);   // (its face to the road)
+      const c2 = Math.cos(r), s2 = Math.sin(r), W = (lx, lz) => [sx + lx * c2 - lz * s2, sz + lx * s2 + lz * c2];
+      box(gw, sx, sy - 0.4, sz, 1.8, 1.9, 0.5, r, vary(stoneD, RL, 0.03), stone);   // (the wall)
+      let [px, pz] = W(0, 0.55); box(gw, px, sy - 0.2, pz, 1.2, 0.6, 0.6, r, stoneD, [0.3, 0.38, 0.42]);   // (the trough, the water in it)
+      [px, pz] = W(0, 0.38); box(gw, px, sy + 0.85, pz, 0.06, 0.06, 0.3, r, [0.5, 0.48, 0.4]);   // (the pipe)
+      st.spring++;
+    }
     out.sipka = st;   // (what was planted and built: the tests)
   };
 
