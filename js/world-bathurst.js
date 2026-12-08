@@ -105,8 +105,65 @@
   // (sweet bursaria, wattles). Matej's choice C (5. 12.): the ground's colours (colMod: grey-green and straw tussock grass, rusty where the
   // kangaroo grass stands, instead of the dark floor of a closed forest), more tussocks by the road (js/world-chase-bt33.js has the verge's)
   // and the sparse shrubs. Its own random numbers (the builder's stay as they were); nothing of it is solid
-  function btExtra({ scen, root, matV }) {
-    const st = { tussocks: 0, shrubs: 0 };
+  // the horizon round Bathurst (def.far, tools/bathurst/build.py; Matej's choice of 2-3 pictures, docs/kanali/slike/partyslo/bathurst-obzorje-*):
+  // the ridges of the tablelands, the town of Bathurst on the plain to the north and north-east (its iron roofs), the sheep pasture. As
+  // rsFar (js/world-riverside.js) a curtain per ring round the camera inside its far clip, but the eye is the camera's own height (uEye: from
+  // the top of the Mount, 170 m over the valley, the valley floor and the town lie below the horizon) and each curtain's foot is its ring's
+  // lowest ground (F.mn), the nearest ring's down to the foot of the view (the valley under the Mount, where the far clip cuts the land).
+  // Colours from WorldCover (F.lc: the town grey-beige, the woods dark, the open pasture straw-green), the haze of the distance baked in
+  function bhFarCol(F) {
+    const lc = F.lc ? atob(F.lc) : '', NA = F.na;
+    return (h, d, a) => {
+      const k = F.r.indexOf(d), v = lc && k >= 0 ? lc.charCodeAt(k * NA + (a % NA)) : 0, tw = (v >> 4) / 15, wd = (v & 15) / 15;
+      let c = [0.5, 0.55, 0.33].map((p, i) => lerp(p, [0.27, 0.33, 0.23][i], Math.min(1, wd * 1.6)));   // (the pasture; the gum woods)
+      c = c.map((p, i) => lerp(p, [0.63, 0.6, 0.55][i], Math.min(1, tw * 1.5)));   // (the town's roofs and streets)
+      const f = (1 - Math.exp(-d / 16000)) * 0.85;
+      return c.map((p, i) => lerp(p, [0.74, 0.8, 0.88][i], f));
+    };
+  }
+  function bhFar(root, F, col) {
+    const top = atob(F.b64), low = F.mn ? atob(F.mn) : top, NA = F.na, RD = F.r, NRg = RD.length, SUN = 3.87;
+    const H = (k, a) => F.lo + top.charCodeAt(k * NA + (a % NA)) * F.step, Lo = (k, a) => F.lo + low.charCodeAt(k * NA + (a % NA)) * F.step;
+    const D = [], E = [], C = [], I = [];   // D: the direction (x, z: the nearer rings 3 % nearer); E: the height a.s.l., the distance, the kind (0 top, 1 foot, 2 the nearest's skirt)
+    for (let k = NRg - 1; k >= 0; k--) {
+      const d = RD[k], rf = 1 - 0.03 * (NRg - 1 - k) / (NRg - 1), b0 = D.length / 2, rows = k === 0 ? 3 : 2;
+      for (let a = 0; a <= NA; a++) {
+        const az = a / NA * TAU, h = H(k, a), hl = Lo(k, a), fa = az + Math.PI - SUN, sl = Math.tanh((H(k, a + 1) - H(k, a + NA - 1)) / (2 * d * TAU / NA) * 1.5);
+        const lit = clamp(0.84 + 0.2 * Math.cos(fa) + 0.14 * sl * Math.sin(fa) + (API.crH(k, a, 9) - 0.5) * 0.06, 0.62, 1.12), c = col(h, d, a).map((v) => v * lerp(1, lit, 0.6 + 0.4 * Math.exp(-d / 20000))), cl = col(hl, d, a).map((v) => v * 0.9);
+        for (let r = 0; r < rows; r++) { D.push(Math.sin(az) * rf, -Math.cos(az) * rf); E.push(r ? hl : h, d, r); const cc = r ? cl : c; C.push(cc[0], cc[1], cc[2]); }   // (az clockwise from north: x east, z south)
+      }
+      for (let a = 0; a < NA; a++) for (let r = 0; r < rows - 1; r++) { const p = b0 + a * rows + r, q = p + rows; I.push(p, p + 1, q, q, p + 1, q + 1); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(D.length / 2 * 3), 3));
+    g.setAttribute('aDir', new THREE.Float32BufferAttribute(D, 2)); g.setAttribute('aHD', new THREE.Float32BufferAttribute(E, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+    const m = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide }), uEye = { value: F.base };
+    m.onBeforeCompile = (sh) => {   // (the elevation from the eye: the curve of the earth and the refraction in, as rsFar; a top never under the foot)
+      sh.uniforms.uEye = uEye;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aDir; attribute vec3 aHD; attribute vec3 aCol; uniform float uEye; varying vec3 vBhC;')
+        .replace('#include <begin_vertex>', `vBhC = aCol;
+float bhD = aHD.y, bhE = atan(aHD.x - uEye - bhD * bhD * 6.83e-8, bhD), bhT = max(-0.02, bhE);
+if (aHD.z > 0.5) bhE = min(bhE, bhT - 0.004);
+if (aHD.z > 1.5) bhE = -0.5;
+if (aHD.z < 0.5) bhE = bhT;
+vec3 transformed = vec3(aDir.x * cos(bhE), sin(bhE) * length(aDir), aDir.y * cos(bhE));`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBhC;').replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse * vBhC, opacity );');
+    };
+    m.customProgramCacheKey = () => 'bhFar';
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.renderOrder = -1; mesh.name = 'bhFar';
+    const ref = new THREE.Color(0xd9dfe3), tc = new THREE.Color();
+    mesh.onBeforeRender = (rd, sc, cam) => {
+      if (!cam.isPerspectiveCamera || cam.far < 50) return;   // (only the game's view)
+      uEye.value = F.base + cam.position.y;
+      mesh.position.copy(cam.position); mesh.scale.setScalar(cam.far * 0.74); mesh.updateMatrix(); mesh.updateMatrixWorld(true);
+      const Rn = typeof Render !== 'undefined' ? Render : null, wet = Rn && Rn.raining ? 1 : 0;
+      if (sc.fog) { tc.setRGB(sc.fog.color.r / ref.r, sc.fog.color.g / ref.g, sc.fog.color.b / ref.b); m.color.setRGB(Math.min(1.1, tc.r), Math.min(1.1, tc.g), Math.min(1.1, tc.b)); }
+      if (wet) m.color.lerp(sc.fog ? sc.fog.color : tc.setRGB(0.6, 0.62, 0.65), 0.85);   // (the rain: the hills in the cloud)
+    };
+    root.add(mesh); return mesh;
+  }
+  function btExtra({ scen, root, matV, out }) {
+    const st = { tussocks: 0, shrubs: 0, far: 0 };
+    if (API.T.def.far && out) { out.dyn.far = bhFar(root, API.T.def.far, bhFarCol(API.T.def.far)); st.far = 1; }
     const BT = API.chaseBt, soft = BT && BT.softScen && root && matV ? BT.softScen(root, matV) : null;   // (the tussocks in meshes of their own, as the roadside's: the animals' and the people's tests of a free place leave them out)
     const T = API.T, P = API.NR, R = rng(4821), rs = API.ROCK_SMOOTH; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < T.px.length; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
