@@ -4940,6 +4940,7 @@ const Render = (function () {
   // pieces its body's material). A kit car's debris copies no piece took (v.loose) go with it (the wheels' geometry is the model's: kept)
   function disposeCarMesh(v, keep) {
     freeOwn(v.grp, keep); if (v.xtO) { v.xtO.tex.dispose(); v.xtO = null; }   // (the Kolibri's cracked glass: its picture)
+    if (v.oPaint) { if (!(keep && keep.has(v.oPaint))) v.oPaint.dispose(); v.oPaint = null; }   // (an open door's own paint: a door shut again in the pits is off the car, so freeOwn does not reach it)
     if (v.charSh) for (const m of v.charSh.values()) if (!(keep && keep.has(m))) m.dispose();   // (its charred copies a pit repair took off the car: a smashed lens's, a tail lamp cover's)
     if (v.loose) { for (const n in v.loose) { const L = v.loose[n]; if (!L.shared && !(keep && keep.has(L.geo))) L.geo.dispose(); delete v.loose[n]; } }
   }
