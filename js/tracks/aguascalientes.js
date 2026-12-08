@@ -45,6 +45,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Glavna tribuna", 51.3, 30.9, ["Past the main grandstand and its suites!", "The big curved grandstand on the right!", "Right under the suites of the main grandstand!"]],
+      ["Izhod iz boksov", 160.7, 64.5, ["Out of the pit lane, mind the cars on the racing line!", "The pit exit, the cars rejoining on the inside!", "Past the end of the pit lane, Turn 1 is next!"]],
       ["Prvi levi", 306.5, 28.4, ["Into Turn 1, the first of the lefts!", "Down into Turn 1!", "Turn 1, keep it low on the line!"]],
       ["Drugi levi", 339.5, -81.9, ["Through Turn 2 onto the back straight!", "Out of Turn 2, foot down!", "Turn 2, the exit matters here!"]],
       ["Notranja proga", 290.7, -156.2, ["The twisty road of the infield peels off on the left!", "Past the infield road, where the road course turns in!", "The infield road on the left, not for us today!"]],

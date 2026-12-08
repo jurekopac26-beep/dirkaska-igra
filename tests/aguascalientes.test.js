@@ -31,10 +31,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
 // four lefts each turning left by at least 55 ° within 80 m of its place; the tightest radius on the centre line (Turn 4) a left, no bend
 // under 50 m; the legs of the oval far apart; the 4 apexes (the number boards) in their order
 {
-  const order = ['Glavna tribuna', 'Prvi levi', 'Drugi levi', 'Notranja proga', 'Zadnja ravnina', 'Predor', 'Tretji levi', 'Četrti levi', 'Vhod v bokse', 'Lomljena ravnina', 'Most nad progo'], lefts = ['Prvi levi', 'Drugi levi', 'Tretji levi', 'Četrti levi'];
+  const order = ['Glavna tribuna', 'Izhod iz boksov', 'Prvi levi', 'Drugi levi', 'Notranja proga', 'Zadnja ravnina', 'Predor', 'Tretji levi', 'Četrti levi', 'Vhod v bokse', 'Lomljena ravnina', 'Most nad progo'], lefts = ['Prvi levi', 'Drugi levi', 'Tretji levi', 'Četrti levi'];
   const turn = (s) => { let a = 0; for (let d = -80; d <= 80; d += T.ds) a += T.k[T.idx(s + d)] * T.ds; return -a * 180 / Math.PI; };
   const at = def.names.map(([nm, x, z]) => { const q = near(x, z); return { nm, d: q.d, off: q.off, deg: turn(q.i * T.ds) }; });
-  check('places: the 11 named places in their order round the lap (the main grandstand ... the gantry bridge), each on the road, the commentator\'s lines for each',
+  check('places: the 12 named places in their order round the lap (the main grandstand, the pit exit ... the gantry bridge), each on the road, the commentator\'s lines for each',
     at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
   const cs = at.filter(c => lefts.includes(c.nm)), bs = at.find(c => c.nm === 'Zadnja ravnina');

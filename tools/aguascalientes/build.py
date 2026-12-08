@@ -45,9 +45,11 @@ def sd(x, z):   # metres after the start line and to the right of the travel dir
     return float(CUM[i]), float(((x - P[i, 0]) * -tz + (z - P[i, 1]) * tx) / tl)
 
 # ---- names on the HUD ([label, s, the commentator's lines]): plain descriptions only, no names of people, firms, races or the circuit
-# (CLAUDE.md, Pravna varnost); four lefts in two half circles, the back straight, the dogleg of the front straight ----
+# (CLAUDE.md, Pravna varnost); four lefts in two half circles, the back straight, the dogleg of the front straight; the pit lane's exit
+# (PIT: -230 .. 170 m, OSM's pit lane w677361305) ----
 NAMES = [
     ('Glavna tribuna', 60, ['Past the main grandstand and its suites!', 'The big curved grandstand on the right!', 'Right under the suites of the main grandstand!']),
+    ('Izhod iz boksov', 175, ['Out of the pit lane, mind the cars on the racing line!', 'The pit exit, the cars rejoining on the inside!', 'Past the end of the pit lane, Turn 1 is next!']),
     ('Prvi levi', 330, ['Into Turn 1, the first of the lefts!', 'Down into Turn 1!', 'Turn 1, keep it low on the line!']),
     ('Drugi levi', 450, ['Through Turn 2 onto the back straight!', 'Out of Turn 2, foot down!', 'Turn 2, the exit matters here!']),
     ('Notranja proga', 540, ['The twisty road of the infield peels off on the left!', 'Past the infield road, where the road course turns in!', 'The infield road on the left, not for us today!']),
