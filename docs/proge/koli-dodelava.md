@@ -78,3 +78,15 @@ Risanje: `tools/obremenitev.mjs koli` največ 283 klicev in 779 tisoč oglišč.
 Slike (kamera za avtom, pred / po): `docs/slike/koli/dodelava4-{pred,po}-{100,1550}m.webp`. Spremenjenih je 8,9 % (polje) in 13,6 % (tykky) pikslov.
 
 Risanje: `tools/obremenitev.mjs koli` največ 286 klicev in 832 tisoč oglišč (prej 283 in 779 tisoč). Vse je zlito v kose scenerije.
+
+## Peti krog (O-28-6, 8. 12. 2026): razgled z vrha
+
+Vrzel iz `docs/dodelava-prog.md` je bila »razgled z vrha« čez Pielinen. Preveril sem, ali se jezero v resnici vidi s ceste.
+
+- **Vir:** višinski model proge (`dem` v `js/tracks/koli.js`, Copernicus DEM GLO-30, mreža 32 m, x −640…1888, z −672…1248). Pielinen leži na ~94 m vzhodno od grebena Ukko-Koli (341 m v modelu), zunaj te mreže.
+- **Izračun:** na 151 točkah ceste (vsaka 3. točka sredinske črte) je oko 4 m nad tlemi, žarki na 5° do roba mreže. Jezero bi se videlo, če bi bil kot do 94 m na robu mreže nad vsem terenom vmes. To je zgornja meja, ker drevesa (tajga 9–19 m) niso upoštevana.
+- **Rezultat:** jezero je zakrito s 147 od 151 točk. Odprto je le s štirih točk 55–100 m za ciljem (313–314 m), samo v smeri 305–315° (proti severovzhodu). Cesta tam pelje na 223°, zato je to 80–90° desno od smeri vožnje, zunaj kamere za avtom.
+- **Prelet** (`Render.pkFly`) gleda ~55° navzdol z meglo 80 m, zato ga tudi tam ni.
+- **Razgledišče** na Ukko-Koliju (OSM `vistas`, 1184/649) je 119 m od ceste, torej zunaj meje 60 m.
+
+Sklep: daljnega razgleda na Pielinen ne rišem, ker se v resnici s ceste ne vidi. Enako velja za daljne vrhove na Pikes Peaku (`js/world-pikes.js`). Komentator ga omenja samo na cilju, kot v resnici: do razgleda na vrhu je treba nekaj sto metrov peš. Fizike, kode in slik ta krog ne spreminja.
