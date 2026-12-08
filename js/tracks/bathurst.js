@@ -44,13 +44,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ([HUD label, x, z, the commentator's lines]): the turns by their numbers only
     names: [
       ["Zavoj 1", -255.5, -21.4, ["Turn one, hard on the brakes at the bottom of the hill!", "Into Turn One, and the climb begins!", "Turn one, a tight left, then up the mountain!"]],
+      ["Kamp ob vzponu", -276.3, 241.4, ["Tents and campers all along the climb, the fans are up early!", "Past the campground on the hill, the fans are cheering!", "Up past the tents, the whole hill is one big campsite!"]],
       ["Zavoj 2", -448.8, 1056.6, ["Turn two, the first of the mountain corners!", "Right through Turn Two, still climbing!", "Up through Turn Two!"]],
       ["Zavoj 4", -900.4, 973.4, ["Turn four, steep and tight, cut into the hill!", "Climbing hard through Turn Four!", "Turn four, the slowest corner on the way up!"]],
       ["Zavoj 5", -830.9, 1120.4, ["Along the ridge now, walls on both sides!", "Turn five, no room for mistakes up here!", "Turn five, the walls are close on both sides!"]],
+      ["Kamp na grebenu", -1006.2, 1345.1, ["Along the ridge, past the campers under the gum trees!", "Tents on the ridge, and the fans have the best seats in the house!", "Past the camp on the ridge, still climbing!"]],
       ["Zavoj 7", -954.4, 1786.9, ["Over the top of the mountain!", "Turn seven, the highest part of the lap!", "Turn seven, the fans are camped on the hill!"]],
+      ["Razgledišče", -695.5, 1881.2, ["From the lookout up here you can see the whole town on the plain below!", "Past the lookout, the top of the hill, the town far below!", "The view from up here stretches across the plain, but no time to enjoy it!"]],
       ["Zavoj 8", -627.3, 1828.3, ["Turn eight, over the crest and blind!", "Over the top and down the other side!", "Turn eight, and now the road drops away!"]],
       ["Zavoj 11", -453.6, 1908.8, ["Down through the steep esses!", "Turn eleven, plunging downhill!", "Through the dip, the car goes light!"]],
       ["Zavoj 15", -170.1, 2126.5, ["Turn fifteen, the last of the mountain!", "A tight left, and onto the long straight!", "Turn fifteen, a good exit is everything here!"]],
+      ["Sadovnjak", 5.4, 1588.6, ["Past the orchard, flat out down the long straight!", "Rows of fruit trees flashing by, foot to the floor!", "Down past the orchard, the fastest part of the lap!"]],
+      ["Kamp ob potoku", 123.3, 947.5, ["Past the campers by the creek, still flat out!", "The motorhomes by the creek, and the chicane is coming up fast!", "Past the camp by the creek, get ready to brake!"]],
       ["Zavoj 16", 242.0, 594.1, ["Flat out down the long straight, then the chicane!", "Turn sixteen, the hardest braking of the lap!", "Into the chicane at the end of the straight!"]],
       ["Zavoj 18", 244.7, 56.9, ["The last corner, Turn Eighteen!", "Turn eighteen, and onto the main straight!", "Through the last corner, the lap is nearly done!"]],
     ],
