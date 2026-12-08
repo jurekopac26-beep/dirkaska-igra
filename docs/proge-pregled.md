@@ -96,7 +96,7 @@ Merilo: pregrada do ~3 m od roba asfalta na več kot polovici dolžine = izletne
 
 ## Do 60 m ob cesti
 
-Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, ko je opis proge narejen. Stanje 5. 12. 2026: tabela meri 76 prog (69 pravih in 8 z `pending: true`); vrstice so tudi za Espinazo, Hải Vân, Irohazaka, Sogeri, Suzuka (zamrznjene, `test: true`) in `pikesg` (varianta Pikes Peaka), ki jih tabela ne meri; druge zamrznjene proge so opisane samo v `docs/proge/<id>.md`.
+Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, ko je opis proge narejen. Stanje 8. 12. 2026: tabela meri 72 prog (64 pravih in 8 z `pending: true`); vrstice so tudi za Espinazo, Hải Vân, Irohazaka, Sogeri, Suzuka (zamrznjene, `test: true`) in `pikesg` (varianta Pikes Peaka), ki jih tabela ne meri; druge zamrznjene proge so opisane samo v `docs/proge/<id>.md`.
 
 - **Aguascalientes, Mehika** (`aguascalientes`, asfalt): Oval na visoki planoti (1860 m), štirje levi ovinki; svetel star asfalt, 1,1 m betonski zid tik ob robu (bel z zelenimi in rdečimi odseki) z rjavo lovilno mrežo, znotraj nizek zelen-bel zid; zavita glavna tribuna z ložami, mala tribuna in dva stolpa (eden z mostom čez progo); odprti boksi za ograjo z mehaniki, notranja ovinkasta cesta s temnejšim asfaltom in mali predor pod zadnjo ravnino; naslikana imena krajev, rdeče-beli robniki, zastave Mehike; suha olivno-rjava trava, grmi in redka drevesa, kmetije iz ilovnatih zidakov; na obzorju nizki griči in gorovja okrog doline.
 
