@@ -48,12 +48,27 @@ Orodja v `tools/trki/` (z zbirne veje znak za znakom; brskalniška, tečejo prek
 
 ## Izris
 
+`js/render.js` (+521/−158): barve sledi po viru (`Core.fxKOf`), prah ob betonskem zidu (zamrznjene proge izpuščene), steklo, podrobni videz poškodb (`dmgDet`), vrata po narisanih črtah. `xBreakPane` žreba z lastnim generatorjem izrisa (`rRnd`), ne z `Math.random`. Modeli: `js/cars/kozorog.js`, `medved.js`, `ris.js`, `js/deli/barve.js`, `bok.js` (deli in barve za sledi).
+
 ## Meni in igra
+
+`index.html`, `js/game.js`, `css/style.css`: vrstica »Podrobnosti poškodb« (`S.dmgDet`, Preproste / Podrobne), enkratni preklop `tdgp-defaults-v7` (Podrobne, vrstice Razbijanja nazaj na 0), `xPhys` s steklom.
 
 ## Ograje Mapileng, Tatev
 
+`js/world-kratke.js` (+2): `barKind` za kratke proge, da prah ob betonu ve za vrsto ograje; geometrija se ne spremeni.
+
 ## Testi
+
+Node: `trki`, `poskodbe`, `debris`, `shards`, `deli`, `golden` zeleni lokalno (8. 12., `1114f0df`); `golden.json` ostane kot na M1 (jedro M2 ne spremeni zapisanega stanja dirk). Brskalniški (`poskodbe`, `sled-zapah`, `crash`, `perf` …) tečejo v CI, ko PR ni več osnutek; lokalni `test:related` se v 25 min ni iztekel.
 
 ## Za M3
 
 ## Odprti dvomi
+
+Iz pregleda 8. 12. (nič blokirajočega):
+
+- `DEF.dmgDet` je 0, »Podrobne« postavi samo preklop v7; brez delujočega `localStorage` igra teče s »Preproste«, čeprav meni piše »privzeto«.
+- `tests/browser/lib.mjs` pripne v7, zato brskalniški testi brez izrecnega `dmgDet: 1` (tudi `perf`) merijo »Preproste«; klice s »Podrobne« meri samo `poskodbe.test.mjs`.
+- `xPhys` ima `glass: 1` tudi pri »Samo videz«: polja `glassN`, `glassReq`, `glassK` se zapišejo, vožnja ostane enaka (`GLASS.mu` samo pri Vklop).
+- `setCrash`: preklop »Podrobnosti poškodb« med popravilom v boksih lahko za hip spet izriše stare udrtine (`rep` se ne prenese).
