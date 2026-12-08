@@ -26,6 +26,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Prelet**: pred kronometrom kamera preleti progo (START, Serpentina 1, Izvir, Šipčenski prelaz, Serpentina 2, CILJ).
 - **Zvok**: zvoki okolja ob cesti, izbrani po zemljepisni širini in višini starta (`js/sfx-okolje.js`).
 - **Dirka**: start z lučmi, kontrolne točke, cilj s tablo SHIPKA, transparent SHIPKA PASS / 4 HAIRPINS · SHIPKA PEAK (samo zemljepisna imena), redki gledalci.
+- **Dolžina in lasnice** (preverjeno 8. 12. na sredinski črti iz OSM): od starta do vrha 5,0 km s 6 lasnicami (zavoj nad 150° na ~80 m), kot na potrjeni kartici; dirka se konča ~170 m pod vrhom, zato v igri 4,84 km in 4 lasnice (km 0,66, 4,16, 4,54, 4,75), zadnji dve (km 4,87 in 4,96) sta za ciljem.
 
 ## Negotovo
 
@@ -34,6 +35,5 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Stolp**: višina (~31 m) je iz besedilnih virov, oblika poenostavljena (kvadraten stolp, rahlo ožji proti vrhu).
 - **Obcestno znamenje (km 4,2)**: na potrjenem seznamu zanimivosti, a OpenStreetMap ob cesti nima nobenega (*wayside_shrine*, *wayside_cross*), zato ga v svetu ni (ni izmišljeno). Izvir je zdaj iz OSM (točka ob cesti km 2,2; drug izvir je 72 m od ceste, predaleč).
 - **Topovi baterije**: smer cevi (proti zahodu) je ocenjena; OSM smeri nima.
-- **Dolžina in lasnice**: kartica je navajala ~5,0 km in 6 lasnic; proga v igri meri 4,84 km s 4 izrazitimi lasnicami (manjši zavoji niso šteti).
 
 Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py sipka --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
