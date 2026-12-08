@@ -65,7 +65,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const moto = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0);
-  check('traffic: no lorries, motorbikes a good share, both ways', !tf.veh.some(v => v.p === 5) && moto.length >= 4 && moto.some(v => v.dir > 0) && moto.some(v => v.dir < 0) && cars.length > moto.length,
+  check('traffic: no lorries, no motorbikes, both ways', !tf.veh.some(v => v.p === 5) && !moto.length && cars.length > moto.length,
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans, ${tf.veh.filter(v => v.kind === 2).length} coaches, ${moto.length} motorbikes, ${tf.veh.filter(v => v.kind === 4).length} cyclists`);
 }
 
