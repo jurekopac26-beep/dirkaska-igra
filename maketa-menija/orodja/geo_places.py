@@ -50,6 +50,7 @@ CFG = {
     'caracoles': dict(kind='real', start='Juncalillo', finish='Portillo', country='Chile', region='Valparaíso', l1='andes'),
     'rastro': dict(kind='real', start='Rio do Rastro', finish='Bom Jardim da Serra', country='Brazil', region='Santa Catarina', l1='santacatarina'),
     'katu': dict(kind='real', start='Katu-Yaryk Pass', finish='Chulyshman', country='Russia', region='Altai', l1='altai'),
+    'zandvoort': dict(kind='real', start='Zandvoort', country='Netherlands', region='North Holland', l1='benelux'),   # (lat0 / lon0 of tools/zandvoort/zandvoort.json: the finish line)
     'tianmen': dict(kind='real', start='Tianmen Mountain', finish='Tianmen Cave', country='China', region='Hunan', l1='hunan'),
     'bangsaen': dict(kind='real', start='Bang Saen', country='Thailand', region='Chonburi', l1='gulfthailand'),
     # (their origins known, the start line of the track's own data: geo_match.py only checks them, match.json keeps the known ones)
