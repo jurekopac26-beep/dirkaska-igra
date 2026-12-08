@@ -67,7 +67,7 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 | 1 | Suzuka, Japonska | 3,3 | S → G | v igri je 58 od 99 stavb ob progi, boksi in tribune so škatle |
 | 1 | Tianmen, Kitajska | 3,3 | G (rastje, teren) | pobočja so travnata, v resnici je do ceste gost gozd |
 | 2 | Livorno, Italija | 3,5 | S → E → G | stavbe so pravokotniki, višino ima 20 od 1442; manjkajo svetilke (178), postajališča (48) in robniki; namesto borovcev in makije je gola zemlja |
-| 2 | Rio do Rastro, Brazilija | 3,7 | G | pri 3,9 km je enakomerna trava, v resnici je ob cesti več kot pol gozda |
+| 2 | Rio do Rastro, Brazilija | 3,7 | G | pri 3,9 km je enakomerna trava, v resnici je ob cesti več kot pol gozda (8. 12. ovrženo: WorldCover 10 m na planoti 4–14 % drevja, OSM 2 %; `docs/proge/rastro-raziskava.md`) |
 | 2 | Spa, Belgija | 3,8 | G → S → E (asfalt) | stavbe so sive škatle brez oken, 85 % brez višine iz podatkov; trava je v pasovih košnje, v resnici je ob progi veliko gozda |
 | 3 | Medvode, Slovenija | 4,0 | S (po #494) | višino ima 7 od 481 stavb, vse imajo isto fasado in streho |
 | 3 | Montréal, Kanada | 4,0 | S → E | paviljoni so poenostavljeni; umetnin ob progi ne delamo |

@@ -47,6 +47,25 @@ Po vzoru Pikes Peak, samo podatki proge (`js/tracks/rastro.js`, `js/lang.js`); g
 - **Višine** ostanejo po Copernicus DEM GLO-30 (`curves`, `RASTRO_H`).
 - **Gozd na planoti** (odprto vprašanje zgoraj): OSM rabe tal v pasu 30 m ob cesti od 3,0 do 4,2 km: 81 % travišče (`grassland`), 6 % grmovje, 2 % gozd; na pobočju (0–2,95 km) 73–79 % gozd. To potrjuje WorldCover in sedanjo igro: na planoti gozda ni treba dodajati (za Fable, grafika ostane nespremenjena).
 
+## Dodelava 8. 12. 2026 (croatiadata, Matej 7502425697)
+
+- **Gozd na planoti, izvirni WorldCover 10 m** (merjeno 8. 12. 2026 s `tools/proga/lib.py`, `worldcover`): ob središčnici na vsakih 10 m točke 6–30 m levo in desno od ceste.
+
+| m po startu | drevje | trava | grmovje |
+|---|---|---|---|
+| 0–1.000 (pobočje) | 95 % | 1 % | 0 % |
+| 1.000–2.000 | 81 % | 11 % | 0 % |
+| 2.000–2.950 | 51 % | 43 % | 0 % |
+| 3.050–3.400 (planota) | 10 % | 72 % | 0 % |
+| 3.400–3.800 | 4 % | 89 % | 0 % |
+| 3.800–4.204 | 14 % | 75 % | 0 % |
+
+- Trditev »pri 3,9 km je v resnici ob cesti več kot pol gozda« je s tem **ovržena** tudi na izvirnih 10 m (ne le na 16 m v igri) in se ujema z OSM (2 % gozda, zgoraj). Igra (travišče z araukarijami in gaji) je pravilna, sveta ne spreminjam.
+- Karta višine krošenj (1 m, `canopy`) je tu povsod vrnila 0, tudi v sklenjenem deževnem gozdu, zato je ne uporabljam.
+- Overpass (OSM) iz okolja seje še vedno ni dosegljiv (prekinjena povezava, zrcala zaprta).
+- **Lasten zvok** (`js/sfx.js`, odmev): motor odmeva od bazaltne stene Serra Geral na serpentinah do 17. ovinka (~1.344 m), na odprti planoti ne (kot pri Los Caracoles, jakost 0,16). Slapovi, ptice v gozdu in veter po višini in odprtosti so že iz skupnih zvokov okolja (`js/sfx-okolje.js`: `falls`, gozd iz `lc`).
+- **Zima**: sneg pozimi ostane (gorska Santa Catarina ima redke snežne dni in pogoste slane od maja do avgusta; Chapman's Peak ima `noSnow`, Rio do Rastro ne).
+
 ## Prekrivanja z odprtimi PR (teh delov ne spreminjam)
 
 - **#763** (croatiadata, Realizem G): barva tal `rrCol` (RRT) in `World.rastje.tla/listje` okoli zanke gozda, vrstica o deževnem gozdu v `rastro.md`. Če se gostota gozda spremeni, mora biti to majhen poseg samo v verjetnost `p`.
@@ -57,7 +76,7 @@ Po vzoru Pikes Peak, samo podatki proge (`js/tracks/rastro.js`, `js/lang.js`); g
 
 ## Viri
 
-- ESA WorldCover 2021 v200 — © ESA WorldCover project / Copernicus Sentinel data, CC BY 4.0 (že v `README.md`, »Zasluge«).
+- ESA WorldCover 2021 v200 — © ESA WorldCover project / Copernicus Sentinel data, CC BY 4.0 (že v `README.md`, »Zasluge«); 8. 12. tudi izvirne ploščice 10 m (S30W051).
 - Copernicus DEM GLO-30 — © DLR/Airbus, Copernicus programme, licenca Copernicus DEM (že v »Zasluge«).
 - OpenStreetMap — © sodelavci OpenStreetMap, ODbL, prek Overture Maps (središčnica, stavbe, slapovi, zanimivosti ob cesti, raba tal; že v »Zasluge«).
 - Javni opisi kraja (rastje na planoti, slana, višina razgledišča):
