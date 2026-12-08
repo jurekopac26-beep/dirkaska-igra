@@ -107,7 +107,10 @@ const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHU
 const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BROWSER_JOBS || 1)));
 // tests that run alone, nothing beside them (2. 12. 2026, CI · hitrejši testi): perf counts draw calls and times the frame, memory and
 // memory2 the heap and the shader programs; another test beside them would only make them slower and their numbers less sure
-const ALONE = new Set(['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs']);
+// okolje, prvi and redflag too (8. 12. 2026, rdeči brskalniški testi: krog 47091640754 two at once, the same tests green alone on main
+// 5. 12.): okolje counts the race's frames in 30 s (92, at least 100), prvi waits for the game at most 180 s, redflag's autopilot under load
+const ALONE = new Set(['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs',
+  'browser/okolje.test.mjs', 'browser/prvi.test.mjs', 'browser/redflag.test.mjs']);
 // two browser tests at once on a GitHub machine (4 processors; one test keeps ~half of them busy): the pair took ~1/1.7 of the time
 // of the two one after another (zastave 64 s and weather 45 s together in 64 s); so with TEST_BROWSER_JOBS 2 a test that does not run
 // alone counts PAR_SPEED times less in its share (a little below the measured 1.7, for a loaded machine)

@@ -171,7 +171,7 @@ jobs:
         env:
           TEST_TIMEOUT_MIN: 30   # (omejitev enega testa; privzeto 15 min, smoke in memory gresta čez vse proge)
           TEST_SLOW: 3   # (ali trikratni čas testa iz SECS, če je daljši: dva hkrati sta vsak ~1,2-krat počasnejša; privzeto 4 za počasnejši stroj oblačne seje)
-          TEST_JOBS: 2   # (dva brskalniška testa hkrati, test zasede ~pol od 4 procesorjev; perf, memory in memory2 tečejo sami, ALONE v tests/run.js)
+          TEST_JOBS: 2   # (dva brskalniška testa hkrati, test zasede ~pol od 4 procesorjev; perf, memory, memory2, okolje, prvi in redflag tečejo sami, ALONE v tests/run.js)
           TEST_BROWSER_JOBS: 2
           TEST_PADLI: padli-brskalnik-${{ matrix.shard }}.txt
       - if: ${{ failure() && github.event_name != 'pull_request' }}
