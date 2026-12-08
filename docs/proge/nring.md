@@ -8,7 +8,7 @@ Prava severna zanka pri Nürburgu v Nemčiji v pravem merilu: en krog (20,7 km) 
 
 **Dovozne ceste** (paket Realizem E1, `docs/realizem/paket-e.md`): na 10 mestih, kjer ima OpenStreetMap dovoz do proge, je jeklena ograja odprta, čez odprtino stoji vrsta oranžnih stebričkov, za njo pa gre do ~60 m v gozd ali čez travnik makadamska pot (samo videz, nihče ne vozi po njej; nevidna ograja proge je cela). Bela robna črta in robniki tečejo čez ustje naprej.
 
-## Raziskava kraja (dodelava; začel biketraveler, nadaljuje jure.kopac26)
+## Raziskava kraja (dodelava; začel biketraveler, nadaljeval jure.kopac26, vodi partyslo)
 
 Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba tal, stavbe, mostovi, ledinska imena ovinkov, že v `js/tracks/nring.js`), SRTM (javna domena) in Copernicus DEM GLO-30 (višine, že v `NRING_H` in `dem`), javni opisi pokrajine (Hocheifel; podatki spodaj z oznako »opis« v tej seji niso bili preverjeni na spletu, ker je dostop do spletnih virov iz seje zaprt: preveri ob »ok«).
 
@@ -28,3 +28,4 @@ Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba 
 - **Gozd ob ograji** (`js/world-nring.js`): debla zdaj od 2 m za ograjo (prej 3,2 m), tretjina razredčena do 4,5 m (pas, ki ga vzdrževalci čistijo za ograjami; prej 7 m). Kjer je po OSM gozd, se pokošen rob konča ~2 m za ograjo, naprej so svetlejša gozdna tla iz listja in mahu (`NR.colMod`, ne spremeni barv krošenj #763). Delež gozda po OSM tik ob progi je manjši kot dlje (1 m za ograjo 31 %, 6 m 44 %, 15 m 58 %, 40 m 62 %), zato ostanejo travnate jase tam, kjer so v resnici.
 - **Proračun**: drevesa 93 624 → 94 656, robna 4 295 → 4 614, brez novih klicev risanja (golden nring 176 klicev / 387 tisoč oglišč, meji 203 / 428).
 - **Stavbe in imena**: vseh 32 imen v `names[]` ima že vrstice, stavb je v igri 127 (vrstica v `docs/dodelava-prog.md` je bila zastarela). Komentator (`comm`) je v #1267 (biketraveler), tu ga ne podvajam.
+- **Sliki pred/po** (gozd ob ograji, 13,5 km, za avtom): `docs/slike/dodelava/nring-gozd-pred.webp`, `nring-gozd-po.webp` (drugo ime kot v #1267, brez spora ob združevanju).
