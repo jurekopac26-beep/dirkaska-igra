@@ -33,7 +33,7 @@ Kratice: »svet N« je število vrstic v lastnem `world-<theme>.js` in `-obcestj
 
 Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sveta mnogih prog.
 
-Stolpec »Račun« (8. 12., `docs/poraba-postopek.md`): račun jemlje samo proge s svojim imenom; prazno polje je prosto, a ga račun pred delom vpiše v ZAČETEK. Ime je po oznaki `v-delu:` odprtega PR, ne po starejši dodelitvi.
+Stolpec »Račun« (8. 12., `docs/poraba-postopek.md`): račun jemlje samo proge s svojim imenom; prazno polje je prosto, a ga račun pred delom vpiše v ZAČETEK. Ime je po oznaki `v-delu:` odprtega PR, ne po starejši dodelitvi. Od 8. 12. zvečer ima lastnika vsaka proga (O-8-4); lastništvo se prenese samo z dodelitvijo seje Matej v pošti. Pred delom `node tools/preveri-temo.mjs <id> --racun <ime>`.
 
 | Proga | Vrzeli | Ocena | Odprti PR | Račun |
 |---|---|---|---|---|
@@ -80,18 +80,18 @@ Stolpec »Račun« (8. 12., `docs/poraba-postopek.md`): račun jemlje samo proge
 | Canaries, Sveta Lucija (`canaries`) | Svet je skupni prelaz, 4 zanimivosti. Manjkata tropski gozd in vas ob zalivu. | 3 | #1018, #1141 | jure.kopac26 |
 | Vaoala, Samoa (`vaoala`) | Svet je skupni prelaz brez obcestja, 4 zanimivosti. Manjkata deževni gozd in obala pod cesto. | 3 | #1138 | croatiadata |
 | Mã Pí Lèng, Vietnam (`mapileng`) | Svet je skupni (`world-kratke.js`), 4 zanimivosti. Manjkajo kanjon reke in terase. | 3 | #1153 | croatiadata |
-| Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov. Manjka rastje (paket G), opis je kratek. | 2 | #1166 | |
+| Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov. Manjka rastje (paket G), opis je kratek. | 2 | #1166 | croatiadata |
 | Kotor, Črna gora (`kotor`) | Svet je skupni prelaz brez obcestja, ima 14 zanimivosti z vrsticami. Zaliv in staro mesto spodaj nista po meri. | 2 | #1150 | croatiadata |
-| Furka, Švica (`furka`) | Skupni prelaz z obcestjem, 9 zanimivosti z vrsticami. Manjkajo ledenik in lastni zvok višine. | 2 | #1132, #1154 | |
-| Gudauri, Gruzija (`gudauri`) | Skupni prelaz z obcestjem (702), 7 zanimivosti z vrsticami. Manjkata lasten teren Kavkaza in zvok. | 2 | #1018, #840, #1154 | |
-| Izoard, Francija (`izoard`) | Skupni prelaz z obcestjem, 21 zanimivosti z vrsticami. Manjkata melišča pod vrhom in lasten zvok. | 2 | #1137 | |
-| Koror, Palau (`koror`) | Skupni prelaz z obcestjem (512), 4 zanimivosti. Manjkajo laguna in otočki. | 2 | #1142 | |
-| Savusavu, Fidži (`savusavu`) | Skupni prelaz z obcestjem (478), 4 zanimivosti. Manjka zaliv z mangrovami. | 2 | #1148 | |
-| Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | |
+| Furka, Švica (`furka`) | Skupni prelaz z obcestjem, 9 zanimivosti z vrsticami. Manjkajo ledenik in lastni zvok višine. | 2 | #1132, #1154 | biketraveler |
+| Gudauri, Gruzija (`gudauri`) | Skupni prelaz z obcestjem (702), 7 zanimivosti z vrsticami. Manjkata lasten teren Kavkaza in zvok. | 2 | #1018, #840, #1154 | biketraveler |
+| Izoard, Francija (`izoard`) | Skupni prelaz z obcestjem, 21 zanimivosti z vrsticami. Manjkata melišča pod vrhom in lasten zvok. | 2 | #1137 | biketraveler |
+| Koror, Palau (`koror`) | Skupni prelaz z obcestjem (512), 4 zanimivosti. Manjkajo laguna in otočki. | 2 | #1142 | biketraveler |
+| Savusavu, Fidži (`savusavu`) | Skupni prelaz z obcestjem (478), 4 zanimivosti. Manjka zaliv z mangrovami. | 2 | #1148 | biketraveler |
+| Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | croatiadata |
 | Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | jure.kopac26 |
-| Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | |
+| Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | biketraveler |
 | Medeu, Kazahstan (`medeu`) | Obcestje 872 vrstic, 9 zanimivosti z vrsticami. Manjkata drsališče in jez kot glavni točki. | 2 | — | croatiadata |
-| Porto Moniz, Portugalska (`portomoniz`) | Svet in obcestje, 12 zanimivosti. Manjkajo naravni bazeni in pečine po meri. | 2 | #1018, #1013, #982, #840 | |
+| Porto Moniz, Portugalska (`portomoniz`) | Svet in obcestje, 12 zanimivosti. Manjkajo naravni bazeni in pečine po meri. | 2 | #1018, #1013, #982, #840 | biketraveler |
 | Sa Calobra, Španija (`sacalobra`) | Svet 313 vrstic, 17 zanimivosti z vrsticami. Manjka »vozel« ceste kot glavna točka. | 2 | #1151 | croatiadata |
 | Los Caracoles, Čile (`caracoles`) | Svet 775 vrstic, 32 zanimivosti (14 z vrsticami). Hotel in koče so škatle (`realizem.md`). | 2 | #1052, #763 | biketraveler |
 | El Castaño, Venezuela (`elcastano`) | Na `main` še ni. Svet 49 vrstic, 4 zanimivosti z vrsticami. Oblačni gozd narodnega parka in reka sta le v podatkih rastja, brez obcestja, preleta, lastnega zvoka in številk ovinkov. | 4 | #1241 | biketraveler |

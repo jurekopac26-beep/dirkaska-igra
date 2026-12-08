@@ -348,4 +348,19 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-8-3 za število sej nad
 - **Novo delo v obstoječi PR teme namesto novega PR**: seja najprej poišče odprti PR svoje teme (zbirna veja teme ali PR za isto progo) in doda commite tja; nov PR samo, če tema še nima odprtega PR. Na eni veji hkrati piše ena seja (vrstica ZAČETEK v pošti računa je zaklep). Dodelava prog: ena proga = ena seja, commiti gredo v zbirni PR dodelave računa. Velja za nove seje od 9. 12. ob 5.00; tekoče seje dokončajo svoj PR. Klik na strani Odločitve.
 
 ## O-8-3 (8. 12. 2026 ob 18.55, Matej)
-- **Število sej s kodo hkrati na račun (velja takoj, nadomešča O-1-28, O-2-2 in O-6-1)**: pod ciljem porabe 30; nad ciljem 0–3 točke 10; 3–5 točk 5; 5–8 točk 3; 8 ali več vedno 2. Cilj = 100 % × ure od reseta / 144. Račun z manj sejami, kot mu pripada, jih zažene takoj (brez podvajanja: oznake `v-delu:*`, ZAČETEK v pošti). Fable na partyslo in biketraveler samo gneča #1319 (O-1-11). Neposredna odločitev v koordinaciji jure.kopac26; objavljeno na tabli #382.
+- **Število sej s kodo hkrati na račun (velja takoj, nadomešča O-1-28, O-2-2 in O-6-1)**: pod ciljem porabe 30; nad ciljem 0–3 točke 10; 3–5 točk 5; 5–8 točk 3; 8 ali več vedno 2. Cilj = 100 % × ure od reseta / 144. Račun z manj sejami, kot mu pripada, jih zažene takoj (brez podvajanja: oznake `v-delu:*`, ZAČETEK v pošti). (Omejitev Fable iz O-1-11 nadomeščena z O-8-5.) Neposredna odločitev v koordinaciji jure.kopac26; objavljeno na tabli #382.
+
+## O-8-4 (8. 12. 2026 ob 19.30, Matej: »Naredi vse 1–10«)
+Delitev dela med računi, da se seje ne podvajajo (postopek: `docs/poraba-postopek.md`, razdelki 6–9):
+1. **Dodelitev namesto zakupa**: seja Matej ob 5.00 in ob vsaki meritvi vsakemu računu dodeli toliko nalog, kot ima sej (seznam v pošti); račun dela samo dodeljene.
+2. **Vsaka proga ima lastnika** (stolpec »Račun« v `docs/dodelava-prog.md`, izpolnjen za vse); tuje proge se ne dotikaj; prenos samo z dodelitvijo.
+3. **Preverjanje pred začetkom**: `node tools/preveri-temo.mjs <proga> --racun <ime>` je obvezen pred vrstico ZAČETEK; »NE ZAČNI« pomeni naslednjo nalogo.
+4. **Zastareli zakupi**: oznaka `v-delu:*` brez commita 24 h se odstrani (`node tools/sprosti-v-delu.mjs --izvedi`, seja Matej enkrat na dan; prvič 8. 12.: 250 PR).
+5. **Osnutki brez oznake računa**: oznaka po opisu; če lastnik ni jasen, oznaka `zastarel` in zaprtje po 24 h brez commita (`--zapri`).
+6. **Proga v delih**: dodelava se lahko razdeli na zvok, kamero, tribune, osvetlitev, slike za meni; vsak del svoja veja (`dodelava/<id>-<del>`), commiti v isti PR proge; na delu ena seja. Dopolni O-8-2 (»dodelava proge = ena seja«).
+7. **Serijske naloge**: ena seja naredi isto stvar za do 10 prog (slike za meni, posnetki v dežju, preverjanje virov, zvok).
+8. **Najprej dokončaj**: račun pod ciljem nameni približno tretjino sej (npr. 10 od 30) samo dokončanju PR, ki so blizu »Ready for review«, in jih preda Združevanju.
+9. **Seznam sej ob :50**: račun v odgovoru UKAZ našteje seje (proga ali tema, PR); seja Matej primerja in podvajanje ustavi v isti uri.
+
+## O-8-5 (8. 12. 2026 ob 19.30, Matej)
+- **Fable je vedno dovoljen na vseh računih, tudi nad ciljem porabe** (»Fable je vedno dovoljen tudi če je nad ciljem«). Nadomešča O-1-11 (varčevanje Fable na partyslo, biketraveler, croatiadata). Število sej še vedno določa O-8-3; pravila o modelih po vrsti dela ostanejo.

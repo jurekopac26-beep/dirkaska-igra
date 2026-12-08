@@ -1,6 +1,6 @@
 # Poraba in število sej (postopek)
 
-Velja od 8. 12. 2026 (Matejeva odločitev »vseh 10 predlogov«). Izvaja ga seja Matej računa jure.kopac26; vsaka nova Matej seja ob 5.00 ga prevzame s predajo. Odstotkov porabe ni na GitHubu ne v repozitoriju; tam so samo kategorije.
+Velja od 8. 12. 2026 (Matejeva odločitev »vseh 10 predlogov«). Fable je vedno dovoljen, tudi nad ciljem (O-8-5). Izvaja ga seja Matej računa jure.kopac26; vsaka nova Matej seja ob 5.00 ga prevzame s predajo. Odstotkov porabe ni na GitHubu ne v repozitoriju; tam so samo kategorije.
 
 ## 1. Meritev (Matej, okoli 7.00, 13.00, 19.00)
 - Matej pošlje slike zaslona Usage (»All«, »Fable«, čas reseta) ali številke vpiše v obrazec na strani Poraba.
@@ -34,12 +34,18 @@ Vsak račun ima opravilo ob :50, **vezano na svojo koordinacijsko sejo** (opravi
 2. zažene manjkajoče seje (O-8-2: najprej odprti PR svoje teme) ali pusti odvečne končati trenutni commit in jih ustavi;
 3. odgovori v svojo pošto: `UKAZ <ura>: tečeš X, zagnal Y`.
 
-## 7. Delitev dela
-- Dodelava prog: stolpec »Račun« v `docs/dodelava-prog.md`; račun jemlje samo svoje proge in prazne (z ZAČETKOM).
+## 7. Delitev dela (O-8-4)
+- **Dodelitev**: seja Matej ob 5.00 in ob vsaki meritvi vsakemu računu v pošto napiše seznam nalog, toliko, kolikor ima sej po razdelku 2 (`DODELITEV <ura>: 1. … 2. …`). Račun dela samo dodeljene; ko jih zmanjka, vpraša v pošti.
+- **Lastnik proge**: stolpec »Račun« v `docs/dodelava-prog.md` (izpolnjen za vse). Tuje proge ni; prenos samo z dodelitvijo.
+- **Pred ZAČETKOM**: `node tools/preveri-temo.mjs <proga> --racun <ime> [--del <del>]`; pri »NE ZAČNI« naslednja naloga.
+- **Deli proge**: zvok, kamera, tribune, osvetlitev, slike za meni; veja `dodelava/<id>-<del>`, commiti v isti PR proge, na delu ena seja.
+- **Serijske naloge**: ena seja isto stvar za do 10 prog (slike za meni, posnetki v dežju, preverjanje virov, zvok).
+- **Najprej dokončaj**: račun pod ciljem nameni okoli tretjino sej (10 od 30) dokončanju PR blizu »Ready for review«; preda jih Združevanju.
 - Druge teme: oznaka `v-delu:<račun>` na PR; na veji ena seja.
 
-## 8. Preverjanje podvajanja (seja Matej, vsako uro ob :45)
-Ista proga ali tema pri dveh računih (oznaki, ZAČETEK v zadnjih 3 h, PR iste proge) → vrstica v obe pošti: prvi ostane, drugi preide na naslednjo svojo nalogo.
+## 8. Preverjanje podvajanja (seja Matej)
+- Ob :50 račun v odgovoru UKAZ našteje seje (proga ali tema, PR). Seja Matej primerja sezname in oznake; ista proga ali tema pri dveh → vrstica v obe pošti: prvi ostane, drugi na naslednjo dodeljeno nalogo.
+- Enkrat na dan (ob 5.00): `node tools/sprosti-v-delu.mjs` (pregled), nato `--izvedi` (odstrani `v-delu` brez commita 24 h, osnutkom brez oznake računa da `zastarel`); `--zapri` zapre osnutke z oznako `zastarel`, starejše od 24 h.
 
 ## 9. Poročanje Mateju
 Samo odstopanja: račun z manj ali več sejami, kot mu pripada, dvakrat brez odgovora, ali podvajanje. Sicer nič. Ob 21.00 povzetek koordinacije partyslo na strani Odločitve kot doslej.
