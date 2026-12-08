@@ -364,3 +364,27 @@ Delitev dela med računi, da se seje ne podvajajo (postopek: `docs/poraba-postop
 
 ## O-8-5 (8. 12. 2026 ob 19.30, Matej)
 - **Fable je vedno dovoljen na vseh računih, tudi nad ciljem porabe** (»Fable je vedno dovoljen tudi če je nad ciljem«). Nadomešča O-1-11 (varčevanje Fable na partyslo, biketraveler, croatiadata). Število sej še vedno določa O-8-3; pravila o modelih po vrsti dela ostanejo.
+
+## O-8-6 (8. 12. 2026 ob 19.50, Matej: »Naredi vseh 10 predlogov«, oba sklopa) — brez zastojev v CI in združevanju
+1. **Nov potisk prekine star krog** na isti veji (Testi in Posnetki: že v `tests.yml`, `posnetki.yml`; ostane).
+2. **Osnutki brez testov**, celoten krog ob »Ready for review« (že od 31. 10.; ostane, ker je ceneje od povezanih testov na osnutkih).
+3. **Samo dokumenti** (`docs/`, `.md`) → samo posel Dokumenti (že od 9. 11.); Posnetki samo ob kodi in slikah (že).
+4. **Golden** samo ročno (`golden.yml`, ena čakajoča na PR); seja ga sproži enkrat, ko je PR pripravljen, ne ob vsakem potisku.
+5. **Zastareli zagoni v vrsti**: seja Matej prekliče čakajoče zagone, katerih commit ni več vrh veje, in zagone zaprtih PR (8. 12.: 8 preklicanih).
+6. **Združevanje v svežnjih 3× na dan** (8.00, 14.00, 20.00): do 6 PR po vrsti iz `docs/vrsta.md`, en krog `main` za sveženj.
+7. **Rdeč `main` = stop**: združevanje stoji; seja Matej v 30 minutah dodeli eno sejo za popravek; nato nadaljevanje.
+8. **Alarm zastoja vsaki 2 h**: vrsta testov starejša od 3 h, 4 h brez združitve ali stran starejša od 24 h → seja Matej ukrepa in zapiše na stran Odločitve.
+9. **Stran** v svoji skupini (že od 4. 12.); objava po združitvi na `main`.
+10. **Koordinacija Matej**: ob 5.00 dnevni načrt po računih (ure, naloge) in urejen seznam PR za Združevanje.
+
+## O-8-7 (8. 12. 2026 ob 19.50, Matej) — računi vedno najdejo delo, brez podvajanja
+1. **En seznam vsega dela** `docs/delo.md` (id, ocena ur, račun, stanje prosto / v delu / čaka / končano, PR); vodi seja Matej.
+2. **Zaloga**: vsak račun ima v seznamu vsaj 2× toliko ur, kot mu ostane porabe do reseta.
+3. **Zaklep ob prevzemu**: `tools/preveri-temo.mjs` zapiše prevzem v seznam in drugega zavrne.
+4. **Prerazporeditev prog po porabi**: proge brez dela v teku z računov nad ciljem na račune pod ciljem (8. 12.: biketraveler → partyslo).
+5. **Skupna rezerva**: ko je lastna vrsta prazna ali blokirana, seja vzame naslednjo nalogo iz rezerve v `docs/delo.md`.
+6. **»Čaka« ni »ni dela«**: seja, ki čaka na odločitev ali CI, preide na naslednjo nalogo.
+7. **Samodejna sprostitev** prevzemov, starejših od 24 h, ob 5.00 in 17.00 (`tools/sprosti-v-delu.mjs --izvedi`).
+8. **Blokirajoča vprašanja** enkrat na dan v enem svežnju na stran Odločitve.
+9. **UKAZ ob :50** našteje konkretne naloge po sejah, ne samo števila.
+10. **Tedenski pregled** preostalega dela proti roku 1. 1. 2027 (ponedeljek, seja Matej).
