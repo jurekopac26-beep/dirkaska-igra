@@ -15,6 +15,7 @@
 |---|---|---|
 | Netedu · 2.351 m | 1250 | OSM vrh, 740 m od ceste |
 | Căldarea Văiugii | 1560 | OSM smerokaz |
+| Pârâul Bâlea | 1720 | OSM potok `Bâlea` (`waterway=stream`), 6 m od ceste ob mostu; »pârâul« = potok (vrsta iz OSM), 8. 12. 2026 |
 | Piscul Bâlii | 1900 | OSM vrh |
 | Văiuga · 2.443 m | 2650 | OSM vrh |
 | Șaua Caprei | 3010 | OSM sedlo (2.315 m) |
@@ -22,7 +23,11 @@
 | Fereastra Bâlei · 2.286 m | 3300 | OSM sedlo |
 | Paltinu · 2.399 m | 3420 | OSM vrh |
 
-Izpuščeni: ime z osebnim imenom in imena brez podlage na cesti (pravna varnost).
+Izpuščeni: ime z osebnim imenom in imena brez podlage na cesti (pravna varnost). Pregled 8. 12. 2026 (OSM API `map`, do 60 m od ceste med startom in ciljem): drugih zemljepisnih imen ni; imena koč, reševalne baze, spominskih znamenj (z osebnimi imeni), trgovin in naprav niso zemljepisna; prelaz `Transfăgărășan` (2.042 m) je ~190 m za ciljem.
+
+## Živali (viri, še ne v igri)
+
+- Gams v alpskem pasu, rjavi medved (tudi ob cesti), srnjad in jelenjad: turistična stran okrožja Sibiu (Făgăraș); medvedi ob Transfăgărășanu: poročila 2024 (preselitev v zatočišče). Ovce na cesti: potopisi. `zivali` za Bâleo še ni (sprememba videza: slike in golden).
 
 ## Predpostavke (viri jih ne pokrijejo)
 
