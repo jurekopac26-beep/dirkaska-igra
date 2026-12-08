@@ -57,6 +57,13 @@ GUESS = {
     'cusco': (-13.513035, -71.9793272, 300),
     'eljem': (35.2900942, 10.7008579, 300),
     'ella': (6.8527568, 81.059195, 400),
+    # (series 2 of kamera 1, croatiadata 8. 12.: the origin of each game frame, x east, z south: lat0 / lon0 of tools/<id>/<id>.json, shifted
+    # where the game's origin is the finish line (Río Hondo, Sakhir) or the start line (Santo Antão) and not the tool's first point; Ujarrás
+    # the izhodišče of js/tracks/ujarras.js (tools/proga-uvoz.mjs); Sa Calobra the start of tools/proga/proge.json)
+    'riohondo': (-27.5112241, -64.9184831, 150), 'sakhir': (26.0319536, 50.5104695, 150), 'sepang': (2.7607601, 101.7383513, 150),
+    'sosnova': (50.6586349, 14.5396599, 150), 'seoul': (37.5451544, 126.9977111, 150), 'sacalobra': (39.83166, 2.81636, 150),
+    'santoantao': (17.1488609, -25.0850683, 150), 'savusavu': (-16.798366, 179.3391367, 150), 'ujarras': (9.835612, -83.838903, 150),
+    'vaoala': (-13.8788811, -171.7664507, 150),
     'kanaba': (-1.2561077, 29.8021448, 300),
     'koli': (63.101285, 29.784938, 300),       # the origin in js/tracks/<id>.js (tools/proga-uvoz.mjs)
     'isuna': (27.331833, 89.518573, 300),
@@ -73,7 +80,11 @@ HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
         'canaries': {'lat0': 13.9059485, 'lon0': -61.0656915, 'rot': 0.0}, 'eljem': {'lat0': 35.2900942, 'lon0': 10.7008579, 'rot': 0.0},
         'ella': {'lat0': 6.8544098, 'lon0': 81.0595108, 'rot': 0.0},
         # (Cusco's game line laid on the route of tools/cusco/config.json, 1.27 km of its 2.25 km: 2 m off, turned 0.5°, here not turned)
-        'cusco': {'lat0': -13.5107232, 'lon0': -71.9822883, 'rot': 0.0}}
+        'cusco': {'lat0': -13.5107232, 'lon0': -71.9822883, 'rot': 0.0},
+        # (series 2 of kamera 1, 8. 12.: the game frames known (their GUESS): the game's line on the line of tools/<id>/<id>.json 0.05-0.4 m
+        # off, no turn; Sa Calobra's start 0.3 m from Overture's roads (geo_roads.py), Ujarrás's line the same as def.points)
+        **{t: {'lat0': GUESS[t][0], 'lon0': GUESS[t][1], 'rot': 0.0} for t in ('riohondo', 'sakhir', 'sepang', 'sosnova', 'seoul', 'sacalobra',
+                                                                                'santoantao', 'savusavu', 'ujarras', 'vaoala')}}
 SKIP = {'monaco': [(0.52, 0.65)]}   # parts of the lap whose road is not on the land (the tunnel)
 
 def fit(T, g0, R, z=13, coarse=30, rots=np.arange(-3, 3.01, 0.5)):

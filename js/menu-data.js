@@ -71,6 +71,16 @@ window.MENU = {
   "kanaba": 300,
   "koli": 300,
   "isuna": 300,
+  "riohondo": 240,
+  "sakhir": 240,
+  "sepang": 240,
+  "sosnova": 240,
+  "seoul": 240,
+  "sacalobra": 300,
+  "santoantao": 300,
+  "savusavu": 300,
+  "ujarras": 300,
+  "vaoala": 300,
   "medvode": 300,
   "baldy": 300,
   "beartooth": 300,
@@ -353,6 +363,66 @@ window.MENU = {
    "alt": [
     2144,
     2181
+   ]
+  },
+  "riohondo": {
+   "base": 282
+  },
+  "sakhir": {
+   "base": 7
+  },
+  "sepang": {
+   "base": 45
+  },
+  "sosnova": {
+   "base": 256
+  },
+  "seoul": {
+   "start": "Namsan",
+   "finish": "Seoul",
+   "alt": [
+    184,
+    107
+   ]
+  },
+  "sacalobra": {
+   "start": "Coll dels Reis",
+   "finish": "Sa Calobra",
+   "alt": [
+    679,
+    337
+   ]
+  },
+  "santoantao": {
+   "start": "Delgadim",
+   "finish": "Ribeira Grande",
+   "alt": [
+    672,
+    336
+   ]
+  },
+  "savusavu": {
+   "start": "Savusavu airfield",
+   "finish": "Savusavu",
+   "alt": [
+    5,
+    12
+   ]
+  },
+  "ujarras": {
+   "start": "Ujarrás",
+   "finish": "Orosi Valley",
+   "alt": [
+    1215,
+    1255
+   ]
+  },
+  "vaoala": {
+   "start": "Letava",
+   "finish": "Tiapapata",
+   "alt": [
+    306,
+    480
    ]
   },
   "medvode": {

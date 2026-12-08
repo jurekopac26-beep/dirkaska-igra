@@ -76,6 +76,17 @@ CFG = {
     'cusco': dict(kind='real', start='Cusco', finish='Sacsayhuamán', country='Peru', region='Cusco', l1='peru'),
     'eljem': dict(kind='real', start='El Jem', country='Tunisia', region='Sahel', l1='tunisia'),
     'ella': dict(kind='real', start='Ella Valley', finish='Ella', country='Sri Lanka', region='Uva', l1='srilanka'),
+    # (series 2 of kamera 1, 8. 12.)
+    'riohondo': dict(kind='real', start='Termas de Río Hondo', country='Argentina', region='Santiago del Estero', l1='chaco'),
+    'sakhir': dict(kind='real', start='Sakhir', country='Bahrain', region='Southern Governorate', l1='gulf'),
+    'sepang': dict(kind='real', start='Sepang', country='Malaysia', region='Selangor', l1='malaya'),
+    'sosnova': dict(kind='real', start='Sosnová', country='Czechia', region='Liberec', l1='bohemia'),
+    'seoul': dict(kind='real', start='Namsan', finish='Seoul', country='South Korea', region='Seoul', l1='korea'),
+    'sacalobra': dict(kind='real', start='Coll dels Reis', finish='Sa Calobra', country='Spain', region='Serra de Tramuntana', l1='balearics'),
+    'santoantao': dict(kind='real', start='Delgadim', finish='Ribeira Grande', country='Cape Verde', region='Santo Antão', l1='capeverde'),
+    'savusavu': dict(kind='real', start='Savusavu airfield', finish='Savusavu', country='Fiji', region='Vanua Levu', l1='fiji'),
+    'ujarras': dict(kind='real', start='Ujarrás', finish='Orosi Valley', country='Costa Rica', region='Cartago', l1='costarica'),
+    'vaoala': dict(kind='real', start='Letava', finish='Tiapapata', country='Samoa', region='Upolu', l1='samoa'),
 }
 # the regional boxes (centre lat, lon; size km) shared by the tracks near each other
 L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 7.4, 700), 'japan': (34.9, 136.6, 800), 'colorado': (38.9, -105.1, 800), 'finland': (61.8, 24.9, 800),
@@ -86,7 +97,9 @@ L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 
       'andes': (-32.9, -70.4, 700), 'santacatarina': (-28.3, -49.8, 700), 'altai': (50.9, 87.9, 800), 'hunan': (29.0, 110.6, 800), 'gulfthailand': (13.3, 100.8, 700),
       'carpathians': (45.6, 24.6, 700), 'tuscany': (43.5, 10.9, 600),
       'caucasus': (42.5, 44.5, 700), 'aures': (35.1, 6.2, 600), 'virunga': (-1.3, 29.8, 700), 'himalaya': (27.4, 89.6, 700),
-      'balkans': (41.5, 19.4, 600), 'mexico': (21.9, -102.3, 600), 'luzon': (13.9, 121.2, 500), 'baltic': (57.0, 24.2, 600), 'isan': (15.0, 103.0, 600), 'antilles': (13.9, -61.0, 300), 'peru': (-13.5, -72.0, 600), 'tunisia': (35.4, 10.4, 600), 'srilanka': (7.0, 80.9, 400), 'palau': (7.4, 134.5, 300)}
+      'balkans': (41.5, 19.4, 600), 'mexico': (21.9, -102.3, 600), 'luzon': (13.9, 121.2, 500), 'baltic': (57.0, 24.2, 600), 'isan': (15.0, 103.0, 600), 'antilles': (13.9, -61.0, 300), 'peru': (-13.5, -72.0, 600), 'tunisia': (35.4, 10.4, 600), 'srilanka': (7.0, 80.9, 400), 'palau': (7.4, 134.5, 300),
+      'chaco': (-27.5, -64.9, 700), 'gulf': (26.0, 50.5, 400), 'malaya': (2.8, 101.7, 500), 'bohemia': (50.6, 14.5, 600), 'korea': (37.5, 127.0, 600),
+      'balearics': (39.7, 2.9, 400), 'capeverde': (16.6, -24.3, 400), 'fiji': (-17.2, 179.0, 400), 'costarica': (9.8, -83.9, 500), 'samoa': (-13.9, -171.8, 300)}
 
 def bearing(la1, lo1, la2, lo2):
     p1, p2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)
