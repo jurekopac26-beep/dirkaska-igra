@@ -95,6 +95,9 @@
         // the hairpins' numbers (def.hairpins): the descent's three counted from the top, the climb's sixteen from the river (as the HUD's names)
         let nd = 0, nu = 0; for (const [d, , turn, leg] of (T.def.hairpins || [])) c.numAt(c.sStart + d - 30, -turn, leg === 'dol' ? nd++ : nu++); },
       hpNum: 16,
+      // the plants' shadows from their coarser copies on every tier (as NIZKA's): the gorge's dense forest and its shadows were ~1.0M vertices
+      // a frame on SREDNJA and VISOKA (the user's limit ~900k, tests/golden/perf.json); the plants themselves as they were
+      shLo: true,
       // a few spectators at the rock bridge (the bottom of the gorge)
       fans: (c) => { const q = c.names.find(n => n.n.startsWith('Hudičev')); if (q) c.run(c.sStart + q.d - 25, c.sStart + q.d + 10, -1, { rows: 1, dens: 0.3, clump: 0.9, label: 'KR bridge' }); },
       // the gorge at the rock bridge (OSM: the Vorotan's line and the natural bridge's cave under the road, docs/proge/tatev.md): the river up to
@@ -1460,7 +1463,7 @@
       const kb = KN.indexOf('broad');
       if (kb >= 0) for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[kb].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 9, [1, 1, 0.95]); nTrees++; }   // (the map's lone trees)
     }
-    tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade)); });   // (NIZKA: only the trees cast shadows)
+    tk.forEach((t, k) => { const S = KS[KN[k]]; t.addTo(root, S.tree || (LOD.tier > 0 && !!S.shade), LK.shLo); });   // (NIZKA: only the trees cast shadows)
 
     /* ---- the stones and the rock: stones strewn on the grass by the road, blocks at the foot of the cuts, crags where the slope rises steep
        beside the road, along the map's cliffs and on its bare rock (def.cliffs, def.rocks); the karst's limestone (LK.rocks.karst) ---- */
