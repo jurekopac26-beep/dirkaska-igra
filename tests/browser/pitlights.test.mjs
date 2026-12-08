@@ -18,7 +18,7 @@ try {
   // 1. every track with pits, its world built at night: the lights where the garages are
   const res = [];
   for (const id of PITS) {
-    res.push(await page.evaluate((id) => {
+    res.push(await page.evaluate(async (id) => { await NaloziPodatke.nalozi(id);   // (the scenery data of a track that has its own, Montreal: loaded as the game loads it, js/nalozi-podatke.js)
       Render.setAtmos({ season: 'summer', tod: 'night' });
       const def = Core.TRACKS.find(d => d.id === id), Tr = new Core.Track(def), W = Render.buildWorld(Tr, 1), B = W.pitBoxes || [], sh = Render.show.pits, m = Render.scene.getObjectByName('pitLights');
       if (!sh || !m) return { id, none: true };
