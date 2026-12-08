@@ -314,6 +314,13 @@
       R(t0 + .4, 5.4, 3.4, .5, .6, WH, .7); R(t0 + .7, 5.4, .9, .1, 4.4, [.86, .3, .26], 1.2); R(t0 - 1.1, 5.4, .5, .7, .12, [.86, .3, .26], 1.3); R(t0 - 1.1, 5.4, .5, .1, 1.5, WH, 1.4);
       R(L * .36, 4.5, 1.6, .3, 5, RW, -.1); const hp = R(L * .36, 8.6, 3.4, .3, 3.4, [.55, .56, .6], -.1); R(L * .36, 8.6, 1.3, .36, .26, LN, -.1); R(L * .36 - .55, 8.6, .26, .36, 1.5, LN, -.1); R(L * .36 + .55, 8.6, .26, .36, 1.5, LN, -.1);
     }
+    for (const { r, pts } of all) {   // (the guardrails: the mountain roads both sides, a white rail on low posts)
+      if (r.c !== 'gora' && r.c !== 'sneg') continue;
+      for (let i = 2; i < pts.length - 3; i += 2) {
+        const a = pts[i], c = pts[i + 2], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, ang = Math.atan2(-dz, dx), nx = -dz / l, nz = dx / l;
+        for (const sd of [-1, 1]) { const x = (a.x + c.x) / 2 + nx * (r.w + .22) * sd, z = (a.z + c.z) / 2 + nz * (r.w + .22) * sd; boxes.push([x, Math.max(Hm(a.x, a.z), Hm(c.x, c.z)) + .3, z, l + .05, .22, .07, [.9, .9, .88], ang]); }
+      }
+    }
     for (const b of bridges) {   // (the bridges' parapets; the railway's: a truss)
       const dx = b.b.x - b.a.x, dz = b.b.z - b.a.z, len = Math.hypot(dx, dz) + 1.5, ang = Math.atan2(-dz, dx), nx = -dz / (len - 1.5), nz = dx / (len - 1.5), cx = (b.a.x + b.b.x) / 2, cz = (b.a.z + b.b.z) / 2;
       for (const s of [-1, 1]) boxes.push([cx + nx * b.w * s, b.y, cz + nz * b.w * s, len, b.rail ? 1.5 : .4, .14, b.rail ? [.3, .37, .47] : [.84, .84, .8], ang]);
