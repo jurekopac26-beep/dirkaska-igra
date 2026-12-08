@@ -67,6 +67,13 @@ GUESS = {
     'kanaba': (-1.2561077, 29.8021448, 300),
     'koli': (63.101285, 29.784938, 300),       # the origin in js/tracks/<id>.js (tools/proga-uvoz.mjs)
     'isuna': (27.331833, 89.518573, 300),
+    # (croatiadata, kamere serija 1, 8. 12.: lat0 / lon0 of tools/<id>/<id>.json; Porto Moniz the first point of tools/portomoniz/config.json)
+    'mombasa': (-4.0618471, 39.6680345, 300),
+    'ngorongoro': (-3.1558308, 35.4743942, 300),
+    'pembrey': (51.7058825, -4.3238681, 300),
+    'portobelo': (9.5471944, -79.6718176, 300),
+    'portomoniz': (32.85846, -17.17879, 300),
+    'quezaltepeque': (13.8095457, -89.3328803, 300),
     'hakone': (35.2336134, 139.1046511, 30),   # the start line, the origin of the game's frame (docs/proga-hakone.md, »Okvir igre«); held by HOLD
 }
 # a place held after the fit: on Ghoufi's short, almost flat road the heights alone put the start and the finish 35 m west of OSM's line
@@ -84,7 +91,15 @@ HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
         # (series 2 of kamera 1, 8. 12.: the game frames known (their GUESS): the game's line on the line of tools/<id>/<id>.json 0.05-0.4 m
         # off, no turn; Sa Calobra's start 0.3 m from Overture's roads (geo_roads.py), Ujarrás's line the same as def.points)
         **{t: {'lat0': GUESS[t][0], 'lon0': GUESS[t][1], 'rot': 0.0} for t in ('riohondo', 'sakhir', 'sepang', 'sosnova', 'seoul', 'sacalobra',
-                                                                                'santoantao', 'savusavu', 'ujarras', 'vaoala')}}
+                                                                                'santoantao', 'savusavu', 'ujarras', 'vaoala')},
+        # (croatiadata, kamere serija 1, 8. 12.: the same; Lombok, Mã Pí Lèng, Ngorongoro and Quezaltepeque moved by the shift that lays the game's
+        # line on the line of tools/<id>/<id>.json (150, 220, 190 and 260 m, 0.2 m off, no turn); Porto Moniz has no such file: laid on the route
+        # of tools/portomoniz/config.json, 10 m off)
+        'lombok': {'lat0': -8.8954160, 'lon0': 116.3045765, 'rot': 0.0}, 'luanda': {'lat0': -8.8199022, 'lon0': 13.2168586, 'rot': 0.0},
+        'lusail': {'lat0': 25.4890496, 'lon0': 51.4497373, 'rot': 0.0}, 'mapileng': {'lat0': 23.2503916, 'lon0': 105.3895004, 'rot': 0.0},
+        'mombasa': {'lat0': -4.0618471, 'lon0': 39.6680345, 'rot': 0.0}, 'ngorongoro': {'lat0': -3.1549614, 'lon0': 35.4758717, 'rot': 0.0},
+        'pembrey': {'lat0': 51.7058825, 'lon0': -4.3238681, 'rot': 0.0}, 'portobelo': {'lat0': 9.5471944, 'lon0': -79.6718176, 'rot': 0.0},
+        'portomoniz': {'lat0': 32.8586653, 'lon0': -17.1784455, 'rot': 0.0}, 'quezaltepeque': {'lat0': 13.8106763, 'lon0': -89.3307707, 'rot': 0.0}}
 SKIP = {'monaco': [(0.52, 0.65)]}   # parts of the lap whose road is not on the land (the tunnel)
 
 def fit(T, g0, R, z=13, coarse=30, rots=np.arange(-3, 3.01, 0.5)):
