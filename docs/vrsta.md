@@ -75,6 +75,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Realizem E · prave širine stranskih cest, bele črte in oznake na križiščih (odločitev uporabnika 23. 11. 2026; veja `realizem/e-stranske-sirina`, osnutek #1025) | jure.kopac26 | v delu od 23. 11.; odločitev 1, 3, 4, 5 in B2 izvedena 24. 11. (slike zdaj in potem na strani, odprto vprašanje `e-obcestje`), na `main` za #779 |
 | Realizem S · Stavbe, ~21 sej | po tedenskem načrtu | za E; Medvode po #494 |
 | Realizem S0–S3 · Stavbe na obrisih iz OSM (#668, #696, #699, #714: Spa, Nürburg, Livorno, Montréal, Bâlea, Los Caracoles) | jure.kopac26, croatiadata, partyslo | #696, #699, #714 odobreni na slikah (Matej, #382 7165701177, 25. 11.); na `main` po vrsti za #668 |
+| Realizem S4 · Štajerska (#713): tribune in stavba boksov na obrisih iz OSM, brez hiš, priklop v `js/world-rbring.js` | partyslo | nad #714 (S3); na `main` za #714 |
 | Realizem G · Rastje in teren, ~16 sej | po tedenskem načrtu | za S |
 | Realizem P · Poškodbe skupaj s Trki (#608), ~16 sej | biketraveler | takoj po #480, 30 avtih in #569 + #494; na `main` ~7. 12. |
 | Nove proge za 1.0 (`docs/nove-proge-1-0.md`), vse v enem PR | partyslo, croatiadata | potrjene 13. 11. (glej zgoraj); brez izletne cone se ne začnejo, razen 4 prog s prepadom (ograja na strani prepada) |
