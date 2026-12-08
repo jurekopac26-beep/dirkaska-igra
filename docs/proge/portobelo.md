@@ -39,3 +39,11 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Svetovna dediščina:** UNESCO 135, »Utrdbe na karibski strani Paname: Portobelo–San Lorenzo« (1980, na seznamu ogroženih od 2012). Spletna stran UNESCO iz seje ni bila dosegljiva; podatek iz javnih opisov.
 - **Ne spreminjaj tukaj:** oznake na cesti (dvojna rumena) ureja odprti PR #1008 (partyslo) v `js/world-portobelo.js` in `js/world-cesta.js`; ta dodelava jih ne spreminja.
 - **Viri raziskave:** © OpenStreetMap contributors (ODbL 1.0); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); Meta / WRI Canopy Height (CC BY 4.0); World Bank Climate Knowledge Portal (Panama); EGU General Assembly 2012, povzetek EGU2012-7968 (CC BY 3.0); PanamaLex (formacija Ocú); UNESCO WHC 135 (javni opis).
+
+## Dodelava 8. 12. (merilo Pikes Peak, O-28-6)
+
+- **Brez snega:** svet ima `noSnow` (9,5° S, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).
+- **Dež:** `rainP: 0.5` (~2.800 mm na leto, deževna doba maj–december; Svetovna banka CCKP) namesto privzetih 0,35.
+- **Zvok:** lega v `PLACE` (`js/sfx-okolje.js`, 9,55°, 4 m); v tropih (pod 15°) čričke, škržate in ptice skozi vse leto, zima jih ne utiša.
+- **Živali in obcestje:** belonosi nosati (gozd ob obali), kajmani z naočniki (potoki), čaplje; vodni zbiralniki in podrta drevesa ob hišah (`zivali`).
+- **Ostane:** mangrove ob vodi, ograje mostov čez potoka (`LD.bridges`), ime za pomol (~1550 m).

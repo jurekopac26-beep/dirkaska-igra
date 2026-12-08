@@ -26,7 +26,7 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], portobelo: [9.55, 4] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
@@ -455,7 +455,7 @@
     if (opts.all) return { birds: true, brook: true, river: true, bells: true, crickets: true, cicadas: true, cows: true, sheep: true, coos: true };
     let F = 0; const kinds = new Set();
     for (let k = 0; k < Z.n; k++) { F = Math.max(F, Z.fL[k], Z.fR[k]); if (Z.wL[k] > 0.02) kinds.add(Z.kL[k]); if (Z.wR[k] > 0.02) kinds.add(Z.kR[k]); }
-    const cl = climate(Z), summer = at.season === 'summer';
+    const cl = climate(Z), summer = at.season === 'summer' || Math.abs(Z.clim.lat) < 15;   // (the tropics: no winter, the insects sing all year)
     return { birds: F > 0.1 && (TOD_B[at.tod] ?? 1) > 0, brook: kinds.has(BROOK), river: kinds.has(RIVER), bells: Z.ring.length > 0 && at.tod !== 'night',
       crickets: summer && cl.cr > 0.05 && at.tod !== 'day', cicadas: summer && cl.ci > 0.05 && at.tod === 'day',
       cows: Z.herds.some(h => h[3] === 'cow'), sheep: Z.herds.some(h => h[3] === 'sheep'), coos: Z.city && at.tod !== 'night' };
@@ -643,7 +643,7 @@
     return da < 0 && db >= 0 && db - da < 150;
   }
   function mix(race, player, cam, lv, s, now) {
-    const Z = A.Z, T = race.track, def = T.def, at = atmosOf(), tod = at.tod, rain = clamp(race.rain || 0, 0, 1), win = at.season === 'winter', sum = at.season === 'summer', n = Z.n;
+    const Z = A.Z, T = race.track, def = T.def, at = atmosOf(), tod = at.tod, rain = clamp(race.rain || 0, 0, 1), trop = Math.abs(Z.clim.lat) < 15, win = !trop && at.season === 'winter', sum = trop || at.season === 'summer', n = Z.n;
     let u = s / ZDS - 0.5, k0 = Math.floor(u), k1; const f = u - k0;
     if (Z.open) { k1 = clamp(k0 + 1, 0, n - 1); k0 = clamp(k0, 0, n - 1); } else { k0 = ((k0 % n) + n) % n; k1 = (k0 + 1) % n; }
     const L = (X) => X[k0] + (X[k1] - X[k0]) * f, fl = L(Z.fL), fr = L(Z.fR), F = Math.max(fl, fr); A.k = f < 0.5 ? k0 : k1;
@@ -676,7 +676,7 @@
     if (A.herd || (Z.herds.length && (A.cowb || A.buf.baa))) herdTick(Z, s, cs, now, sv || !lv.run || G < 1e-3);
     A.run = !!lv.run;
     if (sv || !lv.run || G < 1e-3) return;   // (the battery saver: the beds only)
-    const bl = Math.sqrt(F) * (TOD_B[tod] ?? 1) * (SEASON_B[at.season] ?? 1) * (1 - sstep(0.05, 0.3, rain));
+    const bl = Math.sqrt(F) * (TOD_B[tod] ?? 1) * (trop ? 1 : SEASON_B[at.season] ?? 1) * (1 - sstep(0.05, 0.3, rain));
     if (bl > 0 && A.R() < opts.birdP * 0.5 * bl * dt) bird(fl, fr, cs, now);
     if (tg.sea > 0.15 && tod !== 'night' && rain < 0.1 && A.R() < 0.1 * tg.sea * dt) gulls(WR[5] >= WL[5] ? cs : -cs, now);
     if (A.coos && tod !== 'night' && rain < 0.1 && A.R() < opts.cooP * dt) coo(cs, now);

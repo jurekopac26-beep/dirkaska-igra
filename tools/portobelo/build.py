@@ -86,8 +86,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const PB_H = [%(luh)s];
   TRACK_DEFS.push({
     look: { fog: 0xcfdcd8, sun: 0xfff3dc, sunI: 1.2, sky: 0x9cc6e4, gnd: 0x4f5f3a, hemiI: 0.66, tint: [1.0, 1.02, 0.97], sat: 1.12, sunOff: [-60, 84, 40], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.96]] },   // Portobelo: a humid tropical morning after the rain, the sun high in the south-east
-    say: 'Portobelo',
-    zivali: { a: ['egret'], t: ['palmHut'] },
+    say: 'Portobelo', rainP: 0.5,   // (Portobelo: ~2800 mm a year, the wet season May-December: World Bank CCKP, README Zasluge)
+    zivali: { a: ['egret', 'coati', 'caiman'], t: ['palmHut', 'waterTank', 'fallenTree'] },   // (the white-nosed coati of the coastal forest, the spectacled caiman of the creeks)
     id: 'portobelo', name: 'Portobelo, Panama', theme: 'portobelo', open: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the 150 m of the narrow road past the line
     halfWidth: 5.0,
