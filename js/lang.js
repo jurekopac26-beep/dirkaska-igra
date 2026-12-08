@@ -454,7 +454,7 @@
     'Ovinek pri strojarni': 'Tannery Corner', 'Dolgi most': 'Long Bridge', 'Leteča milja': 'Flying Mile',   // (Longford: the HUD)
     'Razgledišče': 'Viewpoint', 'Cestninska postaja': 'Toll Plaza',   // (the viewpoints and the toll plaza above Hout Bay; the viewpoint of the Santa Monica Mountains road)
     'Tabla o trdnjavi': 'Fort History Board', 'Parkirišče nad zalivom': 'Car Park above the Bay', 'Mize pod pečino': 'Tables under the Cliff', 'Izogibališče s klopmi': 'Lay-by with Benches',
-    'Izogibališče pod goro': 'Lay-by under the Mountain', 'Počivališče nad morjem': 'Picnic Spot above the Sea', 'Zadnje počivališče': 'Last Picnic Spot',   // (Chapman's Peak: the HUD; East Fort, Blackburn Kloof, Watervalletjie and The Sentinel stay as they are)
+    'Izogibališče pod goro': 'Lay-by under the Mountain', 'Počivališče nad morjem': 'Picnic Spot above the Sea', 'Zadnje počivališče': 'Last Picnic Spot',   // (Chapman: the HUD; East Fort, Blackburn Kloof, Watervalletjie and The Sentinel stay as they are)
     'Borov gozd': 'Pine Wood', 'Mestno obzidje': 'City Wall', 'Pod stolpom': 'Below the Tower', 'V mesto': 'Into the City',   // (Seoul: the HUD, the results of an escape; Razgledišče and Dvojni desni are in the dictionary already, Namsan and Huam-dong stay as they are)
     'Dolina Rock Creek': 'Rock Creek Valley', 'Vrh serpentin': 'Top of the Switchbacks',   // (Beartooth: Serpentina N and the heights by the rules of Lang.place)
     'Most čez kanal': 'Channel Bridge', 'Nasipi ob laguni': 'Lagoon Causeways', 'Gozdnati grič': 'Wooded Hill', 'Do Kororja': 'To Koror',   // (Koror: the HUD, the results of an escape)
