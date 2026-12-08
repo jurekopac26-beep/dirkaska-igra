@@ -41,3 +41,4 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py portomoniz --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js portomoniz`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7 m od roba): izletna cona je.
+- **Prelet proge** (8. 12. 2026, `def.fly`, pred kronometrom iz menija kot na Katu-Jaryku in Los Caracolesu): START, Serpentina 1, Razgledišče, Serpentina 5, Serpentina 7, Ribeira do Porto Moniz (potok po OSM), CILJ; mesta so iz `names[]` in `curves` (OSM, Copernicus DEM), novih virov ni.

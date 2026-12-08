@@ -57,6 +57,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Ribeira do Porto Moniz · 82 m", "d": 3560.0, "say": ["Over the stream, it runs under the road into the town!", "Across the Ribeira do Porto Moniz, in among the first houses!"]},
       {"n": "Porto Moniz · 29 m", "d": 3980.0, "say": ["Into Porto Moniz and the line by the roundabout!", "Down among the white houses, and the line!"]},
     ],
+    // the course flyover before a fresh start from the menus (Render.pkFly, as Katu-Jaryk's and Los Caracoles'): [metres after the start line (-1: the finish), caption]
+    fly: [[0, 'START'], [694, 'Serpentina 1'], [1684, 'Razgledišče'], [2388, 'Serpentina 5'], [2941, 'Serpentina 7'], [3560, 'Ribeira do Porto Moniz'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, four kilometres and eight hairpins down to the Atlantic, and you start {grid}.", "Here we are in Santa, high above Porto Moniz. A race down to the sea, and you line up {grid}.", "Welcome to the north coast of Madeira! {cars} cars heading down to the ocean. You start {grid}."],
