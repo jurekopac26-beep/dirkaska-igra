@@ -92,7 +92,7 @@ try {
     d.lost.hood = true; d.lightOut[0] = true; fr(); far.hoodGone = !vd.parts.hood.visible; far.rebuilt = vd.partsM.geometry.attributes.position.count === want(vd); far.dirty = !!vd.detDirty;
     const cp = Render.camera.position, tg = new THREE.Vector3(); Render.camera.getWorldDirection(tg);
     Render.setShot({ px: cp.x, py: cp.y, pz: cp.z, tx: cp.x + tg.x * 10, ty: cp.y + tg.y * 10, tz: cp.z + tg.z * 10, fov: 50, near: 0.3 }); fr();
-    const shot = { inScene: !!vd.grp.parent, all: AI.every(q => !!Render.viewOf(q).grp.parent) };
+    const shot = { inScene: !!vd.grp.parent, all: AI.every(q => !!Render.viewOf(q).grp.parent), farDrawn: AI.filter(q => { const F = Render.viewOf(q).far; return F && F.mesh && F.mesh.visible !== false; }).length };   // (farDrawn: a far mesh left to be drawn beside the full car: three hides only visible === false)
     Render.setShot(null); fr(); const after = { cull: !!vd.cull };
     d.x = x0; d.px = x0; d.z = z0; d.pz = z0; fr(2); after.backCull = !!vd.cull; after.back = !!vd.grp.parent;
     out.cull = { far, shot, after, player: !!pv.grp.parent, culledNow: AI.filter(q => Render.viewOf(q).cull).length, n: AI.length };
@@ -113,7 +113,7 @@ try {
     JSON.stringify({ rep: r.rep.map(q => [q.u, q.lost, q.covers, q.verts, q.want]), fresh: r.fresh }));
   const C = r.cull;
   T.check('a car past the fog: out of the scene, its damage followed (a panel off, the mesh built again); the player\'s car always in', C.far.cull && !C.far.inScene && C.far.hoodGone && C.far.rebuilt && !C.far.dirty && C.player, JSON.stringify(C));
-  T.check('a shot (the photo mode): every car in the scene; back in the view: back in the scene', C.shot.inScene && C.shot.all && C.after.cull && !C.after.backCull && C.after.back, JSON.stringify(C));
+  T.check('a shot (the photo mode): every car in the scene, none with its far mesh drawn beside it; back in the view: back in the scene', C.shot.inScene && C.shot.all && C.shot.farDrawn === 0 && C.after.cull && !C.after.backCull && C.after.back, JSON.stringify(C));
 
   // a formula field: its rivals' parts one mesh, the rear wing (its DRS flap) a mesh of its own, no part's shadow on NIZKA
   await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'formula'); });

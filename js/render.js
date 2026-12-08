@@ -5345,7 +5345,7 @@ const Render = (function () {
     if (F.ok && ((c.dmg || 0) >= FAR_DMG || (c.detach && c.detach.length) || (c.lost && Object.keys(c.lost).length) || (v.kit && v.kit.ver - v.kit.dk !== F.pv) || (v.wheelOff && v.wheelOff.some(Boolean)))) F.ok = false;   // (a kit car: its pieces changed, not only knocked: pv)
     if (F.ok && !F.dirty && ((c.dents && c.dents.length) || farSig(v) !== F.sig || (v.kit && v.kit.ver !== F.ver))) F.dirty = true;   // (c.dents: taken into the body later this frame; a kit car's dent or roof: kit.dk)
     const cp = camera.position, R = (cam.vd || 40) + 35, d2 = (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2;
-    let far = F.ok && lastMode !== 'tv' && (!cam.shot || cam.shot.crowd) && ((!cam.shot && d2 > R * R) || d2 > crowd2 * (F.on ? 0.81 : 1.21));   // (a big field: past the CROWD_K nearest, crowdCut; a shot only by that rule)
+    let far = !!(F.ok && lastMode !== 'tv' && (!cam.shot || cam.shot.crowd) && ((!cam.shot && d2 > R * R) || d2 > crowd2 * (F.on ? 0.81 : 1.21)));   // (a big field: past the CROWD_K nearest, crowdCut; a shot only by that rule)
     if (far && F.dirty && farRb < 1 && !v.cull && !(c.dents && c.dents.length)) { farRebuild(v); if (!v.far) return; return farStep(v, x, y, z); }   // (v.cull: out of the view, carCull: built again once back in it; the frame's one rebuild for a car that is seen)
     if (far === F.on) return;
     F.on = far; F.mesh.visible = far; if (F.hs) v.hull.castShadow = !far;   // (hs: the far mesh casts the shadow, not the hull)
@@ -10918,6 +10918,29 @@ const Render = (function () {
       on[j] = q[0] * a + q[3] * b + q[6] * c; on[j + 1] = q[1] * a + q[4] * b + q[7] * c; on[j + 2] = q[2] * a + q[5] * b + q[8] * c; }
     T.n += cnt;
   }
+  /* The night beams (8. 12. 2026): each car's pool of light on the road was a draw call of its own (15 of a night frame's with the field in
+     view). The quads of the cars in the scene are one mesh put together anew each frame, in the world's frame like the lamps: the same
+     texture and additive material, a car's own strength (one lamp left: 0.55) in its vertices' colour, which under additive blending is
+     the same sum as its opacity was. Drawn right after the blobs and the puddles (renderOrder 1.0001: light adds onto the shadow, whichever
+     car is nearer; one by one the order went by each quad's distance against the blobs' one mesh). dbg.noBeamBatch: the tests, off and on. */
+  const cbL = { mesh: null, mat: null, pos: null, col: null, n: 0, cap: 0, op: 0, fresh: false };
+  function cbBeam(o) {
+    const L = cbL;
+    if (L.n === L.cap) { const cap = Math.max(16, L.cap * 2), g = ownRnd(() => new THREE.BufferGeometry()), pos = new Float32Array(cap * 12), col = new Float32Array(cap * 12), uv = new Float32Array(cap * 8), ix = new Uint16Array(cap * 6);
+      const G = o.geometry, U = G.attributes.uv.array, I = G.index.array;
+      for (let k = 0; k < cap; k++) { uv.set(U.subarray(0, 8), k * 8); for (let j = 0; j < 6; j++) ix[k * 6 + j] = k * 4 + I[j]; }
+      if (L.mesh) { pos.set(L.pos.subarray(0, L.n * 12)); col.set(L.col.subarray(0, L.n * 12)); scene.remove(L.mesh); L.mesh.geometry.dispose(); }
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+      if (!L.mat) { L.mat = ownRnd(() => o.material.clone()); L.mat.vertexColors = true; }
+      const m = ownRnd(() => new THREE.Mesh(g, L.mat)); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 1.0001; scene.add(m);
+      L.fresh = !L.mesh; L.mesh = m; L.pos = pos; L.col = col; L.cap = cap; }
+    const e = o.matrixWorld.elements, pa = o.geometry.attributes.position.array, op = L.pos, oc = L.col, k = o.material.opacity; if (k > L.op) L.op = k;
+    for (let i = 0, j = L.n * 12; i < 12; i += 3, j += 3) { const x = pa[i], y = pa[i + 1], z = pa[i + 2];
+      op[j] = e[0] * x + e[4] * y + e[8] * z + e[12]; op[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; op[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      oc[j] = oc[j + 1] = oc[j + 2] = k; }   // (the opacity for now: over the frame's strongest in cbSync)
+    L.n++;
+  }
   /* The start numbers (odločitev gneca-1319-stevilke, 8. 12. 2026): each car's roundel was a draw call of its own (a rally car's three), as each
      has its own texture. All the roundels are layers of one array texture (the same texels, mipmaps and filtering as the single ones) and
      the quads of the cars in the scene one mesh put together anew each frame, in the world's frame like the lamps. They are see-through
@@ -10983,12 +11006,13 @@ const Render = (function () {
   function cbReset() {   // (a new race: nothing of the last one's field kept)
     for (const B of cbB.values()) { scene.remove(B.mesh); B.mesh.dispose(); } cbB.clear();
     for (let k = 0; k < 2; k++) if (cbT[k]) { scene.remove(cbT[k].mesh); cbT[k].mesh.geometry.dispose(); cbT[k] = null; }
+    const L = cbL; if (L.mesh) { scene.remove(L.mesh); L.mesh.geometry.dispose(); L.mesh = null; } if (L.mat) { L.mat.dispose(); L.mat = null; } L.pos = L.col = null; L.n = L.cap = 0;
     const N = cbN; if (N.mesh) { scene.remove(N.mesh); N.mesh.geometry.dispose(); N.mesh = null; } if (N.mat) { N.mat.dispose(); N.mat = null; } if (N.tex) { N.tex.dispose(); N.tex = null; }
     N.lay.clear(); N.used = N.cap = N.S = N.n = N.vcap = 0; N.data = null; N.dirty = false; N.list.length = 0;
   }
   function cbSync(fresh, c) {
     const on = !!curRace && !dbg.noBatch, numOn = on && !dbg.noNumBatch; cbFresh = !!fresh;
-    for (const B of cbB.values()) B.n = 0; for (const T of cbT) if (T) T.n = 0; cbN.list.length = 0; cbN.n = 0;
+    for (const B of cbB.values()) B.n = 0; for (const T of cbT) if (T) T.n = 0; cbN.list.length = 0; cbN.n = 0; cbL.n = 0; cbL.op = 0;
     for (const v of views) {
       const live = on && !v.cull && v.grp.visible && v.grp.parent === scene, far = !!(v.far && v.far.on), b = v.blob;
       if (b) { const mt = b.material;
@@ -10997,6 +11021,10 @@ const Render = (function () {
           cbHide(b); _cbM.copy(cbWM(b)).scale(_cbS.set(U.cbW, 1, U.cbH));
           cbPut(mt === matBlob ? 'b' : 's', cbUnit || (cbUnit = ownRnd(() => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2))), mt, b, _cbM);
         } else cbShow(b, false); }
+      const bm = v.beam;
+      if (bm) { const G = bm.geometry;
+        if (live && !dbg.noBeamBatch && bm.material.isMeshBasicMaterial && G.index && G.index.count === 6 && G.attributes.position.count === 4 && cbSeen(bm, v.grp)) { cbHide(bm); cbWM(bm); cbBeam(bm); }
+        else cbShow(bm, false); }
       if (v.decs) for (const o of v.decs) { if (numOn && live && !far && cbNumOk(o, v)) { cbHide(o); cbN.list.push(o); } else cbShow(o, far); }   // (the player's number too)
       if (v.car.isPlayer) continue;   // (its wheels cast shadows, its lamps are one call)
       const near = live && !far;
@@ -11013,6 +11041,9 @@ const Render = (function () {
     for (const B of cbB.values()) { const m = B.mesh; m.count = B.n; m.visible = B.n > 0 || B.fresh; B.fresh = false; if (B.n) m.instanceMatrix.needsUpdate = true; }   // (fresh: drawn once empty, its program compiled before a lamp first lights mid-race)
     for (const T of cbT) if (T) { const g = T.mesh.geometry; g.setDrawRange(0, T.n); T.mesh.visible = T.n > 0 || T.fresh; T.fresh = false;
       if (T.n) { const p = g.attributes.position, q = g.attributes.normal; p.updateRange.count = q.updateRange.count = T.n * 3; p.needsUpdate = q.needsUpdate = true; } }
+    { const L = cbL; if (L.mesh) { const g = L.mesh.geometry, n = L.n; g.setDrawRange(0, n * 6); L.mesh.visible = n > 0 || L.fresh; L.fresh = false;
+      if (n) { const C = L.col, P = g.attributes.position, A = g.attributes.color, s = 1 / L.op; for (let i = 0; i < n * 12; i++) C[i] *= s;
+        L.mat.opacity = L.op; P.updateRange.count = A.updateRange.count = n * 12; P.needsUpdate = A.needsUpdate = true; } } }
     cbNumDraw(c || camera);
   }
   function carCull() {
