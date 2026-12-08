@@ -4,7 +4,7 @@
    the serpentine to the open roads' top, the snowy hairpins on the right), the lake, the river through its gorge to the sea, the two
    highways with their roundabouts and the bridge, the railway, the circuit, the places' buildings, the forests in groups.
    No words in the world: the names are the capsules (js/kariera-atlas-zemljevid.js). window.AtlasSvet = { build(T3, scene), PLACES, at(id),
-   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, under ~58 thousand vertices. x across, z towards the camera, y up */
+   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, under ~58 thousand vertices; the places stand on the land (no slabs). x across, z towards the camera, y up */
 (function () {
   'use strict';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -42,7 +42,7 @@
   const seaD = (u, v) => { const d = segD(u, v, SEA.concat([SEA[0]])); return inPoly(u, v, SEA) ? d : -d; };   // (> 0: in the sea)
   const MTN = (v) => step(470, 235, v);
   let TERR = null;
-  function terraces() { if (!TERR) { TERR = []; TERR = PLACES.filter(p => !/koca|vrh/.test(p.k)).map(p => p.id === 'trophies' ? { u: p.u, v: 362, h: 7, ru: 75, rv: 34 } : { u: p.u, v: p.v + 35, h: landH(p.u, p.v + 35, true).h, ru: 95, rv: 70 }); } return TERR; }
+  function terraces() { if (!TERR) { TERR = []; TERR = PLACES.filter(p => !/koca|vrh/.test(p.k)).map(p => p.id === 'trophies' ? { u: p.u, v: 362, h: 7, ru: 75, rv: 34 } : { u: p.u, v: p.v + 35, h: landH(p.u, p.v + 35, true).h, ru: 112, rv: 78 }); } return TERR; }
   function landH(u, v, raw) {   // (the height at a footprint pixel and what it is: m mountain, r river, s sea, lk lake; dr, e: the distances)
     const m = MTN(v), back = step(175, -70, v), n = fbm(u * .006, v * .011), r = fbm(u * .0045 + 3, v * .008 - 1), rg = 1 - Math.abs(2 * fbm(u * .011 + 5, v * .016 + 2) - 1);
     let h = .6 + (n - .5) * 1.2 + 6 * Math.exp(-(((u - 610) / 120) ** 2 + ((v - 690) / 60) ** 2)), hm = 0;   // (the low hill with the tunnel)
@@ -98,22 +98,22 @@
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
         const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl);
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
-        r = lerp(.26, .43, gr); g = lerp(.42, .56, gr); b = lerp(.17, .25, gr);   // (the meadows)
-        const cn = vnoise(u * .13, v * .17), wd = B(f.wd) + (n1 - .5) * .5; if (wd > 0) mix(.07 + .08 * cn, .17 + .14 * cn, .09 + .07 * cn, step(0, .25, wd) * .85);   // (the forests' floor: the crowns)
+        r = lerp(.22, .33, gr); g = lerp(.31, .42, gr); b = lerp(.14, .19, gr);   // (the meadows)
+        const cn = vnoise(u * .13, v * .17), wd = B(f.wd) - .1 + (n1 - .5) * .3; if (wd > 0) mix(.045 + .05 * cn, .11 + .09 * cn, .075 + .05 * cn, step(0, .25, wd) * .9);   // (the forests' floor: the crowns)
         if (m > .02) {
-          const ob = B(f.ob), tl = 25 + (n1 - .5) * 10 - ob * 16, fc = .55 + .9 * cn, st = vnoise(u * .02, v * .3) * .6 + n2 * .4, rc = lerp(.36, .58, st);
-          mix(.1 * fc, .2 * fc, .12 * fc, step(.1, .35, m) * step(.2, .34, B(f.fo) + m * .25) * (1 - step(tl, tl + 5, h)) * (1 - step(.5, .66, sl)) * (1 - step(.2, .5, ob)));   // (the forests)
-          mix(rc, rc * .95, rc * .9, Math.max(step(.36, .54, sl) * step(.05, .3, m), step(tl, tl + 8, h), step(.3, .6, ob + (n1 - .5) * .3) * .92));   // (the rock)
-          mix(.94, .96, 1, step(41, 50, h + (n1 - .5) * 12 + B(f.sb) * 22 + ob * 12) * (1 - step(.62, .82, sl)));   // (the snow)
+          const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .02, v * .3) * .6 + n2 * .4, rc = lerp(.3, .46, st) + ob * .1;
+          mix(.07 * fc, .145 * fc, .105 * fc, step(.1, .35, m) * step(.12, .26, B(f.fo) + m * .3) * (1 - step(tl, tl + 6, h)) * (1 - step(.68, .84, sl)) * (1 - step(.12, .4, ob)));   // (the forests)
+          mix(rc * 1.03, rc, rc * .94, Math.max(step(.6, .78, sl) * step(.05, .3, m), step(tl, tl + 9, h), step(.16, .46, ob + (n1 - .5) * .3) * .92));   // (the rock)
+          mix(.84, .87, .93, step(52, 62, h + (n1 - .5) * 12 + sbm * 34 + ob * 14) * (1 - step(.62, .82, sl)));   // (the snow)
         }
-        const L = .4 + .8 * B(f.sh); r *= L; g *= L; b *= L * (L < .8 ? 1.08 : 1);
+        const L = .5 + .62 * B(f.sh); r *= L; g *= L; b *= L * (L < .8 ? 1.08 : 1);
         const dr = B(f.rd); if (dr < 26) mix(.42, .44, .36, (1 - step(12, 26, dr)) * .6);   // (the river's banks)
-        const e = B(f.lk); if (e < 1.12) { mix(.6, .62, .5, 1 - step(1.04, 1.12, e)); mix(lerp(.24, .12, 1 - e), lerp(.5, .34, 1 - e), lerp(.62, .52, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
+        const e = B(f.lk); if (e < 1.12) { mix(.42, .46, .38, 1 - step(1.04, 1.12, e)); mix(lerp(.17, .08, 1 - e), lerp(.38, .24, 1 - e), lerp(.5, .4, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
         if (s > -16) {   // (the beach, the surf, the sea darker with its depth)
-          mix(.8, .74, .56, step(-16, -5, s));
-          if (s > -3) { const t = step(0, 240, s), q = Math.sqrt(t), wv = (n2 - .5) * .05; mix(lerp(.3, .05, q) + wv, lerp(.66, .15, q) + wv, lerp(.7, .27, q) + wv, step(-3, 3, s)); mix(.92, .96, .97, (1 - step(2, 8, s)) * step(-1, 2, s) * (.5 + n2 * .5)); }
+          mix(.7, .65, .5, step(-12, -4, s));
+          if (s > -3) { const t = step(0, 240, s), q = Math.sqrt(t), wv = (n2 - .5) * .05; mix(lerp(.2, .03, q) + wv, lerp(.46, .1, q) + wv, lerp(.56, .2, q) + wv, step(-3, 3, s)); mix(.8, .86, .88, (1 - step(2, 7, s)) * step(-1, 2, s) * (.3 + n2 * .4)); }
         }
-        const hz = step(215, 20, v) * .75; mix(.2 + .1 * n1, .26 + .1 * n1, .33 + .1 * n1, hz);   // (the far ranges in the haze)
+        const hz = step(215, 20, v) * .75; mix(.15 + .06 * n1, .19 + .06 * n1, .25 + .06 * n1, hz);   // (the far ranges in the haze)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
@@ -129,10 +129,10 @@
     fill(1, '#474b52', 0, 32); fill(1, WL, 7, 8.2); fill(1, WL, 23.8, 25); fill(1, WL, 15.4, 16.6, 0, 30);                      // 1 a road
     fill(2, '#bcae90', 0, 32); for (let i = 0; i < 90; i++) fill(2, i % 2 ? '#a79a7c' : '#cfc2a3', hash(i, 3) * 30, hash(i, 3) * 30 + 2, hash(i, 7) * 62, hash(i, 7) * 62 + 2);   // 2 gravel
     fill(3, '#e3e8ee', 0, 32); fill(3, '#aab3be', 10.5, 13.5); fill(3, '#aab3be', 18.5, 21.5);                                  // 3 a road in the snow
-    fill(4, '#33363c', 0, 32); fill(4, '#d32d2d', 0, 9.5, 0, 32); fill(4, '#f0f0ee', 0, 9.5, 32, 64); fill(4, '#d32d2d', 22.5, 32, 32, 64); fill(4, '#f0f0ee', 22.5, 32, 0, 32);   // 4 the circuit, its kerbs
+    fill(4, '#4b4f56', 0, 32); fill(4, '#c9cac6', 6, 8); fill(4, '#c9cac6', 24, 26);   // 4 the circuit (grey, pale edges: as the plan)
     fill(5, '#8a7f70', 0, 32); for (let y = 0; y < 64; y += 16) fill(5, '#4f443a', 8, 24, y + 4, y + 11); fill(5, '#d6d6d6', 11, 12.6); fill(5, '#d6d6d6', 19.4, 21);   // 5 the railway
-    { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(0, '#7fb9b0'); gq.addColorStop(.3, '#2f8a9c'); gq.addColorStop(.5, '#1f6f8c'); gq.addColorStop(.7, '#2f8a9c'); gq.addColorStop(1, '#7fb9b0'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
-    fill(7, '#42464d', 0, 32);                                                                                                   // 7 bare asphalt
+    { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(0, '#4f8f8c'); gq.addColorStop(.3, '#236b80'); gq.addColorStop(.5, '#185a74'); gq.addColorStop(.7, '#236b80'); gq.addColorStop(1, '#4f8f8c'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
+    fill(7, '#4a4e55', 0, 32);                                                                                                   // 7 bare asphalt
     const t = new T3.CanvasTexture(c); t.wrapT = T3.RepeatWrapping; t.anisotropy = 4; return t;
   }
   // the world point a plan pixel shows: the ray from the camera to the land (the mountains' sides too)
@@ -202,7 +202,7 @@
       uniforms: { map: { value: groundTex(T3) }, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
       vertexShader: 'varying vec2 vP; varying float vD, vY; void main() { vP = position.xz; vY = position.y; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float rz = vP.y - ' + G(CZ) + ', cy = ' + G(-CY * CS) + ' - rz * ' + G(SN) + ', cz = ' + G(CY * SN) + ' - rz * ' + G(CS) +
-        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec3 c = texture2D(map, vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + ')).rgb; float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .5 * smoothstep(3., 9., vY); gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
+        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec3 c = texture2D(map, vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + ')).rgb; float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .2 * smoothstep(3., 9., vY); gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
     })));
     // the mesh's own height at a world point (the roads lie on the mesh, not on the finer grid)
     const Hm = (x, z) => {
@@ -238,8 +238,8 @@
         if (r.c === 'hw') continue;
         for (const p of [pts[0], pts[pts.length - 1]]) {
           if (!hws.some(L => L.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.5))) continue;
-          const ring = []; for (let a = 0; a <= 20; a++) ring.push(new T3.Vector3(p.x + Math.cos(a / 10 * PI) * 2, p.y, p.z + Math.sin(a / 10 * PI) * 2));
-          strip(ring, .7, 7, .38, 3);
+          const ring = []; for (let a = 0; a <= 20; a++) ring.push(new T3.Vector3(p.x + Math.cos(a / 10 * PI) * 1.5, p.y, p.z + Math.sin(a / 10 * PI) * 1.5));
+          strip(ring, .55, 7, .38, 3);
         }
       }
     }
@@ -284,7 +284,7 @@
     }
     /* the 12 places as their pictures (js/kariera-atlas-elementi.js: one mesh) */
     let dio = null;
-    if (window.AtlasElementi) { dio = AtlasElementi.build(T3, PLACES, H, opt); add(dio.mesh); for (const id in dio.top) at(id).top = dio.top[id]; }
+    if (window.AtlasElementi) { dio = AtlasElementi.build(T3, PLACES, H, opt || { v: 2 }); add(dio.mesh); for (const id in dio.top) at(id).top = dio.top[id]; }
     const tk = at('truck'), onDio = (u, v) => { if (!dio) return false; const w = toWorld(u, v); if (Math.abs(w[0] - tk.x) < 15 && Math.abs(w[2] - tk.z - 7) < 9) return true; for (const id in dio.info) { const i = dio.info[id]; if (Math.abs(w[0] - i.x) < i.w / 2 + 2.5 && Math.abs(w[2] - i.z) < i.d / 2 + 2.5) return true; } return false; };
     { const p = W3(1230, 765); domes.push([p.x, p.y, p.z, 2.6, .25, [.3, .6, .9]]); }   // (the fountain of the street race's square)
     { const a = W3(1495, 812), b = W3(1770, 722), cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, L = Math.hypot(b.x - a.x, b.z - a.z), ang = Math.atan2(-(b.z - a.z), b.x - a.x);   // (the airfield: the runway, the apron, the hangar, the tower, a plane, the helipad)
@@ -327,7 +327,7 @@
     add(dm, domes.length);
 
     /* the trees: round ones in groups on the plain, pines on the mountains' edges */
-    const rg2 = new T3.SphereGeometry(1, 5, 3); rg2.translate(0, 1, 0);
+    const rg2 = new T3.SphereGeometry(1, 5, 2); rg2.translate(0, 1, 0);
     const NR = 520, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff }), NR); round.frustumCulled = false;
     const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
     let n = 0;
@@ -335,13 +335,13 @@
       if (n >= NR || !free(u, v)) return;
       const w = toWorld(u, v), s = lerp(1.1, 1.8, rnd()) * (big || 1);
       round.setMatrixAt(n, m4.compose(p3.set(w[0], w[1] - .3, w[2]), q.identity(), sc.set(s, s * 1.05, s)));
-      round.setColorAt(n, cl.setRGB(lerp(.12, .2, rnd()), lerp(.26, .38, rnd()), lerp(.12, .18, rnd()))); n++;
+      round.setColorAt(n, cl.setRGB(lerp(.09, .16, rnd()), lerp(.21, .32, rnd()), lerp(.1, .15, rnd()))); n++;
     };
     for (const [cu, cv, r, k] of WOODS) for (let i = 0, t = 0; i < k * 1.4 && t < k * 6; t++) { const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * r; const before = n; tree(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .55); if (n > before) i++; }
     for (let t = 0; n < NR && t < 4000; t++) tree(lerp(-300, 2200, rnd()), lerp(360, 1300, rnd()));
     round.count = n; add(round, n);
     const cg = new T3.ConeGeometry(1, 1, 6, 1, true); cg.translate(0, .5, 0);
-    const NP = 330, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff }), NP); pines.frustumCulled = false;
+    const NP = 550, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff }), NP); pines.frustumCulled = false;
     let m = 0;
     for (let t = 0; m < NP && t < 12000; t++) {
       const u = lerp(-300, 2200, rnd()), v = lerp(120, 520, rnd()), L = landH(u, v);
@@ -349,7 +349,7 @@
       if (fbm(u * .008 - 4, v * .012 + 9) + L.m * .15 < .42) continue;
       const w = toWorld(u, v), h = lerp(2.4, 4.2, rnd());
       pines.setMatrixAt(m, m4.compose(p3.set(w[0], w[1] - .3, w[2]), q.setFromAxisAngle(up, rnd() * 6.28), sc.set(h * .36, h, h * .36)));
-      pines.setColorAt(m, cl.setRGB(lerp(.1, .15, rnd()), lerp(.2, .28, rnd()), lerp(.15, .2, rnd()))); m++;
+      pines.setColorAt(m, cl.setRGB(lerp(.06, .1, rnd()), lerp(.14, .2, rnd()), lerp(.1, .14, rnd()))); m++;
     }
     pines.count = m; add(pines, m);
     const fb = flat(-200, 1300), fe = flat(2100, -100);

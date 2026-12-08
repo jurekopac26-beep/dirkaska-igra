@@ -95,7 +95,7 @@
     R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
-    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x8fa3b4, 230, 520);
+    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x566573, 230, 520);
     scene.add(new T3.HemisphereLight(0xe8f1ff, 0x5d6b4a, .66));
     const sun = new T3.DirectionalLight(0xfff4e0, .6); sun.position.set(-60, 90, 40); scene.add(sun);
     const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;

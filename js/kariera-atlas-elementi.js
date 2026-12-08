@@ -323,7 +323,7 @@
       const e = EL[id], k = e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5);
       let mx = -1e9, mn = 1e9;
       for (let i = -1; i <= 1; i += .5) for (let j = -1; j <= 1; j += .5) { const hh = hAt(cx + i * e.w / 2 * k, cz + j * e.d / 2 * k); mx = Math.max(mx, hh); mn = Math.min(mn, hh); }
-      let base = v === 2 ? (mx + mn) / 2 + .05 : mx + .25, o0 = K.P.length / 3;
+      let base = v === 2 ? hAt(cx, cz) + .08 : mx + .25, o0 = K.P.length / 3;
       K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k });
       if (e.hut) { base = mx + .05; K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k }); }   // (the huts: on the land, their plinths reach down the slope)
       else if (v === 2) K.ar(0, 0, e.w, e.d, LAWN, 0); else K.slab(e.w, e.d, null, (base - mn) / k + 1.5);
