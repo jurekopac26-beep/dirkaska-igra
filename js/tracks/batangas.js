@@ -55,6 +55,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Ciljna ravnina", 79, -35.8, ["Down the main straight past the pits!", "Flat out past the grandstand!", "The main straight, the line ahead!"]],
     ],
     turns: [[-329.9,133.2],[60.2,-187.7],[-187.3,-7.2],[-93.7,-36.5],[129.4,-174.8],[82.6,-252.6],[-7.5,-275.3],[-422.8,23.1],[-227.3,-97.2],[-229.9,-136.1],[-196.8,-191.1],[217.8,-130.1],[189.2,-85.7]],   // the apexes of Turns 1-13 (their number boards): the hairpin right, the long right, the tight left, the right after it, the three lefts, the western hairpin, the chicane (2), the right after it, the double right (2)
+    // the HUD's turn counter in a time trial (OVINEK n/13, js/game.js hxFrame): Turns 1-13 of def.turns in their order round the lap, each
+    // from the entry of its bend (Track.corners: the curved stretch round its apex; the second turn of a bend shared with the turn before it,
+    // the chicane's and the double right's, from just past that turn's apex): [{ s, n }], s = T.startS + metres after the start line
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const W = (s) => ((s - T.startS) % T.len + T.len) % T.len, out = [];
+      let prev = -1;
+      this.turns.forEach(([x, z], k) => {
+        const ia = T.nearestIdx(x, z), a = W(ia * T.ds), c = T.corners.find(c => c.i0 <= c.i1 ? ia >= c.i0 && ia <= c.i1 : ia >= c.i0 || ia <= c.i1);
+        let s = c ? W(c.s0) : a; if (s > a) s = a;   // (a bend that begins before the start line: from the apex)
+        s = Math.max(s, prev + 1); out.push({ s: T.startS + s, n: k + 1 }); prev = a;
+      });
+      return (T.turnList = out);
+    },
     pit: [14, -320, 200, -85],   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: [-150, -30],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.batangas.pitBox)
     walls: [[-320, 200, 1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane

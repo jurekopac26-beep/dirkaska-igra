@@ -49,6 +49,12 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     1 / kmax >= 12 && Math.abs(dk - t8) < 40 && T.k[ik] > 0 && legs >= 17, `tightest radius ${(1 / kmax).toFixed(1)} m at ${Math.round(dk)} m (Turn 8 at ${Math.round(t8)} m), nearest legs ${legs.toFixed(1)} m`);
   check('track: the 13 corners\' apexes (def.turns: the boards and the marshals by them) each on the road, in their order round the lap',
     def.turns.length === 13 && def.turns.map(([x, z]) => near(x, z)).every((q, k, a) => q.off < 6 && (k === 0 || q.d > a[k - 1].d)));
+  // the time trial's turn counter (def.turnNos, OVINEK n/13 in js/game.js): Turns 1-13 in their order, each counted from no more than
+  // 120 m before its apex and not after it, never before the turn ahead of it
+  const L = typeof def.turnNos === 'function' ? def.turnNos(T) : [], ap = def.turns.map(([x, z]) => near(x, z).d);
+  check('track: the turn counter of a time trial (def.turnNos): Turns 1-13 in their order round the lap, each from its bend\'s entry up to its apex',
+    L.length === 13 && L.every((o, k) => o.n === k + 1 && o.s - T.startS <= ap[k] && ap[k] - (o.s - T.startS) <= 120 && (k === 0 || o.s - T.startS > ap[k - 1])),
+    L.map(o => `${o.n}:${Math.round(o.s - T.startS)}`).join(' '));
 }
 // 3. the heights: a plateau about 100 m above the sea, 5-10 m from the lowest to the highest, nowhere steeper than 3 %; the main straight an
 // even gentle slope (the pits and the big grandstand beside it: under 1.5 % from 200 m before the start line to 330 m after it)

@@ -269,6 +269,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
 %(names)s
     ],
     turns: %(turns)s,   // the apexes of Turns 1-13 (their number boards): the hairpin right, the long right, the tight left, the right after it, the three lefts, the western hairpin, the chicane (2), the right after it, the double right (2)
+    // the HUD's turn counter in a time trial (OVINEK n/13, js/game.js hxFrame): Turns 1-13 of def.turns in their order round the lap, each
+    // from the entry of its bend (Track.corners: the curved stretch round its apex; the second turn of a bend shared with the turn before it,
+    // the chicane's and the double right's, from just past that turn's apex): [{ s, n }], s = T.startS + metres after the start line
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const W = (s) => ((s - T.startS) %% T.len + T.len) %% T.len, out = [];
+      let prev = -1;
+      this.turns.forEach(([x, z], k) => {
+        const ia = T.nearestIdx(x, z), a = W(ia * T.ds), c = T.corners.find(c => c.i0 <= c.i1 ? ia >= c.i0 && ia <= c.i1 : ia >= c.i0 || ia <= c.i1);
+        let s = c ? W(c.s0) : a; if (s > a) s = a;   // (a bend that begins before the start line: from the apex)
+        s = Math.max(s, prev + 1); out.push({ s: T.startS + s, n: k + 1 }); prev = a;
+      });
+      return (T.turnList = out);
+    },
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.batangas.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
