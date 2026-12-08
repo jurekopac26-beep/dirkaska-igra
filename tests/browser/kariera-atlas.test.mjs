@@ -4,6 +4,9 @@
 //   2. the limits of the renderer's own count: at most 25 draw calls, at most 60 thousand vertices
 //   3. the 18 capsules; new: the stage capsules locked ('Opens at N ★', the lock), one NEXT; 9 ★: CLUB open, the rest still locked
 //   4. a capsule tapped: its list over the map; Back closes the list first, then the map
+//   5. the picture as the plan (1280 × 720): each capsule its name and icon, all on the screen and none under the head; the head (CAREER
+//      ROOKIE, ★ N/M to CLUB, its bar, the coins); NEXT's badge; the lots (AtlasElementi.lots); TRAIN »In development«, closed by ×; a drag
+//      moves the camera; no new pictures while nothing moves
 // (the data, the roads and the build without a browser: tests/kariera-atlas.test.js)
 // Run: node tests/browser/kariera-atlas.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
@@ -13,11 +16,11 @@ const srv = await serve();
 const browser = await launch();
 const U = { motor: 0, gume: 0, zavore: 0, aero: 0 };
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', car: 0 }, { width: 844, height: 390 });
-  const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 }); };
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', car: 0 }, { width: 1280, height: 720 }, { menu: true });
+  const reload = async (save) => { await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), save); await page.reload(); await page.waitForFunction(() => window.__game && window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot, null, { timeout: 120000 }); };
   // the map opened as the menu opens it, its picture drawn: the capsules as they stand, the renderer's count
   const open = () => page.evaluate(async () => {
-    const v = window.__game.kariera(), root = document.getElementById('app') || document.body;
+    const v = window.__game.kariera(), h = document.getElementById('menu-host'), root = (h && h.shadowRoot && h.shadowRoot.getElementById('mn'));   // (the menu's own frame in its shadow root, its styles: css/menu.css)
     if (!v || !v.atlas || !window.MenuDolina) return { err: 'no view or no valley: ' + !!v + ' ' + !!(v && v.atlas) + ' ' + !!window.MenuDolina };
     const ok = MenuDolina.open({ root, view: v, izid: null, start: () => false, close: () => {} });
     const t0 = performance.now();
@@ -26,6 +29,19 @@ try {
     return { ok, atlas: !!(window.MenuAtlas && MenuAtlas.isOpen()), R: window.MenuAtlas && MenuAtlas._R(),
       caps: caps.map(b => ({ id: b.dataset.cap, lk: b.classList.contains('lk'), nx: b.classList.contains('nx'), sub: (b.querySelector('small') || {}).textContent || '' })) };
   });
+  // the head, the capsules' boxes and contents (5.)
+  const look = () => page.evaluate(() => {
+    const el = MenuAtlas.root(), box = (e) => { const r = e.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
+    const q = (s) => el.querySelector(s), tx = (s) => ((q(s) || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    return {
+      W: innerWidth, H: innerHeight,
+      head: ['.atl-back', '.atl-title', '.atl-z', '.atl-coins'].map(s => q(s) && box(q(s))),
+      title: [tx('.atl-title b'), tx('.atl-title small')].join(' ').trim(), z: tx('.atl-z'), coins: tx('.atl-coins'), bar: (q('.atl-bar b') || { style: {} }).style.width, barW: q('.atl-bar') ? q('.atl-bar').getBoundingClientRect().width : 0,
+      caps: [...el.querySelectorAll('.atl-cap')].map(b => ({ id: b.dataset.cap, name: ((b.querySelector('b') || {}).textContent || '').trim(), svg: !!b.querySelector('em svg'), nx: b.classList.contains('nx'), badge: !!b.querySelector('.atl-nx'), shown: getComputedStyle(b).display !== 'none' && getComputedStyle(b).visibility !== 'hidden', ...box(b) })),
+      lots: window.AtlasElementi && typeof AtlasElementi.lots === 'function' ? AtlasElementi.lots() : null,
+    };
+  });
+  const over = (a, b) => a && b && a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
   const capOf = (r, id) => r.caps.find(c => c.id === id) || {};
   const ST = ['club', 'national', 'elite', 'atlascup'];
 
@@ -40,6 +56,28 @@ try {
   T.check('new: the four stage capsules locked, \'Opens at N ★\'', ST.every(id => capOf(a, id).lk && /^Opens at \d+ ★$/.test(capOf(a, id).sub)), ST.map(id => id + ':' + capOf(a, id).sub).join(' | '));
   T.check('new: CLUB opens at 9 ★', capOf(a, 'club').sub === 'Opens at 9 ★', capOf(a, 'club').sub);
   T.check('one capsule NEXT', a.caps.filter(c => c.nx).length === 1, a.caps.filter(c => c.nx).map(c => c.id).join());
+
+  // 5. the picture as the plan
+  const L = await look();
+  T.check('each capsule its name and its icon (em svg)', L.caps.length === 18 && L.caps.every(c => c.name && c.svg), L.caps.filter(c => !c.name || !c.svg).map(c => c.id).join());
+  T.check('every capsule on the screen (1280 × 720)', L.W === 1280 && L.H === 720 && L.caps.every(c => c.shown && c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H), L.caps.filter(c => !(c.x0 >= 0 && c.y0 >= 0 && c.x1 <= L.W && c.y1 <= L.H)).map(c => c.id + '@' + [c.x0, c.y0, c.x1, c.y1].map(Math.round)).join(' '));
+  T.check('no capsule under the head (Back, the title, the stars, the coins)', L.head.every(Boolean) && L.caps.every(c => !L.head.some(h => over(c, h))), L.caps.filter(c => L.head.some(h => over(c, h))).map(c => c.id).join() || L.head.map(Boolean).join());
+  T.check('the head: CAREER ROOKIE, ★ 0/9 to CLUB, the bar empty, the coins', L.title === 'CAREER ROOKIE' && /^★ 0\/9 to CLUB$/.test(L.z) && L.bar === '0%' && L.barW > 20 && /\d/.test(L.coins), JSON.stringify({ t: L.title, z: L.z, bar: L.bar, barW: L.barW, coins: L.coins }));
+  T.check('NEXT: its badge (.atl-nx) on it alone', L.caps.filter(c => c.nx).length === 1 && L.caps.every(c => c.badge === c.nx), L.caps.filter(c => c.badge || c.nx).map(c => c.id).join());
+  T.check('the lots (AtlasElementi.lots): 8 or more, half sizes between 0 and 40 m', Array.isArray(L.lots) && L.lots.length >= 8 && L.lots.every(l => l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40 && Number.isFinite(l.dx) && Number.isFinite(l.dz)), L.lots && L.lots.length + ' ' + JSON.stringify(L.lots && L.lots.find(l => !(l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40))));
+  const tr = await page.evaluate(async () => {
+    const el = MenuAtlas.root(); el.querySelector('.atl-cap[data-cap="train"]').click(); await new Promise(q => setTimeout(q, 300));
+    const o = el.querySelector('.atl-over'), txt = o ? o.textContent : '';
+    const x = o && o.querySelector('[data-x]'); if (x) x.click(); await new Promise(q => setTimeout(q, 300));
+    return { over: !!o, dev: /In development/.test(txt), x: !!x, after: !!el.querySelector('.atl-over'), open: MenuAtlas.isOpen() };
+  });
+  T.check('TRAIN tapped: »In development« over the map; × closes it, the map stays', tr.over && tr.dev && tr.x && !tr.after && tr.open, JSON.stringify(tr));
+  const still = await page.evaluate(async () => { const f0 = MenuAtlas._R().frames; await new Promise(q => setTimeout(q, 1000)); const r = MenuAtlas._R(); return { f0, f1: r.frames, moving: r.moving }; });
+  T.check('nothing moving: no new pictures (1 s)', still.f1 === still.f0 && !still.moving, JSON.stringify(still));
+  const c0 = await page.evaluate(() => { const r = MenuAtlas._R(); return { cx: r.cx, cz: r.cz }; });
+  await page.mouse.move(640, 560); await page.mouse.down(); await page.mouse.move(520, 480, { steps: 8 }); await page.mouse.up();
+  const c1 = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 10000) await new Promise(q => setTimeout(q, 100)); const r = MenuAtlas._R(); return { cx: r.cx, cz: r.cz, frames: r.frames, moving: r.moving }; });
+  T.check('a drag moves the camera (cx, cz), then it stops', (Math.abs(c1.cx - c0.cx) > .5 || Math.abs(c1.cz - c0.cz) > .5) && !c1.moving, JSON.stringify({ c0, c1 }));
 
   // 4. a capsule tapped, Back
   const tap = await page.evaluate(async () => {
