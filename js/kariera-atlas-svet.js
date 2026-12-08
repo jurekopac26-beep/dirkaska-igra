@@ -103,15 +103,16 @@
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
         const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl);
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
-        r = lerp(.22, .33, gr); g = lerp(.31, .42, gr); b = lerp(.14, .19, gr); { const t = .8 + .4 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows)
-        const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) mix(.03 + .08 * cn, .075 + .16 * cn, .05 + .08 * cn, step(0, .25, wd) * .92);   // (the forests' floor: the crowns)
+        r = lerp(.26, .37, gr); g = lerp(.38, .5, gr); b = lerp(.16, .21, gr); { const t = .8 + .4 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows)
+        const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12, pl = 1 - step(.05, .4, m); mix(.05 + (.08 + .2 * pl) * q, .11 + (.17 + .3 * pl) * q, .065 + (.09 + .05 * pl) * q, step(0, .22, wd) * .95); }   // (the forests' floor: the crowns)
         if (m > .02) {
-          const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .02, v * .3) * .6 + n2 * .4, rc = lerp(.3, .46, st) + ob * .1;
-          mix(.07 * fc, .145 * fc, .105 * fc, step(.1, .35, m) * step(.12, .26, B(f.fo) + m * .3) * (1 - step(tl, tl + 6, h)) * (1 - step(.68, .84, sl)) * (1 - step(.12, .4, ob)));   // (the forests)
-          mix(rc * 1.03, rc, rc * .94, Math.max(step(.6, .78, sl) * step(.05, .3, m), step(tl, tl + 9, h), step(.16, .46, ob + (n1 - .5) * .3) * .92));   // (the rock)
+          const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .02, v * .3) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .034 + gw, v * .009 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .05 + 8) * 5) / 5,
+            rc = (lerp(.36, .5, st) + ob * .1 + (ft - .4) * .16) * (1 - .42 * step(.8, .95, gl)) * (1 - .25 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
+          mix(.105 * fc, .19 * fc, .15 * fc, step(.1, .35, m) * step(.12, .26, B(f.fo) + m * .3) * (1 - step(tl, tl + 6, h)) * (1 - step(.68, .84, sl)) * (1 - step(.12, .4, ob)));   // (the forests)
+          mix(rc * 1.05, rc, rc * .9, Math.max(step(.6, .78, sl) * step(.05, .3, m), step(tl, tl + 9, h), step(.16, .46, ob + (n1 - .5) * .3) * .92));   // (the rock)
           mix(.84, .87, .93, step(52, 62, h + (n1 - .5) * 12 + sbm * 34 + ob * 14) * (1 - step(.62, .82, sl)));   // (the snow)
         }
-        const L = .5 + .62 * B(f.sh); r *= L; g *= L; b *= L * (L < .8 ? 1.08 : 1);
+        const L = .6 + .54 * B(f.sh); r *= L; g *= L; b *= L * (L < .8 ? 1.08 : 1);
         const dr = B(f.rd); if (dr < 26) mix(.42, .44, .36, (1 - step(12, 26, dr)) * .6);   // (the river's banks)
         const e = B(f.lk); if (e < 1.12) { mix(.42, .46, .38, 1 - step(1.04, 1.12, e)); mix(lerp(.17, .08, 1 - e), lerp(.38, .24, 1 - e), lerp(.5, .4, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
         if (s > -16) {   // (the beach, the surf, the sea darker with its depth)
@@ -127,7 +128,7 @@
   }
   // the roads' picture: eight bands across (the profile in a band's 6..26 of 32 px), repeated along the road
   function roadTex(T3) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d');
     const fill = (i, col, a, b, y0, y1) => { x.fillStyle = col; x.fillRect(i * 32 + a, y0 || 0, b - a, (y1 || 64) - (y0 || 0)); };
     const WL = '#e9e9e3';
     fill(0, '#3a3e45', 0, 32); fill(0, WL, 7, 8.4); fill(0, WL, 23.6, 25); fill(0, WL, 15.3, 16.7, 0, 34);                      // 0 the highway
@@ -138,6 +139,7 @@
     fill(5, '#8a7f70', 0, 32); for (let y = 0; y < 64; y += 16) fill(5, '#4f443a', 8, 24, y + 4, y + 11); fill(5, '#d6d6d6', 11, 12.6); fill(5, '#d6d6d6', 19.4, 21);   // 5 the railway
     { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(0, '#4f8f8c'); gq.addColorStop(.3, '#236b80'); gq.addColorStop(.5, '#185a74'); gq.addColorStop(.7, '#236b80'); gq.addColorStop(1, '#4f8f8c'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
     fill(7, '#4a4e55', 0, 32);                                                                                                   // 7 bare asphalt
+    fill(8, '#8d8a84', 0, 32); fill(8, '#f2c21c', 6, 9.2); fill(8, '#f2c21c', 22.8, 26);                                       // 8 the mountain road: pale, yellow edges (the plan)
     const t = new T3.CanvasTexture(c); t.wrapT = T3.RepeatWrapping; t.anisotropy = 4; return t;
   }
   // the world point a plan pixel shows: the ray from the camera to the land (the mountains' sides too)
@@ -169,7 +171,7 @@
     { w: .62, p: [[1060, 862], [1030, 800], [1010, 760]] },
     { w: .5, c: 'gramoz', p: [[700, 497], [690, 440], [705, 400], [610, 360], [700, 330], [540, 300], [640, 272], [560, 240], [690, 218], [655, 172]] },
     { w: .5, c: 'gramoz', p: [[474, 345], [520, 380], [600, 372]] },
-    { w: .6, p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
+    { w: .78, c: 'gora', p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
     { w: .55, c: 'sneg', p: [[1620, 520], [1632, 420], [1610, 330], [1510, 262], [1670, 232], [1540, 212], [1670, 192], [1560, 178], [1610, 168]] },
   ];
   // the circuit round the national arena (a loop in the plan's pixels), the railway and its bridge
@@ -181,7 +183,8 @@
     [1760, 470, 140, 34], [1050, 800, 60, 14], [1530, 860, 50, 14], [1880, 620, 50, 8], [790, 620, 50, 10], [360, 960, 80, 10], [600, 1010, 80, 8], [1000, 990, 90, 10],
     [140, 640, 60, 10], [920, 420, 60, 10], [470, 520, 50, 8], [1090, 700, 50, 8], [1640, 820, 50, 8], [270, 545, 50, 8], [1460, 470, 60, 10]];
 
-  const FLOOR = [[150, 470, 250], [1770, 520, 190], [640, 380, 120], [880, 610, 60], [300, 630, 55], [1490, 705, 55], [80, 720, 80], [1040, 420, 80], [760, 960, 70]];   // (the forests' dark floor alone, wider than the trees)
+  const FLOOR = [[150, 470, 250], [1770, 520, 190], [640, 380, 120], [880, 610, 60], [300, 630, 55], [1490, 705, 55], [80, 720, 80], [1040, 420, 80], [760, 960, 70],
+    [620, 655, 105], [800, 612, 70], [1150, 455, 105], [1560, 885, 85], [1085, 905, 80], [230, 560, 100], [960, 985, 110], [30, 620, 90], [1820, 640, 70], [1330, 440, 60], [520, 960, 90], [1700, 860, 70]];   // (the forests' dark floor alone, wider than the trees)
 
   function build(T3, scene, opt) {
     let verts = 0;
@@ -226,7 +229,7 @@
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz / l * w, sz = tx / l * w;
         if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
         const d = br ? riverPx(p) : 1e9, y = Math.max(br ? .3 : -9, Hm(p.x, p.z), Hm(p.x + sx, p.z + sz), Hm(p.x - sx, p.z - sz)) + lift + (1 - step(14, 36, d)) * .55;
-        rp.push(p.x + sx, y, p.z + sz, p.x - sx, y, p.z - sz); ru.push((bi * 32 + 6) / 256, len / per, (bi * 32 + 26) / 256, len / per);
+        rp.push(p.x + sx, y, p.z + sz, p.x - sx, y, p.z - sz); ru.push((bi * 32 + 6) / 512, len / per, (bi * 32 + 26) / 512, len / per);
         if (d < 17 && i0 < 0) i0 = i;
         if (i0 >= 0 && (d >= 17 || i === pts.length - 1)) { bridges.push({ a: pts[Math.max(0, i0 - 1)], b: p, w, y, rail: bi === 5 }); i0 = -1; }
       }
@@ -234,7 +237,7 @@
     };
     const lineW = (pp, st) => smooth(pp.map(([u, v]) => W3(u, v)), st || 1.4);
     strip(lineW(RIVER, 2.2), 1.8, 6, .1, 12);
-    const BAND = { hw: 0, gramoz: 2, sneg: 3 }, all = [];
+    const BAND = { hw: 0, gramoz: 2, sneg: 3, gora: 8 }, all = [];
     for (const r of ROADS) { const pts = lineW(r.p); all.push({ r, pts }); strip(pts, r.w, BAND[r.c] == null ? 1 : BAND[r.c], r.c === 'hw' ? .34 : .3, r.c === 'hw' ? 3.2 : 2.4, true); }
     strip(smooth(LOOP.concat([LOOP[0]]).map(([u, v]) => W3(u, v)), 1.2), 1.45, 4, .32, 1.6);
     if (KRIZISCE === 'krog') {   // (a ring where a road leaves a highway)
