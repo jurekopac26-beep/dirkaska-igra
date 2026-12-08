@@ -36,6 +36,42 @@
     far: { lo: [0.62, 0.56, 0.42], hi: [0.7, 0.65, 0.55], dw: [0.42, 0.42, 0.3], snow: 9000, tree: [700, 450], fc: [0.3, 0.34, 0.22], dwb: [0, 150, 900, 700], rk: [500, 800], wet: [0.14, 0.34, 0.5] },
   };
 
+  /* ---- the trees and the scrub by their bands (dodelava 8. 12. 2026): the pines stand where OpenStreetMap maps a forest (way 1127494731, the
+     planted pines on the hill's northern foot by the start; way 646735803, the wood to the west), elsewhere only a rare lone pine on the lower
+     slopes and none on the bare top; the scrub (ESA WorldCover's shrubland, 62 %) by the height above the start: the foot's taller bushes
+     (lentisk, carob), the middle slopes' low cushions of thyme and thorny burnet, the top's limestone with only a few low cushions in its
+     cracks. The shared builder still says where something grows (WorldCover's classes); this only picks what and how big ---- */
+  const OSM_FOREST = [
+    [[-98, -690], [-84, -654], [-131, -586], [-349, -615], [-357, -642], [-381, -638], [-374, -627], [-407, -603], [-433, -599], [-471, -626], [-607, -593], [-645, -569], [-589, -482], [-572, -523], [-542, -520], [-527, -542], [-466, -510], [-451, -471], [-290, -316], [-262, -330], [-168, -262], [-150, -240], [-157, -209], [-39, -184], [-7, -217], [-8, -288], [42, -317], [81, -316], [98, -302], [98, -251], [118, -226], [178, -203], [232, -203], [237, -138], [145, -108], [139, -9], [208, 30], [277, 100], [280, 135], [352, 91], [345, 51], [393, -7], [442, -142], [412, -204], [417, -288], [434, -334], [514, -398], [529, -432], [510, -548], [458, -625], [402, -643], [384, -628], [312, -632], [300, -650], [318, -680], [252, -656], [150, -657], [43, -690], [4, -780], [-124, -715]],
+    [[-1304, -693], [-1179, -879], [-1130, -901], [-968, -854], [-923, -789], [-1024, -803], [-1115, -795]],
+  ].map(p => ({ p, x0: Math.min(...p.map(q => q[0])), x1: Math.max(...p.map(q => q[0])), z0: Math.min(...p.map(q => q[1])), z1: Math.max(...p.map(q => q[1])) }));
+  const inForest = (x, z) => OSM_FOREST.some(({ p, x0, x1, z0, z1 }) => {
+    if (x < x0 || x > x1 || z < z0 || z > z1) return false;
+    let ins = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins;
+    return ins;
+  });
+  const BAND_LO = 90, BAND_TOP = 230;   // (metres above the start line, ~325 m: the foot up to ~415 m, the middle slopes, the bare top above ~555 m)
+  const VEG = { forest: 0, pines: 0, foot: 0, middle: 0, top: 0, skipped: 0 };
+  LOOK.tree = function (x, z, c, sp, hgt, wid, col, r2, r3, r4) {
+    const h = caGround(x, z), band = h < BAND_LO ? 'foot' : h < BAND_TOP ? 'middle' : 'top', q = (r2 * 7.31 + r4 * 3.17) % 1;   // (q: a draw of its own from the shared ones)
+    if (inForest(x, z)) {   // the planted pines: mostly pines, the rest the bushes under them
+      if (sp !== 0 && q < 0.55) { sp = 0; hgt = 7 + r4 * 8; wid = hgt * (0.55 + r2 * 0.2); col = [0.9 + r2 * 0.2, 0.92 + r4 * 0.16, 0.9 + r3 * 0.14]; }
+      if (sp === 0) { VEG.forest++; return [sp, hgt, wid, col]; }
+    } else if (sp === 0 || sp === 3) {   // outside the forest: a rare lone pine at the foot, rarer on the middle slopes, none on the top
+      if (q < (band === 'foot' ? 0.18 : band === 'middle' ? 0.05 : 0)) { if (sp === 0) { hgt *= 0.85; VEG.pines++; return [sp, hgt, wid, col]; } }
+      else { sp = band === 'top' ? 2 : 1; hgt = band === 'foot' ? 1.2 + r4 * 1.4 : 0.7 + r4 * 0.8; wid = band === 'foot' ? 1.8 + r2 * 2 : 1.1 + r2 * 1.1; }
+    }
+    if (band === 'foot') { if (sp === 1) { hgt *= 1.15; wid *= 1.1; } }   // (the foot: the taller lentisk and carob bushes)
+    else if (band === 'middle') { if (sp === 1 && q < 0.45) { sp = 2; hgt = 0.5 + r4 * 0.4; wid = 0.9 + r2 * 0.8; } }   // (the middle slopes: more of the low cushions)
+    else {   // (the top: bare limestone, a few low cushions in its cracks)
+      if (q < 0.55) { VEG.skipped++; return null; }
+      sp = 2; hgt = 0.4 + r4 * 0.35; wid = 0.7 + r2 * 0.6;
+    }
+    VEG[band]++;
+    return [sp, hgt, wid, col];
+  };
+
   let MONA = [];   // (the monastery's buildings: OpenStreetMap's footprints near the summit, taken from the shared builder)
   const MONA_R = 260;   // (metres from the finish: what belongs to the monastery)
 
@@ -119,6 +155,7 @@
         box(g, px, y + 0.6, pz, 0.06, 0.9, 0.06, ang, steel, steel, true); st.walls++;
       }
     }
+    st.veg = Object.assign({}, VEG); for (const k in VEG) VEG[k] = 0;   // (the trees and the scrub by their bands: counted while the shared builder placed them)
     out.stavrovouni = st;   // (what was built: the tests)
   };
 
