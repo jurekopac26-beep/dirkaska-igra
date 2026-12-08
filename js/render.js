@@ -2778,7 +2778,7 @@ const Render = (function () {
     const dec = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), new THREE.MeshLambertMaterial({ map: numTex(car.num || 0), transparent: true }));
     dec.geometry.rotateX(-Math.PI / 2); dec.geometry.rotateY(-Math.PI / 2);
     dec.position.set(def.decalX != null ? def.decalX * (M.len / def.len) : def.secs.find(s => s[7] === 'r')[0] * (M.len / def.len) + 0.3 * (M.len / def.len), def.roofY + 0.012, 0);
-    bodyG.add(dec);
+    bodyG.add(dec); dec.userData.cbNum = car.num || 0; const decs = [dec];   // (decs, cbNum: the numbers of the field in one draw call, cbSync)
     if (M.body === 'formula') { dec.scale.set(0.36, 1, 0.36); dec.rotation.z = -0.075; }   // (on the chassis in front of the cockpit)
     if (def.decalY != null) dec.position.y = def.decalY + 0.012; if (def.decalRz) dec.rotation.z = def.decalRz; if (def.decalS) dec.scale.set(def.decalS, 1, def.decalS);   // (the new bodies: on a sloping bonnet or nose)
     if (KE && KE.deli && DELI.clean(car.deli, M).streha) dec.visible = false;   // (a sunroof fitted, js/deli/streha.js: no start number over its glass, the user's)
@@ -2788,7 +2788,7 @@ const Render = (function () {
         const dd = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), dec.material);
         dd.position.set(-0.28 * sxr, 0.66, sd * (0.90 * szr + 0.02));
         dd.rotation.y = sd > 0 ? 0 : Math.PI;
-        bodyG.add(dd);
+        bodyG.add(dd); dd.userData.cbNum = car.num || 0; decs.push(dd);
       }
     }
     const wf = [], wr = [], wm = [];
@@ -2844,7 +2844,7 @@ const Render = (function () {
     // (this car's material), the stripes' and decals' sheen, the underglow (a mesh of its own), the calipers, the body lowered on its
     // springs, the tyre smoke's colour; null: none fitted. dl.step(dt, car, t, night, braking) each frame, dl.low the body's drop (m)
     const dl = car.deli && KE && KE.deli && typeof DELI !== 'undefined' && DELI.dress ? DELI.dress({ car, M, E: KE, grp, bodyG, body, mat: bodyMat, dec, wf, wr, wm, show: !!(opts && opts.show) }) : null;
-    return { dl, grp, bodyG, body, tail, dec, wf, wr, wm, fp, band: fp ? tyreCol(car) : band, bandGeo, blob, marker, lights, noHead, kit, loose: kit ? kit.loose : null, wheelOff: [0, 0, 0, 0], wheelFix: 0, sagQ: null, sagP: null, hubAcc: [0, 0, 0, 0], hubs: [null, null, null, null], crack: [null, null, null, null],
+    return { dl, grp, bodyG, body, tail, dec, decs, wf, wr, wm, fp, band: fp ? tyreCol(car) : band, bandGeo, blob, marker, lights, noHead, kit, loose: kit ? kit.loose : null, wheelOff: [0, 0, 0, 0], wheelFix: 0, sagQ: null, sagP: null, hubAcc: [0, 0, 0, 0], hubs: [null, null, null, null], crack: [null, null, null, null],
       dirtU: bodyMat.userData && bodyMat.userData.dirt || null, dirtW: bodyMat.userData && bodyMat.userData.dirtW || null, scrU: bodyMat.userData && bodyMat.userData.scr || null, scrS: opts && opts.xscr && bodyMat.userData && bodyMat.userData.scrS || null, charU: bodyMat.userData && bodyMat.userData.char || null };   // (charU: the char, a Vector4: the fire's seat, the car's frame; w its spread)
   }
 
@@ -4877,7 +4877,7 @@ const Render = (function () {
     for (const v of views) { if (v.cull && Math.hypot(v.grp.position.x - Z.ax, v.grp.position.z - Z.az) < 150) { scene.add(v.grp); carPose(v); v.grp.updateMatrixWorld(true); zsIn.push(v.grp); } if (v.tag && v.tag.visible) { v.tag.visible = false; zsTag.push(v.tag); } }
     for (const g of GV) if (g && g.tag && g.tag.visible) { g.tag.visible = false; zsTag.push(g.tag); }
     const ps = World.zaslon.RH / (2 * Math.tan(C.fov * Math.PI / 360)); particles.mat.uniforms.uScale.value = ps; if (sparkP) sparkP.mat.uniforms.uScale.value = ps; if (glows) glows.mat.uniforms.uScale.value = ps;
-    cbSync();   // (the field's small parts where the cars are in this frame, not the last one's)
+    cbSync(false, C);   // (the field's small parts where the cars are in this frame, not the last one's; the numbers in this camera's order)
     try { World.zaslon.draw(Z, renderer, scene); }
     finally {
       F.near = fn; F.far = ff; if (sk) { sk.position.copy(_zsP); sk.scale.setScalar(ss); sk.updateMatrixWorld(); } if (mo) nsky.moon.visible = nsky.halo.visible = true;
@@ -10918,13 +10918,77 @@ const Render = (function () {
       on[j] = q[0] * a + q[3] * b + q[6] * c; on[j + 1] = q[1] * a + q[4] * b + q[7] * c; on[j + 2] = q[2] * a + q[5] * b + q[8] * c; }
     T.n += cnt;
   }
+  /* The start numbers (odločitev gneca-1319-stevilke, 8. 12. 2026): each car's roundel was a draw call of its own (a rally car's three), as each
+     has its own texture. All the roundels are layers of one array texture (the same texels, mipmaps and filtering as the single ones) and
+     the quads of the cars in the scene one mesh put together anew each frame, in the world's frame like the lamps. They are see-through
+     (the roundel's corners): written far to near, in the order three draws them one by one, and the mesh at renderOrder 0.1: after the
+     ground's see-through layers at 0 (a track's edge lines), before everything else see-through (the dry line at 0.25, the blobs, the smoke,
+     the glows: all later than a number before as well). WebGL 2 only (an array texture); without it, and for a far car (drawn as its
+     far mesh) or a roundel whose material was changed, the numbers are drawn as ever. dbg.noNumBatch: the tests, off and on. */
+  const cbN = { tex: null, mat: null, mesh: null, lay: new Map(), used: 0, cap: 0, S: 0, data: null, dirty: false, list: [], n: 0, vcap: 0, pos: null, nor: null, uv: null, num: null, fresh: false }, _cbP = new THREE.Matrix4();
+  function cbNumLay(n, t) {   // (the number's layer in the array texture; -1: not one that can go there)
+    const N = cbN; let L = N.lay.get(n); if (L != null) return L;
+    L = -1;
+    try { const im = t.image, S = im && im.width;
+      if (S && im.height === S && (!N.S || N.S === S) && im.getContext && renderer.capabilities.isWebGL2 && THREE.DataTexture2DArray) {
+        const px = im.getContext('2d').getImageData(0, 0, S, S).data;
+        if (N.used === N.cap) { const cap = Math.max(32, N.cap * 2), d = new Uint8Array(S * S * 4 * cap); if (N.data) d.set(N.data); if (N.tex) N.tex.dispose();
+          const x = ownRnd(() => new THREE.DataTexture2DArray(d, S, S, cap)); x.format = THREE.RGBAFormat; x.type = THREE.UnsignedByteType; x.minFilter = t.minFilter; x.magFilter = t.magFilter; x.generateMipmaps = t.generateMipmaps;
+          x.anisotropy = t.anisotropy; x.encoding = t.encoding; x.premultiplyAlpha = t.premultiplyAlpha; x.wrapS = t.wrapS; x.wrapT = t.wrapT; N.tex = x; N.data = d; N.cap = cap; N.S = S; if (N.mat) N.mat.map = x; }
+        L = N.used++; const row = S * 4, o0 = L * S * row;
+        for (let r = 0; r < S; r++) N.data.set(px.subarray((S - 1 - r) * row, (S - r) * row), o0 + r * row);   // (the canvas's rows turned over: its texture's flipY)
+        N.dirty = true; }
+    } catch (e) { L = -1; }
+    N.lay.set(n, L); return L;
+  }
+  function cbNumOk(o, v) {   // (a plain roundel as makeCarMesh made it, seen, not mirrored)
+    const mt = o.material, n = o.userData.cbNum, t = numTexCache.get(n), G = o.geometry, A = G && G.attributes;
+    return !!t && o.isMesh && mt.isMeshLambertMaterial && mt.map === t && mt.transparent && mt.opacity === 1 && mt.color.getHex() === 0xffffff && mt.emissive.getHex() === 0 && !mt.emissiveMap && !mt.alphaMap && !mt.lightMap && !mt.aoMap && !mt.envMap
+      && mt.depthWrite && mt.depthTest && mt.side === THREE.FrontSide && mt.blending === THREE.NormalBlending && mt.fog && !mt.alphaTest && mt.onBeforeCompile === THREE.Material.prototype.onBeforeCompile && mt.visible && !o.castShadow && !o.receiveShadow && o.renderOrder === 0
+      && !!A && !!A.position && !!A.normal && !!A.uv && A.position.array instanceof Float32Array && !A.position.isInterleavedBufferAttribute && t.matrix.elements[0] === 1 && t.matrix.elements[4] === 1 && t.matrix.elements[6] === 0 && t.matrix.elements[7] === 0
+      && cbSeen(o, v.grp) && cbWM(o).determinant() > 0 && cbNumLay(n, t) >= 0;
+  }
+  function cbNumDraw(c) {   // (the frame's roundels onto the one mesh, far to near as three orders see-through things: the depth of each one's origin, then its id)
+    const N = cbN, list = N.list; if (!list.length) { if (N.mesh) { N.mesh.visible = N.fresh; N.fresh = false; N.mesh.geometry.setDrawRange(0, 0); } return; }
+    c.updateMatrixWorld(); _cbP.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); const pe = _cbP.elements;
+    let cnt = 0;
+    for (const o of list) { const e = o.matrixWorld.elements, x = e[12], y = e[13], z = e[14], G = o.geometry;
+      o.userData.cbZ = (pe[2] * x + pe[6] * y + pe[10] * z + pe[14]) / (pe[3] * x + pe[7] * y + pe[11] * z + pe[15]);
+      cnt += Math.max(0, Math.min((G.index ? G.index.count : G.attributes.position.count) - Math.max(0, G.drawRange.start), G.drawRange.count)); }
+    list.sort((a, b) => b.userData.cbZ - a.userData.cbZ || a.id - b.id);
+    if (!N.mesh || cnt > N.vcap) { const cap = Math.max(384, N.vcap * 2, cnt), g = ownRnd(() => new THREE.BufferGeometry());
+      N.pos = new Float32Array(cap * 3); N.nor = new Float32Array(cap * 3); N.uv = new Float32Array(cap * 2); N.num = new Float32Array(cap); N.vcap = cap;
+      g.setAttribute('position', new THREE.BufferAttribute(N.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(N.nor, 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('uv', new THREE.BufferAttribute(N.uv, 2).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aNum', new THREE.BufferAttribute(N.num, 1).setUsage(THREE.DynamicDrawUsage));
+      if (!N.mat) { const m = N.mat = ownRnd(() => new THREE.MeshLambertMaterial({ map: N.tex, transparent: true }));   // (the roundel's own material, its map read from the car's layer)
+        m.onBeforeCompile = sh => {
+          sh.vertexShader = 'attribute float aNum;\nvarying float vNum;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvNum = aNum;');
+          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', 'precision highp sampler2DArray;\nuniform sampler2DArray map;\nvarying float vNum;')
+            .replace('#include <map_fragment>', 'vec4 texelColor = texture( map, vec3( vUv, floor( vNum + 0.5 ) ) );\n\ttexelColor = mapTexelToLinear( texelColor );\n\tdiffuseColor *= texelColor;'); };
+        m.customProgramCacheKey = () => 'cbNum'; }
+      if (N.mesh) { N.mesh.geometry.dispose(); N.mesh.geometry = g; }
+      else { const m = N.mesh = ownRnd(() => new THREE.Mesh(g, N.mat)); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 0.1; scene.add(m); } }
+    const op = N.pos, on = N.nor, ou = N.uv, ol = N.num; let j = 0;
+    for (const o of list) { const G = o.geometry, pa = G.attributes.position.array, NA = G.attributes.normal, UA = G.attributes.uv, I = G.index, ia = I ? I.array : null, i0 = Math.max(0, G.drawRange.start), n = Math.max(0, Math.min((I ? I.count : G.attributes.position.count) - i0, G.drawRange.count));
+      const e = o.matrixWorld.elements, q = _cbN.getNormalMatrix(o.matrixWorld).elements, L = N.lay.get(o.userData.cbNum);
+      for (let i = i0; i < i0 + n; i++, j++) { const k = ia ? ia[i] : i, s = k * 3, x = pa[s], y = pa[s + 1], z = pa[s + 2], a = NA.getX(k), b = NA.getY(k), d = NA.getZ(k);
+        op[j * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; op[j * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; op[j * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        on[j * 3] = q[0] * a + q[3] * b + q[6] * d; on[j * 3 + 1] = q[1] * a + q[4] * b + q[7] * d; on[j * 3 + 2] = q[2] * a + q[5] * b + q[8] * d;
+        ou[j * 2] = UA.getX(k); ou[j * 2 + 1] = UA.getY(k); ol[j] = L; } }
+    const g = N.mesh.geometry, A = g.attributes; g.setDrawRange(0, j); N.mesh.visible = true; N.fresh = false; N.n = list.length;
+    A.position.updateRange.count = A.normal.updateRange.count = j * 3; A.uv.updateRange.count = j * 2; A.aNum.updateRange.count = j; A.position.needsUpdate = A.normal.needsUpdate = A.uv.needsUpdate = A.aNum.needsUpdate = true;
+    if (N.dirty) { N.tex.needsUpdate = true; N.dirty = false; }
+    list.length = 0;
+  }
   function cbReset() {   // (a new race: nothing of the last one's field kept)
     for (const B of cbB.values()) { scene.remove(B.mesh); B.mesh.dispose(); } cbB.clear();
     for (let k = 0; k < 2; k++) if (cbT[k]) { scene.remove(cbT[k].mesh); cbT[k].mesh.geometry.dispose(); cbT[k] = null; }
+    const N = cbN; if (N.mesh) { scene.remove(N.mesh); N.mesh.geometry.dispose(); N.mesh = null; } if (N.mat) { N.mat.dispose(); N.mat = null; } if (N.tex) { N.tex.dispose(); N.tex = null; }
+    N.lay.clear(); N.used = N.cap = N.S = N.n = N.vcap = 0; N.data = null; N.dirty = false; N.list.length = 0;
   }
-  function cbSync(fresh) {
-    const on = !!curRace && !dbg.noBatch; cbFresh = !!fresh;
-    for (const B of cbB.values()) B.n = 0; for (const T of cbT) if (T) T.n = 0;
+  function cbSync(fresh, c) {
+    const on = !!curRace && !dbg.noBatch, numOn = on && !dbg.noNumBatch; cbFresh = !!fresh;
+    for (const B of cbB.values()) B.n = 0; for (const T of cbT) if (T) T.n = 0; cbN.list.length = 0; cbN.n = 0;
     for (const v of views) {
       const live = on && !v.cull && v.grp.visible && v.grp.parent === scene, far = !!(v.far && v.far.on), b = v.blob;
       if (b) { const mt = b.material;
@@ -10933,6 +10997,7 @@ const Render = (function () {
           cbHide(b); _cbM.copy(cbWM(b)).scale(_cbS.set(U.cbW, 1, U.cbH));
           cbPut(mt === matBlob ? 'b' : 's', cbUnit || (cbUnit = ownRnd(() => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2))), mt, b, _cbM);
         } else cbShow(b, false); }
+      if (v.decs) for (const o of v.decs) { if (numOn && live && !far && cbNumOk(o, v)) { cbHide(o); cbN.list.push(o); } else cbShow(o, far); }   // (the player's number too)
       if (v.car.isPlayer) continue;   // (its wheels cast shadows, its lamps are one call)
       const near = live && !far;
       for (let k = 0; k < 3; k++) { const W = k === 0 ? v.wf : k === 1 ? v.wr : v.wm; if (!W) continue;
@@ -10948,6 +11013,7 @@ const Render = (function () {
     for (const B of cbB.values()) { const m = B.mesh; m.count = B.n; m.visible = B.n > 0 || B.fresh; B.fresh = false; if (B.n) m.instanceMatrix.needsUpdate = true; }   // (fresh: drawn once empty, its program compiled before a lamp first lights mid-race)
     for (const T of cbT) if (T) { const g = T.mesh.geometry; g.setDrawRange(0, T.n); T.mesh.visible = T.n > 0 || T.fresh; T.fresh = false;
       if (T.n) { const p = g.attributes.position, q = g.attributes.normal; p.updateRange.count = q.updateRange.count = T.n * 3; p.needsUpdate = q.needsUpdate = true; } }
+    cbNumDraw(c || camera);
   }
   function carCull() {
     const on = !!curRace && !cam.shot && !dbg.allCars;   // (dbg.allCars: the tests, a car's own cost measured whatever the view)
