@@ -65,7 +65,15 @@ GUESS = {
 # a place held after the fit: on Ghoufi's short, almost flat road the heights alone put the start and the finish 35 m west of OSM's line
 # (tools/predogled/proge.json, sec), the same at both ends; the turn and the height offset stay the fit's
 HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
-        'hakone': {'lat0': 35.2336134, 'lon0': 139.1046511, 'rot': 0.0}}   # Hakone's frame known exactly: x east, z south from the start line
+        'hakone': {'lat0': 35.2336134, 'lon0': 139.1046511, 'rot': 0.0},   # Hakone's frame known exactly: x east, z south from the start line
+        # (series 2, 8. 12.: the game's line is the line of tools/<id>/<id>.json, x east, z south: its lat0 / lon0; Buriram's and Ella's moved
+        # by the shift that lays the game's line on it, 265 m and 186 m, no turn; on the flat ground the heights alone cannot place them)
+        'aguascalientes': {'lat0': 21.7217705, 'lon0': -102.3285706, 'rot': 0.0}, 'batangas': {'lat0': 13.8201795, 'lon0': 121.2773059, 'rot': 0.0},
+        'bikernieki': {'lat0': 56.9652094, 'lon0': 24.2288049, 'rot': 0.0}, 'buriram': {'lat0': 14.9585253, 'lon0': 103.0846388, 'rot': 0.0},
+        'canaries': {'lat0': 13.9059485, 'lon0': -61.0656915, 'rot': 0.0}, 'eljem': {'lat0': 35.2900942, 'lon0': 10.7008579, 'rot': 0.0},
+        'ella': {'lat0': 6.8544098, 'lon0': 81.0595108, 'rot': 0.0},
+        # (Cusco's game line laid on the route of tools/cusco/config.json, 1.27 km of its 2.25 km: 2 m off, turned 0.5°, here not turned)
+        'cusco': {'lat0': -13.5107232, 'lon0': -71.9822883, 'rot': 0.0}}
 SKIP = {'monaco': [(0.52, 0.65)]}   # parts of the lap whose road is not on the land (the tunnel)
 
 def fit(T, g0, R, z=13, coarse=30, rots=np.arange(-3, 3.01, 0.5)):

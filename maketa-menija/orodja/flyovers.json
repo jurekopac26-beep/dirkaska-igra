@@ -1408,5 +1408,195 @@
     741
    ]
   }
+ ],
+ [
+  "aguascalientes",
+  {
+   "kbps": 700,
+   "speed": 130,
+   "back": 175,
+   "up": 115,
+   "ahead": 90,
+   "fogNear": 380,
+   "fogFar": 1500,
+   "places": [
+    {
+     "n": "Turn One",
+     "d": 330
+    },
+    {
+     "n": "Back Straight",
+     "d": 640
+    },
+    {
+     "n": "Dogleg Straight",
+     "d": 1239
+    }
+   ]
+  }
+ ],
+ [
+  "batangas",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Long Right",
+     "d": 950
+    },
+    {
+     "n": "Three Lefts",
+     "d": 1664
+    },
+    {
+     "n": "West Hairpin",
+     "d": 2384
+    }
+   ]
+  }
+ ],
+ [
+  "bikernieki",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin",
+     "d": 560
+    },
+    {
+     "n": "Climb through the Woods",
+     "d": 800
+    },
+    {
+     "n": "Lakeside Left",
+     "d": 1336
+    }
+   ]
+  }
+ ],
+ [
+  "buriram",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Fast Left Kink",
+     "d": 906
+    },
+    {
+     "n": "Hairpin",
+     "d": 1316
+    },
+    {
+     "n": "Pond Left",
+     "d": 2686
+    }
+   ]
+  }
+ ],
+ [
+  "canaries",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Anse La Verdue",
+     "d": 575
+    },
+    {
+     "n": "Ridge · 177 m",
+     "d": 1780
+    },
+    {
+     "n": "The Valley · 82 m",
+     "d": 4040
+    }
+   ],
+   "alt": [
+    44,
+    178
+   ]
+  }
+ ],
+ [
+  "cusco",
+  {
+   "kbps": 700,
+   "speed": 100,
+   "back": 130,
+   "up": 85,
+   "ahead": 66,
+   "fogNear": 290,
+   "fogFar": 1100,
+   "places": [
+    {
+     "n": "Sacsayhuamán",
+     "d": 270
+    },
+    {
+     "n": "Hairpin 1 · 3,572 m",
+     "d": 540
+    }
+   ],
+   "alt": [
+    3531,
+    3592
+   ]
+  }
+ ],
+ [
+  "eljem",
+  {
+   "kbps": 700,
+   "speed": 130,
+   "back": 175,
+   "up": 115,
+   "ahead": 90,
+   "fogNear": 380,
+   "fogFar": 1500,
+   "places": [
+    {
+     "n": "The Amphitheatre",
+     "d": 470
+    },
+    {
+     "n": "Through the Town",
+     "d": 900
+    },
+    {
+     "n": "North Way Out",
+     "d": 1300
+    }
+   ],
+   "alt": [
+    110,
+    106
+   ]
+  }
+ ],
+ [
+  "ella",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Ella Rock",
+     "d": 990
+    },
+    {
+     "n": "Hairpin 1 · 883 m",
+     "d": 2715
+    },
+    {
+     "n": "Ella · 992 m",
+     "d": 3940
+    }
+   ],
+   "alt": [
+    681,
+    992
+   ]
+  }
  ]
 ]
