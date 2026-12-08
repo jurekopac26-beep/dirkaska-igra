@@ -5267,6 +5267,7 @@ const Render = (function () {
   let farRb = 0;   // (cars whose far mesh was built again this frame: frame() sets it back)
   let xQuiet = false;   // (a view's first frame, updateCars: xShards lays nothing)
   let unRb = 0;   // (rivals taken apart for their first knock this frame (updateCars, xWait): frame() sets it back)
+  const XUN = { amt: 0.04, dmg: 0.05, n: 12 }, xBig = (d) => d.amt >= XUN.amt || !!d.top;   // (a rival's graze: one mesh still, updateCars' xLz; n: that many waiting dents are a knock's worth)
   let farMat = null;
   function farBuild(v) {
     v.grp.updateMatrixWorld(true);
@@ -7282,7 +7283,15 @@ const Render = (function () {
       if (!opt || !opt.noFx) { if (fb) fallFx(v, c, fb); else emitFx(v, c, dt, x, z, h); }
       v.wasAir = !!c.air;
       if (v.xOn && !c.isPlayer && (!v.mrg || v.xLt)) { const s = xLtSig(v, c); if (s !== v.xLs || (c.dents && c.dents.length) || v.dRe || v.rep || c.pitState === 'repair') { v.xLs = s; v.xLtT = time; } if (v.dRe || v.rep || c.pitState === 'repair' || (c.detach && c.detach.length)) v.xLq = time; }   // (a pile-up, xLtCut: when something last happened to this rival's bodywork; a light one is taken apart again this frame, before its knock goes into its panels)
-      const xNeed = v.xOn && v.mrg && (v.xLt ? v.xLtT === time : ((c.dents && c.dents.length) || c.dmg > 0 || c.lost.hood || (v.kit && (v.kit.xTorn || v.kit.ajar.doorL || v.kit.ajar.doorR))));
+      // (a graze, XUN: a whole rival's dents under XUN.amt, the car's damage under XUN.dmg, leave it one mesh: its panels' 15 to 19 draws against 7 or 8 were
+      // the phone budget's on the tracks whose field rubs (Silkeborg 322 draws). Such a dent waits in v.dRe, with its mark's colour and speed as dLog keeps them,
+      // and goes into the panels with the car's first real knock (the replay below, the dent only: under 0.04 there are no chips, glass or mirror anyway);
+      // its side's scuff is the paint's shader, shown at once. Not a damage table's car, v.xt: every crash of its breaks a pane, xtMin)
+      const xLz = v.xOn && v.mrg && !v.xLt && !v.xt && !(c.dmg >= XUN.dmg) && !(v.dRe && (v.dRe.length >= XUN.n || v.dRe.some(xBig))) && !(c.dents && c.dents.some(xBig));
+      const xNeed = v.xOn && v.mrg && (v.xLt ? v.xLtT === time : ((!xLz && ((c.dents && c.dents.length) || c.dmg > 0)) || c.lost.hood || (v.kit && (v.kit.xTorn || v.kit.ajar.doorL || v.kit.ajar.doorR))));
+      if (xLz && !xNeed && c.dents && c.dents.length && !v.rep) { const xs = xSrcCol(v, c), sp = Math.max(v.xsW || 0, v.xsC || 0), L = v.dRe || (v.dRe = []);
+        for (const d of c.dents) { L.push({ lx: d.lx, lz: d.lz, amt: d.amt, top: d.top, sc: d.sc, old: true, xcol: xs ? xs.getHex() : d.xcol, xsp: sp || d.xsp || 0 }); if (v.scrS) xtScuff(v, d); }
+        v.xsW = v.xsC = 0; c.dents.length = 0; }
       const xWait = xNeed && (v.xLt ? ltRb >= XLT_N : unRb++ >= 1);   // (a pile-up: one rival's first knock a frame (its panels, dents and parts ~15 ms), the others the frames after (their knocks wait in c.dents), not all in one frame)
       if (xNeed && !xWait) unmerge(v);   // (Razbijanje · nov način: a rival one mesh while whole, its own panels again from its first knock)
       if (v.dRe && !v.rep && !xWait && !(v.xOn && v.mrg)) { for (let n = 0; n < 8 && v.dRe.length; n++) { const d = v.dRe.shift(); if (v.xOn) { _xT = d.xcol != null ? _xsc.set(d.xcol) : null; _xSp = d.xsp || 0; xDent(v, d); _xT = null; _xSp = 0; } else applyDent(v, d); dLog(v, d); } if (!v.dRe.length) { v.dRe = null; if (v.xOn && v.xc && v.xc.rf && v.xc.rf.due) xRoofApply(v, v.xc); } }   // (the view built again mid-race, Nastavitve: its knocks' dents again, the dent only, with its mark and its crumple (P4, P6: the log's xcol, xsp), 8 a frame (dLog))
