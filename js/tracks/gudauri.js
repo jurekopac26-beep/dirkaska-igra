@@ -54,7 +54,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Serpentina 4 · 2.122 m", "d": 2985.0, "say": ["The fourth and last hairpin! Now up through the village!", "Last hairpin! Flat out to the top of Gudauri!"]},
       {"n": "Razgled na dolino Aragvija", "d": 3250.0, "say": ["What a view over the Aragvi valley!", "The whole valley of the White Aragvi down on your left!"]},
       {"n": "Gudauri", "d": 3800.0, "say": ["Into the upper village, hotels on both sides!", "Gudauri! Mind the minibuses by the hotels!"]},
-      {"n": "Čez potok", "d": 4663.0, "say": ["Across the stream, the gallery is in sight!", "Over the stream coming down the slope, almost there!"]},
       {"n": "Pred plazovno galerijo · 2.213 m", "d": 4771.0, "say": ["At the top of Gudauri, two thousand two hundred and thirteen metres!", "The finish! The avalanche gallery is just ahead!", "Up through Gudauri! The road to the pass goes on into the gallery!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
