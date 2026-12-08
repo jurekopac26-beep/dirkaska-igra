@@ -48,6 +48,15 @@ GUESS = {
     'mapileng': (23.252294, 105.3888758, 300),  # the QL4C up from Đồng Văn (tools/mapileng/mapileng.json)
     'ghoufi': (35.0544, 6.1652, 300),       # the start on the canyon's rim road (tools/predogled/proge.json, sec); its place held by HOLD
     'izoard': (44.8395148, 6.7234205, 300),   # group 3 of the menu's maps, 27. 11.: the start of tools/proga/proge.json
+    # (series 2 of kamera 2, 8. 12.: the origin known, lat0 / lon0 of tools/<id>/<id>.json; Cusco the first point of tools/cusco/config.json)
+    'aguascalientes': (21.7217705, -102.3285706, 300),
+    'batangas': (13.8201795, 121.2773059, 300),
+    'bikernieki': (56.9652094, 24.2288049, 300),
+    'buriram': (14.9575086, 103.0868559, 300),
+    'canaries': (13.9059485, -61.0656915, 300),
+    'cusco': (-13.513035, -71.9793272, 300),
+    'eljem': (35.2900942, 10.7008579, 300),
+    'ella': (6.8527568, 81.059195, 400),
     'kanaba': (-1.2561077, 29.8021448, 300),
     'koli': (63.101285, 29.784938, 300),       # the origin in js/tracks/<id>.js (tools/proga-uvoz.mjs)
     'isuna': (27.331833, 89.518573, 300),
