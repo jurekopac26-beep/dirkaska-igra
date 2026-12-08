@@ -84,3 +84,12 @@ Domneve iz branja `js/render.js` (podagent, še nepreverjene z meritvijo):
 4. `paint`, `dust`, `drag`: brez dodatnih klicev na avto.
 
 Predlog popravka: ob kozmetičnem `ver++` povečaj tudi `dk`, da `farStep` daljno mrežo zgradi znova (`farRebuild`); `xtInit` in `unmerge` šele pri udrtini ≥ 0,04. Najprej potrdi vzrok: `PERF_ONLY=sakhir,silkeborg` z `dmgDet` 0 in 1.
+
+### Meritev in popravek (8. 12., P744)
+
+Vzrok potrjen z meritvijo (`PERF_DET=0|1 PERF_ONLY=… node tests/browser/perf.test.mjs`): silkeborg »Preproste« 290, »Podrobne« 322. Velja domneva 2; domnevi 1 in 3 na merjenih progah ne (nobenega avta s kompletom, daljne mreže delajo).
+
+- `XUN` (`updateCars`, `xLz`): drobna odrgnina tekmeca (udrtina pod 0,04, škoda pod 0,05) avta ne razdruži več; udrtine počakajo v `v.dRe` do prvega pravega udarca, odrgnina v barvi je takoj. Silkeborg 291, kildare 264, portomoniz 296, buriram 271, sakhir 217, hakone 225.
+- `XLT_S`, `XLT_D` (`xLight`): udarjen tekmec, ki se mu 0,1 s nič ne zgodi in je vsaj 6 m od kamere, se riše »lahko« (ena mreža, ista slika) tudi brez gneče. Batangas 297, sacalobra 293, zandvoort 257, mombasa 244.
+
+Ostane: sacalobra 903 tisoč oglišč (meja 900, »Preproste« 894). Razlika je igralčev avto: gostejša karoserija za udrtine (`xDensity` 0,13: 13,7 tisoč oglišč namesto 4,6). To je videz poškodb igralca, zato odločitev (slike): gostota 0,16 na NIZKI (okoli 4 tisoč manj) ali 3 tisoč oglišč manj na progi.
