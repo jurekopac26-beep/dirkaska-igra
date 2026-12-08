@@ -139,12 +139,13 @@
   // the shared world's alpine huts: one storey (OpenStreetMap gives no height or levels in Vaoala) of painted block walls with dark louvred
   // windows and a door, on a raised concrete floor (its plinth reaching down to the lowest corner on a slope), under a low hipped roof of
   // corrugated iron in the colours of PL_LOOK.vaoala.roofs (bare, red, blue, green) with its eaves out past the walls. The footprint is
-  // OpenStreetMap's, its sides capped at 34 x 20 m as the shared world caps them; the walls' colours (white, cream and pastels) are an
-  // assumption: OpenStreetMap gives none. Instanced (IChunks: one shape per part for each of three proportions of length to width, the
+  // OpenStreetMap's, its sides capped at 34 x 20 m as the shared world caps them. The walls are neutral and light (white, off-white, light
+  // grey, pale cream; decision 8. 12., "cB"): a pastel only where a source shows one (OSM building:colour), and on 8. 12. none of the 991
+  // buildings OpenStreetMap has around the road carries building:colour, so none is pastel. Instanced (IChunks: one shape per part for each of three proportions of length to width, the
   // footprint's area kept), a few draw calls for all the houses instead of their faces in the scenery chunks.
   let HOUSES = [];
   const AB = [1.15, 1.6, 2.3];   // the three proportions (length / width) of the unit shapes
-  const WALL = [[0.93, 0.93, 0.9], [0.92, 0.88, 0.75], [0.68, 0.82, 0.88], [0.72, 0.86, 0.72], [0.92, 0.77, 0.76], [0.93, 0.87, 0.62]];
+  const WALL = [[0.93, 0.93, 0.9], [0.95, 0.94, 0.91], [0.88, 0.88, 0.86], [0.91, 0.89, 0.83]];   // neutral, light (no building:colour in OSM)
   const houseGeo = (a, part) => {   // the unit shape: 1 long (x) and 1 / a wide (z); heights in metres (walls 2.6 m, the plinth 1 m down, the roof's rise 1)
     const g = new World.GB(), w = 0.5 / a, W1 = [1, 1, 1], DK = [0.2, 0.22, 0.24], DR = [0.42, 0.3, 0.2], quad = (p, col) => { g.tri(p[0], p[1], p[2], col); g.tri(p[0], p[2], p[3], col); };
     if (part === 0) World.box(g, 0, -1, 0, 1.08, 1, 2 * w + 0.08, 0, W1, null, true);   // the floor's plinth
