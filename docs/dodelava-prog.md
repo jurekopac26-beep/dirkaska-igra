@@ -75,7 +75,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Portobelo, Panama (`portobelo`) | Svet 476 vrstic, brez DEM in rastja. Manjkajo trdnjave ob zalivu in deževni gozd. | 3 | #1008 | biketraveler |
 | Seul, Južna Koreja (`seoul`) | Svet 557 vrstic, brez DEM. Manjkata gore za mestom in reka. | 3 | #1148 | biketraveler |
 | Bâlea, Romunija (`balea`) | Svet je skupni prelaz, 6 zanimivosti. Koče in postaja žičnice so preproste (`realizem.md`). | 3 | #1018, #763, #678, #1139 | |
-| Canaries, Sveta Lucija (`canaries`) | Lasten svet (`world-canaries.js`): deževni gozd, vas ob zalivu, palme, morje, zvok (#1238); `dodelava/canaries-2` (PR canaries-2): 9 imen po OSM (Anse La Verdue na 2,73 km po odločitvi A 6. 12., razgledišče, Nad zalivom), svetla barva avtov. | 3 | #1018, #1141, #1238 | biketraveler, jure.kopac26 |
+| Canaries, Sveta Lucija (`canaries`) | Lasten svet (`world-canaries.js`): deževni gozd, vas ob zalivu, palme, morje, zvok (#1238); `dodelava/canaries-2` (#1646): 9 imen po OSM (Anse La Verdue na 2,73 km po odločitvi A 6. 12., razgledišče, Nad zalivom), svetla barva avtov. | 3 | #1018, #1141, #1238, #1646 | biketraveler, jure.kopac26 |
 | Vaoala, Samoa (`vaoala`) | Svet je skupni prelaz brez obcestja, 4 zanimivosti. Manjkata deževni gozd in obala pod cesto. | 3 | #1138 | croatiadata |
 | Mã Pí Lèng, Vietnam (`mapileng`) | Svet je skupni (`world-kratke.js`), 4 zanimivosti. Manjkajo kanjon reke in terase. | 3 | #1153 | croatiadata |
 | Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov. Manjka rastje (paket G), opis je kratek. | 2 | #1166 | |
