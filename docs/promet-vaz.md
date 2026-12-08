@@ -36,7 +36,7 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 | 15 | langur | LANGUR | dolga nizka električna limuzina, CN | 4,72 m × 1,85 × 1,44 | bela, biserno bela | [8] |
 | 16 | harza | HARZA | majhen zaobljen električni hatchback, CN | 3,78 m × 1,715 × 1,54 | svetlo mentolna, bledo zelena | [7], [9] |
 | 17 | muntzak | MUNTŽAK | kompaktna limuzina s 4 vrati, MY | 4,65 m × 1,815 × 1,445 | bela, srebrno bela, biserno bela | [10], [9] |
-| 18 | zerjav | ŽERJAV | limuzina s 4 vrati, ravne linije, MY | 4,67 m × 1,806 × 1,474 | srebrna, svetlo siva | [10], [9] |
+| 18 | mosusar | MOŠUSAR | limuzina s 4 vrati, ravne linije, MY | 4,67 m × 1,806 × 1,474 | srebrna, svetlo siva | [10], [9] |
 | 19 | kamosika | KAMOŠIKA | mikro električni oglat avto s 3 vrati, CN | 2,92 m × 1,493 × 1,62 | svetlo modra | [7], [9] |
 | 20 | siamang | SIAMANG | kompaktni električni SUV, CN | 4,455 m × 1,875 × 1,615 | modrozelena | [7], [8] |
 
