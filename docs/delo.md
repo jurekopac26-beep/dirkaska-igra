@@ -40,7 +40,7 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | cusco | Dodelava: Cusco, Peru | 4 | biketraveler | čaka | #1605 |
 | bikernieki | Dodelava: Biķernieki, Latvija | 4 | biketraveler | v delu | #1657 |
 | lusail | Dodelava: Lusail, Katar | 4 | biketraveler | v delu | #1653 |
-| spa | Dodelava: Spa, Belgija | 4 | partyslo | prosto | #1479, #1586 |
+| spa | Dodelava: Spa, Belgija | 4 | jure.kopac26 | v delu (#1586; Matej 8. 12., 22.35) | #1479, #1586 |
 | rbring | Dodelava: Štajerska, Avstrija | 4 | biketraveler | v delu | #1655 |
 | montreal | Dodelava: Montréal, Kanada | 4 | partyslo | predaja/čaka CI | #1664 |
 | katu | Dodelava: Katu-Jaryk, Rusija | 4 | biketraveler | prosto | — |
