@@ -1,7 +1,7 @@
 /* Vaoala, Samoa: the English of its words on the HUD and of its escape (Lang.tr, Lang.place). Loads before js/lang.js (index.html). */
 (function (g) {
   const t = {
-    'Gozd nad Vaoalo': 'Forest above Vaoala', 'Do Tiapapate': 'To Tiapapata',   // (Vaoala: the HUD, the results of an escape; Letava, Vaoala and Tiapapata stay as they are, the heights by the rules of Lang.place)
+    'Gozd nad Vaoalo': 'Forest above Vaoala', 'Stojnice s sadjem': 'Fruit stalls', 'Igrišče v Vaoali': 'Vaoala court', 'Do Tiapapate': 'To Tiapapata',   // (Vaoala: the HUD, the results of an escape; Letava, Vaoala and Tiapapata stay as they are, the heights by the rules of Lang.place)
   };
   (g.LangProge = g.LangProge || {})['vaoala'] = t;
   if (typeof module !== 'undefined' && module.exports) module.exports = t;
