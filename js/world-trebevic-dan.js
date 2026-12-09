@@ -7,7 +7,7 @@
    the ambulance and the fire engine below the start, a tow truck and a second ambulance above the finish, and very few people watching.
    No lettering, no emblems, no names. Static scenery in the builder's chunks (no new material, no new draw call), all of it at or beyond
    the barrier line: out of the cars' reach, nothing here collides; driving is not touched. Own random stream.
-   MOZNOST: 'A' the least (tape, bales, marshals, one canopy, the police at the closure), 'B' (the recommended one) adds the tyres, the
+   MOZNOST: 'A' the least (tape, bales, marshals, one canopy, the police at the closure), 'B' adds the tyres, the
    plastic barriers, the rescue vehicles, more canopies and a taped spectator place at Vidikovac with a few people, 'C' adds a few small
    tents and people on the meadows of the ridge and their cars. */
 (function () {
@@ -16,7 +16,7 @@
   const API = World.api, { TAU, box, caGround, clamp, cone, cyl, parkedCar, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const MOZNOST = 'B';   // 'A', 'B' (recommended) or 'C': docs/slike/trebevic-dan-dirke/
+  const MOZNOST = 'C';   // default C (Matej, 9. 12.); 'A', 'B' or 'C': docs/slike/trebevic-dan-dirke/
 
   World.ext.trebevicDan = function ({ scen, excluded, out, roadDist, marks }) {
     const M = MOZNOST === 'A' ? 1 : MOZNOST === 'C' ? 3 : 2, R = rng(5207), PI = Math.PI;
