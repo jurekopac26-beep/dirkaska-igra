@@ -98,20 +98,11 @@
   // 8–60 m from the road). The builder puts it on the whole ground material, so the lava and the houses' pale ground, which are no plants,
   // are divided by it beforehand and come out as they were (tools/quezaltepeque/izvoz.mjs prints the builder's and warns if they part).
   const QZ_TLA = [1.113, 0.967, 1.293];
-  // Option B of Realizem G (off unless the page's address has qzb=1; the choice: docs/vprasanja.md): where the game has scrub off the old lava, the
-  // share of trees is the share of cells whose crowns are 5 m and higher (Meta / WRI canopy height; tools/quezaltepeque/meritev.py -k): by 250 m
-  // of the lap within 60 m of the road, one share for the land farther out; the trees there 5-11 m (the measured quartiles 6, 8 and 10 m)
-  const QZ_KR = [30, 79, 70, 42, 11, 0, 12, 0, 29, 12, 68, 70, 18], QZ_KR_FAR = 24, QZ_B = typeof location !== 'undefined' && /[?&]qzb=1(&|$)/.test(location.search);
   const QZ_WOODS = {
     n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
       if (x != null && qzLava(x, z) > 0.5) return [2, 0.7 + r2 * 1.1, 1.3 + r3 * 0.6];   // (on the lava: low bushes only)
-      if (QZ_B && cl === 2 && x != null) {
-        const nn = nrNear(x, z), T = API.T, kr = (nn.i >= 0 && nn.dd <= 60 ? QZ_KR[Math.min(QZ_KR.length - 1, Math.floor(nn.i / T.N * T.len / 250))] : QZ_KR_FAR) / 100;
-        if (r >= kr) return [2, 1.4 + r2 * 1.8, (1.4 + r2 * 1.8) * (1.3 + r3 * 0.4)];
-        const s = r < kr / 3 ? 0 : 1, h = (5 + r2 * 6) * (far ? 1.06 : 1); return [s, h, h * (s === 0 ? 0.42 + r3 * 0.12 : 1.05 + r3 * 0.3)];   // (a palm to two broadleaves, as in the scrub before)
-      }
       const sp = cl === 1 ? (r < 0.65 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.5 ? 0 : 1) : r < 0.25 ? 0 : r < 0.6 ? 1 : 2;
       let h = sp === 0 ? 10 + r2 * 7 : sp === 1 ? 7 + r2 * 6 : 1.4 + r2 * 1.8; if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
