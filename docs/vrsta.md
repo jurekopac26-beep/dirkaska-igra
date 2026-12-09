@@ -11,7 +11,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
-| Montréal: dan dirke (UKAZ 15.55, #1627) | partyslo | `dodelava/montreal-dan-dirke` | ob »ok« | v delu 9. 12.; možnosti A/B/C, kartica `dd-montreal`. |
+| Montréal: dan dirke (UKAZ 15.55, #1627) | partyslo | `dodelava/montreal-dan-dirke` | ob »ok« | 9. 12.: izbrana C, vklopljeno; slika `docs/slike/dd-montreal/C-1.webp`. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

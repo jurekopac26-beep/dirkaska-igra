@@ -9,7 +9,7 @@
    their traffic lights hung over the road on mast arms in the Québec way, stop signs, hydrants, bins, lamps, cabinets and bollards, all of
    it knockable: World props, Core's loose props), trees from the land cover, ships on the river and in the seaway, and the view beyond
    the near island (the towers of downtown Montréal, Mount Royal, the Jacques-Cartier bridge, the south shore), drawn as a backdrop
-   that moves with the camera (inside its far plane); the race day behind the walls (mtRaceDay, ?dd=a|b|c, off until its decision).
+   that moves with the camera (inside its far plane); the race day behind the walls (mtRaceDay, ?dd=a|b|c|0, C by default: decision dd-montreal).
    Only place names; no names of the circuit, events, people, firms or brands.
    ========================================================================= */
 (function () {
@@ -146,7 +146,7 @@
     tag(() => mtBuildings(ctx), 'mtBuildings');
     tag(() => mtRoads(ctx), 'mtRoads');
     tag(() => mtJunctions(ctx), 'mtJunctions');
-    tag(() => { out.raceDay = mtRaceDay(ctx); }, 'mtRaceDay');   // (the race day: decision dd-montreal, off on main until »ok«)
+    tag(() => { out.raceDay = mtRaceDay(ctx); }, 'mtRaceDay');   // (the race day: decision dd-montreal, C by default)
     tag(() => mtTrees(ctx), 'mtTrees');
     let fade = null; tag(() => { fade = mtBridges(ctx); out.bridgeEnds = ctx.bridgeEnds; }, 'mtBridges');
     tag(() => mtBasin(ctx), 'mtBasin');
@@ -644,14 +644,14 @@
     const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; C.root.add(m);
   }
 
-  /* ---- the race day (decision dd-montreal; ?dd=a|b|c, off without it until »ok«: MT_DD_ON): only what a race day adds behind the walls,
+  /* ---- the race day (decision dd-montreal; ?dd=a|b|c|0; C by default: MT_DD_ON): only what a race day adds behind the walls,
      from public descriptions (docs/proge/montreal-dan-dirke.md). A: the marshals' posts (a white hut, the light panel on its pole, two
      marshals in orange) and the temporary fences with their dark green screens along the park's straights. B: A, the recovery trucks at
      the exits of the slow corners, camera scaffolds, the island's roads closed with water barriers and cones and a marshal, portable
      toilets and canopies by the stands. C: B, two scaffold footbridges over the straights, a fire truck and a medical car, more canopies,
      blank screens facing the stands. No lettering, no emblems; staff only (no more fans). All static, in the builder's chunks (no new
      material), beyond the barrier line: nothing here collides. Own random stream. ---- */
-  const MT_DD_DEF = 'b', MT_DD_ON = false;   // (the recommended level; MT_DD_ON true once the decision dd-montreal says »ok«)
+  const MT_DD_DEF = 'c', MT_DD_ON = true;   // (decision dd-montreal: C, full, on; #1627 17.35 and 18.00)
   function mtDdLevel() {
     let q = null; try { q = new URLSearchParams(location.search).get('dd'); } catch (e) { q = null; }
     q = q && q.toLowerCase(); if (q === 'a' || q === 'b' || q === 'c') return q; if (q === '0' || q === 'off') return null;

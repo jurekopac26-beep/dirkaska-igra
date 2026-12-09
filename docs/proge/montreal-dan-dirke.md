@@ -45,7 +45,7 @@ Orodje: `node tools/shot.mjs montreal --m 440,590 --lezece --q dd=<a|b|c>`.
 
 ## Odločitev
 
-Kartica `dd-montreal` (stran Odločitve): A, B ali C. Ob »ok« se `MT_DD_ON` postavi na `true` z izbrano ravnjo v `MT_DD_DEF`.
+Kartica `dd-montreal`: izbrana **C (polno)** (#1627, 17.35 in 18.00). `MT_DD_ON = true`, `MT_DD_DEF = 'c'`; `?dd=a|b` za primerjavo, `?dd=0` izklopi. Slika privzetega stanja (kamera za avtom, 440 m): `docs/slike/dd-montreal/C-1.webp`.
 
 ## Mostovi (popis #1625)
 
