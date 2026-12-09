@@ -40,9 +40,10 @@
 8. Gozdna ograja in vrata (vsa dolžina gozda).
 
 ## Viri
+- **Samo za raziskavo.** V igri so lega, potek, višine, rastje in stavbe samo iz OSM in javnih višinskih modelov ter rabe tal (prva alineja, z licencami v `README.md`, »Zasluge«). Drugi viri spodaj so le ozadje za značaj kraja (npr. splošni skånski slog gradnje za izbiro barv sten in streh); iz njih v igro ni prevzet noben podatek, besedilo ali slika.
 - © OpenStreetMap (ODbL 1.0); Copernicus DEM GLO-30; ESA WorldCover 2021 (CC BY 4.0); Meta in WRI, višina krošenj (CC BY 4.0) — že v `README.md`, »Zasluge«.
 - SGU (Sveriges geologiska undersökning): opis karte Af 149 (resource.sgu.se/dokument/publikation/af/af149beskrivning), poročilo Rm 132.
 - Sveriges nationalparker, Söderåsen: »about the park«, »geology«, geološki vodnik (sverigesnationalparker.se).
 - SMHI: normalne vrednosti 1991–2020, »Sveriges klimat«, letno poročilo 2025 (smhi.se); povzetek SVT »normalt årsväder«.
-- Länsstyrelsen Skåne: kulturmiljöer Kumlatoftagården, Jöns Jönsgården i Kattarp; kulturmiljöprogram Svalöv; Lomma kommun, »Skifteslandskapets bebyggelse 1850–1920«.
+- Länsstyrelsen Skåne: kulturmiljöer, kmetiji v Kumlatofti in Kattarpu; kulturmiljöprogram Svalöv; Lomma kommun, »Skifteslandskapets bebyggelse 1850–1920«.
 - Opombi: strani sv.wikipedia.org in smhi.se iz te seje niso bile dosegljive (omrežje); podatki SMHI so iz iskalnih povzetkov uradnih strani in jih je treba ob naslednji seji preveriti na viru.
