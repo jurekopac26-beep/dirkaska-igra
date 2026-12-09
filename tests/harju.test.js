@@ -1,8 +1,9 @@
 // Harju, Finska: the Jyväskylä city special stage on the Harju ridge at its real scale (point-to-point, one run, 2.47 km from flag to flag;
 // docs/proge/harju.md). The track's identity (a time-trial rally stage, not a test track nor one waiting for a choice, the road 4 m half-width);
-// the 16 corner names in their order from the start, each on the road with two or more commentator's lines; the three bale chicanes; the
-// surfaces (the gravel stretches and the paving stones before the finish); the heights (about 43 m between the foot of the ridge and the water
-// tower); the medals (gold < silver < bronze, dry and wet, the rain slower); a whole run on the autopilot, dry and in the rain.
+// the named places in their order from the start (the 12 that every version of the track keeps, 16 or more in all), each on the road with two or
+// more commentator's lines; the flyover and the turn numbers, where the track has them (#1606); the three bale chicanes; the surfaces (the gravel
+// stretches and the paving stones before the finish); the heights (about 43 m between the foot of the ridge and the water tower); the medals
+// (gold < silver < bronze, dry and wet, the rain slower); a whole run on the autopilot, dry and in the rain.
 //   node tests/harju.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -22,15 +23,22 @@ check('track: "Harju, Finska" (English "Harju, Finland"), open, one run, a rally
   && Math.abs(T.raceLen / 2470 - 1) < 0.02 && T.w === 4 && !def.test && !def.pending,
   `${T.raceLen.toFixed(1)} m (${((T.raceLen / 2470 - 1) * 100).toFixed(2)} %)`);
 
-// 2. the corners: the 16 names in their order from the start line, each on the road and in the race length, two or more commentator's lines
-// for each
+// 2. the named places: 16 or more, in their order from the start line, each on the road and in the race length, two or more commentator's
+// lines for each; among them the 12 that every version of the track keeps (only street and place names), in this order
 {
-  const order = ['Yliopistonkatu', 'Prva lasnica', 'Stopnice na pobočju', 'Zavoj na makadam', 'Harjun nousu', 'Vesilinna', 'Ihantolantie', 'Harjun stadion',
-    'Lyseon lukio', 'Keski-Suomen talo', 'Pitkäkatu', 'Stari bor', 'Harjun puisto', 'Löylykatu', 'Normaalikoulu', 'Norssin kulma'];
-  const N = def.names;
-  check('corners: the 16 names in their order (Yliopistonkatu ... Norssin kulma), distances rising within the race length, two or more commentator\'s lines each',
-    N.map(c => c.n).join('|') === order.join('|') && N.every((c, k) => c.d >= 0 && c.d <= T.raceLen && (k === 0 || c.d > N[k - 1].d) && Array.isArray(c.say) && c.say.length >= 2 && c.say.every(s => typeof s === 'string' && s.length > 5)),
-    N.map(c => `${c.n} ${c.d}`).join(', '));
+  const keep = ['Yliopistonkatu', 'Prva lasnica', 'Stopnice na pobočju', 'Zavoj na makadam', 'Harjun nousu', 'Vesilinna', 'Ihantolantie', 'Harjun stadion',
+    'Pitkäkatu', 'Stari bor', 'Harjun puisto', 'Löylykatu'];
+  const N = def.names, got = N.map(c => c.n).filter(n => keep.includes(n));
+  check('names: 16 or more, the 12 kept ones in their order (Yliopistonkatu ... Löylykatu), distances rising within the race length, two or more commentator\'s lines each',
+    N.length >= 16 && got.join('|') === keep.join('|') && N.every((c, k) => c.d >= 0 && c.d <= T.raceLen && (k === 0 || c.d > N[k - 1].d) && Array.isArray(c.say) && c.say.length >= 2 && c.say.every(s => typeof s === 'string' && s.length > 5)),
+    `${N.length} names: ` + N.map(c => `${c.n} ${c.d}`).join(', '));
+}
+
+// 2b. the flyover (START, places along the road, CILJ) and the turn numbers (1..N in order along the modelled road), where the track has them
+if (def.fly || def.turnNos) {
+  const f = def.fly || [], tn = typeof def.turnNos === 'function' ? def.turnNos(T) : [];
+  check('flyover: START first, CILJ last, the places in order', f.length >= 4 && f[0][1] === 'START' && f[f.length - 1][0] === -1 && f[f.length - 1][1] === 'CILJ' && f.slice(1, -1).every((p, i, a) => p[0] > 0 && (!i || p[0] > a[i - 1][0])), `${f.length} points`);
+  check('turn numbers: 1..N in order between the start and the finish', tn.length > 5 && tn.every((t, i) => t.n === i + 1 && t.s > T.startS && t.s < T.finishS && (!i || t.s >= tn[i - 1].s)), `${tn.length} turns`);
 }
 
 // 3. the three bale chicanes (576, 1634 and 1812 m): the first right, the second left, the last right, each on the road with its pace-note span
@@ -42,7 +50,7 @@ check('track: "Harju, Finska" (English "Harju, Finland"), open, one run, a rally
     && nt.length === 3 && nt.every((x, k) => x[2] === 'chicane' && Math.abs(x[0] - [576, 1634, 1812][k]) < 5), `chicanes ${at.join(', ')} m, notes ${nt.map(x => x[0]).join(', ')} m`);
 }
 
-// 4. the surfaces: asphalt as the base, the gravel (makadam) on the ridge, in the park and beside the Keski-Suomen talo, the paving stones in
+// 4. the surfaces: asphalt as the base, the gravel (makadam) on the ridge, in the park and by the turnaround at the north end, the paving stones in
 // the last 140 m before the finish flag; the verge and walls cover the whole road
 {
   const kinds = def.surf.map(s => s[2]), last = def.surf[def.surf.length - 1];
