@@ -10,13 +10,13 @@ Prava severna zanka pri Nürburgu v Nemčiji v pravem merilu: en krog (20,7 km) 
 
 ## Raziskava kraja (dodelava; začel biketraveler, nadaljeval jure.kopac26, vodi partyslo)
 
-Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba tal, stavbe, mostovi, ledinska imena ovinkov, že v `js/tracks/nring.js`), SRTM (javna domena) in Copernicus DEM GLO-30 (višine, že v `NRING_H` in `dem`), javni opisi pokrajine (Hocheifel; podatki spodaj z oznako »opis« v tej seji niso bili preverjeni na spletu, ker je dostop do spletnih virov iz seje zaprt: preveri ob »ok«).
+Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba tal, stavbe, mostovi, ledinska imena ovinkov, že v `js/tracks/nring.js`), SRTM (javna domena) in Copernicus DEM GLO-30 (višine, že v `NRING_H` in `dem`), javni opisi pokrajine (Hocheifel). Podatki z oznako »opis« so preverjeni 9. 12. 2026 v javnih spletnih opisih (deželna izobraževalna knjižica o Eiflu, geološki pregledi visoke Eifel, podatki postaje DWD Nürburg-Barweiler); kjer so si viri različni, sta navedeni obe številki.
 
-- **Lega**: Hocheifel (visoka Eifel), Porenje-Pfalška, okoli vasi Nürburg, ~50,34° S, 6,95° V. Zanka teče okoli hriba z gradom Nürburg (bazaltni stožec, ~678 m, opis) v smeri urinega kazalca; od starta T13 na planoti proti zahodu, po Fuchsröhre v dolino potoka pri Breidscheidu, nato vzhodno navzgor pod Hohe Acht in po Döttinger Höhe nazaj.
-- **Višina** (DEM vzdolž črte): start T13 ~620 m, najnižje Breidscheid ~335 m, Hohe Acht (ovinek) ~617 m; razlika ~285 m na krogu 20,8 km. Vrh Hohe Acht (~747 m, najvišji v Eifel, opis) je ~2 km vzhodno od ovinka, zunaj pasu 60 m.
-- **Podnebje**: Köppen Cfb (zmerno, vlažno, hladna poletja; podatki #763); pogosta megla in nizki oblaki na planoti, dež vse leto, sneg pozimi (opis). V igri: `rainP` 0.45, `cloudTh` 0.22 (ostane).
+- **Lega**: Hocheifel (visoka Eifel), Porenje-Pfalška, okoli vasi Nürburg, ~50,34° S, 6,95° V. Zanka teče okoli hriba z gradom Nürburg (bazaltni stožec, 678 m, v enem viru 676 m; najvišje ležeči grad v Porenju-Pfalški; preverjeno) v smeri urinega kazalca; od starta T13 na planoti proti zahodu, po Fuchsröhre v dolino potoka pri Breidscheidu, nato vzhodno navzgor pod Hohe Acht in po Döttinger Höhe nazaj.
+- **Višina** (DEM vzdolž črte): start T13 ~620 m, najnižje Breidscheid ~335 m, Hohe Acht (ovinek) ~617 m; razlika ~285 m na krogu 20,8 km. Vrh Hohe Acht (747 m, najvišji v Eiflu: podnožje iz spodnjedevonskih kamnin, vrh iz bazalta; preverjeno) je ~2 km vzhodno od ovinka, zunaj pasu 60 m.
+- **Podnebje**: Köppen Cfb (zmerno, vlažno, hladna poletja; podatki #763); pogosta megla in nizki oblaki na planoti, dež vse leto, sneg pozimi (opis, ni številk). Postaja Nürburg-Barweiler (485 m, DWD): letne padavine po posameznih letih 470–680 mm (2016: 655, 2018: 470, 2020: 679, 2025: 614), sonca ~1650 ur (2024), pozimi do okoli −12 °C; januar podnevi okoli 2 °C, ponoči okoli −1 °C (preverjeno; tridesetletnega povprečja v virih ni bilo). V igri: `rainP` 0.45, `cloudTh` 0.22 (ostane).
 - **Rastje**: v pasu ob progi ~82 % gozda po OSM (`docs/realizem.md`); smrekovi nasadi, bukev, macesen, na Döttinger Höhe drevored in polja, ob jarkih grmovje (opis, OSM `landuse`/`natural`).
-- **Kamnina in tla**: spodnjedevonski skrilavci, droba (greywacke) in peščenjaki Renskega skrilavega gorovja; posamezni terciarni bazaltni stožci (grajski hrib, Hohe Acht) vulkanskega polja visoke Eifel; plitva rjava tla na preperelem skrilavcu (opis). V vkopih ob cesti siv razpokan skrilavec.
+- **Kamnina in tla**: podlaga so spodnjedevonske kamnine Renskega skrilavega gorovja (preverjeno; vrste kamnin: skrilavci, droba in peščenjaki, opis); na njih bazaltni stožci (grajski hrib, Hohe Acht) vulkanskega polja visoke Eifel, okoli 300 žrel na ~1000 km², dejavnih pred 46–18 milijoni let (alkalni olivinovi bazalti; preverjeno); plitva rjava tla na preperelem skrilavcu (opis). V vkopih ob cesti siv razpokan skrilavec.
 - **Gradnja ob cesti** (OSM): 61 stavb v pasu ob progi (stari števec; v igri je zdaj 127 od 128 vnosov `bld`, merjeno 6. 12. z `Render.world.stats`), zaselek Breidscheid v dolini, tribune in boksi pri T13, 5 mostov proge čez ceste (`brO`), 2 mosta čez progo (`brU`); maršalske hišice, ograje, kampi navijačev (Brünnchen, Pflanzgarten).
 - **Znamenitosti do 60 m** (OSM ledinska imena, vse že v `names[]`): Hatzenbach, Flugplatz (staro letališče na planoti), Schwedenkreuz (kamnit križ ob cesti), Fuchsröhre, Adenauer Forst, Breidscheid (most nad cesto v dolini), Ex-Mühle (nekdanji mlin), Bergwerk (nekdanji rudnik), Kesselchen, Karussell (betonska skleda), Hohe Acht, Brünnchen, Pflanzgarten, Schwalbenschwanz, Galgenkopf, Döttinger Höhe, Antoniusbuche (stara bukev), Tiergarten, Hohenrain.
 
@@ -29,3 +29,11 @@ Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba 
 - **Proračun**: drevesa 93 624 → 94 656, robna 4 295 → 4 614, brez novih klicev risanja (golden nring 176 klicev / 387 tisoč oglišč, meji 203 / 428).
 - **Stavbe in imena**: vseh 32 imen v `names[]` ima že vrstice, stavb je v igri 127 (vrstica v `docs/dodelava-prog.md` je bila zastarela). Komentator (`comm`) je v #1267 (biketraveler), tu ga ne podvajam.
 - **Sliki pred/po** (gozd ob ograji, 13,5 km, za avtom): `docs/slike/dodelava/nring-ograja-pred.webp`, `nring-ograja-po.webp` (drugo ime kot v #1267, brez spora ob združevanju).
+
+## Merilo Pikes Peaka: kaj ostane in zakaj (partyslo, 9. 12. 2026)
+
+- **Višina na HUD** (`alt`): ni dodana. `Track.altAt` višino računa linearno med startom in ciljem; na zanki sta start in cilj na isti višini (T13 ~620 m), zato bi HUD ves krog kazal ~620 m. Pravo višino bi dala samo sprememba skupne kode (`js/core.js`), kar ni del te dodelave.
+- **Številke ovinkov** (`turnNos`): niso dodane. Severna zanka ovinkov uradno ne številči, ima samo ledinska imena; ta so že vsa v `names[]` (32, z vrsticami).
+- **Prelet** (`fly`): ni dodan. Prelet se v igri začne samo na progah na čas (`timeTrial`, `js/game.js`), tu pa je dirka s 100 avti in letečim startom.
+- **Komentator** (`comm`) ostane v #1267 (biketraveler).
+
