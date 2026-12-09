@@ -6985,6 +6985,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     }).catch(() => { });   // (offline: stay on this version)
   }
   /* ---------------- the menu's bridge (js/menu.js): what the menu reads and does in the game ---------------- */
+  // the Atlas map's truck depot and airfield (js/kariera-mesta.js, PR #1573): their views for the map's windows (null: the file not there).
+  // Starting a depot race (a lent truck) and the filming come with the garage's change (#1560): start and film say false until then
+  let KMD = null;
+  function karieraMesta() {
+    const M = window.KarieraMesta; if (!M) return null;
+    if (!KMD) KMD = M.depo(Core.TRACKS);
+    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: () => false, film: () => false };
+  }
   const MenuBridge = {
     get S() { return S; },
     defs: () => Core.TRACKS,
@@ -7080,7 +7088,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     act: (a, el) => onAction(a, el),
     // the career's path of 1.0 (js/kariera.js; the menu shows it, part C): its view (null outside the career), and a cup started or
     // continued on the championship's engine (false: not now, a toast says why)
-    kariera: () => inCareer() ? Kariera.view(career, KP, ownedCats()) : null,
+    kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats()), { mesta: karieraMesta() }) : null,
     karieraStart(id) {
       const cup = KPC.find(c => c.id === id), M = Core.MODELS[S.car];
       if (!inCareer() || !cup) return false;
