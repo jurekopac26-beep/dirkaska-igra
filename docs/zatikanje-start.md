@@ -369,3 +369,16 @@ Matejeva odločitev 8. 12.: da. Prej je bila številka vsakega avta svoj klic ri
 - **Slika** (snopi posamič proti združenim, ista sličica): Monako ponoči izza avta 3 pike od 329 tisoč, največ 1/255; od zgoraj 3 pike, največ 9/255; Spa ponoči v dežju 1 in 2 piki (1/255 in 9/255).
 - **Test:** `tests/browser/carcull.test.mjs`: v posnetku se ob nobenem tekmecu ne riše oddaljena mreža.
 - **Ostaja:** od zgoraj na Monako ponoči 943 tisoč oglišč (nad ~900 tisoč; svet 486 tisoč, gledalci 126 tisoč, tekmec ~3300). Na bližnjega tekmeca 4 klici (karoserija, deli, formuli krilo in loputa) in senčni prehod; karoserije in delov ne združujemo, ker to sega v Trke #608.
+
+## 9. 12.: oglišča v pogledu od zgoraj, samo meritev in možnosti (#1319)
+
+Koda se ni spremenila; čaka Matejevo odločitev (videz).
+
+- **Izza avta (edina kamera vožnje, to meri `tests/browser/perf.test.mjs`) je vse pod mejo:** Monako ponoči 147 klicev / 798 tisoč oglišč, Batangas 231 / 880 tisoč, Sa Calobra 244 / 861 tisoč, Kotor 202 / 702 tisoč, Spa 218 / 607 tisoč (16 avtov, formule, noč, NIZKA, 844×390).
+- **Od zgoraj na polje** (posnetek: kamera na startu, fotografski način; 90 m za avtom, 30 m nad njim) mejo presegata Monako 228 / 929 tisoč in Batangas 270 / 926 tisoč; Kotor 838, Sa Calobra 829, Spa 680 tisoč.
+- **Kam gredo oglišča (Monako):** svet ~790 tisoč (od tega gledalci ~112 tisoč, senčni prehod sveta ~87 tisoč), avti ~139 tisoč: karoserija tekmeca 2334 × 15 v glavnem in še enkrat v senčnem prehodu, deli 948 × 15, kolesa 612 × 60, igralec ~10 tisoč. Monako je zamrznjen, sveta ne spreminjamo.
+- **Sence se ponoči vidijo** (brez luči, ki meče sence, se izza avta spremeni 64 tisoč pik, od zgoraj 27 tisoč, največ 47/255), zato senčnega prehoda ni mogoče izpustiti brez spremembe videza. Prihranka, ki se ne bi videl, nisem našel.
+- **Možnosti za odločitev** (levo zdaj, desno B; spodaj 4-kratna povečava):
+  - **A, brez spremembe:** meja velja za pogled izza avta in tam drži; posnetek od zgoraj ostane pri ~930 tisoč.
+  - **B, oddaljena mreža tudi v posnetku na startu** (ne v fotografskem načinu): tekmeci za 8 najbližjimi kameri in dlje od 33 m. Monako 201 / 890 tisoč, Batangas 243 / 887 tisoč. Oddaljeni avti so v povečavi malo svetlejši in brez drobnih delov (642 oziroma 688 pik razlike od 329 tisoč). Slike: `docs/slike/gneca-posnetek-monako.webp`, `docs/slike/gneca-posnetek-batangas.webp`.
+  - **C, kot B, a že za 4 najbližjimi:** Monako 195 / 881 tisoč, Batangas 232 / 874 tisoč; razlika sega bliže kameri.
