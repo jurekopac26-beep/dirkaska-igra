@@ -158,5 +158,4 @@ Skupna rezerva (O-8-7, točka 5): ko je lastna vrsta prazna ali blokirana, seja 
 | chamarel | Dodelava: Chamarel, Mavricij | 4 | biketraveler |
 | katu | Dodelava: Katu-Jaryk, Rusija | 4 | biketraveler |
 | portobelo | Dodelava: Portobelo, Panama | 4 | croatiadata |
-| spa | Dodelava: Spa, Belgija | 4 | partyslo |
 | killar | Dodelava: Killar, Indija | 2 | biketraveler |

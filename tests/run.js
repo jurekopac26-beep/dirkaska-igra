@@ -185,7 +185,7 @@ const RELATED = [
   [/^js\/nv(boat|water)\.js$/, ['browser/nvwater.test.mjs', 'browser/newver.test.mjs']],   // (the water course's bed, its jet skis at the pier, driving on the water)
   [/^assets\/landmarks\/|^tools\/znamenitost\/|^js\/vendor\/three/, ['znamenitost.test.js', 'browser/znamenitost-asfalt.test.mjs']],   // (the landmarks made in Blender: their budget, no pictures, their faces turned outwards, the game's reader)
   [/^js\/(znamenitost|world-hiva)\.js$/, ['browser/znamenitost-asfalt.test.mjs']],   // (no landmark, nor the simple one drawn until it comes, on the asphalt)
-    [/^tests\/lib\//, ['quick.test.js']],
+  [/^tests\/lib\//, ['quick.test.js']],
   [/^tests\/browser\/lib\.mjs$/, ['browser/quick.test.mjs']],
 ];
 const stem = (f) => path.basename(f).replace(/\.test\.m?js$/, '').replace(/\.[^.]+$/, '').toLowerCase();
