@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `canaries-dan-dirke`
+
+Dan dirke na progi Canaries, Saint Lucia (`js/world-canaries-dan.js`, PR #1646, privzeto 1; preizkus `?dan=a|b|c`). Na tej cesti ni bilo prave dirke, zato po regijski praksi (relije na Barbadosu: trak in redarji; smernice FIA: bale slame ali vodne pregrade). Vse za črto ograje, brez trkov, brez napisov in znamk, 11 redarjev, brez novih gledalcev; obremenitev 243 → 244 klicev, 838 → 841 tisoč oglišč. Slike v `docs/slike/canaries-dan-dirke/`. Kaj naj bo?
+
+1. **Ok, tako (priporočeno):** rdeče-beli trak na kolih, redarji z rumeno zastavo, tri bele in modre strehe (start, vas, cilj), stožci, bale slame na zunanji strani lasnice, policija in zapora na obeh koncih (`a-lasnica.webp`, `a-cilj.webp`, `a-vas.webp`).
+2. Samo zapora: policija in zapora na obeh koncih ter stožci, brez traku, redarjev, streh in bal (`b-lasnica.webp`, `b-cilj.webp`).
+3. Kot 1, a na lasnici oranžno-bele vodne pregrade namesto bal (`c-lasnica.webp`).
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
