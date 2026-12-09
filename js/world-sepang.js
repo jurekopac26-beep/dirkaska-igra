@@ -133,6 +133,7 @@
   //      barriers and off the service roads: nothing collides. Own random stream. Its level: SP_DAN ('A' the canopies, fences and staff
   //      only; 'B' and the fans on the banks, the motorcycles and the buses; 'C' and the fans at every big corner too)
   const SP_DAN = 'B';   // (B chosen; A and C: the pictures in docs/slike/sepang-dan-dirke/)
+  const SP_FANS = true;   // the fans on the banks (with their umbrellas and fences): false leaves B without them (as A recommends, until Matej's choice)
   function spRaceDay({ scen, exclPush, excluded, CR }, st) {
     const T = API.T, def = T.def, R = rng(9143), L = T.len, PI = Math.PI, nrSlope = API.nrSlope, nrLCf = API.nrLCf, crAt = API.crAt, crowdPut = API.crowdPut;
     const WHITE = [0.95, 0.95, 0.93], POLE = [0.62, 0.63, 0.65], STEEL = [0.68, 0.7, 0.72], DARK = [0.2, 0.21, 0.23], HIO = [1, 0.5, 0.08], HIY = [0.95, 0.86, 0.12];
@@ -234,7 +235,7 @@
     };
     if (SP_DAN !== 'A') {
       const turns = def.turns || [], pickT = SP_DAN === 'C' ? [0, 1, 3, 8, 9, 10, 11, 12, 13, 14] : [8, 9, 10, 11, 12, 13];   // (the hill stand's banks, Turns 9 to 14; with C every big corner)
-      for (const k of pickT) { if (!turns[k]) continue; const d0 = near(turns[k][0], turns[k][1]);
+      if (SP_FANS) for (const k of pickT) { if (!turns[k]) continue; const d0 = near(turns[k][0], turns[k][1]);
         for (const dd of [-50, -20, 15, 45]) for (const side of [1, -1]) if (R() < 0.6) bank(d0 + dd + (R() - 0.5) * 10, side); }
 
       /* ---- the service roads: rows of parked motorcycles (8 to 20 at a time, side by side), the shuttle buses waiting nose to tail ---- */
