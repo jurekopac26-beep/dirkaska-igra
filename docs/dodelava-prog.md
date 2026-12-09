@@ -86,7 +86,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Koror, Palau (`koror`) | Skupni prelaz z obcestjem (512), 4 zanimivosti. Manjkajo laguna in otočki. | 2 | #1142 | |
 | Savusavu, Fidži (`savusavu`) | Skupni prelaz z obcestjem (478), 4 zanimivosti. Manjka zaliv z mangrovami. | 2 | #1148 | |
 | Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | |
-| Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | |
+| Harju, Finska (`harju`) | Ima DEM (ArcticDEM), vrstice mestne preizkušnje (`introCity`, `goCity`) in 24 imen z vrsticami (8 novih iz OSM, do 60 m od ceste), prelet (`fly`) in številke zavojev (`turnNos`, po vrsti ob trasi, uradnega štetja ni); prava dolžina v meniju, nadmorske višine v opisu. Odprto: `cloudTh` (grafika). Pravni vir #1374, test #1496. | 1 | #1374, #1496 | jure.kopac26 |
 | Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | |
 | Medeu, Kazahstan (`medeu`) | Obcestje 872 vrstic, 9 zanimivosti z vrsticami. Manjkata drsališče in jez kot glavni točki. | 2 | — | croatiadata |
 | Porto Moniz, Portugalska (`portomoniz`) | Svet in obcestje, 12 zanimivosti. Manjkajo naravni bazeni in pečine po meri. | 2 | #1018, #1013, #982, #840 | |
