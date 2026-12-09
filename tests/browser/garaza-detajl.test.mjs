@@ -67,6 +67,10 @@ try {
       return { id: c.M.id, det: !!gd.detajl, dirt: c.v.dirtU && +c.v.dirtU.value.toFixed(3), mud: c.v.dirtW && +c.v.dirtW.value.toFixed(3), scr: c.v.scrU && +c.v.scrU.value.toFixed(3), n, bad, dark, stev: gd.stevilke, stanje: gd.stanje, hid, wheels: c.wheels.map(w => w.obj.visible), pop: !document.getElementById('g-popravi').hidden,
         car: JSON.parse(localStorage.getItem('tdgp-career') || '{}') }; });
     const s = await st();
+    { const tap = await page.evaluate(async () => { const fr = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), out = [];   // klik-avto d: a tap on the (damaged) car opens its menu
+        for (const [fx, fy] of [[0.45, 0.5], [0.3, 0.55], [0.15, 0.6]]) { __garage.closeMenu && __garage.closeMenu(); await fr(); const b = Garage3D.box('car'); __garage.onTap(b.x + b.w * fx, b.y + b.h * fy); await fr(); out.push(!!__garage.menu); }
+        __garage.closeMenu && __garage.closeMenu(); await fr(); return out; });
+      T.check(nm + ': a tap on the car opens its menu', tap.every(Boolean), JSON.stringify(tap)); }
     if (!mode) {
       T.check('the detailed model loads', s.id === 'kolibri' && s.det && s.n > 5, JSON.stringify({ id: s.id, n: s.n }));
       T.check('every mesh has a zone (or is a wheel\'s part)', s.bad.length === 0, s.bad.join());

@@ -4337,7 +4337,9 @@ const Garage3D = (function () {
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)); return Math.hypot(q.x - w.x, q.y - w.y) < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
         const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
-        return { key: 'car:body', kind: 'car' }; } }
+        const dz = cv.spec && cv.spec.skoda ? hurtPick(cv, p) : null; if (dz) return dz;   // (a dented panel, a part of the detailed model over it: the panel's own menu)
+        return { key: 'car:body', kind: 'car' }; }
+      if (!best && cv.spec && cv.spec.skoda) { const q = boxPt(cv); if (q) return hurtPick(cv, q) || { key: 'car:body', kind: 'car' }; } }   // (a lost part: the ray through the hole)
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
   /* ---------------- the floor: epoxy with a mirror image (a planar reflection drawn every frame at half size), blurred and faded ---------------- */
   // REF.depth: the mirror image's depth kept (WebGL2, or WEBGL_depth_texture): a pass (REF.gm) then writes the image again into REF.gt
@@ -4837,6 +4839,7 @@ const Garage3D = (function () {
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0 };
     const pb = bodyProbe(v); cv.probe = pb; cv.bb = pb.bb;
     cv.wheels = wheelsOf(v, M); root.userData.cv = cv;
+    cv.lining = kitLining(cv);
     rimTint(cv);
     carMats(cv); carDiet(cv, v.grp, false);
     if (v.blob) { v.blob.material.map = TX.under; v.blob.material.opacity = 0.9; v.blob.scale.set(1, 1, 1); v.blob.position.y = 0.012; mainOnly(v.blob); }
@@ -6747,6 +6750,20 @@ const Garage3D = (function () {
     const b = cv.v.body, G = b.geometry, U = G.userData || {}, has = (k) => !!U.kit && !!U.ranges && Object.keys(OPEN_KEY).some(n => OPEN_KEY[n] === k && U.ranges[n] && U.ranges[n].o[1] > U.ranges[n].o[0]);
     const g = partZone(b, G, P); return g && !has(g[0]) ? g : null;   // (a kit's own panel there: the tap missed it, the body's paint)
   }
+  // (klik-avto d: the damaged car (garaza-skoda C: dents, lost parts, cracked glass) answers a tap as the whole one: where the ray meets the body's box
+  // (a lost door: through the hole), its zone and the part on that side (a lost one: its menu, nothing to open); boxPt: that point, world)
+  function boxPt(cv) {
+    const b = cv.v.body, G = b && b.geometry; if (!G) return null; if (!G.boundingBox) G.computeBoundingBox(); b.updateMatrixWorld(true);
+    const r = _rc.ray.clone().applyMatrix4(new THREE.Matrix4().copy(b.matrixWorld).invert()), q = r.intersectBox(G.boundingBox, new V3());
+    return q ? q.applyMatrix4(b.matrixWorld) : null;
+  }
+  function hurtPick(cv, P) {
+    const b = cv.v.body, G = b.geometry, g = partZone(b, G, P); if (!g) return null;
+    const U = G.userData || {}, rg = U.kit && U.ranges || {}, z = b.worldToLocal(_pk.copy(P)).z, sk = cv.spec.skoda, DEL = typeof GarazaOsnova !== 'undefined' && GarazaOsnova.DEL || {};
+    const lost = new Set(((sk && sk.lost) || []).map(n => DEL[n]).filter(Boolean));
+    const nm = g[0] === 'car:door' ? (z < 0 ? 'doorL' : 'doorR') : g[0] === 'car:hood' ? 'hood' : ['trunk', 'tailgate'].find(n => rg[n]) || 'trunk';
+    return { key: g[0], kind: 'car', part: rg[nm] && rg[nm].o[1] > rg[nm].o[0] && !lost.has(nm) ? nm : undefined };
+  }
   function partZone(b, G, P) {
     if (!G.boundingBox) G.computeBoundingBox(); const bb = G.boundingBox, q = b.worldToLocal(_pk.copy(P)), L = bb.max.x - bb.min.x, Hh = bb.max.y - bb.min.y, hw = Math.max(Math.abs(bb.min.z), Math.abs(bb.max.z));
     if (!(L > 0.5) || !(Hh > 0.2)) return null; const fx = (q.x - bb.min.x) / L, fy = (q.y - bb.min.y) / Hh;
@@ -6754,6 +6771,27 @@ const Garage3D = (function () {
     if (fx < 0.16 && fy > 0.45) return ['car:trunk', null];
     if (fx > 0.3 && fx < 0.68 && fy > 0.2 && fy < 0.62 && Math.abs(q.z) > 0.7 * hw) return ['car:door', null];
     return null;
+  }
+  // (the inner faces of the doors, the lids and the fenders in the car's paint, as on a real car (vrata-blatniki b): only the garage's car, the
+  // race's as before; the lining's grey only (not the glass, the chrome, the black trim), its shading kept a little; the paint: the commonest
+  // light colour on the panel's outer face. Returns how many corners it painted)
+  const LINE_PARTS = ['doorL', 'doorR', 'trunk', 'tailgate', 'hood', 'fenderL', 'fenderR', 'quarterL', 'quarterR'];
+  function kitLining(cv) {
+    const b = cv && cv.v && cv.v.body, G = b && b.geometry, U = G && G.userData, A = G && G.attributes.color;
+    if (!U || !U.kit || !U.ranges || !A) return 0;
+    const ca = A.array; let n = 0;
+    for (const name of LINE_PARTS) {
+      const R = U.ranges[name]; if (!R || !R.o || !R.i || !(R.i[1] > R.i[0])) continue;
+      const h = new Map(); let best = -1, bc = 0;
+      for (let i = R.o[0]; i < R.o[1]; i++) { const r = ca[i * 3], g = ca[i * 3 + 1], bl = ca[i * 3 + 2]; if (Math.max(r, g, bl) < 0.3) continue;
+        const k = Math.round(r * 40) + ',' + Math.round(g * 40) + ',' + Math.round(bl * 40), c = (h.get(k) || 0) + 1; h.set(k, c); if (c > bc) { bc = c; best = i; } }
+      if (best < 0) continue;
+      const P = [ca[best * 3], ca[best * 3 + 1], ca[best * 3 + 2]];
+      for (let i = R.i[0]; i < R.i[1]; i++) { const r = ca[i * 3], g = ca[i * 3 + 1], bl = ca[i * 3 + 2], hi = Math.max(r, g, bl), lo = Math.min(r, g, bl);
+        if (hi > 0.25 || hi < 0.06 || hi - lo > 0.04) continue;
+        const s = clamp(0.7 + (r + g + bl) / 3 * 1.8, 0.7, 0.98); ca[i * 3] = P[0] * s; ca[i * 3 + 1] = P[1] * s; ca[i * 3 + 2] = P[2] * s; n++; } }
+    if (n) A.needsUpdate = true;
+    return n;
   }
   // (a door or a boot lid on its hinge, as render.js kitLoosen puts it: a lid across at its edge by the car's middle, at its top there, up
   // along its face; a door upright at its front edge on its outer face, outward; the parts on it, the start number on it go with it, the
