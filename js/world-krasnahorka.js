@@ -130,7 +130,7 @@
   // the small things on the verge (OSM nodes): the three STOP signs of the castle road (highway=stop, direction=backward: they face the traffic
   // coming down from the castle, so the race up sees their backs; [x, z, the point they face]), the nature board by the start (generic: no
   // text), the hiking guidepost below the castle (information=guidepost, ele 450: a post with blank white arrow boards, the marks of
-  // the two KST trails that meet there (OSM route=hiking: yellow 8734, green 5719): a coloured bar between white), a fire hydrant; the picnic place in the wood at the start (leisure=picnic_table, leisure=firepit, amenity=waste_basket)
+  // the two marked hiking trails that meet there (OSM route=hiking: yellow 8734, green 5719): a coloured bar between white), a fire hydrant; the picnic place in the wood at the start (leisure=picnic_table, leisure=firepit, amenity=waste_basket)
   const STOPS = [[-773.3, 910.2, -791.8, 906.0], [-1206.3, 1331.3, -1237.2, 1318.2], [-1266.0, 1311.6, -1291.2, 1302.8]], BOARDS = [[-18, -5.9]], GUIDE = [-1175.1, 1320.6], HYDRANT = [-1257.9, 1317.3];
   const PICNIC = { table: [-39.2, 24.4], fire: [-37.0, 22.6], bin: [-39.9, 21.1] };
   const CHAPEL = [-1390.3, 1399.5];   // (the wayside chapel under the castle: def.bld's, drawn here)
