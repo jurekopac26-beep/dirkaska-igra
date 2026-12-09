@@ -7000,6 +7000,85 @@ const Garage3D = (function () {
       else yield* wait(0.3);
       if (g) { g.visible = true; lit(1); } fitLog('lights'); },
     can: (car) => !!(car && car.root && car.root.getObjectByName('deli:luc_pod_avtom')) };   // (a car that draws the glow (DELI.dress); else the trolley as before)
+  // THE CHASSIS' PARTS by both arms (docs/garaza-animacije.md, option A: two arms, wheel by wheel; springs, dampers, anti-roll bars, the fuel
+  // cap, the tyre smoke): roka 1 takes the old one off at its spot (a grey stock one: the car draws none of them but the cap) and roka 2
+  // brings the new one off the regal, the bridge's half turn, roka 1 stands the old one in the regal's empty place, roka 2 puts the new one
+  // on; then the bridge on to the next spot (a wheel's two sides, an axle's two ends, the one cap). The wheel's parts with the car up on the
+  // lift. false (nothing planned, nothing moved): the one-arm show as before. The jobs: [side, rear]
+  const CHS = { vzmeti: [[-1, 0], [-1, 1], [1, 0], [1, 1]], amortizerji: [[-1, 0], [-1, 1], [1, 0], [1, 1]], stabilizatorji: [[-1, 0], [-1, 1]], dim_gum: [[-1, 1], [1, 1]], zamasek: [[-1, 1]] };
+  function* fitChassis(cv, nw, el, o, pc) {
+    const K = cv.kit, G = cv.v.grp, gq = G.getWorldQuaternion(new THREE.Quaternion()), ax = (x, y, z) => new V3(x, y, z).applyQuaternion(gq), hs = pc.hs, wh = el !== 'zamasek', l0 = lift, f0 = BRG.free, gd = ARM.gap + 0.02;
+    if (wh) setLift(FIT.lift);   // (the wheels' spots measured with the car up on the lift)
+    const back = () => { BRG.free = f0; if (wh) setLift(l0); };
+    const n0 = new V3().setFromMatrixColumn(pc.M, 2).normalize(), tip0 = new V3().setFromMatrixPosition(pc.M).addScaledVector(n0, hs.z + 0.004), grab = reachPlan(1, 'reach', tip0, n0.clone().negate());
+    if (!grab) { back(); return false; }
+    grab.tip = tip0; grab.pre = poseAt(1, 'reach', tip0.clone().addScaledVector(grab.d, -0.5), grab.d, grab.s.yaw); if (!grab.pre) { back(); return false; }
+    grab.off = tipM(grab.s, TL.reach + grab.ext).invert().multiply(pc.M);
+    const gp = grab.pre, sg = (a, b, p) => { const vx = b.s.x - a.s.x, vz = b.s.z - a.s.z, l = vx * vx + vz * vz, t = l > 1e-9 ? clamp(((p.s.x - a.s.x) * vx + (p.s.z - a.s.z) * vz) / l, 0, 1) : 0; return Math.hypot(a.s.x + vx * t - p.s.x, a.s.z + vz * t - p.s.z) >= gd; };
+    // (each job: its spot, the new part's place by its face out from the car, the way in beside the body, the two arms' gaps by the wing's checks)
+    const jobs = [];
+    for (const [sd, rear] of CHS[el]) { const S = partSpot(cv, el, sd); if (rear && el !== 'dim_gum') S.p.x = K.wrx;
+      const cT = S.p.clone().addScaledVector(S.out, hs.z + 0.03), pd = S.out.clone().multiplyScalar(0.5).add(ax(0, 1, 0)).normalize(), dirs = inDirs(S.out), NC = { k: 160 }, clr = (tip, s) => Math.hypot(s.x - gp.s.x, s.z - gp.s.z) >= gd && clearOf(G, tip, s, NC);   // (and the arm's base not by roka 2's at the regal)
+      let PL = null; BRG.free = true; for (const q of [pd, ax(0, 1, 0)]) if (!PL) PL = placePlan(1, 'reach', grab.off, cT, S.out, false, dirs, q, 0.3, clr);
+      if (!PL) { const c = cT.clone().addScaledVector(S.out, -0.06); PL = placePlan(1, 'reach', grab.off, c, S.out, false, dirs, ax(0, 1, 0), 0.3, clr); if (PL) cT.copy(c); }
+      BRG.free = f0; const pp = PL && PL.pre;
+      if (PL && pp && [[PL, gp], [pp, gp], [pp, grab]].every(([a, b]) => tyreGap(a, b)) && sg(pp, PL, gp) && sg(gp, grab, pp)) jobs.push({ S, cT, PL, pp, rear, sd }); }
+    back(); if (!jobs.length) return false;
+    const N = jobs.length, cpS = (q) => Object.assign({}, q), pk = (j) => ({ s: Object.assign({ y: ARM.Y0, yaw: 0, pitch: Math.PI / 2 }, ARM.park[j]), ext: 0 });
+    const hr = Math.min(0.3, Math.max(hs.y, hs.z) + 0.04), J0 = jobs[0], SP = J0.S;
+    fitLog('plan', { regal: true, drawer: false, arm: 1, tool: 'reach', el, sill: false, lid: false, lg: null, kind: null, exact: false, real: false, hop: 0, caps: 0, lift: wh ? FIT.lift : 0, wrench: false, two: true, lamp: false, jobs: N, spots: jobs.map(q => q.sd + (q.rear ? 'r' : 'f')).join(), side: SP.sd, hit: SP.hit, at: SP.p.toArray().map(q => +q.toFixed(2)), out: SP.out.toArray().map(q => +q.toFixed(2)), ext: +grab.ext.toFixed(2), turn: +J0.PL.turn.toFixed(2) });
+    RGL.P.stay = true;   // (the regal in the picture till the part is back on it)
+    const V1 = rglView(grab, RGL.bays[pc.bay]);
+    for (const J of jobs) J.V = spotView(J.S);
+    const VW = (J) => view({ at: [(J.pp.s.x + gp.s.x) / 2, 1.5, (J.pp.s.z + gp.s.z) / 2], yaw: -0.75, pitch: 0.32, dist: 6.4, fov: 42 });
+    BRG.free = true; poseBridge(); BRG.p.copy(BRG.c); FIT.pass = [];
+    // (the passes looked for ahead, in the order they are needed: to the first spot; each job's half turn, then the bridge on to the next spot; the park)
+    const ps = (j) => RB[j].tool === 'reach' ? cpS(RB[j].s) : Object.assign(cpS(RB[j].s), { y: ARM.Y0, pitch: 0 }), e0 = (j) => RB[j].tool === 'reach' ? RB[j].ext : 0;
+    const P0 = passMk([ps(0), ps(1)], [e0(0), e0(1)], [J0.pp, gp], [0, 0]), all = [P0];
+    for (let j = 0; j < N; j++) { const J = jobs[j], X = jobs[j + 1];
+      J.PS = passMk([cpS(J.pp.s), cpS(gp.s)], [J.pp.ext, gp.ext], [gp, J.pp], [hr, hr]); all.push(J.PS);
+      if (X) { J.PE = passMk([cpS(gp.s), cpS(J.pp.s)], [gp.ext, J.pp.ext], [X.pp, gp], [0, 0]); all.push(J.PE); } }
+    const JL = jobs[N - 1], PK = passMk([cpS(gp.s), cpS(JL.pp.s)], [gp.ext, JL.pp.ext], [pk(0), pk(1)], [0, 0]); all.push(PK);
+    let fin = false; spawn((function* () { for (const P of all) while (!P.r && !P.sync && !fin) { P.g.next(); yield; } })());
+    // (the old part in roka 1's hand: the regal's piece, greyed as a worn stock one)
+    const stock = () => { const g = rglCopy(pc); g.traverse((m) => { const c = m.isMesh && m.geometry.attributes.color; if (!c) return; const A = c.array, n = c.itemSize;
+      for (let v = 0; v < A.length; v += n) { const l = 0.25 + (A[v] * 0.3 + A[v + 1] * 0.59 + A[v + 2] * 0.11) * 0.45; A[v] = l; A[v + 1] = l * 1.01; A[v + 2] = l * 1.04; } c.needsUpdate = true; }); return g; };
+    const puff = (J) => { for (let k = 0; k < 10; k++) puffs.emit(J.cT.x, J.cT.y, J.cT.z, J.S.out.x * rnd(0.2, 0.8) + rnd(-0.3, 0.3), rnd(0.1, 0.6), J.S.out.z * rnd(0.2, 0.8) + rnd(-0.3, 0.3), 0.55, 0.1, 0.45, [0.78, 0.78, 0.8], 0.35, -0.2, 2.2, 0.02); };
+    // 1: the car up (the wheels' parts) as both arms wake and the bridge brings roka 1 over the first spot, roka 2 over the regal
+    const L = { up: !wh }; if (wh) spawn((function* () { yield* liftUp(cv, FIT.lift, false, 0.35); L.up = true; })());
+    yield* par(armTool(0, 'reach', 4), armTool(1, 'reach', 4));
+    yield* par(tyrePass(J0.pp, gp, 0.8, null, P0), camTo(J0.V, 0.8)); yield* waitFor(() => L.up, 8);
+    let old = null, swapped = false;
+    for (let j = 0; j < N; j++) { const J = jobs[j], { PL, pp } = J;
+      // 2: roka 1's reach onto the old part, off with it (a grey stock one in its hand)
+      yield* armExt(0, PL.s, PL.ext, 0.3, EZ.sine); poseArm(0); SFX.wrench();
+      const Mh = tipM(RB[0].s, tipLen(RB[0])).multiply(PL.off), so = stock(); so.matrix.copy(Mh); so.matrixWorldNeedsUpdate = true; puff(J); hold(0, so, Mh); fitLog('off', { j });
+      // 3: roka 1 up with it as roka 2 lifts the new one off the regal (a part of the regal given back before: its place whole again), the camera to the regal
+      yield* par(armExt(0, pp.s, pp.ext, 0.3), camTo(V1, 0.5), armExt(1, grab.s, grab.ext, 0.4));
+      if (old) { const k = RGL.ret.indexOf(old); if (k >= 0) RGL.ret.splice(k, 1); disposeTree(old); rglHide(pc, false); old = null; }
+      { const cp = rglCopy(pc); rglHide(pc, true); pc.take = FIT.n; hold(1, cp, pc.M); } SFX.clunk(0.3); fitLog('grab', { j, rgl: +RGL.P.k.toFixed(2) });
+      yield* armExt(1, gp.s, gp.ext, 0.3);
+      // 4: the bridge half round, each part turned in its hand as it is to go
+      fitLog('pass', { j }); yield* par(camTo(VW(J), 0.5), tyrePass(gp, pp, 0.9, [[0, grab.off, hr], [1, PL.off, hr]], J.PS));
+      // 5: roka 1 stands the old one in the empty place
+      yield* par(camTo(V1, 0.45), armExt(0, grab.s, grab.ext, 0.4)); poseArm(0); old = letGo(0); RGL.ret.push(old); SFX.clunk(0.3); fitLog('put', { j, where: 'regal' });
+      // 6: roka 1 back as roka 2 puts the new one on; the car the new one's by the first
+      yield* par(camTo(J.V, 0.45), armExt(0, gp.s, gp.ext, 0.3), armExt(1, PL.s, PL.ext, 0.45, EZ.sine));
+      puff(J); SFX.clunk(0.5); disposeTree(letGo(1)); if (!swapped) { fitSwap(cv, nw, wh); swapped = true; }
+      fitLog('swap', { j, deli: deliKey(cur.spec), car: cur === nw, old: 'stock' }); hud('step', { kind: el, i: j + 1, n: N });
+      // 7: roka 2 back off it; the bridge on to the next spot (roka 1 to it, roka 2 to the regal)
+      yield* armExt(1, pp.s, pp.ext, 0.25, EZ.sine);
+      if (J.PE) { const X = jobs[j + 1]; yield* par(camTo(X.V, 0.6), tyrePass(X.pp, gp, 0.8, null, J.PE)); } }
+    // 8: the car down (the wheels' parts) as the arms go home with the bridge; the look at the last spot, KONČANO
+    const done = () => { if (!o.up && !o.more) { SFX.ping(1760); hud('done', { kind: el }); } };
+    let stowed = !wh, off = false;
+    if (wh) spawn((function* () { yield* lowerCar(cur, false, 0.5); yield* armsTo(0, 1.1); yield* carriageTo(LIFT.c0, 0.25); stowed = true; })());
+    spawn((function* () { yield* tyrePass(PK.Q[0], PK.Q[1], 1.0, null, PK); bridgeRest(); yield* par(armRest(0, 2.0), armRest(1, 2.0)); off = true; })());
+    yield* camTo(JL.V, 0.8); fitLog('down'); done();
+    yield* waitFor(() => stowed && off, 8); fin = true; yield* par(home(1.4), rglUnstay(1.4));
+    if (o.up) yield* upShow(o.up[0], o.up[1]);
+    return true;
+  }
   function* fitPart(el, spec, o) {
     const cv = cur; if (!cv) return; if (!o.np) { FIT.n++; FIT.log.length = 0; }   // (o.np: the aero kit's wing after its lip, the same show on)
     spawn(rglRestock());
@@ -7014,6 +7093,7 @@ const Garage3D = (function () {
     const arm2 = !regal && (el === 'aero' || (el === 'krilo' && !!o.cartAt) || !!tb);
     const i = regal || arm2 ? 1 : 0, tool = regal || arm2 ? 'reach' : 'gripper', sd = regal || arm2 ? -1 : 1, pc = regal ? pcs[0] : null, S = partSpot(cv, el, sd), K = cv.kit; let up = S.out.y > 0.7;
     const nw = makeCar(spec); nw.root.position.set(-30, 0, 0); tt.add(nw.root); renderer.compile(scene, camera);   // (its shaders made now: no stutter at the swap)
+    if (regal && CHS[el] && (yield* fitChassis(cv, nw, el, o, pcs[0]))) return;   // (the chassis' parts: both arms, wheel by wheel)
     // (a head lamp: the car's own as it draws it, the old car's and the new one's (lampPart: a car with lamp parts of their own); else the
     // option's part or a case)
     // (the front's other drawer parts by the headlamp's template (podaljšek, docs/garaza-animacije.md): the indicators and the grille, the
