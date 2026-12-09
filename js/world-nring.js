@@ -15,7 +15,7 @@
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
-  // the forest by the road (OSM: ~82 % of the 60 m band is woods): a tree's trunk no nearer than NR_T0 m past the barrier, a third of them
+  // the forest by the road (ESA WorldCover: ~76 % of the 8-60 m band is woods, the land cover 66 % since tools/proga/nring-gozd.py): a tree's trunk no nearer than NR_T0 m past the barrier, a third of them
   // thinned out to NR_T1 m (the strip the road keepers clear behind the rails); the floor there litter and moss, not a mown lawn (nrForestFloor)
   const NR_T0 = 2.0, NR_T1 = 4.5;
   function nrForestFloor(P) {   // NR.colMod: in the woods the mown verge ends ~2 m past the barrier, the forest floor from ~4 m (lighter where no crown is above)
