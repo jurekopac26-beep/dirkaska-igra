@@ -1,4 +1,4 @@
-// Tapini, Papua Nova Gvineja: the 0.5 km dirt road above the valley (docs/proge/tapini.md). Its name, an open road of one run, the length, the heights (the road falls ~60 m), the data of the import, a whole run on the autopilot.
+// Tapini, Papua Nova Gvineja: the 1 km dirt road above the valley (0.98 km since the lengthening of 9. 12. 2026) (docs/proge/tapini.md). Its name, an open road of one run, the length, the heights (the road falls ~100 m), the data of the import, a whole run on the autopilot.
 //   node tests/tapini.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -11,14 +11,14 @@ const def = C.TRACKS.find(d => d.id === 'tapini'), T = new C.Track(def);
 const range = (a) => { let lo = 1e9, hi = -1e9; for (let i = 0; i < T.N; i++) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); } return [lo, hi]; };
 let g = 0; for (let i = 0; i < T.N; i++) g = Math.max(g, Math.abs(T.grade[i]));
 
-// 1. the track: its name (a place and its country), the English one, an open road of one run, the length (0.5-0.75 km with the run-out, realKm 0.49), not frozen
-check('track: "Tapini, Papua Nova Gvineja" (English "Tapini, Papua New Guinea"), an open road of one run, 0.5-0.75 km with the run-out, realKm 0.49, not a test track nor one waiting for a choice',
-  def.name === 'Tapini, Papua Nova Gvineja' && def.en.name === 'Tapini, Papua New Guinea' && T.open && def.laps === 1 && T.len > 500 && T.len < 750 && !def.test && !def.pending,
+// 1. the track: its name (a place and its country), the English one, an open road of one run, the length (1-1.25 km with the run-out, realKm 0.98), not frozen
+check('track: "Tapini, Papua Nova Gvineja" (English "Tapini, Papua New Guinea"), an open road of one run, 1-1.25 km with the run-out, realKm 0.98, not a test track nor one waiting for a choice',
+  def.name === 'Tapini, Papua Nova Gvineja' && def.en.name === 'Tapini, Papua New Guinea' && T.open && def.laps === 1 && T.len > 1000 && T.len < 1250 && def.realKm === 0.98 && !def.test && !def.pending,
   `${T.len.toFixed(1)} m, ${def.laps} laps`);
 // 2. the heights (the real road's own): the range from the lowest to the highest and the steepest grade
 {
   const [lo, hi] = range(T.hy);
-  check('heights: the road falls 40-90 m, the steepest grade under 25 %', hi - lo > 40 && hi - lo < 90 && g < 0.25, `${(hi - lo).toFixed(1)} m, steepest ${(g * 100).toFixed(1)} %`);
+  check('heights: the road falls 80-130 m, the steepest grade under 25 %', hi - lo > 80 && hi - lo < 130 && g < 0.25, `${(hi - lo).toFixed(1)} m, steepest ${(g * 100).toFixed(1)} %`);
 }
 // 3. the scenery data
 check('scenery: terrain and land cover round the road', !!def.dem && !!def.lc, '');
