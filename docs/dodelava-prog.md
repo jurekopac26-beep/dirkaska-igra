@@ -72,7 +72,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Isalo, Madagaskar (`isalo`) | Svet 346 vrstic, brez DEM in rastja, 4 zanimivosti. Manjkajo peščenjaški grebeni in savana. | 3 | — | biketraveler |
 | Luanda, Angola (`luanda`) | Svet 466 + obcestje 402 vrstic, brez DEM. Manjkata zaliv z obalo in višina terena. | 3 | — | croatiadata |
 | Mombasa, Kenija (`mombasa`) | Svet 477 + obcestje 452 vrstic, brez DEM. Manjkajo staro mesto in obala z otokom. | 3 | #1174, #1145 | biketraveler |
-| Portobelo, Panama (`portobelo`) | Svet z DEM, rastjem, trdnjavo, carinarnico, cerkvijo; brez snega, dež 0,5, tropski zvok, nosati in kajmani (8. 12.). Manjkajo mangrove in ograje mostov. | 2 | #1633 | croatiadata |
+| Portobelo, Panama (`portobelo`) | Svet z DEM, rastjem, trdnjavo, carinarnico, cerkvijo; brez snega, dež 0,5, tropski zvok, nosati in kajmani (8. 12.). Tropski zvok samo za Portobelo (9. 12.); mangrove 144 m+ od ceste (ne rišemo), mostova z ograjo; pomol iz OSM (9. 12.). | 2 | #1633 | croatiadata |
 | Seul, Južna Koreja (`seoul`) | Svet 557 vrstic, brez DEM. Manjkata gore za mestom in reka. | 3 | #1148 | biketraveler |
 | Bâlea, Romunija (`balea`) | Skupni prelaz in `world-balea.js` (koče, žičnica, jezero po OSM), 15 zanimivosti z vrsticami, prelet, živali (gams, rjavi medved, ovce), svoj zvok (veter po višini, ovce, odmev krnice) in `cloudTh` 0,17 (#1562). Potok Bâlea (OSM `waterway=stream`, trak ~2,2 m s peno na strmih delih) zdaj viden in slišen kot potok. Nič ne manjka. | 1 | #1562, #763 | partyslo |
 | Canaries, Sveta Lucija (`canaries`) | Svet je skupni prelaz, 4 zanimivosti. Manjkata tropski gozd in vas ob zalivu. | 3 | #1018, #1141 | croatiadata |
