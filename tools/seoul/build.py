@@ -22,8 +22,9 @@ def s_of(lat, lon):
     x, z = ll_xz(lat, lon); return float(np.argmin(np.hypot(LINE[:, 0] - x, LINE[:, 1] - z))) * STEP
 
 # the start line on the south circular road and the finish line on Sowol-ro 3-gil (OSM's nodes of tools/seoul/config.json); the road before the
-# start (the grid) and after the finish (the cars past the line) is the same one-way road, ~245 m and ~237 m
-S0 = s_of(37.5451355, 126.9959928); S1 = s_of(37.5533420, 126.9793610)
+# start (the grid) and after the finish (the cars past the line) is the same one-way road, ~255 m and ~235 m (the start moved ~500 m back down
+# the same road on 9. 12. 2026, the extension to ~1:30 of driving: from OSM's node 55 of w357958296 to its node 21)
+S0 = s_of(37.5470551, 126.9992322); S1 = s_of(37.5533420, 126.9793610)
 def sidx(s): return int(min(NP - 1, max(0, round(s / STEP))))
 def xz(s): i = sidx(s); return [round(float(LINE[i, 0]), 1), round(float(LINE[i, 1]), 1)]
 
@@ -41,10 +42,10 @@ def game_heights():
 # ---- half widths by road (metres on the tool's line): the bus roads of the park two lanes wide, widened a little to race width; Sowol-ro's
 #      four lanes; its side street to the line ----
 WIDTHS = [  # [from, to, half width] in metres from the road's first point (the tool's s: OSM's ways in seoul.json)
-    (0, 1161, 4.6),        # the south circular road (남산남측순환로): the run-up, the pine wood, the city wall, up to the bus stops at the top
-    (1161, 2428, 4.4),     # the park road (남산공원길) past the tower and down the west side
-    (2428, 2651, 6.2),     # Sowol-ro (4 lanes one way)
-    (2651, 1e9, 5.0),      # its side street to the line (소월로3길) and the road past it
+    (0, 1674, 4.6),        # the south circular road (남산남측순환로): the run-up, the pine wood, the city wall, up to the bus stops at the top
+    (1674, 2940, 4.4),     # the park road (남산공원길) past the tower and down the west side
+    (2940, 3164, 6.2),     # Sowol-ro (4 lanes one way)
+    (3164, 1e9, 5.0),      # its side street to the line (소월로3길) and the road past it
 ]
 def widths():
     K = []
@@ -56,40 +57,42 @@ def widths():
 # ---- names on the HUD ({n: label, d: metres after the start line, say}): geographic and plain descriptions only (docs/nove-proge-1-0.md,
 #      Pravna varnost: the road and the park named after the poet without a name, the tower without its name). English: js/lang.js ----
 def h_at(d): return int(round(float(np.interp(S0 + d, np.arange(NP) * STEP, HT))))
-NAMES = [   # (each within 60 m of a real thing on the map: OSM's wood, viewpoints, the wall, the bus park, the poem stone, the library)
-    ('Borov gozd', 45, ['Into the pine wood!', 'Up through the pines of Namsan!']),
-    ('Južno pobočje', 160, ['Climbing the south slope, the pines close in!', 'Up the south slope, flat out between the trees!']),
-    ('Razgledišče', 290, ['Past the viewpoint, the whole city on the left!', 'The viewpoint, and Seoul spread out below!']),
-    ('Mestno obzidje', 575, ['Through the gap in the old city wall!', 'Along the old city wall now!']),
-    ('Ob obzidju', 780, ['Right beside the old stones of the wall!', 'The wall on the left, centuries old, and the car inches from it!']),
-    ('Parkirišče avtobusov', 900, ['Past the bus park below the summit!', 'The buses wait here, the race does not!']),
+NAMES = [   # (each within 60 m of a real thing on the map: OSM's tunnel below, the shelter, the wood, viewpoints, the wall, the bus park, the poem stone, the library)
+    ('Nad predorom', 85, ['Over the tunnel, the city traffic deep under the hill!', 'Above the tunnel under Namsan, and climbing!']),
+    ('Zavetje', 235, ['Past the roofed shelter, the walkers on their benches!', 'The shelter by the path, and up into the pines!']),
+    ('Borov gozd', 545, ['Into the pine wood!', 'Up through the pines of Namsan!']),
+    ('Južno pobočje', 660, ['Climbing the south slope, the pines close in!', 'Up the south slope, flat out between the trees!']),
+    ('Razgledišče', 790, ['Past the viewpoint, the whole city on the left!', 'The viewpoint, and Seoul spread out below!']),
+    ('Mestno obzidje', 1075, ['Through the gap in the old city wall!', 'Along the old city wall now!']),
+    ('Ob obzidju', 1280, ['Right beside the old stones of the wall!', 'The wall on the left, centuries old, and the car inches from it!']),
+    ('Parkirišče avtobusov', 1400, ['Past the bus park below the summit!', 'The buses wait here, the race does not!']),
     ('Namsan', None, ['Over the top of Namsan!', 'The top of the hill, and down the other side!']),
-    ('Pod stolpom', 1112, ['Under the tower on the summit!', 'Past the tower, flat out!']),
-    ('Dvojni desni', 1425, ['Two rights through the woods!', 'Double right, hard on the brakes!']),
-    ('Zahodno pobočje', 1600, ['Down the west slope now, the city through the trees!', 'Diving down the west slope!']),
-    ('Levi ovinek', 1830, ['A tight left in the woods!', 'Hard left, and keep it off the barrier!']),
-    ('Kamen s pesmijo', 2100, ['Past the poem stone in the park!', 'The old poem stone flashes by on the left!']),
-    ('V mesto', 2183, ['Out of the park and into the city!', 'Onto the city street, the line is close!']),
-    ('Knjižnica', 2350, ['Past the library, nearly there!', 'The library on the left, the line just ahead!']),
+    ('Pod stolpom', 1612, ['Under the tower on the summit!', 'Past the tower, flat out!']),
+    ('Dvojni desni', 1925, ['Two rights through the woods!', 'Double right, hard on the brakes!']),
+    ('Zahodno pobočje', 2100, ['Down the west slope now, the city through the trees!', 'Diving down the west slope!']),
+    ('Levi ovinek', 2330, ['A tight left in the woods!', 'Hard left, and keep it off the barrier!']),
+    ('Kamen s pesmijo', 2600, ['Past the poem stone in the park!', 'The old poem stone flashes by on the left!']),
+    ('V mesto', 2683, ['Out of the park and into the city!', 'Onto the city street, the line is close!']),
+    ('Knjižnica', 2850, ['Past the library, nearly there!', 'The library on the left, the line just ahead!']),
     ('Huam-dong', None, ['Into Huam-dong and the line!', 'Down among the houses, and the line!']),
 ]
 
-DESC = ('Mestna proga čez hrib Namsan sredi Seula: 2,5 km enosmernih parkovnih cest od južnega pobočja skozi borov gozd, mimo razgledišča '
+DESC = ('Mestna proga čez hrib Namsan sredi Seula: 3,0 km enosmernih parkovnih cest od južnega pobočja nad predorom skozi borov gozd, mimo razgledišča '
         'nad mestom in skozi vrzel v starem mestnem obzidju, ob obzidju na vrh pod stolpom, nato po zahodnem pobočju navzdol in po mestni '
         'ulici do cilja v Huam-dongu. Ograje ulične dirke, mesto in reka Han v daljavi.')
-DESC_EN = ('A city track over Namsan hill in the middle of Seoul: 2.5 km of one-way park roads from the south slope through the pine wood, past '
+DESC_EN = ('A city track over Namsan hill in the middle of Seoul: 3.0 km of one-way park roads from the south slope over the tunnel and through the pine wood, past '
            'the viewpoint over the city and through a gap in the old city wall, along the wall to the top below the tower, then down the west '
            'slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.')
 
 # medal times of the time trial (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje), dry and wet
-MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [90, 95, 102]}, 'winter': {'cs': [88, 92, 99], 'wet': {'cs': [107, 113, 121]}}}   # the stock rally car on the autopilot (74.2 s, in the rain 89.6 s, in winter 86.9 s, in the snow 106.1 s) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [91, 95, 103], 'wet': {'cs': [110, 116, 124]}, 'winter': {'cs': [107, 112, 121], 'wet': {'cs': [131, 138, 148]}}}   # the stock rally car on the autopilot (90.0 s, in the rain 109.1 s, in winter 105.7 s, in the snow 130.2 s; 9. 12. 2026, the start ~500 m back) x 1.01, 1.06, 1.14 (as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
-# the junction of the park road with Sowol-ro (the tool's s ~2406-2466): OSM's two ways meet at a node with a 3 m sideways jog (left R31,
+# the junction of the park road with Sowol-ro (the tool's s ~2919-2979): OSM's two ways meet at a node with a 3 m sideways jog (left R31,
 # right R8, left R48 on the raw line) that is not on the road; smoothed there only, tapered in and out, with a share of 0.4 (the autopilot
 # dry and wet, 3 and 12 rivals: 0 m off the asphalt, the line at most 1.3 m from OSM's; the drive review #1336, taken over from #1337)
-JUNCTION = (2406, 2466); JUNCTION_W = 0.4
+JUNCTION = (2919, 2979); JUNCTION_W = 0.4
 def line_smoothed():
     P = LINE.copy(); sm = ndimage.gaussian_filter1d(LINE, 3.0, axis=0, mode='nearest'); s = np.arange(NP) * STEP
     a, b = JUNCTION; w = np.clip(np.minimum(s - (a - 20), (b + 20) - s) / 20, 0, 1)[:, None] * JUNCTION_W
@@ -122,8 +125,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // (no names, signs or brands; the road and the park named after the poet without a name, the statue and the poem stone without words).
   // One card, four ways to drive it (def.modes), as Bâlea: a race over the closed road, a time trial, a duel in the traffic of the open road
   // (def.traffic) and a run from the police (generic patrol cars: def.police).
-  // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/seoul/config.json): every 5 m from ~245 m
-  // before the start line to ~237 m past the finish (the grid and the cars after the line); metres, origin = the tool's first point (the
+  // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/seoul/config.json): every 5 m from ~255 m
+  // before the start line to ~235 m past the finish (the grid and the cars after the line); metres, origin = the tool's first point (the
   // south circular road below the start), x east, z south. GENERATED by tools/seoul/build.py (edit the names, widths and text there).
   // Heights (SE_H): the ground model under the road (Copernicus DEM GLO-30 less the canopy and the buildings, smoothed, grades at most 12 %%),
   // metres above the sea, every 10 m of the road from its first point, decimetres. Data: the OSM-derived data in this file under the ODbL 1.0.
@@ -154,12 +157,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, two and a half kilometres over Namsan, right in the middle of the city, and you start {grid}.", "Here we are on Namsan, the city all around us. A race over the hill, and you line up {grid}.", "Welcome to Seoul! {cars} cars, up through the woods and down into the city. You start {grid}."],
+      introPass: ["Welcome to {track}! {cars} cars, three kilometres over Namsan, right in the middle of the city, and you start {grid}.", "Here we are on Namsan, the city all around us. A race over the hill, and you line up {grid}.", "Welcome to Seoul! {cars} cars, up through the woods and down into the city. You start {grid}."],
       goPass: ["And away they go, up into the pines!", "And they're off! Up to the tower!", "The race is on! Over the hill and into the city!"],
       introPassTT: ["Welcome to {track}! Over Namsan and down into the city, just you and the clock.", "Here we are below the pines of Namsan. {cps} checkpoints between you and the line.", "Welcome to {track}! No rivals this time, only the clock and the hill."],
       goPassTT: ["Green light! The clock is running!", "Go! Up to the tower!", "And you're away! Over the hill!"],
       introTraffic: ["Welcome to {track}, and the park roads are open today: buses, taxis and vans. Just you and {rival}, first down into the city wins!", "Here we are on Namsan. A duel with {rival} through the traffic. Mind the buses at the top!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Over the hill and lose them in the city!", "Here we are on Namsan, and the lights are already flashing. Two and a half kilometres to the city. Do not stop!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Over the hill and lose them in the city!", "Here we are on Namsan, and the lights are already flashing. Three kilometres to the city. Do not stop!"],
       escaped: ["You made it into the city! The police will have to wait for another day!", "Escaped! Over the hill and gone into the streets!"],
       summitRecord: ["In Huam-dong! A new personal best, {time}!", "Record run! {time} over Namsan!", "What a run! New personal best, {time}!"],
       summitEven: ["At the line in {time}. That is your record to the thousandth!", "{time} at the line, dead level with your best!"],
@@ -169,7 +172,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cps: %(cps)s,
     alt: %(alt)s,
     // the course flyover before a fresh time trial (Render.pkFly): its places, metres after the start line (-1: the finish)
-    fly: [[0, 'START'], [290, 'Razgledišče'], [575, 'Mestno obzidje'], [%(top)s, 'Namsan'], [1112, 'Pod stolpom'], [1600, 'Zahodno pobočje'], [2183, 'V mesto'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [235, 'Zavetje'], [790, 'Razgledišče'], [1075, 'Mestno obzidje'], [%(top)s, 'Namsan'], [1612, 'Pod stolpom'], [2100, 'Zahodno pobočje'], [2683, 'V mesto'], [-1, 'CILJ']],
     realKm: %(km)s,
     finish: %(finish)s,
     points: [%(pts)s]
