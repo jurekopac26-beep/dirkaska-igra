@@ -59,6 +59,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Zadnji desni", -20.4, 568, ["The last right, onto the main straight!", "Turn 15, and the run to the line!", "Through the final corner!"]],
       ["Ciljna ravnina", -9.6, 243.3, ["Down the main straight past the big grandstand!", "Flat out along the main straight, the pits on the right!", "The main straight, the lap is nearly done!"]],
     ],
+    comm: {
+      introOne: ['Welcome to {track}, out in the desert in the south of the island! One lap of five point four kilometres and fifteen turns, and you start {grid}.', 'Here we are at {track}. Sand and stone on every side, one lap, and you line up {grid} on the grid.', 'Welcome to {track}! A clockwise lap past the floodlight masts, from the hairpin of Turn 1 to the last right. One lap, and you start {grid}.'],
+    },
     turns: [[32.6,-546.3],[118.6,-487.5],[209.4,-514.9],[787.9,-393.7],[611.3,-205.3],[560.9,-127.1],[443.3,-124.3],[269,46.2],[299.3,-310.6],[228.6,-365.7],[205.3,350.9],[405.6,181.9],[696.9,267.2],[14,646.7],[-20.9,563]],   // the apexes of Turns 1-15 (their number boards): the right hairpin, the left out of it, the right kink, the right at the top, the esses (left, right, left), the hairpin in the valley, the long left, the tight left, the long left, the fast right, the right at the top of the climb, the right at the end of the long straight, the last right
     pit: [14.5, -385, 385, 5],   // pit lane on the right of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
     pitRow: [-60, 60],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sakhir.pitBox)
