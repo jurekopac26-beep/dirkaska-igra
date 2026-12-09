@@ -1,21 +1,19 @@
-**STANJE croatiadata · 23.00** (vsako uro, Matej 19.55)
+**STANJE croatiadata · 24.00** (vsako uro, Matej 19.55; od 23.30 koordinacija vseh računov biketraveler, #1625)
 
-**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam (UKAZ 22.45 #1625: vrsta CI 210, v teku 15, alarm zastoja velja, O-8-8).
-**UKAZ 18.50 prebran**, UKAZ 20.45, 21.45 in 22.45 prebrani. Matej 22.35: nove kartice na strani Odločitve (#1679 El Jem, #1595, #1596), izvede koordinacija biketraveler. Za croatiadata novih odločitev od 22.00 ni.
+**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam: **UKAZ 22.30 varovalka vrste O-8-8.8** (brez novih sej s kodo, dokler vrsta CI ni pod 30 in najstarejši pod 6 h). Vrsta zdaj 180.
+**UKAZ 18.50 prebran**, prebrani tudi UKAZ 20.45, 21.45, 22.30, 22.45, 23.45. »prejeto, croatiadata« na #1626 (7568507243).
+
+**Nova naloga (odločitev Mateja 23.40, #1626 7568135156):** Trki M2 #1595 in M3 #1596 (konflikta) prevzame croatiadata s Fable 5.2. Seji zaženem šele, ko varovalka vrste pade (pod 30 in pod 6 h); nato oznaka `v-delu:croatiadata`.
 
 **Teče:** nič s kodo.
-- Jqhn (#1503 Maracas) in MYfh (#1645 Chapman's Peak): blokirani, nepotisnjen spoj z `main`, čakata »Zavrzi« ali »Potisni«. Brez commita več kot 2 h, a imata nepotisnjeno delo, zato ju ne arhiviram.
+- Jqhn (#1503 Maracas) in MYfh (#1645 Chapman's Peak): blokirani, nepotisnjen spoj z `main`, čakata »Zavrzi« ali »Potisni«. Ne arhiviram (nepotisnjeno delo).
 
-**KONEC od 22.00:** nič. Zadnja KONEC (21.00–22.00, arhivirani):
-- #1643 (`meni/kamere-cd-2`): **Ready for review**, e92d1c7; `flight: false` za 6 prog brez heli json; menu.test 319/319, test:related 46/46.
-- #1733 (`meni/kamere-cd-3`, osnutek, osnova `meni/kamere-cd-2`): 7 preletov (medeu, silkeborg, tapini, tatev, trebevic, tuzla, zandvoort); pikesg izpuščen (različica Pikes). Zadnji commit brez polnega test:related. Združi se po #1643.
+**KONEC od 23.00:** nič. (Zadnja: 21.00–22.00 #1643 Ready, #1733 osnutek; obe seji arhivirani.)
 
 **Opozorila:**
+- `main` rdeč (Združevanje biketraveler 23.30): popravek #1722 (partyslo) čaka golden prek `golden.yml` (v vrsti od 15.00). Združitev do zelenega #1722 ni; naslednje okno 3.30.
 - #1663 Livorno: veja briše teste zamrznjenih prog; ne dotikam se.
-- #1516: pade 12 testov; #1517 Buriram: rebase in drugi push.
-- #1356: `races.test.js` pade (29/30).
-- Golden stoji, dokler se vrsta CI ne sprazni (po UKAZ 22.45 najstarejši zagon čaka od 7. 12.); Združevanje 23.30 samo, če se vrsta sprosti.
-- Ob 23.30 koordinacijo vseh računov prevzame biketraveler (#1625).
+- #1516: pade 12 testov; #1517 Buriram: rebase in drugi push; #1356: `races.test.js` pade.
 
 **Vprašanja (Matej):**
 1. #1503 / #1645: »Zavrzi« ali »Potisni«?
