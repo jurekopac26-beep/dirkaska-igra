@@ -16,7 +16,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     'Halfway Picnic Grounds': ['Halfway Picnic Grounds, flat out over the washboard!', 'Past the picnic grounds, the dust drifting into the trees!', 'Through the picnic grounds, the car skipping over the ripples!'],
     'Brown Bush Corner': ['Brown Bush Corner, brake early on the gravel!', 'Brown Bush Corner, the bushes on the inside grey with dust!', 'Round Brown Bush Corner, loose stones on the exit!'],
     'Ski Area': ['The Ski Area hairpin, a long slide on the loose gravel!', 'Round the Ski Area, dust rising over the old lift line!', 'The Ski Area hairpin, find the grip in the ruts!'],
-    'Glen Cove': ['Glen Cove, and the switchbacks on gravel are next!', 'Hard on the brakes by the old inn at Glen Cove, stones flying!', 'Past Glen Cove, the trees are thinning out!', 'Glen Cove, the TV helicopter right above the dust cloud!'],
+    'Glen Cove': ['Glen Cove, and the switchbacks on gravel are next!', 'Hard on the brakes at Glen Cove, stones flying!', 'Past Glen Cove, the trees are thinning out!', 'Glen Cove, the TV helicopter right above the dust cloud!'],
     "The W's": ["Into the W's on gravel! Hairpin after hairpin!", "The W's, left, right, left, the stones rattling under the car!", "Climbing the W's, nothing but loose granite and a long drop!"],
     'Cove Creek': ['Over Cove Creek, the road washed out here after every storm!', 'Cove Creek, mud in the ruts, out of the switchbacks!', 'Past Cove Creek, the air is getting thin!'],
     "Devil's Playground": ["Devil's Playground! Granite towers and a gravel road to the sky!", "Out across Devil's Playground, flat out on the loose stuff!", "Devil's Playground, lightning country, watch the clouds!"],
@@ -24,7 +24,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     'Double Cut': ['Through Double Cut, a long drift on the gravel!', 'Double Cut, one wide corner, keep it pinned!'],
     'Boulder Park': ['Boulder Park! Granite boulders and loose grus everywhere!', 'The Boulder Park switchbacks on gravel, over four thousand metres up!', 'Into Boulder Park, the summit is close!'],
     'Olympic': ['Round Olympic, the summit is in sight through the dust!', 'Olympic, one of the last gravel corners before the top!'],
-    'Summit': ['The cog railway and the summit in sight, bring it home on the gravel!', 'Up to the summit, the dust drifting over the station!', 'The Summit Visitor Center in sight, bring it home!'],
+    'Summit': ['The summit in sight, bring it home on the gravel!', 'Up to the summit, the dust drifting over the granite!', 'The top of the mountain in sight, bring it home!'],
   };
   TRACK_DEFS.push(Object.assign({}, P, {
     id: 'pikesg', name: 'Pikes Peak (makadam), ZDA', variantOf: 'pikes', roadSurface: 'makadam',
