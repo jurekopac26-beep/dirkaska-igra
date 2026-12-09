@@ -289,6 +289,15 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 2. Pol redkeje.
 3. Ne, odstrani skupino 117.
 
+### `dd-tatev`
+
+Tatev, dan dirke ob cesti H-46 (`js/world-tatev-dan.js`, raziskava `docs/proge/tatev-dan-dirke.md`): dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Armeniji (policija in betonski bloki na koncih, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo na startu, pri mostu in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/tatev-dan-dirke/A-0.webp`, `A-7175.webp`, `B-0.webp`, `B-7175.webp`, `C-0.webp`, `C-7175.webp`. Kaj naj bo?
+
+1. **B srednje (priporočeno):** zapore, trak, redar na vsaki serpentini, nadstreški na startu in cilju.
+2. A skromno: samo zapore, redarske točke in reševalna vozila.
+3. C polno: B in še stranišča, vozila ekip, majhne skupine gledalcev ob štirih serpentinah.
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
