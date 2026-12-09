@@ -97,7 +97,6 @@ Stolpec »Rok« (Matej 8. 12., predlog 10): proga z odprtim PR je dodelana in pr
 | Sa Calobra, Španija (`sacalobra`) | Svet 313 vrstic, 17 zanimivosti z vrsticami. Manjka »vozel« ceste kot glavna točka. | 2 | #1151 | croatiadata | 15. 12. |
 | Los Caracoles, Čile (`caracoles`) | Svet 775 vrstic, 32 zanimivosti (14 z vrsticami). Hotel in koče so škatle (`realizem.md`). | 2 | #1052, #763 | biketraveler | 15. 12. |
 | El Castaño, Venezuela (`elcastano`) | Na `main` še ni. Svet 49 vrstic, 4 zanimivosti z vrsticami. Oblačni gozd narodnega parka in reka sta le v podatkih rastja, brez obcestja, preleta, lastnega zvoka in številk ovinkov. | 4 | #1241 | biketraveler | 15. 12. |
-| Kudowa-Zdrój, Poljska (`kudowa`) | Na `main` še ni. Svet 35 vrstic, 5 zanimivosti z vrsticami. Za Cesto stotih ovinkov manjkajo številke ovinkov, smrekov in bukov gozd tik ob cesti ter potok; brez obcestja, preleta in zvoka. | 4 | #1241 | partyslo (8. 12., O-8-7) | 15. 12. |
 | Tatev, Armenija (`tatev`) | Skupni graditelj `world-kratke.js`, 9 zanimivosti z vrsticami, komentator. Manjkajo naravni kamniti most in samostan na skali kot glavni točki, žičnica čez sotesko, prelet, lasten zvok in številke 19 serpentin. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/tatev` | partyslo (8. 12., O-8-7) | 20. 12. |
 | Chamarel, Mavricij (`chamarel`) | Svet 99 vrstic, 6 zanimivosti z vrsticami, komentator. Manjkajo razgled na laguno in Le Morne, sladkorni trs in rdeča vulkanska prst ob vasi, obcestje, prelet in zvok. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/chamarel` | biketraveler | 20. 12. |
 | Trebević, Bosna in Hercegovina (`trebevic`) | Na `main` še ni. Svet 128 vrstic, 6 zanimivosti z vrsticami. Stara bob steza z brvjo čez cesto, razgled nad Sarajevom in ruševine utrdbe še niso dodelani; brez preleta, zvoka in številk lasnic. | 3 | #1241 | partyslo (8. 12., O-8-7) | 15. 12. |
@@ -122,7 +121,6 @@ Tatev in Chamarel sta na `main` (#1097, #1091). Ocena ostalih je v tabeli zgoraj
 |---|---|---|---|
 | El Castaño, Venezuela (`elcastano`) | #1090, #1118, #1241 | biketraveler | 15. 12. |
 | Stavrovouni, Ciper (`stavrovouni`) | #1092 | partyslo (8. 12., O-8-7) | 15. 12. |
-| Kudowa-Zdrój, Poljska (`kudowa`) | #1093, #1241 | partyslo (8. 12., O-8-7) | 15. 12. |
 | Meteora, Grčija (`meteora`) | #1094, #1118, #1241 | partyslo (8. 12., O-8-7) | 15. 12. |
 | Šipka, Bolgarija (`sipka`) | #1095, #1118 | partyslo (8. 12., O-8-7) | 15. 12. |
 | Trebević, Bosna in Hercegovina (`trebevic`) | #1096, #1118, #1241 | partyslo (8. 12., O-8-7) | 15. 12. |
