@@ -19,7 +19,7 @@
 - Pahljačasta palma *Bismarckia nobilis* posamič na ravnini in v zavetnih legah; tapija (*Uapaca bojeri*) v svetlem gozdu na masivu; na skalah *Pachypodium rosulatum* (»slonja noga«, debelo deblo, rumeni cvetovi) in aloje.
 
 ## Živali
-- Govedo zebu se pase na planotah ob RN7 (javni foto arhivi RN7). Kata (obročkasti lemur) živi v kanjonih masiva, ne ob cesti, zato ga ob progi ni. Čaplje (`egret`) že so.
+- Govedo zebu se pase na planotah ob RN7 (javni foto arhivi RN7). Zvoncev na zebujih ti viri ne kažejo in ne omenjajo (preverjeno 9. 12.), zato se v zvoku okolja čreda oglaša le z mukanjem. Kata (obročkasti lemur) živi v kanjonih masiva, ne ob cesti, zato ga ob progi ni. Čaplje (`egret`) že so.
 
 ## Gradnja ob cesti
 - OSM nima stavb v 60 m od ceste na dirkalnem delu (`tools/isalo/isalo.json`: `bld` 0); ena stranska kolovozna pot (#1078, #862). Nove gradnje ne dodajam.
