@@ -36,7 +36,7 @@ Vse v meji (`tests/golden/perf.json`: ~300 klicev, ~900 tisoč oglišč). Predme
 
 ## Zastavica
 
-V `js/world-mombasa-dan.js` je `ON = false`: brez »ok« na kartici `dd-mombasa` (`docs/vprasanja.md`) se na `main` nič ne vidi. Za preizkus `?dd=A`, `?dd=B`, `?dd=C`. Po »ok« koordinacija nastavi `ON = true` in `RECOMMENDED` na izbrano možnost.
+Odločitev 9. 12. (#1627): **C (polno)**. V `js/world-mombasa-dan.js` je `ON = true`, `RECOMMENDED = 'C'`; `?dd=0` izklopi, `?dd=A` ali `?dd=B` pokaže drugi možnosti. Slika izbrane možnosti: `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
 ## Slike
 
@@ -47,3 +47,5 @@ Kamera za avtom, start (m 25) in krožišče s stranskimi ulicami (m 250):
 | A | ![A-25](../slike/mombasa-dan-dirke/A-25.webp) | ![A-250](../slike/mombasa-dan-dirke/A-250.webp) |
 | B | ![B-25](../slike/mombasa-dan-dirke/B-25.webp) | ![B-250](../slike/mombasa-dan-dirke/B-250.webp) |
 | C | ![C-25](../slike/mombasa-dan-dirke/C-25.webp) | ![C-250](../slike/mombasa-dan-dirke/C-250.webp) |
+
+Izbrana C, privzeto vklopljena (kamera za avtom, start): ![C-1](../slike/mombasa-dan-dirke/C-1.webp)

@@ -353,7 +353,7 @@
       }
     }
 
-    // the race day (js/world-mombasa-dan.js; off until »ok« on the card dd-mombasa): the closures, the marshals, the canopies, before the trees
+    // the race day (js/world-mombasa-dan.js; C, the decision of 9. 12. on the card dd-mombasa): the closures, the marshals, the canopies, before the trees
     const dan = World.ext.mombasaDan ? World.ext.mombasaDan({ scen, CR, SC, nrGround, nrNear, seaD, excluded, inFort, inSR, exclPush, sAt, dFin }) : 0;
 
     /* ---- the trees, within 60 m of the road only: palms, round-crowned shade trees and baobabs on the dry ground, bushes on the scrub, palms

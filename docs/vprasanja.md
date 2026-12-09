@@ -172,7 +172,7 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 3. **C polno**: B + stožci pred zaporami, reditelj na 150 m, drugi policijski avto na obeh koncih, trak pod trdnjavo, oder za kamero, šotor v cilju, servisna vozila (44 oseb).
 4. Ne, brez dneva dirke.
 
-En »ok« = B.
+En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
 ## Preklic
 
