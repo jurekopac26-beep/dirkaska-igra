@@ -33,7 +33,7 @@ Viri: OpenStreetMap (© OpenStreetMap contributors, ODbL: sredinska črta, raba 
 ## Realizem G → S → E (partyslo, 9. 12. 2026)
 
 Po `docs/realizem.md` (»Kaj najprej« G → S → E), samo iz virov; poravnava na OSM raceway (`tools/cesta/osm.py`), proga v igri je ponekod 10–17 m vstran od OSM, zato se vzorči z lokalnim zamikom proge.
-- **G, gozd ob progi** (`tools/proga/nring-gozd.py`, ESA WorldCover 2021, 10 m): v pasu 8–60 m je bilo po rabi tal 58 % gozda, WorldCover jih ima 76 %. Odprta celica (16 m) 14–60 m od sredine postane gozd, kjer je drevje na vsaj 7 od 9 točk, ni pozidano, ni stavbe do 20 m in celica ni osamljena: zdaj 66 % (697 celic). Pas do 14 m (bankina, varnostni pas, ograje) ostane.
+- **G, gozd ob progi** (`tools/proga/nring-rastje.py`, ESA WorldCover 2021, 10 m): v pasu 8–60 m je bilo po rabi tal 58 % gozda, WorldCover jih ima 76 %. Odprta celica (16 m) 14–60 m od sredine postane gozd, kjer je drevje na vsaj 7 od 9 točk, ni pozidano, ni stavbe do 20 m in celica ni osamljena: zdaj 66 % (697 celic). Pas do 14 m (bankina, varnostni pas, ograje) ostane.
 - **S, stavbe** (`tools/proga/nring-stavbe.py`, OSM): v pasu 60 m je bilo v igri 17 od 36 stavb iz OSM; dodanih 8 manjkajočih (tloris iz obrisa, nadstropja iz `building:levels`, hale za industrijo in trgovine), z zamikom sosednjih stavb v igri, da se ne prekrivajo. Brez gradbišč, ruševin in nadstreškov. Barve streh iz Sentinel-2 so preizkušene in opuščene: 10 m piksel pri hišah do ~300 m² zajame vrt (NDVI 0,3–0,7), barva ni zanesljiva.
 - **E**: dovozne ceste E1 (zgoraj) so že narejene; v tem prehodu brez sprememb.
 - **Sliki pred/po** (za avtom): `docs/slike/realizem/nring-pred.webp`, `nring-po.webp`.

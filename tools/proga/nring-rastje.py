@@ -5,7 +5,7 @@
 # in je celica v skupini vsaj dveh gozdnih celic (nova ali stara, 8 sosedov). Grmovje, naselje, stavbe (bld do 20 m) ostanejo.
 # Georeferenca js/geo.js (nring), poravnava na OSM raceway (tools/cesta/osm.py fit) in lokalni zamik proge (lokalno). Potrebuje: numpy, scipy, tifffile, imagecodecs; OSM ploščice
 # (tools/cesta/crte.js nring > crte.json; tools/cesta/osm.py ... raw/).
-#   python3 tools/proga/nring-gozd.py <crte.json> <osm-raw mapa> [--pisi]
+#   python3 tools/proga/nring-rastje.py <crte.json> <osm-raw mapa> [--pisi]
 import sys, os, re, json, math, glob
 import xml.etree.ElementTree as ET
 import numpy as np
