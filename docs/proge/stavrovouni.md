@@ -12,6 +12,7 @@ Cesta na Stavrovouni, osamljen suh hrib na vzhodnem robu gričevja pod Troodosom
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (zglajena, najtesnejši ovinki odprti na polmer ~9 m), cesta v igri široka 8 m, po en pas v vsako smer. Višine iz Copernicus DEM GLO-30, očiščene: do ~14 % navzgor, navzdol največ ~1 %, +314 m.
 - **Prelet pred kronometrom** (dodelava 9. 12. 2026): kamera preleti progo od starta čez golo pobočje in štiri serpentine zadnjega kilometra do cilja pod samostanom (`def.fly`).
 - **Zvoki okolice** (dodelava 9. 12. 2026): podnebje po pravi legi (34,9° S, vznožje 325 m; prej privzetih 45° in 300 m, zato brez škržatov), zato škržati in čriček v suhem grmičevju, ovce in veter na vrhu; zvon samostanske cerkve na vrhu (OSM, pot 83117602, zvonik na dvorišču). Ob podružnici ob vznožju zvona ni (ni vira).
+- **Vreme** (dodelava 9. 12. 2026): suh otok, zato pri naključnem vremenu dež redko (`rainP` 0,12 namesto privzetih 0,35; Larnaka na ravnini ~38–47 dni na leto z vsaj 1 mm, skoraj vsi pozimi) in šibkejše sence oblakov (`cloudTh` 0,12 namesto 0,2; ~3.350 ur sonca na leto, poleti skoraj jasno). Vir: povprečja ciprske meteorološke službe.
 - **Brez padca**: padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026); v serpentinah jeklena ograja.
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.stavrovouni` in lastnimi deli v `js/world-stavrovouni.js`):

@@ -47,6 +47,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('flyover: START, the bare slope, the four hairpins (at the first one), the finish; the places in order on the road',
     F.length === 4 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && F.slice(1, -1).every(([d], k) => d > F[k][0] && d < T.raceLen)
     && Math.abs(F[2][0] - T.names[1].d) < 1, F.map(p => p.join(' ')).join(' | '));
+  // the weather of a dry island (def.rainP, def.cloudTh: Larnaca's normals): rain rarer than the usual 0.35, fainter cloud shadows than the usual 0.2
+  check('weather: rain at random rarely (0.08-0.16, ~40 wet days a year), the cloud shadows faint (under 0.2)', def.rainP >= 0.08 && def.rainP <= 0.16 && def.cloudTh > 0 && def.cloudTh < 0.2,
+    `rainP ${def.rainP}, cloudTh ${def.cloudTh}`);
 }
 
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (the scrub and the dry grass

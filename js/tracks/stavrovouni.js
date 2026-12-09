@@ -21,7 +21,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xe6dcc8, sun: 0xfff2da, sunI: 1.3, sky: 0x9ec2e0, gnd: 0xa89470, hemiI: 0.62, tint: [1.0, 0.98, 0.94], sat: 1.02, sunOff: [62, 108, -40], split: [[0.96, 0.99, 1.06], [1.06, 1.0, 0.93]] },   // Stavrovouni: a hot, hazy summer day over the dry island, the plain paling into the haze, the sun high from the south
-    say: 'Stavrovouni',
+    say: 'Stavrovouni', rainP: 0.12,
+    cloudTh: 0.12,   // (a dry island, Cyprus Department of Meteorology's normals at Larnaca on the plain: ~38-47 wet days a year, nearly all in winter, so rainP 0.12, not the usual 0.35; ~3,350 hours of sunshine, the summer sky almost cloudless, so fainter cloud shadows than the usual 0.2)
     zivali: { a: ['goatW', 'sheep', 'hare'], t: ['beehive', 'waterTank', 'signPost'], open: true },   // (the goats on the bare slopes, a flock below, the beehives in the scrub)
     id: 'stavrovouni', pending: true, name: 'Stavrovouni, Ciper', theme: 'stavrovouni', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): ~20 m of road past the line to the monastery's gate; a bigger field's parking would stand car on car (the game's own 21 fit)
