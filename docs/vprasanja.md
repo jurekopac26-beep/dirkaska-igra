@@ -163,6 +163,17 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-llogara`
+
+Llogara, dan dirke (`js/world-llogara-dan.js`, `docs/proge/llogara-dan-dirke.md`). Avtomobilske dirke na prelazu ni; po virih zapora ceste (kolesarska etapa 2025), policijski terenci, redarji z gasilnikom, reševalna vozila, gume v ovinkih. Novih gledalcev ni, klici risanja enaki (168), oglišča največ 505k / 527k / 538k od 900k. Slike: `docs/slike/llogara-dan-dirke/<A|B|C>-410.webp` (ovinek v gozdu), `-3250.webp` (ovinek nad morjem). Kaj naj bo?
+
+1. A skromno: zapori, redarji, reševalno vozilo in terenec.
+2. **B srednje (priporočeno)**: A + gume v ovinkih, trak, redar na ~350 m, senčniki, nadstreški in WC pri vrhu.
+3. C polno: B + bale, jeklene ograje, servis za startom, gasilci na prelazu, oder za kamero.
+4. Ne, brez dneva dirke.
+
+En »ok« = B.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
