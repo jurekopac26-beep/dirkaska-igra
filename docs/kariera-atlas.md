@@ -1,8 +1,8 @@
 # Kariera Atlas: zemljevid (načrt in slike)
 
-Načrt novega zemljevida kariere Atlas s slikami. **Samo načrt in slike, brez kode igre.** Kariera Atlas 1.0 je že na `main` (#1022; `docs/kariera-1-0.md`, »Atlas Career«). Izvedba: biketraveler po tem PR (O-27-4).
+Načrt novega zemljevida kariere Atlas s slikami. **Samo načrt in slike, brez kode igre.** Kariera Atlas 1.0 je že na `main` (#1022; `docs/kariera-1-0.md`, »Atlas Career«). Izvedba: biketraveler po tem PR (O-27-4): svet in pragovi v #1572 (`kariera/atlas-izvedba`), TRUCK DEPOT in AIRFIELD v #1573 (`kariera/atlas-mesta`).
 
-Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready for review« in `main` samo z Matejevim »ok«.
+Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje 9. 12.: Matej je ob 12.20 odločil, da Atlas gre zdaj (cilj `main` do 15. 12.); ta načrt je usklajen z odločitvami in pripravljen za pregled.
 
 ## Na kratko
 - 3D zemljevid z 18 napisi. Napisi so v kapsuli z ikono na levi (F1).
@@ -11,6 +11,7 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
 - TRUCK DEPOT ima 6 dirk, ki dajo zvezdice in denar.
 - AIRFIELD: izbereš helikopter ali letalo. Dotik kartice takoj začne snemanje, gumba START ni.
 - Pokali stopenj gredo v Atlas (5. 12.).
+- 9. 12.: pragovi stopenj 9/20/33/46 ★, prvenstva po 5, 6 in 7 dirk. Križišče z avtocesto ostane krog do Matejeve odločitve.
 
 ## Zemljevid
 ![Zemljevid kariere Atlas](kariera-atlas/zemljevid.webp)
@@ -54,7 +55,13 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
 ![Križišče T z zaobljenimi robniki](kariera-atlas/krizisce-t.webp)
 
 - Odgovor 1 B: zaobljeni robniki. Rob se v vogalu zaokroži v lok.
-- 6 cest se priključi neposredno na avtocesto, brez priključnih ramp. Slika tega križišča še manjka (spodaj »Odprto«).
+- 6 cest se priključi neposredno na avtocesto, brez priključnih ramp.
+
+### Križišče z avtocesto: krog ali T (odprto)
+Do Matejeve odločitve na strani Odločitve ostane **krog** (odločitev 5. 12.). V #1572 je preklop eno stikalo (`KRIZISCE`).
+- **Krog** (zdaj): ceste se priključijo na krožno križišče ob avtocesti. Tako je v #1572 (slika `docs/kariera-atlas/primerjava/nacrt-zdaj.webp` na veji `kariera/atlas-izvedba`).
+- **T, kot na načrtu**: vsaka cesta se priključi s križiščem T z zaobljenimi robniki (slika zgoraj, odgovor 1 B).
+- Vprašanje: P905 na #1625 (9. 12., 12.45).
 
 ## Koča na vrhu gorskih cest
 ![Koča](kariera-atlas/koca.webp)
@@ -81,13 +88,14 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
   - NATIONAL 20 ★;
   - ELITE 33 ★;
   - ATLAS CUP 46 ★.
-- Kariera 1.0 na `main` ima pragove 0, 9, 21, 36 in 54 od 132 zvezdic (`PRAG`). Uskladitev je odprta.
+- 9. 12. (Matej, 12.20): veljajo pragovi Atlasa **9/20/33/46**. Kariera 1.0 na `main` je imela 0, 9, 21, 36 in 54 od 132 zvezdic; #1572 jih v `js/kariera.js` (`PRAG`) zamenja z novimi, zato sta prikaz in odklepanje usklajena.
 
 ## Pokali stopenj v Atlasu (5. 12.)
 - Pokali stopenj gredo v Atlas, na isto vejo kot zemljevid.
 - O-28-2: 5 dirk v pokalih na stopnjah; 44 dogodkov in 132 zvezdic ostane.
 - O-28-2 je izvedbo prej dal partyslo. Po odločitvi 5. 12. pokale naredi biketraveler skupaj z Atlasom.
 - Atlas se zato podaljša za ~1–2 dni.
+- 9. 12. (Matej, 12.20): **prvenstva imajo 5, 6 in 7 dirk** (prvo 5, naslednje 6, nato 7). To nadomesti »5 dirk na stopnjo« iz O-28-2. Izvedba v #1572.
 
 ## Odločitve
 - 25. 11.: Najprej slika, nato koda. Sprejeti so križišča kot na sliki, različne gorske ceste s kočo na vrhu, 4 kategorije, odstranjena mesta, ena garaža in AIRFIELD.
@@ -99,12 +107,11 @@ Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje: osnutek; »Ready f
   - Po »Ok naredi« sta načrt in slike prenesena v ta osnutek.
   - RALLY, STREET RACE, OPEN ROADS: brez elementa, samo koča na vrhu proge; klik na kočo ali cesto odpre kategorijo.
 - 6. 12.: podrobne koče v velikosti A; STREET RACE so mestne ulice ob CIRCUIT s hiško ob štartu (A).
+- 9. 12. (12.20): Atlas gre zdaj (preklic čakanja na Trke M2/M3), cilj `main` do 15. 12.; pragovi 9/20/33/46; prvenstva 5/6/7 dirk. Izvedba: #1572 (svet), #1573 (kraji).
 
 ## Odprto
 - Ali letalo prinese svoje 3 ★, še ni odločeno.
-- Slika križišča 6 cest z avtocesto (brez ramp).
-- Pragovi stopenj: Atlas 9/20/33/46 ali kariera 1.0 9/21/36/54 od 132.
-- Matejeva opomba »prvo prvenstvo 5 dirk, naslednje 6, nato 7 …« še ni usklajena s 5 dirkami na stopnjo (O-28-2).
+- Križišče z avtocesto: krog (zdaj) ali T kot na načrtu (zgoraj).
 
 ## Ocena dela
 - Zemljevid: ~53 ur (44–62). Matejev čas je ~1 ura.
