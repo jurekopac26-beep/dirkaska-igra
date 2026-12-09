@@ -4,7 +4,7 @@
 
 ## Kraj (iz virov)
 
-- **Lega**: cesta SC-390, zvezna država Santa Catarina; od Lauro Müllerja v dolini po steni Serra Geral na planoto Bom Jardim da Serra. Proga je zgornjih 4,2 km, od ~1.097 m do razgledišča (Mirante) na robu planote, ~1.421 m (Copernicus DEM GLO-30; turistični opisi navajajo za razgledišče do ~1.460 m, razlika je v točki merjenja).
+- **Lega**: cesta SC-390, zvezna država Santa Catarina; od Lauro Müllerja v dolini po steni Serra Geral na planoto Bom Jardim da Serra. Proga je zgornjih 4,2 km, od ~1.097 m do razgledišča (Mirante) na robu planote, ~1.421 m (Copernicus DEM GLO-30; javni opisi (Wikipedija) navajajo za razgledišče do ~1.460 m, razlika je v točki merjenja).
 - **Kamnina**: bazalt Serra Geral zgoraj, peščenjak spodaj (že v igri, `js/world-rastro.js`).
 - **Rastje po pasovih**:
   - *Pobočje pod pečino*: atlantski deževni gozd (Mata Atlântica), sklenjen.
@@ -80,5 +80,4 @@ Po vzoru Pikes Peak, samo podatki proge (`js/tracks/rastro.js`, `js/lang.js`); g
 - Copernicus DEM GLO-30 — © DLR/Airbus, Copernicus programme, licenca Copernicus DEM (že v »Zasluge«).
 - OpenStreetMap — © sodelavci OpenStreetMap, ODbL, prek Overture Maps (središčnica, stavbe, slapovi, zanimivosti ob cesti, raba tal; že v »Zasluge«).
 - Javni opisi kraja (rastje na planoti, slana, višina razgledišča):
-  - angleška Wikipedija, »Serra do Rio do Rastro«, CC BY-SA 4.0;
-  - turistični opisi Bom Jardim da Serra, samo za dejstva, brez besedila: viagensecaminhos.com, catracalivre.com.br.
+  - angleška Wikipedija, »Serra do Rio do Rastro«, CC BY-SA 4.0.
