@@ -5,12 +5,12 @@ Naloga: UKAZ 15.55 (#1627), v PR #1254 (veja `dodelava/portomoniz`, delo računa
 ## Kaj pravijo viri
 
 - **Na tej cesti (ER101, Porto Moniz–Santa) vsako jesen teče regionalna dirka v hrib.** Teče v klanec, od mesta do Sante, okoli 3,76 km. Ima eno ogledno vožnjo in štiri merjene. Cesta je za dan zaprta, po odlokih regionalne vlade (madeira.gov.pt) v letih 2018, 2023, 2024 in 2025.
-- **Pravila.** Pravilnik nacionalne zveze (fpak.pt) sledi splošnim navodilom mednarodne zveze za varnost vožnje v klanec (fia.com):
+- **Pravila.** Pravilnik nacionalne zveze sledi splošnim navodilom mednarodne zveze za varnost vožnje v klanec:
   - redarji na postojankah z zastavicami in gasilnikom;
   - reševalno vozilo in posredovanje na startu;
   - zaščita na nevarnih mestih (gume, bale);
   - zapora ceste ves čas dirke.
-- **Policija.** Ceste na Madeiri nadzira samo državna policija (PSP). Opis avta: temno modro in belo; v igri je bel avto z modrim pasom.
+- **Policija.** Ceste na Madeiri nadzira samo državna policija. Opis avta: temno modro in belo; v igri je bel avto z modrim pasom.
 - **Ob cesti.** Bale in kupi gum so na zunanji strani ovinkov. Rdeče-bel trak je na stebričkih ~1 m, redarji so v oranžnih jopičih. Na startu in cilju so beli šotori z mizo za merjenje časa.
 - **Predpostavke brez vira:**
   - rumena barva reševalnega vozila z rdečim pasom;
@@ -28,7 +28,7 @@ Naloga: UKAZ 15.55 (#1627), v PR #1254 (veja `dodelava/portomoniz`, delo računa
 | **B srednje (priporočeno, v kodi)** | A + kupi gum na zunanji strani ovinkov; trak na startu, razglediščih in pred ciljem; redar na ~350 m; bel šotor in 2 WC za startom; jeklene ograje na zadnjih 20 m |
 | **C polno** | B + bale pred gumami, 3 servisni kombiji za startom, gasilsko vozilo pri zgornjem razgledišču, oder za kamero nad zadnjimi ovinki |
 
-Novih gledalcev ni; ljudje (redarji, policist, gasilec) so v instanciranem občinstvu kot osebje. Vklop: `?dd=A|B|C`, izklop `?dd=0`.
+Novih gledalcev ni; ljudje (redarji, policist, gasilec; v C še snemalec na odru) so v instanciranem občinstvu kot osebje. Vklop: `?dd=A|B|C`, izklop `?dd=0`.
 
 ## Obremenitev (`node tools/obremenitev.mjs portomoniz`, klici / oglišča)
 

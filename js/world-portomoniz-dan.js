@@ -1,8 +1,8 @@
 /* Porto Moniz, Portugal: the race day on the closed road down from Santa to the town by the sea (docs/proge/portomoniz-dan-dirke.md). Its own
    builder, wrapped round the track's own landmarks (PL_LOOK.portomoniz.extra: js/world-portomoniz.js, js/world-portomoniz-obcestje.js), called by
    the shared world of the passes (js/world-prelaz.js) before its crowd is finished. What the sources show: the road is closed for a day every
-   autumn for the island's regional hill climb (run uphill from the town to Santa, 1 + 4 runs, under the FIA's hill-climb safety guidelines), and
-   on Madeira only the PSP polices the roads. So: the road shut at both ends by the police (a patrol car, red-and-white plastic barriers and
+   autumn for the island's regional hill climb (run uphill from the town to Santa, 1 + 4 runs, under the international hill-climb safety guidelines), and
+   on Madeira only the national police polices the roads. So: the road shut at both ends by the police (a patrol car, red-and-white plastic barriers and
    cones), marshals in orange hi-vis at the start, the finish and the hairpins, each post with its extinguisher; the yellow ambulance behind the
    start, the fire brigade's red vehicle down in the town. B (recommended): red-and-white tape where people stand (the start,
    the two viewpoints, the town), a post every ~350 m, stacks of old tyres on the outside of the hairpins, a white canopy and toilets behind the start,
@@ -165,7 +165,7 @@
     if (C && VIEWS.length) { const p = spot2(VIEWS[0] - 60, VIEWS[0] + 80, [4, 6, 9], 4.2, 3.6, 1.0); if (p) { fireTruck(p, p.rot); man(p.x + p.tx * 4.6, p.z + p.tz * 4.6, -p.ox, -p.oz, [0.3, 0.3, 0.34], 0); } }
     if (C) { const h = hp[hp.length - 2] || hp[hp.length - 1]; if (h) { const p = spot(h.s - 6, h.s - 40, h.out, [6, 9, 12], 1.6, 5, 1.6) || spot(h.s + 6, h.s + 40, -h.out, [6, 9, 12], 1.6, 5, 1.6); if (p) scaffold(p); } }
 
-    /* ---- the finish in the town: the fire brigade's 4x4 beyond the line (A on); B: tape and steel fences on the last 30 m ---- */
+    /* ---- the finish in the town: the fire brigade's 4x4 beyond the line (A on); B: tape and steel fences on the last 20 m ---- */
     { const p = spot2(sFin + 20, sFin + 90, [3, 5, 8], 2.8, 2.6, 1.2) || spot2(sFin - 40, sFin - 90, [3, 5, 8], 2.8, 2.6, 1.2);
       if (p) { brigade(p, p.rot + 0.2); man(p.x + Math.cos(p.rot) * 3, p.z + Math.sin(p.rot) * 3, -p.ox, -p.oz, [0.3, 0.3, 0.34], 0); } }
     if (B) {
