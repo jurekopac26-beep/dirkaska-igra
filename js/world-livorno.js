@@ -206,15 +206,17 @@
     const zn = [0.8, 0.82, 0.84], znD = [0.5, 0.52, 0.55], znE = [0.66, 0.68, 0.71], znP = [0.44, 0.46, 0.49], znV = [0.36, 0.38, 0.41], znT = [0.76, 0.78, 0.8];
     const RAIL = [[0.2, 0.43, znD], [0.1, 0.51, zn], [0.2, 0.595, znV], [0.1, 0.68, zn], [0.2, 0.76, znT]];   // ([beyond the barrier's line, above the ground, colour]: crests to the road, the valley and the lower edge in shade)
     const footF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, h = (q) => vergeAt(q, side, (side > 0 ? T.br[q] : T.bl[q]) + 0.2); return f - a < 1e-4 ? h(i) : lerp(h(i), h((i + 1) % N), f - a); };   // (the verge under the rail, over the road's height)
+    let railPt = (f, side, o, y) => PtF(f, o, y);   // (option D swaps it below)
     const railRow = (gr, f, side) => {
       const bar = barF(f, side), ft = footF(f, side), tone = 0.95 + crH(Math.floor(f) >> 1, side, 73) * 0.1;
-      const p = RAIL.map(q => PtF(f, side * (bar + q[0]), ft + q[1])), c = RAIL.map(q => q[2].map(v => v * tone));
+      const p = RAIL.map(q => railPt(f, side, side * (bar + q[0]), ft + q[1])), c = RAIL.map(q => q[2].map(v => v * tone));
       if (side < 0) { p.reverse(); c.reverse(); }
       return gr.row(p, c);
     };
     const railPost = (gr, f, side) => {   // (a post behind the rail: its face across the road and its face to the road)
       const ft = footF(f, side), bar = barF(f, side), o1 = side * (bar + 0.2), o2 = side * (bar + 0.3), y0 = ft - 0.2, y1 = ft + 0.74, d = 0.03;
-      const A = gr.row([PtF(f - d, o2, y0), PtF(f - d, o2, y1)], [znP, znP]), B = gr.row([PtF(f - d, o1, y0), PtF(f - d, o1, y1)], [znP, znE]), C = gr.row([PtF(f + d, o1, y0), PtF(f + d, o1, y1)], [znP, znE]);
+      const P = (g, o, y) => railPt(g, side, o, y);
+      const A = gr.row([P(f - d, o2, y0), P(f - d, o2, y1)], [znP, znP]), B = gr.row([P(f - d, o1, y0), P(f - d, o1, y1)], [znP, znE]), C = gr.row([P(f + d, o1, y0), P(f + d, o1, y1)], [znP, znE]);
       gr.link(A, B, 0, 1); gr.link(B, C, 0, 1);
     };
     const secRow = (gr, f, side, k) => (k ? [wallRow(gr, f, side, k), 3] : [railRow(gr, f, side), RAIL.length - 1]);   // (the barrier's ribbon at a station: [row, quads across])
@@ -234,15 +236,54 @@
     const nFold = fold[0].reduce((a, v) => a + v, 0) + fold[1].reduce((a, v) => a + v, 0);   // (the stations left out, both sides)
     // option C (?pregib=c, docs/realizem/e-ograja-moznosti-C-*.webp): the rail ends before the fold on a post and starts again past it on a post (no piece across the corner)
     const pregibC = typeof location !== 'undefined' && /[?&]pregib=c(&|$)/.test(location.search || '');
+    // option D (?pregib=d, docs/realizem/e-ograja-moznosti-D-*.webp): the rail stays whole and runs round the inner corner in one smooth curve
+    // (a quadratic Bezier from a station some metres before the fold to one some metres past it, its middle point where the rail's straight
+    // lines meet), the stations spread evenly along the curve, so the posts every 4 m too (the look alone)
+    const pregibD = typeof location !== 'undefined' && /[?&]pregib=d(&|$)/.test(location.search || '');
+    const dOv = [new Map(), new Map()], dGroups = [];
+    if (pregibD) for (const side of [-1, 1]) {
+      const fl = fold[side > 0 ? 1 : 0], base = (i) => { i = ((i % N) + N) % N; const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.2); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; };
+      for (let i = 0; i < N; i++) {
+        if (!fl[i] || fl[(i + N - 1) % N]) continue;
+        let e = i; while (fl[(e + 1) % N] && e - i < N) e++;
+        let a, b, A, B, P, pk = 0;
+        for (let M = 2; M <= 10 && !pk; M++) {   // (the anchors move out until the rail's straight lines meet ahead of both)
+          a = i - 1 - M; b = e + 1 + M; A = base(a); B = base(b); const A0 = base(a - 4), B1 = base(b + 4);   // (the lines from 8 m before and past the curve)
+          const tA = [A[0] - A0[0], A[1] - A0[1]], tB = [B1[0] - B[0], B1[1] - B[1]], den = tA[0] * tB[1] - tA[1] * tB[0];
+          P = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+          if (Math.abs(den) > 1e-6) { const u = ((B[0] - A[0]) * tB[1] - (B[1] - A[1]) * tB[0]) / den, v = (tA[0] * (B[1] - A[1]) - tA[1] * (B[0] - A[0])) / den; if (u > 0 && v > 0) { P = [A[0] + tA[0] * u, A[1] + tA[1] * u]; pk = M; } }
+        }
+        let C1, C2;   // (a cubic curve: from the corner point, or, where the straight lines don't meet ahead, along both rail directions)
+        if (pk) { C1 = [A[0] + (P[0] - A[0]) * 2 / 3, A[1] + (P[1] - A[1]) * 2 / 3]; C2 = [B[0] + (P[0] - B[0]) * 2 / 3, B[1] + (P[1] - B[1]) * 2 / 3]; }
+        else { const A0 = base(a - 4), B1 = base(b + 4), la = Math.hypot(A[0] - A0[0], A[1] - A0[1]) || 1, lb = Math.hypot(B1[0] - B[0], B1[1] - B[1]) || 1, L = Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.45;
+          C1 = [A[0] + (A[0] - A0[0]) / la * L, A[1] + (A[1] - A0[1]) / la * L]; C2 = [B[0] - (B1[0] - B[0]) / lb * L, B[1] - (B1[1] - B[1]) / lb * L]; }
+        const Q = (t) => { const u = 1 - t; return [u * u * u * A[0] + 3 * u * u * t * C1[0] + 3 * u * t * t * C2[0] + t * t * t * B[0], u * u * u * A[1] + 3 * u * u * t * C1[1] + 3 * u * t * t * C2[1] + t * t * t * B[1]]; };
+        const S = 128, cum = [0]; let q0 = Q(0); for (let k = 1; k <= S; k++) { const q = Q(k / S); cum.push(cum[k - 1] + Math.hypot(q[0] - q0[0], q[1] - q0[1])); q0 = q; }
+        for (let j = a + 1; j < b; j++) {
+          const target = cum[S] * (j - a) / (b - a); let k = 1; while (k < S && cum[k] < target) k++;
+          const t = (k - 1 + (target - cum[k - 1]) / (cum[k] - cum[k - 1] || 1)) / S, q = Q(t), u = 1 - t, dx = 3 * u * u * (C1[0] - A[0]) + 6 * u * t * (C2[0] - C1[0]) + 3 * t * t * (B[0] - C2[0]), dz = 3 * u * u * (C1[1] - A[1]) + 6 * u * t * (C2[1] - C1[1]) + 3 * t * t * (B[1] - C2[1]), dl = Math.hypot(dx, dz) || 1;
+          const jj = ((j % N) + N) % N; let nx = -dz / dl, nz = dx / dl; if (nx * T.nx[jj] * side + nz * T.nz[jj] * side < 0) { nx = -nx; nz = -nz; }
+          dOv[side > 0 ? 1 : 0].set(jj, [q[0], q[1], nx, nz]);
+        }
+        dGroups.push([Math.round(((a + b) / 2) * ds), side, e - i + 1, pk]);
+      }
+    }
+    const RPt = (f, side, o, y) => {   // (a point of the rail: on option D's curve where it has one)
+      const m = dOv[side > 0 ? 1 : 0], a = Math.floor(f), t = f - a, i = ((a % N) + N) % N, j = (i + 1) % N;
+      if (!m.has(i) && !(t > 1e-4 && m.has(j))) return PtF(f, o, y);
+      const at = (k) => { const ov = m.get(k); if (!ov) return Pt(k, o, y); const d = Math.abs(o) - ((side > 0 ? T.br[k] : T.bl[k]) + 0.2); return [ov[0] + ov[2] * d, T.hy[k] + y, ov[1] + ov[3] * d]; };
+      const p = at(i); if (t < 1e-4) return p; const q = at(j); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)];
+    };
+    if (pregibD) railPt = RPt;
     const foldF = (f, side) => fold[side > 0 ? 1 : 0][((Math.round(f) % N) + N) % N];
     for (let c0 = 0; c0 < N; c0 += RC) {
       const gr = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N))) {   // (the rail and the walls, open at the side roads' mouths)
         const cE = Math.min(c0 + RC, N), nR = run.length; let prev = null, pk = -1, held = null, hk = -1, lastF = 0, inF = nR && foldF(run[0], side) ? 1 : 0;
-        if (!pregibC && nR && !run.z0 && foldF(run[0], side)) { let f0 = Math.round(run[0]) - 1; while (foldF(f0, side) && f0 > run[0] - 24) f0--; hk = kindF(f0); held = secRow(gr, f0, side, hk); }   // (a fold over the chunk's start: the straight piece from the station before it)
+        if (!pregibC && !pregibD && nR && !run.z0 && foldF(run[0], side)) { let f0 = Math.round(run[0]) - 1; while (foldF(f0, side) && f0 > run[0] - 24) f0--; hk = kindF(f0); held = secRow(gr, f0, side, hk); }   // (a fold over the chunk's start: the straight piece from the station before it)
         for (let q = 0; q < nR; q++) {
           const f = run[q], k = kindF(f);
-          if (foldF(f, side)) {   // (in the fold: left out)
+          if (!pregibD && foldF(f, side)) {   // (in the fold: left out)
             if (pregibC) { if (prev && !pk) railPost(gr, lastF - 0.05, side); prev = null; inF = 1; continue; }
             if (prev) { held = prev; hk = pk; } prev = null; continue;
           }
@@ -563,7 +604,7 @@
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'livorno', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => { const sd = seaD(x, z); return sd > -2 || (sd > -16 && nrDem(x, z) < 2.0) || (BRC.length > 0 && deckH(x, z) != null); } });   // (the roadside ground for the chase camera: js/world-chase-bt18.js)
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, stops: nStop, mouthPosts: nPost, railFold: nFold, fans: nFans, rocks: out.rocks };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, stops: nStop, mouthPosts: nPost, railFold: nFold, railFoldD: dGroups, fans: nFans, rocks: out.rocks };   // (read by the tests)
     return out;
   }
 
