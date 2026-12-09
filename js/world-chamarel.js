@@ -37,7 +37,7 @@
   function danLevel() {
     const q = typeof location !== 'undefined' && location.search ? /[?&]dan=(\d)/.exec(location.search) : null;
     if (q) return clamp(+q[1], 0, 3);
-    const v = T && T.def && T.def.danDirke; return v == null ? 2 : clamp(v | 0, 0, 3);
+    const v = T && T.def && T.def.danDirke; return v == null ? 3 : clamp(v | 0, 0, 3);
   }
   const DAN_SITES = () => [-10, T.finishS - T.startS + 4, Math.min(T.finishS - T.startS + 90, (T.N - 4) * T.ds - T.startS - 6)];   // (from the start line: the start control, the flying finish, the stop control)
   const marks = [];   // (the build under way: [what, x, z, the road's heading, the side, the road's index])
