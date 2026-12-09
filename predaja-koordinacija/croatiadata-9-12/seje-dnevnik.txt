@@ -93,3 +93,4 @@
 17.45 · zagnane 6: spor #1633 Portobelo (session_01BFNqNHpqRAmdUtDdS8TUN8), #1200 Koli (session_01BFNqNK2Qi3DaVFSfbpK8c8); dan dirke Batangas (session_01BFNqNMaixw2SUgTDWmsFgt), Furka (session_01BFNqNH8ZW53sgS5xs9LXZj), Medeu (session_01BFNqNJM47PEd9dWjN2phLB), Ngorongoro (session_01BFNqNKKuvh6LNhE5cFHUY8); arhiv Tuzla, Lombok, Mã Pí Lèng, Luanda, Kildare, Hakone, #1534; ZAČETEK 7558674233; teče 8+1
 17.55 C poslan Batangas, Furka, Ngorongoro, Isuna, Santo Antão; nove seje C: KstY5 (#1715,#1719,#1720 +Ready), JLTt (#1709,#1707,#1708,#1713), LZke (#1711,#1717,#1712)
 18.00 arhiv Portobelo, Furka, Batangas (partyslo); nove seje #1552 LL589, #1490 HQEK, #1553 KTZJ; teče 11+1; poročilo #1626, STANJE
+17.59 Isuna #1716 (bc976e4, Ready) in Ngorongoro #1729 (2965bad, Ready – sama seja, Ready Matej za 18-skupino ni omenil) končani, seji arhivirani. Batangas: potrjeno partyslo.
