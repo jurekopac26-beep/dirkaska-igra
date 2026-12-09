@@ -340,3 +340,6 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 ## O-2-16 (2. 12. 2026, Matej)
 - **Usklajevanje računov (velja takoj)**: PR ima oznako `v-delu:<račun>`, brez commita 2 h je zaklep prost; proste teme v `docs/zaloga.md`, lastniki v `docs/lastniki.md`; vrstice na tabli začnejo z ZAHTEVA / PREVZEMAM / PREDAJAM / KONČANO in številko PR.
 - Opis PR ima razdelek »Predaja« (narejeno, testi, ostane; do 5 vrstic). Vsaka koordinacija ima opravilo na 2 h, ki dopolni seje do meje. Proste teme dobi račun z največ rezerve do cilja; velike teme se razdelijo (ena seja = en PR); ob 5.00 teme dneva razdeli koordinacija jure.kopac26.
+
+## Tapini, medalje (3. 12. 2026, Matej)
+- **tapini-medalje = 1** (stran Odločitve, 3. 12.; komentar v PR #1208): časi medalj Tapinija se preračunajo iz avtopilota ×1,02. Izvedeno v `js/tracks/tapini.js` (commit 583dc89): suho 44/47/50 s, dež 46/48/51 s.
