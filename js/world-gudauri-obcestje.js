@@ -2,8 +2,8 @@
    WORLD — Gudauri, Gruzija: the furniture beside the road (docs/proge/gudauri.md, »Ob cesti«), on top of the pass's own world (js/world-prelaz.js,
    PL_LOOK.gudauri; its hooks LK.pre and LK.extra wrapped, a base hook's own work done first where there is one): the paths and the steps from
    the road out to ~60 m (dirt, the steps concrete; over the verge's ditch a little fill on a culvert), the two marked crossings, the bus platform
-   beside the road, the two benches, the guidepost with blank boards and the mobile phone mast (TOWER_B: (a) false a lattice tower, (b) true a
-   tubular one). The map's streets and service roads that meet the road are not laid here: package E's connectors with the posts are their
+   beside the road, the two benches, the guidepost with blank boards, the mobile phone mast (TOWER_B: (a) false a lattice tower, (b) true a
+   tubular one), the road's five kilometre stones and the place's two boards where it begins and ends (blank). The map's streets and service roads that meet the road are not laid here: package E's connectors with the posts are their
    picture (def.stranske, World.cesta.stranske in js/world-prelaz.js; the user's choice 24. 11. 2026: only those). Places, kinds, widths
    and surfaces from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0, read through the OpenStreetMap API 22. 11. 2026; README.md »Zasluge«;
    the ids by each list); all generic: no names, letters or signs. Graphics only, into the scenery's chunks (no draw call of its own), nothing
@@ -39,10 +39,17 @@
   const GUIDE = [-298.0, -411.8];   // (tourism=information, information=guidepost, bicycle=yes, mtb=yes, n2153553615)
   const MAST = [-689.7, -1918.9];   // (man_made=tower, tower:type=communication, communication:mobile_phone=yes, n13382152660; its height not on the map)
   const MAST_H = 24, MAST_HALF = 1.9;
+  // the kilometre stones (highway=milestone, direction=both, distance 89 to 93 from the road's southern end: n1203099227, n12596439221,
+  // n1203096333, n1203124237, n12596439224; their look not on the map: a low white post, its faces to both ways, blank) and the place's two
+  // boards where it begins and ends (traffic_sign=city_limit: n2153553591, n1203122417; a white board in a dark frame on a post, blank: no
+  // letters, as all here)
+  const KM = [[-210.8, -153.1], [-344.8, -808.4], [-505.2, -1326.9], [-235.5, -1459.4], [-888.7, -2168.2]];
+  const CITY = [[-90.5, -15.7], [-871.4, -2019.2]];
 
   const SURF = [[0.42, 0.42, 0.43], [0.66, 0.65, 0.62], [0.55, 0.53, 0.5], [0.52, 0.49, 0.44], [0.5, 0.42, 0.32]];
   const SKIRT = [0.45, 0.41, 0.35], WOOD = [0.5, 0.36, 0.22], CONC = [0.64, 0.63, 0.6], CONC_T = [0.71, 0.7, 0.67], STEEL = [0.6, 0.61, 0.6];
   const PALE = [0.86, 0.82, 0.64], PANEL = [0.9, 0.9, 0.88], CAB = [0.78, 0.78, 0.75], RED = [0.78, 0.16, 0.13], WHITE = [0.93, 0.92, 0.9];
+  const FRAME = [0.3, 0.3, 0.3];
   const SIGN_LINE = 1.6;   // (no exclusion of trees reaches within bar + this: the corner signs at bar + 0.9 and 1.2, the pennants at 1.3, the finish's at 1.4)
 
   // the road's frame: the nearest sample, the offset across (+: right), the distance along
@@ -108,7 +115,7 @@
   }
 
   function spots() {
-    const S = { plat: null, bench: [], guide: null, mast: null };
+    const S = { plat: null, bench: [], guide: null, mast: null, km: [], city: [] };
     { const n = near(PLATFORM[0], PLATFORM[1]); if (n) S.plat = n; }
     // the benches: together, out past the verge's ditch (bar + 2.45 m), clear of the street beside them and of the hotel behind them
     { const n0 = near(BENCH[0][0], BENCH[0][1]), n1 = near(BENCH[1][0], BENCH[1][1]);
@@ -122,6 +129,9 @@
         if (n && Math.abs(n.lat) >= wAt(n.i) + 1.2 && clearOfWays(x, z, 0.6) && !inHouse(x, z, 0.5)) { S.guide = { x, z, n, moved: Math.hypot(dx, dz) }; break; } }
       if (!S.guide) S.guide = { x: GUIDE[0], z: GUIDE[1], n: near(GUIDE[0], GUIDE[1]), moved: 0 }; }
     S.mast = spot(MAST[0], MAST[1], 1.9 + MAST_HALF + 0.3, MAST_HALF + 0.5, MAST_HALF + 1.6);
+    // the stones and the boards: past the signs' line (bar + 1.6 m) and clear of the ways and the houses, the nearest place to the map's
+    S.km = KM.map(([x, z]) => spot(x, z, SIGN_LINE + 0.3, 0.5, 0.4));
+    S.city = CITY.map(([x, z]) => spot(x, z, SIGN_LINE + 0.7, 0.8, 0.8));
     return S;
   }
 
@@ -151,6 +161,8 @@
     for (const b of SPOT.bench) keep(exclPush, b.x, b.z, 1.3);
     keep(exclPush, SPOT.guide.x, SPOT.guide.z, 1);
     keep(exclPush, SPOT.mast.x, SPOT.mast.z, 6);
+    for (const k of SPOT.km) keep(exclPush, k.x, k.z, 0.8);
+    for (const c of SPOT.city) keep(exclPush, c.x, c.z, 1.2);
     return r;
   };
 
@@ -205,9 +217,9 @@
   }
 
   function lay({ scen, P }) {
-    const st = { ways: 0, ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), bldCells: 0, steps: 0, zebras: 0, platform: 0, benches: 0, guide: 0, mast: 0, verts: 0,
-      at: { bench: SPOT.bench.map((b) => +b.moved.toFixed(2)), guide: +SPOT.guide.moved.toFixed(2), mast: +SPOT.mast.moved.toFixed(2) },
-      stuck: [...SPOT.bench.filter((b) => b.stuck).map(() => 'bench'), ...(SPOT.mast.stuck ? ['mast'] : [])] };
+    const st = { ways: 0, ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), bldCells: 0, steps: 0, zebras: 0, platform: 0, benches: 0, guide: 0, mast: 0, km: 0, city: 0, verts: 0,
+      at: { bench: SPOT.bench.map((b) => +b.moved.toFixed(2)), guide: +SPOT.guide.moved.toFixed(2), mast: +SPOT.mast.moved.toFixed(2), km: SPOT.km.map((k) => +k.moved.toFixed(2)), city: SPOT.city.map((c) => +c.moved.toFixed(2)) },
+      stuck: [...SPOT.bench.filter((b) => b.stuck).map(() => 'bench'), ...(SPOT.mast.stuck ? ['mast'] : []), ...SPOT.km.filter((k) => k.stuck).map(() => 'km'), ...SPOT.city.filter((c) => c.stuck).map(() => 'city')] };
     let v0 = 0; for (const g of scen.map.values()) v0 += g.P.length / 3;
     const pads = (P && P.pads) || [], need = railNeed(pads);
     st.rails = +((need[0].reduce((a, b) => a + b, 0) + need[1].reduce((a, b) => a + b, 0)) / (2 * T.N)).toFixed(3);   // (to hold against the builder's own: its out.stats.rails)
@@ -308,7 +320,16 @@
       cyl(g, p.x, y0 + H, p.z, 0.05, 1.6, 5, STEEL, STEEL, 0.02);
       st.mast = TOWER_B ? 2 : 1; }
 
-    st.inHouse = [['guide', SPOT.guide], ['mast', SPOT.mast], ...SPOT.bench.map((q) => ['bench', q])].filter(([, q]) => inB(q.x, q.z)).map(([k]) => k);
+    // the kilometre stones: a white post 0.85 m high, thin along the road (its faces to both ways)
+    for (const p of SPOT.km) { const g = scen.get(p.x, p.z), y = caGround(p.x, p.z), hs = p.n ? Math.atan2(T.tz[p.n.i], T.tx[p.n.i]) : 0;
+      box(g, p.x, y - 0.25, p.z, 0.16, 1.1, 0.4, hs, WHITE, WHITE); st.km++; }
+
+    // the place's boards: a grey post, the white board in a dark frame across the road, facing the way in
+    for (const p of SPOT.city) { const g = scen.get(p.x, p.z), y = caGround(p.x, p.z), hs = p.n ? Math.atan2(T.tz[p.n.i], T.tx[p.n.i]) : 0, hc = hs + Math.PI / 2;
+      box(g, p.x, y - 0.3, p.z, 0.08, 2.5, 0.08, hs, STEEL);
+      box(g, p.x, y + 1.62, p.z, 0.03, 0.56, 1.24, hs, FRAME, FRAME); box(g, p.x, y + 1.66, p.z, 0.05, 0.48, 1.16, hs, WHITE, WHITE); st.city++; }
+
+    st.inHouse = [['guide', SPOT.guide], ['mast', SPOT.mast], ...SPOT.bench.map((q) => ['bench', q]), ...SPOT.km.map((q) => ['km', q]), ...SPOT.city.map((q) => ['city', q])].filter(([, q]) => inB(q.x, q.z)).map(([k]) => k);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
     return st;
   }
