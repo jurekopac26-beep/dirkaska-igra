@@ -19,7 +19,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m).
 - **Cesta**: bela prekinjena sredinska črta (v ostrih ovinkih neprekinjena), rumene robne črte, jeklene varnostne ograje, kjer teren pada; obrabljen asfalt z rdečim prahom ob robu (`world-cesta.js`, vrstica `kanaba`).
 - **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarju).
-- **Živali**: nekaj tropov drobnice s pastirjem ob cesti.
+- **Živali**: nekaj tropov drobnice s pastirjem ob cesti; v gozdu modre opice, gvereze in babuni (gl. »Narejeno 9. 12.«).
 - **Dirka**: start z lučmi, kontrolne točke, cilj z rjavo tablo KANABA, transparent KIGEZI / KANABA GAP · 2343 M (samo zemljepisna imena), redki gledalci.
 
 ## Negotovo
@@ -51,5 +51,9 @@ Narejeno (7. 12. 2026):
 
 Pregled (8. 12. 2026, OSM API, okvir 1,262–1,243° J, 29,775–29,805° V):
 - Ob progi (do 120 m) OSM nima jarkov (`waterway=ditch`/`drain`), ležečih policajev, postajališč, prehodov ali ograj: trgovinice in razgledišče so že v igri; kamp v vasi (vozlišče 8273273223, d ≈ 2374) je samo točka brez obrisa in videza, zato ga ni. Drugo mokrišče (w1282364844) ter zajetja vode in cerkev v kraju Kagano so 300–700 m od proge, s ceste niso vidni. Kamni in jarki zunaj vasi zato ostanejo, kot jih nariše skupni graditelj.
+
+Narejeno (9. 12. 2026, partyslo):
+- **Živali v gozdu** (`zivali` v `js/tracks/kanaba.js`, skupni `World.life` v `js/world-zivali.js`): na jasah v gozdu ob cesti modre opice (sive, temen obraz), gvereze (črne z belim plaščem in belim repom) in mala skupina babunov, kot jih naštevajo popis biotske raznovrstnosti Echuye 2015 in poročila o rezervatu (velikih sesalcev je malo, zato ni antilop). Predmeti na jasah: ležeči panji iz debla ali bambusa pod slamnato streho (čebelarjenje okoli Echuye), kup drv in štori (nabiranje drv in sekanje drogov). Samo v gozdu, ne na poljih (`open` ni nastavljen); na pašnikih ostanejo tropi drobnice s pastirjem.
+- Vrste so iz besedilnih virov (`README.md`, »Zasluge«); modela gvereze in panja sta nova in generična.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kanaba`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,8 m od roba): izletna cona je.
