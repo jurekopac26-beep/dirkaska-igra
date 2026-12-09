@@ -13,7 +13,7 @@
   const LUC = { 'luc-spredaj-levo': ['FL', 'headL'], 'luc-spredaj-desno': ['FR', 'headR'], 'luc-zadaj-levo': ['RL', 'tailL'], 'luc-zadaj-desno': ['RR', 'tailR'] };
   // način prikaza (izbira Mateja, slike v PR): 'udrtine' samo udrtine in praske; 'deli' še manjkajoči deli in kolesa; 'steklo' še razpokano steklo in luči
   const NACINI = ['udrtine', 'deli', 'steklo'];
-  let nacin = 'deli';
+  let nacin = 'steklo';
   try { const q = /[?&]skoda=([a-z]+)/.exec(location.search), n = q && ({ a: 'udrtine', b: 'deli', c: 'steklo' }[q[1]] || q[1]); if (n && NACINI.indexOf(n) >= 0) nacin = n; } catch (_) {}
 
   /* ---------- nalagalnik ---------- */
