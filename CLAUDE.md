@@ -28,6 +28,7 @@ Samo kratka pravila. **Celotno besedilo vsakega razdelka (podrobnosti, izjeme, �
 - PR osnutek ob začetku; »Ready for review« med prvima dvema v `docs/vrsta.md`; **Združevanje vodi seja Združevanje**, seja s kodo se ne naroči na PR. Pravila enkrat na dan v en PR.
 - Največ 6 odprtih tem (V16: pri računu z do 30 sejami 10, predlog); **sej s kodo hkrati na račun: več kot 5 točk pod ciljem porabe do 30, do 5 točk pod ciljem 2, nad ciljem nobene nove** (O-1-28, O-2-2; 30 je zgornja meja, ne cilj); pred zagonom `list_sessions`, odprti PR.
 - **Hitri krog CI traja največ 30 minut** (UKAZ 23.40).
+- **UKAZ 1.45** (celotno: `docs/odlocitve.md`): (1) pred sejo na PR oznaka `v-delu:<račun>`, PR drugega računa ne jemlji, tabela »Zaloga« v `docs/vrsta.md`; (2) ukaz »UKAZ <ura>«, odgovor `UKAZ <ura>: tečeš X — <tema>`; (3) čakanje: rezervne naloge brez CI; (4) stalna področja po računih; (5) zaloga vsaj 2× poraba, sicer »zaloga prazna«; (6) do 4 »Ready« na račun na dan; (7) pred »Ready« `test:related`; (8) »Ready« brez sporov z `main`; (9) CI do 2 zagona na račun, `golden.yml` samo Združevanje; (10) svežnja 5.00 in 17.00, kartice Mateju 8.00 in 20.00.
 - Pred združitvijo: svež `main`, povezani testi, zelena zadnji krog `main` in nočni; rdeč `main` najprej popravi; po združitvi obvesti seje iz `cakanje`.
 - Popravki uporabnika: čez dan Mateju, do 5.00 zbirka, ob 5.00 en sveženj. **Najprej odločitev, nato koda** (stran Odločitve).
 
