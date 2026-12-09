@@ -78,7 +78,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | London, Anglija | `london` | krog | 1,8 km | 258 | 79 % | 0 | ravno |
 | Aguascalientes, Mehika | `aguascalientes` | krog | 1,3 km | 258 | 48 % | 0 | ravno |
 | Sakhir, Bahrajn | `sakhir` | krog | 5,4 km | 252 | 71 % | 2 | 16 m razpona |
-| Koror, Palau | `koror` | odprta cesta | 3,3 km | 246 | 70 % | 0 | +51 m |
+| Koror, Palau | `koror` | odprta cesta | 3,8 km | 234 | 70 % | 0 | +58 m |
 | Nürburg, Nemčija | `nring` | krog | 20,7 km | 230 | 67 % | 1 | 291 m razpona |
 | Spa, Belgija | `spa` | krog | 7,0 km | 230 | 73 % | 2 | 102 m razpona |
 | Biķernieki, Latvija | `bikernieki` | krog | 3,7 km | 228 | 68 % | 0 | 21 m razpona |
