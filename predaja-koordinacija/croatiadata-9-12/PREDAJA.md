@@ -1,4 +1,4 @@
-# Predaja: Koordinacija croatiadata, 9. 12., 13.58
+# Predaja: Koordinacija croatiadata, 9. 12., 15.00
 
 Prejšnja seja: session_01BFNqNKnJfo7qNM6qxpCQZY. Kontekst je bil nad ~80 tisoč, zato nova seja s to predajo. Nove seje sme zagnati samo seja koordinacije: podrejene seje nimajo `create_session` in `archive_session`.
 
@@ -12,36 +12,32 @@ Prejšnja seja: session_01BFNqNKnJfo7qNM6qxpCQZY. Kontekst je bil nad ~80 tisoč
   - »Drugega dela brez odločitve ni … Če ti ostane prostor, piši sem.«
 - **Koordinacija jure.kopac26 14.45 (#1626 7552916180):** »Spori z `main` (mergeable dirty). Velja postopek HITREJE … - **#1410** … - **#1412** … (osnutek) - **#1611** El Castaño (`dodelava/elcastano`, Opus). Če lastnik vrstice v `docs/vrsta.md` ni croatiadata, samo spori in push, brez drugih sprememb.«
 
-## Seje, ki tečejo (14.48)
+## Seje, ki tečejo (15.00)
 | PR | seja | stanje |
 |---|---|---|
-| #1689 Luanda, spor | session_01BFNqNLnVNVSuaAMVz8BB1F | dela (14.44) |
-| #1688 Isuna, spor | session_01BFNqNH7nsArLrKfFmrL4aS | dela |
-| #1680 Cusco, spor | session_01BFNqNLj8TQvsLY4ubesPxA | dela |
-| #1691 Tapini, znova spor (golden 48310879431 že v vrsti) | session_01BFNqNK4WTtCERHTTEgRb1K | dela |
-| #1526 Pikes ovinek, znova spor | session_01BFNqNJ8ES4boNGEttmbBed | dela |
-| #1696 vrsta čiščenje, spor | session_01BFNqNJ4LmeC1W2K1ys4Syv | dela (14.45) |
-| #1589 Zavetrje, spor | session_01BFNqNK4DrUpmWrHY2kLjGx | dela |
-| #1377 Montréal, spor | session_01BFNqNHUKtSh9GcGLbik7y8 | dela |
-| #1686 Seul, rdeč crash scenarij + golden | session_01BFNqNLxpyXq72fB8qi2mc7 | dela |
 | #1534 zbirka realizem, samo spor (brez perf in Ready) | session_01BFNqNHQ4QJA2hSwtc6AMPt | dela |
-| #1410 promet BV, spor proti `promet/regije` (seznam 14.45, 7552916180) | session_01BFNqNJ5df78QiyHHtX4BiV | dela (14.47) |
 | #1412 promet VAz, spor proti `promet/regije`, osnutek | session_01BFNqNHY4reENsHGpjGRLYh | dela |
 | #1611 El Castaño (Opus), spor proti `zbirna/proge-bt-28-11` | session_01BFNqNH71UaiJXtudFKjU58 | dela |
 | #657 ograja na pregibu | session_01BFNqNJxSLqaVcPEwsRrNxF | čaka odgovor `ograja-pregib-d` |
 | #1235 Krásna Hôrka | session_01BFNqNKgr1WP7bzC4hKuuw4 | čaka odgovor `krasnahorka-ozka` |
 | #1217 Zandvoort | session_01BFNqNJtePes2TZgZ2JyYe2 | ustavljena; 4 nepushani commiti, **ne arhiviraj**; ko je #1643 združen, ji reci »push brez sile«, nato zaženi #1131 |
 
+Končane in arhivirane ob 14.55 (KONEC, commit preverjen): #1526 6395939, #1691 d3f9816, #1680 b3c9fa8, #1689 bff3abc, #1688 536f6ea, #1696 13dc000, #1377 2b47c71, #1686 ed432ed (golden.yml sprožila seja), #1589 de8e5c8 – vsi Ready; #1410 7c56e06 samo spor in push.
+
 Arhiviraj samo po KONEC in ko `get_session` kaže `unpushed_work: false`.
 
 ## Odprto
 - **#1690** (KONEC 28b731d, seja arhivirana): rdeči so samo golden `races` (proga podaljšana 1,92 → 3,26 km). `golden.yml` run 48306839311 je v vrsti; ko commita na `podaljsava/vaoala`, ročno zaženi Testi na tej veji.
-- **#1691** (KONEC d7b5944, seja arhivirana): spor rešen; star CI (0adb667) je padel samo na golden `tapini/*` (proga podaljšana). `golden.yml` run 48310879431 (14.18) je v vrsti; ko commita na `podaljsava/tapini`, ročno zaženi Testi na tej veji.
-- **#1526** (KONEC b17b870) in **#1581** (KONEC 6688717), seji arhivirani: rdeč je bil samo agregat »Igra v brskalniku«, ker je bil »Hitri krog« preklican; koda nespremenjena, CI znova teče.
-- **Vrsta Actions** ob 14.18: 199 čakajočih, 8 tekočih. Ozko grlo je CI, ne seje.
-- **Uporabnik 14.45:** »Nadaljuj vse teme ki so stale zaradi reseta« (podagent išče seje, ki jih je ustavila poraba; rezultat glej v dnevniku).
+- **#1691** (KONEC d3f9816) in **#1686** (KONEC ed432ed): `golden.yml` v vrsti (#1691 run 48310879431, #1686 sprožila seja ob ~14.49); ko commita, ročno zaženi Testi na `podaljsava/tapini` oz. `podaljsava/seoul`.
+- **#1526** in **#1581**: rdeč je bil samo agregat »Igra v brskalniku«, ker je bil »Hitri krog« preklican; koda nespremenjena, CI znova teče.
+- **Vrsta Actions** ob 14.55: 229 čakajočih, 9 tekočih; golden 5 runov v vrsti (najstarejši 13.08). Ozko grlo je CI, ne seje.
+- **Uporabnik 14.45:** »Nadaljuj vse teme ki so stale zaradi reseta«. Narejeno (14.58, #1626 7553284394):
+  - #763: rdeč je bil samo agregat (preklican »Hitri krog«); `rerun-failed-jobs` na run 48275040705.
+  - #1550, #1492, #1493 in #1640: CI samo čaka, zato brez seje.
+  - Trki M2 in M3 (#1595, #1596): seji iz 6. 12. (MQpujcfCD5CRn22wJ, HrWdDc38kRuxCxt3Y; Fable) imata nepushano delo, a sta vejo 8. 12. nadaljevali drugi seji. **Ne zbujaj.**
+  - Čaka odločitev jure.kopac26: #1088 (biketraveler, dirty), #1236 in #1208 (partyslo), #1365 (biketraveler), Dadès (`proge/dades-podaljsanje`, podaljšava) in #1640 (seji JzrCvf4BpKUdZJyR7 je bil push c38e831 zavrnjen; ne pushaj namesto nje).
 - **#1534**: CI teče; ravnaj po vrstici 2. Lokalno je perf `gneca-spa` 252 > 237 klicev.
-- **Unstable PR, ki samo čakajo CI** (ob naslednjem krogu znova `./pr-check.sh <PR…>`): #1696 #1695 #1694 #1689 #1688 #1687 #1686 #1684 #1683 #1682 #1681 #1680 #1679 #1678 #1646 #1589 #1377; #1477 in #1620 sta clean.
+- **Unstable PR, ki samo čakajo CI** (ob naslednjem krogu znova `./pr-check.sh <PR…>`): #1696 #1695 #1694 #1691 #1690 #1689 #1688 #1687 #1686 #1684 #1683 #1682 #1681 #1680 #1679 #1678 #1646 #1589 #1581 #1526 #1377 #763 #1550; #1477 in #1620 sta clean.
 - **Vprašanja na predstavitvi** (vsa brez odgovora od 12.42): `ograja-pregib-d` (#657), `krasnahorka-ozka` (#1235), `lombok-instance`, `promet-viri-zev-sam` (viri #1405/#1403), `promet-zbirni-sam` (Severna in Južna Amerika v enem PR). Odgovor posreduj seji (`send_message`) in v #1626, z dobesednim citatom.
 - **Čaka drugo:** #1131 na #1643; #1490 na #1237; #1405 na pregled Trkov (drug račun).
 
