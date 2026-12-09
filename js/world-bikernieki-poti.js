@@ -10,6 +10,8 @@
      (OSM has no width tag on any of them); the colours of bare sandy forest ground, of grey asphalt and of compacted gravel;
      benches with a backrest (amenity=bench, backrest=yes; wooden seat and back on two grey legs, facing the nearest path), waste baskets
      (amenity=waste_basket), logs laid across a path (barrier=log) and the fitness station's horizontal bar (fitness_station=horizontal_bar).
+   Since Realizem 15 (js/world-realizem15-bikernieki.js) draws the paths, tracks and footways from the same OSM ways, only the faint paths,
+     the steps and the furniture are drawn here (the rest stays in the data, for the benches and logs to face the paths).
    Not drawn: a path inside the barriers (cut there and faded out over 20 m, as the roads); the gates (OSM barrier=gate has no type here),
      the towers, the bird feeder and the picnic site (no shape in OSM); no names.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-12-08 (tools/bikernieki/poti.py); metres, origin = the start
@@ -126,6 +128,10 @@
     [3.0, [0.82, 0.8, 0.74], 0],
     [1.2, [0.86, 0.82, 0.74], 0]
   ];
+  // drawn here: the faint paths and the steps only; the paths, forest tracks, asphalt footways and the ski trail's track (and the one faint
+  // path with no trail_visibility=bad, from (-387.7, -253.5)) are drawn by js/world-realizem15-bikernieki.js from the same OSM ways (no
+  // double drawing); all the ways stay in the data, for the benches to face and the logs to lie across
+  const DRAWN = [false, true, false, false, false, true], ELSEWHERE = ['-387.7,-253.5'];
   const LEG = [0.4, 0.42, 0.44], SEAT = [0.6, 0.46, 0.32], BIN = [0.36, 0.4, 0.36], LOG = [0.5, 0.38, 0.27], BAR = [0.55, 0.57, 0.6];
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const patch = (x, z) => {
@@ -161,6 +167,7 @@
     // the ways: rows of two across, every 2 m along, on the ground; cut where they run inside the barriers; within FADE m of a cut or of the
     // data's edge (REACH m from the circuit) they fade out, so no path stops with a hard edge in the forest floor
     for (const W of WAYS) {
+      if (!DRAWN[W[0]] || ELSEWHERE.includes(W[1] + ',' + W[2])) continue;
       const [w, col, m] = CL[W[0]], h = w / 2, pts = [], s = [];
       for (let q = 1; q + 3 < W.length; q += 2) {
         const ax = W[q], az = W[q + 1], bx = W[q + 2], bz = W[q + 3], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 2));
