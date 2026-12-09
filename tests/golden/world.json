@@ -807,7 +807,7 @@
   "instances": 9791,
   "props": 63,
   "crowd": 30,
-  "world": "cdbaa17e",
+  "world": "1674af6c",
   "propsHash": "752dbb08",
   "floor": "cae8594e/6860",
   "groups": {
@@ -826,7 +826,7 @@
    "ng_lion:MeshLambertMaterial": "1f2411ed",
    "ng_crane:MeshLambertMaterial": "a3f8ff0b",
    "rob:MeshLambertMaterial": "47400e73",
-   "ngFar:MeshLambertMaterial": "ac88f2fa",
+   "ngFar:MeshLambertMaterial": "99a55540",
    "crowd:MeshLambertMaterial": "e8976908",
    "ao:MeshBasicMaterial": "53e05437",
    "tyremarks:MeshBasicMaterial": "cdd714e2",
