@@ -85,3 +85,11 @@ Seja tek :50 (session_01BFNqNJyS8FeMN6bpgPjkda) samo preverja in poroča koordin
 - Spori: #1517 KYJo, #1663 KZfu, #1503 Jqhn, #1645 MYfh. C skupine še tečejo (KstY, LZke, JLTt).
 - Čaka Matej: Ready #1730 in skupina 18.00; Medeu #1728 izbira. Golden: Koli #1200, #1552, Vaoala #1490.
 - Naslednji krog 18.40 (trig_01QhjwhM485ZFJ5fHyGuLH86).
+
+## Dopolnitev 19.57
+- Matej 19.55: STANJE na #382 vsakih 20 min do 21.00 (PATCH 7546602444 + kratek komentar); UKAZ 18.50 (en push na koncu) velja, v STANJU »UKAZ 18.50 prebran«.
+- Krog 18.40 padel na 5-urni omejitvi; 7 sej nadaljevanih s send_message (JyJB preleti, KWUA #1643, KYJo #1517, KZfu #1663, KstY #1720, LZke #1717/#1712, JLTt #1707/#1708/#1713).
+- STOP: Jqhn #1503, MYfh #1645 (unpushed_work true – naročeno reset brez potiska; arhiviraj, ko false). Oznaki odstranjeni.
+- Novo 19.55: GwEc #1508, J9BV #1558, Lg98 #1402, K9Ud #1278, KXds #1276, K4B8 #763.
+- Pravilo 2 h (10.15) za tuje PR; nočni člani (ne dotikaj): #1067 #1201 #1203 #1255 #1560 #1637 #1650 #1656 #657 #663 #666 in drugi v #1672–#1676.
+- send_later: 19:17Z, 19:37Z, 19:57Z (STANJA), nato urni krog.
