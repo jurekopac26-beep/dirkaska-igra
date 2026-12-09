@@ -39,6 +39,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.42, 0.34, 0.04, 0.06, 0.14], bike: 3000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d2f5e', text: '#f4f6f0' }, escTo: 'Do Anse La Raye',   // (and the results of an escape: 'Do Anse La Raye v ...')
+    // the course flyover before a fresh time trial (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]; the
+    // captions are the names below (OpenStreetMap's places, docs/proge/canaries-raziskava.md), the HUD's English the same (js/lang.js)
+    fly: [[0, 'START'], [575, 'Nad zalivom'], [950, 'Deževni gozd'], [1940, 'Razgledišče'], [2734, 'Anse La Verdue'], [4200, 'Serpentina'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Canaries", "d": 60.0, "say": ["Out of Canaries, the bay right below us!", "Past the painted houses of Canaries, and the climb begins!", "Tin roofs, boats on the beach, and up we go out of the village!"]},
