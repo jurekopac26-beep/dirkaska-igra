@@ -12,7 +12,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { TAU, box, parkedCar, cone, cyl, crowdPut, nrGround, nrNear, nrSlope, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
-  const VAR = (() => { try { const v = (new URLSearchParams(location.search).get('lbdan') || '').toUpperCase(); return 'ABC'.includes(v) && v ? v : 'B'; } catch (e) { return 'B'; } })();
+  const VAR = (() => { try { const v = (new URLSearchParams(location.search).get('lbdan') || '').toUpperCase(); return 'ABC'.includes(v) && v ? v : 'C'; } catch (e) { return 'C'; } })();
 
   World.ext.lombokDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, R = rng(4417), PI = Math.PI, ds = T.ds, turns = T.def.turns || [];
