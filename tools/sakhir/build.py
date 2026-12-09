@@ -377,6 +377,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    comm: {
+      introOne: ['Welcome to {track}, out in the desert in the south of the island! One lap of five point four kilometres and fifteen turns, and you start {grid}.', 'Here we are at {track}. Sand and stone on every side, one lap, and you line up {grid} on the grid.', 'Welcome to {track}! A clockwise lap past the floodlight masts, from the hairpin of Turn 1 to the last right. One lap, and you start {grid}.'],
+    },
     turns: %(turns)s,   // the apexes of Turns 1-15 (their number boards): the right hairpin, the left out of it, the right kink, the right at the top, the esses (left, right, left), the hairpin in the valley, the long left, the tight left, the long left, the fast right, the right at the top of the climb, the right at the end of the long straight, the last right
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.sakhir.pitBox)
