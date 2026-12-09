@@ -20,7 +20,7 @@
 |---|---|---|---|
 | A skromno | zapori na koncih, sodi in stožci na startu, KT in za ciljem, rešilno in tovornjak | 11 | +0 klicev risanja, +16 tisoč oglišč |
 | **B srednje (priporočeno)** | A + trak pred gledalci, redar na izhodu vsakega ovinka (vsak drugi z zastavico), šotori in WC na startu in cilju | 39 | +0 klicev, +48 tisoč oglišč |
-| C polno | B + bale slame na zunanji strani ovinkov, odra na startu in na Curva 17, več WC in tovornjakov | 41 | +0 klicev, +162 tisoč oglišč |
+| C polno | B + bale slame na zunanji strani ovinkov (v eni vrsti, vsaka šesta dvojna), odra na startu in na Curva 17, več WC in tovornjakov | 41 | +0 klicev, manj kot +162 tisoč oglišč (prej z dvojnimi balami); vrh v kadru 615 tisoč (meja 631) |
 
 Vse je spojeno v obstoječe kose pokrajine (brez novih klicev risanja); meje `tests/golden/perf.json` (Caracoles do 230 klicev, 555 tisoč oglišč v kadru) ostanejo. Galerij in mostu ne zasede nič. Fizika vožnje ni spremenjena. **Odločitev 9. 12. 2026: C (polno)**; v kodi `OK = true`, C je privzeta (`?dd=a|b` za primerjavo, `?dd=0` brez). Slika s kamero za avtom: `docs/slike/dd-caracoles/C-1.webp`.
 
