@@ -30,7 +30,7 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
 - **Prelet** pred vožnjo na čas: Lasnice, Stara bob steza, Vidikovac, Draguljac, Pitine stijene.
 - **Števec lasnic** pri vožnji na čas (»OVINEK n/6«): šest lasnic po črti iz OpenStreetMap, oštevilčenih navzgor (pri ~1,0, 1,2, 1,3, 1,4, 1,8 in 2,1 km).
 - **Zvok**: veter ob cesti se ravna po pravi nadmorski višini (start 813 m) in po zavetju gozda.
-- **Odmeva ni** (9. 12., po virih): pečine padajo pod cesto proti mestu, kamnolom je ~38 m od ceste v gozdu, cesta teče skozi gost gozd; stene, ki bi vračala zvok, ob asfaltu ni.
+- **Odmev** (9. 12., odločitev uporabnika B): rahel odmev motorja od gozdnatega pobočja kot pri Los Caracolesu, a tišji (0,1 proti 0,16); stene ob asfaltu v virih ni, zato je to približek.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) s sarajevsko kotlino in meglico pod goro.
 - **Cesta**: bela prekinjena sredinska črta, jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Živali**: srne in lisice v gozdu.
