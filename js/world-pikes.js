@@ -4378,6 +4378,7 @@
     pkFans5(K);
     pkJunctions(K);
     pkVeg(K);
+    if (!K.mk && World.ext.pikesDan) World.ext.pikesDan(K, { pkGround, pkNear, pkSlope });   // the race day beside the paved road (js/world-pikes-dan.js)
     if (K.mk) pkHistoric(K); else pkModern(K);
 
     /* ---- more spectators (instanced, hashed: no draws from R): both sides of every hairpin, the insides of the forest bends, the "W's" ladder,
