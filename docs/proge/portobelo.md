@@ -20,7 +20,7 @@ Odprta cesta ob karibski obali Paname: po obalni cesti od zahoda v zaliv Portobe
 
 Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in javnih opisov; brez Googla):
 
-- **Lega in višina:** južni breg zaliva Portobelo na karibski obali province Colón (9,55° S, 79,67° Z); cesta teče 4–9 m nad morjem, pobočja nad njo se v nekaj sto metrih dvignejo v gozdnate griče (Copernicus DEM GLO-30).
+- **Lega in višina:** južni breg zaliva Portobelo na karibski obali province Colón (9,55° severno, 79,67° zahodno); cesta teče 4–9 m nad morjem, pobočja nad njo se v nekaj sto metrih dvignejo v gozdnate griče (Copernicus DEM GLO-30).
 - **Podnebje:** vroče in vlažno tropsko, deževna doba maj–december (Svetovna banka, Climate Knowledge Portal); okraj Portobelo dobi ~2.800 mm dežja na leto, najbolj mokra avgust (~320 mm), september in maj, najbolj suh januar (~90 mm). Zato tla vedno zelena, kamen temen in moker.
 - **Kamnine in tla:** polotok Portobelo je zgornjekredni vulkanski lok: breče, bazalti, andeziti, globočnine, apnenci in kremenasti tufi (EGU2012-7968; formacija Ocú, PanamaLex). Temne skale ob zalivu so torej prave; trdnjave so iz koralnih blokov (javni opis UNESCO WHC 135).
 - **Rastje:** nižinski vlažni tropski gozd na pobočjih (ESA WorldCover 2021: drevesa; Meta / WRI višine krošenj 20–35 m), palme in grmovje ob hišah, obalno grmovje ob vodi. Mangrove (WorldCover razred 95, 294 celic po 10 m) so šele 144 m in dlje od ceste (večina 270 m in več, v notranjem delu zaliva), zunaj pasu 60 m, zato jih igra ne riše.
