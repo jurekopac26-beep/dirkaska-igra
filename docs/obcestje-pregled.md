@@ -12,7 +12,7 @@ Matejeva odločitev 4. 12. (#382, komentar 7397280663): katere proge na `main` (
 
 ## Proge brez obcestja (39)
 
-»v PR« (stanje 9. 12., vsi osnutki): **A** #1531 (furka; na #1125), **B** #1537 (hiva, hakone, koli; na `main`, nosi #1125; nadomešča zaprti #1528), **B3** #1540 (harju, kanaba, gudauri; na #1537), **Z** #1619 (samo docs za ghoufi, izoard, kagerod, kildare, isuna, katu, killar, koror; na `main`; nadomešča zaprta #1535 in #1536), **C** #1532 (na #1125), **D** #1529 (samo docs; na #1125). #1125 (osnova, Livorno) je še odprt. Zaprti in zato izpuščeni: #1078, #1528, #1535, #1536. OSM: P prehodi, Z znaki, R robniki (smernikov OSM ne označuje nikjer).
+»v PR« (stanje 9. 12.; vsi osnutki razen #1619, ki ni več osnutek): **A** #1531 (furka; na #1125), **B** #1537 (hiva, hakone, koli; na `main`, nosi #1125; nadomešča zaprti #1528), **B3** #1540 (harju, kanaba, gudauri; na #1537), **Z** #1619 (samo docs za ghoufi, izoard, kagerod, kildare, isuna, katu, killar, koror; na `main`; nadomešča zaprta #1535 in #1536), **C** #1532 (na #1125), **D** #1529 (samo docs; na #1125). #1125 (osnova, Livorno) je še odprt. Zaprti in zato izpuščeni: #1078, #1528, #1535, #1536. OSM: P prehodi, Z znaki, R robniki (smernikov OSM ne označuje nikjer).
 
 | Proga | v PR | Podatki v OSM | Kaj | Predlog |
 |---|---|---|---|---|
