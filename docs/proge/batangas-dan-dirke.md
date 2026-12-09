@@ -26,4 +26,4 @@ Brez napisov, znakov, imen in znamk; brez novih gledalcev (prodajalci in ekipe s
 | C | 293 | 899,1 tisoč (tesno) |
 
 ## Vklop
-`?dan=A|B|C` v naslovu pokaže možnost, `?dan=0` izklopi. Po »ok« (kartica `dd-batangas`, `docs/vprasanja.md`) v datoteki `ON = true`, `CHOICE` = izbrana. Slike: `docs/slike/batangas-dan-dirke/<A|B|C>-<250|870>.webp`.
+Odločitev 9. 12. (#1627, kartica `dd-batangas`): **C**, vklopljeno (`ON = true`, `CHOICE = 'C'`). `?dan=A|B` v naslovu pokaže lažjo možnost, `?dan=0` izklopi. Slika s kamero za avtom: `docs/slike/batangas-dan-dirke/C-1.webp`. Slike: `docs/slike/batangas-dan-dirke/<A|B|C>-<250|870>.webp`.

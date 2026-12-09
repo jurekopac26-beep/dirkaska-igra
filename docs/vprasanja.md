@@ -171,6 +171,8 @@ Batangas, dan dirke (`js/world-batangas-dan.js`, za stikalom; opis `docs/proge/b
 2. **B, ok (priporočeno).**
 3. C (polno, tesno pod mejo oglišč).
 
+Odločeno 9. 12. (#1627): **C**, vklopljeno na veji `dodelava/batangas-dan-dirke`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

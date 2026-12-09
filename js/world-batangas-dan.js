@@ -13,8 +13,8 @@
         by the pit exit, blue water drums at the marshal posts.
    No lettering, emblems, names, brands. No new spectators (the vendors and the crews are staff). Everything is static scenery in the
    builder's chunks (no new material, no new draw call), beyond the barrier line, out of the cars' reach: nothing here collides.
-   Behind a switch (as asked: the code's choice B, shown on main only after the "ok" on the Decisions page, dd-batangas):
-     ON = false here; ?dan=A|B|C in the address shows that option (the shots in docs/slike/batangas-dan-dirke/).
+   Switch: dd-batangas decided 9. 12. (#1627): C, on (ON = true, CHOICE = 'C'); ?dan=A|B shows a lighter option, ?dan=0 none
+     (the shots in docs/slike/batangas-dan-dirke/; C-1.webp from the chase camera with C on).
    Own random stream: the builder's is not drawn from.
    ===================================================================================================================================== */
 (function () {
@@ -23,7 +23,7 @@
   const A = World.api, LK = A.rbLook && A.rbLook.batangas;
   if (!LK || typeof LK.extra !== 'function') return;
 
-  const ON = false, CHOICE = 'B';   // ON: true after the "ok" (dd-batangas); CHOICE: the option shown then
+  const ON = true, CHOICE = 'C';    // dd-batangas: Matej chose C (9. 12., #1627); ?dan=A|B|0 still overrides
   const OPT = (() => { let q = null; try { q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q && /^[abc]$/i.test(q)) return q.toUpperCase(); if (q === '0') return null; return ON ? CHOICE : null; })();
   if (!OPT) return;
