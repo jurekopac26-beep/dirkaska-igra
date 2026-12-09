@@ -295,6 +295,8 @@ Los Caracoles, dan dirke (`js/world-caracoles-dan.js`, raziskava `docs/proge/car
 
 **Odločeno 9. 12. (18.00): C (polno)**, stikalo vklopljeno; kamera za avtom: ![](slike/dd-caracoles/C-1.webp)
 
+Dodelava 9. 12. (odločitev 18.20, po raziskavi): C je zdaj kot na dan kolesarske dirke do Portilla: brez bal in odrov, z okrepčevalnicami na vzponu, ograjami ob cilju, avtobusoma in tovornjakom za ciljem (`docs/proge/caracoles-dan-dirke.md`).
+
 | | KT 1 | pred ciljem |
 |---|---|---|
 | A skromno | ![](slike/caracoles-dan-dirke/A-2295.webp) | ![](slike/caracoles-dan-dirke/A-10745.webp) |
@@ -303,7 +305,7 @@ Los Caracoles, dan dirke (`js/world-caracoles-dan.js`, raziskava `docs/proge/car
 
 1. **Ok, tako (priporočeno).** B: zapori na obeh koncih, redarji na startu, KT in na izhodu vsakega ovinka, rumen trak pred gledalci, šotori in WC na startu in cilju.
 2. A: samo zapori, KT in reševalno vozilo, 11 redarjev.
-3. C: B in bale slame na zunanji strani vseh ovinkov, odri, več WC in tovornjakov.
+3. C: B in okrepčevalnice na vzponu, jeklene ograje ob cilju, mize pod šotori v cilju, avtobusa in tovornjak za ciljem (po raziskavi 9. 12.; prej bale slame in odri).
 4. Ne, brez dneva dirke.
 
 ## Preklic
