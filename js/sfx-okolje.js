@@ -28,7 +28,7 @@
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
   const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], silkeborg: [56.18, 58] };   // (Ghoufi, Isalo, Silkeborg: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
-  // the open heath and fields with the skylark's song flight over them, spring to August (Silkeborg: OSM's heath, scrub and sand by the
+  // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
   // road, docs/proge/silkeborg-raziskava.md)
   const HEATH = new Set(['silkeborg']);
   function geoOf(id) {
