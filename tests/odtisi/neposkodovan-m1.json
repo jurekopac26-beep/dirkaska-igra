@@ -1,0 +1,65 @@
+{
+ "vir": "trki/m1-jedro: node tests/neposkodovan.test.js --odtisi <mapa z jedrom M1>",
+ "prizori": {
+  "spa/rally/vklop": {
+   "koraki": 3600,
+   "odtis": "0522402171faa3f7171f5f3f0611bd37"
+  },
+  "spa/kaze/vklop-sim": {
+   "koraki": 3600,
+   "odtis": "bcb4b072aa385660837da3bcab9e1479"
+  },
+  "rbring/formula/vklop": {
+   "koraki": 3600,
+   "odtis": "9ac852b33fa7e0b3f203cb0d2d78cac9"
+  },
+  "pikes/miska/vklop": {
+   "koraki": 3600,
+   "odtis": "dc1f265c50252035ac5b708ff1fd4095"
+  },
+  "sosnova/sokol/vklop": {
+   "koraki": 3600,
+   "odtis": "973e9d63d2cbd5b20b263a574e34b190"
+  },
+  "kagerod/truck/vklop": {
+   "koraki": 3600,
+   "odtis": "839f0cca2682828850e5a8642fcf9650"
+  },
+  "zandvoort/skorpijon/vklop-dez": {
+   "koraki": 3600,
+   "odtis": "0916040d247dabcb6342368e60ba1ffa"
+  },
+  "spa/ev/videz": {
+   "koraki": 3600,
+   "odtis": "f916c658c5ff595e6a4b5985e8be97a2"
+  },
+  "spa/muscle/izklop": {
+   "koraki": 3600,
+   "odtis": "4576e744c0fe8f47c3077ec3370e9a79"
+  },
+  "spa/polje6/vklop": {
+   "koraki": 2400,
+   "odtis": "ffcfe574737ff822973459a7f2139a4a"
+  },
+  "lusail/polje12/vklop": {
+   "koraki": 1560,
+   "odtis": "b465cc52eca3fea109a56ebd57ed93c5"
+  },
+  "rbring/polje8/vklop": {
+   "koraki": 960,
+   "odtis": "cd1576cbdb208950a53e2908aea680b8"
+  },
+  "sepang/polje12/vklop-sim": {
+   "koraki": 2400,
+   "odtis": "865293c6670a335ccc3bb75ceee12a15"
+  },
+  "montreal/polje10/vklop-dez": {
+   "koraki": 1560,
+   "odtis": "b9eca5ec8cc6d96f13b3306c91f7ce2e"
+  },
+  "spa/polje12/vklop-dez": {
+   "koraki": 1080,
+   "odtis": "dc7afb26d0e482269c84193367e36464"
+  }
+ }
+}
