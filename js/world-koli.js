@@ -407,7 +407,8 @@
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
     World.ext.koli.plan = P;   // (for the checks: tests/browser)
-    if (World.ext.goreRob) World.ext.goreRob(ctx, 'koli');   // (the roadside ground from the chase camera: js/world-chase-bt*.js)
+    if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
+  if (World.ext.goreRob) World.ext.goreRob(ctx, 'koli');   // (the roadside ground from the chase camera: js/world-chase-bt*.js)
   }
 
   World.ext.koliOsm = true;   // (this file draws the places by the road from OSM itself, in the lengthened track's frame: js/world-realizem15-koli.js, made for the 2 km road's frame, stands down)
