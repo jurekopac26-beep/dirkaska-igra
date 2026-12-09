@@ -19,8 +19,8 @@
   const API = World.api, { TAU, box, caGround, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const ON = false;          // after »ok« on the card dd-llogara: true (then the chosen size shows without the address)
-  const RECOMMENDED = 'B';   // the size shown when it is on
+  const ON = true;           // »ok« on the card dd-llogara (#1627, 9. 12.): C
+  const RECOMMENDED = 'C';   // the size shown when it is on
   const size = () => {
     let q = null; try { const m = /[?&]dd=([^&#]*)/.exec(location.search || ''); if (m) q = decodeURIComponent(m[1]).toUpperCase(); } catch (e) { q = null; }
     if (q === 'A' || q === 'B' || q === 'C') return q;

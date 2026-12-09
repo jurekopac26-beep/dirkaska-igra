@@ -44,13 +44,13 @@ Vse je v proračunu (300 klicev, 900k oglišč).
 
 ## Zastavica
 
-- `ON = false` v `js/world-llogara-dan.js`: na `main` brez »ok« ni nič.
-- V naslovu: `?dd=A`, `?dd=B` ali `?dd=C`; `?dd=1` pomeni priporočeno B, `?dd=0` izklop.
-- Po »ok«: `ON = true` in `RECOMMENDED` na izbrano.
+- Odločitev 9. 12. (#1627, 18.00): **C**. V `js/world-llogara-dan.js` je `ON = true`, `RECOMMENDED = 'C'`.
+- V naslovu za primerjavo še `?dd=A`, `?dd=B` ali `?dd=C`; `?dd=0` izklop.
 - `js/world-prelaz.js` poda graditelju še `CR`, `excl`, `sStart`, `sFin`, `padF` in ostale (enaka vrstica kot na veji za Bâleo).
 
 ## Slike
 
 V `docs/slike/llogara-dan-dirke/`:
 - `<A|B|C>-410.webp`: ovinek v gozdu, s ≈ 410 m;
-- `<A|B|C>-3250.webp`: ovinek nad morjem, s ≈ 3250 m.
+- `<A|B|C>-3250.webp`: ovinek nad morjem, s ≈ 3250 m;
+- `C-1.webp`: izbrana C brez naslova (vklopljena), s ≈ 3250 m.

@@ -174,6 +174,8 @@ Llogara, dan dirke (`js/world-llogara-dan.js`, `docs/proge/llogara-dan-dirke.md`
 
 En »ok« = B.
 
+Odločeno 9. 12. (#1627, 18.00): **C**, vklopljeno (`docs/slike/llogara-dan-dirke/C-1.webp`).
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
