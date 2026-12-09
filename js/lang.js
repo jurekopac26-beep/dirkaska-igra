@@ -471,7 +471,8 @@
     ...P('silkeborg'),
     ...P('kagerod'),
     ...P('sosnova'),
-    ...P('london'),
+    'Trafalgarski trg': 'Trafalgar Square', 'Proti reki': 'Down to the River', 'Nabrežje Temze': 'Thames Embankment', 'Westminstrski most': 'Westminster Bridge',
+    'Urni stolp': 'Clock Tower', 'Parlamentarni trg': 'Parliament Square',   // (London: Whitehall stays as it is)
     ...P('pembrey'),
     ...P('kildare'),
     ...P('izoard'),
@@ -491,7 +492,7 @@
     'Nad zalivom Lăng Cô': 'Above Lăng Cô Bay', 'Serpentina': 'Hairpin', 'Đỉnh đèo Hải Vân': 'Hải Vân summit', 'Do sedla': 'To the saddle',   // (Hải Vân)
     ...P('kanaba'),
     'Soteska Laloki': 'Laloki Gorge', 'Pobočje Sogeri': 'Sogeri Escarpment', 'Do planote': 'To the plateau',   // (Sogeri: the HUD, the results of an escape; Irishtown: the results of an escape; Serpentina N and the heights by the rules of Lang.place)
-    ...P('irishtown'),
+    'Do Red Lighta': 'To Red Light',   // (Irishtown: the results of an escape)
     ...P('canaries'),
     ...P('savusavu'),
     ...P('vaoala'),
@@ -516,15 +517,15 @@
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
     ...P('quezaltepeque'),
     'Plaža Newcastle': 'Newcastle Beach',   // (Newcastle: the turns are numbers)
-    ...P('kudowa'),
-    ...P('hafit'),
+    'Pod Lustrzano goro': 'Below Lustrzana Góra', 'Ob potoku': 'By the Stream',   // (Kudowa-Zdrój: the HUD; Lisia Przełęcz, Kudowa Górna stay as they are, Serpentina and the heights by the rules of Lang.place)
+    'Apnenčasta stena': 'Limestone Wall', 'Nad puščavo': 'Above the Desert',   // (Jebel Hafeet: the HUD; Prva lasnica, Serpentine, Razgledišče, Vrh vzpona above)
     ...P('mapileng'),
-    ...P('dades'),
+    'Soteska Dadès': 'Dadès Gorge', 'Reka Dadès': 'Dadès River', 'Do soteske': 'To the gorge',   // (Dadès: the HUD, the results of an escape; Serpentina N, Vrh serpentin and the heights by the rules of Lang.place)
     ...P('santoantao'),
     ...P('medeu'),
     ...P('harju'),
     ...P('aguascalientes'),
-    ...P('medvode'),
+    'Krožišče': 'Roundabout', 'Zbiljski gaj': 'Zbilje Grove', 'Zbiljsko jezero': 'Lake Zbilje', 'Most čez Savo': 'Sava Bridge', 'Smledniški hrib': 'Smlednik Hill', 'Stari grad': 'Old Castle',   // (Medvode: the HUD; the streets and the villages keep their names)
     ...P('ngorongoro'),
     ...P('ella'),
     ...P('tatev'),
