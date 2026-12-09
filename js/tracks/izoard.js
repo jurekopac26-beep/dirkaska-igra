@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d8ea, sun: 0xfff2dc, sunI: 1.26, sky: 0xa8c8f2, gnd: 0x505a36, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.08, sunOff: [-86, 84, 44], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },   // Izoard: a clear, dry summer afternoon in the Hautes-Alpes, the sun from the west-south-west over Clot la Cime (the hairpins in its light, the larches lit from the side)
     say: "the Col d'Izoard",
-    zivali: { a: ['chamois'], t: ['signPost'], open: true },   // chamois on the open slopes over the larches (Queyras, Briançonnais), a hiking signpost by the road (the GR 5 crosses the col: OSM)
+    zivali: { a: ['chamois'], t: ['signPost'], open: true, gost: 0.5 },   // chamois on the open slopes over the larches (Queyras, Briançonnais), a hiking signpost by the road (the GR 5 crosses the col: OSM); half the glades (the vertex budget, #1248)
     id: 'izoard', name: 'Izoard, Francija', theme: 'izoard', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line over the col
     desc: 'Severna stran ceste čez prelaz Izoard v francoskih Alpah: osemnajst serpentin skozi macesnov in borov gozd do prelaza na 2.360 m. Zadnjih 5 km ceste D902 nad zaselkom Le Laus, od 1.973 m čez potoke in alpske pašnike do melišč pod prelazom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',

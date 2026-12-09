@@ -112,7 +112,7 @@
   // sees bare ground, more where it is barer; a few blocks among them. Into the scenery's chunks (no new draw calls), on the ground (caGround),
   // never on the road or by its barrier. Their places in a cell at random (hash): the satellite's 10 m pixel says only that it is bare there.
   const STONE = [[0.78, 0.76, 0.71], [0.72, 0.7, 0.66], [0.8, 0.74, 0.62], [0.68, 0.64, 0.57], [0.84, 0.81, 0.75]];
-  const PER = [0, 3, 6, 10];
+  const PER = [0, 2, 4, 6];   // (stones per cell by how bare it is; #1248, 9. 12.: fewer, the small ones three-sided, for the vertex budget)
   function scree({ scen, excluded }, lo) {
     const T = API.T, { caGround, vrNear } = API, pads = (API.VR && API.VR.pads) || []; let n = 0, blk = 0;
     const clear = (x, z) => !(excluded && excluded(x, z)) && pads.every((p) => (x - p.x) ** 2 + (z - p.z) ** 2 > (Math.max(p.r, 16) + 3) ** 2);   // (the houses, the car parks with their cars and people)
@@ -122,10 +122,10 @@
         const h1 = hash(cx * 31 + e, cz * 17 - e), h2 = hash(cz + e * 7, cx - e * 13), x = cx + (h1 - 0.5) * 8, z = cz + (h2 - 0.5) * 8;
         const nr = vrNear(x, z); if (nr.i < 0 || !clear(x, z)) continue;
         if (Math.abs(nr.lat) < (nr.lat >= 0 ? T.br[nr.i] : T.bl[nr.i]) + 1.8) continue;   // (off the road, clear of its barrier)
-        const q = hash(e * 101 + cx, cz * 3 + e), big = q < 0.12, r = big ? 0.9 + q * 9 : 0.18 + q * 0.75, ht = r * (big ? 0.85 : 0.6 + 0.4 * hash(e, cx + cz));
+        const q = hash(e * 101 + cx, cz * 3 + e), big = q < 0.15, r = big ? 0.9 + q * 7.2 : 0.18 + q * 0.75, ht = r * (big ? 0.85 : 0.6 + 0.4 * hash(e, cx + cz));
         const c0 = STONE[Math.floor(hash(cx + e, e * 5 + cz) * STONE.length)], c = c0.map((v) => v * (0.92 + 0.12 * h2)), cd = c.map((v) => v * 0.8);
-        // (each corner of its foot on the ground under it, not level with its middle: on a steep slope no edge hangs in the air; never above a third of its height)
-        const g = scen.get(x, z), y = caGround(x, z) - 0.08 * r, a0 = h1 * 6.283, ns = big ? 6 : 4, ring = [];
+        // (each corner of its foot on the ground under it, not level with its middle: on a steep slope no edge hangs in the air; never above a third of its height); a small stone a three-sided pyramid, a block five-sided
+        const g = scen.get(x, z), y = caGround(x, z) - 0.08 * r, a0 = h1 * 6.283, ns = big ? 5 : 3, ring = [];
         for (let s = 0; s < ns; s++) { const an = a0 + s * 6.283 / ns, j = 0.7 + 0.6 * hash(s + e, cx * s + cz); const rx = x + Math.cos(an) * r * j, rz = z + Math.sin(an) * r * j; ring.push([rx, Math.min(y + 0.3 * ht, caGround(rx, rz) - 0.08 * r), rz]); }
         const top = [x + (h2 - 0.5) * r * 0.5, y + ht, z + (h1 - 0.5) * r * 0.5], mid = [x, y + ht * 0.3, z];
         if (big) {   // (a block: a flat top of four of its corners, sides down to the ground)
