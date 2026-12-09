@@ -165,12 +165,20 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `spa-dan-dirke`
 
-Spa, Belgija: dan dirke ob progi (PR #1721, `js/world-spa-dan.js`; slike `docs/slike/spa-dan-dirke/`, kamera za avtom, ležeče). Ob redarskih postajah gasilni aparati, metle, koš in vreče posipa; na dostopnih cestah za odprtinami v ograji (po OSM) vozila za posredovanje z redarjem v oranžnem: gasilsko (srebrn pick-up, rdeče-bela šahovnica), zdravniško (siv karavan, bela šahovnica), tovornjak z dvigalom; vse za ograjo, brez trkov, brez napisov; +2 tisoč oglišč, 0 novih klicev (246 od 300). Kaj naj bo?
+Spa, Belgija: dan dirke ob progi (PR #1721, `js/world-spa-dan.js`; slike `docs/slike/spa-dan-dirke/`, kamera za avtom, ležeče; raziskava v `docs/proge/spa.md`, »Dan dirke«). Ob redarskih postajah gasilni aparati pod belo tablo z rdečim gasilnikom (tako jih označuje proga), metle, koš in vreče posipa; kjer sta postaji več kot 300 m narazen, vmes dodatna gasilna točka (11). Okoli kroga 8 vozil z redarjem v oranžnem: štirje sivi karavani za hitro posredovanje (voznik, gasilec, zdravnik; po eden na četrtino kroga), srebrn gasilski pick-up, tovornjak z dvigalom; na dostopnih cestah za odprtinami v ograji (po OSM) ali ob postaji. Vse za ograjo, brez trkov, brez napisov; na celem krogu +13 tisoč oglišč (C +20 tisoč), meje risanja ostanejo. Kaj naj bo?
 
-1. A · oprema postaj in vozila za posredovanje (`a-4630.webp`).
+1. A · oprema postaj, gasilne točke in vozila za posredovanje (`a-4630.webp`).
 2. **B · A + belgijski rešilci, rumeni z zeleno šahovnico (priporočeno, privzeto; najbližje virom)** (`b-4630.webp`).
-3. C · B + ob velikih nasipih prenosna stranišča, stojnice pod platnom in kovinske ograje za gledalce (običajno, za Spa ni vira mesta) (`c-180.webp`).
+3. C · B + ob velikih nasipih postaja prve pomoči (bel šotor, zelena tabla z belim križem; po virih jih je ob progi 13), prenosna stranišča, stojnica pod platnom in kovinske ograje za gledalce (običajno, za Spa ni vira mesta) (`c-180.webp`).
 4. Ne, brez dneva dirke.
+
+### `spa-dan-dirke-vozila`
+
+Spa, dan dirke: barve vozil za posredovanje (PR #1721). Besedilni viri povedo, koliko vozil je in kdo je v njih, ne pa, kakšne barve so; fotografij (Wikimedia Commons) seja 9. 12. ni mogla odpreti, ker omrežje okolja dovoli samo OSM in višinske modele. Zdaj so vozila taka, kot jih je po fotografijah opisala prva seja (`a-4630.webp`, `b-4630.webp`). Kaj naj bo?
+
+1. **A · ostane kot zdaj: siv karavan z belo šahovnico, srebrn pick-up z rdeče-belo šahovnico, modre luči (priporočeno)**.
+2. B · v omrežju okolja dovoli `commons.wikimedia.org` in `upload.wikimedia.org`; ena seja nato preveri fotografije in popravi barve.
+3. C · brez šahovnic: enobarvna svetla vozila z modrimi lučmi (nič, česar viri ne potrdijo).
 
 ## Preklic
 

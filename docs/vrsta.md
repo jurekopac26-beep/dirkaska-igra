@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Spa, Belgija: dan dirke (UKAZ 15.55) | partyslo | `dodelava/spa-dan-dirke` | #1721 | predano partyslo 9. 12. 19.46 (odločitev, Fable); jure.kopac26 sprostil. |
+| Spa, Belgija: dan dirke (UKAZ 15.55) | croatiadata | `dodelava/spa-dan-dirke` | #1721 | croatiadata od 9. 12. 19.48 (Matej, Fable; partyslo sprostil): dopolnjeno po virih. Čaka kartici `spa-dan-dirke` in `spa-dan-dirke-vozila` ter Združevanje. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | ob vpisu | ob vpisu | od 6. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
