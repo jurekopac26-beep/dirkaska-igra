@@ -57,7 +57,7 @@ Lastna raziskava kraja, samo OpenStreetMap (ODbL, api.openstreetmap.org, bbox ok
 - **Žičnica čez sotesko**: črta, obe postaji in štirje stebri iz OSM (ime v OSM je blagovna znamka, zato brez imena); višina stebrov 40 m in barva kabin (svetlo siva) sta oceni; dve nosilni vrvi 8 m narazen s povesom, dve kabini na dolgem razponu.
 - **Prelet** (`fly`): START, Ruševine Cakuta, Hudičev most, Grapa, Drevored, Zadnja serpentina, CILJ (imena iz HUD, prevedena v `js/lang.js`).
 - **Zvok**: `js/sfx-okolje.js`, `PLACE.tatev` = 39,39° s. š., 1.013 m (najnižja točka pri mostu); reka iz vode v soteski.
-- **Številke 19 serpentin** (9. 12., popravljeno po virih): prava cesta tablic s številkami nima (OSM na H-46 nima nobenega znaka s številko, samo pohodniške kažipote in table), zato so tablice ob cesti iz 8. 12. odstranjene. Številka je v HUD kronometra kot pri Pikes Peaku: »OVINEK n/19« (`turnNos`, vseh 19 od starta po vrsti, šteje se ob temenu); imena »Serpentina N« v HUD ostanejo štetje vzpona od reke. Tabla »upočasni« spet stoji pred prvo serpentino vzpona v imenih (Serpentina 3, d 2828), ne pred Serpentino 13. Slika pred/po: `docs/kanali/slike/partyslo/tatev-brez-tablic-3870m-pred-po.webp` (0,03 % pik).
+- **Številke 19 serpentin** (`hairpins`): tablice (1,4 m široke, ~2 m visoke, velika številka, tanek rob; brez HUD) s številko 30 m pred vsako na zunanji strani; spust 1–3 od vrha, vzpon 1–16 od reke (kot imena »Serpentina N« v HUD).
 - Dodatno: daljna pokrajina +3.204 oglišč, bližnja 5 kosov (`stats.farX`, `stats.extras`).
 
 ## Dodelava 9. 12. 2026 (partyslo, PR #1371): zanimivosti do 60 m, 11 → 16

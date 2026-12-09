@@ -90,9 +90,11 @@
         if (c.cv[0]) c.signAt(c.sStart + c.cv[0][0] - 110, 1, 4);
         const b = c.names.find(n => n.n.startsWith('Hudičev')); if (b) c.signAt(c.sStart + b.d - 120, 1, 2);
         const r = c.names.find(n => n.n.startsWith('Reka')); if (r) c.signAt(c.sStart + r.d - 80, 1, 3);
-        const h = c.names.find(n => /^Serpentina \d/.test(n.n)); if (h) c.signAt(c.sStart + h.d - 90, 1, 5);   // (the first »Serpentina N« in road order)
-        c.signAt(c.sFin + 110, -c.sdP, 0); for (const v of c.views) c.signAt(v.i * c.ds - 45, v.sd || 1, 3); },
-      // (no number boards at the hairpins: the real road has none, OpenStreetMap shows none; the count is the HUD's, def.turnNos)
+        const h = c.names.find(n => n.n.startsWith('Serpentina 1')); if (h) c.signAt(c.sStart + h.d - 90, 1, 5);
+        c.signAt(c.sFin + 110, -c.sdP, 0); for (const v of c.views) c.signAt(v.i * c.ds - 45, v.sd || 1, 3);
+        // the hairpins' numbers (def.hairpins): the descent's three counted from the top, the climb's sixteen from the river (as the HUD's names)
+        let nd = 0, nu = 0; for (const [d, , turn, leg] of (T.def.hairpins || [])) c.numAt(c.sStart + d - 30, -turn, leg === 'dol' ? nd++ : nu++); },
+      hpNum: 16,
       // the plants' shadows from their coarser copies on every tier (as NIZKA's): the gorge's dense forest and its shadows were ~1.0M vertices
       // a frame on SREDNJA and VISOKA (the user's limit ~900k, tests/golden/perf.json); the plants themselves as they were
       shLo: true,
@@ -697,6 +699,8 @@
       x.fillStyle = '#8a7a5a'; x.fillRect(x0 + 8, y0 + 108, W - 16, 12);
       x.strokeStyle = '#c8261c'; x.lineWidth = 4; x.beginPath(); x.moveTo(x0 + 30, y0 + 104); x.lineTo(x0 + 70, y0 + 80); x.lineTo(x0 + 110, y0 + 92); x.lineTo(x0 + 150, y0 + 64); x.lineTo(x0 + 186, y0 + 76); x.lineTo(x0 + 230, y0 + 52); x.stroke();
       x.fillStyle = '#f7d116'; x.beginPath(); x.arc(x0 + 186, y0 + 76, 6, 0, TAU); x.fill(); }
+    for (let k = 0; k < Math.min(28, LK.hpNum || 0); k++) { const x0 = (k % 8) * 128, y0 = Math.floor(k / 8) * 128;   // (LK.hpNum: the hairpins' numbers, cells 0-27, white with a red edge)
+      x.save(); x.translate(x0, y0); x.scale(1, 0.7); x.fillStyle = '#f2f0ea'; x.fillRect(0, 0, 128, 183); x.strokeStyle = '#c8261c'; x.lineWidth = 5; x.strokeRect(5, 5, 118, 173); txt(String(k + 1), 64, 94, 118, '#16181c', 112); x.restore(); }   // (drawn squashed to 0.7 high: the cell is shown on a 1.4 x 2 m board)
     LK.boards.forEach(([n, bg], k) => { const x0 = (k % 2) * 512, y0 = 512 + Math.floor(k / 2) * 128, warn = bg === '#f2f0ea', L = n.split('\n');
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = warn ? '#c8261c' : '#f2f2ee'; x.lineWidth = warn ? 12 : 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112);
       if (L.length > 1) { txt(L[0], x0 + 256, y0 + 46, 44, warn ? '#16181c' : '#f2f2ee', 460); txt(L[1], x0 + 256, y0 + 92, 36, warn ? '#16181c' : '#f2f2ee', 460); }   // (two lines: the local script over the Latin)
@@ -1294,7 +1298,10 @@
           box(g, cx, cy - 0.2, cz, 0.08, 1.5, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
           bannerQ(cx, Math.max(cy, T.hy[ci]) + 0.75, cz, tx / tl, tz / tl, 0.7, 0.7, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); }
       });
-      if (LK.signs) LK.signs({ signAt, sStart, sFin, cv: def.curves || [], names: T.names, sdP: padF.sd, views, ds: T.ds });
+      const numAt = (s, side, k) => { const [bx, bz, bi] = onSide(s, side, 1.4); if (excluded(bx, bz)) return;   // a hairpin's number (LK.hpNum's cell k) on a short post
+      const by = caGround(bx, bz), v1 = 1 - Math.floor(k / 8) / 8, u0 = (k % 8) / 8; box(scen.get(bx, bz), bx, by - 0.2, bz, 0.08, 2.6, 0.08, T.hd[bi], [0.6, 0.61, 0.63]);
+      bannerQ(bx, by + 0.4, bz, -T.tx[bi], -T.tz[bi], 1.4, 2.0, v1 - 1 / 8, v1, u0, u0 + 1 / 8, ban2); exclPush(bx, bz, 2); };
+    if (LK.signs) LK.signs({ signAt, numAt, sStart, sFin, cv: def.curves || [], names: T.names, sdP: padF.sd, views, ds: T.ds });
     }
 
     /* ---- the buses' stops (def.stops [d, side, , shelter]: OpenStreetMap's, each on the side of the road of the buses it serves): the blue
@@ -1560,8 +1567,8 @@
 
     /* ---- the view beyond the corridor (def.farDem: the hills and the valleys round; irFar, World.update moves it with the camera); finish
        the meshes ---- */
-    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change)
-    if (FAR && LK.farX) FAR.nX = LK.farX(FAR);   // (a look's own far landmarks merged into the far mesh: Tatev's monastery and cable car)
+    const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }
+    if (FAR && LK.farX) FAR.nX = LK.farX(FAR);   // (a look's own far landmarks merged into the far mesh: Tatev's monastery and cable car)   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: krAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
