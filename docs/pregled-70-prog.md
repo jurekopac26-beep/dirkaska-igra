@@ -116,7 +116,7 @@ Po združitvi enega ali več PR izvedi **en ukaz**: `git fetch origin && node to
 | 79 | Portobelo, Panama | `portobelo` | main | 2,6 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 80 | Porto Moniz, Portugalska | `portomoniz` | main | 4,0 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 81 | Quezaltepeque, Salvador | `quezaltepeque` | main | 3,2 km | da | da | da | da | da | da | da | v opisu | da | — |
-| 82 | Rio do Rastro, Brazilija | `rastro` | main | 4,2 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
+| 82 | Rio do Rastro, Brazilija | `rastro` | main | 4,2 km | da | da | da | da | da | da | da | da | da | izletna cona 31 % (9. 12.) |
 | 83 | Štajerska, Avstrija | `rbring` | main | 4,3 km | da | da | da | da | da | da | da | ni omenjena | **ne** | test; izletna cona ni opisana |
 | 84 | Rio de Janeiro, Brazilija | `rio` | zamrznjena (test) | 4,9 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 85 | Termas de Río Hondo, Argentina | `riohondo` | main | 4,8 km | da | da | da | da | da | da | da | v opisu | da | — |

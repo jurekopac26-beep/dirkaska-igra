@@ -37,6 +37,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: {"cs":[151,159,171],"wet":{"cs":[182,191,205]},"winter":{"cs":[176,185,199],"wet":{"cs":[216,227,244]}}},
     // the bridge over the stream below bend 9 (OpenStreetMap: bridge): [from, to] in metres after the start line
     bridges: [[1543.3,1551.3]],
+    // the run-off on the plateau (decision rastro-cona B, 9. 12. 2026): past ~2.9 km the map has no cliff, wall, rail nor house within 3 m of the
+    // asphalt (the houses 7 m and more past its edge), while the straights' barrier stood 2.2 m off it: out to 4.5 m past the edge there (def.walls,
+    // [from, to, side, metres past the edge], metres after the start line); on the ladder below the map's cliffs run 1-2.5 m off both edges, left as it was
+    walls: [[3215, 3255, -1, 4.5], [3435, 3720, -1, 4.5], [3865, 4230, -1, 4.5], [2980, 4005, 1, 4.5], [4185, 4230, 1, 4.5]],
     // the 17 numbered bends, from the bottom: [metres after the start line, altitude, 1 right / -1 left] (the hairpins: 1, 2, 4, 6, 8, 10, 12-16)
     curves: [[-645.1,1023,-1],[-378,1053,1],[177.9,1117,1],[258.4,1122,-1],[386.6,1132,-1],[607.7,1153,1],[697,1159,-1],[1214.1,1209,-1],[1575.5,1251,-1],[1747.7,1266,1],[1946.5,1285,1],[2018.1,1288,-1],[2139.2,1294,1],[2305.8,1309,-1],[2448.7,1320,1],[2571.6,1329,-1],[2738.1,1344,-1]],
     // the course flyover before a fresh start (Render.pkFly, as on Pikes Peak and Katu-Jaryk): its captions, [metres after the start line (-1: the finish), name]

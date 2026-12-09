@@ -23,4 +23,5 @@ Okolica:
 - **Zvok**: na serpentinah motor odmeva od bazaltne stene, na odprti planoti odmeva ni; ob slapovih šumi voda, v deževnem gozdu pojejo ptice, veter je močnejši višje in na odprtem.
 - **Zima**: pozimi je proga zasnežena (gorska Santa Catarina je med redkimi kraji v Braziliji, kjer sneži; slane so pogoste od maja do avgusta).
 - **Raba tal po virih** (dodelava 8. 12. 2026, `rastro-raziskava.md`): ob cesti na pobočju 51–95 % drevja, na planoti 4–14 % (ESA WorldCover 10 m; OSM 2 % gozda), zato je na planoti travišče z araukarijami.
+- **Izletna cona** (izmerjeno v igri 9. 12. 2026: `node tools/izletna-cona.js rastro`): pregrada do 3 m od roba asfalta na 31 % dolžine (levo 18 %, desno 22 %, obe 8 %; povprečno 6,6 m od roba), manj kot polovica: izletna cona je. Po OpenStreetMap so ob serpentinah skalni robovi 1–2,5 m od roba asfalta na obeh straneh (tam ostane, kot je), na planoti za ~2,9 km do 3 m ni ovir (hiše 7 m in dlje), zato je tam meja 4,5 m od roba (odločitev rastro-cona B, `rastro-raziskava.md`).
 - Table in napisi so generični (imena krajev, CURVA, NEBLINA, MIRANTE …), brez imen podjetij in znamk.
