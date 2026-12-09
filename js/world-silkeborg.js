@@ -64,7 +64,8 @@
   // LK.extra: the burial mounds (domes of turf and heather), the buildings by the circuit (OSM outlines as boxes), its fences (chain link
   // on posts; not where they would stand in the circuit's barriers or run-offs, open where a side road goes through: def.stranske); before
   // the crowds and the trees, which keep clear of them
-  function skExtra({ root, tex, scen, exclPush, CR, naCesti }) {
+  function skExtra(ctx) {
+    const { root, tex, scen, exclPush, CR, naCesti } = ctx;
     const T = API.T, sk = T.def.sk || {}, R = rng(5611), st = { mounds: 0, buildings: 0, fence: 0 };
     for (const [x, z, r, h] of sk.mounds || []) {   // a mound: a low dome, 16 sides, turf and heather in rings, sunk a little into the ground
       const g = scen.get(x, z), y = nrGround(x, z) - 0.25, S = 16, RG = 5, col = (q) => [lerp(0.33, 0.4, q), lerp(0.4, 0.33, q), lerp(0.2, 0.3, q)];   // (grass round its foot, heather on its top)
@@ -98,6 +99,7 @@
     }
     if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
     st.fence = Math.round(st.fence);
+    if (World.ext.silkeborgDan) st.dan = World.ext.silkeborgDan(ctx);   // the race day round the circuit (js/world-silkeborg-dan.js)
     return st;
   }
 

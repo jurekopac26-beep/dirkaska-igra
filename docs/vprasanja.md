@@ -163,6 +163,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `silkeborg-dan-dirke`
+
+Silkeborg, Danska, dan dirke (`js/world-silkeborg-dan.js`, PR #1202; vse za ograjo, nič ne trka, brez napisov in novih klicev risanja; obremenitev največ 281 klicev, 571 tisoč oglišč). Slike: `docs/slike/silkeborg-dan-dirke/` (`a-`, `b-`, `c-` na 120 m in 270 m). Kaj naj bo?
+
+1. **A (priporočeno, najbližje virom):** 13 zastavnih točk (2 redarja v oranžnem, 2 gasilnika, metla, lopata), 4 bele strehe kluba z vozilom in prikolico.
+2. B: kot A, še 6 streh, belo intervencijsko vozilo z oranžno lučjo in 15 ljudi na zložljivih stolih.
+3. C: samo zastavne točke.
+4. Ne, odstrani dan dirke na Silkeborgu.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
