@@ -111,6 +111,18 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races or sponsors)', !/racing circuit|raceway|formula|grand prix|\bgp\b|superbike|karting|speedway/i.test(words));
 }
+// 5b. the sounds by the road (js/sfx-okolje.js): its climate by the place (GEO has not Batangas: PLACE), the latitude of OSM's start node
+// (tools/batangas/config.json) and the altitude of the road's lowest point (the line's 103.4 m and BT_H): the tropics, the crickets and the
+// cicadas (without it 45° and 300 m: hardly any)
+{
+  const fs = require('fs'), path = require('path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8');
+  const m = /batangas: \[(-?[\d.]+), (\d+)\]/.exec(src.match(/const PLACE = \{[^\n]*\}/)[0] || '');
+  const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'batangas', 'config.json'), 'utf8'));
+  const lat = cfg.route[0][0], lo = 103.4 + Math.min(...def.elev.map(e => e[1]));
+  check('sounds by the road: Batangas in PLACE, the latitude of the start node within 0.01°, the lowest point\'s altitude within 3 m',
+    !!m && Math.abs(+m[1] - lat) < 0.01 && Math.abs(+m[2] - lo) < 3, m ? `${m[1]}°, ${m[2]} m (start ${lat}°, lowest ${lo.toFixed(1)} m)` : 'missing');
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
