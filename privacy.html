@@ -15,6 +15,10 @@
   h1 { font-size: 1.6em; margin: 0 0 4px; } h2 { font-size: 1.15em; margin: 28px 0 6px; color: var(--acc); }
   p, li { color: var(--fg); } .dim { color: var(--dim); } a { color: var(--acc); }
   ul { padding-left: 20px; } li { margin: 4px 0; }
+  h3 { font-size: 1.02em; margin: 18px 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 10px; }
+  th, td { padding: 6px 8px 6px 0; border-top: 1px solid var(--dim); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { color: var(--dim); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -27,7 +31,7 @@
 <ul>
   <li>The game has no accounts, ads, tracking, analytics or third-party cookies.</li>
   <li>Your progress, settings and records stay on your device.</li>
-  <li>Data leaves your device only when you choose to: racing friends over a link, sharing a friends leaderboard link, or rating the app on Google Play.</li>
+  <li>Data leaves your device only when you choose to: racing friends over a link, sharing a friends leaderboard link, joining the world leaderboard, or rating the app on Google Play.</li>
 </ul>
 
 <h2>Controller</h2>
@@ -51,6 +55,64 @@
 <h2>Test counter (invited testers only)</h2>
 <p>The web game counts usage only if you open it with a special tester link and explicitly agree. It then sends the tester code, a random visit code, race data (track, mode, weather, car, time, position) and the type of device, system and browser. Names and IP addresses are not stored. The Google Play app does not use this counter.</p>
 
+<h2 id="svetovna-lestvica">World leaderboard (optional)</h2>
+<p>The world leaderboard works only if you join it in Settings. Then your nickname, times and replays go to our server in the EU and show on a public leaderboard. We don't collect your real name, email, phone number, location, contacts or advertising ID. Use a nickname, not your real name.</p>
+
+<h3>What data and why</h3>
+<table>
+  <thead><tr><th>Data</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Player ID (12 characters) and public key, generated randomly on your device</td><td>Signing what you send, so nobody can send or delete a time in your name.</td></tr>
+    <tr><td>Nickname (3–16 characters)</td><td>Showing it on the leaderboard.</td></tr>
+    <tr><td>Track, mode, weather and driving physics</td><td>Separate leaderboards for the same conditions.</td></tr>
+    <tr><td>Time, split times, car, upgrades and assist level</td><td>Ranking and display.</td></tr>
+    <tr><td>Replay of the run (input per step) and ghost (car positions)</td><td>Checking that the time is real. The ghosts of the top 100 times are public, so others can race against them.</td></tr>
+    <tr><td>Game version and browser engine family (not the full browser string)</td><td>Replaying the run with the same code.</td></tr>
+    <tr><td>Time sent and check status</td><td>Running the checks.</td></tr>
+    <tr><td>Nickname reports (reporter's ID, time)</td><td>Hiding unsuitable nicknames.</td></tr>
+  </tbody>
+</table>
+<p>The server sees your IP address with every request (that's how the web works). It keeps only a hash of it, salted with a salt that changes daily, to limit how often data can be sent, and deletes it after 48 hours. We don't derive your location from it.</p>
+<p>Drivers you hide on the leaderboard and your friends list stay on your device and are never sent to the server.</p>
+
+<h3>Legal basis</h3>
+<ul>
+  <li>Providing the service you choose by joining (leaderboard, nickname, ghost).</li>
+  <li>Legitimate interest in protection against cheating and abuse (replay checks, hashed IP address, nickname reports).</li>
+</ul>
+
+<h3>Who processes the data</h3>
+<ul>
+  <li><b>Server host</b>: the server, database and replays are in the EU; the host processes data only on our instructions (data processing agreement).</li>
+  <li><b>Automated checking service</b>: replays are re-run on an automated code testing service. It receives the replays without nicknames or IDs. This service may be outside the EU (including the US); the transfer is protected by standard contractual clauses or the EU-US Data Privacy Framework.</li>
+</ul>
+<p>We don't share data with anyone else and we don't sell it.</p>
+
+<h3>How long we keep it</h3>
+<ul>
+  <li>A time stays as long as it's on the leaderboard or until you delete it.</li>
+  <li>A player who sends no time for 24 months is deleted.</li>
+  <li>Hashed IP address: 48 hours. Database backups: up to 30 days.</li>
+</ul>
+
+<h3>Deleting your data</h3>
+<ul>
+  <li><b>In the game</b>: Settings → World leaderboard → <i>Delete my world leaderboard data</i>. Your nickname, times and replays are deleted at once.</li>
+  <li><b>Without your device</b>: write to the contact address above with your nickname and player ID (the game shows it in Settings). We delete within 30 days.</li>
+  <li>Leaving the leaderboard (<i>Leave</i>) stops sending; the records on your device stay.</li>
+</ul>
+
+<h3>Young players</h3>
+<p>In Slovenia you can join on your own from the age of 15. If you're younger, ask a parent or guardian first.</p>
+
+<h3>Terms of use</h3>
+<ul>
+  <li>Offensive nicknames, nicknames that impersonate others, and other people's real names are not allowed.</li>
+  <li>Cheating (a modified game, forged replays) and automated requests are not allowed.</li>
+  <li>The administrator may hide a nickname, delete a time, or stop a player who breaks these terms from sending times.</li>
+  <li>The leaderboard is free and provided as is; it may change or stop.</li>
+</ul>
+
 <h2>Legal basis and retention</h2>
 <p>Data that leaves your device is processed only to run the feature you choose (performance of the service); the test counter is based on your consent, which you can withdraw at any time. The game does not sell data or share it for advertising.</p>
 
@@ -58,10 +120,10 @@
 <p>The game is not intended for children under 13. In Slovenia, the age of consent for information society services is 15.</p>
 
 <h2>Your rights</h2>
-<p>You have the right of access, rectification, erasure, restriction and objection, and the right to lodge a complaint with your data protection authority (in Slovenia, the Information Commissioner). As the game keeps nothing about you on servers, you exercise most rights yourself on your device; for anything else, write to us.</p>
+<p>You have the right of access, rectification, erasure, restriction and objection, and the right to lodge a complaint with your data protection authority (in Slovenia, the Information Commissioner). Apart from world leaderboard data if you join it (see above), the game keeps nothing about you on servers, so you exercise most rights yourself on your device; for anything else, write to us.</p>
 
 <h2>Changes</h2>
-<p>If the game gains a new feature that sends data (for example a world leaderboard), this page will be updated before it launches, and the change will be dated.</p>
+<p>If the game gains a new feature that sends data, this page will be updated before it launches, and the change will be dated.</p>
 </main>
 </body>
 </html>

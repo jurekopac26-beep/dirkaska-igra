@@ -15,6 +15,10 @@
   h1 { font-size: 1.6em; margin: 0 0 4px; } h2 { font-size: 1.15em; margin: 28px 0 6px; color: var(--acc); }
   p, li { color: var(--fg); } .dim { color: var(--dim); } a { color: var(--acc); }
   ul { padding-left: 20px; } li { margin: 4px 0; }
+  h3 { font-size: 1.02em; margin: 18px 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 10px; }
+  th, td { padding: 6px 8px 6px 0; border-top: 1px solid var(--dim); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { color: var(--dim); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -27,7 +31,7 @@
 <ul>
   <li>Igra nima računov, oglasov, sledenja, analitike ali piškotkov tretjih oseb.</li>
   <li>Napredek, nastavitve in rekordi ostanejo na tvoji napravi.</li>
-  <li>Iz naprave gre nekaj samo, ko sam izbereš: dirko s prijatelji prek povezave, deljenje povezave lestvice prijateljev ali oceno v Google Play.</li>
+  <li>Iz naprave gre nekaj samo, ko sam izbereš: dirko s prijatelji prek povezave, deljenje povezave lestvice prijateljev, pridružitev svetovni lestvici ali oceno v Google Play.</li>
 </ul>
 
 <h2>Upravljavec</h2>
@@ -51,6 +55,64 @@
 <h2>Preizkusni števec (samo za povabljene preizkuševalce)</h2>
 <p>Spletna igra šteje uporabo samo, če jo odpreš s posebno povezavo za preizkuševalce in to izrecno potrdiš. Takrat pošlje kodo preizkuševalca, naključno oznako obiska, podatke o dirkah (proga, način, vreme, avto, čas, mesto) ter vrsto naprave, sistema in brskalnika. Imen in naslovov IP ne hranimo. Aplikacija v Google Play tega števca ne uporablja.</p>
 
+<h2 id="svetovna-lestvica">Svetovna lestvica (neobvezno)</h2>
+<p>Svetovna lestvica deluje samo, če se ji pridružiš v Nastavitvah. Takrat gredo tvoj vzdevek, časi in posnetki voženj na naš strežnik v EU in se pokažejo na javni lestvici. Ne zbiramo pravega imena, e-pošte, telefona, lokacije, imenika ali oglasnega id-ja. Uporabi vzdevek, ne pravega imena.</p>
+
+<h3>Kateri podatki in zakaj</h3>
+<table>
+  <thead><tr><th>Podatek</th><th>Zakaj</th></tr></thead>
+  <tbody>
+    <tr><td>Id igralca (12 znakov) in javni ključ, ustvarjena naključno v tvoji napravi</td><td>Podpis oddaje: nihče ne more oddati ali izbrisati časa v tvojem imenu.</td></tr>
+    <tr><td>Vzdevek (3–16 znakov)</td><td>Prikaz na lestvici.</td></tr>
+    <tr><td>Proga, način, vreme in fizika vožnje</td><td>Ločene lestvice za enake pogoje.</td></tr>
+    <tr><td>Čas, vmesni časi, avto, nadgradnje in stopnja pomoči</td><td>Razvrstitev in prikaz.</td></tr>
+    <tr><td>Posnetek vožnje (vnos po korakih) in duh (položaji avta)</td><td>Preverjanje, da je čas pravi. Duh časov med prvimi 100 je javen, da lahko drugi dirkajo proti njemu.</td></tr>
+    <tr><td>Različica igre in družina pogona brskalnika (ne cel niz brskalnika)</td><td>Ponovitev vožnje z isto kodo.</td></tr>
+    <tr><td>Čas oddaje in stanje preverjanja</td><td>Potek preverjanja.</td></tr>
+    <tr><td>Prijave vzdevkov (id prijavitelja, čas)</td><td>Skrivanje neprimernih vzdevkov.</td></tr>
+  </tbody>
+</table>
+<p>Naslov IP strežnik vidi ob vsakem zahtevku (tako deluje splet). Shrani samo njegov zgoščen odtis z dnevno menjano soljo, za omejitev pošiljanja, in ga izbriše po 48 urah. Lokacije iz njega ne izpeljujemo.</p>
+<p>Skrivanje voznikov na lestvici in seznam prijateljev ostaneta v tvoji napravi in ne gresta na strežnik.</p>
+
+<h3>Pravna podlaga</h3>
+<ul>
+  <li>Izvedba storitve, ki jo izbereš sam s pridružitvijo (lestvica, vzdevek, duh).</li>
+  <li>Zakoniti interes za zaščito pred goljufanjem in zlorabo (preverjanje posnetkov, zgoščeni naslov IP, prijave vzdevkov).</li>
+</ul>
+
+<h3>Kdo podatke obdeluje</h3>
+<ul>
+  <li><b>Gostitelj strežnika</b>: strežnik, baza in posnetki so v EU; gostitelj obdeluje podatke samo po naših navodilih (pogodba o obdelavi).</li>
+  <li><b>Storitev za samodejno preverjanje</b>: ponovitev voženj teče v storitvi za samodejne preizkuse kode. Dobi posnetke brez vzdevkov in id-jev. Ta storitev je lahko zunaj EU (tudi v ZDA); prenos ščitijo standardne pogodbene klavzule oziroma okvir EU-ZDA za zasebnost podatkov.</li>
+</ul>
+<p>Podatkov ne delimo z nikomer drugim in jih ne prodajamo.</p>
+
+<h3>Hramba</h3>
+<ul>
+  <li>Čas ostane, dokler je na lestvici ali ga ne izbrišeš.</li>
+  <li>Igralec, ki 24 mesecev ne odda nobenega časa, se izbriše.</li>
+  <li>Zgoščeni naslov IP: 48 ur. Varnostne kopije baze: do 30 dni.</li>
+</ul>
+
+<h3>Izbris podatkov</h3>
+<ul>
+  <li><b>V igri</b>: Nastavitve → Svetovna lestvica → <i>Izbriši moje podatke na svetovni lestvici</i>. Izbriše vzdevek, čase in posnetke takoj.</li>
+  <li><b>Brez naprave</b>: piši na naslov za stike zgoraj in navedi vzdevek in id igralca (igra ga pokaže v Nastavitvah). Izbrišemo v največ 30 dneh.</li>
+  <li>Izstop iz lestvice (<i>Izstopi</i>) ustavi pošiljanje; rekordi v napravi ostanejo.</li>
+</ul>
+
+<h3>Mladi igralci</h3>
+<p>V Sloveniji se lahko samostojno pridružiš pri 15 letih. Če si mlajši, prej vprašaj starše ali skrbnike.</p>
+
+<h3>Pogoji uporabe</h3>
+<ul>
+  <li>Prepovedani so žaljivi vzdevki, vzdevki, ki posnemajo druge osebe, in prava imena drugih ljudi.</li>
+  <li>Prepovedano je goljufanje (spremenjena igra, ponarejeni posnetki) in samodejno pošiljanje zahtevkov.</li>
+  <li>Skrbnik sme skriti vzdevek, izbrisati čas ali onemogočiti pošiljanje igralcu, ki krši pogoje.</li>
+  <li>Lestvica je brezplačna in je na voljo, kot je; lahko se spremeni ali ustavi.</li>
+</ul>
+
 <h2>Pravna podlaga in hramba</h2>
 <p>Podatke, ki zapustijo napravo, obdelujemo samo za delovanje funkcije, ki jo izbereš (izvedba storitve), preizkusni števec pa na podlagi tvoje privolitve, ki jo lahko kadarkoli prekličeš. Igra podatkov ne prodaja in jih ne deli za oglaševanje.</p>
 
@@ -58,10 +120,10 @@
 <p>Igra ni namenjena otrokom, mlajšim od 13 let. V Sloveniji je starost za samostojno privolitev v storitve informacijske družbe 15 let.</p>
 
 <h2>Tvoje pravice</h2>
-<p>Imaš pravico do dostopa, popravka, izbrisa, omejitve obdelave in ugovora ter pravico do pritožbe pri Informacijskem pooblaščencu Republike Slovenije. Ker igra o tebi na strežnikih ne hrani ničesar, večino pravic uresničiš sam na svoji napravi; za vse drugo nam piši.</p>
+<p>Imaš pravico do dostopa, popravka, izbrisa, omejitve obdelave in ugovora ter pravico do pritožbe pri Informacijskem pooblaščencu Republike Slovenije. Razen podatkov svetovne lestvice, če se ji pridružiš (glej zgoraj), igra o tebi na strežnikih ne hrani ničesar, zato večino pravic uresničiš sam na svoji napravi; za vse drugo nam piši.</p>
 
 <h2>Spremembe</h2>
-<p>Če igra dobi novo funkcijo, ki pošilja podatke (npr. svetovno lestvico), bo ta stran posodobljena pred njeno objavo, sprememba pa označena z datumom.</p>
+<p>Če igra dobi novo funkcijo, ki pošilja podatke, bo ta stran posodobljena pred njeno objavo, sprememba pa označena z datumom.</p>
 </main>
 </body>
 </html>
