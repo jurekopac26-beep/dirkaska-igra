@@ -2,7 +2,7 @@
 
 Lastnik: partyslo (O-3-16)
 
-**Cilj:** ista slika, manj dela za telefon. Zdaj (`tests/golden/perf.json`): 189 klicev risanja (največ 222), 610 tisoč oglišč (največ 738 tisoč). Delež lastne datoteke proge `js/world-tianmen.js` v najtežjem okvirju (`docs/optimizacija-delez.md`, veja `optimizacija/delez-gradnikov`, stolpec »datoteka proge«): 45 % klicev, 52 % oglišč. Cilj: vsaj −15 % klicev ali oglišč, slika enaka.
+**Cilj:** ista slika, manj dela za telefon. Zdaj (`tests/golden/perf.json`): 195 klicev risanja (največ 231), 622 tisoč oglišč (največ 760 tisoč). Delež lastne datoteke proge `js/world-tianmen.js` v najtežjem okvirju (`docs/optimizacija-delez.md`, veja `optimizacija/delez-gradnikov`, stolpec »datoteka proge«): 45 % klicev, 52 % oglišč. Cilj: vsaj −15 % klicev ali oglišč, slika enaka.
 
 **Kako**
 1. Izmeri: `PERF_ONLY=tianmen node tests/browser/perf.test.mjs` (telefon) in razčleni najtežji okvir s `tools/perf-delez.mjs` (veja `optimizacija/delez-gradnikov`): kateri deli `js/world-tianmen.js` rišejo največ.

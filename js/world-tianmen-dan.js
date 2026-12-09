@@ -3,7 +3,7 @@
    and the finish, galvanised steel crowd fences where people may stand, orange cones, red-and-white tape on stakes at the hairpins, marshals
    in orange vests and traffic police in yellow-green ones, a white police car with a blue band and an ambulance (white, a red band, no
    lettering) at both ends, a few one-colour canopies. No lettering, no emblems, no names, no extra spectators (staff only). Everything is
-   static scenery in the builder's chunks (no new material, no new draw call), stands at or beyond the barrier line on ground near the road's
+   static scenery in the builder's chunks (no new material; about +2 draw calls from the extra chunks), stands at or beyond the barrier line on ground near the road's
    level (the cliffs are left bare) and is out of the cars' reach: nothing here collides. Own random stream: the builder's is not drawn from.
    Variants (docs/vprasanja.md, »Dan dirke Tianmen«): A closed road (default, the nearest to the sources), B light (cones, tape, a few
    marshals), C hairpins guarded (A and water barriers round the outside of every hairpin). */
@@ -69,7 +69,7 @@
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.7, 4, col, lite(col, 1.1), p.rot + PI / 4);
-      box(g, p.x, y, p.z - 0, 1.6, 0.74 + p.y - y, 0.6, p.rot, WHITE, null, true); put('canopy', p);   // (a folding table under it)
+      box(g, p.x, y, p.z, 1.6, 0.74 + p.y - y, 0.6, p.rot, WHITE, null, true); put('canopy', p);   // (a folding table under it)
     };
     const bar = (g, x, y, z, rot, a, b) => { box(g, x, y, z, 0.22, 0.12, 1.1, rot, a, b, true); };   // a light bar across the roof (a: base, b: top)
     const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 0);   // white car, a blue band, red and blue lights
