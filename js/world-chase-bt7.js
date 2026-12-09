@@ -21,7 +21,7 @@
      out along the hillside; on the scree and the rock more of the ribs. */
   if (LK.furka) chain(LK.furka, (ctx) => {
     const L = LK.furka, f = patchy(API.VR, 210, -35);
-    ctx.out.rob = karst(ctx, 9611, { step: 3, reach: 22, rocky: 0.26, wood: 0.2, slab: 0.26, tufts: 4, scrub: 0.1, maxSl: 1.3, woodTufts: true, pale: 1.08, sides: 4, soft: true,
+    ctx.out.rob = karst(ctx, 9611, { step: 3.6, reach: 18, rocky: 0.26, wood: 0.2, slab: 0.26, tufts: 3, scrub: 0.1, maxSl: 1.3, woodTufts: true, pale: 1.08, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.55, 0.55, 0.53], dry: [0.47, 0.56, 0.27], gold: [0.68, 0.65, 0.38], shrub: [0.16, 0.27, 0.14],
       share: (c, x, z) => 0.62 * f(x, z) });
   });
