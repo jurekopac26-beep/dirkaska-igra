@@ -102,6 +102,28 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its area, its races or sponsors)', !/mandalika|pertamina|formula|grand prix|\bgp\b|motogp|superbike|sirkuit/i.test(words));
 }
+// 5b. the review's points (partyslo, #1640): far2 (Rinjani), sk.pb (the pit building's annexes), comm (the commentator), noSnow
+{
+  const f = def.far2, bin = f && Buffer.from(f.b64, 'base64');
+  let mx = 0, mr = 0; if (f) for (let i = 0; i < bin.length; i++) if (bin[i] > mx) { mx = bin[i]; mr = f.r[Math.floor(i / f.na)]; }
+  const top = mx * f.step + f.lo, ringsUp = f.r.every((v, i) => !i || v > f.r[i - 1]);
+  check('far2: 11 rings from 14 to 112 km, 180 azimuths, one byte each (step 15 m); Rinjani the highest ground, 3600-3800 m, 40-80 km out',
+    f && f.r.length === 11 && f.r[0] === 14000 && f.r[10] === 112000 && ringsUp && f.na === 180 && f.step === 15 && bin.length === f.na * f.r.length && top >= 3600 && top <= 3800 && mr >= 40000 && mr <= 80000,
+    `${f.r.length} rings, ${bin.length} bytes, highest ${top} m at ${mr / 1000} km`);
+  const pb = def.sk.pb, pbN = pb.length / 6; let pbOk = pb.length % 6 === 0, pbNear = 0;
+  for (let k = 0; k < pbN; k++) { const [x, z, len, wid, , s] = pb.slice(k * 6, k * 6 + 6); pbOk = pbOk && len > 5 && wid > 5 && len < 100 && wid < 100 && isFinite(x + z + s); if (Math.abs(s) < 400 && near(x, z).off < 120) pbNear++; }
+  check('sk.pb: the pit building\'s paddock half and its annexes: 6 numbers each, sizes 5-100 m, all by the pit lane (within 120 m of the lap)',
+    pbOk && pbN >= 8 && pbNear === pbN, `${pbN} outlines, ${pbNear} by the pit lane`);
+  const cm = def.comm, keys = ['intro', 'introOne', 'go'];
+  check('comm: the commentator\'s lines (intro, introOne, go), 2 or more each; the intro lines between them {track}, {laps}, {cars} and {grid}, introOne {track}, {cars} and {grid}; no name of the circuit',
+    keys.every(k => Array.isArray(cm[k]) && cm[k].length >= 2 && cm[k].every(l => typeof l === 'string' && l.length > 10))
+      && cm.intro.some(l => l.includes('{track}')) && cm.introOne.some(l => l.includes('{track}')) && ['laps', 'cars', 'grid'].every(p => cm.intro.some(l => l.includes('{' + p + '}'))) && ['cars', 'grid'].every(p => cm.introOne.some(l => l.includes('{' + p + '}')))
+      && !/mandalika|pertamina|formula|grand prix|motogp|sirkuit/i.test(JSON.stringify(cm)),
+    keys.map(k => k + ' ' + cm[k].length).join(', '));
+  const fs = require('fs'), src = fs.readFileSync(require('path').join(__dirname, '..', 'js', 'world-lombok.js'), 'utf8'), rd = fs.readFileSync(require('path').join(__dirname, '..', 'js', 'render.js'), 'utf8');
+  check('noSnow: the world sets out.noSnow and out.ownSeason (8.9 degrees south: rain in winter, never snow); the render\'s snowy() honours world.noSnow',
+    /out\.noSnow\s*=\s*true/.test(src) && /out\.ownSeason\s*=\s*true/.test(src) && /snowy\s*=\s*\(\)\s*=>\s*atmos\.season === 'winter' && !\(world && world\.noSnow\)/.test(rd));
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
