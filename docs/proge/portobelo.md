@@ -50,3 +50,8 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Mangrove:** po WorldCover najbližje 144 m od ceste, ne v pasu 60 m: ne rišemo (9. 12.).
 - **Mostova** (`LD.bridges`, 8,6 m in 5,1 m): betonska ograja proge (`T.bl`, `T.br`) teče čez oba na obeh straneh; OSM ograje ali parapeta ne opisuje, zato nič dodatnega.
 - **Pomol** (w670927178, ~1550 m, L, 50 m; 9. 12.): obris v obliki črke T (~30 m v zaliv, glava ~13 m) iz OSM (`man_made=pier`, brez imena, površine ali ograje); vozlišča v `tools/portobelo/build.py` (`PIERS`), `LD.piers`. Siv krov 1,4 m nad morjem na okroglih pilotih ob robu na ~5 m, nič na njem (OSM ne opisuje več).
+
+## Dan dirke (9. 12., PR #1684)
+
+- `js/world-portobelo-dan.js` (klic v `js/world-portobelo.js` pred drevesi, samo ta proga): zaprte stranske ceste (ograjice 1,8 m, stožci, redar ali policist), redarji v oranžnih jopičih na zunanji strani ovinkov z radijem pod 55 m, rumen trak ob trdnjavi in skozi staro mesto, ob startu in cilju šotori, rešilec (bel kombi z rdečim pasom), policijski pick-up (bel z modrim pasom; Commons, CC0), prenosna stranišča. Vse za ograjo, brez trkov, napisov in znamk.
+- Možnosti `World.pbDanMoznost`: A samo služba, **B** (privzeto) še domačini na stolih pod senčniki in vozički s hrano v mestu, C še gledalci ob ovinkih; slike `docs/slike/portobelo-dan-dirke/`, vprašanje `portobelo-dan-dirke` v `docs/vprasanja.md`.

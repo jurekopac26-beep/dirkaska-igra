@@ -404,6 +404,8 @@
           nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
       }
     }
+    // the race day (js/world-portobelo-dan.js): closures, marshals, the service areas at the start and the finish; before the trees, so they keep off it
+    const dan = World.ext.portobeloDan ? World.ext.portobeloDan({ scen, CR, excluded, exclPush, seaD, inFort, ustja: SC ? SC.ustja : [], sStart, sFin }) : null;
 
     /* ---- the trees, within 60 m of the road only: the dark crowns of the rainforest with its tall trees over them and palms at the edges,
        undergrowth in the clearings, palms and fruit trees between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
@@ -567,7 +569,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, rocks: out.rocks, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, rocks: out.rocks, rob, dan };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

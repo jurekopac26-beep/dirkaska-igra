@@ -163,6 +163,16 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `portobelo-dan-dirke`
+
+Portobelo, Panama: dan dirke (`js/world-portobelo-dan.js`, PR #1684). Zaprte stranske ceste (ograjice, stožci, redar ali policist), redarji v jopičih na zunanji strani ostrejših ovinkov, trak ob trdnjavi in skozi staro mesto, ob startu in cilju šotori, rešilec, policijski pick-up in stranišča; vse za ograjo, brez napisov in znamk. Slike: `docs/slike/portobelo-dan-dirke/a.webp`, `b.webp`, `c.webp` (vsaka: start, trdnjava, mesto, cilj). Obremenitev: največ 145 klicev (nespremenjeno), 439 → 445 tisoč oglišč. Kaj naj bo?
+
+1. **A · samo služba**: zapore, redarji, trakovi, start in cilj; brez domačinov ob progi (19 oseb).
+2. **B · služba in mesto (privzeto, priporočeno)**: kot A, v starem mestu domačini na stolih pod senčniki, dva vozička s hrano in stojnica (41 oseb).
+3. **C · več ljudi**: kot B, ob ovinkih še trak in gledalci, šotor pri trdnjavi (73 oseb).
+
+Ok = B.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
