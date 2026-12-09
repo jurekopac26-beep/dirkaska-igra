@@ -18,7 +18,7 @@
   const API = World.api, { box, caGround, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const MD_ON = false, MD_DEF = 'B';   // (the recommended option, shown once MD_ON is true: after the »ok«)
+  const MD_ON = true, MD_DEF = 'C';   // odločitev: dan dirke = C (polno), privzeto vklopljeno
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
