@@ -34,6 +34,26 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
 }
 
+// 1b. the world's data and builder (js/data/luanda.js, js/world-luanda.js): the two old cannons of OSM (historic=cannon) on the slope
+//     under the fort, by the road but off it; the seafront (the Marginal) without a wall (Matej's decision O-5-3, 5. 12.): no wall line
+//     of the data by the coastline, the land down to the sea in a short bank at OSM's coastline
+{
+  const root = path.join(__dirname, '..'), w = fs.readFileSync(path.join(root, 'js', 'world-luanda.js'), 'utf8');
+  const D = new Function(fs.readFileSync(path.join(root, 'js', 'data', 'luanda.js'), 'utf8') + '; return LU_DATA;')();
+  const segD = (fl, x, z) => { let b = 1e9; for (let k = 0; k + 3 < fl.length; k += 2) { const ax = fl[k], az = fl[k + 1], vx = fl[k + 2] - ax, vz = fl[k + 3] - az,
+    t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1))); b = Math.min(b, Math.hypot(ax + vx * t - x, az + vz * t - z)); } return b; };
+  const fort = (D.marks.find(m => m[1] === 'castle') || [])[4] || [];
+  const can = (D.cannons || []).map(([x, z]) => { let b = 1e9, bi = 0; for (let i = 0; i < T.N; i++) { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < b) { b = d; bi = i; } }
+    return { road: b, edge: b - Math.max(T.bl[bi], T.br[bi]), fort: segD(fort, x, z) }; });
+  check('world: the two cannons of OSM (historic=cannon) within 60 m of the road and off it, by the fort (<60 m of its OSM outline), built in World.ext.luanda',
+    can.length === 2 && can.every(c => c.edge > 5 && c.road < 60 && c.fort < 60) && /LD\.cannons/.test(w) && /cannons: nCan/.test(w) && /World\.ext\.luanda\s*=/.test(w),
+    can.map(c => `road ${c.road.toFixed(0)} m (edge ${c.edge.toFixed(0)}), fort ${c.fort.toFixed(0)} m`).join('; '));
+  const wallCoast = Math.min(...D.walls.map(([, fl]) => { let m = 1e9; for (let i = 0; i < fl.length; i += 2) for (const c of D.coast) m = Math.min(m, segD(c, fl[i], fl[i + 1])); return m; }));
+  check('world: the Marginal without a wall (O-5-3): no wall line of the data within 30 m of the coastline, the bank down to the sea at OSM\'s coastline',
+    D.coast.length > 0 && wallCoast > 30 && /O-5-3/.test(w) && /const QY = [\d.]+, QB = \d+/.test(w) && !/seawall|sea wall/i.test(w),
+    `${D.coast.length} coastlines, the nearest wall ${wallCoast.toFixed(0)} m from the coast`);
+}
+
 // 2. the ways to drive it
 {
   const orig = Math.random; Math.random = seeded(3);

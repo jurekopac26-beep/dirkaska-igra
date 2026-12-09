@@ -462,9 +462,11 @@
     }
 
     /* ---- the sea to the horizon (the calm bay), the shore band (foam) along the coast near the road ---- */
+    /* the bay is green-blue, not ocean blue: in Sentinel-2 L2A (5. 6. and 22. 11. 2025) the green band is the strongest in the lagoon
+       (hue ~137-153 deg, brighter and more turbid than the open sea, ~178-202 deg); the colour only, the waves stay as they were */
     {
       const WO = { len: 2.2, amp: 0.7, refl: 0.42, shal: 0.6, lap: 0.6, surf: 0.5 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
-      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f93b0 }, WO))); sea.position.set((P.x0 + P.x1) / 2, SEA, (P.z0 + P.z1) / 2); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
+      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x5ca895 }, WO))); sea.position.set((P.x0 + P.x1) / 2, SEA, (P.z0 + P.z1) / 2); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
         let near = false; for (const [ax, az] of CO) if (ax >= x - 40 && ax < x + 552 && az >= z - 40 && az < z + 552 && nrDist(ax, az) < 250) { near = true; break; }
