@@ -983,16 +983,16 @@
   }
  },
  "sepang": {
-  "meshes": 603,
-  "verts": 1002817,
-  "instances": 6295,
+  "meshes": 592,
+  "verts": 997991,
+  "instances": 6294,
   "props": 85,
   "crowd": 30,
-  "world": "463569da",
+  "world": "fd430a1e",
   "propsHash": "6bc7ac66",
   "floor": "9ca322ac/11060",
   "groups": {
-   "-:MeshLambertMaterial": "bf2f9ab8",
+   "-:MeshLambertMaterial": "37d6a5b3",
    "-:MeshBasicMaterial": "2a57e1c7",
    "osmFences:MeshLambertMaterial": "d4fb9bf8",
    "sepang service roads:MeshLambertMaterial": "97baf7cc",
@@ -1000,13 +1000,13 @@
    "crowd:MeshLambertMaterial": "2ef6408d",
    "jet smoke:MeshBasicMaterial": "684b759b",
    "flags:MeshLambertMaterial": "e2824465",
-   "ao:MeshBasicMaterial": "a6139332",
+   "ao:MeshBasicMaterial": "93316a23",
    "roadwear:MeshLambertMaterial": "92cb045",
    "worn:MeshLambertMaterial": "915f5c97",
    "brakeBoards:MeshLambertMaterial": "e9e73af2",
    "people:MeshLambertMaterial": "3c4c8873",
    "umbrellas:MeshLambertMaterial": "80253bfd",
-   "standSteps:MeshLambertMaterial": "4497a1a5",
+   "standSteps:MeshLambertMaterial": "2ad03ed4",
    "zaslon-okvir:MeshLambertMaterial": "4665a8da",
    "zaslon-slika:MeshBasicMaterial": "4e5cc473"
   }
