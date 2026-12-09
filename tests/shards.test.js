@@ -92,6 +92,14 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check('--quiet: only the progress line and the summary for a passing test (stamp.test.js)', r.status === 0 && !/###|^OK   (?!\[\d+\/\d+\] )/m.test(out) && /^OK   \[1\/1\] stamp\.test\.js/m.test(out) && /^1 of 1 tests passed/m.test(out), out.trim().split('\n').slice(-3).join(' | '));
 }
 
+// 6b. --related on a session's machine: the browser tests only named (GitHub runs them), none run here; --list and GitHub (GITHUB_ACTIONS): every one
+{
+  const env = Object.assign({}, process.env); delete env.GITHUB_ACTIONS; delete env.TEST_BRSKALNIK;
+  const r = spawnSync(process.execPath, [RUN, '--related', '--files', 'temni-nacin.html', '--quiet'], { encoding: 'utf8', env }), out = r.stdout;
+  check('--related here: a browser test named for GitHub, not run (temni-nacin.html: browser/darktip.test.mjs); --list still has it',
+    r.status === 0 && /^browser, on GitHub .*browser\/darktip\.test\.mjs/m.test(out) && !/OK   \[|FAIL/.test(out) && lines(run('--related', '--files', 'temni-nacin.html', '--list')).slice(1).join() === 'browser/darktip.test.mjs', out.trim().split('\n').slice(-3).join(' | '));
+}
+
 // 7. --koda: the code's fingerprint (in a repository of its own, a commit for each change): the same when only documents (.md) change or
 // go, another when a file of code, a .md a test reads (KODA_MD), a file's mode or its name changes; with anything else an error
 {

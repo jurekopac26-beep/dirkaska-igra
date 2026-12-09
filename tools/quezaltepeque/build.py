@@ -245,6 +245,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Quezaltepeque, El Salvador', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true,
     elev: QZ_H.map((h, i) => [i / QZ_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of three kilometres on the lava plain below the volcano, and you start {grid}.", "Here we are at {track}, the old lava flow beyond the fence. Just one lap, eleven corners, and you line up {grid}.", "Welcome to {track}! {cars} cars, one lap round the foot of the volcano, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
