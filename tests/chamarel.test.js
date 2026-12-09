@@ -61,6 +61,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${F.nx}x${F.nz}, lowest ${F.lo} m, ${wet} wet nodes`);
   check('data: the map\'s buildings (OpenStreetMap\'s own: tools/proga-podatki.py keeps no others: the houses of Chamarel by the road) and the car parks', (def.bld || []).length >= 40 && (def.pulls || []).length >= 1,
     `${(def.bld || []).length} buildings, ${(def.pulls || []).length} car parks`);
+  // the village church (js/world-chamarel.js CHURCH_S: the one map footprint within 45 m of the road at s 3667 is drawn as the church): exactly
+  // one there, ~25 m off the left side by the junction, a big footprint; the HUD's »Cerkev« at the same place
+  const ci = T.idx(T.startS + 3667), near = (def.bld || []).filter(b => Math.hypot(b[0] - T.px[ci], b[1] - T.pz[ci]) < 45);
+  const cq = near.length === 1 ? T.query(near[0][0], near[0][1], ci, {}) : null, cs = cq ? cq.s - T.startS : NaN, cn = T.names.find(q => q.n === 'Cerkev');
+  check('data: the church, one map footprint by the junction (~25 m off the left side), the HUD\'s name at the same place',
+    near.length === 1 && Math.abs(cs - 3667) < 30 && cq.d < -15 && cq.d > -40 && near[0][2] * near[0][3] > 150 && !!cn && Math.abs(cn.d - cs) < 60,
+    `${near.length} footprint(s) within 45 m${cq ? `, at ${cs.toFixed(0)} m, ${cq.d.toFixed(1)} m off, ${near[0][2]}x${near[0][3]} m` : ''}, »Cerkev« at ${cn ? cn.d : '-'} m`);
 }
 
 // 4. the open road's traffic: cars, vans and buses both ways, cyclists; vehicles on their own (left) halves of the road (Mauritius drives on the left)
