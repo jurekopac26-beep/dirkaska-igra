@@ -1,6 +1,6 @@
-# Cilj 1.0: 70 prog na `main` (pregled 4. 12. 2026, osvežen 6. 12.)
+# Cilj 1.0: 70 prog na `main` (pregled 4. 12. 2026, osvežen 6. in 9. 12.)
 
-Naloga: odločitev uporabnika 4. 12. (»25«). Rok: 70 pravih prog na `main` do 23. 12. 2026. Stanje `main` in odprtih PR 4. 12. ob 16.00 (osvežitev: svež `origin/main`, štetje datotek v `js/tracks/`, stanje PR po GitHubu). Kode ta pregled ne spreminja.
+**Zastarelo od 1. 12. (O-1-14): cilj 1.0 je zdaj »obstoječe proge, posodobljene« (prej 70 pravih prog), nove proge se ne začenjajo.** Dokument ostaja kot popis vrste že začetih PR prog; števila 70 ni več treba doseči. Naloga: odločitev uporabnika 4. 12. (»25«). Rok: 70 pravih prog na `main` do 23. 12. 2026. Stanje `main` in odprtih PR 4. 12. ob 16.00 (osvežitev: svež `origin/main`, štetje datotek v `js/tracks/`, stanje PR po GitHubu). Kode ta pregled ne spreminja.
 
 ## Na kratko
 - **Na `main` je 115 datotek prog, od tega 69 brez `test`/`pending`.** Dve sta dvojnika države: Harju (Finska, ob Koliju) in Pikes Peak makadam (ZDA, ob asfaltu); oba gresta v test (#1496, #1098, #1497). **Šteje torej 67.**
@@ -16,6 +16,14 @@ Naloga: odločitev uporabnika 4. 12. (»25«). Rok: 70 pravih prog na `main` do 
 - **#1149**: Ready for review, CI rdeč (5 neuspehov, 9 uspehov) → najprej popravek CI.
 - Spor z `main` zdaj: #1212, #1356, #1369, #1503, #1504, #1505, #1539, #1544, #1468, #1294; **brez spora**: #1241 (novo), #1496, #1497. #788 in #1295–#1299, #1098: GitHub stanja še ni izračunal.
 - Spremeni napoved: #1356 ima spor, #1241 ga nima več; pot do 70 ostaja #1149 → #788.
+
+## Osvežitev 9. 12.
+- **Cilj ni več 70 prog** (`CLAUDE.md`, `docs/odlocitve.md`, O-1-14): cilj 1.0 so obstoječe proge, posodobljene, do 23. 12. 2026. PR z novimi progami se dokončajo in združijo po eno (Združevanje), novih se ne začenja.
+- Na `main` je še vedno **115 datotek prog, 69 brez `test`/`pending`** (67 brez dvojnikov države); od 4. 12. v `js/tracks/` ni bila združena nobena sprememba. `test: true` je v 38 datotekah, `pending: true` v 8 (Crystal Palace, Dadès, Džebel Hafit, Irishtown, Kudowa-Zdrój, London, Marrakesh, Medvode).
+- **Zaprti brez združitve:** #1098 (Harju v test; nadomešča ga #1496), #1295 Gako in #1299 Matebeng (samostojna dvojnika proge iz #1369), #1505 Galičica.
+- **#1149** je »Ready for review«, brez spora, CI še ni zelen. **#1496** (Harju v test) je »Ready for review«, brez spora; **#1497** (Pikes Peak makadam v test) je osnutek, brez spora. **#1539** (Llogara) je »Ready for review«; **#1320** (Minas) je še odprt in čaka odločitev.
+- **Brez spora z `main`** (GitHub, 9. 12.): #1356, #1369, #1241, #1212, #1504, #1468, #1294, #1298 in #788 (stanje »unstable«, brez spora). **Spor imajo** #1503, #1544, #1296, #1297. #1212 Giza je spet osnutek.
+- Vrsta in vrstni red ostajata kot v »Predlog vrstnega reda«; ker števila 70 ni več treba doseči, o njem ne odloča štetje, ampak vrsta Združevanja in celoten CI. Vprašanje »točno 70 ali najmanj 70« (spodaj) je s tem brezpredmetno.
 
 ## Odprti PR z novimi progami
 
@@ -60,4 +68,4 @@ Testne spremembe, ki vplivajo na štetje: #1496 in #1098 (Harju v test), #1497 (
 - Pogoj za 70: #1149 združen, nato en PR iz vrste (po spoju `main`, »Ready for review«, celoten CI, `golden:update`). Če je #1149 na `main` do ~7. 12. in gre #788 ali #1356 v pregled do ~9. 12., je 70 na `main` okoli **11.–15. 12.**, pred rokom 23. 12.
 - Tveganje: pravilo ena proga na državo (Kuba pri #788), spori z `main` pri osmih PR, rdeč `main`, Maracas (`pending`) ne šteje.
 
-Če 70 pomeni **točno** 70 (ne najmanj 70), je to odločitev uporabnika: po koraku 1 manjka še ena proga in zbirke je treba razdeliti. Vprašanje gre na stran Odločitve.
+*(Brezpredmetno od 1. 12.: cilj 70 prog je zamenjal cilj »obstoječe proge, posodobljene«; vprašanje o »točno 70« se ne postavlja.)*
