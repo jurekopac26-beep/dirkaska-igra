@@ -172,6 +172,8 @@ Gudauri, dan dirke (`js/world-gudauri-dan.js`, veja `dodelava/gudauri-dan-dirke`
 3. C, polno: B, k temu več bal, odra za kamero (pred ciljem, start, druga serpentina), ograjeno razgledišče na ~3230 m (jeklene ograje, ~16 ljudi, šotor) in redarske točke na ~350 m. Slike `C-1597.webp`, `C-3230.webp` (na 971 m in 4800 m je C enak B).
 4. Ne, brez dneva dirke.
 
+**Odločeno (#1627, 9. 12.): C.** Vklopljeno, privzeto C; slika `docs/slike/dd-gudauri/C-1.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

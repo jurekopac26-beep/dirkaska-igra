@@ -24,9 +24,9 @@ Brez imen prireditev, sponzorjev, logotipov, znamk, podjetij in oseb; brez napis
 - **B (srednje, priporočeno)**: A, k temu na serpentinah bale slame na zunanji strani, gume na notranjem vrhu in trak; ob startu in cilju šotori, reševalno vozilo, policija, pikapi in WC-ji; redarske točke na ~600 m.
 - **C (polno)**: B, k temu več bal, odri za kamero (start, druga serpentina, pred ciljem), ograjeno razgledišče na ~3230 m in redarske točke na ~350 m.
 
-Vse je samo grafika v obstoječih kosih okolice (`scen`), na ograji ali za njo, brez novih klicev risanja in trkov; redarji so v obstoječi množici. Fizika vožnje ostane enaka. Svet nastane, preden je znan način, zato se dan dirke vidi v vseh načinih (kot na Pikes Peaku). Zastavica `VKLOP` je `false`: brez »ok« se na `main` ne vidi; `?dandirke=A|B|C|0` jo preglasi za slike.
+Vse je samo grafika v obstoječih kosih okolice (`scen`), na ograji ali za njo, brez novih klicev risanja in trkov; redarji so v obstoječi množici. Fizika vožnje ostane enaka. Svet nastane, preden je znan način, zato se dan dirke vidi v vseh načinih (kot na Pikes Peaku). Odločitev (#1627, 9. 12.): **C**, zastavica `VKLOP` je `true`, privzeto `C`; `?dandirke=A|B|C|0` jo preglasi za slike.
 
-Slike (kamera za avtom, ležeče): `docs/slike/gudauri-dan-dirke/A-971.webp`, `A-4800.webp`, `B-971.webp`, `B-4800.webp`, `C-1597.webp`, `C-3230.webp`.
+Slike (kamera za avtom, ležeče): `docs/slike/gudauri-dan-dirke/A-971.webp`, `A-4800.webp`, `B-971.webp`, `B-4800.webp`, `C-1597.webp`, `C-3230.webp`; izbrani C: `docs/slike/dd-gudauri/C-1.webp`.
 
 ## Viri
 

@@ -7,7 +7,7 @@
    portable toilets at the start and the finish, marshal posts along the road; for C a camera scaffold, a fenced viewing place at the bend over the
    valley and more posts. No lettering, no emblems, no names. Graphics only, into the scenery's chunks (no draw call of its own), at or beyond the
    barrier line and nothing knockable; the people go into the pass's instanced crowd as staff. The driving and the physics untouched.
-   Behind a switch (the user's »ok« first, docs/vprasanja.md dd-gudauri): VKLOP false shows nothing on main; ?dandirke=A|B|C|0 overrides it
+   Behind a switch (the user's »ok« first, docs/vprasanja.md dd-gudauri): VKLOP true (the user's »ok«, C) shows C on main; ?dandirke=A|B|C|0 overrides it
    for the pictures. The world is built before the mode is known, so the day shows in every mode of the card (as Pikes Peak's).
    Own random stream: the pass's is not drawn from.
    ========================================================================= */
@@ -19,8 +19,8 @@
   const { TAU, box, cyl, cone, parkedCar, crowdPut, caGround, vrNear, rng, clamp } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const VKLOP = false;      // true after the user's »ok«: the day shows on main
-  const PRIVZETO = 'B';     // the recommended option (A modest, B medium, C full)
+  const VKLOP = true;       // the user's »ok« (#1627, 9. 12.): C, the day shows on main
+  const PRIVZETO = 'C';     // the chosen option (A modest, B medium, C full): C
   const izbira = () => { let q = null; try { q = new URLSearchParams(location.search).get('dandirke'); } catch (_) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
     return VKLOP ? PRIVZETO : null; };
