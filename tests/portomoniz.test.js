@@ -137,5 +137,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// 9. a descent (def.descent, as Sa Calobra): the time trial's own descent lines, none of a climb's (the start says SPUST, not VZPON)
+{
+  const cm = def.comm || {}, own = ['introDescTT', 'goDescTT', 'descRecord', 'descEven', 'descEnd'];
+  check('descent: def.descent, the commentator\'s own descent lines, no climb lines', def.descent === true && own.every(k => Array.isArray(cm[k]) && cm[k].length >= 2) &&
+    !['introPassTT', 'goPassTT', 'summitRecord', 'summitEven', 'summit'].some(k => k in cm), Object.keys(cm).join(' '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
