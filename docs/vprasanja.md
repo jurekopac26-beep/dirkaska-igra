@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `zandvoort-dan-dirke`
+
+Zandvoort, Nizozemska: dan dirke za ograjami (`js/world-zandvoort-dan.js`, PR #1217; viri: OSM, javni nizozemski občinski in pokrajinski dokumenti, slika na Commons CC BY-SA 4.0 samo za ogled). Gradbiščna ograja ob sipinah (narava zaprta), za tribunami stranišča, stojnice pod enobarvnimi strehami, bel šotor prve pomoči in redarji; parkirišče koles zahodno od ciljne ravnine. Vrata in avtobusi so predaleč od ceste (100–600 m), zato jih ni. Brez napisov, znakov in imen. Slike: `docs/slike/zandvoort-dan-dirke/` (a-1250m, a-4120m, b-1250m, b-3680m, c-3720m).
+
+1. **Ok, a (privzeto, po virih).**
+2. b: lažje (krajša ograja ob sipinah, samo stranišča in redarji, brez stojnic in koles).
+3. c: polneje (dvakrat več koles, navijaška cona z velikim zaslonom za nagnjenim zadnjim ovinkom, stojnice za vsemi tribunami).
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
