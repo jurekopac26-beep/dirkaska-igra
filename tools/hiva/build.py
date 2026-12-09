@@ -67,9 +67,9 @@ NAMES = [
     ('Zunanje mesto', 1150, ['Through the streets of the outer town!', 'Out in the outer town, flat roofs and poplars!']),
     # (OSM: the madrasa and graves known as the four warriors, right by the road in the outer town; a small minaret by its mosque)
     ('Stara medresa', 1300, ['The old madrasa of the outer town, its little minaret by the road!', 'An old madrasa and its graves, right beside you!']),
-    # (OSM: the caravanserai and the covered bazaar beside it, 18 m off, before the east gate)
     # (OSM: amenity=school 47 m off, in the outer town)
     ('Ob šoli', 1530, ['Past a school of the outer town!', 'By the school, and the outer town goes on!']),
+    # (OSM: the caravanserai and the covered bazaar beside it, 18 m off, before the east gate)
     ('Karavanseraj', 1830, ['The old caravanserai, the traders of the desert stopped here!', 'Past the caravanserai and its covered bazaar!']),
     ('Vzhodna vrata', 1975, ['Back past the east gate!', 'The east gate, the market by the walls!']),
     ('Pod minaretom', 2080, ['The tall minaret over the walls!', 'Look up: the old minaret above the town!']),
