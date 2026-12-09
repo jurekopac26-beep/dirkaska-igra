@@ -265,7 +265,7 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - **Nove proge se ne začenjajo več** (O-1-14, Matej, 1. 12. 2026, komentarji na #1160–#1163): začete dokončamo, zdaj posodabljamo obstoječe proge (vsaka svoja raziskava in značaj, po virih); `dodelava/*` zberi na eno stran Odločitve s sliko prej/potem (en »ok«), nato na `main` po eno. Dokončane PR novih prog združuje seja Združevanje po eno.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) sta ustavljeni (O-1-14, 1. 12. 2026; prej PR verige na `main` brez vprašanja ob zelenih testih). OSM prek `api.openstreetmap.org/api/0.6/map?bbox=…`.
 - **Avti** (O-1-15, Matej, 1. 12. 2026): novih avtov ne začenjamo; dokončamo začete (#1302), nato samo izboljšave obstoječih.
-- Cilj 1.0: **obstoječe proge, posodobljene** (O-1-14, 1. 12. 2026; prej 70 pravih prog), **50 avtov**; do 1. 1. 2027 (O-8-1, Matej, 8. 12. 2026; prej 23. 12. 2026), nato brez novih funkcij; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
+- Cilj 1.0: **obstoječe proge, posodobljene** (O-1-14, 1. 12. 2026; prej 70 pravih prog), **avti: začete dokončamo, novih ne začenjamo** (O-9-1); do 1. 1. 2027 (O-8-1, Matej, 8. 12. 2026; prej 23. 12. 2026), nato brez novih funkcij; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
 
 ### Grafika
 - Samo kamera **za avtom** (`chase`), pokonci in ležeče; ne dodajaj kamer. Grafika za to kamero; česar ni videti, poenostavi. Gledalcev čim manj (`fewFans`).
@@ -428,15 +428,18 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-8-3 za število sej nad
 
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
-- **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15). Cilj 1.0: obstoječe proge, posodobljene (prej 70 prog), 45 avtov (meja, 4. 12.; začete avte dokončamo ne glede na mejo).
+- **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15). Cilj 1.0: obstoječe proge, posodobljene (prej 70 prog), avti: začete dokončamo, novih ne začenjamo (O-9-1; prej meja 45, 4. 12.).
 - **Račun jure.kopac26** (4. 12.): seje s kodo dovoljene po pravilu porabe; Trki #608 samo Fable, max (opravilo po urniku). Delo prevzeli: partyslo Združevanje in proge; biketraveler #569, grafika, fizika; croatiadata #679, #663, #688, #672, #657, #666.
 - **Rok in naloge 4. 12.**: #1468 24 h (p16); podaljšanja Llogara, Dadès, Bâlea, Ella croatiadata (p17); po resetu 6. 12. druga seja Fable max za trke (testi, posnetki; p18); golden po progah partyslo (p12); vsako nedeljo po zelenem nočnem krogu oznaka `teden-NN` na `main` (p20). Matej 5. 12.: trke vodi partyslo (urnik v `docs/vrsta.md`).
 - **Dodelava prog** (O-28-6): ena prava proga = ena seja z lastno raziskavo kraja; stolpec »Račun« v `docs/dodelava-prog.md`; po 15. 12. samo proge in popravki (O-28-3); Giza 5–10 km (O-28-5). Proge na `main` čim prej; nova mapa in misije do 2.0 zaustavljene; vsaka proga svoja raziskava in značaj.
 - **Poraba**: 100 % 24 h pred iztekom, cilj = 100 × ure od reseta / 144 (O-6-3, 6. 12.; 4.–6. 12. 25 h /143). Varčuj Fable (O-1-11): gneča #1319, dokler ni rešeno; težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli (od 18. 11.).
 - **Postopek (skrajšano)**: veja nad 3 dni se razdeli (O-1-32); celoten krog samo na zbirnih vejah (ena na temo, en pregled) in ponoči samo na `main`; `menu.test.mjs` samo za spremenjeno progo (p15); nove proge prek `tools/proga-podatki.py`; »Ready for review« med prvima dvema v `docs/vrsta.md`; Združevanje vodi seja Združevanje; namestnik biketraveler, ko Združevanje molči več kot 3 h (p11); števec ob 5.00 (h-10); varčevanje: deset pravil 22. 11. (`zetoni-5`: zastareli PR, slike enkrat na skupino, vprašanja enkrat na dan).
 
+## O-9-1 (9. 12. 2026, Matej)
+- **Avti brez številčne meje:** »Avtov je več kot 50. Tako da se dokončajo tisti, ki so, in se ne delajo novi.« Meja 45 (4. 12.) in cilj 50 ne veljata več: začete avte dokončamo, novih ne začenjamo. Neposredna odločitev v koordinaciji jure.kopac26.
+
 ## O-8-1 (8. 12. 2026, Matej)
-- **Rok 1.0 prestavljen na 1. 1. 2027** (prej 23. 12. 2026): do takrat obstoječe proge posodobljene in 50 avtov, nato brez novih funkcij (zamrznitev in izbris testnih prog se premakneta skupaj z rokom). Kandidat 15. 1. 2027 in izid 1. 2. 2027 ostaneta. Neposredna odločitev v koordinaciji jure.kopac26. Opomba pri spajanju z `main` (9. 12.): število avtov ostane **45** (meja 4. 12., `main`); »50« v tem zapisu je ostanek; O-8-1 spremeni samo rok. Odprto za Mateja, če meni 50.
+- **Rok 1.0 prestavljen na 1. 1. 2027** (prej 23. 12. 2026): do takrat obstoječe proge posodobljene in 50 avtov, nato brez novih funkcij (zamrznitev in izbris testnih prog se premakneta skupaj z rokom). Kandidat 15. 1. 2027 in izid 1. 2. 2027 ostaneta. Neposredna odločitev v koordinaciji jure.kopac26. Število avtov je razrešeno z O-9-1.
 
 ## O-8-2 (8. 12. 2026, Matej)
 - **Novo delo v obstoječi PR teme namesto novega PR**: seja najprej poišče odprti PR svoje teme (zbirna veja teme ali PR za isto progo) in doda commite tja; nov PR samo, če tema še nima odprtega PR. Na eni veji hkrati piše ena seja (vrstica ZAČETEK v pošti računa je zaklep). Dodelava prog: ena proga = ena seja, commiti gredo v zbirni PR dodelave računa. Velja za nove seje od 9. 12. ob 5.00; tekoče seje dokončajo svoj PR. Klik na strani Odločitve.
