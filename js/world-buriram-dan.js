@@ -5,15 +5,16 @@
    photographers and the flags are already the shared builder's (js/world-rbring.js); the car and motorbike parks are behind the stadium, out of
    sight. No lettering, no emblems, no brands. Everything is static scenery in the builder's chunks (no new material, no new draw call) and stands
    at least 3 m behind the barrier line: out of the cars' reach, nothing here collides.
-   Three looks for the decision card (docs/vprasanja.md, buriram-dan-dirke): A by the sources (default), B only the stalls and the toilets,
-   C as A with a tent camp and motorbikes on the grass before two of the stands. Preview with ?dan=A|B|C (or ?dan=0: none). Own random stream. */
+   Three looks for the decision card (docs/vprasanja.md, buriram-dan-dirke), on the shared race-day scale: A modest (only the stalls and the
+   toilets), B medium, by the sources (default: chosen 9. 12. at 17.35, "all on B"), C full (B with a tent camp and motorbikes on the grass
+   before two of the stands). Preview with ?dan=A|B|C (or ?dan=0: none). Own random stream. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { TAU, atSf, box, cone, cyl, gable, nrGround, nrNear, nrSlope, rng } = API;
 
   const look = () => { let v = null; try { v = new URLSearchParams(location.search).get('dan'); } catch (_) { v = null; }
-    v = v ? v.toUpperCase() : 'A'; return v === '0' ? '' : 'ABC'.includes(v) ? v : 'A'; };
+    v = v ? v.toUpperCase() : 'B'; return v === '0' ? '' : 'ABC'.includes(v) ? v : 'B'; };
 
   World.ext.buriramDan = function (o) {
     const T = API.T; if (!T || !T.def || T.def.id !== 'buriram') return null;
@@ -93,13 +94,13 @@
       let n = 0; const want = b - a > 60 ? 4 : 2;
       for (const [d0, dir] of [[b + 8, 1], [a - 8, -1]]) { let d = d0;
         for (let q = 0; q < want / 2 && n < want; q++) { const p = spot(Math.min(d, d + dir * 14), Math.max(d, d + dir * 14), side, exs, 2.4); if (!p) break; stall(p, face(p), n + k); n++; d = p.d + dir * 4.6; }
-        if (L0 !== 'B' || n) { const p = spot(Math.min(d, d + dir * 16), Math.max(d, d + dir * 16), side, exs, 2.2); if (p) for (let q = -1; q <= 1; q++) toilet({ x: p.x + p.tx * q * 1.3, z: p.z + p.tz * q * 1.3, y: nrGround(p.x + p.tx * q * 1.3, p.z + p.tz * q * 1.3) }, face(p)); } }
-      if (L0 === 'B') return;
+        if (L0 !== 'A' || n) { const p = spot(Math.min(d, d + dir * 16), Math.max(d, d + dir * 16), side, exs, 2.2); if (p) for (let q = -1; q <= 1; q++) toilet({ x: p.x + p.tx * q * 1.3, z: p.z + p.tz * q * 1.3, y: nrGround(p.x + p.tx * q * 1.3, p.z + p.tz * q * 1.3) }, face(p)); } }
+      if (L0 === 'A') return;
       // people on the grass in front of the open stands (the general admission): a few small groups, not a crowd
       if (front && gap > 8) for (let m = 0, t = 0; m < 30 && t < (b - a > 60 ? 3 : 2); m++) { const p = pt(a + R() * (b - a), side, 4.5 + R() * (gap - 7)); if (!free(p, 1.4, 1)) continue; mine.push([p.x, p.z, 1.2]); exclPush(p.x, p.z, 2.2); group(p); CR.avoid(p.x, p.z, 1.4); t++; }   // (the people first: CR.avoid would keep them off their own spot)
     });
 
-    if (L0 === 'B') return st;
+    if (L0 === 'A') return st;
     /* ---- the big screens: one by the hairpin's stands, one outside Turns 9-11, across from the stands, turned to them ---- */
     for (const nm of ['PHANOM RUNG', 'KRASANG']) {
       const q = stands.find(r => r[7] === nm); if (!q) continue;
