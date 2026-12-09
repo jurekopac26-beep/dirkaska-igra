@@ -15,7 +15,7 @@
   const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crowdPut, cyl, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const OK = false, RECOMMENDED = 'b';   // (OK: set once the decision is approved)
+  const OK = true, RECOMMENDED = 'c';   // (dd-caracoles approved: C, full, 9. 12. 2026)
   const option = () => { let q = null; try { q = new URLSearchParams(location.search).get('dd'); } catch (e) { q = null; }
     q = q ? q.toLowerCase() : q; if (q === 'a' || q === 'b' || q === 'c') return q; if (q === '0') return null; return OK ? RECOMMENDED : null; };
 
