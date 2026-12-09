@@ -287,6 +287,7 @@
       }
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, brFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (World.ext.buriramDan) st.dan = World.ext.buriramDan(o);   // (the race day: js/world-buriram-dan.js)
     return st;
   }
 
