@@ -78,3 +78,10 @@ Seja tek :50 (session_01BFNqNJyS8FeMN6bpgPjkda) samo preverja in poroča koordin
 - https://claude.ai/artifact/BW6qtdMfWrz8A3b3zLa5VV (zbirka `odgovori`, polje `odgovorjeno`; beri z ArtifactData `query`, `order_by odgovorjeno desc`). 11 odprtih vprašanj, starejša z `arhiv: true`.
 - Podatki so vdelani v stran (`<script type="application/json" id="podatki">`). Potek: Artifact `read` (url) → shranjena datoteka → uredi vdelani JSON (oblika vprašanja: id, tema, pr, naslov, vprasanje, moznosti[{k,opis}], priporoceno, slike[{src,opis}], povezave[{opis,url}], ozadje) → Artifact `publish` z istim `url`; nove slike v `files` (`img/…`), nikoli pod obstoječim imenom. Veliko datoteko beri po delih ali s podagentom.
 - Slike: WEBP kakovost 82, za kartico pomanjšaj na ~800 px širine.
+
+## Dopolnitev 18.25
+- UKAZ 18.22 (7559557574): preleti kamere 2 za 1.0, manjka 8 (Medeu, pikesg, Silkeborg, Tapini, Tatev, Trebević, Tuzla, Zandvoort) → seja session_01BFNqNJyJBz7V4y2KdVoky1 (Opus, `meni/kamere-cd-3` iz `meni/kamere-cd-2`). #1643 CI (pending od 16.49) + Ready → session_01BFNqNKWUAkrrjC2VmAdMfn.
+- partyslo 18.22: sklad #1194→#1629→#1635→#1643 ima prednost; spor #1629 rešuje partyslo; preleti pred startom (Bathurst #1723, Sakhir #1725) v 2.0.
+- Spori: #1517 KYJo, #1663 KZfu, #1503 Jqhn, #1645 MYfh. C skupine še tečejo (KstY, LZke, JLTt).
+- Čaka Matej: Ready #1730 in skupina 18.00; Medeu #1728 izbira. Golden: Koli #1200, #1552, Vaoala #1490.
+- Naslednji krog 18.40 (trig_01QhjwhM485ZFJ5fHyGuLH86).
