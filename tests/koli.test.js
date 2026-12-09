@@ -1,6 +1,6 @@
 // Koli, Finska: a short road of docs/gorske-proge.md (track 17). The checks every such road has (tests/lib/gore.js: the name, the four ways
 // to drive it, the data of the import, the bends, the legs apart, a whole race and a duel in the traffic on autopilot, the medals),
-// here 3.8-4.1 km (from the village of Koli on the Merilänrannantie, road 504, then the whole Ylä-Kolintie; lengthened 9. 12. 2026, was 3.3 km), and this road's own below.
+// here 3.8-4.1 km (from the village of Koli on the Merilänrannantie, road 504, then the whole Ylä-Kolintie; lengthened 9. 12. 2026, was 2.0 km), and this road's own below.
 //   node tests/koli.test.js
 'use strict';
 const fs = require('fs');
