@@ -15,11 +15,12 @@
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
-  function buildNring(scene, tex, opts) {
+  function* buildNring(scene, tex, opts) {
     const R = rng(9120), N = T.N, w = T.w, ds = T.ds, dens = opts.density || 1, sStart = T.startS, def = T.def;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [], ownMarks: true };   // (ownMarks: the decals below paint the tyre marks)
     nrPrep();
+    yield;
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
@@ -62,6 +63,7 @@
       const bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i] + nrBankY(i, side * w), lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
       return [[w, 0.0], [w + 1.2, -0.04], lift(Math.max(w + 1.8, bar - 0.4), -0.1), lift(bar + 0.8, -0.16), lift(bar + 3.2, -0.4)];
     };
+    yield;
     /* ---- the side roads for the look (World.cesta's stranske, def.stranske from OpenStreetMap: the circuit's access roads): measured
        here, before the barriers, whose rails leave the mouths open; the strips (over the verges), their shoulders and the posts across
        the openings are built with the terrain. Nothing of the track's model changes: the invisible barrier stays on the fence line, and
@@ -128,6 +130,7 @@
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
     };
+    yield;
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + CH, N))) {   // (open at the side roads' mouths)
@@ -199,6 +202,7 @@
     }
 
     /* ---- scenery (vertex coloured, 128 m chunks) ---- */
+    yield;
     const scen = new Chunks(128), ban = new GB(true), crowdG = new GB(true), fenceC = new Chunks(256, true);   // (the catch fences in 256 m chunks: culled)
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.9, 0.2, 0.15], [0.96, 0.82, 0.2], [0.2, 0.45, 0.9], [0.95, 0.95, 0.95], [0.2, 0.7, 0.3], [1, 0.55, 0.1], [0.15, 0.5, 0.55], [0.7, 0.2, 0.5], [0.12, 0.14, 0.2]];
@@ -262,6 +266,7 @@
 
     /* ---- buildings (OpenStreetMap footprints near the track) and the T13 grandstand ---- */
     let nBld = 0; const crB0 = excl.length;
+    yield;
     for (const [bx, bz, L, W, ang, H, k] of def.bld || []) {
       const ca = Math.cos(ang), sa = Math.sin(ang), corners = [[L / 2, W / 2], [L / 2, -W / 2], [-L / 2, W / 2], [-L / 2, -W / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let clash = false, y0 = 1e9; for (const [cx, cz] of corners.concat([[bx, bz]])) { const n = nrNear(cx, cz); if (n.i >= 0 && n.dd < 1.5) clash = true; y0 = Math.min(y0, nrGround(cx, cz)); }
@@ -407,6 +412,7 @@
     // catch fences (chain link on posts) right behind the rails where the fences were asked for, sponsor banners on them
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (none across a side road's mouth)
     const spC = new Chunks(256, true);
+    yield;
     for (const side of [-1, 1]) {
       const fc = fence[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl; let acc = 0;
       for (let i = 0; i < N; i++) {
@@ -441,6 +447,7 @@
     const tk = [new IChunks(nrTreeGeo(0), tMat, 128), new IChunks(nrTreeGeo(1), tMat, 128)];   // near the road: casting shadows (small chunks: the view and the shadow box cull them well)
     const tf = [new IChunks(nrTreeGeo(2), tMat, 192), new IChunks(nrTreeGeo(3), tMat, 192)];   // more than 70 m out: cheaper, no shadows (theirs would fall outside the view), bigger chunks (fewer draws at the top of the view)
     let nTrees = 0, nEdge = 0;
+    yield;
     {
       const L = NRC * NRT, maxT = Math.round(150000 * dens), CR0 = [0.3, 0.33, 0.45];   // (crown radius / width of a spruce, beech, bush: the forest floor under it)
       const tint = (sp, x, z, c) => {   // stand colours (hashed: no draws from R)
@@ -488,13 +495,14 @@
       }
     }
     for (const t of tk) t.addTo(root, true);
+    yield;
     for (const t of tf) t.addTo(root, false);
 
     /* ---- terrain tiles and the grass verges (256 m chunks), coloured now: the forest floor under the trees ---- */
     let nTiles = 0, nStb = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      for (let k = 0; k < tiles.length; k += 3) { if (k && k % (3 * Math.ceil(tiles.length / 9)) === 0) yield; const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vg = [0.96, 1.0, 0.9], dirt = [1.1, 0.84, 0.72];   // the mown verge; worn to earth along the road edge in patches
       for (let c0 = 0; c0 < N; c0 += CH) {
         const gv = new RB(true), pv = [-1, -1];
@@ -517,6 +525,7 @@
       }
       G.col = G.cov = P.edge = null;   // (build only)
     }
+    yield;
 
     if (World.ext && World.ext.goreRob && World.ext.goreRob.LOOK && World.ext.goreRob.LOOK.nring) World.ext.goreRob({ excluded, root, out }, 'nring', { gH: nrGround, slope: nrSlope, lc: nrLC, near: nrNear });   // (the roadside ground: js/world-chase-bt17.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);

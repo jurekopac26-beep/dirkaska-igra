@@ -223,10 +223,10 @@
     return c.map((v, k) => lerp(v, [0.76, 0.8, 0.86][k], f));
   }
   World.keep('NR', 'aguascalientes');   // (its grids kept between its builds, as the other worlds on the shared builder)
-  World.ext.aguascalientes = (scene, tex, opts) => {   // the shared builder (js/world-rbring.js), and the horizon on top
-    const out = World.ext.rbring(scene, tex, opts), F = API.T && API.T.def && API.T.def.far;
+  World.ext.aguascalientes = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // the shared builder (js/world-rbring.js, a generator), and the horizon on top
+    const F = API.T && API.T.def && API.T.def.far;
     if (F && API.rsFar && out && out.root) out.dyn.far = API.rsFar(out.root, F, 'summer', 6, agFarCol);
     if (out) out.air = null;   // (no jets' intro over the grid on so short an oval: the camera's own flights before the start; the helicopter's pass stays, dyn.air)
     return out;
-  };
+  });
 })();

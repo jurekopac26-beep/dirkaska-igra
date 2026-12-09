@@ -8,6 +8,10 @@
 // --zanka (ZDAJ/POTEM, zatikanje/start): prava zanka igre (rAF, game.js frame) od »start« skozi nalaganje in luči, nato 5 s po zelenem;
 //   na sličico čas JS sličice in korakov fizike (umetna ura, glej zanka); tudi sličice uvoda in luči (tja gre priprava). Naprava:
 //   --naprava=telefon (844×390, dotik, CPU 4×) ali racunalnik (1280×720, CPU 1×). Igro iz druge mape (npr. main): GAME_ROOT=pot.
+//   --hz=60,120 (O-3-3, docs/telefon-enakomerne-slicice.md): umetna ura na mreži zaslona (povratni klic na vsak osvežitveni takt, sličica
+//   zasede toliko taktov, kolikor traja njen JS); izpiše razmik narisanih sličic (povp., najdaljši, nihanje = std. odklon), delo JS na sekundo
+//   in stanje avtov po 1200 korakih od zelene (z omejitvijo in brez enako: fizika ista; zelena pride na meji sličice, zato šteje od nje; primerljivo samo z --seme=<n>, sicer igra žreba iz skupnega Math.random). --naprava=hitri: telefon 844×390 z dotikom, CPU 1×.
+//   --cap30 (O-3-16 A): stalnih 30 sl./s od začetka (tdgp-cap30), sicer jih igra vklopi sama na telefonu pod ~45 sl./s (adaptive, ne ob tdgp-noadapt).
 //   node tools/zatikanje-start.mjs --zanka [--proge=spa,pembrey] [--avti=22] [--naprava=telefon,racunalnik] [--ponovi=2] [--lod='{"fb":0}'] [--izhod=pot.json]
 //   node tools/zatikanje-start.mjs [--proge=spa,killar,pembrey] [--avti=6,22,101] [--sek=5] [--cpu=4] [--prehodi=osnova,dohit,dohit4,sence,delci] [--izhod=pot.json]
 import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
@@ -121,40 +125,44 @@ async function ena(browser, base, id, avti, prehod) {
 // prava zanka igre (game.js frame, vsa njena koda: koraki in njihova meja, luči, zvok, HUD, risanje): rAF prestrežen pred igro; od »start«
 // naprej povratne klice kliče orodje samo, z umetno uro: naslednja sličica pride čez max(1/60 s, čas JS te sličice), kot na napravi,
 // kjer je sličica toliko dolga, kot traja njen JS (programski WebGL riše na CPU: brez tega bi štel čas risanja v vsebniku, ne igre)
-const NAPRAVE = { telefon: { vp: { width: 844, height: 390 }, touch: true, cpu: 4 }, racunalnik: { vp: { width: 1280, height: 720 }, touch: false, cpu: 1 } };
-async function zanka(browser, base, id, avti, nap) {
+const NAPRAVE = { telefon: { vp: { width: 844, height: 390 }, touch: true, cpu: 4 }, hitri: { vp: { width: 844, height: 390 }, touch: true, cpu: 1 }, racunalnik: { vp: { width: 1280, height: 720 }, touch: false, cpu: 1 } };
+async function zanka(browser, base, id, avti, nap, hz) {
   const N = NAPRAVE[nap], rivals = Math.min(avti - 1, MAXR[id] || 100);
-  const init = () => {
+  const init0 = () => {
+    localStorage.setItem('tdgp-hzcap', '1');   // (omejitev na 60 sl./s nad 100 Hz tudi ob tdgp-noadapt, glej vs v js/game.js)
     const Z = window.__zz = { cbs: [], steps: 0, man: false }, raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => { if (Z.man) { Z.cbs.push(cb); return Z.cbs.length; } return raf((ts) => { if (Z.man) Z.cbs.push(cb); else cb(ts); }); };
   };
-  const { ctx, page } = await openGame(browser, base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: id === 'spa' ? 'jezero' : 'spa', sound: 1 }, N.vp, { seed: 12345, touch: N.touch, init });
+  const init = process.argv.includes('--cap30') ? `(${init0})(); localStorage.setItem('tdgp-cap30', '1');` : init0;   // (--cap30: stalnih 30 sl./s od začetka, perf.cap30 v js/game.js)
+  const seme = +arg('seme', '0'), qs = seme ? `?proga=${id}&seme=${seme}` : '';   // (--seme=<n>: igrin testni način, dirke ponovljive: stanje primerljivo)
+  const { ctx, page } = await openGame(browser, base + '/index.html' + qs, { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: id === 'spa' ? 'jezero' : 'spa', sound: 1 }, N.vp, { seed: 12345, touch: N.touch, init });
   try {
-    await page.evaluate(async (lod) => { Object.assign(Core.LOD, lod); const RP = Core.Race.prototype, ST = RP._step; RP._step = function (...a) { window.__zz.steps++; return ST.apply(this, a); }; window.__game.autoDrive = true;
+    await page.evaluate(async (lod) => { Object.assign(Core.LOD, lod); const RP = Core.Race.prototype, ST = RP._step; RP._step = function (...a) { const Z = window.__zz; Z.steps++; const r = ST.apply(this, a); if (this.state === 'racing' && ++Z.rs === 1200) Z.stanje = this.cars.map(c => [c.x, c.z, c.v].map(x => Math.round(x * 1e4) / 1e4).join(',')).join(';'); return r; }; window.__zz.rs = 0; window.__game.autoDrive = true;
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250); }, JSON.parse(arg('lod', '{}')));
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: N.cpu });
-    const R = await page.evaluate(async ([id, sek]) => {
+    const R = await page.evaluate(async ([id, sek, hz]) => {
       const g = window.__game, Z = window.__zz, wait = (ms) => new Promise(r => setTimeout(r, ms));
       document.querySelector(`[data-track="${id}"]`).click(); await wait(150);
       Z.man = true; await wait(50); g.onAction('start');
-      let now = performance.now(), tg = null; const fr = [], luci = [];
-      for (let k = 0; k < 20000; k++) {
-        const cbs = Z.cbs; Z.cbs = []; const s0 = Z.steps, ph = g.phase, t0 = performance.now();
+      let now = performance.now(), tg = null; const fr = [], luci = [], P = hz ? 1000 / hz : 0, vz = { last: 0, gap: [], dela: 0 };
+      for (let k = 0; k < 40000; k++) {
+        const cbs = Z.cbs; Z.cbs = []; const s0 = Z.steps, ph = g.phase, t0 = performance.now(), d0 = g.fr.drawn;
         for (const cb of cbs) cb(now);
-        const d = performance.now() - t0, st = g.race && g.race.track.def.id === id ? g.race.state : null;
-        if (tg == null && st === 'racing') tg = now;
-        if (tg != null) fr.push([r(d), Z.steps - s0]); else if (ph === 'lights' || ph === 'intro') luci.push(r(d));
-        now += Math.max(1000 / 60, d);
+        const d = performance.now() - t0, st = g.race && g.race.track.def.id === id ? g.race.state : null, nar = g.fr.drawn > d0;
+        if (tg == null && st === 'racing') { tg = now; vz.last = now; }
+        if (tg != null) { vz.dela += d; if (nar) { fr.push([r(d), Z.steps - s0]); if (now > tg) vz.gap.push(now - vz.last); vz.last = now; } } else if (ph === 'lights' || ph === 'intro') luci.push(r(d));
+        now += P ? Math.max(1, Math.ceil(d / P - 1e-6)) * P : Math.max(1000 / 60, d);
         if (tg != null && now - tg >= sek * 1000) break;
         await wait(cbs.length ? 0 : 20);
       }
       function r(x) { return Math.round(x * 100) / 100; }
-      Z.man = false; return { fr, luci, cars: g.race.cars.length, t: g.race.time };
-    }, [id, SEK]);
+      Z.man = false; return { fr, luci, cars: g.race.cars.length, t: g.race.time, gap: vz.gap, dela: vz.dela / Math.max(1, now - tg) * 100, stanje: Z.stanje || '', k: g.fr.k, hzIgra: g.fr.hz };
+    }, [id, SEK, hz]);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    const js = R.fr.map(f => f[0]), gap = js.map(x => Math.max(1000 / 60, x));
-    return { id, avti: R.cars, naprava: nap, sl: js.length, sl1: r1(js[0]), js: { avg: r1(avg(js)), p95: r1(q(js, 0.95)), max: r1(Math.max(...js)) }, sliciva: r1(avg(gap)),
+    const js = R.fr.map(f => f[0]), gap = hz ? R.gap : js.map(x => Math.max(1000 / 60, x)), ga = avg(gap), sd = Math.sqrt(avg(gap.map(x => (x - ga) * (x - ga))));
+    let h = 2166136261; for (let i = 0; i < R.stanje.length; i++) h = Math.imul(h ^ R.stanje.charCodeAt(i), 16777619);
+    return { id, avti: R.cars, naprava: nap, hz, k: R.k, hzIgra: R.hzIgra, fps: r1(1000 / ga), razmik: { avg: r1(ga), max: r1(Math.max(...gap)), sd: r1(sd) }, delo: r1(R.dela), stanje: (h >>> 0).toString(16), sl: js.length, sl1: r1(js[0]), js: { avg: r1(avg(js)), p95: r1(q(js, 0.95)), max: r1(Math.max(...js)) }, sliciva: r1(avg(gap)),
       korakov: r1(avg(R.fr.map(f => f[1]))), korakMax: Math.max(...R.fr.map(f => f[1])), dirka: r1(R.t), luci: { n: R.luci.length, avg: r1(avg(R.luci)), max: r1(Math.max(0, ...R.luci)) }, js5: js };
   } finally { await ctx.close(); }
 }
@@ -164,8 +172,11 @@ const out = [];
 if (process.argv.includes('--zanka')) {
   try {
     for (const nap of arg('naprava', 'telefon,racunalnik').split(',')) for (const id of arg('proge', 'spa,pembrey').split(',')) for (const n of arg('avti', '22').split(',').map(Number)) for (let k = 0; k < +arg('ponovi', '1'); k++) {
-      const r = await zanka(browser, srv.base, id, n, nap); out.push(r);
+      for (const hz of arg('hz', '0').split(',').map(Number)) {
+      const r = await zanka(browser, srv.base, id, n, nap, hz); out.push(r);
+      if (hz) console.log(`${nap} ${id} ${hz} Hz (k ${r.k}, igra meri ${r.hzIgra} Hz): ${r.fps} sl./s, razmik ${r.razmik.avg}/${r.razmik.max} ms, nihanje ${r.razmik.sd} ms, delo JS ${r.delo} % časa, korakov/sl. ${r.korakov}, stanje po 1200 korakih ${r.stanje}`);
       console.log(`${nap} ${id} ${r.avti}: JS ${r.js.avg}/${r.js.p95}/${r.js.max} ms (prva po zelenem ${r.sl1}), sličica povp. ${r.sliciva} ms, sličic ${r.sl}, korakov ${r.korakov} (max ${r.korakMax}), čas dirke ${r.dirka} s; luči in uvod: ${r.luci.n} sl., povp. ${r.luci.avg}, max ${r.luci.max} ms`);
+      }
     }
   } finally { await browser.close(); srv.close(); }
   if (IZHOD) fs.writeFileSync(IZHOD, JSON.stringify(out, null, 1));
