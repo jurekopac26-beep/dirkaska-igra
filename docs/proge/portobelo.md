@@ -22,7 +22,7 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Lega in višina:** južni breg zaliva Portobelo na karibski obali province Colón (9,55° S, 79,67° Z); cesta teče 4–9 m nad morjem, pobočja nad njo se v nekaj sto metrih dvignejo v gozdnate griče (Copernicus DEM GLO-30).
 - **Podnebje:** vroče in vlažno tropsko, deževna doba maj–december (Svetovna banka, Climate Knowledge Portal); okraj Portobelo dobi ~2.800 mm dežja na leto, najbolj mokra avgust (~320 mm), september in maj, najbolj suh januar (~90 mm). Zato tla vedno zelena, kamen temen in moker.
 - **Kamnine in tla:** polotok Portobelo je zgornjekredni vulkanski lok: breče, bazalti, andeziti, globočnine, apnenci in kremenasti tufi (EGU2012-7968; formacija Ocú, PanamaLex). Temne skale ob zalivu so torej prave; trdnjave so iz koralnih blokov (javni opis UNESCO WHC 135).
-- **Rastje:** nižinski vlažni tropski gozd na pobočjih (ESA WorldCover 2021: drevesa; Meta / WRI višine krošenj 20–35 m), palme in grmovje ob hišah, mangrove in obalno grmovje ob vodi.
+- **Rastje:** nižinski vlažni tropski gozd na pobočjih (ESA WorldCover 2021: drevesa; Meta / WRI višine krošenj 20–35 m), palme in grmovje ob hišah, obalno grmovje ob vodi. Mangrove (WorldCover razred 95, 294 celic po 10 m) so šele 144 m in dlje od ceste (večina 270 m in več, v notranjem delu zaliva), zunaj pasu 60 m, zato jih igra ne riše.
 - **Stavbe ob cesti:** 203 obrisi OSM do 60 m; nizke pisane hiše z valovito pločevino, v središču zidane kolonialne stavbe.
 - **Zanimivosti do 60 m (OSM, odmik od ceste, L = zaliv, D = pobočje, metri dirke):**
   - trdnjava Santiago de la Gloria (w670927188, leto 1630), D, 42–56 m, ~1630 m (že modelirana);
@@ -44,6 +44,8 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 
 - **Brez snega:** svet ima `noSnow` (9,5° S, 4 m: snega tu ni); zimski meni pomeni sušno dobo (`js/world-portobelo.js`).
 - **Dež:** `rainP: 0.5` (~2.800 mm na leto, deževna doba maj–december; Svetovna banka CCKP) namesto privzetih 0,35.
-- **Zvok:** lega v `PLACE` (`js/sfx-okolje.js`, 9,55°, 4 m); v tropih (pod 15°) čričke, škržate in ptice skozi vse leto, zima jih ne utiša.
+- **Zvok:** lega v `PLACE` (`js/sfx-okolje.js`, 9,55°, 4 m); proga je v `TROP` (samo Portobelo, druge proge nespremenjene): čričke, škržate in ptice skozi vse leto, zima jih ne utiša. Preverja `tests/portobelo.test.js` (6).
 - **Živali in obcestje:** belonosi nosati (gozd ob obali), kajmani z naočniki (potoki), čaplje; vodni zbiralniki in podrta drevesa ob hišah (`zivali`).
-- **Ostane:** mangrove ob vodi, ograje mostov čez potoka (`LD.bridges`), ime za pomol (~1550 m).
+- **Mangrove:** po WorldCover najbližje 144 m od ceste, ne v pasu 60 m: ne rišemo (9. 12.).
+- **Mostova** (`LD.bridges`, 8,6 m in 5,1 m): betonska ograja proge (`T.bl`, `T.br`) teče čez oba na obeh straneh; OSM ograje ali parapeta ne opisuje, zato nič dodatnega.
+- **Ostane:** pomol (w670927178, ~1550 m, L, 50 m): obris in morebitno ime iz OSM; lokalni izvleček ga nima, iz seje 9. 12. OSM ni bil dosegljiv.
