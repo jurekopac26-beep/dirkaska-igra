@@ -381,11 +381,11 @@
     return rmsTo(d, 0.2);
   }
   function* larkLoop(R) {   // two skylarks high over the heath (a near one, a farther one), their song unbroken: syllables of 40-160 ms with gaps
-    // of 10-40 ms, fast sweeps and trills at 2-6 kHz, now and then one repeated; a loop of 10 s
-    const N = 10 * SR, d = new Float32Array(N);
+    // of 10-40 ms, fast sweeps and trills at 2-6 kHz, now and then one repeated; a loop of 5 s (~440 KB)
+    const N = 5 * SR, d = new Float32Array(N);
     for (const [a0, sh] of [[1, 1], [0.4, 0.93 + 0.1 * R()]]) {
       let t = R() * 0.3, prev = null;
-      while (t < 10) {
+      while (t < 5) {
         const y = prev && R() < 0.3 ? prev : { dur: 0.04 + 0.12 * R(), f0: 2000 + 4000 * R(), f1: 2000 + 4000 * R(), tr: R() < 0.4 ? 40 + 50 * R() : 0, dp: 0.05 + 0.12 * R(), a: 0.5 + 0.5 * R() };
         const i0 = Math.round(t * SR), m = Math.round(y.dur * SR); let ph = 0; prev = y;
         for (let j = 0; j < m; j++) { const u = j / m, f = sh * (y.f0 + (y.f1 - y.f0) * u) * (y.tr ? 1 + y.dp * Math.sin(2 * Math.PI * y.tr * j / SR) : 1), e = Math.min(1, u / 0.1, (1 - u) / 0.2);
@@ -547,7 +547,7 @@
     else if (B.name === 'traffic') { if (c > p.next) { const up = 1.2 + R(); p.tg.gain.setTargetAtTime(0.3 + 0.7 * R(), c, up / 3); p.bp.frequency.setTargetAtTime(850 + 200 * R(), c, 0.3);
       p.tg.gain.setTargetAtTime(0.12, c + up, 0.8); p.bp.frequency.setTargetAtTime(560, c + up, 0.8); p.next = c + up + 1 + 4 * R(); } }
     else if (B.name === 'cicadas') { if (c > p.next) { p.st = (p.st + 1) % 4; p.next = c + [2.5 + R(), 3 + 3 * R(), 2, 2 + 3 * R()][p.st]; } v *= p.st < 2 ? 1 : 0; }
-    else if (B.name === 'lark') { if (c > p.next) { p.g = 0.5 + 0.5 * R(); p.next = c + 20 + 40 * R(); if (p.ph == null) p.ph = 6.3 * R(); }   // (a song flight, up and singing, then
+    else if (B.name === 'lark') { if (p.ph == null) p.ph = 6.3 * R(); if (c > p.next) { p.g = 0.5 + 0.5 * R(); p.next = c + 20 + 40 * R(); }   // (a song flight, up and singing, then
       v *= p.g; pan = 0.45 * Math.sin(c / 23 + p.ph); }   // another, nearer or farther; the bird drifting slowly across the sky)
     tgt(B.out.gain, v, B, 'cur', TC[B.name] || 0.3, c);
     if (B.pan && Math.abs(pan - B.pn) > 0.01) { B.pn = pan; B.pan.pan.setTargetAtTime(pan, c, 0.3); }

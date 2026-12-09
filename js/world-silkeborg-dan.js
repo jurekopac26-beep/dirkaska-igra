@@ -1,6 +1,6 @@
 /* Silkeborg, Danska: the race day round the circuit (World.ext.silkeborgDan, called by skExtra in js/world-silkeborg.js, the builder's
    LK.extra: before the crowds and the trees, which keep clear of what is placed here). What js/world-rbring.js does not place already:
-   the flag points at the corners as FIA Appendix H has them (two marshals in orange overalls, Pantone 151C, not the flags' yellow or red;
+   the flag points at the corners as FIA Appendix H has them (two marshals in orange overalls, not the flags' yellow or red;
    two 6 kg fire extinguishers, a broom and a shovel), and the club paddock past the pit building's (plain white canopies, a van and an
    open car trailer under each). Option B adds the intervention car (white, an amber beacon) across from the pit exit and a few people with folding
    chairs on the grass banks; option C only the flag points. A is the default (closest to the sources: docs/vprasanja.md, »Silkeborg: dan
