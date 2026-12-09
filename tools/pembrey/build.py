@@ -41,6 +41,14 @@ NAMES = [
     ('Dolgi desni', 2080, ['The long right onto the finish straight!', 'Holding it round the long right!', 'Round the long right-hander, the pits ahead!']),
     ('Ciljna ravnina', 2260, ['Down the finish straight past the pits!', 'Flat out along the finish straight!', 'The finish straight, the lap is nearly done!']),
 ]
+# the commentator's own lines on this circuit (def.comm, js/game.js ownLine): a one-lap race (the race's laps 1-5) welcomes to Pembrey, not
+# to the Eifel's twenty kilometres of the shared introOne (js/comm.js); the facts from docs/proge/pembrey.md (the old airfield, Carmarthen
+# Bay, 2.3 km, flat, the pine woods by the sea)
+COMM = {
+    'introOne': ['Welcome to {track}, on the old airfield by Carmarthen Bay! One lap of two point three kilometres, and you start {grid}.',
+                 'Here we are by the sea in south Wales. One short lap, flat as a table, and you line up {grid} on the grid.',
+                 'Welcome to {track}! One lap between the pine woods and the bay, and you start {grid}.'],
+}
 # the corners' apexes (TV towers, photographers, recovery: World.rbring): the north hairpin, the fast right, the long left, the left by the
 # paddock, the right on the east side, the east hairpin (2), the right by the woods, the long right (2)
 TURNS = [374, 507, 665, 905, 1170, 1372, 1430, 1805, 2045, 2120]
@@ -210,6 +218,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Pembrey, Wales', desc: %(desc_en)s },
     start: %(start)s, runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: PE_H.map((h, i) => [i / PE_H.length, h / 10]),
+    // the commentator's own lines (js/game.js ownLine): a one-lap race
+    comm: { %(comm)s },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
@@ -232,7 +242,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     points: [%(pts)s]
   });
 })();
-''' % dict(km='%.2f' % (LEN / 1000), start=json.dumps(at(0)).replace(',', ', '), peh=peh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
+''' % dict(km='%.2f' % (LEN / 1000), start=json.dumps(at(0)).replace(',', ', '), peh=peh, desc=json.dumps(DESC, ensure_ascii=False), comm=', '.join('%s: %s' % (k, json.dumps(v, ensure_ascii=False)) for k, v in COMM.items()), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), nfar=len(FAR_R), rfar='%g' % (FAR_R[-1] / 1000), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'pembrey.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
