@@ -6285,13 +6285,14 @@ const Core = (function () {
           if (sk >= 0) a.car = this._stubCar(sk, 'wait'); else { const i = T.idx(a.s), bar = a.side > 0 ? T.br[i] : T.bl[i]; a.car = this._car(a.s, a.side * Math.min(bar - 1.4, T.wAt(i) + 2.2), -a.side * 0.5, 'wait', 0); } }
         this._stubChase();
         // one more from behind, out of sight (not while they have lost the player); a patrol car (no motorcyclists: the decision of 30. 11.). The
-        // player down a side road: only the ones after them there count, one more of them, three times as often (up the road to its junction)
-        const inS = this.inStub >= 0; let n = 0; for (const c of this.cars) if (c.pol.mode === 'chase' && (!inS || (c.pol.stub && c.pol.stub.chase))) n++;
+        // player down a side road: only the ones after them there count, one more of them, three times as often (up the road to its junction).
+        // From 2 stars, now and then (2 at most) one that only follows them, never goes for them (pc.tail: where a motorcyclist was; the pressure as before)
+        const inS = this.inStub >= 0; let n = 0, nt = 0; for (const c of this.cars) if (c.pol.mode === 'chase' && (!inS || (c.pol.stub && c.pol.stub.chase))) { n++; if (c.pol.tail) nt++; }
         const want = Math.min(D.max + (inS ? 1 : 0), 1 + Math.floor(this.heat) + (inS ? 1 : 0));
         if (!this.lost && n < want && (this.joinT += dt * (inS ? 3 : 1)) > D.join && P.q.s - T.startS > 350) {
-          this.joinT = 0; const sk = !inS && this.R() < D.side ? this._stubAhead(P) : -1;
+          this.joinT = 0; const sk = !inS && this.R() < D.side ? this._stubAhead(P) : -1, tail = sk < 0 && this.heat >= 2 && nt < 2 && this.R() < 0.4;
           if (sk >= 0) { const c = this._stubCar(sk, 'chase'); this._event('join', c.x, c.z, c, T.stubs[sk].s0, { stub: T.stubs[sk].name, sKind: T.stubs[sk].kind }); }   // (out of a side road ahead of them, as it comes)
-          else { const c = this._car(P.q.s - 260, 2.3, 0, 'chase', 0, 'car'), v = Math.min(30, P.speed + 6); c.vx = Math.cos(c.h) * v; c.vz = Math.sin(c.h) * v; c.locked = false; this._event('join', c.x, c.z, c); }
+          else { const c = this._car(P.q.s - 260, 2.3, 0, 'chase', 0, 'car'), v = Math.min(30, P.speed + 6); c.pol.tail = tail; c.vx = Math.cos(c.h) * v; c.vz = Math.sin(c.h) * v; c.locked = false; this._event('join', c.x, c.z, c); }
         }
         // the unmarked car: ~420 m ahead of the player (out of sight), on the uphill half of the road at the traffic's pace
         if (!this.uc && this.ucN < 2 && this.heat >= D.uc && !this.lost && (this.ucT += dt) > 3) {
@@ -6309,8 +6310,8 @@ const Core = (function () {
         }
       }
       if (this.heli) this._heli(dt);
-      // the two nearest patrol cars go for the player, the others keep their distance behind them
-      const near = this.cars.filter(c => c.pol.mode === 'chase' && !c.locked && P.q.s - c.q.s < 55 && P.q.s - c.q.s > -20).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
+      // the two nearest patrol cars go for the player (not the ones only following them: pc.tail), the others keep their distance behind them
+      const near = this.cars.filter(c => c.pol.mode === 'chase' && !c.locked && !c.pol.tail && P.q.s - c.q.s < 55 && P.q.s - c.q.s > -20).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
       for (const c of this.cars) { c.pol.atk = near.indexOf(c) >= 0 && near.indexOf(c) < D.atk; c.pol.boxF = false; }
       // boxing in (GTA's police): the player crawling (under 16 km/h: after a spin, a crash, not round a hairpin) with two of them close: the second
       // gets round in front of them
@@ -6679,8 +6680,8 @@ const Core = (function () {
     if (gap > 4 && !(race.pol.slowT > 1)) { let k = 0; for (let s = c.q.s; s < P.q.s + 8; s += 4) k = Math.max(k, Math.abs(T.k[T.idx(s)])); if (k > 1 / 45) { if (gap < 11) c.inThr = Math.min(c.inThr, 0.25); return; } }   // (a hairpin between them: along the road, not across it)
     let tx = P.x, tz = P.z;
     if (race.pol.slowT > 1 && gap < 45) {   // (the player stopped for a second: up close behind them, a little to its side, and stop there: the arrest; one alongside or ahead stops where it is)
-      if (gap < 3) { c.inThr = 0; c.inBrk = 1; c.inHand = 0; return; }
-      const back = 5.2, off = 1.1;
+      if (gap < (pc.tail ? 13 : 3)) { c.inThr = 0; c.inBrk = 1; c.inHand = 0; return; }   // (one that only follows them stays back, ~13 m: it never makes the arrest)
+      const back = pc.tail ? 14 : 5.2, off = 1.1;
       tx = P.x - ch * back - sh * sd * off; tz = P.z - sh * back + ch * sd * off;
       const dd = Math.hypot(tx - c.x, tz - c.z); steerAt(c, tx, tz);
       c.inThr = dd > 2.5 && sp < Math.min(14, dd * 0.8) ? clamp(dd / 15, 0.25, 1) : 0; c.inBrk = dd < 2.5 || sp > dd * 0.9 + 1 ? 0.7 : 0; c.inHand = 0; return;
