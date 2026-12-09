@@ -6,8 +6,8 @@
    orange with an extinguisher in sight of each other (at most ~200 m apart); red-and-white laths in front of the spectators the shared world
    already puts at the hairpins (the safety corridor delimited); at the start and the finish a rescue van, a timing hut, one-colour canopies,
    portable toilets, the organisers' light cars and the Swiss flag. No camps, no new spectators (only staff), no lettering, no emblems, no names.
-   Three options (A modest, B medium, C full), chosen by the URL's ?furkadan=A|B|C; with no choice nothing is drawn until the user's »ok«
-   (VKLOP below: then PRIPOROCENO). Graphics only, into the scenery's chunks (vertex colours, no new material, no new draw call), all at or past
+   Three options (A modest, B medium, C full), chosen by the URL's ?furkadan=A|B|C (0: none); with no choice the chosen one
+   (PRIPOROCENO below, VKLOP on). Graphics only, into the scenery's chunks (vertex colours, no new material, no new draw call), all at or past
    the barrier line: out of the cars' reach, nothing collides; the driving and the physics untouched. Own random stream. */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
   const { box, cyl, cone, parkedCar, crowdPut, rng, clamp, caGround, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const PRIPOROCENO = 'B', VKLOP = false;   // (the recommended option; VKLOP true once the user says »ok«: docs/vprasanja.md, dd-furka)
+  const PRIPOROCENO = 'C', VKLOP = true;    // (the chosen option: C, the user's decision of 9. 12. 18.00 for all race days; docs/vprasanja.md, dd-furka)
   const choice = () => { let q = null; try { q = new URLSearchParams(location.search).get('furkadan'); } catch (e) { q = null; }
     q = q ? String(q).toUpperCase() : null; return q === 'A' || q === 'B' || q === 'C' ? q : q === '0' ? null : VKLOP ? PRIPOROCENO : null; };
   const OPT = {
@@ -79,7 +79,12 @@
       for (let k = 0; k < 6; k++) { const d = -1.25 + k * 0.5; box(g, p.x + c * d, y + 0.88, p.z + s * d, 0.5, 0.2, 0.05, rot, k % 2 ? WHITE : RED, null, true); }
       for (const d of [-1.3, 1.3]) { const x = p.x + c * d, z = p.z + s * d; box(g, x, y, z, 0.06, 0.95, 0.06, rot, WHITE, null, true); box(g, x, y, z, 0.06, 0.06, 0.62, rot, RED, null, true); }
       cnt.laths++; };
-    const lathRow = (sa, sb, side, ex) => { for (let s = sa; s <= sb; s += 3.1) { const p = pt(s, side, ex); if (offRoad(p.x, p.z, 0.2) && !nearMark(p) && !taken(p.x, p.z, 0.4)) lath(p, p.rot); } };
+    // a row of laths end to end; on a hairpin's inner side the offset line folds at the apex, so each lath lies along that line's own chord
+    // (not the road's heading) and keeps a lath's length from the last one: where the line folds, laths are left out instead of crossing
+    const lathRow = (sa, sb, side, ex) => { let last = null;
+      for (let s = sa; s <= sb; s += 0.8) { const p = pt(s, side, ex); if (last && (p.x - last.x) ** 2 + (p.z - last.z) ** 2 < 3.0 ** 2) continue;
+        const a = pt(s - 1.5, side, ex), b = pt(s + 1.5, side, ex), dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz < 1.6 ** 2) continue;
+        if (offRoad(p.x, p.z, 0.2) && !nearMark(p) && !taken(p.x, p.z, 0.4)) { lath(p, Math.atan2(dz, dx)); last = p; } } };
     // a disc sign on a post (the general driving ban, SSV 2.01: a white disc in a red ring), facing f
     const disc = (g, cx, cy, cz, fx, fz, rO, rI) => { const ux = fz, uz = -fx, n = 12, P = (a, r, e) => [cx + ux * Math.cos(a) * r + fx * e, cy + Math.sin(a) * r, cz + uz * Math.cos(a) * r + fz * e];
       for (const e of [1, -1]) { const out = [cx + fx * e * 2, cy, cz + fz * e * 2], ee = 0.012 * e;

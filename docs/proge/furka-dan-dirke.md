@@ -12,8 +12,8 @@ Elementi dneva dirke na progi Furka (`js/world-furka-dan.js`, lastni graditelj, 
 ## V igri (tri možnosti)
 
 - **A skromno**: bale okrog zunanje strani sedmih serpentin, tri bale na notranjem vrhu, redar ob vsaki serpentini, zapora z letvami in znakom za štartom in pred prelazom, reševalno vozilo na cilju.
-- **B srednje (priporočeno)**: A, poleg tega letve pred gledalci ob serpentinah, redarske točke na ~400 m, ob štartu šotor, vozila, stranišča in švicarske zastave, na cilju časovna hišica in šotor.
-- **C polno**: B, poleg tega redarske točke na ~200 m, letve tudi na notranji strani, bale še v drugih ostrih ovinkih in kamerni oder nad 3. serpentino.
+- **B srednje**: A, poleg tega letve pred gledalci ob serpentinah, redarske točke na ~400 m, ob štartu šotor, vozila, stranišča in švicarske zastave, na cilju časovna hišica in šotor.
+- **C polno (izbrano, odločitev 9. 12. ob 18.00 za vse dneve dirke; privzeto v igri)**: B, poleg tega redarske točke na ~200 m, letve tudi na notranji strani, bale še v drugih ostrih ovinkih in kamerni oder nad 3. serpentino.
 
 Gledalcev ni več kot doslej: dodani so samo redarji in osebje. Ljudje v šotorih in vozilih se skrijejo (`CR.block`). Brez imen prireditev, sponzorjev, logotipov in znamk; zastava je švicarska (rdeč kvadrat, bel križ).
 
