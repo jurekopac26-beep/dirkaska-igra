@@ -174,6 +174,8 @@ Bâlea, dan dirke (`js/world-balea-dan.js`, `docs/proge/balea-dan-dirke.md`). Di
 
 En »ok« = B.
 
+**Odločeno 9. 12. (17.35): C.** Vklopljeno v kodi (`ON = true`, `RECOMMENDED = 'C'`), slika s kamero za avtom `docs/slike/balea-dan-dirke/C-1.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

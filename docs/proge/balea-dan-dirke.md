@@ -40,10 +40,9 @@ Vse je v proračunu (300 klicev, 900k oglišč).
 
 ## Zastavica
 
-- `ON = false` v `js/world-balea-dan.js`: na `main` brez »ok« ni nič.
-- V naslovu: `?dd=A`, `?dd=B`, `?dd=C`; `?dd=1` pomeni priporočeno B.
-- Po »ok«: `ON = true` in `RECOMMENDED` na izbrano.
+- Odločitev 9. 12. (17.35): **C**. `ON = true`, `RECOMMENDED = 'C'` v `js/world-balea-dan.js`.
+- V naslovu za primerjavo: `?dd=A`, `?dd=B`, `?dd=C`; `?dd=0` pomeni brez dneva dirke.
 
 ## Slike
 
-V `docs/slike/balea-dan-dirke/`, `<A|B|C>-1140.webp` (drugi ovinek, s ≈ 1161 m po startu) in `<A|B|C>-3570.webp` (cilj, parkirišče ob jezeru).
+V `docs/slike/balea-dan-dirke/`, `<A|B|C>-1140.webp` (drugi ovinek, s ≈ 1161 m po startu) in `<A|B|C>-3570.webp` (cilj, parkirišče ob jezeru). Izbrana C s kamero za avtom: `C-1.webp` (cilj, privzeto brez naslova).

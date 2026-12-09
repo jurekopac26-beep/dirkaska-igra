@@ -6,15 +6,15 @@
    toilets on the car park at the lake. Three sizes (docs/vprasanja.md, card dd-balea): A modest, B medium (recommended), C full. No lettering, no
    emblems, no names; no more spectators than the pass's own. Everything is static scenery in the builder's chunks (no new material) and stands at
    or beyond the barrier line: nothing here collides, the driving is unchanged. The people go into the builder's instanced crowd as staff.
-   Off until »ok« (ON below): until then only with ?dd=A, ?dd=B or ?dd=C (?dd=1: the recommended one) in the address. Own random stream. */
+   On after »ok« (ON below), size C; ?dd=A, ?dd=B, ?dd=C or ?dd=0 (none) in the address still choose. Own random stream. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.balea) return;
   const API = World.api, { TAU, box, caGround, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const ON = false;          // after »ok« on the card dd-balea: true (then the chosen size shows without the address)
-  const RECOMMENDED = 'B';   // the size shown when it is on
+  const ON = true;           // »ok« on the card dd-balea (9. 12.): on, the chosen size shows without the address (?dd=0: none)
+  const RECOMMENDED = 'C';   // the chosen size (decision 9. 12.: C)
   const size = () => {
     let q = null; try { const m = /[?&]dd=([^&#]*)/.exec(location.search || ''); if (m) q = decodeURIComponent(m[1]).toUpperCase(); } catch (e) { q = null; }
     if (q === 'A' || q === 'B' || q === 'C') return q;
