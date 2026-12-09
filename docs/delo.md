@@ -1,6 +1,6 @@
 # Delo: seznam vseh nalog (O-8-7)
 
-En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-prog.md` (dodelave prog), odprtih PR z oznako `v-delu:*` (brez pošte in kanalov) in `docs/vrsta.md` (zaprti PR iz vrste so izpuščeni, združeni so »končano«).
+En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 (združeni PR osveženi 9. 12. ob 17.00) iz `docs/dodelava-prog.md` (dodelave prog), odprtih PR z oznako `v-delu:*` (brez pošte in kanalov) in `docs/vrsta.md` (zaprti PR iz vrste so izpuščeni, združeni so »končano«).
 
 - **Stanje**: prosto / v delu (osnutek ali prevzem) / čaka (PR pripravljen, čaka pregled ali CI) / predaja/čaka CI (PR s predajo, 8. 12. zvečer) / zamrznjena / končano.
 - **Ocena ur** pri dodelavah iz ocene vrzeli: 5 → 8 h, 4 → 6, 3 → 4, 2 → 3, 1 → 2 (groba ocena); »—« = ni ocenjeno.
@@ -19,9 +19,9 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | kanaba | Dodelava: Kanaba, Uganda | 6 | biketraveler | čaka | #1599 |
 | krasnahorka | Dodelava: Krásna Hôrka, Slovaška | 6 | croatiadata | čaka | #1235 |
 | sepang | Dodelava: Sepang, Malezija | 6 | croatiadata | prosto | — |
-| ghoufi | Dodelava: Ghoufi, Alžirija | 6 | croatiadata | čaka | #1197 |
+| ghoufi | Dodelava: Ghoufi, Alžirija | 6 | croatiadata | končano | #1197 |
 | aguascalientes | Dodelava: Aguascalientes, Mehika | 6 | jure.kopac26 | v delu | #1608 |
-| ujarras | Dodelava: Ujarrás, Kostarika | 6 | jure.kopac26 | v delu | #1607 |
+| ujarras | Dodelava: Ujarrás, Kostarika | 6 | jure.kopac26 | končano | #1607 |
 | nring | Dodelava: Nürburg, Nemčija | 6 | partyslo | predaja/čaka CI | #1587 |
 | livorno | Dodelava: Livorno, Italija | 6 | partyslo | predaja/čaka CI | #1663 |
 | hiva | Dodelava: Hiva, Uzbekistan | 6 | croatiadata | prosto | — |
@@ -50,30 +50,30 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | mombasa | Dodelava: Mombasa, Kenija | 4 | biketraveler | v delu | #1617 |
 | portobelo | Dodelava: Portobelo, Panama | 4 | croatiadata | prosto | — |
 | seoul | Dodelava: Seul, Južna Koreja | 4 | partyslo | predaja/čaka CI | #1603 |
-| balea | Dodelava: Bâlea, Romunija | 4 | partyslo | predaja/čaka CI | #1562 |
+| balea | Dodelava: Bâlea, Romunija | 4 | partyslo | končano | #1562 |
 | canaries | Dodelava: Canaries, Sveta Lucija | 4 | jure.kopac26 | v delu | #1646 |
-| vaoala | Dodelava: Vaoala, Samoa | 4 | croatiadata | čaka | #1237 |
+| vaoala | Dodelava: Vaoala, Samoa | 4 | croatiadata | končano | #1237 |
 | mapileng | Dodelava: Mã Pí Lèng, Vietnam | 4 | croatiadata | čaka | #1236 |
 | pikesg | Dodelava: Pikes Peak (makadam), ZDA | 3 | croatiadata | čaka | #1246 |
 | kotor | Dodelava: Kotor, Črna gora | 3 | croatiadata | čaka | #1240 |
 | furka | Dodelava: Furka, Švica | 3 | biketraveler | čaka | #1252 |
 | gudauri | Dodelava: Gudauri, Gruzija | 3 | biketraveler | čaka | #1259 |
 | izoard | Dodelava: Izoard, Francija | 3 | biketraveler | čaka | #1248 |
-| koror | Dodelava: Koror, Palau | 3 | biketraveler | čaka | #1260 |
+| koror | Dodelava: Koror, Palau | 3 | biketraveler | končano | #1260 |
 | savusavu | Dodelava: Savusavu, Fidži | 3 | biketraveler | čaka | #1256 |
 | hakone | Dodelava: Hakone, Japonska | 3 | croatiadata | čaka | #1255 |
 | harju | Dodelava: Harju, Finska | 3 | jure.kopac26 | v delu | #1606 |
-| llogara | Dodelava: Llogara, Albanija | 3 | biketraveler | čaka | #1253 |
+| llogara | Dodelava: Llogara, Albanija | 3 | biketraveler | končano | #1253 |
 | medeu | Dodelava: Medeu, Kazahstan | 3 | croatiadata | čaka | #1203 |
 | portomoniz | Dodelava: Porto Moniz, Portugalska | 3 | biketraveler | čaka | #1254 |
 | sacalobra | Dodelava: Sa Calobra, Španija | 3 | croatiadata | čaka | #1638 |
 | caracoles | Dodelava: Los Caracoles, Čile | 3 | biketraveler | v delu | #1648 |
 | elcastano | Dodelava: El Castaño, Venezuela | 6 | biketraveler | čaka | #1611 |
 | kudowa | Dodelava: Kudowa-Zdrój, Poljska | 6 | partyslo | zamrznjena (brez dela) | — |
-| tatev | Dodelava: Tatev, Armenija | 4 | partyslo | predaja/čaka CI | #1371 |
+| tatev | Dodelava: Tatev, Armenija | 4 | partyslo | končano | #1371 |
 | chamarel | Dodelava: Chamarel, Mavricij | 4 | biketraveler | prosto | — |
 | trebevic | Dodelava: Trebević, Bosna in Hercegovina | 4 | partyslo | predaja/čaka CI | #1610 |
-| meteora | Dodelava: Meteora, Grčija | 4 | partyslo | predaja/čaka CI | #1665 |
+| meteora | Dodelava: Meteora, Grčija | 4 | partyslo | čaka odločitev (#1665 zaprt 9. 12., prazen) | #1665 |
 | sipka | Dodelava: Šipka, Bolgarija | 4 | partyslo | predaja/čaka CI | #1095 |
 | stavrovouni | Dodelava: Stavrovouni, Ciper | 4 | partyslo | predaja/čaka CI | #1661 |
 | giza | Dodelava: Giza, Egipt | 4 | partyslo | predaja/čaka CI | #1212 |
@@ -97,13 +97,13 @@ En seznam vsega dela; vodi ga seja Matej. Stanje 8. 12. 2026 iz `docs/dodelava-p
 | orodje/graf-cilja | Graf cilja 1.0: dnevni napredek prog in avtov | — | biketraveler | čaka | #1499 |
 | grafika/obcestje-d | Obcestje, skupina D: pregled po virih, brez novih elementov (P124) | — | biketraveler | v delu | #1529 |
 | proge/llogara-7-5-km | Llogara, Albanija: 7,5 km (od gozda severne strani do vzletišča) | — | biketraveler | čaka | #1539 |
-| ci/related-pospesi | test:related: nadaljevanje po prekinitvi, razporejanje po jedrih | — | biketraveler | čaka | #1541 |
+| ci/related-pospesi | test:related: nadaljevanje po prekinitvi, razporejanje po jedrih | — | biketraveler | končano | #1541 |
 | realizem/izvedba-zivice | Realizem: žive meje in zidovi iz OSM (11 prog) | — | biketraveler | v delu | #1557 |
 | kariera/atlas-izvedba | Kariera Atlas: zemljevid (izvedba #1554) | — | biketraveler | v delu | #1572 |
 | grafika/redcenje-gozda | Redčenje gozda na pravih progah: gostota B na šestih progah | — | biketraveler | čaka | #1590 |
 | realizem/izvedba-sneg | Prelazi: stari sneg poleti, »Sneg 2« privzeto (brez snežne meje brez … | — | biketraveler | v delu | #1593 |
-| popravek/main-katu | Popravek: rdeč main (Katu #1401, spa101) | — | biketraveler | čaka | #1600 |
-| zbirna/komentator | Zbirka: komentator po progah (15 prog) | — | biketraveler | čaka | #1615 |
+| popravek/main-katu | Popravek: rdeč main (Katu #1401, spa101) | — | biketraveler | končano | #1600 |
+| zbirna/komentator | Zbirka: komentator po progah (15 prog) | — | biketraveler | končano | #1615 |
 | docs/kazalo-osvezitev | Dokumenti: osvežitev kazala in pregleda prog (stanje main 8. 12.) | — | biketraveler | v delu | #1616 |
 | zbirna/dodelave-bt-8-12 | Zbirka: zelene dodelave biketraveler (8. 12.) | — | biketraveler | v delu | #1618 |
 | realizem/e-cesta-predmeti | Realizem E: Cesta in predmeti na pravih progah (stranske ceste s križ… | — | croatiadata | čaka | #657 |
