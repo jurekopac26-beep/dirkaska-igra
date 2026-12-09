@@ -51,10 +51,10 @@ EN_NAMES = {'Ob zalivu': 'Along the Bay', 'Obalna cesta': 'The Coast Road', 'Nad
 
 DESC = ('Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči deževnega gozda, čez greben nad vodo, mimo razvalin španske obalne '
         'trdnjave iz koralnega kamna, skozi staro mesto mimo kraljeve carinarnice z arkadami in bele cerkve z zvonikom ter ob ruševinah do vzhodnega brega '
-        'zaliva (utrdbe so na Unescovem seznamu svetovne dediščine). Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
+        'zaliva (zgodovinske utrdbe ob zalivu). Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
 DESC_EN = ('An open road on the Caribbean coast of Panama: along the bay of Portobelo between green rainforest hills, over a crest above the water, past the '
            'ruins of a Spanish coastal fort of coral stone, through the old town past the arcaded royal customs house and the white church with its bell '
-           'tower, and by old ruins to the east shore of the bay (the forts are a UNESCO World Heritage site). '
+           'tower, and by old ruins to the east shore of the bay (historic forts along the bay). '
            'A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
 MEDALS = {'cs': [60, 63, 68], 'wet': {'cs': [71, 75, 80]}, 'winter': {'cs': [69, 72, 78], 'wet': {'cs': [85, 89, 96]}}}
@@ -166,6 +166,7 @@ HEAD = """/* Portobelo (theme 'portobelo'): the scenery data for js/world-portob
    (0 unknown), kind: 0 house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats]; walls [0 wall,
    1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]]; coast (the land on the left of each line); cliffs (the lower side on the right);
    rail [bridge, tunnel, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind]; bridges [s0, s1] (the road on a bridge);
+   piers [outline]: OSM's piers by the road (man_made=pier, area);
    onRoad [s, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
    sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one). Data: © OpenStreetMap contributors (ODbL 1.0: the
    derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
@@ -186,6 +187,16 @@ def on_road():
             ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
             out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
     return out
+
+# OSM's pier in the bay ~50 m left of the road at ~1550 m (way 670927178: man_made=pier, area=yes; no name, no surface): its nodes [lat, lon],
+# closed. The local extract (tools/proga-podatki.py) left it out; taken from OSM's API on 9. 12. 2026 (© OpenStreetMap contributors, ODbL 1.0)
+PIERS = [[[9.5537822, -79.6591347], [9.5540021, -79.6592759], [9.5539778, -79.6593194], [9.5540075, -79.6593402], [9.5540444, -79.6592859],
+          [9.5540764, -79.6592389], [9.5540413, -79.6592143], [9.554017, -79.6592501], [9.5538048, -79.6591056], [9.5537822, -79.6591347]]]
+
+def frame_xz(lat, lon):   # as tools/proga-podatki.py's Frame: metres from (lat0, lon0), x east, z south (WGS84 radii at lat0)
+    a, f = 6378137.0, 1 / 298.257223563; e2 = f * (2 - f); s = math.sin(math.radians(J['lat0'])); w = 1 - e2 * s * s
+    M, N = a * (1 - e2) / w ** 1.5, a / math.sqrt(w)
+    return [round(math.radians(lon - J['lon0']) * N * math.cos(math.radians(J['lat0'])), 1), round(-math.radians(lat - J['lat0']) * M, 1)]
 
 def build_world():
     P = LINE; M = 800
@@ -229,6 +240,7 @@ def build_world():
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
+        'piers': [[v for ll in pr for v in frame_xz(*ll)] for pr in PIERS],
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'portobelo.js'); open(path, 'w').write(src)

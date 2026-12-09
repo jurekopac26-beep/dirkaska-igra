@@ -480,6 +480,29 @@
       out.rocks = nR;
     }
 
+    /* ---- the pier in the bay (LD.piers: OSM's outline, ~1550 m, 50 m left; OSM gives no name, surface or railing): a plain grey deck
+       1.4 m over the sea on round piles along its edges every ~5 m, its sides; nothing on it ---- */
+    {
+      const dk = [0.66, 0.65, 0.62], sd = [0.52, 0.51, 0.48], pl = [0.44, 0.43, 0.4]; let nP = 0;
+      for (const fl of LD.piers || []) {
+        const pts = []; for (let k = 0; k + 1 < fl.length; k += 2) pts.push([fl[k], fl[k + 1]]);
+        const u = pts.slice(0, -1), cx = u.reduce((a, p) => a + p[0], 0) / u.length, cz = u.reduce((a, p) => a + p[1], 0) / u.length;
+        const yD = Math.max(SEA + 1.4, ...u.map(p => nrGround(p[0], p[1]) + 0.25)), g = scen.get(cx, cz);
+        for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(u.map(p => new THREE.Vector2(p[0], p[1])), [])) {   // (the T: not convex)
+          const A = u[a], B = u[b], C = u[c]; g.triO([A[0], yD, A[1]], [B[0], yD, B[1]], [C[0], yD, C[1]], dk, [(A[0] + B[0] + C[0]) / 3, yD - 3, (A[1] + B[1] + C[1]) / 3]);
+        }
+        for (let k = 0; k + 1 < pts.length; k++) {
+          const a = pts[k], b = pts[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+          const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, si = inPoly(u, mx + nx * 0.3, mz + nz * 0.3) ? 1 : -1;   // (si: the normal's way into the deck)
+          g.quadO([a[0], yD - 0.45, a[1]], [b[0], yD - 0.45, b[1]], [b[0], yD, b[1]], [a[0], yD, a[1]], sd, [mx + nx * si, yD - 0.2, mz + nz * si]);   // (the side, facing out)
+          for (let t = 0; t < l - 0.5; t += 5) { const x = a[0] + (b[0] - a[0]) * t / l, z = a[1] + (b[1] - a[1]) * t / l, y0 = Math.min(SEA - 1.5, nrGround(x, z));
+            if (nrGround(x, z) > yD - 0.6) continue; cyl(g, x, y0, z, 0.22, yD - 0.45 - y0, 6, pl); nP++; }
+        }
+        exclPush(cx, cz, 18);
+      }
+      out.pierPiles = nP;
+    }
+
     /* ---- the sea to the horizon (the calm Caribbean bay), the shore band (foam) along the coast near the road ---- */
     {
       const WO = { len: 2.0, amp: 0.6, refl: 0.38, shal: 0.75, lap: 0.6, surf: 0.45 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);

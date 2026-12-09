@@ -29,6 +29,7 @@
   const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], koror: [7.35, 3], portobelo: [9.55, 4] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
+  const TROP = new Set(['portobelo']);   // (the tropics, no winter: the insects sing all year; only the tracks researched for it, docs/proge/portobelo.md)
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
     if (g && Number.isFinite(g.lat0)) return [g.lat0, Number.isFinite(g.offset) ? g.offset : 0];
@@ -128,7 +129,7 @@
     const g = geoOf(id), H = T.hy; let h0 = 0, h1 = 0;
     if (H) { h0 = Infinity; h1 = -Infinity; for (let i = 0; i < H.length; i++) { if (H[i] < h0) h0 = H[i]; if (H[i] > h1) h1 = H[i]; } }
     const alt0 = g ? g[1] : 300, relief = sstep(60, 400, h1 - h0), seaB = def.sea || SEA.has(id) ? 0.2 : 0;
-    Z.clim = { lat: g ? g[0] : 45, alt: alt0 + (h0 + h1) / 2 };
+    Z.clim = { lat: g ? g[0] : 45, alt: alt0 + (h0 + h1) / 2, trop: TROP.has(id) };
     if (def.theme !== 'pikes') for (let k = 0; k < n; k++) {   // (Pikes Peak: its own wind, js/sfx.js atmo)
       const y = P[k * 5 + 4], hn = h1 > h0 ? (y - h0) / (h1 - h0) : 0, open = 1 - 0.75 * Math.max(Z.fL[k], Z.fR[k]), sn = Math.max(Z.kL[k] === SEAK ? Z.wL[k] : 0, Z.kR[k] === SEAK ? Z.wR[k] : 0);
       Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open, 0, 1);
@@ -457,7 +458,7 @@
     if (opts.all) return { birds: true, brook: true, river: true, bells: true, crickets: true, cicadas: true, cows: true, sheep: true, coos: true };
     let F = 0; const kinds = new Set();
     for (let k = 0; k < Z.n; k++) { F = Math.max(F, Z.fL[k], Z.fR[k]); if (Z.wL[k] > 0.02) kinds.add(Z.kL[k]); if (Z.wR[k] > 0.02) kinds.add(Z.kR[k]); }
-    const cl = climate(Z), summer = at.season === 'summer' || Math.abs(Z.clim.lat) < 15;   // (the tropics: no winter, the insects sing all year)
+    const cl = climate(Z), summer = at.season === 'summer' || Z.clim.trop;   // (TROP: no winter, the insects sing all year)
     return { birds: F > 0.1 && (TOD_B[at.tod] ?? 1) > 0, brook: kinds.has(BROOK), river: kinds.has(RIVER), bells: Z.ring.length > 0 && at.tod !== 'night',
       crickets: summer && cl.cr > 0.05 && at.tod !== 'day', cicadas: summer && cl.ci > 0.05 && at.tod === 'day',
       cows: Z.herds.some(h => h[3] === 'cow'), sheep: Z.herds.some(h => h[3] === 'sheep'), coos: Z.city && at.tod !== 'night' };
@@ -645,7 +646,7 @@
     return da < 0 && db >= 0 && db - da < 150;
   }
   function mix(race, player, cam, lv, s, now) {
-    const Z = A.Z, T = race.track, def = T.def, at = atmosOf(), tod = at.tod, rain = clamp(race.rain || 0, 0, 1), trop = Math.abs(Z.clim.lat) < 15, win = !trop && at.season === 'winter', sum = trop || at.season === 'summer', n = Z.n;
+    const Z = A.Z, T = race.track, def = T.def, at = atmosOf(), tod = at.tod, rain = clamp(race.rain || 0, 0, 1), trop = Z.clim.trop, win = !trop && at.season === 'winter', sum = trop || at.season === 'summer', n = Z.n;
     let u = s / ZDS - 0.5, k0 = Math.floor(u), k1; const f = u - k0;
     if (Z.open) { k1 = clamp(k0 + 1, 0, n - 1); k0 = clamp(k0, 0, n - 1); } else { k0 = ((k0 % n) + n) % n; k1 = (k0 + 1) % n; }
     const L = (X) => X[k0] + (X[k1] - X[k0]) * f, fl = L(Z.fL), fr = L(Z.fR), F = Math.max(fl, fr); A.k = f < 0.5 ? k0 : k1;
