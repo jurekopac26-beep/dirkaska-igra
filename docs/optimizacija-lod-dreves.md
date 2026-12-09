@@ -14,8 +14,8 @@ prelaze (`js/world-prelaz.js`) in gorske svetove (`js/world-gore.js`)**, samo na
 - Ni pokrito: kozorogi in mlada drevesa v gori so zliti v kose pokrajine.
 
 ## Izbira: možnost C, meja 60 m
-Ponujene so bile tri (stran Odločitve): A meja 90 m, B meja 90 m in druga raven dlje od 180 m, **C meja 60 m**. Izbrana je C
-(`TREE_LOD_D = 60`); A, B in druga raven so iz kode odstranjene. `?lodd=0` LOD izklopi (za slike pred/po).
+Ponujene so bile tri: A meja 90 m, B meja 90 m in druga raven dlje od 180 m, **C meja 60 m**. Izbrana je C: »ok« uporabnika 9. 12.
+na strani Odločitve (`lod-dreves-1651-0812`); v kodi `TREE_LOD_D = 60`, A, B in druga raven so odstranjene. `?lodd=0` LOD izklopi (za slike pred/po).
 
 ## Meritve (`PERF_ONLY=… node tests/browser/perf.test.mjs`, telefon 844×390, NIZKA)
 Oglišča na sličico, povprečje / največ (tisoč); klici risanja nespremenjeni povsod (izoard 190, koli 183, kanaba 210, tapini 84, chamarel 171).
