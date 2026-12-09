@@ -27,6 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d8ea, sun: 0xfff2dc, sunI: 1.26, sky: 0xa8c8f2, gnd: 0x505a36, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.08, sunOff: [-86, 84, 44], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },   // Izoard: a clear, dry summer afternoon in the Hautes-Alpes, the sun from the west-south-west over Clot la Cime (the hairpins in its light, the larches lit from the side)
     say: "the Col d'Izoard",
+    zivali: { a: ['chamois'], t: ['signPost'], open: true, gost: 0.5 },   // chamois on the open slopes over the larches (Queyras, Briançonnais), a hiking signpost by the road (the GR 5 crosses the col: OSM); half the glades (the vertex budget, #1248)
     id: 'izoard', name: 'Izoard, Francija', theme: 'izoard', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line over the col
     desc: 'Severna stran ceste čez prelaz Izoard v francoskih Alpah: osemnajst serpentin skozi macesnov in borov gozd do prelaza na 2.360 m. Zadnjih 5 km ceste D902 nad zaselkom Le Laus, od 1.973 m čez potoke in alpske pašnike do melišč pod prelazom. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',
@@ -42,6 +43,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#203c80', text: '#f4f6f0' }, escTo: 'Na prelaz',   // (and the results of an escape: 'Na prelaz v ...')
     // the col's obelisk (OpenStreetMap: historic=memorial, memorial=obelisk; [x, z], ~28 m east of the road at the top): a plain stone obelisk, no inscription
     obelisk: [1038.8, 1912.5],
+    // the flyover before the lights (render.js pkFly): [metres after the start line (-1: the finish), caption]; flyTL: the tree line, metres over the start (~2250 m: docs/proge/izoard.md)
+    fly: [[0, 'START'], [286, 'Serpentina 1'], [2300, "Ravin du Col d'Izoard"], [2909, 'Serpentina 12'], [3996, 'Serpentina 15'], [-1, 'CILJ']], flyTL: 277,
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Ravin d'Izoard", "d": 140.0, "say": ["Over the Ravin d'Izoard and into the forest!", "Across the stream, the hairpins start here!"]},

@@ -143,5 +143,29 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// 9. the dodelava (#1248): the flyover before the lights (def.fly: six stops up the road in order, each hairpin's caption at its own hairpin, the
+// ravine's at its sign), the tree line over the larches (def.flyTL: ~2250 m, where the marmots' whistles start too: js/sfx-izoard.js), the chamois
+// on the open slopes (def.zivali), the scree by the road under the col and the needles of the Casse Déserte (js/world-izoard.js: its data read as text,
+// the meshes themselves the browser's: tests/golden/world.json)
+{
+  const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const fly = def.fly || [], at = (s) => (s < 0 ? T.finishS - T.startS : s), hp = (c) => { const m = /^Serpentina (\d+)$/.exec(c); return m ? def.curves[+m[1] - 1] : null; };
+  const ravin = T.names.find(q => q.n === "Ravin du Col d'Izoard");
+  check('flyover: six stops from the start to the finish in order, each hairpin\'s caption at its hairpin, the ravine\'s at its sign',
+    fly.length === 6 && fly[0][0] === 0 && fly[0][1] === 'START' && fly[5][0] === -1 && fly[5][1] === 'CILJ' && fly.every((f, k) => !k || at(f[0]) > at(fly[k - 1][0]) + 100)
+      && fly.every(([s, c]) => !/^Serpentina/.test(c) || (hp(c) && Math.abs(hp(c)[0] - s) < 30)) && fly.some(([s, c]) => c === ravin.n && Math.abs(ravin.d - s) < 30),
+    fly.map(([s, c]) => `${c}@${Math.round(at(s))}`).join(' '));
+  const sfx = rd('js/sfx-izoard.js'), rise = +(/const RISE = (\d+)/.exec(sfx) || [])[1], tl = T.altAt(T.hy[T.idx(T.startS)] + def.flyTL);
+  check('flyover: the tree line ~2250 m over the sea (the larches\' top), the marmots whistling from about there up', Math.abs(tl - 2250) < 15 && Math.abs(rise - def.flyTL) < 10,
+    `tree line ${Math.round(tl)} m (flyTL ${def.flyTL} m over the start), whistles from ${rise} m over the start`);
+  check('animals: chamois on the open slopes, a hiking signpost by the road (the GR 5)', def.zivali && def.zivali.a.join() === 'chamois' && def.zivali.t.join() === 'signPost', JSON.stringify(def.zivali));
+  const w = rd('js/world-izoard.js'), arr = (n) => JSON.parse((new RegExp('^  const ' + n + ' = (\\[.*\\]);', 'm').exec(w) || [, '[]'])[1]);
+  const SC = arr('SCREE'), NE = arr('NEEDLES'), q = SC.map(([x, z]) => T.query(x, z, 0, {}));
+  check('scree: 8 m cells by the road under the col (from ~3.6 km to the top, their middles within 75 m of the road), how bare 1-3; needles of cargneule 5-20 m tall',
+    SC.length > 300 && SC.every(c => c[2] >= 1 && c[2] <= 3) && q.every(o => Math.abs(o.d) < 75 && o.s - T.startS > 3500) && NE.length >= 40 && NE.every(n => n.length === 4 && n[2] >= 5 && n[2] <= 20)
+      && /js\/world-izoard\.js/.test(rd('index.html')) && /js\/sfx-izoard\.js/.test(rd('index.html')),
+    `${SC.length} cells from ${Math.round(Math.min(...q.map(o => o.s - T.startS)))} m, farthest ${Math.max(...q.map(o => Math.abs(o.d))).toFixed(0)} m; ${NE.length} needles`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
