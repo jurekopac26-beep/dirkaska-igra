@@ -11,7 +11,7 @@
    stands beyond the barrier line: out of the cars' reach, nothing here collides; the people go into the builder's instanced crowd as
    staff. Own random stream (the builder's is not drawn from).
    PE_DAN: false switches all of it off. Its level (the user's choice, VPRAŠANJE P993 in #1625): 'a' the marshals and the rescue cars
-   only, 'b' (the default) and the paddock, the assembly area, the mesh, 'c' and a few spectators inside two hairpins with their cars, more
+   only, 'b' and the paddock, the assembly area, the mesh, 'c' (the default, the decision of 9. 12.) and a few spectators inside two hairpins with their cars, more
    canopies; ?dan=a|b|c|0 in the address overrides it (the screenshots of the choice).
    ===================================================================================================================================== */
 (function () {
@@ -22,7 +22,7 @@
 
   const PE_DAN = true;   // the race day on or off (one flag)
   const LEVEL = (() => { let q = null; try { q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('dan') : null; } catch (e) { q = null; }
-    return q && /^[abc0]$/.test(q) ? q : 'b'; })();
+    return q && /^[abc0]$/.test(q) ? q : 'c'; })();
   if (!PE_DAN || LEVEL === '0') return;
   const LV = LEVEL === 'a' ? 1 : LEVEL === 'b' ? 2 : 3;
 
