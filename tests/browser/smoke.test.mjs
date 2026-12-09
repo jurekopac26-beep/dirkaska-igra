@@ -211,7 +211,7 @@ try {
   //     distances, the medal and the longest jump (the Yellow House kept with the record), the co-driver's calls ready
   // (6b, 6c and 6d run on Ouninpohja and Vršič, frozen, as if deleted (O-28-56): skipped while they are; the run from the police on a real
   //  track: fleet.test.mjs 4c, crash.test.mjs, on Caracoles)
-  const zive = await page.evaluate(() => Core.TRACKS.map(d => d.id));
+  const zive = await page.evaluate(() => Core.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id));   // (playable only: frozen ones skipped, O-28-56)
   if (DVA && zive.includes('ouninpohja')) {
     await startTrack(page, 'ouninpohja');
     const r = await page.evaluate(async () => {

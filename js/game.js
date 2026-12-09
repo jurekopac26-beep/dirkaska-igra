@@ -2092,7 +2092,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     if (P.lap !== A.lap) {   // the line
       if (A.tr && !track.open && P.lap === A.lap + 1 && P.lapTimes.length) anEnd(A, P.lapTimes[P.lapTimes.length - 1]);   // (only over the line: Posnetek do sem can take the car back a lap)
       A.lap = P.lap; A.tr = P.lap >= 1 && !P.finished ? Analiza.start(A.L) : null;
-      if (A.tr) A.tr.standing = !track.open && P.lap === 1 && !race.quali;   // (a race's first lap: from the grid)
+      if (A.tr) A.tr.standing = !track.open && P.lap === 1 && !race.quali && !(race.opts && race.opts.flying > 0);   // (a race's first lap: from the grid; not after a flying start)
     }
     if (!A.tr) return;
     Analiza.step(A.tr, track.open ? P.dist : P.dist - (P.lap - 1) * track.len, race.time - P.lapStart, P.speed, P.inBrk || 0, P.inThr || 0, !!P.inPit);

@@ -55,7 +55,7 @@ const Analiza = (() => {
   function unpack(o, L) {
     if (!o || typeof o !== 'object' || o.v !== V || o.B !== B || !(o.lt > 0) || !Array.isArray(o.t) || !Array.isArray(o.s) || !Array.isArray(o.b)) return null;
     if (L != null && Math.abs(o.L - L) > 1) return null;   // (a track re-made since: another length)
-    const R = start(o.L); if (o.t.length !== R.nb + 1 || o.s.length !== R.nb || o.b.length !== R.nb) return null;
+    const R = start(L != null ? L : o.L); if (o.t.length !== R.nb + 1 || o.s.length !== R.nb || o.b.length !== R.nb) return null;
     for (let k = 0; k <= R.nb; k++) { const x = +o.t[k] / 100; if (!Number.isFinite(x)) return null; R.t[k] = x; }
     for (let i = 0; i < R.nb; i++) { R.v[i] = (+o.s[i] || 0) / 3.6; R.b[i] = (+o.b[i] || 0) / 9; R.g[i] = Array.isArray(o.g) ? (+o.g[i] || 0) / 9 : 0; R.gn[i] = 1; }
     R.done = true; R.ok = true; R.lt = o.lt; R.hit = R.nb;

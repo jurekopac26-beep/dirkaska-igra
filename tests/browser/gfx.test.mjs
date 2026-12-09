@@ -59,7 +59,7 @@ try {
   // 2. the foam at the shore: the Riviera's beach seen from above (the shore band drawn, then hidden: the band adds the white of the foam and the surf)
   // (the Riviera is frozen, as if deleted (O-28-56): the check runs while it is in the game; on the real tracks' coasts, Livorno, Mombasa, Luanda, the
   //  band drawn vs hidden from above changes the white by 0..0.005, too little for it; the sky and the wet road below: Livorno's sea)
-  if (await page.evaluate(() => Core.TRACKS.some(d => d.id === 'riviera'))) {
+  if (await page.evaluate(() => Core.TRACKS.some(d => d.id === 'riviera' && !d.test && !d.pending))) {
     await startTrack(page, 'riviera');
     await page.evaluate(() => window.__game.pause());
     const white = (band) => page.evaluate((band) => {
