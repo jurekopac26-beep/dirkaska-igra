@@ -165,7 +165,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `dd-izoard`
 
-Izoard, dan dirke (`js/world-izoard-dan.js`, veja `dodelava/izoard-dan-dirke`; raziskava `docs/proge/izoard-dan-dirke.md`): D902, zaprta za gorsko dirko, po francoskih pravilih (prefekture, zveza, signalizacija). Posnetkov dirke na Izoardu ni, zato je vse po pravilih. Samo grafika v kosih okolice (brez novih materialov in trkov; C največ 234 klicev risanja, 554 tisoč oglišč). Zdaj za zastavico: na `main` se ne vidi, dokler ni »ok«. Kaj naj bo?
+Izoard, dan dirke (`js/world-izoard-dan.js`, veja `dodelava/izoard-dan-dirke`; raziskava `docs/proge/izoard-dan-dirke.md`): D902, zaprta za gorsko dirko, po francoskih pravilih (prefekture, zveza, signalizacija). Posnetkov dirke na Izoardu ni, zato je vse po pravilih. Samo grafika v kosih okolice (brez novih materialov in trkov; C največ 234 klicev risanja, 554 tisoč oglišč). **Odločeno 9. 12. (Matej): C**, vklopljeno na veji (`C-1.webp`). Kaj naj bo?
 
 1. **B, srednje (priporočeno).** A, k temu okrogle bale slame na zunanji strani vseh serpentin, zeleno pletivo na notranji (kjer smejo gledalci), 17 mest z redarjem (rdeč jopič) in pomočnikom (rumen), beli nadstreški, belo reševalno vozilo z rdečim pasom in rdeče gasilsko na startu in na prelazu. Slike `docs/slike/izoard-dan-dirke/B-920.webp`, `B-4860.webp`.
 2. A, skromno: rdeč trak na zunanji strani vseh serpentin, bale na vsaki tretji, 8 redarskih mest z rumeno zastavo in gasilnikom, zapori pod startom in nad prelazom (rdeče-bela pregrada, stožci). Slike `A-920.webp`, `A-4860.webp`.

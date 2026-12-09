@@ -1,6 +1,6 @@
 # Izoard, Francija: dan dirke
 
-Okrasje ob zaprti cesti D902 na dan dirke: `js/world-izoard-dan.js`. Ovije kljuki `pre` in `extra` skupnega sveta prelazov (`js/world-prelaz.js`, `PL_LOOK.izoard`) in se naloži za `js/world-izoard-obcestje.js`. Na `main` je izklopljeno (`DD_OK = false`), dokler Matej ne reče »ok«. Za slike se izbere z `?dd=A|B|C`, privzeta bo B. Vprašanje je na kartici `dd-izoard` v `docs/vprasanja.md`.
+Okrasje ob zaprti cesti D902 na dan dirke: `js/world-izoard-dan.js`. Ovije kljuki `pre` in `extra` skupnega sveta prelazov (`js/world-prelaz.js`, `PL_LOOK.izoard`) in se naloži za `js/world-izoard-obcestje.js`. Matej je 9. 12. 2026 izbral **C** (kartica `dd-izoard` v `docs/vprasanja.md`): `DD_OK = true`, `DD_PRIVZETO = 'C'`; slika s kamero za avtom `docs/slike/izoard-dan-dirke/C-1.webp`. Za primerjavo se z `?dd=A|B|C` (ali `0`) izbere druga.
 
 ## Raziskava (9. 12. 2026)
 

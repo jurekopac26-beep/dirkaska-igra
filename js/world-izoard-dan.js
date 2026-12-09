@@ -8,7 +8,7 @@
    the start and at the col; in C a few motorhomes in the lay-bys under the col. No lettering, emblems, names or brands. Few people.
    Graphics only, into the scenery's chunks (no new material, no new draw call); everything stands beyond the barrier line and nothing collides;
    the driving, physics and def.hills untouched. Own random stream (the builder's is not drawn from).
-   The user's choice (docs/vprasanja.md, dd-izoard): A modest, B medium, C full. Until the »ok« DD_OK is false and main shows none of it;
+   The user's choice (docs/vprasanja.md, dd-izoard; 9. 12. 2026: C): A modest, B medium, C full. DD_OK false would hide it on main;
    the address's ?dd=A|B|C (or 0) shows one for the pictures (tools/shot.mjs --q dd=B).
    ========================================================================= */
 (function () {
@@ -18,7 +18,7 @@
   const { box, cyl, cone, caGround, crowdPut, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const DD_OK = false, DD_PRIVZETO = 'B';   // (after the user's »ok«: DD_OK true and DD_PRIVZETO the chosen one)
+  const DD_OK = true, DD_PRIVZETO = 'C';   // (the user's »ok«, 9. 12. 2026: C)
   function option() {
     let q = null;
     try { if (typeof location !== 'undefined' && location.search) q = new URLSearchParams(location.search).get('dd'); } catch (e) { q = null; }
