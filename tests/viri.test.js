@@ -2,6 +2,7 @@
 // višinski model (Copernicus DEM, SRTM, USGS 3DEP, ArcticDEM, ...) z navedbo avtorja ali licence. Izjema so ročno narisane proge (HAND_DRAWN:
 // vrstica mora reči, da so brez podatkov OpenStreetMap in višinskega modela). Zamrznjene proge (test: true, pending: true) so preskočene.
 // Različica proge (variantOf) ima vire svoje osnove. Odločitev uporabnika 25. 11. 2026 (tabla #382, točka 6).
+// Poleg tega mora biti v »Zaslugah« imenovana vsaka proga iz js/tracks/, tudi zamrznjena (ime kraja, pot ali `id`; #1340, O-1-31).
 //   node tests/viri.test.js
 'use strict';
 const fs = require('fs');
@@ -33,7 +34,7 @@ const mentions = (t) => {
   const city = fold(base.name.split(',')[0].replace(/\s*\(.*\)/, ''));
   const stem = city.length >= 4 && /[aeiou]$/.test(city) ? city.slice(0, -1) : city;
   const re = new RegExp('(^|[^a-z])' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return lines.filter(l => { const f = fold(l); return re.test(f) || f.includes('js/tracks/' + base.id + '.js'); });
+  return lines.filter(l => { const f = fold(l); return re.test(f) || f.includes('js/tracks/' + base.id + '.js') || f.includes('`' + base.id + '`'); });
 };
 
 check('korenski .md ima razdelek »Zasluge« z vrsticami', lines.length > 100, lines.length + ' vrstic');
@@ -53,6 +54,12 @@ for (const t of real) {
   else if (!dem.some(l => /©|javna domena|licenca|produced using/i.test(l))) noAuthor.push(t.id);
 }
 check('vsaka prava proga je v »Zaslugah« imenovana', !noLine.length, noLine.join(', '));
+// vse proge iz js/tracks/ (tudi zamrznjene in ročno narisane): vsaj ena vrstica v »Zaslugah«
+const files = fs.readdirSync(path.join(ROOT, 'js', 'tracks')).filter(f => /\.js$/.test(f)).map(f => f.slice(0, -3));
+const noTrack = files.filter(id => !byId[id]);
+check('vsaka datoteka js/tracks/<id>.js je proga v igri', !noTrack.length, noTrack.join(', '));
+const noLineAll = C.TRACKS.filter(t => !mentions(t).length).map(t => t.id);
+check('vsaka proga iz js/tracks/ (tudi zamrznjena) je v »Zaslugah« imenovana', !noLineAll.length, C.TRACKS.length + ' prog' + (noLineAll.length ? '; manjka: ' + noLineAll.join(', ') : ''));
 check('ročno narisane proge (pikes, pikesg) pišejo, da so brez OpenStreetMap in višinskega modela', !badHand.length, badHand.join(', '));
 check('vsaka prava proga ima vrstico z virom OpenStreetMap', !noOsm.length, noOsm.join(', '));
 check('vir OpenStreetMap vsake prave proge ima licenco ODbL 1.0 (z navezavo)', !noOdbl.length, noOdbl.join(', '));
