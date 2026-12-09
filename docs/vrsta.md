@@ -134,6 +134,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
+| Nova proga: Minas, Urugvaj (proga #14 iz `docs/proge-15.md`; veja `nove-proge/minas`) | biketraveler | PR #1304: makadam 5,6 km po gričih Lavalleje (možnost 1, `p15-minas`), golden samo za minas; čaka Združevanje. |
 | `test:related`: nadaljevanje po prekinitvi, razporeditev (`tests/run.js`, veja `ci/related-pospesi`) | biketraveler | PR #1541, CI zelen; ukaz Mateja 9. 12. »HITREJE« |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
@@ -180,6 +181,13 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.24 | #1030 | Grafika: telefon, gumirana linija kroga v enem obsegu risanja (`grafika/telefon-oglisca`) | partyslo | osnutek; konflikt z `main`, počaka (grafika, ne rešuje Združevanje). |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
+| 10.25 | #1310 | Nova proga Encarnación, Paragvaj (#13 iz `docs/proge-15.md`; rdeči makadam v Itapúi, 5,9 km; izsek potrdil uporabnik, `p15-encarnacion` možnost 1; `nove-proge/encarnacion`) | biketraveler | osnutek, proga, zato zadnje; pred združitvijo svež `main`, `test:related`, `stamp --check`. |
+| 10.25 | #1309 | Nova proga: Lahıc, Azerbajdžan (proga 9 iz `docs/proge-15.md`; `nove-proge/lahic`) | biketraveler | osnutek, `test:related` zelen; proga, zato zadnje; spor v `js/world-prelaz.js` (L.crowd) s PR Moldo-Ašuu, predaja v opisu PR. |
+| 10.25 | #1308 | Nova proga Piggs Peak, Esvatini (proga 15/15 iz `docs/proge-15.md`; makadam MR20, 6,6 km; `nove-proge/piggspeak`) | biketraveler | osnutek, golden samo za piggspeak; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main` in `test:related`. |
+| 10.25 | #1307 | Nova proga: Elektrėnai, Litva (proga #12 iz `docs/proge-15.md`; makadam, gozd, 7,7 km; izsek potrdil uporabnik 29. 11., kartica `p15-anyksciai`; veja `nove-proge/anyksciai`) | biketraveler | osnutek; testi proge zeleni (`races` drugih prog odstopa tudi na `main`); »Ready for review« ob mestu med prvima dvema; pred združitvijo svež `main`, `test:related`. |
+| 10.25 | #1306 | Nova proga: Dalbeattie, Škotska (#11 iz `docs/proge-15.md`, izsek Plantain Loch po odločitvi `p15-dalbeattie`; `nove-proge/dalbeattie`) | biketraveler | osnutek; proga zadnja; pred združitvijo svež `main`, `test:related`. |
+| 10.25 | #1305 | Nova proga: Hatubuilico, Vzhodni Timor (proge-15, št. 10; makadam proti Ramelau, 7,15 km; `nove-proge/hatubuilico`) | biketraveler | osnutek; `test:related` 29. 11.: 33/36, popravljeni `imena` in `gfx2` ter `fleet` (lokalna mapa) posamič zeleni; proga, zato zadnje; pred združitvijo svež `main`, `node tools/stamp.js --check`. |
+| 10.25 | #1301 | Nova proga Maputo, Mozambik (`docs/proge-15.md`, proga 3; `nove-proge/maputo`; zaliv na ~150 m, odločitev `p15-maputo`) | biketraveler | osnutek, testi zeleni; proga, zato zadnje; pred združitvijo svež `main`, `test:related`, `stamp --check`. |
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 
