@@ -118,7 +118,6 @@ Tatev in Chamarel sta na `main` (#1097, #1091). Ocena ostalih je v tabeli zgoraj
 |---|---|---|
 | El Castaño, Venezuela (`elcastano`) | #1090, #1118, #1241 | biketraveler |
 | Stavrovouni, Ciper (`stavrovouni`) | #1092 | biketraveler |
-| Kudowa-Zdrój, Poljska (`kudowa`) | #1093, #1241 | biketraveler |
 | Meteora, Grčija (`meteora`) | #1094, #1118, #1241 | biketraveler |
 | Šipka, Bolgarija (`sipka`) | #1095, #1118 | biketraveler |
 | Trebević, Bosna in Hercegovina (`trebevic`) | #1096, #1118, #1241 | biketraveler |
