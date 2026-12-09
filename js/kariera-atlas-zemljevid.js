@@ -42,9 +42,9 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const PIN = { rally: 32, openroads: 68, trophies: 24, atlascup: 112, elite: 30, guestcars: 15, train: 16, circuit: 58, raceweek: 128, national: 18, street: 17, airfield: 130, school: 27, garage: 28, police: 28, club: 169, dealer: 23, truck: 30 };   // (the pins' lengths in the plan, px at 1080)
+  const PIN = { rally: 21, openroads: 33, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 6, airfield: 130, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
-  const DX = { openroads: -84 };   // (the plan: this capsule's pin under its middle, clear of the head)
+  const DX = { rally: 9, openroads: -129, elite: -67, guestcars: -86, circuit: -74, raceweek: -75, national: -103, street: -67, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
   function stages() { return (o.view.atlas.stopnje || []); }
   function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
   function evsOf(cap) {
