@@ -49,3 +49,11 @@ Matej (kartica `telefon-1427-30fps-0712`): A — samodejno stalnih 30 sl./s, ko 
 - `js/game.js`, `adaptive()`: samo na telefonu ali tablici (grob kazalec), ko so cenejši vzvodi porabljeni (vsi učinki dol, najnižja ločljivost) in so 3 okna po 2 s (6 s) med 22,2 in 35 ms (29–45 sl./s), se vklopi `perf.cap30`: `frame()` riše največ 30 sl./s (kot varčevanje z baterijo). Brez obvestila. Pod ~29 sl./s gre najprej po starem (sence).
 - Med omejitvijo okno ~33 ms ni počasnost: kakovost ne gre ne dol ne gor. Samo če telefon ne drži niti 30 (okno nad 36 ms), gre `adaptive()` dol kot prej.
 - Preizkus nazaj: ob premoru ali startu dirke po 15 oknih (30 s) z omejitvijo se izklopi za 2 okni; če je še pod ~45 sl./s, se vrne in čakanje se podvoji (do 120 oken). Samodejni testi (`tdgp-noadapt`) je ne vklopijo; orodje jo vklopi z `--cap30` (`tdgp-cap30`).
+- Meritev 9. 12. (`node tools/zatikanje-start.mjs --zanka --naprava=telefon --proge=jezero,toskana --avti=22 --sek=8 --seme=777 --hz=60,120`, brez in z `--cap30`); sl./s, povp. razmik, nihanje:
+
+  | | brez 60 Hz | `--cap30` 60 Hz | brez 120 Hz | `--cap30` 120 Hz |
+  |---|---|---|---|---|
+  | Jezero | 26,6 · 37,7 ms · 10,7 | 25,1 · 39,8 ms · 10,0 | 29,9 · 33,5 ms · 9,6 | 26,3 · 38,1 ms · 8,0 |
+  | Toskana | 23,9 · 41,8 ms · 10,8 | 25,6 · 39,0 ms · 9,2 | 27,8 · 36,0 ms · 10,3 | 24,4 · 41,0 ms · 10,4 |
+
+  Emulirani telefon porabi ~30 ms JS na sličico (75–89 % časa), torej ne drži niti 30: omejitev tu ne pomaga (nihanje −0,6 do −1,6 ms, sl./s ±3, v šumu) in se v igri samodejno sploh ne bi vklopila (okna nad 35 ms). Namenjena je telefonu s 30–45 sl./s, ki ga emulacija ne posnema: **potrebna je meritev na pravem telefonu** (Matej). Opomba: stanje `811c9dc5` (prazna zgoščena vrednost) pri več tekih kaže, da orodje ob tej obremenitvi ne zajame stanja po 1200 korakih (tudi brez `--cap30`); za ponovljivost ta meritev ne velja.
