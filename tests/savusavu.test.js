@@ -37,6 +37,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('names: the HUD and the commentator know the plateau, the ridge, the bay, the forest bends, the town and its corner, the stream and the shore of the bay at the finish',
     T.names.length === 13 && T.names[0].n === 'Planota pri letališču' && T.names.some(q => q.n === 'Nad zalivom Savusavu' && q.say) && T.names.some(q => q.n === 'Mangrove pri otoku Nawi' && q.say) && T.names[8].n === 'Savusavu' && T.names[12].n === 'Obala zaliva' && T.names[12].d > T.raceLen - 100 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
     T.names.map(q => q.n).join(' | '));
+  // the weather and the sound by the place: rain on about half the days (~2,350 mm a year, rain in every month); the sounds of the road
+  // (js/sfx-okolje.js) at Savusavu's latitude and above the sea, the town's span round OSM's place node (no bells: no church in the OSM cache)
+  const fs = require('fs'), ok = fs.readFileSync(require('path').join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8');
+  check('weather and sound: rainP 0.5; the sounds at -16.8 deg, above the sea; the town 2,300-2,650 m round the place node, under the bells\' 0.75',
+    def.rainP === 0.5 && /savusavu: \[-16\.8, 0\]/.test(ok) && /savusavu: \[\[2300, 2650, 0\.7\]\]/.test(ok), `rainP ${def.rainP}`);
 }
 
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (forest and bush most of it),
