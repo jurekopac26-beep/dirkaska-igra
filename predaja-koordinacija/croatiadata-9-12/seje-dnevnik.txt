@@ -88,3 +88,4 @@
 16.22 krog: KONEC #1551 in garaža B → arhiv; dan dirke prevzet (#1627 7555952783), 9 prog, vse z odprtim PR; poročilo 7555953293; seznam 15.25 brez seje.
 16.40 · zagnane 3: dan dirke Mombasa (session_01BFNqNHtrmYtShT73CWqevU, Opus), dan dirke Vaoala (session_01BFNqNHrRBBAdNg2Fyx9pwC, Opus), #1492 spor+CI (session_01BFNqNLL4e2QdTGwMVs3Ryy, Sonnet medium); skupaj 6
 16.50 krog: arhiv garaža A, #1492, Mombasa, Vaoala (preklic Matej 16.45, #1705 zaprt), analiza ceste, prejšnja koordinacija; #1583 Ready; teče 5 (kamere-15, #1643, dan dirke Río Hondo/Sosnová/Trebević); poročilo 7556824661
+16.56 · zagnanih 6: dan dirke Lombok (session_01BFNqNLwtuiFdghahJwQpo1), Tuzla (session_01BFNqNHaJohGcvzfztrZdMz), Kotor (session_01BFNqNLXzEDppgFnpvSstr3), vse Opus; spori #1492 (session_01BFNqNJ52wTvhia4WoFyWZK), #1640 (session_01BFNqNJW2bg8v4gCv4H5xkJ), #1636 (session_01BFNqNH951fw25URBEYxvRH), Sonnet medium; kamere-15 arhiv; ZAČETEK 7556999466; teče 10+1
