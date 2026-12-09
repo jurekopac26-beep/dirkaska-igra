@@ -287,11 +287,11 @@
   "jsMs": 0.54
  },
  "riohondo": {
-  "calls": 188,
-  "maxCalls": 255,
-  "kverts": 335,
-  "maxKverts": 436,
-  "jsMs": 0.75
+  "calls": 197,
+  "maxCalls": 265,
+  "kverts": 362,
+  "maxKverts": 449,
+  "jsMs": 0.6
  },
  "hakone": {
   "calls": 195,
@@ -385,11 +385,11 @@
   "jsMs": 0.43
  },
  "batangas": {
-  "calls": 235,
-  "maxCalls": 277,
-  "kverts": 781,
-  "maxKverts": 830,
-  "jsMs": 0.86
+  "calls": 244,
+  "maxCalls": 287,
+  "kverts": 818,
+  "maxKverts": 862,
+  "jsMs": 0.7
  },
  "quezaltepeque": {
   "calls": 235,
