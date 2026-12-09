@@ -83,28 +83,38 @@
     return r;
   };
 
-  function lay({ scen, CR }, p) {
+  function lay({ scen, CR, root, matV }, p) {
     const st = { kind: KIND, bales: 0, posts: 0, marshals: 0, tape: 0, boards: 0, cones: 0, water: 0, fences: 0, cars: 0, homes: 0, fans: 0 };
     const gy = (x, z) => caGround(x, z) - 0.03;
     const at = (q, u, v) => [q.x + Math.cos(q.a) * u + q.nx * v, q.z + Math.sin(q.a) * u + q.nz * v];   // (u along the road, v away from it)
-    for (const q of p.bales) {   // a bale of straw, ~1 x 0.5 x 0.45 m, two high
-      const g = scen.get(q.x, q.z), y = gy(q.x, q.z);
-      box(g, q.x, y, q.z, 1.05, 0.45, 0.5, q.a + (R() - 0.5) * 0.06, STRAW, STRAW_T); box(g, q.x, y + 0.45, q.z, 1.0, 0.44, 0.48, q.a + (R() - 0.5) * 0.08, STRAW, STRAW_T); st.bales++;
-    }
+    // the many small pieces instanced (IChunks, one shape per 1024 m chunk: the world's vertex budget, tests/golden/perf.json ~900k), each
+    // unit shape built along +x with box(); box() turns by -rot in three.js's sense, so the instance by -a; colour from the instance
+    const unit = (f) => { const g = new World.GB(); f(g); const geo = g.geometry(); geo.computeBoundingSphere(); return geo; };
+    const IB = new API.IChunks(unit(g => { box(g, 0, 0, 0, 1.05, 0.45, 0.5, 0, STRAW, STRAW_T, true); box(g, 0.02, 0.45, 0, 1.0, 0.44, 0.48, 0.05, STRAW, STRAW_T, true); }), matV, 1024);
+    const IT = new API.IChunks(unit(g => box(g, 0, -0.035, 0, 1, 0.07, 0.02, 0, WHITE, WHITE, true)), matV, 1024);
+    const IS = new API.IChunks(unit(g => box(g, 0, 0, 0, 0.04, 1.0, 0.04, 0, STAKE, STAKE, true)), matV, 1024);
+    const IW = new API.IChunks(unit(g => { box(g, 0, 0, 0, 1.9, 0.5, 0.55, 0, WHITE, WHITE, true); box(g, 0, 0.5, 0, 1.8, 0.3, 0.35, 0, WHITE, WHITE); }), matV, 1024);
+    const IF = new API.IChunks(unit(g => {   // a 2.5 m panel of the galvanised crowd fence on its foot
+      box(g, -1.25, 0, 0, 0.06, 0.06, 0.7, 0, STEEL, STEEL, true); box(g, 0, 0.08, 0, 2.42, 0.05, 0.05, 0, STEEL, STEEL, true); box(g, 0, 1.08, 0, 2.42, 0.05, 0.05, 0, STEEL, STEEL, true);
+      for (let k = 1; k < 10; k++) box(g, (k / 10 - 0.5) * 2.42, 0.1, 0, 0.025, 1.0, 0.025, 0, STEEL, STEEL, true); }), matV, 1024);
+    const IP = new API.IChunks(unit(g => {   // the marshal post (u along the road, v away from it): a pole with the yellow flag furled, the red extinguisher, a white board
+      cyl(g, 1.4, 0, 0.6, 0.03, 2.4, 5, STAKE, STAKE); box(g, 1.4, 1.6, 0.6, 0.06, 0.7, 0.06, 0, YELLOW, YELLOW, true);
+      cyl(g, -0.8, 0, 0.2, 0.09, 0.55, 6, RED, RED);
+      for (const u of [-0.7, 0.7]) box(g, u, 0, 1.2, 0.06, 1.4, 0.06, 0, STEEL, STEEL, true);
+      box(g, 0, 0.8, 1.2, 1.5, 0.6, 0.04, 0, WHITE, ORANGE); }), matV, 1024);
+    const IC = new API.IChunks(unit(g => { box(g, 0, 0, 0, 0.36, 0.04, 0.36, 0, ORANGE, ORANGE, true); cone(g, 0, 0.04, 0, 0.15, 0.5, 6, ORANGE, WHITE, 0); }), matV, 1024);
+    for (const q of p.bales) { IB.add(q.x, gy(q.x, q.z), q.z, -(q.a + (R() - 0.5) * 0.06), 1, 1, null); st.bales++; }   // a bale of straw, ~1 x 0.5 x 0.45 m, two high
     for (const q of p.posts) {   // the marshal post: a pole with the yellow flag furled, the red extinguisher, a white board; two marshals in orange
-      const g = scen.get(q.x, q.z), y = gy(q.x, q.z), [fx, fz] = at(q, 1.4, 0.6), [ex, ez] = at(q, -0.8, 0.2), [bx, bz] = at(q, 0, 1.2);
-      cyl(g, fx, gy(fx, fz), fz, 0.03, 2.4, 5, STAKE, STAKE); box(g, fx, gy(fx, fz) + 1.6, fz, 0.06, 0.7, 0.06, q.a, YELLOW, YELLOW);
-      cyl(g, ex, gy(ex, ez), ez, 0.09, 0.55, 6, RED, RED);
-      for (const u of [-0.7, 0.7]) { const [lx, lz] = at(q, u, 1.2); box(g, lx, gy(lx, lz), lz, 0.06, 1.4, 0.06, q.a, STEEL, STEEL); }
-      box(g, bx, y + 0.8, bz, 1.5, 0.6, 0.04, q.a, WHITE, ORANGE); st.posts++;
+      const pa = -Math.sin(q.a) * q.nx + Math.cos(q.a) * q.nz > 0 ? q.a : q.a + Math.PI;   // (the unit's +v is box()'s local +z: turned round on the other side)
+      IP.add(q.x, gy(q.x, q.z), q.z, -pa, 1, 1, null); st.posts++;
       if (CR) for (const u of [-0.2, 0.6]) { const [mx, mz] = at(q, u, 0.1 + R() * 0.4); if (crowdPut(CR, mx, CR.gH(mx, mz), mz, -q.nx, -q.nz, { col: ORANGE, staff: true, pose: 0 }, 0)) st.marshals++; }
     }
     let prev = null;
     for (const q of p.tape) {   // the red-and-white tape on white stakes, in 0.5 m stripes
       if (!q) { prev = null; continue; }
-      const g = scen.get(q.x, q.z), y = gy(q.x, q.z); box(g, q.x, y, q.z, 0.04, 1.0, 0.04, q.a, STAKE, STAKE);
+      const y = gy(q.x, q.z); IS.add(q.x, y, q.z, -q.a, 1, 1, null);
       if (prev) { const dx = q.x - prev.x, dz = q.z - prev.z, dy = (y - prev.y), L = Math.hypot(dx, dz), a = Math.atan2(dz, dx), n = Math.max(1, Math.round(L / 0.5));
-        for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; box(g, prev.x + dx * t, prev.y + dy * t + 0.9, prev.z + dz * t, L / n, 0.07, 0.01, a, k & 1 ? WHITE : RED, k & 1 ? WHITE : RED); } st.tape++; }
+        for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; IT.add(prev.x + dx * t, prev.y + dy * t + 0.935, prev.z + dz * t, -a, L / n, 1, k & 1 ? WHITE : RED); } st.tape++; }
       prev = { x: q.x, z: q.z, y };
     }
     for (const q of p.boards) {   // the closure board: a red-and-white striped panel on two legs, across the verge
@@ -113,20 +123,16 @@
       for (let k = 0; k < 6; k++) { const [cx, cz] = at(q, 0, 1 - 1.05 + k * 0.35 + 0.175); box(g, cx, y + 0.75, cz, 0.03, 0.25, 0.35, q.a, k & 1 ? WHITE : RED, k & 1 ? WHITE : RED); }
       st.boards++;
     }
-    for (const q of p.cones) { const g = scen.get(q.x, q.z), y = gy(q.x, q.z); box(g, q.x, y, q.z, 0.36, 0.04, 0.36, q.a, ORANGE); cone(g, q.x, y + 0.04, q.z, 0.15, 0.5, 6, ORANGE, WHITE, q.a); st.cones++; }
+    for (const q of p.cones) { IC.add(q.x, gy(q.x, q.z), q.z, -q.a, 1, 1, null); st.cones++; }
     for (let k = 0; k < p.water.length; k++) {   // the plastic water barriers, red and white in turn
-      const q = p.water[k], g = scen.get(q.x, q.z), y = gy(q.x, q.z), c = k & 1 ? WHITE : RED;
-      box(g, q.x, y, q.z, 1.9, 0.5, 0.55, q.a, c, c); box(g, q.x, y + 0.5, q.z, 1.8, 0.3, 0.35, q.a, c, c); st.water++;
+      const q = p.water[k]; IW.add(q.x, gy(q.x, q.z), q.z, -q.a, 1, 1, k & 1 ? WHITE : RED); st.water++;
     }
     prev = null;
     for (const q of p.fences) {   // the galvanised crowd fences, 2.5 m panels on their feet
       if (!q) { prev = null; continue; }
-      const g = scen.get(q.x, q.z), y = gy(q.x, q.z);
-      box(g, q.x, y, q.z, 0.06, 0.06, 0.7, q.a, STEEL, STEEL);
-      if (prev) { const mx = (q.x + prev.x) / 2, mz = (q.z + prev.z) / 2, my = (y + prev.y) / 2, L = Math.hypot(q.x - prev.x, q.z - prev.z) - 0.08, a = Math.atan2(q.z - prev.z, q.x - prev.x);
-        box(g, mx, my + 0.08, mz, L, 0.05, 0.05, a, STEEL, STEEL); box(g, mx, my + 1.08, mz, L, 0.05, 0.05, a, STEEL, STEEL);
-        for (let k = 1; k < 10; k++) { const t = k / 10 - 0.5, bx = mx + Math.cos(a) * L * t, bz = mz + Math.sin(a) * L * t; box(g, bx, my + 0.1, bz, 0.025, 1.0, 0.025, a, STEEL, STEEL); }
-        st.fences++; }
+      const y = gy(q.x, q.z);
+      if (prev) { const L = Math.hypot(q.x - prev.x, q.z - prev.z), a = Math.atan2(q.z - prev.z, q.x - prev.x);
+        IF.add((q.x + prev.x) / 2, (y + prev.y) / 2, (q.z + prev.z) / 2, -a, L / 2.5, 1, null); st.fences++; }
       prev = { x: q.x, z: q.z, y };
     }
     for (const c of p.cars) {   // the vans and the truck, a light bar on each; the ambulance's red band, the fire van's white one
@@ -144,6 +150,7 @@
       for (const u of [-2, 2.6]) cyl(g, h.x + ca * u, y, h.z + sa * u, 0.38, 0.5, 6, TYRE, TYRE);
       st.homes++;
     }
+    for (const I of [IB, IT, IS, IW, IF, IP, IC]) I.addTo(root, true);
     if (CR) for (const q of p.fans) if (crowdPut(CR, q.x, CR.gH(q.x, q.z), q.z, -q.nx, -q.nz, { shirts: FANS }, 0)) st.fans++;
     return st;
   }
