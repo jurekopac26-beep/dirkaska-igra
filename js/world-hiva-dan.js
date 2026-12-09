@@ -1,13 +1,13 @@
 /* Hiva: the race day beside the road (World.ext.hivaDan, called by buildHiva in js/world-hiva.js before the spectators and the trees).
    Research: docs/proge/hiva-dan-dirke.md (no footage of a race on these streets exists: what is sourced is the national flag, the yellow
    background of Uzbekistan's temporary road signs, the traffic police's dark-blue uniform and that city streets are closed for a sports event;
-   the rest is the ordinary kit of a closed street, kept plain). Three options (Matej chooses, docs/vprasanja.md, dd-hiva):
+   the rest is the ordinary kit of a closed street, kept plain). Three options (docs/vprasanja.md, dd-hiva):
      A modest: every side road closed where it meets the course (a row of plastic barriers, a yellow temporary sign, a police officer, at
        some a patrol car across it), a few marshals at the start;
      B medium: A and steel crowd fences behind the barriers at the gates, a few spectators behind them, white canopies, an ambulance and
        portable toilets by the start, the national flag on masts at the line;
      C full: B and camera scaffolds, red and white tape along the squares, light service vehicles, more fences and flags.
-   Until the »ok« nothing shows on main (DAN_OK false); ?dan=A|B|C in the address shows an option (tools/shot.mjs --q dan=B).
+   Matej chose C (9. 12. 2026, dd-hiva): on by default; ?dan=A|B shows the others, ?dan=0 none (tools/shot.mjs --q dan=B).
    Everything is static scenery in the builder's chunks (no new material, no new draw call where a chunk is drawn already), at or beyond the
    barrier line or across a side road: out of the cars' reach, nothing collides; the driving does not change. The people go into the
    builder's instanced crowd as staff. Own random stream: the builder's is not drawn from. No lettering, no emblems but the flag's. */
@@ -15,7 +15,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, clamp, cone, crAt, crowdPut, cyl, nrGround, nrNear, parkedCar, rng } = API;
-  const DAN_OK = false, PRIPOROCENO = 'B';   // (the recommended option: shown once Matej says »ok«; DAN_OK true then)
+  const DAN_OK = true, PRIPOROCENO = 'C';   // (Matej's choice 9. 12. 2026: C, full; ?dan=0 hides it, ?dan=A|B shows the others)
   const option = () => { let q = null; try { q = new URLSearchParams(location.search).get('dan'); } catch (e) { /* (no page) */ }
     if (q === 'A' || q === 'B' || q === 'C') return q; if (q === '0') return null; return DAN_OK ? PRIPOROCENO : null; };
 

@@ -312,7 +312,7 @@
         cyl(gg, px, py, pz, 0.06, 6, 5, [0.86, 0.86, 0.88]); API.flags.add(px, py + 5.6, pz, T.hd[ii], [FL[Math.floor(crH(d, side, 5) * FL.length)]], 1.2, 0.8);   // (waving: js/world-zastave.js)
       }
     }
-    const dan = World.ext.hivaDan ? World.ext.hivaDan({ scen, CR, SC, L, sAt, dS, excluded, nearLandmark, exclPush, sStart, names: T.names }) : null;   // (race day: js/world-hiva-dan.js; off until the »ok«)
+    const dan = World.ext.hivaDan ? World.ext.hivaDan({ scen, CR, SC, L, sAt, dS, excluded, nearLandmark, exclPush, sStart, names: T.names }) : null;   // (race day: js/world-hiva-dan.js; option C, Matej's choice)
     let nFans = 0;
     {   // few spectators (fewFans): at the start, under the tall minaret
       const runs = [[-100, 120, 2, 0.4]];

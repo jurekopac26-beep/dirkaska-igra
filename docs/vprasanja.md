@@ -217,7 +217,7 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
 - **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
 
-### `dd-hiva` (9. 12. 2026, brez PR)
+### `dd-hiva` (9. 12. 2026, brez PR, odgovorjeno 9. 12. 2026)
 
 - Seja »Hiva: dan dirke« (UKAZ 15.55, #1627), veja `dodelava/hiva-dan-dirke`; raziskava `docs/proge/hiva-dan-dirke.md`.
 - Vprašanje: Katere prvine dneva dirke dobi Hiva? Do »ok« se na `main` nič ne pokaže; `?dan=A|B|C` pokaže možnost. Vse v meji zmogljivosti, fizika vožnje enaka.
@@ -225,4 +225,4 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
   1. A skromno: 17 zaprtih stranskih ulic (ovire, rumen znak, policist, ponekod policijski avto), nekaj redarjev ob startu; `A-2920`, `A-150`
   2. B srednje (priporočeno): A in jeklene ograje pri treh vratih, ena vrsta gledalcev pri Zahodnih vratih, nadstreški, reševalno vozilo, stranišča, zastave ob cilju; `B-2920`, `B-150`
   3. C polno: B in ograje pri vseh vratih, odri za kamere, trak, servisna vozila, več zastav; `C-2920`, `C-150`
-- **Odgovor**: odprto.
+- **Odgovor** (9. 12. 2026, Matejeve odločitve 18.00 v #1627): **C (polno)**; privzeto vklopljeno, slika `C-1`.

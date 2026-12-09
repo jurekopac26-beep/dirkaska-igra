@@ -1,6 +1,6 @@
 # Hiva, Uzbekistan: dan dirke (UKAZ 15.55, #1627)
 
-Ob progi Hiva (2999 m, ulice Ičan Kale in zunanjega mesta) prvine dneva dirke: zaprte stranske ulice, redarji, ograje, nadstreški, zastave. Lastna gradnja `js/world-hiva-dan.js` (`World.ext.hivaDan`, kliče jo `js/world-hiva.js`), brez skupne gradnje s parametri; vzor je Pikes (#1702). Do Matejevega »ok« se na `main` nič ne pokaže (`DAN_OK = false`); `?dan=A|B|C` pokaže možnost, `?dan=0` nič. Kartica: `docs/vprasanja.md`, `dd-hiva`.
+Ob progi Hiva (2999 m, ulice Ičan Kale in zunanjega mesta) prvine dneva dirke: zaprte stranske ulice, redarji, ograje, nadstreški, zastave. Lastna gradnja `js/world-hiva-dan.js` (`World.ext.hivaDan`, kliče jo `js/world-hiva.js`), brez skupne gradnje s parametri; vzor je Pikes (#1702). Matej je 9. 12. 2026 izbral **C (polno)**: privzeto vklopljeno (`DAN_OK = true`, `PRIPOROCENO = 'C'`); `?dan=A|B` pokaže drugi možnosti, `?dan=0` nič. Kartica: `docs/vprasanja.md`, `dd-hiva`.
 
 ## Raziskava (samo javni opisi, OSM in javni višinski modeli; brez zemljevidov Google)
 
@@ -17,8 +17,8 @@ Posnetkov dirke po teh ulicah ni; po virih je:
 ## Možnosti
 
 - **A skromno**: vseh 17 stranskih ulic zaprtih na ustju (vrsta plastičnih ovir, rumen začasni znak, policist; ponekod policijski avto čez ulico), nekaj redarjev ob startu. 19 ljudi, 6 vozil.
-- **B srednje (priporočeno)**: A in jeklene ograje za ovirami pri Zahodnih, Vzhodnih in Južnih vratih, ena vrsta gledalcev pri Zahodnih vratih, beli nadstreški, reševalno vozilo in prenosna stranišča ob startu, zastave na drogovih ob ciljni črti. 27 ljudi, 7 vozil.
-- **C polno**: B in ograje še pri Severnih vratih in Zunanjem mestu, odri za kamere, rdeče-bel trak ob trgih, lahka servisna vozila, več zastav; ena vrsta gledalcev pri vseh vratih. 41 ljudi, 10 vozil.
+- **B srednje**: A in jeklene ograje za ovirami pri Zahodnih, Vzhodnih in Južnih vratih, ena vrsta gledalcev pri Zahodnih vratih, beli nadstreški, reševalno vozilo in prenosna stranišča ob startu, zastave na drogovih ob ciljni črti. 27 ljudi, 7 vozil.
+- **C polno (izbrano 9. 12. 2026)**: B in ograje še pri Severnih vratih in Zunanjem mestu, odri za kamere, rdeče-bel trak ob trgih, lahka servisna vozila, več zastav; ena vrsta gledalcev pri vseh vratih. 41 ljudi, 10 vozil.
 
 Vse je mirujoče obcestje v kosih gradnje (brez novih snovi in klicev risanja), za črto ovir ali čez stransko ulico: avti tja ne sežejo, nič ne trči; **fizika vožnje se ne spremeni**. Ljudje gredo v obstoječo množico (instanced). Lasten naključni tok.
 
@@ -37,7 +37,7 @@ Vse v meji (707 tisoč oglišč, 233 klicev). Golden teče samo prek `golden.yml
 
 ## Slike (kamera za avtom, ležeče)
 
-`docs/slike/hiva-dan-dirke/<A|B|C>-2920.webp` (80 m pred startom: nadstreški, zastave, start) in `<A|B|C>-150.webp` (pred Zahodnimi vrati: ograje, zapora s policijskim avtom levo zgoraj).
+`docs/slike/hiva-dan-dirke/<A|B|C>-2920.webp` (80 m pred startom: nadstreški, zastave, start) in `<A|B|C>-150.webp` (pred Zahodnimi vrati: ograje, zapora s policijskim avtom levo zgoraj); `C-1.webp` privzeta izbira C brez parametra.
 
 ## Viri
 
