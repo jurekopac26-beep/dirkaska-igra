@@ -30,3 +30,5 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py izoard --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js izoard`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je.
+
+- **Dan dirke** (`js/world-izoard-dan.js`, P991, možnost B; stikalo `DAN_DIRKE`, slike `docs/slike/izoard-dan-dirke/`): cesta zaprta (tabla in stožci pred startom), ob startu in cilju kovinska ograja, za ciljem vodne pregrade; na zunanji strani vsakega okljuka bale slame ob ograji, na kontrolnih točkah in vsakem drugem okljuku mesto reditelja (dva reditelja v oranžnem, gasilni aparat, zastave, trak); nad startom reševalno, gasilsko in vlečno vozilo. Gledalcev ne dodaja. Po javnih pravilih za gorske dirke v Franciji.
