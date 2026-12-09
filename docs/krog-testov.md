@@ -90,7 +90,7 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
 
 - Ločen delovni tok `.github/workflows/meja-telefona.yml` (ne v `tests.yml`): na vsakem pull requestu, ki spremeni `js/**`, `assets/**`,
   `index.html` ali sam test z mejo (filter `paths`; osnutek ne), požene `tests/browser/perf.test.mjs` s `PERF_TEZKE=2`: samo pravi progi z
-  največ oglišči v `tests/golden/perf.json` (najbolj obremenjeno mesto in povprečje; zdaj Sepang in Batangas), ~1 min testa, ~3 min posla.
+  največ oglišči v `tests/golden/perf.json` (najbolj obremenjeno mesto in povprečje; zdaj Sa Calobra in Batangas), ~1 min testa, ~3 min posla.
 - Meja ostane ista (300 klicev risanja, 900 tisoč oglišč in referenca proge; `perf.json` se ne spreminja). Presežena: posel je rdeč z
   napako v slovenščini (proga, klici, oglišča, meja) in preglednico v povzetku posla. Vse proge meri še naprej celoten nabor in nočni robot.
 
