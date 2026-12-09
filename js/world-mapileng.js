@@ -1,8 +1,8 @@
 /* =========================================================================
    WORLD — Mã Pí Lèng, Vietnam (theme 'mapileng'): the road's own world (docs/dodelava-prog.md; O-28-11, O-28-18), split off the shared world of
    the short roads outside Europe (js/world-kratke.js, which keeps the other four) to grow its own: the karst plateau of Đồng Văn, the canyon
-   of the Nho Quế far below (def.farDem on a 150 m grid, its valleys as deep as they are; the river and the reservoir: mlCanyon), the terraced
-   maize fields between the limestone (mlTerraces). What it uses of World comes from World.api, as js/world-kratke.js; Vršič's corridor and
+   of the Nho Quế far below (def.farDem on a 150 m grid, its valleys as deep as they are; the river and the reservoir: its wet nodes), the terraced
+   maize fields between the limestone (the terraces: KR.mapileng.terr, LK.terr). What it uses of World comes from World.api, as js/world-kratke.js; Vršič's corridor and
    Los Caracoles' terrain helpers read the same forms (def.dem, def.lc); the walls between the legs of the hairpins as js/world-prelaz.js.
    ========================================================================= */
 (function () {
@@ -845,7 +845,8 @@
         if (!G.on[tj * G.ntx + ti]) continue;
         for (let j = tj * VRT; j <= Math.min(G.nz - 1, (tj + 1) * VRT); j++) for (let i = ti * VRT; i <= Math.min(NX - 1, (ti + 1) * VRT); i++) {
           const k = j * NX + i, x = G.x0 + i * VRC, z = G.z0 + j * VRC; caGH(i, j); const d = vrDist(x, z); if (d > rB) continue;
-          const lc = TR.lcs ? Math.min(1, TR.lcs.reduce((s, [c, w]) => s + w * vrLCf(x, z, c), 0)) : vrLCf(x, z, 6), dd = G.dd[k];   // (TR.lcs: the land covers the terraces are cut on, each with its weight) if (lc <= 0.3 || dd <= TR.d0 || excluded(x, z)) continue;
+          const lc = TR.lcs ? Math.min(1, TR.lcs.reduce((s, [c, w]) => s + w * vrLCf(x, z, c), 0)) : vrLCf(x, z, 6), dd = G.dd[k];   // (TR.lcs: the land covers the terraces are cut on, each with its weight)
+          if (lc <= 0.3 || dd <= TR.d0 || excluded(x, z)) continue;   // (none on the kept plots: the landmarks, the gate, the viewpoints, the finish)
           const sl = Math.hypot(caGH(i + 1, j) - caGH(i - 1, j), caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC);
           TG[k] = sstep(0.3, 0.7, sstep(0.3, 0.7, lc) * sstep(TR.d0, TR.d0 + 6, dd) * sstep(rB, rA, d) * sstep(TR.slope + 0.35, TR.slope, sl) * (TR.flat ? sstep(TR.flat, TR.flat * 2.5, sl) : 1)); }
       }
