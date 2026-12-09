@@ -18,7 +18,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9dbe8, sun: 0xfff0d6, sunI: 1.24, sky: 0xbcd6f4, gnd: 0x5e5a40, hemiI: 0.62, tint: [1.02, 1.0, 0.97], sat: 1.1, sunOff: [-92, 74, -40], split: [[0.96, 1.0, 1.06], [1.04, 1.0, 0.95]] },   // Chapman's Peak: a clear late-summer afternoon at the Cape, the sun low over the Atlantic in the west-north-west, a soft sea haze
-    say: "Chapman's Peak",
+    say: "Chapman's Peak", rainP: 0.15,
     zivali: { a: ['baboon', 'dassie'], t: ['signPost', 'picnic'], open: true },
     id: 'chapman', name: "Chapman's Peak, Južna Afrika", theme: 'chapman', open: true, leftHand: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 6.5,
     recId: 'chapman2',   // (the start on a straight since 15. 11. 2026, 4.66 km: its records and ghost apart from the old 4.98 km road's)

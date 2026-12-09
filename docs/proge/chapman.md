@@ -28,6 +28,7 @@ Okolica:
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
+- **Vreme in zvok** (dodelava 9. 12. 2026): dež na približno vsaki sedmi dirki (`rainP` 0,15; na Rtu je ~50–60 dni na leto z vsaj 1 mm dežja, skoraj vsi pozimi, glej raziskavo spodaj). Motor odmeva od skalnega useka na strani gore, šibkeje kot med stenami Los Caracoles, ker je na drugi strani morje (`js/sfx.js`, odmev 0,1).
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js chapman`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
 
@@ -51,6 +52,12 @@ Vsi kraji so iz OpenStreetMap (© OpenStreetMap contributors, ODbL), največ 60 
 | Počivališče nad morjem | 3285 | počivališče, parkirišče in sanitarije na strani morja |
 | Zadnje počivališče | 4050 | mize za piknik in lesena klop z naslonom na strani morja, parkirišče |
 | Chapman's Peak · 153 m | 4649 | najvišja točka ceste (`tourism=viewpoint`), parkirišče za avtobuse, vetrna vreča |
+
+**Kraj** (preverjeno 9. 12. 2026; javni viri: geološki opisi polotoka Cape Peninsula na straneh narodnega parka Table Mountain in univerze v Cape Townu, podnebna povprečja južnoafriške vremenske službe 1961–1990 in novejša povprečja na podnebnih straneh):
+
+- **Kamnina**: cesta je vklesana ob stiku granita (Cape Granite, spodaj) in plasti skupine Table Mountain nad njim. V useku so najprej tanke rdečkaste in vijoličaste plasti muljevca in peščenjaka (formacija Graafwater, na polotoku nekaj deset metrov), nad njimi debele plasti svetlo sivega kremenovega peščenjaka (formacija Peninsula), ki tvori pečine. Igra to kaže kot siv granit spodaj in pasove rjavega peščenjaka višje (od ~110 m).
+- **Podnebje**: sredozemsko; dež pada skoraj samo pozimi (od maja do avgusta), poleti je suho (februar najbolj). V Cape Townu je ~50–60 dni na leto z vsaj 1 mm dežja, zato `rainP` 0,15 (kot Mount Baldy in Palomar).
+- **Rastje**: fynbos na granitu in peščenjaku (že v igri: protee, erike, restije, nizko grmičevje); drevesa samo v grapah (Watervalletjie) in pri Hout Bayu.
 
 Česar ni: cesta nima uradno oštevilčenih ovinkov (zato brez `turnNos`). Drugih poimenovanih krajev do 60 m od ceste OSM nima (preverjeno 8. 12. 2026 na vseh označenih točkah in poteh med startom in ciljem), zato je zanimivosti 14 in ne 15 kot pri Pikes Peaku. Izpuščeni so: počivališče z leseno brvjo 40 m za cestninsko postajo (preblizu nje), mize ob Watervalletjieju (del tega počivališča) in spominsko kolo ob cesti na 2774 m (spomin na ponesrečenega kolesarja, ni za komentatorja).
 
