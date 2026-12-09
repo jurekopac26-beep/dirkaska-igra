@@ -1,0 +1,351 @@
+/* Career Atlas, the places' dioramas (#1554; docs/kariera-atlas.md, »Slike elementov«): each of the 12 places drawn as its picture in
+   docs/kariera-atlas/elementi/ shows it (a model on its own slab: the lawn, the paving, the buildings, the cars, the trees, the fence).
+   POLICE, CLUB, DEALER, SCHOOL, TRAIN, TROPHIES, GUEST CARS, NATIONAL, RACE OF THE WEEK, ATLAS CUP, ELITE, CIRCUIT, GARAGE (AIRFIELD and
+   TRUCK DEPOT: #1573; RALLY, STREET RACE, OPEN ROADS: the hut only, 5. 12.). Built in metres round the place (x across, z towards the camera,
+   y up), scaled into the world (K) and merged into ONE mesh with vertex colours (1 draw call, ~2.5 thousand vertices a place).
+   window.AtlasElementi = { build(T3, pl, hAt, opt) → { mesh, verts, top }, IDS, VAR }; opt.v: 1 as the pictures, 2 on the land (no slab),
+   3 fewer small things (cars, lamps, props) */
+(function () {
+  'use strict';
+  const PI = Math.PI;
+  // the colours of the pictures
+  const WH = [.93, .93, .92], OFF = [.86, .86, .84], PAVE = [.78, .79, .8], LPAVE = [.86, .87, .88], ASPH = [.36, .37, .4], DASPH = [.28, .29, .32],
+    LAWN = [.4, .55, .3], DLAWN = [.33, .47, .25], GLS = [.2, .27, .36], LGLS = [.55, .7, .8], WARM = [.95, .82, .55], BLUE = [.2, .38, .8],
+    SBLUE = [.36, .55, .88], TEAL = [.13, .62, .5], DTEAL = [.1, .48, .42], PURP = [.52, .4, .84], MAG = [.8, .26, .62], PINK = [.92, .6, .82],
+    ROOF = [.66, .35, .27], GOLD = [.84, .7, .36], STEEL = [.62, .64, .67], DSTEEL = [.42, .44, .47], WOOD = [.58, .43, .3], HEDGE = [.2, .33, .19],
+    TREE = [.22, .38, .2], TRUNK = [.38, .28, .2], PANEL = [.16, .22, .42], YEL = [.92, .74, .2], RED = [.8, .2, .2], CAR = [[.93, .93, .93], [.75, .77, .8], [.5, .72, .64], [.86, .84, .78], [.56, .62, .72]];
+
+  function kit() {
+    const P = [], N = [], C = [], I = [];
+    let E = { x: 0, y: 0, z: 0, c: 1, s: 0, k: 1 }, L = { x: 0, z: 0, c: 1, s: 0 };
+    const tp = (x, y, z) => { const dx = x - L.x, dz = z - L.z; x = L.x + dx * L.c - dz * L.s; z = L.z + dx * L.s + dz * L.c; return [E.x + (x * E.c - z * E.s) * E.k, E.y + y * E.k, E.z + (x * E.s + z * E.c) * E.k]; };
+    const tn = (x, y, z) => { const a = x * L.c - z * L.s, b = x * L.s + z * L.c; return [a * E.c - b * E.s, y, a * E.s + b * E.c]; };
+    const rot = (x, z, a, f) => { const o = L; L = { x, z, c: Math.cos(a || 0), s: Math.sin(a || 0) }; f(); L = o; };
+    function face(pts, n, col) {
+      const o = P.length / 3, nn = tn(n[0], n[1], n[2]);
+      for (const p of pts) { P.push(...tp(p[0], p[1], p[2])); N.push(...nn); C.push(col[0], col[1], col[2]); }
+      for (let i = 1; i < pts.length - 1; i++) I.push(o, o + i, o + i + 1);
+    }
+    function vtx(p, n, col) { P.push(...tp(p[0], p[1], p[2])); N.push(...tn(n[0], n[1], n[2])); C.push(col[0], col[1], col[2]); return P.length / 3 - 1; }
+    // a box: centre x, z, bottom y; top: the roof's colour; ry: turned round its centre
+    function bx(x, y, z, w, h, d, col, top, ry) {
+      rot(x, z, ry, () => {
+        const a = x - w / 2, b = x + w / 2, f = z + d / 2, k = z - d / 2, t = y + h;
+        face([[a, t, f], [b, t, f], [b, t, k], [a, t, k]], [0, 1, 0], top || col);
+        face([[a, y, f], [b, y, f], [b, t, f], [a, t, f]], [0, 0, 1], col);
+        face([[b, y, k], [a, y, k], [a, t, k], [b, t, k]], [0, 0, -1], col);
+        face([[a, y, k], [a, y, f], [a, t, f], [a, t, k]], [-1, 0, 0], col);
+        face([[b, y, f], [b, y, k], [b, t, k], [b, t, f]], [1, 0, 0], col);
+        // the windows: rows of panes on a plain white wall (a wall with its own glazing has a glass box in front, which hides them)
+        if ((col === WH || col === OFF) && h >= 2.6 && w >= 3 && d >= 2.5 && w * d < 420) {
+          const nf = Math.max(1, Math.floor(h / 3.1)), fh = h / nf, e = .05;
+          for (let i = 0; i < nf; i++) {
+            const y0 = y + (i + .32) * fh, y1 = y0 + Math.min(1.5, fh * .46);
+            const nw = Math.floor((w - .8) / 2.3), nd = Math.floor((d - .8) / 2.3);
+            for (let j = 0; j < nw; j++) { const c = x + ((j + .5) / nw - .5) * (w - .8), p = c - .62, q = c + .62;
+              face([[p, y0, f + e], [q, y0, f + e], [q, y1, f + e], [p, y1, f + e]], [0, 0, 1], GLS);
+              face([[q, y0, k - e], [p, y0, k - e], [p, y1, k - e], [q, y1, k - e]], [0, 0, -1], GLS); }
+            for (let j = 0; j < nd; j++) { const c = z + ((j + .5) / nd - .5) * (d - .8), p = c - .62, q = c + .62;
+              face([[a - e, y0, p], [a - e, y0, q], [a - e, y1, q], [a - e, y1, p]], [-1, 0, 0], GLS);
+              face([[b + e, y0, q], [b + e, y0, p], [b + e, y1, p], [b + e, y1, q]], [1, 0, 0], GLS); }
+          }
+        }
+      });
+    }
+    const ar = (x, z, w, d, col, y, ry) => rot(x, z, ry, () => face([[x - w / 2, y || .04, z + d / 2], [x + w / 2, y || .04, z + d / 2], [x + w / 2, y || .04, z - d / 2], [x - w / 2, y || .04, z - d / 2]], [0, 1, 0], col));
+    function disc(x, y, z, r, col, seg) { const pts = []; for (let i = 0; i < (seg || 16); i++) { const a = -i / (seg || 16) * PI * 2; pts.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r]); } face(pts, [0, 1, 0], col); }
+    function ring(x, y, z, r0, r1, seg, colf) {   // a flat ring (the skid pad's kerb): colf(i) per segment
+      for (let i = 0; i < seg; i++) { const a = i / seg * PI * 2, b = (i + 1) / seg * PI * 2, c = colf(i);
+        face([[x + Math.cos(a) * r1, y, z + Math.sin(a) * r1], [x + Math.cos(b) * r1, y, z + Math.sin(b) * r1], [x + Math.cos(b) * r0, y, z + Math.sin(b) * r0], [x + Math.cos(a) * r0, y, z + Math.sin(a) * r0]].reverse(), [0, 1, 0], c); }
+    }
+    // a lathe round a vertical axis: rings [[r, y], …] from the bottom up, smooth; colf(seg) per segment (the dome's ribs)
+    function lathe(x, y, z, rs, seg, col, colf) {
+      for (let i = 0; i < seg; i++) {
+        const a0 = i / seg * PI * 2, a1 = (i + 1) / seg * PI * 2, c = colf ? colf(i) : col, ids = [];
+        for (let j = 0; j < rs.length; j++) {
+          const [r, h] = rs[j], [rn, hn] = rs[Math.min(rs.length - 1, j + 1)], [rp, hp] = rs[Math.max(0, j - 1)], dr = rn - rp, dh = hn - hp, l = Math.hypot(dr, dh) || 1, nr = dh / l, ny = -dr / l;
+          for (const a of [a0, a1]) ids.push(vtx([x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], [Math.cos(a) * nr, ny, Math.sin(a) * nr], c));
+        }
+        for (let j = 0; j < rs.length - 1; j++) { const q = ids[j * 2]; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+      }
+    }
+    const cy = (x, y, z, r, h, col, seg, top) => { lathe(x, y, z, [[r, 0], [r, h]], seg || 8, col); disc(x, y + h, z, r, top || col, seg || 8); };
+    // a gable roof (the ridge along x), its eaves at y
+    function gb(x, y, z, w, d, h, col, ry, end) {
+      rot(x, z, ry, () => {
+        const a = x - w / 2, b = x + w / 2, f = z + d / 2, k = z - d / 2, t = y + h, s = Math.hypot(h, d / 2);
+        face([[a, y, f], [b, y, f], [b, t, z], [a, t, z]], [0, d / 2 / s, h / s], col);
+        face([[b, y, k], [a, y, k], [a, t, z], [b, t, z]], [0, d / 2 / s, -h / s], col);
+        face([[a, y, k], [a, y, f], [a, t, z]], [-1, 0, 0], end || WH); face([[b, y, f], [b, y, k], [b, t, z]], [1, 0, 0], end || WH);
+      });
+    }
+    function hp(x, y, z, w, d, h, col, ry) {   // a hip roof
+      rot(x, z, ry, () => {
+        const a = x - w / 2, b = x + w / 2, f = z + d / 2, k = z - d / 2, t = y + h, i = Math.min(w, d) / 2;
+        face([[a, y, f], [b, y, f], [b - i, t, z], [a + i, t, z]], [0, .6, .8], col); face([[b, y, k], [a, y, k], [a + i, t, z], [b - i, t, z]], [0, .6, -.8], col);
+        face([[a, y, k], [a, y, f], [a + i, t, z]], [-.8, .6, 0], col); face([[b, y, f], [b, y, k], [b - i, t, z]], [.8, .6, 0], col);
+      });
+    }
+    function vault(x, y, z, len, r, col, seg, endc, colf) {   // a half cylinder along x (the hangar)
+      const ids = [];
+      for (let i = 0; i <= seg; i++) { const a = i / seg * PI, n = [0, Math.sin(a), Math.cos(a)], c = colf ? colf(i) : col;
+        ids.push(vtx([x - len / 2, y + Math.sin(a) * r, z + Math.cos(a) * r], n, c), vtx([x + len / 2, y + Math.sin(a) * r, z + Math.cos(a) * r], n, c)); }
+      for (let i = 0; i < seg; i++) { const q = ids[i * 2]; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      for (const sx of [-1, 1]) { const pts = []; for (let i = 0; i <= seg; i++) { const a = i / seg * PI; pts.push([x + sx * len / 2, y + Math.sin(a) * r, z + Math.cos(a) * r]); } face(sx > 0 ? pts : pts.reverse(), [sx, 0, 0], endc || col); }
+    }
+    const tr = (x, z, s, col) => { s = s || 1; bx(x, 0, z, .5 * s, 1.6 * s, .5 * s, TRUNK); lathe(x, 1.2 * s, z, [[.4 * s, 0], [1.7 * s, .9 * s], [1.6 * s, 2.2 * s], [.5 * s, 3.2 * s], [0, 3.4 * s]], 6, col || TREE); };
+    const pn = (x, z, s) => { s = s || 1; lathe(x, 0, z, [[1.5 * s, .6 * s], [0, 6.5 * s]], 6, HEDGE); };
+    // a car (body and cabin), its length along its own x; turned by ry
+    function car(x, z, ry, col, l) { l = l || 4.4; rot(x, z, ry, () => { bx(x, .2, z, l, .8, 1.8, col); bx(x - l * .06, 1, z, l * .5, .6, 1.6, GLS, col); }); }
+    function van(x, z, ry, col, l) { l = l || 5.6; rot(x, z, ry, () => { bx(x, .25, z, l, 2, 2, col); bx(x + l / 2 - .5, 1.2, z, .9, .8, 1.9, GLS, col); }); }
+    function lamp(x, z, h) { h = h || 6; bx(x, 0, z, .2, h, .2, DSTEEL); bx(x + .5, h - .1, z, 1, .2, .4, WH); }
+    function fence(x1, z1, x2, z2, h, col) { const l = Math.hypot(x2 - x1, z2 - z1); bx((x1 + x2) / 2, 0, (z1 + z2) / 2, l, h || 1.2, .12, col || DSTEEL, null, Math.atan2(z2 - z1, x2 - x1)); }
+    function hedge(x1, z1, x2, z2) { const l = Math.hypot(x2 - x1, z2 - z1); bx((x1 + x2) / 2, 0, (z1 + z2) / 2, l, 1.4, 1.2, HEDGE, null, Math.atan2(z2 - z1, x2 - x1)); }
+    function flag(x, z, h, col) { bx(x, 0, z, .15, h, .15, STEEL); bx(x + .7, h - 1.2, z, 1.3, 1, .06, col); }
+    function stripes(x, z, w, d, n, col, along) {   // painted bars (the crossings, the parking bays, the chequers)
+      for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; if (along) ar(x + t * w, z, w / n * .5, d, col, .06); else ar(x, z + t * d, w, d / n * .5, col, .06); }
+    }
+    // the slab: the lawn on top, the white edge, a skirt down to the land
+    function slab(w, d, col, skirt) {
+      bx(0, -.6, 0, w + .8, .6, d + .8, OFF, col || LAWN);
+      if (skirt > .6) bx(0, -skirt, 0, w + 1.6, skirt - .6, d + 1.6, [.42, .47, .32]);   // (on a slope: the earth under the slab)
+    }
+    return { P, N, C, I, set: (e) => { E = e; }, bx, ar, disc, ring, lathe, cy, gb, hp, vault, tr, pn, car, van, lamp, fence, hedge, flag, stripes, slab, face, rot };
+  }
+
+  /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
+  const EL = {
+    police: { w: 46, d: 36, az: 42, f(K, v) {
+      K.ar(-15, 4, 16, 28, LAWN); K.ar(4, 3, 30, 30, ASPH); K.ar(-14, 12, 14, 10, DLAWN);
+      K.bx(-4, 0, -9, 22, 10.5, 11, WH, STEEL); K.bx(-4, 10.5, -9, 22.6, .9, 11.6, BLUE);
+      for (const y of [1.6, 4.6, 7.6]) K.bx(-4, y, -9, 22.15, 1.3, 11.15, GLS);
+      K.bx(-4, 0, -3.2, 4, 10.6, .8, BLUE); K.bx(-4, .2, -2.7, 2.6, 9.6, .3, GLS); K.bx(-4, 11.4, -11, 3, 2.2, 3, STEEL);
+      for (let i = 0; i < 5; i++) K.ar(-10 + i * 2.6, -9, 2.2, 6, PANEL, 11.45, .1);
+      K.bx(12, 0, -3, 16, 4.6, 12, OFF, STEEL); K.bx(12, 4.6, -3, 16.4, .7, 12.4, BLUE);
+      for (let i = 0; i < 3; i++) K.bx(8 + i * 4, 5.3, -3, 2, .4, 1.4, LPAVE);
+      K.bx(12, 3.6, 4.6, 15, .5, 3.6, WH); for (let i = 0; i < 4; i++) K.bx(5.5 + i * 4.3, 0, 6.2, .3, 3.6, .3, STEEL);
+      K.lathe(20, 0, -13, [[1.9, 0], [.8, 21]], 4, DSTEEL); K.cy(20, 18, -13, 1.2, 3, WH, 8); K.bx(20, 21, -13, .12, 2, .12, STEEL);
+      K.stripes(-2, 8, 7, 2.4, 6, WH, true); for (let i = 0; i < 3; i++) K.stripes(3 + i * 5, 12, 4, 4, 4, WH, true);
+      K.bx(-12, 0, 13, 3, 2.6, 2.6, WH, STEEL); K.bx(-8, 1, 13, 5, .2, .2, RED);
+      K.flag(-20, -6, 7, SBLUE); K.flag(-19, -4, 7, SBLUE);
+      if (v !== 3) { K.car(-6, 11, .2, CAR[0]); K.car(5, 9, .2, CAR[0]); K.car(-9, -1, .3, CAR[1]); K.car(9, 13, .3, CAR[3]); K.van(0, 15, .25, WH); K.lamp(-20, 2); K.lamp(-1, 2, 7); }
+      K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1); K.tr(16, 16, .9); K.tr(-21, 16, .7);
+    } },
+    club: { w: 42, d: 34, az: 40, f(K, v) {
+      K.ar(4, 5, 28, 22, DASPH); K.ar(-16, 6, 10, 16, PAVE); K.ar(-2, -12, 26, 10, DLAWN);
+      K.bx(-6, 0, -12, 14, 4, 7, WH, null); K.gb(-6, 4, -12, 15, 8, 3.4, [.32, .36, .44], 0, WH); K.bx(-6, 6.2, -10, 1.6, 1.6, 1.6, TEAL); K.bx(-2, 4, -13, .9, 4, .9, [.62, .36, .28]);
+      K.bx(-6, 0, -7.5, 12, .3, 2.2, WOOD); K.bx(10, 0, -12, 10, 1.6, 6, OFF, null); K.bx(10, 3.6, -12, 11, .3, 7, DTEAL); for (let i = 0; i < 3; i++) K.bx(10, .5 + i * .7, -13 + i * 1.6, 9, .5, 1.4, TEAL);
+      K.bx(6, 0, -2, .7, 5, .7, STEEL); K.bx(16, 0, -2, .7, 5, .7, STEEL); K.bx(11, 4.2, -2, 11, 1.6, .5, DTEAL);
+      for (let i = 0; i < 5; i++) K.bx(8.5 + i * 1, 4.4, -1.7, .5, .5, .2, RED);
+      K.stripes(11, 1, 6, 2, 8, WH, true);
+      for (let i = 0; i < 14; i++) { const a = i / 13 * PI * .5; K.bx(18 - Math.cos(a) * 8, 0, 6 - Math.sin(a) * 10, 1.4, .8, 1, [.12, .12, .14]); }
+      K.bx(-6, 0, 3, 3, 3, 3, WH, DTEAL); K.bx(13, 0, 12, 6, .12, 6, PAVE); K.bx(13, 3, 12, 6, .2, 6, DTEAL); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.bx(13 + a * 2.7, 0, 12 + b * 2.7, .2, 3, .2, STEEL);
+      if (v !== 3) { K.car(-18, 2, .1, CAR[0]); K.car(-16, 7, .1, CAR[1]); K.car(-4, 9, .4, CAR[2]); K.car(3, 4, .3, CAR[0]); K.car(0, 11, .3, CAR[3]); K.van(2, 15, .3, WH); K.car(12, 12, .1, CAR[3]); K.cy(-12, 0, -4, .1, 2.2, WH, 4); K.cy(-12, 2.2, -4, 1.6, .2, WH, 8); K.lamp(-8, -4); }
+      K.hedge(-20, -6, -20, -16); K.hedge(-20, -16, -14, -16); K.fence(-21, 14, -6, 14, 1, WH); K.pn(14, -16, 1); K.pn(19, -10, .9); K.tr(-4, -18, 1.2); K.tr(2, -18, 1);
+    } },
+    dealer: { w: 46, d: 30, az: 4, pitch: 26, f(K, v) {
+      K.ar(0, 6, 46, 18, LPAVE); for (let i = 0; i < 8; i++) K.ar(-20 + i * 6, 6, .1, 18, PAVE, .05);
+      K.bx(-2, 0, -7, 36, 7, 14, LGLS, LPAVE); K.bx(-2, 7, -7, 36.4, 1.2, 14.4, WH, LPAVE); K.bx(-2, 6.2, -7, 36.5, 1, 14.5, TEAL, LPAVE);
+      for (let i = 0; i < 9; i++) K.bx(-19.5 + i * 4.4, 0, -.05, .2, 6.2, .2, WH);
+      K.bx(14, 0, -.2, 2.2, 10, 2.2, TEAL); K.bx(22, 0, -.2, 2.2, 10, 2.2, TEAL); K.bx(18, 8.8, -.2, 10, 2.2, 2.2, TEAL); K.bx(20, 0, -4, 6, 6.8, 6, OFF);
+      for (let i = 0; i < 3; i++) { K.disc(-12 + i * 10, .3, -5, 2.4, WH, 12); K.car(-12 + i * 10, -5, .3, CAR[[0, 2, 1][i]]); K.cy(-12 + i * 10, 8.2, -7, 1.3, .3, WH, 10); }
+      for (let i = 0; i < 5; i++) { K.ar(-16 + i * 7.5, 9, 5, 3, DASPH, .07, -.15); K.car(-16 + i * 7.5, 9, -.15, CAR[[0, 1, 2, 4, 3][i]]); }
+      for (let i = 0; i < 3; i++) K.bx(-10 + i * 10, 0, 15, 8, 1, 1, HEDGE);
+      if (v !== 3) { K.bx(-12, 0, 3, 2.4, .5, .5, WOOD); K.bx(-2, 0, 3, 2.4, .5, .5, WOOD); for (let i = 0; i < 3; i++) K.lamp(-6 + i * 9, 13, 7); }
+      K.tr(-20, -17, 1.3); K.tr(4, -17, 1.1);
+    } },
+    school: { w: 52, d: 38, az: 38, f(K, v) {
+      K.ar(-4, 0, 44, 30, ASPH); K.ar(-18, 2, 14, 8, PAVE); K.ar(4, 12, 30, 14, LAWN);
+      K.cy(4, 0, 10, 9, .08, DASPH, 20); K.ring(4, .1, 10, 9, 10, 20, (i) => i % 2 ? PURP : WH); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; K.lathe(4 + Math.cos(a) * 5, .1, 10 + Math.sin(a) * 4, [[.3, 0], [0, .8]], 4, [.95, .5, .2]); }
+      K.lathe(-12, 0, -5, [[0, 0], [4, 0], [4, 1.8], [0, 2.6]], 4, PAVE); K.ar(-20, 2, 8, 6, LPAVE, .08);
+      K.bx(12, 0, -8, 18, 4.4, 10, WH); K.bx(12, 1.4, -8, 18.2, 1.4, 10.2, GLS); K.hp(12, 4.4, -8, 19.6, 11.6, 3.2, PURP); for (let i = 0; i < 4; i++) K.ar(14 + i * 2.2, -6.5, 2, 3, PANEL, 6.6, 0);
+      K.lathe(1, 0, -14, [[2.2, 0], [1.4, 9]], 4, STEEL); K.bx(1, 9, -14, 3.6, 2, 3.6, WH); K.lathe(1, 11, -14, [[3, 0], [0, 1.6]], 4, PURP);
+      K.bx(-14, 0, 12, 4, 2.6, 3, WH, PURP); K.stripes(4, -1, 6, 3, 6, WH, true);
+      if (v !== 3) { K.van(-14, -13, .2, WH); K.car(-8, -11, .2, CAR[0]); K.car(-3, -10, .2, CAR[3]); K.car(-20, 2, .3, SBLUE); K.car(3, 9, .5, WH); K.car(18, 4, 0, CAR[1]); K.lamp(-6, -4); K.lamp(-6, 6); }
+      K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2); K.tr(-1, -18, 1); K.tr(22, 2, 1.1); K.tr(24, -5, 1); K.tr(14, 16, .9);
+    } },
+    train: { w: 84, d: 24, az: 40, f(K, v) {
+      const ST = [.94, .88, .74];   // (the station: its hall with a gable roof, the clock tower, the canopy over the platform, the square)
+      K.ar(0, -3.4, 84, 2.6, LPAVE, .3); K.bx(-6, 0, -8, 24, 4.2, 5, ST); K.bx(-6, 1.2, -5.45, 20, 1.8, .1, GLS); K.gb(-6, 4.2, -8, 25.4, 6.2, 2.6, ROOF, 0, ST);
+      K.bx(10, 0, -8, 4, 9, 4, ST); K.hp(10, 9, -8, 5, 5, 2.6, ROOF); K.cy(10, 6.4, -5.96, 1.1, .1, WH, 10); K.bx(10, 6.2, -5.9, .2, 1.6, .1, WH);
+      for (const x of [-20, -8, 4, 16]) K.bx(x, 0, -3.2, .3, 3.6, .3, STEEL); K.bx(-2, 3.6, -3.6, 40, .3, 3.4, WH, [.3, .5, .56]);
+      K.ar(-4, 7.5, 60, 7, PAVE); K.ar(-12, 8, 30, 5, ASPH, .06); K.stripes(-12, 8, 28, 5, 9, WH, true);
+      if (v !== 3) { K.car(-20, 8, PI / 2, CAR[0], 3.8); K.car(-13.5, 8, PI / 2, CAR[2], 3.8); K.car(-4, 8, PI / 2, CAR[4], 3.8); K.van(14, 8, 0, YEL, 7); K.lamp(26, 6, 5); }
+      K.tr(34, 8, 1.1); K.tr(38, -8, 1.2); K.tr(-36, 8, 1); K.tr(-30, -8, 1.2); K.tr(24, -9, 1);
+      K.ar(0, 0, 84, 8, [.55, .55, .56]); for (let i = 0; i < 2; i++) K.bx(0, 0, -.8 + i * 1.6, 84, .25, .2, DSTEEL); for (let i = 0; i < 28; i++) K.ar(-41 + i * 3, 0, .5, 3.4, WOOD, .06);
+      const LOC = [.12, .6, .62];
+      K.bx(28, .5, 0, 18, 3.6, 3.2, LOC, LOC); K.bx(36.4, .5, 0, 1.4, 2.6, 3.2, YEL); K.bx(28, 2.2, 0, 14, .5, 3.25, GLS); K.cy(24, 4.1, 0, .6, .3, DSTEEL); K.cy(30, 4.1, 0, .6, .3, DSTEEL);
+      for (const x of [8, -12]) { K.bx(x, .5, 0, 19, 3.6, 3, [.84, .85, .86], STEEL); K.bx(x, 2, 0, 18, .9, 3.05, GLS); K.bx(x, 1.2, 0, 19.05, .3, 3.05, TEAL); }
+      K.bx(-27, .5, 0, 9, .3, 2.4, DSTEEL);
+      for (let i = 0; i < 3; i++) K.lathe(-30 + i * 3, 1.1, 0, [[1.4, 0], [1.6, 1.4], [1.4, 2.8], [0, 3]], 8, [.82, .83, .84]);
+      K.bx(-35.5, .5, 0, 6, 3.2, 3, WH); K.bx(-41, .5, 0, 5, 3.2, 3, [.16, .58, .6]);
+      if (v !== 3) { K.lamp(-20, 4, 5); K.lamp(30, 4, 5); K.bx(-10, 0, 4.4, 1.2, 2, 1, WH); }
+    } },
+    trophies: { w: 44, d: 36, az: 40, dz: 1.2, f(K, v) {
+      K.ar(-12, -6, 4, 22, PAVE, .05, -.5);
+      K.bx(5, 0, -6, 14, 4, 9, WH); K.gb(5, 4, -6, 15, 10.4, 4.4, ROOF, 0, WH); K.ar(1, -3.2, 3, 2, PANEL, 6.6, 0); K.bx(9, 6, -7, 1.2, 2.6, 1.2, ROOF);
+      for (const x of [0, 4, 8]) K.bx(x, 1.2, -1.45, 1.4, 1.6, .1, LGLS); K.bx(2, 0, -1, 2.4, 2.4, 1, SBLUE);
+      K.bx(-6, 0, -12, 6, 3, 6, OFF); K.gb(-6, 3, -12, 6.4, 6.6, 1.2, STEEL, 0, OFF); K.bx(13, 0, -2, 2, 1.2, 1, WOOD);
+      K.cy(2, 0, 6, 2.6, .5, SBLUE, 12, [.6, .8, .92]); K.bx(-4, 0, 9, 8, .5, 4, WOOD, [.25, .3, .2]); K.bx(-8, 0, 2, .2, 2.2, .2, WH); K.bx(-6, 0, 3, .2, 2.2, .2, WH); K.bx(-7, 2.1, 2.5, 2.6, .2, 1.4, WH);
+      for (const [x, z] of [[-14, -2], [12, 10], [-2, 2]]) K.ar(x, z, 4, 3, [.55, .5, .36], .05, .5);
+      K.hedge(-22, -18, 14, -18); K.hedge(-22, -18, -22, 4); K.hedge(16, -18, 22, -12);
+      K.fence(-22, 6, -4, 18, 1, WOOD); K.fence(-4, 18, 22, 4, 1, WOOD);
+      if (v !== 3) { K.car(-12, -9, -.4, [.55, .72, .8]); K.lamp(-14, -14, 5); K.bx(14, 0, 4, 3, 2, .1, WH); K.bx(-17, 0, -3, 1, 1, 1, STEEL); }
+      K.tr(19, -12, 1.2); K.tr(-2, 14, 1); K.tr(-20, -16, .8);
+    } },
+    guestcars: { w: 40, d: 30, az: 0, pitch: 36, f(K, v) {
+      K.ar(0, -8, 36, 10, PAVE); K.cy(-2, 0, 8, 4.4, .12, WH, 16); K.cy(-2, 0, 8, 2.8, .3, SBLUE, 14, [.3, .62, .9]);
+      K.bx(0, 0, -9, 24, 4, 7, WH, OFF); K.bx(0, 1.6, -5.4, 20, 2, .2, GLS);
+      for (let i = 0; i < 9; i++) { const t = i / 8, x = -14 + t * 28, h = 6.2 + Math.sin(t * PI) * 1.4 - t * .8; K.bx(x, h, -9, 3.6, .5, 10, WH); K.bx(x, h - .45, -4, 3.6, .5, .4, PURP); }
+      for (const x of [-12, 12]) K.bx(x, 0, -4, .4, 6, .4, STEEL);
+      for (const [x, z] of [[-14, 4], [-10, 12], [8, 12], [14, 4], [12, -2], [-6, 14]]) K.cy(x, 0, z, .12, 3, WH, 4);
+      K.ar(10, 6, 12, 1.4, PAVE, .05, .4); K.ar(-12, 6, 12, 1.4, PAVE, .05, -.4);
+      if (v !== 3) { K.car(-6, -12, 0, CAR[0]); K.car(4, -12, 0, CAR[3]); }
+      for (const [x, z, s] of [[-17, -12, 1], [-17, 0, .9], [-16, 12, 1], [17, 12, 1], [17, -4, .9], [6, 14, .8]]) K.tr(x, z, s);
+      for (const [x, z] of [[-13, 9], [13, 9], [16, 4]]) K.pn(x, z, .7);
+    } },
+    national: { w: 38, d: 34, az: 0, pitch: 40, f(K, v) {   // (the arena: a striped vault; the three stages of the cars in front)
+      K.ar(0, 0, 36, 32, [.62, .64, .66]); for (let i = 0; i < 6; i++) K.bx(0, 0, -3 - i * 1.9, 28, 1.2 + i * 1.1, 1.9, i % 2 ? [.82, .84, .92] : WH);   // (the plan: a white curved grandstand under a sweeping striped canopy)
+      K.bx(0, 0, -14.6, 29, 9.4, 1.2, WH); for (const x of [-14.4, 14.4]) { K.bx(x, 0, -8.6, .6, 7.4, 12, WH); K.bx(x * .96, 0, -1.6, .4, 11.6, .4, STEEL); }
+      K.rot(0, 0, 0, () => { for (let i = 0; i < 14; i++) { const x = -14.7 + i * 2.1, f = (j) => 9.6 + Math.sin(j / 14 * PI) * 2.2, a = f(i), b = f(i + 1); K.face([[x, a + 2.6, -1], [x + 2.1, b + 2.6, -1], [x + 2.1, b, -15.4], [x, a, -15.4]], [0, .98, .2], i % 2 ? [.86, .84, .95] : WH); K.face([[x, a + 1.9, -.95], [x + 2.1, b + 1.9, -.95], [x + 2.1, b + 2.6, -.95], [x, a + 2.6, -.95]], [0, 0, 1], PURP); } }); K.bx(0, 0, .3, 8, 3.4, .8, PURP, WH);
+      for (let i = 0; i < 3; i++) { const x = -10 + i * 10; K.bx(x, 0, 8, 8, .6, 7, [.5, .74, .9], WH); K.cy(x, .6, 8, 2.8, .2, LAWN, 12); K.car(x, 8, .5, CAR[[2, 4, 0][i]]); }
+      K.bx(0, 0, 15.5, 36, .6, .6, SBLUE);
+      if (v !== 3) { K.van(14, 3, 0, WH); K.lamp(-17, 14, 5); K.lamp(17, 14, 5); K.flag(-15, 2, 6, PURP); K.flag(15, 2, 6, PURP); }
+    } },
+    raceweek: { w: 60, d: 38, az: 36, dx: 6.5, f(K, v) {   // (the plan: a white vaulted hall end on, the paddock, the screen, a tower on the right)
+      K.ar(0, 0, 58, 36, LPAVE); K.ar(-2, 6, 20, 8, ASPH); K.ar(-20, 12, 14, 10, LAWN); K.ar(14, 14, 14, 8, DLAWN);
+      K.rot(-19, -7, PI / 2, () => K.vault(-19, 0, -7, 18, 7.5, WH, 10, [.9, .91, .93], (i) => i % 3 ? WH : [.84, .86, .9]));
+      K.bx(-19, 0, 2.1, 7, 4.8, .2, [.3, .32, .38]); K.bx(-19, 4.8, 2.1, 7.6, .5, .3, MAG);
+      K.bx(6, 0, -7, 8, 3, 5, WH, PINK); K.bx(6, 1.2, -4.45, 6.6, 1.2, .1, GLS); K.bx(-4, 0, -9, 7, 2.6, 4, PINK, WH);
+      K.bx(12, 0, -14, .5, 6, .5, DSTEEL); K.bx(12, 6, -14, 12, 7, .5, [.16, .17, .2]); K.bx(10, 7, -13.7, 5, 5, .1, PINK); K.bx(15, 7.4, -13.7, 3.6, 1, .1, PINK); K.bx(15, 9, -13.7, 3.6, 1, .1, WH); K.bx(15, 10.6, -13.7, 3.6, 1, .1, PINK);
+      for (const x of [4, 20]) { K.bx(x, 0, -14, .15, 12, .15, STEEL); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) K.bx(x + .3 + i * .7, 9 + j * .8, -14, .7, .8, .05, (i + j) % 2 ? WH : [.1, .1, .12]); }
+      K.cy(25, 0, -6, 2, 11, OFF, 8); K.cy(25, 11, -6, 3, 2.2, LGLS, 8, WH); K.cy(25, 13.2, -6, .15, 2, STEEL, 4); K.bx(14, 0, -5, 7, 3.6, 5, OFF, STEEL); K.bx(14, 3.2, -2.45, 7, .5, .1, MAG);
+      for (const s of [-1, 1]) K.bx(1 + s * 4, 0, 2, 1.2, 6.5, 1.2, MAG); K.bx(1, 6.5, 2, 9.2, 1.4, 1.4, MAG, WH);
+      K.stripes(0, 9.5, 18, 1.2, 12, MAG, true); K.stripes(-2, 2.4, 18, 1.2, 12, WH, true);
+      K.bx(10, 0, 6, 8, 1.2, 4, WH, PINK); K.bx(10, 1.2, 6, 8, .2, 4, MAG);
+      for (const [x, z] of [[-6, 13], [0, 14]]) { K.bx(x, 2.6, z, 4.2, .4, 4.2, MAG); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.bx(x + a * 1.9, 0, z + b * 1.9, .15, 2.6, .15, STEEL); }
+      for (const [x, z] of [[-21, 14], [-17, 16], [-19, 11]]) { K.cy(x, 0, z, .1, 2, WH, 4); K.cy(x, 2, z, 1.2, .15, PINK, 8); }
+      K.van(-6, -15, 0, [.9, .45, .75], 7); K.bx(16, 0, 10, 7, 2.6, 2.4, WH);
+      if (v !== 3) { for (let i = 0; i < 5; i++) K.car(-8 + i * 3.2, 6 + (i % 2) * 2.4, .1, [PINK, TEAL, WH, PINK, CAR[1]][i], 3.6); K.lamp(-8, 3, 5); }
+      K.fence(29, 19, 29, -19); K.fence(-29, 19, 29, 19); K.pn(28, -14, .8); K.pn(28, 2, .7); K.tr(-26, 8, .8); K.tr(4, 17, .8);
+    } },
+    atlascup: { w: 46, d: 42, az: 42, s: .37, f(K, v) {
+      K.ar(0, 0, 44, 40, LPAVE); K.ar(-14, 12, 14, 12, PAVE);
+      K.cy(4, 0, -4, 11, 4.4, OFF, 20, WH); K.cy(4, 1.2, -4, 11.1, 2.8, GLS, 20, WH);
+      K.lathe(4, 4.4, -4, [[12.4, 0], [12.4, .8], [11.2, 2.2], [8, 3.8], [4, 4.7], [0, 5]], 24, WH, (i) => i % 2 ? [.8, .83, .87] : WH);
+      K.cy(4, 9.2, -4, 1.6, .7, STEEL, 10); K.lathe(4, 9.9, -4, [[1.5, 0], [.8, .6], [0, .8]], 10, WH);
+      K.bx(-4, 0, 4, 6, 8, 4, WH); K.bx(-4, 0, 6.05, 3.6, 5.4, .1, [.75, .6, .35]); K.bx(-6.6, 1, 6.05, .8, 5, .12, SBLUE); K.bx(-1.4, 1, 6.05, .8, 5, .12, SBLUE);
+      K.rot(-10, 12, -.35, () => { for (let i = 0; i < 6; i++) K.bx(-10, 0, 8 + i * 1.6, 12, 2.2 - i * .36, 1.6, i % 2 ? WH : LPAVE); K.ar(-10, 12, 4, 9, SBLUE, 2.3, 0); });
+      K.van(-16, -2, -.2, WH, 7); K.van(4, 15, .3, WH, 8); K.bx(14, 0, 10, 6, 2.2, 3, OFF, STEEL); K.bx(16, 0, -14, 4, 2, 4, WH, STEEL);
+      for (const [x, z] of [[-20, -14], [-12, 20], [20, -16], [16, 20]]) { K.bx(x, 0, z, .5, 18, .5, STEEL); K.bx(x, 17.6, z, 2, 2, .3, [.95, .95, .88]); }
+      if (v !== 3) { K.car(-20, 10, .2, CAR[0]); K.car(-14, 18, -.2, CAR[1]); K.car(10, 20, .3, CAR[0]); for (const [x, z] of [[14, 3], [17, 5]]) { K.cy(x, 0, z, .08, 2, WH, 4); K.cy(x, 2, z, 1, .15, SBLUE, 8); } }
+      for (let i = 0; i < 6; i++) K.pn(-2 + i * 4, 18, .55); for (const [x, z] of [[-21, 2], [-20, -6], [20, 4], [-8, -18]]) K.tr(x, z, .7);
+    } },
+    elite: { w: 30, d: 28, az: 40, s: .4, f(K, v) {
+      K.ar(-2, 7, 26, 10, ASPH); K.ar(9, 9, 9, 8, DASPH); K.ar(-11, -4, 7, 14, LAWN);
+      K.bx(2, 0, -2, 18, 5, 11, OFF, PAVE); K.bx(2, 1, -2, 18.2, 2.6, 11.2, LGLS); K.ar(-2, -4, 6, 4, LAWN, 5.06);
+      K.bx(2, 5, -4, 7, 30, 6, [.26, .44, .64]); for (let i = 0; i < 10; i++) K.bx(2, 6.5 + i * 2.8, -4, 7.2, .35, 6.2, WH); K.bx(2, 34.6, -4, 7.2, 4, 6.2, WH, PAVE);
+      K.bx(-5, 0, 7, 8, .25, 4, PAVE); K.bx(-5, 2.8, 7, 9, .4, 4.6, WH); K.cy(-8, 0, 12, 3.6, .15, PAVE, 14); K.cy(-8, .15, 12, 1.6, .5, LAWN, 10);
+      K.bx(-11, 0, -8, 5, .3, 8, SBLUE, [.4, .7, .9]);
+      if (v !== 3) { K.car(-8, 12, .6, [.2, .5, .72]); K.car(-4, 10, 0, WH, 4); for (let i = 0; i < 3; i++) K.car(7 + i * 2.5, 9, PI / 2, CAR[[2, 0, 3][i]], 3.6); K.lamp(-13, 6, 4); }
+      K.fence(-15, 14, 15, 14, 1, WH); K.fence(-15, 14, -15, -14, 1, WH);
+      for (const [x, z, s] of [[-13, -12, .9], [-9, -13, .8], [14, -8, .9], [14, 0, .8], [6, 13, .7], [11, -13, .9]]) K.tr(x, z, s); K.pn(15, -12, .8);
+    } },
+    circuit: { w: 90, d: 26, az: 34, f(K, v) {
+      K.ar(0, 3, 90, 9, ASPH); K.ar(0, -4, 60, 6, [.42, .43, .46]); K.ar(0, 9.5, 90, 4, LAWN);
+      K.bx(2, 0, -9, 36, 4.2, 6, WH, STEEL); K.bx(2, 1.2, -9, 36.2, 1.6, 6.2, GLS); K.bx(2, 4.2, -9, 36, 2.6, 5, OFF, STEEL); K.bx(2, 4.9, -9, 36.2, 1.1, 5.2, GLS);
+      for (let i = 0; i < 6; i++) K.bx(-12 + i * 6, 0, -5.95, 4, 3, .1, [.35, .37, .42]);
+      K.bx(-4, 6.8, -9, 6, 4, 4, OFF, STEEL); K.bx(-4, 8.2, -9, 6.2, 1.6, 4.2, GLS); K.bx(-4, 10.8, -9, 7.4, .4, 5.4, WH);
+      for (const x of [-32, 33]) { K.rot(x, -6, 0, () => { for (let i = 0; i < 6; i++) K.bx(x, 0, -2 - i * 1.4, 16, .8 + i * .9, 1.4, i % 2 ? BLUE : SBLUE); }); K.bx(x, 7.6, -7, 17, .4, 8, WH); K.bx(x - 6, 0, -9.5, .3, 10, .3, STEEL); K.bx(x + 6, 0, -9.5, .3, 10, .3, STEEL); }
+      K.bx(-8, 0, .5, .4, 5, .4, STEEL); K.bx(-8, 0, 5.6, .4, 5, .4, STEEL); K.bx(-8, 4.6, 3, .6, .6, 5.6, WH);
+      K.stripes(-8, 3, 1.4, 9, 9, WH);
+      K.bx(0, 0, 8, 90, .5, .3, WH);
+      if (v !== 3) { for (let i = 0; i < 4; i++) K.car(-14 + i * 4, -3, .3, CAR[i % 3], 4); K.car(20, 4, 0, WH); K.van(30, -3, 0, WH, 5); for (const x of [-38, -20, 12, 38]) K.bx(x, 0, 10, 1.4, 1.6, 1.4, WH, STEEL); }
+      K.tr(-44, 10, .8); K.pn(42, 11, .8); K.tr(38, 12, .9);
+    } },
+    garage: { w: 42, d: 32, az: 40, f(K, v) {
+      K.ar(-6, -2, 26, 18, LPAVE); K.ar(4, 10, 32, 10, LAWN); for (let i = 0; i < 5; i++) K.ar(-8 + i * 6, 10, 2.8, 10, DLAWN, .05);
+      K.bx(-6, 0, -9, 16, 4.4, 7, OFF, PAVE); K.bx(-6, 3.8, -5.45, 16.2, .6, .2, YEL); K.bx(-6, .1, -5.4, 13, 3.4, .1, [.5, .5, .5]);
+      K.ar(-8, -9, 3, 2, LGLS, 4.46); K.ar(-3, -9, 3, 2, LGLS, 4.46);
+      K.bx(10, 0, -6, 12, 6.6, 9, WH); K.bx(10, 3.6, -1.45, 10, 2, .1, GLS); K.bx(10, .6, -1.45, 8, 2.2, .1, WARM); K.bx(5, 0, -6, 2, 6.6, 9.1, [.55, .4, .3]);
+      K.rot(10, -6, 0, () => { K.face([[3.5, 6.6, -1], [16.5, 6.6, -1], [16.5, 8.6, -11], [3.5, 8.6, -11]], [0, .98, .2], [.42, .44, .47]); }); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) K.ar(8 + i * 2.6, -7 + j * 2.4, 2.4, 2.2, PANEL, 8.2 - j * .5 + i * 0, 0);
+      K.ar(12, 2, 7, 5, WOOD, .1);
+      if (v !== 3) { K.car(-10, 2, .5, YEL, 3.6); K.car(-6, -7, 0, RED, 3.6); K.cy(12, 0, 2, .08, 2.2, WH, 4); K.cy(12, 2.2, 2, 1.2, .15, WH, 8); K.lamp(-16, -14, 5); }
+      K.hedge(-20, -16, 8, -16); K.fence(-21, -6, -21, 16, 1.2, WH); K.fence(-21, 16, 21, 16, 1.2, WH); K.bx(-12, 0, -2, 7, 1, 1, HEDGE);
+      for (const [x, z, s] of [[-16, -12, 1], [2, -18, 1.1], [8, -18, 1], [19, -8, 1.2], [8, 14, .7], [19, 2, .9]]) K.tr(x, z, s); K.pn(17, -14, .9);
+    } },
+    // the huts on top of the mountain roads (6. 12., A: ~1.6x the old hut; no slab: on the land, on a stone plinth)
+    rally: { w: 26, d: 20, az: 25, s: .38, dz: 1.5, hut: 1, f(K, v) {   // a guesthouse with a balcony
+      const ST = [.55, .53, .5];
+      K.bx(0, -6, -2, 13, 6.8, 9.4, ST); K.bx(0, .8, -2, 12.6, 2.6, 9, OFF); K.bx(0, 3.4, -2, 12.7, 2.8, 9.1, [.5, .33, .22]); K.gb(0, 6.2, -2, 14.4, 11, 4.6, ROOF, 0, [.5, .33, .22]);
+      K.bx(0, 8.4, -4, 2.4, 1.2, 1.6, ROOF); K.bx(-3, 9, -5.8, .9, 2.6, .9, DSTEEL);
+      K.bx(0, 3.3, 3.2, 13, .25, 1.6, WOOD); K.bx(0, 3.55, 3.95, 13, .9, .12, WOOD);
+      for (const x of [-4.5, -1.5, 1.5, 4.5]) { K.bx(x, 1.6, 2.72, 1.1, 1.3, .1, GLS); K.bx(x - .85, 1.6, 2.72, .45, 1.3, .1, [.3, .5, .3]); K.bx(x + .85, 1.6, 2.72, .45, 1.3, .1, [.3, .5, .3]);
+        K.bx(x, 4.4, 2.72, 1.1, 1.2, .1, GLS); K.bx(x, 4.45, 3.9, 1.2, .3, .3, [.86, .36, .5]); }
+      K.bx(0, .8, 2.75, 1.6, 2.2, .1, WOOD); K.bx(0, 0, 3.6, 3, .8, 1.6, ST);
+      if (v !== 3) { K.bx(-8.5, 0, 0, 1.8, .9, 4, WOOD); K.bx(5, 0, 7, 3, .8, 1, WOOD); K.cy(8, 0, 6, .08, 2.4, WH, 4); K.lathe(8, 2.2, 6, [[2, 0], [0, .8]], 8, [.9, .32, .28]);
+        K.bx(7.5, 0, 7.6, 2.6, .8, 1, WOOD); K.bx(-6, 0, 7.5, .15, 2.2, .15, WOOD); K.bx(-5.4, 1.8, 7.5, 1.4, .3, .1, YEL);
+        for (const [x, c] of [[-3, PINK], [-2.2, YEL], [-1.4, MAG]]) K.cy(x, 0, 6.5, .35, .6, c, 6); }
+      K.tr(-10, -8, .8); K.pn(10, -8, .8);
+    } },
+    openroads: { w: 34, d: 22, az: 20, s: .38, dx: 8, dz: -1.5, hut: 1, f(K, v) {   // a mountain hut with a terrace and a car park
+      const ST = [.5, .49, .47], LOG = [.5, .33, .22];
+      K.bx(-6, -6, -2, 13, 9, 9.4, ST); K.bx(-6, 3, -2, 12.6, 3.6, 9, LOG); K.gb(-6, 6.6, -2, 14.4, 11, 4.4, ROOF, 0, LOG);
+      K.bx(-3, 8.6, -4, 1, 1.6, 1, ST); K.cy(-10, 6.6, -4, .1, 6, DSTEEL, 4); K.bx(-10, 11, -4, 1.4, .1, .1, DSTEEL);
+      K.bx(-6, 0, 4.2, 10, 3, 3.4, [.25, .28, .3]); K.bx(-6, .4, 5.95, 9, 2.2, .1, GLS);
+      K.bx(-6, 3, 4.2, 10.4, .3, 3.8, WOOD); K.fence(-11.2, 6.1, -.8, 6.1, 1, WOOD); K.fence(-11.2, 2.4, -11.2, 6.1, 1, WOOD); K.fence(-.8, 2.4, -.8, 6.1, 1, WOOD);
+      for (const x of [-10, -7, -4, -1.5]) K.bx(x, 4.2, 2.75, 1.1, 1.2, .1, GLS);
+      K.ar(8, 0, 13, 11, ASPH, .05); for (const x of [4, 7, 10, 13]) K.ar(x - 1.5, 0, .15, 9, WH, .07);
+      K.ar(8, -6, 14, 1, [.88, .88, .86], .1); K.ar(8, 6, 14, 1, [.88, .88, .86], .1);
+      if (v !== 3) { K.car(4, -2.5, Math.PI / 2, RED, 3.8); K.car(7, -2.5, Math.PI / 2, SBLUE, 3.8); K.car(10, -2.5, Math.PI / 2, YEL, 3.8); K.car(7, 2.5, Math.PI / 2, CAR[0], 3.8); K.car(10, 2.5, Math.PI / 2, SBLUE, 3.8);
+        K.bx(-14, 0, 6, .15, 2.2, .15, WOOD); K.bx(-13.4, 1.8, 6, 1.4, .3, .1, YEL); K.bx(-9, 0, 7.4, 2.6, .8, .8, WOOD); }
+      K.pn(15, -9, .8); K.pn(-14, -8, .9);
+    } },
+    snow: { w: 26, d: 22, az: 30, s: .38, dz: 1.5, hut: 1, f(K, v) {   // a log cabin in the snow
+      const LOG = [.48, .3, .2], SN = [.95, .96, .98];
+      K.lathe(0, -.2, 0, [[13, 0], [12, .5], [8, .9], [0, 1]], 14, SN);
+      K.bx(0, -6, -1, 11, 6.6, 8, [.5, .49, .47]); K.bx(0, .6, -1, 10.6, 3.8, 7.6, LOG);
+      for (let y = 1; y < 4.4; y += .8) { K.bx(0, y, 2.84, 10.8, .12, .1, [.36, .22, .14]); K.bx(-5.36, y, -1, .1, .12, 7.8, [.36, .22, .14]); }
+      K.gb(0, 4.4, -1, 12.4, 9.6, 4, SN, 0, LOG); K.bx(2.5, 6.8, -3, 1, 2.2, 1, DSTEEL);
+      K.bx(-2.5, 1.6, 2.86, 1.6, 1.3, .1, [.95, .8, .45]); K.bx(2.5, 1.6, 2.86, 1.6, 1.3, .1, [.95, .8, .45]);
+      K.bx(0, .6, 3.6, 3.4, .3, 2, WOOD); K.gb(0, 3, 3.8, 3.6, 2.2, 1, SN, Math.PI / 2, WOOD); K.bx(0, .6, 2.86, 1.2, 2.2, .1, [.36, .22, .14]);
+      if (v !== 3) { K.cy(-5, 0, 6, .08, 2.6, DSTEEL, 4); K.bx(-5, 2.6, 6, .5, .4, .5, YEL); K.bx(-7.5, 0, 1, 1.6, 1.2, 3, LOG, SN);
+        K.lathe(2.5, 9.2, -3, [[.6, 0], [.9, 1.4], [.4, 3]], 5, [.82, .82, .84]); }
+      K.pn(-10, -7, .9); K.pn(9, -8, .7); K.pn(10, 6, .6);
+    } },
+    // STREET RACE (8. 12., the plan): no complex of its own: the road with its kerbs and cars (the world draws them), the lamps and a small house at the start
+    street: { w: 30, d: 14, az: 20, dz: -1.2, f(K, v) {
+      K.bx(5, 0, -4, 4, 2.6, 3, OFF, ROOF); K.gb(5, 2.6, -4, 4.4, 3.4, 1.2, ROOF, 0, OFF); K.bx(5, 1, -2.46, 2.6, .9, .1, GLS);
+      if (v !== 3) { for (const [x, z] of [[-12, -3], [-3, -6], [12, -6], [-8, 5], [4, 5]]) K.lamp(x, z, 4.5); K.flag(9, -4, 6, RED); }
+      for (const [x, z] of [[-13, -6], [0, -7], [13, 2], [-2, 6]]) K.tr(x, z, .8);
+    } },
+  };
+  const IDS = Object.keys(EL);
+
+  // one mesh of all the dioramas; pl: the places (x, y, z in the world); hAt(x, z): the land
+  function build(T3, places, hAt, opt) {
+    const v = (opt && opt.v) || 1, K = kit(), top = {}, info = {};
+    for (const id of IDS) {
+      const pl = places.find(p => p.id === id); if (!pl) continue;
+      const e = EL[id], k = e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5);
+      let mx = -1e9, mn = 1e9;
+      for (let i = -1; i <= 1; i += .5) for (let j = -1; j <= 1; j += .5) { const hh = hAt(cx + i * e.w / 2 * k, cz + j * e.d / 2 * k); mx = Math.max(mx, hh); mn = Math.min(mn, hh); }
+      let base = v === 2 ? hAt(cx, cz) + .08 : mx + .25, o0 = K.P.length / 3;
+      K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k });
+      if (e.hut) { base = mx + .05; K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k }); }   // (the huts: on the land, their plinths reach down the slope)
+      else if (v !== 2) K.slab(e.w, e.d, null, (base - mn) / k + 1.5);
+      e.f(K, v);
+      let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);
+      top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: e.w * k, d: e.d * k, az: e.az, pitch: e.pitch || 38 };
+    }
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(K.P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(K.N, 3));
+    g.setAttribute('color', new T3.Float32BufferAttribute(K.C, 3)); g.setIndex(K.I);
+    const mesh = new T3.Mesh(g, new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide })); mesh.frustumCulled = false;
+    return { mesh, verts: K.P.length / 3, top, info };
+  }
+
+  // the places' lots on the land (the world's metres about a place: half sizes, the offset): the ground's picture paints their lawns, soft edged
+  const lots = () => IDS.filter(id => !EL[id].hut).map(id => { const e = EL[id], k = e.s || .32; return { id, hw: e.w * k / 2, hd: e.d * k / 2, dx: e.dx || 0, dz: e.dz || 4.5 }; });
+  window.AtlasElementi = { build, IDS, lots };
+})();

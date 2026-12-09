@@ -131,7 +131,7 @@ function pravilo(Q, tracks, cats) {
   // the stars: 3 an event; the thresholds the plan's share of them (of 132: 44 events), at most the stars of the stages before without
   // their class cups (every stage can open without a car of a class)
   const zv = Q.stopnje.map((st, i) => 3 * (Q.pokali.filter(c => c.stopnja === i + 1).length + pos.filter(e => e.stopnja === i + 1).length));
-  const prag = K.PRAG.map((x, i) => Math.min(i === 1 ? x : Math.round(x * Q.max / 132), zv.slice(0, i).reduce((a, b) => a + b, 0)));
+  const prag = K.PRAG.map((x, i) => Math.min(x, zv.slice(0, i).reduce((a, b) => a + b, 0)));
   if (Q.max !== 3 * Q.vse.length || JSON.stringify(Q.pragovi) !== JSON.stringify(prag)) err.push('the thresholds ' + JSON.stringify(Q.pragovi) + ', not ' + JSON.stringify(prag));
   if (Q.pokali.length !== grupe.reduce((s, g) => s + g.cups.length, 0) + lg.length + fin.length) err.push('a cup of no kind');
   return err;
@@ -183,7 +183,7 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
     && cupIn(P, 's4-finale').stopnja === 5 && P.razredi.every(r => r.diff === 1) && S.every(st => P.razredi.filter(r => r.stopnja === st.n).length === 2));
   check('Atlas on the real path: ' + P.stopnje.map(st => st.dogodki.length).join('/') + ' events (' + P.vse.length + '; ' + P.posamezne.length + ' single, ' + P.pokali.length + ' cups, ' + P.razredi.length
     + ' class cups), ' + P.max + '★, the thresholds ' + P.pragovi.join('/'), P.stopnje.every((st, i) => st.dogodki.length === Math.max(K.VELIKOST[i], st.pokali.length + P.razredi.filter(r => r.stopnja === st.n).length + K.VRSTE_POS.length))
-    && P.max === 3 * P.vse.length && J(P.pragovi) === J(K.PRAG.map((x, i) => i === 1 ? x : Math.round(x * P.max / 132))));
+    && P.max === 3 * P.vse.length && J(P.pragovi) === J(K.PRAG));
   check('the numbering (the plan\'s »Pokal cest · Klub«): a first part plain, a second » II«, never » I« (fixed: it began at » II«)',
     P.pokali.some(c => c.name === 'Pokal cest · Klub' && c.en.name === 'Road Cup · Club') && !P.vse.some(c => / I( ·|$)/.test(c.name) || / I( ·|$)/.test(c.en.name)), P.pokali.map(c => c.name).join(', '));
   check('the class cups: an English name for every class of Core; a new class keeps its own name', P.razredi.every((r, i) => r.en.name !== 'Class Cup · ' + C.CATS[i].name)
