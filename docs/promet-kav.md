@@ -32,18 +32,7 @@ prodaje in proizvodnje (Rusija, Kazahstan, Uzbekistan, Latvija) in uvoza (Gruzij
 | 11 | klinast hatchback s 5 vrati iz 80. in 90. let, sprednji pogon | 4,0 m | Rusija (okoli 0,9 mio. v voznem parku), Kavkaz, Srednja Azija | [10] |
 | 12 | kompaktni hatchback s 5 vrati | 4,3–4,4 m | Rusija (okoli 0,75 mio. v voznem parku), Latvija, Kazahstan | [10] |
 
-Viri: [1] vozni park Rusije 2025 (2107 1,2 mio., kompaktna limuzina 1,1 mio., terenec 1 mio.):
-https://www.zr.ru/content/news/976689-nazvany-samye-populyarnye-avtom/ ; [2] prodaja Rusija 2025 (Autostat):
-https://finance.mail.ru/article/avtostat-prodazhi-novyh-lada-v-rf-v-2025-godu-snizilis-na-244-69194720/ ; [3] delež SUV v Rusiji 2025:
-https://www1.ru/en/news/2025/10/04/dolia-segmenta-krossoverov-na-rynke-novyx-masin-v-rossii-ustanovila-rekord.html ; [4] limuzine in hatchbacki
-v Rusiji 2025: https://www1.ru/en/news/2025/07/10/na-rossiiskom-avtorynke-pocti-ne-ostalos-xetcbekov.html ; [5] Kazahstan, najbolj prodajani
-2025: https://en.tengrinews.kz/kazakhstan_news/top-5-most-popular-car-brands-in-kazakhstan-named-269094 ; [6] Uzbekistan, prodaja in
-proizvodnja 2025: https://kun.uz/en/news/2025/10/10/uzbekistans-car-market-sees-growing-competition-as-chevrolet-share-drops ,
-https://stat.uz/en/press-center/news-of-committee/66468-2025-jilda-zbekistonda-eng-k-p-cobalt-avtomobili-ishlab-chi-arildi-4 ; [7] rabljeni v
-Rusiji 2025: https://www1.ru/en/news/2026/01/27/lada-2107-vozglavila-reiting-bu-avtomobilei-v-rossii-v-2025-godu.html ; [8] Latvija 2024:
-https://bestsellingcarsblog.com/2025/02/latvia-full-year-2024-skoda-kodiaq-upsets-toyota-rav4/ ; [9] Gruzija, uvoz po modelih:
-https://bm.ge/en/news/the-most-demanded-cars-in-georgia--ranking/85365 ; [10] vozni park Rusije 1. 7. 2025 (Autostat):
-https://www.autonews.ru/news/688363159a79476f4f1419f0 .
+Viri (naslov strani in spletno mesto; modeli in znamke iz virov niso prepisani): [1] vozni park Rusije 2025 (najpogostejša škatlasta limuzina 1,2 mio., kompaktna limuzina 1,1 mio., terenec 1 mio.): zr.ru ; [2] statistika registracij, prodaja novih vozil v Rusiji 2025: finance.mail.ru ; [3] delež SUV v Rusiji 2025: www1.ru ; [4] limuzine in hatchbacki v Rusiji 2025: www1.ru ; [5] Kazahstan, najbolj prodajani 2025: en.tengrinews.kz ; [6] Uzbekistan, prodaja in proizvodnja 2025: kun.uz, stat.uz ; [7] rabljeni v Rusiji 2025: www1.ru ; [8] Latvija 2024, prodaja po modelih: bestsellingcarsblog.com ; [9] Gruzija, uvoz po modelih: bm.ge ; [10] vozni park Rusije 1. 7. 2025 (statistika registracij): autonews.ru .
 
 ## Vozila
 
