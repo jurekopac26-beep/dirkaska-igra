@@ -3,7 +3,7 @@
 // light on the road and a glow round the lamp, fainter than at night; the dusk's light later than the golden hour (the sun and the sky's
 // light dimmer, the sky bluer). On NIZKA in the evening only the pools on the road (no poles, lamps nor glows); at night the floodlights
 // whole on every tier, as before; in the rain the wet road mirrors the lamps as strongly as they shine (none on NIZKA's evening). An endurance race's evening (setTodK): no lights by day, on from sunset, the night's full strength at
-// night. Jutro stays as it was (no lights). A test track (Jezero) as before: no floodlights at Večer, its dusk's light as it was.
+// night. Jutro stays as it was (no lights). (The test track Jezero is frozen, as if deleted: O-28-56.)
 //   node tests/browser/vecer.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -87,19 +87,6 @@ try {
     const n = await lights(page), wn = await wetLamps(page);
     T.check('Noč on NIZKA: the floodlights whole, as before (in the rain their reflections in full)', n.flood && n.pools > 50 && n.poles > 30 && n.heads === n.poles && n.glows > 30 && wn.n > 0 && Math.abs(wn.a - 0.38) < 0.01, JSON.stringify({ pools: n.pools, poles: n.poles, glows: n.glows, wet: wn }));
     T.check('no page errors (NIZKA)', errors.length === 0, errors.slice(0, 5).join(' | '));
-    await ctx.close();
-  }
-  // 3. a test track (Jezero, frozen until it is deleted: CLAUDE.md) at Večer: as before, no floodlights
-  {
-    const { page, errors, ctx } = await openGame(browser, srv.base + '/index.html', Object.assign({ detail: 'high', tod: 'dusk' }, base), { width: 640, height: 360 });
-    await race(page, 'jezero');
-    const d = await lights(page);
-    const k = await page.evaluate(() => { const V = Render.ext.vecer, def = window.__game.race.track.def; return { test: !!def.test, dusk: V.lampK(0.5, def), night: V.lampK(1, def), look: V.look(0.5, def, 0), stands: V.stands(Render.world, window.__game.race.track).glow.length }; });
-    await page.evaluate(() => Render.setAtmos({ season: 'summer', tod: 'night' }));
-    const wn = await wetLamps(page);
-    T.check('a test track (Jezero) at Večer as before: no floodlights, no stands\' lamps; at night the floodlights and their reflections in the rain as before', k.test && !d.flood && d.pools === 0 && k.dusk === 0 && k.night === 1 && k.look.glow === 1 && k.look.refl === 1 && !k.look.bare && k.stands === 0 && wn.n > 0 && Math.abs(wn.a - 0.38) < 0.01,
-      JSON.stringify({ flood: d.flood, k, wet: wn }));
-    T.check('no page errors (Jezero)', errors.length === 0, errors.slice(0, 5).join(' | '));
     await ctx.close();
   }
 } catch (e) {

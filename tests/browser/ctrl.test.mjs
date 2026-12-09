@@ -22,7 +22,7 @@ const init = () => {
 };
 const frames = (page, n = 2) => page.evaluate((n) => new Promise(r => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero' }, { width: 844, height: 390 }, { init });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'tuzla' }, { width: 844, height: 390 }, { init });
   const act = (a, sel) => page.evaluate(([a, sel]) => { const el = sel ? document.querySelector(sel) : null; window.__game.onAction(a, el); }, [a, sel || null]);
   const key = (code, k) => page.evaluate(([code, k]) => { window.dispatchEvent(new KeyboardEvent('keydown', { code, key: k || '' })); window.dispatchEvent(new KeyboardEvent('keyup', { code, key: k || '' })); }, [code, k]);
   const rows = () => page.evaluate(() => [...document.querySelectorAll('#ctrl-body .ctl-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
@@ -50,7 +50,7 @@ try {
 
   // 3. the race with them: I the throttle (W no more), J left (Space with it: nothing), D the brake
   await act('ctrl-done'); await act('settings-done');
-  await startTrack(page, 'jezero');
+  await startTrack(page, 'tuzla');
   await page.evaluate(() => { const g = window.__game; g.sim(9, false); });   // (past the lights)
   const drive = (codes) => page.evaluate(async (codes) => { for (const c of codes) window.dispatchEvent(new KeyboardEvent('keydown', { code: c }));
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const s = Object.assign({}, Input.state, { inHand: window.__game.race.player.inHand }); for (const c of codes) window.dispatchEvent(new KeyboardEvent('keyup', { code: c })); return s; }, codes);
@@ -78,7 +78,7 @@ try {
       pw === 'Pritisni gumb …' && p1.includes('Pavza Gumb 9 Gumb 4') && JSON.stringify(sp.pause) === '[{"t":"b","i":9},{"t":"b","i":4}]' && !('drift' in sp) && !('cam' in sp),
     JSON.stringify({ p0, pw, p1, sp }));
   await act('ctrl-done'); await act('settings-done');
-  await startTrack(page, 'jezero');
+  await startTrack(page, 'tuzla');
   await page.evaluate(() => { window.__game.sim(9, false); });
   const padSt = (b) => page.evaluate(async (b) => { const g = window.__game; window.__btn(window.__pad, b, 1); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const s = Object.assign({}, Input.state, { inHand: g.race.player.inHand, padHand: 'hand' in Input.pad, screen: g.screen }); window.__btn(window.__pad, b, 0); await new Promise(r => requestAnimationFrame(r)); return s; }, b);
@@ -121,7 +121,7 @@ try {
 
   // 9. the race on the wheel: the throttle pedal down, the wheel a little right: the car goes, steering in proportion
   await act('ctrl-done'); await act('settings-done');
-  await startTrack(page, 'jezero');
+  await startTrack(page, 'tuzla');
   await page.waitForFunction(() => window.__game.phase === 'racing', null, { timeout: 60000 });   // (the car still on the grid: the pedal starts it)
   const wr = await page.evaluate(async () => { window.__wheel.axes[2] = -1; window.__wheel.axes[0] = -0.1; const g = window.__game, P = g.race.player, v0 = P.speed;
     const t0 = g.race.time; for (let k = 0; k < 400 && g.race.time < t0 + 1.5; k++) await new Promise(r => setTimeout(r, 50));   // (1.5 s of the race: a software-drawn frame can be slow)

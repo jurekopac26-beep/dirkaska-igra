@@ -1,4 +1,4 @@
-// The timing tower and the lap table: a race at Jezero Ring (22 cars, on autopilot): upright, the tower at the right, right under the map: the
+// The timing tower and the lap table: a race at Zandvoort (22 cars, on autopilot): upright, the tower at the right, right under the map: the
 // leader (VODI), the first three and the player with the two ahead and behind, the gaps growing down the order, the player's
 // row lit; switched off in the settings: gone. On its side: at the right under the map, the player with one ahead and behind. The results:
 // every driver's laps (3 each for those at the line), the race's fastest lap in purple once, the pit stops.
@@ -9,8 +9,8 @@ const T = checker('tower');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', tower: 2 }, { width: 390, height: 844 }, { seed: 7 });
-  await startTrack(page, 'jezero');
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', tower: 2 }, { width: 390, height: 844 }, { seed: 7 });
+  await startTrack(page, 'zandvoort');
   await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(22, true); g.resume(); });
   // (the tower is drawn four times a second of the race; a slow software renderer takes a few frames to get there, on a busy machine over 20 s: read it once it shows
   // the order as it is now)

@@ -4,7 +4,7 @@
 // circuit) and Tianmen (an open road) take it, every road mesh and the lines; the same world built without it has as many meshes and
 // vertices (no draw call and no vertex more), and the picture from the chase camera changes only with the wear's strengths (the same frame
 // twice is the same picture); Livorno's centre line by the country's rules (World.cesta.crte: Italy, white, dashes and solid before the
-// bends); every track of PROGE is in the game and its country in the table of markings; a track not in PROGE is built as before (Jezero);
+// bends); every track of PROGE is in the game and its country in the table of markings; a track not in PROGE is built as before (Tuzla);
 // on NIZKA the programs compile too; no errors.
 // The second piece (docs/realizem.md »E0, drugi kos«): an open road's asphalt ends in a broken edge in the road's shader, the shoulder's
 // gravel in the bites (Tianmen: the profile 4096 x 2, most of the two edges broken, every line mesh with its place on the road, ceSO, and
@@ -38,7 +38,8 @@ const look = (page) => page.evaluate(() => {
 });
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 });
-  const tab = await page.evaluate(() => { const C = World.cesta, ids = Object.keys(C.PROGE), by = new Map(Core.TRACKS.map(d => [d.id, d]));
+  // (a frozen track's row in the table (Hải Vân, Sogeri, Irishtown) is as if deleted with it, O-28-56: not looked for in the game)
+  const tab = await page.evaluate(() => { const C = World.cesta, fz = new Set(TRACK_DEFS.filter(d => d.test || d.pending).map(d => d.id)), ids = Object.keys(C.PROGE).filter(id => !fz.has(id)), by = new Map(Core.TRACKS.map(d => [d.id, d]));
     return { ids, missing: ids.filter(id => !by.has(id)), noCountry: ids.filter(id => by.has(id) && !C.CRTE[by.get(id).name.slice(by.get(id).name.lastIndexOf(',') + 1).trim()]),
       kinds: ids.filter(id => !['dirka', 'cesta'].includes(C.PROGE[id].vrsta)) }; });
   T.check('the tracks that take the look are in the game, each a circuit or an open road, its country in the table of markings',
@@ -72,9 +73,9 @@ try {
   // a track not in the table is built as before; and Spa without the look (taken out of the table for one build): as many meshes and
   // vertices (no draw call and no vertex more), the builder's material on the road
   const off = await page.evaluate(() => { const C = World.cesta, keep = C.PROGE.spa; delete C.PROGE.spa; return !!keep && (window.__cestaSpa = keep, true); });
-  await startTrack(page, 'jezero');
-  const jez = await look(page);
-  T.check('a track not in the table (Jezero) is built as before: nothing takes the look', jez.cesta === null && jez.road === 0 && jez.paint === 0 && jez.plain > 0, JSON.stringify(jez));
+  await startTrack(page, 'tuzla');
+  const tuz = await look(page);
+  T.check('a track not in the table (Tuzla) is built as before: nothing takes the look', tuz.cesta === null && tuz.road === 0 && tuz.paint === 0 && tuz.plain > 0, JSON.stringify(tuz));
   await startTrack(page, 'spa');
   const spa0 = await look(page);
   await page.evaluate(() => { World.cesta.PROGE.spa = window.__cestaSpa; });
