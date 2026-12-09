@@ -46,3 +46,11 @@ Orodje: `node tools/shot.mjs montreal --m 440,590 --lezece --q dd=<a|b|c>`.
 ## Odločitev
 
 Kartica `dd-montreal` (stran Odločitve): A, B ali C. Ob »ok« se `MT_DD_ON` postavi na `true` z izbrano ravnjo v `MT_DD_DEF`.
+
+## Mostovi (popis #1625)
+
+Po popisu železnic in mostov (Montréal nima železnice v svetu):
+
+- Prosti konci krova (Avenue Pierre-Dupuy, Concorde) imajo betonski opornik; kjer je do 60 m suhega terena (OSM voda, meja višinske mreže), še klančino s travnatim nasipom 1 : 1,5. Vzhodna konca pri (-165; -638) in (-173; -656): opornik in klančina.
+- Zahodni razpon Concorde se ne odreže več z radijem 520 m, ampak sega čez reko do brega (OSM voda); na bregu opornik.
+- Konec nad progo pri (-488; -642) ostane brez opornika (ne sme stati na asfaltu). Kulisa Jacques-Cartier (1163 m, megla) nespremenjena.
