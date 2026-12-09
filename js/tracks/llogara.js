@@ -2,7 +2,7 @@
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Llogara (Albania, the Ceraunian Mountains above the Ionian Sea): 7.5 km of the old road SH8 over the pass, not the new tunnel: from ~574 m in
-  // the forest of the north side (past the memorial of 1943 and a spring: for now the HUD's signs only, neither is built in js/world-llogara.js), then through black pine and fir up six hairpins (def.curves) and on through the forest past the old concrete bunkers to
+  // the forest of the north side (past the memorial of 1943 and the trough of a spring at the rest place, both built as shapes in js/world-llogara.js), then through black pine and fir up six hairpins (def.curves) and on through the forest past the old concrete bunkers to
   // the saddle of Qafa e Llogarasë (~1027 m), across the top past the viewpoint, the restaurants, the hotel and the monument, and down the
   // open south face with the whole coast below, past the wayside shrine and the seventh hairpin to the paragliders' launch (~905 m). One card,
   // four ways to drive it (def.modes), as Bâlea: a race against the rivals over the closed road, a time trial, a duel with one rival on the open
@@ -42,7 +42,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Gozd · 586 m", "d": 110.0, "say": ["Straight into the bends in the pines, a long climb ahead!", "Up through the forest, the pass is still four hundred metres above you!"]},
-      {"n": "Spomenik 1943 · 730 m", "d": 1549.0, "say": ["Past the memorial of 1943 on the left, deep in the forest!", "The old memorial by the road, and on up through the trees!"]},
+      {"n": "Spomenik 1943 · 730 m", "d": 1549.0, "say": ["Past the memorial of 1943 on the right, deep in the forest!", "The old memorial by the road, and on up through the trees!"]},
       {"n": "Izvir · 769 m", "d": 1859.0, "say": ["Past the spring by the road, keep climbing!", "The water by the roadside, and the bends tighten again!"]},
       {"n": "Serpentina 1 · 916 m", "d": 3765.0, "say": ["Hairpin one, and up into the pines!", "Into the first hairpin, five more to come in the forest!"]},
       {"n": "Serpentina 2 · 921 m", "d": 3861.0, "say": ["Straight into hairpin two, no breather in between!", "Hairpin two, past the spring trough by the road!"]},

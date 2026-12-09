@@ -2,8 +2,8 @@
    WORLD — Llogara, Albania (docs/proge/llogara.md): the old road over the Llogara Pass above the Ionian Sea, built by the shared world of the
    mountain passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.llogara) and its own landmarks (L.pre, L.extra): the
    black pines along the road and lone ones on the open top and the south face (their own instanced trees, among the shared builder's firs of
-   the forest), the concrete bunkers of the old defences, the fountains of the two springs by the road, the monument above the pass (a shape
-   only), the wayside shrine, the guidepost, the information board at the car park by the line
+   the forest), the concrete bunkers of the old defences, the fountains of the two springs by the road, the memorial of 1943 in the forest of the north side and
+   the trough of the spring at the rest place above it (shapes only), the monument above the pass (a shape only), the wayside shrine, the guidepost, the information board at the car park by the line
    (blank), the viewpoint terrace on the knoll west of the pass (flags, a dry-stone wall, a bench), and at the line the paragliders' launch: its windsock, the wings laid out on the grass, a few in
    the air over the slope (World.update: out.dyn.ext). Places from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
    ========================================================================= */
@@ -43,6 +43,10 @@
   const BUNKERS = [[1367.5, 3464.4], [1360.7, 3474.7], [1328.8, 3507.1], [2355.2, 4344.2]];   // (the concrete pillboxes in the pines below the pass and on the south face)
   const FOUNTAINS = [[918.3, 2820.2], [1070.6, 3029.1]];   // (the water point by the first hairpins, the spring by the fifth)
   const MONUMENT = [1998.7, 3859.1], SHRINE = [2314.4, 4329.6], GUIDE = [1869.3, 3742.8];
+  // (lower down in the forest of the north side, OpenStreetMap read 9. 12. 2026: the memorial of 1943 (historic=memorial, n9282711696; d ~1,550 m,
+  // 730 m, 7 m right of the road's middle) and the drinking water of the rest place by the road (amenity=drinking_water, n11355452625;
+  // d ~1,860 m, 769 m, 28 m off the road): a shape only, no words, letters, signs or stars)
+  const MEMORIAL = [373.2, 1034.5], TROUGH = [405.3, 1307.2];
   // (by the road, OpenStreetMap read 23. 11. 2026: the information point at the car park by the line, the viewpoint on the knoll west of the
   // pass, 58 m from the road)
   const BOARD = [2072.5, 4701.1], VIEW = [1527.2, 3714.9];
@@ -65,6 +69,8 @@
     for (const [x0, z0] of BUNKERS) { const [x, z, hd, sd] = besideRoad(x0, z0, 3.5); marks.push(['bunker', x, z, hd, sd]); exclPush(x, z, 3.2); }
     for (const [x0, z0] of FOUNTAINS) { const [x, z, hd, sd] = besideRoad(x0, z0, 1.6); marks.push(['fountain', x, z, hd, sd]); exclPush(x, z, 2.6); }
     { const [x, z, hd, sd] = besideRoad(MONUMENT[0], MONUMENT[1], 3.0); marks.push(['monument', x, z, hd, sd]); exclPush(x, z, 4.5); }
+    { const [x, z, hd, sd] = besideRoad(MEMORIAL[0], MEMORIAL[1], 2.2); marks.push(['memorial', x, z, hd, sd]); exclPush(x, z, 3.4); }
+    { const [x, z, hd, sd] = besideRoad(TROUGH[0], TROUGH[1], 1.6); marks.push(['trough', x, z, hd, sd]); exclPush(x, z, 2.8); }
     { const [x, z, hd, sd] = besideRoad(SHRINE[0], SHRINE[1], 1.2); marks.push(['shrine', x, z, hd, sd]); exclPush(x, z, 1.6); }
     { const [x, z, hd, sd] = besideRoad(GUIDE[0], GUIDE[1], 1.4); marks.push(['guide', x, z, hd, sd]); exclPush(x, z, 1.4); }
     { const [x, z, hd, sd] = besideRoad(BOARD[0], BOARD[1], 1.2); marks.push(['board', x, z, hd, sd]); exclPush(x, z, 1.8); }
@@ -119,7 +125,7 @@
   /* ---- the landmarks and the pines, after the rest of the pass is built ---- */
   LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), sStart = T.startS, sFin = T.finishS;
-    const st = { pines: 0, bushes: 0, bunkers: 0, fountains: 0, monuments: 0, shrines: 0, guideposts: 0, boards: 0, views: 0, wings: 0, gliders: 0, sea: 0, coast: 0, coastTris: 0 };
+    const st = { pines: 0, bushes: 0, bunkers: 0, fountains: 0, troughs: 0, memorials: 0, monuments: 0, shrines: 0, guideposts: 0, boards: 0, views: 0, wings: 0, gliders: 0, sea: 0, coast: 0, coastTris: 0 };
     const con = [0.62, 0.61, 0.58], conD = [0.5, 0.49, 0.46], stone = [0.7, 0.68, 0.62], dark = [0.06, 0.06, 0.07];
     for (const [what, x, z, hd, sd] of marks) {
       const g = scen.get(x, z), y = G(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
@@ -139,6 +145,27 @@
         ouRod(g, [x + nx * 0.15, y + 0.95, z + nz * 0.15], [x - nx * 0.25, y + 0.92, z - nz * 0.25], 0.035, [0.55, 0.57, 0.6], 4);
         box(g, x - nx * 0.25, y - 0.3, z - nz * 0.25, 1.6, 0.75, 0.6, hd, [0.62, 0.61, 0.57], [0.16, 0.24, 0.27]);
         st.fountains++;
+      } else if (what === 'memorial') {   // the memorial of 1943: a squat obelisk of rough grey stone on two steps, its face to the road with a blank
+        // plaque of dark stone (no words, no star), a low kerb of stone around it
+        const sv = vary([0.6, 0.59, 0.55], RL, 0.03), fx = x - nx * 0.39, fz = z - nz * 0.39;
+        box(g, x, y - 0.35, z, 2.6, 0.55, 2.6, hd, [0.55, 0.54, 0.5]);
+        box(g, x, y + 0.2, z, 1.6, 0.35, 1.6, hd, sv);
+        box(g, x, y + 0.55, z, 0.76, 1.6, 0.76, hd, [0.68, 0.66, 0.61]);
+        cone(g, x, y + 2.15, z, 0.54, 0.75, 4, [0.68, 0.66, 0.61], [0.72, 0.7, 0.65], hd + Math.PI / 4);
+        box(g, fx, y + 0.95, fz, 0.6, 0.7, 0.03, hd, [0.24, 0.24, 0.25]);
+        for (const u of [-1.55, 1.55]) {   // (the kerb: four low stone sides)
+          box(g, x + c * u, y - 0.15, z + s * u, 0.18, 0.3, 3.3, hd, [0.5, 0.49, 0.46]);
+          box(g, x + nx * u, y - 0.15, z + nz * u, 3.3, 0.3, 0.18, hd, [0.5, 0.49, 0.46]);
+        }
+        st.memorials++;
+      } else if (what === 'trough') {   // the drinking water of the rest place: a long trough of concrete on the ground, a low stone back with a
+        // steel spout running into it, a flat stone to stand on in front
+        const tv = vary(conD, RL, 0.04), bx = x + nx * 0.45, bz = z + nz * 0.45;
+        box(g, bx, y - 0.3, bz, 2.6, 1.35, 0.4, hd, vary(stone, RL, 0.05), [0.76, 0.74, 0.7]);
+        ouRod(g, [x + nx * 0.25, y + 0.78, z + nz * 0.25], [x - nx * 0.1, y + 0.74, z - nz * 0.1], 0.03, [0.55, 0.57, 0.6], 4);
+        box(g, x - nx * 0.15, y - 0.3, z - nz * 0.15, 2.4, 0.78, 0.7, hd, tv, [0.15, 0.23, 0.27]);
+        box(g, x - nx * 0.95, y - 0.12, z - nz * 0.95, 1.4, 0.14, 0.7, hd, [0.58, 0.57, 0.53]);
+        st.troughs++;
       } else if (what === 'monument') {   // the monument above the pass: a stele of pale stone on a stepped plinth, a bronze panel without words
         for (let k = 0; k < 3; k++) box(g, x, y - 0.4 + k * 0.3, z, 4.2 - k * 1.0, 0.7, 3.2 - k * 0.8, hd, vary([0.6, 0.59, 0.56], RL, 0.03));
         box(g, x, y + 0.6, z, 1.3, 4.6, 0.7, hd, [0.82, 0.8, 0.76], [0.86, 0.84, 0.8]);
