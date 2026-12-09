@@ -159,7 +159,9 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
-### `realizem-g-quezaltepeque` (6. 12. 2026, PR #1582, jure.kopac26)
+### `realizem-g-quezaltepeque` (6. 12. 2026, PR #1582, jure.kopac26) — odgovorjeno: A (8. 12.)
+
+Odgovor (kartica `realizem-g-quezaltepeque-0712`, 8. 12. 2026): **A**, izmerjeni odtenek privzet, brez stikala; B odstranjena 9. 12. (PR #1582).
 
 Realizem G za Quezaltepeque (rastje po meritvah; `docs/proge/quezaltepeque.md`). Meritev ob progi: 42 % dreves, v igri 7 % (grmičevje namesto njih). Kaj naj bo?
 

@@ -143,7 +143,7 @@ Naslednji je kos 2 (kompleti rastja po podnebju), nato 3 in 4. Za naprej:
 Veja `realizem/g-quezaltepeque` (osnova `zbirna/realizem-g`), jure.kopac26, PR #1582. Vzorec dirkališča na skupnem graditelju (`js/world-rbring.js`: množilnik na materialu tal). Podrobnosti: `docs/proge/quezaltepeque.md`.
 
 - **Meritev** (pas 8–60 m, 65 odsekov): trava 50,6 %, drevesa 42,4 %, pozidano 4,5 %, grmovje 2,2 %; trava in pozidano se z `def.lc` ujemata (0,95 in 0,94), drevesa ne (0,36; v igri 7,4 % dreves, 39,5 % grmičevja).
-- **Možnost A (privzeta):** odtenek tal ×1,113 / 0,967 / 1,293 in listja ×1,045 / 0,979 / 1,355; lava in tla ob hišah izvzeta (`QZ_TLA`). 235 klicev, 424 tisoč oglišč, kot prej.
-- **Možnost B (stikalo `?qzb=1`):** v grmičevju zunaj lave delež dreves po izmerjeni višini krošenj (56 % ob progi, po odsekih 0–79 %; 24 % dlje). 238 klicev, 433 tisoč oglišč.
-- **Odprto:** izbira A ali B (vprašanje `realizem-g-quezaltepeque`); referenca sveta za `quezaltepeque` se osveži samo z `golden.yml`; prekrivanje z `dodelava/quezaltepeque` (#1323) v `js/world-quezaltepeque.js`.
+- **Odtenek (izbira A, 8. 12. 2026, privzet brez stikala):** odtenek tal ×1,113 / 0,967 / 1,293 in listja ×1,045 / 0,979 / 1,355; lava in tla ob hišah izvzeta (`QZ_TLA`). 235 klicev, 424 tisoč oglišč, kot prej.
+- **Možnost B** (drevesa po višini krošenj) ni izbrana; 9. 12. odstranjena.
+- **Odprto:** referenca sveta za `quezaltepeque` se osveži samo z `golden.yml`; prekrivanje z `dodelava/quezaltepeque` (#1323) v `js/world-quezaltepeque.js`.
 
