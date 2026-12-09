@@ -886,21 +886,21 @@
   }
  },
  "llogara": {
-  "meshes": 2001,
-  "verts": 1055786,
+  "meshes": 2138,
+  "verts": 1072482,
   "instances": 53811,
   "props": 84,
   "crowd": 190,
-  "world": "353378a7",
+  "world": "53253d2f",
   "propsHash": "624ff85f",
   "floor": "52b992d5/8708",
   "groups": {
-   "-:MeshLambertMaterial": "cea239a2",
+   "-:MeshLambertMaterial": "8b2bd97a",
    "-:MeshPhongMaterial": "4e47e959",
    "-:MeshBasicMaterial": "ea147380",
    "paragliders:MeshLambertMaterial": "1f9731fd",
    "rob:MeshLambertMaterial": "e568d295",
-   "irFar:MeshLambertMaterial": "ca4cc7c1",
+   "irFar:MeshLambertMaterial": "26d427d1",
    "crowd:MeshLambertMaterial": "aaad09b9",
    "ao:MeshBasicMaterial": "9800e1e4",
    "tyremarks:MeshBasicMaterial": "86e91d27",
@@ -908,7 +908,8 @@
    "life:MeshLambertMaterial": "7878b68e",
    "lifeShadow:MeshBasicMaterial": "88e9505a",
    "life:MeshBasicMaterial": "cb1d994b",
-   "dolina:MeshLambertMaterial": "40f69895"
+   "dolina:MeshLambertMaterial": "40f69895",
+   "llCoast:MeshLambertMaterial": "2b52bf82"
   }
  },
  "portomoniz": {
@@ -1677,24 +1678,27 @@
   }
  },
  "koror": {
-  "meshes": 1861,
-  "verts": 1173254,
+  "meshes": 1909,
+  "verts": 1226728,
   "instances": 30575,
   "props": 73,
   "crowd": 182,
-  "world": "9caed045",
+  "world": "43243829",
   "propsHash": "9d25d5e",
   "floor": "de37c278/7308",
   "groups": {
-   "-:MeshLambertMaterial": "737d813",
+   "-:MeshLambertMaterial": "a3977fb0",
    "-:MeshPhongMaterial": "c0bc81",
    "-:MeshBasicMaterial": "4d180b1f",
    "rob:MeshLambertMaterial": "710f4142",
-   "irFar:MeshLambertMaterial": "7f99df0c",
+   "irFar:MeshLambertMaterial": "2288310b",
    "crowd:MeshLambertMaterial": "9dceca14",
    "ao:MeshBasicMaterial": "dd182dee",
    "tyremarks:MeshBasicMaterial": "a1072e7",
-   "roadwear:MeshLambertMaterial": "3c8ef049"
+   "roadwear:MeshLambertMaterial": "3c8ef049",
+   "life:MeshLambertMaterial": "e4b60832",
+   "lifeShadow:MeshBasicMaterial": "3d47cdc3",
+   "life:MeshBasicMaterial": "631a8a31"
   }
  },
  "vaoala": {

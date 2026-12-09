@@ -228,6 +228,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    // the commentator's own lines on this circuit (Comm: instead of the Nordschleife's one-lap welcome)
+    comm: {
+      introOne: ['Welcome to {track}, in the pine woods on the east side of Riga! One lap of three and a half kilometres, and you start {grid}.', 'Here we are at {track}. One lap, clockwise, down to the lake and up over the dunes, and you line up {grid}.', 'Welcome to {track}! {cars} cars, one lap through the forest park, and you start {grid} on the main straight.'],
+    },
     turns: %(turns)s,   // the corners' apexes: the right kink, the hairpin, the left after it, the right in the woods, the right before the lake, the left by the lake, the west corner, the north corner, the right on the climb, the left on the top, the right before the straight, the left onto it
     pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the start line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.bikernieki.pitBox)
