@@ -176,7 +176,7 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     F.slice(1, -1).every(f => T.names.some(q => q.n === f[1] && Math.abs(q.d - f[0]) < 1)) && fen.join(' | ') === 'START | Stone Terraces | Nho Quế Canyon | Monument | FINISH', fen.join(' | '));
 }
 
-// Realizem E (docs/realizem/paket-e.md, #1025): the side roads from OpenStreetMap (def.stranske, World.cesta.stranske in js/world-kratke.js)
+// Realizem E (docs/realizem/paket-e.md, #1025): the side roads from OpenStreetMap (def.stranske, World.cesta.stranske, drawn by js/world-mapileng.js since 9. 12.)
 // only for the look: the track's model the same without it (the line, the heights, the barriers' lines), the road from its mouth at most
 // ~60 m into the land, at their real width (tracks or drives: 3.5 m)
 {
@@ -184,6 +184,10 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   const len = (def.stranske || []).map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
   check('road: the two side roads from OpenStreetMap (Realizem E) only for the look: the model the same without them, at most ~60 m from the road, 3.5 m wide',
     len.length === 2 && same && len.every(l => l > 5 && l < 70) && def.stranske.every(r => r[3] === 3.5), `${len.length} roads, ${len.map(l => l.toFixed(0)).join(', ')} m`);
+  // (the road's own world draws them: before 9. 12. only js/world-kratke.js had the block, so the roads stayed in the data, unseen)
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-mapileng.js'), 'utf8');
+  check('road: js/world-mapileng.js lays the side roads (World.cesta.stranske: their strips, shoulders, mouths and posts)',
+    ['World.cesta.stranske(T, def.stranske', 'SR.asfalt(', 'SR.robovi(', 'SR.predmeti(', 'SR.rez['].every(k => src.includes(k)));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
