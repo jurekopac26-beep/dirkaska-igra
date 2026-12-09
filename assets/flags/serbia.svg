@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <title>Serbia</title>
+  <!-- Ratio 2:3. The national flag (narodna zastava, the Law on the appearance and use of the coat of arms, flag and anthem of the Republic
+       of Serbia, 2009): three equal horizontal bands, red, blue, white, without the coat of arms. Red #C6363C, blue #0C4076, white #FFFFFF. -->
+  <rect width="1200" height="800" fill="#FFFFFF"/>
+  <rect width="1200" height="533.3" fill="#0C4076"/>
+  <rect width="1200" height="266.7" fill="#C6363C"/>
+</svg>

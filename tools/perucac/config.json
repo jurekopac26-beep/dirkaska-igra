@@ -1,0 +1,44 @@
+{
+  "id": "perucac",
+  "about": "Perućac, Srbija (id perucac): 4,5 km of the road from Perućac up towards Mitrovac on Tara, in the national park, with three short rock tunnels and three serpentines (docs/predlogi-prog-4-12.md)",
+  "box": [
+    43.935,
+    19.385,
+    43.972,
+    19.44
+  ],
+  "closed": false,
+  "route": [
+    [43.957807, 19.40928, null, "run-up for the grid | tertiary, 220 m before the start line"],
+    [43.958189, 19.408057, null, "tertiary, 110 m before the start line"],
+    [43.958359, 19.406727, null, "start | tertiary, w969552162, s 0 m"],
+    [43.959083, 19.403366, null, "tertiary, w969552162, s 304 m"],
+    [43.958973, 19.40236, null, "tertiary, w459225013, s 614 m"],
+    [43.957835, 19.405462, null, "tertiary, w459225013, s 918 m"],
+    [43.956018, 19.408099, null, "tertiary, w459225013, s 1219 m"],
+    [43.954746, 19.411455, null, "tertiary, w459225013, s 1529 m"],
+    [43.954765, 19.41011, null, "tertiary, w459225013, s 1853 m"],
+    [43.955653, 19.406633, null, "tertiary, w459225011, s 2158 m"],
+    [43.956979, 19.403393, null, "tertiary, w459225011, s 2466 m"],
+    [43.956672, 19.40355, null, "tertiary, w459225011, s 2776 m"],
+    [43.954998, 19.406521, null, "tertiary, w459225011, s 3082 m"],
+    [43.953886, 19.409581, null, "tertiary, w459225011, s 3387 m"],
+    [43.952631, 19.412438, null, "tertiary, w459225007, s 3690 m"],
+    [43.952626, 19.415857, null, "tertiary, w459225007, s 3997 m"],
+    [43.951507, 19.418829, null, "tertiary, w459225007, s 4300 m"],
+    [43.949893, 19.420293, null, "finish | tertiary, w459225007, s 4520 m"],
+    [43.949192, 19.421312, null, "tertiary, 125 m past the finish line"],
+    [43.948669, 19.422522, null, "past the finish | tertiary, 250 m past the finish line"]
+  ],
+  "prefer": [],
+  "geoRoads": [],
+  "geoWater": [
+    "Drina",
+    "Врело"
+  ],
+  "marks": [],
+  "places": [],
+  "dist": {
+    "grid": 700
+  }
+}

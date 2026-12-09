@@ -489,6 +489,13 @@
   "maxKverts": 352,
   "jsMs": 0.44
  },
+ "perucac": {
+  "calls": 144,
+  "maxCalls": 160,
+  "kverts": 301,
+  "maxKverts": 414,
+  "jsMs": 1.23
+ },
  "cpalace": {
   "calls": 206,
   "maxCalls": 236,
