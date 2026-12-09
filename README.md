@@ -96,7 +96,6 @@ Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurs
 - [Ghoufi, Alžirija](docs/proge/ghoufi.md)
 - [Trebević, Bosna in Hercegovina](docs/proge/trebevic.md)
 - [Chamarel, Mavricij](docs/proge/chamarel.md)
-- [Gaub, Namibija](docs/proge/gaub.md)
 - [Gako, Ruanda](docs/proge/gako.md)
 
 Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
@@ -680,8 +679,3 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Višine in teren Arifjana (tudi pogled v daljavo): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Arifjana: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Zastava Kuvajta v meniju in ob progi (`assets/flags/kuwait.svg`): državni simbol, narisan po uradnem opisu (1961), brez avtorskih pravic.
-- Proga Gaub (sredinska črta ceste C14 čez prelaz Gaub, vodotoki, tabla na južnem povratniku): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), prek [OSM API](https://api.openstreetmap.org). Iz njih izpeljani podatki v `js/tracks/gaub.js` in `js/data/gaub.js` so na voljo pod ODbL 1.0.
-- Višine in teren Gauba (tudi pogled v daljavo): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
-- Raba tal Gauba: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Drevesa Gauba (višina krošenj): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Zastava Namibije v meniju (`assets/flags/namibia.svg`): državni simbol, narisan po uradnem opisu (1990), brez avtorskih pravic.

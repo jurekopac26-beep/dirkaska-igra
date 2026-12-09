@@ -12,7 +12,7 @@ Odločitev uporabnika 29. 11. 2026 ob ~2.40 (račun biketraveler, v pogovoru): �
 | 5 | Gako, Ruanda | `gako` | makadam (Bugesera, rdeča zemlja) | izsek iz ~8,4 km |
 | 6 | Moldo-Ašuu, Kirgizistan | `moldoashuu` | ozka cesta ob prepadu (kot Killar) | |
 | 7 | Matebeng, Lesoto | `matebeng` | ozka cesta ob prepadu | |
-| 8 | Gaub, Namibija | `gaub` | ozka cesta ob prepadu | |
+| 8 | Gaub, Namibija | `gaub` | ozka cesta ob prepadu | ustavljena (odločitev uporabnika 9. 12. 2026), ne gre v igro |
 | 9 | Lahıc, Azerbajdžan | `lahic` | ozka cesta ob prepadu | |
 | 10 | Hatubuilico, Vzhodni Timor | `hatubuilico` | ozka cesta ob prepadu (prepad v virih šibek) | |
 | 11 | Dalbeattie, Škotska | `dalbeattie` | rally makadam, gozd | |
