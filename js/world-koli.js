@@ -405,7 +405,7 @@
       roofs: [[0.28, 0.29, 0.31], [0.4, 0.18, 0.14], [0.5, 0.52, 0.54]] },
     skiers: 50, nets: true, snowbanks: true,
     animals: [],
-    keepOut: (push) => { PLAN = plan(push); },
-    extra,
+    keepOut: (push) => { PLAN = plan(push); if (World.k15 && World.k15.koli) World.k15.koli(push); },   // (Realizem 15: no trees on what js/world-realizem15-koli.js draws)
+    extra,   // (also calls goreRob, the roadside ground for the chase camera: js/world-chase-bt19.js)
   });
 })();
