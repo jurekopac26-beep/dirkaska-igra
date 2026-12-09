@@ -21,7 +21,7 @@
   const API = World.api, { box, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrGround, vrNear, vrWater } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const HD_ON = false, HD_DEF = 'A';   // (the recommended option, shown once HD_ON is true: after the »ok«)
+  const HD_ON = true, HD_DEF = 'C';   // (the full option C, default after the »ok«)
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
