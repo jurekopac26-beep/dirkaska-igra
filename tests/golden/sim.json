@@ -6468,11 +6468,11 @@
   }
  },
  "tapini/race/cs": {
-  "digest": "59c2c48b0ec59a6ad90a22eb",
-  "lead": 556.8,
+  "digest": "c5eaaf90156d0cc89543a114",
+  "lead": 1048.3,
   "car0": [
-   145.65,
-   -313.52
+   154.93,
+   -779.05
   ],
   "cover": {
    "dmg": 0,
@@ -6482,25 +6482,25 @@
   }
  },
  "tapini/demo/cs": {
-  "digest": "a54ff150c034ba751b541464",
-  "lead": 466.1,
+  "digest": "d78c2bd1ba2557f72c6e9a44",
+  "lead": 750.4,
   "car0": [
-   50.19,
-   -34.87
+   142.01,
+   -495.16
   ],
   "cover": {
    "dmg": 0,
-   "loose": 4,
+   "loose": 7,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tapini/upg/cs": {
-  "digest": "cdf0e4f7be407f8a58d39aee",
-  "lead": 555.7,
+  "digest": "afc42a3f17c4e4fdf871d121",
+  "lead": 1047.1,
   "car0": [
-   146.24,
-   -312.51
+   155.74,
+   -778.19
   ],
   "cover": {
    "dmg": 0,
@@ -6510,11 +6510,11 @@
   }
  },
  "tapini/crash/cs": {
-  "digest": "6ead6b9256affd8d4a130512",
-  "lead": 556.8,
+  "digest": "77b4f1b55c5a2edea6b8f223",
+  "lead": 1048.3,
   "car0": [
-   145.64,
-   -313.54
+   154.94,
+   -779.04
   ],
   "cover": {
    "dmg": 0.3,
@@ -6524,11 +6524,11 @@
   }
  },
  "tapini/formula/cs": {
-  "digest": "ba83269ec1d22d13618d6a13",
-  "lead": 556.2,
+  "digest": "4f01886e394a0aed81d44f7c",
+  "lead": 1047.7,
   "car0": [
-   145.98,
-   -312.94
+   155.83,
+   -779.11
   ],
   "cover": {
    "dmg": 0.57,
@@ -6538,28 +6538,28 @@
   }
  },
  "tapini/lm/cs": {
-  "digest": "7e10b637815f984b7be6f6c6",
-  "lead": 557,
+  "digest": "2b654b41faa7b23601236b9d",
+  "lead": 1048.6,
   "car0": [
-   145.58,
-   -313.64
+   155.17,
+   -779.68
   ],
   "cover": {
-   "dmg": 0.91,
+   "dmg": 0.86,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tapini/car/cs": {
-  "digest": "586824bacd189977b0670999",
-  "lead": 557.1,
+  "digest": "ba587247ea442f5433607459",
+  "lead": 1048.6,
   "car0": [
-   145.52,
-   -313.74
+   154.75,
+   -779.24
   ],
   "cover": {
-   "dmg": 0.6,
+   "dmg": 0.29,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
