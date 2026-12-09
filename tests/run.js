@@ -116,7 +116,7 @@ function shareOf(list, k, n) {
 // test itself, and the tests RELATED gives for it (the big shared files, which no name matches)
 const RELATED = [
   [/^js\/data\/|^index\.html$/, ['browser/nalozi-podatke.test.mjs']],   // (the tracks' scenery data loaded only when the track is chosen: js/nalozi-podatke.js, docs/nalaganje-telefon.md)
-  [/^js\/world-(prelaz|gore)\.js$/, ['lod-dreves.test.js']],   // (the trees' LOD past ~90 m on NIZKA: docs/optimizacija-lod-dreves.md)
+  [/^js\/world-(prelaz|gore)\.js$/, ['lod-dreves.test.js']],   // (the trees' LOD past 60 m on NIZKA: docs/optimizacija-lod-dreves.md)
   [/^js\/render\.js$/, ['promet-barve.test.js']],   // (the traffic's colours: none dark, CLAUDE.md »Barve avtov«)
   [/^(js|css)\/|^index\.html$|^garaza\.html$|^sw\.js$|^tools\/stamp\.js$/, ['stamp.test.js']],   // (the pages' links: every file there, no stamps; the publish step's stamping)
   [/^js\/menu(-data)?\.js$|^tools\/predogled|^sw\.js$|^\.github\/workflows\/stran\.yml$/, ['predogled.test.js']],   // (the site's previews: main's videos in the menu's vidSrc, main's files of assets/ through the preview's sw.js)
