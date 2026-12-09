@@ -1,4 +1,4 @@
-/* Prometno vozilo 'dzejran' (Promet VAZ 18, docs/promet-vaz.md) — DŽEJRAN: limuzina s stirimi vrati ravnih linij, 4.67 m, srebrna,
+/* Prometno vozilo 'mosusar' (Promet VAZ 18, docs/promet-vaz.md) — MOŠUSAR: limuzina s stirimi vrati ravnih linij, 4.67 m, srebrna,
    v prometu na vzhodnoazijskih progah; uporabnik je ne izbere. Razred in mere: pogosta kompaktna limuzina Kitajske (4.67 m, 1.806 m
    siroka, 1.474 m visoka, medosje 2.69 m; viri v docs/promet-vaz.md). Brez znamk, logotipov in napisov.
    Predloga: volk.js (veja promet/regija-vev), daljsa in sirsa, ravni robovi. */
@@ -6,7 +6,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
 (function () {
   'use strict';
   PROMET_DEFS.push({
-    id: 'dzejran', name: 'DŽEJRAN', cat: 'mali', ord: 265, traffic: 'vaz',
+    id: 'mosusar', name: 'MOŠUSAR', cat: 'mali', ord: 265, traffic: 'vaz',
     colors: [0xc4c8cc, 0xb8bcc2, 0xd0d3d6],   // (srebrna v treh odtenkih; nobene temne: core.js prometBad)
     drive: 'FF',
     desc: 'Limuzina s štirimi vrati ravnih linij v prometu Vzhodne Azije.',

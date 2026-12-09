@@ -36,7 +36,7 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 | 15 | langur | LANGUR | dolga nizka električna limuzina, CN | 4,72 m × 1,85 × 1,44 | bela, biserno bela | [8] |
 | 16 | harza | HARZA | majhen zaobljen električni hatchback, CN | 3,78 m × 1,715 × 1,54 | svetlo mentolna, bledo zelena | [7], [9] |
 | 17 | muntzak | MUNTŽAK | kompaktna limuzina s 4 vrati, MY | 4,65 m × 1,815 × 1,445 | bela, srebrno bela, biserno bela | [10], [9] |
-| 18 | dzejran | DŽEJRAN | limuzina s 4 vrati, ravne linije, MY | 4,67 m × 1,806 × 1,474 | srebrna, svetlo siva | [10], [9] |
+| 18 | mosusar | MOŠUSAR | limuzina s 4 vrati, ravne linije, MY | 4,67 m × 1,806 × 1,474 | srebrna, svetlo siva | [10], [9] |
 | 19 | kamosika | KAMOŠIKA | mikro električni oglat avto s 3 vrati, CN | 2,92 m × 1,493 × 1,62 | svetlo modra | [7], [9] |
 | 20 | siamang | SIAMANG | kompaktni električni SUV, CN | 4,455 m × 1,875 × 1,615 | modrozelena | [7], [8] |
 
@@ -55,8 +55,8 @@ predloga NOSAN prek lupine JAKA, krajša in ožja (keson nad zadnjimi kolesi, kv
 Vozila 13–20 (naročilo 3. 12., `ord` 260–267; drugačna oblika in razmerja od 1–12): ORONGO (tibetanska antilopa), predloga KOALA,
 višja zaobljena streha, brez strešnih nosilcev; DZEREN (mongolska gazela), predloga KLJUNAŠ, streha položno do zadka, brez maske in
 izpuha; LANGUR (opica Himalaje), predloga TJULENJ brez zimske opreme, brez izpuha; HARZA (rumenogrla kuna), predloga AGUTI, električna,
-gladek zaprt nos, brez meglenk in izpuha; MUNTŽAK (muntžak, jelenček), predloga ARA, nizka limuzina; DŽEJRAN (gazela
-srednje Azije), predloga VOLK, ravne linije; KAMOŠIKA (japonska gamsovka), predloga ŠČUREK, električna,
+gladek zaprt nos, brez meglenk in izpuha; MUNTŽAK (muntžak, jelenček), predloga ARA, nizka limuzina; MOŠUSAR (mošusar,
+kitajski in sibirski jelenček; prej DŽEJRAN, id zaseden v `promet/regija-kav`, kot v zbirni #1649), predloga VOLK, ravne linije; KAMOŠIKA (japonska gamsovka), predloga ŠČUREK, električna,
 višja ravna streha z ostrejšimi robovi (drugačna od ŽVIŽGAČA); SIAMANG (gibon), predloga KARAKAL, električni, gladek nos, brez meglenk
 in izpuha. Vsako do 1400 trikotnikov zunaj in znotraj (Normalni).
 
