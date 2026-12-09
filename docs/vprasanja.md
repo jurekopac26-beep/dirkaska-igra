@@ -172,7 +172,7 @@ Koror, Palau: dan dirke (`js/world-koror-dan.js`, PR #1687). Zapora pod štartom
 3. C · polno: še črtaste pregrade in sodi na zaporah (ameriški vzorec, ni vira za Palau), gasilsko vozilo, kovinske ograje, stranišča, oder za kamero, servisna vozila.
 4. Ne, brez dneva dirke.
 
-En »ok« = B.
+En »ok« = B. **Odločeno 9. 12.: C** (#1621); privzeto v kodi je C.
 
 ## Preklic
 

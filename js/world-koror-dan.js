@@ -8,7 +8,7 @@
    causeways (a wall, a rail and the lagoon right behind them) and nothing in the sea. No lettering, no emblems, no names; no more spectators
    than the track's own. Everything is static scenery in the builder's chunks (no new material) at or beyond the barrier line: nothing here
    collides, the driving is unchanged; the people go into the builder's instanced crowd as staff. Three sizes (docs/vprasanja.md, card
-   dd-koror): A modest, B medium (on by default: the closest to how Palau's own road events are run), C full; ?dd=A, ?dd=B, ?dd=C, ?dd=0
+   dd-koror): A modest, B medium (the closest to how Palau's own road events are run), C full (on by default: chosen on the card, 9. 12.); ?dd=A, ?dd=B, ?dd=C, ?dd=0
    in the address override it. Own random stream. */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
   let T; API.sync.push(() => { ({ T } = API); });
 
   const ON = true;           // on by default (the size below); »ok« on the card dd-koror picks another size, or none
-  const RECOMMENDED = 'B';   // the size shown when it is on
+  const RECOMMENDED = 'C';   // the size shown when it is on (C: chosen on the card dd-koror, 9. 12.)
   const size = () => {
     let q = null; try { const m = /[?&]dd=([^&#]*)/.exec(location.search || ''); if (m) q = decodeURIComponent(m[1]).toUpperCase(); } catch (e) { q = null; }
     if (q === 'A' || q === 'B' || q === 'C') return q;
