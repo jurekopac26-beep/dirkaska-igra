@@ -26,6 +26,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Styria, Austria', desc: 'A fast circuit in the Styrian hills: 4.3 km, 10 turns and 64 m of height difference. A steep climb (12 %) from Turn 1 to the hairpin at the top of the hill, down to Turn 4, the fast left-handers 6 and 7 and turns 9 and 10 back onto the finish straight. Grandstands, pits (drive in and the mechanics fix your car) and Styrian forests. Data: © OpenStreetMap (ODbL), DGM Austria, ESA WorldCover.' },   // (the English page: Jezik · Language)
     start: [0, 0], runoff: 1, inner: 4.2, side: 5, gradeForce: true, elevSmooth: 12, realKm: 4.318, runoffTarmac: true,
     elev: RBR_H.map((h, i) => [i / RBR_H.length, h / 10]),
+    // the commentator's own lines (Comm, js/game.js ownLine): a closed circuit, its own only for a one-lap race (introOne); the start is the common 'go'
+    comm: {
+      introOne: ["Welcome to {track}! One lap of four point three kilometres in the Styrian hills, and you start {grid}.", "Here we are in Styria. Ten turns, a steep climb to the top of the hill and back down, one lap, and you line up {grid}.", "Welcome to {track}! {rivals} rivals, one flat-out lap among the spruce woods, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the turns by their numbers only (no names of people, places or sponsors)
     names: [
       ["Zavoj 1", -314.9, 81.6, ["Turn one, the first big stop!", "Hard on the brakes, uphill into Turn One!", "Into Turn One, and the long climb begins!"]],
