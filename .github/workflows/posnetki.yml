@@ -4,7 +4,7 @@
 name: Posnetki pred/po
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths: ['index.html', 'sw.js', 'js/**', 'css/**', 'assets/**', 'fonts/**', 'tools/shot.mjs', 'tests/browser/lib.mjs', '.github/workflows/posnetki.yml']
 
 permissions:
@@ -18,8 +18,9 @@ jobs:
   posnetki:
     name: Posnetki pred/po
     # Samo pripravljeni in zbirni PR (h-07, h-08; 5. 12. 2026, Matej): osnutki ne zasedajo strojev.
-    # Pogoj je bil prej samo »ni osnutek«, zato so se posnetki sprožili na vsak pripravljen PR (66 zagonov v vrsti 9. 12.): zdaj tudi samo zbirne veje (zbirna/*).
-    if: ${{ !github.event.pull_request.draft && startsWith(github.event.pull_request.head.ref, 'zbirna/') }}   # (h-07, O-8-8)
+    # Samo zbirni PR (veja zbirna/*) z oznako `posnetki` (h-07; odločitev predlog 6 = B, 9. 12.). Prej je pogoj preverjal samo »ni osnutek«
+    # in so se posnetki sprožili na vsak pripravljen PR. Dodana oznaka drugačnega imena posla ne sproži.
+    if: ${{ !github.event.pull_request.draft && startsWith(github.event.pull_request.head.ref, 'zbirna/') && contains(github.event.pull_request.labels.*.name, 'posnetki') && (github.event.action != 'labeled' || github.event.label.name == 'posnetki') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30   # (nabor traja lokalno ~3 min, na CI nekaj več)
     steps:
