@@ -20,8 +20,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xcad8e2, sun: 0xfff0d6, sunI: 1.26, sky: 0x98c0ea, gnd: 0x5a5a3a, hemiI: 0.64, tint: [1.02, 1.0, 0.96], sat: 1.08, haze: 0.18, hazeCol: [1, 0.86, 0.66], sunOff: [-88, 80, 36], split: [[0.96, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // the Tuscan coast on a clear summer afternoon: the sun over the sea in the west-south-west (the ridge's pines throw their shadows across the road down to Romito), a warm sea haze along the cliffs, the dark green of the pines and the macchia
-    say: 'Livorno',
-    cloudTh: 0.14,   // (as the Italian circuits: a dry summer, few clouds)
+    say: 'Livorno', rainP: 0.2,
+    cloudTh: 0.14,   // (as the Italian circuits: a dry summer, few clouds; rainP: about 75 days of rain a year, most in October and November: docs/proge/livorno.md)
     id: 'livorno', name: 'Livorno, Italija', theme: 'livorno', laps: 1, halfWidth: 5.0,
     desc: "Stara cestna proga ob Livornu (1922–1930) po današnjih cestah: od morja v Ardenzi skozi Montenero in Savolano na greben pri Castellacciu (287 m), skozi borov gozd navzdol do morja pri Romitu in ob pečinah skozi Calafurio in Antignano nazaj. En krog, 19,1 km, 100 avtov z letečim štartom.",
     en: { name: 'Livorno, Italy', desc: "The old road course by Livorno (1922–1930) on today's roads: from the sea at Ardenza through Montenero and Savolano up to the ridge at Castellaccio (287 m), down through the pines to the sea at Romito and back along the cliffs through Calafuria and Antignano. One lap, 19.1 km, 100 cars from a flying start." },
