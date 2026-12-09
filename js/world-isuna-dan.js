@@ -7,7 +7,7 @@
        and white water-filled barriers closing the side ground at the start and the finish, marshals in orange vests every ~380 m;
      option A, C: red and white tape and steel crowd fences in the start and finish zones, a gazebo with a table at each, a small table of
        water and fruit half way (the hydration point); option C also tape along the bridge and a few small groups watching.
-   Options (MOZNOST below): 'A' the service and the start, finish and water point (recommended), 'B' the service only, 'C' as A and the tape
+   Options (MOZNOST below): 'A' the service and the start, finish and water point (recommended at first), 'B' the service only, 'C' as A and the tape (chosen 9. 12. 2026, the default)
      at the bridge, more gazebos and a few small groups of spectators.
    Sources (read 9. 12. 2026; no licensed photograph of a race day here was found, so nothing is copied from one): road races of about 100 km
      run on the highway between Thimphu and Paro, past Chuzom (bbs.bt; littlebhutan.com); volunteers in orange keeping the crowds at public
@@ -24,7 +24,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, cone, crowdPut, cyl, parkedCar, rng } = API;
 
-  const MOZNOST = 'A';   // 'A' the service, start, finish and the water point (recommended), 'B' the service only, 'C' as A and more tape, gazebos, a few spectators
+  const MOZNOST = 'C';   // 'A' the service, start, finish and the water point (recommended at first), 'B' the service only, 'C' as A and more tape, gazebos, a few spectators (chosen 9. 12. 2026)
 
   World.ext.isunaDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, T = API.T, vrGround = API.vrGround, vrNear = API.vrNear, vrSlope = API.vrSlope, vrStubAt = API.vrStubAt;
