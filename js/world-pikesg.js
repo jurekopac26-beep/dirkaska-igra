@@ -13,7 +13,8 @@
        Engelmann spruce, limber pine, aspen and bristlecone, the same for both roads). Tall straight trunks of orange-brown plated bark,
        bare below, and an open crown of yellow-green needle clumps on top.
    Nothing on the snow (5), the bare steep granite (4), built ground or where another leg's road is nearer. All of it in one soft scene
-   (256 m chunks, no shadow: one draw call per chunk in view). Pikes Peak on asphalt ('pikes') stays as it is; the driving stays.
+   (256 m chunks, no shadow: one draw call per chunk in view). Pikes Peak on asphalt ('pikes') keeps its road, surface and look, and gets
+   from here only the ponderosa pines of the lowest belt (Matej's decision, 6. 12.), so the golden world changes for 'pikes' too; the driving stays.
    ========================================================================= */
 (function () {
   'use strict';
