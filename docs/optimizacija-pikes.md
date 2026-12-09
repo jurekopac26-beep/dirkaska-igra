@@ -11,6 +11,6 @@ Lastnik: partyslo (O-3-16)
 
 **Meje:** brez sprememb fizike, brez novih gledalcev ali kamer, brez sprememb zamrznjenih prog in prometa. Skupnih gradnikov (`js/world-prelaz.js` #1452, `js/world-gore.js` #1451, `js/world-rbring.js` #1453, `js/world-chase-bt*.js`, `js/render.js`, `js/world.js`, `js/core.js`) ne spreminjaj. Samo `js/world-pikes.js` (risalni del) in `tests/pikes.test.js`.
 
-**Prekrivanje:** odprti PR, ki spreminjajo `js/world-pikes.js`: #608, #758, #763, #1061, #1062, #1391; njihovih hunkov ne spreminjaj (pred začetkom poglej `gh api repos/jurekopac26-beep/dirkaska-igra/pulls/<n>/files`); `js/tracks/pikes.js` spreminjajo #758 (te datoteke ne spreminjaj). Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
+**Prekrivanje:** odprti PR, ki spreminjajo `js/world-pikes.js`: #608, #758, #763, #1061, #1062, #1391, #1526 (komentar ovinka), #1581 (`pkTreeline` po meritvah), #1641 (`pkDry`, vrste v `pkForest`/`pkPine`); njihovih hunkov ne spreminjaj (pred začetkom poglej `gh api repos/jurekopac26-beep/dirkaska-igra/pulls/<n>/files`); `js/tracks/pikes.js` spreminjata #758 in #1526 (te datoteke ne spreminjaj). Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
 
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/pikes.test.js`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
