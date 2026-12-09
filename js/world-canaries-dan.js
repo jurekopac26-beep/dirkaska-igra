@@ -16,7 +16,8 @@
   const API = World.api, { box, caGround, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const LOOK = API.PL_LOOK.canaries, pre0 = LOOK.pre, extra0 = LOOK.extra;
-  const VAR = (() => { try { const v = new URLSearchParams(location.search).get('dan'); return v === 'b' || v === 'c' ? v : 'a'; } catch (_) { return 'a'; } })();
+  // Privzeto b (Matejeva odločitev 9. 12. 17.35, #1621: dan dirke »vse na B«); ?dan=a ali ?dan=c za drugi možnosti.
+  const VAR = (() => { try { const v = new URLSearchParams(location.search).get('dan'); return v === 'a' || v === 'c' ? v : 'b'; } catch (_) { return 'b'; } })();
 
   const WHITE = [0.94, 0.94, 0.92], RED = [0.86, 0.12, 0.1], ORANGE = [0.96, 0.46, 0.08], YEL = [0.97, 0.84, 0.12], POLE = [0.55, 0.55, 0.56];
   const STRAW = [0.86, 0.76, 0.46], BLUE = [0.16, 0.34, 0.8], HIO = [1, 0.5, 0.08], HIY = [0.95, 0.85, 0.1], STAKE = [0.5, 0.38, 0.24];

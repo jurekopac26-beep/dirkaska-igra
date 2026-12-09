@@ -165,7 +165,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `canaries-dan-dirke`
 
-Dan dirke na progi Canaries, Saint Lucia (`js/world-canaries-dan.js`, PR #1646, privzeto 1; preizkus `?dan=a|b|c`). Na tej cesti ni bilo prave dirke, zato po regijski praksi (relije na Barbadosu: trak in redarji; smernice FIA: bale slame ali vodne pregrade). Vse za črto ograje, brez trkov, brez napisov in znamk, 11 redarjev, brez novih gledalcev; obremenitev 243 → 244 klicev, 838 → 841 tisoč oglišč. Slike v `docs/slike/canaries-dan-dirke/`. Kaj naj bo?
+Dan dirke na progi Canaries, Saint Lucia (`js/world-canaries-dan.js`, PR #1646; **odločeno 9. 12. 17.35: 2 (B)**, privzeto v kodi; preizkus `?dan=a|b|c`). Na tej cesti ni bilo prave dirke, zato po regijski praksi (relije na Barbadosu: trak in redarji; smernice FIA: bale slame ali vodne pregrade). Vse za črto ograje, brez trkov, brez napisov in znamk, 11 redarjev, brez novih gledalcev; obremenitev 243 → 244 klicev, 838 → 841 tisoč oglišč. Slike v `docs/slike/canaries-dan-dirke/`. Kaj naj bo?
 
 1. **Ok, tako (priporočeno):** rdeče-beli trak na kolih, redarji z rumeno zastavo, tri bele in modre strehe (start, vas, cilj), stožci, bale slame na zunanji strani lasnice, policija in zapora na obeh koncih (`a-lasnica.webp`, `a-cilj.webp`, `a-vas.webp`).
 2. Samo zapora: policija in zapora na obeh koncih ter stožci, brez traku, redarjev, streh in bal (`b-lasnica.webp`, `b-cilj.webp`).
