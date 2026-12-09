@@ -15,7 +15,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crowdPut, cyl, rng, tyreStack } = API;
   let T; API.sync.push(() => { ({ T } = API); });
-  const DEF = 'a';   // the option closest to the sources: fences in front of the spectators, no tyre walls
+  const DEF = 'b';   // Matej's decision 9. 12. (ella-dan-dirke, B): tyre stacks on the outside of the hairpins, tape on poles in front of the spectators; a (fences) is the one closest to the sources
 
   const option = () => { let v = null; try { v = new URLSearchParams(typeof location !== 'undefined' ? location.search : '').get('ellaDan'); } catch (_) { v = null; }
     return v === 'a' || v === 'b' || v === 'c' || v === '0' ? v : DEF; };

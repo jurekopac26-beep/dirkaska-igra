@@ -165,7 +165,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `ella-dan-dirke`
 
-Ella, dan dirke (9. 12. 2026, PR #1631, `js/world-ella-dan.js`, stran 2, slike `docs/slike/ella-dan-dirke/`): ob cesti zapore stranskih cest (rumena železna ograja, policist), redarji z zastavicami, šotor, reševalni kombi in tuk-tuki na startu in cilju; vse za ograjo, brez trkov. Kaj zavaruje zunanje strani serpentin in kaj stoji pred gledalci? Koda že teče z 1 (`?ellaDan=a|b|c|0`).
+Ella, dan dirke (9. 12. 2026, PR #1631, `js/world-ella-dan.js`, stran 2, slike `docs/slike/ella-dan-dirke/`): ob cesti zapore stranskih cest (rumena železna ograja, policist), redarji z zastavicami, šotor, reševalni kombi in tuk-tuki na startu in cilju; vse za ograjo, brez trkov. Kaj zavaruje zunanje strani serpentin in kaj stoji pred gledalci? Koda je tekla z 1 (`?ellaDan=a|b|c|0`). **Odgovor** (9. 12. 2026, 17.35, Matej prek koordinacije jure.kopac26, #1621): **2** (B), privzeto `b`.
 
 1. **Kot v virih: jeklene ograje, zunanja stran serpentin prosta (priporočeno).**
 2. Kupi gum na zunanji strani serpentin, pred gledalci trak na kolih.
