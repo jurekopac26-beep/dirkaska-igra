@@ -5,6 +5,8 @@
    - the pillars: shaped by the elevation model (Copernicus DEM GLO-30): its local tops with a relief of their own near the land cover's rock
      cells (def.lc class 4) or a monastery; their outline from where the model's ground falls away round each top, the near-sheer walls the
      30 m cells round off rebuilt between the foot and a flat lid, grey and buff conglomerate in beds, darker streaks where the rain runs;
+   - the rock walls: along OpenStreetMap's cliffs (def.cliffs, natural=cliff, tools/meteora/pecine.py) near the road, their height only
+     from the elevation model (its top above the line, its foot below it), the same conglomerate in beds under a narrow lid;
    - the monasteries: OpenStreetMap's footprints away from the village (more than ~1.5 km along the road from the start), in place of the
      shared builder's huts: walls of pale stone and ochre plaster on a plinth, low gables of red tiles, small dark windows, one small dome on
      the largest building of each group;
@@ -65,7 +67,7 @@
   /* ---- the pillars and the monasteries, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, out }) {
     const G = (x, z) => caGround(x, z);
-    const st = { pillars: 0, buildings: 0, windows: 0, domes: 0 };
+    const st = { pillars: 0, walls: 0, buildings: 0, windows: 0, domes: 0 };
     const def = T.def, R = rng(LOOK.seed + 33);
 
     // the pillars, shaped by the elevation model: its local tops (the highest within ~32 m) with a relief of their own (at least 25 m above
@@ -168,7 +170,56 @@
         st.pillars++;
       }
     }
-    out.dyn.stebri = stebri;   // (Sfx: the engine's echo off the pillars' walls)
+    // the rock walls as OpenStreetMap maps them (def.cliffs: natural=cliff, the top on the left of each line; tools/meteora/pecine.py): along
+    // each, every ~8 m, the near-sheer wall from the model's lowest ground in front of it (4 to 40 m out) up to its highest behind it (6 to
+    // 30 m in), the 30 m cells' rounded slope rebuilt as the wall it is; a rounded edge and a flat lid back to that ground, so the slope
+    // behind does not show; the ends closed. A line whose left the model has lower along most of it is turned round (OSM's direction the
+    // wrong way). No wall where the model gives under 8 m between foot and top, within 14 m of the road or inside a pillar built above
+    const echo = [];
+    for (const L of def.cliffs || []) {
+      const P = [];
+      for (let k = 0; k + 3 < L.length; k += 2) {
+        const ax = L[k], az = L[k + 1], bx = L[k + 2], bz = L[k + 3], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 8));
+        for (let q = k ? 1 : 0; q <= n; q++) P.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]);
+      }
+      if (P.length < 2) continue;
+      const N = P.map((p, k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dz / l, -dx / l]; });   // (the left: x east, z south)
+      let up = 0; for (let k = 0; k < P.length; k++) up += G(P[k][0] + N[k][0] * 20, P[k][1] + N[k][1] * 20) > G(P[k][0] - N[k][0] * 20, P[k][1] - N[k][1] * 20) ? 1 : -1;
+      if (up < 0) for (const n of N) { n[0] = -n[0]; n[1] = -n[1]; }
+      const S = P.map(([x, z], k) => {
+        const [nx, nz] = N[k]; let top = -1e9, rTop = 6, foot = 1e9;
+        for (let r = 6; r <= 30; r += 6) { const y = G(x + nx * r, z + nz * r); if (y > top) { top = y; rTop = r; } }
+        for (let r = 4; r <= 40; r += 6) foot = Math.min(foot, G(x - nx * r, z - nz * r));
+        const ok = top - foot >= 8 && vrDist(x, z) >= 14 && vrDist(x - nx * 4, z - nz * 4) >= 14 && !stebri.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 4);
+        return { x, z, nx, nz, top, foot: foot - 2, rIn: rTop + 4, ok };
+      });
+      const RCs = LOOK.rockCols, col = vary(RCs[Math.floor(R() * RCs.length)], R, 0.04), dk = S.map(() => R() < 0.3 ? 0.72 + R() * 0.16 : 0.96 + R() * 0.06), cl = vary(col, R, 0.03);
+      const W = (s, r, y) => [s.x + s.nx * r, y, s.z + s.nz * r];
+      const cap = (s, t) => {   // (an end: from the face back under the lid, towards the run's other end)
+        const yi = Math.min(s.top, G(s.x + s.nx * s.rIn, s.z + s.nz * s.rIn)) - 2, g = scen.get(s.x, s.z), c = [col[0] * 0.9, col[1] * 0.9, col[2] * 0.9];
+        g.quadO(W(s, 0, s.foot), W(s, 0, s.top - 1.2), W(s, s.rIn, s.top), W(s, s.rIn, yi), c, [t.x + t.nx * 4, (s.top + s.foot) / 2, t.z + t.nz * 4]);
+      };
+      let run = 0;
+      for (let k = 0; k + 1 < S.length; k++) {
+        const a = S[k], b = S[k + 1];
+        if (!a.ok || !b.ok) { if (run) cap(a, S[k - 1]); run = 0; continue; }
+        if (!run) cap(a, b);
+        run++;
+        const g = scen.get((a.x + b.x) / 2, (a.z + b.z) / 2), lo = Math.min(a.foot, b.foot), NR = clamp(Math.round((Math.max(a.top, b.top) - lo) / 10), 2, 6);
+        const yR = (s, q) => s.foot + (s.top - 1.2 - s.foot) * q / NR, rR = q => (q % 2 ? -0.35 : 0) - 0.5 * q / NR;   // (the beds, the face leaning back a little)
+        const ins = [(a.x + b.x) / 2 + (a.nx + b.nx) * 5, (a.top + a.foot) / 2, (a.z + b.z) / 2 + (a.nz + b.nz) * 5];
+        for (let q = 0; q < NR; q++) {
+          const f = (q % 2 ? 0.94 : 1.0) * dk[k], c = [col[0] * f, col[1] * f, col[2] * f];
+          g.quadO(W(a, -rR(q), yR(a, q)), W(b, -rR(q), yR(b, q)), W(b, -rR(q + 1), yR(b, q + 1)), W(a, -rR(q + 1), yR(a, q + 1)), c, ins);
+        }
+        g.quadO(W(a, 0.5, a.top - 1.2), W(b, 0.5, b.top - 1.2), W(b, 1.6, b.top), W(a, 1.6, a.top), cl, [ins[0], Math.min(a.top, b.top) - 6, ins[2]]);
+        g.quadO(W(a, 1.6, a.top), W(b, 1.6, b.top), W(b, b.rIn, b.top), W(a, a.rIn, a.top), cl, [ins[0], Math.min(a.top, b.top) - 6, ins[2]]);
+        if (run % 4 === 1) echo.push({ x: a.x, z: a.z, r: 0, y: a.top });
+        st.walls++;
+      }
+      if (run) cap(S[S.length - 1], S[S.length - 2]);
+    }
+    out.dyn.stebri = stebri.concat(echo);   // (Sfx: the engine's echo off the pillars' walls and the rock walls)
 
     // the monasteries: pale stone and ochre walls on a plinth, low gables of red tiles, small dark windows near the road
     const WALL = [[0.86, 0.82, 0.74], [0.8, 0.74, 0.62], [0.74, 0.66, 0.52], [0.9, 0.88, 0.82]];
