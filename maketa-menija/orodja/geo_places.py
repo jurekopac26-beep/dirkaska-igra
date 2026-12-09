@@ -98,6 +98,15 @@ CFG = {
     'portobelo': dict(kind='real', start='Portobelo Bay', finish='Portobelo', country='Panama', region='Colón', l1='panama'),
     'portomoniz': dict(kind='real', start='Santa', finish='Porto Moniz', country='Portugal', region='Madeira', l1='madeira'),
     'quezaltepeque': dict(kind='real', start='Quezaltepeque', country='El Salvador', region='La Libertad', l1='salvador'),
+    # (croatiadata, kamere serija 3, 9. 12.)
+    'chamarel': dict(kind='real', start='Chamarel', country='Mauritius', region='Black River', l1='mauritius'),
+    'envalira': dict(kind='real', start='Envalira', country='Andorra', region='Canillo', l1='pyrenees'),
+    'hiva': dict(kind='real', start='Khiva', country='Uzbekistan', region='Khorezm', l1='khorezm'),
+    'isalo': dict(kind='real', start='Ranohira', country='Madagascar', region='Ihorombe', l1='madagascar'),
+    'kagerod': dict(kind='real', start='Kågeröd', country='Sweden', region='Skåne', l1='skane'),
+    'kildare': dict(kind='real', start='Kildare', country='Ireland', region='Kildare', l1='leinster'),
+    'killar': dict(kind='real', start='Killar', country='India', region='Himachal Pradesh', l1='pangi'),
+    'krasnahorka': dict(kind='real', start='Krásnohorské Podhradie', finish='Krásna Hôrka', country='Slovakia', region='Košice', l1='slovakia'),
 }
 # the regional boxes (centre lat, lon; size km) shared by the tracks near each other
 L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 7.4, 700), 'japan': (34.9, 136.6, 800), 'colorado': (38.9, -105.1, 800), 'finland': (61.8, 24.9, 800),
@@ -112,7 +121,9 @@ L1 = {'alps': (46.6, 14.2, 760), 'benelux': (50.4, 6.4, 700), 'riviera': (43.9, 
       'chaco': (-27.5, -64.9, 700), 'gulf': (26.0, 50.5, 400), 'malaya': (2.8, 101.7, 500), 'bohemia': (50.6, 14.5, 600), 'korea': (37.5, 127.0, 600),
       'balearics': (39.7, 2.9, 400), 'capeverde': (16.6, -24.3, 400), 'fiji': (-17.2, 179.0, 400), 'costarica': (9.8, -83.9, 500), 'samoa': (-13.9, -171.8, 300),
       'lombok': (-8.8, 116.3, 300), 'angola': (-8.9, 13.3, 500), 'qatar': (25.3, 51.3, 300), 'hagiang': (23.1, 105.2, 500), 'kenyacoast': (-4.0, 39.6, 400),
-      'tanzania': (-3.2, 35.6, 500), 'wales': (51.8, -4.2, 400), 'panama': (9.4, -79.7, 400), 'madeira': (32.8, -17.0, 200), 'salvador': (13.8, -89.2, 400)}
+      'tanzania': (-3.2, 35.6, 500), 'wales': (51.8, -4.2, 400), 'panama': (9.4, -79.7, 400), 'madeira': (32.8, -17.0, 200), 'salvador': (13.8, -89.2, 400),
+      'mauritius': (-20.3, 57.6, 300), 'pyrenees': (42.5, 1.7, 300), 'khorezm': (41.4, 60.4, 300), 'madagascar': (-22.6, 45.4, 400), 'skane': (56.0, 13.1, 300),
+      'leinster': (53.25, -6.74, 300), 'pangi': (33.1, 76.4, 400), 'slovakia': (48.6, 20.5, 400)}
 
 def bearing(la1, lo1, la2, lo2):
     p1, p2, dl = math.radians(la1), math.radians(la2), math.radians(lo2 - lo1)

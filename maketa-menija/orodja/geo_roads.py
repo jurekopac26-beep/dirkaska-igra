@@ -34,6 +34,9 @@ GUESS = {
     'tianmen': (29.0570, 110.4800, 2500),     # bend 54 (the heights on the cliffs say little: here by the road)
     'caracoles': (-32.865047, -70.154688, 150),
     'katu': (50.909479, 88.210047, 150),
+    # (croatiadata, kamere serija 3: the origin of tools/<id>/<id>.json, then fitted by the roads)
+    'hiva': (41.3776622, 60.3562594, 300), 'kagerod': (55.9867428, 13.1148394, 300), 'kildare': (53.2570015, -6.7450997, 300),
+    'envalira': (42.539048, 1.720978, 300), 'krasnahorka': (48.652166, 20.511742, 600),
 }
 SKIP = {'townsville': [(0.40, 0.89)]}   # parts of the lap whose road is not in Overture (the raceway through the park): left out of the score
 CELL = 2.0   # metres per cell of the distance map
