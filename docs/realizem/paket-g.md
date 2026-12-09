@@ -118,7 +118,8 @@ Pikes Peak je merilo za vse proge. Poleg barv (kos 2–4) zdaj meritev določa t
 - **Gozdna meja** (`pkTreeline`): sredina ~200 m igre (prej 186), razpon 171–234. Delež gozda ob cesti v pasovih 40–60 % ceste, igra/meritev: 96/85, 67/70, 24/24, 1/0 %.
 - **Nad gozdom**: trava in tundra po deležu rastlin; igra/meritev od 45 % ceste: 41/28, 64/71, 17/35, 30/11, 46/39, 82/83, 64/85, 54/51, 68/80, 5/8, 0/0 %. Igra med pasovi gladi, zato posamezen pas odstopa do ~20 točk.
 - **Odtenki**: tla in krošnje dobijo odtenek svojega pasu proti povprečju ceste (moč 35 %, svetlost ostane).
-- **Brez vira, ostane po igri**: delitev trava/tundra, vrste dreves in kje katera raste, sneg, velikost zaplat (šum 18–65 m).
+- **Vrste dreves** in kje katera raste (po višini in legi pobočja): po virih v #1641 (`docs/proge/pikes.md`, »Rastje in pokrajina«); gozdna meja tam ~3470 m ± 55, meritev tu ~3510 m, se ujema.
+- **Brez vira, ostane po igri**: delitev trava/tundra, sneg, velikost zaplat (šum 18–65 m).
 - **Meje**: 137 klicev risanja, 345 tisoč oglišč na sličico; trkljivi predmeti in tla enaki. Gledalcev 433 (prej 428): stranski učinek, odprto.
 
 ### Odločitev: moč 35 % (14. 11. 2026)
