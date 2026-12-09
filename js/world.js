@@ -4761,14 +4761,15 @@ const World = (function () {
     add(x, y, z, rot, sxz, sy, col) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);
       if (this.th && this.th * sy >= THIN.h) { const c = clearance(x, z); if (c < THIN.far && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar)) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; } }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
       let L = this.map.get(k); if (!L) this.map.set(k, L = []); L.push(x, y, z, rot, sxz, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1); }
-    addTo(group, cast) {
+    addTo(group, cast, loAll) {   // (loAll: a look whose plants cast their shadows from the coarser copy on every tier, as NIZKA's: Tatev's dense forest, under ~900k vertices)
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), bs = this.base.boundingSphere || (this.base.computeBoundingSphere(), this.base.boundingSphere);
       let n = 0;
       const pa = this.base.attributes.position.array; let rh = 0, by0 = Infinity, by1 = -Infinity;   // (the unit plant's reach round its axis, its foot and top: chunkBoxes)
       for (let k = 0; k < pa.length; k += 3) { rh = Math.max(rh, Math.hypot(pa[k], pa[k + 2])); by0 = Math.min(by0, pa[k + 1]); by1 = Math.max(by1, pa[k + 1]); }
       const ext = [rh + 0.16 * Math.max(by0 * by0, by1 * by1), by0, by1];
-      const lo = cast && LOD.tier === 0 && !this.mat.alphaTest && !this.mat.transparent ? shadowLo(this.base) : null;
-      const own = !!(lo && lo.userData.own);   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
+      const force = !!loAll && LOD.tier > 0;   // (made under World's own numbers above NIZKA: a seeded race draws the names it drew without them)
+      const lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
+      const own = !!(lo && (lo.userData.own || force));   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
       if (this.gone) for (const k of this.gone) if (!this.map.has(k)) for (let u = 0; u < (lo && !own ? 4 : 2); u++) THREE.MathUtils.generateUUID();   // (a chunk thinned to nothing: its geometry's and mesh's names, NIZKA's shadow copy's)
       for (const L of this.map.values()) {
         const cnt = L.length / 9; let cx = 0, cz = 0, y0 = 1e9, y1 = -1e9, smax = 0;
