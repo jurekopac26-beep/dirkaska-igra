@@ -261,6 +261,7 @@
       }
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    if (World.ext.sosnovaDan) Object.assign(st, World.ext.sosnovaDan(o));   // the race day beside the circuit (js/world-sosnova-dan.js)
     return st;
   }
 
