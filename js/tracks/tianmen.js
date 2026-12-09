@@ -38,6 +38,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Tianmen, China', desc: "The road up Tianmen Mountain above the city of Zhangjiajie in China, known as the road of 99 bends: its upper half, from the straight after bend 61 at 791 m up sheer limestone cliffs and through the subtropical forest to the square below Tianmen Cave at 1,218 m, a giant natural arch in the mountain wall. 4.2 km, 37 numbered bends (62 to 98) and a loop that crosses its own road on a bridge. A race against rivals, a climb against the clock, a duel among the tour buses or an escape from the police.", escTo: 'To Tianmen Cave' },   // (the English page: Jezik · Language)
     alt: [791,1218],
     start: [153.95, 327.71], finish: [-34.3,830.3], cps: [[219.9,408.7],[-54.5,484.1],[5.0,659.5],[-240.4,540.8]],
+    // the barrier on the left round bends 81 and 82 (2025-2280 m): at the road's edge as on its straights (def.side), not out across the 16 m
+    // run-off the bends would give it: OpenStreetMap (way 275868570, 2 lanes) has nothing beside the road there but the stream under it at ~2200 m (decision of 4. 12. 2026)
+    walls: [[2040, 2265, -1, 2.0, 15]],
     runoff: 0.55, inner: 2.0, side: 2.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 8,
     elev: TIANMEN_H.map((h, i) => [i / (TIANMEN_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
