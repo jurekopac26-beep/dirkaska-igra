@@ -93,7 +93,7 @@
     return F;
   }
   // the massifs as the plan paints them, in the plan's (the screen's) pixels: [u, v, ru, rv, kind]; 1 bare rock, 2 snow, 3 the serpentine's stony slope
-  const MASIVI = [[1260, 195, 200, 75, 1], [1140, 310, 85, 130, 1], [1505, 330, 70, 150, 1], [1290, 350, 175, 115, 3], [1165, 160, 85, 30, 2], [1250, 168, 150, 26, 2], [1385, 172, 65, 30, 2], [1285, 212, 95, 20, 2],
+  const MASIVI = [[1260, 195, 200, 75, 1], [1140, 310, 85, 130, 1], [1505, 330, 70, 150, 1], [1290, 340, 190, 135, 3], [1165, 160, 85, 30, 2], [1250, 168, 150, 26, 2], [1280, 158, 200, 36, 2], [1385, 172, 65, 30, 2], [1285, 212, 95, 20, 2],
     [1730, 160, 135, 78, 2], [1640, 215, 60, 40, 1], [1810, 235, 75, 40, 1], [1650, 370, 70, 55, 1], [900, 215, 150, 120, 1], [480, 140, 90, 50, 1], [200, 300, 90, 40, 1], [915, 133, 50, 12, 2],
     [280, 160, 60, 58, 1], [300, 272, 62, 34, 1], [700, 195, 66, 72, 1], [120, 55, 150, 62, 1], [430, 48, 160, 50, 1], [330, 38, 64, 16, 2], [70, 28, 56, 15, 2], [700, 40, 120, 45, 1], [1000, 45, 130, 50, 1], [1500, 50, 150, 45, 1], [1850, 60, 90, 50, 1], [1430, 30, 60, 14, 2]];
   const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; };
@@ -148,7 +148,7 @@
           const pr = step(0, .22, pm[1]), ps = step(.05, .2, pm[2] + (n2 - .5) * .25), pt = step(0, .3, pm[3]), steep = step(.36, .5, sd2);
           mix(.09 * fc, .16 * fc, .125 * fc, step(.1, .35, m) * (.55 + .45 * step(.12, .26, B(f.fo) + m * .3)) * (1 - steep * step(-.45, -.05, pm[1])) * (1 - pr) * (1 - .8 * pt));   // (the fir forests: the massifs' cloak, off the faces)
           mix(rc * .98, rc * .94, rc * .88, Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))));   // (the rock: warm and pale, on the steep faces and where the plan bares it)
-          mix(.44 + .1 * st, .43 + .1 * st, .33 + .08 * st, pt * (1 - pr) * (.55 + .4 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
+          mix(.45 + .1 * st, .43 + .1 * st, .38 + .08 * st, pt * (1 - pr) * (.8 + .2 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
           mix(.95, .96, .99, clamp(ps * (1 - step(.44, .6, sd2)) + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1));   // (the snow: on the gentler ground of the tops; none on the faces)
           L = lerp(L, (.3 + 1.04 * lit) * (.64 + .36 * step(.03, .22, B(f.sh))), step(.02, .25, m));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
         }
