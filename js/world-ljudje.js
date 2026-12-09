@@ -961,18 +961,6 @@
       C.man({ kid: true, shirt: pick(SHIRT), pants: pick(PANTS), shorts: true, hair: 'pony', scale: 1.1 }, { act: { a: 5.4, b: 4.4, pose: 'cheer', t: 0.6, face: [-1, -0.3] }, fence: { a: 3.0, b: 0.85, pose: 'wave', t: 1.1 }, run: { f: 0.75 }, kid: true });
     } };
 
-  /* 15 · Kolesarji na počitku (cyclists resting on a pass: bikes, bottles, helmets) */
-  S.kolesarji = { seed: 151, clear: [[0, 4.5, 10]],
-    build(C, F, K) {
-      for (const [a, b, d] of [[-3.0, 2.4, [1, 0.2]], [-1.6, 2.6, [1, -0.1]], [2.6, 2.3, [1, 0]], [4.0, 2.5, [1, 0.15]]]) C.prop(L.bike(pick(JERSEY)), a, b, d);
-      C.prop(L.cooler(0xf2f2f2), 0.6, 4.4); C.prop(L.bag(pick([0x15171c, 0x2f63c9])), -0.8, 4.8);
-      const rider = (o) => Object.assign({ shirt: pick(JERSEY), pants: 0x15171c, shorts: true, hat: 'helmet', hatCol: pick(JERSEY) }, o);
-      C.man(rider(), { act: { a: -2.2, b: 3.6, pose: 'drink', face: [0.6, -1], hold: [['bottle', 1, { c: 0x8acbe8 }]] }, fence: { a: -2.0, b: 0.9, pose: 'cheer', t: 0.5 }, run: { f: 0.45, pose: 'walk' } });
-      C.man(rider(), { act: { a: -0.6, b: 3.8, pose: 'talk', face: [-1, -0.2] }, fence: { a: -0.4, b: 0.9, pose: 'wave', t: 0.9 }, run: { f: 0.45, pose: 'walk' } });
-      C.man(rider(), { act: { a: 1.0, b: 3.4, pose: 'stretch', face: [0, -1] }, fence: { a: 1.0, b: 0.9, pose: 'phoneUp', hold: [['phone', 1]] }, run: { f: 0.45, pose: 'walk' } });
-      C.man(rider(), { act: { a: 3.2, b: 3.1, pose: 'bend', face: [0, 1] }, fence: { a: 2.4, b: 0.9, pose: 'wave2', t: 0.3 }, run: { f: 0.45, pose: 'walk' } });
-    } };
-
   /* 16 · Fotografi na bregu (photographers at a corner without a tower: the ladder, the bags) */
   S.foto2 = { seed: 161, clear: [[0, 5, 10]],
     build(C, F) {
@@ -1343,7 +1331,7 @@
   let WET = false;
   const UMB_COLS = [0x1b1d22, 0x15306b, 0xb2222a, 0x1f63d8, 0x1d6b3a, 0xe8b417, 0xf2f2ee, 0x6a2f8a, 0xe0602a, 0x2a8a8a, 0x1b1d22, 0x15306b];
   const TWO_HANDS = new Set(['carry', 'carryWalk', 'push', 'cam', 'phone', 'phoneUp', 'sitText', 'sitFilm', 'crouchCam', 'boardOut', 'chopUp', 'chopDown', 'sweep', 'fixHood', 'hang']);   // (both hands busy: no umbrella then)
-  const BUSY_HANDS = new Set(['glasba', 'radio', 'karte', 'nogomet', 'navijaci', 'zmaj', 'kotlicek', 'selfie', 'plaza', 'badminton', 'lestve', 'motoristi']);   // (js/world-ljudje2.js's groups: their hands at their guitar, cards, drum, ladle, racket …: no umbrella; js/world-ljudje3.js adds its own)
+  const BUSY_HANDS = new Set(['glasba', 'radio', 'karte', 'nogomet', 'navijaci', 'zmaj', 'kotlicek', 'selfie', 'plaza', 'badminton', 'lestve']);   // (js/world-ljudje2.js's groups: their hands at their guitar, cards, drum, ladle, racket …: no umbrella; js/world-ljudje3.js adds its own)
   const STAFF_SCENES = new Set(['marsali', 'gasilci', 'boksi', 'foto', 'foto2', 'tv', 'reli', 'resevalci', 'odvoz', 'delavci', 'tvekipa', 'sodniki', 'varnost']);   // (the staff's scenes: rain gear, no umbrellas)
   function umbrella(p, J, show, pose) {   // its left arm up holding the umbrella (p.uh: held now)
     p.uh = false;
@@ -1498,7 +1486,7 @@
   function roomSide(T, s) { let l = 0, r = 0; for (let d = -30; d <= 30; d += 6) { const i = T.idx((((s + d) % T.len) + T.len) % T.len); l += T.bl[i]; r += T.br[i]; } return r > l ? 1 : -1; }
   /* ---------------- every frame (World.update): the followed car's way to each scene, the scenes near the camera posed ---------------- */
   const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sp = new THREE.Sphere(), _cv = new THREE.Vector3();
-  const SUMMER = new Set(['piknik', 'kolesarji', 'plaza', 'badminton', 'nogomet', 'karte', 'glasba', 'zmaj', 'motoristi']);   // (the scenes of a summer's day: out of the world under snow; js/world-ljudje2.js's too, js/world-ljudje3.js adds its own)
+  const SUMMER = new Set(['piknik', 'plaza', 'badminton', 'nogomet', 'karte', 'glasba', 'zmaj']);   // (the scenes of a summer's day: out of the world under snow; js/world-ljudje2.js's too, js/world-ljudje3.js adds its own)
   // what a scene does as the followed car comes (it at cs along the road, v fast): ready for it (arm), out to the fence (alert), the car past, back
   function react(Sc, T, t, cs, v) {
     let da = Sc.s0 - cs; if (!T.open) da -= T.len * Math.round(da / T.len);
@@ -1584,7 +1572,7 @@
     harju: [['reli', 392, 1], ['oder', 1464, 1], ['foto2', 2144, 1]],
     katu: [['ogenj', 720, 1], ['kamp', 4544, -1]],
     marrakesh: [['gasilci', 80, 1], ['marsali', 480, 1], ['tribuna', 1112, 1], ['marsali', 1560, -1], ['foto', 2320, 1]],
-    medvode: [['foto2', 96, 1], ['piknik', 1664, 1], ['hisa2', 2880, 1], ['kolesarji', 4384, -1]],
+    medvode: [['foto2', 96, 1], ['piknik', 1664, 1], ['hisa2', 2880, 1]],   // (no cyclists: the decision of 29. 11. 2026)
     montreal: [['gasilci', 136, 1], ['foto', 1736, 1], ['marsali', 2520, -1], ['marsali', 3232, -1], ['tribuna', 4064, 1]],
     nring: [['oder', 1950, 1], ['zar', 3300, -1], ['tv', 4720, 1], ['ogenj', 5640, -1], ['foto2', 7672, 1], ['gasilci', 8424, -1], ['ogenj', 9832, -1], ['oder', 11088, 1], ['piknik', 12392, -1], ['zar', 14624, -1], ['tv', 16350, -1], ['kamp', 17168, -1], ['telo', 18450, -1], ['marsali', 19976, -1]],
     pikes: [['foto2', 4672, 1]],

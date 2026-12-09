@@ -78,8 +78,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   Math.random = orig;
   const bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), trucks = tf.veh.filter(v => v.p === 5), buses = tf.veh.filter(v => v.kind === 2), cyc = tf.veh.filter(v => v.kind === 4);
   const sides = tf.veh.filter(v => v.kind !== 4).every(v => v.d * v.dir > 0.3 && Math.abs(v.d) < T.w);
-  check('traffic: cars and many motorbikes both ways on their own half of the road (a third of the vehicles or so), cyclists, no buses, no trucks',
-    bikes.length >= 6 && bikes.length > tf.veh.length * 0.15 && cars.length > bikes.length && !trucks.length && !buses.length && cyc.length >= 6 && bikes.some(v => v.dir > 0) && bikes.some(v => v.dir < 0) && sides,
+  check('traffic: cars both ways on their own half of the road, no motorbikes, no cyclists, no buses, no trucks',
+    !bikes.length && cars.length > bikes.length && !trucks.length && !buses.length && !cyc.length && sides,
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans, ${buses.length} buses, ${bikes.length} motorbikes, ${cyc.length} cyclists`);
 }
 
