@@ -469,7 +469,11 @@
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
     const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period;   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
-    const XRB = THEME === 'bathurst' || def.test || def.pending ? RB : LRB;   // (the road's, the barriers' and the verges' ribbons thinned where they run straight; Bathurst as it was, and the frozen tracks, test: true and pending: true, untouched: CLAUDE.md)
+    // (the road's, the barriers' and the verges' ribbons thinned where they run straight; Bathurst as it was, the frozen tracks, test: true and
+    // pending: true, untouched (CLAUDE.md), and the circuits js/perf-mesta.js cuts too: it draws only the visible runs of a mesh of at least 6000
+    // indices and leaves out a chunk wholly out of view, and a thinned chunk below that is drawn whole: 1-7 draws more on each of them, PR #1453)
+    const PMB = typeof World !== 'undefined' && World.perfMesta && World.perfMesta.BY;
+    const XRB = THEME === 'bathurst' || def.test || def.pending || (PMB && PMB[def.id]) ? RB : LRB;
     nrPrep();
     const P = API.NR, G = P.G;
     P.seC = LK.seC;   // built-up land (car parks on grass, service areas): dry, trampled grass
