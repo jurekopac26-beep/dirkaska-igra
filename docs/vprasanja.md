@@ -163,7 +163,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
-### `rbring-dan-dirke`
+### `rbring-dan-dirke` (odločeno 9. 12. ob 17.35: B, #1621)
 
 Dan dirke na progi Štajerska (PR #1655, `js/world-rbring-dan.js`, samo ta proga; tribune že stojijo, zato samo tisto, kar je na dan dirke še ob progi, po virih). Slike v `docs/slike/rbring-dan-dirke/`: A `a-redarji-890m.webp`, B `b-ovinek2-890m.webp` in `b-ovinek6-2590m.webp`, C `c-zastave-1420m.webp`. Brez napisov, znakov in imen; vse za ograjo, brez novih klicev risanja. Kaj naj bo?
 
