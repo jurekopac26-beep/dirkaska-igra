@@ -34,6 +34,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Sepang, Malaysia', desc: "A circuit among the oil palm plantations south of Kuala Lumpur: 5.5 km, clockwise, 15 turns and 21 m of height difference. The wide main straight between the pits and the big grandstand that faces both straights, the tightening right and the left hairpin, the drop to the fast right in the valley, the climb to the sharp right at the top, the fast left and right and the double right. Then the hairpin at the bottom, the climb to the highest point, the fast left down the hill and the right onto the back straight, which runs back along the other side of the grandstand to the last hairpin. Wide gravel run-offs, tropical green, grandstands and the pits (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 1.2, inner: 4.5, side: 7, gradeForce: true, elevSmooth: 10, realKm: 5.543,
     elev: SP_H.map((h, i) => [i / SP_H.length, h / 10]),
+    // the commentator's own lines on this circuit (Comm: the one-lap welcome; the race of more laps and the start: the shared lines)
+    comm: {
+      introOne: ["Welcome to {track}! One lap of five and a half kilometres among the oil palms, and you start {grid}.", "Here we are south of Kuala Lumpur, in the tropical heat. Fifteen turns, one lap, and you line up {grid}.", "Welcome to {track}! Down into the valley, up over the hill and back along the two long straights. One lap, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Zapirajoči se desni", -633.3, 33.6, ["Hard on the brakes at the end of the main straight!", "Into the long right of Turn 1, tightening all the way!", "Turn 1, the right-hander that closes and closes!"]],

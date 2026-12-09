@@ -6,7 +6,7 @@
 //   node tools/predaja.mjs --za "Združevanje partyslo" --seja <povezava>   who takes over, the session's link (last line)
 //   node tools/predaja.mjs --test "OK 12 testov"    the result of npm run test:related (or --test-datoteka <file>; without both
 //                                                   test-results/related.txt, if it exists: its last line)
-//   node tools/predaja.mjs --kratko [--seja-ime <ime>] [--pr <št.>]   the 5-line handoff for send_message (docs/predaja.md)
+//   node tools/predaja.mjs --kratko [--seja-ime <ime>] [--pr <št.>]   the 5-line handoff for send_message (docs/predaja.md, O-2-17)
 //   node tools/predaja.mjs --tabla                  also the last lines of the board #382 (gh api; optional, at most --tabla-vrstic 5)
 // Merge commits are left out (a fresh main merged into the branch is not work).
 // What it lists: the changed files by theme (names only), the open questions (keys »vprasanje `ključ`« / »vprasanja: a, b« in the commit
@@ -95,16 +95,16 @@ export function build(d) {
   return L.join('\n') + '\n';
 }
 
-// docs/predaja.md: a first line (session, branch, PR) and 5 fixed lines (up to ~100 characters each)
+// docs/predaja.md (O-2-17): exactly 5 lines (up to ~100 characters each): branch, PR, done, next, open decisions
 export function buildKratko(d) {
   const q = d.questions, qs = [...q.keys.map(k => '`' + k + '`'), ...q.lines];
+  const done = d.commits.length ? d.commits.slice(-2).reverse().join('; ') + (d.commits.length > 2 ? ` (+${d.commits.length - 2})` : '') : 'nič';   // the newest first
   return [
-    cut(`Seja ${d.ime || 'ni imena'}; veja ${d.branch}; PR ${d.pr ? '#' + String(d.pr).replace(/^#/, '') : 'ni'}`),
-    cut('1. Narejeno: ' + (d.commits.length ? d.commits.slice(-2).reverse().join('; ') + (d.commits.length > 2 ? ` (+${d.commits.length - 2})` : '') : 'nič')),   // the newest first
-    cut('2. Testi: ' + (d.test || 'ni rezultata')),
-    cut('3. Spori: ' + (d.spori || 'ni')),
-    cut('4. Ostane: ' + (d.left.length ? d.left.join('; ') : 'nič')),
-    cut('5. Vprašanje: ' + (qs.length ? qs.join('; ') : 'ni')),
+    cut('1. Veja: ' + d.branch + (d.ime ? ` (seja ${d.ime})` : '')),
+    cut('2. PR: ' + (d.pr ? '#' + String(d.pr).replace(/^#/, '') : 'ni')),
+    cut('3. Narejeno: ' + done + (d.test ? `; testi: ${d.test}` : '')),
+    cut('4. Naslednje: ' + (d.left.length ? d.left.join('; ') : 'nič')),
+    cut('5. Odprte odločitve: ' + (qs.length ? qs.join('; ') : 'ni')),
   ].join('\n') + '\n';
 }
 

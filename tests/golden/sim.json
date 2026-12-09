@@ -1,10 +1,10 @@
 {
  "pikes/race/cs": {
-  "digest": "bdcb4f646e5abfe12122224c",
-  "lead": 2048.5,
+  "digest": "884daa67ef529510b1c3f867",
+  "lead": 2051.1,
   "car0": [
-   -298.58,
-   -1413.46
+   -296.07,
+   -1414.14
   ],
   "cover": {
    "dmg": 0,
@@ -14,11 +14,11 @@
   }
  },
  "pikes/demo/cs": {
-  "digest": "300368e021d4148267fc5652",
-  "lead": 2077.1,
+  "digest": "8c374a94c54de3019d9cf588",
+  "lead": 2081.5,
   "car0": [
-   -272.2,
-   -1420.73
+   -268.26,
+   -1421.97
   ],
   "cover": {
    "dmg": 0,
@@ -28,11 +28,11 @@
   }
  },
  "pikes/upg/cs": {
-  "digest": "d50e712390bf01cc5b907ce9",
-  "lead": 2102,
+  "digest": "16d59648a372272078dfce2f",
+  "lead": 2101.6,
   "car0": [
-   -252.52,
-   -1431.25
+   -252.69,
+   -1431.08
   ],
   "cover": {
    "dmg": 0,
@@ -42,11 +42,11 @@
   }
  },
  "pikes/crash/cs": {
-  "digest": "f7d0891157e7c72cc5a342db",
-  "lead": 1899.9,
+  "digest": "de6e995d4cc02038c8dd8f1d",
+  "lead": 1900.4,
   "car0": [
-   -327.46,
-   -1367.93
+   -327.97,
+   -1368.04
   ],
   "cover": {
    "dmg": 0.86,
@@ -56,11 +56,11 @@
   }
  },
  "pikes/formula/cs": {
-  "digest": "69b56ccbe0cfb52a4b79b3ef",
-  "lead": 1941.4,
+  "digest": "8ae0e3c88b334458c820ba4e",
+  "lead": 1943.3,
   "car0": [
-   -366.92,
-   -1377.25
+   -367.95,
+   -1377.81
   ],
   "cover": {
    "dmg": 1,
@@ -70,11 +70,11 @@
   }
  },
  "pikes/lm/cs": {
-  "digest": "8c4a27a05b289ba7ca40b305",
-  "lead": 1944.7,
+  "digest": "674461df64b3e727fbccefac",
+  "lead": 1944.9,
   "car0": [
-   -368.33,
-   -1378.03
+   -368.49,
+   -1378.14
   ],
   "cover": {
    "dmg": 1,
@@ -84,11 +84,11 @@
   }
  },
  "pikes/car/cs": {
-  "digest": "666b09c64430c5bbf7e1e4c2",
-  "lead": 1880.8,
+  "digest": "0847d013e3c819d611cd3e04",
+  "lead": 1880.7,
   "car0": [
-   -308.74,
-   -1363.92
+   -308.64,
+   -1363.9
   ],
   "cover": {
    "dmg": 0.96,
@@ -98,11 +98,11 @@
   }
  },
  "nring/race/cs": {
-  "digest": "e949a4ba907770150777e684",
-  "lead": 2481.5,
+  "digest": "e7f128363e7dc3621e1ca554",
+  "lead": 2481.2,
   "car0": [
-   -1764.71,
-   -866.61
+   -1758.85,
+   -858.47
   ],
   "cover": {
    "dmg": 0,
@@ -112,11 +112,11 @@
   }
  },
  "nring/demo/cs": {
-  "digest": "9b36e6d69e1449d974d13357",
-  "lead": 2618.4,
+  "digest": "0c16a6c79df2a0282dea0738",
+  "lead": 2645.3,
   "car0": [
-   -1718.26,
-   -1124.01
+   -1712.6,
+   -1149.84
   ],
   "cover": {
    "dmg": 0,
@@ -126,11 +126,11 @@
   }
  },
  "nring/upg/cs": {
-  "digest": "6280b3dec7e1852f420bad29",
-  "lead": 2599.6,
+  "digest": "04d0aa8eacf7e0326a0a5f36",
+  "lead": 2624.7,
   "car0": [
-   -1734.42,
-   -1076.4
+   -1733.36,
+   -1079.36
   ],
   "cover": {
    "dmg": 0,
@@ -140,81 +140,81 @@
   }
  },
  "nring/crash/cs": {
-  "digest": "b6f16b78f1a17c35f3ae4a5e",
+  "digest": "128a319427878d4b8604e79a",
   "lead": 2476.6,
   "car0": [
-   -1604.43,
-   -663.51
+   -1585.15,
+   -645.62
   ],
   "cover": {
-   "dmg": 0.39,
-   "loose": 1,
-   "rescues": 0,
+   "dmg": 0.68,
+   "loose": 2,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "nring/formula/cs": {
-  "digest": "6b7008798d4da0e0f88ae697",
-  "lead": 3132.5,
+  "digest": "7456d0edd0fc40e9665cb135",
+  "lead": 3133.8,
   "car0": [
-   -1701.37,
-   -1225.81
+   -1701.12,
+   -1227.58
   ],
   "cover": {
-   "dmg": 1,
+   "dmg": 0.83,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "nring/lm/cs": {
-  "digest": "55f732ea2ab88d6156f4ff3c",
-  "lead": 3141.7,
+  "digest": "b2ab07626b214533bfb6fa5e",
+  "lead": 3137,
   "car0": [
-   -1703.98,
-   -1208.31
+   -1700.44,
+   -1213.74
   ],
   "cover": {
-   "dmg": 0.72,
+   "dmg": 0.77,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "nring/car/cs": {
-  "digest": "0811fd7da38e52c7a53887d1",
+  "digest": "fb2bf5a269001f961c34c727",
   "lead": 2477,
   "car0": [
-   -1576.46,
-   -629.66
+   -1552.83,
+   -606.9
   ],
   "cover": {
-   "dmg": 0.77,
-   "loose": 4,
+   "dmg": 0.97,
+   "loose": 9,
    "rescues": 1,
    "repairs": 0
   }
  },
  "spa/race/cs": {
-  "digest": "47bb7f815889e88869503d8f",
-  "lead": 2543.2,
+  "digest": "40a61d84b69ac78f7b9949e6",
+  "lead": 2546.4,
   "car0": [
-   840.27,
-   1586.05
+   839.72,
+   1599.21
   ],
   "cover": {
-   "dmg": 0.02,
+   "dmg": 0.03,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "spa/demo/cs": {
-  "digest": "b472f3a22ad3bebaea93aa9b",
-  "lead": 2645,
+  "digest": "2554eb9400a04b72a4cbc490",
+  "lead": 2648.3,
   "car0": [
-   759.54,
-   1689.83
+   756.79,
+   1691.74
   ],
   "cover": {
    "dmg": 0,
@@ -224,11 +224,11 @@
   }
  },
  "spa/upg/cs": {
-  "digest": "4200ca2c08bb4f4e3e9af6cc",
-  "lead": 2660.1,
+  "digest": "81275abf9c0c671e2c260b00",
+  "lead": 2645.9,
   "car0": [
-   746.23,
-   1698.86
+   757.92,
+   1690.82
   ],
   "cover": {
    "dmg": 0,
@@ -238,25 +238,25 @@
   }
  },
  "spa/crash/cs": {
-  "digest": "3b3016abef4b0f97a97a8165",
-  "lead": 10849.5,
+  "digest": "9ab617ea1cc058e812b4d29c",
+  "lead": 10846.9,
   "car0": [
-   511.75,
-   1796.58
+   564.9,
+   1821.27
   ],
   "cover": {
-   "dmg": 0.67,
+   "dmg": 0.69,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "spa/formula/cs": {
-  "digest": "2b8bfebf5d75bb40babfc808",
+  "digest": "a370512b30d4803fd792f4d3",
   "lead": 13676.3,
   "car0": [
-   -361.97,
-   1460.35
+   -361.34,
+   1458.84
   ],
   "cover": {
    "dmg": 1,
@@ -266,39 +266,39 @@
   }
  },
  "spa/lm/cs": {
-  "digest": "0066631cd73988fcf96edfaf",
-  "lead": 13595.4,
+  "digest": "1fb985729b9e4c8ce7257e88",
+  "lead": 13596.3,
   "car0": [
-   -354.26,
-   1624.01
+   -385.94,
+   1576.48
   ],
   "cover": {
-   "dmg": 1,
+   "dmg": 0.97,
    "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "spa/car/cs": {
-  "digest": "20373e77726a77893a46a1c1",
-  "lead": 11335,
+  "digest": "8b182bd551e3e25ba217eea0",
+  "lead": 11335.1,
   "car0": [
-   663.12,
-   1756.55
+   583.92,
+   1811.3
   ],
   "cover": {
-   "dmg": 0.91,
+   "dmg": 0.75,
    "loose": 7,
    "rescues": 0,
    "repairs": 1
   }
  },
  "rbring/race/cs": {
-  "digest": "e82896465e318158a2e3a850",
-  "lead": 2466,
+  "digest": "dd8b1fcbcf8e22a70d8d7923",
+  "lead": 2485.6,
   "car0": [
-   -237.55,
-   -481.67
+   -328.86,
+   -495.22
   ],
   "cover": {
    "dmg": 0,
@@ -308,11 +308,11 @@
   }
  },
  "rbring/demo/cs": {
-  "digest": "02c98869674dca9ff4dae330",
+  "digest": "f75c9cd43a25028435c2287f",
   "lead": 2580.9,
   "car0": [
-   -456.34,
-   -491.99
+   -456.41,
+   -491.95
   ],
   "cover": {
    "dmg": 0,
@@ -322,11 +322,11 @@
   }
  },
  "rbring/upg/cs": {
-  "digest": "73803d23e44c050262ca38f6",
-  "lead": 2608.7,
+  "digest": "06384b6888f337bd51459f18",
+  "lead": 2613.5,
   "car0": [
-   -475.73,
-   -473.51
+   -478.17,
+   -469.75
   ],
   "cover": {
    "dmg": 0,
@@ -336,25 +336,39 @@
   }
  },
  "rbring/crash/cs": {
-  "digest": "56a69d64277cc971f03e3cc8",
+  "digest": "002fe6beace84228d282fcae",
   "lead": 6962.9,
   "car0": [
-   -760.51,
-   -602.72
+   -808.3,
+   -697.32
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 3,
-   "rescues": 1,
+   "dmg": 0.62,
+   "loose": 1,
+   "rescues": 0,
    "repairs": 1
   }
  },
  "rbring/formula/cs": {
-  "digest": "a0c967740775c1e45e68cc4c",
-  "lead": 8920.5,
+  "digest": "ff8395ac8d5f6bca2d298a9b",
+  "lead": 8923,
   "car0": [
-   -408.52,
-   -273.75
+   -421.71,
+   -296.07
+  ],
+  "cover": {
+   "dmg": 1,
+   "loose": 3,
+   "rescues": 0,
+   "repairs": 1
+  }
+ },
+ "rbring/lm/cs": {
+  "digest": "2e298654489e1b56b1eba787",
+  "lead": 8821,
+  "car0": [
+   -458.68,
+   -360.88
   ],
   "cover": {
    "dmg": 1,
@@ -363,26 +377,12 @@
    "repairs": 1
   }
  },
- "rbring/lm/cs": {
-  "digest": "5e079cd13d19851026672e01",
-  "lead": 8825.6,
-  "car0": [
-   -479.72,
-   -466.84
-  ],
-  "cover": {
-   "dmg": 1,
-   "loose": 3,
-   "rescues": 0,
-   "repairs": 1
-  }
- },
  "rbring/car/cs": {
-  "digest": "e5aecaa01b8f4644293ca3bf",
+  "digest": "8277a9d66a6de4add2f2409d",
   "lead": 7357.6,
   "car0": [
-   -566.97,
-   -693.4
+   -572.46,
+   -694.27
   ],
   "cover": {
    "dmg": 0.65,
@@ -392,11 +392,11 @@
   }
  },
  "pikesg/race/cs": {
-  "digest": "949494a913a7150584b969a2",
-  "lead": 1934.7,
+  "digest": "698aeb0845982d85536c13bd",
+  "lead": 1935.5,
   "car0": [
-   -361.46,
-   -1375.35
+   -362.23,
+   -1375.55
   ],
   "cover": {
    "dmg": 0,
@@ -406,21 +406,21 @@
   }
  },
  "pikesg/demo/cs": {
-  "digest": "006639d81b25a338eaecf3e6",
-  "lead": 1930.5,
+  "digest": "9f30128b48440cf2d849f9a0",
+  "lead": 1940.2,
   "car0": [
-   -356.56,
-   -1374.16
+   -365.2,
+   -1376.44
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pikesg/upg/cs": {
-  "digest": "2134d5994c384419a3327a69",
+  "digest": "b7bc1654ac1b58d2b93f441e",
   "lead": 1932.7,
   "car0": [
    -359.7,
@@ -434,53 +434,53 @@
   }
  },
  "pikesg/crash/cs": {
-  "digest": "2f27655e721971f79bc8bdb7",
-  "lead": 1843.2,
+  "digest": "dec141007cac99e33e4ce115",
+  "lead": 1798.4,
   "car0": [
-   -271.98,
-   -1356.04
+   -228.24,
+   -1346.59
   ],
   "cover": {
-   "dmg": 0.63,
+   "dmg": 0.67,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pikesg/formula/cs": {
-  "digest": "e6c9d953b510ef2d70360202",
-  "lead": 1739.1,
+  "digest": "94b8b6ce01313700b82f189e",
+  "lead": 1777.2,
   "car0": [
-   -173.16,
-   -1334.01
+   -207.4,
+   -1341.91
   ],
   "cover": {
-   "dmg": 0.22,
+   "dmg": 0.35,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pikesg/lm/cs": {
-  "digest": "cf7224a0370cc4e4555b6eaa",
-  "lead": 1653.8,
+  "digest": "fce55eb49f84b317b85f96e3",
+  "lead": 1736.3,
   "car0": [
-   -228.81,
-   -1305.43
+   -170.5,
+   -1333.36
   ],
   "cover": {
-   "dmg": 0.21,
+   "dmg": 0.55,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pikesg/car/cs": {
-  "digest": "c6c0b8aba2f392a3c2ef474a",
-  "lead": 1826.5,
+  "digest": "9a3babd85f52f18d03ee76e2",
+  "lead": 1825.3,
   "car0": [
-   -255.77,
-   -1352.46
+   -254.59,
+   -1352.18
   ],
   "cover": {
    "dmg": 0.75,
@@ -490,11 +490,11 @@
   }
  },
  "caracoles/race/cs": {
-  "digest": "8e744dd419fbd3b93d2fdf05",
-  "lead": 2106,
+  "digest": "325f447f3578dc0d8db5310d",
+  "lead": 2106.5,
   "car0": [
-   909.56,
-   -435.23
+   908.19,
+   -435.42
   ],
   "cover": {
    "dmg": 0,
@@ -504,11 +504,11 @@
   }
  },
  "caracoles/demo/cs": {
-  "digest": "00f5b89b48d5e7a466c00b47",
-  "lead": 2215.7,
+  "digest": "21440cb6fb605733097592b7",
+  "lead": 2215.8,
   "car0": [
-   896.03,
-   -550.5
+   896.02,
+   -550.57
   ],
   "cover": {
    "dmg": 0,
@@ -518,11 +518,11 @@
   }
  },
  "caracoles/upg/cs": {
-  "digest": "c57a56dfcc49d488d77a6b27",
-  "lead": 2198.3,
+  "digest": "f50948c30cc5d079a3407976",
+  "lead": 2198.5,
   "car0": [
-   899.59,
-   -538.26
+   899.52,
+   -538.41
   ],
   "cover": {
    "dmg": 0,
@@ -532,11 +532,11 @@
   }
  },
  "caracoles/crash/cs": {
-  "digest": "7eb04208a5a0d859092a11f0",
-  "lead": 2088.1,
+  "digest": "94d66729dc1a5bfb21d580b9",
+  "lead": 2088.2,
   "car0": [
-   854.71,
-   -534.49
+   855.72,
+   -523.54
   ],
   "cover": {
    "dmg": 0.86,
@@ -546,39 +546,39 @@
   }
  },
  "caracoles/formula/cs": {
-  "digest": "ac369b0864a487e9d6fdaf6e",
+  "digest": "a7d70db8c1d115211fa64373",
   "lead": 2303.9,
   "car0": [
-   922.23,
-   -438.9
+   897.62,
+   -449.56
   ],
   "cover": {
    "dmg": 1,
-   "loose": 4,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "caracoles/lm/cs": {
-  "digest": "5e92d95b795950b069dd0137",
-  "lead": 2282.7,
+  "digest": "da319215e1d9307666d89cde",
+  "lead": 2282.9,
   "car0": [
-   930.17,
-   -484.65
+   937,
+   -476.58
   ],
   "cover": {
-   "dmg": 0.97,
+   "dmg": 0.99,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "caracoles/car/cs": {
-  "digest": "703b79a1794adff7cae0a500",
+  "digest": "541e57243b159f94b624091f",
   "lead": 2088.3,
   "car0": [
-   833.78,
-   -532.86
+   829.03,
+   -532.38
   ],
   "cover": {
    "dmg": 0.72,
@@ -588,11 +588,11 @@
   }
  },
  "katu/race/cs": {
-  "digest": "1df41fbb7b96c3cc104e92dc",
-  "lead": 1995.3,
+  "digest": "d2b38110c7b9a2e210f878a6",
+  "lead": 2004,
   "car0": [
-   954.16,
-   165.01
+   949.24,
+   157.69
   ],
   "cover": {
    "dmg": 0,
@@ -602,11 +602,11 @@
   }
  },
  "katu/demo/cs": {
-  "digest": "cb105945f04522a7b01e80de",
-  "lead": 1972.4,
+  "digest": "2594551cc2288503f86c2c0b",
+  "lead": 1990.3,
   "car0": [
-   967.32,
-   184.28
+   957.57,
+   170.15
   ],
   "cover": {
    "dmg": 0,
@@ -616,11 +616,11 @@
   }
  },
  "katu/upg/cs": {
-  "digest": "ca9002d732b98e1b71c0af87",
-  "lead": 1991.6,
+  "digest": "be96fd42d0d510eb6333a5ce",
+  "lead": 1990.7,
   "car0": [
-   956.34,
-   168.14
+   956.88,
+   168.92
   ],
   "cover": {
    "dmg": 0,
@@ -630,11 +630,11 @@
   }
  },
  "katu/crash/cs": {
-  "digest": "ad2f8334dc6fd5c0d0a7d290",
-  "lead": 1821.7,
+  "digest": "0c6c3a45c6ff92db070a677a",
+  "lead": 1826.5,
   "car0": [
-   965.53,
-   225.71
+   969.24,
+   228.69
   ],
   "cover": {
    "dmg": 0.73,
@@ -644,11 +644,11 @@
   }
  },
  "katu/formula/cs": {
-  "digest": "788359656023f7ebc4be99cf",
-  "lead": 1670.9,
+  "digest": "414cb100c29b8eea8b9fcdd4",
+  "lead": 1694.4,
   "car0": [
-   863.58,
-   117.93
+   880.29,
+   133.95
   ],
   "cover": {
    "dmg": 0.53,
@@ -658,11 +658,11 @@
   }
  },
  "katu/lm/cs": {
-  "digest": "632b3e8209d20635442680c6",
-  "lead": 1648.6,
+  "digest": "5c2a5e04a1fd104ff136734d",
+  "lead": 1644.7,
   "car0": [
-   847.24,
-   102.46
+   844.46,
+   99.82
   ],
   "cover": {
    "dmg": 0.44,
@@ -672,11 +672,11 @@
   }
  },
  "katu/car/cs": {
-  "digest": "1f797caff9daf328c644d144",
-  "lead": 1874.6,
+  "digest": "dec353c8b0994aea829ff372",
+  "lead": 1876.9,
   "car0": [
-   1005.24,
-   254.87
+   1006.78,
+   254.8
   ],
   "cover": {
    "dmg": 0.75,
@@ -686,11 +686,11 @@
   }
  },
  "harju/race/cs": {
-  "digest": "9acb6c519d13ea0512902a07",
-  "lead": 1482.2,
+  "digest": "2b3f2d617b66a27c9fc5e8b0",
+  "lead": 1486.5,
   "car0": [
-   -302.27,
-   -492.95
+   -303.38,
+   -488.93
   ],
   "cover": {
    "dmg": 0,
@@ -700,25 +700,25 @@
   }
  },
  "harju/demo/cs": {
-  "digest": "c5828ed309a6a811c270a574",
-  "lead": 1495.7,
+  "digest": "fba45e45219ecc7d05765cf1",
+  "lead": 1501.2,
   "car0": [
-   -305.84,
-   -481.01
+   -307.42,
+   -475.75
   ],
   "cover": {
    "dmg": 0.01,
-   "loose": 0,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "harju/upg/cs": {
-  "digest": "a017bba4b750c2e131384fed",
-  "lead": 1477.7,
+  "digest": "b01e9c0fc4bd42dd06f5e9c6",
+  "lead": 1477,
   "car0": [
-   -300.92,
-   -497.33
+   -300.67,
+   -498
   ],
   "cover": {
    "dmg": 0,
@@ -728,11 +728,11 @@
   }
  },
  "harju/crash/cs": {
-  "digest": "d3b06c56fa56865afec8676d",
-  "lead": 1479.3,
+  "digest": "ff94d88a9f6942419fac5617",
+  "lead": 1483.1,
   "car0": [
-   -301.48,
-   -495.75
+   -302.45,
+   -492.06
   ],
   "cover": {
    "dmg": 0.4,
@@ -742,53 +742,53 @@
   }
  },
  "harju/formula/cs": {
-  "digest": "2c6055b39dc42f45c7c0880a",
-  "lead": 1449.7,
+  "digest": "0990f786c08bbb5ff287b94b",
+  "lead": 1426,
   "car0": [
-   -293.25,
-   -524.05
+   -281.41,
+   -519.57
   ],
   "cover": {
-   "dmg": 0.76,
-   "loose": 3,
-   "rescues": 0,
+   "dmg": 0.98,
+   "loose": 4,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "harju/lm/cs": {
-  "digest": "3f164a4ee01e2f873f1172a6",
-  "lead": 1489,
+  "digest": "6a86e99f4b32fd74e1467d77",
+  "lead": 1497.9,
   "car0": [
-   -304.1,
-   -486.95
+   -306.58,
+   -478.27
   ],
   "cover": {
-   "dmg": 0.91,
+   "dmg": 1,
    "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "harju/car/cs": {
-  "digest": "efab887bfe9df1cb546fc677",
-  "lead": 1450.7,
+  "digest": "bb6ceab5f6ebeb35607bef7f",
+  "lead": 1451.2,
   "car0": [
-   -294.86,
-   -523.55
+   -296.12,
+   -523.5
   ],
   "cover": {
-   "dmg": 0.66,
+   "dmg": 0.68,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "bathurst/race/cs": {
-  "digest": "f8d694578d0c0440e368a3ff",
+  "digest": "4401c59ab2e4630991e93ffb",
   "lead": 2495.8,
   "car0": [
-   -1057.56,
-   1459.7
+   -1056.08,
+   1456.19
   ],
   "cover": {
    "dmg": 0,
@@ -798,7 +798,7 @@
   }
  },
  "bathurst/demo/cs": {
-  "digest": "df4b778122a9b342ed651426",
+  "digest": "3ac658ccc7fb3f48245b9e55",
   "lead": 2620.5,
   "car0": [
    -1070.41,
@@ -812,11 +812,11 @@
   }
  },
  "bathurst/upg/cs": {
-  "digest": "d9ba96992fce56f8321753e7",
-  "lead": 2666.4,
+  "digest": "22d9dac251eb8a3f396b4fb4",
+  "lead": 2663.3,
   "car0": [
-   -1046.94,
-   1640.57
+   -1048.62,
+   1637.89
   ],
   "cover": {
    "dmg": 0,
@@ -826,81 +826,81 @@
   }
  },
  "bathurst/crash/cs": {
-  "digest": "f337267460878a880dde33de",
-  "lead": 9659.1,
+  "digest": "bdf8e85d4faa3d249af0482a",
+  "lead": 9627.9,
   "car0": [
-   -1021.37,
-   1682
+   -1053.11,
+   1631.2
   ],
   "cover": {
-   "dmg": 0.57,
+   "dmg": 0.55,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "bathurst/formula/cs": {
-  "digest": "de4249752a042d0a5a06c618",
-  "lead": 12208.9,
+  "digest": "843835f94e87ea80189a214c",
+  "lead": 12192.6,
   "car0": [
-   120.15,
-   918.05
+   13.95,
+   1584.07
   ],
   "cover": {
-   "dmg": 0.57,
-   "loose": 5,
+   "dmg": 1,
+   "loose": 7,
    "rescues": 0,
    "repairs": 1
   }
  },
  "bathurst/lm/cs": {
-  "digest": "b3caa50b6d24e406be988435",
-  "lead": 12133.7,
+  "digest": "c7ac523ffb10ca1f43df40b7",
+  "lead": 12131.7,
   "car0": [
-   105.98,
-   1007.17
+   90.11,
+   1107
   ],
   "cover": {
-   "dmg": 0.61,
+   "dmg": 0.65,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "bathurst/car/cs": {
-  "digest": "059c1ef00286d8e1d7920b3d",
-  "lead": 9969,
+  "digest": "53fce38f4d64e8ec9b68f977",
+  "lead": 9968.6,
   "car0": [
-   -901.01,
-   1813
+   -948.04,
+   1787
   ],
   "cover": {
-   "dmg": 0.65,
+   "dmg": 0.68,
    "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "chapman/race/cs": {
-  "digest": "87bf412bfc4ea50ca3e91b36",
-  "lead": 2065.3,
+  "digest": "efaa418f7536df6701d629aa",
+  "lead": 2064.4,
   "car0": [
-   945.37,
-   1689.97
+   945.18,
+   1688.95
   ],
   "cover": {
-   "dmg": 0.03,
+   "dmg": 0.07,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chapman/demo/cs": {
-  "digest": "1ab88a16553d565450962b8f",
-  "lead": 2222.5,
+  "digest": "441f6fdd61d14371eabd92d1",
+  "lead": 2221.9,
   "car0": [
-   836.36,
-   1855.64
+   836.53,
+   1855.05
   ],
   "cover": {
    "dmg": 0,
@@ -910,11 +910,11 @@
   }
  },
  "chapman/upg/cs": {
-  "digest": "41f1a1c9e4c26499717cfff6",
-  "lead": 2194.2,
+  "digest": "c13352c9caf629e66906a9d6",
+  "lead": 2194.5,
   "car0": [
-   855,
-   1813.66
+   853.88,
+   1814.77
   ],
   "cover": {
    "dmg": 0,
@@ -924,67 +924,67 @@
   }
  },
  "chapman/crash/cs": {
-  "digest": "fde0896f7cfc0dec6f6fb120",
-  "lead": 2026.1,
+  "digest": "a213b55d55355f50721a70c7",
+  "lead": 2044.3,
   "car0": [
-   899.54,
-   1592.79
+   915.79,
+   1629.58
   ],
   "cover": {
-   "dmg": 0.48,
+   "dmg": 0.67,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chapman/formula/cs": {
-  "digest": "4a4c589482484fc982ee848f",
-  "lead": 2371.6,
+  "digest": "de1f80bad525814b14fa6b30",
+  "lead": 2422.5,
   "car0": [
-   829.14,
-   1871.51
+   822.63,
+   1907.91
   ],
   "cover": {
-   "dmg": 0.31,
+   "dmg": 0.95,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chapman/lm/cs": {
-  "digest": "e56b50fd382aacd8d2afa8de",
-  "lead": 2295,
+  "digest": "b65c6ab1a8dd71564c45d26e",
+  "lead": 2301,
   "car0": [
-   854.31,
-   1813.49
+   854.33,
+   1814.47
   ],
   "cover": {
-   "dmg": 0.51,
+   "dmg": 0.33,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chapman/car/cs": {
-  "digest": "241bac22b9ead1b6fab91354",
-  "lead": 2040.7,
+  "digest": "2a299c90716e5380bf34bba9",
+  "lead": 2053.7,
   "car0": [
-   920.43,
-   1631.84
+   930.41,
+   1652.57
   ],
   "cover": {
-   "dmg": 0.37,
-   "loose": 2,
+   "dmg": 0.63,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tianmen/race/cs": {
-  "digest": "f47da738853c0d4c9ea13f39",
-  "lead": 1282.2,
+  "digest": "1bdae8f8497c7cdfd60772cc",
+  "lead": 1283.7,
   "car0": [
-   90.84,
-   613.77
+   77.36,
+   612.56
   ],
   "cover": {
    "dmg": 0,
@@ -994,11 +994,11 @@
   }
  },
  "tianmen/demo/cs": {
-  "digest": "ae691dfde9e3f4a88d60048c",
-  "lead": 1363.4,
+  "digest": "ca78ea95b02931c931bf003a",
+  "lead": 1370.2,
   "car0": [
-   -99.4,
-   486.42
+   -99.03,
+   492.15
   ],
   "cover": {
    "dmg": 0,
@@ -1008,11 +1008,11 @@
   }
  },
  "tianmen/upg/cs": {
-  "digest": "f96d68b881c25564974bbe1b",
-  "lead": 1356.6,
+  "digest": "1782e34c52aca113a1c3360f",
+  "lead": 1362,
   "car0": [
-   -72.29,
-   482.84
+   -70.94,
+   483.08
   ],
   "cover": {
    "dmg": 0,
@@ -1022,81 +1022,81 @@
   }
  },
  "tianmen/crash/cs": {
-  "digest": "a1686779a311c1491a783ef0",
-  "lead": 1275.7,
+  "digest": "b1c645670a1e8bf2d87e652d",
+  "lead": 1278.3,
   "car0": [
-   101.29,
-   552.05
+   87.67,
+   613.65
   ],
   "cover": {
-   "dmg": 0.51,
+   "dmg": 0.29,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tianmen/formula/cs": {
-  "digest": "6c10623f7a0444cdb61fbdcb",
-  "lead": 1347.1,
+  "digest": "caf5f1d7249405a24a4a7861",
+  "lead": 1346.8,
   "car0": [
-   103.23,
-   576.5
+   95.43,
+   604.36
   ],
   "cover": {
-   "dmg": 0.95,
-   "loose": 4,
-   "rescues": 1,
-   "repairs": 0
-  }
- },
- "tianmen/lm/cs": {
-  "digest": "4a5df08fa0ecf3cf94bd62c7",
-  "lead": 1322.1,
-  "car0": [
-   102.2,
-   552.63
-  ],
-  "cover": {
-   "dmg": 0.67,
+   "dmg": 0.52,
    "loose": 1,
    "rescues": 1,
    "repairs": 0
   }
  },
- "tianmen/car/cs": {
-  "digest": "f7cda3591ba299025102411f",
-  "lead": 1275.7,
+ "tianmen/lm/cs": {
+  "digest": "abfc8f6e535880209af1efd8",
+  "lead": 1325.9,
   "car0": [
-   117.31,
-   470.55
+   103.27,
+   549.58
   ],
   "cover": {
-   "dmg": 0.49,
+   "dmg": 0.73,
+   "loose": 2,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "tianmen/car/cs": {
+  "digest": "62dc6773bc3d6e26702c4b24",
+  "lead": 1277.8,
+  "car0": [
+   117.07,
+   470.98
+  ],
+  "cover": {
+   "dmg": 0.56,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "rastro/race/cs": {
-  "digest": "8b68addd324be653605c9f24",
-  "lead": 1410,
+  "digest": "36dabd32b0b17e91bd2c8e70",
+  "lead": 1441.5,
   "car0": [
-   -482.22,
-   25.51
+   -495.07,
+   91.62
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.05,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "rastro/demo/cs": {
-  "digest": "4aff1324638e0befa43b706e",
-  "lead": 1558.1,
+  "digest": "959bb6cd2eb7075f758ad1f0",
+  "lead": 1563.5,
   "car0": [
-   -579.44,
-   317.57
+   -580.04,
+   322.38
   ],
   "cover": {
    "dmg": 0,
@@ -1106,11 +1106,11 @@
   }
  },
  "rastro/upg/cs": {
-  "digest": "77959c7e94a894bffda9618e",
-  "lead": 1542.6,
+  "digest": "77aac5644c9f2342ed0e6169",
+  "lead": 1549.4,
   "car0": [
-   -563.56,
-   250.03
+   -563.58,
+   250.13
   ],
   "cover": {
    "dmg": 0,
@@ -1120,39 +1120,39 @@
   }
  },
  "rastro/crash/cs": {
-  "digest": "e38d4bafac8769a0cc980f46",
-  "lead": 1403.4,
+  "digest": "ed039903bfa4230c3ad3a487",
+  "lead": 1408.6,
   "car0": [
-   -471.58,
-   -6.82
+   -484.15,
+   15.28
   ],
   "cover": {
-   "dmg": 0.64,
+   "dmg": 0.65,
    "loose": 2,
    "rescues": 1,
    "repairs": 0
   }
  },
  "rastro/formula/cs": {
-  "digest": "a2722855c418261439f869f9",
-  "lead": 1561.3,
+  "digest": "d2e3b36ab103a09f55623e82",
+  "lead": 1562.4,
   "car0": [
-   -527.42,
-   136.78
+   -485.23,
+   77.33
   ],
   "cover": {
    "dmg": 1,
-   "loose": 4,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "rastro/lm/cs": {
-  "digest": "ddbd1dba999210b282f9fb49",
-  "lead": 1543.6,
+  "digest": "21a74e85494c9d184f2c6dd1",
+  "lead": 1550.4,
   "car0": [
-   -486.19,
-   75.04
+   -494.47,
+   85.98
   ],
   "cover": {
    "dmg": 1,
@@ -1162,53 +1162,53 @@
   }
  },
  "rastro/car/cs": {
-  "digest": "5d03d48eaeca93382ed28931",
-  "lead": 1404,
+  "digest": "04ac9004e8976f0f7bcd6ca2",
+  "lead": 1408.9,
   "car0": [
-   -461.84,
-   49.26
+   -463.27,
+   31.85
   ],
   "cover": {
    "dmg": 0.62,
-   "loose": 2,
+   "loose": 4,
    "rescues": 1,
    "repairs": 0
   }
  },
  "cpalace/race/cs": {
-  "digest": "1904ac6b22d7590b6e7cde16",
-  "lead": 2232.6,
+  "digest": "f4c907103c70f236d229689d",
+  "lead": 2228.8,
   "car0": [
-   -147.29,
-   -277.35
+   -140.23,
+   -274.6
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.02,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "cpalace/demo/cs": {
-  "digest": "4d17a4be46e9db5f8c678a99",
-  "lead": 2321.9,
+  "digest": "75b7ce182921a6bc584bbd2b",
+  "lead": 2322.1,
   "car0": [
-   -297.31,
-   -343.52
+   -297.39,
+   -343.39
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "cpalace/upg/cs": {
-  "digest": "ca68a75f1e3936f59aafa579",
-  "lead": 2320.2,
+  "digest": "15b053160944e09ac32f8820",
+  "lead": 2318.8,
   "car0": [
-   -297.09,
-   -343.89
+   -296.5,
+   -345.14
   ],
   "cover": {
    "dmg": 0,
@@ -1218,81 +1218,81 @@
   }
  },
  "cpalace/crash/cs": {
-  "digest": "9ac76859d4485a1f0c1953c5",
-  "lead": 4720.2,
+  "digest": "801697faf39b374673df6724",
+  "lead": 4716.7,
   "car0": [
-   -408.05,
-   249.79
+   -429.45,
+   242.84
   ],
   "cover": {
-   "dmg": 0.49,
+   "dmg": 0.47,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "cpalace/formula/cs": {
-  "digest": "43190538cf7112c2367c581b",
-  "lead": 5665.2,
+  "digest": "bf6035438e33cfc05efa42a3",
+  "lead": 5668.6,
   "car0": [
-   -48.74,
-   -380.9
+   -99.06,
+   -390.15
   ],
   "cover": {
-   "dmg": 0.7,
-   "loose": 2,
+   "dmg": 0.84,
+   "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "cpalace/lm/cs": {
-  "digest": "7136e1581a3234bcc4a31312",
-  "lead": 5592,
+  "digest": "a000f744c353780c687c7934",
+  "lead": 5619.7,
   "car0": [
-   -97.68,
-   -390.07
+   -118.89,
+   -393.71
   ],
   "cover": {
-   "dmg": 0.74,
-   "loose": 4,
+   "dmg": 0.98,
+   "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "cpalace/car/cs": {
-  "digest": "e5272a742cd770162c32c267",
-  "lead": 5118.3,
+  "digest": "d4fcbc1adcad0d0ac2430f0b",
+  "lead": 5123.3,
   "car0": [
-   -371.08,
-   -195.65
+   -330.51,
+   -312.42
   ],
   "cover": {
-   "dmg": 0.6,
-   "loose": 11,
+   "dmg": 0.27,
+   "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "medvode/race/cs": {
-  "digest": "c0dbf237516782a0e47962af",
-  "lead": 2121.1,
+  "digest": "e0cf799e449eacc0af322799",
+  "lead": 2114.5,
   "car0": [
-   163.04,
-   -1403.79
+   57.38,
+   -573.22
   ],
   "cover": {
-   "dmg": 0.01,
-   "loose": 0,
+   "dmg": 0.82,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "medvode/demo/cs": {
-  "digest": "bb0dbcc2bcd32607d0852354",
-  "lead": 2234.7,
+  "digest": "7ef7905b149fa52d3b17831e",
+  "lead": 2232.5,
   "car0": [
-   216.99,
-   -1685.94
+   217.48,
+   -1684.26
   ],
   "cover": {
    "dmg": 0,
@@ -1302,11 +1302,11 @@
   }
  },
  "medvode/upg/cs": {
-  "digest": "51f440a6d201dfd6ac859410",
-  "lead": 2225.5,
+  "digest": "77de86cb9963356f11a963d7",
+  "lead": 2223.4,
   "car0": [
-   216.75,
-   -1679.63
+   221.33,
+   -1676.95
   ],
   "cover": {
    "dmg": 0,
@@ -1316,81 +1316,81 @@
   }
  },
  "medvode/crash/cs": {
-  "digest": "bf9e8a74683ccdf9e1c6b42f",
-  "lead": 2100.9,
+  "digest": "8ac17c1cbedac8b4d1c8d9fc",
+  "lead": 2105.4,
   "car0": [
-   137.96,
-   -1256.31
+   141.8,
+   -1276.34
   ],
   "cover": {
-   "dmg": 0.64,
+   "dmg": 0.66,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "medvode/formula/cs": {
-  "digest": "f353f3b4c7d49148a3cbd67c",
-  "lead": 2303,
+  "digest": "d650795ee5a44d860985fa48",
+  "lead": 2304.6,
   "car0": [
-   199.25,
-   -1547.69
+   209.31,
+   -1612.56
   ],
   "cover": {
    "dmg": 1,
-   "loose": 8,
-   "rescues": 1,
-   "repairs": 0
-  }
- },
- "medvode/lm/cs": {
-  "digest": "5b2eaa401772f46b48ada8d0",
-  "lead": 2296,
-  "car0": [
-   210.65,
-   -1695.89
-  ],
-  "cover": {
-   "dmg": 0.9,
-   "loose": 2,
+   "loose": 7,
    "rescues": 0,
    "repairs": 0
   }
  },
- "medvode/car/cs": {
-  "digest": "00f418b80fa8debd4bd01e7b",
-  "lead": 2100.2,
+ "medvode/lm/cs": {
+  "digest": "9de881a3c9e350224ab43a1f",
+  "lead": 2299.1,
   "car0": [
-   148.72,
-   -1152.35
+   197.93,
+   -1707.92
   ],
   "cover": {
-   "dmg": 0.77,
+   "dmg": 0.88,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
- "montreal/race/cs": {
-  "digest": "7f49a17792e32ef6cb9fe6f8",
-  "lead": 2229.8,
+ "medvode/car/cs": {
+  "digest": "43d1b1830ba44c061b9fd000",
+  "lead": 2102.5,
   "car0": [
-   -464.88,
-   -751.08
+   146.39,
+   -1184.12
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.77,
+   "loose": 2,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "montreal/race/cs": {
+  "digest": "19f8d82f7ece418ae6f55b3f",
+  "lead": 2230,
+  "car0": [
+   -463.47,
+   -746.58
+  ],
+  "cover": {
+   "dmg": 0.08,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "montreal/demo/cs": {
-  "digest": "73cb4ef23c576047ac4af3dd",
+  "digest": "44c8e5dbe8d5b59d37127a35",
   "lead": 2333.2,
   "car0": [
    -379.4,
-   -832.82
+   -832.8
   ],
   "cover": {
    "dmg": 0,
@@ -1400,11 +1400,11 @@
   }
  },
  "montreal/upg/cs": {
-  "digest": "902a7e531fd86ddddb4a9e6c",
-  "lead": 2323.1,
+  "digest": "afd3d12697b078e7e520e360",
+  "lead": 2327.7,
   "car0": [
-   -382.46,
-   -824.37
+   -381.07,
+   -828.72
   ],
   "cover": {
    "dmg": 0,
@@ -1414,77 +1414,77 @@
   }
  },
  "montreal/crash/cs": {
-  "digest": "44324c373c493aa2a86cb8b2",
+  "digest": "21d4d00d3df26b153cb1800b",
   "lead": 6589.7,
   "car0": [
-   -294.17,
-   199.1
+   -349.92,
+   143.47
   ],
   "cover": {
-   "dmg": 0.51,
+   "dmg": 0.47,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "montreal/formula/cs": {
-  "digest": "799a3b27696005ad8f3e786c",
-  "lead": 8474.7,
+  "digest": "6f8cbfe76f94299e019603ad",
+  "lead": 8466.8,
   "car0": [
-   -322.37,
-   -1108.28
+   -520.09,
+   -407.67
   ],
   "cover": {
-   "dmg": 0.83,
-   "loose": 4,
-   "rescues": 0,
+   "dmg": 1,
+   "loose": 7,
+   "rescues": 1,
    "repairs": 1
   }
  },
  "montreal/lm/cs": {
-  "digest": "908c311a0d949d469e76339c",
-  "lead": 8422.8,
+  "digest": "5659c2926f4840414fe17b89",
+  "lead": 8442.9,
   "car0": [
-   -448.39,
-   -762.82
+   -322.34,
+   -1108.67
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 6,
+   "dmg": 0.73,
+   "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "montreal/car/cs": {
-  "digest": "7f63fb6de7437bf00d059289",
+  "digest": "1275a74301a468342906b46f",
   "lead": 7047.9,
   "car0": [
-   -376.49,
-   41.77
+   -381.81,
+   -77.37
   ],
   "cover": {
-   "dmg": 0.75,
-   "loose": 6,
+   "dmg": 0.52,
+   "loose": 5,
    "rescues": 0,
    "repairs": 1
   }
  },
  "marrakesh/race/cs": {
-  "digest": "4294047599fb7150055d903a",
-  "lead": 1945.7,
+  "digest": "aa6475d7068be980005ed0a4",
+  "lead": 1945.9,
   "car0": [
-   -244.39,
-   -675.33
+   -239.52,
+   -683.45
   ],
   "cover": {
-   "dmg": 0.07,
+   "dmg": 0.03,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "marrakesh/demo/cs": {
-  "digest": "ea5c2714555a4ce727eb70a6",
+  "digest": "f7e1cf35a86a7778998ad420",
   "lead": 2074.2,
   "car0": [
    -421.43,
@@ -1498,11 +1498,11 @@
   }
  },
  "marrakesh/upg/cs": {
-  "digest": "007feeea49636981ad80eb67",
-  "lead": 2069.9,
+  "digest": "0763915505c4161ea0cf5ba7",
+  "lead": 2070.1,
   "car0": [
-   -418.08,
-   -613.99
+   -418.28,
+   -614
   ],
   "cover": {
    "dmg": 0,
@@ -1512,81 +1512,81 @@
   }
  },
  "marrakesh/crash/cs": {
-  "digest": "7fa67e47d72a8255cf328a72",
-  "lead": 1936.4,
+  "digest": "4114e6a29cff09c870d9c456",
+  "lead": 1930.6,
   "car0": [
-   -236.02,
-   -683.21
+   -223.63,
+   -691.75
   ],
   "cover": {
-   "dmg": 0.37,
+   "dmg": 0.55,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "marrakesh/formula/cs": {
-  "digest": "0f2b148f1261a6d45083ffd2",
-  "lead": 2148.3,
+  "digest": "27b8e5d17d6844142f88d3cd",
+  "lead": 2166.2,
   "car0": [
-   -348.76,
-   -609.87
+   -431.08,
+   -613.05
   ],
   "cover": {
    "dmg": 1,
-   "loose": 6,
-   "rescues": 1,
+   "loose": 7,
+   "rescues": 0,
    "repairs": 0
   }
  },
  "marrakesh/lm/cs": {
-  "digest": "5e7f19ec8b61a269d08c8ffd",
-  "lead": 2124.3,
+  "digest": "58d2c6b2b43c478ba7a5e9fd",
+  "lead": 2115.5,
   "car0": [
-   -426.96,
-   -615.09
+   -252.75,
+   -667.98
   ],
   "cover": {
    "dmg": 1,
-   "loose": 4,
+   "loose": 7,
    "rescues": 0,
    "repairs": 0
   }
  },
  "marrakesh/car/cs": {
-  "digest": "23e79cd089e7845190a9943c",
-  "lead": 1939.9,
+  "digest": "52acc6decd0f7304f2271afb",
+  "lead": 1941.6,
   "car0": [
-   -241.27,
-   -675.51
+   -236.65,
+   -690.03
   ],
   "cover": {
-   "dmg": 0.44,
+   "dmg": 0.43,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "livorno/race/cs": {
-  "digest": "43121ac933b1ec4d8f5d3838",
-  "lead": 2174.2,
+  "digest": "5b601641952b407dbb9ec42d",
+  "lead": 2185.5,
   "car0": [
-   1215.65,
-   294.08
+   1368.81,
+   424.16
   ],
   "cover": {
-   "dmg": 0.04,
-   "loose": 3,
+   "dmg": 0.02,
+   "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "livorno/demo/cs": {
-  "digest": "5f73eb5d6494acc90e5739f7",
-  "lead": 2352.4,
+  "digest": "4ffdbe93a4cd3efbe3c052e9",
+  "lead": 2356.5,
   "car0": [
-   1436.8,
-   651.72
+   1438.98,
+   654.93
   ],
   "cover": {
    "dmg": 0,
@@ -1596,11 +1596,11 @@
   }
  },
  "livorno/upg/cs": {
-  "digest": "eb995d1a93da76ce71d59730",
-  "lead": 2335.6,
+  "digest": "4810fb73656967be1116d664",
+  "lead": 2341,
   "car0": [
-   1426.95,
-   633.12
+   1424.92,
+   629.24
   ],
   "cover": {
    "dmg": 0,
@@ -1610,67 +1610,67 @@
   }
  },
  "livorno/crash/cs": {
-  "digest": "2b2edece0422600cfc21e4dd",
-  "lead": 2168.4,
+  "digest": "c48fcdf35c2e71355cc7872a",
+  "lead": 2172,
   "car0": [
-   1016.51,
-   207.37
+   1127.18,
+   257.71
   ],
   "cover": {
-   "dmg": 0.95,
-   "loose": 20,
-   "rescues": 1,
+   "dmg": 1,
+   "loose": 7,
+   "rescues": 0,
    "repairs": 0
   }
  },
  "livorno/formula/cs": {
-  "digest": "b7d4c80a08ff0bb41fdf3bde",
-  "lead": 2630.3,
+  "digest": "ef16276746bf87d5d1deacc0",
+  "lead": 2631.3,
   "car0": [
-   1370.22,
-   423.27
+   1384.11,
+   452.86
   ],
   "cover": {
-   "dmg": 0.88,
-   "loose": 14,
+   "dmg": 0.98,
+   "loose": 13,
    "rescues": 1,
    "repairs": 0
   }
  },
  "livorno/lm/cs": {
-  "digest": "cbfd90b1531fe5f7c6c6d99c",
-  "lead": 2542.9,
+  "digest": "d21f87ba4445312cb47da5b6",
+  "lead": 2583.2,
   "car0": [
-   1358.14,
-   406.86
+   1357.07,
+   405.27
   ],
   "cover": {
-   "dmg": 0.95,
+   "dmg": 0.96,
    "loose": 3,
    "rescues": 1,
    "repairs": 0
   }
  },
  "livorno/car/cs": {
-  "digest": "2b03d155b48dc05611acdaee",
-  "lead": 2168.4,
+  "digest": "ce956cee7f223dd4cc54c870",
+  "lead": 2172.4,
   "car0": [
-   1018.76,
-   205.51
+   994.08,
+   186.74
   ],
   "cover": {
    "dmg": 1,
-   "loose": 4,
+   "loose": 12,
    "rescues": 0,
    "repairs": 0
   }
  },
  "balea/race/cs": {
-  "digest": "c23bddaefd13e764e36be583",
-  "lead": 1808.4,
+  "digest": "5531f7aebcbcd5a9a14bedf0",
+  "lead": 1808.8,
   "car0": [
-   213.78,
-   338.13
+   221.76,
+   304.43
   ],
   "cover": {
    "dmg": 0.02,
@@ -1680,11 +1680,11 @@
   }
  },
  "balea/demo/cs": {
-  "digest": "a1d062e4bad6ab535773b8fc",
-  "lead": 1961.8,
+  "digest": "3584044186a06f889b538952",
+  "lead": 1964.5,
   "car0": [
-   37,
-   432.33
+   36.93,
+   435.04
   ],
   "cover": {
    "dmg": 0,
@@ -1694,11 +1694,11 @@
   }
  },
  "balea/upg/cs": {
-  "digest": "3905a5f1869889f3289c020d",
-  "lead": 1943.4,
+  "digest": "aeda7d685a60bdbc9ffa5731",
+  "lead": 1942.4,
   "car0": [
-   54.09,
-   397.36
+   39.38,
+   413.45
   ],
   "cover": {
    "dmg": 0,
@@ -1708,39 +1708,39 @@
   }
  },
  "balea/crash/cs": {
-  "digest": "ed7837ddf9750c4d4392ef34",
-  "lead": 1803.3,
+  "digest": "a9b734bbd36edd02708753d6",
+  "lead": 1805.3,
   "car0": [
-   238.71,
-   193.71
+   254.2,
+   101.96
   ],
   "cover": {
-   "dmg": 0.43,
+   "dmg": 0.53,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "balea/formula/cs": {
-  "digest": "6eb0debb12d0e14b63cd7150",
-  "lead": 2011.9,
+  "digest": "6ebcbb6c8fd91b80188fe5b8",
+  "lead": 2012.2,
   "car0": [
-   226.12,
-   286.01
+   213.56,
+   339.08
   ],
   "cover": {
-   "dmg": 0.61,
+   "dmg": 0.48,
    "loose": 1,
    "rescues": 1,
    "repairs": 0
   }
  },
  "balea/lm/cs": {
-  "digest": "32a356c2dbb0d868e4cca16a",
-  "lead": 1991.3,
+  "digest": "f9108c04e15e7f9711e21cdb",
+  "lead": 1991.8,
   "car0": [
-   234.05,
-   253.39
+   235.94,
+   244.86
   ],
   "cover": {
    "dmg": 0.53,
@@ -1750,25 +1750,25 @@
   }
  },
  "balea/car/cs": {
-  "digest": "3f8254ea85ad9edb70e3ccb6",
-  "lead": 1803.5,
+  "digest": "e9fe991fa1c29888bc0007f0",
+  "lead": 1805.3,
   "car0": [
-   258.95,
-   76.71
+   255.1,
+   75.44
   ],
   "cover": {
-   "dmg": 0.65,
+   "dmg": 0.56,
    "loose": 1,
-   "rescues": 1,
+   "rescues": 0,
    "repairs": 0
   }
  },
  "hafit/race/cs": {
-  "digest": "3c5721761223e8de5e2e6bef",
-  "lead": 1885,
+  "digest": "aa9f46defb7d542d18b040e2",
+  "lead": 1894.7,
   "car0": [
-   -65.22,
-   1097.43
+   -57.69,
+   1087.54
   ],
   "cover": {
    "dmg": 0,
@@ -1778,11 +1778,11 @@
   }
  },
  "hafit/demo/cs": {
-  "digest": "71b576e32a068b325b88d81a",
-  "lead": 2064.6,
+  "digest": "6a7e8163a1afd3fefedb148e",
+  "lead": 2064.8,
   "car0": [
-   -42.71,
-   922.87
+   -42.51,
+   923
   ],
   "cover": {
    "dmg": 0,
@@ -1792,11 +1792,11 @@
   }
  },
  "hafit/upg/cs": {
-  "digest": "fb93bfecdc621a7d20f4c5a3",
+  "digest": "27fa34066dc9301286b0353e",
   "lead": 2046.5,
   "car0": [
-   -78.91,
-   917.96
+   -79.02,
+   918
   ],
   "cover": {
    "dmg": 0,
@@ -1806,77 +1806,77 @@
   }
  },
  "hafit/crash/cs": {
-  "digest": "1ef75d1da7e425aaf8367729",
-  "lead": 1872.2,
+  "digest": "5eadbf4e381f09c5b304f223",
+  "lead": 1873.3,
   "car0": [
-   -118.21,
-   1105.58
+   -123.83,
+   1105.88
   ],
   "cover": {
-   "dmg": 0.76,
-   "loose": 2,
+   "dmg": 0.79,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hafit/formula/cs": {
-  "digest": "c043a2f731c4c3fdcf77b376",
-  "lead": 2099.9,
+  "digest": "141b55609defbeb0854d8ea9",
+  "lead": 2098.8,
   "car0": [
-   -111.72,
-   960.01
+   -112.11,
+   964.17
   ],
   "cover": {
-   "dmg": 0.69,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "hafit/lm/cs": {
-  "digest": "0a3ef10e6e9a6f1ea62d1c4d",
-  "lead": 2068.6,
-  "car0": [
-   -102.48,
-   985.26
-  ],
-  "cover": {
-   "dmg": 0.36,
+   "dmg": 0.5,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
- "hafit/car/cs": {
-  "digest": "d59516c83651097c65dc8161",
-  "lead": 1870.6,
+ "hafit/lm/cs": {
+  "digest": "0a1368aec1f39c7df20e1200",
+  "lead": 2068.3,
   "car0": [
-   -161.67,
-   1053.44
+   -111.78,
+   959.48
   ],
   "cover": {
-   "dmg": 0.52,
+   "dmg": 0.66,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "hafit/car/cs": {
+  "digest": "d3b10976e4affcb07da1e524",
+  "lead": 1870.4,
+  "car0": [
+   -137.76,
+   1097.73
+  ],
+  "cover": {
+   "dmg": 0.4,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kudowa/race/cs": {
-  "digest": "4a43024f4c1b4981f874c318",
-  "lead": 2342.9,
+  "digest": "606a8515f70542fea5fe7083",
+  "lead": 2339.6,
   "car0": [
-   -1891.42,
-   14.53
+   -1889.83,
+   11.03
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kudowa/demo/cs": {
-  "digest": "3a82bf4364118e131eccdc35",
+  "digest": "2f62361ab18e9a9efbbddc71",
   "lead": 2508.8,
   "car0": [
    -2102.83,
@@ -1890,7 +1890,7 @@
   }
  },
  "kudowa/upg/cs": {
-  "digest": "34c4119d8ba073cef920be59",
+  "digest": "103a646998d3c84cb9d1ca2a",
   "lead": 2524,
   "car0": [
    -2106.8,
@@ -1904,67 +1904,67 @@
   }
  },
  "kudowa/crash/cs": {
-  "digest": "02230747ca900846d4a95994",
+  "digest": "62c8320188a6953898626297",
   "lead": 2296.2,
   "car0": [
-   -1756.37,
-   49.92
+   -1771.34,
+   49.66
   ],
   "cover": {
-   "dmg": 0.6,
+   "dmg": 0.59,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kudowa/formula/cs": {
-  "digest": "97d371d399971c9c966d36e2",
-  "lead": 2652.2,
+  "digest": "3a134913554b0dab9f7216cf",
+  "lead": 2656.4,
   "car0": [
-   -2109.64,
-   117.39
+   -2114.82,
+   132.04
   ],
   "cover": {
-   "dmg": 0.76,
+   "dmg": 0.81,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kudowa/lm/cs": {
-  "digest": "023fa502b3aa5f944315c425",
-  "lead": 2617,
+  "digest": "4f0d8f9c2a3da7d3a512f7db",
+  "lead": 2630.1,
   "car0": [
-   -2103.93,
-   92.23
+   -2115.52,
+   131.13
   ],
   "cover": {
-   "dmg": 0.68,
-   "loose": 1,
+   "dmg": 0.73,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kudowa/car/cs": {
-  "digest": "b7f1ce0f318948068360879f",
-  "lead": 2306.7,
+  "digest": "c982512bebf6f2efdf036246",
+  "lead": 2303.9,
   "car0": [
-   -1828.81,
-   32.45
+   -1813.31,
+   36.86
   ],
   "cover": {
-   "dmg": 0.56,
+   "dmg": 0.67,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "silkeborg/race/cs": {
-  "digest": "7551732dff477edce2837db8",
-  "lead": 1710.7,
+  "digest": "f051e55e7f289c8eedd061c8",
+  "lead": 1703.1,
   "car0": [
-   286.39,
-   405.09
+   285.81,
+   420.02
   ],
   "cover": {
    "dmg": 0.02,
@@ -1974,11 +1974,11 @@
   }
  },
  "silkeborg/demo/cs": {
-  "digest": "c70ce5410100528529604e63",
-  "lead": 1807,
+  "digest": "c7f8e047c00652bcf664a8ca",
+  "lead": 1807.8,
   "car0": [
-   171.37,
-   290.52
+   171.33,
+   289.66
   ],
   "cover": {
    "dmg": 0,
@@ -1988,11 +1988,11 @@
   }
  },
  "silkeborg/upg/cs": {
-  "digest": "917f68da78110e1d122ac7c0",
-  "lead": 1798.1,
+  "digest": "28b8792b4e7b092956cae36b",
+  "lead": 1799.1,
   "car0": [
-   194.79,
-   320.14
+   205.65,
+   329.41
   ],
   "cover": {
    "dmg": 0,
@@ -2002,67 +2002,67 @@
   }
  },
  "silkeborg/crash/cs": {
-  "digest": "62ed357fa420985b6f0f0789",
-  "lead": 2936.4,
+  "digest": "a5d75668d605f5a036afd357",
+  "lead": 2936.6,
   "car0": [
-   -115.12,
-   -67.27
+   -114.88,
+   -67.16
   ],
   "cover": {
-   "dmg": 0.69,
-   "loose": 7,
+   "dmg": 0.66,
+   "loose": 6,
    "rescues": 0,
    "repairs": 1
   }
  },
  "silkeborg/formula/cs": {
-  "digest": "144dcf89f344fb66501d0d29",
-  "lead": 3481.6,
+  "digest": "dedb78b5aa752b84f51db582",
+  "lead": 3422.1,
   "car0": [
-   -56.37,
-   161.87
+   -199.65,
+   19.02
   ],
   "cover": {
-   "dmg": 0.86,
-   "loose": 3,
+   "dmg": 1,
+   "loose": 7,
    "rescues": 0,
    "repairs": 1
   }
  },
  "silkeborg/lm/cs": {
-  "digest": "b46861cddaebf27db4e3a73a",
-  "lead": 3362.3,
+  "digest": "157b9601331eef9d51936f46",
+  "lead": 3362.1,
   "car0": [
-   -216.3,
-   -58.2
+   -229.76,
+   -29.56
   ],
   "cover": {
    "dmg": 1,
-   "loose": 6,
+   "loose": 7,
    "rescues": 1,
    "repairs": 1
   }
  },
  "silkeborg/car/cs": {
-  "digest": "a7e159ce51cec0f16102e525",
-  "lead": 3144.6,
+  "digest": "1b6a272b44898f39ca31c9ce",
+  "lead": 3143,
   "car0": [
-   -149.32,
-   -74.74
+   -147.54,
+   -74.76
   ],
   "cover": {
-   "dmg": 0.72,
-   "loose": 3,
+   "dmg": 0.69,
+   "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "kagerod/race/cs": {
-  "digest": "30c937b0e5bad0f8bf97790a",
-  "lead": 1880.9,
+  "digest": "7d4f97fcb9b61f999ac22f8a",
+  "lead": 1895.7,
   "car0": [
-   249.04,
-   84.36
+   212.29,
+   91.82
   ],
   "cover": {
    "dmg": 0,
@@ -2072,25 +2072,25 @@
   }
  },
  "kagerod/demo/cs": {
-  "digest": "6207d0a4593ac64f39db35c8",
-  "lead": 2049.1,
+  "digest": "8e05cca4a904ff08e115f167",
+  "lead": 2047.7,
   "car0": [
-   9.96,
-   2.17
+   11.16,
+   2.98
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kagerod/upg/cs": {
-  "digest": "cdd8a73c398f7c3d1fdb2e49",
-  "lead": 2033.2,
+  "digest": "6b850e369bb5f0cf592ff745",
+  "lead": 2030,
   "car0": [
-   78.63,
-   46.39
+   90.69,
+   53.86
   ],
   "cover": {
    "dmg": 0,
@@ -2100,81 +2100,81 @@
   }
  },
  "kagerod/crash/cs": {
-  "digest": "1b7f51a8b49e4d3efeeaf168",
+  "digest": "2ef93baaad202be2a54df0f0",
   "lead": 2972.7,
   "car0": [
-   0.08,
-   -25.01
+   -74.94,
+   -66.73
   ],
   "cover": {
-   "dmg": 0.75,
-   "loose": 2,
+   "dmg": 0.53,
+   "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "kagerod/formula/cs": {
-  "digest": "7d8266af8bca1570852cf13d",
+  "digest": "112d4ecb3ea6b5ddc27b59f6",
   "lead": 3673.9,
   "car0": [
-   -143.71,
-   -229.58
+   -147.96,
+   -232.94
   ],
   "cover": {
-   "dmg": 0.94,
+   "dmg": 0.97,
    "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "kagerod/lm/cs": {
-  "digest": "78e8db3174f15f54794eae1b",
-  "lead": 3633.6,
+  "digest": "973924bbc2950e16defdee9a",
+  "lead": 3633.3,
   "car0": [
-   -211.11,
-   -261.72
+   -297.88,
+   -230.36
   ],
   "cover": {
    "dmg": 1,
-   "loose": 2,
+   "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "kagerod/car/cs": {
-  "digest": "728d68b488e68e860a8a5bb4",
+  "digest": "c3aa06ba9d0da107c1911822",
   "lead": 3289,
   "car0": [
-   -206.18,
-   -154.18
+   -175.76,
+   -133.92
   ],
   "cover": {
-   "dmg": 0.62,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 4,
    "rescues": 0,
    "repairs": 1
   }
  },
  "sosnova/race/cs": {
-  "digest": "e159b3275e57ed12993cfb2e",
-  "lead": 1606.9,
+  "digest": "b0169f95f36c2be7463ec023",
+  "lead": 1625.4,
   "car0": [
-   80.53,
-   -30.06
+   146.41,
+   -19.85
   ],
   "cover": {
-   "dmg": 0.22,
+   "dmg": 0.17,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "sosnova/demo/cs": {
-  "digest": "1ecd75791270651467bdf949",
+  "digest": "3af5d30a5f973bd407342f5e",
   "lead": 1775.4,
   "car0": [
-   -44.97,
-   2.72
+   -44.9,
+   2.68
   ],
   "cover": {
    "dmg": 0,
@@ -2184,11 +2184,11 @@
   }
  },
  "sosnova/upg/cs": {
-  "digest": "2fe99bb9a416f20b9335cc59",
-  "lead": 1766.8,
+  "digest": "1315b5fa023b04f5da6f6028",
+  "lead": 1766.4,
   "car0": [
-   0.81,
-   3.34
+   10.55,
+   4.19
   ],
   "cover": {
    "dmg": 0,
@@ -2198,67 +2198,67 @@
   }
  },
  "sosnova/crash/cs": {
-  "digest": "1ee5415a11aca044bb4476e1",
-  "lead": 1607,
+  "digest": "059c565eeebea9ba940c4615",
+  "lead": 1611.7,
   "car0": [
-   94.27,
-   -30.92
+   116.37,
+   -33.89
   ],
   "cover": {
-   "dmg": 0.95,
+   "dmg": 0.94,
    "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "sosnova/formula/cs": {
-  "digest": "7846d0ce1526b5ba335cf9b4",
-  "lead": 1756,
+  "digest": "64538d314abb3a8fb1b44780",
+  "lead": 1763.4,
   "car0": [
-   154.39,
-   -1.49
+   141.96,
+   -26.42
   ],
   "cover": {
-   "dmg": 0.8,
-   "loose": 3,
-   "rescues": 1,
+   "dmg": 1,
+   "loose": 9,
+   "rescues": 0,
    "repairs": 0
   }
  },
  "sosnova/lm/cs": {
-  "digest": "1c8029ca21a57e4e6bdf2393",
-  "lead": 1743.7,
+  "digest": "05e48526c0512f86e232b806",
+  "lead": 1736.7,
   "car0": [
-   151.7,
-   8.07
+   156.1,
+   -9.09
   ],
   "cover": {
-   "dmg": 0.92,
+   "dmg": 0.88,
    "loose": 3,
    "rescues": 1,
    "repairs": 0
   }
  },
  "sosnova/car/cs": {
-  "digest": "4eafd31374a65d248e65b913",
-  "lead": 1639.4,
+  "digest": "dda956cc85aea7262f428b47",
+  "lead": 1648.9,
   "car0": [
-   147.28,
-   2.41
+   145.6,
+   10.14
   ],
   "cover": {
-   "dmg": 0.72,
-   "loose": 3,
+   "dmg": 0.59,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "izoard/race/cs": {
-  "digest": "bc32597a0debadf35e105526",
-  "lead": 1362,
+  "digest": "0fc4ac01dec6afc5a70fb30e",
+  "lead": 1362.3,
   "car0": [
-   6.79,
-   399.45
+   -17.53,
+   369.58
   ],
   "cover": {
    "dmg": 0.04,
@@ -2268,11 +2268,11 @@
   }
  },
  "izoard/demo/cs": {
-  "digest": "eea4e7e2abdcd0676e47c89b",
-  "lead": 1448.4,
+  "digest": "5753b2b6c0b6d8c96bf6092f",
+  "lead": 1455.7,
   "car0": [
-   153.47,
-   513.19
+   157.06,
+   516.18
   ],
   "cover": {
    "dmg": 0,
@@ -2282,11 +2282,11 @@
   }
  },
  "izoard/upg/cs": {
-  "digest": "80e6bf83a009476418c819ef",
-  "lead": 1436.7,
+  "digest": "4c7097e8958e9bc16cc0c191",
+  "lead": 1444.5,
   "car0": [
-   105.45,
-   521.16
+   97.87,
+   524.83
   ],
   "cover": {
    "dmg": 0,
@@ -2296,81 +2296,81 @@
   }
  },
  "izoard/crash/cs": {
-  "digest": "d77e4e104293eca0f1576f03",
-  "lead": 1358.5,
+  "digest": "ffff67d4f04fce50fbe785c7",
+  "lead": 1367.3,
   "car0": [
-   -3.06,
-   394.96
+   24.34,
+   424.3
   ],
   "cover": {
-   "dmg": 0.45,
+   "dmg": 0.51,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "izoard/formula/cs": {
-  "digest": "8a9853abbea3f413e4b53790",
-  "lead": 1443.7,
+  "digest": "7160a0c94a54c9f24b1092a2",
+  "lead": 1442,
   "car0": [
-   53.2,
-   504.58
+   33.76,
+   454.68
   ],
   "cover": {
-   "dmg": 0.91,
-   "loose": 3,
+   "dmg": 1,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "izoard/lm/cs": {
-  "digest": "66f4cc009830258bcb4d1aa0",
-  "lead": 1435.2,
+  "digest": "8b4eac7f94e5c1b8cec31990",
+  "lead": 1420.9,
   "car0": [
-   61.46,
-   532.26
+   20.52,
+   417.16
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 4,
+   "dmg": 0.91,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "izoard/car/cs": {
-  "digest": "6cfadbbf39afda573d6c0d3a",
-  "lead": 1352.5,
+  "digest": "aa8083c77fe889fa1f3513ee",
+  "lead": 1356.4,
   "car0": [
-   -1.05,
-   346.97
+   -8.45,
+   343.38
   ],
   "cover": {
-   "dmg": 0.7,
-   "loose": 3,
+   "dmg": 0.78,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pembrey/race/cs": {
-  "digest": "28853a58cf1b6a77893165a5",
-  "lead": 2171.3,
+  "digest": "7de1aadd1f3f12be48c65e1e",
+  "lead": 2203.7,
   "car0": [
-   -77.08,
-   207.46
+   -82.21,
+   156.49
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "pembrey/demo/cs": {
-  "digest": "d5fc44e4bbaf4fc032bd507e",
-  "lead": 2370.3,
+  "digest": "f60658b7bb764ea31793835d",
+  "lead": 2372.4,
   "car0": [
-   22.08,
-   -34
+   23.12,
+   -35.83
   ],
   "cover": {
    "dmg": 0,
@@ -2380,11 +2380,11 @@
   }
  },
  "pembrey/upg/cs": {
-  "digest": "9e20696dbb50d9097e6d8e19",
-  "lead": 2352.4,
+  "digest": "a0414267acf5fbaa001d176c",
+  "lead": 2357.8,
   "car0": [
-   9.56,
-   -17.06
+   2.46,
+   0.75
   ],
   "cover": {
    "dmg": 0,
@@ -2394,81 +2394,81 @@
   }
  },
  "pembrey/crash/cs": {
-  "digest": "77ad3429aa7671cd097abed8",
+  "digest": "b2d631a2520b47e98220ec40",
   "lead": 3609.5,
   "car0": [
-   212.03,
-   -284.64
+   155.58,
+   -248.96
   ],
   "cover": {
-   "dmg": 0.5,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 1
-  }
- },
- "pembrey/formula/cs": {
-  "digest": "33ccd0e5f9fa597abe4c370e",
-  "lead": 4808.4,
-  "car0": [
-   376.9,
-   107.94
-  ],
-  "cover": {
-   "dmg": 1,
-   "loose": 5,
-   "rescues": 0,
-   "repairs": 1
-  }
- },
- "pembrey/lm/cs": {
-  "digest": "88901a6b2941ca1d9877bc55",
-  "lead": 4709.2,
-  "car0": [
-   454.63,
-   120.56
-  ],
-  "cover": {
-   "dmg": 0.93,
-   "loose": 2,
-   "rescues": 0,
-   "repairs": 1
-  }
- },
- "pembrey/car/cs": {
-  "digest": "c8c9cd36870ca3b51d9cb091",
-  "lead": 3974.5,
-  "car0": [
-   122.02,
-   -102.75
-  ],
-  "cover": {
-   "dmg": 0.92,
+   "dmg": 0.84,
    "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
- "kildare/race/cs": {
-  "digest": "724e229b4f801766bde32cfe",
-  "lead": 1623.3,
+ "pembrey/formula/cs": {
+  "digest": "becbb93b0a4705ee856490f4",
+  "lead": 4807.3,
   "car0": [
-   -264.63,
-   46.99
+   484.51,
+   160.64
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 1,
+   "loose": 4,
+   "rescues": 0,
+   "repairs": 1
+  }
+ },
+ "pembrey/lm/cs": {
+  "digest": "c53e6bef3a6c88072ce49e14",
+  "lead": 4712,
+  "car0": [
+   444.11,
+   113.82
+  ],
+  "cover": {
+   "dmg": 1,
+   "loose": 4,
+   "rescues": 0,
+   "repairs": 1
+  }
+ },
+ "pembrey/car/cs": {
+  "digest": "b5700db07af258946b234b30",
+  "lead": 3974.6,
+  "car0": [
+   216.24,
+   -244.85
+  ],
+  "cover": {
+   "dmg": 0.7,
+   "loose": 2,
+   "rescues": 0,
+   "repairs": 1
+  }
+ },
+ "kildare/race/cs": {
+  "digest": "7ab00da29abf2fa47fe6ead5",
+  "lead": 1623.5,
+  "car0": [
+   -287.2,
+   53.44
+  ],
+  "cover": {
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kildare/demo/cs": {
-  "digest": "c64de9c934c3a53477974252",
-  "lead": 1711.2,
+  "digest": "70d68071f930344cf442113e",
+  "lead": 1711.6,
   "car0": [
-   -232.51,
-   -22.51
+   -232.16,
+   -22.75
   ],
   "cover": {
    "dmg": 0,
@@ -2478,11 +2478,11 @@
   }
  },
  "kildare/upg/cs": {
-  "digest": "7b30d03ae6d7700b6a9aae02",
-  "lead": 1706,
+  "digest": "a76f217681b4e32534794497",
+  "lead": 1706.6,
   "car0": [
-   -269.53,
-   -7.66
+   -277.35,
+   -5.07
   ],
   "cover": {
    "dmg": 0,
@@ -2492,53 +2492,53 @@
   }
  },
  "kildare/crash/cs": {
-  "digest": "a77317796f90d71928751e7a",
+  "digest": "fdd98b2b6b15a16457f8bfff",
   "lead": 1613.8,
   "car0": [
-   -152.34,
-   30.24
+   -141.89,
+   33.92
   ],
   "cover": {
-   "dmg": 0.54,
+   "dmg": 0.55,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kildare/formula/cs": {
-  "digest": "4b6573432f50edea6970215b",
-  "lead": 1665,
+  "digest": "bb1a3d895f83e3eabe42b247",
+  "lead": 1687.5,
   "car0": [
-   -236.27,
-   42.8
+   -237.4,
+   43.07
   ],
   "cover": {
-   "dmg": 0.71,
-   "loose": 3,
+   "dmg": 0.77,
+   "loose": 5,
    "rescues": 1,
    "repairs": 0
   }
  },
  "kildare/lm/cs": {
-  "digest": "8f3c8ab838bfd8970e987b2b",
-  "lead": 1646.4,
+  "digest": "92ee7848289296ce4b7689fd",
+  "lead": 1672.2,
   "car0": [
-   -197.36,
-   30.47
+   -257,
+   49.14
   ],
   "cover": {
-   "dmg": 0.74,
+   "dmg": 0.75,
    "loose": 4,
    "rescues": 1,
    "repairs": 0
   }
  },
  "kildare/car/cs": {
-  "digest": "2e9f9f94b4dd9ff6f0996194",
-  "lead": 1613.6,
+  "digest": "9679fe913127d96d8acabb68",
+  "lead": 1613.8,
   "car0": [
-   -166.66,
-   30.28
+   -183.68,
+   26.02
   ],
   "cover": {
    "dmg": 1,
@@ -2548,25 +2548,25 @@
   }
  },
  "sacalobra/race/cs": {
-  "digest": "6cc4df8af6b146052c1dca62",
-  "lead": 1454.7,
+  "digest": "4ae567abf5e907f1835f1f1a",
+  "lead": 1458.9,
   "car0": [
-   -133.73,
-   -7.64
+   -140.19,
+   -14.78
   ],
   "cover": {
-   "dmg": 0.16,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "sacalobra/demo/cs": {
-  "digest": "f55cba09304ceba16345aa1e",
-  "lead": 1585.8,
+  "digest": "d256fcb4ab46e8bc8058b5e5",
+  "lead": 1588.5,
   "car0": [
-   -360.35,
-   -202.01
+   -362.85,
+   -202.93
   ],
   "cover": {
    "dmg": 0,
@@ -2576,11 +2576,11 @@
   }
  },
  "sacalobra/upg/cs": {
-  "digest": "eff9242f7447753f2f00df34",
-  "lead": 1562,
+  "digest": "0f5d570c58b2f7e8cc47edac",
+  "lead": 1568.6,
   "car0": [
-   -283.76,
-   -172.08
+   -267.32,
+   -165.63
   ],
   "cover": {
    "dmg": 0,
@@ -2590,81 +2590,81 @@
   }
  },
  "sacalobra/crash/cs": {
-  "digest": "c1caa2231590bc40af9aa849",
-  "lead": 1429.4,
+  "digest": "e854e59d1e313ae5ed999c1b",
+  "lead": 1429,
   "car0": [
-   -130.2,
-   25.37
+   -146.53,
+   39.4
   ],
   "cover": {
-   "dmg": 0.58,
+   "dmg": 0.55,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "sacalobra/formula/cs": {
-  "digest": "5f70a68df2def0274fe39e41",
-  "lead": 1539.6,
+  "digest": "ebc2c3fe5fa83c94719e09ca",
+  "lead": 1553.1,
   "car0": [
-   -141.5,
-   37.4
+   -134.2,
+   29.67
   ],
   "cover": {
    "dmg": 1,
-   "loose": 4,
-   "rescues": 0,
+   "loose": 3,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "sacalobra/lm/cs": {
-  "digest": "2ec08784d6209d6afaa6090c",
-  "lead": 1519.9,
+  "digest": "3bbd704bab7d99069d554e5d",
+  "lead": 1530.3,
   "car0": [
-   -127.34,
-   12.76
+   -132.71,
+   27.58
   ],
   "cover": {
    "dmg": 1,
-   "loose": 2,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "sacalobra/car/cs": {
-  "digest": "73158cbe437da36a2addaa84",
-  "lead": 1422.5,
+  "digest": "242384335fd601b9808fd7a1",
+  "lead": 1423.6,
   "car0": [
-   -192.15,
-   117.38
+   -185.92,
+   154.62
   ],
   "cover": {
-   "dmg": 0.76,
-   "loose": 4,
+   "dmg": 1,
+   "loose": 7,
    "rescues": 1,
    "repairs": 0
   }
  },
  "kotor/race/cs": {
-  "digest": "f5979d7cb682e7bde8036f7c",
-  "lead": 1555.8,
+  "digest": "eafb1ad5b90cc9e0cf7f01c6",
+  "lead": 1564,
   "car0": [
-   43.9,
-   188.01
+   56.32,
+   203.03
   ],
   "cover": {
-   "dmg": 0.24,
+   "dmg": 0.17,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kotor/demo/cs": {
-  "digest": "633f6d43b9f1838fdafc5f3a",
-  "lead": 1686.8,
+  "digest": "6ad01025c6928520f45cd8f5",
+  "lead": 1699.4,
   "car0": [
-   123.74,
-   17.85
+   130.05,
+   6.9
   ],
   "cover": {
    "dmg": 0,
@@ -2674,11 +2674,11 @@
   }
  },
  "kotor/upg/cs": {
-  "digest": "b8f4ebf83b5e74d899deb2cf",
-  "lead": 1665.6,
+  "digest": "6bf3296c2d64e2a2c19e6cbf",
+  "lead": 1665.9,
   "car0": [
-   112.59,
-   37.12
+   112.71,
+   36.92
   ],
   "cover": {
    "dmg": 0,
@@ -2688,67 +2688,67 @@
   }
  },
  "kotor/crash/cs": {
-  "digest": "0e6c08953661494e538fc003",
-  "lead": 1549.9,
+  "digest": "ed34ee8bbc60d5a3c0c6c9b9",
+  "lead": 1557.1,
   "car0": [
-   46.24,
-   148.31
+   42.83,
+   158.66
   ],
   "cover": {
-   "dmg": 0.7,
+   "dmg": 0.67,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kotor/formula/cs": {
-  "digest": "92f2b7f8ee1214a45a6e94b7",
-  "lead": 1747.7,
+  "digest": "d802d5042ffffb3d0c1a45ac",
+  "lead": 1755.4,
   "car0": [
-   56.65,
-   203.03
+   62.29,
+   204.2
   ],
   "cover": {
-   "dmg": 0.69,
-   "loose": 1,
+   "dmg": 0.75,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kotor/lm/cs": {
-  "digest": "b69e593e02e9b272afb35429",
-  "lead": 1695.1,
+  "digest": "06e106453142918c98047331",
+  "lead": 1703.7,
   "car0": [
-   43.34,
-   185.81
+   45.84,
+   199.97
   ],
   "cover": {
-   "dmg": 0.8,
-   "loose": 5,
-   "rescues": 1,
+   "dmg": 0.95,
+   "loose": 4,
+   "rescues": 0,
    "repairs": 0
   }
  },
  "kotor/car/cs": {
-  "digest": "ca617463ed62c69e198fb4e0",
-  "lead": 1549.6,
+  "digest": "863d1c1664ea23a3c278dc26",
+  "lead": 1555.7,
   "car0": [
-   42.59,
-   158.18
+   69.83,
+   68.11
   ],
   "cover": {
-   "dmg": 0.5,
+   "dmg": 0.44,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "bikernieki/race/cs": {
-  "digest": "69f8212054ef409dc2f31215",
-  "lead": 2386.4,
+  "digest": "1e7dbbdc65851a1a7ad93e0a",
+  "lead": 2384.2,
   "car0": [
-   -574.79,
-   -871.26
+   -574.41,
+   -878.33
   ],
   "cover": {
    "dmg": 0,
@@ -2758,11 +2758,11 @@
   }
  },
  "bikernieki/demo/cs": {
-  "digest": "b6d936449a9a47026078ba5f",
-  "lead": 2501.9,
+  "digest": "81856f0f45a76c49242d60c7",
+  "lead": 2500.9,
   "car0": [
-   -445.78,
-   -914.38
+   -446.69,
+   -914.88
   ],
   "cover": {
    "dmg": 0,
@@ -2772,11 +2772,11 @@
   }
  },
  "bikernieki/upg/cs": {
-  "digest": "d6efe5e50279dc51ca98c1d4",
-  "lead": 2542.3,
+  "digest": "9dfd8b0becfb29c1ea68c07e",
+  "lead": 2540.6,
   "car0": [
-   -412.57,
-   -893.83
+   -413.91,
+   -894.68
   ],
   "cover": {
    "dmg": 0,
@@ -2786,81 +2786,81 @@
   }
  },
  "bikernieki/crash/cs": {
-  "digest": "be58085f0e8b9a02d9af183e",
+  "digest": "14604c95d771716f8f28f80d",
   "lead": 5692.2,
   "car0": [
-   -204.16,
-   206.71
+   -245.44,
+   64.44
   ],
   "cover": {
-   "dmg": 0.93,
-   "loose": 3,
+   "dmg": 0.54,
+   "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "bikernieki/formula/cs": {
-  "digest": "4c42a708cccf6d69695cdddc",
-  "lead": 7275.2,
+  "digest": "5fe429a50ae16abecfafe0d5",
+  "lead": 7275.8,
   "car0": [
-   -558.46,
-   -903.65
+   -512.61,
+   -929.31
   ],
   "cover": {
-   "dmg": 0.97,
+   "dmg": 0.98,
    "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "bikernieki/lm/cs": {
-  "digest": "de8a93eeef140b1c52eb0c4a",
-  "lead": 7165.7,
+  "digest": "15a8860865151c431521ac0a",
+  "lead": 7169.2,
   "car0": [
-   -522.07,
-   -927.49
+   -510.13,
+   -929.57
   ],
   "cover": {
-   "dmg": 0.81,
+   "dmg": 0.79,
    "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "bikernieki/car/cs": {
-  "digest": "40f3819f65ae2beafcd27d71",
+  "digest": "12f857e15fd5c4923bb3736c",
   "lead": 6130,
   "car0": [
-   -463.52,
-   -340.24
+   -402.88,
+   -284.63
   ],
   "cover": {
-   "dmg": 0.51,
-   "loose": 1,
+   "dmg": 0.81,
+   "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "london/race/cs": {
-  "digest": "b06d3c006c415b0b236ea90a",
-  "lead": 2314.4,
+  "digest": "c60124c85affc855ab80ac69",
+  "lead": 2310.5,
   "car0": [
-   -66.83,
-   -439.42
+   -67.69,
+   -439.2
   ],
   "cover": {
-   "dmg": 0.05,
+   "dmg": 0.08,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "london/demo/cs": {
-  "digest": "a3c18add9d60d040a827d74a",
+  "digest": "9ecaea49731d9c4bb01fcfd7",
   "lead": 2407,
   "car0": [
-   59.73,
-   -410.38
+   59.71,
+   -410.39
   ],
   "cover": {
    "dmg": 0,
@@ -2870,11 +2870,11 @@
   }
  },
  "london/upg/cs": {
-  "digest": "59abc4f1ec7991c232e43ec8",
-  "lead": 2401.3,
+  "digest": "cd68edb728b149644f143ca4",
+  "lead": 2401,
   "car0": [
-   53.25,
-   -412.27
+   53.05,
+   -412.34
   ],
   "cover": {
    "dmg": 0,
@@ -2884,25 +2884,25 @@
   }
  },
  "london/crash/cs": {
-  "digest": "d2f80fcc6c6cb1ee1d715a9f",
-  "lead": 2300.6,
+  "digest": "89d20f7e1d9bff6f5b4f19a7",
+  "lead": 2301.2,
   "car0": [
-   -81.2,
-   -419.88
+   -79.84,
+   -427.09
   ],
   "cover": {
-   "dmg": 0.33,
+   "dmg": 0.32,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "london/formula/cs": {
-  "digest": "90a035dd3d422d5effb50e37",
-  "lead": 2655,
+  "digest": "2a3fa30b18de995795c7e1e4",
+  "lead": 2648.9,
   "car0": [
-   143.19,
-   -388.42
+   56.16,
+   -411.36
   ],
   "cover": {
    "dmg": 1,
@@ -2912,39 +2912,39 @@
   }
  },
  "london/lm/cs": {
-  "digest": "296baf5b4873a080ee425cc8",
-  "lead": 2625.6,
+  "digest": "b7e64a84ba37ccb8b5bbb3ef",
+  "lead": 2635.8,
   "car0": [
-   193.41,
-   -371.47
+   179.04,
+   -379.03
   ],
   "cover": {
-   "dmg": 0.62,
+   "dmg": 0.48,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "london/car/cs": {
-  "digest": "9eddd622b59badd8ad9beac6",
-  "lead": 2295.1,
+  "digest": "423fc6de32134e8027a40594",
+  "lead": 2294.8,
   "car0": [
-   -57.36,
-   -318.18
+   -48.71,
+   -283.55
   ],
   "cover": {
-   "dmg": 0.42,
+   "dmg": 0.39,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "zandvoort/race/cs": {
-  "digest": "12a5d633c4516aadf9e323e9",
-  "lead": 2260.2,
+  "digest": "877db5690c5737ce09f2570a",
+  "lead": 2260.1,
   "car0": [
-   534.23,
-   325.53
+   541.66,
+   328.24
   ],
   "cover": {
    "dmg": 0.01,
@@ -2954,11 +2954,11 @@
   }
  },
  "zandvoort/demo/cs": {
-  "digest": "ae41131d21297d601a969e56",
-  "lead": 2411.1,
+  "digest": "6aff37f789843b99442cd8e9",
+  "lead": 2400.4,
   "car0": [
-   628.1,
-   214.87
+   618.03,
+   217.89
   ],
   "cover": {
    "dmg": 0,
@@ -2968,11 +2968,11 @@
   }
  },
  "zandvoort/upg/cs": {
-  "digest": "37eaef34e2f18b57744b2992",
-  "lead": 2390.8,
+  "digest": "3e471993849cee856f21b2e5",
+  "lead": 2386.1,
   "car0": [
-   604.92,
-   221.14
+   603.54,
+   222.11
   ],
   "cover": {
    "dmg": 0,
@@ -2982,81 +2982,81 @@
   }
  },
  "zandvoort/crash/cs": {
-  "digest": "cae083ab9a12435192ad9661",
+  "digest": "58cd4cfea001e1dca2fdba83",
   "lead": 6365.4,
   "car0": [
-   28.46,
-   56.06
+   50.9,
+   91.91
   ],
   "cover": {
-   "dmg": 0.77,
-   "loose": 3,
+   "dmg": 0.56,
+   "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "zandvoort/formula/cs": {
-  "digest": "99bae96da81350fdd6d260cd",
-  "lead": 7793.2,
+  "digest": "819d2f831f212456768c0736",
+  "lead": 7790.3,
   "car0": [
-   557.85,
-   235.07
+   557.49,
+   235.18
   ],
   "cover": {
-   "dmg": 0.87,
+   "dmg": 0.73,
    "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "zandvoort/lm/cs": {
-  "digest": "670c8ea0a473fb6140d80a6e",
-  "lead": 7713.6,
+  "digest": "ea6ae7acb078a7d142398a23",
+  "lead": 7714.1,
   "car0": [
-   509.38,
-   295.73
+   517.68,
+   304.89
   ],
   "cover": {
-   "dmg": 0.98,
+   "dmg": 1,
    "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "zandvoort/car/cs": {
-  "digest": "861f0b6e421d7b5ce89c5a96",
+  "digest": "523a6354ad30c9a9194c69e2",
   "lead": 6717.5,
   "car0": [
-   292.08,
-   65.37
+   221.4,
+   60.68
   ],
   "cover": {
-   "dmg": 0.72,
-   "loose": 2,
+   "dmg": 1,
+   "loose": 4,
    "rescues": 0,
    "repairs": 1
   }
  },
  "dades/race/cs": {
-  "digest": "d42323c746dcbb77c88d5592",
-  "lead": 1425.9,
+  "digest": "048bcd727f3df0c4840edb49",
+  "lead": 1420.8,
   "car0": [
-   140.32,
-   -519.23
+   40.58,
+   -227.25
   ],
   "cover": {
-   "dmg": 0.12,
+   "dmg": 0.53,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "dades/demo/cs": {
-  "digest": "64dbd926bf84fac2c83d4c0c",
-  "lead": 1557.9,
+  "digest": "474ad415f02f9e571a3dd841",
+  "lead": 1567.4,
   "car0": [
-   277.26,
-   -753.64
+   281.13,
+   -762.22
   ],
   "cover": {
    "dmg": 0,
@@ -3066,11 +3066,11 @@
   }
  },
  "dades/upg/cs": {
-  "digest": "2aad17542b19d915f53350b3",
-  "lead": 1535.3,
+  "digest": "1af123f80d258efb7c4397dc",
+  "lead": 1542.9,
   "car0": [
-   269.45,
-   -659.07
+   269.8,
+   -654.87
   ],
   "cover": {
    "dmg": 0,
@@ -3080,81 +3080,81 @@
   }
  },
  "dades/crash/cs": {
-  "digest": "8b6e4f753b1ae24b407e6f3e",
-  "lead": 1413.8,
+  "digest": "77dfff3374c02ad6ad1bc0f2",
+  "lead": 1417,
   "car0": [
-   170.32,
-   -435.31
+   177.89,
+   -366.06
   ],
   "cover": {
-   "dmg": 0.89,
+   "dmg": 1,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "dades/formula/cs": {
-  "digest": "f47f2a68ad10ccaed237c6e4",
-  "lead": 1521.3,
+  "digest": "fafbe6388c35a068b7a19912",
+  "lead": 1533,
   "car0": [
-   135.72,
-   -526.73
+   141.15,
+   -518.47
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 8,
+   "dmg": 0.9,
+   "loose": 7,
    "rescues": 0,
    "repairs": 0
   }
  },
  "dades/lm/cs": {
-  "digest": "2f7df0a8d8f0dbd83032fbbb",
-  "lead": 1503.5,
+  "digest": "50ebef49c691e549e7d0e226",
+  "lead": 1527.2,
   "car0": [
-   133.7,
-   -525.65
+   154.82,
+   -498.2
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 3,
+   "dmg": 0.73,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "dades/car/cs": {
-  "digest": "e8fcdc4fa99c62f434bdb3df",
-  "lead": 1414.2,
+  "digest": "99a66cb0a129bd3c6ba976ec",
+  "lead": 1417.4,
   "car0": [
-   172,
-   -438.9
+   168.47,
+   -439.34
   ],
   "cover": {
-   "dmg": 0.77,
+   "dmg": 0.81,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "furka/race/cs": {
-  "digest": "37053a544cbab4cbbe4c8927",
-  "lead": 2065.8,
+  "digest": "6313e622677e294b5621e339",
+  "lead": 2069.1,
   "car0": [
-   -599.77,
-   -450.42
+   -622.45,
+   -525.08
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "furka/demo/cs": {
-  "digest": "1e854cf015307e34ce9e80b6",
-  "lead": 2164.7,
+  "digest": "f3bc1320837262d406594258",
+  "lead": 2165.6,
   "car0": [
-   -728.11,
-   -666.19
+   -727.64,
+   -666.3
   ],
   "cover": {
    "dmg": 0,
@@ -3164,11 +3164,11 @@
   }
  },
  "furka/upg/cs": {
-  "digest": "2bf53c868f461839fa8f8dcd",
-  "lead": 2156.3,
+  "digest": "553c7819f9de92199919d1c7",
+  "lead": 2157.8,
   "car0": [
-   -734.34,
-   -659.68
+   -736.65,
+   -654.64
   ],
   "cover": {
    "dmg": 0,
@@ -3178,81 +3178,81 @@
   }
  },
  "furka/crash/cs": {
-  "digest": "c4bf1e366291bfc5c5c82bfd",
-  "lead": 2064.2,
+  "digest": "077d46911cb5f9453a6d7ac7",
+  "lead": 2064.9,
   "car0": [
-   -593.74,
-   -432.4
+   -596.04,
+   -436.62
   ],
   "cover": {
-   "dmg": 0.91,
-   "loose": 3,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "furka/formula/cs": {
-  "digest": "b011d2f17242601a9f2ca7d6",
-  "lead": 2270.7,
-  "car0": [
-   -615.74,
-   -504.61
-  ],
-  "cover": {
-   "dmg": 0.83,
-   "loose": 3,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "furka/lm/cs": {
-  "digest": "b1892cea4aad9f2695fd667b",
-  "lead": 2212.6,
-  "car0": [
-   -732.97,
-   -651.38
-  ],
-  "cover": {
-   "dmg": 0.72,
+   "dmg": 0.67,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
- "furka/car/cs": {
-  "digest": "1afcf724ed6a80bd932cb8c7",
-  "lead": 2064.5,
+ "furka/formula/cs": {
+  "digest": "09b6358cf29cf5d3a188bd21",
+  "lead": 2274.4,
   "car0": [
-   -546.45,
-   -411
+   -734.93,
+   -661.07
   ],
   "cover": {
-   "dmg": 0.78,
+   "dmg": 0.51,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "furka/lm/cs": {
+  "digest": "00b708756755da6e246ac205",
+  "lead": 2232.3,
+  "car0": [
+   -736.7,
+   -646.7
+  ],
+  "cover": {
+   "dmg": 0.33,
+   "loose": 3,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "furka/car/cs": {
+  "digest": "a945c12c53139118f9268230",
+  "lead": 2064,
+  "car0": [
+   -557.83,
+   -414.48
+  ],
+  "cover": {
+   "dmg": 1,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "santoantao/race/cs": {
-  "digest": "80cd19e62bfdb7f1fc84a2ee",
-  "lead": 1579.8,
+  "digest": "db84713f1a4ca8bfb3c8e78d",
+  "lead": 1586.3,
   "car0": [
-   522.87,
-   -818.75
+   561.16,
+   -827.83
   ],
   "cover": {
-   "dmg": 0.05,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "santoantao/demo/cs": {
-  "digest": "08852a8ecae9812ec6627ad6",
-  "lead": 1714.9,
+  "digest": "cb07c40f9a561c8f03ab92f2",
+  "lead": 1713.5,
   "car0": [
-   518.11,
-   -868.39
+   519.38,
+   -867.89
   ],
   "cover": {
    "dmg": 0,
@@ -3262,11 +3262,11 @@
   }
  },
  "santoantao/upg/cs": {
-  "digest": "a0cef99fcd14495b3d30b366",
-  "lead": 1691.1,
+  "digest": "813fad1ca43a7ed85a926e65",
+  "lead": 1693.5,
   "car0": [
-   588.31,
-   -862.94
+   587.75,
+   -862.69
   ],
   "cover": {
    "dmg": 0,
@@ -3276,67 +3276,67 @@
   }
  },
  "santoantao/crash/cs": {
-  "digest": "cde6934534d0ea74b844bc69",
-  "lead": 1573.4,
+  "digest": "d2d026313d0ca896d2378a38",
+  "lead": 1573.5,
   "car0": [
-   464.75,
-   -827.65
+   460.76,
+   -824.71
   ],
   "cover": {
-   "dmg": 0.74,
+   "dmg": 0.75,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "santoantao/formula/cs": {
-  "digest": "0b76edaa60c45c0ffb430eaa",
-  "lead": 1691.8,
+  "digest": "8bd17aa42c70dd9df44937ed",
+  "lead": 1718.5,
   "car0": [
-   639.41,
-   -867.31
+   604.27,
+   -876.04
   ],
   "cover": {
-   "dmg": 0.77,
-   "loose": 3,
+   "dmg": 0.7,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "santoantao/lm/cs": {
-  "digest": "801791e17f9158bfb0139bf1",
-  "lead": 1669.4,
+  "digest": "264dfac32fc77df8a9369e38",
+  "lead": 1700.5,
   "car0": [
-   637.07,
-   -861.54
+   608.07,
+   -874.75
   ],
   "cover": {
-   "dmg": 0.67,
-   "loose": 3,
+   "dmg": 1,
+   "loose": 8,
    "rescues": 0,
    "repairs": 0
   }
  },
  "santoantao/car/cs": {
-  "digest": "878f2deb47bbb54c11730925",
+  "digest": "bde7a357b2bfe593b05ed6a6",
   "lead": 1573.5,
   "car0": [
-   403.27,
-   -836.46
+   396.18,
+   -834.14
   ],
   "cover": {
-   "dmg": 0.41,
-   "loose": 3,
+   "dmg": 0.66,
+   "loose": 4,
    "rescues": 1,
    "repairs": 0
   }
  },
  "gudauri/race/cs": {
-  "digest": "bafe889f4591a1cf761581df",
-  "lead": 1724.9,
+  "digest": "741b36117c9845ad040e9d20",
+  "lead": 1721,
   "car0": [
-   -195.6,
-   -792.28
+   -179.8,
+   -782.94
   ],
   "cover": {
    "dmg": 0,
@@ -3346,11 +3346,11 @@
   }
  },
  "gudauri/demo/cs": {
-  "digest": "5a6e4ec21bc7c88865877089",
-  "lead": 1884.9,
+  "digest": "8a49536101ffef3d493f9075",
+  "lead": 1886.5,
   "car0": [
-   -383.19,
-   -948.63
+   -383.65,
+   -950.05
   ],
   "cover": {
    "dmg": 0,
@@ -3360,11 +3360,11 @@
   }
  },
  "gudauri/upg/cs": {
-  "digest": "74fb5d3a6a44c241cf888cc0",
-  "lead": 1856.5,
+  "digest": "2f397d5acfac4f95d5ccfced",
+  "lead": 1856.4,
   "car0": [
-   -343.1,
-   -892.73
+   -334.87,
+   -884.31
   ],
   "cover": {
    "dmg": 0,
@@ -3374,67 +3374,67 @@
   }
  },
  "gudauri/crash/cs": {
-  "digest": "51116bcfbd73f5d4b0be7e8f",
-  "lead": 1700.6,
+  "digest": "938e8613bb9c33e0f85e82a3",
+  "lead": 1700.5,
   "car0": [
-   -203.95,
-   -764.04
+   -263.45,
+   -775.13
   ],
   "cover": {
-   "dmg": 0.31,
+   "dmg": 0.4,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "gudauri/formula/cs": {
-  "digest": "242129447ba8984bd968f8a6",
-  "lead": 1911.3,
+  "digest": "d36a69875b65d68a51bf9379",
+  "lead": 1910.9,
   "car0": [
-   -255.2,
-   -809.34
+   -270.8,
+   -818.43
   ],
   "cover": {
-   "dmg": 0.88,
+   "dmg": 1,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "gudauri/lm/cs": {
-  "digest": "58c13df10a9df4d5a80540a6",
-  "lead": 1866.6,
+  "digest": "271294567056f0d4a4ea608d",
+  "lead": 1868.9,
   "car0": [
-   -216.41,
-   -801.88
+   -190.83,
+   -758.17
   ],
   "cover": {
-   "dmg": 0.58,
-   "loose": 1,
-   "rescues": 0,
+   "dmg": 1,
+   "loose": 7,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "gudauri/car/cs": {
-  "digest": "f9afa03d43d24d6d5c21a535",
-  "lead": 1705.8,
+  "digest": "fb3d5cd0e8c386899209322f",
+  "lead": 1699.6,
   "car0": [
-   -174.36,
-   -768.61
+   -201,
+   -763.08
   ],
   "cover": {
-   "dmg": 0.35,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ngorongoro/race/cs": {
-  "digest": "bdebed3f8713078d1819ae5f",
-  "lead": 1871.3,
+  "digest": "e050d3da7abd2e22e794c3ce",
+  "lead": 1864,
   "car0": [
-   615.27,
-   1133.15
+   609.7,
+   1101.33
   ],
   "cover": {
    "dmg": 0.04,
@@ -3444,11 +3444,11 @@
   }
  },
  "ngorongoro/demo/cs": {
-  "digest": "db5bb67123522df08084dc15",
-  "lead": 2022.4,
+  "digest": "92a02444fbfa7f535d00b9ad",
+  "lead": 2023.7,
   "car0": [
-   790.39,
-   1301.68
+   791.2,
+   1302.6
   ],
   "cover": {
    "dmg": 0,
@@ -3458,11 +3458,11 @@
   }
  },
  "ngorongoro/upg/cs": {
-  "digest": "26221b233d258071a8bd5837",
-  "lead": 1999,
+  "digest": "57340d6961d21c7a8ad3c59a",
+  "lead": 2001.7,
   "car0": [
-   745.53,
-   1248.93
+   735.86,
+   1242.17
   ],
   "cover": {
    "dmg": 0,
@@ -3472,81 +3472,81 @@
   }
  },
  "ngorongoro/crash/cs": {
-  "digest": "1c57af6ac143bed36b7262a6",
+  "digest": "96f0951dab9199f869c182e0",
   "lead": 1862.4,
   "car0": [
-   615.38,
-   1057.25
+   613.46,
+   1086.58
   ],
   "cover": {
-   "dmg": 0.59,
-   "loose": 1,
+   "dmg": 0.75,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ngorongoro/formula/cs": {
-  "digest": "4e8d5bfb68af4dd0ba1adf3c",
-  "lead": 2026,
+  "digest": "94a0492c2c457ae5e94ded45",
+  "lead": 2027.9,
   "car0": [
-   608.43,
-   1097.3
+   605.7,
+   1116.6
   ],
   "cover": {
-   "dmg": 0.46,
+   "dmg": 0.62,
    "loose": 1,
-   "rescues": 0,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "ngorongoro/lm/cs": {
-  "digest": "0c97858c436a5234e544165c",
-  "lead": 1986.9,
+  "digest": "81da8d863e94a8bdbac57791",
+  "lead": 1990.7,
   "car0": [
-   606.09,
-   1112.92
+   606.83,
+   1112.16
   ],
   "cover": {
-   "dmg": 0.57,
+   "dmg": 0.6,
    "loose": 1,
    "rescues": 1,
    "repairs": 0
   }
  },
  "ngorongoro/car/cs": {
-  "digest": "9be1dcdbd5915a72dfa6a134",
-  "lead": 1862.7,
+  "digest": "494cfb2cb648a91172ae9dcd",
+  "lead": 1862.6,
   "car0": [
-   557.04,
-   960.89
+   556.25,
+   907.35
   ],
   "cover": {
-   "dmg": 0.79,
-   "loose": 3,
+   "dmg": 1,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "medeu/race/cs": {
-  "digest": "ee8a93d332dea94e9e6b837f",
-  "lead": 1987.1,
+  "digest": "fa4d028464942ba8a3e62c6d",
+  "lead": 1997.3,
   "car0": [
-   158.44,
-   772.12
+   168.9,
+   793.02
   ],
   "cover": {
-   "dmg": 0.01,
-   "loose": 0,
+   "dmg": 0,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "medeu/demo/cs": {
-  "digest": "236b96e68b9d2b4a7c2df7d9",
-  "lead": 2144.6,
+  "digest": "fa5d400c7229b6c1c9746ba4",
+  "lead": 2147.6,
   "car0": [
-   335.72,
-   957.12
+   338.62,
+   957.83
   ],
   "cover": {
    "dmg": 0,
@@ -3556,11 +3556,11 @@
   }
  },
  "medeu/upg/cs": {
-  "digest": "1409ead119eb8d28933ea542",
-  "lead": 2108.8,
+  "digest": "e70dbb803cff457269e7b904",
+  "lead": 2112.3,
   "car0": [
-   293.03,
-   950.58
+   284.99,
+   945.76
   ],
   "cover": {
    "dmg": 0,
@@ -3570,25 +3570,39 @@
   }
  },
  "medeu/crash/cs": {
-  "digest": "ab6c5a6a72ec7fa8f7ae3cc5",
-  "lead": 1963.6,
+  "digest": "a04fd1e5ad3ffa68119bd144",
+  "lead": 1965.5,
   "car0": [
-   98.02,
-   643.8
+   72.73,
+   594.3
   ],
   "cover": {
-   "dmg": 0.8,
+   "dmg": 0.83,
    "loose": 3,
    "rescues": 1,
    "repairs": 0
   }
  },
  "medeu/formula/cs": {
-  "digest": "49d6f6ae63af04a8fe978cad",
-  "lead": 2306.6,
+  "digest": "515dede6490799009d091e39",
+  "lead": 2307.7,
   "car0": [
-   219.82,
-   886.02
+   227.47,
+   901.92
+  ],
+  "cover": {
+   "dmg": 0.74,
+   "loose": 3,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "medeu/lm/cs": {
+  "digest": "6ad807c326956814117f244c",
+  "lead": 2245.2,
+  "car0": [
+   228.14,
+   902.78
   ],
   "cover": {
    "dmg": 0.75,
@@ -3597,54 +3611,40 @@
    "repairs": 0
   }
  },
- "medeu/lm/cs": {
-  "digest": "7a0933ceb6cd33135a2daef3",
-  "lead": 2236,
-  "car0": [
-   210.93,
-   875.05
-  ],
-  "cover": {
-   "dmg": 0.73,
-   "loose": 3,
-   "rescues": 1,
-   "repairs": 0
-  }
- },
  "medeu/car/cs": {
-  "digest": "9e2fc07466e7df0cb55ed817",
-  "lead": 1962.8,
+  "digest": "aaa87eec1efa533981680deb",
+  "lead": 1965.1,
   "car0": [
-   46.63,
-   546.85
+   59.04,
+   569.18
   ],
   "cover": {
-   "dmg": 0.76,
+   "dmg": 0.78,
    "loose": 4,
    "rescues": 1,
    "repairs": 0
   }
  },
  "ella/race/cs": {
-  "digest": "eab45a13825091f25c3e2806",
-  "lead": 1674.3,
+  "digest": "ea995ca5e3f33ad4ad390558",
+  "lead": 1673.6,
   "car0": [
-   -600.2,
-   -1021.81
+   -596.43,
+   -1009.56
   ],
   "cover": {
-   "dmg": 0.07,
+   "dmg": 0.06,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ella/demo/cs": {
-  "digest": "6228410dd9466a4c12507629",
-  "lead": 1839.6,
+  "digest": "88b61464ebc8cd6bb2a2dc2a",
+  "lead": 1840,
   "car0": [
-   -748.23,
-   -1229.38
+   -748.59,
+   -1229.56
   ],
   "cover": {
    "dmg": 0,
@@ -3654,11 +3654,11 @@
   }
  },
  "ella/upg/cs": {
-  "digest": "e3ec1c20874707c68421796f",
-  "lead": 1812.1,
+  "digest": "1551ecd98bd8e106708aa683",
+  "lead": 1812.8,
   "car0": [
-   -673.1,
-   -1192.33
+   -670.43,
+   -1190.91
   ],
   "cover": {
    "dmg": 0,
@@ -3668,81 +3668,81 @@
   }
  },
  "ella/crash/cs": {
-  "digest": "d00d835a1d0adeeb607c0c6f",
-  "lead": 1653.9,
+  "digest": "dd473b07a34fa67f482c0cc0",
+  "lead": 1650,
   "car0": [
-   -595.65,
-   -976.33
+   -603.96,
+   -930.56
   ],
   "cover": {
-   "dmg": 0.43,
+   "dmg": 0.35,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ella/formula/cs": {
-  "digest": "3046e187250f5689a7b0076d",
-  "lead": 1903.7,
+  "digest": "77dab024672be82f282f3f92",
+  "lead": 1905.9,
   "car0": [
-   -663.73,
-   -1187.46
+   -661.1,
+   -1192.43
   ],
   "cover": {
-   "dmg": 0.62,
-   "loose": 1,
+   "dmg": 0.57,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ella/lm/cs": {
-  "digest": "ebabc9621569968682e6c0f6",
-  "lead": 1864.4,
+  "digest": "0c9a6d25028d3b3630304ae5",
+  "lead": 1890,
   "car0": [
-   -634.98,
-   -1172.76
+   -686.01,
+   -1203.13
   ],
   "cover": {
-   "dmg": 0.6,
-   "loose": 1,
+   "dmg": 0.37,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ella/car/cs": {
-  "digest": "f480dc6b45b26f102c806baa",
+  "digest": "4390e7e5d92d85381e13ba89",
   "lead": 1650.3,
   "car0": [
-   -603.29,
-   -925.68
+   -600.36,
+   -925.44
   ],
   "cover": {
-   "dmg": 0.47,
-   "loose": 1,
+   "dmg": 0.46,
+   "loose": 2,
    "rescues": 1,
    "repairs": 0
   }
  },
  "llogara/race/cs": {
-  "digest": "f0132f080c52581265b5f005",
-  "lead": 1363.2,
+  "digest": "6252ce0a0ba69105db214069",
+  "lead": 1367.1,
   "car0": [
-   365.05,
-   524.75
+   358.21,
+   509.45
   ],
   "cover": {
-   "dmg": 0.04,
+   "dmg": 0.13,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "llogara/demo/cs": {
-  "digest": "e0c49fbd5d7325c10a8c1180",
-  "lead": 1484.2,
+  "digest": "ada40aca7527e8b76e007ac5",
+  "lead": 1510.6,
   "car0": [
-   477.59,
-   774.74
+   487.56,
+   799.34
   ],
   "cover": {
    "dmg": 0,
@@ -3752,11 +3752,11 @@
   }
  },
  "llogara/upg/cs": {
-  "digest": "e49ed3661bd60c9bb73b7b77",
-  "lead": 1455.7,
+  "digest": "0202dfc625d16b76494b4e6a",
+  "lead": 1473.5,
   "car0": [
-   442.87,
-   702.59
+   443.95,
+   704.71
   ],
   "cover": {
    "dmg": 0,
@@ -3766,11 +3766,11 @@
   }
  },
  "llogara/crash/cs": {
-  "digest": "27f078c67a7adc53210f3912",
-  "lead": 1354.1,
+  "digest": "8446210079408ea91816422a",
+  "lead": 1359.6,
   "car0": [
-   318.83,
-   489.64
+   278.49,
+   470.68
   ],
   "cover": {
    "dmg": 0.83,
@@ -3780,67 +3780,67 @@
   }
  },
  "llogara/formula/cs": {
-  "digest": "430c9974de28c2cee1df0594",
-  "lead": 1498.3,
+  "digest": "ea1ab50f37889ee9d1f4b754",
+  "lead": 1502.4,
   "car0": [
-   375.81,
-   559.49
+   365.62,
+   522.33
   ],
   "cover": {
-   "dmg": 0.58,
+   "dmg": 0.61,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "llogara/lm/cs": {
-  "digest": "552f0bc4299a57fc13838ae4",
-  "lead": 1452.5,
+  "digest": "54e1abf9ebf1cea71c856378",
+  "lead": 1455.2,
   "car0": [
-   360.25,
-   511.04
+   362.49,
+   513.63
   ],
   "cover": {
-   "dmg": 0.58,
+   "dmg": 0.63,
    "loose": 1,
    "rescues": 1,
    "repairs": 0
   }
  },
  "llogara/car/cs": {
-  "digest": "546fae73d8194ea73c803c78",
-  "lead": 1353.9,
+  "digest": "9d3a781e0c359236b67dcd2d",
+  "lead": 1359.5,
   "car0": [
-   282.31,
-   470.11
+   281.04,
+   464.74
   ],
   "cover": {
-   "dmg": 0.89,
-   "loose": 3,
+   "dmg": 1,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portomoniz/race/cs": {
-  "digest": "86676b0660918ac50073108c",
-  "lead": 1726.2,
+  "digest": "09d152fbf86324e864ec9122",
+  "lead": 1729.5,
   "car0": [
-   544.18,
-   -356.93
+   533.24,
+   -365.03
   ],
   "cover": {
-   "dmg": 0.02,
+   "dmg": 0.03,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portomoniz/demo/cs": {
-  "digest": "6f6b7111984c90116592d09b",
-  "lead": 1863.4,
+  "digest": "a39fd956a278ddc14cccce94",
+  "lead": 1865.9,
   "car0": [
-   345.26,
-   -396.34
+   342.81,
+   -395.93
   ],
   "cover": {
    "dmg": 0,
@@ -3850,11 +3850,11 @@
   }
  },
  "portomoniz/upg/cs": {
-  "digest": "617f36afcebe62668f38ae91",
-  "lead": 1841.6,
+  "digest": "17f178329ace6ef9851625d4",
+  "lead": 1840.7,
   "car0": [
-   407.43,
-   -401.38
+   423.98,
+   -403
   ],
   "cover": {
    "dmg": 0,
@@ -3864,67 +3864,67 @@
   }
  },
  "portomoniz/crash/cs": {
-  "digest": "3aa95b7d0c9d83c27453052e",
-  "lead": 1724.5,
+  "digest": "652f159724b71e8a34c54c34",
+  "lead": 1727.6,
   "car0": [
-   540.28,
-   -357.09
+   532.83,
+   -365.89
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 4,
+   "dmg": 0.9,
+   "loose": 9,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portomoniz/formula/cs": {
-  "digest": "1815672cf6cb52efc4f64726",
-  "lead": 1890.6,
+  "digest": "b9d432ea3c648aa72861dbcf",
+  "lead": 1867.7,
   "car0": [
-   461.48,
-   -420.55
+   500.37,
+   -405.35
   ],
   "cover": {
-   "dmg": 0.52,
-   "loose": 2,
+   "dmg": 1,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portomoniz/lm/cs": {
-  "digest": "d01774b089af2f4a6cdf112a",
-  "lead": 1850.8,
+  "digest": "d4caf262e8882913e2ad5828",
+  "lead": 1851.2,
   "car0": [
-   478.97,
-   -417.62
+   484.94,
+   -414.99
   ],
   "cover": {
-   "dmg": 0.95,
-   "loose": 4,
+   "dmg": 1,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portomoniz/car/cs": {
-  "digest": "2bba1304527005ed72effcb9",
-  "lead": 1708.1,
+  "digest": "5f43f195950d66a9210eb41f",
+  "lead": 1724.1,
   "car0": [
-   578.57,
-   -287.56
+   559.85,
+   -323.82
   ],
   "cover": {
    "dmg": 1,
-   "loose": 8,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "seoul/race/cs": {
-  "digest": "fa06bdc41b2b5ce5f0f9e1de",
-  "lead": 1832.8,
+  "digest": "70bfd223d7b06de0e6718766",
+  "lead": 1825.2,
   "car0": [
-   -1127.04,
-   -550.62
+   -1129.55,
+   -529.18
   ],
   "cover": {
    "dmg": 0,
@@ -3934,10 +3934,10 @@
   }
  },
  "seoul/demo/cs": {
-  "digest": "7f8c35a22014a2c80f9eaa3b",
+  "digest": "f875a705d81b35f93c62159f",
   "lead": 1991.9,
   "car0": [
-   -1232.28,
+   -1232.27,
    -709.25
   ],
   "cover": {
@@ -3948,11 +3948,11 @@
   }
  },
  "seoul/upg/cs": {
-  "digest": "6b0b8c6db9c842be07a0941c",
-  "lead": 1968.3,
+  "digest": "b60ee8b64e29abc9228398fc",
+  "lead": 1968.4,
   "car0": [
-   -1188.71,
-   -677.47
+   -1186.77,
+   -675.08
   ],
   "cover": {
    "dmg": 0,
@@ -3962,67 +3962,67 @@
   }
  },
  "seoul/crash/cs": {
-  "digest": "6c217631c3caf6c65ce17090",
-  "lead": 1820.2,
+  "digest": "59abf756001258dd87d146bb",
+  "lead": 1824.9,
   "car0": [
-   -1119.7,
-   -512.79
+   -1132.16,
+   -525.85
   ],
   "cover": {
-   "dmg": 0.56,
+   "dmg": 0.49,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "seoul/formula/cs": {
-  "digest": "45e1e41d4cc5ed0934082f1e",
-  "lead": 2021.2,
+  "digest": "6a42f9088d958e96c6d480c3",
+  "lead": 2011,
   "car0": [
-   -1172.33,
-   -657.71
+   -1160.59,
+   -639.65
   ],
   "cover": {
-   "dmg": 0.31,
+   "dmg": 0.34,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "seoul/lm/cs": {
-  "digest": "0146da1f196234a134be9f78",
-  "lead": 1976.9,
+  "digest": "71d3ecd1ac96ff214f6f13a7",
+  "lead": 1982.5,
   "car0": [
-   -1136.45,
-   -620.51
+   -1144.67,
+   -630.99
   ],
   "cover": {
-   "dmg": 0.32,
+   "dmg": 0.28,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "seoul/car/cs": {
-  "digest": "3f46baeefa8f9f212e8f8f36",
+  "digest": "ff375f99c451fe43a6d55c1b",
   "lead": 1817.1,
   "car0": [
-   -1067.5,
-   -472.14
+   -1066.98,
+   -471.68
   ],
   "cover": {
-   "dmg": 0.29,
+   "dmg": 0.36,
    "loose": 1,
    "rescues": 1,
    "repairs": 0
   }
  },
  "tuzla/race/cs": {
-  "digest": "529c9f4d6078e633ff5c1922",
-  "lead": 2273.7,
+  "digest": "a9e8888c1b02a5bd77f369ac",
+  "lead": 2272.5,
   "car0": [
-   742.95,
-   -924.94
+   730.18,
+   -928.79
   ],
   "cover": {
    "dmg": 0.03,
@@ -4032,11 +4032,11 @@
   }
  },
  "tuzla/demo/cs": {
-  "digest": "035ec0b4611e4a17221d56ab",
-  "lead": 2409,
+  "digest": "05618bbc4ea54a55ca1cf96d",
+  "lead": 2409.2,
   "car0": [
-   909.61,
-   -979.9
+   909.67,
+   -980.02
   ],
   "cover": {
    "dmg": 0,
@@ -4046,11 +4046,11 @@
   }
  },
  "tuzla/upg/cs": {
-  "digest": "c4b384e88258b279e5b53f9d",
-  "lead": 2414.3,
+  "digest": "66c37c177c02654dd0cd075a",
+  "lead": 2422.2,
   "car0": [
-   911.34,
-   -983.52
+   914.52,
+   -990.61
   ],
   "cover": {
    "dmg": 0,
@@ -4060,67 +4060,67 @@
   }
  },
  "tuzla/crash/cs": {
-  "digest": "edf9501cdbc33872eb6f58a3",
+  "digest": "2357ab91774a69f5a63bffdc",
   "lead": 7947.3,
   "car0": [
-   845.19,
-   -669.68
+   869.5,
+   -598.12
   ],
   "cover": {
-   "dmg": 0.77,
+   "dmg": 1,
    "loose": 2,
    "rescues": 1,
    "repairs": 1
   }
  },
  "tuzla/formula/cs": {
-  "digest": "9bb300e59086e1805ceefb4e",
-  "lead": 10070.2,
+  "digest": "c53db45fe7060bf21bbc3fbd",
+  "lead": 10069.5,
   "car0": [
-   530.85,
-   -1116.32
+   550.35,
+   -1122.07
   ],
   "cover": {
    "dmg": 1,
-   "loose": 8,
-   "rescues": 0,
+   "loose": 6,
+   "rescues": 1,
    "repairs": 1
   }
  },
  "tuzla/lm/cs": {
-  "digest": "40fa124955b33c629dacbc50",
-  "lead": 10006.6,
+  "digest": "b5532d459854df3ec692adc9",
+  "lead": 10013.6,
   "car0": [
-   308.44,
-   -1050.25
+   452.76,
+   -1093.25
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 2,
-   "rescues": 0,
+   "dmg": 0.65,
+   "loose": 1,
+   "rescues": 1,
    "repairs": 1
   }
  },
  "tuzla/car/cs": {
-  "digest": "d354813b5febf4b532119d40",
-  "lead": 8450.8,
+  "digest": "83edbd86167412e6a7006340",
+  "lead": 8452.2,
   "car0": [
-   457.52,
-   -877.71
+   500.57,
+   -853.45
   ],
   "cover": {
-   "dmg": 0.54,
+   "dmg": 0.72,
    "loose": 5,
    "rescues": 0,
    "repairs": 1
   }
  },
  "sepang/race/cs": {
-  "digest": "d6399a471e44496f3eecb452",
-  "lead": 2346.4,
+  "digest": "57e600ccee36d9cdeba26c35",
+  "lead": 2341.9,
   "car0": [
-   326.75,
-   -208.78
+   307.31,
+   -221.63
   ],
   "cover": {
    "dmg": 0,
@@ -4130,7 +4130,7 @@
   }
  },
  "sepang/demo/cs": {
-  "digest": "2c01d0eaad17ea921af4e68d",
+  "digest": "5a7d57a2e0587f372b756b6f",
   "lead": 2511.5,
   "car0": [
    478.05,
@@ -4144,11 +4144,11 @@
   }
  },
  "sepang/upg/cs": {
-  "digest": "3d3ab90e566f155c11b0d8e5",
-  "lead": 2540.8,
+  "digest": "de01ff6ea80e70b654df470d",
+  "lead": 2540.5,
   "car0": [
-   497.9,
-   -8.38
+   497.72,
+   -8.59
   ],
   "cover": {
    "dmg": 0,
@@ -4158,11 +4158,11 @@
   }
  },
  "sepang/crash/cs": {
-  "digest": "1d43f06a28458817baac6e91",
-  "lead": 8187.1,
+  "digest": "bb1b8b1db1c857086db1ade3",
+  "lead": 8187.7,
   "car0": [
-   -532.18,
-   -304.44
+   -532.86,
+   -303.79
   ],
   "cover": {
    "dmg": 0.52,
@@ -4172,11 +4172,11 @@
   }
  },
  "sepang/formula/cs": {
-  "digest": "97266e0a4598269fd8814b8d",
-  "lead": 9894.9,
+  "digest": "b47762d67aaef057b60cc919",
+  "lead": 9895.3,
   "car0": [
-   508.08,
-   5.09
+   510.68,
+   23.45
   ],
   "cover": {
    "dmg": 1,
@@ -4186,11 +4186,11 @@
   }
  },
  "sepang/lm/cs": {
-  "digest": "ea70c8c0a3fb6bda578ff492",
-  "lead": 9783.9,
+  "digest": "e4d8db9ff77b45485681f7c0",
+  "lead": 9784.1,
   "car0": [
-   462.32,
-   -49.22
+   484.52,
+   -23.8
   ],
   "cover": {
    "dmg": 1,
@@ -4200,39 +4200,39 @@
   }
  },
  "sepang/car/cs": {
-  "digest": "cfe926368431f1e5c999364d",
-  "lead": 8616.5,
+  "digest": "4bd218669716c2b80b13b76f",
+  "lead": 8617.1,
   "car0": [
-   -73.42,
-   -414.95
+   -74.85,
+   -420.47
   ],
   "cover": {
-   "dmg": 0.54,
-   "loose": 1,
+   "dmg": 0.65,
+   "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "lombok/race/cs": {
-  "digest": "4e40406e81c6cee4d114e1ea",
-  "lead": 2257.4,
+  "digest": "010ecc06d77316dfd00bbe7b",
+  "lead": 2251.9,
   "car0": [
-   -263.45,
-   1082.39
+   -259.46,
+   1086.58
   ],
   "cover": {
-   "dmg": 0.06,
+   "dmg": 0.02,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "lombok/demo/cs": {
-  "digest": "b8b877c7b7089a4fa479715f",
-  "lead": 2411.9,
+  "digest": "dc0a80b980a1d6f4e4ee7ce7",
+  "lead": 2412,
   "car0": [
    -259.64,
-   882.95
+   882.9
   ],
   "cover": {
    "dmg": 0,
@@ -4242,11 +4242,11 @@
   }
  },
  "lombok/upg/cs": {
-  "digest": "90be0c5e1b1397b193a27068",
-  "lead": 2395.5,
+  "digest": "bec3f3116f0659cb43ed77e4",
+  "lead": 2395.3,
   "car0": [
-   -263.59,
-   918.48
+   -263.99,
+   917.6
   ],
   "cover": {
    "dmg": 0,
@@ -4256,95 +4256,95 @@
   }
  },
  "lombok/crash/cs": {
-  "digest": "47b1b5ca94e2aa2525597081",
+  "digest": "f600e3f015f716ed2e421d73",
   "lead": 6365.4,
   "car0": [
-   343.36,
-   260.13
+   344.78,
+   262.09
   ],
   "cover": {
-   "dmg": 0.59,
+   "dmg": 0.57,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "lombok/formula/cs": {
-  "digest": "f38b804cb662ec2996ec8516",
+  "digest": "da7bbb0f8e0b5189724dd38f",
   "lead": 7877.4,
   "car0": [
-   159.86,
-   850.36
+   50.96,
+   944.66
   ],
   "cover": {
    "dmg": 1,
-   "loose": 5,
-   "rescues": 0,
+   "loose": 6,
+   "rescues": 1,
    "repairs": 1
   }
  },
  "lombok/lm/cs": {
-  "digest": "6da86c080fbbfb8fefdafb04",
-  "lead": 7777.1,
+  "digest": "0d586c8ae50f5d2306ead037",
+  "lead": 7779.2,
   "car0": [
-   -228.2,
-   1092.29
+   -222.06,
+   1090.63
   ],
   "cover": {
-   "dmg": 0.8,
-   "loose": 2,
+   "dmg": 0.76,
+   "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "lombok/car/cs": {
-  "digest": "3b6fe2086c648ea194fcf8b5",
-  "lead": 6731.2,
+  "digest": "46558750de3f68ce0beef001",
+  "lead": 6730.9,
   "car0": [
-   344.67,
-   204.76
+   363.24,
+   182.41
   ],
   "cover": {
-   "dmg": 0.87,
+   "dmg": 0.76,
    "loose": 2,
    "rescues": 1,
    "repairs": 1
   }
  },
  "buriram/race/cs": {
-  "digest": "ac37efff51a8aad79a110824",
-  "lead": 2597.2,
+  "digest": "931a1d6451d5fc67557aee0f",
+  "lead": 2589.1,
   "car0": [
-   136.19,
-   -59.25
+   118.19,
+   -47.52
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.02,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "buriram/demo/cs": {
-  "digest": "d001a8ef6c9dc95a158068e1",
+  "digest": "c181a1bd30334f2f6554bedd",
   "lead": 2687.7,
   "car0": [
    153.76,
-   -177.34
+   -177.35
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "buriram/upg/cs": {
-  "digest": "0c68f121aaa19a370fe0d7f0",
-  "lead": 2695.1,
+  "digest": "bb4e8cd24b03b036b237ed0a",
+  "lead": 2688.6,
   "car0": [
-   151.22,
-   -182.81
+   153.81,
+   -177.27
   ],
   "cover": {
    "dmg": 0,
@@ -4354,25 +4354,25 @@
   }
  },
  "buriram/crash/cs": {
-  "digest": "9e376427c1f8701dc1263eb7",
+  "digest": "774467aef608d707b8cc8d0c",
   "lead": 7307.7,
   "car0": [
-   -51.71,
-   -634.82
+   -57.18,
+   -593.72
   ],
   "cover": {
-   "dmg": 0.53,
+   "dmg": 0.48,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "buriram/formula/cs": {
-  "digest": "2a788c038dc4d28e2ddef6ff",
-  "lead": 8997.5,
+  "digest": "ee611b5f99239bdb2ef27eeb",
+  "lead": 9022.5,
   "car0": [
-   153.03,
-   -662.91
+   186.49,
+   -668.51
   ],
   "cover": {
    "dmg": 1,
@@ -4382,11 +4382,11 @@
   }
  },
  "buriram/lm/cs": {
-  "digest": "e026905e86c55142432e9b79",
-  "lead": 8923.4,
+  "digest": "8828d66546bd74fc0a20f1ed",
+  "lead": 8893.5,
   "car0": [
-   145.69,
-   -661.67
+   92.14,
+   -653
   ],
   "cover": {
    "dmg": 1,
@@ -4396,39 +4396,39 @@
   }
  },
  "buriram/car/cs": {
-  "digest": "c342f0aa50dab77dfcd85473",
+  "digest": "6996565f580715687a8a5656",
   "lead": 7702,
   "car0": [
-   -89.22,
-   -353.56
+   -26.56,
+   -824.15
   ],
   "cover": {
-   "dmg": 0.57,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "sakhir/race/cs": {
-  "digest": "76479253944ba7f9575bc558",
-  "lead": 2203.5,
+  "digest": "570cafa2fd50e64ba5b883e0",
+  "lead": 2210.4,
   "car0": [
-   270.67,
-   40.4
+   265.46,
+   21.81
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.03,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "sakhir/demo/cs": {
-  "digest": "6e5e5b499ad7270352ab9f24",
-  "lead": 2358.6,
+  "digest": "eac2a2bdb50021def11c7188",
+  "lead": 2362,
   "car0": [
-   292.23,
-   -214.75
+   292.63,
+   -218.1
   ],
   "cover": {
    "dmg": 0,
@@ -4438,11 +4438,11 @@
   }
  },
  "sakhir/upg/cs": {
-  "digest": "0441399101dad3eb55b94067",
-  "lead": 2361.8,
+  "digest": "1a8e76b2b689dccb6d000deb",
+  "lead": 2346.5,
   "car0": [
-   292.7,
-   -218.91
+   290.89,
+   -203.74
   ],
   "cover": {
    "dmg": 0,
@@ -4452,11 +4452,11 @@
   }
  },
  "sakhir/crash/cs": {
-  "digest": "b9609704c6037258bc383f28",
-  "lead": 8026.4,
+  "digest": "36aeaced0f93852d927f3a27",
+  "lead": 8027.1,
   "car0": [
-   554.25,
-   -450.18
+   580.51,
+   -445.23
   ],
   "cover": {
    "dmg": 0.64,
@@ -4466,53 +4466,53 @@
   }
  },
  "sakhir/formula/cs": {
-  "digest": "30c6fc5fb09babf5dd12b7f0",
+  "digest": "7b5afb86c7dfa64f19c50533",
   "lead": 10155.5,
   "car0": [
-   259.71,
-   -351.07
+   243.88,
+   -361.43
   ],
   "cover": {
-   "dmg": 1,
+   "dmg": 0.94,
    "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "sakhir/lm/cs": {
-  "digest": "25496bc4b93af1e5a2292c34",
-  "lead": 10085.4,
+  "digest": "1fe8d4a1896dbbd94f9a2ff9",
+  "lead": 10086.3,
   "car0": [
-   238.33,
-   -362.95
+   299.34,
+   -281.23
   ],
   "cover": {
-   "dmg": 0.65,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 4,
    "rescues": 0,
    "repairs": 1
   }
  },
  "sakhir/car/cs": {
-  "digest": "029f843976d82233c7b8b11d",
-  "lead": 8551.9,
+  "digest": "7da7e3a7ce51918187654860",
+  "lead": 8551.2,
   "car0": [
-   581.48,
-   -153.86
+   579.29,
+   -150.82
   ],
   "cover": {
-   "dmg": 0.59,
+   "dmg": 0.69,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "lusail/race/cs": {
-  "digest": "6fb13f737799f1a6ec8aa1a2",
-  "lead": 2318.1,
+  "digest": "0b7b2d39a255cd1e6748efa2",
+  "lead": 2318.4,
   "car0": [
-   656.35,
-   -641.83
+   657.34,
+   -639.75
   ],
   "cover": {
    "dmg": 0,
@@ -4522,11 +4522,11 @@
   }
  },
  "lusail/demo/cs": {
-  "digest": "240e613f5034b06cd44158b6",
-  "lead": 2446.4,
+  "digest": "28666fd49ae0c76cd9e8aac2",
+  "lead": 2443.7,
   "car0": [
-   694.56,
-   -531.16
+   696.3,
+   -533.28
   ],
   "cover": {
    "dmg": 0,
@@ -4536,10 +4536,10 @@
   }
  },
  "lusail/upg/cs": {
-  "digest": "9b234268896b143a31854fec",
+  "digest": "7e28662ae33344fb99143117",
   "lead": 2448.8,
   "car0": [
-   692.31,
+   692.3,
    -528.61
   ],
   "cover": {
@@ -4550,53 +4550,53 @@
   }
  },
  "lusail/crash/cs": {
-  "digest": "847a088e98a634a7dd48458c",
+  "digest": "352451914d1c9742bc91b48c",
   "lead": 8153.7,
   "car0": [
-   98.4,
-   -466.47
+   102.6,
+   -538.8
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 5,
+   "dmg": 0.72,
+   "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "lusail/formula/cs": {
-  "digest": "669e9368ac81898c7216cc94",
-  "lead": 10160.4,
+  "digest": "0e2e21153854b655c76d4f1a",
+  "lead": 10160.1,
   "car0": [
-   601.18,
-   -364.39
+   616.38,
+   -405.49
   ],
   "cover": {
    "dmg": 1,
-   "loose": 5,
+   "loose": 8,
    "rescues": 0,
    "repairs": 1
   }
  },
  "lusail/lm/cs": {
-  "digest": "da9e7863e54e2abeb9dcd273",
+  "digest": "4f66cf71219ea91f478989c0",
   "lead": 10067.8,
   "car0": [
-   654.05,
-   -479.78
+   609.97,
+   -387.84
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 4,
+   "dmg": 0.75,
+   "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "lusail/car/cs": {
-  "digest": "5f9e5cb9250cb5c36e4c0ddd",
+  "digest": "0117ed614cfd11eac58edd60",
   "lead": 8535.6,
   "car0": [
-   224.08,
-   -737.65
+   245.28,
+   -760.73
   ],
   "cover": {
    "dmg": 0.77,
@@ -4606,21 +4606,21 @@
   }
  },
  "riohondo/race/cs": {
-  "digest": "732fe4b9e31f022c72ea56cd",
-  "lead": 2435.8,
+  "digest": "2e3b7d71d845452c59d7d966",
+  "lead": 2442.5,
   "car0": [
-   782.11,
-   -836.41
+   770.76,
+   -822.44
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.02,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "riohondo/demo/cs": {
-  "digest": "ce32e3a6834cf623e34edb03",
+  "digest": "1ada7728106ea9b4abb28e40",
   "lead": 2603.7,
   "car0": [
    726.27,
@@ -4634,11 +4634,11 @@
   }
  },
  "riohondo/upg/cs": {
-  "digest": "39ef1b1a617227ed79d38df5",
-  "lead": 2579.7,
+  "digest": "b20b1f2769fe47b16635c185",
+  "lead": 2610.4,
   "car0": [
-   722.18,
-   -627.01
+   728.21,
+   -597.66
   ],
   "cover": {
    "dmg": 0,
@@ -4648,25 +4648,25 @@
   }
  },
  "riohondo/crash/cs": {
-  "digest": "4a9e45387d5c4024c990f48b",
-  "lead": 7562.3,
+  "digest": "c908c78dffa38b154567492e",
+  "lead": 7556.5,
   "car0": [
-   587.32,
-   -836.1
+   539.76,
+   -802.73
   ],
   "cover": {
-   "dmg": 0.56,
+   "dmg": 0.65,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "riohondo/formula/cs": {
-  "digest": "e3e42fc649354273149d5d35",
-  "lead": 9373.5,
+  "digest": "9822bc9b00d87500cf5f6392",
+  "lead": 9373.9,
   "car0": [
-   736.45,
-   -267.33
+   728.24,
+   -272.96
   ],
   "cover": {
    "dmg": 1,
@@ -4676,53 +4676,53 @@
   }
  },
  "riohondo/lm/cs": {
-  "digest": "0962c243b4a344197b6824c3",
-  "lead": 9285.4,
+  "digest": "10ebfd253f6a2ebf873b742e",
+  "lead": 9284.8,
   "car0": [
-   810.04,
-   -249.56
+   732.86,
+   -269.64
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 2,
-   "rescues": 1,
+   "dmg": 0.82,
+   "loose": 4,
+   "rescues": 0,
    "repairs": 1
   }
  },
  "riohondo/car/cs": {
-  "digest": "796694b7ced88b134325c267",
+  "digest": "435bde3710dfebe9d7c1c001",
   "lead": 7927.8,
   "car0": [
-   577.93,
-   -829.52
+   741.32,
+   -944.05
   ],
   "cover": {
-   "dmg": 0.62,
+   "dmg": 0.59,
    "loose": 1,
-   "rescues": 1,
+   "rescues": 0,
    "repairs": 1
   }
  },
  "hakone/race/cs": {
-  "digest": "4260139cf775fc68a609021c",
-  "lead": 2014.6,
+  "digest": "7d50af62bdd1a70eac4fdf2d",
+  "lead": 2017.2,
   "car0": [
-   -1642.31,
-   -26.28
+   -1643.27,
+   -22.33
   ],
   "cover": {
-   "dmg": 0.02,
+   "dmg": 0.18,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hakone/demo/cs": {
-  "digest": "b6b89a1386aa9a6db34bc3bc",
-  "lead": 2152.3,
+  "digest": "4df002f6f0d14ec39be50c80",
+  "lead": 2152.5,
   "car0": [
-   -1748.89,
-   -87.61
+   -1749.03,
+   -87.45
   ],
   "cover": {
    "dmg": 0,
@@ -4732,11 +4732,11 @@
   }
  },
  "hakone/upg/cs": {
-  "digest": "f503e26c33d9ee2a9ccca584",
-  "lead": 2115.2,
+  "digest": "dc0ceb7c7f75ee4515171784",
+  "lead": 2124.5,
   "car0": [
-   -1720.98,
-   -111.44
+   -1728.41,
+   -106.94
   ],
   "cover": {
    "dmg": 0,
@@ -4746,81 +4746,81 @@
   }
  },
  "hakone/crash/cs": {
-  "digest": "df86c057b008568f730fc88d",
-  "lead": 1995.2,
+  "digest": "773d8bfdd88752e762c4adb9",
+  "lead": 1996.9,
   "car0": [
-   -1645.67,
-   30.31
+   -1642.43,
+   31.3
   ],
   "cover": {
-   "dmg": 0.87,
-   "loose": 2,
+   "dmg": 0.89,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hakone/formula/cs": {
-  "digest": "5650157daeae862acf85e2ce",
-  "lead": 2257.5,
+  "digest": "1162c7c41c946722abdfc7ff",
+  "lead": 2254.8,
   "car0": [
-   -1711.18,
-   -121.44
+   -1690.65,
+   -121.74
   ],
   "cover": {
-   "dmg": 0.76,
-   "loose": 2,
+   "dmg": 1,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hakone/lm/cs": {
-  "digest": "76b604f31979fb6e46680e55",
-  "lead": 2212.8,
+  "digest": "0e284987f9bf60f601de5f09",
+  "lead": 2212,
   "car0": [
-   -1635.22,
-   -74.16
+   -1641.61,
+   -66.96
   ],
   "cover": {
-   "dmg": 0.53,
-   "loose": 1,
+   "dmg": 0.58,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hakone/car/cs": {
-  "digest": "3660a0f530a7211e52f2cd79",
-  "lead": 1986.2,
+  "digest": "7ea0a293cb8fa7c0bca3a0aa",
+  "lead": 2001.2,
   "car0": [
-   -1603.41,
-   74.64
+   -1646.32,
+   37.01
   ],
   "cover": {
-   "dmg": 0.5,
-   "loose": 1,
+   "dmg": 0.38,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "killar/race/cs": {
-  "digest": "c35ce9dafd8612203b2ba330",
-  "lead": 1899.5,
+  "digest": "09ea780fea9cbc33e2643e73",
+  "lead": 1899.1,
   "car0": [
-   -1245.59,
-   -1065.07
+   -1172.22,
+   -1027.56
   ],
   "cover": {
-   "dmg": 0.09,
-   "loose": 0,
+   "dmg": 0.41,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "killar/demo/cs": {
-  "digest": "884eaf7ba56224c5308c37de",
-  "lead": 2051.2,
+  "digest": "8b4222d9aa8bfa0129944cdc",
+  "lead": 2053.9,
   "car0": [
-   -1402.24,
-   -1264.58
+   -1403.92,
+   -1266.77
   ],
   "cover": {
    "dmg": 0,
@@ -4830,11 +4830,11 @@
   }
  },
  "killar/upg/cs": {
-  "digest": "e1707d5cad96db69cc09b61e",
-  "lead": 2030.7,
+  "digest": "84d0d99fe22e634298518525",
+  "lead": 2038.7,
   "car0": [
-   -1344.11,
-   -1206.57
+   -1340.6,
+   -1203.38
   ],
   "cover": {
    "dmg": 0,
@@ -4844,77 +4844,77 @@
   }
  },
  "killar/crash/cs": {
-  "digest": "2dba79f9cf861872c9dd1b66",
-  "lead": 1899.5,
+  "digest": "97fb19211f5fb0a9b120e817",
+  "lead": 1899.2,
   "car0": [
-   -1204.32,
-   -1047.81
+   -1200.98,
+   -1041.61
   ],
   "cover": {
-   "dmg": 0.69,
-   "loose": 1,
+   "dmg": 0.78,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "killar/formula/cs": {
-  "digest": "c28c22f76d5f27b92d7977b1",
-  "lead": 1873.6,
+  "digest": "d3ccb0d6a6f58d9af6c6c2d8",
+  "lead": 1874,
   "car0": [
-   -1131.65,
-   -1005.13
+   -1230.37,
+   -1057.8
   ],
   "cover": {
-   "dmg": 0.63,
+   "dmg": 0.38,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "killar/lm/cs": {
-  "digest": "f769b70d9fab3f0e6d608499",
-  "lead": 1846.5,
+  "digest": "27d196959ca7b3b06a2be8df",
+  "lead": 1852.3,
   "car0": [
-   -1113.7,
-   -993.31
+   -1158.36,
+   -1023.84
   ],
   "cover": {
-   "dmg": 0.52,
-   "loose": 1,
+   "dmg": 0.41,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "killar/car/cs": {
-  "digest": "74d5672f75b9f4119583a432",
-  "lead": 1899.5,
+  "digest": "6bc42b10e45861dcc958dafd",
+  "lead": 1899.2,
   "car0": [
-   -1136.91,
-   -1007.88
+   -1087.27,
+   -972.87
   ],
   "cover": {
-   "dmg": 0.56,
-   "loose": 1,
+   "dmg": 0.7,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "luanda/race/cs": {
-  "digest": "0a18be5f363d16d334d108fb",
-  "lead": 2649.5,
+  "digest": "6794fac480f40aaae57f90e3",
+  "lead": 2645.4,
   "car0": [
-   1286.25,
-   -995.02
+   1253.75,
+   -1003.27
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "luanda/demo/cs": {
-  "digest": "71399dacabcd6491af3bb9b9",
+  "digest": "05de485497898389727d37da",
   "lead": 2829,
   "car0": [
    1496.49,
@@ -4928,7 +4928,7 @@
   }
  },
  "luanda/upg/cs": {
-  "digest": "a1091c39b5c91d9445354160",
+  "digest": "2ef2e5ddf01dc5d43efa7bc7",
   "lead": 2895,
   "car0": [
    1562.63,
@@ -4942,11 +4942,11 @@
   }
  },
  "luanda/crash/cs": {
-  "digest": "25f4e14365b1bb2bce2e7296",
-  "lead": 2611.7,
+  "digest": "e3eef27c994bcc91883115d9",
+  "lead": 2611.6,
   "car0": [
-   1138.35,
-   -1038.61
+   1143.99,
+   -1038.87
   ],
   "cover": {
    "dmg": 0.61,
@@ -4956,11 +4956,11 @@
   }
  },
  "luanda/formula/cs": {
-  "digest": "422c196aeb0934798457405e",
+  "digest": "0410c57ff0f5f6c604abfda5",
   "lead": 3374.1,
   "car0": [
-   1707.43,
-   -1050.93
+   1700.11,
+   -1049.71
   ],
   "cover": {
    "dmg": 1,
@@ -4970,11 +4970,11 @@
   }
  },
  "luanda/lm/cs": {
-  "digest": "d3457100c2a872636c9158e1",
-  "lead": 3304.5,
+  "digest": "4d0365d56a3e7c46bd8359d4",
+  "lead": 3305.7,
   "car0": [
-   1698.73,
-   -1049.48
+   1692.7,
+   -1048.47
   ],
   "cover": {
    "dmg": 1,
@@ -4984,53 +4984,53 @@
   }
  },
  "luanda/car/cs": {
-  "digest": "7d6baa6dae755454f1dd2619",
-  "lead": 2620,
+  "digest": "202cfc33023317d8670475d9",
+  "lead": 2620.4,
   "car0": [
-   1194.49,
-   -1018.23
+   1204.01,
+   -1017
   ],
   "cover": {
-   "dmg": 0.62,
+   "dmg": 0.64,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ujarras/race/cs": {
-  "digest": "20ceec3ccc61a268635c2bb5",
-  "lead": 887.5,
+  "digest": "45f9a12d3255b756bffab0ff",
+  "lead": 2156.7,
   "car0": [
-   -621.88,
-   -225.47
+   -1466.19,
+   -901.77
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ujarras/demo/cs": {
-  "digest": "93a5b68403e4eeac04ab74ed",
-  "lead": 418.2,
+  "digest": "b1a149530eaadd5d7c263993",
+  "lead": 2329.7,
   "car0": [
-   -365.55,
-   20.23
+   -1757.31,
+   -962.42
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ujarras/upg/cs": {
-  "digest": "d3f1cf3034f17720c3d93b96",
-  "lead": 887,
+  "digest": "4e77457f4efbab553b125547",
+  "lead": 2332.4,
   "car0": [
-   -616.15,
-   -180.61
+   -1758.95,
+   -965.7
   ],
   "cover": {
    "dmg": 0,
@@ -5040,95 +5040,95 @@
   }
  },
  "ujarras/crash/cs": {
-  "digest": "9db1e0ec8c5013e1ffb163e7",
-  "lead": 887.5,
+  "digest": "8a6ace463094f4ee3437ca16",
+  "lead": 2143,
   "car0": [
-   -627.25,
-   -233.54
+   -1432.04,
+   -894.41
   ],
   "cover": {
-   "dmg": 0.57,
-   "loose": 4,
+   "dmg": 0.31,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ujarras/formula/cs": {
-  "digest": "6ef031ae5cb8257bc346c9c6",
-  "lead": 886.4,
+  "digest": "fdfa5c51667221c73ad49637",
+  "lead": 2510.8,
   "car0": [
-   -618.17,
-   -207.78
+   -1778.74,
+   -1012.88
   ],
   "cover": {
-   "dmg": 0.37,
+   "dmg": 0.89,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ujarras/lm/cs": {
-  "digest": "43d7ac50b26d66f7629871f1",
-  "lead": 887.4,
+  "digest": "55524e0f4bd89892e0eef569",
+  "lead": 2478,
   "car0": [
-   -634.63,
-   -268.69
+   -1749.75,
+   -952.45
   ],
   "cover": {
-   "dmg": 0.61,
-   "loose": 2,
+   "dmg": 0.84,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ujarras/car/cs": {
-  "digest": "a89ae60a285e642aa765a431",
-  "lead": 887.5,
+  "digest": "722fddefdb40732e36740fee",
+  "lead": 2128.1,
   "car0": [
-   -634.65,
-   -268.76
+   -1367.99,
+   -837.89
   ],
   "cover": {
-   "dmg": 0.52,
+   "dmg": 0.43,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ghoufi/race/cs": {
-  "digest": "d5b86ec860d75cf0778a0d58",
+  "digest": "c99ec9a0768b0171a65a50ca",
   "lead": 711.9,
   "car0": [
-   -323.63,
-   358.89
+   -321.83,
+   349.9
   ],
   "cover": {
-   "dmg": 0.07,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ghoufi/demo/cs": {
-  "digest": "1d86c80770dc17abf23df3f3",
-  "lead": 555,
+  "digest": "e7f4d7e4ef079b0399c2f377",
+  "lead": 562.9,
   "car0": [
    69.32,
    143.03
   ],
   "cover": {
    "dmg": 0,
-   "loose": 1,
+   "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "ghoufi/upg/cs": {
-  "digest": "18debfa92c7731b55a13e7e3",
-  "lead": 711.4,
+  "digest": "110fc8630ebdf0025d09647f",
+  "lead": 711.9,
   "car0": [
-   -281.79,
-   312.55
+   -282.65,
+   313.39
   ],
   "cover": {
    "dmg": 0,
@@ -5138,95 +5138,95 @@
   }
  },
  "ghoufi/crash/cs": {
-  "digest": "2ce0c515345d1a014b790c13",
-  "lead": 711.9,
-  "car0": [
-   -333.24,
-   372.5
-  ],
-  "cover": {
-   "dmg": 0.68,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "ghoufi/formula/cs": {
-  "digest": "307aaa0622b44f5ea79482b2",
-  "lead": 711.3,
-  "car0": [
-   -340.97,
-   377.26
-  ],
-  "cover": {
-   "dmg": 0.68,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "ghoufi/lm/cs": {
-  "digest": "8bfc8e7b86c04bde99547727",
-  "lead": 711.3,
-  "car0": [
-   -340.98,
-   377.28
-  ],
-  "cover": {
-   "dmg": 0.7,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "ghoufi/car/cs": {
-  "digest": "0da1cd52872bcc3a8df15fd3",
+  "digest": "3d085aa0f8e1c911a11e07dd",
   "lead": 711.4,
   "car0": [
    -341.01,
    377.34
   ],
   "cover": {
-   "dmg": 0.57,
+   "dmg": 0.76,
+   "loose": 2,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "ghoufi/formula/cs": {
+  "digest": "52d9a909716af62b331995ee",
+  "lead": 711.3,
+  "car0": [
+   -340.97,
+   377.27
+  ],
+  "cover": {
+   "dmg": 1,
+   "loose": 3,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "ghoufi/lm/cs": {
+  "digest": "4ab400d65dafa0e2d8e31a34",
+  "lead": 711.3,
+  "car0": [
+   -340.98,
+   377.28
+  ],
+  "cover": {
+   "dmg": 0.68,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "ghoufi/car/cs": {
+  "digest": "6ad8ba40c107e292a7fb9cbc",
+  "lead": 711.4,
+  "car0": [
+   -341.01,
+   377.34
+  ],
+  "cover": {
+   "dmg": 0.52,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "cusco/race/cs": {
-  "digest": "2a5d9680f1ca595fdeae857c",
+  "digest": "5672705bfe9428e1280bae46",
   "lead": 1069.9,
   "car0": [
-   -176.15,
-   -603.48
+   -185.1,
+   -606.85
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.09,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "cusco/demo/cs": {
-  "digest": "ebf8f8322ec2bcf7f8528d38",
-  "lead": 914.1,
+  "digest": "d933e538d0dd881d3dd645bb",
+  "lead": 896.2,
   "car0": [
-   -116.84,
-   -81.28
+   -116.23,
+   -80.86
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "cusco/upg/cs": {
-  "digest": "886d63e6c54003ea9f760cae",
+  "digest": "78f5c79595727f00992b9b60",
   "lead": 1068.9,
   "car0": [
-   -129.14,
-   -588.82
+   -206.42,
+   -579.4
   ],
   "cover": {
    "dmg": 0,
@@ -5236,21 +5236,21 @@
   }
  },
  "cusco/crash/cs": {
-  "digest": "cd5d9e443fd719b85dd14195",
-  "lead": 1069.9,
+  "digest": "fe7a8a1869e6b3f6d7644661",
+  "lead": 1069.4,
   "car0": [
-   -136.61,
-   -594.5
+   -129.13,
+   -588.81
   ],
   "cover": {
-   "dmg": 0.25,
-   "loose": 1,
+   "dmg": 0.84,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "cusco/formula/cs": {
-  "digest": "5a35ce6d82819121882e380a",
+  "digest": "f44fdfda88d36d0bc28b23bb",
   "lead": 1069.4,
   "car0": [
    -129.14,
@@ -5264,11 +5264,11 @@
   }
  },
  "cusco/lm/cs": {
-  "digest": "13bdab77f9387393cfcd1920",
-  "lead": 1069.4,
+  "digest": "703d1fac3e2f6502aa8051f4",
+  "lead": 1069.9,
   "car0": [
-   -129.15,
-   -588.75
+   -136.67,
+   -594.48
   ],
   "cover": {
    "dmg": 0.79,
@@ -5278,53 +5278,53 @@
   }
  },
  "cusco/car/cs": {
-  "digest": "85e63d783b90214ac3eee924",
-  "lead": 1068.9,
+  "digest": "d24248ae1fd915754e3533af",
+  "lead": 1070.4,
   "car0": [
-   -145.99,
-   -592.81
+   -151.66,
+   -600.44
   ],
   "cover": {
-   "dmg": 0.88,
+   "dmg": 0.86,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mombasa/race/cs": {
-  "digest": "ca64a7d9c68bead572bd2760",
-  "lead": 1911.4,
+  "digest": "d2e71ac0d6fda7bab8ff4a4d",
+  "lead": 1898.5,
   "car0": [
-   1341.04,
-   692.85
+   1251.66,
+   478.4
   ],
   "cover": {
-   "dmg": 0.08,
-   "loose": 2,
+   "dmg": 0.65,
+   "loose": 8,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mombasa/demo/cs": {
-  "digest": "7d3c673330a2f9446016aeb0",
-  "lead": 2094.3,
+  "digest": "01d21732576e62c60c46d12c",
+  "lead": 2100,
   "car0": [
-   1380.48,
-   1015.3
+   1379.96,
+   1020.95
   ],
   "cover": {
    "dmg": 0,
-   "loose": 7,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mombasa/upg/cs": {
-  "digest": "42dd45bac3d6d2256e5d8469",
-  "lead": 2067.9,
+  "digest": "2b023881f688defabeb8c457",
+  "lead": 1976,
   "car0": [
-   1176.8,
-   290.85
+   1378.28,
+   844.92
   ],
   "cover": {
    "dmg": 0,
@@ -5334,39 +5334,25 @@
   }
  },
  "mombasa/crash/cs": {
-  "digest": "bb1124d258c4c4f4132168d2",
-  "lead": 1858.8,
+  "digest": "ce5fec000d080aec30a782ac",
+  "lead": 1870.2,
   "car0": [
-   1179.65,
-   296.92
+   1172.4,
+   276.04
   ],
   "cover": {
-   "dmg": 0.78,
-   "loose": 2,
-   "rescues": 1,
-   "repairs": 0
-  }
- },
- "mombasa/formula/cs": {
-  "digest": "707472c57e427938a3fe0d2c",
-  "lead": 2213.6,
-  "car0": [
-   1218.89,
-   396.98
-  ],
-  "cover": {
-   "dmg": 1,
-   "loose": 16,
+   "dmg": 0.97,
+   "loose": 17,
    "rescues": 0,
    "repairs": 0
   }
  },
- "mombasa/lm/cs": {
-  "digest": "4e95e458dd9beb464a5d5713",
-  "lead": 2202.9,
+ "mombasa/formula/cs": {
+  "digest": "02bd967ea9d18de20d640581",
+  "lead": 2220.6,
   "car0": [
-   1375.64,
-   813.74
+   1288.08,
+   568.82
   ],
   "cover": {
    "dmg": 1,
@@ -5375,26 +5361,40 @@
    "repairs": 0
   }
  },
- "mombasa/car/cs": {
-  "digest": "dfaf9e472dfad582091706c3",
-  "lead": 1862.2,
+ "mombasa/lm/cs": {
+  "digest": "eaf59831c9f4c66f0ec66d62",
+  "lead": 2222.5,
   "car0": [
-   1226.68,
-   416.3
+   1241.82,
+   454.89
   ],
   "cover": {
    "dmg": 1,
-   "loose": 13,
+   "loose": 6,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "mombasa/car/cs": {
+  "digest": "4bd043d0900c6ec700810fba",
+  "lead": 1868.5,
+  "car0": [
+   1188.7,
+   336.3
+  ],
+  "cover": {
+   "dmg": 0.88,
+   "loose": 8,
    "rescues": 0,
    "repairs": 0
   }
  },
  "isalo/race/cs": {
-  "digest": "57fcc08ec28283504214e86c",
-  "lead": 2627.5,
+  "digest": "87bf7c3c13fefbe01c5a442a",
+  "lead": 2626.5,
   "car0": [
    -2203.28,
-   1295.88
+   1295.87
   ],
   "cover": {
    "dmg": 0,
@@ -5404,7 +5404,7 @@
   }
  },
  "isalo/demo/cs": {
-  "digest": "2d22d37b7b31e82c8c458573",
+  "digest": "494d2e84003ad1ed3b167e3a",
   "lead": 415,
   "car0": [
    -398.98,
@@ -5418,8 +5418,8 @@
   }
  },
  "isalo/upg/cs": {
-  "digest": "7edab00969acda9dcbd560dd",
-  "lead": 2652.5,
+  "digest": "3a2357cd254f7d0a5a5ae662",
+  "lead": 2650,
   "car0": [
    -2199.64,
    1292.29
@@ -5432,67 +5432,67 @@
   }
  },
  "isalo/crash/cs": {
-  "digest": "c95198d357517278e3e55c3d",
-  "lead": 2616.1,
+  "digest": "ed7b586f508a0cc1e3413ffd",
+  "lead": 2615.5,
   "car0": [
-   -2211.52,
-   1312.69
+   -2211.09,
+   1313.15
   ],
   "cover": {
-   "dmg": 0.6,
+   "dmg": 0.61,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "isalo/formula/cs": {
-  "digest": "915b592aab21e8bb371517fb",
+  "digest": "107dfb4054964efb0005cd46",
   "lead": 2680.1,
   "car0": [
-   -2256.44,
-   1357.18
+   -2243.59,
+   1344.7
   ],
   "cover": {
-   "dmg": 0.76,
+   "dmg": 1,
    "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "isalo/lm/cs": {
-  "digest": "5b385a383f0cf01868ac94f1",
-  "lead": 2680.1,
+  "digest": "a6bdf748bd3286cb1bb967d4",
+  "lead": 2679.1,
   "car0": [
-   -2256.45,
-   1357.19
+   -2267.81,
+   1358.5
   ],
   "cover": {
-   "dmg": 0.99,
-   "loose": 8,
+   "dmg": 1,
+   "loose": 7,
    "rescues": 0,
    "repairs": 0
   }
  },
  "isalo/car/cs": {
-  "digest": "ef0cd023a560c648d6d23571",
-  "lead": 2604.4,
+  "digest": "afe141882be8f2edc02e6770",
+  "lead": 2610.6,
   "car0": [
-   -2181.06,
-   1279.78
+   -2205.71,
+   1304.03
   ],
   "cover": {
-   "dmg": 0.76,
-   "loose": 6,
+   "dmg": 0.51,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portobelo/race/cs": {
-  "digest": "b2fbe410f36e3e4bb42b98fc",
-  "lead": 2450.6,
+  "digest": "18694bab3cc7c1a98f8ee1eb",
+  "lead": 2450.4,
   "car0": [
-   2181.76,
-   -659.14
+   2236.15,
+   -676.04
   ],
   "cover": {
    "dmg": 0.02,
@@ -5502,11 +5502,11 @@
   }
  },
  "portobelo/demo/cs": {
-  "digest": "c65d17e2b9c6e4be83d6cb3c",
-  "lead": 2539,
+  "digest": "0c7959c92beb070554d71d02",
+  "lead": 2540.7,
   "car0": [
-   65.41,
-   -98.31
+   65.5,
+   -98.32
   ],
   "cover": {
    "dmg": 0,
@@ -5516,7 +5516,7 @@
   }
  },
  "portobelo/upg/cs": {
-  "digest": "fc01230a3942f08197a066f3",
+  "digest": "d4352dd8d16c35ab3a6bf64c",
   "lead": 2637.7,
   "car0": [
    2466.99,
@@ -5530,39 +5530,39 @@
   }
  },
  "portobelo/crash/cs": {
-  "digest": "b99fdfe186d8831944abfe94",
-  "lead": 2423.9,
+  "digest": "d1f57355c02d24eb38937978",
+  "lead": 2437,
   "car0": [
-   2145.51,
-   -651.11
+   2200.74,
+   -665.44
   ],
   "cover": {
-   "dmg": 0.41,
+   "dmg": 0.42,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portobelo/formula/cs": {
-  "digest": "15516138e84ccc7a859f435e",
-  "lead": 2665.8,
+  "digest": "279d0a7aa990d4bc6fb0cf3f",
+  "lead": 2670.2,
   "car0": [
-   2490.83,
-   -694.49
+   2475.52,
+   -694.64
   ],
   "cover": {
    "dmg": 1,
-   "loose": 5,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "portobelo/lm/cs": {
-  "digest": "e0b55417f3a99b59aa0b4f43",
-  "lead": 2665.7,
+  "digest": "797c43a11f07b044267edc95",
+  "lead": 2665.6,
   "car0": [
-   2484.73,
-   -694.52
+   2487.64,
+   -687.49
   ],
   "cover": {
    "dmg": 0.43,
@@ -5572,35 +5572,35 @@
   }
  },
  "portobelo/car/cs": {
-  "digest": "4f0111f4950421af18124e23",
-  "lead": 2441,
+  "digest": "7361bca841ad8e60aa617bc4",
+  "lead": 2448.6,
   "car0": [
-   2193.45,
-   -664.6
+   2238.69,
+   -678.11
   ],
   "cover": {
-   "dmg": 0.41,
+   "dmg": 0.46,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "eljem/race/cs": {
-  "digest": "5ae081b663ff9443b3ff2b55",
+  "digest": "c8109f4b1816e468e995196b",
   "lead": 1617.3,
   "car0": [
-   770.26,
-   -1626.45
+   769.32,
+   -1624.17
   ],
   "cover": {
-   "dmg": 0.06,
+   "dmg": 0.11,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "eljem/demo/cs": {
-  "digest": "26261e8fc23e29affe7c82ce",
+  "digest": "39ed0fa849a555c0ff9b59b5",
   "lead": 764.2,
   "car0": [
    646.93,
@@ -5608,17 +5608,17 @@
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "eljem/upg/cs": {
-  "digest": "e07d6840957975137aec271a",
-  "lead": 1616.3,
+  "digest": "7d36341d6163ced25f3c00b1",
+  "lead": 1617.3,
   "car0": [
-   769.08,
-   -1623.36
+   770.07,
+   -1625.83
   ],
   "cover": {
    "dmg": 0,
@@ -5628,77 +5628,77 @@
   }
  },
  "eljem/crash/cs": {
-  "digest": "52a4bb72657e59ee5e6e2b16",
-  "lead": 1617.8,
-  "car0": [
-   780.96,
-   -1651.98
-  ],
-  "cover": {
-   "dmg": 0.65,
-   "loose": 3,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "eljem/formula/cs": {
-  "digest": "882263c669d22b862782c789",
-  "lead": 1616.7,
-  "car0": [
-   787.01,
-   -1666
-  ],
-  "cover": {
-   "dmg": 1,
-   "loose": 6,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "eljem/lm/cs": {
-  "digest": "efef168fef39586b1c89f19b",
-  "lead": 1616.2,
-  "car0": [
-   777.57,
-   -1661.75
-  ],
-  "cover": {
-   "dmg": 0.79,
-   "loose": 7,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "eljem/car/cs": {
-  "digest": "9efa6f14f8185f56a7018873",
+  "digest": "98db3f6170f6afa891a0e4aa",
   "lead": 1616.8,
   "car0": [
    787.05,
    -1666.08
   ],
   "cover": {
-   "dmg": 0.72,
-   "loose": 4,
+   "dmg": 0.5,
+   "loose": 1,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "eljem/formula/cs": {
+  "digest": "058da272ac5b508552dd7ad1",
+  "lead": 1616.7,
+  "car0": [
+   787.02,
+   -1666
+  ],
+  "cover": {
+   "dmg": 1,
+   "loose": 8,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "eljem/lm/cs": {
+  "digest": "013922b0ca2f71ddd5f59d77",
+  "lead": 1616.7,
+  "car0": [
+   787.02,
+   -1666.02
+  ],
+  "cover": {
+   "dmg": 1,
+   "loose": 5,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "eljem/car/cs": {
+  "digest": "706a6297d11efd1270fe7755",
+  "lead": 1616.8,
+  "car0": [
+   787.05,
+   -1666.08
+  ],
+  "cover": {
+   "dmg": 0.62,
+   "loose": 1,
    "rescues": 1,
    "repairs": 0
   }
  },
  "isuna/race/cs": {
-  "digest": "d71f7d659ca27eb04aaefaa7",
-  "lead": 2531,
+  "digest": "22da5c91e1d50cef9b897ff9",
+  "lead": 2538.9,
   "car0": [
-   -2187.08,
-   328.96
+   -2211.5,
+   331.04
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "isuna/demo/cs": {
-  "digest": "5cb18e7aacc25d8e5a9d5440",
+  "digest": "e9184ca92fe0e576cf146dd1",
   "lead": 2754.6,
   "car0": [
    -2406.31,
@@ -5712,11 +5712,11 @@
   }
  },
  "isuna/upg/cs": {
-  "digest": "08590cf8847f627373af0fab",
-  "lead": 2813,
+  "digest": "c69dd6900349d220ca2c79a2",
+  "lead": 2807.4,
   "car0": [
-   -2448.81,
-   552.22
+   -2444.83,
+   548.47
   ],
   "cover": {
    "dmg": 0,
@@ -5726,25 +5726,25 @@
   }
  },
  "isuna/crash/cs": {
-  "digest": "8a27846109e06114e258ef68",
-  "lead": 2518.3,
+  "digest": "9e9bb40641a7d6c1a315607a",
+  "lead": 2521.9,
   "car0": [
-   -2136.52,
-   328.86
+   -2166.03,
+   330.03
   ],
   "cover": {
-   "dmg": 0.43,
+   "dmg": 0.4,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "isuna/formula/cs": {
-  "digest": "8d8db9de7171baabce495b56",
-  "lead": 3102.7,
+  "digest": "58dd75749d78d00f0f649230",
+  "lead": 3099.2,
   "car0": [
-   -2634.09,
-   570.5
+   -2629.67,
+   572.69
   ],
   "cover": {
    "dmg": 1,
@@ -5754,49 +5754,49 @@
   }
  },
  "isuna/lm/cs": {
-  "digest": "d4fa26ed534c9bfeff507ddb",
-  "lead": 3017.2,
+  "digest": "db72dc5fd7633d1ab51aae2c",
+  "lead": 3038.1,
   "car0": [
-   -2477.53,
-   580.17
+   -2546.37,
+   590.14
   ],
   "cover": {
    "dmg": 1,
-   "loose": 4,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "isuna/car/cs": {
-  "digest": "eb2f0395fe82100be312ea71",
-  "lead": 2512.7,
+  "digest": "dfe5452cd0ebcbf98082c0ad",
+  "lead": 2513,
   "car0": [
-   -2054.33,
-   317.94
+   -2084.92,
+   324.77
   ],
   "cover": {
-   "dmg": 0.49,
-   "loose": 1,
+   "dmg": 0.76,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hiva/race/cs": {
-  "digest": "f0bf017f102406ede336666a",
-  "lead": 1899.9,
+  "digest": "08b721fdb99709f0377e1905",
+  "lead": 1899.7,
   "car0": [
-   576.6,
-   -90.73
+   580.47,
+   -88.37
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.03,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hiva/demo/cs": {
-  "digest": "0d23709b10874ad6be2bdc68",
+  "digest": "ba693b6d317a6a5e1fc05dc0",
   "lead": 2001.1,
   "car0": [
    479.78,
@@ -5810,11 +5810,11 @@
   }
  },
  "hiva/upg/cs": {
-  "digest": "75012970a9a108123eb587ea",
-  "lead": 1992.1,
+  "digest": "478dec9985bcef64d4805af4",
+  "lead": 1993.6,
   "car0": [
-   509.28,
-   41.84
+   522.11,
+   36.72
   ],
   "cover": {
    "dmg": 0,
@@ -5824,25 +5824,25 @@
   }
  },
  "hiva/crash/cs": {
-  "digest": "43fc4af3534ee48a19a0bba2",
+  "digest": "6e50bf1cec5a402a12381cf6",
   "lead": 1885.4,
   "car0": [
-   608.36,
-   -94.24
+   616.87,
+   -90.95
   ],
   "cover": {
-   "dmg": 0.95,
+   "dmg": 0.93,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hiva/formula/cs": {
-  "digest": "6cad09fb0854c5d9225f3271",
-  "lead": 2074.4,
+  "digest": "17ce8e6b27a64fbd7467408e",
+  "lead": 2071.1,
   "car0": [
-   476.46,
-   54.6
+   471.99,
+   55.6
   ],
   "cover": {
    "dmg": 0.49,
@@ -5852,53 +5852,53 @@
   }
  },
  "hiva/lm/cs": {
-  "digest": "1f1d5fd1d6d1c6a307ca2633",
-  "lead": 2015.6,
+  "digest": "111c881e56a47be550318e19",
+  "lead": 2038.8,
   "car0": [
-   527.8,
-   31.55
+   521,
+   40.01
   ],
   "cover": {
-   "dmg": 0.79,
+   "dmg": 0.71,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "hiva/car/cs": {
-  "digest": "4edf1c2ed8f0c64c72854ff6",
+  "digest": "a4eddd8a3747b96d3570721f",
   "lead": 1886.7,
   "car0": [
-   632.28,
-   -83.62
+   637.7,
+   -81.04
   ],
   "cover": {
-   "dmg": 0.88,
+   "dmg": 0.9,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mapileng/race/cs": {
-  "digest": "15a0e772b2cd62bbbf20df13",
-  "lead": 1169.1,
+  "digest": "ea2226ba8b039e8ca5faa5ee",
+  "lead": 1169.6,
   "car0": [
-   579.85,
-   269.58
+   582.71,
+   297.12
   ],
   "cover": {
-   "dmg": 0.03,
-   "loose": 0,
+   "dmg": 0.13,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mapileng/demo/cs": {
-  "digest": "5fc5d442b334fdcbbc155976",
-  "lead": 628.7,
+  "digest": "0ee54579d214d402a1125036",
+  "lead": 634.2,
   "car0": [
-   409.19,
-   5.7
+   412.67,
+   1.73
   ],
   "cover": {
    "dmg": 0,
@@ -5908,11 +5908,11 @@
   }
  },
  "mapileng/upg/cs": {
-  "digest": "b2bd0ada6a36ea81c2580432",
+  "digest": "2445e0a35f6f589bc0ff2115",
   "lead": 1170.1,
   "car0": [
    569.73,
-   234.99
+   235
   ],
   "cover": {
    "dmg": 0,
@@ -5922,53 +5922,53 @@
   }
  },
  "mapileng/crash/cs": {
-  "digest": "200355e05c321e234e028961",
-  "lead": 1169.1,
+  "digest": "98b27f8634c00d80fdef5f81",
+  "lead": 1170.1,
   "car0": [
-   576.97,
-   280.03
+   579.85,
+   269.58
   ],
   "cover": {
-   "dmg": 0.79,
-   "loose": 2,
+   "dmg": 0.66,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mapileng/formula/cs": {
-  "digest": "3ce77773a1f4dd4c1a5670bb",
-  "lead": 1168.5,
+  "digest": "d06e1318753681fcfcaff0d8",
+  "lead": 1169.9,
   "car0": [
-   593.93,
-   331.15
+   596.85,
+   320.74
   ],
   "cover": {
-   "dmg": 0.43,
+   "dmg": 0.4,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mapileng/lm/cs": {
-  "digest": "8cb1c0a2070221afc89a819f",
+  "digest": "08452a79470710d7aef91fc5",
   "lead": 1169,
   "car0": [
-   588.36,
-   314.08
+   582.68,
+   297.02
   ],
   "cover": {
-   "dmg": 0.33,
+   "dmg": 0.47,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mapileng/car/cs": {
-  "digest": "3bf8ac7b2961c6eaebb69366",
-  "lead": 1170.1,
+  "digest": "dd3f4914948e6995eb3d284f",
+  "lead": 1169.1,
   "car0": [
-   588.39,
-   314.19
+   585.53,
+   286.66
   ],
   "cover": {
    "dmg": 1,
@@ -5978,21 +5978,21 @@
   }
  },
  "batangas/race/cs": {
-  "digest": "071d4704a4d026b361239c27",
-  "lead": 2097.3,
+  "digest": "c781f532ed4b6f19e84ad1f0",
+  "lead": 2114,
   "car0": [
-   -95.39,
-   -211.23
+   -111.88,
+   -184.23
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.04,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "batangas/demo/cs": {
-  "digest": "a3bb8b73d2b892d96340390d",
+  "digest": "52824d507654b9869ad8c1c6",
   "lead": 2295.8,
   "car0": [
    -342.54,
@@ -6006,11 +6006,11 @@
   }
  },
  "batangas/upg/cs": {
-  "digest": "6e514848be80ac3aa817e11a",
+  "digest": "3ed24a04e71eab07367ba225",
   "lead": 2279.5,
   "car0": [
-   -306.23,
-   -24.29
+   -309.77,
+   -22.65
   ],
   "cover": {
    "dmg": 0,
@@ -6020,95 +6020,95 @@
   }
  },
  "batangas/crash/cs": {
-  "digest": "7de65e9d9934595071bebd89",
-  "lead": 4915,
+  "digest": "78d90f0aa39ed87ee8abfda2",
+  "lead": 4915.1,
   "car0": [
-   -332.68,
-   111.67
+   -323.02,
+   132.22
   ],
   "cover": {
-   "dmg": 0.61,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 5,
    "rescues": 0,
    "repairs": 1
   }
  },
  "batangas/formula/cs": {
-  "digest": "cc40b4bbc05873a52efadea8",
-  "lead": 6016.6,
+  "digest": "f5dbc382f1da07cd01deec29",
+  "lead": 6019.3,
   "car0": [
-   -88.12,
-   -34.77
+   -101.65,
+   -28.14
   ],
   "cover": {
    "dmg": 1,
-   "loose": 2,
+   "loose": 3,
    "rescues": 0,
    "repairs": 1
   }
  },
  "batangas/lm/cs": {
-  "digest": "1433bf3ec3b518723d65bca2",
-  "lead": 5981.6,
+  "digest": "d0ca8248ccb8b2ed5c161232",
+  "lead": 5987.4,
   "car0": [
-   -107.87,
-   -24.44
+   -126.17,
+   -11.77
   ],
   "cover": {
-   "dmg": 0.8,
-   "loose": 2,
+   "dmg": 1,
+   "loose": 5,
    "rescues": 0,
    "repairs": 1
   }
  },
  "batangas/car/cs": {
-  "digest": "f376aadb7b7792196017020f",
-  "lead": 5275.6,
+  "digest": "40d494591259d921e211b024",
+  "lead": 5276.8,
   "car0": [
-   28.28,
-   -222.01
+   39.3,
+   -216.91
   ],
   "cover": {
-   "dmg": 0.64,
+   "dmg": 0.59,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "quezaltepeque/race/cs": {
-  "digest": "6423fff36c166df86e2c217d",
-  "lead": 1998.1,
+  "digest": "a8f5854874a6b7615a3bb9fe",
+  "lead": 1990.1,
   "car0": [
-   -70.63,
-   213.27
+   -116.94,
+   222.47
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.02,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "quezaltepeque/demo/cs": {
-  "digest": "126860fecc6c431f23fbce72",
-  "lead": 2167.6,
+  "digest": "fb423df662990ed2c7ec891c",
+  "lead": 2167.8,
   "car0": [
-   167.99,
-   240.82
+   168.21,
+   240.79
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "quezaltepeque/upg/cs": {
-  "digest": "50bc0450142e7a0141be47a0",
-  "lead": 2152.2,
+  "digest": "841c10563d418d71cdc86b99",
+  "lead": 2151.5,
   "car0": [
-   152.68,
-   241.45
+   152.02,
+   241.41
   ],
   "cover": {
    "dmg": 0,
@@ -6118,25 +6118,25 @@
   }
  },
  "quezaltepeque/crash/cs": {
-  "digest": "b4857dde00d1765b00a5207d",
-  "lead": 4494.9,
+  "digest": "480d28929aedd63424c2a669",
+  "lead": 4495.2,
   "car0": [
-   303.87,
-   -163.08
+   345.95,
+   -185.69
   ],
   "cover": {
-   "dmg": 0.56,
+   "dmg": 0.57,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "quezaltepeque/formula/cs": {
-  "digest": "5433693ed9d42b5ed5af1351",
-  "lead": 5493.1,
+  "digest": "9ab1e9964b7c83ceacaaa53d",
+  "lead": 5487.8,
   "car0": [
-   229.54,
-   94.99
+   185.88,
+   87.25
   ],
   "cover": {
    "dmg": 1,
@@ -6146,39 +6146,39 @@
   }
  },
  "quezaltepeque/lm/cs": {
-  "digest": "e6b3c381cc31b1cafba567ea",
-  "lead": 5453.5,
+  "digest": "0e418c0a964ef534c678511b",
+  "lead": 5457.8,
   "car0": [
-   168.11,
-   -14.56
+   210.28,
+   88.35
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 5,
-   "rescues": 1,
+   "dmg": 0.86,
+   "loose": 2,
+   "rescues": 0,
    "repairs": 1
   }
  },
  "quezaltepeque/car/cs": {
-  "digest": "e272faeff0027b42f7cc6b89",
+  "digest": "a8d30602235caa011bbaa0dc",
   "lead": 4837,
   "car0": [
-   461.65,
-   -90.96
+   450.36,
+   -57.98
   ],
   "cover": {
-   "dmg": 0.66,
+   "dmg": 0.62,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "aguascalientes/race/cs": {
-  "digest": "142a4a74c46485ee5bf030b3",
-  "lead": 2444.3,
+  "digest": "cf5dca0790a1301cb5c62615",
+  "lead": 2453.6,
   "car0": [
-   -104.33,
-   -262.57
+   -107.75,
+   -226.24
   ],
   "cover": {
    "dmg": 0.03,
@@ -6188,7 +6188,7 @@
   }
  },
  "aguascalientes/demo/cs": {
-  "digest": "0ee2cd0c50341285d0ca3b51",
+  "digest": "fa572c304c9ef5912437fe84",
   "lead": 2641.6,
   "car0": [
    -23.89,
@@ -6202,11 +6202,11 @@
   }
  },
  "aguascalientes/upg/cs": {
-  "digest": "ebdd45eed663167f699630d3",
-  "lead": 2675,
+  "digest": "802f2340d9e10982eaf5d145",
+  "lead": 2675.4,
   "car0": [
-   -0.72,
-   -7.67
+   -0.41,
+   -7.42
   ],
   "cover": {
    "dmg": 0,
@@ -6216,94 +6216,94 @@
   }
  },
  "aguascalientes/crash/cs": {
-  "digest": "de26848507e39f4e45c3a17f",
-  "lead": 3197.5,
+  "digest": "f0cbd4f93505f4e4b21fa37d",
+  "lead": 3198.3,
   "car0": [
-   48.52,
-   -337.31
+   -74.45,
+   -309.37
   ],
   "cover": {
-   "dmg": 0.72,
-   "loose": 3,
+   "dmg": 0.77,
+   "loose": 2,
    "rescues": 0,
    "repairs": 1
   }
  },
  "aguascalientes/formula/cs": {
-  "digest": "3e101943b4da8e5344835632",
+  "digest": "8592b57693c605da48e8764d",
   "lead": 4864.7,
   "car0": [
-   -99.24,
-   -266.07
+   -102.58,
+   -251.96
   ],
   "cover": {
    "dmg": 1,
-   "loose": 7,
+   "loose": 6,
    "rescues": 0,
    "repairs": 1
   }
  },
  "aguascalientes/lm/cs": {
-  "digest": "cc5d022c08553d5bec66711f",
-  "lead": 4694.3,
+  "digest": "e7361e879b0f78be16ed0582",
+  "lead": 4745.7,
   "car0": [
-   32.34,
-   -342.15
+   -71.55,
+   -312.08
   ],
   "cover": {
    "dmg": 1,
-   "loose": 7,
+   "loose": 11,
    "rescues": 0,
    "repairs": 1
   }
  },
  "aguascalientes/car/cs": {
-  "digest": "10be70efc58906e015879547",
+  "digest": "828ca53c523f55fcc22ac286",
   "lead": 3980,
   "car0": [
-   309.43,
-   -126.23
+   316.44,
+   -117.16
   ],
   "cover": {
-   "dmg": 0.36,
+   "dmg": 0.4,
    "loose": 1,
    "rescues": 0,
    "repairs": 1
   }
  },
  "koli/race/cs": {
-  "digest": "96d385423ea30dcabe990490",
-  "lead": 2005.5,
+  "digest": "a4b0c525e0b40cfacc0694f8",
+  "lead": 2005.1,
   "car0": [
-   1067.19,
-   578.4
+   1073.77,
+   580.8
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.13,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "koli/demo/cs": {
-  "digest": "82dbdbab74f66be8793943b8",
-  "lead": 1979.8,
+  "digest": "924180218c0bb0b3206b236e",
+  "lead": 1980.5,
   "car0": [
-   142.09,
-   178.62
+   142.22,
+   179.01
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "koli/upg/cs": {
-  "digest": "4f4149cead66fb0f752b9848",
-  "lead": 2015.7,
+  "digest": "c000dc042ff6f9c047d8aac8",
+  "lead": 2012.4,
   "car0": [
-   1067.28,
+   1067.27,
    572.78
   ],
   "cover": {
@@ -6314,11 +6314,53 @@
   }
  },
  "koli/crash/cs": {
-  "digest": "c71d16c0d6943aefcf4a05c3",
+  "digest": "61346ddf9df5f20d897e0b90",
   "lead": 2003.5,
   "car0": [
-   1021.14,
-   608.88
+   1011.3,
+   601.48
+  ],
+  "cover": {
+   "dmg": 0.62,
+   "loose": 2,
+   "rescues": 1,
+   "repairs": 0
+  }
+ },
+ "koli/formula/cs": {
+  "digest": "3b840f30e4419bae56ee68a4",
+  "lead": 2043.2,
+  "car0": [
+   1035.05,
+   550.83
+  ],
+  "cover": {
+   "dmg": 0.84,
+   "loose": 5,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "koli/lm/cs": {
+  "digest": "c910b1d1005c83563a8bb9e0",
+  "lead": 2041.4,
+  "car0": [
+   1036.25,
+   552.2
+  ],
+  "cover": {
+   "dmg": 0.95,
+   "loose": 4,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "koli/car/cs": {
+  "digest": "e6140720c1536d83081a449c",
+  "lead": 2004.2,
+  "car0": [
+   1058.54,
+   621.72
   ],
   "cover": {
    "dmg": 0.63,
@@ -6327,82 +6369,40 @@
    "repairs": 0
   }
  },
- "koli/formula/cs": {
-  "digest": "135afc964c2ea711c3ea613e",
-  "lead": 2046.3,
-  "car0": [
-   1035.88,
-   546.07
-  ],
-  "cover": {
-   "dmg": 0.97,
-   "loose": 4,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "koli/lm/cs": {
-  "digest": "ba9b56f22cdcd448279d6d4f",
-  "lead": 2040,
-  "car0": [
-   1037.55,
-   553.67
-  ],
-  "cover": {
-   "dmg": 0.86,
-   "loose": 4,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "koli/car/cs": {
-  "digest": "e0e67e55b15c77ef20c6b868",
-  "lead": 2004.2,
-  "car0": [
-   1069.62,
-   607.48
-  ],
-  "cover": {
-   "dmg": 0.61,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
  "kanaba/race/cs": {
-  "digest": "5a687961554e8816d6e5d8f2",
-  "lead": 1884.4,
+  "digest": "423ebdff9a8c2296ba2b0f7c",
+  "lead": 1883.8,
   "car0": [
-   -1177.27,
-   -632.19
+   -1182.49,
+   -618.32
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0.02,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kanaba/demo/cs": {
-  "digest": "668e2165df3250b30bff28f8",
-  "lead": 2018,
+  "digest": "3af7abc7b52296488b5b18c1",
+  "lead": 2016.2,
   "car0": [
-   -1278.89,
-   -625.09
+   -1277.81,
+   -626.13
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kanaba/upg/cs": {
-  "digest": "2c8b8b24fd7be38a8d2834fc",
-  "lead": 1988.9,
+  "digest": "a6c1bf0d1632d52e3739daab",
+  "lead": 1983.7,
   "car0": [
-   -1237.57,
-   -671.22
+   -1228.64,
+   -679.44
   ],
   "cover": {
    "dmg": 0,
@@ -6412,63 +6412,63 @@
   }
  },
  "kanaba/crash/cs": {
-  "digest": "0e119a3d218e2620efa59ce8",
+  "digest": "19a06f0edafbed73a4f3ac6b",
   "lead": 1851.4,
   "car0": [
-   -1134.67,
-   -494.15
+   -1138.16,
+   -497.11
   ],
   "cover": {
-   "dmg": 0.71,
+   "dmg": 0.73,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kanaba/formula/cs": {
-  "digest": "8df5ea813a3ff827097464fb",
-  "lead": 2035.8,
+  "digest": "6e91ef2bb2237d1122a4dd63",
+  "lead": 2033.3,
   "car0": [
-   -1210.44,
-   -699.46
+   -1179.07,
+   -694.31
   ],
   "cover": {
-   "dmg": 0.79,
+   "dmg": 0.85,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kanaba/lm/cs": {
-  "digest": "3749450b74c4a6a513c28d3f",
-  "lead": 2012.9,
+  "digest": "8a4f15504a2cdfa53908676b",
+  "lead": 2012.6,
   "car0": [
-   -1185.11,
-   -596.97
+   -1173.67,
+   -667.92
   ],
   "cover": {
-   "dmg": 0.71,
-   "loose": 7,
+   "dmg": 1,
+   "loose": 8,
    "rescues": 0,
    "repairs": 0
   }
  },
  "kanaba/car/cs": {
-  "digest": "19c17b236d791f37d45de437",
+  "digest": "f72b97795d1f7be4ee2fbbd9",
   "lead": 1849.8,
   "car0": [
-   -1131.91,
-   -500.95
+   -1140.01,
+   -496.17
   ],
   "cover": {
-   "dmg": 0.66,
-   "loose": 4,
+   "dmg": 0.7,
+   "loose": 7,
    "rescues": 1,
    "repairs": 0
   }
  },
  "tapini/race/cs": {
-  "digest": "9e98c361b147b6a99114b998",
+  "digest": "59c2c48b0ec59a6ad90a22eb",
   "lead": 556.8,
   "car0": [
    145.65,
@@ -6482,21 +6482,21 @@
   }
  },
  "tapini/demo/cs": {
-  "digest": "5b8ab3714aa5360c122f3249",
-  "lead": 468.9,
+  "digest": "a54ff150c034ba751b541464",
+  "lead": 466.1,
   "car0": [
-   56.1,
-   -35.74
+   50.19,
+   -34.87
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tapini/upg/cs": {
-  "digest": "b76a1295677f887d3c708e0e",
+  "digest": "cdf0e4f7be407f8a58d39aee",
   "lead": 555.7,
   "car0": [
    146.24,
@@ -6510,11 +6510,11 @@
   }
  },
  "tapini/crash/cs": {
-  "digest": "a8b98fddfee43ba4677b877e",
+  "digest": "6ead6b9256affd8d4a130512",
   "lead": 556.8,
   "car0": [
    145.64,
-   -313.53
+   -313.54
   ],
   "cover": {
    "dmg": 0.3,
@@ -6524,10 +6524,10 @@
   }
  },
  "tapini/formula/cs": {
-  "digest": "995a252b6b958ce91de22f41",
+  "digest": "ba83269ec1d22d13618d6a13",
   "lead": 556.2,
   "car0": [
-   145.99,
+   145.98,
    -312.94
   ],
   "cover": {
@@ -6538,39 +6538,39 @@
   }
  },
  "tapini/lm/cs": {
-  "digest": "3bc72674cce2289f9c2b6eb4",
-  "lead": 556.9,
+  "digest": "7e10b637815f984b7be6f6c6",
+  "lead": 557,
   "car0": [
-   145.59,
-   -313.62
+   145.58,
+   -313.64
   ],
   "cover": {
-   "dmg": 0.9,
+   "dmg": 0.91,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tapini/car/cs": {
-  "digest": "c42f70799fc6b28cdeadb0e7",
+  "digest": "586824bacd189977b0670999",
   "lead": 557.1,
   "car0": [
    145.52,
    -313.74
   ],
   "cover": {
-   "dmg": 0.28,
+   "dmg": 0.6,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "canaries/race/cs": {
-  "digest": "b10ceedc67eb939d2c3057f6",
-  "lead": 1607.1,
+  "digest": "21c483a6c77db1c80479ff30",
+  "lead": 1602.7,
   "car0": [
-   961.51,
-   -78.06
+   919.95,
+   -80.47
   ],
   "cover": {
    "dmg": 0,
@@ -6580,11 +6580,11 @@
   }
  },
  "canaries/demo/cs": {
-  "digest": "dd661aa15e48938c3603619c",
-  "lead": 1780.9,
+  "digest": "45902d6e1de675355cd9bcb2",
+  "lead": 1782.1,
   "car0": [
-   846.85,
-   -270.13
+   846.16,
+   -271.08
   ],
   "cover": {
    "dmg": 0,
@@ -6594,11 +6594,11 @@
   }
  },
  "canaries/upg/cs": {
-  "digest": "3c1c9f60249cb51f296e576f",
-  "lead": 1743,
+  "digest": "893d2419a1045a59a398e8af",
+  "lead": 1744.9,
   "car0": [
-   893.79,
-   -191.6
+   893.27,
+   -192.62
   ],
   "cover": {
    "dmg": 0,
@@ -6608,77 +6608,77 @@
   }
  },
  "canaries/crash/cs": {
-  "digest": "772af0ab39af20a0fc2d3c54",
-  "lead": 1602,
+  "digest": "42f4ca8791e002450ad475ad",
+  "lead": 1602.7,
   "car0": [
-   833.74,
-   -83.96
+   767.96,
+   -70.9
   ],
   "cover": {
-   "dmg": 0.85,
-   "loose": 4,
-   "rescues": 1,
+   "dmg": 1,
+   "loose": 7,
+   "rescues": 0,
    "repairs": 0
   }
  },
  "canaries/formula/cs": {
-  "digest": "f3461cbdca890441c0f1df0e",
-  "lead": 1785.8,
+  "digest": "3faf87ec5df334252aeae9c8",
+  "lead": 1787.8,
   "car0": [
-   946.24,
-   -80.17
+   982.29,
+   -86.74
   ],
   "cover": {
-   "dmg": 0.6,
-   "loose": 1,
+   "dmg": 0.52,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "canaries/lm/cs": {
-  "digest": "b14ba051f6082d41ae5c0597",
-  "lead": 1744.6,
+  "digest": "5ca1e3151aeb449491bdcf64",
+  "lead": 1748.7,
   "car0": [
-   971.21,
-   -128.56
+   977.98,
+   -126.44
   ],
   "cover": {
-   "dmg": 0.36,
+   "dmg": 0.52,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "canaries/car/cs": {
-  "digest": "db7dda7b52b14dd3fe231c69",
-  "lead": 1602,
+  "digest": "36ce85c2443d25edcedc8566",
+  "lead": 1602.4,
   "car0": [
-   812.08,
-   -81.95
+   871.5,
+   -81.73
   ],
   "cover": {
-   "dmg": 0.74,
-   "loose": 2,
+   "dmg": 0.81,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "savusavu/race/cs": {
-  "digest": "ed9f3053d23ae1531c5d6efc",
-  "lead": 2145.5,
+  "digest": "f5a6547f47d48cf0a58f9e83",
+  "lead": 2140,
   "car0": [
-   -334.81,
-   -1759.83
+   -350.24,
+   -1691.47
   ],
   "cover": {
-   "dmg": 0.02,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "savusavu/demo/cs": {
-  "digest": "64f1a864444d9b04573468dd",
+  "digest": "125e07ee0481399d10f4cc47",
   "lead": 2278.7,
   "car0": [
    -252.52,
@@ -6692,7 +6692,7 @@
   }
  },
  "savusavu/upg/cs": {
-  "digest": "012d704b746c3d25608498bf",
+  "digest": "5f07b497d0ecc6cf79ff6e89",
   "lead": 2267.1,
   "car0": [
    -265.19,
@@ -6706,11 +6706,11 @@
   }
  },
  "savusavu/crash/cs": {
-  "digest": "9488d5c3d6ddddf8f0345c66",
-  "lead": 2101.5,
+  "digest": "e4b05ec188bb2863f98d4042",
+  "lead": 2101.9,
   "car0": [
-   -322.2,
-   -1610.05
+   -330.8,
+   -1616.12
   ],
   "cover": {
    "dmg": 0.75,
@@ -6720,67 +6720,67 @@
   }
  },
  "savusavu/formula/cs": {
-  "digest": "6e5a37d325c4475784aa719b",
+  "digest": "484056ae53b08109a41830fa",
   "lead": 2379.1,
   "car0": [
-   -279.21,
-   -1900.75
+   -303.55,
+   -1894.92
   ],
   "cover": {
-   "dmg": 0.62,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "savusavu/lm/cs": {
-  "digest": "131d0f7ea7fb048c7ad356d5",
-  "lead": 2347.6,
+  "digest": "d8936a0c74ab02d6f36617de",
+  "lead": 2348.1,
   "car0": [
-   -316.38,
-   -1867.2
+   -320.15,
+   -1864.87
   ],
   "cover": {
-   "dmg": 0.63,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
  },
  "savusavu/car/cs": {
-  "digest": "6b04d9fe6bc75f3920700341",
-  "lead": 2099.9,
+  "digest": "aa277b501b84fd003dde20d1",
+  "lead": 2100.1,
   "car0": [
-   -296.47,
-   -1596.19
+   -282.87,
+   -1571.87
   ],
   "cover": {
-   "dmg": 0.84,
-   "loose": 4,
+   "dmg": 0.95,
+   "loose": 7,
    "rescues": 1,
    "repairs": 0
   }
  },
  "koror/race/cs": {
-  "digest": "60eb183eb2bd064771ed6f94",
-  "lead": 2480.1,
+  "digest": "c4d6d6749b5644fd032d3f63",
+  "lead": 2464.1,
   "car0": [
-   -1148.49,
-   1663.12
+   -1125.44,
+   1605.79
   ],
   "cover": {
-   "dmg": 0.09,
+   "dmg": 0.17,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "koror/demo/cs": {
-  "digest": "e9d395a91c6980349c9f3878",
+  "digest": "8ced8ea2aa95d370bd40e24e",
   "lead": 2578.1,
   "car0": [
-   -1058.62,
-   1731.06
+   -1058.59,
+   1731.08
   ],
   "cover": {
    "dmg": 0,
@@ -6790,7 +6790,7 @@
   }
  },
  "koror/upg/cs": {
-  "digest": "308f9a5fcde2c88a198ef575",
+  "digest": "f675d6011369f6ea801bd0d5",
   "lead": 2599.7,
   "car0": [
    -1049.42,
@@ -6804,81 +6804,81 @@
   }
  },
  "koror/crash/cs": {
-  "digest": "568cafee2ef03db3b9ebf1f4",
-  "lead": 2456.6,
+  "digest": "b0e8b118d6150c3440303911",
+  "lead": 2459.4,
   "car0": [
-   -1081.22,
-   1554.55
+   -1117.38,
+   1597.65
   ],
   "cover": {
-   "dmg": 0.69,
-   "loose": 1,
+   "dmg": 0.57,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "koror/formula/cs": {
-  "digest": "232ab4a90df96c27bc640836",
-  "lead": 2759,
+  "digest": "565822de7beedd5eb0e16d33",
+  "lead": 2762.1,
   "car0": [
-   -1052.58,
-   1772.29
+   -1063.43,
+   1789.43
   ],
   "cover": {
-   "dmg": 0.84,
+   "dmg": 0.76,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "koror/lm/cs": {
-  "digest": "6afd760a0494192696976f39",
-  "lead": 2726.5,
+  "digest": "ba2d25a8f71071367a423755",
+  "lead": 2727.3,
   "car0": [
-   -1056.09,
-   1733.35
+   -1043.63,
+   1754.43
   ],
   "cover": {
    "dmg": 1,
-   "loose": 4,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "koror/car/cs": {
-  "digest": "eaef558a4fae33f3e12f9241",
-  "lead": 2456.6,
+  "digest": "47b0d0253079105a7da2fe26",
+  "lead": 2466.7,
   "car0": [
-   -1027.15,
-   1466.83
+   -1142.92,
+   1617.6
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 6,
+   "dmg": 0.7,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "irishtown/race/cs": {
-  "digest": "bc6e728a7ccddbeebe7486ee",
-  "lead": 1642.3,
+  "digest": "a630ec43d6d91099b55f6689",
+  "lead": 1643.3,
   "car0": [
-   58.15,
-   -191.92
+   58.96,
+   -192.31
   ],
   "cover": {
-   "dmg": 0.05,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "irishtown/demo/cs": {
-  "digest": "f47cb581a2454ca53cc2480a",
-  "lead": 1763.9,
+  "digest": "a9e558334ea38f38f15a2df4",
+  "lead": 1764,
   "car0": [
-   192.78,
-   -182.41
+   192.73,
+   -182.49
   ],
   "cover": {
    "dmg": 0,
@@ -6888,11 +6888,11 @@
   }
  },
  "irishtown/upg/cs": {
-  "digest": "6e7231ab7a114411ad86a5b7",
-  "lead": 1748.1,
+  "digest": "85ec221224cbb10b9e20be93",
+  "lead": 1749.3,
   "car0": [
-   193.26,
-   -142.23
+   186.99,
+   -138.59
   ],
   "cover": {
    "dmg": 0,
@@ -6902,53 +6902,53 @@
   }
  },
  "irishtown/crash/cs": {
-  "digest": "eba738ef3aef6b763b2dcba3",
-  "lead": 1620.7,
+  "digest": "ddc15869db1c9f28c05dcc4c",
+  "lead": 1620.9,
   "car0": [
-   23.64,
-   -157.69
+   14.02,
+   -148.37
   ],
   "cover": {
-   "dmg": 0.76,
-   "loose": 3,
+   "dmg": 0.77,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "irishtown/formula/cs": {
-  "digest": "3206c32bf72f1874d45c8edb",
-  "lead": 1762.2,
+  "digest": "0422ab02f3106ba144aff848",
+  "lead": 1762.3,
   "car0": [
-   112.24,
-   -159.39
+   71.89,
+   -191.86
   ],
   "cover": {
-   "dmg": 0.6,
+   "dmg": 0.5,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "irishtown/lm/cs": {
-  "digest": "8cd936ceecb1252be143bd6c",
-  "lead": 1733.6,
+  "digest": "93b31c071d365420243ed0ec",
+  "lead": 1731.2,
   "car0": [
-   69.99,
-   -191.9
+   56.42,
+   -194.26
   ],
   "cover": {
-   "dmg": 0.65,
-   "loose": 4,
+   "dmg": 0.58,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "irishtown/car/cs": {
-  "digest": "365527c0be8426cf065e304d",
-  "lead": 1620.8,
+  "digest": "4e12f57ccdce0750d923a071",
+  "lead": 1620.7,
   "car0": [
-   -71.17,
-   -65.7
+   -13.51,
+   -135.87
   ],
   "cover": {
    "dmg": 0.27,
@@ -6958,11 +6958,11 @@
   }
  },
  "vaoala/race/cs": {
-  "digest": "399da1369f0efe3a3d0fc85c",
-  "lead": 1938.5,
+  "digest": "a7354e8e085ffda51ab7f89d",
+  "lead": 1937.6,
   "car0": [
-   -777.72,
-   1347.38
+   -773.04,
+   1342.96
   ],
   "cover": {
    "dmg": 0,
@@ -6972,8 +6972,8 @@
   }
  },
  "vaoala/demo/cs": {
-  "digest": "842ffd7d08e95c960c8cfc62",
-  "lead": 1943.4,
+  "digest": "7602dc4e53182c793de52619",
+  "lead": 1941.8,
   "car0": [
    -5.21,
    105.4
@@ -6986,11 +6986,11 @@
   }
  },
  "vaoala/upg/cs": {
-  "digest": "249cd294dce37f83c52186e6",
-  "lead": 1992,
+  "digest": "d308e46d5cb4d30e909a59fa",
+  "lead": 1992.1,
   "car0": [
-   -809.76,
-   1460.35
+   -809.72,
+   1458.81
   ],
   "cover": {
    "dmg": 0,
@@ -7000,25 +7000,11 @@
   }
  },
  "vaoala/crash/cs": {
-  "digest": "eabb5591076ad6e2235bee71",
-  "lead": 1933.4,
+  "digest": "027099571a7df562c0f30bbe",
+  "lead": 1938.4,
   "car0": [
-   -772.6,
-   1342.45
-  ],
-  "cover": {
-   "dmg": 0.28,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "vaoala/formula/cs": {
-  "digest": "33ed728e66371c986c97bc4a",
-  "lead": 2013.8,
-  "car0": [
-   -811.32,
-   1465.03
+   -773.46,
+   1343.78
   ],
   "cover": {
    "dmg": 0.29,
@@ -7027,54 +7013,68 @@
    "repairs": 0
   }
  },
- "vaoala/lm/cs": {
-  "digest": "f0b93289b153b5f4c6760265",
-  "lead": 2007.5,
+ "vaoala/formula/cs": {
+  "digest": "ecd33a0e4ca326f875664dc9",
+  "lead": 2013.9,
   "car0": [
-   -814.52,
-   1461.64
+   -811.26,
+   1464.18
   ],
   "cover": {
-   "dmg": 0.41,
+   "dmg": 0.31,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "vaoala/lm/cs": {
+  "digest": "026ee92b7b3f83f70f2ac4be",
+  "lead": 2000.5,
+  "car0": [
+   -815.23,
+   1416.92
+  ],
+  "cover": {
+   "dmg": 0.35,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "vaoala/car/cs": {
-  "digest": "1cb0c6973f0905fd2bc17aeb",
-  "lead": 1935.5,
+  "digest": "7ee65816d17d539c87b8eba2",
+  "lead": 1917.2,
   "car0": [
-   -745.99,
-   1317.2
+   -709.16,
+   1308.12
   ],
   "cover": {
-   "dmg": 0.57,
-   "loose": 3,
-   "rescues": 0,
+   "dmg": 0.48,
+   "loose": 1,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "krasnahorka/race/cs": {
-  "digest": "10832ce7f72fb5ae52553369",
-  "lead": 2047.3,
+  "digest": "e7b7e22cb3b0514f1e0e0c94",
+  "lead": 2050.6,
   "car0": [
-   -681.05,
-   336.08
+   -670.62,
+   333.3
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.02,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "krasnahorka/demo/cs": {
-  "digest": "d23862adfbc0cf314bc6a0a4",
-  "lead": 2239,
+  "digest": "e75c93daf8dbca4cd7bbac5d",
+  "lead": 2240.4,
   "car0": [
-   -753.87,
-   615.19
+   -754.21,
+   616.47
   ],
   "cover": {
    "dmg": 0,
@@ -7084,11 +7084,11 @@
   }
  },
  "krasnahorka/upg/cs": {
-  "digest": "725789893f1287ad257ffc26",
-  "lead": 2208.8,
+  "digest": "773821c920a5346040eb1a9c",
+  "lead": 2210.1,
   "car0": [
-   -739.76,
-   561.56
+   -732.19,
+   533.36
   ],
   "cover": {
    "dmg": 0,
@@ -7098,95 +7098,95 @@
   }
  },
  "krasnahorka/crash/cs": {
-  "digest": "52bf7f30e354cf345c116532",
-  "lead": 2079.9,
+  "digest": "05495fc0a23705bbda554534",
+  "lead": 2049.8,
   "car0": [
-   -696.46,
-   398.49
+   -675.38,
+   337.52
   ],
   "cover": {
-   "dmg": 0.48,
-   "loose": 4,
+   "dmg": 0.23,
+   "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "krasnahorka/formula/cs": {
-  "digest": "d05fc7b1b26b118074101d43",
-  "lead": 2492,
+  "digest": "67b06dcd12513c7f8b6c94b7",
+  "lead": 2488.4,
   "car0": [
-   -761.49,
-   643.77
+   -743.13,
+   573.67
   ],
   "cover": {
-   "dmg": 0.74,
+   "dmg": 0.4,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "krasnahorka/lm/cs": {
-  "digest": "e7ae6bc07e56f47490cd7bcf",
-  "lead": 2453.2,
+  "digest": "bea996f972ce9e1c6a604c33",
+  "lead": 2453.5,
   "car0": [
-   -737.31,
-   552.59
+   -746.86,
+   588.6
   ],
   "cover": {
-   "dmg": 0.71,
+   "dmg": 0.96,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "krasnahorka/car/cs": {
-  "digest": "7165ae5cf61ffd092ea3d59b",
-  "lead": 2044.4,
+  "digest": "a2936c037bfae9a5af28e3c7",
+  "lead": 2039.8,
   "car0": [
-   -644.64,
-   326.24
+   -541.49,
+   348.79
   ],
   "cover": {
-   "dmg": 0.72,
+   "dmg": 0.75,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "trebevic/race/cs": {
-  "digest": "2f2f648cf5ee45967b3136c3",
-  "lead": 1322,
+  "digest": "f5493d5f190e13694d30ee1f",
+  "lead": 1324.1,
   "car0": [
-   -399.46,
-   689.37
+   -426.15,
+   691.49
   ],
   "cover": {
-   "dmg": 0.22,
-   "loose": 1,
+   "dmg": 0.04,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "trebevic/demo/cs": {
-  "digest": "983b61a9642f38b16907e79e",
-  "lead": 1399.4,
+  "digest": "59b255b32b0571dd7a1df343",
+  "lead": 1387.1,
   "car0": [
-   -435.63,
-   765.54
+   -426.09,
+   758.02
   ],
   "cover": {
    "dmg": 0,
-   "loose": 1,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "trebevic/upg/cs": {
-  "digest": "62309338edaac1a6c605c7a3",
-  "lead": 1387.5,
+  "digest": "6b31d142afc036bba75c1d2e",
+  "lead": 1385.4,
   "car0": [
-   -434.68,
-   742.09
+   -401.27,
+   715.51
   ],
   "cover": {
    "dmg": 0,
@@ -7196,95 +7196,95 @@
   }
  },
  "trebevic/crash/cs": {
-  "digest": "4c1a3dab81744769ff8a8c3b",
-  "lead": 1319,
+  "digest": "ebcb6f872040984f7ffe51e2",
+  "lead": 1320.1,
   "car0": [
-   -433.69,
-   687.42
+   -431.24,
+   691.15
   ],
   "cover": {
-   "dmg": 0.82,
-   "loose": 3,
-   "rescues": 0,
+   "dmg": 0.78,
+   "loose": 5,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "trebevic/formula/cs": {
-  "digest": "2c38a10aeea0e364b324ebc8",
-  "lead": 1372.6,
+  "digest": "7a5913293ceb2fdc2721c2aa",
+  "lead": 1341.5,
   "car0": [
-   -405.83,
-   715.85
+   -393.58,
+   696.61
   ],
   "cover": {
-   "dmg": 0.51,
-   "loose": 1,
+   "dmg": 0.94,
+   "loose": 8,
    "rescues": 1,
    "repairs": 0
   }
  },
  "trebevic/lm/cs": {
-  "digest": "9597e85f7fa65120d87c5277",
-  "lead": 1365.1,
+  "digest": "e22cd97733eae60d69fefb0e",
+  "lead": 1331.9,
   "car0": [
-   -392.36,
-   693.93
+   -408.24,
+   687.64
   ],
   "cover": {
-   "dmg": 0.55,
-   "loose": 1,
+   "dmg": 1,
+   "loose": 5,
    "rescues": 1,
    "repairs": 0
   }
  },
  "trebevic/car/cs": {
-  "digest": "3c9bd1ce7e994c70afba4b3f",
-  "lead": 1318.6,
+  "digest": "e762288dafd99c72a47b4bce",
+  "lead": 1319.7,
   "car0": [
-   -445.59,
-   681.46
+   -433.3,
+   687.14
   ],
   "cover": {
-   "dmg": 0.91,
-   "loose": 3,
-   "rescues": 0,
+   "dmg": 0.52,
+   "loose": 1,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "chamarel/race/cs": {
-  "digest": "cc67370a32b62cd7f8463902",
-  "lead": 1653.4,
+  "digest": "8a87c898955076062353d6f0",
+  "lead": 1639.2,
   "car0": [
-   1208.75,
-   -85.27
+   804.58,
+   -11.94
   ],
   "cover": {
-   "dmg": 0.03,
-   "loose": 0,
+   "dmg": 0.72,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chamarel/demo/cs": {
-  "digest": "6fc8ba8ed91b4ce3a47c9458",
-  "lead": 1758.2,
+  "digest": "37da413030e47212f940d1f0",
+  "lead": 1758.5,
   "car0": [
-   1342.43,
-   -196.75
+   1342.68,
+   -196.9
   ],
   "cover": {
    "dmg": 0,
-   "loose": 0,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chamarel/upg/cs": {
-  "digest": "f297f9fdb8f10fff2af03989",
-  "lead": 1741.7,
+  "digest": "34a38aff552bacd023d8918d",
+  "lead": 1743,
   "car0": [
-   1301.29,
-   -157.83
+   1301.34,
+   -158
   ],
   "cover": {
    "dmg": 0,
@@ -7294,67 +7294,67 @@
   }
  },
  "chamarel/crash/cs": {
-  "digest": "cb5381b7e280ff813dfb064d",
-  "lead": 1653.8,
+  "digest": "53aa4df048a2805054664929",
+  "lead": 1656.2,
   "car0": [
-   1199.4,
-   -87.24
+   1211.86,
+   -86.51
   ],
   "cover": {
-   "dmg": 0.56,
-   "loose": 2,
+   "dmg": 0.59,
+   "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chamarel/formula/cs": {
-  "digest": "10677729a42ae317dc621f3b",
-  "lead": 1768.3,
+  "digest": "acd557826782a71d4af5b5a6",
+  "lead": 1767.8,
   "car0": [
-   1301.34,
-   -153.52
+   1199.76,
+   -86.5
   ],
   "cover": {
-   "dmg": 0.91,
-   "loose": 3,
-   "rescues": 0,
+   "dmg": 1,
+   "loose": 7,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "chamarel/lm/cs": {
-  "digest": "906f1dc18bf5621c08d8e535",
-  "lead": 1743.2,
+  "digest": "1f9c3cea20f64d99825ed58e",
+  "lead": 1725.2,
   "car0": [
-   1281.32,
-   -137.84
+   1225.53,
+   -109.28
   ],
   "cover": {
-   "dmg": 0.91,
-   "loose": 3,
+   "dmg": 1,
+   "loose": 10,
    "rescues": 0,
    "repairs": 0
   }
  },
  "chamarel/car/cs": {
-  "digest": "0ec2b4a7e0771cb4f5657a88",
-  "lead": 1654.1,
+  "digest": "81a89a33da1d265da125927d",
+  "lead": 1656,
   "car0": [
-   1227.36,
-   -109.8
+   1200.45,
+   -82.95
   ],
   "cover": {
-   "dmg": 0.53,
-   "loose": 3,
+   "dmg": 0.73,
+   "loose": 5,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tatev/race/cs": {
-  "digest": "35cba7e4622df4318d634095",
-  "lead": 2215.3,
+  "digest": "b8b78f7a06f8d8d649cf7ce5",
+  "lead": 2214.4,
   "car0": [
-   -545.09,
-   91.23
+   -532.93,
+   97.03
   ],
   "cover": {
    "dmg": 0,
@@ -7364,11 +7364,11 @@
   }
  },
  "tatev/demo/cs": {
-  "digest": "6d1f6d6bfaa29545b8d8acde",
-  "lead": 2337,
+  "digest": "adf5cb05c24ada1f2f41d50f",
+  "lead": 2337.6,
   "car0": [
-   -587,
-   139.2
+   -586.79,
+   139.74
   ],
   "cover": {
    "dmg": 0,
@@ -7378,11 +7378,11 @@
   }
  },
  "tatev/upg/cs": {
-  "digest": "9635086d652ead3288d99921",
-  "lead": 2348.7,
+  "digest": "94e13120270777fd206dd0fc",
+  "lead": 2348,
   "car0": [
-   -583.06,
-   149.25
+   -583.33,
+   148.54
   ],
   "cover": {
    "dmg": 0,
@@ -7392,81 +7392,81 @@
   }
  },
  "tatev/crash/cs": {
-  "digest": "9615305368077ec03fb9bd1e",
-  "lead": 2206.2,
+  "digest": "62cbe74afe238a11c39c16e2",
+  "lead": 2209.5,
   "car0": [
-   -454.8,
-   153.09
+   -507.81,
+   122.47
   ],
   "cover": {
-   "dmg": 0.7,
-   "loose": 2,
+   "dmg": 0.74,
+   "loose": 8,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tatev/formula/cs": {
-  "digest": "f45c317fd84f6cfa9727d41b",
-  "lead": 2382.4,
+  "digest": "bae1b5ba600cfc665097fc9e",
+  "lead": 2385.2,
   "car0": [
-   -598.39,
-   100.85
+   -603.36,
+   98.44
   ],
   "cover": {
-   "dmg": 0.75,
+   "dmg": 0.82,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tatev/lm/cs": {
-  "digest": "e5a57e4ecafb865912a18f52",
-  "lead": 2371.2,
+  "digest": "25eeeb951904673b1932455f",
+  "lead": 2370.4,
   "car0": [
-   -612.75,
-   62.63
+   -611.41,
+   66.69
   ],
   "cover": {
-   "dmg": 0.76,
+   "dmg": 1,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "tatev/car/cs": {
-  "digest": "1d913c36c4911011f18ae1ba",
-  "lead": 2205.3,
+  "digest": "6a0806fade28971f2b9f9eb4",
+  "lead": 2205.8,
   "car0": [
-   -411.4,
-   201.64
+   -410.34,
+   219.89
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 8,
-   "rescues": 0,
+   "dmg": 0.7,
+   "loose": 2,
+   "rescues": 1,
    "repairs": 0
   }
  },
  "envalira/race/cs": {
-  "digest": "9c3e87ed512b05d70e108135",
-  "lead": 694.7,
+  "digest": "cbc0ad7bf43b202e3f763336",
+  "lead": 688,
   "car0": [
-   -123.25,
-   98.58
+   -99.67,
+   134.66
   ],
   "cover": {
-   "dmg": 0.04,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "envalira/demo/cs": {
-  "digest": "9b0daf1fc96e99578de70d02",
-  "lead": 714.4,
+  "digest": "1b2268607fdc7b4a2b2d8066",
+  "lead": 715.9,
   "car0": [
-   -8.18,
-   0.41
+   -6.8,
+   -0.2
   ],
   "cover": {
    "dmg": 0,
@@ -7476,11 +7476,11 @@
   }
  },
  "envalira/upg/cs": {
-  "digest": "ea89cf41affb007a816a8d4a",
-  "lead": 706.6,
+  "digest": "6e4ef0b3aca960bac8976653",
+  "lead": 708,
   "car0": [
-   -62.12,
-   24.42
+   -79.76,
+   32.39
   ],
   "cover": {
    "dmg": 0,
@@ -7490,25 +7490,25 @@
   }
  },
  "envalira/crash/cs": {
-  "digest": "0a036c41e7fa89135d9f526f",
-  "lead": 690.8,
+  "digest": "afd8730ab5ecd3497cd93199",
+  "lead": 692.4,
   "car0": [
-   -122.65,
-   114.57
+   -121.7,
+   107.35
   ],
   "cover": {
-   "dmg": 0.27,
+   "dmg": 0.28,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "envalira/formula/cs": {
-  "digest": "c786561a9364d3801813dd2d",
-  "lead": 753.8,
+  "digest": "22bed9097b5543cb9453e9f8",
+  "lead": 754.5,
   "car0": [
-   -95.82,
-   37.91
+   -117.71,
+   69.17
   ],
   "cover": {
    "dmg": 0.28,
@@ -7518,28 +7518,28 @@
   }
  },
  "envalira/lm/cs": {
-  "digest": "a17b4040f9743b9bebd7a2d5",
-  "lead": 733.4,
+  "digest": "94bfbbaf0dce7152ff5b2f1e",
+  "lead": 731.7,
   "car0": [
-   -121.8,
-   93.3
+   -122.43,
+   114.83
   ],
   "cover": {
-   "dmg": 0.22,
+   "dmg": 0.23,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "envalira/car/cs": {
-  "digest": "40b7f4ec40750380b8170a84",
-  "lead": 684.3,
+  "digest": "fab473a4ad8335d9fa394f03",
+  "lead": 685.4,
   "car0": [
-   -102.3,
-   136.38
+   -78.11,
+   141.52
   ],
   "cover": {
-   "dmg": 0.22,
+   "dmg": 0.21,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
