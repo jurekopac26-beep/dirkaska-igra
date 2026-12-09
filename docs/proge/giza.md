@@ -13,6 +13,7 @@ Odprta cesta (dirka, kronometer, dvoboj v prometu, beg pred policijo) po današn
 - **Medalje** (kronometer, serijski reli avto na avtopilotu × 1,01): suho 267 / 280 / 301 s, dež 309 / 324 / 349 s, zima 302 / 317 / 341 s, sneg 361 / 379 / 408 s.
 - **Prelet** pred dirko (kot Katu-Jaryk in Caracoles): start, sedem imenovanih krajev, cilj.
 - **Številke ovinkov** na zaslonu kronometra: uradnega številčenja ni, zato so oštevilčeni vsi modelirani ovinki med startom in ciljem po vrsti črte OSM (1–33).
+- **Vreme in prah** (`rainP`, `cloudTh`, `dust` v `tools/giza/build.py`): puščavski rob Kaira ima okoli 25 mm dežja na leto v 3–4 dneh (normale WMO za Kairo), zato dež redko (0,02, manj kot Lusail 0,04); nebo skoraj vedno jasno, sence redkih oblakov šibke (0,08); s ceste se dvigne gost, svetel oblak finega peska planote.
 - **Zvok okolja** (`js/sfx-okolje.js`): puščavski veter na odprtem pesku in prah, ki ga nosi veter (nov glas »pesek«); v mestu in pri vasi ob startu hiše, brez zvonov.
 - **Približki:** enotna dirkalna širina, piramide brez stopnic, hodnikov in razpok, Sfinga poenostavljena, višine hiš (OSM jih nima), razporeditev dreves po pokrovnosti tal (ESA WorldCover).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0), Natural Earth (javna last, obris države); glej `README.md`, »Zasluge«.

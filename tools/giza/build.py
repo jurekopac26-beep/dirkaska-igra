@@ -85,7 +85,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const GZ_H = [%(luh)s];
   TRACK_DEFS.push({
     look: { fog: 0xe8dcc2, sun: 0xfff2d6, sunI: 1.32, sky: 0xa9c6df, gnd: 0xb09268, hemiI: 0.62, tint: [1.06, 1.0, 0.92], sat: 1.0, sunOff: [-60, 80, 50], split: [[0.97, 1.0, 1.05], [1.06, 1.0, 0.92]] },   // Giza: a clear dry afternoon over the desert, a pale dusty haze, the sun in the south-west
-    say: 'Giza',
+    say: 'Giza', rainP: 0.02,   // the desert edge of Cairo: about 25 mm of rain a year on 3-4 days (WMO normals for Cairo), less than Lusail (0.04)
+    cloudTh: 0.08,   // clear skies nearly all year: a rare thin cloud darkens the sand only a little
     zivali: { a: ['camel', 'donkey'], t: [], city: true },
     id: 'giza', name: 'Giza, Egipt', theme: 'giza', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~150 m of road past the line, two rows a side
@@ -95,6 +96,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 1.0, inner: 7.0, side: 8.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
+    dust: { rate: 1.4, life: 2.2, size: 1.4, s0: 2.4, rise: 1.5, alpha: 1.0, drag: 0.6, col: [0.88, 0.78, 0.6] },   // off the asphalt: the fine pale sand and dust of the plateau, a thicker, longer cloud than on gravel
     walls: %(walls)s,   // in the town the houses close in (metres after the start line, side, metres past the road edge)
     elev: GZ_H.map((h, i) => [i / (GZ_H.length - 1), h / 10]),
     widths: %(widths)s,
