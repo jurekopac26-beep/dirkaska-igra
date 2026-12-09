@@ -35,6 +35,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     wide: [[230, 300, 1, 9], [5330, 5520, 1, 12], [5890, 5990, 1, 9]],
     // the HUD's corner signs (Core hudSigns), m after the start line: 'chicane' and 'ring' blue, 'bend' a named fast bend
     hudSigns: [[5348, 5510, 'chicane']],   // the Chase
+    // the commentator's own lines on this circuit (Comm: a one-lap race, the Short length; two laps and more, and the start, the shared lines)
+    comm: {
+      introOne: ["Welcome to {track}! One lap of six kilometres round the hill above the town, and you start {grid}.", "Here we are on the main straight at {track}. {cars} cars, one lap up the mountain and back down, and you line up {grid}.", "Welcome to {track}! One lap, a climb to the ridge between the walls and a long run down, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the turns by their numbers only
     names: [
       ["Zavoj 1", -255.5, -21.4, ["Turn one, hard on the brakes at the bottom of the hill!", "Into Turn One, and the climb begins!", "Turn one, a tight left, then up the mountain!"]],
