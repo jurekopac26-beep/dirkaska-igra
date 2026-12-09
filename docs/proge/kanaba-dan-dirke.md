@@ -42,6 +42,21 @@ Merjeno v brskalniku po vzorcu proračuna za telefon. Mejo določa `tests/golden
 
 Slike (kamera za avtom, start in Vas Kanaba): `docs/slike/kanaba-dan-dirke/A-10.webp`, `A-2465.webp`, `B-10.webp`, `B-2465.webp`, `C-10.webp`, `C-2465.webp`.
 
+## Dopolnitev raziskave (9. 12. 2026, zvečer)
+
+- **Redarji**: dopolnilni pravilnik reli prvenstva v Ugandi 2025 navaja oranžen odsevni jopič za varnostne redarje (v igri oranžni in rumeni: ostane).
+- **Trak**: pravila ugandske zveze 2025 pravijo, da so križišča »zalepljena z varnostnim trakom« in jih varujeta redar in policija; **barva traku ni navedena**.
+- **Rešilec**: državni normativ za reševalna vozila v Ugandi dovoljuje belo ali rumeno karoserijo; bel dobi fluorescentne oznake (znakov in napisov v igri ni).
+- **Varnostni avto**: pred hitrostno preizkušnjo vozita varnostna avta s sireno, zvočniki in lučmi, eden je policijski; **vrsta in barva vozila nista navedeni**.
+- **Policija**: uniforme so kaki (prometna policija kaki z belimi rokavi); v igri so policisti le v vozilih.
+- Šotori, gasilska in vlečna vozila: v virih ni nič.
+
+## Odprta vprašanja (viri ne odločijo)
+
+1. Barva traku: **A rdeče-bel (priporočeno, kot zdaj)**, B rumen, C oranžen.
+2. Varnostni avto: **A svetel pikap z zvočniki (priporočeno, kot zdaj)**, B policijski pikap, C oba.
+3. Rešilec: **A bel z rdečim pasom (priporočeno, kot zdaj)**, B bel s fluorescentnimi rumeno-zelenimi polji, C ves rumen.
+
 ## Viri
 
 Vsi viri so uporabljeni samo kot opis dejstev, brez besedila ali slik. Modeli so narejeni v igri.
@@ -61,3 +76,4 @@ Vsi viri so uporabljeni samo kot opis dejstev, brez besedila ali slik. Modeli so
   - https://allafrica.com/stories/202512150336.html
 - Lega vasi, ovinkov in starta ter cilja izhaja iz podatkov proge: © OpenStreetMap contributors, ODbL 1.0 (glej `README.md`, »Zasluge«, Kanaba).
 - Wikimedia Commons (slike vozil in opreme) iz tega okolja ni dosegljiv, ker ga omrežna pravila zavrnejo. Slik nismo gledali.
+- Dopolnitev 9. 12. zvečer (samo opis dejstev, vse pravice pridržane): pravila reli prvenstva ugandske zveze 2025 (https://motorsportuganda.com/wp-content/uploads/2025/01/APPROVED-2025-FMU-MOTOR-RALLY-NCRs-130125.pdf), državni normativ za reševalna vozila (https://library.health.go.ug/leadership-and-governance/guidelines/national-norms-and-standards-ambulance-vehicles-uganda), uniforme policije (Monitor, Nile Post 2021), dodatek H k mednarodnemu pravilniku (2021). Besedila so brana samo iz povzetkov iskalnika; slik nismo gledali.

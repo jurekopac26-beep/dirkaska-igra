@@ -174,6 +174,8 @@ Dan dirke na Kanabi (`js/world-kanaba-dan.js`, raziskava `docs/proge/kanaba-dan-
 
 Odločeno 9. 12. 2026: **C**. Vklopljeno na veji `dodelava/kanaba-dan-dirke`, slika `docs/slike/kanaba-dan-dirke/C-1.webp`.
 
+Odprto (viri ne odločijo, `docs/proge/kanaba-dan-dirke.md`): trak **A rdeče-bel (priporočeno)** / B rumen / C oranžen; varnostni avto **A svetel pikap (priporočeno)** / B policijski / C oba; rešilec **A bel z rdečim pasom (priporočeno)** / B bel s fluorescentnimi polji / C rumen.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

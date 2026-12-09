@@ -71,3 +71,4 @@ Cesta je zaprta za en dan dirke (`js/world-kanaba-dan.js`, ovija `PL_LOOK.kanaba
 - **Odločitev** (kartica `dd-kanaba`, `docs/vprasanja.md`): **C** (9. 12. 2026); `?dan=A|B|C` za ogled, `?dan=0` izklopi. Vse statično v kosih pokrajine, brez novih klicev risanja (216 klicev, 608 tisoč oglišč; meja 271 in 789 tisoč). Slike: `docs/slike/kanaba-dan-dirke/`.
 - **Prevodi**: dan dirke nima napisov ne imen, zato v `js/lang.js` ni novih nizov.
 - **Negotovo**: slike vozil in opreme z istega kraja niso bile dosegljive (Wikimedia Commons zavrnjen v okolju seje); barve policije in rešilca so po besedilnih opisih.
+- **Odprto** (A/B/C v kartici `dd-kanaba`): barva traku, vrsta varnostnega avta, barva rešilca; privzeto ostane, kot je.
