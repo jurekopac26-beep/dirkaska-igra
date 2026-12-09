@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-lusail`
+
+Lusail, dan dirke (`js/world-lusail-dan.js`, za stikalom; opis `docs/proge/lusail-dan-dirke.md`). A: redarji v oranžnem, gasilni aparat, bel senčnik, voda; vodne ovire in stožci ob vhodu in izhodu boksov. B: A + paddock za boksi (beli in bordo šotori, gume, agregati, svetli kombiji in vozički), zdravniški šotor, zastavice brez napisov, svetli avtomobili za tribunama. C: B + ventilatorji z meglico in voda za tribunami, rešilec in gasilci, več avtomobilov. Brez novih klicev risanja; oglišča do 381 tisoč v vseh treh. Slike: `docs/slike/lusail-dan-dirke/A-90.webp`, `A-330.webp`, `B-90.webp`, `B-330.webp`, `C-90.webp`, `C-330.webp`. Kaj naj bo?
+
+1. A (skromno).
+2. **B, ok (priporočeno).**
+3. C (polno).
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
