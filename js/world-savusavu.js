@@ -8,8 +8,8 @@
 //   - the forest on the slope (lc 1) and the bush (lc 2): at its edge tree ferns, wild banana and the African tulip tree (Spathodea
 //     campanulata, gone wild over Vanua Levu: its broad crown with the orange flowers on top);
 //   - the reeds round the two ponds OpenStreetMap maps by the road (def.lakes);
-//   - the two mangrove areas across the bay (OpenStreetMap 1184782367 on Nawi island and 1184782368, natural=wetland, wetland=mangrove), ~220 m
-//     from the road, drawn over their whole mapped area: a low, dense, dark crown
+//   - the two mangrove areas across the bay (OpenStreetMap 1184782367 on Nawi island and 1184782368, natural=wetland, wetland=mangrove), 400-550 m
+//     from the main road (OSM; ~220 m from the nearest side street), drawn over their whole mapped area: a low, dense, dark crown
 //     standing in the sea on its roots, seen from the town's slope and the finish.
 // Where each plant stands is not the real place of a plant (OSM maps no single tree here): they are spread by the land cover, the slope and
 // a hash, as the shared world's trees are; the palms' and the tulip trees' share is an assumption, said in the pull request.
@@ -27,7 +27,7 @@
   L.far = Object.assign({}, L.far, { wet: [0.06, 0.28, 0.42] });
 
   // the two mangrove areas OpenStreetMap maps across the bay (natural=wetland, wetland=mangrove), in the game's metres, as closed rings:
-  // Nawi island's (way 1184782367) and the smaller one west of it (way 1184782368), both ~220 m from the road
+  // Nawi island's (way 1184782367) and the smaller one west of it (way 1184782368), 400-550 m from the main road
   const MANGROVES = [
     [-461, -2836, -450, -2823, -429, -2797, -319, -2692, -342, -2623, -333, -2536, -364, -2492, -371, -2478, -377, -2464, -384, -2433, -357, -2418,
       -342, -2407, -326, -2402, -290, -2409, -262, -2443, -234, -2469, -199, -2469, -170, -2493, -157, -2527, -154, -2575, -159, -2621, -168, -2650,
