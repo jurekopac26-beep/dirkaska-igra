@@ -404,6 +404,28 @@
         pv = [x, y, z]; exclPush(x, z, 1.2);
       }
     }
+    // walls, a hedge and fences beyond the barriers (def.meje: OpenStreetMap barrier=wall/hedge/fence, tools/cesta/nring-meje.py): only the
+    // stretches 3 m and more beyond the barrier (the catch fences stand there); grey stone walls, a clipped beech hedge, chain link on posts
+    const mSt = { wall: 0, hedge: 0, fence: 0 };
+    const mOut = (x, z) => { const i = T.nearestIdx(x, z), l = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(l) >= (l > 0 ? T.br[i] : T.bl[i]) + 3; };
+    for (const M of def.meje || []) {
+      const k = M[0], H = M[1], st = k === 2 ? 3 : 1.5, Q = [];
+      for (let p = 2; p + 3 < M.length; p += 2) { const ax = M[p], az = M[p + 1], bx = M[p + 2], bz = M[p + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / st));
+        for (let q = p > 2 ? 1 : 0; q <= n; q++) Q.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]); }
+      const ok = Q.map(([x, z]) => mOut(x, z)); let acc = 0;
+      for (let q = 1; q < Q.length; q++) {
+        const [ax, az] = Q[q - 1], [bx, bz] = Q[q], L = Math.hypot(bx - ax, bz - az); if (!ok[q - 1] || !ok[q] || L < 0.05) { acc += L; continue; }
+        const ga = nrGround(ax, az), gb = nrGround(bx, bz), mx = (ax + bx) / 2, mz = (az + bz) / 2, rt = Math.atan2(bz - az, bx - ax), v = 0.94 + 0.1 * crH(q, k, 71);
+        if (k === 1) { const y0 = Math.min(ga, gb) - 0.3; box(scen.get(mx, mz), mx, y0, mz, L + 0.04, Math.max(ga, gb) - y0 + H, 0.4, rt, [0.5 * v, 0.49 * v, 0.46 * v], [0.58 * v, 0.57 * v, 0.54 * v], true); mSt.wall += L; }
+        else if (k === 0) { const y0 = Math.min(ga, gb) - 0.2, hh = Math.max(ga, gb) - y0 + H * (0.94 + 0.12 * crH(q, 3, 72));
+          box(scen.get(mx, mz), mx, y0, mz, L + 0.3, hh, 1.0, rt, [0.2 * v, 0.29 * v, 0.13 * v], [0.27 * v, 0.38 * v, 0.17 * v], true); mSt.hedge += L; }
+        else { const a = [ax, ga - 0.05, az], b = [bx, gb - 0.05, bz], ins = [mx - Math.sin(rt), (ga + gb) / 2 + 1, mz + Math.cos(rt)], u0 = acc / 2.5, u1 = (acc + L) / 2.5, vv = H / 2.45;
+          fenceC.get(mx, mz).quadO(a, b, [bx, gb + H, bz], [ax, ga + H, az], [0.92, 0.92, 0.92], ins, [[u0, 0], [u1, 0], [u1, vv], [u0, vv]]);
+          box(scen.get(ax, az), ax, ga - 0.2, az, 0.07, H + 0.25, 0.07, rt, [0.5, 0.52, 0.5], null, true); mSt.fence += L; }
+        exclPush(mx, mz, k === 0 ? 1.4 : 1.0); acc += L;
+      }
+    }
+    out.meje = mSt;
     // catch fences (chain link on posts) right behind the rails where the fences were asked for, sponsor banners on them
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (none across a side road's mouth)
     const spC = new Chunks(256, true);
