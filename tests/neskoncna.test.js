@@ -294,6 +294,11 @@ const ghost = (r, secs, each) => {
     o.damage === 2 && !!F.opts(ctx('chapman')) && !F.opts(ctx(ID, { on: true })) && !F.opts(ctx(ID, { cr: 0 })) && !F.opts(ctx(ID, { md: 'race' })) && !F.opts(ctx('spa')) && !F.opts(ctx('vrsic')));
   const B = F.boardOf({ enBoard: [null, 'x', { s: -5 }, { s: 0 }].concat(Array.from({ length: 12 }, (_, k) => ({ s: 1000 + 37 * ((k * 5) % 12), km: 3.2, t: 95, lap: 1, car: 'm' + k, d: 100 + k }))) });
   check(`the top ${F.BOARD}: the best first, nothing else kept`, B.length === F.BOARD && B.every((e, k) => k === 0 || B[k - 1].s >= e.s) && B[0].s === 1000 + 37 * 11 && B.every(e => e.s > 0 && e.lap === 1 && e.km === 3.2), B.map(e => e.s).join(' '));
+  const old = { bestScore: 5200, enBoard: [{ s: 5200, km: 4.1, t: 80, lap: 1, car: 'm1', d: 7 }, { s: 900, km: 1, t: 30, lap: 0, car: 'm2', d: 8 }] }, now = { bestScore: 700, enBoard: [{ s: 700, d: 9 }], enV: F.RULES }, none = {};
+  F.fresh(old); F.fresh(now); F.fresh(none); const again = JSON.stringify(F.fresh(old));
+  check('the records of the rules before (no mark) are not compared with the new ones: put aside whole (enOld), the level afresh under the mark; a marked or an empty record as it is, twice the same',
+    F.RULES === 2 && old.enV === 2 && old.bestScore === 0 && old.enBoard.length === 0 && old.enOld.v === 1 && old.enOld.bestScore === 5200 && old.enOld.enBoard.map(e => e.s).join() === '5200,900' && JSON.stringify(old) === again &&
+    now.bestScore === 700 && now.enBoard.length === 1 && !now.enOld && none.enV === 2 && !none.enOld && none.bestScore === 0, JSON.stringify(old));
   const Q = C.quickArgs;
   check('quick entry: nacin=neskoncno / endless on Bathurst and Chapman\'s Peak; not on another road (Vršič) or another circuit (Spa)',
     Q('?proga=bathurst&nacin=neskoncno').mode === 'endless' && Q('?proga=bathurst&nacin=endless').mode === 'endless' && Q('?proga=chapman&nacin=neskoncno').mode === 'endless' && Q('?proga=vrsic&nacin=neskoncno').mode === null && Q('?proga=spa&nacin=neskoncno').mode === null);

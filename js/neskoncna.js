@@ -5,7 +5,7 @@
 // on a car or the wall at speed takes one (a hard one two), a head-on crash ends the run; the knocks harm the car mechanically. The rules are
 // js/core.js's (Endless, race.en: the traffic's window round the player, the clock, the points, the end); here the mode (Zabava's hooks,
 // js/zabava.js), the HUD, the messages, the results and the records, kept apart by the level (the best score and the top 10:
-// records.tracks['<id>-endless-<level>@<physics>'].bestScore, .enBoard; recKey in js/game.js).
+// records.tracks['<id>-endless-<level>@<physics>'].bestScore, .enBoard, .enV the rules they were driven under; recKey in js/game.js).
 (function () {
   'use strict';
   const Z = typeof Zabava !== 'undefined' ? Zabava : require('./zabava.js');
@@ -22,8 +22,19 @@
   const boardOf = (R0) => (Array.isArray(R0.enBoard) ? R0.enBoard : []).filter(e => e && typeof e === 'object' && posNum(e.s))
     .map(e => ({ s: Math.floor(e.s), km: posNum(e.km) ? e.km : 0, t: posNum(e.t) ? e.t : 0, lap: posNum(e.lap) ? Math.floor(e.lap) : 0, car: typeof e.car === 'string' ? e.car.slice(0, 24) : '', d: posNum(e.d) ? e.d : 0 }))
     .sort((a, b) => b.s - a.s || a.d - b.d).slice(0, BOARD);
+  // the rules a record was driven under: 2 (three lives, every overtaking on the clock, the mechanical harm); a record without the mark is
+  // of the rules before (any touch ended the run) and is not compared with the new ones: put aside (enOld, kept as it was), the level
+  // starts afresh. Done when a run ends (finish), so the menu shows the old best of a level until the first run under the new rules
+  const RULES = 2;
+  const fresh = (R0) => {
+    if (!R0 || R0.enV === RULES) return R0;
+    const B = boardOf(R0), best = posNum(R0.bestScore) ? R0.bestScore : 0;
+    if (best || B.length) R0.enOld = { v: posNum(R0.enV) ? R0.enV : 1, bestScore: best, enBoard: B };
+    R0.bestScore = 0; R0.enBoard = []; R0.enV = RULES;
+    return R0;
+  };
   const feat = {
-    id: 'endless', BOARD, boardOf, LV,
+    id: 'endless', BOARD, boardOf, LV, RULES, fresh,
     st: null,
     modes: (d) => { const E = EN(); return E && E.tracks.indexOf(d.id) >= 0 && !d.test ? ['endless'] : []; },   // (its roads, Core.EN.tracks: Bathurst's loop and the open roads with everyday traffic)
     mine: (ctx) => { const E = EN(); return ctx.md === 'endless' && !ctx.on && !(ctx.cr >= 0) && !ctx.mis && !ctx.school && !ctx.chal && !ctx.nv && !ctx.prvi && !!E && E.tracks.indexOf(ctx.track.def.id) >= 0; },
@@ -126,7 +137,7 @@
     // the results of its own: the score, why it is over, the level's top 10 with this run in it, a new record
     finish(race) {
       const S = this.st, G = Z.G, E = race && race.en; if (!S || !E || race.zbMode !== 'endless' || !G || typeof document === 'undefined') return false;
-      const $ = (id) => document.getElementById(id), R0 = G.rec(race.track.def.id), P = race.player, lv = tr(LV[E.lv] || LV[1]);   // (G.rec: the key of this level, recKey)
+      const $ = (id) => document.getElementById(id), R0 = fresh(G.rec(race.track.def.id)), P = race.player, lv = tr(LV[E.lv] || LV[1]);   // (G.rec: the key of this level, recKey)
       const run = { s: Math.floor(E.score), km: Math.round(E.dist / 10) / 100, t: Math.round(E.time * 10) / 10, lap: E.open ? E.stage - 1 : E.lap, car: P.m.id, d: Date.now() };
       const B = boardOf(R0), best = posNum(R0.bestScore) ? R0.bestScore : 0, newRec = run.s > 0 && run.s > best;
       let rank = 0; if (run.s > 0) { B.push(run); B.sort((a, b) => b.s - a.s || a.d - b.d); rank = B.indexOf(run) + 1; }
