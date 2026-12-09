@@ -26,6 +26,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d4e4, sun: 0xfff0d8, sunI: 1.24, sky: 0xb6cff0, gnd: 0x4e5a36, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.08, sunOff: [-80, 86, 62], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },   // Bâlea: a clear summer afternoon in the Făgăraș, the sun from the south-west over the ridge (the valley's hairpins in its light)
     say: 'the Transfagarasan',
+    cloudTh: 0.17,   // (a clear alpine summer: between Vršič 0.16 and Pikes 0.18; docs/proge/balea-raziskava.md)
+    zivali: { a: ['chamois', 'bear', 'sheep'], t: [], open: true },   // (above the tree line: chamois, brown bear by the road, sheep on the road; docs/proge/balea-raziskava.md, »Živali«)
     id: 'balea', name: 'Bâlea, Romunija', theme: 'balea', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.5,
     recId: 'balea2',   // (the start on a straight since 15. 11. 2026, 3.53 km: its records and ghost apart from the old 4.03 km road's)
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line: a bigger field's parking would stand car on car (99 already do, the formula cars)
@@ -40,14 +42,25 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.5, 0.17, 0.04, 0.27, 0.02], bike: 2200 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d3f7a', text: '#f4f6f0' }, escTo: 'Do jezera',   // (and the results of an escape: 'Do jezera v ...')
+    // the course flyover before a fresh start (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]
+    fly: [[0, 'START'], [271, 'Serpentina 3'], [648, 'Valea Bâlii'], [1560, 'Căldarea Văiugii'], [1720, 'Pârâul Bâlea'], [2885, 'Serpentina 6'], [3175, 'Panoramă Transfăgărășan'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
-      {"n": "Serpentina 3 · 1.823 m", "d":271, "say": ["Hairpin three! Look at the road snaking up the valley ahead!", "Hairpin three, the cable car is right above you!"]},
-      {"n": "Valea Bâlii", "d":648, "say": ["Up the glacial valley of the Bâlea, green pasture and grey rock all around!", "The Bâlea valley! The ridge of the Făgăraș is ahead!"]},
+      {"n": "Serpentina 3 · 1.823 m", "d":271, "say": ["Hairpin three! Look at the road snaking up the valley ahead!", "Hairpin three, the cable car is right above you!", "Snow fences up on the slope: the snow lies here into the summer!"]},
+      {"n": "Valea Bâlii", "d":648, "say": ["Up the glacial valley of the Bâlea, green pasture and grey rock all around!", "The Bâlea valley! The ridge of the Făgăraș is ahead!", "Bridge after bridge over the streams of the valley!"]},
       {"n": "Serpentina 4 · 1.878 m", "d":1161, "say": ["Hairpin four, halfway up!"]},
+      {"n": "Netedu · 2.351 m", "d":1250, "say": ["Netedu up on the ridge, two thousand three hundred and fifty metres!"]},
+      {"n": "Căldarea Văiugii", "d":1560, "say": ["The cirque of the Văiuga opens up beside the road!", "Dwarf pine and juniper all over the slopes now, no more forest!"]},
+      {"n": "Pârâul Bâlea", "d":1720, "say": ["Over the bridge across the Bâlea, the stream down from the lake!", "The Bâlea stream under the road, on its way down the valley to the waterfall!"]},
+      {"n": "Piscul Bâlii", "d":1900, "say": ["Piscul Bâlii over the valley, grey schist and scree!"]},
       {"n": "Serpentina 5 · 1.947 m", "d":2224, "say": ["Hairpin five, the cirque opens up above you!", "Hairpin five! The last snow is still lying in the gullies up there!"]},
+      {"n": "Văiuga · 2.443 m", "d":2650, "say": ["Văiuga ahead, two thousand four hundred and forty-three metres!"]},
       {"n": "Serpentina 6 · 1.984 m", "d":2885, "say": ["The sixth and last hairpin! Flat out to the lake!", "Last hairpin, the lake is just over the rise!"]},
-      {"n": "Lacul Bâlea · 2.034 m", "d":3518, "say": ["At Bâlea Lake, two thousand and thirty-four metres!", "The top! The glacial lake under the ridge of the Făgăraș!", "Bâlea Lake! The end of the climb!"]},
+      {"n": "Șaua Caprei", "d":3010, "say": ["The saddle of the Capra up on the ridge, the path to Capra lake goes over it!"]},
+      {"n": "Panoramă Transfăgărășan", "d":3175, "say": ["The viewpoint over the whole road down the valley!", "The cable car from the waterfall ends just ahead, its top station by the road!"]},
+      {"n": "Fereastra Bâlei · 2.286 m", "d":3300, "say": ["Fereastra Bâlei, the notch in the ridge over the lake!"]},
+      {"n": "Paltinu · 2.399 m", "d":3420, "say": ["Paltinu over the lake, two thousand four hundred metres!"]},
+      {"n": "Lacul Bâlea · 2.034 m", "d":3518, "say": ["At Bâlea Lake, two thousand and thirty-four metres!", "The top! The glacial lake under the ridge of the Făgăraș!", "Bâlea Lake! The end of the climb!", "The weather station by the lake, two thousand and seventy metres up!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
@@ -63,6 +76,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
       summit: ["At the lake in {time}, {delta} seconds off your best.", "Across the line at Bâlea Lake. {time}, just {delta} short of the record.", "That's the top of the Transfăgărășan. {time}. {delta} seconds to find next time."],
     },
     start: [21.8, 89.18],   // (502 m past the old start, the origin: tools/proga/proge.json, start_opomba)
+    // the side roads that meet the road (OpenStreetMap, © OpenStreetMap contributors, ODbL: the car roads with a junction on it, their first ~60 m;
+    // no names), a look only (js/world-prelaz.js: stubGeo): closed at the road's edge (sideClosed: the barrier straight across their mouths, no
+    // car turns in) and never felt by a car (sideLook: Track.query keeps the road's own surface, only the world's builders see them, queryLook)
+    sideRoads: [[3619.8,-1,106,1,0,60,0,2.4,1.6,"",[-56.2,818.5,269.2,-53.8,817.2,269.6,-50.8,816.8,270.1,-48,816,270.2,-45.1,815,270.3,-42.6,813.5,270.4,-40.2,811.7,270.5,-38.1,809.6,270.6,-36.5,807.1,270.7,-34.9,804.5,270.8,-33.4,801.9,271,-31.9,799.3,271.2,-30.4,796.7,271.7,-28.9,794.1,272.1,-27.5,791.5,272.6,-26,788.9,273,-24.5,786.3,273.5,-23,783.7,273.9,-21.5,781,274.4,-20.1,778.4,274.8,-18.6,775.8,275.3,-16.4,773.8,275.7,-14.1,771.8,276.2,-11.6,770.3,276.6,-8.9,768.9,277.1,-6,768.2,277.5,-3,767.7,278,-0.1,767.8,278.4,2.9,768,278.9,5.8,768.7,279.1,8.7,769.5,279.3,11.6,770.5,279.4,14.4,771.5,279.5,17.2,772.4,279.6]]],
+    sideClosed: true, sideLook: true,
     // ---- podatki (tools/proga) ----
     alt: [1802,2034],
     realKm: 3.53,
