@@ -663,7 +663,7 @@ try {
   // an older body's panels (boxes over the skin: the bonnet, the front bumper, the front wings) go back with the nose the crumple zone
   // shortened: none stands out ahead of the skin more than as built, the bonnet's rear edge at the windscreen where it was (shorter and
   // steeper, not pushed into the screen); a pit repair has them as built before the car is built afresh; a kit car and the LM: none of it
-  for (const id of ['rally', 'muscle', 'tornado', 'lm']) {   // (the KAZE RS retired, 21. 11. 2026: the VIHAR V8 the second older body)
+  for (const id of ['rally', 'muscle', 'tornado', 'lm']) {
     const on = await run({ xBody: 1, xGlass: 1, xPaint: 1, carDet: 'normal', carId: id }, () => {
       const g = window.__game, R = g.race, P = R.player, out = {};
       const fresh = () => { R.repairCar(P); Render.frame(0.016, 1, P, 'chase', {}); Render.frame(0.016, 1, P, 'chase', {}); return Render.viewOf(P); };

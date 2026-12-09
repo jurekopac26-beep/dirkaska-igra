@@ -124,8 +124,8 @@ let C;
 try { C = loadCore(); } catch (e) { check('Core loads with every vehicle file (loadCore names a file that breaks it)', false, e.message); console.log(`FAIL: ${bad} of ${n} checks`); process.exit(1); }
 const H = require('./lib/handling.js')(C);
 const model = (id) => C.MODELS.find(m => m.id === id);
-// the rival of driver k with no field: the heirs of the four first road cars in turn, the OSA R in the RIS G's place (Core.aiModel)
-const rival4 = (X, k) => { const H = X.heirOf(X.MODELS[(k * 3 + 1) % 4]); return H.id === 'ris' ? X.MODELS.find(m => m.id === 'osa') : H; };
+// the rival of driver k with no field: the four first road cars in turn (Core.aiModel)
+const rival4 = (X, k) => X.MODELS[(k * 3 + 1) % 4];
 const track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
 check('Core: the 11 first, in their places, then all the new ones in the roster order; no def skipped', C.MODELS.slice(0, 11).map(m => m.id).join() === OLD.join() && C.MODELS.slice(11).map(m => m.id).join() === ALL.join() &&
   C.DEFS.length === ALL.length && C.DEFS_SKIPPED.length === 0, C.MODELS.length + ' models, ' + C.DEFS.length + ' defs, skipped ' + JSON.stringify(C.DEFS_SKIPPED));
