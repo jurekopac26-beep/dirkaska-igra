@@ -3,7 +3,7 @@
 // car as new: the bodywork's points down to none off, the lost panels back one by one (some still off half-way), the panes' cracks off
 // early, the soot off with the bodywork, the lamps, a kit car's wheels with the crew's tyre men; the same view all through (nothing built
 // afresh), no more meshes drawn than the wreck or the car as new have; then Race.repairCar builds it afresh, whole. RAKETA (a kit vehicle)
-// and VIHAR V8 (one of the 11); Core.repairU 0 outside a repair.
+// and KAZE RS (one of the 11); Core.repairU 0 outside a repair.
 //   node tests/browser/repair.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -11,7 +11,7 @@ const T = checker('repair');
 const srv = await serve();
 const browser = await launch();
 const US = [0, 0.1, 0.3, 0.5, 0.65, 0.8, 0.95];
-// (the steps' rows go out as text, each made into text as soon as it is made: once on GitHub (4. 11. 2026, VIHAR V8) the rows of u 0, 0.1,
+// (the steps' rows go out as text, each made into text as soon as it is made: once on GitHub (4. 11. 2026, KAZE RS) the rows of u 0, 0.1,
 // 0.65 and 0.8 came back with the last row's fractional numbers (u 0.95, d, char, scr) and their own whole ones (the panels, the cracks,
 // the meshes of their u): the objects changed after they were made, by nothing in the test or the game (nothing else holds them), so
 // below the page's code (the browser's engine or the transfer of the result))
