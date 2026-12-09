@@ -12,7 +12,7 @@ Cesta H-46 v soteski reke Vorotan (pokrajina Sjunik, jug Armenije), v pravem mer
 - **Kronometer**: sam proti uri, dve kontrolni točki z vmesnimi časi in višino, lestvica, duh in medalje (zlata 3:50, srebrna 4:01, bronasta 4:19, v dežju 4:33 / 4:47 / 5:08; zlato je čas relijskega avta na avtopilotu × 1,01).
 - **Promet**: dvoboj z enim tekmecem po odprti cesti: največ avtomobilov, kombiji, avtobusi in tovornjaki, nekaj motoristov in kolesarjev; v obe smeri.
 - **Policija**: beg pred policijo, v rezultatih pobega piše »Do Tateva v …«.
-- **Imena v HUD** (po vrsti): Ruševine Cakuta, Hudičev most · 1.016 m, Reka Vorotan, Topli izvir, Serpentina 3 · 1.042 m, Serpentina 7 · 1.135 m, Grapa, Studenec, Drevored, Serpentina 13 · 1.296 m, Zadnja serpentina · 1.379 m. Serpentine na pravi cesti niso oštevilčene; igra jih šteje od dna soteske (Hudičev most) navzgor po vrsti ovinkov v `curves` (2616 je prva, 6482 zadnja, 16.). V angleščini prek `js/lang.js`.
+- **Imena v HUD** (po vrsti, 16): Grapi, Melišče, Gozd, Ruševine Cakuta, Jama pod mostom, Hudičev most · 1.016 m, Reka Vorotan, Topli izvir, Serpentina 3 · 1.042 m, Serpentina 7 · 1.135 m, Grapa, Studenec, Drevored, Serpentina 13 · 1.296 m, Zadnja serpentina · 1.379 m, Melišča. Serpentine na pravi cesti niso oštevilčene; igra jih šteje od dna soteske (Hudičev most) navzgor po vrsti ovinkov v `curves` (2616 je prva, 6482 zadnja, 16.). V angleščini prek `js/lang.js`.
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (vsakih 5 m, zglajena). Višine iz Copernicus DEM GLO-90 (GLO-30 za Armenijo ni javen; tla brez krošenj in stavb), profil zglajen; največji naklon 12,4 %. Prava cesta je ozka dvopasovnica, v igri 7,6 m.
 
 Okolica (skupni graditelj kratkih prog `buildKratke` v `js/world-kratke.js`, slog `KR.tatev`):
@@ -59,3 +59,17 @@ Lastna raziskava kraja, samo OpenStreetMap (ODbL, api.openstreetmap.org, bbox ok
 - **Zvok**: `js/sfx-okolje.js`, `PLACE.tatev` = 39,39° s. š., 1.013 m (najnižja točka pri mostu); reka iz vode v soteski.
 - **Številke 19 serpentin** (9. 12., popravljeno po virih): prava cesta tablic s številkami nima (OSM na H-46 nima nobenega znaka s številko, samo pohodniške kažipote in table), zato so tablice ob cesti iz 8. 12. odstranjene. Številka je v HUD kronometra kot pri Pikes Peaku: »OVINEK n/19« (`turnNos`, vseh 19 od starta po vrsti, šteje se ob temenu); imena »Serpentina N« v HUD ostanejo štetje vzpona od reke. Tabla »upočasni« spet stoji pred prvo serpentino vzpona v imenih (Serpentina 3, d 2828), ne pred Serpentino 13. Slika pred/po: `docs/kanali/slike/partyslo/tatev-brez-tablic-3870m-pred-po.webp` (0,03 % pik).
 - Dodatno: daljna pokrajina +3.204 oglišč, bližnja 5 kosov (`stats.farX`, `stats.extras`).
+
+## Dodelava 9. 12. 2026 (partyslo, PR #1371): zanimivosti do 60 m, 11 → 16
+
+Merilo zahteva 15 poimenovanih krajev; prva 2 km (spust s planote) nista imela nobenega. Lastna raziskava kraja: svež izvleček OpenStreetMap (ODbL, api.openstreetmap.org, bbox 46.240, 39.383 – 46.270, 39.402), razdalja do osi ceste po točkah proge; samo naravni pojavi, brez lokalov in znamk (ime upravljavca pohodniške table je znamka, zato ni med imeni).
+
+| Kraj (HUD) | d | od ceste | OSM |
+|---|---|---|---|
+| Grapi | 540 | 36–40 m, desno | dve `natural=gully` (way 783549776, 783549777) pri prvi serpentini |
+| Melišče | 1071 | 13 m, desno | `natural=scree` (way 783230952) |
+| Gozd | 1513 | 45 m, levo | `natural=wood` (way 783063399) |
+| Jama pod mostom | 2235 | 52 m, desno | `natural=cave_entrance`, `tourism=attraction` (node 5666581022): ustje jame pod skalnim mostom, vidno z gornjega kraka serpentine |
+| Melišča | 6836 | 14–16 m, levo | dve `natural=scree` (way 819731995, 819731996) |
+
+Angleška imena v `js/lang.js`; prelet dobi še Melišče (1071), da ni 2 km praznine. Test `tatev.test.js` zdaj zahteva vsaj 15 imen.

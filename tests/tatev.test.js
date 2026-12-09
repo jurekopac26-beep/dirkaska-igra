@@ -51,8 +51,8 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
   const num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
   const nm = T.names.map(q => q.n), signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 3);
   const br = T.names.find(q => q.n.startsWith('Hudičev most'));
-  check('names: the HUD and the commentator know them (the ruins, the rock bridge at the lowest point, the river, the warm spring, the hairpins, the fountain), in order, each height the road\'s',
-    nm.length >= 8 && T.names.every((q, k) => q.say && (!k || q.d > T.names[k - 1].d)) && T.names[T.names.length - 1].d <= T.raceLen && signs && br && Math.abs(altD(br.d) - low) < 4 && Math.abs(br.d - sLow) < 300,
+  check('names: 15 and more (the merilo, docs/dodelava-prog.md), the HUD and the commentator know them (the gullies, the scree, the ruins, the cave under the bridge, the rock bridge at the lowest point, the river, the warm spring, the hairpins, the fountain), in order, each height the road\'s',
+    nm.length >= 15 && T.names.every((q, k) => q.say && (!k || q.d > T.names[k - 1].d)) && T.names[T.names.length - 1].d <= T.raceLen && signs && br && Math.abs(altD(br.d) - low) < 4 && Math.abs(br.d - sLow) < 300,
     nm.join(' | '));
   // the HUD's turn counter in a time trial (def.turnNos, as Pikes Peak's): the real hairpins carry no numbers, so the game counts all of
   // them 1-19 in road order, each at its apex, between the start and the finish
