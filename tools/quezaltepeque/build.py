@@ -279,11 +279,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.quezaltepeque.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barriers back behind a wide verge by the main grandstand on the left of the main straight
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand on the left of the main straight, open blocks outside the long left (T4) and by the hairpin left (T9)
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand on the left of the main straight, open blocks outside the long left (T5) and on the bank by the viewpoint before the last hairpin (T11)
     stands: %(stands)s,
     zaslon: { d: -20, side: -1, off: 27.5 },   // the big screen (js/world-zaslon.js) by the main grandstand, turned towards the cars coming (node tools/zaslon-mesto.mjs quezaltepeque)
-    drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the straight to the west from Turn 7 to Turn 8, the main straight from Turn 13 to Turn 1
-    sectors: %(sectors)s,   // the three sectors of the timing screens: Turns 1-4, Turns 5-8, the chicane and the double right
+    drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the straight along the old lava flow from Turn 8 to Turn 9, the main straight from Turn 11 to Turn 1
+    sectors: %(sectors)s,   // the three sectors of the timing screens: Turns 1-4, Turns 5-9 (the long left to the long hairpin), Turns 10-11 (the two last hairpins)
     dem: %(dem)s,
     lc: %(lc)s,
     sk: %(sk)s,
