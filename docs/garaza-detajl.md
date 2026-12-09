@@ -56,13 +56,13 @@ return B.konec();   // ena mreža na (material, cona, del)
 ## Preizkus
 `node tests/browser/garaza-detajl.test.mjs` (tudi: vsak id v seznamu ima datoteko in obratno; meje klicev in oglišč). Ogled škode brez dirke: `garaza.html?skoda=a|b|c` izbere način prikaza.
 
-## Možnosti prikaza škode (čaka Matejev »ok«)
+## Prikaz škode: izbrana možnost C (Matej 9. 12.)
 
 Slika zdaj in potem: `docs/slike/garaza-detajl/moznosti-skode.webp`. Način: `GarazaOsnova.nacin` ali `?skoda=a|b|c`.
 
 - **A** `udrtine`: samo udrtine in praske po conah.
-- **B** `deli` (zdaj privzeto): A + skriti izgubljeni deli in odtrgana kolesa; skozi odprtine se vidi podrobni model.
-- **C** `steklo`: B + razpoke na steklih.
+- **B** `deli`: A + skriti izgubljeni deli in odtrgana kolesa; skozi odprtine se vidi podrobni model.
+- **C** `steklo` (izbrano, privzeto): B + razpoke na steklih (»udrtine, manjkajoči deli in razpoke stekla«).
 
 Znano: steklo osnovnega modela je ena mreža, zato se izgubljeno steklo v B ne skrije (v C dobi razpoke). Gumb »Popravi« pokliče obstoječi servis karoserije (cena po stanju karoserije).
 

@@ -1794,12 +1794,17 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     if (!career.cars.includes(id) || race.chal || school) return;
     if (!isObj(career.garage)) career.garage = { car: id, cars: {} }; if (!isObj(career.garage.cars)) career.garage.cars = {};
     const g = career.garage.cars[id] = garOf(id) || { deli: {}, color: colOf(id), stripe: true, cond: {}, have: {} };
-    const c0 = isObj(g.cond) ? g.cond : {}, q = (v) => Number.isFinite(v) ? clamp(v, 0, 1) : 1, r3 = (v) => Math.round(clamp(v, 0, 1) * 1000) / 1000;
-    const T = race.track, dr = typeof Render !== 'undefined' && Render.dirtOf ? Render.dirtOf(P) : null, km = (T.open ? T.raceLen || T.len : T.len * Math.min(race.laps || 1, 30)) / 1000;
-    g.cond = { clean: r3((dr != null ? 1 - dr : q(c0.clean)) - 0.04), body: r3(((P.repairN || 0) > 0 ? 1 - P.dmg : Math.min(q(c0.body), 1 - P.dmg)) - 0.01),
-      engine: r3(q(c0.engine) - 0.01 - 0.005 * Math.min(4, km / 4) - (P.dmg >= 0.6 ? 0.03 : 0)) };
+    g.cond = condAfter(P, g.cond, true);
     careerSkoda(P, id);
     careerSave();
+  }
+  // the garage's cond after a race (c0: before it): the body 1 less the damage at the finish (repaired in the pits: as the crew left it) less
+  // a chip, the dirt the renderer's and some dust; eng: the engine's wear too (the career's: outside it the engine wears nothing, careerCond)
+  function condAfter(P, c0, eng) {
+    c0 = isObj(c0) ? c0 : {}; const q = (v) => Number.isFinite(v) ? clamp(v, 0, 1) : 1, r3 = (v) => Math.round(clamp(v, 0, 1) * 1000) / 1000;
+    const T = race.track, dr = typeof Render !== 'undefined' && Render.dirtOf ? Render.dirtOf(P) : null, km = (T.open ? T.raceLen || T.len : T.len * Math.min(race.laps || 1, 30)) / 1000;
+    return { clean: r3((dr != null ? 1 - dr : q(c0.clean)) - 0.04), body: r3(((P.repairN || 0) > 0 ? 1 - P.dmg : Math.min(q(c0.body), 1 - P.dmg)) - 0.01),
+      engine: eng ? r3(q(c0.engine) - 0.01 - 0.005 * Math.min(4, km / 4) - (P.dmg >= 0.6 ? 0.03 : 0)) : q(c0.engine) };
   }
   // the damage the car came home with, for the garage to show (docs/garaza-detajl.md): career.skoda[id] = { dmg, cona, lost, kolesa, praske };
   // knocks not repaired since (the garage's bodywork service clears it) add up: the worst of each zone, every part lost; repaired in the
@@ -1842,6 +1847,19 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     const st = typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null;
     const s = skodaOf(P, career.skoda[id], st); if (s) career.skoda[id] = s; else delete career.skoda[id];
     if (!Object.keys(career.skoda).length) delete career.skoda;
+  }
+  // outside the career (off, or none yet: a new one kept off) the player's own car (the garage's: the career's cars, the first one at least)
+  // brings its damage and dirt home too, for the garage to show till Popravi, the wash or the service (Matej 5. 12. 2026, garaza-dirka-0512);
+  // not online, a challenge or the school, whose cars are as new; once a race (the results drawn again: not twice)
+  function skodaBrez() {
+    const P = race && race.player; if (inCareer() || !P || race.skBrez || (mp && mp.race) || race.chal || school) return;
+    const id = P.m.id; if (career ? !career.cars.includes(id) : id !== Core.CAREER.car0) return;
+    race.skBrez = true; if (!career) { career = careerNew(); career.on = false; }
+    // (its cond too: the garage's Pranje and SERVIS are offered by it, js/garage.js srvPrice; the paint, parts and number as they were)
+    const G0 = isObj(career.garage) ? career.garage : (career.garage = { car: id, cars: {} }); if (!isObj(G0.cars)) G0.cars = {};
+    const g = isObj(G0.cars[id]) ? G0.cars[id] : (G0.cars[id] = { deli: {}, color: S.color, stripe: true, cond: {}, have: {} });
+    g.cond = condAfter(P, g.cond, false);
+    careerSkoda(P, id); careerSave();
   }
   function carBuy() {
     const M = Core.MODELS[S.car], pr = Core.CAREER.car[M.id] || 0;
@@ -2847,6 +2865,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
       if (trackCards().every(droveCard)) achGet('allTracks');
       stSave();
     }
+    if (!inCareer()) skodaBrez();   // (the career off: the damage for the garage alone)
     if (inCareer() && !r.paid) {   // the career: a medal, a personal best, or a little for getting there (once per run)
       r.paid = true; const k = medalSet(T.def) ? medalOf(T.def, r.time) : -1, C = Core.CAREER, sum = k >= 0 ? C.medal[['gold', 'silver', 'bronze'][k]] : r.newPB ? C.pb : C.finishTT;
       career.races++; careerAfter(); const line = careerPay(sum, k >= 0 ? 'Nagrada za medaljo' : r.newPB ? 'Nagrada za osebni rekord' : 'Nagrada')
@@ -3427,6 +3446,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     if (race.tf) $('res-sub').textContent += tr(' Povoženi pešci: {0}, kolesarji: {1}', tfHits.ped, tfHits.bike) + (tfHits.ped + tfHits.bike ? tr(' (5 s kazni za vsakega)') : '') + '.';
     const fl = !up && best > 0 && race.cars.every(c => c === P || !c.lapTimes.length || Math.min(...c.lapTimes) >= best);   // (the fastest lap of the race)
     if (out) stRetired(); else stRace(pos, res.length, fl);   // (a retirement: a race, never a finish; see stRetired)
+    if (!inCareer()) skodaBrez();   // (the career off: the damage for the garage alone)
     if (inCareer()) {   // the career: prize money (the place, the distance, the difficulty), the fastest lap of the race (a race up the road: no laps); a retirement: nothing
       const diff = race.champ ? champ.diff : raceDiff();
       career.races++; if (pos === 1 && !out) career.wins++; careerAfter();
@@ -3500,7 +3520,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     rows.push(['Pobegi / aretacije', (R0.escapes || 0) + ' / ' + (R0.busts || 0)]);
     $('res-table').querySelector('thead').innerHTML = '<tr><th>' + tr('Kartoteka') + '</th><th></th></tr>';
     $('res-table').querySelector('tbody').innerHTML = rows.map(([a, b]) => '<tr' + (a === 'Čas' ? ' class="me"' : '') + '><td>' + tr(a) + '</td><td class="wrap">' + b + '</td></tr>').join('');   // (the offences one a line)
-    if (inCareer()) careerAfter();
+    if (inCareer()) careerAfter(); else skodaBrez();
     if (inCareer() && esc) { career.races++; career.wins++; $('res-sub').textContent += careerPay(Core.careerPrize(1, 2, L, S.difficulty), 'Nagrada za pobeg'); }
     $('res-sub').textContent += achLine();
     ZB.resEnd('police');   // (Zabava: the challenges by the road)
