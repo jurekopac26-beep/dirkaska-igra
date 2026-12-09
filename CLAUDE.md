@@ -6,7 +6,7 @@ Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datiran
 - Ime »Kraj, Država«; datoteke `js/tracks/<id>.js`, `js/lang.js`, `js/lang/<id>.js`, `README.md`, `docs/proge/`, `docs/igra.md`. **Zamrznjene** (`test: true`, `pending: true`) ne spreminjaj (`--dovoli` samo na izrecno prošnjo); **niso na seznamih urejanja, ne urejaj, ne ocenjuj, ne odpiraj PR** (gredo v izbris; pred zagonom preveri `js/tracks/<id>.js`, O-6-2); delovati morata Jezero in Toskana.
 - **Novih prog in avtov ne začenjamo** (O-1-14, O-1-15, 4. 12.): začete dokončamo, obstoječe posodabljamo (vsaka proga svoja raziskava in značaj, po virih; ena proga = ena seja, O-28-6); verigi prog ustavljeni; iz države **ena** proga (`docs/proge-po-drzavah.md`); sever: zima, finska Koli.
 - Začeta nova proga: 1–5 km, ovinkasta, zanimivosti do 60 m, seznam potrdi uporabnik; **izletna cona** do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjeme v odločitvah); padec čez rob samo Killarney.
-- Cilj 1.0: obstoječe proge, posodobljene; **45 avtov** (meja; začete dokončamo); do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid. **Od 15. 12. samo proge in popravki** (O-28-3). Proge na `main` čim prej; prednost fizika (trki), grafika.
+- Cilj 1.0: obstoječe proge, posodobljene; **avti: začete dokončamo, novih ne začenjamo** (brez številčne meje, avtov je že več kot 50; O-9-1); do 1. 1. 2027 (O-8-1; prej 23. 12. 2026); 15. 1. 2027 kandidat; 1. 2. 2027 izid. **Od 15. 12. samo proge in popravki** (O-28-3). Proge na `main` čim prej; prednost fizika (trki), grafika.
 
 ## Grafika
 - Samo kamera **za avtom** (`chase`), brez novih; gledalcev čim manj; do ~300 klicev risanja, ~900 tisoč oglišč (`tests/golden/perf.json`); v gneči (≥12 avtov) ločljivost ne pod ×0,8 (O-1-13). Barve avtov: nobenih črnih ali zelo temnih.
@@ -17,6 +17,7 @@ Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datiran
 
 ## Postopek
 - **`docs/vrsta.md` je edini vir lastništva**: ena tema = ena vrstica (račun, veja, PR, stanje); seja vrstico zasede, preden začne; pred zagonom še `list_sessions` in odprti PR. **Največ 4 teme na račun; nova tema šele, ko je prejšnja na `main`** (O-2-17).
+- **Delo v obstoječi PR teme** (O-8-2, od 9. 12. 5.00): seja najprej poišče odprti PR svoje teme (zbirna veja ali PR iste proge) in doda commite tja; nov PR samo, če ga tema nima. Na veji naenkrat ena seja (ZAČETEK v pošti = zaklep); dodelava proge = ena seja.
 - **Testi v treh ravneh**: lokalno povezani (`npm run test:related`, do 20 min, brez ponavljanja; `menu.test.mjs` samo za spremenjeno progo); v CI brskalniški; ponoči na `main` celoten krog in golden (`golden.yml`; če Actions ne teče, na `main` z lokalnimi testi). Nestabilni testi najprej; **rdeč `main` popravi ena seja**, šele nato združevanje.
 - Meni: `assets/tracks/<id>.webp`, `<id>-rain.webp`. `node tools/stamp.js --check`; `node tools/spoji-main.mjs`; nove proge prek `tools/proga-podatki.py`; veja nad 3 dni se razdeli (O-1-32).
 - Commit: »Co-Authored-By: Claude <noreply@anthropic.com>«, »Claude-Session: …«; brez imen modelov.
@@ -30,7 +31,7 @@ Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datiran
 - **Odločitve enkrat na dan**: ena predstavitev s slikami in kliki (`docs/vprasanja.md`, stran Odločitve). **Najprej odločitev, nato koda.**
 - **Predaja** pri ~80 tisoč konteksta v 5 vrsticah (veja, PR, narejeno, naslednje, odprte odločitve; `docs/predaja.md`); velikih sej ne budi po več kot 1 h: nova s predajo.
 - **Model ob zagonu seje** (modela in napora med sejo ne menjamo): rutina Haiku/Sonnet; težko delo Fable 5.2 ali Opus: Opus zasnova, koda, proge, meni; Fable 5.2 grafika, fizika, **Trki samo Fable 5.2**; spori, dokumenti, vrsta, Združevanje Sonnet medium. Max samo trki, grafika, težke napake, zasnova. Fable varčno (O-1-11). **Več agentov samo za trke** (do 5, preverjanje enkrat pred `main`).
-- **Poraba 100 % 24 h pred iztekom, vsi računi** (cilj = 100 × ure od reseta / 144; O-6-3): **pod ciljem do 30 sej s kodo hkrati, nad ciljem nobene nove** (O-6-1; nadomešča vse prejšnje: »5 točk«, »2 seji«, »4 teme«).
+- **Poraba 100 % 24 h pred iztekom, vsi računi** (cilj = 100 × ure od reseta / 144; O-6-3): **sej s kodo hkrati na račun (O-8-3, velja takoj; nadomešča O-1-28, O-2-2, O-6-1): pod ciljem 30; nad ciljem 0–3 točke 10, 3–5 točk 5, 5–8 točk 3, 8 ali več vedno 2**; manjkajoče zaženi takoj (brez podvajanja: `v-delu:*`, ZAČETEK v pošti).
 - **Varčevanje** (`docs/varcevanje.md`): seja brez commita 2 h ali ponavljajoča: ustavi, sveža s predajo; tabla `since=`; brez preverjanja v zanki. Čakanje: `cakanje`, brez `sleep`.
 
 ## Tabla (issue #382) in račun
