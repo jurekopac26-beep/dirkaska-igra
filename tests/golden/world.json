@@ -408,15 +408,15 @@
  },
  "livorno": {
   "meshes": 1954,
-  "verts": 2513393,
-  "instances": 34286,
+  "verts": 2430144,
+  "instances": 34203,
   "props": 9,
   "crowd": 393,
-  "world": "7562ca4a",
+  "world": "83839544",
   "propsHash": "bd604ff5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "68d7b579",
+   "-:MeshLambertMaterial": "5f14633c",
    "-:MeshPhongMaterial": "b6985ac9",
    "crowd:MeshLambertMaterial": "cf514396",
    "rob:MeshLambertMaterial": "9e6de798",
@@ -595,11 +595,11 @@
  },
  "kildare": {
   "meshes": 210,
-  "verts": 310866,
+  "verts": 308430,
   "instances": 1299,
   "props": 60,
   "crowd": 4,
-  "world": "e2a61212",
+  "world": "c602c273",
   "propsHash": "d6b8ce25",
   "floor": "ddcb77c9/2296",
   "groups": {
@@ -608,7 +608,7 @@
    "-:MeshBasicMaterial": "f488fa01",
    "rsFar:MeshBasicMaterial": "633e48c1",
    "osmWays:MeshLambertMaterial": "3319bd4a",
-   "kdObcestje:MeshLambertMaterial": "16ef37de",
+   "kdObcestje:MeshLambertMaterial": "6df82cd3",
    "rob:MeshLambertMaterial": "c33f3d91",
    "crowd:MeshLambertMaterial": "d702ffe4",
    "flags:MeshLambertMaterial": "d0981cf8",
@@ -736,12 +736,12 @@
   }
  },
  "furka": {
-  "meshes": 1734,
-  "verts": 994490,
+  "meshes": 1733,
+  "verts": 986462,
   "instances": 39512,
   "props": 85,
   "crowd": 223,
-  "world": "593c8e8d",
+  "world": "6f2909a6",
   "propsHash": "76117e6c",
   "floor": "1291237b/10640",
   "groups": {
@@ -753,8 +753,7 @@
    "crowd:MeshLambertMaterial": "893d8f29",
    "ao:MeshBasicMaterial": "d9fc9c46",
    "tyremarks:MeshBasicMaterial": "a2198a47",
-   "roadwear:MeshLambertMaterial": "992b7a38",
-   "obcestje-a:MeshLambertMaterial": "435acaf9"
+   "roadwear:MeshLambertMaterial": "992b7a38"
   }
  },
  "santoantao": {
