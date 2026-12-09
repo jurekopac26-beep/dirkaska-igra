@@ -144,43 +144,43 @@
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
         const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl);
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
-        r = lerp(.25, .33, gr); g = lerp(.36, .45, gr); b = lerp(.235, .285, gr); { const t = .82 + .36 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows)
+        r = lerp(.34, .44, gr); g = lerp(.46, .55, gr); b = lerp(.25, .3, gr); { const t = .82 + .36 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows)
         if (m < .3 && fv > 430 && s < -30) {   // (the fields among the meadows, as the plan: a strip here and there, mown pale, ploughed brown or a darker crop)
           const cx = (wx * .8 + wz * .6) / 13, cz = (wz * .8 - wx * .6) / 8, ix = Math.floor(cx), iz = Math.floor(cz), hh = hash(ix + 40, iz - 17);
           if (hh < .2) { const ex = Math.min(cx - ix, 1 - cx + ix) * 13, ez = Math.min(cz - iz, 1 - cz + iz) * 8, a = step(.5, 1.3, Math.min(ex, ez) + (n1 - .5) * .8) * (1 - step(.02, .3, m)) * .62, fu = Math.abs(((cz - iz) * 9) % 1 - .5) * .1;
             if (hh < .07) mix(.56 + fu, .5 + fu, .33, a); else if (hh < .13) mix(.43 + fu, .52 + fu, .27, a); else mix(.24 + fu, .36 + fu, .18, a); }
         }
-        const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12, pl = 1 - step(.05, .4, m); mix(.05 + (.08 + .2 * pl) * q, .11 + (.17 + .3 * pl) * q, .085 + (.11 + .07 * pl) * q, step(0, .22, wd) * .95); }   // (the forests' floor: the crowns)
+        const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12, pl = 1 - step(.05, .4, m); mix(.1 + (.1 + .2 * pl) * q, .2 + (.17 + .28 * pl) * q, .1 + (.1 + .06 * pl) * q, step(0, .22, wd) * .95); }   // (the forests' floor: the crowns)
         if (LOTS.length && fv > 300 && fv < 1100) {   // (a place's lot: a mown lawn with a soft, uneven edge, into the meadow or the wood)
           const w = [wx, wz]; let dl = 9;
           for (const l of LOTS) { const ax = Math.abs(w[0] - l.x) - l.hw, az = Math.abs(w[1] - l.z) - l.hd; if (ax < 3 && az < 3) dl = Math.min(dl, Math.max(ax, az)); }
           if (dl < 3) mix(.29 + .04 * n2, .4 + .04 * n2, .2, 1 - step(.2, 1.9, dl + (n1 - .5) * 1.4));
         }
-        let L = .5 + .6 * B(f.sh);
+        let L = .68 + .45 * B(f.sh);
         if (m > .02) {
           const sg = 1 - .85 * step(1090, 1150, fu) * step(1490, 1430, fu) * step(262, 300, fv) * step(540, 505, fv);   // (the serpentine's slope: an alpine meadow, not a rock slab, as the plan)
           const o2 = Math.min(ty, MR - 4) * TW + tx, gx = RL[o2 + (tx < TW - 5 ? 5 : 0)] - RL[o2 - (tx > 4 ? 5 : 0)], gy = RL[o2 + 4 * TW] - RL[o2 - (ty > 3 ? 4 * TW : 0)],
             fx2 = RL[o2 + (tx < TW - 2 ? 2 : 0)] - RL[o2 - (tx > 1 ? 2 : 0)], fy2 = RL[o2 + 2 * TW] - RL[o2 - (ty > 1 ? 2 * TW : 0)], fe = clamp((fx2 - .5 * fy2 - (gx - .5 * gy) * .4) * 18, -.3, .3),   // (the rock's fine relief: small ledges and cracks, crisp)
             lit = clamp(.42 + .25 * B(f.sh) + (gx - .5 * gy) * 4.2, 0, 1.2), sd2 = clamp(sl * .95 + Math.hypot(gx, gy) * .2, 0, 1), hd = h;   // (the fine relief: its light, as an emboss towards the sun, and slope)
           const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .05, v * .07) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .03 + gw, v * .022 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .03 + 8) * 5) / 5,
-            rc = (lerp(.5, .59, st) + ob * .06 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
+            rc = (lerp(.42, .52, st) + ob * .06 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
           const sp = [u, v], pm = [-9, -9, -9, -9], lf = step(1000, 900, u), jn = (n1 - .5) * .5 + (n3 - .5) * .5 + lf * ((vnoise(u * .085 + 4, v * .011 - 2) - .5) * .5 + (n2 - .5) * .08);   // (the left massifs: their rock's edge broken by gullies down the slope, not soft blobs)
           for (const [pu, pv, ru, rv, kd] of MASIVI) { const dq = 1 - Math.hypot((sp[0] - pu) / ru, (sp[1] - pv) / rv) + jn; if (dq > pm[kd]) pm[kd] = dq; }
           const pr = step(0, .22 - .12 * lf, pm[1]), ps = step(.05, .2, pm[2] + (n2 - .5) * .25), pt = step(0, .3, pm[3]), steep = step(.36, .5, sd2);
-          mix(.09 * fc, .16 * fc, .125 * fc, step(.1, .35, m) * (.55 + .45 * step(.12, .26, B(f.fo) + m * .3)) * (1 - steep * step(-.45, -.05, pm[1])) * (1 - pr) * (1 - .8 * pt));   // (the fir forests: the massifs' cloak, off the faces)
-          const ra = Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))); mix(rc * .91, rc * .97, rc * .99, ra);   // (the rock: warm and pale, on the steep faces and where the plan bares it)
-          mix(.37 + .07 * st, .41 + .07 * st, .33 + .05 * st, pt * (1 - pr) * (.8 + .2 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
-          const sa = clamp(ps + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1); mix(.95, .96, .99, sa);   // (the snow: on the gentler ground of the tops; none on the faces)
-          L = lerp(L, lerp((.38 + .68 * Math.min(lit, 1)) * (.7 + .3 * step(.03, .22, B(f.sh))), .8 + .24 * lit, sa), step(.02, .25, m)) * (1 + fe * ra * (1 - sa));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
+          mix(.17 * fc, .26 * fc, .17 * fc, step(.1, .35, m) * (.55 + .45 * step(.12, .26, B(f.fo) + m * .3)) * (1 - steep * step(-.45, -.05, pm[1])) * (1 - pr) * (1 - .8 * pt));   // (the fir forests: the massifs' cloak, off the faces)
+          const ra = Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))); mix(rc * .95, rc * .94, rc * .92, ra);   // (the rock: warm and pale, on the steep faces and where the plan bares it)
+          mix(.29 + .06 * st, .36 + .06 * st, .26 + .04 * st, pt * (1 - pr) * (.8 + .2 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
+          const sa = clamp(ps + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1); mix(.88, .9, .94, sa);   // (the snow: on the gentler ground of the tops; none on the faces)
+          L = lerp(L, lerp((.38 + .68 * Math.min(lit, 1)) * (.7 + .3 * step(.03, .22, B(f.sh))), .5 + .5 * lit, sa), step(.02, .25, m)) * (1 + fe * ra * (1 - sa));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
         }
-        r *= L * 1.05; g *= L; b *= L * (L < .8 ? (m > .1 ? 1.12 : 1.22) : 1.04);   // (the warm afternoon: the sunny side warmer, the shade bluer)
+        r *= L * 1.05; g *= L; b *= L * (L < .8 ? (m > .1 ? 1.03 : 1.06) : .98);   // (the warm afternoon: the sunny side warmer, the shade bluer)
         const dr = B(f.rd); if (dr < 34) { mix(.2, .33, .19, step(15, 20, dr) * (1 - step(24, 34, dr)) * (.25 + .5 * n2)); mix(.4 + .06 * n2, .43 + .06 * n2, .34, (1 - step(8, 13, dr + (n1 - .5) * 4)) * .55); }   // (the river's banks)
-        const e = B(f.lk); if (e < 1.12) { mix(.42, .46, .38, 1 - step(1.04, 1.12, e)); mix(lerp(.17, .08, 1 - e), lerp(.38, .24, 1 - e), lerp(.5, .4, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
+        const e = B(f.lk); if (e < 1.12) { mix(.42, .46, .38, 1 - step(1.04, 1.12, e)); mix(lerp(.3, .16, 1 - e), lerp(.56, .4, 1 - e), lerp(.6, .5, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
         if (s > -16) {   // (the beach, the surf, the sea darker with its depth)
           mix(.78 + .04 * n2, .72 + .04 * n2, .56, step(-17, -7, s + (n1 - .5) * 5));
-          if (s > -3) { const t = step(0, 150, s), q = Math.pow(t, .4), wv = (n3 - .5) * .03; mix(lerp(.36, .05, q) + wv, lerp(.6, .17, q) + wv, lerp(.58, .26, q) + wv, step(-3, 2, s)); mix(.03, .07, .14, step(40, 260, s) * .88); mix(.85, .9, .9, (1 - step(1, 5, s)) * step(-2, 1, s) * (.35 + n2 * .4)); }
+          if (s > -3) { const t = step(0, 150, s), q = Math.pow(t, .4), wv = (n3 - .5) * .03; mix(lerp(.5, .2, q) + wv, lerp(.76, .5, q) + wv, lerp(.74, .62, q) + wv, step(-3, 2, s)); mix(.14, .38, .54, step(40, 260, s) * .8); mix(.85, .9, .9, (1 - step(1, 5, s)) * step(-2, 1, s) * (.35 + n2 * .4)); }
         }
-        const hz = step(230, -260, fv) * .8; mix(.3, .35, .42, hz);   // (the far ranges: dark and blue in the distance, as the plan)
+        const hz = step(230, -260, fv) * .55; mix(.6, .68, .74, hz);   // (the far ranges: dark and blue in the distance, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
@@ -192,15 +192,15 @@
     const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d');
     const fill = (i, col, a, b, y0, y1) => { x.fillStyle = col; x.fillRect(i * 32 + a, y0 || 0, b - a, (y1 || 64) - (y0 || 0)); };
     const WL = '#e9e9e3';
-    fill(0, '#3a3e45', 0, 32); fill(0, WL, 7, 8.4); fill(0, WL, 23.6, 25); fill(0, WL, 15.3, 16.7, 0, 34);                      // 0 the highway
-    fill(1, '#3f4349', 0, 32); fill(1, WL, 7, 8); fill(1, WL, 24, 25); fill(1, WL, 15.5, 16.5, 0, 26);                      // 1 a road
+    fill(0, '#80868d', 0, 32); fill(0, WL, 7, 8.4); fill(0, WL, 23.6, 25); fill(0, WL, 15.3, 16.7, 0, 34);                      // 0 the highway
+    fill(1, '#8a8f95', 0, 32); fill(1, WL, 7, 8); fill(1, WL, 24, 25); fill(1, WL, 15.5, 16.5, 0, 26);                      // 1 a road
     fill(2, '#bcae90', 0, 32); for (let i = 0; i < 90; i++) fill(2, i % 2 ? '#a79a7c' : '#cfc2a3', hash(i, 3) * 30, hash(i, 3) * 30 + 2, hash(i, 7) * 62, hash(i, 7) * 62 + 2);   // 2 gravel
     fill(3, '#cfd5dc', 0, 32); fill(3, '#a9b2bd', 11, 13); fill(3, '#a9b2bd', 19, 21);                                  // 3 a road in the snow
-    fill(4, '#4b4f56', 0, 32); fill(4, '#c9cac6', 6, 8); fill(4, '#c9cac6', 24, 26);   // 4 the circuit (grey, pale edges: as the plan)
+    fill(4, '#60656c', 0, 32); fill(4, '#c9cac6', 6, 8); fill(4, '#c9cac6', 24, 26);   // 4 the circuit (grey, pale edges: as the plan)
     fill(5, '#8a7f70', 0, 32); for (let y = 0; y < 64; y += 16) fill(5, '#4f443a', 8, 24, y + 4, y + 11); fill(5, '#d6d6d6', 11, 12.6); fill(5, '#d6d6d6', 19.4, 21);   // 5 the railway
-    { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(.19, '#3d5a3c'); gq.addColorStop(.26, '#2c6a70'); gq.addColorStop(.38, '#17506b'); gq.addColorStop(.5, '#123f58'); gq.addColorStop(.62, '#17506b'); gq.addColorStop(.74, '#2c6a70'); gq.addColorStop(.81, '#3d5a3c'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
-    fill(7, '#4a4e55', 0, 32);                                                                                                   // 7 bare asphalt
-    fill(8, '#a8987a', 0, 32); fill(8, '#ecc75a', 6, 8.8); fill(8, '#ecc75a', 23.2, 26);                                       // 8 the mountain road: warm and pale, golden edges, no centre line (the plan)
+    { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(.19, '#3d5a3c'); gq.addColorStop(.26, '#4a8f96'); gq.addColorStop(.38, '#3a8199'); gq.addColorStop(.5, '#2f7391'); gq.addColorStop(.62, '#3a8199'); gq.addColorStop(.74, '#4a8f96'); gq.addColorStop(.81, '#3d5a3c'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
+    fill(7, '#83888e', 0, 32);                                                                                                   // 7 bare asphalt
+    fill(8, '#cfc5ad', 0, 32); fill(8, '#ecc75a', 6, 8.8); fill(8, '#ecc75a', 23.2, 26);                                       // 8 the mountain road: warm and pale, golden edges, no centre line (the plan)
     const t = new T3.CanvasTexture(c); t.wrapT = T3.RepeatWrapping; t.anisotropy = 4; return t;
   }
   // the world point a plan pixel shows: the ray from the camera to the land (the mountains' sides too)
@@ -230,10 +230,10 @@
     { w: .52, p: [[882, 795], [870, 830], [858, 869]] }, { w: .52, p: [[343, 497], [345, 520]] }, { w: .52, p: [[817, 425], [812, 470], [810, 497]] },
     { w: .52, p: [[730, 498], [728, 524]] }, { w: .52, p: [[1300, 815], [1262, 760], [1228, 708]] }, { w: .52, p: [[1385, 768], [1400, 710], [1402, 672]] },
     { w: .52, p: [[1060, 862], [1030, 800], [1010, 760]] },
-    { w: .5, c: 'gramoz', p: [[700, 497], [690, 440], [705, 400], [610, 360], [700, 330], [540, 300], [640, 272], [560, 240], [690, 228], [655, 197]] },
-    { w: .5, c: 'gramoz', p: [[484, 361], [530, 385], [600, 372]] },
-    { w: .5, c: 'gora', p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
-    { w: .42, c: 'sneg', p: [[1620, 520], [1632, 420], [1610, 330], [1510, 262], [1670, 232], [1540, 212], [1670, 192], [1560, 172], [1600, 153]] },
+    { w: .38, c: 'gramoz', p: [[700, 497], [690, 440], [705, 400], [610, 360], [700, 330], [540, 300], [640, 272], [560, 240], [690, 228], [655, 197]] },
+    { w: .38, c: 'gramoz', p: [[484, 361], [530, 385], [600, 372]] },
+    { w: .36, c: 'gora', p: [[1300, 512], [1360, 498], [1430, 470], [1440, 440], [1300, 420], [1145, 402], [1150, 380], [1430, 368], [1420, 338], [1200, 330], [1160, 302], [1260, 282], [1420, 292], [1400, 252], [1250, 226], [1170, 202], [1225, 188]] },
+    { w: .32, c: 'sneg', p: [[1620, 520], [1632, 420], [1610, 330], [1510, 262], [1670, 232], [1540, 212], [1670, 192], [1560, 172], [1600, 153]] },
   ];
   // the circuit round the national arena (a loop in the plan's pixels), the railway and its bridge
   const LOOP = [[1065, 600], [1090, 578], [1200, 566], [1380, 570], [1495, 578], [1525, 600], [1500, 624], [1400, 620], [1310, 612], [1262, 632], [1150, 642], [1085, 628]];
@@ -297,7 +297,7 @@
       for (let i = 0; i < pts.length; i++) {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], p = pts[i], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, sx = -tz / l * w, sz = tx / l * w;
         if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
-        const d = br ? riverPx(p) : 1e9, mt = bi === 8 || bi === 3, y = Math.max(br ? .3 : -9, Hm(p.x, p.z), Hm(p.x + sx, p.z + sz), Hm(p.x - sx, p.z - sz)) + lift + (1 - step(14, 36, d)) * .55;
+        const d = br ? riverPx(p) : 1e9, mt = bi === 8 || bi === 3 || bi === 2, y = Math.max(br ? .3 : -9, Hm(p.x, p.z), Hm(p.x + sx, p.z + sz), Hm(p.x - sx, p.z - sz)) + lift + (1 - step(14, 36, d)) * .55;
         // (a mountain road lies on the slope, each edge at its own height: level across it would stand out of the steep side in steps)
         rp.push(p.x + sx, mt ? Hm(p.x + sx, p.z + sz) + lift + .16 : y, p.z + sz, p.x - sx, mt ? Hm(p.x - sx, p.z - sz) + lift + .16 : y, p.z - sz); ru.push((bi * 32 + 6) / 512, len / per, (bi * 32 + 26) / 512, len / per);
         if (d < 17 && i0 < 0) i0 = i;
@@ -346,7 +346,7 @@
       policija: [[-1, 4, 10, 3.2, 6, [.86, .9, .96], 0], [-1, 4, 10.4, .6, 6.4, BL, 0], [6, 8, 5, .1, 5, GR, 0]],
       klub: [[0, 3, 9, 2.6, 6, WH, 0], [-7, 3, 5, 2, 5, GR, 0]],
       salon: [[0, 4, 16, 2.4, 8, WH, 0], [0, 4, 16.4, .4, 8.4, [.2, .55, .5], 0], [0, 11, 16, .1, 6, GR, 0]],
-      skladisce: [[0, 9.5, 24, .1, 7.5, [.47, .48, .52], 0], [-3, 3.5, 13, 3.2, 6, [.86, .87, .89], 0], [-3, 3.5, 13.3, .6, 6.3, [.7, .72, .75], 0, 2.9], [-3, 3.5, 11, .3, 4, GR, 0, 3.5],
+      skladisce: [[0, 9.5, 24, .1, 7.5, [.47, .48, .52], 0], [-3, 3.5, 13, 3.2, 6, [.86, .87, .89], [.6, .63, .67]], [-3, 3.5, 13.3, .3, 6.3, [.7, .72, .75], 0, 2.9],
         [-8, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-5.5, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-3, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-.5, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [2, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3],
         [7, 4, 4.4, 2.4, 4, WH, 0], [7, 4, 4.6, .3, 4.2, [.6, .62, .66], 0, 2.4], [-8, 8.6, 1.15, 1.5, 3.4, WH, 0, .45], [-8, 10.9, 1.15, 1.3, 1, [.92, .56, .2], 0, .2], [-5.5, 8.6, 1.15, 1.5, 3.4, WH, 0, .45], [-5.5, 10.9, 1.15, 1.3, 1, BL, 0, .2],
         [-.5, 8.6, 1.15, 1.5, 3.4, [.86, .88, .9], 0, .45], [-.5, 10.9, 1.15, 1.3, 1, RD, 0, .2], [5.5, 11.6, 3.6, 1.5, 1.15, WH, 0, .45], [8, 11.6, 1, 1.3, 1.15, [.2, .62, .56], 0, .2],
@@ -378,6 +378,8 @@
       for (let i = -4; i <= 4; i++) R(i * L * .085, 0, L * .045, .34, .22, LN, -.1);
       for (const e of [-1, 1]) { for (let i = 0; i < 6; i++) R(e * L * .455, (i - 2.5) * .62, 2.2, .34, .3, LN, -.1); R(0, e * 2, L * .97, .34, .1, LN, -.1); }
       R(-L * .23, 4.6, 2, .3, 5, RW, -.1); for (let i = 0; i < 4; i++) R(-L * .23 + (i - 1.5) * .42, 3, .16, .34, 1.3, LN, -.1);
+      R(-L * .08, 7.5, 7, 2.6, 4.5, [.86, .87, .89], -.1, 1); tops.push([...R(-L * .08, 7.5, .01, 0, .01, WH, 2.4, 1)].slice(0, 3).concat([7, 4.5, [.6, .63, .67], ang]));   // (the hangar)
+      R(L * .08, 6.5, 1.3, 5.2, 1.3, WH, -.1, 1); R(L * .08, 6.5, 2.2, 1.1, 2.2, GL, 5.1, 1); R(L * .08, 6.5, 2.5, .2, 2.5, WH, 6.2, 1);   // (the control tower)
       const hp = W3(1767, 755), HB = [.84, .86, .9]; domes.push([hp.x, hp.y, hp.z, 2.1, .1, [.9, .9, .88]]);
       for (const [dx, lf, w, h, d, c] of [[0, .3, 1.3, .55, .6, HB], [.35, .42, .5, .36, .5, GL], [-1.05, .5, 1.1, .16, .16, HB], [-1.6, .5, .16, .5, .1, [.86, .3, .26]], [0, .92, 2.6, .05, .16, GR], [0, .93, .16, .05, 2.6, GR], [0, .12, 1.2, .06, .9, GR]]) boxes.push([hp.x + ux * dx, hp.y + lf, hp.z + uz * dx, w, h, d, c, ang]);
     }
@@ -424,7 +426,7 @@
     add(dm, domes.length);
 
     /* the trees: round ones in groups on the plain, pines on the mountains' edges */
-    const rg2 = new T3.SphereGeometry(1, 5, 2); rg2.translate(0, 1, 0);
+    const rg2 = new T3.SphereGeometry(1, 6, 4); rg2.translate(0, 1, 0);
     const NR = 820, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff }), NR); round.frustumCulled = false;
     const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
     let n = 0;
@@ -432,7 +434,7 @@
       if (n >= NR || !free(u, v)) return;
       const w = toWorld(u, v), s = lerp(1.1, 1.8, rnd()) * (big || 1);
       round.setMatrixAt(n, m4.compose(p3.set(w[0], w[1] - .3, w[2]), q.identity(), sc.set(s, s * 1.05, s)));
-      { const k = rnd(), y = rnd() < .18 ? .08 : 0; round.setColorAt(n, cl.setRGB(lerp(.11, .21, k) + y, lerp(.26, .39, k) + y * .6, lerp(.09, .15, k))); } n++;
+      { const k = rnd(), y = rnd() < .18 ? .08 : 0; round.setColorAt(n, cl.setRGB(lerp(.17, .3, k) + y, lerp(.34, .48, k) + y * .6, lerp(.12, .19, k))); } n++;
     };
     for (const [cu, cv, r, k] of WOODS) for (let i = 0, t = 0; i < k * 2.3 && t < k * 9; t++) { const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * r; const before = n; tree(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .55); if (n > before) i++; }
     for (let t = 0; n < NR && t < 4000; t++) tree(lerp(-300, 2200, rnd()), lerp(360, 1300, rnd()));
