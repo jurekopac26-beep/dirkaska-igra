@@ -12,8 +12,8 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, cone, crAt, crowdPut, cyl, gable, nrGround, nrNear, nrSlope, parkedCar, rng } = API;
 
-  // the option (docs/slike/sosnova-dan-dirke/): 'A' the club race day (recommended), 'B' the rallycross day, 'C' the bare minimum
-  const MOZNOST = 'A';
+  // the option (docs/slike/sosnova-dan-dirke/): 'A' the club race day (Matej: default C), 'B' the rallycross day, 'C' the bare minimum
+  const MOZNOST = 'C';
   const MOZ = {
     A: { trak: 1, bale: 1, gume: 0, plot: 0, stanek: 1, pivo: 6, kombiji: 0, stozci: 0, wc: 3, komisarji: 1 },
     B: { trak: 0, bale: 0, gume: 1, plot: 1, stanek: 1, pivo: 3, kombiji: 5, stozci: 0, wc: 4, komisarji: 1 },
