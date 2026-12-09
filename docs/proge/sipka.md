@@ -20,7 +20,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Izvir** (km 2,2, *natural=spring* iz OSM, ~6 m od ceste v bukovem gozdu): kamnit zid s koritom in cevjo proti cesti.
 - **Hiše**: obrisi iz OpenStreetMap ob prelazu, generične; brez imen in napisov.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m), spodaj v meglici ravnina proti Gabrovu.
-- **Cesta**: bela prekinjena sredinska črta (3 m / 6 m, v ostrih ovinkih neprekinjena), opozorilni trikotniki in rdeče-bele table s puščicami v ostrih ovinkih, jeklene varnostne ograje, kjer teren pada.
+- **Cesta**: bela prekinjena sredinska črta (3 m / 6 m, v ostrih ovinkih neprekinjena) na glavni cesti in na dvopasovnem začetku stare ceste za prelazom; ~88 m kamnite kocke tik za prelazom (km 3,51–3,60, OSM `surface=sett`; samo videz, oprijem ostane cestni) brez črt; naprej od km 3,64 (v OSM stranska cesta brez pasov) samo robne črte. Opozorilni trikotniki in rdeče-bele table s puščicami v ostrih ovinkih, jeklene varnostne ograje, kjer teren pada.
 - **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarneyju).
 - **Živali**: srne in lisice v gozdu, zajci, konji na pašnikih grebena.
 - **Prelet**: pred kronometrom kamera preleti progo (START, Serpentina 1, Izvir, Šipčenski prelaz, Serpentina 2, CILJ).
@@ -30,7 +30,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 
 ## Negotovo
 
-- **Črte na cesti**: stara cesta od prelaza proti vrhu ima v resnici morda le robne črte ali nobene; v igri ima sredinsko črto kot glavna cesta (fotografij z istega mesta iz okolja seje ni bilo mogoče preveriti).
+- **Črte na cesti in kocka**: da stara cesta od km 3,64 nima sredinske črte, je sklep iz OSM (stranska cesta brez oznake pasov), ne iz fotografije; ali ima robne črte, ni znano (v igri jih ima). Barva kocke (siv granit) v virih ni zapisana.
 - **Drevesa**: delež iglavcev med bukvami je ocenjen; drevesa so generična, razporejena po rabi tal, ne po resničnih legah.
 - **Stolp**: višina (~31 m) je iz besedilnih virov, oblika poenostavljena (kvadraten stolp, rahlo ožji proti vrhu).
 - **Obcestno znamenje (km 4,2)**: na potrjenem seznamu zanimivosti, a OpenStreetMap ob cesti nima nobenega (*wayside_shrine*, *wayside_cross*), zato ga v svetu ni (ni izmišljeno). Izvir je zdaj iz OSM (točka ob cesti km 2,2; drug izvir je 72 m od ceste, predaleč).

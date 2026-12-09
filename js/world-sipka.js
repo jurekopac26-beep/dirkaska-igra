@@ -26,6 +26,8 @@
     sat: 0.55, satV: 1.25, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.5, 0.49, 0.46], [0.56, 0.54, 0.5], [0.44, 0.43, 0.41], [0.6, 0.57, 0.52], [0.48, 0.46, 0.42], [0.46, 0.46, 0.43]],   // (the sandstone and the schist of the cuttings: grey, a little warm)
     centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,
+    setts: [[3508.5, 3596.2]],   // (OSM: the old road just past the saddle, surface=sett; the look only)
+    noCentre: [[3508.5, 3596.2], [3638.1, 1e9]],   // (no centre line on the setts, nor on the old road past OSM's two-lane tertiary stretch: a service road without lanes)
     chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.51, 0.48],
     fans: [[0.95, 0.95, 0.95], [0.16, 0.5, 0.3], [0.84, 0.14, 0.14], [0.98, 0.82, 0.14], [0.14, 0.3, 0.62], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7], [0.5, 0.36, 0.22]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.18, 0.32, 0.6], [0.66, 0.16, 0.14], [0.55, 0.56, 0.58], [0.7, 0.66, 0.56]],   // (no black or very dark car: CLAUDE.md)

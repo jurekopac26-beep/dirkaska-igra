@@ -5,7 +5,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // south): 4.8 km from the north side of the road over the pass (I-5) at ~1064 m, through the beech forest up to the saddle of the pass at
   // ~1206 m, and on from it on the old narrow road up the ridge in three hairpins to just below the summit of Šipka at ~1309 m (the last ~170 m to the top past the line), the stone
   // tower of the monument on top (a generic stone tower after OpenStreetMap's footprint: js/world-sipka.js). One lane each way, the traffic
-  // keeps right, a centre line on the main road and none on the old one, a steel barrier on the drop side. One card, four ways to drive it
+  // keeps right, a centre line on the main road and none on the old one (OSM: past its two-lane start a service road; ~88 m of setts just past the saddle,
+  // surface=sett, the look only: js/world-sipka.js setts, noCentre), a steel barrier on the drop side. One card, four ways to drive it
   // (def.modes): a race against the rivals over the closed road, a time trial, a duel with one rival on the open road (def.traffic) and a run
   // from the police (generic patrol cars: def.police). Only geographic names: no names of the monument, the battles, the people, the huts.
   // The data between the lines »podatki (tools/proga)« and »konec podatkov« and SIPKA_H are written by tools/proga/proga.py (python3
