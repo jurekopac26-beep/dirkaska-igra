@@ -124,7 +124,7 @@
       for (let tx = 0; tx < TW; tx++, o++) {
         const u = lerp(U0, U1, (tx + .5) / TW), wu = u + (fbm(u * .004 + 11, v * .006 + 2) - .5) * 120, wv = v + (fbm(u * .005 - 3, v * .007 + 8) - .5) * 90;
         let sm = 0, am = 1, fq = 1, pw = 1;
-        for (let q = 0; q < 4; q++) { let n = 1 - Math.abs(2 * vnoise(wu * .0042 * fq + q * 7.3, wv * .006 * fq - q * 3.1) - 1); n *= n; sm += n * am * pw; pw = clamp(n * 1.6, 0, 1); am *= .4; fq *= 2.15; }
+        for (let q = 0; q < 6; q++) { let n = 1 - Math.abs(2 * vnoise(wu * .0042 * fq + q * 7.3, wv * .006 * fq - q * 3.1) - 1); n *= n; sm += n * am * pw; pw = clamp(n * 1.6, 0, 1); am *= .4; fq *= 2.15; }
         let cm = 0; const cu = (u + wu) / 2, cv = (v + wv) / 2;
         for (const c of CONES) { const q = (1 - Math.hypot((cu - c[0]) / c[2], (cv - c[1]) / c[3])) * c[4]; if (q > cm) cm = q; }
         RL[o] = cm + sm * .2;
@@ -160,17 +160,18 @@
         if (m > .02) {
           const sg = 1 - .85 * step(1090, 1150, fu) * step(1490, 1430, fu) * step(262, 300, fv) * step(540, 505, fv);   // (the serpentine's slope: an alpine meadow, not a rock slab, as the plan)
           const o2 = Math.min(ty, MR - 4) * TW + tx, gx = RL[o2 + (tx < TW - 5 ? 5 : 0)] - RL[o2 - (tx > 4 ? 5 : 0)], gy = RL[o2 + 4 * TW] - RL[o2 - (ty > 3 ? 4 * TW : 0)],
+            fx2 = RL[o2 + (tx < TW - 2 ? 2 : 0)] - RL[o2 - (tx > 1 ? 2 : 0)], fy2 = RL[o2 + 2 * TW] - RL[o2 - (ty > 1 ? 2 * TW : 0)], fe = clamp((fx2 - .5 * fy2 - (gx - .5 * gy) * .4) * 18, -.3, .3),   // (the rock's fine relief: small ledges and cracks, crisp)
             lit = clamp(.42 + .25 * B(f.sh) + (gx - .5 * gy) * 4.2, 0, 1.2), sd2 = clamp(sl * .95 + Math.hypot(gx, gy) * .2, 0, 1), hd = h;   // (the fine relief: its light, as an emboss towards the sun, and slope)
           const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .05, v * .07) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .03 + gw, v * .022 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .03 + 8) * 5) / 5,
             rc = (lerp(.5, .59, st) + ob * .06 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
-          const sp = [u, v], pm = [-9, -9, -9, -9], jn = (n1 - .5) * .5 + (n3 - .5) * .5;
+          const sp = [u, v], pm = [-9, -9, -9, -9], lf = step(1000, 900, u), jn = (n1 - .5) * .5 + (n3 - .5) * .5 + lf * ((vnoise(u * .085 + 4, v * .011 - 2) - .5) * .5 + (n2 - .5) * .08);   // (the left massifs: their rock's edge broken by gullies down the slope, not soft blobs)
           for (const [pu, pv, ru, rv, kd] of MASIVI) { const dq = 1 - Math.hypot((sp[0] - pu) / ru, (sp[1] - pv) / rv) + jn; if (dq > pm[kd]) pm[kd] = dq; }
-          const pr = step(0, .22, pm[1]), ps = step(.05, .2, pm[2] + (n2 - .5) * .25), pt = step(0, .3, pm[3]), steep = step(.36, .5, sd2);
+          const pr = step(0, .22 - .12 * lf, pm[1]), ps = step(.05, .2, pm[2] + (n2 - .5) * .25), pt = step(0, .3, pm[3]), steep = step(.36, .5, sd2);
           mix(.09 * fc, .16 * fc, .125 * fc, step(.1, .35, m) * (.55 + .45 * step(.12, .26, B(f.fo) + m * .3)) * (1 - steep * step(-.45, -.05, pm[1])) * (1 - pr) * (1 - .8 * pt));   // (the fir forests: the massifs' cloak, off the faces)
-          mix(rc * .91, rc * .97, rc * .99, Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))));   // (the rock: warm and pale, on the steep faces and where the plan bares it)
+          const ra = Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))); mix(rc * .91, rc * .97, rc * .99, ra);   // (the rock: warm and pale, on the steep faces and where the plan bares it)
           mix(.37 + .07 * st, .41 + .07 * st, .33 + .05 * st, pt * (1 - pr) * (.8 + .2 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
           const sa = clamp(ps + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1); mix(.95, .96, .99, sa);   // (the snow: on the gentler ground of the tops; none on the faces)
-          L = lerp(L, lerp((.38 + .68 * Math.min(lit, 1)) * (.7 + .3 * step(.03, .22, B(f.sh))), .8 + .24 * lit, sa), step(.02, .25, m));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
+          L = lerp(L, lerp((.38 + .68 * Math.min(lit, 1)) * (.7 + .3 * step(.03, .22, B(f.sh))), .8 + .24 * lit, sa), step(.02, .25, m)) * (1 + fe * ra * (1 - sa));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
         }
         r *= L * 1.05; g *= L; b *= L * (L < .8 ? (m > .1 ? 1.12 : 1.22) : 1.04);   // (the warm afternoon: the sunny side warmer, the shade bluer)
         const dr = B(f.rd); if (dr < 34) { mix(.2, .33, .19, step(15, 20, dr) * (1 - step(24, 34, dr)) * (.25 + .5 * n2)); mix(.4 + .06 * n2, .43 + .06 * n2, .34, (1 - step(8, 13, dr + (n1 - .5) * 4)) * .55); }   // (the river's banks)
@@ -400,10 +401,17 @@
     for (let t = 0, n = 0; n < 32 && t < 1500; t++) {   // (the farmhouses)
       const u = lerp(0, 1900, rnd()), v = lerp(380, 1060, rnd()), L = landH(u, v);
       if (L.s > -20 || L.m > .3 || L.e < 1.35 || segD(u, v, RIVER) < 30 || onDio(u, v) || PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;
-      const w = toWorld(u, v); boxes.push([w[0], w[1], w[2], 2.3, 1.4, 1.8, [.88, .85, .78], rnd() * 3]); tops.push([w[0], w[1] + 1.4, w[2], 2.3, 1.8, rnd() < .7 ? [.68, .33, .25] : [.5, .36, .28], boxes[boxes.length - 1][7]]); n++;
+      const w = toWorld(u, v); boxes.push([w[0], w[1], w[2], 2.3, 1.4, 1.8, [.88, .85, .78], rnd() * 3, 1]); tops.push([w[0], w[1] + 1.4, w[2], 2.3, 1.8, rnd() < .7 ? [.68, .33, .25] : [.5, .36, .28], boxes[boxes.length - 1][7]]); n++;
     }
     const bx = new T3.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0);
-    const walls = new T3.InstancedMesh(bx, lam({ color: 0xffffff }), boxes.length); walls.frustumCulled = false;
+    bx.setAttribute('aWin', new T3.InstancedBufferAttribute(new Float32Array(boxes.map(b => b[8] ? 1 : 0)), 1));   // (the farmhouses' windows: painted on their walls in the shader, no more vertices)
+    const wm = lam({ color: 0xffffff });
+    wm.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'attribute float aWin;\nvarying vec3 vWin;\nvarying vec2 vWinUv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWin = vec3(aWin, abs(normal.y), abs(normal.z)); vWinUv = uv;');
+      sh.fragmentShader = 'varying vec3 vWin;\nvarying vec2 vWinUv;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        if (vWin.x > .5 && vWin.y < .5) { float nw = vWin.z > .5 ? 2. : 1., c = fract(vWinUv.x * nw); float wn = step(.3, c) * step(c, .7) * step(.5, vWinUv.y) * step(vWinUv.y, .74); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .24, .3), wn); }`);
+    };
+    const walls = new T3.InstancedMesh(bx, wm, boxes.length); walls.frustumCulled = false;
     boxes.forEach(([x, y, z, w, h, d, c, a], i) => { walls.setMatrixAt(i, m4.compose(p3.set(x, y - .3, z), q.setFromAxisAngle(up, a || 0), sc.set(w, h + .3, d))); walls.setColorAt(i, cl.setRGB(c[0], c[1], c[2])); });
     add(walls, boxes.length);
     const pr = new T3.CylinderGeometry(.5, .5, 1, 3, 1); pr.rotateZ(PI / 2); pr.rotateX(PI / 2); pr.rotateY(PI / 2); pr.scale(1, .6, 1.15); pr.translate(0, .25, 0);
