@@ -40,5 +40,5 @@
 - © OpenStreetMap contributors (ODbL 1.0): API 0.6, izsek 9,640–9,690° V, 56,163–56,190° S, 28. 11. 2026.
 - Copernicus DEM GLO-30 (že v »Zasluge«); ESA WorldCover 2021 (CC BY 4.0).
 - GEUS Bulletin 35 (2016), »Miocene deposits at Silkeborg, Jylland, and their influence on hydrology«: https://geusbulletin.org/index.php/geusb/article/view/4399
-- Škrjanec: Den Store Danske (lex.dk), »sanglærke« (razširjenost na Danskem, čas petja); NABU (nabu.de), »Feldlerche« (višina petja); Dansk Ornitologisk Forenings Tidsskrift 1951 (pub.dof.dk/artikler/1535), opazovanja letov s petjem (trajanje dviga in spusta); Briefer idr., Behavioral Ecology and Sociobiology 2013 (doi 10.1007/s00265-013-1616-4) in PLOS ONE 2013 (PMC3744454), zlogi in repertoar.
+- Škrjanec: Den Store Danske (lex.dk), »sanglærke« (razširjenost na Danskem, čas petja); NABU (nabu.de), »Feldlerche« (višina petja); Dansk Ornitologisk Forenings Tidsskrift 1951 (pub.dof.dk/artikler/1535), opazovanja letov s petjem (trajanje dviga in spusta); članek v reviji Behavioral Ecology and Sociobiology, 2013 (doi 10.1007/s00265-013-1616-4) in članek v reviji PLOS ONE, 2013 (PMC3744454), zlogi in repertoar.
 - Sminge Sø, fredninger.dk: https://www.fredninger.dk/wp-content/uploads/2016/11/Sminge_Soe.pdf
