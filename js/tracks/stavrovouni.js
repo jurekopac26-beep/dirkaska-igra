@@ -45,6 +45,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Serpentina 4 · 623 m", "d": 4229.0, "say": ["The last hairpin, nearly at the top!", "Hairpin four, the line is close!"]},
       {"n": "Pod samostanom · 636 m", "d": 4440.0, "say": ["Below the monastery walls, the line just ahead!", "Up to the monastery, the summit at last!"]},
     ],
+    // the course flyover before a time trial (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]; the
+    // bare slope, the four hairpins of the last kilometre, the finish below the monastery
+    fly: [[0, 'START'], [1500, 'Golo pobočje'], [3495, 'Štiri serpentine'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, four and a half kilometres up the lone hill, and you start {grid}.", "Here we are at the foot of Stavrovouni. A narrow road, hairpins at the top, and you line up {grid}.", "Welcome to the island's lone hill! {cars} cars heading for the summit. You start {grid}."],

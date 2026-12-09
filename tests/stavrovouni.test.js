@@ -42,6 +42,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   let gmax = -1, gmin = 1; for (let i = T.startIdx; i < T.finishIdx; i++) { gmax = Math.max(gmax, T.grade[i]); gmin = Math.min(gmin, T.grade[i]); }
   check('grades: up nearly all the way (down no more than ~4 %), up to ~15 % at most; ~314 m up from the start to the line', gmax > 0.08 && gmax < 0.16 && gmin > -0.04 && Math.abs(altD(T.raceLen) - altD(0) - 314.2) < 5,
     `steepest ${(gmax * 100).toFixed(1)} % up, ${(gmin * 100).toFixed(1)} % down, ${altD(0).toFixed(1)} -> ${altD(T.raceLen).toFixed(1)} m`);
+  // the course flyover before a time trial (def.fly, Render.pkFly): from the start over the bare slope and the hairpins to the line, in order
+  const F = def.fly || [];
+  check('flyover: START, the bare slope, the four hairpins (at the first one), the finish; the places in order on the road',
+    F.length === 4 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && F.slice(1, -1).every(([d], k) => d > F[k][0] && d < T.raceLen)
+    && Math.abs(F[2][0] - T.names[1].d) < 1, F.map(p => p.join(' ')).join(' | '));
 }
 
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (the scrub and the dry grass

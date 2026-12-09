@@ -10,6 +10,8 @@ Cesta na Stavrovouni, osamljen suh hrib na vzhodnem robu gričevja pod Troodosom
 - **Policija**: beg pred policijo do vrha; patrulje imajo samo generičen napis POLICE.
 - **Imena pod uro**: Golo pobočje · 451 m, Serpentina 1 · 574 m, Serpentina 2 · 590 m, Serpentina 3 · 608 m, Serpentina 4 · 623 m, Pod samostanom · 636 m (samo zemljepisna in opisna imena; brez imena samostana in svetnikov, brez trgovin).
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (zglajena, najtesnejši ovinki odprti na polmer ~9 m), cesta v igri široka 8 m, po en pas v vsako smer. Višine iz Copernicus DEM GLO-30, očiščene: do ~14 % navzgor, navzdol največ ~1 %, +314 m.
+- **Prelet pred kronometrom** (dodelava 9. 12. 2026): kamera preleti progo od starta čez golo pobočje in štiri serpentine zadnjega kilometra do cilja pod samostanom (`def.fly`).
+- **Zvoki okolice** (dodelava 9. 12. 2026): podnebje po pravi legi (34,9° S, vznožje 325 m; prej privzetih 45° in 300 m, zato brez škržatov), zato škržati in čriček v suhem grmičevju, ovce in veter na vrhu; zvon samostanske cerkve na vrhu (OSM, pot 83117602, zvonik na dvorišču). Ob podružnici ob vznožju zvona ni (ni vira).
 - **Brez padca**: padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026); v serpentinah jeklena ograja.
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.stavrovouni` in lastnimi deli v `js/world-stavrovouni.js`):
