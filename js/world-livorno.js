@@ -320,12 +320,31 @@
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
           const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 62) { acc += len; continue; }
-          const ang = Math.atan2(bz - az, bx - ax), y = nrGround(mx, mz), g = scen.get(mx, mz);
-          box(g, mx, y - 0.3, mz, len + 0.2, 0.62, 3.2, ang, bal, null, true);
-          for (const o of [-0.72, 0.72]) box(g, mx - Math.sin(ang) * o, y + 0.32, mz + Math.cos(ang) * o, len + 0.1, 0.16, 0.08, ang, rl, null, true);
+          const ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
+          // (in pieces of at most 6 m, each at its own ground: one box over a segment of up to 170 m lay flat at the midpoint's height, a grey slab
+          // in the air or under the slope; the ballast down to the lower end of its piece, so no gap shows between two pieces on a grade)
+          const np = Math.max(1, Math.ceil(len / 6)), pl = len / np;
+          for (let q = 0; q < np; q++) { const f0 = q / np, f1 = (q + 1) / np, fm = (f0 + f1) / 2, cx = ax + (bx - ax) * fm, cz = az + (bz - az) * fm;
+            if (nrDist(cx, cz) > 62) continue;
+            const y = nrGround(cx, cz), lo = Math.min(y, nrGround(ax + (bx - ax) * f0, az + (bz - az) * f0), nrGround(ax + (bx - ax) * f1, az + (bz - az) * f1)) - 0.3;
+            box(g, cx, lo, cz, pl + 0.2, y + 0.32 - lo, 3.2, ang, bal, null, true);
+            for (const o of [-0.72, 0.72]) box(g, cx - Math.sin(ang) * o, y + 0.32, cz + Math.cos(ang) * o, pl + 0.1, 0.16, 0.08, ang, rl, null, true); }
           for (let t = (50 - acc % 50) % 50; t < len; t += 50) { const px = ax + (bx - ax) * t / len - Math.sin(ang) * 2.6, pz = az + (bz - az) * t / len + Math.cos(ang) * 2.6, py = nrGround(px, pz);
             box(g, px, py - 0.2, pz, 0.25, 6.8, 0.25, ang, [0.6, 0.62, 0.64]); box(g, px + Math.sin(ang) * 1.3, py + 6.1, pz - Math.cos(ang) * 1.3, 0.12, 0.12, 2.8, ang, [0.6, 0.62, 0.64]); exclPush(px, pz, 1.5); }
           acc += len;
+        }
+      }
+      // the tunnels' mouths within sight of the road (Calafuria, Romito): a stone headwall across the track, the dark opening in its face; the
+      // track's open end met there a tunnel's way (LD.rail's tun) and stopped in the air before
+      const tEnds = []; for (const [, tun, fl] of LD.rail) if (tun && fl.length >= 4) tEnds.push([fl[0], fl[1]], [fl[fl.length - 2], fl[fl.length - 1]]);
+      for (const [, tun, fl] of LD.rail) {
+        if (tun || fl.length < 4) continue;
+        for (const [ex, ez, px, pz] of [[fl[0], fl[1], fl[2], fl[3]], [fl[fl.length - 2], fl[fl.length - 1], fl[fl.length - 4], fl[fl.length - 3]]]) {
+          if (nrDist(ex, ez) > 62 || !tEnds.some(([tx, tz]) => Math.hypot(tx - ex, tz - ez) < 3)) continue;
+          const dl = Math.hypot(ex - px, ez - pz) || 1, dx = (ex - px) / dl, dz = (ez - pz) / dl, ang = Math.atan2(dz, dx), y = nrGround(ex, ez), g = scen.get(ex, ez);
+          box(g, ex + dx * 0.8, y - 1, ez + dz * 0.8, 1.6, 9.4, 12, ang, [0.66, 0.6, 0.5], [0.58, 0.53, 0.45]);
+          box(g, ex - dx * 0.06, y - 0.3, ez - dz * 0.06, 0.12, 6.3, 5.2, ang, [0.07, 0.07, 0.08], null, true);
+          exclPush(ex, ez, 8);
         }
       }
       for (const [x, z] of def.brU || []) {   // the railway over the road at Ardenza Terra: a steel deck on stone abutments
@@ -534,6 +553,7 @@
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
+    if (World.ext && World.ext.livornoDan) out.dan = World.ext.livornoDan({ scen, CR, L, sAt, seaD, BR, BLD, excluded, rail: LD.rail, ustja: SC ? SC.ustja : [] }, { gH: nrGround, near: nrNear });   // race day beside the road (js/world-livorno-dan.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
