@@ -104,7 +104,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Chapman's Peak, Južna Afrika (`chapman`) | Svet 727 vrstic. DEM s 30 m zgladi pečine nad morjem (`realizem.md`). | 2 | #1052, #763, #678 | biketraveler |
 | Ella, Šrilanka (`ella`) | Svet 830 vrstic, 6 zanimivosti z vrsticami. Manjkata čajni nasadi kot glavni pas rastja. | 2 | #1167 | biketraveler |
 | Rio do Rastro, Brazilija (`rastro`) | Svet 572 vrstic. Pri 3,9 km je trava, v resnici je več kot pol gozda (`realizem.md`). | 2 | #1060, #1052, #763, #678, #1166 | biketraveler |
-| Tianmen, Kitajska (`tianmen`) | Svet 673 vrstic, 39 zanimivosti. Pobočja so travnata, v resnici je gost gozd (`realizem.md`). | 2 | #763, #678, #1561 | partyslo |
+| Tianmen, Kitajska (`tianmen`) | Svet 673 vrstic, 39 zanimivosti. Pobočja so travnata, v resnici je gost gozd (`realizem.md`); #1561: gozd na strminah, odmev pod stenami po DEM. | 2 | #763, #678, #1561 | partyslo |
 | Santo Antão, Zelenortski otoki (`santoantao`) | Svet 637 vrstic, vse glavne točke. Manjkata lasten zvok in svetloba po kraju. | 1 | #1190, #1019 | biketraveler |
 | Ngorongoro, Tanzanija (`ngorongoro`) | Svet 1049 vrstic. Manjkata pas rastja ob robu kraterja in lasten zvok. | 1 | #1164 | biketraveler |
 | Killar, Indija (`killar`) | Svet 1224 + obcestje 388 vrstic. Ima vse razen lastnega zvoka in številk ovinkov. | 1 | #1130, #1128, #1124, #1121, #1165 | biketraveler |

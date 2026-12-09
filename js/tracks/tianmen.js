@@ -29,6 +29,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc9d2d4, sun: 0xfff0dc, sunI: 1.02, sky: 0xd4dfe6, gnd: 0x4a5636, hemiI: 0.68, tint: [1.0, 1.0, 0.99], sat: 1.04, haze: 0.12, hazeCol: [0.92, 0.95, 1.0], sunOff: [-70, 92, 60], split: [[0.97, 1.0, 1.03], [1.02, 1.0, 0.98]] },   // Tianmen: a humid subtropical day, the sun veiled by the mist, a pale grey-green haze over the cliffs
     say: 'Tianmen',
     zivali: { a: ['macaque'], t: ['lantern', 'signPost'] },
+    // where the engine echoes off the limestone walls (js/sfx.js): [from, to (m after the start line), level], from def.far (the public DEM): rock steeper than
+    // 0.6 above the road within 48-240 m in at least 2 of 16 directions (the most, 9, at ~2200 m); none on the open slope below 1000 m nor on the loop (2700-3500 m)
+    echo: [[1000, 1260, 0.18], [1500, 1780, 0.18], [2050, 2650, 0.2], [3600, 3870, 0.1], [4150, 4215, 0.07]],
     id: 'tianmen', name: 'Tianmen, Kitajska', theme: 'tianmen', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     recId: 'tianmen2',   // (the start on a straight since 15. 11. 2026, 4.22 km: its records and ghost apart from the old 4.83 km road's)
     desc: "Cesta na goro Tianmen nad mestom Zhangjiajie na Kitajskem, imenovana cesta 99 ovinkov: njen zgornji del, od ravnine za 61. ovinkom na 791 m po strmih apnenčastih stenah in skozi subtropski gozd do ploščadi pod Tianmensko jamo na 1.218 m, velikanskim naravnim lokom v steni gore. 4,2 km, 37 oštevilčenih ovinkov (62.–98.), zanka z mostom čez lastno cesto. Dirka s tekmeci, vzpon proti uri, dvoboj med turističnimi avtobusi ali beg pred policijo.",
