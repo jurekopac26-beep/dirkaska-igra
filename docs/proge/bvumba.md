@@ -1,0 +1,15 @@
+# Bvumba, Zimbabve
+
+[← Vse proge](../../README.md#proge) · proga `bvumba` (`js/tracks/bvumba.js`, okolica `js/world-bvumba.js`, podatki `js/data/bvumba.js`)
+
+Ozka asfaltna cesta skozi gorski gozd Bvumba jugovzhodno od Mutare na vzhodu Zimbabveja, tik ob meji z Mozambikom. Z zavoja v gozdu se vzpenja po pobočju, skozi dolgi levi, mimo stranske ceste, skozi zavoje v gozdu in ostri ovinek na sleme, nato po slemenu skozi dvojni desni in zadnji levi proti mejnemu gorovju. Dirka meri 6,31 km (sredinska črta 6,58 km, start 120 m za prvo točko, cilj 150 m pred zadnjo), višine 1314–1628 m, vzpon +300 m. Podaljšana s 4,69 km po zahtevi uporabnika 3. 12. (nove proge 5–10 km, #1162) po isti cesti naprej po slemenu. Ena karta, štirje načini vožnje kot na Isalu: dirka s 13 avti, vožnja proti uri, dvoboj v prometu in beg pred policijo. V Zimbabveju vozijo **po levi** (`leftHand: true`). Naloga P35 (odločitev Mateja 3. 12. 2026 na #1162: ena nova proga iz Azije, Afrike ali Oceanije v državi brez proge na `main`).
+
+- **Značaj:** megleni gorski gozd na ~1300–1600 m, gosto drevje tik ob cesti, svetlozelena trava na jasah in rjava prst, asfalt brez robnikov. Zavita (374 °/km), 49 % ravnin, brez lasnic; vzpon do slemena (~4,4 km), nato valovito po slemenu.
+- **Oblika proge:** sredinska črta iz OpenStreetMap (`tools/proga-podatki.py`, `tools/bvumba/config.json`), proga in podatki okolice iz `python3 -I tools/bvumba/build.py track|world` (ne urejaj `js/tracks/bvumba.js` in `js/data/bvumba.js` ročno). Podlaga asfalt, širina 9 m (prava cesta je ožja, razširjena na dirkalno širino). Višine: Copernicus DEM GLO-30 brez krošenj (Meta / WRI), zglajene.
+- **Izletna cona:** v OSM ob cesti ni stavb, zidov, ograj, mostov, predorov ali prepadov (0 % dolžine); drevesa niso ovira.
+- **Znamenitosti (potrdi Matej):** OSM ob tej cesti nima poimenovanih znamenitosti, zato so opisne: gorski gozd Bvumba (krošnje Meta / WRI ob vsej progi), stranska cesta pri ~2,8 km (neasfaltirana cesta iz OSM), zavoji v gozdu, ostri ovinek pri ~3,7 km, sleme na koncu vzpona (~4,4 km), dvojni desni na slemenu (~4,9 km) in zadnji levi (~6,0 km).
+- **Okolica (do ~70 m od ceste):** gozd po višini krošenj in rabi tal ESA WorldCover, trava na jasah, zemeljske poti iz OSM, ki se priključijo cesti; ob robovih nizek zemeljski rob (nevidna ograja prepreči izlet). Živali: pavijani, govedo, kokoši; ob cesti kupi drv. Dlje samo teren po višinah.
+- **Imena na zaslonu:** samo zemljepisna in opisna (Gozd Bvumba, Stranska cesta, Zavoji v gozdu, Ostri ovinek, Sleme, Dvojni desni, Zadnji levi).
+- **Medalje (vožnja proti uri):** suho 184 / 194 / 208 s, dež 231 / 242 / 260 s (serijski reli avto na avtopilotu 182,6 s × 1,01 / 1,06 / 1,14; dež × 1,25 kot Gako).
+- **Približki:** enotna dirkalna širina, zemeljski rob namesto jarkov, razporeditev dreves po krošnjah, svet `js/world-bvumba.js` izhaja iz graditelja Gaka (barve tal, gozd, asfalt in živali so svoji).
+- **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.
