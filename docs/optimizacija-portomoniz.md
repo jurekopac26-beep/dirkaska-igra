@@ -13,4 +13,6 @@ Lastnik: partyslo (O-3-16)
 
 **Prekrivanje:** `js/world-portomoniz.js` spreminjata #840 in #982 (croatiadata), #1254 pa `js/tracks/portomoniz.js` in `js/world-portomoniz-obala.js`: teh datotek oz. hunkov ne spreminjaj; pred začetkom preglej `gh api repos/jurekopac26-beep/dirkaska-igra/pulls/1254/files`. Podatkov proge (os, višine, zanimivosti) ne spreminjaj.
 
-**Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/portomoniz.test.js`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
+**Konec:** `npm run test:related`, `node tools/stamp.js --check`, `node tests/portomoniz.test.js`, golden samo prek `golden.yml` v Actions (O-1-32); commit lokalno, push največ enkrat na uro.
+
+**Rezultat (9. 12.):** lastni del proge (`world-portomoniz.js`) ima samo ~16 klicev / 50k oglišč, zato je sprememba v `buildPrelaz` z dovoljenjem #1162: `L.lineK` (črte in bankina v skupnih mrežah po `lineK` kosov ceste, asfalt in rob ostaneta po 60 vzorcev); privzeto `lineK = 1` = brez spremembe na drugih progah, Porto Moniz `lineK: 99`. Najtežji okvir 295 → 273 klicev (−7 %), oglišča 818 → 859 tisoč (pod 900 tisoč); slika enaka (ista geometrija, manj mrež). Cilj −15 % ni dosežen: vsak nadaljnji prihranjen klic stane 3–5 tisoč oglišč (poskusi `chunkK` 5. 12.), večji prihranek je v #1452 in `world-chase-bt6.js`.
