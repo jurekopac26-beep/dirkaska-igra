@@ -29,8 +29,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Moldo-Ashuu, Kyrgyzstan', desc: 'The Moldo-Ashuu pass in the inner Tian Shan (Kyrgyzstan): the upper part of the gravel serpentines up the south side of the Moldo-Too range towards the lake Song-Köl. 8 km of narrow road on a shelf in the steep grassy slope, from 2,759 m up four hairpins and a sharp bend, past two viewpoints over the valley, to the pass at 3,234 m. No trees, horses, sheep and yaks on the pastures by the road. A race against rivals, a time trial and a duel in the traffic.' },
     roadSurface: 'makadam', runoff: 0.3, inner: 2.2, side: 2.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: MOLDOASHUU_H.map((h, i) => [i / (MOLDOASHUU_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [246, 259, 278], wet: { cs: [310, 325, 350] } },
+    // medal times of the time trial (s), dry and in the rain, in winter and in the snow (the gravel already snowy: the snow does not add to it, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    medals: { cs: [246, 259, 278], wet: { cs: [310, 325, 350] }, winter: { cs: [391, 410, 441], wet: { cs: [391, 410, 441] } } },
     // the traffic of the open road (the duel): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a remote summer
     // road to the lake: off-roaders and cars of the visitors, the herders' vans and old trucks, hardly a bus, a few motorbikes
     traffic: { mix: [0.5, 0.26, 0.02, 0.1, 0.12], bike: 5000 },
@@ -45,6 +45,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Serpentina 4 · 3.166 m", "d": 6982.0, "say": ["The last hairpin, the pass is in sight!", "Hairpin four, and up onto the ridge!"]},
       {"n": "Prelaz Moldo-Ašuu · 3.234 m", "d": 7950.0, "say": ["Up onto the Moldo-Ashuu pass, the lake Song-Köl beyond!", "The line on the pass, more than three thousand two hundred metres up!"]},
     ],
+    // flyover before the race (render.js, game.js): the named places of the road, from the OSM line
+    fly: [[0, 'START'], [406, 'Serpentina 1'], [1375, 'Serpentina 2'], [2443, 'Serpentina 3'], [4283, 'Razgledišče'], [5038, 'Oster zavoj'], [6982, 'Serpentina 4'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, eight kilometres of gravel and four hairpins up to the pass, and you start {grid}.", "Here we are on the serpentines of Moldo-Ashuu, high in the Tian Shan. A race up to the pass, and you line up {grid}.", "Welcome to Kyrgyzstan! {cars} cars on a narrow gravel shelf. You start {grid}."],

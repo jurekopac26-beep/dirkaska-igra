@@ -154,6 +154,8 @@ try {
   T.check('Medvode: its villages, the Sava and the lake, its churches', has('medvode', 'vas') && has('medvode', 'reka') && has('medvode', 'jezero') && Z.medvode.rows.filter(r => r[2] === 'zvon').length >= 3, JSON.stringify(Z.medvode.rows.slice(0, 12)));
   T.check('Nürburg: the forest most of the way, and its villages', cover('nring', 'gozd') > 0.5 && has('nring', 'vas'), 'forest ' + cover('nring', 'gozd').toFixed(2));
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));
+  // (Moldo-Ašuu, #1298: in PLACE at 2,759 m and 41.66° N, the bare pass road: the wind there all the way, stronger near the top)
+  T.check('Moldo-Ašuu: the wind on the bare pass, stronger at the top', has('moldoashuu', 'veter') && Z.moldoashuu.windHi > Z.moldoashuu.windLo, Z.moldoashuu ? JSON.stringify([Z.moldoashuu.windLo, Z.moldoashuu.windHi, cover('moldoashuu', 'veter').toFixed(2)]) : 'no zones');
   T.check("Chapman's Peak: the sea", cover('chapman', 'morje') > 0.2, 'sea ' + cover('chapman', 'morje').toFixed(2));
   T.check('Marrakesh (in the town): little forest, no village of its own', cover('marrakesh', 'gozd') < 0.2 && !has('marrakesh', 'vas'), 'forest ' + cover('marrakesh', 'gozd').toFixed(2));
   // (nabor 3: the herds where World.life put cows or sheep by the road, a town's traffic and pigeons, a circuit's announcer by its stands)

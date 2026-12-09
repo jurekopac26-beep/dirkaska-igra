@@ -124,6 +124,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
+  // (winter: the gravel already snowy, so the falling snow does not add to it (docs/dez-sneg.md): the same times in winter and in the snow)
+  const W = M.winter;
+  check('winter medals: gold < silver < bronze, slower than the dry summer, the snow not slower than winter', W && asc(W.cs) && asc(W.wet.cs) && W.cs[0] > M.cs[0] && W.wet.cs[0] >= W.cs[0], W ? `winter ${W.cs.join('/')} s, snow ${W.wet.cs.join('/')} s` : 'none');
+}
+
+// 9. the flyover before the race: from the start, the named places of the road in order, to the finish
+{
+  const F = def.fly || [], ok = F.length >= 4 && F[0][0] === 0 && F[F.length - 1][0] === -1 && F.slice(0, -1).every((f, i) => !i || f[0] > F[i - 1][0]) && F.slice(1, -1).every(f => (def.names || []).some(n => n.d === f[0]));
+  check('flyover: start, the named places in order, the finish', ok, F.map(f => f[0] + ' ' + f[1]).join(', '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
