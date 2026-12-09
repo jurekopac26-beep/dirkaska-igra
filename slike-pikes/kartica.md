@@ -6,6 +6,8 @@ Slike so **makete**: prava igra, kamera `chase`, 1280×720, elementi začasno vr
 
 **Različica 2 (9. 12.):** postavitev po uporabnikovih primerjalnih fotografijah (fotografije niso v repozitoriju): vse je vezano na rob asfalta in na ograjo, v merilu avta (1,9 m). Vreče ~1 m na 3,6 m vzdolž cele zunanje strani serpentine, ~1,5 m od asfalta, nekatere ležeče, 3 na notranjem temenu; vozila v vrsti vzporedno s cesto, terensko vozilo na notranji strani; WC ob cesti; gledalci v gručah na stolih na pobočju in v 2–4 vrstah za ograjo; kupolasti šotori ~3 m v umirjenih barvah; na cilju redar s karirasto zastavo na betonskih kockah, modra oblazinjena zapora. Cesta v igri je ~14 m (halfWidth 7), zato elementi ob njej delujejo manjši kot na fotografijah.
 
+Ponovni pregled videa po odsekih: zgoraj jeklene ograje ~2 m od asfalta (ne ob oddaljeni zapori), vozila na izogibališču poševno z nosom k cesti, vrsta 5 prenosnih WC; na cilju skupina redarjev v odsevnih jopičih za ciljno črto.
+
 ## Možnosti
 
 - **A – malo:** samo varnost, brez ljudi: bele vreče na temenih serpentin, oranžna mrežasta ograja, jeklene ograje, stožci, oranžno-bele plastične pregrade.
@@ -29,8 +31,8 @@ Meja: ~300 klicev, ~900 tisoč oglišč; golden `pikes` 137 klicev (največ 151)
 | Start | 116 / 280 | 118 / 341 | 118 / 361 | 118 / 443 |
 | Gozd | 103 / 331 | 105 / 356 | 105 / 363 | 105 / 397 |
 | Serpentina | 98 / 272 | 100 / 280 | 100 / 285 | 100 / 304 |
-| Zgoraj | 82 / 210 | 84 / 229 | 84 / 237 | 84 / 296 |
-| Cilj | 84 / 166 | 86 / 180 | 86 / 187 | 86 / 212 |
+| Zgoraj | 82 / 210 | 84 / 232 | 84 / 241 | 84 / 300 |
+| Cilj | 84 / 166 | 86 / 180 | 86 / 189 | 86 / 214 |
 
 - Maketa je ena mreža (+2 klica s senco), neindeksirana, zato so oglišča v maketi precenjena. Prava izvedba: ocena **+3 do +6 klicev**, oglišč manj kot v maketi (indeksirano, instance).
 - Ocena za celo progo: A ≈ +40 tisoč oglišč, B ≈ +55 tisoč, C ≈ +120 tisoč (v kadru največ toliko kot v tabeli).
