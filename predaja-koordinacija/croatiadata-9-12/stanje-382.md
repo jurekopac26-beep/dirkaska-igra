@@ -1,12 +1,12 @@
-**STANJE croatiadata · 22.00** (vsako uro, Matej 19.55)
+**STANJE croatiadata · 23.00** (vsako uro, Matej 19.55)
 
-**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam (UKAZ 21.45 #1625: vrsta CI 223, ALARM, O-8-8).
-**UKAZ 18.50 prebran**, UKAZ 20.45 in 21.45 prebrana. Novih odločitev Mateja od 21.00 ni.
+**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam (UKAZ 22.45 #1625: vrsta CI 210, v teku 15, alarm zastoja velja, O-8-8).
+**UKAZ 18.50 prebran**, UKAZ 20.45, 21.45 in 22.45 prebrani. Matej 22.35: nove kartice na strani Odločitve (#1679 El Jem, #1595, #1596), izvede koordinacija biketraveler. Za croatiadata novih odločitev od 22.00 ni.
 
 **Teče:** nič s kodo.
 - Jqhn (#1503 Maracas) in MYfh (#1645 Chapman's Peak): blokirani, nepotisnjen spoj z `main`, čakata »Zavrzi« ali »Potisni«. Brez commita več kot 2 h, a imata nepotisnjeno delo, zato ju ne arhiviram.
 
-**KONEC od 21.00 (arhivirani, nepotisnjenega dela ni):**
+**KONEC od 22.00:** nič. Zadnja KONEC (21.00–22.00, arhivirani):
 - #1643 (`meni/kamere-cd-2`): **Ready for review**, e92d1c7; `flight: false` za 6 prog brez heli json; menu.test 319/319, test:related 46/46.
 - #1733 (`meni/kamere-cd-3`, osnutek, osnova `meni/kamere-cd-2`): 7 preletov (medeu, silkeborg, tapini, tatev, trebevic, tuzla, zandvoort); pikesg izpuščen (različica Pikes). Zadnji commit brez polnega test:related. Združi se po #1643.
 
@@ -14,7 +14,8 @@
 - #1663 Livorno: veja briše teste zamrznjenih prog; ne dotikam se.
 - #1516: pade 12 testov; #1517 Buriram: rebase in drugi push.
 - #1356: `races.test.js` pade (29/30).
-- Golden stoji, dokler se vrsta CI ne sprazni (najstarejši tek čaka od 17.49, meja 6 h ob 23.49).
+- Golden stoji, dokler se vrsta CI ne sprazni (po UKAZ 22.45 najstarejši zagon čaka od 7. 12.); Združevanje 23.30 samo, če se vrsta sprosti.
+- Ob 23.30 koordinacijo vseh računov prevzame biketraveler (#1625).
 
 **Vprašanja (Matej):**
 1. #1503 / #1645: »Zavrzi« ali »Potisni«?
