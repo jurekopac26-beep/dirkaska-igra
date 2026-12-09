@@ -93,10 +93,10 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let len = 0, far = 0;
   for (const W of D.WAYS) for (let q = 1; q + 3 < W.length; q += 2) { len += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); }
   for (const W of D.WAYS) for (let q = 1; q + 1 < W.length; q += 2) if (near(W[q], W[q + 1]).off > 70) far++;
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iR = html.indexOf('js/world-bikernieki-obcestje.js'), iP = html.indexOf('js/world-bikernieki-poti.js');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), iR = html.indexOf('js/world-bikernieki-obcestje.js'), iP = html.indexOf('js/world-bikernieki-poti.js'), iD = html.indexOf('js/world-bikernieki-dan.js');
   check('paths: over 5 km of OSM paths, tracks and footways within ~62 m, each of a known class, none past 70 m; 10 benches, bins, 4 logs, the bar; loaded after the roadside builder',
     D.WAYS.length >= 60 && len > 5000 && D.WAYS.every(W => W[0] >= 0 && W[0] <= 5 && W.length >= 5 && W.length % 2 === 1) && !far &&
-    D.BENCH.length === 20 && D.BINS.length >= 8 && D.LOGS.length === 8 && D.BARS.length === 2 && iR > 0 && iP > iR,
+    D.BENCH.length === 20 && D.BINS.length >= 8 && D.LOGS.length === 8 && D.BARS.length === 2 && iR > 0 && iP > iR && iD > iP,
     `${D.WAYS.length} ways, ${Math.round(len)} m, ${far} points past 70 m; ${D.BENCH.length / 2} benches, ${D.BINS.length / 2} bins, ${D.LOGS.length / 2} logs, ${D.BARS.length / 2} bar`);
 }
 // 5c. no double drawing: the ways this builder draws (its DRAWN classes, less ELSEWHERE) do not lie on js/world-realizem15-bikernieki.js's ways
