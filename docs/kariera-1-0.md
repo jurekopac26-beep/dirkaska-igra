@@ -98,8 +98,8 @@ Odločeno (`kariera-1` in `kariera-2`, možnost 1): štiri stopnje. Vsaka ima po
 | Stopnja | Pokali dirkališč (dolžina kroga) | Pokali cest (dolžina) |
 |---|---|---|
 | 1 · Začetnik | Kildare, Aguascalientes, Sosnová, Kågeröd, Pembrey, Silkeborg (1,1–2,3 km) | Ghoufi, Ujarrás, Cusco, El Jem, Koli (0,6–2 km) |
-| 2 · Klub | Hiva, Quezaltepeque, Biķernieki, Lombok, Zandvoort, Montréal, Buriram (3,0–4,5 km) | Isalo, Savusavu, Seul, Portobelo, Ngorongoro, Koror, Mombasa, Isuna, Bâlea, Luanda (2,5–3,5 km; 2 pokala) |
-| 3 · Celina | Termas de Río Hondo, Tuzla, Lusail, Sakhir, Sepang (4,8–5,5 km) | Ella, Llogara, Porto Moniz, Rio do Rastro, Tianmen, Killar, Chapman's Peak, Gudauri, Izoard, Sa Calobra, Furka, Kotor, Medeu, Kanaba, Canaries, Santo Antão (3,9–5 km; 3 pokali) |
+| 2 · Klub | Hiva, Quezaltepeque, Biķernieki, Lombok, Zandvoort, Montréal, Buriram (3,0–4,5 km) | Isalo, Savusavu, Seul, Portobelo, Ngorongoro, Koror, Mombasa, Isuna, Bâlea (2,5–3,5 km; 2 pokala) |
+| 3 · Celina | Termas de Río Hondo, Tuzla, Lusail, Sakhir, Sepang (4,8–5,5 km) | Ella, Llogara, Porto Moniz, Rio do Rastro, Tianmen, Killar, Chapman's Peak, Gudauri, Izoard, Sa Calobra, Furka, Kotor, Medeu, Kanaba, Canaries, Santo Antão, Luanda (3,9–5 km; Luanda 4,3 km po podaljšavi 9. 12., meja stopnje 3,7 km; 4 pokali) |
 | 4 · Legende | Legende: Bathurst, Spa, Štajerska, Nürburg (4,3–20,7 km); Dolge proge, po en krog: Livorno, Hakone (19,1 in 26,7 km) in cesta Los Caracoles (10,8 km) | kronometri: Harju, Katu-Jaryk, Pikes Peak, Pikes Peak (makadam); finale: Veliko prvenstvo (`kariera-7`) |
 
 - **Vse proge**: vseh 60 pravih prog je na poti, vsaka vsaj enkrat. Pokal ima največ 6 dirk; ko jih je več, nastane nov pokal iste stopnje.

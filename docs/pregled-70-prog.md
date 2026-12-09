@@ -92,7 +92,7 @@ Po združitvi enega ali več PR izvedi **en ukaz**: `git fetch origin && node to
 | 55 | London, Anglija | `london` | zamrznjena (na odločitev) | 1,8 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 56 | Longford, Avstralija | `longford` | zamrznjena (test) | 7,0 km | da | da | da | da | da | **ne** | da | ni omenjena | da | README Zasluge; izletna cona ni opisana |
 | 57 | Longyearbyen, Norveška | `longyearbyen` | zamrznjena (test) | 4,3 km | da | da | da | **ne** | da | da | da | ni omenjena | da | lang.js; izletna cona ni opisana |
-| 58 | Luanda, Angola | `luanda` | main | 3,5 km | da | da | da | da | da | da | da | mestna? | da | — |
+| 58 | Luanda, Angola | `luanda` | main | 4,3 km | da | da | da | da | da | da | da | mestna? | da | — |
 | 59 | Lusail, Katar | `lusail` | main | 5,4 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 60 | Mã Pí Lèng, Vietnam | `mapileng` | main | 1,0 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 61 | Marrakesh, Maroko | `marrakesh` | zamrznjena (na odločitev) | 3,0 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
