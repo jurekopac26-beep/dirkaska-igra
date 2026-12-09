@@ -122,7 +122,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9d3dc, sun: 0xfff1de, sunI: 1.08, sky: 0xa9c3dc, gnd: 0x4d5f3e, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [-52, 86, 72], split: [[0.96, 0.99, 1.05], [1.03, 1.0, 0.96]] },   // Seoul: a clear spring afternoon, the city's haze in the distance, the sun from the south-west
-    say: 'Seoul', rainP: 0.22,   // (rain on about one race in five: 80.9 days a year with 1 mm or more, WMO climate normals 1981-2010, Seoul station 47108)
+    say: 'Seoul', rainP: 0.22,
     zivali: { a: ['magpie'], t: ['signPost', 'vending', 'picnic'], city: true },   // (Namsan's park: the magpies of every Seoul park; the signposts, the vending machines and the benches by the paths)
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
@@ -131,7 +131,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.3, inner: 1.6, side: 1.6, offSurface: 'paving', noCurbs: true, noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 8, noBirds: true,
     elev: SE_H.map((h, i) => [i / (SE_H.length - 1), h / 10]),
     widths: %(widths)s,
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics);
+    // the rain (rainP above) on about one race in five: 80.9 days a year with 1 mm or more (WMO climate normals 1981-2010, Seoul station 47108)
     medals: { cs: %(mcs)s, wet: { cs: %(mwet)s }, winter: { cs: %(mwin)s, wet: { cs: %(msnow)s } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the park's
     // roads are the buses' (the city's green buses up to the tower), the taxis and the tourists' cars, the delivery vans and scooters below in the town
