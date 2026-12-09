@@ -214,6 +214,7 @@
       exclPush(mx, mz, 9); CR.exclAdd(mx, mz, 7);
     }
     agHalls(K);
+    if (World.ext.aguascalientesDan) World.ext.aguascalientesDan(K);   // (the race day: js/world-aguascalientes-dan.js)
   }
   // the industrial estates north and east of the circuit (def.sk.ind, tools/aguascalientes/build.py: OSM's landuse=industrial where ESA
   // WorldCover has it built up; OSM has no outlines there, so the halls stand on a grid along the estates' blocks): low halls of pale
