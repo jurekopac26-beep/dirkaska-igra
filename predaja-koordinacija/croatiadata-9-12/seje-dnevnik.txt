@@ -94,3 +94,4 @@
 17.55 C poslan Batangas, Furka, Ngorongoro, Isuna, Santo Antão; nove seje C: KstY5 (#1715,#1719,#1720 +Ready), JLTt (#1709,#1707,#1708,#1713), LZke (#1711,#1717,#1712)
 18.00 arhiv Portobelo, Furka, Batangas (partyslo); nove seje #1552 LL589, #1490 HQEK, #1553 KTZJ; teče 11+1; poročilo #1626, STANJE
 17.59 Isuna #1716 (bc976e4, Ready) in Ngorongoro #1729 (2965bad, Ready – sama seja, Ready Matej za 18-skupino ni omenil) končani, seji arhivirani. Batangas: potrjeno partyslo.
+18.25 arhiv #1553, #1490, #1552, Santo Antão, Koli, Medeu; UKAZ 18.22: nove JyJB (preleti serija 3, meni/kamere-cd-3), KWUA (#1643 CI+Ready); spori KYJo #1517, KZfu #1663, Jqhn #1503, MYfh #1645; teče 9+1; poročilo #1626 7559851173, STANJE
