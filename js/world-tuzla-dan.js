@@ -20,7 +20,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crowdPut, cyl, nrGround, nrNear, rng } = API;
 
-  const VER = (() => { try { const v = (new URLSearchParams(location.search).get('tzdan') || '').toUpperCase(); if (v === 'A' || v === 'B' || v === 'C') return v; } catch (_) { } return 'B'; })();
+  const VER = (() => { try { const v = (new URLSearchParams(location.search).get('tzdan') || '').toUpperCase(); if (v === 'A' || v === 'B' || v === 'C') return v; } catch (_) { } return 'C'; })();
 
   World.ext.tuzlaDan = function (o) {
     const T = API.T, def = T.def, L = T.len, R = rng(9431), { scen, exclPush, excluded, CR } = o, naCesti = o.naCesti || (() => false);
