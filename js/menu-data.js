@@ -136,7 +136,15 @@ window.MENU = {
   "tatev": 300,
   "trebevic": 300,
   "tuzla": 240,
-  "zandvoort": 240
+  "zandvoort": 240,
+  "chamarel": 300,
+  "envalira": 240,
+  "hiva": 240,
+  "isalo": 300,
+  "kagerod": 240,
+  "kildare": 240,
+  "killar": 300,
+  "krasnahorka": 300
  },
  "routeMaps": {
   "aguascalientes": {
@@ -771,6 +779,50 @@ window.MENU = {
    "alt": [
     810,
     1111
+   ]
+  },
+  "chamarel": {
+   "start": "Chamarel",
+   "finish": "Black River Gorges",
+   "alt": [
+    35,
+    382
+   ]
+  },
+  "envalira": {
+   "base": 2386
+  },
+  "hiva": {
+   "base": 99
+  },
+  "isalo": {
+   "start": "Ranohira",
+   "finish": "Isalo Massif",
+   "alt": [
+    856,
+    819
+   ]
+  },
+  "kagerod": {
+   "base": 83
+  },
+  "kildare": {
+   "base": 89
+  },
+  "killar": {
+   "start": "Killar",
+   "finish": "Pangi Valley",
+   "alt": [
+    2454,
+    2466
+   ]
+  },
+  "krasnahorka": {
+   "start": "Krásnohorské Podhradie",
+   "finish": "Krásna Hôrka",
+   "alt": [
+    450,
+    283
    ]
   }
  },
