@@ -165,7 +165,7 @@
       vehicles(Math.min(sMax, s1 + 12), M === 'C' ? 2 : 3, -sd, 5.5, 0);
       for (const side of [-1, 1]) for (let k = 0; k < 3; k++) trafficCone(pt(Math.min(sMax, s1 + 8 + k * 2.4), side, 0.35));
     }
-    ctx.out.ujarrasDan = { moznost: M, obj: nObj, staff: nStaff, fans: nFan };   // (read by the tests and tools/obremenitev.mjs's notes)
+    ctx.out.ujarrasDan = dan.last = { moznost: M, obj: nObj, staff: nStaff, fans: nFan };   // (read by the tests and tools/obremenitev.mjs's notes)
   };
   dan.moznost = 'A';
   World.ext.ujarrasDan = dan;
