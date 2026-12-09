@@ -68,6 +68,8 @@ Uporabnik dela na več računih. Seja vidi samo seje, strani in opravila po urni
 
 Stran 1: vprašanja so kartice z oštevilčenimi gumbi (številka kot tabla s številko ceste, priporočena možnost označena), slike se povečajo s tapom, opomba k odgovoru je neobvezna, »Spremeni odgovor« popravi napačen tap. Odgovorjena in zastarela so spodaj v zloženih seznamih. Pri odgovorjenem vprašanju stran pokaže, kdaj ga seja prebere oziroma da ga je prebrala. Zmožnosti strani: `db` (zbirki `vprasanja` in `zbiranje`) in `assets` (slike). Izvorno kodo dobi lastnik z `Artifact` `read` in jo z istim `url` objavi znova.
 
+Pregled na vrhu strani: zapis `odlocitve/_pregled` (polja `naMain`, `cakaZdruzitev`, `cakaKlik`, `cas`) ob vsakem krogu osveži koordinacija jure.kopac26 z db_write.
+
 ## Kako seja zapiše vprašanje
 
 `ArtifactData` `set` v zbirko `vprasanja`. Id dokumenta je kratko ime brez presledkov (npr. `hakone-12`, `garaza-7`). Vsako vprašanje je svoj dokument (svoj odgovor).
