@@ -3892,11 +3892,11 @@
  "sipka/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 167.24,
+  "winner": 164.43,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7382560d4fdade8a19226ab8"
+  "digest": "4fc08f146fdcfc0f700de470"
  }
 }

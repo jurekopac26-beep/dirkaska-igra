@@ -7630,16 +7630,16 @@
   }
  },
  "sipka/car/cs": {
-  "digest": "b0db16fae25344d47ec2c5c2",
-  "lead": 1716.7,
+  "digest": "389a90aad1d2a720c22f4928",
+  "lead": 1721,
   "car0": [
-   768.95,
-   572.76
+   817.38,
+   608.71
   ],
   "cover": {
-   "dmg": 0.47,
-   "loose": 1,
-   "rescues": 1,
+   "dmg": 0.49,
+   "loose": 3,
+   "rescues": 0,
    "repairs": 0
   }
  }
