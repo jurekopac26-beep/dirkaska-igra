@@ -132,7 +132,7 @@
   //      at the canopies. No lettering, no emblems (no red cross: a protected sign). Static scenery in the builder's chunks, beyond the
   //      barriers and off the service roads: nothing collides. Own random stream. Its level: SP_DAN ('A' the canopies, fences and staff
   //      only; 'B' and the fans on the banks, the motorcycles and the buses; 'C' and the fans at every big corner too)
-  const SP_DAN = 'B';   // (B chosen; A and C: the pictures in docs/slike/sepang-dan-dirke/)
+  const SP_DAN = 'C';   // (C chosen by Matej, 9. 12.; A and B: the pictures in docs/slike/sepang-dan-dirke/)
   const SP_FANS = true;   // the fans on the banks (with their umbrellas and fences): false leaves B without them (as A recommends, until Matej's choice)
   function spRaceDay({ scen, exclPush, excluded, CR }, st) {
     const T = API.T, def = T.def, R = rng(9143), L = T.len, PI = Math.PI, nrSlope = API.nrSlope, nrLCf = API.nrLCf, crAt = API.crAt, crowdPut = API.crowdPut;
