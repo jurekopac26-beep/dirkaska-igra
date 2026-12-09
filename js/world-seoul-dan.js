@@ -7,7 +7,8 @@
    band and a light van; along the park's road a marshal every few hundred metres behind the catch fence; the people few. No lettering, no
    emblems, no names. Everything is static scenery in the world's chunks (no new material, no new draw call) and stands behind the concrete
    blocks and the catch fence: out of the cars' reach, nothing here collides; the driving is untouched. Own random stream.
-   World.ext.seoulDanOpt picks the dress ('A' the default, the closest to the sources; 'B' busier at the start and the finish, bigger white peaked tents, feather
+   World.ext.seoulDanOpt picks the dress ('B' the default since 9. 12. 2026: the decision »C (polno)«, the full dress, which on this card is B;
+   'A' the closest to the sources; 'B' busier at the start and the finish, bigger white peaked tents, feather
    flags and a few more people; 'C' the side streets' closures and the marshals only): the three choices of the card on Odločitve. */
 (function () {
   'use strict';
@@ -17,7 +18,7 @@
 
   World.ext.seoulDan = function (K) {
     const qo = typeof location !== 'undefined' && /[?&]seouldan=([ABC])\b/.exec(location.search || '');   // (the card's pictures: index.html?…&seouldan=B)
-    const opt = World.ext.seoulDanOpt || (qo && qo[1]) || 'A', busy = opt === 'B', lean = opt === 'C';
+    const opt = World.ext.seoulDanOpt || (qo && qo[1]) || 'B', busy = opt === 'B', lean = opt === 'C';
     const R = rng(7190), { scen, CR, exclPush, excluded, inBld, SC, sStart, sFin } = K, L = T.len, PI = Math.PI;
     const WHITE = [0.93, 0.93, 0.91], RED = [0.84, 0.16, 0.14], ORANGE = [0.97, 0.42, 0.1], YEL = [0.97, 0.85, 0.12], POLE = [0.6, 0.61, 0.63];
     const TENT = [0.95, 0.95, 0.93], TENTE = [0.86, 0.86, 0.84], BLUE = [0.16, 0.38, 0.78], SKY = [0.34, 0.6, 0.86], LOO = [0.3, 0.52, 0.74];
