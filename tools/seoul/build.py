@@ -86,17 +86,8 @@ MEDALS = {'cs': [75, 79, 85], 'wet': {'cs': [90, 95, 102]}, 'winter': {'cs': [88
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
-# the junction of the park road with Sowol-ro (the tool's s ~2406-2466): OSM's two ways meet at a node with a 3 m sideways jog (left R31,
-# right R8, left R48 on the raw line) that is not on the road; smoothed there only, tapered in and out, with a share of 0.4 (the autopilot
-# dry and wet, 3 and 12 rivals: 0 m off the asphalt, the line at most 1.3 m from OSM's; the drive review #1336, taken over from #1337)
-JUNCTION = (2406, 2466); JUNCTION_W = 0.4
-def line_smoothed():
-    P = LINE.copy(); sm = ndimage.gaussian_filter1d(LINE, 3.0, axis=0, mode='nearest'); s = np.arange(NP) * STEP
-    a, b = JUNCTION; w = np.clip(np.minimum(s - (a - 20), (b + 20) - s) / 20, 0, 1)[:, None] * JUNCTION_W
-    return P * (1 - w) + sm * w
-
 def build_track():
-    P = line_smoothed(); n = NP; hk = game_heights()
+    P = LINE; n = NP; hk = game_heights()
     k = curv(P); print('line %.1f m, %d points, tightest radius %.1f m; start s %.0f, finish s %.0f (race %.0f m)' % (L, n, 1 / np.abs(k).max(), S0, S1, S1 - S0))
     top = float(np.argmax(HT)) * STEP
     pts = ','.join('[%s,%s]' % (f1(round(x, 1)), f1(round(z, 1))) for x, z in P)
@@ -136,7 +127,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: %(desc)s,
-    en: { name: 'Seoul, South Korea', desc: %(desc_en)s, escTo: 'Into the city' },
+    en: { name: 'Seoul, South Korea', desc: %(desc_en)s },
     runoff: 0.3, inner: 1.6, side: 1.6, offSurface: 'paving', noCurbs: true, noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 8, noBirds: true,
     elev: SE_H.map((h, i) => [i / (SE_H.length - 1), h / 10]),
     widths: %(widths)s,

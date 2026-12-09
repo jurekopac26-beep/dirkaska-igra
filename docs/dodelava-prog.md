@@ -73,7 +73,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Luanda, Angola (`luanda`) | Svet 466 + obcestje 402 vrstic, brez DEM. Manjkata zaliv z obalo in višina terena. | 3 | — | croatiadata |
 | Mombasa, Kenija (`mombasa`) | Svet 477 + obcestje 452 vrstic, brez DEM. Manjkajo staro mesto in obala z otokom. | 3 | #1174, #1145 | biketraveler |
 | Portobelo, Panama (`portobelo`) | Svet 476 vrstic, brez DEM in rastja. Manjkajo trdnjave ob zalivu in deževni gozd. | 3 | #1008 | biketraveler |
-| Seul, Južna Koreja (`seoul`) | Lasten svet, teren GLO-30, obzorje gora do 32 km (GLO-90), reka Han, 15 krajev, prelet, živali, dež po podnebnih normalah, zimske medalje, zglajen skok črte na križišču s Sowol-ro (iz #1337) (#1603). Številk ovinkov ni (cesta jih nima); lasten zvok ne (splošni zvoki okolice). | 1 | #1148, #1603, #1337 | partyslo (8. 12., O-8-7) |
+| Seul, Južna Koreja (`seoul`) | Lasten svet, teren GLO-30, obzorje gora do 32 km (GLO-90), reka Han, 15 krajev, prelet, živali, dež po podnebnih normalah in zimske medalje (#1603). Turn številk ni (cesta jih nima). | 2 | #1148, #1603 | partyslo (8. 12., O-8-7) |
 | Bâlea, Romunija (`balea`) | Svet je skupni prelaz, 6 zanimivosti. Koče in postaja žičnice so preproste (`realizem.md`). | 3 | #1018, #763, #678, #1139 | |
 | Canaries, Sveta Lucija (`canaries`) | Svet je skupni prelaz, 4 zanimivosti. Manjkata tropski gozd in vas ob zalivu. | 3 | #1018, #1141 | croatiadata |
 | Vaoala, Samoa (`vaoala`) | Svet je skupni prelaz brez obcestja, 4 zanimivosti. Manjkata deževni gozd in obala pod cesto. | 3 | #1138 | croatiadata |
