@@ -36,7 +36,7 @@ Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011, ko je bil več
 
 - **Raziskava.** Severno in vzhodno pobočje (38,835–38,935° S, 104,955–105,11° Z), Sentinel-2 L2A 13. 8. in 2. 9. 2025 (ploščica 13SDD, brez oblakov), ESA WorldCover 2021 in Copernicus DEM po višinskih pasovih. Gozd pokriva 93–98 % pasu 2800–3400 m, 3400–3600 m ~77 %; 3600–4100 m je ~71 % alpskih trav, 15–17 % golih tal, 7–10 % mahov in lišajev; nad 4100 m 77 % golega granita.
 - **Barve** (srednje, odboj R/G/B): tla med drevesi 0,336/0,315/0,273 (sivo rjava, ne zelena), alpska trava 0,372/0,336/0,29, goli granit 0,457/0,388/0,332.
-- **V igri** (`js/world-pikes.js`, `PKS2`, samo `roadSurface: 'makadam'`): tla obdržijo svojo svetlost, odtenek pa vzamejo iz teh barv (65–75 %); pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit. Sneg, prašni rob in senčenje ostanejo. Asfaltna `pikes` je nespremenjena. Gostota gozda nespremenjena (proračun risanja).
+- **V igri** (`js/world-pikes.js`, `PKS2`): tla obdržijo svojo svetlost, odtenek pa vzamejo iz teh barv (65–75 %); pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit. Sneg, prašni rob in senčenje ostanejo. Od odločitve 9. 12. enako tudi asfaltna `pikes` (`docs/proge/pikes.md`). Gostota gozda nespremenjena (proračun risanja).
 - **Slike** (kamera za avtom, 300–5900 m): `docs/slike/realizem/pikesg-pred.webp`, `pikesg-po.webp`.
 
 ## Vir
