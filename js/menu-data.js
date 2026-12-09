@@ -131,7 +131,15 @@ window.MENU = {
   "furka": 300,
   "gudauri": 300,
   "ghoufi": 300,
-  "hakone": 300
+  "hakone": 300,
+  "chamarel": 300,
+  "envalira": 240,
+  "hiva": 240,
+  "isalo": 300,
+  "kagerod": 240,
+  "kildare": 240,
+  "killar": 300,
+  "krasnahorka": 300
  },
  "routeMaps": {
   "aguascalientes": {
@@ -742,6 +750,50 @@ window.MENU = {
   },
   "hakone": {
    "base": 102
+  },
+  "chamarel": {
+   "start": "Chamarel",
+   "finish": "Black River Gorges",
+   "alt": [
+    35,
+    382
+   ]
+  },
+  "envalira": {
+   "base": 2386
+  },
+  "hiva": {
+   "base": 99
+  },
+  "isalo": {
+   "start": "Ranohira",
+   "finish": "Isalo Massif",
+   "alt": [
+    856,
+    819
+   ]
+  },
+  "kagerod": {
+   "base": 83
+  },
+  "kildare": {
+   "base": 89
+  },
+  "killar": {
+   "start": "Killar",
+   "finish": "Pangi Valley",
+   "alt": [
+    2454,
+    2466
+   ]
+  },
+  "krasnahorka": {
+   "start": "Krásnohorské Podhradie",
+   "finish": "Krásna Hôrka",
+   "alt": [
+    450,
+    283
+   ]
   }
  },
  "intro": {
