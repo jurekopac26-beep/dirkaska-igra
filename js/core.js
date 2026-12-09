@@ -6050,7 +6050,6 @@ const Core = (function () {
       this.ev = 0; this.log = [];
       this.hw = 0; this.hit = race.tf.win.hit; this.dPrev = race.tf._winPs(); this.back = 0;
       if (this.open) P.cp = T.cpS.length;   // (no split times: the drive has no checkpoints, and no finish, Race._progressOpen)
-      P.dmgMode = 2;   // (the knocks do the car mechanical harm here, whatever the settings: less power and grip, a pull; Car.dmg)
       race.tf.win.dens = EN.dens0[this.lv];
       this.tf._winFill(EN.reset, 0);
     }

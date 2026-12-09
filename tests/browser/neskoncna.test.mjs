@@ -17,7 +17,7 @@ const go = (page) => page.evaluate(async () => { const g = window.__game; for (l
 const PERF = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4 };
 const drive = (page, secs) => page.evaluate(async (secs) => { const g = window.__game; for (let i = 0; i < secs && g.screen !== 'results'; i++) { if (g.race && g.race.tf) for (const v of g.race.tf.veh) v.nc = 1e9; g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } }, secs);
 const results = (page, lv) => page.evaluate((lv) => {
-  const $ = (id) => document.getElementById(id), recs = JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {}, key = (l) => Object.keys(recs).find(x => new RegExp('^bathurst-endless-' + l + '@').test(x));
+  const $ = (id) => document.getElementById(id), recs = JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {}, key = (l) => Object.keys(recs).find(x => new RegExp('^bathurst-endless-' + l + '-r2@').test(x));
   const k = key(lv), E = window.__game.race.en;
   return { title: $('res-title').textContent, sub: $('res-sub').textContent, pos: $('res-pos').textContent, rows: document.querySelectorAll('#res-table tbody tr').length, btn: $('res-restart').textContent,
     head: (document.querySelector('.en-board b') || {}).textContent, board: document.querySelectorAll('.en-board tbody tr').length, me: document.querySelectorAll('.en-board tbody tr.me').length,
@@ -80,7 +80,7 @@ try {
     const s3 = await results(page, 1);
     T.check('the clock empty: ČAS JE POTEKEL!, the end; the results Nov rekord! (the first run), the score, km and the time driven, why (Čas je potekel.), 14 rows, Vozi znova',
       m.why === 'time' && m.msg === 'ČAS JE POTEKEL!' && s3.why === 'time' && s3.title === 'Nov rekord!' && /^\d[\d ]* točk · \d+,\d km · \d+:\d\d\. Čas je potekel\.$/.test(s3.sub) && s3.pos === '1' && s3.rows === 14 && s3.btn === 'Vozi znova', JSON.stringify(Object.assign({ m }, s3)));
-    T.check('the top 10 under the results (Najboljših 10 · Bathurst, Avstralija · Srednja, this run marked), the record kept by the level (bathurst-endless-1@…: bestScore, enBoard)',
+    T.check('the top 10 under the results (Najboljših 10 · Bathurst, Avstralija · Srednja, this run marked), the record kept by the level (bathurst-endless-1-r2@…: bestScore, enBoard)',
       s3.head === 'Najboljših 10 · Bathurst, Avstralija · Srednja' && s3.board === 1 && s3.me === 1 && !!s3.key && s3.best === s3.score && s3.kept === 1, JSON.stringify(s3));
     // the hard level: its clock, a record of its own; a knock of a vehicle at speed takes two lives (the car still drives), the next one ends it
     await page.evaluate(() => { const g = window.__game; g.S.difficulty = 2; g.onAction('restart'); });
@@ -92,7 +92,7 @@ try {
     const s4 = await page.evaluate(() => { const recs = JSON.parse(localStorage.getItem('tdgp-records') || '{}').tracks || {}, ks = Object.keys(recs).filter(x => /^bathurst-endless/.test(x)).sort();
       return { keys: ks, n: ks.map(k => (recs[k].enBoard || []).length), sub: document.getElementById('res-sub').textContent, title: document.getElementById('res-title').textContent, head: (document.querySelector('.en-board b') || {}).textContent }; });
     T.check('Težka: 10 s at the start, the traffic x2; a hard knock of a vehicle: two lives off, AVTO JE POŠKODOVAN, still on; one more: Preveč trkov.', h0.lv === 2 && h0.start === 10 && h0.clock <= 10 && h0.clock > 5 && h0.dens === 2 && h0.lives === 1 && !h0.why1 && h0.msg === 'AVTO JE POŠKODOVAN' && h0.why === 'hits', JSON.stringify(h0));
-    T.check('its own record (bathurst-endless-2@…, Nov rekord!, Preveč trkov.), the medium one\'s kept apart', s4.keys.length === 2 && /^bathurst-endless-1@/.test(s4.keys[0]) && /^bathurst-endless-2@/.test(s4.keys[1]) && s4.n.join() === '1,1' &&
+    T.check('its own record (bathurst-endless-2-r2@…, Nov rekord!, Preveč trkov.), the medium one\'s kept apart', s4.keys.length === 2 && /^bathurst-endless-1-r2@/.test(s4.keys[0]) && /^bathurst-endless-2-r2@/.test(s4.keys[1]) && s4.n.join() === '1,1' &&
       s4.title === 'Nov rekord!' && / Preveč trkov\.$/.test(s4.sub) && s4.head === 'Najboljših 10 · Bathurst, Avstralija · Težka', JSON.stringify(s4));
     const md = await page.evaluate(() => { const m = (id) => { const d = Core.TRACKS.find(x => x.id === id); return Zabava.modes(d, d.modes || ['race']).indexOf('endless') >= 0; };
       return { all: Core.TRACKS.filter(d => m(d.id)).map(d => d.id), q: Core.quickArgs('?proga=vrsic&nacin=neskoncno').mode }; });

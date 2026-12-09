@@ -183,7 +183,7 @@ const ghost = (r, secs, each) => {
 }
 
 // 5. the hits: three lives; a light touch of a car or the wall: nothing; a car at speed or the wall knocked: one (hard: two), the combo
-// gone, the car harmed (mechanically: damage 2), the drive on; none left: the end (hits); head-on: the end at once (crash); rolling over,
+// gone, the car harmed (as the player's setting has it), the drive on; none left: the end (hits); head-on: the end at once (crash); rolling over,
 // falling, a wheel gone: the end
 {
   const T = track(ID), s0 = straight(T, T.startS + 300);
@@ -196,10 +196,10 @@ const ghost = (r, secs, each) => {
   };
   const [qa, ha, na] = into(8, 6), [qb, hb] = into(100, 40);
   check('a gentle touch of a car standing in the lane (under 10 km/h): no hit counted, the drive on', na > 0 && ha.length === 0 && qa.en.lives === EN.lives && !qa.en.over, na + ' touches, ' + qa.en.lives + ' lives');
-  check('into it at 100 km/h (from behind): a hit, two lives off at once (hard), the car harmed; not the end there', hb.length >= 1 && hb[0].pts === 2 && hb[0].gap === EN.lives - 2 && qb.player.dmg > 0 && qb.player.dmgMode === 2,
+  check('into it at 100 km/h (from behind): a hit, two lives off at once (hard), the car harmed; not the end there', hb.length >= 1 && hb[0].pts === 2 && hb[0].gap === EN.lives - 2 && qb.player.dmg > 0,
     JSON.stringify(hb) + ', dmg ' + f1(qb.player.dmg) + (qb.en.over ? ', ' + qb.en.over.why : ''));
   const r = mk({ flying: 0 }), E = r.en; r.start(); const P = putP(r, s0, r.tf.sd * T.wS(s0) * 0.45, 100); r.tf._winFill(EN.spawn, 0);
-  check('the car harmed mechanically here (dmgMode 2), whatever the settings', P.dmgMode === 2 && mk({ flying: 0, damage: 0 }).player.dmgMode === 2);
+  check('the player\'s damage setting kept: the driving model is not changed here (appearance only 1 and off 0 stay as they are)', P.dmgMode === 2 && mk({ flying: 0, damage: 0 }).player.dmgMode === 0 && mk({ flying: 0, damage: 1 }).player.dmgMode === 1);
   E.combo = 3; E.comboT = 4; P.hitWall = 1.0; r.step(DT);
   check('the wall brushed (1 m/s): nothing', E.combo === 3 && !E.over && E.lives === EN.lives);
   P.hitWall = 2.0; r.step(DT);
@@ -291,7 +291,7 @@ const ghost = (r, secs, each) => {
   const o = F.opts(ctx(ID));
   check('its options: alone, endless, laps without end, the flying start, no fuel, no flags, no rivals; not online, in the career or on another track',
     !!o && o.numAI === 0 && o.endless === true && o.laps === 999 && o.flying === 3 && o.fuel === false && o.flags === false && o.traffic === false && o.police === false &&
-    o.damage === 2 && !!F.opts(ctx('chapman')) && !F.opts(ctx(ID, { on: true })) && !F.opts(ctx(ID, { cr: 0 })) && !F.opts(ctx(ID, { md: 'race' })) && !F.opts(ctx('spa')) && !F.opts(ctx('vrsic')));
+    o.damage === undefined && !!F.opts(ctx('chapman')) && !F.opts(ctx(ID, { on: true })) && !F.opts(ctx(ID, { cr: 0 })) && !F.opts(ctx(ID, { md: 'race' })) && !F.opts(ctx('spa')) && !F.opts(ctx('vrsic')));
   const B = F.boardOf({ enBoard: [null, 'x', { s: -5 }, { s: 0 }].concat(Array.from({ length: 12 }, (_, k) => ({ s: 1000 + 37 * ((k * 5) % 12), km: 3.2, t: 95, lap: 1, car: 'm' + k, d: 100 + k }))) });
   check(`the top ${F.BOARD}: the best first, nothing else kept`, B.length === F.BOARD && B.every((e, k) => k === 0 || B[k - 1].s >= e.s) && B[0].s === 1000 + 37 * 11 && B.every(e => e.s > 0 && e.lap === 1 && e.km === 3.2), B.map(e => e.s).join(' '));
   const old = { bestScore: 5200, enBoard: [{ s: 5200, km: 4.1, t: 80, lap: 1, car: 'm1', d: 7 }, { s: 900, km: 1, t: 30, lap: 0, car: 'm2', d: 8 }] }, now = { bestScore: 700, enBoard: [{ s: 700, d: 9 }], enV: F.RULES }, none = {};

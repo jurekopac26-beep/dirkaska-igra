@@ -2,10 +2,10 @@
 // Core.EN.tracks (Bathurst's circuit, lap after lap in the traffic going its way; the open roads Chapman's Peak, Caracoles, Bâlea: the
 // traffic both ways, from the end back to the start, stage after stage), denser and denser; a clock you keep topped up (every overtaking
 // +1 s, a close pass more, the closer the more, a big +N s each time); points for the speed and for the close passes; three lives: a hit
-// on a car or the wall at speed takes one (a hard one two), a head-on crash ends the run; the knocks harm the car mechanically. The rules are
+// on a car or the wall at speed takes one (a hard one two), a head-on crash ends the run; the car's harm is as the player's setting has it. The rules are
 // js/core.js's (Endless, race.en: the traffic's window round the player, the clock, the points, the end); here the mode (Zabava's hooks,
 // js/zabava.js), the HUD, the messages, the results and the records, kept apart by the level (the best score and the top 10:
-// records.tracks['<id>-endless-<level>@<physics>'].bestScore, .enBoard, .enV the rules they were driven under; recKey in js/game.js).
+// records.tracks['<id>-endless-<level>-r2@<physics>'] (-r2: the rules of now; the old records stay under the old key).bestScore, .enBoard, .enV the rules they were driven under; recKey in js/game.js).
 (function () {
   'use strict';
   const Z = typeof Zabava !== 'undefined' ? Zabava : require('./zabava.js');
@@ -22,7 +22,7 @@
   const boardOf = (R0) => (Array.isArray(R0.enBoard) ? R0.enBoard : []).filter(e => e && typeof e === 'object' && posNum(e.s))
     .map(e => ({ s: Math.floor(e.s), km: posNum(e.km) ? e.km : 0, t: posNum(e.t) ? e.t : 0, lap: posNum(e.lap) ? Math.floor(e.lap) : 0, car: typeof e.car === 'string' ? e.car.slice(0, 24) : '', d: posNum(e.d) ? e.d : 0 }))
     .sort((a, b) => b.s - a.s || a.d - b.d).slice(0, BOARD);
-  // the rules a record was driven under: 2 (three lives, every overtaking on the clock, the mechanical harm); a record without the mark is
+  // the rules a record was driven under: 2 (three lives, every overtaking on the clock); a record without the mark is
   // of the rules before (any touch ended the run) and is not compared with the new ones: put aside (enOld, kept as it was), the level
   // starts afresh. Done when a run ends (finish), so the menu shows the old best of a level until the first run under the new rules
   const RULES = 2;
@@ -39,9 +39,9 @@
     modes: (d) => { const E = EN(); return E && E.tracks.indexOf(d.id) >= 0 && !d.test ? ['endless'] : []; },   // (its roads, Core.EN.tracks: Bathurst's loop and the open roads with everyday traffic)
     mine: (ctx) => { const E = EN(); return ctx.md === 'endless' && !ctx.on && !(ctx.cr >= 0) && !ctx.mis && !ctx.school && !ctx.chal && !ctx.nv && !ctx.prvi && !!E && E.tracks.indexOf(ctx.track.def.id) >= 0; },
     // alone, the game's flying start (opts.flying), laps without end, no flags, no rivals' characters, no slipstream, no fuel, no tyre wear,
-    // no failures, no team radio, no wheel rule (a wheel gone ends the drive anyway, Endless), the knocks' mechanical harm (damage 2)
+    // no failures, no team radio, no wheel rule (a wheel gone ends the drive anyway, Endless); the car's harm as the player's setting has it (the driving model is never changed here)
     opts(ctx) { return this.mine(ctx) ? { numAI: 0, numSet: undefined, playerGrid: 1, aiOrder: undefined, qualiBack: 0, laps: 999, endless: true, traffic: false, police: false, flying: 3, fuel: false, tyres: false, compounds: false,
-      flags: false, chars: false, slip: false, faults: false, radio: false, rival: undefined, wheelRule: undefined, damage: 2 } : null; },
+      flags: false, chars: false, slip: false, faults: false, radio: false, rival: undefined, wheelRule: undefined } : null; },
     made(race, ctx) { if (this.mine(ctx) && race.en) race.zbMode = 'endless'; },
     begin(race) {
       this.stop();
