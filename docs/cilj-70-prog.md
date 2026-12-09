@@ -1,10 +1,10 @@
-# Cilj 1.0: 70 prog na `main` (pregled 4. 12. 2026, osvežen 6. in 9. 12.)
+# Popis vrste prog (nekdanji cilj 70 prog; pregled 4. 12. 2026, osvežen 6. in 9. 12.)
 
-**Zastarelo od 1. 12. (O-1-14): cilj 1.0 je zdaj »obstoječe proge, posodobljene« (prej 70 pravih prog), nove proge se ne začenjajo.** Dokument ostaja kot popis vrste že začetih PR prog; števila 70 ni več treba doseči. Naloga: odločitev uporabnika 4. 12. (»25«). Rok: 70 pravih prog na `main` do 23. 12. 2026. Stanje `main` in odprtih PR 4. 12. ob 16.00 (osvežitev: svež `origin/main`, štetje datotek v `js/tracks/`, stanje PR po GitHubu). Kode ta pregled ne spreminja.
+**CILJ JE ZAMENJAN (O-1-14, 1. 12.; `CLAUDE.md`): cilj 1.0 so »obstoječe proge, posodobljene«, novih prog ne začenjamo, 45 avtov (meja; začete dokončamo). Roki: 23. 12. 2026 proge in popravki (od 15. 12. samo proge in popravki), 15. 1. 2027 kandidat, 1. 2. 2027 izid. Števila 70 ni več treba doseči.** Dokument ostaja samo kot popis vrste že začetih PR prog; spodnje številke »do 70« in »napoved datuma« so zgodovinske (stanje 4. 12.). Kode ta pregled ne spreminja.
 
 ## Na kratko
 - **Na `main` je 115 datotek prog, od tega 69 brez `test`/`pending`.** Dve sta dvojnika države: Harju (Finska, ob Koliju) in Pikes Peak makadam (ZDA, ob asfaltu); oba gresta v test (#1496, #1098, #1497). **Šteje torej 67.**
-- **Do 70 manjkajo 3 proge.**
+- ~~Do 70 manjkajo 3 proge.~~ (Zastarelo: cilj 70 prog je zamenjan.)
 - V odprtih PR je **37 novih pravih prog** (Perućac iz #1544 je zraven, Maracas in Meteora imata `pending` in ne štejeta) ter 2 progi, ki postaneta pravi (#1149): skupaj 106, več kot cilj. Ovira ni število, ampak vrsta za `main` (proge so v vrsti zadnje), spori z `main` in osnutki brez celotnega CI.
 - **Novo od jutra:** #1149 in #1212 sta v »Ready for review« (CI teče), #1539 ni več osnutek; #1544 Perućac je nov osnutek; spor z `main` imajo zdaj #1212, #1241, #1320, #1369, #1503, #1504, #1505, #1544 (po jutranjem pregledu jih je bilo manj).
 - Verigi `docs/nove-proge.md` in `docs/gorske-proge.md`: **nobena proga brez PR**. Vse so na `main`, prenesene v `docs/nove-proge-1-0.md` ali »ne začni« (Yungas, Pau, Punta del Este, Puerto Madero; brez izletne cone), ostale odpadejo po pravilu ena proga na državo.
@@ -63,7 +63,7 @@ Testne spremembe, ki vplivajo na štetje: #1496 in #1098 (Harju v test), #1497 (
 4. Odločitev o #1320 Minas, nato **#1356**, nato **#1369** (svež `main` in `golden:update` med njima).
 5. **#1504**, **#1505**, **#1503** po potrditvah zanimivosti.
 
-## Napoved datuma
+## Napoved datuma (zgodovinsko, cilj 70 je zamenjan)
 - **#1149 → 69** takoj, ko je celoten CI zelen (teče od jutra). **70** potem dobi prvi PR s progo, ki je brez spora: **#788** (+17 → 86) ali **#1356** (+7, a zgrajen na #1320). #1212 Giza in #1241 El Castaño sta po novem v sporu z `main`, zato je pot do 70 manj kratka kot zjutraj.
 - Pogoj za 70: #1149 združen, nato en PR iz vrste (po spoju `main`, »Ready for review«, celoten CI, `golden:update`). Če je #1149 na `main` do ~7. 12. in gre #788 ali #1356 v pregled do ~9. 12., je 70 na `main` okoli **11.–15. 12.**, pred rokom 23. 12.
 - Tveganje: pravilo ena proga na državo (Kuba pri #788), spori z `main` pri osmih PR, rdeč `main`, Maracas (`pending`) ne šteje.
