@@ -1,19 +1,19 @@
 # Ronski ledenik od blizu (proga Furka, Švica; dodelava O-28-36): višine in led za js/world-furka-ledenik.js, led na obzorju za js/tracks/furka.js.
-# Viri: swissALTI3D 2 m (© swisstopo, ploščice 2024–2025, data.geo.admin.ch, prosti podatki), swissTLM3D 2026-02 (© swisstopo, pokrovnost tal:
-# obris ledenika in jezera, revizija 2025), Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 in © Airbus Defence and Space GmbH 2014–2018, licenca
+# Viri: swissALTI3D 2 m (© swisstopo, ploščice 2024–2025, data.geo.admin.ch, prosti podatki; javni višinski model), obrisi ledenikov in stoječih
+# voda iz OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; natural=glacier, natural=water, glavni API po ploščicah), Copernicus DEM GLO-30 (© DLR e.V. 2010–2014 in © Airbus Defence and Space GmbH 2014–2018, licenca
 # Copernicus DEM; samo za raven, na katero se postavi blok), ESA WorldCover 2021 v200 (© ESA WorldCover project 2021, CC BY 4.0; gola tla
-# in morene). Nič iz Googla. Branje po kosih prek tools/proga/lib.py; swissTLM3D se prebere enkrat (zip po kosih) v tools/proga/raw/.
+# in morene). Nič iz Googla. Branje po kosih prek tools/proga/lib.py; obrisi OSM se preberejo enkrat v tools/proga/raw/furka-osm/.
 #
 # Mreža je poravnana z oddaljenim pogledom proge (farDem: x0 -9000, z0 -9500, celica 250 m): celica 250/6 m, tako da se robna oglišča
 # ujemajo z oglišči oddaljene mreže (world-furka-ledenik.js tam zapolni luknjo brez šiva). Na oglišče: višina (2 bajta: lo + v / 2 m;
 # swissALTI3D, glajen na celico in postavljen na raven Copernicusa ob ledeniku, na kateri je oddaljeni pogled), delež ledu (obris
-# swissTLM3D, 4 x 4 vzorci: 0–255), voda (jezero pod ledenikom, swissTLM3D) in gola skala ali grušč (WorldCover 60 in tla, s katerih se je
-# led umaknil po letu 2021: WorldCover jih ima še za led, swissTLM3D ne). Na obzorju (farDem.ice, farDem.lake) isti obrisi v oknu okoli ledenika.
+# OSM, 4 x 4 vzorci: 0–255), voda (jezero pod ledenikom, OSM) in gola skala ali grušč (WorldCover 60 in tla, s katerih se je
+# led umaknil po letu 2021: WorldCover jih ima še za led, obris OSM ne). Na obzorju (farDem.ice, farDem.lake) isti obrisi v oknu okoli ledenika.
 #   python3 tools/furka-ledenik.py            (zapiše podatkovni del v js/world-furka-ledenik.js ter farDem.ice in farDem.lake v js/tracks/furka.js)
-import io, json, math, os, re, struct, sys, urllib.request, zipfile
+import json, math, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'proga'))
-from lib import Geo, CopDEM, worldcover, cog, cog_window, http, b64, log, RAW   # noqa: E402
+from lib import Geo, CopDEM, worldcover, cog, cog_window, http, fetch, b64, log, RAW   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'js', 'world-furka-ledenik.js')
@@ -23,9 +23,8 @@ FC = 250.0                    # (celica oddaljene mreže)
 SUB = 6                       # (pod-celic na celico oddaljene mreže: 41,7 m)
 X0, X1 = -1750.0, 500.0       # (od zahodnega boka doline do vzhodnega; jezik, ledni slap, spodnji del zgornjega ledenika)
 Z0, Z1 = -4750.0, -1000.0     # (od ledenega slapu pod Dammastockom do jezera)
-WIN = (-4000.0, 4000.0, -10000.0, 1500.0)   # (okno swissTLM3D: x, z; ves Ronski ledenik in ledeniki okoli prelaza)
-TLM = 'https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2026-02/swisstlm3d_2026-02_2056_5728.shp.zip'
-ICE, WAT = ('Gletscher', 'Schneefeld Toteis'), ('Stehende Gewaesser',)
+WIN = (-4000.0, 4000.0, -10000.0, 1500.0)   # (okno obrisov OSM: x, z; ves Ronski ledenik in ledeniki okoli prelaza)
+ICE, WAT = ('glacier',), ('water',)
 
 def lv95(lat, lon):
     """WGS84 -> LV95 (swisstopo's approximate formulas, about 1 m)."""
@@ -34,46 +33,65 @@ def lv95(lat, lon):
     N = 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3
     return E, N
 
-class _Range(io.RawIOBase):   # (a remote file read by HTTP ranges, for zipfile)
-    def __init__(s, url):
-        s.url = url; s.p = 0
-        s.n = int(urllib.request.urlopen(urllib.request.Request(url, method='HEAD'), timeout=60).headers['Content-Length'])
-    def seekable(s): return True
-    def readable(s): return True
-    def tell(s): return s.p
-    def seek(s, o, w=0): s.p = o if w == 0 else (s.p + o if w == 1 else s.n + o); return s.p
-    def readinto(s, b):
-        if s.p >= s.n: return 0
-        d = http(s.url, (s.p, min(s.n, s.p + max(len(b), 1 << 20)) - 1)); k = min(len(b), len(d)); b[:k] = d[:k]; s.p += k; return k
+def _osm_xml(url, key):
+    import xml.etree.ElementTree as ET
+    return ET.fromstring(fetch(url, os.path.join('furka-osm', key)))
 
-def tlm_polys():
-    """swissTLM3D's land cover in the window: [(kind, revision year, rings in LV95)] (read once, kept in tools/proga/raw/)."""
-    key = os.path.join(RAW, 'furka-tlm3d-2026-02.json')
+def _rings(ways):
+    """Closed rings (lists of (lat, lon)) joined end to end from the ways' node lists; an open remnant is dropped."""
+    ways = [list(w) for w in ways if len(w) > 1]; out = []
+    while ways:
+        r = ways.pop(0)
+        while r[0] != r[-1]:
+            for k, w in enumerate(ways):
+                if w[0] == r[-1]: r += w[1:]
+                elif w[-1] == r[-1]: r += w[::-1][1:]
+                elif w[-1] == r[0]: r = w[:-1] + r
+                elif w[0] == r[0]: r = w[::-1][:-1] + r
+                else: continue
+                ways.pop(k); break
+            else: break
+        if r[0] == r[-1] and len(r) > 3: out.append(r)
+    return out
+
+def osm_polys():
+    """OpenStreetMap's glaciers (natural=glacier) and standing waters (natural=water, not rivers or streams) in the window: [(kind, newest
+    edit year, rings in LV95)], read by tiles from OSM's main API (© OpenStreetMap contributors, ODbL 1.0); a multipolygon whole, by its full
+    relation. Kept in tools/proga/raw/furka-osm/."""
+    key = os.path.join(RAW, 'furka-osm.json')
     if os.path.exists(key): return json.load(open(key))
-    E0, N0 = lv95(*START); bb = (E0 + WIN[0], N0 - WIN[3], E0 + WIN[1], N0 - WIN[2])
-    z = zipfile.ZipFile(io.BufferedReader(_Range(TLM), buffer_size=1 << 20)); out = []
-    for part in ('OST', 'WEST'):
-        base = 'TLM_BB\\swissTLM3D_TLM_BODENBEDECKUNG_%s' % part
-        d = z.read(base + '.dbf'); nrec, hl, rl = struct.unpack('<IHH', d[4:12]); fields = []; o = 32
-        while d[o] != 0x0D: fields.append((d[o:o + 11].split(b'\0')[0].decode(), d[o + 16])); o += 32
-        def rec(i):
-            r = d[hl + i * rl + 1:hl + (i + 1) * rl]; a = {}; p = 0
-            for nm, fl in fields: a[nm] = r[p:p + fl].decode('utf-8', 'replace').strip(); p += fl
-            return a
-        f = z.open(base + '.shp'); f.read(100)
-        while True:
-            rh = f.read(8)
-            if len(rh) < 8: break
-            num, ln = struct.unpack('>II', rh); c = f.read(ln * 2)
-            st, xa, ya, xb, yb = struct.unpack('<i4d', c[:36])
-            if not (xb > bb[0] and xa < bb[2] and yb > bb[1] and ya < bb[3]): continue
-            at = rec(num - 1)
-            if at['OBJEKTART'] not in ICE + WAT: continue
-            npt, n2 = struct.unpack('<ii', c[36:44]); parts = struct.unpack('<%di' % npt, c[44:44 + 4 * npt]); P = 44 + 4 * npt
-            pts = struct.unpack('<%dd' % (2 * n2), c[P:P + 16 * n2])
-            rings = [[[round(pts[2 * k], 2), round(pts[2 * k + 1], 2)] for k in range(parts[q], parts[q + 1] if q + 1 < npt else n2)] for q in range(npt)]
-            out.append([at['OBJEKTART'], at['REVISION_J'], rings])
-        log('swissTLM3D %s: %d ploskev v oknu' % (part, len(out)))
+    G = Geo(*START); la, lo = G.to_ll(np.array([WIN[0], WIN[1]]), np.array([WIN[3], WIN[2]]))
+    T = 0.025; lat0, lat1, lon0, lon1 = float(la.min()), float(la.max()), float(lo.min()), float(lo.max())
+    def kind(t):
+        if t.get('natural') == 'glacier': return 'glacier'
+        if t.get('natural') == 'water' and t.get('water', 'lake') not in ('river', 'stream', 'canal', 'stream_pool', 'rapids'): return 'water'
+    nodes, ways, rels = {}, {}, {}
+    def take(x):
+        for e in x:
+            if e.tag == 'node': nodes[e.get('id')] = (float(e.get('lat')), float(e.get('lon')))
+            elif e.tag in ('way', 'relation'):
+                t = {g.get('k'): g.get('v') for g in e.findall('tag')}; y = int(e.get('timestamp', '0000')[:4] or 0)
+                if e.tag == 'way': ways[e.get('id')] = ([n.get('ref') for n in e.findall('nd')], t, y)
+                else: rels[e.get('id')] = ([(m.get('ref'), m.get('role')) for m in e.findall('member') if m.get('type') == 'way'], t, y)
+    i = 0
+    for a in np.arange(lat0, lat1, T):
+        for o in np.arange(lon0, lon1, T):
+            take(_osm_xml('https://api.openstreetmap.org/api/0.6/map?bbox=%.4f,%.4f,%.4f,%.4f' % (o, a, min(o + T, lon1), min(a + T, lat1)), 'map%02d.xml' % i)); i += 1
+    for r in [r for r, v in rels.items() if v[1].get('type') == 'multipolygon' and kind(v[1])]:
+        take(_osm_xml('https://api.openstreetmap.org/api/0.6/relation/%s/full' % r, 'rel%s.xml' % r))
+    out = []; used = set()
+    def lv(ring): E, N = lv95(np.array([p[0] for p in ring]), np.array([p[1] for p in ring])); return [[round(float(e), 2), round(float(n), 2)] for e, n in zip(E, N)]
+    for r, (mem, t, y) in rels.items():
+        k = kind(t)
+        if t.get('type') != 'multipolygon' or not k: continue
+        rings = _rings([[nodes[n] for n in ways[w][0] if n in nodes] for w, _ in mem if w in ways])
+        used |= {w for w, _ in mem}
+        if rings: out.append([k, max([y] + [ways[w][2] for w, _ in mem if w in ways]), [lv(q) for q in rings]])
+    for w, (nd, t, y) in ways.items():
+        k = kind(t)
+        if not k or w in used or nd[0] != nd[-1]: continue
+        out.append([k, y, [lv([nodes[n] for n in nd if n in nodes])]])
+    log('OSM: %d ledenikov, %d stoječih voda v oknu (%d ploščic)' % (sum(p[0] == 'glacier' for p in out), sum(p[0] == 'water' for p in out), i))
     json.dump(out, open(key, 'w')); return out
 
 def inside(E, N, polys, kinds):
@@ -124,7 +142,7 @@ def sample(A, e0, n1, E, N, cell):
     return (S[i, j] * (1 - v) + S[i, j + 1] * v) * (1 - u) + (S[i + 1, j] * (1 - v) + S[i + 1, j + 1] * v) * u
 
 def far_cover(G, polys):
-    """farDem.ice and farDem.lake anew in the window (swissTLM3D's glaciers and firn fields, its standing waters at each node), WorldCover's
+    """farDem.ice and farDem.lake anew in the window (OSM's glaciers and standing waters at each node), WorldCover's
     as they were outside it."""
     src = open(TRACK, encoding='utf-8').read(); m = re.search(r'^    farDem: (\{.*\}),\n', src, re.M); D = json.loads(m.group(1))
     GX, GZ = np.meshgrid(D['x0'] + np.arange(D['nx']) * D['cell'], D['z0'] + np.arange(D['nz']) * D['cell'])
@@ -145,7 +163,7 @@ def far_cover(G, polys):
     open(TRACK, 'w', encoding='utf-8').write(src2)
 
 def main():
-    G = Geo(*START); cell = FC / SUB; polys = tlm_polys()
+    G = Geo(*START); cell = FC / SUB; polys = osm_polys()
     nx = int(round((X1 - X0) / cell)) + 1; nz = int(round((Z1 - Z0) / cell)) + 1
     GX, GZ = np.meshgrid(X0 + np.arange(nx) * cell, Z0 + np.arange(nz) * cell)
     la, lo = G.to_ll(GX, GZ); E, N = lv95(la, lo)
@@ -173,9 +191,10 @@ def main():
             'wat': b64(q(wat).tobytes()), 'bare': b64(q(bare).tobytes())}
     # (the glacier as a whole, for the record: its area, its length north to south and the tongue's front)
     ar = lambda r: 0.5 * abs(sum(r[i][0] * r[i - 1][1] - r[i - 1][0] * r[i][1] for i in range(len(r))))
-    big = max((p for p in polys if p[0] == 'Gletscher'), key=lambda p: ar(p[2][0]))
+    for p in polys: p[2].sort(key=ar, reverse=True)   # (the outer ring first, the holes after)
+    big = max((p for p in polys if p[0] == 'glacier'), key=lambda p: ar(p[2][0]))
     E0, N0 = lv95(*START); R0 = np.asarray(big[2][0])
-    log('Ronski ledenik (swissTLM3D, revizija %s): %.2f km2, od z %.0f do %.0f m (%.1f km), jezero %.0f ha' % (
+    log('Ronski ledenik (OSM, zadnja sprememba %s): %.2f km2, od z %.0f do %.0f m (%.1f km), jezero %.0f ha' % (
         big[1], (ar(big[2][0]) - sum(ar(r) for r in big[2][1:])) / 1e6, N0 - R0[:, 1].max(), N0 - R0[:, 1].min(), (R0[:, 1].max() - R0[:, 1].min()) / 1000,
         max(ar(p[2][0]) for p in polys if p[0] in WAT and abs(np.mean(np.asarray(p[2][0])[:, 0]) - E0 + 1000) < 800) / 1e4))
     log('ledenik: %d x %d oglišč, %.0f–%.0f m, led %.0f %% (prej WorldCover %.0f %%), voda %.1f %%' % (
