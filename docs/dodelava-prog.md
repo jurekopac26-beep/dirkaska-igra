@@ -93,7 +93,6 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Sa Calobra, Španija (`sacalobra`) | Svet 313 vrstic, 17 zanimivosti z vrsticami. Manjka »vozel« ceste kot glavna točka. | 2 | #1151 | biketraveler |
 | Los Caracoles, Čile (`caracoles`) | Svet 775 vrstic, 32 zanimivosti (14 z vrsticami). Hotel in koče so škatle (`realizem.md`). | 2 | #1052, #763 | |
 | El Castaño, Venezuela (`elcastano`) | Na `main` še ni. Svet 49 vrstic, 4 zanimivosti z vrsticami. Oblačni gozd narodnega parka in reka sta le v podatkih rastja, brez obcestja, preleta, lastnega zvoka in številk ovinkov. | 4 | #1241 | biketraveler |
-| Kudowa-Zdrój, Poljska (`kudowa`) | Na `main` še ni. Svet 35 vrstic, 5 zanimivosti z vrsticami. Za Cesto stotih ovinkov manjkajo številke ovinkov, smrekov in bukov gozd tik ob cesti ter potok; brez obcestja, preleta in zvoka. | 4 | #1241 | biketraveler |
 | Tatev, Armenija (`tatev`) | Skupni graditelj `world-kratke.js`, 9 zanimivosti z vrsticami, komentator. Manjkajo naravni kamniti most in samostan na skali kot glavni točki, žičnica čez sotesko, prelet, lasten zvok in številke 19 serpentin. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/tatev` | biketraveler |
 | Chamarel, Mavricij (`chamarel`) | Svet 99 vrstic, 6 zanimivosti z vrsticami, komentator. Manjkajo razgled na laguno in Le Morne, sladkorni trs in rdeča vulkanska prst ob vasi, obcestje, prelet in zvok. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/chamarel` | biketraveler |
 | Trebević, Bosna in Hercegovina (`trebevic`) | Na `main` še ni. Svet 128 vrstic, 6 zanimivosti z vrsticami. Stara bob steza z brvjo čez cesto, razgled nad Sarajevom in ruševine utrdbe še niso dodelani; brez preleta, zvoka in številk lasnic. | 3 | #1241 | biketraveler |
@@ -118,7 +117,6 @@ Tatev in Chamarel sta na `main` (#1097, #1091). Ocena ostalih je v tabeli zgoraj
 |---|---|---|
 | El Castaño, Venezuela (`elcastano`) | #1090, #1118, #1241 | biketraveler |
 | Stavrovouni, Ciper (`stavrovouni`) | #1092 | biketraveler |
-| Kudowa-Zdrój, Poljska (`kudowa`) | #1093, #1241 | biketraveler |
 | Meteora, Grčija (`meteora`) | #1094, #1118, #1241 | biketraveler |
 | Šipka, Bolgarija (`sipka`) | #1095, #1118 | biketraveler |
 | Trebević, Bosna in Hercegovina (`trebevic`) | #1096, #1118, #1241 | biketraveler |
