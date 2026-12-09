@@ -123,9 +123,13 @@ const ALONE = new Set(['browser/perf.test.mjs', 'browser/memory.test.mjs', 'brow
 const PAR_SPEED = 1.6;
 const cost = (f) => (BROWSER_JOBS > 1 && !ALONE.has(f) ? secs(f) / PAR_SPEED : secs(f));
 function shareOf(list, k, n) {
-  const load = new Array(n).fill(0), to = new Map();
+  // (two at once: a share that starts with an ALONE test gets no other test while another share is free of them, 9. 12. 2026: a new short test went
+  // beside memory2 and made that share run one after another)
+  const load = new Array(n).fill(0), to = new Map(), solo = new Array(n).fill(false);
   for (const f of list.map((f, i) => [f, i]).sort((a, b) => cost(b[0]) - cost(a[0]) || a[1] - b[1]).map(e => e[0])) {
-    let j = 0; for (let i = 1; i < n; i++) if (load[i] < load[j]) j = i;
+    const ok = (i) => !(BROWSER_JOBS > 1 && solo[i] && solo.some(x => !x));
+    let j = -1; for (let i = 0; i < n; i++) if (ok(i) && (j < 0 || load[i] < load[j])) j = i;
+    if (ALONE.has(f) && !load[j]) solo[j] = true;   // (the long ones, first in their share: memory, perf, memory2)
     to.set(f, j); load[j] += cost(f);
   }
   return { mine: list.filter(f => to.get(f) === k - 1), load };
