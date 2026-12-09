@@ -291,10 +291,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand on the left of the main straight under its roof, the bleachers after it and before Turn 4
     stands: %(stands)s,
     zaslon: { d: -297, side: -1, off: 27.9 },   // the big screen (js/world-zaslon.js) at the start of the main grandstand on the left, turned towards the cars coming down the straight (node tools/zaslon-mesto.mjs lusail)
-    // the floodlights at night (js/render.js floodlights): the whole lap lit (OSM: the raceway lit=yes), evenly, from some 1000 poles 3 to 36 m
-    // high round the circuit (public descriptions of its lighting): tall masts behind the barriers on both sides, one every 15 m along the lap
-    // (each side every 30 m), 20 m high, 3 m behind the barrier (up to 38 m from the centre line); where they stand exactly OSM does not say
-    flood: { step: 15, h: 20, back: 3, max: 38 },
     drs: %(drs)s,   // the DRS zone: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 16 to Turn 1
     sectors: %(sectors)s,   // the three sectors of the timing screens: to the north end and the hairpin, the middle of the lap to the long left, the fast rights and the main straight
     dem: %(dem)s,
