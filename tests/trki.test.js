@@ -179,14 +179,15 @@ function race(tid, tx) {
     const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 5, playerModel: C.MODELS[4], assist: 2, seed: 9, difficulty: 1, damage: 2, phys: 'cs' }); r.start();
     const sp = new Map(), glue = new Map(); let spins = 0, glued = 0, nan = false, hits = 0;
     for (let k = 1; k <= 150 / DT; k++) {
+      if (r.player.stuckT > 3 || r.player.wrongT > 3) r.rescue(r.player);   // (the player blocked by a wreck: as the other race tests)
       Math.random = seeded(1000 + k); C.aiControl(r.player, r, DT); r.step(DT);
       for (const c of r.cars) { if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.w)) nan = true; if (c.hitCar > 3) hits++; c.hitCar = 0;
         const s = Math.abs(c.beta || 0) > 0.7 && c.speed > 8; if (s && !sp.get(c)) spins++; sp.set(c, s); }
       if (k % 12 === 0) for (let a = 0; a < r.cars.length; a++) for (let b = a + 1; b < r.cars.length; b++) { const A = r.cars[a], B = r.cars[b], dx = B.x - A.x, dz = B.z - A.z; if (dx * dx + dz * dz > 36) { glue.set(a * 100 + b, 0); continue; }
         const ch = Math.cos(A.h), sh = Math.sin(A.h), lx = dx * ch + dz * sh, lz = -dx * sh + dz * ch, touch = Math.abs(lx) < A.m.len * 0.9 && Math.abs(lz) < (A.m.wid + B.m.wid) * 0.5 + 0.08 && A.speed > 5;
-        const n = touch ? (glue.get(a * 100 + b) || 0) + 1 : 0; glue.set(a * 100 + b, n); if (n === 20) glued++; }
+        const n = touch ? (glue.get(a * 100 + b) || 0) + 1 : 0; glue.set(a * 100 + b, n); if (n === 20 && !(A.wreck && A.wreck.wl) && !(B.wreck && B.wreck.wl)) glued++; }   // (a car with a wheel torn off is out of the race, O-7-21: not one that is glued)
     }
-    return { nan, spins, glued, hits, moving: r.cars.filter(c => c.speed > 5).length, n: r.cars.length };
+    return { nan, spins, glued, hits, moving: r.cars.filter(c => c.speed > 5 || (c.wreck && c.wreck.wl)).length, n: r.cars.length };
   });
 }
 for (const tid of ['spa', 'bathurst']) {

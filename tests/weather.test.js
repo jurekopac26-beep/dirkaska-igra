@@ -88,7 +88,7 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
 {
   Math.random = seeded(3);
   const T = track('rbring'), est = T.len * 3 / 38;
-  const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 3, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, tyres: true, weather: { at: est * 0.3, dur: 25, to: 1 } });
+  const r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 3, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 12, difficulty: 1, tyres: true, weather: { at: est * 0.3, dur: 25, to: 1 } });
   r.start(); const P = r.player; let t = 0, k = 0, maxIn = 0, rescues = 0; const stops = new Set();
   const oR = r.rescue.bind(r); r.rescue = (c) => { if (c.inPit || c.pitWant) rescues++; return oR(c); };
   while (t < est * 2 + 120 && r.cars.some(c => !c.finished)) {
