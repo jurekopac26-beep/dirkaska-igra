@@ -50,7 +50,7 @@ Zimski videz (sever: zima): zimske gume z ježki (Švedska: zimske gume 1. 12.�
 na odbijaču ali strehi, na Finskem pogoste LED letve (1–3 dovoljene [10]); umazanija in sneg na spodnjem delu karoserije.
 
 Viri: [1] OFV, Bilåret 2025 (Norveška: 95,9 % električnih, največ srednjih električnih SUV), tek.no 2025; [2] FDM, Bilåret 2025
-(Danska: 69 % električnih, največ srednjih električnih SUV), mobilsiden.dk; [3] volvocars.com/se, vibilagare.se 2025 (Švedska: največ
+(Danska: 69 % električnih, največ srednjih električnih SUV), mobilsiden.dk; [3] Trafikanalys (trafa.se), Fordon 2025 (Švedska: največ
 srednjih SUV, malih crossoverjev, električnih karavanov in limuzin); [4] vibilagare.se, avgust 2025 (švedski vozni park: največ
 srednjih karavanov, nato kompaktnih kombilimuzin); [5] SSB, Bil og transport (vozni park Norveške); [6] moottori.fi 2025 (Finska: največ
 kompaktnih kombilimuzin in karavanov, malih crossoverjev, kompaktnih SUV); [7] verkkouutiset.fi 2025, Traficom, vozni park;
