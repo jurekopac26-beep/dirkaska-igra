@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `kagerod-dan-dirke`
+
+Kågeröd, Švedska, dan dirke (PR #1654, `js/world-kagerod-dan.js`, UKAZ 15.55; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 300, 460 in 590 m). Stoji samo za ograjo in se nič ne zaleti. Ob vseh možnostih je pri vsaki redarski postaji gasilni aparat, zraven redar v oranžnem kombinezonu in rumen reševalni avto s švedskim zeleno-rumenim karirastim vzorcem. Napisov in znakov ni. Obremenitev: največ 256→255 klicev, 433,5→439,5 tisoč oglišč. Kaj naj bo?
+
+1. **a: kot na klubski dirki (priporočeno, privzeto):** kotiček ekip na travi (6 kombijev, odprte prikolice, šotori 3×3 m, ekipe), stožci in 3 skupine po 4–6 gledalcev na zložljivih stolih za rdeče-belim trakom; `moznost-a`.
+2. **b: več gledalcev:** 6 skupin po 9–14 gledalcev, njihovi avti na travi (30) in 8 ekip; `moznost-b`.
+3. **c: samo nujno:** redarji, gasilni aparati in reševalni avto; `moznost-c`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
