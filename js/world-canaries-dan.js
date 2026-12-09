@@ -5,8 +5,8 @@
    their posts with a yellow flag, a few one-colour canopies, cones; for the high-risk points the FIA's safety guidelines: straw bales or
    water-filled barriers on the outside of the hairpin), and as the island's police close a road (a white police car with a blue light bar
    and a red and white barrier at each end of the closed stretch). The roadside itself stays as it is. No lettering, no emblems, no
-   spectators added (the shared builder's few stay). The variants (?dan=a|b|c, docs/slike/canaries-dan-dirke/; a, the closest to the
-   sources, by default): a: tape, marshals, canopies, cones, bales on the hairpin's outside, the police at the ends; b: the police closure
+   spectators added (the shared builder's few stay). The variants (?dan=a|b|c, docs/slike/canaries-dan-dirke/; b by default, the decision
+   of 9. 12., #1621; a the closest to the sources): a: tape, marshals, canopies, cones, bales on the hairpin's outside, the police at the ends; b: the police closure
    only (cones, cars, barriers, officers at the two ends); c: as a, the hairpin's outside lined with water-filled barriers instead of bales.
    Static scenery in the builder's chunks (no new material, no new draw call), at or beyond the barrier line: nothing here collides.
    The people go into the builder's instanced crowd as staff (shown on every device). Own random stream. */
