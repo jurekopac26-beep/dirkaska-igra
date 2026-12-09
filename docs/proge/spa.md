@@ -6,6 +6,6 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
 
 - **Drevesa in stavbe ob progi** (raziskava 6. 12. 2026, [spa-krosnje.md](spa-krosnje.md)): 319 dreves zunaj gozda, izmerjenih z valonskim lidarjem (MNS − MNT 2021-2022, SPW, CC BY 4.0), vsako na svoji višini (pas dreves ob ravnini Kemmel, vrste pri Blanchimontu in pred Bus Stopom); hotel nad La Source je visok kot v lidarju (~10,7 m) z nizi oken, kioski so nizki.
 
-- **DRS** kot na VN Belgije (od 2. kroga naprej): dve coni, na ravnini Kemmel (črta zaznave pri Eau Rouge, loputa se odpre 200 m za vrhom Raidillona in ostane odprta do Les Combes) in na ciljni ravnini (črta zaznave pred šikano Bus Stop, odprta od izhoda iz šikane do La Source). Pravila in oznaka DRS na zaslonu (zgoraj levo, pod mestom in hitrostjo) so enaki kot na progi Štajerska.
+- **DRS** (od 2. kroga naprej): dve coni, na ravnini Kemmel (črta zaznave pri Eau Rouge, loputa se odpre 200 m za vrhom Raidillona in ostane odprta do Les Combes) in na ciljni ravnini (črta zaznave pred šikano Bus Stop, odprta od izhoda iz šikane do La Source). Pravila in oznaka DRS na zaslonu (zgoraj levo, pod mestom in hitrostjo) so enaki kot na progi Štajerska.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js spa`): pregrada do 3 m od roba asfalta na 7 % dolžine (levo 0 %, desno 7 %, obe 0 %; povprečno 6,4 m od roba), manj kot polovica: izletna cona je.
