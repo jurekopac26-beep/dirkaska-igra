@@ -22,20 +22,25 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xdfe8f2, sun: 0xfff6ea, sunI: 1.12, sky: 0x8fb6e6, gnd: 0xd8dde6, hemiI: 0.72, tint: [0.98, 1.0, 1.03], sat: 0.96, sunOff: [60, 58, 80], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.97]] },   // the Pyrenees in winter at 2,400 m: a deep blue sky, the low sun from the south, bright snow, clear air
     say: 'Envalira',
-    zivali: { a: ['fox'], t: [], open: true },
+    zivali: { a: ['fox', 'chamois'], t: [], open: true },   // (the fox and the chamois, the isard of the Pyrenees: Coll dels Isards is 2.5 km south)
     id: 'envalira', name: 'Envalira, Andora', theme: 'envalira', laps: 8, halfWidth: 5, ice: true,
     brakeBoards: false,   // (no braking boards: a 0.73 km ice circuit between snow banks, no straight long enough for a heavy braking zone, Track.brakeBoards)
-    desc: "Krog na ledu pod prelazom Port d'Envalira v Andori, na 2.370 m nad morjem: 730 m zaledenele ceste med snežnimi nasipi. Dve dolgi desni lasnici, levi lok in S-zavoji, nato kratka ravnina do cilja. Oprijem je le okoli petine suhega asfalta: zavore, plin in volan z občutkom, avto drsi. Naokoli sneg in gore Pirenejev, ob progi nekaj stavb.",
-    en: { name: 'Envalira, Andorra', desc: "An ice circuit under the Port d'Envalira pass in Andorra, 2,370 m above the sea: 730 m of frozen road between snow banks. Two long right hairpins, a left sweep and the esses, then a short straight to the line. The grip is only about a fifth of dry tarmac: brake, throttle and steer with feeling, the car slides. Snow and the Pyrenees all round, a few buildings by the track." },
+    desc: "Krog na ledu pod prelazom Port d'Envalira (2.408 m), najvišjim cestnim prelazom Pirenejev, na 2.370 m nad morjem: 730 m zaledenele ceste med snežnimi nasipi. Dve dolgi desni lasnici, levi lok in S-zavoji, nato kratka ravnina do cilja. Oprijem je le okoli petine suhega asfalta: zavore, plin in volan z občutkom, avto drsi. Ob krogu parkirišče, smučišča in pod njim prelaška cesta; spodaj vas Pas de la Casa, nad njim Pic d'Envalira (2.823 m).",
+    en: { name: 'Envalira, Andorra', desc: "An ice circuit under the Port d'Envalira pass in Andorra (2,408 m), the highest road pass of the Pyrenees, 2,370 m above the sea: 730 m of frozen road between snow banks. Two long right hairpins, a left sweep and the esses, then a short straight to the line. The grip is only about a fifth of dry tarmac: brake, throttle and steer with feeling, the car slides. By the ring a car park, the ski pistes and the pass road below it; down in the valley the village of Pas de la Casa, above it Pic d'Envalira (2,823 m)." },
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit (0.72 km): with more its flying start's column would stand car on car
     start: [0, 0], edgeBar: 2.5, noCurbs: true, noGravel: true, gradeForce: true, elevSmooth: 10, realKm: 0.73,
     elev: EV_H.map((h, i) => [i / EV_H.length, h / 10]),
-    // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
+    // the commentator's own welcome and start (game.js ownLine): the pass, the village below, the peaks round it
+    comm: {"intro": ["Welcome to {track}, on the ice under the highest pass of the Pyrenees! {laps} laps, {cars} cars, and you start {grid}.", "Good day from two thousand four hundred metres! {track}, {laps} laps on the ice, and you line up {grid}.", "Here we are at {track}, the village of Pas de la Casa down below and the peaks all round. {cars} cars, and you start {grid}."], "go": ["Lights out! Gently on the ice!", "And they're off, sliding into the first hairpin!", "Go! Careful with the throttle, it is all ice!"], "introTT": ["Welcome to {track}! Just you, the clock and the ice under the pass.", "Here we are at {track}, two thousand four hundred metres up. One lap on the ice against the clock."], "goTT": ["Green light! Easy on the throttle!", "Go! The clock is running, the ice is waiting!"]},
+    // named places ([HUD label, x, z, the commentator's lines]): the corners; { n, d, say, hud: false }: said only, what is by the ring within 60 m (OSM)
     names: [
       ["Prva lasnica", 100.7, -46.8, ["Into the first hairpin, gently on the ice!", "The long right hairpin, feather the throttle!", "Round the first hairpin, sliding wide!"]],
       ["Levi lok", 41.3, 6.2, ["The left-hand sweep, let it slide!", "Through the left sweep on the ice!", "Holding the slide through the left!"]],
       ["S-zavoji", -11.8, 53.8, ["Right, then left, through the esses!", "Flicking it through the esses on the ice!", "Into the esses, sideways!"]],
+      { n: "Parkirišče", d: 405, say: ["Past the car park, the cars of the pass parked in the snow!", "By the car park, the snow banks piled high!"], hud: false },
       ["Druga lasnica", -56.8, 122.6, ["The second hairpin, the long right!", "All the way round the second hairpin!", "Round the long right, between the snow banks!"]],
+      { n: "Smučišče", d: 505, say: ["The ski slopes right beside the track!", "Skiers above us on the slopes!", "Past the pistes, the skiers watching from the snow!"], hud: false },
+      { n: "Prelaška cesta", d: 560, say: ["The pass road just below, the highest in the Pyrenees!", "Above the road over the pass, two thousand four hundred metres!"], hud: false },
       ["Ciljna ravnina", -66.8, 23.1, ["Down the straight to the line!", "Onto the straight, careful on the throttle!", "The straight, the lap is nearly done!"]],
     ],
     turns: [[100.7,-46.8],[41.3,6.2],[-1.8,76.4],[-32.3,38.2],[-59.6,94],[-56.8,122.6]],   // the corners' apexes: the first hairpin, the left sweep, the esses (2), the kink, the second hairpin
