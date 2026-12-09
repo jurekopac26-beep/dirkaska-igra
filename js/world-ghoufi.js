@@ -245,6 +245,7 @@
       exclPush(VX, VZ, 10);
     }
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, strata: nStrata, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver };
+    if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
     if (World.ext.goreRob) World.ext.goreRob(ctx, 'ghoufi');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
   }
 

@@ -12,6 +12,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
 | Podaljšava Ghoufi po RN 31 na ~3,4 km (odločitev Mateja 9. 12.) | jure.kopac26 | `podaljsava/ghoufi` | #1677 | v delu 9. 12.; testi lokalno, golden prek `golden.yml` |
+| Ghoufi: dan dirke (UKAZ 15.55) | jure.kopac26 | `podaljsava/ghoufi` | #1677 | v delu 9. 12. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).

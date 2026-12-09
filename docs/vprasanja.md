@@ -163,6 +163,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-ghoufi`
+
+Ghoufi, dan dirke ob RN 31 in cesti ob kanjonu (`js/world-ghoufi-dan.js`, raziskava `docs/proge/ghoufi-dan-dirke.md`). Dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Alžiriji: žandarmerija in betonski bloki na koncih in pri odcepu z RN 31, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo civilne zaščite na startu, pred razgledno točko in na cilju. Barve vozil so predpostavka. Slike s kamere za avtom pri 60 m (start) in 360 m (odcep): `docs/slike/ghoufi-dan-dirke/A-60.webp`, `A-360.webp`, `B-60.webp`, `B-360.webp`, `C-60.webp`, `C-360.webp`. V kodi je privzeta B. Kaj naj bo?
+
+1. **B srednje (priporočeno, privzeto):** zapore, trak, redar v vsakem ovinku, nadstreški na startu in cilju.
+2. A skromno: samo zapore, redarske točke in reševalna vozila.
+3. C polno: B in še stranišča, vozila ekip, majhna skupina gledalcev pred razgledno točko.
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
