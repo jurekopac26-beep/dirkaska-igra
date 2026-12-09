@@ -153,5 +153,16 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('echo: def.echo only under the rock walls of the DEM, none on the open slope below 1000 m nor on the loop', E.length >= 3 && !bare.length && !off, `${E.length} stretches${bare.length ? ', no walls at ' + bare.join(', ') + ' m' : ''}`);
 }
 
+// the course flyover before the time trial (def.fly, Render.pkFly): from the start to the finish in order, each place at its numbered bend (def.curves)
+// or the loop's bridge (def.loopBridge), only places named on the HUD (def.names); and the commentator's lines at 15 of those places (def.names[].say)
+{
+  const F = def.fly || [], mid = F.slice(1, -1), HUD = def.names.map(q => q.n.split(' · ')[0]);
+  const at = (p) => p[1] === 'Zanka' ? p[0] >= def.loopBridge[0] && p[0] <= def.loopBridge[1] : def.curves.some(c => 'Ovinek ' + c[3] === p[1] && Math.abs(c[0] - p[0]) < 5);
+  check('flyover: def.fly from START to CILJ in order, each place a numbered bend or the loop as on the HUD', F.length >= 5 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ'
+    && mid.every((p, k) => p[0] > 0 && p[0] < T.raceLen && (!k || p[0] > mid[k - 1][0]) && HUD.includes(p[1]) && at(p)), F.map(p => p[1]).join(', '));
+  const said = def.names.filter(q => q.say && q.say.length && q.say.every(l => typeof l === 'string' && l.length > 10));
+  check('commentator: at least 15 named places with lines of their own (as Pikes Peak)', said.length >= 15, `${said.length} of ${def.names.length}`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

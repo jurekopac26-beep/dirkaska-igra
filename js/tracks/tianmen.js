@@ -57,7 +57,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English, Zhangjiajie spelt so an
     // English voice can say it: Jahng-jyah-jyeh)
     names: [
-      {"n":"Ovinek 62 · 801 m","d":104.9},
+      {"n":"Ovinek 62 · 801 m","d":104.9,"say":["Bend sixty-two, the first hairpin of the climb!"]},
       {"n":"Ovinek 63 · 811 m","d":197.3},
       {"n":"Ovinek 64 · 821 m","d":297.3},
       {"n":"Ovinek 65 · 827 m","d":360.2,"say":["Bend sixty-five! Look down, the road zig-zags all the way to the valley!"]},
@@ -65,7 +65,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Ovinek 67 · 858 m","d":661.3},
       {"n":"Ovinek 68 · 873 m","d":805.2},
       {"n":"Ovinek 69 · 885 m","d":929.4},
-      {"n":"Ovinek 70 · 891 m","d":986.3},
+      {"n":"Ovinek 70 · 891 m","d":986.3,"say":["Bend seventy, the hairpins stacked one on top of the other!"]},
       {"n":"Ovinek 71 · 903 m","d":1109.2},
       {"n":"Ovinek 72 · 913 m","d":1207.4},
       {"n":"Ovinek 73 · 921 m","d":1286.6},
@@ -76,27 +76,30 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Ovinek 78 · 974 m","d":1804},
       {"n":"Ovinek 79 · 986 m","d":1934.2,"say":["Bend seventy-nine, the sharpest of them all!"]},
       {"n":"Ovinek 80 · 996 m","d":2034},
-      {"n":"Ovinek 81 · 1.005 m","d":2109.7},
-      {"n":"Ovinek 82 · 1.014 m","d":2197.5},
+      {"n":"Ovinek 81 · 1.005 m","d":2109.7,"say":["Bend eighty-one, hear the engine ring off the cliffs!"]},
+      {"n":"Ovinek 82 · 1.014 m","d":2197.5,"say":["Bend eighty-two, a stream runs right under the road here!"]},
       {"n":"Ovinek 83 · 1.025 m","d":2295.5},
       {"n":"Ovinek 84 · 1.030 m","d":2346.4},
       {"n":"Ovinek 85 · 1.035 m","d":2415.3},
       {"n":"Ovinek 86 · 1.046 m","d":2534.2,"say":["Bend eighty-six, the cliffs close in!"]},
       {"n":"Ovinek 87 · 1.067 m","d":2734.2},
       {"n":"Ovinek 88 · 1.082 m","d":2870.2},
-      {"n":"Ovinek 89 · 1.102 m","d":3062.3},
+      {"n":"Ovinek 89 · 1.102 m","d":3062.3,"say":["Bend eighty-nine, the loop is next!"]},
       {"n":"Ovinek 90 · 1.123 m","d":3280.3,"say":["Bend ninety, the road loops right over itself!","Bend ninety! Round the loop and over the bridge!"]},
       {"n":"Zanka","d":3317.1,"say":["Over the bridge, and the road you just drove is right underneath!","Across the loop bridge, over its own road!"]},
       {"n":"Ovinek 91 · 1.130 m","d":3343},
       {"n":"Ovinek 92 · 1.143 m","d":3464.9},
       {"n":"Ovinek 93 · 1.153 m","d":3566.8},
-      {"n":"Ovinek 94 · 1.169 m","d":3724.9,"say":["Bend ninety-four, the cave is right above you!"]},
+      {"n":"Ovinek 94 · 1.169 m","d":3724.9,"say":["Bend ninety-four, the cave is right above you!","Bend ninety-four, the lookout on the ridge just above the road!"]},
       {"n":"Ovinek 95 · 1.182 m","d":3851.1},
-      {"n":"Ovinek 96 · 1.188 m","d":3910.1},
+      {"n":"Ovinek 96 · 1.188 m","d":3910.1,"say":["Bend ninety-six, the last few hairpins under the cave!"]},
       {"n":"Ovinek 97 · 1.191 m","d":3953.8},
       {"n":"Ovinek 98 · 1.207 m","d":4113.7,"say":["Bend ninety-eight, one to go!","Ninety-eight bends done, the cave is waiting!"]},
       {"n":"Tianmenska jama · 1.218 m","d":4210.7,"say":["Under Tianmen Cave! The gate of heaven, right above you!","At the top of the ninety-nine bends, under the great arch in the cliff!","Tianmen Cave! Nine hundred and ninety-nine steps up to the hole in the mountain!"]}
     ],
+    // the course flyover before the time trial's lights (Render.pkFly, as Pikes Peak, Katu-Jaryk, Los Caracoles): [metres after the start line (-1: the finish),
+    // caption]; the ladder of hairpins below the cliffs, the sharpest bend (79), the walls closing in (86), the loop over its own road, the cave above (94)
+    fly: [[0, 'START'], [360, 'Ovinek 65'], [1934, 'Ovinek 79'], [2534, 'Ovinek 86'], [3317, 'Zanka'], [3725, 'Ovinek 94'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, four kilometres and thirty-seven bends up the cliffs to the cave, and you start {grid}.", "Here we are on the mountain road above Jahng-jyah-jyeh, at the foot of the hairpins. You start {grid}.", "Welcome to {track}! The road of ninety-nine bends, and the top half of it is ours today. You start {grid}."],
