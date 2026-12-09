@@ -59,3 +59,14 @@ Viri: OSM (cesta RR93 severno od mesta, pot 1073080630 in sosednje; preneseno 9.
 - **Širina:** na RR93 4,8 m polovice (cesta zunaj mesta je ožja od mestnih ulic).
 - **Medalje (avtopilot × 1,01 / 1,06 / 1,14):** suho 87 / 91 / 98 s (prej zlata 36 s), dež 97 / 102 / 110, zima 95 / 100 / 107, zima z dežjem 114 / 120 / 129.
 - **Vrzel:** karta krošenj na novem delu ne kaže dreves in OSM nima oljčnikov, opis zato govori samo o poljih; `js/world-eljem.js` pa na odprtih tleh še vedno sadi redke oljke po pokrovnosti tal (koda okolice ni spremenjena).
+
+## Dan dirke 9. 12. 2026 (UKAZ 15.55, `js/world-eljem-dan.js`)
+
+Viri: fotografije cestnih in mestnih dirk ter vozil služb v Tuniziji na Wikimedia Commons (licence CC, »Zasluge« v `README.md`); samo kot predloga za obliko in barve, nobena slika ni v igri. Brez imen prireditev, sponzorjev, napisov, znakov in oseb.
+
+- **Po virih (možnost A, privzeta):** kupi starih gum na zunanji strani ostrih ovinkov (d ≈ 515, 625, 778 od starta), rdeče-bel trak na kolih ob ulicah in na odprtem svetu ob areni, prometni stožci, redarji v odsevnih jopičih, redar z zastavo na startu in cilju, navadne rdeče zastave na drogovih (brez znaka), avto nacionalne garde (bel, olivno zelen pas, rdeča luč), policija (bela, moder spodnji pas, modra luč), rešilec civilne zaščite (rdeč, rumen pas) z ekipo v rdečih jopičih. Gledalcev ne dodaja (ostanejo graditeljevi, redki).
+- **B (hitrostna preizkušnja):** samo trak, stožci, redarji in avti garde.
+- **C (A in več opreme):** jeklene ograje z gledalci, vodne pregrade, šotori, mize, cisterna, stranišča, zastavice, odr za kamero, redar z zastavo na betonskem bloku. Za Tunizijo v virih niso potrjeni, zato niso privzeti.
+- **Postavitev:** vse za črto ograje (`br`/`bl` + odmik), na prostih tleh (ne v hišah, amfiteatru, stranski ulici, med gledalci); drevesa in množica se umaknejo (`exclPush`, `CR.avoid`). Nič ne trka, fizika vožnje je enaka. Kosi so v obstoječih kosih scene (brez novih materialov in klicev risanja).
+- **Odločitev:** kartica `eljem-dan-dirke` v `docs/vprasanja.md`; slike `docs/slike/eljem-dan-dirke/` (A, B, C pri d 505, 778 in na cilju).
+

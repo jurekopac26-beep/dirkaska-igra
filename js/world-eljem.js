@@ -312,6 +312,8 @@
           nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
       }
     }
+    // the race day beside the road: fences, closures, marshals, the officials' canopies (js/world-eljem-dan.js; before the trees, which keep off it)
+    if (World.ext.eljemDan) World.ext.eljemDan({ scen, CR, gy: nrGround, nearDD: (x, z) => nrNear(x, z).dd, excluded, exclPush, naSR, sStart, sFin });
 
     /* ---- the trees, within 60 m of the road only: the olive groves in their rows on the plain, palms, bushes on the scrub,
        palms and olives between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
