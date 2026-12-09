@@ -168,6 +168,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.24 | #1030 | Grafika: telefon, gumirana linija kroga v enem obsegu risanja (`grafika/telefon-oglisca`) | partyslo | osnutek; konflikt z `main`, počaka (grafika, ne rešuje Združevanje). |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
-| 10.27 | #1509 | Mokra cesta B (`grafika/mokra-cesta`) | biketraveler | Ready 9. 12.; main spojen, test:related enkrat, ostalo CI. |
+| 10.27 | #1509 | Mokra cesta B (`grafika/mokra-cesta`) | biketraveler | Ready 9. 12.; ni med prvima dvema, ostane po vrsti v paketu Združevanja do Matejevega »ok«. `cesta.test.mjs` potrdi CI. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
