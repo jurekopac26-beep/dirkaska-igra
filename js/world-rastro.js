@@ -490,6 +490,7 @@
       for (let s = sStart + 400; s < sFin - 300; s += 600) { const sd = rpHash(Math.round(s), 7) < 0.5 ? -1 : 1; run(s, s + 24, sd, { rows: 2, dens: 0.35, clump: 0.9, label: 'RR group' }); }
     }
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
+    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
 
     /* ---- the forest (instanced per 96 m chunk): the closed canopy of the Atlantic rainforest on the slopes (broadleaf crowns in many greens, emergent
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and

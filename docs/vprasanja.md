@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `rastro-dan-dirke`
+
+Rio do Rastro, dan dirke ob cesti (`js/world-rastro-dan.js`, PR #1639, 9. 12. 2026): zapora ceste, trak, stožci, redarji, gasilsko in reševalno vozilo, šotori; vse za ograjo, brez novih gledalcev, +1 klic risanja. Kartica na strani 2, slike `docs/slike/rastro-dan-dirke/` (start 15 m, cilj 4160 m, ležeče). Preizkus v igri: `?rrdan=A|B|C`.
+
+1. **A · ok, tako (priporočeno, najbližje virom):** trak, stožci, pregrade, rdeče gasilsko in belo reševalno vozilo, beli šotori.
+2. B · bolj dirkalno: jeklene ograje, bele vreče v ovinkih, zastavice (manj virov).
+3. C · najmanj: trak, stožci in redarji.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
