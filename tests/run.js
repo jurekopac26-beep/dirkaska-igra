@@ -57,7 +57,7 @@ const SECS = {
   'browser/sledi.test.mjs': 138, 'browser/sky.test.mjs': 137, 'browser/napake-zadnji.test.mjs': 131, 'browser/chal.test.mjs': 126,
   'browser/wheels.test.mjs': 123, 'browser/zabava.test.mjs': 123, 'browser/medvode-fence.test.mjs': 121, 'browser/redflag.test.mjs': 120,
   'browser/weather.test.mjs': 119, 'browser/neskoncna.test.mjs': 117, 'browser/prvi.test.mjs': 111, 'browser/repair.test.mjs': 110,
-  'browser/ctrl.test.mjs': 108, 'browser/denarnica.test.mjs': 107, 'browser/garaza-detajl.test.mjs': 120, 'browser/boxwarn.test.mjs': 104, 'browser/seams.test.mjs': 104,
+  'browser/ctrl.test.mjs': 108, 'browser/denarnica.test.mjs': 107, 'browser/boxwarn.test.mjs': 104, 'browser/seams.test.mjs': 104,
   'browser/fuel.test.mjs': 103, 'browser/medvode-net.test.mjs': 102, 'browser/roadside.test.mjs': 99, 'browser/pitlights.test.mjs': 98,
   'browser/kolibri-hud.test.mjs': 97, 'browser/slip.test.mjs': 97, 'browser/flags.test.mjs': 94, 'browser/newver.test.mjs': 91,
   'browser/nvschool.test.mjs': 91, 'browser/start.test.mjs': 85, 'browser/zivali.test.mjs': 85, 'browser/marbles.test.mjs': 81,
@@ -181,7 +181,6 @@ const RELATED = [
   [/^js\/(render|game)\.js$|^js\/data\/voznja\.js$/, ['browser/zgumirana-linija.test.mjs']],   // (... its layer and marbles in the page, the frozen tracks without it)
   [/^js\/denar\.js$|^js\/garage\.js$|^(index|garaza)\.html$/, ['browser/denar.test.mjs']],   // (the test money in the address, ?denar: read before the career, the garage on Kariera)
   [/^js\/(tester|game)\.js$|^(index|garaza)\.html$/, ['browser/tester.test.mjs']],   // (Test s prijatelji: sends only with ?tester=<code> and consent, never in a test's browser)
-  [/^js\/garaza-detajl\/|^js\/(garage|garage3d|game)\.js$|^css\/garage\.css$|^garaza\.html$/, ['browser/garaza-detajl.test.mjs', 'browser/garage.test.mjs']],   // (the garage's detailed models and the race's damage, docs/garaza-detajl.md)
   [/^js\/(garage|game)\.js$|^garaza\.html$/, ['browser/denarnica.test.mjs']],   // (the garage's real profile: the career's coins, cars and upgrades, shared with the game)   // (the tyre marks of the last runs and a friend's: Render.setOldMarks)
   [/^js\/nv(boat|water)\.js$/, ['browser/nvwater.test.mjs', 'browser/newver.test.mjs']],   // (the water course's bed, its jet skis at the pier, driving on the water)
   [/^assets\/landmarks\/|^tools\/znamenitost\/|^js\/vendor\/three/, ['znamenitost.test.js', 'browser/znamenitost-asfalt.test.mjs']],   // (the landmarks made in Blender: their budget, no pictures, their faces turned outwards, the game's reader)
