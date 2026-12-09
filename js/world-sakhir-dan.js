@@ -2,7 +2,7 @@
    As the reports of the race weekends describe it (sources: docs/proge/sakhir.md, »Dan dirke«): the volunteer marshals in orange overalls at
    every post (fire, recovery and medical crews among them), red fire extinguishers by the posts, white shade canopies against the desert
    sun, red fire-and-rescue pick-ups and a fire tender behind the big corners, white ambulances with a red band, the medical helicopter on
-   its pad in the infield, red and white water-filled barriers and cones by the service gates. Very few spectators (none added here). No
+   its pad by Turn 12 (OSM), red and white water-filled barriers and cones by the service gates. Very few spectators (none added here). No
    lettering, no emblems. Everything is static scenery in the builder's chunks (no new material, no new draw call), beyond the barrier
    line and clear of the builder's own posts, towers and trucks (excluded): out of the cars' reach, nothing here collides. The people go
    into the builder's instanced crowd as staff. Own random stream: the builder's is not drawn from. */
@@ -103,12 +103,12 @@
       for (let w = 0; w < 3; w++) { const q = pt(s, side, 1.1, 6 + w * 1.6); if (!excluded(q.x, q.z) && nrNear(q.x, q.z).dd >= 0.3) tcone(q); }
     });
 
-    /* ---- the medical helicopter on its pad in the infield by the main straight (the side away from the pits) ---- */
-    for (const d of [260, 330, 400, 190, 470]) {
+    /* ---- the medical helicopter on one of the two helipads in OSM: right of Turn 12, 3556-3582 m after the line (js/tracks/sakhir.js says so too) ---- */
+    for (const d of [3570, 3556, 3584, 3540, 3600]) {
       let done = false;
-      for (const ex of [36, 46, 56, 70]) { const p = pt(sAt(d), -PSD, ex); if (!free(p, 13, 12)) continue;
+      for (const ex of [14, 20, 26, 34, 44]) { const p = pt(sAt(d), 1, ex); if (!free(p, 13, 12)) continue;
         if (Math.abs(nrGround(p.x + 9, p.z) - nrGround(p.x - 9, p.z)) > 0.6 || Math.abs(nrGround(p.x, p.z + 9) - nrGround(p.x, p.z - 9)) > 0.6) continue;
-        claim(p, 13, 11); helicopter(p.x, p.y, p.z, p.rot + 0.6); const m = pt(sAt(d), -PSD, ex - 12, 2); marshal(m.x, m.z, p.ox, p.oz); done = true; break; }
+        claim(p, 13, 11); helicopter(p.x, p.y, p.z, p.rot + 0.6); const m = pt(sAt(d), 1, ex - 12, 2); marshal(m.x, m.z, p.ox, p.oz); done = true; break; }
       if (done) break;
     }
 

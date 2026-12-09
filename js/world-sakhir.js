@@ -353,8 +353,7 @@
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     if (World.ext.sakhirDan) {   // the race day beside the circuit: js/world-sakhir-dan.js (before the palms, which keep clear of it)
-      const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('dan') : null;   // (ZAČASNO: the options A/B/C for #1625)
-      out.dan = World.ext.sakhirDan(o, { v: v || 'B' });
+      out.dan = World.ext.sakhirDan(o, { v: 'B' });   // option B of #1625 (A: marshals only, C: + spectator tents)
     }
     {   // the palms OSM maps along the roads, the car parks and the buildings (def.sk.trees): date palms 8-12 m, not by the barriers
       const t2 = sk.trees || [], pc = new IChunks(skTreeGeo(0, false), new THREE.MeshLambertMaterial({ vertexColors: true }), 384);
