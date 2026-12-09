@@ -52,22 +52,22 @@
  "nring/cs": {
   "finished": 21,
   "cars": 21,
-  "winner": 435.01,
+  "winner": 439.1,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7fd78e85f8c6ef1aa70ee1b8"
+  "digest": "5992386284eba2a58b403e75"
  },
  "nring/cs/rain": {
   "finished": 21,
   "cars": 21,
-  "winner": 501.67,
+  "winner": 506.41,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "5fdc2a7d69531071f44b98a1"
+  "digest": "738be665fc55085e0a024a8a"
  },
  "nring/cs/formula": {
   "finished": 21,
@@ -77,7 +77,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5239545255172ce124c3bb3e"
+  "digest": "185adf0951c69c16fbbcc3a3"
  },
  "nring/cs/lm": {
   "finished": 21,
@@ -87,117 +87,117 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f8288fcff307abdb206acb5d"
+  "digest": "eb35aecc39e37f685d55ac4d"
  },
  "nring/cs/car": {
   "finished": 21,
   "cars": 21,
-  "winner": 434.33,
+  "winner": 435.09,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d2ce79c3cba9d53129250c79"
+  "digest": "81ed13bd61240c26907b83ae"
  },
  "spa/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 314.16,
+  "winner": 309.42,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6f02063256dad3c57a859e85"
+  "digest": "eedf91c4f569bc8ddd5d0e31"
  },
  "spa/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 362.56,
+  "winner": 360.43,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "adda36b269f40042cfd89d9c"
+  "digest": "7aa31df1c636f175022cca11"
  },
  "spa/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 266.21,
+  "winner": 267.09,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bc1a3118564d0a5f9586019b"
+  "digest": "3120a365ad23f17ae747d148"
  },
  "spa/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 269.61,
+  "winner": 269.76,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "589d1fbfed89d71f24231205"
+  "digest": "cd9f08006bef8a00b09abac4"
  },
  "spa/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 320.35,
+  "winner": 324.67,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5f134f8edc26888207153672"
+  "digest": "227099e7468bb5eaf74cea1e"
  },
  "rbring/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 196.45,
+  "winner": 197.1,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b51d651284cf09c05c534674"
+  "digest": "81cdafec775eaeb42055b9ca"
  },
  "rbring/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 226.32,
+  "winner": 227.57,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c0926e173d6704e1025d9a1c"
+  "digest": "082f52122f9d1e137dbbc8b2"
  },
  "rbring/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 165.88,
+  "winner": 166.71,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f2ba38fd41cbc43de79621eb"
+  "digest": "3a03bec7e140661ea0169d53"
  },
  "rbring/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 167.83,
+  "winner": 168.04,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d9f0ada9fb88a963d91bc919"
+  "digest": "6eb711eebbb9419712cb40b8"
  },
  "rbring/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 198.71,
+  "winner": 198.87,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "68fd96f2a1e7c88a1129102a"
+  "digest": "1febeb35cbcacb3f72a3a265"
  },
  "pikesg/cs": {
   "finished": 1,
@@ -222,22 +222,22 @@
  "pikesg/cs/formula": {
   "finished": 1,
   "cars": 1,
-  "winner": 211.87,
+  "winner": 211.86,
   "spins": 0,
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "f851f45fa562311cac0bf14e"
+  "digest": "2808f6813baa912558a2cca3"
  },
  "pikesg/cs/lm": {
   "finished": 1,
   "cars": 1,
-  "winner": 221.11,
+  "winner": 221.12,
   "spins": 0,
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "feae0886a14daf77841dc686"
+  "digest": "1b3b4fea505aea6230bcc2ba"
  },
  "pikesg/cs/car": {
   "finished": 1,
@@ -252,52 +252,52 @@
  "caracoles/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 306.07,
-  "spins": 1,
-  "walls": 1,
-  "rescues": 1,
+  "winner": 303.96,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
   "nan": false,
-  "digest": "fb8e1f18d4870f05add9bf1d"
+  "digest": "eab254d46de700c1f91c8f31"
  },
  "caracoles/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 361.21,
+  "winner": 362.81,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e30c8215d1854809ff85b18a"
+  "digest": "0b0af3255ebe2249fe8c02b9"
  },
  "caracoles/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 266.83,
+  "winner": 266.85,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "37954e0707698e41315f8901"
+  "digest": "d777353ccbe586ba877d683b"
  },
  "caracoles/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 268.15,
+  "winner": 268.16,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1bfe53a2edfe3872a597e9c3"
+  "digest": "d9d3dda818bd40387dcce444"
  },
  "caracoles/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 306.65,
+  "winner": 308.25,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "95470f88c90912028a5eb276"
+  "digest": "a98846d36b1ec77504b53065"
  },
  "katu/cs": {
   "finished": 1,
@@ -362,12 +362,12 @@
  "harju/cs/rain": {
   "finished": 1,
   "cars": 1,
-  "winner": 107.21,
+  "winner": 107.19,
   "spins": 0,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "bfcc68bbbbec7d34f3f31eb3"
+  "digest": "dad95455ea46e319546c7611"
  },
  "harju/cs/formula": {
   "finished": 1,
@@ -377,7 +377,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "f9ae5e3bd88c2d6f3eaf6327"
+  "digest": "46cf818691cb218a781eff62"
  },
  "harju/cs/lm": {
   "finished": 1,
@@ -387,7 +387,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "bd7f58a294cd635e7988bf1a"
+  "digest": "bd6cef81c2449e9e93d5ee18"
  },
  "harju/cs/car": {
   "finished": 1,
@@ -397,477 +397,477 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "5e8770d025585e9baa65cb6a"
+  "digest": "6006ac71154a2656f156ef8e"
  },
  "bathurst/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 275.72,
+  "winner": 274.65,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d5ed3d03360a86a59e1058f9"
+  "digest": "199b8848ecc0412cb212a913"
  },
  "bathurst/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 319.44,
+  "winner": 321.19,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "810a6fcd7528dfcb9e82becf"
+  "digest": "daae60258c9e8898cf0c83bb"
  },
  "bathurst/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 234.57,
+  "winner": 234.49,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "736a8d0572da1feb2c697d27"
+  "digest": "c11ad7962946d5924719ee27"
  },
  "bathurst/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 236.36,
+  "winner": 236.38,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2cf2ccc4a8a0d3b645e2d486"
+  "digest": "dc15a6b2c80bff646744cd71"
  },
  "bathurst/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 281.47,
+  "winner": 281.65,
   "spins": 0,
-  "walls": 4,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "30a4344683811d1a5c3d9f95"
+  "digest": "050716ea70906552117e8c93"
  },
  "chapman/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 122.3,
+  "winner": 122.62,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a5ae9d61783392e9bb0b1de6"
+  "digest": "8ac29f2ea9ec23a5b465cc85"
  },
  "chapman/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 146.69,
+  "winner": 147.29,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f748f990e40303eaddf90aad"
+  "digest": "593141ba28a2c55f61e88c75"
  },
  "chapman/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 105.81,
+  "winner": 105.79,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "19ce36ac7db79cd7faafb2b7"
+  "digest": "58e7e967a12ed3e98597a707"
  },
  "chapman/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 106.94,
+  "winner": 106.98,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "32cd09087b1f0261f2ef5e34"
+  "digest": "09cdfb8bf610566a550274d2"
  },
  "chapman/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 121.54,
+  "winner": 123.11,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f756344dbb79ec8e16999791"
+  "digest": "cf217fd841342f905f94bc93"
  },
  "tianmen/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 186.07,
+  "winner": 185.26,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5cfa3fee8d5b353b24c2fe27"
+  "digest": "35ab16e54082345a60c7a12d"
  },
  "tianmen/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 220.74,
+  "winner": 218.27,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5a0a0d9227fe67df4699978a"
+  "digest": "66167f3b2f9b3079676d568f"
  },
  "tianmen/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 174.42,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "ff94384e31231d2880215ff1"
- },
- "tianmen/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 176.68,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "29a169b2e4e2cde80ec422a6"
- },
- "tianmen/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 186.25,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "9be81b6b8004d401b207bcbd"
- },
- "rastro/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 158.16,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "0c7f4d5b883c81197b7c45f2"
- },
- "rastro/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 189.19,
-  "spins": 1,
-  "walls": 1,
-  "rescues": 1,
-  "nan": false,
-  "digest": "ec5df2d75149b20d00b096ee"
- },
- "rastro/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 144.44,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "30f6cf81cf00558f892d3fed"
- },
- "rastro/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 146.34,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "dd8399c0c1035017ce29ac8c"
- },
- "rastro/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 158.53,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "8c41e983811c609c653c6c93"
- },
- "cpalace/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 178.19,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "f585004602aedb48a257fe9a"
- },
- "cpalace/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 209.27,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "5de8313a806e8517ff32dc23"
- },
- "cpalace/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 155.4,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "68bd312859e62af565977ad5"
- },
- "cpalace/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 157.99,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "2bd29440b5da2656cc5fcf27"
- },
- "cpalace/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 176.83,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "be5472f5cc63f13613f1daa8"
- },
- "medvode/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 190.96,
-  "spins": 0,
-  "walls": 1,
-  "rescues": 0,
-  "nan": false,
-  "digest": "60449ec28800b32bfa5fd0fe"
- },
- "medvode/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 228.66,
-  "spins": 0,
-  "walls": 1,
-  "rescues": 0,
-  "nan": false,
-  "digest": "39c8ed4e1267644950a0c463"
- },
- "medvode/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 174.21,
+  "winner": 174.37,
   "spins": 0,
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "f1063ff8d40165bc59f7270c"
+  "digest": "cb3541fd25815e08d390aaf2"
+ },
+ "tianmen/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 176.72,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "fd341b817791f073bf339887"
+ },
+ "tianmen/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 185.36,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1ac2a42b9cbbb4f17192b8d1"
+ },
+ "rastro/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 157.68,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "996e083b001fbc71de3d8432"
+ },
+ "rastro/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 187.16,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3747dc03f0b9480947f5974a"
+ },
+ "rastro/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 144.43,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "45c229e6609b6d1bd817fd1e"
+ },
+ "rastro/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 146.48,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "4209737ace8161ef76943ef0"
+ },
+ "rastro/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 157.66,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ad7e658711e26c7fedf021fd"
+ },
+ "cpalace/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 177.78,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "a2d2bd74afcf76c24877b141"
+ },
+ "cpalace/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 209.02,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0f469ed3c89db77f52950d57"
+ },
+ "cpalace/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 156.72,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0c8313906d14a04c022fb860"
+ },
+ "cpalace/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 158.39,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "07b8f748c691d29dda6f1972"
+ },
+ "cpalace/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 176.95,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "6607f167d9defa6992063f0e"
+ },
+ "medvode/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 192.07,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b8007bd98f5ac875237fe443"
+ },
+ "medvode/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 229.99,
+  "spins": 0,
+  "walls": 3,
+  "rescues": 1,
+  "nan": false,
+  "digest": "eb1314618f59d23a086da3e3"
+ },
+ "medvode/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 174.26,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "640dd859fe93fa3387abcfb8"
  },
  "medvode/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 178.28,
+  "winner": 176.25,
   "spins": 0,
-  "walls": 5,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0b5271cfa4342435934badec"
+  "digest": "d31e71d4fe9acf7ff6d7dde5"
  },
  "medvode/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 192.77,
-  "spins": 1,
+  "winner": 193.05,
+  "spins": 0,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "9a8e23d87a7b667212438dc9"
+  "digest": "806646283294abe2a6bad7e8"
  },
  "montreal/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 207.8,
+  "winner": 205.7,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9388fa6af5d2a17266186847"
+  "digest": "8c0ed0cbddef38003e5d85f7"
  },
  "montreal/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 239.72,
+  "winner": 240.82,
   "spins": 0,
-  "walls": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "1dfa70e43d88e9b50ef7e088"
+  "digest": "93b809c1f0c2b7ed5d43f4e4"
  },
  "montreal/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 178.79,
+  "winner": 178.69,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "389c4f5338eeb627cea6201c"
+  "digest": "ee6ecf76d1770df125dc9aef"
  },
  "montreal/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 180.82,
+  "winner": 179.85,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "623d563ab1f676e77b055197"
+  "digest": "53f9a1de3df0f29dd79cf5c6"
  },
  "montreal/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 209.92,
+  "winner": 211.33,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "53b5ec54ea420ae101254314"
+  "digest": "01f78c7cd9a79f85da68e4d1"
  },
  "marrakesh/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 173.08,
+  "winner": 173.9,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "348e99bd024cd34601a5952d"
+  "digest": "4eee922e11dfb8f5123e7fe7"
  },
  "marrakesh/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 202.92,
+  "winner": 201.65,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d53681071c314b3907b27d5a"
+  "digest": "b19e095c84f0cb6e036f1fca"
  },
  "marrakesh/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 154.18,
+  "winner": 154.78,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "88254e373ae0429b512f96e1"
+  "digest": "80145bf99fd7555a905c1ff5"
  },
  "marrakesh/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 155.84,
+  "winner": 155.46,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6251c62d1a814b19de78dedb"
+  "digest": "14327fb716f6b0bafcef6af0"
  },
  "marrakesh/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 170.08,
+  "winner": 168.78,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "79f97bd46f27c72d4c63d1bb"
+  "digest": "e010b335417aba8a3a2029d2"
  },
  "livorno/cs": {
   "finished": 21,
   "cars": 21,
-  "winner": 502.09,
-  "spins": 0,
-  "walls": 2,
+  "winner": 498.68,
+  "spins": 3,
+  "walls": 8,
   "rescues": 0,
   "nan": false,
-  "digest": "8e5becb2fb37ddcce67a0d07"
+  "digest": "2b82da99c891cb9e9ca6db6f"
  },
  "livorno/cs/rain": {
   "finished": 21,
   "cars": 21,
-  "winner": 598.09,
+  "winner": 586.42,
   "spins": 1,
-  "walls": 2,
-  "rescues": 1,
+  "walls": 8,
+  "rescues": 0,
   "nan": false,
-  "digest": "bc41e55cffed2dd3d0c6d36f"
+  "digest": "29216c334f0e30a811dc7d5b"
  },
  "livorno/cs/formula": {
   "finished": 21,
   "cars": 21,
-  "winner": 449.53,
+  "winner": 446.77,
   "spins": 0,
-  "walls": 6,
+  "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "f75ab68ddb8ca676e05ff915"
+  "digest": "5565bcb242625f59f63222ca"
  },
  "livorno/cs/lm": {
   "finished": 21,
   "cars": 21,
-  "winner": 445.35,
-  "spins": 0,
-  "walls": 5,
+  "winner": 456.18,
+  "spins": 3,
+  "walls": 18,
   "rescues": 0,
   "nan": false,
-  "digest": "35409df6cb53ce6c3bf8a64b"
+  "digest": "1318297ce64f660f1a43093b"
  },
  "livorno/cs/car": {
   "finished": 21,
   "cars": 21,
-  "winner": 513.36,
-  "spins": 2,
+  "winner": 513.97,
+  "spins": 0,
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "a53753a7c780dcd9c2298516"
+  "digest": "5e605f15f99a568d1a0a8ca7"
  },
  "balea/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 116.34,
-  "spins": 0,
-  "walls": 0,
+  "winner": 116.49,
+  "spins": 1,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "b9fed68217badb83b769d7a8"
+  "digest": "86263bba276e02adb1cc90e1"
  },
  "balea/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 140.6,
+  "winner": 139.23,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7ccc9214dc5ac66fb2e7ca0e"
+  "digest": "23d3e25d556b44cafe8bc1b5"
  },
  "balea/cs/formula": {
   "finished": 13,
@@ -877,547 +877,547 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "84a47c551aeb054c25270a88"
+  "digest": "4fbe93a1a25d38599f5e981c"
  },
  "balea/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 106.23,
+  "winner": 106.24,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fdee926cfdb09abf81a104c4"
+  "digest": "f3048a3d5675d5fb3688b82e"
  },
  "balea/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 116.85,
+  "winner": 116.78,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "69fc276a73df53d87d01d332"
+  "digest": "2fa2deb6d9228882bfbc751c"
  },
  "hafit/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 145.77,
+  "winner": 146.72,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "19ed87435bad6c7d5307f75b"
+  "digest": "b93e2dea768f569195dc1174"
  },
  "hafit/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 179.53,
+  "winner": 177.41,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "51a1c63b6af2ddd84ac8f609"
+  "digest": "053c971738357b9a89b9cc59"
  },
  "hafit/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 129.69,
+  "winner": 129.25,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "56114d2cc75843b5dba28afd"
+  "digest": "7082de39df8b6929c9830e9b"
  },
  "hafit/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 129.92,
+  "winner": 129.88,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "daee7f69ae2e67f98fa8c038"
+  "digest": "52a136650ad300180fcb9537"
  },
  "hafit/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 147.87,
+  "winner": 148.26,
   "spins": 0,
   "walls": 1,
-  "rescues": 1,
+  "rescues": 0,
   "nan": false,
-  "digest": "8680c225523f89cba7107086"
+  "digest": "01dee7ebbc9c2e702ed708cb"
  },
  "kudowa/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 197.94,
+  "winner": 198.54,
   "spins": 0,
-  "walls": 0,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "febe5a39abcf96bf23647cda"
+  "digest": "1bcebd43929ea3763399d8ea"
  },
  "kudowa/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 235.5,
+  "winner": 235.26,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "aaa5a9256ec2b14edba59192"
+  "digest": "351b7bbb5635f80117d65f53"
  },
  "kudowa/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 173.74,
+  "winner": 174.02,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ba36b3dc789987ae30626c8c"
+  "digest": "a05e685d8a199e7cd1f0e6c2"
  },
  "kudowa/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 176.96,
+  "winner": 176.5,
   "spins": 0,
-  "walls": 8,
+  "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "73f7e547a764621ae8a3515a"
+  "digest": "9009985b744f8e7abec50899"
  },
  "kudowa/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 195.75,
+  "winner": 195.43,
   "spins": 0,
-  "walls": 0,
+  "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "0005fd5e4f21c1cc18581cf2"
+  "digest": "9ed47ffd3a1bd6212b56f738"
  },
  "silkeborg/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 145.83,
+  "winner": 146.52,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "62f16e088877b390ac48c57f"
+  "digest": "fff2fe94db802a6f15ea6f92"
  },
  "silkeborg/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 173.98,
+  "winner": 174.25,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e19e7ead4067f4a1627f5877"
+  "digest": "f0b005a179df68a853b0b618"
  },
  "silkeborg/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 132.42,
+  "winner": 132.6,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3037170cf40ee506848e0501"
+  "digest": "304487445363b502e0f9c787"
  },
  "silkeborg/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 134.65,
+  "winner": 134.35,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a3a04ff7ff2fe683a0d10e79"
+  "digest": "5fdf1193c0e4c27516df1399"
  },
  "silkeborg/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 147.58,
+  "winner": 147.73,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c71fd870ce4128fad5536434"
+  "digest": "c030ceac23d6e6d3d1a84cb2"
  },
  "kagerod/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 122.78,
+  "winner": 123.16,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f3b0f22c8a48d2e11a2104eb"
+  "digest": "8d866c385ba3400504d0c65e"
  },
  "kagerod/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 148.48,
+  "winner": 147.66,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b77f746b254175a9e93d6c64"
+  "digest": "d6825a9806e16871bead8f2b"
  },
  "kagerod/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 108.4,
+  "winner": 108.9,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b34ae7552a2e6e86d4dc79c0"
+  "digest": "96e9727bfda9268acdb553d7"
  },
  "kagerod/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 111.03,
+  "winner": 111.06,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c78a63905d555a28f58c3448"
+  "digest": "bb692fb3173296dcd6dee664"
  },
  "kagerod/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 124.82,
+  "winner": 124.76,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "310686f8cb59e60bb1ed1bd8"
+  "digest": "7293daea7a429e7e5d384b2e"
  },
  "sosnova/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 119.5,
+  "winner": 120.37,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "615591d6d0bd8ba2ecc257e7"
+  "digest": "2e6a2048709f7450f8ed192f"
  },
  "sosnova/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 146.74,
+  "winner": 145.37,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c7c5ee5b8b81177bebb3053d"
+  "digest": "89b9570aea88b591ba43a539"
  },
  "sosnova/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 110.88,
+  "winner": 110.96,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5488ce890e3cf26cdd210449"
+  "digest": "5b36b9aa875779992ee3f029"
  },
  "sosnova/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 111.97,
+  "winner": 111.9,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f79934a9e290dc9895e5138a"
+  "digest": "f2a0fc79c5078a9a915eb84b"
  },
  "sosnova/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 119.13,
+  "winner": 120.09,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e5fd10e6622009c1461e12ec"
+  "digest": "055eaa71e99c2f256763b391"
  },
  "izoard/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 194.12,
+  "winner": 194.48,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "4dff8e889a23aafceb4d99b2"
+  "digest": "c0964ea164456fca7b28b987"
  },
  "izoard/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 232.14,
+  "winner": 230.18,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9596eba66271bf0b1a39a87c"
+  "digest": "7b0e786d7e011121769d356c"
  },
  "izoard/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 178.33,
+  "winner": 179.24,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1befcc230751de401a9bae89"
+  "digest": "b48b2bc76271c42984a968fb"
  },
  "izoard/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 181.64,
+  "winner": 181.84,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d77f077872a84609cccc19e0"
+  "digest": "ba85613d308095f2b4a33933"
  },
  "izoard/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 195.55,
+  "winner": 194.37,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3da367af7f14ce8555bf8eee"
+  "digest": "c3d46c50880444a42e3410e2"
  },
  "pembrey/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 121.47,
+  "winner": 120.93,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "61db2f6107a06862218fdf6a"
+  "digest": "1471f9a61cede2db1eda7387"
  },
  "pembrey/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 141.02,
+  "winner": 142.03,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "497e58382d263bcb8722853d"
+  "digest": "579f4e0afc218353140fafee"
  },
  "pembrey/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 103.77,
+  "winner": 104.09,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b12c4b0856a2c03712fae16c"
+  "digest": "5570196f768c2e30d389e0ec"
  },
  "pembrey/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 105.14,
+  "winner": 105.38,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6ffcbb5e971b75d2bc08b0b9"
+  "digest": "20c35656e2d32269655ac40c"
  },
  "pembrey/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 121.98,
+  "winner": 122.46,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "baeccb6634ea43e88e013600"
+  "digest": "ed8a6f685efdd57b418b9a7c"
  },
  "kildare/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.98,
+  "winner": 80.59,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cb78735f995f25f3b31d349e"
+  "digest": "6e9832c9cc9efdaeaa103f4f"
  },
  "kildare/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 97.03,
+  "winner": 96.19,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6d8f73922034fb2e75adc315"
+  "digest": "ed60159c7da87391f49b5f3f"
  },
  "kildare/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 76.49,
+  "winner": 76.91,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ac1b830ecda34ac5001c31f3"
+  "digest": "2673c4f4e95db9cd1ef1f312"
  },
  "kildare/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 77.7,
-  "spins": 0,
-  "walls": 0,
+  "winner": 77.57,
+  "spins": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "77c42823d70e6e8beeb41577"
+  "digest": "d6b72a39de8ba16cecf1e29e"
  },
  "kildare/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.29,
+  "winner": 80.78,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "ee538b0ad1ec3c07be252b73"
+  "digest": "980bef86311c7d3827ecbb43"
  },
  "sacalobra/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 183.95,
+  "winner": 183.47,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "963ae3179b722e3e1b0bc893"
+  "digest": "711c352aa52f7fe31d6da808"
  },
  "sacalobra/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 217.21,
+  "winner": 215.69,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5ed07221011450f5731f5a1f"
+  "digest": "527afc050900dddb4f846192"
  },
  "sacalobra/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 170.69,
+  "winner": 170.7,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "74298da8c633b34063aa0e34"
+  "digest": "66c8896ed78638572359497e"
  },
  "sacalobra/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 173.14,
+  "winner": 172.09,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9bf0ef03dd18ec360333ae2d"
+  "digest": "bd437138ce4fd6242361b0f7"
  },
  "sacalobra/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 184.68,
+  "winner": 184.06,
   "spins": 0,
-  "walls": 4,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "95c76fa0f8d6075e48bf3e5a"
+  "digest": "938cb76cfabf9d92e361eb9f"
  },
  "kotor/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 182.36,
+  "winner": 180.9,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "998d5b1f4b62d561560e849b"
+  "digest": "7b48414aa90fbe9051327bd0"
  },
  "kotor/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 214.28,
+  "winner": 214.48,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "71a61376d0e362c109723519"
+  "digest": "cfce82469209c90a0a970377"
  },
  "kotor/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 168.65,
+  "winner": 168.69,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "2ba3156786d110c561ec5ea1"
+  "digest": "17d74a30dbf903c2e81a8742"
  },
  "kotor/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 168.48,
+  "winner": 168.49,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "479aacdbebc7308503f52a7a"
+  "digest": "d9ed82636cbc81a3b55d095a"
  },
  "kotor/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 182.66,
+  "winner": 181.94,
   "spins": 0,
-  "walls": 4,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "5d792cd64b82c3ceecabc69a"
+  "digest": "298dc9c69e5fd5393dcacd1d"
  },
  "bikernieki/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 174.7,
+  "winner": 172.64,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3118c51dbab6eba7006768f0"
+  "digest": "c0a252cc40345cfdc3761cf3"
  },
  "bikernieki/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 205.53,
+  "winner": 205.13,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "18491265d6b74c39eaded4a7"
+  "digest": "0cc1f6794ee2d8691e0e7832"
  },
  "bikernieki/cs/formula": {
   "finished": 13,
@@ -1427,347 +1427,347 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "134bca15889d17f632964678"
+  "digest": "4b850cbd0dbcd74ebec8a01b"
  },
  "bikernieki/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 150.2,
+  "winner": 150.01,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "765bd9a815118364cc15dde9"
+  "digest": "61ba6b7a0b6e2967ee2ba584"
  },
  "bikernieki/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 169.78,
+  "winner": 169.95,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dad427693ea7c0f0e0ea132a"
+  "digest": "d16d19465a0a51f6a47e55c5"
  },
  "london/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 91.73,
+  "winner": 92.4,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ae18bb08c8cd92b5b0c7b5ab"
+  "digest": "2d134217305a062cb441b6d3"
  },
  "london/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 107.16,
+  "winner": 106.73,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2d188aeb576c8dead2cd7567"
+  "digest": "7aeb3a2f236b4eefaa266b8f"
  },
  "london/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 79.68,
+  "winner": 79.31,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "93811113c55448e9e289ba42"
+  "digest": "d50975875f5878cf02721c8b"
  },
  "london/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.1,
+  "winner": 79.94,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "163197b06d8dc377428b159f"
+  "digest": "a5f83b720e208e0ef4f89319"
  },
  "london/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 92.54,
+  "winner": 93.27,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "21825b325195fd7e9a5dd4e5"
+  "digest": "01cc7c6727dfa83d79fc3963"
  },
  "zandvoort/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 208.78,
+  "winner": 208.35,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3257a0fc72f58c7e9bfb7217"
+  "digest": "d02e2817f4d0c0f0d26bd20e"
  },
  "zandvoort/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 245.82,
-  "spins": 0,
-  "walls": 0,
+  "winner": 246.18,
+  "spins": 1,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "30ceef47e3a71045517c3cd7"
+  "digest": "9876e6deb598d664d7c8ad69"
  },
  "zandvoort/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 179.12,
+  "winner": 180.11,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "22a86659b3c612cfdff8e407"
+  "digest": "a289952e8a9e85a350f067b9"
  },
  "zandvoort/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 181.15,
+  "winner": 180.82,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e0165c2bf32dbd6082a228bf"
+  "digest": "86db240edd9655ffbb630387"
  },
  "zandvoort/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 211.22,
+  "winner": 213.42,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0816c77537acd35c88aa727d"
+  "digest": "bde6435d70e019420ef822b6"
  },
  "dades/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 119.76,
+  "winner": 119.14,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "494614acb2b8513fcdfc577e"
+  "digest": "8e0b8a5cbf916f9696610857"
  },
  "dades/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 143.35,
+  "winner": 142.17,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a617efc73ef23f6f6944aeb4"
+  "digest": "df16841eb6214957f32cd0c3"
  },
  "dades/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 110.2,
+  "winner": 111.54,
   "spins": 0,
-  "walls": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "6f7e1dbf1055e2a7f94d3c38"
+  "digest": "85b0970fd4a0d55a083c9e96"
  },
  "dades/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 111.17,
+  "winner": 111.45,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e70ba070b56bb7e866322d9b"
+  "digest": "517d9495d52447e3079aafcf"
  },
  "dades/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 119.73,
+  "winner": 119.14,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a0528c3b9d9666d747edf374"
+  "digest": "6d68a6dbd42e7cebd7a6af3e"
  },
  "furka/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 144.56,
+  "winner": 144.72,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5670efe903fc6b89dfeeecdc"
+  "digest": "793f461c3685a6dca0109bfe"
  },
  "furka/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 171.69,
+  "winner": 170.87,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c5995cd7a45b84072a71b9fd"
+  "digest": "400dbce1a88e1a33ec01c14d"
  },
  "furka/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 126.36,
+  "winner": 126.26,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "46e83c92b29fa983e24ecda9"
+  "digest": "4dbfb45f0e3fdbd37b87c7f7"
  },
  "furka/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 128.49,
+  "winner": 128.39,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f6e4d936724a9b9c3febee08"
+  "digest": "942c3c36e115383e8cf86fe9"
  },
  "furka/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 144.64,
+  "winner": 144.88,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "31eb91156eaf104344da5145"
+  "digest": "51d5be7ca4f6dfa1d63f1123"
  },
  "santoantao/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 187.26,
+  "winner": 187.7,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "55df4068ed4bf7fa28507937"
+  "digest": "372d84cf50eeb0dc392bb2a8"
  },
  "santoantao/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 238.53,
+  "winner": 237.25,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0dfbe8094bd293fc94d06e06"
+  "digest": "1ccbb2b9d7bcb82691a9cf93"
  },
  "santoantao/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 174.3,
-  "spins": 1,
-  "walls": 1,
+  "winner": 173.98,
+  "spins": 0,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d101b10022f21a8af0e95f3d"
+  "digest": "94294edb5eb7d5a94789e868"
  },
  "santoantao/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 176.69,
+  "winner": 176.52,
   "spins": 0,
-  "walls": 4,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "51dfba58a5aa1ed2cbb7bb58"
+  "digest": "954e22238171c18093be9956"
  },
  "santoantao/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 189.36,
+  "winner": 188.44,
   "spins": 0,
-  "walls": 4,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "08cadb2644ee85875f86fda1"
+  "digest": "a94758d985d04fe04538ad41"
  },
  "gudauri/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 152.94,
+  "winner": 154.02,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "8c1a714cfc9d764fc7ea59c8"
+  "digest": "408b18d5f7b2b768a2f2f09e"
  },
  "gudauri/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 186.7,
+  "winner": 183.57,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "20d324d6f42b51053c65c62c"
+  "digest": "6d221cc1fd40ddb494619885"
  },
  "gudauri/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 139.28,
+  "winner": 138.74,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b07b4957ec7f24cbde2942ba"
+  "digest": "b0f5ceb71e8ad314c03d893c"
  },
  "gudauri/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 140.64,
-  "spins": 1,
-  "walls": 1,
-  "rescues": 1,
+  "winner": 138.94,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
   "nan": false,
-  "digest": "0f5fa8b70f3b8e233b9d53c4"
+  "digest": "9a891c54c03d3c6da1342083"
  },
  "gudauri/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 153.34,
+  "winner": 151.3,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "57cd6a6b498fa071170c345f"
+  "digest": "fe49911de3087652b8868c66"
  },
  "ngorongoro/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 89.29,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
+  "winner": 89.93,
+  "spins": 1,
+  "walls": 3,
+  "rescues": 1,
   "nan": false,
-  "digest": "1639695b0bbdb58ddd80a840"
+  "digest": "e565d1ac4b6d0a52dd2b864f"
  },
  "ngorongoro/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 112.69,
+  "winner": 111.95,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cf064852d207655fd294c004"
+  "digest": "49f4d6b1c51589e5c97dd797"
  },
  "ngorongoro/cs/formula": {
   "finished": 13,
@@ -1777,7 +1777,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4ad555849a9ecdd55691fd70"
+  "digest": "b68033e152af60a785d5810a"
  },
  "ngorongoro/cs/lm": {
   "finished": 13,
@@ -1787,537 +1787,537 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5a351f3a7e885fd56bb94129"
+  "digest": "4dde277ed85d13b90ed02afa"
  },
  "ngorongoro/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 90.02,
+  "winner": 89.9,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c0c94af3429c5378716ff921"
+  "digest": "01308e904e0a5884b342153d"
  },
  "medeu/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 145.15,
+  "winner": 144.8,
   "spins": 0,
-  "walls": 2,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "6ead81be7121ab3cb14d7aab"
+  "digest": "9c5ca6de836d68dad7497aed"
  },
  "medeu/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 173.23,
+  "winner": 170.15,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1b6681850678a635f854267c"
+  "digest": "ad416e78afe0713f1773789e"
  },
  "medeu/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 127.7,
+  "winner": 128.37,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a82bec09c9f1bfeab2467b1c"
+  "digest": "05a1e3e2b7ffab1d4c16dd87"
  },
  "medeu/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 129.34,
+  "winner": 128.93,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "956f6b39f88549738f2ee035"
+  "digest": "32599c50abd189f0c81559b3"
  },
  "medeu/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 146.09,
+  "winner": 146.39,
   "spins": 0,
-  "walls": 3,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b88a43ad4e4ea4a04661d822"
+  "digest": "cc0236e3ad7ad94add51dbef"
  },
  "ella/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 137.17,
+  "winner": 136.63,
   "spins": 0,
   "walls": 1,
   "rescues": 1,
   "nan": false,
-  "digest": "7126e50f8bbe0dd02699b40e"
+  "digest": "45ce2df65f2b28cdfc61193d"
  },
  "ella/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 166.8,
+  "winner": 165.32,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6390dba717ad453bdd1285aa"
+  "digest": "5ed42ffbabf10e1f52b5ffa2"
  },
  "ella/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 123.77,
+  "winner": 123.88,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5f727bafc697bc7178c4d198"
+  "digest": "ef63c0ac15ca8f7535914a20"
  },
  "ella/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 125.64,
+  "winner": 125.45,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5ab3ed5c2e90f8b2c01fb111"
+  "digest": "e765ad50ba4103dfa17c8c77"
  },
  "ella/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 136.23,
+  "winner": 135.66,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5693614c5d8129dd22e5fdae"
+  "digest": "dbfece3169dbff0751c8a120"
  },
  "llogara/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 141.28,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "780901f1dd98cbc1a8692d69"
- },
- "llogara/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 168.11,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "f17b143f4b03880cbef6de3b"
- },
- "llogara/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 129.45,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "e0aaa1d441f7bb530d93a15d"
- },
- "llogara/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 131.25,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "448e031c0883f578c5f9d99e"
- },
- "llogara/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 141.9,
-  "spins": 0,
-  "walls": 3,
-  "rescues": 0,
-  "nan": false,
-  "digest": "a0a043098817170c3d0fdf57"
- },
- "portomoniz/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 132.02,
-  "spins": 1,
-  "walls": 1,
-  "rescues": 0,
-  "nan": false,
-  "digest": "2cd39305f4ae5024d1e850d4"
- },
- "portomoniz/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 156.22,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "bc636dc72be339612c69277c"
- },
- "portomoniz/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 120.96,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "9868c60b2c4ddae09630d03e"
- },
- "portomoniz/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 123.11,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "8e4dd5a3045baccc891b9cbb"
- },
- "portomoniz/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 133.25,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "bf5baacfa5ef18351b801086"
- },
- "seoul/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 78.38,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "9ef4f7a5b250a8ec51207f09"
- },
- "seoul/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 95.11,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "2cf73ca403a1c466fae5f63d"
- },
- "seoul/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 70.56,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "16f447312389cfce9fe195b3"
- },
- "seoul/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 71.16,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "b5fb7bf5fdae549c7fe758b0"
- },
- "seoul/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 77.86,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "5fac2665cbee2ad2e0241475"
- },
- "tuzla/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 254.91,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "5a54594bd10ca40a5edf8812"
- },
- "tuzla/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 293.22,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "e635620f2ba1e26787a97b3d"
- },
- "tuzla/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 218.12,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "c0d90b4483d728cd89c04a84"
- },
- "tuzla/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 221.1,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "cd236a3c6e8736588bc1ff99"
- },
- "tuzla/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 257.37,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "b5572b4f9acf09b284bdd35c"
- },
- "sepang/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 265.97,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "6839e7fab34205f01029b881"
- },
- "sepang/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 311.2,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "4e868ed2df1245b0ecd18f75"
- },
- "sepang/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 229.96,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "87100ae588b60ed38ec40bca"
- },
- "sepang/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 231.36,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "b269f49d1d790b0f8dd6eb96"
- },
- "sepang/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 259.07,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "3ab8069a3596c2a3796595f1"
- },
- "lombok/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 214.53,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "49b75633015268ecaab39b8f"
- },
- "lombok/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 251.74,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "9c7fcf61423ee8fdc0dd09fc"
- },
- "lombok/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 184.22,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "0ff4cc731735967ccd48344a"
- },
- "lombok/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 186.26,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "c54c951cd5aebe4ffa35afb7"
- },
- "lombok/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 218.27,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "57633fc8d25c5b789fbc0806"
- },
- "buriram/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 210.62,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "f95f77b77417a7709c92bd97"
- },
- "buriram/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 244.42,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "e77aaf2e7cc699e699c50787"
- },
- "buriram/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 179.65,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "418dbddd5d940ad141bf0a57"
- },
- "buriram/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 181.56,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "c173a699ae25638e5fe630ac"
- },
- "buriram/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 212.48,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "ce409276255719193d464c2d"
- },
- "sakhir/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 253.05,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "0d51974d4043fd4abe357845"
- },
- "sakhir/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 289.56,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "7952cf9b9008e6e28c79ab72"
- },
- "sakhir/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 216.91,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "42cc5003c466dd4f273181dc"
- },
- "sakhir/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 217.46,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "884c4f077c1b413c6d5e39c2"
- },
- "sakhir/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 245.07,
+  "winner": 141.52,
   "spins": 0,
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "6fab66ed7e3dad759cdf3ff0"
+  "digest": "806f80d12ef82fd50ec517b5"
+ },
+ "llogara/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 166.67,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1786561b09f044d7c378bfe0"
+ },
+ "llogara/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 129.44,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "74817caa96d3ac4cc6cc505f"
+ },
+ "llogara/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 131.3,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b21a021019f4bab2b6c73001"
+ },
+ "llogara/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 141.62,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1a2b201d6be12ad530f69d4f"
+ },
+ "portomoniz/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 132.03,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "8d5cabd0da6e65b30e06cce0"
+ },
+ "portomoniz/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 154.43,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "05c487d84d5f8cbee3e2b6dd"
+ },
+ "portomoniz/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 121.85,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f1f2e1e8c7ffbcba5a1d16d4"
+ },
+ "portomoniz/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 123.14,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1d04c08766e4389bfcc1ec5d"
+ },
+ "portomoniz/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 133.09,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "15a2f168674b34d14f40e6b2"
+ },
+ "seoul/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 78.81,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "99dbde2e9da5b80e238d161e"
+ },
+ "seoul/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 94.4,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "35b90e1ed55801feedece86b"
+ },
+ "seoul/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 70.47,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "76aff5d31d3af0df4f0efa11"
+ },
+ "seoul/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 71.17,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "299bfa5add27ecf1fb4b2789"
+ },
+ "seoul/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 78.03,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "42dc647d7baf09649412fe58"
+ },
+ "tuzla/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 250.94,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "9ae34f8521d0bf64ca437403"
+ },
+ "tuzla/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 295.06,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d222f119d24f0e01d4a7a6a0"
+ },
+ "tuzla/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 218.76,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0cb9c60a85738d5e9cde3d6d"
+ },
+ "tuzla/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 220.96,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b8ca94f1532c801205cc7358"
+ },
+ "tuzla/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 259.62,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "19347cd05671e95cbd0bf596"
+ },
+ "sepang/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 264.71,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0fa3116a4aebd90fcc3ae35d"
+ },
+ "sepang/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 309.62,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "69baa631fc38880896a2d41d"
+ },
+ "sepang/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 229.51,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "9526cc596238ce34fd6084fa"
+ },
+ "sepang/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 231.47,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ea08a0b01ab1653c138b02ca"
+ },
+ "sepang/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 259.71,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "3ba3ae7b47ecf59d43daa2e6"
+ },
+ "lombok/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 212.12,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "769cb496f75cb75fff52adfb"
+ },
+ "lombok/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 252.41,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c4f6876b4e1ca98d1fb5aa53"
+ },
+ "lombok/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 184.12,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "2a71405b412e1971e9be8a55"
+ },
+ "lombok/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 186.01,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "2112f7ae9ed7bbd216e27a08"
+ },
+ "lombok/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 219.81,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c7bae28b4cf85e12901f4aa1"
+ },
+ "buriram/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 208.57,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "b0a711cdf0801638ee704d2e"
+ },
+ "buriram/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 244.32,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "83ccd10d7bdce3bbf5c5fbca"
+ },
+ "buriram/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 179.59,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f016eb48af983b63d14638a9"
+ },
+ "buriram/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 181.36,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f909c6ba4a5c084829419ea1"
+ },
+ "buriram/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 213.6,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c8eb0bb605bd932192364b10"
+ },
+ "sakhir/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 250.07,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "392011d158359f854a504366"
+ },
+ "sakhir/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 290.92,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c37d4fddf6d77ad001970f2c"
+ },
+ "sakhir/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 217.79,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c89a531dede47353474e2020"
+ },
+ "sakhir/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 218.53,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "a29839604ae32c26b703b6c8"
+ },
+ "sakhir/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 244.64,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "37d32fcb5ad39a5e8cafaf80"
  },
  "lusail/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 250.67,
+  "winner": 250.13,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0fed09640029d6e4b64a819c"
+  "digest": "5fa888febc3232809509e6d0"
  },
  "lusail/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 293.76,
+  "winner": 291.97,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1b7660797af5e5af40ad5c5e"
+  "digest": "e51cc07bc75d3ba42b62f7cd"
  },
  "lusail/cs/formula": {
   "finished": 13,
@@ -2327,157 +2327,157 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "98e9de0479fb709d480d56ac"
+  "digest": "ec461196e2302f36f4a29eea"
  },
  "lusail/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 216.87,
+  "winner": 216.77,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "37d161bba4d83ebb56ccaa4e"
+  "digest": "b0c530fa1c60040a6196dfa6"
  },
  "lusail/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 257.52,
+  "winner": 260.65,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6783da8c4d66e570e6dfc194"
+  "digest": "a021ed7fb29d27e698537c6b"
  },
  "riohondo/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 223.16,
+  "winner": 222.06,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3004900b36b70a958af59d00"
+  "digest": "67644ff89dc12a784f6034c4"
  },
  "riohondo/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 261.87,
+  "winner": 262.62,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "632e74992b024ae9c7481b2c"
+  "digest": "250e7d7fcc3cf0f1e994dd92"
  },
  "riohondo/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 190.19,
+  "winner": 190.13,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7a13cffcbabd23a992e15233"
+  "digest": "ffe322aec387e9e41fb8a2b3"
  },
  "riohondo/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 192.54,
+  "winner": 192.03,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "57137c0f4416b6a2c6bb8945"
+  "digest": "c6d5fd4b0c11466d5501ce0c"
  },
  "riohondo/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 227.83,
+  "winner": 226.52,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6bcfeafb2ab321f174b5bd14"
+  "digest": "0c600fa158104764a5d226ce"
  },
  "hakone/cs": {
   "finished": 21,
   "cars": 21,
-  "winner": 791.12,
+  "winner": 788.14,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "44208ae16b9781deb2d7a14c"
+  "digest": "08a60e2116e33c7990a26b5f"
  },
  "hakone/cs/rain": {
   "finished": 21,
   "cars": 21,
-  "winner": 955.27,
+  "winner": 940.73,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "694b1b5cec378c70de48126e"
+  "digest": "8e46024ded5db1583a9ef62f"
  },
  "hakone/cs/formula": {
   "finished": 21,
   "cars": 21,
-  "winner": 731.12,
+  "winner": 727.16,
   "spins": 0,
-  "walls": 2,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "586cbac24007946ef865ef1c"
+  "digest": "f85b5a602e15e58772ad652d"
  },
  "hakone/cs/lm": {
   "finished": 21,
   "cars": 21,
-  "winner": 734.07,
+  "winner": 737.59,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "326e4ade3e3a4d8d4abee7c9"
+  "digest": "f657736af10f82bec927f935"
  },
  "hakone/cs/car": {
   "finished": 21,
   "cars": 21,
-  "winner": 822.72,
+  "winner": 823.26,
   "spins": 0,
-  "walls": 4,
+  "walls": 5,
   "rescues": 0,
   "nan": false,
-  "digest": "96152310483ead5e74dd0b43"
+  "digest": "ef27f66e0f15be7c8f0c957c"
  },
  "killar/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 127.59,
+  "winner": 127.81,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "40a655200cc56c8fe7d4f1a1"
+  "digest": "06e4af125fb81dfafb559d30"
  },
  "killar/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 156.83,
+  "winner": 155.57,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "eeb2c1fc24681a52ca75f29e"
+  "digest": "a5fab134a38447fdc4ff52b2"
  },
  "killar/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 129.68,
+  "winner": 129.72,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5000cafadd06828138f68e24"
+  "digest": "48709fb16c222004eca73f37"
  },
  "killar/cs/lm": {
   "finished": 13,
@@ -2487,37 +2487,37 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "eb2afa74751138cef7fb50dd"
+  "digest": "a7b65739dc0fb7c599977160"
  },
  "killar/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 127.69,
+  "winner": 127.84,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "171e53240382fcb05ba0e239"
+  "digest": "f27e6b542efb01aa0caa51a1"
  },
  "luanda/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 74.91,
+  "winner": 76.07,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "32b25bdc849dedcc85e7785a"
+  "digest": "70c6904b0a3b3487505d2637"
  },
  "luanda/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 87.04,
+  "winner": 87.77,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b37e8508dcb3fe35326d4c0a"
+  "digest": "2c05a61602897d50df3ca6ee"
  },
  "luanda/cs/formula": {
   "finished": 13,
@@ -2527,7 +2527,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0aeb4b0e3f2d923a77ee3218"
+  "digest": "8f876002a4c7d1c87d14ed82"
  },
  "luanda/cs/lm": {
   "finished": 13,
@@ -2537,87 +2537,87 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6f6d30f5ff76e54f68ce768c"
+  "digest": "0b47fc7aab754f89f5a82e96"
  },
  "luanda/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 74.77,
+  "winner": 75.65,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "91f7f385f713aaccd0622a2c"
+  "digest": "ec99b662a2191c926ee3adfa"
  },
  "ujarras/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 24.04,
+  "winner": 23.99,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b85e0c3092e1e8f79d5582a4"
+  "digest": "012e2dd1ac1600a2b434fe40"
  },
  "ujarras/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 29.81,
+  "winner": 29.52,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "167ea0a60db31a4a1c52b0ec"
+  "digest": "74d64bee923299c8d748d0b1"
  },
  "ujarras/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 21.18,
+  "winner": 21.21,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9c2df98d4c9e6864dbf1e9a1"
+  "digest": "77f138767f4f1d85a8169c63"
  },
  "ujarras/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 21.6,
+  "winner": 21.57,
   "spins": 0,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "182e8a03f02596e2860f7146"
+  "digest": "f315bb2f6064b68f41a75162"
  },
  "ujarras/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 24.12,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "b85c49a29a507394ea916857"
- },
- "ghoufi/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 19.09,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "77156a3d7af0082fe9d14e77"
- },
- "ghoufi/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 23.46,
+  "winner": 24,
   "spins": 0,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "6aad0c119a841bcda1c32273"
+  "digest": "ef788803f9e537a8ffb44e5e"
+ },
+ "ghoufi/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 19.1,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "04dc83aea84ccf4e92cc4086"
+ },
+ "ghoufi/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 23.33,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "f359df4f630f1e1058e247c1"
  },
  "ghoufi/cs/formula": {
   "finished": 13,
@@ -2627,47 +2627,47 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dd413a1cd4b487c3ab8344d2"
+  "digest": "06c421ed2caddfc67e6455d5"
  },
  "ghoufi/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 17.08,
+  "winner": 17.07,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0905c78806f4028389aa8bca"
+  "digest": "ca871f5f0f17bbd895d88936"
  },
  "ghoufi/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 19.16,
+  "winner": 19.13,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bf96b2e352c1a650956dd989"
+  "digest": "de6d1e191754d3441d223f6c"
  },
  "cusco/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 28.47,
-  "spins": 0,
+  "winner": 28.41,
+  "spins": 1,
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "278b72e4298ed971d95d7606"
+  "digest": "f17ad69b494b897f1399abc9"
  },
  "cusco/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 34.71,
+  "winner": 34.56,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dbeb4c4cc74ebb22b4ecd840"
+  "digest": "fbe94f5f451c7bfaabaa9fd6"
  },
  "cusco/cs/formula": {
   "finished": 13,
@@ -2677,7 +2677,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "31c6da47377297c428222c14"
+  "digest": "84cf74f79433dd2b63e02f79"
  },
  "cusco/cs/lm": {
   "finished": 13,
@@ -2687,187 +2687,187 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1ac8e7b2db945383ecde1f2b"
+  "digest": "cb18a820078239580ac2d409"
  },
  "cusco/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 28.46,
+  "winner": 28.4,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "86709d041cd441a323ed64ce"
+  "digest": "852d16e18e81735f86d147c2"
  },
  "mombasa/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 93.82,
-  "spins": 2,
-  "walls": 7,
+  "winner": 94.59,
+  "spins": 4,
+  "walls": 11,
   "rescues": 0,
   "nan": false,
-  "digest": "3227cf0bef84e41c2c7a6ad7"
+  "digest": "acf01712addb4b7a23927e98"
  },
  "mombasa/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 109.44,
-  "spins": 0,
-  "walls": 2,
+  "winner": 109.06,
+  "spins": 2,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "deda8546ae333cf1c5f031f1"
+  "digest": "44c5a0d416a8adf36186f248"
  },
  "mombasa/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 81.98,
-  "spins": 2,
-  "walls": 11,
-  "rescues": 2,
+  "winner": 82.19,
+  "spins": 0,
+  "walls": 12,
+  "rescues": 0,
   "nan": false,
-  "digest": "cb16fffc923707ae6423d372"
+  "digest": "6e6e532cb77416492db95421"
  },
  "mombasa/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 82.74,
+  "winner": 82.85,
   "spins": 0,
-  "walls": 2,
+  "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "ab681b9b0c04a1f5e817f9db"
+  "digest": "e4d61b35aa6bfe0cf6573798"
  },
  "mombasa/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 93.9,
-  "spins": 7,
-  "walls": 18,
+  "winner": 94.56,
+  "spins": 0,
+  "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "f4b53c480f2f235e7a1672a2"
+  "digest": "4ba7641e2936fab64b5ae64d"
  },
  "isalo/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 51.21,
+  "winner": 51.86,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a7671bdb58431655fed668c5"
+  "digest": "e10d260c201618379bfa8c4c"
  },
  "isalo/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 58.62,
+  "winner": 59.18,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "05ef6151ada125ed7ec109ff"
+  "digest": "7d18bb6ed6b779586d05b149"
  },
  "isalo/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 41.23,
+  "winner": 41.24,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f41e55d9fe3afa606a18377e"
+  "digest": "082720d72ae0ade3b5f28659"
  },
  "isalo/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 42.46,
+  "winner": 42.49,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9e9912ce59463616f298d85c"
+  "digest": "4c7cec084282c040c8c93b26"
  },
  "isalo/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 51.05,
+  "winner": 52.05,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5aac34b3efb2ee422e597d87"
+  "digest": "8b839457f79d9ecf3fd47ba3"
  },
  "portobelo/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 62.21,
+  "winner": 62.61,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "791e35a77180e54678e650c7"
+  "digest": "0fb81562291830e3dcbb26a7"
  },
  "portobelo/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 72.94,
+  "winner": 73.61,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f4fa2e117b7d35e35be2db93"
+  "digest": "709d6f39e20ab2606590bc99"
  },
  "portobelo/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 51.94,
+  "winner": 52.07,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "69b2e013be9501cbd9b667ea"
+  "digest": "ae68d19af5560a7518357e47"
  },
  "portobelo/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 53.03,
+  "winner": 53.15,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f4c00854d2b0e785524aea3f"
+  "digest": "2e6417d0f2181cd1e40fb03b"
  },
  "portobelo/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 61.51,
+  "winner": 62.17,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c3213ff760046541bffd1b90"
+  "digest": "d9c15314225eff125512e6d6"
  },
  "eljem/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 37.59,
+  "winner": 37.87,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8b92abe07c530de62f6403df"
+  "digest": "cfa2702f5dcc9fbf753cdfa2"
  },
  "eljem/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 43.78,
+  "winner": 43.67,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "770db88ca4d7315318fcd265"
+  "digest": "54ad3d18f04c0252f1a98d89"
  },
  "eljem/cs/formula": {
   "finished": 13,
@@ -2877,7 +2877,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6debc99b6b875ebd616f0a56"
+  "digest": "d1f6356989e338a4261de9df"
  },
  "eljem/cs/lm": {
   "finished": 13,
@@ -2887,137 +2887,137 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b38d9d00eceda2406424eed4"
+  "digest": "f143b5de66f3cfe26798264a"
  },
  "eljem/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 37.59,
+  "winner": 37.96,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "63e0fce80f02031d0fd2cdd5"
+  "digest": "01abf582d179ebf3522a1b20"
  },
  "isuna/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 79.22,
+  "winner": 79.84,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "790745b9927cfbde2f031a05"
+  "digest": "fd94af995b49a9ea42d32537"
  },
  "isuna/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 93.12,
+  "winner": 93.59,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "36ae2add3f209d44b444b2cf"
+  "digest": "b6f8ed183a7c95e5f78eb842"
  },
  "isuna/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 65.77,
+  "winner": 65.72,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4c6b5af0ed0f5d39302feaef"
+  "digest": "b8da01d0407aadcb8c564db0"
  },
  "isuna/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 66.95,
+  "winner": 66.84,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a1f8f50b22ab3f62d64b2dae"
+  "digest": "8d975fc52b21a8ae5aa6bb0b"
  },
  "isuna/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.27,
+  "winner": 80.2,
   "spins": 0,
-  "walls": 2,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "739aaa2cf714547732ce9276"
+  "digest": "98e5608c3127a15177189862"
  },
  "hiva/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 176.79,
+  "winner": 175.85,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1cb48f2a6916e410ecf88f97"
+  "digest": "3a28e91329d1b27d4d56c686"
  },
  "hiva/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 207.97,
+  "winner": 207.39,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "46bca31e27b366fea2c80b4b"
+  "digest": "71c7b769c98309567d94f230"
  },
  "hiva/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 158.96,
+  "winner": 158.84,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9d4381aa8c8c0c5f585f1cdd"
+  "digest": "27d4c8599b247c4cc4b5dd16"
  },
  "hiva/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 160.23,
+  "winner": 160.44,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fd67974f539da673203a9c85"
+  "digest": "607f58c24835bc357e896778"
  },
  "hiva/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 173.8,
+  "winner": 175.53,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "fdcb4abc1d3cb88801114769"
+  "digest": "6627ec78c1e73065182b33d7"
  },
  "mapileng/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 38.41,
+  "winner": 38.31,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4046a10d079f55cc75137e43"
+  "digest": "9a1f608e9c506e3e88e1ff75"
  },
  "mapileng/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 46.51,
+  "winner": 46.1,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bb8ed2954942f5bf0a6b30e1"
+  "digest": "2f2351487e8d3fd94459e3d2"
  },
  "mapileng/cs/formula": {
   "finished": 13,
@@ -3027,7 +3027,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "33dc88da32d2bfbfc999d648"
+  "digest": "99ac4cc52bd3058794fb7abf"
  },
  "mapileng/cs/lm": {
   "finished": 13,
@@ -3037,87 +3037,87 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c643ebc98730aabd8fac8327"
+  "digest": "946b9a769a3075836e153314"
  },
  "mapileng/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 38.51,
+  "winner": 38.33,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e783f83015a0351d698a08ab"
+  "digest": "a6d75ada897c9744e9c6ff35"
  },
  "batangas/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 198.87,
+  "winner": 199.14,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bd847b3b691436d8abeccb11"
+  "digest": "510529d99412bd03fe402beb"
  },
  "batangas/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 237.93,
+  "winner": 236.73,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bf53c06b1df48dcef4100c11"
+  "digest": "68159dc3d6b7e46941b21096"
  },
  "batangas/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 175.31,
+  "winner": 175.79,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f4848ff9f9dec5f08444d96f"
+  "digest": "24a6eca6c56ad904f4f97727"
  },
  "batangas/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 177.51,
+  "winner": 177.08,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "20aa6ef6920e1d42e3bd807b"
+  "digest": "418a8b2c796f0a83d5e1f666"
  },
  "batangas/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 195.19,
+  "winner": 195.28,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6d365d3d9d23e43f43e2c610"
+  "digest": "543d1469187f39e8f48a1c38"
  },
  "quezaltepeque/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 175.25,
+  "winner": 176,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e59217d7c2082ece4d8424a8"
+  "digest": "f08bc7ae638426aa71a6e5a2"
  },
  "quezaltepeque/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 208.47,
+  "winner": 209.51,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a7660edbf29c9daba7b729ae"
+  "digest": "68fb6bf995ebf428df36028c"
  },
  "quezaltepeque/cs/formula": {
   "finished": 13,
@@ -3127,57 +3127,57 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1194e8f84baed54297ea4cfb"
+  "digest": "e25348fd8f1932075d47b9df"
  },
  "quezaltepeque/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 154.66,
+  "winner": 155.49,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "766f99d9065c6ddc865dc0e0"
+  "digest": "1a527a8cb75cb5fa3c3e8d9b"
  },
  "quezaltepeque/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 178.12,
+  "winner": 179.03,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ea4c3e6a059cb0910cf4fd70"
+  "digest": "ec2e5543fa21943ed4d191ec"
  },
  "aguascalientes/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 64.42,
+  "winner": 64.88,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "384dd0515d10b98d942cc2ec"
+  "digest": "d851d18b65ac911ce3dbe2af"
  },
  "aguascalientes/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 77.47,
+  "winner": 77.58,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dae9ab97f4548892260006a4"
+  "digest": "fefc8f387303a0eff2400c65"
  },
  "aguascalientes/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 54.52,
+  "winner": 54.51,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9e466c6b47d651c676dc445e"
+  "digest": "de0c2e74eb83652eeb280ba0"
  },
  "aguascalientes/cs/lm": {
   "finished": 13,
@@ -3192,112 +3192,112 @@
  "aguascalientes/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 64.89,
+  "winner": 65.32,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d05bdb0c062d03edff128e8d"
+  "digest": "ec80908682945cf4fa25141c"
  },
  "koli/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 54.97,
-  "spins": 2,
-  "walls": 3,
+  "winner": 55.57,
+  "spins": 0,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2856a1afb732925ccfe7ce88"
+  "digest": "60c85622158f4ee52259689e"
  },
  "koli/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 65.85,
+  "winner": 65.7,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dd2fe90fc5767ee6f9553159"
+  "digest": "4edc8604891873dbdb8cd335"
  },
  "koli/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 48.01,
-  "spins": 2,
-  "walls": 1,
-  "rescues": 1,
+  "winner": 47.97,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
   "nan": false,
-  "digest": "965b03b462f325d526b637b9"
+  "digest": "40a51791167957b2c2829a06"
  },
  "koli/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 48.43,
+  "winner": 48.47,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b0d98cbef594b3f22a1dcba4"
+  "digest": "3b06fbcb53042a0cb0a8bdb3"
  },
  "koli/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 55.06,
+  "winner": 55.24,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d582d128947cfb1d7d66eac4"
+  "digest": "7cfe24716b268c963a5c0333"
  },
  "kanaba/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 160.09,
+  "winner": 162.93,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "76dec6f5f01eb09262efdbe6"
+  "digest": "b262fd2f5c70fd8efa24f9ff"
  },
  "kanaba/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 193.42,
+  "winner": 191.52,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5cfd00ba331e192b0e523b86"
+  "digest": "a688a5f937c15ad085ed8e32"
  },
  "kanaba/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 146.36,
+  "winner": 146.42,
   "spins": 0,
-  "walls": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "48d01363205b261c50b36f47"
+  "digest": "fb739fdf10714926889e0a96"
  },
  "kanaba/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 147.11,
+  "winner": 147.22,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "1fc4a2eb59a1b47053d23d34"
+  "digest": "7bbafbc1d404ca13e006ed01"
  },
  "kanaba/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 163.66,
+  "winner": 163.79,
   "spins": 0,
-  "walls": 7,
+  "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "2d5b2e2b1a89e7a7969f4f24"
+  "digest": "92d214160419b00f2ff0b26f"
  },
  "tapini/cs": {
   "finished": 1,
@@ -3337,7 +3337,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3e65d255d345c29a3fd4d8c3"
+  "digest": "7a0d8aade17971b480e1da0f"
  },
  "tapini/cs/car": {
   "finished": 1,
@@ -3352,482 +3352,482 @@
  "canaries/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 172.16,
+  "winner": 173.67,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2e6b8388821cf514fddecc0c"
+  "digest": "178252612d1818291d1ee241"
  },
  "canaries/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 207.59,
+  "winner": 208.26,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "84d9fe7d936f2f16fdfba762"
+  "digest": "a1a9ec6289842ffa83d1889d"
  },
  "canaries/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 158.45,
+  "winner": 158.42,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e38d034ebf82634ef70343c2"
+  "digest": "c130210ba7e41d747d198424"
  },
  "canaries/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 160.41,
-  "spins": 0,
-  "walls": 0,
+  "winner": 160.58,
+  "spins": 1,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "4fd125c67adca83a550f6fbd"
+  "digest": "82ab1a758f23deabc98202d3"
  },
  "canaries/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 174.17,
+  "winner": 173.7,
   "spins": 0,
-  "walls": 9,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "f0071b92de1049ea16aecee9"
+  "digest": "6649f3f643b7e792f04b5335"
  },
  "savusavu/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 69.56,
+  "winner": 69.45,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e7047105b430e3a9532bcce1"
+  "digest": "e966067cac9fb95f6832f6ae"
  },
  "savusavu/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 83.09,
+  "winner": 83.16,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "df121adf01f2770e8917bde1"
+  "digest": "ec28f80d2f65710792082f32"
  },
  "savusavu/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 60.68,
+  "winner": 60.66,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f3dd7c02adec2bcb3b9efad8"
+  "digest": "743f075f7a63c71da09603ef"
  },
  "savusavu/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 61.27,
+  "winner": 61.38,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fa70d6c8fda17372b1ae63cd"
+  "digest": "a6efb39119b04a5f65dea57b"
  },
  "savusavu/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 70.06,
+  "winner": 69.76,
   "spins": 0,
-  "walls": 1,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "f1a8619583ea3c0a0a43252c"
+  "digest": "0bb2765da6479eba2f5a740a"
  },
  "koror/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 82.27,
+  "winner": 83.03,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9280571b809dd23b310c7aef"
+  "digest": "cd0c1dc6367782a82700bd12"
  },
  "koror/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 97.15,
+  "winner": 97.62,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "627fc3bcb18c7cb6a27d4ea8"
+  "digest": "c41ecb72e1e9419dbda4e751"
  },
  "koror/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 70.69,
+  "winner": 70.61,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3176053277162df00a588256"
+  "digest": "b1f415e83f52f8cd177677b0"
  },
  "koror/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 71.48,
+  "winner": 71.32,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "300b88bd0226f7e811b17201"
+  "digest": "c06e4dfe3514bfd37f4a28f0"
  },
  "koror/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 82.43,
+  "winner": 83.02,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2d081ad7c9259dd5d7bc290e"
+  "digest": "f54b2114c5e455daa5248b9b"
  },
  "irishtown/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 155.47,
+  "winner": 154.23,
   "spins": 0,
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "0053446f2b16fa9836b08fee"
+  "digest": "f83128f1c4b8d4f6986bc925"
  },
  "irishtown/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 189.39,
+  "winner": 186.81,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "082fbba032bc6834286488e6"
+  "digest": "f627401d266c0d5eba1009a4"
  },
  "irishtown/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 143.27,
+  "winner": 142.74,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "91783a65ee6db6d1488f8859"
+  "digest": "646a7e919dd18c31fb1055ba"
  },
  "irishtown/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 145.14,
+  "winner": 144.73,
   "spins": 0,
-  "walls": 3,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "8930b66ac95e6b6af73c52e9"
+  "digest": "b7b5bd61e9091cb3ddb99972"
  },
  "irishtown/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 156.84,
+  "winner": 156.41,
   "spins": 0,
-  "walls": 7,
+  "walls": 9,
   "rescues": 0,
   "nan": false,
-  "digest": "802b412d148602bd0e75ff9f"
+  "digest": "bebb0268ad9ac29eaba984f3"
  },
  "vaoala/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 59.29,
+  "winner": 59.52,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "e819ffe2379a992ade46df67"
+  "digest": "96f43d3ca30851f79651f001"
  },
  "vaoala/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 72.92,
+  "winner": 72.44,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aa49b56cf7b959445e525a22"
+  "digest": "bdc5720d89f1fbd6d98971a6"
  },
  "vaoala/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 52.25,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "2e7ad10489c53a14f4549736"
- },
- "vaoala/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 52.9,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "bd3a391cf52d25ea3851e029"
- },
- "vaoala/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 59.13,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "8ccdaf3e2cf150a865894af4"
- },
- "krasnahorka/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 95.46,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "8068e63be50a90553371ccdc"
- },
- "krasnahorka/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 111.96,
-  "spins": 0,
-  "walls": 4,
-  "rescues": 0,
-  "nan": false,
-  "digest": "68632cb4b3864ccccefef7fe"
- },
- "krasnahorka/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 84.36,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "a48d2f6c06aee7ef7a0910aa"
- },
- "krasnahorka/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 85.41,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "260917c4f8cda937aff37b2b"
- },
- "krasnahorka/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 95.91,
-  "spins": 0,
-  "walls": 1,
-  "rescues": 0,
-  "nan": false,
-  "digest": "a9ffa26abcce9d2d79baaeac"
- },
- "trebevic/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 156.36,
-  "spins": 0,
-  "walls": 8,
-  "rescues": 0,
-  "nan": false,
-  "digest": "d4956aef9e6d6c7c73ec5a41"
- },
- "trebevic/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 189.6,
-  "spins": 0,
-  "walls": 2,
-  "rescues": 0,
-  "nan": false,
-  "digest": "554b6865506b9f4c0a4d87a8"
- },
- "trebevic/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 147.15,
-  "spins": 0,
-  "walls": 28,
-  "rescues": 0,
-  "nan": false,
-  "digest": "c16c1f15a0d1b3f402c2fb01"
- },
- "trebevic/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 148.15,
-  "spins": 1,
-  "walls": 22,
-  "rescues": 0,
-  "nan": false,
-  "digest": "e63a7d55d95c2e6c44b168fc"
- },
- "trebevic/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 156.75,
-  "spins": 1,
-  "walls": 13,
-  "rescues": 0,
-  "nan": false,
-  "digest": "df304768e3037599020ccc74"
- },
- "chamarel/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 171.86,
-  "spins": 1,
-  "walls": 4,
-  "rescues": 1,
-  "nan": false,
-  "digest": "1fdfe2c965efebe785fc01aa"
- },
- "chamarel/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 207.5,
-  "spins": 0,
-  "walls": 2,
-  "rescues": 0,
-  "nan": false,
-  "digest": "3b06530ffd76c3e58247a192"
- },
- "chamarel/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 154.84,
-  "spins": 0,
-  "walls": 5,
-  "rescues": 0,
-  "nan": false,
-  "digest": "6b3e08da14458560ee726edd"
- },
- "chamarel/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 157.88,
-  "spins": 1,
-  "walls": 5,
-  "rescues": 1,
-  "nan": false,
-  "digest": "f16c121d02db22c7634ee6b3"
- },
- "chamarel/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 170.67,
-  "spins": 0,
-  "walls": 1,
-  "rescues": 0,
-  "nan": false,
-  "digest": "b2db7aa2d7d13a82cb50dc06"
- },
- "tatev/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 237.4,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "3c2ff722a0de8c360a2bcf5b"
- },
- "tatev/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 281.5,
-  "spins": 0,
-  "walls": 0,
-  "rescues": 0,
-  "nan": false,
-  "digest": "4ea7da34e54d011bade51e65"
- },
- "tatev/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 214.77,
+  "winner": 52.15,
   "spins": 0,
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "10bd00d15270cb66564b0392"
+  "digest": "0498d11a09d0989c2c23b4c3"
  },
- "tatev/cs/lm": {
+ "vaoala/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 217.95,
-  "spins": 0,
-  "walls": 4,
-  "rescues": 0,
-  "nan": false,
-  "digest": "f512d9ff3fb467c81a686280"
- },
- "tatev/cs/car": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 239.35,
-  "spins": 0,
-  "walls": 2,
-  "rescues": 0,
-  "nan": false,
-  "digest": "0184ac6b45d2f2b1a2a38a96"
- },
- "envalira/cs": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 118.07,
-  "spins": 0,
-  "walls": 2,
-  "rescues": 0,
-  "nan": false,
-  "digest": "35426f893fce71d0fbe80b4c"
- },
- "envalira/cs/rain": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 118.07,
-  "spins": 0,
-  "walls": 2,
-  "rescues": 0,
-  "nan": false,
-  "digest": "957f6c03dc4631137d536d0b"
- },
- "envalira/cs/formula": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 111.36,
+  "winner": 52.92,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "75e3342464916871626c2c5c"
+  "digest": "894d6746852298823cfb7f28"
+ },
+ "vaoala/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 59.25,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "00b6f5812f0563d7ffc609ba"
+ },
+ "krasnahorka/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 95.35,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "1da7dd75a871749974d1f2fe"
+ },
+ "krasnahorka/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 112.24,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "588f43000d50ac22d8425069"
+ },
+ "krasnahorka/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 84.32,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d993e8cd38c80a6e54c3ffec"
+ },
+ "krasnahorka/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 85.31,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d6757a2473f8f2371d11ae53"
+ },
+ "krasnahorka/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 95.92,
+  "spins": 1,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "0137b4617d1342de15658f0e"
+ },
+ "trebevic/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 156.33,
+  "spins": 0,
+  "walls": 5,
+  "rescues": 0,
+  "nan": false,
+  "digest": "7a9a0e35bc9797afc4fca354"
+ },
+ "trebevic/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 188.29,
+  "spins": 2,
+  "walls": 12,
+  "rescues": 1,
+  "nan": false,
+  "digest": "2bc11c9b8d62b27d04de629f"
+ },
+ "trebevic/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 146.49,
+  "spins": 2,
+  "walls": 15,
+  "rescues": 1,
+  "nan": false,
+  "digest": "3c6bb72c9afd3dba5872a63f"
+ },
+ "trebevic/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 151.58,
+  "spins": 1,
+  "walls": 19,
+  "rescues": 0,
+  "nan": false,
+  "digest": "2bddfafd8cecf3ab6bb809e4"
+ },
+ "trebevic/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 156.4,
+  "spins": 0,
+  "walls": 6,
+  "rescues": 0,
+  "nan": false,
+  "digest": "19a50407921abcb9f281ed2b"
+ },
+ "chamarel/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 170.07,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "e9d7f375bee6dcfbe215b217"
+ },
+ "chamarel/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 205.99,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "489819f6134cbedaf6a7d54d"
+ },
+ "chamarel/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 154.67,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ffee3f31d94720fe59dd16e1"
+ },
+ "chamarel/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 157.94,
+  "spins": 0,
+  "walls": 8,
+  "rescues": 0,
+  "nan": false,
+  "digest": "4da3c63d5e1790711c3fe4fe"
+ },
+ "chamarel/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 171.33,
+  "spins": 0,
+  "walls": 3,
+  "rescues": 0,
+  "nan": false,
+  "digest": "cff7225e3c30916c94b58e0e"
+ },
+ "tatev/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 237.74,
+  "spins": 0,
+  "walls": 10,
+  "rescues": 0,
+  "nan": false,
+  "digest": "535c131463fc782f40c137f7"
+ },
+ "tatev/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 279.71,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "74c6950989f95ad47817d621"
+ },
+ "tatev/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 214.74,
+  "spins": 0,
+  "walls": 3,
+  "rescues": 0,
+  "nan": false,
+  "digest": "e7ecdb03327989cf4fabc088"
+ },
+ "tatev/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 217.8,
+  "spins": 0,
+  "walls": 12,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c0fb6f84ff950e480396101c"
+ },
+ "tatev/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 239.28,
+  "spins": 0,
+  "walls": 5,
+  "rescues": 0,
+  "nan": false,
+  "digest": "988b587c30283e45e73373ee"
+ },
+ "envalira/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 116.15,
+  "spins": 0,
+  "walls": 4,
+  "rescues": 0,
+  "nan": false,
+  "digest": "9c374d0a3c5258a658c83406"
+ },
+ "envalira/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 116.15,
+  "spins": 0,
+  "walls": 4,
+  "rescues": 0,
+  "nan": false,
+  "digest": "da768a42f4705618f1aac7fc"
+ },
+ "envalira/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 111.39,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "575e475f6f4800c3303ad7da"
  },
  "envalira/cs/lm": {
   "finished": 13,
@@ -3837,16 +3837,16 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "e8a19a27386df4a488da166f"
+  "digest": "8ec770f7d943dbf42ec6e085"
  },
  "envalira/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 118.23,
+  "winner": 117.11,
   "spins": 0,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "b74bec9369c865e67e963fa4"
+  "digest": "92e9d0fbe20a324bdaadd8c3"
  }
 }

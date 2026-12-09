@@ -112,6 +112,7 @@ const t0 = Date.now(), orig = Math.random;
   // split here, so this file does not carry it either). js/data/ also holds tracks' data (Montréal's): only that packed model is barred from the page
   const BRAND = new RegExp(['peu', 'geot'].join(''), 'i'), hits = [], glbs = [];
   const scan = (rel) => { const f = path.join(ROOT, rel); if (BRAND.test(rel)) hits.push(rel);
+    if (/^(www|android[\\/](\.gradle|build|(app|mediji)[\\/](build|src[\\/]main[\\/]assets)))$/.test(rel)) return;   // (the game's generated copy for Android, tools/android.mjs, not in git)
     if (fs.statSync(f).isDirectory()) { for (const e of fs.readdirSync(f)) if (e !== 'node_modules' && e !== 'test-results' && e !== '.git') scan(path.join(rel, e)); return; }
     if (/\.glb$/i.test(rel)) { if (!/^assets[\\/]landmarks[\\/]/.test(rel)) glbs.push(rel); }   // (the landmarks by the road, js/znamenitost.js, are no car)
     else if (/\.(js|mjs|cjs|html|css|md|json|webmanifest|txt|svg|yml|yaml)$/i.test(rel) && BRAND.test(fs.readFileSync(f, 'utf8'))) hits.push(rel); };
