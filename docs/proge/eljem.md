@@ -44,7 +44,7 @@ Viri kot zgoraj: raba tal in stavbe iz OSM (`tools/eljem/eljem.json`), višine C
   - »Severni izhod« ne obeta več oljčnikov in konca mesta: OSM ima do cilja stanovanjsko rabo, oljčnikov v okolici proge ni. Opis proge je popravljen enako (»do severnega roba mesta«).
 - **Prelet** (`fly`): start, Ravnina proti obokom, Amfiteater, Ostri levi za areno, Trg ob areni, Glavno križišče, Bele hiše na desni, cilj.
 - **Vreme:** redek dež, svetlejši oblaki, brez snega (glej Podnebje).
-- **Zvok:** rahel odmev motorja ob zunanjem zidu amfiteatra (s ≈ 840–990 m, `js/sfx.js`). Ta zid je ~36 m visok in stoji 23–40 m od ceste; druga stran ceste je odprta (trg), zato je odmev šibkejši kot med skalami Los Caracolesa.
+- **Zvok:** rahel odmev motorja ob zunanjem zidu amfiteatra (s ≈ 840–990 m; ločen PR, ker je `js/sfx.js` skupna koda in bi ta PR peljala v celoten krog testov; zasnova v commitu `093bca1`). Ta zid je ~36 m visok in stoji 23–40 m od ceste; druga stran ceste je odprta (trg), zato je odmev šibkejši kot med skalami Los Caracolesa.
 - **Ostane (vrzel):**
   - Rastje ostane redko, ker ob cesti ni vira za posamezna drevesa.
   - Višin hiš OSM nima.
