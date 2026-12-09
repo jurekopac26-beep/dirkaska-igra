@@ -2,7 +2,7 @@
    As the reports of the race weekends describe it (sources: docs/proge/sakhir.md, »Dan dirke«): the volunteer marshals in orange overalls at
    every post (fire, recovery and medical crews among them), red fire extinguishers by the posts, white shade canopies against the desert
    sun, red fire-and-rescue pick-ups and a fire tender behind the big corners, white ambulances with a red band, the medical helicopter on
-   its pad by Turn 12 (OSM), red and white water-filled barriers and cones by the service gates. Very few spectators (none added here). No
+   its pad by Turn 12 (OSM), red and white water-filled barriers and cones by the service gates. Very few spectators (option C: twenty by five canopies behind Turn 1). No
    lettering, no emblems. Everything is static scenery in the builder's chunks (no new material, no new draw call), beyond the barrier
    line and clear of the builder's own posts, towers and trucks (excluded): out of the cars' reach, nothing here collides. The people go
    into the builder's instanced crowd as staff. Own random stream: the builder's is not drawn from. */

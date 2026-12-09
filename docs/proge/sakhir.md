@@ -22,11 +22,11 @@ Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju, v pravi postavitvi 
 - Komentator: vsaka od 16 zanimivosti ima zdaj 3–4 vrstice s tem, kar je ob njej res (strani preverjene po OSM), in lasten pozdrav za en krog (`comm.introOne`). Imen tribun, prireditev in podjetij (npr. umetnina z imenom podjetja pri s 940) ne omenjamo.
 - Tla in nočna svetloba (odločitev 9. 12., možnost 2): zlat pesek z izrazitejšimi valovi vetra, temnejši grušč v lisah; ponoči topla, mehka svetloba s 126 stebrov iz OSM (splošnih 9 m drogov igre tu ni). Lege stebrov so po OSM; odtenek peska in barva luči sta oceni (javni viri dajo le razred tal »golo«, ESA WorldCover).
 
-## Dan dirke (9. 12. 2026, P988; možnost B v #1625)
+## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
 - Prostih (licenciranih) fotografij dneva dirke na Wikimedia Commons ni, zato samo opis po virih: formula1.com, »Hidden heroes: the marshals who make Bahrain happen« (prostovoljni redarji v oranžnem, 1155 v letu 2015); gdnonline (zdravniška ekipa 90 ljudi, 7 reševalnih vozil, 2 helikopterja); fia.com 2023 in gdnonline 2019 (150 gasilcev, 100 redarjev za odvoz).
-- V igri (`js/world-sakhir-dan.js`, lasten graditelj): na vsaki redarski postaji 3 redarji v oranžnem in 2 gasilna aparata, ob njej bel šotor za senco; za velikimi ovinki rdeči gasilski pick-upi, na prvem in zadnjem gasilsko vozilo; bela reševalna vozila z rdečim pasom pri T1, T4 in T10 z rdeče-belimi vodnimi ovirami in stožci; zdravniški helikopter na ploščadi desno pri T12 (lega po OSM, s 3556–3582).
-- Brez napisov, znakov in imen; gledalcev ne dodajamo; vse je negibno in brez trkov (za ograjo). Obremenitev: klicev risanja enako, +1–4 tisoč oglišč.
+- V igri (`js/world-sakhir-dan.js`, lasten graditelj): na vsaki redarski postaji 3 redarji v oranžnem in 2 gasilna aparata, ob njej bel šotor za senco; za velikimi ovinki rdeči gasilski pick-upi, na prvem in zadnjem gasilsko vozilo; bela reševalna vozila z rdečim pasom pri T1, T4 in T10 z rdeče-belimi vodnimi ovirami in stožci; zdravniški helikopter na ploščadi desno pri T12 (lega po OSM, s 3556–3582); za 1. ovinkom 5 belih šotorov s po 4 ljudmi (možnost C).
+- Brez napisov, znakov in imen; gledalcev samo pri šotorih za T1; vse je negibno in brez trkov (za ograjo). Obremenitev: klicev risanja enako, +1–4 tisoč oglišč.
 
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
