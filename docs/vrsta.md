@@ -181,7 +181,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.27 | #1537 | Grafika: obcestje B, Hiva, Hakone, Koli (`grafika/obcestje-b2`, nadomešča #1528; odobril uporabnik 4. 12.) | biketraveler | osnutek; vsebuje #1125 kot osnovo, zato po #1125; pred združitvijo svež `main`. |
-| 10.28 | #1540 | Grafika: obcestje B, 3. del, Harju (znaka za prehod iz OSM), Kanaba in Gudauri brez novih podatkov (`grafika/obcestje-b-3`, na #1537) | biketraveler | osnutek; po #1537. |
+| 10.28 | #1540 | Grafika: obcestje B, 3. del, Harju (znaka za prehod iz OSM), Kanaba in Gudauri brez novih podatkov (`grafika/obcestje-b-3`, na #1537) | biketraveler | Pripravljeno za pregled; po #1537. |
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 
