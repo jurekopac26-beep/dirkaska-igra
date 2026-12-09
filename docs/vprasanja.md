@@ -167,8 +167,8 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
 
-1. **Poln (priporočeno, privzeto):** tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
-2. Zmerno: samo reševalci, zapore in redarji.
+1. Poln: tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
+2. **Zmerno (odločeno 9. 12., B; privzeto v kodi):** samo reševalci, zapore in redarji.
 3. Brez (kot prej).
 
 ## Preklic

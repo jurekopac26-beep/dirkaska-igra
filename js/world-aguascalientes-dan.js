@@ -7,12 +7,12 @@
    behind the inner wall at the four corners. No lettering, no emblems, no names. Everything is static scenery in the builder's chunks
    (no new material, no new draw call) and stands at or beyond the barrier line, off the pads and the landmarks (excluded): out of the
    cars' reach, nothing here collides. The people go into the builder's instanced crowd as staff. Own random stream.
-   AG_DAN: 1 all of it (the default, as on the photographs), 2 only the safety cars, the closures and the marshals, 0 none. */
+   AG_DAN: 2 only the safety cars, the closures and the marshals (the default: B, chosen 9. 12.), 1 all of it (with the paddock and the stalls), 0 none. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, parkedCar, cone, cyl, crowdPut, nrNear, rng } = API;
-  const AG_DAN = 1;
+  const AG_DAN = 2;
 
   World.ext.aguascalientesDan = function (K) {
     if (!AG_DAN) return;
