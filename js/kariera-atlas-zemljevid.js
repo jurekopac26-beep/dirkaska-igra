@@ -7,8 +7,8 @@
 (function () {
   'use strict';
   /* ---- the open choices (the coordination's page of questions): each one line ---- */
-  const PRAGI = null;          // Matej 5. 12.: 9/21/36/54 (null = the game's own). the stages' stars on the map. null: the game's own (career 1.0: 9/21/36/54 of 132); the Atlas plan: [0, 9, 20, 33, 46]
-  const PRVENSTVA = [5, 6, 7]; // Matej 5. 12.: 5/6/7. the races of a stage's championships (step 3): [5, 6, 7] one more each, or [5] five in each
+  const PRAGI = null;          // Matej 9. 12. ob 12.20: 9/20/33/46 (null = the game's own, js/kariera.js PRAG). the stages' stars on the map
+  const PRVENSTVA = [5, 6, 7]; // Matej 5. 12. in 9. 12.: 5/6/7. the races of a stage's championships (step 3): [5, 6, 7] one more each, or [5] five in each
 
   const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null, calm = () => !!(calmQ && calmQ.matches);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

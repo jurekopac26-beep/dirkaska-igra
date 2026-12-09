@@ -267,13 +267,13 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
     P.pragovi[1] === 9 && !gift(g1).length && !gift(g2).length && !gift(g3).length && K.odprta(g3.career.pot, P) === 1
     && J(gift(g4).map(x => [x.id, x.name, x.en, x.amount])) === J([['stopnja:2', 'Nova stopnja · Klub', 'New stage · Club', N.stopnja[2]]]) && g4.career.pot.stopnja === 2 && K.odprta(g4.career.pot, P) === 2
     && g4.stopnja.prej === 1 && g4.stopnja.zdaj === 2 && g4.zvezdice.prej === 0 && g4.zvezdice.zdaj === 2 && !gift(g5).length && amt(g5, k1) === N.pokal[1][0] - N.pokal[1][1]);
-  // the path cups of stages 2 and 3 won with the saved stage 1 (24★: the stars open stage 3)
+  // the path cups of stages 2 and 3 won with the saved stage 1 (the stars open stage 3 or, with 9/20/33/46, further)
   const won = Object.fromEntries(P.stopnje[1].pokali.concat(P.stopnje[2].pokali).map(id => [id, 1])), odd = { v: 2, on: true, pot: { stopnja: 1, pokali: won } };
   const o3 = K.odprta(odd.pot, P), m1 = pay(odd, k1, 1), om = K.odprta(m1.career.pot, P), want = [];
   for (let s = 2; s <= om; s++) want.push('stopnja:' + s);
   check('an odd save (stages 2 and 3 won with the saved stage 1; the stars open stage ' + o3 + '): the missing gifts at its next event, at once, each once; never again',
-    o3 === 3 && om >= 3 && J(gift(m1).map(x => x.id)) === J(want) && gift(m1).reduce((s, x) => s + x.amount, 0) === want.reduce((s, x) => s + N.stopnja[+x.split(':')[1]], 0)
-    && m1.career.pot.stopnja === om && m1.stopnja.prej === 1 && m1.stopnja.zdaj === om && !gift(pay(m1.career, k1, 1)).length && !gift(pay(m1.career, k2, 1)).length);
+    o3 >= 3 && om >= o3 && J(gift(m1).map(x => x.id)) === J(want) && gift(m1).reduce((s, x) => s + x.amount, 0) === want.reduce((s, x) => s + N.stopnja[+x.split(':')[1]], 0)
+    && m1.career.pot.stopnja === om && m1.stopnja.prej === 1 && m1.stopnja.zdaj === om && [k1, k2].every(k => gift(pay(m1.career, k, 1)).every(x => !want.includes(x.id))));   // (never again: a later star can open the next stage, 33★ with 9/20/33/46)
   const x1 = pay({ v: 2, pot: { stopnja: 3 } }, k1, 1), x2 = pay(x1.career, k2, 1);
   check('a saved stage 3: stage 1 won late pays no gift for stages 2 and 3', !gift(x1).length && !gift(x2).length && x2.career.pot.stopnja === 3);
   let rc = fresh(); const rg = [];
