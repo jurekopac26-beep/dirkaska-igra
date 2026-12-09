@@ -5,7 +5,7 @@
    red and white tape round the no-go zones (the outsides of the hairpins and the sharp corners), the marshals in yellow tabards, the stage
    commander in red and the safety officer in green at the start, a first-aid point with its ambulance, a recovery truck; with option B also
    the entrances with their security check, the two free water points, bins, bicycle racks and a fire engine at the start (no umbrellas: the
-   stage's rules ban them). Option C adds picnic groups on the ridge's slopes. def.danDirke picks it: 'A', 'B' (the default), 'C', false off;
+   stage's rules ban them). Option C adds picnic groups on the ridge's slopes. def.danDirke picks it: 'A', 'B', 'C' (the default, the full one), false off;
    ?danDirke= on the address overrides it (the pictures of the three options, tools/shot.mjs --q). No lettering, no emblems (the first-aid
    board is the plain ISO sign, a white cross on green). Everything is static scenery in the builder's chunks (no new material, no new draw
    call) and stands at or beyond the barrier line: nothing here collides, the driving is not touched. Own random stream. */
@@ -16,7 +16,7 @@
   let T; API.sync.push(() => { ({ T } = API); });
 
   World.ext.harjuDan = function (K) {
-    let mode = K.def.danDirke == null ? 'B' : K.def.danDirke;
+    let mode = K.def.danDirke == null ? 'C' : K.def.danDirke;
     try { const q = typeof location !== 'undefined' && new URLSearchParams(location.search).get('danDirke'); if (q) mode = /^[ABC]$/.test(q) ? q : false; } catch (e) { /* (no address: the tests' builds) */ }
     if (!mode) return null;
     const B = mode !== 'A', C = mode === 'C';
