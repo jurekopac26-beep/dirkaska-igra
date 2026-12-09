@@ -42,9 +42,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Serpentina 1 · 916 m", "d": 230.0, "say": ["Hairpin one, and up into the pines!", "Into the first hairpin, five more to come in the forest!"]},
-      {"n": "Serpentina 2 · 921 m", "d": 326.0},
+      {"n": "Serpentina 2 · 921 m", "d": 326.0, "say": ["Straight into hairpin two, no breather in between!", "Hairpin two, past the spring trough by the road!"]},
       {"n": "Serpentina 3 · 933 m", "d": 449.0, "say": ["Hairpin three, the legs stacked right on top of each other!", "Round hairpin three, the road doubling back above you!"]},
-      {"n": "Serpentina 4 · 940 m", "d": 545.0},
+      {"n": "Serpentina 4 · 940 m", "d": 545.0, "say": ["Hairpin four, the pines and the firs closing in!", "Round hairpin four, the next leg just a few metres above!"]},
       {"n": "Serpentina 5 · 970 m", "d": 840.0, "say": ["Past the spring on the left and into hairpin five!", "Hairpin five, by the fountain in the trees!"]},
       {"n": "Serpentina 6 · 975 m", "d": 929.0, "say": ["Hairpin six, the last one on this side!", "The last hairpin up through the forest!"]},
       {"n": "Bunkerji · 1.026 m", "d": 1532.0, "say": ["Past the old concrete bunkers among the pines!", "The bunkers either side, nearly at the top!"]},
