@@ -1,6 +1,6 @@
 # Tatev, Armenija: dan dirke
 
-Okrasje ob cesti H-46 na dan dirke: `js/world-tatev-dan.js` (`World.ext.tatevDan`), klic iz `js/world-kratke.js` (`KR.tatev.dan`). Na `main` je izklopljeno (`TD_ON = false`), dokler Matej ne reče »ok«. Za slike se izbere z `?dan=A|B|C`, privzeta bo B. Vprašanje je na kartici `dd-tatev` v `docs/vprasanja.md`.
+Okrasje ob cesti H-46 na dan dirke: `js/world-tatev-dan.js` (`World.ext.tatevDan`), klic iz `js/world-kratke.js` (`KR.tatev.dan`). Matejeva odločitev 9. 12. 2026: **C (polno)**, vklopljeno (`TD_ON = true`, privzeta C, slika `docs/slike/tatev-dan-dirke/C-1.webp` pri mostu). Za slike se izbere z `?dan=A|B|C`, `?dan=0` izklopi. Vprašanje je na kartici `dd-tatev` v `docs/vprasanja.md`.
 
 ## Raziskava (9. 12. 2026)
 
@@ -18,8 +18,8 @@ Okrasje ob cesti H-46 na dan dirke: `js/world-tatev-dan.js` (`World.ext.tatevDan
 | | Kaj | Slike |
 |---|---|---|
 | A skromno | zapore, redarske točke na lihih serpentinah, reševalna vozila | `docs/slike/tatev-dan-dirke/A-0.webp`, `A-7175.webp` |
-| B srednje (priporočeno) | A, trak, redar na vsaki serpentini, nadstreški na startu in cilju | `B-0.webp`, `B-7175.webp` |
-| C polno | B, več nadstreškov, stranišča, vozila ekip in gledalcev, majhne skupine gledalcev ob 4 serpentinah | `C-0.webp`, `C-7175.webp` |
+| B srednje | A, trak, redar na vsaki serpentini, nadstreški na startu in cilju | `B-0.webp`, `B-7175.webp` |
+| C polno (izbrano 9. 12.) | B, več nadstreškov, stranišča, vozila ekip in gledalcev, majhne skupine gledalcev ob 4 serpentinah | `C-0.webp`, `C-7175.webp` |
 
 - **Obremenitev:** največ 210 klicev risanja in 399,5 tisoč oglišč (C), torej pod mejami v `tests/golden/perf.json`.
 - **Postavitev:** vse stoji za črto ograje in nič ne trči. Fizika vožnje ni spremenjena.

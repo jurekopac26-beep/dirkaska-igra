@@ -6,14 +6,14 @@
    of the cars' reach, nothing here collides. The people go into the builder's instanced crowd as staff. Own random stream.
    Three options (docs/vprasanja.md, dd-tatev): A modest (the closures, the marshals' posts, the ambulances), B middle (A, the tape, a marshal
    at every hairpin, the canopies at the start and the finish), C full (B, more canopies, toilets, the crews' and the spectators' cars and a
-   few small groups of spectators at four hairpins). Off on main until the »ok« (TD_ON); ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
+   few small groups of spectators at four hairpins). On by default with C (the »ok«, 9. 12.); ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, caGround, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const TD_ON = false, TD_DEF = 'B';   // (the recommended option, shown once TD_ON is true: after the »ok«)
+  const TD_ON = true, TD_DEF = 'C';    // (Matej's choice, 9. 12.: C full)
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
