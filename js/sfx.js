@@ -1419,7 +1419,7 @@ const Sfx = (function () {
     const pikes = !!(race && race.track && race.track.def && race.track.def.theme === 'pikes');   // (on asphalt and on the historic gravel road)
     const ech = race && race.track && race.track.def && race.track.def.echo;   // (a track's own stretches under rock walls, def.echo: [from, to (m after the start line), level])
     let ev = 0; if (ech && player.q) { const dq = player.q.s - race.track.startS; for (const z of ech) ev = Math.max(ev, z[2] * Core.sstep(z[0] - 30, z[0], dq) * (1 - Core.sstep(z[1], z[1] + 30, dq))); }
-    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : 0, 0.6);   // (Los Caracoles: off the rock walls of the ladder)
+    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ech ? ev : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : 0, 0.6);   // (Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
     const W = Wd, pk = W && W.dyn ? W.dyn.pk || W.dyn.air : null, cam = typeof Render !== 'undefined' ? Render.camera : null;   // (the Styria circuit's: dyn.air)
