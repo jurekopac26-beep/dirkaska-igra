@@ -2552,52 +2552,52 @@
  "ujarras/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 23.99,
+  "winner": 68.09,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "012e2dd1ac1600a2b434fe40"
+  "digest": "ee64831d72db81a773e73e39"
  },
  "ujarras/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 29.52,
+  "winner": 81.21,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "74d64bee923299c8d748d0b1"
+  "digest": "2a4338f2bb4d87eab6dec957"
  },
  "ujarras/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 21.21,
+  "winner": 58.03,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "77f138767f4f1d85a8169c63"
+  "digest": "678c5e75280a7f9a83641cec"
  },
  "ujarras/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 21.57,
-  "spins": 0,
-  "walls": 1,
-  "rescues": 0,
+  "winner": 59.77,
+  "spins": 1,
+  "walls": 3,
+  "rescues": 1,
   "nan": false,
-  "digest": "f315bb2f6064b68f41a75162"
+  "digest": "f091bf78eec35c3037f07921"
  },
  "ujarras/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 24,
-  "spins": 0,
-  "walls": 1,
+  "winner": 68.11,
+  "spins": 1,
+  "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "ef788803f9e537a8ffb44e5e"
+  "digest": "c0ddea71c877dd2641fa4f67"
  },
  "ghoufi/cs": {
   "finished": 13,
