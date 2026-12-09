@@ -6,13 +6,14 @@
    and one-colour canopies in the large car park, portable toilets. No lettering, no emblems, no flags with signs. Everything is static
    scenery in evExtra's chunks (no new material, no new draw call) and stands beyond the snow banks (8.6 m from the ring's middle):
    out of the cars' reach, nothing here collides. Own random stream: evExtra's is not drawn from.
-   EVD: the option on the Decisions page (docs/vprasanja.md): 'A' (default, closest to the sources), 'B' (red ski-area safety nets in
-   place of the orange fence, a few more people along the straight), 'C' (no fences and no spectators: marshals, recovery, paddock). */
+   EVD: the option (docs/vprasanja.md, Decisions 9. 12. 17.35: 'C', full): 'A' (orange fence and two rows at the hairpins), 'B' (red
+   ski-area safety nets in place of the orange fence, a few more people along the straight), 'C' (full, in the code: the orange fence and
+   two denser rows at the hairpins and along the straight), 'D' (no fences and no spectators: marshals, recovery, paddock). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, cone, parkedCar, crowdPut, inPoly, rng } = API;
-  const EVD = 'A';
+  const EVD = 'C';
 
   const WHITE = [0.93, 0.93, 0.92], ORANGE = [1, 0.23, 0.0], NET = [0.86, 0.12, 0.1], POLE = [0.52, 0.53, 0.55], STEEL = [0.66, 0.68, 0.7];
   const HIO = [1, 0.5, 0.08], BEACON = [1, 0.23, 0.0], SNOWTOP = [0.94, 0.95, 0.98];
@@ -53,9 +54,9 @@
         const p = at(a + k, d + 0.9 + r * 1.1 + (R() - 0.5) * 0.3); if (!ok(p, 0.3)) continue;
         if (man(p.x, p.y - 0.05, p.z, -p.ox, -p.oz, pick(JACKETS), R() < 0.25 ? 3 : 0)) st.fans++; } };
 
-    if (EVD !== 'C') for (const h of pins) { const a = h.a - Math.round(6 / ds), n = h.n + Math.round(12 / ds);
-      fence(a, n, 10.0, EVD === 'B'); fans(a + 2, n - 4, 10.0, 2, EVD === 'B' ? 0.42 : 0.34); }
-    if (EVD === 'B') { const i = Math.round(20 / ds); fence(i, Math.round(18 / ds), 10.0, true); fans(i + 1, Math.round(16 / ds), 10.0, 1, 0.4); }
+    if (EVD !== 'D') for (const h of pins) { const a = h.a - Math.round(6 / ds), n = h.n + Math.round(12 / ds);
+      fence(a, n, 10.0, EVD === 'B'); fans(a + 2, n - 4, 10.0, 2, EVD === 'A' ? 0.34 : 0.42); }
+    if (EVD === 'B' || EVD === 'C') { const i = Math.round(20 / ds); fence(i, Math.round(18 / ds), 10.0, EVD === 'B'); fans(i + 1, Math.round(16 / ds), 10.0, EVD === 'C' ? 2 : 1, 0.4); }
 
     // the marshals: two in orange by each post (evExtra's huts at 0.22, 0.47, 0.72 of the lap, 12.5 m out), one more at each hairpin
     for (const f of [0.22, 0.47, 0.72]) for (const u of [-3.2, 3.4]) { const i = Math.round(f * N + u / ds), p = at(i, 10.6);
