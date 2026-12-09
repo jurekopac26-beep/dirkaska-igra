@@ -42,9 +42,10 @@
   const acts = {};   // (MenuAtlas.on: a place's own action)
 
   let el = null, R = null, o = null, W = 1, H = 1;
-  const PIN = { rally: 21, openroads: 33, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 6, airfield: 130, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
+  const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, airfield: 130, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
 
-  const DX = { rally: 9, openroads: -129, elite: -67, guestcars: -86, circuit: -74, raceweek: -75, national: -103, street: -67, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
+  const OFS = { openroads: [-63, 71], street: [0, 21] };   // (the plan: these two pins stand on the road by the building, not on its roof; px at 1080)
+  const DX = { rally: 9, openroads: -90, elite: -67, guestcars: -86, circuit: -74, raceweek: -75, national: -103, street: -91, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
   function stages() { return (o.view.atlas.stopnje || []); }
   function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
   function evsOf(cap) {
@@ -101,7 +102,7 @@
     R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
-    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x8d9aa6, 210, 520);
+    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x3d4a5a, 250, 600);
     scene.add(new T3.HemisphereLight(0xeef4ff, 0x6b7350, .72));
     const sun = new T3.DirectionalLight(0xffe8c8, .7); sun.position.set(-60, 90, 40); scene.add(sun);
     const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;
@@ -145,7 +146,7 @@
     const v = R.v3;
     for (const m of R.marks) {
       v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
-      const sx = (v.x + 1) * .5 * W, sy = (1 - v.y) * .5 * H, off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
+      const o = OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
       const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc, 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
       m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');
       m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';

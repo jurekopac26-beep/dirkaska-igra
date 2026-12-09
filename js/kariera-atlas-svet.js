@@ -92,6 +92,11 @@
     }
     return F;
   }
+  // the massifs as the plan paints them, in the plan's (the screen's) pixels: [u, v, ru, rv, kind]; 1 bare rock, 2 snow, 3 the serpentine's stony slope
+  const MASIVI = [[1260, 195, 200, 75, 1], [1140, 310, 85, 130, 1], [1505, 330, 70, 150, 1], [1290, 350, 175, 115, 3], [1165, 160, 85, 30, 2], [1250, 168, 150, 26, 2], [1385, 172, 65, 30, 2], [1285, 212, 95, 20, 2],
+    [1730, 160, 135, 78, 2], [1640, 215, 60, 40, 1], [1810, 235, 75, 40, 1], [1650, 370, 70, 55, 1], [900, 215, 150, 120, 1], [480, 140, 90, 50, 1], [200, 300, 90, 40, 1], [915, 133, 50, 12, 2],
+    [280, 160, 60, 58, 1], [300, 272, 62, 34, 1], [700, 195, 66, 72, 1], [120, 55, 150, 62, 1], [430, 48, 160, 50, 1], [330, 38, 64, 16, 2], [70, 28, 56, 15, 2], [700, 40, 120, 45, 1], [1000, 45, 130, 50, 1], [1500, 50, 150, 45, 1], [1850, 60, 90, 50, 1], [1430, 30, 60, 14, 2]];
+  const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; };
   // the ground's picture (2048 × 1024 over the grid's pixels): meadows, the mountains' forests, rock, snow, the sea with its beach, the lake; lit
   function groundTex(T3) {
     if (TEX) return TEX;
@@ -100,8 +105,25 @@
     const LOTS = (window.AtlasElementi && AtlasElementi.lots ? AtlasElementi.lots() : []).map(l => { const p = at(l.id), w = p.x == null ? toWorld(p.u, p.v) : [p.x, 0, p.z]; return { x: w[0] + l.dx, z: w[2] + l.dz, hw: l.hw, hd: l.hd }; });   // (the places' lawns: no rectangles)
     const B = (A) => A[k] * w0 + A[k + 1] * w1 + A[k + W] * w2 + A[k + W + 1] * w3;
     const mix = (cr, cg, cb, a) => { r += (cr - r) * a; g += (cg - g) * a; b += (cb - b) * a; };
-    for (let ty = 0, o = 0; ty < TH; ty++) {
+    // the mountains' fine relief, for the picture's light only (the mesh keeps the grid's height): ridges and gullies of a warped ridged noise
+    const MR = Math.ceil((560 - V0) / (V1 - V0) * TH) + 2, HD = new Float32Array(TW * MR);
+    for (let ty = 0, o = 0; ty < MR; ty++) {
       const v = lerp(V0, V1, (ty + .5) / TH), y = clamp((ty + .5) / TH * GV, 0, GV - .001), j = y | 0, fy = y - j;
+      for (let tx = 0; tx < TW; tx++, o++) {
+        const u = lerp(U0, U1, (tx + .5) / TW), x = clamp((tx + .5) / TW * GU, 0, GU - .001), i = x | 0, fx = x - i;
+        k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
+        const m = B(f.mm); let hh = B(f.h);
+        if (m > .01) {
+          const sp = scr(u, v, hh), wu = sp[0] + (fbm(u * .004 + 11, v * .006 + 2) - .5) * 110, wv = sp[1] + (fbm(u * .005 - 3, v * .007 + 8) - .5) * 80;   // (in the screen's pixels: no streaks down the faces)
+          let sm = 0, am = 1, fq = 1, pw = 1;
+          for (let q = 0; q < 5; q++) { let n = 1 - Math.abs(2 * vnoise(wu * .0075 * fq + q * 7.3, wv * .0085 * fq - q * 3.1) - 1); n *= n; sm += n * am * pw; pw = clamp(n * 1.6, 0, 1); am *= .5; fq *= 2.1; }
+          hh += Math.min(1, m * 1.6) * (sm - .7) * 9 * step(18, 50, B(f.rd));
+        }
+        HD[o] = hh;
+      }
+    }
+    for (let ty = 0, o = 0; ty < TH; ty++) {
+      const v = lerp(V0, V1, (ty + .5) / TH), y = clamp((ty + .5) / TH * GV, 0, GV - .001), j = y | 0, fy = y - j, ex = flat(U0 + (U1 - U0) / TW, v)[0] - flat(U0, v)[0], ez = Math.abs(flat(0, v + (V1 - V0) / TH)[1] - flat(0, v)[1]);
       for (let tx = 0; tx < TW; tx++, o += 4) {
         const u = lerp(U0, U1, (tx + .5) / TW), x = clamp((tx + .5) / TW * GU, 0, GU - .001), i = x | 0, fx = x - i;
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
@@ -114,24 +136,30 @@
           for (const l of LOTS) { const ax = Math.abs(w[0] - l.x) - l.hw, az = Math.abs(w[1] - l.z) - l.hd; if (ax < 3 && az < 3) dl = Math.min(dl, Math.max(ax, az)); }
           if (dl < 3) mix(.29 + .04 * n2, .4 + .04 * n2, .2, 1 - step(.2, 1.9, dl + (n1 - .5) * 1.4));
         }
+        let L = .5 + .6 * B(f.sh);
         if (m > .02) {
           const sg = 1 - .85 * step(1090, 1150, u) * step(1490, 1430, u) * step(262, 300, v) * step(540, 505, v);   // (the serpentine's slope: an alpine meadow, not a rock slab, as the plan)
+          const o2 = ty * TW + tx, nx = -(HD[o2 + (tx < TW - 1 ? 1 : 0)] - HD[o2 - (tx > 0 ? 1 : 0)]) / (2 * ex), nz = -(HD[o2 + TW] - HD[o2 - (ty > 0 ? TW : 0)]) / (2 * ez), il = 1 / Math.hypot(nx, 1, nz),
+            lit = Math.max(0, (nx * SUN[0] + SUN[1] + nz * SUN[2]) * il), sd2 = 1 - il, hd = HD[o2];   // (the fine relief's normal: its light and slope)
           const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .02, v * .3) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .034 + gw, v * .009 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .05 + 8) * 5) / 5,
-            rc = (lerp(.3, .4, st) + ob * .07 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3))) * (1 + .5 * step(900, 560, u));   // (the rock: cut faces, the gullies' shadows)
-          mix(.13 * fc, .2 * fc, .17 * fc, step(.1, .35, m) * step(.12, .26, B(f.fo) + m * .3) * (1 - step(tl, tl + 6, h)) * (1 - step(.7, .86, sl)) * (1 - step(.3, .62, ob)) * (.35 + .65 * sg));   // (the forests)
-          mix(rc, rc * 1.01, rc, Math.max(step(.66, .84, sl) * step(.05, .3, m) * (.55 + .45 * step(.1, .4, ob)), step(tl, tl + 9, h), step(.32, .62, ob + (n1 - .5) * .3) * .92) * sg);   // (the rock)
-          mix(.9, .92, .96, step(44, 54, h + (n1 - .5) * 12 + sbm * 44 + ob * 10) * (1 - step(.62, .82, sl)) + step(900, 560, u) * step(.35, .6, sbm));   // (the snow)
+            rc = (lerp(.42, .52, st) + ob * .06 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
+          const sp = scr(u, v, h), pm = [-9, -9, -9, -9], jn = (n1 - .5) * .5 + (n3 - .5) * .5;
+          for (const [pu, pv, ru, rv, kd] of MASIVI) { const dq = 1 - Math.hypot((sp[0] - pu) / ru, (sp[1] - pv) / rv) + jn; if (dq > pm[kd]) pm[kd] = dq; }
+          const pr = step(0, .22, pm[1]), ps = step(.05, .2, pm[2] + (n2 - .5) * .25), pt = step(0, .3, pm[3]), steep = step(.36, .5, sd2);
+          mix(.09 * fc, .16 * fc, .125 * fc, step(.1, .35, m) * (.55 + .45 * step(.12, .26, B(f.fo) + m * .3)) * (1 - steep * step(-.45, -.05, pm[1])) * (1 - pr) * (1 - .8 * pt));   // (the fir forests: the massifs' cloak, off the faces)
+          mix(rc * .98, rc * .94, rc * .88, Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))));   // (the rock: warm and pale, on the steep faces and where the plan bares it)
+          mix(.44 + .1 * st, .43 + .1 * st, .33 + .08 * st, pt * (1 - pr) * (.55 + .4 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
+          mix(.95, .96, .99, clamp(ps * (1 - step(.44, .6, sd2)) + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1));   // (the snow: on the gentler ground of the tops; none on the faces)
+          L = lerp(L, (.3 + 1.04 * lit) * (.64 + .36 * step(.03, .22, B(f.sh))), step(.02, .25, m));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
         }
-        const L = .5 + .6 * B(f.sh); r *= L * 1.04; g *= L; b *= L * (L < .8 ? 1.24 : 1.08);   // (the warm afternoon: the sunny side warmer, the shade bluer)
-        { const ju = u + (n1 - .5) * 40, jv = v + (n2 - .5) * 40, pk = Math.max(step(950, 1010, ju) * step(1140, 1085, ju) * step(430, 370, jv) * step(110, 170, jv), step(1060, 1120, ju) * step(1420, 1340, ju) * step(272, 250, jv) * step(120, 170, jv));   // (the middle massif under Open Roads: pale rock, snow on its ridge, as the plan)
-          if (pk > 0) { const lt = .72 + .38 * B(f.sh), q = (.56 + .14 * n2) * lt; mix(q, q, q - .02, pk * .85); mix(.9 * lt, .92 * lt, .96 * lt, pk * step(.42, .6, vnoise(u * .012 + 7, v * .02 - 3) + step(1060, 1150, u) * .25)); } }
+        r *= L * 1.05; g *= L; b *= L * (L < .8 ? 1.22 : 1.04);   // (the warm afternoon: the sunny side warmer, the shade bluer)
         const dr = B(f.rd); if (dr < 34) { mix(.2, .33, .19, step(15, 20, dr) * (1 - step(24, 34, dr)) * (.25 + .5 * n2)); mix(.4 + .06 * n2, .43 + .06 * n2, .34, (1 - step(8, 13, dr + (n1 - .5) * 4)) * .55); }   // (the river's banks)
         const e = B(f.lk); if (e < 1.12) { mix(.42, .46, .38, 1 - step(1.04, 1.12, e)); mix(lerp(.17, .08, 1 - e), lerp(.38, .24, 1 - e), lerp(.5, .4, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
         if (s > -16) {   // (the beach, the surf, the sea darker with its depth)
           mix(.62, .58, .45, step(-10, -4, s));
           if (s > -3) { const t = step(0, 240, s), q = Math.sqrt(t), wv = (n2 - .5) * .05; mix(lerp(.16, .03, q) + wv, lerp(.4, .08, q) + wv, lerp(.47, .17, q) + wv, step(-3, 3, s)); mix(.02, .05, .11, step(50, 230, s) * .85); mix(.8, .86, .88, (1 - step(2, 7, s)) * step(-1, 2, s) * (.3 + n2 * .4)); }
         }
-        const hz = step(430, 20, v) * (.6 + .08 * step(1000, 300, u)); mix(.46 + .05 * n1, .52 + .05 * n1, .58 + .05 * n1, hz);   // (the far ranges in the haze; more on the left, as the plan)
+        const hz = step(230, -260, v) * .8; mix(.2, .25, .33, hz);   // (the far ranges: dark and blue in the distance, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
@@ -217,7 +245,7 @@
     const idx = [];
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setIndex(idx);
-    const fog = scene.fog || { color: new T3.Color(0x8fa3b4), near: 230, far: 520 }, G = (x) => Number(x).toFixed(6);
+    const fog = scene.fog || { color: new T3.Color(0x3d4a5a), near: 250, far: 600 }, G = (x) => Number(x).toFixed(6);
     add(new T3.Mesh(g, new T3.ShaderMaterial({
       uniforms: { map: { value: groundTex(T3) }, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
       vertexShader: 'varying vec2 vP; varying float vD, vY; void main() { vP = position.xz; vY = position.y; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
