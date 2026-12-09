@@ -879,6 +879,7 @@
       const alone = crew && crew.length === 1, rr = wantThing ? ROOM[kind] || 3 : Math.max(alone ? 5.2 : 4.4, hr + 2.4);
       if (cl(x, z) < rr + 2.5) continue;   // (not on another part of the road, its verges or barriers)
       const h = gH(x, z); if (!Number.isFinite(h) || slope(x, z, rr * 0.7) > (wantThing ? 0.32 : 0.55) || !free(x, z, rr)) continue;
+      if (Z.dry && def.sea && h < (def.sea.y || 0) + 0.4) continue;   // (Z.dry: none in the sea, def.sea; Koror's lagoon: the hens and the tanks on land)
       if (occupied(G, gH, cl, x, z, rr) > 1) continue;   // (nothing built there)
       const N = near(W, x, z, 9);
       const forest = N.cnt >= 2 && N.dmin < 5.5, open = N.cnt === 0 && near(W, x, z, 22).cnt === 0;
