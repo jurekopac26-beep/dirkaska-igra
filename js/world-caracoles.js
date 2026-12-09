@@ -677,6 +677,8 @@
       { const q = T.names.find(n => n.n.startsWith('Curva 17')); if (q) for (const sd of [-1, 1]) run(sStart + q.d - 60, sStart + q.d + 80, sd, { rows: 3, dens: 0.45, clump: 0.8, label: 'CA mirador' }); }
       for (let s = sStart + 400; s < sFin - 300; s += 560) { const sd = rpHash(Math.round(s), 5) < 0.5 ? -1 : 1; if (galAt[T.idx(s)]) continue; run(s, s + 24, sd, { rows: 2, dens: 0.35, clump: 0.9, label: 'CA group' }); }
     }
+    // the race day beside the road (js/world-caracoles-dan.js: closures, marshals, tape, bales; an option chosen in the address until it is approved)
+    if (World.ext && World.ext.caracolesDan) out.dan = World.ext.caracolesDan({ scen, sStart, sFin, N, CR, excl, crSoft, exclPush, galAt, padF, padS, def, bridges: def.bridges }, { gy: caGround, near: (x, z) => API.vrNear(x, z), slope: caSlope });
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the plants (instanced per 96 m chunk): tufts of bunch grass where the grass grows (lc 1) and here and there on the scree, low shrubs, green
