@@ -137,9 +137,10 @@
       const i = Math.round((c.i0 + c.i1) / 2), a = Math.max(0, i - 6), b = Math.min(T.N - 1, i + 6);
       const turn = Math.sign(T.tx[a] * T.tz[b] - T.tz[a] * T.tx[b]) || 1; if (!hp.some(h => Math.abs(h.s - s) < 80)) hp.push({ s, out: -turn }); }
 
-    /* ---- the closures: below the start (the road behind the grid) and past the finish (the road on into the town) ---- */
+    /* ---- the closures: below the start (the road behind the grid) and past the finish (the road on into the town), the latter past the
+       cars' slots after the line (Race: up to T.len - 20, ~170 m past it here), so no car pulls up in it or drives through its cones ---- */
     closure(4, 1, [6, 40]);
-    { const s1 = Math.min(sFin + 150, sMax - 8); if (s1 > sFin + 60) closure(s1, -1, [s1 - 30, s1 - 4]); }
+    { const s1 = Math.min(T.len - 9, sMax); if (s1 > sFin + 60) closure(s1, -1, [s1 - 30, s1 - 4]); }
     for (const sr of T.def.stranske || []) {   // the side road: shut where it meets the track (cones; B: a marshal; C: a barricade)
       const s = sr[0] + sStart, side = sr[1], pts = sr[6]; if (!pts || pts.length < 4 || onBridge(s)) continue;
       const x0 = pts[0], z0 = pts[1], dx = pts[2] - x0, dz = pts[3] - z0, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
