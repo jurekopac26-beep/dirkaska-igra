@@ -8,7 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | ob vpisu | ob vpisu | od 6. 12. |
-| Dodelava proge Seul po merilu (obzorje iz DEM, 13 krajev; P1011, O-28-6) | biketraveler | `dodelava/seoul-merilo` | ob vpisu | v delu 9. 12. |
+| Dodelava proge Seul po merilu (obzorje iz DEM, 13 krajev; P1011, O-28-6) | biketraveler | `dodelava/seoul-merilo` | #1731 | v delu 9. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
