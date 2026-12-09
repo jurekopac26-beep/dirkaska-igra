@@ -2045,5 +2045,137 @@
     480
    ]
   }
+ ],
+ [
+  "silkeborg",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Grandstand Corner",
+     "d": 616
+    },
+    {
+     "n": "Forest Corner",
+     "d": 1286
+    },
+    {
+     "n": "Heath Corner",
+     "d": 1805
+    }
+   ]
+  }
+ ],
+ [
+  "tatev",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Devil's Bridge · 1,013 m",
+     "d": 2465
+    },
+    {
+     "n": "Hairpin 5 · 1,135 m",
+     "d": 3919
+    },
+    {
+     "n": "Last Hairpin · 1,379 m",
+     "d": 6482
+    }
+   ],
+   "alt": [
+    1216,
+    1441
+   ]
+  }
+ ],
+ [
+  "trebevic",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Beech Forest",
+     "d": 620
+    },
+    {
+     "n": "Old Bobsleigh Track",
+     "d": 1571
+    },
+    {
+     "n": "Vidikovac · 1,138 m",
+     "d": 2862
+    }
+   ],
+   "alt": [
+    810,
+    1111
+   ]
+  }
+ ],
+ [
+  "tuzla",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Climb up the Hill",
+     "d": 700
+    },
+    {
+     "n": "Drop into the Valley",
+     "d": 3000
+    },
+    {
+     "n": "Left at the End of the Straight",
+     "d": 4658
+    }
+   ]
+  }
+ ],
+ [
+  "zandvoort",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin at the End of the Straight",
+     "d": 366
+    },
+    {
+     "n": "Dune Crest",
+     "d": 1120
+    },
+    {
+     "n": "Banked Final Corner",
+     "d": 3760
+    }
+   ]
+  }
+ ],
+ [
+  "medeu",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Medeu Dam",
+     "d": 2650
+    },
+    {
+     "n": "Gorelnik Gorge",
+     "d": 4536
+    },
+    {
+     "n": "Kishi Almaty Gorge · 1,966 m",
+     "d": 4990
+    }
+   ],
+   "alt": [
+    1669,
+    1966
+   ]
+  }
  ]
 ]
