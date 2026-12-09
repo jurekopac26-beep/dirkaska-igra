@@ -131,7 +131,12 @@ window.MENU = {
   "furka": 300,
   "gudauri": 300,
   "ghoufi": 300,
-  "hakone": 300
+  "hakone": 300,
+  "silkeborg": 240,
+  "tatev": 300,
+  "trebevic": 300,
+  "tuzla": 240,
+  "zandvoort": 240
  },
  "routeMaps": {
   "aguascalientes": {
@@ -742,6 +747,31 @@ window.MENU = {
   },
   "hakone": {
    "base": 102
+  },
+  "silkeborg": {
+   "base": 66
+  },
+  "tuzla": {
+   "base": 130
+  },
+  "zandvoort": {
+   "base": 5
+  },
+  "tatev": {
+   "start": "Halidzor",
+   "finish": "Tatev",
+   "alt": [
+    1216,
+    1441
+   ]
+  },
+  "trebevic": {
+   "start": "Dolovi",
+   "finish": "Trebević",
+   "alt": [
+    810,
+    1111
+   ]
   }
  },
  "intro": {

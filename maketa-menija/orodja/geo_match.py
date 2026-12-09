@@ -78,6 +78,10 @@ GUESS = {
     'chamarel': (-20.4180694, 57.3743498, 300), 'envalira': (42.539048, 1.720978, 300), 'hiva': (41.3776622, 60.3562594, 300),
     'isalo': (-22.6205622, 45.3554222, 300), 'kagerod': (55.9867428, 13.1148394, 300), 'kildare': (53.2570015, -6.7450997, 300),
     'killar': (33.0690, 76.4130, 3000), 'krasnahorka': (48.6790, 20.5370, 3000),
+    # (croatiadata, kamere serija 4, 9. 12.: lat0 / lon0 of tools/<id>/<id>.json (the game's line 0.8-1.3 m off it, no turn); Tatev moved by the
+    # 202 m lead-in that is not on that line; Medeu has no such file: laid on the route of tools/proga/proge.json, 3.8 m off its coarse line)
+    'silkeborg': (56.1762872, 9.6604569, 300), 'tatev': (39.3959861, 46.2654994, 300), 'trebevic': (43.850071, 18.4454987, 300),
+    'tuzla': (40.95222, 29.4063884, 300), 'zandvoort': (52.3889948, 4.5408762, 300), 'medeu': (43.1600525, 77.0576354, 300),
     'hakone': (35.2336134, 139.1046511, 30),   # the start line, the origin of the game's frame (docs/proga-hakone.md, »Okvir igre«); held by HOLD
 }
 # a place held after the fit: on Ghoufi's short, almost flat road the heights alone put the start and the finish 35 m west of OSM's line
@@ -94,7 +98,7 @@ HOLD = {'ghoufi': {'lat0': 35.054441, 'lon0': 6.165218},
         'cusco': {'lat0': -13.5107232, 'lon0': -71.9822883, 'rot': 0.0},
         # (series 2 of kamera 1, 8. 12.: the game frames known (their GUESS): the game's line on the line of tools/<id>/<id>.json 0.05-0.4 m
         # off, no turn; Sa Calobra's start 0.3 m from Overture's roads (geo_roads.py), Ujarrás's line the same as def.points)
-        **{t: {'lat0': GUESS[t][0], 'lon0': GUESS[t][1], 'rot': 0.0} for t in ('chamarel', 'envalira', 'hiva', 'isalo', 'kagerod', 'kildare', 'riohondo', 'sakhir', 'sepang', 'sosnova', 'seoul', 'sacalobra',
+        **{t: {'lat0': GUESS[t][0], 'lon0': GUESS[t][1], 'rot': 0.0} for t in ('chamarel', 'envalira', 'silkeborg', 'tatev', 'trebevic', 'tuzla', 'zandvoort', 'medeu', 'hiva', 'isalo', 'kagerod', 'kildare', 'riohondo', 'sakhir', 'sepang', 'sosnova', 'seoul', 'sacalobra',
                                                                                 'santoantao', 'savusavu', 'ujarras', 'vaoala')},
         # (croatiadata, kamere serija 1, 8. 12.: the same; Lombok, Mã Pí Lèng, Ngorongoro and Quezaltepeque moved by the shift that lays the game's
         # line on the line of tools/<id>/<id>.json (150, 220, 190 and 260 m, 0.2 m off, no turn); Porto Moniz has no such file: laid on the route

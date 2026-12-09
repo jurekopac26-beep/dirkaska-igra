@@ -541,5 +541,10 @@
 ["santoantao", "top", "top-santoantao", {"W": 824, "H": 620, "wet": true}],
 ["savusavu", "top", "top-savusavu", {"W": 824, "H": 620, "wet": true}],
 ["ujarras", "top", "top-ujarras", {"W": 824, "H": 620, "wet": true}],
-["vaoala", "top", "top-vaoala", {"W": 824, "H": 620, "wet": true}]
+["vaoala", "top", "top-vaoala", {"W": 824, "H": 620, "wet": true}],
+["silkeborg", "top", "top-silkeborg", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
+["tatev", "top", "top-tatev", {"W": 824, "H": 620, "wet": true}],
+["trebevic", "top", "top-trebevic", {"W": 824, "H": 620, "wet": true}],
+["tuzla", "top", "top-tuzla", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
+["zandvoort", "top", "top-zandvoort", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}]
 ]

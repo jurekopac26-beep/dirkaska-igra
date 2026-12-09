@@ -44,6 +44,7 @@ SUN.update({'furka': ([-84, 88, 50], 1.26, 0.6), 'gudauri': ([-82, 88, 56], 1.26
 SUN.update({'izoard': ([-80, 88, 56], 1.24, 0.6), 'kanaba': ([-76, 100, 50], 1.3, 0.6), 'koli': ([-70, 70, 70], 1.12, 0.62), 'isuna': ([-82, 92, 52], 1.26, 0.6)})   # (group 3 of the menu's maps, 27. 11.: js/tracks/<id>.js)
 SUN.update({'medeu': ([-88, 82, 44], 1.22, 0.6), 'mombasa': ([55, 86, 40], 1.24, 0.64), 'ngorongoro': ([-70, 110, -34], 1.28, 0.6), 'pembrey': ([-60, 66, 74], 0.98, 0.7), 'portobelo': ([-60, 84, 40], 1.2, 0.66), 'portomoniz': ([-58, 92, 66], 1.1, 0.6), 'quezaltepeque': ([-58, 88, -36], 1.12, 0.7)})   # (group 5 of the menu's maps, 27. 11.: js/tracks/<id>.js)
 SUN.update({'riohondo': ([-60, 82, -52], 1.14, 0.66), 'sakhir': ([-74, 70, 38], 1.2, 0.7), 'sepang': ([-72, 80, 30], 1.2, 0.66), 'sosnova': ([-58, 72, 70], 1.0, 0.68), 'seoul': ([-52, 86, 72], 1.08, 0.64), 'sacalobra': ([-92, 80, 26], 1.26, 0.6), 'santoantao': ([-64, 96, 54], 1.25, 0.62), 'savusavu': ([-60, 96, -30], 1.32, 0.64), 'ujarras': ([-64, 96, -58], 1.28, 0.62), 'vaoala': ([70, 88, 40], 1.18, 0.7)})   # (series 2 of camera 1, 8. 12.: js/tracks/<id>.js)
+SUN.update({'silkeborg': ([-70, 66, 74], 1.06, 0.64), 'tatev': ([64, 96, -44], 1.22, 0.62), 'trebevic': ([70, 92, -40], 1.18, 0.66), 'tuzla': ([-58, 74, 66], 1.1, 0.62), 'zandvoort': ([-70, 62, 70], 1.02, 0.7)})   # (croatiadata, kamere serija 4, 9. 12.: js/tracks/<id>.js)
 
 def js_data(name, var):
     s = open(os.path.join(ROOT, 'js', name), encoding='utf-8').read()
