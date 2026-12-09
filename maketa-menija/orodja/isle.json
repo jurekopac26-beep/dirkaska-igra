@@ -563,5 +563,13 @@
 ["santoantao", "top", "isle-santoantao", {"W": 824, "H": 620, "wet": true, "skirt": false}],
 ["savusavu", "top", "isle-savusavu", {"W": 824, "H": 620, "wet": true, "skirt": false}],
 ["ujarras", "top", "isle-ujarras", {"W": 824, "H": 620, "wet": true, "skirt": false}],
-["vaoala", "top", "isle-vaoala", {"W": 824, "H": 620, "wet": true, "skirt": false}]
+["vaoala", "top", "isle-vaoala", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["chamarel", "top", "isle-chamarel", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["isalo", "top", "isle-isalo", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["killar", "top", "isle-killar", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["krasnahorka", "top", "isle-krasnahorka", {"W": 824, "H": 620, "wet": true, "skirt": false}],
+["envalira", "top", "isle-envalira", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["hiva", "top", "isle-hiva", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["kagerod", "top", "isle-kagerod", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}],
+["kildare", "top", "isle-kildare", {"W": 1100, "H": 830, "wet": true, "pad": 1.0, "skirt": false}]
 ]

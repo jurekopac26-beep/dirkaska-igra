@@ -2045,5 +2045,157 @@
     480
    ]
   }
+ ],
+ [
+  "chamarel",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Chamarel",
+     "d": 300
+    },
+    {
+     "n": "Black River Gorges",
+     "d": 2600
+    }
+   ],
+   "alt": [
+    35,
+    382
+   ]
+  }
+ ],
+ [
+  "isalo",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Ranohira",
+     "d": 150
+    },
+    {
+     "n": "Isalo Massif",
+     "d": 2000
+    },
+    {
+     "n": "Sandstone plateau",
+     "d": 3400
+    }
+   ],
+   "alt": [
+    856,
+    819
+   ]
+  }
+ ],
+ [
+  "killar",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Killar",
+     "d": 150
+    },
+    {
+     "n": "Pangi Valley",
+     "d": 2400
+    },
+    {
+     "n": "Chenab River",
+     "d": 4200
+    }
+   ],
+   "alt": [
+    2454,
+    2466
+   ]
+  }
+ ],
+ [
+  "krasnahorka",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Krásnohorské Podhradie",
+     "d": 150
+    },
+    {
+     "n": "Krásna Hôrka Castle",
+     "d": 3500
+    }
+   ],
+   "alt": [
+    450,
+    283
+   ]
+  }
+ ],
+ [
+  "envalira",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Envalira",
+     "d": 100
+    },
+    {
+     "n": "Envalira Pass",
+     "d": 450
+    }
+   ]
+  }
+ ],
+ [
+  "hiva",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Khiva",
+     "d": 200
+    },
+    {
+     "n": "Itchan Kala",
+     "d": 1400
+    }
+   ]
+  }
+ ],
+ [
+  "kagerod",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Kågeröd",
+     "d": 200
+    },
+    {
+     "n": "Söderåsen",
+     "d": 1000
+    }
+   ]
+  }
+ ],
+ [
+  "kildare",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Kildare",
+     "d": 200
+    },
+    {
+     "n": "The Curragh",
+     "d": 800
+    }
+   ]
+  }
  ]
 ]
