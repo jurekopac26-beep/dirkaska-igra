@@ -39,7 +39,7 @@ NAMES = [
     ('Chicala', 1234, ['Past Chicala, the sea just beyond the houses on the left!', 'Chicala on the left, the hill on the right!']),
     ('Obroč pod gričem', 1545, ['Round the end of the hill, the old cannons on the slope!', 'Round the hill, and the bay opens up!']),
     ('Trdnjava', 1977, ['Past the old fortress on the hill!', 'The fortress above, four centuries of it!']),
-    ('Ob zalivu', 2300, ['Onto the seafront by the Largo do Baleizão, the bay on the left!', 'Along the bay, flat out now!']),
+    ('Ob zalivu', 2300, ['Onto the seafront by the old square, the bay on the left!', 'Along the bay, flat out now!']),
     ('Marginal', 2900, ['The long seafront road, the lawns and the bay on the left!', 'Down the Marginal to the finish!']),
 ]
 EN_NAMES = {'Zaliv Praia do Bispo': 'Praia do Bispo Bay', 'Pod gričem': 'Under the Hill', 'Obroč pod gričem': 'Round the Hill', 'Trdnjava': 'The Fortress', 'Ob zalivu': 'Along the Bay', 'Chicala': 'Chicala', 'Marginal': 'Marginal'}   # (the game's own: js/lang.js)
