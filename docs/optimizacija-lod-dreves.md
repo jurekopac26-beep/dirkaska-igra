@@ -12,14 +12,16 @@ prelaze (`js/world-prelaz.js`) in gorske svetove (`js/world-gore.js`)**, samo na
 - Novi medpomnilniki nastanejo pod Worldovimi števili (`API.ownRnd`), zato dirka s semenom ostane enaka.
 - Ni pokrito: kozorogi in mlada drevesa v gori so zliti v kose pokrajine.
 
-## Možnosti (izbira z enim »ok«, stran Odločitve)
+## Možnosti in izbira
+**Izbrana C (60 m)**: »ok« uporabnika 9. 12. na strani Odločitve (`lod-dreves-1651-0812`); A in B sta iz kode odstranjeni.
+
 | | meja | raven 2 (en oktaeder krošnja + en debla) |
 |---|---|---|
-| **A** (privzeto) | 90 m | — |
+| A | 90 m | — |
 | **B** | 90 m | dlje od 180 m |
-| **C** | 60 m | — |
+| **C (izbrana)** | 60 m | — |
 
-Preizkus: `?lodd=A|B|C`, `?lodd=0` izklopi. Po izbiri ostane samo izbrana (`TREE_LOD_DEF`).
+V kodi: `TREE_LOD_D = 60`; `?lodd=0` LOD izklopi.
 
 ## Meritve (`PERF_ONLY=… node tests/browser/perf.test.mjs`, telefon 844×390, NIZKA)
 Oglišča na sličico, povprečje / največ (tisoč); klici risanja nespremenjeni povsod (izoard 190, koli 183, kanaba 210, tapini 84, chamarel 171).
@@ -39,5 +41,5 @@ A 0–0,02 %, B 0–0,02 %, C 0–0,12 % (samo nekaj daljnih debel na vrhu slike
 Golden `tests/golden/perf.json` samo prek `golden.yml` v Actions.
 
 ## Preizkus
-`node tests/lod-dreves.test.js`: lažja oblika na izmišljenem drevesu (ploskve, obris, barve, normale, raven 2) in vrata (samo NIZKA,
-`ownRnd`, privzeta A, gora tudi).
+`node tests/lod-dreves.test.js`: lažja oblika na izmišljenem drevesu (ploskve, obris, barve, normale) in vrata (samo NIZKA,
+`ownRnd`, 60 m, gora tudi).
