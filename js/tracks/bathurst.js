@@ -35,10 +35,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     wide: [[230, 300, 1, 9], [5330, 5520, 1, 12], [5890, 5990, 1, 9]],
     // the HUD's corner signs (Core hudSigns), m after the start line: 'chicane' and 'ring' blue, 'bend' a named fast bend
     hudSigns: [[5348, 5510, 'chicane']],   // the Chase
-    // the flight over the circuit before a time trial (js/render.js pkFly, def.fly: metres after the start line, -1 the finish; one lap round
-    // to the start line): the climb from Turn 1, between the walls on the ridge (Turn 5), the top of the hill (Turn 7, 165 m above the
-    // start), down the esses (Turn 11), the long straight down over its hump, the chicane (Turn 16); by what they are, no names of people
-    fly: [[0, 'START'], [1500, 'Strmi vzpon'], [2034, 'Med zidovi na grebenu'], [2840, 'Vrh hriba'], [3384, 'Spust skozi esse'], [4560, 'Dolga ravnina navzdol'], [5376, 'Šikana'], [-1, 'CILJ']],
     // the commentator's own lines on this circuit (Comm: a one-lap race, the Short length; two laps and more, and the start, the shared lines)
     comm: {
       introOne: ["Welcome to {track}! One lap of six kilometres round the hill above the town, and you start {grid}.", "Here we are on the main straight at {track}. {cars} cars, one lap up the mountain and back down, and you line up {grid}.", "Welcome to {track}! One lap, a climb to the ridge between the walls and a long run down, and you start {grid}."],
