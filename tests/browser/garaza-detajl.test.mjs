@@ -61,6 +61,8 @@ try {
       T.check('nothing black', s.dark.length === 0, s.dark.join());
       T.check('within the garage\'s budget', s.stev && s.stev.klici <= 120 && s.stev.oglisca <= 400000, JSON.stringify(s.stev));
       T.check('no damage: nothing shown, no Popravi', !s.stanje && !s.pop && s.wheels.every(Boolean));
+      const cab = await page.evaluate(() => [Garage3D.openPart('doorL'), Garage3D.cabCam('L'), Garage3D.camKind, Garage3D.cabCam(null), Garage3D.camKind]);
+      T.check('the camera into the cabin at the open door, and back', cab[1] === true && cab[2] === 'cab' && cab[4] === null, JSON.stringify(cab));
     } else {
       T.check(nm + ': shown, with Popravi', s.stanje && s.stanje.udrtine && s.pop, JSON.stringify(s.stanje));
       if (mode === 'a') T.check(nm + ': dents only, every part and wheel there', s.stanje.nacin === 'udrtine' && !s.stanje.skriti.length && s.wheels.every(Boolean) && !s.hid.length);
