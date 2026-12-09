@@ -31,22 +31,29 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; Fiji: cars and pick-ups
     // above all, minibuses and the open-sided buses between the villages, lorries, few motorbikes
     traffic: { mix: [0.5, 0.2, 0.1, 0.06, 0.14], bike: 3200 },
+    // the life along the road (js/world-zivali.js): Vanua Levu has no wild beasts of its own (only bats, birds and the introduced mongoose,
+    // none of them in ZIV's kinds): horses graze loose by the villages, cattle on the coconut plantations, pigs and hens round the houses;
+    // the things: a thatched hut (a bure) and a rain-water tank, as by the houses along the road (OSM: houses on both sides from ~2.4 km)
+    zivali: { a: ['horse', 'cow', 'pig', 'hen'], t: ['palmHut', 'waterTank'], open: true },
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do Savusavuja',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Planota pri letališču", "d": 300.0, "say": ["Flat out across the plateau by the airfield!", "The plateau by the airfield, the only easy part of the run!", "Coconut palms on both sides, and the road dead straight across the plateau!"]},
       {"n": "Mlaka ob cesti", "d": 420.0, "say": ["The pond right by the road on the left, reeds at its edge, keep it on the tarmac!", "Past the little pond on the left! One slip and you're in with the frogs!"]},
       {"n": "Gozd na pobočju", "d": 1100.0, "say": ["Into the forest on the slope, tree ferns and breadfruit right by the road!", "Up through the wet forest! The orange crowns are the African tulip trees!", "The climb starts in the forest, banana plots by the houses!"]},
+      {"n": "Ovinki v gozdu", "d": 1380.0, "say": ["A string of bends through the forest, left, right, left, all of them tight!", "Bend after bend up through the trees, keep it neat!"]},
       {"n": "Sleme · 82 m", "d": 1615.0, "say": ["Over the top of the ridge, eighty-two metres, and now it all goes down!", "The crest of the ridge! Watch the car go light!"]},
       {"n": "Spust k zalivu", "d": 1900.0, "say": ["Downhill now, the sea is getting close!", "Off the ridge and down through the palms towards the bay!"]},
       {"n": "Nad zalivom Savusavu", "d": 2150.0, "say": ["The bay of Savusavu opens up below on the left!", "Down through the forest towards the bay!", "There's the bay, a sheltered natural harbour!"]},
       {"n": "Mangrove pri otoku Nawi", "d": 2380.0, "say": ["The mangroves round Nawi island down by the water!", "Mangroves along the shore of the bay, and little Nawi island just off it!"]},
       {"n": "Savusavu", "d": 2480.0, "say": ["Into Savusavu, the town of the hot springs!", "Savusavu! Down off the ridge and into the town!", "The edge of Savusavu, now the main road to the bay!"]},
+      {"n": "Ovinek v mestu", "d": 2630.0, "say": ["The tight right-hander in town, brake hard!", "Sharp right between the houses! Don't clip the kerb!"]},
       {"n": "Glavna cesta", "d": 2900.0, "say": ["Along the main road through the town, houses on both sides!", "Through Savusavu, keep it tidy between the houses!"]},
+      {"n": "Potok pod cesto", "d": 3116.0, "say": ["Over the little stream that runs under the road to the bay!", "Across the stream, the water goes under the road and down to the sea!"]},
       {"n": "Obala zaliva", "d": 3250.0, "say": ["Down to the shore of the bay, the finish is right by the water!", "The bay on the left, and across the line by the shore!"]},
     ],
     // the course flyover before the race (Render.pkFly: a TV sweep along the road with captions; game.js pkFlyStart)
-    fly: [[0, "START"], [420, "Mlaka ob cesti"], [1100, "Gozd na pobočju"], [1615, "Sleme"], [2150, "Nad zalivom Savusavu"], [2380, "Mangrove pri otoku Nawi"], [-1, "CILJ"]],
+    fly: [[0, "START"], [420, "Mlaka ob cesti"], [1100, "Gozd na pobočju"], [1380, "Ovinki v gozdu"], [1615, "Sleme"], [2150, "Nad zalivom Savusavu"], [2380, "Mangrove pri otoku Nawi"], [2630, "Ovinek v mestu"], [3116, "Potok pod cesto"], [-1, "CILJ"]],
     // the bay (Savusavu Bay, OpenStreetMap's coastline; Copernicus DEM's sea at 0 m): its water past the finish and below the descent (js/world-vrsic.js
     // P.sea, js/world-prelaz.js the sea plane; the gulls and the surf by def.sea)
     sea: { y: 0 },

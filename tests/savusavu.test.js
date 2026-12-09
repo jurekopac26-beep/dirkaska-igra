@@ -34,8 +34,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('ridge: the road\'s top within 40 m of the ridge\'s sign, at its altitude; no hairpins; nowhere steeper than ~12.5 % up or down',
     !!sl && Math.abs(sl.d - ts) < 40 && Math.abs(+sl.n.match(/(\d+) m$/)[1] - T.altAt(top)) < 2 && !(def.curves || []).length && gmax < 0.125 && T.hFinish - T.hStart < 15 && top - T.hStart > 60,
     `top ${T.altAt(top).toFixed(1)} m at ${Math.round(ts)} m, steepest ${(gmax * 100).toFixed(1)} %`);
-  check('names: the HUD and the commentator know the plateau, the ridge, the bay, the town and the shore of the bay at the finish',
-    T.names.length === 10 && T.names[0].n === 'Planota pri letališču' && T.names.some(q => q.n === 'Nad zalivom Savusavu' && q.say) && T.names.some(q => q.n === 'Mangrove pri otoku Nawi' && q.say) && T.names[7].n === 'Savusavu' && T.names[9].n === 'Obala zaliva' && T.names[9].d > T.raceLen - 100 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
+  check('names: the HUD and the commentator know the plateau, the ridge, the bay, the forest bends, the town and its corner, the stream and the shore of the bay at the finish',
+    T.names.length === 13 && T.names[0].n === 'Planota pri letališču' && T.names.some(q => q.n === 'Nad zalivom Savusavu' && q.say) && T.names.some(q => q.n === 'Mangrove pri otoku Nawi' && q.say) && T.names[8].n === 'Savusavu' && T.names[12].n === 'Obala zaliva' && T.names[12].d > T.raceLen - 100 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
     T.names.map(q => q.n).join(' | '));
 }
 
