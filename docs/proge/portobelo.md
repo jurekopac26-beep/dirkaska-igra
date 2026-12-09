@@ -48,4 +48,4 @@ Kraj in podnebje, kot ga ima proga (vse iz OSM, javnih višinskih modelov in jav
 - **Živali in obcestje:** belonosi nosati (gozd ob obali), kajmani z naočniki (potoki), čaplje; vodni zbiralniki in podrta drevesa ob hišah (`zivali`).
 - **Mangrove:** po WorldCover najbližje 144 m od ceste, ne v pasu 60 m: ne rišemo (9. 12.).
 - **Mostova** (`LD.bridges`, 8,6 m in 5,1 m): betonska ograja proge (`T.bl`, `T.br`) teče čez oba na obeh straneh; OSM ograje ali parapeta ne opisuje, zato nič dodatnega.
-- **Ostane:** pomol (w670927178, ~1550 m, L, 50 m): obris in morebitno ime iz OSM; lokalni izvleček ga nima, iz seje 9. 12. OSM ni bil dosegljiv.
+- **Pomol** (w670927178, ~1550 m, L, 50 m; 9. 12.): obris v obliki črke T (~30 m v zaliv, glava ~13 m) iz OSM (`man_made=pier`, brez imena, površine ali ograje); vozlišča v `tools/portobelo/build.py` (`PIERS`), `LD.piers`. Siv krov 1,4 m nad morjem na okroglih pilotih ob robu na ~5 m, nič na njem (OSM ne opisuje več).

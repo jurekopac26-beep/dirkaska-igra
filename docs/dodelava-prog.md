@@ -72,7 +72,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Isalo, Madagaskar (`isalo`) | Svet 346 vrstic, brez DEM in rastja, 4 zanimivosti. Manjkajo peščenjaški grebeni in savana. | 3 | — | biketraveler |
 | Luanda, Angola (`luanda`) | Svet 466 + obcestje 402 vrstic, brez DEM. Manjkata zaliv z obalo in višina terena. | 3 | — | croatiadata |
 | Mombasa, Kenija (`mombasa`) | Svet 477 + obcestje 452 vrstic, brez DEM. Manjkajo staro mesto in obala z otokom. | 3 | #1174, #1145 | biketraveler |
-| Portobelo, Panama (`portobelo`) | Svet z DEM, rastjem, trdnjavo, carinarnico, cerkvijo; brez snega, dež 0,5, tropski zvok, nosati in kajmani (8. 12.). Tropski zvok samo za Portobelo (9. 12.); mangrove 144 m+ od ceste (ne rišemo), mostova z ograjo. Manjka pomol (OSM). | 2 | #1633 | croatiadata |
+| Portobelo, Panama (`portobelo`) | Svet z DEM, rastjem, trdnjavo, carinarnico, cerkvijo; brez snega, dež 0,5, tropski zvok, nosati in kajmani (8. 12.). Tropski zvok samo za Portobelo (9. 12.); mangrove 144 m+ od ceste (ne rišemo), mostova z ograjo; pomol iz OSM (9. 12.). | 2 | #1633 | croatiadata |
 | Seul, Južna Koreja (`seoul`) | Svet 557 vrstic, brez DEM. Manjkata gore za mestom in reka. | 3 | #1148 | biketraveler |
 | Bâlea, Romunija (`balea`) | Svet je skupni prelaz, 6 zanimivosti. Koče in postaja žičnice so preproste (`realizem.md`). | 3 | #1018, #763, #678, #1139 | |
 | Canaries, Sveta Lucija (`canaries`) | Svet je skupni prelaz, 4 zanimivosti. Manjkata tropski gozd in vas ob zalivu. | 3 | #1018, #1141 | croatiadata |
