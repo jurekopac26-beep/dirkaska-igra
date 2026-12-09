@@ -93,6 +93,16 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `rainP ${def.rainP}, place ${m ? m[1] + ', ' + m[2] : 'none'}`);
 }
 
+// the clouds' shadow on the ground (def.cloudTh 0.16: a high plain's thin cloud, ~44 % cover through the year, NASA POWER 1991-2020), and the
+// engine's slap off the grandstands (js/sfx.js STAND_ECHO: the main stand and the bleacher by js/world-aguascalientes.js AG_STAND, AG_BLE)
+{
+  const sf = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx.js'), 'utf8'), ag = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-aguascalientes.js'), 'utf8');
+  const e = sf.match(/aguascalientes: \[\[(\d+), (\d+), [\d.]+\], \[(\d+), (\d+), [\d.]+\]\]/), b = ag.match(/AG_BLE = \{[^}]*s: \[(\d+), (\d+)\]/), st = ag.match(/low: \[(\d+), \d+\], suites: \[\d+, (\d+)\]/);
+  check('clouds and the stands\' echo: def.cloudTh 0.16, STAND_ECHO on the bleacher and the main stand (their s in js/world-aguascalientes.js)',
+    def.cloudTh === 0.16 && !!e && !!b && !!st && +e[1] === +b[1] && +e[2] === +b[2] && +e[3] === +st[1] && +e[4] === +st[2],
+    `cloudTh ${def.cloudTh}, echo ${e ? e.slice(1).join(' ') : 'none'}`);
+}
+
 // only place names
 {
   const sk = def.sk, inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };

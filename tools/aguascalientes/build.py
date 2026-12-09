@@ -258,7 +258,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xdcdcd4, sun: 0xfff3dc, sunI: 1.2, sky: 0x6ea4de, gnd: 0x8c7d52, hemiI: 0.66, tint: [1.03, 1.0, 0.94], sat: 0.98, sunOff: [-58, 92, -30], split: [[0.97, 1.0, 1.05], [1.05, 1.01, 0.93]] },   // the high plateau of Aguascalientes: thin dry air, a strong sun, golden dry grass
     say: 'Aguascalientes', rainP: 0.15,
-    grassNat: 0.45, lawn: [1.06, 1.0, 0.8],
+    cloudTh: 0.16, grassNat: 0.45, lawn: [1.06, 1.0, 0.8],
     zivali: { a: ['coyote', 'hare', 'horse'], t: ['windpump', 'waterTank'], open: true },
     id: 'aguascalientes', name: 'Aguascalientes, Mehika', theme: 'aguascalientes', laps: 5, halfWidth: 7,
     desc: %(desc)s,
