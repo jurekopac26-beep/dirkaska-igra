@@ -189,7 +189,7 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
 
 // 10. the course flyover before the race (def.fly, Render.pkFly): from the start to the finish, its places in order up the road, each at a
 // named place of the HUD (the hairpins' at the first of them), each caption in English (Lang.tr; Ella Rock as it is); the sounds by the road
-// know the place (js/sfx-okolje.js PLACE: Ella's latitude and altitude, the tropics, not the default 45 degrees north)
+// know the place (js/sfx-okolje.js PLACE.ella, a line of its own: Ella's latitude and altitude, the tropics, not the default 45 degrees north)
 {
   const F = def.fly || [], mid = F.slice(1, -1), ds = mid.map(f => f[0]);
   check('flyover: START first, CILJ (-1) last, the places between in order up the road, each at a named place of the HUD',
@@ -200,7 +200,7 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   ctx.Lang.set('en');
   const en = mid.map(f => ctx.Lang.tr(f[1]));
   check('flyover: its captions in English (Ella Rock the same)', en.every((x, i) => x !== mid[i][1] || x === 'Ella Rock'), en.join(' | '));
-  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), m = src.match(/\bella: \[([\d.]+), (\d+)\]/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), m = src.match(/\bPLACE\.ella = \[([\d.]+), (\d+)\]/);
   check('sounds by the road: Ella\'s place (~6.85 degrees north, ~681 m), the tropics', !!m && Math.abs(+m[1] - 6.85) < 0.05 && Math.abs(+m[2] - 681) < 10, m ? m[0] : 'none');
 }
 
