@@ -285,6 +285,18 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Lokalno samo `npm run test:related`, uspešnih ne ponavljaj; krog na GitHubu po vrsti spremembe; celoten krog samo na zbirnih vejah in ponoči samo na `main` (ena zbirna veja na temo, en krog, en pregled); če je `main` zjutraj rdeč, ga najprej popravi ena seja, šele nato združevanje (O-1-14, 1. 12. 2026). Nove proge samo prek `tools/proga-podatki.py` in obstoječega vzorca testov.
 - PR odpri ob začetku dela kot osnutek; »Ready for review« šele med prvima dvema v `docs/vrsta.md`. **Združevanje vodi seja Združevanje** (po vrsti, svež `main`, zeleni krogi); seja s kodo se ne naroči na PR. Pravila enkrat na dan v en PR.
 - Največ 6 odprtih tem (pri 6 nove ne začni, predlagaj, kaj zapreti) in **30 sej s kodo hkrati na račun** (O-1-28, Matej, 1. 12. 2026: »30 naj bo nova zgornja meja«; vsi računi do 30 sej, dokler niso nad ciljem porabe, O-1-27; prej 10 od 16. 11.; 30 je zgornja meja, ne cilj: število določa poraba, kakovost pred hitrostjo; **račun nad pričakovano porabo največ 2**, pod ciljem sme več; biketraveler do reseta 3, tretja je Trki; izjema croatiadata do 20 sej do 22. 11.; jure.kopac26 glej Tabla; dodatne seje najprej vodijo končano delo do `main`); pred zagonom `list_sessions` in odprti PR.
+- **Hitri krog CI traja največ 30 minut** (UKAZ 23.40): hitri krog za PR in `main` (O-8-8) ne sme preseči 30 minut.
+- **UKAZ 1.45 (Matej, 9. 12. 2026, #1627, komentar 7536135948; izbral vseh 10 predlogov, veljajo takoj):**
+  1. **Zaloga z zaklepom:** pred zagonom seje na PR (ali issue) dodaj oznako `v-delu:<račun>`; PR z oznako drugega računa ne jemlji. Partyslo (Združevanje) v dnevni PR s pravili doda tabelo »Zaloga« v `docs/vrsta.md`.
+  2. **UKAZ:** vsak ukaz se začne z »UKAZ <ura>« in ima oštevilčene naloge s številkami PR; odgovor: `UKAZ <ura>: tečeš X — <tema>`; ukaz brez odgovora se ob naslednjem urnem preverjanju ponovi.
+  3. **Rezervne naloge brez CI**, ko seja čaka: posodobitev lastnih zastarelih osnutkov, raziskava kraja za naslednjo dodelavo, slike za kartice, popravki iz pregleda PR.
+  4. **Stalna področja:** biketraveler kariera, grafika, svetovna lestvica in polovica prog; partyslo Združevanje, Trki in polovica prog; croatiadata realizem, garaža, proge po državah.
+  5. **Zaloga vsaj 2× preostala poraba:** če nalog zmanjka, javi v pošto »zaloga prazna«; koordinacija Mateja dodeli nove v isti uri, ne šele ob 5.00.
+  6. Največ **4 »Ready for review« na račun na dan.
+  7. Pred »Ready« lokalno `npm run test:related`; rdeč PR gre iz svežnja ven in ne ustavi drugih.
+  8. »Ready« samo za PR **brez sporov z `main`**: vejo pred oznako posodobi seja sama.
+  9. CI največ **2 hkratna zagona na račun**; `golden.yml` požene **samo Združevanje**.
+  10. **Svežnja ob 5.00 in 17.00** (če je vrsta CI prosta); vprašanja Mateju na kartice v dveh paketih, ob 8.00 in 20.00; med čakanjem na odgovor seja vzame nadomestno nalogo iz zaloge (točka 3).
 - Pred združitvijo: spoji svež `main`, povezani testi, zadnji krog na `main` in nočni krog zelena (500 ponovi enkrat); rdeč `main` najprej popravi; po združitvi obvesti seje iz zbirke `cakanje`. PR na istih datotekah gredo drug za drugim; majhne spremembe iste teme v en PR.
 - Uporabnikovi popravki: čez dan jih pošilja Mateju, do 5.00 jih zbira, ob 5.00 gredo kot en sveženj v zbirno vejo dneva; »prednost« gre na začetek vrste. »Ok« na predogledu samo za grafiko, trke in meni; drobni popravki gredo na `main` po zelenih testih (`docs/odlocitve.md`, Postopek).
 - **Najprej odločitev, nato koda**: proga, meni, grafika ali nova funkcija se začne šele, ko uporabnik potrdi seznam, skico ali sliko na strani Odločitve; pripombe na isti predogled gredo seji v enem sporočilu in se popravijo v enem krogu.
