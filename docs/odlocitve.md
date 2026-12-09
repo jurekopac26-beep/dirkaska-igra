@@ -420,6 +420,12 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 ### O-6: Matejeve odločitve 6. 12. (nadomeščajo starejše)
 - **O-6-1** Seje s kodo hkrati na račun (Matej, 6. 12. 2026 ob ~12.45, klepet koordinacije jure.kopac26, dobesedno »Ce je racun pod ciljem dela do 30sej«): račun **pod ciljem porabe** (cilj = 100 × ure od reseta / 144, O-6-3) sme imeti **do 30** sej s kodo hkrati; **nad ciljem** nobene nove. Pasu »do 5 točk pod ciljem 2 seji« ni več. Nadomešča O-1-28, O-2-2, O-2-17 točko 10 (»največ 4 teme«), O-2-23 in V16. 30 je zgornja meja; tekočih sej zaradi porabe ne ustavljamo; ena proga ali tema = ena seja, pred zagonom preveri odprte PR in veje (brez podvajanja).
 
+### O-9: Matejeve odločitve 9. 12. (avti, #1627; nadomeščajo starejše)
+- **O-9-1** Starejši modeli BURJA R7, VIHAR V8, STRELA EV, FORMULA ORKAN in TAIFUN LM sodijo v cilj 1.0: na raven kolibrija v #1077 (`js/cars/stari.js`); fizika vožnje nespremenjena, `knockK` in `fallHull` sta tema Trki.
+- **O-9-2** Novih avtov ne delamo več; vsi avti v igri gredo na raven kolibrija (45 iz ROSTER in 5 starejših, skupaj 50). Meja 45 velja samo za nove avte.
+- **O-9-3** Že začeti avti se dokončajo: #1276 kondor, #1278 jazbec, #1293 volk (vsak svoja seja); poleg teh novih ne začenjamo, skupaj 53 avtov.
+- **O-9-4** #1077 v 6 sejah (podveje `avti-kolibri/trideset-<skupina>`, brez novih PR): 1 skupna koda in zbiranje, 2–4 mesta za dele A/B/C, 5 notranjost in `look.hi`, 6 starejši modeli. Vse teme, ki niso proge, na `main` do 14. 12. zvečer.
+
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15). Cilj 1.0: obstoječe proge, posodobljene (prej 70 prog), 45 avtov (meja, 4. 12.; začete avte dokončamo ne glede na mejo).
