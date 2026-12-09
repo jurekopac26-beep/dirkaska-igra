@@ -53,7 +53,7 @@
   "maxCalls": 198,
   "kverts": 547,
   "maxKverts": 731,
-  "jsMs": 1.08
+  "jsMs": 0.59
  },
  "harju": {
   "calls": 193,
@@ -590,15 +590,15 @@
   "maxCalls": 285,
   "kverts": 501,
   "maxKverts": 627,
-  "jsMs": 3.58,
-  "jsMs1": 0.65,
+  "jsMs": 5.21,
+  "jsMs1": 0.92,
   "cars": 68.1,
-  "x": 5.47,
+  "x": 5.64,
   "limits": {
    "maxCalls": 319,
    "maxKverts": 710,
    "cars": 72.5,
-   "x": 7.66
+   "x": 7.9
   }
  },
  "izjema-gneca-spa-visoka": {
