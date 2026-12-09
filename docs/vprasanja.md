@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `bathurst-dan-dirke`
+
+Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `docs/slike/bathurst-dan-dirke/`): redarji v oranžnih jopičih pri vsaki redarski hiški (38), 4 vlečna vozila s ploščadjo za ograjo za ovinki 2, 7, 15 in 18, kamera na jeklenici med dvema 26 m drogovoma (ovinek 18–start) in velik zaslon brez napisa za ograjo pri šikani; vse za ograjo, brez trkov, brez novih gledalcev. Slike: `moznost-a.webp` (1 · vse), `moznost-b.webp` (2 · brez kamere na jeklenici; 3 je na tem mestu enaka 2), pari pred in po pri ovinkih 1, 2, na vrhu in 18. Kaj naj bo?
+
+1. **Ok, vse (priporočeno, najbližje virom).**
+2. Brez kamere na jeklenici (redarji, vozila, zaslon).
+3. Samo redarji in vlečna vozila.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
