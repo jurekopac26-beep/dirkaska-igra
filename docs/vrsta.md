@@ -11,7 +11,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
-| Dan dirke Sa Calobra (UKAZ 15.55, v PR croatiadata) | jure.kopac26 | `dodelava/sacalobra` | #1638 | v delu od 9. 12. |
+| Dan dirke Sa Calobra (UKAZ 15.55, v PR croatiadata) | jure.kopac26 | `dodelava/sacalobra` | #1638 | narejeno 9. 12. (`16a9ef7`); čaka kartico `sacalobra-dan-dirke` in Združevanje. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)
 - Nova mapa, misije in vse zraven: **različica 2.0**, pred izidom gumb NEUPORABNO (9. 11.).
