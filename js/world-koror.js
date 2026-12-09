@@ -4,7 +4,7 @@
 // (10 m: tree cover and mangrove, class 95) and the global canopy height map of 2020 (10 m, the trees' heights). Drawn: the islet the
 // game's sea covered whole (the ground up from the shore, a mud fringe, its forest, its mangrove rim), and in the shallow water within 150 m
 // of the road the mangrove stands WorldCover maps (one stand a 10 m cell: its crown low, flat and dark on arching prop roots, the roots only
-// near the road). Hooked by wrapping PL_LOOK.koror.extra. Graphics only: the game's ground, the
+// near the road). Hooked by wrapping PL_LOOK.koror.extra; loaded after js/world-prelaz.js. Graphics only: the game's ground, the
 // sea, the road, its barriers and the driving are untouched; drawn into the scenery chunks (scen.get): no new draw calls, only vertices.
 // The horizon (below, »the horizon«): the islands round Koror out to 12 km from the same DEM, in the shared far view's one mesh.
 // Not drawn, said in the pull request: the two rings of OSM's coastline that WorldCover maps as water (reef flats, under 0.7 m); a stand
@@ -223,6 +223,7 @@
     if (extra0) extra0.call(this, k);
     if (!gB) { gB = bytes(G.b64); cB = bytes(C.b64); }
     SEA = k.P && k.P.sea != null ? k.P.sea : 0;
+    if (k.out) k.out.noSnow = true;   // (winter without snow, as js/world-chapman.js: Palau at 7.3° N by the sea, its coldest months' mean lows ~24 °C; the cars' winter grip stays the game's)
     islet(k.scen); stands(k.scen, k.excluded);
     hookFar();
   };

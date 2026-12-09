@@ -42,6 +42,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Lamosa", "d": 1536.0, "say": ["The turning for Lamosa, and still climbing through the forest!", "Lamosa! The air is cooler up here, the cloud is not far off!"]},
       {"n": "Tiapapata · 480 m", "d": 1910.0, "say": ["Tiapapata, four hundred and eighty metres, and across the line!", "Up into Tiapapata! The top of the climb and the finish!"]},
     ],
+    // the flyover's captions ([metres after the start line (-1: the finish), caption]; render.js, places): the villages and the forest by the road, after names[]
+    fly: [[0, 'START'], [150, 'Letava'], [554, 'Vaoala'], [1250, 'Gozd nad Vaoalo'], [1536, 'Lamosa'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     cloudTh: 0.22,   // (the high ground above Apia: often under low cloud, its shadows darker than on the coast)
     // the animals and things by the road (js/world-zivali.js): the black and the pink pigs and the hens that roam the villages of Upolu,

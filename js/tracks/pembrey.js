@@ -33,6 +33,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     comm: {"intro": ["Welcome to {track}! {laps} laps on the old airfield by the sea, {cars} cars, and you start {grid}.", "Good day from {track}, on the flat ground by Carmarthen Bay. {laps} laps ahead, and you line up {grid}.", "Here we are at {track}! The pines on one side, the dunes and the sea beyond, {laps} laps, and you start {grid}.", "Welcome to south Wales! {rivals} rivals, {laps} laps round the old airfield, and you start {grid}."], "introOne": ["Welcome to {track}! One lap on the old airfield by the sea, and you start {grid}."], "go": ["Lights out, and away they go into the north hairpin!", "And they're off, down the finish straight towards the hairpin!", "Green light! {cars} cars charge across the old airfield!", "Go, go, go! The race is on by the sea!"]},   // the commentator's own lines at the start (Comm.addLines): the old airfield, the bay, the pines on the dunes
     start: [0.0,  0.0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: 2.3,
     elev: PE_H.map((h, i) => [i / PE_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of two point three kilometres round an old airfield on Carmarthen Bay, and you start {grid}.", "Here we are by the sea at {track}. Just one lap, flat as a table, from the north hairpin to the woods and back, and you line up {grid}.", "Welcome to {track}! {cars} cars, one quick lap in the sea air of south Wales, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Severna lasnica", 201.9, -309, ["The hairpin at the north end!", "Hard on the brakes, right round the hairpin!", "Slow, slow, round the north hairpin!"]],
