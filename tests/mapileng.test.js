@@ -1,8 +1,8 @@
 // Mã Pí Lèng: an open road with four ways to drive it on one card, as Dadès and Santo Antão (def.modes: the race, the time trial, the duel
 // in the traffic and the run from the police); the first of the five short roads outside Europe (docs/nove-proge-1-0.md, Del 4: K1). The
-// road: the real line of the national road QL4C on the karst plateau of Đồng Văn (Hà Giang, Vietnam), at full scale and just under 1 km: up
-// from ~1184 m through three hairpins (def.curves) to the crest by the memorial to the road's builders (~1256 m, the road's own top) and a
-// little down to the finish (~1245 m); the viewpoint over the canyon a little past the line. Its data as tools/kratke/build.py wrote it and
+// road: the real line of the national road QL4C on the karst plateau of Đồng Văn (Hà Giang, Vietnam), at full scale, ~3 km (extended 9. 12. 2026): up
+// from ~1184 m through three hairpins (def.curves) to the crest by the memorial to the road's builders (~1256 m, the pass, def.altTop: the HUD's
+// altitude goes up to it), then down along the cliffs above the Nho Quế past two viewpoints to the finish (~1105 m). Its data as tools/kratke/build.py wrote it and
 // the road's own world (js/world-mapileng.js) reads it: the terrain's rows, the land cover's run-length code (7 classes), the viewpoint, the
 // information board, the memorial, the shrine, the museum and the café by the road, the far view's grid. The open road's traffic is its own
 // mix (def.traffic: the motorbikes of the mountain roads the most). A whole race (12 AI + the player on autopilot): every car finishes and
@@ -32,7 +32,7 @@ check('track: an open road with four ways to drive it (def.modes: race, time tri
 let top = -1e9, low = 1e9, sTop = 0;
 for (let i = T.startIdx; i <= T.finishIdx; i++) { const a = T.altAt(T.hy[i]); if (a > top) { top = a; sTop = i * T.ds - T.startS; } low = Math.min(low, a); }
 check('track: up from ~1184 m through the hairpins to the crest by the memorial (~1256 m, the pass), then down along the cliffs to the finish (~1105 m, the lowest), 2.9-3.0 km',
-  Math.abs(def.alt[0] - 1184) < 5 && Math.abs(def.alt[1] - 1105) < 5 && Math.abs(top - 1256) < 4 && sTop > 780 && sTop < 940 && low > def.alt[1] - 3 &&
+  Math.abs(def.alt[0] - 1184) < 5 && Math.abs(def.alt[1] - 1105) < 5 && Math.abs(top - 1256) < 4 && Math.abs(def.altTop - top) < 3 && sTop > 780 && sTop < 940 && low > def.alt[1] - 3 &&
   T.raceLen > 2900 && T.raceLen <= 3000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.02,
   `${Math.round(T.raceLen)} m, the road ${Math.round(low)}-${Math.round(top)} m (the top ${Math.round(sTop)} m from the start)`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('mapileng'));
