@@ -35,14 +35,14 @@ Izpuščeni: ime z osebnim imenom in imena brez podlage na cesti (pravna varnost
 - Ovce: blejanje ob čredah (samodejno iz `zivali`).
 - Odmev motorja od sten ledeniške krnice okrog jezera (`js/sfx.js`, 0,12; manj kot Los Caracoles 0,16).
 - `cloudTh` 0,17: jasno alpsko poletje med Vršičem (0,16) in Pikes Peakom (0,18).
-- Ostane: zvok potoka Bâlea (svet prelaza `streams` ne riše, zato ni vodnega pasu).
+- Potok Bâlea (9. 12.): `world-balea.js` riše `streams` iz OSM (`waterway=stream`) kot trak ~2,2 m (širina ocenjena, OSM je nima), 7–600 m od ceste, ne v jezeru; strmi deli (padec > 25 % na ~18 m) svetlejši od pene. Mreža `brook` je v `sfx-okolje.js` vedno potok (ne slap: nagib traku je le posledica grobega DEM-a; ob cesti OSM nima slapa). Pasovi potoka med 0,16 in 3,0 km.
 
 ## Predpostavke (viri jih ne pokrijejo)
 
 - **Videz stavb** (OSM ima samo obris in vrsto, nadstropij skoraj nikjer): gorske koče, kot je običajno v Făgărașu: pritličje iz skrilavca (3 m), 1–2 ometani nadstropji po 2,8 m, leseni balkoni na kapni strani proti jezeru, strma pločevinasta dvokapnica (do 6 m), vsak del obrisa svoja streha; postaja žičnice: dvorana iz skrilavca in betona z zastekljenim pasom, stolp z izhodom vrvi na koncu vrvi iz OSM, rdeča kabina; reševalna služba: 2 nadstropji z garažnimi vrati; vremenska postaja: bela pritlična hiša z ravno streho.
 - **Ledeni hotel**: stoji samo pozimi (iz ledu jezera); svet letne čase prebarva, ne gradi znova, zato je njegov obris prazen (poleti ga ni).
 - **Kiosk na razgledišču**: okrogel (r 4 m), ometan, s steklenim pasom in stožčasto streho; kamnit parapet v loku proti dolini.
-- **Nadstrešek pred predorom**: betonska plošča na stebrih (~4,6 m); brv čez iztok 3 m široka, z lesenimi ograjami in betonskima opornikoma (potok sam ni narisan).
+- **Nadstrešek pred predorom**: betonska plošča na stebrih (~4,6 m); brv čez iztok 3 m široka, z lesenimi ograjami in betonskima opornikoma (potok narisan od 9. 12.).
 - **Balvani ob obali**: na ~11 m po obrisu jezera, ne po resničnih legah; ne na cesti, ob stavbah in pri brvi.
 - **Oddajnika**: višina ~18 m (OSM je nima), trikotni jekleni stolp s ploščadjo in krožniki.
 - **Merilni prostor**: ograja, vremenska hišica, dežemer, drog 10 m (običajna oprema postaje, ne izmerjena).

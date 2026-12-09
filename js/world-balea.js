@@ -82,7 +82,7 @@
     for (const [x, z] of TABLES) exclPush(x, z, 3);
     exclPush(KIOSK[0], KIOSK[1], 11); exclPush((BRIDGE[0][0] + BRIDGE[1][0]) / 2, (BRIDGE[0][1] + BRIDGE[1][1]) / 2, 8);
     st = { spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
-      meteo: 0, fencePosts: 0, masts: 0, tables: 0 };
+      meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0 };
   };
   // the cable's top station is drawn here: the shared builder leaves out its plain box there (js/world-prelaz.js, the cable car's ends)
   LOOK.ownSt = (x, z) => Math.hypot(x - STN.end[0], z - STN.end[1]) < 15;
@@ -182,7 +182,7 @@
     st.station++;
   }
 
-  LOOK.extra = ({ scen, out }) => {
+  LOOK.extra = ({ scen, root, out }) => {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z), lake = lakeOf();
     let lc = [STN.c[0], STN.c[1] + 150];   // (the lake's middle: the balconies' side)
     if (lake) { let sx = 0, sz = 0, n = 0; for (let k = 1; k + 1 < lake.length; k += 2) { sx += lake[k]; sz += lake[k + 1]; n++; } lc = [sx / n, sz / n]; }
@@ -312,9 +312,51 @@
           if (vrDist(x, z) < 9 || near(x, z)) continue;
           rock(scen.get(x, z), x, G(x, z) + ry * 0.15, z, rx, ry, rz, rot, vary(col, RB, 0.04), RB, 0.25); st.boulders++; }
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
+    brook(root, out);
     out.balea = st;   // (what was planted and built: the tests)
   };
 
-  World.keep('caBank', 'balea');   // (the walls' terrain kept between its builds, as the passes' in js/world-prelaz.js)
-  World.ext.balea = (scene, tex, opts) => API.buildPrelaz(scene, tex, opts, LOOK);
+  /* ---- the brook: the Pârâul Bâlea out of the lake down the valley and the rills into it (OpenStreetMap's waterway=stream, def.streams):
+     a ribbon of water ~2.2 m wide on the ground (a stream in OpenStreetMap is one a man can jump over: its width an assumption within that),
+     each edge on its own ground, in the water's texture; one mesh named 'brook': the sounds by the road hear a brook all along it
+     (js/sfx-okolje.js), whatever its tilt across a slope (the line crosses the elevation model's slopes, its gully finer than the grid:
+     its shape alone would tell a waterfall there; OpenStreetMap maps no waterfall by the road). Not on the road (its culverts), not in the
+     lake, only within 600 m of the road (the near terrain); clear grey-green over the schist, whiter where it falls steeply ---- */
+  function brook(root, out) {
+    if (!TEX || !TEX.water || !(T.def.streams || []).length) return;
+    const lakes = (T.def.lakes || []).map(l => { const p = []; for (let k = 1; k + 1 < l.length; k += 2) p.push([l[k], l[k + 1]]); return p; });
+    const inLake = (x, z) => lakes.some(p => { let c = false;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
+      return c; });
+    const HW = 1.1, STEP = 3, CLEAR = [0.3, 0.42, 0.42], FOAM = [0.6, 0.68, 0.7];
+    const pos = [], col = [], uv = [], idx = [];
+    for (const s of T.def.streams) {
+      const q = s.p, pts = [];
+      for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
+        for (let i = k ? 1 : 0; i <= n; i++) pts.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
+      const y = pts.map(([x, z]) => caGround(x, z));
+      let prev = -1;
+      for (let i = 0; i < pts.length; i++) {
+        const [x, z] = pts[i], d = vrDist(x, z);
+        if (d < 7 || d > 600 || inLake(x, z)) { prev = -1; continue; }
+        const a = Math.max(0, i - 3), b = Math.min(pts.length - 1, i + 3), dl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;   // (the fall over ~18 m)
+        const e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
+        const f = Math.min(1, Math.max(0, (Math.abs(y[b] - y[a]) / dl - 0.25) / 0.3)), c = [0, 1, 2].map(k => CLEAR[k] + (FOAM[k] - CLEAR[k]) * f);
+        const v0 = pos.length / 3;
+        for (const sd of [1, -1]) { const ex = x + nx * HW * sd, ez = z + nz * HW * sd; pos.push(ex, caGround(ex, ez) + 0.1, ez); col.push(...c); uv.push(ex / 14, -ez / 14); }
+        if (prev >= 0) { idx.push(prev, prev + 1, v0 + 1, prev, v0 + 1, v0); st.brook += STEP; if (f > 0.5) st.cascade += STEP; }
+        prev = v0;
+      }
+    }
+    if (!idx.length) return;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const mat = new THREE.MeshPhongMaterial({ map: TEX.water, vertexColors: true, shininess: 70, specular: 0x2a3a44, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    const m = new THREE.Mesh(geo, mat); m.name = 'brook'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m);
+    out.dyn.water = TEX.water;
+  }
+
+  let TEX = null;   // (the build's textures: the brook's water)
+  World.ext.balea = (scene, tex, opts) => { TEX = tex; return API.buildPrelaz(scene, tex, opts, LOOK); };
 })();

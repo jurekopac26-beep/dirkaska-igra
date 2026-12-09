@@ -212,7 +212,7 @@
       const ext = Math.max(C.x1 - C.x0, C.z1 - C.z0);
       if (C.area > 2e6 || ext > 4000) C.kind = -1;   // (a plane under the land: its bands stand for it)
       else if (p.key === 'ktFoam' || p.name === 'rapids') C.kind = RIVER;
-      else if (p.key === 'pkCreek') C.kind = BROOK;
+      else if (p.key === 'pkCreek' || p.name === 'brook') C.kind = BROOK;   // (a mesh named 'brook': a brook whatever its tilt across a slope; Bâlea's, js/world-balea.js)
       else if (C.steep > 40 && C.y1 - C.y0 > 4 && C.steep > 0.3 * C.a3) C.kind = FALL;
       else if (C.area < 3000 && C.el < 3) C.kind = 0;   // (a pond, a pool: still)
       else if (seaT && C.y < yLow + 1.5 && C.w < 90) C.kind = SEAK;   // (the surf's foam along the shore, the sea's pieces)
