@@ -74,3 +74,4 @@
 # 14.45 nove: #1696 session_01BFNqNJ4LmeC1W2K1ys4Syv · #1589 session_01BFNqNK4DrUpmWrHY2kLjGx · #1377 session_01BFNqNHUKtSh9GcGLbik7y8 · #1686 (seoul crash) session_01BFNqNLxpyXq72fB8qi2mc7 · #1534 (samo spor, brez perf in Ready) session_01BFNqNHQ4QJA2hSwtc6AMPt
 # 14.47 seznam jure 14.45 (7552916180): #1410 session_01BFNqNJ5df78QiyHHtX4BiV · #1412 session_01BFNqNHY4reENsHGpjGRLYh · #1611 (Opus) session_01BFNqNH71UaiJXtudFKjU58; osnove promet/regije in zbirna/proge-bt-28-11, ne main
 14.55 KONEC 10 (#1526 #1691 #1680 #1689 #1688 #1696 #1377 #1686 #1589 #1410), vse arhivirane; reset: #763 rerun 48275040705, Trki M2/M3 ne zbujam, drugi računi -> vprašanje #1626 7553284394; STANJE 15.00
+14.56 tek :50: vrsta 224; predlog Ready PR brez »znova spor« (samo vrsta.md) sprejet v Postopke

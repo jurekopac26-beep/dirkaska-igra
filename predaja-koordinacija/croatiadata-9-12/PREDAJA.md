@@ -49,9 +49,10 @@ Arhiviraj samo po KONEC in ko `get_session` kaže `unpushed_work: false`.
 - Prerazporejeni: #1246 #1630 #1636 #1240 #1197 → partyslo; #1410 → jure.
 
 ## Postopki
-- Pošta #1626: `gh api "repos/jurekopac26-beep/dirkaska-igra/issues/1626/comments?since=<UTC>&per_page=100"`. Zadnji moj komentar: 7551696224 (13.56).
+- Pošta #1626: `gh api "repos/jurekopac26-beep/dirkaska-igra/issues/1626/comments?since=<UTC>&per_page=100"`. Zadnji moj komentar: 7553284394 (14.58).
 - STANJE na #382: `gh api -X PATCH repos/jurekopac26-beep/dirkaska-igra/issues/comments/7546602444 -F body=@stanje-382.md`, približno vsakih 20 min.
 - Nova seja: `create_session`, `source_revision` = `outcome_branch` = glava PR, Sonnet, medium, naslov »croatiadata · <tema> · #N«, oznake `["croatiadata","hitreje-9-12","<seznam>"]`. Poziv: NALOGA (dobesedni citat z virom), Opombe, nato `skupno-poziv.txt`.
+- **Ready PR, ki ima spor samo v `docs/vrsta.md`, ne dobi nove seje »znova spor«.** Spor razreši Združevanje ob merge; izjema je PR, ki ga izrecno navede jure.kopac26 ali Matej. Predlog je dala seja tek :50 (session_01BFNqNJyS8FeMN6bpgPjkda, 14.50): vsak push spora zažene nov CI, vrsta pa je narasla na 224.
 - Golden samo z `golden.yml`: `gh api -X POST repos/jurekopac26-beep/dirkaska-igra/actions/workflows/golden.yml/dispatches -f ref=main -f 'inputs[pr]=<N>'`.
 
 ## Predstavitev »Odločitve croatiadata«
