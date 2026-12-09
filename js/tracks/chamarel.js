@@ -45,7 +45,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Grmovje", "d": 1130.0, "say": ["Past the scrub on the open slope, a tight right!", "Out of the trees for a moment, the scrub on the bank!"]},
       {"n": "Serpentine · 196 m", "d": 1775.0, "say": ["Into the hairpins, tight and steep!", "The switchbacks now, left and right and up again!"]},
       {"n": "Druga serpentina", "d": 2190.0, "say": ["The second hairpin, a tight left!", "Round the second hairpin, hard on the brakes!"]},
-      {"n": "Tretja serpentina", "d": 2505.0, "say": ["The third hairpin, the tightest of them all!", "Through the last of the hairpins, the top is near!"]},
+      {"n": "Tretja serpentina", "d": 2505.0, "say": ["The third hairpin, tight to the right!", "Through the last of the hairpins, the top is near!"]},
       {"n": "Razgledišče · 300 m", "d": 2900.0, "say": ["Past the viewpoint, the whole west coast below!", "By the viewpoint, the lagoon far below!", "The viewpoint flashes by, no time for the view!"]},
       {"n": "Pešpot", "d": 3065.0, "say": ["Past the footpath into the mountains!", "By the trail up to the island's highest peak!"]},
       {"n": "Chamarel", "d": 3450.0, "say": ["Into Chamarel, the village on the plateau!", "Through Chamarel, mind the houses close to the road!"]},
