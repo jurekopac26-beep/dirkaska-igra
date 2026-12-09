@@ -41,9 +41,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Zavoj 9", 357.8, -336, ["Turn nine, flat out over the crest!", "Through Turn Nine, brave and blind!", "Turn nine, fast and blind over the crest!"]],
       ["Zavoj 10", 417.5, -148.9, ["The last corner, Turn Ten!", "Turn ten, and onto the main straight!", "Through Turn Ten, the lap is nearly done!"]],
     ],
-    // the course flyover (Render.pkFly, time trial): one lap round from the start line ([metres after it (-1: the finish), caption]): the turns
-    // at their apexes (OSM way of the circuit), the climb to Turn 3, the drop to Turn 4, the fast lefts and the last two over the crest
-    fly: [[0, 'START'], [326, 'Zavoj 1'], [970, 'Zavoj 2'], [1264, 'Zavoj 3'], [2084, 'Zavoj 4'], [2583, 'Zavoj 6'], [3667, 'Zavoj 9'], [3867, 'Zavoj 10'], [-1, 'CILJ']],
     pit: [18, -360, 245, -95],   // pit lane on the right of the straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-160, -40],         // the first and the last of the 13 crews' boxes
     pitBuilding: [-235, 65],     // the 300 m pit building behind the garages
