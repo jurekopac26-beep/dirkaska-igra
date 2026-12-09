@@ -21,7 +21,7 @@ check('track: »Luanda, Angola« (English »Luanda, Angola«), its own world (th
   def.name === 'Luanda, Angola' && def.en && def.en.name === 'Luanda, Angola' && def.theme === 'luanda' && def.open && !def.leftHand &&
   (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 3.4-3.9 km of race in the real scale, by the sea (the heights from ~0 to ~10 m)', T.raceLen > 3400 && T.raceLen < 3900 && Math.max(...T.hy) < 15 && Math.min(...T.hy) > -3,
+check('track: 4.1-4.6 km of race in the real scale, by the sea (the heights from ~0 to ~10 m)', T.raceLen > 4100 && T.raceLen < 4600 && Math.max(...T.hy) < 15 && Math.min(...T.hy) > -3,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('luanda'));
 {
@@ -36,7 +36,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 
 // 1b. the world's data and builder (js/data/luanda.js, js/world-luanda.js): the two old cannons of OSM (historic=cannon) on the slope
 //     under the fort, by the road but off it; the seafront (the Marginal) without a wall (Matej's decision O-5-3, 5. 12.): no wall line
-//     of the data by the coastline, the land down to the sea in a short bank at OSM's coastline
+//     of the data by the coastline along it, the land down to the sea in a short bank at OSM's coastline
 {
   const root = path.join(__dirname, '..'), w = fs.readFileSync(path.join(root, 'js', 'world-luanda.js'), 'utf8');
   const D = new Function(fs.readFileSync(path.join(root, 'js', 'data', 'luanda.js'), 'utf8') + '; return LU_DATA;')();
@@ -48,10 +48,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('world: the two cannons of OSM (historic=cannon) within 60 m of the road and off it, by the fort (<60 m of its OSM outline), built in World.ext.luanda',
     can.length === 2 && can.every(c => c.edge > 5 && c.road < 60 && c.fort < 60) && /LD\.cannons/.test(w) && /cannons: nCan/.test(w) && /World\.ext\.luanda\s*=/.test(w),
     can.map(c => `road ${c.road.toFixed(0)} m (edge ${c.edge.toFixed(0)}), fort ${c.fort.toFixed(0)} m`).join('; '));
-  const wallCoast = Math.min(...D.walls.map(([, fl]) => { let m = 1e9; for (let i = 0; i < fl.length; i += 2) for (const c of D.coast) m = Math.min(m, segD(c, fl[i], fl[i + 1])); return m; }));
-  check('world: the Marginal without a wall (O-5-3): no wall line of the data within 30 m of the coastline, the bank down to the sea at OSM\'s coastline',
+  // (the Marginal: the road from the place »Ob zalivu« on; the real wall of OSM by the bay of Samba behind the start, podaljšava 9. 12., stays)
+  const marS = (T.names.find(q => q.n === 'Ob zalivu') || { d: 0 }).d - 100;
+  const onMarginal = (fl) => { for (let i = 0; i < fl.length; i += 2) { let b = 1e9, bi = 0; for (let k = 0; k < T.N; k++) { const d = Math.hypot(T.px[k] - fl[i], T.pz[k] - fl[i + 1]); if (d < b) { b = d; bi = k; } }
+    if (bi * T.ds >= marS) return true; } return false; };
+  const wallCoast = Math.min(1e9, ...D.walls.filter(([, fl]) => onMarginal(fl)).map(([, fl]) => { let m = 1e9; for (let i = 0; i < fl.length; i += 2) for (const c of D.coast) m = Math.min(m, segD(c, fl[i], fl[i + 1])); return m; }));
+  check('world: the Marginal without a wall (O-5-3): no wall line of the data by the Marginal within 30 m of the coastline, the bank down to the sea at OSM\'s coastline',
     D.coast.length > 0 && wallCoast > 30 && /O-5-3/.test(w) && /const QY = [\d.]+, QB = \d+/.test(w) && !/seawall|sea wall/i.test(w),
-    `${D.coast.length} coastlines, the nearest wall ${wallCoast.toFixed(0)} m from the coast`);
+    `${D.coast.length} coastlines, the nearest wall by the Marginal ${wallCoast > 1e8 ? 'none' : wallCoast.toFixed(0) + ' m from the coast'}`);
 }
 
 // 2. the ways to drive it
