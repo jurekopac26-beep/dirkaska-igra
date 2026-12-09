@@ -260,6 +260,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Sepang, Malaysia', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.2, inner: 4.5, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: SP_H.map((h, i) => [i / SP_H.length, h / 10]),
+    // the commentator's own lines on this circuit (Comm: the one-lap welcome; the race of more laps and the start: the shared lines)
+    comm: {
+      introOne: ["Welcome to {track}! One lap of five and a half kilometres among the oil palms, and you start {grid}.", "Here we are south of Kuala Lumpur, in the tropical heat. Fifteen turns, one lap, and you line up {grid}.", "Welcome to {track}! Down into the valley, up over the hill and back along the two long straights. One lap, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
