@@ -8,7 +8,7 @@ Ozka cesta z jugovzhodnega roba Sarajeva na goro Trebević v pravem merilu (4,3 
 - **Kronometer**: sam proti uri, štiri kontrolne točke z vmesnimi časi in višino, lestvica, duh in medalje. Medalje: zlata 2:29, srebrna 2:37, bronasta 2:48; v dežju 3:01 / 3:10 / 3:25; pozimi 2:55 / 3:04 / 3:18, pozimi v dežju 3:37 / 3:47 / 4:05. Zlato je čas relijskega avta na avtopilotu.
 - **Promet**: dvoboj z enim tekmecem po odprti cesti (avtomobili, kombiji, avtobus na goro, kak motorist in tovornjak, kolesarji na vzponu), promet po desni.
 - **Policija**: beg pred policijo mimo Draguljca; patrulje imajo samo generičen napis POLICIJA.
-- **Imena pod uro**: Dolovi, Bukov gozd, Lasnice · 944 m, Stara bob steza, Vidikovac · 1.108 m, Draguljac · 1.154 m. Samo zemljepisna in opisna imena, brez imen lokalov, žičnice in oseb.
+- **Imena pod uro**: Dolovi, Bukov gozd, Lasnice · 944 m, Stara bob steza, Vidikovac · 1.108 m, Draguljac · 1.154 m, Pitine stijene. Samo zemljepisna in opisna imena, brez imen lokalov, žičnice in oseb.
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (prek Overture Maps), zglajena. Cesta je v igri široka ~6 m, dva ozka pasova. Višine iz Copernicus DEM GLO-30, očiščene: do 14 % navzgor v lasnicah in do 14 % navzdol s sedla za Draguljcem.
 - **Brez padca**: ob cesti jeklene ograje (kjer jih ni videti, nevidna stena). Padec čez rob je samo na Killarju.
 - **Izletna cona**: ovire do ~3 m od asfalta so na manj kot polovici dolžine (pravilo skupine #1090–#1097).
@@ -21,14 +21,16 @@ Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom 
   - raba tal iz ESA WorldCover: gozd 81 %, grmičevje 8 %, pozidano 6 %, trava 5 %.
 - **Ob cesti**:
   - stara bob steza: betonsko korito ob cesti (spodnji konec ~6 m od asfalta pri ~1,6 km, dvojni ovinek z nagibom in betonskim robom nad koritom ~8 m od ceste pri ~2,1 km, start zgoraj); kosi korita bližje kot 9 m od ceste niso narisani;
-  - most bob steze: dvojni ovinek ob šesti lasnici (~2,14 km, ~19 m desno od proge) prečka stransko asfaltno cesto (po OSM: most, plast 1) na betonskem mostu, korito se dvigne na nasipih, nad cesto odprt razpon (višina ~4,2 m je ocena); stranska cesta od ustja na progi pod mostom navzdol;
+  - most bob steze: dvojni ovinek ob šesti lasnici (~2,14 km, ~19 m desno od proge) prečka stransko asfaltno cesto (po OSM: most, plast 1) na betonskem mostu, korito se dvigne na nasipih, nad cesto odprt razpon (višina ~4,2 m je ocena); stranska cesta (2,5 m, po OSM) od ustja na progi pod mostom navzdol; OSM višine mostu nima;
   - razgledišče Vidikovac: ploščad z zidcem iz apnenčastih blokov, jekleno ograjo in dvema klopema na levi strani proti mestu, kjer ima OSM razgledno točko (~2,6 km);
+  - pečine Pitine stijene (OSM: natural=cliff) za Draguljcem (~3,5–3,7 km, levo proti mestu, 9–60 m od ceste): sivi apnenčasti skalni pomoli po OSM-jevih črtah, gozd jih ne prekrije;
   - stari kamnolom (stena in razsuti bloki) in ruševine utrdbe Draguljac (zidovi z vrzelmi) po obrisih iz OpenStreetMap;
   - vrv žičnice nad gozdom;
   - hiše iz obrisov 1234 stavb iz OpenStreetMap, s strehami iz rdeče in rjave opeke, generične in brez napisov.
-- **Prelet** pred vožnjo na čas: Lasnice, Stara bob steza, Vidikovac, Draguljac.
+- **Prelet** pred vožnjo na čas: Lasnice, Stara bob steza, Vidikovac, Draguljac, Pitine stijene.
 - **Števec lasnic** pri vožnji na čas (»OVINEK n/6«): šest lasnic po črti iz OpenStreetMap, oštevilčenih navzgor (pri ~1,0, 1,2, 1,3, 1,4, 1,8 in 2,1 km).
 - **Zvok**: veter ob cesti se ravna po pravi nadmorski višini (start 813 m) in po zavetju gozda.
+- **Odmeva ni** (9. 12., po virih): pečine padajo pod cesto proti mestu, kamnolom je ~38 m od ceste v gozdu, cesta teče skozi gost gozd; stene, ki bi vračala zvok, ob asfaltu ni.
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM) s sarajevsko kotlino in meglico pod goro.
 - **Cesta**: bela prekinjena sredinska črta, jeklene ograje. Nobenih imen podjetij ali znakov služb.
 - **Živali**: srne in lisice v gozdu.

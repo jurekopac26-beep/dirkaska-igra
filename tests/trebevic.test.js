@@ -31,13 +31,13 @@ check('track: from Dolovi (~813 m) up the hairpins, past the bob track and the v
 check('track: no fall off the edge anywhere (no def.drops, no drop point: only Killar has one)', !def.drops && T.dropAt === null, `drops ${JSON.stringify(def.drops)}, dropAt ${T.dropAt}`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('trebevic'));
 
-// 2. the names on the HUD (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac), each sign's height the
+// 2. the names on the HUD (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac, the cliffs), each sign's height the
 // road's own metres (def.alt: the finish to a tenth, so the climb between start and finish is not scaled: altAt); the grades
 {
   const nm = T.names.map(q => q.n), num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
-  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Dolovi', 'Bukov gozd', 'Lasnice', 'Stara bob steza', 'Vidikovac', 'Draguljac'];
-  check('names: the HUD and the commentator know them (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac), in order, each height the road\'s, no person\'s or firm\'s name',
-    nm.length === 6 && want.every((w, k) => nm[k] === w || nm[k].startsWith(w + ' · ')) && nm.filter(q => / · \d/.test(q)).length === 3 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.every(q => q.say && q.say.length >= 2),
+  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Dolovi', 'Bukov gozd', 'Lasnice', 'Stara bob steza', 'Vidikovac', 'Draguljac', 'Pitine stijene'];
+  check('names: the HUD and the commentator know them (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac, the cliffs), in order, each height the road\'s, no person\'s or firm\'s name',
+    nm.length === 7 && want.every((w, k) => nm[k] === w || nm[k].startsWith(w + ' · ')) && nm.filter(q => / · \d/.test(q)).length === 3 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.every(q => q.say && q.say.length >= 2),
     nm.join(' | '));
   // the grades: up to ~14 % in the hairpins and down ~14 % off the ridge past Draguljac; ~301 m up from the start to the line
   let gmax = -1, gmin = 1; for (let i = T.startIdx; i < T.finishIdx; i++) { gmax = Math.max(gmax, T.grade[i]); gmin = Math.min(gmin, T.grade[i]); }
@@ -49,8 +49,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // the six hairpins 1..6 in road order, each on a corner of the road, below Vidikovac, def.turns 6)
 {
   const F = def.fly || [], mid = F.slice(1, -1);
-  check('flyover: START, the hairpins, the bob track, Vidikovac, Draguljac, CILJ, in road order, on the road',
-    F.length === 6 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && mid.every((q, k) => q[0] > 0 && q[0] < T.raceLen && (!k || q[0] > mid[k - 1][0])),
+  check('flyover: START, the hairpins, the bob track, Vidikovac, Draguljac, Pitine stijene, CILJ, in road order, on the road',
+    F.length === 7 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && mid.every((q, k) => q[0] > 0 && q[0] < T.raceLen && (!k || q[0] > mid[k - 1][0])),
     F.map(q => q[1]).join(' | '));
   const L = typeof def.turnNos === 'function' ? def.turnNos(T) : [];
   const onCorner = L.every(q => T.corners.some(c => Math.abs(q.s - c.s0) < 50));

@@ -5,9 +5,9 @@
    concrete bobsleigh track in the forest beside the road (its pieces near the road, from OpenStreetMap's lines: the trough of its finish, its
    double bend on its concrete bridge over the side road below the road, its start), the side road under it, the Vidikovac lay-by on the
    city side where OpenStreetMap has the viewpoint (its wall, railing and benches), the old quarry's pale limestone face and the low broken
-   walls of the ruin on the ridge. The houses are the shared builder's (OpenStreetMap's footprints) under red tiles; the gondola's rope is the
-   shared builder's (def.cables). Two narrow lanes, right-hand traffic, the white centre line; the steel guardrails are the shared builder's;
-   the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
+   walls of the ruin on the ridge, the limestone of the cliffs of Pitine stijene past it. The houses are the shared builder's (OpenStreetMap's
+   footprints) under red tiles; the gondola's rope is the shared builder's (def.cables). Two narrow lanes, right-hand traffic, the white
+   centre line; the steel guardrails are the shared builder's; the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
    ========================================================================= */
 (function () {
   'use strict';
@@ -48,6 +48,14 @@
   const BOB_X = [-192.4, 1170.0], BOB_UP = 4.2;
   // the ruin of Draguljac on the ridge and the old quarry below the viewpoint: their outlines from OpenStreetMap
   const RUIN = [684.4, 998.0, 690.0, 991.7, 722.0, 1004.4, 699.5, 1028.9, 690.5, 1024.6, 684.4, 998.0];
+  // the cliffs of Pitine stijene on the city side past Draguljac (OpenStreetMap: natural=cliff; the road above them, their limestone falling away
+  // to the north): the pieces of their lines within ~60 m of the road (the rest is drawn by nothing: the forest hides it)
+  const CLIFFS = [
+    [1344.3, 982.3, 1301.2, 1035.6, 1208.0, 1049.3, 1128.6, 1039.0, 1054.5, 997.8],
+    [1299.3, 999.4, 1282.4, 1015.2, 1285.6, 1033.7],
+    [1131.9, 1024.7, 1098.5, 1002.5, 1096.9, 968.2],
+    [1362.4, 1012.0, 1371.4, 1027.9, 1385.2, 1042.7, 1400.6, 1047.9, 1410.1, 1050.6, 1435.5, 1052.7],
+  ];
   const QUARRY = [526.9, 1028.8, 520.9, 1040.8, 523.8, 1048.8, 530.4, 1055.0, 546.3, 1061.9, 563.1, 1057.2, 569.4, 1051.8, 572.7, 1044.5, 572.4, 1034.3, 558.6, 1024.1, 545.2, 1020.6, 534.2, 1023.2, 526.9, 1028.8];
 
   // a place beside the road at s metres from the start line, o metres beyond the barrier on the side sd (+1 the right): [x, z, heading, sd, i]
@@ -77,13 +85,14 @@
     P.pads.push({ x, z, r: 6, b: 8, h: T.hy[i] - 0.25 }); exclPush(x, z, 8); marks.push(['view', x, z, hd, VIEW_SD, i]);
     // the ruin, the quarry, the side road and the bob track's bridge keep the forest off them
     for (const pts of [RUIN, QUARRY]) walk(pts, 8, (x2, z2) => exclPush(x2, z2, 6));
+    for (const pts of CLIFFS) walk(pts, 8, (x2, z2) => { if (roadDist(x2, z2) < 60) exclPush(x2, z2, 4); });   // (the bare rock of the cliffs' edge)
     walk(SIDE, 5, (x2, z2) => exclPush(x2, z2, 4)); exclPush(BOB_X[0], BOB_X[1], 9);
   };
 
   /* ---- the landmarks, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, out, excluded }) {
     const G = (x, z) => caGround(x, z), R = rng(LOOK.seed + 17);
-    const st = { views: 0, bob: 0, bridges: 0, side: 0, ruin: 0, quarry: 0 };
+    const st = { views: 0, bob: 0, bridges: 0, side: 0, ruin: 0, quarry: 0, cliffs: 0 };
     const stone = [0.6, 0.58, 0.54], stoneT = [0.68, 0.66, 0.62], conc = [0.66, 0.66, 0.64], concT = [0.76, 0.76, 0.74], lime = [0.74, 0.73, 0.7];
     for (const [what, x, z, hd, sd, i] of marks) {
       const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
@@ -105,7 +114,7 @@
     // the side road under the double bend: a strip of old grey asphalt on the ground, from the road's verge down past the bridge
     walk(SIDE, 2, (x, z, hd, len) => {
       if (roadDist(x, z) < 5.5) return;
-      const g = scen.get(x, z); box(g, x, G(x, z) - 0.1, z, len + 0.15, 0.16, 3.2, hd, vary([0.36, 0.36, 0.35], R, 0.04)); st.side++;
+      const g = scen.get(x, z); box(g, x, G(x, z) - 0.1, z, len + 0.15, 0.16, 2.5, hd, vary([0.36, 0.36, 0.35], R, 0.04)); st.side++;
     });
     // the bobsleigh track: a concrete trough (its floor, its two walls; the walls of the double bend higher, its outer wall tilted in), on the
     // ground of the forest, its pieces that cross the road's corridor left out. The double bend crosses the side road on its bridge: the
@@ -140,6 +149,13 @@
     { const cx = 548, cz = 1041, g = scen.get(cx, cz);
       for (let k = 0; k < 7; k++) { const a = R() * TAU, r = R() * 12, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 0.8 + R() * 1.6;
         box(g, x, G(x, z) - 0.2, z, w, w * (0.6 + R() * 0.5), w * (0.7 + R() * 0.6), R() * TAU, vary(lime, R, 0.1)); } }
+    // the cliffs of Pitine stijene: grey limestone outcrops along OpenStreetMap's lines, set into the slope, within ~60 m of the road and
+    // not on its verge (9 m from its centre)
+    for (const pts of CLIFFS) walk(pts, 6, (x, z, hd, len) => {
+      const d = roadDist(x, z); if (d < 9 || d > 60 || R() < 0.2) return;
+      const g = scen.get(x, z), gy = G(x, z), h = 1.5 + R() * 3.5;
+      box(g, x, gy - 2.5, z, len * 0.8 + 1 + R() * 2, h + 2.5, 1.8 + R() * 2.2, hd + (R() - 0.5) * 0.5, vary(lime, R, 0.09), vary([0.62, 0.63, 0.58], R, 0.08)); st.cliffs++;
+    });
     out.trebevic = st;   // (what was built: the tests)
   };
 

@@ -38,7 +38,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICIJA', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Mimo Draguljca',
     // the course flyover before a time trial (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]
-    fly: [[0, 'START'], [1043, 'Lasnice'], [1571, 'Stara bob steza'], [2566, 'Vidikovac'], [3157, 'Draguljac'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [1043, 'Lasnice'], [1571, 'Stara bob steza'], [2566, 'Vidikovac'], [3157, 'Draguljac'], [3572, 'Pitine stijene'], [-1, 'CILJ']],
     // the time trial's corner counter (game.js, OVINEK n/N): the six hairpins of the steep part, numbered up the mountain as they come
     // (OpenStreetMap's line: def.curves, metres after the start line), the counter's total the hairpins (def.turns)
     turns: 6,
@@ -54,6 +54,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Stara bob steza", "d": 1571.0, "say": ["Past the old bobsleigh track, there in the trees!", "The old concrete track beside the road, keep your eyes on the asphalt!"]},
       {"n": "Vidikovac · 1.108 m", "d": 2566.0, "say": ["By the viewpoint, the whole city below!", "Past Vidikovac, Sarajevo down in the valley!"]},
       {"n": "Draguljac · 1.154 m", "d": 3157.0, "say": ["Over the top by the old fort, now down to the line!", "Past Draguljac, the climb is done!"]},
+      {"n": "Pitine stijene", "d": 3572.0, "say": ["Along the cliffs now, the city far below on the left!", "By the rocks of Pitine stijene, nearly at the line!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
