@@ -197,6 +197,7 @@
       ctx.out.landmarkFallback = fm;
       if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
       if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco');
+      if (World.ext.cuscoDan) World.ext.cuscoDan(ctx);   // the race day beside the road (js/world-cusco-dan.js)
     },
   });
     /* the view beyond the corridor (def.farDem: the basin of Cusco below, the ridges round it; irFar, World.update moves it with the camera) */
