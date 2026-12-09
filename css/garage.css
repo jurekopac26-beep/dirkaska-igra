@@ -288,6 +288,10 @@ svg { display: block; }
 .g-sa { padding: 3px 10px; border-radius: 999px; background: #e3e8f0; color: #46546c; font: 800 11.5px/1.2 var(--f); border: 0; }
 .g-sa.sel { background: #36aef2; color: #fff; }
 .g-nm { min-width: 28px; text-align: center; font: 800 14px/1 var(--f); color: #142033; }
+/* POPRAVI: the car stands in the garage with the damage of a race (docs/garaza-detajl.md): the bodywork service from its view */
+.g-popravi { position: absolute; left: 14px; top: calc(128px + var(--st, 0px)); height: 44px; padding: 0 16px; border-radius: 12px; font: italic 900 16px/1 var(--f); letter-spacing: .04em; text-transform: uppercase; color: #fff; background: linear-gradient(180deg, #f0a030, #c96a10); border: 2px solid #ffd79a; box-shadow: 0 4px 0 #8a4708, 0 8px 18px rgba(201, 106, 16, .35); display: grid; grid-auto-flow: column; align-items: center; gap: 8px; z-index: 4; }
+.g-popravi[hidden] { display: none; }
+.g-popravi small { font: 800 12px/1 var(--f); opacity: .9; }
 /* e1 and f1 (#1068, maketi primerjava-1 and priporocen-1): above the cars' buttons the car »Za to progo« (gold) and »Primerjaj«; the
    comparison of two cars over the garage (the car on the table cyan, the other red, the bars mirrored from the middle) */
 .g-tools { position: absolute; left: 14px; right: 14px; bottom: calc(100% + 6px); display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none !important; }
