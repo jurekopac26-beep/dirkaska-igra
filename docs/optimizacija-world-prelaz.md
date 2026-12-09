@@ -33,4 +33,6 @@ Meritve: telefonske nastavitve, 6 mest kot `tests/browser/perf.test.mjs`; klici 
 ## Predaja
 - Spajanje v `world-prelaz.js` samem ne doseže −15 % znotraj proračuna oglišč. Pot naprej: **redčenje ali LOD oddaljenih rastlin in ploščic** (npr. ploščice `on === 2` z redkejšo mrežo, rastline nad ~150 m po vsaki drugi), ki sprosti oglišča za spajanje (A/B). To spremeni videz v daljavi: najprej slike zdaj/potem in odločitev uporabnika.
 - Tehnična opomba za nadaljevanje: brskalniški testi delijo semenski `Math.random` z dirko; vsaka spojena gradnja mora porabiti enako število UUID-jev (4 žrebi na UUID) kot stara (`generateUUID` za manjkajoče mreže, spojene mreže na zasebnem generatorju). Pazi na lokalni `const big` v bloku jezer (TDZ).
+- **Nadaljevanje (9. 12.):** LOD oddaljenih dreves je prevzel ločen PR #1651 (`optimizacija/lod-dreves`, prelazi in gora; izbira A/B/C na strani Odločitve). Ta PR ostane samo dokument; koda `js/world-prelaz.js` je enaka `main`, zato se videz prog ne spremeni.
+- Pričakovani spori: **ni jih** (nova datoteka v `docs/`); #1061, #1651 in #1665 spreminjajo `js/world-prelaz.js`, ki ga ta PR ne spreminja.
 - Poskusna koda (različice A, B, C) je v zgodovini veje (commiti 58f3dd0, 0f28707, 6248db4, 1e1262a), zadnji commit jo vrne na `main`.
