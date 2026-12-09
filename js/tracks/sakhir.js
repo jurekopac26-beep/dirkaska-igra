@@ -61,7 +61,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     // the commentator's own lines on this circuit (Comm: instead of the generic one-lap welcome; own research of the place, OSM 9. 12. 2026)
     comm: {
-      introOne: ['Welcome to {track}! One lap of five and a half kilometres out in the sand of the south of the island, and you start {grid}.', 'Here we are in the desert of Bahrain, under the floodlights. One lap, fifteen corners, and you line up {grid} on the grid.', 'Welcome to {track}! Down to the hairpin in the valley and back up the hill. One lap, and you start {grid}.'],
+      introOne: ['Welcome to {track}, out in the desert in the south of the island! One lap of five point four kilometres and fifteen turns, and you start {grid}.', 'Here we are at {track}. Sand and stone on every side, one lap, and you line up {grid} on the grid.', 'Welcome to {track}! A clockwise lap past the floodlight masts, from the hairpin of Turn 1 to the last right. One lap, and you start {grid}.'],
     },
     turns: [[32.6,-546.3],[118.6,-487.5],[209.4,-514.9],[787.9,-393.7],[611.3,-205.3],[560.9,-127.1],[443.3,-124.3],[269,46.2],[299.3,-310.6],[228.6,-365.7],[205.3,350.9],[405.6,181.9],[696.9,267.2],[14,646.7],[-20.9,563]],   // the apexes of Turns 1-15 (their number boards): the right hairpin, the left out of it, the right kink, the right at the top, the esses (left, right, left), the hairpin in the valley, the long left, the tight left, the long left, the fast right, the right at the top of the climb, the right at the end of the long straight, the last right
     pit: [14.5, -385, 385, 5],   // pit lane on the right of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
