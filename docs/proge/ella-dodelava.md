@@ -34,7 +34,7 @@ Ploščine iz OSM v pasu do 600 m od ceste:
 | 5 | Gradnja | 556 obrisov stavb iz OSM, generičnih. |
 | 6 | Svetloba | Svoj `look` (vlažno jutro, sonce z VJV, meglica). |
 | 7 | Vreme | Dež (`rainP`, slika dežja), **nov `cloudTh` 0,22** (popoldanski kumulusi monsuna). Snega v Elli ni. |
-| 8 | Zvok | **Nov kraj v `js/sfx-okolje.js`** (6,85° S, 681 m): tropsko podnebje namesto privzetih 45° S; ptice, potoki in škržati po svetu. |
+| 8 | Zvok | **Nov kraj v `js/sfx-okolje.js`** (6,85° s. š., 681 m): tropsko podnebje namesto privzetih 45° s. š.; ptice, potoki in škržati po svetu. |
 | 9 | Komentator | `comm` za vse štiri načine, vrstice ob vseh krajih. |
 | 10 | Dejstva | `realKm` 3,95, `alt` 681–992, `zivali`. Številk ovinkov (`turnNos`) cesta A23 nima; igra šteje serpentine 1–3. |
 | 11 | Meni | `ella.webp`, `ella-rain.webp` (nespremenjeni). |
