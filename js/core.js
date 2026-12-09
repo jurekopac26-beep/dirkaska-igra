@@ -8634,7 +8634,7 @@ const Core = (function () {
       const W = this.wst, P = W && W.plan, T = this.track;
       if (!P || T.open || !c || c.finished || c.net || !P.some(p => Math.abs(p.r1 - p.r0) >= 0.2)) return null;
       const N = this.wxNext(), lt = this._lapT(c), left = Math.max(0, this.laps * T.len - Math.max(0, c.dist)) / T.len * lt, wet = N ? N.wet : false, dt = N ? N.t - this.time : 0;
-      if (!N || dt <= 0 || dt > left) return { k: (N ? N.wet : this.rain > 0) ? 'wet' : 'dry', n: null, lo: null, hi: null, p: null };
+      if (!N || dt <= 0 || dt > left) return { k: (N && dt <= 0 ? N.wet : this.rain > 0) ? 'wet' : 'dry', n: null, lo: null, hi: null, p: null };
       const n = dt / lt, R = rng(((this.opts.seed || 7) * 7919 + Math.max(0, c.lap) * 104729 + 61) >>> 0), u = R(), j = R(), w = 0.3 + 0.15 * n;
       return { k: wet ? 'rain' : 'stop', n, lo: n < 1 ? 0 : Math.max(1, Math.floor(n - w * u)), hi: n < 1 ? 1 : Math.ceil(n + w * (1 - u)), p: clamp(Math.round((92 - 9 * n + (j - 0.5) * 12) / 5) * 5, 50, 95) };
     }
