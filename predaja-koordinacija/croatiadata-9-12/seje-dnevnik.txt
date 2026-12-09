@@ -105,3 +105,4 @@
 20.21 STANJE 20.20 objavljeno (PATCH + #382 + #1626); dodana napaka #1201/#1203 (nočna člana spojena); predaja novi koordinaciji
 20.28 nova koordinacija (session_01BFNqNKEDcjMTDXUvaK1Ub3) prevzela; send_later 19:37Z, 19:57Z; Matej 20.25 (#1626 7562948182) prebran, odgovor v #1626; J7JN: ustavi podagenta z update_environment; kandidati vsi v-delu drugih – brez novih sej; teče 9+1
 20.40 STANJE (PATCH 7546602444, komentar 7563468506); arhivirane M7Lg, J7JN, JLTt, FEck (unpushed false); teče KXEJ, KWUA, JyJB; Jqhn/MYfh čakata Zavrzi; predaja jure→biketraveler prebrana; novih sej ni
+21.00 STANJE (PATCH, komentar); arhivirana KXEJ (#1678 KONEC, unpushed false); teče KWUA, JyJB; UKAZ 20.45 (CI 233, brez novih); opozorilo #1663 Livorno; send_later 20:57Z (STANJE 22.00)
