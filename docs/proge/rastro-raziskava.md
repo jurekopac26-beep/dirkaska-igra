@@ -66,6 +66,13 @@ Po vzoru Pikes Peak, samo podatki proge (`js/tracks/rastro.js`, `js/lang.js`); g
 - **Lasten zvok** (`js/sfx.js`, odmev): motor odmeva od bazaltne stene Serra Geral na serpentinah do 17. ovinka (~1.344 m), na odprti planoti ne (kot pri Los Caracoles, jakost 0,16). Slapovi, ptice v gozdu in veter po višini in odprtosti so že iz skupnih zvokov okolja (`js/sfx-okolje.js`: `falls`, gozd iz `lc`).
 - **Zima**: sneg pozimi ostane (gorska Santa Catarina ima redke snežne dni in pogoste slane od maja do avgusta; Chapman's Peak ima `noSnow`, Rio do Rastro ne).
 
+## Realizem G 9. 12. 2026 (partyslo, Matej 7551989921)
+
+- **Merjeno v igri** (krošnje dreves nad 5 m, iste točke 6–30 m od ceste kot WorldCover zgoraj): pred popravkom pobočje 53/48/30 %, planota **45/34/52 %**, WorldCover pa 10/4/14 %. Delež rabe tal v igri (`lc`) se z WorldCover ujema; presežek so dale araukarije v travnih celicah (verjetnost do 0,44 v »gajih« `grove`).
+- **Popravek** (`js/world-rastro.js`, ena vrstica za `if (r1 > p) continue;`): na odprti planoti (trava in pozidano, nad 1.370 m) ostane 5 % araukarij; grmovje ostane, gaji v gozdnih celicah (`lc` 1) ostanejo. Zaporedje naključnih števil je enako, zato se drugje nič ne premakne. Po popravku planota **19/10/21 %** (ostanek so krošnje gajev ob cesti).
+- **Pobočje ostane**: igra ima tam 30–53 % proti 51–95 % v WorldCover, ker skoraj vse prazne točke ležijo v pasu do ograje (`dd` < 4 m), ki je del vozne površine (fizika), zato ga ne spreminjam.
+- Slike za kamero za avtom (3,9 km, planota): `docs/slike/realizem/rastro-pred.webp`, `rastro-po.webp`.
+
 ## Prekrivanja z odprtimi PR (teh delov ne spreminjam)
 
 - **#763** (croatiadata, Realizem G): barva tal `rrCol` (RRT) in `World.rastje.tla/listje` okoli zanke gozda, vrstica o deževnem gozdu v `rastro.md`. Če se gostota gozda spremeni, mora biti to majhen poseg samo v verjetnost `p`.
