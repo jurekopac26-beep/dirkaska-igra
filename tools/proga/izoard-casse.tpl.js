@@ -112,7 +112,7 @@
   // sees bare ground, more where it is barer; a few blocks among them. Into the scenery's chunks (no new draw calls), on the ground (caGround),
   // never on the road or by its barrier. Their places in a cell at random (hash): the satellite's 10 m pixel says only that it is bare there.
   const STONE = [[0.78, 0.76, 0.71], [0.72, 0.7, 0.66], [0.8, 0.74, 0.62], [0.68, 0.64, 0.57], [0.84, 0.81, 0.75]];
-  const PER = [0, 2, 4, 6];   // (stones per cell by how bare it is; #1248, 9. 12.: fewer, the small ones three-sided, for the vertex budget)
+  const PER = [0, 2, 3, 5];   // (stones per cell by how bare it is; #1248, 9. 12.: fewer, the small ones three-sided, for the vertex budget)
   function scree({ scen, excluded }, lo) {
     const T = API.T, { caGround, vrNear } = API, pads = (API.VR && API.VR.pads) || []; let n = 0, blk = 0;
     const clear = (x, z) => !(excluded && excluded(x, z)) && pads.every((p) => (x - p.x) ** 2 + (z - p.z) ** 2 > (Math.max(p.r, 16) + 3) ** 2);   // (the houses, the car parks with their cars and people)
