@@ -625,16 +625,16 @@
   }
  },
  "sacalobra": {
-  "meshes": 1838,
-  "verts": 1261074,
+  "meshes": 1842,
+  "verts": 1263318,
   "instances": 37011,
   "props": 10,
   "crowd": 283,
-  "world": "ca3d211d",
+  "world": "ff5a59e5",
   "propsHash": "dbd5015f",
   "floor": "510e9528/10556",
   "groups": {
-   "-:MeshLambertMaterial": "cbab0cac",
+   "-:MeshLambertMaterial": "6a642a04",
    "-:MeshPhongMaterial": "af2e2690",
    "-:MeshBasicMaterial": "4f1c46cb",
    "rob:MeshLambertMaterial": "b53a6135",
@@ -643,7 +643,10 @@
    "ao:MeshBasicMaterial": "f1dfbe31",
    "tyremarks:MeshBasicMaterial": "87b6bdf9",
    "roadwear:MeshLambertMaterial": "ed2ef62c",
-   "dolina:MeshLambertMaterial": "e7c9565c"
+   "life:MeshLambertMaterial": "c997ca2d",
+   "lifeShadow:MeshBasicMaterial": "9d310a1c",
+   "life:MeshBasicMaterial": "432ee45b",
+   "dolina:MeshLambertMaterial": "7c8d62ef"
   }
  },
  "kotor": {
