@@ -74,7 +74,7 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 | 3 | Štajerska, Avstrija | 4,0 | S | tribune in boksi niso na pravih obrisih (v OSM je 7 tribun z obrisi) |
 | 3 | Chapman's Peak, Južna Afrika | 4,0 | G (teren) → E | višinski model s 30 m zgladi pečine nad morjem |
 | 4 | Bâlea, Romunija | 4,3 | S → E | koče in postaja žičnice so preproste |
-| 4 | Katu-Jaryk, Rusija | 4,3 | G | macesni so povsod enako gosti |
+| 4 | Katu-Jaryk, Rusija | 4,3 | G | rešeno: na stepi in skalah ob robu planote posamične cedre (Plantarium), #1670 |
 | 4 | Los Caracoles, Čile | 4,3 | S | hotel ob jezeru in koče so preproste škatle |
 
 Ocene prog na odločanju so samo za izbiro ene proge na državo:
