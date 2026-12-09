@@ -22,7 +22,7 @@
 | **B srednje (priporočeno)** | A + trak pred gledalci, redar na izhodu vsakega ovinka (vsak drugi z zastavico), šotori in WC na startu in cilju | 39 | +0 klicev, +48 tisoč oglišč |
 | C polno | B + bale slame na zunanji strani ovinkov, odra na startu in na Curva 17, več WC in tovornjakov | 41 | +0 klicev, +162 tisoč oglišč |
 
-Vse je spojeno v obstoječe kose pokrajine (brez novih klicev risanja); meje `tests/golden/perf.json` (Caracoles do 230 klicev, 555 tisoč oglišč v kadru) ostanejo. Galerij in mostu ne zasede nič. Fizika vožnje ni spremenjena. Dokler odločitev ni potrjena, je v kodi `OK = false` (brez zastavice se ne zgradi nič); po »ok« `OK = true` in priporočena možnost B postane privzeta.
+Vse je spojeno v obstoječe kose pokrajine (brez novih klicev risanja); meje `tests/golden/perf.json` (Caracoles do 230 klicev, 555 tisoč oglišč v kadru) ostanejo. Galerij in mostu ne zasede nič. Fizika vožnje ni spremenjena. **Odločitev 9. 12. 2026: C (polno)**; v kodi `OK = true`, C je privzeta (`?dd=a|b` za primerjavo, `?dd=0` brez). Slika s kamero za avtom: `docs/slike/dd-caracoles/C-1.webp`.
 
 ## Viri
 
