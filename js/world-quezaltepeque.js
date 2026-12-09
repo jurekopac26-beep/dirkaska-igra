@@ -25,6 +25,13 @@
   let qzDry = false;   // (set by World.ext.quezaltepeque before each build: opts.season)
   const QZ_DRY = { grass: [0.371, 0.324, 0.296], shrub: [0.269, 0.246, 0.204], valley: [0.35 / 0.262, 0.307 / 0.294, 0.278 / 0.225] };   // (valley: dry over wet, all the land)
   const lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  /* the canopies in the dry season (9. 12.): the same tile, WorldCover's classes within 600 m of the road (tools/realizem9/s2barve.py, 120 m
+     pixels, ~28 thousand of the trees (10), ~10 thousand of the scrub (20)): dry 7. 2. 2025 (cloud 3.3 %) trees 0.238/0.242/0.195 (R/G 0.98),
+     scrub 0.256/0.25/0.203; wet 1. 8. 2025 trees 0.18/0.257/0.173 (R/G 0.70), scrub 0.184/0.268/0.18: the leaves of the broadleaves and the
+     bushes by dry over wet (a ratio: Realizem G's multiplier on the leaves comes after and keeps it); the palms as built (evergreen; no
+     class of their own to measure) */
+  const QZ_LEAF = { tree: [0.238 / 0.18, 0.242 / 0.257, 0.195 / 0.173], shrub: [0.256 / 0.184, 0.25 / 0.268, 0.203 / 0.18] };
+  const qzLeaf = (c, k) => (qzDry ? c.map((v, i) => v * QZ_LEAF[k][i]) : c);
   const qzDryOf = (c, T) => { const A = [0.345, 0.486, 0.22], L = lum([c[0] * A[0], c[1] * A[1], c[2] * A[2]]); return T.map((v, i) => L * v / A[i]); };   // (a ground multiplier with the tint T, unit luma, at c's brightness over the builder's grass picture, js/world.js nrGrassTex's average)
   const QZ_DRYN = { grass: QZ_DRY.grass.map(v => v / lum(QZ_DRY.grass)), shrub: QZ_DRY.shrub.map(v => v / lum(QZ_DRY.shrub)) };   // (unit luma)
   const { GB, RB, TAU, box, cyl, ico, lerp, nrGround, nrLCf, nrNear, puff, rng, sstep } = API;
@@ -72,13 +79,13 @@
       if (!far) for (let q = 0; q < 3; q++) { const a = q / 3 * TAU + 0.5; ico(g, cx + Math.cos(a) * 0.03, 0.88, Math.sin(a) * 0.03, 0.022, 1, [0.4, 0.33, 0.14], R, 0.2); }   // (the coconuts)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.05, 0.46, far ? 4 : 5, barkD, null, 0.04);
-      const LF = [[0.16, 0.34, 0.11], [0.2, 0.4, 0.13], [0.24, 0.45, 0.15], [0.18, 0.37, 0.12]];
+      const LF = [[0.16, 0.34, 0.11], [0.2, 0.4, 0.13], [0.24, 0.45, 0.15], [0.18, 0.37, 0.12]].map(c => qzLeaf(c, 'tree'));
       const cl = far ? [[0, 0.64, 0, 0.38, 0.6], [0.1, 0.8, 0.05, 0.26, 0.6]]
         : [[0.24, 0.62, 0.1, 0.27, 0.7], [-0.22, 0.63, 0.12, 0.26, 0.7], [0, 0.62, -0.25, 0.26, 0.7], [0.02, 0.67, 0.26, 0.23, 0.7], [0.04, 0.8, 0.02, 0.27, 0.72]];   // (four round the lower tier, one on top)
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
     } else {
       const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.24, 0.4, 0.15] : [0.28, 0.45, 0.17], R, 0.28, 0.55, 1.08, false));
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, qzLeaf(q % 2 ? [0.24, 0.4, 0.15] : [0.28, 0.45, 0.17], 'shrub'), R, 0.28, 0.55, 1.08, false));
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -140,7 +147,7 @@
   // round the valley, in the humid haze (the lake to the north: green-blue)
   const qzFarCol = (h, d) => {
     let c = h < 2 ? [0.34, 0.5, 0.56] : h < 200 ? [0.3, 0.42, 0.22] : h < 600 ? [0.24, 0.36, 0.19] : [0.26, 0.34, 0.22], f = (1 - Math.exp(-d / 20000)) * 0.85;
-    if (qzDry && h >= 2 && h < 600) c = c.map((v, k) => v * QZ_DRY.valley[k]);   // (the dry season: the valley's fields and pastures paler, tan; the volcano's slopes above 600 m, coffee under shade trees and forest, not measured: as built)
+    if (qzDry && h >= 2 && h < 600) c = c.map((v, k) => v * QZ_DRY.valley[k]);   // (the dry season: the valley's fields and pastures paler, tan; the volcano's slopes above 600 m, coffee under shade trees and forest, not measured: as built; the canopies by the road: QZ_LEAF)
     return c.map((v, k) => lerp(v, [0.8, 0.86, 0.88][k], f));
   };
 
@@ -196,6 +203,7 @@
     qzDry = !!(opts && opts.season === 'winter');
     const out = World.ext.rbring(scene, tex, opts);
     if (out && !out.ownSeason) { out.ownSeason = true; out.season = 'qz-' + (qzDry ? 'dry' : 'wet'); out.paintFor = (s) => 'qz-' + (s === 'winter' ? 'dry' : 'wet'); out.noSnow = true; }
+    if (out) out.cloudTh = qzDry ? 0.1 : 0.2;   // (cloud shadows by the season: Sentinel-2 L2A, tile 16PBA, 2021–2025, the scenes' eo:cloud_cover on 741 days: ~52 % in the wet season (May–Oct), ~26 % in the dry (Nov–Apr); the wet keeps the default 0.2, the dry 0.2 × 26/52 = 0.1)
     return out;
   };
 })();
