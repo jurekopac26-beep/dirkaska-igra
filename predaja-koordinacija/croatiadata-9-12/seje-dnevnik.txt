@@ -67,3 +67,5 @@
 # 13.55 arhivirana #1406 (KONEC 74eb96b, unpushed false)
 # 13.55 nove (seznam-13-50): #1691 session_01BFNqNLcMAvQR6aYg2EBx7A · #1690 session_01BFNqNM8Ue8o9X9idj1DqEf · #1581 session_01BFNqNLYR3CVHz1MHFnrGhg · #1526 session_01BFNqNHmUFyokFTaGjqyuXh
 # 13.58 #1690 KONEC 28b731d (rdeči so samo golden races, proga podaljšana); golden.yml 48306839311 v vrsti; arhivirana. Po golden commitu ročno zaženi Testi na podaljsava/vaoala.
+# 14.17 arhivirane #1691 (KONEC d7b5944), #1581 (KONEC 6688717), #1526 (KONEC b17b870); vse unpushed false
+# 14.18 golden.yml za #1691 (run 48310879431): star CI je padel samo na golden tapini/*. Vrsta Actions 199 čakajočih / 8 tekočih.

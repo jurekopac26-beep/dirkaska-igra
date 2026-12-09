@@ -11,12 +11,9 @@ Prejšnja seja: session_01BFNqNKnJfo7qNM6qxpCQZY. Kontekst je bil nad ~80 tisoč
   - »3. **»Unstable« Ready PR brez lastnika** (21): #1696 … #1477/#1620 (clean). **Seja samo, če ima PR rdeč (ne čakajoč) CI ali spor.** Ena seja popravi samo rdeči test na tej veji, brez novih funkcij.«
   - »Drugega dela brez odločitve ni … Če ti ostane prostor, piši sem.«
 
-## Seje, ki tečejo (13.58)
+## Seje, ki tečejo (14.20)
 | PR | seja | stanje |
 |---|---|---|
-| #1691 Tapini, spor | session_01BFNqNLcMAvQR6aYg2EBx7A | dela |
-| #1581 Pikes G (osnova `zbirna/realizem-g`), rdeč »Igra v brskalniku« | session_01BFNqNLYR3CVHz1MHFnrGhg | dela |
-| #1526 Pikes ovinek, rdeč »Igra v brskalniku« | session_01BFNqNHmUFyokFTaGjqyuXh | dela |
 | #657 ograja na pregibu | session_01BFNqNJxSLqaVcPEwsRrNxF | čaka odgovor `ograja-pregib-d` |
 | #1235 Krásna Hôrka | session_01BFNqNKgr1WP7bzC4hKuuw4 | čaka odgovor `krasnahorka-ozka` |
 | #1217 Zandvoort | session_01BFNqNJtePes2TZgZ2JyYe2 | ustavljena; 4 nepushani commiti, **ne arhiviraj**; ko je #1643 združen, ji reci »push brez sile«, nato zaženi #1131 |
@@ -25,6 +22,9 @@ Arhiviraj samo po KONEC in ko `get_session` kaže `unpushed_work: false`.
 
 ## Odprto
 - **#1690** (KONEC 28b731d, seja arhivirana): rdeči so samo golden `races` (proga podaljšana 1,92 → 3,26 km). `golden.yml` run 48306839311 je v vrsti; ko commita na `podaljsava/vaoala`, ročno zaženi Testi na tej veji.
+- **#1691** (KONEC d7b5944, seja arhivirana): spor rešen; star CI (0adb667) je padel samo na golden `tapini/*` (proga podaljšana). `golden.yml` run 48310879431 (14.18) je v vrsti; ko commita na `podaljsava/tapini`, ročno zaženi Testi na tej veji.
+- **#1526** (KONEC b17b870) in **#1581** (KONEC 6688717), seji arhivirani: rdeč je bil samo agregat »Igra v brskalniku«, ker je bil »Hitri krog« preklican; koda nespremenjena, CI znova teče.
+- **Vrsta Actions** ob 14.18: 199 čakajočih, 8 tekočih. Ozko grlo je CI, ne seje.
 - **#1534**: CI teče; ravnaj po vrstici 2. Lokalno je perf `gneca-spa` 252 > 237 klicev.
 - **Unstable PR, ki samo čakajo CI** (ob naslednjem krogu znova `./pr-check.sh <PR…>`): #1696 #1695 #1694 #1689 #1688 #1687 #1686 #1684 #1683 #1682 #1681 #1680 #1679 #1678 #1646 #1589 #1377; #1477 in #1620 sta clean.
 - **Vprašanja na predstavitvi** (vsa brez odgovora od 12.42): `ograja-pregib-d` (#657), `krasnahorka-ozka` (#1235), `lombok-instance`, `promet-viri-zev-sam` (viri #1405/#1403), `promet-zbirni-sam` (Severna in Južna Amerika v enem PR). Odgovor posreduj seji (`send_message`) in v #1626, z dobesednim citatom.
