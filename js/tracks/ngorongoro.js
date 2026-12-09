@@ -58,6 +58,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Vznožje stene · 1.932 m", "d": 2000.0, "say": ["The foot of the wall, the grass opens out, and there are the wildebeest!", "Off the wall at last, the herds grazing by the road!"]},
       {"n": "Dno kraterja · 1.831 m", "d": 2800.0, "say": ["Onto the crater floor, and the herds are all around!", "Down on the floor of the crater, the finish just ahead!"]},
     ],
+    // the course flyover before a fresh start (Render.pkFly, as Katu-Jaryk's): its captions, [metres after the start line (-1: the finish), name]
+    fly: [[0, 'START'], [319, 'Serpentina'], [600, 'Gozd pod robom'], [1000, 'Stena kraterja'], [1500, 'Polica'], [2000, 'Vznožje stene'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: a race down an open road, a descent against the clock: Katu-Jaryk's keys)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, three kilometres of cobbles down the wall of the crater, and you start {grid}.", "Here we are at Windy Gap, on the rim of the Ngorongoro crater. Three hundred and fifty metres down to the floor, and you line up {grid}.", "Welcome to Tanzania! {cars} cars on the one-way road into the crater. You start {grid}."],

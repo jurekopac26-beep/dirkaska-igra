@@ -66,6 +66,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('places: the gate, the hairpin (at its sign), the forest below the rim, the crater wall, the ledge, the foot of the wall and the crater floor, in order down the road, each at the road\'s altitude, each with the commentator\'s lines',
     L.length === 7 && L.every((q, k) => want[k].test(q.n) && /· \d\.\d{3} m$/.test(q.n) && Math.abs(num(q) - at(q)) < 2 && q.say && q.say.length >= 2 && (!k || q.d > L[k - 1].d)) && Math.abs(L[1].d - cv[0][0]) < 1,
     L.map(q => `${q.n} @${Math.round(q.d)} (${Math.round(at(q))} m)`).join(' | '));
+  const F = T.def.fly || [];   // the course flyover (Render.pkFly): START, the HUD's own places at their own metres, in order, CILJ
+  check('flyover: START, places of the HUD at their own metres in order, CILJ',
+    F.length >= 5 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ'
+      && F.slice(1, -1).every(([d, n], k, a) => L.some(q => q.n.startsWith(n + ' · ') && q.d === d) && (!k || d > a[k - 1][0])), JSON.stringify(F));
 }
 
 // 3. the data for the road's own world (tools/ngorongoro/build.py): the terrain rows and residuals, the land cover cell for cell (grass most of

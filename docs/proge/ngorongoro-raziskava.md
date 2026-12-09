@@ -51,7 +51,7 @@ Karta rabe tal (ESA WorldCover 2021, celice 16 m) v pasu 8–60 m ob cesti:
   - **bivoli**: nizko godrnjanje. Sloni (infrazvok), levi in drugi so v igri tihi.
 
 ## Kaj je dodelano
-- Pas rastja pod robom (gostejši gozd s sivimi krošnjami, goščava, drevesa ob robu gozda), zvok živali in podnebja, kraja »Gozd pod robom« in »Vznožje stene«. Slike: `docs/slike/dodelava/ngorongoro-pred.webp`, `-po.webp` (600 m).
+- Pas rastja pod robom (gostejši gozd s sivimi krošnjami, goščava, drevesa ob robu gozda), zvok živali in podnebja, kraja »Gozd pod robom« in »Vznožje stene«, prelet proge z zanimivostmi (`def.fly`). Daljni pogled v krater (`ngFar`) riše samo sektorje v vidnem polju (iz #1474, `docs/optimizacija-ngorongoro.md`), da gostejši gozd ne poveča dela telefona. Slike: `docs/slike/dodelava/ngorongoro-pred.webp`, `-po.webp` (600 m).
 
 ## Kaj dodelava ne spreminja
 - Tal ob strmih stenah, gruščev, zelenih kotanj in kamenja na bankini, ki jih dodaja odprti PR #1164 (`js/world-chase-bt114.js`), ta veja ne podvaja in ne spreminja.
