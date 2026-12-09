@@ -1,11 +1,11 @@
 {
   "id": "eljem",
-  "about": "El Jem, Tunizija (id eljem): a short town course from the south-west, round the east side of the Roman amphitheatre and north through the town (docs/proge/eljem.md)",
+  "about": "El Jem, Tunizija (id eljem): a course from the south-west, round the east side of the Roman amphitheatre and north through the town and on north along the regional road (RR93) between the open fields (docs/proge/eljem.md)",
   "box": [
     35.284,
     10.692,
-    35.308,
-    10.716
+    35.342,
+    10.728
   ],
   "closed": false,
   "dist": {
@@ -70,7 +70,31 @@
       35.30544,
       10.70927,
       null,
-      "finish at the north edge of the town"
+      ""
+    ],
+    [
+      35.3102705,
+      10.7121407,
+      null,
+      "north out of the town on the regional road (RR93)"
+    ],
+    [
+      35.3198585,
+      10.7132263,
+      null,
+      ""
+    ],
+    [
+      35.3265579,
+      10.7121775,
+      null,
+      ""
+    ],
+    [
+      35.3319169,
+      10.7121775,
+      null,
+      "finish ~150 m before the end: the regional road north between the open fields"
     ]
   ],
   "prefer": [],

@@ -1,7 +1,7 @@
-// El Jem: a short open road in the town (def.open, the four ways to drive it on one card as Chapman's Peak: the race, the time trial,
+// El Jem: an open road through the town and out into the fields (def.open, the four ways to drive it on one card as Chapman's Peak: the race, the time trial,
 // the duel in the traffic and the run from the police), from the road in from the south-west round the east side of the Roman
-// amphitheatre and north through the town: ~1.5 km in the real scale (OSM, Copernicus DEM), the amphitheatre by the road at the race's
-// middle (docs/proge/eljem.md). A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic:
+// amphitheatre, north through the town and on along the regional road RR93 between the fields: ~4.5 km in the real scale (OSM, Copernicus
+// DEM; lengthened to ~1:30 on 9. 12. 2026), the amphitheatre by the road in the race's first fifth (docs/proge/eljem.md). A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic:
 // both reach the line, no one on foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/eljem.test.js
 'use strict';
@@ -21,7 +21,7 @@ check('track: »El Jem, Tunizija« (English »El Jem, Tunisia«), its own world 
   def.name === 'El Jem, Tunizija' && def.en && def.en.name === 'El Jem, Tunisia' && def.theme === 'eljem' && def.open && !def.leftHand &&
   (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 1.4-1.6 km of race in the real scale (a short track, its length unlike the other short ones), on the plain (~100-115 m)', T.raceLen > 1400 && T.raceLen < 1600 && Math.max(...T.hy) < 118 && Math.min(...T.hy) > 98,
+check('track: 4.4-4.6 km of race in the real scale (gold ~1:30), on the plain (~90-115 m)', T.raceLen > 4400 && T.raceLen < 4600 && Math.max(...T.hy) < 118 && Math.min(...T.hy) > 88,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('eljem'));
 {
@@ -34,11 +34,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 }
 {
   const ws = (def.widths || []).map(w => w[1]);
-  check('road: the streets of the town 9.6-12 m wide', ws.length > 0 && ws.every(w => w >= 4.8 && w <= 6.0), ws.join(' '));
+  check('road: the streets of the town and the regional road 9.6-12 m wide', ws.length > 0 && ws.every(w => w >= 4.8 && w <= 6.0), ws.join(' '));
   const ns = def.names.map(q => q.n || q[1]), ds = T.names.map(q => q.d);
-  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the amphitheatre at the race\'s middle',
+  check('road: the places on the HUD in their order along the road, each with its English in js/lang.js, the amphitheatre in the race\'s first fifth',
     ns.length >= 4 && ds.every((d, k) => !k || d > ds[k - 1]) && ns.every(x => lang.includes(`'${x}':`)) &&
-    T.names.some(q => q.n === 'Amfiteater' && q.d / T.raceLen > 0.25 && q.d / T.raceLen < 0.75),
+    T.names.some(q => q.n === 'Amfiteater' && q.d / T.raceLen > 0.05 && q.d / T.raceLen < 0.2),
     T.names.map(q => `${q.n}@${Math.round(q.d)}`).join(', '));
 }
 
