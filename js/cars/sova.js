@@ -125,7 +125,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // between the rear wings behind the headrest fairing's deck (no rear glass: the default takes the tail's last 25 cm)
       regions: (std) => std.map(r => r.part === 'hood' ? Object.assign({}, r, { x: [r.x[0], 1.88] }) : r.part === 'trunk' ? Object.assign({}, r, { x: [r.x[0], -1.09] }) : r),
       build(K) {
-        const P = K.paint, S = K.strp, B = K.black, CH = K.chrome, G = K.GLASS, D = [0.09, 0.09, 0.1], IN = [0.36, 0.2, 0.12], TON = [0.34, 0.36, 0.4], W = [0.94, 0.94, 0.91];
+        const P = K.paint, S = K.strp, B = K.black, CH = K.chrome, G = K.GLASS, D = [0.27, 0.27, 0.29], IN = [0.36, 0.2, 0.12], TON = [0.34, 0.36, 0.4], W = [0.94, 0.94, 0.91];
         // ---- the shell: the paint; the cockpit's top open; the sills a shade darker, black ledges in the arches ----
         const L = K.loft(K.secs(K.body.secs), (k, e, kind, at) => {
           if (at.end) return P;
