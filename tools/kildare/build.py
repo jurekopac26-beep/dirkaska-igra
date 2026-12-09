@@ -342,6 +342,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the road's surfaces (Core: def.surf, m after the start line): gravel (makadam) where OSM's raceways are gravel, the rallycross's own: the
     // double right after the start and the gravel straight up the west side; asphalt elsewhere
     surf: %(surf)s,
+    // the commentator's own lines (Comm, game.js ownLine): a race of one lap; the longer races use the common welcome and start
+    comm: {
+      introOne: ["Welcome to {track}, a short rallycross track west of Dublin! One lap of tarmac and gravel, and you start {grid}.", "Here we are in County Kildare. Just over a kilometre, two hairpins and two stretches of gravel. One lap, and you line up {grid}.", "Welcome to {track}! Flat and tight, {cars} cars on one short lap. You start {grid}, so make every corner count!"],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
