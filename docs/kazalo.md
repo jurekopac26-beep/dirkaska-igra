@@ -332,7 +332,6 @@ Naslovi `/*  <naslov>`: telesa avtov `car body definitions`, nova vozila `the ne
 | balea | Bâlea, Romunija | balea | `js/world-prelaz.js` (`buildPrelaz`, videz `PL_LOOK.balea`: portal predora, žičnica, jezero, ovce) |
 | hafit | Džebel Hafit, Združeni arabski emirati | hafit | `js/world-hafit.js` (`PL_LOOK.hafit` za `buildPrelaz`: cestne svetilke ob ločilnem pasu, hiše z ravnimi strehami, akacije, razgledišče; rumena leva robna črta `edgeL` v `js/world-prelaz.js`) |
 | kudowa | Kudowa-Zdrój, Poljska | kudowa | `js/world-kudowa.js` (`PL_LOOK.kudowa` za `buildPrelaz`: smrekov in bukov gozd tik ob cesti, jase, peščenjak, hiše Kudowe Górne s strmimi strehami) |
-| meteora | Meteora, Grčija | meteora | `js/world-meteora.js` (`PL_LOOK.meteora` za `buildPrelaz`: sivi konglomeratni stebri na skalnih celicah rabe tal, samostani po obrisih iz OSM: kamnite stene, opečnate strehe, kupola na skupino) |
 | chamarel | Chamarel, Mavricij | chamarel | `js/world-chamarel.js` (`PL_LOOK.chamarel` za `buildPrelaz`: tropski gozd `L.trop`, rdeče-rjave brežine, razgledišče z zidcem iz bazalta `L.pre`, sladkorni trs `L.extra`; levi promet `def.leftHand`) |
 | gudauri | Gudauri, Gruzija | gudauri | `js/world-prelaz.js` (`buildPrelaz`, videz `PL_LOOK.gudauri`: hoteli in apartmajski bloki (`hotels`), sedežnice s sedeži (`chairs`), daljnovod, plazovna galerija (`portal: 2`), ovce) |
 | kanaba | Kanaba, Uganda | kanaba | `js/world-prelaz.js` (`buildPrelaz`, videz `PL_LOOK.kanaba`: zelena polja na rdeči prsti, pločevinaste strehe, drobnica; vožnja po levi) |
