@@ -51,5 +51,4 @@ Viri za 13–16 (dostop 3. 12. 2026, samo mere): [a] paultan.org in wapcar.my, t
 ## Stanje
 
 - MUNGO, BIVOL, BANTENG, VARAN, GAVIAL, NOSAN, LORI, GAUR, GIBON, BINTURONG, DUHEC: narejeni (`js/promet/`, test `tests/promet-jaz.test.mjs` na Isuni), na veji `promet/regija-jaz`, PR #1413.
-- #10–12 narejeni (GIBON, BINTURONG, DUHEC). #13–16 narejeni (NILGAJ, ANOA, ČITAL, TUPAJA; naročilo 3. 12.). Naprej: samo #6 avtoriksa, po odločitvi (kartica avtoriksa-1413).
-  Avtoriksa (tri kolesa) čaka odločitev (stran Odločitve).
+- #10–12 narejeni (GIBON, BINTURONG, DUHEC). #13–16 narejeni (NILGAJ, ANOA, ČITAL, TUPAJA; naročilo 3. 12.). #1413 je končan: brez avtorikše (Matej 9. 12., `promet-zbirna-regije-0812`).

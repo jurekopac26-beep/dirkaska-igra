@@ -22,7 +22,7 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 | 1 | takin | TAKIN | kompaktni SUV (5 vrat, dvig), vse tri države; KR 1. in 3. mesto, CN 47 % trga | 4,6 m × 1,86 | bela, srebrna, sivomodra, biserna | [1], [3], [5] |
 | 2 | makak | MAKAK | visok kei avto z drsnimi zadnjimi vrati, JP (kei 35–38 % trga; najbolj prodajan kei) | 3,4 m × 1,48 × 1,79 | bela, bež, svetlo modra, rožnata | [1], [2] |
 | 3 | fazan | FAZAN | kompaktna limuzina (3 prostori), CN 37 % (limuzine in kombilimuzine), KR | 4,65 m × 1,8 × 1,45 | bela, srebrna, svetlo siva, rdeča | [3], [4], [5] |
-| 4 | (čaka) | (ime čaka odločitev) | enoprostorec z drsnimi vrati, JP, KR 2. mesto, CN | 4,7 m × 1,75 × 1,87 | bela, srebrna, biserna | [1], [4], [5] |
+| 4 | serau | SERAU (še ni narejen) | enoprostorec z drsnimi vrati, JP, KR 2. mesto, CN | 4,7 m × 1,75 × 1,87 | bela, srebrna, biserna | [1], [4], [5] |
 | 5 | jak | JAK | lahki tovornjak s kabino nad motorjem (1 t), KR najbolj prodajano gospodarsko, CN | 5,1 m × 1,74 × 1,97 | bela, svetlo modra, svetlo siva, modra | [5], [6] |
 | 6 | mandarinka | MANDARINKA | kei kombilimuzina z nižjo streho, JP | 3,4 m × 1,48 × 1,5 | bela, svetlo rumena, metina, sivka | [1], [2] |
 | 7 | goral | GORAL | kompaktna kombilimuzina (hibrid), JP | 3,95 m × 1,7 × 1,45 | bela, srebrna, svetlo modra, staro rožnata | [2] |
@@ -41,7 +41,7 @@ Irohazaka, Suzuka; Južna Koreja 1: Seoul; Kitajska 1: Tianmen). Imena modelov i
 | 20 | siamang | SIAMANG | kompaktni električni SUV, CN | 4,455 m × 1,875 × 1,615 | modrozelena | [7], [8] |
 
 Ime ŽERJAV je zasedeno (tovornjak v garaži, PR #1173), zato je limuzina FAZAN (zlati fazan, Kitajska; `ord` 143, predloga TAKIN,
-znižana). Ime PANDA je tudi ime modela avtomobila: vozilo 4 čaka odločitev o imenu.
+znižana). Ime PANDA je tudi ime modela avtomobila; vozilo 4 je SERAU (japonski serau, gorska kozja antilopa; Matej 9. 12., `promet-zbirna-regije-0812`), izdelava je odprta.
 
 Vozila 5–7 (`ord` 144–146): JAK (Tibet, Himalaja), predloga NOSAN, keson na okvirju nad zadnjimi kolesi (brez zadnjega loka);
 MANDARINKA (mandarinka, raca Vzhodne Azije), predloga MAKAK z nižjo streho; GORAL (gorska kozja antilopa Vzhodne Azije), predloga ALPAKA.

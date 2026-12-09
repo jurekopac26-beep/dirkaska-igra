@@ -159,7 +159,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
-### `promet-oce-stari` (#1414)
+### `promet-oce-stari` (#1414) — odgovorjeno 9. 12. 2026: vsi trije pod 1400 (`promet-zbirna-regije-0812`)
 
 Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 trikotnikov (2070, 1498, 1684; lastni proračuni 2150, 1600, 1800, testi zeleni). Novi NUMBAT, EHIDNA, KVOL, BANDIKUT, TAJPAN so do 1400. Slika prej/potem: `docs/kanali/slike/biketraveler/promet-oce-stari.jpg` (veja `claude/kanal-biketraveler`; potem = prototip v brskalniku, koda na veji ni spremenjena). Umik iz prometa ni med možnostmi: vrsti 2 in 6 seznama najbolj prodajanih bi ostali brez vozila.
 
@@ -172,6 +172,7 @@ Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 t
 1. **Živali nad 1400 (#1414):** na veji je že commit `8b3dbf8`: KENGURU 1399, KOALA 1366, VOMBAT 1393 (manj zaobljenih robov, nalepke kot trakovi). Kartica `promet-oce-stari` je še odprta. Izbire: (1) ok, vsi trije pod 1400, kot je na veji (priporočeno, kartica se zapre); (2) KENGURU nazaj na 2070 kot izjema (možnost 3 s kartice).
 2. **#1413 (Južna Azija):** odprto samo vozilo #6 avtoriksa (tri kolesa), kartica `avtoriksa-1413`. Izbire: (1) brez avtorikše, #1413 je končan (priporočeno za 1.0); (2) avtoriksa kot novo vozilo po odločitvi s kartice.
 3. **#1412 (Vzhodna Azija), vozili 3 in 4:** 3 = FAZAN (ŽERJAV je tovornjak v garaži, #1173); 4 = enoprostorec z drsnimi vrati brez imena (PANDA je ime modela avta). Izbire: (1) FAZAN ok, 4 = SERAU (japonski serau; priporočeno, ime še ni rabljeno, LORI je že v #1413); (2) FAZAN ok, 4 izpade iz seznama do odločitve; (3) drugo ime (v opombo).
+- **Odgovor** (9. 12. 2026, Matej na strani Odločitve): **1**, vse po priporočilu. Živali ostanejo pod 1400, #1413 brez avtorikše, #1412 FAZAN in SERAU (izdelava SERAU odprta).
 4. **Opomba:** VAZ 18 (limuzina, ki je v `regija-vaz` imela isti id `dzejran` kot žival v `regija-kav`) je zdaj `mosusar` MOŠUSAR. Golden na veji je kot na `main`; osvežitev samo z `golden.yml` v Actions.
 
 ## Preklic

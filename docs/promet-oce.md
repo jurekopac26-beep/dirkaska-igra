@@ -76,3 +76,5 @@ Ostala vozila niso na seznamu, so pa pogosta in ostanejo: DINGO (hatchback, vozn
 KUKABURA (rabljen karavan, Fidži, Samoa), KUSKUS (MPV, Fidži), DUGONG (minibus PNG ~7 %). Nobeno ni očitno napačno za regijo.
 Obstoječa vozila se z merami seznama ujemajo (±2 cm); KENGURU in VOMBAT dobita sivo barvo (siva ~16 % novih vozil). Nova `ord`: 261–265 (prosta na vseh vejah `promet/*`; Afrika ima 183–194).
 Trikotniki zunaj (Normal, `Render.kitInfo`): NUMBAT 1400 (oblika iz ARUI, `promet/regija-bv`), EHIDNA 1378 (iz RUŠEVCA, `promet/regija-sev`, brez zimskega videza), KVOL 1400, BANDIKUT 1400, TAJPAN 1394 (brez strešnega krila, en reflektor v luči, brez stopnic in izpuha pri KVOLU). Starejši KENGURU 2070 → 1399, KOALA 1498 → 1366, VOMBAT 1684 → 1393 (manj zaobljenih robov: loki, luči, palice, nalepke kot trakovi; videz enak).
+
+Odločitev 9. 12. (Matej, `promet-zbirna-regije-0812`): KENGURU 1399, KOALA 1366, VOMBAT 1393 pod 1400 (`8b3dbf8`), brez izjeme; kartica `promet-oce-stari` je zaprta.
