@@ -1,6 +1,6 @@
 # Kanaba, Uganda: dan dirke
 
-Oprema ob zaprti cesti na dan dirke, samo za Kanabo, v lastnem graditelju `js/world-kanaba-dan.js` (ni skupni gradnik s parametri). Zastavica `KD_ON` je na `main` izklopljena. Privzeta je možnost B, ki začne veljati po »ok« na kartici `dd-kanaba` (`docs/vprasanja.md`). Za ogled v brskalniku: `?dan=A`, `?dan=B`, `?dan=C`; `?dan=0` izklopi. Fizika vožnje ostane enaka; vse je statično v kosih pokrajine.
+Oprema ob zaprti cesti na dan dirke, samo za Kanabo, v lastnem graditelju `js/world-kanaba-dan.js` (ni skupni gradnik s parametri). Odločitev 9. 12. 2026 (kartica `dd-kanaba`, `docs/vprasanja.md`): **C polno**; zastavica `KD_ON` je vklopljena, privzeta je C (slika `docs/slike/kanaba-dan-dirke/C-1.webp`). Za ogled v brskalniku: `?dan=A`, `?dan=B`, `?dan=C`; `?dan=0` izklopi. Fizika vožnje ostane enaka; vse je statično v kosih pokrajine.
 
 ## Raziskava (9. 12. 2026)
 
@@ -35,8 +35,8 @@ Oprema ob zaprti cesti na dan dirke, samo za Kanabo, v lastnem graditelju `js/wo
 |---|---|---|---|---|---|
 | brez | – | – | – | 215 (256) | 609 (675) |
 | A skromno | zapori, policija in rešilec na startu in cilju; redar pred vsako drugo serpentino; točke redarjev pri vasi | 11 | 13 | 215 (255) | 609 (675) |
-| **B srednje (priporočeno)** | kot A, še trak na startu, cilju in pri vaseh, 2 šotora na startu in cilju, varnostni avto z zvočniki, redar in gasilni aparat pred vsakim ostrim ovinkom | 37 | 41 | 216 (256) | 611 (679) |
-| C polno | kot B, še minibusi ekip, boda-bode pri vasi, več šotorov, nekaj majhnih skupin za trakom na Serpentini | 44 | 46 | 216 (255) | 608 (674) |
+| B srednje (bila priporočena) | kot A, še trak na startu, cilju in pri vaseh, 2 šotora na startu in cilju, varnostni avto z zvočniki, redar in gasilni aparat pred vsakim ostrim ovinkom | 37 | 41 | 216 (256) | 611 (679) |
+| **C polno (izbrano 9. 12.)** | kot B, še minibusi ekip, boda-bode pri vasi, več šotorov, nekaj majhnih skupin za trakom na Serpentini | 44 | 46 | 216 (255) | 608 (674) |
 
 Merjeno v brskalniku po vzorcu proračuna za telefon. Mejo določa `tests/golden/perf.json` za Kanabo: klici 210 (največ 271), oglišča 620 tisoč (največ 789 tisoč). Vse možnosti so pod mejo in ne dodajo novih klicev risanja.
 

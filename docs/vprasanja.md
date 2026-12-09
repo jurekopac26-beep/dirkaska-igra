@@ -172,6 +172,8 @@ Dan dirke na Kanabi (`js/world-kanaba-dan.js`, raziskava `docs/proge/kanaba-dan-
 3. C polno: kot B, še minibusi ekip, boda-bode in nekaj majhnih skupin za trakom (44 ljudi, 46 predmetov).
 4. Ne, brez dneva dirke.
 
+Odločeno 9. 12. 2026: **C**. Vklopljeno na veji `dodelava/kanaba-dan-dirke`, slika `docs/slike/kanaba-dan-dirke/C-1.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

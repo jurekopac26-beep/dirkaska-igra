@@ -8,7 +8,7 @@
    material, no new draw call), beyond the barrier line: nothing here collides. The people go into the builder's crowd as staff; own random
    stream. Three options (docs/vprasanja.md, dd-kanaba): A modest (the closures, the marshals' posts, the ambulances), B middle (A, the tape at
    the start, the finish, the viewpoint and the village, a marshal at each tight bend, the canopies, the safety car), C full (B, the crews'
-   minibuses, boda-bodas parked by the village, more canopies and a few small groups behind the tape). Off on main until the »ok« (KD_ON);
+   minibuses, boda-bodas parked by the village, more canopies and a few small groups behind the tape). On since the »ok« of 9. 12. 2026 (KD_ON, C);
    ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
   const LOOK = API.PL_LOOK.kanaba;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const KD_ON = false, KD_DEF = 'B';   // (the recommended option, shown once KD_ON is true: after the »ok«)
+  const KD_ON = true, KD_DEF = 'C';   // (the »ok« of 9. 12. 2026: C, full)
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
