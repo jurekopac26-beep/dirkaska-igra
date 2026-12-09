@@ -48,3 +48,10 @@ Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga
   - **Živali** (`def.zivali`): podivjane koze na policah in v makiji, kot so značilne za Tramuntano, ter ovce na starih terasah. Ob cesti sta kamnito korito in smerokaz pešpoti.
   - **Vreme**: dež je redek (`rainP` 0,15), ker so poletja suha in dežuje jeseni in pozimi. Nebo je jasno, z redkimi tankimi oblaki (`cloudTh` 0,15).
   - Številk ovinkov (`turnNos`) ni, ker za pravo število ovinkov ni vira. Serpentine 1–12 igra že šteje.
+
+## Dan dirke (9. 12. 2026, jure.kopac26, `js/world-sacalobra-dan.js`)
+
+- Viri: FIA, Mednarodni športni pravilnik, dodatek I (kontrolni znaki 70 cm: rumen začetek cone, rdeč kontrola, bež konec, ~25 m narazen; rumen ~100 m pred letečim ciljem, stop ~200 m za njim); navodila za redarje (oranžni jopiči, rdeč trak, kjer gledalci ne smejo stati); OSM za cesto Ma-2141. Fotografij nismo uporabili.
+- V resnici se vozi navzgor (od pristanišča do Ma-10), v igri navzdol: razporeditev je postavljena na začetek in cilj igre.
+- Zapore na obeh koncih (znak prepovedi, jeklene ograje), znaki na drogovih, rdeč trak, redarji, vozilo organizatorja z rumeno lučjo; vse za zidci, brez trkov, brez novih gledalcev, brez napisov.
+- Možnosti `?dan=a|b|c|0` (privzeto `a`); kartica `sacalobra-dan-dirke` na strani Odločitve. Obremenitev: klici 291 → 291, oglišča 894,5k → 896,9k.
