@@ -1,12 +1,15 @@
 /* Hiva: the race day beside the road (World.ext.hivaDan, called by buildHiva in js/world-hiva.js before the spectators and the trees).
    Research: docs/proge/hiva-dan-dirke.md (no footage of a race on these streets exists: what is sourced is the national flag, the yellow
-   background of Uzbekistan's temporary road signs, the traffic police's dark-blue uniform and that city streets are closed for a sports event;
-   the rest is the ordinary kit of a closed street, kept plain). Three options (docs/vprasanja.md, dd-hiva):
+   background of Uzbekistan's temporary road signs, the traffic police's dark-blue uniform, that city streets are closed for a sports event
+   and that the one race this town has, a mass run, gathers its people on the square before the West gate; the rest is the ordinary kit
+   of a closed street, kept plain). Three options (docs/vprasanja.md, dd-hiva):
      A modest: every side road closed where it meets the course (a row of plastic barriers, a yellow temporary sign, a police officer, at
        some a patrol car across it), a few marshals at the start;
-     B medium: A and steel crowd fences behind the barriers at the gates, a few spectators behind them, white canopies, an ambulance and
-       portable toilets by the start, the national flag on masts at the line;
-     C full: B and camera scaffolds, red and white tape along the squares, light service vehicles, more fences and flags.
+     B medium: A and steel crowd fences behind the barriers at the gates, a few spectators behind them, the gathering place on the square
+       before the West gate (white canopies in one straight row with a table under each, portable toilets in a row at its end), an
+       ambulance by the start, the national flag on masts at the line;
+     C full: B and camera scaffolds, red and white tape along the squares, the organisers' light vehicles parked in a row behind the
+       canopies, a row of flags along the West gate's square, more fences.
    Matej chose C (9. 12. 2026, dd-hiva): on by default; ?dan=A|B shows the others, ?dan=0 none (tools/shot.mjs --q dan=B).
    Everything is static scenery in the builder's chunks (no new material, no new draw call where a chunk is drawn already), at or beyond the
    barrier line or across a side road: out of the cars' reach, nothing collides; the driving does not change. The people go into the
@@ -47,6 +50,9 @@
     const free = (p, r, d0) => dd(p.x, p.z) >= d0 && !hard(p.x, p.z, r + 1) && !taken(p.x, p.z, r) && !onSide(p.x, p.z, r);
     const claim = (p, r) => { mine.push([p.x, p.z, r]); CR.avoid(p.x, p.z, r + 0.3); K.exclPush(p.x, p.z, r + 0.5); return p; };
     const spot = (sa, sb, side, exs, r, d0) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, d0)) return claim(p, r); } return null; };
+    // a straight row from an anchor: u metres along the road's heading there, v metres further out (canopies, cabins and parked vehicles
+    // stand in a line with one heading, not along the kerb's curve)
+    const rowPt = (a, u, v) => { const x = a.x + a.tx * u + a.ox * v, z = a.z + a.tz * u + a.oz * v; return { x, z, y: gy(x, z), rot: a.rot, tx: a.tx, tz: a.tz, ox: a.ox, oz: a.oz, side: a.side }; };
     const G = (x, z) => scen.get(x, z);
     let nP = 0, nV = 0;
 
@@ -82,6 +88,7 @@
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15, 0.06, p.rot, POLE, null, true);
       box(g, p.x, y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.08), p.rot + PI / 4);
     };
+    const table = (p) => box(G(p.x, p.z), p.x, p.y - 0.03, p.z, 2.3, 0.74, 0.7, p.rot, [0.8, 0.72, 0.56], [0.9, 0.9, 0.88], true);   // a folding table, a light cloth on it
     const toilet = (p) => { const g = G(p.x, p.z), y = p.y - 0.03, r = Math.atan2(-p.oz, -p.ox), col = [0.3, 0.52, 0.66];
       box(g, p.x, y, p.z, 1.15, 2.2, 1.15, r, col, null, true); box(g, p.x, y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true); };
     const lightBar = (g, x, y, z, rot, c2) => box(g, x, y, z, 0.22, 0.12, 1.1, rot, [0.9, 0.9, 0.92], c2, true);
@@ -116,32 +123,46 @@
       nClosed++;
     });
 
-    /* ---- the start (the white walls and the catch fence by the line): marshals; from B a canopy, an ambulance, toilets and the flag ---- */
+    /* ---- the start (the white walls and the catch fence by the line): marshals; from B an ambulance and the flag at the line ---- */
     const sS = K.sStart, side0 = (() => { let a = 0, b = 0; for (let d = -60; d <= 40; d += 10) { if (free(pt(sS + d, 1, 6), 2, 4)) a++; if (free(pt(sS + d, -1, 6), 2, 4)) b++; } return a >= b ? 1 : -1; })();
     for (let k = 0; k < (lvl > 1 ? 4 : 2); k++) marshal(pt(sS - 20 + k * 14, k % 2 ? side0 : -side0, 0.9), k);
     if (lvl > 1) {
-      for (let k = 0; k < (lvl > 2 ? 3 : 2); k++) { const p = spot(sS - 70 + k * 12, sS - 30 + k * 12, side0, [5, 7, 9], 2.2, 3); if (p) canopy(p, k === 1 ? [0.2, 0.42, 0.72] : WHITE); }
       const am = spot(sS - 95, sS - 40, side0, [5.5, 8, 10.5], 2.6, 3); if (am) ambulance(am, am.rot);
-      for (let k = 0, s = sS - 110; k < 2; k++, s += 1.4) { const p = spot(s, s + 20, side0, [3.2, 4.5], 0.7, 2.2); if (p) toilet(p); }
       for (const sd of [-1, 1]) for (const d of [-14, -8]) { const p = pt(sS + d, sd, 2.6); if (!hard(p.x, p.z, 0.5) && !onSide(p.x, p.z, 0.5)) flag(p); }
     }
 
-    /* ---- the gates (the squares before them): crowd fences ~1.2 m behind the barrier, a few spectators behind; C adds tape, a scaffold ---- */
+    /* ---- the gathering place on the square before the West gate, on the side away from the wall (the town's run hands out its start packs
+       and gathers there, docs/proge/hiva-dan-dirke.md): white canopies in one straight row, a table under each and two of the staff, the
+       portable toilets in a row at its end; C adds the organisers' light vehicles parked side by side behind the canopies and a camera
+       scaffold at the row's other end, off the monument's wall ---- */
+    const hub = (s0) => {
+      const out = (() => { let a = 0, b = 0; for (let d = -30; d <= 30; d += 10) { if (free(pt(s0 + d, 1, 8), 2, 4)) a++; if (free(pt(s0 + d, -1, 8), 2, 4)) b++; } return a > b ? 1 : -1; })();
+      const n = lvl > 2 ? 4 : 2, nT = lvl > 2 ? 3 : 2, us = Array.from({ length: n }, (_, k) => (k - (n - 1) / 2) * 3.3), uT = Array.from({ length: nT }, (_, j) => us[0] - 4.6 - j * 1.25);
+      const fits = (a) => us.concat(uT, lvl > 2 ? [us[n - 1] + 5.5] : []).every(u => free(rowPt(a, u, 0), 2, 3.5));
+      let a = null; for (const ex of [6.5, 8.5, 10.5]) { for (let d = 0; d <= 16 && !a; d += 4) for (const s of d ? [s0 - d, s0 + d] : [s0]) { const q = pt(s, out, ex); if (fits(q)) { a = q; break; } } if (a) break; }
+      if (!a) return out;
+      us.forEach((u, k) => { const p = claim(rowPt(a, u, 0), 2.2); canopy(p, WHITE); table(rowPt(a, u, -0.7)); if (k === 0 || k === n - 1) { const m = rowPt(a, u + 0.3, 0.2); man(m.x, m.z, -a.ox, -a.oz, k ? HIO : HIY); } });
+      uT.forEach(u => toilet(claim(rowPt(a, u, 0.9), 0.7)));
+      if (lvl > 2) {
+        scaffold(claim(rowPt(a, us[n - 1] + 5.5, 0), 1.6));
+        for (let k = 0; k < 3; k++) { const p = rowPt(a, (k - 1) * 3.1, 7.6); if (dd(p.x, p.z) < 3 || hard(p.x, p.z, 3) || onSide(p.x, p.z, 2.4)) continue; claim(p, 1.5); service(p, p.rot + PI / 2); }
+        for (const d of [-30, -10, 10, 30]) { const p = pt(s0 + d, out, 2.6); if (!hard(p.x, p.z, 0.5) && !onSide(p.x, p.z, 0.5) && !taken(p.x, p.z, 0.5)) flag(p); }   // (the flags in an even row along the square's fence)
+      }
+      return out;
+    };
+
+    /* ---- the gates (the squares before them): crowd fences ~1.2 m behind the barrier, a few spectators behind; C adds tape ---- */
     if (lvl > 1) {
       const at = {}; for (const q of K.names || []) at[q.n] = q.d !== undefined ? q.d : null;
       const G3 = [['Zahodna vrata', 40, 1], ['Vzhodna vrata', 30, 2], ['Južna vrata', 30, 2]].concat(lvl > 2 ? [['Severna vrata', 26, 3], ['Zunanje mesto', 26, 3]] : []);
       for (const [nm, half, w] of G3) { const s0 = at[nm]; if (s0 == null) continue;
+        if (w === 1) hub(s0);
         for (const side of [-1, 1]) { const n = fenceRow(s0 - half, s0 + half, side, 1.2); if (n > 3 && (w === 1 || lvl > 2)) rows(s0 - half * 0.5, s0 + half * 0.5, side, 2.1, 1, 0.22); }
         if (lvl > 2) { tape(s0 - half - 40, s0 - half, 1, 0.8); tape(s0 + half, s0 + half + 40, -1, 0.8);
-          const sc = spot(s0 - 20, s0 + 20, 1, [6, 8, 10], 1.6, 4) || spot(s0 - 20, s0 + 20, -1, [6, 8, 10], 1.6, 4); if (sc && w === 1) scaffold(sc);
           for (let k = 0; k < 2; k++) marshal(pt(s0 - half + 4 + k * (half * 2 - 8), k ? 1 : -1, 0.8), k); }
       }
     }
-    if (lvl > 2) {   // the start, full: a scaffold over the line, light service vehicles, the flag along the south wall's end
-      const sc = spot(sS + 20, sS + 60, side0, [6, 8, 10], 1.6, 4); if (sc) scaffold(sc);
-      for (let k = 0, s = sS - 140; k < 3; k++) { const p = spot(s, s + 30, side0, [6, 8.5], 2.6, 3); if (p) { service(p, p.rot + (k % 2 ? PI : 0)); s = p.s + 6; } }
-      for (let d = -96; d <= -30; d += 22) { const p = pt(sS + d, -side0, 2.6); if (!hard(p.x, p.z, 0.5) && !onSide(p.x, p.z, 0.5)) flag(p); }
-    }
+    if (lvl > 2) { const sc = spot(sS + 20, sS + 60, side0, [6, 8, 10], 1.6, 4); if (sc) scaffold(sc); }   // the start, full: a camera scaffold past the line
     return { option: opt, closed: nClosed, people: nP, vehicles: nV };
   };
 })();

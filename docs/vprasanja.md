@@ -226,3 +226,4 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
   2. B srednje (priporočeno): A in jeklene ograje pri treh vratih, ena vrsta gledalcev pri Zahodnih vratih, nadstreški, reševalno vozilo, stranišča, zastave ob cilju; `B-2920`, `B-150`
   3. C polno: B in ograje pri vseh vratih, odri za kamere, trak, servisna vozila, več zastav; `C-2920`, `C-150`
 - **Odgovor** (9. 12. 2026, Matejeve odločitve 18.00 v #1627): **C (polno)**; privzeto vklopljeno, slika `C-1`.
+- Dodelava po odločitvi 18.20 (več raziskave): zbirno mesto (nadstreški z mizami, stranišča, vozila organizatorja, zastave, oder) je v B in C prestavljeno s starta na trg pred Zahodnimi vrati, kot po virih; prej / potem `C-150-prej` → `C-150`, `C-2920-prej` → `C-2920`.
