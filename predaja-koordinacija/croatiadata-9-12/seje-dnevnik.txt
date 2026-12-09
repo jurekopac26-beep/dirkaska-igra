@@ -103,3 +103,4 @@
 20.10 LZke: #1711 90bedf3, #1717 24bcbbd, #1712 f4ae386 na C (preverjeno na origin), arhivirana; Ldoj #1330 sporočilo za start
 20.20 krog-2005 končan: arhivirani Ldoj #1330, J4Nk #1532, EZCr #1602, GNpV #1660, Jj5R #1661, KEAe #743, J4oK #1201, KZef #1203, HoBx #1515, HXdK #1516 (#1516 12 testov pade); J7JN: okolja ne spreminjaj; tečejo M7Lg, KXEJ, J7JN, KWUA, JyJB, JLTt, FEck; Jqhn/MYfh čakata »Zavrzi«
 20.21 STANJE 20.20 objavljeno (PATCH + #382 + #1626); dodana napaka #1201/#1203 (nočna člana spojena); predaja novi koordinaciji
+20.28 nova koordinacija (session_01BFNqNKEDcjMTDXUvaK1Ub3) prevzela; send_later 19:37Z, 19:57Z; Matej 20.25 (#1626 7562948182) prebran, odgovor v #1626; J7JN: ustavi podagenta z update_environment; kandidati vsi v-delu drugih – brez novih sej; teče 9+1
