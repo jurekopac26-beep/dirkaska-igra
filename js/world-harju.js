@@ -1020,6 +1020,9 @@
       out.dyn.wet = { puddles: m, road: kMat, ground: gMat, base: { sh: kMat.shininess, sp: kMat.specular.getHex() } };
     }
 
+    // race day as the organisers run it (the tape, the marshals, the first aid, the rescue, the entrances, the water): its own builder, js/world-harju-dan.js (def.danDirke)
+    if (World.ext.harjuDan) out.danDirke = World.ext.harjuDan({ def, scen, CR, hard, exclPush, sAt, gy: hjGround, nearDD, gIdx, fans: SHIRTS });
+
     /* ---- finish the meshes, the sky: the TV helicopter with the car (as on Ouninpohja) ---- */
     bch.addTo(root, fMat, true, true);
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup); scen.addTo(sceneryGroup, matV, true, true);
