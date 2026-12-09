@@ -163,7 +163,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
-### `krasnahorka-dan-dirke`
+### `krasnahorka-dan-dirke` (odločeno 9. 12. 2026 ob 17.35: 2, gume in mreža; #1621)
 
 Krásna Hôrka, dan dirke (`js/world-krasnahorka-dan.js`, PR #1235; slike `docs/slike/krasnahorka-dan-dirke/`): ob progi redarske točke (redarji v oranžnem in rumenem, zastavica, gasilni aparat), trak na lesenih kolih, zaprte stranske ceste s pregrado, pri štartu šotora, reševalno in gasilsko vozilo, WC, pri cilju zaščita in šotor; nekaj gledalcev le na razgledišču. Vse za črto ograje, brez trkov. Razlika je v zaščiti zunaj ostrih ovinkov in pri cilju. Kaj naj bo?
 

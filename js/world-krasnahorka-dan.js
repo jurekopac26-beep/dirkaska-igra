@@ -8,12 +8,12 @@
    no new draw call) and stands at or beyond the barrier line, or behind a side road's gate: out of the cars' reach, nothing here collides.
    The people go into the builder's crowd as staff. Own random stream: the builder's is not drawn from.
    VAR: 'A' (bales, tape, marshals: the sources), 'B' (tyre walls and orange mesh instead of the bales), 'C' (only tape, marshals, cones
-   and the closures). The menu's decision card: docs/vprasanja.md, »Krásna Hôrka: dan dirke«. */
+   and the closures); the game runs B. The decision card: docs/vprasanja.md, »Krásna Hôrka: dan dirke«. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  // ?dan=B|C only for the options' pictures (tools/shot.mjs --q dan=B); the game itself always runs A
-  const VAR = (() => { try { const v = new URLSearchParams(location.search).get('dan'); return v === 'B' || v === 'C' ? v : 'A'; } catch (e) { return 'A'; } })();
+  // B: the user's choice (9. 12. 2026, 17.35, #1621); ?dan=A|C only for the options' pictures (tools/shot.mjs --q dan=A)
+  const VAR = (() => { try { const v = new URLSearchParams(location.search).get('dan'); return v === 'A' || v === 'C' ? v : 'B'; } catch (e) { return 'B'; } })();
 
   World.ext.krasnahorkaDan = function (ctx) {
     const API = World.api, { box, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng } = API, T = API.T;
