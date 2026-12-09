@@ -66,7 +66,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Serpentina 13 · 1.294 m","d":2139.2,"say":["Thirteen, the bends are stacked like a staircase!"]},
       {"n":"Cascata Rio do Rastro","d":2168.6,"say":["The waterfall of the Rio do Rastro, right beside the road!","Past the waterfall, nearly at the top!","The waterfall, and the drovers' monument right by it!"]},
       {"n":"Serpentina 14 · 1.309 m","d":2305.8,"say":["Hairpin fourteen, past the waterfall and up!","Fourteen! The cliff hangs right over the road here!"]},
-      {"n":"Serpentina 15 · 1.320 m","d":2448.7,"say":["Hairpin fifteen, three more to the top!","Fifteen, the mist is never far away up here!"]},
+      {"n":"Serpentina 15 · 1.320 m","d":2448.7,"say":["Hairpin fifteen, two more to the top!","Fifteen, the mist is never far away up here!"]},
       {"n":"Serpentina 16 · 1.329 m","d":2571.6,"say":["Hairpin sixteen, the last of the ladder!","Sixteen! Nearly at the top of the escarpment!","Sixteen, right below the little viewpoint by pole fifty-five!"]},
       {"n":"Serpentina 17 · 1.344 m","d":2738.1,"say":["The last bend, number seventeen, and up onto the plateau!","Seventeen! Out of the hairpins and onto the top!"]},
       {"n":"Alto da Serra · 1.389 m","d":3096,"say":["Up on the plateau! The araucarias of the Serra Geral!","On top of the escarpment, one kilometre to the viewpoint!"]},

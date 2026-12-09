@@ -62,7 +62,7 @@ Po vzoru Pikes Peak, samo podatki proge (`js/tracks/rastro.js`, `js/lang.js`); g
 
 - Trditev »pri 3,9 km je v resnici ob cesti več kot pol gozda« je s tem **ovržena** tudi na izvirnih 10 m (ne le na 16 m v igri) in se ujema z OSM (2 % gozda, zgoraj). Igra (travišče z araukarijami in gaji) je pravilna, sveta ne spreminjam.
 - Karta višine krošenj (1 m, `canopy`) je tu povsod vrnila 0, tudi v sklenjenem deževnem gozdu, zato je ne uporabljam.
-- Overpass (OSM) iz okolja seje še vedno ni dosegljiv (prekinjena povezava, zrcala zaprta).
+- Overpass (OSM) iz okolja seje še vedno ni dosegljiv (prekinjena povezava, zrcala zaprta). OSM raba tal v razdelku 28. 11. (2 % gozda) je iz zbirke Overture Maps 2026-10-21 (izpis OSM), ne iz Overpass; neposredno v OSM ni preverjena, ujema pa se z WorldCover.
 - **Lasten zvok** (`js/sfx.js`, odmev): motor odmeva od bazaltne stene Serra Geral na serpentinah do 17. ovinka (~1.344 m), na odprti planoti ne (kot pri Los Caracoles, jakost 0,16). Slapovi, ptice v gozdu in veter po višini in odprtosti so že iz skupnih zvokov okolja (`js/sfx-okolje.js`: `falls`, gozd iz `lc`).
 - **Zima**: sneg pozimi ostane (gorska Santa Catarina ima redke snežne dni in pogoste slane od maja do avgusta; Chapman's Peak ima `noSnow`, Rio do Rastro ne).
 
