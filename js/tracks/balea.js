@@ -26,6 +26,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d4e4, sun: 0xfff0d8, sunI: 1.24, sky: 0xb6cff0, gnd: 0x4e5a36, hemiI: 0.6, tint: [1.02, 1.0, 0.97], sat: 1.08, sunOff: [-80, 86, 62], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },   // Bâlea: a clear summer afternoon in the Făgăraș, the sun from the south-west over the ridge (the valley's hairpins in its light)
     say: 'the Transfagarasan',
+    cloudTh: 0.17,   // (a clear alpine summer: between Vršič 0.16 and Pikes 0.18; docs/proge/balea-raziskava.md)
+    zivali: { a: ['chamois', 'bear', 'sheep'], t: [], open: true },   // (above the tree line: chamois, brown bear by the road, sheep on the road; docs/proge/balea-raziskava.md, »Živali«)
     id: 'balea', name: 'Bâlea, Romunija', theme: 'balea', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.5,
     recId: 'balea2',   // (the start on a straight since 15. 11. 2026, 3.53 km: its records and ghost apart from the old 4.03 km road's)
     maxRivals: 95,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line: a bigger field's parking would stand car on car (99 already do, the formula cars)

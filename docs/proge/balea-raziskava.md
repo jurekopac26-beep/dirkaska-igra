@@ -25,9 +25,17 @@
 
 Izpuščeni: ime z osebnim imenom in imena brez podlage na cesti (pravna varnost). Pregled 8. 12. 2026 (OSM API `map`, do 60 m od ceste med startom in ciljem): drugih zemljepisnih imen ni; imena koč, reševalne baze, spominskih znamenj (z osebnimi imeni), trgovin in naprav niso zemljepisna; prelaz `Transfăgărășan` (2.042 m) je ~190 m za ciljem.
 
-## Živali (viri, še ne v igri)
+## Živali (viri; v igri od 9. 12.)
 
-- Gams v alpskem pasu, rjavi medved (tudi ob cesti), srnjad in jelenjad: turistična stran okrožja Sibiu (Făgăraș); medvedi ob Transfăgărășanu: poročila 2024 (preselitev v zatočišče). Ovce na cesti: potopisi. `zivali` za Bâleo še ni (sprememba videza: slike in golden).
+- Gams v alpskem pasu, rjavi medved (tudi ob cesti), srnjad in jelenjad: turistična stran okrožja Sibiu (Făgăraș); medvedi ob Transfăgărășanu: poročila 2024 (preselitev v zatočišče). Ovce na cesti: potopisi. V igri (`zivali`, `open: true`, nad gozdno mejo): gams, rjavi medved, ovce; srnjad in jelenjad ne, ker živita niže v gozdu, ki ga na progi ni. Sprememba videza: golden ponovi Združevanje.
+
+## Zvok in nebo (9. 12.)
+
+- Veter po nadmorski višini: `PLACE` v `js/sfx-okolje.js` (45,60° s. g. š. po OSM jezera, izhodišče 1.768 m po uvozu); prej privzetih 300 m in veter samo na 3,0–3,6 km.
+- Ovce: blejanje ob čredah (samodejno iz `zivali`).
+- Odmev motorja od sten ledeniške krnice okrog jezera (`js/sfx.js`, 0,12; manj kot Los Caracoles 0,16).
+- `cloudTh` 0,17: jasno alpsko poletje med Vršičem (0,16) in Pikes Peakom (0,18).
+- Ostane: zvok potoka Bâlea (svet prelaza `streams` ne riše, zato ni vodnega pasu).
 
 ## Predpostavke (viri jih ne pokrijejo)
 
