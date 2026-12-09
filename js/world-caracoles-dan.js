@@ -84,8 +84,9 @@
       const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);
       box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
       box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); };
-    const bale = (p, k) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.04, r = p.rot + (R() - 0.5) * 0.12;   // two straw bales, one on the other
-      box(g, p.x, y, p.z, 1.0, 0.4, 0.5, r, STRAW, lite(STRAW, 1.08), true); if (k % 3 !== 2) box(g, p.x + p.ox * 0.05, y + 0.4, p.z + p.oz * 0.05, 1.0, 0.4, 0.5, r + (R() - 0.5) * 0.1, STRAW, lite(STRAW, 1.08), true); };
+    // a straw bale, one row (a second one on top only now and then: the phone's vertex budget on the hairpins, tests/golden/perf.json)
+    const bale = (p, k) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.04, r = p.rot + (R() - 0.5) * 0.12;
+      box(g, p.x, y, p.z, 1.0, 0.4, 0.5, r, STRAW, lite(STRAW, 1.08), true); if (k % 6 === 0) box(g, p.x + p.ox * 0.05, y + 0.4, p.z + p.oz * 0.05, 1.0, 0.4, 0.5, r + (R() - 0.5) * 0.1, STRAW, lite(STRAW, 1.08), true); };
     const scaffold = (p) => {   // a camera scaffold: a 3 m deck with a rail, the camera on its stand, its operator
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.2) - 0.05, H = 3 + p.y - y;
       for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.07, H + 1.05, 0.07, p.rot, STEEL, null, true);
