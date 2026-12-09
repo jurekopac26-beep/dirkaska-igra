@@ -1,6 +1,6 @@
 # Santo Antão, Zelenortski otoki: dan dirke
 
-Okrasje ob tlakovani cesti EN1-SA-01 na dan dirke: `js/world-santoantao-dan.js` (`World.ext.santoantaoDan`), en klic iz `js/world-santoantao.js` (za gledalci, pred rastlinami in skalami). Na `main` je izklopljeno (`SD_ON = false`), dokler Matej ne reče »ok«. Za slike se izbere z `?dan=A|B|C` (`?dan=0` nič), privzeta bo B. Vprašanje je na kartici `dd-santoantao` v `docs/vprasanja.md`. Združi se po #1637 (svetloba po kraju).
+Okrasje ob tlakovani cesti EN1-SA-01 na dan dirke: `js/world-santoantao-dan.js` (`World.ext.santoantaoDan`), en klic iz `js/world-santoantao.js` (za gledalci, pred rastlinami in skalami). Matej je 9. 12. izbral **C** (#1626), zato je vklopljeno (`SD_ON = true`, privzeta C). Za slike se izbere z `?dan=A|B|C` (`?dan=0` nič). Vprašanje je na kartici `dd-santoantao` v `docs/vprasanja.md`. Združi se po #1637 (svetloba po kraju).
 
 ## Raziskava (9. 12. 2026)
 
@@ -18,8 +18,8 @@ Okrasje ob tlakovani cesti EN1-SA-01 na dan dirke: `js/world-santoantao-dan.js` 
 | | Kaj | Slike (kamera za avtom; start, vrh grebena, serpentina 2) |
 |---|---|---|
 | A skromno | zapori, redar na vsaki drugi serpentini, reševalna vozila | `docs/slike/santoantao-dan-dirke/A-0.webp`, `A-760.webp`, `A-1205.webp` |
-| **B srednje (priporočeno)** | A, trak, redar na vsaki serpentini in na sedlu, nadstreški na startu in cilju | `B-0.webp`, `B-760.webp`, `B-1205.webp` |
-| C polno | B, več nadstreškov, kombiji in poltovornjaki za zaporama, majhni skupini gledalcev ob 2 serpentinah | `C-0.webp`, `C-760.webp`, `C-1205.webp` |
+| B srednje (priporočeno) | A, trak, redar na vsaki serpentini in na sedlu, nadstreški na startu in cilju | `B-0.webp`, `B-760.webp`, `B-1205.webp` |
+| **C polno (izbrano 9. 12.)** | B, več nadstreškov, kombiji in poltovornjaki za zaporama, majhni skupini gledalcev ob 2 serpentinah | `C-0.webp`, `C-760.webp`, `C-1205.webp` |
 
 - **Postavljeno:** A 10 ljudi in 15 predmetov, B 14 in 17, C 21 in 26.
 - **Obremenitev** (`tools/obremenitev.mjs`, najtežji vzorec): brez dneva dirke 205 klicev in 531,3 tisoč oglišč, s C 203 klicev in 532,4 tisoč oglišč. Statično okrasje gre v obstoječe kose graditelja: brez novih materialov in brez novih klicev. Pod mejami v `tests/golden/perf.json`.

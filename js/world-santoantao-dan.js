@@ -9,7 +9,7 @@
    collides, the driving is unchanged. The people go into the builder's instanced crowd as staff. Own random stream.
    Three options (docs/vprasanja.md, dd-santoantao): A modest (the closures, a marshal at every other hairpin, the ambulances), B middle (A, the
    tape, a marshal at every hairpin and on the saddle, the canopies at the start and the finish), C full (B, more canopies, the minibuses and
-   pick-ups beyond the closures, small groups of spectators at two more hairpins). Off on main until the »ok« (SD_ON); ?dan=A|B|C shows one for
+   pick-ups beyond the closures, small groups of spectators at two more hairpins). On since the »ok« of 9. 12. (C; SD_ON); ?dan=A|B|C shows one for
    the pictures, ?dan=0 none. */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
   const API = World.api, { box, caGround, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const SD_ON = false, SD_DEF = 'B';   // (the recommended option, shown once SD_ON is true: after the »ok«)
+  const SD_ON = true, SD_DEF = 'C';   // (Matej's choice of 9. 12., #1626: C full)
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }

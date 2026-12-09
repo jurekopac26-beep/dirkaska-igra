@@ -172,6 +172,8 @@ Santo Antão, dan dirke ob cesti EN1-SA-01 (`js/world-santoantao-dan.js`, razisk
 3. C polno: B in še kombiji »aluguer« in poltovornjaki za zaporama, majhni skupini gledalcev ob dveh serpentinah.
 4. Ne, brez dneva dirke.
 
+Odločeno 9. 12. (Matej, #1626): **C**, vklopljeno v #1718.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
