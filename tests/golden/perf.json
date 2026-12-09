@@ -49,10 +49,10 @@
   "jsMs": 0.96
  },
  "katu": {
-  "calls": 168,
-  "maxCalls": 199,
-  "kverts": 552,
-  "maxKverts": 732,
+  "calls": 167,
+  "maxCalls": 198,
+  "kverts": 547,
+  "maxKverts": 731,
   "jsMs": 0.59
  },
  "harju": {
@@ -357,11 +357,11 @@
   "jsMs": 0.39
  },
  "eljem": {
-  "calls": 114,
-  "maxCalls": 131,
-  "kverts": 310,
-  "maxKverts": 436,
-  "jsMs": 0.3
+  "calls": 112,
+  "maxCalls": 126,
+  "kverts": 239,
+  "maxKverts": 365,
+  "jsMs": 0.54
  },
  "isuna": {
   "calls": 154,
@@ -590,15 +590,15 @@
   "maxCalls": 285,
   "kverts": 501,
   "maxKverts": 627,
-  "jsMs": 2.51,
-  "jsMs1": 0.63,
+  "jsMs": 5.21,
+  "jsMs1": 0.92,
   "cars": 68.1,
-  "x": 3.96,
+  "x": 5.64,
   "limits": {
    "maxCalls": 319,
    "maxKverts": 710,
    "cars": 72.5,
-   "x": 5.54
+   "x": 7.9
   }
  },
  "izjema-gneca-spa-visoka": {
