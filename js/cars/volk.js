@@ -38,7 +38,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // arches, on the tail under its lamps and on the mirrors; the rally lamps on the bumper, the nose, in the mouth, at the roof's front
       aero: { xf: 2.31, xr: -2.47, w: 0.8, yf: 0.23, yr: 0.3, sill: [-0.95, 0.79], ws: 0.93, ys: 0.28, lipF: [2.24, 0.15, 0.26, 0.1, 1.84], lipR: [-2.4, 0.15, 0.14, 0.15, 1.4], exh: [0.5, 0.07], archIn: 0 },
       hauba: { x0: 1.06, x1: 2.15, w: 0.7, bulge: 0.7, cells: 2 },
-      maska: { x: 2.313, y0: 0.38, lean: 0, yc: 0.38, w: 1.2, h: 0.22, part: 'bumperF' },
+      maska: { x: 2.313, y0: 0.38, lean: 0, yc: 0.38, w: 1.2, h: 0.22, comb: 1.5, part: 'bumperF' },
       zmigavci: { front: { x: 2.31, y: 0.53, z: 0.62, w: 0.12, h: 0.025, part: 'bumperF' }, side: { x: 0.85, y: 0.62, z: 0.95, host: 'body' },
         rear: { x: -2.47, y: 0.72, z: 0.68, part: 'bumperR' }, mirror: { x: 0.87, y: 1.0, z: 0.96, w: 0.11, parts: ['mirrorL', 'mirrorR'] } },
       relijske_luci: { bumper: [2.31, 0.38, 0.3], nose: [2.3, 0.6], intake: [2.313, 0.38, 1.2, 0.22], roof: [0.1, 0.6], pod: [2.25, 0.66, 0.74, 0.6], foot: 0.5, part: 'bumperF' },
@@ -71,7 +71,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // rear quarter over the arch
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.12, 0.3], x: [[-2.4, -1.95], [-1.12, 0.12], [1.06, 2.2]] },
-      nalepke: { side: [[-0.95, -0.15], [0.05, 0.8]], y: [0.5, 0.78], hood: { x: [1.1, 1.9], z: [0.32, 0.6] }, roof: { x: [-1.0, -0.4] } },
+      nalepke: { side: [[-0.95, -0.15], [0.05, 0.8]], y: [0.5, 0.78], hood: { x: [1.2, 1.8], z: [0.32, 0.6] }, roof: { x: [-1.0, -0.4] } },
       soncni_pas: { x: [0.05, 0.15] }, zamasek: { x: -1.5, y: 0.78, z: 0.93, r: 0.045 },
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js: each on the six in the bay over the front axle: the filter on its left, the turbo on its
