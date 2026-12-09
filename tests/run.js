@@ -6,7 +6,11 @@
 //   node tests/run.js browser --shard 2/10        one share of a suite (GitHub runs the browser tests on 10 machines at once, see SECS)
 //   node tests/run.js browser --shard 2/10 --list only print which tests that share has
 //   node tests/run.js --related   only the tests related to what changed against main (npm run test:related; see RELATED below)
+//                 a test passed on exactly this code is not run again: a stopped run, started again, goes on (PREJ below); --znova: every test
+//                 the browser tests only named (they run on GitHub, CI_BRSKALNIK below); --brskalnik: here too
 //   node tests/run.js --related --files js/lang.js,docs/proge/spa.md --list   the same for the files given (no git)
+//   PROGE=kotor node tests/run.js --related   the tests over every track (PO_PROGAH) only on these; without PROGE on the tracks of a change
+//                 of only tracks (tests/lib/krog.js), else on every track
 //   node tests/run.js --koda      the fingerprint of the code under test (KODA_MD below): GitHub runs the heavy jobs once for each
 //   node tests/run.js --dokumenti only the tests that read the .md files (MD_TESTS below): what GitHub runs when that code has passed
 //   node tests/run.js --krog [--base <ref>] [--head <ref>]   which tests a change needs on GitHub (tests/lib/krog.js): only documents, only
@@ -227,11 +231,11 @@ function koda(ref = 'HEAD') {
   return require('crypto').createHash('sha256').update(kept.join('\0')).digest('hex');
 }
 
-const args = process.argv.slice(2), opt = { which: null, shard: null, list: false, quiet: false, related: false, files: null, koda: false, dokumenti: false, krog: false, base: null, head: null, github: false, kratek: null, vzrok: false, od: null, padli: null };
+const args = process.argv.slice(2), opt = { znova: false, brskalnik: false, which: null, shard: null, list: false, quiet: false, related: false, files: null, koda: false, dokumenti: false, krog: false, base: null, head: null, github: false, kratek: null, vzrok: false, od: null, padli: null };
 for (let i = 0; i < args.length; i++) {
   const val = () => (args[i + 1] !== undefined && !args[i + 1].startsWith('--') ? args[++i] : '');   // (an empty value too: --od "")
   if (args[i] === '--shard') opt.shard = val();
-  else if (args[i] === '--list') opt.list = true; else if (args[i] === '--quiet') opt.quiet = true; else if (args[i] === '--related') opt.related = true;
+  else if (args[i] === '--list') opt.list = true; else if (args[i] === '--quiet') opt.quiet = true; else if (args[i] === '--related') opt.related = true; else if (args[i] === '--znova') opt.znova = true; else if (args[i] === '--brskalnik') opt.brskalnik = true;
   else if (args[i] === '--koda') opt.koda = true; else if (args[i] === '--dokumenti') opt.dokumenti = true;
   else if (args[i] === '--files') opt.files = val().split(',').map(f => f.trim()).filter(Boolean);
   else if (args[i] === '--krog') opt.krog = true; else if (args[i] === '--github') opt.github = true; else if (args[i] === '--vzrok') opt.vzrok = true;
@@ -310,6 +314,20 @@ if (opt.related) {
   const files = opt.files || changedFiles();
   list = related(files, list);
   console.log(`related to ${files.length} changed file${files.length === 1 ? '' : 's'}: ${list.length} test${list.length === 1 ? '' : 's'}${list.length ? '' : ' (nothing to run)'}`);
+  // the tests over every track (PO_PROGAH: perf, smoke, memory ...) only on the tracks of the change (3. 12. 2026, Kotor #1330: perf alone over
+  // ~70 tracks ran past a cloud session's 25 min with no result): PROGE as given, else the tracks tests/lib/krog.js finds in the commits when
+  // they change only tracks (GitHub's short round) and nothing of code is uncommitted; otherwise every track, as before. Not with --files
+  const po = list.filter(t => PO_PROGAH.includes(t));
+  if (!opt.files && po.length) {
+    let ids = (process.env.PROGE || '').split(',').map(s => s.trim()).filter(Boolean), zakaj = 'PROGE';
+    const nezap = (git('status', '--porcelain') || '').split('\n').filter(l => l && !/\.md$/.test(l.slice(3)));
+    if (!ids.length && !nezap.length) {
+      try { const r = require('./lib/krog.js').razvrsti({ base: mainBase(), head: 'HEAD', kodaMd: KODA_MD }); if (r.vrsta === 'proge') { ids = r.proge; zakaj = 'tests/lib/krog.js: ' + r.zakaj[0]; } }
+      catch (e) { /* not sorted: every track */ }
+    }
+    if (ids.length) { process.env.PROGE = ids.join(','); nProg = ids.length; console.log(`${po.join(', ')}: only on ${ids.join(', ')} (${zakaj})`); }
+    else console.log(`${po.join(', ')}: on every track (the change is not only tracks'); for a change of some tracks: PROGE=<id,id> npm run test:related`);
+  }
 }
 if (opt.shard != null) {
   const m = /^(\d+)\/(\d+)$/.exec(opt.shard), k = m ? +m[1] : 0, n = m ? +m[2] : 0;
@@ -317,6 +335,15 @@ if (opt.shard != null) {
   const { mine, load } = shareOf(list, k, n);
   console.log(`share ${k}/${n}: ${mine.length} of ${list.length} tests, ~${Math.round(load[k - 1] / 60)} min on GitHub (the shares: ${load.map(l => Math.round(l / 60)).join(', ')} min)`);
   list = mine;
+}
+// --related on a session's machine runs the Node tests only (8. 12. 2026, »test:related naj bo lokalno hitrejši«: js/menu.js's 7 related tests
+// took 19 min (1140 s), the browser's menu test alone 17 of them, with software WebGL one at a time): the related browser tests are named, and run
+// on GitHub (tests.yml: every browser test, or the short round's, when the pull request is »Ready for review« and on each push after it;
+// none is left out there). --brskalnik (or TEST_BRSKALNIK=1): them too, here. On GitHub (GITHUB_ACTIONS) and with --list: every related test
+const CI_BRSKALNIK = opt.related && !opt.list && !opt.brskalnik && !process.env.TEST_BRSKALNIK && !process.env.GITHUB_ACTIONS ? list.filter(f => f.startsWith('browser/')) : [];
+if (CI_BRSKALNIK.length) {
+  list = list.filter(f => !CI_BRSKALNIK.includes(f));
+  console.log(`browser, on GitHub when the pull request is Ready for review (--brskalnik: here too): ${CI_BRSKALNIK.join(', ')}`);
 }
 if (opt.list) { for (const f of list) console.log(f); process.exit(0); }
 const LIMIT = (+process.env.TEST_TIMEOUT_MIN || 15) * 60000;
@@ -328,13 +355,49 @@ const SLOW = +process.env.TEST_SLOW || 4;
 const LIMIT_OF = (f) => Math.round(Math.max((/memory2?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet\.test|browser\/garage\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
 // How many tests at once (22. 11. 2026, »npm run test:related se obesi«: one after another a session's 59 related tests took 48 min, longer
 // than its command may run, and --quiet printed nothing before the end, so it was stopped with no word of what failed): TEST_JOBS (default:
-// half the processors, at least 1; on GitHub 1, its shares are timed one after another, SECS), of them at most TEST_BROWSER_JOBS browser
+// every processor, at least 1; on GitHub 1, its shares are timed one after another, SECS), of them at most TEST_BROWSER_JOBS browser
 // tests (default 1: each draws with software WebGL on several threads). Each test still in its own process, its output kept and printed
-// whole when it ends (one at a time: straight through, as before)
-const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHUB_ACTIONS ? 1 : require('os').cpus().length / 2)));
+// whole when it ends (one at a time: straight through, as before). (4. 12. 2026: half the processors before; js/core.js's 31 tests on 4
+// processors took 234 s with 2 at once, 205 s with 4 (~600 s of the processors' work: little more to gain by order or more at once; the
+// time limit of a session's command is met by PREJ below)
+const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHUB_ACTIONS ? 1 : require('os').cpus().length)));
 const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BROWSER_JOBS || 1)));
 // every minute without a word, the tests still running and how long (a hung one is seen before its limit); TEST_UTRIP: s, 0 = never
 const BEAT = (process.env.TEST_UTRIP != null ? +process.env.TEST_UTRIP : 60) * 1000;
+
+// --related keeps what passed (4. 12. 2026, »test:related pade na časovni omejitvi«: a session's command stops after ~5-10 min, the run with
+// it, 10-26 of 22-98 tests ended; the next try began again from the first): every test that passes is written down at once with the code it
+// passed on (the working tree as it is: the commits, what is not committed, the new files; PROGE; Node), in the repository's .git
+// (test-related.json, never committed), and a run of exactly the same code takes its pass from there instead of running it again (»prej«),
+// as GitHub's --koda does for a whole round. So a stopped run, started again, goes on where it stopped. A failed test always runs again,
+// any change of a file is another code (every test of it runs). --znova (or TEST_ZNOVA=1): every test runs. Not on GitHub
+const fs = require('fs');
+const PREJ = opt.related && !opt.znova && !process.env.TEST_ZNOVA && !process.env.GITHUB_ACTIONS ? prejsnji() : null;
+function prejsnji() {
+  const gd = git('rev-parse', '--absolute-git-dir');
+  if (!gd) return null;
+  // (the tree of the working tree: git add -A into a copy of the index, which keeps the index's file times, so only changed files are read)
+  const idx = path.join(gd, 'test-related.index'), file = path.join(gd, 'test-related.json');
+  try { fs.copyFileSync(path.join(gd, 'index'), idx); } catch (e) { return null; }
+  const env = Object.assign({}, process.env, { GIT_INDEX_FILE: idx }), o = { encoding: 'utf8', cwd: path.join(__dirname, '..'), env, maxBuffer: 64 * 1024 * 1024 };
+  const tree = spawnSync('git', ['add', '-A'], o).status === 0 ? (spawnSync('git', ['write-tree'], o).stdout || '').trim() : '';
+  try { fs.unlinkSync(idx); } catch (e) { /* gone */ }
+  if (!/^[0-9a-f]{40,64}$/.test(tree)) return null;
+  const key = [tree, process.env.PROGE || '', process.env.GAME_ROOT || '', process.version].join(' ');
+  let all = {};
+  try { all = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* none yet */ }
+  const mine = all[key] || {};
+  const write = (f, s) => {   // (read again first: another run may have written meanwhile; only the last 8 codes kept)
+    let now = {};
+    try { now = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* none yet */ }
+    const cur = Object.assign({}, now[key], { [f]: +s }); delete now[key];
+    const keep = Object.keys(now).slice(-7), out = {};
+    for (const k of keep) out[k] = now[k];
+    out[key] = cur;
+    try { fs.writeFileSync(file + '.tmp', JSON.stringify(out)); fs.renameSync(file + '.tmp', file); } catch (e) { /* not kept: the next run runs it */ }
+  };
+  return { passed: (f) => mine[f], write, tree: tree.slice(0, 8) };
+}
 
 const results = new Array(list.length), running = new Map(), t00 = Date.now();
 let lastWord = Date.now(), done = 0;
@@ -345,6 +408,11 @@ const sec = (t) => ((Date.now() - t) / 1000).toFixed(0);
 const killGroup = (ch) => { try { process.kill(-ch.pid, 'SIGKILL'); } catch (e) { try { ch.kill('SIGKILL'); } catch (e2) { /* gone */ } } };
 function run(i) {
   const f = list[i], t0 = Date.now(), live = JOBS === 1 && !opt.quiet, out = [];
+  if (PREJ && PREJ.passed(f) != null) {   // (passed on this very code already: prejsnji)
+    done++; results[i] = { f, ok: true, s: String(PREJ.passed(f)), prej: true };
+    say(`OK   [${done}/${list.length}] ${f} (${PREJ.passed(f)} s, prej: ista koda ${PREJ.tree})`);
+    return Promise.resolve();
+  }
   if (live) say(`\n### ${f}`);
   return new Promise((resolve) => {
     const ch = spawn(process.execPath, [path.join(__dirname, f)], { stdio: live ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'], detached: true });
@@ -365,6 +433,7 @@ function run(i) {
       if (timedOut) say(`FAIL ${f}: stopped after ${LIMIT_OF(f) / 60000} min (TEST_TIMEOUT_MIN, TEST_SLOW)`);
       if (opt.quiet || !live) say(`${ok ? 'OK  ' : 'FAIL'} [${done}/${list.length}] ${f} (${s} s)`);   // (each test as it ends, not only at the end)
       results[i] = { f, ok, s, timedOut };
+      if (ok && PREJ) PREJ.write(f, s);
       if (!ok && process.env.GITHUB_ACTIONS) say(`::error title=${f}::${timedOut ? `stopped after ${LIMIT_OF(f) / 60000} min` : `exit ${code != null ? code : signal}`} (${s} s)`);   // (on GitHub: an annotation of the check run, readable where the job's log is not)
       resolve();
     });
@@ -373,9 +442,10 @@ function run(i) {
 function summary(stopped) {
   const res = results.filter(Boolean);
   say(`\n=== summary${stopped ? ` (stopped by ${stopped}: ${res.length} of ${list.length} tests ended)` : ''}`);
-  for (const r of res) if (!opt.quiet || !r.ok) say(`${r.ok ? 'OK  ' : 'FAIL'} ${r.f} (${r.s} s)${r.timedOut ? ' — timed out' : ''}`);
+  for (const r of res) if (!opt.quiet || !r.ok) say(`${r.ok ? 'OK  ' : 'FAIL'} ${r.f} (${r.s} s)${r.timedOut ? ' — timed out' : ''}${r.prej ? ' — prej (ista koda)' : ''}`);
   for (const [f, { t0 }] of running) say(`FAIL ${f} (${sec(t0)} s) — not ended, stopped with the run`);
-  if (opt.quiet) say(`${res.filter(r => r.ok).length} of ${list.length} tests passed (${res.reduce((a, r) => a + +r.s, 0)} s of tests, ${sec(t00)} s in all${JOBS > 1 ? `, ${JOBS} at once` : ''})`);
+  const nPrej = res.filter(r => r.prej).length;
+  if (opt.quiet) say(`${res.filter(r => r.ok).length} of ${list.length} tests passed (${res.reduce((a, r) => a + (r.prej ? 0 : +r.s), 0)} s of tests, ${sec(t00)} s in all${JOBS > 1 ? `, ${JOBS} at once` : ''}${nPrej ? `; ${nPrej} passed before on the same code, not run again (--znova: every test)` : ''})`);
   else if (JOBS > 1) say(`(${sec(t00)} s in all, ${JOBS} tests at once)`);
   const bad = [...res.filter(r => !r.ok).map(r => r.f), ...running.keys()];
   if (process.env.TEST_PADLI && bad.length) require('fs').appendFileSync(process.env.TEST_PADLI, bad.join('\n') + '\n');
@@ -387,6 +457,10 @@ process.on('exit', () => { for (const { ch } of running.values()) killGroup(ch);
 
 (async () => {
   if (JOBS > 1 && list.length > 1) say(`${list.length} tests, ${JOBS} at once (TEST_JOBS; browser ${BROWSER_JOBS}, TEST_BROWSER_JOBS)`);
+  // (where a run can stay a long time: the tests of many minutes, by their times on GitHub, a session's machine ~2 times as long)
+  const dolgi = list.filter(f => secs(f) >= 180 && !(PREJ && PREJ.passed(f) != null));
+  if (dolgi.length) say(`long: ${dolgi.map(f => `${f} ~${Math.round(secs(f) / 60)} min`).join(', ')} (on GitHub; a session's machine ~2x)`);
+  if (PREJ) say(`passes kept in .git/test-related.json (code ${PREJ.tree}): stopped, the same command goes on where it stopped; --znova runs every test`);
   const beat = BEAT > 0 && setInterval(() => {
     if (running.size && Date.now() - lastWord >= BEAT) say(`… ${sec(t00)} s: ${[...running].map(([f, { t0 }]) => `${f} ${sec(t0)} s`).join(', ')}`);
   }, Math.min(BEAT, 10000));
