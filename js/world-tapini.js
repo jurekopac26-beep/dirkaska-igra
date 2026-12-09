@@ -19,5 +19,6 @@
     boards: { banner: 'TIME TRIAL' },
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8 }],
+    extra: (c) => { if (World.ext.tapiniDan) World.ext.tapiniDan(c); },   // the race day beside the road: js/world-tapini-dan.js
   });
 })();
