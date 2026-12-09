@@ -220,8 +220,8 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 ## eljem-dan-dirke
 
 9. 12. 2026, jure.kopac26 (UKAZ 15.55, PR #1679, veja `podaljsava/eljem`). Kaj je ob cesti na dan dirke na progi El Jem? Slike (kamera za avtom): `docs/slike/eljem-dan-dirke/<A|B|C>-505.webp` (ovinek ob stranski ulici), `-778.webp` (glavno križišče), `-4500.webp` (cilj).
-- **A · po virih (priporočeno, privzeto v kodi):** kupi gum na zunanji strani ostrih ovinkov, trak na kolih, stožci, redarji, rdeče zastave na drogovih, garda, policija, rešilec civilne zaščite; brez šotorov in ograj, gledalci samo graditeljevi.
+- **A · po virih (priporočeno):** kupi gum na zunanji strani ostrih ovinkov, trak na kolih, stožci, redarji, rdeče zastave na drogovih, garda, policija, rešilec civilne zaščite; brez šotorov in ograj, gledalci samo graditeljevi.
 - **B · hitrostna preizkušnja:** samo trak, stožci, redarji in avti garde.
 - **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
-- **Izbira:** en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'B'` ali `'C'` v `js/world-eljem-dan.js`.
+- **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
 

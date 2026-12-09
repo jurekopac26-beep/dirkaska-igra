@@ -64,9 +64,9 @@ Viri: OSM (cesta RR93 severno od mesta, pot 1073080630 in sosednje; preneseno 9.
 
 Viri: fotografije cestnih in mestnih dirk ter vozil služb v Tuniziji na Wikimedia Commons (licence CC, »Zasluge« v `README.md`); samo kot predloga za obliko in barve, nobena slika ni v igri. Brez imen prireditev, sponzorjev, napisov, znakov in oseb.
 
-- **Po virih (možnost A, privzeta):** kupi starih gum na zunanji strani ostrih ovinkov (d ≈ 515, 625, 778 od starta), rdeče-bel trak na kolih ob ulicah in na odprtem svetu ob areni, prometni stožci, redarji v odsevnih jopičih, redar z zastavo na startu in cilju, navadne rdeče zastave na drogovih (brez znaka), avto nacionalne garde (bel, olivno zelen pas, rdeča luč), policija (bela, moder spodnji pas, modra luč), rešilec civilne zaščite (rdeč, rumen pas) z ekipo v rdečih jopičih. Gledalcev ne dodaja (ostanejo graditeljevi, redki).
-- **B (hitrostna preizkušnja):** samo trak, stožci, redarji in avti garde.
+- **Po virih (možnost A):** kupi starih gum na zunanji strani ostrih ovinkov (d ≈ 515, 625, 778 od starta), rdeče-bel trak na kolih ob ulicah in na odprtem svetu ob areni, prometni stožci, redarji v odsevnih jopičih, redar z zastavo na startu in cilju, navadne rdeče zastave na drogovih (brez znaka), avto nacionalne garde (bel, olivno zelen pas, rdeča luč), policija (bela, moder spodnji pas, modra luč), rešilec civilne zaščite (rdeč, rumen pas) z ekipo v rdečih jopičih. Gledalcev ne dodaja (ostanejo graditeljevi, redki).
+- **B (hitrostna preizkušnja, privzeta po odločitvi 9. 12., #1621):** samo trak, stožci, redarji in avti garde.
 - **C (A in več opreme):** jeklene ograje z gledalci, vodne pregrade, šotori, mize, cisterna, stranišča, zastavice, odr za kamero, redar z zastavo na betonskem bloku. Za Tunizijo v virih niso potrjeni, zato niso privzeti.
 - **Postavitev:** vse za črto ograje (`br`/`bl` + odmik), na prostih tleh (ne v hišah, amfiteatru, stranski ulici, med gledalci); drevesa in množica se umaknejo (`exclPush`, `CR.avoid`). Nič ne trka, fizika vožnje je enaka. Kosi so v obstoječih kosih scene (brez novih materialov in klicev risanja).
-- **Odločitev:** kartica `eljem-dan-dirke` v `docs/vprasanja.md`; slike `docs/slike/eljem-dan-dirke/` (A, B, C pri d 505, 778 in na cilju).
+- **Odločitev:** kartica `eljem-dan-dirke` v `docs/vprasanja.md`; slike `docs/slike/eljem-dan-dirke/` (A, B, C pri d 505, 778 in na cilju). Odločeno 9. 12. 2026: **B** (`dan.look = 'B'`).
 
