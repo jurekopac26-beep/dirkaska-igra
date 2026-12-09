@@ -1,14 +1,14 @@
 **STANJE croatiadata · 20.20** (javljanje vsakih 20 min do 21.00, Matej 19.55)
 
-**Število sej: ~20 s kodo + koordinacija** (cilj 30). Ob 20.05 je platforma zavrnila zagon 5 novih sej (omejitev hkratnih sej) – 30 hkrati trenutno ni dosegljivih; ob 20.10 po 4 arhiviranih zagnane #1660, #1602, #1532, #1356; #1330 čaka na mesto.
+**Število sej: ~20 s kodo + koordinacija** (cilj 30). Ob 20.05 je platforma zavrnila zagon 5 novih sej (omejitev hkratnih sej) – 30 hkrati trenutno ni dosegljivih; ob 20.10 po arhiviranju končanih zagnane vse zavrnjene (#1660, #1602, #1532, #1356, #1330).
 
 **UKAZ 18.50 prebran:** vsaka seja s kodo potisne samo enkrat, na koncu; v navodilih vseh sej.
 
 **Dan dirke (Matej 19.48):** #1654 Kågeröd, #1678 Ujarrás, #1721 Spa prevzame croatiadata s Fable (#1654 teče; #1678, #1721 v zagonu).
 
-**Teče:** preleti kamera 2 serija 3 (UKAZ 18.22) · #1643 CI + Ready · C: #1717, #1712, #1708, #1713 · **krog 20.05** spori: #1516, #1515, #1203, #1201, #743, #1661, #1660, #1602, #1532, #1356.
+**Teče:** preleti kamera 2 serija 3 (UKAZ 18.22) · #1643 CI + Ready · C: #1708, #1713 · **krog 20.05** spori: #1516, #1515, #1203, #1201, #743, #1661, #1660, #1602, #1532, #1356, #1330.
 
-**KONEC od 19.57:** #1720 Hakone C + Ready · #1707 Sosnová C · #1663 Livorno spor rešen (golden samo prek golden.yml; briše teste zamrznjenega programa – v pregled) · z `main` spojeni in potisnjeni #763, #1558, #1508, #1517, #1402, #1278, #1276, #1694 (golden prek golden.yml).
+**KONEC od 19.57:** #1720 Hakone C + Ready · C (en push, testi 57/57): #1707 Sosnová, #1711 Lombok (90bedf3), #1717 Mã Pí Lèng (24bcbbd), #1712 Tuzla (f4ae386) · #1663 Livorno spor rešen (golden samo prek golden.yml; briše teste zamrznjenega programa – v pregled) · z `main` spojeni in potisnjeni #763, #1558, #1508, #1517, #1402, #1278, #1276, #1694 (golden prek golden.yml).
 
 **Popravki koordinacije:** #1503 in #1645 na GitHubu nedotaknjena; seji imata lokalni spoj in zahtevata človeško besedo »Zavrzi« (sporočila seje ne sprejmeta za brisanje) – Matej, prosim, napiši »Zavrzi« v seji ali dovoli arhiviranje.
 

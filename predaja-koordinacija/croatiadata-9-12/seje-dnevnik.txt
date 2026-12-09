@@ -100,3 +100,4 @@
 20.05 arhivirani K4B8 (#763), J9BV (#1558), GwEc (#1508), KYJo (#1517) (unpushed false); Jqhn (#1503) in MYfh (#1645): ukaz zavrzi lokalni spoj, brez potiska (Ne dotikaj se / jure); M7Lg teče na Fable (last_served potrjen)
 20.05 krog-2005 spori (Sonnet medium, en push na koncu): tečejo HTZ1 #1694, HXdK #1516, HoBx #1515, KZef #1203, J4oK #1201, KEAe #743, Jj5R #1661; zavrnjen zagon zaradi omejitve (čakajo, sporočilo za start, ko se sprosti): GNpV #1660, EZCr #1602, J4Nk #1532, FEck #1356, Ldoj #1330
 20.10 arhivirani HTZ1 (#1694), KXds (#1276), K9Ud (#1278), Lg98 (#1402); sporočilo za start: GNpV #1660, EZCr #1602, J4Nk #1532, FEck #1356; #1330 čaka; J7JN #1721: ne spreminjaj okolja; Jqhn/MYfh zahtevata človeški »Zavrzi« (ne arhiviram, unpushed)
+20.10 LZke: #1711 90bedf3, #1717 24bcbbd, #1712 f4ae386 na C (preverjeno na origin), arhivirana; Ldoj #1330 sporočilo za start
