@@ -103,6 +103,12 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     `cloudTh ${def.cloudTh}, echo ${e ? e.slice(1).join(' ') : 'none'}`);
 }
 
+// winter without snow: the plain's winter is dry (the last snow on the town 12 December 1997), so the world sets noSnow (render.js's snowy())
+{
+  const ag = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-aguascalientes.js'), 'utf8');
+  check('winter: no snow on the plain (out.noSnow in js/world-aguascalientes.js)', /out\.noSnow = true/.test(ag), 'noSnow missing');
+}
+
 // only place names
 {
   const sk = def.sk, inGrid = (g) => { const x1 = g.x0 + g.nx * g.cell, z1 = g.z0 + g.nz * g.cell; for (let i = 0; i < T.N; i++) if (T.px[i] < g.x0 + 300 || T.px[i] > x1 - 300 || T.pz[i] < g.z0 + 300 || T.pz[i] > z1 - 300) return false; return true; };

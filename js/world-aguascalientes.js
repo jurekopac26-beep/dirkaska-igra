@@ -4,7 +4,7 @@
    with the names of the town, the state's places and the country (no names of the circuit, its races, sponsors or the airport), green, white
    and red; the dry grass of the plain, golden with olive patches, mesquites, huizaches and nopal (AG_WOODS), adobe farmsteads; the
    pits inside the front stretch; the horizon (def.far: the low hills and the sierras round the valley) drawn with Riverside's rsFar, which
-   the shared builder does not draw itself (World.ext.aguascalientes adds it to its build).
+   the shared builder does not draw itself (World.ext.aguascalientes adds it to its build); winter without snow (out.noSnow).
    ========================================================================= */
 (function () {
   'use strict';
@@ -252,6 +252,10 @@
     const out = World.ext.rbring(scene, tex, opts), F = API.T && API.T.def && API.T.def.far;
     if (F && API.rsFar && out && out.root) out.dyn.far = API.rsFar(out.root, F, 'summer', 6, agFarCol);
     if (out) out.air = null;   // (no jets' intro over the grid on so short an oval: the camera's own flights before the start; the helicopter's pass stays, dyn.air)
+    // winter without snow (render.js's snowy(): out.noSnow, as js/world-chapman.js): the plain's winter is its dry season, sunny with frosty
+    // mornings (January's lows ~4 °C); the last snow that covered the town fell on 12 December 1997 (~10 cm, gone in hours; NOAA's station at
+    // the airport: one day with snow that year), so a winter's race here has the dry plain, and what falls is rain
+    if (out) out.noSnow = true;
     return out;
   };
 })();
