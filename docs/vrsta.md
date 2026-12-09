@@ -183,6 +183,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.27 | #1655 | Dodelava: Štajerska, Avstrija (`dodelava/rbring-2`) | biketraveler | 9. 12. spojen svež `main` (spor `comm`: ostane `introOne` z `main`, zaprta proga), »Ready for review«; brskalniške potrdi CI. |
-| 10.28 | #1655 | Dan dirke: Štajerska, Avstrija (`dodelava/rbring-2`, `js/world-rbring-dan.js`; UKAZ 15.55) | jure.kopac26 | v delu 9. 12.; PR in veja biketraveler, samo poglavje »Dan dirke« v opisu. |
+| 10.28 | #1655 | Dan dirke: Štajerska, Avstrija (`dodelava/rbring-2`, `js/world-rbring-dan.js`; UKAZ 15.55) | jure.kopac26 | Narejeno 9. 12. (8601351): redarji, gasilci in reševalci (B privzeto), kartica `rbring-dan-dirke`; testi 21/38 zelenih, ostalo ustavljeno pri 20 min. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
