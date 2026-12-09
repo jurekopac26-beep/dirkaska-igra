@@ -73,7 +73,7 @@ Del `docs/realizem.md` (razdeljen po paketih 11. 11. 2026, ukrep 5 »Manj sklopo
 - **Čaka:** uporabnikov »ok« na slikah. PR #668 ostane osnutek; do `main` ga pripelje seja Združevanje.
 - **Pred združitvijo:** spoj svežega `main` za E (#657) z `node tools/spoji-main.mjs`; če se svet Spaja z E spremeni, referenco ustvari znova (`WORLD_ONLY=spa node tests/browser/world.test.mjs --update`) in preveri obremenitev (`PERF_ONLY=spa node tests/browser/perf.test.mjs`).
 - **Manjka do konca S0** (naslednje seje):
-  - orodje za podatke OSM ob `tools/proga-podatki.py` (oblika strehe, barve, material, nadstropja, obrisi stavb; Overture brez virov Google); dovoze in poti do hiš že da `tools/dovozi-osm.mjs` (»Predaja 3«);
+  - ~~orodje za podatke OSM (oblika strehe, barve, material, nadstropja, obrisi stavb)~~: narejeno 8. 12., `tools/stavbe-osm.mjs` (»Orodje za podatke stavb«); manjka vezava izpisa v graditelja (spremeni videz: slike prej in potem, »ok«); dovoze in poti do hiš da `tools/dovozi-osm.mjs` (»Predaja 3«);
   - sosednji tlorisi v zaselkih se prekrivajo, zato se strehe sekajo: male stavbe so od »Predaje 3« naslonjene na večjo sosedo, dva prizidka (vrstici 126 in 149) pa stojita ~11–14° od prave smeri, ker je večja hiša narisana kot pravokotnik; prizidki (`att`, `wings`) potrebujejo obrise iz orodja;
   - na slikah je pregledan samo komplet Belgije; drugih 11 test zgradi in prešteje, videl jih ni še nihče;
   - noč (svetla okna), zima (sneg na strehah) in dež na hišah niso preverjeni;
@@ -196,3 +196,42 @@ Prošnja uporabnika (14. 11. 2026, slika pri 5315 m): »Potka se konca sredi tra
 - Vrstice `yard`, `okolica.osm` in `okolica.gen` v `js/tracks/spa.js` so izpis orodja, zato jih ne popravljaj ročno.
 
 **Odprto:** nelokalni vpliv vrstic `yard` na drevesa. Ena dolga asfaltna vrstica je spremenila drevje ~390 m stran. `OK.on`, `excluded`, THIN, `maxT` in odstranjevanje na daljavo so izključeni. Če se ponovi, išči v taboru navijačev in izključitvah množic (`CR.circ`).
+
+### Orodje za podatke stavb (8. 12. 2026)
+
+`tools/stavbe-osm.mjs` prebere stavbe iz OpenStreetMap (glavni API, kosi v mapi `--osm`; © OpenStreetMap contributors, ODbL; nikoli Google) in jih izpiše kot možnosti graditelja `put()` v `js/world-stavbe.js`. **V progo in graditelja ne piše ničesar**: da poročilo, videz igre ostane enak.
+
+- **Raba:** `node tools/stavbe-osm.mjs spa --osm <mapa> [--json f.json] [--slog north]`. Slog vzame iz kompleta države proge. Lego določi skupni modul `tools/osm-lega.mjs` (kot pri dovozih); vsako vrstico `def.bld` poveže z najbližjim obrisom OSM (središče do 3 m, ploščina 0,6–1,6).
+- **Pravilo:** možnost dobi samo stavba, ki ima oznako. Kjer oznake ni, možnost ostane prazna in odloči komplet države. Edina privzeta vrednost po vrsti stavbe je eno nadstropje (garaža, lopa, nadstrešek, bungalov …), v poročilu ločeno pod `privzeto`. Vsaka možnost ima v `viri` oznako, iz katere je. Česar graditelj nima, gre v `opombe`, ne v možnost.
+
+| Oznaka OSM | Možnost `put()` |
+| --- | --- |
+| `building=garage, garages, carport, shed, hut, greenhouse, kiosk, toilets, service` | `type: 'small'`, privzeto `fl: 1` |
+| `building=house, detached, semidetached_house, terrace, residential, farm, cabin, static_caravan, bungalow` | `type: 'house'` (bungalov privzeto `fl: 1`) |
+| `building=apartments, dormitory` | `type: 'flats'` |
+| `building:levels` | `fl` |
+| `height`, `roof:height` | `hh` = višina − višina strehe; pri ravni strehi višina; brez višine nadstropja × 3 + 1 (kot uvoz prog) |
+| `roof:shape` | `shape`: `gabled` 1, `hipped` in `half-hipped` 2, `flat` 3, `pyramidal` 4 |
+| `roof:colour`, `building:colour` | `roof`, `wall` (#rgb, #rrggbb ali ime barve) |
+| `roof:material` | `roofK`: 0 = kritina sloga, 1 = druga kritina sloga; kritine, ki je slog nima, ne vpiše |
+| `building:facade:material`, `building:material` | `fin`: 0 omet, sicer mesto obloge v slogu + 1; obloge, ki je slog nima, ne vpiše |
+
+- **Obrisi:**
+  - `glavnaSmer`: smer sten, utežena z dolžino (po modulu 90°). Poševen vogal ali prizidek hiše ne zasuče, kar se je dogajalo najmanjšemu pravokotniku.
+  - `okvir`: pravokotnik po glavni smeri, v obliki vrstice `def.bld` (`x, z, L, W, ang`).
+  - `razrez`: obris s pravimi koti razreže na največ 4 pravokotnike in jih izpiše kot `wings` (`x, z, L, W, a, e0..e3` v okvirju hiše). Stena ob lastnem krilu ima številko 2. Streha krila, ki s čelom pride v bok drugega, teče naprej pod njegovo (`ext`, pol razpona). Stopnice v steni, ožje od 1,5 m, izpusti. Obris brez pravih kotov, z več kot 4 kosi ali s pokritostjo zunaj 85–110 % ostane en pravokotnik, razlog je v poročilu.
+  - `stik`, `sosedi`: skupna stena dveh obrisov; soseda ob steni da `att` (številka 1). Stavba, ki deli več kot 1 m stene z vsaj 1,5-krat večjo, je **prizidek**: poročilo (`ob`) da smer skupne stene in odklon vrstice od nje.
+  - **Relacije `multipolygon`** (hiša z dvoriščem): `obroci` člene `outer` zveže v zunanje obroče (obris), člene `inner` v notranje (dvorišča); `stavbeRelacij` da po eno stavbo na zunanji obroč, z oznakami relacije (pri starem zapisu, ko ima relacija samo `type`, z oznakami zunanje poti). Če je zunanji obroč sklenjena pot, ki je že stavba, je to ista hiša (v poročilu `relation/…`), ne druga. `razrez` celice dvorišča izpusti, zato hiša okoli dvorišča dobi krila okoli njega (do 4; stene proti dvorišču so navadne). Kjer krila dvorišča ne morejo pustiti odprtega, hiša ostane en pravokotnik in poročilo to pove v `opombe`; število dvorišč je v `dvorisca`. Relacija, ki ji v izrezu manjka pot ali točka ali se obroč ne sklene, se ne bere: našteta je v `nepopolneRelacije`.
+- **Omejitvi:** relacij `type=building` (deli stavb v 3D) ne bere. Vezava v graditelja ni narejena.
+- **Test:** `node tests/stavbe-osm.test.js` (72 preverjanj: oznake, barve, višine, razrez L, T, U, prizidki, relacije in dvorišča; kopija slogov v orodju mora biti enaka tabeli `STYLES` graditelja).
+
+**Spa (8. 12. 2026, 216 stavb OSM, 169 vrstic `def.bld`, 68 z obrisom):**
+
+- OSM ob progi nima oznak `roof:*`, `building:levels`, `height`, `building:colour` ali `building:material`. Iz oznak pride samo vrsta pri 7 stavbah. Oblike streh, barve in obloge torej ostanejo po kompletu Belgije, dokler jih OSM ne dobi.
+- Obrisi dajo več: 8 hiš ima krila (vrstice 0, 17, 18, 71, 92, 100, 104 po dve, 128 štiri), 18 jih stoji ob sosedu, 15 je prizidkov, 5 obrisov nima pravih kotov.
+- Prizidek v vrstici 126 (ob 127): vrstica je 4,1° od skupne stene (10,3 m), okvir orodja 0,4°. Vrstica 127 je 4,6° od glavne smeri svojih sten (obris ima poševen vogal).
+- Prizidek v vrstici 149: vrstica je 1,1° od skupne stene, okvir orodja 0,2°. Večja soseda nima vrstice v `def.bld`.
+- Izrez ima 8 relacij `multipolygon`, nobena ni stavba: ob progi ni hiše z dvoriščem, poročilo je z branjem relacij enako kot prej.
+- Od glavne smeri sten so za več kot 3° zasukane vrstice 127, 158, 126, 55 in 74.
+
+**Naslednji korak:** izpis orodja (krila, `att`, pravi okvirji prizidkov) vezati v `js/tracks/spa.js` in graditelja. To spremeni videz, zato slike prej in potem ter »ok« uporabnika.
