@@ -22,7 +22,7 @@ check('track: »Portobelo, Panama« (English »Portobelo, Panama«), its own wor
   def.name === 'Portobelo, Panama' && def.en && def.en.name === 'Portobelo, Panama' && def.theme === 'portobelo' && def.open && !def.leftHand &&
   (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 2.4-2.8 km of race in the real scale, by the sea (the heights from ~0 to ~14 m)', T.raceLen > 2400 && T.raceLen < 2800 && Math.max(...T.hy) < 15 && Math.min(...T.hy) > -3,
+check('track: 3.7-4.1 km of race in the real scale, by the sea and on into the valley (the heights from ~0 to ~18 m)', T.raceLen > 3700 && T.raceLen < 4100 && Math.max(...T.hy) < 20 && Math.min(...T.hy) > -3,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('portobelo'));
 {

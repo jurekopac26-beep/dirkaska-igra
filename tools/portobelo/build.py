@@ -22,7 +22,7 @@ def d2s(d): return S0 + d   # metres after the start line -> along the line
 WIDTHS = [  # [from, to, half width]
     (-S0, 1700, 5.0),      # the coast road along the bay (2 lanes)
     (1700, 2120, 4.7),     # through the old town past the forts (2 lanes, narrower)
-    (2120, S1 - S0, 5.0),  # the bay road east of the town (2 lanes)
+    (2120, S1 - S0, 5.0),  # the bay road east of the town and on toward La Guaira (2 lanes)
 ]
 def widths():
     K = []
@@ -44,20 +44,25 @@ NAMES = [
     ('Most čez potok', 1980, ['Over the stream and on!', 'The little bridge, keep it straight!']),
     ('Cerkev', 2030, ['The white church and its bell tower on the left!', 'Past the church, out of the old town!']),
     ('Šola', 2160, ['Past the school, mind the bus stop!', 'The school on the left, the last of the town!']),
-    ('Vzhodni breg', 2250, ['Out along the east of the bay to the finish!', 'The last of the bay, flat out!']),
-    ('Ruševine', 2440, ['Old stone ruins in the grass by the road!', 'Ruined walls of coral stone, the finish is near!']),
+    ('Vzhodni breg', 2250, ['Out along the east of the bay!', 'The last of the town, flat out along the bay!']),
+    ('Ruševine', 2440, ['Old stone ruins in the grass by the road!', 'Ruined walls of coral stone, the bay is nearly behind us!']),
+    ('Hiše ob cesti', 2830, ['A few houses by the road, keep it tidy!', 'Past the houses at the end of the bay!']),
+    ('Dolina Cascajala', 3100, ['Away from the bay, into the valley of the Cascajal!', 'Inland now, the jungle closing in on both sides!']),
+    ('Desni ovinek', 3315, ['A right-hander in the forest, brake!', 'Turn in right, the trees right up to the road!']),
+    ('Proti La Guairi', 3600, ['On toward La Guaira, the finish is near!', 'The road to La Guaira, give it everything!']),
 ]
-EN_NAMES = {'Ob zalivu': 'Along the Bay', 'Obalna cesta': 'The Coast Road', 'Nad zalivom': 'Above the Bay', 'Trdnjava': 'Fortress', 'Staro mesto': 'The Old Town', 'Most čez potok': 'The Stream Bridge', 'Vzhodni breg': 'The East Shore', 'Ravnina ob vodi': 'The Waterside Straight', 'Gozdni ovinki': 'The Forest Bends', 'Ovinek pod trdnjavo': 'The Bend under the Fort', 'Carinarnica': 'The Customs House', 'Cerkev': 'The Church', 'Šola': 'The School', 'Ruševine': 'The Ruins'}
+EN_NAMES = {'Ob zalivu': 'Along the Bay', 'Obalna cesta': 'The Coast Road', 'Nad zalivom': 'Above the Bay', 'Trdnjava': 'Fortress', 'Staro mesto': 'The Old Town', 'Most čez potok': 'The Stream Bridge', 'Vzhodni breg': 'The East Shore', 'Ravnina ob vodi': 'The Waterside Straight', 'Gozdni ovinki': 'The Forest Bends', 'Ovinek pod trdnjavo': 'The Bend under the Fort', 'Carinarnica': 'The Customs House', 'Cerkev': 'The Church', 'Šola': 'The School', 'Ruševine': 'The Ruins', 'Hiše ob cesti': 'The Roadside Houses', 'Dolina Cascajala': 'The Cascajal Valley', 'Desni ovinek': 'The Right-Hander', 'Proti La Guairi': 'Toward La Guaira'}
 
 DESC = ('Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči deževnega gozda, čez greben nad vodo, mimo razvalin španske obalne '
-        'trdnjave iz koralnega kamna, skozi staro mesto mimo kraljeve carinarnice z arkadami in bele cerkve z zvonikom ter ob ruševinah do vzhodnega brega '
-        'zaliva (utrdbe so na Unescovem seznamu svetovne dediščine). Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
+        'trdnjave iz koralnega kamna, skozi staro mesto mimo kraljeve carinarnice z arkadami in bele cerkve z zvonikom ter ob ruševinah ob vzhodnem bregu '
+        'zaliva (zgodovinske utrdbe ob zalivu), nato po cesti proti La Guairi stran od morja v gozdnato dolino Cascajala. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
 DESC_EN = ('An open road on the Caribbean coast of Panama: along the bay of Portobelo between green rainforest hills, over a crest above the water, past the '
            'ruins of a Spanish coastal fort of coral stone, through the old town past the arcaded royal customs house and the white church with its bell '
-           'tower, and by old ruins to the east shore of the bay (the forts are a UNESCO World Heritage site). '
+           'tower, and by old ruins along the east shore of the bay (historic forts along the bay), then on along the road toward La Guaira, '
+           'away from the sea into the forested valley of the Cascajal. '
            'A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [60, 63, 68], 'wet': {'cs': [71, 75, 80]}, 'winter': {'cs': [69, 72, 78], 'wet': {'cs': [85, 89, 96]}}}
+MEDALS = {'cs': [90, 95, 102], 'wet': {'cs': [107, 112, 121]}, 'winter': {'cs': [104, 109, 117], 'wet': {'cs': [127, 133, 143]}}}
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -74,7 +79,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Portobelo, Panama: an open road on the Caribbean coast (docs/proge/portobelo.md): along the bay of Portobelo between the green hills, over
   // a crest above the water, past the ruins of the Spanish coastal fort of coral stone on the slope to the right (the 17th-18th century fort: the game's
-  // model, assets/landmarks/portobelo.glb, World.znamenitost), through the old town and out along the east shore of the bay: %(km)s km of
+  // model, assets/landmarks/portobelo.glb, World.znamenitost), through the old town and out along the east shore of the bay toward La Guaira: %(km)s km of
   // racing. One card, four ways to drive it (def.modes). They drive on the right in Panama.
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/portobelo/config.json); metres, origin = the
   // first point of the road (the start line 120 m on), x east, z south. GENERATED by tools/portobelo/build.py (edit the names, widths and text there).
@@ -92,7 +97,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the 150 m of the narrow road past the line
     halfWidth: 5.0,
     desc: %(desc)s,
-    en: { name: 'Portobelo, Panama', desc: %(desc_en)s, escTo: 'To the east shore' },
+    en: { name: 'Portobelo, Panama', desc: %(desc_en)s, escTo: 'Toward La Guaira' },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
@@ -102,22 +107,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.55, 0.2, 0.12, 0.08, 0.05], bike: 3000 },
-    police: { label: 'POLICÍA', band: '#1c3f7a', text: '#ffffff' }, escTo: 'Do vzhodnega brega',
+    police: { label: 'POLICÍA', band: '#1c3f7a', text: '#ffffff' }, escTo: 'Proti La Guairi',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
 %(names)s
     ],
     // the flyover before the race (render.js places(): [metres after the start line, caption]; -1 the finish)
-    fly: [[0, 'START'], [1400, 'Ovinek pod trdnjavo'], [1600, 'Trdnjava'], [1900, 'Carinarnica'], [2030, 'Cerkev'], [2440, 'Ruševine'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [1400, 'Ovinek pod trdnjavo'], [1600, 'Trdnjava'], [1900, 'Carinarnica'], [2030, 'Cerkev'], [2440, 'Ruševine'], [3100, 'Dolina Cascajala'], [-1, 'CILJ']],
     // the commentator's own lines on this road
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, the bay, the jungle and the old fort, and you start {grid}.", "Here we are by the bay of Portobelo. A race along the water and through the old town, and you line up {grid}."],
-      goPass: ["And away they go along the bay!", "And they're off! Down the coast road!", "The race is on! Next stop, the east shore!"],
-      introPassTT: ["Welcome to {track}! Just you, the bay and the clock.", "Here we are by the bay. {cps} checkpoints between you and the east shore."],
+      goPass: ["And away they go along the bay!", "And they're off! Down the coast road!", "The race is on! Next stop, the road to La Guaira!"],
+      introPassTT: ["Welcome to {track}! Just you, the bay and the clock.", "Here we are by the bay. {cps} checkpoints between you and the road to La Guaira."],
       goPassTT: ["Green light! The clock is running!", "Go! Along the bay and through the town!"],
-      introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first to the east shore wins!", "Here we are by the bay. A duel with {rival} through the traffic. Keep right!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the east shore without getting caught!", "Here we are by the bay, and the lights are already flashing. Do not stop!"],
-      escaped: ["You made it to the east shore! The police will have to wait for another day!", "Escaped! Through the old town and away!"],
+      introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first past the bay and into the valley wins!", "Here we are by the bay. A duel with {rival} through the traffic. Keep right!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get round the bay and into the valley without getting caught!", "Here we are by the bay, and the lights are already flashing. Do not stop!"],
+      escaped: ["You made it out of the bay! The police will have to wait for another day!", "Escaped! Through the old town and away!"],
       summitRecord: ["At the finish! A new personal best, {time}!", "Record run! {time} round the bay!"],
       summitEven: ["At the finish in {time}. That is your record to the thousandth!", "{time}, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best.", "Across the line by the bay. {time}, just {delta} short of the record."],
