@@ -18,18 +18,24 @@ Manj klicev risanja in oglišč na vseh progah, ki jih gradi `js/world-rbring.js
 - `LRB` (podrazred `RB` v `js/world-rbring.js`): ob gradnji izpusti vrstico traku, ki leži na premici med sosednjima ohranjenima (točka do 3 cm vodoravno in 1 cm v višino, barva do 3/255, uv do 1/250), če je povezana enkrat noter in enkrat ven z enakimi razponi; do 32 vrstic naenkrat. Uporablja ga cesta (asfalt, črte, robniki, gramoz), ograje (rail, gume) in travnati rob. Bathurst ostaja na `RB`.
 - Mejo 8 mm sem preizkusil, a je dala samo −3 %: zavoji se med vrsticami povesijo za več kot 1 cm. Zato zdaj velja meja 3 cm / 1 cm.
 
-## Meritve (telefon 844×390, NIZKA, sence, najtežja slika; `perf-delez`)
-| proga | oglišča prej → potem | od tega world-rbring |
-|---|---|---|
-| batangas | 820k → 717k (−12,6 %) | 575k → 473k (−17,6 %) |
-| pembrey | 806k → 725k (−10,0 %) | 473k → 394k (−16,6 %) |
-| rbring | 398k → 370k (−6,8 %) | 158k → 133k (−15,9 %) |
-| envalira | 352k → 334k (−4,9 %) | 267k → 251k (−6,1 %) |
-| silkeborg, quezaltepeque | druga »najtežja« slika (več kosov ceste v pogledu), primerjava ne velja | |
+## Popravek (9. 12. 2026): proge iz `js/perf-mesta.js` ostanejo na `RB`
+- Pregled je opazil +1–7 klicev draw na 12 progah. Vzrok: `js/perf-mesta.js` (seznam `BY`) pri mreži z vsaj 6000 indeksi izriše samo vidne odseke in kos ceste zunaj pogleda izpusti. Kos 128 vrstic ima z `RB` 9216 indeksov, z `LRB` pa pod 6000, zato se izriše cel in se ne izpusti.
+- Popravek: `XRB = RB` tudi na progah iz `World.perfMesta.BY` (rbring, silkeborg, kagerod, sosnova, zandvoort, sepang, lombok, buriram, sakhir, lusail, riohondo, quezaltepeque). Na njih so klici in oglišča enaki kot na `main`.
+- Ograje ostanejo na `LRB`. Poskus z ograjami na `RB` je klice zmanjšal le delno, oglišča pa povečal.
 
-Klici draw so enaki: kosi ostanejo, manj je samo trikotnikov. Slike prej/potem iz kamere za avtom (Batangas, Pembrey, Silkeborg): pod 0,3 % pikslov se razlikuje, in to samo za piko na robu ceste in v senčenju ograje.
+## Meritve (`tests/golden/perf.json`, telefon 844×390, NIZKA, sence; povprečje / največ)
+| proga | oglišča `main` → zdaj | klici |
+|---|---|---|
+| batangas | 818k / 862k → 707k / 748k (−13,6 %) | enako (244 / 287) |
+| pembrey | 649k / 815k → 595k / 735k (−8,3 %) | enako |
+| tuzla | 600k / 765k → 544k / 671k (−9,3 %) | enako |
+| bikernieki | 470k / 553k → 416k / 509k (−11,5 %) | enako |
+| kildare, aguascalientes, cpalace, envalira | −3 do −7 % | enako (kildare največ −1) |
+| 12 prog iz `perf-mesta` | enako kot `main` | enako |
+
+Slike prej/potem iz kamere za avtom (Batangas, Pembrey, Silkeborg): razlikuje se manj kot 0,3 % pikslov, in to le pika na robu ceste in senčenje ograje.
 
 ## Kaj ostane
 - Envalira, Pembrey in Silkeborg: večino oglišč nosi `scen` (Chunks 128 m, s sencami se riše dvakrat; na Pembreyju en kos 64k oglišč). Polnijo ga `world-<id>.js` in `LK.extra`, ki sta zunaj te teme; tam bi pomagala LOD ali senca samo za bližnje kose (`render.js`).
 - Ploščice terena (`nrTileGeo`), 6–9 klicev po ~5k: kandidat za večje ploščice. Za drevesa in stebričke (IChunks) skrbi že `render.js` (izločanje po škatlah).
-- `npm run test:related` se v 10 minutah ni končal (prekinjen, brez ponovitve). `perf.test` za 6 izmerjenih prog: OK.
+- `LRB` na progah iz `perf-mesta` bi zahteval, da `perf-mesta` reže tudi manjše mreže (`MIN`). To je zunaj te teme in bi spremenilo klice na drugih progah.

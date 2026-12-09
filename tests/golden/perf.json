@@ -35,11 +35,11 @@
   "jsMs": 1.4
  },
  "rbring": {
-  "calls": 219,
-  "maxCalls": 272,
-  "kverts": 360,
-  "maxKverts": 435,
-  "jsMs": 1.56
+  "calls": 216,
+  "maxCalls": 268,
+  "kverts": 381,
+  "maxKverts": 466,
+  "jsMs": 1.02
  },
  "caracoles": {
   "calls": 180,
@@ -112,25 +112,25 @@
   "jsMs": 1.18
  },
  "silkeborg": {
-  "calls": 239,
-  "maxCalls": 293,
-  "kverts": 441,
-  "maxKverts": 525,
-  "jsMs": 1.29
+  "calls": 237,
+  "maxCalls": 290,
+  "kverts": 437,
+  "maxKverts": 519,
+  "jsMs": 0.67
  },
  "kagerod": {
-  "calls": 225,
-  "maxCalls": 249,
-  "kverts": 376,
-  "maxKverts": 422,
-  "jsMs": 1.01
+  "calls": 223,
+  "maxCalls": 247,
+  "kverts": 374,
+  "maxKverts": 419,
+  "jsMs": 0.7
  },
  "sosnova": {
-  "calls": 199,
-  "maxCalls": 246,
-  "kverts": 426,
-  "maxKverts": 591,
-  "jsMs": 0.75
+  "calls": 198,
+  "maxCalls": 244,
+  "kverts": 424,
+  "maxKverts": 597,
+  "jsMs": 0.45
  },
  "izoard": {
   "calls": 190,
@@ -144,7 +144,7 @@
   "maxCalls": 252,
   "kverts": 595,
   "maxKverts": 735,
-  "jsMs": 0.74
+  "jsMs": 0.53
  },
  "kildare": {
   "calls": 226,
@@ -175,11 +175,11 @@
   "jsMs": 0.95
  },
  "zandvoort": {
-  "calls": 200,
-  "maxCalls": 239,
-  "kverts": 430,
-  "maxKverts": 593,
-  "jsMs": 0.67
+  "calls": 198,
+  "maxCalls": 236,
+  "kverts": 436,
+  "maxKverts": 603,
+  "jsMs": 0.62
  },
  "furka": {
   "calls": 174,
@@ -252,46 +252,46 @@
   "jsMs": 0.74
  },
  "sepang": {
-  "calls": 180,
-  "maxCalls": 219,
-  "kverts": 359,
-  "maxKverts": 476,
-  "jsMs": 0.65
+  "calls": 175,
+  "maxCalls": 212,
+  "kverts": 349,
+  "maxKverts": 473,
+  "jsMs": 0.56
  },
  "lombok": {
-  "calls": 207,
-  "maxCalls": 235,
-  "kverts": 400,
-  "maxKverts": 457,
-  "jsMs": 0.74
+  "calls": 205,
+  "maxCalls": 232,
+  "kverts": 395,
+  "maxKverts": 451,
+  "jsMs": 0.55
  },
  "buriram": {
-  "calls": 198,
-  "maxCalls": 245,
-  "kverts": 396,
-  "maxKverts": 507,
-  "jsMs": 0.75
+  "calls": 194,
+  "maxCalls": 241,
+  "kverts": 387,
+  "maxKverts": 489,
+  "jsMs": 0.58
  },
  "sakhir": {
-  "calls": 196,
-  "maxCalls": 214,
-  "kverts": 398,
-  "maxKverts": 474,
-  "jsMs": 0.73
+  "calls": 189,
+  "maxCalls": 208,
+  "kverts": 378,
+  "maxKverts": 452,
+  "jsMs": 0.55
  },
  "lusail": {
-  "calls": 177,
-  "maxCalls": 225,
-  "kverts": 295,
-  "maxKverts": 398,
-  "jsMs": 0.71
+  "calls": 174,
+  "maxCalls": 218,
+  "kverts": 289,
+  "maxKverts": 382,
+  "jsMs": 0.51
  },
  "riohondo": {
-  "calls": 200,
-  "maxCalls": 271,
-  "kverts": 379,
-  "maxKverts": 476,
-  "jsMs": 0.66
+  "calls": 197,
+  "maxCalls": 265,
+  "kverts": 362,
+  "maxKverts": 449,
+  "jsMs": 0.48
  },
  "hakone": {
   "calls": 195,
@@ -389,14 +389,14 @@
   "maxCalls": 287,
   "kverts": 707,
   "maxKverts": 748,
-  "jsMs": 0.84
+  "jsMs": 0.64
  },
  "quezaltepeque": {
-  "calls": 238,
-  "maxCalls": 265,
-  "kverts": 432,
-  "maxKverts": 520,
-  "jsMs": 0.58
+  "calls": 235,
+  "maxCalls": 261,
+  "kverts": 424,
+  "maxKverts": 510,
+  "jsMs": 0.52
  },
  "aguascalientes": {
   "calls": 204,
@@ -487,7 +487,7 @@
   "maxCalls": 155,
   "kverts": 321,
   "maxKverts": 334,
-  "jsMs": 0.61
+  "jsMs": 0.39
  },
  "cpalace": {
   "calls": 206,
