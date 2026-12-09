@@ -7026,7 +7026,7 @@ const Garage3D = (function () {
     back(); if (!jobs.length) return false;
     const N = jobs.length, cpS = (q) => Object.assign({}, q), pk = (j) => ({ s: Object.assign({ y: ARM.Y0, yaw: 0, pitch: Math.PI / 2 }, ARM.park[j]), ext: 0 });
     const hr = Math.min(0.3, Math.max(hs.y, hs.z) + 0.04), J0 = jobs[0], SP = J0.S;
-    fitLog('plan', { regal: true, drawer: false, arm: 1, tool: 'reach', el, sill: false, lid: false, lg: null, kind: null, exact: false, real: false, hop: 0, caps: 0, lift: wh ? FIT.lift : 0, wrench: false, two: true, lamp: false, jobs: N, spots: jobs.map(q => q.sd + (q.rear ? 'r' : 'f')).join(), side: SP.sd, hit: SP.hit, at: SP.p.toArray().map(q => +q.toFixed(2)), out: SP.out.toArray().map(q => +q.toFixed(2)), ext: +grab.ext.toFixed(2), turn: +J0.PL.turn.toFixed(2) });
+    fitLog('plan', { regal: true, drawer: false, arm: 1, tool: 'reach', el, sill: false, lid: false, lg: null, kind: null, exact: false, real: false, hop: 0, caps: 0, lift: wh ? FIT.lift : 0, wrench: false, two: true, lamp: false, jobs: jobs.map(q => ({ arm: '0+1', src: 'regal', mode: 'swap', virt: false, wheel: q.rear ? 'rear' : 'front', side: q.sd })), spots: jobs.map(q => q.sd + (q.rear ? 'r' : 'f')).join(), side: SP.sd, hit: SP.hit, at: SP.p.toArray().map(q => +q.toFixed(2)), out: SP.out.toArray().map(q => +q.toFixed(2)), ext: +grab.ext.toFixed(2), turn: +J0.PL.turn.toFixed(2) });
     RGL.P.stay = true;   // (the regal in the picture till the part is back on it)
     const V1 = rglView(grab, RGL.bays[pc.bay]);
     for (const J of jobs) J.V = spotView(J.S);
