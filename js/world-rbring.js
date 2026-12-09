@@ -469,7 +469,7 @@
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
     const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period;   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
-    const XRB = THEME === 'bathurst' ? RB : LRB;   // (the road's, the barriers' and the verges' ribbons thinned where they run straight; Bathurst as it was)
+    const XRB = THEME === 'bathurst' || def.test || def.pending ? RB : LRB;   // (the road's, the barriers' and the verges' ribbons thinned where they run straight; Bathurst as it was, and the frozen tracks, test: true and pending: true, untouched: CLAUDE.md)
     nrPrep();
     const P = API.NR, G = P.G;
     P.seC = LK.seC;   // built-up land (car parks on grass, service areas): dry, trampled grass

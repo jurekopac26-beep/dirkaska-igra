@@ -492,9 +492,9 @@
  "cpalace": {
   "calls": 206,
   "maxCalls": 236,
-  "kverts": 517,
-  "maxKverts": 597,
-  "jsMs": 1.2
+  "kverts": 548,
+  "maxKverts": 635,
+  "jsMs": 0.88
  },
  "medvode": {
   "calls": 132,

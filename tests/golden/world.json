@@ -1829,11 +1829,11 @@
   "instances": 4434,
   "props": 32,
   "crowd": 208,
-  "world": "39d53c56",
+  "world": "5c3ed9e",
   "propsHash": "15736fc5",
   "floor": "81fc37d0/6440",
   "groups": {
-   "-:MeshLambertMaterial": "31e24a92",
+   "-:MeshLambertMaterial": "9db81927",
    "-:MeshPhongMaterial": "7d7996ea",
    "crowd:MeshLambertMaterial": "4c5db2a2",
    "flags:MeshLambertMaterial": "493a5f79",

@@ -15,7 +15,7 @@ Manj klicev risanja in oglišč na vseh progah, ki jih gradi `js/world-rbring.js
 - Fizika vožnje, trki, zamrznjene proge, kamere, gledalci, promet; kosi, ki jih spreminjajo drugi odprti PR.
 
 ## Narejeno (3. 12. 2026)
-- `LRB` (podrazred `RB` v `js/world-rbring.js`): ob gradnji izpusti vrstico traku, ki leži na premici med sosednjima ohranjenima (točka do 3 cm vodoravno in 1 cm v višino, barva do 3/255, uv do 1/250), če je povezana enkrat noter in enkrat ven z enakimi razponi; do 32 vrstic naenkrat. Uporablja ga cesta (asfalt, črte, robniki, gramoz), ograje (rail, gume) in travnati rob. Bathurst ostaja na `RB`.
+- `LRB` (podrazred `RB` v `js/world-rbring.js`): ob gradnji izpusti vrstico traku, ki leži na premici med sosednjima ohranjenima (točka do 3 cm vodoravno in 1 cm v višino, barva do 3/255, uv do 1/250), če je povezana enkrat noter in enkrat ven z enakimi razponi; do 32 vrstic naenkrat. Uporablja ga cesta (asfalt, črte, robniki, gramoz), ograje (rail, gume) in travnati rob. Bathurst in zamrznjene proge (`test: true`, `pending: true`, npr. Crystal Palace) ostanejo na `RB` (odločitev uporabnika, #1627).
 - Mejo 8 mm sem preizkusil, a je dala samo −3 %: zavoji se med vrsticami povesijo za več kot 1 cm. Zato zdaj velja meja 3 cm / 1 cm.
 
 ## Meritve (telefon 844×390, NIZKA, sence, najtežja slika; `perf-delez`)
