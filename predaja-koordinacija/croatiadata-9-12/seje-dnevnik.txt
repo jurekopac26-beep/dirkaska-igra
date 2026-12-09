@@ -86,3 +86,4 @@
 16.00 koordinacija session_01BFNqNL8269iXRQWfvAko58: kamere-15 → samo 7 prog (8 dela #1643); seznam 15.25 brez spora/rdečega → brez sej; poročilo 7555226700; kartica #657 ok (podagent)
 16.05 kartica d9-657-ograja-ok objavljena (različica 1796828384-2673, 6 slik img/d9-657-ograja-ok-*); 12 odprtih vprašanj
 16.22 krog: KONEC #1551 in garaža B → arhiv; dan dirke prevzet (#1627 7555952783), 9 prog, vse z odprtim PR; poročilo 7555953293; seznam 15.25 brez seje.
+16.40 · zagnane 3: dan dirke Mombasa (session_01BFNqNHtrmYtShT73CWqevU, Opus), dan dirke Vaoala (session_01BFNqNHrRBBAdNg2Fyx9pwC, Opus), #1492 spor+CI (session_01BFNqNLL4e2QdTGwMVs3Ryy, Sonnet medium); skupaj 6
