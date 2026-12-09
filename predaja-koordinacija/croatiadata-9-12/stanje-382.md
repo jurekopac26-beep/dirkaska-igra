@@ -5,7 +5,7 @@
 - **Ustavljeno:** #1217 Zandvoort (4 nepushani commiti), čaka #1643.
 - **KONEC od zadnjega STANJA:** ni novih.
 - **Seznam 15.25:** #1694 #1663 #1653 #1632 #1631 #1255 brez spora in brez rdečega CI → brez seje (vrstica 3); promet #1402–#1414 je v #1649 (partyslo).
-- **Vprašanja:** 11 odprtih na strani »Odločitve croatiadata« + kartica #657 ograja »ok« (v pripravi); novih odgovorov ni.
+- **Vprašanja:** 11 odprtih na strani »Odločitve croatiadata« + nova kartica #657 ograja »ok« (6 slik prej/potem); novih odgovorov ni.
 - **Prosto:** do 25 sej; čakamo seznam tem ne-proge do 14. 12.
 
 ---

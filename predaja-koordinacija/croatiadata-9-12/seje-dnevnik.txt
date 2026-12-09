@@ -84,3 +84,4 @@
 15.54 zagnano (Opus): garaža A session_01BFNqNKFv5GVLm1EhzEjhZW · garaža B session_01BFNqNJhCZqkbJyXJfEbNVg · meni/kamere-15 session_01BFNqNHCE1gFnS82cEAuvRh
 15.56 golden poslan #1539 #1464; poročilo #1626 7555077500 (c38e831 izgubljen, predlog: spori Ready → Združevanje)
 16.00 koordinacija session_01BFNqNL8269iXRQWfvAko58: kamere-15 → samo 7 prog (8 dela #1643); seznam 15.25 brez spora/rdečega → brez sej; poročilo 7555226700; kartica #657 ok (podagent)
+16.05 kartica d9-657-ograja-ok objavljena (različica 1796828384-2673, 6 slik img/d9-657-ograja-ok-*); 12 odprtih vprašanj
