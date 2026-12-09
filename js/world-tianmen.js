@@ -650,6 +650,8 @@
         exclPush(x, z, 2.5); nSide++; }
     }
 
+    if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js
+
     /* ---- spectators: the start and the finish, the checkpoints, every fourth bend, a few groups along the road ---- */
     {
       const hard = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
