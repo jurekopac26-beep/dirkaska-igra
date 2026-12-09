@@ -40,23 +40,8 @@
       roofs: [[0.28, 0.29, 0.31], [0.36, 0.35, 0.34], [0.24, 0.25, 0.27], [0.4, 0.3, 0.22]],   // (grey stone slabs and metal, a few of old larch)
       sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
     },
-    // Bâlea (the Făgăraș Mountains, Romania): the glacial valley of the Bâlea under the cirque, green alpine pasture on the slopes with mats of
-    // dwarf pine and juniper, grey-brown crystalline schist in crags, slabs and scree under the walls, snow lying on into the summer in the shady
-    // gullies high up; the lake in the cirque with the huts and the stalls by it, the cable car up the valley, the tunnel's portal at the end
-    balea: {
-      seed: 4100, board: 'LACUL BÂLEA', sub: 'FĂGĂRAȘ', banner: ['TRANSFĂGĂRĂȘAN', '6 SERPENTINE · LACUL BÂLEA'],
-      grass: [0.4, 0.5, 0.24], grassDry: [0.55, 0.55, 0.32], grassLush: [0.33, 0.48, 0.2], shrub: [0.17, 0.27, 0.14],
-      rock: [0.5, 0.48, 0.45], rockWarm: [0.56, 0.5, 0.44], lichen: [0.34, 0.34, 0.3], scree: [0.62, 0.6, 0.56],
-      sat: 0.5, satV: 1.35, snowLine: 2120, snowC: [1.0, 1.02, 1.06],
-      rockCols: [[0.47, 0.47, 0.46], [0.53, 0.52, 0.5], [0.41, 0.41, 0.41], [0.57, 0.56, 0.54], [0.46, 0.44, 0.42], [0.44, 0.45, 0.42]],   // (the schist: grey, a little brown, lichened)
-      centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed 3 m / 6 m, solid through the hairpins)
-      // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
-      chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.51, 0.49],
-      fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
-      cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
-      roofs: [[0.32, 0.18, 0.12], [0.26, 0.27, 0.28], [0.44, 0.2, 0.14], [0.2, 0.24, 0.22]],
-      sheep: 1, portal: 1, far: { lo: [0.36, 0.44, 0.26], hi: [0.5, 0.49, 0.45], dw: [0.18, 0.26, 0.16], snow: 2250 },
-    },
+    // Bâlea: its look is in js/world-balea.js, the track's own world (its dodelava)
+    // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
     // Izoard (the Hautes-Alpes, France): the north side of the col above Le Laus: an open forest of larch with Swiss stone pine on a grassy floor,
     // the trees lower and sparser towards the treeline (~2250 m); above it dry alpine pasture with juniper and rhododendron, pale grey and ochre
     // limestone and dolomite in crags and in wide scree slopes under the col, hardly any snow left in summer; the refuge by the road, the stalls at
@@ -209,8 +194,9 @@
       centre: [0.98, 0.8, 0.12], dash: [3, 9], solidNear: 70,   // (yellow centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 9 m, solid before the blind bends)
       chev: ['#1c1c1c', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.56, 0.54, 0.5],
       fans: [[0.12, 0.3, 0.62], [0.95, 0.95, 0.95], [0.98, 0.84, 0.12], [0.84, 0.14, 0.14], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.66, 0.82]],
-      cars: [[0.9, 0.9, 0.88], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.14, 0.26, 0.5], [0.62, 0.12, 0.1], [0.78, 0.72, 0.6]],
+      cars: [[0.9, 0.9, 0.88], [0.4, 0.62, 0.7], [0.55, 0.57, 0.6], [0.2, 0.36, 0.62], [0.62, 0.12, 0.1], [0.78, 0.72, 0.6]],   // (no black or very dark cars)
       roofs: [[0.52, 0.54, 0.56], [0.62, 0.24, 0.18], [0.24, 0.36, 0.5], [0.3, 0.42, 0.3]],   // (corrugated iron: bare, red, blue, green)
+      hip: 1,   // (the houses under hipped roofs: every house OpenStreetMap gives a roof:shape in Koror has a hipped one, 8 of 8)
       sheep: 0, portal: 0, far: { lo: [0.13, 0.3, 0.12], hi: [0.26, 0.38, 0.22], dw: [0.1, 0.24, 0.1], snow: 9000 },
     },
     // Irishtown (the Blue Mountains above Kingston, Jamaica): the B1 up the south slope, a dense wet montane forest of broadleaves (L.trop) in the
@@ -267,7 +253,7 @@
     far: { lo: [0.43, 0.47, 0.27], hi: [0.47, 0.45, 0.42], dw: [0.23, 0.3, 0.17], snow: 3350, tree: [1900, 1650], fc: [0.19, 0.27, 0.15], rk: [2700, 3100], dwb: [1900, 2100, 2500, 2300] },
   };
 
-  let L = PL_LOOK.balea;   // (the look of the build under way)
+  let L = PL_LOOK.furka;   // (the look of the build under way)
   const PLCOL = [0, 0, 0], PLBANK = [0.5, 0.47, 0.36];   // (PLBANK: the banks' earth, unless the look has its own: L.bank)
   let SAT = null;          // the satellite colours on the terrain grid (def.col), RGB, NaN outside the rows near the road
   function plPrep() {   // the satellite colours (def.col: RGB 5-6-5 in each row's span of the 32 m grid, as the terrain's residuals)
@@ -852,6 +838,12 @@
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
 
+    // a hipped roof over the box L x D turned by rot, its eaves at y: the ridge along L (L - D long; a pyramid on a square), the far slopes a shade darker
+    const hipRoof = (g, cx, y, cz, L, D, h, rot, col) => {
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, y + ly, cz + lx * s + lz * c], r = Math.max(0, (L - D) / 2), dk = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86];
+      const a = P(-L / 2, 0, -D / 2), b = P(L / 2, 0, -D / 2), cc = P(L / 2, 0, D / 2), d = P(-L / 2, 0, D / 2), r0 = P(-r, h, 0), r1 = P(r, h, 0), inn = [cx, y + h * 0.3, cz];
+      g.quadO(a, b, r1, r0, col, inn); g.quadO(cc, d, r0, r1, dk, inn); g.triO(b, cc, r1, dk, inn); g.triO(d, a, r0, col, inn);
+    };
     /* ---- the buildings (OpenStreetMap's footprints, generic: no names or signs): the huts of stone and timber under steep metal roofs, the big houses
        (a hut's two storeys), the stalls and sheds (timber, a tarp or a low roof) ---- */
     let nBld = 0;
@@ -886,7 +878,8 @@
           box(g, b.x, hi + H1 * 0.45 - 0.02, b.z, b.L, H1 * 0.55, b.W, b.ang, wd, null, true);
           for (const f of [-1, 1]) for (let q = -1; q <= 1; q++) { if (b.L < 7 && q) continue; const u = q * b.L * 0.28, v = f * (b.W / 2 + 0.03);   // (windows on the long sides)
             box(g, b.x + c * u - s * v, hi + H1 * 0.55, b.z + s * u + c * v, 1.0, 0.9, 0.06, b.ang, [0.14, 0.17, 0.2]); }
-          gable(g, b.x, hi + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, wd);
+          if (L.hip && RB() < L.hip) hipRoof(g, b.x, hi + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.32, b.ang, rf);   // (L.hip, Koror's: the share of houses under a hipped roof)
+          else gable(g, b.x, hi + H1, b.z, b.L + 0.8, b.W + 0.8, Math.min(b.W, 12) * 0.42, b.ang, rf, wd);
         }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }
@@ -1112,7 +1105,7 @@
         for (let k = 0; k < n; k++) { const [x, z] = pts[k], y = vrFar(x, z), [dx, dz] = dir(k), dist = vrDist(x, z), hh = top[k][1] - y;
           if (end(k) && ch) { if (dist < 600) { const g = scen.get(x, z), a = Math.atan2(dz, dx);   // (a lift's station: the hut, the bull wheel's housing over the loop)
             box(g, x, y - 0.5, z, 6, 4.2, 5, a, [0.72, 0.71, 0.68], [0.5, 0.5, 0.5], true); box(g, x, y + 3.7, z, 8.5, 1.3, 6.2, a, [0.84, 0.82, 0.78], [0.42, 0.44, 0.47]); exclPush(x, z, 7); } continue; }
-          if (end(k)) { if (dist < 600) { box(scen.get(x, z), x, y - 0.5, z, 14, hh + 0.5, 9, Math.atan2(dz, dx), [0.72, 0.71, 0.68], [0.5, 0.5, 0.5], true); exclPush(x, z, 10); } continue; }
+          if (end(k)) { if (dist < 600) { if (!(L.ownSt && L.ownSt(x, z))) box(scen.get(x, z), x, y - 0.5, z, 14, hh + 0.5, 9, Math.atan2(dz, dx), [0.72, 0.71, 0.68], [0.5, 0.5, 0.5], true); exclPush(x, z, 10); } continue; }   // (a pass's own station: L.ownSt, js/world-balea.js)
           if (dist > 900) continue;
           const g = scen.get(x, z), a = Math.atan2(dz, dx);   // a pylon: a tapering steel mast, the cross-arm with the two rope saddles
           if (ch) { cyl(g, x, y - 0.4, z, 0.34, hh + 0.4, 6, steel, steel, 0.24); box(g, x, y + hh - 0.3, z, 0.4, 0.4, 5.2, a, steel, null, true);   // (a lift's: the tube, the cross-arm, the sheaves)
@@ -1380,6 +1373,7 @@
 
     /* ---- the view beyond the corridor (def.farDem: the ridges of the cirque, the valley below; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(L.far.wet || L.far.hz ? Object.assign((A, sl, q) => plFarCol(A, sl, q), { wet: L.far.wet, hz: L.far.hz }) : plFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
+    if (FAR && L.farPost) L.farPost(FAR);   // (a road's own touch to the far view's colours: Vaoala's reef and mangroves)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     if (FAR && def.farDem.ice) plFarIce(FAR);   // (the glaciers on the horizon)

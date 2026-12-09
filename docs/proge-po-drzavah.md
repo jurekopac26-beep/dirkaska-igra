@@ -67,7 +67,7 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Dalbeattie, Škotska | zbirka `zbirna/proge-15-a` (PR #1356) | 0 % v OpenStreetMap (gozd, ograj, zidov in hiš ni do ~3 m) | izletna cona je; padca ni; izsek `p15-dalbeattie` |
 | Encarnación, Paragvaj | zbirka `zbirna/proge-15-a` (PR #1356) | 0,2 % v OpenStreetMap (stavbe kmetije) | izletna cona je; padca ni; izsek `p15-encarnacion` |
 | Minas, Urugvaj | PR #1320 | 0 % v OpenStreetMap; žična ograja 5,5 m od roba | izletna cona je; padca ni; izsek `p15-minas` |
-| Vaoala, Samoa | PR #861 | 17,5 % (v igri) | izletna cona je |
+| Vaoala, Samoa | na `main` (PR #861) | 72 %, obe 5 % (v igri, povprečno 6,1 m; izmerjeno 2. 12. 2026, prej zapisano 17,5 %) | izjema (odločitev uporabnika 9. 12. 2026, vaoala-1237 = B): Vaoala obdrži 72 % izletne cone |
 | Killar, Indija | PR #283 | 99 %, obe 58 % (v igri, povprečno 2,3 m) | brez izletne cone (prepad in stena ob ozki polici); v PR, samo javljeno |
 | Pau, Francija | Nove proge 7 | ulična proga | **ne začni**: brez izletne cone (odločitev uporabnika 5. 11. 2026) |
 | Puerto Madero, Argentina | kratke D, Načrtovano | 75 %, obe 38 % (stara veja, v igri) | **ne začni**: brez izletne cone (odločitev uporabnika 5. 11. 2026): ulična proga |
