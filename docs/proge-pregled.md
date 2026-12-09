@@ -62,9 +62,9 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Livorno, Italija | `livorno` | krog | 19,1 km | 372 | 61 % | 9 | 285 m razpona |
 | Zandvoort, Nizozemska | `zandvoort` | krog | 4,3 km | 366 | 55 % | 4 | ravno |
 | Vaoala, Samoa | `vaoala` | odprta cesta | 1,9 km | 366 | 48 % | 0 | +174 m |
+| Ghoufi, Alžirija | `ghoufi` | odprta cesta | 3,4 km | 362 | 54 % | 3 | +3 m |
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
 | Kudowa-Zdrój, Poljska | `kudowa` | odprta cesta | 7,5 km | 358 | 52 % | 1 | −347 m |
-| Ghoufi, Alžirija | `ghoufi` | odprta cesta | 2,8 km | 355 | 54 % | 2 | +7 m |
 | Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 335 | 69 % | 0 | −16 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 1,5 km | 335 | 66 % | 0 | −3 m |
 | Sepang, Malezija | `sepang` | krog | 5,5 km | 304 | 63 % | 4 | 21 m razpona |
