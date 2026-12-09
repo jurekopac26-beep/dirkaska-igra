@@ -3,7 +3,7 @@
 
 Reads OpenStreetMap through its own API (the map call, tile by tile; the reef's multipolygon in full) for the strip of coast at Apia that the
 far view's grid (def.farDem of js/tracks/vaoala.js: 250 m cells, ~9 km round the start) holds, and sorts the grid's nodes:
-  R  the reef flat: a wet node inside a natural=reef polygon (the reef east of Apia harbour, the Palolo Deep reserve, Otto's Reef);
+  R  the reef flat: a wet node inside a natural=reef polygon (the reef east of Apia harbour, the Palolo Deep reserve, a smaller named reef patch near the harbour);
   S  the surf on the reef's edge: a wet node outside the reef, within 200 m of its edge;
   C  the shallow water inshore: a wet node within 300 m of the coastline (natural=coastline) and not on a mapped reef;
   M  the mangroves: a dry node inside a wetland=mangrove polygon (Vaiusu Bay, Moata'a, Vaiala, Fagali'i).
