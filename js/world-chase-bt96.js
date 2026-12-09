@@ -15,16 +15,17 @@
   /* ---- Mapileng: docs/proge/mapileng.md: »travnata pobočja, iz katerih v zaplatah gleda siv apnenec«, »sive skalne igle in balvani«,
      »grmičevje«, »ob ozkem asfaltu pas gramoza«. Beside the road the plateau was one green on smooth terrain from the camera behind the
      car. So within ~24 m of the barriers ribs of the grey limestone come out of the grass along the hillside (more on the scree and the
-     rock of the land cover, few in the woods), a patch of bare rock lies here and there on the gentler ground, and between them stand
+     rock of the land cover, few in the woods), the ribs short, narrow and up to ~1.5 m high (the grey rock towers and boulders
+     in the grass of docs/proge/mapileng.md, not flat pale slabs; no bare patches), and between them stand
      tufts of the grass going dry and a few dark cushions of the scrub; a thinner band of the same reaches to ~60 m. Never on the fields
      of maize, the built ground or the paths (the shared pass leaves the land cover's 3, 5 and 6 out), nor where the build keeps clear
      (the houses, the walls, the view points, the signs: the builder's own excluded). ---- */
   const MP = { rock: [[0.62, 0.62, 0.6], [0.68, 0.68, 0.65], [0.56, 0.57, 0.56], [0.72, 0.71, 0.68]], bare: [0.6, 0.6, 0.58], dry: [0.6, 0.58, 0.4], gold: [0.5, 0.55, 0.3], shrub: [0.3, 0.4, 0.2] };
   const mapileng = (ctx) => {
     const P = API.VR, n2 = P && P.c2 ? (x, z) => sstep(0.3, 0.7, P.c2(x * 1.3 + 40, z * 1.3 - 90)) : () => 0.5;
-    const C = { rocky: 0.3, scree: 0.7, wood: 0.1, slab: 0.26, tufts: 4, scrub: 0.16, maxSl: 1.3, woodTufts: true, pale: 1.0, sides: 4, soft: true, rock: MP.rock, bare: MP.bare, dry: MP.dry, gold: MP.gold, shrub: MP.shrub };
+    const C = { rocky: 0.3, scree: 0.7, wood: 0.1, slab: 0, ribLen: 0.7, ribW: 0.7, ribH: 2, tufts: 4, scrub: 0.16, maxSl: 1.3, woodTufts: true, pale: 1.0, sides: 4, soft: true, rock: MP.rock, bare: MP.bare, dry: MP.dry, gold: MP.gold, shrub: MP.shrub };
     const near = karst(ctx, 96101, Object.assign({ step: 3, reach: 22, share: (c, x, z) => (c === 1 ? 0.5 : 0.8) * (0.5 + 0.5 * n2(x, z)) }, C));
-    const far = karst(ctx, 96102, Object.assign({}, C, { step: 6, reach: 58, tufts: 3, ribLen: 1.25, share: (c, x, z) => (c === 1 ? 0.3 : 0.6) * (0.4 + 0.6 * n2(x, z)) }));
+    const far = karst(ctx, 96102, Object.assign({}, C, { step: 6, reach: 58, tufts: 3, ribLen: 0.75, share: (c, x, z) => (c === 1 ? 0.3 : 0.6) * (0.4 + 0.6 * n2(x, z)) }));
     return { near, far };
   };
   const E = World.ext = World.ext || {}, baseK = E.kratkeRob;
