@@ -42,6 +42,17 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 - **Osnutek do vrste**: »Ready for review« samo prva dva; ostali osnutki; označen PR zunaj prvih dveh vrne v osnutek koordinacija.
 - **Prevzem dela ob koncu porabe**: predaja v opisu PR, vpis na konec vrste s pripisom »prevzame račun N«, ustavitev; PR pripelje seja Združevanje računa N; večje kode samo ob dovolj porabe.
 
+## Zaloga (UKAZ 1.45, stanje 9. 12. ob ~1.00; odprti PR po oznaki `v-delu:<račun>`)
+Pred zagonom seje na PR dodaj oznako `v-delu:<račun>`; PR z oznako drugega računa ne jemlji. Natančen seznam: `gh api 'repos/jurekopac26-beep/dirkaska-igra/issues?labels=v-delu:<račun>&state=open'`.
+
+| PR / tema | Račun (`v-delu`) | Stanje |
+|---|---|---|
+| 76 PR: dodelave prog, zbirne, promet, fizika, pošta (npr. #1665, #1664, #1663, #1649, #1612) | partyslo | 68 osnutkov, 8 Ready |
+| 42 PR: dodelave prog, zbirka komentator, pošta (npr. #1657, #1656, #1655, #1615, #1611) | biketraveler | 26 osnutkov, 16 Ready |
+| 28 PR: dodelave prog, meni kamere, pregled vej (npr. #1643, #1642, #1640, #1626) | croatiadata | 9 osnutkov, 19 Ready |
+| 15 PR: dodelave prog, pošta, Trki #608 (npr. #1646, #1645, #1641, #1621, #608) | jure.kopac26 | 12 osnutkov, 3 Ready |
+| 126 PR brez oznake (npr. #1667, #1666, #1635, #1628, #1624) | — (nihče; pred zagonom dodaj oznako) | 106 osnutkov, 20 Ready |
+
 ## Načrtovano (teme pred začetkom dela)
 Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob osnutku PR vrstico izbriši.
 
@@ -125,6 +136,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
 | Nov avto SOVA 55 (klasika, dirkalna barchetta iz 50-ih, `js/cars/sova.js`); barva rdeča (Matej, stran Odločitve, 4. 12.) | jure.kopac26 (prevzem od biketraveler) | osnutek; dokončevanje 4. 12. (Matej 19.25: načeti avti se dokončajo) |
 | Nov avto MROŽ E (električni, pickup 4x4, `js/cars/mroz.js`); barva ledeno modra (3. 12.) | jure.kopac26 (prevzem od biketraveler) | osnutek; dokončevanje 4. 12. (Matej 19.25: načeti avti se dokončajo) |
+| `test:related`: nadaljevanje po prekinitvi, razporeditev (`tests/run.js`, veja `ci/related-pospesi`) | biketraveler | PR #1541, CI zelen; ukaz Mateja 9. 12. »HITREJE« |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
 
@@ -174,5 +186,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1530 | Garaža: podrobni modeli še 10 avtov (`garaza/detajl-ostali`); notranjost se riše samo ob odprti plošči ali škodi (odločitev 4. 12.), prvi pogled 82 klicev namesto 113 | biketraveler | osnutek, `garage` in `garaza-detajl` zelena; »Ready for review« ob mestu med prvima dvema. |
 | 10.29 | #1181 | Garaža: barvanje po plošči `an_barvanje`: steklena kletka s stebri in lučkami v novi barvi, meglica od zgoraj, rob s kapljicami po bokih (Matej, O-27-12, #1161); veja `grafika/garaza-barvanje`, samo komora in barva | biketraveler (O-2-17; začel partyslo) | osnutek; 2. 12. usklajen s svežim `main`; pred »ok« slike prej in potem na strani Odločitve. |
 | 10.30 | #1084 | Garaža: animacije 2 (#546, po 8 ploščah; `garaza/animacije-2`): možnost 1, deli z regala z obema rokama (vzmeti, amortizerji, stabilizatorji, zamašek, dim gum) | biketraveler | osnutek, možnost 1 narejena, svež `main` spojen 3. 12.; `js/garage3d.js` spreminja tudi #1181 (barvanje), kdor gre na `main` drugi, spoji. |
+| 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
