@@ -2780,18 +2780,24 @@ const Core = (function () {
   }
   // the trailer on the kingpin, straight behind (trk: its axles on the road's line behind, as far off it as the kingpin), moving with the tractor
   const _tlQ = { i: -1 };
-  function tlPlace(c, trk) {
-    const T = c.tl; if (!T) return;
-    const D = T.D, ch = Math.cos(c.h), sh = Math.sin(c.h), kx = c.x + D.kp[0] * ch, kz = c.z + D.kp[0] * sh;
-    let h = c.h;
+  // the heading a trailer T takes when put on its tractor's kingpin (kx, kz; the tractor's heading h0): along the road behind it (the kingpin
+  // line to the road's point one axle distance back), unless that is turned more than TLK.lim x 0.8 off the tractor
+  function tlPlaceH(T, kx, kz, h0, trk, hint) {
+    let h = h0;
     if (trk && trk.N) {
-      const q = trk.query(kx, kz, c.q && c.q.i >= 0 ? c.q.i : -1, _tlQ), back = T.cx / T.axS;   // (back: the axles' middle from the kingpin, < 0)
+      const q = trk.query(kx, kz, hint, _tlQ), back = T.cx / T.axS;   // (back: the axles' middle from the kingpin, < 0)
       let s = q.s + back; if (!trk.open) s = ((s % trk.len) + trk.len) % trk.len;
       if (Number.isFinite(s) && s >= 0 && Math.abs(q.d || 0) < trk.w + 6) {
         const i = trk.idx(s), d = q.d || 0, a = Math.atan2(kz - (trk.pz[i] + trk.nz[i] * d), kx - (trk.px[i] + trk.nx[i] * d));
-        if (Math.abs(wrapPi(a - c.h)) < TLK.lim * 0.8) h = a;
+        if (Math.abs(wrapPi(a - h0)) < TLK.lim * 0.8) h = a;
       }
     }
+    return h;
+  }
+  function tlPlace(c, trk) {
+    const T = c.tl; if (!T) return;
+    const D = T.D, ch = Math.cos(c.h), sh = Math.sin(c.h), kx = c.x + D.kp[0] * ch, kz = c.z + D.kp[0] * sh;
+    const h = tlPlaceH(T, kx, kz, c.h, trk, c.q && c.q.i >= 0 ? c.q.i : -1);
     T.h = T.ph = h; T.rel = wrapPi(h - c.h); T.x = T.px = kx + Math.cos(h) * T.cx; T.z = T.pz = kz + Math.sin(h) * T.cx;
     const v = (c.vx || 0) * Math.cos(h) + (c.vz || 0) * Math.sin(h); T.vx = Math.cos(h) * v; T.vz = Math.sin(h) * v; T.w = 0;
     T.fall = null; T.torn = 0; T.air = 0; T.vy = 0; T.vyA = 0; T.airA = 0; T.fold = 0; T.slide = 0; T.xgl = 0;
@@ -8949,7 +8955,7 @@ const Core = (function () {
     _serveRespawn() {
       const T = this.track, c = this._rq[0];
       for (let g = 1; g <= 4; g++) {
-        const b = this._gridBack(g), i = T.idx(T.startS - b), lat = this._gTl ? this._gridLat(g, this._gridWide()) : (g % 2 === 1 ? -1 : 1) * this._gridRoad(i, c, g);
+        const b = this._gridBack(g), i = T.idx(T.startS - b), lat = this._gTl ? this._inside(c, i, this._gridLat(g, this._gridWide())) : (g % 2 === 1 ? -1 : 1) * this._gridRoad(i, c, g);
         const x = T.px[i] + T.nx[i] * lat, z = T.pz[i] + T.nz[i] * lat;
         let free = true;
         if (this._gTl) free = this._tlFree(c, T.startS - b, lat);
@@ -8967,11 +8973,17 @@ const Core = (function () {
     _tlFree(c, s, lat) {
       const T = this.track, P = [], put = (x, z, h, f, r) => { const n = Math.max(1, Math.ceil((f - r) / 3)); for (let k = 0; k <= n; k++) { const a = r + (f - r) * k / n; P.push(x + Math.cos(h) * a, z + Math.sin(h) * a); } };
       for (const o of this.cars) if (o !== c) { put(o.x, o.z, o.h, o.m.len / 2, -o.m.len / 2); const L = o.tl; if (L && !L.fall) put(L.x, L.z, L.h, L.m.len / 2, -L.m.len / 2); const L2 = L && L.next; if (L2 && !L2.fall) put(L2.x, L2.z, L2.h, L2.m.len / 2, -L2.m.len / 2); }
-      const back = c.m.len / 2 + (c.tl ? c.tl.back : 0), n = Math.max(1, Math.ceil((back + c.m.len / 2) / 3));
+      const back = c.m.len / 2 + (c.tl ? c.tl.back : 0), n = Math.max(1, Math.ceil((back + c.m.len / 2) / 3)), Q = [];
       for (let k = 0; k <= n; k++) {
-        const i = T.idx(s + c.m.len / 2 - (back + c.m.len / 2) * k / n), x = T.px[i] + T.nx[i] * lat, z = T.pz[i] + T.nz[i] * lat;
-        for (let j = 0; j < P.length; j += 2) if ((P[j] - x) * (P[j] - x) + (P[j + 1] - z) * (P[j + 1] - z) < 9) return false;
+        const i = T.idx(s + c.m.len / 2 - (back + c.m.len / 2) * k / n); Q.push(T.px[i] + T.nx[i] * lat, T.pz[i] + T.nz[i] * lat);
       }
+      // its own boxes as _placeOnGrid will leave them (in a bend the trailer, tlPlace, lies along the kingpin's line to the road behind, off the
+      // road's line): the tractor and the trailer, points along each
+      const i0 = T.idx(s), h0 = T.hd[i0], x0 = T.px[i0] + T.nx[i0] * lat, z0 = T.pz[i0] + T.nz[i0] * lat, R = c.tl;
+      const own = (x, z, h, f, r) => { const m = Math.max(1, Math.ceil((f - r) / 3)); for (let k = 0; k <= m; k++) { const a = r + (f - r) * k / m; Q.push(x + Math.cos(h) * a, z + Math.sin(h) * a); } };
+      own(x0, z0, h0, c.m.len / 2, -c.m.len / 2);
+      if (R) { const kx = x0 + R.D.kp[0] * Math.cos(h0), kz = z0 + R.D.kp[0] * Math.sin(h0), th = tlPlaceH(R, kx, kz, h0, T, i0); own(kx + Math.cos(th) * R.cx, kz + Math.sin(th) * R.cx, th, R.m.len / 2, -R.m.len / 2); }
+      for (let a = 0; a < Q.length; a += 2) for (let j = 0; j < P.length; j += 2) if ((P[j] - Q[a]) * (P[j] - Q[a]) + (P[j + 1] - Q[a + 1]) * (P[j + 1] - Q[a + 1]) < 9) return false;
       return true;
     }
     // a car over the edge of a drop (wallCollide, Track.dropAt): it falls down the cliff, no grip and no steering, spinning as it went over; after
