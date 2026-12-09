@@ -160,7 +160,7 @@ try {
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
   T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
-  T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 819-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
+  T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 806-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
   T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
   T.check('no announcer on an open road (Rio do Rastro), no herd at Medvode, no wind of ours at Pikes Peak (its own: js/sfx.js)', Z.rastro && !has('rastro', 'razglas') && !has('medvode', 'krave') && Z.pikes && !has('pikes', 'veter'), sets);
 

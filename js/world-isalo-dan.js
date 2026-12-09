@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crowdPut, cyl } = API;
+  const API = World.api, { box, parkedCar, clamp, cone, crAt, crowdPut, cyl } = API;
   let T; API.sync.push(() => { ({ T } = API); });
   const look = () => { try { const v = new URLSearchParams(location.search).get('isalodan'); return v === 'a' || v === 'c' ? v : 'b'; } catch (e) { return 'b'; } };
 
@@ -128,7 +128,6 @@
     const closure = (s, side) => { const ex = ex0(s) + 0.4; conesRow(s - 4, 3, side, ex, 4); gendarme(pt(s + 7, side, ex + 0.6)); marshal(pt(s + 9, side, ex + 0.9), 0); };
 
     let nFans = 0;
-    const tapeLook = MOZ !== 'c';
 
     /* ---- the start: the metal fences along the walls' crowd, two marquees and the officials' vehicles behind, marshals at the line ---- */
     {
@@ -156,8 +155,8 @@
       }
     }
 
-    /* ---- the side roads: closed, a gendarme at each ---- */
-    for (const d of [700, 3778]) if (d < dFin - 120) closure(atD(d) + 14, 1), closure(atD(d) + 14, -1);
+    /* ---- the side roads (both on the left): closed, a gendarme at each ---- */
+    for (const d of [700, 3778]) if (d < dFin - 120) closure(atD(d) + 14, -1);   // (both side roads are on the left: def.stranske)
 
     /* ---- the Queen's bend (the only sharp one, 1916–1938 m): tape round its outside, marshals before and after it, a group by the rock
        (the builder's own crowd stands there already: few more) ---- */
