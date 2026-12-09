@@ -61,8 +61,8 @@ const dAt = (s) => Math.round(s - T.startS);   // (metres after the start line)
 }
 
 // Harju, the city stage (its 2025/2026 layout): the road's width and surface by section (tarmac down Yliopistonkatu and back up it, the esker's gravel
-// up the ridge, the gravel kink at the stadium's corner and the park's gravel cycleways, the school yard's paving stones), the hairpin by the
-// the turnaround at the north end, the puddles of the rain only on its gravel, the co-driver's calls (the first hairpin, onto the gravel, the kink,
+// up the ridge, the gravel kink at the stadium's corner and the park's gravel cycleways, the school yard's paving stones), the hairpin
+// at the turnaround at the north end, the puddles of the rain only on its gravel, the co-driver's calls (the first hairpin, onto the gravel, the kink,
 // the two hairpins of the new part, onto the cobbles, back onto tarmac at the finish), the barriers on the open road (the concrete blocks between the two
 // carriageways), the medals
 {
