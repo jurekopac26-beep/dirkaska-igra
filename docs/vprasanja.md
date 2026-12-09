@@ -163,9 +163,9 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
-### `cusco-dan-dirke`
+### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
 
-Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je privzeto A. Kaj naj bo?
+Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
 
 1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
 2. B · kot reli: A + kovinske ograje, stranišča, redarji, trak in nekaj gledalcev na dveh serpentinah.

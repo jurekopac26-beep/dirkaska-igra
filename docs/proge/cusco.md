@@ -17,4 +17,5 @@ Ovinkasta cesta iz Cusca v hrib nad mestom, mimo inkovskih zidov Sacsayhuamána 
 
 Vire glej v `README.md` pod »Zasluge«.
 
+- **Dan dirke** (`js/world-cusco-dan.js`, odločitev 9. 12. 2026: B): policijska zapora pod startom in za ciljem (križišče s PE-28G), stožci in zapornice, reševalno in gasilsko vozilo; kovinske ograje, stranišča, redarji, rumeni trak okoli serpentin in dve majhni skupini gledalcev na pobočju. Vse stoji za črto ograje, brez trkov in brez napisov; različici A in C ostaneta za primerjavo (`?cuscodan=A|C`, slike `docs/slike/cusco-dan-dirke/`).
 - **Izletna cona** (izmerjeno v igri 9. 12. 2026 po podaljšanju: `node tools/izletna-cona.js cusco`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,8 m od roba): izletna cona je.
