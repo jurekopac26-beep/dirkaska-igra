@@ -312,6 +312,7 @@
         cyl(gg, px, py, pz, 0.06, 6, 5, [0.86, 0.86, 0.88]); API.flags.add(px, py + 5.6, pz, T.hd[ii], [FL[Math.floor(crH(d, side, 5) * FL.length)]], 1.2, 0.8);   // (waving: js/world-zastave.js)
       }
     }
+    const dan = World.ext.hivaDan ? World.ext.hivaDan({ scen, CR, SC, L, sAt, dS, excluded, nearLandmark, exclPush, sStart, names: T.names }) : null;   // (race day: js/world-hiva-dan.js; off until the »ok«)
     let nFans = 0;
     {   // few spectators (fewFans): at the start, under the tall minaret
       const runs = [[-100, 120, 2, 0.4]];
@@ -430,7 +431,7 @@
     const rob = World.ext && World.ext.hivaRob ? World.ext.hivaRob({ scen, excluded, root, matV }) : null;   // (the roadside ground from the camera behind the car: js/world-chase-bt6.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, dan };   // (read by the tests)
     return out;
   }
 
