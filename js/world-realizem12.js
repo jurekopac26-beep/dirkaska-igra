@@ -28,9 +28,13 @@
   // ---- the data: [kind, station (m from the track's first point), side (+1 right of travel), gap (m from the OSM road's edge), arg]
   const R12 = {
     furka: {
-      // the railway (way 1085608504): the run within ~70 m of the road, in the game's x, z (the map's projection, the track's offset)
-      rail: [-166.91, 3.96, -164.89, 3.94, -154.65, 4.82, -121.27, 11.47, -107.34, 14.72, -44.47, 32.21, -24.58, 37.46, 11.34, 45.24, 28.25, 50.67,
-        43.65, 57.23, 59.32, 66.67],
+      // the railway (ways 216251367, 1085608505, 1085608504): the run out to ~150 m and more from the road on both sides, in the game's x, z (the
+      // map's projection, the track's offset). It goes on out of sight, west down to Gletsch and east by the station track (way 1085608506) to the
+      // summit tunnel ~600 m away (way 43157589): no end of the line by the road
+      rail: [-346.52, -7.44, -305.8, -10.54, -265.17, -11.71, -252.06, -10.93, -242.92, -9.58, -234.47, -7.24, -226.45, -3.59, -216.24, 0.1,
+        -208.23, 2.42, -197.82, 4.18, -164.58, 3.93, -154.38, 4.81, -121.1, 11.46, -107.2, 14.72, -44.51, 32.21, -24.68, 37.46, -6.75, 41.4,
+        11.13, 45.24, 28.0, 50.68, 43.35, 57.24, 68.53, 72.45, 92.09, 86.06, 104.78, 92.03, 116.69, 96.6, 140.44, 104.43, 151.18, 108.37,
+        159.25, 111.71],
       pts: [
         ['post', 190.4, -1, 2.53, 'ch'],   // (node 4442163164, information=guidepost)
         ['stop', 281.0, -1, 1.56], ['stop', 3082.2, -1, 1.57], ['stop', 3127.4, 1, 1.52],   // (nodes 983986356, 12119620158, 983983933: highway=bus_stop, shelter=no, departures_board=timetable)
