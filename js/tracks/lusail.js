@@ -29,8 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xe5d6c0, sun: 0xffe0b4, sunI: 1.24, sky: 0xa3c1de, gnd: 0xbca27e, hemiI: 0.7, tint: [1.03, 1.0, 0.95], sat: 1.02, haze: 0.16, hazeCol: [1, 0.86, 0.66], sunOff: [-82, 54, 50], split: [[0.97, 1.0, 1.04], [1.05, 1.0, 0.93]] },   // the coastal desert of Qatar late in the afternoon: a low, warm sun, a pale dusty haze, the sky pale blue over the sand
     say: 'Lusail', rainP: 0.04,
-    roadWear: 0.2,   // (the lap resurfaced in full in 2023, its OSM ways redrawn then: fewer patches and cracks than a modern circuit's 0.3)
-    grassNat: 0.5, lawn: [0.95, 1.06, 0.82],
+    roadWear: 0.2, grassNat: 0.5, lawn: [0.95, 1.06, 0.82],
     zivali: { a: ['camel'], t: [], open: true },
     id: 'lusail', name: 'Lusail, Katar', theme: 'lusail', laps: 2, halfWidth: 6,
     desc: "Dirkališče v puščavi severno od Dohe pri Lusailu: 5,4 km v smeri urinega kazalca, 16 zavojev (10 desnih in 6 levih) na ravnem. Dober kilometer dolga ciljna ravnina mimo glavne tribune na levi in boksov na desni, dolgi desni na koncu ravnine, levi, hitri desni pregib, dvojni desni na severnem koncu in ostra leva lasnica. Nato dolgi desni, vijuganje levo in desno do dolgega levega, trije hitri desni zapored, levi in zadnji desni na ciljno ravnino. Puščavsko sonce nad peskom, zalite zelenice in vrste palm ob cestah, tribune ob progi in boksi (zapelji vanje in mehaniki ti popravijo avto).",
