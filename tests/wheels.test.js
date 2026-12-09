@@ -223,5 +223,41 @@ function until(r, fn, s) {
   check('Nujno radiator: with the baseline (eng.f0 = the bent front) it stays cool at the throttle; without it (f0 0) the same front warms it', mend.kept < 0.05 && mend.none > 0.05, `h with baseline ${mend.kept.toFixed(3)}, without ${mend.none.toFixed(3)}`);
 }
 
+// 14. P2.3 the engine dies on the way into the pits (the user, 9. 12. 2026, trki-m3-motor-0812b): in the pit lane a dead engine does not end the
+//     game at once: the car may roll to its box (the crew: a new radiator, no eng). One that comes to stand short of it is over ENG.pit s
+//     (5) after it stood (before: never on a flat lane; only where the slope rolled it back out of the lane)
+{
+  const TP = new C.Track(C.TRACKS.find(d => d.id === 'pembrey'));
+  // the player pits after a lap; the engine dies off m into the lane (v0: at that speed, m/s; null: as it came in)
+  const pit = (off, v0) => withRnd(11, () => {
+    const r = new C.Race(TP, { numAI: 0, playerGrid: 1, laps: 5, playerModel: SOKOL, assist: 2, seed: 4, difficulty: 1, damage: 2, wheelRule: ['sokol'], tyres: true });
+    const P = r.player, W = P.wreck; r.start();
+    let tDead = null, tStand = null, sIn = null, sawSt = false;
+    for (let t = 0; t < 400; t += DT) {
+      if (tDead == null) {
+        if (!P.inPit && P.lap >= 1 && !TP.pitAt(P.q.s)) P.pitWant = true;
+        if (P.inPit && (sIn == null ? (sIn = P.dist, false) : P.dist - sIn >= off)) {
+          P.eng = { h: 1, t: 0, dead: true, hot: true, ev: 'dead', f0: 0 }; tDead = t;
+          if (v0 != null) { const k = v0 / Math.max(0.01, P.speed); P.vx *= k; P.vz *= k; }
+        }
+      }
+      if (!r.isOut(P)) C.aiControl(P, r, DT);
+      r.step(DT);
+      if (tDead != null && tStand == null && P.speed < 0.5) tStand = t;
+      if (P.eng && P.eng.st > 0) sawSt = true;
+      if (W.rule.over) return { over: true, why: W.rule.why, dt: t - tStand, roll: tStand - tDead, inPit: P.inPit, out: r.isOut(P), v: P.speed };
+      if (tDead != null && P.pitState === 'repair') { for (let u = 0; u < 60 && P.pitState === 'repair'; u += DT) r.step(DT); return { over: W.rule.over, fixed: !P.eng, sawSt, out: r.isOut(P), state: P.pitState }; }
+      if (tDead != null && t - tDead > 120) return { over: false, late: true };
+    }
+    return { over: false, never: true };
+  });
+  const a = pit(20, 5), b = pit(20, null);
+  check('the engine dead in the pit lane, the car stands short of its box: the game over (rule.why engine) ENG.pit s after it stood, not before',
+    a.over && a.why === 'engine' && a.inPit && a.out && a.v < 0.5 && Math.abs(a.dt - C.ENG.pit) < 0.2 && a.roll > 1,
+    a.over ? `over ${a.dt.toFixed(2)} s after standing (ENG.pit ${C.ENG.pit}), rolled ${a.roll.toFixed(1)} s, ${a.why}, inPit ${a.inPit}` : JSON.stringify(a));
+  check('the engine dead in the pit lane, the car rolls to its box: repaired (a new radiator, no eng), the game goes on',
+    !b.over && b.fixed && !b.out && b.state !== 'repair', JSON.stringify(b));
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);

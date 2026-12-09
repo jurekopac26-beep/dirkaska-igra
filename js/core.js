@@ -3833,7 +3833,7 @@ const Core = (function () {
   // Izklop: only the steam (the renderer's). A new radiator in the pits (repairCar; _mend Nujno)
   // A car never knocked in front and without an eng (its front zone and both front corners 0) leaves before any arithmetic: an undamaged
   // car's step stays the step before P2.3 to the bit (tests/neposkodovan.test.js)
-  const ENG = { f0: 0.3, f1: 0.7, warm: 0.03, cool: 0.02, die: 3 };   // (at full throttle, all the water gone: dead in ~36 s; f 0.5 ~70 s)
+  const ENG = { f0: 0.3, f1: 0.7, warm: 0.03, cool: 0.02, die: 3, pit: 5 };   // (at full throttle, all the water gone: dead in ~36 s; f 0.5 ~70 s. pit: dead and standing in the pit lane short of its box, s until the game is over, _wreckStep)
   function engStep(c, dt) {
     if (!c.eng && !c.dz[0] && !c.cd[0] && !c.cd[1]) return;
     const f = Math.max(c.dz[0], (c.cd[0] + c.cd[1]) / 2), base = c.eng ? (c.eng.f0 || 0) : 0, fe = Math.max(0, f - base);   // (fe: the front's damage over the last new radiator (repairCar: 0, _mend Nujno: the front still bent); a fresh one leaks only from a fresh knock)
@@ -9690,6 +9690,14 @@ const Core = (function () {
           const k = Math.max(0, 1 - 0.5 * dt); c.vx *= k; c.vz *= k;
           if (c.speed < 2) { parkBrake(c); if (c.speed < 0.5) { c.vx = c.vz = c.w = 0; this.retire(c); W.stop = true; Q.over = true; Q.why = 'engine'; } }
         }
+      }
+      // in the pit lane the engine neither warms nor drags (engStep above: not in it), and a dead one may still roll to its box (the crew:
+      // a new radiator). One that comes to stand short of it (under 0.5 m/s; held there, a lane on a slope rolled it back out, a flat one
+      // kept it for good) is over after ENG.pit s (the user, 9. 12. 2026, trki-m3-motor-0812b). At its box pitStep takes it first (repair)
+      else if (Q && c.inPit && c.eng && c.eng.dead && !W.dnf && !c.finished && c.dmgMode === 2 && this.state === 'racing' && c.pitState !== 'repair' && !W.nL && !c.rl && !c.fall) {
+        const E = c.eng;
+        if (c.speed < 0.5) { parkBrake(c); c.vx = c.vz = c.w = 0; if ((E.st = (E.st || 0) + dt) >= ENG.pit) { this.retire(c); W.stop = true; Q.over = true; Q.why = 'engine'; } }
+        else if (E.st) E.st = 0;
       }
       const racing = this.state === 'racing';
       if (!W.dnf && !c.isPlayer && kitParts(c.m) && !c.finished && racing && W.nL >= 2 && !c.pitWant && !c.inPit && !this.opts.noPlayer) this.retire(c);
