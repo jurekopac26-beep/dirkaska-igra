@@ -61,9 +61,9 @@ const dAt = (s) => Math.round(s - T.startS);   // (metres after the start line)
 }
 
 // Harju, the city stage (its 2025/2026 layout): the road's width and surface by section (tarmac down Yliopistonkatu and back up it, the esker's gravel
-// up the ridge, the gravel kink at the stadium's corner and the park's gravel cycleways, the school yard's paving stones), the hairpin by the
-// Keski-Suomen talo at the north end, the puddles of the rain only on its gravel, the co-driver's calls (the first hairpin, onto the gravel, the kink,
-// the two hairpins of the new part, onto the cobbles, back onto tarmac at Norssi), the barriers on the open road (the concrete blocks between the two
+// up the ridge, the gravel kink at the stadium's corner and the park's gravel cycleways, the school yard's paving stones), the hairpin
+// at the turnaround at the north end, the puddles of the rain only on its gravel, the co-driver's calls (the first hairpin, onto the gravel, the kink,
+// the two hairpins of the new part, onto the cobbles, back onto tarmac at the finish), the barriers on the open road (the concrete blocks between the two
 // carriageways), the medals
 {
   const hd = C.TRACKS.find(d => d.id === 'harju'), H = new C.Track(hd), at = (d) => H.idx(H.startS + d), K = (s) => H.sf[at(s)];
@@ -73,7 +73,7 @@ const dAt = (s) => Math.round(s - T.startS);   // (metres after the start line)
     `half width ${wmin.toFixed(2)}-${wmax.toFixed(2)} m, surfaces at ${D.join('/')} m: ${D.map(K).join(',')}`);
   let iN = 0; for (let i = 0; i < H.N; i++) if (H.pz[i] < H.pz[iN]) iN = i;
   const dN = iN * H.ds - H.startS;
-  check('Harju: 2025/2026: ~2.5 km from the start to the flying finish, the turnaround by the Keski-Suomen talo after ~1.4 km',
+  check('Harju: 2025/2026: ~2.5 km from the start to the flying finish, the turnaround at the north end after ~1.4 km',
     H.raceLen > 2400 && H.raceLen < 2600 && H.pz[iN] < -520 && dN > 1350 && dN < 1550, `${H.raceLen.toFixed(0)} m, furthest north z ${H.pz[iN].toFixed(0)} at ${dN.toFixed(0)} m`);
   const P = H.puddles, onGravel = P.every(([s]) => H.sf[H.idx(s)] === 5);
   check('Harju: the puddles as many as def.rain asks, only on the gravel', P.length === hd.rain.puddles && onGravel, `${P.length} puddles, on the gravel: ${onGravel}`);
