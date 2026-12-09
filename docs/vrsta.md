@@ -10,7 +10,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | ob vpisu | ob vpisu | od 6. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
-| Lusail: dan dirke (UKAZ 15.55) | partyslo | `dodelava/lusail-dan-dirke` | ni (odpre koordinacija) | v delu 9. 12.; čaka odločitev `dd-lusail` |
+| Lusail: dan dirke (UKAZ 15.55) | partyslo | `dodelava/lusail-dan-dirke` | ni (odpre koordinacija) | odločitev `dd-lusail`: C, vklopljeno; čaka združitev |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
 
 ## Različica 1.0 (odločitev uporabnika 7. 11. 2026)

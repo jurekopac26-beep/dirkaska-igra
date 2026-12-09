@@ -11,8 +11,8 @@ UKAZ 15.55 (#1627): elementi dneva dirke za progo `lusail`, za stikalom (`js/wor
 
 ## Možnosti
 - **A (skromno)**: na vsakem redarskem mestu dva redarja v oranžnem, gasilni aparat, bel senčnik, hladilna torba z vodo; vodne ovire (rdeče-bele) in stožci na vhodu in izhodu boksov.
-- **B (srednje, priporočeno)**: A + paddock za stavbo boksov (beli in bordo šotori, stoli, skladi gum, agregati, svetli kombiji in pickupi ekip, beli električni vozički), bel zdravniški šotor pred izhodom boksov, bordo in bele zastavice brez napisov, svetli avtomobili v vrstah za glavno tribuno in tribuno DOHA.
-- **C (polno)**: B + ventilatorji z meglico in hladilniki vode za tribunami, rešilec in gasilsko vozilo pri zdravniškem šotoru, več parkiranih avtomobilov (tudi za tribuno AL DAAYEN).
+- **B (srednje)**: A + paddock za stavbo boksov (beli in bordo šotori, stoli, skladi gum, agregati, svetli kombiji in pickupi ekip, beli električni vozički), bel zdravniški šotor pred izhodom boksov, bordo in bele zastavice brez napisov, svetli avtomobili v vrstah za glavno tribuno in tribuno DOHA.
+- **C (polno, izbrano)**: B + ventilatorji z meglico in hladilniki vode za tribunami, rešilec in gasilsko vozilo pri zdravniškem šotoru, več parkiranih avtomobilov (tudi za tribuno AL DAAYEN).
 
 Brez napisov, znakov, imen in znamk; brez novih gledalcev (redarji, ekipe in zdravniki so osebje); avtomobili samo svetlih barv.
 
@@ -27,4 +27,4 @@ Brez napisov, znakov, imen in znamk; brez novih gledalcev (redarji, ekipe in zdr
 Paddock in parkirišča so večinoma za stavbami in tribunami (izven vzorcev); v celoti B doda okoli 36 avtomobilov (~12 tisoč oglišč), C okoli 52 (~17 tisoč). Daleč pod mejo (`tests/golden/perf.json`: ~300 klicev, ~900 tisoč oglišč).
 
 ## Vklop
-`?dd=a|b|c` v naslovu pokaže možnost, `?dd=0` izklopi. Po »ok« (kartica `dd-lusail`, `docs/vprasanja.md`) v datoteki `OK = true`, `RECOMMENDED` = izbrana. Slike: `docs/slike/lusail-dan-dirke/<A|B|C>-<90|330>.webp` (90 m: glavna tribuna, zdravniški šotor in rešilec; 330 m: izhod boksov z vodnimi ovirami).
+Odločitev `dd-lusail` (Matej, 9. 12.): **C**, vklopljeno (`OK = true`, `RECOMMENDED = 'c'`). `?dd=a|b|c` v naslovu pokaže drugo možnost, `?dd=0` izklopi. Slika privzetega videza: `docs/slike/lusail-dan-dirke/C-1.webp`. Slike: `docs/slike/lusail-dan-dirke/<A|B|C>-<90|330>.webp` (90 m: glavna tribuna, zdravniški šotor in rešilec; 330 m: izhod boksov z vodnimi ovirami).

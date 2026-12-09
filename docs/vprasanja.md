@@ -165,7 +165,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `dd-lusail`
 
-Lusail, dan dirke (`js/world-lusail-dan.js`, za stikalom; opis `docs/proge/lusail-dan-dirke.md`). A: redarji v oranžnem, gasilni aparat, bel senčnik, voda; vodne ovire in stožci ob vhodu in izhodu boksov. B: A + paddock za boksi (beli in bordo šotori, gume, agregati, svetli kombiji in vozički), zdravniški šotor, zastavice brez napisov, svetli avtomobili za tribunama. C: B + ventilatorji z meglico in voda za tribunami, rešilec in gasilci, več avtomobilov. Brez novih klicev risanja; oglišča do 381 tisoč v vseh treh. Slike: `docs/slike/lusail-dan-dirke/A-90.webp`, `A-330.webp`, `B-90.webp`, `B-330.webp`, `C-90.webp`, `C-330.webp`. Kaj naj bo?
+Odločeno 9. 12.: **C** (vklopljeno na veji `dodelava/lusail-dan-dirke`). Lusail, dan dirke (`js/world-lusail-dan.js`, za stikalom; opis `docs/proge/lusail-dan-dirke.md`). A: redarji v oranžnem, gasilni aparat, bel senčnik, voda; vodne ovire in stožci ob vhodu in izhodu boksov. B: A + paddock za boksi (beli in bordo šotori, gume, agregati, svetli kombiji in vozički), zdravniški šotor, zastavice brez napisov, svetli avtomobili za tribunama. C: B + ventilatorji z meglico in voda za tribunami, rešilec in gasilci, več avtomobilov. Brez novih klicev risanja; oglišča do 381 tisoč v vseh treh. Slike: `docs/slike/lusail-dan-dirke/A-90.webp`, `A-330.webp`, `B-90.webp`, `B-330.webp`, `C-90.webp`, `C-330.webp`. Kaj naj bo?
 
 1. A (skromno).
 2. **B, ok (priporočeno).**

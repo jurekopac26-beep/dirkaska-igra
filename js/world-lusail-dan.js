@@ -13,8 +13,8 @@
         fire truck by the pit exit, more parked cars behind the bleachers before Turn 4.
    No lettering, emblems, names, brands. No new spectators (the marshals, the crews and the medics are staff). Everything is static
    scenery in the builder's chunks (no new material, no new draw call), beyond the barrier line, out of the cars' reach: nothing collides.
-   Behind a switch (as asked: the code's choice B, shown on main only after the "ok" on the Decisions page, dd-lusail):
-     OK = false here; ?dd=a|b|c in the address shows that option, ?dd=0 none (the shots in docs/slike/lusail-dan-dirke/).
+   Behind a switch: the decision dd-lusail (9. 12.) is C, switched on (OK = true); ?dd=a|b|c in the address shows another option,
+     ?dd=0 none (the shots in docs/slike/lusail-dan-dirke/).
    Own random stream: the builder's is not drawn from.
    ===================================================================================================================================== */
 (function () {
@@ -23,7 +23,7 @@
   const A = World.api, LK = A.rbLook && A.rbLook.lusail;
   if (!LK || typeof LK.extra !== 'function') return;
 
-  const OK = false, RECOMMENDED = 'b';   // OK: true after the "ok" (dd-lusail); RECOMMENDED: the option shown then
+  const OK = true, RECOMMENDED = 'c';   // the decision dd-lusail (9. 12.): C; ?dd=a|b|c|0 still shows another
   const OPT = (() => { let q = null; try { q = new URLSearchParams(location.search).get('dd'); } catch (e) { q = null; }
     q = q ? q.toLowerCase() : q; if (q === 'a' || q === 'b' || q === 'c') return q; if (q === '0') return null; return OK ? RECOMMENDED : null; })();
   if (!OPT) return;
