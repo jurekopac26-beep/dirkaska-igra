@@ -5,8 +5,8 @@
    lettering) at both ends, a few one-colour canopies. No lettering, no emblems, no names, no extra spectators (staff only). Everything is
    static scenery in the builder's chunks (no new material; about +2 draw calls from the extra chunks), stands at or beyond the barrier line on ground near the road's
    level (the cliffs are left bare) and is out of the cars' reach: nothing here collides. Own random stream: the builder's is not drawn from.
-   Variants (docs/vprasanja.md, »Dan dirke Tianmen«): A closed road (default, the nearest to the sources), B light (cones, tape, a few
-   marshals), C hairpins guarded (A and water barriers round the outside of every hairpin). */
+   Variants (docs/vprasanja.md, »Dan dirke Tianmen«, C chosen 9. 12.): A closed road (the nearest to the sources), B light (cones, tape, a few
+   marshals), C hairpins guarded (default: A and water barriers round the outside of every hairpin). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
@@ -14,7 +14,7 @@
   let T; API.sync.push(() => { ({ T } = API); });
 
   const tianmenDan = function (K, fn) {
-    const V = ((typeof location !== 'undefined' && /[?&]dan=([ABC])/.exec(location.search)) || [])[1] || 'A';   // (?dan=B or C: the other variants, for the pictures of the choice)
+    const V = ((typeof location !== 'undefined' && /[?&]dan=([ABC])/.exec(location.search)) || [])[1] || 'C';   // (C chosen on 9. 12.; ?dan=A or B: the other variants, for the pictures of the choice)
     const R = rng(3977), { scen, sStart, sFin, CR } = K, gy = fn.gy, near = fn.near, slope = fn.slope, onBr = K.onBr;
     const sMax = (K.N - 3) * T.ds, PI = Math.PI, G = (x, z) => scen.get(x, z);
     const WHITE = [0.93, 0.93, 0.91], RED = [0.8, 0.12, 0.1], ORANGE = [0.96, 0.44, 0.08], STEEL = [0.68, 0.7, 0.72], POLE = [0.5, 0.5, 0.52];
