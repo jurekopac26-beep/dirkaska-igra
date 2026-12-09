@@ -2,7 +2,7 @@
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Llogara (Albania, the Ceraunian Mountains above the Ionian Sea): 7.5 km of the old road SH8 over the pass, not the new tunnel: from ~574 m in
-  // the forest of the north side (past the memorial of 1943, a shape only), then through black pine and fir up six hairpins (def.curves) and on through the forest past the old concrete bunkers to
+  // the forest of the north side (past the memorial of 1943 and a spring: for now the HUD's signs only, neither is built in js/world-llogara.js), then through black pine and fir up six hairpins (def.curves) and on through the forest past the old concrete bunkers to
   // the saddle of Qafa e Llogarasë (~1027 m), across the top past the viewpoint, the restaurants, the hotel and the monument, and down the
   // open south face with the whole coast below, past the wayside shrine and the seventh hairpin to the paragliders' launch (~905 m). One card,
   // four ways to drive it (def.modes), as Bâlea: a race against the rivals over the closed road, a time trial, a duel with one rival on the open
