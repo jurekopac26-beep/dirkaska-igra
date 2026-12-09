@@ -8,6 +8,8 @@
 //     breadfruit, a few clumps of fern and bush between them;
 //   - the three hedges OpenStreetMap maps in Vaoala (barrier=hedge), drawn as hedges of croton (red, yellow and green leaves: an assumption,
 //     OpenStreetMap gives no species; croton is the common hedge plant of Samoan villages);
+//   - OpenStreetMap's houses (def.bld) as the houses of a Samoan village (one storey of painted block walls on a raised concrete floor, a low
+//     hipped roof of corrugated iron), instanced, instead of the shared world's alpine huts (below, »houses«);
 //   - behind that edge, 14-36 m from the road where the land cover is forest or bush, a second, denser band: the vine's big blankets, tree
 //     ferns, wild banana and the pioneer trees of the secondary forest with their flat umbrella crowns over it (albizia and Macaranga:
 //     an assumption by the forest's kind, ESA WorldCover gives no species);
@@ -146,15 +148,61 @@
   const pre0 = L.pre;
   L.pre = function (o) {
     const r = pre0 ? pre0.call(this, o) : undefined;
+    HOUSES = o.blds.splice(0);   // (OpenStreetMap's houses, drawn by this file: L.extra; their exclusion circles the shared world has already pushed)
     for (const p of SHADE.concat([COURT])) { const ux = p[2] - p[0], uz = p[3] - p[1], vx = p[6] - p[0], vz = p[7] - p[1], nu = Math.ceil(Math.hypot(ux, uz) / 3), nv = Math.ceil(Math.hypot(vx, vz) / 3);
       for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) o.exclPush(p[0] + ux * i / nu + vx * j / nv, p[1] + uz * i / nu + vz * j / nv, 2.6); }
     return r;
   };
 
+  // OpenStreetMap's houses (def.bld, the footprints the shared world keeps clear of the road, L.pre) as the houses of a Samoan village instead of
+  // the shared world's alpine huts: one storey (OpenStreetMap gives no height or levels in Vaoala) of painted block walls with dark louvred
+  // windows and a door, on a raised concrete floor (its plinth reaching down to the lowest corner on a slope), under a low hipped roof of
+  // corrugated iron in the colours of PL_LOOK.vaoala.roofs (bare, red, blue, green) with its eaves out past the walls. The footprint is
+  // OpenStreetMap's, its sides capped at 34 x 20 m as the shared world caps them. The walls are neutral and light (white, off-white, light
+  // grey, pale cream; decision 8. 12., "cB"): a pastel only where a source shows one (OSM building:colour), and on 8. 12. none of the 991
+  // buildings OpenStreetMap has around the road carries building:colour, so none is pastel. Instanced (IChunks: one shape per part for each of three proportions of length to width, the
+  // footprint's area kept), a few draw calls for all the houses instead of their faces in the scenery chunks.
+  let HOUSES = [];
+  const AB = [1.15, 1.6, 2.3];   // the three proportions (length / width) of the unit shapes
+  const WALL = [[0.93, 0.93, 0.9], [0.95, 0.94, 0.91], [0.88, 0.88, 0.86], [0.91, 0.89, 0.83]];   // neutral, light (no building:colour in OSM)
+  const houseGeo = (a, part) => {   // the unit shape: 1 long (x) and 1 / a wide (z); heights in metres (walls 2.6 m, the plinth 1 m down, the roof's rise 1)
+    const g = new World.GB(), w = 0.5 / a, W1 = [1, 1, 1], DK = [0.2, 0.22, 0.24], DR = [0.42, 0.3, 0.2], quad = (p, col) => { g.tri(p[0], p[1], p[2], col); g.tri(p[0], p[2], p[3], col); };
+    if (part === 0) World.box(g, 0, -1, 0, 1.08, 1, 2 * w + 0.08, 0, W1, null, true);   // the floor's plinth
+    else if (part === 1) {   // the walls, the windows (two on each long side, one on each end) and a door
+      World.box(g, 0, 0, 0, 1, 2.6, 2 * w, 0, W1, null, true);
+      for (const sd of [-1, 1]) { const z = sd * (w + 0.004);
+        for (const [x0, x1] of [[-0.38, -0.12], [0.12, 0.38]]) { const p = [[x0, 0.95, z], [x1, 0.95, z], [x1, 2.05, z], [x0, 2.05, z]]; if (sd < 0) p.reverse(); quad(p, DK); }
+        const x = sd * 0.504, p = [[x, 0.95, -w * 0.45], [x, 0.95, w * 0.45], [x, 2.05, w * 0.45], [x, 2.05, -w * 0.45]]; if (sd > 0) p.reverse(); quad(p, DK); }
+      quad([[-0.05, 0.02, w + 0.005], [0.05, 0.02, w + 0.005], [0.05, 2.1, w + 0.005], [-0.05, 2.1, w + 0.005]], DR);
+    } else {   // the hipped roof, its eaves 6 % out past the walls, the ridge along the length; the soffit under the eaves
+      const ex = 0.56, ez = w + 0.06, rx = Math.max(0, ex - ez), e = [[-ex, 0, -ez], [ex, 0, -ez], [ex, 0, ez], [-ex, 0, ez]], r0 = [-rx, 1, 0], r1 = [rx, 1, 0];
+      quad([e[3], e[2], r1, r0], W1); quad([e[1], e[0], r0, r1], W1); g.tri(e[2], e[1], r1, W1); g.tri(e[0], e[3], r0, W1);
+      quad([e[0], e[1], e[2], e[3]], [0.55, 0.55, 0.55]);
+    }
+    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  };
+  const houses = (k) => {
+    const { IChunks, vary, rng } = API, R = rng(L.seed + 29), parts = AB.map(a => [0, 1, 2].map(p => new IChunks(houseGeo(a, p), k.matV, 640)));
+    let n = 0;
+    for (const b of HOUSES) {
+      let Lb = b.L, Wb = b.W, ang = b.ang; if (Wb > Lb) { Lb = b.W; Wb = b.L; ang += Math.PI / 2; }
+      const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
+      for (const [u, v] of [[-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2], [Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      const r = Lb / Wb, j = r < 1.36 ? 0 : r < 1.92 ? 1 : 2, sxz = Math.sqrt(Lb * Wb * AB[j]), small = b.kind === 1, fl = hi + (small ? 0.15 : 0.4), wh = small ? 0.85 : 1;
+      const rot = -ang, P = parts[j], wl = vary(WALL[Math.floor(R() * WALL.length)], R, 0.04), rf = vary(L.roofs[Math.floor(R() * L.roofs.length)], R, 0.07);
+      P[0].add(b.x, fl, b.z, rot, sxz, fl - lo + 0.3, vary([0.64, 0.62, 0.58], R, 0.05));
+      P[1].add(b.x, fl, b.z, rot, sxz, wh, wl);
+      P[2].add(b.x, fl + 2.6 * wh, b.z, rot, sxz, clamp(0.22 * Math.sqrt(Lb * Wb / AB[j]), 0.6, 3.2), rf);
+      n++;
+    }
+    for (const P of parts) for (const q of P) q.addTo(k.root, true);
+    return n;
+  };
+
   const ex0 = L.extra;
   L.extra = function (k) {
     if (ex0) ex0.call(this, k);
-    const { scen, excluded, onSide } = k, def = T.def;
+    const { scen, excluded, onSide } = k, def = T.def, nHouse = houses(k);
     // only the scenery chunks the shared world already fills: a new chunk would be a new draw call (and one more in the shadow pass)
     const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && !g.empty ? g : null; };
     let seed = 7711; const r_ = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -223,6 +271,6 @@
       for (let i = 0; i <= n; i++) { const x = lerp(ax, bx, i / n), z = lerp(az, bz, i / n); if (!clearOf(x, z, 3)) continue; const g = chunk(x, z); if (!g) continue;
         breadfruit(g, x, caGround(x, z), z, rpHash(i, j + 5) * 0.6, r_); st.row++; }
     }
-    if (k.out) k.out.vaoala = st;
+    st.house = nHouse; if (k.out) k.out.vaoala = st;
   };
 })();
