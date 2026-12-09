@@ -33,7 +33,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 - **#608** Trki preskočen: `tests/longyearbyen.test.js` »every car stands in a slot of its own« rdeč samo na #608 (avta 57 in 56 na -2.2).
 
 ## Zaključeno 9. 12. (PR združeni ali zaprti, vrstice iz vrste)
-- **Združeni:** #862 Zbirna Realizem bt (ae956a9, 4. 12.), #1068 Profil igralca (23a8537, 4. 12.), #1085 Zbirka realizem ostanki (b1b5927, 2. 12.; vpisana dvakrat, 10.19 in 10.23).
+- **Združeni:** #862 Zbirna Realizem bt (ae956a9, 4. 12.), #1068 Profil igralca (23a8537, 4. 12.), #1085 Zbirka realizem ostanki (b1b5927, 2. 12.; vpisana dvakrat, 10.19 in 10.23), #1615 Komentator (cc4cd2d, 9. 12.), #1562 Bâlea (2e418ed, 9. 12.).
 - **Zaprti brez združitve (osnutek ali zbirna):** #779 Realizem E (25. 11.), #1011 (25. 11.), #1243 Tianmen (2. 12.), #1030 telefon (4. 12.), #1169 meni kamera 1 (8. 12.).
 
 ## Pravila
