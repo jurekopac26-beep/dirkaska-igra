@@ -68,15 +68,6 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${(def.bld || []).length} buildings (${far} past the first 1.5 km), ${(def.pulls || []).length} car parks`);
 }
 
-// 3b. the rock walls: OpenStreetMap's cliffs near the road (tools/meteora/pecine.py), lines of x, z pairs within ~450 m of the road
-{
-  const C2 = def.cliffs || [], pts = def.points, near = (x, z) => { let m = 1e9; for (let i = 0; i < pts.length; i += 4) m = Math.min(m, Math.hypot(pts[i][0] - x, pts[i][1] - z)); return m; };
-  const ok = C2.every(l => Array.isArray(l) && l.length >= 4 && l.length % 2 === 0 && l.every(Number.isFinite));
-  let len = 0, far = 0; for (const l of C2) for (let i = 2; i < l.length; i += 2) { len += Math.hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1]); if (near(l[i], l[i + 1]) > 450) far++; }
-  check('data: the rock walls from OpenStreetMap\'s cliffs (natural=cliff), many lines near the road, kilometres of them', ok && C2.length >= 40 && len > 8000 && far === 0,
-    `${C2.length} lines, ${(len / 1000).toFixed(1)} km, ${far} points too far`);
-}
-
 // 4. the open road's traffic: cars, vans and buses both ways, cyclists; vehicles on their own (right) halves of the road (Greece drives on the right)
 {
   const orig = Math.random; Math.random = seeded(3);
