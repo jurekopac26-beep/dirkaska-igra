@@ -32,6 +32,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Biķernieki, Latvia', desc: "A circuit in the Biķernieki forest park on the east side of Riga: 3.65 km, clockwise, over the sandy dunes and through the pine woods. The long main straight past the stands and the pits, the right kink and the hairpin at its end, the climb through the woods, the drop to Lake Linezers with reeds along its shore, the steep climb onto the dunes, the west and the north corners round the forest straight, the left over the top and the steep drop back to the straight. Pines, birches and spruces by the track, the lake, the stands and the pits along the main straight (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: 3.65,
     elev: BK_H.map((h, i) => [i / BK_H.length, h / 10]),
+    // the commentator's own lines (Comm, game.js ownLine): a race of one lap, the time trial's welcome and start; the facts as in docs/proge/bikernieki.md
+    comm: {
+      introOne: ["Welcome to {track}, in the pine woods on the east side of Riga! One lap, and you start {grid}.", "Here we are in the forest park of Riga. One lap of three point six five kilometres, clockwise, and you line up {grid}.", "Welcome to {track}! Pines, sandy dunes and the lake. One lap, and you start {grid}."],
+      introTT: ["Welcome to {track}, a fast lap through the pine woods of Riga!", "Three point six five kilometres, clockwise, over the dunes and down to the lake. Just you and the clock!", "Here we are in the forest park on the east side of Riga. One lap against the clock!"],
+      goTT: ["Green light! Down the main straight to the hairpin!", "Go! The clock is running, the hairpin ahead!", "And you're away! Into the pines!"],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Desni pregib", 135, 300.4, ["Flat through the right kink!", "A brush of the brakes through the kink!", "Through the kink, the hairpin ahead!"]],
