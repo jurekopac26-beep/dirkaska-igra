@@ -19,3 +19,4 @@ Kratka proga za reli kros na dirkališču v grofiji Kildare (irsko Cill Dara) na
 ## Dodelava do ravni Pikes Peaka (8. 12. 2026)
 
 - Žive meje: 37 pravih mej na ravnini okoli dirkališča po 1-m karti višine krošenj (pas krošenj nad 1 m, ne širši od 16 m, vsaj 15 m dolg; sredinska črta, poenostavljena na 0,7 m). Barja ni: OSM in raba tal ob progi nimata mokrišča, zato ga ne rišemo (vse kot v resnici).
+- Komentator (9. 12.): lasten uvod za dirko na en krog (`comm.introOne`, angleško, kot vse vrstice): grofija Kildare zahodno od Dublina, kratek krog asfalta in makadama, dve lasnici in makadamska ravnina (po OSM, brez imena dirkališča). Za več krogov ostane skupni uvod; vrstice ob 9 zanimivostih so že bile. Preleta (`def.fly`) krog nima: prelet je za proge od starta do cilja.
