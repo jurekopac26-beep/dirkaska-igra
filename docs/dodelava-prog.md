@@ -76,16 +76,16 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Seul, Južna Koreja (`seoul`) | Svet 557 vrstic, brez DEM. Manjkata gore za mestom in reka. | 3 | #1148 | biketraveler |
 | Bâlea, Romunija (`balea`) | Svet je skupni prelaz, 6 zanimivosti. Koče in postaja žičnice so preproste (`realizem.md`). | 3 | #1018, #763, #678, #1139 | |
 | Canaries, Sveta Lucija (`canaries`) | Svet je skupni prelaz, 4 zanimivosti. Manjkata tropski gozd in vas ob zalivu. | 3 | #1018, #1141 | croatiadata |
-| Vaoala, Samoa (`vaoala`) | Svet je skupni prelaz brez obcestja, 4 zanimivosti. Manjkata deževni gozd in obala pod cesto. | 3 | #1138 | croatiadata |
+| Vaoala, Samoa (`vaoala`) | V #1237: lastno obcestje (`js/world-vaoala.js`), 7 zanimivosti, deževni gozd v dveh pasovih, obala pod cesto po OSM (greben, plitvine, mangrove), napisi na preletu (`fly`). Čaka združitev. | 3 | #1237 | biketraveler |
 | Mã Pí Lèng, Vietnam (`mapileng`) | Svet je skupni (`world-kratke.js`), 4 zanimivosti. Manjkajo kanjon reke in terase. | 3 | #1153 | croatiadata |
-| Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov. Manjka rastje (paket G), opis je kratek. | 2 | #1166 | |
+| Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov; rastje po pasovih (skupni gozd + rumeni bor, ta od 6. 12. tudi na asfaltu), opis daljši. Ostane pot (odloči Matej). | 4 | #1166, #1246 | jure.kopac26 |
 | Kotor, Črna gora (`kotor`) | Svet je skupni prelaz brez obcestja, ima 14 zanimivosti z vrsticami. Zaliv in staro mesto spodaj nista po meri. | 2 | #1150 | croatiadata |
 | Furka, Švica (`furka`) | Skupni prelaz z obcestjem, 9 zanimivosti z vrsticami. Manjkajo ledenik in lastni zvok višine. | 2 | #1132, #1154 | |
 | Gudauri, Gruzija (`gudauri`) | Skupni prelaz z obcestjem (702), 7 zanimivosti z vrsticami. Manjkata lasten teren Kavkaza in zvok. | 2 | #1018, #840, #1154 | |
 | Izoard, Francija (`izoard`) | Skupni prelaz z obcestjem, 21 zanimivosti z vrsticami. Manjkata melišča pod vrhom in lasten zvok. | 2 | #1137 | |
 | Koror, Palau (`koror`) | Skupni prelaz z obcestjem (512), 4 zanimivosti. Manjkajo laguna in otočki. | 2 | #1142 | |
 | Savusavu, Fidži (`savusavu`) | Skupni prelaz z obcestjem (478), 4 zanimivosti. Manjka zaliv z mangrovami. | 2 | #1148 | |
-| Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | |
+| Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti, vse z vrsticami komentatorja; svoje vrstice za leteči start, promet in policijo; `alt` 97 m in vrh 874 m (na veji `dodelava/hakone`). | 2 | #1255, #1171, #1079 | croatiadata |
 | Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | |
 | Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | |
 | Medeu, Kazahstan (`medeu`) | Obcestje 872 vrstic, 9 zanimivosti z vrsticami. Manjkata drsališče in jez kot glavni točki. | 2 | — | croatiadata |
@@ -108,7 +108,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Santo Antão, Zelenortski otoki (`santoantao`) | Svet 637 vrstic, vse glavne točke. Manjkata lasten zvok in svetloba po kraju. | 1 | #1190, #1019 | biketraveler |
 | Ngorongoro, Tanzanija (`ngorongoro`) | Svet 1049 vrstic. Manjkata pas rastja ob robu kraterja in lasten zvok. | 1 | #1164 | biketraveler |
 | Killar, Indija (`killar`) | Svet 1224 + obcestje 388 vrstic. Ima vse razen lastnega zvoka in številk ovinkov. | 1 | #1130, #1128, #1124, #1121, #1165 | biketraveler |
-| Pikes Peak, ZDA (`pikes`) | Merilo. Manjkata rastje (paket G) in daljši opis. | 1 | #763, #758 | |
+| Pikes Peak, ZDA (`pikes`) | Merilo. Rumeni bor v najnižjem pasu (6. 12., #1246); manjka daljši opis. | 1 | #763, #758 | |
 
 ## Čaka PR (nove proge, še niso na `main`)
 
