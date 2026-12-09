@@ -163,6 +163,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-medeu`
+
+Medeu, dan dirke (`js/world-medeu-dan.js`, PR #1728, opis `docs/proge/medeu-dan-dirke.md`, slike `docs/slike/medeu-dan-dirke/`): zapora pod drsališčem s policijskim avtom, start s časomerilno hišico in šotori, limonino rumen rešilec, bale in gume v obeh serpentinah, redarji, trak na kolih; vse za ograjo, brez trkov in napisov, do 540 tisoč oglišč od 900. Kaj naj bo?
+
+1. **A (priporočeno):** vse našteto, gasilci na startu, vlečno vozilo in rešilec na cilju, 4 ljudje pri razgledišču.
+2. B: najmanj (zapora, trak, bale, redarji, 1 šotor, 1 rešilec), brez gledalcev.
+3. C: kot A, še ljudje na kroni jezu in za drugo serpentino, 3 parkirani avti.
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
