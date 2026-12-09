@@ -67,7 +67,7 @@ check('the stage capsules: CLUB, NATIONAL, ELITE, ATLAS CUP on stages 2, 3, 4, 5
 check('every stage capsule\'s stage exists', stc.every(c => st[c.n - 1]));
 const pr = v.atlas.pragovi;
 check('the thresholds: one a stage, from 0, rising', pr.length === 5 && pr[0] === 0 && pr.every((x, i) => !i || x > pr[i - 1]), pr.join('/'));
-check('the thresholds as Matej 5. 12. (9/21/36/54: the game\'s own, MenuAtlas.PRAGI null)', Z.PRAGI === null && K.PRAG.join('/') === '0/9/21/36/54', K.PRAG.join('/'));
+check('the thresholds as Matej 9. 12. (9/20/33/46: the game\'s own, MenuAtlas.PRAGI null)', Z.PRAGI === null && K.PRAG.join('/') === '0/9/20/33/46', K.PRAG.join('/'));
 check('the thresholds reachable: the last under the path\'s stars', pr[4] <= v.atlas.max && v.atlas.max === P.max, pr[4] + ' of ' + v.atlas.max);
 check('each stage: its prag, max = 3 a event, events', st.every((s, i) => s.prag === pr[i] && s.max === s.dogodki.length * 3 && s.dogodki.length > 0), st.map(s => s.dogodki.length).join('/'));
 check('the championships of the stages (Matej 5. 12.: 5/6/7)', Array.isArray(Z.PRVENSTVA) && Z.PRVENSTVA.join('/') === '5/6/7', String(Z.PRVENSTVA));

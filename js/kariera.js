@@ -32,10 +32,10 @@
     { n: 5, name: 'Prvaki', en: 'Champions', diff: 3 },
   ];
   /* ---- ATLAS (22. 11., »kariera hitreje«): every stage a fixed number of events (VELIKOST: 44 in all; the cups and class cups first, the single
-     events fill the rest; a stage with more cups grows), a stage opens with the stars of all events (PRAG: 9/21/36/54 as they are, Matej 8. 12.;
+     events fill the rest; a stage with more cups grows), a stage opens with the stars of all events (PRAG: 9/20/33/46, Matej 9. 12. ob 12.20;
      at most the stars of the stages before), the class cups in the stages by the price of their class's cheapest car ---- */
   const VELIKOST = [7, 8, 9, 10, 10];
-  const PRAG = [0, 9, 21, 36, 54];
+  const PRAG = [0, 9, 20, 33, 46];
   const VRSTE_POS = ['dirka', 'kronometer', 'dvoboj'];   // a stage's single events in turn (a time trial only where the track has one and its medals)
   const POS_IME = { dirka: ['Dirka', 'Race'], dvoboj: ['Dvoboj', 'Duel'], kronometer: ['Kronometer', 'Time trial'] };
   // the stars by the best place: a cup (and a class cup, the final, the time trials' cup) the first three; a single race the first six; a duel only
@@ -250,7 +250,7 @@
     const vse = pokali.concat(razredi, posamezne), max = vse.length * 3;
     const dirk = vse.reduce((a, x) => a + x.tracks.length, 0), faktor = dirk && DIRK_REF ? Math.min(1, DIRK_REF / dirk) : 1;
     // a threshold at most the stars of the stages before without their class cups (a small or odd set of tracks: every stage can open)
-    const pragovi = PRAG.map((x, i) => Math.min(x, zv.slice(0, i).reduce((a, b) => a + b, 0)));   // (Matej 8. 12.: 9/21/36/54 as they are, not scaled)
+    const pragovi = PRAG.map((x, i) => Math.min(x, zv.slice(0, i).reduce((a, b) => a + b, 0)));   // (Matej 9. 12.: 9/20/33/46, not scaled)
     const nagrade = {}; for (const k in NAGRADE) nagrade[k] = skaliraj(NAGRADE[k], faktor);
     return { stopnje, pokali, razredi, posamezne, vse, max, pragovi, dirk, faktor, nagrade };
   }
