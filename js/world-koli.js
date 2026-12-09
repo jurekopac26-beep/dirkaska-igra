@@ -410,6 +410,7 @@
     if (World.ext.goreRob) World.ext.goreRob(ctx, 'koli');   // (the roadside ground from the chase camera: js/world-chase-bt*.js)
   }
 
+  World.ext.koliOsm = true;   // (this file draws the places by the road from OSM itself, in the lengthened track's frame: js/world-realizem15-koli.js, made for the 2 km road's frame, stands down)
   World.ext.koli = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'all',
     road: { line: 'none' },
