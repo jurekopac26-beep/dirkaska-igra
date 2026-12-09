@@ -1783,7 +1783,7 @@ const Core = (function () {
       const N = this.N, px = this.px, pz = this.pz;
       out = out || {};
       let bi = -1, bd = 1e18;
-      const open = this.open;
+      const open = this.open, h = hint | 0; if (h === hint) hint = h;   // (a whole hint as a small integer, the same number: one held as a fraction-capable number would turn the index searches below, and the results' i and a, to slower code)
       if (hint >= 10 && hint < N - 10) {   // (away from the ends of the lap: the 21 samples round the hint with no wrap to work out, the same samples in the same order as below; a very big field asks hundreds of times a frame)
         for (let i = hint - 10, e = hint + 10; i <= e; i++) {
           const dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz;
@@ -1826,7 +1826,7 @@ const Core = (function () {
       if (out.br === undefined) _qShape(out);
       const N = this.N, px = this.px, pz = this.pz, open = this.open;
       // refine with neighbouring segment projection
-      let i = bi;
+      let i = bi | 0;   // (a sample's index, a whole number: as a small integer, see query)
       const tx = this.tx, tz = this.tz;
       let along = (x - px[i]) * tx[i] + (z - pz[i]) * tz[i];
       let j = i, t;
@@ -1840,7 +1840,7 @@ const Core = (function () {
       if (open) out.over = a === 0 && tu < 0 ? tu * Math.sqrt(sl2) : b === N - 1 && tu > 1 ? (tu - 1) * Math.sqrt(sl2) : 0;
       const cx = px[a] + sx * t, cz = pz[a] + sz * t;
       const nxa = lerp(this.nx[a], this.nx[b], t), nza = lerp(this.nz[a], this.nz[b], t);
-      out.i = bi; out.a = a; out.t = t; out.x = x; out.z = z;
+      out.i = i; out.a = a; out.t = t; out.x = x; out.z = z;
       out.s = (a + t) * this.ds;
       out.d = (x - cx) * nxa + (z - cz) * nza;
       out.nx = nxa; out.nz = nza;
