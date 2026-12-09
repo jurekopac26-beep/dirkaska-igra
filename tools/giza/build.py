@@ -93,7 +93,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     halfWidth: 4.8,
     desc: %(desc)s,
     en: { name: 'Giza, Egypt', desc: %(desc_en)s, escTo: 'To the main road' },
-    realKm: %(km)s, alt: [%(a0)s, %(a1)s],
+    realKm: %(km)s, alt: [%(a0)s, %(a1)s], altTop: %(atop)s,   // up from the valley by the Sphinx to the viewpoint at the top of the plateau (DEM) and back down: the HUD's height goes up to it
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 1.0, inner: 7.0, side: 8.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     dust: { rate: 1.4, life: 2.2, size: 1.4, s0: 2.4, rise: 1.5, alpha: 1.0, drag: 0.6, col: [0.88, 0.78, 0.6] },   // off the asphalt: the fine pale sand and dust of the plateau, a thicker, longer cloud than on gravel
@@ -134,7 +134,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     points: [%(pts)s]
   });
 })();
-''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
+''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0='%.1f' % H[sidx(S0)], a1='%.1f' % H[sidx(S1)], atop=int(round(float(H[sidx(S0):sidx(S1) + 1].max()))),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''), walls=json.dumps([[TOWN[0], round(TOWN[1], 1), -1, 3.4], [TOWN[0], round(TOWN[1], 1), 1, 3.4]]),
            names='\n'.join(names), fly=json.dumps([[0, 'START']] + [[d, lab] for lab, d, _ in NAMES] + [[-1, 'CILJ']], ensure_ascii=False).replace('"', "'"), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'giza.js'); open(path, 'w').write(src)

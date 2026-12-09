@@ -24,7 +24,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     halfWidth: 4.8,
     desc: "Proga v Gizi v Egiptu: od Sfinge na planoto mimo vseh treh piramid, na razgledišče nad puščavo, po puščavski cesti čez pesek in skozi mestne ulice do glavne ceste. Ob cesti pesek, kot v resnici. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
     en: { name: 'Giza, Egypt', desc: "A course at Giza, Egypt: from the Sphinx up onto the plateau past all three pyramids, to the viewpoint above the desert, along the desert road across the sand and through the town streets to the main road. Sand by the road, as it really is. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the main road' },
-    realKm: 9.93, alt: [22, 21],
+    realKm: 9.93, alt: [21.8, 21.4], altTop: 102,   // up from the valley by the Sphinx to the viewpoint at the top of the plateau (DEM) and back down: the HUD's height goes up to it
     start: [-36.6, -212.9], finish: [72.8, -1403.3], cps: [[-1576.5, -17.4], [-2988.0, 813.6], [-2163.6, -510.0], [-744.6, -1530.8]],
     runoff: 1.0, inner: 7.0, side: 8.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     dust: { rate: 1.4, life: 2.2, size: 1.4, s0: 2.4, rise: 1.5, alpha: 1.0, drag: 0.6, col: [0.88, 0.78, 0.6] },   // off the asphalt: the fine pale sand and dust of the plateau, a thicker, longer cloud than on gravel

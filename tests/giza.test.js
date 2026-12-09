@@ -24,6 +24,15 @@ check('track: »Giza, Egipt« (English »Giza, Egypt«), its own world (theme gi
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
 check('track: 9.8-10 km of race in the real scale, from the valley (~19 m) up onto the plateau (~100 m)', T.raceLen > 9800 && T.raceLen < 10000 && Math.min(...T.hy) > 10 && Math.max(...T.hy) < 115,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
+{
+  // the heights the HUD shows (def.alt, def.altTop): the ends lie within a metre of each other, so the height goes metre for metre (core altAt),
+  // up to the viewpoint at the top of the plateau (~102 m, Copernicus DEM) and back down to the main road
+  let top = -1e9; for (let i = 0; i < T.N; i++) { const s = i * T.ds; if (s > T.startS && s < T.finishS) top = Math.max(top, T.hy[i]); }
+  const a0 = T.altAt(T.hStart), a1 = T.altAt(T.hFinish), aT = T.altAt(top);
+  check('heights: the start ~22 m, the top of the plateau ~102 m (def.altTop), the finish ~21 m; the HUD\'s height metre for metre',
+    Math.round(a0) === 22 && Math.round(a1) === 21 && Math.abs(aT - def.altTop) < 1 && def.altTop === 102 && Math.abs(T.altAt(top - 10) - (aT - 10)) < 1e-6,
+    `${a0.toFixed(1)} -> ${aT.toFixed(1)} -> ${a1.toFixed(1)} m (altTop ${def.altTop})`);
+}
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('giza'));
 {
   const ws = (def.widths || []).map(w => w[1]);

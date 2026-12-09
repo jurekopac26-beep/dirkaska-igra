@@ -1042,11 +1042,13 @@ const Core = (function () {
       return best;
     }
 
-    // real altitude (metres above sea level) for a road height y, if the track defines def.alt = [alt at start, alt at finish]; else null
+    // real altitude (metres above sea level) for a road height y, if the track defines def.alt = [alt at start, alt at finish]; else null.
+    // A road whose ends lie within a metre of each other (Giza: up onto the plateau and back down to the valley) is in the real scale
+    // (its heights are metres): the ends' tiny difference would only blow up the climb, so the height goes metre for metre.
     altAt(y) {
       const A = this.def.alt; if (!A) return null;
       const dh = this.hFinish - this.hStart;
-      return A[0] + (dh ? (y - this.hStart) / dh : 0) * (A[1] - A[0]);
+      return A[0] + (Math.abs(dh) < 1 ? y - this.hStart : (y - this.hStart) / dh * (A[1] - A[0]));
     }
 
     // Longitudinal height profile of the road (0 everywhere for flat tracks).
