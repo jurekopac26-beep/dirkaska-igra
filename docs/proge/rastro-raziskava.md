@@ -75,7 +75,7 @@ Po vzoru Pikes Peak, samo podatki proge (`js/tracks/rastro.js`, `js/lang.js`); g
 
 ## Izletna cona 9. 12. 2026 (partyslo, odločitev rastro-cona B)
 
-- **Po OpenStreetMap** (Overture 2026-10-21.0, do 3 m od roba asfalta): odbojnih ograj in zidov ob cesti ni, most čez potok pri ~1,57 km; stavbe najmanj 12,6 m od osi (≥7 m od roba). Skalni robovi (`natural=cliff`) tečejo vzporedno s cesto 4,5 in 6 m od osi, torej 1–2,5 m od roba 7 m široke ceste, na obeh straneh od starta do ~2,9 km (66 % dolžine na vsaj eni strani); na planoti (2,9–4,2 km) le kos skale pri 3,33 km (6 m od osi).
+- **Po OpenStreetMap** (Overture 2026-10-21.0, do 3 m od roba asfalta): odbojnih ograj in zidov ob cesti ni, most čez potok pri ~1,54 km; stavbe najmanj 12,6 m od osi (≥7 m od roba). Skalni robovi (`natural=cliff`) tečejo vzporedno s cesto 4,5 in 6 m od osi, torej 1–2,5 m od roba 7 m široke ceste, na obeh straneh od starta do ~2,9 km (66 % dolžine na vsaj eni strani); na planoti (2,9–4,2 km) le kos skale pri 3,33 km (6 m od osi).
 - **V igri pred popravkom** (`tools/izletna-cona.js`): 55 % vsaj ena stran, 17 % obe, povprečno 6,3 m. Na serpentinah 38 % (ograje so tam dlje kot skala), na planoti **94 %**: ravnine so imele mejo 2,2 m od roba (`side`), čeprav ovir ni.
 - **Popravek** (`js/tracks/rastro.js`, `walls`): na planoti (levo 3215–3255, 3435–3720, 3865–4230 m; desno 2980–4005, 4185–4230 m za štartno črto) je meja 4,5 m od roba asfalta. Bankina, jarek, smerniki, ograje in drevesa sledijo meji sami (`world-rastro.js`). Fizika vožnje ni spremenjena.
 - **Po popravku**: 31 % vsaj ena stran (levo 18 %, desno 22 %), obe 8 %, povprečno 6,6 m; planota 0 %, serpentine nespremenjene.
