@@ -13,7 +13,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'minas'), T = new C.Track(def);
 const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
-const frac = (q) => (q.d - T.startS) / T.raceLen;
+const frac = (q) => q.d / T.raceLen;
 
 // 1. the track
 check('track: »Minas, Urugvaj« (English »Minas, Uruguay«), its own world (theme minas), an open road against the clock, driving on the right',
