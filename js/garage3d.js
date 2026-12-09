@@ -4323,7 +4323,7 @@ const Garage3D = (function () {
       if (hit && hit.distance < bd - 0.3) { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)); return Math.hypot(q.x - w.x, q.y - w.y) < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
-        const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
+        const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1], side: pt[2] || (pt[1] === 'doorL' ? 'L' : pt[1] === 'doorR' ? 'R' : null) };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
         return { key: 'car:body', kind: 'car' }; } }
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
@@ -6620,7 +6620,7 @@ const Garage3D = (function () {
     if (!(L > 0.5) || !(Hh > 0.2)) return null; const fx = (q.x - bb.min.x) / L, fy = (q.y - bb.min.y) / Hh;
     if (fx > 0.78 && fy > 0.45) return ['car:hood', null];
     if (fx < 0.16 && fy > 0.45) return ['car:trunk', null];
-    if (fx > 0.3 && fx < 0.68 && fy > 0.2 && fy < 0.62 && Math.abs(q.z) > 0.7 * hw) return ['car:door', null];
+    if (fx > 0.3 && fx < 0.68 && fy > 0.2 && fy < 0.62 && Math.abs(q.z) > 0.7 * hw) return ['car:door', null, q.z < 0 ? 'L' : 'R'];   // (its side: the camera into the cabin from there, cabCam)
     return null;
   }
   // (a door or a boot lid on its hinge, as render.js kitLoosen puts it: a lid across at its edge by the car's middle, at its top there, up
@@ -6693,15 +6693,30 @@ const Garage3D = (function () {
   function bayHit(o) { if (!BAY.g) return null; for (let q = o; q; q = q.parent) if (q.userData && q.userData.bayEl) return q.visible ? q.userData.bayEl : null; return null; }
   // (the camera into the bay while the bonnet's menu or a bay part's is open (from before the car, a little to the near side, looking down
   // into it; the point looked at below the bay so the bay stands above the menu at the screen's foot), home again when the menu shuts (garage.js closeMenu); a show's camera first: none then)
-  const CAMB = { on: false, tok: 0 };
+  const CAMB = { on: false, tok: 0, k: null };   // (k: 'bay' the engine bay's, 'cab' the cabin's (cabCam))
   function bayCam(on) {
     if (!on) { if (!CAMB.on) return false; CAMB.on = false; const tok = ++CAMB.tok; if (!busy) spawn(camTo(HV, 0.8, null, () => tok !== CAMB.tok || busy)); return true; }
-    const cv = cur; if (CAMB.on || busy || !cv || OPN.cv !== cv || OPN.name !== 'hood' || !OPN.L || !OPN.L.bay) return false;
+    const cv = cur; if ((CAMB.on && CAMB.k === 'bay') || busy || !cv || OPN.cv !== cv || OPN.name !== 'hood' || !OPN.L || !OPN.L.bay) return false;
     cv.v.bodyG.updateMatrixWorld(true); const P = OPN.L.bay(cv.v.bodyG.matrixWorld), gq = cv.v.grp.getWorldQuaternion(new THREE.Quaternion()), d = new V3(Math.sign(OPN.L.fx - OPN.L.hx) || 1, 0, 0).applyQuaternion(gq);
-    const yaw = Math.atan2(d.x, d.z) - Math.sign(d.x || 1) * 0.45, tok = ++CAMB.tok; CAMB.on = true; autoSpin = false; viewTok++;
+    const yaw = Math.atan2(d.x, d.z) - Math.sign(d.x || 1) * 0.45, tok = ++CAMB.tok; CAMB.on = true; CAMB.k = 'bay'; autoSpin = false; viewTok++;
     const wide = innerWidth > innerHeight;   // (on a wide screen the menu stands at the side: the bay nearer, at the middle)
     const sx = wide ? 0.85 : 0;   // (and to the left of the middle, clear of it: the point looked at moved to the camera's right)
     spawn(camTo(view({ at: [P.x + Math.cos(yaw) * sx, P.y - (wide ? 0.1 : 0.45), P.z - Math.sin(yaw) * sx], yaw, pitch: 0.78, dist: wide ? 1.7 : 2.7, fov: 34 }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+  }
+  // THE CABIN (Garaža notranjost, #1508): while a door's menu is open the camera goes to that side of the car, a little behind the door
+  // and above it, looking in across the seats to the dashboard (the door open on its hinge, a car with a kit; else through its window);
+  // home again with the menu (garage.js closeMenu: bayCam(false) shuts this one too). side 'L' (−z) or 'R'; a show's camera first: none then
+  function cabCam(side) {
+    if (!side) return bayCam(false);
+    const cv = cur; if (busy || !cv || !cv.v || !cv.v.body) return false;
+    const b = cv.v.body, G = b.geometry; if (!G.boundingBox) G.computeBoundingBox(); const bb = G.boundingBox, sd = side === 'L' ? -1 : 1;
+    const L = bb.max.x - bb.min.x, Hh = bb.max.y - bb.min.y; if (!(L > 0.5) || !(Hh > 0.2)) return false;
+    cv.v.bodyG.updateMatrixWorld(true); const M = cv.v.bodyG.matrixWorld;
+    const P = new V3(bb.min.x + 0.6 * L, bb.min.y + 0.5 * Hh, -sd * 0.08).applyMatrix4(M);   // (between the front seats and the dashboard, a little past the middle)
+    const d = new V3(-0.35, 0, sd).applyMatrix4(M).sub(new V3(0, 0, 0).applyMatrix4(M)); d.y = 0; d.normalize();   // (out of that side, a little to the back: the dashboard ahead in the view)
+    const yaw = Math.atan2(d.x, d.z), tok = ++CAMB.tok; CAMB.on = true; CAMB.k = 'cab'; autoSpin = false; viewTok++;
+    const sx = 0;   // (the same framing at every size: placeCamera scales dist to the picture)
+    spawn(camTo(view({ at: [P.x + Math.cos(yaw) * sx, P.y - 0.12, P.z - Math.sin(yaw) * sx], yaw, pitch: 0.26, dist: 1.6, fov: 46 }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   function openStep(dt) {
     if (!OPN.L) return; if (OPN.cv !== cur) { openShut(); return; }
@@ -8236,7 +8251,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayCam, cabCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get camKind() { return CAMB.on ? CAMB.k : null; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)

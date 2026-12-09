@@ -78,8 +78,12 @@
       B.kvader(lito, c, null, x, rw - 0.02, s * (zk - 0.35), 0.06, 0.03, 0.34);   // spodnja roka
     }
 
-    /* brisalca na spodnjem robu vetrobranskega stekla */
-    for (const z of [-0.36, 0.08]) { B.kvader(reza, 'spredaj', null, 0.92, 0.93, z + 0.2, 0.012, 0.012, 0.44, [0, 0.15, 0.35]); B.valj(reza, 'spredaj', null, 0.92, 0.93, z, 0.014, 0.03, 'y', 8); }
+    /* brisalca: metlici ima že osnovni model (ležita na steklu, x 0,86–0,815); tu samo osi na pregradni steni in ročici do sredine metlic.
+       Volan levo: osi na levem koncu vsake metlice, konici v mirovanju kažeta v desno. */
+    for (const z0 of [-0.3, 0.22]) { const zs = z0 - 0.22;
+      B.valj(reza, 'spredaj', null, 0.885, 0.93, zs, 0.014, 0.03, 'y', 8);   // os
+      B.kvader(reza, 'spredaj', null, 0.861, 0.946, zs + 0.11, 0.008, 0.006, 0.225, [0, -0.213, 0]);   // ročica
+    }
 
     /* izpuh: ena cev zadaj desno, lonec pod zadkom */
     B.valj(jeklo, 'zadaj', null, xr - 0.2, 0.24, 0.1, 0.08, 0.36, 'z', 12); B.valj(jeklo, 'zadaj', null, xr - 0.46, 0.235, 0.36, 0.024, 0.2, 'x', 10); B.valj(krom, 'zadaj', null, xr - 0.555, 0.235, 0.36, 0.03, 0.05, 'x', 12);
