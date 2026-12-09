@@ -365,12 +365,12 @@ Igra bo naprodaj, zato maketa ne uporablja ničesar, kar bi bilo lahko pravno sp
 - Ni podatkov ali slik iz Google Maps / Google Earth. Vse slike Zemlje in pokrajine so iz zgoraj navedenih odprtih virov ali iz igre same.
 - Ni imen blagovnih znamk in oseb. Proge imajo splošna imena (*Mie*, *Ardennes*, *Eifel*, *La Condamine*, *Styria*, *Colorado*). Imena krajev nad letom s helikopterjem so samo zemljepisna ali opisna.
 - Igra sama ima pri nekaterih dirkališčih imena ovinkov, ki so blagovne znamke ali imena oseb. Maketa jih kaže z opisnimi imeni (spremenjeno v `orodja/routes.py`, `NEUTRAL`):
-  - Mie: *Dunlop* → *Uphill Left*, *Degner* → *Double Right*, *Casio Triangle* → *Last Chicane*,
-  - La Condamine: *Fairmont Hairpin* → *Grand Hairpin*, *Anthony Noghès* → *Last Corner*, *La Rascasse* → *Harbour Corner*, *Mirabeau* → *Downhill Right*, *Massenet* → *Long Left*,
-  - Ardennes: *Paul Frère* → *Long Right*, *Speaker's Corner* → *Short Left*,
-  - Eifel: *Stefan-Bellof-S* → *Fast Esses*,
+  - Mie: *Dunlop* → *Uphill Left*, *Casio Triangle* → *Last Chicane*,
+  - La Condamine: *Fairmont Hairpin* → *Grand Hairpin*, *La Rascasse* → *Harbour Corner*, *Mirabeau* → *Downhill Right*, *Massenet* → *Long Left*,
+  - Ardennes: *Speaker's Corner* → *Short Left*,
+  - Eifel: ovinek, imenovan po osebi → *Fast Esses*,
   - Colorado: *Hansen's Corner* → *Reservoir Bend*,
-  - Ouninpohja: *Amazon* → *Fast Crest*, *Mutanen* → *Farm Bend*.
+  - Ouninpohja: *Amazon* → *Fast Crest*, ovinek, imenovan po osebi → *Farm Bend*.
   
   V igri so ta imena zamenjana z enakimi opisnimi imeni (Mie, Ardennes, Eifel, Colorado; *Speaker's Corner* in *Hansen's Corner* 8. 11. 2026, #526, tam tudi imena dirkališč na tablah Nürburga in Spa ter ime prireditve na Pikes Peaku). Ostala so samo na Monte Carlu (testna proga) in na Ouninpohji (gre v test po odločitvi uporabnika 8. 11. 2026), ki ju pred objavo izbrišemo.
 - Besedila so napisana na novo (nič ni prepisano).
