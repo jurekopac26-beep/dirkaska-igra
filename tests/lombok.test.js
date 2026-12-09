@@ -119,5 +119,31 @@ const race = (rain) => {
   check('race in the rain: all to the finish, no rescue, the winner 10-25 % slower', w.fin === 13 && !w.resc && w.win / d.win > 1.1 && w.win / d.win < 1.25, `${w.fin}/${w.cars}, winner ${w.win && w.win.toFixed(2)} s (${((w.win / d.win - 1) * 100).toFixed(1)} % slower)`);
 }
 
+// 7. the look: the far horizon (far2, Copernicus DEM: Rinjani's 3705 m about 60 km north-north-east, Agung's summit ridge on Bali west-north-west
+// past 100 km); the pit building's paddock half and its 7 annexes (sk.pb, OSM) behind the garages on the left of the main straight, each at
+// its own place along it; the commentator's own lines; the tropics: no snow, rain in winter, no autumn leaves (world-lombok.js)
+{
+  const F = def.far2, b = Buffer.from(F.b64, 'base64'); let top = [0], west = [0];
+  for (let k = 0; k < F.r.length; k++) for (let a = 0; a < F.na; a++) { const h = F.lo + b[k * F.na + a] * F.step, az = a * 360 / F.na; if (h > top[0]) top = [h, F.r[k], az]; if (az > 250 && az < 320 && h > west[0]) west = [h, F.r[k], az]; }
+  check('horizon: far2 of 11 rings from 14 to 112 km, 180 directions; its highest 3690-3720 m (Rinjani) 50-70 km away north-north-east (5-35 deg); over 2500 m west-north-west 90 km or more away (Agung on Bali)',
+    b.length === F.na * F.r.length && F.na === 180 && F.r.length === 11 && F.r[0] === 14000 && F.r[10] === 112000 && top[0] >= 3690 && top[0] <= 3720 && top[1] >= 50000 && top[1] <= 70000 && top[2] >= 5 && top[2] <= 35 && west[0] > 2500 && west[1] >= 90000,
+    `highest ${top[0]} m at ${top[1] / 1000} km, ${top[2]} deg; west ${west[0]} m at ${west[1] / 1000} km, ${west[2]} deg`);
+  const pb = def.sk.pb, bad6 = []; let big = 0, small = 0;
+  for (let k = 0; k < pb.length; k += 6) {
+    const [x, z, L, W, , q] = pb.slice(k, k + 6), p = near(x, z), d = p.d > T.len / 2 ? p.d - T.len : p.d;
+    if (L >= 30) big++; else small++;
+    if (!(p.lat < -(T.bl[p.i] + 20) && Math.abs(d - q) <= 3 && q > -220 && q < 125 && W > 5 && W < 25)) bad6.push(k / 6);
+  }
+  check('pit building: 15 blocks (sk.pb, OSM): its paddock half in 8 blocks of 30 m or more and 7 annexes, all behind the garages on the left of the main straight (20 m or more past the barrier), each within 3 m of its own place along the straight, between 220 m before the line and 125 m after it',
+    pb.length === 90 && big === 8 && small === 7 && !bad6.length, `${pb.length / 6} blocks, ${big} long, ${small} annexes, off: ${bad6.join(' ') || 'none'}`);
+  const cm = def.comm || {}, lines = [].concat(cm.intro || [], cm.introOne || [], cm.go || []);
+  check('commentator: its own intro (2 or more, with {laps} and {grid}), introOne (2 or more) and start lines (3 or more); a line for each of the 17 places; the knolls of Turn 5 and Turn 11',
+    (cm.intro || []).length >= 2 && cm.intro.every(l => /\{laps\}|\{grid\}/.test(l)) && (cm.introOne || []).length >= 2 && (cm.go || []).length >= 3 && lines.every(l => typeof l === 'string' && l.length > 10)
+      && def.names.length === 17 && def.names.every(nm => Array.isArray(nm[3]) && nm[3].length >= 2) && /hill/i.test(def.names[3][3].join(' ')) && /knoll/i.test(def.names[9][3].join(' ')),
+    `${(cm.intro || []).length}/${(cm.introOne || []).length}/${(cm.go || []).length} lines`);
+  const w = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-lombok.js'), 'utf8');
+  check('tropics: world-lombok.js sets noSnow (rain instead of snow in winter) and ownSeason (no autumn leaves)', /out\.noSnow\s*=\s*true/.test(w) && /out\.ownSeason\s*=\s*true/.test(w));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
