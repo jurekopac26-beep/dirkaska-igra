@@ -534,6 +534,7 @@
       G.col = G.cov = P.edge = null;   // (build only)
     }
 
+    if (World.ext && World.ext.livornoDan) out.dan = World.ext.livornoDan({ scen, CR, L, sAt, seaD, BR, BLD, excluded, rail: LD.rail, ustja: SC ? SC.ustja : [] }, { gH: nrGround, near: nrNear });   // race day beside the road (js/world-livorno-dan.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
