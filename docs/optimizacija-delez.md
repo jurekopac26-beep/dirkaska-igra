@@ -67,6 +67,7 @@ Ocena je zgornja meja ob enaki sliki (manj klicev z združevanjem v manj mrež a
 | `render.js` delci, ptice, `rubberRoad` | 79 | 7 | 19 tisoč | majhno |
 
 ### Zastarel `perf.json` (najtežji okvir: klici/tisoč oglišč v datoteki → izmerjeno)
+Stanje 3. 12.; od 9. 12. rešeno (`perf.json` na `main` posodobljen, glej »Ponovna meritev«).
 silkeborg 290/785 → 290/517; rbring 278/689 → 267/466; riohondo 286/833 → 265/449; quezaltepeque 280/863 → 262/502; kagerod 279/730 → 247/419; sosnova 249/829 → 243/586; buriram 257/879 → 240/489; zandvoort 253/885 → 235/605; lombok 252/753 → 232/451; lusail 240/613 → 218/382; sepang 234/899 → 211/469; sakhir 236/860 → 205/431; livorno 185/461 → 174/483 (prag: 5 % klicev ali 10 % oglišč). Razen Livorna so vse proge z `world-rbring.js`: tam je bila poraba zmanjšana, `perf.json` pa ne posodobljen (`golden:update` na zbirni veji; tu ne). Ostalih 66 prog se ujema.
 
 ### Tabela po progah (klici/oglišča v % najtežjega okvirja)
@@ -228,6 +229,15 @@ Svež `main`, `node tools/perf-delez.mjs` na vseh progah brez `test: true` in `p
 | tapini | 91 | 271k | ostalo: world-gore.js build 44/233k; avti: render.js add 16/1k; ostalo: world-gore.js addM 11/26k; avti: render.js makeCarMesh 9/7k; ostalo: world.js finish>aoWorld 3/0k |
 
 Najbližje meji iz `tests/golden/perf.json` (300 klicev, 900 tisoč oglišč): **kotor** 264/887k (99 % oglišč), **sacalobra** 295/876k (98 % klicev, 97 % oglišč), **portomoniz** 295/815k (98 % klicev). Izmerjeno se ujema z `perf.json`.
+
+### Ponovna meritev (9. 12. 2026, svež `main`)
+`node tools/perf-delez.mjs` na vseh 78 progah iz `perf.json` (Longyearbyen ni več v `perf.json`), ~20 min. Igra, golden in proge nespremenjeni.
+- Skupaj 16 569 klicev in 40,5 milijona oglišč; deleži (klici/oglišča v %) skoraj enaki kot 3. 12.: avti 45/13, proga 13/22, ostalo 26/35, rbring 8/13, chase-bt 7/13, obzorje 1/3, teren 0/1. Avti še vedno ~95 klicev na progo.
+- Gradniki na progo: `world-prelaz.js` 19 prog, 105 klicev / 380 tisoč oglišč (prej 108/392); `world-rbring.js` 21 prog, 57/250 tisoč; `world-chase-bt6.js` 55 prog, 21/90 tisoč; `world-gore.js` 7 prog, 48/214 tisoč. Ocene prihranka zgoraj ostanejo.
+- Datoteka proge ≥ 25 % klicev ali oglišč: istih **26 prog**.
+- `perf.json` se zdaj na vseh 78 progah ujema z meritvijo (razlike pod 5 %); seznam »Zastarel `perf.json`« ne velja več.
+- Največje spremembe od 3. 12. (klici/tisoč oglišč najtežjega okvirja): ghoufi 201/229 → 191/191, eljem 136/496 → 131/436, mombasa 215/385 → 220/418, canaries 223/674 → 221/770.
+- **Najbližje meji** (300 klicev, 900 tisoč oglišč; največ klicev / največ oglišč): sacalobra 295/894k (98 % klicev, 99 % oglišč), kotor 264/887k (99 % oglišč), portomoniz 295/818k, koli 292/754k, batangas 287/862k, canaries 221/842k. Vse pod mejo.
 
 ### Ostane
 - Pravila teren/obzorje so hevristična (teren skoraj povsod 0: tla so večinoma v kosih graditelja, npr. `world-prelaz.js` @589, in štejejo pod ta graditelj); za mejne primere `--dump`.
