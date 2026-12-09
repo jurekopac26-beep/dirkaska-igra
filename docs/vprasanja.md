@@ -163,6 +163,17 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-koror`
+
+Koror, Palau: dan dirke (`js/world-koror-dan.js`, PR #1687). Zapora pod štartom in za ciljem (stožci čez cesto, policist ob robu, policijski avto), stranska cesta s stožci, redarji ob štartu, cilju in ostrih ovinkih, rešilec za štartno vrsto in za ciljem; nič na mostu, nasipih in v morju, nič ne trči. Slike: `docs/slike/koror-dan-dirke/<A|B|C>-start.webp`, `<A|B|C>-cilj.webp`. Obremenitev (B): največ 195 klicev (od 300), 718.526 oglišč (od 900 tisoč). Kaj naj bo?
+
+1. A · skromno: zapore, redarji, rešilca.
+2. **B · srednje (privzeto, najbližje virom)**: še trak ob štartu in cilju, nekaj enobarvnih šotorov in dežnikov, redarji na ~400 m.
+3. C · polno: še črtaste pregrade in sodi na zaporah (ameriški vzorec, ni vira za Palau), gasilsko vozilo, kovinske ograje, stranišča, oder za kamero, servisna vozila.
+4. Ne, brez dneva dirke.
+
+En »ok« = B.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
