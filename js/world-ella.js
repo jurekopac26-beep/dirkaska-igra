@@ -759,6 +759,7 @@
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 16, s0 + 14, side, { rows: 1, dens: 0.4, label: 'E cp' }); });
       (def.curves || []).forEach(([d, , turn], k) => { if (k !== 0 && k !== 2) return; const sm = sStart + d; run(sm - 14, sm + 14, turn, { rows: 1, dens: 0.4, label: 'E hairpin ' + (k + 1) }); });
     }
+    if (World.ext.ellaDan) World.ext.ellaDan({ scen, CR, crSoft, excl, exclPush, caGround, vrNear, stNear, SC, sStart, sFin, def, tukTuk, tukCols, out });   // the race day beside the road (js/world-ella-dan.js)
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the plants (instanced per 96 m chunk): the forest (broadleaf trees, grevilleas, palms, shrubs under them by the road), the open slopes
