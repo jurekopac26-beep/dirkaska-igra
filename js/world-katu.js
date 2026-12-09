@@ -133,6 +133,14 @@
     const N = ktRq(x, z);
     return lerp(N.K, KTFAR, sstep(60, 100, N.d));
   }
+  function ktWood(x, z) {   // how close the larch wood stands at (x, z), 0.3-1 (docs/realizem.md: it was equally dense everywhere): from the data only. Thinner
+    // at the wood's edges (the share of WorldCover's tree cells within ~40 m; the open, park-like larch wood of the Altai thins out towards the steppe),
+    // closer on the shady, north-facing slopes and thinner on the sunny southern ones and on the steep ones (the Copernicus terrain's fall line)
+    let n = 0; for (let k = 0; k < 8; k++) { const a = k * 0.785398; n += ktLCf(x + 40 * Math.cos(a), z + 40 * Math.sin(a), 1); }
+    const gx = (ktDem(x + 24, z) - ktDem(x - 24, z)) / 48, gz = (ktDem(x, z + 24) - ktDem(x, z - 24)) / 48, g = Math.hypot(gx, gz);
+    const north = g > 0.05 ? gz / g * Math.min(1, g / 0.3) : 0;   // (+1 the ground rises southwards: the slope faces north, in shade)
+    return clamp((0.35 + 0.65 * n / 8) * (0.8 + 0.25 * north) * (g > 0.7 ? 0.75 : 1), 0.3, 1);
+  }
   function ktDem(x, z) {   // the real terrain (bilinear on the 32 m grid)
     const P = KT, D = P.D, gx = clamp((x - D.x0) / D.cell, 0, D.nx - 1.001), gz = clamp((z - D.z0) / D.cell, 0, D.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, W = D.nx, a = P.dem;
     return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - v) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * v;
@@ -947,7 +955,7 @@
           if (hd > LOD.radius(90) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;   // farther out every other spot (bigger trees: a closed canopy from above)
           let c = ktLC(x, z), grove = false;
           if (KTR && c === 1 && crH(xx, zz, 3.7) >= ktKf(x, z)) c = 2;   // (Realizem G: def.lc's forest that the measurement does not have by the road: the shrub steppe around it)
-          const p = c === 1 ? 0.9 : c === 2 ? 0.34 : c === 0 ? 0.08 : c === 3 ? 0.05 : c === 4 ? 0.05 : 0;
+          const p = c === 1 ? 0.9 * ktWood(x, z) : c === 2 ? 0.34 : c === 0 ? 0.08 : c === 3 ? 0.05 : c === 4 ? 0.05 : 0;
           if (r1 > p) {   // (no plant here; where the measurement has more trees than def.lc: a tree of a grove, in clumps)
             if (!KTR || (c !== 0 && c !== 2)) continue;
             const k = ktKo(x, z); if (!(k > 1) || crH(xx, zz, 5.3) >= (k - 1) * KTPT / (1 - p) * 2 * sstep(0.35, 0.65, P.n7(x, z))) continue;
