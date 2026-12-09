@@ -26,7 +26,7 @@
   function dan(ctx, moz) {
     const { scen, exclPush, excluded, CR, naCesti } = ctx, gy = API.nrGround, nrNear = API.nrNear, slope = API.nrSlope, lc = API.nrLC;
     if (!T || !gy || !nrNear || !CR) return null;
-    const R = rng(9811), N = T.len, sStart = T.startS, PI = Math.PI, st = { moznost: moz, redarji: 0, gasilniki: 0, resevalci: 0, ekipe: 0, gledalci: 0, stozci: 0 };
+    const R = rng(9811), N = T.len, sStart = T.startS, PI = Math.PI, st = { moznost: moz, redarji: 0, gasilniki: 0, resevalci: 0, ekipe: 0, clani: 0, gledalci: 0, stozci: 0 };
     const sAt = (d) => (((sStart + d) % N) + N) % N;
     const ORANGE = [1, 0.47, 0.1], WHITE = [0.93, 0.93, 0.9], RED = [0.82, 0.1, 0.08], POLE = [0.55, 0.56, 0.58], DARK = [0.22, 0.23, 0.25];
     const AMB = [0.97, 0.84, 0.08], AMG = [0.08, 0.55, 0.26], STEEL = [0.66, 0.68, 0.7];
@@ -131,7 +131,7 @@
           parkedCar(G(vp.x, vp.z), vp.x, lowY(vp, 2.3) + 0.02, vp.z, rot, pick(VANS), 4);
           trailer(tp, rot + (R() < 0.5 ? 0 : PI), R() < 0.4);
           if (free(cp, 1.6, 7, 0.6)) { claim(cp, 1.6); const col = pick(TENTS); canopy(cp, col); const tc = at(cp, -0.9, 0.6); toolChest(tc); if (R() < 0.6) tyres(at(cp, 1.0, 0.9));
-            const crew = pick(CREW); for (let q = 0, n = 1 + Math.floor(R() * 3); q < n; q++) { const a = R() * TAU, r = 0.6 + R() * 0.9; if (man(cp.x + Math.cos(a) * r, cp.z + Math.sin(a) * r, Math.cos(a + PI), Math.sin(a + PI), crew, R() < 0.3 ? 4 : 0)) st.gledalci++; } }
+            const crew = pick(CREW); for (let q = 0, n = 1 + Math.floor(R() * 3); q < n; q++) { const a = R() * TAU, r = 0.6 + R() * 0.9; if (man(cp.x + Math.cos(a) * r, cp.z + Math.sin(a) * r, Math.cos(a + PI), Math.sin(a + PI), crew, R() < 0.3 ? 4 : 0)) st.clani++; } }   // (the crews, not spectators)
         }
         for (let d = d0 - 12, n = 0; d < d0 + 90 && n < 5; d += 1.6) for (const ex of [5, 4, 6.5]) { const p = pt(sAt(d), side, ex); if (free(p, 0.3, 1.5, 0.5)) { claim(p, 0.3); trafficCone(p); n++; break; } }
       }
