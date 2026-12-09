@@ -43,7 +43,7 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 
 **Izvzete proge:**
 - **Testne proge.**
-- **Proge na odločanju.** Bathurst, Great Alpine Road, Crystal Palace, Marrakesh in Irohazaka so zamrznjene. Dobijo samo oceno, ki pomaga pri izbiri ene proge na državo.
+- **Proge na odločanju** (`pending: true`). Zamrznjene so in se ne urejajo, tudi ne ocenjujejo (O-6-2).
 - **Harju in Ouninpohja.** Gresta v test.
 - **Proge v odprtih pull requestih, dokler niso na `main`.** Glej »Čas in vrsta«.
 
@@ -64,28 +64,18 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 |---|---|---|---|---|
 | 1 | Nürburg, Nemčija | 3,0 | G → S → E | v igri je 19 od 61 stavb ob progi; v pasu ob progi je 82 % gozda, v igri trava |
 | 1 | Pikes Peak, ZDA (asfalt in makadam) | 3,0 | G | rastje; cesta je namenoma skrajšana na 6,3 km in paket tega ne spreminja |
-| 1 | Suzuka, Japonska | 3,3 | S → G | v igri je 58 od 99 stavb ob progi, boksi in tribune so škatle |
 | 1 | Tianmen, Kitajska | 3,3 | G (rastje, teren) | pobočja so travnata, v resnici je do ceste gost gozd |
 | 2 | Livorno, Italija | 3,5 | S → E → G | stavbe so pravokotniki, višino ima 20 od 1442; manjkajo svetilke (178), postajališča (48) in robniki; namesto borovcev in makije je gola zemlja |
 | 2 | Rio do Rastro, Brazilija | 3,7 | G | pri 3,9 km je enakomerna trava, v resnici je ob cesti več kot pol gozda |
 | 2 | Spa, Belgija | 3,8 | G → S → E (asfalt) | stavbe so sive škatle brez oken, 85 % brez višine iz podatkov; trava je v pasovih košnje, v resnici je ob progi veliko gozda |
-| 3 | Medvode, Slovenija | 4,0 | S (po #494) | višino ima 7 od 481 stavb, vse imajo isto fasado in streho |
 | 3 | Montréal, Kanada | 4,0 | S → E | paviljoni so poenostavljeni; umetnin ob progi ne delamo |
 | 3 | Štajerska, Avstrija | 4,0 | S | tribune in boksi niso na pravih obrisih (v OSM je 7 tribun z obrisi) |
 | 3 | Chapman's Peak, Južna Afrika | 4,0 | G (teren) → E | višinski model s 30 m zgladi pečine nad morjem |
-| 4 | Bâlea, Romunija | 4,3 | S → E | koče in postaja žičnice so preproste |
+| 4 | Bâlea, Romunija | 4,3 | S → E | koče in postaja žičnice po obrisih iz OSM (dodelava 5. 12.); E: stranski poti iz OSM izpuščeni (breg igre), svetilk in postajališč ni (9. 12.) |
 | 4 | Katu-Jaryk, Rusija | 4,3 | G | macesni so povsod enako gosti |
 | 4 | Los Caracoles, Čile | 4,3 | S | hotel ob jezeru in koče so preproste škatle |
 
-Ocene prog na odločanju so samo za izbiro ene proge na državo:
-
-| Država | Proga | Ocena |
-|---|---|---|
-| Avstralija | Bathurst | 3,8 |
-| Avstralija | Great Alpine Road | 3,7 |
-| Anglija | Crystal Palace | 3,3 |
-| Maroko | Marrakesh | 3,8 |
-| Japonska | Irohazaka | 3,0 |
+**Zamrznjene proge** (`test: true` ali `pending: true`; Suzuka, Medvode, Great Alpine Road, Crystal Palace, Marrakesh, Irohazaka in druge) niso na seznamu in se ne urejajo, ker gredo pred izidom v izbris (O-6-2).
 
 ## Postopek za vse proge
 
