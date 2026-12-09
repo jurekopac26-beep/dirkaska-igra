@@ -12,6 +12,7 @@ Koli (Finska): od vasi Koli po cesti 504 (Merilänrannantie), nato cesta Ylä-Ko
 - **Dirka**, **kronometer**, **promet**, **policija**: kot na Vršiču (štiri vožnje na eni kartici). Dirka: 21 tekmecev, v meniju *Opponents* od 0 do največ 21 (za ciljem je le ~105 m ceste do lasnice v Ylä-Koliju, večje polje bi parkiralo avto na avto; `maxRivals`).
 - **Podatki**: sredinska črta, stranske ceste, stavbe, žičnice, smučarske proge, voda in parkirišča iz OpenStreetMap; višine Copernicus GLO-30; raba tal ESA WorldCover (uvoznik `tools/proga-uvoz.mjs`).
 - **Približki**: drevesa, skale, gledalci, smučarji in živali so razporejeni po rabi tal in naklonu, ne po resničnih legah; stavbe in žičnice so poenostavljene, table generične, brez imen podjetij in hotelov (samo zemljepisna imena: Koli, Ylä-Koli, Pielinen).
+- **Dan dirke**: zaprta cesta, policija, reševalci, redarji in malo gledalcev (`js/world-koli-dan.js`, možnosti A/B/C, privzeto B): `docs/proge/koli-dan-dirke.md`.
 - **Meni**: maketa `assets/tracks/koli.webp` in `-rain.webp` (`maketa-menija/orodja/proge_igra.json`), posnetek lasnic `assets/maps/corner-koli.webm` (`tools/menu-corners.json`).
 - **Test**: `node tests/koli.test.js` (`tests/lib/gore.js`, dolžina 3,8–4,1 km, svet v snegu).
 

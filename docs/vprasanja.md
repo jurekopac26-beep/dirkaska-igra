@@ -225,3 +225,9 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
   1. ostane 3,27 km in 75 s (priporočeno; samo prava pot ceste 5040)
   2. start še ~0,7 km po cesti 504 pred križiščem (okoli 3,9 km, zlata ~85 s; ravnejši odsek ob polju, nova seja)
 - **Odgovor** (Matej, 9. 12.): možnost 2, zlata ~1:30. Narejeno v #1683: start ~0,7 km po cesti 504 (Merilänrannantie) skozi vas Koli, 3,93 km med črtama, zlata 90 s.
+
+### `dd-koli` (9. 12. 2026, PR #1683, čaka uporabnika)
+
+- Dan dirke na Koliju (`js/world-koli-dan.js`, opis `docs/proge/koli-dan-dirke.md`, slike `docs/slike/koli-dan-dirke/`).
+- Možnosti: **A** skromno (zapori, policija, eno reševalno vozilo, redarji na štartu, cilju in lasnicah); **B** po virih (A, radijske točke, trak in mreža na lasnicah, merilci časa, drugo reševalno vozilo; priporočeno, privzeto); **C** polno (B, vozila uradnih oseb, redar na vsakem ostrem ovinku, nekaj ljudi več).
+- Do odgovora velja B.
