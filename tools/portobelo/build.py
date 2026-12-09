@@ -51,10 +51,10 @@ EN_NAMES = {'Ob zalivu': 'Along the Bay', 'Obalna cesta': 'The Coast Road', 'Nad
 
 DESC = ('Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči deževnega gozda, čez greben nad vodo, mimo razvalin španske obalne '
         'trdnjave iz koralnega kamna, skozi staro mesto mimo kraljeve carinarnice z arkadami in bele cerkve z zvonikom ter ob ruševinah do vzhodnega brega '
-        'zaliva (utrdbe so na Unescovem seznamu svetovne dediščine). Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
+        'zaliva (zgodovinske utrdbe ob zalivu). Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
 DESC_EN = ('An open road on the Caribbean coast of Panama: along the bay of Portobelo between green rainforest hills, over a crest above the water, past the '
            'ruins of a Spanish coastal fort of coral stone, through the old town past the arcaded royal customs house and the white church with its bell '
-           'tower, and by old ruins to the east shore of the bay (the forts are a UNESCO World Heritage site). '
+           'tower, and by old ruins to the east shore of the bay (historic forts along the bay). '
            'A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
 MEDALS = {'cs': [60, 63, 68], 'wet': {'cs': [71, 75, 80]}, 'winter': {'cs': [69, 72, 78], 'wet': {'cs': [85, 89, 96]}}}
