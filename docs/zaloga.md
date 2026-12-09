@@ -1,5 +1,7 @@
 # Zaloga tem brez lastnika
 
+> Od 5. 12. (O-2-17) je edini vir lastništva `docs/vrsta.md` (ena tema = ena vrstica); ta datoteka je samo zgodovina.
+
 Proste teme po prednosti (O-2-16). Kdor ima prosto kapaciteto (račun z največ rezerve do cilja), vzame od zgoraj: doda oznako `v-delu:<račun>` na PR, vpiše vrstico PREVZEMAM na tablo #382 in vrstico izbriše iz zaloge. Velike teme razdeli na podteme (ena seja = en PR). Lastnike glej `docs/lastniki.md`.
 
 1. #1381 Pregled: Trebević, angleški cilj pobega (`en.escTo`), osnutek brez lastnika.
