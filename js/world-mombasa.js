@@ -353,6 +353,9 @@
       }
     }
 
+    // the race day (js/world-mombasa-dan.js; off until »ok« on the card dd-mombasa): the closures, the marshals, the canopies, before the trees
+    const dan = World.ext.mombasaDan ? World.ext.mombasaDan({ scen, CR, SC, nrGround, nrNear, seaD, excluded, inFort, inSR, exclPush, sAt, dFin }) : 0;
+
     /* ---- the trees, within 60 m of the road only: palms, round-crowned shade trees and baobabs on the dry ground, bushes on the scrub, palms
        and shade trees between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -498,6 +501,7 @@
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, rocks: out.rocks, rob };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
+    if (dan) out.stats.dan = dan;
     return out;
   }
 
