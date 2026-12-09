@@ -4,38 +4,36 @@
    How: World.ext.ujarras is wrapped; while it runs, World.gore.build gets this file's keepOut (no trees, rocks nor pennants on the ways)
    and extra (their meshes) after its own. js/world-ujarras.js and js/tracks/ujarras.js (its def.sideRoads too) are not changed.
    Drawn (OSM), all residential with no width nor lanes tagged: 6 m (the class, as tools/proga-uvoz.mjs gives the side roads), asphalt:
-     the two side roads the game has (def.sideRoads 0 and 1: drivable 90 m, drawn to 129 m and fading there) on past where they fade:
-     w715265997 (side road 0) on along the slope above the road for about 500 m, to where it turns back to the road past the track's
-     end; w777199058 (side road 1) on down to its last node, about 205 m more; laid on their drawn ends first, so the asphalt runs on
-     where they fade into the ground;
-     the two streets at the start line's crossroads (within 30 m of the start, so not side roads the game imports): w69553558 to the
-     south (224 m, to w564087207) and w159754479 to the north, its first 165 m; a) drawn, b) not drawn (World.ujarrasObcestje.chiral:
-     the start gantry's right post stands in its mouth);
+     the game's side roads (def.sideRoads, drivable 90 m, drawn to 78–134 m and fading there) on past where they fade:
+     w715265997 (side road 2) on along the slope above the road for about 500 m, to where it turns back to the road; w777199058 (side
+     road 3) on down to its last node, about 205 m more; the two streets at the crossroads 584 m into the race (side roads 0 and 1 since
+     the whole of Vía 224's way is raced, 2. 12. 2026): w69553558 to the south (to w564087207) and w159754479 to the north, its first
+     165 m (World.ujarrasObcestje.chiral: a) drawn, b) not drawn); laid on their drawn ends first, so the asphalt runs on where they fade;
      w564087207 (surface=paved) from 45 m east of w69553558 west for 455 m, 100–210 m south of the road, and w1182074216 on from
      it (unclassified, surface=unpaved: 6 m of gravel), its first 80 m.
    Where a way meets the road it stops at the asphalt's edge; its free ends and where it is not drawn further fade into the ground.
    Not drawn: the track w1182074214 (over 330 m from the road), the park w705644685 (OSM tags nothing of its ground).
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
-   Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026
+   Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026; moved to the track's new origin 2. 12. 2026
    =================================================================================================================================== */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.ujarras !== 'function') return;
   const API = World.api, { GB, clamp, vrGround, vrNear } = API;
 
-  // ---- the data: x east, z south, metres from the track's origin (the start line); flat x, z lists ----
+  // ---- the data: x east, z south, metres from the track's origin (the start line, 9.833046 N, 83.834392 W); flat x, z lists ----
   // [kind, the side road it carries on (its index in def.sideRoads, its own line from T0 m on) or -1, x, z, ...]
-  const CHIRAL = [0, -1, -3.6, -0.9, 21.2, -17.4, 40.9, -26.5, 48.0, -34.2, 50.3, -43.9, 50.6, -56.8, 45.0, -73.3, 33.8, -90.0, 16.2, -103.2, -2.6, -112.9];   // w159754479
+  const CHIRAL = [0, 1, -478.6, -387.0, -497.4, -396.7];   // w159754479 past side road 1
   const WAYS = [
-    [0, 0, -219.4, -117.6, -263.7, -122.0, -275.8, -118.2, -303.7, -104.4, -322.5, -94.1, -344.5, -93.8, -368.0, -99.1, -388.3, -103.5, -403.3, -112.3,
-      -423.6, -130.5, -444.2, -148.2, -464.7, -160.5, -481.8, -167.3, -496.8, -174.3, -508.2, -184.0, -518.8, -200.5, -541.1, -263.7, -553.5, -288.6,
-      -562.0, -300.7, -572.9, -308.6, -585.2, -313.9],   // w715265997 past side road 0
-    [0, 1, -707.0, 239.7],   // w777199058 past side road 1
-    [0, -1, -3.6, -0.9, -4.8, 85.6, 4.8, 131.7, 5.4, 151.3, 0.4, 170.3, -10.2, 187.2, -21.6, 203.0, -32.5, 208.3],   // w69553558
+    [0, 2, -714.2, -401.4, -758.5, -405.8, -770.6, -402.0, -798.5, -388.2, -817.3, -377.9, -839.3, -377.6, -862.8, -382.9, -883.1, -387.3, -898.1, -396.1, -918.4, -414.3,
+      -939.0, -432.0, -959.5, -444.3, -976.6, -451.1, -991.6, -458.1, -1003.0, -467.8, -1013.6, -484.3, -1035.9, -547.5, -1048.3, -572.4, -1056.8, -584.5, -1067.7, -592.4,
+      -1080.0, -597.7],   // w715265997 past side road 2
+    [0, 3, -1201.8, -44.1],   // w777199058 past side road 3
+    [0, 0, -490.0, -152.1, -489.4, -132.5, -494.4, -113.5, -505.0, -96.6, -516.4, -80.8, -527.3, -75.5],   // w69553558 past side road 0
     CHIRAL,
-    [0, -1, 11.9, 207.4, -15.6, 212.7, -32.5, 208.3, -70.6, 187.2, -123.0, 155.4, -141.4, 141.6, -161.5, 121.0, -174.6, 105.8, -185.0, 100.0, -198.9, 98.5,
-      -266.6, 105.3, -312.1, 110.6, -359.8, 114.7, -380.0, 115.3, -403.3, 112.1],   // w564087207
-    [1, -1, -403.3, 112.1, -430.4, 121.0, -450.9, 126.5, -478.5, 138.4] ];   // w1182074216
+    [0, -1, -482.9, -76.4, -510.4, -71.1, -527.3, -75.5, -565.4, -96.6, -617.8, -128.4, -636.2, -142.2, -656.3, -162.8, -669.4, -178.0, -679.8, -183.8, -693.7, -185.3,
+      -761.4, -178.5, -806.9, -173.2, -854.6, -169.1, -874.8, -168.5, -898.1, -171.7],   // w564087207
+    [1, -1, -898.1, -171.7, -925.2, -162.8, -945.7, -157.3, -973.3, -145.4] ];   // w1182074216
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map
   const WK = [[3.0, 0.45, [0.8, 0.8, 0.81], 1], [3.0, 0.45, [0.58, 0.53, 0.44], 0]];
   const T0 = 86, FADE = 8, TILE = 400;
