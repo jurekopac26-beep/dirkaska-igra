@@ -283,6 +283,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    comm: {
+      introOne: ["Welcome to {track}, out on the plain of the Gran Chaco! One lap of four point eight kilometres, {cars} cars, and you start {grid}.", "Here we are by the big lake behind the dam. Fourteen turns and a kilometre-long straight, one lap, and you line up {grid}.", "Welcome to {track}! A warm afternoon, dry grass and the monte all round. One lap, and you start {grid}."],
+    },
     turns: %(turns)s,   // the apexes of Turns 1-14 (their number boards): the long right's two apexes, the tight left, the right onto the long straight, the hairpin, the fast left, the long right's two parts, the left into the infield, the quick right, the long left, the right kink, the tight right, the left onto the main straight
     pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.riohondo.pitBox)
