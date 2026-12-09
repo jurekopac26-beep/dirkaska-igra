@@ -26,10 +26,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Styria, Austria', desc: 'A fast circuit in the Styrian hills: 4.3 km, 10 turns and 64 m of height difference. A steep climb (12 %) from Turn 1 to the hairpin at the top of the hill, down to Turn 4, the fast left-handers 6 and 7 and turns 9 and 10 back onto the finish straight. Grandstands, pits (drive in and the mechanics fix your car), spruce woods, the Spielbergbach and the Schönbergbach in culverts under the track, a pond by Turn 2 and a wayside shrine under a broadleaf tree before Turn 6, above the Mur valley. Data: © OpenStreetMap (ODbL), DGM Austria, ESA WorldCover.' },   // (the English page: Jezik · Language)
     start: [0, 0], runoff: 1, inner: 4.2, side: 5, gradeForce: true, elevSmooth: 12, realKm: 4.318, alt: [677.5, 741], runoffTarmac: true,
     elev: RBR_H.map((h, i) => [i / RBR_H.length, h / 10]),
-    // the commentator's own lines for this circuit (docs/proge/rbring-raziskava.md: the Murtal basin, the hill of Turn 3, the Styrian woods)
+    // the commentator's own lines (Comm, js/game.js ownLine): a closed circuit, its own only for a one-lap race (introOne); the start is the common 'go'
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars on the hill above the Mur valley, and you start {grid}.", "Here we are in the Styrian hills, at {track}. Up to the top of the hill at Turn Three and back down, and you line up {grid}.", "Welcome to the Murtal! {rivals} rivals, sixty four metres of climbing every lap, and you start {grid}."],
-      goPass: ["And they're away, uphill to Turn One!", "Lights out in Styria! {cars} cars charging up the hill!", "The race is on! Up through the woods to the top of the hill!"],
+      introOne: ["Welcome to {track}! One lap of four point three kilometres in the Styrian hills, and you start {grid}.", "Here we are in Styria. Ten turns, a steep climb to the top of the hill and back down, one lap, and you line up {grid}.", "Welcome to {track}! {rivals} rivals, one flat-out lap among the spruce woods, and you start {grid}."],
     },
     // named places ([HUD label, x, z, the commentator's lines]): the turns by their numbers only (no names of people, places or sponsors)
     names: [
