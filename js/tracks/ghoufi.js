@@ -24,23 +24,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xdcd6c8, fogK: 2.6, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
-    // the places by the road (metres after the start line; docs/proge/ghoufi-raziskava.md: OpenStreetMap and js/world-ghoufi.js): the road's own
+    // the places by the road (metres after the start line; docs/proge/ghoufi-raziskava.md: only what OpenStreetMap marks within 60 m): the road's own
     // name, the palms of the oasis (OSM way 520836757, landuse=orchard, trees=date_palms, 58 m from the road), the river on the canyon's floor
-    // (OSM way 335697911, Oued Labiod / Ighzer Amellal, 22 m at the nearest), the old stone village on the wall below the road (js/world-ghoufi.js,
-    // 115-385 m), the viewpoint (OSM node 3135560243, 'Balcon de ghoufi', 20 m), the houses cut into the soft rock under the rim (the public
-    // descriptions of the site: part troglodyte dwellings), the last ruins of the village and the rock rim of the canyon (OSM way 1130863921, natural=cliff, 41 m)
+    // (OSM way 335697911, Oued Labiod / Ighzer Amellal, 22 m at the nearest), the viewpoint (OSM node 3135560243, 'Balcon de ghoufi', 20 m) and
+    // the rock rim of the canyon (OSM way 1130863921, natural=cliff, 41 m). The old village on the wall is in the public descriptions, but not
+    // where along the road it lies, so it is not a place of its own here (the commentator's lines below speak of it)
     names: [
       { n: 'Route Touristique', d: 15, say: ['Along the Route Touristique, the canyon opening up on the left!', 'The Route Touristique, a narrow road on the rim!'] },
       { n: 'Palmov gaj oaze', d: 105, say: ['The date palms of the oasis down on the canyon floor!', 'Palms below on the left, green against the ochre rock!'] },
       { n: 'Oued Labiod', d: 150, say: ['The Oued Labiod down in the canyon, the river that cut it!', 'Down to the left, the riverbed of the Oued Labiod!'] },
-      { n: 'Stara vas', d: 185, say: ['The old stone village, stacked down the canyon wall!', 'Past the old village on the wall, houses one above another!'] },
       { n: 'Balcon de Ghoufi', d: 260, say: ['The Balcon de Ghoufi, the viewpoint over the canyon!', 'Past the viewpoint, the whole canyon below on the left!'] },
-      { n: 'Hiše v skali', d: 320, say: ['The old houses dug into the soft rock under the rim!', 'Doorways in the rock below the road, empty for decades!'] },
-      { n: 'Zadnje ruševine', d: 380, say: ['The last ruins of the village, roofless stone walls!', 'Past the last of the old houses, the rim opens out!'] },
       { n: 'Rob kanjona', d: 470, say: ['Along the rock rim of the canyon, nearly at the finish!', 'The canyon rim on the left, keep it on the road!'] },
     ],
     // the flight over the road before the race (js/render.js def.fly: metres after the start line, -1 the finish)
-    fly: [[0, 'START'], [105, 'Palmov gaj oaze'], [185, 'Stara vas'], [260, 'Balcon de Ghoufi'], [470, 'Rob kanjona'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [105, 'Palmov gaj oaze'], [260, 'Balcon de Ghoufi'], [470, 'Rob kanjona'], [-1, 'CILJ']],
     // the commentator's own lines on this road (docs/proge/ghoufi-raziskava.md: the canyon of the Oued Labiod, ~4 km long, its walls up to
     // ~200 m; the old Berber villages on the wall, ~400 years old, lived in until the 1970s; the palms and gardens of the oasis on its floor)
     comm: {

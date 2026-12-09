@@ -17,22 +17,20 @@
 - Razgledišče `Balcon de ghoufi` (OSM vozlišče 3135560243, `tourism=viewpoint`) [3]. Območje je na UNESCO-vem poskusnem seznamu (»Les systèmes oasiens des gorges du Rhoufi et d'Oued Labiod«) [8].
 
 ## Zanimivosti do 60 m (metri od starta, `names[]`)
+Samo predmeti, ki jih OSM označi do 60 m od proge (5).
 | m | Ime | Vir | Odmik |
 |---|---|---|---|
 | 15 | Route Touristique | OSM 308263161 | cesta |
 | 105 | Palmov gaj oaze | OSM 520836757 | 58 m |
 | 150 | Oued Labiod | OSM 335697911 | 22 m (najbližje) |
-| 185 | Stara vas | [1][5], `js/world-ghoufi.js` | 22–62 m |
 | 260 | Balcon de Ghoufi | OSM 3135560243 | 20 m |
-| 320 | Hiše v skali | [2][5] | 20–44 m |
-| 380 | Zadnje ruševine | [1], `js/world-ghoufi.js` | 22–62 m |
 | 470 | Rob kanjona | OSM 1130863921 (`natural=cliff`) | 41 m |
 
 Za startom je suha struga `Chaabat Adras N'Teslitn` (OSM 1130916934), 58 m od ceste, a pred startno črto; ni med zanimivostmi.
 
 ## Kaj je dodano
-- `js/tracks/ghoufi.js`: 8 zanimivosti z vrsticami komentatorja, `fly` (prelet). 
-- `js/world-ghoufi.js`: vklesana bivališča pod robom (temna odprtina, kamnit preklad, ponekod zidano čelo) na 260–385 m. **Privzeto**: velikost, število in lega vsakega (viri ne dajo tlorisov).
+- `js/tracks/ghoufi.js`: 5 zanimivosti z vrsticami komentatorja, `fly` (prelet).
+- `js/world-ghoufi.js`: vklesana bivališča pod robom (temna odprtina, kamnit preklad, ponekod zidano čelo) na 260–385 m. Po virih [1][2][5][7] je samo to, da vas in vklesana bivališča na steni so; **privzeto** (brez vira): velikost, število in lega vsakega, zato niso med zanimivostmi.
 - Ne dodano (ni virov): živali (`zivali`) — javni viri o paši ob tej cesti niso najdeni; komentator za uvod ostaja splošen.
 
 ## Pregled videza (30. 11. 2026)
@@ -41,8 +39,8 @@ Za startom je suha struga `Chaabat Adras N'Teslitn` (OSM 1130916934), 58 m od ce
 - Polsuha reka [4][6]: voda barve mulja; čistejši zrak (`fogK` 2,6), da se z roba vidi dno kanjona; gledalcev manj (`fans` 0,1).
 
 ## Dodelava 8. 12. 2026 (croatiadata)
-- **Zanimivosti**: ponoven pregled OSM (API, 8. 12., isti bbox): do 60 m od proge je le 5 označenih predmetov (cesta, sadovnjak dateljnovih palm, reka, razgledišče, skalni rob); drugi sadovnjak (OSM 520836760) je 179 m, zaselek (OSM 10538957272) 215 m stran. Vse so že med 8 zanimivostmi; 15 kot na Pikes Peaku (20 km) na 0,57 km ni mogoče brez izmišljanja, zato ostane 8.
-- **Vasi na steni**: javni opisi [1][9] naštevajo šest ohranjenih vasi na steni (med njimi Hitesla, Idharene, Ath Mimoune), a ne njihove lege ob cesti, zato v `names[]` ostaja splošno ime »Stara vas«.
+- **Zanimivosti**: ponoven pregled OSM (API, 8. 12., isti bbox): do 60 m od proge je le 5 označenih predmetov (cesta, sadovnjak dateljnovih palm, reka, razgledišče, skalni rob); drugi sadovnjak (OSM 520836760) je 179 m, zaselek (OSM 10538957272) 215 m stran. To je 5 zanimivosti v `names[]`; 15 kot na Pikes Peaku (20 km) na 0,57 km ni mogoče brez izmišljanja.
+- **Vasi na steni**: javni opisi [1][9] naštevajo šest ohranjenih vasi na steni (med njimi Hitesla, Idharene, Ath Mimoune), a ne njihove lege ob cesti, zato vas ni med zanimivostmi (o njej govorijo samo vrstice komentatorja).
 - **Podnebje** [10]: hladno polsuho (Köppen BSk); Arris (15 km više po dolini, ~1050 m) ima 440–570 mm padavin in ~100 dni z vsaj 1 mm, največ aprila, maja in septembra; Ghoufi je niže in bližje robu Sahare, zato bolj suh: `rainP` 0,18 (dež na ~1 dirki od 5), `cloudTh` 0,16 (redki, svetli oblaki).
 - **Komentator**: vrstice za uvod in štart po kraju (rob kanjona, Aurès, stara vas, oaza, turistična cesta v prometu).
 - **Še odprto**: živali (`zivali`): javni viri o paši ob tej cesti niso najdeni (študija [11] navaja koze in ovce v vaseh doline, a strani ni bilo mogoče odpreti); `turnNos` ima samo Pikes Peak (uradne številke ovinkov), Ghoufi jih nima.
@@ -62,3 +60,7 @@ Za startom je suha struga `Chaabat Adras N'Teslitn` (OSM 1130916934), 58 m od ce
 11. Cahiers Agricultures 2025, cagri250038, preglednica 2 (samo povzetek iskalnika).
 
 Višine: Copernicus DEM GLO-30 (© DLR/ESA); raba tal ESA WorldCover 2021 (CC BY 4.0). Spletne strani so bile prebrane prek iskalnika (neposreden dostop do Wikipedije in UNESCO iz seje ni bil mogoč); podrobnosti je dobro še enkrat preveriti.
+
+## Popravek po pregledu (9. 12. 2026, croatiadata)
+- Pregled #1197 (partyslo, 8. 12.): 3 od 8 zanimivosti (Stara vas, Hiše v skali, Zadnje ruševine) so imele lego iz `js/world-ghoufi.js`, ne iz virov, odmiki »22–62 m« pa niso bili izmerjeni na OSM. Odstranjene iz `names[]` in `fly`; ostane 5 zanimivosti OSM.
+- Vklesana bivališča in skalne plasti v `js/world-ghoufi.js` ostanejo kot privzeti videz: viri [1][2][4][5] opisujejo, da so, mere, število in lega so domneva. Spletni viri 4–11 so bili prebrani samo kot izvlečki iskalnika (Wikipedija iz seje 9. 12. spet ni bila dosegljiva).
