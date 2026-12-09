@@ -1,14 +1,14 @@
 /* Cusco, Peru: the race day beside the road (World.ext.cuscoDan, called from the extra of the gore world in js/world-cusco.js; draws on
    the track 'cusco' only). No public photo or video of a race on this road was found; the road is really closed round the fortress
-   on the festival of the sun (24. 6.): police across the roads, no fences, people on the grass slopes. So the default is that closure,
+   on the festival of the sun (24. 6.): police across the roads, no fences, people on the grass slopes. Option A is that closure
    as a hill climb in Peru would add to it (sources: README.md, »Zasluge«; the national manual of traffic control devices, ch. 5):
      police pick-ups (white, a dark band, a blue light bar) below the start and beyond the finish (the junction with the main road),
      police in green with yellow-green vests, a barricade of orange and white bands on two trestles, orange cones with white bands at
      the closures and the side-road mouths, a white ambulance van with a red band and a red fire van at the start, one white canopy
      (the timing). No lettering, no emblems, no names, no sponsors.
    Three versions for the decision (World.cuscoDan.opt, the address's cuscodan=A|B|C for the screenshots):
-     A  (default) the police closure only; no spectators of its own;
-     B  a rally stage: A, yellow tape on wooden stakes round the hairpins, marshals in orange vests, steel crowd fences and white and
+     A  the police closure only; no spectators of its own;
+     B  (default, decided 9. 12.) a rally stage: A, yellow tape on wooden stakes round the hairpins, marshals in orange vests, steel crowd fences and white and
         blue canopies at the start and the finish, portable toilets, two small groups of spectators on the slopes above the road;
      C  a local feast: B with more canopies in colours, food stalls under umbrellas by the start and somewhat more spectators.
    Everything is static scenery in the builder's 130 m chunks (no new material, no new draw call) and stands at or beyond the barrier
@@ -19,12 +19,12 @@
   if (typeof World === 'undefined' || !World.api || !World.ext) return;
   const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crowdPut, cyl, rng, vrGround, vrNear, vrSlope, vrStubAt } = API;
   let T; API.sync.push(() => { ({ T } = API); });
-  const CFG = World.cuscoDan = World.cuscoDan || { opt: 'A' };
+  const CFG = World.cuscoDan = World.cuscoDan || { opt: 'B' };
   try { const q = new URLSearchParams(location.search).get('cuscodan'); if (q && /^[ABC]$/.test(q)) CFG.opt = q; } catch (_) { /* no address */ }
 
   World.ext.cuscoDan = function (ctx) {
     if (!T || !T.def || (T.def.id && T.def.id !== 'cusco')) return;
-    const opt = CFG.opt === 'B' || CFG.opt === 'C' ? CFG.opt : 'A', B = opt !== 'A', C = opt === 'C';
+    const opt = CFG.opt === 'A' || CFG.opt === 'C' ? CFG.opt : 'B', B = opt !== 'A', C = opt === 'C';
     const R = rng(4471), { scen, CR, excluded } = ctx, gy = vrGround, near = vrNear, slope = vrSlope;
     const sStart = T.startS, sFin = T.finishS, sMax = (T.N - 3) * T.ds, PI = Math.PI;
     const WHITE = [0.93, 0.93, 0.9], RED = [0.82, 0.12, 0.1], YEL = [0.96, 0.82, 0.12], ORANGE = [0.96, 0.44, 0.08], STAKE = [0.5, 0.38, 0.24];
