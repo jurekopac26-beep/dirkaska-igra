@@ -27,3 +27,5 @@ Okolica (gradi jo svoj graditelj `js/world-ngorongoro.js`, `World.ext.ngorongoro
 - **Pravno**: samo zemljepisna imena (Ngorongoro, Windy Gap, Seneto, Magadi) in navadne svahili besede na tablah; brez imen safari podjetij, znamk in drugih napisov.
 
 Podatke proge pripravi `tools/proga-podatki.py` (nastavitve v `tools/ngorongoro/config.json`), datoteko proge iz njih zapiše `tools/ngorongoro/build.py` (`python3 -I tools/ngorongoro/build.py`; načrt in profil: `--png`). Test: `tests/ngorongoro.test.js` (proga, serpentina, podatki, promet, načini, cela dirka, dvoboj, medalje, sovoznik, kraji v angleščini) in `tests/browser/ngorongoro.test.mjs` (živali, prečkanje, umik pred avti, pogled v krater). Vire glej v `README.md` pod »Zasluge«.
+
+- **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js ngorongoro`): pregrada do 3 m od roba asfalta na 47 % dolžine (levo 20 %, desno 34 %, obe 7 %; povprečno 6,5 m od roba), manj kot polovica: izletna cona je.
