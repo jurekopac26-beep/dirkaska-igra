@@ -57,4 +57,8 @@ Narejeno (9. 12. 2026, partyslo):
 - Vrste so iz besedilnih virov (`README.md`, »Zasluge«); modela gvereze in panja sta nova in generična.
 - **Zvok** (`js/sfx-okolje.js`, `PLACE` in `VAS`): zvoki okolja so prej računali z zmerno širino (45°, 253 m), zdaj s pravo lego starta (1,2573° J, 2.313 m): nad ~2.200 m ni škržatov, črički so tišji, veter se okrepi na odprtem prelazu in terasah (od ~2,36 km). Vas Kanaba (d 2370–2485, kioski in 37 hiš) in trije zaselki (2,74, 3,99, 4,67 km) iz stavb proge; do 600 m od ceste OSM nima cerkve (prebrano 9. 12. 2026, OSM API), zato zvonov ni (najbližja, 279 m za ciljem, je zunaj proge). Pasovi: `node tools/zvoki-pasovi.mjs kanaba`.
 
+Narejeno (9. 12. 2026, partyslo, popoldne):
+- **Prelet proge** (`fly` v `js/tracks/kanaba.js`, skupni `Render.pkFly` kot na Pikes Peaku in Katu-Jaryku): pred svežim kronometrom kamera preleti cesto od starta do cilja in se ustavi pri Kotanji (d 880), prelazu Kanaba (d 2340, vrh ceste) in vasi Kanaba (d 2490); napisi z višino iz `alt` in profila. Razgledišče (d 2424) je med prelazom in vasjo preblizu obema za svoj napis. Samo kamera pred lučmi; dirke, fizike in sveta ne spremeni.
+- **Vreme**: verjetnost dežja (`rainP`) ostane privzeta (0,35): javni podnebni viri za Kabale in Kisoro iz okolja seje niso bili dosegljivi, zato vrednosti po viru ni.
+
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kanaba`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,8 m od roba): izletna cona je.

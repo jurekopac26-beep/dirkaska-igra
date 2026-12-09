@@ -46,6 +46,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n": "Vas Kanaba", "d": 2490.0, "say": ["Through Kanaba village, the kiosks right by the road!", "Past the little shops of Kanaba village, people on the roadside!"]},
       {"n": "Serpentina 1", "d": 4350.0, "say": ["The tightest bend of the road! Hard on the brakes!", "Round the hairpin, and down to the line!"]},
     ],
+    // the course flyover before a fresh time trial (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]
+    // (the places of names[] that lie apart; the viewpoint at d 2424 is between the gap and the village, too close to both for a caption of its own)
+    fly: [[0, 'START'], [880, 'Kotanja'], [2340, 'Prelaz Kanaba'], [2490, 'Vas Kanaba'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, five kilometres over the Kanaba gap, and you start {grid}.", "Here we are high in the Kigezi hills. A race over the gap and down the other side, and you line up {grid}.", "Welcome to Kanaba! {cars} cars on the closed road, and you start {grid}."],
