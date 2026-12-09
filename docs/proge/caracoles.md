@@ -34,7 +34,7 @@ Zanimivosti ob cesti (33, vse z vrsticami komentatorja; pod uro se izpišejo z v
 
 Prelet proge pred dirko po odprti cesti (kot na Pikes Peaku in Katu-Jaryku): start, Río Juncalillo, 1. ovinek, Mirador, galeriji, Llano La Calavera, cilj.
 
-Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel asfalt z lastnimi medaljami (`docs/dez-sneg.md`). Zvok: veter, ki narašča z višino (`js/sfx-okolje.js`), in odmev motorja od skalnih sten lestve (`js/sfx.js`).
+Vreme: dež na približno vsaki peti dirki (`rainP` 0,2), pozimi sneg ali mrzel asfalt z lastnimi medaljami (`docs/dez-sneg.md`). Zvok: veter, ki narašča z višino (`js/sfx-okolje.js`), in odmev motorja od skalnih sten po kraju (`js/sfx.js`, `caEcho`): iz terena (Copernicus DEM) je izračunano, kako strmo se pobočja dvigajo ob cesti do 600 m daleč. Odmev je najmočnejši pod steno nad reko ob štartu, na lestvici in na prečnicah pod goro, na odprtem Llano La Calavera in pri Portillu skoraj potihne.
 
 Viri: sredinska črta, galeriji, most, jezera, stavbe, železnica, žičnice in stranske ceste iz OpenStreetMap (ODbL), višine in teren Copernicus DEM GLO-30, raba tal ESA WorldCover 2021 (`README.md`, »Zasluge«).
 
