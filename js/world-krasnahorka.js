@@ -231,6 +231,6 @@
     excl: [[CX + DX, CZ + DZ, 60]],
     bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58,   // (the castle's own and the chapel below the gate: castle() and okolica() draw them)
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
-    extra: (ctx) => { castle(ctx); okolica(ctx); },
+    extra: (ctx) => { castle(ctx); okolica(ctx); if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();

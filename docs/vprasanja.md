@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `krasnahorka-dan-dirke`
+
+Krásna Hôrka, dan dirke (`js/world-krasnahorka-dan.js`, PR #1235; slike `docs/slike/krasnahorka-dan-dirke/`): ob progi redarske točke (redarji v oranžnem in rumenem, zastavica, gasilni aparat), trak na lesenih kolih, zaprte stranske ceste s pregrado, pri štartu šotora, reševalno in gasilsko vozilo, WC, pri cilju zaščita in šotor; nekaj gledalcev le na razgledišču. Vse za črto ograje, brez trkov. Razlika je v zaščiti zunaj ostrih ovinkov in pri cilju. Kaj naj bo?
+
+1. **Bale slame zunaj serpentin in za ciljem (priporočeno, kot na slovaških in čeških gorskih dirkah; v kodi zdaj).**
+2. Stene iz gum in oranžna mreža namesto bal.
+3. Brez zaščite in brez šotorov in vozil, samo trak, redarji in stožci.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
