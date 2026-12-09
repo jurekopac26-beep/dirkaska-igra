@@ -83,3 +83,4 @@
 15.52 KONEC 14 sej za spor (#1464 #1550 #668 #663 #1202 #1200 #1424 #672 #688 #1278 #1276 #949 #1539) + #1583 (main 89391a9, naloge ne) + #657 (288ac77 slike) — vseh 15 arhiviranih (brez nepushanega dela)
 15.54 zagnano (Opus): garaža A session_01BFNqNKFv5GVLm1EhzEjhZW · garaža B session_01BFNqNJhCZqkbJyXJfEbNVg · meni/kamere-15 session_01BFNqNHCE1gFnS82cEAuvRh
 15.56 golden poslan #1539 #1464; poročilo #1626 7555077500 (c38e831 izgubljen, predlog: spori Ready → Združevanje)
+16.00 koordinacija session_01BFNqNL8269iXRQWfvAko58: kamere-15 → samo 7 prog (8 dela #1643); seznam 15.25 brez spora/rdečega → brez sej; poročilo 7555226700; kartica #657 ok (podagent)
