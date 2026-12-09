@@ -42,6 +42,24 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # zaščite pull requesta (tools/ci-zascite.js, tests/ci-zascite.test.js): tests/golden/** spremeni samo commit, ki ga napiše golden.yml (O-1-32),
+  # in sporočila commitov pull requesta nimajo imen modelov (CLAUDE.md). Samo commiti PR (osnova..glava); traja nekaj sekund, zato tudi za osnutke.
+  zascite:
+    name: Zaščite
+    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none   # (commiti in drevesa; vsebine datotek ne rabi)
+      - run: node tools/ci-zascite.js "$OSNOVA" "$GLAVA"
+        env:
+          OSNOVA: ${{ github.event.pull_request.base.sha }}
+          GLAVA: ${{ github.event.pull_request.head.sha }}
+
   # razvrstitev spremembe (vrsta: dokumenti, proge ali vse; ob napaki vse) in prstni odtis kode: ali je ista koda že prestala svoj krog
   # (artefakt iz teka tega repozitorija, ne iz forka; ob napaki pri iskanju tečejo vsi posli njene vrste)
   koda:
