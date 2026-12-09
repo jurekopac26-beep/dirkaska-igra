@@ -54,3 +54,10 @@
 - **Griči na zahodu** pri 2420 m: Copernicus DEM, 911–953 m ~3,5 km zahodno, pred ciljem desno spredaj.
 - `cloudTh` 0,15: suha doba, malo oblakov, sence svetlejše od privzetih 0,2 (»Podnebje« zgoraj).
 - Številk ovinkov (`turnNos`) RN7 nima; snega ni (južni Madagaskar), zato ostane le različica za dež.
+
+## Dan dirke (9. 12. 2026, UKAZ 15.55, `js/world-isalo-dan.js`)
+
+- Fotografije ali posnetka dirke ali zapore na RN7 pri Isalu in Ranohiri nismo našli; madagaskarski reliji vozijo v višavju in pri Mahajangi, tek v Ranohiri teče po parku, ne po cesti.
+- Po poročilih z madagaskarskih reli (lexpress.mg, 2026): na startu, cilju in mestnih hitrostnih preizkušnjah najeti šotori, odri in kovinske ograje; za zaporo je potrebno dovoljenje; gledalci se zgrinjajo na cesto (preizkušnja 2016 prekinjena, nesreča z motorjem pri Mahitsyju).
+- Negotovo (ni slike): na odprti cesti rdeče-bel trak na lesenih kolih, žandarji v modrosivem, redarji v odsevnih jopičih, stožci na zaporah, beli pick-upi in belo reševalno vozilo z rdečim pasom; gledalci v majhnih gručah (planota je skoraj prazna), dežniki, stojnice z mizo, motorji za gnečo.
+- Možnosti A (privzeto, po virih), B (bolj urejeno), C (skromno): kartica `isalo-dan-dirke` na strani Odločitve; slike v `docs/slike/isalo-dan-dirke/`. Brez licenčnih slik (»Zasluge« ni treba dopolniti).

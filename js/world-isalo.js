@@ -292,6 +292,8 @@
         const s1 = Math.min(b, s0 + 30); nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded });
       }
     }
+    // the race day beside the road: officials, vehicles, tape and a few groups (js/world-isalo-dan.js)
+    if (World.ext.isaloDan) World.ext.isaloDan({ scen, CR, sStart, sFin, dFin, N, excluded, exclPush, naSR }, { gy: nrGround, near: nrNear, slope: API.nrSlope });
 
     /* ---- the trees, within 60 m of the road only: fan palms and small round-crowned trees standing alone on the grass, more of them in the
        gullies and on the scrub, tufts of the tall grass; the ground under the crowns turns darker (G.cov) ---- */
