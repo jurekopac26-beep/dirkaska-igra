@@ -15,7 +15,6 @@ Prejšnja seja: session_01BFNqNKnJfo7qNM6qxpCQZY. Kontekst je bil nad ~80 tisoč
 | PR | seja | stanje |
 |---|---|---|
 | #1691 Tapini, spor | session_01BFNqNLcMAvQR6aYg2EBx7A | dela |
-| #1690 Vaoala, rdeč »Fizika, AI in dirke« | session_01BFNqNM8Ue8o9X9idj1DqEf | dela |
 | #1581 Pikes G (osnova `zbirna/realizem-g`), rdeč »Igra v brskalniku« | session_01BFNqNLYR3CVHz1MHFnrGhg | dela |
 | #1526 Pikes ovinek, rdeč »Igra v brskalniku« | session_01BFNqNHmUFyokFTaGjqyuXh | dela |
 | #657 ograja na pregibu | session_01BFNqNJxSLqaVcPEwsRrNxF | čaka odgovor `ograja-pregib-d` |
@@ -25,6 +24,7 @@ Prejšnja seja: session_01BFNqNKnJfo7qNM6qxpCQZY. Kontekst je bil nad ~80 tisoč
 Arhiviraj samo po KONEC in ko `get_session` kaže `unpushed_work: false`.
 
 ## Odprto
+- **#1690** (KONEC 28b731d, seja arhivirana): rdeči so samo golden `races` (proga podaljšana 1,92 → 3,26 km). `golden.yml` run 48306839311 je v vrsti; ko commita na `podaljsava/vaoala`, ročno zaženi Testi na tej veji.
 - **#1534**: CI teče; ravnaj po vrstici 2. Lokalno je perf `gneca-spa` 252 > 237 klicev.
 - **Unstable PR, ki samo čakajo CI** (ob naslednjem krogu znova `./pr-check.sh <PR…>`): #1696 #1695 #1694 #1689 #1688 #1687 #1686 #1684 #1683 #1682 #1681 #1680 #1679 #1678 #1646 #1589 #1377; #1477 in #1620 sta clean.
 - **Vprašanja na predstavitvi** (vsa brez odgovora od 12.42): `ograja-pregib-d` (#657), `krasnahorka-ozka` (#1235), `lombok-instance`, `promet-viri-zev-sam` (viri #1405/#1403), `promet-zbirni-sam` (Severna in Južna Amerika v enem PR). Odgovor posreduj seji (`send_message`) in v #1626, z dobesednim citatom.
