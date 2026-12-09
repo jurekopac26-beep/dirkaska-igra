@@ -3920,25 +3920,25 @@
   }
  },
  "seoul/race/cs": {
-  "digest": "b3972ba0d2ee7c91ae1fa4b1",
-  "lead": 1832.9,
+  "digest": "27bcd825a8d6a4fcedfc2de5",
+  "lead": 1826.2,
   "car0": [
-   -1126.08,
-   -553.01
+   -1129.65,
+   -536.18
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.05,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "seoul/demo/cs": {
-  "digest": "b8d0fa163aaa3f1c17029b30",
-  "lead": 1992.3,
+  "digest": "ec3a1dadc014808f4059be03",
+  "lead": 1990.8,
   "car0": [
-   -1232.65,
-   -709.45
+   -1231.22,
+   -708.68
   ],
   "cover": {
    "dmg": 0,
@@ -3948,11 +3948,11 @@
   }
  },
  "seoul/upg/cs": {
-  "digest": "63cfe9ed80a27418b2543968",
-  "lead": 1968.7,
+  "digest": "8d9e019f7fd71b94bbfa0537",
+  "lead": 1967.9,
   "car0": [
-   -1186.92,
-   -675.26
+   -1186.47,
+   -674.68
   ],
   "cover": {
    "dmg": 0,
@@ -3962,11 +3962,11 @@
   }
  },
  "seoul/crash/cs": {
-  "digest": "2abf32ba84ef6828748b7331",
-  "lead": 1825,
+  "digest": "e9731af7159d4317c262a6bc",
+  "lead": 1821.7,
   "car0": [
-   -1129.59,
-   -529.22
+   -1123.93,
+   -517.02
   ],
   "cover": {
    "dmg": 0.49,
@@ -3976,25 +3976,11 @@
   }
  },
  "seoul/formula/cs": {
-  "digest": "b18e4d96da17658c5e08d91d",
-  "lead": 2020.7,
+  "digest": "733548b44908e7ee7a78d190",
+  "lead": 2023,
   "car0": [
-   -1170.18,
-   -649.53
-  ],
-  "cover": {
-   "dmg": 0.35,
-   "loose": 1,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "seoul/lm/cs": {
-  "digest": "73e0aceb99199165bda70760",
-  "lead": 1982.6,
-  "car0": [
-   -1141.67,
-   -628.34
+   -1182.35,
+   -673.61
   ],
   "cover": {
    "dmg": 0.31,
@@ -4003,17 +3989,31 @@
    "repairs": 0
   }
  },
- "seoul/car/cs": {
-  "digest": "5783d19e3fddcd6fa97ea857",
-  "lead": 1817.2,
+ "seoul/lm/cs": {
+  "digest": "04a8ce629afbff8c82c45846",
+  "lead": 1977.5,
   "car0": [
-   -1050,
-   -453.97
+   -1141.11,
+   -624.37
   ],
   "cover": {
-   "dmg": 0.37,
-   "loose": 3,
-   "rescues": 1,
+   "dmg": 0.4,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "seoul/car/cs": {
+  "digest": "bbced2fb0c626d3984a631db",
+  "lead": 1822.3,
+  "car0": [
+   -1128.06,
+   -517.01
+  ],
+  "cover": {
+   "dmg": 0.5,
+   "loose": 1,
+   "rescues": 0,
    "repairs": 0
   }
  },
