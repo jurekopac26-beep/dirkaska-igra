@@ -203,7 +203,8 @@
       gable(g, x, y + 3.4, z, 4.0, 3.7, 2.4, a, [0.3, 0.27, 0.25], [0.92, 0.91, 0.87]);
       const n = near(x, z), ux = Math.cos(a), uz = Math.sin(a), sd = n.i >= 0 && ((T.px[n.i] - x) * ux + (T.pz[n.i] - z) * uz) < 0 ? -1 : 1;   // (the gable end nearer the road)
       const fx = x + ux * sd * 1.82, fz = z + uz * sd * 1.82, vx = -uz * 0.5, vz = ux * 0.5;
-      g.quadO([fx - vx, y + 0.3, fz - vz], [fx + vx, y + 0.3, fz + vz], [fx + vx, y + 2.5, fz + vz], [fx - vx, y + 2.5, fz - vz], [0.16, 0.14, 0.13], [x, y + 1.5, z]); }
+      g.quadO([fx - vx, y + 0.3, fz - vz], [fx + vx, y + 0.3, fz + vz], [fx + vx, y + 2.5, fz + vz], [fx - vx, y + 2.5, fz - vz], [0.16, 0.14, 0.13], [x, y + 1.5, z]);
+      ctx.CR.block(x, z, 4.6, 4.2, a); }   // (no one stands in it)
 
     // the castle's hill: bare limestone, grey rock breaking through the dry grass, on its slopes 60–150 m from the castle; by the last climb
     // too (from 9 m off the road: what the camera behind the car sees of the bare hill), never on the road's own verge
@@ -228,9 +229,8 @@
     pads: () => [{ x: -512, z: 324, r: 38, b: 24, h: 32.5 }, { x: -464, z: 336, r: 12, b: 16, h: 31.5 }, { x: -456, z: 305, r: 10, b: 14, h: 31 }]
       .map(p => ({ ...p, x: p.x + DX, z: p.z + DZ, h: p.h + DY })),
     excl: [[CX + DX, CZ + DZ, 60]],
-    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 && Math.hypot(x - DX + 472.2, z - DZ - 366) > 1,   // (the castle's own; the small chapel below the gate stays)
+    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58,   // (the castle's own and the chapel below the gate: castle() and okolica() draw them)
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
-    ownBld: (x, z) => Math.hypot(x - CHAPEL[0], z - CHAPEL[1]) < 1,
     extra: (ctx) => { castle(ctx); okolica(ctx); },
   });
 })();
