@@ -163,6 +163,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `spa-dan-dirke`
+
+Spa, Belgija: dan dirke ob progi (PR #1721, `js/world-spa-dan.js`; slike `docs/slike/spa-dan-dirke/`, kamera za avtom, ležeče). Ob redarskih postajah gasilni aparati, metle, koš in vreče posipa; na dostopnih cestah za odprtinami v ograji (po OSM) vozila za posredovanje z redarjem v oranžnem: gasilsko (srebrn pick-up, rdeče-bela šahovnica), zdravniško (siv karavan, bela šahovnica), tovornjak z dvigalom; vse za ograjo, brez trkov, brez napisov; +2 tisoč oglišč, 0 novih klicev (246 od 300). Kaj naj bo?
+
+1. A · oprema postaj in vozila za posredovanje (`a-4630.webp`).
+2. **B · A + belgijski rešilci, rumeni z zeleno šahovnico (priporočeno, privzeto; najbližje virom)** (`b-4630.webp`).
+3. C · B + ob velikih nasipih prenosna stranišča, stojnice pod platnom in kovinske ograje za gledalce (običajno, za Spa ni vira mesta) (`c-180.webp`).
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
