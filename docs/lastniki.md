@@ -1,5 +1,7 @@
 # Lastniki tem po računih
 
+> Od 5. 12. (O-2-17) je edini vir lastništva `docs/vrsta.md` (ena tema = ena vrstica); ta datoteka je samo zgodovina.
+
 Vir: tabla #382, »Kdo kaj dela« (O-2-8, O-2-9, O-2-11, O-2-12, dopolnitev O-2-12; O-2-15 in O-2-16; novejše velja). Zaklep teme: PR ima oznako `v-delu:<račun>`; brez commita 2 h je zaklep prost (O-2-16). Spremembe tuje teme samo po dogovoru na tabli.
 
 | Račun | Model | Teme (številke PR in vprašanj) |
@@ -11,3 +13,15 @@ Vir: tabla #382, »Kdo kaj dela« (O-2-8, O-2-9, O-2-11, O-2-12, dopolnitev O-2-
 | **Miruje** | nihče | #1067 kratko prvenstvo (ustavil Matej), #1082 lov s policijo (2.0) |
 
 Seje na račun (O-2-15): partyslo in biketraveler skupaj do 30.
+
+## Razdelitev 6. 12. (Matejev plan dela; novejše velja)
+
+Podrobnosti po računih: kanali #1160–#1163 (komentarji 6. 12.). Zaklep ostane oznaka `v-delu:<račun>`; pred vsako novo sejo preveri vejo, PR in oznako.
+
+| Račun | Teme |
+|---|---|
+| **jure.kopac26** | Trki (M1 #1391, M2 `trki/m2-sledi-steklo`, M3 `trki/m3-okvare`; samo ta račun); sence in mokra cesta #1510, #1509; grafika AAA #1130 (+ #1132, #1124, #1116, #1113); garaža (`zbirna/garaza-12-06`); telefon #1422; grafični ostanki #1190, #1174, #1133, #1023, #1143, #1274, #1271, #803; CI in testi #1541, #1392, #1386, #1383, #1083, #1340; izletna cona (opisi, `zbirna/izletna-cona-opisi`); meni #1194; pravno #1377, #1374; dodelave z oznako jure.kopac26 (Tapini #1208, Tianmen #1561, Bâlea #1562, Quezaltepeque, Ujarrás #1393, Killar #1250, Ngorongoro #1245, Krásna Hôrka #1235) |
+| **partyslo** | Združevanje (vse na `main`); zbirka testi #1275; optimizacije prog za telefon; promet osnova #1402, #1419, #1322; dodelave Tatev #1371, Sepang #1201, Silkeborg #1202, Ghoufi #1197; vrsta, pravila, oznake; boksi #1081; #763, #1273, #1183 |
+| **croatiadata** | pripravljene dodelave (tudi Hakone #1255); zbirke #1550, #1552, #1551, #1534, #1323; Realizem E in S #1553, #1557; funkcije #679, #663, #672, #688, #743, #666, #673; nezačete dodelave (9 prog); stavbe in tla #1490, #1492, #1171; dež in sneg V3 |
+| **biketraveler** | Kariera Atlas #1572, #1573; gneča #1319, #1318, #1446, #1214, #1192; avti do 50 (#1547, #1302, #1293, #1278, #1276, #1500, #1173); obcestje A–D; promet po regijah #1403–#1414; dodelave s komentatorjem (12 prog); nezačete dodelave (5 prog); testi #1507, #1384, #1385, #1387, #1390, #1527, #1499, #1496; pregled vožnje #1330–#1336; #605, #1394, #1191, #758, #1131 |
+| **Miruje** | #1067, #1082; zamrznjene proge (`test: true`, `pending: true`) se ne urejajo (O-6-2) |
