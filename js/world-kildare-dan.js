@@ -10,7 +10,7 @@
        right after the start, of the west hairpin and of the north hairpin, a few people at each (as few as possible: docs);
      the paddock and the car park (option C): the drivers' vans, motorhomes and car trailers with awnings inside the gravel straight, and a
        spectators' car park in the field outside the south straight.
-   Options (MOZNOST below, ?kddan=A|B|C in the address overrides it for the pictures): 'A' the service and three spectators' banks
+   Options (MOZNOST below, default C, ?kddan=A|B|C in the address overrides it for the pictures): 'A' the service and three spectators' banks
      (recommended), 'B' the service only, 'C' A with the paddock and the car park.
    Sources (read 9. 12. 2026; no licensed photograph of a race day here was found, so nothing is copied from one): the national authority's
      yearbook 2024, the rallycross circuit's safety requirements (Appendix 105: a fence round the circuit and the paddock that spectators
@@ -31,7 +31,7 @@
   const API = World.api, { box, campLot, cone, crAt, crowdPut, cyl, nrGround, nrNear, nrSlope, parkedCar, rng } = API;
 
   // 'A' the service and three spectators' banks (recommended), 'B' the service only, 'C' A with the paddock and the car park
-  const MOZNOST = (typeof location !== 'undefined' && (/[?&]kddan=([ABC])/.exec(location.search || '') || [])[1]) || 'A';
+  const MOZNOST = (typeof location !== 'undefined' && (/[?&]kddan=([ABC])/.exec(location.search || '') || [])[1]) || 'C';
 
   World.ext.kildareDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, R = rng(7311), T = API.T, L = T.len, PI = Math.PI, st = { amb: 0, rescue: 0, marshals: 0, banks: 0, paddock: 0, motor: 0, cars: 0, people: 0 };
