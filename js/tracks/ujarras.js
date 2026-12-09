@@ -20,12 +20,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xccd6e0, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
-    // the places on the road (the commentator's lines; js/render.js's sweep over the road slows at def.fly's): the one named place within 60 m of
-    // it, the lookout (OpenStreetMap's viewpoint); the valley, the reservoir and the ruins below it are the lookout's view, not places by the road
+    // the places on the road (the commentator's lines; js/render.js's sweep over the road slows at def.fly's): the places within 60 m of it in
+    // OpenStreetMap (7. 12. 2026): the lookout (its viewpoint), the level crossing of the disused railway to the Atlantic (railway=level_crossing on
+    // a disused rail line) and the cemetery of Birrisito just above it (landuse=cemetery, 10 m off the road); the valley, the reservoir (Embalse de Cachí in OSM) and the ruins below it are the lookout's view, not places by the road; checked again 8. 12. 2026: nothing else within 60 m but the street names and a café (a business: not used)
     names: [
-      {"n":"Mirador de Ujarrás","d":1855.0,"say":["Past the Ujarrás lookout! The whole Orosi valley down there on the left!","By the lookout, and there's the lake down in the valley, the old ruins of Ujarrás on its shore!","The lookout over the valley, but no time for the view today!"]},
+      {"n":"Mirador de Ujarrás","d":1855.0,"say":["Past the Ujarrás lookout! The whole Orosi valley down there on the left!","By the lookout, and there's the Cachí reservoir down in the valley, the old ruins of Ujarrás on its shore!","The lookout over the valley, but no time for the view today!"]},
+      {"n":"Železniški prehod","d":2842.0,"say":["Over the old railway crossing! No train on that line for years!","Across the old line to the Atlantic, and on up the hill!","The railway crossing, the last stretch of the climb begins!"]},
+      {"n":"Pokopališče Birrisito","d":2865.0,"say":["Past the cemetery of Birrisito, quiet as ever!","By the Birrisito cemetery, six hundred metres to go!"]},
     ],
-    fly: [[0, 'START'], [1855, 'Mirador de Ujarrás'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [1855, 'Mirador de Ujarrás'], [2842, 'Železniški prehod'], [-1, 'CILJ']],
+    // the clouds' shadow (world.js CLOUD_TH): the Orosi valley's wet season, low heavy clouds over the forest, a little darker than the default
+    cloudTh: 0.22,
+    // the animals and things by the road (js/world-zivali.js): the white-nosed coati of Costa Rica's highland forest, the cattle and horses of the
+    // pastures round the road (ESA WorldCover's grass and pasture); a fallen tree of the wet forest, a signpost
+    zivali: { a: ['coati', 'cowB', 'horse'], t: ['signPost', 'fallenTree'] },
     // the land beyond the corridor, the lookout's view (js/world-ujarras.js, irFar): farDem, Copernicus DEM GLO-30 on a 150 m grid 7.5 km round
     // (lo + v / 2 metres; lake: runs of dry and wet nodes, OpenStreetMap's Embalse de Cachí); far.lake: the reservoir's level (the model's median
     // over its water, m); far.lc: the land cover of each node (ESA WorldCover 2021, the most common class in its 150 m: t trees, s shrubs, g grass
