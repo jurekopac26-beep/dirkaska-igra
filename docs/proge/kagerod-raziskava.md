@@ -27,7 +27,7 @@
 
 ## Gradnja ob cesti
 - Ob progi (do 60 m) samo stavbe depoja in delavnic za dvojnim desnim (OSM, 5 stavb, `bld`), boksi ob ciljni ravnini, gozdna ograja s tremi žicami in vrata (OSM w401177299), gozdne poti (makadam).
-- Kmetije v okolici (dlje od 60 m): skånska štiristrana kmetija okoli dvorišča, predalčna gradnja (lesen okvir, polnilo iz gline, od 19. st. iz opeke), slamnate ali opečne strehe; v 19. in 20. st. hiše iz rumene in rdeče opeke (deželna uprava Skåne, kulturne dediščine Kumlatofta, Kattarp; kulturni program Svalöv; Lomma). Rdeče lesene lope so v Skåniji redkejše kot na severu.
+- Kmetije v okolici (dlje od 60 m): skånska štiristrana kmetija okoli dvorišča, predalčna gradnja (lesen okvir, polnilo iz gline, od 19. st. iz opeke), slamnate ali opečne strehe; v 19. in 20. st. hiše iz rumene in rdeče opeke (vir za barve: Lomma, »Skifteslandskapets bebyggelse 1850–1920«, »fasader i gult eller rött tegel«, na začetku obdobja predvsem rumena; ozadje: deželna uprava Skåne, kulturne dediščine Kumlatofta, Kattarp; kulturni program Svalöv). Rdeče lesene lope so v Skåniji redkejše kot na severu.
 
 ## Zanimivosti do 60 m (za komentatorja in prelet)
 1. Ciljna ravnina ob Vege å (reka na levi).
@@ -45,5 +45,5 @@
 - SGU (Sveriges geologiska undersökning): opis karte Af 149 (resource.sgu.se/dokument/publikation/af/af149beskrivning), poročilo Rm 132.
 - Sveriges nationalparker, Söderåsen: »about the park«, »geology«, geološki vodnik (sverigesnationalparker.se).
 - SMHI: normalne vrednosti 1991–2020, »Sveriges klimat«, letno poročilo 2025 (smhi.se); povzetek SVT »normalt årsväder«.
-- Länsstyrelsen Skåne: kulturmiljöer, kmetiji v Kumlatofti in Kattarpu; kulturmiljöprogram Svalöv; Lomma kommun, »Skifteslandskapets bebyggelse 1850–1920«.
+- Länsstyrelsen Skåne: kulturmiljöer, kmetiji v Kumlatofti in Kattarpu; kulturmiljöprogram Svalöv; Lomma kommun, informativni list »Skifteslandskapets bebyggelse 1850–1920« (lomma.se, kulturni program; vir za rumeno in rdečo opeko fasad).
 - Opombi: strani sv.wikipedia.org in smhi.se iz te seje niso bile dosegljive (omrežje); podatki SMHI so iz iskalnih povzetkov uradnih strani in jih je treba ob naslednji seji preveriti na viru.
