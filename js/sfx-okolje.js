@@ -26,7 +26,8 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], silkeborg: [56.18, 58] };   // (Ghoufi, Isalo, Silkeborg: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], vaoala: [-13.88, 306], koror: [7.35, 3], silkeborg: [56.18, 58] };   // (Ghoufi, Isalo, Silkeborg: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0)
+  // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
   // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
   // road, docs/proge/silkeborg-raziskava.md)
@@ -43,6 +44,7 @@
     livorno: [[-400, 400, 1], [3250, 3750, 1], [4300, 4580, 0.5], [7330, 7590, 0.5], [16500, 17300, 1]],   // (Livorno, Montenero, Savolano, Castellaccio, Antignano)
     nring: [[7850, 8050, 0.5], [20100, 20500, 0.5]],   // (Breidscheid, Nürburg)
     ghoufi: [[115, 385, 0.5]],   // (the old village on the canyon's wall below the road, 20–67 % of the track: mostly ruins, a hamlet, no bells)
+    vaoala: [[-60, 300, 0.5], [330, 920, 1], [990, 1080, 0.5]],   // (Letava, Vaoala, the houses below Lamosa: OpenStreetMap's buildings within 60 m of the road)
   };
   // the churches within ~600 m of the road (OpenStreetMap, amenity=place_of_worship or building=church, tools/zvoki-pasovi.mjs --osm):
   // [metres from the start, the side (-1 left, 1 right), how far from the road (m)]; only those with bells (not a temple, a hall, a
@@ -53,6 +55,8 @@
     nring: [[20380, 1, 236]],   // (Nürburg)
     harju: [[50, 1, 239], [1430, 1, 452]],   // (Jyväskylä)
     chapman: [[-466, 1, 385]],   // (Hout Bay; the start moved 326 m up the road)
+    vaoala: [[715, -1, 76], [863, 1, 51]],   // (the two churches of Vaoala by the road)
+    koror: [],   // (no church within 600 m nor a place within 400 m: OpenStreetMap, 9. 12. 2026; the nearest, the hamlet Ngerbodel, 433 m off the road at 2.4 km)
   };
 
   /* ---------------- the zones ---------------- */
