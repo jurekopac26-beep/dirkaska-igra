@@ -1,5 +1,7 @@
 # Vprašanja za uporabnika: stran Odločitve in zbiranje ob 10.30, 14.30 in 23.00
 
+**Od 5. 12. (O-2-17, točka 4): odločitve enkrat na dan**, v eni predstavitvi s slikami in kliki; ure 10.30, 14.30 in 23.00 ne veljajo več.
+
 Odločitev uporabnika 3. 11. 2026 (seja »Dnevna vprašanja za seje«): »Pripravi mi vsa vprašanja v prihodnje, dokler ne prekličem, vsak dan vsa za vse seje ob 10.30h, 14.30h in 23.00h, da samo kliknem na izbiro. Pri grafičnih vprašanjih dodaj sliko.« Velja do preklica (razdelek Preklic). Nadgradi pravilo z 31. 10. 2026 (vsa vprašanja na strani Odločitve, uporabnik samo klikne izbiro).
 
 ## Skupine odločitev 28. 11.
