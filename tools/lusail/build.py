@@ -179,11 +179,14 @@ def scenery():
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
     # the buildings by the circuit (OSM, within 60 m): [x, z, length, width, angle (deg), height]: not the main grandstand (def.stands) nor
     # the pit building with the paddock (World's garages and race control: RB_LOOK.lusail.pitBox; the paddock building behind them: pitb)
-    bld = []
-    for b in J['bld']:
+    # the buildings OSM draws as no rectangle (bldOutline: an L, a ring of wings round a court) by their own outline, not their box (which
+    # is a fifth larger or more): bldo: [height, n, x0, z0, ...]; their height from the area of the box, as the others'
+    bld = []; bldo = []; OUT = {i: o for i, o in J['bldOutline']}
+    for i, b in enumerate(J['bld']):
         x, z, l, w, ang, hgt, kind, s, d = b
         if l > 300: continue   # (the main grandstand and the pit building)
         hh = hgt if hgt > 0 else 3.2 if kind == 4 else 9.0 if l * w > 2000 else 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
+        if i in OUT: bldo += [hh, len(OUT[i]) // 2] + [round(v, 1) for v in OUT[i]]; continue
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
     # the paddock building behind the garages (OSM's pit building reaches ~115 m from the centre line: the team buildings and the paddock's
     # hospitality; here one long block behind the garages and the race control tower): [x, z, length, width, angle (deg), height]
@@ -191,10 +194,12 @@ def scenery():
     nxr, nzr = -math.sin(ang), math.cos(ang)   # (the right of the straight: x east, z south)
     pitb = [round(xm + nxr * 50, 1), round(zm + nzr * 50, 1), round(s1 - s0 + 10, 1), 20.0, round(math.degrees(ang)), 11.0]
     # the service roads round the circuit (OSM highway=service and =unclassified within 60 m, not in a tunnel): [n, x0, z0, x1, z1, ...]
-    svc = []
+    # and its class (svk: 0 service, 1 unclassified, as the shared package's side roads, tools/cesta/izvoz.py SIDE_CLASS: OSM gives them no
+    # width nor lanes there, so the class's width, SIDE_W: 3.5 m and 5.5 m)
+    svc = []; svk = []
     for r in J['roads']:
         if r[3] == 2 or r[0] not in ('service', 'unclassified'): continue
-        q = [round(v, 1) for v in r[-1]]; svc += [len(q) // 2] + q
+        q = [round(v, 1) for v in r[-1]]; svc += [len(q) // 2] + q; svk.append(0 if r[0] == 'service' else 1)
     # the palms and the other lone trees (palme.json: OSM natural=tree and tree_row within 220 m): [x, z, ...], none on the road's verges;
     # all of them to 130 m from the centre line, every third further out (over half of them stand 130-220 m out, along the roads and the car
     # parks of the grounds: a thinner row there is as much horizon for a third of the phone's load)
@@ -202,7 +207,7 @@ def scenery():
     for k in range(0, len(T) - 1, 2):
         x, z = T[k], T[k + 1]; d = dline(x, z)
         if d > 18 and (d <= 130 or (k // 2) % 3 == 0): tr += [x, z]
-    return D, LC, dict(bld=bld, pitb=pitb, svc=svc, tr=tr)
+    return D, LC, dict(bld=bld, bldo=bldo, pitb=pitb, svc=svc, svk=svk, tr=tr)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the flat coastal desert, the new town of
 # Lusail and its towers by the sea to the east, Doha's to the south) ----
@@ -260,8 +265,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-lusail.js on js/world-rbring.js): terrain (dem: the same model, the buildings' holes in it
   // filled, 16 m cells, heights above the finish line), land cover (lc, 16 m cells: 0 the desert's gravel plain, 1 the lawns and the
   // gardens, 2 the sand, 3 the paved car parks and the town: ESA WorldCover and OSM, tools/lusail/zelenje.py), and sk: the buildings by the
-  // circuit (bld: [x, z, length, width, angle (deg), height]: OSM), the paddock building behind the garages (pitb: a box), the service roads
-  // round the circuit (svc: [points, x, z, ...]: OSM), the palms and the other lone trees (tr: [x, z, ...]: OSM); the horizon (far: the
+  // circuit (bld: [x, z, length, width, angle (deg), height]: OSM; bldo: those of no rectangle by their outline, [height, n, x, z, ...]), the
+  // paddock building behind the garages (pitb: a box), the service roads round the circuit (svc: [points, x, z, ...], svk: their class, 0
+  // service, 1 unclassified: OSM), the palms and the other lone trees (tr: [x, z, ...]: OSM); the horizon (far: the
   // highest ground in rings round the circuit, Copernicus DEM, for Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -272,6 +278,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xe5d6c0, sun: 0xffe0b4, sunI: 1.24, sky: 0xa3c1de, gnd: 0xbca27e, hemiI: 0.7, tint: [1.03, 1.0, 0.95], sat: 1.02, haze: 0.16, hazeCol: [1, 0.86, 0.66], sunOff: [-82, 54, 50], split: [[0.97, 1.0, 1.04], [1.05, 1.0, 0.93]] },   // the coastal desert of Qatar late in the afternoon: a low, warm sun, a pale dusty haze, the sky pale blue over the sand
     say: 'Lusail', rainP: 0.04,
+    roadWear: 0.2,   // (the lap resurfaced in full in 2023, its OSM ways redrawn then: fewer patches and cracks than a modern circuit's 0.3)
     grassNat: 0.5, lawn: [0.95, 1.06, 0.82],
     zivali: { a: ['camel'], t: [], open: true },
     id: 'lusail', name: 'Lusail, Katar', theme: 'lusail', laps: 2, halfWidth: 6,
