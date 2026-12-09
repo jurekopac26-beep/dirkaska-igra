@@ -23,14 +23,14 @@
    Everything is static scenery in the builder's chunks (no new material, no new draw call where a chunk is already drawn), out of the
    cars' reach beyond the barrier line: nothing here collides; the driving is unchanged. The people go into the builder's crowd as staff
    (the spectators of C as fans). Own random stream: the builder's is not drawn from.
-   Off on main until the »ok« (LD_ON); ?dan=A|B|C shows one for the pictures, ?dan=0 none.
+   On by default as C (LD_ON, after the »ok«); ?dan=A|B|C shows one for the pictures, ?dan=0 none.
    ===================================================================================================================================== */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, clamp, cone, crAt, crowdPut, cyl, nrGround, nrNear, nrSlope, parkedCar, rng } = API;
 
-  const LD_ON = false, LD_DEF = 'B';   // (the recommended option, shown once LD_ON is true: after the »ok«)
+  const LD_ON = true, LD_DEF = 'C';   // (the full option C, default after the »ok«)
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
