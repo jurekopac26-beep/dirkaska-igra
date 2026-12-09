@@ -108,8 +108,10 @@
      Bulgarian fir (Abies borisii-regis) among it in the narrow cone the shared builder draws its spruce in (about a third); the lone tall trees
      of the open grass all black pines. The pine as tall as the roadside ones (13-24 m), its crown 0.55-0.75 of its height ---- */
   LOOK.treeGeo = () => [pineGeo()];
+  const FOR = { pine: 0, fir: 0, lone: 0 };   // (what LOOK.tree made of the shared builder's trees: out.llogara.forest, the tests; LOOK.extra resets it)
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
-    if (sp !== 0 || (c === 1 && r2 >= 0.66)) return [sp, hgt, wid, col];
+    if (sp !== 0 || (c === 1 && r2 >= 0.66)) { if (sp === 0) FOR.fir++; return [sp, hgt, wid, col]; }
+    if (c === 1) FOR.pine++; else FOR.lone++;
     const h = (c === 1 ? 13 : 9) + r4 * (c === 1 ? 11 : 8);
     return [own, h, h * (0.55 + 0.2 * clamp(r3 / 0.7, 0, 1)), [0.88 + r2 * 0.22, 0.92 + r4 * 0.16, 0.9 + r3 * 0.14]];
   };
@@ -271,6 +273,7 @@
         llCoast(out.dyn.irFar);
       };
     }
+    st.forest = Object.assign({}, FOR); FOR.pine = FOR.fir = FOR.lone = 0;
     out.llogara = st;   // (what was built: the tests)
 
     /* ---- the coast below the pass (tools/llogara/obala.py, COAST): the far view's cells along the shore within ~6.5 km of the road's top
