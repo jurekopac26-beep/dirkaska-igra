@@ -584,7 +584,8 @@
   }
 
   /* ---- the buildings of the island and round it (OSM outlines and heights): walls in their kind's colours, a band of windows on every
-     floor, a flat roof with a darker rim; the big pavilions by the hairpin clad in aluminium fins (plain, no name); the geodesic dome on
+     floor, a flat roof with a darker rim; the casino (a former exhibition pavilion by the last straight, OSM outline, about 8 floors) clad in
+     tall aluminium fins (plain, no name); the geodesic dome on
      Île Sainte-Hélène; the rest of the town within 2 km as boxes (OSM) ---- */
   const BCOL = [[0.86, 0.8, 0.7], [0.74, 0.62, 0.52], [0.8, 0.8, 0.78], [0.9, 0.89, 0.85], [0.72, 0.72, 0.7], [0.66, 0.6, 0.55], [0.88, 0.88, 0.86]];
   const BDEF = [6, 12, 10, 5.5, 8, 14, 7.5];
@@ -596,7 +597,7 @@
       if (near(cx, cz).d < 1) continue;
       const area = Math.abs(ring.reduce((a, p, k) => { const q = ring[(k + 1) % ring.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
       const H = h0 > 0 ? h0 : BDEF[kd] * (0.85 + 0.3 * hash(Math.round(cx), Math.round(cz))), y0 = Math.max(mtGround(cx, cz), -0.3) + (mh || 0) - 0.2, y1 = y0 + 0.2 + H;
-      const hv = hash(Math.round(cz), Math.round(cx)), base = BCOL[kd], col = base.map(v => v * (0.92 + 0.14 * hv)), fins = area > 3000 && Math.hypot(cx + 290, cz + 1390) < 260;
+      const hv = hash(Math.round(cz), Math.round(cx)), base = BCOL[kd], col = base.map(v => v * (0.92 + 0.14 * hv)), fins = area > 3000 && Math.hypot(cx + 195, cz + 405) < 30;   // (only the casino's main body)
       const g = scen.get(cx, cz), ins = [cx, (y0 + y1) / 2, cz], floors = H > 5 ? Math.max(1, Math.floor(H / 3.6)) : 0;
       // the walls (and the fins or the windows)
       for (let k = 0; k < ring.length; k++) {
@@ -785,7 +786,7 @@
       for (const m of [bm, ba]) { m.transparent = op < 0.99; m.opacity = op; m.depthWrite = op >= 0.99; } };
   }
 
-  /* ---- the Olympic rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
+  /* ---- the rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
      tower and its small stand; boathouses come from OSM ---- */
   function mtBasin(C) {
     const B = C.D.water.filter(w => w[0] === 'basin').map(w => w[1][0]).sort((a, b) => b.length - a.length)[0]; if (!B) return;
