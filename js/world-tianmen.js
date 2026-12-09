@@ -26,7 +26,15 @@
      buses at both ends. Only place names: no operator, no tickets, no adverts, no names of events. */
   let TMC = null;   // the cave and its steps (buildTianmen): tmH cuts the ground through the arch and levels it under the steps
   function tmH(x, z) {   // terrain height: Los Caracoles' (caH), the floor through the cave and down behind it, the slope of the steps
-    let h = caH(x, z); const C = TMC; if (!C) return h;
+    let h = caH(x, z); const ddK = CAN.i >= 0 ? CAN.dd : 999;
+    if (ddK > 58) {   // the cliffs (Realizem G, teren po meri): the public 30 m model smooths the limestone walls into even slopes; where it is steeper
+      // than 0.6 (as def.echo's rock) and past the 60 m band by the road (there WorldCover has 1.2 % bare rock: the forest's slope, untouched)
+      // the slope breaks into the karst's steps, short near-vertical walls and the ledges between them where the trees hold, the same height on average
+      const D = API.vrDem, s = Math.hypot(D(x + 15, z) - D(x - 15, z), D(x, z + 15) - D(x, z - 15)) / 30, k = sstep(0.6, 0.85, s) * sstep(58, 85, ddK);
+      if (k > 0) { const P = API.VR, B = 28, t = (h + (P.n2(x * 0.7, z * 0.7) - 0.5) * 16) / B, f = t - Math.floor(t);
+        h = Math.min(h + k * ((f < 0.78 ? f / 0.78 * 0.22 : 0.22 + (f - 0.78) / 0.22 * 0.78) - f + 0.28) * B, CAN.i >= 0 ? CAN.env : 1e9); }
+    }
+    const C = TMC; if (!C) return h;
     const dx = x - C.x, dz = z - C.z, a = dx * C.ux + dz * C.uz, l = Math.abs(dz * C.ux - dx * C.uz);
     if (a > -8 && l < C.w / 2 + 26) h = lerp(h, Math.min(h, C.y - 0.4 - Math.max(0, a - C.d) * 0.6), sstep(C.w / 2 + 26, C.w / 2 - 2, l) * sstep(-8, 4, a));
     const S = C.st, ex = x - S.x0, ez = z - S.z0, al = ex * S.ux + ez * S.uz, q = Math.abs(ez * S.ux - ex * S.uz);
@@ -68,7 +76,8 @@
     // the rock: the bare ground, and the steep faces. Measured (Realizem G, teren): WorldCover has 1.2 % bare rock 8-60 m from the road, the
     // steep faces between the legs are 48 % of that band, so where it grows (forest, scrub) a steep face keeps its plants and only the
     // near-vertical walls show the limestone, in patches (c4) where the trees cannot hold; the game's own look (TMT null) rocks every steep face
-    const st = Math.max(cl * (TMT ? lerp(1, sstep(0.32, 0.14, ny) * sstep(0.45, 0.62, P.c4(x, z)), 1 - bare) : 1), bare * 0.8);
+    const st = Math.max(cl * (TMT ? lerp(1, sstep(0.32, 0.14, ny) * sstep(0.45, 0.62, P.c4(x, z)), 1 - bare) : 1), bare * 0.8,
+      sstep(58, 85, dd) * sstep(0.5, 0.36, ny) * 0.92);   // (past the 60 m band the karst's walls (tmH) are bare: no tree holds on them, the ledges keep the forest)
     if (st > 0) {
       const hz = Math.hypot(sx || 0, sz || 0) || 1, u = (z * (sx || 0) - x * (sz || 0)) / hz, streak = 0.5 + 0.5 * Math.sin(u * 0.31 + P.c5(x, z) * 7 + P.n2(x * 0.6, z * 0.6) * 5);
       let r = 0.68, g = 0.67, b = 0.63; const k = 0.78 + 0.26 * streak * streak; r *= k; g *= k; b *= k;
