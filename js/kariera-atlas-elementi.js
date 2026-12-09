@@ -36,6 +36,20 @@
         face([[b, y, k], [a, y, k], [a, t, k], [b, t, k]], [0, 0, -1], col);
         face([[a, y, k], [a, y, f], [a, t, f], [a, t, k]], [-1, 0, 0], col);
         face([[b, y, f], [b, y, k], [b, t, k], [b, t, f]], [1, 0, 0], col);
+        // the windows: rows of panes on a plain white wall (a wall with its own glazing has a glass box in front, which hides them)
+        if ((col === WH || col === OFF) && h >= 2.6 && w >= 3 && d >= 2.5 && w * d < 420) {
+          const nf = Math.max(1, Math.floor(h / 3.1)), fh = h / nf, e = .05;
+          for (let i = 0; i < nf; i++) {
+            const y0 = y + (i + .32) * fh, y1 = y0 + Math.min(1.5, fh * .46);
+            const nw = Math.floor((w - .8) / 2.3), nd = Math.floor((d - .8) / 2.3);
+            for (let j = 0; j < nw; j++) { const c = x + ((j + .5) / nw - .5) * (w - .8), p = c - .62, q = c + .62;
+              face([[p, y0, f + e], [q, y0, f + e], [q, y1, f + e], [p, y1, f + e]], [0, 0, 1], GLS);
+              face([[q, y0, k - e], [p, y0, k - e], [p, y1, k - e], [q, y1, k - e]], [0, 0, -1], GLS); }
+            for (let j = 0; j < nd; j++) { const c = z + ((j + .5) / nd - .5) * (d - .8), p = c - .62, q = c + .62;
+              face([[a - e, y0, p], [a - e, y0, q], [a - e, y1, q], [a - e, y1, p]], [-1, 0, 0], GLS);
+              face([[b + e, y0, q], [b + e, y0, p], [b + e, y1, p], [b + e, y1, q]], [1, 0, 0], GLS); }
+          }
+        }
       });
     }
     const ar = (x, z, w, d, col, y, ry) => rot(x, z, ry, () => face([[x - w / 2, y || .04, z + d / 2], [x + w / 2, y || .04, z + d / 2], [x + w / 2, y || .04, z - d / 2], [x - w / 2, y || .04, z - d / 2]], [0, 1, 0], col));

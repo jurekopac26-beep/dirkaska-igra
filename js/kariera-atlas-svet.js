@@ -4,7 +4,7 @@
    the serpentine to the open roads' top, the snowy hairpins on the right), the lake, the river through its gorge to the sea, the two
    highways with their roundabouts and the bridge, the railway, the circuit, the places' buildings, the forests in groups.
    No words in the world: the names are the capsules (js/kariera-atlas-zemljevid.js). window.AtlasSvet = { build(T3, scene), PLACES, at(id),
-   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, ~65 thousand vertices; the places stand on the land (no slabs). x across, z towards the camera, y up */
+   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, ~67 thousand vertices; the places stand on the land (no slabs). x across, z towards the camera, y up */
 (function () {
   'use strict';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -65,7 +65,16 @@
   /* the land's fields on a grid of the plan's pixels (built once): the height, the sun's light with the mountains' shadows, the masks.
      H, the ground's mesh and its picture (groundTex) all read this grid */
   const U0 = -560, U1 = 2480, V0 = -420, V1 = 1400, GU = 304, GV = 228, SUN = [-.62, .62, .48];
-  let F = null, TEX = null;
+  let F = null, TEX = null, MG = null;
+  // the ground mesh's own rows (the plan's pixels: the mountains' closer) and its height at a footprint pixel
+  const MNU = 122, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 8) VS.push(v); for (let v = 500; v <= V1; v += 50) VS.push(v);
+  function meshH(u, v) {
+    const c = MNU + 1, nv = VS.length - 1;
+    if (!MG) { const f = fields(); MG = new Float32Array(c * (nv + 1)); for (let j = 0; j <= nv; j++) for (let i = 0; i < c; i++) MG[j * c + i] = bil(f.h, lerp(U0, U1, i / MNU), VS[j]); }
+    const xx = clamp((u - U0) / (U1 - U0) * MNU, 0, MNU - .001), i = xx | 0, fx = xx - i, j = clamp(v < 60 ? Math.floor((v - V0) / 32) : v < 500 ? 15 + Math.floor((v - 60) / 8) : 70 + Math.floor((v - 500) / 50), 0, nv - 1);
+    const fy = clamp((v - VS[j]) / (VS[j + 1] - VS[j]), 0, 1), k = j * c + i;
+    return lerp(lerp(MG[k], MG[k + 1], fx), lerp(MG[k + c], MG[k + c + 1], fx), fy);
+  }
   function bil(A, u, v) {
     const x = clamp((u - U0) / (U1 - U0) * GU, 0, GU - .001), y = clamp((v - V0) / (V1 - V0) * GV, 0, GV - .001), i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * (GU + 1) + i;
     return (A[k] * (1 - fx) + A[k + 1] * fx) * (1 - fy) + (A[k + GU + 1] * (1 - fx) + A[k + GU + 2] * fx) * fy;
@@ -93,7 +102,7 @@
     return F;
   }
   // the massifs as the plan paints them, in the plan's (the screen's) pixels: [u, v, ru, rv, kind]; 1 bare rock, 2 snow, 3 the serpentine's stony slope
-  const MASIVI = [[1260, 195, 200, 75, 1], [1140, 310, 85, 130, 1], [1505, 330, 70, 150, 1], [1290, 340, 190, 135, 3], [1165, 160, 85, 30, 2], [1250, 168, 150, 26, 2], [1280, 158, 200, 36, 2], [1385, 172, 65, 30, 2], [1285, 212, 95, 20, 2],
+  const MASIVI = [[1260, 195, 200, 75, 1], [1140, 310, 85, 130, 1], [1505, 330, 70, 150, 1], [1290, 340, 190, 135, 3], [1165, 160, 85, 30, 2], [1250, 168, 150, 26, 2], [1280, 158, 200, 36, 2], [1385, 172, 65, 30, 2], [1285, 212, 95, 20, 2], [1255, 180, 180, 50, 2],
     [1730, 160, 135, 78, 2], [1640, 215, 60, 40, 1], [1810, 235, 75, 40, 1], [1650, 370, 70, 55, 1], [900, 215, 150, 120, 1], [480, 140, 90, 50, 1], [200, 300, 90, 40, 1], [915, 133, 50, 12, 2],
     [280, 160, 60, 58, 1], [300, 272, 62, 34, 1], [700, 195, 66, 72, 1], [120, 55, 150, 62, 1], [430, 48, 160, 50, 1], [330, 38, 64, 16, 2], [70, 28, 56, 15, 2], [700, 40, 120, 45, 1], [1000, 45, 130, 50, 1], [1500, 50, 150, 45, 1], [1850, 60, 90, 50, 1], [1430, 30, 60, 14, 2]];
   const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; };
@@ -105,61 +114,67 @@
     const LOTS = (window.AtlasElementi && AtlasElementi.lots ? AtlasElementi.lots() : []).map(l => { const p = at(l.id), w = p.x == null ? toWorld(p.u, p.v) : [p.x, 0, p.z]; return { x: w[0] + l.dx, z: w[2] + l.dz, hw: l.hw, hd: l.hd }; });   // (the places' lawns: no rectangles)
     const B = (A) => A[k] * w0 + A[k + 1] * w1 + A[k + W] * w2 + A[k + W + 1] * w3;
     const mix = (cr, cg, cb, a) => { r += (cr - r) * a; g += (cg - g) * a; b += (cb - b) * a; };
-    // the mountains' fine relief, for the picture's light only (the mesh keeps the grid's height): ridges and gullies of a warped ridged noise
-    const MR = Math.ceil((560 - V0) / (V1 - V0) * TH) + 2, HD = new Float32Array(TW * MR);
+    // the picture is laid over the land from the plan's camera (a texel = a plan pixel as the first view shows it, not its footprint): a face
+    // is painted as it is seen, nothing stretches down a steep wall. The mountains' fine relief (ridges and gullies of a warped ridged noise,
+    // in the plan's pixels) is for the picture's light only
+    const CONES = MASIVI.filter(q => q[4] === 1 || (q[4] === 2 && q[3] >= 40)).map(q => [q[0], q[1] - q[3] * .45, q[2] * 1.35, q[3] * 1.7, Math.sqrt(q[2] * q[3]) / 70]);   // (a massif as the plan paints it: a peak with a lit and a shaded side)
+    const MR = Math.ceil((620 - V0) / (V1 - V0) * TH) + 2, RL = new Float32Array(TW * MR);
     for (let ty = 0, o = 0; ty < MR; ty++) {
-      const v = lerp(V0, V1, (ty + .5) / TH), y = clamp((ty + .5) / TH * GV, 0, GV - .001), j = y | 0, fy = y - j;
+      const v = lerp(V0, V1, (ty + .5) / TH);
       for (let tx = 0; tx < TW; tx++, o++) {
-        const u = lerp(U0, U1, (tx + .5) / TW), x = clamp((tx + .5) / TW * GU, 0, GU - .001), i = x | 0, fx = x - i;
-        k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
-        const m = B(f.mm); let hh = B(f.h);
-        if (m > .01) {
-          const sp = scr(u, v, hh), wu = sp[0] + (fbm(u * .004 + 11, v * .006 + 2) - .5) * 110, wv = sp[1] + (fbm(u * .005 - 3, v * .007 + 8) - .5) * 80;   // (in the screen's pixels: no streaks down the faces)
-          let sm = 0, am = 1, fq = 1, pw = 1;
-          for (let q = 0; q < 5; q++) { let n = 1 - Math.abs(2 * vnoise(wu * .0075 * fq + q * 7.3, wv * .0085 * fq - q * 3.1) - 1); n *= n; sm += n * am * pw; pw = clamp(n * 1.6, 0, 1); am *= .5; fq *= 2.1; }
-          hh += Math.min(1, m * 1.6) * (sm - .7) * 9 * step(18, 50, B(f.rd));
-        }
-        HD[o] = hh;
+        const u = lerp(U0, U1, (tx + .5) / TW), wu = u + (fbm(u * .004 + 11, v * .006 + 2) - .5) * 120, wv = v + (fbm(u * .005 - 3, v * .007 + 8) - .5) * 90;
+        let sm = 0, am = 1, fq = 1, pw = 1;
+        for (let q = 0; q < 4; q++) { let n = 1 - Math.abs(2 * vnoise(wu * .0042 * fq + q * 7.3, wv * .006 * fq - q * 3.1) - 1); n *= n; sm += n * am * pw; pw = clamp(n * 1.6, 0, 1); am *= .4; fq *= 2.15; }
+        let cm = 0; const cu = (u + wu) / 2, cv = (v + wv) / 2;
+        for (const c of CONES) { const q = (1 - Math.hypot((cu - c[0]) / c[2], (cv - c[1]) / c[3])) * c[4]; if (q > cm) cm = q; }
+        RL[o] = cm + sm * .2;
       }
     }
-    for (let ty = 0, o = 0; ty < TH; ty++) {
-      const v = lerp(V0, V1, (ty + .5) / TH), y = clamp((ty + .5) / TH * GV, 0, GV - .001), j = y | 0, fy = y - j, ex = flat(U0 + (U1 - U0) / TW, v)[0] - flat(U0, v)[0], ez = Math.abs(flat(0, v + (V1 - V0) / TH)[1] - flat(0, v)[1]);
-      for (let tx = 0; tx < TW; tx++, o += 4) {
-        const u = lerp(U0, U1, (tx + .5) / TW), x = clamp((tx + .5) / TW * GU, 0, GU - .001), i = x | 0, fx = x - i;
+    const below = (dd, t) => { const x = dd[0] * t, z = CZ + dd[2] * t, q = proj(x, z); return CY + dd[1] * t <= meshH(q[0], q[1]); };
+    for (let tx = 0; tx < TW; tx++) {
+      const u = lerp(U0, U1, (tx + .5) / TW); let tp = 0;
+      for (let ty = TH - 1; ty >= 0; ty--) {
+        const o = (ty * TW + tx) * 4, v = lerp(V0, V1, (ty + .5) / TH), dd = dirOf(u, v);
+        let ta = Math.max(0, tp - 4); while (ta > 0 && below(dd, ta)) ta = Math.max(0, ta - 6);
+        let tb = ta + 1.5; while (tb < 1300 && !below(dd, tb)) { ta = tb; tb += 1.5; }
+        for (let q = 0; q < 6; q++) { const c = (ta + tb) / 2; if (below(dd, c)) tb = c; else ta = c; }
+        tp = tb;
+        const wx = dd[0] * tb, wz = CZ + dd[2] * tb, fp = proj(wx, wz), fu = fp[0], fv = fp[1];   // (the land's point this texel shows; its footprint pixel)
+        const x = clamp((fu - U0) / (U1 - U0) * GU, 0, GU - .001), i = x | 0, fx = x - i, y = clamp((fv - V0) / (V1 - V0) * GV, 0, GV - .001), j = y | 0, fy = y - j;
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
         const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl);
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
-        r = lerp(.25, .35, gr); g = lerp(.36, .46, gr); b = lerp(.21, .26, gr); { const t = .82 + .36 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows)
+        r = lerp(.25, .33, gr); g = lerp(.36, .45, gr); b = lerp(.235, .285, gr); { const t = .82 + .36 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows)
         const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12, pl = 1 - step(.05, .4, m); mix(.05 + (.08 + .2 * pl) * q, .11 + (.17 + .3 * pl) * q, .085 + (.11 + .07 * pl) * q, step(0, .22, wd) * .95); }   // (the forests' floor: the crowns)
-        if (LOTS.length && v > 300 && v < 1100) {   // (a place's lot: a mown lawn with a soft, uneven edge, into the meadow or the wood)
-          const w = flat(u, v); let dl = 9;
+        if (LOTS.length && fv > 300 && fv < 1100) {   // (a place's lot: a mown lawn with a soft, uneven edge, into the meadow or the wood)
+          const w = [wx, wz]; let dl = 9;
           for (const l of LOTS) { const ax = Math.abs(w[0] - l.x) - l.hw, az = Math.abs(w[1] - l.z) - l.hd; if (ax < 3 && az < 3) dl = Math.min(dl, Math.max(ax, az)); }
           if (dl < 3) mix(.29 + .04 * n2, .4 + .04 * n2, .2, 1 - step(.2, 1.9, dl + (n1 - .5) * 1.4));
         }
         let L = .5 + .6 * B(f.sh);
         if (m > .02) {
-          const sg = 1 - .85 * step(1090, 1150, u) * step(1490, 1430, u) * step(262, 300, v) * step(540, 505, v);   // (the serpentine's slope: an alpine meadow, not a rock slab, as the plan)
-          const o2 = ty * TW + tx, nx = -(HD[o2 + (tx < TW - 1 ? 1 : 0)] - HD[o2 - (tx > 0 ? 1 : 0)]) / (2 * ex), nz = -(HD[o2 + TW] - HD[o2 - (ty > 0 ? TW : 0)]) / (2 * ez), il = 1 / Math.hypot(nx, 1, nz),
-            lit = Math.max(0, (nx * SUN[0] + SUN[1] + nz * SUN[2]) * il), sd2 = 1 - il, hd = HD[o2];   // (the fine relief's normal: its light and slope)
-          const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .02, v * .3) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .034 + gw, v * .009 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .05 + 8) * 5) / 5,
-            rc = (lerp(.42, .52, st) + ob * .06 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
-          const sp = scr(u, v, h), pm = [-9, -9, -9, -9], jn = (n1 - .5) * .5 + (n3 - .5) * .5;
+          const sg = 1 - .85 * step(1090, 1150, fu) * step(1490, 1430, fu) * step(262, 300, fv) * step(540, 505, fv);   // (the serpentine's slope: an alpine meadow, not a rock slab, as the plan)
+          const o2 = Math.min(ty, MR - 4) * TW + tx, gx = RL[o2 + (tx < TW - 5 ? 5 : 0)] - RL[o2 - (tx > 4 ? 5 : 0)], gy = RL[o2 + 4 * TW] - RL[o2 - (ty > 3 ? 4 * TW : 0)],
+            lit = clamp(.42 + .25 * B(f.sh) + (gx - .5 * gy) * 4.2, 0, 1.2), sd2 = clamp(sl * .95 + Math.hypot(gx, gy) * .2, 0, 1), hd = h;   // (the fine relief: its light, as an emboss towards the sun, and slope)
+          const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .05, v * .07) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .03 + gw, v * .022 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .03 + 8) * 5) / 5,
+            rc = (lerp(.5, .59, st) + ob * .06 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
+          const sp = [u, v], pm = [-9, -9, -9, -9], jn = (n1 - .5) * .5 + (n3 - .5) * .5;
           for (const [pu, pv, ru, rv, kd] of MASIVI) { const dq = 1 - Math.hypot((sp[0] - pu) / ru, (sp[1] - pv) / rv) + jn; if (dq > pm[kd]) pm[kd] = dq; }
           const pr = step(0, .22, pm[1]), ps = step(.05, .2, pm[2] + (n2 - .5) * .25), pt = step(0, .3, pm[3]), steep = step(.36, .5, sd2);
           mix(.09 * fc, .16 * fc, .125 * fc, step(.1, .35, m) * (.55 + .45 * step(.12, .26, B(f.fo) + m * .3)) * (1 - steep * step(-.45, -.05, pm[1])) * (1 - pr) * (1 - .8 * pt));   // (the fir forests: the massifs' cloak, off the faces)
-          mix(rc * .98, rc * .94, rc * .88, Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))));   // (the rock: warm and pale, on the steep faces and where the plan bares it)
-          mix(.45 + .1 * st, .43 + .1 * st, .38 + .08 * st, pt * (1 - pr) * (.8 + .2 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
-          mix(.95, .96, .99, clamp(ps * (1 - step(.44, .6, sd2)) + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1));   // (the snow: on the gentler ground of the tops; none on the faces)
-          L = lerp(L, (.3 + 1.04 * lit) * (.64 + .36 * step(.03, .22, B(f.sh))), step(.02, .25, m));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
+          mix(rc * .91, rc * .97, rc * .99, Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))));   // (the rock: warm and pale, on the steep faces and where the plan bares it)
+          mix(.37 + .07 * st, .41 + .07 * st, .33 + .05 * st, pt * (1 - pr) * (.8 + .2 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
+          const sa = clamp(ps + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1); mix(.95, .96, .99, sa);   // (the snow: on the gentler ground of the tops; none on the faces)
+          L = lerp(L, lerp((.38 + .68 * Math.min(lit, 1)) * (.7 + .3 * step(.03, .22, B(f.sh))), .8 + .24 * lit, sa), step(.02, .25, m));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
         }
-        r *= L * 1.05; g *= L; b *= L * (L < .8 ? 1.22 : 1.04);   // (the warm afternoon: the sunny side warmer, the shade bluer)
+        r *= L * 1.05; g *= L; b *= L * (L < .8 ? (m > .1 ? 1.12 : 1.22) : 1.04);   // (the warm afternoon: the sunny side warmer, the shade bluer)
         const dr = B(f.rd); if (dr < 34) { mix(.2, .33, .19, step(15, 20, dr) * (1 - step(24, 34, dr)) * (.25 + .5 * n2)); mix(.4 + .06 * n2, .43 + .06 * n2, .34, (1 - step(8, 13, dr + (n1 - .5) * 4)) * .55); }   // (the river's banks)
         const e = B(f.lk); if (e < 1.12) { mix(.42, .46, .38, 1 - step(1.04, 1.12, e)); mix(lerp(.17, .08, 1 - e), lerp(.38, .24, 1 - e), lerp(.5, .4, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
         if (s > -16) {   // (the beach, the surf, the sea darker with its depth)
           mix(.62, .58, .45, step(-10, -4, s));
           if (s > -3) { const t = step(0, 240, s), q = Math.sqrt(t), wv = (n2 - .5) * .05; mix(lerp(.16, .03, q) + wv, lerp(.4, .08, q) + wv, lerp(.47, .17, q) + wv, step(-3, 3, s)); mix(.02, .05, .11, step(50, 230, s) * .85); mix(.8, .86, .88, (1 - step(2, 7, s)) * step(-1, 2, s) * (.3 + n2 * .4)); }
         }
-        const hz = step(230, -260, v) * .8; mix(.2, .25, .33, hz);   // (the far ranges: dark and blue in the distance, as the plan)
+        const hz = step(230, -260, fv) * .8; mix(.3, .35, .42, hz);   // (the far ranges: dark and blue in the distance, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
@@ -249,8 +264,8 @@
     add(new T3.Mesh(g, new T3.ShaderMaterial({
       uniforms: { map: { value: groundTex(T3) }, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
       vertexShader: 'varying vec2 vP; varying float vD, vY; void main() { vP = position.xz; vY = position.y; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float rz = vP.y - ' + G(CZ) + ', cy = ' + G(-CY * CS) + ' - rz * ' + G(SN) + ', cz = ' + G(CY * SN) + ' - rz * ' + G(CS) +
-        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec3 c = texture2D(map, vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + ')).rgb; float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .2 * smoothstep(3., 9., vY); gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
+      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float rz = vP.y - ' + G(CZ) + ', ry = vY - ' + G(CY) + ', cy = ry * ' + G(CS) + ' - rz * ' + G(SN) + ', cz = -ry * ' + G(SN) + ' - rz * ' + G(CS) +
+        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec3 c = texture2D(map, vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + ')).rgb; float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY); gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
     })));
     // the mesh's own height at a world point (the roads lie on the mesh, not on the finer grid)
     const Hm = (x, z) => {
