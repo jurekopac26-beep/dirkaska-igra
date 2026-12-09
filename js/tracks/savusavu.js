@@ -2,7 +2,7 @@
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Savusavu (Fiji, the south coast of Vanua Levu): the western end of the coast road east of the town (the island's main road on its south
-  // side), from the plateau by the airfield north over a low wooded ridge (~78 m) down into the town and along its main road to the shore of the bay, 3.3 km
+  // side), from the plateau by the airfield north over a low wooded ridge (~82 m) down into the town and along its main road to the shore of the bay, 3.3 km
   // (extended 5. 12. 2026 from 2.5 km: OpenStreetMap brings the shore within 60 m of the main road only ~860 m past the old finish).
   // Left-hand traffic (def.leftHand). One card, four ways to drive it (def.modes), as Hải Vân: a race against the rivals on the closed road,
   // a time trial, a duel with one rival on the open road (cars, minibuses, buses and lorries both ways: def.traffic) and a run from the police
@@ -24,7 +24,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const SAVUSAVU_H = [19,19,18,18,17,16,16,15,14,13,13,12,11,10,10,9,8,8,7,6,6,5,5,4,4,3,3,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6,6,6,7,7,7,8,8,8,9,9,9,10,10,10,11,11,11,12,12,12,13,13,13,14,14,14,15,15,15,16,16,17,17,18,18,19,20,20,21,21,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,29,30,30,31,31,32,32,33,34,34,35,35,36,37,37,38,39,40,40,41,42,43,43,44,45,46,46,47,48,49,49,50,51,51,52,53,54,55,56,58,59,61,63,65,67,70,73,76,79,83,87,91,95,99,103,107,111,115,119,123,126,129,132,135,137,140,141,143,144,145,146,147,147,147,148,148,148,148,148,148,148,147,147,147,147,147,147,147,147,147,147,148,148,148,148,148,148,148,148,149,149,149,149,149,149,149,149,149,150,150,150,150,150,150,150,150,150,150,149,149,149,149,149,148,148,148,148,148,148,148,148,148,148,148,149,149,150,151,151,152,153,154,155,157,158,159,161,162,164,165,167,168,170,172,173,175,177,178,180,182,184,186,188,190,193,195,198,201,204,207,211,214,218,221,225,229,233,237,241,245,249,253,257,261,264,268,272,276,280,284,287,291,295,299,304,308,312,317,321,326,331,336,341,345,350,355,360,365,369,374,379,384,389,393,398,403,408,413,417,422,427,431,435,438,442,445,448,451,453,456,458,461,463,465,467,470,472,474,477,479,482,485,487,490,493,497,500,503,507,511,514,518,522,526,529,533,537,541,544,548,552,555,558,562,565,568,572,575,578,581,584,587,590,593,597,600,603,607,611,615,619,623,627,631,636,640,645,650,654,659,664,668,673,677,682,686,690,695,699,703,707,711,714,718,721,725,728,731,735,737,740,743,745,748,750,751,753,754,756,757,757,758,758,758,758,758,757,757,756,755,754,752,751,750,748,746,745,743,741,739,737,736,734,732,730,728,726,724,723,721,719,718,716,715,713,712,711,710,709,708,707,707,706,705,704,704,703,701,700,698,696,694,691,688,684,680,676,671,667,662,657,652,647,643,638,633,628,623,619,614,609,605,601,597,592,588,585,581,577,573,569,566,562,559,555,552,549,546,543,541,538,536,533,531,528,526,524,521,518,516,513,510,507,503,500,497,493,490,486,483,479,475,472,468,464,459,455,451,446,441,437,432,427,422,417,413,408,403,398,393,389,384,379,375,370,366,363,359,356,353,349,347,344,341,339,336,333,331,328,325,322,319,316,313,309,306,302,298,294,289,285,280,276,271,267,262,258,253,249,244,240,236,232,228,224,220,216,212,208,204,201,197,193,189,186,182,178,174,171,167,164,160,157,153,150,147,144,140,137,134,132,129,126,123,120,117,114,111,109,106,103,100,97,94,91,88,85,83,80,77,75,72,69,67,64,62,59,57,54,52,49,47,44,42,39,37,34,31,29,26,24,21,19,16,14,11,9,7,5,3,1,-1,-2,-4,-5,-7,-8,-9,-9,-10,-11,-11,-11,-11,-11,-11,-11,-11,-10,-10,-9,-9,-8,-7,-7,-6,-5,-5,-4,-4,-3,-3,-2,-2,-2,-1,-1,-1,0,0,1,1,2,3,4,5,6,7,9,10,11,13,14,15,16,17,17,18,18,18,18,18,17,16,15,14,13,11,10,8,6,4,1,-1,-3,-5,-8,-10,-12,-14,-16,-17,-19,-20,-21,-22,-23,-24,-24,-24,-24,-23,-23,-22,-21,-19,-18,-17,-15,-13,-12,-10,-8,-7,-5,-4,-3,-2,-1,0,0,0,0,0,0,-1,-1,-2,-3,-3,-4,-4,-5,-5,-6,-6,-6,-6,-6,-5,-5,-5,-4,-4,-3,-3,-2,-2,-2,-2,-2,-2,-2,-2,-3,-3,-4,-5,-6,-7,-8,-10,-11,-12,-14,-15,-17,-19,-20,-22,-23,-25,-26,-27,-29,-30,-31,-32,-33,-33,-34,-35,-35,-36,-36,-36,-36,-36,-37,-37,-37,-37,-36,-36,-36,-36,-36,-36,-36,-35,-35,-35,-34,-34,-33,-33,-33,-32,-32,-31,-31,-30,-30,-29,-29,-28,-28,-28,-27,-27,-27,-26,-26,-25,-24,-24,-23,-22,-22,-21,-20,-19,-18,-18,-17,-16,-16,-15,-15];
   TRACK_DEFS.push({
     look: { fog: 0xcadbe0, sun: 0xfff4e0, sunI: 1.32, sky: 0x96c2ea, gnd: 0x3c5c2a, hemiI: 0.64, tint: [0.99, 1.01, 0.99], sat: 1.12, sunOff: [-60, 96, -30], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.96]] },   // Savusavu: a bright, humid tropical morning
-    say: 'Savusavu',
+    // rain on about half the days (else 0.35): Savusavu gets ~2,350 mm a year, rain in every month, 9 (July) to 20-25 (December, January)
+    // rainy days a month (climate-data.org, weather-and-climate.com, weatherandclimate.com); as wet as Spa (0.5)
+    say: 'Savusavu', rainP: 0.5,
     roadWear: 1.15,
     id: 'savusavu', name: 'Savusavu, Fidži', theme: 'savusavu', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     desc: 'Savusavu na otoku Vanua Levu na Fidžiju: 3,3 km obalne ceste od planote pri letališču čez nizko gozdnato sleme, navzdol v mesto in po glavni cesti do obale zaliva. Levi promet.',
@@ -36,33 +38,42 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; Fiji: cars and pick-ups
     // above all, minibuses and the open-sided buses between the villages, lorries, few motorbikes
     traffic: { mix: [0.5, 0.2, 0.1, 0.06, 0.14], bike: 3200 },
+    // the life along the road (js/world-zivali.js): Vanua Levu has no wild beasts of its own (only bats, birds and the introduced mongoose,
+    // none of them in ZIV's kinds): horses graze loose by the villages, cattle on the coconut plantations, pigs and hens round the houses;
+    // the things: a thatched hut (a bure) and a rain-water tank, as by the houses along the road (OSM: houses on both sides from ~2.4 km)
+    zivali: { a: ['horse', 'cow', 'pig', 'hen'], t: ['palmHut', 'waterTank'], open: true },
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do Savusavuja',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Planota pri letališču", "d": 300.0, "say": ["Flat out across the plateau by the airfield!", "The plateau by the airfield, the only easy part of the run!", "Coconut palms on both sides, and the road dead straight across the plateau!"]},
       {"n": "Mlaka ob cesti", "d": 420.0, "say": ["The pond right by the road on the left, reeds at its edge, keep it on the tarmac!", "Past the little pond on the left! One slip and you're in with the frogs!"]},
+      {"n": "Naselje na planoti", "d": 680.0, "say": ["Houses on both sides now, a little settlement out on the plateau!", "Past the tin roofs of the settlement on the plateau, keep it in the middle!"]},
       {"n": "Gozd na pobočju", "d": 1100.0, "say": ["Into the forest on the slope, tree ferns and breadfruit right by the road!", "Up through the wet forest! The orange crowns are the African tulip trees!", "The climb starts in the forest, banana plots by the houses!"]},
-      {"n": "Sleme · 78 m", "d": 1615.0, "say": ["Over the top of the ridge, seventy-eight metres, and now it all goes down!", "The crest of the ridge! Watch the car go light!"]},
+      {"n": "Ovinki v gozdu", "d": 1380.0, "say": ["A string of bends through the forest, left, right, left, all of them tight!", "Bend after bend up through the trees, keep it neat!"]},
+      {"n": "Sleme · 82 m", "d": 1615.0, "say": ["Over the top of the ridge, eighty-two metres, and now it all goes down!", "The crest of the ridge! Watch the car go light!"]},
       {"n": "Spust k zalivu", "d": 1900.0, "say": ["Downhill now, the sea is getting close!", "Off the ridge and down through the palms towards the bay!"]},
       {"n": "Nad zalivom Savusavu", "d": 2150.0, "say": ["The bay of Savusavu opens up below on the left!", "Down through the forest towards the bay!", "There's the bay, a sheltered natural harbour!"]},
       {"n": "Mangrove pri otoku Nawi", "d": 2380.0, "say": ["The mangroves round Nawi island down by the water!", "Mangroves along the shore of the bay, and little Nawi island just off it!"]},
       {"n": "Savusavu", "d": 2480.0, "say": ["Into Savusavu, the town of the hot springs!", "Savusavu! Down off the ridge and into the town!", "The edge of Savusavu, now the main road to the bay!"]},
-      {"n": "Glavna cesta", "d": 2900.0, "say": ["Along the main road through the town, houses on both sides!", "Through Savusavu, keep it tidy between the houses!"]},
+      {"n": "Ovinek v mestu", "d": 2630.0, "say": ["The tight right-hander in town, brake hard!", "Sharp right between the houses! Don't clip the kerb!"]},
+      {"n": "Glavna cesta", "d": 2720.0, "say": ["Along the main road through the town, houses on both sides!", "Through Savusavu, keep it tidy between the houses!"]},
+      {"n": "Ribniki ob cesti", "d": 2880.0, "say": ["Two ponds right by the road on the left, and the houses are behind us!", "Past the ponds on the left, nearly at the bay now!"]},
+      {"n": "Potok pod cesto", "d": 3116.0, "say": ["Over the little stream that runs under the road to the bay!", "Across the stream, the water goes under the road and down to the sea!"]},
       {"n": "Obala zaliva", "d": 3250.0, "say": ["Down to the shore of the bay, the finish is right by the water!", "The bay on the left, and across the line by the shore!"]},
     ],
     // the course flyover before the race (Render.pkFly: a TV sweep along the road with captions; game.js pkFlyStart)
-    fly: [[0, "START"], [420, "Mlaka ob cesti"], [1100, "Gozd na pobočju"], [1615, "Sleme"], [2150, "Nad zalivom Savusavu"], [2380, "Mangrove pri otoku Nawi"], [-1, "CILJ"]],
+    fly: [[0, "START"], [420, "Mlaka ob cesti"], [680, "Naselje na planoti"], [1100, "Gozd na pobočju"], [1380, "Ovinki v gozdu"], [1615, "Sleme"], [2150, "Nad zalivom Savusavu"], [2380, "Mangrove pri otoku Nawi"], [2630, "Ovinek v mestu"], [3116, "Potok pod cesto"], [-1, "CILJ"]],
     // the bay (Savusavu Bay, OpenStreetMap's coastline; Copernicus DEM's sea at 0 m): its water past the finish and below the descent (js/world-vrsic.js
     // P.sea, js/world-prelaz.js the sea plane; the gulls and the surf by def.sea)
     sea: { y: 0 },
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, two and a half kilometres over the ridge and down into the town, and you start {grid}.", "Here we are on the plateau by the airfield. A race over the ridge to Savusavu, and you line up {grid}.", "Welcome to Vanua Levu! Palms, a forested ridge and the bay at the bottom. {rivals} rivals, and you start {grid}."],
-      goPass: ["And away they go, up towards the ridge!", "And they're off! Two and a half kilometres to Savusavu!", "The race is on! The pack charges across the plateau!", "Go! Through the palms and up into the forest!"],
+      introPass: ["Welcome to {track}! {cars} cars, three kilometres and a bit over the ridge, through the town and down to the bay, and you start {grid}.", "Here we are on the plateau by the airfield. A race over the ridge to Savusavu, and you line up {grid}.", "Welcome to Vanua Levu! Palms, a forested ridge and the bay at the bottom. {rivals} rivals, and you start {grid}."],
+      goPass: ["And away they go, up towards the ridge!", "And they're off! Over three kilometres to the bay at Savusavu!", "The race is on! The pack charges across the plateau!", "Go! Through the palms and up into the forest!"],
       introPassTT: ["Welcome to {track}! Just you, the clock and the forest.", "Here we are by the airfield. {cps} checkpoints between you and the town.", "Welcome to {track}! No rivals this time, only the clock and the ridge."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the ridge!", "And you're away! Over the top and down to the bay!"],
       introTraffic: ["Welcome to {track}, and the road is open today: cars, minibuses and buses both ways, and they keep left. Just you and {rival}, first into town wins!", "Here we are by the airfield. A duel with {rival} through the traffic of the coast road. Mind the buses!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the town without getting caught!", "Here we are on the plateau, and the lights are already flashing. Two and a half kilometres to Savusavu. Go!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the town without getting caught!", "Here we are on the plateau, and the lights are already flashing. Over three kilometres to the bay at Savusavu. Go!"],
       escaped: ["You made it to Savusavu! The police will have to wait for another day!", "Escaped! Over the ridge and gone into the town!"],
       summitRecord: ["Across the line! A new personal best, {time}!", "Record run! {time} into Savusavu!", "What a run! New personal best, {time}!"],
       summitEven: ["Across the line in {time}. That is your record to the thousandth!", "{time} into town, dead level with your best!"],

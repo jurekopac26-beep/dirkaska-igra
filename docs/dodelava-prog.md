@@ -84,7 +84,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Gudauri, Gruzija (`gudauri`) | Skupni prelaz z obcestjem (702), 7 zanimivosti z vrsticami. Manjkata lasten teren Kavkaza in zvok. | 2 | #1018, #840, #1154 | |
 | Izoard, Francija (`izoard`) | Skupni prelaz z obcestjem, 21 zanimivosti z vrsticami. Manjkata melišča pod vrhom in lasten zvok. | 2 | #1137 | |
 | Koror, Palau (`koror`) | Skupni prelaz z obcestjem (512), 4 zanimivosti. Manjkajo laguna in otočki. | 2 | #1142 | |
-| Savusavu, Fidži (`savusavu`) | V #1256 lasten svet, 8 zanimivosti, mangrove Nawija (313 m, s kamero za avtom nevidne). Podaljšana (Matejev »ok«, 5. 12.) po glavni cesti skozi mesto do obale zaliva: 3,33 km, obala do 60 m zadnjih ~50 m (OSM); mangrove ~220 m od ceste. Odprto: znak slemena (preverjanje 81,5 proti 78 m). | 2 | #1256 (#1148 zaprt, v #1174) | jure.kopac26 |
+| Savusavu, Fidži (`savusavu`) | V #1256 lasten svet, 15 zanimivosti (9. 12.: Ovinki v gozdu, Ovinek v mestu, Potok pod cesto, Naselje na planoti, Ribniki ob cesti po OSM; Glavna cesta prestavljena na 2720 m, kjer so hiše), živali (`zivali`: konji, govedo, prašiči, kokoši), dež `rainP` 0,5 in zvok okolice na −16,8° s pasom mesta (9. 12., po virih podnebja in OSM), obe mangrovi po OSM (1184782367, 1184782368; 400–550 m od ceste, s kamero za avtom za meglico). Podaljšana (Matejev »ok«, 5. 12.) po glavni cesti skozi mesto do obale zaliva: 3,33 km, obala do 60 m zadnjih ~50 m (OSM). Brez gozdne meje (0–82 m) in brez snega (Fidži), opisano v `docs/proge/savusavu.md`. Znak slemena po višinskem modelu 82 m (prej 78 m). | 2 | #1256 (#1148 zaprt, v #1174) | partyslo |
 | Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | |
 | Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | |
 | Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti (11 z vrsticami). Manjkata borov gozd in obala pod prelazom po meri. | 2 | #1085, #1018, #1156 | |
@@ -93,7 +93,6 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Sa Calobra, Španija (`sacalobra`) | Svet 313 vrstic, 17 zanimivosti z vrsticami. Manjka »vozel« ceste kot glavna točka. | 2 | #1151 | biketraveler |
 | Los Caracoles, Čile (`caracoles`) | Svet 775 vrstic, 32 zanimivosti (14 z vrsticami). Hotel in koče so škatle (`realizem.md`). | 2 | #1052, #763 | |
 | El Castaño, Venezuela (`elcastano`) | Na `main` še ni. Svet 49 vrstic, 4 zanimivosti z vrsticami. Oblačni gozd narodnega parka in reka sta le v podatkih rastja, brez obcestja, preleta, lastnega zvoka in številk ovinkov. | 4 | #1241 | biketraveler |
-| Kudowa-Zdrój, Poljska (`kudowa`) | Na `main` še ni. Svet 35 vrstic, 5 zanimivosti z vrsticami. Za Cesto stotih ovinkov manjkajo številke ovinkov, smrekov in bukov gozd tik ob cesti ter potok; brez obcestja, preleta in zvoka. | 4 | #1241 | biketraveler |
 | Tatev, Armenija (`tatev`) | Skupni graditelj `world-kratke.js`, 9 zanimivosti z vrsticami, komentator. Manjkajo naravni kamniti most in samostan na skali kot glavni točki, žičnica čez sotesko, prelet, lasten zvok in številke 19 serpentin. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/tatev` | biketraveler |
 | Chamarel, Mavricij (`chamarel`) | Svet 99 vrstic, 6 zanimivosti z vrsticami, komentator. Manjkajo razgled na laguno in Le Morne, sladkorni trs in rdeča vulkanska prst ob vasi, obcestje, prelet in zvok. Dodeluje druga seja (O-28-42). | 3 | veja `dodelava/chamarel` | biketraveler |
 | Trebević, Bosna in Hercegovina (`trebevic`) | Na `main` še ni. Svet 128 vrstic, 6 zanimivosti z vrsticami. Stara bob steza z brvjo čez cesto, razgled nad Sarajevom in ruševine utrdbe še niso dodelani; brez preleta, zvoka in številk lasnic. | 3 | #1241 | biketraveler |
@@ -118,7 +117,6 @@ Tatev in Chamarel sta na `main` (#1097, #1091). Ocena ostalih je v tabeli zgoraj
 |---|---|---|
 | El Castaño, Venezuela (`elcastano`) | #1090, #1118, #1241 | biketraveler |
 | Stavrovouni, Ciper (`stavrovouni`) | #1092 | biketraveler |
-| Kudowa-Zdrój, Poljska (`kudowa`) | #1093, #1241 | biketraveler |
 | Meteora, Grčija (`meteora`) | #1094, #1118, #1241 | biketraveler |
 | Šipka, Bolgarija (`sipka`) | #1095, #1118 | biketraveler |
 | Trebević, Bosna in Hercegovina (`trebevic`) | #1096, #1118, #1241 | biketraveler |
