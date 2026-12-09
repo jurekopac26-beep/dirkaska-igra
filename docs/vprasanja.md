@@ -171,6 +171,8 @@ Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `do
 2. Brez kamere na jeklenici (redarji, vozila, zaslon).
 3. Samo redarji in vlečna vozila.
 
+Odločeno 9. 12. ob 17.35 (#1621, komentar 7558349230): »C (polno)«, to je polna izbira, tukaj možnost 1 (vse); v kodi privzeta.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
