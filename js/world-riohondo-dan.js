@@ -7,7 +7,7 @@
        to the public (the straights' far sides), a marshal in hi-vis at each;
      the fans' camping inside the circuit (option A, C): tents, gazebos with a table, grills, flags (World's campLot, the car parks' own
        camp), light pick-ups and cars parked beside them, a steel crowd fence and red and white tape between it and the track, a few people.
-   Options (MOZNOST below): 'A' the service and three small camps inside the circuit (recommended), 'B' the service only, 'C' the service
+   Options (MOZNOST below): 'A' the service and three small camps inside the circuit, 'B' the service only, 'C' the service
      and a big camp: camps along the whole back straight and the inside of Turns 4 to 5, motorhomes among them.
    Sources (read 9. 12. 2026; no licensed photograph of a race day here was found, so nothing is copied from one): fans' camping zones
      inside the circuit at the big national race weekends (elliberal.com.ar, 2026-05, »zonas de acampe«); a provincial camp site and a
@@ -27,7 +27,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { TAU, box, campLot, cone, crAt, crowdPut, cyl, nrGround, nrNear, nrSlope, parkedCar, rng } = API;
 
-  const MOZNOST = 'A';   // 'A' the service and three small camps inside the circuit (recommended), 'B' the service only, 'C' the service and a big camp
+  const MOZNOST = 'C';   // default C (Matej, 9. 12.): 'A' the service and three small camps, 'B' the service only, 'C' the service and a big camp
 
   World.ext.riohondoDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, R = rng(5207), T = API.T, L = T.len, PI = Math.PI, st = { amb: 0, fire: 0, police: 0, camp: 0, cars: 0, people: 0 };
