@@ -118,7 +118,7 @@
     const marker = (x, z) => { const g = G(x, z); cyl(g, x, gy(x, z) - 0.25, z, 0.32, 0.5, 8, TYRE, [0.24, 0.24, 0.25], 0.32); };   // a tyre half in the ground (the car park's rows)
 
     // the corners from the start line, in order: c.d its middle in metres from the start line, c.out the side of its outside
-    const ds = T.ds, CN = (T.corners || []).map(c => { let d = (c.i0 + c.i1) / 2 * ds - T.startS; d = ((d % L) + L) % L; return { c, d, out: c.dir > 0 ? -1 : 1, a: c.i0 * ds - T.startS, b: c.i1 * ds - T.startS }; }).sort((a, b) => a.d - b.d);
+    const ds = T.ds, CN = (T.corners || []).map(c => { let d = (c.i0 + ((c.i1 - c.i0 + T.N) % T.N) / 2) * ds - T.startS; d = ((d % L) + L) % L; return { c, d, out: c.dir > 0 ? -1 : 1, a: c.i0 * ds - T.startS, b: c.i1 * ds - T.startS }; }).sort((a, b) => a.d - b.d);
     const P = T.def.pit || [13, -250, 180];   // (the pit lane: right of the main straight, its way in and out in metres from the start line)
 
     /* ---- the paddock behind the garages (the pits' side): the teams' places in one row, a lane in front of them ---- */
