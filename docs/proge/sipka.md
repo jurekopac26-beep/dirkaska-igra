@@ -22,6 +22,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m), spodaj v meglici ravnina proti Gabrovu.
 - **Cesta**: bela prekinjena sredinska črta (3 m / 6 m, v ostrih ovinkih neprekinjena) na glavni cesti in na dvopasovnem začetku stare ceste za prelazom; ~88 m kamnite kocke tik za prelazom (km 3,51–3,60, OSM `surface=sett`; samo videz, oprijem ostane cestni) brez črt; naprej od km 3,64 (v OSM stranska cesta brez pasov) samo robne črte. Opozorilni trikotniki in rdeče-bele table s puščicami v ostrih ovinkih, jeklene varnostne ograje, kjer teren pada.
 - **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarneyju).
+- **Izletna cona** (izmerjeno v igri 9. 12. 2026: `node tools/izletna-cona.js sipka`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je. V OpenStreetMap ni stavbe do 3 m od asfalta (najbližja ~4 m, ob prelazu).
 - **Živali**: srne in lisice v gozdu, zajci, konji na pašnikih grebena.
 - **Prelet**: pred kronometrom kamera preleti progo (START, Serpentina 1, Izvir, Šipčenski prelaz, Serpentina 2, CILJ).
 - **Zvok**: zvoki okolja ob cesti, izbrani po zemljepisni širini in višini starta (`js/sfx-okolje.js`).
