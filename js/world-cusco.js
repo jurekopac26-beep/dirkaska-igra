@@ -195,7 +195,7 @@
       const g = new API.GB(); for (const W of WALLS) wall(g, W);
       const fm = new THREE.Mesh(g.geometry(), ctx.out.matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; ctx.root.add(fm);
       ctx.out.landmarkFallback = fm;
-      if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 320 });
+      if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
       if (World.ext.goreRob) World.ext.goreRob(ctx, 'cusco');
     },
   });
