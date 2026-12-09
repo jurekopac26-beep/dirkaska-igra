@@ -59,7 +59,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Zadnji desni", -20.4, 568, ["The last right, onto the main straight!", "Turn 15, and the run to the line!", "Through the final corner!"]],
       ["Ciljna ravnina", -9.6, 243.3, ["Down the main straight past the big grandstand!", "Flat out along the main straight, the pits on the right!", "The main straight, the lap is nearly done!"]],
     ],
-    fly: [[0, 'START'], [540, 'Desna lasnica'], [1340, 'Desni na vrhu'], [1710, 'Desni v esih'], [2085, 'Lasnica v dolini'], [3945, 'Desni na vrhu klanca'], [-1, 'CILJ']],   // the course flyover before a fresh time trial (Render.pkFly: one lap, the start line round to it): [metres after the start line (-1: the finish), caption]: the hairpin of Turn 1, the top of the hill, the esses, the hairpin in the valley, the top of the climb (the names above)
     comm: {
       introOne: ['Welcome to {track}, out in the desert in the south of the island! One lap of five point four kilometres and fifteen turns, and you start {grid}.', 'Here we are at {track}. Sand and stone on every side, one lap, and you line up {grid} on the grid.', 'Welcome to {track}! A clockwise lap past the floodlight masts, from the hairpin of Turn 1 to the last right. One lap, and you start {grid}.'],
     },

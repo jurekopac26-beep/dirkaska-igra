@@ -208,6 +208,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 ## Pred izidom: NEUPORABNO
 - Odločitve uporabnika 9. 11. 2026 ob ~21.10 (zbirna veja C, začetek 9. 11. 2026 zvečer; `docs/vrsta.md`, »Načrtovano«): testne proge, pokala »Domači pokal« in »Kratke proge« (»Skrij ju«), vse misije (»Vse misije iz igre«) in nova mapa (»Ne gre v 1.0«).
 - Različica 2.0: odločitev uporabnika 9. 11. 2026 ob ~22.30: »nova mapa in misije ter vse kar spada zraven nove mape pusti za kasneje za verzijo 2.0 ta bo izsla sele kasneje, sedaj je prioriteta fizika in grafika« (pri fiziki samo trki, »Seje«).
+- **Prelet pred startom v 2.0:** odločitev uporabnika 9. 12. 2026 ob 18.12 prek Mateja (UKAZ 18.12): »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet proge pred svežim kronometrom (`def.fly`, `Render.pkFly`) se ne dodaja novim progam; preleti v meniju ostanejo.
 - Nove proge tečejo naprej: odločitev uporabnika 9. 11. 2026 ob ~22.47: »Proge tečejo naprej«; partyslo dela nove proge kot doslej, cilj 70 pravih prog do 23. 12. ostane. Po progah partyslo dela grafiko: G Rastje in teren ter predelavo prog (odločitev uporabnika 10. 11. 2026 ob ~22.30 prek Mateja, tabla, komentar 6779831019; razporeditev v `docs/realizem.md`, »Čas in vrsta«).
 - Orodje za napake in testni denar (`?denar`, sklop 8) ostaneta do zamrznitve 23. 12. 2026.
 
