@@ -4858,11 +4858,11 @@
   }
  },
  "killar/formula/cs": {
-  "digest": "88616261e7fa5a141d05f473",
+  "digest": "d3ccb0d6a6f58d9af6c6c2d8",
   "lead": 1874,
   "car0": [
-   -1215.17,
-   -1047.59
+   -1230.37,
+   -1057.8
   ],
   "cover": {
    "dmg": 0.38,
@@ -4872,14 +4872,14 @@
   }
  },
  "killar/lm/cs": {
-  "digest": "af308b4769a854590a37c434",
+  "digest": "27d196959ca7b3b06a2be8df",
   "lead": 1852.3,
   "car0": [
-   -1156.71,
-   -1020.36
+   -1158.36,
+   -1023.84
   ],
   "cover": {
-   "dmg": 0.45,
+   "dmg": 0.41,
    "loose": 2,
    "rescues": 0,
    "repairs": 0
