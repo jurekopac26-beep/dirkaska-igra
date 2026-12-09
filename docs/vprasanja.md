@@ -289,6 +289,21 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 2. Pol redkeje.
 3. Ne, odstrani skupino 117.
 
+### `dd-caracoles`
+
+Los Caracoles, dan dirke (`js/world-caracoles-dan.js`, raziskava `docs/proge/caracoles-dan-dirke.md`): koliko zapore, redarjev in opreme ob cesti? Slike: kontrolna točka 1 (m 2295) in pred ciljem (m 10745).
+
+| | KT 1 | pred ciljem |
+|---|---|---|
+| A skromno | ![](slike/caracoles-dan-dirke/A-2295.webp) | ![](slike/caracoles-dan-dirke/A-10745.webp) |
+| B srednje | ![](slike/caracoles-dan-dirke/B-2295.webp) | ![](slike/caracoles-dan-dirke/B-10745.webp) |
+| C polno | ![](slike/caracoles-dan-dirke/C-2295.webp) | ![](slike/caracoles-dan-dirke/C-10745.webp) |
+
+1. **Ok, tako (priporočeno).** B: zapori na obeh koncih, redarji na startu, KT in na izhodu vsakega ovinka, rumen trak pred gledalci, šotori in WC na startu in cilju.
+2. A: samo zapori, KT in reševalno vozilo, 11 redarjev.
+3. C: B in bale slame na zunanji strani vseh ovinkov, odri, več WC in tovornjakov.
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
