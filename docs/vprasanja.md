@@ -175,6 +175,13 @@ Realizem G za Quezaltepeque (rastje po meritvah; `docs/proge/quezaltepeque.md`).
 
 Slike zdaj in potem (niso v repozitoriju): `node tools/shot.mjs quezaltepeque --m 100,400,700,1500,2800 --lezece --velika --pred origin/zbirna/realizem-g --out <mapa>` (A) in isto z `--q qzb=1` (B). Opomba: CLAUDE.md pravi »paketi samo 15 pravih prog«, Quezaltepeque ni med njimi; naloga ga je izrecno dodelila.
 
+### `realizem-g-quezaltepeque-ok` (9. 12. 2026, PR #1582, partyslo)
+
+Realizem G za Quezaltepeque (izbira A, samo odtenek trave in listja po meritvi 8–60 m ob cesti). Sliki za »ok«, kamera za avtom, pred (`main`) in po (ta veja): `docs/slike/quezaltepeque/trava-400-pred.webp`, `trava-400-po.webp`, `trava-1500-pred.webp`, `trava-1500-po.webp`. Razlika je majhna (0,06 % in 0,09 % pikslov): kamera za avtom kaže v glavnem travo ob stezi, odtenek pa se spremeni šele 8–60 m od ceste (bolj olivno, manj živo zelena). Proračun kot prej. Kaj naj bo?
+
+1. **A: ok, tako na `main` (priporočeno).**
+2. B: ne, Quezaltepeque ostane brez paketa G.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
