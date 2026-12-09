@@ -54,6 +54,12 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
   check('names: the HUD and the commentator know them (the ruins, the rock bridge at the lowest point, the river, the warm spring, the hairpins, the fountain), in order, each height the road\'s',
     nm.length >= 8 && T.names.every((q, k) => q.say && (!k || q.d > T.names[k - 1].d)) && T.names[T.names.length - 1].d <= T.raceLen && signs && br && Math.abs(altD(br.d) - low) < 4 && Math.abs(br.d - sLow) < 300,
     nm.join(' | '));
+  // the HUD's turn counter in a time trial (def.turnNos, as Pikes Peak's): the real hairpins carry no numbers, so the game counts all of
+  // them 1-19 in road order, each at its apex, between the start and the finish
+  const tn = typeof def.turnNos === 'function' ? def.turnNos(T) : [];
+  check('turn counter: OVINEK n/19 in the time trial, one for each bend, 1-19 in road order, all between the start and the finish',
+    def.turns === 19 && tn.length === def.turns && tn.length === cv.length && tn.every((t, k) => t.n === k + 1 && t.s > T.startS && t.s < T.finishS && (!k || t.s > tn[k - 1].s)),
+    `${tn.length} of ${def.turns}: ${tn.map(t => Math.round(t.s - T.startS)).join(' ')}`);
   let gmax = 0; for (let i = T.startIdx; i < T.finishIdx; i++) gmax = Math.max(gmax, Math.abs(T.grade[i]));
   check('grades: nowhere steeper than ~13 % (the road\'s own, smoothed over ~6 m)', gmax < 0.13, `steepest ${(gmax * 100).toFixed(1)} %`);
 }
