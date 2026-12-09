@@ -98,7 +98,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           [1.86, 0.76, 0.3, 0.78, 0.72, 0.81, 0.01, 'b', 0.12]],       // the nose: the grille's face
         eye: { x: -0.6, y: 1.16 },
       },
-      wheels: { style: 'std', spokes: 4, w: 0.185, rim: [0.58, 0.59, 0.62], cap: [0.2, 0.2, 0.22], gap: 0.06 },
+      wheels: { style: 'std', spokes: 4, w: 0.185, rim: [0.58, 0.59, 0.62], cap: [0.2, 0.2, 0.22], gap: 0.06, seg: 32, segHi: 64 },
+      hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },
       build(K) {
         const P = K.paint, B = K.black, R = K.rgb(0xe8201a), G = K.GLASS, D = [0.09, 0.09, 0.1];
         // the shell: the paint; the glass (windscreen, side windows, the tailgate's window); the sills black from arch to arch (the skirts
@@ -167,11 +168,37 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.hinge('hood', [0.52, 0.9, -0.6], [0.52, 0.9, 0.6]);
         K.hinge('trunk', [-1.64, 1.34, -0.6], [-1.64, 1.34, 0.6]);
         K.hinge('doorL', [0.46, 0.4, -0.8], [0.46, 0.85, -0.8]); K.hinge('doorR', [0.46, 0.4, 0.8], [0.46, 0.85, 0.8]);
-        // inside (seen once a part is off): the seats, the dashboard, the transverse four in the bay
-        for (const sd of [-1, 1]) K.seat(-0.55, 0.52, sd * 0.36);
-        K.seat(-1.3, 0.5, 0, { w: 1.2, back: 0.52 });
-        K.box(0.38, 0.62, 0, 0.3, 0.24, 1.42, 0, D, null, false, { inner: true, part: 'body' });
-        K.engine(1.2, 0.36, 0, { l: 0.46, w: 0.66, h: 0.38 });
+        // Visoki (K.hi): the badge in the grille's middle, the handles' recesses, the head lamps' bulbs, the tail lamps' dividers, the tow
+        // arrow on the rear bumper, the driver at the wheel (none of it on Normal: its shell stays as it was)
+        if (K.hi) {
+          const C = K.cab, F = K.fitted, LR = (n, sd) => n + (sd < 0 ? 'L' : 'R');
+          if (!F.maska) C.badge(1.866, 0.63, 0, 1, 'body', 0.026);
+          for (const sd of [-1, 1]) { const dz = { dir: sd < 0 ? '-z' : 'z', host: LR('door', sd) };
+            if (!F.vrata) K.rect(-0.5, 0.79, sd * 0.8155, 0.11, 0.008, D, dz);
+            if (!F.zarometi) for (const z of [0.62, 0.43]) K.discX(1.8785, 0.632, sd * z, 0.012, 6, [1, 0.99, 0.94], 1, { host: LR('head', sd) });
+            if (!F.zadnje_luci) K.rect(-1.8895, 0.69, sd * 0.6, 0.3, 0.006, [0.3, 0.02, 0.03], { dir: '-x', host: LR('tail', sd) }); }
+          K.face([[-1.9065, 0.31, 0.4], [-1.9065, 0.31, 0.44], [-1.9065, 0.34, 0.42]], [0.93, 0.93, 0.9], { part: 'bumperR' });
+          K.driver(-0.53, 1.13, -0.36, { inner: true, r: 0.11, lean: 0.24, hands: [-0.03, 0.865, 0.15], knee: [0.2, 0.66, 0.16], feet: [0.54, 0.37, 0.11], suit: [0.14, 0.16, 0.2], helmet: [0.93, 0.93, 0.9] });
+        }
+        // inside (K.cab, seen once a part is off): the carpet and the firewall, the tunnel, the dashboard, the wheel, the two seats on
+        // their frames, the bench, the lever, the pedals, the doors' cards, the boot's floor; the transverse four in the bay; the structure
+        // behind the bumpers (no higher under the roof than the old seats: the roof's crush)
+        { const C = K.cab, IN = C.IN, SZ = -0.36, CARP = [0.08, 0.08, 0.085], CL = [0.2, 0.21, 0.24], CL2 = [0.09, 0.09, 0.1];
+          C.face([[-1.55, 0.3, -0.75], [0.62, 0.3, -0.75], [0.62, 0.3, 0.75], [-1.55, 0.3, 0.75]], CARP, [0, 1, 0]);   // (the carpet)
+          C.face([[0.62, 0.3, -0.75], [0.62, 0.3, 0.75], [0.62, 0.84, 0.75], [0.62, 0.84, -0.75]], CARP, [-1, 0, 0]);   // (the firewall)
+          K.box(0, 0.3, 0, 1.1, 0.16, 0.22, 0, C.PL2, C.PL, true, IN);   // (the tunnel)
+          C.dash({ x: 0.22, y: 0.86, d: 0.38, w: 0.72, dz: SZ, col: [0.1, 0.1, 0.11], col2: [0.16, 0.16, 0.17] });
+          C.steer({ c: [0.01, 0.86, SZ], ax: [0.75, -0.66], r: 0.17, rr: 0.017, to: [0.23, 0.72, SZ] });
+          for (const sd of [-1, 1]) { K.box(-0.55, 0.3, sd * 0.36, 0.42, 0.2, 0.4, 0, C.PL, null, true, IN);
+            C.seat(-0.55, 0.5, sd * 0.36, { w: 0.48, top: 0.56, col: CL, col2: CL2 }); }
+          K.box(-1.3, 0.3, 0, 0.5, 0.15, 1.3, 0, C.PL, null, true, IN);
+          C.bench(-1.3, 0.45, { w: 1.3, top: 0.47, heads: [-0.4, 0.4], col: CL, col2: CL2 });
+          C.console(0.08, 0.46, { l: 0.34 }); C.pedals(0.58, 0.33, SZ, 3);
+          for (const sd of [-1, 1]) C.door(sd, { x: [-0.72, 0.44], y: [0.4, 0.84], z: 0.78, insert: CL, crank: false, speaker: false });
+          C.face([[-1.8, 0.5, -0.7], [-1.58, 0.5, -0.7], [-1.58, 0.5, 0.7], [-1.8, 0.5, 0.7]], CARP, [0, 1, 0]);   // (the boot's floor)
+          K.engine(1.2, 0.36, 0, { l: 0.46, w: 0.66, h: 0.38 });
+          C.nose({ x: 1.7, w: 0.55, y: [0.3, 0.58], rad: [0.8, 0.26], bar: 1.79, barY: 0.3, barW: 1.1 });
+          C.tail({ x: -1.78, w: 0.6, y: [0.36, 0.6], bar: -1.8, barY: 0.38, barW: 1.1 }); }
         for (const id of ['akumulator', 'filter_zraka', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});   // (the garage's hidden parts: their mounts)
         // the cowl's face under the windscreen (the outer shell): upright, facing the driver, from the dash's top up under the windscreen's
         // foot, so the driver never looks under the bonnet into the nose (the road under the car) above the cockpit's own dashboard. Upright
