@@ -219,30 +219,12 @@
     };
     const secRow = (gr, f, side, k) => (k ? [wallRow(gr, f, side, k), 3] : [railRow(gr, f, side), RAIL.length - 1]);   // (the barrier's ribbon at a station: [row, quads across])
     const secLink = (gr, A, B) => gr.link(A[0], B[0], 0, A[1]);
-    // the fold: inside a tight bend the barrier's line runs over itself (Livorno's hairpins, e.g. ~0.17, ~0.86 and ~17.19 km); a station whose
-    // rail lies nearer to the centre line than its own offset belongs to the fold, and the barrier leaves it out: the pieces before and after
-    // it are joined by one straight piece across the inner corner (the look alone: T.bl and T.br, the invisible barrier, are the same)
-    const fold = [new Uint8Array(N), new Uint8Array(N)];
-    for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
-      const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.2), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; let d2 = 1e18;
-      for (let a = i - 24; a < i + 24; a++) {
-        const p = ((a % N) + N) % N, n = (p + 1) % N, dx = T.px[n] - T.px[p], dz = T.pz[n] - T.pz[p], t = clamp(((x - T.px[p]) * dx + (z - T.pz[p]) * dz) / (dx * dx + dz * dz || 1), 0, 1);
-        d2 = Math.min(d2, (x - T.px[p] - dx * t) ** 2 + (z - T.pz[p] - dz * t) ** 2);
-      }
-      if (Math.sqrt(d2) < Math.abs(o) - 0.25) fold[side > 0 ? 1 : 0][i] = 1;
-    }
-    const nFold = fold[0].reduce((a, v) => a + v, 0) + fold[1].reduce((a, v) => a + v, 0);   // (the stations left out, both sides)
-    const foldF = (f, side) => fold[side > 0 ? 1 : 0][((Math.round(f) % N) + N) % N];
     for (let c0 = 0; c0 < N; c0 += RC) {
       const gr = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N))) {   // (the rail and the walls, open at the side roads' mouths)
-        const cE = Math.min(c0 + RC, N), nR = run.length; let prev = null, pk = -1, held = null, hk = -1;
-        if (nR && !run.z0 && foldF(run[0], side)) { let f0 = Math.round(run[0]) - 1; while (foldF(f0, side) && f0 > run[0] - 24) f0--; hk = kindF(f0); held = secRow(gr, f0, side, hk); }   // (a fold over the chunk's start: the straight piece from the station before it)
+        const cE = Math.min(c0 + RC, N), nR = run.length; let prev = null, pk = -1;
         for (let q = 0; q < nR; q++) {
           const f = run[q], k = kindF(f);
-          if (foldF(f, side)) { if (prev) { held = prev; hk = pk; } prev = null; continue; }   // (in the fold: left out)
-          if (held && hk === k) prev = held;   // (past it: the straight piece across the corner)
-          held = null;
           if (prev && k !== pk) {
             secLink(gr, prev, secRow(gr, f, side, pk)); prev = null;
             if (!pk || !k) wallCap(gr, f, side, pk || k);   // (the wall's end face, where the rail meets it)
@@ -556,7 +538,7 @@
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'livorno', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => { const sd = seaD(x, z); return sd > -2 || (sd > -16 && nrDem(x, z) < 2.0) || (BRC.length > 0 && deckH(x, z) != null); } });   // (the roadside ground for the chase camera: js/world-chase-bt18.js)
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, stops: nStop, mouthPosts: nPost, railFold: nFold, fans: nFans, rocks: out.rocks };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, stops: nStop, mouthPosts: nPost, fans: nFans, rocks: out.rocks };   // (read by the tests)
     return out;
   }
 
