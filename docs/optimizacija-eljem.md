@@ -2,6 +2,8 @@
 
 Lastnik: partyslo (O-3-16)
 
+> Načrt je starejši od podaljšave 9. 12. 2026 (#1679, proga 4,52 km); prepoved sprememb `js/tracks/eljem.js` in podatkov proge velja samo za to optimizacijo.
+
 **Cilj:** ista slika, manj dela za telefon. Zdaj (`tests/golden/perf.json`): 118 klicev risanja (največ 136), 347 tisoč oglišč (največ 496 tisoč). Delež lastne datoteke proge `js/world-eljem.js` v najtežjem okvirju (`docs/optimizacija-delez.md`, veja `optimizacija/delez-gradnikov`, stolpec »datoteka proge«): 29 % klicev, 52 % oglišč. Cilj: vsaj −15 % klicev ali oglišč, slika enaka.
 
 **Kako**
