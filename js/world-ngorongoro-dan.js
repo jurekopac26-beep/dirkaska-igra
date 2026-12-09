@@ -4,8 +4,8 @@
    road, a ranger in olive at the gate and at the hairpin, red-and-white tape on wooden stakes where the few people stand, the whitewashed stones
    and the red-and-white oil drums that mark the roads of the parks, the hairpin's outside a no-go zone (nobody there, only the drums), safari
    vehicles as the course cars, a white rescue van with a red band, plain canopies at the start, the checkpoints and the finish. No lettering,
-   no emblems. Three degrees (docs/vprasanja.md, dd-ngorongoro): A modest, B medium, C full. Behind a flag: off until the decision's »ok«
-   (DAN.on), or turned on by the address (?dan=A|B|C, tools/shot.mjs --q dan=B). Everything is static scenery in the builder's chunks (no new
+   no emblems. Three degrees (docs/vprasanja.md, dd-ngorongoro): A modest, B medium, C full. Behind a flag: on with C since the decision
+   (DAN, Matej 9. 12. 2026), or chosen by the address (?dan=A|B|C, tools/shot.mjs --q dan=B). Everything is static scenery in the builder's chunks (no new
    material, no new draw call) and stands at or beyond the barrier line, out of the cars' reach: nothing here collides. The people go into the
    builder's instanced crowd as staff. Own random stream: the builder's is not drawn from. */
 (function () {
@@ -14,8 +14,8 @@
   const API = World.api, { box, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  // the flag: on: false keeps main as it is until the »ok«; opt: the recommended degree
-  const DAN = { on: false, opt: 'B' };
+  // the flag: on since the decision (Matej, 9. 12. 2026, #1627: C, the full race day); opt: the degree drawn (?dan=A|B|C|0 still overrides)
+  const DAN = { on: true, opt: 'C' };
   const want = () => { let q = null; try { q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('dan') : null; } catch (_) { q = null; }
     if (q === '0') return null; if (/^[ABC]$/.test(q || '')) return q; if (q === '1') return DAN.opt; return DAN.on ? DAN.opt : null; };
 

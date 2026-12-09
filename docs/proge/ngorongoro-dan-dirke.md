@@ -14,7 +14,9 @@ Proga: [ngorongoro.md](ngorongoro.md).
 - **Malo gledalcev**: samo tam, kjer je notranja stran ovinka ravna in dovolj široka; nikoli na zunanji strani ali na robu kraterja.
 
 ## Kaj postavimo (možnosti)
-| | A skromno | B srednje (priporočeno) | C polno |
+Izbrano: **C** (Matej, 9. 12. 2026, #1627); v igri privzeto, `?dan=A|B|0` za primerjavo.
+
+| | A skromno | B srednje | C polno (izbrano) |
 |---|---|---|---|
 | Redarji | start, lasnica, vsakih 420 m | + šotori na kontrolah, vsakih 300 m | + drugi redar, vsakih 220 m |
 | Čuvaji | 1 ob zapornici | + 1 na lasnici | + 1 ob zapornici |

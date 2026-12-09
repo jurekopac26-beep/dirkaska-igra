@@ -171,7 +171,7 @@ Ngorongoro, dan dirke (9. 12. 2026, veja `dodelava/ngorongoro-dan-dirke`, `js/wo
 2. A skromno: 12 redarjev, 1 čuvaj, kamni in sodi na lasnici, 3 vozila, brez traku in šotorov.
 3. C polno: 35 redarjev, 3 čuvaji, 8 gledalcev nad uvozom v lasnico, oder za kamero, 8 vozil, stranišči in cisterna na cilju (največ 189 klicev risanja, 450 tisoč oglišč).
 
-Po »ok« se v kodi nastavi `DAN.on = true` (in `opt`, če ni B); golden posodobi `golden.yml`.
+**Odločeno 9. 12. 2026 (Matej, #1627): C.** V kodi `DAN = { on: true, opt: 'C' }`; golden posodobi `golden.yml`.
 
 ## Preklic
 
