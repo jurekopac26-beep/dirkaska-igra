@@ -109,3 +109,4 @@
 22.00 STANJE: arhivirani KWUA (#1643 Ready) in JyJB (#1733 osnutek); Jqhn #1503, MYfh #1645 še blokirani (nepotisnjeno); 0 sej s kodo, UKAZ 21.45 brez novih; PATCH 7546602444, komentar 7565638376.
 23.00 STANJE: Jqhn #1503, MYfh #1645 še blokirani (nepotisnjeno); 0 sej s kodo; UKAZ 22.45 (CI 210) brez novih; KONEC nič; PATCH 7546602444.
 24.00 STANJE: UKAZ 22.30 (O-8-8.8) in odločitev 23.40 (#1595/#1596 croatiadata, Fable 5.2; zagon po varovalki) prejeta, potrjeno 7568507243; vrsta 180; Jqhn/MYfh še blokirani; KONEC nič.
+1.00 STANJE: vrsta 169 (> 8 h), varovalka velja; razdelitev 0.04 (croatiadata: testi in lestvica, I17, prekrivanje); vprašanje #1595/#1596; Jqhn/MYfh še blokirani; KONEC nič; komentar 7569926948.
