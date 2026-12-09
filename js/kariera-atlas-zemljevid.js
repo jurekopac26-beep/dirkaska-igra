@@ -102,9 +102,9 @@
     R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
-    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0xa9bccb, 320, 760);
-    scene.add(new T3.HemisphereLight(0xf6f8ff, 0x8a9460, .95));
-    const sun = new T3.DirectionalLight(0xfff0d8, 1); sun.position.set(-60, 90, 40); scene.add(sun);
+    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
+    scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
+    const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
     const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);

@@ -4,7 +4,7 @@
    the serpentine to the open roads' top, the snowy hairpins on the right), the lake, the river through its gorge to the sea, the two
    highways with their roundabouts and the bridge, the railway, the circuit, the places' buildings, the forests in groups.
    No words in the world: the names are the capsules (js/kariera-atlas-zemljevid.js). window.AtlasSvet = { build(T3, scene), PLACES, at(id),
-   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, ~67 thousand vertices; the places stand on the land (no slabs). x across, z towards the camera, y up */
+   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, ~194 thousand vertices (10 thousand firs); the places stand on the land (no slabs). x across, z towards the camera, y up */
 (function () {
   'use strict';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -35,9 +35,6 @@
   const SEA = [[2600, 515], [1680, 548], [1610, 600], [1640, 660], [1790, 712], [1890, 780], [1830, 850], [1650, 905], [1450, 962], [1350, 1030], [1320, 1500], [2600, 1500]];
   const LAKE = { u: 425, v: 455, ru: 122, rv: 26 };
   const PEAKS = [[1290, 305, 320, 128, 20], [1250, 215, 150, 60, 8], [1640, 285, 185, 118, 18], [1690, 150, 160, 70, 12], [1990, 330, 200, 90, 15], [300, 290, 300, 90, 20], [40, 190, 220, 80, 14], [690, 300, 150, 80, 17], [900, 300, 110, 70, 18]];
-  // the left massif as the plan: rock faces among the firs (patches of a noise), the bare ridge above them
-  const lrock = (u, v) => step(660, 520, u) * step(370, 300, v) * Math.max(step(.47, .54, fbm(u * .013 + 7, v * .022 + 3)), step(200, 130, v));
-  const lsnow = (u, v) => step(660, 520, u) * step(250, 185, v) * step(.44, .5, fbm(u * .016 + v * .012 + 1, v * .02 - u * .005 + 5));
   function segD(px, py, L) {
     let best = 1e9;
     for (let i = 0; i < L.length - 1; i++) {
@@ -52,10 +49,10 @@
   let TERR = null;
   function terraces() { if (!TERR) { TERR = []; TERR = PLACES.filter(p => !/koca|vrh/.test(p.k)).map(p => p.id === 'trophies' ? { u: p.u, v: 377, h: 7, ru: 75, rv: 34 } : { u: p.u, v: p.v + 35, h: landH(p.u, p.v + 35, true).h, ru: 112, rv: 78 }); } return TERR; }
   function landH(u, v, raw) {   // (the height at a footprint pixel and what it is: m mountain, r river, s sea, lk lake; dr, e: the distances)
-    const m = MTN(v), back = step(175, -70, v), n = fbm(u * .006, v * .011), r = fbm(u * .0045 + 3, v * .008 - 1), rg = 1 - Math.abs(2 * fbm(u * .011 + 5, v * .016 + 2) - 1);
+    const m = MTN(v), back = step(175, -70, v), n = fbm(u * .006, v * .011), r = fbm(u * .0045 + 3, v * .008 - 1), rg = 1 - Math.abs(2 * fbm(u * .011 + 5, v * .016 + 2) - 1), fr = 1 - Math.abs(2 * fbm(u * .0085 + 3, v * .013 - 4) - 1);   // (fr: the far ranges' sharp ridges)
     let h = .6 + (n - .5) * 1.2 + 6 * Math.exp(-(((u - 610) / 120) ** 2 + ((v - 690) / 60) ** 2)), hm = 0;   // (the low hill with the tunnel)
     for (const [pu, pv, ru, rv, a] of PEAKS) hm += a * Math.exp(-(((u - pu) / ru) ** 2 + ((v - pv) / rv) ** 2));
-    h += m * (4 + 10 * r) + hm * (.6 + .46 * rg) + m * 8 * (rg - .5) + m * 5 * (.5 - Math.abs(2 * fbm(u * .024 - 2, v * .034 + 6) - 1)) + back * (16 + 30 * fbm(u * .004 - 7, v * .004)) + step(0, -380, v) * 60;   // (high massifs with ridges)
+    h += m * (4 + 10 * r) + hm * (.6 + .46 * rg) + m * 8 * (rg - .5) + m * 2.5 * (.5 - Math.abs(2 * fbm(u * .024 - 2, v * .034 + 6) - 1)) + back * (16 + 30 * fbm(u * .004 - 7, v * .004)) + step(0, -380, v) * 60 + step(205, 90, v) * (26 * fr * fr - 5);   // (high massifs with ridges)
     if (!raw) for (const t of terraces()) { const d = Math.hypot((u - t.u) / t.ru, (v - t.v) / t.rv); if (d < 1.7) h = lerp(t.h, h, step(1, 1.7, d)); }   // (a level terrace under a place)
     const dr = segD(u, v, RIVER); h = lerp(.3, h, step(22, 60 + 40 * step(.05, .5, m), dr));   // (the river's bed: flat; a valley through the mountains)
     const e = Math.hypot((u - LAKE.u) / LAKE.ru, (v - LAKE.v) / LAKE.rv) + (fbm(u * .017 + 11, v * .03 + 2) - .5) * .42; h = lerp(.2, h, step(.95, 1.5, e));
@@ -64,10 +61,10 @@
   }
   /* the land's fields on a grid of the plan's pixels (built once): the height, the sun's light with the mountains' shadows, the masks.
      H, the ground's mesh and its picture (groundTex) all read this grid */
-  const U0 = -560, U1 = 2480, V0 = -420, V1 = 1400, GU = 304, GV = 228, SUN = [-.62, .62, .48];
+  const U0 = -560, U1 = 2480, V0 = -420, V1 = 1400, GU = 304, GV = 228, SUN = [-.78, .5, .37];
   let F = null, TEX = null, MG = null;
   // the ground mesh's own rows (the plan's pixels: the mountains' closer) and its height at a footprint pixel
-  const MNU = 122, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 8) VS.push(v); for (let v = 500; v <= V1; v += 50) VS.push(v);
+  const MNU = 168, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 8) VS.push(v); for (let v = 500; v <= V1; v += 50) VS.push(v);
   function meshH(u, v) {
     const c = MNU + 1, nv = VS.length - 1;
     if (!MG) { const f = fields(); MG = new Float32Array(c * (nv + 1)); for (let j = 0; j <= nv; j++) for (let i = 0; i < c; i++) MG[j * c + i] = bil(f.h, lerp(U0, U1, i / MNU), VS[j]); }
@@ -86,8 +83,8 @@
     for (let j = 0, k = 0; j <= GV; j++) for (let i = 0; i <= GU; i++, k++) {
       const u = lerp(U0, U1, i / GU), v = lerp(V0, V1, j / GV), L = landH(u, v), f = flat(u, v);
       h[k] = L.h; sd[k] = L.s; lk[k] = L.e; rd[k] = L.dr; mm[k] = L.m; fx[k] = f[0]; fz[k] = f[1];
-      fo[k] = fbm(u * .008 - 4, v * .012 + 9); sb[k] = Math.max(Math.exp(-(((u - 1670) / 230) ** 2 + ((v - 215) / 150) ** 2)), .9 * Math.exp(-(((u - 1290) / 260) ** 2 + ((v - 180) / 62) ** 2)), lsnow(u, v));   // (the snow: the right massif; patches on the left one's ridges, as the plan)
-      ob[k] = Math.max(Math.exp(-(((u - 1290) / 310) ** 2 + ((v - 385) / 135) ** 2)), .62 * Math.exp(-(((u - 1730) / 190) ** 2 + ((v - 345) / 95) ** 2)), .95 * lrock(u, v));   // (the open roads' massif: rock and snow)
+      fo[k] = fbm(u * .008 - 4, v * .012 + 9); sb[k] = Math.exp(-(((u - 1670) / 230) ** 2 + ((v - 215) / 150) ** 2));   // (the snow lower on the right massif, as the plan)
+      ob[k] = Math.max(Math.exp(-(((u - 1290) / 310) ** 2 + ((v - 385) / 135) ** 2)), .62 * Math.exp(-(((u - 1730) / 190) ** 2 + ((v - 345) / 95) ** 2)));   // (the open roads' massif: grass and rock, the firs below)
       for (const [cu, cv, cr] of WOODS.concat(FLOOR)) wd[k] = Math.max(wd[k], 1 - Math.hypot(u - cu, (v - cv) / .55) / (cr * 1.15));   // (the forests' floor)
     }
     F = { h, sh, sl, sd, lk, rd, mm, fo, sb, ob, wd };
@@ -96,15 +93,19 @@
       const ax = fx[b] - fx[a], ay = h[b] - h[a], az = fz[b] - fz[a], bx = fx[d] - fx[c], by = h[d] - h[c], bz = fz[d] - fz[c];
       let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
       let lit = Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]);
-      if (lit > 0 && j > 20) for (let t = 3, st = 3; t < 140; t += st, st *= 1.12) { const yy = h[k] + SUN[1] * t; if (yy > 115) break; if (H(fx[k] + SUN[0] * t, fz[k] + SUN[2] * t) > yy + .5) { lit *= .5; break; } }
+      if (lit > 0 && j > 20) for (let t = 3, st = 3; t < 140; t += st, st *= 1.12) { const yy = h[k] + SUN[1] * t; if (yy > 115) break; if (H(fx[k] + SUN[0] * t, fz[k] + SUN[2] * t) > yy + .5) { lit *= .6; break; } }
       sh[k] = lit; sl[k] = 1 - ny;
     }
     return F;
   }
-  // the massifs as the plan paints them, in the plan's (the screen's) pixels: [u, v, ru, rv, kind]; 1 bare rock, 2 snow, 3 the serpentine's stony slope
-  const MASIVI = [[1260, 195, 200, 75, 1], [1140, 310, 85, 130, 1], [1505, 330, 70, 150, 1], [1290, 340, 190, 135, 3], [1165, 160, 85, 30, 2], [1250, 168, 150, 26, 2], [1280, 158, 200, 36, 2], [1385, 172, 65, 30, 2], [1285, 212, 95, 20, 2], [1255, 180, 180, 50, 2],
-    [1730, 160, 135, 78, 2], [1640, 215, 60, 40, 1], [1810, 235, 75, 40, 1], [1650, 370, 70, 55, 1], [900, 215, 150, 120, 1], [480, 140, 90, 50, 1], [200, 300, 90, 40, 1], [915, 133, 50, 12, 2],
-    [280, 160, 60, 58, 1], [300, 272, 62, 34, 1], [700, 195, 66, 72, 1], [120, 55, 150, 62, 1], [430, 48, 160, 50, 1], [330, 38, 64, 16, 2], [70, 28, 56, 15, 2], [700, 40, 120, 45, 1], [1000, 45, 130, 50, 1], [1500, 50, 150, 45, 1], [1850, 60, 90, 50, 1], [1430, 30, 60, 14, 2]];
+  /* what covers a mountain's ground at a footprint pixel (the ground's picture and the firs read the same): fa the fir forest (up to the
+     tree line, lower on the open roads' massif), al alpine grass above it, ra rock (the steep faces, the high ground), sa snow (the tops only) */
+  function cover(u, v, h, sl, m, ob, sb) {
+    const a = vnoise(u * .03 + 5, v * .04 - 2), c = vnoise(u * .009 - 1, v * .012 + 6), far = step(215, 120, v), mt = step(.06, .3, m);
+    const tl = 27 + (c - .5) * 9 - ob * 21 + far * 40, hh = h + (a - .5) * 3, steep = step(.5, .68, sl + (a - .5) * .1), top = step(tl - 2, tl + 2, hh);
+    const sn = 33.5 + (c - .5) * 9 - sb * 6.5 - far * 5, sa = mt * step(sn - 1.5, sn + 3, h) * (1 - .8 * step(.46, .7, sl));
+    return { fa: mt * (1 - top) * (1 - steep), al: mt * top * (1 - steep), ra: mt * clamp(Math.max(steep, top * step(tl + 3, tl + 11, hh) * .75), 0, 1), sa };
+  }
   const scr = (u, v, h) => { const fl = flat(u, v), ry = h - CY, rz = fl[1] - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [(fl[0] / (cz * TY * AS) + 1) * 960, (1 - cy / (cz * TY)) * 540]; };
   // the ground's picture (2048 × 1024 over the grid's pixels): meadows, the mountains' forests, rock, snow, the sea with its beach, the lake; lit
   function groundTex(T3) {
@@ -115,21 +116,7 @@
     const B = (A) => A[k] * w0 + A[k + 1] * w1 + A[k + W] * w2 + A[k + W + 1] * w3;
     const mix = (cr, cg, cb, a) => { r += (cr - r) * a; g += (cg - g) * a; b += (cb - b) * a; };
     // the picture is laid over the land from the plan's camera (a texel = a plan pixel as the first view shows it, not its footprint): a face
-    // is painted as it is seen, nothing stretches down a steep wall. The mountains' fine relief (ridges and gullies of a warped ridged noise,
-    // in the plan's pixels) is for the picture's light only
-    const CONES = MASIVI.filter(q => q[4] === 1 || (q[4] === 2 && q[3] >= 40)).map(q => [q[0], q[1] - q[3] * .45, q[2] * 1.35, q[3] * 1.7, Math.sqrt(q[2] * q[3]) / 70]);   // (a massif as the plan paints it: a peak with a lit and a shaded side)
-    const MR = Math.ceil((620 - V0) / (V1 - V0) * TH) + 2, RL = new Float32Array(TW * MR);
-    for (let ty = 0, o = 0; ty < MR; ty++) {
-      const v = lerp(V0, V1, (ty + .5) / TH);
-      for (let tx = 0; tx < TW; tx++, o++) {
-        const u = lerp(U0, U1, (tx + .5) / TW), wu = u + (fbm(u * .004 + 11, v * .006 + 2) - .5) * 120, wv = v + (fbm(u * .005 - 3, v * .007 + 8) - .5) * 90;
-        let sm = 0, am = 1, fq = 1, pw = 1;
-        for (let q = 0; q < 6; q++) { let n = 1 - Math.abs(2 * vnoise(wu * .0042 * fq + q * 7.3, wv * .006 * fq - q * 3.1) - 1); n *= n; sm += n * am * pw; pw = clamp(n * 1.6, 0, 1); am *= .4; fq *= 2.15; }
-        let cm = 0; const cu = (u + wu) / 2, cv = (v + wv) / 2;
-        for (const c of CONES) { const q = (1 - Math.hypot((cu - c[0]) / c[2], (cv - c[1]) / c[3])) * c[4]; if (q > cm) cm = q; }
-        RL[o] = cm + sm * .2;
-      }
-    }
+    // is painted as it is seen, nothing stretches down a steep wall
     const below = (dd, t) => { const x = dd[0] * t, z = CZ + dd[2] * t, q = proj(x, z); return CY + dd[1] * t <= meshH(q[0], q[1]); };
     for (let tx = 0; tx < TW; tx++) {
       const u = lerp(U0, U1, (tx + .5) / TW); let tp = 0;
@@ -142,45 +129,36 @@
         const wx = dd[0] * tb, wz = CZ + dd[2] * tb, fp = proj(wx, wz), fu = fp[0], fv = fp[1];   // (the land's point this texel shows; its footprint pixel)
         const x = clamp((fu - U0) / (U1 - U0) * GU, 0, GU - .001), i = x | 0, fx = x - i, y = clamp((fv - V0) / (V1 - V0) * GV, 0, GV - .001), j = y | 0, fy = y - j;
         k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
-        const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl);
+        const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl), sh = B(f.sh);
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
-        r = lerp(.34, .44, gr); g = lerp(.46, .55, gr); b = lerp(.25, .3, gr); { const t = .82 + .36 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows)
-        if (m < .3 && fv > 430 && s < -30) {   // (the fields among the meadows, as the plan: a strip here and there, mown pale, ploughed brown or a darker crop)
+        r = lerp(.35, .41, gr); g = lerp(.44, .5, gr); b = lerp(.27, .3, gr); { const t = .86 + .28 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows: muted)
+        if (m < .3 && fv > 430 && s < -30) {   // (the fields among the meadows, as the plan: large soft patches, mown pale, a lighter or a darker crop)
           const cx = (wx * .8 + wz * .6) / 13, cz = (wz * .8 - wx * .6) / 8, ix = Math.floor(cx), iz = Math.floor(cz), hh = hash(ix + 40, iz - 17);
-          if (hh < .2) { const ex = Math.min(cx - ix, 1 - cx + ix) * 13, ez = Math.min(cz - iz, 1 - cz + iz) * 8, a = step(.5, 1.3, Math.min(ex, ez) + (n1 - .5) * .8) * (1 - step(.02, .3, m)) * .62, fu = Math.abs(((cz - iz) * 9) % 1 - .5) * .1;
-            if (hh < .07) mix(.56 + fu, .5 + fu, .33, a); else if (hh < .13) mix(.43 + fu, .52 + fu, .27, a); else mix(.24 + fu, .36 + fu, .18, a); }
+          if (hh < .3) { const ex = Math.min(cx - ix, 1 - cx + ix) * 13, ez = Math.min(cz - iz, 1 - cz + iz) * 8, a = step(.5, 1.5, Math.min(ex, ez) + (n1 - .5) * .8) * (1 - step(.02, .3, m)) * .42, fu = Math.abs(((cz - iz) * 9) % 1 - .5) * .06;
+            if (hh < .13) mix(.6 + fu, .57 + fu, .43, a); else if (hh < .25) mix(.46 + fu, .53 + fu, .32, a); else mix(.27 + fu, .37 + fu, .23, a); }
         }
-        const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12, pl = 1 - step(.05, .4, m); mix(.1 + (.1 + .2 * pl) * q, .2 + (.17 + .28 * pl) * q, .1 + (.1 + .06 * pl) * q, step(0, .22, wd) * .95); }   // (the forests' floor: the crowns)
+        const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12; mix(.11 + .1 * q, .18 + .15 * q, .12 + .07 * q, step(0, .22, wd) * .95); }   // (the forests' floor: dark, the crowns)
         if (LOTS.length && fv > 300 && fv < 1100) {   // (a place's lot: a mown lawn with a soft, uneven edge, into the meadow or the wood)
           const w = [wx, wz]; let dl = 9;
           for (const l of LOTS) { const ax = Math.abs(w[0] - l.x) - l.hw, az = Math.abs(w[1] - l.z) - l.hd; if (ax < 3 && az < 3) dl = Math.min(dl, Math.max(ax, az)); }
-          if (dl < 3) mix(.29 + .04 * n2, .4 + .04 * n2, .2, 1 - step(.2, 1.9, dl + (n1 - .5) * 1.4));
+          if (dl < 3) mix(.31 + .04 * n2, .41 + .04 * n2, .23, 1 - step(.2, 1.9, dl + (n1 - .5) * 1.4));
         }
-        let L = .68 + .45 * B(f.sh);
-        if (m > .02) {
-          const sg = 1 - .85 * step(1090, 1150, fu) * step(1490, 1430, fu) * step(262, 300, fv) * step(540, 505, fv);   // (the serpentine's slope: an alpine meadow, not a rock slab, as the plan)
-          const o2 = Math.min(ty, MR - 4) * TW + tx, gx = RL[o2 + (tx < TW - 5 ? 5 : 0)] - RL[o2 - (tx > 4 ? 5 : 0)], gy = RL[o2 + 4 * TW] - RL[o2 - (ty > 3 ? 4 * TW : 0)],
-            fx2 = RL[o2 + (tx < TW - 2 ? 2 : 0)] - RL[o2 - (tx > 1 ? 2 : 0)], fy2 = RL[o2 + 2 * TW] - RL[o2 - (ty > 1 ? 2 * TW : 0)], fe = clamp((fx2 - .5 * fy2 - (gx - .5 * gy) * .4) * 18, -.3, .3),   // (the rock's fine relief: small ledges and cracks, crisp)
-            lit = clamp(.42 + .25 * B(f.sh) + (gx - .5 * gy) * 4.2, 0, 1.2), sd2 = clamp(sl * .95 + Math.hypot(gx, gy) * .2, 0, 1), hd = h;   // (the fine relief: its light, as an emboss towards the sun, and slope)
-          const ob = B(f.ob), sbm = B(f.sb), tl = 46 + (n1 - .5) * 12 - ob * 34, fc = .5 + .8 * cn, st = vnoise(u * .05, v * .07) * .6 + n2 * .4, gw = vnoise(u * .008 + 2, v * .012) * 5, gl = 1 - Math.abs(2 * vnoise(u * .03 + gw, v * .022 + 4) - 1), ft = Math.floor(vnoise(u * .021 - 3 + gw * .3, v * .03 + 8) * 5) / 5,
-            rc = (lerp(.42, .52, st) + ob * .06 + (ft - .4) * .1) * (1 - .2 * step(.8, .95, gl)) * (1 - .12 * step(.5, .9, vnoise(u * .09, v * .022 + 3)));   // (the rock: cut faces, the gullies' shadows)
-          const sp = [u, v], pm = [-9, -9, -9, -9], lf = step(1000, 900, u), jn = (n1 - .5) * .5 + (n3 - .5) * .5 + lf * ((vnoise(u * .085 + 4, v * .011 - 2) - .5) * .5 + (n2 - .5) * .08);   // (the left massifs: their rock's edge broken by gullies down the slope, not soft blobs)
-          for (const [pu, pv, ru, rv, kd] of MASIVI) { const dq = 1 - Math.hypot((sp[0] - pu) / ru, (sp[1] - pv) / rv) + jn; if (dq > pm[kd]) pm[kd] = dq; }
-          const pr = step(0, .22 - .12 * lf, pm[1]), ps = step(.05, .2, pm[2] + (n2 - .5) * .25), pt = step(0, .3, pm[3]), steep = step(.36, .5, sd2);
-          mix(.17 * fc, .26 * fc, .17 * fc, step(.1, .35, m) * (.55 + .45 * step(.12, .26, B(f.fo) + m * .3)) * (1 - steep * step(-.45, -.05, pm[1])) * (1 - pr) * (1 - .8 * pt));   // (the fir forests: the massifs' cloak, off the faces)
-          const ra = Math.max(steep * step(.05, .3, m) * (.3 + .7 * step(-.45, -.05, pm[1])), pr * (.75 + .25 * step(.12, .3, sd2))); mix(rc * .95, rc * .94, rc * .92, ra);   // (the rock: warm and pale, on the steep faces and where the plan bares it)
-          mix(.29 + .06 * st, .36 + .06 * st, .26 + .04 * st, pt * (1 - pr) * (.8 + .2 * step(.14, .3, sd2)));   // (the serpentine's slope: stones and dry grass)
-          const sa = clamp(ps + step(52, 56, hd + (n1 - .5) * 8 + sbm * 30) * (1 - steep), 0, 1); mix(.88, .9, .94, sa);   // (the snow: on the gentler ground of the tops; none on the faces)
-          L = lerp(L, lerp((.38 + .68 * Math.min(lit, 1)) * (.7 + .3 * step(.03, .22, B(f.sh))), .5 + .5 * lit, sa), step(.02, .25, m)) * (1 + fe * ra * (1 - sa));   // (the massifs: a strong sun on the faces, their own shade, the cast shadows of the grid)
+        let sa = 0;
+        if (m > .02) {   // (the mountains: the firs' dark cloak up to the tree line, alpine grass and smooth pale rock above, snow on the tops only)
+          const c = cover(fu, fv, h, sl, m, B(f.ob), B(f.sb)), st = vnoise(u * .05, v * .07) * .6 + n2 * .4, fc = .74 + .5 * cn, gw = vnoise(fu * .008 + 2, fv * .012) * 5, gl = 1 - Math.abs(2 * vnoise(fu * .022 + gw, fv * .02 + 4) - 1);
+          mix(.44 + .06 * st, .455 + .05 * st, .38 + .03 * st, c.al);
+          mix(.17 * fc, .235 * fc, .2 * fc, c.fa);
+          const rc = lerp(.52, .6, st) * (1 - .06 * step(.7, .95, gl)); mix(rc, rc * .99, rc * .96, c.ra);
+          sa = c.sa; mix(.8, .82, .85, sa);
         }
-        r *= L * 1.05; g *= L; b *= L * (L < .8 ? (m > .1 ? 1.03 : 1.06) : .98);   // (the warm afternoon: the sunny side warmer, the shade bluer)
-        const dr = B(f.rd); if (dr < 34) { mix(.2, .33, .19, step(15, 20, dr) * (1 - step(24, 34, dr)) * (.25 + .5 * n2)); mix(.4 + .06 * n2, .43 + .06 * n2, .34, (1 - step(8, 13, dr + (n1 - .5) * 4)) * .55); }   // (the river's banks)
-        const e = B(f.lk); if (e < 1.12) { mix(.42, .46, .38, 1 - step(1.04, 1.12, e)); mix(lerp(.3, .16, 1 - e), lerp(.56, .4, 1 - e), lerp(.6, .5, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
-        if (s > -16) {   // (the beach, the surf, the sea darker with its depth)
-          mix(.78 + .04 * n2, .72 + .04 * n2, .56, step(-17, -7, s + (n1 - .5) * 5));
-          if (s > -3) { const t = step(0, 150, s), q = Math.pow(t, .4), wv = (n3 - .5) * .03; mix(lerp(.5, .2, q) + wv, lerp(.76, .5, q) + wv, lerp(.74, .62, q) + wv, step(-3, 2, s)); mix(.14, .38, .54, step(40, 260, s) * .8); mix(.85, .9, .9, (1 - step(1, 5, s)) * step(-2, 1, s) * (.35 + n2 * .4)); }
+        { const a = sa * .3; r *= lerp(.42 + .94 * sh, 1, a); g *= lerp(.45 + .88 * sh, 1, a); b *= lerp(.52 + .76 * sh, 1.04, a); }   // (the soft light: the sun's side warm, the shade blue)
+        const dr = B(f.rd); if (dr < 34) { mix(.18, .28, .19, step(9, 13, dr) * (1 - step(16, 24, dr)) * (.3 + .45 * n2)); mix(.36 + .05 * n2, .4 + .05 * n2, .33, (1 - step(7, 12, dr + (n1 - .5) * 4)) * .5); }   // (the river's banks)
+        const e = B(f.lk); if (e < 1.12) { mix(.36, .4, .34, 1 - step(1.04, 1.12, e)); mix(lerp(.24, .16, 1 - e), lerp(.41, .32, 1 - e), lerp(.45, .37, 1 - e), 1 - step(.98, 1.03, e)); }   // (the lake)
+        if (s > -13) {   // (a thin pale beach, teal shallows, the sea dark blue with its depth)
+          mix(.63 + .04 * n2, .61 + .04 * n2, .5, step(-13, -6, s + (n1 - .5) * 4));
+          if (s > -3) { const t = step(0, 120, s), q = Math.pow(t, .5), wv = (n3 - .5) * .02; mix(lerp(.24, .08, q) + wv, lerp(.46, .19, q) + wv, lerp(.5, .28, q) + wv, step(-3, 2, s)); mix(.06, .12, .19, step(60, 300, s) * .85); mix(.6, .7, .72, (1 - step(1, 4, s)) * step(-2, 1, s) * (.2 + n2 * .25)); }
         }
-        const hz = step(230, -260, fv) * .55; mix(.6, .68, .74, hz);   // (the far ranges: dark and blue in the distance, as the plan)
+        const hz = step(270, 60, fv); mix(.27, .31, .38, Math.pow(hz, 1.5) * .72 * (1 - .4 * sa));   // (the far ranges: dark and blue in the haze, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
@@ -191,16 +169,16 @@
   function roadTex(T3) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d');
     const fill = (i, col, a, b, y0, y1) => { x.fillStyle = col; x.fillRect(i * 32 + a, y0 || 0, b - a, (y1 || 64) - (y0 || 0)); };
-    const WL = '#e9e9e3';
-    fill(0, '#80868d', 0, 32); fill(0, WL, 7, 8.4); fill(0, WL, 23.6, 25); fill(0, WL, 15.3, 16.7, 0, 34);                      // 0 the highway
-    fill(1, '#8a8f95', 0, 32); fill(1, WL, 7, 8); fill(1, WL, 24, 25); fill(1, WL, 15.5, 16.5, 0, 26);                      // 1 a road
-    fill(2, '#bcae90', 0, 32); for (let i = 0; i < 90; i++) fill(2, i % 2 ? '#a79a7c' : '#cfc2a3', hash(i, 3) * 30, hash(i, 3) * 30 + 2, hash(i, 7) * 62, hash(i, 7) * 62 + 2);   // 2 gravel
-    fill(3, '#cfd5dc', 0, 32); fill(3, '#a9b2bd', 11, 13); fill(3, '#a9b2bd', 19, 21);                                  // 3 a road in the snow
+    const WL = '#d8d8d1';
+    fill(0, '#666e77', 0, 32); fill(0, WL, 7, 8.4); fill(0, WL, 23.6, 25); fill(0, WL, 15.3, 16.7, 0, 34);                      // 0 the highway
+    fill(1, '#6b737b', 0, 32); fill(1, WL, 7, 8); fill(1, WL, 24, 25); fill(1, WL, 15.5, 16.5, 0, 26);                      // 1 a road
+    fill(2, '#9a9484', 0, 32); for (let i = 0; i < 90; i++) fill(2, i % 2 ? '#8a8474' : '#aba595', hash(i, 3) * 30, hash(i, 3) * 30 + 2, hash(i, 7) * 62, hash(i, 7) * 62 + 2);   // 2 gravel
+    fill(3, '#b4bcc5', 0, 32); fill(3, '#98a2ae', 11, 13); fill(3, '#98a2ae', 19, 21);                                  // 3 a road in the snow
     fill(4, '#60656c', 0, 32); fill(4, '#c9cac6', 6, 8); fill(4, '#c9cac6', 24, 26);   // 4 the circuit (grey, pale edges: as the plan)
     fill(5, '#8a7f70', 0, 32); for (let y = 0; y < 64; y += 16) fill(5, '#4f443a', 8, 24, y + 4, y + 11); fill(5, '#d6d6d6', 11, 12.6); fill(5, '#d6d6d6', 19.4, 21);   // 5 the railway
-    { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(.19, '#3d5a3c'); gq.addColorStop(.26, '#4a8f96'); gq.addColorStop(.38, '#3a8199'); gq.addColorStop(.5, '#2f7391'); gq.addColorStop(.62, '#3a8199'); gq.addColorStop(.74, '#4a8f96'); gq.addColorStop(.81, '#3d5a3c'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
-    fill(7, '#83888e', 0, 32);                                                                                                   // 7 bare asphalt
-    fill(8, '#cfc5ad', 0, 32); fill(8, '#ecc75a', 6, 8.8); fill(8, '#ecc75a', 23.2, 26);                                       // 8 the mountain road: warm and pale, golden edges, no centre line (the plan)
+    { const gq = x.createLinearGradient(6 * 32, 0, 7 * 32, 0); gq.addColorStop(.19, '#33503a'); gq.addColorStop(.26, '#3d7a80'); gq.addColorStop(.38, '#2f6a7c'); gq.addColorStop(.5, '#275e75'); gq.addColorStop(.62, '#2f6a7c'); gq.addColorStop(.74, '#3d7a80'); gq.addColorStop(.81, '#33503a'); x.fillStyle = gq; x.fillRect(6 * 32, 0, 32, 64); }   // 6 the river
+    fill(7, '#6b737b', 0, 32);                                                                                                   // 7 bare asphalt
+    fill(8, '#70767a', 0, 32); fill(8, '#b4b2a6', 6, 7.8); fill(8, '#b4b2a6', 24.2, 26);                                       // 8 the mountain road: grey asphalt, thin pale edges, no centre line (the plan)
     const t = new T3.CanvasTexture(c); t.wrapT = T3.RepeatWrapping; t.anisotropy = 4; return t;
   }
   // the world point a plan pixel shows: the ray from the camera to the land (the mountains' sides too)
@@ -257,8 +235,7 @@
 
     /* the ground: a grid in the plan's pixels (beyond the picture's edges, for the drag; the mountains' rows closer), lifted to the land;
        its picture (groundTex) is looked up by the footprint pixel in the shader, so the coast and the snow stand where the plan has them */
-    const f = fields(), NU = 122, cols = NU + 1, vs = [];
-    for (let v = V0; v < 60; v += 32) vs.push(v); for (let v = 60; v < 500; v += 8) vs.push(v); for (let v = 500; v <= V1; v += 50) vs.push(v);
+    const f = fields(), NU = MNU, cols = NU + 1, vs = VS;
     const NV = vs.length - 1, nv = cols * (NV + 1), pos = new Float32Array(nv * 3), gh = new Float32Array(nv);
     for (let j = 0; j <= NV; j++) for (let i = 0; i < cols; i++) {
       const k = j * cols + i, u = lerp(U0, U1, i / NU), fl = flat(u, vs[j]); gh[k] = bil(f.h, u, vs[j]);
@@ -299,14 +276,14 @@
         if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
         const d = br ? riverPx(p) : 1e9, mt = bi === 8 || bi === 3 || bi === 2, y = Math.max(br ? .3 : -9, Hm(p.x, p.z), Hm(p.x + sx, p.z + sz), Hm(p.x - sx, p.z - sz)) + lift + (1 - step(14, 36, d)) * .55;
         // (a mountain road lies on the slope, each edge at its own height: level across it would stand out of the steep side in steps)
-        rp.push(p.x + sx, mt ? Hm(p.x + sx, p.z + sz) + lift + .16 : y, p.z + sz, p.x - sx, mt ? Hm(p.x - sx, p.z - sz) + lift + .16 : y, p.z - sz); ru.push((bi * 32 + 6) / 512, len / per, (bi * 32 + 26) / 512, len / per);
+        rp.push(p.x + sx, mt ? Hm(p.x + sx, p.z + sz) + .14 : y, p.z + sz, p.x - sx, mt ? Hm(p.x - sx, p.z - sz) + .14 : y, p.z - sz); ru.push((bi * 32 + 6) / 512, len / per, (bi * 32 + 26) / 512, len / per);
         if (d < 17 && i0 < 0) i0 = i;
         if (i0 >= 0 && (d >= 17 || i === pts.length - 1)) { bridges.push({ a: pts[Math.max(0, i0 - 1)], b: p, w, y, rail: bi === 5 }); i0 = -1; }
       }
       for (let i = 0; i < pts.length - 1; i++) { const a = o + i * 2; ri.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     };
     const lineW = (pp, st) => smooth(pp.map(([u, v]) => W3(u, v)), st || 1.4);
-    strip(lineW(RIVER, 2.2), 1.05, 6, .1, 12);
+    strip(lineW(RIVER, 2.2), .85, 6, .1, 12);
     const BAND = { hw: 0, gramoz: 2, sneg: 3, gora: 8 }, all = [];
     for (const r of ROADS) { const pts = lineW(r.p); all.push({ r, pts }); strip(pts, r.w, BAND[r.c] == null ? 1 : BAND[r.c], r.c === 'hw' ? .34 : .3, r.c === 'hw' ? 3.2 : 2.4, true); }
     strip(smooth(LOOP.concat([LOOP[0]]).map(([u, v]) => W3(u, v)), 1.2), 1.45, 4, .32, 1.6);
@@ -403,7 +380,7 @@
     for (let t = 0, n = 0; n < 32 && t < 1500; t++) {   // (the farmhouses)
       const u = lerp(0, 1900, rnd()), v = lerp(380, 1060, rnd()), L = landH(u, v);
       if (L.s > -20 || L.m > .3 || L.e < 1.35 || segD(u, v, RIVER) < 30 || onDio(u, v) || PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;
-      const w = toWorld(u, v); boxes.push([w[0], w[1], w[2], 2.3, 1.4, 1.8, [.88, .85, .78], rnd() * 3, 1]); tops.push([w[0], w[1] + 1.4, w[2], 2.3, 1.8, rnd() < .7 ? [.68, .33, .25] : [.5, .36, .28], boxes[boxes.length - 1][7]]); n++;
+      const w = toWorld(u, v); boxes.push([w[0], w[1], w[2], 2.3, 1.4, 1.8, [.88, .85, .78], rnd() * 3, 1]); tops.push([w[0], w[1] + 1.4, w[2], 2.3, 1.8, rnd() < .7 ? [.66, .25, .17] : [.55, .25, .2], boxes[boxes.length - 1][7]]); n++;
     }
     const bx = new T3.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0);
     bx.setAttribute('aWin', new T3.InstancedBufferAttribute(new Float32Array(boxes.map(b => b[8] ? 1 : 0)), 1));   // (the farmhouses' windows: painted on their walls in the shader, no more vertices)
@@ -432,24 +409,24 @@
     let n = 0;
     const tree = (u, v, big) => {
       if (n >= NR || !free(u, v)) return;
-      const w = toWorld(u, v), s = lerp(1.1, 1.8, rnd()) * (big || 1);
+      const w = toWorld(u, v), s = lerp(.95, 1.5, rnd()) * (big || 1);
       round.setMatrixAt(n, m4.compose(p3.set(w[0], w[1] - .3, w[2]), q.identity(), sc.set(s, s * 1.05, s)));
-      { const k = rnd(), y = rnd() < .18 ? .08 : 0; round.setColorAt(n, cl.setRGB(lerp(.17, .3, k) + y, lerp(.34, .48, k) + y * .6, lerp(.12, .19, k))); } n++;
+      { const k = rnd(), y = rnd() < .18 ? .04 : 0; round.setColorAt(n, cl.setRGB(lerp(.11, .19, k) + y, lerp(.21, .31, k) + y * .6, lerp(.1, .15, k))); } n++;
     };
     for (const [cu, cv, r, k] of WOODS) for (let i = 0, t = 0; i < k * 2.3 && t < k * 9; t++) { const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * r; const before = n; tree(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .55); if (n > before) i++; }
     for (let t = 0; n < NR && t < 4000; t++) tree(lerp(-300, 2200, rnd()), lerp(360, 1300, rnd()));
     round.count = n; add(round, n);
-    const cg = new T3.ConeGeometry(1, 1, 6, 1, true); cg.translate(0, .5, 0);
-    const NP = 940, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff }), NP); pines.frustumCulled = false;
+    // the firs: the mountains' forests, by the same cover as the ground's picture (up the slopes to the tree line, off the faces and the open massif)
+    const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0);
+    const NP = 10000, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff }), NP); pines.frustumCulled = false;
     let m = 0;
-    for (let t = 0; m < NP && t < 12000; t++) {
-      const u = lerp(-300, 2200, rnd()), v = lerp(120, 520, rnd()), L = landH(u, v);
-      if (L.m < .15 || L.h > 21 || L.r > 0 || L.s > -6 || L.lk > 0 || ROADS.some(r => segD(u, v, r.p) < 10) || PLACES.some(p => Math.hypot(p.u - u, p.v - v) < 30) || onDio(u, v)) continue;
-      if (fbm(u * .008 - 4, v * .012 + 9) + L.m * .15 < .37) continue;
-      if (bil(f.ob, u, v) > .36) continue;   // (the open rock: bare, the firs in a belt below it, as the plan)
-      const w = toWorld(u, v), h = lerp(2.4, 4.2, rnd());
-      pines.setMatrixAt(m, m4.compose(p3.set(w[0], w[1] - .3, w[2]), q.setFromAxisAngle(up, rnd() * 6.28), sc.set(h * .36, h, h * .36)));
-      pines.setColorAt(m, cl.setRGB(lerp(.09, .14, rnd()), lerp(.18, .25, rnd()), lerp(.16, .21, rnd()))); m++;
+    for (let t = 0; m < NP && t < 90000; t++) {
+      const u = lerp(-420, 2340, rnd()), v = lerp(120, 480, rnd()), hh = bil(f.h, u, v), c = cover(u, v, hh, bil(f.sl, u, v), bil(f.mm, u, v), bil(f.ob, u, v), bil(f.sb, u, v));
+      if (c.fa < .35 || rnd() > c.fa * 1.2 || bil(f.rd, u, v) < 20 || bil(f.sd, u, v) > -8 || bil(f.lk, u, v) < 1.2 || onDio(u, v)) continue;
+      const sp = scr(u, v, hh); if (ROADS.some(r => segD(sp[0], sp[1], r.p) < 9) || PLACES.some(p => Math.hypot(p.u - sp[0], (p.v - sp[1]) * 1.3) < 34)) continue;
+      const w = flat(u, v), h = lerp(2.1, 3.5, rnd()), k = rnd();
+      pines.setMatrixAt(m, m4.compose(p3.set(w[0], hh - .25, w[1]), q.setFromAxisAngle(up, rnd() * 6.28), sc.set(h * .3, h, h * .3)));
+      pines.setColorAt(m, cl.setRGB(lerp(.075, .12, k), lerp(.15, .215, k), lerp(.13, .17, k))); m++;
     }
     pines.count = m; add(pines, m);
     const fb = flat(-200, 1300), fe = flat(2100, -100);
