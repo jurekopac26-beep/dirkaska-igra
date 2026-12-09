@@ -163,6 +163,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `ujarras-dan-dirke`
+
+Dan dirke na progi Ujarrás (`js/world-ujarras-dan.js`, PR #1678, UKAZ 15.55). Na cesti 224 dirke še ni bilo, zato je razporeditev po smernicah FIA za varnost na reliju (2024): zapore stranskih cest s stožci in rdeče-belim trakom, redarji v oranžnem, zdravniki v belem, reševalno in gasilsko vozilo ob startu, malo gledalcev samo na dveh velikih ovinkih in pri razgledišču; vse za ograjo, brez napisov in znamk. Slike: `docs/slike/ujarras-dan-dirke/` (start, ovinek, cilj; A, B, C).
+
+1. **Ok, A: zeleni trak na kolih kot po smernicah (priporočeno, privzeto v kodi).**
+2. B: jeklene ograje ob startu in cilju, kupi gum na ostrih ovinkih.
+3. C: samo zapore, redarji in vozila, brez trakov in gledalcev.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
