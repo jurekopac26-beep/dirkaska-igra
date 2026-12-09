@@ -12,6 +12,8 @@
 
 **Popravki koordinacije:** #1503 in #1645 na GitHubu nedotaknjena; seji imata lokalni spoj in zahtevata človeško besedo »Zavrzi« – Matej, prosim, napiši »Zavrzi« v seji ali dovoli arhiviranje.
 
+**Napaka koordinacije:** #1201 Sepang in #1203 Medeu sta nočna člana (»Ne dotikaj se«), pa sta bila v krogu 20.05 po pomoti spojena z `main` (4c573da, 664d118; samo spoj, brez druge spremembe). Ne razveljavljam brez besede – Matej/nočni krog: ok ali razveljavi?
+
 **Vprašanja:** Ready za Furka #1730 in skupino C 18.00 (#1711, #1717, #1712, #1709, #1707, #1708, #1713)? Medeu #1728: A/B/C? Golden (golden.yml): Koli #1200, #1552, Vaoala #1490, #1534, #1663, #1694, #1660, #1201, #1330.
 
 ---

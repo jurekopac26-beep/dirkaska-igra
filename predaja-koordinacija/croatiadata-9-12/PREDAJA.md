@@ -93,3 +93,20 @@ Seja tek :50 (session_01BFNqNJyS8FeMN6bpgPjkda) samo preverja in poroča koordin
 - Novo 19.55: GwEc #1508, J9BV #1558, Lg98 #1402, K9Ud #1278, KXds #1276, K4B8 #763.
 - Pravilo 2 h (10.15) za tuje PR; nočni člani (ne dotikaj): #1067 #1201 #1203 #1255 #1560 #1637 #1650 #1656 #657 #663 #666 in drugi v #1672–#1676.
 - send_later: 19:17Z, 19:37Z, 19:57Z (STANJA), nato urni krog.
+
+## Dopolnitev 20.20 (predaja novi koordinaciji)
+- Krog 20.05 končan, 10 sej arhiviranih: #1330, #1532 bb87e2a, #1602 68a241f, #1660 c5d0d4c, #1661 09a4ac6, #1201 4c573da, #1203 664d118, #1515 9456c65, #1516 de63204 (**12 testov pade** – v pregled), #743 (lokalno brez spora, GitHub dirty).
+- **Napaka:** #1201 in #1203 sta nočna člana, pa sta bila spojena z main. Prijavljeno v STANJU 20.20 (vprašanje Mateju: ok ali razveljavi). Brez besede ne razveljavljaj.
+- Tečejo (polni ID-ji, otroci stare koordinacije session_01BFNqNL8269iXRQWfvAko58 – `children:true` jih ne pokaže, uporabi get_session):
+  - M7Lg session_01BFNqNM7LgiuQydBVSjA9BA (#1654 dan dirke, Fable)
+  - KXEJ session_01BFNqNKXEJuZagiU4jR8Dm7 (#1678 dan dirke, Fable)
+  - J7JN session_01BFNqNJ7JNQnXfrDY7aFAom (#1721 dan dirke, Fable; Update Environment NE odobri – sporočeno 20.19)
+  - KWUA session_01BFNqNKWUAkrrjC2VmAdMfn (#1643 CI + Ready)
+  - JyJB session_01BFNqNJyJBz7V4y2KdVoky1 (preleti kamera 2 serija 3)
+  - JLTt session_01BFNqNJLTtTngrn1LmfEWoL (C #1708, #1713)
+  - FEck session_01BFNqNJFEckmLc6HyQJMbJh (#1356 spor)
+  - Jqhn session_01BFNqNJqhnTD8awW5XHeRxq (#1503 STOP, čaka človeški »Zavrzi«), MYfh session_01BFNqNMYfhP3itZiw7Sd7Ek (#1645 STOP, isto) – arhiviraj šele pri unpushed_work false.
+- Kandidati za polnjenje (najprej preveri »Ne dotikaj se«, nočne člane, zadnji commit < 2 h): #1267, #1259, #1245, #1240, #1190, #1212, #1095, #840, #788, #783, #758. Poraba: jure.kopac26 in partyslo 99 %, koordinacijo vodi biketraveler (#1625); croatiadata brez Matejevega poročila → previdno.
+- Golden čaka (golden.yml): #1200, #1552, #1490, #1534, #1663, #1694, #1660, #1201, #1330.
+- Urnik: STANJE 20.40 (19:37Z), 21.00 (19:57Z, zadnje 20-min), nato vsako uro. Nova koordinacija nastavi svoje send_later; stara izbriše svoje.
+- Pošta prebrana do 19:17Z.
