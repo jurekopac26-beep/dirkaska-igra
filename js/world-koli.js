@@ -5,12 +5,12 @@
    The upper Ylä-Kolintie climbs out of the taiga to Ylä-Koli under the bare summit of Ukko-Koli (347 m, 253 m over the lake Pielinen). Its own
    things, all merged into the scenery's chunks (no draw calls of their own):
    - the quartzite: the white quartzite of Ukko-Koli and Akka-Koli in tilted slabs, stepping down the dip in clusters, a thin snow cap on the flatter
-     ones; thick on the ridge east of the finish (x 1350-1650, z 1640-2190 in the game: crest over ~310 m) and beside the upper road where it is
-     steep or high (the upper road from ~2.4 km on, 4-60 m off the asphalt);
+     ones; thick on the ridge east of the finish (x 1050-1350, z 2135-2685 in the game: crest over ~310 m) and beside the upper road where it is
+     steep or high (the upper road from ~3.1 km on, 4-60 m off the asphalt);
    - the tykky: tall spruces under thick crown snow and rime, bent into white columns with a little green showing, above ~270 m (the village, the
      ridge, the summit), 5-150 m off the road; lower down the shared builder's snowy spruces;
    - the birches of the lower slopes: bare white trunks with dark marks and a black foot, thin dark twigs, in groups of one to three at the forest's
-     edge beside the lower road up to ~2.4 km (6-40 m out);
+     edge beside the lower road up to ~3.1 km (6-40 m out);
    - the taiga itself (S.trees): denser, spruce before pine 2 : 1, taller (9-19 m); the summit's bare rock kept clear of trees;
    - Ylä-Koli's buildings (S.bld): walls in the Finnish red and yellow ochre, white and grey timber; dark and grey sheet roofs.
    - the places by the road from OpenStreetMap (O-28-49, the second round): the 60 m lattice mast by the finish, the funicular over the hairpin
@@ -27,45 +27,51 @@
   const QZ = [[0.78, 0.78, 0.77], [0.72, 0.72, 0.71], [0.84, 0.83, 0.81], [0.66, 0.66, 0.66]];   // quartzite: pale to mid grey (against the snow)
   const SNOWC = [0.93, 0.95, 0.99], RIME = [0.88, 0.91, 0.96], NEEDLE = [0.16, 0.26, 0.17], NEEDLE2 = [0.2, 0.31, 0.2];
   const BIRCH = [0.9, 0.89, 0.85], BIRCH2 = [0.84, 0.83, 0.79], FOOT = [0.3, 0.27, 0.25], MARK = [0.2, 0.19, 0.18], TWIG = [0.34, 0.25, 0.24];   // (the winter crown of the birch: a red-brown haze)
-  const SUMMIT = [1514, 1960];   // Ukko-Koli's top in the game's DEM (x east, z south)
+  const SUMMIT = [1209.7, 2455.2];   // Ukko-Koli's top in the game's DEM (x east, z south)
   let PLAN = null;   // (the positions keepOut chose, drawn by extra)
 
   /* ---- the places by the road from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the map of 28. 11. 2026, api.openstreetmap.org),
      in the game's metres (the import's origin, tools/proga-uvoz.mjs geo()); only those within ~60 m of the road ---- */
   const OSM = {
     // the funicular from the lower car park over the hairpin up to the hotel (railway=funicular, layer 1), and its stairs (117 steps, handrail)
-    funi: [[1227.6, 1791.5], [1229.4, 1787.8], [1270.5, 1757.2], [1312.8, 1724.4]],
+    funi: [[923.3, 2286.7], [925.1, 2283], [966.2, 2252.4], [1008.5, 2219.6]],
     // the concrete stairs with handrails: beside the funicular; up from the finish to the summit's path (70 and 58 steps); at the hotel's wall
-    steps: [[[1225.7, 1798.3], [1270.5, 1757.2], 117], [[1393.2, 1776], [1412.2, 1795.5], 70], [[1420.4, 1803.2], [1441.5, 1815.7], 58], [[1316.2, 1713.1], [1314.4, 1706.8], 10]],
-    mast: [1361, 1858.8, 60],   // (man_made=mast, a lattice tower, 60 m)
-    zebra: [1217.5, 1777.1],   // (highway=crossing, crossing:markings=yes: from the bus stop to the upper car park)
-    bikes: [1221.9, 1776.9, 12],   // (bicycle_parking=stands, 12 places)
-    board: [236.3, 1157.5],   // (tourism=information, information=map: the ski tracks' map at the start, no text drawn)
+    steps: [[[921.4, 2293.5], [966.2, 2252.4], 117], [[1088.9, 2271.2], [1107.9, 2290.7], 70], [[1116.1, 2298.4], [1137.2, 2310.9], 58], [[1011.9, 2208.3], [1010.1, 2202], 10]],
+    mast: [1056.7, 2354, 60],   // (man_made=mast, a lattice tower, 60 m)
+    // the zebra crossings (highway=crossing with markings): from the bus stop to the upper car park; in Koli's village on the road from Merilänranta
+    // (9. 12. 2026, nodes 3805529367, 1955854125, 1955854109: the last two on raised tables, traffic_calming=table, drawn flat)
+    zebra: [[913.2, 2272.3], [-338.1, 230.4], [-370.8, 277.3], [-365.2, 331.3]],
+    bikes: [917.6, 2272.1, 12],   // (bicycle_parking=stands, 12 places)
+    // (tourism=information, information=map: the ski tracks' map by the lower road; the village's map at the junction, node 5928944666; no text drawn)
+    board: [[-68, 1652.7], [-362.5, 292.7]],
     // the bus stops (highway=bus_stop; shelter=no, bench=no, bin=no: a sign on a pole only): the two at the Jerontie turning, the one under Ukko-Koli;
     // on the lower road (9. 12. 2026) the two of Ylä-Kolintie and the two at Suopelto (nodes 801071958, 801072443, 801072710, 9764370745)
     // (nodes 6270986172, 801072184, 6270986173)
-    stops: [[461.7, 1397.7], [518.3, 1480.4], [1228.8, 1808.1], [11.0, 255.1], [42.0, 327.2], [133.1, 846.1], [151.6, 888.1]],
-    tap: [1339.6, 1754.7],   // (man_made=water_tap, amenity=drinking_water, node 14077985736: past the finish, 11 m from the road)
-    wall: [[1303.2, 1697.4], [1308.6, 1709.5], [1314.4, 1706.8], [1315.5, 1706.3], [1321.4, 1718.9]],   // (barrier=retaining_wall)
-    // the groomed ski tracks (piste:type=nordic, classic and skating), the parts near the road
-    ski: [[[1371.7, 1806.9], [1367.6, 1823.5], [1371.8, 1854], [1372.6, 1861.9], [1379.7, 1872.3], [1384.5, 1877.9], [1387.9, 1884], [1396.8, 1889.9], [1401.4, 1896.1], [1407.6, 1907.3]],
-      [[1211.1, 1498.9], [1196.4, 1490.8], [1187, 1485.9], [1182, 1481.3], [1176.7, 1477.7], [1170.6, 1472.4], [1162, 1465], [1152.4, 1460.2], [1138.7, 1454.7], [1099.9, 1458], [1095.1, 1471.2], [1092.8, 1481.6], [1090.8, 1508.3], [1088.1, 1535.2], [1087.5, 1541.5], [1085.6, 1555.2], [1083.4, 1566.1], [1081.7, 1579.2], [1079.1, 1593.1], [1075.4, 1604.2], [1074.1, 1610.5], [1076.4, 1620.6], [1071.2, 1630.2], [1072, 1643.7], [1068.3, 1650.6], [1062.7, 1662.8], [1059.1, 1674.3], [1048, 1687.7], [1024.9, 1706.3], [1014.2, 1715.1]],
-      [[1263.6, 1637.8], [1258.9, 1647.6], [1256.7, 1653.6], [1256.3, 1663.4], [1257.1, 1670.7], [1261.9, 1682.7]]],
+    stops: [[157.4, 1892.9], [214, 1975.6], [924.5, 2303.3], [-293.3, 750.3], [-262.3, 822.4], [-171.2, 1341.3], [-152.7, 1383.3]],
+    tap: [1035.3, 2249.9],   // (man_made=water_tap, amenity=drinking_water, node 14077985736: past the finish, 11 m from the road)
+    wall: [[998.9, 2192.6], [1004.3, 2204.7], [1010.1, 2202], [1011.2, 2201.5], [1017.1, 2214.1]],   // (barrier=retaining_wall)
+    // the groomed ski tracks (piste:type=nordic, classic and skating), the parts near the road; the two that leave the village beside the road
+    // from Merilänranta (9. 12. 2026, ways 331144740, 330700998: their first metres)
+    ski: [[[-273.9, 143.2], [-219, 100.4], [-165.1, 44.6], [-118.4, -2.7], [-115.1, -68.3]],
+      [[-273.9, 143.2], [-279.5, 150.4], [-283.3, 152.5], [-286.7, 152.3], [-295, 144.8], [-310.7, 131.7], [-333.1, 115.2], [-355.8, 96.5], [-373.3, 82.6], [-400.2, 60.5]],
+      [[1067.4, 2302.1], [1063.3, 2318.7], [1067.5, 2349.2], [1068.3, 2357.1], [1075.4, 2367.5], [1080.2, 2373.1], [1083.6, 2379.2], [1092.5, 2385.1], [1097.1, 2391.3], [1103.3, 2402.5]],
+      [[906.8, 1994.1], [892.1, 1986], [882.7, 1981.1], [877.7, 1976.5], [872.4, 1972.9], [866.3, 1967.6], [857.7, 1960.2], [848.1, 1955.4], [834.4, 1949.9], [795.6, 1953.2], [790.8, 1966.4], [788.5, 1976.8], [786.5, 2003.5], [783.8, 2030.4], [783.2, 2036.7], [781.3, 2050.4], [779.1, 2061.3], [777.4, 2074.4], [774.8, 2088.3], [771.1, 2099.4], [769.8, 2105.7], [772.1, 2115.8], [766.9, 2125.4], [767.7, 2138.9], [764, 2145.8], [758.4, 2158], [754.8, 2169.5], [743.7, 2182.9], [720.6, 2201.5], [709.9, 2210.3]],
+      [[959.3, 2133], [954.6, 2142.8], [952.4, 2148.8], [952, 2158.6], [952.8, 2165.9], [957.6, 2177.9]]],
     // the bare quartzite (natural=bare_rock) and its cliffs (natural=cliff) near the upper road
-    rock: [[[1267.7, 1818.4], [1271.7, 1835.2], [1279, 1847.9], [1289.1, 1859.5], [1293.4, 1868.5], [1302.1, 1884.7], [1305.6, 1903.4], [1305.3, 1916.9], [1298.5, 1928], [1290.7, 1931.2], [1275.2, 1928.8], [1268.5, 1925], [1259, 1903.6], [1256.8, 1885.8], [1255.5, 1876.6], [1252.8, 1864.1], [1249, 1849.3], [1241.9, 1836.3], [1238.1, 1819.2], [1236.2, 1805.4], [1233.5, 1797.8], [1226.5, 1779.2], [1221.1, 1762.9], [1218.6, 1752.7], [1218.6, 1747.5], [1217.7, 1737], [1215.5, 1725.6], [1216.3, 1724.5], [1218.4, 1728.1], [1224.5, 1747], [1233.5, 1759.7], [1238.9, 1766.2], [1243.8, 1769.2], [1256.3, 1783], [1263, 1796.8], [1266.8, 1806.8]],
-      [[1413.7, 1783], [1422.6, 1788.4], [1425, 1797], [1426.7, 1814.4], [1426.4, 1821.9], [1424.2, 1832.2], [1421.5, 1843.8], [1417.2, 1851.4], [1410.7, 1853.6], [1403.1, 1850.9], [1398.2, 1842.2], [1392.5, 1831.4], [1390.8, 1822.3], [1390.8, 1796.4], [1397.5, 1786.8], [1406.6, 1780]],
-      [[1241.9, 1670.2], [1244, 1679], [1246.9, 1688.7], [1246.5, 1698.4], [1245.6, 1706.8], [1243.8, 1713.8], [1241.1, 1713.7], [1238.9, 1709.8], [1236.9, 1705], [1236.2, 1690.1], [1236.1, 1677.8], [1235.6, 1668.4], [1232.3, 1663.7], [1224.3, 1653.9], [1219.7, 1648.4], [1221.5, 1646.4], [1224.4, 1645], [1231.4, 1649.9], [1235.4, 1655.7], [1241, 1663.7]],
-      [[1434.5, 1799.2], [1436.7, 1809.5], [1438, 1823.5], [1437.8, 1830.6], [1438.6, 1841.9], [1441.3, 1850.1], [1443.5, 1859.5], [1443.7, 1867.7], [1441.6, 1873.9], [1436.4, 1869.8], [1434.3, 1860.1], [1431, 1851.4], [1430.2, 1842.2], [1428.6, 1829.5], [1430.2, 1818.1], [1430.2, 1813.8], [1431, 1804.3], [1431, 1798.1]],
-      [[1286.2, 1637.3], [1282.3, 1643.8], [1277.8, 1650.2], [1273.2, 1658], [1274.8, 1665.7], [1276.3, 1669.5], [1280.7, 1677.1], [1282.1, 1683.3], [1280.9, 1688.7], [1277.7, 1692.2], [1271.9, 1689.1], [1268.2, 1685.6], [1263.5, 1671], [1263, 1663.4], [1264.5, 1652.6], [1266.4, 1646.1], [1272.4, 1636.9], [1274.2, 1630.8], [1276.8, 1627.5], [1290.2, 1627.8], [1302.2, 1629.7], [1317.1, 1637.4], [1323.2, 1638.8], [1331.2, 1641.4], [1337.1, 1647.3], [1338.4, 1659.1], [1338.1, 1666.5], [1333.2, 1664.4], [1325.9, 1659.2], [1319.5, 1650.7], [1314.1, 1641.2], [1305, 1636.1], [1296.8, 1634.7], [1290.9, 1634.5]]],
-    cliff: [[[1261.3, 1848.9], [1286.5, 1909.5]], [[1238.4, 1661.8], [1238.4, 1702.6]], [[1216.2, 1725.5], [1230.2, 1771.3]], [[1397.5, 1786.8], [1390.8, 1796.4], [1390.8, 1822.3]]],
+    rock: [[[963.4, 2313.6], [967.4, 2330.4], [974.7, 2343.1], [984.8, 2354.7], [989.1, 2363.7], [997.8, 2379.9], [1001.3, 2398.6], [1001, 2412.1], [994.2, 2423.2], [986.4, 2426.4], [970.9, 2424], [964.2, 2420.2], [954.7, 2398.8], [952.5, 2381], [951.2, 2371.8], [948.5, 2359.3], [944.7, 2344.5], [937.6, 2331.5], [933.8, 2314.4], [931.9, 2300.6], [929.2, 2293], [922.2, 2274.4], [916.8, 2258.1], [914.3, 2247.9], [914.3, 2242.7], [913.4, 2232.2], [911.2, 2220.8], [912, 2219.7], [914.1, 2223.3], [920.2, 2242.2], [929.2, 2254.9], [934.6, 2261.4], [939.5, 2264.4], [952, 2278.2], [958.7, 2292], [962.5, 2302]],
+      [[1109.4, 2278.2], [1118.3, 2283.6], [1120.7, 2292.2], [1122.4, 2309.6], [1122.1, 2317.1], [1119.9, 2327.4], [1117.2, 2339], [1112.9, 2346.6], [1106.4, 2348.8], [1098.8, 2346.1], [1093.9, 2337.4], [1088.2, 2326.6], [1086.5, 2317.5], [1086.5, 2291.6], [1093.2, 2282], [1102.3, 2275.2]],
+      [[937.6, 2165.4], [939.7, 2174.2], [942.6, 2183.9], [942.2, 2193.6], [941.3, 2202], [939.5, 2209], [936.8, 2208.9], [934.6, 2205], [932.6, 2200.2], [931.9, 2185.3], [931.8, 2173], [931.3, 2163.6], [928, 2158.9], [920, 2149.1], [915.4, 2143.6], [917.2, 2141.6], [920.1, 2140.2], [927.1, 2145.1], [931.1, 2150.9], [936.7, 2158.9]],
+      [[1130.2, 2294.4], [1132.4, 2304.7], [1133.7, 2318.7], [1133.5, 2325.8], [1134.3, 2337.1], [1137, 2345.3], [1139.2, 2354.7], [1139.4, 2362.9], [1137.3, 2369.1], [1132.1, 2365], [1130, 2355.3], [1126.7, 2346.6], [1125.9, 2337.4], [1124.3, 2324.7], [1125.9, 2313.3], [1125.9, 2309], [1126.7, 2299.5], [1126.7, 2293.3]],
+      [[981.9, 2132.5], [978, 2139], [973.5, 2145.4], [968.9, 2153.2], [970.5, 2160.9], [972, 2164.7], [976.4, 2172.3], [977.8, 2178.5], [976.6, 2183.9], [973.4, 2187.4], [967.6, 2184.3], [963.9, 2180.8], [959.2, 2166.2], [958.7, 2158.6], [960.2, 2147.8], [962.1, 2141.3], [968.1, 2132.1], [969.9, 2126], [972.5, 2122.7], [985.9, 2123], [997.9, 2124.9], [1012.8, 2132.6], [1018.9, 2134], [1026.9, 2136.6], [1032.8, 2142.5], [1034.1, 2154.3], [1033.8, 2161.7], [1028.9, 2159.6], [1021.6, 2154.4], [1015.2, 2145.9], [1009.8, 2136.4], [1000.7, 2131.3], [992.5, 2129.9], [986.6, 2129.7]]],
+    cliff: [[[957, 2344.1], [982.2, 2404.7]], [[934.1, 2157], [934.1, 2197.8]], [[911.9, 2220.7], [925.9, 2266.5]], [[1093.2, 2282], [1086.5, 2291.6], [1086.5, 2317.5]]],
 
     // the open fields beside the lower road (landuse=farmland w665923079, 9 m from the road at d 1280-1495; landuse=meadow w665922939 at d ~1280, 49 m out;
     // the map of 5. 12. 2026; on the lower road, 9. 12. 2026: landuse=farmland w665923083 7 m out at d ~155, landuse=meadow w665922940 44 m out at
     // d ~525): under the snow in winter, no trees on them
-    field: [[[302.2, 1198.9], [334.3, 1223.5], [356.7, 1243.6], [381.8, 1270.4], [420, 1325.3], [406.5, 1332.1], [378.9, 1347.7], [360.7, 1355.2], [350.7, 1347.5], [330.2, 1325.2], [319.3, 1316.7], [303.6, 1298.2], [293.2, 1271.7], [291.9, 1270.3], [288.4, 1261.9], [277.5, 1240], [278.1, 1221], [288.3, 1216.5], [295.3, 1211.3], [302.2, 1198.9]],
-      [[176.3, 1334.9], [168.5, 1318.7], [173.8, 1306.1], [197.2, 1290.7], [181.6, 1257.2], [168.1, 1261.8], [157.9, 1251.6], [138.3, 1258.2], [86.1, 1229.8], [87.9, 1111.1], [116.4, 1121.6], [122.8, 1138.6], [172.7, 1172.3], [198.7, 1186.7], [226.7, 1213.5], [234.4, 1212.9], [247.1, 1207.2], [262.9, 1223.1], [260.1, 1242.8], [259.7, 1275.3], [255.3, 1300.7], [224.2, 1314.6], [209.6, 1319], [197.6, 1326], [176.3, 1334.9]],
-      [[98.5, 110.8], [105.3, 122.2], [101.8, 133.8], [109.9, 143.0], [119.8, 152.4], [127.2, 185.6], [89.4, 202.8], [90.9, 209.5], [135.2, 198.9], [136.8, 212.1], [99.5, 221.0], [86.4, 218.4], [44.3, 237.4], [40.1, 246.5], [27.5, 248.3], [24.2, 238.4], [18.8, 228.6], [21.8, 217.9], [18.1, 199.1], [14.2, 179.7], [6.9, 152.4], [1.2, 153.8], [0.5, 129.5], [77.6, 91.7], [86.0, 94.1], [93.7, 103.2], [38.2, 138.4], [41.0, 147.3], [98.5, 110.8]],
-      [[-25.6, 537.1], [-63.8, 491.8], [-32.9, 466.1], [-15.4, 484.2], [-19.2, 509.0], [-14.3, 510.6], [0.4, 508.1], [4.6, 513.1], [-7.8, 520.1], [-22.0, 529.7], [-25.6, 537.1]]],
+    field: [[[-2.1, 1694.1], [30, 1718.7], [52.4, 1738.8], [77.5, 1765.6], [115.7, 1820.5], [102.2, 1827.3], [74.6, 1842.9], [56.4, 1850.4], [46.4, 1842.7], [25.9, 1820.4], [15, 1811.9], [-0.7, 1793.4], [-11.1, 1766.9], [-12.4, 1765.5], [-15.9, 1757.1], [-26.8, 1735.2], [-26.2, 1716.2], [-16, 1711.7], [-9, 1706.5], [-2.1, 1694.1]],
+      [[-128, 1830.1], [-135.8, 1813.9], [-130.5, 1801.3], [-107.1, 1785.9], [-122.7, 1752.4], [-136.2, 1757], [-146.4, 1746.8], [-166, 1753.4], [-218.2, 1725], [-216.4, 1606.3], [-187.9, 1616.8], [-181.5, 1633.8], [-131.6, 1667.5], [-105.6, 1681.9], [-77.6, 1708.7], [-69.9, 1708.1], [-57.2, 1702.4], [-41.4, 1718.3], [-44.2, 1738], [-44.6, 1770.5], [-49, 1795.9], [-80.1, 1809.8], [-94.7, 1814.2], [-106.7, 1821.2], [-128, 1830.1]],
+      [[-205.8, 606], [-199, 617.4], [-202.5, 629], [-194.4, 638.2], [-184.5, 647.6], [-177.1, 680.8], [-214.9, 698], [-213.4, 704.7], [-169.1, 694.1], [-167.5, 707.3], [-204.8, 716.2], [-217.9, 713.6], [-260, 732.6], [-264.2, 741.7], [-276.8, 743.5], [-280.1, 733.6], [-285.5, 723.8], [-282.5, 713.1], [-286.2, 694.3], [-290.1, 674.9], [-297.4, 647.6], [-303.1, 649], [-303.8, 624.7], [-226.7, 586.9], [-218.3, 589.3], [-210.6, 598.4], [-266.1, 633.6], [-263.3, 642.5], [-205.8, 606]],
+      [[-329.9, 1032.3], [-368.1, 987], [-337.2, 961.3], [-319.7, 979.4], [-323.5, 1004.2], [-318.6, 1005.8], [-303.9, 1003.3], [-299.7, 1008.3], [-312.1, 1015.3], [-326.3, 1024.9], [-329.9, 1032.3]]],
   };
   const inPoly = (x, z, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], b = pl[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   // (along a polyline every step metres: [x, z, heading, the metres so far])
@@ -141,12 +147,14 @@
 
   // the zebra: stripes 0.5 m wide, 0.5 m apart across the road, each 3 m along it (on the asphalt, 0.036 m up as at Bangsaen)
   function zebra(scen, A) {
-    const T = A.T, [x, z] = OSM.zebra, i = A.vrNear(x, z).i; if (i < 0) return 0;
-    const h = T.hd[i], fx = Math.cos(h), fz = Math.sin(h), nx = T.nx[i], nz = T.nz[i], y = T.hy[i] + 0.036, w = T.w, cx = T.px[i], cz = T.pz[i], g = scen.get(cx, cz), wc = [0.95, 0.95, 0.93];
-    let n = 0;
-    for (let o = -w + 0.4; o + 0.5 < w - 0.3; o += 1.0, n++) {
-      const P = (u, v) => [cx + fx * u + nx * v, y, cz + fz * u + nz * v];
-      g.quadUp(P(-1.5, o), P(-1.5, o + 0.5), P(1.5, o + 0.5), P(1.5, o), [wc, wc, wc, wc]);
+    const T = A.T, wc = [0.95, 0.95, 0.93]; let n = 0;
+    for (const [x, z] of OSM.zebra) {
+      const nr = A.vrNear(x, z), i = nr.i; if (i < 0 || nr.dd > 12) continue;
+      const h = T.hd[i], fx = Math.cos(h), fz = Math.sin(h), nx = T.nx[i], nz = T.nz[i], y = T.hy[i] + 0.036, w = T.w, cx = T.px[i], cz = T.pz[i], g = scen.get(cx, cz);
+      for (let o = -w + 0.4; o + 0.5 < w - 0.3; o += 1.0, n++) {
+        const P = (u, v) => [cx + fx * u + nx * v, y, cz + fz * u + nz * v];
+        g.quadUp(P(-1.5, o), P(-1.5, o + 0.5), P(1.5, o + 0.5), P(1.5, o), [wc, wc, wc, wc]);
+      }
     }
     return n;
   }
@@ -175,10 +183,11 @@
     return n;
   }
 
-  // the ski tracks' map at the start: a pale board on two wooden posts under a little roof, facing the road; on it only coloured lines (the
-  // tracks), no text
-  function board(scen, A) {
-    const T = A.T, [x, z] = OSM.board, nr = A.vrNear(x, z); if (nr.i < 0) return 0;
+  // the maps (the ski tracks', the village's): a pale board on two wooden posts under a little roof, facing the road; on it only coloured lines,
+  // no text
+  function boards(scen, A) { return OSM.board.reduce((a, b) => a + board(scen, A, b), 0); }
+  function board(scen, A, [x, z]) {
+    const T = A.T, nr = A.vrNear(x, z); if (nr.i < 0) return 0;
     const i = nr.i, face = Math.atan2(T.pz[i] - z, T.px[i] - x), rot = face + Math.PI / 2, y = A.vrGround(x, z), g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot);
     for (const u of [-0.8, 0.8]) A.box(g, x + c * u, y - 0.2, z + s * u, 0.12, 2.3, 0.12, rot, WOOD);
     A.box(g, x, y + 1.0, z, 1.6, 1.0, 0.06, rot, BOARD);
@@ -318,26 +327,26 @@
     // the summit's bare rock: no trees on its top
     push(SUMMIT[0], SUMMIT[1], 35);
     // the quartzite of the ridge: a jittered grid over the crest (high, or steep and high), within the terrain's reach of the road
-    for (let gx = 1354; gx <= 1654; gx += 13) for (let gz = 1640; gz <= 2190; gz += 13) {
+    for (let gx = 1050; gx <= 1350; gx += 13) for (let gz = 2135; gz <= 2685; gz += 13) {
       const x = gx + (R() - 0.5) * 11, z = gz + (R() - 0.5) * 11, h = gH(x, z), sl = A.vrSlope(x, z);
-      if (h < 168 || !(sl > 0.25 || h > 183) || A.vrDist(x, z) > 185 || R() > 0.55) continue;
+      if (h < 178 || !(sl > 0.25 || h > 193) || A.vrDist(x, z) > 185 || R() > 0.55) continue;
       const size = 2.2 + R() * 3.2; if (!free(x, z, size) || clash(x, z, size)) continue;
       P.rock.push([x, z, size]); take(x, z, size, size * 0.8);
     }
     // the quartzite beside the upper road: where it is steep, high or rock (9-60 m out)
     const sEnd = S0 + T.len;
-    for (let s = S0 + 2380; s < sEnd; s += 8) for (const sd of [-1, 1]) {
+    for (let s = S0 + 3090; s < sEnd; s += 8) for (const sd of [-1, 1]) {
       if (R() > 0.5) continue;
       const i = T.idx(s), o = 9 + Math.pow(R(), 1.3) * 50, x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, h = gH(x, z);
-      if (!(A.vrSlope(x, z) > 0.3 || h > 158 || A.vrLC(x, z) === 4)) continue;
+      if (!(A.vrSlope(x, z) > 0.3 || h > 168 || A.vrLC(x, z) === 4)) continue;
       const size = 1.6 + R() * (o < 18 ? 1.4 : 2.6); if (!free(x, z, size) || clash(x, z, size)) continue;
       P.rock.push([x, z, size]); take(x, z, size, size * 0.8);
     }
-    // the tykky spruces: above ~270 m (h 128 over the DEM's base), forest or open, off the runs, not too steep, 5-150 m from the road
+    // the tykky spruces: above ~270 m (h 138 over the DEM's base), forest or open, off the runs, not too steep, 5-150 m from the road
     const cand = [];
-    for (let gx = 984; gx <= 1664; gx += 8) for (let gz = 1570; gz <= 2200; gz += 8) {
+    for (let gx = 680; gx <= 1360; gx += 8) for (let gz = 2065; gz <= 2695; gz += 8) {
       const x = gx + (R() - 0.5) * 7, z = gz + (R() - 0.5) * 7, h = gH(x, z), lc = A.vrLC(x, z), dr = A.vrDist(x, z);
-      if (h < 128 || (lc !== 0 && lc !== 1) || dr > 150 || A.vrSlope(x, z) > 0.9 || Math.hypot(x - SUMMIT[0], z - SUMMIT[1]) < 30) continue;
+      if (h < 138 || (lc !== 0 && lc !== 1) || dr > 150 || A.vrSlope(x, z) > 0.9 || Math.hypot(x - SUMMIT[0], z - SUMMIT[1]) < 30) continue;
       if (lc === 0 && R() < 0.6) continue;
       cand.push([x, z, roadOff(x, z)]);
     }
@@ -345,8 +354,8 @@
     // (first those 7-45 m from the road, which the camera behind the car sees, then the rest out to the ridge)
     cand.sort((a, b) => (a[2] >= 7 && a[2] <= 45 ? 0 : 1) - (b[2] >= 7 && b[2] <= 45 ? 0 : 1));
     for (const [x, z] of cand) { if (P.tyk.length >= 110) break; if (!free(x, z, 1.5) || roadOff(x, z) < 5 || clash(x, z, 2)) continue; P.tyk.push([x, z, 7 + R() * 6]); take(x, z, 2, 2.5); }
-    // the birches: in groups of 1-3 at the forest's edge beside the lower road up to ~2.4 km (6-40 m out)
-    for (let s = S0; s < S0 + 2380 && P.bir.length < 200; s += 6) for (const sd of [-1, 1]) {
+    // the birches: in groups of 1-3 at the forest's edge beside the lower road up to ~3.1 km (6-40 m out)
+    for (let s = S0; s < S0 + 3090 && P.bir.length < 200; s += 6) for (const sd of [-1, 1]) {
       if (R() > 0.35) continue;
       const i = T.idx(s), o = 6 + R() * 34, x0 = T.px[i] + T.nx[i] * sd * o, z0 = T.pz[i] + T.nz[i] * sd * o, lc = A.vrLC(x0, z0);
       if (lc > 2) continue;
@@ -355,7 +364,7 @@
     }
     // the OSM places: the trees kept off them
     const line = (pl, r) => { for (const p of along(pl, 3)) push(p[0], p[1], r); };
-    push(OSM.mast[0], OSM.mast[1], 6); push(OSM.board[0], OSM.board[1], 3); push(OSM.bikes[0], OSM.bikes[1], 6);
+    push(OSM.mast[0], OSM.mast[1], 6); for (const b of OSM.board) push(b[0], b[1], 3); push(OSM.bikes[0], OSM.bikes[1], 6);
     line(OSM.funi, 3); line(OSM.wall, 2); for (const st of OSM.steps) line([st[0], st[1]], 2.5);
     for (const pl of OSM.ski) for (const p of along(pl, 4)) { const o = roadOff(p[0], p[1]); if (o > 3 && o < 70) push(p[0], p[1], 3.5); }
     // the bare quartzite the map has beside the upper road (natural=bare_rock): its outcrops on a jittered grid inside each polygon, 5-60 m out;
@@ -394,7 +403,7 @@
     }
     const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
     const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff),
-      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: board(scen, A), stops: stops(scen, A), tap: tap(scen, A),
+      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A),
       ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
     out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
     World.ext.koli.plan = P;   // (for the checks: tests/browser)
