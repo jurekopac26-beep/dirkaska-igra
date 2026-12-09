@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odločitve croatiadata</title>
+<meta name="claude:search" content="Odločitve za dirkaško igro: list za listom vprašanje s sliko, na katerem klikneš eno od ponujenih izbir ali napišeš komentar. Izbira se shrani sproti, priporočena možnost je označena. Deluje kot drsna predstavitev z gumbi naprej in nazaj in na koncu pregled vseh odgovorov.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: delovni list dirkalne kontrole, jasen in hiter; ena odločitev na list.
+   IDEA: list odločitev komisarja ob progi, z robnikom zgoraj.
+   PICTURE: slika iz igre ali proge zavzame levo polovico vsakega lista.
+   COLOUR and TYPE: bel papir / asfalt ponoči, rdeča robnika kot poudarek; Barlow Condensed + Barlow.
+   LAYOUT: zgoraj trak z napredkom, spodaj drsni listi; slika levo, izbire desno, pod 760px eno pod drugim. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#111214);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#151515,#ecebe6);--mut:light-dark(#5d5c57,#a6a59f);--red:light-dark(#c8102e,#ff5b62);--line:light-dark(#d8d6ce,#34353b);--sel:light-dark(#151515,#ecebe6);--selink:light-dark(#fff,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.kerb{height:10px;background:repeating-linear-gradient(90deg,var(--red) 0 28px,light-dark(#fff,#ecebe6) 28px 56px)}
+header{padding:20px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(30px,4.4vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nav{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 16px Barlow,sans-serif;cursor:pointer}
+.nav:disabled{opacity:.4;cursor:default}
+#cnt{font:600 17px "Barlow Condensed",sans-serif;color:var(--mut);white-space:nowrap}
+#dots{display:flex;flex-wrap:wrap;gap:6px;padding:0 max(4vw,16px) 10px}
+#dots button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mut);font:600 13px Barlow,sans-serif;cursor:pointer;padding:0}
+#dots button.done{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+#dots button.cur{border-color:var(--red)}
+#st{margin:0 max(4vw,16px) 8px;font-size:14px;color:var(--mut)}
+#deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;align-items:flex-start;scrollbar-width:thin}
+.sl{flex:0 0 100%;scroll-snap-align:start;padding:8px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.pic{display:grid;gap:12px;align-items:start}
+.pic.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure button{display:block;width:100%;padding:0;border:0;background:#000;cursor:zoom-in}
+figure img{display:block;width:100%;max-height:58vh;object-fit:contain}
+figcaption{padding:8px 12px;font-size:14px;color:var(--mut)}
+.ph{aspect-ratio:16/10;border-radius:12px;display:grid;place-items:center;text-align:center;padding:20px;background:repeating-linear-gradient(135deg,var(--card) 0 22px,var(--bg) 22px 44px);border:1px solid var(--line);font:700 clamp(28px,4vw,44px)/1.05 "Barlow Condensed",sans-serif}
+.ph small{display:block;font:500 15px Barlow,sans-serif;color:var(--mut);margin-top:8px}
+.meta{margin:0;font-size:14px;color:var(--mut)}
+.meta a{color:var(--red)}
+h2{font:700 clamp(26px,3.2vw,36px)/1.08 "Barlow Condensed",sans-serif;margin:6px 0 10px;text-wrap:balance}
+.q{margin:0 0 12px;font-size:17px;max-width:62ch;white-space:pre-line}
+details{margin:0 0 14px;color:var(--mut);font-size:15px}
+summary{cursor:pointer;min-height:32px}
+details p{white-space:pre-line;margin:6px 0}
+.opts{display:grid;gap:8px;margin:0 0 16px}
+.op{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px/1.4 Barlow,sans-serif;cursor:pointer}
+.op b{font:700 20px/1.1 "Barlow Condensed",sans-serif;color:var(--red);min-width:1.4em}
+.op em{grid-column:2;font-style:normal;font-size:13px;font-weight:600;color:var(--red)}
+.op.on{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.op.on b,.op.on em{color:inherit}
+.op:focus-visible,.nav:focus-visible,textarea:focus-visible,#dots button:focus-visible,.send:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-weight:600;margin-bottom:4px}
+textarea{width:100%;font:16px/1.45 Barlow,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:8px}
+.send{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--red);color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}
+.state{font-size:14px;color:var(--mut)}
+.state.ok{color:var(--ink);font-weight:600}
+.end{grid-template-columns:minmax(0,1fr)}
+.end ol{padding-left:1.4em;max-width:80ch}
+.end li{margin:0 0 10px}
+.end li span{color:var(--mut)}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgb(0 0 0 / .82)}
+dialog img{max-width:96vw;max-height:88vh;display:block}
+dialog button{position:fixed;top:12px;right:12px}
+@media(max-width:760px){.sl{grid-template-columns:minmax(0,1fr);gap:18px}.pic{order:2}.pic.two{grid-template-columns:minmax(0,1fr)}figure img{max-height:46vh}}
+@media(prefers-reduced-motion:reduce){#deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="kerb"></div>
+<header>
+  <div>
+    <h1>Odločitve croatiadata</h1>
+    <p class="sub">Na vsakem listu klikni izbiro ali napiši komentar. Vse se shrani sproti, seje nadaljujejo po tvojem odgovoru.</p>
+  </div>
+  <div class="bar">
+    <button class="nav" id="prev" aria-label="Prejšnje vprašanje">‹ Nazaj</button>
+    <span id="cnt">Nalagam …</span>
+    <button class="nav" id="next" aria-label="Naslednje vprašanje">Naprej ›</button>
+  </div>
+</header>
+<nav id="dots" aria-label="Vprašanja"></nav>
+<p id="st">Povezujem shranjevanje …</p>
+<main id="deck" tabindex="-1"></main>
+<dialog id="lb"><img id="lbi" alt=""><button class="nav" id="lbx">Zapri</button></dialog>
+<script type="application/json" id="podatki">__PODATKI__</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const deck=$('#deck'),dots=$('#dots'),cnt=$('#cnt'),st=$('#st');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okImg=s=>/^img\/[\w.-]+$/.test(String(s))?s:'';
+const okUrl=u=>/^https:\/\//.test(String(u))?u:'';
+const hhmm=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString('sl-SI',{hour:'2-digit',minute:'2-digit'})};
+let Q=[],A={},db=null,ready=false,cur=0;const busy={},queued={},local={};
+
+function slide(q,i,n){
+  const im=(q.slike||[]).filter(s=>okImg(s.src));
+  const pic=im.length?im.map(s=>`<figure><button type="button" class="zoom" data-src="${esc(s.src)}" aria-label="Povečaj sliko"><img src="${esc(s.src)}" alt="${esc(s.opis)}" loading="lazy"></button>${s.opis?`<figcaption>${esc(s.opis)}</figcaption>`:''}</figure>`).join('')
+    :`<div class="ph"><div>${esc(q.tema||q.naslov)}<small>${q.pr?'PR #'+esc(q.pr):''}</small></div></div>`;
+  const pr=q.pr?` · <a href="https://github.com/jurekopac26-beep/dirkaska-igra/pull/${encodeURIComponent(q.pr)}">#${esc(q.pr)}</a>`:'';
+  const links=(q.povezave||[]).filter(l=>okUrl(l.url)).map(l=>` · <a href="${esc(l.url)}">${esc(l.opis||'povezava')}</a>`).join('');
+  const opts=(q.moznosti||[]).map(o=>`<button type="button" class="op" data-k="${esc(o.k)}" aria-pressed="false"><b>${esc(o.k)}</b><span>${esc(o.opis)}</span>${o.k===q.priporoceno?'<em>priporočeno</em>':''}</button>`).join('');
+  return `<section class="sl" data-i="${i}" aria-label="Vprašanje ${i+1} od ${n}">
+  <div class="pic${im.length>1?' two':''}">${pic}</div>
+  <div>
+    <p class="meta">${i+1} / ${n} · ${esc(q.tema)}${pr}${links}</p>
+    <h2>${esc(q.naslov)}</h2>
+    <p class="q">${esc(q.vprasanje)}</p>
+    ${q.ozadje?`<details><summary>Ozadje in viri</summary><p>${esc(q.ozadje)}</p></details>`:''}
+    <div class="opts" role="group" aria-label="Izbire">${opts}</div>
+    <label for="c${i}">Komentar${(q.moznosti||[]).length?' (neobvezno)':''}</label>
+    <textarea id="c${i}" rows="3" placeholder="Druga rešitev, pogoj ali pojasnilo"></textarea>
+    <div class="row"><button type="button" class="send">Pošlji komentar</button><span class="state" aria-live="polite"></span></div>
+  </div></section>`;
+}
+function endSlide(){return `<section class="sl end" data-i="${Q.length}" aria-label="Pregled"><div><h2>Pregled odgovorov</h2><p class="q" id="sum1"></p><ol id="sum"></ol><div class="row"><button type="button" class="send" id="copy">Kopiraj odgovore</button><span class="state" id="cst"></span></div></div></section>`}
+
+function ansText(q){const a=A[q.id];if(!a)return '';const k=Array.isArray(a.odgovor)?a.odgovor.join('+'):(a.odgovor||'');return k}
+function paint(i){
+  const q=Q[i],a=A[q.id],s=deck.children[i];if(!s)return;
+  const ks=a?(Array.isArray(a.odgovor)?a.odgovor:[a.odgovor]):[];
+  s.querySelectorAll('.op').forEach(b=>{const on=ks.includes(b.dataset.k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const ta=s.querySelector('textarea');if(a&&a.opomba&&document.activeElement!==ta&&!ta.dataset.dirty)ta.value=a.opomba;
+  const el=s.querySelector('.state');el.classList.remove('ok');
+  if(busy[q.id])el.textContent='Shranjujem …';
+  else if(local[q.id])el.textContent=db?'Čaka na shranjevanje':'Ni shranjeno: uporabi »Kopiraj odgovore« na koncu';
+  else if(a){el.textContent='Shranjeno ob '+hhmm(a.odgovorjeno);el.classList.add('ok')}
+  else el.textContent='Odprto';
+}
+function paintAll(){Q.forEach((_,i)=>paint(i));dotsPaint();summary()}
+function dotsPaint(){[...dots.children].forEach((b,i)=>{b.classList.toggle('done',!!A[Q[i]?.id]);b.classList.toggle('cur',i===cur)});
+  const d=Q.filter(q=>A[q.id]).length;cnt.textContent=cur<Q.length?`${cur+1} od ${Q.length} · odgovorjenih ${d}`:`Pregled · odgovorjenih ${d} od ${Q.length}`;
+  $('#prev').disabled=cur===0;$('#next').disabled=cur>=Q.length}
+function summary(){const ol=$('#sum');if(!ol)return;ol.textContent='';
+  Q.forEach((q,i)=>{const li=document.createElement('li'),a=A[q.id];const t=document.createElement('strong');t.textContent=q.naslov+' ';li.append(t);
+    const s=document.createElement('span');s.textContent=a?(ansText(q)?'· '+ansText(q)+' ':'')+(a.opomba?'· »'+a.opomba+'«':''):'· še odprto';li.append(s);ol.append(li)});
+  $('#sum1').textContent=`Odgovorjenih ${Q.filter(q=>A[q.id]).length} od ${Q.length}. Koordinacija croatiadata odgovore prebere in jih preda sejam.`}
+
+function save(i,patch){
+  const q=Q[i],prev=A[q.id]||{};
+  const doc={id:q.id,pr:q.pr||'',naslov:q.naslov,odgovor:prev.odgovor??'',odgovor_opis:prev.odgovor_opis??'',opomba:prev.opomba??'',...patch,odgovorjeno:new Date().toISOString()};
+  A[q.id]=doc;
+  if(!db||!ready){local[q.id]=1;paint(i);dotsPaint();summary();return}
+  if(busy[q.id]){queued[q.id]=1;return}
+  busy[q.id]=1;delete local[q.id];paint(i);dotsPaint();summary();
+  Promise.resolve().then(()=>db.collection('odgovori').doc(q.id).set(doc)).then(()=>{busy[q.id]=0;paint(i);if(queued[q.id]){delete queued[q.id];Promise.resolve().then(()=>db.collection('odgovori').doc(q.id).set(A[q.id])).catch(()=>{})}})
+    .catch(e=>{busy[q.id]=0;local[q.id]=1;paint(i);deck.children[i].querySelector('.state').textContent='Napaka pri shranjevanju: '+(e&&e.message||e)});
+}
+function pick(i,k){
+  const q=Q[i],o=(q.moznosti||[]).find(x=>x.k===k),a=A[q.id];let val=k,op=o?o.opis:'';
+  if(q.vec){const set=new Set(a&&Array.isArray(a.odgovor)?a.odgovor:(a&&a.odgovor?[a.odgovor]:[]));set.has(k)?set.delete(k):set.add(k);val=[...set].sort();op=val.map(x=>(q.moznosti.find(m=>m.k===x)||{}).opis).join(' + ')}
+  const ta=deck.children[i].querySelector('textarea');
+  save(i,{odgovor:val,odgovor_opis:op,opomba:ta.value.trim()||(a&&a.opomba)||''});
+}
+function go(i){i=Math.max(0,Math.min(Q.length,i));const s=deck.children[i];if(s)deck.scrollTo({left:s.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+
+function build(){
+  const n=Q.length;deck.innerHTML=Q.map((q,i)=>slide(q,i,n)).join('')+endSlide();
+  dots.innerHTML=Q.map((q,i)=>`<button type="button" data-i="${i}" aria-label="Vprašanje ${i+1}: ${esc(q.naslov)}">${i+1}</button>`).join('');
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){cur=+e.target.dataset.i;dotsPaint()}},{root:deck,threshold:.6});
+  [...deck.children].forEach(s=>io.observe(s));
+  paintAll();
+}
+deck.addEventListener('click',e=>{
+  const s=e.target.closest('.sl');if(!s)return;const i=+s.dataset.i;
+  const op=e.target.closest('.op');if(op){pick(i,op.dataset.k);return}
+  if(e.target.closest('.send')&&e.target.id!=='copy'){const ta=s.querySelector('textarea');const v=ta.value.trim();if(!v){ta.focus();return}ta.dataset.dirty='';save(i,{opomba:v});return}
+  const z=e.target.closest('.zoom');if(z){$('#lbi').src=z.dataset.src;$('#lbi').alt=z.querySelector('img').alt;$('#lb').showModal();return}
+  if(e.target.id==='copy'){const txt='Odgovori croatiadata '+new Date().toLocaleString('sl-SI')+'\n'+Q.map((q,j)=>`${j+1}. ${q.naslov}${q.pr?' (#'+q.pr+')':''}: ${A[q.id]?(ansText(q)||'-')+(A[q.id].opomba?' · '+A[q.id].opomba:''):'odprto'}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>$('#cst').textContent='Kopirano.',()=>$('#cst').textContent='Kopiranje ni uspelo.')}
+});
+deck.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')e.target.dataset.dirty='1'});
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('#prev').addEventListener('click',()=>go(cur-1));$('#next').addEventListener('click',()=>go(cur+1));
+$('#lbx').addEventListener('click',()=>$('#lb').close());$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').close()});
+document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(document.activeElement.tagName)||$('#lb').open)return;if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+
+try{const d=JSON.parse(document.getElementById('podatki').textContent);Q=Array.isArray(d)?d.filter(q=>q&&q.id):[]}catch(e){Q=[]}
+if(Q.length)build();else cnt.textContent='Ni odprtih vprašanj';
+
+const tm=setTimeout(()=>{if(!ready)st.textContent='Shranjevanje se ne odziva. Izbire ostanejo, dokler je stran odprta; na koncu jih lahko kopiraš.'},10000);
+(async()=>{try{
+  const c=window.claude;const d=c&&c.use?await c.use('db'):null;
+  if(!d){clearTimeout(tm);st.textContent='Shranjevanje tu ni na voljo (odpri stran na claude.ai, prijavljen). Izbire lahko na koncu kopiraš.';return}
+  db=d;
+  db.collection('odgovori').onSnapshot(s=>{
+    if(s.metadata&&s.metadata.fromCache&&!ready)return;
+    clearTimeout(tm);
+    for(const x of s.docs){const v=x.data();const id=v.id||x.id;if(!local[id]&&!busy[id])A[id]=v}
+    const first=!ready;ready=true;st.textContent='Povezano: odgovori se shranjujejo sproti.';
+    if(first)Q.forEach((q,i)=>{if(local[q.id]){const v=A[q.id];delete local[q.id];save(i,{odgovor:v.odgovor,odgovor_opis:v.odgovor_opis,opomba:v.opomba})}});
+    if(Q.length)paintAll();
+  },e=>{clearTimeout(tm);st.textContent='Napaka povezave: '+(e&&e.message||e)});
+}catch(e){clearTimeout(tm);st.textContent='Shranjevanje ni na voljo: '+(e&&e.message||e)}})();
+}
+</script>
+</body>
+</html>

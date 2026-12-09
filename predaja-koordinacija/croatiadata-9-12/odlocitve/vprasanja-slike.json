@@ -1,0 +1,1634 @@
+[
+ {
+  "id": "livorno-ograja-abc",
+  "tema": "Realizem E – ograja Livorno, možnosti",
+  "pr": 657,
+  "vprasanje": "Kako naj bo ograja ob cesti na notranji strani ostrih ovinkov v Livornu? Seja je po tvojem odgovoru (nove slike z možnostmi) pripravila tri različice, vse v enakem kadru s kamero za avtom pri 845 m in 17170 m. Spremeni se samo videz; nevidna ograja in fizika sta enaki. #657 gre medtem na main z A, koda B in C je na veji realizem/e-ograja-moznosti.",
+  "moznosti": [
+   {
+    "k": "A",
+    "opis": "Kot na main: ograja se na pregibu prepogne čez sebe."
+   },
+   {
+    "k": "B",
+    "opis": "Ograja se ne prepogne: raven kos čez notranji vogal, ostane sklenjena."
+   },
+   {
+    "k": "C",
+    "opis": "Ograja se pred pregibom konča na stebričku in za njim začne znova (vrzel v vogalu)."
+   }
+  ],
+  "priporoceno": "B",
+  "slike": [
+   {
+    "src": "img/livorno-abc-A-845.webp",
+    "opis": "A, 845 m"
+   },
+   {
+    "src": "img/livorno-abc-A-17170.webp",
+    "opis": "A, 17170 m"
+   },
+   {
+    "src": "img/livorno-abc-B-845.webp",
+    "opis": "B, 845 m"
+   },
+   {
+    "src": "img/livorno-abc-B-17170.webp",
+    "opis": "B, 17170 m"
+   },
+   {
+    "src": "img/livorno-abc-C-845.webp",
+    "opis": "C, 845 m"
+   },
+   {
+    "src": "img/livorno-abc-C-17170.webp",
+    "opis": "C, 17170 m"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje seje #657, 9. 12. 12.35",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7549680767"
+   }
+  ],
+  "vir": "#1626 7549680767 (9. 12. 12.35, seja #657); prej odgovor »livorno-ograja« = 2",
+  "datum": "2026-12-09 12:35",
+  "naslov": "Livorno: ograja na pregibu (A, B ali C)",
+  "ozadje": "Vprašano: 2026-12-09 12:35\nVir: #1626 7549680767 (9. 12. 12.35, seja #657); prej odgovor »livorno-ograja« = 2"
+ },
+ {
+  "id": "vaoala-barve-sten",
+  "tema": "Realizem Vaoala – stavbe po OSM",
+  "pr": 1490,
+  "vprasanje": "Katere barve naj imajo stene hiš na Vaoali? Veja ima nevtralne svetle stene (»cB«, commit ff2f7be), kartica 8. 12. pa je predlagala pastelne. Od 991 stavb v OSM nobena nima podatka o barvi (building:colour), zato po pravilu »samo po virih« seja priporoča nevtralne.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Nevtralne svetle stene ostanejo (veja ostane taka)."
+   },
+   {
+    "k": "2",
+    "opis": "Pastelne stene po kartici 8. 12. (revert ff2f7be in nov golden)."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/vaoala-barve-sten-1.webp",
+    "opis": "620 m, prej"
+   },
+   {
+    "src": "img/vaoala-barve-sten-2.webp",
+    "opis": "620 m, zdaj (nevtralne)"
+   },
+   {
+    "src": "img/vaoala-barve-sten-3.webp",
+    "opis": "820 m, prej"
+   },
+   {
+    "src": "img/vaoala-barve-sten-4.webp",
+    "opis": "820 m, zdaj"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje 9. 12. 10.41",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7546836654"
+   }
+  ],
+  "vir": "#1626 7546836654 (9. 12. 10.41); prej #1626 7529249987 (8. 12. 20.51); opis #1490",
+  "datum": "2026-12-09 10:41",
+  "naslov": "Vaoala: barva sten hiš",
+  "ozadje": "Vprašano: 2026-12-09 10:41\nVir: #1626 7546836654 (9. 12. 10.41); prej #1626 7529249987 (8. 12. 20.51); opis #1490"
+ },
+ {
+  "id": "vaoala-vrstni-red",
+  "tema": "Realizem Vaoala – stavbe po OSM",
+  "pr": 1490,
+  "vprasanje": "#1490 vsebuje vejo #1237 (biketraveler, Vaoala brez stavb) in si z njo deli README.md, docs/proge/vaoala.md in js/world-vaoala.js. Odločiti je treba vrstni red na main. Seja priporoča, da gre najprej #1237, nato #1490; teme se ne združujejo. #1237 čaka še odgovor glede izletne cone 72 %.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Najprej #1237 na main, nato #1490; do takrat #1490 osnutek."
+   },
+   {
+    "k": "2",
+    "opis": "#1490 gre na main skupaj z osnovo #1237 in zapre oba PR."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/vaoala-vrstni-red-1.webp",
+    "opis": "Vaoala, cesta pri 1250 m"
+   },
+   {
+    "src": "img/vaoala-vrstni-red-2.webp",
+    "opis": "Vaoala v meniju (zdaj)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PR #1237",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1237"
+   },
+   {
+    "opis": "Vprašanje 9. 12. 10.41",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7546836654"
+   },
+   {
+    "opis": "Predlog 9. 12. 1.54",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7536393628"
+   }
+  ],
+  "vir": "#1626 7546836654 (9. 12. 10.41); #1626 7536393628 (9. 12. 1.54); delitev #382 7499376015 (8. 12.); izletna cona #1621 7539769433",
+  "datum": "2026-12-09 10:41",
+  "naslov": "Vaoala: kateri PR prej na main",
+  "ozadje": "Vprašano: 2026-12-09 10:41\nVir: #1626 7546836654 (9. 12. 10.41); #1626 7536393628 (9. 12. 1.54); delitev #382 7499376015 (8. 12.); izletna cona #1621 7539769433"
+ },
+ {
+  "id": "livorno-ograja",
+  "tema": "Realizem E – ograja Livorno",
+  "pr": 657,
+  "vprasanje": "Matej je 8. 12. ob 20.52 napisal, da »bA« ni ok za slike ograje in da so potrebne nove slike z 2–3 možnostmi. Opis #657 še vedno navaja »čaka uporabnikov ›ok‹«. Odločiti je treba, ali se pripravijo nove možnosti ali velja obstoječe.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ok na obstoječe slike ograje."
+   },
+   {
+    "k": "2",
+    "opis": "Seja pripravi nove slike z 2–3 možnostmi, nato izbira."
+   },
+   {
+    "k": "3",
+    "opis": "Ograja ostane stara (brez spremembe)."
+   }
+  ],
+  "priporoceno": "2",
+  "slike": [
+   {
+    "src": "img/livorno-ograja-1.jpg",
+    "opis": "Ograja pri 845 m"
+   },
+   {
+    "src": "img/livorno-ograja-2.jpg",
+    "opis": "Ograja pri 17170 m"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Matejev odgovor 8. 12.",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7529282022"
+   }
+  ],
+  "vir": "#1626 7529282022 (Matej, 8. 12. 20.52); #1626 7545979581 (Dodatek 10.06, #657 k croatiadata); opis #657",
+  "datum": "2026-12-09 10:06",
+  "naslov": "Livorno: nova ograja",
+  "ozadje": "Vprašano: 2026-12-09 10:06\nVir: #1626 7529282022 (Matej, 8. 12. 20.52); #1626 7545979581 (Dodatek 10.06, #657 k croatiadata); opis #657"
+ },
+ {
+  "id": "krasnahorka-sirina",
+  "tema": "Dodelava Krásna Hôrka",
+  "pr": 1235,
+  "vprasanje": "Po OSM je zgornji del ceste II/549 enopasoven z 8 izogibališči, v igri pa je cesta široka 9,2 m. Ozka cesta bi spremenila dirko 13 avtov in teste. Seja priporoča, da ostane kot zdaj.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Širina ostane kot zdaj (9,2 m)."
+   },
+   {
+    "k": "2",
+    "opis": "En pas z izogibališči kot v OSM (spremeni dirko 13 avtov in teste)."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/krasnahorka-sirina-1.webp",
+    "opis": "Prej"
+   },
+   {
+    "src": "img/krasnahorka-sirina-2.webp",
+    "opis": "Zdaj"
+   },
+   {
+    "src": "img/krasnahorka-sirina-3.webp",
+    "opis": "Kapelica ob cesti"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje 8. 12.",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7510469695"
+   }
+  ],
+  "vir": "#1626 7510469695 (8. 12. 9.08); opis #1235, vrstica 13",
+  "datum": "2026-12-08 09:08",
+  "naslov": "Krásna Hôrka: širina ceste",
+  "ozadje": "Vprašano: 2026-12-08 09:08\nVir: #1626 7510469695 (8. 12. 9.08); opis #1235, vrstica 13"
+ },
+ {
+  "id": "ella-narrow",
+  "tema": "Dodelava Ella",
+  "pr": 1631,
+  "vprasanje": "Na mostu (1315–1339 m) `def.narrow` postavi rob proge 1,6 m od roba ceste. To je meja proge, ne fizika vožnje. Pregled partyslo je vprašal, ali naj ostane; seja priporoča, da ostane.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Zožitev na mostu ostane."
+   },
+   {
+    "k": "2",
+    "opis": "Zožitev se odstrani."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/ella-narrow-1.webp",
+    "opis": "Prej (s = 1300 m)"
+   },
+   {
+    "src": "img/ella-narrow-2.webp",
+    "opis": "Zdaj (s = 1300 m)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Pregled partyslo",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7538159398"
+   }
+  ],
+  "vir": "opis #1631, vrstica 16; #1626 7538159398 (pregled partyslo 3.26); #1626 7538435991 (KONEC 3.41)",
+  "datum": "2026-12-09 03:41",
+  "naslov": "Ella: zožitev na mostu",
+  "ozadje": "Vprašano: 2026-12-09 03:41\nVir: opis #1631, vrstica 16; #1626 7538159398 (pregled partyslo 3.26); #1626 7538435991 (KONEC 3.41)"
+ },
+ {
+  "id": "sever-zapis",
+  "tema": "Dodelava Ella in Portobelo",
+  "pr": 1631,
+  "vprasanje": "V opisih prog (docs/proge) je zemljepisna širina zapisana s »S« (sever) in »J«, kot v 37 drugih opisih. Pregleda partyslo in koordinacija so želeli »N«, seja je to zavrnila zaradi enotnosti. Velja za #1631 in #1633.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ostane slovensko S/J, kot v vseh opisih."
+   },
+   {
+    "k": "2",
+    "opis": "Zamenjava na N/S (v teh dveh PR ali povsod)."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/sever-zapis-1.webp",
+    "opis": "Ella, zdaj"
+   },
+   {
+    "src": "img/sever-zapis-2.webp",
+    "opis": "Portobelo, zdaj"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PR #1633",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1633"
+   },
+   {
+    "opis": "Odgovor seje",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7538791353"
+   }
+  ],
+  "vir": "#1626 7538159398 in 7538158449 (pregleda partyslo); #1626 7538329763 (DOPOLNILO 3.35); #1626 7538435991, 7538791353 (seja)",
+  "datum": "2026-12-09 04:00",
+  "naslov": "Zapis zemljepisne širine (S/J ali N/S)",
+  "ozadje": "Vprašano: 2026-12-09 04:00\nVir: #1626 7538159398 in 7538158449 (pregleda partyslo); #1626 7538329763 (DOPOLNILO 3.35); #1626 7538435991, 7538791353 (seja)"
+ },
+ {
+  "id": "portobelo-opis",
+  "tema": "Dodelava Portobelo",
+  "pr": 1633,
+  "vprasanje": "Opis Portobela v meniju ne omenja več »Unescovega seznama«, zdaj piše »zgodovinske utrdbe ob zalivu« (commit aa86815). Seja čaka Matejev ok za besedilo.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ok, opis ostane tak."
+   },
+   {
+    "k": "2",
+    "opis": "Omemba Unesca se vrne v opis."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/portobelo-opis-1.webp",
+    "opis": "Prej"
+   },
+   {
+    "src": "img/portobelo-opis-2.webp",
+    "opis": "Zdaj"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "STANJE 3.57",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1621#issuecomment-7538724700"
+   }
+  ],
+  "vir": "#1621 7538724700 (STANJE 3.57: »#1633 besedilo opisa«); opis #1633",
+  "datum": "2026-12-09 03:57",
+  "naslov": "Portobelo: opis v meniju",
+  "ozadje": "Vprašano: 2026-12-09 03:57\nVir: #1621 7538724700 (STANJE 3.57: »#1633 besedilo opisa«); opis #1633"
+ },
+ {
+  "id": "zandvoort-vir",
+  "tema": "Dodelava Zandvoort",
+  "pr": 1217,
+  "vprasanje": "README (»Zasluge«) navaja Wikipedijo (CC BY-SA 4.0) kot vir za besedilo komentatorja o kraju. Pregled prosi Mateja ali Združevanje, da potrdi, ali je ta vir sprejemljiv.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Sprejemljivo za besedilo o kraju (z navedbo licence)."
+   },
+   {
+    "k": "2",
+    "opis": "Vir in besedilo se odstranita."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/zandvoort-vir-1.webp",
+    "opis": "Prej"
+   },
+   {
+    "src": "img/zandvoort-vir-2.webp",
+    "opis": "Zdaj"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Pregled, točka 2",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7537817162"
+   }
+  ],
+  "vir": "#1626 7537817162 (pregled 3.07, točka 2)",
+  "datum": "2026-12-09 03:07",
+  "naslov": "Zandvoort: vir za besedilo komentatorja",
+  "ozadje": "Vprašano: 2026-12-09 03:07\nVir: #1626 7537817162 (pregled 3.07, točka 2)"
+ },
+ {
+  "id": "preleti-osnova",
+  "tema": "Preleti šestih prog",
+  "pr": 1131,
+  "vprasanje": "Osnova #754 je bila 8. 12. ob 0.08 zaprta brez združitve, zato 45 preletov ni na main. #1131 zdaj nima veljavne osnove; seja predlaga, da se po #1643 preusmeri na main.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "#1131 po #1643 preusmeriti na main."
+   },
+   {
+    "k": "2",
+    "opis": "Ponovno odpreti #754 kot osnovo."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/preleti-osnova-1.webp",
+    "opis": "Prelet Krásna Hôrka"
+   },
+   {
+    "src": "img/preleti-osnova-2.webp",
+    "opis": "Pogled od zgoraj"
+   },
+   {
+    "src": "img/preleti-osnova-3.webp",
+    "opis": "Prelet Vaoala"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje 2.57",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7537621934"
+   }
+  ],
+  "vir": "#1626 7537621934 (2.57); #1626 7537813797 (3.07)",
+  "datum": "2026-12-09 03:07",
+  "naslov": "Preleti: nova osnova za #1131",
+  "ozadje": "Vprašano: 2026-12-09 03:07\nVir: #1626 7537621934 (2.57); #1626 7537813797 (3.07)"
+ },
+ {
+  "id": "promet-osnova",
+  "tema": "Promet po regijah",
+  "pr": 1402,
+  "vprasanje": "Osnova zbirka/promet-30-11 je 165 commitov za main. Odločiti je treba, ali #1402 preusmeriti neposredno na main ali najprej osvežiti osnovo.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "#1402 preusmeriti na main."
+   },
+   {
+    "k": "2",
+    "opis": "Osvežiti osnovo zbirka/promet-30-11."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/promet-osnova-1.webp",
+    "opis": "Veje zdaj (shema)"
+   },
+   {
+    "src": "img/promet-osnova-2.webp",
+    "opis": "Možnosti 1 in 2 (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje 2.57",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7537616062"
+   }
+  ],
+  "vir": "#1626 7537616062 (2.57); #1626 7538033484 (3.19)",
+  "datum": "2026-12-09 03:19",
+  "naslov": "Promet po regijah: osnova #1402",
+  "ozadje": "Vprašano: 2026-12-09 03:19\nVir: #1626 7537616062 (2.57); #1626 7538033484 (3.19)"
+ },
+ {
+  "id": "lombok-push",
+  "tema": "Dodelava Lombok",
+  "pr": 1640,
+  "vprasanje": "Commit c38e831 s testi iz pregleda partyslo (lombok.test 20/20) je sistem dovoljenj seje zavrnil in ga na GitHubu ni; veja je na 0c702fc. Odločiti je treba, kako testi pridejo na vejo.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Nova seja teste ponovno doda na 0c702fc in jih pushne."
+   },
+   {
+    "k": "2",
+    "opis": "Dovoliti push iz stare seje, če še obstaja."
+   },
+   {
+    "k": "3",
+    "opis": "Teste opustiti."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/lombok-push-1.webp",
+    "opis": "Zima, prej"
+   },
+   {
+    "src": "img/lombok-push-2.webp",
+    "opis": "Zima, zdaj"
+   },
+   {
+    "src": "img/lombok-push-3.webp",
+    "opis": "Stavba po OSM pri 4100 m"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Poročilo 3.57",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7538723320"
+   }
+  ],
+  "vir": "#1626 7538723320 (3.57); predaja #1621 7539853681 (5.00)",
+  "datum": "2026-12-09 05:00",
+  "naslov": "Lombok: testi, ki niso na GitHubu",
+  "ozadje": "Vprašano: 2026-12-09 05:00\nVir: #1626 7538723320 (3.57); predaja #1621 7539853681 (5.00)"
+ },
+ {
+  "id": "neskoncna-dmgmode",
+  "tema": "Neskončna vožnja s prometom",
+  "pr": 666,
+  "vprasanje": "`P.dmgMode = 2` v neskončni vožnji samo vklopi obstoječi model poškodb; model vožnje se ne spremeni. Pregled partyslo (točka 3) prosi za izrecno potrditev, predaja ob 5.00 to navaja kot odprto.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ok, poškodbe v neskončni vožnji vklopljene."
+   },
+   {
+    "k": "2",
+    "opis": "Brez mehanskih poškodb v neskončni vožnji."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/neskoncna-dmgmode-1.webp",
+    "opis": "Promet v neskončni vožnji (splošno)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Pregled partyslo",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/666#issuecomment-7533808686"
+   }
+  ],
+  "vir": "#666 7533808686 (pregled partyslo 8. 12. 23.51, točka 3); predaja #1621 7539853681",
+  "datum": "2026-12-09 05:00",
+  "naslov": "Neskončna vožnja: poškodbe vklopljene?",
+  "ozadje": "Vprašano: 2026-12-09 05:00\nVir: #666 7533808686 (pregled partyslo 8. 12. 23.51, točka 3); predaja #1621 7539853681"
+ },
+ {
+  "id": "garaza-skodabrez",
+  "tema": "Garaža – škoda in barvanje",
+  "pr": 1556,
+  "vprasanje": "`skodaBrez()` zapiše `tdgp-career` z on:false tudi, ko kariere ni. Pregled vpraša, ali to popraviti; test garaza-skoda-brez v CI primer pokriva.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Pustiti, kot je (test v CI pokriva primer)."
+   },
+   {
+    "k": "2",
+    "opis": "Popraviti v js/game.js po združitvi."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/garaza-skodabrez-1.webp",
+    "opis": "Škoda, prej"
+   },
+   {
+    "src": "img/garaza-skodabrez-2.webp",
+    "opis": "Škoda, potem"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Pregled",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7538377679"
+   }
+  ],
+  "vir": "#1626 7538377679 (pregled 3.37); opis #1556, vrstica 11",
+  "datum": "2026-12-09 03:37",
+  "naslov": "Garaža: zapis brez kariere",
+  "ozadje": "Vprašano: 2026-12-09 03:37\nVir: #1626 7538377679 (pregled 3.37); opis #1556, vrstica 11"
+ },
+ {
+  "id": "garaza-animacije",
+  "tema": "Garaža – animacije",
+  "pr": 1583,
+  "vprasanje": "Matej je pred odgovorom želel slike prej/potem za 8 animacij v garaži. Slike so zdaj tu: na vsaki levo prej (main), desno potem (#1583, commit 83a7776), vsaka animacija v dveh trenutkih. Žarometi so dvakrat, ker se animacija pri kozorogu razlikuje. Ok ali popravki?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ok, animacije iz #1583 gredo na main."
+   },
+   {
+    "k": "2",
+    "opis": "Potrebni popravki animacij (v komentar napiši, katere)."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/garaza-anim-turbo.webp",
+    "opis": "Turbo: potem se hauba odpre, roka 2 privije turbo, na koncu MOČ 380 kW → 410 kW"
+   },
+   {
+    "src": "img/garaza-anim-krilo.webp",
+    "opis": "Krilo: potem najprej priprava (roka očisti prag, zgornja sličica), nato krilo; trajanje potem 15,75 s, prej 9 s"
+   },
+   {
+    "src": "img/garaza-anim-aero.webp",
+    "opis": "Aero: potem najprej samovozeči voziček pripelje paket; trajanje potem 20,5 s, prej 15 s"
+   },
+   {
+    "src": "img/garaza-anim-zarometi-kozorog.webp",
+    "opis": "Žarometi na kozorogu: potem roka 1 prevzame žaromet, roka 2 podaja; trajanje potem 17 s, prej 9,5 s"
+   },
+   {
+    "src": "img/garaza-anim-zarometi.webp",
+    "opis": "Žarometi na muscle: skoraj enaki (muscle nima svojih žarometov)"
+   },
+   {
+    "src": "img/garaza-anim-platisca.webp",
+    "opis": "Platišča: potem se zlato platišče pokaže že ob nameščanju"
+   },
+   {
+    "src": "img/garaza-anim-gume.webp",
+    "opis": "Gume: enako zaporedje; potem je ob istem času ena stopnja manj"
+   },
+   {
+    "src": "img/garaza-anim-auspuh.webp",
+    "opis": "Auspuh: oba pri isti stopnji, potem ena stopnja manj"
+   },
+   {
+    "src": "img/garaza-anim-barvanje.webp",
+    "opis": "Barvanje: enak potek; potem steklena celica pred regalom"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Seznam animacij",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/blob/zbirna/garaza-12-06/docs/garaza-animacije.md"
+   },
+   {
+    "opis": "Zahteva po slikah",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7539015149"
+   }
+  ],
+  "vir": "#1626 7539015149 (4.13); #1626 7512346412 (8. 12. 9.25)",
+  "datum": "2026-12-09 04:13",
+  "naslov": "Garaža: 8 animacij",
+  "ozadje": "Vprašano: 2026-12-09 04:13\nVir: #1626 7539015149 (4.13); #1626 7512346412 (8. 12. 9.25)"
+ },
+ {
+  "id": "s0-vezava",
+  "tema": "Realizem S0 – Spa",
+  "pr": 668,
+  "vprasanje": "Vezava stavb na progo Spa čaka, da se Spa sprosti (15. 12.; #1614, #1479, #1275), in ok s slikami. Pregled predlaga razdelitev PR.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Počakati na sprostitev Spa, nato slike in ok."
+   },
+   {
+    "k": "2",
+    "opis": "Razdeliti PR zdaj (stavbe / ljudje in potke / Spa)."
+   },
+   {
+    "k": "3",
+    "opis": "Vezati zdaj, usklajeno s PR za Spa."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/s0-vezava-2.webp",
+    "opis": "Spa v meniju (zdaj)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Pregled",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7537942467"
+   },
+   {
+    "opis": "Predogled S0",
+    "url": "https://claude.ai/artifact/7DEF1TD7xU39YqD4H77rE6"
+   }
+  ],
+  "vir": "#1626 7537942467 (pregled 3.14); opis #668",
+  "datum": "2026-12-09 03:14",
+  "naslov": "Spa: vezava stavb (S0)",
+  "ozadje": "Vprašano: 2026-12-09 03:14\nVir: #1626 7537942467 (pregled 3.14); opis #668"
+ },
+ {
+  "id": "promet-avtoriksa",
+  "tema": "Promet Južna in Jugovzhodna Azija",
+  "pr": 1413,
+  "vprasanje": "Na seznamu vozil (docs/promet-jaz.md, vrstica 6) je triciklična avtorikša, fizika prometa pa ima 4 kolesa. Kartica avtoriksa-1413 je odprta od 3. 12.; vseh drugih 15 vozil je narejenih.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Avtorikšo izpustiti."
+   },
+   {
+    "k": "2",
+    "opis": "Tri kolesa samo kot videz; fizika prometa ostane 4-kolesna."
+   }
+  ],
+  "priporoceno": "2",
+  "slike": [
+   {
+    "src": "img/promet-avtoriksa-1.webp",
+    "opis": "Avtorikša še ni narejena. Za primerjavo: mini tovornjak 3,8 m te regije (avtorikša 2,7 m), 4 kolesa"
+   },
+   {
+    "src": "img/promet-avtoriksa-2.webp",
+    "opis": "Mikro hatchback 3,5 m, najmanjši narejeni avto regije"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Seznam vozil",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/blob/promet/regija-jaz/docs/promet-jaz.md"
+   }
+  ],
+  "vir": "opis #1413, vrstica 21; docs/promet-jaz.md vrstica 24 na promet/regija-jaz",
+  "datum": "2026-12-03",
+  "naslov": "Avtorikša na treh kolesih",
+  "ozadje": "Vprašano: 2026-12-03\nVir: opis #1413, vrstica 21; docs/promet-jaz.md vrstica 24 na promet/regija-jaz"
+ },
+ {
+  "id": "promet-viri-znamke",
+  "tema": "Promet Vzhodna Evropa",
+  "pr": 1408,
+  "vprasanje": "Naslova virov [1] in [4] v docs/promet-vev.md (spletni naslovi) vsebujeta ime znamke avtov. Pravilo prepoveduje znamke, zato seja predlaga zamenjavo z uradnim virom statistike.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Nadomestiti z uradnim virom (statistika registracij)."
+   },
+   {
+    "k": "2",
+    "opis": "Pustiti, ker gre samo za naslov vira."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/promet-viri-znamke-1.webp",
+    "opis": "Vira prej in po možnosti 1 (znamka prekrita)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Viri",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/blob/promet/regija-vev/docs/promet-vev.md"
+   }
+  ],
+  "vir": "opis #1408, vrstici 19 in 24 (P29)",
+  "datum": "2026-12-03",
+  "naslov": "Viri z imenom znamke",
+  "ozadje": "Vprašano: 2026-12-03\nVir: opis #1408, vrstici 19 in 24 (P29)"
+ },
+ {
+  "id": "eljem-odmev",
+  "tema": "Dodelava El Jem",
+  "pr": 1632,
+  "naslov": "El Jem: odmev motorja ob areni",
+  "vprasanje": "Odmev motorja ob zidu amfiteatra (skupna koda `js/sfx.js`) je seja umaknila iz #1632, ker je zaradi njega PR tekel v celotnem krogu testov in presegel 90 min. Zasnova ostane v commitu 093bca1. Kaj z odmevom?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ločen majhen PR z odmevom, ko bo prost celoten krog (#1632 gre naprej brez njega)."
+   },
+   {
+    "k": "2",
+    "opis": "Odmev opustimo; El Jem ostane brez njega."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/eljem-odmev-1.webp",
+    "opis": "El Jem pri 470 m: oboki amfiteatra levo ob cesti, kjer bi bil odmev"
+   },
+   {
+    "src": "img/eljem-odmev-2.webp",
+    "opis": "El Jem pri 300 m"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje 9. 12. 11.00",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626"
+   },
+   {
+    "opis": "PR #1632",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1632"
+   }
+  ],
+  "vir": "#1626 (9. 12. 11.00); opis #1632",
+  "datum": "2026-12-09 11:00",
+  "ozadje": "Vprašano: 2026-12-09 11:00\nVir: #1626, KONEC Dodelava El Jem"
+ },
+ {
+  "id": "hitri-krog-razdelitev",
+  "tema": "Trki M1 ročni krog",
+  "pr": 1391,
+  "naslov": "CI: hitri krog razdeliti na 4 dele",
+  "vprasanje": "Pri ročnem krogu Trki M1 (#1391) je bilo lokalno vse zeleno, CI pa je »Hitri krog« preklical pri časovni meji 90 min. Enako se je zgodilo pri Tuzli (#1636) in El Jemu (#1632). Predlog: hitri krog v `tests.yml` (vrstice 257–279) razdeliti na 4 vzporedne dele, da ne preseže meje.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Da: en majhen PR razdeli hitri krog na 4 dele (vodi seja Združevanje ali croatiadata)."
+   },
+   {
+    "k": "2",
+    "opis": "Ne: krog ostane, preklicane kroge ročno ponovi Združevanje."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/hitri-krog-razdelitev-1.webp",
+    "opis": "Hitri krog zdaj in razdeljen na 4 dele (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Ugotovitve ročnega kroga",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1391#issuecomment-7547123988"
+   },
+   {
+    "opis": "KONEC 10.52",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7547126110"
+   }
+  ],
+  "vir": "#1391 7547123988; #1626 7547126110 (9. 12. 10.52)",
+  "datum": "2026-12-09 10:52",
+  "ozadje": "Vprašano: 2026-12-09 10:52\nVir: #1391 7547123988"
+ },
+ {
+  "id": "meni-kamere-crf",
+  "tema": "Meni kamere 1 in 2",
+  "pr": 1643,
+  "naslov": "Preleti v meniju: kakovost videa",
+  "vprasanje": "Preleti v meniju (#1643) so stisnjeni s kakovostjo CRF 38. Ponovni izris pri boljši kakovosti (CRF ~34) ni mogoč, ker v repozitoriju ni surovih sličic in zemljepisnih podatkov. Kaj naj naredimo?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "#1643 združimo s CRF 38; CRF 34 uporabimo pri naslednji seriji preletov ali ob izrisu Ujarrása po #1607."
+   },
+   {
+    "k": "2",
+    "opis": "#1643 počaka, da se preleti znova izrišejo pri CRF 34."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/meni-kamere-crf-1.webp",
+    "opis": "Prelet Río Hondo iz #1643 (CRF 38), sličica pri 4 s"
+   },
+   {
+    "src": "img/meni-kamere-crf-2.webp",
+    "opis": "Isto, sredina povečana 3×: mehkoba stiskanja"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "KONEC in vprašanje 11.16",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7547727071"
+   },
+   {
+    "opis": "PR #1643",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1643"
+   }
+  ],
+  "vir": "#1626 7547727071 (9. 12. 11.16)",
+  "datum": "2026-12-09 11:16",
+  "ozadje": "Vprašano: 2026-12-09 11:16\nVir: #1626 7547727071"
+ },
+ {
+  "id": "ghoufi-bivalisca",
+  "tema": "Dodelava Ghoufi",
+  "pr": 1197,
+  "naslov": "Ghoufi: vklesana bivališča",
+  "vprasanje": "Viri potrjujejo, da v Ghoufiju obstajajo vklesana bivališča in skalne plasti. Njihove mere, število in lega v igri (`world-ghoufi.js`) pa so privzete, ne izmerjene. Naj ostanejo kot privzeti videz?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Da, ostanejo; ko se pojavi nov vir (OSM), se lega popravi."
+   },
+   {
+    "k": "2",
+    "opis": "Ne, odstranimo jih, dokler ni vira za lego in mere."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/ghoufi-bivalisca-1.webp",
+    "opis": "#1197 pri 265 m: hiše vasi ob robu kanjona"
+   },
+   {
+    "src": "img/ghoufi-bivalisca-2.webp",
+    "opis": "Pri 330 m; bivališča so pod robom (260–385 m) in iz kamere za avtom skoraj niso vidna"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Komentar 11.34",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7548174723"
+   },
+   {
+    "opis": "PR #1197",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1197"
+   }
+  ],
+  "vir": "#1626 7548174723 (9. 12. 11.34)",
+  "datum": "2026-12-09 11.34",
+  "ozadje": "Vprašano: 2026-12-09 11.34\nVir: #1626 7548174723"
+ },
+ {
+  "id": "tuzla-mgm",
+  "tema": "Dodelava Tuzla",
+  "pr": 1636,
+  "naslov": "Tuzla: podnebje iz turške meteorološke službe",
+  "vprasanje": "Za vreme na Tuzli (#1636) so uporabljena podnebna povprečja turške državne meteorološke službe (MGM; dnevi z dežjem). To ni OSM ali višinski model. Je to sprejemljivo kot vir v »Zasluge«?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Da, sprejemljivo: gre samo za dejstva (številke), ne za prevzete podatke."
+   },
+   {
+    "k": "2",
+    "opis": "Ne, vreme nastavimo brez tega vira, MGM pa odstranimo iz »Zasluge«."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/tuzla-mgm-1.webp",
+    "opis": "#1636 pri 600 m, suho"
+   },
+   {
+    "src": "img/tuzla-mgm-2.webp",
+    "opis": "Isto mesto v dežju (verjetnost dežja iz podnebnih povprečij)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Komentar 10.48",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7547029132"
+   },
+   {
+    "opis": "PR #1636",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1636"
+   }
+  ],
+  "vir": "#1626 7547029132 (9. 12. 10.48)",
+  "datum": "2026-12-09 10.48",
+  "ozadje": "Vprašano: 2026-12-09 10.48\nVir: #1626 7547029132"
+ },
+ {
+  "id": "portobelo-panamalex",
+  "tema": "Dodelava Portobelo",
+  "pr": 1633,
+  "naslov": "Portobelo: vir PanamaLex brez licence",
+  "vprasanje": "V »Zasluge« za Portobelo (#1633) je kot vir za formacijo Ocú naveden PanamaLex, ki nima jasne licence. Ga obdržimo?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ostane kot vir dejstev, brez povezave."
+   },
+   {
+    "k": "2",
+    "opis": "Zamenjamo ga z drugim virom z jasno licenco, ali dejstvo odstranimo."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/portobelo-panamalex-1.webp",
+    "opis": "#1633 pri 1300 m: temne skale ob zalivu, dejstvo iz tega vira"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Komentar 10.49",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7547033752"
+   },
+   {
+    "opis": "PR #1633",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1633"
+   }
+  ],
+  "vir": "#1626 7547033752 (9. 12. 10.49)",
+  "datum": "2026-12-09 10.49",
+  "ozadje": "Vprašano: 2026-12-09 10.49\nVir: #1626 7547033752"
+ },
+ {
+  "id": "replay-rpk",
+  "tema": "Najboljše vožnje",
+  "pr": 663,
+  "naslov": "Posnetki: premik rpK",
+  "vprasanje": "#663 (Najboljše vožnje) v `js/game.js` premakne `rpK`, ki ohrani avte za posnetek rezultatov, iz `replayStart` v `rpPoseAll`. To ni del Najboljših voženj, pri ponovnem predvajanju pa je občutljivo. Seja ga bo zdaj jasno opisala v opisu PR. Kaj naj naredimo?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ostane v #663 z jasnim opisom; CI (`replay-cilj.test.mjs`) potrdi."
+   },
+   {
+    "k": "2",
+    "opis": "Ločimo ga v svoj PR."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/replay-rpk-1.webp",
+    "opis": "Premik vrstice v js/game.js in obe možnosti"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Komentar 10.49",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7547035318"
+   },
+   {
+    "opis": "PR #663",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/663"
+   }
+  ],
+  "vir": "#1626 7547035318 (9. 12. 10.49)",
+  "datum": "2026-12-09 10.49",
+  "ozadje": "Vprašano: 2026-12-09 10.49\nVir: #1626 7547035318"
+ },
+ {
+  "id": "preleti-24mb",
+  "tema": "Meni kamere 1 in 2",
+  "pr": 1643,
+  "naslov": "Preleti: 24 MB na PR",
+  "vprasanje": "#1643 doda 24 MB preletov za 20 prog. Kloni so zato težji, `sw.js` pa jih predpomni. Kako naj gredo preleti za nove proge v prihodnje?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ostane tako (do ~24 MB na PR), #1643 se združi takšen."
+   },
+   {
+    "k": "2",
+    "opis": "Prihodnje serije razdelimo v manjše PR (do ~10 MB), #1643 se združi takšen."
+   },
+   {
+    "k": "3",
+    "opis": "Tudi #1643 razdelimo."
+   }
+  ],
+  "priporoceno": "2",
+  "slike": [
+   {
+    "src": "img/preleti-24mb-1.webp",
+    "opis": "Velikost na PR po možnostih (shema)"
+   },
+   {
+    "src": "img/preleti-24mb-2.webp",
+    "opis": "Eden od preletov v meniju (Sakhir)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Komentar 10.48",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7547032739"
+   },
+   {
+    "opis": "PR #1643",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1643"
+   }
+  ],
+  "vir": "#1626 7547032739 (9. 12. 10.48)",
+  "datum": "2026-12-09 10.48",
+  "ozadje": "Vprašano: 2026-12-09 10.48\nVir: #1626 7547032739"
+ },
+ {
+  "id": "bathurst-prenos",
+  "tema": "Zaprti PR 8. 12.",
+  "pr": 1511,
+  "naslov": "Bathurst: prenos iz zaprtega #1213",
+  "vprasanje": "Zaprti #1213 (dodelava/bathurst) ima stezo na vrhu iz OSM (`js/world-bathurst-steza.js`), zavetja redarjev in razgledno ploščad (commita 39e8891, a9692d0). Odprti #1511 ima tla, kraje iz OSM in komentatorja, tega pa ne. Naj se prenese v #1511?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Da: stezo na vrhu, zavetja redarjev in ploščad prenese seja, ki vodi #1511."
+   },
+   {
+    "k": "2",
+    "opis": "Ne: Bathurst ostane, kot je v #1511."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/bathurst-prenos-1.webp",
+    "opis": "#1213 (zaprt) pri 3080 m: z razgledno ploščadjo"
+   },
+   {
+    "src": "img/bathurst-prenos-2.webp",
+    "opis": "#1511 zdaj pri 3080 m: brez ploščadi"
+   },
+   {
+    "src": "img/bathurst-prenos-3.webp",
+    "opis": "#1213 (zaprt) pri 2000 m"
+   },
+   {
+    "src": "img/bathurst-prenos-4.webp",
+    "opis": "#1511 zdaj pri 2000 m"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PR #1642 (zaprti PR 8. 12.)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1642"
+   },
+   {
+    "opis": "PR #1213 (zaprt)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1213"
+   }
+  ],
+  "vir": "opis #1642; docs/zaprti-pr-8-12.md",
+  "datum": "2026-12-09",
+  "ozadje": "Vprašano: #1642, docs/zaprti-pr-8-12.md (»odločitev: Matej«)\nVir: opis #1642; docs/zaprti-pr-8-12.md na croatiadata/zaprti-pr"
+ },
+ {
+  "id": "sakhir-prenos",
+  "tema": "Zaprti PR 8. 12.",
+  "pr": 1669,
+  "naslov": "Sakhir: prenos iz zaprtega #1198",
+  "vprasanje": "Zaprti #1198 (dodelava/sakhir) ima komentatorja, raziskavo po OSM in kartico (commiti 2721a22–2f1c688). Odprti #1669 ima že svojo raziskavo kraja (`docs/proge/sakhir.md`) in komentatorja, teh commitov pa ne. Je prenos še potreben?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ne: #1669 to že pokriva, #1198 ostane zaprt."
+   },
+   {
+    "k": "2",
+    "opis": "Da: razlike iz #1198 prenese seja, ki vodi #1669."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/sakhir-prenos-1.webp",
+    "opis": "#1669 pri 0 m: start, boksi, tribune"
+   },
+   {
+    "src": "img/sakhir-prenos-2.webp",
+    "opis": "#1669 pri 1200 m"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PR #1642 (zaprti PR 8. 12.)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1642"
+   },
+   {
+    "opis": "PR #1198 (zaprt)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1198"
+   }
+  ],
+  "vir": "opis #1642; docs/zaprti-pr-8-12.md",
+  "datum": "2026-12-09",
+  "ozadje": "Vprašano: #1642, docs/zaprti-pr-8-12.md (»odločitev: Matej«)\nVir: opis #1642; docs/zaprti-pr-8-12.md na croatiadata/zaprti-pr"
+ },
+ {
+  "id": "stare-seje-arhiv",
+  "tema": "Seje croatiadata",
+  "pr": 668,
+  "vprasanje": "Dve seji (za #668 in #1642) sta bili ob 5.00 v stanju PENDING od 1.18 in se nista nikoli zagnali. Preverjeno 9. 12. dopoldne: obe sta že arhivirani, delo sta prevzeli novi seji. Izbira 1 to samo potrdi.",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Arhivirati obe seji."
+   },
+   {
+    "k": "2",
+    "opis": "Obdržati."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/stare-seje-arhiv-1.webp",
+    "opis": "Obe seji ob 5.00 in zdaj (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Predaja 5.00",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1621#issuecomment-7539853681"
+   }
+  ],
+  "vir": "#1621 7539853681 (predaja 5.00)",
+  "datum": "2026-12-09 05:00",
+  "naslov": "Dve seji, ki se nista zagnali",
+  "ozadje": "Vprašano: 2026-12-09 05:00\nVir: #1621 7539853681 (predaja 5.00)"
+ },
+ {
+  "id": "varovalka-vrste",
+  "tema": "Koordinacija",
+  "pr": 382,
+  "naslov": "Polna vrsta Actions in nove seje",
+  "vprasanje": "V vrsti Actions je ob 11.52 113 zagonov (meja varovalke je 30, teče jih 15). Po varovalki iz opravila :50 pri več kot 30 zagonih v vrsti ne zaganjamo novih sej s kodo. Ukaz HITREJE (do 30 sej, ustavi ob 16.00 ali pri 90 %) vrste ne omenja. Koordinacija zdaj ravna po novejšem ukazu (HITREJE), vsaka seja pa potisne samo enkrat. Kaj velja?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "HITREJE velja ne glede na vrsto; vsaka seja en push, »Ready« enkrat."
+   },
+   {
+    "k": "2",
+    "opis": "Tekoče seje dokončajo, nove pa šele, ko je v vrsti 30 ali manj."
+   },
+   {
+    "k": "3",
+    "opis": "Nove seje samo za PR s sporom ali rdečim CI, dokler je vrsta nad 30."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/varovalka-vrste-1.webp",
+    "opis": "Vrsta ob 11.52: 113 zagonov, meja 30, teče 15 (shema)"
+   },
+   {
+    "src": "img/varovalka-vrste-2.webp",
+    "opis": "Tri možnosti (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Tabla #382",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/382"
+   }
+  ],
+  "vir": "preverjanje :50 croatiadata (9. 12. 11.52)",
+  "datum": "2026-12-09 11.52",
+  "ozadje": "Vprašano: 2026-12-09 11.52\nVir: seja preverjanja :50"
+ },
+ {
+  "id": "promet-statisticni-viri",
+  "tema": "Promet Južna Evropa",
+  "pr": 1406,
+  "naslov": "Promet: statistični viri v »Zasluge«?",
+  "vprasanje": "Promet (#1406) uporablja javno statistiko prodaje vozil (državni registri in združenja, npr. SURS) samo kot vir za izbor vozil. Viri so našteti v `docs/promet-jev.md`, v igri jih ni. Ali morajo biti vpisani tudi v README, »Zasluge«?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Ne: zadostuje `docs/promet-jev.md`, ker gre samo za dejstva (številke), ne za prevzete podatke."
+   },
+   {
+    "k": "2",
+    "opis": "Da: vse vire prometa vpišemo v »Zasluge« (ena vrstica na regijo)."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/promet-statisticni-viri-1.webp",
+    "opis": "Pot od statistike do vozil v igri in obe možnosti (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PREGLED #1406 (11.50)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7548564944"
+   },
+   {
+    "opis": "PR #1406",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1406"
+   }
+  ],
+  "vir": "#1626 7548564944 (9. 12. 11.50)",
+  "datum": "2026-12-09 11.50",
+  "ozadje": "Vprašano: 2026-12-09 11.50\nVir: #1626 7548564944"
+ },
+ {
+  "id": "garaza-skoda",
+  "tema": "Garaža dirka",
+  "pr": 1556,
+  "naslov": "Garaža: prikaz škode",
+  "vprasanje": "Kako naj garaža prikaže škodo na avtu po dirki (#1556)? Zdaj je privzeta možnost B.",
+  "moznosti": [
+   {
+    "k": "A",
+    "opis": "Samo udrtine."
+   },
+   {
+    "k": "B",
+    "opis": "Udrtine in manjkajoči deli (zdaj privzeto)."
+   },
+   {
+    "k": "C",
+    "opis": "Udrtine, manjkajoči deli in razpoke stekla."
+   }
+  ],
+  "priporoceno": "B",
+  "slike": [
+   {
+    "src": "img/garaza-skoda-1.webp",
+    "opis": "Možnosti A, B, C (docs/slike/garaza-detajl/moznosti-skode.webp)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PREGLED #1556 (11.57)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7548745223"
+   },
+   {
+    "opis": "PR #1556",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1556"
+   }
+  ],
+  "vir": "#1626 7548745223 (9. 12. 11.57)",
+  "datum": "2026-12-09 11.57",
+  "ozadje": "Vprašano: 2026-12-09 11.57\nVir: #1626 7548745223"
+ },
+ {
+  "id": "promet-dent",
+  "tema": "Promet",
+  "pr": 1405,
+  "naslov": "Trk prometnih vozil: pregled Trkov?",
+  "vprasanje": "PR-ji prometa (#1402 in regije, tudi #1405) dodajo v `js/core.js` poškodbe in odtrgana kolesa prometnih vozil ob trku (`Traffic._dent`, do 4 polni avti). Pravilo pravi »Trki samo Fable 5.2«. Ukaz 12.10: popravi ali razloži v opisu PR. Ali se to šteje kot Trki in gre pred main skozi pregled Trkov?",
+  "moznosti": [
+   {
+    "k": "A",
+    "opis": "Da: šteje kot Trki, pred main pregled Trkov (Fable 5.2)."
+   },
+   {
+    "k": "B",
+    "opis": "Ne: dovolj je razlaga v opisu PR, Združevanje nadaljuje."
+   }
+  ],
+  "priporoceno": "A",
+  "slike": [
+   {
+    "src": "img/promet-dent-1.webp",
+    "opis": "Možnosti A in B (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PREGLED #1405 (12.02)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7548878013"
+   },
+   {
+    "opis": "PR #1405",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1405"
+   }
+  ],
+  "vir": "#1626 7548878013 (9. 12. 12.02, pregled koordinacije jure.kopac26)",
+  "datum": "2026-12-09 12.02",
+  "ozadje": "Vprašano: 2026-12-09 12.02\nVir: #1626 7548878013"
+ },
+ {
+  "id": "sever-zima-shranjene",
+  "tema": "Vreme",
+  "pr": 1550,
+  "naslov": "Sever privzeto v zimi tudi za shranjene igre?",
+  "vprasanje": "Zbirka vreme (#1550) odpre severne proge (Harju, Silkeborg, Kågeröd, Koli) privzeto v zimi (`S.seaN`), tudi pri že shranjenih igrah. Naj tako ostane?",
+  "moznosti": [
+   {
+    "k": "A",
+    "opis": "Da, tudi pri shranjenih igrah (tako je zdaj)."
+   },
+   {
+    "k": "B",
+    "opis": "Samo nove igre; shranjene obdržijo izbrani letni čas."
+   }
+  ],
+  "priporoceno": "A",
+  "slike": [
+   {
+    "src": "img/sever-zima-1.webp",
+    "opis": "Možnosti A in B (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PREGLED #1550 (12.07)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7548999403"
+   },
+   {
+    "opis": "PR #1550",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1550"
+   }
+  ],
+  "vir": "#1626 7548999403 (9. 12. 12.07, pregled koordinacije jure.kopac26)",
+  "datum": "2026-12-09 12.07",
+  "ozadje": "Vprašano: 2026-12-09 12.07\nVir: #1626 7548999403"
+ },
+ {
+  "id": "promet-viri-kav",
+  "tema": "Promet Kavkaz in Srednja Azija",
+  "pr": 1409,
+  "naslov": "Viri z znamkami v povezavah (#1409)",
+  "vprasanje": "V `docs/promet-kav.md` (#1409) so znamke in modeli avtov v besedilu in v povezavah virov. Seja #1409 jih iz besedila že odstranjuje (pravilo: brez znamk). Kaj s povezavami virov, ki imajo znamko v naslovu ali URL? Isto načelo kot kartica »Viri z imenom znamke« (#1408): en odgovor lahko velja za oba.",
+  "moznosti": [
+   {
+    "k": "A",
+    "opis": "Odstrani: samo naslov vira brez znamke, povezavo nadomesti ali skrajšaj."
+   },
+   {
+    "k": "B",
+    "opis": "Pusti povezave (javni naslovi), znamke samo iz besedila."
+   }
+  ],
+  "priporoceno": "A",
+  "slike": [
+   {
+    "src": "img/promet-viri-kav-1.webp",
+    "opis": "Možnosti A in B (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PREGLED #1409 (12.08)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7549009248"
+   },
+   {
+    "opis": "PR #1409",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1409"
+   }
+  ],
+  "vir": "#1626 7549009248 (9. 12. 12.08, pregled koordinacije jure.kopac26)",
+  "datum": "2026-12-09 12.08",
+  "ozadje": "Vprašano: 2026-12-09 12.08\nVir: #1626 7549009248"
+ },
+ {
+  "id": "lombok-instance",
+  "tema": "Realizem Lombok",
+  "pr": 1493,
+  "naslov": "Lombok: 7-krat več instanc stavb",
+  "vprasanje": "Realizem Lombok (#1493) doda stavbe po OSM. V golden world.json (cel svet) je instanc 5.473 → 38.637 (×7), mrež 797 → 1.271, oglišč 1,13 → 1,14 milijona. perf.json v PR ni spremenjen, zato meje za zaslon (~300 klicev risanja, ~900 tisoč oglišč) še niso izmerjene. Ali to sprejmemo, če nočni perf ostane v mejah?",
+  "moznosti": [
+   {
+    "k": "A",
+    "opis": "Da, če nočni krog in perf.test ostaneta v mejah (≤300 klicev, ≤900 tisoč oglišč na zaslonu)."
+   },
+   {
+    "k": "B",
+    "opis": "Ne: pred main manj stavb (samo bližje cesti ali nižja podrobnost daleč)."
+   }
+  ],
+  "priporoceno": "A",
+  "slike": [
+   {
+    "src": "img/lombok-instance-1.webp",
+    "opis": "Številke prej in po ter možnosti A in B (shema)"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "PREGLED #1493 (12.53)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7550107423"
+   },
+   {
+    "opis": "PR #1493",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1493"
+   }
+  ],
+  "vir": "#1626 7550107423 (9. 12. 12.53, pregled koordinacije jure.kopac26)",
+  "datum": "2026-12-09 12.53",
+  "ozadje": "Vprašano: 2026-12-09 12.53\nVir: #1626 7550107423\nGolden je po 1bae94c spet enak main (ročni commiti v tests/golden so razveljavljeni)."
+ },
+ {
+  "id": "ograja-pregib-d",
+  "tema": "Realizem E – ograja Livorno, možnost D",
+  "pr": 657,
+  "naslov": "Livorno: ograja gre gladko kot cesta (D)?",
+  "vprasanje": "Po tvoji opombi (»ograja ima preostre robove, naj gre bolj tako kot cesta«) je seja pripravila možnost D: ograja na notranji strani ovinka gre gladko v loku ob robu ceste, brez ostrih robov, stebrički enakomerno po loku. Enak kader kot A, B, C (kamera za avtom). Spremeni se samo videz; nevidna ograja in fizika sta enaki. #657 gre medtem na main z A.",
+  "moznosti": [
+   {
+    "k": "D",
+    "opis": "Ok: ograja sledi cesti v loku, sklenjena (veja realizem/e-ograja-moznosti, ?pregib=d)."
+   },
+   {
+    "k": "B",
+    "opis": "Raven kos čez notranji vogal, ostane sklenjena."
+   }
+  ],
+  "priporoceno": "D",
+  "slike": [
+   {
+    "src": "img/ograja-lok-D-160.webp",
+    "opis": "D, 160 m (najostrejši ovinek)"
+   },
+   {
+    "src": "img/ograja-lok-D-845.webp",
+    "opis": "D, 845 m"
+   },
+   {
+    "src": "img/ograja-lok-D-17170.webp",
+    "opis": "D, 17170 m"
+   },
+   {
+    "src": "img/ograja-lok-A-160.webp",
+    "opis": "A (zdaj na main), 160 m"
+   },
+   {
+    "src": "img/ograja-lok-B-160.webp",
+    "opis": "B, 160 m"
+   },
+   {
+    "src": "img/ograja-lok-C-160.webp",
+    "opis": "C, 160 m"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje seje 12.55",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7550176910"
+   }
+  ],
+  "vir": "#1626 7550176910 (9. 12. 12.55); tvoja opomba na kartici »Livorno: ograja na pregibu« (11.41)",
+  "datum": "2026-12-09 12:55",
+  "ozadje": "A, B in C na 845 in 17170 m so na prejšnji kartici. Koda D je na veji realizem/e-ograja-moznosti (d584e3d)."
+ },
+ {
+  "id": "krasnahorka-ozka",
+  "tema": "Dodelava Krásna Hôrka – en pas",
+  "pr": 1235,
+  "naslov": "Krásna Hôrka: ozka cesta zdaj ali po popravku tekmecev?",
+  "vprasanje": "Izbral si en pas z izogibališči kot v OSM. Seja je cesto preizkusila: pri 4 m tekmec v vsaki dirki (8 od 8) zleti v Serpentini 3 in stoji 3,5 s do reševanja; pri 4,8 m v 2 od 8 dirk; pri 9,2 m nikoli. Ozka cesta brez spremembe logike tekmecev ne gre, zato je ozka cesta ni pushala.",
+  "moznosti": [
+   {
+    "k": "A",
+    "opis": "Cesta ostane 9,2 m; ozko šele, ko ločena seja (Trki/tekmeci) doda izogibanje na enem pasu."
+   },
+   {
+    "k": "B",
+    "opis": "Zoži zdaj; tekmeci bodo v Serpentini 3 obtičali, dokler se ne popravi."
+   }
+  ],
+  "priporoceno": "A",
+  "slike": [
+   {
+    "src": "img/krasna-ozka-1.webp",
+    "opis": "Preizkus 8 dirk s 13 avti pri treh širinah"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Vprašanje seje 12.56",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7550185516"
+   }
+  ],
+  "vir": "#1626 7550185516 (9. 12. 12.56); tvoj odgovor »2« na kartici »Krásna Hôrka: širina ceste« (12.09)",
+  "datum": "2026-12-09 12:56",
+  "ozadje": "OSM: zgornji del II/549 lanes=1, brez width, 8 izogibališč. #1235 ima spoj main in opis pushana (2122823)."
+ },
+ {
+  "id": "promet-viri-zev-sam",
+  "tema": "Promet po regijah – viri",
+  "pr": 1405,
+  "naslov": "Promet Zahodna Evropa (#1405) in Severna Amerika (#1403): kateri viri?",
+  "vprasanje": "Pregled jure.kopac26: #1405 v docs/promet-zev.md in komentarjih navaja komercialni zbiralnik podatkov, spletno stran prodajnih lestvic, dve združenji proizvajalcev, nevladno organizacijo in francosko ministrstvo; #1403 v docs/promet-sam.md tri zasebna podjetja za tržne podatke in uradno statistiko. README »Zasluge« jih ne omenja. Za #1408 si izbral uradno statistiko, za #1406 navedbo samo v docs. Naj velja enako tudi za #1405 in #1403?",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Da, kot #1408/#1406: komercialne vire in podjetja zamenjati z uradno statistiko; navedba samo v docs/promet-*.md, brez »Zasluge«."
+   },
+   {
+    "k": "2",
+    "opis": "Viri ostanejo; vse dodati v README »Zasluge«."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/promet-viri-zev-sam-1.webp",
+    "opis": "Vrste virov v #1405 in #1403 ter že sprejeti odločitvi"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Pregled #1405 (12.51)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7550073964"
+   },
+   {
+    "opis": "Pregled #1403 (12.51)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7550079692"
+   },
+   {
+    "opis": "PR #1405",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1405"
+   },
+   {
+    "opis": "PR #1403",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1403"
+   }
+  ],
+  "vir": "#1626 7550073964 in 7550079692 (jure.kopac26, 9. 12. 12.51); tvoja odgovora »promet-viri-znamke 1« (#1408) in »promet-statisticni-viri 1« (#1406)",
+  "datum": "2026-12-09 13.06",
+  "ozadje": "Seja za uradne vire (#1408/#1409) #1405/#1403 ni spremenila, ker odločitev zanju ni bila zapisana. Po tvojem odgovoru gre to v eno sejo."
+ },
+ {
+  "id": "promet-zbirni-sam",
+  "tema": "Promet po regijah – združevanje",
+  "pr": 1403,
+  "naslov": "Severna Amerika (#1403) in Južna Amerika v enem PR na main?",
+  "vprasanje": "#1402 (promet/regije → main) že nosi vozila Južne Amerike. #1403 (Severna Amerika) je naložen na promet/regije. Naj se #1403 spoji v promet/regije in gresta obe regiji na main skupaj z #1402 (en pregled, en perf, en pregled Trkov) ali vsak posebej? Do 15. 12. ostane še promet, pozneje samo proge in popravki (O-28-3).",
+  "moznosti": [
+   {
+    "k": "1",
+    "opis": "Da: #1403 se spoji v promet/regije; #1402 nese Južno in Severno Ameriko skupaj na main."
+   },
+   {
+    "k": "2",
+    "opis": "Ne: najprej #1402 (Južna Amerika) na main, nato #1403 kot svoj PR na main."
+   }
+  ],
+  "priporoceno": "1",
+  "slike": [
+   {
+    "src": "img/promet-zbirni-sam-1.webp",
+    "opis": "Pot obeh možnosti do main"
+   }
+  ],
+  "povezave": [
+   {
+    "opis": "Pregled #1403 z vprašanjem (12.51)",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/issues/1626#issuecomment-7550079692"
+   },
+   {
+    "opis": "PR #1402",
+    "url": "https://github.com/jurekopac26-beep/dirkaska-igra/pull/1402"
+   }
+  ],
+  "vir": "#1626 7550079692 (jure.kopac26, 9. 12. 12.51): »Naj se vozila SAM (in JA) združijo na main skupaj v enem zbirnem PR iz promet/regije?«",
+  "datum": "2026-12-09 13.06",
+  "ozadje": "Pravilo: celoten krog samo na zbirnih vejah (ena na temo, en pregled). Pred main obvezen pregled Trkov (tvoj »A« na kartici »Trk prometnih vozil«)."
+ }
+]

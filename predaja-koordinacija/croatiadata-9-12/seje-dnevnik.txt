@@ -1,0 +1,68 @@
+# 11.40 PREGLED popravki
+1631 session_01BFNqNLEaiqE57dUPwTz1kW
+1640 session_01BFNqNKh8PDBmVRTJDaVUTi
+1633 session_01BFNqNKUzsw8TSGkpcnba6w
+1632 session_01BFNqNHtecZbEMbmKipyEVA
+# 11.33 promet + zbirka
+1414 session_01BFNqNJriK9h4q6ZaxKCDnj
+1413 session_01BFNqNHexM86C3zcvECWETD
+1404 session_01BFNqNL3VUTBwRpCgxbaa5e
+1411 session_01BFNqNM3uoYfuAeP9BMY4CP
+1583 session_01BFNqNKSHQzFBDUNSFGrdTK
+# prej
+1409 session_01BFNqNJJmhDKakzgbbLQhKL
+1639 session_01BFNqNMRcXHrSNtRQiAFLtG
+1202 session_01BFNqNHJJdtpep6ELD5Wpmf
+1255 session_01BFNqNKm8UcPhQF9xSdt7NN
+1558 session_01BFNqNJ9z6grKizF8EUD7n5
+# 12.00 prenos
+1539 session_01BFNqNMSLBvfZeQ2KDnwWXT
+688+743 session_01BFNqNLWyTk6RWLescqjcjg
+672 session_01BFNqNJZNXYMGke7oxwrb9z
+679 session_01BFNqNMbP9z32C3TK1Bj1Bg
+1663 session_01BFNqNMJ7aiDj4YUsZYjutM
+1276 session_01BFNqNJQg9S5oX1Up7hHsD9
+# ČAKA NA ZAGON (omejitev): pošlji »Začni.« ko se sprosti mesto
+1278 session_01BFNqNHLKvc1hkT483vopTo ČAKA
+1519 session_01BFNqNMB9P2o5NHrFpgjMYz ČAKA
+# 12.00: arhivirano #1413 #1414 #1639 #1202 #1404 #1583 #1411 #1631 #1640 #1633; Začni. -> #1278 (session_01BFNqNHLKvc1hkT483vopTo), #1519 (session_01BFNqNMB9P2o5NHrFpgjMYz)
+# 12.03: #1632 El Jem KONEC fa9fac5, arhivirano; prošnja za prenos 7548818496; STANJE 12.03
+12.33 val9: #1235 #1631+#1633 #657 #1632 #1642 keepOut(#1200) — zagon prek podagenta; #1405 #1409 arhivirani; Začni. #1255; garaža: odločitev C
+12.40 prenos 12.45 (7549540002): 9 PR → val10 (#1653 #1456 #1399 #1415 #1416 #1417 #1418 #1424 #1444), Sonnet
+12.35 1235 dodelava/krasnahorka opus session_01BFNqNKgr1WP7bzC4hKuuw4 PENDING
+12.35 1631 dodelava/ella sonnet session_01BFNqNKzty2rkgG4G6vcofQ PENDING
+12.35 657 realizem/e-cesta-predmeti opus session_01BFNqNJxSLqaVcPEwsRrNxF PENDING
+12.35 1632 dodelava/eljem sonnet session_01BFNqNHV2JDLLh5SftW5j6i PENDING
+12.35 1642 croatiadata/zaprti-pr sonnet session_01BFNqNKG7EGTRSTDttU6o9p PENDING
+12.35 1200 popravek/world-gore-keepout sonnet session_01BFNqNJHUJWe29UJqsVtdpj PENDING
+12.42 1653 dodelava/lusail-noc sonnet session_01BFNqNML1Rtw482nkTk4f79 PENDING
+12.42 1456 optimizacija/izoard sonnet session_01BFNqNLGjTySPvesV8fLQU5 PENDING
+12.42 1399 perf/telefon-lombok sonnet session_01BFNqNGy6yFYWhRsFxzts9t PENDING
+12.42 1415 telefon/zvok sonnet session_01BFNqNJC9abiu8hAGYNzCHs PENDING
+12.42 1416 telefon/hud sonnet session_01BFNqNJMWPr1KDXydSgm9kn PENDING
+12.42 1417 telefon/delci sonnet session_01BFNqNHw5TnsCx9KVYQnGrk PENDING
+12.42 1418 telefon/meni-video sonnet session_01BFNqNJFC8Fjh9E7JfsUFU5 PENDING
+12.42 1424 telefon/meritev-zatikanja sonnet session_01BFNqNHMJDRphGa45dNZHQf PENDING
+12.42 1444 optimizacija/delez-gradnikov sonnet session_01BFNqNJeDjCAZ3ENDyojgVw PENDING
+12.36 #1653 Lusail ARHIVIRANA (že na main, KONEC objavljen)
+12.36 OPOMBA: Garaža session_01BFNqNJ9z6grKizF8EUD7n5 čaka na nohup test:related (začet 11:28Z, log t1556b.log) — ne zbudi se sama; ob krogu 11:52Z ji pošlji »preveri log, en push, KONEC«.
+12.36 #1444 PENDING ob 11:35Z — ob krogu preveri, sicer »Začni.«
+# 12.47: arhiviran #1424; Hakone pojasnilo push; deck 1796816407-2c58 (35 vpr.); #1626 7549825385; nove teme ni; garaža nudge ob ~11:49Z
+# KASNEJE: El Jem odmev motorja ob areni — ločen majhen PR, ko bo prost celoten krog (odločitev eljem-odmev 12.39). #657 možnost D (tekoča ograja) → VPRAŠANJE na #1626 → na stran Odločitve. Seje odlocitve-12-42 zaganja seja »Vprašanja na temo računa« (session_01BFNqNHvnrStAcJtekSEeQZ), ne jaz.
+# 12.57: arhivirani Hakone, #1552, #1493, garaža, #1632, #1399; viri #1405/#1403 → seja uradni viri (LGts); deck 1796817343-e5f1 (36, lombok-instance); #1626 7550126414; STANJE
+13.02 #1520 Garaža test pogodbe P80: session_01BFNqNMJhJwpDNPaecy8wRC (sonnet medium)
+13.02 #1217 Zandvoort rdeč brskalnik: session_01BFNqNJtePes2TZgZ2JyYe2 (sonnet medium)
+13.04 #1464 El Jem: session_01BFNqNHPmnkdWopgL4atjwC (sonnet medium)
+# 13.12 seznam jure 13.15 (7550446325): #1217 ustavljen (čaka #1643); prerazporejeni #1246 #1630 #1636 #1240 #1197 (partyslo), #1410 (jure) — pri nas niso tekli
+13.12 #1534 Zbirka realizem: session_01BFNqNJ8CC7ebtLDK1g6EjX
+13.12 #1553 Zbirka realizem izvedba: session_01BFNqNJHQqbjqvuCLNFm715
+13.12 #1403 Promet SAM: session_01BFNqNKewfcFJxRrm6EUKyB
+13.12 #1406 Promet JEV: session_01BFNqNJc5Uz6tXrLtjyTe7c
+13.12 #1407 Promet SEV: session_01BFNqNH9GArMs3hz6rGYA5m
+13.12 #666 Neskončna: session_01BFNqNHZnYsCp4jw9Z4Kyfh
+13.12 #1583 Zbirna garaža: session_01BFNqNKxR8vNDgzqFhfJ1fC
+13.12 #743 Svetovna igra: session_01BFNqNK6BRfVDcJpKDLkpm1
+13.14 #1217 session_01BFNqNJtePes2TZgZ2JyYe2 ustavljen: 4 nepushani commiti (merge 18295e6); NE arhiviraj; po združitvi #1643 ji reci push
+# 13.36 arhivirane (KONEC, unpushed false): #1403 #1520 #1464 #1534 #666 #1553 #1407 #743 #1583; teče #1406; #1534 ni Ready (perf gneca-spa 252>237)
+# 13.55 arhivirana #1406 (KONEC 74eb96b, unpushed false)
+# 13.55 nove (seznam-13-50): #1691 session_01BFNqNLcMAvQR6aYg2EBx7A · #1690 session_01BFNqNM8Ue8o9X9idj1DqEf · #1581 session_01BFNqNLYR3CVHz1MHFnrGhg · #1526 session_01BFNqNHmUFyokFTaGjqyuXh
