@@ -163,6 +163,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-izoard`
+
+Izoard, dan dirke (`js/world-izoard-dan.js`, veja `dodelava/izoard-dan-dirke`; raziskava `docs/proge/izoard-dan-dirke.md`): D902, zaprta za gorsko dirko, po francoskih pravilih (prefekture, zveza, signalizacija). Posnetkov dirke na Izoardu ni, zato je vse po pravilih. Samo grafika v kosih okolice (brez novih materialov in trkov; C največ 234 klicev risanja, 554 tisoč oglišč). Zdaj za zastavico: na `main` se ne vidi, dokler ni »ok«. Kaj naj bo?
+
+1. **B, srednje (priporočeno).** A, k temu okrogle bale slame na zunanji strani vseh serpentin, zeleno pletivo na notranji (kjer smejo gledalci), 17 mest z redarjem (rdeč jopič) in pomočnikom (rumen), beli nadstreški, belo reševalno vozilo z rdečim pasom in rdeče gasilsko na startu in na prelazu. Slike `docs/slike/izoard-dan-dirke/B-920.webp`, `B-4860.webp`.
+2. A, skromno: rdeč trak na zunanji strani vseh serpentin, bale na vsaki tretji, 8 redarskih mest z rumeno zastavo in gasilnikom, zapori pod startom in nad prelazom (rdeče-bela pregrada, stožci). Slike `A-920.webp`, `A-4860.webp`.
+3. C, polno: B, k temu 8 avtodomov na postajališčih pod prelazom z nekaj ljudmi in še ena tabla zapore. Slike `C-920.webp`, `C-4860.webp`.
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
