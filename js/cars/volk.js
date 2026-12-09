@@ -71,7 +71,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // rear quarter over the arch
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.12, 0.3], x: [[-2.4, -1.95], [-1.12, 0.12], [1.06, 2.2]] },
-      nalepke: { side: [[-0.95, -0.15], [0.05, 0.8]], y: [0.5, 0.78], hood: { x: [1.2, 1.8], z: [0.32, 0.6] }, roof: { x: [-1.0, -0.4] } },
+      nalepke: { side: [[0.05, 0.8], [-0.95, -0.15]], y: [0.5, 0.78], hood: { x: [1.2, 1.8], z: [0.32, 0.6] }, roof: { x: [-1.0, -0.4] } },
       soncni_pas: { x: [0.05, 0.15] }, zamasek: { x: -1.5, y: 0.78, z: 0.93, r: 0.045 },
       celjusti: { r: [0.075, 0.14], a: [70, 125] },
       // (sklop 3 · skriti deli, js/deli/skriti.js: each on the six in the bay over the front axle: the filter on its left, the turbo on its
