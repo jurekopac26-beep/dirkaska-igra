@@ -11,6 +11,7 @@
 //   --hz=60,120 (O-3-3, docs/telefon-enakomerne-slicice.md): umetna ura na mreži zaslona (povratni klic na vsak osvežitveni takt, sličica
 //   zasede toliko taktov, kolikor traja njen JS); izpiše razmik narisanih sličic (povp., najdaljši, nihanje = std. odklon), delo JS na sekundo
 //   in stanje avtov po 1200 korakih od zelene (z omejitvijo in brez enako: fizika ista; zelena pride na meji sličice, zato šteje od nje; primerljivo samo z --seme=<n>, sicer igra žreba iz skupnega Math.random). --naprava=hitri: telefon 844×390 z dotikom, CPU 1×.
+//   --cap30 (O-3-16 A): stalnih 30 sl./s od začetka (tdgp-cap30), sicer jih igra vklopi sama na telefonu pod ~45 sl./s (adaptive, ne ob tdgp-noadapt).
 //   node tools/zatikanje-start.mjs --zanka [--proge=spa,pembrey] [--avti=22] [--naprava=telefon,racunalnik] [--ponovi=2] [--lod='{"fb":0}'] [--izhod=pot.json]
 //   node tools/zatikanje-start.mjs [--proge=spa,killar,pembrey] [--avti=6,22,101] [--sek=5] [--cpu=4] [--prehodi=osnova,dohit,dohit4,sence,delci] [--izhod=pot.json]
 import { serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
@@ -127,11 +128,12 @@ async function ena(browser, base, id, avti, prehod) {
 const NAPRAVE = { telefon: { vp: { width: 844, height: 390 }, touch: true, cpu: 4 }, hitri: { vp: { width: 844, height: 390 }, touch: true, cpu: 1 }, racunalnik: { vp: { width: 1280, height: 720 }, touch: false, cpu: 1 } };
 async function zanka(browser, base, id, avti, nap, hz) {
   const N = NAPRAVE[nap], rivals = Math.min(avti - 1, MAXR[id] || 100);
-  const init = () => {
+  const init0 = () => {
     localStorage.setItem('tdgp-hzcap', '1');   // (omejitev na 60 sl./s nad 100 Hz tudi ob tdgp-noadapt, glej vs v js/game.js)
     const Z = window.__zz = { cbs: [], steps: 0, man: false }, raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => { if (Z.man) { Z.cbs.push(cb); return Z.cbs.length; } return raf((ts) => { if (Z.man) Z.cbs.push(cb); else cb(ts); }); };
   };
+  const init = process.argv.includes('--cap30') ? `(${init0})(); localStorage.setItem('tdgp-cap30', '1');` : init0;   // (--cap30: stalnih 30 sl./s od začetka, perf.cap30 v js/game.js)
   const seme = +arg('seme', '0'), qs = seme ? `?proga=${id}&seme=${seme}` : '';   // (--seme=<n>: igrin testni način, dirke ponovljive: stanje primerljivo)
   const { ctx, page } = await openGame(browser, base + '/index.html' + qs, { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, rivals, track: id === 'spa' ? 'jezero' : 'spa', sound: 1 }, N.vp, { seed: 12345, touch: N.touch, init });
   try {

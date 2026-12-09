@@ -42,3 +42,10 @@ Opomba (zunaj teme): pri 60 Hz `adaptive()` kakovosti ne vrne nikoli, ker povpre
 - zdaj 60 Hz = potem 60 Hz = potem 120 Hz (dvakrat) = `8cdcb4b5`. Pri 60 Hz je igra ista kot prej; pri 120 Hz zdaj da isto dirko kot 60 Hz.
 - zdaj 120 Hz: `160c40`, `eb1784bb` (dvakrat drugače): ob 1 koraku na sličico vsaka daljša sličica zamakne razporeditev korakov, potek dirke (vožnja in odzivi tekmecev na sličico) pa je od nje odvisen. Z omejitvijo sta vedno 2 koraka na sličico, zato je ponovljiva.
 - Ena izjema: tek s sličico 25 ms (3 koraki) je dal `70e88683` – isto kot zdaj pri 60 Hz ob zatiku.
+
+## Enakomernih 30 na šibkem telefonu (odločitev A, 8. 12. 2026; izvedba 9. 12.)
+
+Matej (kartica `telefon-1427-30fps-0712`): A — samodejno stalnih 30 sl./s, ko telefon ne doseže ~45; brez možnosti v meniju, ne samo ob varčevanju z baterijo.
+- `js/game.js`, `adaptive()`: samo na telefonu ali tablici (grob kazalec), ko so cenejši vzvodi porabljeni (vsi učinki dol, najnižja ločljivost) in so 3 okna po 2 s (6 s) med 22,2 in 35 ms (29–45 sl./s), se vklopi `perf.cap30`: `frame()` riše največ 30 sl./s (kot varčevanje z baterijo). Brez obvestila. Pod ~29 sl./s gre najprej po starem (sence).
+- Med omejitvijo okno ~33 ms ni počasnost: kakovost ne gre ne dol ne gor. Samo če telefon ne drži niti 30 (okno nad 36 ms), gre `adaptive()` dol kot prej.
+- Preizkus nazaj: ob premoru ali startu dirke po 15 oknih (30 s) z omejitvijo se izklopi za 2 okni; če je še pod ~45 sl./s, se vrne in čakanje se podvoji (do 120 oken). Samodejni testi (`tdgp-noadapt`) je ne vklopijo; orodje jo vklopi z `--cap30` (`tdgp-cap30`).
