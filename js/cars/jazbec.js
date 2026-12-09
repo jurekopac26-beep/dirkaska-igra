@@ -16,7 +16,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     stats: { power: 5, grip: 8, weight: 8, drift: 8 },
     expect: { t100: [3.31, 3.89], vmax: [220, 234], latG: [2.30, 2.40], d100: [22.8, 25.2] },
     price: 48000, pk: 'ta1', field: ['jazbec'],
-    paint: 0xff7a1a,   // (orange: the user's choice 4. 12. 2026, option 1)
     snd: { kind: 'i4', hz: 1.2, loud: 1.05 },
     partNames: { headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamps', tailR: 'right tail lamps' },
     parts: { set: 'car', ht: 1.26, y0: 0.2,

@@ -12,4 +12,4 @@ Lahek športni kupe s pogonom zadaj (FR), kategorija `sportni` (`ord` 12): dolg 
 
 Okvirna fizika iz potrjene veje je že znotraj ovojnice športnih (`tests/fleet.test.js`, ENVELOPE) in značilna za FR (živahen rep ob odvzemu plina in s plinom: `csp.liftP` 0,16, `pwr` 0,14, `tv` 1,25; drift na Jezeru nad SOKOL R 1374 in LISICA 924), zato ostane nespremenjena. V meniju je drugi najcenejši športni avto (za LISICA).
 
-Barva na slikah in v predstavitvi (odločitev uporabnika 3. 12. 2026, možnost 1 od treh): KONDOR GT oranžen, JAZBEC R rdeč, VOLK RS bel (`PLAYER_COLORS` 6 / 0 / 1, privzeto v `tools/novi-avti-3/slike.mjs`); v igri barvo izbere igralec.
+Barva JAZBEC R: oranžna `0xff7a1a` (`PLAYER_COLORS` 6; odločitev uporabnika 4. 12. 2026 ob 10.31, možnost 1, nadomesti rdečo iz odločitve 3. 12.), privzeto na slikah v `tools/novi-avti-3/slike.mjs`. Avto nima lastnega polja `paint`: v igri barvo izbere igralec iz skupne palete (privzeta barva v garaži bi prišla s `COLOR0` v `js/garage.js`, kar je imel nezdruženi #1500). Barvi KONDOR GT in VOLK RS sta v njunih PR.

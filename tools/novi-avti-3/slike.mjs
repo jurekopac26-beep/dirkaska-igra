@@ -10,8 +10,8 @@ const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..'
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
 const TRACK = flag('--proga', 'bathurst'), T = +flag('--t', '9'), OUT = path.resolve(flag('--out', path.join(ROOT, 'test-results', 'novi-avti-3')));
 // id, the paint (PLAYER_COLORS index in the race, the same colour in the showroom), the name on the picture
-const PAL = [0xd81f2a, 0xf5f5f0, 0x1c5fd6, 0xf2c230, 0x1a1a1f, 0x2fa84f, 0xff7a1a, 0x8e3bd6];
-const ALL = [['jazbec', 0], ['kondor', 6], ['volk', 1]];   // (POLH, SRNA, BOBER: osnutki/, not in the game yet)
+const PAL = [0xd81f2a, 0xf5f5f0, 0x1c5fd6, 0xf2c230, 0x5c6168, 0x2fa84f, 0xff7a1a, 0x8e3bd6];
+const ALL = [['jazbec', 6], ['kondor', 6], ['volk', 1]];   // (POLH, SRNA, BOBER: osnutki/, not in the game yet)
 const pick = args.filter(a => !a.startsWith('--')), CARS = pick.length ? ALL.filter(c => pick.includes(c[0])) : ALL;
 fs.mkdirSync(OUT, { recursive: true });
 
