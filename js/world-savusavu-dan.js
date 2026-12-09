@@ -6,7 +6,7 @@
 // a red ring, no lettering) and water-filled barriers in red and white; marshals in hi-vis yellow or orange; traffic cones; red and white tape on
 // thin posts; single-colour pop-up canopies (white, blue, green); a rescue van (white, a red band, a light bar); light-coloured pick-ups.
 // Three options (A modest, B medium, C full), shown only with the address's flag ?dandirke=A|B|C (1: the recommended one, PRIPOROCENO): main
-// shows none of it until the »ok«; then NA_MAIN true and PRIPOROCENO the chosen option.
+// shows the chosen one (the »ok« of 9. 12.: C, NA_MAIN true); ?dandirke=0 hides it.
 //   A: the two closures, cones at the start and the finish areas, a marshal there and at every checkpoint;
 //   B: A and, after the start's and the finish's crowds, canopies and the rescue van, tape along both, a pick-up and cones at the checkpoints;
 //   C: B and tape along the ridge's crest, the pitch's road side and the run to the finish, more canopies with woven mats, pick-ups, marshals.
@@ -18,7 +18,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.savusavu) return;
-  const PRIPOROCENO = 'B', NA_MAIN = false;   // (after the »ok«: NA_MAIN true, PRIPOROCENO the chosen option)
+  const PRIPOROCENO = 'C', NA_MAIN = true;   // (the »ok« of 9. 12.: option C, on)
   let opt = NA_MAIN ? PRIPOROCENO : '';
   try { const q = (new URLSearchParams(location.search).get('dandirke') || '').toUpperCase(); if (q === '1') opt = PRIPOROCENO; else if (q === '0') opt = ''; else if (q === 'A' || q === 'B' || q === 'C') opt = q; } catch (e) { /* (no address: the default) */ }
   if (!opt) return;

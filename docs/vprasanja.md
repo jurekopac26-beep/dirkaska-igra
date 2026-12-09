@@ -163,7 +163,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
-### `dd-savusavu`
+### `dd-savusavu` (odgovorjeno 9. 12. 2026: C, izvedeno)
 
 Dan dirke na progi Savusavu (Fidži, obalna cesta; `js/world-savusavu-dan.js`, raziskava `docs/proge/savusavu-dan-dirke.md`). Na obeh koncih zapora kot pri zapori ceste v državi (policijski avto, okrogel znak prepovedi, vodne ovire, policista); poleg tega po možnosti. Posnetki: kamera za avtom, 60 m za startom in pri CP2. Največ +1 klic risanja in ~+10 tisoč oglišč (C). Kaj naj bo?
 

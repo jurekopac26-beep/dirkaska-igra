@@ -16,7 +16,7 @@ Ne. Javnih posnetkov ali slik dirke oziroma dneva zapore obalne ceste pri Savusa
 
 ## Kaj je v igri
 
-| | A skromno | B srednje (priporočeno) | C polno |
+| | A skromno | B srednje | C polno (izbrano 9. 12.) |
 |---|---|---|---|
 | Zapori na obeh koncih (policija, znak, vodne ovire, 2 policista) | da | da | da |
 | Stožci za startom in ciljem, reditelj | da | da | da |
@@ -26,9 +26,9 @@ Ne. Javnih posnetkov ali slik dirke oziroma dneva zapore obalne ceste pri Savusa
 
 Obremenitev (`tools/obremenitev.mjs savusavu`, C proti brez): največ +1 klic risanja, do ~+10 tisoč oglišč (meje 300 in 900 tisoč). Fizika vožnje nespremenjena; elementi stojijo za ograjo (vsaj 0,3 m za črto ograje), na suhem in ravnem.
 
-Zastavica: `PRIPOROCENO` in `NA_MAIN` v `js/world-savusavu-dan.js`; dokler ni »ok«, je `NA_MAIN = false` (na `main` brez »ok« ni nič vidno). Ogled: `?dandirke=A|B|C` (ali `1` za priporočeno). Elementi so vidni v vseh načinih (tudi s prometom in policijo), kot pri Pikes Peaku.
+Zastavica: `PRIPOROCENO` in `NA_MAIN` v `js/world-savusavu-dan.js`; po »ok« 9. 12. velja **C**, `NA_MAIN = true`. Ogled drugih: `?dandirke=A|B|C`, `0` skrije. Elementi so vidni v vseh načinih (tudi s prometom in policijo), kot pri Pikes Peaku.
 
-Slike (kamera za avtom, 60 m za startom in pri CP2): `docs/slike/savusavu-dan-dirke/<A|B|C>-<60|1000>.webp`.
+Slike (kamera za avtom, 60 m za startom in pri CP2): `docs/slike/savusavu-dan-dirke/<A|B|C>-<60|1000>.webp`; izbrana C privzeto: `C-1.webp`.
 
 ## Viri in licence
 
