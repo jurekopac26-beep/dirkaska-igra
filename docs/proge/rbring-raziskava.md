@@ -50,8 +50,8 @@ Raziskava za dodelavo proge. Samo zemljepisna imena; imena zavojev v OSM (sponzo
 | ~3241 | 0–20 m | podvoz pod progo | OSM |
 | ~3321–3656 | 13–30 m | gozd in grmovje na pobočju | OSM |
 
-## Tribune in boksi: obrisi v OSM (predlog, čaka odločitev)
-Izmerjeno 9. 12. 2026 iz OSM (`building=grandstand`, stavba boksov), projicirano na sredinsko črto proge (d = metri od ciljne črte, vse levo od smeri vožnje razen boksov). Imena tribun z znamkami niso prevzeta. Igra riše tribune ob ograji (`stands` v `js/tracks/rbring.js`), zato je pri daljnih tribunah upoštevan samo obseg ob progi. Premik je sprememba grafike (slike prej in potem, »ok«), zato v tej seji ni narejen.
+## Tribune in boksi: obrisi v OSM (narejeno 9. 12., odločitev 2.35)
+Izmerjeno 9. 12. 2026 iz OSM (`building=grandstand`, stavba boksov), projicirano na sredinsko črto proge (d = metri od ciljne črte, vse levo od smeri vožnje razen boksov). Imena tribun z znamkami niso prevzeta. Igra riše tribune ob ograji (`stands` v `js/tracks/rbring.js`), zato je pri daljnih tribunah upoštevan samo obseg ob progi. Premik je potrdil Matej 9. 12. ob 2.35 (slike prej in potem: artefakt »Štajerska tribune prej/potem«, https://claude.ai/artifact/MptttwR7tQWsJnD9WYQ5sH). V igri: START · ZIEL −243–165 (konec pred helikopterjem), STEIERMARK 272–333, BERG 413–845 (13 delov), T3 1278–1337, NORD 2077–2102, T9 3714–3773, T10 3780–3876, stavba boksov −162–141; vrsta boksov ekip (`pitRow` −160 do −40) in krilo (−60) ostaneta. Tribune »Mitte« ne dodamo (nova tribuna). Izris: 216 klicev, 376 tisoč oglišč (prej 217, 382 tisoč).
 
 | v igri | zdaj (od–do) | OSM (od–do) | oddaljenost od sredine | opomba |
 |---|---|---|---|---|

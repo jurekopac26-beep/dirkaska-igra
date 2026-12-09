@@ -65,7 +65,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Biķernieki, Latvija (`bikernieki`) | Obcestje 764 vrstic, svet 166, brez komentatorja, 17 zanimivosti brez vrstic. Manjka borov gozd okoli steze. | 3 | #1085, #1140 | biketraveler |
 | Lusail, Katar (`lusail`) | Obcestje 614 vrstic, svet 230, brez komentatorja, 17 zanimivosti brez vrstic. Nočna svetloba ni po kraju. | 3 | #1013, #982, #1153 | biketraveler |
 | Spa, Belgija (`spa`) | Svet 763 vrstic, brez komentatorja, 14 zanimivosti brez vrstic, opis 8 vrstic. Stavbe so škatle, manjka gozd ob progi (`realizem.md`). | 3 | #1132, #1130, #1128, #1124, #1121, #1052, #668 | biketraveler |
-| Štajerska, Avstrija (`rbring`) | Velik svet (1529). #1655: raziskava kraja, komentator, 7 zanimivosti z vrsticami, kraj ob progi. Tribune in boksi: obrisi iz OSM v `rbring-raziskava.md`, premik čaka »ok« (grafika). | 3 | #1052, #763, #1151 | biketraveler |
+| Štajerska, Avstrija (`rbring`) | Velik svet (1529). #1655: raziskava kraja, komentator, 7 zanimivosti z vrsticami, kraj ob progi. Tribune in boksi premaknjeni na obrise iz OSM (»ok« 9. 12., slike v `rbring-raziskava.md`). | 3 | #1052, #763, #1151 | biketraveler |
 | Montréal, Kanada (`montreal`) | Svet 910 vrstic, brez komentatorja in DEM, 16 zanimivosti, le 2 z vrsticami. Paviljoni so poenostavljeni. | 3 | #1052, #763 | biketraveler |
 | Katu-Jaryk, Rusija (`katu`) | Svet 944 vrstic, brez komentatorja. Macesni so povsod enako gosti (`realizem.md`). | 3 | #763 | biketraveler |
 | El Jem, Tunizija (`eljem`) | Svet 413 + obcestje 658 vrstic, brez DEM in rastja. Amfiteater je glavna točka, mesto okoli je skopo. | 3 | #1158 | biketraveler |

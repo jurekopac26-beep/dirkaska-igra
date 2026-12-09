@@ -52,12 +52,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     ],
     pit: [18, -360, 245, -95],   // pit lane on the right of the straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-160, -40],         // the first and the last of the 13 crews' boxes
-    pitBuilding: [-235, 65],     // the 300 m pit building behind the garages
+    pitBuilding: [-162, 141],    // the pit building behind the garages, along its OSM outline (way 118364939, docs/proge/rbring-raziskava.md)
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: Start-Ziel (the whole straight, covered, the wing
-    // behind it), Steiermark (Turn 1), the long hill stand (from Turn 1 up the hill, 15 sections), T3, Nord (Turn 4, covered), T9 and T10 (covered);
+    // behind it), Steiermark (Turn 1), the long hill stand (from Turn 1 up the hill, 13 sections), T3, Nord (Turn 4, covered), T9 and T10 (covered);
     // orange: full of Dutch fans
-    stands: [[-268, 140, -1, 18, 1, 1, 0, 'START · ZIEL'], [236, 344, -1, 10, 0, 1, 0, 'STEIERMARK'], [372, 880, -1, 9, 0, 15, 1, 'BERG'], [1196, 1330, -1, 9, 0, 2, 1, 'T3'],
-      [1984, 2104, -1, 9, 1, 1, 0, 'NORD'], [3598, 3702, -1, 8, 0, 1, 0, 'T9'], [3812, 3928, -1, 9, 1, 1, 0, 'T10']],
+    // (from and to along the OSM outlines, docs/proge/rbring-raziskava.md; START · ZIEL ends short of the helicopter's crossing at 170 m)
+    stands: [[-243, 165, -1, 18, 1, 1, 0, 'START · ZIEL'], [272, 333, -1, 10, 0, 1, 0, 'STEIERMARK'], [413, 845, -1, 9, 0, 13, 1, 'BERG'], [1278, 1337, -1, 9, 0, 1, 1, 'T3'],
+      [2077, 2102, -1, 9, 1, 1, 0, 'NORD'], [3714, 3773, -1, 8, 0, 1, 0, 'T9'], [3780, 3876, -1, 9, 1, 1, 0, 'T10']],
     wing: [-60, -1],             // the wing on the stand (a 90 m racing car rear wing) on top of Start-Ziel: [metres from the start line of its middle, side]
     ga: [[1370, 1900, -1], [900, 1180, 1], [2600, 2860, 1]],   // spectators on the grass: [from, to, side] (the hill between Turns 3 and 4 and the infield)
     turns: [[-314.9, 81.6], [-642.6, -470.3], [-837.7, -689], [-36.3, -619.2], [-158.5, -489.7], [-461.8, -494.1], [-328, -230.7], [-234.9, -309.6], [357.8, -336], [417.5, -148.9]],   // the apexes of Turns 1-10 (their number boards)
