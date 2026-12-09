@@ -59,14 +59,21 @@ def widths():
 NAMES = [
     ('Zahodna vrata', 150, ['Across the square before the west gate!', 'The west gate on the right, the old town behind the walls!']),
     ('Ob obzidju', 330, ['Along the old mud-brick walls!', 'The walls right beside you, ten metres of them!']),
+    # (OSM: leisure=park beside the road, a memorial in it 45 m off, a pond 33 m off just ahead)
+    ('Park s spomenikom', 550, ['The little park under the north walls, a memorial among the trees!', 'Past the park, the pond just ahead!']),
     ('Severna vrata', 760, ['Past the north gate!', 'The north gate, and out to the east!']),
     ('Zunanje mesto', 1150, ['Through the streets of the outer town!', 'Out in the outer town, flat roofs and poplars!']),
+    # (OSM: the madrasa and graves known as the four warriors, right by the road in the outer town; a small minaret by its mosque)
+    ('Stara medresa', 1300, ['The old madrasa of the outer town, its little minaret by the road!', 'An old madrasa and its graves, right beside you!']),
+    # (OSM: the caravanserai and the covered bazaar beside it, 18 m off, before the east gate)
+    ('Karavanseraj', 1830, ['The old caravanserai, the traders of the desert stopped here!', 'Past the caravanserai and its covered bazaar!']),
     ('Vzhodna vrata', 1975, ['Back past the east gate!', 'The east gate, the market by the walls!']),
     ('Pod minaretom', 2080, ['The tall minaret over the walls!', 'Look up: the old minaret above the town!']),
     ('Južna vrata', 2410, ['The south gate, and along the south wall!', 'Past the south gate!']),
     ('Ob južnem obzidju', 2620, ['Along the south wall, the towers flash by!', 'Down the south wall to the last corner!']),
 ]
 EN_NAMES = {'Zahodna vrata': 'West Gate', 'Ob obzidju': 'Along the Walls', 'Severna vrata': 'North Gate', 'Zunanje mesto': 'Outer Town',
+            'Park s spomenikom': 'Park with a Memorial', 'Stara medresa': 'Old Madrasa', 'Karavanseraj': 'Caravanserai',
             'Vzhodna vrata': 'East Gate', 'Pod minaretom': 'Under the Minaret', 'Južna vrata': 'South Gate', 'Ob južnem obzidju': 'Along the South Wall'}
 
 # ---- the commentator's own lines (def.comm, js/game.js ownLine): a lap race round the walls of the old town; places only, no people ----

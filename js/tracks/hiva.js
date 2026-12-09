@@ -37,8 +37,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
       ["Zahodna vrata", 66.1, -157.9, ["Across the square before the west gate!", "The west gate on the right, the old town behind the walls!"]],
       ["Ob obzidju", 131.5, -286.3, ["Along the old mud-brick walls!", "The walls right beside you, ten metres of them!"]],
+      ["Park s spomenikom", 217.1, -482.1, ["The little park under the north walls, a memorial among the trees!", "Past the park, the pond just ahead!"]],
       ["Severna vrata", 425.1, -495.9, ["Past the north gate!", "The north gate, and out to the east!"]],
       ["Zunanje mesto", 766.1, -322.1, ["Through the streets of the outer town!", "Out in the outer town, flat roofs and poplars!"]],
+      ["Stara medresa", 832.5, -188.9, ["The old madrasa of the outer town, its little minaret by the road!", "An old madrasa and its graves, right beside you!"]],
+      ["Karavanseraj", 574.7, -77.3, ["The old caravanserai, the traders of the desert stopped here!", "Past the caravanserai and its covered bazaar!"]],
       ["Vzhodna vrata", 506.7, 41.8, ["Back past the east gate!", "The east gate, the market by the walls!"]],
       ["Pod minaretom", 454.8, 117.8, ["The tall minaret over the walls!", "Look up: the old minaret above the town!"]],
       ["Južna vrata", 289.4, 317, ["The south gate, and along the south wall!", "Past the south gate!"]],
