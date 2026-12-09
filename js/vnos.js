@@ -9,7 +9,7 @@
    A field changed inside an object of the race (not set on it) is not seen: the comparison tells whether it mattered.
    No names in a record (name, playerName at any depth; the race's chal and champ, the game's own) */
 const Vnos = (() => {
-  const V = 1, STEP = 1 / 120, CP = 60, DG = 1200, MAXE = 900000, MAXW = 40, DEEP = 10, TOL = STEP;   // (TOL: the finish time's room, s: to the step, as the plan
+  const V = 1, STEP = 1 / 120, CP = 60, DG = 1200, MAXE = 900000, MAXH = 64 * 1048576, MAXW = 40, DEEP = 10, TOL = STEP;   // (MAXH: a .rrp header's most bytes, js/napake.js; a full record (MAXE) fits, tests/vnos.test.js) (TOL: the finish time's room, s: to the step, as the plan
   // has it; within one engine's version it is the same to the bit, across engines Math's last bit differs: docs/svetovna-lestvica.md)
   const SKIP = new Set(['name', 'playerName']);   // (names: never in a record, never physics)
   const IGN = new Set(['chal', 'champ']);   // (the race's: the game's own, the core never reads them; a friend's name in chal)
@@ -296,6 +296,6 @@ const Vnos = (() => {
     return res;
   }
 
-  return { V, STEP, made, out, replay, digest, enc, dec };
+  return { V, STEP, MAXE, MAXH, made, out, replay, digest, enc, dec };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Vnos;
