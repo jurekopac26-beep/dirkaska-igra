@@ -165,11 +165,19 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `kagerod-dan-dirke`
 
-Kågeröd, Švedska, dan dirke (PR #1654, `js/world-kagerod-dan.js`, UKAZ 15.55; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 300, 460 in 590 m). Stoji samo za ograjo in se nič ne zaleti. Ob vseh možnostih je pri vsaki redarski postaji gasilni aparat, zraven redar v oranžnem kombinezonu in rumen reševalni avto s švedskim zeleno-rumenim karirastim vzorcem. Napisov in znakov ni. Obremenitev: največ 256→255 klicev, 433,5→439,5 tisoč oglišč. Kaj naj bo?
+Kågeröd, Švedska: dan dirke ob progi (PR #1654, `js/world-kagerod-dan.js`; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 320, 600 in 860 m). Po virih (raziskava v `docs/proge/kagerod.md`, »Dan dirke«): ob redarskih postajah dva gasilna aparata, vpojno sredstvo z metlo, bela in rumena tabla za varnostni avto (brez črk) in dva redarja; ob prvem ovinku rumen reševalni avto z zelenimi pravokotniki in rdeče-oranžnim pasom ter reševalec v zelenem. Vse za ograjo, brez trkov, brez napisov; 0 novih klicev risanja. Kaj naj bo?
 
-1. **a: kot na klubski dirki (priporočeno, privzeto):** kotiček ekip na travi (6 kombijev, odprte prikolice, šotori 3×3 m, ekipe), stožci in 3 skupine po 4–6 gledalcev na zložljivih stolih za rdeče-belim trakom; `moznost-a`.
-2. **b: več gledalcev:** 6 skupin po 9–14 gledalcev, njihovi avti na travi (30) in 8 ekip; `moznost-b`.
-3. **c: samo nujno:** redarji, gasilni aparati in reševalni avto; `moznost-c`.
+1. A · samo to, kar zahtevajo pravila: oprema postaj, redarji, reševalni avto (`moznost-a.webp`; največ 256 klicev, 433 tisoč oglišč).
+2. **B · A + klubska dirka (priporočeno, privzeto; najbližje virom):** kotiček ekip na travi (6 mest: kombi, odprta prikolica, šotor 3×3 m, dirkalnik na ponjavi, gasilni aparat ob vhodu, ekipa), dva cestna zaslona in stožci ob uvozu, 3 skupine po 4–6 gledalcev za rdeče-belim trakom (`moznost-b.webp`; 256 klicev, 440 tisoč oglišč).
+3. C · B + polna dirka: 8 mest z bivalnimi šotori, tehnični pregled pod belima šotoroma, 6 skupin po 9–14 gledalcev in njihovi avti na travi (`moznost-c.webp`; 253 klicev, 456 tisoč oglišč).
+4. Ne, brez dneva dirke.
+
+Česar viri ne povedo (zdaj velja prva, priporočena možnost):
+
+- Barva oblačil redarjev: **a) oranžna (priporočeno)**, b) rumena odsevna, c) bela.
+- Zapora uvoza v kotiček ekip: **a) dva rdeče-rumena cestna zaslona in stožci (priporočeno)**, b) samo stožci, c) rdeče-bel trak.
+- Gasilsko in vlečno vozilo: **a) samo to, kar že riše graditelj proge (priporočeno)**, b) dodaj rdeče gasilsko vozilo ob reševalnem, c) dodaj obe.
+- Prenosna stranišča, šotor prve pomoči, kiosk: **a) ne, za Kågeröd ni vira mesta (priporočeno)**, b) ob kotičku ekip, c) ob gledalcih.
 
 ## Preklic
 

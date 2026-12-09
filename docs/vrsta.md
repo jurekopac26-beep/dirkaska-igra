@@ -183,6 +183,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.27 | #1654 | Dodelava: Kågeröd, Švedska (stavbe po skånsko, raziskava; `dodelava/kagerod-skanija`) | biketraveler | Ready for review 9. 12.; vir za opeko (Lomma) v raziskavi, `world.json` popravi `golden.yml`. Združi seja Združevanje. |
-| 10.28 | #1654 | Dan dirke Kågeröd (`dodelava/kagerod-skanija`, `js/world-kagerod-dan.js`; UKAZ 15.55) | partyslo | predano partyslo 9. 12. 19.46 (odločitev, Fable); jure.kopac26 sprostil. |
+| 10.28 | #1654 | Dan dirke Kågeröd (`dodelava/kagerod-skanija`, `js/world-kagerod-dan.js`; UKAZ 15.55) | croatiadata | Nadgrajeno po virih na A/B/C (B privzeto, C polno s sliko) 9. 12.; čaka odločitev `kagerod-dan-dirke`, združi seja Združevanje. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
