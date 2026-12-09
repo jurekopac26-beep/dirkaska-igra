@@ -31,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Jebel Hafeet, United Arab Emirates', desc: 'Jebel Hafeet, a lone limestone ridge on the border with Oman, south of Al Ain: 4.8 km of the twistiest part of the mountain road up its northern end. From the foot of the ridge at 380 m through the first string of hairpins on the bare slope above the gravel plain, along the cut in the limestone face and through the last bends to 770 m. Two lanes uphill and a separate lane down; a steel barrier keeps you from the drop all the way.' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: HAFIT_H.map((h, i) => [i / (HAFIT_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: { cs: [140, 147, 158], wet: { cs: [170, 179, 192] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the road
     // up to the summit: the families' cars and four-by-fours, the vans, the tour buses to the top, hardly a lorry, a cyclist now and then (the climb is a favourite)

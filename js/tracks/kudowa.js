@@ -28,7 +28,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~200 m of road past the line (a big vehicle's field over 40: cars on each other)
     elev: KUDOWA_H.map((h, i) => [i / (KUDOWA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: {cs:[193,202,218],wet:{cs:[230,241,259]},winter:{cs:[223,234,252],wet:{cs:[271,285,306]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the road
     // between the spa town and the rocks: the visitors' cars, the odd van and coach, motorbikes on the bends, no lorries (closed to them), cyclists
