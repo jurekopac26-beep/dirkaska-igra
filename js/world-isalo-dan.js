@@ -8,16 +8,16 @@
    earth bank (out of the cars' reach, nothing here collides); the spots it takes are pushed into the builder's exclusion, so no tree or
    rock is planted on them. Marshals and gendarmes go into the builder's instanced crowd as staff (shown on every device); the spectators
    are ordinary figures (fewFans keeps them few where the device asks).
-   Three looks for the choice on the page Odločitve (docs/vprasanja.md): 'a' (default, the closest to the sources: tape and stakes, metal
-   fences only at the start and the finish), 'b' (organised: metal fences at the Queen's bend too, more canopies, camera scaffolds), 'c'
-   (sparse: officials and vehicles only, tape at the bend). Until the choice is made, ?isalodan=b or c in the address shows the others.
+   Three looks from the page Odločitve (docs/vprasanja.md): 'b' (chosen 9. 12. 2026, the default: metal fences at the Queen's bend too,
+   more canopies, camera scaffolds), 'a' (tape and stakes, metal fences only at the start and the finish), 'c' (sparse: officials and
+   vehicles only, tape at the bend); ?isalodan=a or c in the address shows the others.
    Own random stream: the builder's is not drawn from. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crowdPut, cyl } = API;
   let T; API.sync.push(() => { ({ T } = API); });
-  const look = () => { try { const v = new URLSearchParams(location.search).get('isalodan'); return v === 'b' || v === 'c' ? v : 'a'; } catch (e) { return 'a'; } };
+  const look = () => { try { const v = new URLSearchParams(location.search).get('isalodan'); return v === 'a' || v === 'c' ? v : 'b'; } catch (e) { return 'b'; } };
 
   World.ext.isaloDan = function (K, fn) {
     const R = API.rng(4417), { scen, CR, sStart, sFin, dFin, excluded, exclPush, naSR } = K, gy = fn.gy, near = fn.near, slope = fn.slope;
