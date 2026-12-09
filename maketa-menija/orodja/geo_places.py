@@ -113,7 +113,7 @@ CFG = {
     'tapini': dict(kind='real', start='Tapini', country='Papua New Guinea', region='Central', l1='owenstanley'),
     'tatev': dict(kind='real', start='Tatev', country='Armenia', region='Syunik', l1='syunik'),
     'trebevic': dict(kind='real', start='Trebević', country='Bosnia and Herzegovina', region='Sarajevo', l1='bosnia'),
-    'tuzla': dict(kind='real', start='Tuzla', country='Türkiye', region='Istanbul', l1='marmara'),
+    'tuzla': dict(kind='real', start='Tuzla', country='Turkey', region='Istanbul', l1='marmara'),
     'zandvoort': dict(kind='real', start='Zandvoort', country='Netherlands', region='North Holland', l1='benelux'),
 }
 # the regional boxes (centre lat, lon; size km) shared by the tracks near each other
