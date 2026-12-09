@@ -192,13 +192,9 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.hinge('hood', [0.85, 0.97, -0.6], [0.85, 0.97, 0.6]);
         K.hinge('trunk', [-1.475, 1.415, -0.5], [-1.475, 1.415, 0.5]);
         for (const sd of [-1, 1]) K.hinge(sd < 0 ? 'doorL' : 'doorR', [0.71, 0.45, sd * 0.74], [0.71, 0.92, sd * 0.74]);
-        // ---- Visoki: the small details. A generic badge (a chrome hexagon, a dark field, a chevron) on the slot and on the hatch; the
+        // ---- Visoki: the small details. No badges (no makes, no logos); the
         //      handles' grips; the shut lines (the bonnet's, the doors' at the sill, the hatch's over the bumper); the plates framed ----
         if (K.hi) {
-          const CH = K.chrome, badge = (x, y, dir, host) => { const o = { host }, sg = dir;
-            K.discX(x, y, 0, 0.032, 6, CH, sg, o); K.discX(x + sg * 0.001, y, 0, 0.024, 6, D, sg, o);
-            face([[x + sg * 0.002, y + 0.016, 0], [x + sg * 0.002, y - 0.011, -0.015], [x + sg * 0.002, y - 0.011, 0.015]], CH, [sg, 0, 0], o); };
-          badge(1.6905, 0.79, 1, 'body'); badge(-1.658, 0.86, -1, 'trunk');
           if (!vrata) for (const sd of [-1, 1]) K.box(-0.08, 0.876, sd * 0.753, 0.11, 0.016, 0.012, 0, [0.12, 0.12, 0.13], null, false, { host: sd < 0 ? 'doorL' : 'doorR' });
           for (const sd of [-1, 1]) LD.top([[0.86, sd * 0.66], [1.62, sd * 0.63], [1.62, sd * 0.637], [0.86, sd * 0.667]], D, 0.004);   // (the bonnet's shut lines)
           LD.side([[-0.17, 0.36], [0.72, 0.36], [0.72, 0.367], [-0.17, 0.367]], D, null, 0.005);   // (the front door's at the sill)
