@@ -9,7 +9,7 @@
 // (static scenery drawn into the pass's chunks, no new material: measured ~1-2 draw calls and ~2 % vertices more; the people join the pass's crowd as staff).
 // Hooked by wrapping the look's own hook (PL_LOOK.kotor.extra), like js/world-realizem15-kotor.js; loaded after it.
 // Three options for the decision (docs/slike/kotor-dan-dirke/): ?kotordan=A (the least: tape, marshals, the closures, the rescue van),
-// B (A + canopies, vans, toilets, crowd fences, a tow truck halfway; the default), C (B + a few spectators behind the tape, a camera scaffold).
+// B (A + canopies, vans, toilets, crowd fences, a tow truck halfway; default is C (Matej, 9. 12.)), C (B + a few spectators behind the tape, a camera scaffold).
 // Not drawn: the stacks of tyres in front of the walls (they would stand inside the barrier line, in the cars' way).
 // Own random stream: the pass's is not drawn from.
 (function () {
@@ -19,7 +19,7 @@
   const { box, caGround, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const VAR = (() => { try { const m = /[?&]kotordan=([abc])/i.exec(location.search); return m ? m[1].toUpperCase() : 'B'; } catch (e) { return 'B'; } })();
+  const VAR = (() => { try { const m = /[?&]kotordan=([abc])/i.exec(location.search); return m ? m[1].toUpperCase() : 'C'; } catch (e) { return 'C'; } })();
   const LV = VAR === 'A' ? 1 : VAR === 'B' ? 2 : 3;
   const PI = Math.PI;
   const WHITE = [0.93, 0.93, 0.9], RED = [0.84, 0.1, 0.08], ORANGE = [0.96, 0.44, 0.08], STEEL = [0.66, 0.68, 0.7], POLE = [0.5, 0.5, 0.52];
