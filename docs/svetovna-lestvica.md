@@ -108,7 +108,7 @@ Pozneje, po želji: Play Integrity (aplikacija iz Google Play, preveri jo strež
 
 ## Omejitev pošiljanja
 
-Števci v D1 po id-ju igralca in po zgoščenem IP na uro in dan: do 20 oddaj na uro in 100 na dan na igralca, 3 spremembe vzdevka na dan, 10 prijav na dan; z istega IP do 50 novih igralcev na dan in 300 pisanj na minuto (mobilna omrežja in šole si naslove delijo, zato so meje IP ohlapne). Branje lestvic je v predpomnilniku na robu omrežja (60 s) in ni omejeno posebej. Prek meje strežnik odgovori 429 s časom ponovitve; igra oddajo pusti v vrsti.
+Števci v D1 po id-ju igralca in po zgoščenem IP na uro in dan: do 20 oddaj na uro in 100 na dan na igralca, 3 spremembe vzdevka na dan, 10 prijav na dan; z istega IP do 50 novih igralcev na dan in 300 pisanj na minuto (mobilna omrežja in šole si naslove delijo, zato so meje IP ohlapne). Branje lestvic je v predpomnilniku na robu omrežja (60 s) in je omejeno na 120 branj na minuto na IP (štetje samo v pomnilniku, brez zapisa; `omejiBranje` v `streznik/svetovna-lestvica/src/skupno.js`). Prek meje strežnik odgovori 429 s časom ponovitve; igra oddajo pusti v vrsti.
 
 ## Brisanje na zahtevo in hramba
 
@@ -134,12 +134,13 @@ Brezplačne meje po uradnih straneh, preverjeno 8. 11. 2026 (spreminjajo se; sej
 
 ## Zgradba (pri priporočenem gostitelju)
 
-- `streznik/svetovna-lestvica/`: koda Workerja (moduli ES, brez odvisnosti), `schema.sql` (tabele `igralci`, `casi`, `prijave`, `omejitve`), `wrangler.toml` (samo imena in id-ji, brez skrivnosti), seznam besed za filter, meje časov (`tools/lestvica-meje.mjs` jih izračuna iz `Lestvica.bound`). Koda strežnika je javna: varnost ni v skrivanju kode.
+- `streznik/svetovna-lestvica/`: koda Workerja (moduli ES, brez odvisnosti), `schema.sql` (tabele `igralci`, `casi`, `prijave`, `omejitve`, `brisanje`), `wrangler.toml` (samo imena in id-ji, brez skrivnosti), seznam besed za filter, meje časov (`tools/lestvica-meje.mjs` jih izračuna iz `Lestvica.bound`). Koda strežnika je javna: varnost ni v skrivanju kode.
 - Vmesnik (JSON prek HTTPS, CORS za stran igre na GitHub Pages in za aplikacijo; TWA ima isti izvor kot stran, ovoj s spletnim pogledom npr. `https://localhost`):
   - `GET /v1/lestvica?kljuc=&od=&n=` (prvih 100, predpomnilnik 60 s) in `GET /v1/mesto?kljuc=&id=` (tvoje mesto: »#123 od 4.567«);
   - `POST /v1/oddaja`, `POST /v1/vzdevek`, `POST /v1/izbris` (podpisani), `POST /v1/prijava`;
   - `GET /v1/duh?kljuc=&id=` (duh časa med prvimi 100);
-  - `GET` in `POST /v1/preveri` (samo z žetonom GitHub OIDC).
+  - `GET /v1/stanje` (različica jedra, za katero so meje časov);
+  - `GET` in `POST /v1/preveri` ter `POST /v1/meje` (samo z žetonom GitHub OIDC).
 - Naslov: `<ime>.<podračun>.workers.dev` (brez lastne domene); lastna domena je mogoča pozneje.
 - Posnetki v R2 (`posnetki/<ključ>/<id>`), vrstice v D1.
 

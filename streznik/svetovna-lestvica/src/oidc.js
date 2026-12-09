@@ -8,7 +8,7 @@ export const ISS = 'https://token.actions.githubusercontent.com', JWKS = ISS + '
 // the repository and its owner also by their numbers (the claims are strings): a repository of the same name made again (renamed, deleted) is another
 export const REPO_ID = '1389486838', LASTNIK_ID = '329582341';
 export const REPO = 'jurekopac26-beep/dirkaska-igra', REF = 'refs/heads/main', WORKFLOW = `${REPO}/.github/workflows/lestvica-preveri.yml@${REF}`;
-export const DOGODKI = ['schedule', 'workflow_dispatch', 'push'];
+export const DOGODKI = ['schedule', 'workflow_dispatch'];
 const RS = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, URA_MS = 3600e3, ZNOVA_MS = 60e3, ZAMIK = 60;
 
 // the keys by their id (kid), kept in the isolate; a failed fetch keeps the old ones (none yet: 503)
