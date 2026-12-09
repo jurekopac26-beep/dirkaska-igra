@@ -247,14 +247,14 @@
         if (!fl[i] || fl[(i + N - 1) % N]) continue;
         let e = i; while (fl[(e + 1) % N] && e - i < N) e++;
         let a, b, A, B, P, pk = 0;
-        for (let M = 2; M <= 10 && !pk; M++) {   // (the anchors move out until the rail's straight lines meet ahead of both)
+        for (let M = 2; M <= 16 && !pk; M++) {   // (the anchors move out until the rail's straight lines meet ahead of both)
           a = i - 1 - M; b = e + 1 + M; A = base(a); B = base(b); const A0 = base(a - 4), B1 = base(b + 4);   // (the lines from 8 m before and past the curve)
           const tA = [A[0] - A0[0], A[1] - A0[1]], tB = [B1[0] - B[0], B1[1] - B[1]], den = tA[0] * tB[1] - tA[1] * tB[0];
           P = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-          if (Math.abs(den) > 1e-6) { const u = ((B[0] - A[0]) * tB[1] - (B[1] - A[1]) * tB[0]) / den, v = (tA[0] * (B[1] - A[1]) - tA[1] * (B[0] - A[0])) / den; if (u > 0 && v > 0) { P = [A[0] + tA[0] * u, A[1] + tA[1] * u]; pk = M; } }
+          if (Math.abs(den) > 1e-6) { const u = ((B[0] - A[0]) * tB[1] - (B[1] - A[1]) * tB[0]) / den, v = (tA[0] * (B[1] - A[1]) - tA[1] * (B[0] - A[0])) / den; if (u > 0 && v > 0) { P = [A[0] + tA[0] * u, A[1] + tA[1] * u]; if (Math.min(Math.hypot(P[0] - A[0], P[1] - A[1]), Math.hypot(P[0] - B[0], P[1] - B[1])) >= 9 || M === 16) pk = M; }   /* (the arc's tangent length at least 9 m: a wide, even bend) */ }
         }
         let C1, C2;   // (a cubic curve: from the corner point, or, where the straight lines don't meet ahead, along both rail directions)
-        if (pk) { C1 = [A[0] + (P[0] - A[0]) * 2 / 3, A[1] + (P[1] - A[1]) * 2 / 3]; C2 = [B[0] + (P[0] - B[0]) * 2 / 3, B[1] + (P[1] - B[1]) * 2 / 3]; }
+        if (pk) { C1 = [A[0] + (P[0] - A[0]) * 0.56, A[1] + (P[1] - A[1]) * 0.56]; C2 = [B[0] + (P[0] - B[0]) * 0.56, B[1] + (P[1] - B[1]) * 0.56]; }   // (0.56: where a round arc has its controls: an even bend, not one peaked in the middle)
         else { const A0 = base(a - 4), B1 = base(b + 4), la = Math.hypot(A[0] - A0[0], A[1] - A0[1]) || 1, lb = Math.hypot(B1[0] - B[0], B1[1] - B[1]) || 1, L = Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.45;
           C1 = [A[0] + (A[0] - A0[0]) / la * L, A[1] + (A[1] - A0[1]) / la * L]; C2 = [B[0] - (B1[0] - B[0]) / lb * L, B[1] - (B1[1] - B[1]) / lb * L]; }
         const Q = (t) => { const u = 1 - t; return [u * u * u * A[0] + 3 * u * u * t * C1[0] + 3 * u * t * t * C2[0] + t * t * t * B[0], u * u * u * A[1] + 3 * u * u * t * C1[1] + 3 * u * t * t * C2[1] + t * t * t * B[1]]; };
