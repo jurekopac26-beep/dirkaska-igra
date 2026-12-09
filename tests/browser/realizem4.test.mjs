@@ -53,6 +53,9 @@ try {
     });
     T.check('caracoles: in the rain its ground and verges darken by a fifth (as on Katu and Bâlea), and are as light as before when dry',
       w.has && !w.roadShown && w.n >= 2 && [...w.dry0, ...w.dry1].every(v => v === 1) && w.wet.every(v => v === 0.8), JSON.stringify(w));
+    const rx = await page.evaluate(() => Render.world.stats.railX);   // (the railway's ends in sight closed: a portal or a buffer, abutments, shed frames)
+    T.check('caracoles: the railway ends where seen in a portal or a buffer, its bridge stands on abutments and a pier, its snow sheds have end frames',
+      !!rx && rx.ends.length >= 1 && rx.portals + rx.buffers === rx.ends.length && rx.abutments >= 2 && rx.piers >= 1 && rx.shedEnds >= 2, JSON.stringify(rx));
   }
   T.check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
