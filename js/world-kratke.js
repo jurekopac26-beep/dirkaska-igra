@@ -62,7 +62,7 @@
     // white centre line, low concrete parapets on the drops (red and white blocks round the hairpins); the boards in Armenian and English
     // (only places and plain words); a few spectators at the rock bridge
     tatev: {
-      seed: 7461, dust: [0.66, 0.6, 0.5],
+      seed: 7461, dan: 'tatevDan', dust: [0.66, 0.6, 0.5],
       pal: { grass: [0.58, 0.56, 0.36], dry: [0.7, 0.63, 0.43], soil: [0.5, 0.42, 0.33], shrub: [0.33, 0.39, 0.22], tree: [0.25, 0.33, 0.18],
         field: [0.55, 0.56, 0.32], field2: [0.69, 0.62, 0.42], wall: [0.55, 0.52, 0.48], built: [0.62, 0.58, 0.52], bare: [0.56, 0.52, 0.47],
         rock: [0.52, 0.48, 0.44], rock2: [0.4, 0.37, 0.34], path: [0.62, 0.56, 0.46], verge: [0.58, 0.54, 0.45], karst: 0,
@@ -1344,6 +1344,8 @@
       (def.curves || []).forEach(([d, , turn], k) => { if (k !== 1 && k !== 4) return; const sm = sStart + d; run(sm - 14, sm + 14, turn, { rows: 1, dens: 0.4, label: 'KR hairpin ' + (k + 1) }); });
       if (LK.fans) LK.fans({ run, sStart, names: T.names });
     }
+    // the race day beside the road (LK.dan: a world of its own in a file of its own, e.g. js/world-tatev-dan.js; off until its »ok«)
+    if (LK.dan && World.ext[LK.dan]) World.ext[LK.dan]({ scen, CR, excl, crSoft, exclPush, excluded, sStart, sFin, padF, fans });
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the rice terraces (LK.terr: Banaue's): on the fields (lc 6) beyond the verge the slope cut into level paddies along its contours,
