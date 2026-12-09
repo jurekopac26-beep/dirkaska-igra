@@ -147,7 +147,9 @@ try {
   // (Longyearbyen, zbirna Proge 22. 11.: the same, its own follow-up)
   // (Krásna Hôrka, #943: the land cover's trees by the road sparse (0.1 to 0.34 of a wood, under its 0.35), no water, no village (the road
   // passes above Krásnohorské Podhradie, only the castle's buildings by it), the wind under its 0.3 (624 to 448 m): the same, its own follow-up)
-  const BARE = ['ghoufi', 'isalo', 'longyearbyen', 'krasnahorka'];
+  // (Arifjan and Khubayb ar Rim, zbirna proge-15 B: the desert, no trees (under 0.35 of a wood), no water, no village, no wind (0), not in GEO:
+  // the same, their own follow-up)
+  const BARE = ['ghoufi', 'isalo', 'longyearbyen', 'krasnahorka', 'arifjan', 'khubayb'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
   const frozen = await page.evaluate(() => Core.TRACKS.filter(d => d.test || SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]));
   T.check('the test tracks (and the roads counted with them): no zones', frozen.length >= 12 && frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');

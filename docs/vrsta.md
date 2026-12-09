@@ -108,6 +108,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
+| Nova proga: Gaub, Namibija (proge 15, #8; PR #1296, veja `nove-proge/gaub`) | biketraveler | proga, meni in testi gotovi 29. 11. (možnost 1 na strani Odločitve); čaka Združevanje |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
 
@@ -154,5 +155,11 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.24 | #1030 | Grafika: telefon, gumirana linija kroga v enem obsegu risanja (`grafika/telefon-oglisca`) | partyslo | osnutek; konflikt z `main`, počaka (grafika, ne rešuje Združevanje). |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
+| 10.25 | #1300 | Nova proga Parand, Iran (`docs/proge-15.md`, #1; `nove-proge/iran`) | biketraveler | osnutek; testi za Parand zeleni, golden samo za `parand`; proga, zato zadnje; pred združitvijo svež `main`, `test:related`. |
+| 10.25 | #1299 | Nova proga: Matebeng, Lesoto (proge 15, #7; `nove-proge/matebeng`; makadam ob prepadu, ograja na strani prepada) | biketraveler | osnutek; predaja v opisu PR, pred združitvijo svež `main` in `test:related`. |
+| 10.25 | #1298 | Nova proga Moldo-Ašuu, Kirgizistan (`nove-proge/moldoashuu`; proge-15 #6, izsek 1 potrdil uporabnik, ograja na strani prepada) | biketraveler | osnutek; test:related zelen 29. 11. (po popravkih fleet, rivals-n, gfx2), predaja v opisu PR; proga, zato zadnje |
+| 10.25 | #1297 | Nova proga Arifjan, Kuvajt (`docs/proge-15.md`, št. 2; `nove-proge/arifjan`; 5,6 km, 20 ovinkov) | biketraveler | osnutek, testi zeleni 29. 11.; proga, zato zadnje; pred združitvijo svež `main`, `test:related`, `stamp --check`. |
+| 10.25 | #1295 | Nova proga Gako, Ruanda (`docs/proge-15.md` #5, makadam; `nove-proge/gako`; izsek potrdil uporabnik, p15-gako) | biketraveler | osnutek; povezani testi zeleni; proga, zato zadnje; pred združitvijo svež `main`, `test:related`. |
+| 10.25 | #1294 | Nova proga Khubayb ar Rim, Savdova Arabija (`docs/proge-15.md` #4, `nove-proge/savdska`; znamenitosti: odcepi notranjih povezav, odločitev uporabnika) | biketraveler | osnutek; proga, zato zadnje; pred združitvijo svež `main`, `test:related`, `stamp --check`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
