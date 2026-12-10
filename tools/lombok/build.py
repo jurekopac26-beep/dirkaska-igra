@@ -90,7 +90,7 @@ DESC_EN = ('A circuit by the beaches of the south coast of Lombok near Kuta: 4.3
 # building ~340 m, its front ~28 m from the centre line); the pit wall 2.5 m past the road's edge ----
 PIT = [-15, -290, 230, -45]   # (the player's box: the 7th crew's, -50 .. -40 m: Core's crewBoxes, the box centres pitRow[0] + 5 + 10 k)
 PIT_ROW = [-110, 10]
-PIT_BOX = [-230, 190, -1]   # (the garages: World's RB_LOOK.lombok.pitBox; the crews' 13 open)
+PIT_BOX = [-217, 120, -1]   # (the garages: World's RB_LOOK.lombok.pitBox, over OSM's pit building (-216.7 .. 120.9 m); the crews' 13 open)
 WALLS = [[-290, 230, -1, 2.5]]   # the pit wall along the lane
 # the barriers moved out (def.wide) where OSM's grandstands stand back from the road (40-60 m from the centre line): here at ~25-35 m
 WIDE = [[-250, 350, 1, 10], [480, 640, 1, 9], [930, 1150, 1, 9], [1200, 1410, 1, 9], [1520, 1690, 1, 6], [2740, 2800, 1, 12], [3070, 3220, 1, 14],
@@ -181,6 +181,33 @@ def scenery():
         if l > 40 and w < 12 and d > 0: continue   # (the main grandstand's parts along the main straight: def.stands)
         hh = hgt if hgt > 0 else 9.0 if l * w > 2000 else 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
+    # the pit building's paddock half (OSM's outline, bldOutline: World's pitBox garages are 9 m deep, OSM's building ~23 m, its back wall
+    # -48.7 .. -53.5 m left of the line): [x, z, length, width, angle (deg), s] blocks from the garages' back wall (bw + 27 m) to OSM's,
+    # and its 7 small annexes on the paddock (OSM's 4-point bays of the outline), up to the garages' roof (World: s's road + 8.25 m)
+    pb = []
+    def frame(s):   # [x, z] on the line s metres after the start line, its unit tangent
+        s = s % LEN; i = int(np.searchsorted(CUM, s, 'right') - 1); j = (i + 1) % NP; f = (s - CUM[i]) / SEG[i]; t = (P[j] - P[i]) / SEG[i]
+        return P[i] + (P[j] - P[i]) * f, t
+    def sdf(x, z):   # sd(x, z) projected on the nearest segment, s in -LEN/2 .. LEN/2
+        i = int(np.hypot(P[:, 0] - x, P[:, 1] - z).argmin()); best = None
+        for a in ((i - 1) % NP, i):
+            b = (a + 1) % NP; t = (P[b] - P[a]) / SEG[a]; q = np.array([x, z]) - P[a]; f = min(max(float(q @ t), 0), SEG[a])
+            e = math.hypot(*(q - t * f))
+            if best is None or e < best[0]: best = (e, CUM[a] + f, float(q[0] * -t[1] + q[1] * t[0]))
+        s = best[1] % LEN; return (s - LEN if s > LEN / 2 else s), best[2]
+    def block(s0, s1, d0, d1):   # a box over s0 .. s1 metres, d0 .. d1 metres right of the line
+        (cx, cz), (tx, tz) = frame((s0 + s1) / 2); dm = (d0 + d1) / 2
+        pb.extend([round(float(cx - tz * dm), 1), round(float(cz + tx * dm), 1), round(s1 - s0, 1), round(abs(d1 - d0), 1), round(math.degrees(math.atan2(tz, tx)), 1), round((s0 + s1) / 2)])
+    OL = [sdf(x - OX, z - OZ) for x, z in np.array(J['bldOutline'][0][1]).reshape(-1, 2)]
+    (sA, dA), (sB, dB) = OL[7], OL[4]   # (the main block's back corners: the pit entry's end, Turn 1's)
+    g0 = PIT_ROW[0] - (PIT_ROW[0] - PIT_BOX[0]) // 10 * 10   # (World's first garage, in step with the boxes: OSM's first 6.7 m not drawn)
+    n = 8; L8 = (sB - g0) / n
+    for k in range(n):
+        a = g0 + k * L8; b = a + L8; m = (a + b) / 2; back = dA + (dB - dA) * (m - sA) / (sB - sA)
+        block(a - 0.3, b + 0.3, -33.3, back)
+    for k in [0, 8, 12, 16, 20, 24, 28]:
+        q = OL[k:k + 4]; ss = [v[0] for v in q]; dd = [v[1] for v in q]
+        block(min(ss), max(ss), min(dd), max(dd) + 1.0)
     # the service roads round the circuit (OSM highway=service within 120 m, not the two in their tunnels under it): [n, x0, z0, x1, z1, ...];
     # the dirt tracks (highway=track, compacted) as trk; their bridges and the service roads' (bridge=yes) again as brg: [n, x0, z0, ...]
     svc = []; trk = []; brg = []
@@ -199,7 +226,7 @@ def scenery():
     # to the south; the coast south of the circuit at z 1.0-1.5 km, the bay to the west from z ~0.9 km; the land under it hides the plane)
     cx = float(P[:, 0].mean())
     SEA = dict(y=round(-H0, 2), x=round(cx, 1), z0=850)
-    return D, LC, dict(bld=bld, svc=svc, trk=trk, brg=brg, str=str_, sea=SEA)
+    return D, LC, dict(bld=bld, pb=pb, svc=svc, trk=trk, brg=brg, str=str_, sea=SEA)
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the hills of south Lombok, the headlands) ----
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
@@ -256,7 +283,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-lombok.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above
   // the finish line, the sea's cells lowered under the water), land cover (lc, 16 m cells: 0 the grass and the bare earth, 1 the trees, 2 the
   // scrub, 3 the villages and the car parks: ESA WorldCover, the canopy height and OSM), and sk: the building beyond the pit lane (bld: [x,
-  // z, length, width, angle (deg), height]: OSM), the service roads and the dirt tracks round the circuit (svc, trk: [points, x, z, ...]:
+  // z, length, width, angle (deg), height]: OSM), the pit building's paddock half behind the garages and its 7 annexes (pb: [x, z, length,
+  // width, angle (deg), s]: OSM's outline, up to the garages' roof), the service roads and the dirt tracks round the circuit (svc, trk: [points, x, z, ...]:
   // OSM; brg: the bridges of both, bridge=yes), the streams (str: [points, culvert (1 in its pipe under a road, 0 open), x, z, ...]: OSM
   // waterway=stream), the sea (sea: its level and the plane's middle x and north edge z0: Copernicus DEM's sea); the horizon (far: the
   // highest ground in rings round the circuit, Copernicus DEM, for Riverside's rsFar).
@@ -303,7 +331,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'lombok.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights (%.1f .. %.1f m above the finish line, %.1f m a.s.l.);' % (hk.min() - H0, hk.max() - H0, H0),
-          'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6,
+          'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6, '+ pit building', len(SK['pb']) // 6,
           '; service roads', sum(1 for _ in svc_iter(SK['svc'])), '; tracks', sum(1 for _ in svc_iter(SK['trk'])), '; streams', len(J['water']), '; bridges', sum(1 for _ in svc_iter(SK['brg'])))
     g = np.abs(np.roll(H, -2) - np.roll(H, 2)) / (4 * STEP); print('  steepest grade %.1f %% at s %.0f' % (g.max() * 100, CUM[int(g.argmax())]))
     for k, v in (('dem', D), ('lc', LC), ('sk', SK), ('far', FAR)): print('  %-4s %5d KB' % (k, len(js(v).encode()) // 1024))

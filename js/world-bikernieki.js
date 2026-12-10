@@ -95,12 +95,18 @@
 
   // the reeds: tufts of stems (green, the tips paler) on a 3 m grid in the reedbeds (def.sk.reeds: OSM), and along the named lake's shore
   // within 90 m of the road, at the waterline every 5-10 m in stretches with gaps; not inside the barriers
-  function bkReeds({ scen, exclPush }, st) {
+  // The tufts go into meshes of their own (320 m squares, left out of the frame when out of view) that cast no shadows: a stem's shadow
+  // is not seen from the chase camera, and in the builder's scenery chunks every tuft was drawn twice (the shadow pass). More than RD_FAR m
+  // from the road the reedbed's grid is every other spot, the tufts there wider: half the triangles where no stem can be told apart
+  const RD_FAR = 50, RD_SQ = 320;
+  function bkReeds({ root, exclPush, matV }, st) {
     const T = API.T, R = rng(5741), C = [[0.34, 0.45, 0.17], [0.4, 0.48, 0.2], [0.48, 0.5, 0.25]], tip = [0.66, 0.6, 0.4];
-    const near = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 2; }, far = (x, z) => { const i = T.nearestIdx(x, z); return Math.hypot(x - T.px[i], z - T.pz[i]) > 90; };
-    const clump = (x, z, y) => {
-      const g = scen.get(x, z), col = C[Math.floor(R() * 3)];
-      for (let q = 0, n = 3 + Math.floor(R() * 3); q < n; q++) { const a = R() * TAU, d = R() * 1.2; cone(g, x + Math.cos(a) * d, y - 0.25, z + Math.sin(a) * d, 0.2 + R() * 0.14, 1.4 + R() * 1.0, 3, vary(col, R, 0.12), tip, R() * TAU); }   // (tufts, not single stems: seen from the chase camera)
+    const rdist = (x, z) => { const i = T.nearestIdx(x, z); return Math.hypot(x - T.px[i], z - T.pz[i]); };
+    const near = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 2; }, far = (x, z) => rdist(x, z) > 90;
+    const RG = new Map(), rg = (x, z) => { const k = Math.floor(x / RD_SQ) + ',' + Math.floor(z / RD_SQ); let g = RG.get(k); if (!g) RG.set(k, g = new GB()); return g; };
+    const clump = (x, z, y, wide) => {
+      const g = rg(x, z), col = C[Math.floor(R() * 3)], k = wide ? 1.6 : 1;
+      for (let q = 0, n = 3 + Math.floor(R() * 3); q < n; q++) { const a = R() * TAU, d = R() * 1.2 * k; cone(g, x + Math.cos(a) * d, y - 0.25, z + Math.sin(a) * d, (0.2 + R() * 0.14) * k, 1.4 + R() * 1.0, 3, vary(col, R, 0.12), tip, R() * TAU); }   // (tufts, not single stems: seen from the chase camera)
       exclPush(x, z, 1.6); st.reeds++;
     };
     const lvlAt = (x, z) => { let L = null, bd = 1e9; for (const Lk of BKL) { const d = polyDist(Lk.poly, x, z); if (d < bd) { bd = d; L = Lk; } } return L ? L.lvl : -1e9; };
@@ -108,8 +114,9 @@
       const poly = []; for (let k = 0; k + 1 < r.length; k += 2) poly.push([r[k], r[k + 1]]);
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       for (let z = z0; z <= z1; z += 3) for (let x = x0; x <= x1; x += 3) {
-        const px = x + (R() - 0.5) * 2.4, pz = z + (R() - 0.5) * 2.4; if (!inPoly(poly, px, pz) || near(px, pz) || far(px, pz)) continue;
-        clump(px, pz, Math.max(nrGround(px, pz), lvlAt(px, pz) - 0.3)); }
+        const px = x + (R() - 0.5) * 2.4, pz = z + (R() - 0.5) * 2.4; if (!inPoly(poly, px, pz) || near(px, pz)) continue;
+        const rd = rdist(px, pz), wide = rd > RD_FAR; if (rd > 90 || (wide && ((Math.round((x - x0) / 3) + Math.round((z - z0) / 3)) & 1))) continue;
+        clump(px, pz, Math.max(nrGround(px, pz), lvlAt(px, pz) - 0.3), wide); }
     }
     for (const L of BKL) {
       if (!L.name) continue;
@@ -125,12 +132,26 @@
         }
       }
     }
+    for (const g of RG.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), matV); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'reeds'; root.add(m); st.reedMeshes++; }
   }
 
   // LK.extra: the lakes, the reeds, the buildings by the circuit (OSM outlines as boxes: white or grey render, yellow brick, grey cladding
   // on the big halls; flat roofs, dark or grey); before the crowds and the trees, which keep clear of them
+  // The fans' camp (js/world-rbring.js: a lot on each built-up cell of the land cover, the first 220 of them 45–420 m from the road, ~480
+  // vertices each and drawn twice, as they cast shadows): only the lots within LOT_NEAR m of the road are laid, the ones the camera behind
+  // the car can come to see. The cells of the others stay clear as before (bkExtra shuts them to the trees and the crowds: the forest is
+  // where it was), as do the cells past the 220th.
+  const LOT_NEAR = 200, LOT_SKIP = []; let lotN = 0;
+  function bkLotFar(x, z) {
+    for (const p of LOT_SKIP) if ((x - p[0]) ** 2 + (z - p[1]) ** 2 < 121) return false;
+    if (lotN >= 220) return false;
+    lotN++; const T = API.T, i = T.nearestIdx(x, z); if (Math.hypot(x - T.px[i], z - T.pz[i]) <= LOT_NEAR) return true;
+    LOT_SKIP.push([x, z]); return false;
+  }
+
   function bkExtra(o) {
-    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, buildings: 0 };
+    const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5737), st = { lakes: 0, reeds: 0, reedMeshes: 0, buildings: 0 };
+    for (const p of LOT_SKIP) exclPush(p[0], p[1], 11); LOT_SKIP.length = 0; lotN = 0;   // (the camp's lots left out: their cells stay clear)
     bkWater(o, st); bkReeds(o, st);
     const b6 = sk.bld || [], WALL = [[0.9, 0.89, 0.85], [0.78, 0.78, 0.76], [0.84, 0.74, 0.52], [0.7, 0.71, 0.72]], ROOF = [[0.24, 0.25, 0.27], [0.4, 0.41, 0.43], [0.32, 0.3, 0.28]];
     for (let k = 0; k < b6.length; k += 6) {
@@ -146,7 +167,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     bikernieki: { ban: BK_BAN, at: BK_AT, nums: 0, shirts: BK_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.08, 1.04, 0.9], gravel: true, noVid: true,
       pitBox: [-55, 75, -1], mow: 0.6,   // (the pit building on the left of the straight; fainter mowing stripes; no farms in the city's forest park)
-      woods: BK_WOODS, extra: bkExtra, pad: bkPad, lane: true, fl: { lv: LV }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: BK_WOODS, extra: bkExtra, lotFar: bkLotFar, pad: bkPad, lane: true, fl: { lv: LV }, ck: 1.5,   // (ck: chunks half as big again: fewer draws where much of the circuit is in view; twice as big drew ~15 % more vertices on the phone for the same draws)
       flags: { stand: [{ lv: 0.75, tm: 0.25 }, { lv: 0.6, tm: 0.25, rb: 0.15 }], ga: { lv: 0.65, tm: 0.25, rb: 0.1 }, camp: { lv: 0.8, tm: 0.2 }, pole: 'lv', podium: 'lv' },
       vid: [], poles: [-100, 100, 1], runoff: ['BIĶERNIEKI', 'RĪGA', 'LATVIJA'], straight: [-150, 120, 1],
       farm: { wall: [0.9, 0.88, 0.82], roof: [0.3, 0.31, 0.33], end: [0.88, 0.86, 0.8], barn: [0.5, 0.4, 0.3], barnRoof: [0.3, 0.31, 0.33], barnEnd: [0.48, 0.38, 0.28] },

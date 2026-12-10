@@ -2,7 +2,7 @@
 
 [← Vse proge](../../README.md#proge) · proga `kanaba` (`js/tracks/kanaba.js`)
 
-Cesta Kabale–Kisoro čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande, v pravem merilu. Proga se začne na grebenu zahodno od Kabaleja (2.313 m, 1,2573° J, 29,8005° V), se spusti v kotanjo, spet vzpne na prelaz Kanaba (2.343 m), kjer se odpre pogled proti vulkanom Virunga, in se po ovinkih zahodnega pobočja spusti do 2.195 m (1,2480° J, 29,7797° V): 4,99 km, večinoma navzdol (kot Chapman's Peak). V Ugandi se vozi **po levi** (`leftHand`: promet in tekmeci vozijo po levem pasu). Kartica proge je ena, na njej stikalo **Dirka / Kronometer / Promet / Policija** (kot na Limalimu):
+Cesta Kabale–Kisoro čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande, v pravem merilu. Proga se začne na grebenu zahodno od Kabaleja (2.313 m, 1,2573° J, 29,8005° V), se spusti v kotanjo, spet vzpne na prelaz Kanaba (2.343 m), kjer se odpre pogled proti vulkanom Virunga, in se po ovinkih zahodnega pobočja spusti do 2.174 m (1,2480° J, 29,7797° V): 4,99 km, večinoma navzdol (kot Chapman's Peak). V Ugandi se vozi **po levi** (`leftHand`: promet in tekmeci vozijo po levem pasu). Kartica proge je ena, na njej stikalo **Dirka / Kronometer / Promet / Policija** (kot na Limalimu):
 
 - **Dirka**: 21 tekmecev (v meniju *Opponents* do največ 85: za ciljem je ~190 m ceste, `maxRivals`), start na grebenu, en spust do cilja; po cilju vsak avto zapelje na svoje mesto ob cesti. Kvalifikacij ni (odprta cesta).
 - **Kronometer**: sam proti uri, kontrolne točke z vmesnimi časi in višino, duh in medalje (zlata 2:35, srebrna 2:43, bronasta 2:55, v dežju 3:07 / 3:16 / 3:31; zlato je čas relijskega avta na avtopilotu).
@@ -42,5 +42,12 @@ Narejeno (O-28-16, 28. 11. 2026):
 - **Terase**: njive po ESA WorldCover 2021 (razred 40, celice 20 m do 190 m od ceste; 241 celic, največ pri d 2200–2700 in 4200–5400) so narisane kot terase po plastnicah višinskega modela (travnata brežina in raven pas na 2,4 m višine; pas je globok ~60 % koraka do naslednje plastnice), vsaka parcela v svoji barvi. Pašniki (WorldCover: travinje, npr. d 2900–3600) ostanejo, kot so. Terasirane njive sledijo opisu pokrajine Kigezi (OSM teras nima); **odločitev Mateja 30. 11.: »Terase iz DEM + WorldCover«**.
 - **Hiše vasi**: vse stavbe OSM ob cesti so že v podatkih proge (63 do 130 m od ceste, 37 v vasi); skupni graditelj izpusti samo tiste na cestišču, zato dodatnih ni.
 - **Odprto**: obcestje zunaj vasi (kamni, jarki) – tla ob cesti ureja #1137, stranske ceste in poti #1018 (OSM poti 841185883, 1249344225, 1249344227, 1281978708), zato tu niso dodane.
+
+## Primerjava z OSM in DEM (veja `realizem/kanaba-visine`, O-2-12, 3. 12. 2026)
+
+- **Tloris**: črta igre se z OSM (Overture, `tools/kanaba/kanaba.json`) ujema po vsej dolžini; popravkov ni.
+- **Višine**: do d ≈ 3600 se igra s Copernicus DEM GLO-30 ujema na ~3 m, nato je previsoko (d 4400: 21 m, cilj 2195 m namesto 2174 m po DEM). Vzrok: `profile()` pri `gor: false` brez `tesno` samo poreže naklon na 12 %, spusta pa ne nadomesti, zato cesta v strmejših odsekih »izgubi« spust.
+- **Popravek**: `"do_modela": true` v `tools/proga/proge.json` (kot Kanarski otoki): profil ostane na modelu, naklon omejen na 12 %. Preračunan je samo `KANABA_H` (in `alt`) ob obstoječi črti; pokrajina se ne spremeni.
+- Viri: Copernicus DEM GLO-30, OpenStreetMap (ODbL 1.0) prek Overture; oboje že v `README.md`, »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kanaba`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,8 m od roba): izletna cona je.

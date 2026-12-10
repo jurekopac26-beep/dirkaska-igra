@@ -131,6 +131,8 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Realizem E · Cesta in predmeti (`docs/realizem.md`), 15 prog v skupinah, ~23 sej | po tedenskem načrtu | **na `main` prvi** med realizmi, E → S → G (`js/world.js`) |
 | Realizem E · prave širine stranskih cest, bele črte in oznake na križiščih (odločitev uporabnika 23. 11. 2026; veja `realizem/e-stranske-sirina`, osnutek #1025) | jure.kopac26 | v delu od 23. 11.; odločitev 1, 3, 4, 5 in B2 izvedena 24. 11. (slike zdaj in potem na strani, odprto vprašanje `e-obcestje`), na `main` za #779 |
 | Realizem S · Stavbe, ~21 sej | po tedenskem načrtu | za E; brez zamrznjenih prog (O-6-2) |
+| Realizem S0–S3 · Stavbe na obrisih iz OSM (#668, #696, #699, #714: Spa, Nürburg, Livorno, Montréal, Bâlea, Los Caracoles) | jure.kopac26, croatiadata, partyslo | #696, #699, #714 odobreni na slikah (Matej, #382 7165701177, 25. 11.); na `main` po vrsti za #668 |
+| Realizem S4 · Štajerska (#713): tribune in stavba boksov na obrisih iz OSM, brez hiš, priklop v `js/world-rbring.js` | partyslo | nad #714 (S3); na `main` za #714 |
 | Realizem G · Rastje in teren, ~16 sej | po tedenskem načrtu | za S |
 | Realizem P · Poškodbe skupaj s Trki (#608), ~16 sej | biketraveler | takoj po #480, 30 avtih in #569 + #494; na `main` ~7. 12. |
 | Nove proge za 1.0 (`docs/nove-proge-1-0.md`), vse v enem PR | partyslo, croatiadata | potrjene 13. 11. (glej zgoraj); brez izletne cone se ne začnejo, razen 4 prog s prepadom (ograja na strani prepada) |
@@ -218,6 +220,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1691 | Podaljšava Tapini, Papua Nova Gvineja, ~0,98 km (`podaljsava/tapini`, vsebuje #1208) | jure.kopac26 | spojen svež `main` (9. 12.), golden vrnjen na `main`, nov naredi `golden.yml`. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
+| 10.28 | #1534 | Zbirka: realizem croatiadata (7 PR + Tuzla, Koror; `zbirna/realizem-croatiadata`) | croatiadata | osnutek; testi zeleni po posodobitvi referenc 4 prog; čaka odločitev (1 — vse na main / 2 — brez nekaterih). |
 | 10.28 | #1689 | Podaljšava proge: Luanda, Angola (`podaljsava/luanda`) | jure.kopac26 | svež `main` spojen 9. 12. (merge), golden iz `main` (novega naredi `golden.yml`); čaka CI. |
 | 10.28 | #1688 | Podaljšava: Isuna, Butan na ~1:30 (`podaljsava/isuna`) | jure.kopac26 | svež `main` spojen 9. 12., »Ready for review«; golden naredi `golden.yml`. |
 | 10.28 | #1657 | Dodelava: Biķernieki, Latvija (poti gozdnega parka iz OSM, komentator; `dodelava/bikernieki-poti`) | biketraveler | 9. 12. (P977): spojen svež `main`, rišejo se samo poti, ki jih Realizem 15 ne (slabo vidne, stopnice, oprema); golden prek `golden.yml`; Ready, združi Združevanje. |

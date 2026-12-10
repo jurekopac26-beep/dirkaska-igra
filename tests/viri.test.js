@@ -17,7 +17,7 @@ const rest = readme.slice(from + 1);
 const end = rest.indexOf('\n## ', 3);
 const lines = (end < 0 ? rest : rest.slice(0, end)).split('\n').filter(l => l.startsWith('- '));
 
-const HAND_DRAWN = new Set(['pikes']);   // (ročno narisana postavitev in višine, brez OSM in višinskega modela: docs/proge/pikes.md)
+const HAND_DRAWN = new Set([]);   // (ročno narisana postavitev in višine, brez OSM in višinskega modela; Pikes Peak ima od 3. 12. 2026 višine iz Copernicus DEM po črti OSM: docs/proge/pikes-profil.md)
 // višinski modeli, ki jih Zasluge poznajo (Copernicus DEM GLO-30, SRTM, 3DEP, ArcticDEM, avstrijski DGM, valonski MNT, lidar, Terrain Tiles)
 const DEM = /copernicus dem|copernicus worlddem|srtm|3dep|arcticdem|digitales gelandemodell|modele numerique de terrain|lidar|terrain tiles/;
 

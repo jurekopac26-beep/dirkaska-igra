@@ -1196,7 +1196,8 @@
       "naklon": 0.12,
       "serpentine": 0.35,
       "serpentine_m": 18,
-      "gor": false
+      "gor": false,
+      "do_modela": true
     },
     "s2": "S2B_35MRU_20250730_0_L2A",
     "dalec": 9000,
