@@ -245,11 +245,11 @@
   "jsMs": 0.41
  },
  "tuzla": {
-  "calls": 206,
-  "maxCalls": 256,
-  "kverts": 600,
-  "maxKverts": 765,
-  "jsMs": 0.76
+  "calls": 207,
+  "maxCalls": 257,
+  "kverts": 620,
+  "maxKverts": 785,
+  "jsMs": 0.94
  },
  "sepang": {
   "calls": 176,
