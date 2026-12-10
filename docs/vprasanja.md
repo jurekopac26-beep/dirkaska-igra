@@ -171,6 +171,27 @@ Rio do Rastro, dan dirke ob cesti (`js/world-rastro-dan.js`, PR #1639, 9. 12. 20
 1. **A · ok, tako (priporočeno, najbližje virom):** trak, stožci, pregrade, rdeče gasilsko in belo reševalno vozilo, beli šotori.
 2. B · bolj dirkalno: jeklene ograje, bele vreče v ovinkih, zastavice (manj virov).
 3. C · najmanj: trak, stožci in redarji.
+### `quezaltepeque-dan-dirke` (9. 12. 2026, PR #1634, jure.kopac26, UKAZ 15.55)
+
+Dan dirke na Quezaltepequeju (`js/world-quezaltepeque-dan.js`, samo ta proga; po fotografijah El Jabalíja na Wikimedia Commons, samo za zgled): paddock za boksi (šotori, prikolice z dirkalniki, pick-upi, gume, agregati), stožci in redarji ob uvozu in izvozu boksov, gasilsko vozilo in rešilec ob 1. ovinku (pri B gasilsko za izvozom boksov), ljudje za ograjo zunaj 1. ovinka, parkirišče na travi (vrste, napol zakopane gume, rumen trak). Vse za ograjo, brez trkov; brez napisov, znamk in emblemov. Slike: `docs/slike/quezaltepeque-dan-dirke/<a|b|c>-170m.webp` (izvoz boksov) in `<a|b|c>-390m.webp` (1. ovinek); stikalo `?qzdan=a|b|c`.
+
+1. **A: po virih (priporočeno, privzeto v kodi).** 6 ekip, šotori beli, rdeči, temno sivi; mrežna ograja na zelenih stebrih, 12 ljudi, 3 senčniki; 24 avtov na parkirišču. 266 klicev, 572 tisoč oglišč (največ; prej 265, 542 tisoč).
+2. B: polnejše. 9 ekip z dvojnimi šotori v več barvah, gasilsko vozilo za izvozom boksov, jeklene ograje in zastavice, 22 ljudi še ob lasnici; 40 avtov.
+3. C: najmanj. 4 ekipe brez šotorov, stožci, redarji, gasilsko vozilo in rešilec; brez ljudi za ograjo in brez parkirišča.
+
+Odgovor: en »ok« = A.
+
+### `realizem-g-quezaltepeque` (6. 12. 2026, PR #1582, jure.kopac26) — odgovorjeno: A (8. 12.)
+
+Odgovor (kartica `realizem-g-quezaltepeque-0712`, 8. 12. 2026): **A**, izmerjeni odtenek privzet, brez stikala; B odstranjena 9. 12. (PR #1582).
+
+Realizem G za Quezaltepeque (rastje po meritvah; `docs/proge/quezaltepeque.md`). Meritev ob progi: 42 % dreves, v igri 7 % (grmičevje namesto njih). Kaj naj bo?
+
+1. **A: samo odtenek (priporočeno, če naj proračun ostane do pike enak).** Trava in listje dobita izmerjeni odtenek (manj živo zelena, bolj olivna); lava in tla ob hišah ostanejo. 235 klicev, 424 tisoč oglišč, kot prej.
+2. **B: odtenek in drevesa po izmerjeni višini krošenj.** Kjer je v igri grmičevje in so krošnje izmerjeno 5 m in več (56 % celic ob progi), namesto grmov stojijo drevesa 5–11 m; na lavi ostanejo grmi. 238 klicev, 433 tisoč oglišč (+3, +9 tisoč).
+3. Ne, Quezaltepeque ostane brez paketa G.
+
+Slike zdaj in potem (niso v repozitoriju): `node tools/shot.mjs quezaltepeque --m 100,400,700,1500,2800 --lezece --velika --pred origin/zbirna/realizem-g --out <mapa>` (A) in isto z `--q qzb=1` (B). Opomba: CLAUDE.md pravi »paketi samo 15 pravih prog«, Quezaltepeque ni med njimi; naloga ga je izrecno dodelila.
 
 ### `tapini-dan-dirke`
 
