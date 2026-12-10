@@ -93,7 +93,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Izoard, Francija (`izoard`) | Skupni prelaz z obcestjem, 21 zanimivosti z vrsticami. Manjkata melišča pod vrhom in lasten zvok. | 2 | #1137 | |
 | Koror, Palau (`koror`) | Skupni prelaz z obcestjem (512), 4 zanimivosti; otoček z gozdom, mangrove, obzorje otokov do 12 km, štirikapne strehe (OSM `roof:shape`, Koror C), živali (čaplje, kokoši), prelet proge (`def.fly`), zvok okolja (tropsko podnebje, brez zvonov po OSM) na veji `dodelava/koror` (#1260). | 2 | #1142 | partyslo |
 | Savusavu, Fidži (`savusavu`) | Skupni prelaz z obcestjem (478), 4 zanimivosti. Manjka zaliv z mangrovami. | 2 | #1148 | |
-| Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti (13 z vrsticami). Komentator ima le 1 vrstico, brez `alt`. | 2 | #1171, #1079 | |
+| Hakone, Japonska (`hakone`) | Svet 872 vrstic, 21 zanimivosti, vse z vrsticami komentatorja; svoje vrstice za leteči start, promet in policijo; `alt` 97 m in vrh 874 m (na veji `dodelava/hakone`). | 2 | #1255, #1171, #1079 | croatiadata |
 | Harju, Finska (`harju`) | Svet 1056 vrstic, brez komentatorja in DEM. #1098 progo prestavi v test. | 2 | #1098 | |
 | Llogara, Albanija (`llogara`) | Svet 262 vrstic, 13 zanimivosti, vse z vrsticami; borov gozd in obala pod prelazom po meri (#1253, čaka združitev). | 1 | #1085, #1018, #1156, #1253 | biketraveler |
 | Medeu, Kazahstan (`medeu`) | Obcestje 872 vrstic, 9 zanimivosti z vrsticami. Manjkata drsališče in jez kot glavni točki. | 2 | — | croatiadata |
