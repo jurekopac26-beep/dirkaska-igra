@@ -85,11 +85,24 @@
   const kiosks = [];
   function kioskPlan(exclPush) {
     kiosks.length = 0;
+    const N = T.px.length, at = (i, sd) => { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 3.4); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; };
+    /* (never on a side road of OpenStreetMap (def.stranske, js/world-cesta.js): the kiosk's plan, its lean-to and its poles clear of the strip
+       and its verge; a kiosk whose node lies on one stands at the junction's corner, the nearest free place to its node) */
+    const free = (i, sd) => { const [x, z] = at(i, sd), ox = T.nx[i] * sd, oz = T.nz[i] * sd;
+      for (const r of T.def.stranske || []) { const p = r[6], lim = r[3] / 2 + 1.2;
+        for (const u of [-1.7, 0, 1.7]) for (const v of [-1.8, 0.4, 2.5]) { const qx = x + T.tx[i] * u + ox * v, qz = z + T.tz[i] * u + oz * v;
+          for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], dx = p[j + 2] - ax, dz = p[j + 3] - az, t = Math.max(0, Math.min(1, ((qx - ax) * dx + (qz - az) * dz) / (dx * dx + dz * dz || 1)));
+            if (Math.hypot(qx - ax - dx * t, qz - az - dz * t) < lim) return false; } } }
+      return true; };
     for (const [x0, z0] of KIOSKS) {
       const n = vrNear(x0, z0); if (!n || n.i < 0) continue;
-      const i = n.i, sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, bar = sd > 0 ? T.br[i] : T.bl[i];
+      let i = n.i; const sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] > 0 ? 1 : -1;
+      if (!free(i, sd)) { let best = -1, bd = 1e9;
+        for (const dir of [-1, 1]) for (let q = 1; q <= 60; q++) { const j = ((i + dir * q) % N + N) % N; if (!free(j, sd)) continue; const [x, z] = at(j, sd), d = Math.hypot(x - x0, z - z0); if (d < bd) { bd = d; best = j; } break; }
+        if (best >= 0) i = best; }
+      const bar = sd > 0 ? T.br[i] : T.bl[i];
       const o = sd * (bar + 3.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;   // (at the road's edge, beyond the barrier: its front to the road)
-      if (kiosks.some(k => Math.hypot(k.x - x, k.z - z) < 4.2)) { const s2 = (i + 5) % T.px.length, o2 = sd * ((sd > 0 ? T.br[s2] : T.bl[s2]) + 3.4); kiosks.push({ x: T.px[s2] + T.nx[s2] * o2, z: T.pz[s2] + T.nz[s2] * o2, i: s2, sd }); }
+      if (kiosks.some(k => Math.hypot(k.x - x, k.z - z) < 4.2)) { let s2 = (i + 5) % N; for (let q = 0; q < 60 && !free(s2, sd); q++) s2 = (s2 + 1) % N; const [x2, z2] = at(s2, sd); kiosks.push({ x: x2, z: z2, i: s2, sd }); }
       else kiosks.push({ x, z, i, sd });
       const k = kiosks[kiosks.length - 1]; exclPush(k.x, k.z, 3.6);
     }

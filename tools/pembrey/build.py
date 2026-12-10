@@ -209,6 +209,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Pembrey, Wales', desc: %(desc_en)s },
     start: %(start)s, runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: PE_H.map((h, i) => [i / PE_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of two point three kilometres round an old airfield on Carmarthen Bay, and you start {grid}.", "Here we are by the sea at {track}. Just one lap, flat as a table, from the north hairpin to the woods and back, and you line up {grid}.", "Welcome to {track}! {cars} cars, one quick lap in the sea air of south Wales, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s

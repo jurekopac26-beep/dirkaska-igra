@@ -32,6 +32,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Pembrey, Wales', desc: "A short circuit on an old airfield by the village of Pembrey on Carmarthen Bay in south Wales: 2.3 km, clockwise, flat as a table, where trucks race too. The finish straight past the pits, the north hairpin, the fast right, the long left and the left by the paddock, the right on the east side, the east hairpin, the long straight by the woods, the right by the woods and the long right back onto the straight. Grass, tyre walls and fences, the pits and the paddock, the pine woods by the sea (drive into the pits and the mechanics fix your car)." },
     start: [0.0,  0.0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: 2.3,
     elev: PE_H.map((h, i) => [i / PE_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of two point three kilometres round an old airfield on Carmarthen Bay, and you start {grid}.", "Here we are by the sea at {track}. Just one lap, flat as a table, from the north hairpin to the woods and back, and you line up {grid}.", "Welcome to {track}! {cars} cars, one quick lap in the sea air of south Wales, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Severna lasnica", 201.9, -309, ["The hairpin at the north end!", "Hard on the brakes, right round the hairpin!", "Slow, slow, round the north hairpin!"]],
