@@ -57,8 +57,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: [-120, 0],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.buriram.pitBox)
     walls: [[-220, 150, -1, 2.5]],   // the pit wall 2.5 m past the road's edge along the lane
     wide: [[545, 770, -1, 5], [1110, 1230, -1, 12], [1610, 1700, -1, 14], [3495, 3525, -1, 12], [3785, 3950, -1, 14]],   // the barriers back behind wide verges by the grandstands: after Turn 1, before and after the hairpin, outside Turns 9-11
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the roofed stand after Turn 1, the bleachers before and after the hairpin and outside Turns 9-11 (the main grandstand over the pits: World's own)
-    stands: [[550, 765, -1, 14, 1, 3, 0, "ISAN"], [1115, 1225, -1, 9, 0, 3, 0, "NANG RONG"], [1614, 1694, -1, 9, 0, 3, 0, "PHANOM RUNG"], [3500, 3520, -1, 8, 0, 1, 0, "SATUEK"], [3790, 3880, -1, 9, 0, 3, 0, "KRASANG"], [3900, 3945, -1, 9, 0, 1, 0, "KHORAT"]],
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the roofed stand after Turn 1, the bleachers before and after the hairpin and outside Turns 9-11 (the main grandstand over the pits: World's own)
+    stands: [[550, 765, -1, 14, 1, 3, 0, "ISAN"], [1115, 1225, -1, 11, 0, 3, 0, "NANG RONG", 36], [1614, 1694, -1, 14, 0, 3, 0, "PHANOM RUNG", 50], [3508, 3526, -1, 14, 0, 1, 0, "SATUEK", 54], [3793, 3885, -1, 14, 0, 3, 0, "KRASANG", 57], [3906, 3949, -1, 14, 0, 1, 0, "KHORAT", 54]],
     zaslon: { d: 26, side: 1, off: 17.5 },   // the big screen (js/world-zaslon.js) on the right by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs buriram)
     drs: [[12, -150, 60, 1], [1, -120, 120, 3]],   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 12 to Turn 1, the long straight from Turn 1 to the hairpin
     sectors: [1450, 3000],   // the three sectors of the timing screens: to the hairpin and back up past it, the infield round the pond, the east side and the main straight
