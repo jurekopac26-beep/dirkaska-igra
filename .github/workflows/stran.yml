@@ -34,11 +34,12 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.objava.outputs.page_url }}
+      url: ${{ steps.objava2.outputs.page_url || steps.objava.outputs.page_url }}
     steps:
       - id: p
         env:
@@ -73,10 +74,29 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # 10. 12. 2026 (zagoni 8083, 8091, 8094): nalaganje uspe (~730 MB, »successfully finalized«), deploy-pages pa že ~0,2 s po koncu
+      # nalaganja vidi 0 artefaktov (»No artifacts named github-pages«): seznam artefaktov teka zaostaja. Zato pred objavo počakamo,
+      # da se artefakt pojavi na seznamu tega zagona (do 3 min); če se ne, deploy-pages vseeno poskusi, spodaj pa še enkrat.
+      - name: Čakanje na artefakt
+        if: steps.p.outputs.ok == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 36); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.artifacts|map(select(.expired|not))|length' 2>/dev/null || echo 0)
+            if [ "$n" -ge 1 ]; then echo "Artefakt na seznamu po $((i*5-5)) s."; exit 0; fi
+            sleep 5
+          done
+          echo "Artefakt po 3 min še ni na seznamu; poskusim objavo vseeno."
       - id: objava
         if: steps.p.outputs.ok == '1'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # drugi poskus (GitHub sam priporoča ponovno objavo); vsak poskus uporabi isti artefakt
+      - id: objava2
+        if: steps.p.outputs.ok == '1' && steps.objava.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - if: steps.p.outputs.ok == '1'
         run: |
-          u="${{ steps.objava.outputs.page_url }}"
+          u="${{ steps.objava2.outputs.page_url || steps.objava.outputs.page_url }}"
           echo "Stran $u · predogled ${u}beta/" >> "$GITHUB_STEP_SUMMARY"
