@@ -29,3 +29,5 @@ Za svežo sejo koordinacije croatiadata (prejšnja: session_01BFNqNKEDcjMTDXUvaK
 
 ## Odprta vprašanja Mateju
 1. #1595/#1596 lastnik. 2. #1503/#1645 Zavrzi/Potisni. 3. #1201/#1203 ok ali razveljavi. 4. Ready za dan dirke (#1654 #1721 #1678 #1730, skupina C). 5. Medeu #1728, #1663.
+
+**22.00:** UKAZ 21.30 (Matej, točka 4(b)): uporabnik je iz telefona 21.46 zagnal sejo »UKAZ 21.30 Matej biketraveler« (session_01BFNqNHBuRAUFyZvZkXBXiL), ki na croatiadata vodi seje za spore v Ready PR z oznako `v-delu:croatiadata` (ena seja = en PR, Fable 5.2, merge `main`, brez force-pusha; 16 teče, 21 zagnanih; naslednji krog 22.05). Koordinacija jih ne spreminja, samo opazuje. `main` še rdeč tudi na 8e9d903; #1736 osnutek.
