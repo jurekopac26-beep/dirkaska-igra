@@ -659,24 +659,27 @@
   }
  },
  "kotor": {
-  "meshes": 985,
-  "verts": 898393,
+  "meshes": 959,
+  "verts": 943655,
   "instances": 15383,
   "props": 79,
   "crowd": 125,
-  "world": "9ef87297",
+  "world": "9a35ea67",
   "propsHash": "67c890c8",
   "floor": "c3122f3f/10696",
   "groups": {
-   "-:MeshLambertMaterial": "2490b8b7",
-   "-:MeshPhongMaterial": "b9364527",
+   "-:MeshLambertMaterial": "54a4fd",
+   "-:MeshPhongMaterial": "c75c4682",
    "-:MeshBasicMaterial": "674336a7",
-   "rob:MeshLambertMaterial": "6fd4c9f5",
-   "irFar:MeshLambertMaterial": "15e91440",
+   "rob:MeshLambertMaterial": "d3d46063",
+   "irFar:MeshLambertMaterial": "48dddc63",
    "crowd:MeshLambertMaterial": "e78ee90f",
-   "ao:MeshBasicMaterial": "e83108c6",
+   "ao:MeshBasicMaterial": "d1fa67aa",
    "tyremarks:MeshBasicMaterial": "5d9ae004",
-   "roadwear:MeshLambertMaterial": "206e9f05"
+   "roadwear:MeshLambertMaterial": "206e9f05",
+   "life:MeshLambertMaterial": "cf7a5457",
+   "lifeShadow:MeshBasicMaterial": "d36a694",
+   "life:MeshBasicMaterial": "e2953fe6"
   }
  },
  "bikernieki": {
