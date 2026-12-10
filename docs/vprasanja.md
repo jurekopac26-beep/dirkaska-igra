@@ -164,6 +164,13 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `rastro-dan-dirke`
+
+Rio do Rastro, dan dirke ob cesti (`js/world-rastro-dan.js`, PR #1639, 9. 12. 2026): zapora ceste, trak, stožci, redarji, gasilsko in reševalno vozilo, šotori; vse za ograjo, brez novih gledalcev, +1 klic risanja. Kartica na strani 2, slike `docs/slike/rastro-dan-dirke/` (start 15 m, cilj 4160 m, ležeče). Preizkus v igri: `?rrdan=A|B|C`.
+
+1. **A · ok, tako (priporočeno, najbližje virom):** trak, stožci, pregrade, rdeče gasilsko in belo reševalno vozilo, beli šotori.
+2. B · bolj dirkalno: jeklene ograje, bele vreče v ovinkih, zastavice (manj virov).
+3. C · najmanj: trak, stožci in redarji.
 ### `quezaltepeque-dan-dirke` (9. 12. 2026, PR #1634, jure.kopac26, UKAZ 15.55)
 
 Dan dirke na Quezaltepequeju (`js/world-quezaltepeque-dan.js`, samo ta proga; po fotografijah El Jabalíja na Wikimedia Commons, samo za zgled): paddock za boksi (šotori, prikolice z dirkalniki, pick-upi, gume, agregati), stožci in redarji ob uvozu in izvozu boksov, gasilsko vozilo in rešilec ob 1. ovinku (pri B gasilsko za izvozom boksov), ljudje za ograjo zunaj 1. ovinka, parkirišče na travi (vrste, napol zakopane gume, rumen trak). Vse za ograjo, brez trkov; brez napisov, znamk in emblemov. Slike: `docs/slike/quezaltepeque-dan-dirke/<a|b|c>-170m.webp` (izvoz boksov) in `<a|b|c>-390m.webp` (1. ovinek); stikalo `?qzdan=a|b|c`.
