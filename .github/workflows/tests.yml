@@ -46,7 +46,7 @@ jobs:
   # (artefakt iz teka tega repozitorija, ne iz forka; ob napaki pri iskanju tečejo vsi posli njene vrste)
   koda:
     name: Koda
-    if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.action == 'closed')) }}
+    if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.action == 'closed')) && !(github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -117,7 +117,8 @@ jobs:
   node:
     name: Fizika, AI in dirke
     needs: koda
-    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
+    # (Matej 10. 12. 2026: na pull requestu ne teče; povezane teste spremenjenih datotek poganja Hitri krog, celoten nabor teče na main in ponoči)
+    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     # (nabor traja na CI 19–21, 27–33 ali 37–42 min, odvisno od stroja, ki ga dodeli GitHub (3. 11. 2026: počasni stroji več kot polovica
     # tekov); pri 40 min je počasen stroj prekinil main in več pull requestov tik pred koncem ali po njem, vsaka nova proga doda 2–3 min.
@@ -151,7 +152,7 @@ jobs:
   browser:
     name: Igra v brskalniku (${{ matrix.shard }}/10)
     needs: koda
-    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
+    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 160   # (en del ~61 min, na počasnem stroju ~90 min; več kot omejitev testa memory (2 × SECS = 112 min) in ostalih testov v njegovem delu, da se tudi obstali test konča s povzetkom; pri 120 min je počasen stroj 4. 11. prekinil del 4 pri zadnjem testu)
     strategy:
@@ -182,7 +183,7 @@ jobs:
   fleet:
     name: Vozila
     needs: koda
-    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
+    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90   # (nabor traja na CI 42 min 19. 11. 2026, browser/fleet 18 min in deli 8 min, in raste z vsakim vozilom; na počasnem stroju do dvakrat toliko; pri 30 min ga je počasen stroj prekinil tik pred koncem)
     steps:
@@ -252,11 +253,37 @@ jobs:
           TEST_TIMEOUT_MIN: 30
           TEST_SLOW: 2
 
+  # Hitri krog (O-8-8, Matej 8. 12. 2026): pull request in potisk na main ne poženeta celotnega brskalniškega nabora (10 strojev) in
+  # Vozil, samo povezane teste spremenjenih datotek (tests/run.js --related --files); celoten nabor teče ponoči in ob ročnem zagonu na main.
+  hitri:
+    name: Hitri krog (povezani testi)
+    needs: koda
+    if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2   # (pull request: združitveni commit in main; potisk: prejšnji commit na main)
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: |
+          datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
+          echo "spremenjene datoteke: ${datoteke:-(nobena)}"
+          if [ -n "$datoteke" ]; then node tests/run.js --related --quiet --files "$datoteke"; fi
+        env:
+          TEST_TIMEOUT_MIN: 30
+          TEST_SLOW: 2
+
   # en rezultat za brskalniške teste, pod istim imenom kot prej: zelen, ko so zeleni vsi deli kroga, ki je tekel (celoten nabor ali kratek
   # krog), ali je ista koda že prestala svoj krog, ali so spremenjeni samo dokumenti
   browser-all:
     name: Igra v brskalniku
-    needs: [koda, browser, kratek-brskalnik]
+    needs: [koda, browser, kratek-brskalnik, hitri]
     if: ${{ !cancelled() && needs.koda.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -266,10 +293,11 @@ jobs:
           KRATEK: ${{ needs.kratek-brskalnik.result }}
           VRSTA: ${{ needs.koda.outputs.vrsta }}
           PREVERJENO: ${{ needs.koda.outputs.preverjeno }}
+          HITRI: ${{ needs.hitri.result }}
         run: |
           echo "brskalniški testi: celoten nabor $CELOTEN, kratek krog $KRATEK (vrsta ${VRSTA:-vse}, ista koda že preverjena: ${PREVERJENO:-?})"
           if [ "$PREVERJENO" = true ] || [ "$VRSTA" = dokumenti ]; then exit 0; fi
-          if [ "$VRSTA" = proge ]; then test "$KRATEK" = success; else test "$CELOTEN" = success; fi
+          if [ "$VRSTA" = proge ]; then test "$KRATEK" = success; elif [ "$CELOTEN" = skipped ]; then test "$HITRI" = success; else test "$CELOTEN" = success; fi
 
   # samo testi, ki berejo .md (tests/run.js --dokumenti: imena znamk v vseh datotekah, zamrznjene datoteke testnih prog, tudi
   # docs/proge/<id>.md): spremenjeni so samo dokumenti, ali pa je ista koda že prestala svoj krog
