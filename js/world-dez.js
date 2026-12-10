@@ -62,6 +62,9 @@
              Valais has fewer than the Pre-Alps): a cold, pale cloud on the hairpins, the Rhône Glacier gone in it
     izoard   a late-afternoon storm over the Briançonnais, one of the sunniest corners of the Alps (summer's showers and storms
              are short): the dark base of the cloud over the larches and the scree, the sun dimmed
+    tuzla    a lodos front over the hills above the Sea of Marmara (Istanbul's rain falls mostly from November to February, December
+             and January the wettest; the warm, wet south-wester or the poyraz off the Black Sea bring it): a low grey cloud, the
+             town on the coast and the far shore greyed, the sea slate grey
      In winter's snow (render.js's snowy(): the season winter, a world without noSnow) none of this: the snow is no rain.
      (Medvode, pending, and Suzuka, a test track, are frozen: no entry.)
    Hooks (no change to render.js or the worlds' files): World.build (the patch, once per world), World.update (the race: its rain and
@@ -106,6 +109,7 @@
     portomoniz: { fog: 0x87939a, fogK: 0.5, near: 0.85, far: 0.8, sun: 0.32, hemi: 1.05, sheen: 0.8, sea: [0x4a5c64, 0.75] },
     furka:   { fog: 0xa8b2b8, fogK: 0.56, near: 0.62, far: 0.62, sun: 0.3, hemi: 1.12, sheen: 0.75 },
     izoard:  { fog: 0x8a939b, fogK: 0.5, near: 0.86, far: 0.8, sun: 0.34, hemi: 0.95, sheen: 0.8 },
+    tuzla:   { fog: 0x86909a, fogK: 0.5, near: 0.88, far: 0.8, sun: 0.32, hemi: 1.05, sheen: 0.85, sea: [0x4e5f68, 0.7] },
   };
 
   // the sheen: shared uniforms (the patched programs are the same on every rebuild)
