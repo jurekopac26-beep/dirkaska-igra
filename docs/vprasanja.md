@@ -289,6 +289,19 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 2. Pol redkeje.
 3. Ne, odstrani skupino 117.
 
+### `dd-balea`
+
+Bâlea, dan dirke (`js/world-balea.js` (dan dirke, na koncu datoteke), `docs/proge/balea-dan-dirke.md`). Dirke na tem odseku ni; po virih zapora ceste, redarji z gasilnikom, reševalna vozila, trak in bale. Novih gledalcev ni, klici risanja enaki (195), oglišča največ 427k / 441k / 454k od 900k. Slike: `docs/slike/balea-dan-dirke/<A|B|C>-1140.webp` (ovinek), `-3570.webp` (cilj). Kaj naj bo?
+
+1. A skromno: zapora, redarji, reševalno vozilo in terenec.
+2. **B srednje (priporočeno)**: A + bale v ovinkih, trak, redar na ~350 m, nadstreški in WC ob jezeru.
+3. C polno: B + gume, servis pod startom, jeklene ograje, oder za kamero.
+4. Ne, brez dneva dirke.
+
+En »ok« = B.
+
+**Odločeno 9. 12. (17.35): C.** Vklopljeno v kodi (`ON = true`, `RECOMMENDED = 'C'`), slika s kamero za avtom `docs/slike/balea-dan-dirke/C-1.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
