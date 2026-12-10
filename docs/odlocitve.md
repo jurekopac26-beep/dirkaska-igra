@@ -430,6 +430,9 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 ### O-6: Matejeve odločitve 6. 12. (nadomeščajo starejše)
 - **O-6-1** Seje s kodo hkrati na račun (Matej, 6. 12. 2026 ob ~12.45, klepet koordinacije jure.kopac26, dobesedno »Ce je racun pod ciljem dela do 30sej«): račun **pod ciljem porabe** (cilj = 100 × ure od reseta / 144, O-6-3) sme imeti **do 30** sej s kodo hkrati; **nad ciljem** nobene nove. Pasu »do 5 točk pod ciljem 2 seji« ni več. Nadomešča O-1-28, O-2-2, O-2-17 točko 10 (»največ 4 teme«), O-2-23 in V16. 30 je zgornja meja; tekočih sej zaradi porabe ne ustavljamo; ena proga ali tema = ena seja, pred zagonom preveri odprte PR in veje (brez podvajanja).
 
+### O-8: CI
+- **O-8-8** Hitri krog v CI (Matej 8. 12. 2026): pull request in potisk na `main` poženeta samo povezane teste (`tests/run.js --related --files`), celoten nabor ponoči. 9. 12.: hitri krog na 4 dele (odločitev uporabnika 12.39; matrika `shard: [1, 2, 3, 4]` v `tests.yml`, deli po času SECS).
+
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15). Cilj 1.0: obstoječe proge, posodobljene (prej 70 prog), 45 avtov (meja, 4. 12.; začete avte dokončamo ne glede na mejo).

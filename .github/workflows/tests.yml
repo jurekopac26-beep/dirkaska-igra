@@ -255,12 +255,18 @@ jobs:
 
   # Hitri krog (O-8-8, Matej 8. 12. 2026): pull request in potisk na main ne poženeta celotnega brskalniškega nabora (10 strojev) in
   # Vozil, samo povezane teste spremenjenih datotek (tests/run.js --related --files); celoten nabor teče ponoči in ob ročnem zagonu na main.
+  # 9. 12. 2026 (odločitev uporabnika, 12.39): krog teče na 4 delih (matrika), deli po času testov (SECS, kot brskalniški deli); prazen del
+  # (ni datotek ali manj kot 4 povezani testi) konča zelen, zbirni posel »Igra v brskalniku« je zelen šele, ko so zeleni vsi 4 deli.
   hitri:
-    name: Hitri krog (povezani testi)
+    name: Hitri krog (${{ matrix.shard }}/4)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60   # (prej 90 za ves krog; en del je ~četrtina, a najdaljši test sam traja ~23 min (races), TEST_SLOW 2 mu dovoli ~46 min)
+    strategy:
+      fail-fast: false   # (padel del ne prekine ostalih: vsi padli testi so vidni v enem krogu)
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -274,7 +280,7 @@ jobs:
       - run: |
           datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
           echo "spremenjene datoteke: ${datoteke:-(nobena)}"
-          if [ -n "$datoteke" ]; then node tests/run.js --related --quiet --files "$datoteke"; fi
+          if [ -n "$datoteke" ]; then node tests/run.js --related --quiet --files "$datoteke" --shard ${{ matrix.shard }}/4; fi   # (prazen del: 0 testov, zelen)
         env:
           TEST_TIMEOUT_MIN: 30
           TEST_SLOW: 2
