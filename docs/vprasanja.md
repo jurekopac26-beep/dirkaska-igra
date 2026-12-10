@@ -46,6 +46,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** ni.
 
 ### Zaprto / zastarelo
+- Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
 - Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
 
@@ -178,6 +179,13 @@ Kågeröd, Švedska: dan dirke ob progi (PR #1654, `js/world-kagerod-dan.js`; sl
 - Zapora uvoza v kotiček ekip: **a) dva rdeče-rumena cestna zaslona in stožci (priporočeno)**, b) samo stožci, c) rdeče-bel trak.
 - Gasilsko in vlečno vozilo: **a) samo to, kar že riše graditelj proge (priporočeno)**, b) dodaj rdeče gasilsko vozilo ob reševalnem, c) dodaj obe.
 - Prenosna stranišča, šotor prve pomoči, kiosk: **a) ne, za Kågeröd ni vira mesta (priporočeno)**, b) ob kotičku ekip, c) ob gledalcih.
+### `chase-skupina-117`
+
+Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do ~50 m za ograjo: v gozdu nizke gruče sase in praproti (jeseni rjave), na grmovju gostejša sasa, na travnikih šopi ter suhe in sočne zaplate, dlje od ~30 m susuki s svetlimi latmi, na skalah andezit (+7 klicev, 207 od 300, 344 tisoč oglišč, največ 397). Kaj naj bo?
+
+1. **Ok, tako (priporočeno).**
+2. Pol redkeje.
+3. Ne, odstrani skupino 117.
 
 ## Preklic
 
