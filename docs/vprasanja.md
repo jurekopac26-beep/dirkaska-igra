@@ -159,6 +159,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `chapman-dan-dirke` (10. 12. 2026, veja `claude/chapman-dan-dirke`, osnova #1645)
+
+Chapman's Peak, dan dirke (`js/world-chapman.js`, stikalo `?chdan=a|b|c`; brez stikala nič, golden ostane): cesta zaprta od večera prej, kot jo mesto zapira ob tekih. Na obeh koncih zaprte ceste stožci čez cesto, dva prometna policista v rumeno-zelenih jopičih in bel policijski avto z modro lučjo; za štartno vrsto reševalno vozilo (belo, zelen pas) in reševalec v zelenem; na vseh 14 počivališčih na progi dva redarja v oranžnem in gasilnik, brez zasebnih avtov; na zadnjem pred ciljem reševalno vozilo. Brez napisov, znakov in imen; vse v obstoječih kosih scenerije (brez novih klicev risanja), ljudje v instanciranih gledalcih. Slike: `docs/slike/chapman-dan-dirke/` (`chapman-dan-primerjava-4600m.webp`: zdaj, A, B, C na počivališču 4600 m).
+
+1. **A: samo redarji, policija in reševalci (priporočeno).**
+2. B: kot A, še rdeče-bel trak na kolih ob cesti in stožca na počivališčih, vlečno vozilo na srednjem.
+3. C: kot B, še piknik (zložljivi stoli, hladilne torbe, ~150 gledalcev) in bel šotor prve pomoči pred ciljem.
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

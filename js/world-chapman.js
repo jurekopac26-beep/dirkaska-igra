@@ -443,12 +443,104 @@
       addM(gl2, lMat); out.marks = { toll: [x, z] };
     }
 
+    /* ---- the race day (dan dirke, docs/proge/chapman.md, »Dan dirke«; the decision card in docs/vprasanja.md): the road is closed as the city closes it
+       for its races (the closure notices of 2018-2026: the drive shut from the evening before, the traffic officers and the marshals at the closures,
+       the spectators only at the picnic spots reached from the Hout Bay side, never on the road): at each end of the closed road a white patrol car
+       with its blue light bar, cones across and two traffic officers in yellow-green vests; on the lay-bys the marshals in orange (one with the
+       flag) and their extinguisher; behind the grid and on the last lay-by before the finish the ambulance (white, a green band: the colour the province's medics wear) and
+       a medic in green. ?chdan=a (only that), b (as a: the lay-bys' road side taped off on stakes, a cone at each end of it, the recovery truck on
+       the middle lay-by), c (as b: the picnic spots full, folding chairs and cool boxes on the lay-bys, a white
+       first-aid canopy on the last lay-by). Off (0) until the card's »ok«. No lettering, no emblems, no names. Everything is static scenery in the
+       chunks (no new material, no new draw call): on the lay-bys, and on the closed road only where no car of any mode comes; nothing here collides; the
+       people go into the instanced crowd as staff. Own random stream. ---- */
+    const danOpt = (() => { try { const m = /[?&]chdan=([abc0])/.exec(location.search); return m ? m[1] : '0'; } catch (e) { return '0'; } })();
+    const danSlot = new Set();   // (the lay-bys' car slots the race day takes: view index * 3 + slot; the lay-bys below leave them empty)
+    out.dan = { moznost: danOpt, redarji: 0, policisti: 0, resevalci: 0, vozila: 0, gasilniki: 0, stozci: 0, trak: 0, gledalci: 0, stoli: 0 };
+    if (danOpt !== '0') {
+      const RD = rng(3061), st = out.dan, B = danOpt >= 'b', C3 = danOpt === 'c';
+      const ORANGE = [1, 0.47, 0.1], WHITE = [0.93, 0.93, 0.9], RED = [0.82, 0.1, 0.08], POLE = [0.55, 0.56, 0.58], DARK = [0.24, 0.25, 0.27];
+      const VEST = [0.82, 0.95, 0.22], MEDIC = [0.12, 0.5, 0.3], BLUE = [0.16, 0.36, 0.9], GREEN = [0.1, 0.56, 0.3];
+      const CHAIR = [[0.2, 0.42, 0.74], [0.8, 0.22, 0.16], [0.24, 0.56, 0.36], [0.94, 0.76, 0.2]], COOL = [[0.88, 0.88, 0.86], [0.2, 0.42, 0.74], [0.84, 0.3, 0.2]];
+      const man = (x, z, ro, col, pose) => { const n = vrNear(x, z); if (n.i >= 0 && n.dd < 0.8) return false; return crowdPut(CR, x, chGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col, staff: true, pose: pose || 0 }, 1); };
+      const fan = (x, z, ro, col) => crowdPut(CR, x, chGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col: shirts[Math.floor(RD() * shirts.length)], sit: col ? 9 : 0 }, col ? 0 : 1);
+      // a lay-by's local frame: u along the road (the race's way), v away from it (0 at the pad's centre)
+      const lb = (v, u, w) => { const hh = T.hd[v.i], c = Math.cos(hh), sn = Math.sin(hh), nx = T.nx[v.i] * v.sd, nz = T.nz[v.i] * v.sd, x = v.x + c * u + nx * w, z = v.z + sn * u + nz * w; return { x, z, y: chGround(x, z), rot: hh, nx, nz, tx: c, tz: sn }; };
+      const faceRoad = (p) => Math.atan2(-p.nz, -p.nx) - PI / 2;   // (the heading person() takes: looking at the road)
+      const extinguisher = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.05, p.z, 0.34, 0.08, 0.34, p.rot, WHITE, null, true); cyl(g, p.x, p.y + 0.03, p.z, 0.09, 0.56, 7, RED, [0.9, 0.14, 0.1]); cyl(g, p.x, p.y + 0.59, p.z, 0.035, 0.08, 5, DARK, DARK); st.gasilniki++; };
+      const trafficCone = (x, z, rot, y0) => { const g = scen.get(x, z), y = y0 != null ? y0 : chGround(x, z); box(g, x, y - 0.02, z, 0.34, 0.04, 0.34, rot, ORANGE, null, true); cone(g, x, y + 0.02, z, 0.14, 0.62, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.09, 0.12, 6, WHITE, WHITE, 0.075); st.stozci++; };
+      const vehicle = (x, z, rot, kind, y0) => {   // the ambulance (a white box van, a green band, blue lights), the patrol car (a white car, a blue light bar), the recovery truck (a white cab, a grey bed, an orange beacon)
+        const g = scen.get(x, z), y = (y0 != null ? y0 : chGround(x, z)) - 0.05, c = Math.cos(rot), s = Math.sin(rot), at = (u) => [x + c * u, z + s * u];
+        if (kind === 'car') { API.parkedCar(g, x, y + 0.05, z, rot, [0.95, 0.95, 0.94], 0); const [bx, bz] = at(-0.25); box(g, bx, y + 1.36, bz, 0.26, 0.11, 1.15, rot, BLUE, [0.4, 0.6, 1]); }
+        else if (kind === 'amb') { const [fx, fz] = at(2.2), [bx, bz] = at(-0.55);
+          box(g, fx, y + 0.42, fz, 1.5, 1.33, 1.98, rot, WHITE, [0.86, 0.87, 0.88]); box(g, bx, y + 0.42, bz, 4.1, 2.33, 2.12, rot, WHITE, [0.96, 0.96, 0.95]); box(g, x, y + 0.2, z, 5.6, 0.25, 1.7, rot, DARK, null, true);
+          box(g, bx, y + 1.05, bz, 4.12, 0.34, 2.14, rot, GREEN, null, true); box(g, fx - c * 0.05, y + 1.2, fz - s * 0.05, 0.9, 0.42, 2.0, rot, [0.3, 0.38, 0.44], null, true);
+          for (const u of [-2.4, 1.4]) { const [lx, lz] = at(u); box(g, lx, y + 2.75, lz, 0.22, 0.12, 1.6, rot, BLUE, [0.4, 0.6, 1]); }
+          for (const u of [-1.9, 1.95]) for (const sd of [-1, 1]) { const [wx, wz] = at(u); box(g, wx - s * sd * 0.96, y, wz + c * sd * 0.96, 0.74, 0.7, 0.26, rot, DARK, null, true); } }
+        else { const [fx, fz] = at(2.6), [bx, bz] = at(-0.9);
+          box(g, fx, y + 0.4, fz, 1.8, 2.2, 2.3, rot, WHITE, [0.86, 0.87, 0.88]); box(g, fx + c * 0.6, y + 1.55, fz + s * 0.6, 0.6, 0.7, 2.32, rot, [0.3, 0.38, 0.44], null, true);
+          box(g, bx, y + 0.55, bz, 5.2, 0.5, 2.4, rot, [0.6, 0.62, 0.64], [0.5, 0.52, 0.54]); box(g, x, y + 0.2, z, 7.6, 0.4, 1.2, rot, DARK, null, true);
+          { const [lx, lz] = at(2.6); cyl(g, lx, y + 2.6, lz, 0.12, 0.16, 6, ORANGE, [1, 0.62, 0.2]); } }
+        st.vozila++;
+      };
+      const claim = (x, z, r) => { exclPush(x, z, r + 0.6); CR.avoid(x, z, r + 0.4); };
+      // on the closed road where no car of any mode comes (behind the grid, the traffic from 30 m past the start; past the finish the finished cars
+      // park up to 20 m before the road's end): o across the road (+ right), the edge's room kept
+      const onRoad = (s, o) => { const i = T.idx(s); return { x: T.px[i] + T.nx[i] * o, z: T.pz[i] + T.nz[i] * o, y: T.hy[i], i, rot: T.hd[i] }; };
+      const officers = (s, dir, k) => { for (const o of [-2.2, 2.4]) { const p = onRoad(s, o); if (crowdPut(CR, p.x, p.y, p.z, T.tx[p.i] * dir, T.tz[p.i] * dir, { col: VEST, staff: true, pose: 0 }, 1)) k.policisti++; } };
+      // the closures at both ends of the closed road: cones across, two traffic officers facing out, the patrol car parked at the left edge behind them
+      for (const [s0, dir] of [[8, 1], [T.len - 4, -1]]) {
+        const i = T.idx(s0);
+        for (let o = -T.bl[i] + 0.7; o < T.br[i] - 0.5; o += 1.5) { const p = onRoad(s0, o); trafficCone(p.x, p.z, p.rot, p.y + 0.03); }
+        officers(s0 + dir * 2.5, -dir, st);
+        const q = onRoad(s0 + dir * 7, -(T.bl[i] - 1.4)); vehicle(q.x, q.z, q.rot + (dir < 0 ? PI : 0), 'car', q.y); claim(q.x, q.z, 2.6);
+      }
+      // the ambulance behind the grid (170 m behind the start, the grid's last car ~135 m), at the left edge, its medic beside it
+      { const q = onRoad(sStart - 170, -(T.bl[T.idx(sStart - 170)] - 1.6)); vehicle(q.x, q.z, q.rot, 'amb', q.y); claim(q.x, q.z, 3.2);
+        const m = onRoad(sStart - 164.5, -(T.bl[q.i] - 3.2)); if (crowdPut(CR, m.x, m.y, m.z, T.tx[q.i], T.tz[q.i], { col: MEDIC, staff: true, pose: 0 }, 1)) st.resevalci++; }
+      // the lay-bys on the course, no private car on them (the road closed since the evening before, the spectators walked or cycled in): the
+      // marshals' post at the near end (two in orange, one with the flag, the extinguisher); the last one before the finish the ambulance's
+      // (and c: the first-aid canopy), b: the middle one the recovery truck's; b: the road side taped off on stakes, a cone at each end
+      const onCourse = views.map((v, k) => [v, k]).filter(([v]) => { const s = v.i * T.ds; return s > sStart + 20 && s < sFin - 20; });
+      const mid = onCourse.length > 2 ? onCourse[Math.floor(onCourse.length / 2)][1] : -1, last = onCourse.length ? onCourse[onCourse.length - 1][1] : -1;
+      for (const [v, k] of onCourse) {
+        danSlot.add(k * 3); danSlot.add(k * 3 + 1); danSlot.add(k * 3 + 2);
+        const ro = faceRoad(lb(v, 0, 0)), g = scen.get(v.x, v.z);
+        { const p = lb(v, -6.2, -3.4); if (man(p.x, p.z, ro, ORANGE, 5)) st.redarji++; }
+        { const p = lb(v, -7.3, -2.1); if (man(p.x, p.z, ro + 0.3, ORANGE, 0)) st.redarji++; }
+        { const p = lb(v, -5.3, -2.3); extinguisher(p); claim(p.x, p.z, 0.4); }
+        if (k === last || (B && k === mid)) {
+          const a = lb(v, 2.6, -1.2); vehicle(a.x, a.z, a.rot, k === last ? 'amb' : 'tow', a.y); claim(a.x, a.z, 3.6); claim(lb(v, 0, -1.2).x, lb(v, 0, -1.2).z, 1.5); claim(lb(v, 5.2, -1.2).x, lb(v, 5.2, -1.2).z, 1.5);
+          if (k === last) { const m = lb(v, -1.6, 1.6); if (man(m.x, m.z, ro, MEDIC)) st.resevalci++; }
+        }
+        if (C3 && k === last) {   // the first-aid canopy: white, on four legs, a table under it, a medic at it
+          const p = lb(v, -2.4, 3.8), c = p.tx, sn = p.tz, rot = p.rot;
+          for (const [u, w] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) { const x = p.x + u * c + w * p.nx, z = p.z + u * sn + w * p.nz; box(g, x, p.y - 0.2, z, 0.06, 2.35, 0.06, rot, POLE, null, true); }
+          box(g, p.x, p.y + 2.08, p.z, 3.06, 0.26, 3.06, rot, WHITE, null, true); cone(g, p.x, p.y + 2.34, p.z, 2.16, 0.7, 4, WHITE, [0.98, 0.98, 0.97], rot + PI / 4);
+          box(g, p.x, p.y + 0.7, p.z, 1.8, 0.05, 0.75, rot, WHITE, null, true); claim(p.x, p.z, 2.2);
+          const m = lb(v, -2.4, 0.9); if (man(m.x, m.z, ro + PI, MEDIC)) st.resevalci++;
+        }
+        if (B) {   // red and white tape on stakes along the lay-by's road side, a cone at each end
+          const y0 = (u) => lb(v, u, -4.6).y;
+          for (let u = -4.4; u <= 6.6; u += 2.2) { const a = lb(v, u, -4.6); box(g, a.x, a.y - 0.1, a.z, 0.05, 1.05, 0.05, a.rot, WHITE, null, true);
+            if (u + 2.2 <= 6.7) { const b = lb(v, u + 1.1, -4.6), dy = (y0(u + 2.2) - a.y) / 2; box(g, b.x, a.y + 0.86 + dy, b.z, 2.2, 0.07, 0.02, a.rot, (Math.round(u / 2.2) & 1) ? RED : WHITE, null, true); st.trak++; } }
+          for (const u of [-5.0, 7.2]) { const a = lb(v, u, -4.8); trafficCone(a.x, a.z, a.rot); }
+        }
+        if (C3) {   // the picnic spot full: folding chairs in a row behind the tape, cool boxes, people on them and standing about
+          for (let u = -3.8; u <= 6.4; u += 1.15) { const a = lb(v, u, -3.5), col = CHAIR[Math.floor(RD() * CHAIR.length)];
+            if (RD() < 0.25) { box(g, a.x + a.nx * 0.5, a.y, a.z + a.nz * 0.5, 0.55, 0.36, 0.38, a.rot, COOL[Math.floor(RD() * COOL.length)], WHITE); continue; }
+            box(g, a.x, a.y + 0.38, a.z, 0.5, 0.06, 0.48, a.rot, col, null, true); box(g, a.x + a.nx * 0.24, a.y + 0.38, a.z + a.nz * 0.24, 0.5, 0.5, 0.05, a.rot, col, null, true); st.stoli++;
+            if (RD() < 0.7 && fan(a.x, a.z, ro, true)) st.gledalci++; }
+          for (let n = 0; n < 7; n++) { const a = lb(v, -4 + RD() * 11, -2 + RD() * 8); if (fan(a.x, a.z, ro + (RD() - 0.5) * 0.8, false)) st.gledalci++; }
+        }
+      }
+    }
+
     /* ---- the view points' lay-bys: a gravel plot beside the road behind a low stone wall, parked cars, people looking out, a bench ---- */
     {
       const RV = rng(3031);
-      for (const v of views) {
+      for (const [vi, v] of views.entries()) {
         const hh = T.hd[v.i], c = Math.cos(hh), sn = Math.sin(hh), nx = T.nx[v.i] * v.sd, nz = T.nz[v.i] * v.sd;
-        for (let k = 0; k < 3; k++) { const a = (k - 1) * 5.2, px = v.x + c * a - nx * 1.5, pz = v.z + sn * a - nz * 1.5; if (vrNear(px, pz).dd < 1.2 || RV() < 0.3) continue;
+        for (let k = 0; k < 3; k++) { const a = (k - 1) * 5.2, px = v.x + c * a - nx * 1.5, pz = v.z + sn * a - nz * 1.5; if (vrNear(px, pz).dd < 1.2 || RV() < 0.3 || danSlot.has(vi * 3 + k)) continue;
           parkOn(caCar, chGround, 4.4, scen.get(px, pz), px, chGround(px, pz), pz, hh + PI / 2, carCols[Math.floor(RV() * carCols.length)]); }
         { const g = scen.get(v.x, v.z); for (let u = -v.r; u < v.r; u += 2) { const px = v.x + c * u + nx * (v.r - 0.6), pz = v.z + sn * u + nz * (v.r - 0.6); box(g, px, chGround(px, pz) - 0.2, pz, 2.0, 0.85, 0.55, hh, vary([0.6, 0.52, 0.42], RV, 0.1), [0.66, 0.6, 0.5], true); } }   // the wall at the drop
         { const px = v.x + nx * (v.r - 2), pz = v.z + nz * (v.r - 2), g = scen.get(px, pz), py = chGround(px, pz); box(g, px, py + 0.4, pz, 1.8, 0.08, 0.45, hh, [0.5, 0.36, 0.22]); for (const u of [-0.7, 0.7]) box(g, px + c * u, py, pz + sn * u, 0.1, 0.45, 0.4, hh, [0.3, 0.3, 0.32]); }   // a bench

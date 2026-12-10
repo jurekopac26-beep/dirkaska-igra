@@ -61,3 +61,11 @@ Vsi kraji so iz OpenStreetMap (© OpenStreetMap contributors, ODbL), največ 60 
 
 Česar ni: cesta nima uradno oštevilčenih ovinkov (zato brez `turnNos`). Drugih poimenovanih krajev do 60 m od ceste OSM nima (preverjeno 8. 12. 2026 na vseh označenih točkah in poteh med startom in ciljem), zato je zanimivosti 14 in ne 15 kot pri Pikes Peaku. Izpuščeni so: počivališče z leseno brvjo 40 m za cestninsko postajo (preblizu nje), mize ob Watervalletjieju (del tega počivališča) in spominsko kolo ob cesti na 2774 m (spomin na ponesrečenega kolesarja, ni za komentatorja).
 
+## Dan dirke (10. 12. 2026, odločitev `chapman-dan-dirke` v `docs/vprasanja.md`)
+
+Stikalo `?chdan=a|b|c` v `js/world-chapman.js`; privzeto izklopljeno do »ok«. Po javnih obvestilih mesta o zaporah ob tekih (2018–2026): cesta je zaprta od večera prej, na zaporah so prometni policisti in redarji, reševalci stojijo ob štartu in cilju, gledalci pridejo peš ali s kolesom na počivališča (na cesti jih ni).
+
+- **Zapori** na obeh koncih zaprte ceste (8 m od začetka in 4 m pred koncem, kjer ni ne prometa ne avtov v cilju): stožci čez cesto, dva policista, bel avto z modro lučjo.
+- **Reševalci**: vozilo 170 m za štartom (za štartno vrsto, ~135 m) in na zadnjem počivališču pred ciljem; zelena barva, kot jo nosijo reševalci v pokrajini.
+- **Počivališča na progi** (14): dva redarja v oranžnem (eden z zastavico) in gasilnik, brez zasebnih avtov. B: trak na kolih in stožca, vlečno vozilo na srednjem. C: stoli, hladilne torbe, gledalci, šotor prve pomoči.
+- Viri: obvestila mesta Cape Town o zaporah cest 2026 (resource.capetown.gov.za), turistična stran pokrajine Western Cape (wesgro.co.za), novice EWN 9. 4. 2026, strani pokrajinske zdravstvene službe (westerncape.gov.za) in vladne novice (sanews.gov.za). Brez imen prireditev in organizacij v igri.
