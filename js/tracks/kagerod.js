@@ -32,6 +32,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Kågeröd, Sweden', desc: "A short circuit in the woods by the Vege å river at Kågeröd in Skåne: 2.1 km, clockwise, up and down a hillside. The finish straight along the river, the double right at its end, the long right round the paddock, the tight left below the hill, the climb to the hairpin at the top and the run back down, then twice over the river through the forest corner and the last corner onto the straight. Beech and spruce woods, the river, meadows and fields by the track, the pits along the finish straight (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: 2.1,   // (the run-offs narrower than at Silkeborg: a tight circuit in the woods)
     elev: KG_H.map((h, i) => [i / KG_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of two kilometres through the woods of Skåne, and you start {grid}.", "Here we are by the river at {track}. Just one lap, up to the hairpin on the hill and back down to the water, and you line up {grid}.", "Welcome to {track}! {cars} cars, one short lap in the trees, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Dvojni desni", -301.1, -238.1, ["Into the double right at the end of the straight!", "Right, and right again, round the double right!", "Hard on the brakes for the double right!"]],
