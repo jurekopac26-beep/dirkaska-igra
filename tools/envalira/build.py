@@ -29,20 +29,39 @@ NAMES = [
     ('Prva lasnica', 115, ['Into the first hairpin, gently on the ice!', 'The long right hairpin, feather the throttle!', 'Round the first hairpin, sliding wide!']),
     ('Levi lok', 210, ['The left-hand sweep, let it slide!', 'Through the left sweep on the ice!', 'Holding the slide through the left!']),
     ('S-zavoji', 330, ['Right, then left, through the esses!', 'Flicking it through the esses on the ice!', 'Into the esses, sideways!']),
+    # (OSM: amenity=parking 15 m off the ring, ploughed for the cars that come up to the pass)
+    ('Parkirišče', 405, ['Past the car park, the cars of the pass parked in the snow!', 'By the car park, the snow banks piled high!'], False),
     ('Druga lasnica', 455, ['The second hairpin, the long right!', 'All the way round the second hairpin!', 'Round the long right, between the snow banks!']),
+    # (OSM: piste:type=downhill 39-56 m off the ring, the pistes down from the pass to the village)
+    ('Smučišče', 505, ['The ski slopes right beside the track!', 'Skiers above us on the slopes!', 'Past the pistes, the skiers watching from the snow!'], False),
+    # (OSM: the pass road CG-2, 28-32 m below the ring at s 490-635; its signs warn of cattle on the road)
+    ('Prelaška cesta', 560, ['The pass road just below, the highest in the Pyrenees!', "Above the road over the pass, two thousand four hundred metres!"], False),
     ('Ciljna ravnina', 650, ['Down the straight to the line!', 'Onto the straight, careful on the throttle!', 'The straight, the lap is nearly done!']),
 ]
 # the corners' apexes (World.rbring): the first hairpin, the left sweep, the esses (right, left), the kink left, the second hairpin
 TURNS = [115, 210, 305, 360, 425, 455]
 
-DESC = ("Krog na ledu pod prelazom Port d'Envalira v Andori, na 2.370 m nad morjem: 730 m zaledenele ceste med snežnimi nasipi. "
+DESC = ("Krog na ledu pod prelazom Port d'Envalira (2.408 m), najvišjim cestnim prelazom Pirenejev, na 2.370 m nad morjem: 730 m zaledenele ceste med snežnimi nasipi. "
         'Dve dolgi desni lasnici, levi lok in S-zavoji, nato kratka ravnina do cilja. Oprijem je le okoli petine suhega asfalta: '
-        'zavore, plin in volan z občutkom, avto drsi. Naokoli sneg in gore Pirenejev, ob progi nekaj stavb.')
-DESC_EN = ("An ice circuit under the Port d'Envalira pass in Andorra, 2,370 m above the sea: 730 m of frozen road between snow banks. "
+        'zavore, plin in volan z občutkom, avto drsi. Ob krogu parkirišče, smučišča in pod njim prelaška cesta; spodaj vas Pas de la Casa, '
+        "nad njim Pic d'Envalira (2.823 m).")
+DESC_EN = ("An ice circuit under the Port d'Envalira pass in Andorra (2,408 m), the highest road pass of the Pyrenees, 2,370 m above the sea: 730 m of frozen road between snow banks. "
            'Two long right hairpins, a left sweep and the esses, then a short straight to the line. The grip is only about a fifth of dry tarmac: '
-           'brake, throttle and steer with feeling, the car slides. Snow and the Pyrenees all round, a few buildings by the track.')
+           'brake, throttle and steer with feeling, the car slides. By the ring a car park, the ski pistes and the pass road below it; '
+           "down in the valley the village of Pas de la Casa, above it Pic d'Envalira (2,823 m).")
 
 SECTORS = [245, 490]
+
+# the commentator's welcome and start (def.comm; {track} {laps} {cars} {grid} as in js/comm.js): the pass (2,408 m, OSM), Pas de la Casa
+# 1.2 km below (2,080 m), Pic d'Envalira (2,823 m) 2.4 km south: places only
+COMM = {
+    'intro': ['Welcome to {track}, on the ice under the highest pass of the Pyrenees! {laps} laps, {cars} cars, and you start {grid}.',
+              'Good day from two thousand four hundred metres! {track}, {laps} laps on the ice, and you line up {grid}.',
+              'Here we are at {track}, the village of Pas de la Casa down below and the peaks all round. {cars} cars, and you start {grid}.'],
+    'go': ['Lights out! Gently on the ice!', "And they're off, sliding into the first hairpin!", 'Go! Careful with the throttle, it is all ice!'],
+    'introTT': ['Welcome to {track}! Just you, the clock and the ice under the pass.', 'Here we are at {track}, two thousand four hundred metres up. One lap on the ice against the clock.'],
+    'goTT': ['Green light! Easy on the throttle!', 'Go! The clock is running, the ice is waiting!'],
+}
 REAL_KM = 0.73
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
@@ -181,7 +200,8 @@ def build_track():
     hk = H[::2]; skh = ','.join(str(int(round((v - H0) * 10))) for v in hk)   # every 10 m from the start line, decimetres above it
     pts = ','.join('[%s,%s]' % (f1(round(x, 1)), f1(round(z, 1))) for x, z in P)
     names = []
-    for lab, s, lines in NAMES:
+    for lab, s, lines, *hud in NAMES:
+        if hud and not hud[0]: names.append('      { n: %s, d: %s, say: %s, hud: false },' % (json.dumps(lab, ensure_ascii=False), s, json.dumps(lines))); continue   # (said only: metres after the start line)
         x, z = at(s); names.append('      [%s, %s, %s, %s],' % (json.dumps(lab, ensure_ascii=False), f1(x), f1(z), json.dumps(lines)))
     turns = '[' + ','.join('[%s,%s]' % tuple(f1(v) for v in at(s)) for s in TURNS) + ']'
     D, LC, SK = scenery()
@@ -211,7 +231,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xdfe8f2, sun: 0xfff6ea, sunI: 1.12, sky: 0x8fb6e6, gnd: 0xd8dde6, hemiI: 0.72, tint: [0.98, 1.0, 1.03], sat: 0.96, sunOff: [60, 58, 80], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.97]] },   // the Pyrenees in winter at 2,400 m: a deep blue sky, the low sun from the south, bright snow, clear air
     say: 'Envalira',
-    zivali: { a: ['fox'], t: [], open: true },
+    zivali: { a: ['fox', 'chamois'], t: [], open: true },   // (the fox and the chamois, the isard of the Pyrenees: Coll dels Isards is 2.5 km south)
     id: 'envalira', name: 'Envalira, Andora', theme: 'envalira', laps: 8, halfWidth: 5, ice: true,
     brakeBoards: false,   // (no braking boards: a 0.73 km ice circuit between snow banks, no straight long enough for a heavy braking zone, Track.brakeBoards)
     desc: %(desc)s,
@@ -219,7 +239,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit (0.72 km): with more its flying start's column would stand car on car
     start: [0, 0], edgeBar: 2.5, noCurbs: true, noGravel: true, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: EV_H.map((h, i) => [i / EV_H.length, h / 10]),
-    // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
+    // the commentator's own welcome and start (game.js ownLine): the pass, the village below, the peaks round it
+    comm: %(comm)s,
+    // named places ([HUD label, x, z, the commentator's lines]): the corners; { n, d, say, hud: false }: said only, what is by the ring within 60 m (OSM)
     names: [
 %(names)s
     ],
@@ -233,7 +255,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 """ % dict(km='%.2f' % (LEN / 1000), skh=skh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), real=REAL_KM, names='\n'.join(names), turns=turns,
-           sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
+           sectors=json.dumps(SECTORS), comm=json.dumps(COMM), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'envalira.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
           len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6)

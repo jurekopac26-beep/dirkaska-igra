@@ -22,9 +22,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     grassNat: 0.45, lawn: [0.96, 1.0, 0.9],
     zivali: { a: ['roe', 'chamois', 'cowB', 'fox'], t: ['huntStand', 'feedRack', 'logPile', 'cabin', 'hayrack'], open: true },
     id: 'rbring', name: 'Štajerska, Avstrija', theme: 'rbring', laps: 2, halfWidth: 6.5,
-    desc: 'Hitra proga v štajerskih hribih: 4,3 km, 10 zavojev in 64 m višinske razlike. Strm vzpon (12 %) od 1. zavoja do lasnice na vrhu hriba, spust do 4. zavoja, hitra leva zavoja 6 in 7 ter zavoja 9 in 10 nazaj na ciljno ravnino. Tribune, boksi (zapelji vanje in mehaniki ti popravijo avto) in štajerski gozdovi. Podatki: © OpenStreetMap (ODbL), DGM Avstrija, ESA WorldCover.',
-    en: { name: 'Styria, Austria', desc: 'A fast circuit in the Styrian hills: 4.3 km, 10 turns and 64 m of height difference. A steep climb (12 %) from Turn 1 to the hairpin at the top of the hill, down to Turn 4, the fast left-handers 6 and 7 and turns 9 and 10 back onto the finish straight. Grandstands, pits (drive in and the mechanics fix your car) and Styrian forests. Data: © OpenStreetMap (ODbL), DGM Austria, ESA WorldCover.' },   // (the English page: Jezik · Language)
-    start: [0, 0], runoff: 1, inner: 4.2, side: 5, gradeForce: true, elevSmooth: 12, realKm: 4.318, runoffTarmac: true,
+    desc: 'Hitra proga v štajerskih hribih: 4,3 km, 10 zavojev in 64 m višinske razlike. Strm vzpon (12 %) od 1. zavoja do lasnice na vrhu hriba, spust do 4. zavoja, hitra leva zavoja 6 in 7 ter zavoja 9 in 10 nazaj na ciljno ravnino. Tribune, boksi (zapelji vanje in mehaniki ti popravijo avto), smrekovi gozdovi, Spielbergbach in Schönbergbach v prepustih pod progo, ribnik ob 2. zavoju in znamenje pod listnatim drevesom pred 6. zavojem, nad kotlino Mure. Podatki: © OpenStreetMap (ODbL), DGM Avstrija, ESA WorldCover.',
+    en: { name: 'Styria, Austria', desc: 'A fast circuit in the Styrian hills: 4.3 km, 10 turns and 64 m of height difference. A steep climb (12 %) from Turn 1 to the hairpin at the top of the hill, down to Turn 4, the fast left-handers 6 and 7 and turns 9 and 10 back onto the finish straight. Grandstands, pits (drive in and the mechanics fix your car), spruce woods, the Spielbergbach and the Schönbergbach in culverts under the track, a pond by Turn 2 and a wayside shrine under a broadleaf tree before Turn 6, above the Mur valley. Data: © OpenStreetMap (ODbL), DGM Austria, ESA WorldCover.' },   // (the English page: Jezik · Language)
+    start: [0, 0], runoff: 1, inner: 4.2, side: 5, gradeForce: true, elevSmooth: 12, realKm: 4.318, alt: [677.5, 741], runoffTarmac: true,
     elev: RBR_H.map((h, i) => [i / RBR_H.length, h / 10]),
     // the commentator's own lines (Comm, js/game.js ownLine): a closed circuit, its own only for a one-lap race (introOne); the start is the common 'go'
     comm: {
@@ -39,18 +39,27 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Zavoj 6", -461.8, -494.1, ["Turn six, the first of the fast lefts!", "Sweeping left through Turn Six!", "Turn six, keep it on the kerbs!"]],
       ["Zavoj 7", -328, -230.7, ["Turn seven, fast and downhill!", "Left again through Turn Seven!", "Turn seven, that one is quick!"]],
       ["Zavoj 9", 357.8, -336, ["Turn nine, flat out over the crest!", "Through Turn Nine, brave and blind!", "Turn nine, fast and blind over the crest!"]],
+      // places beside the road within 60 m (OSM; docs/proge/rbring-raziskava.md): d = metres after the start line
+      { n: 'Spielbergbach', d: 600, say: ['Over the Spielbergbach, the stream runs under the track here!', 'The Spielbergbach down in its culvert, climbing on!'] },
+      { n: 'Ribnik ob potoku', d: 890, say: ['Past the pond by the stream on the left!', 'The little pond down by the Spielbergbach!'] },
+      { n: 'Rob smrekovega gozda', d: 1130, say: ['Along the edge of the spruce forest, up to Turn Three!', 'Spruce and beech on the left, the brook below!'] },
+      { n: 'Schönbergbach', d: 1753, say: ['Down past the Schönbergbach, foot to the floor!', 'The Schönbergbach in the meadow, hard on the way down!'] },
+      { n: 'Znamenje', d: 2407, say: ['Past the old wayside shrine under the tree!', 'The little shrine on the left, the stream goes under the track here!'] },
+      { n: 'Podvoz', d: 3241, say: ['Over the underpass, up towards the crest!', 'Across the road tunnel, Turn Nine is coming!'] },
+      { n: 'Gozd na pobočju', d: 3480, say: ['The woods on the hillside, now the blind crest!', 'Trees close on the right, flat out to Turn Nine!'] },
       ["Zavoj 10", 417.5, -148.9, ["The last corner, Turn Ten!", "Turn ten, and onto the main straight!", "Through Turn Ten, the lap is nearly done!"]],
     ],
     pit: [18, -360, 245, -95],   // pit lane on the right of the straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: [-160, -40],         // the first and the last of the 13 crews' boxes
-    pitBuilding: [-165, 140],    // the 300 m pit building behind the garages (its length and place from its OSM outline; its front stays at the garages)
+    pitBuilding: [-162, 141],    // the pit building behind the garages, along its OSM outline (way 118364939, docs/proge/rbring-raziskava.md); its front stays at the garages
     pitPad: [-235, 140],         // the level ground of the pit complex: as before at the start, on to the moved pit building's end
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front]: Start-Ziel (the whole straight, covered, the wing
     // behind it), Steiermark (Turn 1), the hill stand (from Turn 1 up the hill, in three parts), T3, Nord (Turn 4, covered), T9 and T10 (covered);
     // orange: full of Dutch fans; front: the front's offset from the centre line, from the stand's OSM outline (a number, or [at from, at to]),
     // never nearer than 2.6 m behind the barrier. Start-Ziel, Steiermark, the hill stand and T10 on their OSM outlines (paket S, docs/realizem/paket-s.md);
     // T3, Nord and T9 have none near the road and stay; Mitte, Ost and Nord on their OSM outlines 44-115 m from the road (the user's choice, 15. 11. 2026)
-    stands: [[-244, 175, -1, 18, 1, 1, 0, 'START · ZIEL', 21], [273, 333, -1, 10, 0, 1, 0, 'STEIERMARK', 20], [415, 452, -1, 10, 0, 1, 1, 'BERG', 43],
+    // (START · ZIEL ends short of the helicopter's crossing at 170 m, docs/proge/rbring-raziskava.md)
+    stands: [[-243, 165, -1, 18, 1, 1, 0, 'START · ZIEL', 21], [273, 333, -1, 10, 0, 1, 0, 'STEIERMARK', 20], [415, 452, -1, 10, 0, 1, 1, 'BERG', 43],
       [454, 645, -1, 16, 0, 8, 1, 'BERG', [32, 24]], [656, 842, -1, 18, 0, 7, 1, 'BERG', [31, 50]], [1196, 1330, -1, 9, 0, 2, 1, 'T3'],
       [1984, 2104, -1, 9, 1, 1, 0, 'NORD'], [3598, 3702, -1, 8, 0, 1, 0, 'T9'], [3786, 3876, -1, 12, 1, 1, 0, 'T10', [48, 32]],
       [2990, 3040, -1, 14, 0, 2, 0, 'MITTE', [53, 44]], [3718, 3777, -1, 12, 0, 2, 0, 'OST', [70, 53]], [2078, 2102, -1, 10, 0, 1, 0, 'NORD', 115]],

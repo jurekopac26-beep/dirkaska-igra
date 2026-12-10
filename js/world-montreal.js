@@ -825,7 +825,7 @@
       for (const m of [bm, ba]) { m.transparent = op < 0.99; m.opacity = op; m.depthWrite = op >= 0.99; } };
   }
 
-  /* ---- the Olympic rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
+  /* ---- the rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
      tower and its small stand; boathouses come from OSM ---- */
   function mtBasin(C) {
     const B = C.D.water.filter(w => w[0] === 'basin').map(w => w[1][0]).sort((a, b) => b.length - a.length)[0]; if (!B) return;

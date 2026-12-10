@@ -413,7 +413,7 @@
     const truckCols = [[0.85, 0.85, 0.83], [0.72, 0.12, 0.1], [0.12, 0.28, 0.6], [0.9, 0.62, 0.12], [0.16, 0.16, 0.18], [0.24, 0.45, 0.28], [0.95, 0.95, 0.94]];
     const trailerCols = [[0.86, 0.86, 0.84], [0.74, 0.74, 0.72], [0.22, 0.32, 0.5], [0.55, 0.15, 0.12], [0.88, 0.88, 0.86], [0.3, 0.42, 0.3]];
 
-    /* ---- the buildings: the yellow Hotel Portillo by the lake, the Octagon, the lodges, staff houses and ski huts of Portillo (plastered walls with
+    /* ---- the buildings: the yellow hotel by the lake, the Octagon, the lodges, staff houses and ski huts of Portillo (plastered walls with
        windows, metal roofs in red oxide, green or grey), corrugated sheds, the road camp by the river ---- */
     let nBld = 0;
     // the lodges, staff houses and ski huts by the builder of houses where the track has it (js/world-stavbe.js: Chile's kit; docs/realizem/paket-s.md,
@@ -425,7 +425,7 @@
       const lowHigh = (b) => { const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9, hi = -1e9; for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) { const y = caGround(b.x + c * u - s * v, b.z + s * u + c * v); lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; };
       for (const b of blds) {
         const g = scen.get(b.x, b.z), [lo, hi] = lowHigh(b), y = b.pad ? b.pad.h : hi;
-        if (b.name === 'Hotel Portillo' && HS && def.hotel) {   // the long yellow block on its outline from the map: five storeys on a stone plinth, white bands
+        if (b.name === 'hotel' && HS && def.hotel) {   // the long yellow block on its outline from the map: five storeys on a stone plinth, white bands
           // between the floors, a flat dark roof behind a white cornice; the height from the data (def.bld)
           const R = [], hr = def.hotel, F = fac.get(b.x, b.z), yel = [1.1, 0.84, 0.27], wh = [0.96, 0.95, 0.92], fl = 5, H = b.hgt > 0 ? b.hgt - 0.4 : 15.5, fh = H / fl;
           for (let k = 0; k < hr.length; k += 2) R.push([hr[k], hr[k + 1]]);
@@ -445,7 +445,7 @@
           for (const [a, c2, d] of THREE.ShapeUtils.triangulateShape(R.map(([x, z]) => new THREE.Vector2(x, z)), [])) { const Q = (p) => [p[0], top + 0.35, p[1]];
             g.triO(Q(R[a]), Q(R[c2]), Q(R[d]), [0.24, 0.26, 0.3], [R[a][0], top - 2, R[a][1]]); }
           if (bn) { const [bv0, bv1, bu0, bu1] = board(3); bannerQ(bn[0] + bn[2] * 0.3, top - 2.4, bn[1] + bn[3] * 0.3, bn[2], bn[3], 9, 2.2, bv0, bv1, bu0, bu1, ban2); }   // its name on the lake's side
-        } else if (b.name === 'Hotel Portillo') {   // the long yellow block (five storeys on a stone plinth), white bands between the floors, a dark low roof, a wing at the back
+        } else if (b.name === 'hotel') {   // the long yellow block (five storeys on a stone plinth), white bands between the floors, a dark low roof, a wing at the back
           const c = Math.cos(b.ang), s = Math.sin(b.ang), F = fac.get(b.x, b.z), yel = [1.1, 0.84, 0.27], fl = 5, H = fl * 3.1, yb = y + 0.4, lk = P.lakes.reduce((a, q) => (!a || q.area > a.area ? q : a), null);
           const fs = lk && (lk.cx - b.x) * -s + (lk.cz - b.z) * c < 0 ? -1 : 1, fx = -s * fs, fz = c * fs;   // (fx, fz: out of the long side that looks at the lake)
           box(g, b.x, lo - 0.5, b.z, b.L + 0.4, yb - lo + 0.5, b.W + 0.4, b.ang, [0.52, 0.5, 0.47], null, true);
