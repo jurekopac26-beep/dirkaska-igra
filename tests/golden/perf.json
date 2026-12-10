@@ -252,11 +252,11 @@
   "jsMs": 0.76
  },
  "sepang": {
-  "calls": 175,
-  "maxCalls": 212,
-  "kverts": 349,
-  "maxKverts": 473,
-  "jsMs": 0.83
+  "calls": 176,
+  "maxCalls": 213,
+  "kverts": 342,
+  "maxKverts": 454,
+  "jsMs": 0.96
  },
  "lombok": {
   "calls": 205,
