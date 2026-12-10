@@ -163,6 +163,17 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-gudauri`
+
+Gudauri, dan dirke (drugi del `js/world-gudauri-obcestje.js`, veja `claude/gudauri-dan-dirke`, prej `dodelava/gudauri-dan-dirke`; raziskava `docs/proge/gudauri-dan-dirke.md`): cesta, zaprta za gorsko dirko. Na Gudauriju ni najdenih posnetkov takega dne, zato je vse po pravilih FIA za gorske dirke in običajni praksi. Samo grafika v obstoječih kosih okolice (brez novih klicev risanja, brez trkov), redarji gredo med obstoječe gledalce (novih gledalcev je samo nekaj na razgledišču v C). Vidno v vseh načinih (svet nastane, preden je način znan). Zdaj za zastavico: na `main` se ne vidi, dokler ni »ok«. Kaj naj bo?
+
+1. **B, srednje (priporočeno).** A, k temu na serpentinah okrogle bale slame na zunanji strani in kupi gum na notranjem vrhu, trak pred gledalci; ob startu in cilju šotori, reševalno vozilo, policija, prenosni WC-ji; redarske točke na ~600 m. Slike `docs/slike/gudauri-dan-dirke/B-971.webp`, `B-4800.webp`.
+2. A, skromno: zapori spodaj in pri galeriji (betonski bloki, rdeče-beli vodni zaboji, stožci, policijski avto), rdeče-beli trak na tankih količkih pred gledalci na startu in cilju, redarji v odsevnih jopičih, redar z zastavo na bloku ob ciljni črti, par redarjev za vsako serpentino. Slike `A-971.webp`, `A-4800.webp`.
+3. C, polno: B, k temu več bal, odra za kamero (pred ciljem, start, druga serpentina), ograjeno razgledišče na ~3230 m (jeklene ograje, ~16 ljudi, šotor) in redarske točke na ~350 m. Slike `C-1597.webp`, `C-3230.webp` (na 971 m in 4800 m je C enak B).
+4. Ne, brez dneva dirke.
+
+**Odločeno (#1627, 9. 12.): C.** Vklopljeno, privzeto C; slika `docs/slike/dd-gudauri/C-1.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
