@@ -3452,52 +3452,52 @@
  "koror/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 83.03,
+  "winner": 94.44,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cd0c1dc6367782a82700bd12"
+  "digest": "3685523db013bbe3f89dc9bc"
  },
  "koror/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 97.62,
+  "winner": 110.2,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c41ecb72e1e9419dbda4e751"
+  "digest": "128f670109f2d351dd9ce08e"
  },
  "koror/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 70.61,
-  "spins": 0,
-  "walls": 0,
+  "winner": 80.43,
+  "spins": 1,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "b1f415e83f52f8cd177677b0"
+  "digest": "1e1bbbb6f37cc8f5f80e75d3"
  },
  "koror/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 71.32,
+  "winner": 81.1,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c06e4dfe3514bfd37f4a28f0"
+  "digest": "3dc256063838dc00dac0a891"
  },
  "koror/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 83.02,
+  "winner": 94.42,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f54b2114c5e455daa5248b9b"
+  "digest": "d68aa9616e0550f15f636a73"
  },
  "irishtown/cs": {
   "finished": 13,
