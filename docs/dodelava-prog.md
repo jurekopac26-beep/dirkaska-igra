@@ -71,6 +71,9 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Lombok, Indonezija (`lombok`) | Svet 292 vrstic, brez komentatorja, 17 zanimivosti brez vrstic. Manjkajo obala in ognjenik v ozadju. | 4 | #1100, #1156 | croatiadata |
 | Tuzla, Turčija (`tuzla`) | Lasten svet z obzorjem do 50 km, 16 zanimivosti s po tremi vrsticami; 8. 12. še dež po podnebju (`rainP`, videz v dežju), zvok okolja, komentator (en krog, vožnja na čas), `alt` (#1636). Brez preleta (krožna proga). | 2 | #1099, #1636 | croatiadata |
 | Isuna, Butan (`isuna`) | Svet 67 + obcestje 540 vrstic, 4 zanimivosti. Manjkajo samostani, molilne zastavice in terase po kraju. | 3 | #1157 | croatiadata |
+| Cusco, Peru (`cusco`) | Svet 146 + obcestje 592 vrstic, 3 zanimivosti. Manjkata zidovi iz inkovskih časov in dolina pod mestom. | 3 | #1016, #1152 | biketraveler |
+| Biķernieki, Latvija (`bikernieki`) | Obcestje, poti gozdnega parka (#1657), borov gozd; 17 zanimivosti z vrsticami, komentator `comm` (introOne, introTT, goTT, #1657). | 3 | #1085, #1140 | biketraveler |
+| Lusail, Katar (`lusail`) | Obcestje 614 vrstic, svet 230, brez komentatorja, 17 zanimivosti brez vrstic. Nočna svetloba ni po kraju. | 3 | #1013, #982, #1153 | biketraveler |
 | Cusco, Peru (`cusco`) | Svet 146 + obcestje 592 vrstic, 3 zanimivosti. #1605: daljni pogled na kotlino in dolina pod cesto, 7 zanimivosti; terasasti zidovi trdnjave so v 3D modelu (trdnjava je 113 m od ceste). | 3 | #1016, #1152, #1605 | biketraveler |
 | Biķernieki, Latvija (`bikernieki`) | Obcestje 764 vrstic, svet 166, brez komentatorja, 17 zanimivosti brez vrstic. Manjka borov gozd okoli steze. | 3 | #1085, #1140 | biketraveler |
 | Lusail, Katar (`lusail`) | Obcestje 614 vrstic, svet 230; 17 zanimivosti z vrsticami, komentator za en krog v #1574. Nočni drogovi čakajo natančnejši vir (d8-lusail-drogovi, #1653). | 2 | #1574, #1624, #1653 | biketraveler |

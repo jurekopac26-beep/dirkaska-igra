@@ -168,11 +168,11 @@
   "jsMs": 0.79
  },
  "bikernieki": {
-  "calls": 195,
-  "maxCalls": 243,
-  "kverts": 470,
-  "maxKverts": 553,
-  "jsMs": 0.77
+  "calls": 200,
+  "maxCalls": 245,
+  "kverts": 493,
+  "maxKverts": 576,
+  "jsMs": 1.08
  },
  "zandvoort": {
   "calls": 198,
