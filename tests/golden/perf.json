@@ -315,11 +315,11 @@
   "jsMs": 0.37
  },
  "ujarras": {
-  "calls": 156,
-  "maxCalls": 212,
-  "kverts": 312,
-  "maxKverts": 373,
-  "jsMs": 0.47
+  "calls": 155,
+  "maxCalls": 201,
+  "kverts": 341,
+  "maxKverts": 400,
+  "jsMs": 0.8
  },
  "ghoufi": {
   "calls": 130,
@@ -441,11 +441,11 @@
   "jsMs": 0.8
  },
  "koror": {
-  "calls": 161,
-  "maxCalls": 192,
-  "kverts": 450,
-  "maxKverts": 695,
-  "jsMs": 0.68
+  "calls": 164,
+  "maxCalls": 198,
+  "kverts": 485,
+  "maxKverts": 726,
+  "jsMs": 1.18
  },
  "vaoala": {
   "calls": 147,
