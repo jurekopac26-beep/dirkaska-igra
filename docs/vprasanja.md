@@ -164,6 +164,13 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `aguascalientes-dan-dirke`
+
+Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
+
+1. Poln: tovornjaki ekip s strehami in šotori za boksi, rešilec, gasilci in civilna zaščita, zapore notranje proge, stojnice in stranišča, redarji.
+2. **Zmerno (odločeno 9. 12., B; privzeto v kodi):** samo reševalci, zapore in redarji.
+3. Brez (kot prej).
 ### `dd-kanaba`
 
 Dan dirke na Kanabi (`js/world-kanaba-dan.js`, raziskava `docs/proge/kanaba-dan-dirke.md`): zaprta cesta z zaporami, policijo, rešilcem, redarji v odsevnih jopičih in trakom na evkaliptovih kolih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/kanaba-dan-dirke/A-10.webp`, `A-2465.webp`, `B-10.webp`, `B-2465.webp`, `C-10.webp`, `C-2465.webp` (start in Vas Kanaba). Kaj naj bo?
