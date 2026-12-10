@@ -57,23 +57,21 @@ def widths():
 # ---- names on the HUD ({n: label, d: metres after the start line, say}): geographic and plain descriptions only (docs/nove-proge-1-0.md,
 #      Pravna varnost: the road and the park named after the poet without a name, the tower without its name). English: js/lang.js ----
 def h_at(d): return int(round(float(np.interp(S0 + d, np.arange(NP) * STEP, HT))))
-NAMES = [   # (each within 60 m of a real thing on the map: OSM's tunnel below, the shelter, the wood, viewpoints, the wall, the bus park, the poem stone, the library)
+NAMES = [   # (the 13 of main, #1731, moved 500 m on with the start; the two on the new run-up within 60 m of OSM's tunnel below and the roofed shelter)
     ('Nad predorom', 85, ['Over the tunnel, the city traffic deep under the hill!', 'Above the tunnel under Namsan, and climbing!']),
     ('Zavetje', 235, ['Past the roofed shelter, the walkers on their benches!', 'The shelter by the path, and up into the pines!']),
     ('Borov gozd', 545, ['Into the pine wood!', 'Up through the pines of Namsan!']),
-    ('Južno pobočje', 660, ['Climbing the south slope, the pines close in!', 'Up the south slope, flat out between the trees!']),
+    ('Južno pobočje', 685, ['The first right, up the south slope!', 'Hard right, and climbing!']),
     ('Razgledišče', 790, ['Past the viewpoint, the whole city on the left!', 'The viewpoint, and Seoul spread out below!']),
     ('Mestno obzidje', 1075, ['Through the gap in the old city wall!', 'Along the old city wall now!']),
-    ('Ob obzidju', 1280, ['Right beside the old stones of the wall!', 'The wall on the left, centuries old, and the car inches from it!']),
-    ('Parkirišče avtobusov', 1400, ['Past the bus park below the summit!', 'The buses wait here, the race does not!']),
+    ('Parkirišče avtobusov', 1415, ['Past the bus park, nearly at the top!', 'The buses parked on the left, and on up!']),
     ('Namsan', None, ['Over the top of Namsan!', 'The top of the hill, and down the other side!']),
     ('Pod stolpom', 1612, ['Under the tower on the summit!', 'Past the tower, flat out!']),
     ('Dvojni desni', 1925, ['Two rights through the woods!', 'Double right, hard on the brakes!']),
-    ('Zahodno pobočje', 2100, ['Down the west slope now, the city through the trees!', 'Diving down the west slope!']),
-    ('Levi ovinek', 2330, ['A tight left in the woods!', 'Hard left, and keep it off the barrier!']),
-    ('Kamen s pesmijo', 2600, ['Past the poem stone in the park!', 'The old poem stone flashes by on the left!']),
+    ('Zahodno pobočje', 2250, ['Down the west slope, a tight right!', 'Right-hander on the way down!']),
+    ('Ostri levi', 2330, ['Sharp left, the tightest of the descent!', 'Hard on the brakes for the sharp left!']),
     ('V mesto', 2683, ['Out of the park and into the city!', 'Onto the city street, the line is close!']),
-    ('Knjižnica', 2850, ['Past the library, nearly there!', 'The library on the left, the line just ahead!']),
+    ('Semafor', 2757, ['Through the junction at the lights!', 'The traffic lights, green for us today!']),
     ('Huam-dong', None, ['Into Huam-dong and the line!', 'Down among the houses, and the line!']),
 ]
 
@@ -172,7 +170,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cps: %(cps)s,
     alt: %(alt)s,
     // the course flyover before a fresh time trial (Render.pkFly): its places, metres after the start line (-1: the finish)
-    fly: [[0, 'START'], [235, 'Zavetje'], [790, 'Razgledišče'], [1075, 'Mestno obzidje'], [%(top)s, 'Namsan'], [1612, 'Pod stolpom'], [2100, 'Zahodno pobočje'], [2683, 'V mesto'], [-1, 'CILJ']],
+    fly: [[0, 'START'], [235, 'Zavetje'], [790, 'Razgledišče'], [1075, 'Mestno obzidje'], [%(top)s, 'Namsan'], [1612, 'Pod stolpom'], [2250, 'Zahodno pobočje'], [2683, 'V mesto'], [-1, 'CILJ']],
     realKm: %(km)s,
     finish: %(finish)s,
     points: [%(pts)s]
@@ -236,7 +234,8 @@ HEAD = """/* Seoul (theme 'seoul'): the scenery data for js/world-seoul.js (metr
    5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats, s, d]; out: outlines [index into bld, [x, z, ...]]; walls [0 wall, 1 retaining,
    2 hedge, 3 fence, 4 guard rail, 5 the city wall, [x, z, ...]]; roads: the other roads and paths within 70 m [highway, lanes, width,
    1 bridge / 2 tunnel, [x, z, ...]]; marks [label, kind, s, d, outline or line]; pts [kind, x, z]; stops [s, side, distance, shelter]; cross: the
-   zebra crossings on the road [s, 1 with traffic lights]; lamps [x, z].
+   zebra crossings on the road [s, 1 with traffic lights]; lamps [x, z]; ring: the horizon (tools/seoul/obzorje.py: the highest ground in 14
+   rings 2.5-30 km round the track's middle, 2 deg directions, lo + byte x step m above the sea; cls: 0 city, 1 wooded hill, 2 granite top).
    Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus
    WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA;
    all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
@@ -321,12 +320,10 @@ def build_world():
         'cross': [[c[0], 1 if c[1] == 'traffic_signals' or c[2] == 'traffic_signals' else 0] for c in J['onRoad'] if c[1] in ('crossing', 'traffic_signals')],
         'lamps': J['lamps'],
     }
+    rp = os.path.join(HERE, 'obzorje.json')   # the horizon: the mountains beyond the city (tools/seoul/obzorje.py, Copernicus DEM)
+    if os.path.exists(rp): data['ring'] = json.load(open(rp))
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
-    path = os.path.join(ROOT, 'js', 'data', 'seoul.js')
-    if os.path.exists(path) and '"sky":' in open(path).read():   # (the horizon to 32 km, added by tools/seoul/obzorje.py: kept)
-        old = json.loads(open(path).read().split('var SE_DATA = ', 1)[1].rstrip().rstrip(';')); data['sky'] = old['sky']
-        src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
-    open(path, 'w').write(src)
+    path = os.path.join(ROOT, 'js', 'data', 'seoul.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB; dem', D['nx'], 'x', D['nz'], 'lo', lo, 'step', step, '; lc', lnx, 'x', lnz, 'classes', np.bincount(lc.ravel(), minlength=4).tolist(), '; towers', len(towers))
     for k in data: print('  %-7s %6d KB' % (k, len(json.dumps(data[k], ensure_ascii=False, separators=(',', ':')).encode()) // 1024))
 
