@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d2da, sun: 0xfff0d8, sunI: 1.0, sky: 0xb4cce6, gnd: 0x566a36, hemiI: 0.68, tint: [1.0, 1.0, 0.97], sat: 1.0, sunOff: [-58, 72, 70], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.95]] },   // northern Bohemia in late summer: a soft light, the sun from the south-west, a little haze over the meadows
-    say: 'Sosnová', rainP: 0.35,   // rain at about one race in three: the summer months by Česká Lípa, ~8 days of rain in July (the town) to ~15 (Liberec, wetter, by the mountains)
+    say: 'Sosnová', rainP: 0.35,
     grassNat: 0.45, lawn: [1.0, 1.0, 0.9],
     zivali: { a: ['roe', 'boar', 'fox', 'hare'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },
     id: 'sosnova', name: 'Sosnová, Češka', theme: 'sosnova', laps: 7, halfWidth: 5.5,
