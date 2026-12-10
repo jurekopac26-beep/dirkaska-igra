@@ -26,15 +26,20 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], portobelo: [9.55, 4] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108], portobelo: [9.55, 4] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js)
+  // (Tapini: the start of the road, -8.42° S (tools/proga-uvoz.mjs's origin); its lowest point 590 m, Copernicus GLO-30: the tropics' day
+  // cicadas and night crickets, not the 45° N of a track GEO has not)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
+  // (Termas de Río Hondo: OSM's start node (tools/riohondo/config.json), the plain's lowest point 277 m (Copernicus GLO-30, RH_H in js/tracks/riohondo.js): the Gran Chaco's cicadas in the summer's day)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
   const TROP = new Set(['portobelo']);   // (the tropics, no winter: the insects sing all year; only the tracks researched for it, docs/proge/portobelo.md)
+  PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
     if (g && Number.isFinite(g.lat0)) return [g.lat0, Number.isFinite(g.offset) ? g.offset : 0];
     return PLACE[id] || null;
   }
+  PLACE.ella = [6.854, 681];   // (OSM's start on the A23 at Pattiyakumbura, 681 m by Copernicus GLO-30, js/tracks/ella.js; a line of its own, not in PLACE's)
   // the villages the world has no lamp zones for: [from, to, how much of a village (1 a village, 0.5 a hamlet)], metres from the start
   // (kept here, not in the tracks' files: the places from OpenStreetMap, tools/zvoki-pasovi.mjs --osm, and tools/livorno/livorno.json)
   const VAS = {
@@ -64,7 +69,7 @@
   // at all (m), which wins a cell
   const KG = [0, 0.7, 0.85, 1, 0.45, 1], KD = [1, 6, 15, 20, 8, 30], KR = [1, 60, 220, 260, 90, 360], PRI = [0, 3, 4, 5, 1, 2];
   const wAmp = (kind, d) => KG[kind] * Math.sqrt(KD[kind] / Math.max(KD[kind], d)) * (1 - sstep(0.6 * KR[kind], KR[kind], d));
-  const WKIND = { cpalace: { [RIVER]: LAKE } };   // (a track's water its shape tells wrong: the park's long lakes)
+  const WKIND = { cpalace: { [RIVER]: LAKE }, zandvoort: { [SEAK]: LAKE } };   // (a track's water its shape tells wrong: the park's long lakes; Zandvoort's dune ponds, its sea beyond the dunes)
   const ck = (x, z) => (x + 4096) * 8192 + (z + 4096);   // (a cell's key, a small integer: |x|, |z| < 4096 cells, 32 km of 8 m cells)
   // (an open-addressing table for up to n integer keys >= 0 below 2^53, at(k): k's slot or the empty one; no rehashing, and two of them
   // kept for all the meshes of a world, emptied for each: no garbage for the collector to stop for)
@@ -134,7 +139,7 @@
     Z.clim = { lat: g ? g[0] : 45, alt: alt0 + (h0 + h1) / 2, trop: TROP.has(id) };
     if (def.theme !== 'pikes') for (let k = 0; k < n; k++) {   // (Pikes Peak: its own wind, js/sfx.js atmo)
       const y = P[k * 5 + 4], hn = h1 > h0 ? (y - h0) / (h1 - h0) : 0, open = 1 - 0.75 * Math.max(Z.fL[k], Z.fR[k]), sn = Math.max(Z.kL[k] === SEAK ? Z.wL[k] : 0, Z.kR[k] === SEAK ? Z.wR[k] : 0);
-      Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open, 0, 1);
+      Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open, (def.windMin || 0) * open, 1);   // (def.windMin: a wind that never drops, e.g. the trade wind of Santo Antão)
     }
     Z.st.ms = Math.round(performance.now() - t0);
     return Z;
@@ -334,10 +339,29 @@
   // forest, 1145-1314 m): the clay-coloured thrush (yigüirro), Costa Rica's national bird of its farmland and gardens, its slow carol of
   // short fluting phrases at the start of the rains; the parakeets of the Central Valley (the forest's parrots, docs/proge/ujarras.md), a
   // flock's harsh screeches as it flies over
+  // Tapini (the Owen Stanley Range's southern side, the hill rainforest at 540-640 m, docs/proge/tapini.md): the Raggiana bird-of-paradise,
+  // Papua New Guinea's national bird of the lowland and the lower montane forest, its males' series of loud far-carrying harsh calls
+  // ("wau wau wau"), louder and higher call by call; the wompoo fruit-dove of the canopy, in New Guinea a low throaty two-note "hoowah-hoo"
   const SONGS_KRAJ = {
+    tapini: {
+      wau: (r) => { const o = []; let t = 0, f = 640 + r() * 120; for (let i = 0, m = 4 + (r() * 4 | 0); i < m; i++) { const d = 0.17 + r() * 0.06; o.push([t, d, f, f * (1.12 + 0.06 * r()), 0.5 + 0.5 * i / m, 2]); f *= 1.06 + 0.04 * r(); t += d + 0.12 + r() * 0.08; } return o; },
+      hoowah: (r) => { const f = 330 + r() * 50; return [[0, 0.42 + r() * 0.1, f, f * 1.14, 1, 1], [0.62 + r() * 0.08, 0.34, f * 0.94, f * 0.84, 0.85, 1]]; },
+    },
     ujarras: {
       carol: (r) => { const o = []; let t = 0; for (let i = 0, m = 4 + (r() * 3 | 0); i < m; i++) { const f = 2000 + r() * 1400, d = 0.12 + r() * 0.12; o.push([t, d, f, f * (0.85 + 0.3 * r()), 0.7 + 0.3 * r()]); t += d + 0.05 + r() * 0.1; } return o; },
       screech: (r) => { const o = []; let t = 0; for (let i = 0, m = 2 + (r() * 3 | 0); i < m; i++) { const f = 2600 + r() * 900, d = 0.09 + r() * 0.06; o.push([t, d, f, f * (0.8 + 0.15 * r()), 0.8 + 0.2 * r(), 3]); t += d + 0.08 + r() * 0.25; } return o; },
+    },
+    // Kågeröd (the beech woods by the Vege å under Söderåsen, Skåne, docs/proge/kagerod.md): the chaffinch, Sweden's commonest bird, its
+    // song of ~2.5 s: a few slower notes falling, a faster run lower, the flourish at the end; the wood warbler of the beech woods, its
+    // ticks quicker and quicker into a shivering trill
+    kagerod: {
+      chaffinch: (r) => { const o = []; let t = 0, f = 5200 + r() * 600; const a = 4 + (r() * 2 | 0), b = 7 + (r() * 4 | 0);
+        for (let i = 0; i < a; i++) { o.push([t, 0.08, f, f * 0.86, 0.8]); t += 0.19; f *= 0.96; }
+        f *= 0.85; for (let i = 0; i < b; i++) { o.push([t, 0.05, f, f * 0.8, 0.85]); t += 0.1; f *= 0.98; }
+        o.push([t + 0.02, 0.09, f * 0.85, f * 1.45, 1], [t + 0.13, 0.12, f * 1.4, f * 0.7, 0.9]); return o; },
+      woodWarbler: (r) => { const o = []; let t = 0, gap = 0.2; const f = 4300 + r() * 600;
+        for (let i = 0, m = 7 + (r() * 4 | 0); i < m; i++) { o.push([t, 0.03, f * 1.08, f, 0.6 + 0.04 * i]); t += gap; gap = Math.max(0.055, gap * 0.8); }
+        o.push([t, 0.75, f * 0.98, f * 0.82, 1, 2]); return o; },
     },
   };
   function* songGen(notes) {   // (a sine and its second harmonic softly, each note quickly up and slowly down)
@@ -674,8 +698,10 @@
     WL[Z.kL[k0]] += Z.wL[k0] * (1 - f); WL[Z.kL[k1]] += Z.wL[k1] * f; WR[Z.kR[k0]] += Z.wR[k0] * (1 - f); WR[Z.kR[k1]] += Z.wR[k1] * f;
     for (let j = 1; j <= 5; j++) W[j] = Math.max(WL[j], WR[j]);
     const cl = climate(Z), tg = A.tg;
-    tg.rustle = F * (win ? 0.5 : 1); tg.brook = W[BROOK]; tg.river = W[RIVER]; tg.fall = W[FALL]; tg.lake = W[LAKE]; tg.sea = Math.max(W[SEAK], def.sea ? 0.3 : 0);
+    tg.rustle = F * (win ? 0.5 : 1); tg.brook = W[BROOK]; tg.river = W[RIVER]; tg.fall = W[FALL]; tg.lake = W[LAKE]; tg.sea = Math.max(W[SEAK], def.sea ? (def.sea.bed ?? 0.3) : 0);
     tg.wind = lv.pikes ? 0 : Math.min(1.2, L(Z.wind) * (win ? 1.4 : 1));   // (Pikes Peak: its own, js/sfx.js atmo)
+    if (def.id === 'isuna') { const m = s - T.startS, br = sstep(1380, 1500, m) * (1 - sstep(1700, 1820, m));   // (Isuna: the Paro Chhu beside the road all the way, louder
+      tg.river = Math.max(tg.river, 0.28 + 0.3 * br); tg.wind = Math.max(tg.wind, 0.22 + 0.2 * br); }               // by the chain bridge; the valley's wind in the prayer flags there)
     tg.crickets = sum && A.buf.crickets ? cl.cr * (tod === 'night' || tod === 'dusk' ? 1 : tod === 'dawn' ? 0.3 : 0) * (1 - rain) * (0.6 + 0.4 * F) : 0;
     tg.cicadas = sum && A.buf.cicadas && tod === 'day' ? cl.ci * (1 - rain) * (0.3 + 0.7 * F) : 0;
     tg.traffic = Z.city ? (tod === 'night' ? 0.55 : tod === 'dawn' ? 0.75 : 1) * (1 - 0.3 * F) : 0;   // (a town: quieter at night, among trees)
