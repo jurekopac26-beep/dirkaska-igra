@@ -81,7 +81,7 @@ try {
   const r5 = await page.evaluate(() => ({ info: document.getElementById('career-info').textContent, money: document.getElementById('career-money').textContent, toggle: document.getElementById('career-toggle').textContent,
     garage: [...document.querySelectorAll('#career-garage h4')].map(h => h.textContent).join('/'), price: (document.querySelectorAll('#career-garage .gcar .pr')[1] || {}).textContent }));   // (the MIŠKA's)
   const sr = await slovene();
-  T.check('career in English, the money as 10,000 🪙 (coins, no €); the garage under the categories (Small cars … Specials, Traffic), the prices as 6,000 🪙', /^In the career you earn money/.test(r5.info) && /You start with 10,000\u00a0🪙 and the PICO TURBO\./.test(r5.info) && r5.money === '10,000\u00a0🪙' && r5.toggle === 'Start career' &&
+  T.check('career in English, the money as 10,000 🪙 (coins, no €); the garage under the categories (Small cars … Specials, Traffic), the prices as 6,000 🪙', /^In the career you earn money/.test(r5.info) && /You start with 10,000\u00a0🪙 and the LEV S\./.test(r5.info) && r5.money === '10,000\u00a0🪙' && r5.toggle === 'Start career' &&
     r5.garage === 'Small cars/Sports cars/Supercars/Classics/Rally/Off-road/Racing/Trucks/Electric/Specials/Traffic' && /^\d+,\d{3}\u00a0🪙$/.test(r5.price || '') && !sr.length, JSON.stringify({ r5, sr }));
   await act('to-title'); await page.waitForTimeout(150); await act('to-online'); await page.waitForTimeout(250);
   const o5 = await page.evaluate(() => document.querySelector('#s-online').innerText);
@@ -89,8 +89,13 @@ try {
   T.check('a friend\'s race in English (Wait for a friend, Private room with a code)', /Wait for a friend/.test(o5) && /Private room with a code/.test(o5) && !so.length, JSON.stringify({ o5: o5.slice(0, 200), so }));
   await act('to-title'); await page.waitForTimeout(200);
 
-  // 6. a race: the HUD, the pause, the results
-  await startTrack(page, 'jezero');
+  // 6. a race: the HUD, the pause, the results. Both races of this test start with Odpadlo kolo: Dirka teče naprej (the wheel rule is
+  //    the race's own, set at its start; the setting is back at once, so the settings screen below is as ever): since paket P (K.1) every
+  //    model, the VIHAR V8 too, is under the rule, and with damage Vklop a crushed front corner pulls the autopilot's steering as well
+  //    (P3), so 2 of 26 such races on the autopilot ended with a wheel off, GAME OVER (wheels.test.mjs), and the results never came.
+  //    Without the rule even a car wrecked at the start drives its three laps on the autopilot (156 s, whole 152 s)
+  const startRace = async () => { await page.evaluate(() => { window.__game.S.wheelOver = 0; }); await startTrack(page, 'jezero'); await page.evaluate(() => { window.__game.S.wheelOver = 1; }); };
+  await startRace();
   await page.evaluate(() => window.__game.sim(8, true));
   // sim() advances the race but does not redraw the HUD (that happens on the next frame); drive a frame so h-lap reflects the running race, not its initial markup
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -116,16 +121,16 @@ try {
 
   // 6b. a vehicle of the fleet: the MIŠKA (Small cars, its engine at the back) on the car screen; then the KAZE RS in a race destroyed
   //     (wreckCar): VEHICLE DESTROYED with Retire on the HUD, the pause with View the car and Retire, the first tap asks (Really retire?
-  //     and the toast), the second retires: the results with Retired; nowhere a Slovenian word. (The KAZE RS: no parts that come off, so
-  //     no wheel rule; a vehicle with them, the MIŠKA too, is under it since 1. 11. 2026, game.js WHEEL_RULE: its wreck loses its wheels
+  //     and the toast), the second retires: the results with Retired; nowhere a Slovenian word. (Odpadlo kolo: Dirka
+  //     teče naprej, startRace above: under the wheel rule, every model since paket P K.1, the next knock takes a wheel of the wreck
   //     and the game is over, GAME OVER, wheels.test.mjs)
   await act('to-title'); await page.waitForTimeout(200);
   await page.evaluate(() => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === 'miska'); g.onAction('to-car'); }); await page.waitForTimeout(300);
   const f6 = await page.evaluate(() => ({ cat: document.getElementById('car-cat').textContent, desc: document.getElementById('car-desc').textContent, strip: [...document.querySelectorAll('#car-strip .car-chip b')].map(b => b.textContent).join('/') }));
   const sF = await slovene();
   T.check('a vehicle of the fleet in English: "Small cars · 4/8", "Rear-engined. A tiny Italian city car from the 60s ... hp, 560 kg."', f6.cat === 'Small cars · 4/8' && /^Rear-engined\. A tiny Italian city car from the 60s, [^.]*\. \d+ hp, 560 kg\.$/.test(f6.desc) && /MIŠKA/.test(f6.strip) && !sF.length, JSON.stringify({ f6, sF }));
-  await page.evaluate(() => { window.__game.S.car = 0; });   // (the KAZE RS, as the title below expects too)
-  await startTrack(page, 'jezero');
+  await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'muscle'); });   // (the VIHAR V8, as the title below expects too)
+  await startRace();
   const w6 = await page.evaluate(async () => { const g = window.__game, P = g.race.player, raf = () => new Promise(q => requestAnimationFrame(q));
     g.pause(); g.sim(5, true); Core.wreckCar(P); g.sim(1, true); g.resume(); for (let i = 0; i < 6; i++) await raf();
     for (let i = 0; i < 150 && !document.getElementById('h-wreck').classList.contains('show'); i++) await raf();   // (a slow machine: the banner comes with the first HUD frame after the wreck, not always within six)
@@ -172,10 +177,14 @@ try {
     await gp.waitForTimeout(1500);
     const g9 = await gp.evaluate(() => {
       const names = new Set(['Vršič', 'Kovač', 'Slovenščina']);
-      if (window.Core) for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);
+      // (a vehicle's name stays as it is in every language. Core is the page's script-scope name, never a property of window, so the names
+      // were not added here; unseen until the garage's first car became the heir LEV S (the content of #1010, 4. 12. 2026): the car before
+      // it in the garage's order is MIŠKA, where before PICO TURBO it was LEV KABRIO. A label is read without the vehicles' names)
+      if (typeof Core !== 'undefined') for (const m of Core.MODELS) for (const w of m.name.split(/\s+/)) names.add(w);
       const sl = new Set(['je', 'za', 'se', 'pri', 'ki', 'ni', 'izberi', 'nazaj', 'naprej', 'avto', 'kariera', 'brezplačno', 'najemi', 'proga', 'progo', 'kovanci', 'zvok', 'prej', 'potem', 'preskoči']);
       const words = document.body.innerText.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(Boolean);
-      const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(a));
+      const rest = (a) => a.split(/[^A-Za-zÀ-žčšžČŠŽ]+/).filter(w => w && !names.has(w)).join(' ');
+      const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(a => /[čšžČŠŽ]|\b(avto|zvok|kovanci)\b/i.test(rest(a)));
       return { lang: document.documentElement.lang, modes: document.getElementById('g-modes').textContent, track: document.getElementById('g-track').textContent,
         go: document.getElementById('g-go').textContent, prev: document.getElementById('g-prev').getAttribute('aria-label'),
         sl: [...new Set(words.filter(w => (/[čšžČŠŽ]/.test(w) && !names.has(w)) || sl.has(w.toLowerCase())))], labels, miss: [...new Set(window.__miss || ['(no Lang)'])] };

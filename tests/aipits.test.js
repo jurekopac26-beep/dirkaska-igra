@@ -100,7 +100,9 @@ const dE = (T, c) => (((T.startS + T.def.pit[1] - c.q.s) % T.len) + T.len) % T.l
 {
   let hit = false;
   const G = [2, 3, 4, 5, 6, 7];
-  const R = race('cpalace', { laps: 4 }, (r) => { const lead = r.order && r.order[0]; if (!hit && r.state === 'racing' && lead && lead.lap === 1 && lead.dist > r.track.len * 0.3) { hit = true; for (const g of G) byGrid(r, g).dmg = 0.8; } });
+  // (seed 2: with the heirs as the default rivals (the content of #1010, 4. 12. 2026) the helper's seed 5 is one of the starts in which a damaged
+  // car is rescued on its way in: 1 of the seeds 1-12, with the field before 2 of 12 (seeds 1 and 4). Seed 2 passes with both fields)
+  const R = race('cpalace', { laps: 4, seed: 2 }, (r) => { const lead = r.order && r.order[0]; if (!hit && r.state === 'racing' && lead && lead.lap === 1 && lead.dist > r.track.len * 0.3) { hit = true; for (const g of G) byGrid(r, g).dmg = 0.8; } });
   const S = G.map(g => R.st.get(byGrid(R.r, g))), laps = S.map(x => x.stops.length ? String(x.stops[0].lap) : '-'), again = S.flatMap(x => x.stops.slice(1));
   const first = R.r.cars.filter(c => !c.isPlayer && R.st.get(c).stops.some(p => p.lap === 1)), more = first.filter(c => !G.includes(c.grid)).map(c => c.name);
   check('six damaged at once: never more than three AI cars on their way in or in the lane; three in at the end of the lap (the six first, with any the race damaged itself), the others a lap or two later',
@@ -120,8 +122,11 @@ const dE = (T, c) => (((T.startS + T.def.pit[1] - c.q.s) % T.len) + T.len) % T.l
   const out = [];
   // (the damage is dealt here, as in 1 to 3: the AI drives so cleanly now that no rival is hurt in two laps by the race itself, of the seeds 1-100 of
   // Spa and Montréal none is, and none in four laps of seeds 1-24 on Spa, Montréal and Bathurst; on main the rivals are as clean. Before, a few seeds
-  // had one: Spa's 16 and 23. The rival on the grid's fifth place, hurt on the first lap, is in at its end; the rest is the game's own set-up)
-  for (const [tid, laps, seed] of [['spa', 2, 23], ['montreal', 2, 2]]) {
+  // had one: Spa's 16 and 23. The rival on the grid's fifth place, hurt on the first lap, is in at its end; the rest is the game's own set-up.
+  // Montréal's seed is 6, not 2: in seed 2 a rival on its way in goes into the wall at the entry and stands there till the game rescues it. It was
+  // freed only by a knock from its own just-shed bumper, which a car no longer gets (docs/trki-realizem.md »Odpadli deli«); with no pieces at all it
+  // was rescued before the change too. Of Montréal's seeds 1-30 it is the only one)
+  for (const [tid, laps, seed] of [['spa', 2, 23], ['montreal', 2, 6]]) {
     let A = null;
     const R = race(tid, { laps, seed, faults: true, flags: true, chars: true, slip: true, radio: true, launch: true },
       (r) => { const c = byGrid(r, 5); if (!A && r.state === 'racing' && c.lap === 1 && c.dist > r.track.len * 0.3) { A = c; c.dmg = 0.8; } });

@@ -16,7 +16,8 @@
 //    vehicle's bigger race (fieldN, fill): its own fieldN spread through the field, the rest its fill's cars in turn; a
 //    one-make race of every vehicle (a big one's: mixed) for 20 s (every rival > 150 m on, every speed profile its model's own and finite, no NaN); retiring:
 //    two wheels off (damage alone, or damage for looks only, never); a retired car drives off onto the run-off (from speed, or standing
-//    across the road; on Spa's Kemmel straight over to the side with room) and stands there, the marshals place one that does not get
+//    across the road; on Spa's Kemmel straight over to the side with room) and stands there, braking behind a slower car in its way (not
+//    for one beside it or in its flank), the marshals place one that does not get
 //    there (never two on one spot; with no spot that takes it, once, and there it stays), never a lap or a finish for it; the flags: an
 //    incident for 30 s (and as long as it stands on the asphalt), no penalty for passing it; a lost wheel: refitted by the marshals
 //    without pits (W.fix counts), a pit stop in a tyre race (in the rain too); whole races on the Nordschleife and in Monaco with wheels
@@ -123,6 +124,8 @@ let C;
 try { C = loadCore(); } catch (e) { check('Core loads with every vehicle file (loadCore names a file that breaks it)', false, e.message); console.log(`FAIL: ${bad} of ${n} checks`); process.exit(1); }
 const H = require('./lib/handling.js')(C);
 const model = (id) => C.MODELS.find(m => m.id === id);
+// the rival of driver k with no field: the four first road cars in turn (Core.aiModel)
+const rival4 = (X, k) => X.MODELS[(k * 3 + 1) % 4];
 const track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
 check('Core: the 11 first, in their places, then all the new ones in the roster order; no def skipped', C.MODELS.slice(0, 11).map(m => m.id).join() === OLD.join() && C.MODELS.slice(11).map(m => m.id).join() === ALL.join() &&
   C.DEFS.length === ALL.length && C.DEFS_SKIPPED.length === 0, C.MODELS.length + ' models, ' + C.DEFS.length + ' defs, skipped ' + JSON.stringify(C.DEFS_SKIPPED));
@@ -259,15 +262,16 @@ const MEAS = {};
     c.dmgK = 0.6; C.applyDamage(c, 0.1, c.m.len / 2, 0);
     check('toughness: a hit costs the truck 0.6x, the kart 1.3x, a road car 1x (with the police factor 0.6 on top)', Math.abs(a.dmg - 0.06) < 1e-12 && Math.abs(b.dmg - 0.13) < 1e-12 && Math.abs(c.dmg - 0.16) < 1e-12, [a.dmg, b.dmg, c.dmg].map(v => v.toFixed(3)).join(' / '));
   }
-  { // a knock's damage times the vehicle's knockK (def.phys.knockK: the KOLIBRI's 1 / 3.5, the user's; core.js knock): the same head-on knock
-    // (8 m/s closing; a race's Core.carCollide, the run from the police's Core.crashCollide) costs the KOLIBRI 1 / 3.5 of what it costs it
-    // without one, the other car the same either way; Core.applyDamage called directly as it was (the tests' hits, the fall, wreckCar)
-    const K = model('kolibri'), K1 = Object.assign({}, K, { knockK: undefined }), O = model('levs'), crash = (M, fn) => { const a = new C.Car(M, { phys: 'cs' }), b = new C.Car(O, { phys: 'cs' });
+  { // a knock's damage times the vehicle's knockK (def.phys.knockK: the KOLIBRI's 1 / 3.5, the user's; without one the same, KNOCK_K: every
+    // vehicle as the Kolibri, the user's 1. 12.; core.js knock): the same head-on knock (8 m/s closing; a race's Core.carCollide, the run from
+    // the police's Core.crashCollide) costs the KOLIBRI 1 / 3.5 of what it costs it with a knockK of 1, and as much as without one, the other
+    // car the same either way and 1 / 3.5 of its own with a knockK of 1; Core.applyDamage called directly as it was (the tests' hits, the fall, wreckCar)
+    const K = model('kolibri'), K1 = Object.assign({}, K, { knockK: 1 }), K0 = Object.assign({}, K, { knockK: undefined }), O = model('levs'), O1 = Object.assign({}, O, { knockK: 1 }), crash = (M, fn) => { const a = new C.Car(M, { phys: 'cs' }), b = new C.Car(O, { phys: 'cs' });
       a.dmgMode = b.dmgMode = 2; a.place(0, 0, 0); b.place((M.len + O.len) / 2 - 0.03, 0, Math.PI); a.vx = 4; b.vx = -4; fn(a, b); return [a.dmg, b.dmg]; };
-    const R = [C.carCollide, C.crashCollide].map(fn => [...crash(K, fn), ...crash(K1, fn)]), d = new C.Car(K, { phys: 'cs' }); C.applyDamage(d, 0.1, d.m.len / 2, 0);
-    check('KOLIBRI: a knock (a race\'s car to car, the police run\'s) costs it 1 / 3.5 of what it would (knockK), the other car as much as ever; Core.applyDamage called directly as it was',
-      Math.abs(K.knockK - 1 / 3.5) < 1e-12 && R.every(([k, o, k1, o1]) => k1 > 0.005 && Math.abs(k / k1 - 1 / 3.5) < 1e-9 && o === o1) && Math.abs(d.dmg - 0.1) < 1e-12 && C.MODELS.filter(M => M.knockK).map(M => M.id).join() === 'kolibri',
-      R.map(([k, o, k1, o1], i) => `${i ? 'police' : 'race'}: kolibri ${k.toFixed(4)} (without knockK ${k1.toFixed(4)}), the other ${o.toFixed(4)} / ${o1.toFixed(4)}`).join('; ') + `; applyDamage 0.1 -> ${d.dmg}`);
+    const R = [C.carCollide, C.crashCollide].map(fn => [...crash(K, fn), ...crash(K1, fn), crash(K0, fn)[0], ...crash(O1, fn)]), d = new C.Car(K, { phys: 'cs' }); C.applyDamage(d, 0.1, d.m.len / 2, 0);
+    check('a knock (a race\'s car to car, the police run\'s) costs the KOLIBRI and every vehicle without a knockK of its own 1 / 3.5 of what it would with a knockK of 1; Core.applyDamage called directly as it was',
+      Math.abs(K.knockK - 1 / 3.5) < 1e-12 && R.every(([k, o, k1, o1, k0, a1, b0]) => k1 > 0.005 && Math.abs(k / k1 - 1 / 3.5) < 1e-9 && o === o1 && k0 === k && a1 > 0.005 && Math.abs(b0 / a1 - 1 / 3.5) < 1e-9) && Math.abs(d.dmg - 0.1) < 1e-12 && C.MODELS.filter(M => M.knockK).map(M => M.id).join() === 'kolibri',
+      R.map(([k, o, k1, o1], i) => `${i ? 'police' : 'race'}: kolibri ${k.toFixed(4)} (with a knockK of 1 ${k1.toFixed(4)}), the other ${o.toFixed(4)} / ${o1.toFixed(4)}`).join('; ') + `; applyDamage 0.1 -> ${d.dmg}`);
   }
   { // the wreck queue: the most battered zone's parts first; whatever is already off is not queued (a tail hit to 97 %: the rear's parts off at
     // once, then the wheel at the crushed rear corner, then the front's)
@@ -357,16 +361,16 @@ const MEAS = {};
 
 // ---- 6. the AI's cars ----
 {
-  const same = Array.from({ length: 21 }, (_, k) => C.aiModel(k) === C.MODELS[(k * 3 + 1) % 4] && C.aiDriver(k).model === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('rally')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean);
+  const same = Array.from({ length: 21 }, (_, k) => C.aiModel(k) === rival4(C, k) && C.aiDriver(k).model === rival4(C, k) && C.aiModel(k, model('rally')) === rival4(C, k)).every(Boolean);
   check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars in turn, the same objects (k 0..20)', same);
   const T = model('titan'), S = model('sokol');
-  check('aiModel with a field: the field\'s vehicles (TITAN: titans); SOKOL R / PANTER 6 (no field): the four road cars', Array.from({ length: 12 }, (_, k) => C.aiModel(k, T) === T && C.aiModel(k, S) === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('panter')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean));
+  check('aiModel with a field: the field\'s vehicles (TITAN: titans); SOKOL R / PANTER 6 (no field): the four road cars', Array.from({ length: 12 }, (_, k) => C.aiModel(k, T) === T && C.aiModel(k, S) === rival4(C, k) && C.aiModel(k, model('panter')) === rival4(C, k)).every(Boolean));
   // the qualifying sim (game.js qsimStep: each rival alone, aiOrder [k], sized by fieldSize, the player's car as playerModel): the race's cars
   const F = model('formula'), Tq = track('rbring'), qs = (pm, k) => new C.Race(Tq, { numAI: C.fieldSize(pm, 12), aiOrder: [k], noPlayer: true, playerModel: pm, laps: 1, qualiBack: 200, seed: 3, damage: 0 }).cars;
   const capped = { field: ['titan'], fieldN: 9 };   // (a big vehicle with no fill: its field capped)
   const sizes = [C.fieldSize(T, 12), C.fieldSize(T, 5), C.fieldSize(model('kaze'), 12), C.fieldSize(F, 12), C.fieldSize(null, 12), C.fieldSize(model('goljat'), 99), C.fieldSize(capped, 12), C.fieldSize(capped, 5)];
   check('fieldSize: as many rivals as the race (TITAN 12 of 12, 5 of 5; KAZE, the formula, none: 12; GOLJAT 99 of 99; a big vehicle with no fill: fieldN at most, 9 of 12, 5 of 5); the qualifying sim drives the race\'s cars (TITAN\'s 12: each its own of aiModel; the formula: formulas)',
-    sizes.join() === '12,5,12,12,12,99,9,5' && Array.from({ length: 12 }, (_, k) => { const L = qs(T, k); return L.length === 1 && L[0].m === C.aiModel(k, T, 12); }).every(Boolean) && qs(F, 3)[0].m === F && qs(model('kaze'), 4)[0].m === C.MODELS[(4 * 3 + 1) % 4],
+    sizes.join() === '12,5,12,12,12,99,9,5' && Array.from({ length: 12 }, (_, k) => { const L = qs(T, k); return L.length === 1 && L[0].m === C.aiModel(k, T, 12); }).every(Boolean) && qs(F, 3)[0].m === F && qs(model("muscle"), 4)[0].m === rival4(C, 4),
     sizes.join(','));
   // a big vehicle's bigger race (fieldN and a fill): driver 0 its own, its own fieldN of the n in all, spread evenly (no gap between two
   // of them, or after the last, over n / fieldN rounded up), the others its fill's cars in turn (each as many as the next, one more at most);
@@ -393,7 +397,7 @@ const MEAS = {};
     let nan = false;
     for (let k = 1; k <= 20 / DT; k++) { Math.random = seeded(7000 + k); C.aiControl(P, r, DT); r.step(DT); for (const c of r.cars) if (!fin(c.x + c.z + c.vx + c.vz + c.h)) nan = true; }
     const want = C.fieldSize(M, 12), ids = (L) => L.map(A => A.id).sort().join();
-    const cars = M.field ? ids(ai.map(c => c.m)) === ids(Array.from({ length: want }, (_, k) => C.aiModel(k, M, want))) : ai.every((c, k) => c.m === C.MODELS[(k * 3 + 1) % 4]);
+    const cars = M.field ? ids(ai.map(c => c.m)) === ids(Array.from({ length: want }, (_, k) => C.aiModel(k, M, want))) : ai.every((c, k) => c.m === rival4(C, k));
     const prof = M.field ? r.cars.every(c => c.vprof instanceof Float32Array && c.vprof.every(v => fin(v) && v > 0)) && P.vprof === ai[0].vprof : ai.every(c => !c.vprof) && !P.vprof && r.vprof.every(fin);
     const minD = Math.min(...ai.map(c => c.dist));
     check(`${id}: a ${M.fill ? 'mixed ' : M.field ? 'one-make ' : ''}race, 20 s: ${want} rivals${M.field ? ' in ' + M.field.concat(M.fill || []).join('/') : ' in the four road cars'}, every one > 150 m on, ${M.field ? 'every profile the model\'s own, finite' : 'the race\'s profile'}, no NaN`,
@@ -506,6 +510,27 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
     if (!L || L.finished || r.finishOrder.includes(L) || L.lap > 1) bad.push('retired before the line: ' + (L ? 'lap ' + L.lap + ', finished ' + L.finished : 'no set-up'));
   }
   check('a retired car drives off onto the run-off and stands there: from 15-25 m/s within 12 s, from standing across the road within 15 s; off the asphalt (or at the barrier), no hard knock once it stands, no lap or finish past the line; on Spa\'s Kemmel straight (no room on the right): over to the left, or put there by the marshals once', !bad.length, bad.length ? bad.join('; ') : rows.join('; '));
+}
+{ // a retired car brakes behind a slower car in its way (retireBlocked: the other's middle past its nose), not for one beside it: one
+  // alongside, or running into its flank as it turns for the edge, stopped it on the road before the field (Toskana, 28. 11. 2026: at a
+  // stand 4 m short of the edge for the car in its flank, hit from behind at 13 m/s and destroyed; docs/trki-realizem.md, »korak 3«)
+  const T = track('jezero'); Math.random = seeded(23);
+  const r = new C.Race(T, { numAI: 2, playerGrid: 3, laps: 3, playerModel: model('jelen'), assist: 2, seed: 23, difficulty: 1, damage: 2 });
+  r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(23000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
+  for (let i = 0; i < 3 / DT; i++) step();
+  const [X, Y] = r.cars.filter(c => !c.isPlayer), i0 = (P.q.i + Math.round(300 / T.ds)) % T.N, h0 = T.hd[i0];
+  // (300 m up the road from the field: f m ahead of that point along the road and lat m beside it, turned dh from the road, at v m/s)
+  const put = (c, f, lat, dh, v) => {
+    const h = h0 + dh; c.place(T.px[i0] + Math.cos(h0) * f - Math.sin(h0) * lat, T.pz[i0] + Math.sin(h0) * f + Math.cos(h0) * lat, h); if (T.hasElev) c.y = c.py = T.hy[i0];
+    c.q = T.query(c.x, c.z, i0, c.q); c.sPrev = c.q.s; c.vx = Math.cos(h) * v; c.vz = Math.sin(h) * v; c.vl = v;
+  };
+  put(X, 0, 0, 0, 15); r.retire(X);
+  // (the retired car on the middle of the road at 15 m/s, the other placed by it: the brake it takes in the next step)
+  const brk = (f, lat, dh, v) => { put(X, 0, 0, 0, 15); put(Y, f, lat, dh, v); step(); return X.inBrk; };
+  const flank = (X.m.wid + Y.m.wid * 0.5 + Y.m.len * Math.sin(Math.PI / 3)) * 0.5 + 0.1;   // (turned 60 deg into it: its nearest corner 0.1 m from the retired car's flank)
+  const alone = brk(60, 30, 0, 3), ahead = brk(12, 0, 0, 3), intoR = brk(0.6, flank, -Math.PI / 3, 2), intoL = brk(0.6, -flank, Math.PI / 3, 2), beside = brk(1, (X.m.wid + Y.m.wid) / 2 + 0.15, 0, 3);
+  check('a retired car brakes (0.8) behind a slower car in its way; one beside it does not stop it on the road (alongside 0.15 m off its flank, or turned 60 deg into its flank from either side: the brake as with no car near)',
+    alone > 0.1 && alone < 0.35 && ahead === 0.8 && intoR === alone && intoL === alone && beside === alone, `no car near ${alone}, a slower car 12 m ahead ${ahead}, one into its flank ${intoR} / ${intoL}, one alongside ${beside}`);
 }
 { // the marshals: a retired car that can not get off (here held where it is: locked) is put on its side's run-off after 8 s, clear of a
   // retired car standing there; the flags: a retired car is an incident (a yellow flag) for 30 s, by when it stands off the road, then not
@@ -712,7 +737,7 @@ if (!only.length) {
   const m = (id) => X.MODELS.find(o => o.id === id), ev = m('ev'), skipped = X.DEFS_SKIPPED.map(s => s.id).sort();
   check('patch defs: one attaches its fields to a vehicle (the STRELA EV: category, part table with its extra, price, sound preset, look, names; the Core without the patch untouched)', ev.cat === 'reli' && X.partsOf(ev) === ev.parts && ev.parts.spoiler && ev.parts.wheelRR.wh === 3 &&
     X.CAREER.car.ev === 21000 && ev.sndP.kind === 'i4' && ev.def.look.body.len === 4.62 && ev.def.partNames.spoiler === 'rear spoiler' && ev.glb === undefined && !C.MODELS.find(o => o.id === 'ev').parts && C.CAREER.car.ev === 160000, Object.keys(ev.parts).length + ' parts');
-  const four = (k) => X.MODELS[(k * 3 + 1) % 4];
+  const four = (k) => rival4(X, k);
   check('fields: a patched field (the STRELA EV\'s: an EV / LEV R cup; the PICO TURBO\'s: STRELA EVs); a glb model races in one only with a look of its own for the AI (a throwaway def with a look: in; one with no look: out, the field left empty: the four road cars); a patch may take the glb away (null: in again); the retired model never (left out of a field that names it); fieldN, the fill (null: none, the field capped again) and texts patched, the def itself untouched; a def\'s own fuel tank (def.tank), a patched one',
     Array.from({ length: 6 }, (_, k) => X.aiModel(k, ev) === (k % 2 ? m('lev') : ev) && X.aiModel(k, m('pico')) === ev && X.aiModel(k, m('vortex')) === four(k) && X.aiModel(k, m('zzok')) === (k % 2 ? m('zzskin') : m('zzok')) &&
       X.aiModel(k, m('zzskin')) === m('zzskin') && X.aiModel(k, m('zzbare')) === m('zzbare')).every(Boolean) &&
