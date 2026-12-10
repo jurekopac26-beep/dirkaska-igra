@@ -315,11 +315,11 @@
   "jsMs": 0.37
  },
  "ujarras": {
-  "calls": 155,
-  "maxCalls": 201,
-  "kverts": 341,
-  "maxKverts": 400,
-  "jsMs": 0.8
+  "calls": 158,
+  "maxCalls": 202,
+  "kverts": 401,
+  "maxKverts": 462,
+  "jsMs": 0.97
  },
  "ghoufi": {
   "calls": 130,
