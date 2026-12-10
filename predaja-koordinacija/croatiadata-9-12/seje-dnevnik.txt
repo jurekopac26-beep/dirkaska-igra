@@ -112,3 +112,4 @@
 1.00 STANJE: vrsta 169 (> 8 h), varovalka velja; razdelitev 0.04 (croatiadata: testi in lestvica, I17, prekrivanje); vprašanje #1595/#1596; Jqhn/MYfh še blokirani; KONEC nič; komentar 7569926948.
 2.00 STANJE: odločitev 1.30 (24 h brez novih sej) prejeta, 7570991880; vrsta 177 (od 17.28); Jqhn/MYfh še blokirani; KONEC nič; samo PATCH (tabla 2/2 za 10. 12.).
 3.00 STANJE: zamrznitev 1.30 velja; vrsta 171 (od 17.36); #1722 združen (UKAZ 2.45); #1560 stara oznaka (nočni, ne sproščam); Jqhn/MYfh še blokirani; KONEC nič; samo PATCH.
+4.00 STANJE: Združevanje 3.45 27 PR na main (#1722, #1734 …); vrsta 160 (od 17.07); golden 48457686006 čaka; Jqhn/MYfh še blokirani; predaja-0500.md za Mateja; samo PATCH.
