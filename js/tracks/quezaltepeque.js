@@ -34,6 +34,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Quezaltepeque, El Salvador', desc: "A circuit on the lava plain at the foot of the San Salvador volcano (Quezaltepeque), north-west of the capital: 3.2 km, clockwise, 11 turns (8 right, 3 left) about 500 m above the sea. The main straight past the pits and the grandstand, four rights, the long left by the grandstand, a left and a right, the tight right, the straight along the old lava flow, the long hairpin, the hairpin left and the last hairpin onto the main straight. Tropical green, black lava beyond the fence, the volcano on the horizon, grandstands by the track and the pits (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: 3.21, runoffTarmac: true,
     elev: QZ_H.map((h, i) => [i / QZ_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of three kilometres on the lava plain below the volcano, and you start {grid}.", "Here we are at {track}, the old lava flow beyond the fence. Just one lap, eleven corners, and you line up {grid}.", "Welcome to {track}! {cars} cars, one lap round the foot of the volcano, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Desni na koncu ravnine", 365.2, -195.2, ["Hard on the brakes for the right of Turn 1!", "The first right at the end of the main straight!", "Down the gears into Turn 1!"]],
