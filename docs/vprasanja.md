@@ -164,6 +164,13 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `ella-dan-dirke`
+
+Ella, dan dirke (9. 12. 2026, PR #1631, `js/world-ella-dan.js`, stran 2, slike `docs/slike/ella-dan-dirke/`): ob cesti zapore stranskih cest (rumena železna ograja, policist), redarji z zastavicami, šotor, reševalni kombi in tuk-tuki na startu in cilju; vse za ograjo, brez trkov. Kaj zavaruje zunanje strani serpentin in kaj stoji pred gledalci? Koda je tekla z 1 (`?ellaDan=a|b|c|0`). **Odgovor** (9. 12. 2026, 17.35, Matej prek koordinacije jure.kopac26, #1621): **2** (B), privzeto `b`.
+
+1. **Kot v virih: jeklene ograje, zunanja stran serpentin prosta (priporočeno).**
+2. Kupi gum na zunanji strani serpentin, pred gledalci trak na kolih.
+3. Vreče s peskom na zunanji strani serpentin, pred gledalci bambusova ograja.
 ### `zandvoort-dan-dirke`
 
 Zandvoort, Nizozemska: dan dirke za ograjami (`js/world-zandvoort-dan.js`, PR #1217; viri: OSM, javni nizozemski občinski in pokrajinski dokumenti, slika na Commons CC BY-SA 4.0 samo za ogled). Gradbiščna ograja ob sipinah (narava zaprta), za tribunami stranišča, stojnice pod enobarvnimi strehami, bel šotor prve pomoči in redarji; parkirišče koles zahodno od ciljne ravnine. Vrata in avtobusi so predaleč od ceste (100–600 m), zato jih ni. Brez napisov, znakov in imen. Slike: `docs/slike/zandvoort-dan-dirke/` (a-1250m, a-4120m, b-1250m, b-3680m, c-3720m).

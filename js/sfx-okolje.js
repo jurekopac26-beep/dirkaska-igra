@@ -38,6 +38,7 @@
     if (g && Number.isFinite(g.lat0)) return [g.lat0, Number.isFinite(g.offset) ? g.offset : 0];
     return PLACE[id] || null;
   }
+  PLACE.ella = [6.854, 681];   // (OSM's start on the A23 at Pattiyakumbura, 681 m by Copernicus GLO-30, js/tracks/ella.js; a line of its own, not in PLACE's)
   // the villages the world has no lamp zones for: [from, to, how much of a village (1 a village, 0.5 a hamlet)], metres from the start
   // (kept here, not in the tracks' files: the places from OpenStreetMap, tools/zvoki-pasovi.mjs --osm, and tools/livorno/livorno.json)
   const VAS = {
