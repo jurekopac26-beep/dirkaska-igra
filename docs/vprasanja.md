@@ -164,6 +164,16 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-santoantao`
+
+Santo Antão, dan dirke ob cesti EN1-SA-01 (`js/world-santoantao-dan.js`, raziskava `docs/proge/santoantao-dan-dirke.md`): avtomobilske dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi verjetno bila (bel policijski avto z modrim pasom in betonski bloki na koncih, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo na startu, na vrhu grebena in na cilju). Slike s kamere za avtom, start, vrh grebena in serpentina 2: `docs/slike/santoantao-dan-dirke/A-0.webp`, `A-760.webp`, `A-1205.webp`, `B-0.webp`, `B-760.webp`, `B-1205.webp`, `C-0.webp`, `C-760.webp`, `C-1205.webp`. Kaj naj bo?
+
+1. **B srednje (priporočeno):** zapori, trak, redar na vsaki serpentini in na sedlu, nadstreški na startu in cilju.
+2. A skromno: samo zapori, redarji na vsaki drugi serpentini in reševalna vozila.
+3. C polno: B in še kombiji »aluguer« in poltovornjaki za zaporama, majhni skupini gledalcev ob dveh serpentinah.
+4. Ne, brez dneva dirke.
+
+Odločeno 9. 12. (Matej, #1626): **C**, vklopljeno v #1718.
 ### `dd-hakone`
 
 Dan dirke na Hakoneju (`js/world-hakone-dan.js`, raziskava `docs/proge/hakone-dan-dirke.md`): zaprte stranske ceste z rdečimi stožci, prečkami in pregrado po japonski praksi, rešilci, gasilci, redarji v oranžnih jopičih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/hakone-dan-dirke/A-13420.webp`, `A-26250.webp`, `B-13420.webp`, `B-26250.webp`, `C-13420.webp`, `C-26250.webp` (za Vrhom in Sanmaibashi). Kaj naj bo?
