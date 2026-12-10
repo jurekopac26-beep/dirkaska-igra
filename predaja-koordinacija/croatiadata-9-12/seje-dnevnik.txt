@@ -118,3 +118,4 @@
 7.00 STANJE: UKAZ 6.45 (33 združenih od 0.00, vrsta 144 od 16.39); golden 48457686006 še v vrsti; #1391 še brez CI; Jqhn/MYfh še blokirani; samo PATCH.
 8.00 STANJE: UKAZ 7.45 (40 združenih od 0.00, vrsta 133 od 16.30); golden 48457686006 še v vrsti; #1391 še brez CI; Jqhn/MYfh še blokirani; samo PATCH.
 2026-12-10 9.00 STANJE: pošta (Združevanje 9.20: 48 PR, #1560/#1637 združena; spori #657 #1632 #1456; UKAZ 8.45; biketraveler 8.55 okna vsaki 2 h), vrsta 123/teče 9, golden v vrsti, Jqhn/MYfh čakata (unpushed), PATCH 7546602444; nič zagnano (odločitev 1.30).
+2026-12-10 10.00 STANJE: nova zamrznitev kode 9.44 (do 11. 12. 9.50), potrjena na #1626 (7580529512); okno 9.30 preskočeno, #1735 Ready; golden teče; vrsta 113/teče 2; osnutki croatiadata niso mrtvi; Jqhn/MYfh čakata (unpushed); PATCH 7546602444.
