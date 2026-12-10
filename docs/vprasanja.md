@@ -291,7 +291,7 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 
 ### `dd-caracoles`
 
-Los Caracoles, dan dirke (`js/world-caracoles-dan.js`, raziskava `docs/proge/caracoles-dan-dirke.md`): koliko zapore, redarjev in opreme ob cesti? Slike: kontrolna točka 1 (m 2295) in pred ciljem (m 10745).
+Los Caracoles, dan dirke (`js/world-caracoles.js`, `World.ext.caracolesDan`; raziskava `docs/proge/caracoles-dan-dirke.md`): koliko zapore, redarjev in opreme ob cesti? Slike: kontrolna točka 1 (m 2295) in pred ciljem (m 10745).
 
 **Odločeno 9. 12. (18.00): C (polno)**, stikalo vklopljeno; kamera za avtom: ![](slike/dd-caracoles/C-1.webp)
 

@@ -1,6 +1,6 @@
 # Los Caracoles, Čile: dan dirke
 
-[← Los Caracoles](caracoles.md) · proga `caracoles` · koda `js/world-caracoles-dan.js` · odločitev `dd-caracoles` (`docs/vprasanja.md`)
+[← Los Caracoles](caracoles.md) · proga `caracoles` · koda `js/world-caracoles.js` (`World.ext.caracolesDan`, na koncu datoteke) · odločitev `dd-caracoles` (`docs/vprasanja.md`)
 
 ## Na kratko
 

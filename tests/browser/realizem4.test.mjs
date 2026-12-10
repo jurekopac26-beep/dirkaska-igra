@@ -56,6 +56,9 @@ try {
     const rx = await page.evaluate(() => Render.world.stats.railX);   // (the railway's ends in sight closed: a portal or a buffer, abutments, shed frames)
     T.check('caracoles: the railway ends where seen in a portal or a buffer, its bridge stands on abutments and a pier, its snow sheds have end frames',
       !!rx && rx.ends.length >= 1 && rx.portals + rx.buffers === rx.ends.length && rx.abutments >= 2 && rx.piers >= 1 && rx.shedEnds >= 2, JSON.stringify(rx));
+    const dd = await page.evaluate(() => Render.world.dan);   // (the race day, option C by default: docs/proge/caracoles-dan-dirke.md)
+    T.check('caracoles: the race day (C) is set out: marshals, supply points on the climb, barriers at the finish, canopies, the coaches and the lorry',
+      !!dd && dd.option === 'c' && dd.staff > 0 && dd.made.supply >= 1 && dd.made.fence > 0 && dd.made.tents >= 1 && dd.made.coaches + dd.made.lorry >= 1, JSON.stringify(dd));
   }
   T.check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
