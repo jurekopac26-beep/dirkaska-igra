@@ -208,6 +208,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1578 | Komentator: Termas de Río Hondo, Argentina (`komentator/riohondo`) | biketraveler | Samo `comm` v `riohondo.js`; PREGLED ok. Če #1267 pride prej, na #1578 en sam blok `comm` s `main`. |
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
+| 10.27 | #1199 | Dodelava: Isuna, Butan (`dodelava/isuna`) | biketraveler | osnutek; svež `main` spojen 9. 12. (popoldne); Ready for review. |
 | 10.28 | #1588 | Grafika: nebo in svetloba, videz B (pozno popoldne; `grafika/nebo-svetloba-b-2`) | biketraveler | Svež `main` spojen 9. 12.; videz potrjen 7. 12.; Ready for review, grafika pred `main` »ok« na slikah. |
 | 10.28 | #1671 | Dodelava: Termas de Río Hondo, Argentina (zvoki okolja Gran Chaca; `dodelava/riohondo-2`) | biketraveler | Svež `main` spojen 9. 12. (P979), ožji krog in `stamp --check` zelena; Ready. |
 | 9. 12. | #1274 | Grafika: luči prometa (`grafika/luci-prometa`) | biketraveler | Spoj `main`, perf.json iz `main`; Sa Calobra 295 klicev / 897 tisoč oglišč. Ready for review; lokalnih 9 od 18 brskalniških testov zelenih (20 min), ostalo CI. |
