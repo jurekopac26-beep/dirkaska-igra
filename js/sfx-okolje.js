@@ -26,7 +26,7 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js)
   // (Tapini: the start of the road, -8.42° S (tools/proga-uvoz.mjs's origin); its lowest point 590 m, Copernicus GLO-30: the tropics' day
   // cicadas and night crickets, not the 45° N of a track GEO has not)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
@@ -38,6 +38,7 @@
     if (g && Number.isFinite(g.lat0)) return [g.lat0, Number.isFinite(g.offset) ? g.offset : 0];
     return PLACE[id] || null;
   }
+  PLACE.ella = [6.854, 681];   // (OSM's start on the A23 at Pattiyakumbura, 681 m by Copernicus GLO-30, js/tracks/ella.js; a line of its own, not in PLACE's)
   // the villages the world has no lamp zones for: [from, to, how much of a village (1 a village, 0.5 a hamlet)], metres from the start
   // (kept here, not in the tracks' files: the places from OpenStreetMap, tools/zvoki-pasovi.mjs --osm, and tools/livorno/livorno.json)
   const VAS = {
@@ -67,7 +68,7 @@
   // at all (m), which wins a cell
   const KG = [0, 0.7, 0.85, 1, 0.45, 1], KD = [1, 6, 15, 20, 8, 30], KR = [1, 60, 220, 260, 90, 360], PRI = [0, 3, 4, 5, 1, 2];
   const wAmp = (kind, d) => KG[kind] * Math.sqrt(KD[kind] / Math.max(KD[kind], d)) * (1 - sstep(0.6 * KR[kind], KR[kind], d));
-  const WKIND = { cpalace: { [RIVER]: LAKE } };   // (a track's water its shape tells wrong: the park's long lakes)
+  const WKIND = { cpalace: { [RIVER]: LAKE }, zandvoort: { [SEAK]: LAKE } };   // (a track's water its shape tells wrong: the park's long lakes; Zandvoort's dune ponds, its sea beyond the dunes)
   const ck = (x, z) => (x + 4096) * 8192 + (z + 4096);   // (a cell's key, a small integer: |x|, |z| < 4096 cells, 32 km of 8 m cells)
   // (an open-addressing table for up to n integer keys >= 0 below 2^53, at(k): k's slot or the empty one; no rehashing, and two of them
   // kept for all the meshes of a world, emptied for each: no garbage for the collector to stop for)
@@ -696,8 +697,10 @@
     WL[Z.kL[k0]] += Z.wL[k0] * (1 - f); WL[Z.kL[k1]] += Z.wL[k1] * f; WR[Z.kR[k0]] += Z.wR[k0] * (1 - f); WR[Z.kR[k1]] += Z.wR[k1] * f;
     for (let j = 1; j <= 5; j++) W[j] = Math.max(WL[j], WR[j]);
     const cl = climate(Z), tg = A.tg;
-    tg.rustle = F * (win ? 0.5 : 1); tg.brook = W[BROOK]; tg.river = W[RIVER]; tg.fall = W[FALL]; tg.lake = W[LAKE]; tg.sea = Math.max(W[SEAK], def.sea ? 0.3 : 0);
+    tg.rustle = F * (win ? 0.5 : 1); tg.brook = W[BROOK]; tg.river = W[RIVER]; tg.fall = W[FALL]; tg.lake = W[LAKE]; tg.sea = Math.max(W[SEAK], def.sea ? (def.sea.bed ?? 0.3) : 0);
     tg.wind = lv.pikes ? 0 : Math.min(1.2, L(Z.wind) * (win ? 1.4 : 1));   // (Pikes Peak: its own, js/sfx.js atmo)
+    if (def.id === 'isuna') { const m = s - T.startS, br = sstep(1380, 1500, m) * (1 - sstep(1700, 1820, m));   // (Isuna: the Paro Chhu beside the road all the way, louder
+      tg.river = Math.max(tg.river, 0.28 + 0.3 * br); tg.wind = Math.max(tg.wind, 0.22 + 0.2 * br); }               // by the chain bridge; the valley's wind in the prayer flags there)
     tg.crickets = sum && A.buf.crickets ? cl.cr * (tod === 'night' || tod === 'dusk' ? 1 : tod === 'dawn' ? 0.3 : 0) * (1 - rain) * (0.6 + 0.4 * F) : 0;
     tg.cicadas = sum && A.buf.cicadas && tod === 'day' ? cl.ci * (1 - rain) * (0.3 + 0.7 * F) : 0;
     tg.traffic = Z.city ? (tod === 'night' ? 0.55 : tod === 'dawn' ? 0.75 : 1) * (1 - 0.3 * F) : 0;   // (a town: quieter at night, among trees)
