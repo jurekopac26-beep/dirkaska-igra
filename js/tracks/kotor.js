@@ -42,6 +42,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.6, 0.14, 0.06, 0.2, 0], bike: 1200 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICIJA', band: '#1d3f8a', text: '#f4f6f0' }, escTo: 'Na vrh serpentin',   // (and the results of an escape: 'Na vrh serpentin v ...')
+    // the course flyover before a fresh time trial (Render.pkFly; [metres after the start line (-1: the finish), caption]): the two viewpoints over the bay
+    // at hairpins 2 and 6 (OpenStreetMap's tourism=viewpoint, 6 m and 14 m from the road) and Vrmac across the bay from hairpin 10 (the commentator's)
+    fly: [[0, 'START'], [557, 'Razgled na Kotorski zaliv'], [1811, 'Razgled na Kotor'], [3278, 'Pogled na Vrmac'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Serpentina 1 · 618 m", "d": 203.0, "say": ["Hairpin one, and the climb begins!", "Into the first hairpin above Kotor!"]},
