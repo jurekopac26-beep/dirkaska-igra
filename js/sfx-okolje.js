@@ -32,6 +32,7 @@
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
   // (Termas de Río Hondo: OSM's start node (tools/riohondo/config.json), the plain's lowest point 277 m (Copernicus GLO-30, RH_H in js/tracks/riohondo.js): the Gran Chaco's cicadas in the summer's day)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
+  PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
   function geoOf(id) {
     const G = window.GEO && GEO.tracks, g = G && (G[id] || (id === 'pikesg' ? G.pikes : null));
     if (g && Number.isFinite(g.lat0)) return [g.lat0, Number.isFinite(g.offset) ? g.offset : 0];
@@ -136,7 +137,7 @@
     Z.clim = { lat: g ? g[0] : 45, alt: alt0 + (h0 + h1) / 2 };
     if (def.theme !== 'pikes') for (let k = 0; k < n; k++) {   // (Pikes Peak: its own wind, js/sfx.js atmo)
       const y = P[k * 5 + 4], hn = h1 > h0 ? (y - h0) / (h1 - h0) : 0, open = 1 - 0.75 * Math.max(Z.fL[k], Z.fR[k]), sn = Math.max(Z.kL[k] === SEAK ? Z.wL[k] : 0, Z.kR[k] === SEAK ? Z.wR[k] : 0);
-      Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open, 0, 1);
+      Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open, (def.windMin || 0) * open, 1);   // (def.windMin: a wind that never drops, e.g. the trade wind of Santo Antão)
     }
     Z.st.ms = Math.round(performance.now() - t0);
     return Z;

@@ -4199,6 +4199,39 @@ const Render = (function () {
     pkFlare(A.tod !== 'night' && r < 0.5 && (lastMode === 'tv' && !cam.shot) ? 1 - 2 * r : 0, dt);
   }
 
+  /* ---------------- Santo Antão's light along the road (theme 'santoantao'; docs/proge/santoantao.md, »Raziskava kraja«: the north-east
+     trade wind all year, its haze over the sea and frequent clouds on the ridges): up on the Delgadim ridge the trade wind's cloud drifts over
+     the crest (a whiter, closer haze, the sun veiled, more light from all round, the colours a little flatter; how thick: SA_CLOUD, one of the
+     options on the page of decisions, #1637); down the six hairpins, below the clouds and in the lee of the spur, a clearer, warmer
+     afternoon light with the Atlantic's pale blue haze. Every frame from the camera's road height, on top of what applyTheme set (taken again
+     whenever applyTheme has run); half of it at dusk, none at night, fading out in the rain (the rain's own grey sky then). No draw calls ---------------- */
+  const saL = { on: false, T: null, yF: 0, yR: 1, b: null, w: [-1, -1, -1, -1, -1] };
+  const SA_CLOUD = 0.55;   // (the ridge's cloud, the same on every run: A a thin one 0.55 (in the game until Matej chooses), B a thick one 1, C none 0)
+  function saLight(target) {
+    const on = themeId === 'santoantao' && !!curTrack && !!world && !!curTrack.hy;
+    if (on !== saL.on) { saL.on = on; saL.b = null; }
+    if (!on) return;
+    const T = curTrack, U = post && post.mat.uniforms, W = saL.w, A = atmos;
+    if (saL.T !== T) { saL.T = T; let top = -Infinity; for (let i = T.idx(T.startS), e = T.idx(T.finishS); i <= e; i++) top = Math.max(top, T.hy[i]);
+      saL.yF = T.hy[T.idx(T.finishS)]; saL.yR = Math.max(saL.yF + 1, top); }
+    if (!saL.b || scene.fog.color.getHex() !== W[0] || sun.color.getHex() !== W[1] || hemi.color.getHex() !== W[2] || hemi.groundColor.getHex() !== W[3] || sun.intensity !== W[4])   // (applyTheme has run since)
+      saL.b = { fog: scene.fog.color.clone(), sun: sun.color.clone(), sunI: sun.intensity, sky: hemi.color.clone(), gnd: hemi.groundColor.clone(), hemiI: hemi.intensity, tint: U ? U.uTint.value.clone() : null, sat: U ? U.uSat.value : 1 };
+    const b = saL.b, tw = A.tod === 'night' ? 0 : A.tod === 'dusk' ? 0.5 : 1, r = Math.max(0, wet), dW = tw * (1 - clamp(r * 3, 0, 1));
+    const u = clamp(((cam.gy || 0) - saL.yF) / (saL.yR - saL.yF), 0, 1);   // (0 at the finish, ~336 m; 1 on the top of the ridge, ~710 m)
+    const hi = sstep(0.8, 0.96, u) * SA_CLOUD * dW, lo = (1 - u) * (1 - u) * dW;   // hi: the ridge in the trade wind's cloud; lo: the lower hairpins' clear air
+    scene.fog.color.copy(b.fog);
+    if (hi > 0) scene.fog.color.lerp(_c2.setHex(A.tod === 'dusk' ? 0xd2c8c6 : 0xe2e6e8), 0.6 * hi);
+    if (lo > 0) scene.fog.color.lerp(_c2.setHex(0xb8cede), 0.3 * lo);
+    renderer.setClearColor(scene.fog.color, 1);
+    sun.color.copy(b.sun); sun.intensity = b.sunI * (1 - 0.3 * hi) * (1 + 0.05 * lo);
+    if (hi > 0) sun.color.lerp(_c2.setHex(0xf6f6f2), 0.5 * hi); if (lo > 0) sun.color.lerp(_c2.setHex(0xffe2b8), 0.25 * lo);
+    hemi.color.copy(b.sky); hemi.groundColor.copy(b.gnd); hemi.intensity = b.hemiI * (1 + 0.14 * hi);   // (in the cloud: the light from all round)
+    if (hi > 0) hemi.color.lerp(_c2.setHex(0xd4dce2), 0.4 * hi); if (lo > 0) hemi.groundColor.lerp(_c2.setHex(0x6e5a40), 0.2 * lo);   // (below: the warm red-brown soil's bounce)
+    if (U) { U.uSat.value = b.sat * (1 - 0.1 * hi + 0.04 * lo); if (b.tint) U.uTint.value.set(b.tint.x - 0.01 * hi + 0.02 * lo, b.tint.y, b.tint.z + 0.015 * hi - 0.02 * lo); }
+    if (target && hi > 0) { scene.fog.near *= 1 - 0.5 * hi; scene.fog.far *= 1 - 0.3 * hi; }   // (the cloud: a closer haze; updateCamera sets them anew each frame)
+    W[0] = scene.fog.color.getHex(); W[1] = sun.color.getHex(); W[2] = hemi.color.getHex(); W[3] = hemi.groundColor.getHex(); W[4] = sun.intensity;
+  }
+
   /* ---------------- Pikes Peak's shafts of sun through the forest (the 'high' quality only, by day, below the tree line): a dozen long soft
      quads leaning along the sun's rays, anchored on the ground on a hashed 9 m grid round the view (they stay put as the view moves), each
      turned about its own axis to face the camera, fading in along its length, at the view's edge and close to the camera, breathing gently.
@@ -10915,6 +10948,7 @@ const Render = (function () {
       const r = R ? q(R.rain || 0) : 0, w = R ? q(R.water != null ? R.water : R.rain || 0) : 0;
       if (r !== wet) applyWeather(r); if (w !== wetW) applyRoad(w); dryLine(R); puddles(R); marbles(R); rubberLine(R); }
     pkLight(target);   // (Pikes Peak: its shadows and the light of the altitude, on top of the theme's)
+    saLight(target);   // (Santo Antão: the trade wind's cloud on the ridge, the clear air lower down, on top of the theme's)
     sunFx(target);   // (every other world: the sun's rays in the woods, its lens flare)
     stormStep(dt); bowStep(dt); winU.value = sstep(0.3, 0.85, todK);
     if (vfog) { vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
