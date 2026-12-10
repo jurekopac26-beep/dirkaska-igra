@@ -114,3 +114,4 @@
 3.00 STANJE: zamrznitev 1.30 velja; vrsta 171 (od 17.36); #1722 združen (UKAZ 2.45); #1560 stara oznaka (nočni, ne sproščam); Jqhn/MYfh še blokirani; KONEC nič; samo PATCH.
 4.00 STANJE: Združevanje 3.45 27 PR na main (#1722, #1734 …); vrsta 160 (od 17.07); golden 48457686006 čaka; Jqhn/MYfh še blokirani; predaja-0500.md za Mateja; samo PATCH.
 5.00 STANJE: UKAZ 4.45 alarm zastoja CI (vrsta 161, od 17.07), 0 združenih v zadnji uri; golden 48457686006 še v vrsti; stara oznaka še #1637 (nočni, ne sproščam); Jqhn/MYfh še blokirani; samo PATCH.
+6.00 STANJE: UKAZ 5.45 (28 združenih od 0.00, vrsta 154 od 16.54, zasičenje); okno 3.30 0 združenih, golden 48457686006 še v vrsti; #1391 brez CI (push ustavljen z odločitvijo 1.30); Jqhn/MYfh še blokirani; samo PATCH.
