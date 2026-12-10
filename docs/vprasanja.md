@@ -164,6 +164,16 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-batangas`
+
+Batangas, dan dirke (`js/world-batangas-obcestje.js`, drugi del, za stikalom; opis `docs/proge/batangas-dan-dirke.md`). A: redarji v oranžnem, stožci in vodne ovire pri boksih. B: A + paddock (šotori, stoli, gume, kombiji), zdravniški šotor, motorji in tricikli za tribunama. C: B + vozički prodajalcev, rešilec, gasilci, sodi. Brez novih klicev risanja; oglišča do 874 (A), 884 (B), 899 tisoč (C). Slike: `docs/slike/batangas-dan-dirke/A-250.webp`, `A-870.webp`, `B-250.webp`, `B-870.webp`, `C-250.webp`, `C-870.webp`. Kaj naj bo?
+
+1. A (skromno).
+2. **B, ok (priporočeno).**
+3. C (polno, tesno pod mejo oglišč).
+
+Odločeno 9. 12. (#1627): **C**, vklopljeno; prenos na `claude/batangas-dan-dirke` (osnova #1609) 10. 12.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
