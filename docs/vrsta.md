@@ -20,6 +20,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Tapini: dodelava po merilu (zvoki okolja: podnebje, ptici kraja; P1001) | biketraveler | dodelava/tapini-merilo | #1727 | v delu 9. 12. |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
+| Tapini: dan dirke, svoj graditelj `js/world-tapini-dan.js` (UKAZ 15.55) | jure.kopac26 | `podaljsava/tapini` | #1691 | narejeno 9. 12.; kartica `tapini-dan-dirke` (A/B/C) čaka »ok« |
 | Santo Antão, Zelenortski otoki: dan dirke (#1627) | croatiadata | `dodelava/santoantao-dan-dirke` | #1718 | Ready 9. 12. (C); združi po #1637 |
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
 | Buriram: zvok po kraju (14,96° s. š., 165 m), P1005; ostalo merilo v #1630 | biketraveler | `dodelava/buriram-merilo` | #1724 | v delu 9. 12. |
@@ -215,6 +216,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1619 | Zbirna obcestje: #1535 in #1536 (obcestje B, brez podatkov v OSM, samo docs; `zbirna/obcestje`) | jure.kopac26 | pregledan 9. 12. (samo docs, brez kršitev); spojen svež `main`; »Ready for review« ob mestu med prvima dvema. |
 | 10.27 | #1668 | Dodelava: Sosnová, Češka (`dodelava/sosnova-2`) | biketraveler | Ready for review 9. 12.; svež `main`, povezani testi zeleni (3/3), Matejev »ok« 9. 12. ob 4.06. |
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
+| 10.27 | #1691 | Podaljšava Tapini, Papua Nova Gvineja, ~0,98 km (`podaljsava/tapini`, vsebuje #1208) | jure.kopac26 | spojen svež `main` (9. 12.), golden vrnjen na `main`, nov naredi `golden.yml`. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.28 | #1657 | Dodelava: Biķernieki, Latvija (poti gozdnega parka iz OSM, komentator; `dodelava/bikernieki-poti`) | biketraveler | 9. 12. (P977): spojen svež `main`, rišejo se samo poti, ki jih Realizem 15 ne (slabo vidne, stopnice, oprema); golden prek `golden.yml`; Ready, združi Združevanje. |
 | 10.27 | #1655 | Dodelava: Štajerska, Avstrija (`dodelava/rbring-2`) | biketraveler | 9. 12. spojen svež `main` (spor `comm`: ostane `introOne` z `main`, zaprta proga), »Ready for review«; brskalniške potrdi CI. |

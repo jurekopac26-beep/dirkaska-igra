@@ -35,7 +35,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 
 | Proga | Vrzeli | Ocena | Odprti PR | Račun |
 |---|---|---|---|---|
-| Tapini, Papua Nova Gvineja (`tapini`) | Svet 20 vrstic. Nobene zanimivosti, komentator le delno, brez številk ovinkov. Manjkata deževni gozd in strmina nad sotesko. | 5 | #1144 | biketraveler |
+| Tapini, Papua Nova Gvineja (`tapini`) | Dodelava v #1208: deževni gozd, drevesne praproti, reka Loloipa v soteski, 4 kraji z vrsticami komentatorja (po podaljšavi 9. 12.), živali. Ostane skupni graditelj (`world-gore.js`, slog 23 vrstic); oštevilčenih ovinkov ni, v OSM ob cesti ni drugih zanimivosti. | 3 | #1208 | biketraveler |
 | Quezaltepeque, Salvador (`quezaltepeque`) | Svet 162 vrstic, 11 zanimivosti brez vrstic, brez komentatorja. Ni ognjeniškega ozadja ne rastja in stavb po kraju, ni `alt`. | 5 | #1060, #1080, #1146 | |
 | Silkeborg, Danska (`silkeborg`) | Svet 134 vrstic, brez obcestja in komentatorja, 11 zanimivosti brez vrstic. Manjkata jezera in bukov gozd okoli steze. | 5 | #1087, #1155 | biketraveler |
 | Bathurst, Avstralija (`bathurst`) | Svet 125 vrstic za gorsko stezo; teren gore iz DEM. 16 zanimivosti z vrsticami in komentator (P935, 9. 12.). Daljni razgled nad mestom iz kamere za avtom ni viden (kamera gleda pod obzorje), zato ga ni. | 5 | #1140 | biketraveler |

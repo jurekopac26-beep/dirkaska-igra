@@ -164,6 +164,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `tapini-dan-dirke`
+
+Tapini, Papua Nova Gvineja: dan dirke ob makadamu (`js/world-tapini-dan.js`, PR #1691). Rdeče-bel trak na lesenih kolih na startu, cilju in v ovinkih, redarji v modrih srajcah, malo ljudi na notranji brežini; brez napisov in znamk, vse za črto ograje, +2 klica risanja (138 od 300, 614 tisoč oglišč). Slike: `docs/slike/tapini-dan-dirke/moznost-a.webp`, `-b.webp`, `-c.webp` (levo start, desno cilj) in `tapini-start-pred-po.webp`, `tapini-cilj-pred-po.webp`. Kaj naj bo?
+
+1. **Ok, A: samo grmovni materiali (priporočeno, najbližje virom):** posekana debla in skale ob robu, zavetje iz kolov s slamnato streho, svetel pikap.
+2. B: modra ponjava, plastični stoli, oranžni jopiči redarjev (verjetno, a brez vira).
+3. C: samo trak in redarji, brez zavetij, debel in pikapa.
+4. Ne, odstrani dan dirke.
 ### `krasnahorka-dan-dirke` (odločeno 9. 12. 2026 ob 17.35: 2, gume in mreža; #1621)
 
 Krásna Hôrka, dan dirke (`js/world-krasnahorka-dan.js`, PR #1235; slike `docs/slike/krasnahorka-dan-dirke/`): ob progi redarske točke (redarji v oranžnem in rumenem, zastavica, gasilni aparat), trak na lesenih kolih, zaprte stranske ceste s pregrado, pri štartu šotora, reševalno in gasilsko vozilo, WC, pri cilju zaščita in šotor; nekaj gledalcev le na razgledišču. Vse za črto ograje, brez trkov. Razlika je v zaščiti zunaj ostrih ovinkov in pri cilju. Kaj naj bo?

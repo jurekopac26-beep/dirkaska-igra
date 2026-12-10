@@ -1645,21 +1645,21 @@
   }
  },
  "tapini": {
-  "meshes": 106,
-  "verts": 59265,
-  "instances": 2708,
+  "meshes": 293,
+  "verts": 274178,
+  "instances": 5411,
   "props": 0,
-  "crowd": 46,
-  "world": "8ee5f5a5",
+  "crowd": 47,
+  "world": "3257b76e",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "f7c52a1",
-   "-:MeshPhongMaterial": "71841734",
-   "-:MeshBasicMaterial": "5e4531fb",
-   "crowd:MeshLambertMaterial": "b023b004",
-   "flags:MeshLambertMaterial": "2c3879b7",
-   "ao:MeshBasicMaterial": "3d198164"
+   "-:MeshLambertMaterial": "81bf7ba9",
+   "-:MeshPhongMaterial": "132b4b20",
+   "-:MeshBasicMaterial": "fe38a663",
+   "crowd:MeshLambertMaterial": "d79ba95b",
+   "flags:MeshLambertMaterial": "afd6522d",
+   "ao:MeshBasicMaterial": "7fa2e4bf"
   }
  },
  "canaries": {
