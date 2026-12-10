@@ -6538,12 +6538,37 @@ const Render = (function () {
   }
   // Promet JA (docs/promet-juzna-amerika.md): a traffic-only vehicle near (its kit body's outer shell, the paint colour-coded, four plain
   // wheels; at most PM_NEAR of them, the nearest) and far (a few boxes of its size); hit, it is a full view of its Car (updateRoad)
-  const PM_NEAR = 4, PM_NEAR_D = 45;
+  // (PM_TRIS: a near vehicle's triangles at the most, body and wheels; its kit body is 2-2.5 thousand, so it is made coarser, rdPmCoarse)
+  const PM_NEAR = 4, PM_NEAR_D = 45, PM_TRIS = 1400;
   function rdPmGeo(M) {
     const E = kitEntry(M), b = kitRecolour(E.geo.clone(), 0xff00ff, false), n = b.drawRange.count, g = new GB(), hw = E.body.hw, lw = M.def && M.def.look && M.def.look.wheels, ww = lw && lw.w || 0.2;
     for (const x of [M.a, -M.b]) for (const sd of [-1, 1]) wheelInto(g, x, M.rw, sd * hw, M.rw, ww, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68]);
-    const cut = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const A = b.attributes[k]; cut.setAttribute(k, new THREE.BufferAttribute(A.array.slice(0, Math.min(n, A.count) * 3), 3)); }
-    b.dispose(); return rdMerge([cut, g.geometry()]);
+    const wg = g.geometry(), wt = (wg.index ? wg.index.count : wg.attributes.position.count) / 3;
+    const cut = rdPmCoarse(b, Math.min(n, b.attributes.position.count), PM_TRIS - 20 - wt);
+    b.dispose(); return rdMerge([cut, wg]);
+  }
+  // a kit body's outer shell (its first n vertices, non-indexed) in at most max triangles: its vertices of one colour in one cell of a grid
+  // made one (their mean place and normal; colours never mixed: the paint's code, the glass, the lamps stay theirs), the triangles left
+  // flat or twice dropped; the cell grows from 1 cm until it fits
+  function rdPmCoarse(b, n, max) {
+    const P = b.attributes.position.array, N = b.attributes.normal.array, C = b.attributes.color.array, cut = (a) => a.slice(0, n * 3);
+    const mk = (p, nn, c) => { const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(p, 3)); o.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); o.setAttribute('color', new THREE.BufferAttribute(c, 3)); return o; };
+    if (n / 3 <= max) return mk(cut(P), cut(N), cut(C));
+    for (let h = 0.01; h < 1; h *= 1.15) {
+      const cell = new Map(), acc = [], id = new Int32Array(n);
+      for (let i = 0; i < n; i++) { const j = i * 3, k = Math.floor(P[j] / h) + ',' + Math.floor(P[j + 1] / h) + ',' + Math.floor(P[j + 2] / h) + ',' + C[j].toFixed(3) + ',' + C[j + 1].toFixed(3) + ',' + C[j + 2].toFixed(3);
+        let q = cell.get(k); if (q === undefined) { q = acc.length / 10; cell.set(k, q); acc.push(0, 0, 0, 0, 0, 0, C[j], C[j + 1], C[j + 2], 0); }
+        const a = q * 10; for (let e = 0; e < 3; e++) { acc[a + e] += P[j + e]; acc[a + 3 + e] += N[j + e]; } acc[a + 9]++; id[i] = q; }
+      const tri = [], seen = new Set();
+      for (let t = 0; t + 2 < n; t += 3) { const x = id[t], y = id[t + 1], z = id[t + 2]; if (x === y || y === z || x === z) continue;
+        const k = [x, y, z].sort((u, v) => u - v).join(','); if (seen.has(k)) continue; seen.add(k); tri.push(x, y, z); }
+      if (tri.length / 3 > max) continue;
+      const p = new Float32Array(tri.length * 3), nn = new Float32Array(tri.length * 3), c = new Float32Array(tri.length * 3);
+      tri.forEach((q, i) => { const a = q * 10, w = acc[a + 9], l = Math.hypot(acc[a + 3], acc[a + 4], acc[a + 5]) || 1;
+        for (let e = 0; e < 3; e++) { p[i * 3 + e] = acc[a + e] / w; nn[i * 3 + e] = acc[a + 3 + e] / l; c[i * 3 + e] = acc[a + 6 + e]; } });
+      return mk(p, nn, c);
+    }
+    return mk(cut(P), cut(N), cut(C));
   }
   function rdPmFarGeo(M) {
     const g = new GB(), K = [0.08, 0.08, 0.09], B = RD_MG, L = M.len, W = M.wid, bx = (x, y, z, sx, sy, sz, col, top) => World.box(g, x, y, z, sx, sy, sz, 0, col, top || col, true);
@@ -7265,7 +7290,7 @@ const Render = (function () {
     return Math.abs(d) < (d > 0 ? T.br[i] : T.bl[i]) ? Math.max(y + 0.02, G ? G(x, z) : -1e9) : G ? Math.max(y - 0.5, G(x, z)) : y;
   }
   function atS2(T, s, d) { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1; return [T.px[i] + (T.px[j] - T.px[i]) * t + (T.nx[i] + (T.nx[j] - T.nx[i]) * t) * d, T.pz[i] + (T.pz[j] - T.pz[i]) * t + (T.nz[i] + (T.nz[j] - T.nz[i]) * t) * d]; }
-  function roadInfo() { return road ? { veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.far += q.far.count, o), { near: 0, far: 0, views: road.pmV.size, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
+  function roadInfo() { return road ? { veh: road.n.veh, ped: road.n.ped, pol: road.pol.size, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.far += q.far.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: 0, tris: 0, views: road.pmV.size, old: road.V.car.reduce((n, m) => n + m.count, 0) }), spikes: road.S.count, lampOn: [...road.pol.values()].some(v => v.polLamps && v.polLamps.some(l => l.material === matPolOn)),
     heli: !!road.heli && road.heli.heli.visible, beam: !!road.heli && road.heli.cone.visible, vans: road.V.pvan.count, motos: road.V.pmoto.count, logs: road.LG.count, officers: road.n.off,
     bikes: road.V.bike.count, boxes: road.V.box.count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind,
     chk: road.ck ? { cop: road.n.cop, drv: road.n.drv, paddle: road.ck.PD.count, cones: road.ck.CN.count, board: road.ck.sign.visible, box: road.ck.box.visible ? +road.ck.box.material.opacity.toFixed(2) : 0 } : null,
