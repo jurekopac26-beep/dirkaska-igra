@@ -8,7 +8,7 @@ const Sfx = (function () {
   let noiseBuf = null;
   let eng = null, ai = [], squeal = null, rumble = null, wind = null, curbV = null, rainV = null, hiss = null, heli = null, echo = null;
   let gravel = null, spray = null, crowd = null, lastT = 0, pudPrev = false;
-  let stands = null, jet = null, tun = null;   // the grandstands' crowd (every circuit), the Styria circuit's jets before the start, a tunnel's ring
+  let stands = null, jet = null, tun = null, stEcho = null;   // the grandstands' crowd (every circuit), the Styria circuit's jets before the start, a tunnel's ring
   let sirenV = null, radioV = null;   // the open road: the police siren (the nearest patrol car chasing), the police radio's static
   let lastCrash = 0, running = false;
 
@@ -36,7 +36,7 @@ const Sfx = (function () {
     hiss = noiseVoice('bandpass', 1400, 0.8);
     heli = heliVoice(); echo = echoFx();
     gravel = noiseVoice('bandpass', 2600, 0.7); spray = noiseVoice('highpass', 1500, 0.5); crowd = crowdVoice();
-    stands = standsVoice(); jet = noiseVoice('lowpass', 500, 0.7); tun = tunnelFx(); sirenV = sirenVoice(); radioV = radioBedVoice();
+    stands = standsVoice(); jet = noiseVoice('lowpass', 500, 0.7); tun = tunnelFx(); stEcho = standFx(); sirenV = sirenVoice(); radioV = radioBedVoice();
     return true;
   }
   function shaperCurve(k) {
@@ -662,6 +662,27 @@ const Sfx = (function () {
     return { send };
   }
 
+  // the engine thrown back off a circuit's grandstand (Aguascalientes: STAND_ECHO below): two short slaps, the stand's front (~11 m off the
+  // centre line: ~0.065 s there and back) and its suites above and behind (~0.13 s); the concrete sends back no deep rumble
+  function standFx() {
+    const send = ctx.createGain(); send.gain.value = 0;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    send.connect(hp); hp.connect(lp);
+    for (const [t, f, g] of [[0.065, 0.14, 0.7], [0.13, 0.1, 0.45]]) { const d = ctx.createDelay(0.3), fb = ctx.createGain(), o = ctx.createGain(); d.delayTime.value = t; fb.gain.value = f; o.gain.value = g; lp.connect(d); d.connect(fb); fb.connect(d); d.connect(o); o.connect(bus); }
+    eng.out.connect(send);
+    return { send };
+  }
+  // where a circuit's stands throw the engine back: [from, to (m after the start line, may run past the lap's end), level] (Aguascalientes:
+  // js/world-aguascalientes.js AG_STAND, the main grandstand outside the front stretch from the end of Turn 4 round past the line, and AG_BLE,
+  // the small open stand outside Turn 4, farther off and lower; elsewhere the open plateau sends nothing back)
+  const STAND_ECHO = { aguascalientes: [[1215, 1250, 0.45], [1275, 1574, 1]] };
+  function standLevel(T, s) {
+    const E = T && T.def && STAND_ECHO[T.def.id]; if (!E || !(s > -1e8)) return 0;
+    const L = T.len; let v = 0;
+    for (const [a, b, w] of E) for (const q of [s, s + L, s - L]) v = Math.max(v, w * Core.sstep(a - 15, a + 5, q) * (1 - Core.sstep(b - 5, b + 15, q)));
+    return v;
+  }
+
   /* ---- FLEET: the engine presets (Core.SND_KINDS; a registered vehicle's model.sndP = { kind, hz, turbo 0..1, loud }). A preset is one
      engine cycle (720 degrees of crank on a four-stroke, two turns of a two-stroke's, three turns of a rotary's shaft: every face of both
      rotors) drawn as exhaust pulses: each firing at its crank angle with its own strength (a bank's longer pipe, a manifold's uneven
@@ -905,7 +926,7 @@ const Sfx = (function () {
   let kitPl = null, plM = null;   // the player's voice with a preset (and its model while it plays)
   const kitAI = [null, null, null];   // the nearest rivals' (pinned to their cars while they stay among the three nearest)
   const kitW = [], aiSeen = [null, null, null];   // (update's list of the rivals with a preset among the three nearest; what each one plays: Sfx.levels)
-  const engTaps = () => [echo && echo.send, tun && tun.send, atmo && atmo.x && atmo.x.hp];   // (the player's engine feeds the Pikes echo, a tunnel's ring, the rock slap)
+  const engTaps = () => [echo && echo.send, tun && tun.send, atmo && atmo.x && atmo.x.hp, stEcho && stEcho.send];   // (the player's engine feeds the Pikes echo, a tunnel's ring, the rock slap, a grandstand's)
   function kitPlayer(P, M, revInput, dt) {
     set(eng.out.gain, 0, 0.02); set(eng.tg.gain, 0, 0.02);   // (the old voice silent)
     if (!kitPl) kitPl = kitVoice(ctx, bus, 1.0, false, engTaps());
@@ -1417,9 +1438,10 @@ const Sfx = (function () {
     // Pikes Peak: the engine echoes among the rocks above the treeline; the TV helicopter (World's dyn.pk: Pikes Peak's, and Ouninpohja's
     // that follows the car the whole run) by its distance to the camera
     const pikes = !!(race && race.track && race.track.def && race.track.def.theme === 'pikes');   // (on asphalt and on the historic gravel road)
-    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : 0, 0.6);   // (Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake)
+    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : race && race.track && race.track.def && race.track.def.id === 'rastro' ? 0.16 * (1 - Core.sstep(338, 362, player.roadY || 0)) : 0, 0.6);   // (Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake; Rio do Rastro: off the basalt wall of the Serra Geral on its hairpins, up to bend 17 (~1.344 m, roadY 334 above the old start at ~1.010 m), none on the open plateau (campos) above)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
+    set(stEcho.send.gain, 0.3 * standLevel(race && race.track, player.q ? player.q.s : -1e9), 0.12);   // (a grandstand's slap: STAND_ECHO)
     const W = Wd, pk = W && W.dyn ? W.dyn.pk || W.dyn.air : null, cam = typeof Render !== 'undefined' ? Render.camera : null;   // (the Styria circuit's: dyn.air)
     let hv = 0, hp = 0;
     if (pk && pk.heli && (pk.on || (pk.follow && pk.heli.visible))) {
@@ -1766,7 +1788,7 @@ const Sfx = (function () {
     if (!ctx) return;
     for (const v of [eng, ...ai]) { set(v.out.gain, 0, 0.02); set(v.tg.gain, 0, 0.02); v.car = null; }
     for (const v of [squeal, rumble, wind, curbV, rainV, hiss, heli, gravel, spray, crowd, stands, jet, sirenV, radioV]) set(v.out.gain, 0, 0.02);
-    set(echo.send.gain, 0, 0.02); set(tun.send.gain, 0, 0.02);
+    set(echo.send.gain, 0, 0.02); set(tun.send.gain, 0, 0.02); set(stEcho.send.gain, 0, 0.02);
     if (samba) { set(samba.out.gain, 0, 0.02); samba.next = 0; }
     if (typeof SfxOkolje !== 'undefined') SfxOkolje.silence();
     if (atmo) atmoOff(0.02);
@@ -1776,7 +1798,7 @@ const Sfx = (function () {
     if (duck) { duckOn = false; set(duck.gain, 1, 0.05); }
   }
 
-  const levels = () => ctx ? { duck: +duck.gain.value.toFixed(3), samba: samba ? +samba.lev.toFixed(3) : 0, stands: stands.lev, standsGain: stands.out.gain.value, tunnel: tun.send.gain.value, radio: radioV.out.gain.value, pk: atmo && atmo.x ? { ready: !atmo.gen && !atmo.x.gen, crunch: atmo.x.cr.map(c => +c.g.gain.value.toFixed(4)), slap: atmo.x.sG.gain.value, far: atmo.x.fG.gain.value, gust: atmo.x.wo.gain.value, wind: atmo.wo.gain.value, crowd: [atmo.cL.gain.value, atmo.cR.gain.value], cheer: atmo.p7.L.map(l => l.g.gain.value), cheerEv: [atmo.p7.nH, atmo.p7.nW] } : null,   // (tests: the crowd's and the tunnel's levels now,
+  const levels = () => ctx ? { duck: +duck.gain.value.toFixed(3), samba: samba ? +samba.lev.toFixed(3) : 0, stands: stands.lev, standsGain: stands.out.gain.value, tunnel: tun.send.gain.value, standEcho: stEcho.send.gain.value, radio: radioV.out.gain.value, pk: atmo && atmo.x ? { ready: !atmo.gen && !atmo.x.gen, crunch: atmo.x.cr.map(c => +c.g.gain.value.toFixed(4)), slap: atmo.x.sG.gain.value, far: atmo.x.fG.gain.value, gust: atmo.x.wo.gain.value, wind: atmo.wo.gain.value, crowd: [atmo.cL.gain.value, atmo.cR.gain.value], cheer: atmo.p7.L.map(l => l.g.gain.value), cheerEv: [atmo.p7.nH, atmo.p7.nW] } : null,   // (tests: the crowd's and the tunnel's levels now,
     engine: plM && kitPl && kitPl.tg ? { kind: 'kit', preset: kitPl.kind, wave: 'custom', f: kitPl.tg.ff, gain: kitPl.tg.gain, lope: kitPl.tg.lope, lp: kitPl.tg.lp, fs: kitPl.tg.fs.slice(), boost: kitPl.tg.boost || 0, shots: Object.assign({}, kitPl.n) }
       : eng ? { kind: eng.kind, preset: eng.kind, f: eng.o.frequency.value, gain: eng.out.gain.value, fs: [eng.o, eng.pm, eng.tw].map(o => o.frequency.value).concat(eng.lp.frequency.value, eng.nb.frequency.value) } : null,   // Pikes Peak's sounds, the player's engine note: preset its
     ai: aiSeen.map(a => a && { id: a[0], preset: a[1], dop: +a[2].toFixed(3), f: a[3] == null ? null : +a[3].toFixed(2) }), dest: Object.assign({ live: dLive.filter(t => t > ctx.currentTime).length, fire: dFireV.filter(v => v && v.car).length, scrape: dScrV.filter(v => v && v.car).length, last: dLast.slice() }, dN),   // engine type (ENG) / model.sndP.kind, a kit
