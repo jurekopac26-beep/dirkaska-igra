@@ -2333,7 +2333,7 @@ const Core = (function () {
     if (LOOSE[sf]) return T.gravel;
     const w = clamp((1 - wet / X.k) / DELI_W0 + X.w, 0, 1); return T.dry + (T.wet - T.dry) * w;
   }
-  // ---- 'cs' handling (Circuit Superstars, target-driven kinematic drift; see Car.stepCS) ----
+  // ---- 'cs' handling (arcade physics, target-driven kinematic drift; see Car.stepCS) ----
   // Every constant is either a measured CS signature (times in s, angles in rad, rates in rad/s: scale-free) or relative to the
   // car's lateral limit aL (option 1: CS handling at our speeds; aL = CSK.aL x arc.amax, 2.24-2.37 g). Option 2 = CSK.aL 1.70.
   const CSK = {
@@ -3179,7 +3179,7 @@ const Core = (function () {
       if (this.tl) tlPlace(this);   // (its semi-trailer straight behind it, standing with it)
     }
 
-    /* 'cs' handling (Circuit Superstars), a target-driven kinematic drift:
+    /* 'cs' handling (arcade physics), a target-driven kinematic drift:
        the steer is a demand for PATH RATE (a share of the lesser of the grip limit aL / v and 77 deg/s). The car wants the drift
        attitude tau_v x path rate (tau_v 0.35-0.6 s, rising with speed), plus pedal terms (trail-braking rotates it, lifting tidies
        it); the heading is servoed onto that attitude (a quick ramp in; it unwinds with ~0.8 tau_v, so on exit the nose stops and the

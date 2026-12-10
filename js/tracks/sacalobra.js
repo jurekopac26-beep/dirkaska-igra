@@ -37,7 +37,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Sa Calobra, Spain', desc: "The road down to the sea at Sa Calobra on Mallorca: 5 km downhill from the 'tie knot', where the road loops round and passes under itself, through twelve hairpins between the limestone walls of the Serra de Tramuntana. From 679 m past a spring, the old dry-stone terraces and through a gap in the rock to 337 m above the valley. A race against rivals, a time trial, a duel in the traffic and a run from the police.", escTo: 'Past the hairpins' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: SACALOBRA_H.map((h, i) => [i / (SACALOBRA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [177, 185, 199], wet: { cs: [210, 220, 237] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // summer road to a famous cove: cars (many hired), the tourists' coaches down to the sea and back, motorbikes, hardly a truck, and the cyclists who

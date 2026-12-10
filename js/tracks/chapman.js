@@ -28,7 +28,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [123.92, 282.26], finish: [-469.7,3213.9], cps: [[310.5,888.7],[852.9,1383.2],[662.0,2357.1],[200.9,3017.4]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
     elev: CHAPMAN_H.map((h, i) => [i / (CHAPMAN_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [118, 124, 133], wet: { cs: [142, 149, 160] }, winter: { cs: [137, 144, 155], wet: { cs: [169, 177, 191] } } },
     // the little bridge over a gully 1.9 km up (OpenStreetMap: bridge=yes): [from, to] in metres after the start line
     bridges: [[1605,1615]],

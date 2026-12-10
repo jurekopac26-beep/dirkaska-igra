@@ -38,7 +38,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Ella, Sri Lanka', desc: 'Road A23 in the hill country of south-eastern Sri Lanka: 4 km from the hamlet of Pattiyakumbura at 681 m through the forest under Ella Rock, over the stream from the Kital Ella falls and up three hairpins to the town of Ella at 992 m. Grassy slopes, fields, gardens with palms and bananas, tea gardens on the slopes. Drive on the left. A race against rivals, a time trial, a duel in traffic and an escape from the police.', escTo: 'To Ella' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
     elev: ELLA_H.map((h, i) => [i / (ELLA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: { cs: [131, 137, 148], wet: { cs: [159, 167, 180] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // trunk road from the south coast into the hills: many buses and motorbikes, cars and vans, lorries with goods and tea, a few cyclists

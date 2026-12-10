@@ -29,7 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 85,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: KANABA_H.map((h, i) => [i / (KANABA_H.length - 1), h / 10]),
-    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
+    // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[155,163,175],wet:{cs:[187,196,211]},winter:{cs:[181,190,205],wet:{cs:[221,231,249]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road to the border: many minibuses and motorbikes (the boda-bodas), lorries, few private cars, cyclists with their loads

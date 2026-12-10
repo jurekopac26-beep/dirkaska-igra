@@ -10243,7 +10243,7 @@ const Render = (function () {
   // what was Blizu is Srednje now, Blizu closer still, Daleč about the old Srednje; Oddaljenost's steps as ever); on its side as ever, 30
   const CHASE_UP = 46 * 1.1 / 1.4;
   function chaseStep(c, dt, h, spd, pitZ, k2, x, z) {
-    // in a drift, look along the direction of travel, with a lazy swing (Circuit Superstars: the view reads the drift along the
+    // in a drift, look along the direction of travel, with a lazy swing (arcade physics: the view reads the drift along the
     // travel, so a sliding car shows its angle)
     // (the new physics, Car.stepNova: the car slides into a quick corner itself, NVK.attT, and the view follows the travel closely, 0.08 s
     // behind: the car ~22 deg against the view above 50 deg/s of its turn, three quarters of it the car's own slide, as the reference video
