@@ -3302,52 +3302,52 @@
  "tapini/cs": {
   "finished": 1,
   "cars": 1,
-  "winner": 18.74,
+  "winner": 33.56,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c38768d4cd97b7e6b8ff1c16"
+  "digest": "6770e3b6367b1eb97b24472c"
  },
  "tapini/cs/rain": {
   "finished": 1,
   "cars": 1,
-  "winner": 22.46,
+  "winner": 38.73,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aa9f1fc4add08b3535b7f0c5"
+  "digest": "42c1a7132d230ab6e0dca9b9"
  },
  "tapini/cs/formula": {
   "finished": 1,
   "cars": 1,
-  "winner": 19.4,
+  "winner": 36.69,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "99188f69bfa5d0900ac088d9"
+  "digest": "f91aad05a600fda2484cabdf"
  },
  "tapini/cs/lm": {
   "finished": 1,
   "cars": 1,
-  "winner": 21.8,
+  "winner": 39.05,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7a0d8aade17971b480e1da0f"
+  "digest": "012122e5faef05c430df927e"
  },
  "tapini/cs/car": {
   "finished": 1,
   "cars": 1,
-  "winner": 18.54,
+  "winner": 33.25,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8252f73a09d50e746a86c947"
+  "digest": "3b9d5865cd4a99c9fb6982aa"
  },
  "canaries/cs": {
   "finished": 13,
