@@ -254,6 +254,14 @@
   };
 
   let L = PL_LOOK.furka;   // (the look of the build under way)
+  // the old snow in summer (docs/realizem.md, »Stanje«, »Stari sneg poleti«; the choice »Sneg 2« of 6. 12.): on the passes with a snow line of their look
+  // (snowLine under 9000: Furka, Bâlea, Izoard, Gudauri, Medeu) 2, the land cover's snow (lc 6: Sentinel-2's clear summer scene of
+  // tools/proga, its NDSI, the real places of the snow left that day) in the ground's colour and as flat patches over its cells where the
+  // terrain's tiles reach (Furka: 7 cells at ~290-550 m from the road), and none of the snow line's own patches, which no source puts there
+  // (Bâlea: ~2,070-2,200 m on the north faces, where the summer scene of 26. 7. 2025 has none). The looks without a snow line (9000) build
+  // as before (0). The address's sneg= (read at each build) is for the pictures before and after: 0 the snow line's patches and the land
+  // cover's colour as before, 1 those and the patches over the cells, 2 as above
+  let SNEG = 0;
   const PLCOL = [0, 0, 0], PLBANK = [0.5, 0.47, 0.36];   // (PLBANK: the banks' earth, unless the look has its own: L.bank)
   let SAT = null;          // the satellite colours on the terrain grid (def.col), RGB, NaN outside the rows near the road
   function plPrep() {   // the satellite colours (def.col: RGB 5-6-5 in each row's span of the 32 m grid, as the terrain's residuals)
@@ -274,7 +282,7 @@
   function plSnow(x, z, A, ny, sz, sx) {   // how much of the old snow lies at (x, z): above the look's snow line on the shady north- and east-facing slopes (higher on
     // the sunny ones), in patches and in the hollows, off the steepest faces; and the snowfields of the land cover (lc 6)
     const P = API.VR, face = clamp(-sz * 2.2 - (sx || 0) * 0.8, -1, 1), line = L.snowLine + 160 - 200 * face + (P.c4(x, z) - 0.5) * 160;
-    const k = sstep(line, line + 60, A) * sstep(0.45, 0.72, ny) * sstep(0.62, 0.78, P.c5(x, z) + 0.2 * sstep(line, line + 300, A));
+    const k = SNEG === 2 ? 0 : sstep(line, line + 60, A) * sstep(0.45, 0.72, ny) * sstep(0.62, 0.78, P.c5(x, z) + 0.2 * sstep(line, line + 300, A));
     return Math.max(k, vrLCf(x, z, 6) * sstep(0.32, 0.6, ny));
   }
   function plCol(x, z, h, ny, sz, dd, sx) {   // ground colour (times the grey grit map): the pasture (fresh, lush and dry patches), the satellite's colour over it,
@@ -484,7 +492,7 @@
   }
 
   function buildPrelaz(scene, tex, opts, look) {
-    L = look;
+    L = look; SNEG = L.snowLine < 9000 ? 2 : 0; try { const v = new URLSearchParams(location.search).get('sneg'); if (v === '0' || v === '1' || v === '2') SNEG = +v; } catch (_) { }
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
@@ -1335,6 +1343,21 @@
         for (let k = 0; k < 6; k++) { const x = G.x0 + (ti + RV()) * Lt, z = G.z0 + (tj + RV()) * Lt, y = caGround(x, z), sl = caSlope(x, z), nn = vrNear(x, z);
           if (nn.i >= 0 && nn.dd < 4) continue; const sn = plSnow(x, z, y + base, 1 / Math.sqrt(1 + sl * sl), 0, 0); if (sn < 0.6) continue;
           ico(naSR(x, z) ? off : scen.get(x, z), x, y - 0.4, z, 3 + RV() * 4, 0.16, L.snowC, RV, 0.1); nSnow++; }
+      }
+      if (SNEG) {   // (sneg=1, 2) the land cover's snow cells (16 m): two to four flat patches over each cell the terrain's tiles reach, smaller and
+        // sunk on the uphill side where the gully is steep, none on a face steeper than the ground colour's snow (plSnow); their own numbers,
+        // so nothing else of the build moves
+        const RS = rng(L.seed + 61), LC = P.L, lc = P.lc;
+        for (let j = 0; j < LC.nz; j++) for (let i = 0; i < LC.nx; i++) {
+          if (lc[j * LC.nx + i] !== 6) continue;
+          const cx = LC.x0 + (i + 0.5) * LC.cell, cz = LC.z0 + (j + 0.5) * LC.cell, ti = Math.floor((cx - G.x0) / Lt), tj = Math.floor((cz - G.z0) / Lt);
+          if (ti < 0 || tj < 0 || ti >= G.ntx || tj >= G.ntz || !plTileOn(ti, tj)) continue;
+          const n = 2 + Math.floor(RS() * 3);
+          for (let q = 0; q < n; q++) { const x = cx + (RS() - 0.5) * LC.cell * 0.8, z = cz + (RS() - 0.5) * LC.cell * 0.8, y = caGround(x, z), sl = caSlope(x, z), nn = vrNear(x, z);
+            if ((nn.i >= 0 && nn.dd < 4) || 1 / Math.sqrt(1 + sl * sl) < 0.4) continue;
+            const r = (3 + RS() * 3) / (1 + sl);
+            ico(naSR(x, z) ? off : scen.get(x, z), x, y - 0.3 - r * sl * 0.6, z, r, 0.16, L.snowC, RS, 0.12); nSnow++; }
+        }
       }
       API.ROCK_SMOOTH = false;
     }
