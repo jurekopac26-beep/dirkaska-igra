@@ -1155,5 +1155,448 @@
     }
    ]
   }
+ ],
+ [
+  "furka",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 2,090 m",
+     "d": 730
+    },
+    {
+     "n": "Hairpin 3 · 2,201 m",
+     "d": 2163
+    },
+    {
+     "n": "Rhône Glacier",
+     "d": 3050
+    }
+   ],
+   "alt": [
+    2045,
+    2416
+   ]
+  }
+ ],
+ [
+  "gudauri",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 2,012 m",
+     "d": 971
+    },
+    {
+     "n": "Hairpin 3 · 2,097 m",
+     "d": 2377
+    },
+    {
+     "n": "Aragvi Valley View",
+     "d": 3250
+    }
+   ],
+   "alt": [
+    1953,
+    2213
+   ]
+  }
+ ],
+ [
+  "hakone",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Tōnosawa",
+     "d": 1157
+    },
+    {
+     "n": "Miyanoshita",
+     "d": 5910
+    },
+    {
+     "n": "Summit · 874 m",
+     "d": 13372
+    },
+    {
+     "n": "Moto-Hakone",
+     "d": 15238
+    },
+    {
+     "n": "Hatajuku",
+     "d": 20479
+    }
+   ]
+  }
+ ],
+ [
+  "isuna",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "The Valley",
+     "d": 800
+    },
+    {
+     "n": "Chain Bridge",
+     "d": 1560
+    },
+    {
+     "n": "Towards Paro",
+     "d": 2500
+    }
+   ],
+   "alt": [
+    2144,
+    2181
+   ]
+  }
+ ],
+ [
+  "izoard",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 5 · 2,049 m",
+     "d": 944
+    },
+    {
+     "n": "Ravin du Col d'Izoard",
+     "d": 2300
+    },
+    {
+     "n": "Hairpin 15 · 2,287 m",
+     "d": 3996
+    }
+   ],
+   "alt": [
+    1978,
+    2361
+   ]
+  }
+ ],
+ [
+  "kanaba",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "The Dip",
+     "d": 880
+    },
+    {
+     "n": "Kanaba Gap · 2,343 m",
+     "d": 2350
+    },
+    {
+     "n": "Hairpin 1",
+     "d": 4350
+    }
+   ],
+   "alt": [
+    2302,
+    2172
+   ]
+  }
+ ],
+ [
+  "koli",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1",
+     "d": 1726
+    }
+   ],
+   "alt": [
+    158,
+    306
+   ]
+  }
+ ],
+ [
+  "koror",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Channel Bridge",
+     "d": 300
+    },
+    {
+     "n": "Lagoon Causeways",
+     "d": 1000
+    },
+    {
+     "n": "Wooded Hill",
+     "d": 2300
+    }
+   ],
+   "alt": [
+    5,
+    56
+   ]
+  }
+ ],
+ [
+  "kotor",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 618 m",
+     "d": 203
+    },
+    {
+     "n": "Hairpin 6 · 697 m",
+     "d": 1811
+    },
+    {
+     "n": "Hairpin 11 · 798 m",
+     "d": 3844
+    }
+   ],
+   "alt": [
+    609,
+    862
+   ]
+  }
+ ],
+ [
+  "llogara",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin 1 · 916 m",
+     "d": 230
+    },
+    {
+     "n": "Llogara Pass · 1,027 m",
+     "d": 1720
+    },
+    {
+     "n": "Hairpin 7 · 963 m",
+     "d": 3289
+    }
+   ],
+   "alt": [
+    894,
+    905
+   ]
+  }
+ ],
+ [
+  "ghoufi",
+  {
+   "kbps": 700,
+   "speed": 60,
+   "back": 75,
+   "up": 48,
+   "ahead": 38,
+   "fogNear": 165,
+   "fogFar": 630,
+   "places": [],
+   "alt": [
+    724,
+    741
+   ]
+  }
+ ],
+ [
+  "aguascalientes",
+  {
+   "kbps": 700,
+   "speed": 130,
+   "back": 175,
+   "up": 115,
+   "ahead": 90,
+   "fogNear": 380,
+   "fogFar": 1500,
+   "places": [
+    {
+     "n": "Turn One",
+     "d": 330
+    },
+    {
+     "n": "Back Straight",
+     "d": 640
+    },
+    {
+     "n": "Dogleg Straight",
+     "d": 1239
+    }
+   ]
+  }
+ ],
+ [
+  "batangas",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Long Right",
+     "d": 950
+    },
+    {
+     "n": "Three Lefts",
+     "d": 1664
+    },
+    {
+     "n": "West Hairpin",
+     "d": 2384
+    }
+   ]
+  }
+ ],
+ [
+  "bikernieki",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Hairpin",
+     "d": 560
+    },
+    {
+     "n": "Climb through the Woods",
+     "d": 800
+    },
+    {
+     "n": "Lakeside Left",
+     "d": 1336
+    }
+   ]
+  }
+ ],
+ [
+  "buriram",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Fast Left Kink",
+     "d": 906
+    },
+    {
+     "n": "Hairpin",
+     "d": 1316
+    },
+    {
+     "n": "Pond Left",
+     "d": 2686
+    }
+   ]
+  }
+ ],
+ [
+  "canaries",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Anse La Verdue",
+     "d": 575
+    },
+    {
+     "n": "Ridge · 177 m",
+     "d": 1780
+    },
+    {
+     "n": "The Valley · 82 m",
+     "d": 4040
+    }
+   ],
+   "alt": [
+    44,
+    178
+   ]
+  }
+ ],
+ [
+  "cusco",
+  {
+   "kbps": 700,
+   "speed": 100,
+   "back": 130,
+   "up": 85,
+   "ahead": 66,
+   "fogNear": 290,
+   "fogFar": 1100,
+   "places": [
+    {
+     "n": "Sacsayhuamán",
+     "d": 270
+    },
+    {
+     "n": "Hairpin 1 · 3,572 m",
+     "d": 540
+    }
+   ],
+   "alt": [
+    3531,
+    3592
+   ]
+  }
+ ],
+ [
+  "eljem",
+  {
+   "kbps": 700,
+   "speed": 130,
+   "back": 175,
+   "up": 115,
+   "ahead": 90,
+   "fogNear": 380,
+   "fogFar": 1500,
+   "places": [
+    {
+     "n": "The Amphitheatre",
+     "d": 470
+    },
+    {
+     "n": "Through the Town",
+     "d": 900
+    },
+    {
+     "n": "North Way Out",
+     "d": 1300
+    }
+   ],
+   "alt": [
+    110,
+    106
+   ]
+  }
+ ],
+ [
+  "ella",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Ella Rock",
+     "d": 990
+    },
+    {
+     "n": "Hairpin 1 · 883 m",
+     "d": 2715
+    },
+    {
+     "n": "Ella · 992 m",
+     "d": 3940
+    }
+   ],
+   "alt": [
+    681,
+    992
+   ]
+  }
  ]
 ]
