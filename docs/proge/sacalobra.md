@@ -29,3 +29,29 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py sacalobra --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js sacalobra`): pregrada do 3 m od roba asfalta na 59 % dolžine (levo 31 %, desno 34 %, obe 6 %; povprečno 6,1 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
+
+## Raziskava za dodelavo (28. 11. 2026, `dodelava/sacalobra`)
+
+- **Lega:** Ma-2141 od Coll dels Reis (~680 m) do zaliva Sa Calobra, Escorca, Serra de Tramuntana (Mallorca, Balearski otoki). Cesta je bila odprta leta 1933. Na 4,9 km pade za ~340 m, ima 12 serpentin in »vozel«.
+- **Vozel (Nus de sa Corbata):** zanka za 270°, v kateri gre cesta po kamnitem obokanem mostu čez samo sebe in pod njim spet ven. Pri vožnji navzdol je to na začetku: po podatkih proge so most d ≈ 30 m, zanka d ≈ 30–170 m in križanje pri (-34,-40).
+  - Javni opisi omenjajo, da most kot vrata uokvirja goro na drugi strani, da je prostora za postanek malo in da se pred morjem odpre pogled na golo skalo.
+  - Po DEM (Copernicus GLO-30, 32 m) je sredina zanke ~1–3 m nad cesto. Model sredine ne loči. Raba tal (Overture/OSM, 16 m) kaže makijo (2) in suho travo (0).
+  - V igri je zato sredina zanke **nizek apnenčast hrbet z garigo na temenu**, okoli katerega teče cesta. Hrbet je ~8 m od osi ceste, za zidom. To je približek po javnih opisih in rabi tal: OSM tam skale ne riše.
+- **Podnebje:** sredozemsko; poletja suha in vroča, deževje jeseni in pozimi. Zgoraj občasno megla, sneg redko.
+- **Kamnina in tla:** sivi jurski apnenec Tramuntane s kraškimi žlebiči in temnimi progami vode; rdečkasta prst le v žepih.
+- **Rastje:** zgoraj črničevje in alepski bor, niže makija in gariga (dišeča zelišča, pritlikava palma), med serpentinami gola skala.
+- **Gradnja ob cesti:** suhozidni zidovi in robniki iz apnenca, kamniti most vozla, redki parkirni žepi, terase ob dnu (OSM `barrier=retaining_wall`).
+- **Viri:** OpenStreetMap (ODbL 1.0, cesta, skale, zidovi); Copernicus DEM GLO-30 (© DLR/ESA, prosta licenca Copernicus); Overture Maps (ODbL, raba tal); javni opisi: en.wikipedia.org/wiki/Sa_Calobra (CC BY-SA 4.0) in turistični opisi ceste (samo dejstva, brez besedila). Gostitelji es.wikipedia.org, mallorca.com in dangerousroads.org iz okolja niso dosegljivi (omrežje).
+- **Narejeno (dodelava):** v `js/world-sacalobra.js` je hrbet zanke dodan kot obroč apnenčastih sten z garigo na temenu. Zgrajen je enako kot pečine iz OSM, v istih kosih scene, zato brez novih klicev risanja. V `def.fly` je preletni seznam: start, vozel, serpentine 1, 5 in 8, Skalna vrata, cilj. Slike pred/po so v `docs/slike/dodelava/sacalobra-pred.webp` in `-po.webp` (kamera za avtom, 20 m za startom).
+- **Narejeno (dodelava, 8. 12. 2026, croatiadata):**
+  - **Odmev** (`def.echo`, `js/sfx.js`): ob apnenčastih stenah se zvok motorja odbija. Pasovi so izmerjeni iz pečin OSM (`natural=cliff`) v `js/world-sacalobra.js`: stena vsaj 5 m visoka, do 45 m od ceste. Jakost raste z višino stene in pada z oddaljenostjo. Najmočnejši so pasovi pod prelazom, pri Serpentinah 3–4, pod Els Castellots in pred ciljem pri Skalnih vratih.
+  - **Živali** (`def.zivali`): podivjane koze na policah in v makiji, kot so značilne za Tramuntano, ter ovce na starih terasah. Ob cesti sta kamnito korito in smerokaz pešpoti.
+  - **Vreme**: dež je redek (`rainP` 0,15), ker so poletja suha in dežuje jeseni in pozimi. Nebo je jasno, z redkimi tankimi oblaki (`cloudTh` 0,15).
+  - Številk ovinkov (`turnNos`) ni, ker za pravo število ovinkov ni vira. Serpentine 1–12 igra že šteje.
+
+## Dan dirke (9. 12. 2026, jure.kopac26, `js/world-sacalobra-dan.js`)
+
+- Viri: FIA, Mednarodni športni pravilnik, dodatek I (kontrolni znaki 70 cm: rumen začetek cone, rdeč kontrola, bež konec, ~25 m narazen; rumen ~100 m pred letečim ciljem, stop ~200 m za njim); navodila za redarje (oranžni jopiči, rdeč trak, kjer gledalci ne smejo stati); OSM za cesto Ma-2141. Fotografij nismo uporabili.
+- V resnici se vozi navzgor (od pristanišča do Ma-10), v igri navzdol: razporeditev je postavljena na začetek in cilj igre.
+- Zapore na obeh koncih (znak prepovedi, jeklene ograje), znaki na drogovih, rdeč trak, redarji, vozilo organizatorja z rumeno lučjo; vse za zidci, brez trkov, brez novih gledalcev, brez napisov.
+- Možnosti `?dan=a|b|c|0` (privzeto `a`); kartica `sacalobra-dan-dirke` na strani Odločitve. Obremenitev: klici 291 → 291, oglišča 894,5k → 896,9k.

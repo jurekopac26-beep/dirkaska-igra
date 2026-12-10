@@ -1417,7 +1417,9 @@ const Sfx = (function () {
     // Pikes Peak: the engine echoes among the rocks above the treeline; the TV helicopter (World's dyn.pk: Pikes Peak's, and Ouninpohja's
     // that follows the car the whole run) by its distance to the camera
     const pikes = !!(race && race.track && race.track.def && race.track.def.theme === 'pikes');   // (on asphalt and on the historic gravel road)
-    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : 0, 0.6);   // (Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake)
+    const ecB = race && race.track && race.track.def && race.track.def.echo;   // (a track's own bands: def.echo [[from, to (m after the start line), level]], e.g. Sa Calobra's limestone walls)
+    let ecL = 0; if (ecB) { const x = (player.q ? player.q.s : 0) - (race.track.startS || 0); for (const b of ecB) ecL = Math.max(ecL, b[2] * Core.sstep(b[0] - 30, b[0], x) * (1 - Core.sstep(b[1], b[1] + 30, x))); }
+    set(echo.send.gain, pikes ? Core.sstep(186, 198, player.roadY || 0) * 0.32 : ecB ? ecL : race && race.track && race.track.def && race.track.def.id === 'caracoles' ? 0.16 : race && race.track && race.track.def && race.track.def.id === 'balea' ? 0.12 : 0, 0.6);   // (Los Caracoles: off the rock walls of the ladder; Bâlea: off the glacial cirque's walls round the lake)
     { const tn = Wd && Wd.dyn && Wd.dyn.tunnel, sq = player.q ? player.q.s : -1e9;   // (in a tunnel: the ring of its walls)
       set(tun.send.gain, tn && (tn.test ? tn.test(player, 3) : tn.ranges ? tn.ranges.some(r => sq > r[0] - 3 && sq < r[1] + 3) : sq > tn.s0 - 3 && sq < tn.s1 + 3) ? 0.85 : 0, 0.08); }   // (Los Caracoles: two galleries, tn.ranges)
     const W = Wd, pk = W && W.dyn ? W.dyn.pk || W.dyn.air : null, cam = typeof Render !== 'undefined' ? Render.camera : null;   // (the Styria circuit's: dyn.air)

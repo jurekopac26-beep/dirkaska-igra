@@ -164,6 +164,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `sacalobra-dan-dirke`
+
+Sa Calobra, dan dirke (`js/world-sacalobra-dan.js`, PR #1638, `index.html?…&dan=a|b|c`). Elementi so po pravilih (FIA, dodatek I) in navodilih za redarje. Na obeh koncih je cesta zaprta z znakom prepovedi in jeklenimi ograjami. Na drogovih so kontrolni znaki po 70 cm: rumen pomeni začetek cone, rdeč kontrolo, bež konec cone. Kjer gledalci ne smejo stati, je rdeč trak. Redarji nosijo oranžne jopiče, vozilo organizatorja ima rumeno luč. Vse stoji za zidci in nič ne trči; gledalcev ni več, napisov ni. V resnici se vozi navzgor, v igri navzdol, zato so elementi postavljeni na začetek in cilj igre. Obremenitev: klici 291 → 291, oglišča 894,5k → 896,9k. Slike so v `docs/slike/sacalobra-dan-dirke/`. Kaj naj bo?
+
+1. **Redar in trak pri vsakem drugem ozkem ovinku (`a`, priporočeno, privzeto).**
+2. Pri vsakem ovinku, trak tudi na notranji strani (`b`).
+3. Samo zapore in kontrolni znaki, v ovinkih nič (`c`).
+
 ### `tapini-dan-dirke`
 
 Tapini, Papua Nova Gvineja: dan dirke ob makadamu (`js/world-tapini-dan.js`, PR #1691). Rdeče-bel trak na lesenih kolih na startu, cilju in v ovinkih, redarji v modrih srajcah, malo ljudi na notranji brežini; brez napisov in znamk, vse za črto ograje, +2 klica risanja (138 od 300, 614 tisoč oglišč). Slike: `docs/slike/tapini-dan-dirke/moznost-a.webp`, `-b.webp`, `-c.webp` (levo start, desno cilj) in `tapini-start-pred-po.webp`, `tapini-cilj-pred-po.webp`. Kaj naj bo?
