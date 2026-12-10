@@ -127,3 +127,4 @@
 10. 12. 16.00 STANJE: 81 združenih, main Stran občasno rdeča / Testi čaka, A/B brez dovoljenja, 19 starih oznak v-delu, nova telefonska seja idle (ne spreminjam), Jqhn/MYfh nespremenjeni; PATCH 7546602444.
 10. 12. 17.00 STANJE: 81 združenih (+0), vsi naši usklajeni PR spet dirty, main Testi teče, A/B brez dovoljenja, telefonska seja idle, Jqhn/MYfh nespremenjeni; PATCH 7546602444.
 10. 12. 18.00 STANJE: 81 združenih (+0), UKAZ 17.15 (Ready zamrznjeni, brez novih sej pri Ready >50) potrjen že 7593523433, main spet rdeč (Testi 3527fc9, popravlja jure.kopac26), naši PR dirty, telefonska seja idle; PATCH 7546602444.
+10. 12. 19.00 STANJE: 81 združenih (+0), main rdeč (Koror reference, popravek na veji brez PR), nočni krog padel, 34 starih oznak v-delu, vrsta 1/0, telefonska seja idle, Jqhn/MYfh nespremenjeni; PATCH 7546602444.
