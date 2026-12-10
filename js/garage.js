@@ -855,7 +855,10 @@
     const pg = (P.get('proga') || '').trim().slice(0, 48); ZP = pg ? { proga: pg, gravel: P.get('podlaga') === 'makadam' } : null;   // (f1: the track chosen in the game)
     const id = heirId((P.get('car') || '').trim().toLowerCase()); if (!ORDER.includes(id)) return;
     GAME_CAR = id; S.car = id;
-    const hx = parseInt(P.get('color') || '', 16), ci = COLORS.findIndex(c => c[0] === hx); if (ci >= 0) S.cars[id].color = ci;
+    // (the game's colour only for a car the garage has not painted: its own paint kept, the garage's is the one on the car in the race,
+    // Matej 5. 12. 2026, garaza-dirka-0512)
+    const gc = S.mode === 'game' ? (careerRead().garage || {}).cars : null, kept = !!(gc && gc[id] && Number.isInteger(gc[id].color));
+    const hx = parseInt(P.get('color') || '', 16), ci = COLORS.findIndex(c => c[0] === hx); if (ci >= 0 && !kept) S.cars[id].color = ci;
     const dz = (P.get('drzava') || '').trim(); if (FLAGS[dz]) S.flag = dz;   // (the selected track's country: its flag on IZBERI PROGO)
     save();
   }
@@ -873,8 +876,17 @@
     if (thumbQ.length) thumbStep();
     requestAnimationFrame(loop);
   }
+  // (hidden, the device idle: the maquettes on the cabinet (one a frame) and the buttons' car pictures drawn ahead, one a step, so the
+  // tap does not draw them; not when shown (the loop does it), not in a race (parent.__garageMay): Matej 5. 12. 2026)
+  function warm(n) {
+    if (run || hold || n <= 0) return; try { if (parent.__garageMay && !parent.__garageMay()) return; } catch (_) { }
+    G.frame(0.016); if (!G.thumbed) { if (!thumbQ.length) return; thumbStep(); }
+    const go = () => warm(n - 1); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 200);
+  }
+  let built = false;   // (the scene: in the game's frame on a weak phone or in a race only on the tap or back on the menus, boot)
   function start() {
-    S = load(); fromGame(); Lang.set(S.lang);
+    built = true;
+    S = load(); { let P = null; try { if (EMB && parent.__garageNow) P = new URLSearchParams(parent.__garageNow()); } catch (_) { } fromGame(P); } Lang.set(S.lang);
     $('g-demo').classList.remove('off');   // (the MOCKUP row shown on each opening, a demo: false saved before ignored: Matej 27. 11. 2026)
     bind(); markMode();
     $('g-snd').classList.toggle('mute', !S.sound);
@@ -884,7 +896,7 @@
     { const e = document.querySelector('script[src^="js/garage3d.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')), v = $('g-ver'); if (v && m) { v.textContent = m[1]; v.hidden = false; } }   // (the stamp, only on a published page)
     if (EMB) {   // (built in the background: one picture drawn (its shaders and textures made), then still till the game shows it)
       run = false; G.frame(0.016);
-      setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } }, 0);
+      setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
     window.__garage = { get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, cmpOpen, doService, doPaint, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
@@ -910,6 +922,16 @@
     save();
     try { parent.__garageClose({ car: car || '', naprej: naprej || '' }); } catch (_) { }
   }
-  if (EMB) window.__garageEmbed = { open: embOpen, back: () => onAct('back'), get shown() { return run; } };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  // (garaza.html?vgrajena=1&lahka=1, a weak phone, or the game in a race, parent.__garageMay: the scripts only, the scene on open or build)
+  function boot() {
+    if (EMB) {
+      let may = true; try { if (parent.__garageMay) may = parent.__garageMay(); } catch (_) { }
+      if (!may || /[?&]lahka=1\b/.test(location.search)) { run = false; try { parent.__garageLoaded(); } catch (_) { } return; }
+    }
+    start();
+  }
+  // (open before the scene is built: Odpiram garažo painted first, then built and shown)
+  const embShow = (p) => { if (built) { embOpen(p); return; } run = true; requestAnimationFrame(() => setTimeout(() => { if (!built) start(); embOpen(p); }, 0)); };
+  if (EMB) window.__garageEmbed = { open: embShow, build: () => { if (!built) start(); }, back: () => onAct('back'), get shown() { return run; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
