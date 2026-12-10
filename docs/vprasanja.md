@@ -164,6 +164,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `bathurst-dan-dirke`
+
+Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `docs/slike/bathurst-dan-dirke/`): redarji v oranžnih jopičih pri vsaki redarski hiški (38), 4 vlečna vozila s ploščadjo za ograjo za ovinki 2, 7, 15 in 18, kamera na jeklenici med dvema 26 m drogovoma (ovinek 18–start) in velik zaslon brez napisa za ograjo pri šikani; vse za ograjo, brez trkov, brez novih gledalcev. Slike: `moznost-a.webp` (1 · vse), `moznost-b.webp` (2 · brez kamere na jeklenici; 3 je na tem mestu enaka 2), pari pred in po pri ovinkih 1, 2, na vrhu in 18. Kaj naj bo?
+
+1. **Ok, vse (priporočeno, najbližje virom).**
+2. Brez kamere na jeklenici (redarji, vozila, zaslon).
+3. Samo redarji in vlečna vozila.
+
+Odločeno 9. 12. ob 17.35 (#1621, komentar 7558349230): »C (polno)«, to je polna izbira, tukaj možnost 1 (vse); v kodi privzeta.
 ### `dd-santoantao`
 
 Santo Antão, dan dirke ob cesti EN1-SA-01 (`js/world-santoantao-dan.js`, raziskava `docs/proge/santoantao-dan-dirke.md`): avtomobilske dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi verjetno bila (bel policijski avto z modrim pasom in betonski bloki na koncih, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo na startu, na vrhu grebena in na cilju). Slike s kamere za avtom, start, vrh grebena in serpentina 2: `docs/slike/santoantao-dan-dirke/A-0.webp`, `A-760.webp`, `A-1205.webp`, `B-0.webp`, `B-760.webp`, `B-1205.webp`, `C-0.webp`, `C-760.webp`, `C-1205.webp`. Kaj naj bo?
