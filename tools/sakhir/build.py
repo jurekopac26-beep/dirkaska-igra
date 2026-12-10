@@ -66,22 +66,22 @@ def sd(x, z):   # metres after the start line and to the right of the travel dir
 # ---- names on the HUD ([label, s, the commentator's lines]): plain descriptions only, no names of people, firms, races or the circuit
 # (CLAUDE.md, Pravna varnost); the turns by their numbers in the lines, as the circuit numbers them (15: 9 right, 6 left) ----
 NAMES = [
-    ('Desna lasnica', 540, ['Hard on the brakes for Turn 1!', 'The tight right hairpin at the end of the main straight!', 'Down the gears into the first hairpin!', 'The grandstand at Turn 1 is on its feet as they brake!']),
-    ('Levi za lasnico', 655, ['The left of Turn 2, out of the hairpin!', 'Left, and back on the throttle!', 'Through Turn 2!']),
-    ('Hitri desni pregib', 750, ['Flat through the right kink of Turn 3!', 'The fast kink, foot down!', 'Turn 3, and the straight up the hill!']),
-    ('Desni na vrhu', 1340, ['Hard on the brakes for Turn 4!', 'The right at the top of the hill!', 'Round Turn 4, the highest point of the lap!', 'Turn 4, the open desert stretching away past the barriers!']),
-    ('Hitri levi', 1615, ['The fast left of Turn 5!', 'Into the esses, left first!', 'Through Turn 5, flat out!']),
-    ('Desni v esih', 1710, ['The right of Turn 6!', 'Right, through the middle of the esses!', 'Turn 6, change direction!']),
+    ('Desna lasnica', 540, ['Hard on the brakes for Turn 1!', 'The tight right hairpin at the end of the main straight!', 'Down the gears into the first hairpin!', 'Turn 1, at the far end of the floodlit main straight!', 'Into Turn 1, the sand right behind the run-off!']),
+    ('Levi za lasnico', 655, ['The left of Turn 2, out of the hairpin!', 'Left, and back on the throttle!', 'Through Turn 2!', 'Turn 2, the big grandstand of the first corner on the left!', 'Out of Turn 2, past the lawns and the rows of palms!']),
+    ('Hitri desni pregib', 750, ['Flat through the right kink of Turn 3!', 'The fast kink, foot down!', 'Turn 3, and the straight up the hill!', 'Turn 3, the grandstand of the first corner just behind!', 'Through the kink, and the climb into the sand begins!']),
+    ('Desni na vrhu', 1340, ['Hard on the brakes for Turn 4!', 'The right at the top of the hill!', 'Round Turn 4, the highest point of the lap!', 'Past the grandstands on the climb, brakes for Turn 4!', 'Turn 4, fifteen metres above the line, the open desert beyond!']),
+    ('Hitri levi', 1615, ['The fast left of Turn 5!', 'Into the esses, left first!', 'Through Turn 5, flat out!', 'Turn 5, a pond out on the right, of all things in the desert!', 'The fast left of Turn 5, back down off the hill!']),
+    ('Desni v esih', 1710, ['The right of Turn 6!', 'Right, through the middle of the esses!', 'Turn 6, change direction!', 'Turn 6, the stones of the gravel right by the kerb!', 'The esses, sand and grit either side!']),
     ('Levi v dolino', 1830, ['The left of Turn 7, down into the valley!', 'Left, and the road falls away!', 'Through Turn 7, the hairpin ahead!']),
-    ('Lasnica v dolini', 2085, ['Hard on the brakes for the hairpin of Turn 8!', 'The tight right at the bottom of the valley!', 'Round the hairpin!']),
+    ('Lasnica v dolini', 2085, ['Hard on the brakes for the hairpin of Turn 8!', 'The tight right at the bottom of the valley!', 'Round the hairpin!', 'The hairpin of Turn 8, the lowest point out in the valley!', 'Turn 8, a dip in the sand, then back up again!']),
     ('Dolgi levi', 2445, ['The long left of Turn 9!', 'Left, and the brakes for Turn 10 at the end of it!', 'Through the long left, downhill!']),
-    ('Ostri levi', 2545, ['Hard on the brakes for the tight left of Turn 10!', 'The tight left, braking in the turn!', 'Round Turn 10, the back straight ahead!', 'Out of Turn 10 onto the back straight, the drag strip right alongside!']),
-    ('Dolgi levi pod klancem', 3275, ['The long left of Turn 11!', 'Left, and up the hill!', 'Round the long left, the load builds!', 'The long left of Turn 11, past the green lawns and the pond in the infield!']),
-    ('Hitri desni', 3570, ['Flat through the fast right of Turn 12!', 'The fast sweep up the hill!', 'Turn 12, foot down!', 'Turn 12, the water of the infield pond flashing by!']),
-    ('Desni na vrhu klanca', 3945, ['The right of Turn 13, onto the long straight!', 'Right at the top of the climb!', 'Through Turn 13!']),
-    ('Desni na koncu ravnine', 4730, ['Hard on the brakes for Turn 14!', 'The right at the end of the long straight!', 'Down the gears for Turn 14!', 'The floodlight masts flash by down the long straight, brakes for Turn 14!']),
-    ('Zadnji desni', 4825, ['The last right, onto the main straight!', 'Turn 15, and the run to the line!', 'Through the final corner!']),
-    ('Ciljna ravnina', 5150, ['Down the main straight past the big grandstand!', 'Flat out along the main straight, the pits on the right!', 'The main straight, the lap is nearly done!', 'Under the white tent roofs of the main grandstand, flat out!']),
+    ('Ostri levi', 2545, ['Hard on the brakes for the tight left of Turn 10!', 'The tight left, braking in the turn!', 'Round Turn 10, the back straight ahead!', 'Turn 10, and the long straight back through the sand!']),
+    ('Dolgi levi pod klancem', 3275, ['The long left of Turn 11!', 'Left, and up the hill!', 'Round the long left, the load builds!', 'Turn 11, a grandstand out on the right, and up the hill!']),
+    ('Hitri desni', 3570, ['Flat through the fast right of Turn 12!', 'The fast sweep up the hill!', 'Turn 12, foot down!', 'Turn 12, the pond and the helicopter pads on the right!', 'The fast right of Turn 12, the water flashing by!']),
+    ('Desni na vrhu klanca', 3945, ['The right of Turn 13, onto the long straight!', 'Right at the top of the climb!', 'Through Turn 13!', 'Turn 13, another pond in the infield, then the long straight!', 'Over the top at Turn 13, the masts of the floodlights down the straight!']),
+    ('Desni na koncu ravnine', 4730, ['Hard on the brakes for Turn 14!', 'The right at the end of the long straight!', 'Down the gears for Turn 14!', 'Down the long straight between the floodlight masts, brakes for Turn 14!']),
+    ('Zadnji desni', 4825, ['The last right, onto the main straight!', 'Turn 15, and the run to the line!', 'Through the final corner!', 'The last corner, the grandstands of the final turns full!', 'Turn 15, past the grandstands, and onto the main straight!']),
+    ('Ciljna ravnina', 5150, ['Down the main straight past the big grandstand!', 'Flat out along the main straight, the pits on the right!', 'The main straight, the lap is nearly done!', 'Under the white tent roofs of the main grandstand!', 'The main straight, almost level, past the pit wall!']),
 ]
 # the apexes of the circuit's 15 turns (their number boards, TV towers, photographers, recovery: World.rbring): 1 the right hairpin at the
 # end of the main straight, 2 the left out of it, 3 the right kink, 4 the right at the top of the hill, 5-7 the esses (left, right, left),
@@ -377,6 +377,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    // the commentator's own lines on this circuit (Comm: instead of the generic one-lap welcome; own research of the place, OSM 9. 12. 2026)
     comm: {
       introOne: ['Welcome to {track}, out in the desert in the south of the island! One lap of five point four kilometres and fifteen turns, and you start {grid}.', 'Here we are at {track}. Sand and stone on every side, one lap, and you line up {grid} on the grid.', 'Welcome to {track}! A clockwise lap past the floodlight masts, from the hairpin of Turn 1 to the last right. One lap, and you start {grid}.'],
     },
