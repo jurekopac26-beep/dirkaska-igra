@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | ob vpisu | ob vpisu | od 6. 12. |
 | Lusail: nočna razsvetljava; drogovi čakajo natančnejši vir (d8-lusail-drogovi) | biketraveler | dodelava/lusail-noc | #1653 | Ready for review 9. 12. |
