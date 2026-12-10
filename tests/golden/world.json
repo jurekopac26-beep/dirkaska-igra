@@ -1413,23 +1413,23 @@
   }
  },
  "isuna": {
-  "meshes": 921,
-  "verts": 786896,
-  "instances": 1424,
+  "meshes": 933,
+  "verts": 824955,
+  "instances": 1443,
   "props": 143,
-  "crowd": 86,
-  "world": "8b315479",
+  "crowd": 105,
+  "world": "9e3c3778",
   "propsHash": "83b122f4",
   "floor": "48ffd9dc/7784",
   "groups": {
-   "-:MeshLambertMaterial": "2fa92f9c",
+   "-:MeshLambertMaterial": "7cba99b0",
    "-:MeshPhongMaterial": "85d05253",
    "-:MeshBasicMaterial": "3297c9b3",
    "rob:MeshLambertMaterial": "db5e9da4",
    "roadside-ways:MeshLambertMaterial": "c1883d53",
-   "crowd:MeshLambertMaterial": "3e3ed416",
+   "crowd:MeshLambertMaterial": "ab2b3824",
    "flags:MeshLambertMaterial": "c6afae8b",
-   "ao:MeshBasicMaterial": "2960fc1f",
+   "ao:MeshBasicMaterial": "bfd5febd",
    "tyremarks:MeshBasicMaterial": "7ca91873",
    "roadwear:MeshLambertMaterial": "5d32f644"
   }
