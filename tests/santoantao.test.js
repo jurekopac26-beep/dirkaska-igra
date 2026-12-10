@@ -162,8 +162,28 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
-  check('names: the HUD\'s places in English (Delgadim · 652 m, Top of the Ridge · 710 m, Hairpin 1 · 680 m, Ribeira Grande · 343 m)', en[0] === 'Delgadim · 652 m' && en[1] === 'Top of the Ridge · 710 m' &&
-    en[2] === 'Hairpin 1 · 680 m' && en[en.length - 1] === 'Ribeira Grande · 343 m' && ctx.Lang.place(def.escTo) === 'To Ribeira Grande', en.join(' | '));
+  check('names: the HUD\'s places in English (Delgadim · 652 m, Top of the Ridge · 710 m, Hairpin 1 · 680 m, the rock wall, the bare rock and the crest, Ribeira Grande · 343 m)', en[0] === 'Delgadim · 652 m' && en.includes('Top of the Ridge · 710 m') &&
+    en.includes('Hairpin 1 · 680 m') && ['Rock Wall · 677 m', 'Bare Rock · 524 m', 'Along the Crest · 490 m'].every(n => en.includes(n)) && en[en.length - 1] === 'Ribeira Grande · 343 m' && ctx.Lang.place(def.escTo) === 'To Ribeira Grande', en.join(' | '));
+}
+
+// the sound of the place (js/sfx-okolje.js, docs/proge/santoantao.md »Raziskava kraja«): its latitude and the height of the start (PLACE),
+// by the sea, and the trade wind that never drops (def.windMin) along the whole road; the zones on an empty world (no trees: all open)
+{
+  const ctx = { performance, Math, console, Set, Map }; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), ctx);
+  const Z = ctx.SfxOkolje.zones({}, T), w = Z ? Array.from(Z.wind) : [];
+  check('sound: the place at 17.15° N, the trade wind never under def.windMin (0.32) on the open road, at its strongest up on the ridge',
+    !!Z && Z.clim.lat === 17.15 && def.windMin === 0.32 && w.length > 100 && Math.min(...w) >= 0.32 - 1e-6 && Math.max(...w) > 0.5,
+    Z ? `lat ${Z.clim.lat}, alt ${Math.round(Z.clim.alt)} m, wind ${Math.min(...w).toFixed(2)}–${Math.max(...w).toFixed(2)}` : 'no zones');
+}
+
+// the light along the road (js/render.js saLight, #1637): the trade wind's cloud on the ridge, one of the options on the page of decisions
+// (A 0.55, B 1, C 0), the same on every run (not from the race's seed), run every frame after the theme's light
+{
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'render.js'), 'utf8'), m = /const SA_CLOUD = ([\d.]+);/.exec(src);
+  const fn = src.slice(src.indexOf('function saLight('), src.indexOf('function saLight(') + 4000);
+  check('light: saLight with SA_CLOUD one of A 0.55 / B 1 / C 0, not from the seed, called in the frame',
+    !!m && [0, 0.55, 1].includes(+m[1]) && !/seed/.test(fn.slice(0, fn.indexOf('\n  }\n'))) && /\n    saLight\(target\);/.test(src) && /themeId === 'santoantao'/.test(fn), m ? 'SA_CLOUD ' + m[1] : 'no SA_CLOUD');
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
