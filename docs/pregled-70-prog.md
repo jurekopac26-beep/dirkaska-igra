@@ -73,7 +73,7 @@ Po združitvi enega ali več PR izvedi **en ukaz**: `git fetch origin && node to
 | 36 | Irishtown, Jamajka | `irishtown` | zamrznjena (na odločitev) | 4,2 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 37 | Irohazaka, Japonska | `iroha` | zamrznjena (test) | 5,0 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 38 | Isalo, Madagaskar | `isalo` | main | 2,5 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
-| 39 | Isuna, Butan | `isuna` | main | 3,4 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
+| 39 | Isuna, Butan | `isuna` | main | 4,1 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 40 | Izoard, Francija | `izoard` | main | 4,9 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 41 | Jezero Ring | `jezero` | zamrznjena (test) | 1,8 km | da | da | **ne** | da | **ne** | **ne** | **ne** | — | **ne** | en v progi; README seznam; README Zasluge; docs/proge; test; ime ni »Kraj, Država« |
 | 42 | Kågeröd, Švedska | `kagerod` | main | 2,1 km | da | da | da | da | da | da | da | v opisu | da | — |

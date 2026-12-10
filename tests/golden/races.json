@@ -2902,52 +2902,52 @@
  "isuna/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 79.84,
+  "winner": 96.33,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fd94af995b49a9ea42d32537"
+  "digest": "8de7de3f359b75cb9237139f"
  },
  "isuna/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 93.59,
+  "winner": 112.56,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b6f8ed183a7c95e5f78eb842"
+  "digest": "ab67ea48bb1e900b2526907d"
  },
  "isuna/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 65.72,
+  "winner": 79.66,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b8da01d0407aadcb8c564db0"
+  "digest": "24c572bf5061f1199065fda2"
  },
  "isuna/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 66.84,
+  "winner": 80.81,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8d975fc52b21a8ae5aa6bb0b"
+  "digest": "2fce00145096a5544141291f"
  },
  "isuna/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 80.2,
+  "winner": 95.83,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "98e5608c3127a15177189862"
+  "digest": "5c733218f63d798f4d0b9783"
  },
  "hiva/cs": {
   "finished": 13,
