@@ -659,24 +659,27 @@
   }
  },
  "kotor": {
-  "meshes": 985,
-  "verts": 898393,
+  "meshes": 959,
+  "verts": 943655,
   "instances": 15383,
   "props": 79,
   "crowd": 125,
-  "world": "9ef87297",
+  "world": "9a35ea67",
   "propsHash": "67c890c8",
   "floor": "c3122f3f/10696",
   "groups": {
-   "-:MeshLambertMaterial": "2490b8b7",
-   "-:MeshPhongMaterial": "b9364527",
+   "-:MeshLambertMaterial": "54a4fd",
+   "-:MeshPhongMaterial": "c75c4682",
    "-:MeshBasicMaterial": "674336a7",
-   "rob:MeshLambertMaterial": "6fd4c9f5",
-   "irFar:MeshLambertMaterial": "15e91440",
+   "rob:MeshLambertMaterial": "d3d46063",
+   "irFar:MeshLambertMaterial": "48dddc63",
    "crowd:MeshLambertMaterial": "e78ee90f",
-   "ao:MeshBasicMaterial": "e83108c6",
+   "ao:MeshBasicMaterial": "d1fa67aa",
    "tyremarks:MeshBasicMaterial": "5d9ae004",
-   "roadwear:MeshLambertMaterial": "206e9f05"
+   "roadwear:MeshLambertMaterial": "206e9f05",
+   "life:MeshLambertMaterial": "cf7a5457",
+   "lifeShadow:MeshBasicMaterial": "d36a694",
+   "life:MeshBasicMaterial": "e2953fe6"
   }
  },
  "bikernieki": {
@@ -1687,24 +1690,27 @@
   }
  },
  "savusavu": {
-  "meshes": 1685,
-  "verts": 1027933,
-  "instances": 21753,
-  "props": 76,
-  "crowd": 160,
-  "world": "ddb90b92",
-  "propsHash": "536d1c8b",
-  "floor": "b69196fb/5684",
+  "meshes": 2432,
+  "verts": 1790093,
+  "instances": 26866,
+  "props": 108,
+  "crowd": 266,
+  "world": "df465f50",
+  "propsHash": "f0e477af",
+  "floor": "ef5bc077/7364",
   "groups": {
-   "-:MeshLambertMaterial": "ae0f60bd",
-   "-:MeshPhongMaterial": "24a44cf3",
-   "-:MeshBasicMaterial": "d683e0f1",
-   "rob:MeshLambertMaterial": "4cbab628",
-   "irFar:MeshLambertMaterial": "32084b9b",
-   "crowd:MeshLambertMaterial": "b8b20857",
-   "ao:MeshBasicMaterial": "cef4ea8d",
-   "tyremarks:MeshBasicMaterial": "261b350a",
-   "roadwear:MeshLambertMaterial": "5fe9a624"
+   "-:MeshLambertMaterial": "aac7a3e",
+   "-:MeshPhongMaterial": "a975d05e",
+   "-:MeshBasicMaterial": "20655af6",
+   "rob:MeshLambertMaterial": "9f8b459",
+   "irFar:MeshLambertMaterial": "f5f136f",
+   "crowd:MeshLambertMaterial": "f605eee3",
+   "ao:MeshBasicMaterial": "47556bf6",
+   "tyremarks:MeshBasicMaterial": "c4dda458",
+   "roadwear:MeshLambertMaterial": "f162388d",
+   "life:MeshLambertMaterial": "5e12d6f0",
+   "lifeShadow:MeshBasicMaterial": "c7e07ec0",
+   "life:MeshBasicMaterial": "3f191ffd"
   }
  },
  "koror": {
