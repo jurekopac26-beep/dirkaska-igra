@@ -116,3 +116,4 @@
 5.00 STANJE: UKAZ 4.45 alarm zastoja CI (vrsta 161, od 17.07), 0 združenih v zadnji uri; golden 48457686006 še v vrsti; stara oznaka še #1637 (nočni, ne sproščam); Jqhn/MYfh še blokirani; samo PATCH.
 6.00 STANJE: UKAZ 5.45 (28 združenih od 0.00, vrsta 154 od 16.54, zasičenje); okno 3.30 0 združenih, golden 48457686006 še v vrsti; #1391 brez CI (push ustavljen z odločitvijo 1.30); Jqhn/MYfh še blokirani; samo PATCH.
 7.00 STANJE: UKAZ 6.45 (33 združenih od 0.00, vrsta 144 od 16.39); golden 48457686006 še v vrsti; #1391 še brez CI; Jqhn/MYfh še blokirani; samo PATCH.
+8.00 STANJE: UKAZ 7.45 (40 združenih od 0.00, vrsta 133 od 16.30); golden 48457686006 še v vrsti; #1391 še brez CI; Jqhn/MYfh še blokirani; samo PATCH.
