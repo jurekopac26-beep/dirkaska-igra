@@ -289,6 +289,17 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 2. Pol redkeje.
 3. Ne, odstrani skupino 117.
 
+### `dd-hiva` (9. 12. 2026, brez PR, odgovorjeno 9. 12. 2026)
+
+- Seja »Hiva: dan dirke« (UKAZ 15.55, #1627), veja `dodelava/hiva-dan-dirke`, nadaljevanje `claude/hiva-dan-dirke` (10. 12., gradnja na koncu `js/world-hiva.js`, brez preleta); raziskava `docs/proge/hiva-dan-dirke.md`.
+- Vprašanje: Katere prvine dneva dirke dobi Hiva? Do »ok« se na `main` nič ne pokaže; `?dan=A|B|C` pokaže možnost. Vse v meji zmogljivosti, fizika vožnje enaka.
+- Možnosti (kamera za avtom, ležeče; `docs/slike/hiva-dan-dirke/`):
+  1. A skromno: 17 zaprtih stranskih ulic (ovire, rumen znak, policist, ponekod policijski avto), nekaj redarjev ob startu; `A-2920`, `A-150`
+  2. B srednje (priporočeno): A in jeklene ograje pri treh vratih, ena vrsta gledalcev pri Zahodnih vratih, nadstreški, reševalno vozilo, stranišča, zastave ob cilju; `B-2920`, `B-150`
+  3. C polno: B in ograje pri vseh vratih, odri za kamere, trak, servisna vozila, več zastav; `C-2920`, `C-150`
+- **Odgovor** (9. 12. 2026, Matejeve odločitve 18.00 v #1627): **C (polno)**; privzeto vklopljeno, slika `C-1`.
+- Dodelava po odločitvi 18.20 (več raziskave): zbirno mesto (nadstreški z mizami, stranišča, vozila organizatorja, zastave, oder) je v B in C prestavljeno s starta na trg pred Zahodnimi vrati, kot po virih; prej / potem `C-150-prej` → `C-150`, `C-2920-prej` → `C-2920`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
@@ -350,3 +361,4 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+  - **Odgovor** (UKAZ 18.12, 9. 12. 2026): 1, ne zdaj; prelet pred startom pride v 2.0, preleti v meniju ostanejo. Hiva in njen dan dirke ostaneta brez preleta.
