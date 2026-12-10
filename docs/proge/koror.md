@@ -40,6 +40,7 @@ Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/
 - **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni.
 - **Odločitev uporabnika 24. 11. 2026**: samo priključki s količki. Ulic in dovozov v celi dolžini kot makadam (11 poti iz OSM, prej v ločeni datoteki obcestja) ni več.
 - **Zmogljivost**: na telefonu 148 klicev risanja na sliko (največ 170) in 365 tisoč oglišč (največ 571 tisoč) (`tests/golden/perf.json`); z ulicami v celi dolžini 149 klicev in 370 tisoč oglišč (največ 581 tisoč). Svet ima 1793 mrež kot prej in 26 tisoč oglišč manj (903 tisoč).
+- **Obcestje, skupina B** (odločitev 3. 12. 2026, P122; pregled 4. 12. 2026): **ni podatkov v OSM**. API OSM (`/api/0.6/map`, 6 kosov) na Main Street in mostu ima samo `lit=yes`, `lanes=2` in `surface=asphalt`: nobenih prehodov, znakov stop ali »daj prednost«, semaforjev, robnikov ali pločnikov (`sidewalk`); vira za smernike in puščice ni. Obcestje ostane, kot je.
 
 - **Podaljšava 9. 12. 2026** (odločitev Mateja: proge pod 1:30 podaljšane na ~1:30): cilj premaknjen ~500 m naprej po isti glavni cesti (OpenStreetMap) z roba mesta čez sedlo pod vrhom Tuker v vzhodni del Kororja; začetek in prvih 3,3 km nespremenjeni (višine do 0,2 m enake). Prej 3,30 km in zlata 1:20, zdaj 3,80 km in zlata 1:31. Tuker je vrh iz OpenStreetMap (prek Overture). Pred startom proge ni bilo mogoče podaljšati (cesta se na Babeldaobu razcepi v majhno zanko).
 
