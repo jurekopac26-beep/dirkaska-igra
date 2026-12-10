@@ -159,6 +159,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `killar-dan-dirke`
+
+Killar, Indija: dan dirke (`js/world-killar-obcestje.js`, veja `claude/killar-dan-dirke`; raziskava `docs/proge/killar-dan-dirke.md`). Dirke na tej cesti javno ni, zato je postavljeno, kot bi verjetno bilo: zapore treh priključnih cest (jeklene pregrade, policisti v kaki), redarji v oranžnem, reševalni vozili, trak samo tam, kjer stojijo ljudje; nič na strani prepada, brez napisov. Vse v kosih okolja, fizika vožnje nespremenjena. Slike (start, kontrola 1770 m, cilj): `docs/slike/killar-dan-dirke/A-0.webp`, `A-1770.webp`, `A-4395.webp`, `B-0.webp`, `B-1770.webp`, `B-4395.webp`, `C-0.webp`, `C-1770.webp`, `C-4395.webp`. Katera stopnja?
+
+1. **B srednje (priporočeno):** 26 ljudi, policijski avti na zaporah, trak, gasilniki, nadstreški na startu, kontrolah in cilju.
+2. A skromno: 18 ljudi, samo zapore, redarji in reševalni vozili.
+3. C polno: 61 ljudi (6 domačinov ob kmetijah), zadržani avtomobili, odrček, bager, stranišči in cisterna (največ 184 klicev, 475 tisoč oglišč).
+4. Ne, brez dneva dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

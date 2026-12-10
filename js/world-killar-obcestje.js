@@ -12,6 +12,8 @@
      game's road, 320 m on past the end blocks (laid from the road's last 8 m, so it starts square at the road's end).
    Where a way meets the road it stops at the asphalt's edge; its free ends and the buildings fade it into the ground.
    No new def.sideRoads, stubs or gaps: driving, physics and def.hills are unchanged.
+   The race day (CO.dan, at the end; docs/proge/killar-dan-dirke.md): closures on these ways, marshals, police, tape and vans as
+   static scenery; off until the decision (DAN.on false, ?dan=A|B|C for the shots).
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«), 22. 11. 2026
    =================================================================================================================================== */
 (function () {
@@ -190,4 +192,177 @@
       ctx.root.add(m); st.meshes++;
     }
   }
+
+  /* ---- the race day (CO.dan, called by js/world-killar.js after its spectators, before the trees, the rocks and the tufts, which keep off what
+     stands here): docs/proge/killar-dan-dirke.md. The road shut for the run where the side roads from OpenStreetMap meet it (the hill road to the
+     junction, its stretch east of the start line, the track past the road's end): steel barricades in red and white bands across them, a policeman
+     in khaki at each, cones before them; marshals in orange vests at the start, along the road on the hillside (never on a drop's side: there is
+     the fence and nobody), at the sharp bend and at the finish; a light jeep as the course car, a white rescue van with a red band at the start
+     and the finish, plain canopies. No lettering, no emblems. Three degrees (docs/vprasanja.md, killar-dan-dirke): A modest, B medium, C full.
+     Behind a flag: off until the decision (DAN), or chosen by the address (?dan=A|B|C, tools/shot.mjs --q dan=B). Everything is static scenery in
+     the builder's chunks (no new material, no new draw call) beside the road or across the side roads, out of the cars' reach: nothing here
+     collides. The people go into the builder's instanced crowd as staff. Own random stream: the builder's is not drawn from. ---- */
+  const DAN = { on: false, opt: 'B' };
+  const want = () => { let q = null; try { q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('dan') : null; } catch (_) { q = null; }
+    if (q === '0') return null; if (/^[ABC]$/.test(q || '')) return q; if (q === '1') return DAN.opt; return DAN.on ? DAN.opt : null; };
+  // a way's point d metres from its first point (rev: from its last), its direction (tx, tz) and its normal (nx, nz)
+  const wayAt = (W, d, rev) => {
+    const P = []; for (let k = 1; k + 1 < W.length; k += 2) P.push([W[k], W[k + 1]]); if (rev) P.reverse();
+    let acc = 0;
+    for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      if (acc + l >= d || k === P.length - 1) { const f = Math.min(1, Math.max(0, (d - acc) / l)), tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
+        return { x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, tx, tz, nx: tz, nz: -tx }; }
+      acc += l; }
+    return null;
+  };
+
+  function klDan(K, opt) {
+    const { box, clamp: cl, cone, crAt, crowdPut, cyl, parkedCar, rng } = API;
+    const T = K.T, R = rng(7351), { scen, sStart, sFin, CR, gy, near } = K, PI = Math.PI;
+    const B = opt === 'B' || opt === 'C', C = opt === 'C', sMax = (T.N - 3) * T.ds;
+    const WHITE = [0.94, 0.94, 0.91], RED = [0.8, 0.12, 0.1], STEEL = [0.64, 0.66, 0.68], POLE = [0.52, 0.52, 0.54], ORANGE = [0.97, 0.46, 0.08];
+    const KHAKI = [0.62, 0.55, 0.38], BLUE = [0.3, 0.45, 0.9], TENTS = [[0.92, 0.92, 0.9], [0.22, 0.42, 0.68], [0.86, 0.3, 0.18]];
+    const JEEP = [[0.86, 0.84, 0.78], [0.92, 0.92, 0.9], [0.7, 0.72, 0.6]], HELD = [[0.92, 0.92, 0.9], [0.78, 0.8, 0.82], [0.7, 0.16, 0.14], [0.86, 0.82, 0.7], [0.3, 0.42, 0.66]];
+    const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
+    const pick = (a) => a[Math.floor(R() * a.length)], G = (x, z) => scen.get(x, z);
+    const pt = (s, side, ex) => { const q = crAt(cl(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+      return { x, z, y: gy(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side, ex }; };
+    // no-go: a drop on that side within 12 m (the fence and the void: nothing and nobody there), the bridge over the Hangrung Nala, a gallery
+    const BR = (T.def.bridges || []).map(([a, b]) => [sStart + a - 15, sStart + b + 15]);
+    const noGo = (s, side) => { if (BR.some(([a, b]) => s > a && s < b)) return true;
+      for (let d = -12; d <= 12; d += T.ds) { const i = T.idx(cl(s + d, 0, sMax)); if ((T.dropAt && T.dropAt[side > 0 ? 1 : 0][i]) || (K.galAt && K.galAt[i])) return true; } return false; };
+    const hard = (x, z) => { for (const e of K.excl) { if (K.crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
+    const mine = [], taken = (x, z, r) => mine.some(m => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2);
+    const rough = (x, z, r) => { const a = gy(x + r, z), b = gy(x - r, z), c = gy(x, z + r), d = gy(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
+    const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
+    const free = (p, r, dd, mr) => !noGo(p.s, p.side) && near(p.x, p.z).dd >= dd && !hard(p.x, p.z) && !taken(p.x, p.z, r) && rough(p.x, p.z, r) <= (mr == null ? 0.8 : mr);
+    const claim = (p, r) => { mine.push([p.x, p.z, r]); K.exclPush(p.x, p.z, r + 0.6); return p; };
+    const spot = (sa, sb, side, exs, r, dd, mr) => { const st = sb >= sa ? 3 : -3; for (let s = sa; st > 0 ? s <= sb : s >= sb; s += st) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr)) return claim(p, r); } return null; };
+    const safe = (s) => noGo(s, 1) ? (noGo(s, -1) ? 0 : -1) : 1;   // the side to stand on (the hillside: the drops are all on the left)
+    const dq = (g, a, b, c, d, col, nn) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
+      g.quadO(a, b, c, d, col, [m[0] - nn[0], m[1], m[2] - nn[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + nn[0], m[1], m[2] + nn[1]]); };
+    const n = { marshals: 0, police: 0, people: 0, tape: 0, barricades: 0, cones: 0, vehicles: 0, canopies: 0, digger: 0 };
+
+    /* ---- the pieces ---- */
+    const man = (x, z, fx, fz, col, pose) => near(x, z).dd >= 0.5 && crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: pose || 0 }, 1);
+    const stand = (p, col, k) => { if (!p) return false; for (const ds of [0, 2, -2, 4, -4, 7, -7]) for (const de of [0, 0.8, 1.6, 2.6]) { const q = ds || de ? pt(p.s + ds, p.side, p.ex + de) : p;
+      if (!noGo(q.s, q.side) && !hard(q.x, q.z) && man(q.x, q.z, -q.ox, -q.oz, col)) { n[k]++; K.exclPush(q.x, q.z, 1); return true; } } return false; };
+    const marshal = (p) => stand(p, ORANGE, 'marshals'), police = (p) => stand(p, KHAKI, 'police');
+    const tape = (sa, sb, side, ex) => {   // red-and-white tape at 0.9 m on steel pins every 3 m, each span in four red and white pieces
+      let a = null;
+      for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (noGo(s, side) || near(p.x, p.z).dd < 0.4 || hard(p.x, p.z)) { a = null; continue; }
+        const g = G(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.1, 0.05, p.rot, POLE, null, true); K.exclPush(p.x, p.z, 0.8);
+        if (a) for (let k = 0; k < 4; k++) { const f0 = k / 4, f1 = (k + 1) / 4, L = (f) => [a.x + (p.x - a.x) * f, a.y + (p.y - a.y) * f + 0.86, a.z + (p.z - a.z) * f];
+          const A = L(f0), Bq = L(f1); dq(g, A, Bq, [Bq[0], Bq[1] + 0.07, Bq[2]], [A[0], A[1] + 0.07, A[2]], k % 2 ? WHITE : RED, [p.ox, p.oz]); }
+        a = p; n.tape++; }
+    };
+    const coneAt = (x, z, rot) => { const g = G(x, z), y = gy(x, z); box(g, x, y, z, 0.36, 0.04, 0.36, rot, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0);
+      cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.08); n.cones++; };
+    const trafficCone = (p) => coneAt(p.x, p.z, p.rot);
+    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+      const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+      for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
+      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.7, 4, col, lite(col, 1.1), p.rot + PI / 4); n.canopies++;
+    };
+    const table = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.75, p.rot, WHITE, null, true);
+      for (const d of [-0.8, 0.8]) box(g, p.x + p.tx * d, p.y - 0.02, p.z + p.tz * d, 0.05, 0.74, 0.6, p.rot, STEEL, null, true); };
+    const extinguisher = (p) => { const g = G(p.x, p.z); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.56, 6, RED, lite(RED, 1.1), 0.09); cyl(g, p.x, p.y + 0.54, p.z, 0.03, 0.08, 4, STEEL, STEEL, 0.03); };
+    const bar = (g, x, y, z, nx, nz, col) => box(g, x, y, z, 0.22, 0.12, 1.1, Math.atan2(nz, nx), col, col === RED ? BLUE : RED, true);   // (a light bar: its length across the car)
+    const jeep = (x, y, z, rot) => { parkedCar(G(x, z), x, y, z, rot, pick(JEEP), 3); n.vehicles++; };
+    const policeCar = (x, y, z, rot) => { const g = G(x, z); parkedCar(g, x, y, z, rot, WHITE, 3); box(g, x, y + 0.72, z, 4.3, 0.14, 1.9, rot, RED, null, true);
+      bar(g, x, y + 1.84, z, Math.cos(rot), Math.sin(rot), RED); n.vehicles++; };
+    const rescue = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z);   // white van, a red band, a light bar
+      parkedCar(g, p.x, y, p.z, rot, [0.92, 0.92, 0.9], 4); box(g, p.x, y + 0.8, p.z, 4.62, 0.18, 1.94, rot, RED, null, true);
+      bar(g, p.x, y + 1.86, p.z, Math.cos(rot), Math.sin(rot), RED); n.vehicles++; };
+    const toilet = (p) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox), col = [0.28, 0.5, 0.66];
+      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true); };
+    const tank = (p) => { const g = G(p.x, p.z), y = lowY(p, 1) - 0.02;   // a water tank on a low stand
+      box(g, p.x, y, p.z, 1.3, 0.5, 1.3, p.rot, STEEL, null, true); cyl(g, p.x, y + 0.5, p.z, 0.75, 1.5, 8, [0.22, 0.36, 0.58], [0.26, 0.42, 0.64], 0.75); };
+    const scaffold = (p) => {   // a 2.5 m camera stand with its operator
+      const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.1) - 0.05, H = 2.5 + p.y - y;
+      for (const [u, v] of [[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.07, H + 1, 0.07, p.rot, STEEL, null, true);
+      box(g, p.x, y + H, p.z, 2, 0.1, 2, p.rot, [0.56, 0.47, 0.34], null, true);
+      crowdPut(CR, p.x + p.ox * 0.2, y + H + 0.1, p.z + p.oz * 0.2, -p.ox, -p.oz, { col: [0.3, 0.4, 0.6], staff: true, pose: 0 }, 1);
+    };
+    const digger = (p) => {   // a backhoe loader parked for the landslides (yellow, a pale cab, the front bucket down, the arm folded behind); no brand
+      const g = G(p.x, p.z), r = p.rot, c = Math.cos(r), s = Math.sin(r), y = lowY(p, 2.2) + 0.02, YEL = [0.93, 0.7, 0.12], CAB = [0.78, 0.82, 0.84], TYRE = [0.32, 0.31, 0.3];
+      const at = (u, v) => [p.x + u * c - v * s, p.z + u * s + v * c];
+      for (const [u, v, rr] of [[-1.3, -0.95, 0.72], [-1.3, 0.95, 0.72], [1.25, -0.95, 0.5], [1.25, 0.95, 0.5]]) { const [x, z] = at(u, v); box(g, x, y, z, rr * 2, rr * 2, 0.45, r, TYRE, null, true); }
+      { const [x, z] = at(0, 0); box(g, x, y + 0.55, z, 3.6, 0.7, 1.7, r, YEL, null, true); }
+      { const [x, z] = at(1.25, 0); box(g, x, y + 1.25, z, 1.3, 0.55, 1.2, r, YEL, null, true); }
+      { const [x, z] = at(-0.6, 0); box(g, x, y + 1.25, z, 1.4, 1.55, 1.5, r, CAB, YEL, true); }
+      { const [x, z] = at(2.75, 0); box(g, x, y + 0.02, z, 0.6, 0.6, 2.3, r, YEL, null, true); }
+      { const [x, z] = at(-2.35, 0); box(g, x, y + 0.9, z, 1.4, 0.3, 0.3, r - 0.9, YEL, null, true); }
+      { const [x, z] = at(-2.6, 0); box(g, x, y + 0.1, z, 0.5, 0.6, 0.8, r, YEL, null, true); }
+      n.digger++; n.vehicles++;
+    };
+    const group = (sa, sb, side, ex, k) => {   // a few people behind the tape (the village above the road)
+      for (let j = 0; j < k; j++) { const p = pt(sa + (sb - sa) * (j + 0.5) / k + (R() - 0.5), side, ex + 0.8 + R() * 1.2); if (!free(p, 0.4, 2, 1.2)) continue;
+        if (man(p.x, p.z, -p.ox, -p.oz, pick(K.fans), R() < 0.2 ? 3 : 0)) { n.people++; K.exclPush(p.x, p.z, 0.8); } } };
+    // a steel barricade across a side road (2 m, two rails in red and white bands on two legs with feet), its length along (nx, nz)
+    const barricade = (x, z, nx, nz) => {
+      const g = G(x, z), y = gy(x, z), r = Math.atan2(nz, nx), rf = r + PI / 2;
+      for (const u of [-0.95, 0.95]) { const lx = x + nx * u, lz = z + nz * u; box(g, lx, y - 0.04, lz, 0.05, 1.08, 0.05, r, STEEL, null, true); box(g, lx, y - 0.02, lz, 0.6, 0.06, 0.07, rf, STEEL, null, true); }
+      for (const h of [0.5, 0.88]) for (let k = 0; k < 4; k++) { const u = -0.75 + k * 0.5; box(g, x + nx * u, y + h, z + nz * u, 0.5, 0.13, 0.04, r, k % 2 ? WHITE : RED, null, false); }
+      n.barricades++;
+    };
+    const stopAt = (x, z, fx, fz, col, k) => { for (const o of [0, 0.7, -0.7, 1.4, -1.4]) { const px = x + fz * o, pz = z - fx * o;
+      if (crowdPut(CR, px, gy(px, pz), pz, fx, fz, { col, staff: true, pose: 0 }, 1)) { n[k]++; return true; } } return false; };
+    // the road shut where a side road meets it: d metres out along the way (from its first point, rev: from its last), the barricades
+    // across it, cones before them, a policeman at the edge facing the side road's traffic; more with B and C
+    const closure = (W, rev, d) => {
+      const hw = WK[W[0]][0], q = wayAt(W, d, rev); if (!q) return;
+      for (const u of [-1, 0, 1]) barricade(q.x + q.nx * u * (hw - 1.1), q.z + q.nz * u * (hw - 1.1), q.nx, q.nz);
+      for (const u of [-1, 1]) coneAt(q.x + q.tx * 4 + q.nx * u * (hw - 0.7), q.z + q.tz * 4 + q.nz * u * (hw - 0.7), Math.atan2(q.tz, q.tx));
+      stopAt(q.x + q.nx * (hw + 0.9) + q.tx * 1.5, q.z + q.nz * (hw + 0.9) + q.tz * 1.5, q.tx, q.tz, KHAKI, 'police');
+      if (B) { const vx = q.x + q.tx * 13 + q.nx * hw * 0.45, vz = q.z + q.tz * 13 + q.nz * hw * 0.45, v = wayAt(W, d + 13, rev) || q;
+        policeCar(vx, gy(vx, vz) + 0.02, vz, Math.atan2(-v.tz, -v.tx)); coneAt(q.x + q.tx * 4, q.z + q.tz * 4, Math.atan2(q.tz, q.tx)); }
+      if (C) { stopAt(q.x - q.nx * (hw + 0.9) + q.tx * 2.5, q.z - q.nz * (hw + 0.9) + q.tz * 2.5, q.tx, q.tz, KHAKI, 'police');
+        for (const e of [24, 31]) { const h = wayAt(W, d + e, rev); if (!h) continue; const x = h.x - h.nx * hw * 0.45, z = h.z - h.nz * hw * 0.45;
+          parkedCar(G(x, z), x, gy(x, z) + 0.02, z, Math.atan2(-h.tz, -h.tx), pick(HELD), pick([0, 1, 3, 5])); n.vehicles++; } }
+    };
+
+    /* ---- the places ---- */
+    const SH = (T.names || []).find(e => /^Ostri/.test(e.n)), hp = SH ? sStart + SH.d : null;   // the sharp bend
+    const KM = (T.names || []).find(e => /^Kmetije/.test(e.n)), km = KM ? sStart + KM.d : null;   // the fields of the village above the road
+    const cps = T.cpS.filter(s => s > sStart + 40 && s < sFin - 40);
+    const posts = []; for (let s = sStart + 150; s < sFin - 60; s += C ? 220 : B ? 300 : 420) posts.push(s);
+
+    // the side roads (js/world-killar-obcestje.js: WAYS): the hill road and its stretch east (both from the junction), the track past the road's end
+    closure(WAYS[0], true, 22); closure(WAYS[1], false, 22); closure(WAYS[2], false, 34);
+    { const sd = safe(sStart); if (sd) {   // the start: a policeman and a marshal by the line, the course jeep and the rescue van before it
+      police(pt(sStart - 6, sd, 1.4)); marshal(pt(sStart + 8, sd, 1.4));
+      for (const s of [-1, 1]) { if (noGo(sStart - 18, s)) continue; const p = pt(sStart - 18, s, 0.4); if (free(p, 0.4, 0.3, 1)) { claim(p, 0.4); trafficCone(p); } }
+      const a = spot(sStart - 30, sStart - 80, sd, [4, 6, 9], 2.6, 3, 1.4); if (a) jeep(a.x, lowY(a, 2) + 0.02, a.z, a.rot);
+      const b = spot(sStart - 40, sStart - 100, sd, [4, 6, 9], 2.6, 3, 1.4); if (b) rescue(b, b.rot);
+      if (B) { const c = spot(sStart - 6, sStart - 40, sd, [3.5, 5, 7], 2, 2.5, 1.2); if (c) { canopy(c, TENTS[0]); table(pt(c.s, sd, c.ex - 1.6)); }
+        tape(sStart - 40, sStart + 30, sd, 2.2); }
+    } }
+    if (hp != null) { const sd = safe(hp); if (sd) {   // the sharp bend: two marshals on the hillside, a camera above them with C
+      marshal(pt(hp - 26, sd, 1.6)); marshal(pt(hp + 24, sd, 1.6));
+      if (B) tape(hp - 26, hp - 12, sd, 3.2);
+      if (C) { const s = spot(hp - 10, hp + 30, sd, [6, 8, 10], 1.5, 5, 1.6); if (s) scaffold(s); }
+    } }
+    for (const s of posts) { if (hp != null && Math.abs(s - hp) < 50) continue;   // the marshals' posts, on the hillside
+      const sd = safe(s); if (!sd) continue; const p = spot(s, s + 30, sd, [1.6, 2.4], 0.5, 1.2, 1.2); if (!p) continue; marshal(p);
+      if (B) { const e = pt(p.s - 2, sd, 0.9); if (free(e, 0.3, 0.6, 1.2)) { claim(e, 0.3); extinguisher(e); } }
+      if (C) marshal(pt(p.s + 3, sd, 2.2)); }
+    if (B) cps.forEach((s0) => { const sd = safe(s0 + 25); if (!sd) return; const c = spot(s0 + 16, s0 + 40, sd, [3.5, 5], 2, 2.5, 1.2);
+      if (c) { canopy(c, pick(TENTS)); marshal(pt(c.s - 3, sd, 1.4)); }
+      if (C) tape(s0 - 14, s0 + 12, sd, 2.2); });
+    if (C && km != null) { const sd = safe(km); if (sd) { tape(km - 16, km + 16, sd, 2.4); group(km - 14, km + 14, sd, 2.4, 6); marshal(pt(km - 20, sd, 1.6)); } }
+    if (C) { const a = sStart + 2560, b = sStart + 2740, sd = safe((a + b) / 2) || 1; const p = spot(a, b, sd, [5, 7, 9], 3, 4, 1.6) || spot(a, b, sd, [4, 6, 8, 11], 3, 3, 2.6) || (noGo((a + b) / 2, -sd) ? null : spot(a, b, -sd, [4, 6, 8], 3, 3, 2.6)); if (p) digger(p); }
+    { const pad = K.padF, sd = pad ? pad.sd : safe(sFin) || 1;   // the finish: marshals and cones past the line, the rescue van by the car park
+      for (const s of [-1, 1]) { if (noGo(sFin + 24, s)) continue; marshal(pt(sFin + 24, s, 1.6)); for (const d of [30, 36]) { const p = pt(sFin + d, s, 0.4); if (free(p, 0.4, 0.3, 1)) { claim(p, 0.4); trafficCone(p); } } }
+      const r = spot(sFin + 40, sFin + 90, sd, [3.5, 5, 7], 2.6, 3, 1.4); if (r) rescue(r, r.rot);
+      if (B) { const c = spot(sFin + 4, sFin + 40, sd, [3.5, 5], 2, 2.5, 1.2); if (c) canopy(c, TENTS[0]); tape(sFin - 40, sFin + 14, sd, 2.2); police(pt(sFin + 10, sd, 1.6)); }
+      if (C) { for (let k = 0; k < 2; k++) { const t = spot(sFin + 20 + k * 3, sFin + 80, sd, [5, 7, 9], 0.8, 4, 1.2); if (t) toilet(t); }
+        const w = spot(sFin + 30, sFin + 90, sd, [6, 8, 10], 1, 4, 1.2); if (w) tank(w);
+        const c2 = spot(sFin + 10, sFin + 50, sd, [4, 6], 2, 2.5, 1.2); if (c2) canopy(c2, TENTS[1]);
+        const r2 = spot(sFin + 50, sFin + 110, sd, [4, 6, 8], 2.6, 3, 1.4); if (r2) jeep(r2.x, lowY(r2, 2) + 0.02, r2.z, r2.rot + PI); }
+    }
+    return n;
+  }
+  CO.dan = function (K) { const opt = want(); return opt && K && K.T ? Object.assign(klDan(K, opt), { opt }) : null; };
+  CO.dan.DAN = DAN;
 })();

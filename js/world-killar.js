@@ -961,6 +961,8 @@
       for (const [n, a, b] of [['Slap Bear', -110, -15], ['Alpine', -60, 60]]) { const q = T.names.find(e => e.n.startsWith(n)); if (q) for (const sd of [-1, 1]) run(sStart + q.d + a, sStart + q.d + b, sd, { rows: 3, dens: 0.45, clump: 0.8, label: 'UN ' + n }); }
       for (let s = sStart + 300; s < sFin - 300; s += 520) { const sd = rpHash(Math.round(s), 7) < 0.5 ? -1 : 1; if (galAt[T.idx(s)]) continue; run(s, s + 24, sd, { rows: 2, dens: 0.35, clump: 0.9, label: 'UN group' }); }
     }
+    // the race day (js/world-killar-obcestje.js, CO.dan: off until the decision, ?dan=A|B|C): the closures, the marshals, the police, before the trees
+    const dan = UNK && World.killarObcestje && World.killarObcestje.dan ? World.killarObcestje.dan({ T, scen, sStart, sFin, CR, crSoft, excl, exclPush, fans, padF, padS, gy: unGround, near: vrNear, galAt }) : null;
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the forest (instanced per 96 m chunk): Engelmann spruce and subalpine fir (tall and narrow), groves of aspen on the gentler slopes (white trunks,
@@ -1214,7 +1216,7 @@
     crowdFinish(CR, root, out);
     let dropM = 0; if (T.dropAt) for (let i = 0; i < N; i++) dropM += (T.dropAt[0][i] | T.dropAt[1][i]) * T.ds;
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'killar', { gH: unGround, slope: unSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
-    out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n };   // (read by the tests)
+    out.stats = { trees: nTrees, nets: nNet, snowFences: nFence, snags: nSnag, shrubs: nShrub, logs: nLog, tufts: nTufts, flowers: nFlowers, animals: nBeast, turnouts: pulls.length, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, mines: nMine, posts: nPost, creeks: nCreek, galleries: GAL.length, drops: Math.round(dropM), sideRoads: out.stubStats.n, dan };   // (read by the tests)
     return out;
   }
 
