@@ -1,7 +1,7 @@
-**STANJE croatiadata · 8.00** (vsako uro, Matej 19.55; od 23.30 koordinacija vseh računov biketraveler, #1625)
+**STANJE croatiadata · 9.00** (vsako uro, Matej 19.55; od 23.30 koordinacija vseh računov biketraveler, #1625)
 
-**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam: **odločitev Mateja 1.30: 24 h brez novih sej s kodo** (velja O-8-8.8; brez pushev na čakajoče PR). Vrsta CI 133 (teče 9), najstarejši od 16.30 (UKAZ 7.45: zasičenje, vrsta se krči).
-**UKAZ 18.50 prebran**, prebrani tudi UKAZ 0.30, 0.45, 1.45, 2.45, 3.45, 4.45, 5.45, 6.45, 7.45, poročili Združevanja 3.45 in 4.25 ter odločitve 1.30, 1.34, 1.46 (vrstni red), 1.48. »Prejeto, croatiadata« na #1626 (7570991880).
+**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam: **odločitev Mateja 1.30: 24 h brez novih sej s kodo** (velja O-8-8.8; brez pushev na čakajoče PR). Vrsta CI 123 (teče 9), najstarejši od 16.29 (UKAZ 8.45: vrsta se krči).
+**UKAZ 18.50 prebran**, prebrani tudi UKAZ 0.30, 0.45, 1.45, 2.45, 3.45, 4.45, 5.45, 6.45, 7.45, 8.45, poročili Združevanja 3.45, 4.25 in 9.20, biketraveler 8.55 ter odločitve 1.30, 1.34, 1.46 (vrstni red), 1.48. »Prejeto, croatiadata« na #1626 (7570991880).
 
 **Prednost (1.30, 1.46):** #1722, #1734, nato Trki #608, #1391, #1704, #1710. Združevanje: okna 23.30, 3.30, 7.30, 11.30, 15.30, po #1734 vsaki 2 uri; paket do 12 (Trki do 6); izvaja biketraveler.
 **Teme croatiadata (0.04):** testi in lestvica, hitro nalaganje (I17), orodje za prekrivanje. Zagon po 24-urni zamrznitvi in varovalki vrste.
@@ -11,13 +11,14 @@
 **Teče:** nič s kodo.
 - Jqhn (#1503 Maracas) in MYfh (#1645 Chapman's Peak): blokirani, nepotisnjen spoj z `main`, čakata »Zavrzi« ali »Potisni«. Ne arhiviram.
 
-**KONEC od 7.00:** nič s kodo croatiadata. Združeni od 0.00: 40, v zadnji uri 7 (UKAZ 7.45); okno 3.30 še čaka golden.
+**KONEC od 8.00:** nič s kodo croatiadata. Združevanje 9.20: od 2.10 na `main` **48 PR** (UKAZ 8.45: v zadnji uri 8). Od 8.55 Združevanje vsaki 2 h (7.30–23.30 in 3.30), ob rdečem `main` preskok; biketraveler je zagnal sejo za rdeč `main` (kariera-pot, perf Ujarrás, world/#1694).
 - **Združevanje 3.45 (biketraveler):** na `main` od 2.10 **27 PR**, med njimi #1722, #1734, #1710. Konflikte (`docs/vrsta.md`, `js/sfx-okolje.js`) je razrešilo na vejah PR; teh commitov ne prepisujem. Sledi paket Trki #1704 + #608, nato #1629, #1391.
-- Stare oznake `v-delu:croatiadata`: #1560 in #1637 (nočna člana), #1131 (zamrznjena); ne sproščam.
+- #1560 in #1637 združena (9.20); stara oznaka `v-delu:croatiadata` ostaja samo na #1131 (zamrznjena), ne sproščam.
+- Naši PR s sporom z `main` (9.20, lastnik naj spoji `main`): #657 (nočni član), #1632 El Jem, #1456 Izoard; po zamrznitvi. #1520 cilja na `garaza/detajl-osnova`.
 - PR #1560 (nočni član): oznaka `v-delu:croatiadata` starejša od 24 h; ne sproščam (nočni člani se ne dotikam).
 
 **Opozorila:**
-- `main` rdeč do osvežitve golden; Testi in Stran čakata od 7.11. Golden 48457686006 (`actions/golden-osvezitev-1012`) v vrsti od 3.35.
+- `main` rdeč: kariera-pot, perf Ujarrás (462k > 460k), world/world2 (seja biketraveler); Testi in Stran čakata od 8.40. Golden 48457686006 (`actions/golden-osvezitev-1012`) v vrsti od 3.35.
 - #1391 (Trki): 2 h brez zagona CI, potreben push; odločitev 1.30 ga ustavi (partyslo 5.50). Odloči Matej ali biketraveler. Zamrznitev do ~1.30 11. 12.
 - #1663 Livorno: veja briše teste zamrznjenih prog; ne dotikam se.
 - #1516: pade 12 testov; #1517 Buriram: rebase in drugi push; #1356: `races.test.js` pade.
