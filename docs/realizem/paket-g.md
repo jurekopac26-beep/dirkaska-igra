@@ -137,3 +137,13 @@ Naslednji je kos 2 (kompleti rastja po podnebju), nato 3 in 4. Za naprej:
 - Letni mozaik ima še nekaj senc terena; starejše orodje (`tools/proga/proga.py`, `colours()`) jih deli ven in srednja tla postavi na 0,44.
 - Skupne spremembe videza samo za prave proge (brez `test` in `pending`); zamrznjene ostanejo do pike enake. Obremenitev drugih prog se ne poveča, fizika vožnje se ne spreminja.
 - Vprašanje za uporabnika (2–3 možnosti s slikami, zdaj in potem na Spa) še ni postavljeno: pride, ko so kosi 2–4 vidni v igri.
+
+### G · Quezaltepeque, Salvador (6. 12. 2026)
+
+Veja `realizem/g-quezaltepeque` (osnova `zbirna/realizem-g`), jure.kopac26, PR #1582. Vzorec dirkališča na skupnem graditelju (`js/world-rbring.js`: množilnik na materialu tal). Podrobnosti: `docs/proge/quezaltepeque.md`.
+
+- **Meritev** (pas 8–60 m, 65 odsekov): trava 50,6 %, drevesa 42,4 %, pozidano 4,5 %, grmovje 2,2 %; trava in pozidano se z `def.lc` ujemata (0,95 in 0,94), drevesa ne (0,36; v igri 7,4 % dreves, 39,5 % grmičevja).
+- **Odtenek (izbira A, 8. 12. 2026, privzet brez stikala):** odtenek tal ×1,113 / 0,967 / 1,293 in listja ×1,045 / 0,979 / 1,355; lava in tla ob hišah izvzeta (`QZ_TLA`). 235 klicev, 424 tisoč oglišč, kot prej.
+- **Možnost B** (drevesa po višini krošenj) ni izbrana; 9. 12. odstranjena.
+- **Odprto:** referenca sveta za `quezaltepeque` se osveži samo z `golden.yml`; prekrivanje z `dodelava/quezaltepeque` (#1323) v `js/world-quezaltepeque.js`.
+

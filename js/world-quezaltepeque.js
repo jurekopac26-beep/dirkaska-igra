@@ -71,6 +71,19 @@
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the houses and the car parks): the groves broadleaf trees with
   // palms and bushes; the scrub bushes, a tree here and there; on the old lava only low bushes, few; lone trees, palms and bushes in the open
+  /* Realizem G (docs/realizem/paket-g.md): the measured band 8–60 m from the road (tools/proga-podatki.py `cover`, ESA WorldCover 2021 and
+     the Sentinel-2 mosaic of the same year; 65 sections of 50 m; the frame of the track's data as it is: def.lc's grass on WorldCover's
+     grass with a correlation of 0.95 by section and side, its built-up land 0.94, no better with any shift; tools/quezaltepeque/meritev.py).
+     Tree cover 42.4 %, grass 50.6 %, built-up 4.5 %, shrubs 2.2 %. Only the hue of the plants moves (World.rastje.MOC): the ground by the
+     grass's colour, the leaves of the palms, the broadleaves and the bushes by the tree cover's (the bark and the coconuts as they were). */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.quezaltepeque) {
+    World.rastje.MERITVE.quezaltepeque = { podnebje: 'Aw', lat: 13.8095457, lon: -89.3328803, delez: { drevesa: 0.424, grmovje: 0.022, trava: 0.506, pozidano: 0.045 },
+      barva: { drevesa: 0x364435, grmovje: 0x42483a, trava: 0x4d4d40, pozidano: 0x65615b }, drevesa: ['listavec', 'palma', 'grmovje'] };
+  }
+  // the ground's multiplier of Realizem G as the builder measures it on this track (Render.world.rastje.tla; World.rastje.tla on the grass
+  // 8–60 m from the road). The builder puts it on the whole ground material, so the lava and the houses' pale ground, which are no plants,
+  // are divided by it beforehand and come out as they were (tools/quezaltepeque/izvoz.mjs prints the builder's and warns if they part).
+  const QZ_TLA = [1.113, 0.967, 1.293];
   const QZ_WOODS = {
     n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
@@ -142,6 +155,7 @@
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [2, 3, 6], recov: [0, 7, 10], photo: [0, 4, 7, 8, 10], jets: [SV[0], SV[1], SV[0]],   // (TV towers at the big corners, not at the second parts of the double corners)
       colMod: (P) => {   // the valley in the wet tropics: the grass green, darker and lighter in patches, the dry season's yellow in patches away from the track, the old lava black-brown and rough, the scrub darker, the houses' ground pale
+        const K = World.rastje && World.rastje.aktivna(API.T.def) ? QZ_TLA : [1, 1, 1];   // (Realizem G: what is no plant is divided by the ground's multiplier)
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(10, 30, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;
@@ -150,10 +164,10 @@
           if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));
             c[0] = lerp(c[0], lerp(1.2, 1.4, q) * v, dry * 0.7); c[1] = lerp(c[1], lerp(1.25, 1.35, q) * v, dry * 0.7); c[2] = lerp(c[2], lerp(0.7, 0.82, q) * v, dry * 0.7); }
           if (sc > 0) { const t = sc * 0.4; c[0] = lerp(c[0], 0.9 * v, t); c[1] = lerp(c[1], 1.1 * v, t); c[2] = lerp(c[2], 0.75 * v, t); }
-          if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.6 * v, t); c[1] = lerp(c[1], 1.5 * v, t); c[2] = lerp(c[2], 1.4 * v, t); }
+          if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.6 * v / K[0], t); c[1] = lerp(c[1], 1.5 * v / K[1], t); c[2] = lerp(c[2], 1.4 * v / K[2], t); }
           const lv = qzLava(x, z) * sstep(6, 14, dd == null ? 99 : dd);   // (the old lava: black-brown rock, rough, a little moss and grass in its cracks)
           if (lv > 0) { const r = 0.25 + 0.15 * P.n1(x * 2.6 + 30, z * 2.6 - 80) + 0.08 * m, g = sstep(0.62, 0.8, P.n3(x * 1.1 - 400, z * 1.1 + 70)) * 0.35;
-            c[0] = lerp(c[0], lerp(r * 1.5, 0.8, g), lv); c[1] = lerp(c[1], lerp(r, 0.9, g), lv); c[2] = lerp(c[2], lerp(r * 1.7, 0.6, g), lv); }   // (on the green ground colour: grey-brown)
+            c[0] = lerp(c[0], lerp(r * 1.5 / K[0], 0.8, g), lv); c[1] = lerp(c[1], lerp(r / K[1], 0.9, g), lv); c[2] = lerp(c[2], lerp(r * 1.7 / K[2], 0.6, g), lv); }   // (on the green ground colour: grey-brown)
         };
       } },
   });
