@@ -166,9 +166,10 @@
     const sk = API.T.def.sk || {}, R = rng(8123), P = API.NR;
     const near = (x, z) => { const q = nrNear(x, z); return q.i >= 0 && q.dd < 3; }, far = (x, z) => { const d = nrDist(x, z); return d > 90 || (d > 45 && R() < sstep(45, 90, d) * 0.75); };   // (thinning out past 45 m, none past 90 m)
     const wetIn = (x, z) => { for (const L of BRL) if (inPoly(L.poly, x, z) && polyDist(L.poly, x, z) > 0.8) return true; return false; };
-    const tuft = (x, z, s) => {
-      const dry = P.n3(x * 0.7 + 40, z * 0.7), cv = 0.9 + R() * 0.2, y = nrGround(x, z) - 0.05;
-      tu.add(x, y, z, R() * TAU, s * (1 + R() * 0.3), s * (1.1 + R() * 0.5), [lerp(0.4, 0.6, dry) * cv, lerp(0.52, 0.6, dry) * cv, lerp(0.24, 0.3, dry) * cv]); st.reeds++;
+    const H = World.buriramHooks, DS = H && typeof H.dry === 'function' ? H.dry() : null;   // (the dry season, js/world-realizem9.js: the wetlands' rank grass yellowed with the ground under it; the reeds at the pond's waterline stay green)
+    const tuft = (x, z, s, shore) => {
+      const dry = P.n3(x * 0.7 + 40, z * 0.7), cv = 0.9 + R() * 0.2, y = nrGround(x, z) - 0.05, c = [lerp(0.4, 0.6, dry) * cv, lerp(0.52, 0.6, dry) * cv, lerp(0.24, 0.3, dry) * cv];
+      tu.add(x, y, z, R() * TAU, s * (1 + R() * 0.3), s * (1.1 + R() * 0.5), DS && !shore ? DS.tint(c, true) : c); st.reeds++;
     };
     for (const { p, b } of brPolys(sk.wet, 0)) {
       for (let z = b[2]; z <= b[3]; z += 2.8) for (let x = b[0]; x <= b[1]; x += 2.8) {
@@ -185,7 +186,7 @@
           if (P.n1(lerp(ax, bx, t / len) * 2, lerp(az, bz, t / len) * 2) < 0.38) continue;
           const u = t / len, o = (R() - 0.3) * 3, x = lerp(ax, bx, u) - (bz - az) / len * o, z = lerp(az, bz, u) + (bx - ax) / len * o;
           if (near(x, z) || far(x, z) || excluded(x, z)) continue;
-          tuft(x, z, 0.9 + R() * 0.6);
+          tuft(x, z, 0.9 + R() * 0.6, true);
         }
       }
     }
@@ -308,9 +309,15 @@
       vid: [], poles: [-250, 200, 1], runoff: ['BURIRAM', 'ISAN', 'THAILAND'], straight: [-260, 160, 1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.62, 0.3, 0.22], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.62, 0.3, 0.22], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [1, 10], recov: [0, 2, 11], photo: [0, 2, 4, 8, 11], jets: [TH[0], [0.97, 0.97, 0.97], TH[2]],   // (TV towers at the big corners, not at the two kinks)
+      // (the dry season, as in colMod below: the mown verge inside the barriers yellowed too, its stripes kept)
+      verge: (cols, pr, nb) => { const H = World.buriramHooks, D = H && typeof H.dry === 'function' ? H.dry() : null; if (D) for (let k = 0; k <= nb + 1; k++) cols[k] = D.map(cols[k].slice(), 0); },
       colMod: (P) => {   // the plateau at the end of the rainy season: the circuit's watered lawns an even fresh green; the paddies a patchwork of golden and green rice, stubble and wet fields; the wetlands and the pond's margins rank and dark; the car parks dusty grey
         const sk = API.T.def.sk || {}, WET = brPolys(sk.wet, 0).concat(brPolys(sk.lakes, 1));
         const wet = (x, z) => { let w = 0; for (const { p, b } of WET) { if (x < b[0] - 10 || x > b[1] + 10 || z < b[2] - 10 || z > b[3] + 10) continue; w = Math.max(w, inPoly(p, x, z) ? 1 : sstep(10, 0, polyDist(p, x, z))); } return w; };
+        // the dry season (the game's winter; js/world-realizem9.js through World.buriramHooks.dry(): the satellite's hues of the yellowed grass
+        // by the track (near) and of the fields further out (far), each with its change of brightness, or nothing): the grass, the paddies
+        // and the wetlands keep their own light and dark and take the satellite's hue (DRY.map); the car parks stay grey
+        const H = World.buriramHooks, DRY = H && typeof H.dry === 'function' ? H.dry() : null;
         return (x, z, c, dd) => {
           dd = dd == null ? 99 : dd;
           const m = P.n3(x * 1.6 + 300, z * 1.6), v = 0.92 + 0.12 * m, k = 0.95 + (P.n5(x * 0.55 + 700, z * 0.55) - 0.5) * 0.14 + (m - 0.5) * 0.1;
@@ -325,6 +332,7 @@
           const w = WET.length ? wet(x, z) : 0;
           if (pd > 0) { const t = pd * far * (1 - w); if (t > 0) { const q = paddy(x, z, P); c[0] = lerp(c[0], q[0] * v, t); c[1] = lerp(c[1], q[1] * v, t); c[2] = lerp(c[2], q[2] * v, t); } }
           if (w > 0) { const t = w * 0.8; c[0] = lerp(c[0], 0.64 * v, t); c[1] = lerp(c[1], 0.74 * v, t); c[2] = lerp(c[2], 0.46 * v, t); }
+          if (DRY) DRY.map(c, sstep(DRY.d0, DRY.d1, dd));
           if (se > 0) { const t = se * 0.8 * far; c[0] = lerp(c[0], 1.75 * v, t); c[1] = lerp(c[1], 1.3 * v, t); c[2] = lerp(c[2], 2.2 * v, t); }
         };
       } },

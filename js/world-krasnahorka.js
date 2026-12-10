@@ -127,8 +127,12 @@
   // the guard rail on the right after the first hairpins (OSM barrier=guard_rail, 97 m), the bridge over the brook (OSM bridge, 5 m)
   const RAIL = [[-289.5, -153.6], [-271.7, -155.7], [-264.7, -159.6], [-246.7, -162.6], [-237.2, -162.6], [-221.2, -166.1], [-212.9, -167.6], [-208.3, -167.6], [-203.2, -166.8], [-198.8, -165.3], [-194.9, -163.4]];
   const BRIDGE = [[-696.4, 398.6], [-695.4, 393.3]];
-  // the small things on the verge (OSM nodes): bus stops, two information boards (generic: no text), a fire hydrant
-  const STOPS = [[-774.2, 906.2], [-1207.6, 1327.0], [-1267.7, 1307.3]], BOARDS = [[-18, -5.9], [-1175.1, 1320.6]], HYDRANT = [-1257.9, 1317.3];
+  // the small things on the verge (OSM nodes): the three STOP signs of the castle road (highway=stop, direction=backward: they face the traffic
+  // coming down from the castle, so the race up sees their backs; [x, z, the point they face]), the nature board by the start (generic: no
+  // text), the hiking guidepost below the castle (information=guidepost, ele 450: a post with blank white arrow boards, the marks of
+  // the two marked hiking trails that meet there (OSM route=hiking: yellow 8734, green 5719): a coloured bar between white), a fire hydrant; the picnic place in the wood at the start (leisure=picnic_table, leisure=firepit, amenity=waste_basket)
+  const STOPS = [[-773.3, 910.2, -791.8, 906.0], [-1206.3, 1331.3, -1237.2, 1318.2], [-1266.0, 1311.6, -1291.2, 1302.8]], BOARDS = [[-18, -5.9]], GUIDE = [-1175.1, 1320.6], HYDRANT = [-1257.9, 1317.3];
+  const PICNIC = { table: [-39.2, 24.4], fire: [-37.0, 22.6], bin: [-39.9, 21.1] };
   const CHAPEL = [-1390.3, 1399.5];   // (the wayside chapel under the castle: def.bld's, drawn here)
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -165,13 +169,31 @@
         box(scen.get(p[0], p[1]), (p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2, Math.hypot(q[0] - p[0], q[1] - p[1]) + 0.05, 1.05, 0.3, Math.atan2(q[1] - p[1], q[0] - p[0]), con, conT, true);
       } }
 
-    // the bus stops: a grey pole, a plain blue plate with a white rim; the information boards: two wooden posts, a brown board; the red hydrant
-    for (const [ox, oz] of STOPS) { const [x, z, hd] = verge(ox, oz, 1.2), y = gH(x, z) - 0.2, g = scen.get(x, z);
-      box(g, x, y, z, 0.07, 2.7, 0.07, hd, [0.62, 0.63, 0.65], null, true);
-      box(g, x, y + 2.15, z, 0.5, 0.5, 0.04, hd + Math.PI / 2, [0.94, 0.95, 0.96]); box(g, x, y + 2.19, z, 0.42, 0.42, 0.06, hd + Math.PI / 2, [0.12, 0.33, 0.66]); }
+    // the STOP signs: a grey post, the red octagon with its white rim and the white bar of the word on the face, grey on the back; the
+    // nature board: two wooden posts, a brown board; the guidepost: a grey post, three blank white arrow boards, the yellow and the green trail marks; the red hydrant
+    const oct = (g, cx, cy, cz, ux, uz, fx, fz, r, d, col) => { for (let k = 0; k < 8; k++) { const a0 = (k + 0.5) / 8 * Math.PI * 2, a1 = (k + 1.5) / 8 * Math.PI * 2;
+      g.triO([cx + fx * d, cy, cz + fz * d], [cx + ux * Math.cos(a0) * r + fx * d, cy + Math.sin(a0) * r, cz + uz * Math.cos(a0) * r + fz * d],
+        [cx + ux * Math.cos(a1) * r + fx * d, cy + Math.sin(a1) * r, cz + uz * Math.cos(a1) * r + fz * d], col, [cx - fx, cy, cz - fz]); } };
+    for (const [x0, z0, tx, tz] of STOPS) { const n = near(x0, z0), [x, z] = n.i >= 0 && n.dd < 3.2 ? verge(x0, z0, 1.0) : [x0, z0], y = gH(x, z) - 0.2, g = scen.get(x, z);
+      let fx = tx - x, fz = tz - z; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; const ux = -fz, uz = fx, cy = y + 2.25, wh = [0.95, 0.95, 0.94];
+      box(g, x, y, z, 0.07, 2.6, 0.07, 0, [0.62, 0.63, 0.65], null, true);
+      oct(g, x, cy, z, ux, uz, -fx, -fz, 0.4, 0.05, [0.5, 0.52, 0.53]); oct(g, x, cy, z, ux, uz, fx, fz, 0.4, 0.05, wh); oct(g, x, cy, z, ux, uz, fx, fz, 0.36, 0.06, [0.76, 0.08, 0.08]);
+      box(g, x + fx * 0.065, cy - 0.06, z + fz * 0.065, 0.44, 0.12, 0.01, Math.atan2(uz, ux), wh); }
     for (const [ox, oz] of BOARDS) { const [x, z, hd] = verge(ox, oz, 1.8), y = gH(x, z) - 0.2, g = scen.get(x, z), r = hd + Math.PI / 2, c = Math.cos(r), s = Math.sin(r);
       for (const t of [-0.7, 0.7]) box(g, x + c * t, y, z + s * t, 0.1, 2.0, 0.1, r, [0.42, 0.3, 0.2], null, true);
       box(g, x, y + 0.95, z, 1.6, 0.95, 0.08, r, [0.4, 0.29, 0.2], [0.36, 0.26, 0.18]); box(g, x, y + 1.95, z, 1.85, 0.12, 0.35, r, [0.36, 0.26, 0.18]); }
+    { const [x, z, hd] = verge(GUIDE[0], GUIDE[1], 1.6), y = gH(x, z) - 0.2, g = scen.get(x, z), wb = [0.94, 0.94, 0.92], wbB = [0.86, 0.86, 0.84], wh = [0.95, 0.95, 0.94];
+      box(g, x, y, z, 0.09, 2.8, 0.09, hd, [0.6, 0.61, 0.63], null, true);
+      for (const [h, a] of [[2.45, hd], [2.2, hd + Math.PI], [1.95, hd + 0.9]]) box(g, x + Math.cos(a) * 0.32, y + h, z + Math.sin(a) * 0.32, 0.6, 0.16, 0.03, a, wb, wbB);
+      for (const [h, col] of [[1.55, [0.92, 0.76, 0.12]], [1.3, [0.14, 0.52, 0.24]]]) { box(g, x, y + h, z, 0.12, 0.2, 0.12, hd, wh); box(g, x, y + h + 0.07, z, 0.125, 0.06, 0.125, hd, col); } }
+    // the picnic place: a wooden table with its two benches, the fire pit's ring of stones, a bin on a post
+    { const wd = [0.5, 0.36, 0.24], wdT = [0.58, 0.43, 0.29], [tx, tz] = PICNIC.table, ty = gH(tx, tz) - 0.05, g = scen.get(tx, tz), a = 0.4, c = Math.cos(a), s = Math.sin(a);
+      box(g, tx, ty + 0.7, tz, 1.8, 0.06, 0.8, a, wd, wdT); for (const t of [-0.7, 0.7]) box(g, tx + c * t, ty, tz + s * t, 0.08, 0.7, 0.7, a, wd, null, true);
+      for (const v of [-0.7, 0.7]) box(g, tx - s * v, ty + 0.42, tz + c * v, 1.8, 0.05, 0.28, a, wd, wdT);
+      const [fx, fz] = PICNIC.fire, fy = gH(fx, fz) - 0.1, st = [0.55, 0.54, 0.51];
+      for (let k = 0; k < 8; k++) { const b = k / 8 * Math.PI * 2; box(g, fx + Math.cos(b) * 0.55, fy, fz + Math.sin(b) * 0.55, 0.32, 0.22, 0.24, b, st, st); }
+      cyl(g, fx, fy, fz, 0.42, 0.12, 8, [0.2, 0.18, 0.16]);
+      const [bx, bz] = PICNIC.bin, by = gH(bx, bz) - 0.1; box(g, bx, by, bz, 0.07, 0.9, 0.07, 0, [0.45, 0.46, 0.48], null, true); cyl(g, bx, by + 0.45, bz + 0.06, 0.2, 0.45, 8, [0.4, 0.44, 0.4]); }
     { const [x, z] = verge(HYDRANT[0], HYDRANT[1], 1.0), y = gH(x, z) - 0.1, g = scen.get(x, z);
       cyl(g, x, y, z, 0.11, 0.75, 8, [0.78, 0.14, 0.12]); cone(g, x, y + 0.75, z, 0.13, 0.14, 8, [0.78, 0.14, 0.12], [0.7, 0.12, 0.1], 0); }
 
@@ -181,7 +203,8 @@
       gable(g, x, y + 3.4, z, 4.0, 3.7, 2.4, a, [0.3, 0.27, 0.25], [0.92, 0.91, 0.87]);
       const n = near(x, z), ux = Math.cos(a), uz = Math.sin(a), sd = n.i >= 0 && ((T.px[n.i] - x) * ux + (T.pz[n.i] - z) * uz) < 0 ? -1 : 1;   // (the gable end nearer the road)
       const fx = x + ux * sd * 1.82, fz = z + uz * sd * 1.82, vx = -uz * 0.5, vz = ux * 0.5;
-      g.quadO([fx - vx, y + 0.3, fz - vz], [fx + vx, y + 0.3, fz + vz], [fx + vx, y + 2.5, fz + vz], [fx - vx, y + 2.5, fz - vz], [0.16, 0.14, 0.13], [x, y + 1.5, z]); }
+      g.quadO([fx - vx, y + 0.3, fz - vz], [fx + vx, y + 0.3, fz + vz], [fx + vx, y + 2.5, fz + vz], [fx - vx, y + 2.5, fz - vz], [0.16, 0.14, 0.13], [x, y + 1.5, z]);
+      ctx.CR.block(x, z, 4.6, 4.2, a); }   // (no one stands in it)
 
     // the castle's hill: bare limestone, grey rock breaking through the dry grass, on its slopes 60–150 m from the castle; by the last climb
     // too (from 9 m off the road: what the camera behind the car sees of the bare hill), never on the road's own verge
@@ -206,9 +229,8 @@
     pads: () => [{ x: -512, z: 324, r: 38, b: 24, h: 32.5 }, { x: -464, z: 336, r: 12, b: 16, h: 31.5 }, { x: -456, z: 305, r: 10, b: 14, h: 31 }]
       .map(p => ({ ...p, x: p.x + DX, z: p.z + DZ, h: p.h + DY })),
     excl: [[CX + DX, CZ + DZ, 60]],
-    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58 && Math.hypot(x - DX + 472.2, z - DZ - 366) > 1,   // (the castle's own; the small chapel below the gate stays)
+    bldOmit: (x, z) => Math.hypot(x - DX - CX, z - DZ - CZ) < 58,   // (the castle's own and the chapel below the gate: castle() and okolica() draw them)
     tileR2: 400,   // (the coarse terrain out to the village below the castle: its houses stand 225–370 m from the road)
-    ownBld: (x, z) => Math.hypot(x - CHAPEL[0], z - CHAPEL[1]) < 1,
-    extra: (ctx) => { castle(ctx); okolica(ctx); },
+    extra: (ctx) => { castle(ctx); okolica(ctx); if (World.ext.krasnahorkaDan) World.ext.krasnahorkaDan(ctx); },   // (the race day: js/world-krasnahorka-dan.js)
   });
 })();

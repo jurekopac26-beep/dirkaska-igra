@@ -59,15 +59,45 @@ def widths():
 NAMES = [
     ('Zahodna vrata', 150, ['Across the square before the west gate!', 'The west gate on the right, the old town behind the walls!']),
     ('Ob obzidju', 330, ['Along the old mud-brick walls!', 'The walls right beside you, ten metres of them!']),
+    # (OSM: leisure=park beside the road, a memorial in it 45 m off, a pond 33 m off just ahead)
+    ('Park s spomenikom', 550, ['The little park under the north walls, a memorial among the trees!', 'Past the park, the pond just ahead!']),
     ('Severna vrata', 760, ['Past the north gate!', 'The north gate, and out to the east!']),
+    # (OSM: the round defensive towers of the north-east wall, 38-43 m off across the open ground)
+    ('Severovzhodni stolpi', 905, ['The round towers of the north-east wall across the way!', 'Tower after tower along the old wall!']),
     ('Zunanje mesto', 1150, ['Through the streets of the outer town!', 'Out in the outer town, flat roofs and poplars!']),
+    # (OSM: the madrasa and graves known as the four warriors, right by the road in the outer town; a small minaret by its mosque)
+    ('Stara medresa', 1300, ['The old madrasa of the outer town, its little minaret by the road!', 'An old madrasa and its graves, right beside you!']),
+    # (OSM: amenity=school 47 m off, in the outer town)
+    ('Ob šoli', 1530, ['Past a school of the outer town!', 'By the school, and the outer town goes on!']),
+    # (OSM: the caravanserai and the covered bazaar beside it, 18 m off, before the east gate)
+    ('Karavanseraj', 1830, ['The old caravanserai, the traders of the desert stopped here!', 'Past the caravanserai and its covered bazaar!']),
     ('Vzhodna vrata', 1975, ['Back past the east gate!', 'The east gate, the market by the walls!']),
     ('Pod minaretom', 2080, ['The tall minaret over the walls!', 'Look up: the old minaret above the town!']),
+    # (OSM: the towers of the east wall 15-18 m off, on the right)
+    ('Ob vzhodnem obzidju', 2221, ['Along the east wall, the towers right beside you!', 'The east wall on the right, its towers flash by!']),
     ('Južna vrata', 2410, ['The south gate, and along the south wall!', 'Past the south gate!']),
     ('Ob južnem obzidju', 2620, ['Along the south wall, the towers flash by!', 'Down the south wall to the last corner!']),
+    # (OSM: leisure=playground 22 m off and a kindergarten 23 m off, on the last stretch)
+    ('Otroško igrišče', 2851, ['Past the playground and the kindergarten!', 'The playground on the last stretch!']),
 ]
 EN_NAMES = {'Zahodna vrata': 'West Gate', 'Ob obzidju': 'Along the Walls', 'Severna vrata': 'North Gate', 'Zunanje mesto': 'Outer Town',
-            'Vzhodna vrata': 'East Gate', 'Pod minaretom': 'Under the Minaret', 'Južna vrata': 'South Gate', 'Ob južnem obzidju': 'Along the South Wall'}
+            'Park s spomenikom': 'Park with a Memorial', 'Stara medresa': 'Old Madrasa', 'Karavanseraj': 'Caravanserai',
+            'Vzhodna vrata': 'East Gate', 'Pod minaretom': 'Under the Minaret', 'Južna vrata': 'South Gate', 'Ob južnem obzidju': 'Along the South Wall',
+            'Severovzhodni stolpi': 'North-East Towers', 'Ob šoli': 'By the School', 'Ob vzhodnem obzidju': 'Along the East Wall',
+            'Otroško igrišče': 'Playground'}
+
+# ---- the commentator's own lines (def.comm, js/game.js ownLine): a lap race round the walls of the old town; places only, no people ----
+COMM = {
+    'intro': ['Welcome to {track}! {laps} laps round the walls of the old town, {cars} cars, and you start {grid}.',
+              'Good afternoon from {track}, an oasis between two deserts! {laps} laps round the mud-brick walls, and you line up {grid}.',
+              'Here we are at {track}, under the walls of the old town and its minarets. {cars} cars, {laps} laps, you start {grid}.'],
+    'introOne': ['Welcome to {track}! One lap round the walls of the old town, {cars} cars, and you start {grid}.'],
+    'go': ['Lights out, and away they go across the square before the west gate!', "And they're off, the walls on the right!",
+           'Green light! Into the dust of the square, and up to the walls!'],
+    'lap': ['Lap {lap} of {laps}, round the walls again.', 'Into lap {lap}. Past the west gate once more!', "That's lap {lap}. Mind the walls."],
+    'final': ['Final lap round the old town! Give it everything!', 'Last lap! One more time past the four gates!', 'One lap to go, the walls and the minarets one last time!'],
+    'win': ['Chequered flag under the walls of the old town! Victory!', 'And you win it! What a drive round the walls of the old town!'],
+}
 
 # ---- the commentator's own lines (def.comm, js/game.js ownLine): a lap race round the walls of the old town; places only, no people ----
 COMM = {

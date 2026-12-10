@@ -5,6 +5,8 @@
    How: World.ext.isuna is wrapped (as js/world-isuna-obcestje.js does); while it runs, World.gore.build gets this file's ownBld (every
    house of def.bld is drawn here, gore keeps its collision block), keepOut (no trees on the terraces, the temple's plot) and extra.
    Drawn:
+     the footbridge beside the chain bridge (OSM w452848827, bridge=yes; about 44 m): a cable suspension footbridge, its form assumed (steel
+     portals, sagging main cables, a plank deck 1.2 m wide, handrails), lungta along its cables;
      the houses (def.bld, OpenStreetMap): the Paro valley's farmhouse (research in docs/proge/isuna.md): a stone plinth, the ground floor
      of whitewashed rammed earth or stone with small windows, the upper floor wider, with a timber bay of windows (rabsel) on the side
      facing the road, a painted cornice (red-brown), the open loft under a low gable roof of corrugated metal (grey, green, red, blue-
@@ -32,6 +34,7 @@
   const TAMCHOG = { x: -1421, z: 89, L: 14, W: 10 };               // (OSM node 4502255223; its outline assumed)
   const PARK = [-1419.9, 257.1];                                   // (the car park by the chain bridge: def.pulls)
   const GATE = [-1385.3, 261.2];                                   // (the bridge's near gatehouse, js/world-isuna.js)
+  const FOOT = [-1377.9, 268.6, -1335.3, 256.6];                    // (the newer footbridge beside it: OSM w452848827, bridge=yes; near end, far end)
   // the cropland strips (ESA WorldCover 2021, class 40): [x west end, x east end, z middle] (18.4 m deep in z), flat
   const CROP = [-3600.3,-3559.1,119.8,-3559.1,-3526.1,119.8,-3616.8,-3575.6,138.2,-3575.6,-3534.4,138.2,-3616.8,-3575.6,156.6,-3575.6,-3550.9,156.6,-3616.8,-3592.1,175,-3443.7,-3402.5,193.5,-3402.5,-3377.8,193.5,-3583.8,-3542.6,211.9,-3542.6,-3526.1,211.9,-3468.5,-3427.3,211.9,-3427.3,-3386,211.9,-3386,-3344.8,211.9,-3344.8,-3303.6,211.9,-3303.6,-3287.2,211.9,-3608.6,-3567.3,230.3,-3567.3,-3534.4,230.3,-3476.7,-3435.5,230.3,-3435.5,-3394.3,230.3,-3394.3,-3353.1,230.3,-3353.1,-3311.9,230.3,-3311.9,-3270.7,230.3,-3592.1,-3567.3,248.8,-3476.7,-3435.5,248.8,-3435.5,-3394.3,248.8,-3394.3,-3353.1,248.8,-3353.1,-3311.9,248.8,-3311.9,-3270.7,248.8,-3616.8,-3575.6,267.2,-3575.6,-3534.4,267.2,-3534.4,-3493.2,267.2,-3493.2,-3452,267.2,-3452,-3410.8,267.2,-3410.8,-3369.6,267.2,-3369.6,-3328.4,267.2,-3328.4,-3287.2,267.2,-3105.9,-3064.6,267.2,-3064.6,-3039.9,267.2,-3616.8,-3575.6,285.6,-3575.6,-3534.4,285.6,-3534.4,-3493.2,285.6,-3493.2,-3452,285.6,-3452,-3410.8,285.6,-3410.8,-3369.6,285.6,-3369.6,-3328.4,285.6,-3105.9,-3064.6,285.6,-3064.6,-3023.4,285.6,-3023.4,-2982.2,285.6,-3616.8,-3575.6,304,-3575.6,-3534.4,304,-3534.4,-3493.2,304,-3493.2,-3452,304,-3452,-3410.8,304,-3410.8,-3369.6,304,-3369.6,-3328.4,304,-3188.3,-3147.1,304,-3147.1,-3105.9,304,-3081.1,-3039.9,304,-3039.9,-2998.7,304,-2998.7,-2957.5,304,-3616.8,-3575.6,322.5,-3575.6,-3534.4,322.5,-3534.4,-3493.2,322.5,-3493.2,-3452,322.5,-3452,-3410.8,322.5,-3410.8,-3369.6,322.5,-3196.5,-3155.3,322.5,-3155.3,-3114.1,322.5,-3114.1,-3097.6,322.5,-3048.2,-3007,322.5,-3007,-2965.8,322.5,-2965.8,-2941,322.5,-3616.8,-3575.6,340.9,-3550.9,-3509.7,340.9,-3509.7,-3468.5,340.9,-3468.5,-3427.3,340.9,-3427.3,-3386,340.9,-3204.7,-3163.5,340.9,-3163.5,-3122.3,340.9,-3122.3,-3089.4,340.9,-3616.8,-3600.3,359.3,-3575.6,-3542.6,359.3,-3534.4,-3493.2,359.3,-3493.2,-3452,359.3,-3452,-3410.8,359.3,-3410.8,-3369.6,359.3,-3369.6,-3353.1,359.3,-3237.7,-3196.5,359.3,-3196.5,-3155.3,359.3,-3155.3,-3114.1,359.3,-3114.1,-3072.9,359.3,-3616.8,-3600.3,377.8,-3592.1,-3550.9,377.8,-3550.9,-3509.7,377.8,-3509.7,-3468.5,377.8,-3468.5,-3427.3,377.8,-3427.3,-3386,377.8,-3386,-3344.8,377.8,-3344.8,-3311.9,377.8,-3295.4,-3254.2,377.8,-3254.2,-3213,377.8,-3213,-3171.8,377.8,-3171.8,-3130.6,377.8,-3130.6,-3089.4,377.8,-3608.6,-3567.3,396.2,-3567.3,-3526.1,396.2,-3526.1,-3484.9,396.2,-3484.9,-3443.7,396.2,-3443.7,-3402.5,396.2,-3402.5,-3361.3,396.2,-3361.3,-3320.1,396.2,-3320.1,-3278.9,396.2,-3278.9,-3237.7,396.2,-3237.7,-3196.5,396.2,-3196.5,-3155.3,396.2,-2743.2,-2710.3,396.2,-3616.8,-3575.6,414.6,-3575.6,-3534.4,414.6,-3534.4,-3493.2,414.6,-3493.2,-3452,414.6,-3452,-3410.8,414.6,-3410.8,-3369.6,414.6,-3369.6,-3328.4,414.6,-3328.4,-3287.2,414.6,-3287.2,-3262.4,414.6,-3229.5,-3196.5,414.6,-2751.5,-2710.3,414.6,-2710.3,-2693.8,414.6,-3616.8,-3575.6,433,-3575.6,-3534.4,433,-3534.4,-3493.2,433,-3493.2,-3452,433,-3452,-3410.8,433,-3410.8,-3369.6,433,-3369.6,-3328.4,433,-3122.3,-3081.1,433,-3081.1,-3064.6,433,-2743.2,-2702,433,-2702,-2685.6,433,-3616.8,-3575.6,451.5,-3575.6,-3534.4,451.5,-3534.4,-3493.2,451.5,-3493.2,-3452,451.5,-3452,-3427.3,451.5,-3122.3,-3081.1,451.5,-3081.1,-3039.9,451.5,-2743.2,-2702,451.5,-2702,-2669.1,451.5,-3616.8,-3575.6,469.9,-3575.6,-3534.4,469.9,-3534.4,-3493.2,469.9,-3493.2,-3476.7,469.9,-3130.6,-3089.4,469.9,-3089.4,-3048.2,469.9,-3048.2,-3023.4,469.9,-2726.8,-2685.6,469.9,-2685.6,-2652.6,469.9,-2471.3,-2430.1,469.9,-2430.1,-2413.6,469.9,-3616.8,-3575.6,488.3,-3575.6,-3534.4,488.3,-3534.4,-3517.9,488.3,-3130.6,-3089.4,488.3,-3089.4,-3048.2,488.3,-3048.2,-3007,488.3,-3007,-2982.2,488.3,-2710.3,-2669.1,488.3,-2652.6,-2619.6,488.3,-2529,-2487.8,488.3,-2487.8,-2446.6,488.3,-2446.6,-2413.6,488.3,-3616.8,-3583.8,506.8,-3114.1,-3072.9,506.8,-3015.2,-2982.2,506.8,-2660.8,-2619.6,506.8,-2619.6,-2578.4,506.8,-2578.4,-2537.2,506.8,-2537.2,-2496,506.8,-2496,-2454.8,506.8,-2454.8,-2413.6,506.8,-3089.4,-3072.9,525.2,-3015.2,-2990.5,525.2,-2644.4,-2603.1,525.2,-2603.1,-2561.9,525.2,-2561.9,-2520.7,525.2,-2520.7,-2479.5,525.2,-2479.5,-2438.3,525.2,-2438.3,-2421.8,525.2,-2627.9,-2586.7,543.6,-2586.7,-2553.7,543.6,-2545.5,-2504.3,543.6,-2504.3,-2463,543.6,-2463,-2446.6,543.6,-2586.7,-2561.9,562,-2545.5,-2504.3,562,-2504.3,-2479.5,562];
   const DEEP = 18.4;
@@ -45,7 +48,7 @@
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0 };
+  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0 };
 
   // the footprint's lowest and highest ground
   const lowHigh = (x, z, L, W, ang) => { const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
@@ -165,6 +168,45 @@
     return { lo, top: y + 1.9 };
   }
 
+  // ---- the footbridge beside the chain bridge (OSM w452848827): a cable suspension footbridge, as the newer ones over Bhutan's rivers; its
+  // form assumed (OSM gives only the line): concrete abutments, a steel portal at each end, two main cables sagging from the portals' tops, hangers
+  // every 2 m, a deck of planks 1.2 m wide that sags a little, two handrail cables; strings of lungta hung along both main cables ----
+  const STEEL = [0.55, 0.56, 0.57], CONC = [0.62, 0.6, 0.56], PLANK = [0.42, 0.33, 0.24];
+  function footbridge(ctx) {
+    const [ax, az, bx, bz] = FOOT, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz, nz = ux, ang = Math.atan2(uz, ux);
+    const at = (t, o) => [ax + ux * t + nx * o, az + uz * t + nz * o], W = 1.2, g = ctx.scen.get((ax + bx) / 2, (az + bz) / 2);
+    const yA = vrGround(ax, az) + 0.6, yB = vrGround(bx, bz) + 0.6, sag = 0.02 * L;
+    const dy = (u) => { const [x, z] = at(u * L, 0); return Math.max(yA + (yB - yA) * u - sag * 4 * u * (1 - u), vrGround(x, z) + 0.6); };
+    const cy = (u) => yA + (yB - yA) * u + 1.25 + 1.0 * (2 * u - 1) ** 2;   // (the main cables: 2.25 m above the deck at the portals, 1.25 m at the middle)
+    // the abutments and the portals
+    for (const [u, t] of [[0, -1.2], [1, L + 1.2]]) {
+      const [cx, cz] = at(t, 0), y = u ? yB : yA, lo = Math.min(vrGround(cx, cz), y) - 0.6;
+      box(g, cx, lo, cz, 2.6, y - lo, W + 1.2, ang, CONC, tint(CONC, 1.1), true);
+      for (const sd of [-1, 1]) { const [px, pz] = at(u ? L : 0, sd * (W / 2 + 0.15)); box(g, px, y, pz, 0.16, 2.35, 0.16, ang, STEEL, STEEL, true); }
+      const [px, pz] = at(u ? L : 0, 0); box(g, px, y + 2.2, pz, 0.16, 0.16, W + 0.46, ang, STEEL, STEEL, true);
+    }
+    // the deck, the cables, the hangers (step boxes, as the chain bridge's)
+    const n = Math.ceil(L / 1.0);
+    for (let k = 0; k < n; k++) {
+      const um = (k + 0.5) / n, [mx, mz] = at(um * L, 0), seg = L / n + 0.04, d = dy(um), c = cy(um);
+      box(g, mx, d - 0.12, mz, seg, 0.12, W, ang, PLANK, tint(PLANK, 1.12), false);
+      for (const sd of [-1, 1]) {
+        const [px, pz] = at(um * L, sd * (W / 2 + 0.06));
+        box(g, px, c - 0.05, pz, seg, 0.05, 0.05, ang, STEEL, STEEL, false);
+        box(g, px, d + 1.0, pz, seg, 0.04, 0.04, ang, STEEL, STEEL, false);
+        box(g, px, d + 0.5, pz, seg, 0.03, 0.03, ang, STEEL, STEEL, false);
+        if (k % 2 === 0) box(g, px, d, pz, 0.03, c - d, 0.03, ang, STEEL, STEEL, true);
+      }
+    }
+    // the lungta: five colours in turn, hanging from both main cables
+    const m = Math.floor(L / 0.62);
+    for (const sd of [-1, 1]) for (let k = 0; k < m; k++) {
+      const t0 = (k + 0.1) / m, t1 = (k + 0.68) / m, [x0, z0] = at(t0 * L, sd * (W / 2 + 0.1)), [x1, z1] = at(t1 * L, sd * (W / 2 + 0.1));
+      flag2(g, [x0, cy(t0) - 0.06, z0], [x1, cy(t1) - 0.06, z1], 0.36, LUNGTA[k % 5]); st.flags++;
+    }
+    st.footbridge = Math.round(L);
+  }
+
   // ---- the terraces ----
   function fieldCells(ctx) {
     const T = API.T, cells = [];
@@ -203,6 +245,7 @@
     for (const c of CELLS) push(c.x, c.z, Math.max(c.lx, c.lz) * 0.6);
     push(TAMCHOG.x, TAMCHOG.z, 24);
     push(CHORTEN[0], CHORTEN[1], 8);
+    for (let t = 0; t <= 1.001; t += 0.125) push(FOOT[0] + (FOOT[2] - FOOT[0]) * t, FOOT[1] + (FOOT[3] - FOOT[1]) * t, 4);
   }
   const near = (b, p, d) => Math.hypot(b.x - p[0], b.z - p[1]) < d;
   function ownBld() { return true; }
@@ -249,6 +292,7 @@
     if (lh) { const b = lh.b, c2 = Math.cos(b.ang), s2 = Math.sin(b.ang);
       for (let k = 0; k < 4; k++) { const u = (k - 1.5) * 3, v = b.W / 2 + 4, px = b.x + u * c2 - v * s2, pz = b.z + u * s2 + v * c2;
         if (vrNear(px, pz).dd < 6) continue; darchor(ctx, px, pz, 8, LUNGTA[k % 5], b.ang); } }
+    footbridge(ctx);
     roadFlags(ctx);
     terraces(ctx, CELLS || fieldCells());
     World.isunaKraj = { stats: Object.assign({}, st), tamchog: { x: TAMCHOG.x, z: TAMCHOG.z, ang, y: tm.base }, vas: lh ? { x: lh.x, z: lh.z, y: lh.base } : null };

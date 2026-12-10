@@ -23,7 +23,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'seoul', name: 'Seul, Južna Koreja', theme: 'seoul', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the grid on the road before the line
     desc: "Mestna proga čez hrib Namsan sredi Seula: 2,5 km enosmernih parkovnih cest od južnega pobočja skozi borov gozd, mimo razgledišča nad mestom in skozi vrzel v starem mestnem obzidju, ob obzidju na vrh pod stolpom, nato po zahodnem pobočju navzdol in po mestni ulici do cilja v Huam-dongu. Ograje ulične dirke, mesto in reka Han v daljavi.",
-    en: { name: 'Seoul, South Korea', desc: "A city track over Namsan hill in the middle of Seoul: 2.5 km of one-way park roads from the south slope through the pine wood, past the viewpoint over the city and through a gap in the old city wall, along the wall to the top below the tower, then down the west slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance." },
+    en: { name: 'Seoul, South Korea', desc: "A city track over Namsan hill in the middle of Seoul: 2.5 km of one-way park roads from the south slope through the pine wood, past the viewpoint over the city and through a gap in the old city wall, along the wall to the top below the tower, then down the west slope and along a city street to the line in Huam-dong. Street-race barriers, the city and the Han River in the distance.", escTo: 'Into the city' },
     runoff: 0.3, inner: 1.6, side: 1.6, offSurface: 'paving', noCurbs: true, noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 8, noBirds: true,
     elev: SE_H.map((h, i) => [i / (SE_H.length - 1), h / 10]),
     widths: [[-245.1, 4.6], [900.9, 4.6], [930.9, 4.4], [2167.9, 4.4], [2197.9, 6.2], [2390.9, 6.2], [2420.9, 5.0], [2715.9, 5.0]],
@@ -37,12 +37,17 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Borov gozd · 185 m", "d": 45, "say": ["Into the pine wood!", "Up through the pines of Namsan!"]},
+      {"n": "Južno pobočje · 197 m", "d": 185, "say": ["The first right, up the south slope!", "Hard right, and climbing!"]},
       {"n": "Razgledišče · 207 m", "d": 290, "say": ["Past the viewpoint, the whole city on the left!", "The viewpoint, and Seoul spread out below!"]},
       {"n": "Mestno obzidje · 227 m", "d": 575, "say": ["Through the gap in the old city wall!", "Along the old city wall now!"]},
+      {"n": "Parkirišče avtobusov · 237 m", "d": 915, "say": ["Past the bus park, nearly at the top!", "The buses parked on the left, and on up!"]},
       {"n": "Namsan · 241 m", "d": 990, "say": ["Over the top of Namsan!", "The top of the hill, and down the other side!"]},
       {"n": "Pod stolpom · 226 m", "d": 1112, "say": ["Under the tower on the summit!", "Past the tower, flat out!"]},
       {"n": "Dvojni desni · 185 m", "d": 1425, "say": ["Two rights through the woods!", "Double right, hard on the brakes!"]},
+      {"n": "Zahodno pobočje · 157 m", "d": 1750, "say": ["Down the west slope, a tight right!", "Right-hander on the way down!"]},
+      {"n": "Ostri levi · 150 m", "d": 1830, "say": ["Sharp left, the tightest of the descent!", "Hard on the brakes for the sharp left!"]},
       {"n": "V mesto · 107 m", "d": 2183, "say": ["Out of the park and into the city!", "Onto the city street, the line is close!"]},
+      {"n": "Semafor · 107 m", "d": 2257, "say": ["Through the junction at the lights!", "The traffic lights, green for us today!"]},
       {"n": "Huam-dong · 106 m", "d": 2421, "say": ["Into Huam-dong and the line!", "Down among the houses, and the line!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)

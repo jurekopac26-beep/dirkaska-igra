@@ -37,12 +37,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
       ["Zahodna vrata", 66.1, -157.9, ["Across the square before the west gate!", "The west gate on the right, the old town behind the walls!"]],
       ["Ob obzidju", 131.5, -286.3, ["Along the old mud-brick walls!", "The walls right beside you, ten metres of them!"]],
+      ["Park s spomenikom", 217.1, -482.1, ["The little park under the north walls, a memorial among the trees!", "Past the park, the pond just ahead!"]],
       ["Severna vrata", 425.1, -495.9, ["Past the north gate!", "The north gate, and out to the east!"]],
+      ["Severovzhodni stolpi", 552.6, -430.9, ["The round towers of the north-east wall across the way!", "Tower after tower along the old wall!"]],
       ["Zunanje mesto", 766.1, -322.1, ["Through the streets of the outer town!", "Out in the outer town, flat roofs and poplars!"]],
+      ["Stara medresa", 832.5, -188.9, ["The old madrasa of the outer town, its little minaret by the road!", "An old madrasa and its graves, right beside you!"]],
+      ["Ob šoli", 832.3, -12.5, ["Past a school of the outer town!", "By the school, and the outer town goes on!"]],
+      ["Karavanseraj", 574.7, -77.3, ["The old caravanserai, the traders of the desert stopped here!", "Past the caravanserai and its covered bazaar!"]],
       ["Vzhodna vrata", 506.7, 41.8, ["Back past the east gate!", "The east gate, the market by the walls!"]],
       ["Pod minaretom", 454.8, 117.8, ["The tall minaret over the walls!", "Look up: the old minaret above the town!"]],
+      ["Ob vzhodnem obzidju", 430.4, 255.6, ["Along the east wall, the towers right beside you!", "The east wall on the right, its towers flash by!"]],
       ["Južna vrata", 289.4, 317, ["The south gate, and along the south wall!", "Past the south gate!"]],
       ["Ob južnem obzidju", 88.3, 256.4, ["Along the south wall, the towers flash by!", "Down the south wall to the last corner!"]],
+      ["Otroško igrišče", -51.3, 151.5, ["Past the playground and the kindergarten!", "The playground on the last stretch!"]],
     ],
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
     // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there

@@ -222,6 +222,7 @@
     kdBuildings(o, st); kdBridge(o, st); kdRace(o, st); kdHedge(o, st);
     if (API.soPower) API.soPower(o, st, KD_POLE);
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)
     return st;
   }
 

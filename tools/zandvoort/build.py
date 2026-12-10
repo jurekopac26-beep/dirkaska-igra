@@ -36,8 +36,10 @@ NAMES = [
     ('Hitra esa', 1340, ['Left and right through the fast esses!', 'Flat through the esses in the dunes!', 'Through the fast S on the ridge!']),
     ('Desni v dolino', 1730, ['The long fast right, down into the dune valley!', 'Downhill into the fast right!', 'Holding it through the right into the valley!']),
     ('Ostri desni', 2025, ['The sharp right at the far end!', 'Brake for the sharp right-hander!', 'Round the sharp right!']),
+    ('Igrišče za golf', 2155, ['The golf course on the left, its greens in the dunes!', 'Past a tee of the golf course on the left!', 'Mown greens flash by on the left!']),
     ('Desni ob ribniku', 2260, ['The tight right by the ponds!', 'Right, past the pond in the dunes!', 'Round the right by the water!', 'The reeds of the dune pond flash by on the right!']),
     ('Levi okoli sipine', 2510, ['The long left round the dune!', 'Round the dune, a long left-hander!', 'Through the left round the sand hill!', 'Round the dune, bare sand blown out of the grass!']),
+    ('Stolp v sipinah', 2900, ['The tower on the dune to the right, thirty metres of steel!', 'Past the mast on the right, flat out!', 'Under the tall mast on the right, the chicane coming up!']),
     ('Šikana', 3140, ['Right and left through the chicane!', 'Hard on the brakes for the chicane!', 'Through the chicane at the end of the back straight!']),
     ('Desni pred zadnjim', 3515, ['The right before the last corner!', 'Through the right, the banking ahead!', 'Right-hander, set it up for the bowl!']),
     ('Nagnjeni zadnji ovinek', 3760, ['The banked last corner, flat out on the slope!', 'Round the banked bowl onto the straight!', 'All the way round the banking!', 'Round the steep bowl, the orange flags waving on the bank!']),
@@ -213,6 +215,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Zandvoort',
     grassNat: 0.5, lawn: [1.0, 1.0, 0.92],
     zivali: { a: ['fox', 'hare', 'roe', 'goose'], t: ['signPost', 'picnic'], open: true },
+    sea: { gulls: true, bed: 0.15 },   // the North Sea ~450 m west past the first dunes (OSM natural=coastline): the gulls, the sea breeze, the surf faint (js/sfx-okolje.js)
     id: 'zandvoort', name: 'Zandvoort, Nizozemska', theme: 'zandvoort', laps: 3, halfWidth: 5.5,
     desc: %(desc)s,
     en: { name: 'Zandvoort, Netherlands', desc: %(desc_en)s },

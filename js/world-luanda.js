@@ -101,9 +101,10 @@
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i + ',' + j; let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
     // the built waterfront of the seafront road (the Marginal, from ~2.6 km of the race to the end): the pieces of the coastline within 110 m of
     // that stretch, with the land's side (QL: the unit normal towards the land). OSM's coastline is where the land ends; how it ends is not
-    // in OSM (only natural=coastline there, no man_made=quay or wall: checked 28. 11. 2026): a filled shore of the bay, its edge walled (assumed:
-    // a vertical quay of dressed stone with a concrete coping, QY m above the sea, about the road's own height there, broken stone at its foot)
-    const QY = 2.0, QU = [];
+    // in OSM (only natural=coastline there, no man_made=quay, wall or retaining wall: checked 28. 11. and 1. 12. 2026): a filled shore of the bay,
+    // QY m above the sea, about the road's own height there; no wall (Matej's decision O-5-3, 5. 12. 2026): at OSM's coastline the land goes down
+    // to the sea in a short bank (QB m), rocks at its foot as elsewhere along the shore
+    const QY = 2.0, QB = 7, QU = [];
     CO.forEach((e, n) => { const mx = (e[0] + e[2]) / 2, mz = (e[1] + e[3]) / 2; let bd = 1e9, bi = 0;
       for (let i = 0; i < N; i += 3) { const d = (T.px[i] - mx) ** 2 + (T.pz[i] - mz) ** 2; if (d < bd) { bd = d; bi = i; } }
       if (Math.sqrt(bd) < 110 && dS(bi * ds) > 2600) { const vx = e[2] - e[0], vz = e[3] - e[1], l = Math.hypot(vx, vz) || 1; QU.push([e[0], e[1], e[2], e[3], vz / l, -vx / l, n]); } });
@@ -124,8 +125,8 @@
       const sd = seaD(x, z);
       if (sd > 0) h = Math.min(h, SEA - 0.6 - Math.min(sd, 70) * 0.07);   // the sea's floor, deeper away from the shore
       else if (sd > -30) h = Math.max(h, SEA + 0.4 + Math.min(-sd, 30) * 0.03);   // (the shore stays above the water)
-      if (sd <= 0 && QU.length) { const q = quayD(x, z); if (q < 95) {   // (the filled waterfront at the quay's height, never over the road: under it within 6 m, as the shared ground)
-        let f = lerp(SEA + QY, h, sstep(70, 95, q)); const n = nrNear(x, z);
+      if (sd <= 0 && QU.length) { const q = quayD(x, z); if (q < 95) {   // (the filled waterfront at QY, never over the road: under it within 6 m, as the shared ground)
+        let f = lerp(lerp(SEA + 0.4, SEA + QY, sstep(0, QB, -sd)), h, sstep(70, 95, q)); const n = nrNear(x, z);   // (the bank down to the sea at the coastline)
         if (n.i >= 0 && n.dd < 6) f = Math.min(f, n.hn - 0.3 + 0.12 * n.dd * n.dd); if (n.i < 0) n.dd = 999;   // (nrNear's record is the caller's: put back as it was)
         h = Math.max(h, f); } }
       const fw = fortW(x, z); if (fw > 0) h = lerp(h, nrDem(x, z), fw);
@@ -144,10 +145,11 @@
       const rk = sstep(0.9, 0.66, ny) * 0.95;
       r = lerp(r, 0.82 + q * 0.06, rk); g = lerp(g, 0.56 + q * 0.05, rk); b = lerp(b, 0.42 + q * 0.04, rk);
       const qd = QU.length && sd > -40 ? quayD(x, z) : 1e9;
-      // (the paved walk along the quay and the dry lawns behind it, as OSM: footways 8-15 m from the coastline, ways 527981635-527981645;
+      // (the paved walk along the shore (from the bank's top) and the dry lawns behind it, as OSM: footways 8-15 m from the coastline, ways 527981635-527981645;
       // landuse=grass 10-34 m from it, ways 528099307-528099317)
-      if (qd < 40) { const t = sstep(17, 12, qd), pv = 0.97 + (q - 0.5) * 0.08, gr2 = (0.55 + sstep(0.42, 0.7, P.n2(x, z)) * 0.3) * sstep(12, 16, qd) * sstep(36, 32, qd);
-        r = lerp(lerp(r, 0.64, gr2), 0.86 * pv, t); g = lerp(lerp(g, 0.66, gr2), 0.83 * pv, t); b = lerp(lerp(b, 0.42, gr2), 0.76 * pv, t); }
+      if (qd < 40) { const t = sstep(17, 12, qd) * sstep(QB - 1, QB + 1, qd), pv = 0.97 + (q - 0.5) * 0.08, gr2 = (0.55 + sstep(0.42, 0.7, P.n2(x, z)) * 0.3) * sstep(12, 16, qd) * sstep(36, 32, qd);
+        r = lerp(lerp(r, 0.64, gr2), 0.86 * pv, t); g = lerp(lerp(g, 0.66, gr2), 0.83 * pv, t); b = lerp(lerp(b, 0.42, gr2), 0.76 * pv, t);
+        const bk = sstep(QB + 1, QB - 1, qd); r = lerp(r, 0.82 + q * 0.06, bk); g = lerp(g, 0.56 + q * 0.05, bk); b = lerp(b, 0.42 + q * 0.04, bk); }   // (the bank: the red rock of the shore)
       else if (sd > -22 && h < 3.0) { const t = sstep(-22, -6, sd) * sstep(3.0, 1.2, h); r = lerp(r, 1.1, t); g = lerp(g, 1.0, t); b = lerp(b, 0.82, t); }
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.86, t); g = lerp(g, 0.8, t); b = lerp(b, 0.72, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
@@ -368,6 +370,7 @@
         cyl(gg, px, py, pz, 0.06, 6, 5, [0.86, 0.86, 0.88]); API.flags.add(px, py + 5.6, pz, T.hd[ii], [FL[Math.floor(crH(d, side, 5) * FL.length)]], 1.2, 0.8);   // (waving: js/world-zastave.js)
       }
     }
+    const dan = World.ext.luandaDan ? World.ext.luandaDan({ T, scen, exclPush, excluded, inSR, seaD, inFort, CR, sStart, sFin }) : null;   // (the race day, off until the »ok«: js/world-luanda-dan.js)
     let nFans = 0;
     {   // few spectators (fewFans): at the start, under the fortress, at the finish
       const runs = [[-100, 120, 2, 0.4], [dFin - 90, dFin + 20, 2, 0.35]];
@@ -448,30 +451,23 @@
     {
       const rk = [0.72, 0.55, 0.44]; let nR = 0;
       CO.forEach(([ax, az, bx, bz], n) => {
-        const len = Math.hypot(bx - ax, bz - az), qu = isQuay.has(n), Q = qu ? QU.find(e => e[6] === n) : null;
-        for (let t = 0; t < len; t += qu ? 2.2 : 3.5) {
-          let x = ax + (bx - ax) * t / len, z = az + (bz - az) * t / len; if (nrDist(x, z) > (qu ? 115 : 75) || (!qu && crH(x, z, 31) > 0.5)) continue;
-          let r0 = 1.2 + crH(x, z, 32) * 2.2, y = Math.max(SEA - 0.6, nrGround(x, z) - r0 * 0.35);
-          if (qu) { r0 = 0.8 + crH(x, z, 32) * 0.9; const o = -(r0 * 0.7 + crH(x, z, 33) * 1.4); x += Q[4] * o; z += Q[5] * o; y = SEA - r0 * 0.45; }   // (the broken stone at the quay's foot)
-          { const sr = inSR(x, z); nrLump(sr ? off : scen.get(x, z), x, y, z, r0, 0.62, vary(qu ? [0.6, 0.57, 0.52] : rk, R, 0.1), R, 0.25); if (!sr) nR++; }
+        const len = Math.hypot(bx - ax, bz - az), qu = isQuay.has(n);
+        for (let t = 0; t < len; t += 3.5) {   // (along the Marginal's bank too, which lies farther from the road: to 115 m)
+          const x = ax + (bx - ax) * t / len, z = az + (bz - az) * t / len; if (nrDist(x, z) > (qu ? 115 : 75) || crH(x, z, 31) > 0.5) continue;
+          const r0 = 1.2 + crH(x, z, 32) * 2.2, y = Math.max(SEA - 0.6, nrGround(x, z) - r0 * 0.35);
+          { const sr = inSR(x, z); nrLump(sr ? off : scen.get(x, z), x, y, z, r0, 0.62, vary(rk, R, 0.1), R, 0.25); if (!sr) nR++; }
         }
       });
       out.rocks = nR;
-      // the quay: its face (from under the water to QY) and the coping, on the land's side of the line, piece by piece
-      const st = [0.74, 0.7, 0.62], stT = [0.8, 0.77, 0.7], cop = [0.9, 0.89, 0.85];
-      for (const [ax, az, bx, bz, lx, lz] of QU) {
-        const len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
-        const ang = Math.atan2(bz - az, bx - ax), mx = (ax + bx) / 2 + lx * 0.45, mz = (az + bz) / 2 + lz * 0.45, g = scen.get(mx, mz);
-        box(g, mx, SEA - 1.4, mz, len + 0.9, 1.4 + QY - 0.12, 0.9, ang, vary(st, R, 0.04), stT, true);
-        box(g, mx + lx * 0.05, SEA + QY - 0.12, mz + lz * 0.05, len + 1.0, 0.24, 1.1, ang, cop, cop, true);
-      }
       out.quay = QU.length;
     }
 
     /* ---- the sea to the horizon (the calm bay), the shore band (foam) along the coast near the road ---- */
+    /* the bay is green-blue, not ocean blue: in Sentinel-2 L2A (5. 6. and 22. 11. 2025) the green band is the strongest in the lagoon
+       (hue ~137-153 deg, brighter and more turbid than the open sea, ~178-202 deg); the colour only, the waves stay as they were */
     {
       const WO = { len: 2.2, amp: 0.7, refl: 0.42, shal: 0.6, lap: 0.6, surf: 0.5 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
-      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f93b0 }, WO))); sea.position.set((P.x0 + P.x1) / 2, SEA, (P.z0 + P.z1) / 2); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
+      const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x5ca895 }, WO))); sea.position.set((P.x0 + P.x1) / 2, SEA, (P.z0 + P.z1) / 2); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
         let near = false; for (const [ax, az] of CO) if (ax >= x - 40 && ax < x + 552 && az >= z - 40 && az < z + 552 && nrDist(ax, az) < 250) { near = true; break; }
@@ -528,7 +524,7 @@
     const rob = World.ext.luandaRob ? World.ext.luandaRob({ scen, excluded, seaD, inFort, root, out }) : null;   // (the roadside ground from the camera behind the car: js/world-realizem-bt4.js)
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, fill: nFill, stone: nStone, fans: nFans, cannons: nCan, rocks: out.rocks, rob, dan };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
