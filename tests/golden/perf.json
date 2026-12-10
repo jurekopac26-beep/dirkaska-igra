@@ -315,11 +315,11 @@
   "jsMs": 0.37
  },
  "ujarras": {
-  "calls": 156,
-  "maxCalls": 212,
-  "kverts": 312,
-  "maxKverts": 373,
-  "jsMs": 0.47
+  "calls": 155,
+  "maxCalls": 201,
+  "kverts": 341,
+  "maxKverts": 400,
+  "jsMs": 0.8
  },
  "ghoufi": {
   "calls": 130,
@@ -357,11 +357,11 @@
   "jsMs": 0.39
  },
  "eljem": {
-  "calls": 114,
-  "maxCalls": 131,
-  "kverts": 310,
-  "maxKverts": 436,
-  "jsMs": 0.3
+  "calls": 112,
+  "maxCalls": 126,
+  "kverts": 239,
+  "maxKverts": 365,
+  "jsMs": 0.54
  },
  "isuna": {
   "calls": 154,
