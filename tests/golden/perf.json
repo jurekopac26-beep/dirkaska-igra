@@ -455,11 +455,11 @@
   "jsMs": 0.85
  },
  "krasnahorka": {
-  "calls": 112,
-  "maxCalls": 124,
-  "kverts": 200,
-  "maxKverts": 239,
-  "jsMs": 0.46
+  "calls": 117,
+  "maxCalls": 138,
+  "kverts": 211,
+  "maxKverts": 248,
+  "jsMs": 0.64
  },
  "trebevic": {
   "calls": 161,
