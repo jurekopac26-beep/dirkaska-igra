@@ -373,12 +373,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Sakhir, Bahrain', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.2, inner: 4.6, side: 6.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true, offSurface: 'gravel',
     elev: SK_H.map((h, i) => [i / SK_H.length, h / 10]),
-    // the commentator's own lines for the race round it (Comm; game.js ownLine 'intro' and 'go' of a circuit): the desert of the south of the
-    // island, the circuit's 5.4 km and 15 turns, the low limestone ridges round it (docs/proge/sakhir.md, Raziskava kraja)
-    comm: {
-      intro: ["Welcome to {track}, in the desert of the south of Bahrain! {laps} laps, {cars} cars, and you line up {grid} on the grid.", "Here we are at {track}: five point four kilometres and fifteen turns in the sand. {laps} laps, and you start {grid}.", "Good day from the desert at {track}! Sand, low limestone ridges and a hot dry wind. {cars} cars, {laps} laps, and you start from {grid}."],
-      go: ["Lights out, and away they go into the desert!", "And they're off, down the long main straight to the first hairpin!", "Green light! {cars} cars charging for Turn 1!"],
-    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s

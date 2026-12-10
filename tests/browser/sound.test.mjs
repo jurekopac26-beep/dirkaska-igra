@@ -11,7 +11,7 @@
 //   node tests/browser/sound.test.mjs
 import { createRequire } from 'node:module';
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
-const VRSIC = createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'vrsic');
+const VRSIC = createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'vrsic' && !d.test && !d.pending);   // (only while Vršič is playable, not frozen: O-28-56)
 
 const T = checker('crowd, tunnel and vehicle sounds');
 const srv = await serve();

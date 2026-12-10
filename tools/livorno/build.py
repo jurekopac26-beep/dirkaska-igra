@@ -108,19 +108,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'livorno', name: 'Livorno, Italija', theme: 'livorno', laps: 1, halfWidth: 5.0,
     desc: %(desc)s,
     en: { name: 'Livorno, Italy', desc: %(desc_en)s },
-    // ---- its own (docs/proge/livorno.md, »Raziskava kraja«): alt [start, high point], the commentator, the life by the road, the flyover
-    alt: [4, 287],
     // (Monti Livornesi: boar on the hill roads, fox; magpies; picnic spots and signposts in the park; not a town course: no city, the decision of
     // 4. 12. on #1311, so no town's traffic and pigeons heard the whole 19 km and the animals as on any road)
     zivali: { a: ['boar', 'fox', 'magpie'], t: ['picnic', 'signPost', 'logPile'] },
-    comm: {
-      // a race of one lap without the flying start (a championship's round): its own intro instead of the Nürburgring's
-      introOne: ["Welcome to {track}! One lap of nineteen kilometres, from the sea up to the ridge and back along the cliffs, and you start {grid}.", "Here we are by the sea at Ardenza. One lap of the old road course, {cars} cars, and you line up {grid}.", "Welcome to {track}! Up through Montenero, over the top by the old tower, down through the pines to the coast road. One lap, and you start {grid}."],
-      introPass: ["Welcome to {track}! {cars} cars, the old road course by the sea, and you start {grid}.", "Here we are on the seafront at {track}. Up through Montenero to the ridge, down through the pines and back along the cliffs, and you line up {grid}.", "Welcome to the hills above the Tuscan sea! {rivals} rivals on one long lap, and you start {grid}."],
-      goPass: ["And they're away along the seafront!", "And they're off! {cars} cars heading for the hills!", "The race is on! Next stop, the ridge at Castellaccio!"]
-    },
-    // the course flyover before a fresh start (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]
-    fly: [[0, 'START'], [3200, 'Montenero'], [6700, 'Stolp Castellaccio'], [11040, 'Lasnici nad Romitom'], [13937, 'Calafuria'], [16852, 'Antignano'], [-1, 'CILJ']],
     start: [0, 0], runoff: 0.42, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, gradeForce: true, elevSmooth: 16, realKm: %(km)s,   // (an old road: no kerbs, no gravel traps)
     rivals: 20,   // a full field (Core: 20 rivals at least, the tests' races)
     raceRivals: 99, flyStart: true,   // the game's Circuit race here: 99 rivals (100 cars) from a flying start along the seafront, as at Nürburg (game.js newRace)

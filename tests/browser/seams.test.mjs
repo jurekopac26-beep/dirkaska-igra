@@ -5,7 +5,7 @@
 //   node tests/browser/seams.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 import { createRequire } from 'node:module';
-if (!createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'medvode')) {   // (the seams are built only in js/world-medvode.js)
+if (!createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'medvode' && !d.test && !d.pending)) {   // (the seams are built only in js/world-medvode.js)
   console.log('SKIP seams: Medvode is frozen (O-28-56), its seams are not built'); process.exit(0);
 }
 

@@ -27,7 +27,7 @@ const NAMED = { mulholland: ['Cornell School Road', 'Simes Lane', 'Seminole Driv
 
 // every track with side roads is on the list (an open road), the others have none
 // (Medvode's side roads are closed at the road's edge, def.sideClosed: the barrier straight across their mouths, the fence and the bollards in front of them; their tests: medvode-fence, medvode-props)
-check('tracks: the open roads with side roads that can be driven into are these eight', PLAY.filter(d => d.sideRoads && d.sideRoads.length && !d.sideClosed).map(d => d.id).sort().join() === IDS.slice().sort().join() && PLAY.filter(d => d.sideRoads).every(d => d.open),
+check('tracks: the open roads with side roads that can be driven into are these seven', PLAY.filter(d => d.sideRoads && d.sideRoads.length && !d.sideClosed).map(d => d.id).sort().join() === IDS.slice().sort().join() && PLAY.filter(d => d.sideRoads).every(d => d.open),
   PLAY.filter(d => d.sideRoads && !d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', ') + '; closed at the road: ' + PLAY.filter(d => d.sideRoads && d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', '));
 
 for (const id of IDS) {

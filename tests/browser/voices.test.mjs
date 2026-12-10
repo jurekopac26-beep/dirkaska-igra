@@ -10,7 +10,7 @@
 //   node tests/browser/voices.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 import { createRequire } from 'node:module';
-const VRSIC = createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'vrsic');
+const VRSIC = createRequire(import.meta.url)('../lib/core.js').loadCore().TRACKS.some(d => d.id === 'vrsic' && !d.test && !d.pending);   // (only while Vršič is playable, not frozen: O-28-56)
 
 const T = checker('the voices in English, the engineer\'s voice (riohondo, vrsic)');
 // the fake speech engine (before the game's scripts: Comm reads speechSynthesis as it loads)

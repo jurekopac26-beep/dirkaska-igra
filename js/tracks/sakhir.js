@@ -40,12 +40,6 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Sakhir, Bahrain', desc: "A circuit in the desert of the south of the island of Bahrain by Sakhir: 5.4 km, clockwise, 15 turns (9 right, 6 left). The main straight past the main grandstand under its white tent roofs, the pits on the right, the right hairpin at the end of the straight, the climb to the right at the top, the fast esses down to the hairpin in the valley, the long and the tight left, the straight by the drag strip, the long left and the fast right uphill, the right at the top and the long straight to the last two rights. An afternoon sun in a dry haze, the desert's sand and stones, young trees and palms, the tall floodlight masts by the track, grandstands and the pits (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 1.2, inner: 4.6, side: 6.5, gradeForce: true, elevSmooth: 10, realKm: 5.412, runoffTarmac: true, offSurface: 'gravel',
     elev: SK_H.map((h, i) => [i / SK_H.length, h / 10]),
-    // the commentator's own lines for the race round it (Comm; game.js ownLine 'intro' and 'go' of a circuit): the desert of the south of the
-    // island, the circuit's 5.4 km and 15 turns, the low limestone ridges round it (docs/proge/sakhir.md, Raziskava kraja)
-    comm: {
-      intro: ["Welcome to {track}, in the desert of the south of Bahrain! {laps} laps, {cars} cars, and you line up {grid} on the grid.", "Here we are at {track}: five point four kilometres and fifteen turns in the sand. {laps} laps, and you start {grid}.", "Good day from the desert at {track}! Sand, low limestone ridges and a hot dry wind. {cars} cars, {laps} laps, and you start from {grid}."],
-      go: ["Lights out, and away they go into the desert!", "And they're off, down the long main straight to the first hairpin!", "Green light! {cars} cars charging for Turn 1!"],
-    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Desna lasnica", 23.5, -539.3, ["Hard on the brakes for Turn 1!", "The tight right hairpin at the end of the main straight!", "Down the gears into the first hairpin!", "The grandstand at Turn 1 is on its feet as they brake!"]],

@@ -19,7 +19,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 // the user's choices of 5 and 6. 11. 2026: Vršič #394, Mount Buller and Sani #379; frozen, as if deleted, O-28-56), a new road on its own; no test
 // track, no road of the USA but Pikes Peak
 const PLAN = ['tianmen', 'iroha', 'sani', 'rastro', 'vrsic', 'mountbuller', 'caracoles', 'medvode', 'chapman', 'hotham', 'greatalpine', 'harju', 'ouninpohja', 'katu', 'pikes', 'pikesg'];
-const ROADS = PLAN.filter(id => { const d = C.TRACKS.find(x => x.id === id); return d && !d.test; });
+const ROADS = PLAN.filter(id => { const d = C.TRACKS.find(x => x.id === id); return d && !d.test && !d.pending; });
 const US = ['baldy', 'beartooth', 'bigsur', 'maunakea', 'moki', 'mulholland', 'palomar', 'uncompahgre'];
 const roads = C.TRACKS.filter(d => C.codrvRoad(d));
 {
