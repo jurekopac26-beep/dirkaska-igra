@@ -9,7 +9,7 @@
   const API = World.api;
   const {
     Chunks, GB, GRASS_GLSL, IChunks, NR_A64, TAU, addShore, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, gable,
-    hex, ico, inPoly, lerp, mergeBands, nrChamfer, ouCutMat, ouRoadTex, pkGroundMat, polyDist, propFloorTable, rng, roadsideProps, rock,
+    hex, ico, inPoly, lerp, mergeBands, nrChamfer, ouCutMat, ouRoadTex, parkedCar, pkGroundMat, polyDist, propFloorTable, rng, roadsideProps, rock,
     shoreBand, sstep, starCone, stubExcl, stubGeo, stubProps, stubRails, stubVerge, tuftGeo, tuftWindMat, valueNoise2, vary, vrGritTex, vrStubH,
     vrStubs, waterMat, waterline
   } = API;
@@ -305,7 +305,7 @@
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (ktATex = t);
   }
   function ktAtlas2() {   // the small signs (128 x 128 each, 8 a row): row 0 the Russian road signs on white: 0 a steep descent (22 %), 1 a dangerous bend
-    // to the left, 2 to the right, 3 a double bend, 4 the speed limit 20; row 1: 0-1 the camp's board (two cells: КАТУ-ЯРЫК on brown wood), 2-3 the
+    // to the left, 2 to the right, 3 a double bend, 4 the speed limit 20, 5 no vehicles (3.2, the race day); row 1: 0-1 the camp's board (two cells: КАТУ-ЯРЫК on brown wood), 2-3 the
     // kiosks' board (КАФЕ · ЧАЙ), 4 a white and blue Altai ribbon strip pattern (the ribbons on the larch)
     if (ktA2Tex) return ktA2Tex;
     const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
@@ -320,6 +320,8 @@
     { const x0 = 384; tri(x0, 0); x.lineWidth = 6; x.beginPath(); x.moveTo(x0 + 56, 98); x.lineTo(x0 + 56, 84); x.lineTo(x0 + 72, 72); x.lineTo(x0 + 56, 60); x.lineTo(x0 + 64, 52); x.stroke(); x.beginPath(); x.moveTo(x0 + 70, 40); x.lineTo(x0 + 56, 48); x.lineTo(x0 + 70, 56); x.closePath(); x.fill(); }
     // 4: the speed limit (a red ring, 20)
     { const x0 = 512; x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(x0 + 64, 64, 58, 0, TAU); x.fill(); x.fillStyle = '#fbfbf8'; x.beginPath(); x.arc(x0 + 64, 64, 44, 0, TAU); x.fill(); x.fillStyle = '#111'; x.font = '900 46px Arial, sans-serif'; x.fillText('20', x0 + 64, 66); }
+    // 5: no vehicles (sign 3.2: a red ring, the white disc empty; the race day's closed road)
+    { const x0 = 640; x.fillStyle = '#c81e1e'; x.beginPath(); x.arc(x0 + 64, 64, 58, 0, TAU); x.fill(); x.fillStyle = '#fbfbf8'; x.beginPath(); x.arc(x0 + 64, 64, 44, 0, TAU); x.fill(); }
     // row 1: the camp's board and the kiosks' board (brown wood, cream letters), the ribbons
     for (const [x0, s1, s2] of [[0, 'КАТУ-ЯРЫК', 'турбаза'], [256, 'КАФЕ · ЧАЙ', 'сувениры']]) { x.fillStyle = '#5a3a20'; x.fillRect(x0, 128, 256, 128); x.strokeStyle = '#efe0c2'; x.lineWidth = 5; x.strokeRect(x0 + 6, 134, 244, 116);
       x.fillStyle = '#f3e8d0'; x.font = '900 40px Arial, sans-serif'; x.fillText(s1, x0 + 128, 172, 230); x.font = '700 26px Arial, sans-serif'; x.fillText(s2, x0 + 128, 220, 230); }
@@ -838,6 +840,91 @@
         bannerQ(px, py + 1.5, pz, -T.tx[ii], -T.tz[ii], 0.95, 0.95, 7 / 8, 1, cell / 8, (cell + 1) / 8, ban2); exclPush(px, pz, 1.5); CR.avoid(px, pz, 0.8); };
       sign(sTop + 30, 0); sign(sTop + 90, 4); sign(sStart + (def.hairpins && def.hairpins[3] ? def.hairpins[3][0] : 2000) + 60, 0);
       (def.hairpins || []).forEach(([d, , turn]) => sign(sStart + d - 40, turn > 0 ? 2 : 1));
+    }
+
+    /* ---- THE RACE DAY (?katudan=a|b|c, b by default; docs/proge/katu.md, »Dan dirke«): no race was ever run on the pass, so the day is a Russian rally
+       stage's: the reanimation ambulance waiting at the start (the RAF's rules for the medical cover of a stage), lemon yellow with a red band (GOST R 50574),
+       two marshals in hi-vis with an extinguisher before each hairpin and one at each side road's mouth (the marshals' rules), the sign 3.2 (no vehicles) at
+       both ends of the closed road (the road rules); b: the traffic police's cars (white, a blue band) at both ends, red and white tape on stakes in front
+       of the hairpins' spectators; c: a fire and rescue van (red, a white band: GOST R 50574) at the start, a recovery truck by the STOP board, water-filled
+       barriers in front of the start's spectators. All static in scen (no collisions, no draw calls of its own); placed before the crowds, which keep clear ---- */
+    {
+      const opt = (() => { try { const v = new URLSearchParams(location.search).get('katudan'); if (v === 'a' || v === 'b' || v === 'c') return v; } catch (e) { /* (no location: the tests) */ } return 'b'; })();
+      const B = opt !== 'a', C = opt === 'c', st = out.dan = { opt, amb: 0, police: 0, rescue: 0, tow: 0, marshals: 0, signs: 0, tape: 0, water: 0 };
+      const HIO = [0.98, 0.5, 0.08], LEMON = [0.97, 0.88, 0.16], RED = [0.84, 0.13, 0.1], WHITE = [0.95, 0.95, 0.93], BLUE = [0.14, 0.32, 0.8], AMBER = [0.98, 0.62, 0.1],
+        GLASS = [0.16, 0.2, 0.26], TYRE = [0.09, 0.09, 0.1], DARK = [0.2, 0.2, 0.22], STAKE = [0.72, 0.6, 0.42], CRANE = [0.95, 0.7, 0.12];
+      const mine = [];   // own footprints [x, z, r]
+      const hardX = (x, z, r) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z, rr = e.r + r; if (dx * dx + dz * dz < rr * rr) return true; }
+        for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
+      const rough = (x, z, r) => { const a = ktGround(x + r, z), b = ktGround(x - r, z), c = ktGround(x, z + r), d = ktGround(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
+      // free, level ground for a thing of radius r beside the road at s (its centre `ex` beyond the barrier, then farther out, then along the road)
+      const spot = (s, side, ex, r) => { for (const dsv of [0, 6, -6, 12, -12, 20, -20]) for (const e of [ex, ex + 2, ex + 4.5]) { const sv = s + dsv; if (sv < 4 || sv > T.len - 4) continue;
+          const [x, z, i] = onSide(sv, side, e); if (ktNear(x, z).dd < e - 0.6 - (e - ex)) continue; if (hardX(x, z, r) || rough(x, z, r) > 0.9 || ktRiv(x, z) > -4 - r || ktSlope(x, z) > 0.45) continue;
+          const y = Math.min(ktGround(x, z), ktGround(x + r * 0.7, z), ktGround(x - r * 0.7, z), ktGround(x, z + r * 0.7), ktGround(x, z - r * 0.7)) + 0.02;
+          mine.push([x, z, r]); exclPush(x, z, r + 0.5); CR.avoid(x, z, r); return { x, y, z, i, rot: T.hd[i] }; }
+        return null; };
+      const at = (p, rot, d, b) => [p.x + Math.cos(rot) * d - Math.sin(rot) * b, p.z + Math.sin(rot) * d + Math.cos(rot) * b];
+      const lightBar = (g, x, y, z, rot, col) => { box(g, x, y, z, 0.26, 0.1, 1.2, rot, [0.86, 0.86, 0.88], null, true); box(g, x, y + 0.1, z, 0.22, 0.07, 0.95, rot, col, null, true); };
+      const extinguisher = (g, x, y, z) => { cyl(g, x, y, z, 0.1, 0.52, 6, RED, [0.9, 0.2, 0.16]); cyl(g, x, y + 0.52, z, 0.03, 0.1, 4, DARK); };
+      const boxVan = (p, rot, body, band, beacon) => {   // a box van (the ambulance, the rescue van): its cab, the box behind it, a band along both flanks, the beacons
+        const g = scen.get(p.x, p.z), y = p.y;
+        for (const d of [-1.7, 1.9]) for (const b of [-1, 1]) { const [x, z] = at(p, rot, d, b * 0.92); cyl(g, x, y, z, 0.38, 0.26, 6, TYRE, TYRE); }
+        { const [x, z] = at(p, rot, 2.35, 0); box(g, x, y + 0.42, z, 1.3, 1.6, 2.0, rot, body, null, true); const [wx, wz] = at(p, rot, 2.98, 0); box(g, wx, y + 1.25, wz, 0.05, 0.6, 1.8, rot, GLASS, null, true);
+          const [bx, bz] = at(p, rot, 2.4, 0); lightBar(g, bx, y + 2.02, bz, rot, beacon); }
+        { const [x, z] = at(p, rot, -0.55, 0); box(g, x, y + 0.42, z, 4.4, 2.3, 2.2, rot, body, null, true); box(g, x, y + 1.05, z, 4.42, 0.3, 2.22, rot, band, null, true); }
+        { const [x, z] = at(p, rot, -2.76, 0); box(g, x, y + 1.0, z, 0.04, 1.1, 1.5, rot, [body[0] * 0.85, body[1] * 0.85, body[2] * 0.85], null, true); } };   // (its rear doors)
+      const policeCar = (p, rot) => {   // the traffic police: a white saloon, a blue band along both flanks, blue lights on the roof
+        const g = scen.get(p.x, p.z); parkedCar(g, p.x, p.y, p.z, rot, WHITE, 0);
+        const [x, z] = at(p, rot, 0, 0); box(g, x, p.y + 0.48, z, 4.3, 0.16, 1.83, rot, BLUE, null, true);
+        const [bx, bz] = at(p, rot, -0.25, 0); lightBar(g, bx, p.y + 1.32, bz, rot, BLUE); st.police++; };
+      const towTruck = (p, rot) => {   // a recovery truck: a white cab, a grey flatbed, the crane folded behind the cab, amber beacons
+        const g = scen.get(p.x, p.z), y = p.y;
+        for (const d of [-2.4, -1.2, 2.3]) for (const b of [-1, 1]) { const [x, z] = at(p, rot, d, b * 0.95); cyl(g, x, y, z, 0.48, 0.34, 6, TYRE, TYRE); }
+        { const [x, z] = at(p, rot, 0, 0); box(g, x, y + 0.55, z, 7.6, 0.35, 1.9, rot, DARK, null, true); }
+        { const [x, z] = at(p, rot, 2.8, 0); box(g, x, y + 0.85, z, 1.9, 1.95, 2.35, rot, WHITE, null, true); const [wx, wz] = at(p, rot, 3.76, 0); box(g, wx, y + 1.85, wz, 0.06, 0.75, 2.05, rot, GLASS, null, true);
+          const [bx, bz] = at(p, rot, 2.6, 0); lightBar(g, bx, y + 2.8, bz, rot, AMBER); }
+        { const [x, z] = at(p, rot, 1.45, 0); box(g, x, y + 0.9, z, 0.6, 1.5, 0.7, rot, CRANE, null, true); const [hx, hz] = at(p, rot, -0.4, 0.1); box(g, hx, y + 2.3, hz, 3.7, 0.32, 0.36, rot, CRANE, null, true); }
+        { const [x, z] = at(p, rot, -1.6, 0); box(g, x, y + 0.92, z, 4.8, 0.16, 2.4, rot, [0.6, 0.61, 0.63], null, true); }
+        st.tow++; };
+      const marshal = (x, z, fx, fz, ext) => {   // a marshal in an orange vest facing the road; ext: an extinguisher on the ground beside him
+        if (hardX(x, z, 0.4) || ktNear(x, z).dd < 0.8 || ktSlope(x, z) > 0.7) return false;
+        if (crowdPut(CR, x, ktGround(x, z), z, fx, fz, { col: HIO, staff: true, pose: 0 }, 1)) { st.marshals++; CR.avoid(x, z, 0.5); mine.push([x, z, 0.5]); }
+        if (ext) { const ex = x + fz * 0.55, ez = z - fx * 0.55; extinguisher(scen.get(ex, ez), ex, ktGround(ex, ez) - 0.02, ez); }
+        return true; };
+      const sign32 = (s, side) => {   // the sign 3.2 on its post beside the road (the board double-sided: read both ways)
+        for (const e of [0.9, 1.6, 2.4]) { const [px, pz, ii] = onSide(s, side, e); if (hardX(px, pz, 0.4)) continue;
+          const py = ktGround(px, pz), g = scen.get(px, pz); box(g, px, py - 0.2, pz, 0.08, 2.4, 0.08, T.hd[ii], [0.6, 0.61, 0.63]);
+          bannerQ(px, py + 1.45, pz, T.tx[ii], T.tz[ii], 0.8, 0.8, 7 / 8, 1, 5 / 8, 6 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.8); st.signs++; return; } };
+
+      // the start: the ambulance on the verge behind the line, ready to go down; (c) the fire and rescue van beside it
+      { const p = spot(sStart - 22, 1, 3.4, 3.0); if (p) { boxVan(p, p.rot, LEMON, RED, BLUE); st.amb++; const [mx, mz] = at(p, p.rot, -1.0, -1.9); marshal(mx, mz, -T.nx[p.i], -T.nz[p.i], false); } }
+      if (C) { const p = spot(sStart - 34, -1, 3.4, 3.0); if (p) { boxVan(p, p.rot, RED, WHITE, BLUE); st.rescue++; } }
+      // both ends of the closed road: the sign 3.2 facing the way in; (b) the traffic police's car beside it
+      sign32(Math.max(6, sStart - 45), 1); sign32(T.len - 8, -1);
+      if (B) { const p0 = spot(Math.max(10, sStart - 50), -1, 2.8, 2.6); if (p0) policeCar(p0, p0.rot); const p1 = spot(T.len - 22, 1, 2.8, 2.6); if (p1) policeCar(p1, p1.rot + Math.PI); }
+      if (C) { const p = spot(Math.min(sFin + 200, T.len - 30) + 14, -1, 3.6, 4.2); if (p) towTruck(p, p.rot); }
+      // two marshals with an extinguisher before each hairpin, on its inside (where the cars do not go off), the outside if there is no room
+      (def.hairpins || []).forEach(([d, , turn]) => { const s0 = sStart + d - 55;
+        for (const sd of [-turn, turn]) { let n = 0; for (const e of [2.2, 3.2, 4.5]) { if (n) break; for (const ds of [0, 5, -5, 10]) { const [x, z, i] = onSide(s0 + ds, sd, e), [x2, z2] = onSide(s0 + ds + 1.3, sd, e);
+            if (marshal(x, z, -sd * T.nx[i], -sd * T.nz[i], true)) { n++; if (marshal(x2, z2, -sd * T.nx[i], -sd * T.nz[i], false)) n++; break; } } }
+          if (n) break; } });
+      // a marshal at each side road's mouth, beside its cones, facing the road
+      for (const S of T.stubs || []) { const t = clamp(Math.max(S.tb + 4, S.tv[0] + 3, S.tv[1] + 3), 0, S.L - 2), p = T.stubPt(S.k, t, {});
+        for (const sd of [1, -1]) { const u = sd * (T.stubHw(S, t, sd) + S.lim + 0.9); if (marshal(p.x - p.tz * u, p.z + p.tx * u, -p.tx, -p.tz, false)) break; } }
+      // (b) red and white tape on stakes along the hairpins' spectators (they stand behind it, crowdRun: first 2.4 m)
+      if (B) (def.hairpins || []).forEach(([d]) => { const sm = sStart + d;
+        for (const sd of [-1, 1]) { let prev = null;
+          for (let s = sm - 26; s <= sm + 26.01; s += 3) { const [x, z, i] = onSide(s, sd, 1.7), y = ktGround(x, z);
+            if (hardX(x, z, 0.2) || ktNear(x, z).dd < 1.2 || Math.abs(y - T.hy[i]) > 1.6) { prev = null; continue; }
+            const g = scen.get(x, z); box(g, x, y - 0.15, z, 0.05, 1.2, 0.05, T.hd[i], STAKE, null, true);
+            if (prev) { const L = Math.hypot(x - prev[0], z - prev[1]), rr = Math.atan2(z - prev[1], x - prev[0]);
+              if (L < 4.5) for (let k = 0; k < 4; k++) { const f = (k + 0.5) / 4, cx = prev[0] + (x - prev[0]) * f, cz = prev[1] + (z - prev[1]) * f, cy = prev[2] + (y - prev[2]) * f + 0.88;
+                box(g, cx, cy, cz, L / 4 + 0.005, 0.07, 0.015, rr, k % 2 ? WHITE : RED, null, true); } st.tape++; }
+            prev = [x, z, y]; } } });
+      // (c) water-filled barriers (red and white, 1.2 m) along the start's verges, in front of its spectators
+      if (C) for (const sd of [-1, 1]) for (let s = sStart - 34; s <= sStart + 44; s += 1.25) { if (Math.abs(s - sStart) < 3) continue;
+        const [x, z, i] = onSide(s, sd, 0.75), y = ktGround(x, z); if (hardX(x, z, 0.5) || Math.abs(y - T.hy[i]) > 1) continue;
+        const col = Math.round((s - sStart) / 1.25) % 2 ? WHITE : RED; box(scen.get(x, z), x, y - 0.05, z, 1.18, 0.85, 0.5, T.hd[i], col, [col[0] * 0.95, col[1] * 0.95, col[2] * 0.95], true); st.water++; }
     }
 
     /* ---- spectators: the start and the finish, the checkpoints, the outsides of the hairpins where there is room, the camps at the foot ---- */

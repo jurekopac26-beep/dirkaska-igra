@@ -163,6 +163,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `katu-dan-dirke`
+
+Katu-Jaryk, Rusija: dan dirke (veja `claude/katu-dan-dirke`, koda v `js/world-katu.js`, `?katudan=a|b|c`, privzeto `b`). Dirke tu ni bilo, zato je postavitev kot na ruski hitrostni preizkušnji: limonasto rumen rešilec z rdečim pasom pred startom, po 2 redarja (oranžni brezrokavniki, en z gasilnim aparatom) pred vsako lasnico, redar ob vsaki stranski cesti, znak 3.2 na obeh koncih. Brez napisov in znamk, vse za ograjo, brez novih klicev risanja (141–143 od 300). Slike: `docs/slike/katu-dan-dirke/a-start.webp`, `b-zavoj.webp`, `c-start.webp`. Kaj naj bo?
+
+1. A: samo rešilec, redarji in znaka 3.2.
+2. **Ok, B (priporočeno):** A + bela avta prometne policije z modrim pasom na obeh koncih + rdeče-bel trak na kolih pred gledalci ob lasnicah.
+3. C: B + reševalno vozilo, vlečno vozilo za ciljem in rdeče-beli vodni bloki pred gledalci na startu.
+4. Ne, odstrani dan dirke.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
