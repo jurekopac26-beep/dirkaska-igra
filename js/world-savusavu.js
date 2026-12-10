@@ -8,7 +8,8 @@
 //   - the forest on the slope (lc 1) and the bush (lc 2): at its edge tree ferns, wild banana and the African tulip tree (Spathodea
 //     campanulata, gone wild over Vanua Levu: its broad crown with the orange flowers on top);
 //   - the reeds round the two ponds OpenStreetMap maps by the road (def.lakes);
-//   - the mangroves of Nawi island across the bay (OpenStreetMap 1184782367, natural=wetland, wetland=mangrove): a low, dense, dark crown
+//   - the two mangrove areas across the bay (OpenStreetMap 1184782367 on Nawi island and 1184782368, natural=wetland, wetland=mangrove), 400-550 m
+//     from the main road (OSM; ~220 m from the nearest side street), drawn over their whole mapped area: a low, dense, dark crown
 //     standing in the sea on its roots, seen from the town's slope and the finish.
 // Where each plant stands is not the real place of a plant (OSM maps no single tree here): they are spread by the land cover, the slope and
 // a hash, as the shared world's trees are; the palms' and the tulip trees' share is an assumption, said in the pull request.
@@ -25,9 +26,13 @@
   // the far sea: Savusavu bay and the Koro Sea seen from the ridge, open blue water instead of the default grey-blue
   L.far = Object.assign({}, L.far, { wet: [0.06, 0.28, 0.42] });
 
-  // Nawi island's mangroves (OSM way 1184782367), in the game's metres: the edge facing the bay and the town, from its north to its south
-  const MANGROVE = [-384, -2433, -357, -2418, -342, -2407, -326, -2402, -290, -2409, -262, -2443, -234, -2469, -199, -2469, -170, -2493, -157, -2527,
-    -154, -2575, -159, -2621, -168, -2650, -194, -2679, -221, -2714, -263, -2739];
+  // the two mangrove areas OpenStreetMap maps across the bay (natural=wetland, wetland=mangrove), in the game's metres, as closed rings:
+  // Nawi island's (way 1184782367) and the smaller one west of it (way 1184782368), 400-550 m from the main road
+  const MANGROVES = [
+    [-461, -2836, -450, -2823, -429, -2797, -319, -2692, -342, -2623, -333, -2536, -364, -2492, -371, -2478, -377, -2464, -384, -2433, -357, -2418,
+      -342, -2407, -326, -2402, -290, -2409, -262, -2443, -234, -2469, -199, -2469, -170, -2493, -157, -2527, -154, -2575, -159, -2621, -168, -2650,
+      -194, -2679, -221, -2714, -263, -2739, -286, -2751, -315, -2750, -352, -2759, -399, -2801, -441, -2838, -461, -2836],
+    [-622, -2432, -608, -2440, -573, -2436, -548, -2429, -540, -2417, -550, -2401, -579, -2392, -623, -2407, -622, -2432]];
 
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const PALM = [0.27, 0.5, 0.14], PALM2 = [0.5, 0.58, 0.2], PALMDRY = [0.56, 0.46, 0.24], PTRUNK = [0.45, 0.39, 0.31], NUT = [0.36, 0.4, 0.12];
@@ -163,19 +168,32 @@
         }
       }
     }
-    // Nawi island's mangroves: clumps 7 m apart along the edge OSM maps, a second row 9 m inland, into the nearest chunk the world fills
+    // the mangroves: clumps 7 m apart along each ring OSM maps, a second row 9 m inside it, and the inside filled on a 16 m grid; into the
+    // nearest chunk the world fills (they stand ~220 m from the road: no chunk of their own)
     if (P.sea !== null) {
       const filled = [...scen.map.entries()].filter(([, g]) => !g.empty).map(([key, g]) => { const [a, b] = key.split(',').map(Number); return [(a + 0.5) * scen.size, (b + 0.5) * scen.size, g]; });
       const nearest = (x, z) => { let best = null, bd = 1e18; for (const f of filled) { const d = (f[0] - x) ** 2 + (f[1] - z) ** 2; if (d < bd) { bd = d; best = f[2]; } } return best; };
-      for (let j = 0; j + 3 < MANGROVE.length; j += 2) {
-        const ax = MANGROVE[j], az = MANGROVE[j + 1], bx = MANGROVE[j + 2], bz = MANGROVE[j + 3], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 7));
-        const ix = (bz - az) / len, iz = -(bx - ax) / len;   // (inland: the island's side of its edge)
-        for (let m = 0; m < n; m++) for (const row of [0, 9]) {
-          const t = m / n, h = rpHash(j * 31 + m, row + 5), x = lerp(ax, bx, t) + ix * row + (h - 0.5) * 3, z = lerp(az, bz, t) + iz * row, g = nearest(x, z);
-          if (!g) continue;
-          mangrove(g, x, Math.max(caGround(x, z), P.sea), z, 3.2 + 1.6 * h, h, r_); st.mangrove++;
+      const clump = (x, z, h) => { const g = nearest(x, z); if (g) { mangrove(g, x, Math.max(caGround(x, z), P.sea), z, 3.2 + 1.6 * h, h, r_); st.mangrove++; } };
+      MANGROVES.forEach((R, w) => {
+        let area = 0; for (let j = 0; j + 3 < R.length; j += 2) area += R[j] * R[j + 3] - R[j + 2] * R[j + 1];
+        const sg = area < 0 ? 1 : -1;   // (which side of the ring is inside)
+        for (let j = 0; j + 3 < R.length; j += 2) {
+          const ax = R[j], az = R[j + 1], bx = R[j + 2], bz = R[j + 3], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 7));
+          const ix = sg * (bz - az) / len, iz = -sg * (bx - ax) / len;
+          for (let m = 0; m < n; m++) for (const row of [0, 9]) {
+            const t = m / n, h = rpHash(w * 997 + j * 31 + m, row + 5);
+            clump(lerp(ax, bx, t) + ix * row + (h - 0.5) * 3, lerp(az, bz, t) + iz * row, h);
+          }
         }
-      }
+        const inside = (x, z) => { let c = false; for (let j = 0; j + 3 < R.length; j += 2) { const ax = R[j], az = R[j + 1], bx = R[j + 2], bz = R[j + 3];
+          if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) c = !c; } return c; };
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < R.length; j += 2) { x0 = Math.min(x0, R[j]); x1 = Math.max(x1, R[j]); z0 = Math.min(z0, R[j + 1]); z1 = Math.max(z1, R[j + 1]); }
+        for (let x = x0 + 8; x < x1; x += 16) for (let z = z0 + 8; z < z1; z += 16) {
+          const h = rpHash(Math.round(x) + w * 7, Math.round(z));
+          const px = x + (h - 0.5) * 6, pz = z + (rpHash(Math.round(z), Math.round(x)) - 0.5) * 6;
+          if (inside(px, pz)) clump(px, pz, h);
+        }
+      });
     }
     if (k.out) k.out.savusavu = st;
   };

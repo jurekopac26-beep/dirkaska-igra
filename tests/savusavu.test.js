@@ -1,6 +1,6 @@
 // Savusavu: an open road with four ways to drive it on one card, as Hải Vân (def.modes: the race, the time trial, the duel in the traffic and
 // the run from the police). The road: the real line of the coast road east of Savusavu on Vanua Levu (Fiji), at full scale and about 2.5 km:
-// from the plateau by the airfield (~5 m) north over a low wooded ridge (~78 m) and down to the edge of the town (~12 m); no hairpins, left-hand
+// from the plateau by the airfield (~5 m) north over a low wooded ridge (~82 m) and down through the town to the shore of the bay (~1 m; 3.3 km since 5. 12. 2026); no hairpins, left-hand
 // traffic. Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the
 // land cover's run-length code (8 classes, forest and bush most of it), the satellite colours (one RGB 5-6-5 per terrain cell near the road),
 // the far view's grid with the sea of the bay. The open road's traffic is its own mix (def.traffic): cars, minibuses, buses and lorries. A whole
@@ -17,16 +17,16 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const def = C.TRACKS.find(d => d.id === 'savusavu'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 
-// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 2.5 km; left-hand traffic; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 3.3 km; left-hand traffic; its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 10 m wide, left-hand traffic, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 5 && def.leftHand === true && def.name === 'Savusavu, Fidži' && def.en.name === 'Savusavu, Fiji',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~5 m by the airfield over the ridge (~78 m) to the town (~12 m), 2.4-2.6 km', Math.abs(def.alt[0] - 5) < 5 && Math.abs(def.alt[1] - 12) < 5 && T.raceLen > 2400 && T.raceLen <= 2600 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~5 m by the airfield over the ridge (~82 m) through the town to the shore of the bay (~1 m), 3.2-3.4 km', Math.abs(def.alt[0] - 5) < 5 && Math.abs(def.alt[1] - 1) < 3 && T.raceLen > 3200 && T.raceLen <= 3400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('savusavu'));
 
 // 2. the ridge: up and down (the top of the road where its sign says, at the sign's altitude), no hairpins; the HUD knows the plateau, the
-// ridge, the bay and the town at the finish
+// ridge, the bay, the town and the shore of the bay at the finish
 {
   let top = -1e9, ts = 0, gmax = 0;
   for (let i = T.startIdx; i < T.finishIdx; i++) { gmax = Math.max(gmax, Math.abs(T.grade[i])); if (T.hy[i] > top) { top = T.hy[i]; ts = i * T.ds - T.startS; } }
@@ -34,9 +34,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('ridge: the road\'s top within 40 m of the ridge\'s sign, at its altitude; no hairpins; nowhere steeper than ~12.5 % up or down',
     !!sl && Math.abs(sl.d - ts) < 40 && Math.abs(+sl.n.match(/(\d+) m$/)[1] - T.altAt(top)) < 2 && !(def.curves || []).length && gmax < 0.125 && T.hFinish - T.hStart < 15 && top - T.hStart > 60,
     `top ${T.altAt(top).toFixed(1)} m at ${Math.round(ts)} m, steepest ${(gmax * 100).toFixed(1)} %`);
-  check('names: the HUD and the commentator know the plateau, the ridge, the bay and the town at the finish',
-    T.names.length === 8 && T.names[0].n === 'Planota pri letališču' && T.names.some(q => q.n === 'Nad zalivom Savusavu' && q.say) && T.names.some(q => q.n === 'Mangrove pri otoku Nawi' && q.say) && T.names[7].n === 'Savusavu' && T.names[7].d > T.raceLen - 30 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
+  check('names: the HUD and the commentator know the plateau and its settlement, the ridge, the bay, the forest bends, the town and its corner, the ponds, the stream and the shore of the bay at the finish',
+    T.names.length === 15 && T.names[0].n === 'Planota pri letališču' && T.names.some(q => q.n === 'Nad zalivom Savusavu' && q.say) && T.names.some(q => q.n === 'Mangrove pri otoku Nawi' && q.say) && T.names[9].n === 'Savusavu' && T.names[14].n === 'Obala zaliva' && T.names[14].d > T.raceLen - 100 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
     T.names.map(q => q.n).join(' | '));
+  // the weather and the sound by the place: rain on about half the days (~2,350 mm a year, rain in every month); the sounds of the road
+  // (js/sfx-okolje.js) at Savusavu's latitude and above the sea, the town's span round OSM's place node (no bells: no church in the OSM cache)
+  const fs = require('fs'), ok = fs.readFileSync(require('path').join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8');
+  check('weather and sound: rainP 0.5; the sounds at -16.8 deg, above the sea; the town 2,300-2,650 m round the place node, under the bells\' 0.75',
+    def.rainP === 0.5 && /savusavu: \[-16\.8, 0\]/.test(ok) && /savusavu: \[\[2300, 2650, 0\.7\]\]/.test(ok), `rainP ${def.rainP}`);
 }
 
 // 3. the data for the shared world of the passes (tools/proga): the terrain rows, the land cover cell for cell (forest and bush most of it),
