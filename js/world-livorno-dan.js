@@ -127,8 +127,9 @@
       if (O.tape) for (const side of [-1, 1]) tapeRow(sAt(124), sAt(124) + 40, side, 1.2);
     }
 
-    /* ---- every closed side road: the plank 2.4 m inside its mouth (behind the orange posts on the fence line), a marshal at every third
-       of the wider ones; tape across with option B and C ---- */
+    /* ---- every closed side road: the plank 2.4 m inside its mouth (behind the orange posts on the fence line) and a marshal beside it
+       (the Prefettura di Livorno's closure decrees: every junction staffed by the course's trained staff, README.md, »Zasluge«); tape
+       across with option B and C ---- */
     {
       let k = 0;
       for (const [a, b, side] of K.ustja || []) {
@@ -137,7 +138,7 @@
         if (!ok(p, 0.5, 1.6, true) || near(p.x, p.z).dd < 1.6) continue;
         claim(p, len / 2); plank(p, len); n.at.planks.push(Math.round(p.s));
         if (O.tape) tapeRow(sm - len / 2, sm + len / 2, side, 1.1);
-        if (O.places && (k++ % 3 === 0)) { const q = pt(sm + len / 2 + 1.0, side, 1.5); if (ok(q, 0.3, 1.0)) marshal(q, k); }
+        if (O.places) for (const d of [1, -1]) { const q = pt(sm + d * (len / 2 + 1.0), side, 1.5); if (ok(q, 0.3, 1.0) && marshal(q, k)) { k++; break; } }
       }
     }
 

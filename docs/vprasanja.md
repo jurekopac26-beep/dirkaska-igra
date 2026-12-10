@@ -165,9 +165,9 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `livorno-dan-dirke` (9. 12. 2026, PR #1663, jure.kopac26)
 
-Livorno, dan dirke ob cesti (`js/world-livorno-dan.js`, po virih v `README.md`, »Zasluge«: zaprtje ceste z ograjami, letev z rdeče-belimi poševnimi progami in okrogel znak prepovedi prometa na vsaki zaprti stranski cesti, reditelji v rumenih in oranžnih jopičih, beli šotori in reševalno vozilo za startom; vse za črto ograje, ne na tirih, brez napisov; obremenitev 187 → 188 klicev, 506,4k → 508,5k oglišč). Slike v `docs/slike/livorno-dan-dirke/` (`a-`, `b-`, `c-` start, stranska cesta; `c-lasnica-bale`).
+Livorno, dan dirke ob cesti (`js/world-livorno-dan.js`, po virih v `README.md`, »Zasluge«: zaprtje ceste z ograjami, letev z rdeče-belimi poševnimi progami in okrogel znak prepovedi prometa na vsaki zaprti stranski cesti, reditelji v rumenih in oranžnih jopičih, beli šotori in reševalno vozilo za startom; vse za črto ograje, ne na tirih, brez napisov; obremenitev 187 → 188 klicev, 506,4k → 508,5k oglišč). Slike v `docs/slike/livorno-dan-dirke/` (`a-`, `b-`, `c-` start, stranska cesta; `c-lasnica-bale`); dodelava 10. 12., veja `claude/livorno-dan-dirke`: redar ob vsaki zaprti stranski cesti, kjer je prostor, po odlokih prefekture v Livornu, da je vsako križišče zaprte trase zastraženo; 25 → 90 rediteljev, obremenitev enaka, `a-redar-krizisce`).
 
-1. **A: ok, tako (priporočeno, najbližje virom; privzeto v kodi):** ograje ob startu, letve in znaki na 118 stranskih cestah, 25 rediteljev, 2 šotora, 2 reševalni vozili.
+1. **A: ok, tako (priporočeno, najbližje virom; privzeto v kodi):** ograje ob startu, letve in znaki na 118 stranskih cestah, 90 rediteljev (ob 65 stranskih cestah), 2 šotora, 2 reševalni vozili.
 2. B: lažje: samo letve s trakom na stranskih cestah in 4 reditelji ob startu.
 3. C: več: A in še plastični vodni pregradi ob obali Antignana, trak ob startu, bale slame na zunanji strani lasnic (zgodovinski namig, za Livorno ni potrjen).
 
