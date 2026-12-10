@@ -38,7 +38,7 @@
       fans: [[0.86, 0.1, 0.12], [0.96, 0.96, 0.96], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.88, 0.88, 0.86], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.26, 0.5], [0.66, 0.12, 0.1], [0.74, 0.72, 0.66]],
       roofs: [[0.28, 0.29, 0.31], [0.36, 0.35, 0.34], [0.24, 0.25, 0.27], [0.4, 0.3, 0.22]],   // (grey stone slabs and metal, a few of old larch)
-      sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
+      shrubR: 120, plantR: [140, 45], plantLo: 1, sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
     },
     // Bâlea: its look is in js/world-balea.js, the track's own world (its dodelava)
     // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
@@ -123,14 +123,14 @@
     // Kanaba (the Kigezi highlands, Uganda): the Kisoro road over the Kanaba gap, the hills terraced to their tops: green fields of beans,
     // potatoes and sorghum in strips, the red soil between them, eucalyptus woods and bamboo in the gullies, little bare rock (weathered
     // volcanic ash and old schists, red-brown); no snow (the line far above the Virunga tops); tin roofs of the farms and the roadside
-    // houses; generic signs (no name of a lodge, a shop or a builder of the road), the white centre line of the country's roads
+    // houses; generic signs (no name of a lodge, a shop or a builder of the road), the yellow centre line of the country's roads
     kanaba: {
       seed: 5400, board: 'KANABA', sub: 'KIGEZI', banner: ['KIGEZI', 'KANABA GAP · 2343 M'],
       grass: [0.36, 0.48, 0.2], grassDry: [0.52, 0.5, 0.26], grassLush: [0.26, 0.42, 0.15], shrub: [0.16, 0.26, 0.1],
       rock: [0.42, 0.33, 0.27], rockWarm: [0.52, 0.34, 0.24], lichen: [0.4, 0.4, 0.3], scree: [0.56, 0.36, 0.26],
       sat: 0.6, satV: 1.25, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
       rockCols: [[0.42, 0.32, 0.26], [0.5, 0.36, 0.27], [0.36, 0.3, 0.27], [0.56, 0.38, 0.28], [0.44, 0.38, 0.33], [0.38, 0.33, 0.28]],   // (the weathered rock of the cuttings: red-brown, the laterite's)
-      centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed, solid through the tight bends)
+      centre: [0.95, 0.74, 0.14], dash: [3, 6], solidNear: 70,   // (yellow centre line, as the country's markings (World.cesta CRTE, the Ministry's Traffic Signs Manual 2004, M01–M03): dashed, solid through the tight bends)
       shoulder: [0.56, 0.36, 0.26],
       fans: [[0.95, 0.95, 0.93], [0.16, 0.42, 0.24], [0.9, 0.76, 0.16], [0.72, 0.16, 0.14], [0.2, 0.3, 0.6], [0.5, 0.36, 0.22], [0.12, 0.12, 0.14], [0.86, 0.84, 0.78]],
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
@@ -258,11 +258,13 @@
   // ?presek=a|b (realizem, presek ceste; preview only, off by default): the centre line follows OpenStreetMap where the look carries
   // L.osmBrezSred = { a: [[f0, f1], ...], b: [...] } (fractions of the way from the start to the finish line): no centre line on those parts
   let PRESEK = null; try { PRESEK = new URLSearchParams(location.search).get('presek'); } catch (_) { PRESEK = null; }
-  // the old snow in summer, a choice for the pictures before and after (docs/realizem.md, »realizem-sneg«, 4. 12.; the address's sneg=, read at
-  // each build): 0 (none, as before) the snow above the look's snow line in the shady patches and the land cover's snow (lc 6); 1 and on the
-  // land cover's snow cells (Sentinel-2's clear summer scene of tools/proga: its NDSI, the real places of the snow left that day) flat
-  // patches too, where the terrain's tiles reach (Furka: 7 cells at ~290-550 m from the road); 2 that without the snow line's patches, which
-  // no source puts there (Bâlea: ~2,070-2,200 m on the north faces, where the summer scene of 26. 7. 2025 has none)
+  // the old snow in summer (docs/realizem.md, »Stanje«, »Stari sneg poleti«; the choice »Sneg 2« of 6. 12.): on the passes with a snow line of their look
+  // (snowLine under 9000: Furka, Bâlea, Izoard, Gudauri, Medeu) 2, the land cover's snow (lc 6: Sentinel-2's clear summer scene of
+  // tools/proga, its NDSI, the real places of the snow left that day) in the ground's colour and as flat patches over its cells where the
+  // terrain's tiles reach (Furka: 7 cells at ~290-550 m from the road), and none of the snow line's own patches, which no source puts there
+  // (Bâlea: ~2,070-2,200 m on the north faces, where the summer scene of 26. 7. 2025 has none). The looks without a snow line (9000) build
+  // as before (0). The address's sneg= (read at each build) is for the pictures before and after: 0 the snow line's patches and the land
+  // cover's colour as before, 1 those and the patches over the cells, 2 as above
   let SNEG = 0;
   const PLCOL = [0, 0, 0], PLBANK = [0.5, 0.47, 0.36];   // (PLBANK: the banks' earth, unless the look has its own: L.bank)
   let SAT = null;          // the satellite colours on the terrain grid (def.col), RGB, NaN outside the rows near the road
@@ -495,7 +497,7 @@
 
   function buildPrelaz(scene, tex, opts, look) {
 
-    L = look; SNEG = 0; try { const v = new URLSearchParams(location.search).get('sneg'); SNEG = v === '1' ? 1 : v === '2' ? 2 : 0; } catch (_) { }
+    L = look; SNEG = L.snowLine < 9000 ? 2 : 0; try { const v = new URLSearchParams(location.search).get('sneg'); if (v === '0' || v === '1' || v === '2') SNEG = +v; } catch (_) { }
     {   // the country's chevron board, warning sign and barrier (where the look gives none): js/data/drzave.js, the one source, each with its .vir
       const n = (T.def && T.def.name) || '', k = n.lastIndexOf(','), D = (typeof DRZAVE !== 'undefined' && k >= 0 && DRZAVE[n.slice(k + 1).trim()]) || {};
       if (L.chev === undefined) L.chev = D.smerna;
@@ -1284,7 +1286,8 @@
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);   // (the grass: in the wind, and the cut)
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3].map(k => new IChunks(API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
+    const plo = L.plantLo && LOD.tier === 0;   // (L.plantLo, Furka's: on NIZKA the flower cushions and the stones lighter, at the same spots, as Beartooth's)
+    const pk = [0, 1, 2, 3].map(k => new IChunks(plo && (k === 1 || k === 3) ? API.ownRnd(() => API.btPlantGeo(k, true)) : API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
     const flowerC = [[1.0, 0.92, 0.35], [0.66, 0.5, 0.95], [1, 1, 1], [0.95, 0.5, 0.75], [0.5, 0.65, 1.0]];
     let nPlants = 0;
     {
@@ -1295,8 +1298,8 @@
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
         for (let zz = za; zz < za + Lt - 0.01; zz += SP) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP) {
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
-          const hd = vrDist(x, z); if (hd > LOD.radius(220)) continue;
-          if (hd > LOD.radius(70) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
+          const hd = vrDist(x, z); if (hd > LOD.radius(L.plantR ? L.plantR[0] : 220)) continue;   // (L.plantR: a pass's own reach for the small plants, Furka's)
+          if (hd > LOD.radius(L.plantR ? L.plantR[1] : 70) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
           const c = vrLC(x, z);
           let kind = -1;
           if (c === 0) kind = r1 < 0.5 ? 0 : r1 < 0.58 ? 1 : r1 < 0.62 ? 2 : -1;
@@ -1386,7 +1389,7 @@
       sh.addTo(root, true);
     }
 
-    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
     if (T.puddles && T.puddles.length) {
