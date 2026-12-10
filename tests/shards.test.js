@@ -77,7 +77,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     ['README.md', ['viri.test.js', 'fleet.test.js']],
     ['tools/carshots.mjs', []],
     ['assets/maps/corner-spa.webm', ['testne-proge.test.js', 'menu-corner.test.js', 'browser/menu.test.mjs']],   // (an asset: its tests by RELATED only, not the track's by its name)
-    ['assets/tracks/gozd.webp', ['testne-proge.test.js']],   // (a test track's picture: only the freeze, CLAUDE.md »Testne proge«)
+    ['assets/tracks/gozd.webp', ['testne-proge.test.js', 'meni-jeziki.test.js']],   // (a test track's picture: the freeze, CLAUDE.md »Testne proge«, and the menu's pictures, O-2-22)
   ];
   const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.join() !== cases[i][1].join());
   check('--related --files: a file\'s tests by name (a track\'s description, a world of its own), the big shared files by RELATED, a changed test itself (and its theme\'s), the .md files the brand check; none for an unrelated tool; an asset\'s by RELATED only; where the test tracks\' files are, the freeze',
@@ -90,6 +90,14 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 {
   const r = run('--related', '--files', 'tools/stamp.js', '--quiet'), out = r.stdout;
   check('--quiet: only the progress line and the summary for a passing test (stamp.test.js)', r.status === 0 && !/###|^OK   (?!\[\d+\/\d+\] )/m.test(out) && /^OK   \[1\/1\] stamp\.test\.js/m.test(out) && /^1 of 1 tests passed/m.test(out), out.trim().split('\n').slice(-3).join(' | '));
+}
+
+// 6b. --related on a session's machine: the browser tests only named (GitHub runs them), none run here; --list and GitHub (GITHUB_ACTIONS): every one
+{
+  const env = Object.assign({}, process.env); delete env.GITHUB_ACTIONS; delete env.TEST_BRSKALNIK;
+  const r = spawnSync(process.execPath, [RUN, '--related', '--files', 'temni-nacin.html', '--quiet'], { encoding: 'utf8', env }), out = r.stdout;
+  check('--related here: a browser test named for GitHub, not run (temni-nacin.html: browser/darktip.test.mjs); --list still has it',
+    r.status === 0 && /^browser, on GitHub .*browser\/darktip\.test\.mjs/m.test(out) && !/OK   \[|FAIL/.test(out) && lines(run('--related', '--files', 'temni-nacin.html', '--list')).slice(1).join() === 'browser/darktip.test.mjs', out.trim().split('\n').slice(-3).join(' | '));
 }
 
 // 7. --koda: the code's fingerprint (in a repository of its own, a commit for each change): the same when only documents (.md) change or
@@ -163,7 +171,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     [brez.length ? 'not in PO_PROGAH: ' + brez.join(', ') : '', tuji.length ? 'in no suite: ' + tuji.join(', ') : ''].filter(Boolean).join('; ') || po.join(', '));
   const F = 'js/tracks/balea.js,index.html,js/lang.js,tests/golden/races.json,docs/proge/balea.md,assets/tracks/balea.webp';
   const nd = lines(run('--kratek', 'balea', '--files', F, 'node', '--list')), br = lines(run('--kratek', 'balea', '--files', F, 'browser', '--list'));
-  const manj = (l, b) => po.filter(f => f.startsWith('browser/') === b).concat(b ? ['browser/lang.test.mjs'] : ['testne-proge.test.js', 'balea.test.js', 'lang.test.js']).filter(f => !l.includes(f));
+  const manj = (l, b) => po.filter(f => f.startsWith('browser/') === b).concat(b ? ['browser/lang.test.mjs'] : ['testne-proge.test.js', 'balea.test.js', 'lang.test.js', 'meni-jeziki.test.js']).filter(f => !l.includes(f));
   const mn = manj(nd.slice(1), false), mb = manj(br.slice(1), true), tujci = nd.slice(1).filter(f => f.startsWith('browser/')).concat(br.slice(1).filter(f => !f.startsWith('browser/')));
   check('--kratek balea: the tests over every track, the related tests (balea.test.js, lang), the frozen tracks\' guard; node and browser apart',
     /^the short round of balea \(PROGE\)/.test(nd[0] || '') && !mn.length && !mb.length && !tujci.length, [mn.length ? 'node lacks ' + mn.join(', ') : '', mb.length ? 'browser lacks ' + mb.join(', ') : '', tujci.length ? 'in the wrong list: ' + tujci.join(', ') : ''].filter(Boolean).join('; ') || `node ${nd.length - 1}, browser ${br.length - 1}`);
