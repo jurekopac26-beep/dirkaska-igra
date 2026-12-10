@@ -319,7 +319,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   let phaseT = 0, lightsOn = 0, holdT = 0;
   let paused = false;
   let acc = 0, last = 0;
-  let garF = null, garOn = false, garReady = false, garWant = null, garCtx = null, garT = 0, garSoonT = 0;   // (the garage in the page: garPre)
+  let garF = null, garOn = false, garReady = false, garLoaded = false, garWant = null, garCtx = null, garT = 0, garSoonT = 0;   // (the garage in the page: garPre)
   let demoTarget = null, demoSwitch = 0;
   let msgT = 0, splitT = 0, lastLapCount = 0, lastBeepLight = 0;
   const hcol = { key: '', fit: '', f: 20, cx: null, ic: '' };   // the column under the minimap (hudCol): what it was laid out for, the big message's size for its text, the text its icon is for
@@ -865,17 +865,23 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
   // (sessionStorage GAR_KEY: the title, the new menu's track step, or the championship with the car the player had there)
   const GAR_KEY = 'tdgp-garaza';
   // the garage in the page (stran Odločitve, Matej 13. 11. 2026: no loading on each tap): garaza.html?vgrajena=1 in a frame over the game,
-  // loaded in the background on the menus (garPre: once, where the device has the memory for it; else on the first tap) and kept, its
-  // scene built: a tap shows it at once (js/garage.js __garageEmbed.open), the game's picture still meanwhile (garOn); its Nazaj and
+  // loaded in the background on the menus (garPre: once, right after the menu's first picture, the device idle, Matej 5. 12. 2026) and
+  // kept, its scene built: a tap shows it at once (js/garage.js __garageEmbed.open), the game's picture still meanwhile (garOn); its Nazaj and
   // Izberi progo hide it (__garageClose: the career read again, then as garageBack). The phone's Back: its Nazaj. Offline (the saved game,
   // sw.js, has no garage) or a frame that never answers: the garage's page as before
   function garPre(now) {
     if (garF || location.protocol === 'file:' || navigator.onLine === false) return;
-    if (!now && (navigator.webdriver || (navigator.deviceMemory && navigator.deviceMemory < 4))) return;   // (the tests and a small phone: on the first tap)
+    if (!now && navigator.webdriver) return;   // (the tests: on the first tap)
     const f = garF = document.createElement('iframe'); f.id = 'garaza'; f.className = 'garaza off'; f.title = tr('Garaža'); f.setAttribute('aria-hidden', 'true');
-    f.src = 'garaza.html?vgrajena=1'; document.body.appendChild(f);
+    f.src = 'garaza.html?vgrajena=1' + (garLite() ? '&lahka=1' : ''); document.body.appendChild(f);
   }
-  window.__garageReady = () => { garReady = true; clearTimeout(garT); if (garWant && garOn) { const p = garWant; garWant = null; garF.contentWindow.__garageEmbed.open(p); } };
+  // (a weak phone, navigator.deviceMemory 2 GB or less, or the graphics on Retro: only the garage's scripts beforehand, its scene on the
+  // tap; in a race (screen none) no scene is built: the frame waits, garSoon builds it back on the menus, js/garage.js __garageMay)
+  const garLite = () => !!(navigator.deviceMemory && navigator.deviceMemory <= 2) || S.quality === 'retro';
+  window.__garageMay = () => screen !== 'none' && !garLite();
+  const garWanted = () => { clearTimeout(garT); if (garWant && garOn) { const p = garWant; garWant = null; garF.contentWindow.__garageEmbed.open(p); } };   // (tapped while it loaded: the same load, opened now)
+  window.__garageReady = () => { garReady = true; garWanted(); };
+  window.__garageLoaded = () => { garLoaded = true; garWanted(); };   // (its scripts there, its scene not built: __garageMay)
   window.__garageClose = (r) => {
     garWant = null; clearTimeout(garT);   // (closed while still loading: not opened when it is ready)
     if (!garOn) return;
@@ -884,23 +890,31 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1]), Math.max(d.alt[0], d.alt[1
     careerLoad(); last = performance.now();
     const o = garCtx; garCtx = null; garageBack({ o, avto: r && r.car, naprej: r && r.naprej });
   };
-  // (on the menus a few seconds, the device idle: loaded then; not in a race)
+  // (on the menus, after the screen's first picture, the device idle: loaded then, its scene built when not yet; not in a race)
   function garSoon() {
-    if (garF || garSoonT) return;
-    garSoonT = setTimeout(() => { garSoonT = 0; if (screen === 'none') return; const go = () => { if (screen !== 'none') garPre(); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else go(); }, 4000);
+    if (garSoonT || garReady || (garF && (!garLoaded || garLite()))) return;
+    garSoonT = 1;
+    const go = () => { garSoonT = 0; if (screen === 'none') return; if (!garF) garPre(); else if (garLoaded && !garReady && !garOn && !garLite()) try { garF.contentWindow.__garageEmbed.build(); } catch (_) { } };
+    requestAnimationFrame(() => setTimeout(() => { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1000 }); else setTimeout(go, 300); }, 0));
   }
+  // (what the garage opens on: the game's car in its colour, the selected track's country; the track itself from its screen)
+  function garParams(track) {
+    const M = Core.MODELS[S.car], td = Core.TRACKS.find(d => d.id === S.track), dz = td && /, /.test(td.name) ? td.name.split(', ').pop() : '';   // (the selected track's country: the flag on the garage's IZBERI PROGO)
+    const p = { car: M.id, color: PLAYER_COLORS[colNow()].toString(16).padStart(6, '0') }; if (dz) p.drzava = dz;
+    if (track && td) { p.proga = ((Lang.cur === 'en' && td.en && td.en.name) || td.name).split(', ')[0]; p.podlaga = td.roadSurface === 'makadam' ? 'makadam' : 'asfalt'; }   // (f1, #1068: the garage's car »Za to progo«)
+    return p;
+  }
+  window.__garageNow = () => garParams(false);   // (the preload built on the car the tap will open: its maquettes and buttons drawn ahead)
   function garageOpen() {
     if (navigator.onLine === false) { toast(tr('Garaža se odpre, ko je naprava povezana z internetom.'), 3200); return; }   // (the saved game, sw.js, has no garage)
     const M = Core.MODELS[S.car]; save();
     const o = { from: carFrom, track: !!(menuOn && Menu.fromTrack), before: (Core.MODELS[carBefore] || M).id };
-    const td = Core.TRACKS.find(d => d.id === S.track), dz = td && /, /.test(td.name) ? td.name.split(', ').pop() : '';   // (the selected track's country: the flag on the garage's IZBERI PROGO)
-    const p = { car: M.id, color: PLAYER_COLORS[colNow()].toString(16).padStart(6, '0') }; if (dz) p.drzava = dz;
-    if (o.track && td) { p.proga = ((Lang.cur === 'en' && td.en && td.en.name) || td.name).split(', ')[0]; p.podlaga = td.roadSurface === 'makadam' ? 'makadam' : 'asfalt'; }   // (f1, #1068: the garage's car »Za to progo«)
+    const p = garParams(o.track);
     garPre(true);
     if (garF && !garOn) {
       garCtx = o; garOn = true; garF.classList.remove('off'); garF.removeAttribute('aria-hidden'); try { garF.focus(); } catch (_) { }
       if (window.MenuIzbor) MenuIzbor.nazaj.push('garaza', () => { try { garF.contentWindow.__garageEmbed.back(); } catch (_) { window.__garageClose({}); } });
-      if (garReady) { garF.contentWindow.__garageEmbed.open(p); return; }
+      if (garReady || garLoaded) { garF.contentWindow.__garageEmbed.open(p); return; }   // (only its scripts there: its scene built now, js/garage.js open)
       garWant = p; clearTimeout(garT);   // (still loading: its own ODPIRAM GARAŽO meanwhile; no answer in 25 s: the page)
       garT = setTimeout(() => { if (garReady || !garOn) return; garOn = false; try { sessionStorage.setItem(GAR_KEY, JSON.stringify(o)); } catch (_) { } location.href = garUrl(p); }, 25000);
       return;
