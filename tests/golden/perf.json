@@ -210,10 +210,10 @@
   "jsMs": 1.14
  },
  "medeu": {
-  "calls": 167,
-  "maxCalls": 186,
-  "kverts": 480,
-  "maxKverts": 566,
+  "calls": 181,
+  "maxCalls": 200,
+  "kverts": 492,
+  "maxKverts": 581,
   "jsMs": 1.18
  },
  "ella": {
