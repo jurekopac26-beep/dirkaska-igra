@@ -164,6 +164,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-ngorongoro`
+
+Ngorongoro, dan dirke (9. 12. 2026, veja `dodelava/ngorongoro-dan-dirke`, `js/world-ngorongoro-dan.js`, raziskava `docs/proge/ngorongoro-dan-dirke.md`). Na cesti dirke v resnici ni bilo; ob cesti redarji (oranžno), čuvaji (olivno), beljeni kamni in sodi na zunanji strani lasnice (tam nikogar), trak in malo gledalcev samo na ravni notranji strani; brez napisov in znakov. Vse v kosih okolja, fizika vožnje nespremenjena. Slike (start, lasnica): `docs/slike/ngorongoro-dan-dirke/A-0.webp`, `A-285.webp`, `B-0.webp`, `B-285.webp`, `C-0.webp`, `C-285.webp`. Katera stopnja?
+
+1. **B srednje (priporočeno)**: 19 redarjev, 2 čuvaja, trak na startu, lasnici in cilju, šotori na kontrolah, 17 sodov.
+2. A skromno: 12 redarjev, 1 čuvaj, kamni in sodi na lasnici, 3 vozila, brez traku in šotorov.
+3. C polno: 35 redarjev, 3 čuvaji, 8 gledalcev nad uvozom v lasnico, oder za kamero, 8 vozil, stranišči in cisterna na cilju (največ 189 klicev risanja, 450 tisoč oglišč).
+
+**Odločeno 9. 12. 2026 (Matej, #1627): C.** V kodi `DAN = { on: true, opt: 'C' }`; golden posodobi `golden.yml`.
 ### `kagerod-dan-dirke`
 
 Kågeröd, Švedska: dan dirke ob progi (PR #1654, `js/world-kagerod-dan.js`; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 320, 600 in 860 m). Po virih (raziskava v `docs/proge/kagerod.md`, »Dan dirke«): ob redarskih postajah dva gasilna aparata, vpojno sredstvo z metlo, bela in rumena tabla za varnostni avto (brez črk) in dva redarja; ob prvem ovinku rumen reševalni avto z zelenimi pravokotniki in rdeče-oranžnim pasom ter reševalec v zelenem. Vse za ograjo, brez trkov, brez napisov; 0 novih klicev risanja. Kaj naj bo?
