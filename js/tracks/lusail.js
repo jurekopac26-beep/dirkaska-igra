@@ -35,6 +35,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Lusail, Qatar', desc: "A circuit in the desert north of Doha by Lusail: 5.4 km, clockwise, 16 turns (10 right, 6 left) on the flat. The main straight, over a kilometre long, past the main grandstand on the left and the pits on the right, the long right at the end of the straight, a left, the fast right kink, the double right at the north end and the tight left hairpin. Then the long right, the left and right bends to the long left, three fast rights in a row, a left and the last right onto the main straight. The desert sun over the sand, watered lawns and rows of palms along the roads, grandstands by the track and the pits (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 1.3, inner: 5, side: 7, gradeForce: true, elevSmooth: 10, realKm: 5.419, runoffTarmac: true, offSurface: 'gravel',
     elev: LU_H.map((h, i) => [i / LU_H.length, h / 10]),
+    // the commentator's own lines for a one-lap race (Comm; more laps keep the common intro and go)
+    comm: {
+      introOne: ["Welcome to {track}! One lap of five point four kilometres in the desert north of Doha, and you start {grid}.", "Here we are in the desert by Lusail. Sixteen turns on the flat, one lap, and you line up {grid}.", "Welcome to {track}! Over a kilometre of main straight, then the hairpin and the fast rights. One lap, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Desni na koncu ravnine", -215.2, -447.2, ["Hard on the brakes for Turn 1!", "The long right at the end of the main straight!", "Down the gears into the first right!"]],
