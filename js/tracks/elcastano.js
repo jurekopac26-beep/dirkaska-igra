@@ -29,7 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     id: 'elcastano', name: 'El Castaño, Venezuela', theme: 'elcastano', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet): the narrow road past the line (~240 m)
     desc: 'El Castaño (Venezuela): ozka cesta iz doline nad Maracayem čez dva mostova, ob reki Río Madre Vieja mimo kraja La Regresiva del Diablo in v serpentinah skozi oblačni gozd narodnega parka. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
-    en: { name: 'El Castaño, Venezuela', desc: 'El Castaño (Venezuela): a narrow road from the valley above Maracay over two bridges, along the Río Madre Vieja past La Regresiva del Diablo and up through the hairpins of the national park\'s cloud forest. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.' },
+    en: { name: 'El Castaño, Venezuela', desc: 'El Castaño (Venezuela): a narrow road from the valley above Maracay over two bridges, along the Río Madre Vieja past La Regresiva del Diablo and up through the hairpins of the national park\'s cloud forest. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the pass' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'grass', gradeForce: true, elevSmooth: 6,
     elev: ELC_H.map((h, i) => [i / (ELC_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
