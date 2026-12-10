@@ -1,5 +1,7 @@
 # Vprašanja za uporabnika: stran Odločitve in zbiranje ob 10.30, 14.30 in 23.00
 
+**Od 5. 12. (O-2-17, točka 4): odločitve enkrat na dan**, v eni predstavitvi s slikami in kliki; ure 10.30, 14.30 in 23.00 ne veljajo več.
+
 Odločitev uporabnika 3. 11. 2026 (seja »Dnevna vprašanja za seje«): »Pripravi mi vsa vprašanja v prihodnje, dokler ne prekličem, vsak dan vsa za vse seje ob 10.30h, 14.30h in 23.00h, da samo kliknem na izbiro. Pri grafičnih vprašanjih dodaj sliko.« Velja do preklica (razdelek Preklic). Nadgradi pravilo z 31. 10. 2026 (vsa vprašanja na strani Odločitve, uporabnik samo klikne izbiro).
 
 ## Skupine odločitev 28. 11.
@@ -27,6 +29,8 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Izbire:** (1) vse ok; (2) samo pregled in pravilo po 15. 12.; (3) ne; (4) kasneje.
 - **Slike:** `docs/kanali/slike/biketraveler/` in `.../croatiadata/` (veji kanalov).
 
+- **`ujarras-prehod-7-12`** (dodelava Ujarrás, jure.kopac26): ob cesti 224 sta po OSM stari železniški prehod (1847 m) in pokopališče Birrisito (1870 m); zdaj ju ima samo napovedovalec. Izbire: (1) oba narisati v svetu (tirnici v asfaltu in znak križa; nizek zid in beli grobovi na obrisu iz OSM), slike pred »ok«; (2) samo prehod; (3) ne, ostane samo napovedovalec. Priporočilo: 1.
+
 ### S4 · Trki in tehnika
 - **Kaj:** `predlog-1010-trki` (#1010 v Trke #608), `predlog-688-lestvica` (različica trkov v ključu rekorda), `predlog-trki-slike-29` (pregled slik 29. 11.), `predlog-preleti` (#754, #1058), #1100 trailerji, vnos gneče v `tests/golden/perf.json`.
 - **Od koga:** Matej (21), partyslo, Trki #608.
@@ -42,6 +46,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** ni.
 
 ### Zaprto / zastarelo
+- Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
 - Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
 
