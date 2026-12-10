@@ -46,6 +46,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** ni.
 
 ### Zaprto / zastarelo
+- Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
 - Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
 
@@ -179,6 +180,14 @@ Spa, dan dirke: barve vozil za posredovanje (PR #1721). Besedilni viri povedo, k
 1. **A · ostane kot zdaj: siv karavan z belo šahovnico, srebrn pick-up z rdeče-belo šahovnico, modre luči (priporočeno)**.
 2. B · v omrežju okolja dovoli `commons.wikimedia.org` in `upload.wikimedia.org`; ena seja nato preveri fotografije in popravi barve.
 3. C · brez šahovnic: enobarvna svetla vozila z modrimi lučmi (nič, česar viri ne potrdijo).
+
+### `chase-skupina-117`
+
+Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do ~50 m za ograjo: v gozdu nizke gruče sase in praproti (jeseni rjave), na grmovju gostejša sasa, na travnikih šopi ter suhe in sočne zaplate, dlje od ~30 m susuki s svetlimi latmi, na skalah andezit (+7 klicev, 207 od 300, 344 tisoč oglišč, največ 397). Kaj naj bo?
+
+1. **Ok, tako (priporočeno).**
+2. Pol redkeje.
+3. Ne, odstrani skupino 117.
 
 ## Preklic
 
