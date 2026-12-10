@@ -53,8 +53,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   Math.random = orig;
   const cars = tf.veh.filter(v => v.kind === 0), vans = tf.veh.filter(v => v.kind === 1), motos = tf.veh.filter(v => v.kind === 3), trucks = tf.veh.filter(v => v.p === 5);
   const sides = tf.veh.filter(v => v.kind < 4).every(v => v.d * v.dir > 0.3 && Math.abs(v.d) < T.w);
-  check('traffic: both ways, cars ahead of the camper vans and the motorbikes, few trucks, each on its own half of the road',
-    cars.length > vans.length && vans.length > 0 && motos.length > 0 && trucks.length <= 3 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && sides,
+  check('traffic: both ways, cars ahead of the camper vans, no motorbikes, few trucks, each on its own half of the road',
+    cars.length > vans.length && vans.length > 0 && !motos.length && trucks.length <= 3 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0) && sides,
     `${tf.veh.length} vehicles: ${cars.length} cars, ${vans.length} vans, ${motos.length} motorbikes, ${trucks.length} trucks, ${tf.veh.filter(v => v.kind === 4).length} cyclists`);
 }
 

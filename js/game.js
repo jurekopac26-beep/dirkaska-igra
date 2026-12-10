@@ -2654,7 +2654,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('hud').classList.toggle('sec', !!race.secBest);   // (a circuit with TV sectors)
     $('hud').classList.toggle('tt', race.timeTrial); $('hud').classList.toggle('up', track.open && !race.timeTrial); $('pause-restart').textContent = restartTxt();
     $('hud').classList.toggle('pol', !!race.pol); $('hud').classList.toggle('duel', !!race.tf && !race.pol && !on && !race.en);   // (the open road: the police's panel, the rival's gap)
-    tfSeen = race.tf ? race.tf.ev : 0; polSeen = race.pol ? race.pol.ev : 0; tfHits = { ped: 0, bike: 0 }; Sfx.siren(0, 0); rdOn = !!race.pol && rdKnows(track.def); radioReset(); polRun = { why: '', docs: false, park: false };
+    tfSeen = race.tf ? race.tf.ev : 0; polSeen = race.pol ? race.pol.ev : 0; tfHits = { ped: 0 }; Sfx.siren(0, 0); rdOn = !!race.pol && rdKnows(track.def); radioReset(); polRun = { why: '', docs: false, park: false };
     if (mm.img && mm.open && mm.pol !== !!race.pol) mm.img = null;   // (the open road's map: the building at the top in the run from the police, else the finish)
     $('pause-skip').classList.toggle('off', !quali);
     $('pause-restart').classList.toggle('off', !!on);   // (online: no restart for one)
@@ -3411,7 +3411,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('res-sub').textContent = (out ? (up ? tr('Odstop po {0} km', kmTxt(clamp(P.dist, 0, track.raceLen), 1)) : tr('Odstop v {0} krogu', Lang.ord(clamp(P.lap, 1, race.laps)))) + (best > 0 ? tr(', najboljši krog {0}', fmt(best, true)) + (newRec ? tr(' (nov rekord proge)') : '') : '')   // (retired: where, the best lap driven)
       : tr('Čas dirke {0}', fmt(tot, true)) + (res[myIdx].pen ? tr(' (s {0} s kazni)', res[myIdx].pen) : '') + (up ? '' : tr(', najboljši krog {0}', fmt(best, true))) + (newRec ? tr(' (nov rekord proge)') : '')) + tr('. Štartal si z {0} mesta.', Lang.ord(P.grid));
     ZB.resBase({ pos, n: res.length, out, res, P });   // (Zabava: the elimination race's own head)
-    if (race.tf) $('res-sub').textContent += tr(' Povoženi pešci: {0}, kolesarji: {1}', tfHits.ped, tfHits.bike) + (tfHits.ped + tfHits.bike ? tr(' (5 s kazni za vsakega)') : '') + '.';
+    if (race.tf) $('res-sub').textContent += tr(' Povoženi pešci: {0}', tfHits.ped) + (tfHits.ped ? tr(' (5 s kazni za vsakega)') : '') + '.';
     const fl = !up && best > 0 && race.cars.every(c => c === P || !c.lapTimes.length || Math.min(...c.lapTimes) >= best);   // (the fastest lap of the race)
     if (out) stRetired(); else stRace(pos, res.length, fl);   // (a retirement: a race, never a finish; see stRetired)
     if (inCareer()) {   // the career: prize money (the place, the distance, the difficulty), the fastest lap of the race (a race up the road: no laps); a retirement: nothing
@@ -3471,7 +3471,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       : chk ? tr('Brez dokumentov si parkiral ob cesti in s policistom odšel na postajo ({0}).', fmt(t, true)) : tr('Policija te je ujela po {0} km, v {1}.', kmTxt(done, 1), fmt(t, true));
     const stars = (h) => '★'.repeat(Math.round(h)) + '☆'.repeat(5 - Math.round(h)), O = pol.off, T2 = pol.st, sec = (v) => Math.round(v) + ' s';   // (stars: not st, the stats kept across the runs)
     const offs = [O.speed >= 1 && tr('prehitra vožnja v naselju {0}', sec(O.speed)), O.walk >= 0.5 && tr('vožnja po pločniku {0}', sec(O.walk)), O.crash && tr('trki s prometom {0}×', O.crash),
-      pol.hitPeople && tr('povoženi pešci in kolesarji {0}×', pol.hitPeople), O.moto && tr('zbiti policisti na motorju {0}×', O.moto)].filter(Boolean);
+      pol.hitPeople && tr('povoženi pešci {0}×', pol.hitPeople)].filter(Boolean);
     const W = polRun.why, ctl = chk ? tr('brez dokumentov, aretiran') : W === 'hit' ? tr('zbil si policista in pobegnil') : W === 'skip' ? tr('nisi ustavil, pobegnil') : polRun.docs ? tr('brez dokumentov, pobegnil') : W ? tr('ustavil, nato pobegnil') : '–';   // (how the checkpoint went)
     const rows = [['Čas', fmt(t, true)], ['Prevožena pot', kmTxt(done, 1) + ' / ' + kmTxt(L, 1) + ' km']];
     if (pol.chk) rows.push(['Kontrola prometa', ctl]);   // (a road without the checkpoint, Los Caracoles: none)
@@ -3696,16 +3696,15 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // what happened on the road (race.tf.log: someone on foot or on a bicycle run over, a crash with the traffic) and with the police
   // (race.pol.log: the checkpoint, the chase, one more patrol car, a spike strip laid, a roadblock ahead, a flat tyre, a patrol car out of it,
   // the building at the top); the siren of the nearest chasing patrol car, the horns of the traffic
-  let tfSeen = 0, polSeen = 0, tfHits = { ped: 0, bike: 0 }, polRun = { why: '', docs: false, park: false };   // (polRun: how the checkpoint went: fled how, asked for the documents, told to park)
+  let tfSeen = 0, polSeen = 0, tfHits = { ped: 0 }, polRun = { why: '', docs: false, park: false };   // (polRun: how the checkpoint went: fled how, asked for the documents, told to park)
   function roadEvent(k, c, P) {
     if (phase !== 'racing' || P.finished) return;
     const pen = race.pol || race.opts.remote ? '' : ' +5 s';   // (online, beg s prijatelji: no time penalties)
     if (c === P) {
       if (k === 'ped') { tfHits.ped++; showMsg(tr('POVOZIL SI PEŠCA!') + pen, 'slow', 2); Sfx.thud(0.8); vibrate(70); Comm.say('pedHit', null, 3); }
-      else if (k === 'bike') { tfHits.bike++; showMsg(tr('POVOZIL SI KOLESARJA!') + pen, 'slow', 2); Sfx.thud(0.9); vibrate(70); Comm.say('bikeHit', null, 3); }
       else if (k === 'crash' && Math.random() < 0.5) Comm.say('trafficCrash', null, 2);
       if (rdOn) rdRoad(k, P);   // (the run from the police on Vršič: the radio hears of it)
-    } else if (c && !c.police && (k === 'ped' || k === 'bike')) showMsg(tr(k === 'ped' ? 'TEKMEC JE POVOZIL PEŠCA' : 'TEKMEC JE POVOZIL KOLESARJA') + pen, 'gold', 1.6);
+    } else if (c && !c.police && k === 'ped') showMsg(tr('TEKMEC JE POVOZIL PEŠCA') + pen, 'gold', 1.6);
   }
   function policeEvent(k, P, e) {
     e = e || { s: P.q.s, u: 0, kind: '' };
@@ -3728,7 +3727,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     else if (k === 'undercover') showMsg(tr('NEOZNAČENA PATRULJA!'), 'slow', 2.2);
     else if (k === 'lost') showMsg(tr('IZGUBILI SO SLED!'), 'fast', 2.2);
     else if (k === 'spotted') showMsg(tr('SPET TE VIDIJO!'), 'slow', 1.8);
-    else if (k === 'motoDown') { if (e.byP) { showMsg(tr('ZBIL SI POLICISTA!'), 'slow', 2); Sfx.thud(0.9); vibrate(70); } }
     else if (k === 'logs') { showMsg(tr('HLODI NA CESTI!'), 'fast', 2); Sfx.thud(1); setTimeout(() => Sfx.thud(0.7), 180); vibrate(60); }
   }
 
@@ -3769,7 +3767,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const RD_DEAD = { ulica: ['to je slepa ulica', 'it is a dead end'], cesta: ['to je slepa cesta', 'it is a dead end'], pot: ['to je slepa pot', 'it is a dead end'], dela: ['tam je cesta zaprta zaradi del', 'the road is closed for works there'] };
   // the speakers: [caption, call sign in a Slovenian line, in English (the voice says it before the line)] (the units: rdCall)
   const RD_WHO = { okc: ['OKC KRANJ', '', ''], heli: ['BOBER', 'Bober', 'Bober'], bov: ['PP BOVEC', 'Postaja Bovec', 'Bovets station'], cop: ['POLICIST', '', ''], drv: ['TI', '', ''] };
-  const rdCall = (u, kind) => kind === 'moto' ? [tr('MOTORIST {0}', u), 'Motorist ' + u, 'Bike ' + u] : kind === 'uc' ? [tr('CIVILNA {0}', u), 'Civilna ' + u, 'Unmarked ' + u] : kind === 'van' || !u ? [tr('KOMBI'), 'Kombi', 'Van'] : ['KG-' + u, 'Kranjska Gora ' + u, 'Kranyska Gora ' + u];   // (the labels on the page in its language)
+  const rdCall = (u, kind) => kind === 'uc' ? [tr('CIVILNA {0}', u), 'Civilna ' + u, 'Unmarked ' + u] : kind === 'van' || !u ? [tr('KOMBI'), 'Kombi', 'Van'] : ['KG-' + u, 'Kranjska Gora ' + u, 'Kranyska Gora ' + u];   // (the labels on the page in its language)
   // the player's car as the police describe it: the colour (the formula is feminine), the model ([Slovenian, English])
   const RD_COL = [['rdeč', 'rdeča', 'red'], ['bel', 'bela', 'white'], ['moder', 'modra', 'blue'], ['rumen', 'rumena', 'yellow'], ['grafiten', 'grafitna', 'graphite'], ['zelen', 'zelena', 'green'], ['oranžen', 'oranžna', 'bright orange'], ['vijoličen', 'vijolična', 'purple'],
     ['srebrn', 'srebrna', 'silver'], ['siv', 'siva', 'grey'], ['srednje moder', 'srednje modra', 'mid-blue'], ['bordo', 'bordo', 'burgundy'], ['turkizen', 'turkizna', 'turquoise'], ['roza', 'roza', 'pink'], ['limetno zelen', 'limetno zelena', 'lime green'], ['bronast', 'bronasta', 'bronze']];
@@ -3793,7 +3791,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     fledHit: [['Voznik je zbil policista na kontroli in pobegnil! Pošljite reševalce na Vršiško cesto!', 'The driver has knocked down an officer at the checkpoint and fled! Send an ambulance to the Vrshich road!']],
     fledAll: [['Razumem. Vsem enotam: pobegli voznik na Vršiški cesti, vozilo je {car}, smer Jasna in Vršič. Previdno.', 'Copy. All units: a driver fleeing on the Vrshich road, a {car}, heading for Lake Yasna and the pass. Careful.'], ['Razumem, {U}. Vsem enotam: pobeg s kontrole v Kranjski Gori, vozilo je {car}, smer Vršič.', 'Copy, {U}. All units: a driver has fled the checkpoint in Kranyska Gora, a {car}, heading for the pass.']],
     join: [['Priključujem se zasledovanju {at}.', 'Joining the pursuit {at}.'], ['Za vami sem {at}.', 'Right behind you {at}.'], ['Na poti sem, za vami {at}.', 'On my way, behind you {at}.']],
-    joinMoto: [['Na motorju sem za njim {at}.', 'On the bike, on his tail {at}.'], ['Za njim sem {at}, v serpentinah sem hitrejši.', 'On his tail {at}, I am quicker in the hairpins.']],
     joinStub: [['Prihajam {sgen}, pred njim sem!', 'Coming {sgen}, I am ahead of him!'], ['Čakal sem {sloc}, zdaj grem ven pred njega!', 'I was waiting {sloc}, pulling out in front of him!']],
     spikes: [['Bodice so položene {at}.', 'The stinger is down {at}.'], ['Trak z bodicami je čez cesto {at}.', 'Spike strip across the road {at}.'], ['Bodice {at} so pripravljene, čakamo ga.', 'Spikes ready {at}, waiting for him.']],
     block: [['Zapora {at} je postavljena.', 'The roadblock {at} is in place.'], ['Cesta {at} je zaprta z vozili.', 'The road is blocked with cars {at}.']],
@@ -3803,8 +3800,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     wreck: [['Avto je razbit, izločen sem {at}. Potrebujem vleko.', 'The car is wrecked, I am out {at}. I need a tow.'], ['Ne morem več naprej, avto je uničen {at}.', 'I cannot go on, the car is finished {at}.']],
     wreckFlat: [['Prebite gume, ne morem naprej {at}.', 'My tyres are gone, I cannot go on {at}.'], ['Vozim na platiščih, izločen sem {at}.', 'I am on the rims, I am out {at}.']],
     wreckStuck: [['Obtičal sem {at}. Nadaljujte brez mene.', 'I am stuck {at}. Carry on without me.'], ['Zagozdil sem se {at}, ne pridem ven.', 'I am wedged in {at}, I cannot get out.']],
-    motoDownP: [['Motorist je padel {at}! Osumljenec ga je zbil. Pošljite reševalce!', 'The motorcyclist is down {at}! The suspect knocked him off. Send an ambulance!'], ['Zbil je našega motorista {at}! Rabimo reševalce!', 'He has knocked our motorcyclist off {at}! We need an ambulance!']],
-    motoDown: [['Padel sem {at}. V redu sem, nadaljujte.', 'I came off {at}. I am fine, carry on.'], ['Motor mi je zdrsnil {at}. Nič hudega, nadaljujte.', 'My bike slid away {at}. Nothing serious, carry on.']],
     heli: [['Nad osumljencem sem {at}. Vidim ga.', 'Over the suspect {at}. I have him.'], ['Prevzemam sledenje {at}. Ne bo nam ušel.', 'Taking over the pursuit {at}. He won\'t get away.']],
     heliOut: [['Gorivo mi pohaja, vračam se na Brnik.', 'Running low on fuel, heading back to Brnik.'], ['Moram natočiti gorivo. Nadaljujte brez mene.', 'I need to refuel. Carry on without me.']],
     ambush: [['V zasedi {at}: vidim ga, grem za njim!', 'Waiting {at}: I see him, going after him!'], ['Peljal je mimo zasede {at}. Za njim sem!', 'He went past the ambush {at}. On him!']],
@@ -3825,8 +3820,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     stubOut: [['Spet je na glavni cesti {at}, smer {dir}!', 'Back on the main road {at}, heading for {dir}!'], ['Ušel je {sgen}, spet je na glavni cesti!', 'He got {sgen}, back on the main road!']],
     ped: [['Povozil je pešca {at}! Pokličite reševalce!', 'He has run over a pedestrian {at}! Call an ambulance!'], ['Pešec je povožen {at}! Rabimo reševalce!', 'A pedestrian has been hit {at}! We need an ambulance!']],
     pedFree: [['Vsem enotam: {at} je voznik povozil pešca in odpeljal naprej. Vozilo je {car}, smer Vršič.', 'All units: a driver has run over a pedestrian {at} and driven on. A {car}, heading for the pass.']],
-    bike: [['Zbil je kolesarja {at}! Potrebujemo reševalce.', 'He has knocked a cyclist off {at}! We need an ambulance.'], ['Kolesar je zbit {at}, pokličite reševalce!', 'A cyclist has been hit {at}, call an ambulance!']],
-    bikeFree: [['Vsem enotam: {at} je voznik zbil kolesarja in odpeljal naprej. Vozilo je {car}.', 'All units: a driver has knocked a cyclist off {at} and driven on. A {car}.']],
     medic: [['Reševalci so na poti.', 'An ambulance is on its way.'], ['Razumem, pošiljam reševalce.', 'Copy, sending an ambulance.']],
     crash: [['Trčil je v vozilo {at}, pelje naprej!', 'He hit a car {at}, still going!'], ['Zadel je avto {at} in vozi naprej!', 'He has hit a car {at} and keeps going!']],
     pos: [['Osumljenec je {at}, pelje {to}, okoli {v} km/h.', 'The suspect is {at}, heading {to}, doing about {v}.'], ['Sem za njim {at}, hitrost {v} km/h, smer {dir}.', 'Behind him {at}, doing {v}, heading for {dir}.'], ['Še vedno ga imam, {at}. Pelje {to}.', 'Still have him, {at}. Heading {to}.'], ['Je {at}, okoli {v} km/h. Ostajam za njim.', 'He is {at}, about {v}. Staying with him.']],
@@ -3863,7 +3856,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const RD_FREE = [
     [['okc', 'Vsem enotam: na Vršiški cesti v Kranjski Gori je postavljena kontrola prometa.', 'All units: a traffic checkpoint is set up on the Vrshich road in Kranyska Gora.'], ['u1', 'Kontrola stoji, ustavljamo vozila proti Vršiču.', 'The checkpoint is up, stopping cars heading for the pass.']],
     [['okc', 'Kranjska Gora 2, manjša prometna nesreča v Gozdu Martuljku, brez poškodovanih. Prevzemi.', 'Unit two, a minor collision at Gozd Martoolyek, nobody hurt. Take it.'], ['u2', 'Razumem, na poti sem.', 'Copy, on my way.']],
-    [['okc', 'Vsem enotam: skupina kolesarjev na cesti proti Jasni. Previdno.', 'All units: a group of cyclists on the road to Lake Yasna. Careful.']],
     [['u3', 'Patrulja v Podkorenu, vse je mirno.', 'Patrol at Podkoren, all quiet.'], ['okc', 'Razumem, Kranjska Gora 3.', 'Copy, unit three.']],
     [['okc', 'Kranjska Gora 1, kako je na kontroli?', 'Unit one, how is the checkpoint?'], ['u1', 'Mirno. Nekaj turistov, vsi imajo dokumente.', 'Quiet. A few tourists, all with their papers.']],
     [['okc', 'Pohodniki pri Erjavčevi koči prijavljajo slabo parkirana vozila ob cesti.', 'Hikers at the Erjavets hut report cars parked badly along the road.'], ['u3', 'Razumem, pogledam, ko bom zgoraj.', 'Copy, I will have a look when I am up there.']],
@@ -3986,7 +3978,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         rsay(e.why === 'hit' ? 'fledHit' : e.why === 'skip' ? 'fledSkip' : polRun.park ? 'fledPark' : polRun.docs ? 'fledDocs' : 'fledDrive', 'u', rdCarV(), Object.assign({ prio: 2 }, U));   // (polRun: how far the checkpoint had come)
         rsay('fledAll', 'okc', Object.assign(rdCarV(), { U: V.U }), { prio: 2 }); break;
       case 'join': if (e.stub != null || e.sKind != null) { const S = rdStubOf(e); rsay('joinStub', 'u', { sgen: rdStub(S, 2), sloc: rdStub(S, 0) }, U); }
-        else rsay(e.kind === 'moto' ? 'joinMoto' : 'join', 'u', V, U);
+        else rsay('join', 'u', V, U);
         if (!rd.said.backup && pol.heat >= 1.8 && Math.random() < 0.4) { rd.said.backup = 1; rsay('backupOk', 'okc', null, { prio: 0 }); }
         break;
       case 'spikes': rsay('spikes', e.u ? 'u' : 'okc', V, U); break;
@@ -3994,7 +3986,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'flat': say('flat', V); break;
       case 'ram': if (t - rd.ramT > 14 && Math.random() < 0.6) { rd.ramT = t; rsay('ram', 'u', null, Object.assign({ prio: 0 }, U)); } break;
       case 'wreck': rsay(e.why === 'flat' ? 'wreckFlat' : e.why === 'stuck' ? 'wreckStuck' : 'wreck', 'u', V, U); break;
-      case 'motoDown': if (e.byP) say('motoDownP', V); else rsay('motoDown', 'u', V, Object.assign({ prio: 0 }, U)); break;
       case 'heli': rsay('heli', 'heli', V, { prio: 2 }); break;
       case 'heliOut': rsay('heliOut', 'heli', null, { prio: 0 }); break;
       case 'ambush': rsay('ambush', 'u', V, U); break;
@@ -4016,8 +4007,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function rdRoad(k, P) {
     const pol = race.pol, at = rdWhere(P.q.s, P.q.k), N = rdUnit(rdNear(P)), t = performance.now() / 1000;
     if (k === 'crash') { if (pol.stage === 'chase' && t - rd.crashT > 20 && Math.random() < 0.5) { rd.crashT = t; rsay('crash', N ? 'u' : 'okc', { at }, Object.assign({ prio: 0 }, N)); } return; }
-    if (k !== 'ped' && k !== 'bike') return;
-    if (pol.stage !== 'chase' || !N) { rsay(k === 'ped' ? 'pedFree' : 'bikeFree', 'okc', Object.assign(rdCarV(), { at })); return; }   // (no unit near to see it: the dispatcher calls it out)
+    if (k !== 'ped') return;
+    if (pol.stage !== 'chase' || !N) { rsay('pedFree', 'okc', Object.assign(rdCarV(), { at })); return; }   // (no unit near to see it: the dispatcher calls it out)
     rsay(k, N ? 'u' : 'okc', { at }, N); rsay('medic', 'okc');
   }
   // the radio's chatter: before the checkpoint the routine of the day, in the chase where the player is and the requests, lost: the search

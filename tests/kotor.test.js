@@ -74,13 +74,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${F.nx}x${F.nz}, lowest ${F.lo} m, ${wet} wet nodes`);
 }
 
-// 4. the open road's traffic: cars, vans, motorbikes and a few cyclists both ways, no lorries; vehicles on their own halves of the road both ways
+// 4. the open road's traffic: cars and vans both ways, no lorries, no motorbikes, no cyclists; vehicles on their own halves of the road both ways
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), cyc = tf.veh.filter(v => v.kind === 4);
-  check('traffic: cars, vans, motorbikes and a few cyclists both ways, no lorries', tf.veh.length > 8 && bikes.length >= 2 && cars.length > tf.veh.length / 3 && !trucks.length && cyc.length >= 2 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
+  check('traffic: cars and vans both ways, no lorries, no motorbikes, no cyclists', tf.veh.length > 8 && !bikes.length && cars.length > tf.veh.length / 3 && !trucks.length && !cyc.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans, ${bikes.length} motorbikes, ${trucks.length} lorries, ${cyc.length} cyclists`);
 }
 

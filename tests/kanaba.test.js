@@ -70,7 +70,7 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), vans = tf.veh.filter(v => v.kind === 1);
-  check('traffic: minibuses and motorbikes most, both ways, fewer private cars', tf.veh.length > 8 && vans.length + bikes.length > cars.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
+  check('traffic: minibuses at least as many as private cars, both ways, no motorbikes', tf.veh.length > 8 && vans.length >= cars.length && !bikes.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${cars.length} cars, ${vans.length} vans, ${bikes.length} motorbikes, ${trucks.length} trucks, ${tf.veh.filter(v => v.kind === 4).length} cyclists`);
 }
 

@@ -41,9 +41,9 @@ const finite = (r) => r.pol.cars.every(c => Number.isFinite(c.x + c.z + c.vx + c
   check('by the difficulty (lahka, srednja, težka, super težka): more patrol cars going for the player at once, more of them, busted sooner, pushing longer',
     D[0].atk < D[3].atk && up((a, b) => a.max <= b.max && a.bust > b.bust && a.cool > b.cool && a.pit < b.pit && a.join > b.join) && D[0].max < D[3].max,
     D.map(d => `${d.atk} at once, ${d.max} at most, busted in ${d.bust} s, PIT ${d.pit} s`).join(' | '));
-  check('by the difficulty: harder to hide, the helicopter, the motorcyclists, the unmarked car and the heavy roadblock sooner (at a lower heat), more ambushes, strips and roadblocks closer together',
-    up((a, b) => a.hide < b.hide && a.heli > b.heli && a.moto > b.moto && a.uc > b.uc && a.heavy > b.heavy && a.amb < b.amb && a.gap >= b.gap) && D[0].gap > D[3].gap,
-    D.map(d => `hide ${d.hide} s, heli ${d.heli}, moto ${d.moto}, unmarked ${d.uc}, heavy ${d.heavy}, ambushes ${d.amb}, plan every ${d.gap} m`).join(' | '));
+  check('by the difficulty: harder to hide, the helicopter, the unmarked car and the heavy roadblock sooner (at a lower heat), more ambushes, strips and roadblocks closer together',
+    up((a, b) => a.hide < b.hide && a.heli > b.heli && a.uc > b.uc && a.heavy > b.heavy && a.amb < b.amb && a.gap >= b.gap) && D[0].gap > D[3].gap,
+    D.map(d => `hide ${d.hide} s, heli ${d.heli}, unmarked ${d.uc}, heavy ${d.heavy}, ambushes ${d.amb}, plan every ${d.gap} m`).join(' | '));
   const old = [{ atk: 2, bust: 3, hide: 14 }, { atk: 2, bust: 2.5, hide: 18 }];   // (the old normal and hard)
   check('the old normal is the new easy, the old hard the new medium; a race (not the police) takes super težka as težka',
     D[0].bust === old[0].bust && D[0].hide === old[0].hide && D[1].bust === old[1].bust && D[1].hide === old[1].hide && new C.Race(T, opts({ police: false, numAI: 3, difficulty: 3 })).diff === new C.Race(T, opts({ police: false, numAI: 3, difficulty: 2 })).diff,
@@ -176,21 +176,15 @@ const since = (r, n0, k) => r.pol.log.filter(e => e.n > n0 && e.k === k);
     `${pol.amb.map(q => q.name + '@' + Math.round(q.s - T.startS)).join(' ')}; waiting ${waiting} (${w ? w.q.d.toFixed(1) : '-'} m across), after them from ${dWake.toFixed(0)} m`);
 }
 
-// 10. a police motorcyclist: on the player's tail, never ramming them; knocked off by them it goes down: the rider thrown onto the road (one of
-//     the traffic's people, in the police's colours), an offence: the heat up
+// 10. no police motorcyclists (the decision of 30. 11. 2026): the police chase only in cars (patrol cars, vans, the unmarked car); none of the
+//     difficulties has the motorcyclist's heat, and no unit that joins a long chase is a motorbike
 {
-  const r = mk(), P = r.player, pol = r.pol; drive(r, 3); put(P, T.startS + 4400, 1.5, 24);
-  for (const v of r.tf.veh) v.off = true; pol.cars.length = 0; pol.D = Object.assign({}, pol.D, { join: 1e9, uc: 9 }); pol.heliCool = 1e9; drive(r, 3);   // (past the village, the traffic and the other patrol cars taken off: this is about the motorcyclist)
-  const m = pol._car(P.q.s - 50, 2.3, 0, 'chase', 0, 'moto'), v0 = Math.min(28, P.speed); m.locked = false; m.vx = Math.cos(m.h) * v0; m.vz = Math.sin(m.h) * v0;
-  let gMax = -1e9, gMin = 1e9; const t0 = r.time, n0 = pol.ev;
-  drive(r, 20, () => { if (r.time - t0 > 6) { const g = P.q.s - m.q.s; gMax = Math.max(gMax, g); gMin = Math.min(gMin, g); } return m.pol.mode !== 'chase'; });
-  const rams = since(r, n0, 'ram').filter(e => e.u === m.pol.unit).length, tail = m.pol.mode === 'chase' && gMax < 60 && gMin > -25;
-  put(m, P.q.s + 30, P.q.d, 14); put(P, P.q.s + 20, P.q.d, 24); const h0 = pol.heat, n1 = pol.ev;
-  drive(r, 2.5, () => m.pol.mode === 'down', () => { P.inThr = 1; P.inBrk = 0; aim(P, m.q.d); });
-  const e = since(r, n1, 'motoDown')[0], rider = m.pol.rider;
-  check('a police motorcyclist rides on the player\'s tail and never rams them; knocked off by them: down, the rider thrown, an offence (the heat up)',
-    m.pol.kind === 'moto' && tail && !rams && m.pol.mode === 'down' && e && e.byP && !!rider && rider.pol === 1 && (rider.st === 'fly' || rider.st === 'down') && pol.off.moto === 1 && pol.heat > h0 + 0.25,
-    `${(gMin === 1e9 ? '-' : gMin.toFixed(0))}-${gMax.toFixed(0)} m behind them, ${rams} rams; knocked: ${m.pol.mode} (${e ? e.why + (e.byP ? ', by the player' : '') : 'no event'}), rider ${rider ? rider.st : '-'}, heat ${h0.toFixed(2)} -> ${pol.heat.toFixed(2)}`);
+  const r = mk(), P = r.player, pol = r.pol; drive(r, 3); put(P, T.startS + 4400, 1.5, 24); pol.heat = 3; drive(r, 30);
+  const kinds = new Set(pol.cars.map(c => c.pol.kind || 'car'));
+  const rows = [0, 1, 2, 3].map(k => new C.Race(T, opts({ difficulty: k })).pol);
+  check('no police motorcyclists: no difficulty has them, no offence for knocking one off, only cars join the chase',
+    rows.every(q => !('moto' in q.D) && !('moto' in q.off)) && !kinds.has('moto') && pol.cars.length > 0,
+    `${pol.cars.length} units in the chase: ${[...kinds].join(', ')}`);
 }
 
 // 11. the unmarked car (from the heat POL_DIFF.uc on): a dark saloon ~420 m ahead, on the uphill half of the road at the traffic's pace, no lights;
@@ -329,7 +323,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
   Math.random = seeded(3);
   const r = new C.Race(T, opts({})), P = r.player, pol = r.pol; r.start(); pol._flee('skip'); Math.random = orig;
   const K = T.stubs.findIndex(S => S.s0 - T.startS > 3400 && S.L > 120), S = T.stubs[K];
-  pol.D = Object.assign({}, pol.D, { side: 0 }); pol.plan = pol.plan.filter(e => Math.abs(e.s - S.s0) > 900);   // (nobody out of the side roads ahead, no strip at its junction)
+  pol.D = Object.assign({}, pol.D, { side: 0, uc: 1e9 }); pol.plan = pol.plan.filter(e => Math.abs(e.s - S.s0) > 900);   // (nobody out of the side roads ahead, no unmarked car ahead, no strip at its junction)
   let k = 0, tEnd = -1, back = false, inMax = 0, blk = null; const n0 = pol.ev;
   for (; P.q.s < S.s0 - 30 && !P.finished; ) { Math.random = seeded(9000 + (++k)); C.aiControl(P, r, DT); r.step(DT); }
   { const c = pol.cars.find(c => c.pol.mode === 'chase'), i = T.idx(S.sb + 60);   // (one of them already well past the junction as the player turns in: it backs up to it)
@@ -353,7 +347,7 @@ const toCheck = (r) => { const P = r.player, K = r.pol.chk; drive(r, 120, () => 
 //     cars after it up the ladder of hairpins through the trucks, the autopilot gets away now and then (one of three runs at least)
 {
   const CT = new C.Track(C.TRACKS.find(d => d.id === 'caracoles'));
-  const runs = [11, 12, 13].map(seed => {
+  const runs = [14, 15, 16].map(seed => {   // (14-16 since the motorcyclist is gone: the random numbers go another way)
     Math.random = seeded(3);
     const r = new C.Race(CT, opts({ seed, difficulty: 0 })), P = r.player, pol = r.pol, pc = pol.cars[0];
     const st = { stage: pol.stage, chk: pol.chk, goal: pol.goal, n: pol.cars.length, chase: pc && pc.pol.mode === 'chase', back: pc ? P.q.s - pc.q.s : 0, locked: pc && pc.locked };

@@ -117,7 +117,7 @@ check('track: the HUD knows the places in order (the gorge, the tunnel, Bear Cre
   }
   Math.random = orig;
   const ev = r.tf, kinds = new Set(ev.veh.map(v => v.kind));
-  check('duel: both reach the top through the traffic (cars, vans and motorbikes both ways), no vehicle standing for long', r.cars.every(c => c.finished) && standMax < 30 && kinds.has(0) && kinds.has(1) && kinds.has(3),
+  check('duel: both reach the top through the traffic (cars and vans both ways; no motorbikes), no vehicle standing for long', r.cars.every(c => c.finished) && standMax < 30 && kinds.has(0) && kinds.has(1) && !kinds.has(3),
     `${r.cars.filter(c => c.finished).length}/2 in ${t.toFixed(0)} s, longest stand ${standMax.toFixed(1)} s, ${ev.veh.length} vehicles`);
 }
 

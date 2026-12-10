@@ -93,7 +93,7 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const motor = tf.veh.filter(v => v.kind !== 4), mb = motor.filter(v => v.kind === 3), others = [0, 1, 2].map(k => motor.filter(v => v.kind === k).length);
-  check('traffic: the motorbikes the most of the motor traffic, minibuses and cars, both ways', motor.length >= 5 && mb.length >= Math.max(...others) && mb.length >= motor.length / 3 &&
+  check('traffic: minibuses and cars, both ways, no motorbikes, no cyclists', motor.length >= 3 && !mb.length && motor.length === tf.veh.length &&
     motor.some(v => v.dir > 0) && motor.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${mb.length} motorbikes, ${others[0]} cars, ${others[1]} vans, ${others[2]} buses and lorries, ${tf.veh.length - motor.length} cyclists`);
 }

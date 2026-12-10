@@ -226,8 +226,8 @@ check('track: the HUD knows the places in order (Killar, the Chenab, the Hangrun
   const d = new C.Race(T, opts({ traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const motor = tf.veh.filter(v => v.kind !== 4);
-  check('traffic: cars, pickups and motorbikes both ways on their own halves of the road',
-    motor.length >= 15 && motor.some(v => v.dir > 0) && motor.some(v => v.dir < 0) && motor.every(v => v.d * v.dir > 0.5 && Math.abs(v.d) < T.w) && [0, 1, 3].every(k => motor.some(v => v.kind === k)),
+  check('traffic: cars and pickups both ways on their own halves of the road, no motorbikes, no cyclists',
+    motor.length >= 15 && motor.some(v => v.dir > 0) && motor.some(v => v.dir < 0) && motor.every(v => v.d * v.dir > 0.5 && Math.abs(v.d) < T.w) && [0, 1].every(k => motor.some(v => v.kind === k)) && !tf.veh.some(v => v.kind === 3 || v.kind === 4),
     `${motor.length} vehicles: ${motor.filter(v => v.kind === 0).length} cars, ${motor.filter(v => v.kind === 1).length} pickups, ${motor.filter(v => v.kind === 2).length} buses, ${motor.filter(v => v.kind === 3).length} motorbikes, ${tf.veh.length - motor.length} cyclists`);
 }
 
