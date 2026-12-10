@@ -164,6 +164,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `rbring-dan-dirke` (odločeno 9. 12. ob 17.35: B, #1621)
+
+Dan dirke na progi Štajerska (PR #1655, `js/world-rbring-dan.js`, samo ta proga; tribune že stojijo, zato samo tisto, kar je na dan dirke še ob progi, po virih). Slike v `docs/slike/rbring-dan-dirke/`: A `a-redarji-890m.webp`, B `b-ovinek2-890m.webp` in `b-ovinek6-2590m.webp`, C `c-zastave-1420m.webp`. Brez napisov, znakov in imen; vse za ograjo, brez novih klicev risanja. Kaj naj bo?
+
+1. **Ok, B (priporočeno, najbliže virom):** pri 8 redarskih postajah po dva redarja v oranžnem, gasilnik, vreče vezivca in metla; za ograjo pri ovinkih 2, 6 in 9 rdeče gasilsko vozilo in belo reševalno vozilo.
+2. A: samo redarji z gasilnikom in vrečami, brez vozil.
+3. C: B in še belo-zelene zastave na drogovih na travi za gledalce (viri tega ne potrjujejo).
+4. Ne, brez dneva dirke.
+
 ### `ella-dan-dirke`
 
 Ella, dan dirke (9. 12. 2026, PR #1631, `js/world-ella-dan.js`, stran 2, slike `docs/slike/ella-dan-dirke/`): ob cesti zapore stranskih cest (rumena železna ograja, policist), redarji z zastavicami, šotor, reševalni kombi in tuk-tuki na startu in cilju; vse za ograjo, brez trkov. Kaj zavaruje zunanje strani serpentin in kaj stoji pred gledalci? Koda je tekla z 1 (`?ellaDan=a|b|c|0`). **Odgovor** (9. 12. 2026, 17.35, Matej prek koordinacije jure.kopac26, #1621): **2** (B), privzeto `b`.
