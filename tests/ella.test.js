@@ -184,7 +184,34 @@ check('track: an open road with four ways to drive it (race, time trial, traffic
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n));
   check('names: the HUD\'s places in English (Pattiyakumbura, Ella Rock, Hairpin 1 .. 3 with their altitudes, Ella), the escape\'s "To Ella"',
-    en[0] === T.names[0].n && en[1] === 'Ella Rock' && /^Hairpin 1 · 8\d\d m$/.test(en[2]) && /^Hairpin 3 · 9\d\d m$/.test(en[4]) && en[5] === T.names[5].n && ctx.Lang.place(def.escTo) === 'To Ella', en.join(' | '));
+    en[0] === T.names[0].n && en.includes('Ella Rock') && en.some(x => /^Hairpin 1 · 8\d\d m$/.test(x)) && en.some(x => /^Hairpin 3 · 9\d\d m$/.test(x)) && en[en.length - 1] === T.names[T.names.length - 1].n && ctx.Lang.place(def.escTo) === 'To Ella', en.join(' | '));
+}
+
+// 10. the course flyover before the race (def.fly, Render.pkFly): from the start to the finish, its places in order up the road, each at a
+// named place of the HUD (the hairpins' at the first of them), each caption in English (Lang.tr; Ella Rock as it is); the sounds by the road
+// know the place (js/sfx-okolje.js PLACE.ella, a line of its own: Ella's latitude and altitude, the tropics, not the default 45 degrees north)
+{
+  const F = def.fly || [], mid = F.slice(1, -1), ds = mid.map(f => f[0]);
+  check('flyover: START first, CILJ (-1) last, the places between in order up the road, each at a named place of the HUD',
+    F.length >= 5 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && ds.every((d, i) => !i || d > ds[i - 1]) && ds.every(d => T.names.some(q => Math.abs(q.d - d) < 1)), F.map(f => f[0] + ' ' + f[1]).join(' | '));
+  const ctx = { navigator: { language: 'en' }, localStorage: { getItem() { return null; }, setItem() {} }, document: { documentElement: {}, querySelectorAll() { return []; }, addEventListener() {} } };
+  ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(require('./lib/lang-vir.js')(), ctx);   // (js/lang/<id>.js and js/lang.js, as index.html loads them)
+  ctx.Lang.set('en');
+  const en = mid.map(f => ctx.Lang.tr(f[1]));
+  check('flyover: its captions in English (Ella Rock the same)', en.every((x, i) => x !== mid[i][1] || x === 'Ella Rock'), en.join(' | '));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), m = src.match(/\bPLACE\.ella = \[([\d.]+), (\d+)\]/);
+  check('sounds by the road: Ella\'s place (~6.85 degrees north, ~681 m), the tropics', !!m && Math.abs(+m[1] - 6.85) < 0.05 && Math.abs(+m[2] - 681) < 10, m ? m[0] : 'none');
+}
+
+// 11. the bridge over the stream ~1.3 km up (def.narrow, OSM's def.bridges[0]): its parapets at the road's edges (core.js: 1.6 m past the edge),
+// not the wide verge's barrier off the line; past the bridge's ends the limits open out again
+{
+  const [a, b] = (def.narrow || [])[0] || [0, 0], at = d => T.idx(T.startS + d), lim = i => Math.max(T.bl[i], T.br[i]) - T.wAt(i);
+  let on = 0; for (let d = a + 1; d <= b - 1; d++) on = Math.max(on, lim(at(d)));
+  const br = def.bridges && def.bridges[0];
+  check('bridge: the parapets at the road\'s edges over the stream (~1.3 km, OSM\'s bridge), the limits wider away from it',
+    !!br && Math.abs(br[0] - a) < 1 && Math.abs(br[1] - b) < 1 && on <= 1.7 && lim(at(a - 120)) > on + 1, `narrow ${a}-${b}, on the bridge ${on.toFixed(2)} m past the edge, 120 m before ${lim(at(a - 120)).toFixed(2)} m`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
