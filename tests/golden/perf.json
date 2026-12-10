@@ -182,11 +182,11 @@
   "jsMs": 0.66
  },
  "furka": {
-  "calls": 174,
-  "maxCalls": 211,
-  "kverts": 384,
-  "maxKverts": 532,
-  "jsMs": 0.7
+  "calls": 167,
+  "maxCalls": 198,
+  "kverts": 324,
+  "maxKverts": 468,
+  "jsMs": 1.05
  },
  "santoantao": {
   "calls": 179,
@@ -203,11 +203,11 @@
   "jsMs": 1.15
  },
  "ngorongoro": {
-  "calls": 161,
+  "calls": 160,
   "maxCalls": 188,
-  "kverts": 396,
-  "maxKverts": 450,
-  "jsMs": 0.93
+  "kverts": 336,
+  "maxKverts": 399,
+  "jsMs": 1.14
  },
  "medeu": {
   "calls": 181,
