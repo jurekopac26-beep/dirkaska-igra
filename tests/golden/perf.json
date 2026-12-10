@@ -182,11 +182,11 @@
   "jsMs": 0.66
  },
  "furka": {
-  "calls": 174,
-  "maxCalls": 211,
-  "kverts": 384,
-  "maxKverts": 532,
-  "jsMs": 0.7
+  "calls": 167,
+  "maxCalls": 198,
+  "kverts": 324,
+  "maxKverts": 468,
+  "jsMs": 1.05
  },
  "santoantao": {
   "calls": 179,
@@ -203,11 +203,11 @@
   "jsMs": 1.15
  },
  "ngorongoro": {
-  "calls": 161,
+  "calls": 160,
   "maxCalls": 188,
-  "kverts": 396,
-  "maxKverts": 450,
-  "jsMs": 0.93
+  "kverts": 336,
+  "maxKverts": 399,
+  "jsMs": 1.14
  },
  "medeu": {
   "calls": 181,
@@ -224,11 +224,11 @@
   "jsMs": 0.86
  },
  "llogara": {
-  "calls": 168,
-  "maxCalls": 180,
-  "kverts": 475,
-  "maxKverts": 584,
-  "jsMs": 1.09
+  "calls": 177,
+  "maxCalls": 194,
+  "kverts": 535,
+  "maxKverts": 628,
+  "jsMs": 1.26
  },
  "portomoniz": {
   "calls": 244,
@@ -245,18 +245,18 @@
   "jsMs": 0.41
  },
  "tuzla": {
-  "calls": 206,
-  "maxCalls": 256,
-  "kverts": 600,
-  "maxKverts": 765,
-  "jsMs": 0.76
+  "calls": 207,
+  "maxCalls": 257,
+  "kverts": 620,
+  "maxKverts": 785,
+  "jsMs": 0.94
  },
  "sepang": {
-  "calls": 175,
-  "maxCalls": 212,
-  "kverts": 349,
-  "maxKverts": 473,
-  "jsMs": 0.83
+  "calls": 176,
+  "maxCalls": 213,
+  "kverts": 342,
+  "maxKverts": 454,
+  "jsMs": 0.96
  },
  "lombok": {
   "calls": 205,
@@ -315,11 +315,11 @@
   "jsMs": 0.37
  },
  "ujarras": {
-  "calls": 156,
-  "maxCalls": 212,
-  "kverts": 312,
-  "maxKverts": 373,
-  "jsMs": 0.47
+  "calls": 155,
+  "maxCalls": 201,
+  "kverts": 341,
+  "maxKverts": 400,
+  "jsMs": 0.8
  },
  "ghoufi": {
   "calls": 130,
@@ -357,11 +357,11 @@
   "jsMs": 0.39
  },
  "eljem": {
-  "calls": 114,
-  "maxCalls": 131,
-  "kverts": 310,
-  "maxKverts": 436,
-  "jsMs": 0.3
+  "calls": 112,
+  "maxCalls": 126,
+  "kverts": 239,
+  "maxKverts": 365,
+  "jsMs": 0.54
  },
  "isuna": {
   "calls": 154,
@@ -441,11 +441,11 @@
   "jsMs": 0.8
  },
  "koror": {
-  "calls": 161,
-  "maxCalls": 192,
-  "kverts": 450,
-  "maxKverts": 695,
-  "jsMs": 0.68
+  "calls": 164,
+  "maxCalls": 198,
+  "kverts": 485,
+  "maxKverts": 726,
+  "jsMs": 1.18
  },
  "vaoala": {
   "calls": 147,

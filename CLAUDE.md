@@ -22,6 +22,7 @@ Samo kratka pravila. **Celotno besedilo (podrobnosti, izjeme, številke, datiran
 - Commit: »Co-Authored-By: Claude <noreply@anthropic.com>«, »Claude-Session: …«; brez imen modelov.
 - **Združevanje** dvakrat na dan v stalnem oknu (privzeto 23.30 in 3.30): rebase, testi, združitev v paketu (do 6 PR; h-01, h-05, h-06, p11, O-2-17). **Seje s kodo ne rebasajo in ne spremljajo PR**; PR osnutek ob začetku, »Ready for review« med prvima dvema v vrsti. Pravila enkrat na dan v en PR.
 - **Odprti PR**: nad 100 odprtih novih ne odpiramo; največ 15 na račun; osnutek brez commita 14 dni in PR brez lastnika po 24 h: zapri s komentarjem, veja ostane (h-03, h-04, h-09, p13). Posnetki pred/po in predogled strani samo na zbirnih PR (h-07, h-08).
+- **Hitri krog CI največ 30 minut** (UKAZ 23.40); **UKAZ 1.45** (10 točk, polno besedilo `docs/odlocitve.md`, »Pravila iz `CLAUDE.md`«): oznaka `v-delu:<račun>` pred sejo, do 4 »Ready« na račun na dan, `golden.yml` samo Združevanje, sveženj 5.00 in 17.00.
 - Pred združitvijo: svež `main`, povezani testi, zelena zadnji krog `main` in nočni; po združitvi obvesti seje iz `cakanje`. Popravki uporabnika: čez dan Mateju, do 5.00 zbirka, ob 5.00 en sveženj.
 
 ## Seje
