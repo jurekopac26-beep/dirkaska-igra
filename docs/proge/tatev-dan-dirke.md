@@ -1,6 +1,6 @@
 # Tatev, Armenija: dan dirke
 
-Okrasje ob cesti H-46 na dan dirke: `js/world-tatev-dan.js` (`World.ext.tatevDan`), klic iz `js/world-kratke.js` (`KR.tatev.dan`). Matejeva odločitev 9. 12. 2026: **C (polno)**, vklopljeno (`TD_ON = true`, privzeta C, slika `docs/slike/tatev-dan-dirke/C-1.webp` pri mostu). Za slike se izbere z `?dan=A|B|C`, `?dan=0` izklopi. Vprašanje je na kartici `dd-tatev` v `docs/vprasanja.md`.
+Okrasje ob cesti H-46 na dan dirke: `World.ext.tatevDan` na koncu `js/world-kratke.js` (brez lastne datoteke, da se `index.html` ne spreminja), klic iz `buildKratke` (`KR.tatev.dan`). Matejeva odločitev 9. 12. 2026: **C (polno)**, vklopljeno (`TD_ON = true`, privzeta C, slika `docs/slike/tatev-dan-dirke/C-1.webp` pri mostu). Za slike se izbere z `?dan=A|B|C`, `?dan=0` izklopi. Vprašanje je na kartici `dd-tatev` v `docs/vprasanja.md`.
 
 ## Raziskava (9. 12. 2026)
 

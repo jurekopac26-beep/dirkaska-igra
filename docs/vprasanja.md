@@ -291,7 +291,7 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 
 ### `dd-tatev` (odgovorjeno 9. 12. 2026: C, izvedeno)
 
-Tatev, dan dirke ob cesti H-46 (`js/world-tatev-dan.js`, raziskava `docs/proge/tatev-dan-dirke.md`): dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Armeniji (policija in betonski bloki na koncih, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo na startu, pri mostu in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/tatev-dan-dirke/A-0.webp`, `A-7175.webp`, `B-0.webp`, `B-7175.webp`, `C-0.webp`, `C-7175.webp`. Kaj naj bo?
+Tatev, dan dirke ob cesti H-46 (`js/world-kratke.js`, `World.ext.tatevDan`, raziskava `docs/proge/tatev-dan-dirke.md`): dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Armeniji (policija in betonski bloki na koncih, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo na startu, pri mostu in na cilju). Slike s kamere za avtom, start in cilj: `docs/slike/tatev-dan-dirke/A-0.webp`, `A-7175.webp`, `B-0.webp`, `B-7175.webp`, `C-0.webp`, `C-7175.webp`. Kaj naj bo?
 
 1. **B srednje (priporočeno):** zapore, trak, redar na vsaki serpentini, nadstreški na startu in cilju.
 2. A skromno: samo zapore, redarske točke in reševalna vozila.
