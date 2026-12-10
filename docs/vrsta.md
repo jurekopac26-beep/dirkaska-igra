@@ -209,6 +209,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.28 | #1394 | AI v dežju: `aiPace` v dežju pojema, brez plina pri polnem volanu, samo vožnja tekmecev (`popravek-voznje/ai-dez`) | jure.kopac26 | osnutek; spojen svež `main` 9. 12., golden z `main`; čaka `golden.yml` in zeleni CI. |
+| 10.27 | #1199 | Dodelava: Isuna, Butan (`dodelava/isuna`) | biketraveler | osnutek; svež `main` spojen 9. 12. (popoldne); Ready for review. |
 | 10.28 | #1671 | Dodelava: Termas de Río Hondo, Argentina (zvoki okolja Gran Chaca; `dodelava/riohondo-2`) | biketraveler | Svež `main` spojen 9. 12. (P979), ožji krog in `stamp --check` zelena; Ready. |
 | 9. 12. | #1274 | Grafika: luči prometa (`grafika/luci-prometa`) | biketraveler | Spoj `main`, perf.json iz `main`; Sa Calobra 295 klicev / 897 tisoč oglišč. Ready for review; lokalnih 9 od 18 brskalniških testov zelenih (20 min), ostalo CI. |
 | 10.27 | #1526 | Pikes Peak: ovinek »Ovinek pod vrhom« (ime samo iz OSM; `pravno/pikes-ovinek`); odobril uporabnik 4. 12. | biketraveler | osnutek; spojen svež `main`, `test:related` 19/19 in `stamp --check` OK 4. 12.; »Ready for review« ob mestu med prvima dvema. |
