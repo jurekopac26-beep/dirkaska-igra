@@ -40,5 +40,6 @@ Priključki stranskih ulic in dovozov, samo za videz (paket E: `stranske` v `js/
 - **Samo grafika**: teren, cesta, njen nevidni rob in vožnja so nespremenjeni (namenoma ne `def.sideRoads`); priključki niso vozni.
 - **Odločitev uporabnika 24. 11. 2026**: samo priključki s količki. Ulic in dovozov v celi dolžini kot makadam (11 poti iz OSM, prej v ločeni datoteki obcestja) ni več.
 - **Zmogljivost**: na telefonu 148 klicev risanja na sliko (največ 170) in 365 tisoč oglišč (največ 571 tisoč) (`tests/golden/perf.json`); z ulicami v celi dolžini 149 klicev in 370 tisoč oglišč (največ 581 tisoč). Svet ima 1793 mrež kot prej in 26 tisoč oglišč manj (903 tisoč).
+- **Obcestje, skupina B** (odločitev 3. 12. 2026, P122; pregled 4. 12. 2026): **ni podatkov v OSM**. API OSM (`/api/0.6/map`, 6 kosov) na Main Street in mostu ima samo `lit=yes`, `lanes=2` in `surface=asphalt`: nobenih prehodov, znakov stop ali »daj prednost«, semaforjev, robnikov ali pločnikov (`sidewalk`); vira za smernike in puščice ni. Obcestje ostane, kot je.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py koror --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.

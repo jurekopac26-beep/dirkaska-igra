@@ -208,6 +208,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 ## Pred izidom: NEUPORABNO
 - Odločitve uporabnika 9. 11. 2026 ob ~21.10 (zbirna veja C, začetek 9. 11. 2026 zvečer; `docs/vrsta.md`, »Načrtovano«): testne proge, pokala »Domači pokal« in »Kratke proge« (»Skrij ju«), vse misije (»Vse misije iz igre«) in nova mapa (»Ne gre v 1.0«).
 - Različica 2.0: odločitev uporabnika 9. 11. 2026 ob ~22.30: »nova mapa in misije ter vse kar spada zraven nove mape pusti za kasneje za verzijo 2.0 ta bo izsla sele kasneje, sedaj je prioriteta fizika in grafika« (pri fiziki samo trki, »Seje«).
+- **Prelet pred startom v 2.0:** odločitev uporabnika 9. 12. 2026 ob 18.12 prek Mateja (UKAZ 18.12): »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet proge pred svežim kronometrom (`def.fly`, `Render.pkFly`) se ne dodaja novim progam; preleti v meniju ostanejo.
 - Nove proge tečejo naprej: odločitev uporabnika 9. 11. 2026 ob ~22.47: »Proge tečejo naprej«; partyslo dela nove proge kot doslej, cilj 70 pravih prog do 23. 12. ostane. Po progah partyslo dela grafiko: G Rastje in teren ter predelavo prog (odločitev uporabnika 10. 11. 2026 ob ~22.30 prek Mateja, tabla, komentar 6779831019; razporeditev v `docs/realizem.md`, »Čas in vrsta«).
 - Orodje za napake in testni denar (`?denar`, sklop 8) ostaneta do zamrznitve 23. 12. 2026.
 
@@ -437,3 +438,7 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **Dodelava prog** (O-28-6): ena prava proga = ena seja z lastno raziskavo kraja; stolpec »Račun« v `docs/dodelava-prog.md`; po 15. 12. samo proge in popravki (O-28-3); Giza 5–10 km (O-28-5). Proge na `main` čim prej; nova mapa in misije do 2.0 zaustavljene; vsaka proga svoja raziskava in značaj.
 - **Poraba**: 100 % 24 h pred iztekom, cilj = 100 × ure od reseta / 144 (O-6-3, 6. 12.; 4.–6. 12. 25 h /143). Varčuj Fable (O-1-11): gneča #1319, dokler ni rešeno; težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli (od 18. 11.).
 - **Postopek (skrajšano)**: veja nad 3 dni se razdeli (O-1-32); celoten krog samo na zbirnih vejah (ena na temo, en pregled) in ponoči samo na `main`; `menu.test.mjs` samo za spremenjeno progo (p15); nove proge prek `tools/proga-podatki.py`; »Ready for review« med prvima dvema v `docs/vrsta.md`; Združevanje vodi seja Združevanje; namestnik biketraveler, ko Združevanje molči več kot 3 h (p11); števec ob 5.00 (h-10); varčevanje: deset pravil 22. 11. (`zetoni-5`: zastareli PR, slike enkrat na skupino, vprašanja enkrat na dan).
+
+## UKAZ 18.12 (9. 12. 2026, Matej)
+
+- **Preleti proge pred startom gredo v 2.0**: »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet Bathursta pred dirko (en krog, napisi START … CILJ, `pkFly` na zaprti progi) je odstranjen iz #1723; za 2.0 ostane v zgodovini veje `dodelava/bathurst-merilo` (commit e907b30c).
