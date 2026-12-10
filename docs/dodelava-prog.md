@@ -85,7 +85,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Katu-Jaryk, Rusija (`katu`) | Svet 944 vrstic, brez komentatorja. Macesni so povsod enako gosti (`realizem.md`). | 3 | #763 | biketraveler |
 | El Jem, Tunizija (`eljem`) | Svet 413 + obcestje 658 vrstic, brez DEM in rastja. Amfiteater je glavna točka, mesto okoli je skopo. | 3 | #1158 | biketraveler |
 | Isalo, Madagaskar (`isalo`) | Svet 346 vrstic, brez DEM in rastja, 4 zanimivosti. Manjkajo peščenjaški grebeni in savana. | 3 | — | biketraveler |
-| Luanda, Angola (`luanda`) | Svet 466 + obcestje 402 vrstic, brez DEM. Manjkata zaliv z obalo in višina terena. | 3 | — | croatiadata |
+| Luanda, Angola (`luanda`) | Lasten svet (Copernicus DEM, obala OSM, trdnjava, topova, brez zidu O-5-3) v #1196. Ostane zvok kraja in barva vode (Fable). | 2 | #1196 | biketraveler |
 | Mombasa, Kenija (`mombasa`) | Svet 477 + obcestje 452 vrstic, brez DEM. Manjkajo staro mesto in obala z otokom. | 3 | #1174, #1145 | biketraveler |
 | Portobelo, Panama (`portobelo`) | Svet 476 vrstic, brez DEM in rastja. Manjkajo trdnjave ob zalivu in deževni gozd. | 3 | #1008 | biketraveler |
 | Seul, Južna Koreja (`seoul`) | Svet 557 vrstic. Gore za mestom narejene 9. 12. (obzorje 3–30 km iz DEM), 13 krajev na HUD-u (`dodelava/seoul-merilo`); manjka še reka v bližini. | 3 | #1148 | biketraveler |

@@ -4900,25 +4900,25 @@
   }
  },
  "luanda/race/cs": {
-  "digest": "6794fac480f40aaae57f90e3",
-  "lead": 2645.4,
+  "digest": "888a8300866c7450d9dc0ba4",
+  "lead": 2729.4,
   "car0": [
-   1253.75,
-   -1003.27
+   1015.51,
+   -2169.13
   ],
   "cover": {
-   "dmg": 0,
+   "dmg": 0.01,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "luanda/demo/cs": {
-  "digest": "05de485497898389727d37da",
-  "lead": 2829,
+  "digest": "9b3911e02e2c6848a1b176b4",
+  "lead": 2881.9,
   "car0": [
-   1496.49,
-   -1016.46
+   1109.87,
+   -2028.81
   ],
   "cover": {
    "dmg": 0,
@@ -4928,11 +4928,11 @@
   }
  },
  "luanda/upg/cs": {
-  "digest": "2ef2e5ddf01dc5d43efa7bc7",
-  "lead": 2895,
+  "digest": "d9ec83fc3fd97f8d947098ec",
+  "lead": 2877.2,
   "car0": [
-   1562.63,
-   -1026.99
+   1107.74,
+   -2031.81
   ],
   "cover": {
    "dmg": 0,
@@ -4942,39 +4942,39 @@
   }
  },
  "luanda/crash/cs": {
-  "digest": "e3eef27c994bcc91883115d9",
-  "lead": 2611.6,
+  "digest": "d6d4e1f7ef3bda45a7efd9e9",
+  "lead": 2715.4,
   "car0": [
-   1143.99,
-   -1038.87
+   962.08,
+   -2237.74
   ],
   "cover": {
-   "dmg": 0.61,
+   "dmg": 0.5,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
  "luanda/formula/cs": {
-  "digest": "0410c57ff0f5f6c604abfda5",
-  "lead": 3374.1,
+  "digest": "a4b9ac7878fa15851f96429d",
+  "lead": 3381.3,
   "car0": [
-   1700.11,
-   -1049.71
+   1142.85,
+   -1982.28
   ],
   "cover": {
-   "dmg": 1,
-   "loose": 2,
+   "dmg": 0.95,
+   "loose": 6,
    "rescues": 0,
    "repairs": 0
   }
  },
  "luanda/lm/cs": {
-  "digest": "4d0365d56a3e7c46bd8359d4",
-  "lead": 3305.7,
+  "digest": "c2a9e61912ed1a6801994eee",
+  "lead": 3336.6,
   "car0": [
-   1692.7,
-   -1048.47
+   1186.75,
+   -1923.32
   ],
   "cover": {
    "dmg": 1,
@@ -4984,14 +4984,14 @@
   }
  },
  "luanda/car/cs": {
-  "digest": "202cfc33023317d8670475d9",
-  "lead": 2620.4,
+  "digest": "aff95991555da2afe753d4d2",
+  "lead": 2726,
   "car0": [
-   1204.01,
-   -1017
+   965.52,
+   -2227.04
   ],
   "cover": {
-   "dmg": 0.64,
+   "dmg": 0.46,
    "loose": 1,
    "rescues": 0,
    "repairs": 0

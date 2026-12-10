@@ -2502,52 +2502,52 @@
  "luanda/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 76.07,
+  "winner": 89.22,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "70c6904b0a3b3487505d2637"
+  "digest": "5c9f267e960fc1589d34aea2"
  },
  "luanda/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 87.77,
+  "winner": 101.37,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2c05a61602897d50df3ca6ee"
+  "digest": "2ac102f36465d4d8466594df"
  },
  "luanda/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 61.3,
+  "winner": 71.98,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8f876002a4c7d1c87d14ed82"
+  "digest": "df37b4ccda0bd5a5df4a0a82"
  },
  "luanda/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 62.07,
+  "winner": 72.71,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0b47fc7aab754f89f5a82e96"
+  "digest": "04be4c270f1dff7d477e95dc"
  },
  "luanda/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 75.65,
+  "winner": 88.64,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ec99b662a2191c926ee3adfa"
+  "digest": "6a30aec95b792b460408968f"
  },
  "ujarras/cs": {
   "finished": 13,
