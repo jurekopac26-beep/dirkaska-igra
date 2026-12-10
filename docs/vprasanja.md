@@ -15,6 +15,8 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Izbire:** (1) vse po priporočilu; (2) ikona 1 ali 2, ostalo ok; (3) manj isker; (4) kasneje.
 - **Slike:** kartice `ikona-1`, `trki-iskre-vogal`, `predlog-zavetrje` na strani Odločitve; PR #1183; `docs/kanali/slike/<račun>/` na vejah `claude/kanal-<račun>`.
 
+- **`tianmen-dan-dirke-9-12`** (dan dirke Tianmen, jure.kopac26, PR #1561): tri možnosti, slike `docs/slike/tianmen-dan-dirke/{a,b,c}.webp` (30 m, 130 m, 510 m, 4200 m). **A (privzeto, najbližje virom)**: rdeče-beli vodni pregradi, jeklene ograje ob startu in cilju, beli šotori, policija in rešilec, redar na vsakem 3. ovinku, stožci; **B** skromno: trak namesto ograj, modro-rdeči šotori, redar na 4. ovinku, brez policije in rešilca na sredi; **C** kot A in vodne pregrade okoli vseh 29 ovinkov. En »ok« = A. **Odločeno 9. 12. 17.50: C** (#1621), privzeto v `js/world-tianmen-dan.js`.
+
 ### S2 · Kariera: prvenstvo in Atlas
 - **Kaj:** `kariera-prvenstvo` (5 dirk s točkami v karieri) in odprta vprašanja Atlas q7.
 - **Od koga:** Matej (16), partyslo (`docs/kariera-1-0.md`).
