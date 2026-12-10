@@ -152,7 +152,7 @@
        and at the finish ---- */
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const RC = 128, tileL = 8, secT = new Float32Array(N), CZ = World.cesta ? World.cesta.crte(T, { r: 140, pred: 40 }) : null, CL = CZ ? CZ.at : null;
+    const RC = 128, tileL = 8, secT = new Float32Array(N), CZ = World.cesta ? World.cesta.crte(T, { r: 140, pred: 40, polna: true }) : null, CL = CZ ? CZ.at : null;
     const XM = CZ && World.cesta.precne ? World.cesta.precne(T, CZ, (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), { rob: 0.38, sred: 0.08 }) : { kosi: [], brez: [] }, xk = new Map(), wx = [0.9, 0.9, 0.86];
     for (const [a, b] of XM.brez) for (let i = Math.max(0, Math.ceil(a / ds)); i <= Math.min(N - 1, Math.floor(b / ds)); i++) CL[i] = 0;
     for (const q of XM.kosi) { const c = Math.floor(clamp(Math.floor(Math.min(q[0], q[1]) / ds), 0, N - 1) / RC); if (!xk.has(c)) xk.set(c, []); xk.get(c).push(q); }
@@ -190,8 +190,10 @@
       for (let i = c0; i <= Math.min(c0 + RC, N - 1); i++) {
         const w = T.wAt(i), offs = [-w, -w / 2, 0, w / 2, w], v = i * ds / tileL;
         const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o, w)), offs.map(o => [(o + w) / tileL, v])); if (pr >= 0) gr.link(pr, r, 0, 4); pr = r;
-        const cl = CL ? CL[i] : 0;
-        if (cl) { const l = gl.row([Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034)], [WL, WL]); if (pc) gl.link(pl, l, 0, 1); pl = l; } pc = cl;
+        const cl = CL ? CL[i] : 0, cd = cl === 2 && CZ.dvojna ? 2 : cl ? 1 : 0;   // (the centre line: none, one line, or double where overtaking is forbidden: two 12 cm lines 12 cm apart)
+        if (cd) { const lp = cd === 2 ? [Pt(i, -0.18, 0.034), Pt(i, -0.06, 0.034), Pt(i, 0.06, 0.034), Pt(i, 0.18, 0.034)] : [Pt(i, -0.08, 0.034), Pt(i, 0.08, 0.034)];
+          const l = gl.row(lp, lp.map(() => CZ.barvaSred));   // (in the country's colour)
+          if (cd === pc) { gl.link(pl, l, 0, 1); if (cd === 2) gl.link(pl, l, 2, 3); } pl = l; } pc = cd;
       }
       for (const si of [0, 1]) for (const run of tek(si, 2, c0, Math.min(c0 + RC, N - 1))) { let pq = -1; for (const f of run) { const w = wAtF(f), l = gl.row(si ? [PtF(f, w - 0.38, 0.034), PtF(f, w - 0.22, 0.034)] : [PtF(f, -w + 0.22, 0.034), PtF(f, -w + 0.38, 0.034)], [WL, WL]); if (pq >= 0) gl.link(pq, l, 0, 1); pq = l; } }   // (the edge lines, open at the side roads' mouths)
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
@@ -279,6 +281,9 @@
       out.fort = fm; out.marks = { Trdnjava: FC.slice() };
       if (World.znamenitost) World.znamenitost.add('portobelo', root, { x: FC[0], z: FC[1], fallback: fm, out });
     }
+    // what OpenStreetMap maps open by the road stays open (js/world-realizem15-portobelo.js): no tree and no house of the town's own on the
+    // concrete pitch, on the squares or in the bed of a stream
+    if (API.pbFree) for (const [x, z, r] of API.pbFree()) exclPush(x, z, r);
 
     /* ---- the buildings (OSM footprints within 60 m): the houses of the town painted bright, turquoise, yellow, pink, green, blue, white and
        orange, most with a low roof of corrugated metal (rusty red, green, grey, blue), some with a flat concrete roof; the bigger ones in two
@@ -359,6 +364,7 @@
           if (crH(xx, zz, 40) > 0.55) continue;
           const x = xx + (crH(xx, zz, 41) - 0.5) * 6, z = zz + (crH(xx, zz, 42) - 0.5) * 6, rd = nrDist(x, z);
           if (rd < 15 || rd > 55 || nrLCf(x, z, 3) < 0.5) continue;
+          if (API.pbOpen && API.pbOpen(x, z)) continue;   // (nor a house of its own in the park or over a stream: the same file)
           const Lb = 7 + crH(x, z, 43) * 5, Wb = 6 + crH(x, z, 44) * 4;
           if (rd < 0.6 * Math.hypot(Lb, Wb) + 9 || excluded(x, z, 1) || seaD(x, z) > -8 || inFort(x, z, 18) || inGlade(x, z)) continue;
           const nn = nrNear(x, z), ni = nn.i, ndd = nn.dd; if (ni < 0 || ndd < 4) continue;

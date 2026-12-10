@@ -50,6 +50,23 @@ Raziskava za dodelavo proge. Samo zemljepisna imena; imena zavojev v OSM (sponzo
 | ~3241 | 0–20 m | podvoz pod progo | OSM |
 | ~3321–3656 | 13–30 m | gozd in grmovje na pobočju | OSM |
 
+## Tribune in boksi: obrisi v OSM (narejeno 9. 12., odločitev 2.35)
+Izmerjeno 9. 12. 2026 iz OSM (`building=grandstand`, stavba boksov), projicirano na sredinsko črto proge (d = metri od ciljne črte, vse levo od smeri vožnje razen boksov). Imena tribun z znamkami niso prevzeta. Igra riše tribune ob ograji (`stands` v `js/tracks/rbring.js`), zato je pri daljnih tribunah upoštevan samo obseg ob progi. Premik je potrdil Matej 9. 12. ob 2.35 (slike prej in potem: artefakt »Štajerska tribune prej/potem«, https://claude.ai/artifact/MptttwR7tQWsJnD9WYQ5sH). V igri: START · ZIEL −243–165 (konec pred helikopterjem), STEIERMARK 272–333, BERG 413–845 (13 delov), T3 1278–1337, NORD 2077–2102, T9 3714–3773, T10 3780–3876, stavba boksov −162–141; vrsta boksov ekip (`pitRow` −160 do −40) in krilo (−60) ostaneta. Tribune »Mitte« ne dodamo (nova tribuna). Izris: 216 klicev, 376 tisoč oglišč (prej 217, 382 tisoč).
+
+| v igri | zdaj (od–do) | OSM (od–do) | oddaljenost od sredine | opomba |
+|---|---|---|---|---|
+| START · ZIEL | −268–140 | −243–174 | 17–54 m | konec pri 174 m bi segel do prečkanja helikopterja (170 m, `world-rbring.js`) |
+| STEIERMARK | 236–344 | 272–333 | 18–63 m | |
+| BERG | 372–880 | 413–845 | 22–79 m | v OSM dva dela (413–646, 654–845) |
+| T3 | 1196–1330 | 1278–1337 | 76–132 m | OSM »Tribüne 13« |
+| NORD | 1984–2104 | 2077–2102 | 113–150 m | daleč za izletno cono 4. zavoja |
+| — | — | 2466–3037 | 46–104 m | OSM »Tribüne Mitte«, v igri je ni (gledalci na travi `ga` so na desni) |
+| T9 | 3598–3702 | 3714–3773 | 52–89 m | OSM »Tribüne Ost« |
+| T10 | 3812–3928 | 3780–3876 | 31–69 m | |
+| stavba boksov (`pitBuilding`) | −235–65 | −162–141 | 19–47 m (desno) | OSM `name=Box`; premik vpliva na `pitRow` in krilo (−60) |
+
+Vir: © OpenStreetMap contributors (ODbL), poti 312030921, 312030917, 118364945, 604402038, 1228485529, 565072384, 1077517159, 1077423719, 1077423720, 118364939.
+
 ## Viri in licence
 - © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (API 0.6, izsek 14,745–14,785 V, 47,207–47,232 S, november 2026).
 - © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (geoland.at), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

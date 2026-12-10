@@ -267,6 +267,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goTT: ["Green light! Attack every hairpin!", "Go! Hard on the brakes for the first left!"],
     },
     elev: SO_H.map((h, i) => [i / SO_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of 1.7 kilometres on the meadows of northern Bohemia, and you start {grid}.", "Here we are at {track}. Just one lap, four hairpins and a tight chicane, and you line up {grid}.", "Welcome to {track}! {cars} cars, one short, flat lap under the power lines, and you start {grid}."],
+    },
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the shortest circuit, its flying start's column (4/5 of a lap at most) would stand car on car with more (67 already do, the formula cars)
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [

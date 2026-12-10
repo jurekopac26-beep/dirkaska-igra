@@ -35,6 +35,12 @@ var TRACK_DEFS = TRACK_DEFS || [];
     comm: {"introPass": ["Welcome to {track}! {cars} cars in the pine woods on the edge of Riga, and you start {grid}.", "Here we are at {track}: the lake, the sand dunes and the pines, and you line up {grid}.", "Welcome to the forest park! {rivals} rivals round the dunes, and you start {grid}."], "goPass": ["And away they go, down the main straight to the hairpin!", "And they're off! {cars} cars into the pines!", "The race is on, the hairpin first!"]},
     fly: [[0, "START"], [560, "Lasnica"], [940, "Borov gozd"], [1480, "Jezero Linezers"], [1760, "Peščene sipine"], [2390, "Severni ovinek"], [2960, "Spust s sipin"], [-1, "CILJ"]],
     elev: BK_H.map((h, i) => [i / BK_H.length, h / 10]),
+    // the commentator's own lines (Comm, game.js ownLine): a race of one lap, the time trial's welcome and start; the facts as in docs/proge/bikernieki.md
+    comm: {
+      introOne: ["Welcome to {track}, in the pine woods on the east side of Riga! One lap, and you start {grid}.", "Here we are in the forest park of Riga. One lap of three point six five kilometres, clockwise, and you line up {grid}.", "Welcome to {track}! Pines, sandy dunes and the lake. One lap, and you start {grid}."],
+      introTT: ["Welcome to {track}, a fast lap through the pine woods of Riga!", "Three point six five kilometres, clockwise, over the dunes and down to the lake. Just you and the clock!", "Here we are in the forest park on the east side of Riga. One lap against the clock!"],
+      goTT: ["Green light! Down the main straight to the hairpin!", "Go! The clock is running, the hairpin ahead!", "And you're away! Into the pines!"],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
       ["Desni pregib", 135, 300.4, ["Flat through the right kink!", "A brush of the brakes through the kink!", "Through the kink, the hairpin ahead!"]],
@@ -57,6 +63,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Levi na ravnino", -91.6, -186.8, ["The last left, onto the straight!", "Left, onto the main straight!", "Through the last corner!"]],
       ["Ciljna ravnina", -42.7, -82.8, ["Down the main straight past the stands!", "Flat out along the main straight!", "The main straight, the lap is nearly done!"]],
     ],
+    // the commentator's own lines on this circuit (Comm: instead of the Nordschleife's one-lap welcome)
+    comm: {
+      introOne: ['Welcome to {track}, in the pine woods on the east side of Riga! One lap of three and a half kilometres, and you start {grid}.', 'Here we are at {track}. One lap, clockwise, down to the lake and up over the dunes, and you line up {grid}.', 'Welcome to {track}! {cars} cars, one lap through the forest park, and you start {grid} on the main straight.'],
+    },
     turns: [[132.4,285.6],[56.1,501.8],[2.8,421.2],[-196.7,225.9],[-270.6,-47.9],[-267.4,-152.5],[-733.9,-492.8],[-552,-917.3],[-264.9,-746.8],[-251.8,-643.2],[-11.5,-321],[-92.2,-189.7]],   // the corners' apexes: the right kink, the hairpin, the left after it, the right in the woods, the right before the lake, the left by the lake, the west corner, the north corner, the right on the climb, the left on the top, the right before the straight, the left onto it
     pit: [-14, -120, 240, 10],   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the start line)
     pitRow: [-55, 65],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.bikernieki.pitBox)

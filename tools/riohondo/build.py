@@ -68,12 +68,15 @@ NAMES = [
 ]
 # the commentator's own lines for the race here (game.js ownLine: def.comm; the shared ones where a key is missing): the welcome and the start,
 # from the place (docs/proge/riohondo.md, »Raziskava za dodelavo«): the plain of the Gran Chaco, the reservoir on the river Dulce, the hot
-# springs of the town, a dry warm climate
+# springs of the town, a dry warm climate; introOne: the welcome of a race of one lap (its length, its 14 turns, the kilometre straight)
 COMM = {
     'intro': ['Welcome to {track}, out on the plain of the Gran Chaco! {cars} cars, {run}, and you start {grid}.',
               'Good afternoon from {track}, by the great reservoir on the river Dulce. We have {run} ahead, and you line up {grid}.',
               'Here we are at {track}, the spa town on the dry plain of Santiago del Estero! {cars} cars, {run}, and you start {grid}.'],
     'go': ['Lights out, and away they go towards Turn 1!', "And they're off, down the main straight to the grandstands!", 'Green light! The pack charges into the long right!'],
+    'introOne': ["Welcome to {track}, out on the plain of the Gran Chaco! One lap of four point eight kilometres, {cars} cars, and you start {grid}.",
+                 "Here we are by the big lake behind the dam. Fourteen turns and a kilometre-long straight, one lap, and you line up {grid}.",
+                 "Welcome to {track}! A warm afternoon, dry grass and the monte all round. One lap, and you start {grid}."],
 }
 # the apexes of the circuit's 14 turns (their number boards, TV towers, photographers, recovery: World.rbring): 1 and 2 the long right at the
 # end of the main straight, 3 the tight left, 4 the right onto the long straight, 5 the hairpin, 6 the fast left, 7 and 8 the long right on
