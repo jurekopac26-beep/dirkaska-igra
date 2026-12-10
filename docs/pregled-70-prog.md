@@ -73,7 +73,7 @@ Po združitvi enega ali več PR izvedi **en ukaz**: `git fetch origin && node to
 | 36 | Irishtown, Jamajka | `irishtown` | zamrznjena (na odločitev) | 4,2 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 37 | Irohazaka, Japonska | `iroha` | zamrznjena (test) | 5,0 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 38 | Isalo, Madagaskar | `isalo` | main | 2,5 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
-| 39 | Isuna, Butan | `isuna` | main | 3,4 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
+| 39 | Isuna, Butan | `isuna` | main | 4,1 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 40 | Izoard, Francija | `izoard` | main | 4,9 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 41 | Jezero Ring | `jezero` | zamrznjena (test) | 1,8 km | da | da | **ne** | da | **ne** | **ne** | **ne** | — | **ne** | en v progi; README seznam; README Zasluge; docs/proge; test; ime ni »Kraj, Država« |
 | 42 | Kågeröd, Švedska | `kagerod` | main | 2,1 km | da | da | da | da | da | da | da | v opisu | da | — |
@@ -92,7 +92,7 @@ Po združitvi enega ali več PR izvedi **en ukaz**: `git fetch origin && node to
 | 55 | London, Anglija | `london` | zamrznjena (na odločitev) | 1,8 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 56 | Longford, Avstralija | `longford` | zamrznjena (test) | 7,0 km | da | da | da | da | da | **ne** | da | ni omenjena | da | README Zasluge; izletna cona ni opisana |
 | 57 | Longyearbyen, Norveška | `longyearbyen` | zamrznjena (test) | 4,3 km | da | da | da | **ne** | da | da | da | ni omenjena | da | lang.js; izletna cona ni opisana |
-| 58 | Luanda, Angola | `luanda` | main | 3,5 km | da | da | da | da | da | da | da | mestna? | da | — |
+| 58 | Luanda, Angola | `luanda` | main | 4,3 km | da | da | da | da | da | da | da | mestna? | da | — |
 | 59 | Lusail, Katar | `lusail` | main | 5,4 km | da | da | da | da | da | da | da | v opisu | da | — |
 | 60 | Mã Pí Lèng, Vietnam | `mapileng` | main | 1,0 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
 | 61 | Marrakesh, Maroko | `marrakesh` | zamrznjena (na odločitev) | 3,0 km | da | da | da | da | da | da | da | ni omenjena | da | izletna cona ni opisana |
