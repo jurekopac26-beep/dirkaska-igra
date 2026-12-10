@@ -46,6 +46,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** ni.
 
 ### Zaprto / zastarelo
+- Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
 - Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
 
@@ -162,6 +163,47 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 2. Pikes Peak manj (pol gostote za ograjo), Seul tako.
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
+
+### `dd-hakone`
+
+Dan dirke na Hakoneju (`js/world-hakone-dan.js`, raziskava `docs/proge/hakone-dan-dirke.md`): zaprte stranske ceste z rdečimi stožci, prečkami in pregrado po japonski praksi, rešilci, gasilci, redarji v oranžnih jopičih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/hakone-dan-dirke/A-13420.webp`, `A-26250.webp`, `B-13420.webp`, `B-26250.webp`, `C-13420.webp`, `C-26250.webp` (za Vrhom in Sanmaibashi). Kaj naj bo?
+
+1. **A (priporočeno):** služba in 4 mesta za gledalce s trakom, straniščem in stoli, brez novih gledalcev (35 ljudi osebja, 84 predmetov).
+2. B samo služba: zapore stranskih cest, rešilci, gasilci, redarji (35 ljudi, 71 predmetov).
+3. C polno: kot A, še 4 majhna mesta z nekaj gledalci in parkirišče z avtobusom pri Vrhu (49 ljudi, 107 predmetov).
+4. Ne, brez dneva dirke.
+
+### `dd-ngorongoro`
+
+Ngorongoro, dan dirke (9. 12. 2026, veja `dodelava/ngorongoro-dan-dirke`, `js/world-ngorongoro-dan.js`, raziskava `docs/proge/ngorongoro-dan-dirke.md`). Na cesti dirke v resnici ni bilo; ob cesti redarji (oranžno), čuvaji (olivno), beljeni kamni in sodi na zunanji strani lasnice (tam nikogar), trak in malo gledalcev samo na ravni notranji strani; brez napisov in znakov. Vse v kosih okolja, fizika vožnje nespremenjena. Slike (start, lasnica): `docs/slike/ngorongoro-dan-dirke/A-0.webp`, `A-285.webp`, `B-0.webp`, `B-285.webp`, `C-0.webp`, `C-285.webp`. Katera stopnja?
+
+1. **B srednje (priporočeno)**: 19 redarjev, 2 čuvaja, trak na startu, lasnici in cilju, šotori na kontrolah, 17 sodov.
+2. A skromno: 12 redarjev, 1 čuvaj, kamni in sodi na lasnici, 3 vozila, brez traku in šotorov.
+3. C polno: 35 redarjev, 3 čuvaji, 8 gledalcev nad uvozom v lasnico, oder za kamero, 8 vozil, stranišči in cisterna na cilju (največ 189 klicev risanja, 450 tisoč oglišč).
+
+**Odločeno 9. 12. 2026 (Matej, #1627): C.** V kodi `DAN = { on: true, opt: 'C' }`; golden posodobi `golden.yml`.
+### `kagerod-dan-dirke`
+
+Kågeröd, Švedska: dan dirke ob progi (PR #1654, `js/world-kagerod-dan.js`; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 320, 600 in 860 m). Po virih (raziskava v `docs/proge/kagerod.md`, »Dan dirke«): ob redarskih postajah dva gasilna aparata, vpojno sredstvo z metlo, bela in rumena tabla za varnostni avto (brez črk) in dva redarja; ob prvem ovinku rumen reševalni avto z zelenimi pravokotniki in rdeče-oranžnim pasom ter reševalec v zelenem. Vse za ograjo, brez trkov, brez napisov; 0 novih klicev risanja. Kaj naj bo?
+
+1. A · samo to, kar zahtevajo pravila: oprema postaj, redarji, reševalni avto (`moznost-a.webp`; največ 256 klicev, 433 tisoč oglišč).
+2. **B · A + klubska dirka (priporočeno, privzeto; najbližje virom):** kotiček ekip na travi (6 mest: kombi, odprta prikolica, šotor 3×3 m, dirkalnik na ponjavi, gasilni aparat ob vhodu, ekipa), dva cestna zaslona in stožci ob uvozu, 3 skupine po 4–6 gledalcev za rdeče-belim trakom (`moznost-b.webp`; 256 klicev, 440 tisoč oglišč).
+3. C · B + polna dirka: 8 mest z bivalnimi šotori, tehnični pregled pod belima šotoroma, 6 skupin po 9–14 gledalcev in njihovi avti na travi (`moznost-c.webp`; 253 klicev, 456 tisoč oglišč).
+4. Ne, brez dneva dirke.
+
+Česar viri ne povedo (zdaj velja prva, priporočena možnost):
+
+- Barva oblačil redarjev: **a) oranžna (priporočeno)**, b) rumena odsevna, c) bela.
+- Zapora uvoza v kotiček ekip: **a) dva rdeče-rumena cestna zaslona in stožci (priporočeno)**, b) samo stožci, c) rdeče-bel trak.
+- Gasilsko in vlečno vozilo: **a) samo to, kar že riše graditelj proge (priporočeno)**, b) dodaj rdeče gasilsko vozilo ob reševalnem, c) dodaj obe.
+- Prenosna stranišča, šotor prve pomoči, kiosk: **a) ne, za Kågeröd ni vira mesta (priporočeno)**, b) ob kotičku ekip, c) ob gledalcih.
+### `chase-skupina-117`
+
+Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do ~50 m za ograjo: v gozdu nizke gruče sase in praproti (jeseni rjave), na grmovju gostejša sasa, na travnikih šopi ter suhe in sočne zaplate, dlje od ~30 m susuki s svetlimi latmi, na skalah andezit (+7 klicev, 207 od 300, 344 tisoč oglišč, največ 397). Kaj naj bo?
+
+1. **Ok, tako (priporočeno).**
+2. Pol redkeje.
+3. Ne, odstrani skupino 117.
 
 ## Preklic
 
