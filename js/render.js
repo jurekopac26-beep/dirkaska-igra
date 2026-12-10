@@ -1189,6 +1189,9 @@ const Render = (function () {
     for (const k of ['w', 'wR', 'gap']) if (!(W[k] >= 0 && W[k] < 2)) kitFail('wheels.' + k + ' not a size in metres');
     for (const k of ['rim', 'tyre', 'cap']) if (W[k] != null) W[k] = kitColour(typeof W[k] === 'number' ? colArr(W[k]) : W[k]);
     if (W.wz == null) W.wz = W.w / 2 + 0.01;   // (the wheels' centres this far in from the half width: the tyre's face just inside the body)
+    if (W.tri != null && W.tri !== true && W.tri !== false) kitFail('wheels.tri not true or false');
+    if (W.tri && W.mid != null) kitFail('wheels.tri not with wheels.mid');
+    W.tri = !!W.tri;   // (wheels.tri: one front wheel on the middle line, drawn only; the physics keeps its four, as every car's)
     W.xm = null;   // (wheels.mid: the middle axle's x, metres)
     if (W.mid != null) {
       const sx = M.len / ((look && look.body && look.body.len) || M.len), xm = W.mid * sx, c = 2 * M.rw + 0.1;
@@ -2816,8 +2819,9 @@ const Render = (function () {
       bandGeo = (col) => kitWheels(KE, hi, col);
       for (const sd of [-1, 1]) {
         const f = kitWheelMesh(W.f, matWheel), r = kitWheelMesh(W.r, matWheel);   // (the garage's brakes: their calipers on them, not turning)
-        f.position.set(M.a, M.rw, sd * KE.body.hw); r.position.set(-M.b, M.rw, sd * KE.body.hw); if (sd < 0) f.scale.z = r.scale.z = -1;
-        f.castShadow = r.castShadow = !!car.isPlayer; grp.add(f, r); wf.push(f); wr.push(r);
+        f.position.set(M.a, M.rw, KE.W.tri ? 0 : sd * KE.body.hw); r.position.set(-M.b, M.rw, sd * KE.body.hw); if (sd < 0) f.scale.z = r.scale.z = -1;
+        f.castShadow = r.castShadow = !!car.isPlayer; grp.add(r); wr.push(r);
+        if (!KE.W.tri || sd > 0) { grp.add(f); wf.push(f); }   // (wheels.tri: the one front wheel on the middle line, drawn only)
       }
       wm.push(...kitMidWheels(M, KE, W.r, matWheel, grp, !!car.isPlayer));   // (wheels.mid: the middle axle's two, the rear ones' twins)
     } else { bandGeo = (col) => { const w = NEW_BODY[M.body] ? newWheelGeo(M, col) : getWheelGeo(M.body === 'rally', col); return { f: w, r: w }; };   // (the rear wheels are in the body)
@@ -6541,7 +6545,7 @@ const Render = (function () {
   const PM_NEAR = 4, PM_NEAR_D = 45;
   function rdPmGeo(M) {
     const E = kitEntry(M), b = kitRecolour(E.geo.clone(), 0xff00ff, false), n = b.drawRange.count, g = new GB(), hw = E.body.hw, lw = M.def && M.def.look && M.def.look.wheels, ww = lw && lw.w || 0.2;
-    for (const x of [M.a, -M.b]) for (const sd of [-1, 1]) wheelInto(g, x, M.rw, sd * hw, M.rw, ww, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68]);
+    for (const x of [M.a, -M.b]) for (const sd of [-1, 1]) if (!(lw && lw.tri && x === M.a && sd < 0)) wheelInto(g, x, M.rw, lw && lw.tri && x === M.a ? 0 : sd * hw, M.rw, ww, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68]);   // (wheels.tri: one in front)
     const cut = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const A = b.attributes[k]; cut.setAttribute(k, new THREE.BufferAttribute(A.array.slice(0, Math.min(n, A.count) * 3), 3)); }
     b.dispose(); return rdMerge([cut, g.geometry()]);
   }
