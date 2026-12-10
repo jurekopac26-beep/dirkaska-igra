@@ -111,3 +111,4 @@
 24.00 STANJE: UKAZ 22.30 (O-8-8.8) in odločitev 23.40 (#1595/#1596 croatiadata, Fable 5.2; zagon po varovalki) prejeta, potrjeno 7568507243; vrsta 180; Jqhn/MYfh še blokirani; KONEC nič.
 1.00 STANJE: vrsta 169 (> 8 h), varovalka velja; razdelitev 0.04 (croatiadata: testi in lestvica, I17, prekrivanje); vprašanje #1595/#1596; Jqhn/MYfh še blokirani; KONEC nič; komentar 7569926948.
 2.00 STANJE: odločitev 1.30 (24 h brez novih sej) prejeta, 7570991880; vrsta 177 (od 17.28); Jqhn/MYfh še blokirani; KONEC nič; samo PATCH (tabla 2/2 za 10. 12.).
+3.00 STANJE: zamrznitev 1.30 velja; vrsta 171 (od 17.36); #1722 združen (UKAZ 2.45); #1560 stara oznaka (nočni, ne sproščam); Jqhn/MYfh še blokirani; KONEC nič; samo PATCH.

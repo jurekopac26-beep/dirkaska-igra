@@ -1,7 +1,7 @@
-**STANJE croatiadata · 2.00** (vsako uro, Matej 19.55; od 23.30 koordinacija vseh računov biketraveler, #1625)
+**STANJE croatiadata · 3.00** (vsako uro, Matej 19.55; od 23.30 koordinacija vseh računov biketraveler, #1625)
 
-**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam: **odločitev Mateja 1.30: 24 h brez novih sej s kodo** (velja O-8-8.8; brez pushev na čakajoče PR). Vrsta CI 177, najstarejši od 17.28.
-**UKAZ 18.50 prebran**, prebrani tudi UKAZ 0.30, 0.45, 1.45 in odločitve 1.30, 1.34, 1.46 (vrstni red), 1.48. »Prejeto, croatiadata« na #1626 (7570991880).
+**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam: **odločitev Mateja 1.30: 24 h brez novih sej s kodo** (velja O-8-8.8; brez pushev na čakajoče PR). Vrsta CI 171, najstarejši od 17.36.
+**UKAZ 18.50 prebran**, prebrani tudi UKAZ 0.30, 0.45, 1.45, 2.45 in odločitve 1.30, 1.34, 1.46 (vrstni red), 1.48. »Prejeto, croatiadata« na #1626 (7570991880).
 
 **Prednost (1.30, 1.46):** #1722, #1734, nato Trki #608, #1391, #1704, #1710. Združevanje: okna 23.30, 3.30, 7.30, 11.30, 15.30, po #1734 vsaki 2 uri; paket do 12 (Trki do 6); izvaja biketraveler.
 **Teme croatiadata (0.04):** testi in lestvica, hitro nalaganje (I17), orodje za prekrivanje. Zagon po 24-urni zamrznitvi in varovalki vrste.
@@ -11,10 +11,11 @@
 **Teče:** nič s kodo.
 - Jqhn (#1503 Maracas) in MYfh (#1645 Chapman's Peak): blokirani, nepotisnjen spoj z `main`, čakata »Zavrzi« ali »Potisni«. Ne arhiviram.
 
-**KONEC od 1.00:** nič.
+**KONEC od 2.00:** nič.
+- PR #1560 (nočni član): oznaka `v-delu:croatiadata` starejša od 24 h; ne sproščam (nočni člani se ne dotikam).
 
 **Opozorila:**
-- `main` rdeč do #1722 + golden; Združevanje ob 3.30 vzame #1722 prvo. Od 0.00 nič združeno.
+- `main` rdeč; #1722 zaprt in združen (UKAZ 2.45), Združevanje ob 3.30 še golden. Od 0.00 združena 2.
 - #1663 Livorno: veja briše teste zamrznjenih prog; ne dotikam se.
 - #1516: pade 12 testov; #1517 Buriram: rebase in drugi push; #1356: `races.test.js` pade.
 - Tabla: 2 komentarja za 10. 12. sta porabljena; do konca dneva samo ta posodobitev, vprašanja na strani Odločitve.
