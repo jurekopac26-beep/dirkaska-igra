@@ -18,7 +18,8 @@ jobs:
   posnetki:
     name: Posnetki pred/po
     # Samo pripravljeni in zbirni PR (h-07, h-08; 5. 12. 2026, Matej): osnutki ne zasedajo strojev.
-    if: ${{ !github.event.pull_request.draft || startsWith(github.head_ref, 'zbirna/') }}
+    # (Matej 10. 12. 2026, h-07: samo zbirni PR, veje zbirna/… in zbirka/…; posamezni PR ne zasedajo strojev)
+    if: ${{ !github.event.pull_request.draft && (startsWith(github.head_ref, 'zbirna/') || startsWith(github.head_ref, 'zbirka/')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30   # (nabor traja lokalno ~3 min, na CI nekaj več)
     steps:

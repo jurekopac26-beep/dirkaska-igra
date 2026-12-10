@@ -223,6 +223,7 @@
     if (extra0) extra0.call(this, k);
     if (!gB) { gB = bytes(G.b64); cB = bytes(C.b64); }
     SEA = k.P && k.P.sea != null ? k.P.sea : 0;
+    if (k.out) k.out.noSnow = true;   // (winter without snow, as js/world-chapman.js: Palau at 7.3° N by the sea, its coldest months' mean lows ~24 °C; the cars' winter grip stays the game's)
     islet(k.scen); stands(k.scen, k.excluded);
     hookFar();
   };
