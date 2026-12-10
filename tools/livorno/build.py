@@ -109,6 +109,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     start: [0, 0], runoff: 0.42, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, gradeForce: true, elevSmooth: 16, realKm: %(km)s,   // (an old road: no kerbs, no gravel traps)
     rivals: 20,   // a full field (Core: 20 rivals at least, the tests' races)
     raceRivals: 99, flyStart: true,   // the game's Circuit race here: 99 rivals (100 cars) from a flying start along the seafront, as at Nürburg (game.js newRace)
+    // the commentator's own welcome (game.js ownLine: one lap, not an open road)
+    comm: {
+      introOne: ["Welcome to {track}! One lap of nineteen kilometres, from the sea up to the ridge and back along the cliffs, and you start {grid}.", "Here we are on the seafront at Ardenza. One lap of the old road course by Livorno, {cars} cars, and you line up {grid}.", "Welcome to {track}! Up through Montenero to the ridge at Castellaccio, down through the pines to the coast. One lap, and you start {grid}."],
+    },
     elev: LV_H.map((h, i) => [i / LV_H.length, h / 10]),
     widths: %(widths)s,
     // the bridges: the road over the coves of the coast and the streams (brO), the railway over the road in Ardenza (brU); the world builder draws them
