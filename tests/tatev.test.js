@@ -51,8 +51,8 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
   const num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
   const nm = T.names.map(q => q.n), signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 3);
   const br = T.names.find(q => q.n.startsWith('Hudičev most'));
-  check('names: the HUD and the commentator know them (the ruins, the rock bridge at the lowest point, the river, the warm spring, the hairpins, the fountain), in order, each height the road\'s',
-    nm.length >= 8 && T.names.every((q, k) => q.say && (!k || q.d > T.names[k - 1].d)) && T.names[T.names.length - 1].d <= T.raceLen && signs && br && Math.abs(altD(br.d) - low) < 4 && Math.abs(br.d - sLow) < 300,
+  check('names: 15 and more (the merilo, docs/dodelava-prog.md), the HUD and the commentator know them (the gullies, the scree, the ruins, the cave under the bridge, the rock bridge at the lowest point, the river, the warm spring, the hairpins, the fountain), in order, each height the road\'s',
+    nm.length >= 15 && T.names.every((q, k) => q.say && (!k || q.d > T.names[k - 1].d)) && T.names[T.names.length - 1].d <= T.raceLen && signs && br && Math.abs(altD(br.d) - low) < 4 && Math.abs(br.d - sLow) < 300,
     nm.join(' | '));
   let gmax = 0; for (let i = T.startIdx; i < T.finishIdx; i++) gmax = Math.max(gmax, Math.abs(T.grade[i]));
   check('grades: nowhere steeper than ~13 % (the road\'s own, smoothed over ~6 m)', gmax < 0.13, `steepest ${(gmax * 100).toFixed(1)} %`);
@@ -153,8 +153,8 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), ctx);
   ctx.Lang.set('en');
   const en = T.names.map(q => ctx.Lang.place(q.n)), still = en.filter(e => /[čšž]|Serpentina|Reka |Zadnja/.test(e));
-  check('names: the HUD\'s places in English (Devil\'s Bridge · 1,013 m, Hairpin 1 · 1,042 m, Last Hairpin · 1,379 m), none left in Slovenian, the escape\'s goal',
-    en.includes('Devil\'s Bridge · 1,013 m') && en.includes('Hairpin 1 · 1,042 m') && en.includes('Last Hairpin · 1,379 m') && !still.length && ctx.Lang.place(def.escTo) === 'To Tatev', en.join(' | '));
+  check('names: the HUD\'s places in English (Devil\'s Bridge · 1,016 m, Hairpin 3 · 1,042 m, Last Hairpin · 1,379 m), none left in Slovenian, the escape\'s goal',
+    en.includes('Devil\'s Bridge · 1,016 m') && en.includes('Hairpin 3 · 1,042 m') && en.includes('Last Hairpin · 1,379 m') && !still.length && ctx.Lang.place(def.escTo) === 'To Tatev', en.join(' | '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

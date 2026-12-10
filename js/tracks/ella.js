@@ -30,6 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d4d8, sun: 0xfff2da, sunI: 1.22, sky: 0x94bfe8, gnd: 0x48663a, hemiI: 0.66, tint: [1.0, 1.01, 0.98], sat: 1.08, sunOff: [80, 84, 26], split: [[0.96, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // Ella: a bright, humid morning in the hills, the sun from the east-south-east behind the cars going up to the north-west, a pale blue-green haze over the valleys
     say: 'Ella', rainP: 0.3,
+    cloudTh: 0.22,   // the cloud shadows over the hills: the north-east monsoon's cumulus over the Uva hills most afternoons (the default 0.2, as Spa and the Nürburgring a little darker)
     zivali: { a: ['macaque', 'buffalo', 'egret'], t: ['shrine'] },
     id: 'ella', name: 'Ella, Šrilanka', theme: 'ella', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~260 m)
@@ -44,15 +45,27 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.36, 0.18, 0.14, 0.24, 0.08], bike: 3000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1b3a8a', text: '#f4f6f0' }, escTo: 'Do Elle',   // (and the results of an escape: 'Do Elle v ...')
+    // the bridge over the stream ~1.3 km up (OpenStreetMap's bridge, def.bridges[0]): its parapets at the road's edges, as on the A23's narrow
+    // bridges (core.js def.narrow; as Baldy's), not out at the wide grassy verge's barrier 15 m off the line on the left
+    narrow: [[1315.4, 1339.1]],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Pattiyakumbura · 686 m", "d": 40.0, "say": ["Past Pattiyakumbura, and the climb begins!", "Through the hamlet of Pattiyakumbura, the hills ahead!"]},
+      {"n": "Razgledišče", "d": 403.0, "say": ["Past the viewpoint, the whole gap opening below!", "The viewpoint, and the valley drops away below!"]},
+      {"n": "Gozd Meegollegama", "d": 640.0, "say": ["Into the Meegollegama forest reserve, the trees close in over the road!", "Deep in the Meegollegama forest now, dark and damp under the canopy!"]},
       {"n": "Ella Rock", "d": 990.0, "say": ["A sharp right-hander, and Ella Rock towers on the left!", "Look up to the left, that's Ella Rock!"]},
+      {"n": "Most čez potok", "d": 1327.0, "say": ["Over the little bridge, the stream rushing down below!", "Across the bridge, and back into the trees!"]},
+      {"n": "Stojnica ob cesti", "d": 1668.0, "say": ["Past the roadside stall, the forest opens up!", "A stall by the road, and the fields begin!"]},
+      {"n": "Polja v soteski", "d": 2050.0, "say": ["Fields and home gardens on the slope, palms and bananas by the road!", "Out of the forest, through the little fields of the gap!"]},
       {"n": "Serpentina 1 · 883 m", "d": 2715.0, "say": ["Hairpin one, right over the stream from the Kital Ella falls!", "Into the first hairpin, the waterfall's stream below!"]},
       {"n": "Serpentina 2 · 928 m", "d": 3236.0, "say": ["Hairpin two, the tightest of them all!", "Hairpin two! Hard on the brakes!"]},
       {"n": "Serpentina 3 · 967 m", "d": 3606.0, "say": ["Hairpin three, the last of the ladder!", "The third hairpin! Ella is just above!"]},
+      {"n": "Svetišče ob cesti", "d": 3895.0, "say": ["A little shrine by the road, Ella is right there!", "Past the roadside shrine, one last push!"]},
       {"n": "Ella · 992 m", "d": 3940.0, "say": ["Into Ella, and the line is just ahead!", "The town of Ella! The finish is in sight!"]},
     ],
+    // the course flyover before the race (prelet proge, Render.pkFly; game.js pkFlyStart): [metres after the start line (-1: the finish), caption] at
+    // the places named above, up the gap: the viewpoint over the valley, the forest reserve, under Ella Rock, the fields, the ladder of the three hairpins
+    fly: [[0, 'START'], [403, 'Razgledišče'], [640, 'Gozd Meegollegama'], [990, 'Ella Rock'], [2050, 'Polja v soteski'], [2715, 'Serpentine pod Ello'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's; an uphill road's, as Izoard: introPass ... summit)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, four kilometres up the hills and three hairpins to Ella, and you start {grid}.", "Here we are at Pattiyakumbura, at the foot of the road to Ella. Up through the forest and the hairpins, and you line up {grid}.", "Welcome to Sri Lanka! {cars} cars on the hill road to Ella. You start {grid}."],
