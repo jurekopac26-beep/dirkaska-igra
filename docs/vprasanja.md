@@ -238,6 +238,16 @@ Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `do
 3. Samo redarji in vlečna vozila.
 
 Odločeno 9. 12. ob 17.35 (#1621, komentar 7558349230): »C (polno)«, to je polna izbira, tukaj možnost 1 (vse); v kodi privzeta.
+### `dd-llogara`
+
+Llogara, dan dirke (`js/world-realizem15-llogara.js`, spodnji del; `docs/proge/llogara-dan-dirke.md`). Avtomobilske dirke na prelazu ni; po virih zapora ceste (kolesarska etapa 2025), policijski terenci, redarji z gasilnikom, reševalna vozila, gume v ovinkih. Novih gledalcev ni, klici risanja enaki (168), oglišča največ 505k / 527k / 538k od 900k. Slike: `docs/slike/llogara-dan-dirke/<A|B|C>-410.webp` (ovinek v gozdu), `-3250.webp` (ovinek nad morjem).
+
+1. A skromno: zapori, redarji, reševalno vozilo in terenec.
+2. **B srednje (priporočeno)**: A + gume v ovinkih, trak, redar na ~350 m, senčniki, nadstreški in WC pri vrhu.
+3. C polno: B + bale, jeklene ograje, servis za startom, gasilci na prelazu, oder za kamero.
+4. Ne, brez dneva dirke.
+
+En »ok« = B. **Odločeno 9. 12. (#1627, 18.00): C**, vklopljeno (`docs/slike/llogara-dan-dirke/C-1.webp`).
 ### `dd-santoantao`
 
 Santo Antão, dan dirke ob cesti EN1-SA-01 (`js/world-santoantao-dan.js`, raziskava `docs/proge/santoantao-dan-dirke.md`): avtomobilske dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi verjetno bila (bel policijski avto z modrim pasom in betonski bloki na koncih, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo na startu, na vrhu grebena in na cilju). Slike s kamere za avtom, start, vrh grebena in serpentina 2: `docs/slike/santoantao-dan-dirke/A-0.webp`, `A-760.webp`, `A-1205.webp`, `B-0.webp`, `B-760.webp`, `B-1205.webp`, `C-0.webp`, `C-760.webp`, `C-1205.webp`. Kaj naj bo?
