@@ -100,7 +100,8 @@
           float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.75) * vec3(1.03, 0.97, 0.88), gg * 0.55);
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uSkAvg, vec3(0.3, 0.59, 0.11));
           float rip = skNoise(vec2(dot(vSkW, vec2(0.83, 0.55)) * 1.4, dot(vSkW, vec2(-0.55, 0.83)) * 0.22));
-          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.14 + (rip - 0.5) * 0.07) * near) * mix(1.0, tl, 0.16);
+          float near2 = 1.0 - smoothstep(25.0, 80.0, vSkD), pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
+          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.14 + (rip - 0.5) * 0.14) * near) * (1.0 + pel * 0.04 * near2) * mix(1.0, tl, 0.16);
           diffuseColor.rgb = mix(sc, gc, gg);
         }`);
     };
@@ -295,6 +296,7 @@
       cyl(g, x, y, z, 0.3, 24.2, 6, col, col, 0.17);
       box(g, x + fx * 0.35, y + 22.4, z + fz * 0.35, 3.4, 2.1, 0.45, rot, col, col);
       box(g, x + fx * 0.6, y + 22.55, z + fz * 0.6, 3.1, 1.8, 0.08, rot, lamp, lamp, true);
+      st.tops.push([x + fx * 0.9, y + 22.55, z + fz * 0.9]);   // (the lamps' place: the night's light comes from here)
       exclPush(x, z, 2); CR.avoid(x, z, 1); st.masts++;
     }
   }
@@ -334,7 +336,10 @@
       for (let t = -L / 2; t <= L / 2; t += 12) { const px = x + Math.cos(a) * t, pz = z + Math.sin(a) * t; exclPush(px, pz, W / 2 + 3); CR.avoid(px, pz, W / 2 + 1); }
     }
     skTower(o, st);
-    skMasts(o, st);
+    st.tops = []; skMasts(o, st);
+    // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here), warm and soft
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xffcf96, glow: [1, 0.84, 0.6, 0.6], size: 12, w: 3.6, k: 1.1 }; }
+    delete st.tops;
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
@@ -346,6 +351,9 @@
       if (inRun) continue;   // (the few huts OSM has where the game's run-offs are wider than the real ones' edges: not inside the barriers)
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 3)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
+    }
+    if (World.ext.sakhirDan) {   // the race day beside the circuit: js/world-sakhir-dan.js (before the palms, which keep clear of it)
+      out.dan = World.ext.sakhirDan(o, { v: 'C' });   // option C of #1625, Matej's choice 9. 12. (A: marshals only, B: without the tents behind Turn 1)
     }
     {   // the palms OSM maps along the roads, the car parks and the buildings (def.sk.trees): date palms 8-12 m, not by the barriers
       const t2 = sk.trees || [], pc = new IChunks(skTreeGeo(0, false), new THREE.MeshLambertMaterial({ vertexColors: true }), 384);
@@ -374,8 +382,8 @@
           const lw = sstep(0.3, 0.65, nrLCf(x, z, 1)), pv = sstep(0.3, 0.65, nrLCf(x, z, 3)), sa = Math.max(0, 1 - lw - pv), own = nrLCf(x, z, 0);   // (the lawns' and car parks' edges sharp: watered in the sand)
           const n1 = P.n5(x * 0.5 + 300, z * 0.5 - 120), n2 = P.n3(x * 1.3 - 70, z * 1.3 + 40), n3 = P.n1(x * 0.35 + 510, z * 0.35 + 90), v = 0.95 + 0.1 * n2;
           const grit = sstep(0.45, 0.75, n3) * lerp(0.75, 0.35, own), drift = sstep(0.55, 0.85, n1) * (1 - grit);   // (the circuit's own sand graded, more even)
-          let r = lerp(2.34, 1.95, grit), g = lerp(1.45, 1.22, grit), b = lerp(2.36, 2.05, grit);
-          r = lerp(r, 2.55, drift); g = lerp(g, 1.6, drift); b = lerp(b, 2.75, drift);
+          let r = lerp(2.46, 2.0, grit), g = lerp(1.51, 1.2, grit), b = lerp(2.41, 1.91, grit);   // (golden sand, darker grit)
+          r = lerp(r, 2.66, drift); g = lerp(g, 1.67, drift); b = lerp(b, 2.82, drift);
           const w = PO.length ? wet(x, z) : 0, lwn = Math.max(lw, w * 0.85), sa2 = sa * (1 - w * 0.85), lv = 0.95 + 0.1 * n1;
           c[0] = (r * sa2 + 0.92 * lwn * lv + 1.55 * pv) * v; c[1] = (g * sa2 + 1.06 * lwn * lv + 1.08 * pv) * v; c[2] = (b * sa2 + 0.8 * lwn * lv + 2.3 * pv) * v;
           const s = sa2 + lwn + pv; if (s > 0) { c[0] /= s; c[1] /= s; c[2] /= s; }
