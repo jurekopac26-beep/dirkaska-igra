@@ -218,6 +218,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1691 | Podaljšava Tapini, Papua Nova Gvineja, ~0,98 km (`podaljsava/tapini`, vsebuje #1208) | jure.kopac26 | spojen svež `main` (9. 12.), golden vrnjen na `main`, nov naredi `golden.yml`. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
+| 10.28 | #1689 | Podaljšava proge: Luanda, Angola (`podaljsava/luanda`) | jure.kopac26 | svež `main` spojen 9. 12. (merge), golden iz `main` (novega naredi `golden.yml`); čaka CI. |
 | 10.28 | #1688 | Podaljšava: Isuna, Butan na ~1:30 (`podaljsava/isuna`) | jure.kopac26 | svež `main` spojen 9. 12., »Ready for review«; golden naredi `golden.yml`. |
 | 10.28 | #1657 | Dodelava: Biķernieki, Latvija (poti gozdnega parka iz OSM, komentator; `dodelava/bikernieki-poti`) | biketraveler | 9. 12. (P977): spojen svež `main`, rišejo se samo poti, ki jih Realizem 15 ne (slabo vidne, stopnice, oprema); golden prek `golden.yml`; Ready, združi Združevanje. |
 | 10.27 | #1655 | Dodelava: Štajerska, Avstrija (`dodelava/rbring-2`) | biketraveler | 9. 12. spojen svež `main` (spor `comm`: ostane `introOne` z `main`, zaprta proga), »Ready for review«; brskalniške potrdi CI. |
