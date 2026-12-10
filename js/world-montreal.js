@@ -9,7 +9,8 @@
    their traffic lights hung over the road on mast arms in the Québec way, stop signs, hydrants, bins, lamps, cabinets and bollards, all of
    it knockable: World props, Core's loose props), trees from the land cover, ships on the river and in the seaway, and the view beyond
    the near island (the towers of downtown Montréal, Mount Royal, the Jacques-Cartier bridge, the south shore), drawn as a backdrop
-   that moves with the camera (inside its far plane). Only place names; no names of the circuit, events, people, firms or brands.
+   that moves with the camera (inside its far plane); the race day behind the walls (mtRaceDay, ?dd=a|b|c|0, C by default: decision dd-montreal).
+   Only place names; no names of the circuit, events, people, firms or brands.
    ========================================================================= */
 (function () {
   'use strict';
@@ -145,8 +146,9 @@
     tag(() => mtBuildings(ctx), 'mtBuildings');
     tag(() => mtRoads(ctx), 'mtRoads');
     tag(() => mtJunctions(ctx), 'mtJunctions');
+    tag(() => { out.raceDay = mtRaceDay(ctx); }, 'mtRaceDay');   // (the race day: decision dd-montreal, C by default)
     tag(() => mtTrees(ctx), 'mtTrees');
-    let fade = null; tag(() => { fade = mtBridges(ctx); }, 'mtBridges');
+    let fade = null; tag(() => { fade = mtBridges(ctx); out.bridgeEnds = ctx.bridgeEnds; }, 'mtBridges');
     tag(() => mtBasin(ctx), 'mtBasin');
     const ships = mtShips(ctx), far = mtFar(ctx);
     out.dyn.ext = (t, car, cam) => { ships(t); far(cam); fade(t, car); };
@@ -643,6 +645,161 @@
     const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; C.root.add(m);
   }
 
+  /* ---- the race day (decision dd-montreal; ?dd=a|b|c|0; C by default: MT_DD_ON): only what a race day adds behind the walls,
+     from public descriptions (docs/proge/montreal-dan-dirke.md). A: the marshals' posts (a white hut, the light panel on its pole, two
+     marshals in orange) and the temporary fences with their dark green screens along the park's straights. B: A, the recovery trucks at
+     the exits of the slow corners, camera scaffolds, the island's roads closed with water barriers and cones and a marshal, portable
+     toilets and canopies by the stands. C: B, two scaffold footbridges over the straights, a fire truck and a medical car, more canopies,
+     blank screens facing the stands. No lettering, no emblems; staff only (no more fans). All static, in the builder's chunks (no new
+     material), beyond the barrier line: nothing here collides. Own random stream. ---- */
+  const MT_DD_DEF = 'c', MT_DD_ON = true;   // (decision dd-montreal: C, full, on; #1627 17.35 and 18.00)
+  function mtDdLevel() {
+    let q = null; try { q = new URLSearchParams(location.search).get('dd'); } catch (e) { q = null; }
+    q = q && q.toLowerCase(); if (q === 'a' || q === 'b' || q === 'c') return q; if (q === '0' || q === 'off') return null;
+    return MT_DD_ON ? MT_DD_DEF : null;
+  }
+  function mtRaceDay(C) {
+    const lv = mtDdLevel(); if (!lv) return null;
+    const LV = lv === 'a' ? 1 : lv === 'b' ? 2 : 3, { T, L, scen, exclPush, excluded, dS, sAt } = C, CR = C.CR, R = rng(9361), PI = Math.PI, near = C.near, legs = C.legs || [];
+    const pitRoad = World.api && World.api.pitRoadAt, parkedCar = World.api.parkedCar, st = { lv, posts: 0, fence: 0, staff: 0, tow: 0, cam: 0, closed: 0, wc: 0, tents: 0, bridges: 0, screens: 0, fire: 0, medic: 0, at: [] }, note = (k, p) => st.at.push([k, Math.round(p.d), p.side]);
+    const WHITE = [0.93, 0.93, 0.9], ROOF = [0.6, 0.61, 0.63], GLASS = [0.3, 0.38, 0.44], POLE = [0.5, 0.5, 0.52], STEEL = [0.66, 0.68, 0.7], PANEL = [0.2, 0.21, 0.23], AMBER = [1, 0.62, 0.1];
+    const ORANGE = [0.96, 0.44, 0.08], HIO = [1, 0.5, 0.08], SCREEN = [0.17, 0.3, 0.22], TYRE = [0.13, 0.13, 0.14], FRAME = [0.36, 0.37, 0.4], DECK = [0.56, 0.47, 0.34], RED = [0.84, 0.1, 0.08], SCR = [0.1, 0.13, 0.2];
+    const TENTS = [[0.9, 0.9, 0.88], [0.86, 0.12, 0.12], [0.2, 0.42, 0.72], [0.92, 0.74, 0.2]], WC = [[0.24, 0.5, 0.7], [0.3, 0.58, 0.5]];
+    const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
+    const dOf = (s) => (dS(s) + L) % L;
+    // a point 'ex' beyond the barrier line on 'side' (+1 right) at d: position, ground, the road's direction (rot), the outward unit vector
+    const pt = (d, side, ex) => { const q = K.crAt(sAt(d)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+      return { x, z, y: mtGround(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, d, side }; };
+    const inLeg = (x, z) => { for (const g of legs) { const dx = x - g.cx, dz = z - g.cz, r = dx * g.ux + dz * g.uz, v = -dx * g.uz + dz * g.ux; if (r > g.r0 - 3 && r < g.rEnd + 6 && Math.abs(v) < g.hw + 4) return true; } return false; };
+    const ppl = (x, z, r) => { const sp = CR.sp; for (let a = Math.floor((x - r) / 0.8); a <= Math.floor((x + r) / 0.8); a++) for (let b = Math.floor((z - r) / 0.8); b <= Math.floor((z + r) / 0.8); b++) {
+      const Lc = sp.get(a + ',' + b); if (Lc) for (let k = 0; k < Lc.length; k += 2) if ((Lc[k] - x) ** 2 + (Lc[k + 1] - z) ** 2 < r * r) return true; } return false; };
+    const bad = (x, z) => excluded(x, z) || mtKind(x, z) === 3 || mtGround(x, z) < -0.6 || inLeg(x, z) || (C.roadMask && C.roadMask(x, z)) || (pitRoad && pitRoad(x, z, 2.5));
+    const mine = [], taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
+    const rough = (x, z, r) => { const a = mtGround(x + r, z), b = mtGround(x - r, z), c = mtGround(x, z + r), d = mtGround(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
+    const free = (p, r, dd) => { if (near(p.x, p.z).d < dd) return false; for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { if (bad(p.x + u, p.z + v) || near(p.x + u, p.z + v).d < dd - r * 0.5) return false; }
+      return !taken(p.x, p.z, r) && rough(p.x, p.z, r) < 0.6 && !ppl(p.x, p.z, r + 0.3); };
+    const claim = (p, r) => { mine.push([p.x, p.z, r]); exclPush(p.x, p.z, r + 0.6); if (CR.exclAdd) CR.exclAdd(p.x, p.z, r + 0.3); return p; };
+    const lowY = (p, r) => Math.min(p.y, mtGround(p.x + r, p.z), mtGround(p.x - r, p.z), mtGround(p.x, p.z + r), mtGround(p.x, p.z - r));
+    const spot = (da, db, side, exs, r, dd) => { for (let d = da; d <= db; d += 3) for (const ex of exs) { const p = pt(d, side, ex); if (free(p, r, dd)) return claim(p, r); } return null; };
+    const dq = (g, a, b, c, d, col, n) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
+      g.quadO(a, b, c, d, col, [m[0] - n[0], m[1], m[2] - n[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + n[0], m[1], m[2] + n[1]]); };
+    const man = (x, z, fx, fz, col, yUp) => { if (near(x, z).d < 0.8 || bad(x, z)) return false; const ok = K.crowdPut(CR, x, mtGround(x, z) + (yUp || 0), z, fx, fz, { col, staff: true, pose: 0 }, 1); if (ok) st.staff++; return ok; };
+    const corners = T.corners.filter(c => c.sev >= 2).map(c => ({ a: dOf(c.i0 * T.ds), b: dOf(c.i1 * T.ds), out: -c.dir, sev: c.sev }));
+
+    /* ---- the pieces ---- */
+    const hut = (p) => {   // a marshals' post: a white hut, its window to the road, the light panel on a pole by it
+      const g = scen.get(p.x, p.z), y = lowY(p, 1.3) - 0.05, r = p.rot;
+      box(g, p.x, y, p.z, 2.4, 2.1 + p.y - y, 2.0, r, WHITE, null, true); box(g, p.x, p.y + 2.1, p.z, 2.7, 0.14, 2.3, r, ROOF, null, true);
+      box(g, p.x - p.ox * 1.02, p.y + 1.1, p.z - p.oz * 1.02, 1.8, 0.62, 0.04, r, GLASS, null, true);
+      const lx = p.x - p.ox * 1.25 + p.tx * 1.6, lz = p.z - p.oz * 1.25 + p.tz * 1.6;
+      box(g, lx, p.y - 0.05, lz, 0.08, 3.3, 0.08, r, POLE, null, true); box(g, lx - p.ox * 0.06, p.y + 2.55, lz - p.oz * 0.06, 0.9, 0.9, 0.1, r, PANEL, null, true);
+      box(g, lx - p.ox * 0.12, p.y + 2.8, lz - p.oz * 0.12, 0.42, 0.42, 0.03, r, [1, 0.86, 0.12], null, true);
+      man(p.x - p.ox * 1.0 - p.tx * 2.0, p.z - p.oz * 1.0 - p.tz * 2.0, -p.ox, -p.oz, HIO); man(p.x - p.ox * 0.2 - p.tx * 2.4, p.z - p.oz * 0.2 - p.tz * 2.4, -p.ox + p.tx * 0.5, -p.oz + p.tz * 0.5, HIO);
+      st.posts++; note('post', p);
+    };
+    const fenceRun = (da, db, side, ex) => {   // the temporary fence: chain link on posts, a dark green screen, 2 m
+      let a = null;
+      for (let d = da; d <= db + 0.01; d += 3.5) { const p = pt(d, side, ex); if (near(p.x, p.z).d < ex - 1.5 || bad(p.x, p.z) || taken(p.x, p.z, 0.5) || ppl(p.x, p.z, 0.5)) { a = null; continue; }
+        const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.06, 2.2, 0.06, p.rot, POLE, null, true);
+        if (a && Math.hypot(p.x - a.x, p.z - a.z) < 4.5) { dq(g, [a.x, a.y + 0.05, a.z], [p.x, p.y + 0.05, p.z], [p.x, p.y + 1.95, p.z], [a.x, a.y + 1.95, a.z], SCREEN, [p.ox, p.oz]);
+          const mx = (a.x + p.x) / 2, mz = (a.z + p.z) / 2; box(g, mx, (a.y + p.y) / 2 + 1.98, mz, Math.hypot(p.x - a.x, p.z - a.z), 0.05, 0.05, Math.atan2(p.z - a.z, p.x - a.x), STEEL, null, true); st.fence++; }
+        a = p; }
+    };
+    const tow = (p, dir) => {   // the recovery truck: a flatbed with its winch, an orange band, the amber light bar
+      const g = scen.get(p.x, p.z), y = lowY(p, 3.2) + 0.02, r = p.rot + (dir < 0 ? PI : 0), c = Math.cos(r), s = Math.sin(r), at = (d) => [p.x + c * d, p.z + s * d];
+      for (const d of [-2.5, -1.4, 2.4]) { const [x, z] = at(d); box(g, x, y, z, 0.95, 0.95, 2.3, r, TYRE, null, true); }
+      { const [x, z] = at(-0.7); box(g, x, y + 0.7, z, 5.2, 0.4, 2.2, r, FRAME, null, true); box(g, x, y + 1.1, z, 5.4, 0.14, 2.45, r, lite(STEEL, 0.9), null, true); }
+      { const [x, z] = at(1.0); box(g, x, y + 1.1, z, 0.5, 1.0, 2.2, r, FRAME, null, true); }
+      { const [x, z] = at(2.75); box(g, x, y + 0.65, z, 1.9, 2.15, 2.4, r, WHITE, null, true); box(g, x, y + 1.05, z, 1.92, 0.22, 2.42, r, ORANGE, null, true);
+        box(g, x + c * 0.96, y + 1.9, z + s * 0.96, 0.04, 0.68, 2.1, r, GLASS, null, true); box(g, x, y + 2.8, z, 0.3, 0.14, 1.5, r, AMBER, null, true); }
+      st.tow++; note('tow', p);
+    };
+    const fireTruck = (p, dir) => {   // red, a white band, the ladder on its roof
+      const g = scen.get(p.x, p.z), y = lowY(p, 3.6) + 0.02, r = p.rot + (dir < 0 ? PI : 0), c = Math.cos(r), s = Math.sin(r), at = (d) => [p.x + c * d, p.z + s * d];
+      for (const d of [-2.6, -1.5, 2.5]) { const [x, z] = at(d); box(g, x, y, z, 1.0, 1.0, 2.35, r, TYRE, null, true); }
+      { const [x, z] = at(-0.5); box(g, x, y + 0.55, z, 5.6, 2.45, 2.45, r, RED, lite(RED, 1.1), true); box(g, x, y + 1.2, z, 5.62, 0.24, 2.47, r, WHITE, null, true);
+        box(g, x, y + 3.05, z, 5.0, 0.12, 0.7, r, STEEL, null, true); for (const v of [-0.32, 0.32]) box(g, x - s * v, y + 3.17, z + c * v, 5.0, 0.06, 0.06, r, STEEL, null, true); }
+      { const [x, z] = at(2.9); box(g, x, y + 0.55, z, 1.9, 2.35, 2.45, r, RED, lite(RED, 1.1), true); box(g, x + c * 0.96, y + 1.8, z + s * 0.96, 0.04, 0.8, 2.2, r, GLASS, null, true);
+        box(g, x, y + 2.9, z, 0.3, 0.14, 1.6, r, [0.95, 0.2, 0.15], null, true); }
+      st.fire++; note('fire', p);
+    };
+    const medic = (p, dir) => { const g = scen.get(p.x, p.z), y = lowY(p, 2.5) + 0.02, r = p.rot + (dir < 0 ? PI : 0);   // the medical car: a white van, a red band, a light bar
+      parkedCar(g, p.x, y, p.z, r, WHITE, 4); box(g, p.x, y + 0.8, p.z, 4.5, 0.18, 1.93, r, RED, null, true); box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, r, [0.95, 0.22, 0.16], [0.96, 0.96, 0.96], true); st.medic++; note('medic', p); };
+    const scaffold = (p) => {   // a camera scaffold: a 3 m deck with a rail, the camera on its stand, its operator
+      const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.2) - 0.05, H = 3 + p.y - y;
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.07, H + 1.05, 0.07, p.rot, STEEL, null, true);
+      box(g, p.x, y + H, p.z, 2.2, 0.1, 2.2, p.rot, DECK, null, true); box(g, p.x, y + H * 0.5, p.z, 2.07, 0.06, 2.07, p.rot, STEEL, null, true);
+      for (const [u, v, a, b] of [[0, -1, 2.07, 0.05], [0, 1, 2.07, 0.05], [1, 0, 0.05, 2.07], [-1, 0, 0.05, 2.07]]) box(g, p.x + u * c - v * s, y + H + 1.0, p.z + u * s + v * c, a, 0.05, b, p.rot, STEEL, null, true);
+      const kx = p.x - p.ox * 0.6, kz = p.z - p.oz * 0.6; box(g, kx, y + H + 0.1, kz, 0.07, 1.3, 0.07, p.rot, PANEL, null, true); box(g, kx, y + H + 1.4, kz, 0.3, 0.26, 0.55, Math.atan2(-p.oz, -p.ox) + PI / 2, [0.32, 0.33, 0.36], null, true);
+      if (K.crowdPut(CR, p.x + p.ox * 0.25, y + H + 0.1, p.z + p.oz * 0.25, -p.ox, -p.oz, { col: [0.3, 0.4, 0.6], staff: true, pose: 0 }, 1)) st.staff++;
+      st.cam++; note('cam', p);
+    };
+    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+      const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+      for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
+      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4); st.tents++; note('tent', p);
+    };
+    const toilet = (p, col) => { const g = scen.get(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);   // portable toilet, door towards the road
+      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
+      box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); st.wc++; note('wc', p); };
+    const plastic = (g, x, y, z, rot, k) => { const c = k % 2 ? WHITE : ORANGE; box(g, x, y - 0.03, z, 1.96, 0.55, 0.5, rot, c, null, true); box(g, x, y + 0.5, z, 1.96, 0.3, 0.3, rot, c, lite(c, 1.05), true); };
+    const trafficCone = (g, x, y, z) => { box(g, x, y, z, 0.36, 0.04, 0.36, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
+    const bigScreen = (p) => {   // a blank screen on its truss, facing the stand across the road (nothing on it)
+      const g = scen.get(p.x, p.z), y = lowY(p, 3) - 0.05, r = p.rot;
+      for (const u of [-2.7, 2.7]) box(g, p.x + p.tx * u, y, p.z + p.tz * u, 0.32, 3.6 + p.y - y, 0.32, r, STEEL, null, true);
+      box(g, p.x, p.y + 3.5, p.z, 6.4, 3.8, 0.45, r, FRAME, null, true); box(g, p.x - p.ox * 0.24, p.y + 3.65, p.z - p.oz * 0.24, 6.0, 3.5, 0.03, r, SCR, null, true); st.screens++; note('screen', p);
+    };
+    const footbridge = (d0) => {   // a scaffold footbridge over the straight: two towers with their stairs, a deck 6 m up with white sides
+      for (let k = 0; k < 8; k++) { const d = d0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6, a = pt(d, -1, 2.6), b = pt(d, 1, 2.6);
+        if (!free(a, 1.5, 1.8) || !free(b, 1.5, 1.8) || !free(pt(d + 5, -1, 2.6), 1.2, 1.8) || !free(pt(d + 5, 1, 2.6), 1.2, 1.8)) continue;
+        claim(a, 1.5); claim(b, 1.5); claim(pt(d + 4, -1, 2.6), 1.3); claim(pt(d + 4, 1, 2.6), 1.3);
+        const H = 6.2, ra = Math.atan2(b.z - a.z, b.x - a.x), len = Math.hypot(b.x - a.x, b.z - a.z) + 2.4, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, g = scen.get(mx, mz), px = -Math.sin(ra), pz = Math.cos(ra);
+        box(g, mx, H, mz, len, 0.3, 2.2, ra, FRAME, DECK, false);
+        for (const v of [-1.08, 1.08]) { box(g, mx + px * v, H + 0.3, mz + pz * v, len, 1.15, 0.06, ra, WHITE, null, true); box(g, mx + px * v, H + 1.45, mz + pz * v, len, 0.07, 0.09, ra, STEEL, null, true); }
+        for (const p of [a, b]) { const gg = scen.get(p.x, p.z), y = lowY(p, 1.4) - 0.05, c = Math.cos(p.rot), s = Math.sin(p.rot);
+          for (const [u, v] of [[-1.1, -1.1], [1.1, -1.1], [1.1, 1.1], [-1.1, 1.1]]) box(gg, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.08, H + 1.5 - y, 0.08, p.rot, STEEL, null, true);
+          for (const h of [1.5, 3.1, 4.7]) box(gg, p.x, h, p.z, 2.3, 0.06, 2.3, p.rot, STEEL, null, true);
+          for (let q = 0; q < 12; q++) { const along = 1.4 + q * 0.42, hy = (q + 1) * H / 12; box(gg, p.x + p.tx * along, hy - 0.12, p.z + p.tz * along, 0.42, 0.12, 1.1, p.rot, DECK, null, true); }
+          for (const v of [-0.6, 0.6]) dq(gg, [p.x + p.tx * 1.2 + p.ox * v, H, p.z + p.tz * 1.2 + p.oz * v], [p.x + p.tx * 6.4 + p.ox * v, 0, p.z + p.tz * 6.4 + p.oz * v], [p.x + p.tx * 6.4 + p.ox * v, 1.0, p.z + p.tz * 6.4 + p.oz * v], [p.x + p.tx * 1.2 + p.ox * v, H + 1.0, p.z + p.tz * 1.2 + p.oz * v], STEEL, [p.ox * v, p.oz * v]); }
+        st.bridges++; note('bridge', a); return true; }
+      return false;
+    };
+
+    /* ---- A: the marshals' posts (one in about 280 m, on the outside before a corner where one comes) and the fences along the straights ---- */
+    for (let d0 = 60, k = 0; d0 < L - 60; d0 += 280, k++) {
+      const cn = corners.find(c => { const x = (c.a - d0 + L) % L; return x < 140; });
+      const side = cn ? cn.out : (k % 2 ? 1 : -1), dc = cn ? (cn.a - 18 + L) % L : d0;
+      const p = spot(dc - 24, dc + 24, side, [2.8, 3.6, 4.6], 1.6, 2.4) || spot(dc - 24, dc + 24, -side, [2.8, 3.6, 4.6], 1.6, 2.4); if (p) hut(p);
+    }
+    for (const [a, b] of [[1050, 1400], [1650, 2150], [2350, 2720], [3150, 4000]]) for (const side of [-1, 1]) fenceRun(a, b, side, 6.2);
+
+    if (LV >= 2) {
+      /* ---- B: recovery trucks after the slow corners, camera scaffolds, the closed roads, toilets and canopies by the stands ---- */
+      let nt = 0; for (const c of corners) { if (c.sev < 3 || nt >= 6) continue; const p = spot(c.b + 12, c.b + 40, c.out, [4.5, 6.5, 8.5], 3.4, 3.5); if (p) { tow(p, R() < 0.5 ? 1 : -1); nt++; } }
+      for (const d of [40, 470, 1460, 2900, 4100]) { const p = spot(d - 20, d + 20, 1, [7, 9, 11], 1.6, 4) || spot(d - 20, d + 20, -1, [7, 9, 11], 1.6, 4); if (p) scaffold(p); }
+      for (const Lg of legs) {
+        const P = (r, v) => [Lg.cx + Lg.ux * r + Lg.vx * v, Lg.cz + Lg.uz * r + Lg.vz * v], rv = Math.atan2(Lg.vz, Lg.vx), r1 = Lg.rF + 5.5, [cx, cz] = P(r1, 0);
+        if (mtKind(cx, cz) === 3 || mtGround(cx, cz) < -0.6) continue; const g = scen.get(cx, cz);
+        for (let v = -Lg.hw - 0.4, k = 0; v <= Lg.hw + 0.41; v += 2.0, k++) { const [x, z] = P(r1, v); plastic(g, x, -0.07, z, rv, k); }
+        for (let v = -Lg.hw + 0.8; v <= Lg.hw - 0.8; v += 1.6) { const [x, z] = P(Lg.rF + 4, v); trafficCone(g, x, -0.07, z); }
+        { const [x, z] = P(r1 + 1.6, Lg.hw - 0.8); if (K.crowdPut(CR, x, -0.07, z, -Lg.ux, -Lg.uz, { col: HIO, staff: true, pose: 0 }, 1)) st.staff++; }
+        st.closed++;
+      }
+      for (const [a, b, side] of C.def.stands || []) { const sd = side > 0 ? 1 : -1;
+        for (let k = 0, d = b + 8; k < 4; k++) { const p = spot(d, b + 40, sd, [3.5, 5.5, 7.5], 0.7, 3); if (!p) break; toilet(p, WC[k % 2]); d = p.d + 1.4; } }
+      { let d = 115; for (let k = 0; k < (LV >= 3 ? 4 : 2); k++) { const p = spot(d, 190, 1, [5.5, 8, 10.5], 2.3, 4); if (!p) break; canopy(p, TENTS[k % TENTS.length]); d = p.d + 4.6; } }
+    }
+    if (LV >= 3) {
+      /* ---- C: the footbridges, the fire truck and the medical car, more canopies, blank screens facing the stands ---- */
+      footbridge(1850); footbridge(3800);
+      for (const d of [2935, 610]) { const f = spot(d + 20, d + 60, 1, [6, 8, 10], 3.6, 4) || spot(d + 20, d + 60, -1, [6, 8, 10], 3.6, 4); if (f) fireTruck(f, 1);
+        const m = spot(d + 30, d + 70, f ? f.side : 1, [6, 8, 10], 2.6, 4); if (m) medic(m, -1); }
+      for (const [d, sd] of [[2860, 1], [1530, 1], [452, 1]]) for (let k = 0; k < 2; k++) { const p = spot(d + 10, d + 50, sd, [6, 8.5, 11], 2.3, 4); if (p) canopy(p, TENTS[(k + 1) % TENTS.length]); }
+      for (const [a, b, side] of C.def.stands || []) { if (b - a < 70) continue; const dm = (a + b) / 2; const p = spot(dm - 15, dm + 15, -side, [5, 7, 9], 3.2, 4); if (p) bigScreen(p); }
+    }
+    return st;
+  }
+
   /* ---- trees: from the land cover (ESA WorldCover's tree cells, 10 m), a few on the lawns too: maples and lindens (round crowns), poplars
      (tall, narrow), willows by the water, a few spruces; instanced per 192 m chunk, kept off the road's corridor, the buildings, the roads ---- */
   function mtTreeGeo(kind) {
@@ -757,28 +914,60 @@
      parapets, piers outside the circuit's barriers; and the small bridges and footbridges of the island over its canals ---- */
   function mtBridges(C) {
     const { D, root, aMat, near } = C, g = new K.Chunks(192), gd = new K.Chunks(192, true), conc = [0.74, 0.74, 0.72], concD = [0.56, 0.56, 0.55], HD = 7.5;
+    const i0 = C.T.idx(C.sAt(2122)), X0 = C.T.px[i0], Z0 = C.T.pz[i0], deckC = [[0.9, 0.9, 0.92], [0.9, 0.9, 0.92], [0.9, 0.9, 0.92], [0.9, 0.9, 0.92]], uv = (p) => [p[0] / 8, -p[2] / 8];
+    const pip = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, zi] = r[i], [xj, zj] = r[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    const wetAt = (x, z) => D.water.some(([, rs]) => { let w = false; for (const r of rs) if (pip(x, z, r)) w = !w; return w; });
+    // the lines cut into 6 m pieces; built within 520 m of the bridge over the circuit, the Pont de la Concorde also over the whole river and
+    // 24 m onto its far bank (OSM water), with no gaps between built pieces of a line
+    const runs = [];
     for (const [nm, cls, pts] of D.bridgeRoads) {
       if (!/Concorde|Pierre-Dupuy/.test(nm) || cls === 'cycleway') continue;
-      const hw = cls === 'cycleway' ? 1.8 : cls === 'tertiary' ? 4.2 : 3.6;
+      const hw = cls === 'tertiary' ? 4.2 : 3.6, P = [];
       for (let k = 0; k + 1 < pts.length; k++) {
         const [ax, az] = pts[k], [bx, bz] = pts[k + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.5) continue;
         const nx = -(bz - az) / l, nz = (bx - ax) / l, n = Math.ceil(l / 6);
-        for (let q = 0; q < n; q++) {
-          const t0 = q / n, t1 = (q + 1) / n, x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1;
-          if (Math.hypot(x0 - C.T.px[C.T.idx(C.sAt(2122))], z0 - C.T.pz[C.T.idx(C.sAt(2122))]) > 520) continue;
-          const A = [x0 + nx * hw, HD, z0 + nz * hw], B = [x0 - nx * hw, HD, z0 - nz * hw], Cq = [x1 - nx * hw, HD, z1 - nz * hw], Dq = [x1 + nx * hw, HD, z1 + nz * hw], uv = (p) => [p[0] / 8, -p[2] / 8];
-          gd.get(x0, z0).quadUp(A, B, Cq, Dq, [[0.9, 0.9, 0.92], [0.9, 0.9, 0.92], [0.9, 0.9, 0.92], [0.9, 0.9, 0.92]], [uv(A), uv(B), uv(Cq), uv(Dq)]);
-          const gg = g.get(x0, z0), lo = HD - 1.3;
-          gg.quadO([A[0], lo, A[2]], [Dq[0], lo, Dq[2]], [Cq[0], lo, Cq[2]], [B[0], lo, B[2]], concD, [(x0 + x1) / 2, HD + 3, (z0 + z1) / 2]);   // underside (seen from the road)
-          for (const sg of [-1, 1]) { const e0 = [x0 + nx * hw * sg, 0, z0 + nz * hw * sg], e1 = [x1 + nx * hw * sg, 0, z1 + nz * hw * sg], o = [nx * sg * 0.3, nz * sg * 0.3];
-            gg.quadO([e0[0], lo, e0[2]], [e1[0], lo, e1[2]], [e1[0], HD + 1.0, e1[2]], [e0[0], HD + 1.0, e0[2]], conc, [(x0 + x1) / 2 - nx * sg * 2, HD, (z0 + z1) / 2 - nz * sg * 2]);   // the outer face and the parapet
-            gg.quadO([e0[0] - o[0], HD, e0[2] - o[1]], [e1[0] - o[0], HD, e1[2] - o[1]], [e1[0] - o[0], HD + 1.0, e1[2] - o[1]], [e0[0] - o[0], HD + 1.0, e0[2] - o[1]], [0.82, 0.82, 0.8], [(x0 + x1) / 2 + nx * sg * 2, HD, (z0 + z1) / 2 + nz * sg * 2]);
-            gg.quadUp([e0[0] - o[0], HD + 1.0, e0[2] - o[1]], [e0[0], HD + 1.0, e0[2]], [e1[0], HD + 1.0, e1[2]], [e1[0] - o[0], HD + 1.0, e1[2] - o[1]], [[0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84]]); }
-          if (q % 5 === 0 && cls !== 'cycleway') { const qn = near(x0, z0); if (qn.d > 1.0) { const y0 = Math.min(-0.2, mtGround(x0, z0)); box(gg, x0, y0 - 1, z0, 1.4, lo - y0 + 1, hw * 1.6, Math.atan2(nz, nx), concD); } }
-        }
+        for (let q = 0; q < n; q++) { const t0 = q / n, t1 = (q + 1) / n, x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0;
+          P.push({ q, x0, z0, x1: ax + (bx - ax) * t1, z1: az + (bz - az) * t1, nx, nz, keep: Math.hypot(x0 - X0, z0 - Z0) <= 520 }); }
+      }
+      if (/Concorde/.test(nm)) { const W = P.map(p => wetAt((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2)); P.forEach((p, i) => { for (let d = -4; d <= 4; d++) if (W[i + d]) p.keep = true; }); }
+      const f = P.findIndex(p => p.keep), e = P.length - 1 - [...P].reverse().findIndex(p => p.keep); if (f < 0) continue;
+      runs.push({ hw, P: P.slice(f, e + 1) });
+    }
+    for (const { hw, P } of runs) for (const { q, x0, z0, x1, z1, nx, nz } of P) {
+      const A = [x0 + nx * hw, HD, z0 + nz * hw], B = [x0 - nx * hw, HD, z0 - nz * hw], Cq = [x1 - nx * hw, HD, z1 - nz * hw], Dq = [x1 + nx * hw, HD, z1 + nz * hw];
+      gd.get(x0, z0).quadUp(A, B, Cq, Dq, deckC, [uv(A), uv(B), uv(Cq), uv(Dq)]);
+      const gg = g.get(x0, z0), lo = HD - 1.3;
+      gg.quadO([A[0], lo, A[2]], [Dq[0], lo, Dq[2]], [Cq[0], lo, Cq[2]], [B[0], lo, B[2]], concD, [(x0 + x1) / 2, HD + 3, (z0 + z1) / 2]);   // underside (seen from the road)
+      for (const sg of [-1, 1]) { const e0 = [x0 + nx * hw * sg, 0, z0 + nz * hw * sg], e1 = [x1 + nx * hw * sg, 0, z1 + nz * hw * sg], o = [nx * sg * 0.3, nz * sg * 0.3];
+        gg.quadO([e0[0], lo, e0[2]], [e1[0], lo, e1[2]], [e1[0], HD + 1.0, e1[2]], [e0[0], HD + 1.0, e0[2]], conc, [(x0 + x1) / 2 - nx * sg * 2, HD, (z0 + z1) / 2 - nz * sg * 2]);   // the outer face and the parapet
+        gg.quadO([e0[0] - o[0], HD, e0[2] - o[1]], [e1[0] - o[0], HD, e1[2] - o[1]], [e1[0] - o[0], HD + 1.0, e1[2] - o[1]], [e0[0] - o[0], HD + 1.0, e0[2] - o[1]], [0.82, 0.82, 0.8], [(x0 + x1) / 2 + nx * sg * 2, HD, (z0 + z1) / 2 + nz * sg * 2]);
+        gg.quadUp([e0[0] - o[0], HD + 1.0, e0[2] - o[1]], [e0[0], HD + 1.0, e0[2]], [e1[0], HD + 1.0, e1[2]], [e1[0] - o[0], HD + 1.0, e1[2] - o[1]], [[0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84], [0.86, 0.86, 0.84]]); }
+      if (q % 5 === 0) { const qn = near(x0, z0); if (qn.d > 1.0) { const y0 = Math.min(-0.2, mtGround(x0, z0)); box(gg, x0, y0 - 1, z0, 1.4, lo - y0 + 1, hw * 1.6, Math.atan2(nz, nx), concD); } }
+    }
+    // the free ends (no other deck meets them): a concrete abutment under the deck's end and, on land, the road's earth ramp down to the
+    // ground (grassed slopes 1:1.5), as long as it keeps clear of the circuit and the water (at most 60 m)
+    const ends = [];
+    for (const { hw, P } of runs) { const a = P[0], b = P[P.length - 1], la = Math.hypot(a.x1 - a.x0, a.z1 - a.z0), lb = Math.hypot(b.x1 - b.x0, b.z1 - b.z0);
+      ends.push({ x: a.x0, z: a.z0, dx: (a.x0 - a.x1) / la, dz: (a.z0 - a.z1) / la, hw }, { x: b.x1, z: b.z1, dx: (b.x1 - b.x0) / lb, dz: (b.z1 - b.z0) / lb, hw }); }
+    let nEnd = 0, nRamp = 0;
+    for (const E of ends) {
+      if (ends.some(o => o !== E && Math.hypot(o.x - E.x, o.z - E.z) < 1.5)) continue;
+      const { x, z, dx, dz, hw } = E, nx = -dz, nz = dx, gg = g.get(x, z), y0 = Math.min(-0.2, mtGround(x, z));
+      if (near(x, z).d < hw + 3) continue; nEnd++;   // (not over the circuit: the Concorde's end above its road at 488 m stays as OSM draws it)
+      box(gg, x - dx * 0.9, y0 - 1, z - dz * 0.9, hw * 2 + 0.6, HD - y0 + 0.98, 1.8, Math.atan2(nz, nx), conc);
+      let Lr = 0; for (let m = 6; m <= 60; m += 6) { const px = x + dx * m, pz = z + dz * m; if (wetAt(px, pz) || near(px, pz).d < hw + 5 || px < MG.x0 || pz < MG.z0 || px > MG.x1 || pz > MG.z1) break; Lr = m; }
+      if (Lr < 18) continue; nRamp++;
+      const gE = mtGround(x + dx * Lr, z + dz * Lr) + 0.04, hAt = (m) => HD + (gE - HD) * (m / Lr), grass = [0.38, 0.58, 0.24];
+      for (let m = 0; m < Lr; m += 6) { const h0 = hAt(m), h1 = hAt(m + 6), cx0 = x + dx * m, cz0 = z + dz * m, cx1 = x + dx * (m + 6), cz1 = z + dz * (m + 6);
+        const A = [cx0 + nx * hw, h0, cz0 + nz * hw], B = [cx0 - nx * hw, h0, cz0 - nz * hw], Cq = [cx1 - nx * hw, h1, cz1 - nz * hw], Dq = [cx1 + nx * hw, h1, cz1 + nz * hw];
+        gd.get(cx0, cz0).quadUp(A, B, Cq, Dq, deckC, [uv(A), uv(B), uv(Cq), uv(Dq)]);
+        const g0 = mtGround(cx0, cz0), g1 = mtGround(cx1, cz1), r = g.get(cx0, cz0);
+        for (const sg of [-1, 1]) { const w0 = hw + 0.3 + 1.5 * Math.max(0, h0 - g0), w1 = hw + 0.3 + 1.5 * Math.max(0, h1 - g1);
+          r.quadO([cx0 + nx * hw * sg, h0, cz0 + nz * hw * sg], [cx1 + nx * hw * sg, h1, cz1 + nz * hw * sg], [cx1 + nx * w1 * sg, g1 - 0.1, cz1 + nz * w1 * sg], [cx0 + nx * w0 * sg, g0 - 0.1, cz0 + nz * w0 * sg], grass, [(cx0 + cx1) / 2, Math.min(g0, g1) - 0.5, (cz0 + cz1) / 2]); }
       }
     }
-    const bm = new THREE.MeshLambertMaterial({ vertexColors: true }), ba = aMat.clone(), i0 = C.T.idx(C.sAt(2122)), X0 = C.T.px[i0], Z0 = C.T.pz[i0];
+    const bm = new THREE.MeshLambertMaterial({ vertexColors: true }), ba = aMat.clone();
+    C.bridgeEnds = { ends: nEnd, ramps: nRamp };
     g.addTo(root, bm, true, true); gd.addTo(root, ba, false, true);
     let op = 1;   // the decks fade out while the followed car drives under them (the high cameras would lose it)
     return (t, car) => { const under = car && Math.hypot(car.x - X0, car.z - Z0) < 34, want = under ? 0.18 : 1; if (Math.abs(op - want) < 0.01) return;
