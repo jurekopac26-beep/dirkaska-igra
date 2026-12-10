@@ -36,8 +36,8 @@ const CHANGED = 0.5;   // (a picture counts as changed from this share of change
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; }, has = (k) => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const CAS = { jutro: 'dawn', dan: 'day', vecer: 'dusk', 'večer': 'dusk', noc: 'night', 'noč': 'night' };
-const lsArg = flag('--ls');   // (--ls key=value: a localStorage entry set before the game starts, in both versions: a choice under test)
 const SEZONA = { poletje: 'summer', jesen: 'autumn', zima: 'winter' };
+const lsArg = flag('--ls');   // (--ls key=value: a localStorage entry set before the game starts, in both versions: a choice under test)
 const mArg = flag('--m'), tArg = flag('--t'), vreme = flag('--vreme'), avto = flag('--avto'), cas = flag('--cas'), pred = flag('--pred'), sezona = flag('--sezona'), gumaArg = flag('--guma'), extra = flag('--q'), out = path.resolve(flag('--out') || path.join(REPO, 'test-results', 'shots'));
 const root = path.resolve(flag('--root') || process.env.GAME_ROOT || REPO), nabor = has('--nabor'), nizka = has('--nizka'), velika = has('--velika');   // (--nizka: the graphics detail NIZKA, as perf.test.mjs measures the phone's load)
 let orient = ['pokonci', 'lezece'].filter(o => has('--' + o)); if (!orient.length) orient = ['pokonci', 'lezece'];
