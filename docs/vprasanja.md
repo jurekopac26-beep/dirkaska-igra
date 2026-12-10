@@ -289,6 +289,14 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 2. Pol redkeje.
 3. Ne, odstrani skupino 117.
 
+### `dd-lusail` (odločeno 9. 12.: C, veja `claude/lusail-dan-dirke`)
+
+Lusail, dan dirke (na koncu `js/world-lusail-obcestje.js`, za stikalom; opis `docs/proge/lusail-dan-dirke.md`). A: redarji v oranžnem, gasilni aparat, bel senčnik, voda; vodne ovire in stožci ob vhodu in izhodu boksov. B: A + paddock za boksi (beli in bordo šotori, gume, agregati, svetli kombiji in vozički), zdravniški šotor, zastavice brez napisov, svetli avtomobili za tribunama. C: B + ventilatorji z meglico in voda za tribunami, rešilec in gasilci, več avtomobilov. Brez novih klicev risanja; oglišča do 381 tisoč v vseh treh. Slike: `docs/slike/lusail-dan-dirke/A-90.webp`, `A-330.webp`, `B-90.webp`, `B-330.webp`, `C-90.webp`, `C-330.webp`, privzeto `C-1.webp`. Kaj naj bo?
+
+1. A (skromno).
+2. B (srednje).
+3. **C (polno, izbrano 9. 12.).**
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
