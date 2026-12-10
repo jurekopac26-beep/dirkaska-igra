@@ -184,5 +184,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.28 | #1220 (v zbirki #1311) | Dodelava proge Livorno, Italija (`js/tracks/livorno.js`): raziskava kraja, komentator, živali, prelet | biketraveler | »ok« uporabnika 28. 11. (tudi komentatorske vrstice), premik v vrsto 28. 11. (»Da, premakni«); osnutek, osvetlitev počaka na reset Fable |
+| 10.29 | #1663 | Dan dirke Livorno: ograje, trakovi, reditelji za črto ograje (`js/world-livorno-dan.js`, veja `dodelava/livorno-svetloba`, UKAZ 15.55) | jure.kopac26 | v delu 9. 12.; PR računa croatiadata, poglavje »Dan dirke« v opisu. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.

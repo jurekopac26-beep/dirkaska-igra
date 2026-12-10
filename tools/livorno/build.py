@@ -101,6 +101,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
   const LV_H = [%(lvh)s];
   TRACK_DEFS.push({
+    // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
+    look: { fog: 0xcad8e2, sun: 0xfff0d6, sunI: 1.26, sky: 0x98c0ea, gnd: 0x5a5a3a, hemiI: 0.64, tint: [1.02, 1.0, 0.96], sat: 1.08, haze: 0.18, hazeCol: [1, 0.86, 0.66], sunOff: [-88, 80, 36], split: [[0.96, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // the Tuscan coast on a clear summer afternoon: the sun over the sea in the west-south-west (the ridge's pines throw their shadows across the road down to Romito), a warm sea haze along the cliffs, the dark green of the pines and the macchia
+    say: 'Livorno', rainP: 0.2,
+    cloudTh: 0.14,   // (as the Italian circuits: a dry summer, few clouds; rainP: about 75 days of rain a year, most in October and November: docs/proge/livorno.md)
     id: 'livorno', name: 'Livorno, Italija', theme: 'livorno', laps: 1, halfWidth: 5.0,
     desc: %(desc)s,
     en: { name: 'Livorno, Italy', desc: %(desc_en)s },
