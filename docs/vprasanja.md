@@ -164,6 +164,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-hakone`
+
+Dan dirke na Hakoneju (`js/world-hakone-dan.js`, raziskava `docs/proge/hakone-dan-dirke.md`): zaprte stranske ceste z rdečimi stožci, prečkami in pregrado po japonski praksi, rešilci, gasilci, redarji v oranžnih jopičih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/hakone-dan-dirke/A-13420.webp`, `A-26250.webp`, `B-13420.webp`, `B-26250.webp`, `C-13420.webp`, `C-26250.webp` (za Vrhom in Sanmaibashi). Kaj naj bo?
+
+1. **A (priporočeno):** služba in 4 mesta za gledalce s trakom, straniščem in stoli, brez novih gledalcev (35 ljudi osebja, 84 predmetov).
+2. B samo služba: zapore stranskih cest, rešilci, gasilci, redarji (35 ljudi, 71 predmetov).
+3. C polno: kot A, še 4 majhna mesta z nekaj gledalci in parkirišče z avtobusom pri Vrhu (49 ljudi, 107 predmetov).
+4. Ne, brez dneva dirke.
+
 ### `dd-ngorongoro`
 
 Ngorongoro, dan dirke (9. 12. 2026, veja `dodelava/ngorongoro-dan-dirke`, `js/world-ngorongoro-dan.js`, raziskava `docs/proge/ngorongoro-dan-dirke.md`). Na cesti dirke v resnici ni bilo; ob cesti redarji (oranžno), čuvaji (olivno), beljeni kamni in sodi na zunanji strani lasnice (tam nikogar), trak in malo gledalcev samo na ravni notranji strani; brez napisov in znakov. Vse v kosih okolja, fizika vožnje nespremenjena. Slike (start, lasnica): `docs/slike/ngorongoro-dan-dirke/A-0.webp`, `A-285.webp`, `B-0.webp`, `B-285.webp`, `C-0.webp`, `C-285.webp`. Katera stopnja?
