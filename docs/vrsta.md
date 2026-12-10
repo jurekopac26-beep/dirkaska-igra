@@ -22,6 +22,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
 | Buriram: zvok po kraju (14,96° s. š., 165 m), P1005; ostalo merilo v #1630 | biketraveler | `dodelava/buriram-merilo` | #1724 | v delu 9. 12. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
+| Luanda, Angola: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/luanda-dan-dirke` | #1715 | v delu 9. 12.; združi po #1689 |
 | Dan dirke Zandvoort (UKAZ 15.55, `js/world-zandvoort-dan.js`; v PR croatiadata) | jure.kopac26 | `dodelava/zandvoort` | #1217 | v delu 9. 12. |
 | Dan dirke Envalira (UKAZ 15.55) | jure.kopac26 | dodelava/envalira-0912 | #1692 | narejeno 9. 12. (možnost C v kodi po odločitvi 17.35, kartica `envalira-dan-dirke`); pregled #1621 opravljen, čaka združitev. |
 | Isuna, Butan: dan dirke (Pregled 16.25, #1627) | croatiadata | `dodelava/isuna-dan-dirke` | #1716 | Ready 9. 12.: Matej izbral C (polno, #1626); združi po #1688 |

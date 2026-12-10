@@ -1249,25 +1249,25 @@
   }
  },
  "luanda": {
-  "meshes": 459,
-  "verts": 903655,
-  "instances": 797,
+  "meshes": 478,
+  "verts": 921027,
+  "instances": 845,
   "props": 0,
-  "crowd": 45,
-  "world": "4e45c301",
+  "crowd": 93,
+  "world": "d14fc77a",
   "propsHash": "811c9dc5",
   "floor": null,
   "groups": {
-   "-:MeshLambertMaterial": "bd425aa5",
+   "-:MeshLambertMaterial": "af991376",
    "-:MeshPhongMaterial": "de617b90",
-   "rob:MeshLambertMaterial": "9772a00b",
-   "crowd:MeshLambertMaterial": "f328cadd",
+   "rob:MeshLambertMaterial": "3fec3145",
+   "crowd:MeshLambertMaterial": "fd1ac73e",
    "flags:MeshLambertMaterial": "7307d96c",
-   "ao:MeshBasicMaterial": "b5dca807",
+   "ao:MeshBasicMaterial": "d9716aa5",
    "tyremarks:MeshBasicMaterial": "2b98039d",
    "roadwear:MeshLambertMaterial": "3f424efa",
-   "life:MeshLambertMaterial": "98d13852",
-   "lifeShadow:MeshBasicMaterial": "cb5bcbdc"
+   "life:MeshLambertMaterial": "2100bdd7",
+   "lifeShadow:MeshBasicMaterial": "f3183b48"
   }
  },
  "ujarras": {
