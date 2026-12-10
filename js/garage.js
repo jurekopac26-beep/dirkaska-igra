@@ -855,7 +855,10 @@
     const pg = (P.get('proga') || '').trim().slice(0, 48); ZP = pg ? { proga: pg, gravel: P.get('podlaga') === 'makadam' } : null;   // (f1: the track chosen in the game)
     const id = heirId((P.get('car') || '').trim().toLowerCase()); if (!ORDER.includes(id)) return;
     GAME_CAR = id; S.car = id;
-    const hx = parseInt(P.get('color') || '', 16), ci = COLORS.findIndex(c => c[0] === hx); if (ci >= 0) S.cars[id].color = ci;
+    // (the game's colour only for a car the garage has not painted: its own paint kept, the garage's is the one on the car in the race,
+    // Matej 5. 12. 2026, garaza-dirka-0512)
+    const gc = S.mode === 'game' ? (careerRead().garage || {}).cars : null, kept = !!(gc && gc[id] && Number.isInteger(gc[id].color));
+    const hx = parseInt(P.get('color') || '', 16), ci = COLORS.findIndex(c => c[0] === hx); if (ci >= 0 && !kept) S.cars[id].color = ci;
     const dz = (P.get('drzava') || '').trim(); if (FLAGS[dz]) S.flag = dz;   // (the selected track's country: its flag on IZBERI PROGO)
     save();
   }
