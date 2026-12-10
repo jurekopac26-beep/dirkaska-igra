@@ -208,6 +208,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 ## Pred izidom: NEUPORABNO
 - Odločitve uporabnika 9. 11. 2026 ob ~21.10 (zbirna veja C, začetek 9. 11. 2026 zvečer; `docs/vrsta.md`, »Načrtovano«): testne proge, pokala »Domači pokal« in »Kratke proge« (»Skrij ju«), vse misije (»Vse misije iz igre«) in nova mapa (»Ne gre v 1.0«).
 - Različica 2.0: odločitev uporabnika 9. 11. 2026 ob ~22.30: »nova mapa in misije ter vse kar spada zraven nove mape pusti za kasneje za verzijo 2.0 ta bo izsla sele kasneje, sedaj je prioriteta fizika in grafika« (pri fiziki samo trki, »Seje«).
+- **Prelet pred startom v 2.0:** odločitev uporabnika 9. 12. 2026 ob 18.12 prek Mateja (UKAZ 18.12): »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet proge pred svežim kronometrom (`def.fly`, `Render.pkFly`) se ne dodaja novim progam; preleti v meniju ostanejo.
 - Nove proge tečejo naprej: odločitev uporabnika 9. 11. 2026 ob ~22.47: »Proge tečejo naprej«; partyslo dela nove proge kot doslej, cilj 70 pravih prog do 23. 12. ostane. Po progah partyslo dela grafiko: G Rastje in teren ter predelavo prog (odločitev uporabnika 10. 11. 2026 ob ~22.30 prek Mateja, tabla, komentar 6779831019; razporeditev v `docs/realizem.md`, »Čas in vrsta«).
 - Orodje za napake in testni denar (`?denar`, sklop 8) ostaneta do zamrznitve 23. 12. 2026.
 
@@ -391,6 +392,9 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **Usklajevanje računov (velja takoj)**: PR ima oznako `v-delu:<račun>`, brez commita 2 h je zaklep prost; proste teme v `docs/zaloga.md`, lastniki v `docs/lastniki.md`; vrstice na tabli začnejo z ZAHTEVA / PREVZEMAM / PREDAJAM / KONČANO in številko PR.
 - Opis PR ima razdelek »Predaja« (narejeno, testi, ostane; do 5 vrstic). Vsaka koordinacija ima opravilo na 2 h, ki dopolni seje do meje. Proste teme dobi račun z največ rezerve do cilja; velike teme se razdelijo (ena seja = en PR); ob 5.00 teme dneva razdeli koordinacija jure.kopac26.
 
+## Tapini, medalje (3. 12. 2026, Matej)
+- **tapini-medalje = 1** (stran Odločitve, 3. 12.; komentar v PR #1208): časi medalj Tapinija se preračunajo iz avtopilota ×1,02. Izvedeno v `js/tracks/tapini.js` (commit 583dc89): suho 44/47/50 s, dež 46/48/51 s; po podaljšavi na 0,98 km (9. 12., PR #1691) isto pravilo: suho 87/91/98 s, dež 88/92/99 s.
+
 ## Odločitve 5. 12. 2026 (Matej potrdil 10 predlogov »za delo brez podvajanja in z manj žetoni«)
 
 ### O-2-17: pravila dela (seja Pravila, račun jure.kopac26; kratke vrstice so v `CLAUDE.md`)
@@ -437,3 +441,7 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 
 ## O-7-22 (7. 12. 2026, Matej)
 - **Cisterna in teža vozil** (izjema od »Fizika vožnje se ne spreminja«): »Popravi fiziko cisterne in prikolice zadaj. Vsa vozila med dirko se mi zdijo, kot da so prelahka, naredi v nastavitvah, da lahko izberem še 3 opcije, da je avto težji, da bo bolje za vozit. Splošnih nastavitev ne spreminjaj, edino če v nastavitvah izberem težji, da se potem nastavitve spremenijo.« Izvedba: veja `fizika/cisterna-teza`; cisterna po virih (`docs/titan-cisterna.md`, »Popravek fizike O-7-22«), nastavitev »Teža vozil« (privzeto »Običajna« = fizika bit za bitom kot prej; 3 težje stopnje za igralca in AI enako).
+
+## UKAZ 18.12 (9. 12. 2026, Matej)
+
+- **Preleti proge pred startom gredo v 2.0**: »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet Bathursta pred dirko (en krog, napisi START … CILJ, `pkFly` na zaprti progi) je odstranjen iz #1723; za 2.0 ostane v zgodovini veje `dodelava/bathurst-merilo` (commit e907b30c).
