@@ -118,7 +118,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Kamera za avtom, tla ob cesti, skupina 19: Harju, Koli (`js/world-chase-bt19.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 18: Livorno, Montréal (`js/world-chase-bt18.js`, v #821) | biketraveler | v delu 21. 11. |
 | Pregled kode z več agenti za #289 in #319 | 3 | v delu (5. 11.) |
-| Redčenje gozda na pravih progah | 1 | prestavljeno; najprej drevesa A (#419) |
+| Redčenje gozda na pravih progah | 1 | biketraveler (prevzem 8. 12.), #1590: Matej je izbral gostoto B (45 %, krošnje ×1,4, od 35 m za ograjo) na šestih progah (Kanarski otoki, Ella, Koror, Savusavu, Medeu, Llogara). Spoj z `main` 9. 12. razrešen (golden iz `main`), pripravljen za pregled; golden po spoju osveži `golden.yml`. |
 | Ljudje ob progi in grafika (`docs/ljudje-predlogi.md`) | partyslo | ko uporabnik reče; po #400; pred novimi progami |
 | Realizem E · Cesta in predmeti (`docs/realizem.md`), 15 prog v skupinah, ~23 sej | po tedenskem načrtu | **na `main` prvi** med realizmi, E → S → G (`js/world.js`) |
 | Realizem E · prave širine stranskih cest, bele črte in oznake na križiščih (odločitev uporabnika 23. 11. 2026; veja `realizem/e-stranske-sirina`, osnutek #1025) | jure.kopac26 | v delu od 23. 11.; odločitev 1, 3, 4, 5 in B2 izvedena 24. 11. (slike zdaj in potem na strani, odprto vprašanje `e-obcestje`), na `main` za #779 |
