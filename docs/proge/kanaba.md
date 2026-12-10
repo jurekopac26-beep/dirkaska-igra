@@ -10,6 +10,7 @@ Cesta Kabale–Kisoro čez prelaz Kanaba v gorovju Kigezi na jugozahodu Ugande, 
 - **Policija**: beg pred policijo (generične patrulje z napisom POLICE, brez imena ali znaka katere koli službe); v rezultatih »Do Kisora v …«.
 - **Imena pod uro**: Kotanja, Prelaz Kanaba · 2.343 m, Razgledišče na Virunge in Serpentina 1 (najostrejši ovinek, ~174°, ~640 m pred ciljem); komentator ima svoje stavke ob startu, prelazu, serpentini in cilju. V angleščini *The Dip*, *Kanaba Gap*, *Virunga Viewpoint* (`js/lang.js`).
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (`highway=primary`, zglajena). Cesta je v igri široka 9 m (prava ~7 m). Višine so iz Copernicus DEM GLO-30, očiščene (drseča mediana, glajenje); ker gre cesta gor in dol, je profil samo obrezan, ne prisiljen navzgor (`"gor": false` v `tools/proga/proge.json`, novo stikalo v `tools/proga/proga.py`).
+- **Izletna cona** (pravilo iz `CLAUDE.md`, izmera 2. 12. 2026; merilo v `docs/proge-po-drzavah.md`, »Izletna cona«): pregrade do 3 m od roba asfalta ni nikjer, **0 %** dolžine dirke (5,0 km), na obeh straneh tudi 0 %; pravilo je izpolnjeno. V igri (meja, ob kateri se avto ustavi, `T.bl`/`T.br` manj polovica širine asfalta, na vsakih 5 m) je pas ob asfaltu najmanj 3,4 m, povprečno 7,7 m levo in 8,1 m desno, največ 11,5 m. Na 57 % dolžine je na ožji strani 3,4–4 m (jeklena ograja, kjer teren pada), na 43 % je na obeh straneh širši od 4 m. Po odsekih po 500 m je povprečje 5,5–10,3 m; najožji sta levo 1–1,5 km in 2,5–3 km (povprečno 5,5 m). Kioski v vasi Kanaba stojijo za ograjo. Po OpenStreetMap (© sodelavci OpenStreetMap, ODbL 1.0; cesta Kisoro–Kabale, `highway=primary`, sredinska črta igre je na 98 % dolžine do 5 m od nje; polovica prave ceste 3,5 m): ob dirki je 26 stavb do 60 m od ceste, nobena ni do 3 m od roba prave ceste. Najbližja je hiša v vasi Kanaba (~3,8 m pri ~2,44 km), naslednji dve ~5,8 m in ~6 m (2,40 in 2,47 km). Ograj, zidov, pečin in pregrad OpenStreetMap ob progi nima (`barrier`, `natural=cliff`, `man_made` ob cesti: nič). Višine terena: Copernicus DEM GLO-30.
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.kanaba`):
 
@@ -17,14 +18,14 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Drevesa** (`js/world-kanaba.js`): v gozdnem rezervatu Echuya (meja iz OpenStreetMap; prvi del proge do ~2,6 km) gorski gozd z drevesi širokih krošenj (Hagenia, Rapanea) in gostimi šopi gorskega bambusa (*Arundinaria alpina*, približno tretjina gozda); zunaj rezervata, na kmetijah zahodnega pobočja, nasadi evkaliptusov (štirje od petih) in črne akacije ter nekaj samotnih dreves med polji. Smrek ni; dreves ni več kot prej (nasadi so za desetino redkejši, ker je nekaj grmov med polji zdaj samotnih dreves).
 - **Hiše**: obrisi iz OpenStreetMap ob cesti, generične, s pločevinastimi strehami (sive in rjave); brez imen in napisov.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m).
-- **Cesta**: bela prekinjena sredinska črta (v ostrih ovinkih neprekinjena), rumene robne črte, jeklene varnostne ograje, kjer teren pada; obrabljen asfalt z rdečim prahom ob robu (`world-cesta.js`, vrstica `kanaba`).
+- **Cesta**: rumena prekinjena sredinska črta (v ostrih ovinkih neprekinjena), bele robne črte (po priročniku ministrstva *Traffic Signs Manual*, zv. 1, julij 2004: ločilne črte M01–M03 rumene, robna črta M21 bela; odločitev #1627), jeklene varnostne ograje, kjer teren pada; obrabljen asfalt z rdečim prahom ob robu (`world-cesta.js`, vrstica `kanaba`).
 - **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarju).
 - **Živali**: nekaj tropov drobnice s pastirjem ob cesti.
 - **Dirka**: start z lučmi, kontrolne točke, cilj z rjavo tablo KANABA, transparent KIGEZI / KANABA GAP · 2343 M (samo zemljepisna imena), redki gledalci.
 
 ## Negotovo
 
-- **Črte na cesti**: pravila Ugande (bela sredinska, rumeni robni črti, `'Uganda'` v `js/world-cesta.js`) niso preverjena s fotografijami z istega mesta (Wikimedia Commons in Mapillary iz okolja seje nista dosegljiva).
+- **Črte na cesti**: pravila Ugande (rumena sredinska, beli robni črti po priročniku 2004, `'Uganda'` v `js/world-cesta.js`; dolžina črtic 3 m / 6 m je mestna vrednost iz izvlečka) niso preverjena s fotografijami z istega mesta (Wikimedia Commons in Mapillary iz okolja seje nista dosegljiva).
 - **Drevesa**: vrste so iz besedilnih virov (`README.md`, »Zasluge«), njihovi deleži so ocenjeni; drevesa so generična, razporejena po rabi tal, ne po resničnih legah. Slike pred in po: `docs/slike/kanaba/`.
 
 Podatke proge pripravi `tools/proga/proga.py` (`python3 tools/proga/proga.py kanaba --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
