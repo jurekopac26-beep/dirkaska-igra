@@ -80,6 +80,15 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('horizon: 10 rings of 180 directions out to 11.5 km, the hill to the east of the village 120 m and higher 3-6 km away',
     F.na === 180 && F.r.length === 10 && bin.length === F.na * F.r.length && F.r[F.r.length - 1] === 11500 && east >= 120, `the east ${east} m`);
 }
+// 5b. the weather and the sounds by the road: the rain's own look (js/world-dez.js LOOK, no sea: the world has no water of its own), the
+// clouds' shadows (cloudTh) and the place for the sounds (js/sfx-okolje.js PLACE.pembrey, a line of its own; by the sea: the breeze)
+{
+  const fs = require('fs'), path = require('path'), rd = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+  const dz = /\n {4}pembrey: \{([^}]*)\}/.exec(rd('world-dez.js')), ok = rd('sfx-okolje.js').match(/\bPLACE\.pembrey = \[([\d.]+), (\d+)\]; SEA\.add\('pembrey'\);/);
+  check('weather and sounds: the rain\'s look without a sea, cloudTh 0.22, the place at 51.7 N and 0-6 m, by the sea',
+    !!dz && !/\bsea:/.test(dz[1]) && def.cloudTh === 0.22 && !!ok && Math.abs(+ok[1] - 51.71) < 0.02 && +ok[2] >= 0 && +ok[2] <= 6,
+    `${dz ? 'look' : 'no look'}, cloudTh ${def.cloudTh}, ${ok ? ok[1] + ' N, ' + ok[2] + ' m' : 'no place'}`);
+}
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
   const orig = Math.random; Math.random = seeded(3);
