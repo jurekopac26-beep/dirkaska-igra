@@ -52,6 +52,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Levi na ravnino", -91.6, -186.8, ["The last left, onto the straight!", "Left, onto the main straight!", "Through the last corner!"]],
       ["Ciljna ravnina", -42.7, -82.8, ["Down the main straight past the stands!", "Flat out along the main straight!", "The main straight, the lap is nearly done!"]],
     ],
+    // the commentator's own lines on this circuit (Comm: instead of the Nordschleife's one-lap welcome)
+    comm: {
+      introOne: ['Welcome to {track}, in the pine woods on the east side of Riga! One lap of three and a half kilometres, and you start {grid}.', 'Here we are at {track}. One lap, clockwise, down to the lake and up over the dunes, and you line up {grid}.', 'Welcome to {track}! {cars} cars, one lap through the forest park, and you start {grid} on the main straight.'],
+    },
     turns: [[132.4,285.6],[56.1,501.8],[2.8,421.2],[-196.7,225.9],[-270.6,-47.9],[-267.4,-152.5],[-733.9,-492.8],[-552,-917.3],[-264.9,-746.8],[-251.8,-643.2],[-11.5,-321],[-92.2,-189.7]],   // the corners' apexes: the right kink, the hairpin, the left after it, the right in the woods, the right before the lake, the left by the lake, the west corner, the north corner, the right on the climb, the left on the top, the right before the straight, the left onto it
     pit: [-14, -120, 240, 10],   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the start line)
     pitRow: [-55, 65],   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.bikernieki.pitBox)
