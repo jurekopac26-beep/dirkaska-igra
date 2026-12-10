@@ -23,6 +23,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xe2d8c4, sun: 0xfff0d2, sunI: 1.28, sky: 0xa9c4e0, gnd: 0x8a7656, hemiI: 0.6, tint: [1.04, 1.0, 0.94], sat: 1.04, sunOff: [70, 88, -40], split: [[0.97, 1.0, 1.05], [1.05, 1.0, 0.94]] },   // Khiva: a dry, dusty afternoon in the oasis, the sun high
     say: 'Khiva',
+    rainP: 0.06,   // (Khiva: a desert oasis, ~100 mm of rain a year, the most in spring)
+    comm: {"intro": ["Welcome to {track}! {laps} laps round the walls of the old town, {cars} cars, and you start {grid}.", "Good afternoon from {track}, an oasis between two deserts! {laps} laps round the mud-brick walls, and you line up {grid}.", "Here we are at {track}, under the walls of the old town and its minarets. {cars} cars, {laps} laps, you start {grid}."], "introOne": ["Welcome to {track}! One lap round the walls of the old town, {cars} cars, and you start {grid}."], "go": ["Lights out, and away they go across the square before the west gate!", "And they're off, the walls on the right!", "Green light! Into the dust of the square, and up to the walls!"], "lap": ["Lap {lap} of {laps}, round the walls again.", "Into lap {lap}. Past the west gate once more!", "That's lap {lap}. Mind the walls."], "final": ["Final lap round the old town! Give it everything!", "Last lap! One more time past the four gates!", "One lap to go, the walls and the minarets one last time!"], "win": ["Chequered flag under the walls of the old town! Victory!", "And you win it! What a drive round the walls of the old town!"]},
     zivali: { a: ['stork'], t: [], city: true },
     id: 'hiva', name: 'Hiva, Uzbekistan', theme: 'hiva', laps: 3, halfWidth: 4.6,
     desc: "Mestna proga v Hivi v Uzbekistanu, krog okoli obzidja Ičan Kale, starega mesta za zidovi iz blatne opeke: čez trg pred zahodnimi vrati, tik ob obzidju mimo severnih vrat, po ulicah zunanjega mesta na vzhodu, nazaj mimo vzhodnih vrat in ob južnem obzidju na štart. Krog 3,05 km, minareti nad zidovi.",
@@ -35,12 +37,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
       ["Zahodna vrata", 66.1, -157.9, ["Across the square before the west gate!", "The west gate on the right, the old town behind the walls!"]],
       ["Ob obzidju", 131.5, -286.3, ["Along the old mud-brick walls!", "The walls right beside you, ten metres of them!"]],
+      ["Park s spomenikom", 217.1, -482.1, ["The little park under the north walls, a memorial among the trees!", "Past the park, the pond just ahead!"]],
       ["Severna vrata", 425.1, -495.9, ["Past the north gate!", "The north gate, and out to the east!"]],
+      ["Severovzhodni stolpi", 552.6, -430.9, ["The round towers of the north-east wall across the way!", "Tower after tower along the old wall!"]],
       ["Zunanje mesto", 766.1, -322.1, ["Through the streets of the outer town!", "Out in the outer town, flat roofs and poplars!"]],
+      ["Stara medresa", 832.5, -188.9, ["The old madrasa of the outer town, its little minaret by the road!", "An old madrasa and its graves, right beside you!"]],
+      ["Ob šoli", 832.3, -12.5, ["Past a school of the outer town!", "By the school, and the outer town goes on!"]],
+      ["Karavanseraj", 574.7, -77.3, ["The old caravanserai, the traders of the desert stopped here!", "Past the caravanserai and its covered bazaar!"]],
       ["Vzhodna vrata", 506.7, 41.8, ["Back past the east gate!", "The east gate, the market by the walls!"]],
       ["Pod minaretom", 454.8, 117.8, ["The tall minaret over the walls!", "Look up: the old minaret above the town!"]],
+      ["Ob vzhodnem obzidju", 430.4, 255.6, ["Along the east wall, the towers right beside you!", "The east wall on the right, its towers flash by!"]],
       ["Južna vrata", 289.4, 317, ["The south gate, and along the south wall!", "Past the south gate!"]],
       ["Ob južnem obzidju", 88.3, 256.4, ["Along the south wall, the towers flash by!", "Down the south wall to the last corner!"]],
+      ["Otroško igrišče", -51.3, 151.5, ["Past the playground and the kindergarten!", "The playground on the last stretch!"]],
     ],
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
     // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there
