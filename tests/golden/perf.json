@@ -182,11 +182,11 @@
   "jsMs": 0.66
  },
  "furka": {
-  "calls": 174,
-  "maxCalls": 211,
-  "kverts": 384,
-  "maxKverts": 532,
-  "jsMs": 0.7
+  "calls": 167,
+  "maxCalls": 198,
+  "kverts": 324,
+  "maxKverts": 468,
+  "jsMs": 1.05
  },
  "santoantao": {
   "calls": 179,
@@ -203,11 +203,11 @@
   "jsMs": 1.15
  },
  "ngorongoro": {
-  "calls": 161,
+  "calls": 160,
   "maxCalls": 188,
-  "kverts": 396,
-  "maxKverts": 450,
-  "jsMs": 0.93
+  "kverts": 336,
+  "maxKverts": 399,
+  "jsMs": 1.14
  },
  "medeu": {
   "calls": 181,
@@ -252,11 +252,11 @@
   "jsMs": 0.94
  },
  "sepang": {
-  "calls": 175,
-  "maxCalls": 212,
-  "kverts": 349,
-  "maxKverts": 473,
-  "jsMs": 0.83
+  "calls": 176,
+  "maxCalls": 213,
+  "kverts": 342,
+  "maxKverts": 454,
+  "jsMs": 0.96
  },
  "lombok": {
   "calls": 205,
@@ -357,11 +357,11 @@
   "jsMs": 0.39
  },
  "eljem": {
-  "calls": 114,
-  "maxCalls": 131,
-  "kverts": 310,
-  "maxKverts": 436,
-  "jsMs": 0.3
+  "calls": 112,
+  "maxCalls": 126,
+  "kverts": 239,
+  "maxKverts": 365,
+  "jsMs": 0.54
  },
  "isuna": {
   "calls": 154,

@@ -113,26 +113,44 @@
   };
 
   // the sheen: shared uniforms (the patched programs are the same on every rebuild)
-  const U = { dzW: { value: 0 }, dzSky: { value: new THREE.Color(0.6, 0.63, 0.66) }, dzC: { value: new THREE.Vector3() } };   // (dzC: the camera; three.js r128 gives a Lambert material no cameraPosition)
+  const U = { dzQ: { value: new THREE.Vector4() }, dzW: { value: 0 }, dzSky: { value: new THREE.Color(0.6, 0.63, 0.66) }, dzC: { value: new THREE.Vector3() } };   // (dzC: the camera; three.js r128 gives a Lambert material no cameraPosition)
+  /* the wet asphalt's look (docs/mokra-cesta.md, Matej's choice B, 5. 12.): only the picture, no mesh, no draw call, no vertex more.
+     dzQ = (glare, puddles, drops, time):
+       glare    the wet road bright towards the horizon (the low sky in the film of water, a broader lobe than the smooth water's Fresnel)
+       puddles  standing water where the film is thickest: a darker bottom looking down into it, a mirror of the sky towards a glancing view
+       drops    the rain's rings on the water, spreading and fading (near the camera only: far away they would only flicker) */
+  const MOKRO = [0.6, 0.6, 0.8];
   const VS = '#include <common>\nvarying vec3 dzP;\nvarying vec3 dzU;';
   const VB = '#include <project_vertex>\n{ vec4 dzQ = vec4( transformed, 1.0 ); vec3 dzM = objectNormal;\n#ifdef USE_INSTANCING\ndzQ = instanceMatrix * dzQ; dzM = mat3( instanceMatrix ) * dzM;\n#endif\n' +
     'dzP = ( modelMatrix * dzQ ).xyz; dzM = mat3( modelMatrix ) * dzM; dzU = dot( dzM, dzM ) > 1e-8 ? normalize( dzM ) : vec3( 0.0, 1.0, 0.0 ); }';
-  const FS = '#include <common>\nuniform float dzW;\nuniform vec3 dzSky;\nuniform vec3 dzC;\nvarying vec3 dzP;\nvarying vec3 dzU;\n' +
+  const FS = '#include <common>\nuniform float dzW;\nuniform vec4 dzQ;\nuniform vec3 dzSky;\nuniform vec3 dzC;\nvarying vec3 dzP;\nvarying vec3 dzU;\n' +
     'float dzH(vec2 i) { return fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453); }\n' +
-    'float dzN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dzH(i), dzH(i + vec2(1.0, 0.0)), f.x), mix(dzH(i + vec2(0.0, 1.0)), dzH(i + 1.0), f.x), f.y); }';
+    'float dzN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dzH(i), dzH(i + vec2(1.0, 0.0)), f.x), mix(dzH(i + vec2(0.0, 1.0)), dzH(i + 1.0), f.x), f.y); }\n' +
+    // a drop's ring: one drop at a time in each 0.6 m cell (three cells in four), at its own place and beat, the ring spreading to ~19 cm and fading (larger than a real drop's: seen from the camera behind the car)
+    'float dzR(vec2 p, float t) { vec2 g = p * 1.6, i = floor(g), f = fract(g) - 0.5; float h = dzH(i + 3.1), a = fract(t * (0.9 + 0.5 * h) + h * 7.0);\n' +
+    '  float d = length(f - (vec2(dzH(i + 17.0), dzH(i + 29.0)) - 0.5) * 0.36); return smoothstep(0.08, 0.0, abs(d - a * 0.3)) * (1.0 - a) * step(h, 0.75); }';
   const FB = 'if ( dzW > 0.0 ) {\n' +
     '  vec3 dzV = normalize( dzC - dzP ), dzM = normalize( dzU );\n' +
     '  float dzF = 0.02 + 0.98 * pow( 1.0 - clamp( abs( dot( dzV, dzM ) ), 0.0, 1.0 ), 5.0 );\n' +   // (Fresnel, Schlick: water, n = 1.33)
     '  float dzT = 0.65 * dzN( dzP.xz * 0.05 ) + 0.35 * dzN( dzP.xz * 0.23 + 11.0 );\n' +   // (where the film of water is thicker: still patches, a mirror; else the rough, wet stone)
     '  float dzK = smoothstep( 0.75, 0.95, dzM.y );\n' +   // (only what faces the sky holds a film of water: the road, not a kerb's side or a wall)
-    '  gl_FragColor.rgb = mix( gl_FragColor.rgb, dzSky, dzW * dzK * clamp( dzF * ( 0.7 + 0.35 * smoothstep( 0.45, 0.8, dzT ) ), 0.0, 0.85 ) );\n' +
+    '  float dzA = clamp( dzF * ( 0.7 + 0.35 * smoothstep( 0.45, 0.8, dzT ) ), 0.0, 0.85 );\n' +
+    '  {\n' +
+    '    float dzE = 1.0 - clamp( abs( dot( dzV, dzM ) ), 0.0, 1.0 ), dzG = 0.74 - 0.14 * dzQ.y;\n' +
+    '    float dzL = dzQ.y * smoothstep( dzG, dzG + 0.05, 0.6 * dzN( dzP.xz * 0.13 + 3.7 ) + 0.4 * dzN( dzP.xz * 0.41 + 7.1 ) );\n' +   // (the puddles: more and larger with dzQ.y)
+    '    float dzO = dzQ.z * dzR( dzP.xz, dzQ.w ) * ( 1.0 - smoothstep( 16.0, 38.0, length( dzC - dzP ) ) );\n' +
+    '    dzA = mix( dzA, max( dzA, ( 0.1 + 0.7 * pow( dzE, 1.5 ) ) * ( 0.75 + 0.5 * dzT ) ), dzQ.x );\n' +
+    '    gl_FragColor.rgb *= 1.0 - 0.3 * dzW * dzK * dzL;\n' +
+    '    dzA = clamp( mix( dzA, 0.3 + 0.7 * pow( dzE, 2.0 ), dzL ) + dzO * ( 0.25 + 0.3 * dzL ), 0.0, 0.92 );\n' +
+    '  }\n' +
+    '  gl_FragColor.rgb = mix( gl_FragColor.rgb, dzSky, dzW * dzK * dzA );\n' +
     '}\n#include <fog_fragment>';
   function patch(m) {
     if (m.userData.dez || !(m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return;
     const prev = m.onBeforeCompile, key = 'dez|' + m.customProgramCacheKey(); m.userData.dez = true;   // (on top of world.js's cloud shadows: its own programs)
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
-      sh.uniforms.dzW = U.dzW; sh.uniforms.dzSky = U.dzSky; sh.uniforms.dzC = U.dzC;
+      sh.uniforms.dzW = U.dzW; sh.uniforms.dzQ = U.dzQ; sh.uniforms.dzSky = U.dzSky; sh.uniforms.dzC = U.dzC;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', VS).replace('#include <project_vertex>', VB);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS).replace('#include <fog_fragment>', FB);
     };
@@ -167,6 +185,7 @@
     if (!S || out !== S.o) return;
     const r = race && !S.snow ? Math.max(0, Math.min(1, +race.rain || 0)) : 0, w = race && !S.snow ? Math.max(0, Math.min(1, race.water != null ? +race.water : r)) : 0;   // (in the snow: no rain's look)
     S.r = r; S.w = w; U.dzW.value = w * S.L.sheen;
+    U.dzQ.value.set(MOKRO[0], MOKRO[1], MOKRO[2] * Math.min(1, r * 1.5), (+t || 0) % 600);   // (the rings only while it rains: a road still wet after the rain has none)
   };
 
   // for one picture: render.js's values kept (K), this place's rain on them, then K put back after the picture (a picture inside a picture,
@@ -206,5 +225,5 @@
     if (S && S.L.sea) S.sea.forEach((m, i) => { if (K.sea[i]) m.color.copy(K.sea[i]); });
   }
 
-  World.dez = { LOOK, U, get S() { return S; }, get K() { return { depth: K.depth, on: K.on, cams: camD }; } };   // (for the tests and tools)
+  World.dez = { LOOK, U, MOKRO, get S() { return S; }, get K() { return { depth: K.depth, on: K.on, cams: camD }; } };   // (for the tests and tools)
 })();
