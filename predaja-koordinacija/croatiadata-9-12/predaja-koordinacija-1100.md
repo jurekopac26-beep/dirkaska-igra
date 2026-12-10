@@ -4,6 +4,9 @@ Za svežo sejo koordinacije croatiadata (prejšnja: session_01BFNqNKEDcjMTDXUvaK
 
 ## Velja
 - **Zamrznitev kode (Matej 9.44, 7580365499):** od 10. 12. 9.50 do 11. 12. 9.50 nobenih novih sej s kodo, vej ali PR. Izjeme: #1735, Združevanje biketraveler, ena seja za rebase.
+- **UKAZ 17.15 (Matej 10. 12., 7592282479, do preklica, vsi računi):** v Ready PR nihče ne potiska; brez novih sej s kodo, dokler je Ready PR več kot 50 (ob 18.00 142). Potrditev croatiadata že na #1626 (7593523433). Okni 19.00/21.00, paketi, auto-merge, seja »Spori«: Združevanje biketraveler.
+- **Telefonska seja** session_01BFNqNLLwTdhtDFUMQQHgAt (»Dirkaska-igra midnight work plan«, 15.27): idle, čaka Matejevo navodilo; samo opazuj.
+- **`main` rdeč ob 18.00** (»Testi« 3527fc9 iz #1688); popravlja seja jure.kopac26.
 - **Združevanje do polnoči (Matej 9.57, 7580677715):** biketraveler, okna vsako uro 10.30–23.30 in 3.30, paket do 20, lokalni testi; croatiadata ne združuje.
 - Tabla #382: za 10. 12. 2/2 porabljena; samo PATCH 7546602444 z `-F body=@predaja-koordinacija/croatiadata-9-12/stanje-382.md`.
 - Potrdila Matejevih odločitev v eni vrstici na #1626 (zadnje 7582178486); vprašanja na stran Odločitve.
