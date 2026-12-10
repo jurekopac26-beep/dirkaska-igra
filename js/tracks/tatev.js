@@ -32,7 +32,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: TATEV_H.map((h, i) => [i / (TATEV_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain: the stock rally car on the autopilot x 1.01 (gold), x 1.06 (silver), x 1.14 (bronze) (cs: Circuit Superstars physics)
-    medals: { cs: [230, 241, 259], wet: { cs: [273, 287, 308] } },
+    medals: { cs: [230, 241, 259], wet: { cs: [273, 287, 308] }, winter: { cs: [266, 279, 300], wet: { cs: [323, 339, 364] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road to the monastery: the visitors' cars and minibuses above all, vans, a few lorries, rare motorbikes and cyclists
     traffic: { mix: [0.62, 0.16, 0.12, 0.04, 0.06], bike: 8000 },
