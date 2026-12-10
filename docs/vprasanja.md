@@ -161,6 +161,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-savusavu` (odgovorjeno 9. 12. 2026: C, izvedeno)
+
+Dan dirke na progi Savusavu (Fidži, obalna cesta; `js/world-savusavu.js`; na progi iz #1256 (10. 12.) slike `C-40.webp`, `C-1400.webp`, `C-3330.webp`, raziskava `docs/proge/savusavu-dan-dirke.md`). Na obeh koncih zapora kot pri zapori ceste v državi (policijski avto, okrogel znak prepovedi, vodne ovire, policista); poleg tega po možnosti. Posnetki: kamera za avtom, 60 m za startom in pri CP2. Največ +1 klic risanja in ~+10 tisoč oglišč (C). Kaj naj bo?
+
+1. **A skromno:** stožci za startom in ciljem, en reditelj ob vsakem in na vsaki kontrolni točki. Slike: `docs/slike/savusavu-dan-dirke/A-60.webp`, `A-1000.webp`.
+2. **B srednje (priporočeno):** A + bel šotor, kombi in pick-up reditev za startom in ciljem, rdeče-beli trak ob cesti, pick-up in stožci na kontrolnih točkah. Slike: `B-60.webp`, `B-1000.webp`.
+3. **C polno:** B + več šotorov in pick-upov, trak na grebenu, na strmini in pred ciljem, 4 reditelji več. Slike: `C-60.webp`, `C-1000.webp`.
+4. **Ok** (velja priporočena B).
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
