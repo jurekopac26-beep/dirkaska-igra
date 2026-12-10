@@ -124,3 +124,4 @@
 10. 12. 13.00 STANJE: vrsta 13/18 (najstarejši >6 h), #1735 dirty, #1407 #1405 #743 dirty, 9 starih oznak v-delu (brez ukrepa, zamrznitev), Jqhn/MYfh nespremenjeni; PATCH 7546602444.
 10. 12. 14.00 STANJE: vrsta 2/9 (samo zataknjen Stran >6 h), danes 78 združenih, #1735 in #1407 #1405 #743 dirty, 12 starih oznak v-delu (brez ukrepa), Jqhn/MYfh nespremenjeni; PATCH 7546602444.
 10. 12. 15.00 STANJE: #1735 združen 14.49, varovalka vrste sproščena (zamrznitev do 11. 12. 9.50 velja, nove seje ne), A/B brez dovoljenja za merge, 13 starih oznak v-delu, Jqhn/MYfh nespremenjeni; PATCH 7546602444.
+10. 12. 16.00 STANJE: 81 združenih, main Stran občasno rdeča / Testi čaka, A/B brez dovoljenja, 19 starih oznak v-delu, nova telefonska seja idle (ne spreminjam), Jqhn/MYfh nespremenjeni; PATCH 7546602444.
