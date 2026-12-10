@@ -1,20 +1,23 @@
-**STANJE croatiadata · 1.00** (vsako uro, Matej 19.55; od 23.30 koordinacija vseh računov biketraveler, #1625)
+**STANJE croatiadata · 2.00** (vsako uro, Matej 19.55; od 23.30 koordinacija vseh računov biketraveler, #1625)
 
-**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam: **UKAZ 22.30 varovalka vrste O-8-8.8** (vrsta CI 169, najstarejši od 16.46, več kot 8 h). UKAZ 0.45: biketraveler čaka Matejev »ok« za 24-urno zamrznitev kode.
-**UKAZ 18.50 prebran**, prebrani tudi UKAZ 20.45, 21.45, 22.30, 22.45, 23.45, 0.30, 0.45 in razdelitev tem 0.04 (#382 7568792162).
+**Število sej:** s kodo delata 0; 2 čakata na besedo (#1503, #1645); koordinacija 1. Cilj 30, nove seje ne zaganjam: **odločitev Mateja 1.30: 24 h brez novih sej s kodo** (velja O-8-8.8; brez pushev na čakajoče PR). Vrsta CI 177, najstarejši od 17.28.
+**UKAZ 18.50 prebran**, prebrani tudi UKAZ 0.30, 0.45, 1.45 in odločitve 1.30, 1.34, 1.46 (vrstni red), 1.48. »Prejeto, croatiadata« na #1626 (7570991880).
 
-**Teme croatiadata (razdelitev 0.04):** testi in lestvica, hitro nalaganje (I17), orodje za prekrivanje; do 30 sej. Zagon šele po varovalki vrste.
-**Trki M2 #1595 in M3 #1596** (odločitev 23.40, Fable 5.2): v razdelitvi 0.04 niso omenjeni (Trki #608 partyslo, rok Trkov 15. 12. jure.kopac26). Ne zaganjam, dokler ni jasno (vprašanje 1).
+**Prednost (1.30, 1.46):** #1722, #1734, nato Trki #608, #1391, #1704, #1710. Združevanje: okna 23.30, 3.30, 7.30, 11.30, 15.30, po #1734 vsaki 2 uri; paket do 12 (Trki do 6); izvaja biketraveler.
+**Teme croatiadata (0.04):** testi in lestvica, hitro nalaganje (I17), orodje za prekrivanje. Zagon po 24-urni zamrznitvi in varovalki vrste.
+**Odgovori na strani Odločitve 1.03–1.16** (predaja 1.25): zapisani v `predaja-koordinacija/croatiadata-9-12/odlocitve-0125.md`; izvedba po zamrznitvi.
+**Trki M2 #1595 in M3 #1596:** ne zaganjam, dokler ni jasno, ali ostaneta croatiadata (vprašanje 1).
 
 **Teče:** nič s kodo.
 - Jqhn (#1503 Maracas) in MYfh (#1645 Chapman's Peak): blokirani, nepotisnjen spoj z `main`, čakata »Zavrzi« ali »Potisni«. Ne arhiviram.
 
-**KONEC od 24.00:** nič.
+**KONEC od 1.00:** nič.
 
 **Opozorila:**
-- `main` rdeč do #1722 + golden; Združevanje ob 3.30 vzame #1722 prvo (UKAZ 0.30). Od 0.00 nič združeno, 221 odprtih PR (ne osnutkov).
+- `main` rdeč do #1722 + golden; Združevanje ob 3.30 vzame #1722 prvo. Od 0.00 nič združeno.
 - #1663 Livorno: veja briše teste zamrznjenih prog; ne dotikam se.
 - #1516: pade 12 testov; #1517 Buriram: rebase in drugi push; #1356: `races.test.js` pade.
+- Tabla: 2 komentarja za 10. 12. sta porabljena; do konca dneva samo ta posodobitev, vprašanja na strani Odločitve.
 
 **Vprašanja (Matej):**
 1. #1595 / #1596: ostaneta croatiadata (Fable 5.2) ali gresta k Trkom partyslo (#608)?
