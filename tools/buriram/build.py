@@ -90,13 +90,15 @@ PIT_ROW = [-120, 0]
 PIT_BOX = [-160, 120, -1]   # (the garages: World's RB_LOOK.buriram.pitBox; the crews' 13 open; the main grandstand behind and above them: World's brMain)
 WALLS = [[-220, 150, -1, 2.5]]   # the pit wall along the lane
 # the barriers moved out (def.wide) where OSM's grandstands stand back from the road: the roofed stand after Turn 1 (its front ~20 m from
-# the centre line), the bleachers before and after the hairpin (36-70 m: here at ~25-30 m) and outside Turns 9-11 (54-90 m: here at ~28 m)
+# the centre line), the bleachers before and after the hairpin and outside Turns 9-11 (behind them a grass verge out to the stands' fronts)
 WIDE = [[545, 770, -1, 5], [1110, 1230, -1, 12], [1610, 1700, -1, 14], [3495, 3525, -1, 12], [3785, 3950, -1, 14]]
-# grandstands [from, to, side, rows, roof, sections, orange, name] (OSM: the three roofed buildings on the left after Turn 1, leisure=bleachers
-# in blocks on the left before the hairpin, after it and outside Turns 9-11; the main grandstand over the pits is World's own): their names
-# places of the province of Buriram and of the plateau
-STANDS = [[550, 765, -1, 14, 1, 3, 0, 'ISAN'], [1115, 1225, -1, 9, 0, 3, 0, 'NANG RONG'], [1614, 1694, -1, 9, 0, 3, 0, 'PHANOM RUNG'],
-          [3500, 3520, -1, 8, 0, 1, 0, 'SATUEK'], [3790, 3880, -1, 9, 0, 3, 0, 'KRASANG'], [3900, 3945, -1, 9, 0, 1, 0, 'KHORAT']]
+# grandstands [from, to, side, rows, roof, sections, orange, name, front] (OSM: the three roofed buildings on the left after Turn 1,
+# leisure=bleachers in blocks on the left before the hairpin, after it and outside Turns 9-11; the main grandstand over the pits is World's
+# own): their names places of the province of Buriram and of the plateau; front: the bleachers' near edge from the centre line as OSM has
+# it (36 m before the hairpin, 49-54 m after it, 54 m at Turn 9, 56-63 m and 54 m outside Turns 10-11), their rows filling OSM's depth
+# (11 m before the hairpin, 15-21 m elsewhere: up to 14 rows); the big blocks 70-130 m out along the back straight left out (past 60 m)
+STANDS = [[550, 765, -1, 14, 1, 3, 0, 'ISAN'], [1115, 1225, -1, 11, 0, 3, 0, 'NANG RONG', 36], [1614, 1694, -1, 14, 0, 3, 0, 'PHANOM RUNG', 50],
+          [3508, 3526, -1, 14, 0, 1, 0, 'SATUEK', 54], [3793, 3885, -1, 14, 0, 3, 0, 'KRASANG', 57], [3906, 3949, -1, 14, 0, 1, 0, 'KHORAT', 54]]
 SECTORS = [1450, 3000]
 # the two DRS zones (Race._drs): [turn, detection, activation (metres before / after that turn), the next turn]: detection 150 m before Turn
 # 12, open from 60 m after it along the main straight to Turn 1; detection 120 m before Turn 1, open from 120 m after it up the long straight
@@ -310,7 +312,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.buriram.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barriers back behind wide verges by the grandstands: after Turn 1, before and after the hairpin, outside Turns 9-11
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the roofed stand after Turn 1, the bleachers before and after the hairpin and outside Turns 9-11 (the main grandstand over the pits: World's own)
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front (m from the centre line, OSM)]: the roofed stand after Turn 1, the bleachers before and after the hairpin and outside Turns 9-11 (the main grandstand over the pits: World's own)
     stands: %(stands)s,
     zaslon: { d: 26, side: 1, off: 17.5 },   // the big screen (js/world-zaslon.js) on the right by the start (across from the pits), turned towards the cars coming (node tools/zaslon-mesto.mjs buriram)
     drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the main straight from Turn 12 to Turn 1, the long straight from Turn 1 to the hairpin
