@@ -436,6 +436,8 @@
       gs.addTo(root, matV, false, true);
     }
 
+    if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
+
     /* ---- the lamps along the road: slim grey posts with an arm over the verge (OSM has none here); on the left in the park, both sides in
        the town ---- */
     {
@@ -541,6 +543,24 @@
       wm.position.set(F.x0 + F.n * F.cell / 2, RIVER, F.z0 + F.n * F.cell / 2); wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm);
     }
 
+    /* ---- the horizon (SD.ring, Riverside's rsFar): the mountains round the city's basin beyond the fog (Bukhansan's granite tops and
+       Dobongsan to the north, Bugaksan and Inwangsan nearer, Gwanaksan and Cheonggyesan to the south, Achasan to the east), the city's
+       skyline between them in its haze ---- */
+    let nFar = 0;
+    if (SD.ring && API.rsFar) {
+      const F = SD.ring, cls = atob(F.cls), NA = F.na, win = opts.season === 'winter';
+      const HAZE = [0.76, 0.8, 0.85], CITY = [0.6, 0.62, 0.64], HILL = [0.25, 0.32, 0.22], TOP = [0.58, 0.57, 0.54];
+      const seFarCol = (h, d, a) => {
+        const k = Math.max(0, F.r.indexOf(d)), c0 = cls.charCodeAt(k * NA + (a % NA));
+        let c = c0 === 0 ? CITY : c0 === 2 && h > 560 ? TOP : HILL;
+        if (win && c0 === 2) c = c.map((v, i) => lerp(v, [0.93, 0.94, 0.96][i], sstep(560, 720, h) * 0.7));   // (the snow in the gullies of the granite in winter)
+        const f = (1 - Math.exp(-d / 15000)) * 0.88;   // (the haze over the basin: the far ranges pale, the near hills dark)
+        return c.map((v, i) => lerp(v, HAZE[i], f));
+      };
+      let hm = 0; for (let i = 0; i < N; i++) hm += T.hy[i];
+      out.dyn.far = API.rsFar(root, F, 'summer', hm / N + 6, seFarCol); nFar = 1;   // (World.update: no car, back where it was built)
+    }
+
     /* ---- the terrain tiles and the verges ---- */
     let nTiles = 0;
     {
@@ -572,7 +592,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }

@@ -8,22 +8,23 @@
 //   node tools/obremenitev.mjs mulholland
 //   node tools/obremenitev.mjs iroha --vzorec 5 --po klici --svet --n 40      (one sample, by draw calls, the world only, 40 lines)
 //   node tools/obremenitev.mjs iroha --vzorec 5 --posamezno                   (each mesh by itself, with its place: @x,y,z)
+//   node tools/obremenitev.mjs canaries --q <key>=<value>                     (--q <query>: more of the address's parameters, for a build's temporary switch, as tools/shot.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, serve, launch, openGame, startTrack } from '../tests/browser/lib.mjs';
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; }, has = (k) => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const vz = flag('--vzorec'), po = flag('--po') || 'oglisca', nMax = +(flag('--n') || 25), svet = has('--svet'), drugo = has('--drugo'), posamezno = has('--posamezno');
+const vz = flag('--vzorec'), po = flag('--po') || 'oglisca', nMax = +(flag('--n') || 25), extra = flag('--q'), svet = has('--svet'), drugo = has('--drugo'), posamezno = has('--posamezno');
 const id = args[0];
 if (!id || args.length > 1 || !['oglisca', 'klici'].includes(po)) {
-  console.log('usage: node tools/obremenitev.mjs <id> [--vzorec 0-5] [--po oglisca|klici] [--svet|--drugo] [--posamezno] [--n 25]');
+  console.log('usage: node tools/obremenitev.mjs <id> [--vzorec 0-5] [--po oglisca|klici] [--svet|--drugo] [--posamezno] [--n 25] [--q <query>]');
   process.exit(2);
 }
 const out = path.join(REPO, 'test-results', 'obremenitev');
 const srv = await serve(), browser = await launch();
 let r;
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, pullAll: 0 }, { width: 844, height: 390 }, { seed: 12345 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html' + (extra ? '?' + extra : ''), { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.2, camShake: 1, camLand: 1, camKerb: 1, camMis: 1, crV: 4, pullAll: 0 }, { width: 844, height: 390 }, { seed: 12345 });
   await page.evaluate(() => {
     window.__gl = { calls: 0, verts: 0 };   // (counted as perf.test.mjs counts them)
     const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl');

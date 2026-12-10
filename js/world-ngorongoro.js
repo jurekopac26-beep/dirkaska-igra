@@ -162,25 +162,60 @@
     const g = new THREE.BufferGeometry(), nv = P0.length / 3;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P0), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3));
     g.setAttribute('aHz', new THREE.BufferAttribute(new Float32Array(nv).fill(0.5), 1)); g.setIndex(I); g.computeVertexNormals();
+    // drawn by sectors (O-3-14, the phones): the triangles sorted into NG_FS sectors of azimuth round the road's middle, the index twice over so
+    // that any run of sectors (round past the west too) is one range; ngFarUpdate boxes each sector's vertices where they are drawn and
+    // ngFarCull draws only the run of sectors the camera's frustum touches (the same picture, one call, about half the vertices)
+    let mx = 0, mz = 0; for (let q = 0; q < T.N; q++) { mx += T.px[q]; mz += T.pz[q]; } mx /= T.N; mz /= T.N;
+    const S = NG_FS, nt = I.length / 3, ts = new Uint8Array(nt), so = new Uint32Array(S + 1);
+    for (let t = 0; t < nt; t++) { let x = 0, z = 0; for (let e = 0; e < 3; e++) { const v = I[3 * t + e]; x += P0[3 * v]; z += P0[3 * v + 2]; }
+      const s = Math.min(S - 1, Math.floor((Math.atan2(z / 3 - mz, x / 3 - mx) + PI) / TAU * S)); ts[t] = s; so[s + 1]++; }
+    for (let s = 0; s < S; s++) so[s + 1] += so[s];   // (so[s]: the sector's first triangle; so[S] = all of them)
+    const I2 = nv < 65536 ? new Uint16Array(6 * nt) : new Uint32Array(6 * nt), at = so.slice(0, S);
+    for (let t = 0; t < nt; t++) { const o = 3 * at[ts[t]]++; I2[o] = I[3 * t]; I2[o + 1] = I[3 * t + 1]; I2[o + 2] = I[3 * t + 2]; }
+    I2.copyWithin(3 * nt, 0, 3 * nt); g.setIndex(new THREE.BufferAttribute(I2, 1)); g.setDrawRange(0, 3 * nt);
+    const SV = [], SO = new Uint32Array(S + 1), seen = new Int16Array(nv).fill(-1);   // (each sector's vertices, once each)
+    for (let s = 0; s < S; s++) { for (let k = 3 * so[s]; k < 3 * so[s + 1]; k++) { const v = I2[k]; if (seen[v] !== s) { seen[v] = s; SV.push(v); } } SO[s + 1] = SV.length; }
     const U = { uHz: { value: new THREE.Color(0xc8d6e2) } }, mt = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
     mt.onBeforeCompile = (sh) => { sh.uniforms.uHz = U.uHz;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHz;\nvarying float vHz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHz = aHz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHz;\nvarying float vHz;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uHz, vHz );'); };
     mt.customProgramCacheKey = () => 'irFar';   // (the same program as irFar's)
     const mesh = new THREE.Mesh(g, mt); mesh.frustumCulled = false; mesh.renderOrder = -50; mesh.matrixAutoUpdate = false; mesh.name = 'ngFar';
-    mesh.onBeforeRender = (r, sc) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); };
-    return { mesh, P0: Float32Array.from(P0), rim: Float32Array.from(RIM), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck };
+    const out = { mesh, P0: Float32Array.from(P0), rim: Float32Array.from(RIM), cx: 1e9, cy: 0, cz: 0, cf: 0, herds: nHerd, specks: nSpeck,
+      S, nt, so, sv: Uint32Array.from(SV), svo: SO, bx: new Float32Array(6 * S), vis: new Uint8Array(S), full: true };
+    mesh.onBeforeRender = (r, sc, cam) => { if (sc && sc.fog) U.uHz.value.copy(sc.fog.color); ngFarCull(out, cam); };
+    return out;
+  }
+  const NG_FS = 36, NG_M4 = new THREE.Matrix4(), NG_FR = new THREE.Frustum(), NG_BX = new THREE.Box3();
+  function ngFarCull(F, cam) {   // the run of sectors the camera sees (the largest run of hidden ones left out, round past the end); none: nothing
+    const g = F.mesh.geometry, S = F.S, B = F.bx, vis = F.vis;
+    if (F.full || !cam || !cam.projectionMatrix) { g.setDrawRange(0, 3 * F.nt); return; }
+    NG_FR.setFromProjectionMatrix(NG_M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(F.mesh.matrixWorld));
+    let n = 0;
+    for (let s = 0; s < S; s++) { const o = 6 * s; NG_BX.min.set(B[o] - 2, B[o + 1] - 2, B[o + 2] - 2); NG_BX.max.set(B[o + 3] + 2, B[o + 4] + 2, B[o + 5] + 2);
+      vis[s] = B[o] <= B[o + 3] && NG_FR.intersectsBox(NG_BX) ? 1 : 0; n += vis[s]; }
+    if (n === S) { g.setDrawRange(0, 3 * F.nt); return; }
+    if (!n) { g.setDrawRange(0, 0); return; }
+    let best = 0, end = 0;
+    for (let k = 0, run = 0; k < 2 * S; k++) { if (vis[k % S]) run = 0; else if (++run > best) { best = run; end = k; } }
+    const s0 = (end + 1) % S, s1 = s0 + S - best, t0 = F.so[s0], t1 = s1 <= S ? F.so[s1] : F.nt + F.so[s1 - S];
+    g.setDrawRange(3 * t0, 3 * (t1 - t0));
   }
   function ngFarUpdate(F, cam) {   // as irFarUpdate: each node drawn just inside the camera's far end, in its direction; the haze lighter (the floor 2-3 km off a
     F.mesh.visible = true;          // fifth in it, the far rim 15-20 km off about half); no camera: back to the nodes' own places (the world test's pose)
     const g = F.mesh.geometry, pa = g.attributes.position, ha = g.attributes.aHz;
-    if (!cam) { if (F.cx !== 1e9) { pa.array.set(F.P0); ha.array.fill(0.5); pa.needsUpdate = ha.needsUpdate = true; F.cx = 1e9; } return; }
-    const c = cam.position; if (Math.abs(c.x - F.cx) + Math.abs(c.y - F.cy) + Math.abs(c.z - F.cz) < 0.5 && cam.far === F.cf) return;
+    if (!cam) { F.full = true; if (F.cx !== 1e9) { pa.array.set(F.P0); ha.array.fill(0.5); pa.needsUpdate = ha.needsUpdate = true; F.cx = 1e9; } return; }
+    F.full = false; const c = cam.position; if (Math.abs(c.x - F.cx) + Math.abs(c.y - F.cy) + Math.abs(c.z - F.cz) < 0.5 && cam.far === F.cf) return;
     F.cx = c.x; F.cy = c.y; F.cz = c.z; F.cf = cam.far;
     const p = pa.array, hz = ha.array, P0 = F.P0, R0 = cam.far - 70, R1 = cam.far - 6;
     for (let v = 0, k = 0; k < P0.length; v++, k += 3) { const dx = P0[k] - c.x, dy = P0[k + 1] - c.y, dz = P0[k + 2] - c.z, D = Math.max(1, Math.hypot(dx, dy, dz)), r = R0 + (R1 - R0) * (1 - Math.exp(-Math.max(0, D - 400) / 3000)), f = r / D;
       p[k] = c.x + dx * f; p[k + 1] = c.y + dy * f; p[k + 2] = c.z + dz * f; hz[v] = Math.max(F.rim[v], 0.14 + 0.5 * (1 - Math.exp(-Math.max(0, D - 500) / 7000))); }
     pa.needsUpdate = ha.needsUpdate = true;
+    const B = F.bx, sv = F.sv, svo = F.svo;   // (each sector's box where its vertices are drawn now, for ngFarCull)
+    for (let s = 0; s < F.S; s++) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+      for (let q = svo[s]; q < svo[s + 1]; q++) { const k = 3 * sv[q], x = p[k], y = p[k + 1], z = p[k + 2];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+      B[6 * s] = x0; B[6 * s + 1] = y0; B[6 * s + 2] = z0; B[6 * s + 3] = x1; B[6 * s + 4] = y1; B[6 * s + 5] = z1; }
   }
 
   // the road's setts: rough grey-brown blocks (~22 x 15 cm) in courses across the road, a shade each, the edges worn round (lit from one
@@ -944,6 +979,8 @@
       for (const sd of [-1, 1]) { run(sStart - 40, sStart + 30, sd, { rows: 1, dens: 0.4, label: 'NG start' }); run(sFin - 40, sFin + 14, sd, { rows: 1, dens: 0.4, label: 'NG finish' }); }
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 12, s0 + 10, side, { rows: 1, dens: 0.35, label: 'NG cp' }); });
     }
+    // the race day beside the road (js/world-ngorongoro-dan.js: its own builder, behind its flag)
+    const dan = World.ext.ngorongoroDan ? World.ext.ngorongoroDan({ scen, sStart, sFin, CR, crSoft, excl, exclPush, fans, padF, gy: caGround, near: vrNear, safari: ngSafari }) : null;
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the plants (instanced per 96 m chunk): on the grassy walls tufts of grass near the road, a shrub now and then, euphorbias on the steep
@@ -1038,7 +1075,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ngAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     out.stats = { trees: nTrees, shrubs: nShrubs, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
-      herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
+      dan, herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
     out.life = life.L;   // (the animals' state: the tests drive it)
     return out;
   }
