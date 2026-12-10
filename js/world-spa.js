@@ -522,7 +522,9 @@
        of it): a small white cabin on a plinth under an orange roof, its number and two amber lights facing the road; braking boards 300 / 200 / 100 m
        before the heavy stops; the corner names ---- */
     const numTex = ownTex(nrNumTex()), numC = new Chunks(512, true);
+    const postsAt = [];   // (the posts' places: js/world-spa-dan.js sets their kit beside them)
     const post = (x, z, i, side, num) => {
+      postsAt.push([x, z, i, side]);
       const y = nrGround(x, z), g = scen.get(x, z), hd = T.hd[i], tx = T.tx[i], tz = T.tz[i], nx = T.nx[i] * side, nz = T.nz[i] * side;
       box(g, x, y - 0.3, z, 2.3, 0.75, 2.1, hd, [0.52, 0.53, 0.56]);   // the plinth
       box(g, x, y + 0.45, z, 2.0, 2.0, 1.8, hd, [0.95, 0.95, 0.93], null, true);   // the cabin
@@ -645,6 +647,7 @@
       for (const sd of [-1, 1]) run(200, L - 250, sd, { rows: 2, dens: 0.06, clump: 0.95, strip: false, label: 'SPA groups' });
       for (const e of CR.circ) exclPush(e.x, e.z, e.r);   // the forest keeps clear of them
     }
+    if (World.ext.spaDan) out.dan = World.ext.spaDan({ scen, CR, naCesti, SC, sAt, nameD, roomSide, inBrook, posts: postsAt, exclPush, def });   // the race day beside the circuit: js/world-spa-dan.js
     // catch fences (chain link on posts) behind the walls, the tyre walls and wherever the spectators stand; a sponsor banner on them now and then
     const fenceC = new Chunks(256, true), spC = new Chunks(256, true);
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (none across an access road's mouth)
