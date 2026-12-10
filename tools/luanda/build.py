@@ -20,11 +20,11 @@ def d2s(d): return S0 + d   # metres after the start line -> along the line
 
 # ---- half widths by road (metres after the start line): the real roads in proportion, widened to race width ----
 WIDTHS = [  # [from, to, half width]
-    (-S0, 425, 5.4),       # the road along the bay of Praia do Bispo (3 lanes)
-    (425, 1543, 4.8),      # the one-way street up the west side of the hill (1 lane, wide)
-    (1543, 1748, 6.0),     # round the north end of the hill (4 lanes)
-    (1748, 2055, 5.4),     # under the fortress (2 lanes)
-    (2055, S1 - S0, 6.0),  # the seafront road along the bay (4 lanes)
+    (-S0, 1201, 5.4),      # the northbound carriageway along the bays of Samba and Praia do Bispo (3 lanes)
+    (1201, 2319, 4.8),     # the one-way street up the west side of the hill (1 lane, wide)
+    (2319, 2524, 6.0),     # round the north end of the hill (4 lanes)
+    (2524, 2831, 5.4),     # under the fortress (2 lanes)
+    (2831, S1 - S0, 6.0),  # the seafront road along the bay (4 lanes)
 ]
 def widths():
     K = []
@@ -34,27 +34,29 @@ def widths():
 
 # ---- names on the HUD ({n, d: metres after the start line, say}): places and plain descriptions only (no names of people, events or firms) ----
 NAMES = [
-    ('Zaliv Praia do Bispo', 60, ['Along the bay of Praia do Bispo!', 'The bay on the left, the city ahead!']),
-    ('Pod gričem', 1000, ['Up the street under the hill!', 'Under the hill, the old fortress up above!']),
-    ('Chicala', 1234, ['Past Chicala, the sea just beyond the houses on the left!', 'Chicala on the left, the hill on the right!']),
-    ('Obroč pod gričem', 1545, ['Round the end of the hill, the old cannons on the slope!', 'Round the hill, and the bay opens up!']),
-    ('Trdnjava', 1977, ['Past the old fortress on the hill!', 'The fortress above, four centuries of it!']),
-    ('Ob zalivu', 2300, ['Onto the seafront by the old square, the bay on the left!', 'Along the bay, flat out now!']),
-    ('Marginal', 2900, ['The long seafront road, the lawns and the bay on the left!', 'Down the Marginal to the finish!']),
+    ('Zaliv Samba', 40, ['Along the bay of Samba, the water on the left!', 'The bay of Samba on the left, the long shore road ahead!']),
+    ('Praça da República', 460, ['Past the park of the Praça da República on the right!', 'The park on the right, the bay on the left!']),
+    ('Zaliv Praia do Bispo', 836, ['Along the bay of Praia do Bispo!', 'The bay on the left, the city ahead!']),
+    ('Pod gričem', 1776, ['Up the street under the hill!', 'Under the hill, the old fortress up above!']),
+    ('Chicala', 2010, ['Past Chicala, the sea just beyond the houses on the left!', 'Chicala on the left, the hill on the right!']),
+    ('Obroč pod gričem', 2321, ['Round the end of the hill, the old cannons on the slope!', 'Round the hill, and the bay opens up!']),
+    ('Trdnjava', 2753, ['Past the old fortress on the hill!', 'The fortress above, four centuries of it!']),
+    ('Ob zalivu', 3076, ['Onto the seafront by the old square, the bay on the left!', 'Along the bay, flat out now!']),
+    ('Marginal', 3676, ['The long seafront road, the lawns and the bay on the left!', 'Down the Marginal to the finish!']),
 ]
-EN_NAMES = {'Zaliv Praia do Bispo': 'Praia do Bispo Bay', 'Pod gričem': 'Under the Hill', 'Obroč pod gričem': 'Round the Hill', 'Trdnjava': 'The Fortress', 'Ob zalivu': 'Along the Bay', 'Chicala': 'Chicala', 'Marginal': 'Marginal'}   # (the game's own: js/lang.js)
+EN_NAMES = {'Zaliv Samba': 'Samba Bay', 'Praça da República': 'Praça da República', 'Zaliv Praia do Bispo': 'Praia do Bispo Bay', 'Pod gričem': 'Under the Hill', 'Obroč pod gričem': 'Round the Hill', 'Trdnjava': 'The Fortress', 'Ob zalivu': 'Along the Bay', 'Chicala': 'Chicala', 'Marginal': 'Marginal'}   # (the game's own: js/lang.js)
 # the course flyover (def.fly; js/game.js pkFlyStart): captions at the famous places, d as in NAMES
-FLY = [(0, 'START'), (60, 'Zaliv Praia do Bispo'), (1234, 'Chicala'), (1977, 'Trdnjava'), (2900, 'Marginal'), (-1, 'CILJ')]
+FLY = [(0, 'START'), (40, 'Zaliv Samba'), (836, 'Zaliv Praia do Bispo'), (2010, 'Chicala'), (2753, 'Trdnjava'), (3676, 'Marginal'), (-1, 'CILJ')]
 # the two old cannons on the slope under the fortress, by the road (OSM historic=cannon, nodes 7246393405 and 7246393398; x, z in the frame of LINE)
-CANNONS = [[583.4, -1409.8], [561.8, -1425.9]]
+CANNONS = [[806.0, -2155.3], [784.4, -2171.4]]
 
-DESC = ('Mestna proga v Luandi, glavnem mestu Angole: ob zalivu Praia do Bispo, po ulici pod gričem in okoli njega, mimo stare portugalske trdnjave '
+DESC = ('Mestna proga v Luandi, glavnem mestu Angole: po obalni cesti ob zalivih Samba in Praia do Bispo, po ulici pod gričem in okoli njega, mimo stare portugalske trdnjave '
         'na griču iz 16. stoletja in po obalni cesti ob zalivu do konca nabrežja. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
-DESC_EN = ('A city course in Luanda, the capital of Angola: along the bay of Praia do Bispo, up the street under the hill and round it, past the old '
+DESC_EN = ('A city course in Luanda, the capital of Angola: along the shore road by the bays of Samba and Praia do Bispo, up the street under the hill and round it, past the old '
            'Portuguese fortress of the 16th century on the hilltop, and along the seafront road by the bay to the end of the waterfront. '
            'A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [73, 76, 82], 'wet': {'cs': [84, 88, 95]}, 'winter': {'cs': [82, 86, 93], 'wet': {'cs': [100, 105, 113]}}}
+MEDALS = {'cs': [86, 90, 97], 'wet': {'cs': [98, 103, 111]}, 'winter': {'cs': [96, 100, 108], 'wet': {'cs': [116, 122, 131]}}}
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -69,7 +71,7 @@ def build_track():
     src = '''/* Track definition 'luanda'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
-  // Luanda, Angola: a city course on today's roads (docs/proge/luanda.md): from the bay of Praia do Bispo up the one-way street on the west side
+  // Luanda, Angola: a city course on today's roads (docs/proge/luanda.md): along the bays of Samba and Praia do Bispo, up the one-way street on the west side
   // of the hill, round its north end, under the old fortress on the hilltop (the 16th-17th century walls and bastions: the game's model,
   // assets/landmarks/luanda.glb, World.znamenitost) and along the seafront road by the bay of Luanda to the end of the waterfront: %(km)s km of
   // racing. One card, four ways to drive it (def.modes). They drive on the right in Angola.
@@ -108,8 +110,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     fly: %(fly)s,
     // the commentator's own lines on this road
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars, the bay, the hill and the old fortress, and you start {grid}.", "Here we are by the bay of Praia do Bispo. A race round the hill and along the seafront, and you line up {grid}."],
-      goPass: ["And away they go along the bay!", "And they're off! Up the street under the hill!", "The race is on! Next stop, the end of the bay!"],
+      introPass: ["Welcome to {track}! {cars} cars, the bay, the hill and the old fortress, and you start {grid}.", "Here we are by the bay of Samba. A race along the shore, round the hill and along the seafront, and you line up {grid}."],
+      goPass: ["And away they go along the bay!", "And they're off! Along the shore to the hill!", "The race is on! Next stop, the end of the bay!"],
       introPassTT: ["Welcome to {track}! Just you, the bay and the clock.", "Here we are by the bay. {cps} checkpoints between you and the end of the seafront."],
       goPassTT: ["Green light! The clock is running!", "Go! Round the hill and down the seafront!"],
       introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first to the end of the bay wins!", "Here we are by the bay. A duel with {rival} through the city traffic. Keep right!"],
