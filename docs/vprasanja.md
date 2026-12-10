@@ -318,6 +318,17 @@ Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do 
 2. Pol redkeje.
 3. Ne, odstrani skupino 117.
 
+### `dd-mombasa`
+
+Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan-dirke.md`): zapore stranskih ulic z rdeče-belimi vodnimi ovirami in stožci, prometna policija (bele srajce) in reditelji v odsevnih jopičih, policijski avti na obeh koncih, reševalno vozilo. Slike (kamera za avtom, start m 25 in krožišče m 250): `docs/slike/mombasa-dan-dirke/<A|B|C>-25.webp`, `-250.webp`. Fizika enaka; vse možnosti v meji (C: 139 klicev, 373 tisoč oglišč). Kaj naj bo?
+
+1. **A skromno**: samo oba konca ceste zaprta, policija pri krožišču in prvi ter zadnji stranski ulici, 3 reditelji (10 oseb).
+2. **B srednje (priporočeno)**: A + zapore vseh stranskih ulic s policistom pri vsaki drugi, reditelj na 300 m, trak pri krožišču, šotora in stranišči za startom (33 oseb).
+3. **C polno**: B + stožci pred zaporami, reditelj na 150 m, drugi policijski avto na obeh koncih, trak pod trdnjavo, oder za kamero, šotor v cilju, servisna vozila (44 oseb).
+4. Ne, brez dneva dirke.
+
+En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
