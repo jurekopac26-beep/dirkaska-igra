@@ -46,6 +46,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Slike:** ni.
 
 ### Zaprto / zastarelo
+- Portobelo, sredinska črta (#1008): odgovorjeno 4. 12. (izbira 1, po pravilniku ATTT dvojna polna rumena po vsej dolžini), izvedeno v PR #1008.
 - `chase-skupina-82`: skupina 82 je že na `main`, zaprto.
 - Vse že odgovorjene zahteve za »ok« na #1160–#1163 so zaprte; tu niso več.
 
@@ -172,6 +173,131 @@ Silkeborg, Danska, dan dirke (`js/world-silkeborg-dan.js`, PR #1202; vse za ogra
 3. C: samo zastavne točke.
 4. Ne, odstrani dan dirke na Silkeborgu.
 
+### `tapini-dan-dirke`
+
+Tapini, Papua Nova Gvineja: dan dirke ob makadamu (`js/world-tapini-dan.js`, PR #1691). Rdeče-bel trak na lesenih kolih na startu, cilju in v ovinkih, redarji v modrih srajcah, malo ljudi na notranji brežini; brez napisov in znamk, vse za črto ograje, +2 klica risanja (138 od 300, 614 tisoč oglišč). Slike: `docs/slike/tapini-dan-dirke/moznost-a.webp`, `-b.webp`, `-c.webp` (levo start, desno cilj) in `tapini-start-pred-po.webp`, `tapini-cilj-pred-po.webp`. Kaj naj bo?
+
+1. **Ok, A: samo grmovni materiali (priporočeno, najbližje virom):** posekana debla in skale ob robu, zavetje iz kolov s slamnato streho, svetel pikap.
+2. B: modra ponjava, plastični stoli, oranžni jopiči redarjev (verjetno, a brez vira).
+3. C: samo trak in redarji, brez zavetij, debel in pikapa.
+4. Ne, odstrani dan dirke.
+### `krasnahorka-dan-dirke` (odločeno 9. 12. 2026 ob 17.35: 2, gume in mreža; #1621)
+
+Krásna Hôrka, dan dirke (`js/world-krasnahorka-dan.js`, PR #1235; slike `docs/slike/krasnahorka-dan-dirke/`): ob progi redarske točke (redarji v oranžnem in rumenem, zastavica, gasilni aparat), trak na lesenih kolih, zaprte stranske ceste s pregrado, pri štartu šotora, reševalno in gasilsko vozilo, WC, pri cilju zaščita in šotor; nekaj gledalcev le na razgledišču. Vse za črto ograje, brez trkov. Razlika je v zaščiti zunaj ostrih ovinkov in pri cilju. Kaj naj bo?
+
+1. **Bale slame zunaj serpentin in za ciljem (priporočeno, kot na slovaških in čeških gorskih dirkah; v kodi zdaj).**
+2. Stene iz gum in oranžna mreža namesto bal.
+3. Brez zaščite in brez šotorov in vozil, samo trak, redarji in stožci.
+### `rbring-dan-dirke` (odločeno 9. 12. ob 17.35: B, #1621)
+
+Dan dirke na progi Štajerska (PR #1655, `js/world-rbring-dan.js`, samo ta proga; tribune že stojijo, zato samo tisto, kar je na dan dirke še ob progi, po virih). Slike v `docs/slike/rbring-dan-dirke/`: A `a-redarji-890m.webp`, B `b-ovinek2-890m.webp` in `b-ovinek6-2590m.webp`, C `c-zastave-1420m.webp`. Brez napisov, znakov in imen; vse za ograjo, brez novih klicev risanja. Kaj naj bo?
+
+1. **Ok, B (priporočeno, najbliže virom):** pri 8 redarskih postajah po dva redarja v oranžnem, gasilnik, vreče vezivca in metla; za ograjo pri ovinkih 2, 6 in 9 rdeče gasilsko vozilo in belo reševalno vozilo.
+2. A: samo redarji z gasilnikom in vrečami, brez vozil.
+3. C: B in še belo-zelene zastave na drogovih na travi za gledalce (viri tega ne potrjujejo).
+4. Ne, brez dneva dirke.
+
+### `ella-dan-dirke`
+
+Ella, dan dirke (9. 12. 2026, PR #1631, `js/world-ella-dan.js`, stran 2, slike `docs/slike/ella-dan-dirke/`): ob cesti zapore stranskih cest (rumena železna ograja, policist), redarji z zastavicami, šotor, reševalni kombi in tuk-tuki na startu in cilju; vse za ograjo, brez trkov. Kaj zavaruje zunanje strani serpentin in kaj stoji pred gledalci? Koda je tekla z 1 (`?ellaDan=a|b|c|0`). **Odgovor** (9. 12. 2026, 17.35, Matej prek koordinacije jure.kopac26, #1621): **2** (B), privzeto `b`.
+
+1. **Kot v virih: jeklene ograje, zunanja stran serpentin prosta (priporočeno).**
+2. Kupi gum na zunanji strani serpentin, pred gledalci trak na kolih.
+3. Vreče s peskom na zunanji strani serpentin, pred gledalci bambusova ograja.
+### `zandvoort-dan-dirke`
+
+Zandvoort, Nizozemska: dan dirke za ograjami (`js/world-zandvoort-dan.js`, PR #1217; viri: OSM, javni nizozemski občinski in pokrajinski dokumenti, slika na Commons CC BY-SA 4.0 samo za ogled). Gradbiščna ograja ob sipinah (narava zaprta), za tribunami stranišča, stojnice pod enobarvnimi strehami, bel šotor prve pomoči in redarji; parkirišče koles zahodno od ciljne ravnine. Vrata in avtobusi so predaleč od ceste (100–600 m), zato jih ni. Brez napisov, znakov in imen. Slike: `docs/slike/zandvoort-dan-dirke/` (a-1250m, a-4120m, b-1250m, b-3680m, c-3720m).
+
+1. **Ok, a (privzeto, po virih).**
+2. b: lažje (krajša ograja ob sipinah, samo stranišča in redarji, brez stojnic in koles).
+3. c: polneje (dvakrat več koles, navijaška cona z velikim zaslonom za nagnjenim zadnjim ovinkom, stojnice za vsemi tribunami).
+### `spa-dan-dirke`
+
+Spa, Belgija: dan dirke ob progi (PR #1721, `js/world-spa-dan.js`; slike `docs/slike/spa-dan-dirke/`, kamera za avtom, ležeče; raziskava v `docs/proge/spa.md`, »Dan dirke«). Ob redarskih postajah gasilni aparati pod belo tablo z rdečim gasilnikom (tako jih označuje proga), metle, koš in vreče posipa; kjer sta postaji več kot 300 m narazen, vmes dodatna gasilna točka (11). Okoli kroga 8 vozil z redarjem v oranžnem: štirje sivi karavani za hitro posredovanje (voznik, gasilec, zdravnik; po eden na četrtino kroga), srebrn gasilski pick-up, tovornjak z dvigalom; na dostopnih cestah za odprtinami v ograji (po OSM) ali ob postaji. Vse za ograjo, brez trkov, brez napisov; na celem krogu +13 tisoč oglišč (C +20 tisoč), meje risanja ostanejo. Kaj naj bo?
+
+1. A · oprema postaj, gasilne točke in vozila za posredovanje (`a-4630.webp`).
+2. **B · A + belgijski rešilci, rumeni z zeleno šahovnico (priporočeno, privzeto; najbližje virom)** (`b-4630.webp`).
+3. C · B + ob velikih nasipih postaja prve pomoči (bel šotor, zelena tabla z belim križem; po virih jih je ob progi 13), prenosna stranišča, stojnica pod platnom in kovinske ograje za gledalce (običajno, za Spa ni vira mesta) (`c-180.webp`).
+4. Ne, brez dneva dirke.
+
+### `spa-dan-dirke-vozila`
+
+Spa, dan dirke: barve vozil za posredovanje (PR #1721). Besedilni viri povedo, koliko vozil je in kdo je v njih, ne pa, kakšne barve so; fotografij (Wikimedia Commons) seja 9. 12. ni mogla odpreti, ker omrežje okolja dovoli samo OSM in višinske modele. Zdaj so vozila taka, kot jih je po fotografijah opisala prva seja (`a-4630.webp`, `b-4630.webp`). Kaj naj bo?
+
+1. **A · ostane kot zdaj: siv karavan z belo šahovnico, srebrn pick-up z rdeče-belo šahovnico, modre luči (priporočeno)**.
+2. B · v omrežju okolja dovoli `commons.wikimedia.org` in `upload.wikimedia.org`; ena seja nato preveri fotografije in popravi barve.
+3. C · brez šahovnic: enobarvna svetla vozila z modrimi lučmi (nič, česar viri ne potrdijo).
+
+### `dd-koror`
+
+Koror, Palau: dan dirke (`js/world-koror-dan.js`, PR #1687). Zapora pod štartom in za ciljem (stožci čez cesto, policist ob robu, policijski avto), stranska cesta s stožci, redarji ob štartu, cilju in ostrih ovinkih, rešilec za štartno vrsto in za ciljem; nič na mostu, nasipih in v morju, nič ne trči. Slike: `docs/slike/koror-dan-dirke/<A|B|C>-start.webp`, `<A|B|C>-cilj.webp`. Obremenitev (B): največ 195 klicev (od 300), 718.526 oglišč (od 900 tisoč). Kaj naj bo?
+
+1. A · skromno: zapore, redarji, rešilca.
+2. **B · srednje (privzeto, najbližje virom)**: še trak ob štartu in cilju, nekaj enobarvnih šotorov in dežnikov, redarji na ~400 m.
+3. C · polno: še črtaste pregrade in sodi na zaporah (ameriški vzorec, ni vira za Palau), gasilsko vozilo, kovinske ograje, stranišča, oder za kamero, servisna vozila.
+4. Ne, brez dneva dirke.
+
+En »ok« = B. **Odločeno 9. 12.: C** (#1621); privzeto v kodi je C.
+### `bathurst-dan-dirke`
+
+Bathurst, Avstralija, dan dirke (PR #1700, `js/world-bathurst-dan.js`, slike `docs/slike/bathurst-dan-dirke/`): redarji v oranžnih jopičih pri vsaki redarski hiški (38), 4 vlečna vozila s ploščadjo za ograjo za ovinki 2, 7, 15 in 18, kamera na jeklenici med dvema 26 m drogovoma (ovinek 18–start) in velik zaslon brez napisa za ograjo pri šikani; vse za ograjo, brez trkov, brez novih gledalcev. Slike: `moznost-a.webp` (1 · vse), `moznost-b.webp` (2 · brez kamere na jeklenici; 3 je na tem mestu enaka 2), pari pred in po pri ovinkih 1, 2, na vrhu in 18. Kaj naj bo?
+
+1. **Ok, vse (priporočeno, najbližje virom).**
+2. Brez kamere na jeklenici (redarji, vozila, zaslon).
+3. Samo redarji in vlečna vozila.
+
+Odločeno 9. 12. ob 17.35 (#1621, komentar 7558349230): »C (polno)«, to je polna izbira, tukaj možnost 1 (vse); v kodi privzeta.
+### `dd-santoantao`
+
+Santo Antão, dan dirke ob cesti EN1-SA-01 (`js/world-santoantao-dan.js`, raziskava `docs/proge/santoantao-dan-dirke.md`): avtomobilske dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi verjetno bila (bel policijski avto z modrim pasom in betonski bloki na koncih, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo na startu, na vrhu grebena in na cilju). Slike s kamere za avtom, start, vrh grebena in serpentina 2: `docs/slike/santoantao-dan-dirke/A-0.webp`, `A-760.webp`, `A-1205.webp`, `B-0.webp`, `B-760.webp`, `B-1205.webp`, `C-0.webp`, `C-760.webp`, `C-1205.webp`. Kaj naj bo?
+
+1. **B srednje (priporočeno):** zapori, trak, redar na vsaki serpentini in na sedlu, nadstreški na startu in cilju.
+2. A skromno: samo zapori, redarji na vsaki drugi serpentini in reševalna vozila.
+3. C polno: B in še kombiji »aluguer« in poltovornjaki za zaporama, majhni skupini gledalcev ob dveh serpentinah.
+4. Ne, brez dneva dirke.
+
+Odločeno 9. 12. (Matej, #1626): **C**, vklopljeno v #1718.
+### `dd-hakone`
+
+Dan dirke na Hakoneju (`js/world-hakone-dan.js`, raziskava `docs/proge/hakone-dan-dirke.md`): zaprte stranske ceste z rdečimi stožci, prečkami in pregrado po japonski praksi, rešilci, gasilci, redarji v oranžnih jopičih; gledalcev čim manj; brez novih klicev risanja. Slike: `docs/slike/hakone-dan-dirke/A-13420.webp`, `A-26250.webp`, `B-13420.webp`, `B-26250.webp`, `C-13420.webp`, `C-26250.webp` (za Vrhom in Sanmaibashi). Kaj naj bo?
+
+1. **A (priporočeno):** služba in 4 mesta za gledalce s trakom, straniščem in stoli, brez novih gledalcev (35 ljudi osebja, 84 predmetov).
+2. B samo služba: zapore stranskih cest, rešilci, gasilci, redarji (35 ljudi, 71 predmetov).
+3. C polno: kot A, še 4 majhna mesta z nekaj gledalci in parkirišče z avtobusom pri Vrhu (49 ljudi, 107 predmetov).
+4. Ne, brez dneva dirke.
+
+### `dd-ngorongoro`
+
+Ngorongoro, dan dirke (9. 12. 2026, veja `dodelava/ngorongoro-dan-dirke`, `js/world-ngorongoro-dan.js`, raziskava `docs/proge/ngorongoro-dan-dirke.md`). Na cesti dirke v resnici ni bilo; ob cesti redarji (oranžno), čuvaji (olivno), beljeni kamni in sodi na zunanji strani lasnice (tam nikogar), trak in malo gledalcev samo na ravni notranji strani; brez napisov in znakov. Vse v kosih okolja, fizika vožnje nespremenjena. Slike (start, lasnica): `docs/slike/ngorongoro-dan-dirke/A-0.webp`, `A-285.webp`, `B-0.webp`, `B-285.webp`, `C-0.webp`, `C-285.webp`. Katera stopnja?
+
+1. **B srednje (priporočeno)**: 19 redarjev, 2 čuvaja, trak na startu, lasnici in cilju, šotori na kontrolah, 17 sodov.
+2. A skromno: 12 redarjev, 1 čuvaj, kamni in sodi na lasnici, 3 vozila, brez traku in šotorov.
+3. C polno: 35 redarjev, 3 čuvaji, 8 gledalcev nad uvozom v lasnico, oder za kamero, 8 vozil, stranišči in cisterna na cilju (največ 189 klicev risanja, 450 tisoč oglišč).
+
+**Odločeno 9. 12. 2026 (Matej, #1627): C.** V kodi `DAN = { on: true, opt: 'C' }`; golden posodobi `golden.yml`.
+### `kagerod-dan-dirke`
+
+Kågeröd, Švedska: dan dirke ob progi (PR #1654, `js/world-kagerod-dan.js`; slike `docs/slike/kagerod-dan-dirke/moznost-<a|b|c>.webp`, kamera za avtom pri 320, 600 in 860 m). Po virih (raziskava v `docs/proge/kagerod.md`, »Dan dirke«): ob redarskih postajah dva gasilna aparata, vpojno sredstvo z metlo, bela in rumena tabla za varnostni avto (brez črk) in dva redarja; ob prvem ovinku rumen reševalni avto z zelenimi pravokotniki in rdeče-oranžnim pasom ter reševalec v zelenem. Vse za ograjo, brez trkov, brez napisov; 0 novih klicev risanja. Kaj naj bo?
+
+1. A · samo to, kar zahtevajo pravila: oprema postaj, redarji, reševalni avto (`moznost-a.webp`; največ 256 klicev, 433 tisoč oglišč).
+2. **B · A + klubska dirka (priporočeno, privzeto; najbližje virom):** kotiček ekip na travi (6 mest: kombi, odprta prikolica, šotor 3×3 m, dirkalnik na ponjavi, gasilni aparat ob vhodu, ekipa), dva cestna zaslona in stožci ob uvozu, 3 skupine po 4–6 gledalcev za rdeče-belim trakom (`moznost-b.webp`; 256 klicev, 440 tisoč oglišč).
+3. C · B + polna dirka: 8 mest z bivalnimi šotori, tehnični pregled pod belima šotoroma, 6 skupin po 9–14 gledalcev in njihovi avti na travi (`moznost-c.webp`; 253 klicev, 456 tisoč oglišč).
+4. Ne, brez dneva dirke.
+
+Česar viri ne povedo (zdaj velja prva, priporočena možnost):
+
+- Barva oblačil redarjev: **a) oranžna (priporočeno)**, b) rumena odsevna, c) bela.
+- Zapora uvoza v kotiček ekip: **a) dva rdeče-rumena cestna zaslona in stožci (priporočeno)**, b) samo stožci, c) rdeče-bel trak.
+- Gasilsko in vlečno vozilo: **a) samo to, kar že riše graditelj proge (priporočeno)**, b) dodaj rdeče gasilsko vozilo ob reševalnem, c) dodaj obe.
+- Prenosna stranišča, šotor prve pomoči, kiosk: **a) ne, za Kågeröd ni vira mesta (priporočeno)**, b) ob kotičku ekip, c) ob gledalcih.
+### `chase-skupina-117`
+
+Kamera za avtom, skupina 117 (`js/world-chase-bt117.js`): Hakone, pas od ~10 do ~50 m za ograjo: v gozdu nizke gruče sase in praproti (jeseni rjave), na grmovju gostejša sasa, na travnikih šopi ter suhe in sočne zaplate, dlje od ~30 m susuki s svetlimi latmi, na skalah andezit (+7 klicev, 207 od 300, 344 tisoč oglišč, največ 397). Kaj naj bo?
+
+1. **Ok, tako (priporočeno).**
+2. Pol redkeje.
+3. Ne, odstrani skupino 117.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
@@ -225,3 +351,11 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **#1061:** osnutek, dvakrat spojen s #608; čaka #608 na `main` in odločitev `velika-vozila-1061-vozila` (7 datotek vozil; spreminjata jih še #685 in #480).
 - **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
 - **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
+
+## dodelava-hiva
+
+7. 12. 2026 (dodelava Hiva, jure.kopac26, PR #1598). Hiva ima po #1598 vsa merila razen preleta.
+
+- **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
+  1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
+  2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
