@@ -6664,25 +6664,25 @@
   }
  },
  "savusavu/race/cs": {
-  "digest": "f5a6547f47d48cf0a58f9e83",
-  "lead": 2140,
+  "digest": "f2c4b4c0c15f7b50952269cd",
+  "lead": 2139.8,
   "car0": [
-   -350.24,
-   -1691.47
+   -346.18,
+   -1719.69
   ],
   "cover": {
-   "dmg": 0.01,
+   "dmg": 0,
    "loose": 0,
    "rescues": 0,
    "repairs": 0
   }
  },
  "savusavu/demo/cs": {
-  "digest": "125e07ee0481399d10f4cc47",
-  "lead": 2278.7,
+  "digest": "6ab0e85b6934ca93fb52b577",
+  "lead": 2279.4,
   "car0": [
-   -252.52,
-   -1898.99
+   -253.73,
+   -1899.09
   ],
   "cover": {
    "dmg": 0,
@@ -6692,11 +6692,11 @@
   }
  },
  "savusavu/upg/cs": {
-  "digest": "5f07b497d0ecc6cf79ff6e89",
-  "lead": 2267.1,
+  "digest": "e73147bc9382630554a65b19",
+  "lead": 2250.7,
   "car0": [
-   -265.19,
-   -1899.59
+   -280.92,
+   -1900.53
   ],
   "cover": {
    "dmg": 0,
@@ -6706,25 +6706,25 @@
   }
  },
  "savusavu/crash/cs": {
-  "digest": "e4b05ec188bb2863f98d4042",
+  "digest": "259592b0210dd4edd6c1dc7b",
   "lead": 2101.9,
   "car0": [
-   -330.8,
-   -1616.12
+   -339.02,
+   -1617.56
   ],
   "cover": {
-   "dmg": 0.75,
+   "dmg": 0.76,
    "loose": 3,
    "rescues": 0,
    "repairs": 0
   }
  },
  "savusavu/formula/cs": {
-  "digest": "484056ae53b08109a41830fa",
-  "lead": 2379.1,
+  "digest": "f3be0d4562c26b5a4f3f6f55",
+  "lead": 2379.3,
   "car0": [
-   -303.55,
-   -1894.92
+   -302.23,
+   -1896.82
   ],
   "cover": {
    "dmg": 1,
@@ -6734,11 +6734,11 @@
   }
  },
  "savusavu/lm/cs": {
-  "digest": "d8936a0c74ab02d6f36617de",
-  "lead": 2348.1,
+  "digest": "34eea876919ab85df8d80e59",
+  "lead": 2348.8,
   "car0": [
-   -320.15,
-   -1864.87
+   -310.23,
+   -1881.95
   ],
   "cover": {
    "dmg": 1,
@@ -6748,15 +6748,15 @@
   }
  },
  "savusavu/car/cs": {
-  "digest": "aa277b501b84fd003dde20d1",
+  "digest": "adb27ff946b75456edc35d3e",
   "lead": 2100.1,
   "car0": [
-   -282.87,
-   -1571.87
+   -283.98,
+   -1585.04
   ],
   "cover": {
-   "dmg": 0.95,
-   "loose": 7,
+   "dmg": 0.78,
+   "loose": 6,
    "rescues": 1,
    "repairs": 0
   }
