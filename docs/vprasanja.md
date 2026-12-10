@@ -161,6 +161,15 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `pikesg-dan-dirke`
+
+Kamera za avtom, Pikes Peak na makadamu (veja `claude/pikesg-dan-dirke`, `docs/proge/pikesg.md`, »Dan dirke«): dan dirke iz let makadama ob cesti, preprostejši od asfaltnega (#1702): prenosna stranišča, enobarvni šotori, stožci, redarji in lesene pregrade pri startu, cilju in na petih mestih za gledalce. Brez novih klicev risanja. Slike: `docs/slike/pikesg-dan-dirke-50m-pred-po.webp`, `pikesg-dan-dirke-3962m-pred-po.webp`. Kaj naj bo?
+
+1. **C: start, cilj, mesta za gledalce in lesene pregrade (priporočeno).**
+2. B: start, cilj in mesta za gledalce, brez pregrad.
+3. A: samo start in cilj.
+4. Ne, odstrani.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

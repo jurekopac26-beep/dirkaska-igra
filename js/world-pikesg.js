@@ -117,3 +117,102 @@
   Object.assign(f, base);
   World.ext.goreRob = f;
 })();
+
+/* =========================================================================
+   WORLD — Pikes Peak on its historic gravel road ('pikesg'): the race day beside the road (World.ext.pikesgDan, called by the end of pkHistoric
+   in js/world-pikes.js). The gravel years (before 2011, docs/proge/pikesg.md, »Dan dirke«): the spectators stood only in the designated areas
+   (the Halfway Picnic Grounds, the Ski Area hairpin, Glen Cove, Devil's Playground, Boulder Park), camped there the night before, and those
+   areas had their own portable toilets, a canopy or two and a marshal with cones at the entrance; wooden sawhorse barricades closed the
+   areas' ends. pkHistoric already has the hay bales, drums, fences, cars and huts, pkRaceOps the marshal posts and the rescue vehicles,
+   pkFans5 the camps: this adds only what was missing, in the same vocabulary as the paved road's race day (js/world-pikes-dan.js, #1702),
+   period plain: no steel fences, no feather flags, no blue padded barrier, no scaffold. Matej chooses (docs/vprasanja.md, »Pikes Peak (makadam):
+   dan dirke«): a, the start and the finish only; b, a + the designated areas; c (default), b + the sawhorses that close the walkways at the
+   ends of the start crowd and of every area; ?pikesgDan=a|b|c|0 for the screenshots. Static scenery in the builder's chunks (no new material, no new draw call), at or beyond
+   the barrier line, nothing collides; the marshals are crowd staff. Own random stream.
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.api || !World.ext) return;
+  const API = World.api, { box, clamp, cone, cyl, crAt, crowdPut, rng } = API;
+  if (!box || !crAt || !crowdPut || !rng || !API.sync) return;
+  let T; API.sync.push(() => { ({ T } = API); });
+
+  const opt = () => { let v = null; try { v = new URLSearchParams(location.search).get('pikesgDan'); } catch (_) { v = null; } return v === 'a' || v === 'b' || v === '0' ? v : 'c'; };
+
+  World.ext.pikesgDan = function (K, fn) {
+    const o = opt(), st = K.out.pkgDan = { opt: o, wc: 0, canopy: 0, bar: 0, cone: 0, marshal: 0 };   // (counts, for the tests and the screenshot tools)
+    if (o === '0' || !T) return;
+    const R = rng(9779), { scen, sStart, sFin, CR } = K, gy = fn.pkGround, near = fn.pkNear, PI = Math.PI, sMax = (K.N - 3) * T.ds;
+    const WHITE = [0.93, 0.93, 0.9], ORANGE = [0.96, 0.44, 0.08], POLE = [0.5, 0.5, 0.52], WOOD = [0.62, 0.5, 0.36], HIY = [0.95, 0.85, 0.1], HIO = [1, 0.5, 0.08];
+    const TENTS = [[0.9, 0.9, 0.88], [0.2, 0.42, 0.72], [0.78, 0.2, 0.16], [0.86, 0.72, 0.3]];   // canopies: one colour each, no lettering
+    const WC = [[0.24, 0.5, 0.7], [0.3, 0.58, 0.5], [0.56, 0.6, 0.64]];
+    const pick = (a) => a[Math.floor(R() * a.length)];
+    const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
+    const G = (x, z) => K.noShadow(x, z), GS = (x, z) => scen.get(x, z);   // small things cast no shadow; vehicles and canopies do
+
+    // a point 'ex' beyond the barrier line on 'side' at s (as in js/world-pikes-dan.js)
+    const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), w = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * w, z = q.pz + q.nz * w;
+      return { x, z, y: gy(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side, ex }; };
+    const hard = (x, z) => { for (const e of K.excl) { if (K.crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };   // a landmark, a hut, a parked car stands here
+    const mine = [];
+    const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
+    const rough = (x, z, r) => { const a = gy(x + r, z), b = gy(x - r, z), c = gy(x, z + r), d = gy(x, z - r); return Math.max(a, b, c, d) - Math.min(a, b, c, d); };
+    const free = (p, r, dd, mr) => near(p.x, p.z).dd >= dd && !hard(p.x, p.z) && !taken(p.x, p.z, r) && rough(p.x, p.z, r) <= mr;
+    const claim = (p, r) => { mine.push([p.x, p.z, r]); return p; };
+    const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
+    const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr)) return claim(p, r); } return null; };
+    const calmer = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) { const p = pt(s, 1, ex), q = pt(s, -1, ex); a += rough(p.x, p.z, 2.5) + (hard(p.x, p.z) ? 3 : 0); b += rough(q.x, q.z, 2.5) + (hard(q.x, q.z) ? 3 : 0); } return a <= b ? 1 : -1; };
+
+    /* ---- the pieces ---- */
+    const marshal = (p, k) => { if (near(p.x, p.z).dd < 0.5) return; if (crowdPut(CR, p.x, gy(p.x, p.z), p.z, -p.ox, -p.oz, { col: k % 2 ? HIO : HIY, staff: true, pose: 0 }, 1)) st.marshal++; };
+    const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); st.cone++; };
+    const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex); if (near(p.x, p.z).dd >= 0.3 && !hard(p.x, p.z)) trafficCone(p); } };
+    const toilet = (p, col) => {   // portable toilet, door towards the road
+      const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);
+      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
+      box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); st.wc++;
+    };
+    const toilets = (sa, sb, n, side, exs) => { const c = pick(WC), p = spot(sa, sb, side, exs, 0.7 * n + 0.4, 2, 0.7); if (!p) return;   // a row of n, side by side along the road
+      for (let k = 0; k < n; k++) { const w = pt(p.s + (k - (n - 1) / 2) * 1.32, side, p.ex); if (near(w.x, w.z).dd >= 1.5 && !hard(w.x, w.z)) toilet(w, c); } };
+    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+      const g = GS(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+      for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
+      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4); st.canopy++;
+    };
+    const sawhorse = (p, rot) => {   // a wooden sawhorse barricade, 2 m: two A legs, two boards striped orange and white
+      const g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), y = lowY(p, 1) - 0.03;
+      for (const d of [-0.85, 0.85]) { box(g, p.x + c * d, y, p.z + s * d, 0.07, 1.02 + p.y - y, 0.5, rot, WOOD, null, true); }
+      for (const h of [0.5, 0.86]) for (let k = 0; k < 4; k++) { const d = -0.75 + k * 0.5; box(g, p.x + c * d, p.y + h, p.z + s * d, 0.5, 0.2, 0.04, rot, k % 2 ? WHITE : ORANGE, null, true); }
+      st.bar++;
+    };
+
+    /* ---- the start and the finish (a): toilets, cones, marshals, a canopy, sawhorses (the paddock behind the start line, its huts, tents and
+       trailers are the builder's: js/world-pikes.js, START; nothing goes on that pad) ---- */
+    {
+      const s0 = sStart, sd = calmer(s0 + 64, s0 + 110, 6);
+      toilets(s0 + 64, s0 + 110, 3, sd, [5, 6.5, 8]);
+      const p = spot(s0 + 66, s0 + 112, -sd, [5.5, 7.5, 9.5], 2.3, 3, 0.8); if (p) canopy(p, TENTS[0]);
+      conesRow(s0 + 3, 4, 1, 0.35, 3.4); conesRow(s0 + 3, 4, -1, 0.35, 3.4);
+      for (let k = 0; k < 2; k++) marshal(pt(s0 - 4 + k * 5, sd, 1.9), k);
+      if (o === 'c') for (const side of [-1, 1]) { const q = spot(s0 + 60, s0 + 66, side, [1.6, 2.4], 1.1, 1.2, 0.8); if (q) sawhorse(q, Math.atan2(q.oz, q.ox)); }   // the start crowd's end
+    }
+    {
+      const s1 = sFin, sd = calmer(s1 + 6, Math.min(sMax, s1 + 40), 6);
+      toilets(Math.min(sMax, s1 + 20), Math.min(sMax, s1 + 60), 2, sd, [4.5, 6, 7.5]);
+      const p = spot(s1 - 40, s1 - 12, -sd, [5.5, 7.5, 9.5], 2.3, 3, 1.1); if (p) canopy(p, TENTS[3]);
+      conesRow(s1 + 8, 3, 1, 0.35, 2.4); conesRow(s1 + 8, 3, -1, 0.35, 2.4);
+      for (let k = 0; k < 3; k++) marshal(pt(Math.min(sMax, s1 + 14 + k * 1.6), -sd, 1.8), k);
+    }
+
+    /* ---- the designated spectator areas (b): toilets, a canopy, a marshal and cones at the entrance; (c) sawhorses at the far end ---- */
+    if (o === 'a') return;
+    for (const [d, n] of [[1000, 3], [1959, 2], [2620, 3], [3990, 3], [5310, 2]]) {
+      const s0 = sStart + d; if (s0 > sFin - 60) continue;
+      const sd = calmer(s0 - 30, s0 + 60, 6);
+      toilets(s0 - 40, s0 + 40, n, sd, [5, 6.5, 8, 10]);
+      const p = spot(s0 - 20, s0 + 60, sd, [6.5, 8.5, 10.5], 2.3, 3.5, 1); if (p) canopy(p, TENTS[(d / 10 | 0) % TENTS.length]);
+      conesRow(s0 - 44, 3, sd, 0.4, 2.4); marshal(pt(s0 - 38, sd, 1.9), 0);
+      if (o === 'c') for (const s of [s0 - 50, s0 + 170]) { const q = spot(s - 6, s + 6, sd, [1.6, 2.4, 3.2], 1.1, 1.2, 0.8); if (q) sawhorse(q, Math.atan2(q.oz, q.ox)); }   // across the walkway beside the road
+    }
+  };
+})();
