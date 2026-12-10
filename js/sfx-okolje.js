@@ -26,7 +26,7 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], tapini: [-8.42, 590] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590] };   // (Ghoufi, Isalo: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js)
   // (Tapini: the start of the road, -8.42° S (tools/proga-uvoz.mjs's origin); its lowest point 590 m, Copernicus GLO-30: the tropics' day
   // cicadas and night crickets, not the 45° N of a track GEO has not)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
@@ -346,6 +346,18 @@
     ujarras: {
       carol: (r) => { const o = []; let t = 0; for (let i = 0, m = 4 + (r() * 3 | 0); i < m; i++) { const f = 2000 + r() * 1400, d = 0.12 + r() * 0.12; o.push([t, d, f, f * (0.85 + 0.3 * r()), 0.7 + 0.3 * r()]); t += d + 0.05 + r() * 0.1; } return o; },
       screech: (r) => { const o = []; let t = 0; for (let i = 0, m = 2 + (r() * 3 | 0); i < m; i++) { const f = 2600 + r() * 900, d = 0.09 + r() * 0.06; o.push([t, d, f, f * (0.8 + 0.15 * r()), 0.8 + 0.2 * r(), 3]); t += d + 0.08 + r() * 0.25; } return o; },
+    },
+    // Kågeröd (the beech woods by the Vege å under Söderåsen, Skåne, docs/proge/kagerod.md): the chaffinch, Sweden's commonest bird, its
+    // song of ~2.5 s: a few slower notes falling, a faster run lower, the flourish at the end; the wood warbler of the beech woods, its
+    // ticks quicker and quicker into a shivering trill
+    kagerod: {
+      chaffinch: (r) => { const o = []; let t = 0, f = 5200 + r() * 600; const a = 4 + (r() * 2 | 0), b = 7 + (r() * 4 | 0);
+        for (let i = 0; i < a; i++) { o.push([t, 0.08, f, f * 0.86, 0.8]); t += 0.19; f *= 0.96; }
+        f *= 0.85; for (let i = 0; i < b; i++) { o.push([t, 0.05, f, f * 0.8, 0.85]); t += 0.1; f *= 0.98; }
+        o.push([t + 0.02, 0.09, f * 0.85, f * 1.45, 1], [t + 0.13, 0.12, f * 1.4, f * 0.7, 0.9]); return o; },
+      woodWarbler: (r) => { const o = []; let t = 0, gap = 0.2; const f = 4300 + r() * 600;
+        for (let i = 0, m = 7 + (r() * 4 | 0); i < m; i++) { o.push([t, 0.03, f * 1.08, f, 0.6 + 0.04 * i]); t += gap; gap = Math.max(0.055, gap * 0.8); }
+        o.push([t, 0.75, f * 0.98, f * 0.82, 1, 2]); return o; },
     },
   };
   function* songGen(notes) {   // (a sine and its second harmonic softly, each note quickly up and slowly down)
