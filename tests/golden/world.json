@@ -1189,12 +1189,12 @@
   }
  },
  "hakone": {
-  "meshes": 5115,
-  "verts": 4690788,
+  "meshes": 5252,
+  "verts": 5195238,
   "instances": 19446,
   "props": 15,
   "crowd": 16,
-  "world": "e6462bc6",
+  "world": "2aca34d3",
   "propsHash": "360ab95",
   "floor": null,
   "groups": {
@@ -1203,7 +1203,7 @@
    "hkFar:MeshLambertMaterial": "cb7cb003",
    "hkWires:LineBasicMaterial": "bfc4db08",
    "crowd:MeshLambertMaterial": "922fc9ad",
-   "rob:MeshLambertMaterial": "3534900c",
+   "rob:MeshLambertMaterial": "ef57332e",
    "ao:MeshBasicMaterial": "5780f3e",
    "tyremarks:MeshBasicMaterial": "32a67d42",
    "roadwear:MeshLambertMaterial": "461ced8",
