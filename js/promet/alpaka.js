@@ -105,7 +105,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's edges: a bead in paint along each crease of the roof and down the A-pillar to the cowl; the cowl's black panel ----
         for (const sd of [-1, 1]) {
           const path = [-1.45, 0.1, 0.8].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          if (K.hi) K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[0.81, -0.64], [0.85, -0.68], [0.85, 0.68], [0.81, 0.64]], B, 0.006);
         // ---- the side's sharp lines: the shoulder's crease rising from the front fender to the tail lamps (a dark line, its shadow a band
@@ -122,7 +122,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.3 + Math.cos(i * Math.PI / 3) * 0.045, 0.82 + Math.sin(i * Math.PI / 3) * 0.045, 0.741]), D, { host: 'body' }));   // (the fuel cap: mounts.zamasek)
         // ---- the wheel arches' lips: a band round each arch's rim just off the side, a shade under the paint ----
         for (const A of K.arches) for (const sd of [-1, 1]) {
-          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = 10, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.042;
+          const a0 = Math.acos(Math.min(1, A.half * K.sx / A.r)), n = K.hi ? 10 : 7, z = sd * (L.prop(A.x, 'w') + 0.008), r0 = A.r - 0.012, r1 = A.r + 0.042;
           const Q = (b, r) => [A.x + Math.cos(b) * r / K.sx, A.y + Math.sin(b) * r, z];
           K.at(A.x, A.y + A.r, z, () => { for (let i = 0; i < n; i++) { const b0 = a0 + (Math.PI - 2 * a0) * i / n, b1 = a0 + (Math.PI - 2 * a0) * (i + 1) / n;
             face([Q(b0, r0), Q(b1, r0), Q(b1, r1), Q(b0, r1)], K.shade(P, 0.8), [0, 0, sd]); } }, { part: 'body' });
@@ -134,8 +134,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.headLamp(1.6855, HY, sd * HZ, 0.06, { pts: HP, ring: B, ringW: 0.012, host: hz });
           K.rect(1.6815, HY, sd * (HZ + 0.01), 0.29, 0.13, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket, dark: seen once the lamp is knocked out)
           for (const dz of [-0.07, 0.05]) {   // (behind the lens the main and the dipped beam's bowls, a bulb in each)
-            K.discX(1.6905, HY, sd * (HZ + dz), 0.04, 8, [0.7, 0.72, 0.76], 1, { host: hz });
-            K.discX(1.6915, HY, sd * (HZ + dz), 0.016, 6, [1, 0.99, 0.94], 1, { host: hz }); } } });
+            if (K.hi) K.discX(1.6905, HY, sd * (HZ + dz), 0.04, 8, [0.7, 0.72, 0.76], 1, { host: hz });
+            if (K.hi) K.discX(1.6915, HY, sd * (HZ + dz), 0.016, 6, [1, 0.99, 0.94], 1, { host: hz }); } } });
         K.deli('maska', () => K.grille(1.684, 0.79, 0, 0.5, 0.035, { slats: 1 }));
         // ---- the front bumper: the big trapezoid intake (wide at the foot), the plate over it; the indicators upright by the intake's
         //      corners, the repeaters on the fenders, the black lips under the bumpers (K.deli, mounts.zmigavci, mounts.aero) ----

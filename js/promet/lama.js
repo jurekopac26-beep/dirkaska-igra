@@ -38,7 +38,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
     },
     look: {
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
-      budget: { outer: 1550, inner: 1400 }, budgetHi: { inner: 1750 },
+      budget: { inner: 1400 }, budgetHi: { inner: 1750 },
       body: { len: 4.0, wid: 1.73, door: [0.805, -0.3], bumpY: [0.59, 0.585],
         //       x      w      yb     ybelt   wt     yt     cr     kind  tuck
         secs: [[-2.0, 0.8, 0.3, 0.56, 0.74, 0.57, 0.004, 'b', 0.08],          // the rear bumper's face (the cap)
@@ -104,7 +104,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's beads (the drip rail's moulding) and the cowl's scuttle ----
         for (const sd of [-1, 1]) {
           const path = [-1.79, 0.17, 0.98].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, RF, { capA: RF, capB: P, part: 'body' });
+          if (K.hi) K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, RF, { capA: RF, capB: P, part: 'body' });
         }
         LD.top([[0.99, -0.72], [1.035, -0.76], [1.035, 0.76], [0.99, 0.72]], B, 0.006);
         // ---- the side: no stripe stock (the garage's: K.deli, mounts.crte); the shut lines, the handles, the fuel cap; the sill's
@@ -129,8 +129,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.headLamp(1.955, 0.79, sd * 0.56, 0.1, { pts: [[-0.16, -0.04], [0.13, -0.045], [0.17, -0.01], [0.17, 0.035], [-0.16, 0.05]], ring: B, host: hz });
           K.rect(1.951, 0.79, sd * 0.56, 0.32, 0.09, [0.05, 0.05, 0.055], { part: 'body' });   // (its socket: seen once the lamp is knocked out)
           for (const dz of [-0.07, 0.07]) {
-            K.discX(1.96, 0.79, sd * 0.56 + dz, 0.035, 8, [0.7, 0.72, 0.76], 1, { host: hz });
-            K.discX(1.961, 0.79, sd * 0.56 + dz, 0.014, 6, [1, 0.99, 0.94], 1, { host: hz }); } } });
+            if (K.hi) K.discX(1.96, 0.79, sd * 0.56 + dz, 0.035, 8, [0.7, 0.72, 0.76], 1, { host: hz });
+            if (K.hi) K.discX(1.961, 0.79, sd * 0.56 + dz, 0.014, 6, [1, 0.99, 0.94], 1, { host: hz }); } } });
         K.deli('maska', () => K.grille(1.957, 0.79, 0, 0.7, 0.05, { slats: 1 }));
         // ---- the front bumper: a wide lower intake, the plate, round fog lamps in black bezels; the indicators ----
         K.part('bumperF', () => {

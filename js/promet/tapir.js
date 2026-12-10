@@ -100,7 +100,7 @@ var PROMET_DEFS = PROMET_DEFS || [];
         // ---- the roof's edges: a bead in paint along each crease and down the A-pillar; the cowl's black scuttle ----
         for (const sd of [-1, 1]) {
           const path = [-1.87, 0.18, 0.98].map(x => [x, L.prop(x, 'yt') - 0.004, sd * (L.prop(x, 'wt') - 0.004)]);
-          K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
+          if (K.hi) K.sweep([[0.006, -0.022], [0.022, -0.004], [0.016, 0.016], [-0.004, 0.024], [-0.02, 0.004]].map(([u, v]) => [u * sd, v]), path, P, { capA: P, capB: P, part: 'body' });
         }
         LD.top([[1.0, -0.74], [1.045, -0.78], [1.045, 0.78], [1.0, 0.74]], B, 0.006);
         // ---- the side: the cladding (a dark grained band along the sills between the arches and round the bumpers' corners: the
@@ -131,8 +131,8 @@ var PROMET_DEFS = PROMET_DEFS || [];
           K.headLamp(x, y, z, 0.1, { shape: 'rect', w: 0.3, h: 0.115, ring: B, host: hz });
           K.rect(x - 0.0035, y, z, 0.28, 0.1, [0.05, 0.05, 0.055], { part: 'body' });
           for (const dz of [-0.08, 0.04]) {   // (a projector and a reflector behind the lens, a bulb in each)
-            K.discX(x + 0.0055, y, z + sd * dz, 0.04, 8, [0.7, 0.72, 0.76], 1, { host: hz });
-            K.discX(x + 0.0065, y, z + sd * dz, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz }); }
+            if (K.hi) K.discX(x + 0.0055, y, z + sd * dz, 0.04, 8, [0.7, 0.72, 0.76], 1, { host: hz });
+            if (K.hi) K.discX(x + 0.0065, y, z + sd * dz, 0.016, 6, [1, 0.99, 0.94], 1, { host: hz }); }
           K.rect(x + 0.007, y - 0.045, z, 0.27, 0.014, [0.95, 0.96, 0.98], { host: hz }); } });   // (its running light, a thin strip along its foot)
         K.deli('maska', () => K.grille(N(0.8) + 0.004, 0.8, 0, 0.82, 0.06, { slats: 1 }));
         // ---- the front bumper: the big lower intake, the plate over it, the round fog lamps at its corners, the skid plate ----
