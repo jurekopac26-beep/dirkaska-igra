@@ -68,7 +68,7 @@
     gold: [[0.7, 0.58, 0.33], [0.78, 0.65, 0.38]], pale: [[0.78, 0.71, 0.49], [0.84, 0.76, 0.54]], brown: [[0.56, 0.45, 0.29], [0.62, 0.49, 0.32]],
     thistle: [[0.48, 0.52, 0.4], [0.55, 0.57, 0.45]], maq: [[0.28, 0.32, 0.19], [0.33, 0.36, 0.22]], stone: [[0.74, 0.71, 0.64], [0.8, 0.77, 0.69]],
   };
-  const TZF = { step: 4.2, n: 2, grp: 3, spread: 3.5, from: 3.5, reach: 60, pw: 1.25, drop: 9, rise: 25, maxSl: 0.9,
+  const TZF = { step: 5.4, n: 2, grp: 3, spread: 3.5, from: 3.5, reach: 60, pw: 1.25, drop: 9, rise: 25, maxSl: 0.9,
     keep: (d, dE) => dE < 20 ? 0 : dE < 26 ? 0.45 : d < 35 ? 0.8 : 0.6,   // (nothing on the watered lawn: green to ~14 m, straw from ~24 m past the edge)
     skip: (c) => c === 3,
     pick: (R, d, s, c) => { const r = R(), w = d < 30 ? 1.5 : 1.9;

@@ -1,10 +1,10 @@
 // Lighter drawing of the busiest real circuits (NIZKA, 844x390, the chase camera: the measurements are in the pull request's
-// description, tests/golden/perf.json stays as it is), with the picture unchanged pixel for pixel. World.build is wrapped, and on a
-// track listed in BY the world's big meshes are marked. When one is drawn (by the camera or into the shadow map), its long list of
-// triangles is seen as short runs with their boxes (in the mesh's own space; made at its first drawing, made again if its points
-// change), and only the stretch from the first run the view can see to the last one is drawn: what is left out lies wholly beyond one
-// side of the view, so it would not have touched a pixel. Only for programs whose vertex shader places points exactly as three.js's
-// own does (a material that changes that in onBeforeCompile is drawn whole). The mountain and open roads: js/perf-gore.js.
+// description), with the picture unchanged pixel for pixel. World.build is wrapped, and on a track listed in BY the world's big
+// meshes are marked. When one is drawn (by the camera or into the shadow map), its long list of triangles is seen as short runs with
+// their boxes (in the mesh's own space; made at its first drawing, made again if its points change), and only the stretch from the
+// first run the view can see to the last one is drawn: what is left out lies wholly beyond one side of the view, so it would not
+// have touched a pixel. Only for programs whose vertex shader places points exactly as three.js's own does (a material that changes
+// that in onBeforeCompile is drawn whole). Kotor's road, laid in many short stretches, is first joined into longer meshes (join).
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.build || typeof THREE === 'undefined') return;
@@ -13,8 +13,9 @@
     MeshPhysicalMaterial: 'physical', MeshToonMaterial: 'toon', MeshMatcapMaterial: 'matcap', MeshNormalMaterial: 'normal',
     MeshDepthMaterial: 'depth', MeshDistanceMaterial: 'distanceRGBA' };
   const MIN = 6000, PAD = 0.5, BLK = 16;   // the indices a mesh needs at least; m around each run's box; runs in a block
-  const OBJ = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
-  const PM = { BY, mark, last: null, off: false, n: { draws: 0, cut: 0, skip: 0 } };
+  const OBJ = new WeakSet(), SEEN = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
+  let late = 0;   // (of the world shown: the least indices of a piece of the racing line's rubber, made after the world, to be marked when first drawn)
+  const PM = { BY, mark, join, last: null, off: false, joined: true, n: { draws: 0, cut: 0, skip: 0 } };   // (off: no cutting; joined = false before a world is built: no joining; both for the tests' comparisons)
 
   // the stock vertex shaders' placing of points, read at load (a global chunk changed later makes a compiled one differ: drawn whole)
   const A = 'vec3 transformed = vec3( position );', Z = 'gl_Position = projectionMatrix * mvPosition;';
@@ -35,24 +36,24 @@
   }
 
   // a geometry whose triangles can be cut into runs: plain positions, enough of them
-  function plain(g) {
+  function plain(g, min) {
     if (!g || !g.isBufferGeometry || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return false;
     const p = g.attributes.position;
     if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || p.normalized) return false;
-    return (g.index ? g.index.count : p.count) >= MIN;
+    return (g.index ? g.index.count : p.count) >= min;
   }
   // a mesh drawn as three.js draws a plain one: one stock material, no skin, morphs or displacement, culled by the view
-  function fit(m) {
+  function fit(m, min) {
     if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.frustumCulled || m.customDepthMaterial || m.customDistanceMaterial) return false;
     const t = m.material;
     if (!t || Array.isArray(t) || !SH[t.type] || t.wireframe || t.displacementMap || t.morphTargets || t.skinning) return false;
-    return plain(m.geometry);
+    return plain(m.geometry, min);
   }
   // mark the world's big meshes, and see that the renderer drawing this scene gets the cutting (installed at its first frame)
-  function mark(w, track, opts, scene) {
-    let meshes = 0, tris = 0;
+  function mark(w, track, opts, scene, min) {
+    let meshes = 0, tris = 0; min = min > 0 ? min : MIN;
     w.root.traverse((m) => {
-      if (!fit(m)) return;
+      if (!fit(m, min)) return;
       OBJ.add(m); meshes++; const g = m.geometry; tris += Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
     });
     if (scene && scene.isScene && !HOOK.has(scene)) {
@@ -86,7 +87,7 @@
       if (pos && b.pos === pos && b.idx === idx && b.pv === pos.version && b.iv === iv) return b;
       if (b.k >= 2) { b.bad = true; return null; }   // (points that keep changing: not worth it)
     } else BOX.set(g, b = { k: 0, bad: false });
-    if (!plain(g)) { b.bad = true; return null; }
+    if (!plain(g, 3)) { b.bad = true; return null; }
     const P = pos.array, I = idx ? idx.array : null, T = idx ? idx.count : pos.count, nt = Math.floor(T / 3);
     const seg = Math.max(48, Math.ceil(nt / 256)), S = Math.ceil(nt / seg), B = new Float64Array(S * 6), nb = Math.ceil(S / BLK), K = new Float64Array(nb * 6);
     for (let r = 0; r < S; r++) {
@@ -153,6 +154,7 @@
       return use.apply(this, arguments);
     };
     R.renderBufferDirect = function (cam, sc, geo, mat, obj, group) {
+      if (late > 0 && obj && !SEEN.has(obj)) { SEEN.add(obj); if (obj.parent && obj.parent.name === 'rubberline' && fit(obj, late)) OBJ.add(obj); }
       if (PM.off || !obj || !OBJ.has(obj) || group !== null || !obj.frustumCulled || !cam || !cam.projectionMatrix || !mat || !SH[mat.type] ||
         mat.wireframe || mat.morphTargets || mat.morphNormals || !geo || geo.drawRange.start !== 0 || geo.drawRange.count !== Infinity) return draw.apply(this, arguments);
       const b = boxes(geo); if (b === null) return draw.apply(this, arguments);
@@ -171,11 +173,71 @@
   // Over or near the limit, dry or in the rain (at least 720 thousand vertices or 270 draw calls; the measurements are in the pull request).
   BY.sepang = BY.zandvoort = BY.sakhir = BY.lombok = mark;
   BY.buriram = BY.lusail = BY.quezaltepeque = BY.riohondo = BY.sosnova = BY.rbring = BY.silkeborg = BY.kagerod = mark;
+  // Kotor (#1506): 45 stretches of road, each of four meshes (asphalt, lines, shoulders, verges), and in the serpentines some twenty
+  // stretches are in view at once: about 76 of the 316 to 354 draw calls of the lap's busiest second. Neighbouring stretches of one
+  // material are joined three by three into one mesh: the same triangles with the same material, flags and order along the road, so
+  // the picture stays as it was, and the cutting above then draws of each joined mesh only the part in view. Joined are only plain
+  // meshes right under the world's root that nothing else can tell apart: no name, no userData, no children, no hooks of their own,
+  // not moved, a geometry of their own without an index.
+  const ATTR = { position: 1, normal: 1, color: 1, uv: 1 }, I16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const NOHOOK = THREE.Object3D.prototype.onBeforeRender, NOHOOK2 = THREE.Object3D.prototype.onAfterRender;
+  function loose(m, root, uses) {
+    if (!m.isMesh || m.type !== 'Mesh' || m.parent !== root || m.name || m.children.length || Object.keys(m.userData).length) return false;
+    if (!m.visible || !m.frustumCulled || m.customDepthMaterial || m.customDistanceMaterial || m.onBeforeRender !== NOHOOK || m.onAfterRender !== NOHOOK2) return false;
+    if (m.matrixAutoUpdate && (m.position.lengthSq() || m.quaternion.x || m.quaternion.y || m.quaternion.z || m.scale.x !== 1 || m.scale.y !== 1 || m.scale.z !== 1)) return false;
+    for (let i = 0; i < 16; i++) if (m.matrix.elements[i] !== I16[i]) return false;
+    const t = m.material, g = m.geometry;
+    if (!t || Array.isArray(t) || !SH[t.type] || t.transparent || t.wireframe || !plain(g, 3) || g.index || g.groups.length || uses.get(g) !== 1) return false;
+    if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity || !g.attributes.position.count || g.attributes.position.count % 3) return false;
+    for (const k in g.attributes) { const a = g.attributes[k]; if (!ATTR[k] || a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || a.count !== g.attributes.position.count) return false; }
+    return true;
+  }
+  const alike = (a, b) => {   // (two meshes that one mesh can stand for)
+    if (a.castShadow !== b.castShadow || a.receiveShadow !== b.receiveShadow || a.renderOrder !== b.renderOrder || a.layers.mask !== b.layers.mask || a.matrixAutoUpdate !== b.matrixAutoUpdate) return false;
+    const A = a.geometry.attributes, B = b.geometry.attributes, ka = Object.keys(A);
+    if (ka.length !== Object.keys(B).length) return false;
+    for (const k of ka) if (!B[k] || A[k].itemSize !== B[k].itemSize || A[k].normalized !== B[k].normalized || A[k].array.constructor !== B[k].array.constructor) return false;
+    return true;
+  };
+  function join(w, per, least) {
+    const root = w.root, uses = new Map(), by = new Map(); let meshes = 0, into = 0;
+    root.traverse((m) => { if (m.geometry) uses.set(m.geometry, (uses.get(m.geometry) || 0) + 1); });
+    for (const m of root.children) if (loose(m, root, uses)) { let L = by.get(m.material); if (!L) by.set(m.material, L = []); L.push(m); }
+    for (const L of by.values()) {
+      if (L.length < least) continue;   // (a material of the road's stretches, not of a thing or two beside it)
+      for (const m of L) if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      for (let i = 0; i < L.length;) {
+        const G = [L[i]]; let j = i + 1;
+        for (; j < L.length && G.length < per && alike(L[i], L[j]); j++) {   // (the next one along the road: its sphere touches the last one's)
+          const a = L[j - 1].geometry.boundingSphere, b = L[j].geometry.boundingSphere;
+          if (!(a.center.distanceTo(b.center) <= a.radius + b.radius + 1)) break;
+          G.push(L[j]);
+        }
+        i = j; if (G.length < 2) continue;
+        const g = new THREE.BufferGeometry(), A0 = G[0].geometry.attributes;
+        for (const k in A0) {
+          let n = 0; for (const m of G) n += m.geometry.attributes[k].array.length;
+          const arr = new A0[k].array.constructor(n); n = 0;
+          for (const m of G) { arr.set(m.geometry.attributes[k].array, n); n += m.geometry.attributes[k].array.length; }
+          g.setAttribute(k, new THREE.BufferAttribute(arr, A0[k].itemSize, A0[k].normalized));
+        }
+        const M = new THREE.Mesh(g, G[0].material), f = G[0], at = root.children.indexOf(f);
+        M.castShadow = f.castShadow; M.receiveShadow = f.receiveShadow; M.renderOrder = f.renderOrder; M.layers.mask = f.layers.mask; M.matrixAutoUpdate = f.matrixAutoUpdate;
+        for (const m of G) { root.remove(m); m.geometry.dispose(); }
+        root.add(M); root.children.splice(root.children.indexOf(M), 1); root.children.splice(at, 0, M);   // (in the first one's place)
+        meshes += G.length; into++;
+      }
+    }
+    return { meshes, into };
+  }
+  // (the minimum: its small meshes too, the stretches' lines and the scenery's pieces: 983 thousand vertices on #1330 before)
+  // (and the rubber of the racing line, laid by render.js in pieces along the lap when the race begins: 14 pieces whole in the same second)
+  BY.kotor = (w, track, opts, scene) => { const j = PM.joined ? join(w, 3, 12) : null, r = mark(w, track, opts, scene, 24); r.joined = j; late = 24; return r; };
 
   const build = World.build;
   World.build = function (scene, track, tex, opts) {
     const w = build.apply(this, arguments);
-    const id = track && track.def && track.def.id, f = id && BY[id];
+    const id = track && track.def && track.def.id, f = id && BY[id]; late = 0;
     if (f && w && w.root) { try { PM.last = { id, r: f(w, track, opts || {}, scene) }; } catch (e) { console.warn('perf-mesta', id, e); } }
     return w;
   };

@@ -16,8 +16,8 @@
   const dk = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
   const tuft = (g, x, y, z, w, h, col, R, n) => cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
   const cushion = (g, x, y, z, w, h, col, R) => cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], R() * TAU);   // a low wide shrub
-  const soil = (scen, gH, gx, gz, rr, col, R, lift) => {   // bare ground: a low irregular patch lying on the terrain
-    const k = 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
+  const soil = (scen, gH, gx, gz, rr, col, R, lift, sides) => {   // bare ground: a low irregular patch lying on the terrain (sides: its corners, 7 unless given)
+    const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
     for (let q = 0; q < k; q++) { const a = a0 + q / k * TAU, r = rr * (0.65 + R() * 0.6), x = gx + Math.cos(a) * r, z = gz + Math.sin(a) * r * 0.75; P.push([x, gH(x, z) + up, z]); }
     for (let q = 0; q < k; q++) g.triO(ctr, P[q], P[(q + 1) % k], col, [gx, ctr[1] - 5, gz], rim, rim); };
   /* a rib of limestone: a low sharp ridge of rock out of the ground (six faces), `len` long along (ax, az), `w` wide, `h` high, its crest
@@ -149,11 +149,11 @@
     walk(rbEnv(excluded), 9539, 5, 44, 16, ok, (gx, gz, k, R, free) => {
       const q0 = sstep(0.3, 0.75, P.n1(gx * 0.9 - 210, gz * 0.9 + 75)), mq = nrLC(gx, gz) === 2;
       if (R() < 0.13 && nrSlope(gx, gz) < 0.35 && free(gx, gz, 17)) { soil(scen, nrGround, gx, gz, 1.2 + R() * 1.7, vary(earth, R, 0.025), R); m++; }
-      for (let q = 0, cnt = 4 + Math.floor(R() * 4); q < cnt; q++) {
+      for (let q = 0, cnt = 3 + Math.floor(R() * 3); q < cnt; q++) {
         const x = gx + (R() - 0.5) * 6.5, z = gz + (R() - 0.5) * 6.5, h = R(), a = R(), c = nrLC(x, z);
         if ((c !== 0 && c !== 2) || !free(x, z, 15)) { R(); continue; }
         if (mq && a < 0.4) { cushion(soft.get(x, z), x, nrGround(x, z), z, 0.9 + h * 1.0, 0.45 + h * 0.5, vary(maq, R, 0.025), R); b++; }
-        else { tuft(soft.get(x, z), x, nrGround(x, z), z, 0.45 + h * 0.55, 0.32 + h * 0.44, vary(a < 0.25 ? brown : mix3(gold, pale, q0 * 0.7 + a * 0.3), R, 0.03), R, 4); n++; }
+        else { tuft(soft.get(x, z), x, nrGround(x, z), z, 0.5 + h * 0.62, 0.34 + h * 0.46, vary(a < 0.25 ? brown : mix3(gold, pale, q0 * 0.7 + a * 0.3), R, 0.03), R, 4); n++; }
       }
     });
     if (soft.done) soft.done();
