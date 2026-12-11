@@ -1,0 +1,125 @@
+# Kariera Atlas: zemljevid (načrt in slike)
+
+Načrt novega zemljevida kariere Atlas s slikami. **Samo načrt in slike, brez kode igre.** Kariera Atlas 1.0 je že na `main` (#1022; `docs/kariera-1-0.md`, »Atlas Career«). Izvedba: biketraveler po tem PR (O-27-4): svet in pragovi v #1572 (`kariera/atlas-izvedba`), TRUCK DEPOT in AIRFIELD v #1573 (`kariera/atlas-mesta`).
+
+Slike so oblikovni prikazi načrta, ne posnetki igre. Stanje 9. 12.: Matej je ob 12.20 odločil, da Atlas gre zdaj (cilj `main` do 15. 12.); ta načrt je usklajen z odločitvami in pripravljen za pregled.
+
+## Na kratko
+- 3D zemljevid z 18 napisi. Napisi so v kapsuli z ikono na levi (F1).
+- Štiri kategorije dirk: CIRCUIT, STREET RACE, OPEN ROADS in RALLY.
+- Ena garaža. RACE OF THE WEEK in GUEST CARS ostaneta.
+- TRUCK DEPOT ima 6 dirk, ki dajo zvezdice in denar.
+- AIRFIELD: izbereš helikopter ali letalo. Dotik kartice takoj začne snemanje, gumba START ni.
+- Pokali stopenj gredo v Atlas (5. 12.).
+- 9. 12.: pragovi stopenj 9/20/33/46 ★, prvenstva po 5, 6 in 7 dirk. Križišče z avtocesto ostane krog do Matejeve odločitve.
+
+## Zemljevid
+![Zemljevid kariere Atlas](kariera-atlas/zemljevid.webp)
+
+- Zgoraj so zvezdice do naslednje stopnje (na sliki ★ 7/9 do CLUB) in denar.
+- Napisi na zemljevidu (18):
+  - OPEN ROADS, CIRCUIT, POLICE, STREET RACE, SCHOOL, AIRFIELD;
+  - RACE OF THE WEEK, TROPHIES, TRUCK DEPOT, RALLY, TRAIN, GUEST CARS;
+  - CLUB, NATIONAL, ELITE, ATLAS CUP, GARAGE, DEALER.
+- Pod imenom je vrstica, kot jo kaže slika: zvezdice mesta (npr. ★ 0/24), prag stopnje (»Opens at 9 ★«), »In development« (TRAIN) ali »55 cars« (DEALER).
+- Napisi so oznake vmesnika. 3D svet je brez napisov.
+
+## Kategorije in mesta (25. 11.)
+- Štiri kategorije: CIRCUIT, STREET RACE, OPEN ROADS, RALLY.
+- Odstranjeno: RACE PADDOCK, GT GALLERY, DRIFT ARENA, OFF-ROAD PARK, RIVAL.
+- Ena garaža (GARAGE).
+- Ostanejo pokali, RACE OF THE WEEK in GUEST CARS.
+- Gorske ceste so različne. Križišča so kot na sliki.
+
+## TRUCK DEPOT
+![TRUCK DEPOT](kariera-atlas/truck-depot.webp)
+
+- Ime TRUCK DEPOT (odgovor 6 C).
+- 6 dirk, skupaj 18 zvezdic (na začetku ★ 0/18).
+- Prej so dirke dale samo zvezdice (1. mesto ★★★, 2. mesto ★★). Po odgovoru 5 B dajo zvezdice in denar, kot druge dirke.
+
+## AIRFIELD
+![AIRFIELD: izbira in snemanje](kariera-atlas/airfield.webp)
+
+- Dve kartici: helikopter (»Can hover«) in letalo (»Cannot hover«).
+- Dotik kartice takoj začne TV snemanje; gumba START ni (5. 12.).
+- Med snemanjem se kaže IN FRAME v odstotkih, z oznakami zvezdic na vrstici.
+
+## Zaslon pri 0 %
+![Zaslon pri 0 %](kariera-atlas/zaslon-0.webp)
+
+- 0 % v okvirju: brez plačila in brez zvezdic.
+- Odgovor 4 B: poseben zaslon »TV DID NOT BUY THE FOOTAGE« z vrstico »No pay · no stars« in gumboma FILM AGAIN in DONE.
+
+## Križišča T
+![Križišče T z zaobljenimi robniki](kariera-atlas/krizisce-t.webp)
+
+- Odgovor 1 B: zaobljeni robniki. Rob se v vogalu zaokroži v lok.
+- 6 cest se priključi neposredno na avtocesto, brez priključnih ramp.
+
+### Križišče z avtocesto: krog ali T (odprto)
+Do Matejeve odločitve na strani Odločitve ostane **krog** (odločitev 5. 12.). V #1572 je preklop eno stikalo (`KRIZISCE`).
+- **Krog** (zdaj): ceste se priključijo na krožno križišče ob avtocesti. Tako je v #1572 (slika `docs/kariera-atlas/primerjava/nacrt-zdaj.webp` na veji `kariera/atlas-izvedba`).
+- **T, kot na načrtu**: vsaka cesta se priključi s križiščem T z zaobljenimi robniki (slika zgoraj, odgovor 1 B).
+- Vprašanje: P905 na #1625 (9. 12., 12.45).
+
+## Koča na vrhu gorskih cest
+![Koča](kariera-atlas/koca.webp)
+
+- Odgovor 2 A: na vrhu vsake od treh gorskih cest je koča, samo na zemljevidu.
+- 5. 12.: RALLY, STREET RACE in OPEN ROADS nimajo svojega elementa. Na vrhu proge je samo koča. Kategorijo odpre klik na kočo ali na cesto.
+- 6. 12. (A): podrobne koče, ~1,6× stare, barve zmehčane proti zemljevidu. Levo penzion z balkonom (RALLY), v sredini planinska koča s teraso in parkiriščem (OPEN ROADS), desno brunarica v snegu. Avti so splošne škatle, smerokazi brez napisov.
+- STREET RACE (6. 12., A): mestne ulice ob CIRCUIT s hiško ob štartu, brez stavb kompleksa.
+
+## Cesta v snegu
+![Cesta v snegu](kariera-atlas/cesta-v-snegu.webp)
+
+- Odgovor 3 B: zasnežena cesta zgoraj desno je bila prej samo kulisa. Zdaj dobi dirke OPEN ROADS.
+
+## Predor
+![Predor](kariera-atlas/predor.webp)
+
+- Odgovor 8 B: cesta iz predora se zdaj na glavno cesto priključi z zamikom 0,48 m.
+- Popravek: ceste se stikajo natančno, kot pravo križišče T.
+
+## Stopnje
+- Na zemljevidu se stopnje odprejo pri:
+  - CLUB 9 ★;
+  - NATIONAL 20 ★;
+  - ELITE 33 ★;
+  - ATLAS CUP 46 ★.
+- 9. 12. (Matej, 12.20): veljajo pragovi Atlasa **9/20/33/46**. Kariera 1.0 na `main` je imela 0, 9, 21, 36 in 54 od 132 zvezdic; #1572 jih v `js/kariera.js` (`PRAG`) zamenja z novimi, zato sta prikaz in odklepanje usklajena.
+
+## Pokali stopenj v Atlasu (5. 12.)
+- Pokali stopenj gredo v Atlas, na isto vejo kot zemljevid.
+- O-28-2: 5 dirk v pokalih na stopnjah; 44 dogodkov in 132 zvezdic ostane.
+- O-28-2 je izvedbo prej dal partyslo. Po odločitvi 5. 12. pokale naredi biketraveler skupaj z Atlasom.
+- Atlas se zato podaljša za ~1–2 dni.
+- 9. 12. (Matej, 12.20): **prvenstva imajo 5, 6 in 7 dirk** (prvo 5, naslednje 6, nato 7). To nadomesti »5 dirk na stopnjo« iz O-28-2. Izvedba v #1572.
+
+## Odločitve
+- 25. 11.: Najprej slika, nato koda. Sprejeti so križišča kot na sliki, različne gorske ceste s kočo na vrhu, 4 kategorije, odstranjena mesta, ena garaža in AIRFIELD.
+- 26. 11.: Napisi so manjši, depo ima 6 dirk. Ob 20.52 je bil izbran slog napisov F1.
+- 27. 11. (12.18): Odgovori 1 B, 2 A, 3 B, 4 B, 5 B, 6 C in 8 B (zgoraj).
+- 5. 12.:
+  - AIRFIELD je brez gumba START (01.17).
+  - Pokali stopenj gredo v Atlas (01.19).
+  - Po »Ok naredi« sta načrt in slike prenesena v ta osnutek.
+  - RALLY, STREET RACE, OPEN ROADS: brez elementa, samo koča na vrhu proge; klik na kočo ali cesto odpre kategorijo.
+- 6. 12.: podrobne koče v velikosti A; STREET RACE so mestne ulice ob CIRCUIT s hiško ob štartu (A).
+- 9. 12. (12.20): Atlas gre zdaj (preklic čakanja na Trke M2/M3), cilj `main` do 15. 12.; pragovi 9/20/33/46; prvenstva 5/6/7 dirk. Izvedba: #1572 (svet), #1573 (kraji).
+
+## Odprto
+- Ali letalo prinese svoje 3 ★, še ni odločeno.
+- Križišče z avtocesto: krog (zdaj) ali T kot na načrtu (zgoraj).
+
+## Ocena dela
+- Zemljevid: ~53 ur (44–62). Matejev čas je ~1 ura.
+- Z dvema vzporednima sejama traja 28–40 ur.
+- Pokali stopenj dodajo ~1–2 dni.
+
+## Slike elementov
+Ena slika za vsak element zemljevida, v `docs/kariera-atlas/elementi/`. Slike so oblikovni prikazi, ne posnetki igre.
+- Iz predstavitve 24. 11.: `police`, `club`, `dealer`, `school`, `train`, `trophies`, `guest-cars-national` (GUEST CARS levo, NATIONAL desno), `race-of-the-week`, `atlas-cup`, `elite`, `circuit`, `garage`.
+- RALLY, STREET RACE in OPEN ROADS nimajo slike elementa: na zemljevidu je samo koča na vrhu proge (5. 12.).
+- AIRFIELD in TRUCK DEPOT imata sliki zgoraj.
