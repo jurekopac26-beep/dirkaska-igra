@@ -93,7 +93,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ['Zavoj 6', -393, -105.3, ['Turn six, left!', 'Into Turn Six, slow left!', 'Turn six, the next chicane!']],
       ['Zavoj 7', -476.9, -118, ['Turn seven, right and onto the straight!', 'Turn seven, a good exit matters here!', 'Out of Turn Seven!']],
       ['Zavoj 8', -457.9, -761.5, ['Turn eight, under the bridge and into the chicane!', 'Turn eight, right!', 'Turn eight, the kerbs fly!']],
-      ['Zavoj 9', -402.3, -778.8, ['Turn nine, left and the wall on the exit!', 'Turn nine, careful on the exit!', 'Through Turn Nine!', 'Turn nine, over the little bridge named after this very corner!']],   // (OSM way 45558421: the concrete bridge of the park road beside the corner, named after it)
+      ['Zavoj 9', -402.3, -778.8, ['Turn nine, left and the wall on the exit!', 'Turn nine, careful on the exit!', 'Through Turn Nine!', 'Turn nine, past the little bridge named after this very corner!']],   // (OSM way 45558421: the concrete bridge of the park road beside the corner, named after it)
       ['Zavoj 10', -333.1, -1383.6, ['The hairpin, Turn Ten!', 'Turn ten, the hardest braking of the lap!', 'Round the hairpin by the old pavilions!']],
       ['Zavoj 11', -301.2, -1278.2, ['Turn eleven, flat out!', 'Out of the hairpin and up through Turn Eleven!', 'Turn eleven, a kink!']],
       ['Zavoj 12', -160.8, -925.3, ['Turn twelve, the kink onto the long straight!', 'Turn twelve, and the long straight!', 'Down the long straight past the rowing basin!']],
