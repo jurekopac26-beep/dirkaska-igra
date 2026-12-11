@@ -64,9 +64,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goDescTT: ["Green light! Over the rim and down the face!", "Go! Seven hairpins to the river!", "And you're away! Down towards the Chulyshman!"],
     },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English: Katu-Yaryk, Chulyshman)
-    names: [
+    names: [   // (the places: OSM; the two cliffs are natural=cliff 17 and 39 m from the road)
       {"n":"Prelaz Katu-Jaryk · 1.206 m","d":500,"say":["Over the edge at Katu-Yaryk! Five hundred metres down to the river!","The Katu-Yaryk pass, and the road drops into the canyon!","Past the viewpoints at the top of Katu-Yaryk. Now hold on!"]},
-      {"n":"Skalna stena","d":650,"say":["The rock wall on the left, right against the road!","Tight past the rock face on the left, the drop on the right!"]},   // (OpenStreetMap natural=cliff, 17 m from the road)
+      {"n":"Pečine pod robom","d":653,"say":["Cliffs right beside the road below the rim!","Rock walls on the edge, keep it tidy here!"]},
       {"n":"Serpentina 1 · 1.173 m","d":1120,"say":["The first hairpin! Brake early, the road is steep!","Hairpin one, seven of them down the face!"]},
       {"n":"Serpentina 2 · 1.133 m","d":1458,"say":["Hairpin two, and the drop just keeps going!","The second hairpin, gravel and a long way down!"]},
       {"n":"Serpentina 3 · 1.079 m","d":1884,"say":["Hairpin three, loose gravel on the inside!","Hairpin three, halfway down the ladder!"]},
@@ -75,7 +75,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Serpentina 6 · 947 m","d":2686,"say":["Hairpin six, under a thousand metres now!","The sixth hairpin, just one more to go!"]},
       {"n":"Serpentina 7 · 927 m","d":2810,"say":["The last hairpin! Now the long run down the face!","Hairpin seven, the last one. Down the traverse now!"]},
       {"n":"Prečka nad Čulišmanom","d":3260,"say":["Down the long traverse, the Chulyshman far below on the right!","Over twenty per cent here, the steepest part of the descent!","The long traverse, keep it off the edge!"]},
-      {"n":"Pečine nad Čulišmanom","d":4200,"say":["Cliffs on both sides now, the river right below!","Between the cliffs, the Chulyshman roaring down on the right!"]},   // (OpenStreetMap natural=cliff: 52 m right at 4140 m, 39 m left at 4260 m)
+      {"n":"Pečine nad dolino","d":4260,"say":["Cliffs above the valley, nearly down now!","Rock on the edge above the valley floor!"]},
       {"n":"Dolina Čulišmana · 684 m","d":4480,"say":["Down in the Chulyshman valley! Flat out to the finish!","At the bottom at last, the valley floor!","Into the Chulyshman valley, the camps on the right!"]},
     ],
     // the side roads (OpenStreetMap via Overture Maps, © OpenStreetMap contributors, ODbL 1.0: the streets, service roads, driveways and tracks that

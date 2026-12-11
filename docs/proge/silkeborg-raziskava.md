@@ -29,6 +29,13 @@
 ## Znamenitosti do 60 m
 - Gomila ob Ovinku pri gomili, peščene zaplate v ovinkih, borovi nasadi ob Gozdnem ovinku, tribune (že v `names`, 11 krajev z vrsticami).
 
+## Zvok
+- **Napaka popravljena:** proga ni imela podnebja (ni v `GEO`), zato je zvok vzel privzeto 45° S in ~300 m, kar poleti pomeni škržate kot v Sredozemlju. Zdaj `PLACE.silkeborg = [56.18, 58]` v `js/sfx-okolje.js` (lega iz OSM, najnižja točka 61,7 − 3,8 m iz GLO-30): poleti zvečer črički, škržatov ni.
+- **Lasten zvok: škrjanec (*Alauda arvensis*) nad resavo.** Na Danskem pogost gnezdilec odprte pokrajine (~660.000 parov, 2018), poje v letu od zgodnje pomladi do avgusta; dviga se ~½ minute, spušča malo hitreje, en let povprečno nekaj več kot 2 minuti, poje 50–80 m visoko. Petje je neprekinjeno, zlogi okoli 140 ms v pasu 2–6 kHz s kratkimi premori, več kot 300 različnih zlogov. V igri: dva škrjanca (bližji, daljši), zlogi 40–160 ms, premori 10–40 ms, nov let vsakih 20–60 s, ptica drsi čez nebo; samo nad odprtim (ne ob nasadih), poleti zjutraj in podnevi, ob mraku tišje (0,3), ponoči in v dežju ne. Glasnost kot druge podlage (~26 dB pod motorjem, `tests/browser/okolje.test.mjs`).
+
+## Dan dirke
+- Zastavne točke na zunanji strani ovinkov po Prilogi H mednarodnega športnega pravilnika (dva redarja v oranžnem, dva gasilna aparata po 6 kg, metla, lopata), za ograjo; v depoju štirje beli šotori s kombijem in prikolico. Brez napisov in znakov; vse v obstoječih kosih okolice (`js/world-silkeborg-dan.js`, različice `?skdan=A|B|C`, privzeta A). Viri: Priloga H in tri fotografije z Wikimedia Commons (glej »Zasluge« v `README.md`).
+
 ## Kaj je ta seja naredila
 - Komentator: lastne vrstice za uvod in štart (`comm.intro`, `comm.go`); `js/game.js` jih na dirkališčih zdaj vzame iz `def.comm`, če jih proga ima (drugače skupne).
 
@@ -36,4 +43,5 @@
 - © OpenStreetMap contributors (ODbL 1.0): API 0.6, izsek 9,640–9,690° V, 56,163–56,190° S, 28. 11. 2026.
 - Copernicus DEM GLO-30 (že v »Zasluge«); ESA WorldCover 2021 (CC BY 4.0).
 - GEUS Bulletin 35 (2016), »Miocene deposits at Silkeborg, Jylland, and their influence on hydrology«: https://geusbulletin.org/index.php/geusb/article/view/4399
+- Škrjanec: Den Store Danske (lex.dk), »sanglærke« (razširjenost na Danskem, čas petja); NABU (nabu.de), »Feldlerche« (višina petja); Dansk Ornitologisk Forenings Tidsskrift 1951 (pub.dof.dk/artikler/1535), opazovanja letov s petjem (trajanje dviga in spusta); članek v reviji Behavioral Ecology and Sociobiology, 2013 (doi 10.1007/s00265-013-1616-4) in članek v reviji PLOS ONE, 2013 (PMC3744454), zlogi in repertoar.
 - Sminge Sø, fredninger.dk: https://www.fredninger.dk/wp-content/uploads/2016/11/Sminge_Soe.pdf

@@ -2,7 +2,7 @@
 var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Canaries (Saint Lucia, the west coast): ~5 km of the coast road north from the village of Canaries, from ~44 m above the bay up the
-  // forested ridge (~177 m) past the hamlet of Anse La Verdue, down into the valley (~82 m) and up again by a hairpin to ~178 m: a
+  // forested ridge (~177 m) and through the hamlet of Anse La Verdue on it, down into the valley (~82 m) and up again by a hairpin to ~178 m: a
   // road up and down, narrow and winding all the way, the Caribbean Sea below on the left. The drop on the valley side: a guardrail and the
   // track's wall keep every car on the road (falling over the edge is Killar's alone). They drive on the left in Saint Lucia: def.leftHand.
   // One card, four ways to drive it (def.modes), as Kanaba: a race against the rivals on the closed road, a time trial, a duel with one rival on
@@ -26,8 +26,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     cloudTh: 0.2,   // (the trade-wind cumulus over the ridge: their shadows on the forest)
     zivali: { a: ['goatW', 'hen', 'egret', 'cowB'], t: ['waterTank', 'palmHut', 'fallenTree', 'signPost'] },   // goats and hens by the houses, cattle egrets, a cow tethered on the verge; rain tanks, a palm-thatch hut, a fallen trunk in the forest (docs/proge/canaries-raziskava.md)
     id: 'canaries', name: 'Canaries, Sveta Lucija', theme: 'canaries', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
-    desc: 'Obalna cesta od vasi Canaries na zahodni obali Svete Lucije proti severu: od 44 m nad zalivom mimo zaselka Anse La Verdue po gozdnatem grebenu do 177 m, v dolino (82 m) in po serpentini spet gor do 178 m. Cesta gor in dol, ozka in ovinkasta ves čas, spodaj Karibsko morje. Vozi se po levi. Start v vasi Canaries ob zalivu (pisane lesene hiše na stebrih, verande, pločevinaste strehe, pirogi na plaži), nato deževni gozd z drevesi do 28 m, čez potok v grapi, mimo zaselka na grebenu z bananovci in palmami. Dirka s tekmeci, vožnja na čas, dvoboj v prometu in beg pred policijo.',
-    en: { name: 'Canaries, Saint Lucia', desc: 'The coast road north from the village of Canaries on the west coast of Saint Lucia: from 44 m above the bay past the hamlet of Anse La Verdue along the forested ridge to 177 m, down into the valley (82 m) and up a hairpin again to 178 m. A road up and down, narrow and winding all the way, the Caribbean Sea below. Drive on the left. The start in the village of Canaries on the bay (colourful wooden houses on piers, verandas, tin roofs, pirogues on the beach), then the rainforest with trees up to 28 m, across a stream in a gully, past a hamlet on the ridge with banana plants and palms. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'To Anse La Raye' },
+    desc: 'Obalna cesta od vasi Canaries na zahodni obali Svete Lucije proti severu: od 44 m nad zalivom po gozdnatem grebenu do 177 m, mimo razgledišča in skozi zaselek Anse La Verdue, v dolino (82 m) in po serpentini spet gor do 178 m. Cesta gor in dol, ozka in ovinkasta ves čas, spodaj Karibsko morje. Vozi se po levi. Start v vasi Canaries ob zalivu (pisane lesene hiše na stebrih, verande, pločevinaste strehe, pirogi na plaži), nato deževni gozd z drevesi do 28 m, čez potok v grapi, skozi zaselek Anse La Verdue na grebenu z bananovci in palmami. Dirka s tekmeci, vožnja na čas, dvoboj v prometu in beg pred policijo.',
+    en: { name: 'Canaries, Saint Lucia', desc: 'The coast road north from the village of Canaries on the west coast of Saint Lucia: from 44 m above the bay along the forested ridge to 177 m, past a viewpoint and through the hamlet of Anse La Verdue, down into the valley (82 m) and up a hairpin again to 178 m. A road up and down, narrow and winding all the way, the Caribbean Sea below. Drive on the left. The start in the village of Canaries on the bay (colourful wooden houses on piers, verandas, tin roofs, pirogues on the beach), then the rainforest with trees up to 28 m, across a stream in a gully, through the hamlet of Anse La Verdue on the ridge with banana plants and palms. A race against rivals, a time trial, a duel in the traffic and a run from the police.', escTo: 'To Anse La Raye' },
     maxRivals: 85,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: CANARIES_H.map((h, i) => [i / (CANARIES_H.length - 1), h / 10]),
@@ -39,14 +39,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.42, 0.34, 0.04, 0.06, 0.14], bike: 3000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d2f5e', text: '#f4f6f0' }, escTo: 'Do Anse La Raye',   // (and the results of an escape: 'Do Anse La Raye v ...')
+    // the course flyover before a fresh time trial (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]; the
+    // captions are the names below (OpenStreetMap's places, docs/proge/canaries-raziskava.md), the HUD's English the same (js/lang.js)
+    fly: [[0, 'START'], [575, 'Nad zalivom'], [950, 'Deževni gozd'], [1940, 'Razgledišče'], [2734, 'Anse La Verdue'], [4200, 'Serpentina'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Canaries", "d": 60.0, "say": ["Out of Canaries, the bay right below us!", "Past the painted houses of Canaries, and the climb begins!", "Tin roofs, boats on the beach, and up we go out of the village!"]},
-      {"n": "Anse La Verdue", "d": 575.0, "say": ["Through Anse La Verdue, mind the houses!", "Past the hamlet, and up to the ridge!", "A last look at the cove, and into the trees!"]},
+      {"n": "Nad zalivom", "d": 575.0, "say": ["Houses above the bay, a last look at the sea behind us!", "Past the houses on the slope, ninety metres above the bay!", "A last look back at the bay, and into the trees!"]},
       {"n": "Deževni gozd", "d": 950.0, "say": ["Into the rainforest! Trees twenty metres tall either side!", "Deep in the forest now, the light comes through in patches!", "Green walls on both sides, and the road is damp in the shade!"]},
       {"n": "Greben · 177 m", "d": 1780.0, "say": ["Up on the ridge, the sea down on the left!", "Over the top of the ridge, and into the forest!", "The highest point of the ridge, and the sea glitters below!"]},
+      {"n": "Razgledišče", "d": 1940.0, "say": ["The viewpoint on the left, the coast and the sea far below!", "Past the viewpoint, the Caribbean all the way to the horizon!", "No time to stop at the viewpoint today!"]},
       {"n": "Čez potok", "d": 2259.0, "say": ["Across the stream, it can be slippery here!", "Over the little stream in the gully, and climbing again!"]},
-      {"n": "Zaselek", "d": 2700.0, "say": ["Houses on the ridge, keep it tidy through here!", "Past the hamlet on the ridge, bananas in the gardens!"]},
+      {"n": "Anse La Verdue", "d": 2734.0, "say": ["Through Anse La Verdue, houses right by the road, keep it tidy!", "Into the hamlet of Anse La Verdue, bananas in the gardens!", "Past the houses of Anse La Verdue, high on the ridge!"]},
       {"n": "Dolina · 82 m", "d": 4040.0, "say": ["Down into the valley, the lowest point since the bay!", "The bottom of the valley, a stream under the road!", "Down in the valley, and the hairpin is coming!"]},
       {"n": "Serpentina", "d": 4200.0, "say": ["The hairpin! Hard on the brakes!", "Round the hairpin, and climb to the line!", "Tight hairpin, full lock, and power out!"]},
     ],

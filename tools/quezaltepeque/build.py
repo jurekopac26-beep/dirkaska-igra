@@ -256,9 +256,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd6dfe0, sun: 0xfff1d8, sunI: 1.12, sky: 0x8bb8e2, gnd: 0x5d7a3c, hemiI: 0.7, tint: [0.99, 1.01, 0.97], sat: 1.04, sunOff: [-58, 88, -36], split: [[0.97, 1.0, 1.04], [1.04, 1.01, 0.95]] },   // the valley under the San Salvador volcano: a humid tropical haze, a high sun
-    say: 'Quezaltepeque',
+    say: 'Quezaltepeque', rainP: 0.28,
     grassNat: 0.25, lawn: [0.96, 1.04, 0.9],
     zivali: { a: ['cow', 'egret'], t: ['palmHut'], open: true },
+    // the rain by the game's season (js/game.js RAIN_S; rainP above: the year's): the days with rain (1 mm or more) in the normals 1991-2020
+    // of the valley's station (Ilopango, ~25 km east; NOAA / MARN): 101 a year; May-August 60 of 123 (the game's summer), September-October
+    // 31 of 61 (autumn), November-April 10 of 181 (winter: the dry season)
+    rainSeason: { summer: 0.49, autumn: 0.51, winter: 0.06 },
     id: 'quezaltepeque', name: 'Quezaltepeque, Salvador', theme: 'quezaltepeque', laps: 3, halfWidth: 6,
     desc: %(desc)s,
     en: { name: 'Quezaltepeque, El Salvador', desc: %(desc_en)s },
@@ -279,11 +283,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.quezaltepeque.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
     wide: %(wide)s,   // the barriers back behind a wide verge by the main grandstand on the left of the main straight
-    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand on the left of the main straight, open blocks outside the long left (T4) and by the hairpin left (T9)
+    // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the main grandstand on the left of the main straight, open blocks outside the long left (T5) and on the bank by the viewpoint before the last hairpin (T11)
     stands: %(stands)s,
     zaslon: { d: -20, side: -1, off: 27.5 },   // the big screen (js/world-zaslon.js) by the main grandstand, turned towards the cars coming (node tools/zaslon-mesto.mjs quezaltepeque)
-    drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the straight to the west from Turn 7 to Turn 8, the main straight from Turn 13 to Turn 1
-    sectors: %(sectors)s,   // the three sectors of the timing screens: Turns 1-4, Turns 5-8, the chicane and the double right
+    drs: %(drs)s,   // the DRS zones: [turn, detection, activation (metres from that turn), the next turn]: the straight along the old lava flow from Turn 8 to Turn 9, the main straight from Turn 11 to Turn 1
+    sectors: %(sectors)s,   // the three sectors of the timing screens: Turns 1-4, Turns 5-9 (the long left to the long hairpin), Turns 10-11 (the two last hairpins)
     dem: %(dem)s,
     lc: %(lc)s,
     sk: %(sk)s,

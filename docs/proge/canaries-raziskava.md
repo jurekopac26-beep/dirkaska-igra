@@ -15,7 +15,9 @@ Vsi viri so že v `README.md` pod »Zasluge«.
 
 - Vas Canaries: 24–39 stavb do 80 m od ceste v prvih 200 m (raba tal: stanovanjsko); plaža na zahodu.
 - Potok pod cesto: 2.259 m (v gozdu) in 4.119 m (dolina, 82 m).
-- Zaselek na grebenu: ~16 stavb okoli 2.700 m (stanovanjsko); v OSM brez imena, zato splošno ime »Zaselek«.
+- Zaselek na grebenu: ~16 stavb okoli 2.700 m (stanovanjsko); OSM ga imenuje: vozlišče `place=hamlet` »Anse La Verdue« 17 m levo od ceste pri 2.734 m (stanovanjska raba »La Verdure« pri 2.644 m). Zato se ime Anse La Verdue pod uro premakne s 575 m (tam je le nekaj hiš 90 m nad zalivom, »Nad zalivom«) na 2.734 m (5. 12. 2026; odločitev A na kartici `canaries-anse`, 6. 12. 2026).
+- Razgledišči (OSM `tourism=viewpoint`): pri ~80 m (6 m levo, v vasi, ob imenu Canaries) in pri ~1.940 m (2 m levo, cesta 166 m, 750 m od obale): ime »Razgledišče«.
+- Vir: izvoz OSM `api.openstreetmap.org/api/0.6/map` (okvir −61,072/13,900 do −61,043/13,922), 5. 12. 2026; lokali, trgovine in imena cerkva izpuščeni (pravna varnost). Zaliva Anse des Canaries in Anse la Verdure sta več kot 60 m od ceste.
 
 ## Predpostavke (brez vira)
 
