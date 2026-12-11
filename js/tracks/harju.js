@@ -63,9 +63,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Harjun kuntoportaat","d":742,"say":["Past the top of the fitness steps, the hardest steps in town!","The ridge steps right beside the road, fans on every step!"]},
       {"n":"Vesilinna","d":775,"say":["Over the top to the Vesilinna water tower, tight left!","Sharp left at the water tower on the summit of the Harju!"]},
       {"n":"Harjun ulkoilupuisto","d":792,"say":["Through the Harju recreation park, pines everywhere!","Across the ridge park, the view over the lake from here!"]},
-      {"n":"Vrh Harju","d":830,"say":["Over the top of the Harju, the highest point of the stage!","The summit of the ridge, 144 metres up!"]},
       {"n":"Ihantolantie","d":839,"say":["And down Ihantolantie past the tower, steep and fast!","Plunging down the side of the ridge towards the stadium!"]},
       {"n":"Vesilinnan näkötorni","d":876,"say":["Under the observation deck of the water tower!","The view tower above, the whole town watching from up there!"]},
+      {"n":"Vrh Harju","d":917,"say":["Over the top of the Harju, the highest point of the stage!","The highest point of the road, 147 metres above the sea!"]},   // (the road's top by the heights above: ~37 m over the start, ~147 m a.s.l., docs/proge/harju.md)
       {"n":"Harjun stadion","d":1034,"say":["Down beside the Harju stadium, hard on the brakes!","Past the stadium, a tight right onto the gravel coming up!"]},
       {"n":"Obračališče","d":1232,"say":["The new section, tight and technical!","Round the island of the turning loop, a proper hairpin!"]},
       {"n":"Lasnica na vrhu","d":1412,"say":["Up to the hairpin at the top and back down!","The turnaround at the top, the crowd is right on the kerbs!"]},
