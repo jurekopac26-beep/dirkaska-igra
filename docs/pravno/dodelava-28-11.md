@@ -35,4 +35,4 @@ Komercialne vremenske in turistične strani kot opomba v raziskavi: #1222 pembre
 - #1201 sepang: »Malay Mail« (komercialni časopis) v virih raziskave.
 - #1245 ngorongoro: discoverafrica.com in mountain-forecast.com v vrstici »Podnebje«.
 - #1234 spa: weerplaza.nl kot vir padavin.
-- #1230 montreal: povezava na stran parka z imenom osebe v naslovu URL (`docs/proge/montreal.md`, »Viri«); komentar »Olympic rowing basin« v `js/world-montreal.js`.
+- [x] #1230 montreal: povezava na stran parka z imenom osebe v naslovu URL (`docs/proge/montreal.md`, »Viri«) na `main` ni več; komentar »Olympic rowing basin« v `js/world-montreal.js` → »rowing basin« (#1377).
