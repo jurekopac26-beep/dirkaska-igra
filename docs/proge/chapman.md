@@ -9,7 +9,7 @@ Cesta Chapman's Peak Drive na polotoku Cape Peninsula v Južnoafriški republiki
 - **Promet**: dvoboj z enim tekmecem po odprti cesti, **po levi**: navzgor vozijo po levi polovici, navzdol po desni (kot jo vidiš iz dirkalnika), umikajo se k levemu robu, kar stoji na cesti, obvozijo po desni, kolesarji vozijo ob levem robu. Vozijo avtomobili, kombiji, turistični avtobusi in veliko motoristov, ob robu kolesarji; tovornjakov ni (težka vozila na cesto ne smejo).
 - **Policija**: beg pred policijo do razgledišča; kot na Los Caracoles se pregon začne že na startu (na levi polovici ceste), pobegneš čez cilj (»Do razgledišča v …«). Drugo je kot na Vršiču (bodičasti trakovi, zapore, helikopter, motoristi, trki kot v GTA V, štiri težavnosti); patrulje imajo ob bokih moder pas z napisom POLICE.
 - **Levostranski promet je lastnost proge** (`leftHand: true` v `js/tracks/<id>.js`): `js/core.js` (`tfSide`) zrcali pasove, rob za umik, obvoz, avtobusne postaje, smernike, prehitevanje tekmeca (mimo počasnejših po desni, mimo nasproti vozečih po levi), neoznačeno patruljo in začetni položaj v begu pred policijo. Proge brez te lastnosti (Vršič, Los Caracoles) vozijo po desni kot prej.
-- Med vožnjo se pod uro izpišejo kraji (East Fort, Razgledišče, Cestninska postaja, Razgledišče · The Sentinel, Chapman's Peak · 153 m), komentator jih občasno omeni in ima na tej progi svoje stavke ob startu, cilju in pobegu.
+- Med vožnjo se pod uro izpišejo kraji (East Fort, Tabla o trdnjavi, Parkirišče nad zalivom, Razgledišče, Blackburn Kloof, Cestninska postaja, Mize pod pečino, Watervalletjie, Izogibališče s klopmi, Razgledišče · The Sentinel, Izogibališče pod goro, Počivališče nad morjem, Zadnje počivališče, Chapman's Peak · 153 m; v angleščini s prevedenimi opisnimi imeni), komentator jih občasno omeni in ima na tej progi svoje stavke ob startu, cilju in pobegu. Pred svežim startom prelet proge pokaže East Fort, razgledišče, Blackburn Kloof, cestninsko postajo, Watervalletjie in The Sentinel (`fly`).
 - **Oblika in višine**: sredinska črta je iz OpenStreetMap (zglajena, povprečno za 0,05 m, največ 1,6 m; dve enosmerni vozišči pri cestninski postaji sta v igri ena cesta). Višine so iz satelitskega višinskega modela Copernicus (drseča mediana na 200 m, zglajene). Cesta je v igri široka 13 m (prava je ožja, ~7 m; razširjena kot na drugih odprtih cestah, da je prostor za promet in prehitevanje).
 - **Izletna cona** (pravilo iz `CLAUDE.md`, izmera 2. 12. 2026): v igri ograja nikjer ni bliže kot 3 m od roba asfalta (0 % dolžine dirke; vsakih 5 m, črta ograje minus polovica ceste). Povprečno je 6,2 m levo in 6,7 m desno, najmanj 3,4 m (desno pri mostu 1605–1615 m, levo pri cestninski postaji 1899 m in zadnjih 500 m pred ciljem); na gorski strani (hribi levo na 99 %, desno na 38 % dolžine) se avto še vzpne po pobočju, dejansko povprečno 8,7 m levo in 7,4 m desno. Na resnični cesti (OpenStreetMap, © sodelavci OpenStreetMap, ODbL 1.0; polovica ceste 3,5 m) je ovir do 3 m od asfalta 1,5 % dolžine (obe strani 0,2 %): varnostna ograja pri 145–180 m, dve stavbi pri ~555 in ~585 m, cestninska postaja 1890–1905 m. Pečine in podporni zidovi v OSM niso vrisani tik ob cesti, zato je to spodnja meja. Pravilo je izpolnjeno.
 
@@ -29,5 +29,36 @@ Okolica:
 - **Hout Bay**: bele in kremaste hiše s sivimi in opečnatimi strehami po obrisih iz OpenStreetMap, plaža. Table so splošne ali s krajevnimi imeni (HOUT BAY, EAST FORT, THE SENTINEL, NOORDHOEK →), brez imen podjetij, lokalov, prireditev in znamk.
 - **Dirka**: start z lučmi nad Hout Bayem (START), modri portali kontrolnih točk z višino, cilj (FINISH) pri razgledišču z rjavo tablo CHAPMAN'S PEAK in višino, transparent HOUT BAY → CHAPMAN'S PEAK, gledalci ob startu, cilju, kontrolnih točkah in razgledih.
 - **Letni časi**: pozimi (letni čas Zima) na Rtu dobrega upanja ne sneži: pokrajina ostane zelena, namesto snega pada dež (svet z lastnostjo `noSnow`).
+- **Vreme in zvok** (dodelava 9. 12. 2026): dež na približno vsaki sedmi dirki (`rainP` 0,15; na Rtu je ~50–60 dni na leto z vsaj 1 mm dežja, skoraj vsi pozimi, glej raziskavo spodaj). Motor odmeva od skalnega useka na strani gore, šibkeje kot med stenami Los Caracoles, ker je na drugi strani morje (`js/sfx.js`, odmev 0,1).
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js chapman`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
+
+## Raziskava kraja (dodelava, 7. in 8. 12. 2026)
+
+Vsi kraji so iz OpenStreetMap (© OpenStreetMap contributors, ODbL), največ 60 m od ceste; mesta na progi so izmerjena na sredinski črti igre (ujemanje ceste iz OSM s progo: povprečno 0,6 m).
+
+| Kraj | m od starta | V OSM |
+|---|---|---|
+| East Fort | 521 | ruševine trdnjave (`historic=fort`), razgledišče ob ruševinah |
+| Tabla o trdnjavi | 585 | zgodovinska tabla (`tourism=information`, `board_type=history`) ob ruševinah, koš za smeti, parkirišče |
+| Parkirišče nad zalivom | 864 | parkirišče (`amenity=parking`, dostopno z vozičkom), prometna kamera na drogu, električne omarice |
+| Razgledišče | 1083 | tabla o opazovanju kitov, klopi za piknik |
+| Blackburn Kloof | 1610 | potok v grapi pod mostičkom (`bridge=yes`, 1605–1615 m) |
+| Cestninska postaja | 1899 | kabine na obeh voziščih, zapornice, pitna voda, počivališče |
+| Mize pod pečino | 2030 | dve mizi za piknik in koša na strani gore, 13–15 m od ceste |
+| Watervalletjie | 2320 | počivališče s klopmi in sanitarijami v gozdnati grapi |
+| Izogibališče s klopmi | 2532 | betonske mize s klopmi na obeh straneh izogibališča |
+| Razgledišče · The Sentinel | 2888 | počivališče s sanitarijami, pogled čez zaliv na The Sentinel |
+| Izogibališče pod goro | 3094 | dve mizi za piknik in koš na strani gore, parkirišče ob cesti |
+| Počivališče nad morjem | 3285 | počivališče, parkirišče in sanitarije na strani morja |
+| Zadnje počivališče | 4050 | mize za piknik in lesena klop z naslonom na strani morja, parkirišče |
+| Chapman's Peak · 153 m | 4649 | najvišja točka ceste (`tourism=viewpoint`), parkirišče za avtobuse, vetrna vreča |
+
+**Kraj** (preverjeno 9. 12. 2026; javni viri: geološki opisi polotoka Cape Peninsula na straneh narodnega parka Table Mountain in univerze v Cape Townu, podnebna povprečja južnoafriške vremenske službe 1961–1990 in novejša povprečja na podnebnih straneh):
+
+- **Kamnina**: cesta je vklesana ob stiku granita (Cape Granite, spodaj) in plasti skupine Table Mountain nad njim. V useku so najprej tanke rdečkaste in vijoličaste plasti muljevca in peščenjaka (formacija Graafwater, na polotoku nekaj deset metrov), nad njimi debele plasti svetlo sivega kremenovega peščenjaka (formacija Peninsula), ki tvori pečine. Igra to kaže kot siv granit spodaj in pasove rjavega peščenjaka višje (od ~110 m).
+- **Podnebje**: sredozemsko; dež pada skoraj samo pozimi (od maja do avgusta), poleti je suho (februar najbolj). V Cape Townu je ~50–60 dni na leto z vsaj 1 mm dežja, zato `rainP` 0,15 (kot Mount Baldy in Palomar).
+- **Rastje**: fynbos na granitu in peščenjaku (že v igri: protee, erike, restije, nizko grmičevje); drevesa samo v grapah (Watervalletjie) in pri Hout Bayu.
+
+Česar ni: cesta nima uradno oštevilčenih ovinkov (zato brez `turnNos`). Drugih poimenovanih krajev do 60 m od ceste OSM nima (preverjeno 8. 12. 2026 na vseh označenih točkah in poteh med startom in ciljem), zato je zanimivosti 14 in ne 15 kot pri Pikes Peaku. Izpuščeni so: počivališče z leseno brvjo 40 m za cestninsko postajo (preblizu nje), mize ob Watervalletjieju (del tega počivališča) in spominsko kolo ob cesti na 2774 m (spomin na ponesrečenega kolesarja, ni za komentatorja).
+
