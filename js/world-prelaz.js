@@ -237,6 +237,39 @@
     roofs: [[0.6, 0.17, 0.14], [0.2, 0.36, 0.27], [0.22, 0.33, 0.5], [0.34, 0.35, 0.37], [0.5, 0.27, 0.18]],   // (the coloured metal of the village's roofs)
     sheep: 1, portal: 2, power: 1, hotels: 1, chairs: 1,
     far: { lo: [0.43, 0.47, 0.27], hi: [0.47, 0.45, 0.42], dw: [0.23, 0.3, 0.17], snow: 3350, tree: [1900, 1650], fc: [0.19, 0.27, 0.15], rk: [2700, 3100], dwb: [1900, 2100, 2500, 2300] },
+    // Kali Gandaki (the gorge between Dhaulagiri and Annapurna, Nepal): an arid, high valley in the rain shadow of the peaks — bare brown and grey
+    // rock walls, long fans of pale scree, only thin dry grass and sparse scrub on the benches, no forest down here; the river's grey braids far
+    // below, the snow of the great massifs only high above the gorge; dusty stone-and-metal houses at the villages, no cable car, no tunnel portal
+    kaligandaki: {
+      seed: 4300, board: 'KALI GANDAKI', sub: 'MYAGDI · NEPAL', banner: ['KALI GANDAKI', 'KOPCHEPANI · 1.672 m'],
+      grass: [0.5, 0.48, 0.3], grassDry: [0.6, 0.55, 0.36], grassLush: [0.4, 0.5, 0.26], shrub: [0.3, 0.32, 0.2],
+      rock: [0.55, 0.5, 0.42], rockWarm: [0.62, 0.52, 0.4], lichen: [0.45, 0.44, 0.36], scree: [0.66, 0.6, 0.5],
+      sat: 0.5, satV: 1.25, snowLine: 4200, snowC: [1.0, 1.02, 1.06],
+      rockCols: [[0.52, 0.48, 0.42], [0.58, 0.52, 0.44], [0.46, 0.43, 0.4], [0.62, 0.54, 0.44], [0.5, 0.46, 0.42], [0.56, 0.5, 0.43]],   // (the gorge's rock: brown and grey, warmed by the sun)
+      centre: [0.92, 0.92, 0.88], dash: [3, 6], solidNear: 60,   // (white centre line, as the country's markings (World.cesta CRTE): dashed 3 m / 6 m, solid through the hairpins)
+      chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.6, 0.54, 0.44],
+      fans: [[0.84, 0.14, 0.14], [0.95, 0.5, 0.12], [0.95, 0.95, 0.95], [0.12, 0.3, 0.62], [0.2, 0.5, 0.32], [0.98, 0.82, 0.12], [0.12, 0.14, 0.2], [0.55, 0.5, 0.42]],
+      cars: [[0.85, 0.85, 0.82], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.68, 0.6]],
+      roofs: [[0.5, 0.42, 0.32], [0.58, 0.5, 0.4], [0.4, 0.4, 0.42], [0.36, 0.3, 0.24]],
+      sheep: 1, portal: 0, far: { lo: [0.5, 0.44, 0.32], hi: [0.56, 0.5, 0.42], dw: [0.3, 0.4, 0.5], snow: 4200 },
+    },
+    // Limalimo (the Simien escarpment, Ethiopia): the B30 in its hairpins under the basalt walls of the escarpment, the highland grass gold and
+    // straw-coloured in the dry season (December), dark green scrub and lone trees in the gullies, the dark basalt of the traps in crags and
+    // ledges, weathered red-brown, the red soil and scree under the walls; no snow (the line far above the tops); tin and thatch roofs of the
+    // farms; generic signs (no name of a park office, a lodge or a builder of the road), the white centre line of the country's roads
+    limalimo: {
+      seed: 5300, board: 'LIMALIMO', sub: 'SIMIEN', banner: ['SIMIEN', '3 SERPENTINES · LIMALIMO'],
+      grass: [0.62, 0.55, 0.31], grassDry: [0.74, 0.63, 0.38], grassLush: [0.44, 0.47, 0.22], shrub: [0.2, 0.26, 0.12],
+      rock: [0.34, 0.31, 0.29], rockWarm: [0.46, 0.34, 0.26], lichen: [0.4, 0.38, 0.31], scree: [0.52, 0.41, 0.32],
+      sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
+      rockCols: [[0.3, 0.28, 0.27], [0.36, 0.32, 0.29], [0.26, 0.25, 0.25], [0.44, 0.34, 0.27], [0.39, 0.36, 0.33], [0.33, 0.3, 0.26]],   // (the basalt: near black, weathered red-brown, dusty)
+      centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed, solid through the hairpins)
+      chev: ['#111111', '#f2d21a'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.44, 0.36],
+      fans: [[0.95, 0.95, 0.93], [0.16, 0.42, 0.24], [0.9, 0.76, 0.16], [0.72, 0.16, 0.14], [0.2, 0.3, 0.6], [0.5, 0.36, 0.22], [0.12, 0.12, 0.14], [0.86, 0.84, 0.78]],
+      cars: [[0.9, 0.9, 0.88], [0.16, 0.3, 0.62], [0.82, 0.82, 0.8], [0.18, 0.18, 0.2], [0.55, 0.56, 0.58], [0.7, 0.62, 0.5]],
+      roofs: [[0.62, 0.63, 0.64], [0.5, 0.32, 0.22], [0.56, 0.48, 0.3], [0.44, 0.45, 0.47]],
+      sheep: 1, portal: 0, far: { lo: [0.6, 0.53, 0.32], hi: [0.4, 0.34, 0.3], dw: [0.3, 0.33, 0.18], snow: 9000 },
+    },
   };
 
   let L = PL_LOOK.furka;   // (the look of the build under way)
@@ -569,9 +602,10 @@
         const on = plTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; else nFar++;
         const m = new THREE.Mesh(plTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
-      const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 });
+      const wMat = new THREE.MeshPhongMaterial({ map: (L.water || {}).map === false ? null : tex.water, vertexColors: true, shininess: 70, specular: 0x2a3a44 });
+      if (!wMat.map) wMat.customProgramCacheKey = () => 'water|silt';   // (water.map false: a silty river's own colour, not the lake's blue picture; the key: the ambience still hears it)
       for (const Lk of P.lakes) {   // a 4 m grid near the road, 8 m farther out: the glacial lake's deep blue-green, paler at the shore, the sky in it
-        const deep = [0.05, 0.2, 0.26], shal = [0.22, 0.4, 0.4], sky = [0.5, 0.62, 0.74];
+        const Wc = L.water || {}, deep = Wc.deep || [0.05, 0.2, 0.26], shal = Wc.shal || [0.22, 0.4, 0.4], sky = Wc.sky || [0.5, 0.62, 0.74];   // (L.water: a river's own)
         const g = new GB(true), uv = (q) => [q[0] / 14, -q[2] / 14], cc = new Map();
         const wc = (x, z) => { const key = Math.round(x) + ',' + Math.round(z); let c = cc.get(key); if (c) return c;
           const e = API.vrWater(x, z).e, ks = 0.35 * sstep(0.55, 0.8, P.n2(x * 2.2, z * 2.2)); c = [0, 1, 2].map(k => lerp(lerp(shal[k], deep[k], sstep(2, 26, e)), sky[k], ks)); cc.set(key, c); return c; };

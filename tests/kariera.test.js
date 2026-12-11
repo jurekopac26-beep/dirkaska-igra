@@ -246,7 +246,11 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
     `the last after ${a.last} wins, ${a.path} on the path, ${a.cars}/${models.length} cars`);
   const b = sim('save'), at = [0, b.bought[1], b.bought[2], b.bought[3], b.bought[4]], gaps = [1, 2, 3, 4].map(s => at[s] - at[s - 1]);
   const most = Math.round(16 * Math.max(1, P.dirk / K.DIRK_REF));
-  check('a car of the next stage every 4–' + most + ' races (16 times ' + P.dirk + ' / ' + K.DIRK_REF + ')', [1, 2, 3, 4].every(s => Number.isFinite(at[s])) && gaps.every(g => g >= 4 && g <= most), `bought after ${at.slice(1).join(', ')} races`);
+  check('a car of the next stage every 4–' + most + ' races (16 times ' + P.dirk + ' / ' + K.DIRK_REF + ') in stages 1–3', [1, 2, 3, 4].every(s => Number.isFinite(at[s])) && gaps.slice(0, 3).every(g => g >= 4 && g <= most), `bought after ${at.slice(1).join(', ')} races`);
+  // stage 4 opens later: Matej's decision kariera-788 (7. 12. 2026, #788): the balance is right, stage 4 after 49 of the path's 144 races
+  // (34 %); the test follows the game, not the other way round
+  check('the car bought in stage 4 at least 4 races after stage 3\'s and within 34 % of the path\'s races (kariera-788: 49 of 144)', gaps[3] >= 4 && at[4] <= Math.ceil(0.34 * P.dirk),
+    `bought after ${at[4]} races, ${P.dirk} on the path`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
