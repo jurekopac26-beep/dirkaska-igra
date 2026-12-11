@@ -45,14 +45,21 @@ def sd(x, z):   # metres after the start line and to the right of the travel dir
     return float(CUM[i]), float(((x - P[i, 0]) * -tz + (z - P[i, 1]) * tx) / tl)
 
 # ---- names on the HUD ([label, s, the commentator's lines]): plain descriptions only, no names of people, firms, races or the circuit
-# (CLAUDE.md, Pravna varnost); four lefts in two half circles, the back straight, the dogleg of the front straight ----
+# (CLAUDE.md, Pravna varnost); four lefts in two half circles, the back straight, the dogleg of the front straight; the pit lane's exit
+# (PIT: -230 .. 170 m, OSM's pit lane w677361305) ----
 NAMES = [
+    ('Glavna tribuna', 60, ['Past the main grandstand and its suites!', 'The big curved grandstand on the right!', 'Right under the suites of the main grandstand!']),
+    ('Izhod iz boksov', 175, ['Out of the pit lane, mind the cars on the racing line!', 'The pit exit, the cars rejoining on the inside!', 'Past the end of the pit lane, Turn 1 is next!']),
     ('Prvi levi', 330, ['Into Turn 1, the first of the lefts!', 'Down into Turn 1!', 'Turn 1, keep it low on the line!']),
     ('Drugi levi', 450, ['Through Turn 2 onto the back straight!', 'Out of Turn 2, foot down!', 'Turn 2, the exit matters here!']),
-    ('Zadnja ravnina', 640, ['Flat out down the back straight!', 'The back straight, look for the draft!', 'Side by side down the back straight!']),
-    ('Tretji levi', 900, ['Into Turn 3!', 'Brake and turn in for Turn 3!', 'Turn 3, the far end of the oval!']),
+    ('Notranja proga', 540, ['The twisty road of the infield peels off on the left!', 'Past the infield road, where the road course turns in!', 'The infield road on the left, not for us today!']),
+    ('Zadnja ravnina', 610, ['Flat out down the back straight!', 'The back straight, look for the draft!', 'Side by side down the back straight!']),
+    ('Predor', 690, ['Over the little tunnel under the back straight!', 'Right over the service tunnel!', 'Down the back straight, over the tunnel!']),
+    ('Tretji levi', 900, ['Into Turn 3, past the tower in the infield!', 'Brake and turn in for Turn 3!', 'Turn 3, the far end of the oval!']),
     ('Četrti levi', 1000, ['Turn 4, the last of the lefts!', 'Through Turn 4 towards the line!', 'Out of Turn 4 onto the front straight!']),
-    ('Lomljena ravnina', 1240, ['Through the dogleg of the front straight!', 'The kink in front of the grandstand!', 'Flat through the dogleg!']),
+    ('Vhod v bokse', 1120, ['The pit lane opens on the left!', 'Past the way into the pits!', 'The pit lane on the inside, the crews are waiting!']),
+    ('Lomljena ravnina', 1240, ['Through the dogleg of the front straight!', 'The kink in front of the little stand!', 'Flat through the dogleg!']),
+    ('Most nad progo', 1265, ['Under the gantry of the tower!', 'Under the bridge, towards the line!', 'Through under the tower\'s gantry!']),
 ]
 # the apexes of Turns 1-4 (their number boards): the two half circles at the ends of the oval
 TURNS = [330, 450, 900, 1000]
@@ -152,7 +159,36 @@ def scenery():
         q = mv(r[-1])
         if r[0] == 'service': svc += [len(q) // 2] + q
         elif r[0] == 'track': trk += [len(q) // 2] + q
-    return D, LC, dict(bld=bld, svc=svc, trk=trk)
+    return D, LC, dict(bld=bld, svc=svc, trk=trk, ind=industry(svc))
+
+
+# ---- the industrial estates north and east of the circuit: OSM's landuse=industrial where ESA WorldCover (10 m) has it built up. OSM has
+# no building outlines there, so the halls are an approximation: low halls on a grid along the estates' blocks (the eastern estate's long
+# axis, ~53 deg from east towards south; the northern one's is square to it), each one only where its whole footprint is built-up
+# industrial land, 70-330 m from the track and at least 12 m from a service road: [x, z, length, width, angle (deg), height] ----
+def industry(svc, ang=53.0, pu=44.0, pv=32.0):
+    g1, a1 = grid('lc'); g2, a2 = grid('lu')
+    m = ndimage.binary_opening((a1 == 50) & (a2 == 2), iterations=1)
+    lab, n = ndimage.label(m); sz = ndimage.sum(m, lab, range(1, n + 1)); m = np.isin(lab, 1 + np.nonzero(sz >= 100)[0])
+    inside = lambda x, z: bool(m[int((z - g1['z0']) // g1['cell']), int((x - g1['x0']) // g1['cell'])]) if 0 <= (z - g1['z0']) / g1['cell'] < m.shape[0] and 0 <= (x - g1['x0']) / g1['cell'] < m.shape[1] else False
+    roads = []; i = 0
+    while i < len(svc): k = svc[i]; roads += [svc[i + 1 + 2 * j: i + 3 + 2 * j] for j in range(k)]; i += 1 + 2 * k
+    roads = np.array(roads) if roads else np.zeros((0, 2))
+    ys, xs = np.nonzero(m); X = g1['x0'] + (xs + 0.5) * g1['cell']; Z = g1['z0'] + (ys + 0.5) * g1['cell']
+    a = math.radians(ang); ux, uz, vx, vz = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+    U = X * ux + Z * uz; V = X * vx + Z * vz; rng = np.random.default_rng(1859); out = []
+    for jv in range(int(V.min() // pv), int(V.max() // pv) + 1):
+        for ju in range(int(U.min() // pu), int(U.max() // pu) + 1):
+            u = (ju + 0.5 + (0.25 if jv & 1 else 0)) * pu + rng.uniform(-3, 3); v = (jv + 0.5) * pv + rng.uniform(-2, 2)
+            l = rng.uniform(22, 36); w = rng.uniform(14, 24); h = rng.uniform(6, 9.5); r = rng.random()
+            x = u * ux + v * vx; z = u * uz + v * vz
+            if r < 0.12: continue   # (a yard, a lot of its own)
+            if not all(inside(x + ux * su * (l / 2 + 2) + vx * sv * (w / 2 + 2), z + uz * su * (l / 2 + 2) + vz * sv * (w / 2 + 2)) for su in (-1, 0, 1) for sv in (-1, 0, 1)): continue
+            dl = np.hypot(P[:, 0] - x, P[:, 1] - z).min()
+            if dl < 70 + l / 2 or dl > 330 - l / 2: continue   # (the world's ground reaches surely 330 m from the track: none past it)
+            if len(roads) and np.hypot(roads[:, 0] - x, roads[:, 1] - z).min() < 12 + l / 2: continue
+            out += [round(float(x), 1), round(float(z), 1), round(float(l), 1), round(float(w), 1), ang, round(float(h), 1)]
+    return out
 
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the low hills and the sierras round the valley of Aguascalientes) ----
@@ -209,7 +245,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-aguascalientes.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells,
   // heights above the finish line), land cover (lc, 16 m cells: 0 the dry grass and the fields, 1 the trees, 2 the scrub, 3 the villages
   // and the car parks: ESA WorldCover, the canopy height and OSM), and sk: the buildings by the circuit (bld: [x, z, length, width, angle
-  // (deg), height]: OSM), the service roads round the circuit (svc, trk: [points, x, z, ...]: OSM); the horizon (far: the highest ground
+  // (deg), height]: OSM), the service roads round the circuit (svc, trk: [points, x, z, ...]: OSM), the halls of the industrial estates north
+  // and east of it (ind: the same six numbers; OSM's landuse=industrial where ESA WorldCover has it built up, an approximation: OSM has no
+  // building outlines there); the horizon (far: the highest ground
   // in rings round the circuit, Copernicus DEM, for Riverside's rsFar).
   // The names: plain descriptions only (no names of people, firms, races or the circuit).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
@@ -219,13 +257,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xdcdcd4, sun: 0xfff3dc, sunI: 1.2, sky: 0x6ea4de, gnd: 0x8c7d52, hemiI: 0.66, tint: [1.03, 1.0, 0.94], sat: 0.98, sunOff: [-58, 92, -30], split: [[0.97, 1.0, 1.05], [1.05, 1.01, 0.93]] },   // the high plateau of Aguascalientes: thin dry air, a strong sun, golden dry grass
-    say: 'Aguascalientes',
-    grassNat: 0.45, lawn: [1.06, 1.0, 0.8],
+    say: 'Aguascalientes', rainP: 0.15,
+    cloudTh: 0.16, grassNat: 0.45, lawn: [1.06, 1.0, 0.8],
     zivali: { a: ['coyote', 'hare', 'horse'], t: ['windpump', 'waterTank'], open: true },
     id: 'aguascalientes', name: 'Aguascalientes, Mehika', theme: 'aguascalientes', laps: 5, halfWidth: 7,
     desc: %(desc)s,
     en: { name: 'Aguascalientes, Mexico', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.1, inner: 4.2, side: 6, gradeForce: true, elevSmooth: 10, realKm: %(real)s, runoffTarmac: true,
+    alt: [%(alt)s, %(alt)s],   // the finish line's height above the sea (m; Copernicus DEM): a lap, so the start's and the finish's the same (Core's altAt: the road's own rise and fall round it)
+    // the commentator's own lines here (game.js ownLine): the welcome and the start of a race round the oval, the high plateau's thin air
+    comm: {
+      intro: ["Welcome to {track}! {laps} laps of the oval, {cars} cars, and you line up {grid} on the grid.", "Good day from the high plateau of central Mexico, almost nineteen hundred metres up. {laps} laps, four lefts each, and you start {grid}.", "Here we are at {track}! Thin air, a short oval and {cars} cars. {laps} laps, and you start {grid}."],
+      introOne: ["Welcome to {track}! One lap of the oval, four lefts, and you start {grid}.", "Here we are on the high plateau. One lap, a full field, and you line up {grid}."],
+      go: ["Lights out, and away they go towards Turn 1!", "And they're off! Four lefts and the dogleg, lap after lap!", "Green light! The pack charges past the grandstand!", "Go, go, go! The race is on, high on the plateau!"],
+    },
     elev: AG_H.map((h, i) => [i / AG_H.length, h / 10]),
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
@@ -253,11 +298,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (LEN / 1000), lbh=lbh, h0='%.1f' % H0, hmin='%.0f' % H.min(), hmax='%.0f' % H.max(), desc=json.dumps(DESC, ensure_ascii=False),
-           desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
+           desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, alt='%.0f' % H0, names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), pads=json.dumps([[o, mv(q)] for o, q in json.load(open(os.path.join(HERE, 'pads.json')))['pads']], separators=(', ', ': ')).replace(', ', ',').replace('],[', '], ['), tunnel=json.dumps(mv(json.load(open(os.path.join(HERE, 'pads.json')))['tunnel'])).replace(' ', ''), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'aguascalientes.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights (%.1f .. %.1f m above the finish line, %.1f m a.s.l.);' % (hk.min() - H0, hk.max() - H0, H0),
-          'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6,
+          'dem', D['nx'], 'x', D['nz'], 'lo %.1f step %.2f' % (D['lo'], D['step']), '; lc', LC['nx'], 'x', LC['nz'], len(LC['rle']), 'chars; buildings', len(SK['bld']) // 6, '; halls', len(SK['ind']) // 6,
           '; service roads', sum(1 for _ in svc_iter(SK['svc'])), '; tracks', sum(1 for _ in svc_iter(SK['trk'])))
     g = np.abs(np.roll(H, -2) - np.roll(H, 2)) / (4 * STEP); print('  steepest grade %.1f %% at s %.0f' % (g.max() * 100, CUM[int(g.argmax())]))
     for k, v in (('dem', D), ('lc', LC), ('sk', SK), ('far', FAR)): print('  %-4s %5d KB' % (k, len(js(v).encode()) // 1024))
