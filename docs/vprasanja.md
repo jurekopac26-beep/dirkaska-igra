@@ -175,6 +175,17 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `dd-portomoniz`
+
+Porto Moniz, dan dirke (`js/world-portomoniz-dan.js`, `docs/proge/portomoniz-dan-dirke.md`). Po virih na tej cesti (ER101) vsako jesen regionalna dirka v hrib, cesta za dan zaprta; redarji v oranžnem z gasilnikom, gume in bale na zunanji strani ovinkov, trak na stebričkih, beli šotori na startu, reševalno vozilo, gasilci, policijski avto. Brez gledalcev in napisov. Obremenitev (vzorec 1, najbolj poln): klici 305 → 308 (osnovna proga že nad 300), oglišča 883,8k → 898,6k od 900k. Slike: `docs/slike/portomoniz-dan-dirke/<A|B|C>-15.webp` (start), `-670.webp` (prvi ovinek). Kaj naj bo?
+
+1. A skromno: zapori, redarji pri ovinkih, stožci, reševalno vozilo, policija, gasilski terenec.
+2. **B srednje (priporočeno, v kodi)**: A + gume v ovinkih, trak na startu in razglediščih, redar na ~350 m, šotor in WC za startom, ograje na cilju.
+3. C polno: B + bale, servisni kombiji, gasilsko vozilo, oder za kamero.
+4. Ne, brez dneva dirke.
+
+En »ok« = B.
+
 ### `aguascalientes-dan-dirke`
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
