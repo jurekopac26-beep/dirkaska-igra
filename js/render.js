@@ -3855,7 +3855,7 @@ const Render = (function () {
     if (!world.wetMats) {   // (found once per world)
       const maps = [tex.asphalt, tex.paving, tex.curb, tex.makadam].filter(Boolean), L = world.wetMats = [];
       world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
-        if (!m.color || !(maps.includes(m.map) || m.userData.wear) || L.includes(m)) continue;   // (and the road's wear: its patches and cracks)
+        if (!m.color || !(maps.includes(m.map) || m.userData.wear || m.userData.wet) || L.includes(m)) continue;   // (and the road's wear: its patches and cracks; userData.wet: a world's own dirt road, darker in the rain without the asphalt's look)
         if (!m.userData.dry) m.userData.dry = m.color.clone();
         L.push(m); } });
     }

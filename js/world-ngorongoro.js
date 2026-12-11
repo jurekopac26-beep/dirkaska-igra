@@ -714,7 +714,7 @@
        rim road before the start the red-brown murram, ruts in it (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const setT = ngSettTex(), aMat = new THREE.MeshLambertMaterial({ map: setT, vertexColors: true }); aMat.userData.wear = true; out.asphaltMat = aMat;   // (wear: the rain darkens it as a road)
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true }), mMat = gMat.clone(); mMat.userData.wet = true;   // (the murram its own material, darker in the rain, js/render.js applyRoad; the verges' grass stays as the land beside it)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.45, iSet = T.idx(sStart - 2);
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
@@ -750,7 +750,7 @@
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
-        addM(gr, aMat); addM(gm, gMat); addM(gv, gMat);
+        addM(gr, aMat); addM(gm, mMat); addM(gv, gMat);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -793,7 +793,7 @@
           }
         }
         const sm = addM(gs, new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
-        if (sm) { sm.renderOrder = -1; sm.name = 'sideRoads'; }
+        if (sm) { sm.renderOrder = -1; sm.name = 'sideRoads'; sm.material.userData.wet = true; }   // (the side roads' murram wet as the run-up's)
       }
     }
 

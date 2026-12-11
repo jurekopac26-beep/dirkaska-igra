@@ -28,7 +28,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Silkeborg',
     grassNat: 0.5, lawn: [0.98, 1.0, 0.9],
     zivali: { a: ['roe', 'hare', 'fox'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },
-    id: 'silkeborg', name: 'Silkeborg, Danska', theme: 'silkeborg', laps: 6, halfWidth: 5.5,
+    id: 'silkeborg', name: 'Silkeborg, Danska', theme: 'silkeborg', defSeason: 'winter', laps: 6, halfWidth: 5.5,
     desc: "Kratko, zavito dirkališče na peščeni resavi pri Silkeborgu na Jutlandiji: 2,3 km, 16 ovinkov in skoraj brez ravnih odsekov. Dvojni levi na koncu ciljne ravnine, ostri levi pri tribunah, dvojni desni in S-zavoji na notranjem delu, dolgi levi ob borovem gozdu, ovinek pri prazgodovinski gomili in hitri zadnji ovinek. Ob progi pesek, resa in borovci, boksi ob ciljni ravnini (zapelji vanje in mehaniki ti popravijo avto).",
     en: { name: 'Silkeborg, Denmark', desc: "A short, twisty circuit on the sandy heath by Silkeborg in Jutland: 2.3 km, 16 corners and hardly a straight. The double left at the end of the finish straight, the hard left by the grandstands, the double right and the esses in the infield, the long left along the pine woods, the corner by the prehistoric burial mound and the fast last corner. Sand, heather and pines by the track, the pits along the finish straight (drive in and the mechanics fix your car)." },
     start: [0, 0], runoff: 1.1, inner: 4, side: 7, gradeForce: true, elevSmooth: 10, realKm: 2.3,
