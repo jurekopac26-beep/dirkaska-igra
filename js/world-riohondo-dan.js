@@ -25,7 +25,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const API = World.api, { TAU, box, campLot, cone, crAt, crowdPut, cyl, nrGround, nrNear, nrSlope, parkedCar, rng } = API;
+  const API = World.api, { box, campLot, cone, crAt, crowdPut, cyl, nrGround, nrNear, nrSlope, parkedCar, rng } = API;
 
   const MOZNOST = 'C';   // default C (Matej, 9. 12.): 'A' the service and three small camps, 'B' the service only, 'C' the service and a big camp
 
