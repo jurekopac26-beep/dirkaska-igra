@@ -4847,6 +4847,10 @@ const Core = (function () {
     const pa = T.pitAt(o.q.s); if (!pa || !(o.q.d * pa.sd > pa.lout) || o.pitDone) return false;
     const bo = race._boxD(o); return bo != null && bo !== race._boxD(c);
   }
+  // def.aiPace (quicker rivals on a track with room for them) is for the dry: in the rain it fades to 1 with the rain, the wet
+  // profile has no room left for it (nring in the rain: rivals off the road at s~7200-7310 with it, none without; review #1333)
+  function aiPaceK(T, c, rain) { const P = T.def.aiPace; if (!P) return 1; const a = P[c.phys] || P.cs || 1; return 1 + (a - 1) * (1 - clamp(+rain || 0, 0, 1)); }
+
   function aiControl(c, race, dt) { const R0 = RAND; RAND = race.rnd || MR; try { aiDrive(c, race, dt); } finally { RAND = R0; } }   // (the AI's reactions and mistakes: the race's numbers, rand)
   function aiDrive(c, race, dt) {
     const T = race.track, M = c.m, A = c.assist, RL = c.uRl || T.rl;   // (the racing line, or the player's: Race._voznja)
@@ -4986,7 +4990,7 @@ const Core = (function () {
     // skill > 1 (hard): faster in the quicker corners and on the brakes, but no faster than the profile through the slowest hairpins,
     // where the cars would only slide wide (tested per car model at the limit)
     const vpA = (c.vprof || race.vprof)[ia], offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
-    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1));   // (def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
+    let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer ? 1 : aiPaceK(T, c, race.rain));   // (def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
     if (sk > 1 && offLine) sk = 1 + (sk - 1) * 0.3;   // away from the ideal line (overtaking, defending, knocked aside) the extra pace is not there
     let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));
     if (c.uT) {   // the player's driving (Race._voznja): their pace here (uT), on the line up to VZ_CAP over its profile; off it as its own skill's
@@ -5000,6 +5004,10 @@ const Core = (function () {
     if (c.wreck && c.wreck.nL) vT *= Math.sqrt(1 - 0.175 * c.wreck.nL);   // a kit vehicle on a hub or two (LOSTW): each wheel gone costs ~17.5 % of its grip
     // if displaced from line, be a little more careful
     if (offErr > 2.5) vT *= 0.94;
+    // in the rain, displaced from the line (avoiding a car alongside, knocked aside): no throttle for the faster profile ahead until back
+    // on it, only the profile where it is; the wet profile has no margin left for the other line (nring in the rain: a rival swung out of
+    // Kallenhard on the throttle, 1.7 m past the edge; PR #1367)
+    if (offErr > 2.5 && race.rain > 0.02) vT = Math.min(vT, (c.vprof || race.vprof)[q.i] * 0.94);
     if (c.passing) vT *= 1.01;
     else if (c.aiThreat && !c.isPlayer && !c.pitWant && !c.inPit && c.aiGap < 22 && txv('aiPush', 0, NVK.aiPush, c) > 0) vT *= 1 + txv('aiPush', 0, NVK.aiPush, c);   // (the new physics: right behind a car, pressing it, in a tight train as in the reference video; the following below holds it a car's length behind)
     if (c.alSq) vT = Math.min(vT, Math.max(0, c.alSq.vl - 2));   // (squeezed alongside a car ahead: drop in behind it)
@@ -5077,6 +5085,9 @@ const Core = (function () {
     const ab = Math.abs(c.beta);
     if (c.vl > 6) { const ex = ab - Math.abs(c.csAT || 0) - 0.12; if (ex > 0) thr *= clamp(1 - ex * 4, 0.3, 1); }
     if (c.spin > 0.05) thr *= 0.8;
+    // in the rain, the steering at its limit (the car cannot hold the line it is on): off the throttle until the slide is caught, else it
+    // carries the car wide (nring in the rain: a rival held 0.8 throttle through a 1.5 s slide at full lock, 1.4 m past the edge; PR #1367)
+    if (race.rain > 0.02 && c.vl > 12 && Math.abs(c.inSteer) > 0.95) thr *= offErr > 1.5 || ab > Math.abs(c.csAT || 0) + 0.04 ? 0 : 0.8;
     if (race.tf && v > 3 && race.tf.aeb(c)) { thr = 0; brk = 1; }   // (the open road: about to touch something ahead: stop)
     // off-track: slow down a bit & aim back
     if (c.parkS != null) {   // the race up the road is over for this car: roll up to its slot at the side of the road and stay there
@@ -7743,7 +7754,7 @@ const Core = (function () {
         const uRl = uLim ? new Float32Array(N) : R.rl;   // (a car that keeps to the road: the profile's line, one array for all of them)
         // (the style: the car's own share of its profile, as aiDrive's: its skill to its cap, the track's own pace for the rivals)
         let sv = sss.get(vp); if (!sv) { sv = new Float64Array(N); for (let i = 0; i < N; i++) sv[i] = sstep(11, 24, vp[i]); sss.set(vp, sv); }
-        const sk0 = Math.min(c.skill || 1, cap) * (T.def.aiPace ? (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1) : 1), so = (i) => sk0 <= 1 ? sk0 : 1 + (sk0 - 1) * sv[i];   // (at sample i)
+        const sk0 = Math.min(c.skill || 1, cap) * aiPaceK(T, c, this.rain), so = (i) => sk0 <= 1 ? sk0 : 1 + (sk0 - 1) * sv[i];   // (at sample i)
         for (let i = 0; i < N; i++) {
           const dd = R.dd[i], j = R.gOf[i];
           if (uLim && j >= 0 && goes[j]) {   // (over the verge here, as the player)

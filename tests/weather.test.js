@@ -3,7 +3,8 @@
 // and grip; the tyres (Race opts tyres: slicks and rain tyres, their grip on a dry and a wet road, their wear); a changing weather (Race
 // opts weather: the rain starts or stops during the race, the water on the road follows it, the racing line dries first and grips
 // better); the AI's pit stops for the right tyres (no more than three cars on their way in at a time, none stuck in the pit lane); winter
-// (Race opts winter: less grip, a snowy gravel road much less); a race without these options as before (the golden references hold the rest).
+// (Race opts winter: less grip, a snowy gravel road much less); a race without these options as before (the golden references hold the rest);
+// a track's quicker rivals (def.aiPace) in the rain: as much less quicker as it rains, in a full rain as without it.
 //   node tests/weather.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -119,6 +120,23 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
 {
   const T = track('rbring'), r = new C.Race(T, { numAI: 2, playerGrid: 3, laps: 1, playerModel: C.MODELS[4], phys: 'cs', seed: 3, rain: 1 });
   check('without tyres and a changing weather: as before (no tyres on the cars, the rain\'s grip for all)', !r.wst.on && r.cars.every(c => !c.ty && Math.abs(c.wet - 0.65) < 1e-9) && r.water === 1, '');
+}
+
+// 8. a track's quicker rivals (def.aiPace, the Nürburgring) are for the dry: the bonus fades with the rain, in a full rain they drive
+// exactly as without it (the wet profile has no room left for it: with it they left the road, review #1333)
+{
+  const D = C.TRACKS.find(d => d.id === 'nring'), T1 = new C.Track(D), T0 = new C.Track(Object.assign({}, D, { aiPace: null }));
+  const run = (T, rain) => {
+    Math.random = seeded(7);
+    const r = new C.Race(T, { numAI: 6, playerGrid: 7, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 3, difficulty: 2, flying: 3, damage: 0, rain, repro: true });
+    r.start(); const ai = r.cars.filter(c => !c.isPlayer), d0 = ai.map(c => c.dist);
+    for (let t = 0; t < 30; t += DT) { C.aiControl(r.player, r, DT); r.step(DT); }
+    return ai.reduce((s, c, i) => s + c.dist - d0[i], 0) / ai.length;
+  };
+  const g = [0, 0.5, 1].map(rain => run(T1, rain) / run(T0, rain) - 1);
+  check('def.aiPace in the rain: the rivals quicker in the dry (over 2 %), less so in a half rain, in a full rain as without it',
+    D.aiPace && D.aiPace.cs > 1 && g[0] > 0.02 && g[1] > 0.005 && g[1] < g[0] * 0.8 && Math.abs(g[2]) < 1e-9,
+    `their way in 30 s with it: +${(g[0] * 100).toFixed(2)} % dry, +${(g[1] * 100).toFixed(2)} % rain 0.5, ${(g[2] * 100).toFixed(2)} % rain 1`);
 }
 
 console.log(`\n${n - bad}/${n} passed`);
