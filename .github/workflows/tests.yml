@@ -117,7 +117,8 @@ jobs:
   node:
     name: Fizika, AI in dirke
     needs: koda
-    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' }}
+    # (Matej 10. 12. 2026: na pull requestu ne teče; povezane teste spremenjenih datotek poganja Hitri krog, celoten nabor teče na main in ponoči)
+    if: ${{ !cancelled() && needs.koda.result != 'skipped' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     # (nabor traja na CI 19–21, 27–33 ali 37–42 min, odvisno od stroja, ki ga dodeli GitHub (3. 11. 2026: počasni stroji več kot polovica
     # tekov); pri 40 min je počasen stroj prekinil main in več pull requestov tik pred koncem ali po njem, vsaka nova proga doda 2–3 min.
@@ -255,11 +256,18 @@ jobs:
   # Hitri krog (O-8-8, Matej 8. 12. 2026): pull request in potisk na main ne poženeta celotnega brskalniškega nabora (10 strojev) in
   # Vozil, samo povezane teste spremenjenih datotek (tests/run.js --related --files); celoten nabor teče ponoči in ob ročnem zagonu na main.
   hitri:
-    name: Hitri krog (povezani testi)
+    # v osmih delih (11. 12. 2026, main 65ad11e, #1252 Furka: 38 povezanih testov na enem stroju ~140 min, dvakrat prekinjeno pri 90 min; spremenjena skupna
+    # koda (index.html, js/sfx.js, js/world-prelaz.js) požene world, gfx in menu na vseh progah): --shard po SECS, vsak del do ~23 min na GitHubu
+    # (hitri krog največ 30 min); del brez testov ne namešča ničesar
+    name: Hitri krog (povezani testi ${{ matrix.shard }}/8)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 45   # (en del ~23 min na srednjem stroju, na počasnem do 1,5-krat)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -268,13 +276,22 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: |
+      - id: del
+        run: |
           datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
           echo "spremenjene datoteke: ${datoteke:-(nobena)}"
-          if [ -n "$datoteke" ]; then node tests/run.js --related --quiet --files "$datoteke"; fi
+          echo "datoteke=$datoteke" >> "$GITHUB_OUTPUT"
+          n=0; if [ -n "$datoteke" ]; then n=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/8 --list | tail -n +3 | grep -c . || true); fi
+          echo "testov v tem delu: $n"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: npm ci
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: npx playwright install --with-deps --only-shell chromium
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: node tests/run.js --related --quiet --files "$DATOTEKE" --shard ${{ matrix.shard }}/8
         env:
+          DATOTEKE: ${{ steps.del.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 30
           TEST_SLOW: 2
 
