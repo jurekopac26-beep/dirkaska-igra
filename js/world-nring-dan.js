@@ -2,7 +2,7 @@
    trees keep off what stands here). What the circuit has on a race day by the public rules and descriptions (DMSB track-safety rules: every
    marshal post staffed by two or more marshals in orange overalls, flags at the post; recovery trucks and rescue vehicles stationed round the
    lap; the access roads closed): it adds no spectators (the builder has its crowds), only staff and things.
-     1 (A) the service: two marshals at every marshal post (one with the flag), a red extinguisher beside it; recovery trucks, rescue vans and
+     1 (A) the service: a marshal with the flag at every marshal post (the second in the hut), a red extinguisher beside it; recovery trucks, rescue vans and
            fire engines waiting behind the rails at intervals round the lap
      2 (B) and the closures: across every access road (World.cesta's mouths) a red and white barrier on feet, cones and a marshal's car
      3 (C) and the camps at the big places: mobile site fences between the crowd and the camp, a row of portable toilets, a canopy
@@ -80,11 +80,11 @@
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4); };
 
-    /* ---- A: the marshals at every post, an extinguisher beside it ---- */
+    /* ---- A: the flag marshal at every post, an extinguisher beside it ---- */
     for (const q of posts) {
       const p = pt(q.s, q.side, 0.9), f = q.side;   // between the rails and the hut, facing the road
-      man(p.x + p.tx * 1.1, p.z + p.tz * 1.1, -p.ox, -p.oz, ORANGE, 5);   // (the flag pose)
-      man(p.x - p.tx * 0.6, p.z - p.tz * 0.6, -p.ox - p.tx * 0.6 * f, -p.oz - p.tz * 0.6 * f, ORANGE, 0);
+      man(p.x + p.tx * 1.1, p.z + p.tz * 1.1, -p.ox, -p.oz, ORANGE, 5);   // (the flag pose; the post's second marshal is in the hut, unseen: the
+      void f;                                                             //  track's people stay under tests/browser/ljudje.test.mjs's 600)
       extinguisher(p.x - p.tx * 1.6 + p.ox * 0.3, p.z - p.tz * 1.6 + p.oz * 0.3);
     }
     // the vehicles waiting behind the rails, every ~2.3 km, recovery truck and a rescue van or a fire engine in turn, nose to the road at a slant
