@@ -20,7 +20,7 @@
   'use strict';
   if (typeof World === 'undefined' || typeof THREE === 'undefined' || !World.obcestje || !World.cesta) return;
   const OBC = World.obcestje;
-  OBC.SLOG.ch = { pas: [0.09, 0.09, 0.1], desno: [0.95, 0.95, 0.92], levo: [0.95, 0.95, 0.92] };   // (Switzerland: white reflectors both sides)
+  OBC.SLOG.ch = { pas: [0.09, 0.09, 0.1], desno: [0.95, 0.95, 0.92], levo: [0.95, 0.95, 0.92], levoKrogi: 0.04 };   // (Switzerland: white reflectors both sides; two round ones r 4 cm on the left, D 18.12; option C, user 11. 12.)
   /* the tracks of group A that take it: { PROGE entry, lc(x, z): the settlement's share, onRoad } */
   const A = {
     furka: {

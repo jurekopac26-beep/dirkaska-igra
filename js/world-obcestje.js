@@ -83,7 +83,9 @@
     const smernik = (gr, i, side) => {   // a white post 1 m tall, its black band and reflector (red on the right, white on the left) to the lap's drivers
       const w = T.wAt(i), p = Pt(i, side * (w + 0.55), 0), b = (y0, y1, col) => { const nx = T.nx[i] * 0.06, nz = T.nz[i] * 0.06, tx = T.tx[i] * 0.03, tz = T.tz[i] * 0.03, ring = (y) => gr.row([[p[0] - nx - tx, y, p[2] - nz - tz], [p[0] + nx - tx, y, p[2] + nz - tz], [p[0] + nx + tx, y, p[2] + nz + tz], [p[0] - nx + tx, y, p[2] - nz + tz], [p[0] - nx - tx, y, p[2] - nz - tz]], [col, col, col, col, col]); gr.link(ring(y0), ring(y1), 0, 4); };
       b(p[1] - 0.3, p[1] + 0.72, BEL); b(p[1] + 0.72, p[1] + 0.92, SL.pas); b(p[1] + 0.92, p[1] + 1, BEL);
-      lik(gr, { x: p[0], y: p[1] + 0.82, z: p[2], ux: T.nx[i], uz: T.nz[i], fx: T.tx[i], fz: T.tz[i] }, prav(-0.035, -0.06, 0.035, 0.06), side > 0 ? SL.desno : SL.levo, 0.04);
+      const F = { x: p[0], y: p[1] + 0.82, z: p[2], ux: T.nx[i], uz: T.nz[i], fx: T.tx[i], fz: T.tz[i] };
+      if (side < 0 && SL.levoKrogi) for (const v of [-1, 1]) { const r = SL.levoKrogi, d = v * (r + 0.005); lik(gr, F, krog(8, r, Math.PI / 8).map(([u, w]) => [u, w + d]), SL.levo, 0.04); }   // (two round reflectors on the left, r in m: the country's style)
+      else lik(gr, F, prav(-0.035, -0.06, 0.035, 0.06), side > 0 ? SL.desno : SL.levo, 0.04);
       ST.smer++;
     };
     const puscica = (gr, i, side, kam) => {   // a chevron panel behind the barrier on the outside of a tight bend: black, a white chevron toward the bend (kam: 1 right, -1 left)
