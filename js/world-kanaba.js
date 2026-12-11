@@ -87,16 +87,26 @@
     t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
   function kioskPlan(exclPush) {
     kiosks.length = 0;
-    const SR = (T.def && T.def.stranske) || [];
+    const N = T.px.length, at = (i, sd) => { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 3.4); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; };
+    /* (never on a side road of OpenStreetMap (def.stranske, js/world-cesta.js): the kiosk's plan, its lean-to and its poles clear of the strip
+       and its verge; a kiosk whose node lies on one stands at the junction's corner, the nearest free place to its node) */
+    const free = (i, sd) => { const [x, z] = at(i, sd), ox = T.nx[i] * sd, oz = T.nz[i] * sd;
+      for (const r of T.def.stranske || []) { const p = r[6], lim = r[3] / 2 + 1.2;
+        for (const u of [-1.7, 0, 1.7]) for (const v of [-1.8, 0.4, 2.5]) { const qx = x + T.tx[i] * u + ox * v, qz = z + T.tz[i] * u + oz * v;
+          for (let j = 0; j + 3 < p.length; j += 2) { const ax = p[j], az = p[j + 1], dx = p[j + 2] - ax, dz = p[j + 3] - az, t = Math.max(0, Math.min(1, ((qx - ax) * dx + (qz - az) * dz) / (dx * dx + dz * dz || 1)));
+            if (Math.hypot(qx - ax - dx * t, qz - az - dz * t) < lim) return false; } } }
+      return true; };
     for (const [x0, z0] of KIOSKS) {
       const n = vrNear(x0, z0); if (!n || n.i < 0) continue;
-      const i = n.i, sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] > 0 ? 1 : -1, N = T.px.length;
-      // (at the road's edge, beyond the barrier: its front to the road; moved along it, 5 points at a time, off another kiosk and off a side
-      // road of OpenStreetMap, def.stranske: a kiosk by the mouth, not in it)
-      const at = (j) => { j = (j % N + N) % N; const o = sd * ((sd > 0 ? T.br[j] : T.bl[j]) + 3.4); return { x: T.px[j] + T.nx[j] * o, z: T.pz[j] + T.nz[j] * o, i: j, sd }; };
-      const free = (k) => !kiosks.some(q => Math.hypot(q.x - k.x, q.z - k.z) < 4.2) && !SR.some(r => segD(k.x, k.z, r[6]) < r[3] / 2 + 4);
-      let k = at(i); for (const d of [5, -5, 10, -10, 15, -15, 20, -20]) { if (free(k)) break; k = at(i + d); }
-      kiosks.push(k); exclPush(k.x, k.z, 3.6);
+      let i = n.i; const sd = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] > 0 ? 1 : -1;
+      if (!free(i, sd)) { let best = -1, bd = 1e9;
+        for (const dir of [-1, 1]) for (let q = 1; q <= 60; q++) { const j = ((i + dir * q) % N + N) % N; if (!free(j, sd)) continue; const [x, z] = at(j, sd), d = Math.hypot(x - x0, z - z0); if (d < bd) { bd = d; best = j; } break; }
+        if (best >= 0) i = best; }
+      const bar = sd > 0 ? T.br[i] : T.bl[i];
+      const o = sd * (bar + 3.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;   // (at the road's edge, beyond the barrier: its front to the road)
+      if (kiosks.some(k => Math.hypot(k.x - x, k.z - z) < 4.2)) { let s2 = (i + 5) % N; for (let q = 0; q < 60 && !free(s2, sd); q++) s2 = (s2 + 1) % N; const [x2, z2] = at(s2, sd); kiosks.push({ x: x2, z: z2, i: s2, sd }); }
+      else kiosks.push({ x, z, i, sd });
+      const k = kiosks[kiosks.length - 1]; exclPush(k.x, k.z, 3.6);
     }
   }
   function kioskBuild(scen) {

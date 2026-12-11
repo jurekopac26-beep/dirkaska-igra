@@ -1,10 +1,10 @@
 # Pregled prog v igri
 
-Ena datoteka za vprašanja o progah, ki so že v igri: dolžina, zavitost in kaj je do ~60 m ob cesti (to vidi kamera za avtom). Seja jo prebere namesto 40 opisov pravih prog v `docs/proge/`; podrobnosti so v opisu posamezne proge. Pregled s slikami kamere 1 iz menija: https://claude.ai/artifact/DvMKmf9ZWhENQYRqhR6DrJ
+Ena datoteka za vprašanja o progah, ki so že v igri: dolžina, zavitost in kaj je do ~60 m ob cesti (to vidi kamera za avtom). Seja jo prebere namesto ~75 opisov prog v `docs/proge/`; podrobnosti so v opisu posamezne proge. Pregled s slikami kamere 1 iz menija: https://claude.ai/artifact/DvMKmf9ZWhENQYRqhR6DrJ
 
 ## Meritve
 
-Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodje prepiše samo spodnjo tabelo; zaženi ga po novi progi ali spremembi poteka ceste). Merilo je isto kot pri načrtovanih progah (`docs/zavite-proge.md`), zato se števila dajo primerjati s progami na čakanju:
+Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodje prepiše samo spodnjo tabelo; zaženi ga po novi progi ali spremembi poteka ceste). Merilo je isto kot pri načrtovanih progah na čakanju (`docs/proge-po-drzavah.md`, `docs/nove-proge-1-0.md`), zato se števila dajo primerjati z njimi:
 
 - **°/km**: vsota sprememb smeri na kilometer. Pod 300 je proga položna, 300–500 srednje zavita, 500–850 zavita, nad 850 zelo zavita (serpentine).
 - **Ravnine**: delež proge s polmerom nad 250 m. **Lasnice**: ostri ovinki (polmer pod 90 m) z zasukom nad 130°; števila serpentin v opisih prog so lahko drugačna, ker so štete po načrtu proge.
@@ -40,7 +40,6 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Porto Moniz, Portugalska | `portomoniz` | odprta cesta | 4,0 km | 643 | 46 % | 8 | −436 m |
 | Hakone, Japonska | `hakone` | krog | 26,7 km | 622 | 43 % | 35 | 795 m razpona |
 | Kanaba, Uganda | `kanaba` | odprta cesta | 5,0 km | 618 | 30 % | 1 | −118 m |
-| Tapini, Papua Nova Gvineja | `tapini` | kronometer | 0,5 km | 618 | 30 % | 0 | −46 m |
 | Limalimo, Etiopija | `limalimo` | odprta cesta | 4,0 km | 604 | 44 % | 5 | +288 m |
 | Silkeborg, Danska | `silkeborg` | krog | 2,3 km | 595 | 49 % | 1 | ravno |
 | Gudauri, Gruzija | `gudauri` | odprta cesta | 4,8 km | 587 | 39 % | 5 | +260 m |
@@ -55,13 +54,12 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Crystal Palace, Anglija | `cpalace` | krog | 3,2 km | 506 | 43 % | 1 | 26 m razpona |
 | Seul, Južna Koreja | `seoul` | odprta cesta | 2,5 km | 501 | 44 % | 0 | −77 m |
 | Medvode, Slovenija | `medvode` | odprta cesta | 6,3 km | 493 | 57 % | 4 | +183 m |
-| Ujarrás, Kostarika | `ujarras` | odprta cesta | 0,7 km | 490 | 43 % | 0 | +41 m |
 | Cromwell, Nova Zelandija | `cromwell` | krog | 4,1 km | 484 | 49 % | 4 | ravno |
 | Krásna Hôrka, Slovaška | `krasnahorka` | odprta cesta | 3,4 km | 466 | 55 % | 3 | −155 m |
 | Quezaltepeque, Salvador | `quezaltepeque` | krog | 3,2 km | 455 | 51 % | 4 | 16 m razpona |
 | Kali Gandaki, Nepal | `kaligandaki` | odprta cesta | 3,0 km | 453 | 48 % | 2 | +229 m |
+| Tapini, Papua Nova Gvineja | `tapini` | kronometer | 1,0 km | 444 | 40 % | 0 | −99 m |
 | Cusco, Peru | `cusco` | odprta cesta | 0,9 km | 440 | 47 % | 1 | +61 m |
-| Savusavu, Fidži | `savusavu` | odprta cesta | 2,5 km | 431 | 50 % | 0 | +7 m |
 | Batangas, Filipini | `batangas` | krog | 3,6 km | 422 | 50 % | 2 | ravno |
 | Tocancipá, Kolumbija | `tocancipa` | krog | 2,7 km | 412 | 50 % | 0 | ravno |
 | Koli, Finska | `koli` | odprta cesta | 2,0 km | 407 | 59 % | 2 | +147 m |
@@ -70,6 +68,7 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Medeu, Kazahstan | `medeu` | odprta cesta | 5,0 km | 400 | 55 % | 2 | +297 m |
 | Marrakesh, Maroko | `marrakesh` | krog | 3,0 km | 392 | 64 % | 1 | 10 m razpona |
 | Livorno, Italija | `livorno` | krog | 19,1 km | 372 | 61 % | 9 | 285 m razpona |
+| Savusavu, Fidži | `savusavu` | odprta cesta | 3,3 km | 368 | 58 % | 0 | −4 m |
 | Zandvoort, Nizozemska | `zandvoort` | krog | 4,3 km | 366 | 55 % | 4 | ravno |
 | Vaoala, Samoa | `vaoala` | odprta cesta | 1,9 km | 366 | 48 % | 0 | +174 m |
 | Hiva, Uzbekistan | `hiva` | krog | 3,0 km | 359 | 68 % | 0 | ravno |
@@ -77,13 +76,14 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | Yahuarcocha, Ekvador | `yahuarcocha` | krog | 3,6 km | 355 | 53 % | 2 | 21 m razpona |
 | Musandam, Oman | `musandam` | odprta cesta | 3,9 km | 350 | 41 % | 0 | +179 m |
 | Mogyoród, Madžarska | `mogyorod` | krog | 4,4 km | 338 | 65 % | 4 | 35 m razpona |
-| Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 335 | 69 % | 0 | −16 m |
 | El Jem, Tunizija | `eljem` | odprta cesta | 1,5 km | 335 | 66 % | 0 | −3 m |
+| Ujarrás, Kostarika | `ujarras` | odprta cesta | 2,5 km | 318 | 64 % | 0 | +169 m |
 | Sepang, Malezija | `sepang` | krog | 5,5 km | 304 | 63 % | 4 | 21 m razpona |
 | Pembrey, Wales | `pembrey` | krog | 2,3 km | 297 | 64 % | 1 | ravno |
 | Lombok, Indonezija | `lombok` | krog | 4,3 km | 297 | 62 % | 1 | ravno |
 | Sindia, Senegal | `sindia` | krog | 4,6 km | 296 | 64 % | 0 | 15 m razpona |
 | Killar, Indija | `killar` | odprta cesta | 4,4 km | 285 | 65 % | 1 | +10 m |
+| Mombasa, Kenija | `mombasa` | odprta cesta | 3,4 km | 282 | 69 % | 0 | −16 m |
 | Tuzla, Turčija | `tuzla` | krog | 5,3 km | 281 | 69 % | 1 | 40 m razpona |
 | Montréal, Kanada | `montreal` | krog | 4,4 km | 279 | 75 % | 2 | ravno |
 | Termas de Río Hondo, Argentina | `riohondo` | krog | 4,8 km | 275 | 63 % | 3 | ravno |
@@ -91,19 +91,19 @@ Izmerjeno na sredinski črti ceste v igri z `node tools/proge-pregled.js` (orodj
 | London, Anglija | `london` | krog | 1,8 km | 258 | 79 % | 0 | ravno |
 | Aguascalientes, Mehika | `aguascalientes` | krog | 1,3 km | 258 | 48 % | 0 | ravno |
 | Sakhir, Bahrajn | `sakhir` | krog | 5,4 km | 252 | 71 % | 2 | 16 m razpona |
-| Koror, Palau | `koror` | odprta cesta | 3,3 km | 246 | 70 % | 0 | +51 m |
+| Koror, Palau | `koror` | odprta cesta | 3,8 km | 234 | 70 % | 0 | +58 m |
 | Nürburg, Nemčija | `nring` | krog | 20,7 km | 230 | 67 % | 1 | 291 m razpona |
 | Spa, Belgija | `spa` | krog | 7,0 km | 230 | 73 % | 2 | 102 m razpona |
 | Biķernieki, Latvija | `bikernieki` | krog | 3,7 km | 228 | 68 % | 0 | 21 m razpona |
 | Buriram, Tajska | `buriram` | krog | 4,5 km | 226 | 73 % | 2 | 12 m razpona |
 | Štajerska, Avstrija | `rbring` | krog | 4,3 km | 213 | 75 % | 0 | 64 m razpona |
 | Bathurst, Avstralija | `bathurst` | krog | 6,2 km | 208 | 73 % | 0 | 172 m razpona |
+| Isuna, Butan | `isuna` | odprta cesta | 4,1 km | 198 | 64 % | 0 | +39 m |
 | Portobelo, Panama | `portobelo` | odprta cesta | 2,6 km | 195 | 71 % | 0 | +5 m |
-| Isuna, Butan | `isuna` | odprta cesta | 3,4 km | 185 | 65 % | 0 | +31 m |
 | Darvaz, Tadžikistan | `darvaz` | odprta cesta | 3,9 km | 174 | 71 % | 0 | +2 m |
 | Viñales, Kuba | `vinales` | odprta cesta | 1,3 km | 137 | 83 % | 0 | −16 m |
 | Atimpoku, Gana | `atimpoku` | odprta cesta | 4,0 km | 126 | 81 % | 0 | −9 m |
-| Luanda, Angola | `luanda` | odprta cesta | 3,5 km | 119 | 85 % | 0 | +0 m |
+| Luanda, Angola | `luanda` | odprta cesta | 4,3 km | 105 | 88 % | 0 | −0 m |
 | Livingstone, Zambija | `livingstone` | odprta cesta | 4,4 km | 75 | 89 % | 0 | +6 m |
 | Isalo, Madagaskar | `isalo` | odprta cesta | 2,5 km | 44 | 96 % | 0 | −33 m |
 <!-- meritve:konec -->
@@ -113,8 +113,9 @@ Merilo: pregrada do ~3 m od roba asfalta na več kot polovici dolžine = izletne
 
 ## Do 60 m ob cesti
 
+Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, ko je opis proge narejen. Stanje 8. 12. 2026: tabela meri 72 prog (64 pravih in 8 z `pending: true`); vrstice so tudi za Espinazo, Hải Vân, Irohazaka, Sogeri, Suzuka (zamrznjene, `test: true`) in `pikesg` (varianta Pikes Peaka), ki jih tabela ne meri; druge zamrznjene proge so opisane samo v `docs/proge/<id>.md`.
+
 - **Aguascalientes, Mehika** (`aguascalientes`, asfalt): Oval na visoki planoti (1860 m), štirje levi ovinki; svetel star asfalt, 1,1 m betonski zid tik ob robu (bel z zelenimi in rdečimi odseki) z rjavo lovilno mrežo, znotraj nizek zelen-bel zid; zavita glavna tribuna z ložami, mala tribuna in dva stolpa (eden z mostom čez progo); odprti boksi za ograjo z mehaniki, notranja ovinkasta cesta s temnejšim asfaltom in mali predor pod zadnjo ravnino; naslikana imena krajev, rdeče-beli robniki, zastave Mehike; suha olivno-rjava trava, grmi in redka drevesa, kmetije iz ilovnatih zidakov; na obzorju nizki griči in gorovja okrog doline.
-Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, ko je opis proge narejen.
 
 - **Atimpoku, Gana** (`atimpoku`, asfalt): Glavna cesta skozi Atimpoku in čez reko Volto, 9,6–10,8 m široka; Betonske ločilne ograje ob robovih (nevidna ograja prepreči izlet); Hiše s pastelnimi stenami in pločevinastimi strehami (po obrisih iz OSM); Palme, drevesa z okroglimi krošnjami in posamezni baobabi na zeleni zemlji; Most Adomi (jekleni lok čez reko, model iz Blenderja) pri ~62–69 % dirke, vozi se po njem; Krožišče pred mostom; pod mostom reka Volta
 - **Bâlea, Romunija** (`balea`, asfalt): Jeklene varnostne ograje, kjer teren pada, in na zunanji strani ovinkov, beli smerni stebrički; opozorilni trikotniki 90 m pred vsako serpentino in rdeče table z belimi puščicami; Pod zgornjim krakom ob serpentinah visok kamnit podporni zid iz skrilavca (rahlo nagnjen), drugod nizki zidovi; Alpski pašniki s šopi trave in nizkim cvetjem, v zaplatah ruševje in brin; sivo-rjavi skrilavec v ploščah in balvanih, melišča pod stenami, staro snežišče v žlebovih nad ~2.120 m; Trije tropi ovc s pastirjem na pašnikih ob cesti, redki gledalci ob startu, cilju in serpentinah; Žičnica z jeklenimi stebri in kabino ob zgornjem delu; ob jezeru koče in stojnice (kamnito pritličje, strma pločevinasta streha), parkirišče z avtomobili in ljudmi; za ciljem betonski portal predora pod skalo. Dlje: Greben Făgăraș s krnicami, dolina proti severu; jezero Bâlea (modrozeleno, ~4,9 ha) pri cilju.
@@ -154,7 +155,7 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Koli, Finska** (`koli`, asfalt pod zbitim snegom): Zgrnjen sneg ob obeh robovih, jeklene ograje 3,4 m od asfalta, oranžni snežni količki; gost gozd smrek in borov do ceste; v zgornjem delu vas Ylä-Koli (21 stavb, dve parkirišči, stranska cesta), tri žičnice in smučarske proge z varovalnimi mrežami, kjer se proga približa cesti, smučarji; dve lasnici in ostra levica s pogledom čez gozd.
 - **Koror, Palau** (`koror`, asfalt): Jeklene varnostne ograje, kjer teren pada; rumena prekinjena sredinska črta (pred nepreglednimi ovinki neprekinjena), od sonca in soli zbledel asfalt s krpami; Na mostu in nasipih ob laguni nizek zid in jeklena ograja, takoj za njima morje; Vlažen tropski gozd na griču, palme, grmovje in trava ob cesti; ~60 hiš s strehami iz valovite pločevine (obrisi iz OSM, brez imen in napisov), gostejše na robu mesta; Pogled na laguno, otoke in Babeldaob; promet.
 - **Vaoala, Samoa** (`vaoala`, asfalt): Jeklene varnostne ograje, kjer teren pada; bela prekinjena sredinska črta (pred nepreglednimi ovinki neprekinjena), rdečkastorjav prah na robovih in krpe; Gost tropski deževni gozd na slemenu, palme in grmovje ob vaseh; ~530 hiš s strehami iz valovite pločevine (obrisi iz OSM, brez imen in napisov) v Letavi in Vaoali; 12 potokov pod cesto; pogled na sleme Upolu in obalo pri Apii; promet.
-- **Kågeröd, Švedska** (`kagerod`, asfalt): Rdeče-beli robniki; prodnati izletni pasovi v ovinkih, drugod pokošena trava, ograje večinoma več kot 3 m od ceste; Boksi ob ciljni ravnini z garažami, zid boksov z lovilno ograjo, asfaltirana boksarska steza, startni portal, dve tribuni, TV stolpi, švedske in skånske zastave, transparenti z imeni krajev; Reka Vege å ob ciljni ravnini in dvakrat pod progo (betonska prepusta), jelše ob bregovih; Bukov gozd s smrekovimi sestoji in brezami, srne, divji prašiči, lovske preže, kupi hlodov in podrta drevesa; travniki z zlaticami, polja; nekaj hiš in lop v švedskih barvah. Dlje: Gozd, travniki in polja na blagem pobočju.
+- **Kågeröd, Švedska** (`kagerod`, asfalt): Rdeče-beli robniki; prodnati izletni pasovi v ovinkih, drugod pokošena trava, ograje večinoma več kot 3 m od ceste; Boksi ob ciljni ravnini z garažami, zid boksov z lovilno ograjo, asfaltirana boksarska steza, startni portal, dve tribuni, TV stolpi, švedske in skånske zastave, transparenti z imeni krajev; Reka Vege å ob ciljni ravnini in dvakrat pod progo (betonska prepusta), jelše ob bregovih; Bukov gozd s smrekovimi sestoji in brezami, srne, divji prašiči, lovske preže, kupi hlodov in podrta drevesa; travniki z zlaticami, polja; nekaj hiš po skånsko (bel omet, rumena in rdeča opeka). Dlje: Gozd, travniki in polja na blagem pobočju.
 - **Sosnová, Češka** (`sosnova`, asfalt): Rdeče-beli robniki; peščeni izletni pasovi v ovinkih, drugod pokošena trava, ograje povsod vsaj 3,5 m od ceste; Brez boksov: depo z garažami, pisarno in halo ob ciljni ravnini, startni portal, ena tribuna, TV stolpi, češke zastave, transparenti z imeni krajev; Dva potoka (odprti pod progo pri esovki v betonskem prepustu, drugi v cevi), jelše ob njem; daljnovodi 400, 220, 110 in 35 kV ob progi in čez njo (jeklena stojala, žice s povesom); Borov gozd z brezami, poznopoletni travniki, polja; hiše z rdečimi strehami, redarji in redke mirne skupine gledalcev. Dlje: Ravnina z gozdovi in polji okoli mesta Česká Lípa.
 - **Biķernieki, Latvija** (`bikernieki`, asfalt): Rdeče-beli robniki; peščeni izletni pasovi v ovinkih, drugod pokošena trava, ograje večinoma več kot 3 m od ceste (95 % dolžine); Boksi levo ob ciljni ravnini z garažami, zid boksov z lovilno ograjo, asfaltirana boksarska steza, startni portal, pet tribun, TV stolpi, latvijske zastave, transparenti z imeni krajev; Jezero Linezers levo ob cesti za levim ovinkom ob jezeru (~6 m za ograjo), ribniki v gozdu, šopi trstja ob bregovih in v trstiščih; Borov gozd s smrekami in brezami na peščenih sipinah, trate s peščenimi zaplatami, mokre kotanje z visoko travo, preproste stavbe z ravnimi strehami; srne, lisice in zajci, kupi hlodov, podrta drevesa; redarji in redke mirne skupine gledalcev. Dlje: Ravnina z gozdovi na vzhodnem robu Rige.
 - **London, Anglija** (`london`, asfalt, mestna proga): Betonski bloki ulične dirke z lovilnimi mrežami 1,6 m od asfalta (v ovinkih rdeče-beli), bela robna črta; stavbe iz portlandskega kamna, opeke in ometa tik za ograjami; nabrežje Temze z granitnim zidom, parapetom, svetilkami in privezanimi rečnimi ladjami, platane; Westminstrski most s sedmimi zelenimi loki in železniški most z brvema; znamenitosti kot generične oblike brez napisov in kipov (urni stolp, palača ob reki, opatija, steber na Trafalgarskem trgu brez kipa, galerija s kupolo, cerkev z zvonikom, stražarnica, obok, kolo onkraj reke); redke mirne skupine gledalcev na trgih in pri mostu.
@@ -201,7 +202,7 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Spa, Belgija** (`spa`, asfalt): Rdeče-beli robniki, zelen pas, nato asfaltni izteki; gramoz zunaj šestih ovinkov (upočasni avto); Betonski zidovi ob ciljni ravnini, gumijaste pregrade pri počasnih ovinkih, drugod dvojne jeklene ograje; Smrekovi nasadi v vrstah, jase z orlovo praprotjo in brezami, bukovi gozdovi, pokošeni pašniki; Stavba boksov in garaže, tribune z barvnimi sedeži, hiše s skrilastimi strehami, redarske postaje; Potok Eau Rouge dvakrat pod progo: rjasto rdeč, brzice, pena pri propustih; Odri s TV kamero, veliki zasloni, table 300/200/100 m; gledalci v redkih skupinah. Dlje: Gozdovi Arden s strmimi pobočji.
 - **Suzuka, Japonska** (`suzuka`, asfalt): Rdeče-beli robniki, gramozni izleti s stenami iz gum, lovilne ograje; Table za zaviranje 300/200/100 m pred prvim ovinkom, lasnico, Spoonom in šikano; Križanje osmice: most z betonskimi ograjami, spodaj cesta med opornimi zidovi; Prave tribune ob progi in stavba boksov s kontrolnim stolpom; stavbe v okolici; Gozdovi, ribniki in češnje v cvetu (aprilski dan); Trava ob progi in na zelenicah pokošena v svetle in temnejše pasove. Dlje: Za tribunami zabavišče z velikim kolesom, ki se vrti.
 - **Tianmen, Kitajska** (`tianmen`, asfalt): Jeklene ograje, kjer teren pada; belo-črni betonski bloki na zunanji strani serpentin; Betonski podporni zidovi, kjer krak leži nad spodnjim; 14 ostrih serpentin; Strme apnenčaste stene in skalni stebri s progami, skale ob cesti; Gost subtropski gozd: zimzeleni listavci, bori, bambus ob cesti, grmičevje na policah; Zanka pri 90. ovinku: most ~12 m nad spodnjo cesto, betonski parapeti, nizka zidova; Modre table s številko ovinka; promet večinoma avtobusi in kombiji, pri cilju parkirišče. Dlje: Gore, dolina z mestom, apnenčasti stolpi, žičnica z rdečimi kabinami, nizki oblaki.
-- **Ujarrás, Kostarika** (`ujarras`, asfalt): Tropski gozd do ceste, ob cesti trava, papige; Jeklene ograje, kjer teren pada in na zunanji strani ostrejših ovinkov; Razgledišče na ~40 % dolžine dirke tik ob cesti: terasa s ploščicami na podpornem zidu, bela balustrada, nadstrešek z mizami, kiosk, korita z bugenvilijami, cvetoča drevesa in palma
+- **Ujarrás, Kostarika** (`ujarras`, asfalt): Tropski gozd do ceste, ob cesti trava, papige; Jeklene ograje, kjer teren pada in na zunanji strani ostrejših ovinkov; Razgledišče v prvi tretjini (~860 m od starta) tik ob cesti: terasa s ploščicami na podpornem zidu, bela balustrada, nadstrešek z mizami, kiosk, korita z bugenvilijami, cvetoča drevesa in palma
 - **Štajerska, Avstrija** (`rbring`, asfalt): Asfaltni izletni pasovi; 2,5 m pas sivega proda ob izhodu 9. in 10. zavoja; Pokošena trava ob progi in za ogrado v svetlih in temnejših pasovih; Betonski zidovi z reklamami, table 300/200/100 m, TV-stolpi, svetlobni panoji, vozila reševalcev za ogrado; Boksi desno ob ciljni ravnini: 300 m dolga stavba, garaže, paddock s tovornjaki; Tribune ob ciljni ravnini in pri zavojih 1, 3, 4, 9, 10; veliki zasloni; Gozdovi (smreke, bukve), travniki, polja, kmetije, parkirišča, kampi; oranžne zastave in dim iz bakel. Dlje: Štajerski hribi in gozdovi okoli proge.
 - **Cromwell, Nova Zelandija** (`cromwell`, asfalt): Osmica z mostom (nasip in vkop med opornimi zidovi); izletne cone ob vsem krogu, bliže kot 3 m samo zid boksov in podvoz (~8 %); Suha zlata trava terase s timijanom, nasadi radiata bora, vetrozaščitni pasovi topolov in makrokarp, sadovnjaki; Ribnik v zahodni zanki z lanom in sitjem; Pokrita tribuna ob ciljni ravnini, ovalna steza in karting (OSM), hale in lope iz pločevine, pritlične hiše.
 - **Mogyoród, Madžarska** (`mogyorod`, asfalt): Rdeče-beli robniki, v ovinkih peščeni izletni pasovi, ograje več kot 3 m od roba na 92 % dolžine; Listnati gozd gričev s sestoji iglavcev, požgana trava, polja koruze in sončnic; Stavbe in žičnate ograje iz OSM, tri tribune, zastave, TV stolpi, transparenti samo z imeni krajev.
@@ -213,3 +214,4 @@ Povzeto iz opisov prog (3. 11. 2026). Nova proga: dopiši svojo vrstico ročno, 
 - **Wadi Mujib, Jordanija** (`mujib`, asfalt): Pet serpentin iz kanjona; Nizki betonski parapeti, kjer teren pada, v serpentinah rumeni bloki, smerni stebrički; Golo pobočje v plasteh apnenca in laporja, skalne police in melišča; Razgledišče s stojnico za čaj, beduinski šotor s pickupom; nubijski kozorogi, koze, kamele in osli. Dlje: jezero za jezom na dnu kanjona, planota.
 - **Atitlán, Gvatemala** (`atitlan`, asfalt): Rob mesta Sololá: barvite hiše iz zidakov s pločevinastimi strehami (OSM), bolnišnica brez imena, restavracija s senčniki, igrišči; Dvojna rumena črta, nizki betonski zidci, kjer teren pada; Daljnovod nad cesto, borov gozd s cipresami, koruza, vulkanske skale. Dlje: jezero Atitlán in vulkani San Pedro, Tolimán in Atitlán.
 - **Viñales, Kuba** (`vinales`, asfalt): Cesta po dolini med mogoti: strmi apnenčasti stolpi s temnimi progami po stenah, zelenje na policah in gozd na zaobljenih vrhovih, od ~47 % do ~88 % 28–60 m od ceste (trije stolpi ~14 m od sredine), prvih ~600 m po glavni cesti in dnu doline brez njih; palme in listavci, polja v dolini; bela sredinska črta; nevidna ograja ob robu; brez poslikav, napisov in imen.
+- **Envalira, Andora** (`envalira`, led, krog 0,7 km): Ob obeh robovih ledu nasipi spluženega snega 2,5 m od roba (nevidna stena); sneg vse leto, dreves ni (nad gozdno mejo); ob krogu 9 stavb (OSM), reflektorji, majhna lesena tribuna, maršalske hišice, teptalnik; dlje prelaška cesta, parkirišči, količki smučišč in daljnovod. Opis: `docs/proge/envalira.md`.

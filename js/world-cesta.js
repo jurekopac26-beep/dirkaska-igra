@@ -57,16 +57,17 @@
     'Japonska':     { rob: 'bela', sred: 'bela', crta: [5, 5], dvojna: false, stop: 0.3, napis: '' },   // (the ministry's 1974 notice on the lines: 5 m and 5 m outside towns; a single yellow line where overtaking is forbidden; the stop line 30 cm, 45 cm on two lanes or more; no give-way triangles, no line across a mouth; the word before a stop line in its own script: not drawn)
     'Francija':     { rob: 'bela', sred: 'bela', crta: [3, 10], dvojna: false },   // (the IISR, part 7: the T1 centre line, one solid line where overtaking is forbidden; the edge line broken off at a mouth; no paved side road on its track yet: no stop or give-way line)
     'Vietnam':      { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true },   // (QCVN 41:2019: the line between the two directions yellow, a dash to its gap 1 : 3; double solid where overtaking is forbidden)
-    'Uganda':       { rob: 'rumena', sred: 'bela', crta: [3, 6], dvojna: false },   // (white centre line, yellow edges as on East Africa's trunk roads, not checked against photos: docs/proge/kanaba.md, »Negotovo«)
+    'Uganda':       { rob: 'bela', sred: 'rumena', crta: [3, 6], dvojna: false },   // (the Ministry's Traffic Signs Manual, vol. 1, July 2004: dividing lines M01–M03 yellow 100 mm, edge line M21 white 100 mm; dash length kept at 3 m / 6 m, the urban value of the extract)
     'Papua Nova Gvineja': { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: true },   // (the Australian-style markings of the country's sealed roads: white both, not checked against photos: docs/proge/sogeri.md, »Negotovo«)
     'Sveta Lucija': { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: false },   // (white lines as in Britain: a broken centre line, solid through the bends)
-    'Fidži':        { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: true },   // (left-hand traffic, the markings of the Commonwealth's roads as Australia's: all white, double solid where overtaking is forbidden)   // (QCVN 41:2019: the line between the two directions yellow, a dash to its gap 1 : 3; double solid where overtaking is forbidden)
+    'Fidži':        { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: true },   // (left-hand traffic, the markings of the Commonwealth's roads as Australia's: all white, double solid where overtaking is forbidden)
     'Jamajka':      { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: true },   // (left-hand traffic, white lines as on the Commonwealth's roads; not checked against photos, the mountain roads often unmarked: docs/proge/irishtown.md, »Negotovo«)
     'Samoa':        { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: false },   // (left-hand traffic since 2009; no source on the markings: white lines, a dash to its gap 1 : 3, single solid before blind bends)
     'Palau':        { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true },   // (the US markings, as the country's roads follow them: a yellow centre line, white edges)
     'Nepal':        { rob: 'bela', sred: 'bela', crta: [3, 6], dvojna: false },   // (white, a broken centre line, solid through the bends)
     'Etiopija':     { rob: 'bela', sred: 'bela', crta: [3, 6], dvojna: false },   // (white as on the B30's new tarmac, not checked against photos: docs/proge/limalimo.md, »Negotovo«)
     'Tadžikistan':  { rob: 'bela', sred: 'bela', crta: [3, 9], dvojna: false },   // (the post-Soviet standard: a broken white line 3 m / 9 m outside towns, one solid line where overtaking is forbidden)
+    'Panama':       { rob: 'bela', sred: 'rumena', crta: [3, 9], dvojna: true },   // (the ATTT traffic rules, Decreto Ejecutivo 640 of 2006, art. 165: a yellow centre line between the two directions, broken may be crossed, solid not; white lines between lanes of one direction and on the edge; double solid yellow where overtaking is forbidden; dash 3 m to 9 m after SIECA's manual, no MOP manual found)
   };
   const PRIVZETO = { rob: 'bela', sred: 'bela', crta: [3, 6], dvojna: false, prehod: [0.5, 0.5, 3, 4], stop: 0.4, prednost: [0.5, 0.6, 0.25], napis: 'STOP' };   // (the main road of a country not in the table, crte(): white, as most of the world; stranske() falls back to Italija's lines instead, mouths painted: pass barva: false where the country's rules were not found)
   const drzava = (T) => { const n = (T && T.def && T.def.name) || '', k = n.lastIndexOf(','); return k < 0 ? '' : n.slice(k + 1).trim(); };
@@ -82,7 +83,7 @@
   })();
   // the markings of the track's country and where its centre line runs: at[i] 0 none, 1 a dash, 2 solid (no overtaking: within `pred` m
   // before a bend tighter than `r` m and through it, both ways, as the lines are for the traffic of both directions). o.sred false: the
-  // track has no centre line (a circuit)
+  // track has no centre line (a circuit); o.polna: double solid (no overtaking) along the whole road, where the road is so marked
   function crte(T, o) {
     o = o || {};
     const C = Object.assign({}, PRIVZETO, CRTE[drzava(T)]), N = T.N, ds = T.ds, at = new Uint8Array(N);
@@ -91,7 +92,7 @@
       const r = o.r || 160, pred = o.pred || 50, n = Math.max(1, Math.round(pred / ds)), solid = new Uint8Array(N);
       const pn = Math.max(2, Math.round((C.crta[0] + C.crta[1]) / ds)), dn = Math.max(1, Math.round(C.crta[0] / ds));   // (in whole samples: a dash runs over dn + 1 of every pn rows)
       for (let i = 0; i < N; i++) if (Math.abs(T.k[i]) > 1 / r) for (let k = -n; k <= n; k++) { const j = T.open ? clamp(i + k, 0, N - 1) : ((i + k) % N + N) % N; solid[j] = 1; }
-      for (let i = 0; i < N; i++) at[i] = solid[i] ? 2 : (i % pn) <= dn ? 1 : 0;
+      for (let i = 0; i < N; i++) at[i] = o.polna || solid[i] ? 2 : (i % pn) <= dn ? 1 : 0;
     }
     C.at = at; return C;
   }
