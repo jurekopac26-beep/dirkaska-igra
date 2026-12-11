@@ -6,7 +6,8 @@
    (umbrella pines, Turkish red pines, the oaks and the bushes of the maquis: tzTreeGeo), the hills' grass burnt golden by the summer and the
    circuit's watered lawns green by the track, the roads round the circuit whole up to their ends or joins (TZ_WAYS: OpenStreetMap) as
    plain asphalt or bare earth on the ground, the short link across the infield and the drift course (TZ_LINK, TZ_DRIFT: OpenStreetMap), the buildings by the circuit
-   (def.sk.bld) and 60-200 m off (TZ_BLD2: OpenStreetMap), the Turkish flag among the fans' flags (World.flagMesh's emblems, look.sym), red
+   (def.sk.bld) and 60-200 m off (TZ_BLD2: OpenStreetMap), the horizon out to 50 km (def.far: the sea, the town, the hills), the Turkish
+   flag among the fans' flags (World.flagMesh's emblems, look.sym), red
    turn numbers. Only place names on its boards (no names of the circuit, its people, races or sponsors).
    ========================================================================= */
 (function () {
@@ -257,11 +258,27 @@
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tuzla service roads'; root.add(m);
   }
 
+  // the horizon (def.far, Riverside's rsFar; tools/tuzla/ozadje.py): what each ring's piece is (F.c: 0 the land, 1 the town, 2 the water):
+  // the Sea of Marmara's and the reservoirs' grey-blue, the town's pale walls and terracotta roofs in blocks (a piece lighter or darker by its
+  // direction), the dry golden hills by the coast, the wooded hills to the north and across the gulf; in the warm haze of the distance.
+  // From the circuit (in the hills, ~130 m above the sea) the sea stays just under the coast's roofs (1-3 mrad); higher cameras see it
+  function tzFarCol(F) {
+    const cl = atob(F.c), NA = F.na, hs = (k, a) => { const v = Math.sin(k * 127.1 + a * 311.7) * 43758.5453; return v - Math.floor(v); };
+    return (h, d, a) => {
+      const k = Math.max(0, F.r.indexOf(d)), t = cl.charCodeAt(k * NA + (a % NA)), v = hs(k, a);
+      let c = t === 2 ? [0.4, 0.52, 0.6] : t === 1 ? (v < 0.3 ? [0.7, 0.5, 0.4] : [0.86 - 0.12 * v, 0.82 - 0.12 * v, 0.76 - 0.1 * v])
+        : h < 120 ? [0.56, 0.52, 0.34] : h < 300 ? [0.44, 0.44, 0.28] : [0.31, 0.36, 0.23];
+      if (t === 0 && h >= 100 && h < 140) { const u = (h - 100) / 40; c = c.map((x, i) => lerp([0.56, 0.52, 0.34][i], x, u)); }
+      const f = (1 - Math.exp(-d / 20000)) * 0.86;   // (the haze off the sea)
+      return c.map((x, i) => lerp(x, [0.82, 0.85, 0.88][i], f));
+    };
+  }
+
   // LK.extra: the service roads, the link, the drift course, the buildings by the circuit and 60-200 m off (OSM outlines as boxes: white or
-  // cream render, grey cladding on the big halls; flat roofs, grey or terracotta); before the crowds and the trees (the buildings kept clear
-  // in tzKeep)
+  // cream render, grey cladding on the big halls; flat roofs, grey or terracotta), the horizon; before the crowds and the trees (the buildings
+  // kept clear in tzKeep)
   function tzExtra(o) {
-    const { scen } = o, sk = API.T.def.sk || {}, R = rng(9037), st = { road: 0, track: 0, link: 0, drift: 0, buildings: 0 };
+    const { scen, root, out } = o, sk = API.T.def.sk || {}, R = rng(9037), st = { road: 0, track: 0, link: 0, drift: 0, buildings: 0, far: 0 };
     tzRoads(o, st);
     if (World.ext.tuzlaDan) st.dan = World.ext.tuzlaDan(o);   // the race day: js/world-tuzla-dan.js
     const b6 = sk.bld || [], WALL = [[0.93, 0.91, 0.86], [0.9, 0.85, 0.74], [0.84, 0.82, 0.78], [0.72, 0.73, 0.75]], ROOF = [[0.36, 0.37, 0.39], [0.62, 0.32, 0.22], [0.48, 0.49, 0.5]];
@@ -272,6 +289,8 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       st.buildings++;
     }
+    const F = API.T.def.far;
+    if (F && API.rsFar) { out.dyn.far = API.rsFar(root, F, 'summer', 6, tzFarCol(F)); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
 
