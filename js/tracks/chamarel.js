@@ -27,7 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     roadWear: 1.15,
     id: 'chamarel', name: 'Chamarel, Mavricij', theme: 'chamarel', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 3.6,
     desc: 'Chamarel na jugozahodu Mavricija: 5,0 km ceste od obale nad Case Noyale do 373 m. Ravnina z obale, ovinki pod gozdom in niz ozkih serpentin po strmem pobočju, nato razgledišče nad zahodno obalo, laguno in polotokom Le Morne, vas Chamarel na rdeče-rjavi vulkanski prsti med sladkornim trsom in zadnji vzpon skozi gozd proti Plaine Champagne. Ozka cesta, levi promet.',
-    en: { name: 'Chamarel, Mauritius', desc: 'Chamarel in the south-west of Mauritius: 5.0 km of the road from the coast above Case Noyale up to 373 m. The straight in from the coast, the bends under the forest and a string of tight hairpins up the steep slope, then the viewpoint above the west coast, the lagoon and the Le Morne peninsula, the village of Chamarel on its red-brown volcanic earth among the sugar cane and the last climb through the forest toward Plaine Champagne. A narrow road, left-hand traffic.' },
+    en: { name: 'Chamarel, Mauritius', desc: 'Chamarel in the south-west of Mauritius: 5.0 km of the road from the coast above Case Noyale up to 373 m. The straight in from the coast, the bends under the forest and a string of tight hairpins up the steep slope, then the viewpoint above the west coast, the lagoon and the Le Morne peninsula, the village of Chamarel on its red-brown volcanic earth among the sugar cane and the last climb through the forest toward Plaine Champagne. A narrow road, left-hand traffic.', escTo: 'To Plaine Champagne' },
     runoff: 0.5, inner: 2.4, side: 2.8, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: CHAMAREL_H.map((h, i) => [i / (CHAMAREL_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
@@ -40,13 +40,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): ~74 m of road past the line, a bigger field's slots would stand on each other
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
-      {"n": "Case Noyale", "d": 120.0, "say": ["Away from the coast at Case Noyale, the hills ahead!", "Up from Case Noyale, the sea behind you!"]},
+      {"n": "Case Noyale", "d": 120.0, "say": ["Away from the coast at Case Noyale, the hills ahead!", "Up from Case Noyale, the sea behind you!", "Case Noyale in the mirrors, the green wall ahead!"]},
       {"n": "Gozd", "d": 860.0, "say": ["Into the forest, the bends begin!", "Under the trees now, and climbing!"]},
+      {"n": "Grmovje", "d": 1130.0, "say": ["Past the scrub on the open slope, a tight right!", "Out of the trees for a moment, the scrub on the bank!"]},
       {"n": "Serpentine · 196 m", "d": 1775.0, "say": ["Into the hairpins, tight and steep!", "The switchbacks now, left and right and up again!"]},
-      {"n": "Razgledišče · 300 m", "d": 2900.0, "say": ["Past the viewpoint, the whole west coast below!", "By the viewpoint, the lagoon far below!"]},
+      {"n": "Druga serpentina", "d": 2190.0, "say": ["The second hairpin, a tight left!", "Round the second hairpin, hard on the brakes!"]},
+      {"n": "Tretja serpentina", "d": 2505.0, "say": ["The third hairpin, tight to the right!", "Through the last of the hairpins, the top is near!"]},
+      {"n": "Razgledišče · 300 m", "d": 2900.0, "say": ["Past the viewpoint, the whole west coast below!", "By the viewpoint, the lagoon far below!", "The viewpoint flashes by, no time for the view!"]},
+      {"n": "Pešpot", "d": 3065.0, "say": ["Past the footpath into the mountains!", "By the trail up to the island's highest peak!"]},
       {"n": "Chamarel", "d": 3450.0, "say": ["Into Chamarel, the village on the plateau!", "Through Chamarel, mind the houses close to the road!"]},
+      {"n": "Cerkev", "d": 3640.0, "say": ["By the church, the junction for Plaine Champagne!", "Past the church in the middle of the village!"]},
+      {"n": "Postajališče", "d": 4405.0, "say": ["Past the lay-by, keep climbing!", "By the lay-by, the forest closing in again!"]},
       {"n": "Proti Plaine Champagne · 341 m", "d": 4755.0, "say": ["The last climb toward Plaine Champagne, the line is close!", "Up through the forest again, nearly there!"]},
+      {"n": "Gozd nad Rivière Noire", "d": 4930.0, "say": ["Into the forest above the Rivière Noire gorges, the line is right there!", "The forest of the gorges, the last metres!"]},
     ],
+    // the course flyover before a fresh time trial from the menus (Render.pkFly, as on Pikes Peak; [metres after the start line (-1: the finish), caption]): places of names[] above
+    fly: [[0, 'START'], [1775, 'Serpentine'], [2900, 'Razgledišče'], [3450, 'Chamarel'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, five kilometres from the coast up into the hills, and you start {grid}.", "Here we are above Case Noyale. A race up the hairpins to Chamarel, and you line up {grid}."],
