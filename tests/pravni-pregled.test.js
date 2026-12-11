@@ -1,0 +1,96 @@
+// Test orodja tools/pravni-pregled.js (posel »Pravna vsebina« v .github/workflows/tests.yml): sporočila commitov (imena modelov, emaili,
+// podpis), prepovedani izrazi v dodanih vrsticah diffa (z izjemami iz tests/lib/prepovedana-imena.js in pravilom »samo, kar sprememba
+// doda«), opozorilo za osebe v README »Zasluge« in celoten zagon na začasnem repozitoriju git. Imena oseb v testu so izmišljena.
+//   node tests/pravni-pregled.test.js
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync, spawnSync } = require('child_process');
+// osebe brez imen v besedilu: seznamu (samo zgoščene vrednosti) dodamo izmišljene zgoščene vzorce in izmišljen kraj kot izjemo, preden
+// se naloži pregled (isti modul v predpomnilniku); resnični seznam se preveri, da je samo zgoščen
+const W = require('./lib/prepovedana-imena.js');
+const VZ = ['Ivo Izmisljeni', 'Tine', 'Ana Bea Cvet', 'Krajnik'].map(W.zgosti);
+W.osebe.sha256.push(...VZ); W.izjemeSprememb.osebe.push([VZ[3], /^js\/tracks\/krajnik\.js$/]);
+const T = require('../tools/pravni-pregled.js');
+
+const ROOT = path.resolve(__dirname, '..');
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+
+// ---------- commiti ----------
+const SEJA = 'Claude-Session: https://claude.ai/code/session_01AbCdEfGhIjKlMnOpQrStUv';
+const c = (message, o = {}) => T.preveriCommit({ sha: 'abcdef1234567890', message, avtor: 'Claude', login: 'claude', starsi: 1, ...o });
+const dober = 'Nova proga: Primer, Slovenija\n\nOpis spremembe.\n\n' + T.PODPIS + '\n' + SEJA;
+check('pravilen commit: brez napak', c(dober).length === 0, c(dober).join(' | '));
+check('ključ podpisa z malimi črkami (stiskanje na GitHubu) je dovoljen', c(dober.replace('Co-Authored-By', 'Co-authored-by')).length === 0);
+const zModelom = c(dober.replace(T.PODPIS, 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'));
+check('ime modela v podpisu: napaka, podpis manjka', zModelom.some(e => /ime modela »Opus 5\.5«/.test(e)) && zModelom.some(e => /manjka podpis/.test(e)), zModelom.join(' | '));
+for (const m of ['claude-sonnet-5-5', 'Haiku', 'FABLE 5.2', 'claude-opus-5']) check(`ime modela »${m}« v besedilu: napaka`, c(dober.replace('Opis spremembe.', 'Narejeno z ' + m + '.')).some(e => /ime modela/.test(e)));
+check('besede, ki imena modela samo vsebujejo (fabled, haikus, opuscule), niso napaka', c(dober.replace('Opis spremembe.', 'A fabled road, haikus, opuscule.')).length === 0);
+const zEmailom = c(dober.replace('Opis spremembe.', 'Poročal ana.primer@example.com.'));
+check('poln email: napaka, v sporočilu napake skrit', zEmailom.some(e => /email »a…@example\.com«/.test(e)) && !zEmailom.join('').includes('ana.primer@'), zEmailom.join(' | '));
+check('drug soavtor: napaka', c(dober + '\nCo-Authored-By: Nekdo <x@users.noreply.github.com>').some(e => /ni dovoljen|email/.test(e)));
+check('brez podpisa: napaka', c('Popravek\n\n' + SEJA).some(e => /manjka podpis/.test(e)));
+check('združitev in bot brez podpisa: brez napak', c('Merge remote-tracking branch origin/main', { starsi: 2 }).length === 0 &&
+  c('golden: osvežitev (Actions)', { avtor: 'github-actions[bot]', login: 'github-actions[bot]' }).length === 0);
+check('commit uporabnika (ne Claude) brez podpisa: brez napak', c('Update CLAUDE.md', { avtor: 'Matej', login: 'x' }).length === 0);
+check('napaka pove, kako popraviti', /git commit --amend/.test(c('x\n\n' + SEJA)[0] || ''));
+
+// ---------- izrazi v vrsticah ----------
+const z = (s) => T.zadetki(s).map(([x]) => x.w);
+check('znamka, podjetje, prireditev z veliko začetnico: zadetek', z('Avto kot Ferrari').includes('Ferrari') && z('Sponzor Shell ob progi').includes('Shell') && z('dirka MotoGP').includes('MotoGP'));
+check('male črke in deli imen v kodi niso zadetek (brod, man_made, MAN.t, `MAN`, Ford_x)', z('a river ford, man_made=yes, MAN.t, `MAN`, Ford_x = 1, seatbelt').length === 0, z('a river ford, man_made=yes, MAN.t, `MAN`').join(','));
+check('izjeme: F1, URL, Google Maps, »nikoli Google«, © Airbus, Gulf of', z('znak F1 · https://gulf-times.com/x · nikoli Google Maps ali Google Earth · © Airbus · Gulf of Oman').length === 0,
+  z('znak F1 · https://gulf-times.com/x · nikoli Google Maps ali Google Earth · © Airbus · Gulf of Oman').join(','));
+check('seznam oseb je samo zgoščen (sha256), izjeme oseb so zgoščene', !Array.isArray(W.osebe) && W.osebe.sha256.every(h => /^[0-9a-f]{64}$/.test(h)) &&
+  W.izjemeSprememb.osebe.every(([h, re]) => /^[0-9a-f]{64}$/.test(h) && re instanceof RegExp));
+check('osebe: zgoščen vzorec z 1, 2 in 3 besedami in z naglasi je zadetek, izpis brez imena', T.zadetkiOseb('Ovinek Tine, ravnina').length === 1 &&
+  T.zadetkiOseb('pozdrav: IVO Izmišljeni!').length === 1 && T.zadetkiOseb('Ana-Bea Cvet zmaga').length === 1);
+check('osebe: male črke (koda), daljša beseda in nezaporedne besede niso zadetek', T.zadetkiOseb('const tine = ivo_izmisljeni; Tinea, Ivo je Izmisljeni').length === 0);
+check('osebe: kraj z enakim imenom je izjema samo v svoji poti', T.zadetkiOseb('Križišče Krajnik', 'js/tracks/krajnik.js').length === 0 &&
+  T.zadetkiOseb('Križišče Krajnik', 'js/tracks/drugo.js').length === 1);
+
+// ---------- diff ----------
+const diff = (pot, telo) => `diff --git a/${pot} b/${pot}\n--- a/${pot}\n+++ b/${pot}\n${telo}`;
+const nap = (d) => T.razcleni(d).flatMap(T.preveriDatoteko);
+const nova = nap(diff('js/tracks/x.js', '@@ -10,0 +11,2 @@\n+// mirna vrstica\n+name: "Shell ovinek",\n'));
+check('dodan izraz: napaka z datoteko in vrstico', nova.length === 1 && nova[0].pot === 'js/tracks/x.js' && nova[0].vrstica === 12 && /preimenuj/.test(nova[0].sporocilo), JSON.stringify(nova));
+check('popravek vrstice, ki izraz že ima: brez napake', nap(diff('docs/x.md', '@@ -5 +5 @@\n-Red Bull Ring je bil\n+Red Bull Ring je bila\n')).length === 0);
+check('izraz dodan dvakrat, odstranjen enkrat: napaka', nap(diff('docs/x.md', '@@ -5 +5,2 @@\n-Ferrari\n+Ferrari\n+še en Ferrari\n')).length > 0);
+check('testi, seznam in pravila se ne preverjajo', nap(diff('tests/x.test.js', '@@ -0,0 +1 @@\n+Ferrari\n')).length === 0 && nap(diff('CLAUDE.md', '@@ -0,0 +1 @@\n+brez Ferrari\n')).length === 0);
+{ const o = nap(diff('js/tracks/x.js', '@@ -3,0 +4,2 @@\n+// mirna vrstica\n+say: ["Bravo, Ivo Izmisljeni!"],\n'));
+  check('osebe v diffu: napaka z datoteko in vrstico, sporočilo brez imena', o.length === 1 && o[0].vrstica === 5 && !/ivo|izmisljeni/i.test(o[0].sporocilo) &&
+    /ime resnične osebe/.test(o[0].sporocilo), JSON.stringify(o)); }
+check('osebe v diffu: popravek vrstice, ki ime že ima, ni napaka; testi se ne preverjajo', nap(diff('docs/x.md', '@@ -5 +5 @@\n-Tine je bil\n+Tine je bila\n')).length === 0 &&
+  nap(diff('tests/x.test.js', '@@ -0,0 +1 @@\n+Tine\n')).length === 0);
+check('binarna datoteka se ne preverja', nap('diff --git a/a.webp b/a.webp\nBinary files a/a.webp and b/a.webp differ\n').length === 0);
+check('patch z vrsticami konteksta šteje vrstice prav', (nap(diff('docs/y.md', '@@ -1,2 +1,3 @@\n a\n b\n+Porsche\n'))[0] || {}).vrstica === 3);
+
+// ---------- osebe v README »Zasluge«: opozorilo ----------
+const readme = '# Igra\n\n## Zasluge\n\n- vir A\n- Pisava © The Roboto Project Authors\n- Fotografija © Ana Primer\n- Senčilo © Primer Graphics Devices, Inc.\n\n## Drugo\n';
+const dR = T.razcleni(diff('README.md', '@@ -5,0 +6,3 @@\n+- Pisava © The Roboto Project Authors\n+- Fotografija © Ana Primer\n+- Senčilo © Primer Graphics Devices, Inc.\n'));
+const op = T.opozorilaOseb(dR, () => readme);
+check('osebno ime za © v »Zasluge«: opozorilo (samo za osebo, ne za projekt)', op.length === 1 && op[0].vrstica === 7, JSON.stringify(op));
+
+// ---------- celoten zagon na začasnem repozitoriju ----------
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pravni-'));
+const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' });
+git('init', '-q', '-b', 'main'); git('config', 'user.name', 'Claude'); git('config', 'user.email', 'noreply@anthropic.com');
+fs.writeFileSync(path.join(dir, 'a.md'), 'Ferrari je bil tu.\n'); git('add', '.'); git('commit', '-q', '-m', 'osnova');
+const base = git('rev-parse', 'HEAD').trim();
+const run = () => spawnSync(process.execPath, [path.join(ROOT, 'tools', 'pravni-pregled.js'), '--base', base], { cwd: dir, encoding: 'utf8' });
+fs.writeFileSync(path.join(dir, 'a.md'), 'Ferrari je bila tu.\nNova vrstica.\n'); git('commit', '-q', '-am', 'Popravek\n\n' + T.PODPIS + '\n' + SEJA);
+let r = run();
+check('čista sprememba: izhod 0', r.status === 0, (r.stdout + r.stderr).trim().split('\n').pop());
+fs.writeFileSync(path.join(dir, 'b.md'), 'Na cilju Monster Energy.\n'); git('add', '.'); git('commit', '-q', '-m', 'Dodano\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>');
+r = run();
+check('napačna sprememba in commit: izhod 1, obe napaki v slovenščini', r.status === 1 && /b\.md:1: prepovedan izraz »Monster Energy«/.test(r.stdout) && /ime modela »Sonnet 5\.5«/.test(r.stdout), r.stdout.slice(0, 300));
+fs.rmSync(dir, { recursive: true, force: true });
+
+// ---------- posel v CI ----------
+const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'tests.yml'), 'utf8');
+check('posel »Pravna vsebina« v tests.yml požene orodje na pull requestu', /name: Pravna vsebina/.test(wf) && /node tools\/pravni-pregled\.js --base/.test(wf) && /pulls\/\$PR\/commits/.test(wf));
+
+console.log(`\n${n - bad}/${n} checks passed`);
+process.exit(bad ? 1 : 0);

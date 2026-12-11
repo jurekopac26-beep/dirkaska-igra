@@ -339,6 +339,29 @@ jobs:
           node-version: 22
       - run: node tests/run.js --dokumenti
 
+  # pravna vsebina pull requesta (tools/pravni-pregled.js, odločitev uporabnika O-2-13-6): sporočila NOVIH commitov brez imen modelov in
+  # emailov, s podpisom »Co-Authored-By: Claude <noreply@anthropic.com>«; dodane vrstice brez znamk, podjetij, sponzorjev in prireditev
+  # (seznam in izjeme: tests/lib/prepovedana-imena.js); osebe v README »Zasluge« samo kot opozorilo. Hiter posel (pod 1 min), neodvisen
+  # od kroga; kaj in kje popraviti, piše v dnevniku posla in v opombah na datotekah.
+  pravno:
+    name: Pravna vsebina
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.action != 'closed' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # (commiti pull requesta)
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2   # (združitveni commit in njegov prvi starš, main)
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/commits?per_page=100" --jq '.[]' > commiti.jsonl
+          node tools/pravni-pregled.js --base HEAD^1 --head HEAD --commiti commiti.jsonl --github
+
   # krog je uspel: prstni odtis te kode kot artefakt, da je naslednji tek iste kode ne testira znova (koda-<odtis> po vseh težkih poslih,
   # kratek-<odtis> po kratkem krogu: tega upošteva samo sprememba samo prog)
   zapis:
