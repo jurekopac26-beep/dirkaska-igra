@@ -103,7 +103,7 @@
     const smooth = (A) => { const B = A.slice(); for (let k = 0; k < n; k++) { const a = loop ? (k + n - 1) % n : Math.max(0, k - 1), b = loop ? (k + 1) % n : Math.min(n - 1, k + 1); A[k] = 0.25 * B[a] + 0.5 * B[k] + 0.25 * B[b]; } };
     // the woods: the trees within FR on each side (nearer ones count more), by the world's detail (fewer trees on a lower one)
     stage = 'woods';
-    if (def.theme === 'pikes') { for (let k = 0; k < n; k++) Z.fL[k] = Z.fR[k] = 0.75 * (1 - sstep(170, 200, P[k * 5 + 4])); }   // (Pikes Peak: its forest merged into the scenery; up to the treeline, js/sfx.js's echo)
+    if (def.theme === 'pikes') { const tlf = o && o.pkTreeline; for (let k = 0; k < n; k++) { const tl = tlf ? tlf(P[k * 5], P[k * 5 + 1]) : 186; Z.fL[k] = Z.fR[k] = 0.75 * (1 - sstep(tl - 16, tl + 14, P[k * 5 + 4])); } }   // (Pikes Peak: its forest merged into the scenery; up to the world's own ragged treeline, js/sfx.js's echo)
     else if (typeof World !== 'undefined' && World.woods && o.root) {
       const Wd = o.woods || (World.woodsGen ? yield* World.woodsGen(o, late) : World.woods(o)), C = Wd.cell || 12, LOD = World.api && World.api.LOD, cap = FCAP * (LOD && LOD.dens > 0 ? LOD.dens : 1); Z.st.trees = Wd.n;
       const G = new Map(); let q0 = 0;   // (its cells by a number, not by the string: no garbage per look-up)

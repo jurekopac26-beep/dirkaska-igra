@@ -127,6 +127,10 @@
       o[0] += c[0] * w; o[1] += c[1] * w; o[2] += c[2] * w; }
     return o;
   }
+  function pkDry(x, z) {   // the slope's aspect, -1 (a moist north face) to +1 (a sunny, dry south face; a little of the west too), 0 on the flat (docs/proge/pikes.md, "Rastje")
+    const gx = (pkGround(x + 4, z) - pkGround(x - 4, z)) / 8, gz = (pkGround(x, z + 4) - pkGround(x, z - 4)) / 8, gl = Math.hypot(gx, gz);
+    return gl < 1e-4 ? 0 : Math.max(-1, Math.min(1, (-gz + 0.3 * gx) / gl)) * sstep(0.04, 0.2, gl);
+  }
   function pkSlope(x, z) { const a = pkGround(x - 2.5, z), b = pkGround(x + 2.5, z), c = pkGround(x, z - 2.5), d = pkGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function pkTreeline(x, z) { return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }   // ~45 % of the climb, ragged
   function pkCol(x, z, h, ny, dd) {   // ground colour: forest floor (rust needle litter in patches), then pinkish granite gravel with olive grass and green-brown tundra, bare granite on steep slopes,
@@ -270,7 +274,8 @@
   }
   function pkPine(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
     // sp (species; always the same 4 draws from R, the rest hashed from where it stands): 1 Engelmann spruce (narrow, pointed, dark blue-green), 2 Douglas fir (fuller),
-    // 3 limber pine (rounder, lighter), 4 a dead grey snag, 5 krummholz (wind-stunted flag tree at the treeline: the branches stream east, away from the west wind)
+    // 3 limber pine (rounder, lighter), 4 a dead grey snag, 5 krummholz (wind-stunted flag tree at the treeline: the branches stream east, away from the west wind),
+    // 6 ponderosa pine (a tall bare trunk, an open rounded crown), 7 subalpine fir (a narrow spire)
     // snow on the branches: each tier's tip takes an up-leaning normal (the season code takes it for ground: deep snow on the tips in winter, a dusting lower down); towards the
     // treeline some old snow lies on the tips all year (hashed per tree: no draws from R, every tree stays as it was)
     const hq = (((Math.round(x * 7) * 2654435761) ^ (Math.round(z * 7) * 40503)) >>> 0) % 1000 / 1000, tlp = pkTreeline(x, z), sn = sstep(tlp - 45, tlp + 5, y) * (0.2 + 0.55 * hq);
@@ -326,6 +331,26 @@
           spike([x, y + hh * f, z], rb * (0.5 - k * 0.1), [x + Math.cos(a) * L, y + hh * f + L * 0.35, z + Math.sin(a) * L], sh(c, 0.8), c, a); }
         return;
       }
+      if (sp === 6) {   // ponderosa pine (low, on the sunny dry slopes): a long straight trunk of orange-brown plated bark, an open rounded yellow-green crown high up, a side lobe
+        const c = tn(col, 1.42, 1.32, 0.95), rr = r0 * 1.08, yc = y + h * 0.66, bk = [0.5, 0.31, 0.18];
+        tier(g, x, yc, z, rr, h * 0.34, 6, sh(c, v1[0]), lit(c), rot);
+        if (far === 3) return;
+        tier(g, x, yc, z, rr, -h * 0.2, 6, sh(c, 0.7), null, rot);
+        if (far === 2) return;
+        tier(g, x, y - 0.3, z, h * 0.032 + 0.15, h * 0.7, 3, bk, null, rot);
+        if (far) return;
+        const a = H() * TAU, o = rr * 0.7, lx = x + Math.cos(a) * o, lz = z + Math.sin(a) * o, ly = y + h * (0.5 + H() * 0.1);
+        tier(g, lx, ly, lz, rr * 0.58, h * 0.2, 4, sh(c, v2[0]), lit(c), rot + 0.3); tier(g, lx, ly, lz, rr * 0.58, -h * 0.1, 4, sh(c, 0.68), null, rot + 0.3); return;
+      }
+      if (sp === 7) {   // subalpine fir (with the spruce up high, more on the moist north faces): a narrow church spire, its branches to the ground, a deeper green than the spruce
+        const c = tn(col, 0.9, 1.04, 1.02), rr = r0 * 0.5;
+        if (far === 3) { tier(g, x, y + h * 0.06, z, rr * 0.95, h * 0.94, 6, c, lit(c), rot); return; }
+        if (far === 2) { tier(g, x, y + h * 0.06, z, rr, h * 0.55, 6, c, lit(c), rot); tier(g, x, y + h * 0.42, z, rr * 0.6, h * 0.58, 5, sh(c, v1[0]), lit(c), rot + 0.5); return; }
+        if (!far) tier(g, x, y - 0.3, z, h * 0.022 + 0.08, h * 0.2, 3, [0.4, 0.36, 0.33], null, rot);
+        tier(g, x, y + h * 0.04, z, rr, h * 0.4, 6, c, lit(c), rot);
+        tier(g, x, y + h * 0.3, z, rr * 0.76, h * 0.4, 6, sh(c, v1[0]), lit(c), rot + 0.5);
+        tier(g, x, y + h * 0.55, z, rr * 0.5, h * 0.45, 5, sh(c, v2[0]), lit(c), rot + 1); return;
+      }
       // krummholz: a short trunk leaning downwind, a low mat and one or two flags streaming east (x+), away from the west wind
       const wa = (H() - 0.5) * 0.6, ux = Math.cos(wa), uz = Math.sin(wa), c = tn(col, 0.95, 1.0, 1.08), hk = h * (0.5 + H() * 0.2);
       flag([x - ux * r0 * 0.2, y + 0.15, z - uz * r0 * 0.2], ux, uz, r0 * 2.4, r0 * 0.9, 0.45 + h * 0.07, 0.2, sh(c, v1[0] * 0.9));
@@ -345,7 +370,7 @@
     tier(g, x, y + h * 0.37, z, rr * 0.76, h * 0.38, 6, vary(col, R, 0.08), ct, rot + 0.5);
     tier(g, x, y + h * 0.59, z, rr * 0.5, h * 0.41, 5, vary(col, R, 0.08), ct, rot + 1);
   }
-  function pkForest(scen, R, dens, excluded, flat) {   // conifer forest below the treeline, on a jittered grid over the corridor tiles; far from the road (flat(x, z): a GB that casts no shadow) simpler
+  function pkForest(scen, R, dens, excluded, flat, gozd) {   // conifer forest below the treeline, on a jittered grid over the corridor tiles; far from the road (flat(x, z): a GB that casts no shadow) simpler
     const G = PK.G, P = PK, step = 6.6 / Math.sqrt(dens), L = PKT * PKC, maxT = Math.round(15500 * dens);
     const pineCs = [[0.09, 0.2, 0.11], [0.11, 0.24, 0.12], [0.08, 0.18, 0.1], [0.13, 0.26, 0.14], [0.1, 0.22, 0.14]];
     // species on their own stream (R keeps its sequence, so every tree stands where it did): quaking aspen groves low down, bristlecone pines at the treeline
@@ -415,11 +440,25 @@
         const gv = grove(x, z), pa = y < 150 && y < tl - 35 ? (gv > 0.56 ? lerp(0.5, 0.82, sstep(0.56, 0.7, gv)) : 0.03) * sstep(150, 135, y) : 0;
         const pb = y > tl - 30 ? 0.5 * sstep(tl - 30, tl - 18, y) : 0, q = A();
         if (q < pa || q > 1 - pb) { R(); R(); R(); R();   // (the draws pkPine would have made)
+          if (gozd) gozd[q < pa ? 8 : 9]++;
           if (q < pa) aspen(g, x, yp, z, h * (0.62 + A() * 0.2), far); else bristle(g, x, yp, z, h * (0.75 + A() * 0.3)); }
-        else {   // mixed conifers (own stream S): Douglas fir low down, Engelmann spruce and limber pine higher up, grey snags here and there, krummholz at the treeline
-          const u = S(), rel = y - tl + 8 * P.n2(x * 2.3, z * 2.3), sp = rel > -10 ? (u < 0.08 ? 4 : u < 0.2 ? 1 : 5) : u < 0.05 ? 4 : y < 120 ? (u < 0.5 ? 2 : u < 0.78 ? 1 : u < 0.9 ? 3 : 0) : u < 0.52 ? 1 : u < 0.76 ? 3 : u < 0.88 ? 2 : 0;
-          const hs = (sp === 3 ? 0.82 : 1) * (S() < 0.14 ? 0.55 + S() * 0.2 : 1);   // (some young ones)
-          pkPine(g, x, yp, z, h * hs, sp === 1 || sp === 2 || sp === 0 ? col : vary(col, S, 0.12), R, far, sp); }
+        else {   // mixed conifers (own stream S) by the elevation band and the slope's aspect (docs/proge/pikes.md, "Rastje"): the montane band (ponderosa pine on the
+          // sunny dry slopes at the bottom, Douglas fir), the subalpine band (Engelmann spruce, subalpine fir, limber pine on the dry windswept ridges) from ~3000 m on the
+          // north faces, ~3200 m on the south ones; grey snags here and there, krummholz at the treeline
+          const u = S(), rel = y - tl + 8 * P.n2(x * 2.3, z * 2.3), dr = pkDry(x, z);
+          let sp;
+          if (rel > -10) sp = u < 0.08 ? 4 : u < 0.2 ? (u < 0.155 - 0.04 * dr ? 1 : 7) : 5;
+          else if (u < 0.05) sp = 4;
+          else {
+            const w = (u - 0.05) / 0.95, pp = dr > 0 ? sstep(46, 8, y) * dr * 0.62 : 0, ud = 62 + 36 * dr, sub = S() < sstep(ud - 15, ud + 15, y);
+            if (w < pp) sp = 6;
+            else { const v = (w - pp) / (1 - pp);
+              if (!sub) { const es = 0.12 + 0.16 * Math.max(0, -dr); sp = v < 0.6 ? 2 : v < 0.6 + es ? 1 : v < 0.7 + es ? 3 : 0; }
+              else { const lp = 0.1 + 0.2 * Math.max(0, dr), fp = 0.22 + 0.1 * Math.max(0, -dr); sp = v < lp ? 3 : v < lp + 0.04 ? 2 : v < lp + 0.04 + fp ? 7 : v < lp + 0.14 + fp ? 0 : 1; } }
+          }
+          if (gozd) gozd[sp]++;
+          const hs = (sp === 3 ? 0.82 : sp === 6 ? 1.12 : sp === 7 ? 0.94 : 1) * (S() < 0.14 ? 0.55 + S() * 0.2 : 1);   // (some young ones)
+          pkPine(g, x, yp, z, h * hs, sp === 1 || sp === 2 || sp === 0 || sp === 7 ? col : vary(col, S, 0.12), R, far, sp); }
         if (++n >= maxT) break grid;
       }
     }
@@ -429,7 +468,7 @@
       const o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 3 + Math.pow(A(), 1.4) * 38), x = T.px[i] + T.nx[i] * o + (A() - 0.5) * 4, z = T.pz[i] + T.nz[i] * o + (A() - 0.5) * 4;
       const y = pkGround(x, z), tl = pkTreeline(x, z); if (y < tl - 6 || y > tl + 35 - Math.abs(y - T.hy[i]) * 0.5) continue;
       if (pkNear(x, z).dd < 3 || excluded(x, z) || pkSlope(x, z) > 0.95) continue;
-      bristle(scen.get(x, z), x, y, z, 2.6 + A() * 2.4); n++;
+      bristle(scen.get(x, z), x, y, z, 2.6 + A() * 2.4); n++; if (gozd) gozd[9]++;
     }
     return n;
   }
@@ -4397,7 +4436,8 @@
     for (const e of CR.circ) excl.push(e);   // the trees, shrubs and boulders keep clear of the new crowds too
 
     /* ---- vegetation and rock ---- */
-    const nTrees = pkForest(scen, R, dens, excluded, noShadow);
+    const nTrees = pkForest(scen, R, dens, excluded, noShadow, out.pkGozd = new Array(10).fill(0));   // (out.pkGozd: the trees by species, 0-7 as pkPine's sp, 8 aspen, 9 bristlecone; for the tests and the tools)
+    out.pkTreeline = pkTreeline;   // (js/sfx-okolje.js: the woods' echo up to the same ragged treeline)
     {
       const bushC = [[0.13, 0.25, 0.11], [0.17, 0.28, 0.12], [0.21, 0.28, 0.11]], tuftC = [[0.5, 0.5, 0.26], [0.58, 0.54, 0.3], [0.44, 0.46, 0.22]], graniteC = [[0.54, 0.44, 0.39], [0.48, 0.42, 0.39], [0.58, 0.48, 0.43]], greyC = [0.44, 0.43, 0.41];
       // the rocks' shapes, lichen, scree and snow, the undergrowth: own streams (Q, U); R keeps its sequence (skip: the draws the old boulders made), so everything stands where it did
