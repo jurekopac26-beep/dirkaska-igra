@@ -102,11 +102,35 @@ const NODE_SECS = { 'races.test.js': 1381, 'golden.test.js': 843, 'deli.test.js'
 const DEF_SECS = 60, secs = (f) => (nProg && PROGA_SECS[f] ? Math.round(PROGA_SECS[f][0] + nProg * PROGA_SECS[f][1]) : SECS[f] || NODE_SECS[f] || DEF_SECS);
 // one share (k of n) of a list: the longest test first, each to the share with the least time so far (ties: the lower share), each share
 // then in the list's own order; the same list always gives the same shares
+// How many tests at once (22. 11. 2026, »npm run test:related se obesi«: one after another a session's 59 related tests took 48 min, longer
+// than its command may run, and --quiet printed nothing before the end, so it was stopped with no word of what failed): TEST_JOBS (default:
+// every processor, at least 1; on GitHub 1 unless tests.yml says otherwise), of them at most TEST_BROWSER_JOBS browser
+// tests (default 1: each draws with software WebGL on several threads). Each test still in its own process, its output kept and printed
+// whole when it ends (one at a time: straight through, as before). (4. 12. 2026: half the processors before; js/core.js's 31 tests on 4
+// processors took 234 s with 2 at once, 205 s with 4 (~600 s of the processors' work: little more to gain by order or more at once; the
+// time limit of a session's command is met by PREJ below)
+const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHUB_ACTIONS ? 1 : require('os').cpus().length)));
+const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BROWSER_JOBS || 1)));
+// tests that run alone, nothing beside them (2. 12. 2026, CI · hitrejši testi): perf counts draw calls and times the frame, memory and
+// memory2 the heap and the shader programs; another test beside them would only make them slower and their numbers less sure
+// okolje, prvi and redflag too (8. 12. 2026, rdeči brskalniški testi: krog 47091640754 two at once, the same tests green alone on main
+// 5. 12.): okolje counts the race's frames in 30 s (92, at least 100), prvi waits for the game at most 180 s, redflag's autopilot under load
+const ALONE = new Set(['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs',
+  'browser/okolje.test.mjs', 'browser/prvi.test.mjs', 'browser/redflag.test.mjs']);
+// two browser tests at once on a GitHub machine (4 processors; one test keeps ~half of them busy): the pair took ~1/1.7 of the time
+// of the two one after another (zastave 64 s and weather 45 s together in 64 s); so with TEST_BROWSER_JOBS 2 a test that does not run
+// alone counts PAR_SPEED times less in its share (a little below the measured 1.7, for a loaded machine)
+const PAR_SPEED = 1.6;
+const cost = (f) => (BROWSER_JOBS > 1 && !ALONE.has(f) ? secs(f) / PAR_SPEED : secs(f));
 function shareOf(list, k, n) {
-  const load = new Array(n).fill(0), to = new Map();
-  for (const f of list.map((f, i) => [f, i]).sort((a, b) => secs(b[0]) - secs(a[0]) || a[1] - b[1]).map(e => e[0])) {
-    let j = 0; for (let i = 1; i < n; i++) if (load[i] < load[j]) j = i;
-    to.set(f, j); load[j] += secs(f);
+  // (two at once: a share that starts with an ALONE test gets no other test while another share is free of them, 9. 12. 2026: a new short test went
+  // beside memory2 and made that share run one after another)
+  const load = new Array(n).fill(0), to = new Map(), solo = new Array(n).fill(false);
+  for (const f of list.map((f, i) => [f, i]).sort((a, b) => cost(b[0]) - cost(a[0]) || a[1] - b[1]).map(e => e[0])) {
+    const ok = (i) => !(BROWSER_JOBS > 1 && solo[i] && solo.some(x => !x));
+    let j = -1; for (let i = 0; i < n; i++) if (ok(i) && (j < 0 || load[i] < load[j])) j = i;
+    if (ALONE.has(f) && !load[j]) solo[j] = true;   // (the long ones, first in their share: memory, perf, memory2)
+    to.set(f, j); load[j] += cost(f);
   }
   return { mine: list.filter(f => to.get(f) === k - 1), load };
 }
@@ -353,18 +377,9 @@ const LIMIT = (+process.env.TEST_TIMEOUT_MIN || 15) * 60000;
 // (the memory test goes three times through every track, the smoke and the phone budget tests drive on each: they grow with each new track, so they get twice the time;
 // the browser fleet test the same: it grows with each vehicle, and with the fields it measures them in, 22 and 100 cars)
 // TEST_SLOW: a test may also take that many times its SECS (default 4: a cloud session's machine takes 2 to 2.5 times as long as GitHub's,
-// e.g. world and gfx ~25-30 min; GitHub's browser tests 2, tests.yml), so a long test is not stopped only because the machine is slow
+// e.g. world and gfx ~25-30 min; GitHub's browser tests 3, two at once, tests.yml), so a long test is not stopped only because the machine is slow
 const SLOW = +process.env.TEST_SLOW || 4;
 const LIMIT_OF = (f) => Math.round(Math.max((/memory2?\.test/.test(f) ? 3 : /smoke2?\.test|perf\.test|browser\/fleet\.test|browser\/garage\.test/.test(f) ? 2 : 1) * LIMIT, SLOW * secs(f) * 1000) / 60000) * 60000;   // (the memory test: three times; in whole minutes)
-// How many tests at once (22. 11. 2026, »npm run test:related se obesi«: one after another a session's 59 related tests took 48 min, longer
-// than its command may run, and --quiet printed nothing before the end, so it was stopped with no word of what failed): TEST_JOBS (default:
-// every processor, at least 1; on GitHub 1, its shares are timed one after another, SECS), of them at most TEST_BROWSER_JOBS browser
-// tests (default 1: each draws with software WebGL on several threads). Each test still in its own process, its output kept and printed
-// whole when it ends (one at a time: straight through, as before). (4. 12. 2026: half the processors before; js/core.js's 31 tests on 4
-// processors took 234 s with 2 at once, 205 s with 4 (~600 s of the processors' work: little more to gain by order or more at once; the
-// time limit of a session's command is met by PREJ below)
-const JOBS = Math.max(1, Math.floor(+process.env.TEST_JOBS || (process.env.GITHUB_ACTIONS ? 1 : require('os').cpus().length)));
-const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BROWSER_JOBS || 1)));
 // every minute without a word, the tests still running and how long (a hung one is seen before its limit); TEST_UTRIP: s, 0 = never
 const BEAT = (process.env.TEST_UTRIP != null ? +process.env.TEST_UTRIP : 60) * 1000;
 
@@ -467,7 +482,8 @@ process.on('exit', () => { for (const { ch } of running.values()) killGroup(ch);
   const beat = BEAT > 0 && setInterval(() => {
     if (running.size && Date.now() - lastWord >= BEAT) say(`… ${sec(t00)} s: ${[...running].map(([f, { t0 }]) => `${f} ${sec(t0)} s`).join(', ')}`);
   }, Math.min(BEAT, 10000));
-  // the longest first (SECS), so the run does not end on one long test alone; the browser tests at most BROWSER_JOBS at once
+  // the longest first (SECS), so the run does not end on one long test alone; the browser tests at most BROWSER_JOBS at once, and the
+  // ALONE ones only when nothing else runs
   const order = list.map((f, i) => i);
   if (JOBS > 1) order.sort((a, b) => secs(list[b]) - secs(list[a]) || a - b);
   const isB = (i) => list[i].startsWith('browser/');
@@ -475,8 +491,9 @@ process.on('exit', () => { for (const { ch } of running.values()) killGroup(ch);
     const next = () => {
       if (!order.length && !running.size) return resolveAll();
       while (running.size < JOBS && order.length) {
+        if ([...running.keys()].some(f => ALONE.has(f))) break;   // (one that runs alone: nothing beside it)
         const nB = [...running.keys()].filter(f => f.startsWith('browser/')).length;
-        const k = order.findIndex(i => !isB(i) || nB < BROWSER_JOBS);
+        const k = order.findIndex(i => ALONE.has(list[i]) ? !running.size : !isB(i) || nB < BROWSER_JOBS);
         if (k < 0) break;
         const i = order.splice(k, 1)[0];
         run(i).then(next);
