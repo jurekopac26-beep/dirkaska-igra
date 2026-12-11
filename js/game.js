@@ -7048,7 +7048,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!x || T < 0) return false;
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
     if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
-    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car };
+    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
     if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; careerSave(); }
     S.car = T; save();
     if (S.control === 'tilt') enableTilt(true);
@@ -7057,8 +7057,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the player's own car back (the race over or left); the lent truck's rent ended
   function depoBack() {
     if (!kDepo) return;
-    const k = kDepo.car; kDepo = null;
-    if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id) { delete career.rent; careerSave(); }
+    const k = kDepo.car, prej = kDepo.rent; kDepo = null;
+    if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id && career.rent !== prej) { if (prej) career.rent = prej; else delete career.rent; careerSave(); }
     if (Number.isInteger(k) && Core.MODELS[k]) { S.car = k; save(); }
   }
   /* the AIRFIELD's TV filming (KarieraMesta: 60 s, the % of the time the player's car is in the frame → 0–3 ★ and the money of a single

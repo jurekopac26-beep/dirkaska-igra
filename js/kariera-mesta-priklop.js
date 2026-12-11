@@ -23,6 +23,6 @@
     w = fn(o.root, m);
   };
   A.on('truck', odpri((root, m) => M.ui.depo(root, { view: m.depo, sl: sl(), start: (id) => !!(m.start && m.start(id)), close: () => { w = null; } })));
-  A.on('airfield', odpri((root, m) => M.ui.letalisce(root, { view: m.letalisce, sl: sl(), film: (id) => { w = null; if (m.film) m.film(id); }, close: () => { w = null; } })));
+  A.on('airfield', odpri((root, m) => M.ui.letalisce(root, { view: m.letalisce, sl: sl(), film: (id) => { const ok = !!(m.film && m.film(id)); if (ok) w = null; return ok; }, close: () => { w = null; } })));
   M.priklop = { okno: () => w };
 })();

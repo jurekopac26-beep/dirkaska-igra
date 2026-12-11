@@ -74,7 +74,7 @@
     let gre = false;
     const w = okno(root, 'km-letalisce', '<div class="km-okno">' + glava(o, t(o, 'TV SNEMANJE', 'TV FILMING'), t(o, 'LETALIŠČE', 'AIRFIELD'))
       + '<div class="km-letala">' + kart + '</div></div>',
-      (q) => { const b = q('[data-km-film]'); if (!b || gre) return; gre = true; w.el.querySelectorAll('.km-letalo').forEach(x => x.classList.toggle('sel', x === b)); w.close(); if (o.film) o.film(b.dataset.kmFilm); }, o.close);
+      (q) => { const b = q('[data-km-film]'); if (!b || gre) return; gre = true; w.el.querySelectorAll('.km-letalo').forEach(x => x.classList.toggle('sel', x === b)); if (o.film && o.film(b.dataset.kmFilm)) w.close(); else gre = false; }, o.close);
     return w;
   }
 
