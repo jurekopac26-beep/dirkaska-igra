@@ -64,9 +64,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [2.4, 0.5, 0.6], nose: [2.35, 1.235], intake: [2.4, 0.605, 0.84, 0.05], roof: [0.69, 0.86], pod: [2.256, 0.8, 1.04, 0.34], foot: 1.11, feet: 0.3, part: 'bullBar' },
       // (js/deli/zadaj.js) the tail lamps' room up the corners in the black surrounds (x: their lit faces 5 mm proud of them), the band across the tailgate under its window (over
       // the spare); the exhaust's tip on the left low under the rear bumper (under the kit's corner lips; none stock: the silencer up under the floor, each tip on a hanger
-      // up to it); no lid (the side-hinged tailgate carries the spare in its middle, the ladder on its left); the tow points on the
+      // up to it); the lid on the side-hinged tailgate's panel under its window, between the ladder and the hinges (behind the spare in its middle:
+      // its sides and pins beside the tyre; the spare knocked off, all of it); the tow points on the
       // bumpers' faces beside the plates; the flaps where the stock ones are (no sill guards: the rock sliders)
       zadnje_luci: { x: -2.145, zc: 0.8, yc: 0.92, w: 0.13, h: 0.36, hosts: ['tailL', 'tailR'], bar: { x: -2.163, y: 1.43, w: 0.69, h: 0.03, part: 'tailgate' } },
+      prtljaznik: { x: [-2.163, -2.15], w: 0.56, face: [-2.163, 0.72, 1.42], part: 'tailgate' },
       auspuh: { x: -2.25, y: 0.26, z: 0.55, r: 0.045, len: 0.16, part: 'body', drum: 0.412, pipe: 0.442, valve: true, hang: 0.636 },
       vlecne_kljuke: { f: [2.4, 0.5, 0.42], r: [-2.26, 0.5, 0.45] },
       lovilci_blata: { x: [1.03, -1.8], z: [0.715, 0.985], y: [0.44, 0.1], part: 'body' },
@@ -213,6 +215,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.rect(-2.163, 1.6, 0, 1.24, 0.26, G, { dir: '-x' });                               // the window over the spare
           for (const y of [0.9, 1.5]) K.rect(-2.163, y, 0.67, 0.08, 0.07, B, { dir: '-x' });   // the hinges (on the right)
           K.rect(-2.163, 1.0, -0.6, 0.05, 0.14, B, { dir: '-x' });                            // the handle (on the left, between the ladder's rungs)
+          K.deli('prtljaznik', () => {});   // (stock: none; the garage's panel over the gate under its window: mounts.prtljaznik)
           for (const sd of [-1, 1]) K.rect(-2.162, 1.2, sd * 0.705, 0.014, 1.1, DK, { dir: '-x' });   // (its shut lines)
           K.deli('zaluzije', () => {}, (n) => faceTo(n ? [[-2.167, 1.497, -0.1], [-2.17, 1.497, 0.37], [-2.17, 1.509, 0.37], [-2.167, 1.509, -0.1]]   // the wiper (flat on the glass, its tip 3 mm off it: a part
             : [[-2.167, 1.494, -0.1], [-2.17, 1.554, 0.45], [-2.17, 1.566, 0.45], [-2.167, 1.506, -0.1]], [-1, 0, 0], B, { part: 'wiperRear' }));   // of its own, on the gate; the garage's louvres over the glass: parked across under them, inside their rails)

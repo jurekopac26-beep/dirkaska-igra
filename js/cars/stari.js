@@ -209,7 +209,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   function lookRally() {
     const S = RA.secs.map(row), F = S[S.length - 1], R = S[0];
     return {
-      body: { len: RA.len, wid: RA.wid, secs: RA.secs, wz: 0.1, engRear: false, bPillar: -0.135 },   // (bPillar: the white B-pillar on the glass)
+      body: { len: RA.len, wid: RA.wid, secs: RA.secs, wz: 0.1, engRear: false, bPillar: -0.135, crush: { x0: -1.66, x1: 0.61, z: 0.82 } },   // (bPillar: the white B-pillar on the glass; crush: the roof from the hatch's top to the windscreen, not the hatch down to the bumper (the default from its lower glass row))
       hi: true, budget: { inner: 1400 }, budgetHi: { inner: 1750 },
       wheels: { style: 'std', spokes: 5, w: 0.26, rim: [0.93, 0.93, 0.9], tyre: RK, seg: 32, segHi: 64 },
       build(K) {
@@ -238,11 +238,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.deli('auspuh', () => { for (const sd of [-1, 1]) K.box(R.x - 0.02, 0.36, sd * 0.36, 0.1, 0.08, 0.12, 0, [0.2, 0.2, 0.22]); }); });
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(R.x - 0.06, R.ybelt - 0.085, sd * R.w * 0.6, 0.42, 0.15); });
         // the big wing over the hatch on its endplates, the roof scoop, the antenna, the black mirrors, the mud flaps behind the wheels
+        // (the wing as the Kolibri's, noCrush, noDent: down with a caved roof whole, never crumpled with it; its tip's top facet, pulled in
+        // with the roof's side, turned over from the 6th knock, crash.test.mjs 11)
         const wx = -1.62;
         K.part('trunk', () => K.deli('krilo', () => { for (const sd of [-1, 1]) K.box(wx + 0.12, 1.36, sd * 0.62, 0.14, 0.2, 0.05, 0, RK);
-          K.box(wx, 1.56, 0, 0.5, 0.07, 1.84, 0, Lv, Lv); for (const sd of [-1, 1]) K.box(wx + 0.02, 1.48, sd * 0.93, 0.56, 0.24, 0.04, 0, Lv, Lv); }));
+          K.box(wx, 1.56, 0, 0.5, 0.07, 1.84, 0, Lv, Lv); for (const sd of [-1, 1]) K.box(wx + 0.02, 1.48, sd * 0.93, 0.56, 0.24, 0.04, 0, Lv, Lv); }), { noCrush: true, noDent: true });
         K.deli('stresna_zajemalka', () => { K.box(-0.62, 1.40, 0, 0.4, 0.1, 0.42, 0, Lv, Lv); K.box(-0.44, 1.43, 0, 0.03, 0.06, 0.34, 0, RK); });
-        K.deli('antena', () => K.box(0.05, 1.40, 0.3, 0.025, 0.55, 0.025, 0, RK));
+        // (the antenna too, noCrush, noDent: 0.55 m over the roof, it was the roof's top (B.rt) the field and crash.test.mjs 10 measured)
+        K.deli('antena', () => K.box(0.05, 1.40, 0.3, 0.025, 0.55, 0.025, 0, RK, null, false, { noCrush: true, noDent: true }));
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.part(sd < 0 ? 'mirrorL' : 'mirrorR', () => K.box(0.66, 0.86, sd * 0.97, 0.12, 0.1, 0.12, 0, RK)); });
         K.deli('lovilci_blata', () => { for (const sd of [-1, 1]) for (const x of [K.fx, K.rx]) K.box(x - 0.44 / RSX, 0.17, sd * 0.82, 0.03, 0.26, 0.2, 0, RK); });
         for (const id of ['aero', 'hauba', 'zmigavci', 'relijske_luci', 'prtljaznik', 'vlecne_kljuke', 'streha', 'crte', 'celjusti', 'dim_gum', 'nalepke', 'soncni_pas',

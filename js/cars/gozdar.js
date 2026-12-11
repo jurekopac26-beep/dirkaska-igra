@@ -58,9 +58,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [2.4, 0.715, 0.6], nose: [2.37, 0.9], intake: [2.3, 0.735, 1.0, 0.05], roof: [0.345, 0.6], pod: [2.302, 0.66, 0.86, 0.9], foot: 0.64, feet: 0.5, part: 'bumperF' },
       // (js/deli/zadaj.js) the tail lamps' room in the black surrounds on the bed's corners, the band across the tailgate between them;
       // the exhaust's tip on the left under the tail (the silencer up under the bed, its pipe under the cab's floor, each tip on a
-      // rubber hanger up to the bed's floor; the flaps on the tips: they stand far out); no lid (the bed is open); the tow points where
+      // rubber hanger up to the bed's floor; the flaps on the tips: they stand far out); the lid on the tailgate's outer panel under its band
+      // (the bed is open: no deck), between the indicators; the tow points where
       // the red hooks are on the tube bumpers, the arrows on the body behind them; the flaps behind the wheels, the guards on the cab's sills
       zadnje_luci: { x: -2.386, zc: 0.97, yc: 0.98, w: 0.14, h: 0.28, hosts: ['tailL', 'tailR'], bar: { x: -2.404, y: 1.05, w: 0.8, h: 0.03, part: 'tailgate' } },
+      prtljaznik: { x: [-2.402, -2.39], w: 0.66, face: [-2.402, 0.71, 0.99], part: 'tailgate' },
       auspuh: { x: -2.36, y: 0.5, z: 0.55, r: 0.045, len: 0.16, part: 'body', drum: 0.556, pipe: 0.586, valve: true, hang: 0.61 },
       vlecne_kljuke: { f: [2.47, 0.6, 0.22], r: [-2.475, 0.64, 0.62], tube: [2.302, -2.402] },
       lovilci_blata: { x: [0.96, -1.97], z: [0.74, 1.06], y: [0.62, 0.22], sill: [-0.62, 0.72, 0.6, 0.93], part: 'body' },
@@ -196,6 +198,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) K.rect(-2.404, 0.98, sd * 0.97, 0.16, 0.3, B, { dir: '-x', host: sd < 0 ? 'tailL' : 'tailR' });
         K.deli('zadnje_luci', () => { for (const sd of [-1, 1]) K.tailLamp(-2.406, 0.98, sd * 0.97, 0.12, 0.26, { host: sd < 0 ? 'tailL' : 'tailR' }); });   // (the garage's in the surrounds: mounts.zadnje_luci)
         K.rect(-2.404, 1.05, 0, 1.6, 0.1, S, { dir: '-x', host: 'tailgate' });
+        K.part('tailgate', () => K.deli('prtljaznik', () => {}));   // (stock: none; the garage's panel over the tailgate under its band: mounts.prtljaznik)
         K.hinge('tailgate', [-2.4, 0.68, -0.9], [-2.4, 0.68, 0.9]);
         // ---- the rear tube bumper under the tailgate ----
         K.part('bumperR', () => {
@@ -239,9 +242,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const id of ['akumulator', 'filter_zraka', 'turbo', 'cip', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum']) K.deli(id, () => {});
         // ---- Visoki (Nastavitve · Detajli avtov; the player's and the showroom's car on a computer): the small details. A generic badge on
         //      the tailgate; the doors' front shut lines; the driver at the wheel ----
-        const C = K.cab, RED = [0.75, 0.1, 0.08], SZ = -0.4;   // (no garage part sits in these details' places: no K.fitted check)
+        const C = K.cab, RED = [0.75, 0.1, 0.08], SZ = -0.4;   // (K.fitted: the garage's lid in the badge's place: no badge)
         if (K.hi) {
-          C.badge(-2.405, 0.86, 0, -1, 'tailgate', 0.03);   // (under the tailgate's band)
+          if (!K.fitted.prtljaznik) C.badge(-2.405, 0.86, 0, -1, 'tailgate', 0.03);   // (under the tailgate's band)
           for (const sd of [-1, 1]) DL.side([[0.726, 0.66], [0.738, 0.66], [0.738, 1.15], [0.726, 1.15]], D, [sd], 0.011, { host: sd < 0 ? 'doorL' : 'doorR' });   // (over the livery's band)
           K.driver(-0.15, 1.34, SZ, { inner: true, r: 0.12, lean: 0.12, hands: [0.32, 1.17, 0.14], feet: [0.54, 0.69, 0.11], suit: [0.14, 0.16, 0.2], helmet: [0.93, 0.93, 0.9] });
         }
