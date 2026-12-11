@@ -47,12 +47,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     tight < 15 && Math.abs(turn) > 0.4, `tightest ${tight.toFixed(1)} m, the turn into the side street ${Math.round(turn * 57.3)} degrees`);
 }
 
-// 3. the places on the HUD: fifteen, in order along the road, each with its English lines for the commentator; Namsan's altitude the road's top
+// 3. the places on the HUD: thirteen, in order along the road, each with its English lines for the commentator; Namsan's altitude the road's top
 {
-  const N8 = ['Borov gozd', 'Južno pobočje', 'Razgledišče', 'Mestno obzidje', 'Ob obzidju', 'Parkirišče avtobusov', 'Namsan', 'Pod stolpom', 'Dvojni desni', 'Zahodno pobočje', 'Levi ovinek', 'Kamen s pesmijo', 'V mesto', 'Knjižnica', 'Huam-dong'];
+  const N8 = ['Borov gozd', 'Južno pobočje', 'Razgledišče', 'Mestno obzidje', 'Parkirišče avtobusov', 'Namsan', 'Pod stolpom', 'Dvojni desni', 'Zahodno pobočje', 'Ostri levi', 'V mesto', 'Semafor', 'Huam-dong'];   // (13: five added 9. 12. 2026, OSM's bus park and junction lights, the bends of the curve list)
   const own = T.names.every(q => { const m = /· (\d+) m$/.exec(q.n); return m && Math.abs(+m[1] - T.altAt(T.hy[at(q.d)])) < 3; });
-  check('places: the HUD and the commentator know the fifteen, in order along the road before the line, each with two English lines, each altitude the road\'s own',
-    T.names.map(q => q.n.split(' · ')[0]).join('|') === N8.join('|') && T.names.every((q, k) => q.say && q.say.length === 2 && (!k || q.d > T.names[k - 1].d)) && T.names[N8.length - 1].d < T.raceLen && own,
+  check('places: the HUD and the commentator know the thirteen, in order along the road before the line, each with two English lines, each altitude the road\'s own',
+    T.names.map(q => q.n.split(' · ')[0]).join('|') === N8.join('|') && T.names.every((q, k) => q.say && q.say.length === 2 && (!k || q.d > T.names[k - 1].d)) && T.names[T.names.length - 1].d < T.raceLen && own,
     T.names.map(q => `${q.n} ${Math.round(q.d)} m`).join(', '));
 }
 
@@ -78,6 +78,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const tw = D.towers.map(([x, z, w, h]) => ({ d: dLine(x, z), w, h }));
   check('data: the city\'s far towers (200 and more) round the hill, 0.3-1.5 km from the road, 12-150 m tall', tw.length >= 200 && tw.every(t => t.d > 280 && t.d < 1550 && t.h >= 12 && t.h <= 150),
     `${tw.length} towers, ${Math.round(Math.min(...tw.map(t => t.d)))}-${Math.round(Math.max(...tw.map(t => t.d)))} m from the road`);
+  // the horizon (D.ring, tools/seoul/obzorje.py from the Copernicus DEM): Bukhansan's granite to the north ~800 m above the sea, beyond 10 km;
+  // Gwanaksan and Cheonggyesan to the south 500-700 m; the classes (city, wooded hill, granite top) one per cell
+  const F = D.ring, rb = F ? atob(F.b64) : '', rc = F ? atob(F.cls) : '', rH = (k, a) => F.lo + rb.charCodeAt(k * F.na + (a % F.na)) * F.step;
+  const rMax = (a0, a1, d0) => { let m = 0; for (let k = 0; F && k < F.r.length; k++) if (F.r[k] >= d0) for (let a = a0; a <= a1; a++) m = Math.max(m, rH(k, (a + F.na) % F.na)); return m; };
+  const north = rMax(-10, 10, 10000), south = rMax(80, 100, 5000);
+  check('data: the horizon\'s rings: the granite of Bukhansan to the north 700-900 m, the hills to the south 500-750 m, a class for every cell',
+    !!F && F.na === 180 && rb.length === F.r.length * F.na && rc.length === rb.length && north > 700 && north < 900 && south > 500 && south < 750,
+    `north ${north} m, south ${south} m`);
   // the old city wall: its line (the mark) crosses the road at ~575 m (the gap the road goes through), within 10 m of the road there
   const cw = D.marks.find(m => m[1] === 'citywall'), cwPts = []; for (let k = 0; cw && k + 1 < cw[4].length; k += 2) cwPts.push([cw[4][k], cw[4][k + 1]]);
   let gap = 1e9, gapD = 0;
@@ -167,8 +175,6 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   Math.random = orig;
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01', asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
-  const Z = M.winter; check('winter medals: gold < silver < bronze, in winter and in the snow; slower than the summer\'s, the snow slowest', !!Z && asc(Z.cs) && asc(Z.wet.cs) && Z.cs[0] > M.cs[0] && Z.wet.cs[0] >= Z.cs[0] && Z.wet.cs[0] > M.wet.cs[0], Z ? `winter ${Z.cs.join('/')} s, snow ${Z.wet.cs.join('/')} s` : 'no winter medals');
-  check('the chance of rain: its own (Seoul\'s climate normals, about one day in five)', def.rainP > 0.15 && def.rainP < 0.3, 'rainP ' + def.rainP);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

@@ -435,6 +435,8 @@
       gs.addTo(root, matV, false, true);
     }
 
+    if (API.seRealizem15) API.seRealizem15({ T, scen, out, exclPush, inBld, bar, vergeRow });   // what OSM maps by the road and this world did not draw yet (js/world-realizem15-seoul.js); before the lamps and the trees, which keep clear of it
+
     /* ---- the lamps along the road: slim grey posts with an arm over the verge (OSM has none here); on the left in the park, both sides in
        the town ---- */
     {
@@ -540,45 +542,22 @@
       wm.position.set(F.x0 + F.n * F.cell / 2, RIVER, F.z0 + F.n * F.cell / 2); wm.matrixAutoUpdate = false; wm.updateMatrix(); root.add(wm);
     }
 
-    /* ---- the view beyond the haze (SD.sky, tools/seoul/obzorje.py: the Copernicus DEM out to 32 km): the mountains round the basin, the
-       granite of Bukhansan and Dobongsan to the north, Bugaksan and Inwangsan close by over the old palaces' quarter, Gwanaksan to the
-       south across the river, Achasan and Yongmasan to the east; the Han River's wide band and the city's flat land between. A polar mesh
-       round the corridor's middle, drawn round the camera (shrunk towards it by the same factor, the same size and place in the picture:
-       cpMastStep's way) before everything else (no depth test, the far rings first, so the near hills hide the far ones and the world hides
-       it all); its colours the haze's (the fog's) times a tint, the farther the paler; in the rain fainter ---- */
-    let nSky = 0;
-    if (SD.sky) {
-      const S = SD.sky, hb = atob(S.h), cb = atob(S.c), NRs = S.nr, NA = S.na, radii = [...Array(NRs)].map((_, i) => S.r0 * Math.pow(S.r1 / S.r0, i / (NRs - 1)));
-      const hAt = (i, j) => hb.charCodeAt((i * NA + j) * 2) | (hb.charCodeAt((i * NA + j) * 2 + 1) << 8), cAt = (i, j) => cb.charCodeAt(i * NA + j);
-      const TOWN = [0.8, 0.81, 0.82], WOOD = [0.4, 0.5, 0.44], ROCK = [0.7, 0.7, 0.69], WATER = [0.66, 0.74, 0.8], pos = [], col = [], idx = [];
-      const keep = [];   // (the rings' cells the world itself draws: within ~620 m of the road, its own ground)
-      for (let i = NRs - 1; i >= 0; i--) {   // (the far rings first: painted over by the nearer)
-        const r = radii[i], haze = 1 - Math.exp(-r / 9000);
-        for (let j = 0; j <= NA; j++) {
-          const jj = j % NA, a = jj / NA * TAU, x = S.cx + Math.sin(a) * r, z = S.cz - Math.cos(a) * r, h = hAt(i, jj), c = cAt(i, jj);
-          const nb = Math.max(hAt(i, (jj + 1) % NA), hAt(i, (jj + NA - 1) % NA)), steep = c === 1 ? clamp((h - nb + 30) / 90, 0, 1) * clamp((h - 300) / 250, 0, 1) : 0;   // (the bare granite on the high crests)
-          const base = c === 2 ? WATER : c === 1 ? WOOD.map((v, q) => lerp(v, ROCK[q], steep)) : TOWN.map(v => v * (0.94 + crH(i, jj, 61) * 0.08));
-          pos.push(x, h, z); col.push(...base.map(v => lerp(v, 0.97, haze)));
-        }
-        keep.push(i);
-      }
-      const row = NA + 1;
-      for (let k = 0; k + 1 < keep.length; k++) for (let j = 0; j < NA; j++) {
-        const a = k * row + j, b = (k + 1) * row + j;   // (k: the farther ring, k + 1 the nearer)
-        const ii = keep[k + 1], mx = S.cx + Math.sin((j + 0.5) / NA * TAU) * radii[ii], mz = S.cz - Math.cos((j + 0.5) / NA * TAU) * radii[ii];
-        if (nrDist(mx, mz) < 620) continue;
-        idx.push(a, b, a + 1, a + 1, b, b + 1);
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
-      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthWrite: false, depthTest: false, side: THREE.DoubleSide, transparent: true });
-      const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -53; m.matrixAutoUpdate = false; root.add(m); nSky = idx.length / 3;
-      const D = S.r1 + 2500; let fogDry = 0;
-      out.dyn.seSky = { m, step(cam) {   // (World.update, through out.dyn.ext)
-        if (!cam) { m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrix(); return; }
-        const k = cam.far * 0.85 / D, p = cam.position; m.position.set(p.x * (1 - k), p.y * (1 - k), p.z * (1 - k)); m.scale.setScalar(k); m.updateMatrix();
-        const f = scene.fog; if (f) { mat.color.copy(f.color); fogDry = Math.max(fogDry, f.far || 0); mat.opacity = fogDry > 0 ? clamp((f.far / fogDry - 0.25) / 0.6, 0, 1) : 1; m.visible = mat.opacity > 0.02; }
-      } };
-      out.dyn.ext = (t, car, cam) => out.dyn.seSky.step(cam);
+    /* ---- the horizon (SD.ring, Riverside's rsFar): the mountains round the city's basin beyond the fog (Bukhansan's granite tops and
+       Dobongsan to the north, Bugaksan and Inwangsan nearer, Gwanaksan and Cheonggyesan to the south, Achasan to the east), the city's
+       skyline between them in its haze ---- */
+    let nFar = 0;
+    if (SD.ring && API.rsFar) {
+      const F = SD.ring, cls = atob(F.cls), NA = F.na, win = opts.season === 'winter';
+      const HAZE = [0.76, 0.8, 0.85], CITY = [0.6, 0.62, 0.64], HILL = [0.25, 0.32, 0.22], TOP = [0.58, 0.57, 0.54];
+      const seFarCol = (h, d, a) => {
+        const k = Math.max(0, F.r.indexOf(d)), c0 = cls.charCodeAt(k * NA + (a % NA));
+        let c = c0 === 0 ? CITY : c0 === 2 && h > 560 ? TOP : HILL;
+        if (win && c0 === 2) c = c.map((v, i) => lerp(v, [0.93, 0.94, 0.96][i], sstep(560, 720, h) * 0.7));   // (the snow in the gullies of the granite in winter)
+        const f = (1 - Math.exp(-d / 15000)) * 0.88;   // (the haze over the basin: the far ranges pale, the near hills dark)
+        return c.map((v, i) => lerp(v, HAZE[i], f));
+      };
+      let hm = 0; for (let i = 0; i < N; i++) hm += T.hy[i];
+      out.dyn.far = API.rsFar(root, F, 'summer', hm / N + 6, seFarCol); nFar = 1;   // (World.update: no car, back where it was built)
     }
 
     /* ---- the terrain tiles and the verges ---- */
@@ -612,7 +591,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, sky: nSky };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });
     return out;
   }
