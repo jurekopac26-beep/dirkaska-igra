@@ -356,7 +356,7 @@ Pred dirko na krožni progi lahko odpelješ en leteči krog sam na progi. Kvalif
 
 ## Hot lap
 
-Kratek način za najboljši krog brez tekmecev (meni: kartica **Hot lap** med načini). Na vsaki krožni progi z dirko; ne na odprtih cestah, kronometrih, testnih progah (Jezero, Toskana) in progah, ki čakajo na izbiro. Sam si na progi, začneš na ravnini pred ciljno črto (kot v kvalifikacijah), brez semaforja; ura teče od črte. Odpelješ 3 merjene kroge, vsak je leteči. Ni goriva, zastav, okvar, radia ne značajev tekmecev: samo krog.
+Kratek način za najboljši krog brez tekmecev (meni: kartica **Hot lap** med načini). Na vsaki krožni progi z dirko; ne na odprtih cestah, kronometrih, testnih progah (Jezero, Toskana) in progah, ki čakajo na izbiro. Sam si na progi, začneš na ravnini pred ciljno črto (kot v kvalifikacijah), brez semaforja; ura teče od črte (med zaletom do črte HUD kaže »LETEČI START«, na črti »LETEČI KROG!«). Odpelješ 3 merjene kroge, vsak je leteči. Ni goriva, zastav, okvar, radia ne značajev tekmecev: samo krog.
 
 - Pred prvim krogom je pod uro rekord kroga v tem načinu; po vsakem krogu njegov čas in razlika do najboljšega pred njim (zlato: nov najboljši).
 - Rekord Hot lapa se shrani posebej (ločeno od dirke, kjer je krog odvisen od tekmecev). Duh najboljšega kroga vozi s tabo od prvega kroga.

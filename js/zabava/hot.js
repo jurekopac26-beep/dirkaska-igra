@@ -31,13 +31,15 @@
       this.st = null;
       if (race.zbMode !== 'hot') return;
       const G = Z.G, R = G && G.rec ? G.rec(race.track.def.id) : {};
-      this.st = { rec0: R.bestLap || 0, best: R.bestLap || 0, n: 0 };
+      this.st = { rec0: R.bestLap || 0, best: R.bestLap || 0, n: 0, go: false };
       if (G) G.setText('h-gap', this.st.best ? tr('REKORD {0}', G.fmt(this.st.best, true)) : '');
     },
     // after each lap: its time and the gap to the best one before it (the record, then this run's best); the line under the time the same
     step(race) {
       const S = this.st; if (!S || race.zbMode !== 'hot') return;
       const P = race.player, G = Z.G, L = P.lapTimes || [];
+      // over the line after the run-up (the HUD's LETEČI START, js/game.js updateHUD): the timed laps begin, as qualifying's
+      if (P.lap >= 1 && !S.go) { S.go = true; if (G && !L.length) G.showMsg(tr('LETEČI KROG!'), 'gold', 1.4); }
       if (L.length === S.n) return;
       S.n = L.length;
       const t = L[L.length - 1], g = gapTxt(t, S.best), quick = !S.best || t < S.best;

@@ -61,6 +61,20 @@ check('gap: quicker, slower, nothing to compare', hot.gapTxt(81.2, 81.512) === '
   check('stop clears it', hot.st === null);
 }
 
+// 4b. the run-up (the HUD's LETEČI START): over the line once, LETEČI KROG! once; not again on the later laps
+{
+  const race = { zbMode: 'hot', track: { def: { id: 'x' } }, player: { lap: 0, lapTimes: [] } };
+  const msgs = [];
+  Z.init({ rec: () => ({}), fmt: (t) => t.toFixed(3), setText: () => { }, showMsg: (t, cls) => msgs.push([t, cls]) });
+  hot.begin(race); hot.step(race);
+  check('the run-up: no message before the line', msgs.length === 0);
+  race.player.lap = 1; hot.step(race); hot.step(race);
+  check('over the line: LETEČI KROG! once, gold', msgs.length === 1 && msgs[0][0] === 'LETEČI KROG!' && msgs[0][1] === 'gold', msgs[0] && msgs[0][0]);
+  race.player.lap = 2; race.player.lapTimes.push(80); hot.step(race);
+  check('the next lap: only its time', msgs.length === 2 && /80\.000/.test(msgs[1][0]));
+  hot.stop(); Z.init(null);
+}
+
 // 5. Jezero and Toskana: their own races untouched (no Hot lap options there, whatever the mode)
 for (const id of ['jezero', 'toskana']) {
   const d = def(id), T = new C.Track(d);
