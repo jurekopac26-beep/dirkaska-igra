@@ -91,6 +91,7 @@ Iz Avstralije ostane Bathurst (zgoraj; izbira uporabnika 9. 11. 2026 med Bathurs
 - [Ghoufi, Alžirija](docs/proge/ghoufi.md)
 - [Trebević, Bosna in Hercegovina](docs/proge/trebevic.md)
 - [Chamarel, Mavricij](docs/proge/chamarel.md)
+- [Minas, Urugvaj](docs/proge/minas.md)
 
 Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 
@@ -718,3 +719,8 @@ Igra potrebuje vse datoteke skupaj: sam `index.html` (brez map `css/` in `js/`) 
 - Dan dirke na progi Krásna Hôrka (`js/world-krasnahorka-dan.js`: stene iz gum in oranžna mreža, trak, redarske točke, zaprte stranske ceste, reševalno in gasilsko vozilo): postavitev po javnih varnostnih pravilih za gorske dirke (FIA, smernice varnosti gorskih dirk; Autoklub ČR, varnostni standard dirk), modeli lastni; brez fotografij, imen prireditev in znamk.
 - Višine in teren Krásne Hôrke: Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Raba tal Krásne Hôrke: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Proga Minas (sredinska črta podeželske makadamske ceste v departmaju Lavalleja, potoki, poti, raba tal): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenca [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (prek `api.openstreetmap.org`). Iz njih izpeljani podatki v `js/tracks/minas.js` in `js/data/minas.js` so na voljo pod ODbL 1.0.
+- Višine in teren Minasa (tudi pogled v daljavo): Copernicus DEM GLO-30 (prek [Copernicus DEM na AWS](https://registry.opendata.aws/copernicus-dem/)): produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Raba tal Minasa: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Drevesa Minasa (višina krošenj evkaliptov in obvodnega gozda): High Resolution Canopy Height Maps (Meta in World Resources Institute, 2024), licenca [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Zastava Urugvaja v meniju (`assets/flags/uruguay.svg`): državni simbol, narisan po uradnem opisu (1830), brez avtorskih pravic.

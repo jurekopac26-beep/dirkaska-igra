@@ -1881,6 +1881,28 @@
    "life:MeshBasicMaterial": "26e30a49"
   }
  },
+ "minas": {
+  "meshes": 542,
+  "verts": 1002342,
+  "instances": 4806,
+  "props": 0,
+  "crowd": 31,
+  "world": "13eb4d5e",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshPhongMaterial": "aa8f325",
+   "-:MeshLambertMaterial": "c43eb3d5",
+   "mnFar:MeshLambertMaterial": "b20e4230",
+   "crowd:MeshLambertMaterial": "3a4a46ee",
+   "rob:MeshLambertMaterial": "ce07de8e",
+   "flags:MeshLambertMaterial": "7d2caef9",
+   "ao:MeshBasicMaterial": "3b0cf952",
+   "life:MeshLambertMaterial": "9f137b06",
+   "lifeShadow:MeshBasicMaterial": "3d592a92",
+   "life:MeshBasicMaterial": "f107660"
+  }
+ },
  "cpalace": {
   "meshes": 312,
   "verts": 485500,
