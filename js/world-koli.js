@@ -409,6 +409,25 @@
     World.ext.koli.plan = P;   // (for the checks: tests/browser)
     if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
   if (World.ext.goreRob) World.ext.goreRob(ctx, 'koli');   // (the roadside ground from the chase camera: js/world-chase-bt*.js)
+    out.koli.merged = mergeSparse(scen, 9000);
+  }
+
+  // the scenery's sparse 130 m chunks (a few slabs or a tykky on their own, under 9000 vertices) put into their fullest neighbour: the same
+  // things, two draw calls fewer each (the chunk and its shadow); the phone budget's 300 at the busiest place (#1683)
+  function mergeSparse(ch, lim) {
+    let n = 0;
+    for (const [k, g] of ch.map) {
+      if (g.empty || g.P.length / 3 >= lim) continue;
+      const [cx, cz] = k.split(',').map(Number); let best = null;
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const o = (dx || dz) && ch.map.get((cx + dx) + ',' + (cz + dz));
+        if (o && o !== g && o.P.length / 3 >= lim && (!best || o.P.length > best.P.length)) best = o;
+      }
+      if (!best) continue;
+      for (const f of ['P', 'N', 'C', 'U']) if (g[f]) { const d = best[f]; for (let i = 0; i < g[f].length; i++) d.push(g[f][i]); g[f] = []; }
+      n++;
+    }
+    return n;
   }
 
   World.ext.koliOsm = true;   // (this file draws the places by the road from OSM itself, in the lengthened track's frame: js/world-realizem15-koli.js, made for the 2 km road's frame, stands down)
