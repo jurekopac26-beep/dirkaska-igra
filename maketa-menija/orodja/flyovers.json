@@ -40,7 +40,7 @@
  [
   "pikes",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Halfway Picnic Grounds",
@@ -175,7 +175,7 @@
  [
   "rbring",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": []
   }
  ],
@@ -195,7 +195,7 @@
  [
   "spa",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Steep Climb",
@@ -215,7 +215,7 @@
  [
   "nring",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Flugplatz",
@@ -592,7 +592,7 @@
  [
   "montreal",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Turn 1",
@@ -928,7 +928,7 @@
  [
   "harju",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Harjun nousu",
@@ -956,7 +956,7 @@
  [
   "caracoles",
   {
-   "kbps": 450,
+   "kbps": 700,
    "start": 4,
    "places": [
     {
@@ -1009,7 +1009,7 @@
  [
   "katu",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Katu-Yaryk Pass · 1,206 m",
@@ -1111,7 +1111,7 @@
  [
   "bathurst",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Turn 2",
@@ -1131,7 +1131,7 @@
  [
   "livorno",
   {
-   "kbps": 450,
+   "kbps": 700,
    "places": [
     {
      "n": "Montenero",

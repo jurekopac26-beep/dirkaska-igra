@@ -222,6 +222,8 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // a pin tapped (Bâlea): its track's card at once; the card's cross: the Earth alone. (Marrakesh until 9. 11. 2026: awaiting the user's
     // choice (pending), behind NEUPORABNO, not on this Earth)
     await page.click('.thead .globe'); await zem(page, 1);
+    // (the pins only close in or in the tapped country, the user's of 26. 11. 2026: closer first)
+    for (let i = 0; i < 8 && await page.evaluate(() => MenuZemlja._R().d >= 2.6); i++) { await page.click('.zem-in'); await page.waitForTimeout(700); }
     // (a pin on top at its own place, Bâlea's if it is: from afar a country's name can lie over a pin and take the tap, as Albania's over Bâlea's since the new tracks, 11. 11. 2026;
     // its country's one track: two steps, else three)
     const pin = await ev(page, 'const on = (e) => { const r = e.getBoundingClientRect(), t = root.elementsFromPoint(r.left, r.top)[0]; return !!t && e.contains(t); }, ps = [...root.querySelectorAll(".zp")].filter(e => +e.style.opacity > 0.5 && on(e)), p = ps.find(e => e.dataset.t === "balea") || ps[0], r = p.getBoundingClientRect(), cty = (d) => { const f = (d.en || {}).name || d.name; return f.slice(f.lastIndexOf(", ") + 2); }, k = cty(Core.TRACKS.find(d => d.id === p.dataset.t)), one = Core.TRACKS.filter(d => !d.test && !d.variantOf && cty(d) === k).length === 1; return [r.left, r.top, p.dataset.t, one ? 2 : 3];');
@@ -511,7 +513,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'single'); await click(page, 'mode:trial');
     const n0 = await page.evaluate(() => Menu.debug().list.length);
     for (let k = 0; k < n0; k++) { const n = await ev(page, 'return root.querySelector(".where .w2").textContent;'); if (n === 'Harju') break; await click(page, 'track:1'); }
-    const info = await ev(page, 'return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(root.querySelector(".trow .gt").textContent), opp: !!root.querySelector(".trow .opp") };');
+    const info = await ev(page, 'const tr = root.querySelector(".trow"); return { name: root.querySelector(".where .w2").textContent, gold: /^Gold time\\d+:\\d\\d\\.\\d\\d$/.test(tr.querySelector(".gt").textContent), opp: !!tr.querySelector(".opp") };');   // (Harju's own row, the first: the neighbour's, a circuit's time trial with no medal times, has its opponents, Kronometer na vseh progah)
     T.check('Time trial: Harju, its Gold time first in the row (no opponents)', info.name === 'Harju' && info.gold && !info.opp, JSON.stringify(info));
     await click(page, 'race-single');
     await raceOn(page, 'harju').catch(() => null);
@@ -622,8 +624,12 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open({ intro: 0, track: 'chapman', mode: 'race', lastTrack: 'chapman', difficulty: 1 }, { width: 360, height: 640 });
     await ready(page);
     await click(page, 'single'); await click(page, 'mode:race');
-    const seen = [await row(page)];
-    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); }
+    // (the row's cells, their left and width: a mode's change moves none of them, as the difficulty's; the user, 7. 12. 2026)
+    const cells = () => ev(page, 'return [...root.querySelectorAll(".trow > div")].map(e => { const r = e.getBoundingClientRect(); return e.className.split(" ")[0] + ":" + r.left.toFixed(1) + "/" + r.width.toFixed(1); }).join(" ");');
+    const seen = [await row(page)], at = [await cells()];
+    for (let k = 0; k < 3; k++) { await click(page, 'rmode-next'); seen.push(await row(page)); at.push(await cells()); }
+    T.check('the row\'s mode, a tap: no cell of the row moves (the last cell, the opponents or the police, as wide in every mode)',
+      at.every(x => x.replace(/ (opp|pol|gt|clk):/, ' last:') === at[0].replace(/ (opp|pol|gt|clk):/, ' last:')), JSON.stringify(at));
     T.check('the row\'s mode, a tap: the next one the track has, no window (Chapman\'s Peak: Classic race, Street race, Police chase, Classic race again; Endless traffic skipped)',
       JSON.stringify(seen.map(r => r.md)) === '["Classicrace","Streetrace","Policechase","Classicrace"]' && JSON.stringify(seen.map(r => r.mode)) === '["race","duel","chase","race"]' &&
       seen.every(r => !r.sheet && !r.popup && r.at === 'chapman'), JSON.stringify(seen));
