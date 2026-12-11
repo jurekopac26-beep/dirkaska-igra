@@ -148,8 +148,8 @@
           const c = cover(fu, fv, h, sl, m, B(f.ob), B(f.sb)), st = vnoise(u * .05, v * .07) * .6 + n2 * .4, fc = .74 + .5 * cn, gw = vnoise(fu * .008 + 2, fv * .012) * 5, gl = 1 - Math.abs(2 * vnoise(fu * .022 + gw, fv * .02 + 4) - 1);
           mix(.44 + .06 * st, .455 + .05 * st, .38 + .03 * st, c.al);
           mix(.17 * fc, .235 * fc, .2 * fc, c.fa);
-          const rc = lerp(.52, .6, st) * (1 - .06 * step(.7, .95, gl)); mix(rc, rc * .99, rc * .96, c.ra);
-          sa = c.sa; mix(.8, .82, .85, sa);
+          const rc = lerp(.29, .36, st) * (1 - .1 * step(.7, .95, gl)); mix(rc * 1.04, rc, rc * .94, c.ra);
+          sa = c.sa; mix(.7, .73, .78, sa);
         }
         { const a = sa * .3; r *= lerp(.42 + .94 * sh, 1, a); g *= lerp(.45 + .88 * sh, 1, a); b *= lerp(.52 + .76 * sh, 1.04, a); }   // (the soft light: the sun's side warm, the shade blue)
         const dr = B(f.rd); if (dr < 34) { mix(.18, .28, .19, step(9, 13, dr) * (1 - step(16, 24, dr)) * (.3 + .45 * n2)); mix(.36 + .05 * n2, .4 + .05 * n2, .33, (1 - step(7, 12, dr + (n1 - .5) * 4)) * .5); }   // (the river's banks)
