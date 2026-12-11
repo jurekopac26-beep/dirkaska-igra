@@ -2,8 +2,9 @@
    WORLD — Isuna, Bhutan: the place itself (dodelava O-28-11, 28. 11. 2026), laid over the gore world js/world-isuna.js builds and the
    roadside js/world-isuna-obcestje.js adds. This track's own builder, not a shared template.
    -----------------------------------------------------------------------------------------------------------------------------------
-   How: World.ext.isuna is wrapped (as js/world-isuna-obcestje.js does); while it runs, World.gore.build gets this file's ownBld (every
-   house of def.bld is drawn here, gore keeps its collision block), keepOut (no trees on the terraces, the temple's plot) and extra.
+   How: World.ext.isuna is wrapped (as js/world-isuna-obcestje.js does); while it runs, World.gore.build gets this file's bldOmit (every
+   house of def.bld is left out of gore's and drawn here, its collision block and tree clearance kept here: ownList), keepOut (no trees on
+   the terraces, the temple's plot) and extra; the built world's dyn.ext gets nightUpdate (the lit windows, the valley's mist).
    Drawn:
      the footbridge beside the chain bridge (OSM w452848827, bridge=yes; about 44 m): a cable suspension footbridge, its form assumed (steel
      portals, sagging main cables, a plank deck 1.2 m wide, handrails), lungta along its cables;
@@ -21,13 +22,16 @@
      the temple (white ones, manidar), by the chorten and the lhakhang;
      terraced fields where ESA WorldCover 2021 (10 m, CC BY 4.0) has cropland (class 40), sampled to strips about 8 m × 18 m: each strip
      cut into level fields stepping down the slope (harvested rice and wheat stubble, ploughed earth, some green), earth and stone risers.
+     by night (P29, 11. 12. 2026): lit windows (about a third of the houses' windows and more of the rabsel, warm bulbs, a few cool tubes;
+     the temples' fewer and dimmer, their butter lamps), and at dawn and by night the valley's mist on the Paro Chhu (radiation fog of the
+     Paro valley's clear, cold nights and mornings; its form and thickness assumed).
    Not changed: driving, physics, def.sideRoads, def.hills, js/world-isuna.js, js/world-isuna-obcestje.js, js/world-gore.js.
    Data: © OpenStreetMap contributors, ODbL 1.0; ESA WorldCover 2021 (CC BY 4.0) (README.md, »Zasluge«)
    =================================================================================================================================== */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.isuna !== 'function') return;
-  const API = World.api, { box, cyl, gable, clamp, vrGround, vrNear } = API;
+  const API = World.api, { box, cyl, gable, clamp, vrGround, vrNear, vrStubAt } = API;
 
   // ---- the data: x east, z south, metres from the start line ----
   const CHORTEN = [-3175.2, 258.6], LHAKHANG = [-3225.5, 314.7];   // (def.bld's own: OSM's building=chorten and building=lhakhang)
@@ -48,7 +52,7 @@
 
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
   const tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0 };
+  const st = { houses: 0, temples: 0, flags: 0, banners: 0, fields: 0, footbridge: 0, lit: 0, mist: 0 };
 
   // the footprint's lowest and highest ground
   const lowHigh = (x, z, L, W, ang) => { const c = Math.cos(ang), s = Math.sin(ang); let lo = 1e9, hi = -1e9;
@@ -64,6 +68,16 @@
     const at = face < 2 ? (a, b) => P(a, b, sd * d) : (a, b) => P(sd * d, b, a);
     const inn = face < 2 ? P(u, y + h / 2, sd * (d - 1)) : P(sd * (d - 1), y + h / 2, u);
     g.quadO(at(u - w / 2, y), at(u + w / 2, y), at(u + w / 2, y + h), at(u - w / 2, y + h), col, inn);
+  }
+  // a window: its dark pane, and (LIT, one mesh for the whole track) the same pane lit from inside, shown by the time of day (nightUpdate);
+  // which ones are lit by p (a share, assumed: a farmhouse's evening, the rooms in use; a temple's butter lamps fewer and dimmer)
+  let LIT = null;
+  const WARM = [[1.0, 0.76, 0.44], [1.0, 0.84, 0.58], [1.0, 0.7, 0.38], [0.86, 0.9, 0.98]];   // (bulbs and lamps 2700–3000 K; a few cool white tubes)
+  function win(g, x, z, ang, L, W, face, u, y, w, h, out, p, seed, dim) {
+    panel(g, x, z, ang, L, W, face, u, y, w, h, out, DARK);
+    if (!LIT || hash(seed, 17.3) >= p) return;
+    const c = WARM[Math.floor(hash(seed, 5.1) * (dim ? 3 : WARM.length))], f = (dim || 1) * (0.8 + 0.2 * hash(seed, 9.7));
+    panel(LIT, x, z, ang, L, W, face, u, y + 0.06, w - 0.12, h - 0.12, out + 0.02, tint(c, f)); st.lit++;
   }
   // a box standing out of a face (the rabsel)
   function bay(g, x, z, ang, L, W, face, y, w, h, d, col, colTop) {
@@ -91,12 +105,12 @@
     for (const ff of [0, 1, 2, 3]) {
       const wl = ff < 2 ? L : W, nW = Math.max(1, Math.floor(wl / 4));
       for (let k = 0; k < nW; k++) { const u = (k + 0.5) * wl / nW - wl / 2;
-        panel(g, x, z, ang, L, W, ff, u, base + 0.9, 0.8, 1.0, 0.03, DARK);
-        if (fl > 1 && !(ff === f && fw > 5)) panel(g, x, z, ang, Lu, Wu, ff, u, top - 0.4 - 1.9, 1.2, 1.2, 0.03, DARK); }
+        win(g, x, z, ang, L, W, ff, u, base + 0.9, 0.8, 1.0, 0.03, 0.22, i * 31 + ff * 7 + k);
+        if (fl > 1 && !(ff === f && fw > 5)) win(g, x, z, ang, Lu, Wu, ff, u, top - 0.4 - 1.9, 1.2, 1.2, 0.03, 0.4, i * 31 + ff * 7 + k + 0.5); }
     }
     if (fl > 1 && fw > 5) { const w = Math.min(fw * 0.6, 9), y = top - 0.4 - 2.3;
       bay(g, x, z, ang, Lu, Wu, f, y, w, 2.1, 0.6, tint(TIMBER, 0.9 + 0.2 * r(5)), CORNICE);
-      panel(g, x, z, ang, Lu, Wu, f, 0, y + 0.55, w - 0.6, 1.2, 0.61, DARK); }
+      win(g, x, z, ang, Lu, Wu, f, 0, y + 0.55, w - 0.6, 1.2, 0.61, 0.6, i * 31 + 0.25); }
     // the roof: low, wide eaves, the ridge along the longer side
     const along = L >= W, rL = (along ? Lu : Wu) + 2.6, rD = (along ? Wu : Lu) + 2.6, rh = 0.22 * Math.min(Lu, Wu) + 0.4;
     const roof = tint(ROOFS[Math.floor(r(6) * ROOFS.length)], 0.92 + 0.14 * r(7)), ra = along ? ang : ang + Math.PI / 2;
@@ -140,8 +154,8 @@
     box(g, x, top, z, L + 0.3, 0.3, W + 0.3, ang, CORNICE, null, true); top += 0.3;
     for (const ff of [0, 1, 2, 3]) { const wl = ff < 2 ? L : W, nW = Math.max(1, Math.floor(wl / 3.5));
       for (let k = 0; k < nW; k++) { const u = (k + 0.5) * wl / nW - wl / 2;
-        panel(g, x, z, ang, L, W, ff, u, base + 1.2, 0.7, 1.1, 0.03, DARK);
-        if (fl > 1) panel(g, x, z, ang, L, W, ff, u, base + FH + 0.6, 1.0, 1.3, 0.03, DARK); } }
+        win(g, x, z, ang, L, W, ff, u, base + 1.2, 0.7, 1.1, 0.03, 0.2, x * 0.37 + ff * 7 + k, 0.7);
+        if (fl > 1) win(g, x, z, ang, L, W, ff, u, base + FH + 0.6, 1.0, 1.3, 0.03, 0.2, x * 0.37 + ff * 7 + k + 0.5, 0.7); } }
     box(g, x, top, z, L - 1.0, 0.8, W - 1.0, ang, LOFT, null, true);
     const along = L >= W, rL = Math.max(L, W) + 2.4, rD = Math.min(L, W) + 2.4, ra = along ? ang : ang + Math.PI / 2, rh = 0.2 * Math.min(L, W) + 0.5;
     gable(g, x, top + 0.8, z, rL, rD, rh, ra, [0.58, 0.6, 0.6], LOFT);
@@ -239,8 +253,21 @@
   }
 
   // ---- this file's part of the build ----
-  let CELLS = null;
+  let CELLS = null, OWN = null;
+  // the houses: every building of def.bld is this file's (gore leaves them all out: S.bldOmit), kept by gore's own rule (off the road and
+  // its side roads' stubs; gore's ownBld, which this file once used, is no longer there)
+  function ownList() {
+    if (OWN) return OWN;
+    const def = (API.T && API.T.def) || {}; OWN = [];
+    for (const [x, z, L, W, ang, hgt, kind] of def.bld || []) { if (L < 2.5 || W < 2.5) continue;
+      const c = Math.cos(ang), s = Math.sin(ang); let ok = true;
+      for (const [u, v] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const px = x + c * u - s * v, pz = z + s * u + c * v, n = vrNear(px, pz);
+        if ((n.i >= 0 && n.dd < 1.5) || (vrStubAt && vrStubAt(px, pz, 0.8))) ok = false; }
+      if (ok) OWN.push({ x, z, L: Math.min(L, 46), W: Math.min(W, 26), ang, hgt, kind }); }
+    return OWN;
+  }
   function keepOut(push) {
+    for (const b of ownList()) push(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     CELLS = fieldCells();
     for (const c of CELLS) push(c.x, c.z, Math.max(c.lx, c.lz) * 0.6);
     push(TAMCHOG.x, TAMCHOG.z, 24);
@@ -248,13 +275,14 @@
     for (let t = 0; t <= 1.001; t += 0.125) push(FOOT[0] + (FOOT[2] - FOOT[0]) * t, FOOT[1] + (FOOT[3] - FOOT[1]) * t, 4);
   }
   const near = (b, p, d) => Math.hypot(b.x - p[0], b.z - p[1]) < d;
-  function ownBld() { return true; }
 
   function extra(ctx) {
-    const T = API.T, blds = ctx.blds || [];
+    const T = API.T, pulls = ctx.pulls || [];
     let ch = null, lh = null;
-    blds.forEach((b, i) => {
-      if (!b.own) return;
+    LIT = new API.GB();
+    ownList().forEach((b, i) => {
+      if (pulls.some(p => Math.hypot(b.x - p.x, b.z - p.z) < Math.max(b.L, b.W) / 2 + p.r * 0.6)) return;   // (a car park's plot there: as gore keeps its own)
+      if (ctx.CR) ctx.CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang);
       const g = ctx.scen.get(b.x, b.z);
       if (near(b, CHORTEN, 2)) { ch = chorten(g, b.x, b.z, Math.min(b.L, b.W), b.ang); ch.x = b.x; ch.z = b.z; return; }
       if (near(b, LHAKHANG, 2)) { lh = lhakhang(g, b.x, b.z, b.L, b.W, b.ang, 2, 0.6); lh.x = b.x; lh.z = b.z; lh.b = b; return; }
@@ -295,7 +323,59 @@
     footbridge(ctx);
     roadFlags(ctx);
     terraces(ctx, CELLS || fieldCells());
+    NIGHT = { lit: litMesh(ctx), mist: mist(ctx), k: -1 }; LIT = null;
     World.isunaKraj = { stats: Object.assign({}, st), tamchog: { x: TAMCHOG.x, z: TAMCHOG.z, ang, y: tm.base }, vas: lh ? { x: lh.x, z: lh.z, y: lh.base } : null };
+  }
+
+  // ---- the night: the lit windows, the mist over the river ----
+  let NIGHT = null;
+  function litMesh(ctx) {
+    if (!LIT || !LIT.P.length) return null;
+    const m = new THREE.Mesh(LIT.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, fog: true,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    m.name = 'isuna-okna'; m.visible = false; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = false; ctx.root.add(m); return m;
+  }
+  // the valley's mist (Paro valley: radiation fog in the cold, clear nights and mornings, lying on the river and the valley floor; what the
+  // Paro airport's morning flights wait for to lift): three soft sheets along the Paro Chhu (def.riverBeds, gore's water level P.rivers),
+  // 3, 7 and 12 m over the water, 100–180 m wide (the narrow valley floor), thinning where the ground rises through them and near the camera (it is driven through)
+  function mist(ctx) {
+    const R = ctx.P && ctx.P.rivers && ctx.P.rivers[0]; if (!R || !R.pts || R.pts.length < 4) return null;
+    const pts = R.pts, H = R.h, n = pts.length, P = [], A = [], I = [], AC = [-1, -0.5, 0, 0.5, 1], STEP = 3;
+    for (const [dy, wd, am] of [[3, 100, 0.6], [7, 140, 0.42], [12, 180, 0.26]]) {
+      let rows = 0;
+      for (let k = 0; k < n; k += STEP) {
+        const p = pts[k], q = pts[Math.min(n - 1, k + 1)], r = pts[Math.max(0, k - 1)], tx = q[0] - r[0], tz = q[1] - r[1], l = Math.hypot(tx, tz) || 1, y = H[k] + dy;
+        const end = Math.min(1, k / 40, (n - 1 - k) / 40);
+        for (const a of AC) { const px = p[0] - tz / l * a * wd / 2, pz = p[1] + tx / l * a * wd / 2, gy = vrGround(px, pz);
+          P.push(px, y, pz); A.push(am * (1 - a * a) * end * clamp((y - gy) / 5, 0, 1)); }
+        if (rows) { const b = P.length / 3 - 2 * AC.length; for (let j = 0; j + 1 < AC.length; j++) { const a0 = b + j, a1 = a0 + 1, c0 = a0 + AC.length, c1 = c0 + 1; I.push(a0, c0, a1, a1, c0, c1); } }
+        rows++;
+      }
+    }
+    if (!I.length) return null;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I);
+    const U = { uT: { value: 0 }, uK: { value: 0 }, uC: { value: new THREE.Color(0.8, 0.8, 0.84) } };
+    const mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]), transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
+      vertexShader: '#include <fog_pars_vertex>\nattribute float aA; varying float vA; varying vec2 vW; varying float vD; void main(){ vA = aA; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; vec4 mvPosition = viewMatrix * wp; vD = length(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+      fragmentShader: '#include <fog_pars_fragment>\nuniform float uT; uniform float uK; uniform vec3 uC; varying float vA; varying vec2 vW; varying float vD;' +
+        ' float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }' +
+        ' void main(){ vec2 p = vW / 60.0 + vec2(uT * 0.01, uT * 0.004); float m = 0.55 * n2(p) + 0.3 * n2(p * 2.3 + 7.0) + 0.15 * n2(p * 5.1 - 3.0); float a = uK * vA * smoothstep(0.2, 0.7, m) * smoothstep(12.0, 60.0, vD); if (a < 0.003) discard; gl_FragColor = vec4(uC, a);\n#include <fog_fragment>\n}' });
+    mat.uniforms.uT = U.uT; mat.uniforms.uK = U.uK; mat.uniforms.uC = U.uC;
+    const me = new THREE.Mesh(g, mat); me.name = 'isuna-meglica'; me.renderOrder = 3; me.visible = false; me.matrixAutoUpdate = false; ctx.root.add(me);
+    st.mist = P.length / 3;
+    return { me, U };
+  }
+  // by the time of day (Render.atmos.tod, as Detroit's windows): the windows lit by night, some at dusk and dawn; the mist thickest at dawn,
+  // lighter by night (cooled by then, not yet at its thickest), none by day or at dusk
+  const MIST_C = { dawn: [0.82, 0.8, 0.84], night: [0.24, 0.27, 0.34] };
+  function nightUpdate(t) {
+    const N = NIGHT; if (!N) return;
+    const A = typeof Render !== 'undefined' && Render.atmos, tod = A ? A.tod : 'day';
+    const w = tod === 'night' ? 1 : tod === 'dusk' ? 0.45 : tod === 'dawn' ? 0.3 : 0, k = tod === 'dawn' ? 1 : tod === 'night' ? 0.7 : 0;
+    if (N.lit) { N.lit.visible = w > 0; N.lit.material.opacity = w; }
+    if (N.mist) { N.mist.me.visible = k > 0; N.mist.U.uK.value = k; N.mist.U.uT.value = t || 0;
+      if (N.k !== k && k > 0) { const c = MIST_C[tod]; N.mist.U.uC.value.setRGB(c[0], c[1], c[2]); } }
+    N.k = k;
   }
 
   // the road by the chain bridge: a row of white manidar along its river side, as by Bhutan's bridges and on its passes (seen from the chase
@@ -312,19 +392,23 @@
     }
   }
 
-  // ---- the hook: World.ext.isuna runs as before, gore.build handed this file's ownBld, keepOut and extra after its own ----
+  // ---- the hook: World.ext.isuna runs as before, gore.build handed this file's bldOmit, keepOut and extra after its own; nightUpdate per frame ----
   const ext = World.ext, baseExt = ext.isuna;
   ext.isuna = function (scene, tex, opts) {
     const gore = World.gore, build = gore.build;
     for (const k in st) st[k] = 0;
+    OWN = null; NIGHT = null;
     gore.build = function (sc, tx, op, S) {
       gore.build = build;
       const S2 = Object.assign({}, S, {
-        ownBld: (x, z, L, W) => (typeof S.ownBld === 'function' && S.ownBld(x, z, L, W)) || ownBld(x, z, L, W),
+        bldOmit: () => true,   // (every house is this file's: ownList)
         keepOut: (push) => { if (typeof S.keepOut === 'function') S.keepOut(push); keepOut(push); },
         extra: (ctx) => { const r = typeof S.extra === 'function' ? S.extra(ctx) : undefined; extra(ctx); return r; },
       });
-      return build.call(this, sc, tx, op, S2);
+      const out = build.call(this, sc, tx, op, S2);
+      if (out && out.dyn && NIGHT) { const e0 = out.dyn.ext; nightUpdate(0);
+        out.dyn.ext = function (t) { nightUpdate(t); return typeof e0 === 'function' ? e0.apply(this, arguments) : undefined; }; }
+      return out;
     };
     try { return baseExt.apply(this, arguments); } finally { gore.build = build; }
   };

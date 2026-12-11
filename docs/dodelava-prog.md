@@ -71,7 +71,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic. Komentator (`introOne`), vrstice ob 14 zanimivostih, `rainP` in podnebje zvokov v #1569; `alt` je samo za odprte ceste. Številk ovinkov (`turnNos`) viri nimajo. | 2 | #1569 | biketraveler |
 | Lombok, Indonezija (`lombok`) | Svet 292 vrstic, brez komentatorja, 17 zanimivosti brez vrstic. Manjkajo obala in ognjenik v ozadju. | 4 | #1100, #1156 | croatiadata |
 | Tuzla, Turčija (`tuzla`) | Svet 299 vrstic, brez komentatorja, 16 zanimivosti brez vrstic. Manjkajo morje in mesto v ozadju. | 4 | #1099 | croatiadata |
-| Isuna, Butan (`isuna`) | Kraj, obcestje, brv, prelet s petimi napisi in 15 imen po OSM (#1199); ostane pregled. Za grafiko pozneje: meglica doline, okna ponoči. | 3 | #1199 | biketraveler |
+| Isuna, Butan (`isuna`) | Kraj, obcestje, brv, prelet s petimi napisi in 15 imen po OSM (#1199); ostane pregled. Meglica doline in okna ponoči: veja `claude/isuna-meglica-11-12` (11. 12.). | 3 | #1199 | biketraveler |
 | Tuzla, Turčija (`tuzla`) | Lasten svet z obzorjem do 50 km, 16 zanimivosti s po tremi vrsticami; 8. 12. še dež po podnebju (`rainP`, videz v dežju), zvok okolja, komentator (en krog, vožnja na čas), `alt` (#1636). Brez preleta (krožna proga). | 2 | #1099, #1636 | croatiadata |
 | Isuna, Butan (`isuna`) | Svet 67 + obcestje 540 vrstic, 4 zanimivosti. Manjkajo samostani, molilne zastavice in terase po kraju. | 3 | #1157 | croatiadata |
 | Cusco, Peru (`cusco`) | Svet 146 + obcestje 592 vrstic, 3 zanimivosti. Manjkata zidovi iz inkovskih časov in dolina pod mestom. | 3 | #1016, #1152 | biketraveler |
