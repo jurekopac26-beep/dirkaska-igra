@@ -144,11 +144,23 @@
       for (const [K, cv] of cost) if (cv <= lv) { const I = K % NX, J = (K - I) / NX; for (let b = -1; b <= 0; b++) for (let a = -1; a <= 0; a++) { const k = (J + b) * nx + I + a; if (!near[k]) { near[k] = 1; own[k] = pid; wet.push(k); } } }
       if (!wet.length) return;   // (dry: a hollow)
       for (const k of wet) {
-        const i = k % nx, j = (k - i) / nx, xa = x0 + i * C, za = z0 + j * C, xb = xa + C, zb = za + C;
-        const Q = (x, z) => [x, lv, z], uv = (x, z) => [x / 16, -z / 16];
-        gw.quadUp(Q(xa, zb), Q(xb, zb), Q(xb, za), Q(xa, za), [wc, wc, wc, wc], [uv(xa, zb), uv(xb, zb), uv(xb, za), uv(xa, za)]);
+        const i = k % nx, j = (k - i) / nx;
         st.water += C * C;
         if (nrDist(X(i), Z(j)) < 60) CR.avoid(X(i), Z(j), C * 0.75);   // (nobody standing in it: only by the road are there any)
+      }
+      { // its water: the cells in rectangles (a run along a row, grown down over the rows with the same run): one flat plane at its level, its
+        // picture and its light from the place alone, so the same water in fewer triangles
+        const Q = (x, z) => [x, lv, z], uv = (x, z) => [x / 16, -z / 16], done = new Set();
+        const wetAt = (i, j) => i >= 0 && j >= 0 && i < nx && j < nz && own[j * nx + i] === pid && !done.has(j * nx + i);
+        for (const k of [...wet].sort((a, b) => a - b)) {
+          if (done.has(k)) continue;
+          const i = k % nx, j = (k - i) / nx; let i1 = i, j1 = j;
+          while (wetAt(i1 + 1, j)) i1++;
+          for (;;) { let ok = true; for (let a = i; a <= i1 && ok; a++) ok = wetAt(a, j1 + 1); if (!ok) break; j1++; }
+          for (let b = j; b <= j1; b++) for (let a = i; a <= i1; a++) done.add(b * nx + a);
+          const xa = x0 + i * C, za = z0 + j * C, xb = x0 + (i1 + 1) * C, zb = z0 + (j1 + 1) * C;
+          gw.quadUp(Q(xa, zb), Q(xb, zb), Q(xb, za), Q(xa, za), [wc, wc, wc, wc], [uv(xa, zb), uv(xb, zb), uv(xb, za), uv(xa, za)]);
+        }
       }
       { // its shore band (the shallows, a little foam lapping at the waterline: js/world.js's shoreBand over the terrain's own triangles at its
         // level), only over the cells of its water: none past it, none over a neighbour's
@@ -207,6 +219,31 @@
     }
   }
 
+  // the scenery's chunks (ck 2: 256 m, the road's and its run-offs' few draws) drawn in squares of ZV_BIN m: each triangle in the square of
+  // its centre, the same triangles in the same order, so three.js leaves out of the frame and out of the shadow's what is out of them (the
+  // fans' camps and caravans on the built-up land, 107k vertices: one chunk of them was drawn whole twice, in the frame and in the shadow)
+  const ZV_BIN = 128;
+  function zvRebin(sc) {
+    const S = Object.prototype.hasOwnProperty.call(sc, 'map') ? sc : Object.getPrototypeOf(sc);
+    if (!S || !S.map || typeof S.addTo !== 'function' || !(S.size > ZV_BIN)) return;
+    const addTo = S.addTo;
+    S.addTo = function (group, mat, cast, recv) {
+      const bins = new Map();
+      for (const g of this.map.values()) {
+        if (g.empty) continue;
+        const P = g.P, N = g.N, C = g.C, U = g.U, cn = g.A ? 4 : 3;
+        for (let t = 0, n = P.length / 9; t < n; t++) {
+          const p = t * 9, cx = (P[p] + P[p + 3] + P[p + 6]) / 3, cz = (P[p + 2] + P[p + 5] + P[p + 8]) / 3, key = Math.floor(cx / ZV_BIN) + ',' + Math.floor(cz / ZV_BIN);
+          let b = bins.get(key); if (!b) bins.set(key, b = new GB(!!U, g.A));
+          for (let q = 0; q < 9; q++) { b.P.push(P[p + q]); b.N.push(N[p + q]); }
+          for (let q = 0; q < 3 * cn; q++) b.C.push(C[t * 3 * cn + q]);
+          if (U) for (let q = 0; q < 6; q++) b.U.push(U[t * 6 + q]);
+        }
+      }
+      return addTo.call({ map: bins }, group, mat, cast, recv);
+    };
+  }
+
   // LK.extra: the ponds, the dunes' grass and bushes, the buildings by the circuit (OSM outlines as boxes: red-brown brick, white render, grey
   // cladding on the big halls; dark tiles, orange pantiles, flat grey roofs); before the crowds and the trees, which keep clear of them
   function zvExtra(o) {
@@ -215,6 +252,7 @@
     zvPonds(o, st, tu);
     zvDunes(o, st, tu);
     tu.addTo(root, false);
+    zvRebin(o.scen);
     const b6 = sk.bld || [], WALL = [[0.56, 0.28, 0.2], [0.92, 0.91, 0.87], [0.48, 0.24, 0.18], [0.72, 0.73, 0.74]], ROOF = [[0.18, 0.18, 0.2], [0.62, 0.3, 0.16], [0.36, 0.37, 0.4]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
