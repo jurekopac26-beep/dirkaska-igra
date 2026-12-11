@@ -3,7 +3,7 @@
    world of the passes, js/world-prelaz.js: the look's own L.extra chained), Zandvoort and Tuzla (the shared circuit builder,
    js/world-rbring.js: the look's own LK.extra chained), Hiva (its own builder calls World.ext.hivaRob just before its scenery chunks
    are closed). What is added goes into the builders' own scenery chunks (scen.get) or, where a track asks for it (C.soft), into meshes of
-   its own (softScen: 256 m chunks, a few draws more); only the named tracks
+   its own (softScen: 256 m chunks, a few draws more, no shadow); only the named tracks
    change. What stands where follows each track's description (docs/proge/<id>.md). Nothing here is driven on: all of it is behind the
    barriers, off the built ground and what the build keeps clear; the terrain, the road and the fences stay as they are.
    ========================================================================= */
@@ -46,8 +46,25 @@
     return true;
   };
   /* The tufts and the cushions in meshes of their own (256 m chunks, the scenery's material), which the animals' and the people's
-     tests of a free place leave out (userData.rob, userData.lj): grass is no obstacle, a herd and a stand's ways stay where they were. */
-  const softScen = (root, matV) => { const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, true, true);
+     tests of a free place leave out (userData.rob, userData.lj): grass is no obstacle, a herd and a stand's ways stay where they were.
+     SOFT_ONE: the tracks whose low grass casts no shadow (a tuft's shadow is under it) and whose edge files (each its own softScen) share
+     one set of chunks per root and material, so a chunk is one draw, not one per file (#1473). Each file's done() still makes as many
+     Math.random draws (the names of its group, its meshes, their geometries) as its own chunks would, and the shared meshes are named with
+     a generator of their own, so a seeded race runs as before; a chunk an earlier file made is given its new geometry in place. */
+  const SOFT_ONE = new Set(['nring']), oneSoft = new WeakMap(), uuS = { s: 6011 };
+  const ownR = (fn) => { const r = Math.random; Math.random = () => { uuS.s = (uuS.s * 48271) % 2147483647; return uuS.s / 2147483647; }; try { return fn(); } finally { Math.random = r; } };
+  const softOne = (root, matV) => { let byM = oneSoft.get(root); if (!byM) oneSoft.set(root, byM = new Map()); let sh = byM.get(matV);
+    if (!sh) byM.set(matV, sh = { ch: new API.Chunks(256), mesh: new Map(), grp: null });
+    const seen = new Map(); return { get: (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256), g = sh.ch.get(x, z); if (!seen.has(k)) seen.set(k, g.P.length); return g; },
+      done() { let n = 0; for (const [k, p0] of seen) if (sh.ch.map.get(k).P.length > p0) n++;
+        for (let u = 0; u < 1 + 2 * n; u++) THREE.MathUtils.generateUUID();   // (this file's group; its chunks' meshes and geometries)
+        ownR(() => { if (!sh.grp) { sh.grp = new THREE.Group(); root.add(sh.grp); }
+          for (const k of seen.keys()) { const g = sh.ch.map.get(k); if (g.empty) continue; const m = sh.mesh.get(k);
+            if (m) { m.geometry.dispose(); m.geometry = g.geometry(); continue; }
+            const mm = new THREE.Mesh(g.geometry(), matV); mm.castShadow = false; mm.receiveShadow = true; mm.matrixAutoUpdate = false; mm.updateMatrix();
+            mm.name = 'rob'; mm.userData.rob = mm.userData.lj = true; sh.grp.add(mm); sh.mesh.set(k, mm); } }); } }; };
+  const softScen = (root, matV) => { if (API.T && API.T.def && SOFT_ONE.has(API.T.def.id)) return softOne(root, matV);
+    const ch = new API.Chunks(256); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);   // (no shadow: tufts and cushions, as every file using it says)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
   const chain = (L, fn) => { const base = L.extra; L.extra = function (ctx) { const r = base ? base.call(this, ctx) : null; try { fn(ctx, r); } catch (e) { console.error('chase-bt6:', e); } return r; }; };
   /* the side roads (World.cesta.stranske, def.stranske: ctx.naCesti, the circles that keep the trees off a side road's strip): every edge

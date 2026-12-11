@@ -25,6 +25,7 @@
   const HAS_GLB = true;   // (assets/landmarks/hiva.glb and hiva-far.glb are in the repository: World.znamenitost fetches them)
   // the two minarets inside the walls (OSM nodes, the track's frame: metres from the start line, x east, z south): [x, z, height, base radius]
   const MINARETS = [[153.6, -109.7, 29, 7.1, 'short'], [332.6, 84.3, 48.8, 4.75, 'tall']];   // (as tools/znamenitost/hiva.py: the tall one's shaft to the gallery, ~56 m to the tip)
+  const FARSEC = 1000;   // (the far land's sectors, m: buildHiva)
 
   // ---- the trees (unit height 1, instanced): 0 a poplar (a slim tall column), 1 a round crown (the mulberries and elms of the streets and
   //      the gardens; squat and sunk: the bushes), 2 a wide elm (a short trunk, a broad flattened crown over the yards) ----
@@ -386,16 +387,18 @@
     /* ---- the far land beyond the corridor (200 m cells): the oasis's fields and gardens and the town, a little lower so its edge hides under
        the near tiles ---- */
     {
-      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
+      // (in sectors of FARSEC m, so the camera's frustum, which reaches 700 m at most (Render: out.farClip), leaves out all but the few
+      // beside it: one mesh of the whole 24 km sent its ~85k vertices every frame; what is drawn is the same)
+      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gfs = new Chunks(FARSEC);
       const colF = (h, x, z) => { const k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15, gr = crH(Math.floor(x / 200), Math.floor(z / 200), 4); return gr < 0.45 ? [0.56 * k, 0.6 * k, 0.4 * k] : [0.82 * k, 0.74 * k, 0.58 * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, H(a, b) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1);
-        gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
+        gfs.get(x, z).quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
       }
-      const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+      for (const gf of gfs.map.values()) { const fm = addM(gf, matV); if (fm) fm.castShadow = false; }
     }
 
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the leaf litter under the trees ---- */

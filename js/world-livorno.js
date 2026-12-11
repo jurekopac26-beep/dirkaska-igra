@@ -476,8 +476,15 @@
       const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
       const colF = (h, x, z) => { const t = clamp(h / 300, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return h < SEA + 3 ? [0.82, 0.76, 0.62] : [lerp(0.5, 0.3, t) * k, lerp(0.52, 0.42, t) * k, lerp(0.38, 0.26, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
+      // (only the cells the chase camera can reach: its far plane is at most 700 m (render: fog.far + 40, ≤ 700) and it rides a few metres off the
+      //  road, so a quad whose centre is over 1000 m from every road sample (700 + half its 283 m diagonal + a margin) is never drawn: the same picture)
+      const near = new Uint8Array(n * n), RF = Math.ceil(1000 / F.cell), RF2 = (1000 / F.cell) ** 2;
+      for (let k = 0; k < T.px.length; k += 5) {
+        const ci = (T.px[k] - F.x0) / F.cell - 1, cj = (T.pz[k] - F.z0) / F.cell - 1, i0 = Math.round(ci), j0 = Math.round(cj);
+        for (let j = Math.max(0, j0 - RF); j <= Math.min(n - 1, j0 + RF); j++) for (let i = Math.max(0, i0 - RF); i <= Math.min(n - 1, i0 + RF); i++) if ((i - ci) ** 2 + (j - cj) ** 2 < RF2) near[j * n + i] = 1;
+      }
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z)) continue;
+        const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (!near[j * n + i] || inner(x, z)) continue;
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, H(a, b) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);

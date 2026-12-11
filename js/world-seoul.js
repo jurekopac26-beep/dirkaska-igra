@@ -69,6 +69,26 @@
     let d = 1e9; for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); }
     return d;
   }
+  // a chunked mesh's triangles in squares of `bin` m (each in the square of its centre: the same triangles in the same order, the same look),
+  // so three.js leaves out of the frame and out of the shadow's box what is out of them (O-3-14: the scenery's 192 m chunks were drawn whole
+  // twice, in the frame and in the shadow, most of them far beside or behind the camera); several chunked meshes of one material: in one
+  function seRebin(chs, bin) {
+    const out = new Chunks(bin);
+    for (const ch of [].concat(chs)) for (const g of ch.map.values()) {
+      if (g.empty) continue;
+      const P = g.P, Nn = g.N, C = g.C, U = g.U, cn = g.A ? 4 : 3;
+      for (let t = 0, n = P.length / 9; t < n; t++) {
+        const p = t * 9, key = Math.floor((P[p] + P[p + 3] + P[p + 6]) / 3 / bin) + ',' + Math.floor((P[p + 2] + P[p + 5] + P[p + 8]) / 3 / bin);
+        let b = out.map.get(key); if (!b) out.map.set(key, b = new GB(!!U, g.A));
+        for (let q = 0; q < 9; q++) { b.P.push(P[p + q]); b.N.push(Nn[p + q]); }
+        for (let q = 0; q < 3 * cn; q++) b.C.push(C[t * 3 * cn + q]);
+        if (U) for (let q = 0; q < 6; q++) b.U.push(U[t * 6 + q]);
+      }
+    }
+    return out;
+  }
+  const SE_BIN = 128;   // (the scenery's squares, m)
+  const SE_TK = 192, SE_TF = 96;   // (the trees' chunks, m: near the road, far)
 
   function buildSeoul(scene, tex, opts) {
     const R = rng(7100), N = T.N, ds = T.ds, sStart = T.startS, sFin = T.finishS, def = T.def, L = T.len, SD = SE_DATA;
@@ -118,7 +138,7 @@
        chequered line ---- */
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const RC = 128, tileL = 8, secT = new Float32Array(N), WL = [0.9, 0.9, 0.86];
+    const RC = 192, tileL = 8, secT = new Float32Array(N), WL = [0.9, 0.9, 0.86];
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = 30 + Math.floor(crH(k, 3, 71) * 50), t = 0.9 + crH(k, 5, 71) * 0.14; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }
     const shade = (i, o, w) => { const rl = T.rl[i]; let k = (0.78 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.9) k -= 0.04; return [k, k, k * 1.02]; };
     /* ---- the verges between the asphalt and the blocks and a little beyond: a concrete kerb, then the ground's own colours (the woods' floor,
@@ -413,7 +433,7 @@
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
     const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true); roofs.addTo(root, matB, true, true);
+    facC.addTo(root, facMat, true, true); seRebin([roofs, gplain], 256).addTo(root, matB, true, true);   // (the roofs and the plain ground floors: one material, one mesh a chunk)
 
     /* ---- the other streets within 70 m: asphalt ribbons on the ground (not the tunnels under the hill, nor its paths and steps; cut away
        inside the race's barriers) ---- */
@@ -464,8 +484,8 @@
         'float wK = position.y * position.y * 0.016;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'seTreeWind';
-    const TK = [new IChunks(seTreeGeo(0), tMat, 192), new IChunks(seTreeGeo(1), tMat, 192), new IChunks(seTreeGeo(2), tMat, 192)];
-    const TF = [new IChunks(seTreeGeo(3), tMat, 256), new IChunks(seTreeGeo(4), tMat, 256)];
+    const TK = [new IChunks(seTreeGeo(0), tMat, SE_TK), new IChunks(seTreeGeo(1), tMat, SE_TK), new IChunks(seTreeGeo(2), tMat, SE_TK)];
+    const TF = [new IChunks(seTreeGeo(3), tMat, SE_TF), new IChunks(seTreeGeo(4), tMat, SE_TF)];
     let nTrees = 0;
     const TG = new Set(), tgK = (x, z) => Math.floor(x / 3) + ',' + Math.floor(z / 3);
     const CRW = [0.2, 0.32, 0.42, 0.22, 0.36];   // (each kind's crown radius in its width)
@@ -589,7 +609,7 @@
 
     if (World.ext.seoulRob) World.ext.seoulRob({ scen, noTree, nearCross, out });   // (the forest floor by the road: js/world-realizem-bt.js)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    scen.addTo(sceneryGroup, matV, true, true);
+    seRebin(scen, SE_BIN).addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, wall: Math.round(nWall), lamps: nLamp, stops: nStop, towers: nTower, fans: nFans, far: nFar };   // (read by the tests)
     if (SC) Object.assign(out.stats, { stranske: SC.n, stebricki: nPost });

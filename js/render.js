@@ -3375,7 +3375,7 @@ const Render = (function () {
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
           for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || boxesIn(of, fr)); } };   // (NIZKA: the plants' shadow copies, where their meshes are shown or only out of the view: where their plants are in the shadow box)
       sm.render = function (...a) { show(true); try { return r0.apply(this, a); } finally { show(false); } }; }
-    scene = new THREE.Scene();
+    scene = new THREE.Scene(); scene.autoUpdate = false;   // (its world matrices: worldMats, before each render of it)
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
     hemi = new THREE.HemisphereLight(0xd8ebff, 0x5d6b35, 0.66); scene.add(hemi);
     sun = new THREE.DirectionalLight(0xfff0d4, 0.92);
@@ -4867,6 +4867,28 @@ const Render = (function () {
     if (d === Infinity && world && world.cull) for (const c of world.cull) c.m.visible = true;   // back to VISOKA: show everything again
   }
   function getDetailDist() { return detailDist; }
+  // The scene's world matrices before it is drawn, as three.js's own updateMatrixWorld makes them, but an object updated by itself
+  // (matrixAutoUpdate) marks its subtree only when its matrix has changed. three.js marks it every frame: the scene, the world's root and
+  // its groups stand still at the origin, and each frame all their thousands of objects were multiplied again (hakone: ~6600 a frame, of
+  // which ~2000 moved). An object with its own updateMatrixWorld (a camera, a merged car's details) keeps it.
+  const _wmE = new Float32Array(16), _wmU = THREE.Object3D.prototype.updateMatrixWorld;
+  function worldMats(o, force) {
+    if (o.matrixAutoUpdate) {
+      const e = o.matrix.elements; for (let i = 0; i < 16; i++) _wmE[i] = e[i];
+      o.matrix.compose(o.position, o.quaternion, o.scale);
+      if (!o.matrixWorldNeedsUpdate) for (let i = 0; i < 16; i++) if (e[i] !== _wmE[i]) { o.matrixWorldNeedsUpdate = true; break; }
+    }
+    if (o._wmP !== o.parent) { o._wmP = o.parent; o.matrixWorldNeedsUpdate = true; }   // (moved to another parent: its world matrix anew, as three.js's forced pass did)
+    if (o.matrixWorldNeedsUpdate || force) {
+      if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+      o.matrixWorldNeedsUpdate = false; force = true;
+    }
+    const ch = o.children;
+    for (let i = 0, n = ch.length; i < n; i++) { const c = ch[i];
+      if (!force && !c.matrixAutoUpdate && !c.matrixWorldNeedsUpdate && c.children.length === 0 && c._wmP === o && c.updateMatrixWorld === _wmU) continue;   // (a still leaf: nothing to do, not even the call; most of a world)
+      if (c.updateMatrixWorld === _wmU) worldMats(c, force); else c.updateMatrixWorld(force); }
+  }
+
   function cullByDistance() {   // called from frame() once the camera has moved; a cheap horizontal distance test per vegetation chunk
     if (world && world.cullFog) {   // (NEW VERSION · TEST 1, js/nvbake.js: the new map's merged cells, past the fog's end not drawn, on every tier: the haze hides them anyway; on the lower tiers not past the detail distance either)
       const p = camera.position, f = Math.min(scene.fog ? scene.fog.far + 20 : Infinity, detailDist);
@@ -10993,10 +11015,10 @@ const Render = (function () {
       const U = post.mat.uniforms; U.uFocus.value = post.focus; U.uBand.value = (camera.aspect < 1 ? 0.2 : 0.24) + (post.span || 0); U.uBlur.value = 0.8;   // (a soft depth of field only towards the edges)
       if (!cam.shot) U.uBlur.value = 0; else if (cam.shot && cam.shot.blur != null) { U.uBlur.value = cam.shot.blur; if (cam.shot.blur > 0) U.uBand.value = 0.06; }   // (no miniature look in the race, all the cars stay sharp in every camera; the photo mode's own: a narrow sharp band on the car)
       speedLook(target, alpha, U); U.uCas.value = casDrawn = casK();   // (the sharpening: casK)
-      renderer.setRenderTarget(post.rt); renderer.render(scene, camera);
+      worldMats(scene, false); renderer.setRenderTarget(post.rt); renderer.render(scene, camera);
       if (post.bloom > 0) bloomPass(); U.uBloom.value = post.bloom;
       renderer.setRenderTarget(null); renderer.render(post.sc, post.cam);
-    } else { casDrawn = 0; renderer.render(scene, camera); }
+    } else { casDrawn = 0; worldMats(scene, false); renderer.render(scene, camera); }
     unviewCull();   // (the plant chunks out of this frame's view: shown again, cullByDistance)
     zaslonFeed(dt);   // (the big screen's live picture, js/world-zaslon.js)
   }

@@ -446,18 +446,32 @@
       const WO = { len: 2.0, amp: 0.6, refl: 0.38, shal: 0.75, lap: 0.6, surf: 0.45 }, g = new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2);
       const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x3a9ab0 }, WO))); sea.position.set((P.x0 + P.x1) / 2, SEA, (P.z0 + P.z1) / 2); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
+      // (the band of a 512 m block cut into pieces of SHC m by the centre of each triangle: the same buffers, each piece its own index and bounds, so three.js leaves out the pieces behind the car)
+      const SHC = 128, splitXZ = (g, C) => {
+        const I = g.index.array, Ps = g.attributes.position.array, by = new Map();
+        for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, k = Math.floor((Ps[a] + Ps[b] + Ps[c]) / (3 * C)) + ',' + Math.floor((Ps[a + 2] + Ps[b + 2] + Ps[c + 2]) / (3 * C)); let l = by.get(k); if (!l) by.set(k, l = []); l.push(I[t], I[t + 1], I[t + 2]); }
+        if (by.size < 2) return [g];
+        return [...by.values()].map(l => {
+          const s = new THREE.BufferGeometry(); for (const nm in g.attributes) s.setAttribute(nm, g.attributes[nm]);
+          s.setIndex(new THREE.BufferAttribute(new I.constructor(l), 1));
+          const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) bb.expandByPoint(v.fromArray(Ps, i * 3));
+          const ctr = bb.getCenter(new THREE.Vector3()); let r2 = 0; for (const i of l) r2 = Math.max(r2, ctr.distanceToSquared(v.fromArray(Ps, i * 3)));
+          s.boundingBox = bb; s.boundingSphere = new THREE.Sphere(ctr, Math.sqrt(r2)); return s;
+        });
+      };
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
         let near = false; for (const [ax, az] of CO) if (ax >= x - 40 && ax < x + 552 && az >= z - 40 && az < z + 552 && nrDist(ax, az) < 250) { near = true; break; }
         if (!near) continue;
         const i0 = Math.max(1, Math.floor((x - G.x0) / NRC)), j0 = Math.max(1, Math.floor((z - G.z0) / NRC)), i1 = Math.min(G.nx - 2, i0 + 64), j1 = Math.min(G.nz - 2, j0 + 64);
         const band = shoreBand(G.x0 + i0 * NRC, G.z0 + j0 * NRC, G.x0 + i1 * NRC, G.z0 + j1 * NRC, SEA + 0.015, waterline(nrGH, G.x0, G.z0, NRC, i0, i1, j0, j1, SEA), 18, { F: 4 });
-        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) addShore(root, band, sea.material, WO);
+        if (band && band.attributes.shore.array.some(v => v <= -1.99) && band.attributes.shore.array.some(v => v >= 9.99)) { let m0 = null; for (const p of splitXZ(band, SHC)) if (!m0) m0 = addShore(root, p, sea.material, WO); else { const m = new THREE.Mesh(p, m0.material); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); } }
       }
     }
 
     /* ---- the far land beyond the corridor (200 m cells): the green hills of the rainforest, a little lower so its edge hides under the near tiles ---- */
     {
-      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
+      const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step,
+        FT = F.cell * 10, ft = new Map(), gf = { quadUp: (A, ...r) => { const k = Math.floor(A[0] / FT) + ',' + Math.floor(A[2] / FT); let g = ft.get(k); if (!g) ft.set(k, g = new GB()); g.quadUp(A, ...r); } };   // (in tiles of 2 km: the camera draws only to 700 m, so three.js leaves out the tiles beyond it, out of the frustum)
       const colF = (h, x, z) => { const t = clamp(h / 300, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return h < SEA + 2 ? [0.88, 0.84, 0.68] : [lerp(0.3, 0.22, t) * k, lerp(0.44, 0.34, t) * k, lerp(0.22, 0.18, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
@@ -466,7 +480,7 @@
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
         gf.quadUp(A, Dd, C, B2, [colF(A[1], A[0], A[2]), colF(Dd[1], Dd[0], Dd[2]), colF(C[1], C[0], C[2]), colF(B2[1], B2[0], B2[2])]);
       }
-      const fm = addM(gf, matV); if (fm) fm.castShadow = false;
+      for (const g of ft.values()) { const fm = addM(g, matV); if (fm) fm.castShadow = false; }
     }
 
     /* ---- the terrain tiles and the verges (256 m chunks), coloured now: the leaf litter under the trees ---- */

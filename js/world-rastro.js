@@ -143,6 +143,95 @@
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
+  /* ---- far from the camera (NIZKA, the phones: O-3-14), the same plants lighter (rrTreeGeo's numbers, its draws of R where they shape them):
+     each smooth clump an octahedron (8 faces for the icosahedron's 20, a little bigger so its outline covers as much), each long leaf
+     without its bend (4 faces for 8), the trunks with a side fewer; the araucaria (4) as it was ---- */
+  const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
+  function rrOct(g, cx, cy, cz, r, sy, col, R, jit) {   // ico()'s smooth lump as an octahedron (its 12 draws of R, as ico: the next lump's numbers where they were)
+    const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (R() - 0.5) * jit);
+    const vs = OCT_V.map((v, q) => [cx + v[0] * r * 1.15 * ks[q * 2], cy + v[1] * r * sy * 1.15 * ks[q * 2], cz + v[2] * r * 1.15 * ks[q * 2]]), inn = [cx, cy, cz];
+    const sc = (p) => { const k = 0.82 + 0.3 * Math.min(1, Math.max(0, (p[1] - cy) / (r * sy) * 0.5 + 0.5)); return [col[0] * k, col[1] * k, col[2] * k]; };
+    const nn = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / (r * sy * sy), z = (p[2] - cz) / r, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    for (const f of OCT_F) { const a = vs[f[0]], b = vs[f[1]], c = vs[f[2]]; g.triON(a, b, c, nn(a), nn(b), nn(c), inn, sc(a), sc(b), sc(c)); }
+  }
+  function rrTreeLo(kind, lvl) {   // lvl 1: as above; lvl 2 (farther still): each crown one lump, the thin trunks gone, fewer leaves
+    const g = new GB(), R = rng(860 + kind), frond = (cx, cy, cz, a, L, lift, droop, w, col, tip) => {   // rrTreeGeo's leaf from its base to its tip, both faces
+      const ux = Math.cos(a), uz = Math.sin(a), px = -uz * w, pz = ux * w, m = [cx + ux * L * 0.55, cy + lift, cz + uz * L * 0.55], e = [cx + ux * L, cy + lift - droop, cz + uz * L];
+      const b = [cx, cy, cz], l1 = [m[0] + px, m[1], m[2] + pz], r1 = [m[0] - px, m[1], m[2] - pz], up = [cx, cy + 1, cz], dn = [cx, cy - 1, cz];
+      g.triO(b, l1, e, col, dn, col, tip); g.triO(b, e, l1, col, up, tip, col); g.triO(b, e, r1, col, dn, tip, col); g.triO(b, r1, e, col, up, col, tip); };
+    if (lvl === 2) {
+      if (kind === 0) rrOct(g, 0.01, 0.6, -0.02, 0.4, 0.66, [0.19, 0.31, 0.12], R, 0.25);
+      else if (kind === 1) rrOct(g, 0, 0.82, 0, 0.5, 0.32, [0.26, 0.39, 0.15], R, 0.25);
+      else if (kind === 2) for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.4; frond(0, 0.88, 0, a, 0.47, 0.07, 0.26, 0.07, k % 2 ? [0.2, 0.36, 0.12] : [0.24, 0.4, 0.14], [0.3, 0.44, 0.18]); }
+      else if (kind === 3) { cyl(g, 0, -0.02, 0, 0.06, 0.62, 3, [0.2, 0.15, 0.1], null, 0.05); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.3; frond(0, 0.6, 0, a, 0.6, 0.12, 0.36, 0.12, k % 2 ? [0.22, 0.42, 0.14] : [0.27, 0.48, 0.16], [0.36, 0.54, 0.2]); } }
+      else if (kind === 5) rrOct(g, 0, 0.4, 0, 0.52, 0.85, [0.31, 0.45, 0.16], R, 0.25);
+      else return null;
+    } else if (kind === 0) {
+      cyl(g, 0, -0.02, 0, 0.035, 0.5, 3, [0.6, 0.57, 0.5], null, 0.025);
+      const cs = [[0.19, 0.31, 0.12], [0.15, 0.27, 0.1], [0.24, 0.36, 0.14]];
+      rrOct(g, 0, 0.66, 0, 0.3, 0.62, cs[0], R, 0.32); rrOct(g, 0.2, 0.55, 0.1, 0.22, 0.7, cs[1], R, 0.35); rrOct(g, -0.16, 0.56, -0.16, 0.23, 0.7, cs[2], R, 0.35);
+    } else if (kind === 1) {
+      cyl(g, 0, -0.02, 0, 0.025, 0.74, 3, [0.66, 0.62, 0.55], null, 0.016);
+      rrOct(g, 0, 0.84, 0, 0.42, 0.32, [0.27, 0.4, 0.15], R, 0.3); rrOct(g, 0.25, 0.8, 0.12, 0.24, 0.42, [0.22, 0.35, 0.13], R, 0.35); rrOct(g, -0.24, 0.81, -0.1, 0.24, 0.42, [0.31, 0.43, 0.17], R, 0.35);
+    } else if (kind === 2) {
+      cyl(g, 0, -0.02, 0, 0.022, 0.86, 3, [0.55, 0.53, 0.46], null, 0.016);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.4; frond(0, 0.88, 0, a, 0.42 + R() * 0.1, 0.07, 0.26, 0.05, k % 2 ? [0.2, 0.36, 0.12] : [0.24, 0.4, 0.14], [0.3, 0.44, 0.18]); }
+    } else if (kind === 3) {
+      cyl(g, 0, -0.02, 0, 0.06, 0.62, 4, [0.2, 0.15, 0.1], null, 0.05);
+      for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * 0.3; frond(0, 0.6, 0, a, 0.55 + R() * 0.12, 0.12, 0.36, 0.08, k % 2 ? [0.22, 0.42, 0.14] : [0.27, 0.48, 0.16], [0.36, 0.54, 0.2]); }
+    } else if (kind === 5) {
+      const cs = [[0.3, 0.44, 0.15], [0.36, 0.5, 0.18], [0.26, 0.38, 0.14]];
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + R() * 0.5, d = k ? 0.3 : 0; rrOct(g, Math.cos(a) * d, 0.45 - d * 0.3, Math.sin(a) * d, 0.36, 1.1, cs[k % 3], R, 0.35); }
+    } else return null;
+    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }
+  const RR_ROAD_FAR = 80;   // (metres: a road chunk none of whose points is nearer the camera is drawn with every third point)
+  function rrRoadLod(out, chunks, px, pz) {   // (px, pz: the track's points, its own: World's T is the next build's by then)
+    const L = chunks.filter(c => c.lo).map(c => ({ ms: c.ms, full: c.ms.map(m => m && m.geometry), lo: c.lo, c0: c.c0, c1: c.c1 }));
+    if (!L.length) return;
+    let lx = 1e9, lz = 1e9;
+    const prev = out.dyn.afterCam, d2 = RR_ROAD_FAR * RR_ROAD_FAR;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const x = cam.position.x, z = cam.position.z; if ((x - lx) * (x - lx) + (z - lz) * (z - lz) < 1) return;
+      lx = x; lz = z;
+      for (const c of L) {
+        let near = false; for (let i = c.c0; i <= c.c1 && !near; i += 2) { const dx = px[i] - x, dz = pz[i] - z; near = dx * dx + dz * dz < d2; }
+        for (let k = 0; k < 4; k++) { const m = c.ms[k]; if (!m || !c.lo[k]) continue; const g = near ? c.full[k] : c.lo[k]; if (m.geometry !== g) m.geometry = g; }
+      }
+    };
+  }
+  const RR_FAR = [70, 70, 70, 75, 0, 75], RR_FAR2 = [110, 110, 105, 105, 0, 105];   // (metres from the camera, by kind: a chunk none of whose plants is nearer is drawn with the lighter plant, beyond the second the lightest)
+  function rrFarLod(out, chunks, mat) {   // NIZKA: the forest's far chunks with the lighter plants, swapped in place (no new mesh, World's own names: the seeded race as it was)
+    if (LOD.tier !== 0) return 0;
+    const L = [];
+    chunks.forEach((ms, k) => {
+      if (!RR_FAR[k] || !ms.length) return;
+      const los = [1, 2].map(lvl => API.ownRnd(() => { const geo = rrTreeLo(k, lvl); return geo && new IChunks(geo, mat, 96).base; }));   // (indexed as the full plant: IChunks welds it)
+      if (!los[0] || !los[1]) return;
+      for (const m of ms) {
+        const full = m.geometry, same = (lo) => Object.keys(lo.attributes).sort().join() === Object.keys(full.attributes).sort().join(); if (!same(los[0]) || !same(los[1])) continue;
+        const [g, g2] = los.map(lo => { const g = API.ownRnd(() => new THREE.BufferGeometry()); for (const a in lo.attributes) g.setAttribute(a, lo.attributes[a]); g.setIndex(lo.index); g.boundingSphere = full.boundingSphere; return g; });
+        const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let r = 0;
+        for (let q = 0; q < m.count; q++) { xz[q * 2] = a[q * 16 + 12] + e[12]; xz[q * 2 + 1] = a[q * 16 + 14] + e[14]; r = Math.max(r, Math.hypot(a[q * 16 + 12], a[q * 16 + 14])); }
+        L.push({ m, full, lo: g, lo2: g2, xz, cx: e[12], cz: e[14], r, d: RR_FAR[k], d2: RR_FAR2[k] });
+      }
+    });
+    if (!L.length) return 0;
+    let lx = 1e9, lz = 1e9;
+    const prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const x = cam.position.x, z = cam.position.z; if ((x - lx) * (x - lx) + (z - lz) * (z - lz) < 1) return;   // (again once the camera has moved a metre)
+      lx = x; lz = z;
+      for (const c of L) {
+        const dc = Math.hypot(c.cx - x, c.cz - z); let n2 = dc - c.r;   // (the nearest plant's distance, squared once it is needed)
+        if (n2 < c.d2 + 1 && dc + c.r > c.d + 1) { const P = c.xz; n2 = 1e12; for (let q = 0; q < P.length; q += 2) { const dx = P[q] - x, dz = P[q + 1] - z; n2 = Math.min(n2, dx * dx + dz * dz); } n2 = Math.sqrt(n2); }
+        const g = n2 < c.d + 1 ? c.full : n2 < c.d2 + 1 ? c.lo : c.lo2; if (c.m.geometry !== g) c.m.geometry = g;
+      }
+    };
+    return L.length;
+  }
   // the knockable roadside posts: white with a black top
   function rrProps(out, spots, prof) {
     out.propR = 150;
@@ -260,13 +349,16 @@
           if (k === 4) return rrGCol(x, z);
           const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return rrCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const roadLo = [];   // (NIZKA: each chunk again with every third point along the road, for when all of it is far from the camera)
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
-        const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N - 1);
-        for (const si of [0, 1]) { const o0 = si ? w - 0.45 : -(w - 0.3), o1 = si ? w - 0.3 : -(w - 0.45);   // (the white edge lines, open at the side roads' mouths)
-          for (const run of SC ? SC.tek(si, 2, c0, cE) : [Array.from({ length: cE - c0 + 1 }, (_, k) => c0 + k)]) for (let k = 0; k + 1 < run.length; k++) { const f0 = run[k], f1 = run[k + 1];
+        const c1 = Math.min(c0 + 60, N - 1), lo = LOD.tier === 0;
+        for (const st of lo ? [1, 3] : [1]) {
+        const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true);
+        for (const si of [0, 1]) { const o0 = si ? w - 0.45 : -(w - 0.3), o1 = si ? w - 0.3 : -(w - 0.45);   // (the white edge lines, open at the side roads' mouths; NIZKA: every third point)
+          for (const run of SC ? SC.tek(si, 2, c0, c1) : [Array.from({ length: c1 - c0 + 1 }, (_, k) => c0 + k)]) for (let k = 0; k + 1 < run.length; k += st) { const f0 = run[k], f1 = run[Math.min(k + st, run.length - 1)];
             gl.quadUp(PtF(f0, o0, 0.036), PtF(f0, o1, 0.036), PtF(f1, o1, 0.036), PtF(f1, o0, 0.036), [wht, wht, wht, wht]); } }
-        for (let i = c0; i < cE; i++) {
-          const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
+        for (let i = c0; i < c1; i += st) {
+          const j = Math.min(i + st, c1), v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           for (const [o0, o1] of [[-0.21, -0.09], [0.09, 0.21]]) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ylw, ylw, ylw, ylw]);
@@ -278,10 +370,13 @@
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        if (st === 1) roadLo.push({ c0, c1, ms: [addM(gr, aMat), addM(gl, lMat), addM(gs, sMat), addM(gv, gMat)] });
+        else { const c = roadLo[roadLo.length - 1]; c.lo = [gr, gl, gs, gv].map((g, k) => { const m = c.ms[k]; if (!m || g.empty) return null; const lg = API.ownRnd(() => g.geometry()); lg.boundingSphere = m.geometry.boundingSphere; return lg; }); }
+        }
         if (SC) { const gb = new RB(true); SC.robovi(gb, c0, Math.min(c0 + 60, N), rrGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and material)
       }
       if (SC) { const sM = aMat.clone(); for (const g of SC.asfalt(RB, rrGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
+      if (LOD.tier === 0) rrRoadLod(out, roadLo, T.px, T.pz);
       const gq = new GB(true), gw = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
         gq.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]); }
@@ -537,7 +632,9 @@
         }
       }
     }
-    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5)));   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
+    const tkM = tk.map((t, k) => { const n0 = root.children.length; t.addTo(root, LOD.tier > 0 || (k !== 3 && k !== 5));   // (NIZKA: the tree ferns and the bamboo, low under the canopy, cast no shadow)
+      return root.children.slice(n0).filter(m => m.isInstancedMesh && m.geometry.attributes.position === t.base.attributes.position); });
+    const nFarLod = rrFarLod(out, tkM, tMatT);
 
     /* ---- the verges and the cliffs: ferns and shrubs right behind the barrier, the red earth and rocks at the foot of the cuts, crags of dark basalt
        (pink sandstone lower down) where the slope rises steep beside the road and out on the escarpment. All three share one random sequence, and one

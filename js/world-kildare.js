@@ -133,6 +133,28 @@
   // moved out to the barrier's back, the parts with none outside left out: the junctions closed by the lap's barriers); the trees and the
   // crowds keep off them. In 512 m chunks (a few draws: the asphalt, the gravel)
   const KD_RACE_HW = () => API.T.def.halfWidth || 5.5;
+  // the spans the ribbons are drawn in (#1433: fewer vertices, the same image): the sections next to each other joined into one span while
+  // they have the same points outside the barriers and the same edge lines, and every point of the sections between lies within 1.5 cm of
+  // the line between the span's ends (positions, planar UVs and constant colours, so the span is the same surface); at most 48 sections
+  const KD_TOL2 = 0.015 * 0.015;
+  const kdSig = (S) => S.row.map(p => p.ok ? 1 : 0).join('') + (S.ln ? S.ln.map(l => l ? 1 : 0).join('') : '');
+  const kdPts = (S) => { const r = S.row.map(p => [p.x, p.y, p.z]); if (S.ln) for (const l of S.ln) if (l) r.push(l[0], l[1]); return r; };
+  const kdOff2 = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const t = dd > 0 ? Math.max(0, Math.min(1, (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / dd)) : 0; return (w[0] - t * d[0]) ** 2 + (w[1] - t * d[1]) ** 2 + (w[2] - t * d[2]) ** 2; };
+  function kdSpans(secs) {
+    const out = [];
+    for (let s = 0; s + 1 < secs.length; s++) {
+      if (!secs[s] || !secs[s + 1]) continue;
+      const sg = kdSig(secs[s]), PS = kdPts(secs[s]); let e = s + 1;
+      if (kdSig(secs[e]) === sg) while (e + 1 < secs.length && e + 1 - s <= 48 && secs[e + 1] && kdSig(secs[e + 1]) === sg) {
+        const PE = kdPts(secs[e + 1]); let fit = true;
+        for (let m = s + 1; m <= e && fit; m++) { const PM = kdPts(secs[m]); for (let q = 0; q < PM.length; q++) if (kdOff2(PM[q], PS[q], PE[q]) > KD_TOL2) { fit = false; break; } }
+        if (!fit) break; e++;
+      }
+      out.push([s, e]); s = e - 1;
+    }
+    return out;
+  }
   API.kdRaceHW = KD_RACE_HW;
   function kdRace({ root, tex, exclPush, CR }, st) {
     const R0 = (API.T.def.sk || {}).race || []; if (!R0.length) return;
@@ -168,8 +190,8 @@
         if (t >= Lr) break;
         t = Math.min(Lr, t + (rd < 40 ? 1.5 : 3));
       }
-      for (let j = 0; j + 1 < secs.length; j++) {
-        const A = secs[j], B = secs[j + 1]; if (!A || !B) continue;
+      for (const [ja, jb] of kdSpans(secs)) {
+        const A = secs[ja], B = secs[jb];
         for (let a = 0; a + 1 < NA; a++) {
           const p = [A.row[a], B.row[a], B.row[a + 1], A.row[a + 1]]; if (!p.every(q => q.ok)) continue;
           const v = p.map(q => [q.x, q.y, q.z]); C.get(v[0][0], v[0][2]).quadUp(v[0], v[1], v[2], v[3], [col, col, col, col], v.map(q => uv(q, UVK)));
@@ -193,7 +215,7 @@
   function kdExtra(o) {
     const T = API.T, st = { buildings: 0, garages: 0, tower: 0, bridge: 0, race: 0, pylons: 0, spans: 0, far: 0 };
     kdBuildings(o, st); kdBridge(o, st); kdRace(o, st);
-    if (API.soPower) API.soPower(o, st, KD_POLE);
+    if (API.soPower) API.soPower(o, st, KD_POLE, 4);   // (4: a far span's wires in 4 segments, not 8)
     if (T.def.far && API.rsFar) { o.out.dyn.far = API.rsFar(o.root, T.def.far, 'summer', 6, kdFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     if (World.ext.kildareDan) st.dan = World.ext.kildareDan(o);   // the race day (js/world-kildare-dan.js)
     return st;
@@ -201,7 +223,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     kildare: { ban: KD_BAN, at: KD_AT, nums: 0, shirts: KD_SHIRTS, smoke: false, camps: 0, seC: [1.02, 1.01, 0.92], gravel: true, noVid: true, mow: 0.6,
-      woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 2, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
+      woods: KD_WOODS, extra: kdExtra, fl: { ie: IE }, ck: 1, vStep: 2, air: false,   // (vStep: every other verge section, a flat plain; ck 1: smaller chunks cull better)
       flags: { stand: [{ ie: 0.7, tm: 0.2, rb: 0.1 }, { ie: 0.6, tm: 0.25, rb: 0.15 }], ga: { ie: 0.65, tm: 0.25, rb: 0.1 }, camp: { ie: 0.8, tm: 0.2 }, pole: 'ie', podium: 'ie' },
       vid: [], poles: [-100, 30, -1], runoff: ['KILDARE', 'CILL DARA', 'ÉIRE'], straight: [-120, 25, -1],   // (the pit lane on the right of the finish straight)
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.26, 0.27, 0.3], end: [0.92, 0.91, 0.87], barn: [0.5, 0.52, 0.5], barnRoof: [0.3, 0.33, 0.31], barnEnd: [0.5, 0.52, 0.5] },   // a white farmhouse under slate, a grey barn under dark sheeting

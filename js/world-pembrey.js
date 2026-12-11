@@ -146,5 +146,45 @@
       } },
   });
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.pembrey = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  /* fewer draw calls for the phones (docs/optimizacija-pembrey.md): the roadside ground's patches and tufts (the meshes named 'rob', each
+     group of js/world-chase-bt21.js, bt39.js, bt78.js in 256 m chunks of the same one material) merged into one mesh per 128 m cell (each
+     triangle by its centre): the same triangles and colours in the same places, so the picture stays as it was; fewer meshes, and the
+     smaller cells left out of view more often than the chunks were. */
+  const peMerge = (root, CS) => {
+    const B = new Map(), I = new THREE.Matrix4();
+    root.traverse((m) => { if (m.isMesh && m.name === 'rob' && m.userData.rob) m.castShadow = false; });   // (knee-high, as their files say: softScen, no shadow; js/world-chase-bt11.js goreRob)
+    root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || m.name !== 'rob' || !m.userData.rob || !m.visible || m.matrixAutoUpdate || m.geometry.index || m.parent.parent !== root) return;
+      if (!m.matrix.equals(I) || !m.parent.matrix.equals(I) || m.geometry.attributes.position.count % 3) return;
+      const g = m.geometry, k = [m.material.uuid, m.receiveShadow, m.renderOrder, Object.keys(g.attributes).sort().map((k) => k + g.attributes[k].itemSize).join(',')].join('|');
+      (B.get(k) || B.set(k, []).get(k)).push(m);
+    });
+    let grp = null; const emptied = new Set();
+    for (const L of B.values()) {
+      const names = Object.keys(L[0].geometry.attributes), C = new Map(), cell = (P, t) => { const i = t * 9; return Math.floor((P[i] + P[i + 3] + P[i + 6]) / 3 / CS) + ',' + Math.floor((P[i + 2] + P[i + 5] + P[i + 8]) / 3 / CS); };
+      for (const m of L) { const P = m.geometry.attributes.position.array, n = P.length / 9; for (let t = 0; t < n; t++) { const c = cell(P, t); C.set(c, (C.get(c) || 0) + 1); } }
+      const out = new Map(); for (const [c, n] of C) out.set(c, { n: 0, A: names.map((a) => new Float32Array(n * 3 * L[0].geometry.attributes[a].itemSize)) });
+      for (const m of L) { const P = m.geometry.attributes.position.array, n = P.length / 9, src = names.map((a) => m.geometry.attributes[a]);
+        for (let t = 0; t < n; t++) { const e = out.get(cell(P, t)); for (let j = 0; j < names.length; j++) { const sz = src[j].itemSize, w = 3 * sz; e.A[j].set(src[j].array.subarray(t * w, t * w + w), e.n * w); } e.n++; } }
+      const m0 = L[0];
+      for (const e of out.values()) {
+        const geo = new THREE.BufferGeometry(); names.forEach((a, j) => geo.setAttribute(a, new THREE.BufferAttribute(e.A[j], m0.geometry.attributes[a].itemSize))); geo.computeBoundingSphere();
+        const mm = new THREE.Mesh(geo, m0.material);
+        mm.name = 'rob'; mm.userData.rob = mm.userData.lj = true; mm.castShadow = false; mm.receiveShadow = m0.receiveShadow; mm.renderOrder = m0.renderOrder;
+        mm.matrixAutoUpdate = false; mm.updateMatrix();
+        if (!grp) { grp = new THREE.Group(); root.add(grp); }
+        grp.add(mm);
+      }
+      for (const m of L) { emptied.add(m.parent); m.parent.remove(m); m.geometry.dispose(); }
+    }
+    for (const g of emptied) if (!g.children.length) root.remove(g);
+  };
+  /* and those knee-high patches past the haze, and on the lower tiers past their detail distance (js/render.js cullByDistance: world.cullFog,
+     as the other plants of world.cull), not drawn: the haze hides them anyway, and on NIZKA the rest of the plants are gone there too */
+  const peFog = (out) => {
+    const I = new THREE.Matrix4(), L = out.cullFog || [];
+    out.root.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && m.name === 'rob' && m.userData.rob && m.visible && m.matrix.equals(I) && m.parent.matrix.equals(I) && m.parent.parent === out.root) { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); L.push(m); } });
+    if (L.length && out.root.matrix.equals(I)) out.cullFog = L;
+  };
+  World.ext.pembrey = (scene, tex, opts) => { const out = World.ext.rbring(scene, tex, opts); try { peMerge(out.root, 128); peFog(out); } catch (e) { console.error('pembrey merge:', e); } return out; };   // (the shared builder: js/world-rbring.js)
 })();
