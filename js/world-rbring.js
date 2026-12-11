@@ -1466,7 +1466,26 @@
     let nTiles = 0, nStb = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      // LK.tm: the tiles in tm x tm blocks, one mesh (draw call) a block: the same vertices, fewer, bigger meshes (culled a block at a time)
+      const TM = LK.tm || 1, blk = new Map();
+      for (let k = 0; k < tiles.length; k += 3) {
+        const g = nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4); nTiles++;
+        if (TM === 1) { const m = new THREE.Mesh(g, gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); continue; }
+        const key = Math.floor(tiles[k] / TM) + ',' + Math.floor(tiles[k + 1] / TM); if (!blk.has(key)) blk.set(key, []); blk.get(key).push(g);
+      }
+      for (const L of blk.values()) {
+        let nv = 0, ni = 0; for (const g of L) { nv += g.attributes.position.count; ni += g.index.count; }
+        const A = { position: 3, normal: 3, color: 3, uv: 2 }, D = {}; for (const a in A) D[a] = new Float32Array(nv * A[a]);
+        const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v0 = 0, i0 = 0;
+        for (const g of L) {
+          for (const a in A) D[a].set(g.attributes[a].array, v0 * A[a]);
+          const I = g.index.array; for (let k = 0; k < I.length; k++) idx[i0 + k] = I[k] + v0;
+          v0 += g.attributes.position.count; i0 += I.length; g.dispose();
+        }
+        const g = new THREE.BufferGeometry(); for (const a in A) g.setAttribute(a, new THREE.BufferAttribute(D[a], A[a]));
+        g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
+      }
       // the lawns out past the barriers, mown in stripes too: MOW_B darker bands along the track from 3.5 m past the barrier (the terrain's own
       // colour and grass, a deeper green, fading out 20-36 m out), 5 cm over the ground; not on the pit side of the pit lane, under the stands and
       // the buildings, where the lawn is another part of the track's, nor where the inside of a bend would fold them; woods and scrub keep their
