@@ -92,6 +92,46 @@
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingSphere(); return g;
   }
+  function saMergeRoad(root, mats, K) {   // the root's static vertex-coloured meshes of these materials (non-indexed, as GB makes them) joined in the order they were
+    // added, K at a time: neighbouring stretches of road in one draw call; the same triangles, materials and shadow flags, so the same picture
+    const by = new Map();
+    for (const m of root.children) {
+      if (!m.isMesh || m.isInstancedMesh || mats.indexOf(m.material) < 0 || m.matrixAutoUpdate || m.geometry.index || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) continue;
+      const key = mats.indexOf(m.material) + (m.castShadow ? 'c' : '') + (m.receiveShadow ? 'r' : ''); if (!by.has(key)) by.set(key, []); by.get(key).push(m);
+    }
+    for (const list of by.values()) for (let a = 0; a + 1 < list.length; a += K) {
+      const part = list.slice(a, a + K), g0 = part[0].geometry, names = Object.keys(g0.attributes);
+      if (part.some(m => Object.keys(m.geometry.attributes).join() !== names.join())) continue;
+      const g = new THREE.BufferGeometry();
+      for (const nm of names) { const sz = g0.attributes[nm].itemSize, arr = new Float32Array(part.reduce((s, m) => s + m.geometry.attributes[nm].array.length, 0)); let o = 0;
+        for (const m of part) { arr.set(m.geometry.attributes[nm].array, o); o += m.geometry.attributes[nm].array.length; } g.setAttribute(nm, new THREE.BufferAttribute(arr, sz)); }
+      g.computeBoundingSphere(); part[0].geometry.dispose(); part[0].geometry = g;
+      for (let q = 1; q < part.length; q++) { part[q].geometry.dispose(); root.remove(part[q]); }
+    }
+  }
+  function saMergeRob(root, S) {   // the roadside ground's meshes (name 'rob': the chase groups' tufts, cushions and patches, each group its own 256 m
+    // chunks, js/world-chase-bt6.js softScen) joined where they fall in the same S m square: one draw call there instead of one per group;
+    // the same triangles, material, shadow flags and userData, so the same picture and the same free-place tests
+    const by = new Map(), c = new THREE.Vector3();
+    root.traverse(m => {
+      if (!m.isMesh || m.name !== 'rob' || m.isInstancedMesh || m.geometry.index || m.parent === root) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); m.geometry.boundingBox.getCenter(c);
+      const key = m.material.id + (m.castShadow ? 'c' : '') + (m.receiveShadow ? 'r' : '') + ':' + Math.floor(c.x / S) + ',' + Math.floor(c.z / S);
+      if (!by.has(key)) by.set(key, []); by.get(key).push(m);
+    });
+    const groups = new Set();
+    for (const part of by.values()) {
+      if (part.length < 2) continue;
+      const g0 = part[0].geometry, names = Object.keys(g0.attributes);
+      if (part.some(m => Object.keys(m.geometry.attributes).join() !== names.join())) continue;
+      const g = new THREE.BufferGeometry();
+      for (const nm of names) { const sz = g0.attributes[nm].itemSize, arr = new Float32Array(part.reduce((s, m) => s + m.geometry.attributes[nm].array.length, 0)); let o = 0;
+        for (const m of part) { arr.set(m.geometry.attributes[nm].array, o); o += m.geometry.attributes[nm].array.length; } g.setAttribute(nm, new THREE.BufferAttribute(arr, sz)); }
+      g.computeBoundingSphere(); g0.dispose(); part[0].geometry = g;
+      for (let q = 1; q < part.length; q++) { const p = part[q].parent; part[q].geometry.dispose(); p.remove(part[q]); groups.add(p); }
+    }
+    for (const p of groups) if (!p.children.length && p.parent) p.parent.remove(p);
+  }
   function saFarCol(A, sl, q) {   // the land beyond the corridor (irFar; the sea it paints itself): green slopes, the dark basalt and the red-brown tuff of the
     // ridges' steep faces, the pine woods up high, the drier brown coast
     const rk = Math.min(1, sstep(0.5, 0.95, sl) * 0.85), pine = sstep(900, 1200, A) * 0.6, dry = sstep(140, 30, A) * 0.5;
@@ -528,6 +568,8 @@
       (def.curves || []).forEach(([d, , turn], k) => { if (k !== 1 && k !== 4) return; const sm = sStart + d; run(sm - 14, sm + 14, turn, { rows: 1, dens: 0.4, label: 'SA hairpin ' + (k + 1) }); });
       { const q = T.names.find(n => n.n.startsWith('Delgadim')); if (q) run(sStart + q.d + 14, sStart + q.d + 50, -1, { rows: 1, dens: 0.35, clump: 0.9, label: 'SA saddle' }); }
     }
+    // the race day beside the road (js/world-santoantao-dan.js; option C since 9. 12.)
+    if (World.ext.santoantaoDan) World.ext.santoantaoDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, fans });
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the plants (instanced per 96 m chunk): on the grassy slopes tufts of grass near the road, shrubs and agaves; in the shrubland the shrubs,
@@ -587,6 +629,7 @@
       for (const [x, z] of def.trees || []) { if (excluded(x, z) || vrNear(x, z).dd < 3) continue; tk[2].add(x, caGround(x, z) - 0.1, z, 1.3, 8, 7, [1, 1, 0.95]); nTrees++; }   // (the map's lone tree: an old acacia)
     }
     tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 ? k !== 5 : k < 3));   // (NIZKA: only the trees cast shadows)
+    saMergeRoad(root, [aMat, gMat, lMat], 3);   // (fewer draw calls: the road's 60-segment chunks joined by threes, the same geometry: docs/optimizacija-santoantao.md)
 
     /* ---- the stones and the rock: basalt stones strewn on the grass by the road, blocks at the foot of the cuts, crags of the dark basalt where the
        slope rises steep beside the road, along the map's cliffs and on its bare rock (def.cliffs, def.rocks) ---- */
@@ -634,6 +677,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: saAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'santoantao', { gH: caGround, slope: caSlope });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
+    saMergeRob(root, 256);   // (fewer draw calls: the roadside groups' grass in one mesh per 256 m square, the same geometry: docs/optimizacija-santoantao.md)
     out.stats = { trees: nTrees, shrubs: nShrubs, crowns: nCrowns, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, far: !!FAR, sideRoads: out.stubStats.n };   // (read by the tests)
     return out;
   }
