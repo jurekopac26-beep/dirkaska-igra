@@ -68,6 +68,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic, brez komentatorja, 14 zanimivosti brez vrstic, brez `alt`. | 4 | #1081, #1013, #982, #1144 | biketraveler |
 | Zandvoort, Nizozemska (`zandvoort`) | Svet 267 + obcestje 406 vrstic, brez komentatorja, 13 zanimivosti brez vrstic. Sipine in morje niso dodelani. | 4 | #1138 | biketraveler |
 | Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic. Komentator, vrstice ob zanimivostih, dež in zvok v #1569; `alt` samo za odprte ceste, številk ovinkov viri nimajo; železnica (OSM, ~82 m) se s kamere ne vidi, zato je ne dodajamo (Matej 9. 12.). | 2 | #1081, #1013, #982, #1144 | biketraveler (v delu, `dodelava/sosnova-2`) |
+| Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic. Komentator (`introOne`), vrstice ob 14 zanimivostih, `rainP` in podnebje zvokov v #1569; `alt` je samo za odprte ceste. Številk ovinkov (`turnNos`) viri nimajo. | 2 | #1569 | biketraveler |
 | Lombok, Indonezija (`lombok`) | Svet 292 vrstic, brez komentatorja, 17 zanimivosti brez vrstic. Manjkajo obala in ognjenik v ozadju. | 4 | #1100, #1156 | croatiadata |
 | Tuzla, Turčija (`tuzla`) | Svet 299 vrstic, brez komentatorja, 16 zanimivosti brez vrstic. Manjkajo morje in mesto v ozadju. | 4 | #1099 | croatiadata |
 | Isuna, Butan (`isuna`) | Kraj, obcestje, brv, prelet s petimi napisi in 15 imen po OSM (#1199); ostane pregled. Za grafiko pozneje: meglica doline, okna ponoči. | 3 | #1199 | biketraveler |
