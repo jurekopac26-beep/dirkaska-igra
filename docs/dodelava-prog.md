@@ -68,6 +68,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic, brez komentatorja, 14 zanimivosti brez vrstic, brez `alt`. | 4 | #1081, #1013, #982, #1144 | biketraveler |
 | Zandvoort, Nizozemska (`zandvoort`) | Svet 267 + obcestje 406 vrstic, brez komentatorja, 13 zanimivosti brez vrstic. Sipine in morje niso dodelani. | 4 | #1138 | biketraveler |
 | Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic. Komentator, vrstice ob zanimivostih, dež in zvok v #1569; `alt` samo za odprte ceste, številk ovinkov viri nimajo; železnica (OSM, ~82 m) se s kamere ne vidi, zato je ne dodajamo (Matej 9. 12.). | 2 | #1081, #1013, #982, #1144 | biketraveler (v delu, `dodelava/sosnova-2`) |
+| Sosnová, Češka (`sosnova`) | Svet 288 + obcestje 482 vrstic. Komentator (`introOne`), vrstice ob 14 zanimivostih, `rainP` in podnebje zvokov v #1569; `alt` je samo za odprte ceste. Številk ovinkov (`turnNos`) viri nimajo. | 2 | #1569 | biketraveler |
 | Lombok, Indonezija (`lombok`) | Svet 292 vrstic, brez komentatorja, 17 zanimivosti brez vrstic. Manjkajo obala in ognjenik v ozadju. | 4 | #1100, #1156 | croatiadata |
 | Tuzla, Turčija (`tuzla`) | Svet 299 vrstic, brez komentatorja, 16 zanimivosti brez vrstic. Manjkajo morje in mesto v ozadju. | 4 | #1099 | croatiadata |
 | Isuna, Butan (`isuna`) | Kraj, obcestje, brv, prelet s petimi napisi in 15 imen po OSM (#1199); ostane pregled. Za grafiko pozneje: meglica doline, okna ponoči. | 3 | #1199 | biketraveler |
@@ -85,7 +86,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Katu-Jaryk, Rusija (`katu`) | Svet 944 vrstic, brez komentatorja. Macesni so povsod enako gosti (`realizem.md`). | 3 | #763 | biketraveler |
 | El Jem, Tunizija (`eljem`) | Svet 413 + obcestje 658 vrstic, brez DEM in rastja. Amfiteater je glavna točka, mesto okoli je skopo. | 3 | #1158 | biketraveler |
 | Isalo, Madagaskar (`isalo`) | Svet 346 vrstic, brez DEM in rastja, 4 zanimivosti. Manjkajo peščenjaški grebeni in savana. | 3 | — | biketraveler |
-| Luanda, Angola (`luanda`) | Lasten svet (Copernicus DEM, obala OSM, trdnjava, topova, brez zidu O-5-3) v #1196. Ostane zvok kraja in barva vode (Fable). | 2 | #1196 | biketraveler |
+| Luanda, Angola (`luanda`) | Lasten svet (Copernicus DEM, obala OSM, trdnjava, topova, brez zidu O-5-3, barva vode po Sentinel-2) v #1196. Ostane zvok kraja. | 2 | #1196 | biketraveler |
 | Mombasa, Kenija (`mombasa`) | DEM in daljna okolica otoka sta; v #1617 ulična fronta starega dela (d 280–1110) in svetilnik Ras Serani (s kamere komaj viden). | 3 | #1617, #1174, #1145 | biketraveler |
 | Portobelo, Panama (`portobelo`) | Svet z DEM, rastjem, trdnjavo, carinarnico, cerkvijo; brez snega, dež 0,5, tropski zvok, nosati in kajmani (8. 12.). Tropski zvok samo za Portobelo (9. 12.); mangrove 144 m+ od ceste (ne rišemo), mostova z ograjo; pomol iz OSM (9. 12.). | 2 | #1633 | croatiadata |
 | Seul, Južna Koreja (`seoul`) | Svet 557 vrstic. Gore za mestom narejene 9. 12. (obzorje 3–30 km iz DEM), 13 krajev na HUD-u (`dodelava/seoul-merilo`); manjka še reka v bližini. | 3 | #1148 | biketraveler |
