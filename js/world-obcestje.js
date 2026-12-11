@@ -80,7 +80,7 @@
       }
       ST.znaki++;
     };
-    const smernik = (gr, i, side) => {   // a white post 1 m tall, its black band and reflector (red on the right, white on the left) to the lap's drivers
+    const smernik = (gr, i, side) => {   // a white post 1 m tall, its black band and reflector (colour by the country's style) to the lap's drivers
       const w = T.wAt(i), p = Pt(i, side * (w + 0.55), 0), b = (y0, y1, col) => { const nx = T.nx[i] * 0.06, nz = T.nz[i] * 0.06, tx = T.tx[i] * 0.03, tz = T.tz[i] * 0.03, ring = (y) => gr.row([[p[0] - nx - tx, y, p[2] - nz - tz], [p[0] + nx - tx, y, p[2] + nz - tz], [p[0] + nx + tx, y, p[2] + nz + tz], [p[0] - nx + tx, y, p[2] - nz + tz], [p[0] - nx - tx, y, p[2] - nz - tz]], [col, col, col, col, col]); gr.link(ring(y0), ring(y1), 0, 4); };
       b(p[1] - 0.3, p[1] + 0.72, BEL); b(p[1] + 0.72, p[1] + 0.92, SL.pas); b(p[1] + 0.92, p[1] + 1, BEL);
       const F = { x: p[0], y: p[1] + 0.82, z: p[2], ux: T.nx[i], uz: T.nz[i], fx: T.tx[i], fz: T.tz[i] };
