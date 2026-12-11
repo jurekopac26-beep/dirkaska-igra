@@ -1,6 +1,7 @@
 /* =========================================================================
    WORLD — Realizem 9 (docs/realizem.md, »vse kot v resnici, samo po virih«): the desert and high-mountain roads that have no package of
-   their own and that no open pull request touches: Cusco (Peru, 3500 m) and Isalo (Madagaskar, the dry south-west). From the chase
+   their own and that no open pull request touches: Cusco (Peru, 3500 m) and Isalo (Madagaskar, the dry south-west); and the dry
+   season of Buriram (Tajska; the last part of this file). From the chase
    camera: the colour of the ground and the rock, the plants or their absence, each from a source named by it (ESA WorldCover 2021,
    CC BY 4.0; Copernicus Sentinel-2 L2A, sampled on both sides of the road by WorldCover's classes: tools/realizem9/s2barve.py with
    tools/cusco/config.json, tools/isalo/config.json), in the manner of js/world-aguascalientes.js. The seasons are the place's (the game's
@@ -117,6 +118,43 @@
     };
   };
 
+  /* ---- Buriram (Tajska): the dry season's yellowed grass ----
+     The circuit stands on the Isan plateau of the northern tropics, where the rains end in October and the dry season lasts to May: the
+     game's summer and autumn are the builder's own »end of the rainy season« (js/world-buriram.js, unchanged), its winter the dry
+     season. Sentinel-2 L2A, tile 48PTB, both sides of the track out to 120 m (tools/realizem9/s2barve.py with tools/buriram/config.json):
+     the grassland (WorldCover 30) is green from late May to October (R/G of the reflectance 0.85 on 27. 5., 0.69 on 29. 9., 0.94 on
+     14. 10. 2024), turns in November (1.02 on 8. 11. 2024), is at its yellowest in January (1.23 on 22. 1. 2025) and stays so to the
+     first rains (1.14 on 6. 2., 1.13 on 25. 3. 2025, 1.15 on 2. 5. 2024). The lawns by the track are not kept green: of the pixels that
+     were green on 14. 10. 2024 (NDVI above 0.5, not tree cover) 6-30 m from the track (537) none is on 22. 1. 2025 (NDVI 0.28), of
+     those 60-120 m away (3060) 3 %. Their medians on 22. 1. 2025 as the game's colours (reflectance^(1/2.2)): 0.433/0.379/0.333 by the
+     track (14. 10. 2024: 0.323/0.334/0.272), 0.403/0.362/0.311 further out, among the paddies (0.266/0.304/0.224). The dry season takes
+     the satellite's hue (near, far: the medians at a luma of 1) and its change of brightness (kn, kf: January's luma over October's,
+     1.183 and 1.265, times 0.924, the one factor that keeps the mean luma of all the land within 120 m, 0.365 in October and 0.395 in
+     January: the exposure stays the builder's); the light and dark of the ground stay the builder's (World.buriramHooks.dry() in the
+     look's colMod and in the verges of js/world-chase-bt41.js, js/world-chase-bt62.js and js/world-realizem-bt.js). No snow (out.noSnow:
+     rain instead): none is classified on any of the eleven scenes. The trees, the far hills and the car parks are left as built. */
+  const lumaOf = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const hueOf = (c) => { const y = lumaOf(c); return [c[0] / y, c[1] / y, c[2] / y]; };
+  const BURIRAM_DRY = { near: hueOf([0.433, 0.379, 0.333]), far: hueOf([0.403, 0.362, 0.311]), kn: 1.093, kf: 1.169, d0: 18, d1: 90 };   // (d0, d1: the middles of the two bands, m from the track)
+  const B_OL = [88 / 255, 124 / 255, 56 / 255];   // (the olive grass map the ground's vertex colours multiply: nrGrassTex in js/world.js)
+  BURIRAM_DRY.map = (c, t) => {   // (a vertex colour on the grass map, in place: its own light and dark, the satellite's hue; t: 0 by the track, 1 out among the fields)
+    const D = BURIRAM_DRY, y = lumaOf([c[0] * B_OL[0], c[1] * B_OL[1], c[2] * B_OL[2]]) * API.lerp(D.kn, D.kf, t);
+    for (let i = 0; i < 3; i++) c[i] = API.lerp(D.near[i], D.far[i], t) * y / B_OL[i];
+    return c;
+  };
+  BURIRAM_DRY.tint = (c, far) => { const h = far ? BURIRAM_DRY.far : BURIRAM_DRY.near, y = lumaOf(c) * (far ? BURIRAM_DRY.kf : BURIRAM_DRY.kn); return [h[0] * y, h[1] * y, h[2] * y]; };   // (a colour of its own, not on the grass map: tufts, patches)
+  const buriramOn = () => {
+    const base = World.ext.buriram; if (typeof base !== 'function' || !API.sstep || !API.lerp) return;
+    let dry = false;   // (set for the length of a build: the shared builder asks the look for its colours without the build's options)
+    World.buriramHooks = Object.assign(World.buriramHooks || {}, { dry: () => (dry ? BURIRAM_DRY : null) });
+    World.ext.buriram = function (scene, tex, opts, api) {
+      const wet = wetOf(opts); let out; dry = !wet;
+      try { out = base.call(this, scene, tex, opts, api); } finally { dry = false; }
+      seasons(out, wet); return out;
+    };
+  };
+
   cuscoOn();
   isaloOn();
+  buriramOn();
 })();
