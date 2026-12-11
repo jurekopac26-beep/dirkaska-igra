@@ -319,6 +319,124 @@
     }
   }
 
+  // ---- the stands on the banks (P30): the grass banks round the circuit (OSM: the ten hill stands' outlines as drawn there, ways
+  //      1105232828-35, 1106524868, 1106762515; their names not taken) get a small open stand on each run of bank along the barrier, as the
+  //      reports of the race weekends show them: low concrete terraces of four to six steps cut into the grass, 22 to 32 m long, a steel
+  //      rail at the front, a few fans sitting on the steps (most of the bank stays grass: the fans sit on it, spRaceDay). Not within 20 m of
+  //      the builder's stands (def.stands, untouched: the barriers' logic reads them), not on what the builder put down. Static scenery
+  //      in the builder's chunks; the trees and the race day keep clear of it. Own random stream. Its look: SP_TRIB ('A' the open
+  //      terraces; 'B' and white shade sails on posts over them, the pictures in docs/slike/sepang-tribune/)
+  const SP_HS = [[-624, -113, -623.5, -130.5, -633.5, -178.5, -634.5, -220, -620.5, -287.5, -613.5, -309, -592.5, -351.5, -604.5, -366, -618, -375, -652.5, -382, -669.5, -377.5, -676.5, -366.5, -689.5, -296.5, -698, -267.5, -696, -260.5, -690.5, -260.5, -676.5, -287, -671.5, -285, -642, -354.5, -638.5, -353, -686, -245, -694.5, -191.5, -693.5, -165, -683, -131.5, -653.5, -129.5],
+    [-14.5, -564.5, 6, -530.5, 8.5, -502, -6.5, -439, -9.5, -409, -13.5, -300, 29, -303, 29.5, -355.5, 44.5, -470, 44, -510, 39.5, -526, 27, -548.5, 31.5, -551, 21.5, -582],
+    [-13.5, -300, -12.5, -278.5, -2.5, -238, 18, -209.5, 29, -201.5, 67.5, -189.5, 86.5, -190, 129.5, -205, 108.5, -246, 85, -238.5, 72.5, -238, 47.5, -245.5, 35, -267, 29, -303],
+    [129.5, -205, 143, -215.5, 222, -318.5, 201, -318.5, 186, -329.5, 170.5, -310, 175.5, -306.5, 108.5, -246],
+    [541.5, 148, 520.5, 165.5, 477.5, 189, 490.5, 229.5, 527, 226, 518.5, 208.5, 579.5, 160.5, 632.5, 95, 612.5, 85.5, 606.5, 78.5, 601, 80, 570.5, 120],
+    [490.5, 229.5, 444, 240.5, 441, 250, 426, 252, 407.5, 247, 408, 236, 359, 223.5, 355, 236, 317, 229, 315.5, 226, 307, 227.5, 311, 171.5, 433.5, 193, 477.5, 189],
+    [307, 227.5, 268, 222.5, 228.5, 230, 222, 166, 311, 171.5],
+    [16.5, 577, -18, 573, -45.5, 563.5, -74, 544, -78, 548.5, -110.5, 520.5, -67.5, 495.5, -47.5, 513, -24, 524, -1, 530, 15, 529],
+    [16.5, 577, 15, 529, 34, 527, 61, 516.5, 85, 499.5, 121, 462.5, 130.5, 448.5, 153.5, 398.5, 161, 364.5, 162.5, 317, 155.5, 274.5, 143.5, 243.5, 140, 215.5, 143, 204, 157, 185, 179, 168.5, 222, 166, 228, 222, 204, 226, 196.5, 234.5, 207.5, 294, 211, 343, 203, 395, 180, 453, 153.5, 497.5, 112, 538, 68.5, 564, 32.5, 575.5],
+    [-648, 200.5, -640.5, 254.5, -633, 252.5, -628.5, 269.5, -637, 271.5, -634.5, 285, -612.5, 326.5, -576, 368, -544, 392, -516, 408.5, -479.5, 419.5, -419, 419, -396, 414.5, -341, 390.5, -283.5, 360, -247.5, 359, -229.5, 374.5, -209.5, 357, -198, 330, -218, 313.5, -257, 305.5, -284, 321, -319, 352, -371.5, 380, -422.5, 396.5, -459, 398, -492.5, 392, -535, 372, -562.5, 348, -602, 296.5, -617.5, 254, -618.5, 233, -611.5, 198.5]];
+  const SP_TRIB = 'A';
+  function spBanks({ scen, exclPush, excluded, CR }, st) {
+    const T = API.T, def = T.def, L = T.len, R = rng(9161), crAt = API.crAt, crowdPut = API.crowdPut;
+    const CON = [0.66, 0.66, 0.64], CONT = [0.8, 0.8, 0.77], RAIL = [0.7, 0.72, 0.74], SAIL = [0.96, 0.96, 0.94], POST = [0.62, 0.63, 0.65];
+    const dOf = (s) => (((s - T.startS) % L) + L) % L;
+    const inP = (P, x, z) => { let c = false; for (let a = 0, b = P.length - 2; a < P.length; b = a, a += 2) if ((P[a + 1] > z) !== (P[b + 1] > z) && x < (P[b] - P[a]) * (z - P[a + 1]) / (P[b + 1] - P[a + 1]) + P[a]) c = !c; return c; };
+    const busy = (d, side, h) => (def.stands || []).some(q => q[2] === side && [0, L, -L].some(e => d + e + h > q[0] - 20 && d + e - h < q[1] + 20));
+    const B = st.banks = { stands: 0, steps: 0, people: 0, sails: 0 };
+    const stand = (sa, sb, side, fr) => {   // from sa to sb (m along the track), fr metres beyond the barrier
+      const rows = 4 + Math.floor(R() * 3), dep = 0.9, n = Math.max(2, Math.round((sb - sa) / 4)), S = [];
+      for (let m = 0; m <= n; m++) {
+        const q0 = crAt(sa + (sb - sa) * m / n); if (!q0) return false; const q = Object.assign({}, q0);   // (crAt's frame is shared: a copy)
+        const f0 = (side > 0 ? q.br : q.bl) + fr, P = (o) => [q.px + q.nx * side * o, q.pz + q.nz * side * o], gr = [];
+        for (let k = 0; k <= rows; k++) { const [x, z] = P(f0 + k * dep); if (excluded(x, z)) return false; gr.push(nrGround(x, z)); }
+        S.push({ P, gr, f0 });
+      }
+      const y = []; for (let k = 0; k < rows; k++) { let v = -1e9; for (const s of S) v = Math.max(v, s.gr[k], s.gr[k + 1]); y.push(Math.max(v + 0.25, k ? y[k - 1] + 0.32 : -1e9)); }   // (the steps level along the stand, over the bank's highest point under each)
+      for (let m = 0; m < n; m++) {
+        const A = S[m], C = S[m + 1];
+        for (let k = 0; k < rows; k++) {
+          const o = A.f0 + (k + 0.5) * dep, oc = C.f0 + (k + 0.5) * dep, [ax, az] = A.P(o), [cx, cz] = C.P(oc), len = Math.hypot(cx - ax, cz - az) + 0.06;
+          const yb = Math.min(A.gr[k], A.gr[k + 1], C.gr[k], C.gr[k + 1]) - 0.3, mx = (ax + cx) / 2, mz = (az + cz) / 2;
+          box(scen.get(mx, mz), mx, yb, mz, len, y[k] - yb, dep + 0.04, Math.atan2(cz - az, cx - ax), CON, CONT, true); B.steps++;
+        }
+        const [ax, az] = A.P(A.f0 - 0.15), [cx, cz] = C.P(C.f0 - 0.15), mx = (ax + cx) / 2, mz = (az + cz) / 2;   // the rail: a bar and a post at each end
+        box(scen.get(mx, mz), mx, y[0] + 0.95, mz, Math.hypot(cx - ax, cz - az) + 0.05, 0.05, 0.05, Math.atan2(cz - az, cx - ax), RAIL, null, true);
+        for (const [px, pz] of m ? [[cx, cz]] : [[ax, az], [cx, cz]]) { const g0 = nrGround(px, pz) - 0.1; box(scen.get(px, pz), px, g0, pz, 0.05, y[0] + 1 - g0, 0.05, 0, RAIL, null, true); }
+      }
+      if (SP_TRIB === 'B') for (let m = 0; m + 1 < n; m += 2) {   // the shade sails: white cloth from the front posts up to the back ones, every 8 m
+        const A = S[m], C = S[m + 2], yf = y[0] + 2.7, yr = y[rows - 1] + 3.4, f = (Q, o, yy) => { const [x, z] = Q.P(o); return [x, yy, z]; };
+        const ob = rows * dep + 0.3, a0 = f(A, A.f0 + 0.2, yf), c0 = f(C, C.f0 + 0.2, yf), a1 = f(A, A.f0 + ob, yr), c1 = f(C, C.f0 + ob, yr), g = scen.get(a0[0], a0[2]);
+        const mid = [(a0[0] + c1[0]) / 2, (yf + yr) / 2, (a0[2] + c1[2]) / 2];
+        g.quadO(a0, c0, c1, a1, SAIL, [mid[0], mid[1] - 5, mid[2]]); g.quadO(a0, c0, c1, a1, [0.84, 0.84, 0.82], [mid[0], mid[1] + 5, mid[2]]);
+        for (const p of [a0, c0, a1, c1]) { const g0 = nrGround(p[0], p[2]) - 0.1; box(scen.get(p[0], p[2]), p[0], g0, p[2], 0.1, p[1] - g0, 0.1, 0, POST, null, true); }
+        B.sails++;
+      }
+      for (let k = 0; k < rows; k++) for (let m = 0; m < n; m++) for (let t = 0; t < 7; t++) {   // a few fans sitting on the steps, some standing
+        if (R() > 0.12) continue;
+        const A = S[m], C = S[m + 1], u = (t + 0.5) / 7, o = k * dep + 0.55, [ax, az] = A.P(A.f0 + o), [cx, cz] = C.P(C.f0 + o), x = ax + (cx - ax) * u, z = az + (cz - az) * u, q = crAt(sa + (sb - sa) * (m + u) / n);
+        const pose = R() < 0.75 ? 6 : R() < 0.5 ? 4 : 0;
+        if (crowdPut(CR, x, y[k] - (pose === 6 ? 0.02 : 0), z, -side * q.nx, -side * q.nz, { col: SP_SHIRTS[Math.floor(R() * SP_SHIRTS.length)], staff: true, pose }, k)) B.people++;
+      }
+      for (const s of S) { const [x, z] = s.P(s.f0 + rows * dep / 2); exclPush(x, z, rows * dep / 2 + 6); CR.avoid(x, z, rows * dep / 2 + 0.5); }
+      B.stands++; return true;
+    };
+    for (const P of SP_HS) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < P.length; k += 2) { x0 = Math.min(x0, P[k]); x1 = Math.max(x1, P[k]); z0 = Math.min(z0, P[k + 1]); z1 = Math.max(z1, P[k + 1]); }
+      const hits = { 1: [], '-1': [] };   // where the bank begins outward of the barrier, every 4 m along the track (up to 30 m beyond it)
+      for (let s = 0; s < L; s += 4) {
+        const q = crAt(s); if (!q || q.px < x0 - 50 || q.px > x1 + 50 || q.pz < z0 - 50 || q.pz > z1 + 50) continue;
+        for (const side of [1, -1]) { const b = side > 0 ? q.br : q.bl; for (let f = 3; f <= 30; f += 1.5) { const o = side * (b + f); if (inP(P, q.px + q.nx * o, q.pz + q.nz * o)) { hits[side].push([s, f]); break; } } }
+      }
+     
+      for (const side of [1, -1]) {
+        const H = hits[side];
+        for (let a = 0, k = 1; k <= H.length; k++) {
+          if (k < H.length && H[k][0] - H[k - 1][0] <= 8) continue;
+          const run = H.slice(a, k), len = run.length ? run[run.length - 1][0] - run[0][0] : 0; a = k;
+          if (len < 28) continue;
+          const n = len < 140 ? 1 : 2;   // (one stand on a short run, two on a long one)
+          for (let j = 0; j < n; j++) {
+            const sl = 22 + R() * 10, sm = run[0][0] + len * (j + 0.5) / n, sa = sm - sl / 2, sb = sm + sl / 2;
+            if (busy(dOf(sm), side, sl / 2)) continue;
+            let f = 0; for (const [s, ff] of run) if (s >= sa - 2 && s <= sb + 2) f = Math.max(f, ff);
+            stand(sa, sb, side, f + 0.5);
+          }
+        }
+      }
+    }
+  }
+
+  // ---- the estates beyond the trees' reach (P30): the oil palms of OSM's plantations (land cover 1) lie 200 to 640 m out, past the builder's
+  //      260 m, so the horizon showed bare land cover there; here they stand in their rows (a 12 m grid, ~70 a hectare: the estates plant
+  //      ~140, the crowns overlap), past LOD.radius(260) to LOD.radius(540) (the haze ends at ~520 m: nothing past it is drawn), in blocks of one age (the young and the grown: SP_WOODS' noise).
+  //      A plainer palm (five fronds, one triangle each, both faces; a three-sided trunk), in big chunks without shadows (the lower tiers
+  //      cull them by distance). Own random stream ----
+  function spFarPalmGeo() {
+    const g = new GB(), R = rng(9171), rs = API.ROCK_SMOOTH, top = 0.6; API.ROCK_SMOOTH = true;
+    cyl(g, 0, -0.02, 0, 0.04, top + 0.04, 3, [0.35, 0.3, 0.21], null, 0.03);
+    for (let k = 0; k < 5; k++) {
+      const a = (k + R() * 0.3) / 5 * TAU, ca = Math.cos(a), sa = Math.sin(a), L = 0.52, w = 0.11, up = k === 0, ty = top + (up ? 0.3 : -0.08);
+      const b = [ca * 0.02, top + 0.04, sa * 0.02], t1 = [ca * L - sa * w, ty, sa * L + ca * w], t2 = [ca * L + sa * w, ty, sa * L - ca * w], m = [ca * L * 0.5, top + 0.1, sa * L * 0.5];
+      const cU = vary(up ? [0.25, 0.42, 0.13] : [0.19, 0.34, 0.1], R, 0.06), cD = [cU[0] * 1.15 + 0.03, cU[1] * 1.1 + 0.02, cU[2] * 1.05];
+      g.triO(b, t1, t2, cU, [m[0], m[1] - 1, m[2]]); g.triO(b, t1, t2, cD, [m[0], m[1] + 1, m[2]]);
+    }
+    API.ROCK_SMOOTH = rs;
+    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+  }
+  function spEstates({ root, excluded, naCesti }, st) {
+    const L = API.NR.L, R = rng(9173), r0 = API.LOD.radius(260), r1 = API.LOD.radius(540), S = 12, ch = new IChunks(spFarPalmGeo(), new THREE.MeshLambertMaterial({ vertexColors: true }), 1024);
+    let n = 0;
+    for (let z = L.z0 + S / 2; z < L.z0 + L.nz * L.cell; z += S) for (let x = L.x0 + S / 2; x < L.x0 + L.nx * L.cell; x += S) {
+      const px = x + (R() - 0.5) * 3, pz = z + (R() - 0.5) * 3, r2 = R(), r3 = R(), cv = 0.88 + R() * 0.2;
+      if (API.nrLC(px, pz) !== 1) continue;
+      const d = API.nrDist(px, pz); if (d <= r0 || d > r1 || excluded(px, pz) || (naCesti && naCesti(px, pz, -2))) continue;
+      const young = API.NR.n1(px * 0.8 + 77, pz * 0.8 - 31) < 0.32, h = young ? 4 + r2 * 2.5 : 8.5 + r2 * 4.5, w = h * (young ? 1.4 + r3 * 0.2 : 0.95 + r3 * 0.2);
+      ch.add(px, nrGround(px, pz) - 0.1, pz, R() * TAU, w, h, [cv, cv, cv]); n++;
+    }
+    ch.addTo(root, false); st.estates = n;
+  }
+
   // LK.extra: the service roads, the buildings by the circuit (OSM outlines as boxes: white, cream and grey render, grey cladding on the big
   // halls; flat roofs, grey, blue or red metal), the lone trees; before the crowds and the builder's trees, which keep clear of them
   function spExtra(o) {
@@ -333,7 +451,9 @@
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     spStandRoofs(o, st);
+    spBanks(o, st);
     spLoneTrees(o, st);
+    spEstates(o, st);
     st.dan = { level: SP_DAN, rows: 0, canopies: 0, fences: 0, groups: 0, people: 0, bikes: 0, buses: 0 };
     spRaceDay(o, st);
     return st;
