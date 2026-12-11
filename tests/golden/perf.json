@@ -607,5 +607,18 @@
   "maxCalls": 293,
   "maxKverts": 1078,
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
+ },
+ "gneca16": {
+  "cars": 16,
+  "ms": 12.9,
+  "p95": 23.2,
+  "max": 86.5,
+  "slow": 20.6,
+  "long": 1,
+  "ms1": 15.6,
+  "limits": {
+   "slow": 40.9,
+   "long": 4
+  }
  }
 }

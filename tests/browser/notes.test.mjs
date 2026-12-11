@@ -129,6 +129,20 @@ try {
     });
     T.check(`${tag} medvode: the column under the map full (the reaction, START!, the radio, the toast): the sign over none of it, nor over the buttons and the controls`,
       !!full.note && !full.hits.length && full.shown.includes('h-react') && full.shown.includes('h-msg') && full.shown.includes('btn-pause') && full.shown.includes('c-gas'), JSON.stringify(full));
+    // (1. 12., O-1-10: the running clock's width flips by a tenth of a pixel with its digits; the sign was placed again, the page laid out
+    // in the middle of the frame, in four frames of five while it showed. Placed once now, and where it was)
+    const calm = await page.evaluate(async () => {
+      const g = window.__game, $ = (id) => document.getElementById(id), raf = () => new Promise(r => requestAnimationFrame(r));
+      const T = g.race.track, el = $('h-note'); g.noteAt((((T.startS + 300) % T.len) + T.len) % T.len, 20);
+      for (let k = 0; k < 6; k++) await raf();
+      const at0 = el.style.right + '/' + el.style.top, P = Element.prototype, rect = P.getBoundingClientRect, seen = new Set(); let fr = 0, k = 0;
+      P.getBoundingClientRect = function () { if (this.id === 'h-times' && k !== fr) { fr = k; } return rect.call(this); };
+      let n = 0, last = 0; for (k = 1; k <= 40; k++) { await raf(); seen.add($('h-time').textContent); if (fr !== last) { last = fr; n++; } }
+      P.getBoundingClientRect = rect; const out = { n, clock: seen.size, same: el.style.right + '/' + el.style.top === at0, shown: /show/.test(el.className) };
+      g.noteAt(null); return out;
+    });
+    T.check(`${tag} medvode: the sign is not placed again with every digit of the clock (the block read in 2 frames of 40 at most), and stays where it was`,
+      calm.shown && calm.clock >= 10 && calm.n <= 2 && calm.same, JSON.stringify(calm));
 
     T.check(`${tag} harju: racing`, await go('harju') === 'racing');
     a = await at(540, 15);

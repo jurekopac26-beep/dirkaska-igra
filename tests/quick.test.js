@@ -7,6 +7,7 @@
 // &koraki=<4-10>: the steps a big field's frame may catch up (Core.LOD.fs for the visit).
 // &proracun=<0-40>: the ms of steps a frame after which a lone player's race catches up no more past the cap (Core.LOD.fb; 0: the cap alone).
 // &redko=0|1: 0, a big field's far cars close to another one all at the full rate, as till 29. 11. (Core.LOD.kn 1).
+// &zatik=0|1: 0, the frame after a hitch catches up its steps as any other, as till 30. 11. (Core.LOD.hk 0; tests/zatik.test.js).
 //   node tests/quick.test.js
 'use strict';
 const { loadCore } = require('./lib/core');
@@ -22,7 +23,7 @@ check('no proga: nothing (also an empty address, other parameters only)', Q('') 
 }
 {
   const q = Q('?proga=bathurst');
-  check('?proga=bathurst: the track, nothing else asked', J(q) === J({ track: 'bathurst', mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }), J(q));
+  check('?proga=bathurst: the track, nothing else asked', J(q) === J({ track: 'bathurst', mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, hitch: null, bad: [] }), J(q));
   check('the id in capitals and with spaces: the track', Q('?proga=%20Spa%20').track === 'spa');
 }
 {
@@ -59,12 +60,14 @@ check('vreme: suho, dez (dež): dry, rain', Q('?proga=spa&vreme=suho').weather =
   check('proracun: the ms of steps a frame after which no more are caught up past the cap, a whole number 0 to 40; anything else not valid', b0.budget === 0 && b40.budget === 40 && b41.budget === null && b41.bad.join() === 'proracun=41' && bx.budget === null && bx.bad.join() === 'proracun=2.5' && by.budget === null && by.bad.join() === 'proracun=abc' && Q('?proga=spa').budget === null, J([b0.budget, b40.budget, b41.bad, bx.bad, by.bad]));
   const m0 = Q('?proga=spa&redko=0'), m1 = Q('?proga=spa&redko=1'), mx = Q('?proga=spa&redko=2'), my = Q('?proga=spa&redko=ne');
   check('redko: 0 (a big field\'s far cars close to another one all at the full rate) or 1; anything else not valid', m0.sparse === 0 && m1.sparse === 1 && mx.sparse === null && mx.bad.join() === 'redko=2' && my.sparse === null && my.bad.join() === 'redko=ne' && Q('?proga=spa').sparse === null, J([m0.sparse, m1.sparse, mx.bad, my.bad]));
+  const z0 = Q('?proga=spa&zatik=0'), z1 = Q('?proga=spa&zatik=1'), zx = Q('?proga=spa&zatik=2');
+  check('zatik: 0 (the frame after a hitch catches up as any other) or 1; anything else not valid', z0.hitch === 0 && z1.hitch === 1 && zx.hitch === null && zx.bad.join() === 'zatik=2' && Q('?proga=spa').hitch === null, J([z0.hitch, z1.hitch, zx.bad]));
 }
 {
   const q = Q('?proga=nikjer&nacin=letenje&t=-3&vreme=sneg&avto=letalo');
-  check('what is not valid: listed as written, in order; the rest null', J(q) === J({ track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: ['proga=nikjer', 'nacin=letenje', 't=-3', 'vreme=sneg', 'avto=letalo'] }), J(q));
+  check('what is not valid: listed as written, in order; the rest null', J(q) === J({ track: null, mode: null, t: null, weather: null, car: null, seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, hitch: null, bad: ['proga=nikjer', 'nacin=letenje', 't=-3', 'vreme=sneg', 'avto=letalo'] }), J(q));
   const all = Q('?proga=vrsic&nacin=promet&t=20&vreme=dez&avto=bizon');
-  check('all at once: ?proga=vrsic&nacin=promet&t=20&vreme=dez&avto=bizon', J(all) === J({ track: 'vrsic', mode: 'traffic', t: 20, weather: 'rain', car: 'bizon', seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, bad: [] }), J(all));
+  check('all at once: ?proga=vrsic&nacin=promet&t=20&vreme=dez&avto=bizon', J(all) === J({ track: 'vrsic', mode: 'traffic', t: 20, weather: 'rain', car: 'bizon', seed: null, rivals: null, lod: null, steps: null, budget: null, sparse: null, hitch: null, bad: [] }), J(all));
 }
 
 console.log(`\n${n - bad}/${n} checks passed`);

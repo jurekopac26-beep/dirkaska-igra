@@ -282,8 +282,9 @@ try {
 } finally {
   await browser.close(); await srv.close();
 }
-// ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them)
-const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-')));
+// ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them;
+// gneca16: the crowd's slow frames, gneca.test.mjs writes and checks it)
+const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-') || k === 'gneca16'));
 if (!update && povzetek.length && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
   `### Meja telefona (844 × 390, NIZKA, sence): ${napake.length ? `presežena na ${napake.length} od ${povzetek.length} prog` : `v meji na vseh ${povzetek.length} progah`}`, '',
   '| Proga | Klici risanja (povprečje / največ) | Oglišča (povprečje / največ) | Meja telefona (klici / oglišča) | Referenca proge (največ) | Stanje |',
