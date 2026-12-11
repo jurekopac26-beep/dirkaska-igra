@@ -272,7 +272,7 @@
         }
       }
     }
-    if (World.ext.medeuDan) st.dan = World.ext.medeuDan({ scen, excluded, out });   // the race day (js/world-medeu-dan.js; off until the »ok«)
+    if (World.ext.medeuDan) st.dan = World.ext.medeuDan({ scen, excluded, out });   // the race day (js/world-medeu-dan.js; on: decision C)
     out.medeu = st;   // (what was built: the tests)
   };
 
