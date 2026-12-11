@@ -12,6 +12,7 @@ Dirkališče v sipinah ob Severnem morju severno od Zandvoorta (Severna Holandij
 - **Približki:** ovinki so zglajeni (Gauss 5 m), zato je naša črta 4.252 m; višine so iz satelitskega modela, od katerega sta odšteti višina krošenj in stavb (±1 m); nagib ovinkov (~18°) je ocenjen po javnih opisih proge; ribniki so v teren vrezani do ~1,8 m, gladina je ocenjena iz terena ob bregu in ostane pod prelivom iz kotanje (ribnik na pobočju globljega je zato plitvejši); višine stavb so ocenjene, kjer jih OSM nima; drevesa in grmi so po rabi tal, ne po pravih legah. Zavitost na naši zglajeni črti je ~378 °/km.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/zandvoort/config.json`) in `tools/zandvoort/build.py`.
 - **Test:** `tests/zandvoort.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, nagib obeh nagnjenih ovinkov, višine in strmine, boksi, izletne cone, okolica, ribniki za ograjami, dirka v suhem in v dežju).
+- **Stranske ceste** (paket Realizem E, samo videz; `def.stranske`): 4 ceste iz OpenStreetMap (ODbL); po odločitvi `e-obcestje` (7. 12. 2026) zamenjajo ceste obcestja, ki istih poti ne riše več (`docs/realizem/paket-e.md`).
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
 

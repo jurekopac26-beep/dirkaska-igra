@@ -31,3 +31,4 @@ Okolica (gradi jo skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py medeu --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Test: `node tests/medeu.test.js`. Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js medeu`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
+- **Stranske ceste** (paket Realizem E, samo videz; `def.stranske`): 5 cest iz OpenStreetMap (ODbL); po odločitvi `e-obcestje` (7. 12. 2026) zamenjajo ceste obcestja, ki istih poti ne riše več (`docs/realizem/paket-e.md`).
