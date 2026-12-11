@@ -231,7 +231,7 @@
       }
       addM(gr, rMat, true);
     }
-    const scen = new Chunks(128);
+    const scen = new Chunks(96);   // (96 m pieces, not 128 m: fewer drawn by the frustum and the sun's shadow box behind the car; the same picture)
     for (const [i, dir] of [[0, -1], [iE, 1]]) {   // (the barrier across the road at each end: Core's invisible end walls made visible)
       const eX = T.px[i] + T.tx[i] * 1.2 * dir, eZ = T.pz[i] + T.tz[i] * 1.2 * dir;
       for (let o = -T.bl[i]; o <= T.br[i]; o += 2.05) { const bx = eX + T.nx[i] * o, bz = eZ + T.nz[i] * o; box(scen.get(bx, bz), bx, T.hy[i] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[i], [0.78, 0.77, 0.74], [0.86, 0.85, 0.82]); }
@@ -410,7 +410,7 @@
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'moTreeWind';
-    const TK = [new IChunks(moTreeGeo(0), tMat, 256), new IChunks(moTreeGeo(1), tMat, 256), new IChunks(moTreeGeo(2), tMat, 256)];
+    const TK = [new IChunks(moTreeGeo(0), tMat, 384), new IChunks(moTreeGeo(1), tMat, 384), new IChunks(moTreeGeo(2), tMat, 384)];   // (384 m chunks: fewer draw calls for the same trees; the picture the same)
     let nTrees = 0;
     const NEAR = 60;
     const plant = (sp, x, z, hgt, wid, c) => {   // sp: 0 palm, 1 shade tree, 2 baobab, 3 a bush (sunk)
@@ -499,8 +499,13 @@
       const LT = NRC * 32, onT = new Set(); for (let k = 0; k < tiles.length; k += 3) onT.add(tiles[k] + ',' + tiles[k + 1]);
       const inG = (x, z) => x > G.x0 + NRC && x < G.x0 + (G.nx - 2) * NRC && z > G.z0 + NRC && z < G.z0 + (G.nz - 2) * NRC;   // (inside the corridor's grid: the near terrain's own height and colour, so a gap between the near tiles (inside the loop) matches them)
       const inner = (x, z) => onT.has(Math.floor((x - G.x0) / LT) + ',' + Math.floor((z - G.z0) / LT));
+      // (beyond the camera's reach: its far plane is at most 700 m (js/render.js, farClip), so a cell whose centre is over 1500 m from the road
+      // (700 m, half the cell's diagonal and a wide margin for the camera off the road) is never drawn on screen; left out, the picture the same)
+      const RS = [], RK = Math.max(1, Math.round(25 / ds)), FAR = 1500 * 1500; for (let i = 0; i < N; i += RK) RS.push(T.px[i], T.pz[i]); RS.push(T.px[iE], T.pz[iE]);
+      const inReach = (x, z) => { for (let k = 0; k < RS.length; k += 2) if ((x - RS[k]) ** 2 + (z - RS[k + 1]) ** 2 < FAR) return true; return false; };
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const xa = F.x0 + (i + 0.5) * F.cell, za = F.z0 + (j + 0.5) * F.cell, xb = xa + F.cell, zb = za + F.cell;
+        if (!inReach((xa + xb) / 2, (za + zb) / 2)) continue;
         if (inner(xa, za) && inner(xb, za) && inner(xa, zb) && inner(xb, zb)) continue;
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, (inG(xx, zz) ? nrGround(xx, zz) : H(a, b)) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
