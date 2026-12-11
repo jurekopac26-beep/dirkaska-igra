@@ -561,6 +561,8 @@
       (def.curves || []).forEach(([d, , turn], k) => { if (k !== 1 && k !== 4) return; const sm = sStart + d; run(sm - 14, sm + 14, turn, { rows: 1, dens: 0.4, label: 'SA hairpin ' + (k + 1) }); });
       { const q = T.names.find(n => n.n.startsWith('Delgadim')); if (q) run(sStart + q.d + 14, sStart + q.d + 50, -1, { rows: 1, dens: 0.35, clump: 0.9, label: 'SA saddle' }); }
     }
+    // the race day beside the road (js/world-santoantao-dan.js; option C since 9. 12.)
+    if (World.ext.santoantaoDan) World.ext.santoantaoDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, fans });
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the plants (instanced per 96 m chunk): on the grassy slopes tufts of grass near the road, shrubs and agaves; in the shrubland the shrubs,

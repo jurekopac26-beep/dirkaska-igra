@@ -24,7 +24,7 @@
   API.sync.push(() => { ({ T } = API); });
   const HAS_GLB = true;   // (assets/landmarks/hiva.glb and hiva-far.glb are in the repository: World.znamenitost fetches them)
   // the two minarets inside the walls (OSM nodes, the track's frame: metres from the start line, x east, z south): [x, z, height, base radius]
-  const MINARETS = [[153.6, -109.7, 29, 7.0, 'short'], [332.6, 84.3, 45, 4.8, 'tall']];
+  const MINARETS = [[153.6, -109.7, 29, 7.1, 'short'], [332.6, 84.3, 48.8, 4.75, 'tall']];   // (as tools/znamenitost/hiva.py: the tall one's shaft to the gallery, ~56 m to the tip)
   const FARSEC = 1000;   // (the far land's sectors, m: buildHiva)
 
   // ---- the trees (unit height 1, instanced): 0 a poplar (a slim tall column), 1 a round crown (the mulberries and elms of the streets and
@@ -84,7 +84,7 @@
       const n = fl.length / 2, closed = n > 3 && Math.hypot(fl[0] - fl[fl.length - 2], fl[1] - fl[fl.length - 1]) < 0.5;
       let ar = 0; if (closed) for (let k = 0; k + 3 < fl.length; k += 2) ar += fl[k] * fl[k + 3] - fl[k + 2] * fl[k + 1];
       const sd = !closed ? 0 : ar > 0 ? -1 : 1;
-      for (let k = 0; k + 3 < fl.length; k += 2) WS.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3], hgt || 9, sd]);
+      for (let k = 0; k + 3 < fl.length; k += 2) WS.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3], !hgt || hgt === 9 ? 10 : hgt, sd]);   // (OSM has no height: ~10 m by the sources, as the model; 9 is obzidje.py's placeholder)
     }
     WS.forEach((e, n) => { const x0 = Math.floor((Math.min(e[0], e[2]) - 20) / WH), x1 = Math.floor((Math.max(e[0], e[2]) + 20) / WH), z0 = Math.floor((Math.min(e[1], e[3]) - 20) / WH), z1 = Math.floor((Math.max(e[1], e[3]) + 20) / WH);
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = i + ',' + j; let Lc = whash.get(k); if (!Lc) whash.set(k, Lc = []); Lc.push(n); } });
@@ -234,7 +234,7 @@
           box(gF, px, y0 + hgt + 1, pz, len / n - 0.9, 1.1, 0.7, ang, mud, mudT, true); }
       }
       // the round towers where OSM has them (tower:type=defensive), a little higher than the wall
-      for (const [x, z] of TOW) { const y = gH(x, z) - 1; cyl(gF, x, y, z, 3.6, 9 + 2.2, 10, mud, mudT, 3.1); }
+      for (const [x, z] of TOW) { const y = gH(x, z) - 1; cyl(gF, x, y, z, 3.6, 10 + 1.8 + 1, 10, mud, mudT, 3.1); }
       // the gates: a block in each footprint (its smallest bounding rectangle), the height from OSM, a parapet round the top
       for (const [h, fl] of GATES) {
         const P2 = []; for (let k = 0; k < fl.length; k += 2) P2.push([fl[k], fl[k + 1]]);

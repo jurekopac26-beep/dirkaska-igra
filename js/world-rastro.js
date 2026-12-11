@@ -585,6 +585,7 @@
       for (let s = sStart + 400; s < sFin - 300; s += 600) { const sd = rpHash(Math.round(s), 7) < 0.5 ? -1 : 1; run(s, s + 24, sd, { rows: 2, dens: 0.35, clump: 0.9, label: 'RR group' }); }
     }
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
+    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
 
     /* ---- the forest (instanced per 96 m chunk): the closed canopy of the Atlantic rainforest on the slopes (broadleaf crowns in many greens, emergent
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and
@@ -605,6 +606,7 @@
           const low = (c === 0 || c === 2 || c === 3) && caGround(x, z) + base < 1370;   // (below the plateau the clearings grow over: shrubs, ferns, young trees)
           const p = c === 1 ? 0.95 : low ? 0.6 : c === 2 ? 0.55 : c === 0 ? 0.04 + 0.4 * grove : c === 3 ? 0.04 : 0;
           if (r1 > p) continue;
+          if (!low && (c === 0 || c === 3) && r3 < 0.82 && r1 > p * 0.05) continue;   // (Realizem G, 9. 12.: on the open plateau the araucarias stand far apart: WorldCover 10 m puts 4–14 % trees 6–30 m from the road at 3.05–4.2 km, the game had 34–52 %; the groves are its own forest cells, lc 1; the shrubs stay)
           if (vrWater(x, z).e > -4) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.2) continue; if (nn.i >= 0 && nn.dd < 5 && r2 < 0.2) continue;
           if (excluded(x, z)) continue;
