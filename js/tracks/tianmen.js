@@ -29,12 +29,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc9d2d4, sun: 0xfff0dc, sunI: 1.02, sky: 0xd4dfe6, gnd: 0x4a5636, hemiI: 0.68, tint: [1.0, 1.0, 0.99], sat: 1.04, haze: 0.12, hazeCol: [0.92, 0.95, 1.0], sunOff: [-70, 92, 60], split: [[0.97, 1.0, 1.03], [1.02, 1.0, 0.98]] },   // Tianmen: a humid subtropical day, the sun veiled by the mist, a pale grey-green haze over the cliffs
     say: 'Tianmen',
     zivali: { a: ['macaque'], t: ['lantern', 'signPost'] },
+    // where the engine echoes off the limestone walls (js/sfx.js): [from, to (m after the start line), level], from def.far (the public DEM): rock steeper than
+    // 0.6 above the road within 48-240 m in at least 2 of 16 directions (the most, 9, at ~2200 m); none on the open slope below 1000 m nor on the loop (2700-3500 m)
+    echo: [[1000, 1260, 0.18], [1500, 1780, 0.18], [2050, 2650, 0.2], [3600, 3870, 0.1], [4150, 4215, 0.07]],
     id: 'tianmen', name: 'Tianmen, Kitajska', theme: 'tianmen', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     recId: 'tianmen2',   // (the start on a straight since 15. 11. 2026, 4.22 km: its records and ghost apart from the old 4.83 km road's)
     desc: "Cesta na goro Tianmen nad mestom Zhangjiajie na Kitajskem, imenovana cesta 99 ovinkov: njen zgornji del, od ravnine za 61. ovinkom na 791 m po strmih apnenčastih stenah in skozi subtropski gozd do ploščadi pod Tianmensko jamo na 1.218 m, velikanskim naravnim lokom v steni gore. 4,2 km, 37 oštevilčenih ovinkov (62.–98.), zanka z mostom čez lastno cesto. Dirka s tekmeci, vzpon proti uri, dvoboj med turističnimi avtobusi ali beg pred policijo.",
     en: { name: 'Tianmen, China', desc: "The road up Tianmen Mountain above the city of Zhangjiajie in China, known as the road of 99 bends: its upper half, from the straight after bend 61 at 791 m up sheer limestone cliffs and through the subtropical forest to the square below Tianmen Cave at 1,218 m, a giant natural arch in the mountain wall. 4.2 km, 37 numbered bends (62 to 98) and a loop that crosses its own road on a bridge. A race against rivals, a climb against the clock, a duel among the tour buses or an escape from the police.", escTo: 'To Tianmen Cave' },   // (the English page: Jezik · Language)
     alt: [791,1218],
     start: [153.95, 327.71], finish: [-34.3,830.3], cps: [[219.9,408.7],[-54.5,484.1],[5.0,659.5],[-240.4,540.8]],
+    // the barrier on the left round bends 81 and 82 (2025-2280 m): at the road's edge as on its straights (def.side), not out across the 16 m
+    // run-off the bends would give it: OpenStreetMap (way 275868570, 2 lanes) has nothing beside the road there but the stream under it at ~2200 m (decision of 4. 12. 2026)
+    walls: [[2040, 2265, -1, 2.0, 15]],
     runoff: 0.55, inner: 2.0, side: 2.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 8,
     elev: TIANMEN_H.map((h, i) => [i / (TIANMEN_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac or the snow, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
@@ -51,7 +57,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English, Zhangjiajie spelt so an
     // English voice can say it: Jahng-jyah-jyeh)
     names: [
-      {"n":"Ovinek 62 · 801 m","d":104.9},
+      {"n":"Ovinek 62 · 801 m","d":104.9,"say":["Bend sixty-two, the first hairpin of the climb!"]},
       {"n":"Ovinek 63 · 811 m","d":197.3},
       {"n":"Ovinek 64 · 821 m","d":297.3},
       {"n":"Ovinek 65 · 827 m","d":360.2,"say":["Bend sixty-five! Look down, the road zig-zags all the way to the valley!"]},
@@ -59,7 +65,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Ovinek 67 · 858 m","d":661.3},
       {"n":"Ovinek 68 · 873 m","d":805.2},
       {"n":"Ovinek 69 · 885 m","d":929.4},
-      {"n":"Ovinek 70 · 891 m","d":986.3},
+      {"n":"Ovinek 70 · 891 m","d":986.3,"say":["Bend seventy, the hairpins stacked one on top of the other!"]},
       {"n":"Ovinek 71 · 903 m","d":1109.2},
       {"n":"Ovinek 72 · 913 m","d":1207.4},
       {"n":"Ovinek 73 · 921 m","d":1286.6},
@@ -70,27 +76,30 @@ var TRACK_DEFS = TRACK_DEFS || [];
       {"n":"Ovinek 78 · 974 m","d":1804},
       {"n":"Ovinek 79 · 986 m","d":1934.2,"say":["Bend seventy-nine, the sharpest of them all!"]},
       {"n":"Ovinek 80 · 996 m","d":2034},
-      {"n":"Ovinek 81 · 1.005 m","d":2109.7},
-      {"n":"Ovinek 82 · 1.014 m","d":2197.5},
+      {"n":"Ovinek 81 · 1.005 m","d":2109.7,"say":["Bend eighty-one, hear the engine ring off the cliffs!"]},
+      {"n":"Ovinek 82 · 1.014 m","d":2197.5,"say":["Bend eighty-two, a stream runs right under the road here!"]},
       {"n":"Ovinek 83 · 1.025 m","d":2295.5},
       {"n":"Ovinek 84 · 1.030 m","d":2346.4},
       {"n":"Ovinek 85 · 1.035 m","d":2415.3},
       {"n":"Ovinek 86 · 1.046 m","d":2534.2,"say":["Bend eighty-six, the cliffs close in!"]},
       {"n":"Ovinek 87 · 1.067 m","d":2734.2},
       {"n":"Ovinek 88 · 1.082 m","d":2870.2},
-      {"n":"Ovinek 89 · 1.102 m","d":3062.3},
+      {"n":"Ovinek 89 · 1.102 m","d":3062.3,"say":["Bend eighty-nine, the loop is next!"]},
       {"n":"Ovinek 90 · 1.123 m","d":3280.3,"say":["Bend ninety, the road loops right over itself!","Bend ninety! Round the loop and over the bridge!"]},
       {"n":"Zanka","d":3317.1,"say":["Over the bridge, and the road you just drove is right underneath!","Across the loop bridge, over its own road!"]},
       {"n":"Ovinek 91 · 1.130 m","d":3343},
       {"n":"Ovinek 92 · 1.143 m","d":3464.9},
       {"n":"Ovinek 93 · 1.153 m","d":3566.8},
-      {"n":"Ovinek 94 · 1.169 m","d":3724.9,"say":["Bend ninety-four, the cave is right above you!"]},
+      {"n":"Ovinek 94 · 1.169 m","d":3724.9,"say":["Bend ninety-four, the cave is right above you!","Bend ninety-four, the lookout on the ridge just above the road!"]},
       {"n":"Ovinek 95 · 1.182 m","d":3851.1},
-      {"n":"Ovinek 96 · 1.188 m","d":3910.1},
+      {"n":"Ovinek 96 · 1.188 m","d":3910.1,"say":["Bend ninety-six, the last few hairpins under the cave!"]},
       {"n":"Ovinek 97 · 1.191 m","d":3953.8},
       {"n":"Ovinek 98 · 1.207 m","d":4113.7,"say":["Bend ninety-eight, one to go!","Ninety-eight bends done, the cave is waiting!"]},
       {"n":"Tianmenska jama · 1.218 m","d":4210.7,"say":["Under Tianmen Cave! The gate of heaven, right above you!","At the top of the ninety-nine bends, under the great arch in the cliff!","Tianmen Cave! Nine hundred and ninety-nine steps up to the hole in the mountain!"]}
     ],
+    // the course flyover before the time trial's lights (Render.pkFly, as Pikes Peak, Katu-Jaryk, Los Caracoles): [metres after the start line (-1: the finish),
+    // caption]; the ladder of hairpins below the cliffs, the sharpest bend (79), the walls closing in (86), the loop over its own road, the cave above (94)
+    fly: [[0, 'START'], [360, 'Ovinek 65'], [1934, 'Ovinek 79'], [2534, 'Ovinek 86'], [3317, 'Zanka'], [3725, 'Ovinek 94'], [-1, 'CILJ']],
     // the commentator's own lines on this road (Comm: instead of Vršič's)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, four kilometres and thirty-seven bends up the cliffs to the cave, and you start {grid}.", "Here we are on the mountain road above Jahng-jyah-jyeh, at the foot of the hairpins. You start {grid}.", "Welcome to {track}! The road of ninety-nine bends, and the top half of it is ours today. You start {grid}."],
