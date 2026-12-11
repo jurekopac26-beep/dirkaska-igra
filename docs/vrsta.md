@@ -211,6 +211,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.25a | #1414 | Promet Oceanije (`promet/regija-oce`) | biketraveler | Ready; spoj z `main` 11. 12., testi v teku. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
+| 10.28 | #1402 | Promet po regijah (`promet/regije`) | biketraveler | spoj `main`, povezani testi 37/37 zeleni; Ready. |
 | 9. 12. | #1557 | Žive meje in zid ob cesti (`realizem/izvedba-zivice`) | biketraveler | Ready for review; `main` spojen, golden world/perf vzet iz `main`, osvežitev samo `golden.yml`. |
 | 10.27 | #1593 | Prelazi: stari sneg poleti, »Sneg 2« privzeto (`realizem/izvedba-sneg`; odločitev 6. 12.) | biketraveler | golden osvežen, s kamere za avtom brez razlike; grafika, pred `main` »ok« na slikah v PR. |
 | 10.27 | #1669 | Dodelava Sakhir, Bahrajn (`dodelava/sakhir-2`): komentator, zlat pesek, nočna luč s stebrov, dan dirke (P988, možnost C) | biketraveler | 9. 12. P988: dan dirke (redarji, gasilci, reševalci, helikopter T12), Matej 17.45: C privzeto. |
