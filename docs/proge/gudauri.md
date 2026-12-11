@@ -33,3 +33,4 @@ Meni: slika proge (`assets/tracks/gudauri.webp`, `gudauri-rain.webp`; maketa z z
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py gudauri --zapisi`, nastavitve v `tools/proga/proge.json`, opis v `tools/proga/README.md`). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js gudauri`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,7 m od roba): izletna cona je.
+- **Obcestje** (skupina B, 3. del, 4. 12. 2026): ni novih podatkov v OSM. Dva označena prehoda (vozlišči 12864040319 in 12864040325) že riše `js/world-gudauri-obcestje.js`; znakov ob njih OSM nima, glavna cesta je brez pločnika (`sidewalk=no`), kilometrski kamni in table kraja pa niso del skupnega modula. Smerniki in puščice nimajo vira.

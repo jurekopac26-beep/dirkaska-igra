@@ -63,6 +63,7 @@ Narejeno (9. 12. 2026, partyslo, popoldne):
 - **Vreme**: verjetnost dežja (`rainP`) ostane privzeta (0,35): javni podnebni viri za Kabale in Kisoro iz okolja seje niso bili dosegljivi, zato vrednosti po viru ni.
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js kanaba`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 7,8 m od roba): izletna cona je.
+- **Obcestje** (skupina B, 3. del, 4. 12. 2026): ni podatkov v OSM. API `/api/0.6/map` ob progi pokaže samo tablo kraja (`traffic_sign=city_limit`, d ≈ 2646), ki je skupni modul `js/world-obcestje.js` ne riše. Prehodov, stopov, »daj prednost«, smernikov in puščic ni, zato ostane brez obcestja.
 
 ## Dan dirke (9. 12. 2026)
 

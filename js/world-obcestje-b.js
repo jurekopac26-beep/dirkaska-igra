@@ -13,7 +13,10 @@
    Looked at in OSM (the API's map calls, 3. 12. 2026) and left as it was, so nothing is drawn twice or without a source:
      ghoufi, izoard, kagerod, kildare, isuna, katu, killar: no crossing, stop or give way on or near the lap; koror: no crossing in its data at all
      (its own roadside module has the posts); kanaba: only a town sign (city_limit), which the module does not draw; gudauri: its two OSM crossings
-     are already drawn by js/world-gudauri-obcestje.js; harju: js/world-harju.js already draws its kerbs, zebras and give-way teeth.
+     are already drawn by js/world-gudauri-obcestje.js, and OSM has no sign at them.
+   - harju (Jyväskylä, Finland; part 3): js/world-harju.js keeps its own kerbs, zebras and give-way teeth; from the module only the one pair of
+     crossing signs OSM has on both sides of the lap (FI:511, nodes 2342366048 and 2342366138, at the signalled zebra near s 568). The
+     one-sided FI:511 near s 2550 and 2658 are ~6 m off a line fitted only to ~5 m, so not drawn. No stop or give way on the lap's ways.
      None of the 13 has a source for delineator posts or chevrons.
    smerRed / smerGost Infinity: no posts; puscR 0: no chevrons (the shared module's thresholds, nothing changed in it)
    ========================================================================= */
@@ -27,6 +30,7 @@
       [-833.4, 100.9, 0, 1], [-2876.8, -498.5, 0, 1], [-4011.9, -1143.2, 0, 1], [-4111.9, -1242.5, 0, 1], [-4139.7, -1251.6, 0, 1], [-4261.0, -1208.0, 0, 1],
       [-4658.8, -722.9, 0, 1], [-6248.2, 3075.6, 0, 1], [-4648.7, 3299.1, 0, 1], [65.2, 433.1, 0, 1], [367.8, 115.4, 0, 1], [370.8, -21.6, 0, 1]] }, OFF),
     koli: Object.assign({ slog: 'it', osm: [[912.7, 586.0, 0, 0]] }, OFF),
+    harju: Object.assign({ slog: 'it', osm: [[-350.1, 300.8, 0, 0]] }, OFF),
   });
   /* osm [x, z, kind, x] (the nodes in the track's own x, z) to onRoad [s, kind, x]: s of the nearest sample, so a lap's arc length cannot drift them */
   World.obcestje.osmS = function (T, id) {
