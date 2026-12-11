@@ -5403,7 +5403,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
      its sheet, js/data/sovoznik-en.js; the browser's voice until it is loaded). The captions alone: a call is due when the car is ~2.4 s
      (55 to 170 m) before its first note. With the voice (docs/sovoznik.md, Kdaj govori): when the car is v * (its length + 1.2 s) + 25 m
      before it (60 to 260 m: the call over ~1.2 s before the bend), not before the last call is over (0.2 s after it: Comm.noteFree) and not
-     while the car stands (under 5 m/s); its caption with it. One already driven past (a rescue, a spin; 10 m) is skipped. The police radio's
+     while the car stands (under 5 m/s; the first call under the start lights all the same); its caption with it. One already driven past (a rescue, a spin; 10 m) is skipped. The police radio's
      run: the captions alone. Driven back the way it came, no call is ahead. A caption stays until the car is at the call's first note, 1.5 s
      at least, or the next call's takes its place. The setting switched during a race (the pause's settings): codrvInit again, from the next
      call on (setOption). */
@@ -5420,12 +5420,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const cdLead = (P, c) => cdTalk() ? clamp(P.speed * (Comm.noteLen(c.toks) + 1.2) + 25, 60, 260) : clamp(P.speed * 2.4 + 30, 55, 170);
   function updateCodrv(P) {
     if (!cdN) return;
-    if (phase !== 'racing' || P.finished) { if (cdCap) capOff(); return; }
+    const pre = phase === 'lights';   // (the first call already under the start lights, as a rally co-driver's before the start: the car stands; its caption kept)
+    if (phase !== 'racing' && !pre || P.finished) { if (cdCap) capOff(); return; }
+    if (pre && cdK > 0) { if (cdCap) placeCap(); return; }
     const s = P.q.s;
     if (cdCap && s >= cdCap.s && race.time - cdCap.t >= 1.5) capOff();   // (the car at its first note)
     while (cdK < cdN.length && cdN[cdK].s < s - 10) cdK++;   // (driven past without it)
     const c = cdN[cdK], talk = cdTalk();
-    if (c && c.s - s <= cdLead(P, c) && !(talk && (!Comm.noteFree() || P.speed < 5))) {   // (with the voice: his last call over, the car moving)
+    if (c && c.s - s <= cdLead(P, c) && !(talk && (!Comm.noteFree() || P.speed < 5 && !pre))) {   // (with the voice: his last call over, the car moving; the first one under the lights)
       const it = talk ? Comm.note(c.text, c.toks) : null, el = $('h-codrv');
       cdCap = { text: Core.codrvCap(c.toks, S.lang), s: c.s, t: race.time }; el.textContent = cdCap.text; el.className = 'show'; capAt0 = '';
       cdLog.push({ k: cdK, d: Math.round(c.s - s), t: race.time, text: c.text, cap: cdCap.text, item: !!it, rec: !!(it && it.rec) }); if (cdLog.length > 200) cdLog.shift(); cdK++;
