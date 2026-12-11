@@ -56,11 +56,11 @@
   "jsMs": 0.98
  },
  "harju": {
-  "calls": 193,
-  "maxCalls": 234,
-  "kverts": 564,
-  "maxKverts": 825,
-  "jsMs": 0.34
+  "calls": 196,
+  "maxCalls": 228,
+  "kverts": 590,
+  "maxKverts": 844,
+  "jsMs": 0.4
  },
  "bathurst": {
   "calls": 176,
