@@ -4718,7 +4718,10 @@ const World = (function () {
   // wide]: of the trees `from` metres and more beyond the barrier `keep` are planted (by the place's hash, as by the road: no random draws), and
   // each is `wide` times as broad, so the canopy stays closed and the forest stands where the sources have it. A track not listed: as before
   const TF_B = [35, 0.45, 1.4];
-  const THIN_FAR = { canaries: TF_B, ella: TF_B, koror: TF_B, savusavu: TF_B, medeu: TF_B, llogara: TF_B };
+  // (11. 12. 2026, the forest of the out-of-the-way belt, P09: five more wooded tracks where it saves 6 to 12 % of the vertices on the phone;
+  // the trees by the road, within 35 m of the barrier, as before. Left out: where it saves almost nothing (Kotor, Gudauri, Harju, Sa Calobra,
+  // Pembrey, Kildare, Tuzla, Batangas) and Seoul and Koli while their lengthening is open)
+  const THIN_FAR = { canaries: TF_B, ella: TF_B, koror: TF_B, savusavu: TF_B, medeu: TF_B, llogara: TF_B, chamarel: TF_B, tianmen: TF_B, kanaba: TF_B, rastro: TF_B, katu: TF_B };
   const thinFar = () => { const d = T && T.def; if (!d || d.test || d.pending) return null; return THIN_FAR[d.id] || null; };
   const treeGeo = (g) => { if (g.userData.treeH != null) return g.userData.treeH;   // (decided once, on its first build: a shared shape the season (render.js seasonWorld) has painted since is still a tree)
     const ca = g.attributes.color, pa = g.attributes.position; if (!ca || !pa) return (g.userData.treeH = 0); let r = 0, gg = 0, b = 0, y0 = Infinity, y1 = -Infinity;
