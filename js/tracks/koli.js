@@ -12,6 +12,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: 'Koli (Finska): zgornji del ceste Ylä-Kolintie, pozimi skozi zasnežen gozd do vasi Ylä-Koli pod vrhom Kolija nad jezerom Pielinen. 2 km, 150 m vzpona in tri lasnice. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Koli, Finland', desc: 'Koli (Finland): the top of the Ylä-Kolintie road, in winter through the snowy forest up to the village of Ylä-Koli under the summit of Koli above Lake Pielinen. 2 km, a 150 m climb and three hairpins. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
     say: 'Koli',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
+    aoCell: 1024,   // the soft contact shading at the foot of the walls (js/world.js aoWorld) in 1024 m chunks, not 256 m: the same strips in fewer draw calls (the busiest place of tests/browser/perf.test.mjs saw five)
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[53,56,60],wet:{cs:[64,67,72]},winter:{cs:[62,65,70],wet:{cs:[76,80,86]}}},
