@@ -263,7 +263,7 @@
         <div class="row"><span class="rlbl">Časovna tabela</span><div class="seg" data-set="tower"><button data-v="0">Izklop</button><button data-v="1">Zgoraj</button><button data-v="2">Ob zemljevidu</button></div></div>
         <div class="row" title="Idealna linija na cesti pred avtom: zeleno plin, rumeno ovinek, rdeče zaviranje"><span class="rlbl">Idealna linija</span><div class="seg" data-set="line"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Duh najboljše vožnje</span><div class="seg" data-set="ghost"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
-        <div class="row"><span class="rlbl">Prelet proge pred startom (Pikes Peak, Katu-Jaryk)</span><div class="seg" data-set="pkFly"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
+        <div class="row"><span class="rlbl">Prelet proge pred startom (Pikes Peak, Katu-Jaryk, Kotor)</span><div class="seg" data-set="pkFly"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Komentator (angleščina)</span><div class="seg" data-set="comm"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div><button class="mini" data-act="comm-test">&#9654; Preizkusi glas</button><span id="comm-voice" class="vinfo"></span></div>
         <div class="row"><span class="rlbl">Sovoznik</span><div class="seg" data-set="codrv"><button data-v="0">Izklop</button><button data-v="2">Napis</button><button data-v="1">Glas in napis</button></div></div>
         <div class="row" title="Kako se avta odzoveta, ko se zaletita drug v drugega. Simulacija (privzeto): kot v simulacijah. Arkadna: kot v arkadnih igrah. Mehka: mehak stik. Kaskaderska: močni trki. Stara: trki kot prej, za primerjavo. Velja takoj; izbereš jo lahko tudi v pavzi med dirko. V dirki s prijateljem velja vedno privzeta. Vrstice v Preizkusu (Trki med avti) jo spremenijo"><span class="rlbl">Trki med avti</span><div class="seg nw" data-set="crV"><button data-v="0">Simulacija</button><button data-v="1">Arkadna</button><button data-v="2">Mehka</button><button data-v="3">Kaskaderska</button><button data-v="4">Stara</button></div></div>
@@ -978,9 +978,11 @@
 <script src="js/world-bathurst.js"></script>
 <script src="js/world-bathurst-dan.js"></script>
 <script src="js/world-aguascalientes.js"></script>
+<script src="js/world-aguascalientes-dan.js"></script>
 <script src="js/world-rio.js"></script>
 <script src="js/world-cpalace.js"></script>
 <script src="js/world-silkeborg.js"></script>
+<script src="js/world-silkeborg-dan.js"></script>
 <script src="js/world-envalira.js"></script>
 <script src="js/world-envalira-dan.js"></script>
 <script src="js/world-kagerod.js"></script>
@@ -1008,6 +1010,7 @@
 <script src="js/world-sepang.js"></script>
 <script src="js/world-lombok.js"></script>
 <script src="js/world-buriram.js"></script>
+<script src="js/world-buriram-dan.js"></script>
 <script src="js/world-realizem15-buriram.js"></script>
 <script src="js/world-lusail.js"></script>
 <script src="js/world-lusail-obcestje.js"></script>
@@ -1020,6 +1023,7 @@
 <script src="js/world-kildare-dan.js"></script>
 <script src="js/world-batangas-obcestje.js"></script>
 <script src="js/world-quezaltepeque.js"></script>
+<script src="js/world-quezaltepeque-dan.js"></script>
 <script src="js/world-realizem15-quezaltepeque.js"></script>
 <script src="js/world-rbring.js"></script>
 <script src="js/world-rbring-dan.js"></script>
@@ -1049,11 +1053,13 @@
 <script src="js/world-greatalpine.js"></script>
 <script src="js/world-beartooth.js"></script>
 <script src="js/world-rastro.js"></script>
+<script src="js/world-rastro-dan.js"></script>
 <script src="js/world-moki.js"></script>
 <script src="js/world-palomar.js"></script>
 <script src="js/world-maunakea.js"></script>
 <script src="js/world-hotham.js"></script>
 <script src="js/world-tianmen.js"></script>
+<script src="js/world-tianmen-dan.js"></script>
 <script src="js/world-realizem1.js"></script>
 <script src="js/world-newcastle.js"></script>
 <script src="js/world-detroit.js"></script>
@@ -1073,12 +1079,17 @@
 <script src="js/world-medeu.js"></script>
 <script src="js/world-sacalobra.js"></script>
 <script src="js/world-medeu-obcestje.js"></script>
+<script src="js/world-canaries.js"></script>
+<script src="js/world-canaries-dan.js"></script>
 <script src="js/world-realizem-bt.js"></script>
 <script src="js/world-llogara.js"></script>
 <script src="js/world-realizem8.js"></script>
 <script src="js/world-realizem15-llogara.js"></script>
 <script src="js/world-portomoniz.js"></script>
 <script src="js/world-kanaba.js"></script>
+<script src="js/world-kanaba-obcestje.js"></script>
+<script src="js/world-kanaba-dan.js"></script>
+<script src="js/world-savusavu.js"></script>
 <script src="js/world-vaoala.js"></script>
 <script src="js/world-portomoniz-obcestje.js"></script>
 <link rel="x-lazy-script" data-tema="livorno" href="js/data/livorno.js">
@@ -1105,6 +1116,8 @@
 <script src="js/world-realizem15-seoul.js"></script>
 <script src="js/world-espinazo.js"></script>
 <script src="js/world-furka-obcestje.js"></script>
+<script src="js/world-furka-ledenik.js"></script>
+<script src="js/world-furka-muttbach.js"></script>
 <script src="js/world-izoard-obcestje.js"></script>
 <link rel="x-lazy-script" data-tema="hakone" href="js/data/hakone.js">
 <script src="js/world-hakone.js"></script>
@@ -1121,6 +1134,7 @@
 <link rel="x-lazy-script" data-tema="mombasa" href="js/data/mombasa.js">
 <script src="js/world-mombasa.js"></script>
 <script src="js/world-mombasa-obcestje.js"></script>
+<script src="js/world-mombasa-dan.js"></script>
 <link rel="x-lazy-script" data-tema="isalo" href="js/data/isalo.js">
 <script src="js/world-isalo.js"></script>
 <link rel="x-lazy-script" data-tema="portobelo" href="js/data/portobelo.js">
@@ -1232,12 +1246,14 @@
 <script src="js/world-realizem15-koli.js"></script>
 <script src="js/world-dolina-bt.js"></script>
 <script src="js/world-longyearbyen.js"></script>
+<script src="js/world-kotor.js"></script>
 <script src="js/render.js"></script>
 <script src="js/perf-mesta.js"></script>
 <script src="js/render-vecer.js"></script>
 <script src="js/sfx.js"></script>
 <script src="js/world-dez.js"></script>
 <script src="js/sfx-okolje.js"></script>
+<script src="js/sfx-furka.js"></script>
 <script src="js/input.js"></script>
 <script src="js/comm.js"></script>
 <script src="js/vendor/peerjs.min.js"></script>
