@@ -368,6 +368,8 @@ Medeu, dan dirke (`js/world-medeu-dan.js`, PR #1728, opis `docs/proge/medeu-dan-
 3. C: kot A, še ljudje na kroni jezu in za drugo serpentino, 3 parkirani avti.
 4. Ne, brez dneva dirke.
 
+**Odločeno 11. 12. 2026: C**, vklopljeno; slike `docs/slike/medeu-dan-dirke/C-{2120,2660}.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

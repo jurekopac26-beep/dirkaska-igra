@@ -1,6 +1,6 @@
 # Medeu, Kazahstan: dan dirke
 
-Oprema ob zaprti cesti na dan dirke, samo za Medeu, v lastnem graditelju `js/world-medeu-dan.js` (en klic iz `js/world-medeu.js`, po znamenitostih). Zastavica `DAN_ON` je na `main` izklopljena. Privzeta je možnost A, ki začne veljati po »ok« na kartici `dd-medeu` (`docs/vprasanja.md`). Za ogled v brskalniku: `?dan=A`, `?dan=B`, `?dan=C`; `?dan=0` izklopi. Fizika vožnje ostane enaka; vse je statično v kosih pokrajine graditelja (brez novega materiala), za črto ograje, brez trkov in brez napisov. Postavljeno po razdalji vzdolž proge (start, cilj, imenovani kraji iz `js/tracks/medeu.js`, `T.corners`), zato sledi spremembam proge.
+Oprema ob zaprti cesti na dan dirke, samo za Medeu, v lastnem graditelju `js/world-medeu-dan.js` (en klic iz `js/world-medeu.js`, po znamenitostih). **Odločeno 11. 12. 2026 (`dd-medeu`): C**, `DAN_ON` vklopljen, privzeta možnost C. Za ogled v brskalniku: `?dan=A`, `?dan=B`, `?dan=C`; `?dan=0` izklopi. Fizika vožnje ostane enaka; vse je statično v kosih pokrajine graditelja (brez novega materiala), za črto ograje, brez trkov in brez napisov. Postavljeno po razdalji vzdolž proge (start, cilj, imenovani kraji iz `js/tracks/medeu.js`, `T.corners`), zato sledi spremembam proge.
 
 ## Raziskava (9. 12. 2026)
 

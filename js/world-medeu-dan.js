@@ -12,14 +12,14 @@
    Three options (docs/vprasanja.md, dd-medeu): A (recommended) as above, and a taped place for watching by the viewing shelters below the
    dam with a few people; B the least (the closure, tape at the start and the finish, the bales, the marshals, one canopy, one ambulance,
    nobody watching); C as A, and a few more people on the crest of the dam and after the second hairpin, their cars in a row by the road.
-   Off until the »ok« (DAN_ON); ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
+   Chosen: C (dd-medeu, 11. 12. 2026); ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { box, caGround, clamp, cone, cyl, parkedCar, rng, vrNear } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
-  const DAN_ON = false, DAN_DEF = 'A';   // (the recommended option, shown once DAN_ON is true: after the »ok«)
+  const DAN_ON = true, DAN_DEF = 'C';   // (the user's choice, dd-medeu 11. 12. 2026)
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
