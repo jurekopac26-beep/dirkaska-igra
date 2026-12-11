@@ -16,12 +16,14 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xe3d8c4, sun: 0xfff0d0, sunI: 1.28, sky: 0x9fc3e2, gnd: 0x8a7350, hemiI: 0.6, tint: [1.05, 1.0, 0.93], sat: 1.04, sunOff: [-70, 78, 40], split: [[0.97, 1.0, 1.05], [1.05, 1.0, 0.93]] },   // El Jem: a clear dry afternoon on the plain, a warm dusty haze, the sun in the south-west
     say: 'El Jem',
+    rainP: 0.1,      // the chance of rain (game.js RAIN_P): ~250-360 mm a year, some 35 rainy days, the summers dry (BSh/BWh; docs/proge/eljem.md)
+    cloudTh: 0.15,   // the clouds darken the ground less (world.js CLOUD_TH): mostly a clear, dry sky
     zivali: { a: ['donkey', 'camel', 'stork'], t: ['palmHut'], city: true },
     id: 'eljem', name: 'El Jem, Tunizija', theme: 'eljem', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
     halfWidth: 5.2,
-    desc: "Kratka mestna proga v El Jemu v Tuniziji: s ceste z jugozahoda naravnost proti rimskemu amfiteatru iz 3. stoletja, okoli njegove vzhodne strani tik ob obokih in na sever skozi belo mestece do oljčnikov. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
-    en: { name: 'El Jem, Tunisia', desc: "A short town course in El Jem, Tunisia: from the road in from the south-west straight at the Roman amphitheatre of the 3rd century, round its east side right by the arches and north through the white town to the olive groves. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the north edge of the town' },
+    desc: "Kratka mestna proga v El Jemu v Tuniziji: s ceste z jugozahoda naravnost proti rimskemu amfiteatru iz 3. stoletja (148 × 122 m, okoli 35.000 sedežev), okoli njegove vzhodne strani tik ob obokih, čez trg in na sever skozi belo mestece do njegovega severnega roba. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
+    en: { name: 'El Jem, Tunisia', desc: "A short town course in El Jem, Tunisia: from the road in from the south-west straight at the Roman amphitheatre of the 3rd century (148 \u00d7 122 m, some 35,000 seats), round its east side right by the arches, past the square and north through the white town to its north edge. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the north edge of the town' },
     realKm: 1.49, alt: [110, 106],
     start: [216.8, -332.1], finish: [744.8, -1544.0], cps: [[434.5, -527.8], [653.0, -679.1], [670.0, -955.0], [721.5, -1250.0]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
@@ -35,11 +37,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
       {"n": "Proti amfiteatru", "d": 40, "say": ["The amphitheatre dead ahead, look at it!", "Straight at the old arena, flat out!"]},
-      {"n": "Amfiteater", "d": 470, "say": ["Round the arena, the arches right beside you!", "Under the walls of the amphitheatre, eighteen centuries of them!"]},
-      {"n": "Za areno", "d": 640, "say": ["Left and right behind the arena!", "The arches in the mirrors, into the town!"]},
-      {"n": "Skozi mesto", "d": 900, "say": ["North through the town, the houses flash by!", "Between the white walls, keep it tidy!"]},
-      {"n": "Severni izhod", "d": 1300, "say": ["The north end of the town, the olive groves ahead!", "Out of the town, nearly home!"]},
+      {"n": "Ravnina proti obokom", "d": 200, "say": ["Flat and dusty, the arches growing in the screen!", "Sandy ochre ground both sides, the Sahel plain!"]},
+      {"n": "Zid arheološkega območja", "d": 440, "say": ["The wall of the old site on the left, a gentle right!", "Along the wall of the old site, the arena right behind it!"]},
+      {"n": "Amfiteater", "d": 470, "say": ["Round the arena, the arches right beside you!", "Under the walls of the amphitheatre, eighteen centuries of them!", "A hundred and forty-eight metres long, room for some thirty-five thousand!"]},
+      {"n": "Ostri levi za areno", "d": 515, "say": ["Tight left behind the arena, brake early!", "Hard left, the stone stands right above you!"]},
+      {"n": "Trg ob areni", "d": 565, "say": ["The open square on the left, the arches across it!", "Past the square by the arena, wide open on the left!"]},
+      {"n": "Levi v mesto", "d": 625, "say": ["Another tight left, into the town!", "Left again, the arches in the mirrors!"]},
+      {"n": "Park ob trgu", "d": 695, "say": ["The little park on the left, then down off the rise!", "Down off the arena's rise, some seven metres into the town!"]},
+      {"n": "Glavno križišče", "d": 778, "say": ["The main crossroads, keep it straight and tidy!", "Across the big junction, north now!"]},
+      {"n": "Skozi mesto", "d": 870, "say": ["North through the town, the houses flash by!", "The lowest bit of the course, between the white walls!"]},
+      {"n": "Bele hiše na desni", "d": 1000, "say": ["White houses packed tight on the right!", "Flat roofs and white walls on the right, side streets every few car lengths!"]},
+      {"n": "Redkejše hiše", "d": 1200, "say": ["The houses thin out on the left for a moment!", "A bit more sky on the left, keep it flat out!"]},
+      {"n": "Rahel vzpon", "d": 1330, "say": ["A gentle rise now, a couple of metres up!", "Up the slight rise, the north edge of the town ahead!"]},
+      {"n": "Severni izhod", "d": 1420, "say": ["Houses close on the left again, the line is near!", "The last stretch north, flat out to the line!"]},
     ],
+    // the TV sweep over the course (render.js def.fly): [metres after the start line (-1: the finish), caption]
+    fly: [[0, 'START'], [200, 'Ravnina proti obokom'], [470, 'Amfiteater'], [515, 'Ostri levi za areno'], [565, 'Trg ob areni'], [778, 'Glavno križišče'], [1000, 'Bele hiše na desni'], [-1, 'CILJ']],
     // the commentator's own lines on this road
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, a short sprint round the old arena, and you start {grid}.", "Here we are on the road into El Jem, the amphitheatre ahead. A short race through the town, and you line up {grid}."],
