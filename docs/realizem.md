@@ -72,7 +72,7 @@ Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
 | 3 | Štajerska, Avstrija | 4,0 | S | tribune in boksi niso na pravih obrisih (v OSM je 7 tribun z obrisi) |
 | 3 | Chapman's Peak, Južna Afrika | 4,0 | G (teren) → E | višinski model s 30 m zgladi pečine nad morjem |
 | 4 | Bâlea, Romunija | 4,3 | S → E | koče in postaja žičnice po obrisih iz OSM (dodelava 5. 12.); E: stranski poti iz OSM izpuščeni (breg igre), svetilk in postajališč ni (9. 12.) |
-| 4 | Katu-Jaryk, Rusija | 4,3 | G | macesni so povsod enako gosti |
+| 4 | Katu-Jaryk, Rusija | 4,3 | G | rešeno: na stepi in skalah ob robu planote posamične cedre (Plantarium), #1670 |
 | 4 | Los Caracoles, Čile | 4,3 | S | hotel ob jezeru in koče so preproste škatle |
 
 **Zamrznjene proge** (`test: true` ali `pending: true`; Suzuka, Medvode, Great Alpine Road, Crystal Palace, Marrakesh, Irohazaka in druge) niso na seznamu in se ne urejajo, ker gredo pred izidom v izbris (O-6-2).
