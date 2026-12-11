@@ -101,6 +101,7 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Lusail, Katar | Nove proge za 1.0, linija A (A18) | OSM 3 % (ograja); z zidom boksov ~30 % | izletna cona je |
 | Termas de Río Hondo, Argentina | Nove proge za 1.0, linija A (A19) | OSM 0 %; z zidom boksov ~14 % | izletna cona je |
 | Koli, Finska | proge z ledom (zimska) | OSM 2 % (stavbe), ograj, zidov in sten ni | izletna cona je |
+| Chapman's Peak, Južna Afrika | na `main` | 0 % (v igri, povprečno 6,2/6,7 m; OSM 1,5 %) | izletna cona je (`docs/proge/chapman.md`) |
 
 ## Države s progo v igri: izbira uporabnika
 
