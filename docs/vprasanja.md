@@ -359,6 +359,17 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `dd-medeu`
+
+Medeu, dan dirke (`js/world-medeu-dan.js`, PR #1728, opis `docs/proge/medeu-dan-dirke.md`, slike `docs/slike/medeu-dan-dirke/`): zapora pod drsališčem s policijskim avtom, start s časomerilno hišico in šotori, limonino rumen rešilec, bale in gume v obeh serpentinah, redarji, trak na kolih; vse za ograjo, brez trkov in napisov, do 540 tisoč oglišč od 900. Kaj naj bo?
+
+1. **A (priporočeno):** vse našteto, gasilci na startu, vlečno vozilo in rešilec na cilju, 4 ljudje pri razgledišču.
+2. B: najmanj (zapora, trak, bale, redarji, 1 šotor, 1 rešilec), brez gledalcev.
+3. C: kot A, še ljudje na kroni jezu in za drugo serpentino, 3 parkirani avti.
+4. Ne, brez dneva dirke.
+
+**Odločeno 11. 12. 2026: C**, vklopljeno; slike `docs/slike/medeu-dan-dirke/C-{2120,2660}.webp`.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.
