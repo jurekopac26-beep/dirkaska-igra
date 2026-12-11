@@ -17,7 +17,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, IChunks, NRC, RB, TAU, addShore, box, clamp, cyl, inPoly, lerp, mergeBands, nrDem, nrGH, nrGround, nrLCf, nrNear, polyDist, puff, rng, shoreBand, sstep, tuftGeo, tuftWindMat, waterMat, waterline } = API;
+  const { GB, IChunks, NRC, RB, TAU, addShore, box, clamp, cyl, inPoly, lerp, mergeBands, nrDem, nrDist, nrGH, nrGround, nrLCf, nrNear, polyDist, puff, rng, shoreBand, sstep, tuftGeo, tuftWindMat, waterMat, waterline } = API;
   // the text boards: place names (the place and the country, the start line's, the capital, the towns round the circuit, the grandstands'
   // names: def.sk.stands), the DRS boards
   const SK_BAN = [['SAKHIR', '#ce1126', '#fff', '#fff'], ['BAHRAIN', '#ce1126', '#fff', '#fff'], ['START · FINISH', '#16181c', '#fff', '#ce1126'], ['MANAMA', '#1c1d22', '#fff', '#ce1126'],
@@ -100,7 +100,8 @@
           float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.75) * vec3(1.03, 0.97, 0.88), gg * 0.55);
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uSkAvg, vec3(0.3, 0.59, 0.11));
           float rip = skNoise(vec2(dot(vSkW, vec2(0.83, 0.55)) * 1.4, dot(vSkW, vec2(-0.55, 0.83)) * 0.22));
-          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.14 + (rip - 0.5) * 0.07) * near) * mix(1.0, tl, 0.16);
+          float near2 = 1.0 - smoothstep(25.0, 80.0, vSkD), pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
+          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.14 + (rip - 0.5) * 0.14) * near) * (1.0 + pel * 0.04 * near2) * mix(1.0, tl, 0.16);
           diffuseColor.rgb = mix(sc, gc, gg);
         }`);
     };
@@ -119,28 +120,37 @@
   // the barriers (they end at them, closed off); the trees and the people off them
   // how far past the barrier on its side of the road a point is (negative: inside it, in the run-off; i: the road's nearest index)
   const skLat = (x, z, i) => { const T = API.T, lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]); };
+  // (laid in cells of SK_WAY m, the cells in one mesh in the order of the track nearest them, so the stretch js/perf-mesta.js draws of
+  // it (the triangles from the first in view to the last) is shorter; a strip going from one cell into the next starts there again from
+  // its last row: the same triangles, one draw as before)
+  const SK_WAY = 128;
   function skWays({ root, exclPush, CR, naCesti }, ways, tex, st) {
-    const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const rbs = new Map(), rbAt = (x, z) => { const k = Math.floor(x / SK_WAY) + ',' + Math.floor(z / SK_WAY); let rb = rbs.get(k); if (!rb) rbs.set(k, rb = new RB(true)); return rb; };
     for (const [S, hw, gap, col] of ways) for (let k = 0; k < S.length;) {
       const n0 = S[k], n = Math.abs(n0), HW = n0 < 0 ? hw[1] : hw[0], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
-      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
+      let prev = -1, along = 0, prb = null, pRow = null; const on = naCesti ? pts.map(na) : null;
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < gap + (gap > 3 ? HW : 0) || (gap > 3 && skLat(x, z, nn.i) < HW + 0.5))) { prev = -1; continue; }   // (the service roads not inside the run-offs' barriers)
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
         const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
+        const rb = rbAt(x, z), uv = row.map((e, j) => [j * HW / 2, along / 4]);
+        if (prev >= 0 && rb !== prb) prev = rb.row(pRow[0], [col, col], pRow[1]);   // (into the next piece: its last row again, there)
+        const r = rb.row(row, [col, col], uv);
+        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r; prb = rb; pRow = [row, uv];
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         st.road += 4;
       }
     }
-    if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir ways'; root.add(m);
+    const mat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const one = new RB(true), at = (k) => { const [i, j] = k.split(',').map(Number), q = nrNear((i + 0.5) * SK_WAY, (j + 0.5) * SK_WAY); return q.i < 0 ? 1e9 : q.i; };
+    for (const [, rb] of [...rbs].map(([k, rb]) => [at(k), rb]).sort((a, b) => a[0] - b[0])) {
+      const b = one.n; one.P.push(...rb.P); one.C.push(...rb.C); one.U.push(...rb.U); for (const i of rb.I) one.I.push(i + b); one.n += rb.n; }
+    if (!one.empty) { const m = new THREE.Mesh(one.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir ways'; root.add(m); }
   }
 
   // the ponds (def.sk.lakes: [name, x, z, ...]) per build: the outline, its box, the water's level: a little under the ground round its
@@ -295,6 +305,7 @@
       cyl(g, x, y, z, 0.3, 24.2, 6, col, col, 0.17);
       box(g, x + fx * 0.35, y + 22.4, z + fz * 0.35, 3.4, 2.1, 0.45, rot, col, col);
       box(g, x + fx * 0.6, y + 22.55, z + fz * 0.6, 3.1, 1.8, 0.08, rot, lamp, lamp, true);
+      st.tops.push([x + fx * 0.9, y + 22.55, z + fz * 0.9]);   // (the lamps' place: the night's light comes from here)
       exclPush(x, z, 2); CR.avoid(x, z, 1); st.masts++;
     }
   }
@@ -334,7 +345,10 @@
       for (let t = -L / 2; t <= L / 2; t += 12) { const px = x + Math.cos(a) * t, pz = z + Math.sin(a) * t; exclPush(px, pz, W / 2 + 3); CR.avoid(px, pz, W / 2 + 1); }
     }
     skTower(o, st);
-    skMasts(o, st);
+    st.tops = []; skMasts(o, st);
+    // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here), warm and soft
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xffcf96, glow: [1, 0.84, 0.6, 0.6], size: 12, w: 3.6, k: 1.1 }; }
+    delete st.tops;
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
@@ -347,13 +361,16 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 3)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    if (World.ext.sakhirDan) {   // the race day beside the circuit: js/world-sakhir-dan.js (before the palms, which keep clear of it)
+      out.dan = World.ext.sakhirDan(o, { v: 'C' });   // option C of #1625, Matej's choice 9. 12. (A: marshals only, B: without the tents behind Turn 1)
+    }
     {   // the palms OSM maps along the roads, the car parks and the buildings (def.sk.trees): date palms 8-12 m, not by the barriers
-      const t2 = sk.trees || [], pc = new IChunks(skTreeGeo(0, false), new THREE.MeshLambertMaterial({ vertexColors: true }), 384);
+      const t2 = sk.trees || [], pm = new THREE.MeshLambertMaterial({ vertexColors: true }), pc = new IChunks(skTreeGeo(0, false), pm, 384), pf = new IChunks(skTreeGeo(0, true), pm, 384);
       for (let k = 0; k + 1 < t2.length; k += 2) {
         const x = t2[k], z = t2[k + 1], q = nrNear(x, z); if ((q.i >= 0 && (q.dd < 2.5 || skLat(x, z, q.i) < 1.5)) || o.excluded(x, z)) continue;   // (none in the run-offs)
-        const h = 8 + R() * 4, cv = 0.9 + R() * 0.2; pc.add(x, nrGround(x, z) - 0.1, z, R() * TAU, h * (0.85 + R() * 0.2), h, [cv, cv, cv]); exclPush(x, z, 2.5); st.palms++;
+        const h = 8 + R() * 4, cv = 0.9 + R() * 0.2; (nrDist(x, z) > 70 ? pf : pc).add(x, nrGround(x, z) - 0.1, z, R() * TAU, h * (0.85 + R() * 0.2), h, [cv, cv, cv]); exclPush(x, z, 2.5); st.palms++;
       }
-      pc.addTo(root, true);
+      pc.addTo(root, true); pf.addTo(root, true);   // (more than 70 m from the road the plainer palm, as the woods' (k >= 3))
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, skFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
@@ -374,8 +391,8 @@
           const lw = sstep(0.3, 0.65, nrLCf(x, z, 1)), pv = sstep(0.3, 0.65, nrLCf(x, z, 3)), sa = Math.max(0, 1 - lw - pv), own = nrLCf(x, z, 0);   // (the lawns' and car parks' edges sharp: watered in the sand)
           const n1 = P.n5(x * 0.5 + 300, z * 0.5 - 120), n2 = P.n3(x * 1.3 - 70, z * 1.3 + 40), n3 = P.n1(x * 0.35 + 510, z * 0.35 + 90), v = 0.95 + 0.1 * n2;
           const grit = sstep(0.45, 0.75, n3) * lerp(0.75, 0.35, own), drift = sstep(0.55, 0.85, n1) * (1 - grit);   // (the circuit's own sand graded, more even)
-          let r = lerp(2.34, 1.95, grit), g = lerp(1.45, 1.22, grit), b = lerp(2.36, 2.05, grit);
-          r = lerp(r, 2.55, drift); g = lerp(g, 1.6, drift); b = lerp(b, 2.75, drift);
+          let r = lerp(2.46, 2.0, grit), g = lerp(1.51, 1.2, grit), b = lerp(2.41, 1.91, grit);   // (golden sand, darker grit)
+          r = lerp(r, 2.66, drift); g = lerp(g, 1.67, drift); b = lerp(b, 2.82, drift);
           const w = PO.length ? wet(x, z) : 0, lwn = Math.max(lw, w * 0.85), sa2 = sa * (1 - w * 0.85), lv = 0.95 + 0.1 * n1;
           c[0] = (r * sa2 + 0.92 * lwn * lv + 1.55 * pv) * v; c[1] = (g * sa2 + 1.06 * lwn * lv + 1.08 * pv) * v; c[2] = (b * sa2 + 0.8 * lwn * lv + 2.3 * pv) * v;
           const s = sa2 + lwn + pv; if (s > 0) { c[0] /= s; c[1] /= s; c[2] /= s; }
