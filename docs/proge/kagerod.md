@@ -21,3 +21,9 @@ Kratko dirkališče v gozdu ob reki Vege å zahodno od Kågeröda (občina Sval�
 - **Zvoki okolja** (`js/sfx-okolje.js`, dodelava 9. 12. 2026): prava lega (55,99° S, najnižja točka 79 m ob reki; OSM in Copernicus) namesto privzete (45° S, 300 m): brez škržatov, ki jih na jugu Švedske ni, murni le tiho, veter nižine. Lastni ptici kraja pred splošnimi: ščinkavec (najpogostejša ptica Švedske; petje ~2 s, nekaj počasnejših padajočih tonov, hitrejši niz niže in zaključni zavoj) in grmovščica (Phylloscopus sibilatrix, ptica bukovih gozdov; vse hitrejši kratki toni v drhteč trilček). Vir za opis petja: Wikipedija, »Common chaffinch« in »Wood warbler« (CC BY-SA 4.0); zvok je sintetiziran, posnetkov ni.
 - **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/kagerod/config.json`) in `tools/kagerod/build.py`.
 - **Test:** `tests/kagerod.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, višine in strmine, boksi, izletne cone, okolica, reka ob ciljni ravnini in pod progo, dirka v suhem in v dežju).
+
+## Sneg pozimi
+
+Pravilo »Sever v snegu« (`docs/proge-po-drzavah.md`, `docs/realizem.md` točka 7), PR #1087. Pozimi se svet zgradi znova (`zima` v videzu proge, skupni graditelj `js/world-rbring.js`): snežna odeja na pokrajini, bankinah in peskolovih, splužen zamet pred ograjami (0,45–0,9 m, ne ob boksih), asfalt očiščen (dirkališče: zimski asfalt, fizika vožnje nespremenjena). Nastavitvi: `thin` (koliko suhe trave gleda iz tanke odeje) in `bank` (višina zametov).
+
+Odprto: debelina odeje in višina zametov še nista podprti s podnebnim virom za Kågeröd (javne normale državne meteorološke službe: dnevi s snežno odejo, povprečna debelina); do takrat velja uporabnikova odločitev 8. 11. (zasnežena pokrajina, zameti).
