@@ -207,6 +207,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 |---|---|---|---|---|
 | 10.19 | — Grčija, nova proga (rezervacija) | ena nova proga iz Grčije, 2–3 predlogi na strani Odločitve; veja `proga/<id>`; proga, zato zadnje | partyslo (rezerva croatiadata) | raziskava od 25. 11. |
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
+| 19 | #783 Realizem E: proge iz #539 | Svalvogar, Fairy Meadows, Manchewe in Yungas iz zaprtega #539 (veja `realizem/e-proge-539`); vsebuje tudi commite zaprte #779, ki so v #862. | croatiadata | osnutek; #862 je na `main` (spojen 4. 12.), naprej #955 → #783 (Matej 26. 11.). Pred `main` fiziko #539 pregleda Trki #608. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |

@@ -3848,5 +3848,85 @@
   "rescues": 0,
   "nan": false,
   "digest": "92e9d0fbe20a324bdaadd8c3"
+ },
+ "svalvogar/cs": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 55.89,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "5d843dfc97f3d3db24b4bd36"
+ },
+ "svalvogar/cs/rain": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 67.85,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d9a86ed1e89ae07bb7109c3e"
+ },
+ "fairymeadows/cs": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 65.94,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "bc6b43ba3dbc38a7e361f364"
+ },
+ "fairymeadows/cs/rain": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 79.87,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "9933f117331f6ab04889da64"
+ },
+ "manchewe/cs": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 59.89,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "33f45a8c8d62cbc3183e68a7"
+ },
+ "manchewe/cs/rain": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 71.14,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "e4cf5f915a5a320848a33299"
+ },
+ "yungas/cs": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 65.28,
+  "spins": 0,
+  "walls": 1,
+  "rescues": 0,
+  "nan": false,
+  "digest": "92a3c0de34c970681c0582d9"
+ },
+ "yungas/cs/rain": {
+  "finished": 1,
+  "cars": 1,
+  "winner": 77.33,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "017f585361ff4fbbbb554163"
  }
 }

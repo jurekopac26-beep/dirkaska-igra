@@ -607,5 +607,33 @@
   "maxCalls": 293,
   "maxKverts": 1078,
   "razlog": "Odlocitev uporabnika 26. 11. 2026 (kartica gneca-spa-klici, moznost 1): Spa s 101 avtom pri visoki podrobnosti sme cez mejo 300 klicev in 900 tisoc oglisc (izmerjeno 219-293 klicev, prej 274-310; do 1078 tisoc oglisc). Samo na najvisji nastavitvi; samodejna kakovost pod 50 slicic/s jo zmanjsa. Test meri nizko podrobnost, ta vnos je zapis izjeme in se ne preverja."
+ },
+ "svalvogar": {
+  "calls": 64,
+  "maxCalls": 65,
+  "kverts": 153,
+  "maxKverts": 158,
+  "jsMs": 0.4
+ },
+ "fairymeadows": {
+  "calls": 69,
+  "maxCalls": 77,
+  "kverts": 173,
+  "maxKverts": 185,
+  "jsMs": 0.2
+ },
+ "manchewe": {
+  "calls": 86,
+  "maxCalls": 102,
+  "kverts": 310,
+  "maxKverts": 351,
+  "jsMs": 0.27
+ },
+ "yungas": {
+  "calls": 81,
+  "maxCalls": 86,
+  "kverts": 285,
+  "maxKverts": 327,
+  "jsMs": 0.2
  }
 }
