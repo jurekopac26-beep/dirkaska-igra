@@ -11,6 +11,8 @@ svetove malo drugače: V8 računa `Math.sin`, `cos`, `atan2`, `exp`, `pow` … v
 ni spremenilo. Brskalniški testi z drugim Playwrightom izpišejo `NOTE Playwright … is not the repo's …`. Ko okolje oblačne seje dobi
 nov Playwright, ga dvigni v `package.json` (`npm install --save-dev --save-exact playwright@<različica>`) in naredi reference znova
 (`world.test.mjs --update`, `perf.test.mjs --update`).
+Meja telefona na pull requestu z grafiko: `PERF_TEZKE=2 node tests/browser/perf.test.mjs` meri samo pravi progi z največ oglišči v
+`golden/perf.json` (delovni tok `.github/workflows/meja-telefona.yml`, `docs/krog-testov.md`); presežena meja je izpisana tudi slovensko.
 Opisi prog, ki jih testi preverjajo, so v `docs/proge/<id>.md`, opis igre po temah v `docs/igra.md` (prej oboje v `README.md`).
 
 ```sh
