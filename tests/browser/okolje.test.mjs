@@ -1,10 +1,10 @@
 // The sounds by the road (js/sfx-okolje.js, docs/zvoki-okolja.md): every real track's zones from its world (the woods, the water, the
 // villages, the wind, the churches, the herds, the towns, the circuits' announcer; tools/zvoki-pasovi.mjs prints them), the test tracks
-// none; a race at Medvode with the sound on (the Sava heard, a church's bells as the car passes it, quieter with the speed, at most 25 nodes
+// none; a race at Livorno with the sound on (the sea heard, a church's bells as the car passes it, quieter with the speed, at most 25 nodes
 // and 1.5 MB of buffers); the beds and the calls under the engine (rendered offline: SfxOkolje.probe against Sfx.probe); the setting (Normalno
 // by default, Tiho half of it, Glasno twice, Izklop nothing; kept between launches); the night, the rain and the winter (no birds, no insects); the load (a frame's share,
 // an offline render); Rio do Rastro's birds and forest (Ouninpohja, a test track since 8. 11. 2026, stood here before); Pikes Peak without our wind; Silkeborg's skylarks over the heath; on a second page with the browser's speech stubbed, Spa's
-// announcer and shouts (never over the commentator, cut off by him), its cows' bells, Marrakesh's traffic and pigeons.
+// announcer and shouts (never over the commentator, cut off by him), its cows' bells, Harju's traffic and pigeons.
 //   node tests/browser/okolje.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 import fs from 'node:fs';
@@ -42,7 +42,7 @@ const stub = () => {
 
 // 9. a second page, the commentator on and the speech stubbed: Spa's announcer and shouts by the stands (the player's car held on the
 // grid; the test's gaps and chances: SfxOkolje.opts) only once the commentator has been quiet 3 s, never over him, his line cutting
-// ours off at once; Spa's cows' bells as the car passes a herd; Marrakesh's traffic and its pigeons; the new calls under the engine
+// ours off at once; Spa's cows' bells as the car passes a herd; Harju's traffic and its pigeons; the new calls under the engine
 async function speech() {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'spa', sound: 1, comm: 1, rivals: 0 }, { width: 480, height: 270 }, { init: stub });
   await page.evaluate(() => Sfx.resume());
@@ -98,12 +98,12 @@ async function speech() {
   const hl = H.length ? H[H.length - 1].L.n : {};
   T.check('Spa: the cows\' bells as the car passes a herd', !!h0 && H.some(x => x.L.herd) && hl.herds > h0.n0.herds && hl.strikes > h0.n0.strikes, JSON.stringify({ h0, at: H.map(x => [x.s, x.L.herd ? 1 : 0]), n: hl }));
 
-  // Marrakesh: its traffic, its pigeons (now and then: the test's chance)
-  await startTrack(page, 'marrakesh');
+  // Harju (the town the whole way): its traffic, its pigeons (now and then: the test's chance)
+  await startTrack(page, 'harju');
   await page.evaluate(() => { window.__game.autoDrive = true; SfxOkolje.opts.cooP = 5; });
   await frame(0); const m0 = await page.evaluate(() => [SfxOkolje.prep(), SfxOkolje.levels()]), M = [];
   for (let k = 0; k < 10; k++) M.push(await frame(0.5));
-  T.check('Marrakesh: the town\'s traffic and its pigeons', m0[0] && m0[1].voices.includes('coos') && M.some(x => (x.L.beds.traffic || 0) > 0.01) && M[M.length - 1].L.n.coos > m0[1].n.coos,
+  T.check('Harju: the town\'s traffic and its pigeons', m0[0] && m0[1].voices.includes('coos') && M.some(x => (x.L.beds.traffic || 0) > 0.01) && M[M.length - 1].L.n.coos > m0[1].n.coos,
     JSON.stringify({ voices: m0[1].voices, traffic: M.map(x => x.L.beds.traffic || 0), coos: M[M.length - 1].L.n.coos - m0[1].n.coos }));
   await page.evaluate(() => { SfxOkolje.opts.cooP = 0.12; });
 
@@ -129,10 +129,10 @@ const srv = await serve();
 const browser = await launch();
 let ready = false;
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'medvode', sound: 1 }, { width: 480, height: 270 });
-  // 1. the zones: each real track's world built as in the game (one at a time; Medvode's last, the race's world then), its table (from-to
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'livorno', sound: 1 }, { width: 480, height: 270 });
+  // 1. the zones: each real track's world built as in the game (one at a time; Livorno's last, the race's world then), its table (from-to
   // m, the sound, the side)
-  const ids = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.eligible(d)).map(d => d.id).sort((a, b) => (a === 'medvode') - (b === 'medvode')));
+  const ids = await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.eligible(d) && !d.pending).map(d => d.id).sort((a, b) => (a === 'livorno') - (b === 'livorno')));
   const Z = {};
   for (const id of ids) Z[id] = await page.evaluate(async (id) => { await NaloziPodatke.nalozi(id);   // (the scenery data of a track that has its own: loaded as the game loads it, js/nalozi-podatke.js)
     const def = Core.TRACKS.find(d => d.id === id), Tr = new Core.Track(def), W = Render.buildWorld(Tr, 1, 2), Zn = SfxOkolje.zones(W, Tr);
@@ -149,23 +149,23 @@ try {
   // passes above Krásnohorské Podhradie, only the castle's buildings by it), the wind under its 0.3 (624 to 448 m): the same, its own follow-up)
   const BARE = ['ghoufi', 'isalo', 'longyearbyen', 'krasnahorka'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
-  const frozen = await page.evaluate(() => Core.TRACKS.filter(d => d.test || SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]));
-  T.check('the test tracks (and the roads counted with them): no zones', frozen.length >= 12 && frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
-  T.check('Medvode: its villages, the Sava and the lake, its churches', has('medvode', 'vas') && has('medvode', 'reka') && has('medvode', 'jezero') && Z.medvode.rows.filter(r => r[2] === 'zvon').length >= 3, JSON.stringify(Z.medvode.rows.slice(0, 12)));
+  // (the test tracks and the roads counted with them, SfxOkolje.NO, all frozen: in the game as on main, left out of the tests, O-28-56,
+  // decision C on #1275)
+  T.check('Livorno: its villages, the sea, its churches', has('livorno', 'vas') && has('livorno', 'morje') && Z.livorno.rows.filter(r => r[2] === 'zvon').length >= 3, JSON.stringify(Z.livorno.rows.slice(0, 12)));
   T.check('Nürburg: the forest most of the way, and its villages', cover('nring', 'gozd') > 0.5 && has('nring', 'vas'), 'forest ' + cover('nring', 'gozd').toFixed(2));
   T.check('Katu-Jaryk: the wind stronger at the top than at the bottom', Z.katu.windHi > Z.katu.windLo + 0.1, JSON.stringify([Z.katu.windLo, Z.katu.windHi]));
   T.check("Chapman's Peak: the sea", cover('chapman', 'morje') > 0.2, 'sea ' + cover('chapman', 'morje').toFixed(2));
-  T.check('Marrakesh (in the town): little forest, no village of its own', cover('marrakesh', 'gozd') < 0.2 && !has('marrakesh', 'vas'), 'forest ' + cover('marrakesh', 'gozd').toFixed(2));
+  T.check('Montréal (on its island): little forest, no village of its own', cover('montreal', 'gozd') < 0.2 && !has('montreal', 'vas'), 'forest ' + cover('montreal', 'gozd').toFixed(2));
   // (nabor 3: the herds where World.life put cows or sheep by the road, a town's traffic and pigeons, a circuit's announcer by its stands)
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
   T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
-  T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
-  T.check('no announcer on an open road (Rio do Rastro), no herd at Medvode, no wind of ours at Pikes Peak (its own: js/sfx.js)', Z.rastro && !has('rastro', 'razglas') && !has('medvode', 'krave') && Z.pikes && !has('pikes', 'veter'), sets);
+  T.check('Montréal: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('montreal', 'mesto') && has('montreal', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
+  T.check('no announcer on an open road (Rio do Rastro), no herd at Livorno, no wind of ours at Pikes Peak (its own: js/sfx.js)', Z.rastro && !has('rastro', 'razglas') && !has('livorno', 'krave') && Z.pikes && !has('pikes', 'veter'), sets);
 
-  // 2. a race at Medvode with the sound on (the autopilot, the church's bell certain: SfxOkolje.opts)
+  // 2. a race at Livorno with the sound on (the autopilot, the church's bell certain: SfxOkolje.opts)
   await page.evaluate(() => Sfx.resume());
-  await startTrack(page, 'medvode');
+  await startTrack(page, 'livorno');
   await page.evaluate(() => { window.__game.autoDrive = true; SfxOkolje.opts.bellP = 1; SfxOkolje.opts.bellGap = 20; });
   ready = await page.evaluate(() => Sfx.ready);
   if (!ready) T.check('sound running in this browser (skipped: no audio here)', true, 'AudioContext not running');
@@ -177,15 +177,16 @@ try {
       requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); setTimeout(() => { const P = g.race.player; res({ s: Math.round(P.q.s), kmh: Math.round(P.speed * 3.6), L: SfxOkolje.levels(), put }); }, 150); })); }), t);
     await page.evaluate(() => { window.__put = () => { const R = window.__game.race, P = R.player; if (P.inPit || P.finished || !(P.stuckT > 3 || P.wrongT > 3)) return 0; R.rescue(P); return 1; }; });
     const f0 = await frame(0), prep = await page.evaluate(() => [SfxOkolje.prep(), SfxOkolje.levels(), window.__game.S.amb]);
-    T.check('the voices made ahead for Medvode (the river, the bells, the birds; at most 1.5 MB), Normalno by default', prep[0] && prep[1].ready && !prep[1].err && prep[1].voices.includes('river') && prep[1].voices.includes('bells') && prep[1].songs >= 3 && prep[1].bytes > 0 && prep[1].bytes <= 1.5e6 && prep[2] === 1,
+    T.check('the voices made ahead for Livorno (the sea\'s noise, the bells, the birds; at most 1.5 MB), Normalno by default', prep[0] && prep[1].ready && !prep[1].err && prep[1].voices.includes('noise') && prep[1].voices.includes('bells') && prep[1].songs >= 3 && prep[1].bytes > 0 && prep[1].bytes <= 1.5e6 && prep[2] === 1,
       JSON.stringify({ voices: prep[1].voices, songs: prep[1].songs, KB: Math.round(prep[1].bytes / 1024), err: prep[1].err, amb: prep[2], prep: prep[1].prep, s: f0.s }));
     const S = [];
-    for (let k = 0; k < 4; k++) S.push(await frame(0.6));   // (by the Sava after the start)
-    await page.evaluate(() => { const g = window.__game; g.pause(); for (let k = 0; k < 80 && g.race.player.q.s < 1250; k++) { g.sim(0.5, true); window.__put(); } });   // (on, unheard, to the church)
-    for (let k = 0; k < 40 && !(S.length > 4 && S[S.length - 1].s > 1750); k++) S.push(await frame(0.5));
-    const river = S.slice(0, 4).map(x => x.L.beds.river || 0), fast = S.filter(x => x.L.kmh >= 160), full = S[0].L.full;   // (L.kmh: the speed the mixer last saw)
-    T.check('the Sava heard by the road after the start', river.some(v => v > 0.01), JSON.stringify(S.slice(0, 4).map(x => [x.s, x.L.beds])));
-    T.check('the church\'s bells as the car passes it', S.some(x => x.L.peal) && S[S.length - 1].L.n.bells >= 1, JSON.stringify(S.slice(4).map(x => [x.s, x.L.peal ? 1 : 0].concat(x.put ? ['put back'] : []))));
+    for (let k = 0; k < 4; k++) S.push(await frame(0.6));   // (by the sea after the start)
+    const bell = Z.livorno.rows.find(r => r[2] === 'zvon' && r[0] > 300) || Z.livorno.rows.find(r => r[2] === 'zvon'), b0 = Math.max(0, bell[0] - 30), b1 = bell[1] + 300;   // (Livorno's first church after the start: its zone in the table)
+    await page.evaluate((b0) => { const g = window.__game; g.pause(); for (let k = 0; k < 200 && g.race.player.q.s < b0; k++) { g.sim(0.5, true); window.__put(); } }, b0);   // (on, unheard, to the church)
+    for (let k = 0; k < 60 && !(S.length > 4 && S[S.length - 1].s > b1); k++) S.push(await frame(0.5));
+    const sea = S.slice(0, 4).map(x => x.L.beds.sea || 0), fast = S.filter(x => x.L.kmh >= 160), full = S[0].L.full;   // (L.kmh: the speed the mixer last saw)
+    T.check('the sea heard by the road after the start', sea.some(v => v > 0.01), JSON.stringify(S.slice(0, 4).map(x => [x.s, x.L.beds])));
+    T.check('the church\'s bells as the car passes it', S.some(x => x.L.peal) && S[S.length - 1].L.n.bells >= 1, JSON.stringify({ bell, at: S.slice(4).map(x => [x.s, x.L.peal ? 1 : 0].concat(x.put ? ['put back'] : [])) }));
     T.check('quieter with the speed: at 160 km/h and more at most half of a car that stands', fast.length > 0 && fast.every(x => x.L.master <= 0.5 * full + 1e-4), JSON.stringify(S.map(x => [x.L.kmh, x.L.master])) + ' full ' + full);
     T.check('at most 25 nodes and 1.5 MB at any time', S.every(x => x.L.nodes <= 25 && x.L.bytes <= 1.5e6), 'nodes up to ' + Math.max(...S.map(x => x.L.nodes)));
 
@@ -216,7 +217,7 @@ try {
       nor > 0 && near(st.def, nor) && near(st['0.5'].full, 0.5 * nor) && near(st['2'].full, 2 * nor) && !st['0'].on && st['0'].nodes === 0 && st['0'].bytes === 0 && back.L.on &&
       ['0.5', '2', '0', '1'].every(v => String(st[v].saved) === v && st[v].sel === v), JSON.stringify(st) + ' back: ' + back.L.on);
 
-    // 5. the time of day, the weather, the season (Medvode, Normalno; the birds ten times as often, SfxOkolje.opts.birdP, so that none is no
+    // 5. the time of day, the weather, the season (Livorno, Normalno; the birds ten times as often, SfxOkolje.opts.birdP, so that none is no
     // chance): at night no bird, the crickets; at dusk in the rain both made, neither heard; in winter no insect at all
     const atm = async (a, rain, n) => {
       await page.evaluate(([a, rain]) => { Render.setAtmos(a); window.__game.race.setRain(rain); SfxOkolje.opts.birdP = 10; }, [a, rain]);
@@ -233,7 +234,7 @@ try {
     T.check('in winter: no insect', win.ok && !win.voices.includes('crickets') && !win.voices.includes('cicadas') && win.cr.every(v => v === 0) && win.ci.every(v => v === 0), JSON.stringify(win));
     await page.evaluate(() => { Render.setAtmos({ season: 'summer', tod: 'day' }); window.__game.race.setRain(0); SfxOkolje.opts.birdP = 1; });
 
-    // 6. the load (Medvode, summer, the voices made): SfxOkolje.step (all it adds to Sfx.update) over up to 600 frames of the race, as a
+    // 6. the load (Livorno, summer, the voices made): SfxOkolje.step (all it adds to Sfx.update) over up to 600 frames of the race, as a
     // phone's 60 frames a second would share it (it mixes ten times a second); the sound's own thread with the sounds by the road and without
     await frame(0.2);
     const ld = await page.evaluate(async () => {
@@ -246,9 +247,9 @@ try {
       return { frames, calls: n, sec: +sec.toFixed(1), avg: +(ms / Math.max(1, n)).toFixed(4), per60: +(ms / sec / 60).toFixed(4), max: +max.toFixed(2), nodes };
     });
     T.check('the load: at most 0.05 ms a frame at 60 frames a second (SfxOkolje.step, up to 600 frames of the race), at most 25 nodes', ld.calls >= 100 && ld.per60 <= 0.05 && ld.nodes <= 25, JSON.stringify(ld));
-    // (the sound's own thread: a new race at Medvode, the car left on the grid, its engine idling, the rivals gone after 12 s; the sounds by
+    // (the sound's own thread: a new race at Livorno, the car left on the grid, its engine idling, the rivals gone after 12 s; the sounds by
     // the road off and on in turn, 4 s each, four times, the birds ten times as often (the most it plays); a CPU tick is 10 ms)
-    await startTrack(page, 'medvode');
+    await startTrack(page, 'livorno');
     await page.evaluate(() => { window.__game.autoDrive = false; SfxOkolje.opts.birdP = 10; });
     await wait(12000);
     const th = audioThread();

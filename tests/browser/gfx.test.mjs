@@ -57,28 +57,32 @@ try {
 
   if (DEL !== '2') {   // (the checks 2-4 in the first part only)
   // 2. the foam at the shore: the Riviera's beach seen from above (the shore band drawn, then hidden: the band adds the white of the foam and the surf)
-  await startTrack(page, 'riviera');
-  await page.evaluate(() => window.__game.pause());
-  const white = (band) => page.evaluate((band) => {
-    let B = null; Render.world.root.traverse(o => { if (o.isMesh && o.geometry.attributes.shore) B = o; });
-    const a = B.geometry.attributes.shore, p = B.geometry.attributes.position, P = window.__game.race.player; let best = null;
-    for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 2.5) { const d = Math.hypot(p.getX(i) - P.x, p.getZ(i) - P.z); if (!best || d < best.d) best = { d, x: p.getX(i), y: p.getY(i), z: p.getZ(i) }; }
-    B.visible = band;
-    // (the foam comes and goes with the waves, and the water's clock runs on through every track loaded before: the mean of four phases of a wave cycle)
-    const dy = Render.world.dyn, wt = dy.water; if (wt) dy.water = null;
-    Render.setShot({ px: best.x, py: best.y + 16, pz: best.z - 5, tx: best.x, ty: best.y, tz: best.z + 4, fov: 50, fogD: 60, near: 0.5 });
-    let n = 0, px = 0;
-    for (let k = 0; k < (wt ? 4 : 1); k++) {
-      if (wt) wt.offset.set(k / 4, k * 7 / 48);   // (x and y as World.update moves them: 0.012 and 0.007 a second)
-      const cv = Render.snapshot(P, 'chase', 640), g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data;
-      for (let i = 0; i < d.length; i += 4) if (d[i] > 205 && d[i + 1] > 205 && d[i + 2] > 205) n++;
-      px += d.length / 4;
-    }
-    Render.setShot(null); B.visible = true; if (wt) dy.water = wt;
-    return +(n / px).toFixed(4);
-  }, band);
-  const w1 = await white(true), w0 = await white(false);
-  T.check('the Riviera: the foam and the surf white at the beach (the shore band drawn vs hidden)', w1 > w0 + 0.01, JSON.stringify({ with: w1, without: w0 }));
+  // (the Riviera is frozen, as if deleted (O-28-56): the check runs while it is in the game; on the real tracks' coasts, Livorno, Mombasa, Luanda, the
+  //  band drawn vs hidden from above changes the white by 0..0.005, too little for it; the sky and the wet road below: Livorno's sea)
+  if (await page.evaluate(() => Core.TRACKS.some(d => d.id === 'riviera' && !d.test && !d.pending))) {
+    await startTrack(page, 'riviera');
+    await page.evaluate(() => window.__game.pause());
+    const white = (band) => page.evaluate((band) => {
+      let B = null; Render.world.root.traverse(o => { if (o.isMesh && o.geometry.attributes.shore) B = o; });
+      const a = B.geometry.attributes.shore, p = B.geometry.attributes.position, P = window.__game.race.player; let best = null;
+      for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i)) < 2.5) { const d = Math.hypot(p.getX(i) - P.x, p.getZ(i) - P.z); if (!best || d < best.d) best = { d, x: p.getX(i), y: p.getY(i), z: p.getZ(i) }; }
+      B.visible = band;
+      // (the foam comes and goes with the waves, and the water's clock runs on through every track loaded before: the mean of four phases of a wave cycle)
+      const dy = Render.world.dyn, wt = dy.water; if (wt) dy.water = null;
+      Render.setShot({ px: best.x, py: best.y + 16, pz: best.z - 5, tx: best.x, ty: best.y, tz: best.z + 4, fov: 50, fogD: 60, near: 0.5 });
+      let n = 0, px = 0;
+      for (let k = 0; k < (wt ? 4 : 1); k++) {
+        if (wt) wt.offset.set(k / 4, k * 7 / 48);   // (x and y as World.update moves them: 0.012 and 0.007 a second)
+        const cv = Render.snapshot(P, 'chase', 640), g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data;
+        for (let i = 0; i < d.length; i += 4) if (d[i] > 205 && d[i + 1] > 205 && d[i + 2] > 205) n++;
+        px += d.length / 4;
+      }
+      Render.setShot(null); B.visible = true; if (wt) dy.water = wt;
+      return +(n / px).toFixed(4);
+    }, band);
+    const w1 = await white(true), w0 = await white(false);
+    T.check('the Riviera: the foam and the surf white at the beach (the shore band drawn vs hidden)', w1 > w0 + 0.01, JSON.stringify({ with: w1, without: w0 }));
+  } else await startTrack(page, 'livorno');
 
   // 3. the water mirrors the race's sky: at night a dark one
   const sky = () => page.evaluate(() => { const c = World.waterSky.top.value; return +((c.r + c.g + c.b) / 3).toFixed(3); });

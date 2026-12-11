@@ -1,8 +1,8 @@
-// Los Caracoles: an open road with four ways to drive it on one card, as Vršič (def.modes: the race, the time trial, the duel in the traffic
+// Los Caracoles: an open road with four ways to drive it on one card, as Furka (def.modes: the race, the time trial, the duel in the traffic
 // and the run from the police). The road: the real line up the 29 numbered curves (def.curves, numbered from the bottom as on the real road:
 // the first twenty on the ladder from ~2275 m to ~2550 m, the last at the Llano La Calavera at ~2800 m), the climb on the legs between the
 // hairpins (the hairpins themselves flatter), the barriers closing in to the walls of the two avalanche galleries (def.galleries). The
-// open road's traffic is its own mix (def.traffic): trucks and coaches outnumber the cars; Vršič's traffic has no trucks. A whole race up to
+// open road's traffic is its own mix (def.traffic): trucks and coaches outnumber the cars; Kotor's traffic has no trucks. A whole race up to
 // Portillo (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic
 // on autopilot: both reach Portillo and the traffic keeps moving. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/caracoles.test.js
@@ -56,15 +56,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${G.length} galleries, ${G.map(([a, b]) => Math.round(b - a) + ' m').join(' + ')}; inside ${Math.max(...ins).toFixed(2)} m, outside ${Math.min(...outs).toFixed(2)} m`);
 }
 
-// 4. the open road's traffic: trucks and coaches outnumber the cars, on their own halves of the road; Vršič's traffic has none
+// 4. the open road's traffic: trucks and coaches outnumber the cars, on their own halves of the road; Kotor's traffic has none
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
-  const V = new C.Track(C.TRACKS.find(x => x.id === 'vrsic')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
+  const V = new C.Track(C.TRACKS.find(x => x.id === 'kotor')), dv = new C.Race(V, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 }));
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), cars = tf.veh.filter(v => v.kind === 0), big = tf.veh.filter(v => v.kind === 2);
   const sides = trucks.every(v => v.d * v.dir > 1.5 && Math.abs(v.d) < T.w - 0.8 && v.len > 16 && v.mass > 20000);
-  check('traffic: the trucks (16.5 m, on their own half of the road both ways) and the coaches outnumber the cars; Vršič has no trucks',
+  check('traffic: the trucks (16.5 m, on their own half of the road both ways) and the coaches outnumber the cars; Kotor has no trucks',
     trucks.length >= 15 && big.length > cars.length * 0.8 && trucks.some(v => v.dir > 0) && trucks.some(v => v.dir < 0) && sides && !dv.tf.veh.some(v => v.p === 5),
     `${tf.veh.length} vehicles: ${trucks.length} trucks, ${big.length - trucks.length} coaches, ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans, ${tf.veh.filter(v => v.kind === 4).length} cyclists`);
 }

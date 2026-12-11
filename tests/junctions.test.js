@@ -13,20 +13,22 @@
 // 6. driven at the barrier by each mouth at a slant (real tracks): never thrown across in a step, never behind the barrier
 //   node tests/junctions.test.js
 'use strict';
-const { loadCore } = require('./lib/core.js');
+const { loadCore, frozenIds } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const IDS = ['vrsic', 'mulholland', 'bigsur', 'chapman', 'uncompahgre', 'caracoles', 'katu', 'baldy', 'palomar', 'maunakea', 'greatalpine', 'hotham', 'mountbuller', 'ujarras', 'isuna', 'koli', 'longyearbyen', 'krasnahorka'];
+const FROZEN = frozenIds();
+const IDS = ['vrsic', 'mulholland', 'bigsur', 'chapman', 'uncompahgre', 'caracoles', 'katu', 'baldy', 'palomar', 'maunakea', 'greatalpine', 'hotham', 'mountbuller', 'ujarras', 'isuna', 'koli', 'longyearbyen', 'krasnahorka'].filter(id => !FROZEN.includes(id));   // (the frozen ones: in the game as on main, left out of the tests, O-28-56, C)
+const PLAY = C.TRACKS.filter(d => !FROZEN.includes(d.id));
 const NAMED = { mulholland: ['Cornell School Road', 'Simes Lane', 'Seminole Drive', 'Lower Brewster Road'], bigsur: ['Coast Road'], uncompahgre: ['Engineer Pass Road'], chapman: ['Military Road'], vrsic: ['Borovška cesta', 'Koroška ulica'] };
 
 // every track with side roads is on the list (an open road), the others have none
 // (Medvode's side roads are closed at the road's edge, def.sideClosed: the barrier straight across their mouths, the fence and the bollards in front of them; their tests: medvode-fence, medvode-props)
-check('tracks: the open roads with side roads that can be driven into are these eight', C.TRACKS.filter(d => d.sideRoads && d.sideRoads.length && !d.sideClosed).map(d => d.id).sort().join() === IDS.slice().sort().join() && C.TRACKS.filter(d => d.sideRoads).every(d => d.open),
-  C.TRACKS.filter(d => d.sideRoads && !d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', ') + '; closed at the road: ' + C.TRACKS.filter(d => d.sideRoads && d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', '));
+check('tracks: the open roads with side roads that can be driven into are these seven', PLAY.filter(d => d.sideRoads && d.sideRoads.length && !d.sideClosed).map(d => d.id).sort().join() === IDS.slice().sort().join() && PLAY.filter(d => d.sideRoads).every(d => d.open),
+  PLAY.filter(d => d.sideRoads && !d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', ') + '; closed at the road: ' + PLAY.filter(d => d.sideRoads && d.sideClosed).map(d => d.id + ' ' + d.sideRoads.length).join(', '));
 
 for (const id of IDS) {
   const def = C.TRACKS.find(d => d.id === id), T = new C.Track(def), S = T.stubs, SR = def.sideRoads, T0 = new C.Track(Object.assign({}, def, { sideRoads: null }));

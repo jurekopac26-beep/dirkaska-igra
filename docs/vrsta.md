@@ -209,6 +209,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 |---|---|---|---|---|
 | 10.19 | — Grčija, nova proga (rezervacija) | ena nova proga iz Grčije, 2–3 predlogi na strani Odločitve; veja `proga/<id>`; proga, zato zadnje | partyslo (rezerva croatiadata) | raziskava od 25. 11. |
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
+| 10.21 | #1175 | Analiza kroga (I12, možnost A; nadaljuje #511): obarvan minizemljevid, nasvet pod uro, na rezultatih 3 najslabši ovinki | biketraveler | osnutek; čaka »ok« na slike prej/potem (kartica `i12-analiza-prej-potem`). |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
@@ -220,6 +221,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.27 | #1199 | Dodelava: Isuna, Butan (`dodelava/isuna`) | biketraveler | osnutek; svež `main` spojen 9. 12. (popoldne); Ready for review. |
+| 10.28 | #1220 (v zbirki #1311) | Dodelava proge Livorno, Italija (`js/tracks/livorno.js`): raziskava kraja, komentator, živali, prelet | biketraveler | »ok« uporabnika 28. 11. (tudi komentatorske vrstice), premik v vrsto 28. 11. (»Da, premakni«); osnutek, osvetlitev počaka na reset Fable |
 | 10.28 | #1671 | Dodelava: Termas de Río Hondo, Argentina (zvoki okolja Gran Chaca; `dodelava/riohondo-2`) | biketraveler | Svež `main` spojen 9. 12. (P979), ožji krog in `stamp --check` zelena; Ready. |
 | 9. 12. | #1274 | Grafika: luči prometa (`grafika/luci-prometa`) | biketraveler | Spoj `main`, perf.json iz `main`; Sa Calobra 295 klicev / 897 tisoč oglišč. Ready for review; lokalnih 9 od 18 brskalniških testov zelenih (20 min), ostalo CI. |
 | 10.27 | #1526 | Pikes Peak: ovinek »Ovinek pod vrhom« (ime samo iz OSM; `pravno/pikes-ovinek`); odobril uporabnik 4. 12. | biketraveler | osnutek; spojen svež `main`, `test:related` 19/19 in `stamp --check` OK 4. 12.; »Ready for review« ob mestu med prvima dvema. |

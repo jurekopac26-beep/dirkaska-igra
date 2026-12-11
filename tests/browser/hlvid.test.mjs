@@ -1,4 +1,4 @@
-// The best moment as a video after a race (Nastavitve · Video po dirki, on by default; the Jezero Ring, the player on autopilot, a phone
+// The best moment as a video after a race (Nastavitve · Video po dirki, on by default; the Tuzla, the player on autopilot, a phone
 // upright): the race over, the moment the highlights rate highest plays by itself from the TV cameras, "NAJBOLJŠI TRENUTEK · ..." over it
 // and only Preskoči on the replay's bar, and is recorded as it plays; then the results with the video (looping, about 12 s, upright as the
 // screen, the picture in it) and Deli: the phone's share sheet with the video file, a computer the file. Preskoči cuts it short (the
@@ -17,7 +17,7 @@ const init = { content: `(() => {
   navigator.share = (d) => { window.__shared = { title: d.title, text: d.text, files: (d.files || []).map(f => ({ name: f.name, type: f.type, size: f.size })) }; return Promise.resolve(); };
 })();` };
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', hlv: 1 }, { width: 390, height: 844 }, { init });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'tuzla', hlv: 1 }, { width: 390, height: 844 }, { init });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
   // (a race to the end on autopilot, at most 600 s; stuck or the wrong way round it is put back on the road after each 2 s, like a player
   // tapping Na progo: the autopilot has no reverse gear and the race rescues only the rivals. Trki med avti, Simulacija: a knock can leave
@@ -30,7 +30,7 @@ try {
       shown: [...ui.querySelectorAll('.rp-bar button')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.dataset.act), rec: g.hlv.rec, vid: g.hlv.vid }; });
 
   // 1. the race over: the best moment plays by itself, recorded
-  await startTrack(page, 'jezero');
+  await startTrack(page, 'tuzla');
   const ph = await race();
   await page.waitForFunction(() => { const r = window.__game.hlv.rec; return r && r.dur > 0.5; }, null, { timeout: 60000 });
   const p1 = await playing(), pos = await page.evaluate(() => +document.getElementById('res-pos').textContent.replace('.', ''));
@@ -68,8 +68,8 @@ try {
   await page.waitForFunction(() => window.__game.lastVideo, null, { timeout: 10000 });
   const sh = await page.evaluate(() => ({ shared: window.__shared, last: window.__game.lastVideo, vid: window.__game.hlv.vid }));
   const f = sh.shared && sh.shared.files[0];
-  T.check('Deli on a phone: the share sheet with the video file (dirka-jezero-....mp4 or .webm, all of it), "Moj najboljši trenutek · Jezero Ring"',
-    sh.last.how === 'share' && sh.shared.files.length === 1 && /^dirka-jezero-\d{8}-\d{6}\.(mp4|webm)$/.test(f.name) && f.type === sh.vid.type && f.size === sh.vid.bytes && f.name.endsWith(f.type === 'video/mp4' ? '.mp4' : '.webm') && sh.shared.title === 'Moj najboljši trenutek · Jezero Ring',
+  T.check('Deli on a phone: the share sheet with the video file (dirka-tuzla-....mp4 or .webm, all of it), "Moj najboljši trenutek · Tuzla, Turčija"',
+    sh.last.how === 'share' && sh.shared.files.length === 1 && /^dirka-tuzla-\d{8}-\d{6}\.(mp4|webm)$/.test(f.name) && f.type === sh.vid.type && f.size === sh.vid.bytes && f.name.endsWith(f.type === 'video/mp4' ? '.mp4' : '.webm') && sh.shared.title === 'Moj najboljši trenutek · Tuzla, Turčija',
     JSON.stringify(sh));
 
   // 5. a computer (no share sheet): the file

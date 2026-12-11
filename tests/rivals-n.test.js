@@ -104,7 +104,7 @@ function parkOk(T, r) {   // the finish past an open road's line: every car over
   const run = (r, sec) => { let k = 0, worst = 0; const st = new Map(); for (let t = 0; t < sec; t += DT) { Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); r.step(DT); if (r.player.stuckT > 3 || r.player.wrongT > 3) r.rescue(r.player);
     if (t >= 4) for (const c of r.cars) if (!c.isPlayer) { const v = Math.hypot(c.vx, c.vz) < 3 ? (st.get(c) || 0) + DT : 0; st.set(c, v); worst = Math.max(worst, v); } } return worst; };
   const fin = (r) => r.cars.every(c => [c.x, c.z, c.y || 0, c.vx, c.vz, c.dist].every(Number.isFinite));
-  for (const id of ['troisrivieres', 'tianmen']) {
+  for (const id of ['pembrey', 'tianmen']) {
     const d = C.TRACKS.find(t => t.id === id), T = new C.Track(d), r = race(d, T, 100, model('kaze'), { laps: 3, chars: true, slip: true, flags: true, damage: 1 });
     r.start(); const worst = run(r, 20);
     const still = r.cars.filter(c => !c.isPlayer && Math.hypot(c.vx, c.vz) < 3).length, far = Math.max(...r.cars.map(c => c.dist)), back = Math.min(...r.cars.map(c => c.dist));

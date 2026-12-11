@@ -209,7 +209,10 @@ try {
   // 6b. the Ouninpohja rally stage to the flying finish: the distance to go under the clock (no altitude), the record under
   //     'ouninpohja2@cs' (def.recId: the 9.7 km stage), the stage's own words on the results screen, the split table with the
   //     distances, the medal and the longest jump (the Yellow House kept with the record), the co-driver's calls ready
-  if (DVA) {
+  // (6b, 6c and 6d run on Ouninpohja and Vršič, frozen, as if deleted (O-28-56): skipped while they are; the run from the police on a real
+  //  track: fleet.test.mjs 4c, crash.test.mjs, on Caracoles)
+  const zive = await page.evaluate(() => Core.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id));   // (playable only: frozen ones skipped, O-28-56)
+  if (DVA && zive.includes('ouninpohja')) {
     await startTrack(page, 'ouninpohja');
     const r = await page.evaluate(async () => {
       const g = window.__game;
@@ -230,7 +233,7 @@ try {
 
   // 6c. Ouninpohja in the rain (Dež on the track menu): the stage's puddles drawn and on the road (Track.inRain) while the race runs,
   //     to the finish; a time trial keeps its records in the rain apart ('ouninpohja2-wet@cs'); then back to dry, the puddles gone
-  if (DVA) {
+  if (DVA && zive.includes('ouninpohja')) {
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(250);
@@ -262,7 +265,7 @@ try {
   //     stars: the helicopter drawn over the player, the radio hears of it (Bober); the radio names the real places (the streets of Kranjska
   //     Gora, Jasna, the hairpins by number, the huts, the pass); placed below the building at the top, the autopilot drives into it: the
   //     mission done, the rap sheet with the checkpoint
-  if (DVA) {
+  if (DVA && zive.includes('vrsic')) {
     const r = await page.evaluate(async (SEME) => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(300);
@@ -455,7 +458,7 @@ try {
   //    choice in Nastavitve brings them back for good
   if (ENA) {
     const { ctx: c2, page: p2, errors: e2 } = await openGame(browser, srv.base + '/index.html', { quality: 'high', shadows: 1, camera: 'chase' }, { width: 640, height: 360 }, { adaptive: true });
-    await startTrack(p2, 'gozd');
+    await startTrack(p2, 'rbring');   // (Bakreni gozd frozen, O-28-56)
     const r = await p2.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); let t = 0;
       while (t < 300 && !g.adapt.pending) { await wait(1000); t++; }

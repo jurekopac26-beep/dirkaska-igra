@@ -81,11 +81,11 @@ try {
   const picks = async (n, want = []) => page.evaluate(async ([n, want]) => { const g = window.__game, out = []; g.startCamForce(0); for (let k = 0; k < 150 && (k < n || !want.every(v => out.includes(v))); k++) { g.onAction('restart'); g.pause(); out.push(g.startCam.v); } g.resume(); return out; }, [n, want]);
   let p = await picks(24, [1, 2, 3, 4, 5, 6]);
   T.check('Spa: at random, never the same twice in a row, all six of them', p.every((v, k) => k === 0 || v !== p[k - 1]) && [1, 2, 3, 4, 5, 6].every(v => p.includes(v)) && !p.includes(0), p.join(''));
-  // a track without pits (Suzuka): never the one out of the pits, not even asked for
-  await startTrack(page, 'suzuka', null);
+  // a track without pits (Kildare; Suzuka frozen): never the one out of the pits, not even asked for
+  await startTrack(page, 'kildare', null);
   p = await picks(18);
   const s6 = await page.evaluate(() => { const g = window.__game; g.startCamForce(6); g.onAction('restart'); g.pause(); const v = g.startCam.v; g.startCamForce(0); g.resume(); return v; });
-  T.check('Suzuka (no pits): never the one out of the pits', !p.includes(6) && !p.includes(0) && s6 !== 6 && s6 > 0 && p.every((v, k) => k === 0 || v !== p[k - 1]), p.join('') + ' asked for 6: ' + s6);
+  T.check('Kildare (no pits): never the one out of the pits', !p.includes(6) && !p.includes(0) && s6 !== 6 && s6 > 0 && p.every((v, k) => k === 0 || v !== p[k - 1]), p.join('') + ' asked for 6: ' + s6);
   // Bathurst (its own jets): the jets one more of them (0: no flight, the jets' shot and the usual lights; air.go stays set between restarts
   // with no frame between them, so only the shot and the lights say a flight was not the jets)
   await startTrack(page, 'bathurst', null);
@@ -93,7 +93,7 @@ try {
   T.check('Bathurst (its own jets): the jets one more of them, with their shot and the usual lights', j.some(o => o.v === 0) && j.filter(o => o.v === 0).every(o => o.jets && o.shot && !/sc\d/.test(o.cls)) && j.filter(o => o.v > 0).every(o => !o.shot && o.cls.includes('sc' + o.v)) && j.every((o, k) => k === 0 || o.v !== j[k - 1].v),
     j.map(o => o.v).join(''));
   // no flight in a time trial or from a flying start
-  for (const [id, mode] of [['vrsic', 'tt'], ['vrsic', 'race']]) {
+  for (const [id, mode] of [['rastro', 'tt'], ['rastro', 'race']]) {
     await startTrack(page, id, mode);
     const r = await page.evaluate(() => { const g = window.__game; return { v: g.startCam.v, fly: g.race.opts.flying || 0, tt: !!g.race.timeTrial, cls: document.getElementById('h-lights').className }; });
     T.check(`${id} (${mode}): no flight before the start`, r.v === 0 && !/sc\d/.test(r.cls), JSON.stringify(r));

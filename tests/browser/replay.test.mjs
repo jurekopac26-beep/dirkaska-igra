@@ -1,4 +1,4 @@
-// The replay after a race (Jezero Ring, the player on autopilot): the results screen's "Posnetek" plays the race back (the HUD and the
+// The replay after a race (Zandvoort, the player on autopilot): the results screen's "Posnetek" plays the race back (the HUD and the
 // on-screen controls hidden, the replay's own controls shown); the cars where the recording has them; the camera the player drove with
 // (behind the car, the phone on its side); pause, speed, the camera button (the player's own first, then TV: on a post away from the car,
 // then behind the car again), the car followed; "Končaj" back to the results. "Najboljši trenutki" (the results, or the
@@ -20,9 +20,9 @@ try {
   // a page with the game, its replay's frames counted (a software-rendered frame of a long telephoto view can take long: count the frames,
   // not the seconds); a race on autopilot to the results
   const open = async (camera, viewport) => {
-    const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera, track: 'jezero' }, viewport);
+    const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera, track: 'zandvoort' }, viewport);
     await page.evaluate(() => { window.__rf = 0; const o = Render.frame; Render.frame = function () { window.__rf++; return o.apply(this, arguments); }; });
-    await startTrack(page, 'jezero');
+    await startTrack(page, 'zandvoort');
     await driveToResults(page, { timeout: 120000 });   // (stuck against the barrier, put back on the road: lib.mjs)
     return { page, errors, act: (a) => page.evaluate((a) => window.__game.onAction(a), a),
       frames: (n) => page.evaluate((n) => new Promise(res => { const f0 = window.__rf, chk = () => window.__rf - f0 >= n ? res(window.__rf - f0) : setTimeout(chk, 20); chk(); }), n),

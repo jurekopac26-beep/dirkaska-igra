@@ -1,4 +1,4 @@
-// The marbles in the game (Crystal Palace, a race with tyres, the player on autopilot, the camera behind the car, 844 × 390): none at the
+// The marbles in the game (Spa, a race with tyres, the player on autopilot, the camera behind the car, 844 × 390): none at the
 // start; after two laps the band is drawn (one mesh, one draw call more, only where there is a band, as dark as the race has laid it), and
 // from the camera behind the car, before the corner with the most of it, the road beside the racing line is darker there than without it;
 // the rain washes it away (the band fades out). The rubbered-in racing line (84) the same way: drawn after two laps, one draw call more,
@@ -6,12 +6,12 @@
 //   node tests/browser/marbles.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
-const T = checker('marbles (Crystal Palace)');
+const T = checker('marbles (Spa)');
 const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 1, camera: 'chase', zoom: 1.4, weather: 'dry' }, { width: 844, height: 390 }, { seed: 4242 });
-  await startTrack(page, 'cpalace');
+  await startTrack(page, 'spa');
   await page.evaluate(() => { window.__game.pause(); const e = document.querySelector('.screen.show'); if (e) e.style.display = 'none'; });
   await page.evaluate(() => {   // count every WebGL draw (all render passes), as tests/browser/perf.test.mjs does
     window.__gl = { calls: 0 };

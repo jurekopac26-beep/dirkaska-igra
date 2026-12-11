@@ -18,8 +18,9 @@ const srv = await serve();
 const browser = await launch();
 const PAGE = srv.base + '/index.html';
 try {
-  // (the menu's page of the game: the intro and the qualifying off, the sound off, the menu on)
-  const open = (settings, vp, opts) => openGame(browser, PAGE, Object.assign({ intro: 2, quali: 0 }, settings), vp || { width: 412, height: 915 }, Object.assign({ menu: true }, opts));
+  // (the menu's page of the game: the intro and the qualifying off, the sound off, the menu on; the game's track Jezero, hidden behind NEUPORABNO,
+  // as on main: tests/browser/lib.mjs gives Tuzla since the frozen tracks left the tests (#1275), the checks below want a hidden one)
+  const open = (settings, vp, opts) => openGame(browser, PAGE, Object.assign({ intro: 2, quali: 0, track: 'jezero' }, settings), vp || { width: 412, height: 915 }, Object.assign({ menu: true }, opts));
   const ready = (page) => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   // (the menu lives in a shadow root: `root` in the code run in the page)
   const SH = 'const root = document.getElementById("menu-host").shadowRoot;';

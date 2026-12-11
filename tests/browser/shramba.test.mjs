@@ -20,7 +20,7 @@ try {
     try { Object.defineProperty(navigator, 'storage', { configurable: true, value: { persisted: async () => window.__persist.asked > 0, persist: async () => { window.__persist.asked++; return true; } } }); } catch (_) { /* (kept as it is) */ }
     if (!localStorage.getItem('tdgp-stats')) { localStorage.setItem('tdgp-stats', JSON.stringify({ v: 1, races: 4, km: 31, time: 1200, tracks: {}, goldT: {}, ach: {} })); localStorage.setItem('rra-misije', '{"06":{"stars":3,"t":95.2}}'); }
   };
-  const A = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, track: 'troisrivieres', name: 'Ana', length: 'short', weather: 'dry' }, { width: 390, height: 844 }, { init });
+  const A = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, track: 'montreal', name: 'Ana', length: 'short', weather: 'dry' }, { width: 390, height: 844 }, { init });
   const pa = A.page;
   const dialogs = [];
   pa.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
@@ -38,14 +38,14 @@ try {
   // (on autopilot; stuck or the wrong way round the car is put back on the road after each 2 s, like a player tapping Na progo: the
   // autopilot has no reverse gear and the race rescues only the rivals. A knock can leave the player's car against the barrier: in CI
   // (main, 5. 11. 2026) the results did not come in 800 s and the 180 s after; as in hlvid, lang and pits)
-  await startTrack(pa, 'troisrivieres');
+  await startTrack(pa, 'montreal');
   await pa.evaluate(() => { const g = window.__game; g.pause();
     for (let k = 0; k < 400 && g.phase !== 'done'; k++) { g.sim(2, true); const P = g.race && g.race.player; if (P && !P.inPit && !P.finished && (P.stuckT > 3 || P.wrongT > 3)) g.race.rescue(P); }
     if (g.phase !== 'done') g.resume(); });
   await pa.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 180000 });
   await pa.waitForTimeout(300);
   const r1 = await pa.evaluate(() => ({ asked: window.__persist.asked, kept: Shramba.state.persisted, races: window.__game.stats.races, off: document.getElementById('res-save').classList.contains('off'), txt: document.getElementById('res-save').innerText.replace(/\s+/g, ' '),
-    ghost: Object.keys(localStorage).filter(k => k.startsWith('tdgp-ghost-troisrivieres')) }));
+    ghost: Object.keys(localStorage).filter(k => k.startsWith('tdgp-ghost-montreal')) }));
   T.check('the results of the fifth race: the browser asked once to keep the storage (kept), the offer to save the profile as a file shown with its two buttons',
     r1.asked === 1 && r1.kept === true && r1.races === 5 && !r1.off && /Napredek je shranjen samo v tem telefonu/.test(r1.txt) && /Ne zdaj/.test(r1.txt) && /Shrani profil/.test(r1.txt), JSON.stringify(r1));
   const box = await pa.evaluate(() => { const b = document.getElementById('res-save').getBoundingClientRect(), p = document.querySelector('#s-results .res-panel').getBoundingClientRect(), btn = [...document.querySelectorAll('#s-results .btns.horiz .btn:not(.off)')].map(e => e.getBoundingClientRect());
@@ -100,7 +100,7 @@ try {
   dialogs.length = 0;
   await Promise.all([pa.waitForNavigation({ timeout: 60000 }), pa.evaluate(() => [...document.querySelectorAll('#kopije-list .kop-row')].find(r => /ob zagonu/.test(r.innerText)).querySelector('[data-act="kop-back"]').click())]);
   await pa.waitForFunction(() => window.__game && typeof Shramba !== 'undefined', null, { timeout: 180000 });   // (Shramba: a const of the page, not a property of window)
-  const b1 = await pa.evaluate(async () => ({ races: window.__game.stats.races, ghost: Object.keys(localStorage).filter(k => k.startsWith('tdgp-ghost-troisrivieres')), list: (await Shramba.list()).map(r => r.why + ':' + r.sum.races), mis: localStorage.getItem('rra-misije') }));
+  const b1 = await pa.evaluate(async () => ({ races: window.__game.stats.races, ghost: Object.keys(localStorage).filter(k => k.startsWith('tdgp-ghost-montreal')), list: (await Shramba.list()).map(r => r.why + ':' + r.sum.races), mis: localStorage.getItem('rra-misije') }));
   T.check('the copy put back (after the restart): the morning\'s 4 races, the race\'s ghost kept, the saved game before it copied too (pred obnovo, 5 races); the dialog said what is lost (1 race)',
     b1.races === 4 && b1.ghost.length === r1.ghost.length && b1.list.join() === 'obnova:5,dirka:5,dan:4' && b1.mis.includes('95.2') && /Izgubi se: dirke: 1/.test(dialogs.join(' ')), JSON.stringify({ b1, ghostBefore: r1.ghost, dialogs }));
 

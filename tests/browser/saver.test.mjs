@@ -10,7 +10,7 @@ const T = checker('saver');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'jezero', saver: 'off' }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'zandvoort', saver: 'off' }, { width: 390, height: 844 });
   const click = (set, v) => page.evaluate(([set, v]) => document.querySelector(`[data-set="${set}"] button[data-v="${v}"]`).click(), [set, v]);
   // frames over 2 s: offered by the browser and drawn, per second; the pixel ratio
   const rate = () => page.evaluate(async () => { const g = window.__game, a = g.fr, t0 = performance.now(); await new Promise(r => setTimeout(r, 2000)); const b = g.fr, s = (performance.now() - t0) / 1000;
@@ -46,7 +46,7 @@ try {
   await page.evaluate(() => window.__game.onAction('settings-done')); await page.waitForTimeout(200);
 
   // 5. loading: no title demo made for a race started from the menus; after it, the title demo runs on the new track
-  await startTrack(page, 'riviera');
+  await startTrack(page, 'sakhir');
   const l1 = await page.evaluate(() => ({ demo: window.__game.demo, ms: window.__game.loadMs, track: window.__game.race.track.def.id }));
   await page.evaluate(() => window.__game.onAction('to-title'));
   // (its first frames are slow on a software renderer: the title's and the demo's shaders compiled, each of the first three frames ~8-10 s
@@ -57,7 +57,7 @@ try {
   // (the demo's category is picked at random once a visit: a big vehicle's field is smaller than ten, Core.fieldSize)
   const l2 = await page.evaluate(() => { const g = window.__game, d = g.demo, M = Core.MODELS.find(m => m.id === g.demoModel);
     return { track: d && d.track.def.id, cars: d && d.cars.length, want: M ? Core.fieldSize(M.oneMake ? null : M, 10) : 10, model: g.demoModel, t: d && d.time, moving: d && d.cars.some(c => c.speed > 5) }; });
-  T.check('a track loads without the title demo (the race on it at once); on the title after it the demo races on the new track', l1.demo === null && l1.ms > 0 && l1.track === 'riviera' && l2.track === 'riviera' && l2.cars === l2.want && l2.t > 4 && l2.moving, JSON.stringify({ l1, l2, waited }));
+  T.check('a track loads without the title demo (the race on it at once); on the title after it the demo races on the new track', l1.demo === null && l1.ms > 0 && l1.track === 'sakhir' && l2.track === 'sakhir' && l2.cars === l2.want && l2.t > 4 && l2.moving, JSON.stringify({ l1, l2, waited }));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

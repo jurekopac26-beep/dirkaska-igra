@@ -15,7 +15,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const track = (id) => new C.Track(C.TRACKS.find(d => d.id === id));
 const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x));
-const T = track('toskana');
+const T = new C.Track(Object.assign({}, C.TRACKS.find(d => d.id === 'kagerod'), { laps: 3 }));   // (a short circuit with pits, its race three laps: the tank is for that)
 const mk = (o) => { Math.random = seeded(7); const r = new C.Race(T, Object.assign({ numAI: 6, playerGrid: 7, laps: 3, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 5, difficulty: 1, damage: 0 }, o)); r.start(); return r; };   // (with fuel: the tyres too, as in the game)
 // a race to the end (or until `sec`): the player on autopilot (drive: its own driving before the autopilot); each car's stops and its fuel then
 function run(r, sec, drive) {
@@ -38,7 +38,7 @@ function run(r, sec, drive) {
 {
   const r = mk({});
   const O = track('pikes'), up = new C.Race(O, { numAI: 5, playerGrid: 6, laps: 1, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
-  const J = track('jezero'), nop = new C.Race(J, { numAI: 5, playerGrid: 6, laps: 3, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
+  const J = track('sosnova'), nop = new C.Race(J, { numAI: 5, playerGrid: 6, laps: 3, playerModel: C.MODELS[4], phys: 'cs', seed: 5, fuel: true });
   check('off (the default): no fuel on any car, the race as before', !r.fuelRate && r.cars.every(c => c.fuel == null && !c.fuelKg), '');
   check('none on an open road or on a circuit without pits (nowhere to fill up)', !up.fuelRate && !nop.fuelRate && [up, nop].every(x => x.cars.every(c => c.fuel == null)), '');
 }
@@ -94,7 +94,7 @@ function run(r, sec, drive) {
 // 7. an endurance race (three times the laps): two stops each, nobody dry, all to the line
 {
   const r = mk({ tyres: true, fuel: true, laps: 9 }), P = r.player;
-  const o = run(r, 1400, () => { if (P.fuel < 0.4 && !P.pitWant && !T.pitAt(P.q.s)) P.pitWant = true; if (P.pitEv === 'done' || (P.pitWant && !P.inPit && P.fuel > 0.9)) P.pitWant = false; });   // (in when a little is left, asked before the pit lane's way in)
+  const o = run(r, 2000, () => { if (P.fuel < 0.4 && !P.pitWant && !T.pitAt(P.q.s)) P.pitWant = true; if (P.pitEv === 'done' || (P.pitWant && !P.inPit && P.fuel > 0.9)) P.pitWant = false; });   // (in when a little is left, asked before the pit lane's way in)
   const AI = r.cars.filter(c => !c.isPlayer), st = AI.map(c => o.stops.get(c) || 0);
   check('an endurance race: every rival in twice for fuel, none dry, all to the line (the player too, filled up twice)', st.every(k => k === 2) && AI.every(c => o.low.get(c) > 0 && c.finished) && o.stops.get(P) === 2 && P.finished,
     `stops ${st.join(' ')}, the player ${o.stops.get(P)}, lowest ${AI.map(c => f2(o.low.get(c))).join(' ')}, the race ${f2(o.t)} s`);
