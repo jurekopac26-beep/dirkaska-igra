@@ -366,7 +366,7 @@
       }
       for (const [x, z] of pachy) { if (nrDist(x, z) < 6) continue; const hq = crH(x, z, 87), hgt = 0.7 + hq * 0.8; plant(3, x, z, hgt, hgt * 0.9, [1, 1, 1]); nPachy++; }
     }
-    for (const t of TK) t.addTo(root, true);
+    TK.forEach((t, k) => t.addTo(root, !(API.LOD.tier === 0 && k === 2)));   // (NIZKA: no shadow from the low grass tufts, as Beartooth's krummholz: the phone budget)
 
     /* ---- the far land beyond the corridor (200 m cells): the golden plain and the massif's sandstone, a little lower so its edge hides under
        the near tiles ---- */
