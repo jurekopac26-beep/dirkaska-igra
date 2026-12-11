@@ -39,7 +39,7 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   check('places: the four hairpins real turns of 140 degrees and more (within 60 m), the ridge\'s turning back and forth', turns.length === 4 && turns.every(t => Math.abs(t) > 2.44) && turns[1] * turns[2] < 0 && turns[2] * turns[3] < 0,
     turns.map(t => Math.round(t * 57.3)).join(' / ') + ' degrees');
   const ns = T.names.map(q => q.n.split(' · ')[0]);
-  check('places: the HUD and the commentator know the hairpins, the beech forest, the pass and the summit, in order', ns.join('|') === 'Serpentina 1|Bukov gozd|Šipčenski prelaz|Serpentina 2|Serpentina 3|Pod vrhom Šipka' && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
+  check('places: the HUD and the commentator know the hairpins, the beech forest, the spring, the houses, the pass, the old road, the ridge and the summit, in order', ns.join('|') === 'Serpentina 1|Bukov gozd|Izvir|Hiše ob cesti|Šipčenski prelaz|Stara cesta|Greben|Serpentina 2|Serpentina 3|Pod vrhom Šipka' && T.names.every((q, k) => !k || q.d > T.names[k - 1].d),
     T.names.map(q => q.n).join(' | '));
   const pass = T.names.find(q => q.n.startsWith('Šipčenski prelaz'));
   check('places: from the pass the old road climbs ~100 m more to the line', !!pass && alt(T.raceLen) - alt(pass.d) > 80, pass ? `${alt(pass.d).toFixed(0)} -> ${alt(T.raceLen).toFixed(0)} m` : '-');

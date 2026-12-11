@@ -38,12 +38,18 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.72, 0.11, 0.06, 0.08, 0.03], bike: 3500 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d4f9c', text: '#f4f6f2' }, escTo: 'Na vrh',   // (and the results of an escape: 'Na vrh v ...')
-    // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
+    // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place),
+    // all from OSM and the land cover (tools/sipka/sipka.json): the spring (natural=spring, ~6 m right), the houses by the pass (OSM outlines
+    // 13-48 m off), the old road (the tertiary way past the sett, no lanes), the ridge's grass (ESA WorldCover), the cannons by hairpin two
     names: [
       {"n": "Serpentina 1 · 1081 m", "d": 664.0, "say": ["The first hairpin, deep in the beech forest!", "Into the first hairpin, the climb begins!"]},
-      {"n": "Bukov gozd · 1166 m", "d": 2200.0, "say": ["Through the beech forest, the road climbing steadily!", "Under the beeches, the pass not far now!"]},
-      {"n": "Šipčenski prelaz · 1206 m", "d": 3481.0, "say": ["Over the Shipka Pass, and up onto the old road!", "The pass! Now left onto the narrow road to the summit!"]},
-      {"n": "Serpentina 2 · 1268 m", "d": 4180.0, "say": ["Hairpin two, up the ridge!", "The second hairpin, the summit above!"]},
+      {"n": "Bukov gozd · 1128 m", "d": 1400.0, "say": ["Through the beech forest, the road climbing steadily!", "Under the beeches, bend after bend!"]},
+      {"n": "Izvir · 1166 m", "d": 2164.0, "say": ["Past the spring by the road, deep in the beeches!", "The spring on the right, the pass not far now!"]},
+      {"n": "Hiše ob cesti · 1206 m", "d": 3084.0, "say": ["The first houses, the top of the pass ahead!", "Past the houses, nearly over the pass!"]},
+      {"n": "Šipčenski prelaz · 1206 m", "d": 3481.0, "say": ["Over the Shipka Pass, and up onto the old road!", "The pass! Now left onto the narrow road to the summit!", "Over the saddle, the cobbles under the tyres!"]},
+      {"n": "Stara cesta · 1211 m", "d": 3638.0, "say": ["The old road, narrow now, no line down the middle!", "Onto the narrow old road, up the ridge!"]},
+      {"n": "Greben · 1257 m", "d": 4050.0, "say": ["Out of the trees onto the open ridge!", "Up the grassy ridge, the summit close now!"]},
+      {"n": "Serpentina 2 · 1268 m", "d": 4180.0, "say": ["Hairpin two, up the ridge!", "The second hairpin, the summit above!", "Hairpin two, past the old cannons!"]},
       {"n": "Serpentina 3 · 1296 m", "d": 4584.0, "say": ["Hairpin three, back the other way!", "The third hairpin, keep it tidy!"]},
       {"n": "Pod vrhom Šipka · 1304 m", "d": 4753.0, "say": ["The last hairpin below the summit, the line just ahead!", "Hairpin four, the stone tower right above!"]},
     ],
