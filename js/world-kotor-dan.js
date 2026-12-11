@@ -21,8 +21,6 @@
 
   const VAR = (() => { try { const m = /[?&]kotordan=([abc])/i.exec(location.search); return m ? m[1].toUpperCase() : 'C'; } catch (e) { return 'C'; } })();
   const LV = VAR === 'A' ? 1 : VAR === 'B' ? 2 : 3;
-  // the tape, for the decision on the vertices (11. 12.): ?kotortrak=1 only ±15 m around the hairpin, 2 one red band per 3 m (no stripes), 3 (default) as is
-  const TR = (() => { try { const m = /[?&]kotortrak=([123])/.exec(location.search); return m ? +m[1] : 3; } catch (e) { return 3; } })();
   const PI = Math.PI;
   const WHITE = [0.93, 0.93, 0.9], RED = [0.84, 0.1, 0.08], ORANGE = [0.96, 0.44, 0.08], STEEL = [0.66, 0.68, 0.7], POLE = [0.5, 0.5, 0.52];
   const WOOD = [0.55, 0.42, 0.28], HIY = [0.95, 0.85, 0.1], HIO = [1, 0.5, 0.08];
@@ -63,9 +61,9 @@
       let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (near(p.x, p.z) < 0.35 || !level(p, 1.6) || excluded(p.x, p.z) || onPad(p.x, p.z, 0)) { a = null; continue; }
         const g = G(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.2, 0.05, p.rot, WOOD, null, true);
-        if (a) { const n = TR === 2 ? 1 : 6; for (let j = 0; j < n; j++) { const u0 = j / n, u1 = (j + 1) / n, P0 = [a.x + (p.x - a.x) * u0, a.y + (p.y - a.y) * u0, a.z + (p.z - a.z) * u0], P1 = [a.x + (p.x - a.x) * u1, a.y + (p.y - a.y) * u1, a.z + (p.z - a.z) * u1];
+        if (a) { const n = 6; for (let j = 0; j < n; j++) { const u0 = j / n, u1 = (j + 1) / n, P0 = [a.x + (p.x - a.x) * u0, a.y + (p.y - a.y) * u0, a.z + (p.z - a.z) * u0], P1 = [a.x + (p.x - a.x) * u1, a.y + (p.y - a.y) * u1, a.z + (p.z - a.z) * u1];
           const sag = 0.06 * Math.sin(PI * (u0 + u1) / 2);
-          dq(g, [P0[0], P0[1] + 0.92 - sag, P0[2]], [P1[0], P1[1] + 0.92 - sag, P1[2]], [P1[0], P1[1] + 0.99 - sag, P1[2]], [P0[0], P0[1] + 0.99 - sag, P0[2]], TR !== 2 && j % 2 ? WHITE : RED, [p.ox, p.oz]); } }
+          dq(g, [P0[0], P0[1] + 0.92 - sag, P0[2]], [P1[0], P1[1] + 0.92 - sag, P1[2]], [P1[0], P1[1] + 0.99 - sag, P1[2]], [P0[0], P0[1] + 0.99 - sag, P0[2]], j % 2 ? WHITE : RED, [p.ox, p.oz]); } }
         a = p; }
     };
     const steelFence = (p) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet
@@ -134,7 +132,7 @@
     const hp = (T.def && T.def.curves) || [];
     hp.forEach(([d, , turn], j) => {
       const s = sStart + d, out = -turn; if (s < sStart + 15 || s > sFin - 10) return;
-      tape(s - (TR === 1 ? 15 : 30), s + (TR === 1 ? 15 : 30), out, 1.3);
+      tape(s - 30, s + 30, out, 1.3);
       // the post: on the outside at the bend's exit if there is level ground, else on the inside before the bend
       let p = null; for (const [o, side] of [[14, out], [20, out], [-14, -out], [-20, -out], [26, out]]) { const q = pt(s + o, side, 1.4); if (free(q, 0.8, 1.0, 0.7, 1.2)) { p = claim(q, 0.8); break; } }
       if (p) { marshal(p, j); extinguisher(pt(p.s + 0.9, p.side, 1.0)); if (LV >= 2 && j % 2 === 0) { const q = pt(p.s + 1.6, p.side, 1.6); if (free(q, 0.4, 1, 0.7, 1.2)) marshal(q, j + 1); } }
