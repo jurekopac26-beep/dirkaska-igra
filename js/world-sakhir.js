@@ -346,8 +346,10 @@
     }
     skTower(o, st);
     st.tops = []; skMasts(o, st);
-    // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here), warm and soft
-    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xffcf96, glow: [1, 0.84, 0.6, 0.6], size: 12, w: 3.6, k: 1.1 }; }
+    // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here): lit for HD television (495
+    // poles 10-45 m high, news of 2013-14), so the whole track evenly lit (w: the pools wide enough to overlap) in cool white, as broadcast
+    // floodlighting is (a night street circuit of the same standard 5700 K; stadiums lit for broadcast 4200-6200 K): col about 5700 K; docs/proge/sakhir.md
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff1e4, glow: [1, 0.95, 0.9, 0.6], size: 12, w: 7.5, k: 1.2 }; }
     delete st.tops;
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
     for (let k = 0; k < b6.length; k += 6) {

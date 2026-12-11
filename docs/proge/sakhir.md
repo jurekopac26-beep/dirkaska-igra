@@ -20,7 +20,13 @@ Dirkališče v puščavi na jugu otoka Bahrajn pri Sakhirju, v pravi postavitvi 
 - Do 60 m od proge (s = metri za startno črto): glavna tribuna s 225–280 (desno), vrste palm in zelenice s 600–720 in 800–1020, tribuna prvega ovinka s 735–820 (levo), tribuni na klancu s 1135–1196, ribnik s 1566 (desno, T5), pesek in prod ob esih s 1706–1796, pesek s 2811, ribnik s 4022 (desno, T13), helikopterski pristajalni ploščadi s 3556–3582 (desno, T12), tribune zadnjih ovinkov s 4907–5107, 126 svetilnih drogov.
 - Višine (Copernicus DEM GLO-30): najnižje ~0 m pri s 180, najvišje 15,5 m nad ciljem pri T4 (s ~1330), dolina T8 0,9 m, T13 14,6 m; cilj ~7,8 m n. m.
 - Komentator: vsaka od 16 zanimivosti ima zdaj 3–4 vrstice s tem, kar je ob njej res (strani preverjene po OSM), in lasten pozdrav za en krog (`comm.introOne`). Imen tribun, prireditev in podjetij (npr. umetnina z imenom podjetja pri s 940) ne omenjamo.
-- Tla in nočna svetloba (odločitev 9. 12., možnost 2): zlat pesek z izrazitejšimi valovi vetra, temnejši grušč v lisah; ponoči topla, mehka svetloba s 126 stebrov iz OSM (splošnih 9 m drogov igre tu ni). Lege stebrov so po OSM; odtenek peska in barva luči sta oceni (javni viri dajo le razred tal »golo«, ESA WorldCover).
+- Tla in nočna svetloba (odločitev 9. 12., možnost 2): zlat pesek z izrazitejšimi valovi vetra, temnejši grušč v lisah; ponoči svetloba s 126 stebrov iz OSM (splošnih 9 m drogov igre tu ni). Lege stebrov so po OSM; odtenek peska je ocena (javni viri dajo le razred tal »golo«, ESA WorldCover). Barvo in moč luči je 11. 12. popravila tema P24 (spodaj).
+
+## Svetloba nočne dirke (11. 12. 2026, P24)
+
+- Viri (novice o razsvetljavi 2013–14 in sporedi dirk): 495 drogov z lučmi, visokih 10–45 m, okoli 4500 svetilk, narejeno za prenos v visoki ločljivosti po istem merilu kot nočni dirki v Singapurju in Abu Dabiju; prva dirka pod lučmi 2014; start ob 18.00, nekaj minut po sončnem zahodu (v igri že: luči na pravi progi prižgane od zahoda, `js/render-vecer.js`).
+- Barva: za Sakhir ni objavljene barvne temperature. Razsvetljava za televizijske prenose je hladno bela: nočna ulična proga istega merila 5700 K (indeks barvnega videza 90), evropske smernice za razsvetljavo stadionov za prenose 4200–6200 K. Smernic FIA za razsvetljavo prog (2020) seja ni mogla odpreti (strežnik ni dosegljiv), zato brez njihovih številk.
+- V igri (`js/world-sakhir.js`, `floodLook`): luč ~5700 K (`0xfff1e4`) namesto tople ocene (`0xffcf96`, ~3800 K) iz 9. 12.; svetlobne lise čez vso širino in tako široke, da se prekrivajo (`w` 3,6 → 7,5), zato je proga enakomerno osvetljena brez temnih vrzeli, moč ×1,2 (prej ×1,1). Stebri ostanejo po OSM (126 v izseku, ne 495; enotna višina 24 m). Klicev risanja in oglišč enako (iste lise, samo večje).
 
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
@@ -38,5 +44,5 @@ Odločitve O-28-6, O-28-7 in O-1-14/3; merilo v `docs/dodelava-prog.md`. Samo de
 - **Vreme:** `rainP` 0,05 in brez snega (že na `main`, nespremenjeno).
 - **Rastje:** zunaj zasajenih površin golo (WorldCover); palme in mlada drevesa samo ob cestah, parkiriščih in stavbah (OSM `natural=tree`, višina krošenj Meta in WRI). V igri že tako (`skTreeGeo`, `def.sk.trees`).
 - **Gradnja ob cesti (do 60 m, OSM):** glavna tribuna s šotorskimi strehami ob ciljni ravnini (34 m), tribuna pri 1. ovinku (36 m), stavba boksov, steza za pospeševanje ob zadnji ravnini za 10. ovinkom (~30 m), trije ribniki na notranji strani (52–65 m od ceste pri 4., 11. in 12. ovinku), 126 stebrov reflektorjev okoli proge. Okrogli stolp za 1. ovinkom je ~92 m od ceste, zunaj pasu zanimivosti.
-- **Še odprto (vrzel iz `docs/dodelava-prog.md`):** svetloba pod reflektorji (`look`, senčilniki: grafika, ne ta tema); prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
+- **Še odprto (vrzel iz `docs/dodelava-prog.md`):** prelet (`def.fly` samo za odprte ceste); svoj veter v `sfx`; stranske ceste v PR #1135 (partyslo).
 - **Viri:** OSM (ODbL), Copernicus DEM GLO-30, ESA WorldCover 2021, Meta in WRI (glej zgoraj in »Zasluge« v `README.md`).
