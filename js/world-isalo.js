@@ -256,7 +256,7 @@
           else if (big && rd > 22 && crH(x, z, 60) < 0.5) {   // (a ruiniform tower: the sandstone in flat beds, each a little narrower, the cap wider again where the harder bed holds)
             let yy = y + r0 * 0.3, rr = r0 * 0.75; const nb = 3 + Math.floor(crH(x, z, 61) * 3);
             for (let k = 0; k < nb; k++) { const c2 = RK[(k + Math.floor(crH(x, z, 62) * 4)) % 4], last = k === nb - 1, rk = last ? rr * 1.25 : rr;
-              ico(g, x + (crH(x, z, 63 + k) - 0.5) * 0.3 * rr, yy + rk * 0.38, z + (crH(x, z, 70 + k) - 0.5) * 0.3 * rr, rk, 0.42, vary(c2, R, 0.05), R, 0.14);
+              ico(g, x + (crH(x, z, 90 + k) - 0.5) * 0.3 * rr, yy + rk * 0.38, z + (crH(x, z, 70 + k) - 0.5) * 0.3 * rr, rk, 0.42, vary(c2, R, 0.05), R, 0.14);
               yy += rk * 0.7; rr *= 0.82; }
             nTow++;
           }
@@ -401,7 +401,7 @@
         }
         const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
       };
-      const RU = new IChunks(ruinGeo(), matV, 12000);
+      const RU = new IChunks(ruinGeo(), matV, Infinity);   // (one chunk, one draw call: a finite size splits the ridges at x = 0 and z = 0 into four)
       const cand = [], MAXR = Math.round(450 * Math.min(1, opts.density || 1));
       for (let j = 1; j + 1 < n; j++) for (let i = 1; i + 1 < n; i++) {
         const h = Hc(i, j); if (h < 870) continue;

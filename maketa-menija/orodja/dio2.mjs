@@ -35,7 +35,6 @@ for (const [id, name, opt] of JOBS) {
     try { await NaloziPodatke.nalozi(id); return NaloziPodatke.nalozeno(id) ? 'ok' : 'not loaded'; } catch (e) { return 'error ' + e.message; } }, id);
   if (lazy !== 'ok' && lazy !== 'no loader') console.log('data', id, lazy);
   await page.addScriptTag({ url: '/__proto/dio_page2.js' });
-  await page.evaluate((id) => typeof NaloziPodatke !== 'undefined' ? NaloziPodatke.nalozi(id) : 0, id);   // a track's lazy data (js/data/<theme>.js, js/nalozi-podatke.js)
   const t0 = Date.now();
   const r = await page.evaluate(([id, opt]) => { try { return window.DIO.shot3(id, opt); } catch (e) { return { err: e.message + ' ' + (e.stack || '').split('\n')[1] }; } }, [id, opt]);
   if (r && r.png) { fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(r.png.split(',')[1], 'base64')); delete r.png; }
