@@ -154,15 +154,15 @@
  "world": {
   "seoul": {
    "meshes": 480,
-   "verts": 584441,
+   "verts": 575867,
    "instances": 27728,
    "props": 0,
    "crowd": 3,
-   "world": "7f97c621",
+   "world": "104befb9",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "7f25f63b",
+    "-:MeshLambertMaterial": "c1713d24",
     "rsFar:MeshBasicMaterial": "34c5646e",
     "crowd:MeshLambertMaterial": "998832b5",
     "ao:MeshBasicMaterial": "492636f9",

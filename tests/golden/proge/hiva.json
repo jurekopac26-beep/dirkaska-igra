@@ -154,15 +154,15 @@
  "world": {
   "hiva": {
    "meshes": 303,
-   "verts": 528498,
+   "verts": 444354,
    "instances": 622,
    "props": 5,
    "crowd": 27,
-   "world": "90948890",
+   "world": "323b4538",
    "propsHash": "12b55bf0",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "894131ea",
+    "-:MeshLambertMaterial": "e5748ef",
     "hiva pond:MeshPhongMaterial": "dd042186",
     "rob:MeshLambertMaterial": "b2ce4ed7",
     "crowd:MeshLambertMaterial": "55cc23f1",

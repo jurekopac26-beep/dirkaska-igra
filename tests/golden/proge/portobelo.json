@@ -154,15 +154,15 @@
  "world": {
   "portobelo": {
    "meshes": 325,
-   "verts": 556566,
+   "verts": 513138,
    "instances": 1593,
    "props": 0,
    "crowd": 81,
-   "world": "9ed247a",
+   "world": "ef64fe49",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "cbb13bf5",
+    "-:MeshLambertMaterial": "c734328e",
     "-:MeshPhongMaterial": "ce91aa65",
     "rob:MeshLambertMaterial": "c871cf7a",
     "crowd:MeshLambertMaterial": "cd25d89c",

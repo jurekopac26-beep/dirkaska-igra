@@ -153,16 +153,16 @@
  },
  "world": {
   "eljem": {
-   "meshes": 786,
-   "verts": 383591,
+   "meshes": 221,
+   "verts": 299525,
    "instances": 490,
    "props": 0,
    "crowd": 120,
-   "world": "f31e7306",
+   "world": "e4e2a796",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "60cd8075",
+    "-:MeshLambertMaterial": "6ae84b1f",
     "rob:MeshLambertMaterial": "59dd23d8",
     "crowd:MeshLambertMaterial": "e0968893",
     "flags:MeshLambertMaterial": "45378d95",
