@@ -29,7 +29,6 @@ for (const [id, name, opt] of JOBS) {
   for (let i = 0; i < 400 && !(await page.evaluate(() => !!window.__game)); i++) await new Promise(r => setTimeout(r, 500));
   await new Promise(r => setTimeout(r, 1500));
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });   // stop the game loop
-  await page.evaluate((id) => typeof NaloziPodatke !== 'undefined' ? NaloziPodatke.nalozi(id) : null, id);   // the track's scenery data (js/data/<theme>.js) loads only when the track is chosen
   await page.addScriptTag({ url: '/__proto/dio_page2.js' });
   await page.evaluate((id) => typeof NaloziPodatke !== 'undefined' ? NaloziPodatke.nalozi(id) : 0, id);   // a track's lazy data (js/data/<theme>.js, js/nalozi-podatke.js)
   const t0 = Date.now();
