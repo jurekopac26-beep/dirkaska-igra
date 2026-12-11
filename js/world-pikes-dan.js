@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crH, crowdPut, cyl, gable, rng } = API;
+  const API = World.api, { TAU, box, parkedCar, clamp, cone, crAt, crowdPut, cyl, gable, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
   World.ext.pikesDan = function (K, fn) {
@@ -66,7 +66,8 @@
     };
     const steelRow = (sa, n, side, ex) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * 2.56, side, ex); if (near(p.x, p.z).dd >= 0.3 && !hard(p.x, p.z)) steelFence(p); } };
     const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const plastic = (p, k) => { const g = G(p.x, p.z), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, lite(c, 1.05), true); };   // water-filled barrier, orange and white in turn
+    const clear = (p, dd) => near(p.x, p.z).dd >= dd && !hard(p.x, p.z);   // not on another leg of the road, not in a landmark
+    const plastic = (p, k) => { if (!clear(p, 0.4)) return; const g = G(p.x, p.z), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, lite(c, 1.05), true); };   // water-filled barrier, orange and white in turn
     const padded = (p) => { const g = G(p.x, p.z); box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 2.0, 1.0, 0.55, p.rot, BLUE, lite(BLUE, 1.15), true); };   // blue padded barrier
     const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
       const g = GS(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
@@ -108,7 +109,7 @@
       else gable(g, p.x, y, p.z, 2.2, 1.9, 1.2, R() * TAU, col, lite(col, 0.85)); };
     const umbrella = (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.05, p.z, 0.04, 2.05, 0.04, 0, POLE, null, true); cone(g, p.x, p.y + 1.82, p.z, 1.15, 0.36, 8, col, lite(col, 1.12), 0); };
     const cooler = (p) => { const g = G(p.x, p.z), c = pick([[0.2, 0.4, 0.75], [0.8, 0.2, 0.16], [0.9, 0.9, 0.9]]); box(g, p.x, p.y - 0.02, p.z, 0.62, 0.36, 0.38, R() * TAU, c, WHITE, true); };
-    const block = (p) => box(G(p.x, p.z), p.x, lowY(p, 0.8) - 0.05, p.z, 1.9, 0.82, 0.62, p.rot, CONC, lite(CONC, 1.06), true);
+    const block = (p) => { if (!clear(p, 0.4)) return false; box(G(p.x, p.z), p.x, lowY(p, 0.8) - 0.05, p.z, 1.9, 0.82, 0.62, p.rot, CONC, lite(CONC, 1.06), true); return true; };
 
     /* ---- groups ---- */
     // spectators standing in rows behind a fence at 'ex', facing the road
@@ -188,7 +189,7 @@
     {
       const s1 = sFin, sd = calmer(s1 + 8, Math.min(sMax, s1 + 44), 6);
       for (const side of [-1, 1]) { meshFence(s1 - 74, s1 - 32, side, 1.05); flagsRow(s1 - 72, s1 - 36, side, 1.7, 9); rowsOf(s1 - 72, s1 - 34, side, 2.3, 2, side > 0 ? 0.42 : 0.34); }
-      const b = pt(s1 + 3, 1, 0.75); block(b); block(pt(s1 + 5, 1, 0.75)); crowdPut(CR, b.x, lowY(b, 0.8) + 0.77, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: HIY, staff: true, pose: 5 }, 1);
+      const b = pt(s1 + 3, 1, 0.75), bOk = block(b); block(pt(s1 + 5, 1, 0.75)); if (bOk) crowdPut(CR, b.x, lowY(b, 0.8) + 0.77, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: HIY, staff: true, pose: 5 }, 1);
       for (const side of [-1, 1]) for (let k = 0; k < 8; k++) { const s = s1 + 15 + k * 2.06; if (s < sMax) padded(pt(s, side, 0.45)); }
       for (let k = 0; k < 7; k++) { const p = pt(Math.min(sMax, s1 + 16 + (k % 4) * 1.5), -sd, 1.7 + Math.floor(k / 4) * 1.2 + R() * 0.3); marshal(p, k); }
       const sc = spot(s1 - 24, s1 - 6, -sd, [5.5, 7.5, 9.5], 1.6, 3, 1.3); if (sc) scaffold(sc);
