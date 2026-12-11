@@ -172,7 +172,7 @@
     for (let k = 0, lc = NaN; k < n; k++) { const cx = Math.floor(P[k * 5] / CC) - gx0, cz = Math.floor(P[k * 5 + 1] / CC) - gz0, c = cz * gw + cx; if (c === lc) continue; lc = c;
       for (let b = -RB; b <= RB; b++) NG.fill(1, (cz + b) * gw + cx - RB, (cz + b) * gw + cx + RB + 1); }
     const meshes = [], all = []; stage = 'water: the meshes';
-    if (o.root) o.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.geometry && m.material) all.push(m); });
+    if (o.root) o.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.geometry && m.material && !m.userData.wholeSkip) all.push(m); });   // (a mesh cut into cells: its first piece reads the whole, userData.whole, js/world-katu.js)
     yield;
     for (let i = 0; i < all.length; i++) { const m = all[i], mt = Array.isArray(m.material) ? m.material[0] : m.material, key = mt && typeof mt.customProgramCacheKey === 'function' ? String(mt.customProgramCacheKey()) : '';
       if (/(^|\|)water\|/.test(key) || key === 'pkLake' || key === 'pkCreek' || key === 'ktFoam' || (wtex && mt.map === wtex)) { m.updateWorldMatrix(true, false); meshes.push([m, key]); }
@@ -189,7 +189,7 @@
     const pieces = [], bands = [];   // (each piece: its mesh's world corners, its triangles, its numbers; the bands' to be laid last)
     stage = 'water: the pieces';
     for (const [m, key] of meshes) {
-      const g = m.geometry, pa = g.attributes.position; if (!pa || pa.isInterleavedBufferAttribute || pa.itemSize !== 3 || pa.count < 3) continue;
+      const g = m.userData.whole || m.geometry, pa = g.attributes.position; if (!pa || pa.isInterleavedBufferAttribute || pa.itemSize !== 3 || pa.count < 3) continue;
       const A = pa.array, e = m.matrixWorld.elements, I = g.index ? g.index.array : null, nv = pa.count, nt = Math.floor((I ? I.length : nv) / 3);
       const X = new Float32Array(nv), Y = new Float32Array(nv), Q = new Float32Array(nv), rt = new Int32Array(nv), at = htab(nv, 0);
       for (let v = 0; v < nv; v++) { const x = A[v * 3], y = A[v * 3 + 1], z = A[v * 3 + 2];
