@@ -15,7 +15,9 @@ const path = require('path');
 const RUN = path.join(__dirname, 'run.js');
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
-const run = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8' });
+// (the shares as one test at a time deals them, whatever the session's TEST_JOBS and TEST_BROWSER_JOBS; par: as tests.yml's browser job, two at once)
+const run = (...a) => { const env = { ...process.env }; delete env.TEST_JOBS; delete env.TEST_BROWSER_JOBS; return spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env }); };
+const par = (...a) => spawnSync(process.execPath, [RUN, ...a], { encoding: 'utf8', env: { ...process.env, TEST_JOBS: '2', TEST_BROWSER_JOBS: '2' } });
 const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 
 // 1. every suite, 1-10 shares: each test in exactly one share
@@ -50,6 +52,19 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   check('the workflow\'s browser shares agree (the full suite\'s job and the short round\'s): the matrix 1..n, --shard k/n and the job\'s name k/n', B.ok && K.ok, `${B.txt}; ${K.txt}`);
   const head = lines(run('browser', '--shard', `1/${n || 4}`, '--list'))[0] || '', m = /the shares: ([\d, ]+) min/.exec(head), mins = m ? m[1].split(', ').map(Number) : [];
   check(`the browser tests in ${n} shares about as long as each other (the longest at most 15 % over the mean)`, n > 1 && mins.length === n && Math.max(...mins) <= 1.15 * mins.reduce((a, b) => a + b, 0) / n, head);
+  // two at once (TEST_BROWSER_JOBS 2, tests.yml): still each test in exactly one share, the alone ones (perf, memory, memory2) each in a
+  // share of its own (the longest first: shares 1-3), and no share longer than the longest of them or 15 % over the mean
+  const all = lines(run('browser', '--list')), got = [], alone = ['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs'];
+  let pmins = [], solo = true;
+  for (let k = 1; k <= (n || 4); k++) {
+    const [h, ...fs_] = lines(par('browser', '--shard', `${k}/${n || 4}`, '--list'));
+    if (k === 1) pmins = (/the shares: ([\d, ]+) min/.exec(h) || [, ''])[1].split(', ').map(Number);
+    if (fs_.some(f => alone.includes(f)) && fs_.length > 1) solo = false;
+    got.push(...fs_);
+  }
+  const once = got.length === all.length && all.every(f => got.filter(g => g === f).length === 1), mean = pmins.reduce((a, b) => a + b, 0) / pmins.length;
+  check(`two at once: the browser tests in ${n} shares, each in one, the alone ones by themselves, the longest share at most the longest alone test or 15 % over the mean`,
+    once && solo && pmins.length === n && Math.max(...pmins) <= Math.max(1.15 * mean, ...pmins.slice(0, 3)), `shares ${pmins.join(', ')} min`);
 }
 
 // 3. SECS: every long browser test has its time; no name in it that is not in the list (a renamed or dropped test)
@@ -77,7 +92,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     ['README.md', ['viri.test.js', 'fleet.test.js']],
     ['tools/carshots.mjs', []],
     ['assets/maps/corner-spa.webm', ['testne-proge.test.js', 'menu-corner.test.js', 'browser/menu.test.mjs']],   // (an asset: its tests by RELATED only, not the track's by its name)
-    ['assets/tracks/gozd.webp', ['testne-proge.test.js']],   // (a test track's picture: only the freeze, CLAUDE.md »Testne proge«)
+    ['assets/tracks/gozd.webp', ['testne-proge.test.js', 'meni-jeziki.test.js']],   // (a test track's picture: the freeze, CLAUDE.md »Testne proge«, and the menu's pictures, O-2-22)
   ];
   const off = cases.map(([f, want]) => [f, rel(f)]).filter(([f, got], i) => got.join() !== cases[i][1].join());
   check('--related --files: a file\'s tests by name (a track\'s description, a world of its own), the big shared files by RELATED, a changed test itself (and its theme\'s), the .md files the brand check; none for an unrelated tool; an asset\'s by RELATED only; where the test tracks\' files are, the freeze',
@@ -90,6 +105,14 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
 {
   const r = run('--related', '--files', 'tools/stamp.js', '--quiet'), out = r.stdout;
   check('--quiet: only the progress line and the summary for a passing test (stamp.test.js)', r.status === 0 && !/###|^OK   (?!\[\d+\/\d+\] )/m.test(out) && /^OK   \[1\/1\] stamp\.test\.js/m.test(out) && /^1 of 1 tests passed/m.test(out), out.trim().split('\n').slice(-3).join(' | '));
+}
+
+// 6b. --related on a session's machine: the browser tests only named (GitHub runs them), none run here; --list and GitHub (GITHUB_ACTIONS): every one
+{
+  const env = Object.assign({}, process.env); delete env.GITHUB_ACTIONS; delete env.TEST_BRSKALNIK;
+  const r = spawnSync(process.execPath, [RUN, '--related', '--files', 'temni-nacin.html', '--quiet'], { encoding: 'utf8', env }), out = r.stdout;
+  check('--related here: a browser test named for GitHub, not run (temni-nacin.html: browser/darktip.test.mjs); --list still has it',
+    r.status === 0 && /^browser, on GitHub .*browser\/darktip\.test\.mjs/m.test(out) && !/OK   \[|FAIL/.test(out) && lines(run('--related', '--files', 'temni-nacin.html', '--list')).slice(1).join() === 'browser/darktip.test.mjs', out.trim().split('\n').slice(-3).join(' | '));
 }
 
 // 7. --koda: the code's fingerprint (in a repository of its own, a commit for each change): the same when only documents (.md) change or
@@ -163,7 +186,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     [brez.length ? 'not in PO_PROGAH: ' + brez.join(', ') : '', tuji.length ? 'in no suite: ' + tuji.join(', ') : ''].filter(Boolean).join('; ') || po.join(', '));
   const F = 'js/tracks/balea.js,index.html,js/lang.js,tests/golden/races.json,docs/proge/balea.md,assets/tracks/balea.webp';
   const nd = lines(run('--kratek', 'balea', '--files', F, 'node', '--list')), br = lines(run('--kratek', 'balea', '--files', F, 'browser', '--list'));
-  const manj = (l, b) => po.filter(f => f.startsWith('browser/') === b).concat(b ? ['browser/lang.test.mjs'] : ['testne-proge.test.js', 'balea.test.js', 'lang.test.js']).filter(f => !l.includes(f));
+  const manj = (l, b) => po.filter(f => f.startsWith('browser/') === b).concat(b ? ['browser/lang.test.mjs'] : ['testne-proge.test.js', 'balea.test.js', 'lang.test.js', 'meni-jeziki.test.js']).filter(f => !l.includes(f));
   const mn = manj(nd.slice(1), false), mb = manj(br.slice(1), true), tujci = nd.slice(1).filter(f => f.startsWith('browser/')).concat(br.slice(1).filter(f => !f.startsWith('browser/')));
   check('--kratek balea: the tests over every track, the related tests (balea.test.js, lang), the frozen tracks\' guard; node and browser apart',
     /^the short round of balea \(PROGE\)/.test(nd[0] || '') && !mn.length && !mb.length && !tujci.length, [mn.length ? 'node lacks ' + mn.join(', ') : '', mb.length ? 'browser lacks ' + mb.join(', ') : '', tujci.length ? 'in the wrong list: ' + tujci.join(', ') : ''].filter(Boolean).join('; ') || `node ${nd.length - 1}, browser ${br.length - 1}`);
