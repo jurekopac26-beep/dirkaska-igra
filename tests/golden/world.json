@@ -1731,12 +1731,12 @@
   }
  },
  "vaoala": {
-  "meshes": 2058,
-  "verts": 889628,
-  "instances": 53681,
+  "meshes": 2059,
+  "verts": 889652,
+  "instances": 53720,
   "props": 103,
   "crowd": 213,
-  "world": "57df3919",
+  "world": "a03282d7",
   "propsHash": "fa0a0b68",
   "floor": "6c15eb7f/7224",
   "groups": {
@@ -1748,6 +1748,7 @@
    "ao:MeshBasicMaterial": "545c27f1",
    "tyremarks:MeshBasicMaterial": "5c7696de",
    "roadwear:MeshLambertMaterial": "5ba534d1",
+   "zivice0:MeshLambertMaterial": "88d678c8",
    "life:MeshLambertMaterial": "b0f83e99",
    "life:MeshBasicMaterial": "fd9f38fc"
   }
