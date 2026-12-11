@@ -3059,7 +3059,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('prvi-a').classList.remove('off'); $('prvi-b').classList.add('off');
     for (const b of document.querySelectorAll('#prvi-a [data-act="prvi-ctl"]')) b.classList.toggle('sel', b.dataset.v === S.control);
     $('prvi-pad').classList.toggle('off', !(Input.pad && Input.pad.on));
-    showScreen('prvi');
+    refreshSegs(); showScreen('prvi');   // (the language switch at the top: Slovenščina or English, the game's language; a foreign player's first screen)
   }
   function prviCtl(v) { if (!CTRL_NAME[v]) return; setOption('control', v); for (const b of document.querySelectorAll('#prvi-a [data-act="prvi-ctl"]')) b.classList.toggle('sel', b.dataset.v === S.control); }
   function prviTest() {   // the test drive (the driving school's frame: schoolStep, schoolHUD; prviTestEnd at PRVI_T s)
@@ -5304,7 +5304,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const hxSAt = (t) => { const a = hx.gs, u = clamp(t / GH_DT, 0, a.length - 1), k = Math.min(a.length - 2, Math.floor(u)); return a[k] + (a[k + 1] - a[k]) * (u - k); };   // the best run's road position at race time t
   function hxFrame(dt, P) {   // every HUD frame of a time trial
     const sp = track.startS + P.dist;
-    if (hx.turns) { const L = hx.turns, N = track.def.turns || L[L.length - 1].n; let k = 0; while (k < L.length && L[k].s <= sp) k++;
+    if (hx.turns) { const L = hx.turns, N = typeof track.def.turns === 'number' ? track.def.turns : L[L.length - 1].n;   // (def.turns: Pikes Peak's count; a circuit's is its apexes)
+      const st = track.open || P.dist < 0 ? sp : track.startS + P.dist % track.len; let k = 0; while (k < L.length && L[k].s <= st) k++;   // (a circuit: the counter starts again every lap)
       setText('h-turn', tr('OVINEK {0}/{1}', P.finished || k === L.length ? N : L[k].n, N)); }
     if (hx.gs) {   // ±0.00 until the green light; at the finish the exact final difference (as in the finish popup), held
       const racing = phase === 'racing' && !P.finished, tg = racing ? hxTimeAt(sp) : null;
