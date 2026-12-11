@@ -3,8 +3,9 @@
    js/world-batangas.js (the builder's hook LK.extra wrapped: what is here is laid out first, so the woods' palms, mangoes and bushes and the
    crowds keep clear of it, then js/world-batangas.js's own parts: the service roads, the buildings by the circuit, the horizon).
    Drawn: the houses 63-230 m from the track that js/world-batangas.js leaves out (136 OSM building=yes / house outlines, w306989499 ...
-     w455037481 in tools/obcestje/batangas.data.json), as boxes on their OSM outline (its length, width and heading): white or pale
-     render, a grey or rusty red roof, as js/world-batangas.js has them; the orchard w975562695 (OSM landuse=orchard, 5.8 ha, 102 m and
+     w455037481, and the school's last two, 231-234 m out: 138 in tools/obcestje/batangas.data.json), as boxes on their OSM outline
+     (its length, width and heading): white or pale render, a grey or rusty red roof, as js/world-batangas.js has them;
+     the orchard w975562695 (OSM landuse=orchard, 5.8 ha, 102 m and
      more from the track): its trees in rows 8 m apart along its long side, each where the canopy map has a canopy over the spot
      (Meta / WRI 1 m canopy height, its 10 m means in tools/batangas/chm.png; under 2 m: an open spot, no tree), as tall as that canopy
      and 2 m more (4-13 m: the cell's mean takes in the gaps between the crowns), a broadleaf fruit tree (js/world-batangas.js' mango).
@@ -12,10 +13,13 @@
      (3.2 m, 5.5 m over 100 m², 7.5 m over 500 m², 9 m over 2000 m²); the orchard's trees mangoes, its rows 8 m apart.
    Kept open (docs/realizem.md: only from sources): the orchard's edge (3 m) and the spots round its six houses; the woods' own trees
      stay out of the orchard (its rows, its open spots).
-   Not drawn: the farmyard, the school, the resort and its gate (tools/obcestje/batangas.data.json: another time); the buildings by the
-     circuit (js/world-batangas.js' own).
-   Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-23; the canopy height map (Meta / WRI, CC BY 4.0, as
-   tools/batangas/batangas.json has it); metres, origin = the start line, x east, z south (tools/batangas/batangas.json's lat0/lon0).
+   Not drawn: the farmyards (OSM landuse=farmyard, 224 m and more out; their buildings 409 m and more, where none of the village's are
+     drawn, and the five farther ones past the land cover's 600 m); the resort's gate (a barrier=gate node, no kind or height); the
+     buildings by the circuit (js/world-batangas.js' own; the resort's two: one there, one here). The school (OSM amenity=school
+     w768049118, 170 m out): its six buildings, four of them 177-224 m out among the houses, two here.
+   Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-11-23 (checked 2026-12-06: the same); the canopy height
+   map (Meta / WRI, CC BY 4.0, as tools/batangas/batangas.json has it); metres, origin = the start line, x east,
+   z south (tools/batangas/batangas.json's lat0/lon0).
    ===================================================================================================================================== */
 (function () {
   'use strict';
@@ -37,7 +41,8 @@
     56.1,85.7,8.8,7.8,61,4.3,144.2,5.5,5.3,155,-13.3,118.6,3.5,3,61,-34.4,130.2,15.2,5.5,146,-24.1,138.3,8.7,7.6,61,-31.8,140.6,4,3.5,147,-62.8,223.3,10.5,5.5,63,-69.9,211.5,7.5,5.1,153,-80.2,184.3,12.7,12,147,-201.5,216.3,9.9,3.6,178,
     -548.1,168.3,4.9,3.6,104,-537.9,165.1,16,12.3,104,-532,153.4,7.6,5.8,105,-546.3,149.9,13.2,9.3,16,-549.3,160.4,12.6,8.2,16,-560,157.1,7.6,6.2,2,-569.2,157.2,8.8,6.3,90,-567.7,168.2,14.1,8.6,16,-516.3,164.2,11.6,11.3,20,-519.7,181.9,15.8,12.3,11,
     -495.7,195.2,15.9,12.5,106,-524.2,200.5,4.2,3.1,101,-543.3,189.2,13.5,9.5,6,-539.7,197.7,7.5,4.7,6,-547.7,197.2,3.6,3.3,9,-565.1,184,16.4,14.4,103,-577,189.4,6,3.4,6,-566,198.1,9.9,5,2,-503.8,237.6,7.8,7.2,10,199.5,146.5,4.7,3.6,158,
-    193.4,122.7,10.4,9.8,67,218.1,103.3,9.1,6.7,156,207,104.6,3.7,3.1,156,199.5,107.7,3.4,2.8,155,200.2,99.6,12,9.9,156,191.6,82.2,15.7,12.8,63
+    193.4,122.7,10.4,9.8,67,218.1,103.3,9.1,6.7,156,207,104.6,3.7,3.1,156,199.5,107.7,3.4,2.8,155,200.2,99.6,12,9.9,156,191.6,82.2,15.7,12.8,63,
+    460.7,-159.8,13.5,12.5,60,455.7,-178.2,20.9,10.4,58   // (the school's two buildings 231-234 m out, w454242473 and w454242474)
   ];
   // the orchard w975562695: the rows along its long side from its corner (ax, az), 8 m apart; each row [row, first spot, the canopy
   // over each spot 8 m apart (m, '0' an open spot, 'a' 10 m ...)]
