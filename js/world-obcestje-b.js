@@ -20,13 +20,13 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.obcestje) return;
-  const OFF = { smerRed: Infinity, smerGost: Infinity, puscR: 0 };
+  const OFF = { smerRed: Infinity, smerGost: Infinity, puscR: 0, robnik: 'b' };   // robnik 'b': the kerb profile the user chose 11. 12. 2026 (#1537)
   Object.assign(World.obcestje.PROGE, {
     hiva: Object.assign({ slog: 'it' }, OFF),
     hakone: Object.assign({ slog: 'it', osm: [[-229.2, 188.0, 0, 1], [-358.7, 218.1, 0, 1], [-641.6, 105.9, 0, 1], [-659.8, 104.2, 0, 1], [-724.5, 67.7, 0, 1],
       [-833.4, 100.9, 0, 1], [-2876.8, -498.5, 0, 1], [-4011.9, -1143.2, 0, 1], [-4111.9, -1242.5, 0, 1], [-4139.7, -1251.6, 0, 1], [-4261.0, -1208.0, 0, 1],
       [-4658.8, -722.9, 0, 1], [-6248.2, 3075.6, 0, 1], [-4648.7, 3299.1, 0, 1], [65.2, 433.1, 0, 1], [367.8, 115.4, 0, 1], [370.8, -21.6, 0, 1]] }, OFF),
-    koli: Object.assign({ slog: 'it', osm: [[912.7, 586.0, 0, 0]] }, OFF),
+    koli: Object.assign({ slog: 'it', sneg: true, osm: [[912.7, 586.0, 0, 0]] }, OFF),
   });
   /* osm [x, z, kind, x] (the nodes in the track's own x, z) to onRoad [s, kind, x]: s of the nearest sample, so a lap's arc length cannot drift them */
   World.obcestje.osmS = function (T, id) {

@@ -51,7 +51,13 @@
     }
     const gapAt = (i, side) => (side > 0 ? T.br[i] : T.bl[i]) - T.wAt(i);
     const kerbAt = (i, side) => det >= 1 && nas[i] && !o.brez(i) && gapAt(i, side) >= 0.8;
-    const kerbRow = (gr, i, side) => { const w = T.wAt(i); let p = [Pt(i, side * (w + 0.03), -0.02), Pt(i, side * (w + 0.03), 0.13), Pt(i, side * (w + 0.21), 0.13), Pt(i, side * (w + 0.21), -0.1)], c = [KERB, KERBT, KERBT, KERB]; if (side < 0) { p = p.reverse(); c = c.reverse(); } return gr.row(p, c); };
+    /* the kerb's profile (P.robnik): 'a' (default, Livorno and the rest) 13 cm, a sharp edge, 4 points; 'b' (group B, the user's choice 11. 12. 2026)
+       15 cm with a 4 cm chamfer on the road side, 5 points, and a run's last ~1.5 m sloping down to the ground (f); P.sneg (Koli): a dark face, a snowy top */
+    const RB = P.robnik === 'b', SNC = [0.2, 0.2, 0.22], SNT = [0.93, 0.94, 0.97], RW = RB ? 4 : 3;
+    const kerbRow = (gr, i, side, f = 1) => { const w = T.wAt(i); let p, c;
+      if (RB) { const h = 0.15 * f, k = 0.04 * f; p = [Pt(i, side * (w + 0.03), -0.02), Pt(i, side * (w + 0.03), h - k), Pt(i, side * (w + 0.03 + k), h), Pt(i, side * (w + 0.21), h), Pt(i, side * (w + 0.21), -0.1)]; c = P.sneg ? [SNC, SNC, SNT, SNT, SNT] : [KERB, KERB, KERBT, KERBT, KERB]; }
+      else { p = [Pt(i, side * (w + 0.03), -0.02), Pt(i, side * (w + 0.03), 0.13), Pt(i, side * (w + 0.21), 0.13), Pt(i, side * (w + 0.21), -0.1)]; c = [KERB, KERBT, KERBT, KERB]; }
+      if (side < 0) { p = p.reverse(); c = c.reverse(); } return gr.row(p, c); };
     /* a flat convex shape in a sign's plane: centre c, u (to the viewer's right) and v (up) in metres, pushed d toward the viewer */
     const lik = (gr, F, pts, col, d) => { const r = gr.row(pts.map(([u, v]) => [F.x + F.ux * u - F.fx * d, F.y + v, F.z + F.uz * u - F.fz * d]), pts.map(() => col)); for (let k = 1; k + 1 < pts.length; k++) gr.I.push(r, r + k, r + k + 1); };
     const krog = (n, r, rot) => { const a = []; for (let k = 0; k < n; k++) { const t = rot + k * 2 * Math.PI / n; a.push([Math.sin(t) * r, Math.cos(t) * r]); } return a; };
@@ -112,7 +118,8 @@
     }
     const dodaj = (gr, i0, i1) => {
       for (const side of [-1, 1]) { let prev = -1;
-        for (let ii = i0; ii <= i1; ii++) { const i = ii % N; if (!kerbAt(i, side)) { prev = -1; continue; } const r = kerbRow(gr, i, side); if (prev >= 0) { gr.link(prev, r, 0, 3); ST.robM += ds; } prev = r; } }
+        for (let ii = i0; ii <= i1; ii++) { const i = ii % N; if (!kerbAt(i, side)) { prev = -1; continue; } let f = 1; if (RB) { let d = 99; for (let k = 0; k <= 3; k++) if (!kerbAt((i + k) % N, side) || !kerbAt((i - k + N) % N, side)) { d = k - 1; break; } f = Math.min(1, d * ds / 1.5); }
+          const r = kerbRow(gr, i, side, f); if (prev >= 0) { gr.link(prev, r, 0, RW); ST.robM += ds; } prev = r; } }
       for (let i = i0; i < i1; i++) { const L = tocke.get(i); if (L) for (const f of L) f(gr); }
     };
     return (API.zadnje = { dodaj, nas, R, mesta });
