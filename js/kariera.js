@@ -46,7 +46,10 @@
   // a track's stage by its length (km of a lap; a road: from the start to the finish): up to the first bound stage 1, … ; from DOLGA on
   // the long tracks' cup in stage 4. Fitted to the plan's table (19. 11.)
   const MEJE = { krog: [2.6, 4.7], cesta: [2.2, 3.7] }, DOLGA = 8;
-  const NAJVEC = 6;                                     // races in a cup at most: more tracks of one kind and stage make another cup
+  const NAJVEC = 6;                                     // races in a cup at most (stage 4's long tracks and time trials): more make another cup
+  // the championships of stages 1–3 (Matej 5. 12. in 9. 12., 11. 12.: exactly 5/6/7 races): floor(n / size) cups of a kind and stage of exactly
+  // that many (by length), the tracks left over (the longest) single races of the stage; fewer tracks than the size: one cup of them all
+  const PRVENSTVA = [5, 6, 7];
   const LEGENDE = ['bathurst', 'spa', 'rbring', 'nring'];   // the hand-made exceptions: the Legends cup (stage 4); Suzuka is a test track
   const FINALE_N = 8, FINALE_DIFF = 3;                  // kariera-7: the final's circuits (round the continents) and its difficulty
   const ODKLEP = 2;                                     // kariera-3: in the first three of this many cups of a stage opens the next
@@ -147,6 +150,13 @@
     for (let c = 0; c < k; c++) { const n = Math.floor(ids.length / k) + (c < ids.length % k ? 1 : 0); out.push(ids.slice(i, i + n)); i += n; }
     return out.filter(x => x.length);
   }
+  // stages 1–3 (PRVENSTVA): cups of exactly n races (shortest first), the rest left over (ostanek: single races)
+  function razdeliN(ids, n) {
+    if (ids.length <= n) return { parts: ids.length ? [ids.slice()] : [], ostanek: [] };
+    const k = Math.floor(ids.length / n), parts = [];
+    for (let c = 0; c < k; c++) parts.push(ids.slice(c * n, (c + 1) * n));
+    return { parts, ostanek: ids.slice(k * n) };
+  }
 
   // a track's modes (Core's def.modes; none: a circuit races, a time trial is one): can it race (a single race, a duel), can it be a time trial
   // with medals (Atlas' kronometer: the place is the medal)
@@ -177,9 +187,10 @@
     const sort = (ids) => ids.slice().sort((a, b) => L.get(a) - L.get(b) || (a < b ? -1 : 1));
     const pokali = [];
     const dodaj = (o) => { o.tracks = o.tracks.slice(); o.km = Math.round(o.tracks.reduce((s, id) => s + L.get(id) * Math.max(1, o.laps || byId.get(id).laps || 1), 0) * 10) / 10; pokali.push(o); };   // (km: a cup's own laps first, the long tracks' one)
-    const S = (n) => STOPNJE[n - 1];
+    const S = (n) => STOPNJE[n - 1], ostanki = { 1: [], 2: [], 3: [] };   // (ostanki: a stage's tracks in no cup, its single races)
     for (let s = 1; s <= 3; s++) for (const v of ['krog', 'cesta']) {
-      const ids = sort(T.filter(d => !LEGENDE.includes(d.id) && !led(d) && vrsta(d) === v && stopnjaProge(d) === s).map(d => d.id)), parts = razdeli(ids);
+      const ids = sort(T.filter(d => !LEGENDE.includes(d.id) && !led(d) && vrsta(d) === v && stopnjaProge(d) === s).map(d => d.id)), r0 = razdeliN(ids, PRVENSTVA[s - 1]), parts = r0.parts;
+      ostanki[s].push(...r0.ostanek);
       parts.forEach((p, i) => {
         const r = parts.length > 1 ? rimske[i + 1] : '';
         dodaj({ id: 's' + s + '-' + v + (parts.length > 1 ? '-' + (i + 1) : ''), stopnja: s, vrsta: v, diff: S(s).diff, tracks: p,
@@ -217,7 +228,8 @@
     const posamezne = [], stopnje = [], prej = new Set(), zv = [];   // (prej: the tracks of the stages before: another track if there is one; zv: a stage's stars without its class cups)
     STOPNJE.forEach((st, si) => {
       const s = st.n, cups = pokali.filter(p => p.stopnja === s), cls = razredi.filter(r => r.stopnja === s);
-      const need = Math.max(VRSTE_POS.length, VELIKOST[si] - cups.length - cls.length);   // (proge3-kariera: room for a race, a time trial and a duel; a stage with more cups grows)
+      const ost = sort((ostanki[s] || []).filter(id => canRace(byId.get(id))));   // (the tracks left over from the championships: every one a single race)
+      const need = Math.max(VRSTE_POS.length, ost.length + (ost.some(id => canTT(byId.get(id))) ? 0 : 1), VELIKOST[si] - cups.length - cls.length);   // (no leftover with medals: the time trial another track)   // (proge3-kariera: room for a race, a time trial and a duel; a stage with more cups grows)
       const pool = sort(T.filter(d => !led(d) && (s <= 4 ? stopnjaProge(d) === s : stopnjaProge(d) >= 3 && !fin.includes(d.id))).map(d => d.id)), used = new Set(), mine = [];
       const ledene = s === 3 ? sort(T.filter(d => led(d) && canRace(d) && !fin.includes(d.id)).map(d => d.id)) : [];   // (an ice track: stage 3's single race, first of its events)
       const posamezna = (id, kind) => {
@@ -231,6 +243,10 @@
       };
       ledene.slice(0, need).forEach(id => posamezna(id, 'dirka'));
       for (let k = mine.length; k < need && used.size < pool.length; k++) {
+        const kk = VRSTE_POS[k % VRSTE_POS.length], o = ost.find(id => !used.has(id) && (kk === 'kronometer' ? canTT : canRace)(byId.get(id)));
+        if (o) { used.add(o); posamezna(o, kk); continue; }
+        const o2 = kk === 'kronometer' && mine.some(e => e.kind === 'kronometer') && ost.find(id => !used.has(id));   // (the stage has its time trial: a leftover a race)
+        if (o2) { used.add(o2); posamezna(o2, 'dirka'); continue; }   // (a leftover first, in the kind of its turn)
         const want = Math.min(pool.length - 1, Math.floor(pool.length * (k + 0.5) / need));
         const near = (ok) => { let b = -1; pool.forEach((id, i) => { if (!used.has(id) && ok(byId.get(id)) && (b < 0 || Math.abs(i - want) < Math.abs(b - want))) b = i; }); return b; };
         const pick = (ok) => { const i = near(d => ok(d) && !prej.has(d.id)); return i >= 0 ? i : near(ok); };
@@ -240,6 +256,7 @@
         used.add(pool[i]);
         posamezna(pool[i], kind);
       }
+      ost.filter(id => !used.has(id)).forEach(id => { used.add(id); posamezna(id, 'dirka'); });   // (a leftover no turn took: a race all the same)
       // the stage's order (the valley's road): a single event, a cup, … in turn, the class cups last
       const dog = [], a = mine.slice(), b = cups.slice();
       while (a.length || b.length) { if (a.length) dog.push(a.shift()); if (b.length) dog.push(b.shift()); }
@@ -336,7 +353,8 @@
      careerPay, so the earnings and the garage's wallet follow) and saves the career. Pure ---- */
   const cupOf = (P, id) => P.vse.find(c => c.id === id) || null;
   // (an ice track, in no cup: the stage of its single race)
-  const stopnjaOf = (P, trackId) => { const c = P.pokali.find(x => x.tracks.includes(trackId) && x.stopnja >= 1) || (P.posamezne || []).find(x => x.tracks.includes(trackId) && x.stopnja >= 1); return c ? c.stopnja : 0; };
+  // (a track's stage: its own cup's, else its first single race's (PRVENSTVA: a leftover), the final last)
+  const stopnjaOf = (P, trackId) => { const ima = x => x.tracks.includes(trackId) && x.stopnja >= 1, c = P.pokali.find(x => ima(x) && x.vrsta !== 'finale') || (P.posamezne || []).find(ima) || P.pokali.find(ima); return c ? c.stopnja : 0; };
   // the end of an event (a cup's final standings; a single event's place; a time trial's medal: gold 1, silver 2, bronze 3, none 4): the
   // player's place. More stars than before pay the difference of the coins; the stage that opens with them its gift. Also: zvezdice { prej,
   // zdaj } and stopnja { prej, zdaj } (the menu's result screen)
@@ -401,7 +419,7 @@
     };
   }
 
-  const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
+  const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
     VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;

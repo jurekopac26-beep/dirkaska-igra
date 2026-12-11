@@ -33,10 +33,12 @@ function pravilo(Q, tracks, cats) {
   const err = [], T = (tracks || []).filter(K.prava), D = new Map(T.map(d => [d.id, d])), L = new Map(T.map(d => [d.id, K.km(d)]));
   const leg = (id) => K.LEGENDE.includes(id), ord = (a, b) => L.get(a) - L.get(b) || (a < b ? -1 : 1);
   const kmOf = (c) => Math.round(c.tracks.reduce((s, id) => s + (L.get(id) || 0) * Math.max(1, c.laps || (D.get(id) || {}).laps || 1), 0) * 10) / 10;
-  // every real track in one cup exactly (the final aside); nothing else on the path; the ids unique
+  // every real track in one cup at most (the final aside), else a single race; nothing else on the path; the ids unique
   const cnt = new Map();
   for (const c of Q.pokali) if (c.vrsta !== 'finale') for (const id of c.tracks) cnt.set(id, (cnt.get(id) || 0) + 1);
-  for (const d of T) if ((cnt.get(d.id) || 0) !== (d.ice ? 0 : 1)) err.push(d.id + ' in ' + (cnt.get(d.id) || 0) + ' cups');
+  // (stages 1–3, PRVENSTVA: a track left over from the championships is in no cup, a single race of its stage)
+  const sama = new Set((Q.posamezne || []).flatMap(e => e.tracks));
+  for (const d of T) { const n = cnt.get(d.id) || 0; if (d.ice ? n : n > 1 || (!n && !sama.has(d.id))) err.push(d.id + ' in ' + n + ' cups'); }
   // an ice track (def.ice; the decision kariera-envalira-791): in no cup, stage 3's single race (its first event)
   for (const d of T.filter(d => d.ice)) {
     const e = (Q.posamezne || []).filter(x => x.tracks.includes(d.id));
@@ -48,7 +50,7 @@ function pravilo(Q, tracks, cats) {
   // most NAJVEC (the longer parts first), the ids and names numbered (the first part plain, then II, III …), the stage's difficulty
   const grupe = [];
   for (let s = 1; s <= 3; s++) for (const v of ['krog', 'cesta']) {
-    grupe.push({ key: 's' + s + '-' + v, s, v, cups: Q.pokali.filter(c => c.stopnja === s && c.vrsta === v), want: T.filter(d => !leg(d.id) && !d.ice && K.vrsta(d) === v && K.stopnjaProge(d) === s),
+    grupe.push({ key: 's' + s + '-' + v, s, v, n: K.PRVENSTVA[s - 1], cups: Q.pokali.filter(c => c.stopnja === s && c.vrsta === v), want: T.filter(d => !leg(d.id) && !d.ice && K.vrsta(d) === v && K.stopnjaProge(d) === s),
       name: (k, m) => (v === 'krog' ? 'Pokal dirkališč' : 'Pokal cest') + (m > 1 ? rim(k) : '') + ' · ' + S[s - 1].name,
       en: (k, m) => (v === 'krog' ? 'Circuit Cup' : 'Road Cup') + (m > 1 ? rim(k) : '') + ' · ' + S[s - 1].en });
   }
@@ -58,9 +60,17 @@ function pravilo(Q, tracks, cats) {
     name: (k, m) => 'Kronometri' + (m > 1 ? rim(k) : ''), en: (k, m) => 'Time trials' + (m > 1 ? rim(k) : '') });
   for (const g of grupe) {
     const m = g.cups.length, sizes = g.cups.map(c => c.tracks.length), want = g.want.map(d => d.id).sort(ord);
-    if (m !== Math.ceil(want.length / K.NAJVEC)) err.push(g.key + ': ' + m + ' cups for ' + want.length + ' tracks');
-    if (g.cups.flatMap(c => c.tracks).join() !== want.join()) err.push(g.key + ': not its tracks by length');
-    if (sizes.some((x, i) => x < 1 || x > K.NAJVEC || (i && x > sizes[i - 1])) || (m && Math.max(...sizes) - Math.min(...sizes) > 1)) err.push(g.key + ': parts ' + sizes);
+    if (g.n) {   // stages 1–3 (PRVENSTVA, 11. 12.): floor(tracks / n) cups of exactly n (fewer tracks: one cup of them all), the longest left over single races of the stage
+      const k = want.length <= g.n ? (want.length ? 1 : 0) : Math.floor(want.length / g.n), v = k * (want.length <= g.n ? want.length : g.n);
+      if (m !== k) err.push(g.key + ': ' + m + ' cups for ' + want.length + ' tracks');
+      if (g.cups.flatMap(c => c.tracks).join() !== want.slice(0, v).join()) err.push(g.key + ': not its tracks by length');
+      if (want.length > g.n && sizes.some(x => x !== g.n)) err.push(g.key + ': parts ' + sizes + ', not ' + g.n);
+      for (const id of want.slice(v)) if (!(Q.posamezne || []).some(e => e.stopnja === g.s && e.tracks.includes(id))) err.push(g.key + ': ' + id + ' left over, not a single race of the stage');
+    } else {
+      if (m !== Math.ceil(want.length / K.NAJVEC)) err.push(g.key + ': ' + m + ' cups for ' + want.length + ' tracks');
+      if (g.cups.flatMap(c => c.tracks).join() !== want.join()) err.push(g.key + ': not its tracks by length');
+      if (sizes.some((x, i) => x < 1 || x > K.NAJVEC || (i && x > sizes[i - 1])) || (m && Math.max(...sizes) - Math.min(...sizes) > 1)) err.push(g.key + ': parts ' + sizes);
+    }
     g.cups.forEach((c, i) => {
       if (c.id !== g.key + (m > 1 ? '-' + (i + 1) : '') || c.name !== g.name(i + 1, m) || c.en.name !== g.en(i + 1, m)) err.push(c.id + ': ' + c.name + ' / ' + c.en.name);
       if (c.stopnja !== g.s || c.diff !== S[g.s - 1].diff) err.push(c.id + ': stage ' + c.stopnja + ', diff ' + c.diff);
@@ -118,7 +128,8 @@ function pravilo(Q, tracks, cats) {
     const want = [], a = mine.slice(), b = cups.slice();
     while (a.length || b.length) { if (a.length) want.push(a.shift()); if (b.length) want.push(b.shift()); }
     if (st.dogodki.join() !== want.concat(cls).map(x => x.id).join()) err.push('stage ' + s + ': its events ' + st.dogodki);
-    if (mine.length > Math.max(K.VRSTE_POS.length, K.VELIKOST[i] - cups.length - cls.length)) err.push('stage ' + s + ': ' + mine.length + ' single events');
+    const ostN = mine.filter(e => !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !(D.get(e.tracks[0]) || {}).ice).length;   // (PRVENSTVA: the leftovers, a single race each)
+    if (mine.length > Math.max(K.VRSTE_POS.length, K.VELIKOST[i] - cups.length - cls.length, ostN + 1)) err.push('stage ' + s + ': ' + mine.length + ' single events');
     if (new Set(mine.map(e => e.tracks[0])).size !== mine.length) err.push('stage ' + s + ': a track twice');
     for (const e of mine) {
       const t = D.get(e.tracks[0]), ts = t ? K.stopnjaProge(t) : 0;
@@ -174,15 +185,23 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
     && K.celina({ name: 'Z' }) === 'drugo' && K.celina({ en: { name: 'W, Atlantis' } }) === 'drugo');
 }
 
+// a stage's events: VELIKOST, more when its cups and class cups leave no room for a race, a time trial and a duel, or for its leftovers
+// (PRVENSTVA: a single race each; one more when none of them has medals: the time trial another track)
+function velikost(Q, st, i) {
+  const ob = Q.pokali.filter(c => c.stopnja === st.n).length + Q.razredi.filter(r => r.stopnja === st.n).length;
+  const ost = Q.posamezne.filter(e => e.stopnja === st.n && !Q.pokali.some(c => c.vrsta !== 'finale' && c.tracks.includes(e.tracks[0])) && !Q.posamezne.some(x => x.stopnja < st.n && x.tracks[0] === e.tracks[0]) && !(byId.get(e.tracks[0]) || {}).ice);
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1));
+}
+
 /* ---- the real path ---- */
 {
   const e = pravilo(P, C.TRACKS, C.CATS);
-  check('the real path keeps the rule: every real track in one cup of its kind and stage, by length, split evenly (≤ ' + K.NAJVEC + '), the km, names, ids, difficulties, the Legends, the final, the class cups',
+  check('the real path keeps the rule: every real track in one cup of its kind and stage, by length, stages 1–3 exactly ' + K.PRVENSTVA.join('/') + ' (the rest single races), stage 4 split evenly (≤ ' + K.NAJVEC + '), the km, names, ids, difficulties, the Legends, the final, the class cups',
     !e.length, e.slice(0, 6).join(' | '));
   check('the difficulties: the stages ' + S.map(s => s.diff).join('/') + ', the final 3 (stage 5), the class cups 1, two a stage', J(S.map(s => s.diff)) === '[0,1,2,2,3]' && cupIn(P, 's4-finale').diff === 3
     && cupIn(P, 's4-finale').stopnja === 5 && P.razredi.every(r => r.diff === 1) && S.every(st => P.razredi.filter(r => r.stopnja === st.n).length === 2));
   check('Atlas on the real path: ' + P.stopnje.map(st => st.dogodki.length).join('/') + ' events (' + P.vse.length + '; ' + P.posamezne.length + ' single, ' + P.pokali.length + ' cups, ' + P.razredi.length
-    + ' class cups), ' + P.max + '★, the thresholds ' + P.pragovi.join('/'), P.stopnje.every((st, i) => st.dogodki.length === Math.max(K.VELIKOST[i], st.pokali.length + P.razredi.filter(r => r.stopnja === st.n).length + K.VRSTE_POS.length))
+    + ' class cups), ' + P.max + '★, the thresholds ' + P.pragovi.join('/'), P.stopnje.every((st, i) => st.dogodki.length === velikost(P, st, i))
     && P.max === 3 * P.vse.length && J(P.pragovi) === J(K.PRAG));
   check('the numbering (the plan\'s »Pokal cest · Klub«): a first part plain, a second » II«, never » I« (fixed: it began at » II«)',
     P.pokali.some(c => c.name === 'Pokal cest · Klub' && c.en.name === 'Road Cup · Club') && !P.vse.some(c => / I( ·|$)/.test(c.name) || / I( ·|$)/.test(c.en.name)), P.pokali.map(c => c.name).join(', '));
@@ -197,9 +216,9 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
 
 /* ---- made-up paths ---- */
 {
-  const T13 = C.TRACKS.concat(kopije('kildare', 13, 'nova-k')), P13 = K.pot(T13, C.CATS), e = pravilo(P13, T13, C.CATS);
+  const T13 = C.TRACKS.concat(kopije('kildare', 14, 'nova-k')), P13 = K.pot(T13, C.CATS), e = pravilo(P13, T13, C.CATS);
   const s1 = P13.pokali.filter(c => c.stopnja === 1 && c.vrsta === 'krog');
-  check('13 new short circuits: the rule holds, the circuit cup of stage 1 in ' + s1.length + ' parts (Pokal dirkališč · Začetnik, … II, III, IV; Circuit Cup IV · Rookie)',
+  check('14 new short circuits (20, 4 cups of 5): the rule holds, the circuit cup of stage 1 in ' + s1.length + ' parts (Pokal dirkališč · Začetnik, … II, III, IV; Circuit Cup IV · Rookie)',
     !e.length && s1.length >= 4 && s1[0].id === 's1-krog-1' && s1[0].name === 'Pokal dirkališč · Začetnik' && s1[1].name === 'Pokal dirkališč II · Začetnik' && s1[3].name === 'Pokal dirkališč IV · Začetnik' && s1[3].en.name === 'Circuit Cup IV · Rookie',
     e.slice(0, 3).join(' | ') || s1.map(c => c.name).join(', '));
   const T2 = C.TRACKS.concat(kopije('caracoles', 7, 'nova-d'), kopije('harju', 3, 'nova-t')), P2 = K.pot(T2, C.CATS), e2 = pravilo(P2, T2, C.CATS);
@@ -267,11 +286,11 @@ const darilaOk = (g) => { const want = []; for (let s = g.igral ? 2 : g.o0 + 1; 
     P.pragovi[1] === 9 && !gift(g1).length && !gift(g2).length && !gift(g3).length && K.odprta(g3.career.pot, P) === 1
     && J(gift(g4).map(x => [x.id, x.name, x.en, x.amount])) === J([['stopnja:2', 'Nova stopnja · Klub', 'New stage · Club', N.stopnja[2]]]) && g4.career.pot.stopnja === 2 && K.odprta(g4.career.pot, P) === 2
     && g4.stopnja.prej === 1 && g4.stopnja.zdaj === 2 && g4.zvezdice.prej === 0 && g4.zvezdice.zdaj === 2 && !gift(g5).length && amt(g5, k1) === N.pokal[1][0] - N.pokal[1][1]);
-  // the path cups of stages 2 and 3 won with the saved stage 1 (the stars open stage 3 or, with 9/20/33/46, further)
-  const won = Object.fromEntries(P.stopnje[1].pokali.concat(P.stopnje[2].pokali).map(id => [id, 1])), odd = { v: 2, on: true, pot: { stopnja: 1, pokali: won } };
+  // the path cups of stages 2–4 won with (PRVENSTVA: fewer cups) the saved stage 1 (the stars open stage 3 or, with 9/20/33/46, further)
+  const won = Object.fromEntries(P.stopnje[1].pokali.concat(P.stopnje[2].pokali, P.stopnje[3].pokali).map(id => [id, 1])), odd = { v: 2, on: true, pot: { stopnja: 1, pokali: won } };
   const o3 = K.odprta(odd.pot, P), m1 = pay(odd, k1, 1), om = K.odprta(m1.career.pot, P), want = [];
   for (let s = 2; s <= om; s++) want.push('stopnja:' + s);
-  check('an odd save (stages 2 and 3 won with the saved stage 1; the stars open stage ' + o3 + '): the missing gifts at its next event, at once, each once; never again',
+  check('an odd save (stages 2–4 won with the saved stage 1; the stars open stage ' + o3 + '): the missing gifts at its next event, at once, each once; never again',
     o3 >= 3 && om >= o3 && J(gift(m1).map(x => x.id)) === J(want) && gift(m1).reduce((s, x) => s + x.amount, 0) === want.reduce((s, x) => s + N.stopnja[+x.split(':')[1]], 0)
     && m1.career.pot.stopnja === om && m1.stopnja.prej === 1 && m1.stopnja.zdaj === om && [k1, k2].every(k => gift(pay(m1.career, k, 1)).every(x => !want.includes(x.id))));   // (never again: a later star can open the next stage, 33★ with 9/20/33/46)
   const x1 = pay({ v: 2, pot: { stopnja: 3 } }, k1, 1), x2 = pay(x1.career, k2, 1);

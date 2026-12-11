@@ -14,7 +14,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 
 const real = C.TRACKS.filter(d => !d.test && !d.pending), byId = new Map(C.TRACKS.map(d => [d.id, d]));
 const P = K.pot(C.TRACKS, C.CATS);
-const onPath = new Set(P.pokali.concat(P.posamezne.filter(e => e.stopnja === 3 && e.kind === 'dirka')).flatMap(c => c.tracks)),   // (an ice track: stage 3's single race, in no cup)
+const onPath = new Set(P.pokali.concat(P.posamezne).flatMap(c => c.tracks)),   // (an ice track, a track left over from the championships: a single race, in no cup)
   inClass = new Set(P.razredi.flatMap(c => c.tracks));
 
 /* ---- the path: only the real tracks, every one of them ---- */
@@ -22,12 +22,15 @@ check('every real track is on the path', real.every(d => onPath.has(d.id)), real
 const nu = [...onPath, ...inClass].filter(id => !byId.has(id) || byId.get(id).test || byId.get(id).pending);
 check('no test or pending track on the path or in a class cup', !nu.length, nu.join(', '));
 // (proge3-kariera: a stage VELIKOST events, more when its cups and class cups leave no room for a race, a time trial and a duel)
-const velikost = (s, i) => Math.max(K.VELIKOST[i], s.pokali.length + P.razredi.filter(r => r.stopnja === s.n).length + K.VRSTE_POS.length);
+// (PRVENSTVA: and room for the tracks left over from its championships, a single race each; one more when none has medals)
+const velikost = (s, i) => { const ob = s.pokali.length + P.razredi.filter(r => r.stopnja === s.n).length, cupT = new Set(P.pokali.filter(c => c.vrsta !== 'finale').flatMap(c => c.tracks));
+  const ost = P.posamezne.filter(e => e.stopnja === s.n && !cupT.has(e.tracks[0]) && !byId.get(e.tracks[0]).ice && !P.posamezne.some(x => x.stopnja < s.n && x.tracks[0] === e.tracks[0]));
+  return Math.max(K.VELIKOST[i], ob + K.VRSTE_POS.length, ob + ost.length + (ost.some(e => e.kind === 'kronometer') ? 0 : 1)); };
 check('5 stages of ' + K.VELIKOST.join('/') + ' events at least (' + P.vse.length + '), room for 3 single events, stages 1–4 with 2 cups at least, stage 5 the final', P.stopnje.length === 5
   && P.vse.length === P.stopnje.reduce((a, s) => a + s.dogodki.length, 0)
   && P.stopnje.every((s, i) => s.dogodki.length === velikost(s, i) && (s.n === 5 ? s.pokali.join() === 's4-finale' : s.pokali.length >= 2)), P.stopnje.map(s => s.dogodki.length + ':' + s.pokali.length).join('/'));
-const sizes = P.pokali.filter(c => c.vrsta !== 'finale').filter(c => c.tracks.length < 3 || c.tracks.length > K.NAJVEC);
-check('a stage cup has 3–6 races', !sizes.length, sizes.map(c => c.id + ':' + c.tracks.length).join(', '));
+const sizes = P.pokali.filter(c => c.vrsta !== 'finale').filter(c => c.tracks.length < 3 || c.tracks.length > (c.stopnja <= 3 ? K.PRVENSTVA[c.stopnja - 1] : K.NAJVEC));
+check('a stage cup has 3 races to its size (5/6/7, stage 4 6)', !sizes.length, sizes.map(c => c.id + ':' + c.tracks.length).join(', '));
 const fin = P.pokali.find(c => c.id === 's4-finale');
 check('the final: stage 5, 8–10 circuits, from 5 continents at least', fin && fin.stopnja === 5 && fin.tracks.length >= 8 && fin.tracks.length <= 10 && new Set(fin.tracks.map(id => K.celina(byId.get(id)))).size >= 5
   && fin.tracks.every(id => K.vrsta(byId.get(id)) === 'krog'), fin && fin.tracks.join(','));
@@ -82,10 +85,10 @@ for (const id of ['kildare', 'tianmen', 'livorno']) {
   check('a new real track joins the path', P2.pokali.some(c => c.tracks.includes('nova-x')));
   const P3 = K.pot(C.TRACKS.concat([Object.assign({}, nova, { test: true }), Object.assign({}, nova, { id: 'nova-y', pending: true })]), C.CATS);
   check('a new test or pending track does not', !P3.vse.some(c => c.tracks.includes('nova-x') || c.tracks.includes('nova-y')));
-  // seven more tracks of one stage: another cup of the same stage, the cups still 3–6
+  // seven more tracks of one stage: another cup of the same stage, the cups still 3 to the stage size
   const more = [1, 2, 3, 4, 5, 6, 7].map(i => Object.assign({}, byId.get('kildare'), { id: 'nova-k' + i }));
   const P4 = K.pot(C.TRACKS.concat(more), C.CATS), s1 = P4.pokali.filter(c => c.stopnja === 1 && c.vrsta === 'krog');
-  check('more tracks of a stage: another cup of it', s1.length >= 2 && s1.every(c => c.tracks.length >= 3 && c.tracks.length <= K.NAJVEC), s1.map(c => c.tracks.length).join('/'));
+  check('more tracks of a stage: another cup of it', s1.length >= 2 && s1.every(c => c.tracks.length >= 3 && c.tracks.length <= K.PRVENSTVA[0]), s1.map(c => c.tracks.length).join('/'));
 }
 
 /* ---- class cups and goals (kariera-4) ---- */
