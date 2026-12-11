@@ -36,6 +36,7 @@ Nabor je vprašanje `zvoki-okolja-nabor`; priporočenih je šest zvokov:
 | **Veter na prelazu** | kot veter na Pikes Peaku: temni šum, žvižg v sunkih (1–4 s), počasno premikanje levo-desno | visoki in odprti deli ceste (prelaz, greben, planota), ob morju malo | vedno; pozimi močnejši |
 | **Morje** | valovanje (šum, val vsakih 7–11 s, pršenje ob lomu) in galebi (klici v skupinah po 2–4) | proge ob morju (`def.sea` ali velika voda ob cesti) | vedno; galebi ne ponoči in ne v dežju |
 | **Žuželke** | črički (pulzi 4–5 kHz) zvečer in ponoči, škržati (brenčanje 5–7 kHz, valovi po 5–10 s) podnevi v toplih krajih | podnebje proge: zemljepisna širina in nadmorska višina (`GEO`), drevesa ali grmovje ob cesti | samo poleti; ne v dežju, ne na snegu |
+| **Škrjanci nad resavo** | dva škrjanca visoko nad odprto resavo (bližji in daljši), petje brez prekinitev: zlogi 40–160 ms s premori 10–40 ms, hitri drsniki in trilčki 2–6 kHz, zanka 5 s; let s petjem vsakih 20–60 s glasnejši ali tišji, ptica počasi drsi čez nebo | samo odprta resava in polja (`HEATH`: Silkeborg), ob gozdu ne | samo poleti; zjutraj in podnevi, ob mraku tišje (0,3), ponoči ne; ne v dežju |
 
 Možnost 3 vprašanja (izbrana 6. 11. 2026, narejena v koraku 6) doda še:
 
