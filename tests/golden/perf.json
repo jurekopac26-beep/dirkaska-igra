@@ -489,13 +489,6 @@
   "maxKverts": 352,
   "jsMs": 0.44
  },
- "elcastano": {
-  "calls": 116,
-  "maxCalls": 130,
-  "kverts": 447,
-  "maxKverts": 492,
-  "jsMs": 0.73
- },
  "cpalace": {
   "calls": 206,
   "maxCalls": 236,
@@ -584,13 +577,6 @@
   "maxFill": 6.1,
   "jsMs": 1.3,
   "quiet": 49
- },
- "meteora": {
-  "calls": 171,
-  "maxCalls": 205,
-  "kverts": 386,
-  "maxKverts": 543,
-  "jsMs": 0.82
  },
  "newmap": {
   "calls": 262,
