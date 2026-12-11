@@ -139,5 +139,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// 9. the far forest lighter on NIZKA (O-3-14, js/world-chamarel.js farLod): only on the phones' tier, the new geometries in World's own numbers
+// (API.ownRnd: the seeded race as it was), the frame's other afterCam kept, each lump an octahedron with ico()'s 12 draws of R (the same trees
+// after it); the counts per frame: tests/browser/perf.test.mjs, the pictures: tools/shot.mjs --nizka
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-chamarel.js'), 'utf8'), f = src.slice(src.indexOf('function farLod'));
+  check('far forest LOD: NIZKA only, ownRnd, afterCam chained, 12 draws a lump', /LOD\.tier !== 0\) return/.test(f) && /ownRnd\(\(\) => new THREE\.BufferGeometry/.test(f) &&
+    /if \(prev\) prev\(cam, car\)/.test(f) && /for \(let q = 0; q < 12; q\+\+\) ks\.push/.test(src), `${(f.match(/FAR\.\w+/g) || []).length} kinds`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
