@@ -32,5 +32,5 @@ Okrasje ob cesti na dan dirke: `js/world-ghoufi-dan.js` (`World.ext.ghoufiDan`).
 - Civilna zaščita v Alžiriji: https://en.wikipedia.org/wiki/Algerian_Civil_Defence (Wikipedia, CC BY-SA 4.0, samo dejstva).
 - Zimske zapore cest na območju Batne (žandarmerija): https://news.radioalgerie.dz/fr/node/77953 (avtorske pravice, samo dejstvo).
 - Etape kolesarske dirke po Alžiriji skozi Batno: https://news.radioalgerie.dz/fr/node/22997 (avtorske pravice, samo dejstvo).
-- Videz kanjona (za primerjavo, ne za okrasje): »Aurès Ghoufi 2.jpg«, avtor PhR61, Wikimedia Commons, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), https://commons.wikimedia.org/wiki/File:Aurès_Ghoufi_2.jpg.
+- Videz kanjona (za primerjavo, ne za okrasje): lastna izdelava iz višin Copernicus DEM GLO-30 in leg OpenStreetMap (ODbL 1.0), ista vira kot proga (glej `docs/proge/ghoufi.md`); brez tujih fotografij, zato brez imena avtorja.
 - Lega starta, odcepa, razgledne točke, počivališč in cilja: iz obstoječih podatkov proge (OpenStreetMap, ODbL 1.0; Copernicus DEM, glej `docs/proge/ghoufi.md`).
