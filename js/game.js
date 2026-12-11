@@ -6732,6 +6732,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const dtNet = Math.min(dt, 0.5), dtRaw = dt; if (dt > 0.1) dt = 0.1;
     if (race && race.quali && qual && !qual.res && bg === 'race' && qsimStep(qual, qual.wait ? 30 : paused || screen !== 'none' ? 12 : 2.5) && qual.wait) qualiShow();   // (qualifying: the rivals' laps; the grid once they are in)
     if (bg === 'show') { Render.renderShowroom(dt); if (screen === 'settings') updateTiltLive(); return; }
+    if (bg === 'film') { if (film) filmFrame(dt); else bg = 'demo'; return; }   // (the AIRFIELD's TV filming: filmFrame)
     if (bg === 'demo') {
       if (demoOn() !== demoAt) demoShow();   // (a new demo on the menus, e.g. an online race's track loaded)
       // the new menu's track step over the whole screen (a phone, either way up: Menu.covers; the title is see-through, the demo its
@@ -7026,12 +7027,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   /* ---------------- the menu's bridge (js/menu.js): what the menu reads and does in the game ---------------- */
   // the Atlas map's truck depot and airfield (js/kariera-mesta.js, PR #1573): their views for the map's windows (null: the file not there).
-  // start: a depot race in the lent truck (depoStart, below); the filming (film) comes later and says false till then
+  // start: a depot race in the lent truck (depoStart, below); film: the airfield's TV filming (filmStart, below)
   let KMD = null;
   function karieraMesta() {
     const M = window.KarieraMesta; if (!M) return null;
     if (!KMD) KMD = M.depo(Core.TRACKS);
-    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: (id) => depoStart(id), film: () => false };
+    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: (id) => depoStart(id), film: (v) => filmStart(v) };
   }
   // the depot's truck: the cheapest of the class on sale (not retired); -1 none
   function depoTruck() {
@@ -7057,6 +7058,86 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const k = kDepo.car; kDepo = null;
     if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id) { delete career.rent; careerSave(); }
     if (Number.isInteger(k) && Core.MODELS[k]) { S.car = k; save(); }
+  }
+  /* the AIRFIELD's TV filming (KarieraMesta: 60 s, the % of the time the player's car is in the frame → 0–3 ★ and the money of a single
+     race of stage 2). The race filmed: the loaded track, the player's car (its model and colour) and 7 rivals, all on the autopilot
+     (Core.aiControl, the physics untouched); the camera is the aircraft's (Render.setShot): the helicopter flies where the stick says and
+     hovers when it is let go, the plane always flies on (28–60 m/s) and the stick turns it. UP / DOWN: the height (15–150 m over the car).
+     Keys: the arrows or WASD the stick, R / F (PageUp / PageDown) up and down, P or Esc the pause. bg 'film' while it runs */
+  let film = null;
+  const FILM_KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+  function filmKey(e) {
+    const F = film; if (!F || F.konec) return;
+    const dn = e.type === 'keydown', k = e.code;
+    if (FILM_KEYS[k]) F.keys[k] = dn;
+    else if (k === 'KeyR' || k === 'PageUp') F.gor = dn;
+    else if (k === 'KeyF' || k === 'PageDown') F.dol = dn;
+    else if (dn && (k === 'KeyP' || k === 'Escape')) F.pause = !F.pause;
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }
+  function filmStart(v) {
+    const M = window.KarieraMesta; if (!M || !M.ui || !inCareer() || (mp && mp.race) || !track || race) return false;
+    filmOff();
+    const vozilo = v === 'letalo' ? 'letalo' : 'heli', L = M.LETALA.find(l => l.id === vozilo);
+    const r = new Core.Race(track, { numAI: 7, numSet: true, difficulty: 1, laps: 9999, seed: (Math.random() * 1e6) | 0, phys: physOf(), playerModel: Core.MODELS[S.car], playerColor: PLAYER_COLORS[colNow()], rain: false });
+    r.start(); const P = r.player;
+    for (let i = 0; i < 120 * 3; i++) { Core.aiControl(P, r, STEP); r.step(STEP); }   // (the field under way before the camera is there)
+    const h = Math.atan2(P.vx || Math.cos(P.h || 0), P.vz || Math.sin(P.h || 0)), hx = Math.sin(h), hz = Math.cos(h);
+    film = { r, vozilo, lebdi: !!(L && L.lebdi), acc: 0, t: 0, pause: false, keys: {}, mx: 0, my: 0, gor: false, dol: false, st: M.stevec(), konec: null,
+      x: P.x - hx * 45, z: P.z - hz * 45, alt: 40, h, vx: 0, vz: 0, spd: 32, v3: null, ime: String(track.def.name || '').split(',')[0] };
+    bg = 'film'; showScreen('none'); $('hud').classList.add('off'); $('touch').classList.add('off'); $('btn-pause').classList.add('off');
+    Sfx.setRunning(false); Sfx.silence(); Comm.stop(); Render.attachRace(r); Render.resetCam();
+    film.hud = M.ui.hud(document.body, { ime: film.ime, kader: M.KADER, sl: Lang.cur === 'sl', pause: () => { if (film) film.pause = !film.pause; },
+      move: (dx, dy) => { if (film) { film.mx = dx; film.my = dy; } }, gor: (on) => { if (film) film.gor = on; }, dol: (on) => { if (film) film.dol = on; } });
+    addEventListener('keydown', filmKey, true); addEventListener('keyup', filmKey, true);
+    return true;
+  }
+  // the aircraft a step on (dt s): its heading, place and height
+  function filmFly(F, dt) {
+    let mx = F.mx, my = F.my;
+    for (const k in F.keys) if (F.keys[k]) { mx += FILM_KEYS[k][0]; my += FILM_KEYS[k][1]; }
+    mx = clamp(mx, -1, 1); my = clamp(my, -1, 1);
+    const fx = Math.sin(F.h), fz = Math.cos(F.h);   // (forward; right is (-fz, fx) in the game's x-z)
+    if (F.lebdi) {   // the helicopter: the stick is where it goes (up: forward), a slow turn towards the side it flies to; let go, it hovers
+      const V = 34, wx = (-my * fx - mx * fz) * V, wz = (-my * fz + mx * fx) * V, k = Math.min(1, dt * 1.6);
+      F.vx += (wx - F.vx) * k; F.vz += (wz - F.vz) * k; F.h += mx * dt * 0.55;
+    } else {   // the plane: always on, the stick turns it and changes its speed
+      F.h += mx * dt * 0.6; F.spd = clamp(F.spd - my * dt * 12, 28, 60);
+      F.vx = Math.sin(F.h) * F.spd; F.vz = Math.cos(F.h) * F.spd;
+    }
+    F.x += F.vx * dt; F.z += F.vz * dt;
+    F.alt = clamp(F.alt + ((F.gor ? 1 : 0) - (F.dol ? 1 : 0)) * dt * 18, 15, 150);
+  }
+  function filmFrame(dt) {
+    const F = film, M = window.KarieraMesta, P = F.r.player;
+    if (!F.pause && !F.konec) {
+      F.acc += dt; let n = 0;
+      while (F.acc >= STEP && n < 8) { Core.aiControl(P, F.r, STEP); F.r.step(STEP); for (const c of F.r.cars) { c.hitWall = 0; c.hitCar = 0; } F.acc -= STEP; n++; }
+      if (n >= 8) F.acc = 0;
+      filmFly(F, dt);
+    }
+    const y = (P.y || 0) + F.alt, fx = Math.sin(F.h), fz = Math.cos(F.h), d = F.alt * 1.1;   // (the camera looks forward and down, about 42°)
+    Render.setShot({ px: F.x, py: y, pz: F.z, tx: F.x + fx * d, ty: P.y || 0, tz: F.z + fz * d, fov: 50, near: 0.5 });
+    Render.frame(F.pause || F.konec ? 0 : dt, F.acc / STEP, P, 'tv', {});
+    const v = F.v3 || (F.v3 = new THREE.Vector3()); v.set(P.x, (P.y || 0) + 0.8, P.z).project(Render.camera);
+    const q = v.z < 1 && Math.abs(v.x) < 1.5 && Math.abs(v.y) < 1.5 ? { x: v.x, y: v.y } : null, ok = M.vKadru(q);
+    if (!F.pause && !F.konec) F.st.dodaj(dt, ok);
+    const W = innerWidth, H = innerHeight, dist = Math.hypot(P.x - F.x, (P.y || 0) - y, P.z - F.z), s = clamp(5200 / Math.max(8, dist), 40, 220);
+    F.hud.set(F.st.cas, F.st.odstotek, q && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1 ? { x: (q.x * 0.5 + 0.5) * W, y: (0.5 - q.y * 0.5) * H, w: s * 1.3, h: s } : null);
+    if (!F.konec && F.st.cas >= M.SNEMANJE_S) filmDone();
+  }
+  function filmDone() {
+    const F = film, M = window.KarieraMesta; if (!F || F.konec) return;
+    const res = M.poSnemanju(career, F.vozilo, F.st.odstotek, KP);
+    careerGift(res);   // (the stars kept in career.pot, the money paid)
+    F.konec = M.ui.konec(document.body, { ocena: res.ocena, nagrade: res.nagrade, sl: Lang.cur === 'sl', again: () => { const v = F.vozilo; filmOff(); toTitle(); filmStart(v); }, done: () => { filmOff(); toTitle(); } });
+  }
+  function filmOff() {
+    const F = film; if (!F) return; film = null;
+    removeEventListener('keydown', filmKey, true); removeEventListener('keyup', filmKey, true);
+    if (F.hud) F.hud.close(); if (F.konec && F.konec.close) F.konec.close();
+    Render.setShot(null); if (bg === 'film') bg = 'demo';
   }
   const MenuBridge = {
     get S() { return S; },
