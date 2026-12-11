@@ -396,7 +396,7 @@
   }
   // the draw calls and vertices (docs/optimizacija-katu.md): the road's chunks and the strips' shorter (each culled on its own), the big meshes that
   // were never culled (the river, its shore band, its rapids) cut into cells; the same triangles, the same materials, the same picture
-  const KT_CSW = 200, KT_SS = 56, KT_RS = 72;   // (the river's cells in m; the strips' and the road's chunks in samples)
+  const KT_CSW = 200, KT_SS = 80, KT_RS = 60;   // (the river's cells in m; the strips' and the road's chunks in samples: as before, the animals' ground, js/world-zivali.js occGrid, reads each chunk)
   // one big mesh cut by its triangles' middles into cs m cells (the same triangles, material and order of drawing), each culled on its own
   function ktSplit(m, cs) {
     const g = m.geometry, I = g.index ? g.index.array : null, nT = (I ? I.length : g.attributes.position.count) / 3, P = g.attributes.position.array, cells = new Map();
@@ -414,9 +414,10 @@
       const J = new (src.length > 65535 ? Uint32Array : Uint16Array)(L.length); for (let q = 0; q < L.length; q++) J[q] = map.get(L[q]);
       out.setIndex(new THREE.BufferAttribute(J, 1)); out.computeBoundingSphere();
       const n = new THREE.Mesh(out, m.material); n.receiveShadow = m.receiveShadow; n.castShadow = m.castShadow; n.renderOrder = m.renderOrder; n.name = m.name; n.matrixAutoUpdate = false; n.matrix.copy(m.matrix); n.matrixWorldNeedsUpdate = true;
+      if (res.length) n.userData.wholeSkip = true; else n.userData.whole = g;   // (the whole mesh kept for the water's sound and the animals' ground, js/sfx-okolje.js, js/world-zivali.js: read as before the cut)
       par.add(n); res.push(n);
     }
-    par.remove(m); g.dispose();
+    par.remove(m);
     return res;
   }
   function buildKatu(scene, tex, opts) {

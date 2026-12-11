@@ -689,15 +689,16 @@
       for (let k = 0; k < m.count; k++) { m.getMatrixAt(k, m4); w4.multiplyMatrices(m.matrixWorld, m4); const el = w4.elements, cx = Math.floor((el[12] - x0) / C), cz = Math.floor((el[14] - z0) / C);
         if (cx < 0 || cz < 0 || cx >= nx || cz >= nz) continue; const id = cz * nx + cx; top[id] = Math.max(top[id], el[13] + 1.7); } });
     o.root.traverse(m => {
-      if (!m.isMesh || m.isInstancedMesh || m.name === 'life' || (m.userData && m.userData.rob) || !m.geometry || !m.geometry.attributes.position) return;
-      const pa = m.geometry.attributes.position; if (pa.isInterleavedBufferAttribute || pa.itemSize !== 3 || pa.count < 3) return;
+      // (a mesh cut into cells, js/world-katu.js: its first piece reads the whole, userData.whole, the rest left out)
+      if (!m.isMesh || m.isInstancedMesh || m.name === 'life' || (m.userData && (m.userData.rob || m.userData.wholeSkip)) || !m.geometry || !m.geometry.attributes.position) return;
+      const G0 = m.userData.whole || m.geometry, pa = G0.attributes.position; if (pa.isInterleavedBufferAttribute || pa.itemSize !== 3 || pa.count < 3) return;
       const A = pa.array, e = m.matrixWorld.elements, n = pa.count;
       let on = 0, tried = 0;   // (the terrain or the road: a sample of its vertices all on the ground)
       for (let k = 0; k < 24; k++) { const q = Math.floor((k + 0.5) / 24 * n); v.set(A[q * 3], A[q * 3 + 1], A[q * 3 + 2]).applyMatrix4(m.matrixWorld); const h = gH(v.x, v.z); if (!Number.isFinite(h)) continue; tried++; if (Math.abs(v.y - h) < 0.25) on++; }
       const mt = m.material, wet = mt && mt.isMeshPhongMaterial && !!mt.map;   // (water: a stream draped on the ground, a lake, the sea: no place to stand, its cells taken)
       if (wet || (tried && on >= tried * 0.85)) {   // (on the ground: the terrain and the road are left out)
         if (!wet) return;
-        const I = m.geometry.index ? m.geometry.index.array : null, nt = I ? I.length / 3 : Math.floor(n / 3), W2 = (q) => [(e[0] * A[q * 3] + e[4] * A[q * 3 + 1] + e[8] * A[q * 3 + 2] + e[12] - x0) / C, (e[2] * A[q * 3] + e[6] * A[q * 3 + 1] + e[10] * A[q * 3 + 2] + e[14] - z0) / C];
+        const I = G0.index ? G0.index.array : null, nt = I ? I.length / 3 : Math.floor(n / 3), W2 = (q) => [(e[0] * A[q * 3] + e[4] * A[q * 3 + 1] + e[8] * A[q * 3 + 2] + e[12] - x0) / C, (e[2] * A[q * 3] + e[6] * A[q * 3 + 1] + e[10] * A[q * 3 + 2] + e[14] - z0) / C];
         for (let t = 0; t < nt; t++) {   // (each triangle's cells, their centres inside it, and its corners')
           const a = W2(I ? I[t * 3] : t * 3), b = W2(I ? I[t * 3 + 1] : t * 3 + 1), c = W2(I ? I[t * 3 + 2] : t * 3 + 2);
           const ar = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(ar) < 1e-9) continue;
