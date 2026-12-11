@@ -1,6 +1,6 @@
 # Mã Pí Lèng, Vietnam: dan dirke
 
-Okrasje ob cesti QL4C na dan dirke: `js/world-mapileng-dan.js` (`World.ext.mapilengDan`), klic iz `js/world-kratke.js` (`KR.mapileng.dan`). Po združitvi #1681 se ključ `dan: 'mapilengDan'` in vrstica s klicem preselita v `js/world-mapileng.js`, na isto mesto za gledalci. Modul je napisan za oba graditelja. Vse je postavljeno po razdalji od starta, od serpentin (`def.curves`), od spomenika in razgledišč (`T.names`) ter od cilja, zato se prilagodi tudi daljši progi. Na `main` je izklopljeno (`MD_ON = false`), dokler Matej ne reče »ok«. Za slike se izbere z `?dan=A|B|C`, privzeta bo B. Vprašanje je na kartici `dd-mapileng` v `docs/vprasanja.md`.
+Okrasje ob cesti QL4C na dan dirke: `js/world-mapileng-dan.js` (`World.ext.mapilengDan`), klic iz `js/world-mapileng.js` (`KR.mapileng.dan`, za gledalci). Vse je postavljeno po razdalji od starta, od serpentin (`def.curves`), od spomenika in razgledišč (`T.names`) ter od cilja, zato se prilagodi tudi daljši progi. Odločeno 11. 12.: C, vklopljeno (`MD_ON = true`, `MD_DEF = 'C'`). Za slike se izbere z `?dan=A|B|C`. Vprašanje je na kartici `dd-mapileng` v `docs/vprasanja.md`.
 
 ## Raziskava (9. 12. 2026)
 
@@ -12,6 +12,7 @@ Okrasje ob cesti QL4C na dan dirke: `js/world-mapileng-dan.js` (`World.ext.mapil
   - **Reševalno vozilo (nujna pomoč 115):** belo s pasom in lučmi. **Barve nismo potrdili.** Stoji na startu, pri spomeniku in na cilju.
   - **Drugo:** nekaj enobarvnih nadstreškov za merilce in ekipe. V C še motorji domačinov v vrstah ob cesti (nobeden črn).
   - **Brez:** napisov, znakov in sponzorjev. Gledalcev čim manj, samo v različici C in samo v majhnih skupinah pri spomeniku in razglediščih.
+- **Odprto (pregled #1717):** barve ovir, stožcev, traku, jopičev in reševalnega vozila viri ne potrjujejo; po virih sta potrjeni samo barvi policijskih vozil in uniform. Do vira ostanejo, kot so; ko se vir najde, se popravi samo barva.
 - Uporabili smo samo javne opise, preko izvlečkov iskalnika, ker strani iz seje niso bile dosegljive. Google Maps, Earth in Street View nismo uporabili.
 
 ## Možnosti

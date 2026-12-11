@@ -1,5 +1,5 @@
 /* Mã Pí Lèng, the race day beside the road QL4C (World.ext.mapilengDan, called by the road's builder after the spectators, before the plants
-   and the rocks: KR.mapileng.dan in js/world-kratke.js; once the road has its own world, js/world-mapileng.js, the same call there). The road
+   and the rocks: KR.mapileng.dan in js/world-mapileng.js). The road
    closed for the race as roads are closed for races in Vietnam (docs/proge/mapileng-dan-dirke.md): the traffic police at both ends (a white
    patrol car, its officers' motorbikes), a line of plastic water-filled barriers across the road, cones, red-and-white tape on thin posts where
    people stand, marshals in high-visibility vests with a fire extinguisher at their posts, an ambulance at the start, by the memorial and at
@@ -10,8 +10,9 @@
    line: out of the cars' reach, nothing here collides. The people go into the builder's instanced crowd as staff. Own random stream.
    Three options (docs/vprasanja.md, dd-mapileng): A modest (the closures, the marshals' posts, the ambulances), B middle (A, the tape, a
    marshal at every hairpin, the canopies at the start and the finish, the police's motorbikes), C full (B, more canopies, toilets, the
-   people's motorbikes in rows and a few small groups of spectators at the memorial and the viewpoints). Off on main until the »ok« (MD_ON);
-   ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
+   people's motorbikes in rows and a few small groups of spectators at the memorial and the viewpoints). On, C by default (decided 11. 12.,
+   MD_ON, MD_DEF); ?dan=A|B|C shows one for the pictures, ?dan=0 none. The colours of the barriers, the cones, the tape, the vests and the
+   ambulance are not confirmed by the sources (docs/proge/mapileng-dan-dirke.md); the police's are. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;

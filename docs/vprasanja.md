@@ -184,6 +184,8 @@ Mã Pí Lèng, dan dirke ob cesti QL4C (`js/world-mapileng-dan.js`, raziskava `d
 3. **C polno (odločeno 11. 12.; privzeto v kodi):** B in še stranišča, več nadstreškov, parkirani motorji domačinov in majhne skupine gledalcev pri spomeniku in razglediščih.
 4. Ne, brez dneva dirke.
 
+Odprto: barve ovir, stožcev, traku, jopičev in reševalnega vozila niso potrjene po virih (potrjene so samo policijske); ostanejo do vira.
+
 ### `aguascalientes-dan-dirke`
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
@@ -410,6 +412,7 @@ Račun croatiadata strani Odločitve še nima (točka 4 zgoraj), strani 1–3 pa
 - 30. 11. 2026 (Združevanje): #803 ni združen; spoj z mainom brez sporov (rubberLap in rubberArc se ne bijeta), a povezani testi (27) v 3500 s niso končani (9 OK, nobenega pravega padca), zato ni potrjen zelen; potrebna sta posebna tek (npr. `PERF_ONLY` po progah) in Matejeva odločitev iz opisa PR.
 - 30. 11. 2026 (Združevanje): #1277 ni združen; vse 12 vej vozil sem spojil vanjo (spori v `js/cars/promet.js`, `index.html` rešeni, veja `promet-avti` pushana), a `npm run test:related` pade v `lang.test.js` (angleški opisi 10 vozil), `kit.test.js` (`-x.js` datoteke, roster) in ob razbitju delov (pkompaktnix, postri, pkupex, pterenec, pelektricni: kos višji od 0,30 m); treba ločiti znane padce od novih na `main` in popraviti.
 - #1277 (promet-avti) ni združen: test:related se je ustavil po časovni omejitvi (37 od 64, browser/fleet 1979 s ni končan, brez prave napake), Promet seja poroča 63 od 64 z isto rdečo fleet nring kot main; potrebna je Matejeva odločitev ali nočni krog.
+- 2. 12. 2026 (Dokumenti, Zasluge #1340): Monte Carlo (`monaco`) in Ouninpohja v kodi nimata zapisanega vira postavitve (ni OSM, višinskega modela ali ročne označbe); en stavek za README »Zasluge« potrebuje potrditev, ali sta ročno narisani (kot Jezero, Toskana) ali iz javnih podatkov (OSM/DEM). 3. 12. zvečer: Ouninpohja vpisana kot ročno narisana (pomanjšana, izmišljen dodan odsek, iz zgodovine commitov); Monte Carlo prišel z naloženim `index.html` 26. 9. brez zapisane predloge, README to navaja, odprto ostaja samo, po čem so bile točke vpisane. **Odločeno 8. 12. (stran Odločitve, kartica monte-carlo-1340-predloga-0712)**: `monaco.js` je zamrznjena in se ne spreminja, točk ne rišemo znova; v »Zaslugah« ostane samo ta zapis.
 
 ## trki-zastoj
 
