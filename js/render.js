@@ -6499,12 +6499,12 @@ const Render = (function () {
      of the race's own kind (makeView) in white with a blue band along both sides reading POLICIJA and a light bar flashing blue; an
      officer in a yellow vest by each parked one. The spike strips across the road. ---------------- */
   let road = null;
-  // the traffic's paints: no black or very dark ones (CLAUDE.md, "Barve avtov": seen on the road; tests/promet-barve.test.js, luma >= 80 of 255)
-  const RD_CAR = [0xf4f4f2, 0xc9ccd0, 0x9aa0a6, 0x2f6fc0, 0xc02a24, 0xb52a1f, 0x3f8a52, 0x9a6c3e, 0x9fb6c9, 0xd9c7a0, 0x5a7fa8, 0xb0305a, 0xe8e8e4, 0x5a5f66, 0xe0b830, 0x7fa0b8];
-  const RD_VAN = [0xf2f2f0, 0xf2f2f0, 0xdcdcd6, 0x2f5fa8, 0xc9ccd0, 0xd8b020, 0xc02a24];
-  const RD_TRUCK = [0xf2f2f0, 0xc0281c, 0x2a63b8, 0xe0a020, 0x8a9096, 0x2d6a3a, 0xd8d8d4, 0xb8261e];   // (the trucks' cabs)
+  // the traffic's paints: bright and light ones only, no black or dark ones (seen well on the tarmac ahead; the user, 12. 11. 2026)
+  const RD_CAR = [0xf4f4f2, 0xc9ccd0, 0x2f6fd0, 0xd02a1f, 0xe8b400, 0x57a86e, 0xe86a10, 0x9fc6e9, 0xd9c7a0, 0xb52a1f, 0x9aa0a6, 0x2aa5b0, 0xc84a8a, 0xe8e8e4, 0x6fa0e0, 0xf0d860];
+  const RD_VAN = [0xf2f2f0, 0xf2f2f0, 0xdcdcd6, 0x2f5fa8, 0xc9ccd0, 0xd8b020, 0xc0281c];
+  const RD_TRUCK = [0x6fa0e0, 0xc0281c, 0x2a62b8, 0xe0a020, 0xe86a10, 0x47a85c, 0x2aa5b0, 0xd8b020];   // (the trucks' cabs; the trailer's box is white, RD_TRLR: the user, 29. 11. 2026)
+  const RD_BUS = [0x19a7a4, 0xf2f2ee, 0x19a7a4], RD_MOTO = [0xd8261c, 0xf2c200, 0x1b5fb8, 0xf2f2f2, 0xe86a10], RD_BIKE = [0xd8261c, 0x1b5fb8, 0xc9ccd0, 0xf2f2f2, 0x2aa05a, 0xe8b400];
   const RD_BOX = [0xf2f2f0, 0xf2f2f0, 0xe8e6e0, 0x2f6fc0, 0xd8b020, 0xc0281c, 0x4a9a5a, 0xe86a10];   // (the box trucks' cabs; the box white-grey)
-  const RD_BUS = [0x19a7a4, 0xf2f2ee, 0x19a7a4, 0xe8c020, 0x4a9ad8, 0xd84a2a], RD_MOTO = [0xd8261c, 0x9aa0a6, 0x1b5fb8, 0xf2f2f2, 0xe86a10], RD_BIKE = [0xd8261c, 0x1b5fb8, 0xc9ccd0, 0xf2f2f2, 0x2aa05a, 0xe8b400];
   const RD_SHIRT = [0xc0392b, 0x2e6fb5, 0xf2f2ee, 0x3c7a3e, 0xe0a526, 0x5b3a82, 0x1f2a36, 0xd46a8f, 0x7a8b99, 0x9b2d20, 0x4aa3a0, 0xecd9b0], RD_TROU = [0x2b3a55, 0x1c1c20, 0x4a4f57, 0x6e5a42, 0x33415c, 0x8a7d66];
   const RD_HAIR = [0x2a1d14, 0x4a3222, 0x6b4a2e, 0xb8925a, 0x1a1a1a, 0x8c8c8c, 0xd9c29a], RD_PACK = [0xc0392b, 0x2e6fb5, 0xe0a526, 0x3c7a3e, 0x303438];
   const RD_MG = [1, 0, 1];   // (the colour code the instance's own colour replaces, as crewMaterial does)
@@ -6528,47 +6528,242 @@ const Render = (function () {
     const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], P = (e, f, s, r) => [e[0] + f * px + s * qx, e[1] + f * py + s * qy, e[2] + f * pz + s * qz];
     for (const [f0, s0, f1, s1] of [[1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1], [-1, 1, 1, 1]]) g.quadO(P(a, f0, s0), P(b, f0, s0), P(b, f1, s1), P(a, f1, s1), col, c);
   }
-  function rdCarGeo(body, id) {   // a car of the traffic: the game's body (the colour code for its paint, no stripe) and its front wheels
-    const M = Core.MODELS.find(m => m.id === id), g = new GB(), fx = M.a * (M.len / 4.4) * 0.98 + 0.05;
-    for (const sd of [-1, 1]) wheelInto(g, fx, M.rw, sd * (M.wid * 0.5 - 0.1), M.rw, 0.24, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68]);
-    return rdMerge([carGeometry(body, M, 0xff00ff, false), g.geometry()]);
+  // the traffic's everyday cars (the user, 12. 11. 2026: simple everyday cars instead of the racers' bodies; 29. 11. 2026: »Vozila naj bodo
+  // bolj detajlno narejena«): three shapes of their own sections, a city hatch (two doors, a roof spoiler), a saloon (four doors, a boot,
+  // a sunroof) and a boxy SUV (four doors, grey cladding, roof rails). The shell of 12 points round each section (rdShell: the sills in a
+  // darker tone, the roof's rounded shoulders, the pillars in the paint), framed side windows, the doors' seams and handles, the bonnet's
+  // lines and the cowl, the bumpers with their plain plates (no lettering), the lamp clusters, the grille's bars, the mirrors with their
+  // glass, the arches and four spoked wheels: 2.3-2.5 thousand vertices each (1.2 before; a van 2.6, a coach 3.0, a truck 6.2). The lights' glows stay as they are (updateRoad:
+  // by the Core's 4.3 x 1.8 m), so each shape keeps near that size. A section: x, the half-width, the bottom, the belt, the roof's
+  // half-width and height, the crown, the kind of the stretch forward of it ('b' body, 'r' roof over the side windows, 'gf' windscreen,
+  // 'gr' rear glass); from the tail to the nose. oh: the front and rear overhang (the axles), rw: the wheel's radius
+  const RD_CARS = [
+    { len: 4.1, wid: 1.76, rw: 0.31, oh: [0.74, 0.7], doors: 2, secs: [[-2.05, 0.74, 0.34, 0.82, 0.66, 0.9, 0.02, 'b'], [-2.0, 0.84, 0.3, 0.9, 0.7, 0.98, 0.03, 'gr'],
+      [-1.72, 0.87, 0.26, 0.93, 0.66, 1.4, 0.05, 'r'], [-0.3, 0.88, 0.24, 0.92, 0.68, 1.47, 0.05, 'r'], [0.35, 0.88, 0.24, 0.9, 0.68, 1.44, 0.05, 'gf'],
+      [1.1, 0.88, 0.24, 0.88, 0.78, 0.95, 0.04, 'b'], [1.75, 0.87, 0.25, 0.8, 0.76, 0.86, 0.04, 'b'], [1.97, 0.82, 0.28, 0.72, 0.7, 0.76, 0.03, 'b'], [2.05, 0.72, 0.32, 0.66, 0.6, 0.68, 0.02, 'b']] },
+    { len: 4.55, wid: 1.8, rw: 0.32, oh: [0.86, 0.92], doors: 4, secs: [[-2.275, 0.76, 0.36, 0.84, 0.7, 0.9, 0.02, 'b'], [-2.2, 0.86, 0.3, 0.9, 0.76, 0.96, 0.03, 'b'],
+      [-1.55, 0.9, 0.26, 0.92, 0.76, 0.99, 0.04, 'gr'], [-0.95, 0.9, 0.25, 0.93, 0.64, 1.39, 0.05, 'r'], [0.25, 0.9, 0.25, 0.92, 0.66, 1.42, 0.05, 'gf'],
+      [1.0, 0.9, 0.25, 0.9, 0.78, 0.96, 0.04, 'b'], [1.85, 0.89, 0.26, 0.82, 0.78, 0.88, 0.04, 'b'], [2.17, 0.84, 0.28, 0.74, 0.72, 0.78, 0.03, 'b'], [2.275, 0.74, 0.32, 0.68, 0.62, 0.7, 0.02, 'b']] },
+    { len: 4.42, wid: 1.84, rw: 0.36, oh: [0.8, 0.82], doors: 4, secs: [[-2.21, 0.84, 0.48, 1.08, 0.78, 1.6, 0.02, 'b'], [-2.14, 0.92, 0.44, 1.1, 0.8, 1.68, 0.03, 'r'],
+      [0.45, 0.92, 0.42, 1.08, 0.8, 1.7, 0.03, 'gf'], [1.0, 0.92, 0.42, 1.06, 0.84, 1.12, 0.03, 'b'], [1.9, 0.91, 0.43, 1.0, 0.84, 1.06, 0.03, 'b'],
+      [2.14, 0.88, 0.46, 0.94, 0.8, 0.98, 0.02, 'b'], [2.21, 0.8, 0.5, 0.88, 0.72, 0.9, 0.01, 'b']] }];
+  // a wheel (10 sides): the tread, the sidewall, the rim's lip and its dished disc (five spokes: every other sector dark; hd: a truck's or a
+  // coach's steel disc with its hand holes and a dark hub), the hub's cap, the dark inner face (seen under a high body)
+  function rdWheel(g, cx, cy, cz, r, wd, hd) {
+    const S = 10, sd = Math.sign(cz) || 1, K = [0.07, 0.07, 0.08], K2 = [0.12, 0.12, 0.13], RM = hd ? [0.7, 0.71, 0.74] : [0.78, 0.8, 0.84], GP = hd ? [0.5, 0.51, 0.54] : [0.2, 0.21, 0.23];
+    const HB = hd ? [0.3, 0.31, 0.34] : [0.56, 0.58, 0.62], inn = [cx, cy, cz], out = [cx, cy, cz - sd], rk = r * (hd ? 0.6 : 0.68), rh = r * (hd ? 0.3 : 0.2), zo = sd * wd / 2, zi = zo - sd * (hd ? 0.05 : 0.025);
+    const p = (a, z, rr) => [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, cz + z];
+    for (let i = 0; i < S; i++) { const a0 = i / S * Math.PI * 2, a1 = (i + 1) / S * Math.PI * 2;
+      g.quadO(p(a0, -wd / 2, r), p(a0, wd / 2, r), p(a1, wd / 2, r), p(a1, -wd / 2, r), K, inn);
+      g.quadO(p(a0, zo, rk), p(a0, zo, r), p(a1, zo, r), p(a1, zo, rk), K2, out);
+      g.quadO(p(a0, zi, rk * 0.88), p(a0, zo, rk), p(a1, zo, rk), p(a1, zi, rk * 0.88), RM, out);
+      g.quadO(p(a0, zi, rh), p(a0, zi, rk * 0.88), p(a1, zi, rk * 0.88), p(a1, zi, rh), i % 2 ? GP : RM, out);
+      g.triO([cx, cy, cz + zo], p(a0, zi, rh), p(a1, zi, rh), HB, out);
+      g.triO([cx, cy, cz - zo], p(a0, -zo, r), p(a1, -zo, r), K, [cx, cy, cz + sd]); }
   }
-  function rdVanGeo(col) {   // a van: the box, the bonnet, the windscreen, side windows by the cab, lights, bumpers, wheels (5.3 x 2.0 m); col: its paint (else the colour code)
-    const g = new GB(), B = col || RD_MG, W = 2.0, hw = W / 2, K = [0.08, 0.08, 0.09], GL = GLASS;
-    World.box(g, -0.35, 0.32, 0, 4.6, 1.73, W, 0, B, [0.92, 0, 0.92]); World.box(g, 2.25, 0.32, 0, 0.8, 0.8, W * 0.98, 0, B);
-    g.quadO([2.35, 1.12, -hw * 0.97], [2.35, 1.12, hw * 0.97], [1.95, 2.02, hw * 0.97], [1.95, 2.02, -hw * 0.97], GL, [1.2, 1.2, 0]);
-    for (const sd of [-1, 1]) { const z = sd * (hw + 0.004); g.triO([1.95, 1.12, sd * hw * 0.97], [2.35, 1.12, sd * hw * 0.97], [1.95, 2.02, sd * hw * 0.97], B, [2.1, 1.5, 0]);
-      g.quadO([1.0, 1.22, z], [1.9, 1.22, z], [1.9, 1.9, z], [1.0, 1.9, z], GL, [1.4, 1.5, 0]);
-      World.box(g, 2.63, 0.64, sd * 0.68, 0.05, 0.17, 0.3, 0, [1, 0.97, 0.82]); World.box(g, -2.67, 0.72, sd * 0.86, 0.05, 0.32, 0.16, 0, [0.72, 0.06, 0.05]);
-      for (const x of [1.75, -1.85]) wheelInto(g, x, 0.36, sd * (hw - 0.12), 0.36, 0.26, K, [0.6, 0.62, 0.65]); }
-    g.quadO([-2.656, 1.25, -0.8], [-2.656, 1.25, 0.8], [-2.656, 1.85, 0.8], [-2.656, 1.85, -0.8], GL, [-2, 1.5, 0]);
-    World.box(g, 2.62, 0.28, 0, 0.14, 0.22, W, 0, K); World.box(g, -2.7, 0.28, 0, 0.14, 0.22, W, 0, K);
+  function rdCarGeo(k) {
+    const C = RD_CARS[k], S = rdSecs(C.secs), g = new GB(), B = RD_MG, K = [0.1, 0.1, 0.11], GY = [0.25, 0.26, 0.28];
+    const fw = S.findIndex(s => s.k === 'gf'), r0 = S.findIndex(s => s.k === 'r'), xw = S[fw].x, xr = S[r0].x, cw = S[fw + 1], top = S[r0 + 1];
+    const rr = C.rw, ra = rr + 0.07, wd = 0.22, ax = C.len / 2 - C.oh[0], axr = -C.len / 2 + C.oh[1], xf = ax - ra - 0.05, xl = axr + ra + 0.05;
+    // the doors: from behind the front arch to the rear arch (two: to the B-pillar), the side windows between the pillars over them
+    const xb = C.doors === 4 ? (xf + xl) / 2 + 0.1 : Math.max(xl + 0.2, xf - 1.2);
+    const win = k === 2 ? [[xr + 0.07, xl - 0.05], [xl + 0.05, xb - 0.045], [xb + 0.045, xw]] : [[xr + (k ? 0 : 0.06), xb - 0.045], [xb + 0.045, xw]];
+    rdShell(g, S, { B, B2: k === 2 ? GY : null, win, seams: C.doors === 4 ? [xf, xb, xl] : [xf, xb], handles: C.doors === 4 ? [xb + 0.14, xl + 0.14] : [xb + 0.14],
+      quarter: true, bonnet: true, boot: k === 1, sun: k === 1 ? [xr + 0.3, xw - 0.3] : null, wiper: k === 2, exh: true });
+    for (const sd of [-1, 1]) { const mx = cw.x - 0.16, my = cw.yl + 0.03, mz = sd * (cw.w + 0.07);   // (the mirrors at the windscreen's foot, their glass)
+      World.box(g, mx, my, mz, 0.13, 0.11, 0.17, 0, B);
+      g.quadO([mx - 0.068, my + 0.015, mz - 0.07], [mx - 0.068, my + 0.015, mz + 0.07], [mx - 0.068, my + 0.095, mz + 0.07], [mx - 0.068, my + 0.095, mz - 0.07], KIT_MIRROR, [mx, my, mz]); }
+    for (const x of [ax, axr]) for (const sd of [-1, 1]) { const at = S.reduce((m, s) => Math.abs(s.x - x) < Math.abs(m.x - x) ? s : m, S[0]);
+      rdArch(g, x, rr, ra, sd * (at.w + 0.004), at.yb, k === 2 ? GY : null); rdWheel(g, x, rr, sd * (at.w - wd / 2 + 0.02), rr, wd); }
+    if (k === 0) { World.box(g, xr - 0.03, S[r0].yt + S[r0].cr * 0.6, 0, 0.2, 0.04, S[r0].wt * 1.72, 0, B);   // (the hatch: the roof's spoiler, the aerial)
+      rdRod(g, [xr + 0.1, S[r0].yt + S[r0].cr, 0], [xr - 0.14, S[r0].yt + S[r0].cr + 0.27, 0], 0.016, K); }
+    if (k === 2) for (const sd of [-1, 1]) World.box(g, (xr + xw) / 2, top.yt + top.cr * 0.6 + 0.012, sd * top.wt * 0.84, xw - xr - 0.5, 0.04, 0.04, 0, [0.62, 0.64, 0.68]);   // (the SUV's roof rails)
     return g.geometry();
   }
-  function rdBusGeo() {   // a coach (11.8 x 2.5 m): the body, a band of windows, the windscreen, the door on the right, lights, the route board, wheels
-    const g = new GB(), B = RD_MG, W = 2.5, hw = W / 2 + 0.005, K = [0.08, 0.08, 0.09], GL = [0.12, 0.16, 0.21];
-    World.box(g, 0, 0.36, 0, 11.8, 2.8, W, 0, B, [0.86, 0, 0.86]);
-    for (const sd of [-1, 1]) { g.quadO([-5.5, 1.45, sd * hw], [5.1, 1.45, sd * hw], [5.1, 2.8, sd * hw], [-5.5, 2.8, sd * hw], GL, [0, 1.8, 0]);
-      World.box(g, 5.88, 0.62, sd * 0.9, 0.05, 0.2, 0.36, 0, [1, 0.97, 0.82]); World.box(g, -5.92, 0.8, sd * 1.05, 0.05, 0.4, 0.16, 0, [0.72, 0.06, 0.05]);
-      for (const x of [3.9, -3.4]) wheelInto(g, x, 0.52, sd * (W / 2 - 0.22), 0.52, 0.36, K, [0.62, 0.64, 0.68]); }
-    g.quadO([5.905, 1.1, -1.18], [5.905, 1.1, 1.18], [5.905, 3.0, 1.18], [5.905, 3.0, -1.18], GL, [5, 1.8, 0]);
-    g.quadO([-5.905, 1.9, -1.0], [-5.905, 1.9, 1.0], [-5.905, 2.9, 1.0], [-5.905, 2.9, -1.0], GL, [-5, 1.8, 0]);
-    g.quadO([3.7, 0.42, hw + 0.002], [4.7, 0.42, hw + 0.002], [4.7, 2.75, hw + 0.002], [3.7, 2.75, hw + 0.002], [0.16, 0.18, 0.2], [4.2, 1.5, 0]);
-    g.quadO([5.91, 2.98, -0.8], [5.91, 2.98, 0.8], [5.91, 3.1, 0.8], [5.91, 3.1, -0.8], [1, 0.62, 0.1], [5, 3, 0]);
-    World.box(g, 5.9, 0.34, 0, 0.12, 0.3, W, 0, K); World.box(g, -5.92, 0.34, 0, 0.12, 0.3, W, 0, K);
+  // a body of sections (rdSecs): the shell of 12 points round each (the sill, the lower side, the belt, the roof's edge, its shoulder and
+  // crown, mirrored: the sill's band in a darker tone, o.B2; the glass over a 'gf' or 'gr' stretch between the shoulders, the pillars in
+  // the paint), and over it, a little off the surface: the side windows over the 'r' run, each in its dark frame (o.win: their [x0, x1]
+  // ranges, else the run's with a B-pillar in a long one; o.frame: the frames' ranges; o.wy: their bottom and top on the band, 0-1) and
+  // on into a long raked 'gf' or 'gr' stretch (o.quarter), the doors' seams (o.seams: x, or { x, sd: one side, lo: from there up the lower
+  // side, sill: false }) and handles (o.handles), the bonnet's lines and the cowl (o.bonnet), the boot's lines and the brake light in the
+  // rear glass (o.boot), a sunroof (o.sun: [x0, x1]). The ends: the face (a fan), the rear window in its frame (o.rear: [y0, y1], a split
+  // between two doors with o.split; false: none) with its brake light and wiper (o.wiper), the bumpers (o.bump: false, none) with a dark
+  // intake, fog lamps and reflectors, the plain plates, the lamp clusters (o.lf, o.lr: their height, else under the belt; o.tall: tall
+  // ones at the tail's edges), the grille and its bars (o.gr: [y0, y1]), the exhaust (o.exh); o.bare: the fans only, o.back: false, the
+  // back face bare
+  function rdSecs(a) { return a.map(s => ({ x: s[0], w: s[1], yb: s[2], yl: s[3], wt: s[4], yt: s[5], cr: s[6], k: s[7] })); }
+  function rdShell(g, S, o) {
+    const n = S.length, B = o.B, B2 = o.B2 || B.map(c => c * 0.84), GL = GLASS, K = [0.1, 0.1, 0.11], DK = [0.05, 0.05, 0.06], CH = [0.78, 0.8, 0.84], PL = [0.93, 0.93, 0.9], wy = o.wy || [0.12, 0.9];
+    const RED = [0.74, 0.05, 0.04], AMB = [1, 0.55, 0.05], WHT = [1, 0.96, 0.84];
+    const ring = s => { const a = [[s.x, s.yb, s.w * 0.93], [s.x, s.yb + (s.yl - s.yb) * 0.42, s.w], [s.x, s.yl, s.w], [s.x, s.yt, s.wt], [s.x, s.yt + s.cr * 0.6, s.wt * 0.86], [s.x, s.yt + s.cr, s.wt * 0.4]];
+      return a.concat(a.map(p => [p[0], p[1], -p[2]]).reverse()); };
+    const R = S.map(ring), L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const mid = i => [(S[i].x + S[i + 1].x) / 2, (S[i].yb + Math.min(S[i].yt, S[i + 1].yt)) / 2, 0], isG = i => S[i].k === 'gf' || S[i].k === 'gr';
+    for (let i = 0; i < n - 1; i++) { const A = R[i], Bv = R[i + 1], gl = isG(i), ins = mid(i);
+      for (let e = 0; e < 11; e++) g.quadO(A[e], Bv[e], Bv[e + 1], A[e + 1], gl && e >= 4 && e <= 6 ? GL : e === 0 || e === 10 ? B2 : B, ins); }
+    // a patch on the stretch i's band e (u along it, t across it), d off the surface; SD: on a side's band (0 the sill, 1 the lower side,
+    // 2 the windows, 3 the roof's edge), t from its bottom
+    const pt = (i, e, u, t) => L(L(R[i][e], R[i + 1][e], u), L(R[i][e + 1], R[i + 1][e + 1], u), t);
+    const SP = (i, e, u0, u1, t0, t1, col, d) => { const q = [pt(i, e, u0, t0), pt(i, e, u1, t0), pt(i, e, u1, t1), pt(i, e, u0, t1)], ins = mid(i);
+      const a = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]], b = [q[3][0] - q[1][0], q[3][1] - q[1][1], q[3][2] - q[1][2]];
+      let nx = a[1] * b[2] - a[2] * b[1], ny = a[2] * b[0] - a[0] * b[2], nz = a[0] * b[1] - a[1] * b[0]; const l = Math.hypot(nx, ny, nz) || 1;
+      const s = ((q[0][0] - ins[0]) * nx + (q[0][1] - ins[1]) * ny + (q[0][2] - ins[2]) * nz < 0 ? -d : d) / l;
+      for (const v of q) { v[0] += nx * s; v[1] += ny * s; v[2] += nz * s; } g.quadO(q[0], q[1], q[2], q[3], col, ins); };
+    const SD = (i, sd, b, u0, u1, t0, t1, col, d) => sd > 0 ? SP(i, b, u0, u1, t0, t1, col, d) : SP(i, 10 - b, u0, u1, 1 - t1, 1 - t0, col, d);
+    const seg = x => { let i = 0; while (i < n - 2 && S[i + 1].x < x) i++; return [i, (x - S[i].x) / (S[i + 1].x - S[i].x), S[i + 1].x - S[i].x]; };
+    const ri = S.map((s, i) => i).filter(i => i < n - 1 && S[i].k === 'r');
+    if (o.bare) { /* (the fans only) */ }
+    else {
+      if (ri.length) { const x0 = S[ri[0]].x + 0.06, x1 = S[ri[ri.length - 1] + 1].x - 0.06, xm = (x0 + x1) / 2, cut = o.win || (x1 - x0 > 1.5 ? [[x0, xm - 0.06], [xm + 0.06, x1]] : [[x0, x1]]);
+        const band = (rng, t0, t1, col, d) => { for (const i of ri) { const a = S[i].x, b = S[i + 1].x;
+          for (const [c0, c1] of rng) { const u0 = Math.max(0, (c0 - a) / (b - a)), u1 = Math.min(1, (c1 - a) / (b - a)); if (u1 > u0) for (const sd of [-1, 1]) SD(i, sd, 2, u0, u1, t0, t1, col, d); } } };
+        band(o.frame || cut.map(c => [c[0] - 0.035, c[1] + 0.035]), Math.max(0, wy[0] - 0.06), Math.min(1, wy[1] + 0.06), K, 0.005); band(cut, wy[0], wy[1], GL, 0.011); }
+      if (o.quarter) for (let i = 0; i < n - 1; i++) { if (!isG(i) || S[i + 1].x - S[i].x < 0.4) continue; const f = S[i].k === 'gf';   // (the door's glass on under a raked screen)
+        for (const sd of [-1, 1]) { SD(i, sd, 2, f ? 0 : 0.36, f ? 0.7 : 1, Math.max(0, wy[0] - 0.06), Math.min(1, wy[1] + 0.06), K, 0.005); SD(i, sd, 2, f ? 0 : 0.42, f ? 0.64 : 1, wy[0], wy[1], GL, 0.011); } }
+      for (const sm of o.seams || []) { const x = sm.x !== undefined ? sm.x : sm, [i, u, len] = seg(x), du = 0.008 / len;
+        for (const sd of sm.sd ? [sm.sd] : [-1, 1]) { if (sm.sill !== false) SD(i, sd, 0, u - du, u + du, 0.2, 1, K, 0.006); SD(i, sd, 1, u - du, u + du, sm.lo || 0, 1, K, 0.006); } }
+      for (const h of o.handles || []) { const x = h.x !== undefined ? h.x : h, [i, u, len] = seg(x), du = 0.07 / len;
+        for (const sd of h.sd ? [h.sd] : [-1, 1]) SD(i, sd, 1, u - du, u + du, 0.8, 0.9, CH, 0.014); }
+      const fw = S.findIndex(s => s.k === 'gf');
+      if (o.bonnet && fw >= 0) for (let i = fw + 1; i < n - 1; i++) { const len = S[i + 1].x - S[i].x, uc = i === fw + 1 ? Math.min(0.5, 0.09 / len) : 0; if (len < 0.3) break;
+        if (uc) for (let e = 3; e <= 7; e++) SP(i, e, 0, uc, e === 3 ? 0.4 : 0, e === 7 ? 0.6 : 1, K, 0.007);   // (the cowl under the wipers)
+        SP(i, 4, uc, 1, 0, 0.07, K, 0.007); SP(i, 6, uc, 1, 0.93, 1, K, 0.007); }
+      const gr = S.findIndex(s => s.k === 'gr');
+      if (o.boot && gr > 0) { for (let i = 1; i < gr; i++) { SP(i, 4, 0, 1, 0, 0.07, K, 0.007); SP(i, 6, 0, 1, 0.93, 1, K, 0.007); }
+        SP(gr, 5, 0.86, 0.94, 0.2, 0.8, RED, 0.012); }
+      if (o.sun && ri.length) { const i = ri[ri.length - 1], a = S[i].x, b = S[i + 1].x, u0 = Math.max(0, (o.sun[0] - a) / (b - a)), u1 = Math.min(1, (o.sun[1] - a) / (b - a));
+        if (u1 > u0) { SP(i, 5, u0 - 0.03, u1 + 0.03, 0.04, 0.96, K, 0.005); SP(i, 5, u0, u1, 0.1, 0.9, GL, 0.011); } } }
+    for (const [s, f] of [[S[0], -1], [S[n - 1], 1]]) { const rg = ring(s), c = [s.x, (s.yb + s.yt) / 2, 0], ins = [s.x - f, c[1], 0], w = s.w;
+      for (let e = 0; e < 12; e++) g.triO(c, rg[e], rg[(e + 1) % 12], B, ins);
+      if (o.bare || (f < 0 && o.back === false)) continue;
+      const Q = (y0, y1, z0, z1, col, d) => { const x = s.x + f * (d || 0.008); g.quadO([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0], col, ins); };
+      const bh = 0.2, bd = o.bump === false ? 0 : 0.07, yb = s.yb;
+      if (bd) { World.box(g, s.x, yb - 0.02, 0, bd * 2, bh, w * 2.04, 0, B2);   // (the bumper: at the front a dark intake, fog lamps; at the back a dark strip, reflectors)
+        if (f > 0) { Q(yb, yb + 0.07, -w * 0.55, w * 0.55, DK, bd + 0.006); Q(yb + 0.09, yb + 0.17, -0.24, 0.24, PL, bd + 0.006);
+          for (const sd of [-1, 1]) Q(yb + 0.02, yb + 0.07, sd * w * 0.68, sd * w * 0.88, WHT, bd + 0.006); }
+        else { Q(yb, yb + 0.05, -w * 0.8, w * 0.8, K, bd + 0.006); for (const sd of [-1, 1]) Q(yb + 0.08, yb + 0.12, sd * w * 0.7, sd * w * 0.92, RED, bd + 0.006); } }
+      if (f < 0 && o.rear !== false) { const [r0, r1] = o.rear || [s.yl + 0.06, s.yt - 0.05], wr = s.wt * 0.82;
+        if (r1 - r0 > 0.19) { Q(r0 - 0.035, r1 + 0.035, -wr - 0.035, wr + 0.035, K, 0.006);
+          if (o.split) for (const sd of [-1, 1]) Q(r0, r1, sd * 0.035, sd * wr, GL, 0.012); else { Q(r0, r1, -wr, wr, GL, 0.012); Q(r1 - 0.06, r1 - 0.025, -0.14, 0.14, RED, 0.018); }
+          if (o.wiper) Q(r0 + 0.02, r0 + 0.045, -0.04, wr * 0.55, K, 0.018); } }
+      const ly = (f > 0 ? o.lf : o.lr) || Math.max(yb + bh + 0.02, s.yl - (f > 0 ? 0.17 : 0.2)), lh = f > 0 ? 0.12 : 0.14;
+      if (f > 0) { for (const sd of [-1, 1]) { Q(ly - 0.015, ly + lh + 0.015, sd * w * 0.44, sd * w * 0.95, K); Q(ly, ly + lh, sd * w * 0.48, sd * w * 0.8, WHT, 0.014); Q(ly, ly + lh, sd * w * 0.8, sd * w * 0.92, AMB, 0.014); }
+        const [g0, g1] = o.gr || [ly, ly + lh * 0.9], nb = Math.max(2, Math.min(6, Math.round((g1 - g0) / 0.1))); Q(g0, g1, -w * 0.4, w * 0.4, DK);
+        for (let j = 1; j < nb; j++) { const y = g0 + (g1 - g0) * j / nb; Q(y - 0.009, y + 0.009, -w * 0.38, w * 0.38, [0.46, 0.47, 0.5], 0.014); } }
+      else if (o.tall) for (const sd of [-1, 1]) { Q(ly - 0.02, ly + 0.5, sd * w * 0.81, sd * w * 0.97, K); Q(ly, ly + 0.1, sd * w * 0.83, sd * w * 0.95, WHT, 0.02); Q(ly + 0.1, ly + 0.22, sd * w * 0.83, sd * w * 0.95, AMB, 0.02);
+        Q(ly + 0.22, ly + 0.48, sd * w * 0.83, sd * w * 0.95, RED, 0.02); }
+      else for (const sd of [-1, 1]) { Q(ly - 0.015, ly + lh + 0.015, sd * w * 0.4, sd * w * 0.96, K); Q(ly, ly + lh, sd * w * 0.6, sd * w * 0.93, RED, 0.014);
+        Q(ly + lh / 2, ly + lh, sd * w * 0.44, sd * w * 0.6, AMB, 0.014); Q(ly, ly + lh / 2, sd * w * 0.44, sd * w * 0.6, WHT, 0.014); }
+      if (f < 0) { const py = yb + bh + 0.03; Q(py, py + 0.11, -0.25, 0.25, PL, 0.012); if (!o.split) Q(py + 0.13, py + 0.155, -0.3, 0.3, CH, 0.012);   // (the plate, the handle's strip over it)
+        if (o.exh) World.box(g, s.x - 0.02, yb - 0.09, w * 0.5, 0.2, 0.05, 0.08, 0, CH); } }
+  }
+  function rdArch(g, x, rr, ra, z, yb, fl) {   // a dark arch over a wheel, in the body's side at z (none under a high body's floor, an SUV's); fl: a flare round it in that colour
+    const sd = Math.sign(z), yc = Math.max(rr, yb), Y = (a, r) => Math.max(yc, rr + Math.sin(a) * r), DK = [0.05, 0.05, 0.06], ins = [x, yc, z - sd], rf = ra + 0.06;
+    for (let j = 0; j < 7; j++) { const a0 = j / 7 * Math.PI, a1 = (j + 1) / 7 * Math.PI;
+      g.triO([x, yc, z], [x + Math.cos(a0) * ra, Y(a0, ra), z], [x + Math.cos(a1) * ra, Y(a1, ra), z], DK, ins);
+      if (fl) g.quadO([x + Math.cos(a0) * ra, Y(a0, ra), z], [x + Math.cos(a0) * rf, Y(a0, rf), z], [x + Math.cos(a1) * rf, Y(a1, rf), z], [x + Math.cos(a1) * ra, Y(a1, ra), z], fl, ins); }
+  }
+  function rdAxles(g, S, xs, rr, wd, hd) {   // the wheels under a body of sections, each in its arch
+    for (const x of xs) for (const sd of [-1, 1]) { const at = S.reduce((m, s) => Math.abs(s.x - x) < Math.abs(m.x - x) ? s : m, S[0]);
+      rdArch(g, x, rr, rr + 0.07, sd * (at.w + 0.004), at.yb); rdWheel(g, x, rr, sd * (at.w - wd / 2 + 0.02), rr, wd, hd); }
+  }
+  // the traffic's working vehicles (the user, 12. 11. 2026: each as it will look finished; 29. 11. 2026: in more detail): the shells of
+  // sections as the everyday cars' (rdShell), dark arches, mirrors, the same wheels (a coach's and a truck's with steel discs). A van
+  // (5.3 x 2.0 m): the cab's doors and windows, the sliding door on the right with its rail, the roof's ribs, two rear doors with their
+  // windows, hinges and handle, tall lamps at the tail's edges; its roof at 2.05 m for the police's light bar and its sides at 1.0 for
+  // their stripes (rdPolVanGeo), col: its paint (else the colour code)
+  const RD_VAN_S = rdSecs([[-2.65, 0.97, 0.36, 1.0, 0.95, 1.98, 0.03, 'b'], [-2.6, 1.0, 0.33, 1.02, 0.98, 2.0, 0.05, 'r'], [1.4, 1.0, 0.33, 1.02, 0.98, 2.0, 0.05, 'gf'],
+    [2.05, 1.0, 0.33, 1.02, 0.95, 1.12, 0.03, 'b'], [2.55, 0.98, 0.35, 0.98, 0.92, 1.0, 0.02, 'b'], [2.65, 0.95, 0.38, 0.9, 0.88, 0.92, 0.01, 'b']]);
+  function rdVanGeo(col) {
+    const g = new GB(), B = col || RD_MG, S = RD_VAN_S, K = [0.1, 0.1, 0.11], CH = [0.78, 0.8, 0.84], xe = -2.65;
+    rdShell(g, S, { B, win: [[0.74, 1.4]], quarter: true, rear: [1.3, 1.9], split: true, lf: 0.62, lr: 0.78, tall: true,
+      seams: [0.66, { x: 1.3, lo: 0.3, sill: false }, { x: -0.8, sd: 1 }], handles: [0.8, { x: -0.66, sd: 1 }] });
+    for (const sd of [-1, 1]) { World.box(g, 1.9, 1.12, sd * 1.08, 0.1, 0.26, 0.14, 0, K);   // (the mirrors and their glass; the rear doors' hinges)
+      g.quadO([1.848, 1.15, sd * 1.02], [1.848, 1.15, sd * 1.14], [1.848, 1.35, sd * 1.14], [1.848, 1.35, sd * 1.02], KIT_MIRROR, [1.9, 1.25, sd * 1.08]);
+      for (const y of [0.7, 1.75]) g.quadO([xe - 0.012, y, sd * 0.86], [xe - 0.012, y, sd * 0.94], [xe - 0.012, y + 0.05, sd * 0.94], [xe - 0.012, y + 0.05, sd * 0.86], K, [0, y, 0]); }
+    g.quadO([-2.3, 1.07, 1.007], [-0.8, 1.07, 1.007], [-0.8, 1.1, 1.007], [-2.3, 1.1, 1.007], K, [-1.5, 1.08, 0]);   // (the sliding door's rail)
+    g.quadO([xe - 0.012, 0.6, -0.008], [xe - 0.012, 0.6, 0.008], [xe - 0.012, 1.95, 0.008], [xe - 0.012, 1.95, -0.008], K, [0, 1.2, 0]);   // (the rear doors' seam, their handle)
+    g.quadO([xe - 0.016, 1.0, 0.03], [xe - 0.016, 1.0, 0.065], [xe - 0.016, 1.16, 0.065], [xe - 0.016, 1.16, 0.03], CH, [0, 1.1, 0]);
+    for (let i = 0; i < 5; i++) World.box(g, -2.2 + i * 0.62, 2.03, 0, 0.05, 0.03, 1.6, 0, B.map(c => c * 0.9), B, true);   // (the roof's ribs)
+    rdAxles(g, S, [1.75, -1.85], 0.36, 0.24);
     return g.geometry();
   }
-  function rdTruckGeo() {   // a truck and its semi-trailer (16.5 x 2.55 m: Los Caracoles' traffic): the cab in its colour with the sleeper on top, the windscreen, the
-    // grille and bumper, lights, the trailer's box (white-grey), the wheels of the tractor's three axles and the trailer's three
-    const g = new GB(), B = RD_MG, W = 2.55, hw = W / 2, K = [0.08, 0.08, 0.09], GL = [0.12, 0.16, 0.21], TR = [0.86, 0.86, 0.84];
-    World.box(g, 7.05, 0.62, 0, 2.3, 2.3, W - 0.06, 0, B, [0.92, 0, 0.92]); World.box(g, 6.75, 2.92, 0, 1.7, 0.6, W - 0.2, 0, B);
-    g.quadO([8.205, 1.75, -hw * 0.88], [8.205, 1.75, hw * 0.88], [8.205, 2.75, hw * 0.88], [8.205, 2.75, -hw * 0.88], GL, [7, 2.2, 0]);
-    World.box(g, 8.2, 0.62, 0, 0.08, 1.0, W * 0.78, 0, [0.7, 0.72, 0.75]); World.box(g, 8.2, 0.3, 0, 0.14, 0.3, W, 0, K);
-    for (const sd of [-1, 1]) { World.box(g, 8.24, 0.7, sd * 1.0, 0.04, 0.18, 0.3, 0, [1, 0.97, 0.82]); World.box(g, -8.24, 0.85, sd * 1.1, 0.04, 0.3, 0.16, 0, [0.72, 0.06, 0.05]);
-      g.quadO([6.0, 1.75, sd * (hw - 0.025)], [7.6, 1.75, sd * (hw - 0.025)], [7.6, 2.6, sd * (hw - 0.025)], [6.0, 2.6, sd * (hw - 0.025)], GL, [7, 2.2, 0]);
-      for (const x of [7.3, 5.0, 3.85, -4.7, -5.95, -7.2]) wheelInto(g, x, 0.52, sd * (hw - 0.2), 0.52, 0.34, K, [0.6, 0.62, 0.65]); }
-    World.box(g, 4.6, 0.75, 0, 2.6, 0.35, W - 0.5, 0, K);   // (the chassis under the coupling)
-    World.box(g, -1.1, 1.08, 0, 14.2, 2.9, W, 0, TR, [0.8, 0.8, 0.78]); World.box(g, -1.1, 0.86, 0, 14.2, 0.22, W - 0.1, 0, [0.22, 0.22, 0.24]);
+  // a coach (11.8 x 2.5 m): a long band of windows in one dark frame, the raked windscreen with its divider and a blank panel over it, the
+  // door on the right, the driver's window, the luggage bays' doors along the sides, the mirrors on their arms, the roof's unit with its
+  // grilles and two hatches, the engine's louvres and tall lamps at the back
+  const RD_BUS_S = rdSecs([[-5.9, 1.2, 0.4, 1.0, 1.18, 3.08, 0.06, 'b'], [-5.84, 1.25, 0.36, 1.02, 1.23, 3.14, 0.09, 'r'], [5.5, 1.25, 0.36, 1.02, 1.23, 3.14, 0.09, 'gf'],
+    [5.84, 1.25, 0.36, 1.02, 1.22, 1.32, 0.04, 'b'], [5.9, 1.22, 0.4, 0.96, 1.19, 1.08, 0.02, 'b']]);
+  function rdBusGeo() {
+    const g = new GB(), B = RD_MG, S = RD_BUS_S, K = [0.1, 0.1, 0.11], DK = [0.05, 0.05, 0.06], GL = GLASS, hw = 1.256, LG = [0.8, 0.81, 0.83];
+    const win = []; for (let i = 0; i < 6; i++) win.push([-5.4 + i * 1.6 + 0.05, -5.4 + (i + 1) * 1.6 - 0.05]);
+    rdShell(g, S, { B, win, frame: [[-5.43, 4.23]], wy: [0.2, 0.9], rear: [2.05, 2.95], lf: 0.72, lr: 0.82, tall: true, seams: [-1.9, -0.6, 0.7, 2.0] });
+    for (const sd of [-1, 1]) { const z = sd * hw;
+      g.quadO([-2.38, 0.99, z], [2.9, 0.99, z], [2.9, 1.015, z], [-2.38, 1.015, z], K, [0, 1, 0]);   // (the luggage bays' top edge)
+      if (sd < 0) g.quadO([4.35, 1.44, z], [5.4, 1.44, z], [5.4, 2.94, z], [4.35, 2.94, z], GL, [4.8, 2, 0]);   // (the driver's window)
+      else { g.quadO([4.3, 1.02, z], [5.25, 1.02, z], [5.25, 2.94, z], [4.3, 2.94, z], GL, [4.8, 2, 0]);   // (the door: glass, its lower part dark, the seam between its leaves)
+        g.quadO([4.3, 0.44, sd * 1.17], [5.25, 0.44, sd * 1.17], [5.25, 1.02, z], [4.3, 1.02, z], [0.14, 0.15, 0.17], [4.8, 0.6, 0]);
+        g.quadO([4.76, 1.02, z + 0.004], [4.79, 1.02, z + 0.004], [4.79, 2.94, z + 0.004], [4.76, 2.94, z + 0.004], K, [4.8, 2, 0]); }
+      rdRod(g, [5.7, 2.75, sd * 1.15], [6.12, 2.6, sd * 1.3], 0.05, K); World.box(g, 6.12, 2.0, sd * 1.3, 0.08, 0.6, 0.18, 0, K);
+      g.quadO([6.078, 2.05, sd * 1.23], [6.078, 2.05, sd * 1.37], [6.078, 2.55, sd * 1.37], [6.078, 2.55, sd * 1.23], KIT_MIRROR, [6.12, 2.3, sd * 1.3]); }
+    // (the windscreen's divider and the blank panel over it; the engine's louvres at the back)
+    g.quadO([5.515, 3.19, -0.02], [5.515, 3.19, 0.02], [5.855, 1.35, 0.02], [5.855, 1.35, -0.02], K, [0, 2, 0]);
+    g.quadO([5.512, 3.2, -0.9], [5.512, 3.2, 0.9], [5.565, 2.93, 0.9], [5.565, 2.93, -0.9], DK, [0, 2, 0]);
+    g.quadO([-5.91, 1.36, -0.75], [-5.91, 1.36, 0.75], [-5.91, 1.9, 0.75], [-5.91, 1.9, -0.75], DK, [0, 1.6, 0]);
+    for (let j = 1; j < 5; j++) g.quadO([-5.916, 1.36 + j * 0.108 - 0.012, -0.72], [-5.916, 1.36 + j * 0.108 - 0.012, 0.72], [-5.916, 1.36 + j * 0.108 + 0.012, 0.72], [-5.916, 1.36 + j * 0.108 + 0.012, -0.72], [0.4, 0.41, 0.44], [0, 1.6, 0]);
+    World.box(g, -1.2, 3.18, 0, 3.2, 0.2, 1.7, 0, [0.84, 0, 0.84], [0.92, 0, 0.92]);   // (the roof's unit, its two grilles; the roof's hatches)
+    for (const x of [-2.0, -0.4]) g.quadO([x - 0.5, 3.386, -0.6], [x + 0.5, 3.386, -0.6], [x + 0.5, 3.386, 0.6], [x - 0.5, 3.386, 0.6], [0.3, 0.31, 0.34], [x, 3, 0]);
+    for (const x of [2.6, -4.2]) World.box(g, x, 3.2, 0, 0.8, 0.05, 0.7, 0, LG, LG, true);
+    rdAxles(g, S, [3.55, -3.0, -4.25], 0.52, 0.32, true);
+    return g.geometry();
+  }
+  // a truck and its semi-trailer (16.5 x 2.55 m: Los Caracoles' traffic): the cab-over cab in its colour with the roof's deflector, the
+  // windscreen under a visor with its marker lamps, the doors with their handles and steps, the grille's bars, the bumper with its lamps
+  // and plate, the big mirrors, the fuel tanks in their straps, the chassis; the trailer's box WHITE (the user, 29. 11. 2026: »tovornjak
+  // dobi bel zaboj«; so that it reads as a box and not as an empty platform: its dark frame, the sides' panel seams and bottom rails with
+  // amber markers, the roof's ribs), the rear doors with their locking bars and hinges, the skirts, the landing legs, the mudflaps, the
+  // lights, the plate; the tractor's three axles and the trailer's three
+  const RD_CAB_S = rdSecs([[5.95, 1.2, 0.55, 1.55, 1.17, 2.95, 0.05, 'b'], [6.0, 1.25, 0.5, 1.6, 1.22, 3.0, 0.06, 'r'], [7.95, 1.25, 0.5, 1.6, 1.22, 3.0, 0.06, 'gf'],
+    [8.15, 1.25, 0.45, 1.6, 1.22, 1.75, 0.03, 'b'], [8.25, 1.22, 0.42, 1.5, 1.18, 1.6, 0.02, 'b']]);
+  const RD_DEF_S = rdSecs([[6.0, 1.05, 3.0, 3.06, 0.95, 3.72, 0.04, 'b'], [6.06, 1.1, 3.0, 3.06, 1.0, 3.78, 0.05, 'b'], [7.15, 1.12, 3.0, 3.06, 1.05, 3.12, 0.03, 'b'], [7.25, 1.1, 3.0, 3.05, 1.05, 3.07, 0.01, 'b']]);
+  const RD_TRLR = [0.9, 0.9, 0.88], RD_TRLRT = [0.83, 0.83, 0.81];   // (the trailer's white box, its roof)
+  function rdTruckGeo() {
+    const g = new GB(), B = RD_MG, W = 2.55, hw = W / 2, K = [0.1, 0.1, 0.11], FR = [0.2, 0.21, 0.23], SL = [0.6, 0.62, 0.66], AL = [0.66, 0.67, 0.7], PL = [0.93, 0.93, 0.9], AMB = [1, 0.55, 0.05];
+    rdShell(g, RD_CAB_S, { B, win: [[6.95, 7.9]], back: false, bump: false, lf: 0.64, gr: [0.82, 1.42], seams: [{ x: 6.88, lo: 0.3, sill: false }, { x: 7.97, lo: 0.3, sill: false }], handles: [7.02] });
+    rdShell(g, RD_DEF_S, { B, bare: true });
+    World.box(g, 8.19, 0.28, 0, 0.1, 0.34, W - 0.05, 0, [0.3, 0.31, 0.34]);   // (the bumper, its plate and lamps; the visor over the windscreen, its marker lamps)
+    g.quadO([8.246, 0.4, -0.26], [8.246, 0.4, 0.26], [8.246, 0.52, 0.26], [8.246, 0.52, -0.26], PL, [0, 0.4, 0]);
+    World.box(g, 8.08, 2.9, 0, 0.3, 0.05, 2.44, 0, [0.16, 0.17, 0.2]);
+    for (let j = -2; j <= 2; j++) g.quadO([8.236, 2.905, j * 0.5 - 0.06], [8.236, 2.905, j * 0.5 + 0.06], [8.236, 2.945, j * 0.5 + 0.06], [8.236, 2.945, j * 0.5 - 0.06], AMB, [0, 2.9, 0]);
+    for (const sd of [-1, 1]) { rdRod(g, [7.9, 2.55, sd * 1.24], [8.1, 2.5, sd * 1.5], 0.05, K); World.box(g, 8.08, 1.85, sd * 1.5, 0.08, 0.7, 0.22, 0, K);
+      g.quadO([8.038, 1.9, sd * 1.41], [8.038, 1.9, sd * 1.59], [8.038, 2.5, sd * 1.59], [8.038, 2.5, sd * 1.41], KIT_MIRROR, [8.08, 2.2, sd * 1.5]);
+      g.quadO([8.246, 0.36, sd * 0.8], [8.246, 0.36, sd * 1.1], [8.246, 0.5, sd * 1.1], [8.246, 0.5, sd * 0.8], [1, 0.96, 0.84], [0, 0.4, 0]);
+      World.box(g, 4.75, 0.5, sd * 1.0, 1.1, 0.5, 0.46, 0, SL);   // (the fuel tank in its two straps, the steps under the door)
+      for (const x of [4.45, 5.05]) { g.quadO([x - 0.03, 0.5, sd * 1.234], [x + 0.03, 0.5, sd * 1.234], [x + 0.03, 1.0, sd * 1.234], [x - 0.03, 1.0, sd * 1.234], K, [x, 0.7, 0]);
+        g.quadO([x - 0.03, 1.004, sd * 0.77], [x + 0.03, 1.004, sd * 0.77], [x + 0.03, 1.004, sd * 1.23], [x - 0.03, 1.004, sd * 1.23], K, [x, 0.7, 0]); }
+      for (const y of [0.56, 0.86]) World.box(g, 8.03, y, sd * 1.2, 0.26, 0.04, 0.16, 0, AL);
+      World.box(g, 4.45, 1.1, sd * 1.1, 1.7, 0.06, 0.34, 0, K);   // (the mudguard over the rear axles)
+      World.box(g, -1.1, 0.42, sd * (hw - 0.02), 5.4, 0.62, 0.03, 0, [0.3, 0.31, 0.34]);   // (the trailer's skirts, a landing leg, a mudflap)
+      World.box(g, 3.1, 0.2, sd * 0.9, 0.12, 0.66, 0.12, 0, AL); World.box(g, -7.86, 0.14, sd * (hw - 0.2), 0.03, 0.5, 0.38, 0, K);
+      World.box(g, -8.24, 0.85, sd * 1.05, 0.04, 0.24, 0.3, 0, [0.72, 0.06, 0.05]); World.box(g, -8.24, 0.85, sd * 0.78, 0.04, 0.24, 0.12, 0, AMB); World.box(g, -8.24, 0.85, sd * 0.64, 0.04, 0.24, 0.1, 0, [0.95, 0.95, 0.9]);
+      rdArch(g, 7.3, 0.52, 0.6, sd * 1.254, 0.5);
+      for (const x of [7.3, 5.0, 3.85, -4.7, -5.95, -7.2]) rdWheel(g, x, 0.52, sd * (x > 7 ? 1.1 : hw - 0.2), 0.52, 0.34, true); }
+    World.box(g, 4.4, 0.62, 0, 3.3, 0.38, W - 0.7, 0, K);   // (the chassis under the coupling)
+    World.box(g, -1.1, 1.08, 0, 14.2, 2.9, W, 0, RD_TRLR, RD_TRLRT); World.box(g, -1.1, 0.86, 0, 14.2, 0.22, W - 0.1, 0, [0.22, 0.22, 0.24]);   // (the white box, its floor)
+    for (const sd of [-1, 1]) { const z = sd * (hw + 0.004);
+      World.box(g, -1.1, 3.9, sd * (hw - 0.05), 14.24, 0.12, 0.14, 0, FR);   // (the box's frame: the roof's rails, the corner posts; the bottom rail, the panels' seams, the markers)
+      for (const x of [-8.13, 5.93]) World.box(g, x, 1.08, sd * (hw - 0.05), 0.18, 2.84, 0.14, 0, FR);
+      g.quadO([-8.04, 1.08, z], [5.84, 1.08, z], [5.84, 1.22, z], [-8.04, 1.22, z], AL, [0, 1.1, 0]);
+      for (let j = 0; j < 11; j++) { const x = -6.9 + j * 1.16; g.quadO([x - 0.012, 1.22, z], [x + 0.012, 1.22, z], [x + 0.012, 3.9, z], [x - 0.012, 3.9, z], [0.7, 0.7, 0.69], [x, 2, 0]); }
+      for (const x of [-6.3, -2.8, 0.7, 4.2]) g.quadO([x - 0.07, 1.12, z + sd * 0.004], [x + 0.07, 1.12, z + sd * 0.004], [x + 0.07, 1.18, z + sd * 0.004], [x - 0.07, 1.18, z + sd * 0.004], AMB, [x, 1.1, 0]);
+      for (const y of [1.5, 2.2, 2.9, 3.6]) g.quadO([-8.226, y, sd * 1.0], [-8.226, y, sd * 1.12], [-8.226, y + 0.07, sd * 1.12], [-8.226, y + 0.07, sd * 1.0], K, [0, y, 0]);   // (the rear doors' hinges, their locking bars)
+      for (const zb of [0.32, 0.86]) { g.quadO([-8.21, 1.2, sd * zb - 0.02], [-8.21, 1.2, sd * zb + 0.02], [-8.21, 3.88, sd * zb + 0.02], [-8.21, 3.88, sd * zb - 0.02], AL, [0, 2.5, 0]);
+        g.quadO([-8.214, 1.62, sd * zb - 0.05], [-8.214, 1.62, sd * zb + 0.05], [-8.214, 1.68, sd * zb + 0.05], [-8.214, 1.68, sd * zb - 0.05], K, [0, 1.6, 0]); } }
+    for (const x of [-8.13, 5.93]) World.box(g, x, 3.9, 0, 0.18, 0.12, W - 0.2, 0, FR);   // (the roof's end bows, its ribs between them; the rear sill)
+    for (let j = 0; j < 9; j++) { const x = -6.7 + j * 1.4; g.quadO([x - 0.04, 3.986, -hw + 0.12], [x + 0.04, 3.986, -hw + 0.12], [x + 0.04, 3.986, hw - 0.12], [x - 0.04, 3.986, hw - 0.12], [0.66, 0.66, 0.65], [x, 3, 0]); }
+    World.box(g, -8.13, 1.08, 0, 0.18, 0.1, W - 0.2, 0, FR);
+    g.quadO([-8.206, 1.18, -0.02], [-8.206, 1.18, 0.02], [-8.206, 3.9, 0.02], [-8.206, 3.9, -0.02], K, [-7, 2.5, 0]);
+    World.box(g, -8.15, 0.42, 0, 0.12, 0.16, W - 0.3, 0, AL);   // (the underrun bar, the plate over it)
+    g.quadO([-8.262, 0.88, -0.26], [-8.262, 0.88, 0.26], [-8.262, 1.0, 0.26], [-8.262, 1.0, -0.26], PL, [0, 0.9, 0]);
     return g.geometry();
   }
   function rdBoxTruckGeo() {   // a box truck (8.0 x 2.45 m, 7.5 t): the cab in its colour, the windscreen and side windows, the grille and bumper, lights, the
@@ -6595,16 +6790,16 @@ const Render = (function () {
   }
   // the endless drive's stand-ins for the vehicles far away (over RD_FAR m from the camera's point, updateRoad): a few boxes each, what reads
   // of a vehicle from there on a phone's screen (its shape, paint, windows and the dark band of its wheels), ~100 vertices instead of
-  // 1.5-7.5 thousand; no shadow. kind: 'car' (the model's size: id), 'van', 'bus', 'truck', 'box', 'moto'
+  // 2.3-6.2 thousand (a box truck 1.5-7.5); no shadow. kind: 'car' (the model's size: id), 'van', 'bus', 'truck', 'box', 'moto'
   const RD_FAR = 90;
   function rdFarGeo(kind, id) {
     const g = new GB(), K = [0.08, 0.08, 0.09], B = RD_MG, bx = (x, y, z, sx, sy, sz, col, top) => World.box(g, x, y, z, sx, sy, sz, 0, col, top || col, true);
-    if (kind === 'car') { const M = Core.MODELS.find(m => m.id === id), L = M.len, W = M.wid;
-      bx(0, 0, 0, L * 0.78, 0.4, W * 0.94, K); bx(0, 0.24, 0, L, 0.54, W, B); bx(-L * 0.07, 0.78, 0, L * 0.48, 0.5, W * 0.84, GLASS, B); }
+    if (kind === 'car') { const C = RD_CARS[id], L = C.len, W = C.wid, hb = id === 2 ? 0.5 : 0.3, hc = id === 2 ? 0.7 : 0.48;   // (its shape's size, RD_CARS; the SUV taller)
+      bx(0, 0, 0, L * 0.78, 0.4, W * 0.94, K); bx(0, hb - 0.06, 0, L, hc, W, B); bx(-L * 0.07, hb - 0.06 + hc, 0, L * (id === 0 ? 0.56 : 0.48), 0.5, W * 0.84, GLASS, B); }
     else if (kind === 'van') { bx(0, 0, 0, 4.4, 0.42, 1.92, K); bx(-0.35, 0.32, 0, 4.6, 1.73, 2.0, B); bx(2.25, 0.32, 0, 0.8, 0.8, 1.96, B); bx(1.94, 1.12, 0, 0.66, 0.85, 2.02, GLASS, B); }
     else if (kind === 'bus') { bx(0, 0, 0, 10.6, 0.5, 2.42, K); bx(0, 0.36, 0, 11.8, 2.8, 2.5, B); bx(0.21, 1.45, 0, 11.42, 1.35, 2.52, GLASS, B); }
     else if (kind === 'truck') { bx(0, 0, 0, 15.6, 0.66, 2.4, K); bx(7.05, 0.62, 0, 2.3, 2.3, 2.49, B); bx(6.75, 2.92, 0, 1.7, 0.6, 2.35, B); bx(7.6, 1.75, 0, 1.24, 0.95, 2.51, GLASS, B);
-      bx(-1.1, 0.86, 0, 14.2, 3.12, 2.55, [0.86, 0.86, 0.84], [0.8, 0.8, 0.78]); }
+      bx(-1.1, 0.86, 0, 14.2, 3.12, 2.55, RD_TRLR, RD_TRLRT); }
     else if (kind === 'box') { bx(0, 0, 0, 7.2, 0.6, 2.3, K); bx(3.05, 0.6, 0, 1.9, 2.25, 2.4, B); bx(3.5, 1.65, 0, 1.04, 0.95, 2.42, GLASS, B);
       bx(-0.9, 0.82, 0, 6.2, 2.78, 2.45, [0.88, 0.88, 0.86], [0.82, 0.82, 0.8]); }
     else { bx(0, 0, 0, 1.9, 0.62, 0.16, K); bx(0, 0.5, 0, 1.1, 0.35, 0.34, B); }
@@ -6766,7 +6961,7 @@ const Render = (function () {
     // over its mesh's places is not drawn, updateRoad's put. The keys as updateRoad picks the mesh: a car by its colour, a truck on its own)
     const pc = {}; if (race.en) for (const v of race.tf.veh) { const k = v.kind === 0 ? 'c' + Math.floor(v.col * 7.3) % 3 : v.kind === 2 && v.p === 5 ? 't' : v.kind === 2 && v.p === 6 ? 'b' : v.kind; pc[k] = (pc[k] || 0) + 1; }
     const nf = (k, n) => Math.max(n, pc[k] || 0);
-    const V = { car: [mk(rdCarGeo('hatch', 'pico'), nf('c0', 40), matP, true), mk(rdCarGeo('sedan', 'vortex'), nf('c1', 40), matP, true), mk(rdCarGeo('coupe', 'kaze'), nf('c2', 24), matP, true)],
+    const V = { car: [mk(rdCarGeo(0), nf('c0', 40), matP, true), mk(rdCarGeo(1), nf('c1', 40), matP, true), mk(rdCarGeo(2), nf('c2', 24), matP, true)],
       van: mk(rdVanGeo(), nf(1, 24), matP, true), bus: mk(rdBusGeo(), nf(2, 8), matP, true), truck: mk(rdTruckGeo(), nf('t', 20), matP, true), box: mk(rdBoxTruckGeo(), nf('b', 12), matP, true), moto: mk(rdMotoGeo(), nf(3, 12), matP, true), bike: mk(rdBikeGeo(), 64, matP, false),
       pvan: mk(rdPolVanGeo(), 4, matP, true), pmoto: mk(rdPolMotoGeo(), 6, matP, true) };   // (the police's van and motorbikes)
     const NP = 140, PG = pedGeos();
@@ -6803,7 +6998,7 @@ const Render = (function () {
     // (updateRoad): with its frustum culling off a mesh draws all its vehicles into the shadow map, at the densest traffic on the hairpin
     // roads tens of them for nothing (Tianmen, Rio do Rastro: 50-70k vertices a frame). The same geometry (disposed with the first)
     const tw = new Map(); if (race.en) for (const im of [...V.car, V.van, V.bus, V.truck, V.box, V.moto]) { const t = mk(im.geometry, im.instanceMatrix.count, matP, false); t.visible = false; tw.set(im, t); }
-    const far = race.en ? { car: [mk(rdFarGeo('car', 'pico'), nf('c0', 40), matP, false), mk(rdFarGeo('car', 'vortex'), nf('c1', 40), matP, false), mk(rdFarGeo('car', 'kaze'), nf('c2', 24), matP, false)],
+    const far = race.en ? { car: [mk(rdFarGeo('car', 0), nf('c0', 40), matP, false), mk(rdFarGeo('car', 1), nf('c1', 40), matP, false), mk(rdFarGeo('car', 2), nf('c2', 24), matP, false)],
       van: mk(rdFarGeo('van'), nf(1, 24), matP, false), bus: mk(rdFarGeo('bus'), nf(2, 8), matP, false), truck: mk(rdFarGeo('truck'), nf('t', 20), matP, false), box: mk(rdFarGeo('box'), nf('b', 12), matP, false), moto: mk(rdFarGeo('moto'), nf(3, 12), matP, false) } : null;   // (and the stand-ins far away, rdFarGeo)
     if (far) for (const im of [...far.car, far.van, far.bus, far.truck, far.box, far.moto]) im.visible = false;
     scene.add(grp);
