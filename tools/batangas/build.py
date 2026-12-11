@@ -153,6 +153,16 @@ def scenery():
             for k in range(4): votes[k] += (cls == k)
     lc = votes.argmax(0).astype(np.uint8)
     LC = dict(x0=x0, z0=z0, nx=lnx, nz=lnz, cell=c, rle=rle_lc(lc))
+    # the canopy's height (Meta / WRI 1 m map, its 10 m means) on 32 m cells: the upper quartile of the 10 m means inside each (the crowns'
+    # height, not the gaps between them), in half metres as one A64 character a cell (0-31.5 m); the groves' and the plantations' trees as tall
+    # as the map has them (js/world-batangas.js, BT_WOODS.pick), not a guess
+    cc = 32; cnx = int(math.ceil(lnx * c / cc)); cnz = int(math.ceil(lnz * c / cc)); chv = []
+    for j in range(cnz):
+        for i in range(cnx):
+            X, Z = np.meshgrid(x0 + i * cc + np.arange(1, cc, 6.0), z0 + j * cc + np.arange(1, cc, 6.0))
+            v = sample(g3, a3, X, Z, False).astype(np.float64).ravel(); v = v[v > 0]
+            chv.append(A64[int(min(63, round(np.percentile(v, 75) * 2)))] if len(v) else A64[0])
+    CH = dict(x0=x0, z0=z0, nx=cnx, nz=cnz, cell=cc, a='h * 2 (m) as A64', s=''.join(chv))
     # the buildings by the circuit (OSM, within 60 m): [x, z, length, width, angle (deg), height]: not the pit buildings on the right of the
     # main straight (World's pitBox: the garages) nor the long building opposite them (def.stands: the main grandstand)
     bld = []
@@ -169,25 +179,28 @@ def scenery():
         q = mv(r[-1])
         if r[0] == 'service': svc += [len(q) // 2] + q
         elif r[0] == 'track': trk += [len(q) // 2] + q
-    return D, LC, dict(bld=bld, svc=svc, trk=trk)
+    return D, LC, dict(bld=bld, svc=svc, trk=trk, ch=CH)
 
 
 # ---- the horizon (def.far for Riverside's rsFar): the highest ground in rings round the circuit (the hills of Batangas, the mountains to the north and the volcanoes to the west) ----
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
-def far_rings(na=180, step=2):
+FAR2_R = [14000, 17500, 22000, 27000, 33000, 40000, 50000]   # the outer rings (far2: tools/batangas/obzorje.py, +-52 km): Malarayat over Lipa (~22 km north-west),
+# Makiling and Banahaw (2,170 m, ~35 km north and north-east), the hills to the west and Tayabas Bay to the east (0: the sea, painted as the sea)
+def far_rings(na=180, step=2, step2=10):
     g, a = grid('far'); A = a.astype(np.float64) / 10 - 100   # (m above the sea; the sea 0)
-    cx, cz = float(P[:, 0].mean()), float(P[:, 1].mean()); out = bytearray()
-    for k, r1 in enumerate(FAR_R):
-        r0 = FAR_R[k - 1] if k else 1100
+    g2 = dict(json.load(open(os.path.join(HERE, 'far2.json')))); g2['x0'] -= OX; g2['z0'] -= OZ; A2 = np.asarray(Image.open(os.path.join(HERE, g2['file']))).astype(np.float64) / 10 - 100
+    cx, cz = float(P[:, 0].mean()), float(P[:, 1].mean()); out = bytearray(); R = FAR_R + FAR2_R
+    for k, r1 in enumerate(R):
+        r0 = R[k - 1] if k else 1100; gg, AA, st, dr = (g, A, step, 40) if k < len(FAR_R) else (g2, A2, step2, 200)
         for q in range(na):
             m = 0.0
             for da in (-0.33, 0, 0.33):   # (a third of a direction's width either side: no peak missed between two)
                 az = (q + da) / na * 2 * math.pi
-                for r in np.arange(r0, r1 + 1, 40):
-                    i = int((cx + math.sin(az) * r - g['x0']) / g['cell']); j = int((cz - math.cos(az) * r - g['z0']) / g['cell'])   # (az clockwise from north: x east, z south)
-                    if 0 <= i < g['nx'] and 0 <= j < g['nz']: m = max(m, A[j, i])
-            out.append(int(min(255, max(0, round(m / step)))))
-    return dict(x=round(cx, 1), z=round(cz, 1), base=round(H0, 1), na=na, r=FAR_R, lo=0, step=step, b64=base64.b64encode(bytes(out)).decode())
+                for r in np.arange(r0, r1 + 1, dr):
+                    i = int((cx + math.sin(az) * r - gg['x0']) / gg['cell']); j = int((cz - math.cos(az) * r - gg['z0']) / gg['cell'])   # (az clockwise from north: x east, z south)
+                    if 0 <= i < gg['nx'] and 0 <= j < gg['nz']: m = max(m, AA[j, i])
+            out.append(int(min(255, max(0, round(m / st)))))
+    return dict(x=round(cx, 1), z=round(cz, 1), base=round(H0, 1), na=na, r=R, lo=0, step=step, steps=[step] * len(FAR_R) + [step2] * len(FAR2_R), b64=base64.b64encode(bytes(out)).decode())
 
 def svc_iter(a):
     k = 0
@@ -256,6 +269,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
 %(names)s
     ],
     turns: %(turns)s,   // the apexes of Turns 1-13 (their number boards): the hairpin right, the long right, the tight left, the right after it, the three lefts, the western hairpin, the chicane (2), the right after it, the double right (2)
+    // the HUD's turn counter in a time trial (OVINEK n/13, js/game.js hxFrame): Turns 1-13 of def.turns in their order round the lap, each
+    // from the entry of its bend (Track.corners: the curved stretch round its apex; the second turn of a bend shared with the turn before it,
+    // the chicane's and the double right's, from just past that turn's apex): [{ s, n }], s = T.startS + metres after the start line
+    turnNos(T) {
+      if (T.turnList) return T.turnList;
+      const W = (s) => ((s - T.startS) %% T.len + T.len) %% T.len, out = [];
+      let prev = -1;
+      this.turns.forEach(([x, z], k) => {
+        const ia = T.nearestIdx(x, z), a = W(ia * T.ds), c = T.corners.find(c => c.i0 <= c.i1 ? ia >= c.i0 && ia <= c.i1 : ia >= c.i0 || ia <= c.i1);
+        let s = c ? W(c.s0) : a; if (s > a) s = a;   // (a bend that begins before the start line: from the apex)
+        s = Math.max(s, prev + 1); out.push({ s: T.startS + s, n: k + 1 }); prev = a;
+      });
+      return (T.turnList = out);
+    },
     pit: %(pit)s,   // pit lane on the right of the main straight: [centre offset to the right, from, to, the player's box] (metres from the finish line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.batangas.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane

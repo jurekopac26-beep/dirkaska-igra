@@ -86,7 +86,7 @@
         gable(g, x, y0 + 6, z, L + 1, W + 1, 3.6, hd, [0.62, 0.24, 0.18], wall);
         box(g, tx, y0 + 6, tz, 3.2, 6.5, 3.2, hd, wall, wall);   // (the bell tower over the front)
         gable(g, tx, y0 + 12.5, tz, 3.6, 3.6, 1.6, hd, [0.62, 0.24, 0.18], wall);
-        st.churches = (st.churches || 0) + 1;
+        st.churches++;
       }
       out.marks[what] = (out.marks[what] || 0) + 1;
     }
