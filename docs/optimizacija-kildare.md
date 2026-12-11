@@ -16,3 +16,5 @@ Lastnik: partyslo (O-3-16)
 **Konec:** `npm run test:related`, `node tools/stamp.js --check`, `npm run golden:update` na koncu; commit lokalno, push največ enkrat na uro.
 
 **jsMs (pregled #1433, #1627):** `LK.vStep` (`js/world-rbring.js`, zanka obcestja) in `farSeg` (`js/world-sosnova.js`, `soPower` iz `LK.extra`) tečeta samo ob gradnji sveta, ne na sličico. Lokalno (`PERF_ONLY=kildare`, isti stroj, izmenično): `main` 1,05–1,29 ms, veja 1,08–1,19 ms (en osamelec 2,05). Razlika 0,48 → 1,2 v `perf.json` je od stroja (0,48 iz CI, 1,2 lokalno); jsMs se samo izpiše. Kode ni treba premikati; `perf.json` naj zapiše `golden.yml`.
+
+**Klici risanja (11. 12.):** `ck: 1` je dodal 11 klicev (lokalno `main` 227 / 607 tisoč oglišč, veja 238 / 489 tisoč). Z `ck: 2` (kot na `main`) 227 klicev / 547 tisoč oglišč: klici enaki, oglišč −10 %.
