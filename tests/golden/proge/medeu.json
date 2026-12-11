@@ -153,19 +153,19 @@
  },
  "world": {
   "medeu": {
-   "meshes": 2754,
+   "meshes": 2665,
    "verts": 1434969,
    "instances": 42095,
    "props": 110,
    "crowd": 149,
-   "world": "b4cb9fc4",
+   "world": "49dac6de",
    "propsHash": "45703e67",
    "floor": "142ca7aa/10724",
    "groups": {
     "-:MeshLambertMaterial": "9411336a",
     "-:MeshPhongMaterial": "4e06f863",
     "-:MeshBasicMaterial": "bc1f3532",
-    "rob:MeshLambertMaterial": "122294c0",
+    "rob:MeshLambertMaterial": "fecc15ca",
     "irFar:MeshLambertMaterial": "62680c6e",
     "crowd:MeshLambertMaterial": "573877b2",
     "ao:MeshBasicMaterial": "fa4b9900",
