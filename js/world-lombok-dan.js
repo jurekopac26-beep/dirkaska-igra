@@ -6,13 +6,13 @@
    the builder's chunks (no new material, no new draw call) and stands beyond the barrier line: out of the cars' reach, nothing here collides.
    The people go into the builder's instanced crowd as staff. Own random stream: the builder's is not drawn from.
    Three variants for the decision (docs/slike/lombok-dan-dirke/): A the staff only, B A with vendors, parks and a few spectator groups,
-   C B with a fuller festival area. ?lbdan=A|B|C picks one for the pictures (temporary, until the choice). */
+   C B with a fuller festival area. Decided 9. 12.: C (the URL switch for the pictures is gone). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api, { TAU, box, parkedCar, cone, cyl, crowdPut, nrGround, nrNear, nrSlope, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
-  const VAR = (() => { try { const v = (new URLSearchParams(location.search).get('lbdan') || '').toUpperCase(); return 'ABC'.includes(v) && v ? v : 'C'; } catch (e) { return 'C'; } })();
+  const VAR = 'C';
 
   World.ext.lombokDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, R = rng(4417), PI = Math.PI, ds = T.ds, turns = T.def.turns || [];
