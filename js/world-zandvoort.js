@@ -2,7 +2,7 @@
    WORLD — Zandvoort, Nizozemska (theme 'zandvoort'): the circuit in the dunes by the North Sea north of Zandvoort (Noord-Holland), its own
    parts on the shared builder of js/world-rbring.js (World.ext.rbring), loaded before it (index.html). Its look (RB_LOOK.zandvoort) goes on
    API.rbLook; World.ext.zandvoort builds it with World.ext.rbring. Plan: docs/nove-proge-1-0.md (N3), the track: docs/proge/zandvoort.md.
-   Its own parts (the builder's hooks LK.woods, LK.extra, LK.pad, LK.lane, LK.fl, LK.colMod, LK.verge): the dunes round the circuit in
+   Its own parts (the builder's hooks LK.woods, LK.extra, LK.pad, LK.lane, LK.fl, LK.colMod, LK.verge, LK.ground): the dunes round the circuit in
    their colours (marram grass grey-green and straw, the darker scrub, the sand blown out of them: def.sk.sand, OSM natural=sand), clumps
    of marram grass by the road and the sea buckthorn's grey-green bushes in the dune valleys; the pines, birches and poplars of the dune
    woods (js/world-harju.js's hjTreeGeo, js/world.js's nrTreeGeo); the ponds in the dune valleys (def.sk.pond: OSM natural=water) in
@@ -264,10 +264,70 @@
     return st;
   }
 
+  // LK.ground: the ground's shader (in place of World's grassLook, which leaves a material it finds marked; no texture, no extra draw:
+  // world-space noise). What the vertex colours (colMod) say it is: the lawns round the circuit (green) as grassLook does them, their loud
+  // green toned down (def.grassNat); the grey dunes (blue over green in the colours: marram grass grey-green and straw, the scrub) their
+  // grass picture greyer, grey patches of moss and lichen metres across, and near the camera the pale sand between the tussocks; the sand
+  // blown out of them (its pale colour, ZV_SANDC) the lime-rich dune sand: no blades of the grass picture, patches tens of metres across,
+  // near the camera the wind's ripples across the south-westerly off the sea (crests half a metre apart, a steep lee side, in patches)
+  // (docs/proge/zandvoort.md: Zuid-Kennemerland's young lime-rich dunes, the grey dunes' mosses and lichens, the blow-outs)
+  const ZV_GLSL = [
+    'varying vec2 vZvW; varying float vZvD; uniform vec3 uZvAvg; uniform float uPat;',
+    'float zvHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // (no sine: steady on phones' GPUs)
+    'float zvNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(zvHash(i), zvHash(i + vec2(1.0, 0.0)), u.x), mix(zvHash(i + vec2(0.0, 1.0)), zvHash(i + vec2(1.0, 1.0)), u.x), u.y); }'].join('\n');
+  function zvGround(m) {
+    const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], nat = (API.T.def.grassNat != null ? API.T.def.grassNat : 0.5).toFixed(3);
+    m.userData.grassLook = true;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uZvAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) };
+      sh.uniforms.uPat = m.userData.uPat || (m.userData.uPat = { value: 1 });   // (as grassLook's: 0 for one even meadow, js/newmap.js)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vZvW; varying float vZvD;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvZvW = (modelMatrix * vec4(transformed, 1.0)).xz; vZvD = -mvPosition.z;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + ZV_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          vec3 vc = vColor.rgb, gc = diffuseColor.rgb;
+          float sa = smoothstep(1.22, 1.45, vc.g);   // the sand (ZV_SANDC's green 1.56; nothing else in the colours over 1.15)
+          float du = smoothstep(1.18, 1.4, vc.b / max(vc.g, 0.05)) * (1.0 - sa);   // the dunes (blue over green: grey-green, straw, the scrub)
+          float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0) * (1.0 - du);   // the lawns (where it is green)
+          float near = 1.0 - smoothstep(70.0, 160.0, vZvD), close = 1.0 - smoothstep(22.0, 60.0, vZvD);
+          float n1 = zvNoise(vZvW * 0.025) * 0.65 + zvNoise(vZvW * 0.07 + 13.1) * 0.35, n2 = zvNoise(vZvW * 0.045 + 57.3);
+          float cl = zvNoise(vZvW * 0.55 + 3.7) * 0.6 + zvNoise(vZvW * 1.7 + 9.1) * 0.4;
+          // the lawns: grassLook's lighter and darker patches, drier ones, clumps near the camera, the loud green toned down
+          gc *= mix(1.0, 0.84 + 0.3 * n1, gg * uPat);
+          gc = mix(gc, gc * vec3(1.12, 1.04, 0.7), gg * smoothstep(0.62, 0.95, n2) * 0.6 * uPat);
+          gc *= 1.0 + gg * (cl - 0.5) * 0.22 * near;
+          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.04, 0.96, 0.86), gg * ${nat});
+          vec3 sandC = diffuse * uZvAvg * vec3(2.3, 1.56, 2.7) * (0.95 + 0.1 * n1);   // (the sand's colour as colMod gives it)
+          // the grey dunes: the grass picture greyer, patches of moss and lichen, grey and darker, the pale sand between the tussocks
+          if (du > 0.0) {
+            vec3 dc = mix(vec3(L), gc, 0.8);
+            float mo = smoothstep(0.58, 0.82, zvNoise(vZvW * 0.11 + 31.7) * 0.7 + zvNoise(vZvW * 0.37 + 4.4) * 0.3);
+            dc = mix(dc, vec3(L) * vec3(0.9, 0.93, 0.88) * 0.84, mo * 0.5);
+            float tu = zvNoise(vZvW * 0.9 + 17.3) * 0.6 + zvNoise(vZvW * 2.6 + 8.2) * 0.4;
+            dc = mix(dc, sandC * (0.94 + 0.12 * tu), smoothstep(0.6, 0.8, tu) * 0.55 * close);
+            dc *= 1.0 + (cl - 0.5) * 0.16 * near;
+            gc = mix(gc, dc, du);
+          }
+          // the sand: the grass picture's blades out (a little of its light and dark kept: grain), its patches, the wind's ripples near the camera
+          if (sa > 0.0) {
+            float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uZvAvg, vec3(0.3, 0.59, 0.11));
+            vec2 w = vZvW + vec2(zvNoise(vZvW * 0.15 + 2.1), zvNoise(vZvW * 0.15 + 9.7)) * 2.2;
+            float f = fract(dot(w, vec2(0.7071, -0.7071)) * 1.9), rp = smoothstep(0.0, 0.72, f) - smoothstep(0.72, 1.0, f);   // (the gentle side to the wind, the steep lee)
+            float on = smoothstep(0.3, 0.65, zvNoise(vZvW * 0.06 + 51.3));   // (in patches: sheltered sand has none)
+            vec3 sc = vColor.rgb * diffuse * uZvAvg * (0.94 + 0.12 * n2) * mix(1.0, tl, 0.14) * (1.0 + (rp - 0.5) * 0.12 * on * close + (cl - 0.5) * 0.06 * near);
+            gc = mix(gc, sc, sa);
+          }
+          diffuseColor.rgb = gc;
+        }`);
+    };
+    m.customProgramCacheKey = () => 'zvGroundN';   // (N: its loud green toned down, as grassLook's)
+    m.needsUpdate = true;
+  }
+
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     zandvoort: { ban: ZV_BAN, at: ZV_AT, nums: 0, shirts: ZV_SHIRTS, smoke: false, camps: 0, seC: [1.1, 1.04, 0.9], gravel: true, noVid: true,
       pitBox: [0, 186, 1], mow: 0.7,   // (the pit building on the right of the straight; fainter mowing stripes)
-      woods: ZV_WOODS, extra: zvExtra, pad: zvPad, lane: true, ck: 2,   // (ck: chunks twice as big: from the dunes much of the circuit is in view)
+      woods: ZV_WOODS, extra: zvExtra, pad: zvPad, lane: true, ck: 2, ground: zvGround,   // (ck: chunks twice as big: from the dunes much of the circuit is in view)
       flags: { stand: [{ nl: 0.45, or: 0.45, tm: 0.1 }, { nl: 0.5, or: 0.3, tm: 0.1, rb: 0.1 }], ga: { nl: 0.4, or: 0.5, tm: 0.1 }, camp: { nl: 0.5, or: 0.5 }, pole: 'nl', podium: 'nl' },   // (FL.nl, FL.or: the builder's own)
       vid: [], poles: [-100, 100, -1], runoff: ['ZANDVOORT', 'NOORD-HOLLAND', 'NEDERLAND'], straight: [-150, 120, -1],
       farm: { wall: [0.56, 0.28, 0.2], roof: [0.2, 0.2, 0.22], end: [0.54, 0.27, 0.19], barn: [0.3, 0.3, 0.3], barnRoof: [0.62, 0.3, 0.16], barnEnd: [0.29, 0.29, 0.29] },   // a brick house under dark tiles, a dark barn under orange pantiles
