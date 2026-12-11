@@ -326,6 +326,18 @@
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('steep', new THREE.BufferAttribute(stp, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeBoundingSphere(); return g;
   }
+  function plSettTex() {   // a stretch of sett paving on a 2 m tile (256 px, seamless): rows of small granite setts (~0.12 x 0.15 m) across the road, each row offset by half a stone,
+    // each stone its own grey with a worn, lighter crown and dark sandy joints (L.setts: the OSM surface=sett ways; the colour is not in the sources)
+    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(9161), rows = 16, per = 13, rh = S / rows;
+    x.fillStyle = '#4a463f'; x.fillRect(0, 0, S, S);
+    for (let k = 0; k < rows; k++) { const off = (k & 1) * 0.5, ww = S / per;
+      for (let q = -1; q < per + 1; q++) { const L0 = 104 + r() * 46, wm = (r() - 0.5) * 10, g = 1.2 + r() * 1.1, jx = (r() - 0.5) * 2, x0 = (q + off) * ww + g + jx, y0 = k * rh + g;
+        for (const ox of [0, -S, S]) { const xx = x0 + ox; if (xx > S || xx + ww < 0) continue;
+          x.fillStyle = `rgb(${Math.round(L0 + wm)},${Math.round(L0 + wm * 0.5)},${Math.round(L0 - 2)})`; x.fillRect(xx, y0, ww - 2 * g, rh - 2 * g);
+          x.fillStyle = 'rgba(255,255,255,0.1)'; x.fillRect(xx + 2, y0 + 2, ww - 2 * g - 4, (rh - 2 * g) * 0.45);   // (the worn crown)
+          x.fillStyle = 'rgba(0,0,0,0.16)'; x.fillRect(xx, y0 + (rh - 2 * g) * 0.78, ww - 2 * g, (rh - 2 * g) * 0.22); } } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
   let plWT = null;
   function plWallTex() {   // the retaining walls' masonry on a 3.5 m tile (256 px, seamless): courses of rough schist blocks of the valley's greys and
     // brown-greys, each stone its own tone with a lit top edge and a shadowed foot, dark mortar joints, lichen and damp streaks
@@ -717,6 +729,7 @@
         const q = (k) => 0.92 + 0.12 * rpHash(k >> 2, 47 + si), top = [1.38 * q(i), 1.36 * q(i), 1.32 * q(i)], foot = [1.05 * q(i), 1.04 * q(i), 1.0 * q(i)], topj = [1.38 * q(j), 1.36 * q(j), 1.32 * q(j)], footj = [1.05 * q(j), 1.04 * q(j), 1.0 * q(j)];
         (gq || gW).quadO(a, b, c, d, null, Pt(i, side * (ti[0] - 3), (ti[1] + bi[1]) / 2), [[s0, a[1] / 3.5], [s0, b[1] / 3.5], [s1, c[1] / 3.5], [s1, d[1] / 3.5]], [top, foot, footj, topj]); };
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      // L.noCentre: [[s0, s1], ...] m after the start line without the centre line (Šipka's old road past the pass: OSM's service road, no lanes)
       const solid = (s) => hairS.some(h => Math.abs(s - h) < L.solidNear) || s < sStart + 20 || s > sFin - 10;
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr0 = new GB(true), gl0 = new GB(), gs0 = new GB(true), gv0 = new GB(true);
@@ -733,7 +746,7 @@
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           if (!SR) for (const [o0a, o1a, ec] of [[-(w - 0.3), -(w - 0.45), L.edgeL || wht], [w - 0.45, w - 0.3, wht]]) for (const [o0, o1] of SB.edges(i, j, [[o0a, o1a]])) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [ec, ec, ec, ec]);   // (SB: the six passes' side roads; SR: def.stranske elsewhere)
           { const sm = (i + 0.5) * T.ds, ph = ((sm % (L.dash[0] + L.dash[1])) + (L.dash[0] + L.dash[1])) % (L.dash[0] + L.dash[1]);
-            if (solid(sm) || ph < L.dash[0]) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
+            if ((solid(sm) || ph < L.dash[0]) && !(L.noCentre && L.noCentre.some(([a, b]) => sm >= sStart + a && sm < sStart + b))) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [L.centre, L.centre, L.centre, L.centre]); }
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
@@ -1361,6 +1374,16 @@
           const pa = RF() * TAU; if (!naSR(cx + 6, cz - 4)) person(cx + 6, cz - 4, pa, [0.32, 0.26, 0.2]); exclPush(cx, cz, 24); break; }
       }
       sh.addTo(root, true);
+    }
+
+    /* ---- sett paving over the asphalt (L.setts: [[s0, s1], ...] in m after the start line, the OSM ways tagged surface=sett; Šipka just past the pass): one mesh,
+       the stones' picture 2 m across and along, a little above the road and its lines (a sett stretch has no painted lines); the look only, the grip the road's ---- */
+    if (L.setts && L.setts.length) {
+      const gS = new GB(true), sMat2 = new THREE.MeshLambertMaterial({ map: plSettTex(), vertexColors: true }); out.ownTex.push(sMat2.map);
+      for (const [a0, a1] of L.setts) { const i0 = clamp(Math.round((sStart + a0) / T.ds), 0, N - 1), i1 = clamp(Math.round((sStart + a1) / T.ds), 0, N - 1);
+        for (let i = i0; i < i1; i++) { const j = i + 1, v0 = i * T.ds / 2, v1 = j * T.ds / 2, q = (k) => { const l = 0.95 + 0.08 * rpHash(k >> 1, 91); return [l, l, l]; };
+          for (const [o0, o1] of [[-w, 0], [0, w]]) gS.quadUp(Pt(i, o0, 0.045), Pt(i, o1, 0.045), Pt(j, o1, 0.045), Pt(j, o0, 0.045), [q(i), q(i), q(j), q(j)], [[(o0 + w) / 2, v0], [(o1 + w) / 2, v0], [(o1 + w) / 2, v1], [(o0 + w) / 2, v1]]); } }
+      addM(gS, sMat2, false); out.setts = L.setts.length;
     }
 
     if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
