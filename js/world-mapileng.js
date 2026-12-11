@@ -30,7 +30,7 @@
     // hairpins); the memorial to the road's builders (a white obelisk on a stepped plinth, a small shrine beside it), a little museum and a
     // café by the road
     mapileng: {
-      seed: 5311, dust: [0.56, 0.52, 0.45],
+      seed: 5311, dan: 'mapilengDan', dust: [0.56, 0.52, 0.45],
       pal: { grass: [0.45, 0.52, 0.28], dry: [0.6, 0.58, 0.4], soil: [0.5, 0.42, 0.32], shrub: [0.3, 0.4, 0.2], tree: [0.22, 0.33, 0.17],
         field: [0.47, 0.56, 0.25], field2: [0.64, 0.6, 0.38], wall: [0.62, 0.62, 0.6], built: [0.6, 0.58, 0.54], bare: [0.6, 0.6, 0.58],
         rock: [0.64, 0.64, 0.62], rock2: [0.5, 0.51, 0.5], path: [0.56, 0.5, 0.4], verge: [0.5, 0.47, 0.41], karst: 0.75 },
@@ -824,6 +824,8 @@
       (def.curves || []).forEach(([d, , turn], k) => { if (k !== 1 && k !== 4) return; const sm = sStart + d; run(sm - 14, sm + 14, turn, { rows: 1, dens: 0.4, label: 'KR hairpin ' + (k + 1) }); });
       if (LK.fans) LK.fans({ run, sStart, names: T.names });
     }
+    // the race day beside the road (LK.dan: js/world-mapileng-dan.js; on, option C, decided 11. 12.)
+    if (LK.dan && World.ext[LK.dan]) World.ext[LK.dan]({ scen, CR, excl, crSoft, exclPush, excluded, sStart, sFin, padF, fans });
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the rice terraces (LK.terr: Banaue's): on the fields (lc 6) beyond the verge the slope cut into level paddies along its contours,
