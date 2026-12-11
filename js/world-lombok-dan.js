@@ -106,11 +106,13 @@
       for (let s = sa; s <= sb && m < n; s += 3.6) { const p = pt(s, side, ex); if (!free(p, 1.8, ex - 2, 0.8)) continue; stall(p, TENTS[m % TENTS.length]); claim(p, 1.8, true); m++; s += 0.4; }
       for (let j = 0; j < m * 2; j++) { const p = pt(sa + R() * (sb - sa), side, ex - 3 - R() * 2.5); if (!taken(p.x, p.z, 0.4)) fan(p.x, p.z, p.tx * (R() < 0.5 ? 1 : -1), p.tz * (R() < 0.5 ? 1 : -1), false); }
       if (m) st.at.push(['vend', Math.round(sa - T.startS), m]); return m; };
-    // scooters in tight rows, nose to the road, every row a metre and a half deeper
+    // scooters in tight rows, nose to the road, every row 2.4 m deeper
     const scooterPark = (sa, len, side, ex, rows) => { let m = 0;
       for (let r = 0; r < rows; r++) for (let s = sa; s <= sa + len; s += 0.85) { const p = pt(s, side, ex + r * 2.4); if (R() < 0.12 || !free(p, 0.5, ex - 1, 0.5)) continue; mine.push([p.x, p.z, 0.35]);
         scooter(p.x, p.z, Math.atan2(-p.oz, -p.ox) + (R() - 0.5) * 0.2, pick(SCOOT)); m++; }
-      if (m) { const p = pt(sa + len / 2, side, ex + rows * 1.2); exclPush(p.x, p.z, Math.max(len / 2, rows * 1.4)); st.at.push(['scoot', Math.round(sa - T.startS), m]); } return m; };
+      if (m) { const n = Math.max(1, Math.round(len / 10));   // small circles along the rows, so the exclusion stays on this side of the road
+        for (let i = 0; i <= n; i++) { const p = pt(sa + len * i / n, side, ex + (rows - 1) * 1.2); exclPush(p.x, p.z, rows * 1.4 + 2); }
+        st.at.push(['scoot', Math.round(sa - T.startS), m]); } return m; };
     const carPark = (sa, len, side, ex, rows) => { let m = 0;
       for (let r = 0; r < rows; r++) for (let s = sa; s <= sa + len; s += 2.7) { const p = pt(s, side, ex + r * 6); if (R() < 0.15 || !free(p, 1.4, ex - 2, 0.6)) continue; claim(p, 1.4, false); exclPush(p.x, p.z, 2.6); CR.avoid(p.x, p.z, 2.4);
         parkedCar(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, Math.atan2(-p.oz, -p.ox) + (r % 2 ? PI : 0), pick(CARS), R() < 0.3 ? 5 : R() < 0.5 ? 3 : 1); m++; st.cars++; }
