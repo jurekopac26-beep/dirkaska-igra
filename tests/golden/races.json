@@ -3002,52 +3002,52 @@
  "mapileng/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 38.31,
+  "winner": 93.69,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9a1f608e9c506e3e88e1ff75"
+  "digest": "aae2efd763dc941cdf82758d"
  },
  "mapileng/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 46.1,
+  "winner": 112.11,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2f2351487e8d3fd94459e3d2"
+  "digest": "8981aab988b8facb45fdd3e4"
  },
  "mapileng/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 34.92,
+  "winner": 84.74,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "99ac4cc52bd3058794fb7abf"
+  "digest": "2708e3a3868c20d986203711"
  },
  "mapileng/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 35.45,
+  "winner": 85.89,
   "spins": 0,
-  "walls": 0,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "946b9a769a3075836e153314"
+  "digest": "f8a5ac7d65ffb3a019a7fd93"
  },
  "mapileng/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 38.33,
+  "winner": 94.72,
   "spins": 0,
-  "walls": 0,
+  "walls": 7,
   "rescues": 0,
   "nan": false,
-  "digest": "a6d75ada897c9744e9c6ff35"
+  "digest": "fa26b1c3dee9fdab60fe1587"
  },
  "batangas/cs": {
   "finished": 13,
