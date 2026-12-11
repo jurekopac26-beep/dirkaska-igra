@@ -41,14 +41,14 @@ NAMES = [
     ('Šikana', 215, ['The chicane, left and right!', 'Tight through the chicane!', 'Left, then right, through the chicane!']),
     ('Dolgi levi', 340, ['The long left at the top of the infield!', 'Holding it round the long left!', 'Left, and left again, round the long left!']),
     ('Zahodna ravnina', 480, ['Down the west straight!', 'Flat out down the west straight!', 'Along the straight by the fields!']),
-    ('Zahodna lasnica', 575, ['The west hairpin!', 'Right round the hairpin in the corner!', 'Hard on the brakes for the west hairpin!']),
-    ('Desni čez potok', 720, ['The long right, over the stream!', 'Round the right over the brook!', 'Through the long right-hander!']),
-    ('Severna ravnina', 870, ['The north straight, under the power lines!', 'Flat out under the power lines!', 'Along the north straight!']),
+    ('Zahodna lasnica', 575, ['The west hairpin!', 'Right round the hairpin in the corner!', 'The west hairpin, the lowest point of the lap!']),
+    ('Desni čez potok', 720, ['The long right, over the stream!', 'Round the right over the brook!', 'The long right, the brook runs under the track here!']),
+    ('Severna ravnina', 870, ['The north straight, under the power lines!', 'Flat out under the power lines!', 'The north straight, the big lattice towers overhead!']),
     ('Hitri desni', 969, ['Quick through the fast right!', 'The fast right at the end of the straight!', 'Through the fast right-hander!']),
     ('Esovka', 1105, ['Left and right through the esses!', 'Through the esses over the stream!', 'Flick it through the esses!']),
     ('Vzhodna lasnica', 1206, ['The east hairpin, right round!', 'Slow, slow, round the east hairpin!', 'Round the hairpin by the meadow!']),
     ('Dvojni levi', 1345, ['Left, and left again, round the double left!', 'Into the double left!', 'Through the double left!']),
-    ('Zadnja lasnica', 1555, ['The last hairpin, onto the straight!', 'Round the last hairpin!', 'Right round the last hairpin, the line ahead!']),
+    ('Zadnja lasnica', 1555, ['The last hairpin, onto the straight!', 'The last hairpin, the highest point of the lap!', 'Right round the last hairpin, the line ahead!']),
     ('Ciljna ravnina', 1645, ['Down the finish straight past the paddock!', 'Flat out along the finish straight!', 'The finish straight, the lap is nearly done!']),
 ]
 # the corners' apexes (TV towers, photographers, recovery: World.rbring): the left past the line, the lower hairpin, the chicane (2), the long
@@ -260,7 +260,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc8d2da, sun: 0xfff0d8, sunI: 1.0, sky: 0xb4cce6, gnd: 0x566a36, hemiI: 0.68, tint: [1.0, 1.0, 0.97], sat: 1.0, sunOff: [-58, 72, 70], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.95]] },   // northern Bohemia in late summer: a soft light, the sun from the south-west, a little haze over the meadows
-    say: 'Sosnová',
+    say: 'Sosnová', rainP: 0.35,   // rain at about one race in three: the summer months by Česká Lípa, ~8 days of rain in July (the town) to ~15 (Liberec, wetter, by the mountains)
     grassNat: 0.45, lawn: [1.0, 1.0, 0.9],
     zivali: { a: ['roe', 'boar', 'fox', 'hare'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },
     id: 'sosnova', name: 'Sosnová, Češka', theme: 'sosnova', laps: 7, halfWidth: 5.5,
