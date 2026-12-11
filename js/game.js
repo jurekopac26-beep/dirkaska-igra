@@ -368,6 +368,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the last event of the path just ended (Atlas: the valley's result screen, MenuBridge.karieraIzid): its id, the place, the stars before
   // and now, the rewards, the stage before and now; null when shown or a new one started
   let kIzid = null;
+  // a TRUCK DEPOT race of the Atlas (js/kariera-mesta.js, #1573): its id, track, the stage's pace (diff) and the player's car before (S.car),
+  // given back after the race or when left; the depot's truck lent as the garage's rented car (career.rent: no truck of the player's needed)
+  let kDepo = null;
+  const depoNow = () => !!kDepo && !!race && !!track && kDepo.track === track.def.id && !race.champ;
   // a round as kept: every driver at most once (a big vehicle's field races fewer than its 19 rivals, an older championship 12), the player in it
   const roundOk = (r, t) => { if (!isObj(r) || r.track !== t || !Array.isArray(r.order) || (r.dnf != null && !Array.isArray(r.dnf))) return false;
     const all = r.order.concat(r.dnf || []); return all.length <= CH_KEYS.length && new Set(all).size === all.length && all.every(k => CH_KEYS.includes(k)) && all.includes(Core.PLAYER_KEY); };
@@ -2592,7 +2596,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const W = ch ? { rain: ch.cond.rain, wx: null, storm: false } : quali || Q ? { rain: qual.rain, wx: qual.wx, storm: qual.storm } : weatherOf(track.def);   // (qualifying: the weather at the start of the race to come, no change during the lap)
     wxWet = null;   // (the start of a changing day, rolled in the menu, is for this start only: not left over, unused by a challenge, the race after qualifying or another weather, for a later start)
     const solo = tt || quali || !!ch, lapRun = !!ch && !tt;   // (alone: a time trial, qualifying, a challenge: its time trial or a circuit's flying lap)
-    const mine = { playerModel: M, fieldModel: FM || undefined, playerUpg: Object.assign({}, ch ? ch.cond.upg : upgOf(M.id)), playerSetup: Object.assign({}, ch ? ch.cond.setup : setupOf(track.def.id)), playerColor: ch ? ch.color : PLAYER_COLORS[colNow()], playerDeli: !ch && bought(M.id) && garCar(M.id) && isObj(garCar(M.id).deli) ? garCar(M.id).deli : undefined, playerLook: lookOf(M.id) || undefined, playerNum: carNum(), playerSlide: physOf() === 'nova' && S.slide === 1, seed: quali || Q ? qual.seed : repro ? repro.seed : (Math.random() * 1e6) | 0, difficulty: cr >= 0 ? champ.diff : S.difficulty, assist: S.assist, repro: !!repro && !on };
+    const mine = { playerModel: M, fieldModel: FM || undefined, playerUpg: Object.assign({}, ch ? ch.cond.upg : upgOf(M.id)), playerSetup: Object.assign({}, ch ? ch.cond.setup : setupOf(track.def.id)), playerColor: ch ? ch.color : PLAYER_COLORS[colNow()], playerDeli: !ch && bought(M.id) && garCar(M.id) && isObj(garCar(M.id).deli) ? garCar(M.id).deli : undefined, playerLook: lookOf(M.id) || undefined, playerNum: carNum(), playerSlide: physOf() === 'nova' && S.slide === 1, seed: quali || Q ? qual.seed : repro ? repro.seed : (Math.random() * 1e6) | 0, difficulty: cr >= 0 ? champ.diff : depoNow() ? kDepo.diff : S.difficulty, assist: S.assist, repro: !!repro && !on };
     Core.setCrash(xPhys(on));   // (Razbijanje · nov način: its physics off in an online race)
     Core.setTest(testOf(!!on));   // (Preizkus: tekmeci in trki: off online too)
     const zctx = { md, on: !!on, tt, quali, chal: !!ch, cr, school: !!school, nv: !!nv, mis: !!MS.cur, career: inCareer(), prvi: !!(prvi && prvi.race), track, nAI, pm: M };   // (Zabava: what this race is, for its novelties)
@@ -2773,7 +2777,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Napake.pusti();   // (Zadnji posnetki: a race over the finish kept, or kept again: js/napake.js)
     if (TS()) Tester.pusti(race && race.player && !race.player.finished ? tsMesto() : null);   // (Test s prijatelji: a race left before its end, its place then)
     stSave();   // (the km of a race left before its end)
-    endPodium(); champRecord(); champRun = false; hlvClear(); replay = null; recd = null; cdOff(); $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
+    endPodium(); champRecord(); champRun = false; depoBack(); hlvClear(); replay = null; recd = null; cdOff(); $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
     paused = false; phase = 'none'; race = null; bg = 'demo'; Comm.stop(); Comm.setRadioMode(false); rdOn = false; radioReset(); ghRec = ghPlay = ghLap = ghFr = null; qual = null; Render.setGhost(null, true); Render.setGhostF(null, true);
     school = null; prvi = null; Render.setLine(false); Render.setMarks(null); Input.setOptions({ autoGas: !!S.autoGas }); $('hud').classList.remove('school'); MS.stop(); ZB.stop();
     Sfx.setRunning(false); Sfx.silence(); Input.buzzOff();
@@ -3425,6 +3429,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       else $('res-sub').textContent += careerPay(prize + (fl ? Core.CAREER.fastest : 0), 'Nagrada' + (fl ? ' (z najhitrejšim krogom)' : ''));
       $('res-sub').textContent += ZB.resPay({ pos, n: res.length, out, prize, fl, grid: P.grid, res });   // (Zabava: the team's goal, its share of the prize)
       $('res-sub').textContent += careerPath({ track: track.def.id, pos: out ? 0 : pos, km: clamp(P.dist, 0, up ? track.raceLen : track.len * race.laps) / 1000 });   // (the path: the first win on a track, the class goals)
+      if (depoNow() && KMD)   // a TRUCK DEPOT race: its stars and money (KarieraMesta.poDepoju; a retirement: nothing) on the results screen (not the valley's: no event of its)
+        $('res-sub').textContent += careerGift(window.KarieraMesta.poDepoju(career, kDepo.id, out ? 0 : pos, KMD, KP));
       const ri = res.findIndex(r => r.car.chr && r.car.chr.rival);
       if (ri >= 0 && career.rival) { if (myIdx < ri) career.rival.me++; else career.rival.him++; careerSave();   // the standing rival: who was ahead
         $('res-sub').textContent += res[ri].dnf ? tr(' Stalni tekmec {0}: odstop (skupaj ti {1}, tekmec {2}).', res[ri].car.name, career.rival.me, career.rival.him)   // (the rival retired)
@@ -7020,12 +7026,37 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   /* ---------------- the menu's bridge (js/menu.js): what the menu reads and does in the game ---------------- */
   // the Atlas map's truck depot and airfield (js/kariera-mesta.js, PR #1573): their views for the map's windows (null: the file not there).
-  // Starting a depot race (a lent truck) and the filming come with the garage's change (#1560): start and film say false until then
+  // start: a depot race in the lent truck (depoStart, below); the filming (film) comes later and says false till then
   let KMD = null;
   function karieraMesta() {
     const M = window.KarieraMesta; if (!M) return null;
     if (!KMD) KMD = M.depo(Core.TRACKS);
-    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: () => false, film: () => false };
+    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: (id) => depoStart(id), film: () => false };
+  }
+  // the depot's truck: the cheapest of the class on sale (not retired); -1 none
+  function depoTruck() {
+    const T = Core.MODELS.map((m, k) => [m, k]).filter(([m]) => m.cat === window.KarieraMesta.DEPO_CAT && !m.retired);
+    T.sort((a, b) => (priceOf(a[0].id) || 0) - (priceOf(b[0].id) || 0)); return T.length ? T[0][1] : -1;
+  }
+  function depoStart(id) {
+    const M = window.KarieraMesta; if (!M || !inCareer() || (mp && mp.race)) return false;
+    if (!KMD) KMD = M.depo(Core.TRACKS);
+    const x = M.depoView(career, KMD, KP).dirke.find(e => e.id === id), T = depoTruck();
+    if (!x || T < 0) return false;
+    if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
+    if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
+    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car };
+    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; careerSave(); }
+    S.car = T; save();
+    if (S.control === 'tilt') enableTilt(true);
+    kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false; ensureTrack(x.tracks[0], startRace); return true;
+  }
+  // the player's own car back (the race over or left); the lent truck's rent ended
+  function depoBack() {
+    if (!kDepo) return;
+    const k = kDepo.car; kDepo = null;
+    if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id) { delete career.rent; careerSave(); }
+    if (Number.isInteger(k) && Core.MODELS[k]) { S.car = k; save(); }
   }
   const MenuBridge = {
     get S() { return S; },

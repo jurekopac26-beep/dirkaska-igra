@@ -1,8 +1,8 @@
 // Kariera Atlas: the truck depot and the airfield hooked to the map (#1573 on #1572). The map (js/kariera-atlas-zemljevid.js, MenuAtlas)
 // draws both places itself (AtlasSvet: the depot's hall and lorries, the runway and the helicopter), so js/kariera-mesta-svet.js is not
 // loaded; a tap on the capsule TRUCK DEPOT or AIRFIELD opens this PR's window (js/kariera-mesta-ui.js) with the views the game's bridge
-// gives (MenuBridge.kariera().mesta: depo, letalisce, start, film). Until the garage's change (#1560) start and film say false: the
-// window stays open. Outside the career (no views) a tap opens nothing; a file missing: the map's own list.
+// gives (MenuBridge.kariera().mesta: depo, letalisce, start, film). start: the depot's race in its lent truck (js/game.js depoStart); film
+// still says false (the filming over the replay comes later): the window stays open. Outside the career (no views) a tap opens nothing; a file missing: the map's own list.
 (function () {
   'use strict';
   const M = window.KarieraMesta, A = window.MenuAtlas;
