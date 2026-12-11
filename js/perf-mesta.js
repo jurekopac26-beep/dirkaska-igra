@@ -12,8 +12,8 @@
   const SH = { MeshBasicMaterial: 'basic', MeshLambertMaterial: 'lambert', MeshPhongMaterial: 'phong', MeshStandardMaterial: 'physical',
     MeshPhysicalMaterial: 'physical', MeshToonMaterial: 'toon', MeshMatcapMaterial: 'matcap', MeshNormalMaterial: 'normal',
     MeshDepthMaterial: 'depth', MeshDistanceMaterial: 'distanceRGBA' };
-  const MIN = 6000, PAD = 0.5, BLK = 16;   // the indices a mesh needs at least; m around each run's box; runs in a block
-  const OBJ = new WeakSet(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
+  const MIN = 6000, PAD = 0.5, BLK = 16;   // the indices a mesh needs at least (a track's own: mark's min, LOW); m around each run's box; runs in a block
+  const OBJ = new WeakSet(), LOW = new WeakMap(), DONE = new WeakSet(), HOOK = new WeakSet(), BOX = new WeakMap(), VER = new WeakMap();
   const PM = { BY, mark, last: null, off: false, n: { draws: 0, cut: 0, skip: 0 } };
 
   // the stock vertex shaders' placing of points, read at load (a global chunk changed later makes a compiled one differ: drawn whole)
@@ -35,25 +35,25 @@
   }
 
   // a geometry whose triangles can be cut into runs: plain positions, enough of them
-  function plain(g) {
+  function plain(g, min) {
     if (!g || !g.isBufferGeometry || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return false;
     const p = g.attributes.position;
     if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || p.normalized) return false;
-    return (g.index ? g.index.count : p.count) >= MIN;
+    return (g.index ? g.index.count : p.count) >= (min || MIN);
   }
   // a mesh drawn as three.js draws a plain one: one stock material, no skin, morphs or displacement, culled by the view
-  function fit(m) {
+  function fit(m, min) {
     if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.frustumCulled || m.customDepthMaterial || m.customDistanceMaterial) return false;
     const t = m.material;
     if (!t || Array.isArray(t) || !SH[t.type] || t.wireframe || t.displacementMap || t.morphTargets || t.skinning) return false;
-    return plain(m.geometry);
+    return plain(m.geometry, min);
   }
   // mark the world's big meshes, and see that the renderer drawing this scene gets the cutting (installed at its first frame)
-  function mark(w, track, opts, scene) {
+  function mark(w, track, opts, scene, min) {
     let meshes = 0, tris = 0;
     w.root.traverse((m) => {
-      if (!fit(m)) return;
-      OBJ.add(m); meshes++; const g = m.geometry; tris += Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
+      if (!fit(m, min)) return;
+      OBJ.add(m); if (min) LOW.set(m.geometry, min); meshes++; const g = m.geometry; tris += Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3);
     });
     if (scene && scene.isScene && !HOOK.has(scene)) {
       HOOK.add(scene);
@@ -86,7 +86,7 @@
       if (pos && b.pos === pos && b.idx === idx && b.pv === pos.version && b.iv === iv) return b;
       if (b.k >= 2) { b.bad = true; return null; }   // (points that keep changing: not worth it)
     } else BOX.set(g, b = { k: 0, bad: false });
-    if (!plain(g)) { b.bad = true; return null; }
+    if (!plain(g, LOW.get(g))) { b.bad = true; return null; }
     const P = pos.array, I = idx ? idx.array : null, T = idx ? idx.count : pos.count, nt = Math.floor(T / 3);
     const seg = Math.max(48, Math.ceil(nt / 256)), S = Math.ceil(nt / seg), B = new Float64Array(S * 6), nb = Math.ceil(S / BLK), K = new Float64Array(nb * 6);
     for (let r = 0; r < S; r++) {
@@ -171,6 +171,9 @@
   // Over or near the limit, dry or in the rain (at least 720 thousand vertices or 270 draw calls; the measurements are in the pull request).
   BY.sepang = BY.zandvoort = BY.sakhir = BY.lombok = mark;
   BY.buriram = BY.lusail = BY.quezaltepeque = BY.riohondo = BY.sosnova = BY.rbring = BY.silkeborg = BY.kagerod = mark;
+  // the mountain roads built by js/world-prelaz.js (the road's 120 m pieces, the ground's tiles, the slopes' chunks: small meshes, many of
+  // them in the view's sphere but not in the view): from 300 indices, so a piece wholly out of the view is not drawn at all
+  BY.canaries = BY.kanaba = (w, track, opts, scene) => mark(w, track, opts, scene, 300);
 
   const build = World.build;
   World.build = function (scene, track, tex, opts) {
