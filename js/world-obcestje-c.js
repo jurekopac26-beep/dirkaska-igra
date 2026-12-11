@@ -39,8 +39,12 @@
     const id = T && T.def && T.def.id, on = !!id && !!(ZNAKI[id] || NASELJE[id]);
     const sOf = on ? (ZNAKI[id] || []).map(([x, z, k, l]) => [najblizji(T, x, z) * T.ds, k, l]) : [];
     // Luanda's own builder paints the crossings' stripes from LU_DATA.onRoad ([d from the start, kind, x]), which it had no data for
-    if (id === 'luanda' && OB.za(id) && typeof LU_DATA !== 'undefined' && !LU_DATA.onRoad) LU_DATA.onRoad = sOf.map(([s, k, l]) => [((s - T.startS) % T.len + T.len) % T.len, k, l]);
-    const w = build0.apply(this, arguments);
+    // (only for this build and only while the group is on: the old value is put back after it, so with the roadside off, in the »before«
+    // shots or on a rebuild, Luanda draws no crossings it had no data for)
+    const lu = id === 'luanda' && OB.za(id) && typeof LU_DATA !== 'undefined' && !LU_DATA.onRoad;
+    if (lu) LU_DATA.onRoad = sOf.map(([s, k, l]) => [((s - T.startS) % T.len + T.len) % T.len, k, l]);
+    let w;
+    try { w = build0.apply(this, arguments); } finally { if (lu) delete LU_DATA.onRoad; }
     if (!on || !OB.za(id) || !w || !w.root) return w;
     const L = T.def.lc, low = !!opts && opts.tier === 0;   // (NIZKA: Luanda's whole-lap kerbs over the phone's vertex budget, tests/golden/perf.json)
     const lc = NASELJE[id] === 'vse' ? (low ? () => 0 : () => 1) : NASELJE[id] === 'lc' && L ? lcNaselje(L) : () => 0;
