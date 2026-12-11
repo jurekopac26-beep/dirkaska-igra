@@ -29,6 +29,11 @@ for (const [id, name, opt] of JOBS) {
   for (let i = 0; i < 400 && !(await page.evaluate(() => !!window.__game)); i++) await new Promise(r => setTimeout(r, 500));
   await new Promise(r => setTimeout(r, 1500));
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });   // stop the game loop
+  // the track's scenery data (js/data/<theme>.js, loaded by the game only when the track is picked: js/nalozi-podatke.js); without it
+  // a lazily loaded world (Isalo, Hiva, El Jem, …) breaks in World.build, e.g. "IS_DATA is not defined"
+  const lazy = await page.evaluate(async (id) => { if (typeof NaloziPodatke === 'undefined') return 'no loader';
+    try { await NaloziPodatke.nalozi(id); return NaloziPodatke.nalozeno(id) ? 'ok' : 'not loaded'; } catch (e) { return 'error ' + e.message; } }, id);
+  if (lazy !== 'ok' && lazy !== 'no loader') console.log('data', id, lazy);
   await page.addScriptTag({ url: '/__proto/dio_page2.js' });
   await page.evaluate((id) => typeof NaloziPodatke !== 'undefined' ? NaloziPodatke.nalozi(id) : 0, id);   // a track's lazy data (js/data/<theme>.js, js/nalozi-podatke.js)
   const t0 = Date.now();

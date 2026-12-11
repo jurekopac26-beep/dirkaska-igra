@@ -1,6 +1,6 @@
 // Isalo: the open RN7 in the south of Madagascar (def.open, the four ways to drive it on one card as Luanda: the race, the time trial,
 // the duel in the traffic and the run from the police), down off the grass plateau among the sandstone rocks, past the Queen of Isalo and
-// across the plain to the south: 2.5 km in the real scale (OSM, Copernicus DEM; the finish where the straight across the plain begins), the Queen by the road in the race's second half (docs/proge/isalo.md).
+// across the plain to the south-west: 4.75 km in the real scale (OSM, Copernicus DEM; the finish out on the long straight across the plain, extended 9. 12. 2026), the Queen by the road in the race's first half (docs/proge/isalo.md).
 // A whole race on autopilot (12 AI + the player): every car reaches the line; a whole duel in the traffic: both reach the line, no one on
 // foot knocked down. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/isalo.test.js
@@ -21,7 +21,7 @@ check('track: »Isalo, Madagaskar« (English »Isalo, Madagascar«), its own wor
   def.name === 'Isalo, Madagaskar' && def.en && def.en.name === 'Isalo, Madagascar' && def.theme === 'isalo' && def.open && !def.leftHand &&
   (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 2.3-2.7 km of race in the real scale, on the plateau (the heights ~810-870 m)', T.raceLen > 2300 && T.raceLen < 2700 && Math.max(...T.hy) < 880 && Math.min(...T.hy) > 800,
+check('track: 4.5-5 km of race in the real scale, on the plateau (the heights ~805-870 m)', T.raceLen > 4500 && T.raceLen <= 5000 && Math.max(...T.hy) < 880 && Math.min(...T.hy) > 800,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('isalo'));
 {
@@ -29,8 +29,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // without them (the line, the heights, the barriers' lines), each road from its mouth at most ~60 m into the land
   const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
   const len = def.stranske.map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
-  check('road: the one side road from OpenStreetMap (Realizem E) only for the look: the model the same without them, each at most ~60 m from the road',
-    def.stranske.length === 1 && same && len.every(l => l > 5 && l < 70), `${def.stranske.length} roads, ${Math.min(...len).toFixed(0)}-${Math.max(...len).toFixed(0)} m`);
+  check('road: the two side roads from OpenStreetMap (Realizem E) only for the look: the model the same without them, each at most ~60 m from the road',
+    def.stranske.length === 2 && same && len.every(l => l > 5 && l < 70), `${def.stranske.length} roads, ${Math.min(...len).toFixed(0)}-${Math.max(...len).toFixed(0)} m`);
 }
 {
   const ws = (def.widths || []).map(w => w[1]);

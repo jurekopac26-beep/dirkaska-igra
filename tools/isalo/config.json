@@ -2,8 +2,8 @@
  "id": "isalo",
  "about": "Isalo, Madagaskar (id isalo): the RN7 across the grass plain at the foot of the Isalo sandstone massif, from the park's village south-west past the Reine de l'Isalo rock (docs/proge/isalo.md)",
  "box": [
-  -22.65,
-  45.315,
+  -22.665,
+  45.3,
   -22.605,
   45.375
  ],
@@ -70,7 +70,13 @@
    -22.6397656,
    45.3257125,
    null,
-   "finish on the RN7, on the straight across the plain"
+   ""
+  ],
+  [
+   -22.6484909,
+   45.3159977,
+   null,
+   "end of the line on the RN7, 1.39 km further south-west across the plain (the run-off past the finish, extended 9. 12. 2026)"
   ]
  ],
  "prefer": [],
