@@ -30,6 +30,7 @@ Odločitev O-27-22 (točka 4): odprte odločitve v 5 skupinah, ena izbira na sku
 - **Priporočilo:** vse ok.
 - **Izbire:** (1) vse ok; (2) samo pregled in pravilo po 15. 12.; (3) ne; (4) kasneje.
 - **Slike:** `docs/kanali/slike/biketraveler/` in `.../croatiadata/` (veji kanalov).
+- **Batangas, dež (7. 12., jure.kopac26, veja `dodelava/batangas`):** `rainP` je privzet 0,35; podnebni viri (NASA POWER, Open-Meteo) v okolju niso dosegljivi. Izbire: (1) ostane 0,35 (priporočilo); (2) dovoli dostop do NASA POWER (javni podatki) in delež deževnih dni po virih.
 
 - **`ujarras-prehod-7-12`** (dodelava Ujarrás, jure.kopac26): ob cesti 224 sta po OSM stari železniški prehod (1847 m) in pokopališče Birrisito (1870 m); zdaj ju ima samo napovedovalec. Izbire: (1) oba narisati v svetu (tirnici v asfaltu in znak križa; nizek zid in beli grobovi na obrisu iz OSM), slike pred »ok«; (2) samo prehod; (3) ne, ostane samo napovedovalec. Priporočilo: 1.
 
