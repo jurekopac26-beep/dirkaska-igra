@@ -66,8 +66,9 @@ const slowOk = (t) => t.some(w => w === 'hairpin' || w === 'square' || w === 'ri
 const rows = [], long = { sl: 0, en: 0, of: 0 };
 // (roads with almost no bends to read: Luanda's waterfront 4 bends of 29-44 m over 4.3 km, Isalo's plateau none under the corner radius over
 // 2.5 km, Longyearbyen's coast and town road 3 calls over 4.3 km; zbirna Proge 2: these roads were made that way, so no lower limit of calls a km
-// there, the rest of the check stands)
-const FEW = ['luanda', 'isalo', 'longyearbyen'];
+// there, the rest of the check stands; El Jem after its lengthening to 4.5 km: the town's bends in the first 664 m, then the straight road
+// over the plain with no corner, 2 calls)
+const FEW = ['luanda', 'isalo', 'longyearbyen', 'eljem'];
 let worst = 0;
 for (const def of roads) {
   const T = new C.Track(def), t0 = process.hrtime.bigint(), N = T.paceNotes(), ms = Number(process.hrtime.bigint() - t0) / 1e6, km = (T.finishS - T.startS) / 1000;
