@@ -978,6 +978,8 @@
       for (const sd of [-1, 1]) { run(sStart - 40, sStart + 30, sd, { rows: 1, dens: 0.4, label: 'NG start' }); run(sFin - 40, sFin + 14, sd, { rows: 1, dens: 0.4, label: 'NG finish' }); }
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 12, s0 + 10, side, { rows: 1, dens: 0.35, label: 'NG cp' }); });
     }
+    // the race day beside the road (js/world-ngorongoro-dan.js: its own builder, behind its flag)
+    const dan = World.ext.ngorongoroDan ? World.ext.ngorongoroDan({ scen, sStart, sFin, CR, crSoft, excl, exclPush, fans, padF, gy: caGround, near: vrNear, safari: ngSafari }) : null;
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
 
     /* ---- the plants (instanced per 96 m chunk): on the grassy walls tufts of grass near the road, a shrub now and then, euphorbias on the steep
@@ -1077,7 +1079,7 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: ngAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     out.stats = { trees: nTrees, shrubs: nShrubs, rimTrees: nRim, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), lay: !!lay, far: !!FAR,
-      herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
+      dan, herds: FAR ? FAR.herds : 0, specks: FAR ? FAR.specks : 0, animals: life.animals, groups: life.groups, species: life.species, crossers: life.crossers };   // (read by the tests)
     out.life = life.L;   // (the animals' state: the tests drive it)
     return out;
   }
