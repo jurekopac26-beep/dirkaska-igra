@@ -11,7 +11,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const { GB, IChunks, TAU, box, gable, caGround, caSlope, clamp, rng, vary, vrNear } = API;
+  const { GB, IChunks, TAU, box, gable, caGround, caSlope, clamp, cone, crAt, crowdPut, cyl, parkedCar, rng, vary, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
@@ -32,6 +32,14 @@
     sheep: 0, portal: 0, far: { lo: [0.14, 0.3, 0.12], hi: [0.26, 0.38, 0.22], dw: [0.1, 0.24, 0.1], snow: 9000 },
   };
 
+  /* ---- the race day (def.danDirke: 0 off, 1 the closures and the marshals only (A), 2 also the controls, the hairpins and the viewpoint (B,
+     the default), 3 also a few spectators by the cane (C); ?dan=0-3 in the address overrides it, for the pictures of the options) ---- */
+  function danLevel() {
+    const q = typeof location !== 'undefined' && location.search ? /[?&]dan=(\d)/.exec(location.search) : null;
+    if (q) return clamp(+q[1], 0, 3);
+    const v = T && T.def && T.def.danDirke; return v == null ? 3 : clamp(v | 0, 0, 3);
+  }
+  const DAN_SITES = () => [-10, T.finishS - T.startS + 4, Math.min(T.finishS - T.startS + 90, (T.N - 4) * T.ds - T.startS - 6)];   // (from the start line: the start control, the flying finish, the stop control)
   const marks = [];   // (the build under way: [what, x, z, the road's heading, the side, the road's index])
   const VIEW_S = 2900, CHURCH_S = 3667, CANE = [[3050, 3900], [4000, 4450]];   // (metres from the start line: the viewpoint; the stretches with the cane round the village)
 
@@ -54,6 +62,7 @@
     const low = [-1, 1].map(sd => { const [x, z] = atS(VIEW_S, sd, 30); return dem(x, z); }), sd = low[0] < low[1] ? -1 : 1;
     const [x, z, hd, , i] = atS(VIEW_S, sd, 4.5);
     P.pads.push({ x, z, r: 6, b: 8, h: T.hy[i] - 0.25 }); exclPush(x, z, 8); marks.push(['view', x, z, hd, sd, i]);
+    if (danLevel() >= 2) for (const s of DAN_SITES()) for (const d of [-1, 1]) { const [cx, cz] = atS(s, d, 6); exclPush(cx, cz, 6); }   // (the race day's controls: no tree on their ground)
   };
 
   function caneGeo() {   // a clump of sugar cane, in metres: ~14 tall stalks, a little splayed, green below, the leaves paler at the tips (~170 faces)
@@ -67,7 +76,7 @@
   }
 
   /* ---- the viewpoint and the cane, after the rest of the road is built ---- */
-  LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
+  LOOK.extra = function ({ scen, root, out, P, excluded, matV, CR }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1);
     const st = { views: 0, cane: 0, churches: 0 }, basalt = [0.3, 0.29, 0.28], basaltT = [0.38, 0.36, 0.34];
     for (const [what, x, z, hd, sd, i, bl, bw] of marks) {
@@ -108,9 +117,104 @@
       }
       tc.addTo(root, true);
     }
+    st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
     farLod(root, out, st);
     out.chamarel = st;   // (what was built: the tests)
   };
+
+  /* ---- the race day on a stage of a Mauritian rally (the island's rallies run on the closed roads of the south-west, Plaine Champagne,
+     Chamarel, Les Mares, by the authorities' notice; the stage's furniture as the FIA's regional rally regulations set it out: a start control
+     with its timing table under a canopy, a flying finish and a stop control further on, marshals in orange tabards at the junctions and the
+     radio points, the side roads shut with tape, cones and plastic barriers, a rescue vehicle and an ambulance at the start, spectators only
+     behind tape where they are allowed). No lettering, no emblems: the signs are plain shapes. All static scenery in the builder's chunks,
+     at or beyond the barrier line, nothing collides; the people go into the builder's crowd (marshals and police as staff, CR). Own random
+     stream (the builder's is not drawn from) ---- */
+  function raceDay(scen, out, CR, excluded, lvl, st) {
+    const R = rng(LOOK.seed + 991), PI = Math.PI, sS = T.startS, sMax = (T.N - 4) * T.ds, G = caGround;
+    const WHITE = [0.93, 0.93, 0.9], RED = [0.86, 0.12, 0.1], ORANGE = [0.96, 0.44, 0.08], POLE = [0.55, 0.55, 0.56], DARK = [0.22, 0.23, 0.25];
+    const HIO = [1, 0.5, 0.08], HIY = [0.95, 0.85, 0.1], POLICE = [0.55, 0.7, 0.88], STRAW = [0.84, 0.74, 0.46], BLUE = [0.16, 0.36, 0.78];
+    const CARS = [[0.92, 0.92, 0.9], [0.74, 0.76, 0.78], [0.82, 0.8, 0.7], [0.62, 0.74, 0.86]];   // (light paint only)
+    const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
+    const n = { closures: 0, marshals: 0, pieces: 0, fans: 0 };
+    // a point 'ex' beyond the barrier on 'side' at s (metres along the road): position, ground, the road's direction (rot), the outward unit vector
+    const pt = (s, side, ex) => { const q = crAt(clamp(s, 4, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+      return { x, z, y: G(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s }; };
+    const off = (p, own) => vrNear(p.x, p.z).dd >= 0.3 && (own || !excluded(p.x, p.z, 1));   // beyond every leg's barrier, on no landmark (own: on the race day's own ground, the controls' and the viewpoint's)
+    const lowY = (p, r) => Math.min(p.y, G(p.x + r, p.z), G(p.x - r, p.z), G(p.x, p.z + r), G(p.x, p.z - r));
+    const dq = (g, a, b, c, d, col, nn) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
+      g.quadO(a, b, c, d, col, [m[0] - nn[0], m[1], m[2] - nn[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + nn[0], m[1], m[2] + nn[1]]); n.pieces++; };
+    const calmer = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) for (const d of [-1, 1]) { const p = pt(s, d, ex), r = Math.abs(G(p.x + 2, p.z) - G(p.x - 2, p.z)) + Math.abs(G(p.x, p.z + 2) - G(p.x, p.z - 2)) + (off(p) ? 0 : 5); if (d > 0) a += r; else b += r; } return a <= b ? 1 : -1; };
+
+    /* the pieces */
+    const man = (p, col, pose, face) => { const f = face || [-p.ox, -p.oz]; if (vrNear(p.x, p.z).dd < 0.4) return false;
+      const ok = crowdPut(CR, p.x, p.y, p.z, f[0], f[1], { col, staff: true, pose: pose || 0 }, 1); if (ok) n.marshals++; return ok; };
+    const fan = (p, own) => { if (vrNear(p.x, p.z).dd < 1 || (!own && excluded(p.x, p.z, 1))) return; if (crowdPut(CR, p.x, p.y, p.z, -p.ox, -p.oz, { col: LOOK.fans[Math.floor(R() * LOOK.fans.length)], pose: R() < 0.25 ? 6 : R() < 0.5 ? 4 : 0 }, 1)) n.fans++; };
+    const tcone = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.34, 0.04, 0.34, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.14, 0.62, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.28, p.z, 0.09, 0.12, 6, WHITE, WHITE, 0.07); n.pieces++; };
+    const plastic = (p, k, rot) => { const g = scen.get(p.x, p.z), c = k % 2 ? WHITE : RED; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.9, 0.55, 0.48, rot == null ? p.rot : rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.9, 0.28, 0.28, rot == null ? p.rot : rot, c, lite(c, 1.05), true); n.pieces++; };   // a water-filled barrier, red and white in turn
+    const bale = (p) => { box(scen.get(p.x, p.z), p.x, lowY(p, 0.6) - 0.04, p.z, 1.15, 0.5, 0.48, p.rot + (R() - 0.5) * 0.3, STRAW, lite(STRAW, 1.08), true); n.pieces++; };
+    // red-and-white tape on thin stakes, ~1 m up, between sa and sb on 'side' at 'ex'; broken where the ground is not free
+    const tape = (sa, sb, side, ex, own) => { let a = null;
+      for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!off(p, own)) { a = null; continue; }
+        const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.15, 0.04, p.rot, POLE, null, true);
+        if (a) { const L = Math.hypot(p.x - a.x, p.z - a.z), k = Math.max(1, Math.round(L / 0.7));
+          for (let j = 0; j < k; j++) { const t0 = j / k, t1 = (j + 1) / k, A = (t) => [a.x + (p.x - a.x) * t, a.y + (p.y - a.y) * t, a.z + (p.z - a.z) * t], u = A(t0), v = A(t1);
+            dq(g, [u[0], u[1] + 0.92, u[2]], [v[0], v[1] + 0.92, v[2]], [v[0], v[1] + 1.0, v[2]], [u[0], u[1] + 1.0, u[2]], j % 2 ? WHITE : RED, [p.ox, p.oz]); } }
+        a = p; } };
+    const board = (p, h, w, col, rim) => { const g = scen.get(p.x, p.z), r = Math.atan2(-p.oz, -p.ox) + PI / 2; box(g, p.x, p.y - 0.1, p.z, 0.06, h + 0.1, 0.06, p.rot, POLE, null, true); box(g, p.x - p.ox * 0.05, p.y + h - 0.02, p.z - p.oz * 0.05, w, w, 0.04, r, rim || col, null, true); box(g, p.x - p.ox * 0.08, p.y + h + w * 0.1, p.z - p.oz * 0.08, w * 0.8, w * 0.8, 0.02, r, col, null, true); n.pieces++; };
+    const noEntry = (p) => { const g = scen.get(p.x, p.z), r = Math.atan2(-p.oz, -p.ox) + PI / 2; board(p, 1.5, 0.62, RED); box(g, p.x - p.ox * 0.11, p.y + 1.66, p.z - p.oz * 0.11, 0.4, 0.1, 0.02, r, WHITE, null, true); };   // the plain »no entry« disc (a square board here: no lettering)
+    const radioSign = (p) => { const g = scen.get(p.x, p.z), r = Math.atan2(-p.oz, -p.ox) + PI / 2; board(p, 1.6, 0.6, BLUE, WHITE); box(g, p.x - p.ox * 0.11, p.y + 1.7, p.z - p.oz * 0.11, 0.08, 0.36, 0.02, r + 0.35, WHITE, null, true); };   // a radio point: a plain blue board, a white flash
+    const chequer = (p) => { const g = scen.get(p.x, p.z), r = Math.atan2(-p.oz, -p.ox) + PI / 2, c = Math.cos(r), sn = Math.sin(r); board(p, 1.6, 0.7, HIY);
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2 === 0) box(g, p.x - p.ox * 0.11 + c * (a - 1) * 0.16, p.y + 1.73 + (b - 1) * 0.16, p.z - p.oz * 0.11 + sn * (a - 1) * 0.16, 0.16, 0.16, 0.02, r, DARK, null, true); };   // the flying finish's board: a yellow ground, a chequered square
+    const canopy = (p, col) => { const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+      for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
+      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.8, 4, col, lite(col, 1.1), p.rot + PI / 4); n.pieces++; };
+    const table = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y + 0.72, p.z, 1.6, 0.05, 0.7, p.rot, WHITE, null, true); for (const d of [-0.7, 0.7]) box(g, p.x + p.tx * d, p.y, p.z + p.tz * d, 0.05, 0.72, 0.6, p.rot, POLE, null, true); };
+    const control = (s, side, col) => {   // a control: the canopy with its table and two marshals, a board on the road's edge
+      const p = pt(s, side, 4.2); if (!off(p, 1)) return; canopy(p, col); table(pt(s, side, 3.4)); man(pt(s - 0.7, side, 3.9), HIO); man(pt(s + 0.8, side, 4.1), HIY, 0); man(pt(s + 3, side, 1.4), HIO, 5);
+    };
+    const vehicle = (s, side, ex, col, kind) => { const p = pt(s, side, ex); if (!off(p) || vrNear(p.x, p.z).dd < 2.2) return false; parkedCar(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, p.rot, col, kind); n.pieces++; return p; };
+    const ambulance = (s, side, ex) => { const p = vehicle(s, side, ex, WHITE, 4); if (!p) return; const g = scen.get(p.x, p.z), y = lowY(p, 1.2) + 0.02;
+      box(g, p.x, y + 0.8, p.z, 4.62, 0.18, 1.94, p.rot, RED, null, true); box(g, p.x, y + 1.84, p.z, 0.22, 0.12, 1.2, p.rot, [0.9, 0.9, 0.92], [0.3, 0.45, 0.9], true); };
+    const rescue = (s, side, ex) => { const p = vehicle(s, side, ex, RED, 5); if (!p) return; box(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 1.6, p.z, 0.22, 0.12, 1.2, p.rot, [0.9, 0.9, 0.92], [0.95, 0.6, 0.1], true); };
+
+    /* A: the side roads shut (tape across the mouth, red-and-white barriers, cones, the »no entry« board, a marshal; a police officer at the
+       bigger ones), the radio points about every kilometre, the rescue vehicle and the ambulance behind the start */
+    for (const u of out.cestaRob || []) {
+      const [s0, s1, side] = u, sm = (s0 + s1) / 2, w = Math.max(4, s1 - s0); if (sm < sS - 40 || sm > sMax - 10) continue;
+      for (let k = 0, m = Math.max(2, Math.round(w / 2)); k < m; k++) plastic(pt(sm - (m - 1) + k * 2, side, 4.2), k);
+      for (let k = -1; k <= 1; k++) tcone(pt(sm + k * 1.8, side, 1.6));
+      tape(sm - w / 2 - 3, sm + w / 2 + 3, side, 5.6); noEntry(pt(sm + w / 2 + 1.5, side, 3.8)); man(pt(sm - w / 2 - 1.2, side, 2.4), HIO);
+      if (w > 9) man(pt(sm + w / 2 + 2.6, side, 2.6), POLICE);
+      n.closures++;
+    }
+    for (let s = sS + 900; s < T.finishS - 300; s += 1000) { const sd = calmer(s - 10, s + 10, 2); radioSign(pt(s, sd, 1.1)); man(pt(s + 2, sd, 1.8), HIO); man(pt(s + 3.2, sd, 2.4), HIY); }
+    { const sd = calmer(sS - 40, sS - 14, 5); ambulance(sS - 32, sd, 4.5); rescue(sS - 24, sd, 4.5); }
+
+    /* B: the start and the stop controls, the flying finish's timing point and boards, bales round the outside of the hairpins with tape behind,
+       a small taped corner for people at the viewpoint, a few officials' cars */
+    if (lvl >= 2) {
+      const [c0, cF, cS] = DAN_SITES().map(d => sS + d);
+      { const sd = calmer(c0 - 6, c0 + 6, 4); control(c0, sd, WHITE); tape(c0 - 20, c0 + 12, -sd, 1.4, 1); for (let k = 0; k < 4; k++) tcone(pt(c0 - 12 + k * 3, sd, 0.4));
+        vehicle(c0 - 16, sd, 5.5, CARS[0], 5); vehicle(c0 - 22.5, sd, 5.5, CARS[1], 3); }
+      { const sd = calmer(cF - 6, cF + 6, 4); control(cF, sd, WHITE); for (const d of [-1, 1]) { chequer(pt(cF - 100, d, 0.9)); chequer(pt(cF, d, 0.9)); } }
+      if (cS > cF + 40) { const sd = calmer(cS - 6, cS + 6, 4); control(cS, sd, [0.86, 0.2, 0.16]); board(pt(cS - 25, sd, 0.9), 1.6, 0.7, RED); for (const d of [-1, 1]) for (let k = 0; k < 3; k++) tcone(pt(cS + 6 + k * 2.5, d, 0.3)); vehicle(cS + 12, sd, 5.5, CARS[2], 5); }
+      (T.def.curves || []).forEach(([d, , turn]) => {
+        const sm = sS + d, c = T.corners.find(q => sm >= q.i0 * T.ds - 6 && sm <= q.i1 * T.ds + 6), out2 = c ? (c.dir > 0 ? -1 : 1) : -turn;
+        const sa = c ? c.i0 * T.ds : sm - 12, sb = c ? c.i1 * T.ds : sm + 12;
+        for (let s = sa - 4; s <= sb + 4; s += 1.25) { const p = pt(s, out2, 0.7); if (off(p)) bale(p); }
+        tape(sa - 10, sb + 10, out2, 3); man(pt(sb + 8, out2, 2.2), HIO);
+      });
+      for (const [what, , , , sd, i] of marks) if (what === 'view') {
+        const sv = i * T.ds; tape(sv - 16, sv + 16, sd, 1.2, 1); tape(sv - 16, sv + 16, -sd, 1.4); man(pt(sv - 15, sd, 2), HIO);
+        for (let k = 0; k < 9; k++) fan(pt(sv - 9 + R() * 18, sd, 2.2 + R() * 3.5), 1);
+      }
+    }
+
+    /* C: a few people by the cane round the village, behind tape, and a marshal with each group */
+    if (lvl >= 3) for (const [a] of CANE) for (const s of [sS + a + 80, sS + a + 380]) { const sd = calmer(s, s + 24, 3); tape(s - 4, s + 28, sd, 1.5); for (let k = 0; k < 10; k++) fan(pt(s + R() * 24, sd, 2.4 + R() * 3)); man(pt(s + 27, sd, 2.2), HIO); }
+
+    st.danN = n;
+  }
 
   /* ---- far from the camera (NIZKA, the phones: O-3-14), the shared builder's forest lighter: the tropical broadleaf (plTreeGeo 0 with the
      look's trop) and the two shrubs (1, 2) with each soft lump an octahedron (8 faces, 6 vertices) for the icosahedron (20, 12) at the same
