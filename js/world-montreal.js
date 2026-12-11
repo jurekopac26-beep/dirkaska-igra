@@ -151,7 +151,7 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o];
     const atSf = K.atSf;
     const addM = (g, mat, cast, recv) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = recv !== false; m.castShadow = !!cast; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m; };
-    const scen = new K.Chunks(192);   // vertex coloured scenery in 192 m chunks
+    const scen = new K.Chunks(96);   // vertex coloured scenery in 96 m chunks
     // tree / building exclusion (hashed circles) and where the junctions' mouths are
     const eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a * 65536 + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
@@ -197,40 +197,46 @@
     const S = 64;   // cells per chunk side (256 m)
     for (let cj = 0; cj < G.nz - 1; cj += S) for (let ci = 0; ci < G.nx - 1; ci += S) {
       const ni = Math.min(S, G.nx - 1 - ci), nj = Math.min(S, G.nz - 1 - cj);
-      const W1 = ni + 1;
-      let I = new Uint16Array(ni * nj * 6), ni6 = 0;
-      for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
-        const a = j * W1 + i, b = a + 1, c = a + W1, d = c + 1, k = (cj + j) * G.nx + ci + i;
-        if (Math.max(G.H[k], G.H[k + 1], G.H[k + G.nx], G.H[k + G.nx + 1]) < WL - 0.6) continue;   // (deep under the water)
-        I[ni6++] = a; I[ni6++] = c; I[ni6++] = b; I[ni6++] = b; I[ni6++] = c; I[ni6++] = d;
-      }
-      if (!ni6) continue;   // (all deep under the water: no vertices worked out either)
-      const nv = W1 * (nj + 1), P = new Float32Array(nv * 3), Cl = new Float32Array(nv * 3), U = new Float32Array(nv * 2);
-      for (let j = 0, v = 0; j <= nj; j++) { const z = G.z0 + (cj + j) * G.c, sz = Math.sin(z * 0.027) * 2, z23 = z * 0.023; for (let i = 0; i <= ni; i++, v++) {   // (straight into the typed arrays: the same sums as before, nothing allocated per vertex; the row's own sine once)
-        const k = (cj + j) * G.nx + ci + i, x = G.x0 + (ci + i) * G.c, h = G.H[k], kd = G.wet[k] ? 3 : G.kind[k];
-        const n1 = hash(ci + i, cj + j), n2 = 0.92 + 0.16 * Math.sin(x * 0.031 + sz) * Math.sin(z23 + x * 0.007), f = 0.96 + 0.08 * n1, kc = KCOL[kd];
-        let c0 = kc[0] * n2 * f, c1 = kc[1] * n2 * f, c2 = kc[2] * n2 * f;
+      const P = [], Cl = [], U = [], I = [];
+      for (let j = 0; j <= nj; j++) for (let i = 0; i <= ni; i++) {
+        const k = (cj + j) * G.nx + ci + i, x = G.x0 + (ci + i) * G.c, z = G.z0 + (cj + j) * G.c, h = G.H[k], kd = G.wet[k] ? 3 : G.kind[k];
+        const n1 = hash(ci + i, cj + j), n2 = 0.92 + 0.16 * Math.sin(x * 0.031 + Math.sin(z * 0.027) * 2) * Math.sin(z * 0.023 + x * 0.007);
+        let col = KCOL[kd].map(v => v * n2 * (0.96 + 0.08 * n1));
         if (kd === 0 || kd === 6) {   // (the park's lawns, 2nd chase pass: paler sun-dried patches, the grass trampled by the fans along the fences)
           const dry = sstep(0.35, 0.9, Math.sin(x * 0.011 + Math.sin(z * 0.017) * 1.7) * Math.sin(z * 0.013 - x * 0.004)) * 0.7, dt = G.dT[k];
           const worn = dt > 7 && dt < 34 ? sstep(7, 11, dt) * sstep(34, 22, dt) * (0.45 + 0.35 * n1) : 0;
-          const t = Math.min(0.85, dry + worn), gy = (c0 + c1 + c2) / 3; c0 = lerp(c0, gy * 1.22, t); c1 = lerp(c1, gy * 1.06, t); c2 = lerp(c2, gy * 0.72, t);
-        } else if (kd === 1) { const lit = sstep(0.55, 0.95, n1) * 0.45; c0 = lerp(c0, 0.6, lit); c1 = lerp(c1, 0.52, lit); c2 = lerp(c2, 0.38, lit); }   // (under the maples: leaf litter in the shade)
-        const sd = G.SD[k]; if (sd < 5) { const t = sstep(5, 0.5, sd); c0 = lerp(c0, 0.72, t); c1 = lerp(c1, 0.69, t); c2 = lerp(c2, 0.6, t); }   // (the banks: stony, rip-rap)
-        if (h < WL) { const t = sstep(WL, WL - 2, h); c0 = lerp(c0, 0.42, t); c1 = lerp(c1, 0.42, t); c2 = lerp(c2, 0.36, t); }
-        P[v * 3] = x; P[v * 3 + 1] = h; P[v * 3 + 2] = z; Cl[v * 3] = c0; Cl[v * 3 + 1] = c1; Cl[v * 3 + 2] = c2; U[v * 2] = x / 14; U[v * 2 + 1] = -z / 14;
-      } }
-      I = I.slice(0, ni6);
-      // the vertex normals as BufferGeometry.computeVertexNormals makes them (the same face sums, summed in the float32 array in the same order, then normalised), inline
-      const Nr = new Float32Array(nv * 3);
-      for (let u = 0; u < ni6; u += 3) {
-        const ia = I[u] * 3, ib = I[u + 1] * 3, ic = I[u + 2] * 3;
-        const bx = P[ib], by = P[ib + 1], bz = P[ib + 2], cx = P[ic] - bx, cy = P[ic + 1] - by, cz = P[ic + 2] - bz, ax = P[ia] - bx, ay = P[ia + 1] - by, az = P[ia + 2] - bz;
-        const qx = cy * az - cz * ay, qy = cz * ax - cx * az, qz = cx * ay - cy * ax;
-        Nr[ia] += qx; Nr[ia + 1] += qy; Nr[ia + 2] += qz; Nr[ib] += qx; Nr[ib + 1] += qy; Nr[ib + 2] += qz; Nr[ic] += qx; Nr[ic + 1] += qy; Nr[ic + 2] += qz;
+          const t = Math.min(0.85, dry + worn), gy = (col[0] + col[1] + col[2]) / 3; col = [lerp(col[0], gy * 1.22, t), lerp(col[1], gy * 1.06, t), lerp(col[2], gy * 0.72, t)];
+        } else if (kd === 1) { const lit = sstep(0.55, 0.95, n1) * 0.45; col = [lerp(col[0], 0.6, lit), lerp(col[1], 0.52, lit), lerp(col[2], 0.38, lit)]; }   // (under the maples: leaf litter in the shade)
+        const sd = G.SD[k]; if (sd < 5) { const t = sstep(5, 0.5, sd); col = [lerp(col[0], 0.72, t), lerp(col[1], 0.69, t), lerp(col[2], 0.6, t)]; }   // (the banks: stony, rip-rap)
+        if (h < WL) { const t = sstep(WL, WL - 2, h); col = [lerp(col[0], 0.42, t), lerp(col[1], 0.42, t), lerp(col[2], 0.36, t)]; }
+        P.push(x, h, z); Cl.push(col[0], col[1], col[2]); U.push(x / 14, -z / 14);
       }
-      for (let v = 0; v < nv * 3; v += 3) { const x = Nr[v], y = Nr[v + 1], z = Nr[v + 2], s = 1 / (Math.sqrt(x * x + y * y + z * z) || 1); Nr[v] = x * s; Nr[v + 1] = y * s; Nr[v + 2] = z * s; }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cl, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
-      g.setIndex(new THREE.BufferAttribute(I, 1)); g.setAttribute('normal', new THREE.BufferAttribute(Nr, 3)); g.computeBoundingSphere();
+      const W1 = ni + 1;
+      for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
+        const a = j * W1 + i, b = a + 1, c = a + W1, d = c + 1;
+        if (Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) < WL - 0.6) continue;   // (deep under the water)
+        I.push(a, c, b, b, c, d);
+      }
+      if (!I.length) continue;
+      // NIZKA: a 2nd index on the same vertices, every 2nd row and column (8 m), for the chunk when the camera is far from it (the switch at the end);
+      // with skirts 3 m deep along its edges, facing out, over the cracks where it meets a fine chunk (the camera on the fine one's side)
+      const lo = World.api && World.api.LOD && World.api.LOD.tier === 0, Ic = [], sv = new Map();
+      if (lo) {
+        const xs = [], zs = []; for (let i = 0; i < ni; i += 2) xs.push(i); xs.push(ni); for (let j = 0; j < nj; j += 2) zs.push(j); zs.push(nj);
+        const deep = (i0, j0, i1, j1) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (P[(j * W1 + i) * 3 + 1] >= WL - 0.6) return false; return true; };
+        for (let b = 0; b + 1 < zs.length; b++) for (let a = 0; a + 1 < xs.length; a++) { const i0 = xs[a], i1 = xs[a + 1], j0 = zs[b], j1 = zs[b + 1]; if (deep(i0, j0, i1, j1)) continue;
+          const A = j0 * W1 + i0, B = j0 * W1 + i1, Cc = j1 * W1 + i0, Dd = j1 * W1 + i1; Ic.push(A, Cc, B, B, Cc, Dd); }
+        const low = (u) => { let q = sv.get(u); if (q === undefined) { q = P.length / 3; sv.set(u, q); P.push(P[u * 3], P[u * 3 + 1] - 3, P[u * 3 + 2]); Cl.push(Cl[u * 3], Cl[u * 3 + 1], Cl[u * 3 + 2]); U.push(U[u * 2], U[u * 2 + 1]); } return q; };
+        const skirt = (e, out) => { for (let q = 0; q + 1 < e.length; q++) { const u = e[q], v = e[q + 1]; if (Math.max(P[u * 3 + 1], P[v * 3 + 1]) < WL - 0.6) continue; const u2 = low(u), v2 = low(v); if (out) Ic.push(u, v, u2, v, v2, u2); else Ic.push(u, u2, v, v, u2, v2); } };
+        skirt(xs, true); skirt(xs.map(i => nj * W1 + i), false); skirt(zs.map(j => j * W1), false); skirt(zs.map(j => j * W1 + ni), true);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cl, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+      g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
+      if (lo) {   // (the skirts shaded as the edge above them)
+        const nr = g.attributes.normal; for (const [u, q] of sv) nr.setXYZ(q, nr.getX(u), nr.getY(u), nr.getZ(u));
+        const f = g.index, c = new THREE.Uint16BufferAttribute(Ic, 1);
+        (C.groundLo || (C.groundLo = [])).push({ g, f, c, x0: G.x0 + ci * G.c, x1: G.x0 + (ci + ni) * G.c, z0: G.z0 + cj * G.c, z1: G.z0 + (cj + nj) * G.c });
+      }
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
     }
     // the car parks (asphalt), the plazas (paving) and the beaches (sand): OSM outlines, a few cm over the ground
@@ -244,7 +250,16 @@
         g.get(m[0], m[1]).quadUp([A.x, y(A), A.y], [B.x, y(B), B.y], [Cc.x, y(Cc), Cc.y], [Cc.x, y(Cc), Cc.y], [o[1], o[1], o[1], o[1]], [[A.x / o[2], -A.y / o[2]], [B.x / o[2], -B.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]]]); }
     }
     for (const k in ov) { const o = OV[k]; ov[k].addTo(grp, new THREE.MeshLambertMaterial({ map: o[0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), false, true); }
+    // NIZKA: each chunk on its coarse index while its outline lies more than MT_GLOD m from the camera, on its fine one nearer (each frame)
+    // and each chunk of concrete walls (mtWalls, C.wallLo) on its coarse geometry while all its wall points lie that far
+    const GL = C.groundLo;
+    if (GL) { const prev = C.out.dyn.afterCam, D2 = MT_GLOD * MT_GLOD;
+      C.out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (!cam) return; const x = cam.position.x, z = cam.position.z;
+        for (const t of GL) { const dx = Math.max(t.x0 - x, 0, x - t.x1), dz = Math.max(t.z0 - z, 0, z - t.z1), want = dx * dx + dz * dz > D2 ? t.c : t.f; if (t.g.index !== want) t.g.setIndex(want); }
+        if (C.wallLo) for (const t of C.wallLo) { let far = true; for (const q of t.pts) if ((q[0] - x) ** 2 + (q[2] - z) ** 2 < D2) { far = false; break; } const want = far ? t.c : t.f; if (t.m.geometry !== want) t.m.geometry = want; } };
+    }
   }
+  const MT_GLOD = 64;
 
   /* ---- the water: one plane at the water's level (the river, the seaway, the rowing basin, the lake, the canals: the ground keeps it out where
      it is land), the shore band along the waterline near the island (paler shallows, the foam lapping on the rip-rap) ---- */
@@ -343,7 +358,18 @@
           fence[side2(side)][i] = k;
         }
       }
-      addM(gr, rMat, true); addM(gt, tyMat, true);
+      const mr = addM(gr, rMat, true); addM(gt, tyMat, true);
+      if (mr && World.api && World.api.LOD && World.api.LOD.tier === 0) {   // NIZKA: far off, the concrete on every 4th sample (C.wallLo, the switch at the end of mtGroundMesh)
+        const gc = new K.RB(), e = Math.min(c0 + CH, N), pts = [];
+        for (const side of [-1, 1]) { let prev = -1, pk = -2;
+          for (let ii = c0; ii <= e; ii++) { const i = ii % N, k = kindAt(i, side);
+            if (!(ii & 3)) pts.push(Pt(i, side * (side > 0 ? T.br[i] : T.bl[i]), 0));
+            if (prev >= 0 && k !== pk) { if (pk === 1) gc.link(prev, wallRow(gc, i, side), 0, 5); prev = -1; }
+            if (k !== 1) { pk = k; continue; }
+            if ((ii & 3) && ii < e && prev >= 0 && kindAt((ii + 1) % N, side) === 1) continue;
+            const r = wallRow(gc, i, side); if (prev >= 0) gc.link(prev, r, 0, 5); prev = r; pk = k; } }
+        if (!gc.empty) (C.wallLo || (C.wallLo = [])).push({ m: mr, f: mr.geometry, c: gc.geometry(), pts });
+      }
     }
     // the game's own adverts on the concrete walls (tex.sponsors: 4 m boards), where the wall runs straight along the road
     { const sb = new K.Chunks(192, true);
@@ -838,7 +864,7 @@
       for (const m of [bm, ba]) { m.transparent = op < 0.99; m.opacity = op; m.depthWrite = op >= 0.99; } };
   }
 
-  /* ---- the Olympic rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
+  /* ---- the rowing basin beside the straight: the lanes' buoy lines (white, orange near the ends), the start pontoon, the finish
      tower and its small stand; boathouses come from OSM ---- */
   function mtBasin(C) {
     const B = C.D.water.filter(w => w[0] === 'basin').map(w => w[1][0]).sort((a, b) => b.length - a.length)[0]; if (!B) return;
