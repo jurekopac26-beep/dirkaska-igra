@@ -2652,52 +2652,52 @@
  "cusco/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 28.41,
-  "spins": 1,
+  "winner": 90.29,
+  "spins": 0,
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "f17ad69b494b897f1399abc9"
+  "digest": "74c2af883c0696bb7ad29de3"
  },
  "cusco/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 34.56,
+  "winner": 108.24,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fbe94f5f451c7bfaabaa9fd6"
+  "digest": "152497a782449a7dddab4a21"
  },
  "cusco/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 24.79,
+  "winner": 79.56,
   "spins": 0,
-  "walls": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "84cf74f79433dd2b63e02f79"
+  "digest": "8c93e1324004e51c177f63da"
  },
  "cusco/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 25.12,
+  "winner": 81.03,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cb18a820078239580ac2d409"
+  "digest": "99d789a9cfed6451393b6c3c"
  },
  "cusco/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 28.4,
+  "winner": 89.36,
   "spins": 0,
-  "walls": 0,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "852d16e18e81735f86d147c2"
+  "digest": "c7dcf9e0f9282d8993b6d1f3"
  },
  "mombasa/cs": {
   "finished": 13,
