@@ -263,6 +263,62 @@
     }
   }
 
+  // the big grandstand between the straights as its outline (OSM: one building round both stands and the courtyard with the palms): behind
+  // each stand the roof goes on over the concourse to the outline's rear edge (35 m from the road, a bay 8 m deeper every 50 m), a step under
+  // the builder's roof over the tiers, on columns at the corners; the round end inside the last hairpin: a low round hall under a shallow
+  // cone, as big as fits behind the barrier there
+  function spStandRoofs(o, st) {
+    const { scen, exclPush, CR } = o, T = API.T, def = T.def, sk = def.sk || {}, RC = [0.93, 0.94, 0.95], RU = [0.62, 0.64, 0.68], RE = [0.85, 0.86, 0.88], COL = [0.86, 0.87, 0.9];
+    const big = (def.stands || []).filter(q => q[4] && q[3] >= 12), L = T.len, dOf = (s) => { let d = s - T.startS; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
+    st.roofs = 0;
+    for (const line0 of sk.gs || []) {
+      const P = [], line = [];
+      for (let k = 0; k + 1 < line0.length; k += 2) {   // (a point every 10 m at most: the roof follows the stand along the long edges)
+        if (k) { const x0 = line0[k - 2], z0 = line0[k - 1], n = Math.ceil(Math.hypot(line0[k] - x0, line0[k + 1] - z0) / 10); for (let e = 1; e < n; e++) line.push(x0 + (line0[k] - x0) * e / n, z0 + (line0[k + 1] - z0) * e / n); }
+        line.push(line0[k], line0[k + 1]); }
+      for (let k = 0; k + 1 < line.length; k += 2) {
+        const x = line[k], z = line[k + 1], i = T.nearestIdx(x, z), s = i * T.ds, d = dOf(s);
+        const sd = big.find(q => { const a = q[0], b = q[1]; return (d >= a - 2 && d <= b + 2) || (d + L >= a - 2 && d + L <= b + 2) || (d - L >= a - 2 && d - L <= b + 2); });
+        if (!sd) { P.push(null); continue; }
+        const rows = sd[3], f0 = T.bl[i] + 2.6, oF = f0 + rows * 0.95 + 0.55, [fx, fz] = API.atSf(s, -oF), [gx, gz] = API.atSf(s, -f0);
+        const top = nrGround(gx, gz) + 0.1 + 0.55 + (rows - 1) * 0.6 + 1.2 + 3.1 - 0.4, dep = Math.hypot(x - fx, z - fz);
+        P.push({ x, z, fx, fz, yF: top, yR: top - 0.05 * dep, i });
+      }
+      for (let k = 0; k + 1 < P.length; k++) {
+        const A = P[k], B = P[k + 1]; if (!A || !B) continue;
+        const g = scen.get(A.x, A.z), mx = (A.x + B.x + A.fx + B.fx) / 4, mz = (A.z + B.z + A.fz + B.fz) / 4, my = (A.yF + B.yF) / 2;
+        if (Math.hypot(A.fx - B.fx, A.fz - B.fz) > 0.5) {   // (the bays' side edges: no roof of their own, the fascia only)
+          g.quadO([A.fx, A.yF, A.fz], [B.fx, B.yF, B.fz], [B.x, B.yR, B.z], [A.x, A.yR, A.z], RC, [mx, my - 5, mz]);
+          g.quadO([A.fx, A.yF - 0.3, A.fz], [B.fx, B.yF - 0.3, B.fz], [B.x, B.yR - 0.3, B.z], [A.x, A.yR - 0.3, A.z], RU, [mx, my + 5, mz]);
+          st.roofs++;
+        }
+        g.quadO([A.x, A.yR, A.z], [B.x, B.yR, B.z], [B.x, B.yR - 0.3, B.z], [A.x, A.yR - 0.3, A.z], RE, [mx, my, mz]);   // the fascia along the rear edge
+      }
+      for (let k = 0; k < P.length; k++) { const A = P[k]; if (!A) continue;   // the columns at the corners, a little in from the edge
+        const x = A.x + (A.fx - A.x) * 0.06, z = A.z + (A.fz - A.z) * 0.06, y0 = nrGround(x, z) - 0.3;
+        box(scen.get(x, z), x, y0, z, 0.5, A.yR - 0.3 - y0, 0.5, T.hd[A.i], COL);
+        exclPush(A.x, A.z, 6); exclPush((A.x + A.fx) / 2, (A.z + A.fz) / 2, 8); CR.avoid((A.x + A.fx) / 2, (A.z + A.fz) / 2, 7); }
+    }
+    if (sk.gsr) {
+      const [cx, cz, r0] = sk.gsr, N = 24; let r = r0;
+      for (let k = 0; k < N; k++) { const a = k / N * TAU, ux = Math.cos(a), uz = Math.sin(a);   // (as big as stays 4 m behind the barrier all round)
+        while (r > 8) { const x = cx + ux * r, z = cz + uz * r, i = T.nearestIdx(x, z); if (Math.hypot(x - T.px[i], z - T.pz[i]) >= T.bl[i] + 4) break; r -= 0.5; } }
+      if (r > 8) {
+        const g = scen.get(cx, cz), y0 = nrGround(cx, cz), H = 6.2, ri = r * 0.72, WALL = [0.9, 0.89, 0.86], GL = [0.36, 0.46, 0.55];
+        const rim = (rr, y) => { const q = []; for (let k = 0; k <= N; k++) { const a = k / N * TAU; q.push([cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]); } return q; };
+        const e0 = rim(r, y0 + H), e1 = rim(r, y0 + H - 0.35), w0 = rim(ri, y0 + H - 0.35), w1 = rim(ri, y0 + 3.0), w2 = rim(ri, y0 + 1.0), w3 = rim(ri, y0 - 0.6), ap = [cx, y0 + H + 1.6, cz], lo = [cx, y0, cz];
+        for (let k = 0; k < N; k++) {
+          g.triO(e0[k], e0[k + 1], ap, RC, lo);   // the shallow cone
+          g.quadO(e0[k], e0[k + 1], e1[k + 1], e1[k], RE, lo);   // its edge
+          g.quadO(e1[k], e1[k + 1], w0[k + 1], w0[k], RU, ap);   // the eaves from below
+          g.quadO(w0[k], w0[k + 1], w1[k + 1], w1[k], WALL, lo); g.quadO(w1[k], w1[k + 1], w2[k + 1], w2[k], k % 3 ? GL : WALL, lo); g.quadO(w2[k], w2[k + 1], w3[k + 1], w3[k], WALL, lo);   // the hall: a band of windows
+          if (k % 2 === 0) { const a = k / N * TAU, x = cx + Math.cos(a) * (r - 0.6), z = cz + Math.sin(a) * (r - 0.6), yb = nrGround(x, z) - 0.3; box(g, x, yb, z, 0.4, y0 + H - 0.35 - yb, 0.4, -a, COL); }
+        }
+        exclPush(cx, cz, r + 3); CR.avoid(cx, cz, r + 2); st.round = Math.round(r * 10) / 10;
+      }
+    }
+  }
+
   // LK.extra: the service roads, the buildings by the circuit (OSM outlines as boxes: white, cream and grey render, grey cladding on the big
   // halls; flat roofs, grey, blue or red metal), the lone trees; before the crowds and the builder's trees, which keep clear of them
   function spExtra(o) {
@@ -276,6 +332,7 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    spStandRoofs(o, st);
     spLoneTrees(o, st);
     st.dan = { level: SP_DAN, rows: 0, canopies: 0, fences: 0, groups: 0, people: 0, bikes: 0, buses: 0 };
     spRaceDay(o, st);
@@ -285,7 +342,7 @@
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     sepang: { ban: SP_BAN, at: SP_AT, nums: 15, numC: ['#0b1f6b', '#fff', '#f5c400'], shirts: SP_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.0, 0.88], gravel: true, noVid: true,
       pitBox: [-30, 300, 1], mow: 0.8,   // (the pit building on the right of the main straight; sand-coloured gravel traps; no farms among the estates)
-      woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
+      woods: SP_WOODS, extra: spExtra, lane: true, fl: { my: MY }, ck: 2, tierCast: false,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ my: 0.8, tm: 0.2 }, { my: 0.7, tm: 0.2, rb: 0.1 }], ga: { my: 0.75, tm: 0.25 }, camp: { my: 0.85, tm: 0.15 }, pole: 'my', podium: 'my' },
       vid: [], poles: [-220, 300, -1], runoff: ['SEPANG', 'SELANGOR', 'MALAYSIA'], straight: [4520, 4680, 1],
       farm: { wall: [0.93, 0.92, 0.88], roof: [0.42, 0.44, 0.47], end: [0.9, 0.88, 0.84], barn: [0.55, 0.45, 0.35], barnRoof: [0.42, 0.44, 0.47], barnEnd: [0.52, 0.42, 0.32] },
