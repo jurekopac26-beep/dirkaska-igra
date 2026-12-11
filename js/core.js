@@ -1046,9 +1046,11 @@ const Core = (function () {
     // A road whose ends lie within a metre of each other (Giza: up onto the plateau and back down to the valley) is in the real scale
     // (its heights are metres): the ends' tiny difference would only blow up the climb, so the height goes metre for metre.
     // A closed lap (Hakone): no finish of its own, its heights the real ones (1:1), so the start line's altitude and the height above it
+    // A lap (the same altitude at both ends, Aguascalientes): the start's plus the road's own rise and fall round it
     altAt(y) {
       const A = this.def.alt; if (!A) return null;
       if (!this.open) return A[0] + (y - this.hy[this.startIdx]);
+      if (A[0] === A[1]) return A[0] + (y - this.hStart);
       const dh = this.hFinish - this.hStart;
       return A[0] + (Math.abs(dh) < 1 ? y - this.hStart : (y - this.hStart) / dh * (A[1] - A[0]));
     }
