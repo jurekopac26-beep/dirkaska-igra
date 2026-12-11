@@ -4076,7 +4076,7 @@
   const pkU = (q, v) => { if (v <= q[0]) return 0; if (v >= q[32]) return 1; let a = 0, b = 32; while (b - a > 1) { const c = (a + b) >> 1; if (q[c] <= v) a = c; else b = c; }   // the share of the ground with less of the noise than v
     return (a + (v - q[a]) / Math.max(1e-9, q[b] - q[a])) / 32; };
   const pkKr = (c, y) => { const B = PKB; if (!B || !B.on) return c; const k = pkBi(y) * 3; return [c[0] * B.cb[k], c[1] * B.cb[k + 1], c[2] * B.cb[k + 2]]; };   // a crown in its belt's measured hue
-  const pkTuf = (h) => { const B = PKB; return B ? (h < B.tl[16] ? 1 : Math.min(1, B.cov[pkBi(h)] * 2)) : sstep(334, 316, h); };   // tufts by the road: none in the snow zone (Realizem G: by the plants' measured share above the forest)
+  const pkTuf = (h) => { const B = PKB, sn = sstep(334, 316, h); return B ? (h < B.tl[16] ? 1 : Math.min(1, B.cov[pkBi(h)] * 2)) * sn : sn; };   // tufts by the road: none in the snow zone, thinning out from 316 m (snow from 322 m; piece() plants nothing above 332 m) (Realizem G: below it by the plants' measured share above the forest)
   function buildPikes(scene, tex, opts) {
     const R = rng(7311), N = T.N, w = T.w, dens = opts.density || 1;
     const root = new THREE.Group(); scene.add(root);
