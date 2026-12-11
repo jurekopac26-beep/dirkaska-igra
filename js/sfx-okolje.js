@@ -730,7 +730,7 @@
     for (let j = 1; j <= 5; j++) W[j] = Math.max(WL[j], WR[j]);
     const cl = climate(Z), tg = A.tg;
     tg.rustle = F * (win ? 0.5 : 1); tg.brook = W[BROOK]; tg.river = W[RIVER]; tg.fall = W[FALL]; tg.lake = W[LAKE]; tg.sea = Math.max(W[SEAK], def.sea ? (def.sea.bed ?? 0.3) : 0);
-    tg.wind = lv.pikes ? 0 : Math.min(1.2, L(Z.wind) * (win ? 1.4 : 1));   // (Pikes Peak: its own, js/sfx.js atmo)
+    tg.wind = lv.pikes || (window.SfxFurka && SfxFurka.owns(def)) ? 0 : Math.min(1.2, L(Z.wind) * (win ? 1.4 : 1));   // (Pikes Peak: its own, js/sfx.js atmo; Furka: js/sfx-furka.js)
     if (def.id === 'isuna') { const m = s - T.startS, br = sstep(1380, 1500, m) * (1 - sstep(1700, 1820, m));   // (Isuna: the Paro Chhu beside the road all the way, louder
       tg.river = Math.max(tg.river, 0.28 + 0.3 * br); tg.wind = Math.max(tg.wind, 0.22 + 0.2 * br); }               // by the chain bridge; the valley's wind in the prayer flags there)
     tg.crickets = sum && A.buf.crickets ? cl.cr * (tod === 'night' || tod === 'dusk' ? 1 : tod === 'dawn' ? 0.3 : 0) * (1 - rain) * (0.6 + 0.4 * F) : 0;
