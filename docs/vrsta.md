@@ -193,7 +193,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 3. Kamera in meni (#650), jure.kopac26, ~13. 11. po »ok«
 4. (združeno v 2.)
 6. Najboljše vožnje, jure.kopac26, ~14. 11.
-7. Mesta za dele (#480 + #626) in 30 avtov KOLIBRI, partyslo (od 17. 11.), ~25. 11.
+7. Mesta za dele na 21 avtih (#480; #626 se zapre) in 30 avtov KOLIBRI, partyslo (od 17. 11.), ~25. 11.
 8. (združeno v 7.)
 9. Trki + Poškodbe (#608), biketraveler, ~5. 12.
 10. Proge v dveh delih: #569 + #494 popravljene ~17.–20. 11.; nove proge potrjene 13. 11. (19 prog do 70), partyslo in croatiadata
@@ -211,6 +211,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
+| 10.20 | #1077 | 30 avtov na raven KOLIBRIJA (veja `avti-kolibri/trideset`; 50 avtov v igri, 6 podsej 9. 12.) | partyslo | Ready; podseja 1 (skupna koda, svež `main`, brez `fallHull`) 9. 12.; podseje 2–6 na podvejah `avti-kolibri/trideset-<skupina>`. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
 | 9. 12. | #1557 | Žive meje in zid ob cesti (`realizem/izvedba-zivice`) | biketraveler | Ready for review; `main` spojen, golden world/perf vzet iz `main`, osvežitev samo `golden.yml`. |
 | 10.27 | #1593 | Prelazi: stari sneg poleti, »Sneg 2« privzeto (`realizem/izvedba-sneg`; odločitev 6. 12.) | biketraveler | golden osvežen, s kamere za avtom brez razlike; grafika, pred `main` »ok« na slikah v PR. |

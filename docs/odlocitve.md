@@ -252,10 +252,10 @@ Pravila 4. 12. 2026 (seja Pravila, račun jure.kopac26); kratke vrstice so v `CL
 - **Začeti avti (uporabnik 4. 12. 2026, 19.25):** »Dokončaj še vse avtomobile, ki so načeti, ne glede na to, koliko je omejitev. Ne začenjaj novih, samo dokončaj načete.« Začetih 13 avtov v 7 PR (#685, #1276, #1278, #1293, #1302, #1501, #1502) dokončamo, čeprav preseže mejo 45; novih avtov ne začenjamo.
 - **Prenos #1327 (1.–2. 12.)**: v to vejo spojeni O-1-14/15/28/32, O-2-1/2/13–16, V16, `docs/lastniki.md`, `docs/zaloga.md`, predloga PR; pri nasprotju velja 4. 12. (obrazec 25 h /143). Odprto za Mateja: (1) ~~meja sej 30/2 (O-2-2) ali 10/2 iz vrstice 4. 12.~~ rešeno: 30 (uporabnik 4. 12., spodaj); (2) števec h-10 »proge na `main` / 70« proti O-1-14 (obstoječe proge, posodobljene); (3) h-03 (nad 100) proti O-2-13 (cilj pod 80); (4) skrajšanje na ~20 pravil (#1378) nadomešča p19 (največ 60 vrstic).
 
+## Avti
+- **Rezervnega kolesa ni na nobenem avtu:** odločitev uporabnika 12. 11. 2026 ob ~3.10 prek Mateja (tabla #382, komentar 6812399354), dobesedno: »avtom ne dodajaj rezervnega kolesa, … to smo ukinl da lahko zamenjas kolo, sedaj si ves cas neunicljiv ko pa guma odpade je pa konec igre«. Menjave kolesa v igri ni; avto je ves čas neuničljiv, ko odpade kolo, je dirke konec. TUR (v kesonu) in VRAN (na vratih prtljažnika) ne dobita dela `spare: 1` (#480 razveljavi spremembo iz #626, kolo ostane videz kot na `main`); noben drug avto, 5 tovornjakov in novi avti ga tudi ne dobijo. V #480 so rezervna kolesa (`spare: 1`) odstranjena še s KAMNA, PEŠČENJAKA, MEDVEDA in TITAN CISTERNE (kolesa ostanejo videz: navadni deli, vrata, telo prikolice); varuje `tests/rezervna-kolesa.test.js`. #626 se zapre (iz njega gre samo rezervno kolo). Mesta za dele iz garaže ostanejo (`docs/deli.md`, »Rezervno kolo«).
 ## Pravila iz `CLAUDE.md`: celotno besedilo (stanje 17. 11. 2026)
-
 Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev uporabnika 17. 11. 2026 ob 17.05, komentar 6953506391); pravila se niso spremenila, `CLAUDE.md` ima kratko obliko in sklic sem. Razdelki so enaki kot v `CLAUDE.md`.
-
 ### Proge
 - Ime »Kraj, Država« (država v slovenščini; kraj = zemljepisno ime, ne dirkališče, prireditev ali podjetje): `js/tracks/<id>.js`, `js/lang.js`, `README.md`, `docs/proge/`, `docs/igra.md`.
 - **O-6-3 Cilj porabe: 100 % 24 h pred resetom, vsi računi** (Matej, 6. 12. 2026 ob ~13.00, klepet koordinacije jure.kopac26, dobesedno »Ne pozabi cilj je na vseh ravunih da pridemo do 100% porabe 24h pred resetom«): cilj = 100 × ure od reseta / 144 (168 h − 24 h). Pod ciljem do 30 sej s kodo hkrati, nad ciljem nobene nove (O-6-1); 30 je zgornja meja, ne cilj; tekočih sej ne ustavljaj. Nadomešča 25 h /143 (4. 12.).
@@ -267,7 +267,6 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) sta ustavljeni (O-1-14, 1. 12. 2026; prej PR verige na `main` brez vprašanja ob zelenih testih). OSM prek `api.openstreetmap.org/api/0.6/map?bbox=…`.
 - **Avti** (O-1-15, Matej, 1. 12. 2026): novih avtov ne začenjamo; dokončamo začete (#1302), nato samo izboljšave obstoječih.
 - Cilj 1.0: **obstoječe proge, posodobljene** (O-1-14, 1. 12. 2026; prej 70 pravih prog), **50 avtov**; do 23. 12. 2026; 15. 1. 2027 kandidat; 1. 2. 2027 izid.
-
 ### Grafika
 - Samo kamera **za avtom** (`chase`), pokonci in ležeče; ne dodajaj kamer. Grafika za to kamero; česar ni videti, poenostavi. Gledalcev čim manj (`fewFans`).
 - Obremenitev: do ~300 klicev risanja in ~900 tisoč oglišč (`tests/golden/perf.json`); ne povečuj drugim progam. V gneči (≥12 avtov) ločljivost ne pod ×0,8 (O-1-13, 1. 12. 2026).
@@ -275,10 +274,8 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - **Vse kot v resnici, nič izmišljenega**: stavbe, poti do hiš, ceste, predmeti in proge samo po virih (OSM, javni višinski modeli, javni podatki); česar v virih ni, se ne doda.
 - **Vidne barve avtov**: nobenih črnih ali zelo temnih (novi avti, privzete barve, tekmeci, promet); barva, ki jo igralec izbere v garaži, ostane.
 - Odločitve za grafiko in meni: 2–3 možnosti s slikami naenkrat, en »ok«. Grafika in fizika pred `main`: slike zdaj in potem. Grafika (S, G) enkrat na progo, šele ko je na `main`.
-
 ### Pravna varnost
 - Samo zemljepisna imena; brez logotipov, podjetij, lokalov, sponzorjev, prireditev, znamk avtov; **nikoli imen resničnih oseb**. Podatki samo OSM in javni višinski modeli; **nikoli Google Maps, Earth, Street View**. Vir z licenco gre v `README.md`, »Zasluge«.
-
 ### Postopek
 - Meni (`js/menu.js`): nova proga potrebuje `assets/tracks/<id>.webp` in `<id>-rain.webp`; po spremembi `node tests/browser/menu.test.mjs`.
 - Žigov (`?v=…`) v repozitoriju ni; po spremembi `node tools/stamp.js --check`. Spoj `main`: `node tools/spoji-main.mjs`. Reference: `npm run golden:update`.
@@ -301,7 +298,6 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Pred združitvijo: spoji svež `main`, povezani testi, zadnji krog na `main` in nočni krog zelena (500 ponovi enkrat); rdeč `main` najprej popravi; po združitvi obvesti seje iz zbirke `cakanje`. PR na istih datotekah gredo drug za drugim; majhne spremembe iste teme v en PR.
 - Uporabnikovi popravki: čez dan jih pošilja Mateju, do 5.00 jih zbira, ob 5.00 gredo kot en sveženj v zbirno vejo dneva; »prednost« gre na začetek vrste. »Ok« na predogledu samo za grafiko, trke in meni; drobni popravki gredo na `main` po zelenih testih (`docs/odlocitve.md`, Postopek).
 - **Najprej odločitev, nato koda**: proga, meni, grafika ali nova funkcija se začne šele, ko uporabnik potrdi seznam, skico ali sliko na strani Odločitve; pripombe na isti predogled gredo seji v enem sporočilu in se popravijo v enem krogu.
-
 ### Seje
 - **Nov Matej vsak dan** ob 5.00 s kratko predajo (stari se ustavi; model in napor ostaneta). Velike izpise (`list_sessions`, stanje PR) bere majhen pomočnik in vrne do 5 vrstic; ob 5.00 uporabnik dobi seznam PR s povezavami, po njegovem »ok« PR do `main` pripelje seja Združevanje (`docs/varcevanje.md`, »Manj sklopov 2. del«).
 - Ena tema na sejo, samostojno; vprašanja na stran Odločitve (`docs/vprasanja.md`), v pogovoru samo če uporabnik piše v sejo. Ure po ljubljanskem času.
@@ -316,14 +312,12 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - **Varčevanje s sejami** (17. 11., `docs/varcevanje.md`, »Varčevanje 17. 11.«): koordinacija ob branju table ustavi sejo, ki 2 h ni commitala ali se ponavlja pri povzemanju, in začne svežo s predajo; ob zagonu preveri model in napor (Fable samo trki in grafika, Sonnet združevanje, spori, dokumenti, Haiku obvestila, max samo trki); tabla samo novi komentarji (`since=`); sveže male seje s predajo namesto zbujanja starih velikih; brez preverjanja v zanki (na teste `subscribe_pr_activity`, drugače zbirka `cakanje`).
 - **Fizika vožnje se ne spreminja** (samo trki; izjemi po »ok« na predogledu: »Dež in sneg« in #605, hitrejši tekmeci na Super težki in Težki, `docs/odlocitve.md`; #605 tudi v 1.0 in na `main` prednostno, 17. 11.): avto brez dotika vozi enako.
 - Čakanje: na teste `subscribe_pr_activity`; drugo v zbirko `cakanje`; brez `sleep`.
-
 ### Tabla (issue #382) in račun
 - Račune imenuj **biketraveler**, **jure.kopac26**, **partyslo**, **croatiadata** (nikoli polnega emaila). Tabla se bere **2× na dan** (biketraveler 6.15 in 18.15, partyslo 7.15 in 19.15, jure.kopac26 8.15 in 20.15; croatiadata 4×: 2.15, 8.15, 14.15, 20.15, od 17. 11. tudi branja jure.kopac26), majhna sveža seja; **koordinacija partyslo vsak dan ob 21.00 napiše na stran Odločitve povzetek stanja v 5 vrsticah**; komentar konča z nogo `---` / `_Generated by [Claude Code](https://claude.ai/code)_`.
 - **Matejeve odločitve** (komentar »Matej (jure.kopac26)«, lastnik OWNER) izvede koordinacija računa in odgovori v eni vrstici.
 - **jure.kopac26** po resetu v nedeljo 22. 11. ob 10.00 teče **največ 2 seji, samo Trki #608** (Fable, max, usklajeno z biketravelerjem na tabli); sejo zažene opravilo po urniku, Matej ostane za koordinacijo (do takrat brez sej s kodo, opravila po urniku izklopljena; to nadomesti vpis »brez sej s kodo« in pravilo desetih sej z 16. 11. za ta račun). Ostalo delo računa so prevzeli drugi računi (partyslo: Združevanje PR jure.kopac26 in proge, biketraveler: #569 pred Trki, grafika in fizika, croatiadata: #679, #663, #688, #672, #657, #666); `docs/odlocitve.md`, Tabla.
 - **Proge gredo na `main` čim prej** (od 16. 11.; vse pripravljene proge računa v enem PR, mesto med prvima dvema, ko so pripravljene); za njimi nova mapa in misije (zaustavljene do 2.0). Pred izidom vse nedokončano za gumb **NEUPORABNO**.
 - **Prednost: fizika (trki) in grafika** (biketraveler, jure.kopac26 samo Trki #608); partyslo od 16. 11. tudi grafika (Realizem na pravih progah), novih prog ne začne brez potrjenega seznama; croatiadata nove proge s seznama za 1.0, ena proga na državo (croatiadata ima iste meje: 2 seji s kodo, 6 tem; stran Odločitve 4). **Proge ne po predlogi: vsaka proga svoja raziskava in svoj značaj** (da si niso podobne).
-
 ### Kje je kaj
 - Orodje za napake (`js/napake.js`): samo slovenščina, sklopa 0 in 8 odložena; slik in seznamov napak ne shranjuj.
 - `docs/kazalo.md`: samo »Na kratko«, ostalo z grepom; velikih datotek ne beri v celoti. O progah `docs/proge-pregled.md`. Orodje za napake: `docs/orodje-za-napake.md`.
@@ -429,6 +423,12 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 
 ### O-6: Matejeve odločitve 6. 12. (nadomeščajo starejše)
 - **O-6-1** Seje s kodo hkrati na račun (Matej, 6. 12. 2026 ob ~12.45, klepet koordinacije jure.kopac26, dobesedno »Ce je racun pod ciljem dela do 30sej«): račun **pod ciljem porabe** (cilj = 100 × ure od reseta / 144, O-6-3) sme imeti **do 30** sej s kodo hkrati; **nad ciljem** nobene nove. Pasu »do 5 točk pod ciljem 2 seji« ni več. Nadomešča O-1-28, O-2-2, O-2-17 točko 10 (»največ 4 teme«), O-2-23 in V16. 30 je zgornja meja; tekočih sej zaradi porabe ne ustavljamo; ena proga ali tema = ena seja, pred zagonom preveri odprte PR in veje (brez podvajanja).
+
+### O-9: Matejeve odločitve 9. 12. (avti, #1627; nadomeščajo starejše)
+- **O-9-1** Starejši modeli BURJA R7, VIHAR V8, STRELA EV, FORMULA ORKAN in TAIFUN LM sodijo v cilj 1.0: na raven kolibrija v #1077 (`js/cars/stari.js`); fizika vožnje nespremenjena, `knockK` in `fallHull` sta tema Trki.
+- **O-9-2** Novih avtov ne delamo več; vsi avti v igri gredo na raven kolibrija (45 iz ROSTER in 5 starejših, skupaj 50). Meja 45 velja samo za nove avte.
+- **O-9-3** Že začeti avti se dokončajo: #1276 kondor, #1278 jazbec, #1293 volk (vsak svoja seja); poleg teh novih ne začenjamo, skupaj 53 avtov.
+- **O-9-4** #1077 v 6 sejah (podveje `avti-kolibri/trideset-<skupina>`, brez novih PR): 1 skupna koda in zbiranje, 2–4 mesta za dele A/B/C, 5 notranjost in `look.hi`, 6 starejši modeli. Vse teme, ki niso proge, na `main` do 14. 12. zvečer.
 
 ### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
 - **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
