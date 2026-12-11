@@ -92,6 +92,9 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 
 | Tema | Račun | Kdaj / pogoj |
 |---|---|---|
+| Kamera za avtom, tla ob cesti, skupina 103: Batangas (prvi prehod), Río Hondo (stoječe ob slamnati travi) (`js/world-chase-bt103.js`) | biketraveler | PR #1143, osvežen z `main` 3. 12.; vprašanje `chase-skupina-103` |
+| Kamera za avtom, tla ob cesti, skupina 98 (nadaljnji prehod): Pembrey, Quezaltepeque (`js/world-chase-bt98.js`) | biketraveler | PR #1146, vprašanje `chase-skupina-98` 26. 11. |
+| Kamera za avtom, tla ob cesti, skupina 99 (nadaljnji prehod): Štajerska, Sa Calobra (`js/world-chase-bt99.js`, veja `grafika/chase-bt99`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-99` |
 | Zbirka: optimizacija (9 prog), PR #1624, osvežena na svež `main` 9. 12. | biketraveler | čaka na zeleni CI; golden samo v Actions. |
 | Kamera za avtom, tla ob cesti, skupina 117: Hakone (PR #1171, `grafika/chase-bt117`) | biketraveler | Ready 9. 12.; main spojen, test:related 17/17; golden `perf.json` (gneča Spa) osveži golden.yml. |
 | Kamera za avtom, tla ob cesti, skupina 52 (drugi prehod): Koli, Pikes Peak (makadam) (`js/world-chase-bt52.js`) | biketraveler | v delu 21. 11. |
@@ -107,10 +110,20 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Kamera za avtom, tla ob cesti, skupina 78 (drugi prehod): Pembrey, Kanaba (`js/world-chase-bt78.js`, na zbirno) | biketraveler | pripravljeno 21. 11.; vprašanje `chase-skupina-78` |
 | Kamera za avtom, tla ob cesti, skupina 76 (tretji prehod): Isuna, Portobelo (`js/world-chase-bt76.js`, na zbirno) | biketraveler | pripravljeno 21. 11.; vprašanje `chase-skupina-76` |
 | Kamera za avtom, tla ob cesti, skupina 79 (tretji prehod): Livorno, Lombok (`js/world-chase-bt79.js`, na zbirno) | biketraveler | pripravljeno 21. 11.; vprašanje `chase-skupina-79` |
+| Kamera za avtom, tla ob cesti, skupina 96: Lusail, Mapileng (`js/world-chase-bt96.js`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-96` |
 | Kamera za avtom, tla ob cesti, skupina 82 (drugi prehod): Seul, Pikes Peak makadam (`js/world-chase-bt82.js`, na zbirno) | biketraveler | pripravljeno 21. 11.; vprašanje `chase-skupina-82` |
+| Kamera za avtom, tla ob cesti, skupina 100: Savusavu, Seul (`js/world-chase-bt100.js`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-100` |
 | Kamera za avtom, tla ob cesti, skupina 83 (drugi prehod): Montréal, Pikes Peak (makadam) (`js/world-chase-bt83.js`, na zbirno grafika-chase-bt) | biketraveler | pripravljeno 21. 11.; vprašanje `chase-skupina-83` |
+| Kamera za avtom, tla ob cesti, skupina 88: Aguascalientes, Bâlea (`js/world-chase-bt88.js`, veja `grafika/chase-bt88`, osnutek PR na `main`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-88` |
+| Kamera za avtom, tla ob cesti, skupina 92 (nadaljnji prehod): Izoard, Kanaba (`js/world-chase-bt92.js`, veja `grafika/chase-bt92`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-92` |
+| Kamera za avtom, tla ob cesti, skupina 102: Vaoala (prvi prehod), Zandvoort (četrti prehod) (`js/world-chase-bt102.js`, veja `grafika/chase-bt102`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-102` |
+| Kamera za avtom, tla ob cesti, skupina 105: Kågeröd, Koli (`js/world-chase-bt105.js`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-105` |
 | Kamera za avtom, tla ob cesti, skupina 117: Hakone (`js/world-chase-bt117.js`, veja `grafika/chase-bt117`, za #1079) | biketraveler | pripravljeno 27. 11.; vprašanje `chase-skupina-117` |
 | Kamera za avtom, tla ob cesti, skupina 81 (drugi prehod): El Jem, Killar (`js/world-chase-bt81.js`, na zbirno #821) | biketraveler | pripravljeno 21. 11.; vprašanje `chase-skupina-81` |
+| Kamera za avtom, tla ob cesti, skupina 93 (nadaljnji prehod): Kildare, Koror (`js/world-chase-bt93.js`, osnutek PR na `main`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-93` |
+| Kamera za avtom, tla ob cesti, skupina 94: Kotor (četrti prehod), Krásna Hôrka (prvi prehod) (`js/world-chase-bt94.js`, veja `grafika/chase-bt94`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-94` |
+| Kamera za avtom, tla ob cesti, skupina 106: Sakhir, Silkeborg (`js/world-chase-bt106.js`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-106` |
+| Kamera za avtom, tla ob cesti, skupina 109 (nadaljnji prehod): El Jem (`js/world-chase-bt109.js`, osnutek PR na `main`); Ghoufi izpuščen zaradi #1078 | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-109` |
 | Kamera za avtom, tla ob cesti, skupina 37 (drugi prehod): Sakhir, Seul (`js/world-chase-bt37.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 39 (drugi prehod): Pembrey, Pikes Peak (`js/world-chase-bt39.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 33: Aguascalientes, Bathurst (`js/world-chase-bt33.js`, v #821) | biketraveler | v delu 21. 11. |
@@ -129,10 +142,23 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Kamera za avtom, tla ob cesti, skupina 27: Kotor, Koror (`js/world-chase-bt27.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 23: Portobelo, Aguascalientes (`js/world-chase-bt23.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 40 (drugi prehod): Kågeröd, Kanaba (`js/world-chase-bt40.js`, #880, v #821) | biketraveler | v delu 21. 11. |
+| Kamera za avtom, tla ob cesti, skupina 107 (četrti prehod): Cusco, Kågeröd (`js/world-chase-bt107.js`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-107` |
 | Kamera za avtom, tla ob cesti, skupina 65 (tretji prehod): Bathurst, Kågeröd (`js/world-chase-bt65.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 20: Medeu, Ngorongoro (`js/world-chase-bt20.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 19: Harju, Koli (`js/world-chase-bt19.js`, v #821) | biketraveler | v delu 21. 11. |
 | Kamera za avtom, tla ob cesti, skupina 18: Livorno, Montréal (`js/world-chase-bt18.js`, v #821) | biketraveler | v delu 21. 11. |
+| Kamera za avtom, tla ob cesti, skupina 89: Bathurst, Biķernieki (`js/world-chase-bt89.js`, veja `grafika/chase-bt89`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-89` |
+| Kamera za avtom, tla ob cesti, skupina 90 (tretji prehod): Buriram, Canaries (`js/world-chase-bt90.js`, veja `grafika/chase-bt90`) | biketraveler | pripravljeno 26. 11., PR #1141; vprašanje `chase-skupina-90` |
+| Kamera za avtom, tla ob cesti, skupina 91 (nadaljnji prehod): Furka, Gudauri (`js/world-chase-bt91.js`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-91` |
+| Kamera za avtom, tla ob cesti, skupina 95: Llogara, Lombok (`js/world-chase-bt95.js`, veja `grafika/chase-bt95`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-95` |
+| Kamera za avtom, tla ob cesti, skupina 97 (nadaljnji prehod): Medeu, Mombasa (`js/world-chase-bt97.js`, veja `grafika/chase-bt97`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-97` |
+| Kamera za avtom, tla ob cesti, skupina 101 (Sosnová tretji prehod, Tapini prvi): Sosnová, Tapini (`js/world-chase-bt101.js`, veja `grafika/chase-bt101`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-101` |
+| Kamera za avtom, tla ob cesti, skupina 108 (tretji prehod): Pikes Peak makadam, Rio do Rastro (`js/world-chase-bt108.js`) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-108` |
+| Kamera za avtom, tla ob cesti, skupina 111 (četrti prehod): Isuna (`js/world-chase-bt111.js`, `grafika/chase-bt111`); Hiva izpuščena, obcestje ji spreminja #1079 (partyslo) | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-111` |
+| Kamera za avtom, tla ob cesti, skupina 112 (nadaljnji prehod): Killar (`js/world-chase-bt112.js`); Luanda izpuščena, njeno obcestje spreminja #862 | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-112` |
+| Kamera za avtom, tla ob cesti, skupina 114 (nadaljnji prehod): Ngorongoro (`js/world-chase-bt114.js`); Nürburg izpuščen, obcestje ima #1078 | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-114` |
+| Kamera za avtom, tla ob cesti, skupina 115 (četrti prehod): Ujarrás (`js/world-chase-bt115.js`, veja `grafika/chase-bt115`); Portobelo izpuščen zaradi #1080 | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-115` |
+| Kamera za avtom, tla ob cesti, skupina 116 (tretji prehod): Ella (`js/world-chase-bt116.js`); Tuzla izpuščena, ker njena tla spreminja #1099 | biketraveler | pripravljeno 26. 11.; vprašanje `chase-skupina-116` |
 | Pregled kode z več agenti za #289 in #319 | 3 | v delu (5. 11.) |
 | Redčenje gozda na pravih progah | 1 | biketraveler (prevzem 8. 12.), #1590: Matej je izbral gostoto B (45 %, krošnje ×1,4, od 35 m za ograjo) na šestih progah (Kanarski otoki, Ella, Koror, Savusavu, Medeu, Llogara). Spoj z `main` 9. 12. razrešen (golden iz `main`), pripravljen za pregled; golden po spoju osveži `golden.yml`. |
 | Ljudje ob progi in grafika (`docs/ljudje-predlogi.md`) | partyslo | ko uporabnik reče; po #400; pred novimi progami |
@@ -209,6 +235,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
+| 10.27 | #1174 | Zbirna grafika chase 5: tla ob cesti za kamero za avtom, skupine 88–116 (25 PR; brez #1143 in #1171) | biketraveler | osnutek; spojen svež `main` 3. 12., kartice `chase-skupina-NN` odgovorjene. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
 | 9. 12. | #1557 | Žive meje in zid ob cesti (`realizem/izvedba-zivice`) | biketraveler | Ready for review; `main` spojen, golden world/perf vzet iz `main`, osvežitev samo `golden.yml`. |
 | 10.27 | #1593 | Prelazi: stari sneg poleti, »Sneg 2« privzeto (`realizem/izvedba-sneg`; odločitev 6. 12.) | biketraveler | golden osvežen, s kamere za avtom brez razlike; grafika, pred `main` »ok« na slikah v PR. |
