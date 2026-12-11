@@ -3,7 +3,7 @@
 // none; a race at Medvode with the sound on (the Sava heard, a church's bells as the car passes it, quieter with the speed, at most 25 nodes
 // and 1.5 MB of buffers); the beds and the calls under the engine (rendered offline: SfxOkolje.probe against Sfx.probe); the setting (Normalno
 // by default, Tiho half of it, Glasno twice, Izklop nothing; kept between launches); the night, the rain and the winter (no birds, no insects); the load (a frame's share,
-// an offline render); Rio do Rastro's birds and forest (Ouninpohja, a test track since 8. 11. 2026, stood here before); Pikes Peak without our wind; on a second page with the browser's speech stubbed, Spa's
+// an offline render); Rio do Rastro's birds and forest (Ouninpohja, a test track since 8. 11. 2026, stood here before); Pikes Peak without our wind; Silkeborg's skylarks over the heath; on a second page with the browser's speech stubbed, Spa's
 // announcer and shouts (never over the commentator, cut off by him), its cows' bells, Marrakesh's traffic and pigeons.
 //   node tests/browser/okolje.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -194,7 +194,7 @@ try {
       const rms = (d, a = 0) => { let s = 0; for (let i = a; i < d.length; i++) s += d[i] * d[i]; return Math.sqrt(s / (d.length - a)); }, db = (x) => 20 * Math.log10(Math.max(x, 1e-9));
       const pk = (d) => { let m = 0; for (let a = 0; a + 4410 <= d.length; a += 2205) { let q = 0; for (let i = a; i < a + 4410; i++) q += d[i] * d[i]; m = Math.max(m, Math.sqrt(q / 4410)); } return m; };
       const eng = db(rms(await Sfx.probe({ kind: 'i4', rpm: 3850, load: 0.5, redline: 7000, idle: 900, speed: 30, dur: 1, settle: true }), 11025)), out = { eng: +eng.toFixed(1), beds: {}, calls: {} };
-      for (const bed of ['rustle', 'brook', 'river', 'fall', 'lake', 'sea', 'wind', 'crickets', 'cicadas']) { const d = await SfxOkolje.probe({ bed, dur: 4 }); if (d) out.beds[bed] = +(db(rms(d, 22050)) - eng).toFixed(1); }
+      for (const bed of ['rustle', 'brook', 'river', 'fall', 'lake', 'sea', 'wind', 'crickets', 'cicadas', 'lark']) { const d = await SfxOkolje.probe({ bed, dur: 4 }); if (d) out.beds[bed] = +(db(rms(d, 22050)) - eng).toFixed(1); }
       for (const [n, o] of [['bird0', { spot: 'bird', k: 0 }], ['bird1', { spot: 'bird', k: 1 }], ['bird2', { spot: 'bird', k: 2 }], ['gull', { spot: 'gull' }], ['bell', { spot: 'bell', d: 15, dur: 5 }]]) {
         const d = await SfxOkolje.probe(Object.assign({ dur: 3 }, o)); if (d) out.calls[n] = +(db(pk(d)) - eng).toFixed(1); }
       return out;
@@ -279,6 +279,19 @@ try {
     T.check('Rio do Rastro: the birds and the forest', rr.ok && rr.birds >= 1 && rr.rustle.some(v => v > 0.01), JSON.stringify(rr));
     const pk = await run('pikes', 8);
     T.check('Pikes Peak: no wind of ours, its birds', pk.ok && pk.wind.every(v => v === 0) && pk.songs >= 3, JSON.stringify(pk));
+    // 8b. Silkeborg: the skylarks over the heath by day (made, heard, 20 to 30 dB under the engine like the other beds), none at night
+    await startTrack(page, 'silkeborg');
+    await page.evaluate(() => { window.__game.autoDrive = true; Render.setAtmos({ season: 'summer', tod: 'day' }); window.__game.race.setRain(0); });
+    await frame(0);
+    const sp = await page.evaluate(() => [SfxOkolje.prep(), SfxOkolje.levels().voices]), SF = [];
+    for (let k = 0; k < 8; k++) SF.push(await frame(0.5));
+    const lark = await page.evaluate(async (eng) => { const d = await SfxOkolje.probe({ bed: 'lark', dur: 4 }); if (!d) return null; let q = 0; for (let i = 22050; i < d.length; i++) q += d[i] * d[i];
+      return +(20 * Math.log10(Math.max(Math.sqrt(q / (d.length - 22050)), 1e-9)) - eng).toFixed(1); }, lo.eng);
+    await page.evaluate(() => Render.setAtmos({ season: 'summer', tod: 'night' })); await frame(0.2);
+    const sn = await page.evaluate(() => [SfxOkolje.prep(), SfxOkolje.levels().voices]);
+    await page.evaluate(() => Render.setAtmos({ season: 'summer', tod: 'day' }));
+    const sk = { voices: sp[1], tg: SF.map(x => x.L.tg.lark || 0), bed: SF.map(x => x.L.beds.lark || 0), lark, night: sn[1] };
+    T.check('Silkeborg: the skylarks by day (20 to 30 dB under the engine), none at night', sp[0] && sk.voices.includes('lark') && sk.tg.some(v => v > 0.3) && sk.bed.some(v => v > 0.01) && lark != null && lark <= -20 && lark >= -30 && sn[0] && !sk.night.includes('lark'), JSON.stringify(sk));
     await page.evaluate(() => { SfxOkolje.opts.birdP = 1; });
   }
   // the setting kept between launches: a game opened with Tiho saved starts on Tiho (not reset by the start-up's check), its button marked
