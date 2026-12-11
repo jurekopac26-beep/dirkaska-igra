@@ -6,7 +6,7 @@
    kit of a circuit where the sources say nothing (marked so in docs/proge/tuzla.md): marshals in orange overalls with fire extinguishers by
    the posts, an ambulance and a fire engine behind the barrier, grey steel crowd fences, white canopies, portable toilets, feather flags in
    the country's red and white. No lettering, no emblems, no marks of any make.
-   Three versions to choose from (?tzdan=A|B|C, the user's choice, docs/slike/tuzla-dan-dirke/; B when none is given):
+   Three versions to choose from (?tzdan=A|B|C, the user's choice, docs/slike/tuzla-dan-dirke/; C when none is given: race day = C):
      A  the service: marshal teams by the posts, ambulances and fire engines behind the barrier
      B  A and the fans on the grassy hills (Turn 8, Turns 2-3): groups on folding chairs and blankets, sunshades, a steel fence in front,
         a canopy and portable toilets at the back
