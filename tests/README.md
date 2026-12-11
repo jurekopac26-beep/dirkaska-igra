@@ -142,8 +142,8 @@ ima tako `world` 45 min, `gfx` 49 min, `perf` 124 min, `memory` 177 min.
 
 Brskalniški testi na GitHubu tečejo na desetih strojih hkrati (posli »Igra v brskalniku (1/10)« do »(10/10)«, vsak do 160 minut, več kot omejitev testa pomnilnika in ostalih testov v njegovem delu),
 posel »Igra v brskalniku« pa je zelen, ko so zeleni vsi deli. `tests/run.js --shard k/10` razdeli teste po tem, koliko časa traja
-vsak na GitHubu (tabela `SECS` v `tests/run.js`; test, ki ga ni v tabeli, šteje 60 s; od 2. 12. 2026 tečeta v delu po dva testa hkrati,
-`TEST_JOBS` in `TEST_BROWSER_JOBS` 2, `perf`, `memory`, `memory2`, `okolje`, `prvi` in `redflag` pa sami, `ALONE`, zato drugi štejejo `SECS`/1,6): najdaljši najprej, vsak v del, ki ima do tedaj
+vsak na GitHubu (tabela `SECS` v `tests/run.js`; test, ki ga ni v tabeli, šteje 60 s; v delu en brskalniški test naenkrat, `TEST_BROWSER_JOBS` 1, od 12. 12. 2026
+spet (z dvema hkrati, `TEST_BROWSER_JOBS` 2, drugi štejejo `SECS`/1,6, `ALONE` tečejo sami); test node teče poleg, `TEST_JOBS` 2): najdaljši najprej, vsak v del, ki ima do tedaj
 najmanj časa. Po mediani treh krogov 22. in 23. 11. 2026 (`docs/krog-testov.md`, »Osvežitev `SECS`«) traja vsak del ~61 min, memory, memory2 in perf
 so vsak v svojem delu; GitHubovi stroji niso enako hitri (do 1,5-krat počasnejši), zato del traja do ~90 min (meja posla 160 min) (celoten nabor na enem stroju bi
 trajal ~10 h). Ko se kak test zelo podaljša (smoke, memory, perf, gfx in world z vsako progo), popravi njegov čas v `SECS` po povzetkih
