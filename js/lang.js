@@ -497,23 +497,6 @@
     ...P('savusavu'),
     ...P('vaoala'),
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
-<<<<<<< HEAD
-    'Ronski ledenik': 'Rhône Glacier', 'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka: the HUD, the results of an escape; Serpentina N and the heights by the rules of Lang.place)
-    'Mirante': 'Viewpoint', 'Cascata Rio do Rastro': 'Rio do Rastro Falls', 'Alto da Serra': 'Top of the Serra', 'Lestev serpentin': 'Ladder of Hairpins',   // (Serra do Rio do Rastro)
-    'Bunkerji': 'Bunkers', 'Qafa e Llogarasë': 'Llogara Pass', 'Spomenik': 'Monument', 'Znamenje': 'Wayside Shrine', 'Vzletišče': 'Paragliders\' Launch', 'Čez prelaz': 'Over the pass',   // (Llogara: the HUD, the results of an escape; Serpentina N, Razgledišče and the heights by the rules of Lang.place)
-    'Kapelica': 'Wayside Shrine', 'Do morja': 'Down to the sea',   // (Porto Moniz: the HUD, the results of an escape; Serpentina N, Razgledišče and the heights by the rules of Lang.place, the town as it is)
-    'Zaliv Samba': 'Samba Bay', 'Praça da República': 'Praça da República', 'Zaliv Praia do Bispo': 'Praia do Bispo Bay', 'Pod gričem': 'Under the Hill', 'Obroč pod gričem': 'Round the Hill', 'Trdnjava': 'Fortress', 'Ob zalivu': 'Along the Bay', 'Marginal': 'Marginal', 'Chicala': 'Chicala', 'Do konca zaliva': 'To the end of the bay',   // (Luanda: the HUD, the results of an escape)
-    'Mestno središče': 'Town Centre', 'Stari del mesta': 'Old Town', 'Obalna cesta': 'Shore Road', 'Kanal Likoni': 'Likoni Channel', 'Stolpnice': 'Tower Blocks', 'Kizingo': 'Kizingo', 'Svetilnik': 'Lighthouse', 'Golf igrišče': 'Golf Course', 'Park ob obali': 'Shore Park', 'Do obalne ceste': 'To the shore road',   // (Mombasa: the HUD, the results of an escape; 'Trdnjava' and 'Krožišče' are already in)
-    'Planota Isalo': 'Isalo Plateau', 'Pod skalami': 'Under the Rocks', 'Kraljica Isala': 'Queen of Isalo', 'Do ravnine': 'To the plain',   // (Isalo: the HUD, the results of an escape)
-    'Nad zalivom': 'Above the Bay', 'Staro mesto': 'The Old Town', 'Most čez potok': 'The Stream Bridge', 'Vzhodni breg': 'The East Shore', 'Do vzhodnega brega': 'To the east shore',   // (Portobelo: the HUD, the results of an escape; 'Ob zalivu' and 'Trdnjava' above)
-    'Proti amfiteatru': 'To the Amphitheatre', 'Amfiteater': 'The Amphitheatre', 'Za areno': 'Behind the Arena', 'Skozi mesto': 'Through the Town', 'Severni izhod': 'North Way Out', 'Do severnega roba mesta': 'To the north edge of the town',   // (El Jem)
-    'Ob reki': 'By the River', 'Dolina': 'The Valley', 'Verižni most': 'Chain Bridge', 'Proti Paru': 'Towards Paro', 'Svetišče nad mostom': 'Temple above the Bridge', 'Terase': 'Terraces', 'Vas': 'The Village', 'Pod gozdom': 'Under the Forest', 'Zastave ob cesti': 'Flags by the Road', 'Cesta na pobočje': 'Road up the Slope', 'Parkirišče ob mostu': 'Bridge Car Park', 'Kmetije': 'The Farms', 'Njive ob cesti': 'Fields by the Road', 'Hiše ob cesti': 'Houses by the Road', 'Ovinek ob reki': 'River Bend', 'Čorten': 'Chorten', 'Isuna': 'Isuna', 'Zadnje hiše': 'Last Houses', 'Pred mostom': 'Before the Bridge',   // (Isuna: the HUD, the results of an escape)
-    'Bukov gozd': 'Beech Forest', 'Lasnice': 'Hairpins', 'Stara bob steza': 'Old Bobsleigh Track', 'Mimo Draguljca': 'Past Draguljac',   // (Trebević: the HUD, the results of an escape; Dolovi, Vidikovac and Draguljac the same in English)
-    'Gozd': 'Forest', 'Grmovje': 'Scrub', 'Druga serpentina': 'Second hairpin', 'Tretja serpentina': 'Third hairpin', 'Pešpot': 'Footpath', 'Cerkev': 'Church', 'Gozd nad Rivière Noire': 'Forest above Rivière Noire', 'Proti Plaine Champagne': 'Towards Plaine Champagne', 'Do Plaine Champagne': 'To Plaine Champagne',   // (Chamarel: the HUD, the results of an escape; Case Noyale and Chamarel the same in English)
-    'Zahodna vrata': 'West Gate', 'Ob obzidju': 'Along the Walls', 'Severna vrata': 'North Gate', 'Zunanje mesto': 'Outer Town', 'Vzhodna vrata': 'East Gate', 'Pod minaretom': 'Under the Minaret', 'Južna vrata': 'South Gate', 'Ob južnem obzidju': 'Along the South Wall', 'Park s spomenikom': 'Park with a Memorial', 'Stara medresa': 'Old Madrasa', 'Karavanseraj': 'Caravanserai', 'Severovzhodni stolpi': 'North-East Towers', 'Ob šoli': 'By the School', 'Ob vzhodnem obzidju': 'Along the East Wall', 'Otroško igrišče': 'Playground', 'Obzidje': 'City Walls',   // (Hiva: the HUD)
-    'veslaški kanal': 'rowing basin', 'paviljoni': 'pavilions', 'plaža': 'beach', 'močvirje': 'marsh', 'kanadski paviljon': 'Canadian pavilion', 'reka sv. Lovrenca': 'St. Lawrence River', 'most med otokoma': 'bridge between the islands', 'laguna': 'lagoon',   // (Montréal)
-    'Reka Chenab': 'Chenab River',   // (Killar; Killar and Hangrung Nala are the same in English)
-=======
     ...P('furka'),
     ...P('rastro'),
     ...P('llogara'),
@@ -529,7 +512,6 @@
     ...P('hiva'),
     ...P('montreal'),
     ...P('killar'),
->>>>>>> origin/main
     'Konec asfalta': 'Pavement Ends', 'Konec makadama': 'Back on Asphalt',   // (the Moki Dugway; Razgledisce is in the dictionary already, from the Santa Monica Mountains road)
     'Radijska antena': 'Radio Antenna', 'Jezero Waiau': 'Lake Waiau', 'Vrhnji greben': 'Summit Ridge',   // (Mauna Kea; the Hawaiian names, Puʻu Haukea and Puʻu Wēkiu, stay as they are)
     'Reka Tambo': 'Tambo River', 'Vrh vzpona': 'Top of the Climb',   // (the Great Alpine Road; the creeks, Mount Elizabeth and Ash Range Road stay as they are)
