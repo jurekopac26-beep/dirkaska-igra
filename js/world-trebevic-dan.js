@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
-  const API = World.api, { TAU, box, caGround, clamp, cone, cyl, parkedCar, rng } = API;
+  const API = World.api, { box, caGround, clamp, cone, cyl, parkedCar, rng } = API;
   let T; API.sync.push(() => { ({ T } = API); });
 
   const MOZNOST = 'C';   // default C (Matej, 9. 12.); 'A', 'B' or 'C': docs/slike/trebevic-dan-dirke/
