@@ -1177,7 +1177,7 @@
         out.dyn.fade = { list: fl, poly: cn, yTop: hyS(sAt(wd)) + 30, op: 1, t: null };   // (the footprint, a little wider, up to 30 m)
       }
     }
-    if (LK.build) LK.build({ def, T, L, sAt, dS, hyS, atSf, nrGround, scen, exclPush, CR, crowdG, crowdPts, root, out, W1 });   // (a track's own buildings: js/world-aguascalientes.js)
+    if (LK.build) LK.build({ def, T, L, sAt, dS, hyS, atSf, nrGround, scen, exclPush, excluded, nrNear, CR, crowdG, crowdPts, root, out, W1 });   // (a track's own buildings: js/world-aguascalientes.js)
     addM(crowdG[0], crowdUV(new THREE.MeshLambertMaterial({ map: crowdMats[0], vertexColors: true }), 1, 0.11, 0.1)); addM(crowdG[1], crowdUV(new THREE.MeshLambertMaterial({ map: crowdMats[1], vertexColors: true }), 1, 0.11, 0.1));
 
     /* ---- marshal posts, turn numbers, braking boards ---- */

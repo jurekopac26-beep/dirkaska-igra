@@ -109,6 +109,19 @@ Veja `realizem/g-tianmen` (osnova `realizem/g0-rastje-teren`), jure.kopac26, Mat
 - **Teren po meri** (prevzem partyslo 16. 11. 2026, odločitev uporabnika 16. 11. ob 13.02, tabla #382, komentar 6915923460): višinski model pečin ob cesti ne zgladi (strmine dela graditelj z zlitjem ceste in podpornimi zidovi, ki ostanejo kot na resnični cesti), a `tmCol` je pobarval vsako strmino kot apnenec: 46,1 % pasu 8–60 m je bilo sive skale proti 1,2 % golega v WorldCover. Zdaj strmina, kjer raste (gozd, grmičje), obdrži rastje, skala ostane samo na skoraj navpičnih stenah v lisah (`c4`) in na golem (`lc` 2): 5,0 % pasu. Krošnje na strmini sledijo višini (niso stisnjene). Brez meritev (`TMT` null) je videz nespremenjen. Obremenitev enaka (885 mrež, 679.610 oglišč; telefon 146 klicev, 394 tisoč oglišč), referenca sveta samo `tianmen`.
 - **Slike zdaj in potem**: `node tools/shot.mjs tianmen --m 1800,2600 --lezece --pred 1c4060d` (1800 m: 13 % pikslov, 2600 m: 25 %, strmina nad cesto je gozd, ne siva skala); prej `--m 1800,3200` (1800 m: 10 % pikslov, pobočje za ograjo in podrastje ob cesti; 3200 m: 0,7 %, v serpentinah prevladuje grmičje `lc` 1).
 
+### Pikes Peak, ZDA: pasovi rastja po višini (6. 12. 2026)
+
+Pikes Peak je merilo za vse proge. Poleg barv (kos 2–4) zdaj meritev določa tudi, **kje** kaj raste.
+
+- **Meritev**: `python3 tools/pikes/pasovi.py tools/pikes/cover.json` razdeli pas 8–60 m ob pravi cesti (OSM) na 20 delov po dolžini ceste. Za vsak del izpiše delež dreves (ESA WorldCover 2021), delež rastlin na odprtih tleh (trava in mah proti golim tlom) ter povprečno barvo odprtih tal in krošenj (Sentinel-2). Tabela je v `MERITVE.pikes.pasovi` (`js/world-pikes.js`, `pkRastje`).
+- **Prenos v igro**: del ceste → višina ceste v igri na tem delu (`pkPasovi`). Šum igre se preslika po kvantilih, vzorčenih v istem pasu ob cesti, zato je delež v igri enak izmerjenemu.
+- **Gozdna meja** (`pkTreeline`): sredina ~200 m igre (prej 186), razpon 171–234. Delež gozda ob cesti v pasovih 40–60 % ceste, igra/meritev: 96/85, 67/70, 24/24, 1/0 %.
+- **Nad gozdom**: trava in tundra po deležu rastlin; igra/meritev od 45 % ceste: 41/28, 64/71, 17/35, 30/11, 46/39, 82/83, 64/85, 54/51, 68/80, 5/8, 0/0 %. Igra med pasovi gladi, zato posamezen pas odstopa do ~20 točk.
+- **Odtenki**: tla in krošnje dobijo odtenek svojega pasu proti povprečju ceste (moč 35 %, svetlost ostane).
+- **Vrste dreves** in kje katera raste (po višini in legi pobočja): po virih v #1641 (`docs/proge/pikes.md`, »Rastje in pokrajina«); gozdna meja tam ~3470 m ± 55, meritev tu ~3510 m, se ujema.
+- **Brez vira, ostane po igri**: delitev trava/tundra, sneg, velikost zaplat (šum 18–65 m).
+- **Meje**: 137 klicev risanja, 345 tisoč oglišč na sličico; trkljivi predmeti in tla enaki. Gledalcev 433 (prej 428): stranski učinek, odprto.
+
 ### Odločitev: moč 35 % (14. 11. 2026)
 
 Na vprašanje »Rastje: barve po meritvah« (moč 35 %, 65 % ali 100 %, vsaka s sliko Spa zdaj in potem, kamera za avtom) je uporabnik 14. 11. 2026 ob 11.48 izbral **1 · moč 35 %** (klikljiva izbira v pogovoru s koordinacijo). To je vrednost, ki je že v kodi: `MOC` v `js/world-rastje.js` ostane 0,35, referenci sveta za Spa in Rio do Rastro sta narejeni pri tej moči in ostaneta. Slike za vprašanje so na veji `slike/rastje-669` (brez PR, samo štiri slike). Veja ni več potrebna, a je seja te teme ne more izbrisati (GitHub je izbris zavrnil z napako 403), zato jo po želji izbriše lastnik repozitorija na GitHubu. Slike naredi znova `node tools/shot.mjs spa --m 2600,1700 --pred 6d10f3f` (drugo moč pokaže kopija igre z drugim `MOC` in `--root`); za Rio do Rastro je ukaz pri G2 zgoraj. Če se moč kdaj poveča: pri 100 % debla na Spa pordečijo (množilnik je na vsem materialu dreves), zato takrat tudi Spa prestavi na `listje` (samo zelena oglišča).

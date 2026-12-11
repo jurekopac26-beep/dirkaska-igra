@@ -128,23 +128,30 @@
     return o;
   }
   function pkSlope(x, z) { const a = pkGround(x - 2.5, z), b = pkGround(x + 2.5, z), c = pkGround(x, z - 2.5), d = pkGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
-  function pkTreeline(x, z) { return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }   // ~45 % of the climb, ragged
+  function pkTreeline(x, z) {   // ragged; ~45 % of the climb (Realizem G: where the measured share of trees beside the real road puts it, pkPasovi)
+    if (PKB) return pkTab(PKB.tl, pkU(PKB.q1, pkTn(x, z))) + 5; return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }
+  // the measured line's raggedness: a fifth of the old noise (tongues ~65 m) and two finer ones (~38 m, ~18 m), so that every twentieth of the road has
+  // enough tongues and gaps beside it for its measured share (with the old noise alone the W's, two belts, lay in one gap: 42 % wooded for 70 %)
+  const pkTn = (x, z) => 0.2 * PK.n1(x * 1.7, z * 1.7) + 0.4 * PK.n2(x, z) + 0.4 * PK.n4(x * 1.3 + 17, z * 1.3 - 9);
   function pkCol(x, z, h, ny, dd, plants) {   // ground colour: forest floor (rust needle litter in patches), then pinkish granite gravel with olive grass and green-brown tundra, bare granite on steep slopes,
     // snow fields near the top (old snow lying on in the hollows, dirty wind-packed edges)
     const P = PK, m = P.n3(x, z), tl = pkTreeline(x, z), tun = sstep(tl - 14, tl + 22, h), n5 = P.n5 || (P.n5 = valueNoise2(9431, 9)), n6 = P.n6 || (P.n6 = valueNoise2(9432, 34)), q = n5(x, z), q2 = n6(x, z);
     let r = 0.15 + m * 0.07, g = 0.21 + m * 0.07, b = 0.11 + m * 0.035;
     if (PKVG) { r *= PKVG[0]; g *= PKVG[1]; b *= PKVG[2]; }   // (Realizem G: the forest floor's plants, their measured hue)
     const nl = sstep(0.52, 0.78, q) * 0.55; r = lerp(r, 0.26 + m * 0.05, nl); g = lerp(g, 0.2 + m * 0.04, nl); b = lerp(b, 0.12, nl);   // needle litter
-    const gs = sstep(0.42, 0.75, P.n4(x, z)) * (1 - sstep(300, 420, h)) * 0.85, pk = (q2 - 0.5) * 0.12;   // (pk: pinker or greyer gravel)
+    // (Realizem G: the plants' share of the open ground at this height is the measured one, pkPasovi; else the game's own: the grass thins out above 300 m, the tundra above 290 m)
+    const B = PKB, bi = B ? pkBi(h) : 0, pm = B ? sstep(0.8 - B.cov[bi], 1.2 - B.cov[bi], pkU(B.q4, P.n4(x, z))) * sstep(0, 0.08, B.cov[bi]) : 0;
+    const gs = B ? pm * 0.85 : sstep(0.42, 0.75, P.n4(x, z)) * (1 - sstep(300, 420, h)) * 0.85, pk = (q2 - 0.5) * 0.12;   // (pk: pinker or greyer gravel)
     const V = PKVG || PKV1, gr = 0.5 * V[0], gg = 0.47 * V[1], gb = 0.27 * V[2];   // the olive grass (Realizem G: in its measured hue)
     let ar = lerp(0.62 + m * 0.08 + pk, gr, gs), ag = lerp(0.43 + m * 0.05 - pk * 0.25, gg, gs), ab = lerp(0.33 + m * 0.03 + pk * 0.2, gb, gs);
-    const tu = sstep(0.56, 0.76, n6(x * 0.6 + 40, z * 0.6)) * sstep(tl - 5, tl + 20, h) * (1 - sstep(290, 350, h)) * 0.6, tq = q - 0.5;   // tundra: mottled green-brown
+    const tu = sstep(0.56, 0.76, n6(x * 0.6 + 40, z * 0.6)) * sstep(tl - 5, tl + 20, h) * (B ? pm : 1 - sstep(290, 350, h)) * 0.6, tq = q - 0.5;   // tundra: mottled green-brown
     const tr = (0.45 + tq * 0.12) * V[0], tg = (0.41 - tq * 0.04) * V[1], tb = 0.27 * V[2];
     if (plants) { const t = gs + tu > 1e-3 ? tu / (gs + tu) : 0.5; PKCOL[0] = lerp(gr, tr, t); PKCOL[1] = lerp(gg, tg, t); PKCOL[2] = lerp(gb, tb, t); return PKCOL; }   // (the plants alone: Realizem G's measure)
     ar = lerp(ar, tr, tu); ag = lerp(ag, tg, tu); ab = lerp(ab, tb, tu);
     r = lerp(r, ar, tun); g = lerp(g, ag, tun); b = lerp(b, ab, tun);
     const sc = sstep(0.95, 0.8, ny) * tun * (0.5 + 0.5 * sstep(0.3, 0.7, q2)) * 0.85, sq = (q - 0.5) * 0.1;   // scree: loose grey-pink rubble on the middling slopes above the trees (paler, greyer than the gravel)
     r = lerp(r, 0.57 + m * 0.08 + sq, sc); g = lerp(g, 0.51 + m * 0.06 + sq, sc); b = lerp(b, 0.47 + m * 0.05 + sq * 0.8, sc);
+    if (B && B.on) { const k = bi * 3; r *= lerp(1, B.ob[k], tun); g *= lerp(1, B.ob[k + 1], tun); b *= lerp(1, B.ob[k + 2], tun); }   // (Realizem G: the open ground above the trees in its belt's measured hue)
     const st = sstep(0.8, 0.6, ny) * 0.9;
     r = lerp(r, 0.62 + m * 0.06, st); g = lerp(g, 0.53 + m * 0.05, st); b = lerp(b, 0.48 + m * 0.04, st);
     if (h > 322) { const sn = sstep(330, 445, h); let c = h > 330 ? sstep(0.72 - 0.22 * sn, 0.8 - 0.22 * sn, P.n4(x * 0.8 + 50, z * 0.8)) : 0;
@@ -379,7 +386,7 @@
         g.triO(u[k], top, u[k1], ct, inn, ct, ct); g.triO(u[k], u[k1], d[k], col, inn, col, col); g.triO(u[k1], d[k1], d[k], col, inn, col, col); g.triO(d[k], d[k1], bot, col, inn, col, cb); }
     };
     const aspen = (g, x, y, z, h, far) => {   // quaking aspen: one slender whitish trunk (dark at the foot, a dark band where it enters the crown), a rounded crown, some golden, some with a second lobe
-      const a0 = A() * TAU, rb = 0.1 + h * 0.012, gd = A() < 0.12, col = vary(gd ? gold : aspC[Math.floor(A() * 3)], A, 0.12);
+      const a0 = A() * TAU, rb = 0.1 + h * 0.012, gd = A() < 0.12, col = vary(gd ? gold : pkKr(aspC[Math.floor(A() * 3)], y), A, 0.12);
       if (!far) spike(g, [x, y - 0.3, z], rb, [x, y + h * 0.8, z], a0, knotA, barkA);
       ball(g, x, y + h * 0.72, z, h * 0.16, 1.7, col);
       if (A() < 0.4) { const a = A() * TAU, o = h * 0.12; blob(g, x + Math.cos(a) * o, y + h * (0.52 + A() * 0.12), z + Math.sin(a) * o, h * 0.11, 1.3, 1.1, 4, vary(col, A, 0.1)); }
@@ -392,7 +399,7 @@
       const ab = ba + 2 + A(), br = [m[0] + Math.cos(ab) * h * 0.4, m[1] + h * 0.2, m[2] + Math.sin(ab) * h * 0.4];   // a side limb (bare on the snags)
       spike(g, [m[0], m[1] - h * 0.06, m[2]], rb * 0.35, br, a0, bk, sh(bk, 1.1));
       if (dead) return;
-      const c = vary(needB[Math.floor(A() * 3)], A, 0.12), n = 2 + (A() < 0.5 ? 1 : 0);
+      const c = vary(pkKr(needB[Math.floor(A() * 3)], y), A, 0.12), n = 2 + (A() < 0.5 ? 1 : 0);
       blob(g, t[0], t[1] - h * 0.05, t[2], h * 0.15, 1.2, 0.9, 4, c);   // (small tall tufts: wide flat ones read as umbrellas)
       blob(g, br[0], br[1], br[2], h * 0.13, 1.1, 0.9, 4, vary(c, A, 0.1));
       blob(g, (m[0] + t[0]) / 2 + (t[0] - m[0]) * 0.2, (m[1] + t[1]) / 2, (m[2] + t[2]) / 2 + (t[2] - m[2]) * 0.2, h * 0.12, 1.1, 0.9, 4, vary(c, A, 0.1));
@@ -414,7 +421,7 @@
         if (nn.i >= 0 && nn.dd < 8 && r2 < 0.2) continue;
         if (excluded(x, z) || pkSlope(x, z) > 0.95) continue;
         const hk = lerp(1, 0.45, sstep(tl - 45, tl + 8, y));   // stunted towards the treeline
-        const h = (7.5 + R() * 6) * hk, col = vary(pineCs[Math.floor(R() * pineCs.length)], R, 0.14), far = hd > 140 ? 3 : hd > 80 ? 2 : nn.i < 0 || nn.dd > 30 ? 1 : 0, g = far > 1 ? flat(x, z) : scen.get(x, z);   // (beyond 80 m its shadow cannot reach the road's surroundings)
+        const h = (7.5 + R() * 6) * hk, col = vary(pkKr(pineCs[Math.floor(R() * pineCs.length)], y), R, 0.14), far = hd > 140 ? 3 : hd > 80 ? 2 : nn.i < 0 || nn.dd > 30 ? 1 : 0, g = far > 1 ? flat(x, z) : scen.get(x, z);   // (beyond 80 m its shadow cannot reach the road's surroundings)
         const yp = far > 1 ? pkGroundS(x, z) : y;   // (on the far tiles' coarser mesh)
         const gv = grove(x, z), pa = y < 150 && y < tl - 35 ? (gv > 0.56 ? lerp(0.5, 0.82, sstep(0.56, 0.7, gv)) : 0.03) * sstep(150, 135, y) : 0;
         const pb = y > tl - 30 ? 0.5 * sstep(tl - 30, tl - 18, y) : 0, q = A();
@@ -2664,7 +2671,7 @@
       const o = 1.8 + Math.pow(R(), 1.7) * 40, jx = (R() - 0.5) * 3, jz = (R() - 0.5) * 3, r1 = R(), [x0, z0] = onSide(s, side, o), x = x0 + jx, z = z0 + jz;
       const i = T.idx(s), tl = tl0(x, z), above = T.hy[i] > tl - 6, far = sstep(42, 20, o);
       const m = above ? Math.max(sstep(0.42, 0.75, P.n4(x, z)), sstep(0.56, 0.76, n6(x * 0.6 + 40, z * 0.6)), sstep(0.55, 0.72, mead(x, z))) : Math.max(sstep(0.42, 0.28, P.n3(x * 1.3 + 100, z * 1.3)), sstep(0.6, 0.75, mead(x, z)) * 0.8);
-      const p = (0.2 + 0.8 * m + 0.35 * sstep(9, 2, o)) * far * sstep(334, 316, T.hy[i]);
+      const p = (0.2 + 0.8 * m + 0.35 * sstep(9, 2, o)) * far * pkTuf(T.hy[i]);
       if (r1 > p || !piece(x, z, m > 0.6)) continue;
       const nc = Math.floor(R() * (1.5 + 4 * m));   // (a clump round it)
       for (let k = 0; k < nc; k++) { const a = R() * TAU, d = 0.5 + R() * 1.4; piece(x + Math.cos(a) * d, z + Math.sin(a) * d, false); }
@@ -2672,7 +2679,7 @@
     for (let s = 12; s < T.len - 12; s += 0.8) for (const side of [-1, 1]) {   // the verge strip: tufts in clumps just beyond the gravel
       const i = T.idx(s), lo = K.w + 1.8 - (side > 0 ? T.br[i] : T.bl[i]), o = lo + Math.pow(R(), 1.3) * (10 - lo), [x0, z0] = onSide(s, side, o), x = x0 + (R() - 0.5) * 1.5, z = z0 + (R() - 0.5) * 1.5, r1 = R();
       const m = Math.max(sstep(0.35, 0.7, mead(x, z)), sstep(0.42, 0.75, P.n4(x, z)));
-      if (r1 > (0.45 + 0.45 * m) * sstep(334, 316, T.hy[i]) || !piece(x, z, false)) continue;
+      if (r1 > (0.45 + 0.45 * m) * pkTuf(T.hy[i]) || !piece(x, z, false)) continue;
       const nc = Math.floor(R() * (1.5 + 2.5 * m));
       for (let k = 0; k < nc; k++) { const a = R() * TAU, d = 0.4 + R() * 1.1; piece(x + Math.cos(a) * d, z + Math.sin(a) * d, false); }
     }
@@ -4009,23 +4016,67 @@
      the shares and the colours count for the whole road. Only the hue moves (World.rastje.MOC), the brightness stays; the rock, gravel,
      scree and snow keep their own colours. Still no draw call and no vertex more; the physics does not see colours. */
   const PKV1 = [1, 1, 1];
-  let PKVG = null, PKLT = null;   // the ground's plants' multiplier, the needles' and leaves' (null: the game's own colours)
+  let PKVG = null, PKLT = null, PKB = null;   // the ground's plants' multiplier, the needles' and leaves' (null: the game's own colours)
   const pkLT = (c) => PKLT ? [c[0] * PKLT[0], c[1] * PKLT[1], c[2] * PKLT[2]] : c;
   function pkRastje(def) {   // called in buildPikes once the flat pads are set: the multipliers for this build (none on a track that is not measured)
-    PKVG = PKLT = null;
+    PKVG = PKLT = PKB = null;
     const W = World.rastje; if (!W || !W.MERITVE) return null;
     for (const id of ['pikes', 'pikesg']) if (!W.MERITVE[id]) W.MERITVE[id] = { podnebje: 'Dfc', lat: 38.9138597, lon: -105.0367843,
       delez: { drevesa: 0.490, trava: 0.245, pozidano: 0.004 }, barva: { drevesa: 0x4b493e, trava: 0x7b6b5e, pozidano: 0x74675a },
-      drevesa: ['smreka', 'duglazija', 'bor', 'trepetlika', 'dolgoživi bor'] };
+      drevesa: ['smreka', 'duglazija', 'bor', 'trepetlika', 'dolgoživi bor'],
+      pasovi: { drevesa: [89, 99, 98, 96, 97, 94, 84, 93, 85, 70, 24, 0, 0, 0, 0, 0, 0, 0, 2, 0],   // (tools/pikes/pasovi.py)
+        rastline: [98, -1, -1, 20, 83, 0, 54, 9, 17, 28, 71, 35, 11, 39, 83, 85, 51, 80, 8, 0],
+        odprto: ['5e544a', '', '', '665949', '6e6458', '72675b', '76685a', '6a625a', '75695f', '74685c', '796b5e', '857262', '877463', '7d6d5f', '716457', '7d6e62', '816f61', '7e6d60', '726153', '756455'],
+        krosnje: ['504b41', '47463a', '49483d', '4c4a3e', '4e4e44', '4a4b40', '47483e', '45453e', '47453c', '5c5649', '585547', '', '', '', '', '', '', '', '5f5246', ''] } };
     if (!W.aktivna(def)) return null;
+    PKB = pkPasovi(W, W.MERITVE[def.id]);   // (the tree line and the plants' share first: the ground's measure below asks them; the belts' hues after it)
     const G = PK.G, L = PKT * PKC, h0 = G.h.slice(), d0 = G.dd.slice();   // (the height cache as it was: the build asks its heights in its own order, as before)
     PKVG = W.tla(def, { lc: (x, z) => pkGround(x, z) > pkTreeline(x, z) ? 0 : 1, dist: (x, z) => pkTG(PK.td, x, z),
       gcol: (x, z) => pkCol(x, z, pkGround(x, z), 1, 99, true).slice(), x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * L, z1: G.z0 + G.ntz * L });
     G.h.set(h0); G.dd.set(d0);
     const t = W.MERITVE[def.id].barva.drevesa, pc = [[0.09, 0.2, 0.11], [0.11, 0.24, 0.12], [0.08, 0.18, 0.1], [0.13, 0.26, 0.14], [0.1, 0.22, 0.14]];
     PKLT = W.mnozilnik([0, 1, 2].map(k => pc.reduce((a, c) => a + c[k], 0) / pc.length), [(t >> 16 & 255) / 255, (t >> 8 & 255) / 255, (t & 255) / 255], W.MOC);
-    return { moc: W.MOC, tla: PKVG, drevesa: PKLT };
+    PKB.on = true;
+    return { moc: W.MOC, tla: PKVG, drevesa: PKLT, meja: [8, 16, 24].map(k => Math.round(PKB.tl[k])), pasovi: PKB.H.map(Math.round) };
   }
+  /* Realizem G, the belts by height. The measurements (tools/pikes/pasovi.py: 20 belts of 5 % of the real road's length, start to summit; ESA WorldCover and Sentinel-2 in
+     the band 8-60 m either side of the OSM road) sit on the game's road by the share of its length, so each belt has the height the game's road has there. From them:
+     - the tree line: the share of the ground still wooded at each height is the measured share of trees (from the highest belt of closed forest, 85 % or more, to the
+       lowest belt above which none has 5 %), so half the ground is wooded where it is beside the real road, and the line is as ragged as there;
+     - the plants' share of the open ground above the forest (grass and moss against bare ground: the game's grass and tundra against its gravel and scree);
+     - each belt's own hue of the open ground and of the canopy, against the whole road's (World.rastje.MOC of it; the brightness stays).
+     What the classes do not say stays the game's: which plant is grass and which tundra, the species of the trees and where each grows, the snow. */
+  function pkPasovi(W, m) {
+    const p = m.pasovi, nb = p.drevesa.length, H = [], G = PK.G, L = PKT * PKC, hx = (c) => [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
+    for (let b = 0; b < nb; b++) { const h = T.hy[T.idx(T.startS + (b + 0.5) / nb * (T.finishS - T.startS))]; H.push(b ? Math.max(h, H[b - 1] + 0.01) : h); }
+    const at = (a, h) => { if (h <= H[0]) return a[0]; for (let b = 1; b < nb; b++) if (h < H[b]) return a[b - 1] + (a[b] - a[b - 1]) * (h - H[b - 1]) / (H[b] - H[b - 1]); return a[nb - 1]; };
+    let hi = nb - 1; while (hi > 1 && p.drevesa[hi - 1] < 5) hi--;
+    let lo = hi - 1; while (lo > 0 && p.drevesa[lo] < 85) lo--;
+    const sh = []; for (let b = lo; b <= hi; b++) sh.push(b === hi ? 0 : Math.min(1, p.drevesa[b] / p.drevesa[lo], b > lo ? sh[b - lo - 1] : 1));
+    const tl = new Float32Array(33);   // tl[k]: the height below which k/32 of the tree lines lie (the ground is wooded there on 1 - k/32 of it)
+    for (let k = 0; k <= 32; k++) { const w = 1 - k / 32; let b = 0; while (b < sh.length - 2 && sh[b + 1] > w) b++;
+      tl[k] = H[lo + b] + (H[lo + b + 1] - H[lo + b]) * clamp((sh[b] - w) / Math.max(1e-6, sh[b] - sh[b + 1]), 0, 1); }
+    // q[k]: the noise's value below which k/32 of the ground lies, in the band the cover was measured in (8-60 m beside the real road: 2.5-18.5 m in
+    // the game) along the belts b0…b1 of the road: where the measurement is, the game's share is the measured one whatever the noise does elsewhere
+    const quant = (f, b0, b1) => { const v = [], q = new Float32Array(33), s0 = T.startS + b0 / nb * (T.finishS - T.startS), s1 = T.startS + (b1 + 1) / nb * (T.finishS - T.startS);
+      for (let s = s0; s < s1; s += 2.5) { const i = T.idx(s), nx = -Math.sin(T.hd[i]), nz = Math.cos(T.hd[i]);
+        for (let d = 2.5; d <= 18.5; d += 4) { v.push(f(T.px[i] + nx * d, T.pz[i] + nz * d)); v.push(f(T.px[i] - nx * d, T.pz[i] - nz * d)); } }
+      v.sort((a, c) => a - c); for (let k = 0; k <= 32; k++) q[k] = v[Math.round(k / 32 * (v.length - 1))]; return q; };
+    const fill = (a, ok) => { let last = a.findIndex(ok); const o = []; for (let b = 0; b < nb; b++) { if (ok(a[b], b)) last = b; o.push(a[last]); } return o; };   // (a belt without a value: the one below it)
+    const cv = fill(p.rastline, (v, b) => v >= 0 && b >= lo).map(v => v / 100);
+    const oc = fill(p.odprto, v => !!v).map(hx), ow = p.drevesa.map(v => 100 - v), os = ow.reduce((a, v) => a + v, 0), oref = [0, 1, 2].map(k => oc.reduce((a, c, b) => a + c[k] * ow[b], 0) / os);
+    const kc = fill(p.krosnje, (v, b) => !!v && p.drevesa[b] >= 5).map(hx), t = m.barva.drevesa, kref = [(t >> 16 & 255) / 255, (t >> 8 & 255) / 255, (t & 255) / 255];
+    const om = oc.map(c => W.mnozilnik(oref, c, W.MOC)), km = kc.map(c => W.mnozilnik(kref, c, W.MOC));
+    const h0 = Math.floor(H[0]), n = Math.ceil(H[nb - 1]) - h0 + 1, cov = new Float32Array(n), ob = new Float32Array(n * 3), cb = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { cov[i] = at(cv, h0 + i); for (let k = 0; k < 3; k++) { ob[i * 3 + k] = at(om.map(c => c[k]), h0 + i); cb[i * 3 + k] = at(km.map(c => c[k]), h0 + i); } }
+    return { on: false, H, h0, n, tl, cov, ob, cb, q1: quant(pkTn, Math.max(0, lo - 1), Math.min(nb - 1, hi + 1)), q4: quant((x, z) => PK.n4(x, z), lo, nb - 1) };
+  }
+  const pkBi = (h) => Math.max(0, Math.min(PKB.n - 1, Math.round(h - PKB.h0)));   // the belts' table: one value a metre of height
+  const pkTab = (t, u) => { const f = u * 32, k = Math.min(31, f | 0); return t[k] + (t[k + 1] - t[k]) * (f - k); };
+  const pkU = (q, v) => { if (v <= q[0]) return 0; if (v >= q[32]) return 1; let a = 0, b = 32; while (b - a > 1) { const c = (a + b) >> 1; if (q[c] <= v) a = c; else b = c; }   // the share of the ground with less of the noise than v
+    return (a + (v - q[a]) / Math.max(1e-9, q[b] - q[a])) / 32; };
+  const pkKr = (c, y) => { const B = PKB; if (!B || !B.on) return c; const k = pkBi(y) * 3; return [c[0] * B.cb[k], c[1] * B.cb[k + 1], c[2] * B.cb[k + 2]]; };   // a crown in its belt's measured hue
+  const pkTuf = (h) => { const B = PKB, sn = sstep(334, 316, h); return B ? (h < B.tl[16] ? 1 : Math.min(1, B.cov[pkBi(h)] * 2)) * sn : sn; };   // tufts by the road: none in the snow zone, thinning out from 316 m (snow from 322 m; piece() plants nothing above 332 m) (Realizem G: below it by the plants' measured share above the forest)
   function buildPikes(scene, tex, opts) {
     const R = rng(7311), N = T.N, w = T.w, dens = opts.density || 1;
     const root = new THREE.Group(); scene.add(root);
