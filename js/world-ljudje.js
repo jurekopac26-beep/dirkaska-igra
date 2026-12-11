@@ -1586,7 +1586,7 @@
     marrakesh: [['gasilci', 80, 1], ['marsali', 480, 1], ['tribuna', 1112, 1], ['marsali', 1560, -1], ['foto', 2320, 1]],
     medvode: [['foto2', 96, 1], ['piknik', 1664, 1], ['hisa2', 2880, 1], ['kolesarji', 4384, -1]],
     montreal: [['gasilci', 136, 1], ['foto', 1736, 1], ['marsali', 2520, -1], ['marsali', 3232, -1], ['tribuna', 4064, 1]],
-    nring: [['oder', 1950, 1], ['zar', 3300, -1], ['tv', 4720, 1], ['ogenj', 5640, -1], ['foto2', 7672, 1], ['gasilci', 8424, -1], ['ogenj', 9832, -1], ['oder', 11088, 1], ['piknik', 12392, -1], ['zar', 14624, -1], ['tv', 16350, -1], ['kamp', 17168, -1], ['telo', 18450, -1], ['marsali', 19976, -1]],
+    nring: [['zar', 3300, -1], ['tv', 4720, 1], ['gasilci', 8424, -1], ['tv', 16350, -1], ['kamp', 17168, -1], ['marsali', 19976, -1]],   // (11. 12. 2026, »gledalcev čim manj«: the staff's scenes kept, of the fans' only a grill and the 24 h camp)
     pikes: [['foto2', 4672, 1]],
     pikesg: [['foto2', 3824, 1]],
     rastro: [['piknik', 3648, -1]],
@@ -1617,6 +1617,7 @@
      picture); each stretch of a stand a scene of its own (posed near the camera; the wave as on Bathurst's stand). STANDS: the share of the
      seats taken, the most people on a track (by the tier), on a stretch, a stretch's length ---------------- */
   const STANDS = { share: 0.05, most: [60, 240, 400], per: 24, len: 40, walk: [6, 14, 24] };   // (NIZKA: 60 at most, the phone's budget; walk: the most walkers on a track's stands)
+  const STANDS_T = { nring: 0.4 };   // (a track's own share of the most: Nürburg's stands emptier still, 11. 12. 2026 »gledalcev čim manj«)
   // what the people on the stands do while they wait (the user, 3. 11. 2026: »… pije pijačo, je hrano, snema, telefonira«): the share, the pose
   // sitting, the things in the hand (one of them); the others sit or lean forwards
   const SEAT_ACTS = [[0.1, 'sitEat', ['hotdog', 'burger', 'icecream', 'popcorn']], [0.14, 'sitDrink', ['cup', 'can', 'bottle']], [0.06, 'sitPhone', ['phone']],
@@ -2335,7 +2336,7 @@
     // who sits: along each tier now and then a group of friends (2-6), empty seats between; the most for the tier
     seed(4441 + hsh); const R = rnd, rows = new Map();
     for (const st of seats) { const key = st.m + '|' + st.row; let L = rows.get(key); if (!L) rows.set(key, L = []); L.push(st); }
-    const most = STANDS.most[Math.min(2, LOD.tier)], share = Math.min(STANDS.share, most / seats.length), gap = 2.2 / share, groups = [];
+    const most = Math.round(STANDS.most[Math.min(2, LOD.tier)] * (STANDS_T[T.def && T.def.id] || 1)), share = Math.min(STANDS.share, most / seats.length), gap = 2.2 / share, groups = [];
     for (const L of rows.values()) { L.sort((a, b) => a.k - b.k);
       for (let i = Math.floor(R() * gap); i < L.length; i += Math.max(2, Math.round(gap * (0.4 + R() * 1.2)))) {
         const g = 2 + Math.floor(Math.pow(R(), 1.5) * 5), G = []; for (let q = 0; q < g && i < L.length; q++, i++) { if (q && L[i].k !== L[i - 1].k + 1) break; G.push(L[i]); } if (G.length) groups.push(G); } }
