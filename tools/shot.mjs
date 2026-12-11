@@ -11,6 +11,7 @@
 //   node tools/shot.mjs spa suzuka --m 0,900 --pred main               (main against the working tree)
 //   node tools/shot.mjs pikes --t 30 --vreme dez                        (the race on the autopilot to 30 s, the car where it got to, the field shown)
 //   node tools/shot.mjs suzuka --m 0 --cas vecer                        (the time of day: jutro, dan (default), vecer, noc)
+//   node tools/shot.mjs buriram --m 600 --sezona zima --pred main       (the season: poletje (default), jesen, zima)
 //   node tools/shot.mjs --nabor --pred HEAD^1                           (the set the workflow uses: NABOR and the real tracks the change touches)
 //   node tools/shot.mjs spa --m 400 --avto miska --pred main            (--avto <id>: the player's car, as the quick entry's avto=)
 //   node tools/shot.mjs spa --m 900 --guma 0.8 --velika --pred main    (--guma <0-1>: the rubber laid on a circuit, Race mb.rb, as late in a long
@@ -35,14 +36,15 @@ const CHANGED = 0.5;   // (a picture counts as changed from this share of change
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; }, has = (k) => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const CAS = { jutro: 'dawn', dan: 'day', vecer: 'dusk', 'večer': 'dusk', noc: 'night', 'noč': 'night' };
-const mArg = flag('--m'), tArg = flag('--t'), vreme = flag('--vreme'), avto = flag('--avto'), cas = flag('--cas'), pred = flag('--pred'), gumaArg = flag('--guma'), extra = flag('--q'), out = path.resolve(flag('--out') || path.join(REPO, 'test-results', 'shots'));
+const SEZONA = { poletje: 'summer', jesen: 'autumn', zima: 'winter' };
+const mArg = flag('--m'), tArg = flag('--t'), vreme = flag('--vreme'), avto = flag('--avto'), cas = flag('--cas'), pred = flag('--pred'), sezona = flag('--sezona'), gumaArg = flag('--guma'), extra = flag('--q'), out = path.resolve(flag('--out') || path.join(REPO, 'test-results', 'shots'));
 const root = path.resolve(flag('--root') || process.env.GAME_ROOT || REPO), nabor = has('--nabor'), nizka = has('--nizka'), velika = has('--velika');   // (--nizka: the graphics detail NIZKA, as perf.test.mjs measures the phone's load)
 let orient = ['pokonci', 'lezece'].filter(o => has('--' + o)); if (!orient.length) orient = ['pokonci', 'lezece'];
 const ids = args.filter(a => !a.startsWith('--')), bad = args.filter(a => a.startsWith('--'));
 const guma = gumaArg != null ? Number(gumaArg) : null;
 if (velika) for (const o of Object.values(SIZE)) { o.width *= BIG; o.height *= BIG; }
-if ((!ids.length && !nabor) || bad.length || (vreme && !/^(suho|dez|dež)$/.test(vreme)) || (cas && !CAS[cas]) || (guma != null && !(guma >= 0 && guma <= 1))) {
-  console.log('usage: node tools/shot.mjs <id …> [--m 1284[,400…]] [--t <s>] [--pokonci] [--lezece] [--vreme suho|dez] [--cas jutro|dan|vecer|noc] [--nizka] [--guma <0-1>] [--velika] [--q <query>] [--pred <ref|folder>] [--root <folder>] [--out <folder>]\n' +
+if ((!ids.length && !nabor) || bad.length || (vreme && !/^(suho|dez|dež)$/.test(vreme)) || (cas && !CAS[cas]) || (sezona && !SEZONA[sezona]) || (guma != null && !(guma >= 0 && guma <= 1))) {
+  console.log('usage: node tools/shot.mjs <id …> [--m 1284[,400…]] [--t <s>] [--pokonci] [--lezece] [--vreme suho|dez] [--cas jutro|dan|vecer|noc] [--sezona poletje|jesen|zima] [--nizka] [--guma <0-1>] [--velika] [--q <query>] [--pred <ref|folder>] [--root <folder>] [--out <folder>]\n' +
     '       node tools/shot.mjs --nabor [--pred <ref|folder>]' + (bad.length ? '\nunknown: ' + bad.join(' ') : ''));
   process.exit(2);
 }
@@ -90,7 +92,7 @@ if (nabor) {
 async function takeAll(browser, gameRoot, tag) {
   const srv = await serve(gameRoot), shots = {}, problems = [];
   try {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({ quality: 'high', shadows: 1, camera: 'chase', weather: 'dry', tod: cas ? CAS[cas] : 'day', season: 'summer' }, nizka ? { quality: 'normal', detail: 'low' } : {}), SIZE[orient[0]], { seed: 11 });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({ quality: 'high', shadows: 1, camera: 'chase', weather: 'dry', tod: cas ? CAS[cas] : 'day', season: sezona ? SEZONA[sezona] : 'summer' }, nizka ? { quality: 'normal', detail: 'low' } : {}), SIZE[orient[0]], { seed: 11 });
     for (const [id, places] of jobs) {
       const q = new URLSearchParams({ proga: id, t: String(t != null ? t : places ? 0.5 : 3) }); if (vreme) q.set('vreme', vreme); if (avto) q.set('avto', avto); if (extra) for (const [k, v] of new URLSearchParams(extra)) q.set(k, v);
       const n0 = errors.length;
