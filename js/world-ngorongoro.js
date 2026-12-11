@@ -998,7 +998,7 @@
           const hd = vrDist(x, z); if (hd > LOD.radius(240)) continue;
           // the rim's band (docs/proge/ngorongoro-raziskava.md): under the rim, 2060-2180 m, the misty montane forest the map has as a strip by the
           // road (Cassipourea, Nuxia, Albizia, crotons), denser and with a thicket under it and along its edges; above and below it the dry wall
-          const c = vrLC(x, z), sd = segD(ST, x, z), y0 = caGround(x, z) + base, rim = y0 > 2060 && y0 < 2180 ? sstep(2060, 2085, y0) : 0;
+          const c = vrLC(x, z), sd = segD(ST, x, z), y0 = caGround(x, z) + base, rim = y0 > 2060 && y0 < 2180 ? sstep(2060, 2085, y0) * (1 - sstep(2160, 2180, y0)) : 0;   // (soft edges at both ends)
           const edge = rim && c === 2 ? vrLCf(x, z, 1) : 0;
           const p = c === 1 ? 0.35 + 0.25 * rim : c === 2 ? 0.26 + 0.16 * rim + 0.3 * edge : c === 0 ? (sd < 8 ? 0.2 : 0.06) : c >= 5 ? 0.12 : c === 3 ? 0.03 : 0.006;
           if (r1 > p) continue;
