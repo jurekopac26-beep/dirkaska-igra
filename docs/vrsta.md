@@ -14,6 +14,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Menijski test razdeljen na tri dele (`menu`, `menu-2`, `menu-3`) | biketraveler | `test/menu-razdelitev` | #1613 | v delu 11. 12. (spoj z main) |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | ob vpisu | ob vpisu | od 6. 12. |
+| Los Caracoles, Čile: dodelava (zvok odmeva po kraju `caEcho`, svet, razlaga) | biketraveler | `dodelava/caracoles` | #1648 | osnutek; prevzel od partyslo 11. 12., spojen svež `main` (11. 12. ponovno) |
 | Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
