@@ -1,0 +1,186 @@
+{
+ "sim": {
+  "aguascalientes/race/cs": {
+   "digest": "cf5dca0790a1301cb5c62615",
+   "lead": 2453.6,
+   "car0": [
+    -107.75,
+    -226.24
+   ],
+   "cover": {
+    "dmg": 0.03,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "aguascalientes/demo/cs": {
+   "digest": "fa572c304c9ef5912437fe84",
+   "lead": 2641.6,
+   "car0": [
+    -23.89,
+    -29.37
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "aguascalientes/upg/cs": {
+   "digest": "802f2340d9e10982eaf5d145",
+   "lead": 2675.4,
+   "car0": [
+    -0.41,
+    -7.42
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "aguascalientes/crash/cs": {
+   "digest": "f0cbd4f93505f4e4b21fa37d",
+   "lead": 3198.3,
+   "car0": [
+    -74.45,
+    -309.37
+   ],
+   "cover": {
+    "dmg": 0.77,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "aguascalientes/formula/cs": {
+   "digest": "8592b57693c605da48e8764d",
+   "lead": 4864.7,
+   "car0": [
+    -102.58,
+    -251.96
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 6,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "aguascalientes/lm/cs": {
+   "digest": "e7361e879b0f78be16ed0582",
+   "lead": 4745.7,
+   "car0": [
+    -71.55,
+    -312.08
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 11,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "aguascalientes/car/cs": {
+   "digest": "828ca53c523f55fcc22ac286",
+   "lead": 3980,
+   "car0": [
+    316.44,
+    -117.16
+   ],
+   "cover": {
+    "dmg": 0.4,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "aguascalientes/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 64.88,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "d851d18b65ac911ce3dbe2af"
+  },
+  "aguascalientes/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 77.58,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "fefc8f387303a0eff2400c65"
+  },
+  "aguascalientes/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 54.51,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "de0c2e74eb83652eeb280ba0"
+  },
+  "aguascalientes/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 55.44,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "5c0c5f6eb6d0d5c671963a2f"
+  },
+  "aguascalientes/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 65.32,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "ec80908682945cf4fa25141c"
+  }
+ },
+ "world": {
+  "aguascalientes": {
+   "meshes": 337,
+   "verts": 724570,
+   "instances": 1433,
+   "props": 6,
+   "crowd": 10,
+   "world": "6e35bd1",
+   "propsHash": "650d3a89",
+   "floor": "bbd1c4c5/2688",
+   "groups": {
+    "-:MeshLambertMaterial": "f51f1c42",
+    "-:MeshBasicMaterial": "180b5f09",
+    "rob:MeshLambertMaterial": "5f114119",
+    "crowd:MeshLambertMaterial": "eba7c686",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "c2687d35",
+    "rsFar:MeshBasicMaterial": "9c11f2a2",
+    "ao:MeshBasicMaterial": "f5a20d66",
+    "roadwear:MeshLambertMaterial": "c71da800",
+    "brakeBoards:MeshLambertMaterial": "3c1ff887",
+    "life:MeshLambertMaterial": "32bd70e2",
+    "lifeShadow:MeshBasicMaterial": "afac1fe9",
+    "life:MeshBasicMaterial": "675d7d4b",
+    "people:MeshLambertMaterial": "42ea6079",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "518e2ae2",
+    "zaslon-okvir:MeshLambertMaterial": "1867407c",
+    "zaslon-slika:MeshBasicMaterial": "5d38582b"
+   }
+  }
+ }
+}

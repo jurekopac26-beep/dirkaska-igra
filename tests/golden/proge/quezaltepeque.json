@@ -1,0 +1,192 @@
+{
+ "sim": {
+  "quezaltepeque/race/cs": {
+   "digest": "a8f5854874a6b7615a3bb9fe",
+   "lead": 1990.1,
+   "car0": [
+    -116.94,
+    222.47
+   ],
+   "cover": {
+    "dmg": 0.02,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "quezaltepeque/demo/cs": {
+   "digest": "fb423df662990ed2c7ec891c",
+   "lead": 2167.8,
+   "car0": [
+    168.21,
+    240.79
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "quezaltepeque/upg/cs": {
+   "digest": "841c10563d418d71cdc86b99",
+   "lead": 2151.5,
+   "car0": [
+    152.02,
+    241.41
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "quezaltepeque/crash/cs": {
+   "digest": "480d28929aedd63424c2a669",
+   "lead": 4495.2,
+   "car0": [
+    345.95,
+    -185.69
+   ],
+   "cover": {
+    "dmg": 0.57,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "quezaltepeque/formula/cs": {
+   "digest": "9ab1e9964b7c83ceacaaa53d",
+   "lead": 5487.8,
+   "car0": [
+    185.88,
+    87.25
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "quezaltepeque/lm/cs": {
+   "digest": "0e418c0a964ef534c678511b",
+   "lead": 5457.8,
+   "car0": [
+    210.28,
+    88.35
+   ],
+   "cover": {
+    "dmg": 0.86,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "quezaltepeque/car/cs": {
+   "digest": "a8d30602235caa011bbaa0dc",
+   "lead": 4837,
+   "car0": [
+    450.36,
+    -57.98
+   ],
+   "cover": {
+    "dmg": 0.62,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "quezaltepeque/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 176,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "f08bc7ae638426aa71a6e5a2"
+  },
+  "quezaltepeque/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 209.51,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "68fb6bf995ebf428df36028c"
+  },
+  "quezaltepeque/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 153.23,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "e25348fd8f1932075d47b9df"
+  },
+  "quezaltepeque/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 155.49,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "1a527a8cb75cb5fa3c3e8d9b"
+  },
+  "quezaltepeque/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 179.03,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "ec2e5543fa21943ed4d191ec"
+  }
+ },
+ "world": {
+  "quezaltepeque": {
+   "meshes": 432,
+   "verts": 574955,
+   "instances": 5585,
+   "props": 45,
+   "crowd": 40,
+   "world": "a511f3fa",
+   "propsHash": "b2ecdc7a",
+   "floor": "14e6777b/6440",
+   "groups": {
+    "-:MeshLambertMaterial": "1f46d139",
+    "-:MeshBasicMaterial": "be9d9bef",
+    "osmFences:MeshLambertMaterial": "aca7c9f0",
+    "quezaltepeque service roads:MeshLambertMaterial": "f68b2f13",
+    "quezaltepeque dirt tracks:MeshLambertMaterial": "e505f33d",
+    "rsFar:MeshBasicMaterial": "e2500142",
+    "quezaltepeque kart track:MeshLambertMaterial": "8b37fbe",
+    "quezaltepeque lone trees:MeshLambertMaterial": "323384f1",
+    "rob:MeshLambertMaterial": "32908ca9",
+    "crowd:MeshLambertMaterial": "28e0b8a5",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "c8a16644",
+    "ao:MeshBasicMaterial": "42c61c67",
+    "roadwear:MeshLambertMaterial": "88bc4247",
+    "worn:MeshLambertMaterial": "49884f7d",
+    "brakeBoards:MeshLambertMaterial": "acc686bb",
+    "life:MeshLambertMaterial": "48ca2d6c",
+    "lifeShadow:MeshBasicMaterial": "128a9d3a",
+    "life:MeshBasicMaterial": "9156da33",
+    "people:MeshLambertMaterial": "163546b9",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "f2224eb7",
+    "zaslon-okvir:MeshLambertMaterial": "f1bc7602",
+    "zaslon-slika:MeshBasicMaterial": "2b45a683"
+   }
+  }
+ }
+}

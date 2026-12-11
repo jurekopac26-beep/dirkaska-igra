@@ -1,0 +1,180 @@
+{
+ "sim": {
+  "kotor/race/cs": {
+   "digest": "eafb1ad5b90cc9e0cf7f01c6",
+   "lead": 1564,
+   "car0": [
+    56.32,
+    203.03
+   ],
+   "cover": {
+    "dmg": 0.17,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "kotor/demo/cs": {
+   "digest": "6ad01025c6928520f45cd8f5",
+   "lead": 1699.4,
+   "car0": [
+    130.05,
+    6.9
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "kotor/upg/cs": {
+   "digest": "6bf3296c2d64e2a2c19e6cbf",
+   "lead": 1665.9,
+   "car0": [
+    112.71,
+    36.92
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "kotor/crash/cs": {
+   "digest": "ed34ee8bbc60d5a3c0c6c9b9",
+   "lead": 1557.1,
+   "car0": [
+    42.83,
+    158.66
+   ],
+   "cover": {
+    "dmg": 0.67,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "kotor/formula/cs": {
+   "digest": "d802d5042ffffb3d0c1a45ac",
+   "lead": 1755.4,
+   "car0": [
+    62.29,
+    204.2
+   ],
+   "cover": {
+    "dmg": 0.75,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "kotor/lm/cs": {
+   "digest": "06e106453142918c98047331",
+   "lead": 1703.7,
+   "car0": [
+    45.84,
+    199.97
+   ],
+   "cover": {
+    "dmg": 0.95,
+    "loose": 4,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "kotor/car/cs": {
+   "digest": "863d1c1664ea23a3c278dc26",
+   "lead": 1555.7,
+   "car0": [
+    69.83,
+    68.11
+   ],
+   "cover": {
+    "dmg": 0.44,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "kotor/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 180.9,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "7b48414aa90fbe9051327bd0"
+  },
+  "kotor/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 214.48,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "cfce82469209c90a0a970377"
+  },
+  "kotor/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 168.69,
+   "spins": 0,
+   "walls": 2,
+   "rescues": 0,
+   "nan": false,
+   "digest": "17d74a30dbf903c2e81a8742"
+  },
+  "kotor/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 168.49,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "d9ed82636cbc81a3b55d095a"
+  },
+  "kotor/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 181.94,
+   "spins": 0,
+   "walls": 2,
+   "rescues": 0,
+   "nan": false,
+   "digest": "298dc9c69e5fd5393dcacd1d"
+  }
+ },
+ "world": {
+  "kotor": {
+   "meshes": 959,
+   "verts": 943655,
+   "instances": 15383,
+   "props": 79,
+   "crowd": 125,
+   "world": "9a35ea67",
+   "propsHash": "67c890c8",
+   "floor": "c3122f3f/10696",
+   "groups": {
+    "-:MeshLambertMaterial": "54a4fd",
+    "-:MeshPhongMaterial": "c75c4682",
+    "-:MeshBasicMaterial": "674336a7",
+    "rob:MeshLambertMaterial": "d3d46063",
+    "irFar:MeshLambertMaterial": "48dddc63",
+    "crowd:MeshLambertMaterial": "e78ee90f",
+    "ao:MeshBasicMaterial": "d1fa67aa",
+    "tyremarks:MeshBasicMaterial": "5d9ae004",
+    "roadwear:MeshLambertMaterial": "206e9f05",
+    "life:MeshLambertMaterial": "cf7a5457",
+    "lifeShadow:MeshBasicMaterial": "d36a694",
+    "life:MeshBasicMaterial": "e2953fe6"
+   }
+  }
+ }
+}

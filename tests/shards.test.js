@@ -184,7 +184,7 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
   const brez = klic.filter(f => !po.includes(f)), tuji = po.filter(f => !all.includes(f));
   check('every test over every track (it calls trackIds) is in PO_PROGAH (tests/run.js), each in a suite: the short round runs it on the tracks changed', klic.length > 0 && !brez.length && !tuji.length,
     [brez.length ? 'not in PO_PROGAH: ' + brez.join(', ') : '', tuji.length ? 'in no suite: ' + tuji.join(', ') : ''].filter(Boolean).join('; ') || po.join(', '));
-  const F = 'js/tracks/balea.js,index.html,js/lang.js,tests/golden/races.json,docs/proge/balea.md,assets/tracks/balea.webp';
+  const F = 'js/tracks/balea.js,index.html,js/lang.js,tests/golden/proge/balea.json,docs/proge/balea.md,assets/tracks/balea.webp';
   const nd = lines(run('--kratek', 'balea', '--files', F, 'node', '--list')), br = lines(run('--kratek', 'balea', '--files', F, 'browser', '--list'));
   const manj = (l, b) => po.filter(f => f.startsWith('browser/') === b).concat(b ? ['browser/lang.test.mjs'] : ['testne-proge.test.js', 'balea.test.js', 'lang.test.js', 'meni-jeziki.test.js']).filter(f => !l.includes(f));
   const mn = manj(nd.slice(1), false), mb = manj(br.slice(1), true), tujci = nd.slice(1).filter(f => f.startsWith('browser/')).concat(br.slice(1).filter(f => !f.startsWith('browser/')));

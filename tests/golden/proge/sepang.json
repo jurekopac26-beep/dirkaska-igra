@@ -1,0 +1,185 @@
+{
+ "sim": {
+  "sepang/race/cs": {
+   "digest": "57e600ccee36d9cdeba26c35",
+   "lead": 2341.9,
+   "car0": [
+    307.31,
+    -221.63
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "sepang/demo/cs": {
+   "digest": "5a7d57a2e0587f372b756b6f",
+   "lead": 2511.5,
+   "car0": [
+    478.05,
+    -31.28
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "sepang/upg/cs": {
+   "digest": "de01ff6ea80e70b654df470d",
+   "lead": 2540.5,
+   "car0": [
+    497.72,
+    -8.59
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "sepang/crash/cs": {
+   "digest": "bb1b8b1db1c857086db1ade3",
+   "lead": 8187.7,
+   "car0": [
+    -532.86,
+    -303.79
+   ],
+   "cover": {
+    "dmg": 0.52,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "sepang/formula/cs": {
+   "digest": "b47762d67aaef057b60cc919",
+   "lead": 9895.3,
+   "car0": [
+    510.68,
+    23.45
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 6,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "sepang/lm/cs": {
+   "digest": "e4d8db9ff77b45485681f7c0",
+   "lead": 9784.1,
+   "car0": [
+    484.52,
+    -23.8
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "sepang/car/cs": {
+   "digest": "4bd218669716c2b80b13b76f",
+   "lead": 8617.1,
+   "car0": [
+    -74.85,
+    -420.47
+   ],
+   "cover": {
+    "dmg": 0.65,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "sepang/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 264.71,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "0fa3116a4aebd90fcc3ae35d"
+  },
+  "sepang/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 309.62,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "69baa631fc38880896a2d41d"
+  },
+  "sepang/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 229.51,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "9526cc596238ce34fd6084fa"
+  },
+  "sepang/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 231.47,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "ea08a0b01ab1653c138b02ca"
+  },
+  "sepang/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 259.71,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "3ba3ae7b47ecf59d43daa2e6"
+  }
+ },
+ "world": {
+  "sepang": {
+   "meshes": 616,
+   "verts": 1059256,
+   "instances": 6418,
+   "props": 85,
+   "crowd": 153,
+   "world": "98b9b9",
+   "propsHash": "6bc7ac66",
+   "floor": "9ca322ac/11060",
+   "groups": {
+    "-:MeshLambertMaterial": "8aadbf1d",
+    "-:MeshBasicMaterial": "2a57e1c7",
+    "osmFences:MeshLambertMaterial": "d4fb9bf8",
+    "sepang service roads:MeshLambertMaterial": "97baf7cc",
+    "rob:MeshLambertMaterial": "bd91cb98",
+    "crowd:MeshLambertMaterial": "bad54e06",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "e2824465",
+    "ao:MeshBasicMaterial": "ef26dd3c",
+    "roadwear:MeshLambertMaterial": "92cb045",
+    "worn:MeshLambertMaterial": "915f5c97",
+    "brakeBoards:MeshLambertMaterial": "e9e73af2",
+    "people:MeshLambertMaterial": "3c4c8873",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "2bec2b26",
+    "zaslon-okvir:MeshLambertMaterial": "4665a8da",
+    "zaslon-slika:MeshBasicMaterial": "4e5cc473"
+   }
+  }
+ }
+}
