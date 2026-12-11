@@ -153,21 +153,21 @@
  },
  "world": {
   "koli": {
-   "meshes": 472,
-   "verts": 582842,
-   "instances": 6945,
+   "meshes": 481,
+   "verts": 603126,
+   "instances": 6858,
    "props": 77,
-   "crowd": 201,
-   "world": "19d525b5",
+   "crowd": 189,
+   "world": "78cbe9e2",
    "propsHash": "df65be49",
    "floor": "9ff243cb/4536",
    "groups": {
-    "-:MeshLambertMaterial": "b05270c7",
+    "-:MeshLambertMaterial": "f033f634",
     "-:MeshBasicMaterial": "6fe4118b",
-    "rob:MeshLambertMaterial": "3ad3a45d",
-    "crowd:MeshLambertMaterial": "a4def38c",
-    "flags:MeshLambertMaterial": "82734531",
-    "ao:MeshBasicMaterial": "ca1bfe0a",
+    "rob:MeshLambertMaterial": "6a6e567a",
+    "crowd:MeshLambertMaterial": "4a5f9435",
+    "flags:MeshLambertMaterial": "cadd47d9",
+    "ao:MeshBasicMaterial": "715508ba",
     "tyremarks:MeshBasicMaterial": "764e2173",
     "roadwear:MeshLambertMaterial": "c9af1725"
    }

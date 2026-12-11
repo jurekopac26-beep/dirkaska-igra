@@ -153,23 +153,24 @@
  },
  "world": {
   "portobelo": {
-   "meshes": 320,
-   "verts": 540810,
-   "instances": 1583,
+   "meshes": 325,
+   "verts": 556566,
+   "instances": 1593,
    "props": 0,
    "crowd": 81,
-   "world": "dba56df2",
+   "world": "9ed247a",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "782b57c2",
+    "-:MeshLambertMaterial": "cbb13bf5",
     "-:MeshPhongMaterial": "ce91aa65",
-    "rob:MeshLambertMaterial": "cc8c08db",
+    "rob:MeshLambertMaterial": "c871cf7a",
     "crowd:MeshLambertMaterial": "cd25d89c",
     "flags:MeshLambertMaterial": "8d45e55b",
-    "ao:MeshBasicMaterial": "34c99982",
+    "ao:MeshBasicMaterial": "a2447300",
     "tyremarks:MeshBasicMaterial": "9ed9c3d7",
-    "roadwear:MeshLambertMaterial": "785bd2cc"
+    "roadwear:MeshLambertMaterial": "785bd2cc",
+    "zivice2:MeshLambertMaterial": "a3772bb0"
    }
   }
  }

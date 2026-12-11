@@ -153,23 +153,26 @@
  },
  "world": {
   "krasnahorka": {
-   "meshes": 426,
-   "verts": 372871,
-   "instances": 3905,
+   "meshes": 503,
+   "verts": 490564,
+   "instances": 3926,
    "props": 166,
-   "crowd": 79,
-   "world": "ebfd0c95",
+   "crowd": 100,
+   "world": "7e25158f",
    "propsHash": "a4c00588",
    "floor": "4011899b/7364",
    "groups": {
-    "-:MeshLambertMaterial": "926d76a1",
+    "-:MeshLambertMaterial": "ba501dbb",
     "-:MeshPhongMaterial": "bad9563f",
     "-:MeshBasicMaterial": "53339fdc",
-    "crowd:MeshLambertMaterial": "f2cb8e6",
+    "crowd:MeshLambertMaterial": "b83be8e4",
     "flags:MeshLambertMaterial": "303dbfda",
-    "ao:MeshBasicMaterial": "330ea12b",
+    "ao:MeshBasicMaterial": "65c1250b",
     "tyremarks:MeshBasicMaterial": "394556b2",
-    "roadwear:MeshLambertMaterial": "c1369259"
+    "roadwear:MeshLambertMaterial": "c1369259",
+    "life:MeshLambertMaterial": "f6c383a3",
+    "lifeShadow:MeshBasicMaterial": "82130dbd",
+    "life:MeshBasicMaterial": "3832c2e"
    }
   }
  }

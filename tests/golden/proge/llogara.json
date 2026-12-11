@@ -153,29 +153,30 @@
  },
  "world": {
   "llogara": {
-   "meshes": 2001,
-   "verts": 1055786,
-   "instances": 53811,
+   "meshes": 2092,
+   "verts": 1079265,
+   "instances": 35296,
    "props": 84,
    "crowd": 190,
-   "world": "353378a7",
+   "world": "10f1a639",
    "propsHash": "624ff85f",
    "floor": "52b992d5/8708",
    "groups": {
-    "-:MeshLambertMaterial": "cea239a2",
+    "-:MeshLambertMaterial": "7b0f7cc7",
     "-:MeshPhongMaterial": "4e47e959",
     "-:MeshBasicMaterial": "ea147380",
     "paragliders:MeshLambertMaterial": "1f9731fd",
-    "rob:MeshLambertMaterial": "e568d295",
-    "irFar:MeshLambertMaterial": "ca4cc7c1",
+    "rob:MeshLambertMaterial": "6d1797ff",
+    "irFar:MeshLambertMaterial": "26d427d1",
     "crowd:MeshLambertMaterial": "aaad09b9",
     "ao:MeshBasicMaterial": "9800e1e4",
     "tyremarks:MeshBasicMaterial": "86e91d27",
     "roadwear:MeshLambertMaterial": "b4a6195",
-    "life:MeshLambertMaterial": "7878b68e",
-    "lifeShadow:MeshBasicMaterial": "88e9505a",
-    "life:MeshBasicMaterial": "cb1d994b",
-    "dolina:MeshLambertMaterial": "40f69895"
+    "life:MeshLambertMaterial": "963dfbce",
+    "lifeShadow:MeshBasicMaterial": "57547ede",
+    "life:MeshBasicMaterial": "549733f1",
+    "dolina:MeshLambertMaterial": "40f69895",
+    "llCoast:MeshLambertMaterial": "2b52bf82"
    }
   }
  }

@@ -153,16 +153,16 @@
  },
  "world": {
   "katu": {
-   "meshes": 1885,
-   "verts": 1262940,
+   "meshes": 1888,
+   "verts": 1267126,
    "instances": 19468,
    "props": 124,
    "crowd": 126,
-   "world": "d76cfcea",
+   "world": "53c44169",
    "propsHash": "4f7c62f6",
    "floor": "1c59008e/10304",
    "groups": {
-    "-:MeshLambertMaterial": "4bd3339d",
+    "-:MeshLambertMaterial": "e436804e",
     "roadStrip:MeshLambertMaterial": "e32d2702",
     "-:MeshPhongMaterial": "dd7992bb",
     "-:MeshBasicMaterial": "4d8f072f",

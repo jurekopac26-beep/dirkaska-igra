@@ -153,12 +153,12 @@
  },
  "world": {
   "trebevic": {
-   "meshes": 2135,
-   "verts": 882855,
-   "instances": 58696,
+   "meshes": 2136,
+   "verts": 882879,
+   "instances": 58720,
    "props": 106,
    "crowd": 193,
-   "world": "a9b1887",
+   "world": "9db54edf",
    "propsHash": "91153d72",
    "floor": "9e998df6/9296",
    "groups": {
@@ -170,6 +170,7 @@
     "ao:MeshBasicMaterial": "5be00403",
     "tyremarks:MeshBasicMaterial": "927a8096",
     "roadwear:MeshLambertMaterial": "85222a1",
+    "zivice2:MeshLambertMaterial": "845f2972",
     "life:MeshLambertMaterial": "c00db9b9",
     "lifeShadow:MeshBasicMaterial": "d8b85b54",
     "life:MeshBasicMaterial": "dd231afb"

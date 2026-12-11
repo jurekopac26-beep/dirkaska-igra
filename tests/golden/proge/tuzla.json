@@ -153,12 +153,12 @@
  },
  "world": {
   "tuzla": {
-   "meshes": 828,
-   "verts": 1102282,
+   "meshes": 829,
+   "verts": 1108798,
    "instances": 6188,
    "props": 111,
    "crowd": 28,
-   "world": "80e9162",
+   "world": "b1196f28",
    "propsHash": "f9b10415",
    "floor": "d84112e/10696",
    "groups": {
@@ -167,6 +167,7 @@
     "tuzla tracks:MeshLambertMaterial": "387de817",
     "tuzla link lines:MeshLambertMaterial": "7ae194cb",
     "tuzla service roads:MeshLambertMaterial": "30841c0c",
+    "rsFar:MeshBasicMaterial": "5babc5de",
     "rob:MeshLambertMaterial": "cfaad13a",
     "crowd:MeshLambertMaterial": "24956ca5",
     "jet smoke:MeshBasicMaterial": "684b759b",

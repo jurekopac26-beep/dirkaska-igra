@@ -153,12 +153,12 @@
  },
  "world": {
   "livorno": {
-   "meshes": 1954,
-   "verts": 2430144,
-   "instances": 34203,
+   "meshes": 1956,
+   "verts": 2430192,
+   "instances": 35045,
    "props": 9,
    "crowd": 393,
-   "world": "83839544",
+   "world": "250befa9",
    "propsHash": "bd604ff5",
    "floor": null,
    "groups": {
@@ -170,6 +170,8 @@
     "ao:MeshBasicMaterial": "36818734",
     "tyremarks:MeshBasicMaterial": "c2faa419",
     "roadwear:MeshLambertMaterial": "85e463e5",
+    "zivice0:MeshLambertMaterial": "1ce1879b",
+    "zivice2:MeshLambertMaterial": "24b5341a",
     "worn:MeshLambertMaterial": "fb5561fc",
     "brakeBoards:MeshLambertMaterial": "43625280"
    }
