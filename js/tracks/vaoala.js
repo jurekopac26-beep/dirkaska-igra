@@ -23,7 +23,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     roadWear: 1.2,
     id: 'vaoala', name: 'Vaoala, Samoa', theme: 'vaoala', open: true, leftHand: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.0,
     desc: 'Vaoala na otoku Upolu na Samoi: 3,3 km ceste čez otok južno od Apie, od vasi Letava skozi Vaoalo in tropski deževni gozd do Tiapapate in naprej do odcepa za Malololelei (~590 m), ves čas navkreber (do 12 %) in skozi ostre ovinke. Levi promet.',
-    en: { name: 'Vaoala, Samoa', desc: 'Vaoala on the island of Upolu in Samoa: 3.3 km of the cross-island road south of Apia, from the village of Letava through Vaoala and the tropical rain forest up through Tiapapata to the Malololelei turn-off (~590 m), uphill all the way (up to 12 %) and through tight bends. Left-hand traffic.', escTo: 'To Tiapapata' },
+    en: { name: 'Vaoala, Samoa', desc: 'Vaoala on the island of Upolu in Samoa: 3.3 km of the cross-island road south of Apia, from the village of Letava through Vaoala and the tropical rain forest up through Tiapapata to the Malololelei turn-off (~590 m), uphill all the way (up to 12 %) and through tight bends. Left-hand traffic.', escTo: 'To the Malololelei turn-off' },
     runoff: 0.5, inner: 2.6, side: 3.0, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     elev: VAOALA_H.map((h, i) => [i / (VAOALA_H.length - 1), h / 10]),
     medals: { cs: [94, 99, 107], wet: { cs: [115, 121, 130] }, winter: { cs: [112, 117, 126], wet: { cs: [139, 146, 157] } } },
@@ -31,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; Samoa: cars and pick-ups
     // above all, the open-sided buses between Apia and the south coast, a few lorries and motorbikes
     traffic: { mix: [0.55, 0.2, 0.1, 0.05, 0.1], bike: 4000 },
-    police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do Tiapapate',
+    police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do odcepa za Malololelei',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Letava", "d": 150.0, "say": ["Up out of Letava, and it only gets steeper!", "Through Letava, the houses close on both sides!"]},
@@ -57,11 +57,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
       introPassTT: ["Welcome to {track}! Just you, the clock and the hill.", "Here we are in Letava. {cps} checkpoints between you and the top.", "Welcome to {track}! No rivals this time, only the clock and the forest."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the hill!", "And you're away! Up through the forest!"],
       introTraffic: ["Welcome to {track}, and the road is open today: cars, pick-ups and buses both ways, and they keep left. Just you and {rival}, first to the top wins!", "Here we are in Letava. A duel with {rival} up the cross-island road. Mind the buses!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get up to Tiapapata without getting caught!", "Here we are in Letava, and the lights are already flashing. Up the hill to Tiapapata. Go!"],
-      escaped: ["You made it up to Tiapapata! The police will have to wait for another day!", "Escaped! Up the hill and gone into the forest!"],
-      summitRecord: ["Across the line! A new personal best, {time}!", "Record run! {time} up to Tiapapata!", "What a climb! New personal best, {time}!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get up to the Malololelei turn-off without getting caught!", "Here we are in Letava, and the lights are already flashing. Up the hill to the Malololelei turn-off. Go!"],
+      escaped: ["You made it up to the Malololelei turn-off! The police will have to wait for another day!", "Escaped! Up the hill and gone into the forest!"],
+      summitRecord: ["Across the line! A new personal best, {time}!", "Record run! {time} up to the Malololelei turn-off!", "What a climb! New personal best, {time}!"],
       summitEven: ["Across the line in {time}. That is your record to the thousandth!", "{time} to the top, dead level with your best!"],
-      summit: ["Across the line in {time}, {delta} seconds off your best.", "Up at Tiapapata. {time}, just {delta} short of the record.", "That's the finish at Tiapapata. {time}. {delta} seconds to find next time."],
+      summit: ["Across the line in {time}, {delta} seconds off your best.", "Up at the Malololelei turn-off. {time}, just {delta} short of the record.", "That's the finish at the Malololelei turn-off. {time}. {delta} seconds to find next time."],
     },
     start: [0, 0],
     // ---- podatki (tools/proga) ----
