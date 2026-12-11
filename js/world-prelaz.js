@@ -32,13 +32,14 @@
       grass: [0.41, 0.5, 0.25], grassDry: [0.56, 0.55, 0.34], grassLush: [0.34, 0.48, 0.21], shrub: [0.17, 0.26, 0.14],
       rock: [0.58, 0.58, 0.56], rockWarm: [0.61, 0.58, 0.53], lichen: [0.4, 0.41, 0.38], scree: [0.62, 0.62, 0.6],
       sat: 0.5, satV: 1.35, snowLine: 2500, snowC: [1.0, 1.02, 1.06],
+      cragFar: 35, blockFar: 22,   // (the crags within 35 m of the road only, the blocks at the cuts' foot within 22 m: the slopes' rock where the camera behind the car sees it; under the ~900 thousand vertices, #1627)
       rockCols: [[0.58, 0.58, 0.57], [0.64, 0.63, 0.61], [0.5, 0.5, 0.5], [0.61, 0.59, 0.55], [0.54, 0.55, 0.53], [0.46, 0.47, 0.46]],   // (the granite and the gneiss: light grey, a little warm, lichened)
       centre: [0.95, 0.95, 0.92], dash: [4, 8], solidNear: 40,   // (the Swiss centre line: 4 m dashes, 8 m gaps; solid through the hairpins)
       chev: ['#f6f6f2', '#16181c'], warn: 'tri', rail: 'steel', shoulder: [0.52, 0.52, 0.5],
       fans: [[0.86, 0.1, 0.12], [0.96, 0.96, 0.96], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.88, 0.88, 0.86], [0.2, 0.22, 0.25], [0.6, 0.62, 0.64], [0.14, 0.26, 0.5], [0.66, 0.12, 0.1], [0.74, 0.72, 0.66]],
       roofs: [[0.28, 0.29, 0.31], [0.36, 0.35, 0.34], [0.24, 0.25, 0.27], [0.4, 0.3, 0.22]],   // (grey stone slabs and metal, a few of old larch)
-      sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
+      shrubR: 120, plantR: [140, 45], plantLo: 1, sheep: 1, portal: 0, far: { lo: [0.38, 0.46, 0.27], hi: [0.52, 0.51, 0.48], dw: [0.18, 0.26, 0.16], snow: 2950 },
     },
     // Bâlea: its look is in js/world-balea.js, the track's own world (its dodelava)
     // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
@@ -154,22 +155,7 @@
       roofs: [[0.62, 0.63, 0.64], [0.55, 0.56, 0.58], [0.5, 0.3, 0.22], [0.36, 0.4, 0.42]],
       sheep: 0, portal: 0, far: { lo: [0.36, 0.44, 0.2], hi: [0.22, 0.34, 0.16], dw: [0.14, 0.26, 0.1], snow: 9000 },
     },
-    // Canaries (Saint Lucia, the west coast): the coast road over the ridges north of the village, the steep volcanic slopes under a dense tropical
-    // forest of broadleaves (L.trop) with banana plots and palms down to the sea, red-brown earth in the cuttings, grey-brown andesite in the crags;
-    // no snow, no sheep, no tunnel portal; the colourful houses with tin roofs, a steel rail on the drop; white lines as on the island's roads
-    canaries: {
-      seed: 5600, board: 'CANARIES', sub: 'SAINT LUCIA', banner: ['CANARIES', 'ANSE LA VERDUE'], trop: 1,
-      grass: [0.32, 0.5, 0.17], grassDry: [0.5, 0.52, 0.26], grassLush: [0.24, 0.47, 0.14], shrub: [0.13, 0.3, 0.1],
-      rock: [0.48, 0.44, 0.4], rockWarm: [0.58, 0.44, 0.34], lichen: [0.36, 0.36, 0.3], scree: [0.6, 0.48, 0.38],
-      sat: 0.58, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-      rockCols: [[0.5, 0.47, 0.44], [0.56, 0.52, 0.48], [0.42, 0.4, 0.38], [0.6, 0.48, 0.38], [0.46, 0.44, 0.41], [0.53, 0.5, 0.46]],   // (andesite, a little red with the weathered earth)
-      centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,   // (white centre line, as the island's markings (World.cesta CRTE): dashed 3 m / 9 m, solid through the hairpin)
-      chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', shoulder: [0.55, 0.47, 0.38],
-      fans: [[0.98, 0.84, 0.12], [0.12, 0.3, 0.7], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.55, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.75, 0.85]],
-      cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
-      roofs: [[0.62, 0.22, 0.16], [0.5, 0.52, 0.54], [0.2, 0.38, 0.5], [0.3, 0.46, 0.28]],
-      sheep: 0, portal: 0, far: { lo: [0.15, 0.3, 0.12], hi: [0.36, 0.42, 0.28], dw: [0.11, 0.24, 0.09], snow: 9000 },
-    },
+    // Canaries (Saint Lucia): its own file, js/world-canaries.js (PL_LOOK.canaries, its trees and houses)
     // Savusavu (the south coast of Vanua Levu, Fiji): the coast road over a low ridge of wet tropical forest, coconut palms and gardens by the
     // houses, red-brown volcanic soil in the cuttings, dark basalt in the few crags; no snow, no sheep, no tunnel; a steel rail where the slope falls
     savusavu: {
@@ -254,6 +240,14 @@
   };
 
   let L = PL_LOOK.furka;   // (the look of the build under way)
+  // the old snow in summer (docs/realizem.md, »Stanje«, »Stari sneg poleti«; the choice »Sneg 2« of 6. 12.): on the passes with a snow line of their look
+  // (snowLine under 9000: Furka, Bâlea, Izoard, Gudauri, Medeu) 2, the land cover's snow (lc 6: Sentinel-2's clear summer scene of
+  // tools/proga, its NDSI, the real places of the snow left that day) in the ground's colour and as flat patches over its cells where the
+  // terrain's tiles reach (Furka: 7 cells at ~290-550 m from the road), and none of the snow line's own patches, which no source puts there
+  // (Bâlea: ~2,070-2,200 m on the north faces, where the summer scene of 26. 7. 2025 has none). The looks without a snow line (9000) build
+  // as before (0). The address's sneg= (read at each build) is for the pictures before and after: 0 the snow line's patches and the land
+  // cover's colour as before, 1 those and the patches over the cells, 2 as above
+  let SNEG = 0;
   const PLCOL = [0, 0, 0], PLBANK = [0.5, 0.47, 0.36];   // (PLBANK: the banks' earth, unless the look has its own: L.bank)
   let SAT = null;          // the satellite colours on the terrain grid (def.col), RGB, NaN outside the rows near the road
   function plPrep() {   // the satellite colours (def.col: RGB 5-6-5 in each row's span of the 32 m grid, as the terrain's residuals)
@@ -274,7 +268,7 @@
   function plSnow(x, z, A, ny, sz, sx) {   // how much of the old snow lies at (x, z): above the look's snow line on the shady north- and east-facing slopes (higher on
     // the sunny ones), in patches and in the hollows, off the steepest faces; and the snowfields of the land cover (lc 6)
     const P = API.VR, face = clamp(-sz * 2.2 - (sx || 0) * 0.8, -1, 1), line = L.snowLine + 160 - 200 * face + (P.c4(x, z) - 0.5) * 160;
-    const k = sstep(line, line + 60, A) * sstep(0.45, 0.72, ny) * sstep(0.62, 0.78, P.c5(x, z) + 0.2 * sstep(line, line + 300, A));
+    const k = SNEG === 2 ? 0 : sstep(line, line + 60, A) * sstep(0.45, 0.72, ny) * sstep(0.62, 0.78, P.c5(x, z) + 0.2 * sstep(line, line + 300, A));
     return Math.max(k, vrLCf(x, z, 6) * sstep(0.32, 0.6, ny));
   }
   function plCol(x, z, h, ny, sz, dd, sx) {   // ground colour (times the grey grit map): the pasture (fresh, lush and dry patches), the satellite's colour over it,
@@ -484,7 +478,7 @@
   }
 
   function buildPrelaz(scene, tex, opts, look) {
-    L = look;
+    L = look; SNEG = L.snowLine < 9000 ? 2 : 0; try { const v = new URLSearchParams(location.search).get('sneg'); if (v === '0' || v === '1' || v === '2') SNEG = +v; } catch (_) { }
     const R = rng(L.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.7, 0.68, 0.62] };
@@ -1261,12 +1255,14 @@
         nTrees++; }
       clump.addTo(root, true); }
     for (const t of tk) t.addTo(root, true);
+    treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: below)
 
     /* ---- the pasture's plants (instanced per 96 m chunk): tufts of grass, cushions of flowers, boulders; stones on the scree and by the road ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);   // (the grass: in the wind, and the cut)
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3].map(k => new IChunks(API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
+    const plo = L.plantLo && LOD.tier === 0;   // (L.plantLo, Furka's: on NIZKA the flower cushions and the stones lighter, at the same spots, as Beartooth's)
+    const pk = [0, 1, 2, 3].map(k => new IChunks(plo && (k === 1 || k === 3) ? API.ownRnd(() => API.btPlantGeo(k, true)) : API.btPlantGeo(k), k === 0 ? wMat : pMat, k === 3 ? 64 : 96));
     const flowerC = [[1.0, 0.92, 0.35], [0.66, 0.5, 0.95], [1, 1, 1], [0.95, 0.5, 0.75], [0.5, 0.65, 1.0]];
     let nPlants = 0;
     {
@@ -1277,8 +1273,8 @@
         const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
         for (let zz = za; zz < za + Lt - 0.01; zz += SP) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP) {
           const x = xx + (RT() - 0.5) * SP * 0.9, z = zz + (RT() - 0.5) * SP * 0.9, r1 = RT(), r2 = RT(), r3 = RT(), r4 = RT();
-          const hd = vrDist(x, z); if (hd > LOD.radius(220)) continue;
-          if (hd > LOD.radius(70) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
+          const hd = vrDist(x, z); if (hd > LOD.radius(L.plantR ? L.plantR[0] : 220)) continue;   // (L.plantR: a pass's own reach for the small plants, Furka's)
+          if (hd > LOD.radius(L.plantR ? L.plantR[1] : 70) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
           const c = vrLC(x, z);
           let kind = -1;
           if (c === 0) kind = r1 < 0.5 ? 0 : r1 < 0.58 ? 1 : r1 < 0.62 ? 2 : -1;
@@ -1315,13 +1311,13 @@
       const RV = rng(L.seed + 81), rc = L.rockCols;
       for (let s = 10; s < T.len - 10; s += 6) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
         if (RV() > 0.32) continue;
-        const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
+        const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > Math.min(LOD.cap(90), L.blockFar || Infinity)) continue;   // (L.blockFar: a pass's own reach, Furka's)
         const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
         rock(naSR(x, z) ? off : scen.get(x, z), x, y + sz * 0.3, z, sz * 1.25, sz, sz, RV() * TAU, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
         if (RV() < 0.4) continue;
-        const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(110)) continue;
+        const [x, z] = onSide(s, side, 8 + RV() * 80); if (excluded(x, z, 1) || vrNear(x, z).dd < 6 || vrDist(x, z) > Math.min(LOD.cap(110), L.cragFar || Infinity)) continue;   // (L.cragFar: a pass's own reach, Furka's)
         const sl = caSlope(x, z); if (sl < 0.6 && vrLC(x, z) !== 4) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(rc[Math.floor(RV() * rc.length)], RV, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 4, qx = x + (RV() - 0.5) * 9, qz = z + (RV() - 0.5) * 9, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
@@ -1334,6 +1330,21 @@
         for (let k = 0; k < 6; k++) { const x = G.x0 + (ti + RV()) * Lt, z = G.z0 + (tj + RV()) * Lt, y = caGround(x, z), sl = caSlope(x, z), nn = vrNear(x, z);
           if (nn.i >= 0 && nn.dd < 4) continue; const sn = plSnow(x, z, y + base, 1 / Math.sqrt(1 + sl * sl), 0, 0); if (sn < 0.6) continue;
           ico(naSR(x, z) ? off : scen.get(x, z), x, y - 0.4, z, 3 + RV() * 4, 0.16, L.snowC, RV, 0.1); nSnow++; }
+      }
+      if (SNEG) {   // (sneg=1, 2) the land cover's snow cells (16 m): two to four flat patches over each cell the terrain's tiles reach, smaller and
+        // sunk on the uphill side where the gully is steep, none on a face steeper than the ground colour's snow (plSnow); their own numbers,
+        // so nothing else of the build moves
+        const RS = rng(L.seed + 61), LC = P.L, lc = P.lc;
+        for (let j = 0; j < LC.nz; j++) for (let i = 0; i < LC.nx; i++) {
+          if (lc[j * LC.nx + i] !== 6) continue;
+          const cx = LC.x0 + (i + 0.5) * LC.cell, cz = LC.z0 + (j + 0.5) * LC.cell, ti = Math.floor((cx - G.x0) / Lt), tj = Math.floor((cz - G.z0) / Lt);
+          if (ti < 0 || tj < 0 || ti >= G.ntx || tj >= G.ntz || !plTileOn(ti, tj)) continue;
+          const n = 2 + Math.floor(RS() * 3);
+          for (let q = 0; q < n; q++) { const x = cx + (RS() - 0.5) * LC.cell * 0.8, z = cz + (RS() - 0.5) * LC.cell * 0.8, y = caGround(x, z), sl = caSlope(x, z), nn = vrNear(x, z);
+            if ((nn.i >= 0 && nn.dd < 4) || 1 / Math.sqrt(1 + sl * sl) < 0.4) continue;
+            const r = (3 + RS() * 3) / (1 + sl);
+            ico(naSR(x, z) ? off : scen.get(x, z), x, y - 0.3 - r * sl * 0.6, z, r, 0.16, L.snowC, RS, 0.12); nSnow++; }
+        }
       }
       API.ROCK_SMOOTH = false;
     }
@@ -1353,7 +1364,7 @@
       sh.addTo(root, true);
     }
 
-    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */
     if (T.puddles && T.puddles.length) {
@@ -1388,7 +1399,70 @@
     return out;
   }
 
-  Object.assign(API, { PL_LOOK, buildPrelaz });   // (what World and the other worlds use of this one)
+  /* ---- the trees' LOD (O-3-14; #1451, #1452, #1456, #1459 and #1481 together), for buildPrelaz and World.gore's build: on NIZKA (the phones)
+     a chunk of trees none of whose trees is nearer the camera than d m is drawn with a lighter shape of the same tree, swapped in place every
+     frame (dyn.afterCam): the mesh, its instances and its NIZKA shadow copy as they were, so no new draw calls. The light shape is made from
+     the full one, whatever the tree: each lump (a connected piece: a crown's ico, a trunk, a rod) of more than 8 faces an octahedron in its
+     box, a little larger (the same outline seen from any side), its six corners with the colours of the lump's own extreme vertices. The new
+     buffers under World's own numbers (ownRnd: the seeded race as it was). The distance: 60 m, the user's choice of three (option C; A was
+     90 m, B 90 m and a second level past 180 m: docs/optimizacija-lod-dreves.md). Not on the frozen tracks (test: true, pending: true:
+     CLAUDE.md keeps them as they are); ?lodd=0 off (for the pictures before and after) ---- */
+  const TREE_LOD_D = 60;   // (m)
+  const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], OCT_K = 1.17;
+  const treeLodOff = () => typeof location !== 'undefined' && /[?&]lodd=0(&|$)/.test(location.search || '');
+  const frozen = () => !!(T && T.def && (T.def.test || T.def.pending));
+  function treeLite(base) {   // the light shape of an IChunks base (indexed or not), the same attributes
+    const P = base.attributes.position.array, nV = base.attributes.position.count, I = base.index ? base.index.array : null, nI = I ? I.length : nV;
+    const up = new Int32Array(nV); for (let k = 0; k < nV; k++) up[k] = k;
+    const find = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
+    const at = new Map(); for (let k = 0; k < nV; k++) { const key = Math.round(P[k * 3] * 1e4) + ',' + Math.round(P[k * 3 + 1] * 1e4) + ',' + Math.round(P[k * 3 + 2] * 1e4); const o = at.get(key); if (o === undefined) at.set(key, k); else join(k, o); }
+    for (let t = 0; t < nI; t += 3) { const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2; join(a, b); join(a, c); }
+    const parts = new Map(); for (let t = 0; t < nI; t += 3) { const r = find(I ? I[t] : t); let p = parts.get(r); if (!p) parts.set(r, p = { tris: [], vs: new Set() }); for (let j = 0; j < 3; j++) { const v = I ? I[t + j] : t + j; p.tris.push(v); p.vs.add(v); } }
+    const box = (vs) => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (const v of vs) for (let j = 0; j < 3; j++) { b[j] = Math.min(b[j], P[v * 3 + j]); b[j + 3] = Math.max(b[j + 3], P[v * 3 + j]); } return b; };
+    const names = Object.keys(base.attributes), A = {}; for (const n of names) A[n] = [];
+    const idx = [], put = (src, pos, nrm) => { for (const n of names) { const a = base.attributes[n], s = a.itemSize; for (let j = 0; j < s; j++) A[n].push(a.array[src * s + j]); }
+      const k = A.position.length / 3 - 1; if (pos) { A.position[k * 3] = pos[0]; A.position[k * 3 + 1] = pos[1]; A.position[k * 3 + 2] = pos[2]; }
+      if (nrm && A.normal) { A.normal[k * 3] = nrm[0]; A.normal[k * 3 + 1] = nrm[1]; A.normal[k * 3 + 2] = nrm[2]; } return k; };
+    for (const p of parts.values()) {
+      if (p.tris.length <= 24) { const map = new Map(); for (const v of p.tris) { if (!map.has(v)) map.set(v, put(v)); idx.push(map.get(v)); } continue; }   // (8 faces or fewer: as it was)
+      const b = box(p.vs), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], h = [(b[3] - b[0]) / 2 * OCT_K, (b[4] - b[1]) / 2 * OCT_K, (b[5] - b[2]) / 2 * OCT_K];
+      const k0 = A.position.length / 3;
+      for (const d of OCT_V) { let best = -1, bv = -Infinity; for (const v of p.vs) { const s = (P[v * 3] - c[0]) * d[0] + (P[v * 3 + 1] - c[1]) * d[1] + (P[v * 3 + 2] - c[2]) * d[2]; if (s > bv) { bv = s; best = v; } }
+        put(best, [c[0] + d[0] * h[0], c[1] + d[1] * h[1], c[2] + d[2] * h[2]], d); }
+      for (const f of OCT_F) idx.push(k0 + f);
+    }
+    const g = new THREE.BufferGeometry();
+    for (const n of names) { const a = base.attributes[n]; g.setAttribute(n, new THREE.BufferAttribute(new a.array.constructor(A[n]), a.itemSize, a.normalized)); }
+    g.setIndex(idx); return g;
+  }
+  function treeLod(root, out, mat) {   // after the trees' chunks are in root: the chunks of mat (the shadow copies have their own material)
+    out.treeLod = 0;
+    if (!root || LOD.tier !== 0 || frozen() || treeLodOff()) return;
+    const lite = new Map(), L = [];
+    for (const m of root.children) {
+      if (!m.isInstancedMesh || m.material !== mat || !m.count) continue;
+      const g = m.geometry, key = g.attributes.position;
+      if (!lite.has(key)) lite.set(key, API.ownRnd(() => treeLite(g)));
+      const lg = lite.get(key), lo = API.ownRnd(() => { const lo = new THREE.BufferGeometry(); for (const n in lg.attributes) lo.setAttribute(n, lg.attributes[n]); lo.setIndex(lg.index);
+        lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo; });
+      const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2); let cx = 0, cz = 0, rr = 0;
+      for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; cx += xz[k * 2]; cz += xz[k * 2 + 1]; }
+      cx /= m.count; cz /= m.count; for (let k = 0; k < m.count; k++) rr = Math.max(rr, Math.hypot(xz[k * 2] - cx, xz[k * 2 + 1] - cz));
+      L.push({ m, full: g, lo, xz, cx, cz, rr });
+    }
+    out.treeLod = L.length;
+    if (!L.length) return;
+    const prev = out.dyn.afterCam;
+    const nearer = (c, d, px, pz) => { const dc = Math.hypot(c.cx - px, c.cz - pz); if (dc < d - c.rr) return true; if (dc >= d + c.rr) return false;   // (the whole chunk inside, or wholly beyond)
+      const P = c.xz, d2 = d * d; for (let k = 0; k < P.length; k += 2) { const dx = P[k] - px, dz = P[k + 1] - pz; if (dx * dx + dz * dz < d2) return true; } return false; };
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const px = cam.position.x, pz = cam.position.z;
+      for (const c of L) { const g = nearer(c, TREE_LOD_D, px, pz) ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+    };
+  }
+
+  Object.assign(API, { PL_LOOK, buildPrelaz, treeLod });   // (what World and the other worlds use of this one)
   for (const th of Object.keys(PL_LOOK)) World.keep('caBank', th);   // (the walls' terrain kept between the passes' builds; World.build frees it for the other worlds: caBank.f's closure holds this build's whole world)
   for (const th of Object.keys(PL_LOOK)) World.ext[th] = (scene, tex, opts) => buildPrelaz(scene, tex, opts, PL_LOOK[th]);
 })();

@@ -280,7 +280,7 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Samo zemljepisna imena; brez logotipov, podjetij, lokalov, sponzorjev, prireditev, znamk avtov; **nikoli imen resničnih oseb**. Podatki samo OSM in javni višinski modeli; **nikoli Google Maps, Earth, Street View**. Vir z licenco gre v `README.md`, »Zasluge«.
 
 ### Postopek
-- Meni (`js/menu.js`): nova proga potrebuje `assets/tracks/<id>.webp` in `<id>-rain.webp`; po spremembi `node tests/browser/menu.test.mjs`.
+- Meni (`js/menu.js`): nova proga potrebuje `assets/tracks/<id>.webp` in `<id>-rain.webp`; po spremembi `node tests/browser/menu.test.mjs`, `menu-2.test.mjs`, `menu-3.test.mjs`.
 - Žigov (`?v=…`) v repozitoriju ni; po spremembi `node tools/stamp.js --check`. Spoj `main`: `node tools/spoji-main.mjs`. Reference: `npm run golden:update`.
 - Commit konča z »Co-Authored-By: Claude <noreply@anthropic.com>« in »Claude-Session: …«; brez imen modelov.
 - Lokalno samo `npm run test:related`, uspešnih ne ponavljaj; krog na GitHubu po vrsti spremembe; celoten krog samo na zbirnih vejah in ponoči samo na `main` (ena zbirna veja na temo, en krog, en pregled); če je `main` zjutraj rdeč, ga najprej popravi ena seja, šele nato združevanje (O-1-14, 1. 12. 2026). Nove proge samo prek `tools/proga-podatki.py` in obstoječega vzorca testov.
@@ -391,6 +391,9 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 ## O-2-16 (2. 12. 2026, Matej)
 - **Usklajevanje računov (velja takoj)**: PR ima oznako `v-delu:<račun>`, brez commita 2 h je zaklep prost; proste teme v `docs/zaloga.md`, lastniki v `docs/lastniki.md`; vrstice na tabli začnejo z ZAHTEVA / PREVZEMAM / PREDAJAM / KONČANO in številko PR.
 - Opis PR ima razdelek »Predaja« (narejeno, testi, ostane; do 5 vrstic). Vsaka koordinacija ima opravilo na 2 h, ki dopolni seje do meje. Proste teme dobi račun z največ rezerve do cilja; velike teme se razdelijo (ena seja = en PR); ob 5.00 teme dneva razdeli koordinacija jure.kopac26.
+
+## Tapini, medalje (3. 12. 2026, Matej)
+- **tapini-medalje = 1** (stran Odločitve, 3. 12.; komentar v PR #1208): časi medalj Tapinija se preračunajo iz avtopilota ×1,02. Izvedeno v `js/tracks/tapini.js` (commit 583dc89): suho 44/47/50 s, dež 46/48/51 s; po podaljšavi na 0,98 km (9. 12., PR #1691) isto pravilo: suho 87/91/98 s, dež 88/92/99 s.
 
 ## Odločitve 5. 12. 2026 (Matej potrdil 10 predlogov »za delo brez podvajanja in z manj žetoni«)
 
