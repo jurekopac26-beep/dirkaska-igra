@@ -92,8 +92,8 @@
           g.quadO(P(a, rI, ee), P(b, rI, ee), P(b, rO, ee), P(a, rO, ee), e > 0 ? RED : DARK, out); g.triO([cx + fx * ee, cy, cz + fz * ee], P(a, rI, ee), P(b, rI, ee), e > 0 ? WHITE : DARK, out); } } };
     const banSign = (p, fx, fz) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.07, 2.05, 0.07, p.rot, POLE, null, true); disc(g, p.x, p.y + 1.6, p.z, fx, fz, 0.42, 0.32); };
     // the closure opened aside: two laths along the barrier line, the ban sign, cones, marshals (fx, fz: where the closed road is entered from)
-    const closure = (s, fx, fz, dir) => { for (const sd of [-1, 1]) { lath(pt(s, sd, 0.35), pt(s, sd, 0.35).rot); lath(pt(s + dir * 3.2, sd, 0.35), pt(s, sd, 0.35).rot); }
-      const sg = pt(s - dir * 1.5, 1, 0.9); banSign(sg, fx, fz); for (let k = 0; k < 4; k++) for (const sd of [-1, 1]) coneAt(pt(s - dir * (5 + k * 3), sd, -0.15));
+    const closure = (s, fx, fz, dir) => { for (const sd of [-1, 1]) { lath(pt(s, sd, 0.35), pt(s, sd, 0.35).rot); { const q = pt(s + dir * 3.2, sd, 0.35); lath(q, q.rot); } }
+      const sg = pt(s - dir * 1.5, 1, 0.9); banSign(sg, fx, fz); for (let k = 0; k < 4; k++) for (const sd of [-1, 1]) coneAt(pt(s - dir * (5 + k * 3), sd, 0));
       marshal(pt(s + dir * 2, -1, 1.6), 0); marshal(pt(s + dir * 3.5, -1, 2.1), 1); };
     const extinguisher = (x, z) => { const g = G(x, z), y = gy(x, z); cyl(g, x, y - 0.02, z, 0.13, 0.62, 6, RED, lite(RED, 1.1), 0.13); box(g, x, y + 0.6, z, 0.05, 0.08, 0.05, 0, DARK, null, true); };
     // a marshal post: the marshal, an extinguisher, a white board on a post (no number), facing the cars coming up
@@ -144,14 +144,15 @@
     hair.forEach((h, k) => {
       for (let s = h.sa - 6, q = 0; s <= h.sb + 6; s += 2.45, q++) bale(pt(s, h.out, 0.75), q);
       for (let q = -1; q <= 1; q++) { const p = pt(h.sm + q * 2.45, -h.out, 0.75); if (!excluded(p.x, p.z)) bale(p, q); }
-      const m = pt(h.sb + 9, h.out, 2.0); if (!excluded(m.x, m.z) || k === 4) marshal(m, k);
+      // a marshal at each hairpin: past its end, or before it where a landmark's surroundings are kept clear (never inside them)
+      for (const s of [h.sb + 9, h.sb + 14, h.sb + 19, h.sa - 9, h.sa - 14]) { const m = pt(s, h.out, 2.0); if (!excluded(m.x, m.z)) { marshal(m, k); break; } }
       if (C.laths) { lathRow(h.sm - 20, h.sm + 20, h.out, 1.55); if (C.laths > 1) lathRow(h.sm - 20, h.sm + 20, -h.out, 1.45); }
-      if (C.laths) coneAt(pt(h.sa - 10, h.out, -0.1));
+      if (C.laths) coneAt(pt(h.sa - 10, h.out, 0));
     });
     if (C.moreBales) for (const c of T.corners || []) { const sa = c.i0 * T.ds, sb = c.i1 * T.ds; if (c.sev < 2 || sa < sStart + 40 || sb > sFin - 40 || hair.some((h) => sb > h.sa - 30 && sa < h.sb + 30)) continue;
       const out = c.dir > 0 ? -1 : 1; for (let s = sa, q = 0; s <= sb; s += 2.45, q++) bale(pt(s, out, 0.75), q); }
 
-    /* ---- the start: the closure behind the grid (opened aside: the grid stands on the road), the start's area ---- */
+    /* ---- the start: the closure just past the start line (»za štartom«, docs/proge/furka-dan-dirke.md; opened aside), the start's area behind the grid ---- */
     {
       const s0 = sStart;
       closure(s0 + 14, -pt(s0, 1, 0).tx, -pt(s0, 1, 0).tz, 1);   // (past the line: where the road is entered from below, the barriers opened)
@@ -178,7 +179,7 @@
         const p = spot(s1 + 26, Math.min(sMax, s1 + 46), -sd, [5.5, 7.5], 2.3, 3, 0.9); if (p) canopy(p, TENTS[C.paddock > 1 ? 1 : 0]);
         for (let k = 0; k < C.flags; k++) { const f = spot(s1 - 14 + k * 5, s1 - 10 + k * 5, k % 2 ? sd : -sd, [1.6, 2.2, 2.9, 3.6], 0.4, 1.2, 1.5); if (f) flag(f); } }
       const se = Math.min(sMax - 4, s1 + 150), e = pt(se, 1, 0); closure(se, e.tx, e.tz, -1);   // (before the concrete blocks at ~190 m: from the pass the road is closed)
-      for (let k = 0; k < 4; k++) for (const s2 of [-1, 1]) coneAt(pt(s1 + 6 + k * 2.6, s2, -0.15));
+      for (let k = 0; k < 4; k++) for (const s2 of [-1, 1]) coneAt(pt(s1 + 6 + k * 2.6, s2, 0));
     }
 
     /* ---- C: the camera scaffold above the third hairpin ---- */
