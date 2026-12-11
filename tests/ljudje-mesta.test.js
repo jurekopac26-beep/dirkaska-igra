@@ -26,9 +26,9 @@ ctx.World = {}; ctx.Tex = { STAND_KIT: new Proxy({}, { get: () => [0, 0, 1, 1] }
 for (const f of ['js/world-ljudje.js', 'js/world-ljudje2.js', 'js/world-ljudje3.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
 const SITES = ctx.World.peopleKit.SITES, STAFF = ctx.World.peopleKit.STAFF_SCENES, ids = Object.keys(SITES).sort(), all = ids.reduce((a, id) => a + SITES[id].length, 0);
 
-// 1. the tracks
+// 1. the tracks (more than 75 places: Nürburg 14 -> 6 on 11. 12. 2026, »gledalcev čim manj«)
 const defs = new Map(C.TRACKS.map(d => [d.id, d])), unknown = ids.filter(id => !defs.has(id)), test = ids.filter(id => defs.has(id) && defs.get(id).test);
-check(`${all} places on ${ids.length} tracks, all real ones (none on a test track, none on a track the game does not have)`, all > 85 && !unknown.length && !test.length,
+check(`${all} places on ${ids.length} tracks, all real ones (none on a test track, none on a track the game does not have)`, all > 75 && !unknown.length && !test.length,
   (unknown.length ? 'unknown: ' + unknown.join(', ') + '; ' : '') + (test.length ? 'test: ' + test.join(', ') : ''));
 
 const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / L2)); return Math.hypot(px - ax - dx * t, pz - az - dz * t); };
