@@ -3701,7 +3701,7 @@ const World = (function () {
     'float clN = 0.65 * clVN( clQ, ' + CLOUD_NP.toFixed(1) + ' ) + 0.35 * clVN( clQ * 2.0 + vec2( 17.0, 5.0 ), ' + (CLOUD_NP * 2).toFixed(1) + ' );\n' +
     'vCloud = 1.0 - clK * smoothstep( 0.53, 0.66, clN );';
   function clouds(root, out, tex) {
-    CLOUD_K.value = CLOUD_TH[THEME] != null ? CLOUD_TH[THEME] : 0.2;
+    CLOUD_K.value = out && out.cloudTh != null ? out.cloudTh : CLOUD_TH[THEME] != null ? CLOUD_TH[THEME] : 0.2;   // (out.cloudTh: a world's own for its season, js/world-quezaltepeque.js)
     const patch = (m) => {
       if (m.userData.cloud || m.userData.noCloud || !(m.isMeshLambertMaterial || m.isMeshPhongMaterial) || m.map === tex.water) return;   // (lakes and seas: a few huge triangles)
       const prev = m.onBeforeCompile, key = 'cloud|' + m.customProgramCacheKey(); m.userData.cloud = true;   // (its own programs, the same on every rebuild)

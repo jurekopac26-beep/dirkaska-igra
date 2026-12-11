@@ -17,7 +17,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { GB, IChunks, NRC, RB, TAU, addShore, box, clamp, cyl, inPoly, lerp, mergeBands, nrDem, nrGH, nrGround, nrLCf, nrNear, polyDist, puff, rng, shoreBand, sstep, tuftGeo, tuftWindMat, waterMat, waterline } = API;
+  const { GB, IChunks, NRC, RB, TAU, addShore, box, clamp, cyl, inPoly, lerp, mergeBands, nrDem, nrDist, nrGH, nrGround, nrLCf, nrNear, polyDist, puff, rng, shoreBand, sstep, tuftGeo, tuftWindMat, waterMat, waterline } = API;
   // the text boards: place names (the place and the country, the start line's, the capital, the towns round the circuit, the grandstands'
   // names: def.sk.stands), the DRS boards
   const SK_BAN = [['SAKHIR', '#ce1126', '#fff', '#fff'], ['BAHRAIN', '#ce1126', '#fff', '#fff'], ['START · FINISH', '#16181c', '#fff', '#ce1126'], ['MANAMA', '#1c1d22', '#fff', '#ce1126'],
@@ -120,28 +120,37 @@
   // the barriers (they end at them, closed off); the trees and the people off them
   // how far past the barrier on its side of the road a point is (negative: inside it, in the run-off; i: the road's nearest index)
   const skLat = (x, z, i) => { const T = API.T, lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(lat) - (lat > 0 ? T.br[i] : T.bl[i]); };
+  // (laid in cells of SK_WAY m, the cells in one mesh in the order of the track nearest them, so the stretch js/perf-mesta.js draws of
+  // it (the triangles from the first in view to the last) is shorter; a strip going from one cell into the next starts there again from
+  // its last row: the same triangles, one draw as before)
+  const SK_WAY = 128;
   function skWays({ root, exclPush, CR, naCesti }, ways, tex, st) {
-    const rb = new RB(true), na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const na = (p) => !!naCesti && naCesti(p[0], p[1], -1.8);   // (on a side road's asphalt: World.cesta's, def.stranske)
+    const rbs = new Map(), rbAt = (x, z) => { const k = Math.floor(x / SK_WAY) + ',' + Math.floor(z / SK_WAY); let rb = rbs.get(k); if (!rb) rbs.set(k, rb = new RB(true)); return rb; };
     for (const [S, hw, gap, col] of ways) for (let k = 0; k < S.length;) {
       const n0 = S[k], n = Math.abs(n0), HW = n0 < 0 ? hw[1] : hw[0], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
       const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 4)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
       pts.push(p[n - 1]);
-      let prev = -1, along = 0; const on = naCesti ? pts.map(na) : null;
+      let prev = -1, along = 0, prb = null, pRow = null; const on = naCesti ? pts.map(na) : null;
       for (let q = 0; q < pts.length; q++) {
         const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
         const nn = nrNear(x, z); if (nn.i >= 0 && (nn.dd < gap + (gap > 3 ? HW : 0) || (gap > 3 && skLat(x, z, nn.i) < HW + 0.5))) { prev = -1; continue; }   // (the service roads not inside the run-offs' barriers)
         if (on && on[q] && on[Math.max(0, q - 1)] && on[Math.min(pts.length - 1, q + 1)]) { prev = -1; continue; }   // (the side road is drawn there already; one step over its end, no gap)
         const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
+        const rb = rbAt(x, z), uv = row.map((e, j) => [j * HW / 2, along / 4]);
+        if (prev >= 0 && rb !== prb) prev = rb.row(pRow[0], [col, col], pRow[1]);   // (into the next piece: its last row again, there)
+        const r = rb.row(row, [col, col], uv);
+        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r; prb = rb; pRow = [row, uv];
         if (q % 2 === 0) { exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5); }
         st.road += 4;
       }
     }
-    if (rb.empty) return;
-    const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir ways'; root.add(m);
+    const mat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const one = new RB(true), at = (k) => { const [i, j] = k.split(',').map(Number), q = nrNear((i + 0.5) * SK_WAY, (j + 0.5) * SK_WAY); return q.i < 0 ? 1e9 : q.i; };
+    for (const [, rb] of [...rbs].map(([k, rb]) => [at(k), rb]).sort((a, b) => a[0] - b[0])) {
+      const b = one.n; one.P.push(...rb.P); one.C.push(...rb.C); one.U.push(...rb.U); for (const i of rb.I) one.I.push(i + b); one.n += rb.n; }
+    if (!one.empty) { const m = new THREE.Mesh(one.geometry(), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir ways'; root.add(m); }
   }
 
   // the ponds (def.sk.lakes: [name, x, z, ...]) per build: the outline, its box, the water's level: a little under the ground round its
@@ -356,12 +365,12 @@
       out.dan = World.ext.sakhirDan(o, { v: 'C' });   // option C of #1625, Matej's choice 9. 12. (A: marshals only, B: without the tents behind Turn 1)
     }
     {   // the palms OSM maps along the roads, the car parks and the buildings (def.sk.trees): date palms 8-12 m, not by the barriers
-      const t2 = sk.trees || [], pc = new IChunks(skTreeGeo(0, false), new THREE.MeshLambertMaterial({ vertexColors: true }), 384);
+      const t2 = sk.trees || [], pm = new THREE.MeshLambertMaterial({ vertexColors: true }), pc = new IChunks(skTreeGeo(0, false), pm, 384), pf = new IChunks(skTreeGeo(0, true), pm, 384);
       for (let k = 0; k + 1 < t2.length; k += 2) {
         const x = t2[k], z = t2[k + 1], q = nrNear(x, z); if ((q.i >= 0 && (q.dd < 2.5 || skLat(x, z, q.i) < 1.5)) || o.excluded(x, z)) continue;   // (none in the run-offs)
-        const h = 8 + R() * 4, cv = 0.9 + R() * 0.2; pc.add(x, nrGround(x, z) - 0.1, z, R() * TAU, h * (0.85 + R() * 0.2), h, [cv, cv, cv]); exclPush(x, z, 2.5); st.palms++;
+        const h = 8 + R() * 4, cv = 0.9 + R() * 0.2; (nrDist(x, z) > 70 ? pf : pc).add(x, nrGround(x, z) - 0.1, z, R() * TAU, h * (0.85 + R() * 0.2), h, [cv, cv, cv]); exclPush(x, z, 2.5); st.palms++;
       }
-      pc.addTo(root, true);
+      pc.addTo(root, true); pf.addTo(root, true);   // (more than 70 m from the road the plainer palm, as the woods' (k >= 3))
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, skFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
