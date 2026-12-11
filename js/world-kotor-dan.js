@@ -136,7 +136,7 @@
       // the post: on the outside at the bend's exit if there is level ground, else on the inside before the bend
       let p = null; for (const [o, side] of [[14, out], [20, out], [-14, -out], [-20, -out], [26, out]]) { const q = pt(s + o, side, 1.4); if (free(q, 0.8, 1.0, 0.7, 1.2)) { p = claim(q, 0.8); break; } }
       if (p) { marshal(p, j); extinguisher(pt(p.s + 0.9, p.side, 1.0)); if (LV >= 2 && j % 2 === 0) { const q = pt(p.s + 1.6, p.side, 1.6); if (free(q, 0.4, 1, 0.7, 1.2)) marshal(q, j + 1); } }
-      if (LV >= 3 && j % 2 === 0) fans(s - 26, s + 26, out, 2.1, 0.22);
+      if (LV >= 3 && j % 2 === 0) fans(s - 26, s + 26, out, 2.1, 0.11);
     });
 
     /* ---- halfway: the second rescue van and the tow truck ---- */
