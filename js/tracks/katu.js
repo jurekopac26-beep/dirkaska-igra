@@ -25,6 +25,16 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc9d5dd, sun: 0xfff0d4, sunI: 1.2, sky: 0xc9dcf3, gnd: 0x6b6040, hemiI: 0.58, tint: [1.03, 1.0, 0.96], sat: 1.12, sunOff: [96, 76, 18] },   // Katu-Jaryk: a clear Altai summer morning, the sun in the east over the canyon (the hairpins' shadows falling down the slope), a light blue haze
     say: 'the Katu-Yaryk pass',
+    // the commentator's own lines for this descent (Comm, game.js ownLine; the other descents keep the shared introDescTT ...): facts from
+    // docs/proge/katu.md (the edge ~1200 m where the steppe meets the forest, ~3.9 km and ~530 m down, the road built 1989-1991, the Chulyshman)
+    comm: {
+      introDescTT: ['Welcome to {track}! The edge of the Ulagan plateau, twelve hundred metres up, and a gravel road down the canyon wall to the Chulyshman.', 'Here we are on the plateau, where the steppe meets the larch forest. Below us, {track}: seven hairpins and over five hundred metres down.', 'Welcome to {track}, the only road into the Chulyshman valley! {cps} checkpoints, loose gravel, and a long way down.'],
+      goDescTT: ['Go! Over the edge of the plateau!', 'Green light! Down the canyon wall we go!', "And you're away, down towards the Chulyshman!"],
+      cpFirstDesc: ['Checkpoint {cp}, {time}.', 'Through checkpoint {cp}, the river still far below!', 'Checkpoint {cp}. Mind the gravel on the hairpins!'],
+      descRecord: ['Down on the floor of the Chulyshman valley! A new personal best, {time}!', 'Record run down {track}! {time}!', 'What a descent from the plateau! New personal best, {time}!'],
+      descEven: ['At the river in {time}. That is your record to the thousandth!', '{time} on the valley floor, dead level with your best!'],
+      descEnd: ['Down at the Chulyshman in {time}, {delta} seconds off your best.', 'Across the line on the valley floor. {time}, {delta} short of the record.', "That's the canyon wall done. {time}. {delta} seconds to find next time."],
+    },
     cloudTh: 0.18,
     zivali: { a: ['yak', 'horse', 'ibex', 'elk'], t: ['cabin', 'logPile'], open: true },
     id: 'katu', name: 'Katu-Jaryk, Rusija', theme: 'katu', open: true, timeTrial: true, descent: true, laps: 1, halfWidth: 5.5,

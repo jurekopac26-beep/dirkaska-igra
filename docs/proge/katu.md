@@ -22,3 +22,14 @@ Okolica:
 - Navijači stojijo na startu, na vrhu, ob lasnicah, pri kontrolnih točkah in na cilju ter vzklikajo, ko pripelješ mimo. Jeseni macesni porumenijo in trava postane slamnata, pozimi je vse pod snegom (makadam je steptan).
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js katu`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,2 m od roba): izletna cona je.
+
+## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
+
+- **Lega**: Republika Altaj, okraj Ulagan, ~47 km od vasi Ulagan; rob Ulaganske planote nad kanjonom Čulišmana (50,91° S, 88,21° V). Kartografi ga imajo za uročišče, ne pravo sedlo: »prelaz« so ga poimenovali turisti; ime pomeni »soteska« oz. »trdna razpoka« (Plantarium; Altapress).
+- **Višina in spust**: rob ~1200 m; spust ~3,9 km, ~530 m višinske razlike (Altapress), v igri po Copernicus GLO-30 1206 → 684 m (522 m), kar se ujema. Cesta je bila zgrajena 1989–1991, makadam, za štirikolesni pogon (Altapress, Tonkosti).
+- **Podnebje**: izrazito celinsko, kratka vroča poletja in dolge mrzle zime (opis rezervata Altaj); Köppen Dfc (meritev #763). Dno doline je zavetrno in bolj suho od planote.
+- **Rastje**: na robu meja med gorsko stepo in gozdom (Plantarium); sibirski macesen najpogostejše drevo rezervata, poleg cedre (sibirski bor), breze, smreke in jelke (PeakVisor, rezervat Altaj). Ob reki topoli in vrbe, na sončnih pobočjih karagana in brin (OSM, WorldCover, že v igri).
+- **Kamnina in tla**: strme skalne stene (OSM `natural=cliff`, v igri); Čulišmansko višavje je iz metamorfnih kamnin (Sibirska podružnica RAN, sibran.ru). Skrilavec na samem robu viri ne potrjujejo poimensko: barva ostaja po meritvi.
+- **Gradnja ob cesti (OSM, do 60 m)**: kioski in dve parkirišči na robu (566–590 m po startu, 10–25 m od ceste), kamp ob cesti na vrhu (~490 m, 35–55 m), skalna stena tik ob cesti pod robom (~650 m, 17 m), pečine nad reko na prečki (4140–4260 m, 39–52 m), kamp z ograjo, parkiriščem in vrati ob vznožju (4405–4430 m, 43–53 m), brunarice pred ciljem (4500–4750 m, 34–55 m). Razgledišča so 107–203 m od ceste (zunaj 60 m).
+- **Ni v igri, ker ni v OSM**: spomenik graditeljem ceste na vrhu (postavljen 2017, Altapress) nima točke v OSM; dokler je nima, ga ne postavljamo.
+- **Viri**: OpenStreetMap (© sodelavci OSM, ODbL); Copernicus DEM GLO-30 (© DLR/Airbus, licenca Copernicus); ESA WorldCover (CC BY 4.0); [Altapress](https://altapress.ru/turizm/story/serpantin-k-skazochnoy-doline-pochemu-stoit-uvidet-samiy-opasniy-pereval-altaya-katu-yarik-350082); [Tonkosti](https://tonkosti.ru/%D0%9F%D0%B5%D1%80%D0%B5%D0%B2%D0%B0%D0%BB_%D0%9A%D0%B0%D1%82%D1%83-%D0%AF%D1%80%D1%8B%D0%BA); [Plantarium](https://www.plantarium.ru/lang/en/page/dwellers/point/678.html); [PeakVisor, rezervat Altaj](https://peakvisor.com/park/altay-national-reserve.html); [sibran.ru](https://sibran.ru/upload/iblock/0bf/0bf2a4e6f47ebea9d7b4df783f79b050.pdf).

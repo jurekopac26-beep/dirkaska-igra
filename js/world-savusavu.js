@@ -1,6 +1,6 @@
 // WORLD — Savusavu, Fiji: the track's own world (docs/proge/savusavu.md, »Dodelava«), on top of the shared pass (js/world-prelaz.js,
-// PL_LOOK.savusavu) and its side streets (js/world-savusavu-obcestje.js). Hooked by wrapping PL_LOOK.savusavu.extra (after the side
-// streets' wrapper); loaded after js/world-savusavu-obcestje.js. Changes the shared pass for Savusavu only; graphics only: the terrain,
+// PL_LOOK.savusavu) and its side-street mouths (def.stranske). Hooked by wrapping PL_LOOK.savusavu.extra.
+// Changes the shared pass for Savusavu only; graphics only: the terrain,
 // the road, its invisible barriers and the driving are untouched.
 // What it adds, by the land cover along the road (def.lc: ESA WorldCover 2021) and OpenStreetMap's houses and water:
 //   - the open ground and the gardens (lc 0 and 3, or a house within 30 m): coconut palms, leaning, with their nuts (the plateau by the

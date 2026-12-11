@@ -99,6 +99,19 @@ COMM = {
     'win': ['Chequered flag under the walls of the old town! Victory!', 'And you win it! What a drive round the walls of the old town!'],
 }
 
+# ---- the commentator's own lines (def.comm, js/game.js ownLine): a lap race round the walls of the old town; places only, no people ----
+COMM = {
+    'intro': ['Welcome to {track}! {laps} laps round the walls of the old town, {cars} cars, and you start {grid}.',
+              'Good afternoon from {track}, an oasis between two deserts! {laps} laps round the mud-brick walls, and you line up {grid}.',
+              'Here we are at {track}, under the walls of the old town and its minarets. {cars} cars, {laps} laps, you start {grid}.'],
+    'introOne': ['Welcome to {track}! One lap round the walls of the old town, {cars} cars, and you start {grid}.'],
+    'go': ['Lights out, and away they go across the square before the west gate!', "And they're off, the walls on the right!",
+           'Green light! Into the dust of the square, and up to the walls!'],
+    'lap': ['Lap {lap} of {laps}, round the walls again.', 'Into lap {lap}. Past the west gate once more!', "That's lap {lap}. Mind the walls."],
+    'final': ['Final lap round the old town! Give it everything!', 'Last lap! One more time past the four gates!', 'One lap to go, the walls and the minarets one last time!'],
+    'win': ['Chequered flag under the walls of the old town! Victory!', 'And you win it! What a drive round the walls of the old town!'],
+}
+
 DESC = ('Mestna proga v Hivi v Uzbekistanu, krog okoli obzidja Ičan Kale, starega mesta za zidovi iz blatne opeke: čez trg pred zahodnimi vrati, '
         'tik ob obzidju mimo severnih vrat, po ulicah zunanjega mesta na vzhodu, nazaj mimo vzhodnih vrat in ob južnem obzidju na štart. '
         'Krog 3,05 km, minareti nad zidovi.')

@@ -469,6 +469,13 @@ const Sfx = (function () {
     put(T.startS + 20, 1.1); put(T.startS + 85, 0.9); put(T.finishS - 60, 1); put(T.finishS, 1.1);
     atmo.T = T; atmo.spots = S;
   }
+  // Killar (docs/proge/killar.md): the engine slaps back off the rock cuts beside the shelf (def.rock: where the cut is steep, the wall
+  // within ~11 m of the road), over the open drop only a faint far echo off the valley's other side, none in the village
+  function killarEcho(race, player) {
+    const T = race && race.track, d = T && T.def; if (!d || d.id !== 'killar' || !player.q) return 0;
+    const m = player.q.s - T.startS, near = (d.rock || []).some(r => m > r[1] - 15 && m < r[1] + 2.5 * r[2].length + 15);
+    return near ? 0.24 : (d.drops || []).some(r => m > r[0] && m < r[1]) ? 0.07 : 0;
+  }
   function atmoUpdate(race, player, pikes, cam) {
     if (!pikes || !enabled) { if (atmo && atmo.on) atmoOff(0.3); return; }
     if (!atmo) atmoBuild();
