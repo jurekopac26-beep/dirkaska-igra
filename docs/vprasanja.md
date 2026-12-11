@@ -359,6 +359,16 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `dd-furka`
+
+Furka, dan dirke (`js/world-furka-dan.js`, `docs/proge/furka-dan-dirke.md`): zaprta gorska cesta za vzpon, po švicarskih pravilih (rdeče-bele letve in znak »prepovedan promet« na zaporah, oranžni stožci, slamnate bale v serpentinah, redarji). Gledalcev ni več. Slike: `docs/slike/furka-dan-dirke/<A|B|C>-2135.webp` (3. serpentina) in `-4952.webp` (cilj). Katero možnost?
+
+1. A skromno: bale v serpentinah, redar ob vsaki, zapori, reševalno vozilo (+0–1 klic).
+2. B srednje: A, letve pred gledalci, redarji na ~400 m, šotori, vozila in zastave ob štartu, časovna hišica na cilju (+1 klic).
+3. **C polno (izbrano)**: B, redarji na ~200 m, letve na obeh straneh, več bal, kamerni oder (+2 klica).
+
+Odločeno 9. 12. ob 18.00: C (vsi dnevi dirke). V igri privzeto C; `?furkadan=A|B|0` za primerjavo.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

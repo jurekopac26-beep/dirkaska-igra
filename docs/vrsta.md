@@ -29,6 +29,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Dokumenti: pregled cilja 70 prog | jure.kopac26 | docs/cilj-70-prog | #1543 | od 9. 12. |
 | Buriram: zvok po kraju (14,96° s. š., 165 m), P1005; ostalo merilo v #1630 | biketraveler | `dodelava/buriram-merilo` | #1724 | v delu 9. 12. |
 | Testi, nato lestvica na Cloudflare (rok 9. 12., #1391 M1) | croatiadata | ob vpisu | ob vpisu | od 6. 12. |
+| Furka: dan dirke (UKAZ 15.55, #1627) | biketraveler (prej croatiadata, osnova partyslo) | `dodelava/furka-dan-dirke` | #1730 (osnutek) | »ok« C 11. 12.; svež `main`, `test:related` 8/8; v vrsti, »Ready« med prvima dvema |
 | Dodelava Katu-Jaryk (cedre, pečini, komentator; OSM) | biketraveler | dodelava/katu-2 | #1670 | Ready for review 9. 12.; spojen svež main. |
 | Dan dirke Aguascalientes (UKAZ 15.55) | jure.kopac26 | `dodelava/aguascalientes` | #1608 (partyslo) | v delu 9. 12. |
 | Kanaba, Uganda: dan dirke (UKAZ 15.55) | jure.kopac26 | `dodelava/kanaba` | #1599 | v delu 9. 12.: veja `dodelava/kanaba-dan-dirke` spojena v #1599, odločitev C (9. 12.). |
@@ -250,5 +251,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1692 | Dodelava: Envalira, Andora (`dodelava/envalira-0912`) | jure.kopac26 | odprt, ni osnutek; `envalira.test.js` 12/12, `menu.test` 322/322, `stamp --check` OK. |
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
+| 11. 12. | #1730 | Furka, Švica: dan dirke, C (`dodelava/furka-dan-dirke`) | biketraveler | »ok« C 11. 12.; svež `main` spojen, `test:related` 8/8, `stamp --check` OK; osnutek, »Ready for review« ob mestu med prvima dvema; golden samo `golden.yml`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.
