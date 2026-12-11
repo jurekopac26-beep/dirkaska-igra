@@ -58,12 +58,17 @@ def widths():
 def h_at(d): return int(round(float(np.interp(S0 + d, np.arange(NP) * STEP, HT))))
 NAMES = [
     ('Borov gozd', 45, ['Into the pine wood!', 'Up through the pines of Namsan!']),
+    ('Južno pobočje', 185, ['The first right, up the south slope!', 'Hard right, and climbing!']),
     ('Razgledišče', 290, ['Past the viewpoint, the whole city on the left!', 'The viewpoint, and Seoul spread out below!']),
     ('Mestno obzidje', 575, ['Through the gap in the old city wall!', 'Along the old city wall now!']),
+    ('Parkirišče avtobusov', 915, ['Past the bus park, nearly at the top!', 'The buses parked on the left, and on up!']),
     ('Namsan', None, ['Over the top of Namsan!', 'The top of the hill, and down the other side!']),
     ('Pod stolpom', 1112, ['Under the tower on the summit!', 'Past the tower, flat out!']),
     ('Dvojni desni', 1425, ['Two rights through the woods!', 'Double right, hard on the brakes!']),
+    ('Zahodno pobočje', 1750, ['Down the west slope, a tight right!', 'Right-hander on the way down!']),
+    ('Ostri levi', 1830, ['Sharp left, the tightest of the descent!', 'Hard on the brakes for the sharp left!']),
     ('V mesto', 2183, ['Out of the park and into the city!', 'Onto the city street, the line is close!']),
+    ('Semafor', 2257, ['Through the junction at the lights!', 'The traffic lights, green for us today!']),
     ('Huam-dong', None, ['Into Huam-dong and the line!', 'Down among the houses, and the line!']),
 ]
 
@@ -224,7 +229,8 @@ HEAD = """/* Seoul (theme 'seoul'): the scenery data for js/world-seoul.js (metr
    5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats, s, d]; out: outlines [index into bld, [x, z, ...]]; walls [0 wall, 1 retaining,
    2 hedge, 3 fence, 4 guard rail, 5 the city wall, [x, z, ...]]; roads: the other roads and paths within 70 m [highway, lanes, width,
    1 bridge / 2 tunnel, [x, z, ...]]; marks [label, kind, s, d, outline or line]; pts [kind, x, z]; stops [s, side, distance, shelter]; cross: the
-   zebra crossings on the road [s, 1 with traffic lights]; lamps [x, z].
+   zebra crossings on the road [s, 1 with traffic lights]; lamps [x, z]; ring: the horizon (tools/seoul/obzorje.py: the highest ground in 14
+   rings 2.5-30 km round the track's middle, 2 deg directions, lo + byte x step m above the sea; cls: 0 city, 1 wooded hill, 2 granite top).
    Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus
    WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA;
    all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
@@ -309,6 +315,8 @@ def build_world():
         'cross': [[c[0], 1 if c[1] == 'traffic_signals' or c[2] == 'traffic_signals' else 0] for c in J['onRoad'] if c[1] in ('crossing', 'traffic_signals')],
         'lamps': J['lamps'],
     }
+    rp = os.path.join(HERE, 'obzorje.json')   # the horizon: the mountains beyond the city (tools/seoul/obzorje.py, Copernicus DEM)
+    if os.path.exists(rp): data['ring'] = json.load(open(rp))
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'seoul.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB; dem', D['nx'], 'x', D['nz'], 'lo', lo, 'step', step, '; lc', lnx, 'x', lnz, 'classes', np.bincount(lc.ravel(), minlength=4).tolist(), '; towers', len(towers))
