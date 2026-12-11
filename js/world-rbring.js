@@ -477,6 +477,17 @@
     const gvMat = SFG ? new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.045, shininess: 7, specular: 0x1c1813, vertexColors: true }) : null;
     const shadeG = (i, o) => { const rl = T.rl[i], rut = Math.exp(-((o - rl) * (o - rl)) / 7.5), pat = 0.94 + 0.08 * Math.sin(i * 0.071 + o * 0.35) * Math.sin(i * 0.023 + 1.3) + 0.05 * Math.sin(i * 0.53 + o * 1.1);
       const k = pat * (1.05 - 0.3 * rut) * (1 + 0.07 * sstep(w - 1.6, w, Math.abs(o))); return [k * (1 + 0.05 * rut), k * (1 - 0.015 * rut), k * (1 - 0.08 * rut)]; };
+    // lodKeep (LK.vergeLod, LK.roadLod: Batangas): of a strip's rows (one every sample) those that the kept rows either side of them give, every point
+    // to within tol m (tolY up and down) and tolC of colour, left out, up to 5 in a run: the same surface from fewer points (the draw budget,
+    // tests/golden/perf.json); tol 0 keeps every row
+    const lodKeep = (tol, tolY, n, has, brk, get, tolC = 0.01) => { const keep = new Array(n).fill(false);
+      const near = (A, B, M, t) => { for (let k = 0; k < M.p.length; k++) for (let d = 0; d < 3; d++) {
+        if (Math.abs(lerp(A.p[k][d], B.p[k][d], t) - M.p[k][d]) > (d === 1 ? tolY : tol) || Math.abs(lerp(A.c[k][d], B.c[k][d], t) - M.c[k][d]) > tolC) return false; } return true; };
+      for (let a = 0; a < n; a++) { if (!has(a)) continue; keep[a] = true; if (!tol || a + 1 >= n || !has(a + 1) || brk(a, a + 1)) continue;
+        let b = a + 1; while (b + 1 < n && has(b + 1) && b + 1 - a <= 6 && !brk(b, b + 1)) { let ok = true; const A = get(a), B = get(b + 1);   // (b: the farthest row whose line the rows between follow)
+          for (let m = a + 1; m <= b && ok; m++) ok = near(A, B, get(m), (m - a) / (b + 1 - a)); if (!ok) break; b++; }
+        a = b - 1; }   // (the loop's a++ brings b, kept)
+      return keep; };
     const CH = 128 * CKF, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
     // asphalt tone: resurfaced sections of 120-260 m (seams across the road), the rubbered racing line, darker still in the braking zones of the
     // slower corners (as on the Nordschleife; a top-category circuit is younger and more even)
@@ -490,10 +501,12 @@
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(true), gl = new RB(), gk = new RB(true), gg = SFG ? new RB(true) : null;
       let pr = -1, pl = -1, pg = -1; const pk = [-1, -1];
+      const kR = LK.roadLod && !SFG ? lodKeep(LK.roadLod, 0.003, Math.min(c0 + CH, N) - c0 + 1, () => true, (q, r) => secT[(c0 + q) % N] !== secT[(c0 + r) % N],   // (LK.roadLod: the asphalt's rows, lodKeep; up and down
+        q => { const i = (c0 + q) % N; return { p: offs.map(o => Pt(i, o, 0.02)), c: offs.map(o => shade(i, o)) }; }) : null;   //  to within 3 mm, under the lines and the rubber; whole at the resurfaced sections' seams)
       for (let ii = c0, ie = Math.min(c0 + CH, N); ii <= ie; ii++) {
         const i = ii % N, v = ii * ds / tileL;
         const gP = SFG && ii > c0 ? SFG[(ii - 1) % N] : -1, gN = SFG && ii < ie ? SFG[i] : -1, asp = !SFG || gP === 0 || gN === 0;   // (def.surf: the segments before and after this row, 1 on gravel; a row of asphalt for either on asphalt)
-        if (asp) { const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o)), offs.map(o => [(o + w) / tileL, v]));
+        if (kR && !kR[ii - c0]) { /* (a row left out: the asphalt's next kept row links to the last) */ } else if (asp) { const r = gr.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shade(i, o)), offs.map(o => [(o + w) / tileL, v]));
           if (pr >= 0 && (!SFG || gP === 0)) gr.link(pr, r, 0, offs.length - 1); pr = r; } else pr = -1;
         if (gP === 1 || gN === 1) { const r = gg.row(offs.map(o => Pt(i, o, 0.02)), offs.map(o => shadeG(i, o)), offs.map(o => [(o + w) / 6, ii * ds / 6]));
           if (pg >= 0 && gP === 1) gg.link(pg, r, 0, offs.length - 1); pg = r; } else pg = -1;
@@ -1475,36 +1488,49 @@
       const mowPt = (i, side, o) => { const p = Pt(i, side * o, 0), x = p[0], z = p[2]; if (excluded(x, z) || !own(x, z, i)) return null;
         const f = (1 - nrLCf(x, z, 1)) * (1 - nrLCf(x, z, 2)) * sstep(36, 20, o - (side > 0 ? T.br[i] : T.bl[i])), c = nrGCol(x, z);
         return f < 0.05 ? null : { p: [x, nrGround(x, z) + 0.05, z], c: c.map((v, k) => v * (1 - MOW_D[k] * f)) }; };
+      // LK.vergeLod (Batangas): the lawns' rows that the rows either side of them give to within LK.vergeLod m and 0.02 of colour, with the same bands, left out (lodKeep)
+      const VL = LK.vergeLod || 0;
+      const vRow = (i) => { const o = { band: [[], []], prof: [null, null] };
+        for (const side of [-1, 1]) {
+          const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br[i] : T.bl[i], fold = side * T.k[i] > 0 ? 0.7 / Math.abs(T.k[i]) : 1e9, pit = side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 20) || T.pitAt(i * ds - 20));
+          for (let b = 0; b < MOW_B; b++) {
+            const oa = bar + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, A = !pit && ob < fold ? mowPt(i, side, oa) : null, B = A ? mowPt(i, side, ob) : null;
+            o.band[si].push(B ? (side > 0 ? [A, B] : [B, A]) : null);
+          }
+        }
+        for (const side of [-1, 1]) {
+          const si = side > 0 ? 1 : 0, vr = rbVerge(i, side), [o1, h1] = vr[1], [o2, h2] = vr[2], band = [];
+          for (let b = 1; b <= MOW_N; b++) { const o = Math.min(o1 + b * MOW_W, o2), h = h1 + (h2 - h1) * (o - o1) / (o2 - o1); band.push([o, h], [o, h]); }   // (each edge twice: a sharp change of colour)
+          const pr = [vr[0], vr[1], ...band, vr[2], vr[3], vr[4]], nb = 2 + 2 * MOW_N;
+          const pts = pr.map(([o, h]) => Pt(i, side * o, h)), cols = pr.map(([o], k) => { const p = pts[k]; if (k === 0 && LK.edge) { const e = LK.edge, q = 0.75 + 0.5 * P.n3(p[0] * 0.6 + 50, p[2] * 0.6); return [vg[0] * lerp(1, e[0], q), vg[1] * lerp(1, e[1], q), vg[2] * lerp(1, e[2], q)]; }   // (Bathurst: the edge by the asphalt worn and dusty, in patches)
+            if (k <= nb) { const c = k < 2 ? vg : (Math.floor((k - 1) / 2) % 2 ? vg : vgD); if (!PER) return c;
+              const f = 1 + (P.n4(p[0] * 0.7, p[2] * 0.7) - 0.5) * 0.2 + (P.n3(p[0] * 1.5 + 80, p[2] * 1.5) - 0.5) * 0.12, y = sstep(0.58, 0.8, P.n4(p[0] * 0.5 - 300, p[2] * 0.5 + 120)) * 0.5;   // (the 1930s park: the verges in patches, some drier)
+              return [c[0] * f * (1 + y * 0.2), c[1] * f * (1 + y * 0.04), c[2] * f * (1 - y * 0.3)]; } const gc = nrGCol(p[0], p[2]); return k === nb + 1 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
+          if (LK.verge) LK.verge(cols, pr, nb, i, side);   // (Rio: worn to dust along the asphalt)
+          o.prof[si] = { p: side > 0 ? pts : pts.slice().reverse(), c: side > 0 ? cols : cols.slice().reverse(), ow: side > 0 ? pr.map(e => e[0]) : pr.map(e => e[0]).reverse() };   // rows run left -> right
+        }
+        return o; };
+      const vPat = (ow) => ow.slice(1).map((o, k) => Math.abs(o - ow[k]) > 1e-3).join();   // (which bands of a profile have a width)
+      const vKeep = (n, has, brk, get) => lodKeep(VL, VL, n, has, brk, get, 0.02);
       for (let c0 = 0; c0 < N; c0 += CH) {
         const gv = new RB(true), pv = [-1, -1], pw = [null, null], pm = [new Array(MOW_B).fill(-1), new Array(MOW_B).fill(-1)];
-        for (let ii = c0; ii <= Math.min(c0 + CH, N); ii++) {
-          const i = ii % N;
-          for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, bar = side > 0 ? T.br[i] : T.bl[i], fold = side * T.k[i] > 0 ? 0.7 / Math.abs(T.k[i]) : 1e9, pit = side === PSD && PD && (T.pitAt(i * ds) || T.pitAt(i * ds + 20) || T.pitAt(i * ds - 20));
-            for (let b = 0; b < MOW_B; b++) {
-              const oa = bar + 3.5 + b * 2 * MOW_O, ob = oa + MOW_O, A = !pit && ob < fold ? mowPt(i, side, oa) : null, B = A ? mowPt(i, side, ob) : null;
-              if (!B) { pm[si][b] = -1; continue; }
-              const q = side > 0 ? [A, B] : [B, A], r = gv.row(q.map(e => e.p), q.map(e => e.c), q.map(e => [e.p[0] / 14, -e.p[2] / 14]));
-              if (pm[si][b] >= 0) gv.link(pm[si][b], r, 0, 1); pm[si][b] = r;
-            }
+        const c1 = Math.min(c0 + CH, N), rows = []; for (let ii = c0; ii <= c1; ii++) rows.push(vRow(ii % N));
+        const n = rows.length, kB = [0, 1].map(si => Array.from({ length: MOW_B }, (_, b) => vKeep(n, q => !!rows[q].band[si][b], () => false, q => { const e = rows[q].band[si][b]; return { p: e.map(x => x.p), c: e.map(x => x.c) }; })));
+        const kP = [0, 1].map(si => vKeep(n, () => true, (q, r) => vPat(rows[q].prof[si].ow) !== vPat(rows[r].prof[si].ow), q => rows[q].prof[si]));
+        for (let q = 0; q < n; q++) {
+          const o = rows[q];
+          for (let si = 0; si < 2; si++) for (let b = 0; b < MOW_B; b++) {
+            const e = o.band[si][b]; if (!e) { pm[si][b] = -1; continue; } if (!kB[si][b][q]) continue;
+            const r = gv.row(e.map(x => x.p), e.map(x => x.c), e.map(x => [x.p[0] / 14, -x.p[2] / 14]));
+            if (pm[si][b] >= 0) gv.link(pm[si][b], r, 0, 1); pm[si][b] = r;
           }
-          for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = rbVerge(i, side), [o1, h1] = vr[1], [o2, h2] = vr[2], band = [];
-            for (let b = 1; b <= MOW_N; b++) { const o = Math.min(o1 + b * MOW_W, o2), h = h1 + (h2 - h1) * (o - o1) / (o2 - o1); band.push([o, h], [o, h]); }   // (each edge twice: a sharp change of colour)
-            const pr = [vr[0], vr[1], ...band, vr[2], vr[3], vr[4]], nb = 2 + 2 * MOW_N;
-            const pts = pr.map(([o, h]) => Pt(i, side * o, h)), cols = pr.map(([o], k) => { const p = pts[k]; if (k === 0 && LK.edge) { const e = LK.edge, q = 0.75 + 0.5 * P.n3(p[0] * 0.6 + 50, p[2] * 0.6); return [vg[0] * lerp(1, e[0], q), vg[1] * lerp(1, e[1], q), vg[2] * lerp(1, e[2], q)]; }   // (Bathurst: the edge by the asphalt worn and dusty, in patches)
-              if (k <= nb) { const c = k < 2 ? vg : (Math.floor((k - 1) / 2) % 2 ? vg : vgD); if (!PER) return c;
-                const f = 1 + (P.n4(p[0] * 0.7, p[2] * 0.7) - 0.5) * 0.2 + (P.n3(p[0] * 1.5 + 80, p[2] * 1.5) - 0.5) * 0.12, y = sstep(0.58, 0.8, P.n4(p[0] * 0.5 - 300, p[2] * 0.5 + 120)) * 0.5;   // (the 1930s park: the verges in patches, some drier)
-                return [c[0] * f * (1 + y * 0.2), c[1] * f * (1 + y * 0.04), c[2] * f * (1 - y * 0.3)]; } const gc = nrGCol(p[0], p[2]); return k === nb + 1 ? [lerp(vg[0], gc[0], 0.5), lerp(vg[1], gc[1], 0.5), lerp(vg[2], gc[2], 0.5)] : gc; });
-            if (LK.verge) LK.verge(cols, pr, nb, i, side);   // (Rio: worn to dust along the asphalt)
-            const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };   // rows run left -> right
-            const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
-            const ow = side > 0 ? pr.map(e => e[0]) : pr.map(e => e[0]).reverse(), qw = pw[si];
+          for (let si = 0; si < 2; si++) { if (!kP[si][q]) continue;
+            const { p, c, ow } = o.prof[si], qw = pw[si], rv = gv.row(p, c, p.map(x => [x[0] / 14, -x[2] / 14]));
             if (pv[si] >= 0) for (let k = 0; k < ow.length - 1; k++) if (Math.abs(ow[k + 1] - ow[k]) > 1e-3 || Math.abs(qw[k + 1] - qw[k]) > 1e-3) gv.link(pv[si], rv, k, k + 1);   // (not the bands of no width, nor between an edge's two points)
             pv[si] = rv; pw[si] = ow;
           }
         }
-        if (SC) SC.robovi(gv, c0, Math.min(c0 + CH, N), nrGCol);   // (the side roads' grass edges out to the lawn)
+        if (SC) SC.robovi(gv, c0, c1, nrGCol);   // (the side roads' grass edges out to the lawn)
         addM(gv, gMat);
       }
       if (PK.gTop && !PK.gTop.empty) addM(PK.gTop, gMat);   // (Crystal Palace: the upper lawns over the terrace walls' cut)
