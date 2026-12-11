@@ -830,7 +830,7 @@ const Napake = (function () {
         if (value && value.length) { const w = new Uint8Array(u.length + value.length); w.set(u); w.set(value, u.length); u = w; }
         if (u.length >= 8) {
           if (String.fromCharCode(u[0], u[1], u[2], u[3]) !== RRP.mag) return null;
-          const hl = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(4, true); if (hl > 4194304) return null;   // (a header over 4 MB: not one of the game's)
+          const hl = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(4, true); if (hl > ((typeof Vnos !== 'undefined' && Vnos.MAXH) || 16777216)) return null;   // (a header over 16 MB: not one of the game's; a full input record fits, js/vnos.js)
           if (u.length >= 8 + hl) return JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + hl)));
         }
         if (done) return null;
