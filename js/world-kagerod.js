@@ -133,12 +133,13 @@
     al.addTo(root, true);
   }
 
-  // LK.extra: the river, the buildings round the paddock (OSM outlines as boxes: Falu-red or white weatherboard, a yellow render, grey
-  // cladding on the big halls; black, grey or red-tiled roofs); before the crowds and the trees, which keep clear of them
+  // LK.extra: the river, the buildings round the paddock (OSM outlines as boxes: the small ones as Skåne builds, a white limewashed render,
+  // yellow or red brick, not the Falu-red boards of the north (docs/proge/kagerod-raziskava.md, »Gradnja ob cesti«); grey cladding on the
+  // big halls; black, grey or red-tiled roofs); before the crowds and the trees, which keep clear of them
   function kgExtra(o) {
     const { scen, exclPush, CR } = o, sk = API.T.def.sk || {}, R = rng(5623), st = { river: 0, culverts: 0, alders: 0, buildings: 0 };
     kgRiver(o, st);
-    const b6 = sk.bld || [], WALL = [[0.55, 0.16, 0.12], [0.92, 0.91, 0.87], [0.86, 0.74, 0.46], [0.7, 0.71, 0.72]], ROOF = [[0.17, 0.17, 0.19], [0.32, 0.33, 0.35], [0.55, 0.22, 0.15]];
+    const b6 = sk.bld || [], WALL = [[0.92, 0.91, 0.87], [0.84, 0.72, 0.44], [0.62, 0.3, 0.22], [0.7, 0.71, 0.72]], ROOF = [[0.17, 0.17, 0.19], [0.32, 0.33, 0.35], [0.55, 0.22, 0.15]];
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
@@ -155,7 +156,7 @@
       woods: KG_WOODS, extra: kgExtra, pad: kgPad, lane: true, fl: { se: SE, sc: SC }, ck: 2,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ se: 0.65, sc: 0.2, tm: 0.15 }, { se: 0.5, sc: 0.2, tm: 0.15, rb: 0.15 }], ga: { se: 0.55, sc: 0.2, tm: 0.15, rb: 0.1 }, camp: { se: 0.7, sc: 0.3 }, pole: 'se', podium: 'se' },
       vid: [], poles: [-100, 100, -1], runoff: ['KÅGERÖD', 'SKÅNE', 'SVERIGE'], straight: [-150, 120, -1],
-      farm: { wall: [0.94, 0.93, 0.88], roof: [0.55, 0.22, 0.15], end: [0.93, 0.92, 0.87], barn: [0.55, 0.15, 0.12], barnRoof: [0.2, 0.2, 0.22], barnEnd: [0.53, 0.15, 0.12] },   // a white farmhouse under red tiles, a Falu-red barn under a dark roof
+      farm: { wall: [0.94, 0.93, 0.88], roof: [0.55, 0.22, 0.15], end: [0.93, 0.92, 0.87], barn: [0.62, 0.3, 0.22], barnRoof: [0.52, 0.22, 0.15], barnEnd: [0.6, 0.29, 0.21] },   // a Skåne farm: the white limewashed house and a red-brick barn, both under red tiles (docs/proge/kagerod-raziskava.md)
       tvSkip: [1, 3, 4, 6, 8, 9, 10], recov: [0, 5], photo: [0, 5, 7, 11], jets: [[0.1, 0.4, 0.85], [1, 0.82, 0.1], [0.1, 0.4, 0.85]],   // (TV towers at the double right, the long right, the hairpin, the right over the river and the last corner)
       colMod: (P) => (x, z, c) => {   // Skåne in summer: the meadows lush, in lighter and darker patches, buttercups and cow parsley; the farmland's crops
         const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.92 + (n - 0.5) * 0.2 + (m - 0.5) * 0.1;

@@ -224,10 +224,20 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Biķernieki, Latvia', desc: %(desc_en)s },
     start: [0, 0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: BK_H.map((h, i) => [i / BK_H.length, h / 10]),
+    // the commentator's own lines (Comm, game.js ownLine): a race of one lap, the time trial's welcome and start; the facts as in docs/proge/bikernieki.md
+    comm: {
+      introOne: ["Welcome to {track}, in the pine woods on the east side of Riga! One lap, and you start {grid}.", "Here we are in the forest park of Riga. One lap of three point six five kilometres, clockwise, and you line up {grid}.", "Welcome to {track}! Pines, sandy dunes and the lake. One lap, and you start {grid}."],
+      introTT: ["Welcome to {track}, a fast lap through the pine woods of Riga!", "Three point six five kilometres, clockwise, over the dunes and down to the lake. Just you and the clock!", "Here we are in the forest park on the east side of Riga. One lap against the clock!"],
+      goTT: ["Green light! Down the main straight to the hairpin!", "Go! The clock is running, the hairpin ahead!", "And you're away! Into the pines!"],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
     ],
+    // the commentator's own lines on this circuit (Comm: instead of the Nordschleife's one-lap welcome)
+    comm: {
+      introOne: ['Welcome to {track}, in the pine woods on the east side of Riga! One lap of three and a half kilometres, and you start {grid}.', 'Here we are at {track}. One lap, clockwise, down to the lake and up over the dunes, and you line up {grid}.', 'Welcome to {track}! {cars} cars, one lap through the forest park, and you start {grid} on the main straight.'],
+    },
     turns: %(turns)s,   // the corners' apexes: the right kink, the hairpin, the left after it, the right in the woods, the right before the lake, the left by the lake, the west corner, the north corner, the right on the climb, the left on the top, the right before the straight, the left onto it
     pit: %(pit)s,   // pit lane on the left of the main straight: [centre offset to the right (negative: the left), from, to, the player's box] (metres from the start line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.bikernieki.pitBox)

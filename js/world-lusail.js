@@ -113,26 +113,46 @@
     m.needsUpdate = true;
   }
 
-  // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, two
-  // points across at every bend of the way and every 8 m between (the flat desert needs no more), 8 cm over it and drawn over it; not inside
-  // the barriers nor within 4 m past them (the run-offs are the builder's), the trees and the people off them
+  // the service roads round the circuit (def.sk.svc: OSM's highway=service and =unclassified): plain asphalt 5 m wide on the ground, 8 cm
+  // over it and drawn over it; the way walked every 8 m, but two points across only at every bend and the points either side of it (its row
+  // turned half way), at either end of a stretch and where the ground between would part from the straight line by more than 2 cm (the flat
+  // desert: most of the 8 m points are not needed); not inside the barriers nor within 4 m past them (the run-offs are the builder's), the
+  // trees and the people off them (at every 8 m point)
   function luRoads({ root, tex, exclPush, CR }, st) {
     const S = (API.T.def.sk || {}).svc || [], rb = new RB(true), col = [0.86, 0.85, 0.85], HW = 2.5;
+    const rowAt = (q, pts, al) => {   // (left to right in the way's direction: (nx, nz) its right)
+      const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
+      return { row: [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; }), al };
+    };
+    const emit = (run) => {   // a stretch of points off the barriers: its rows, the straight ones between bends thinned
+      let prev = -1;
+      const put = (R) => { const r = rb.row(R.row, [col, col], R.row.map((e, j) => [j * HW / 2, R.al / 4])); if (prev >= 0) rb.link(prev, r, 0, 1); prev = r; };
+      let i = 0; put(run[0].R);
+      while (i < run.length - 1) {
+        let j = i + 1;
+        while (j + 1 < run.length && !run[j].bend && run[j + 1].R.al - run[i].R.al < 200) {   // (as far as the ground between stays within 2 cm of the straight line, under 200 m)
+          const A = run[i].R.row, B = run[j + 1].R.row, L = run[j + 1].R.al - run[i].R.al;
+          let ok = true;
+          for (let m = i + 1; m <= j && ok; m++) { const f = (run[m].R.al - run[i].R.al) / L; for (let e = 0; e < 2; e++) if (Math.abs(lerp(A[e][1], B[e][1], f) - run[m].R.row[e][1]) > 0.02) { ok = false; break; } }
+          if (!ok) break; j++;
+        }
+        put(run[j].R); i = j;
+      }
+    };
     for (let k = 0; k < S.length;) {
       const n = S[k], p = []; for (let q = 0; q < n; q++) p.push([S[k + 1 + q * 2], S[k + 2 + q * 2]]); k += 1 + n * 2;
-      const pts = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)); for (let t = 0; t < m; t++) pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); }
-      pts.push(p[n - 1]);
-      let prev = -1, along = 0;
+      const pts = [], bend = []; for (let q = 0; q + 1 < n; q++) { const [ax, az] = p[q], [bx, bz] = p[q + 1], m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 8)); for (let t = 0; t < m; t++) { pts.push([lerp(ax, bx, t / m), lerp(az, bz, t / m)]); bend.push(t === 0); } }
+      pts.push(p[n - 1]); bend.push(true);
+      let along = 0, run = [];
       for (let q = 0; q < pts.length; q++) {
-        const [x, z] = pts[q], a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)], dx = b[0] - a[0], dz = b[1] - a[1], dl = Math.hypot(dx, dz) || 1;
+        const [x, z] = pts[q];
         if (q) along += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
-        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { prev = -1; continue; }
-        const nx = -dz / dl, nz = dx / dl, row = [-HW, HW].map(o => { const px = x + nx * o, pz = z + nz * o; return [px, nrGround(px, pz) + 0.08, pz]; });   // (left to right in the way's direction: (nx, nz) its right)
-        const r = rb.row(row, [col, col], row.map((e, j) => [j * HW / 2, along / 4]));
-        if (prev >= 0) rb.link(prev, r, 0, 1); prev = r;
+        const nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 4 + HW) { if (run.length) emit(run); run = []; continue; }
+        run.push({ R: rowAt(q, pts, along), bend: bend[q] || !!bend[q - 1] || !!bend[q + 1] });
         exclPush(x, z, HW + 1.5); if (nn.i >= 0 && nn.dd < 70) CR.avoid(x, z, HW + 0.5);
         if (q) st.road += Math.hypot(x - pts[q - 1][0], z - pts[q - 1][1]);
       }
+      if (run.length) emit(run);
     }
     if (rb.empty) return;
     const m = new THREE.Mesh(rb.geometry(), new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
@@ -141,17 +161,50 @@
 
   // the palms and the other lone trees (def.sk.tr: [x, z, ...]: OSM natural=tree and tree_row): date palms, every seventh a shade tree; not
   // where the builder put a stand, a building or a road (excluded), nor by the track; those within 70 m of the road in full and casting
-  // shadows, the others plainer and without (as the builder's own trees out there); one instanced draw a kind (and its far kind)
-  function luLoneTrees({ root, exclPush, excluded }, st) {
+  // shadows, the others plainer and without (as the builder's own trees out there); one instanced draw a kind (and its far kind) a chunk.
+  // The full ones in chunks of 128 m: a chunk none of whose trees is within LU_LOD of the camera drawn with the plainer tree (the same
+  // instances, its geometry swapped each frame: luLod, World.update's dyn.ext), as those 70 m off the road seen from it; its shadow with it
+  // (NIZKA's coarse shadow copy as it was)
+  const LU_LOD = 120;
+  function luLoneTrees({ root, exclPush, excluded, out }, st) {
     const tr = (API.T.def.sk || {}).tr || [], R = rng(9319), mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), mat, far ? 512 : 384));   // (in chunks: those behind the camera not drawn)
+    const ch = [[0, false], [1, false], [0, true], [1, true]].map(([k, far]) => new IChunks(luTreeGeo(k, far), mat, far ? 512 : 128));   // (in chunks: those behind the camera not drawn)
+    const old = [0, 1].map(() => ({ map: new Set(), gone: new Set() }));   // (the full ones' chunks as they were, 384 m: how many names they took)
     for (let k = 0; k + 1 < tr.length; k += 2) {
       const x = tr[k], z = tr[k + 1], kind = (k >> 1) % 7 === 3 ? 1 : 0, nn = nrNear(x, z), r1 = R(), r2 = R(), r3 = R();
       if ((nn.i >= 0 && nn.dd < 3) || excluded(x, z)) continue;
       const far = nn.i < 0 || nn.dd > 70, h = kind === 0 ? 7 + r1 * 5 : 5 + r1 * 3, w = h * (kind === 0 ? 0.6 + r2 * 0.14 : 1.25 + r2 * 0.3), cv = 0.9 + r3 * 0.2;
-      ch[kind + (far ? 2 : 0)].add(x, nrGround(x, z) - 0.1, z, R() * TAU, w, h, [cv, cv, cv]); nrShade(x, z, w * (kind === 0 ? 0.3 : 0.44), 1); exclPush(x, z, w * 0.4); st.trees++;
+      const c = ch[kind + (far ? 2 : 0)], g0 = c.gone ? c.gone.size : 0;
+      c.add(x, nrGround(x, z) - 0.1, z, R() * TAU, w, h, [cv, cv, cv]); nrShade(x, z, w * (kind === 0 ? 0.3 : 0.44), 1); exclPush(x, z, w * 0.4); st.trees++;
+      if (!far) (c.gone && c.gone.size > g0 ? old[kind].gone : old[kind].map).add(Math.floor(x / 384) + ',' + Math.floor(z / 384));
     }
-    ch.forEach((c, j) => c.addTo(root, j < 2));
+    const lod = [];
+    ch.forEach((c, j) => {
+      const n0 = root.children.length;
+      if (j < 2) {   // the full ones: built on World's own generator, then as many of the seeded race's numbers taken as its 384 m chunks took
+        let cnt = 0; const at = [], add = root.add;   // (the numbers taken by the time each chunk's mesh joins: the same for each chunk, k)
+        root.add = function (o) { if (o.isInstancedMesh && o.material === mat) at.push(cnt); return add.apply(this, arguments); };
+        API.ownRnd(() => { const r = Math.random; Math.random = () => { cnt++; return r(); }; try { c.addTo(root, true); } finally { Math.random = r; root.add = add; } });
+        const gn = (S) => S.map.size + (S.gone ? [...S.gone].filter(q => !S.map.has(q)).length : 0), d = gn(c) - gn(old[j]), k = at.length > 1 ? at[1] - at[0] : at.length ? at[0] : 0;
+        for (let u = cnt - d * k; u > 0; u--) Math.random();
+      } else c.addTo(root, false);
+      if (j < 2) for (const im of root.children.slice(n0)) if (im.isInstancedMesh && im.material === mat) {   // (not NIZKA's shadow copies)
+        const fb = ch[j + 2].base, g = API.ownRnd(() => new THREE.BufferGeometry());   // (World's own generator for its name: a seeded race runs as before)
+        for (const a in fb.attributes) g.setAttribute(a, fb.attributes[a]); if (fb.index) g.setIndex(fb.index); g.boundingSphere = im.geometry.boundingSphere;
+        const P = [], M = im.instanceMatrix.array; for (let t = 0; t < im.count; t++) P.push(im.position.x + M[t * 16 + 12], im.position.z + M[t * 16 + 14]);
+        lod.push({ im, near: im.geometry, far: g, P });
+      }
+    });
+    if (!lod.length) return;
+    const prev = out.dyn.ext, L2 = LU_LOD * LU_LOD;
+    out.dyn.ext = (t, car, cam, race) => { if (prev) prev(t, car, cam, race); luLod(lod, car && cam ? cam.position : null, L2); };
+  }
+  function luLod(lod, c, L2) {   // each chunk of full trees: the full tree while one of them is within LU_LOD of the camera (no car: as built)
+    for (const o of lod) {
+      let g = o.near;
+      if (c) { g = o.far; for (let k = 0; k < o.P.length; k += 2) { const dx = o.P[k] - c.x, dz = o.P[k + 1] - c.z; if (dx * dx + dz * dz < L2) { g = o.near; break; } } }
+      if (o.im.geometry !== g) o.im.geometry = g;
+    }
   }
 
   // a band of windows on a wall (in the facade picture: bays of 3.3 m, floors of 3.2 m; they light up at dusk and at night: Render.litWindows),
