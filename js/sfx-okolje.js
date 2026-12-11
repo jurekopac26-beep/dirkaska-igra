@@ -770,7 +770,6 @@
     const cl = climate(Z), tg = A.tg;
     tg.rustle = F * (win ? 0.5 : 1); tg.brook = W[BROOK]; tg.river = W[RIVER]; tg.fall = W[FALL]; tg.lake = W[LAKE]; tg.sea = Math.max(W[SEAK], def.sea ? (def.sea.bed ?? 0.3) : 0);
     tg.wind = lv.pikes || (window.SfxFurka && SfxFurka.owns(def)) ? 0 : Math.min(1.2, L(Z.wind) * (win ? 1.4 : 1));   // (Pikes Peak: its own, js/sfx.js atmo; Furka: js/sfx-furka.js)
-    tg.wind = lv.pikes || (window.SfxFurka && SfxFurka.owns(def)) ? 0 : Math.min(1.2, L(Z.wind) * (win ? 1.4 : 1));   // (Pikes Peak: its own, js/sfx.js atmo; Furka: js/sfx-furka.js)
     if (def.id === 'killar') {   // (Killar: the shelf over the Chenab, docs/proge/killar.md: over a drop the wind off the open valley is stronger and the river far below murmurs)
       const m = s - T.startS, sh = (def.drops || []).reduce((a, d) => Math.max(a, sstep(d[0] - 40, d[0], m) * (1 - sstep(d[1], d[1] + 40, m))), 0);
       tg.wind = Math.min(1.2, tg.wind * (1 + 0.6 * sh) + 0.12 * sh); tg.river = Math.max(tg.river, 0.22 * sh);
