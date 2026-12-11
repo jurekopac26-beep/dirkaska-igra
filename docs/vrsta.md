@@ -7,12 +7,13 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
+| Popravek rdečega `main` 65ad11e: hitri krog v 8 delih (pod 30 min), referenca world za medeu (#1624) | biketraveler | `claude/rdec-main-hitri-krog` | #1738 | v delu 11. 12. |
 | Ella: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/ella` | #1631 | v delu 9. 12. |
 | Spa, Belgija: dan dirke (UKAZ 15.55) | croatiadata | `dodelava/spa-dan-dirke` | #1721 | croatiadata od 9. 12. 19.48 (Matej, Fable; partyslo sprostil): dopolnjeno po virih. Čaka kartici `spa-dan-dirke` in `spa-dan-dirke-vozila` ter Združevanje. |
 | Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
 | Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | ob vpisu | ob vpisu | od 6. 12. |
+| Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
 | Bathurst: dan dirke (UKAZ 15.55), graditelj `js/world-bathurst-dan.js` v #1700 | jure.kopac26 | `dodelava/bathurst-p935` | #1700 | narejeno 9. 12. (59dfbaf), čaka kartico `bathurst-dan-dirke` in združitev #1700 |
@@ -208,7 +209,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 |---|---|---|---|---|
 | 10.19 | — Grčija, nova proga (rezervacija) | ena nova proga iz Grčije, 2–3 predlogi na strani Odločitve; veja `proga/<id>`; proga, zato zadnje | partyslo (rezerva croatiadata) | raziskava od 25. 11. |
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
-| 10.19 | #1086 Meni: zvoki uvoda se odklopijo | `make()` v `js/menu.js` je za vsak uvod pustil priklopljen Audio in vozlišča (pregled 22. 11.); `free()` ob koncu, test `menu-zvok` | biketraveler | osnutek, svež `main` (25. 11.) |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
@@ -244,5 +244,6 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.28 | #1692 | Dodelava: Envalira, Andora (`dodelava/envalira-0912`) | jure.kopac26 | odprt, ni osnutek; `envalira.test.js` 12/12, `menu.test` 322/322, `stamp --check` OK. |
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
+| 10.28 | #1733 | Meni, kamere serija 3: zemljevidi in preleti za nove proge (`meni/kamere-cd-3`) | biketraveler | osnutek; prevzeto od croatiadata 11. 12., spojen svež `main`. |
 
 Zgodovina (vrstni red 4. in 7. 11., premiki 10. 11., stari prevzemi, odprti PR drugih računov): `docs/arhiv/vrsta-zgodovina.md`.

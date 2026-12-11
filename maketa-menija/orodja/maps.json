@@ -549,5 +549,11 @@
 ["envalira", "top", "top-envalira", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
 ["hiva", "top", "top-hiva", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
 ["kagerod", "top", "top-kagerod", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
-["kildare", "top", "top-kildare", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}]
+["kildare", "top", "top-kildare", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
+["silkeborg", "top", "top-silkeborg", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
+["tapini", "top", "top-tapini", {"W": 824, "H": 620, "wet": true}],
+["tatev", "top", "top-tatev", {"W": 824, "H": 620, "wet": true}],
+["trebevic", "top", "top-trebevic", {"W": 824, "H": 620, "wet": true}],
+["tuzla", "top", "top-tuzla", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}],
+["zandvoort", "top", "top-zandvoort", {"W": 1100, "H": 830, "wet": true, "pad": 1.0}]
 ]

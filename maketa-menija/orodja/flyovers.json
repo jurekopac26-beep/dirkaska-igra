@@ -2197,5 +2197,118 @@
     }
    ]
   }
+ ],
+ [
+  "medeu",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Medeu",
+     "d": 150
+    },
+    {
+     "n": "Kishi Almaty",
+     "d": 3500
+    }
+   ],
+   "alt": [
+    1669,
+    1966
+   ]
+  }
+ ],
+ [
+  "silkeborg",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Silkeborg",
+     "d": 200
+    }
+   ]
+  }
+ ],
+ [
+  "tapini",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Tapini",
+     "d": 100
+    }
+   ],
+   "alt": [
+    636,
+    590
+   ],
+   "speed": 220
+  }
+ ],
+ [
+  "tatev",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Vorotan",
+     "d": 3000
+    },
+    {
+     "n": "Tatev",
+     "d": 6900
+    }
+   ],
+   "alt": [
+    1215,
+    1440
+   ]
+  }
+ ],
+ [
+  "trebevic",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Dolovi",
+     "d": 150
+    },
+    {
+     "n": "Trebević",
+     "d": 3800
+    }
+   ],
+   "alt": [
+    813,
+    1114
+   ]
+  }
+ ],
+ [
+  "tuzla",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Tuzla",
+     "d": 200
+    }
+   ]
+  }
+ ],
+ [
+  "zandvoort",
+  {
+   "kbps": 700,
+   "places": [
+    {
+     "n": "Zandvoort",
+     "d": 200
+    }
+   ]
+  }
  ]
 ]
