@@ -17,6 +17,10 @@
 //   node tests/browser/perf.test.mjs --update   write new reference values
 //   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
 //   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
+//   PERF_TEZKE=2 node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
+//                                                   average's; .github/workflows/meja-telefona.yml on every pull request with graphics)
+// A track over its limit is also told in Slovenian (proga, klici risanja, oglišča, meja): on the console, on GitHub as an error
+// annotation and in the step summary (GITHUB_STEP_SUMMARY), with a table of every track measured.
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, serve, launch, openGame, startTrack, trackIds, checker, tapNewVersion } from './lib.mjs';
@@ -190,7 +194,19 @@ async function crowd() {
   await ctx.close();
 }
 const update = process.argv.includes('--update');
-const only = process.env.PERF_ONLY ? process.env.PERF_ONLY.split(',') : null;   // (only these tracks, 'newmap' among them)
+let only = process.env.PERF_ONLY ? process.env.PERF_ONLY.split(',') : null;   // (only these tracks, 'newmap' among them)
+const tezke = Math.max(0, Math.floor(+process.env.PERF_TEZKE || 0));   // (only the N heaviest real tracks: PERF_TEZKE, above)
+// the N real tracks (ids) with the most vertices per frame in perf.json: the busiest place's (maxKverts) first, then the average's
+// (kverts), then the busiest places' in turn, each once
+function najtezje(ids, n) {
+  const z = ids.filter(id => golden[id] && golden[id].maxKverts), out = [];
+  const po = (k) => [...z].sort((a, b) => golden[b][k] - golden[a][k] || golden[b].maxCalls - golden[a].maxCalls);
+  for (const id of [po('maxKverts')[0], po('kverts')[0], ...po('maxKverts')]) if (id && !out.includes(id) && out.length < n) out.push(id);
+  return out;
+}
+// the Slovenian lines of the step summary (GITHUB_STEP_SUMMARY): one row per track, the failed ones told in full below
+const povzetek = [], napake = [];
+const tisoc = (k) => `${k} tisoč`;
 const golden = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
 const T = checker('phone budget (844x390, normal quality, NIZKA detail, shadows)');
 const srv = await serve();
@@ -207,6 +223,12 @@ try {
   });
   // (Jezero too, a test track trackIds leaves out: tests/browser/fleet.test.mjs reads its budget from here)
   const ids = await trackIds(page); if (!ids.includes('jezero')) ids.unshift('jezero');
+  if (tezke) {
+    if (update) throw new Error('PERF_TEZKE with --update: the references would be written for only these tracks (update without it)');
+    only = najtezje(ids, tezke);
+    console.log(`najtežje proge po tests/golden/perf.json (PERF_TEZKE=${tezke}): ${only.join(', ')}`);
+    T.check(`PERF_TEZKE=${tezke}: ${tezke} real tracks with a reference to measure`, only.length === tezke, only.join(', ') || 'none');
+  }
   for (const id of ids) {
     if (only && !only.includes(id)) continue;
     await startTrack(page, id);
@@ -235,14 +257,22 @@ try {
     const g = golden[id], line = `calls/frame ${r.calls} (max ${r.maxCalls}), vertices/frame ${r.kverts}k (max ${r.maxKverts}k), JS ${r.jsMs} ms/frame`;
     if (update) { console.log(`${id.padEnd(10)} ${line}`); continue; }
     if (!g) { T.check(`${id}: within the phone budget`, false, 'no reference'); continue; }
-    const why = [];
-    if (r.maxCalls > g.maxCalls * 1.1 + 5) why.push(`draw calls ${r.maxCalls} > ${Math.round(g.maxCalls * 1.1 + 5)}`);
-    if (r.maxKverts > g.maxKverts * 1.1 + 20) why.push(`vertices ${r.maxKverts}k > ${Math.round(g.maxKverts * 1.1 + 20)}k`);
-    if (!(await page.evaluate((id) => !!(Core.TRACKS.find(d => d.id === id) || {}).test, id))) {   // (the budget of CLAUDE.md, on a real track: on average and at its busiest place)
-      if (r.calls > 300 || r.kverts > 900) why.push('over the budget of CLAUDE.md (300 draw calls, 900k vertices on average)');
-      if (r.maxCalls > 300 || r.maxKverts > 900) why.push('over the budget of CLAUDE.md at the busiest place (300 draw calls, 900k vertices)');
+    const why = [], zakaj = [], mc = Math.round(g.maxCalls * 1.1 + 5), mk = Math.round(g.maxKverts * 1.1 + 20);
+    if (r.maxCalls > mc) { why.push(`draw calls ${r.maxCalls} > ${mc}`); zakaj.push(`klici risanja ${r.maxCalls} nad referenco proge ${mc}`); }
+    if (r.maxKverts > mk) { why.push(`vertices ${r.maxKverts}k > ${mk}k`); zakaj.push(`oglišča ${tisoc(r.maxKverts)} nad referenco proge ${tisoc(mk)}`); }
+    const def = await page.evaluate((id) => { const d = Core.TRACKS.find(d => d.id === id) || {}; return { test: !!d.test, name: d.name || id }; }, id);
+    if (!def.test) {   // (the budget of CLAUDE.md, on a real track: on average and at its busiest place)
+      if (r.calls > 300 || r.kverts > 900) { why.push('over the budget of CLAUDE.md (300 draw calls, 900k vertices on average)'); zakaj.push(`povprečje ${r.calls} klicev in ${tisoc(r.kverts)} oglišč nad mejo telefona`); }
+      if (r.maxCalls > 300 || r.maxKverts > 900) { why.push('over the budget of CLAUDE.md at the busiest place (300 draw calls, 900k vertices)'); zakaj.push(`najbolj obremenjeno mesto ${r.maxCalls} klicev in ${tisoc(r.maxKverts)} oglišč nad mejo telefona`); }
     }
     T.check(`${id}: within the phone budget`, !why.length, line + (why.length ? ' — ' + why.join(', ') : ''));
+    povzetek.push(`| ${def.name} (\`${id}\`) | ${r.calls} / ${r.maxCalls} | ${tisoc(r.kverts)} / ${tisoc(r.maxKverts)} | ${def.test ? '–' : '300 / 900 tisoč'} | ${mc} / ${tisoc(mk)} | ${why.length ? '**presežena**' : 'v meji'} |`);
+    if (zakaj.length) {
+      const msg = `Meja telefona presežena: proga ${def.name} (${id}) — klici risanja ${r.maxCalls} (povprečje ${r.calls}), oglišča ${tisoc(r.maxKverts)} (povprečje ${tisoc(r.kverts)}); `
+        + `meja telefona 300 klicev in 900 tisoč oglišč${def.test ? ' (testna proga: samo referenca)' : ''}, referenca proge ${mc} klicev in ${tisoc(mk)} oglišč (tests/golden/perf.json). Razlog: ${zakaj.join('; ')}.`;
+      napake.push(msg); console.log(msg);
+      if (process.env.GITHUB_ACTIONS) console.log(`::error title=Meja telefona::${msg.replace(/%/g, '%25')}`);
+    }
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
@@ -255,5 +285,9 @@ try {
 // ('izjema-…' entries: the user's recorded exceptions to the budget, with their reason; not measured here, so an update keeps them;
 // gneca16: the crowd's slow frames, gneca.test.mjs writes and checks it)
 const izjeme = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith('izjema-') || k === 'gneca16'));
+if (!update && povzetek.length && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+  `### Meja telefona (844 × 390, NIZKA, sence): ${napake.length ? `presežena na ${napake.length} od ${povzetek.length} prog` : `v meji na vseh ${povzetek.length} progah`}`, '',
+  '| Proga | Klici risanja (povprečje / največ) | Oglišča (povprečje / največ) | Meja telefona (klici / oglišča) | Referenca proge (največ) | Stanje |',
+  '|---|---|---|---|---|---|', ...povzetek, '', ...napake.map(m => '- ' + m), ''].join('\n'));
 if (update) { fs.writeFileSync(FILE, JSON.stringify(only ? Object.assign({}, golden, out) : Object.assign(out, izjeme), null, 1) + '\n'); console.log('written ' + FILE); }
 else T.done();
