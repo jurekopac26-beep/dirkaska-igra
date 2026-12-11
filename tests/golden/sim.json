@@ -5292,39 +5292,39 @@
   }
  },
  "mombasa/race/cs": {
-  "digest": "d2e71ac0d6fda7bab8ff4a4d",
-  "lead": 1898.5,
+  "digest": "0ad4a8f2178f7b82525b20b4",
+  "lead": 2202.3,
   "car0": [
-   1251.66,
-   478.4
+   1377.45,
+   1044.21
   ],
   "cover": {
-   "dmg": 0.65,
-   "loose": 8,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "mombasa/demo/cs": {
-  "digest": "01d21732576e62c60c46d12c",
-  "lead": 2100,
-  "car0": [
-   1379.96,
-   1020.95
-  ],
-  "cover": {
-   "dmg": 0,
+   "dmg": 0.14,
    "loose": 1,
    "rescues": 0,
    "repairs": 0
   }
  },
- "mombasa/upg/cs": {
-  "digest": "2b023881f688defabeb8c457",
-  "lead": 1976,
+ "mombasa/demo/cs": {
+  "digest": "8339c7ba0eb8411cbb236d9a",
+  "lead": 2336.1,
   "car0": [
-   1378.28,
-   844.92
+   1215.95,
+   1143.47
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "mombasa/upg/cs": {
+  "digest": "d04da2e378d5a8aea701176a",
+  "lead": 2310.7,
+  "car0": [
+   1265.11,
+   1156.48
   ],
   "cover": {
    "dmg": 0,
@@ -5334,57 +5334,57 @@
   }
  },
  "mombasa/crash/cs": {
-  "digest": "ce5fec000d080aec30a782ac",
-  "lead": 1870.2,
+  "digest": "33b6cef8793e147cb75698f3",
+  "lead": 2200.2,
   "car0": [
-   1172.4,
-   276.04
+   1386.66,
+   1018.3
   ],
   "cover": {
-   "dmg": 0.97,
-   "loose": 17,
+   "dmg": 0.51,
+   "loose": 2,
    "rescues": 0,
    "repairs": 0
   }
  },
  "mombasa/formula/cs": {
-  "digest": "02bd967ea9d18de20d640581",
-  "lead": 2220.6,
+  "digest": "2acd394b459d0b68d3a72186",
+  "lead": 2487.6,
   "car0": [
-   1288.08,
-   568.82
+   1289.12,
+   1156.31
   ],
   "cover": {
    "dmg": 1,
-   "loose": 10,
-   "rescues": 0,
-   "repairs": 0
-  }
- },
- "mombasa/lm/cs": {
-  "digest": "eaf59831c9f4c66f0ec66d62",
-  "lead": 2222.5,
-  "car0": [
-   1241.82,
-   454.89
-  ],
-  "cover": {
-   "dmg": 1,
-   "loose": 6,
+   "loose": 7,
    "rescues": 1,
    "repairs": 0
   }
  },
- "mombasa/car/cs": {
-  "digest": "4bd043d0900c6ec700810fba",
-  "lead": 1868.5,
+ "mombasa/lm/cs": {
+  "digest": "e0d23e87be60cb822ea4ce45",
+  "lead": 2463.8,
   "car0": [
-   1188.7,
-   336.3
+   1193.57,
+   1133.04
   ],
   "cover": {
-   "dmg": 0.88,
-   "loose": 8,
+   "dmg": 0.86,
+   "loose": 2,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "mombasa/car/cs": {
+  "digest": "395ba6342db8d17a8aab453f",
+  "lead": 2193.3,
+  "car0": [
+   1381.91,
+   942.6
+  ],
+  "cover": {
+   "dmg": 0.46,
+   "loose": 4,
    "rescues": 0,
    "repairs": 0
   }
