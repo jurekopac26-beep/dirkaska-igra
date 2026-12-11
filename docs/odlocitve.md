@@ -129,6 +129,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Občutek hitrosti pri kameri za avtom: zavrnjeno.** Odločitev uporabnika 15. 11. 2026 ob ~1.45 prek Mateja: »ne dajej na main«; PR #680 je zaprt, pogled 58° ostane. Tema je zaprta in izbrisana iz »Načrtovano« (`docs/vrsta.md`); ne začni je znova, dokler uporabnik ne reče drugače.
 - **Največ 6 odprtih tem na račun:** odločitev uporabnika 7. 11. 2026. Šteje račun, ki temo vodi (stolpec Račun v `docs/vrsta.md`, sicer dnevno stanje na tabli). Pri 6 ali več račun teme dokončuje po vrsti, dokler ne pride pod 6; osnutke zapre samo po odločitvi uporabnika. Izjema »kratek PR s pravili ali dokumenti« velja za PR, ki gre na `main` isti dan.
 - **Pospešitev vrste (Matej 18. 11. 2026 ob 19.15, komentar 6987073576, OWNER):** (1) rdeč krog ali konflikt = preskok, PR na konec vrste, popravi ga nova seja s kodo; (2) najprej majhni PR brez konfliktov, PR s konflikti (#671, #605) pozneje; (3) konflikte takoj, čakajoči PR sam spoji svež `main`; (4) brez ponavljanja krogov, konflikti samo v žigih, seznamih testov in kazalu se spojijo brez novega kroga; (5) dnevno stanje: število združenih PR in povprečen krog v minutah; (6) brez prostega teka: račun v zaostanku brez dela, ki bi prehitelo vrsto, začne sejo na Opusu (partyslo: Ljudje ob progi ali Realizem E), Fable počaka na reset (pet 3.00). Ocena: vse proge (43 + 17 iz #756 + #619) na `main` pet 20. 11. ali sob 21. 11. Zapis: `docs/vrsta.md`, Pravila; `docs/varcevanje.md`, Poraba.
+- **Poraba 100 % 25 h pred iztekom, obrazec /143 (Matej 4. 12. 2026 ob ~3.15; nadomeščeno z O-6-3, 6. 12.: spet 24 h, /144):** »Do 25h pred porabo naj pride do 100%«; cilj = 100 × ure od reseta / 143; pod ciljem seje dodajaj (največ 10), dokler poraba ne pride nad cilj. Isti dan: »Umakni pravilo do reseta brez sej s kodo« — jure.kopac26 sme imeti seje s kodo. (Nadomeščeno z O-6-3.)
 - **Poraba 100 % 24 h pred iztekom, obrazec /144 (uporabnik 15. 11., potrjeno 19. 11. 2026, v veljavi):** Matej, tabla #382, komentar »Matej (jure.kopac26), čet 19. 11., 2.12« (OWNER): »vsak račun porabi 100 % ~24 h pred resetom (cilj = 100 × ure od reseta / 144), kot je uporabnik odločil že 15. 11. ob ~10.08. Obrazec /156 (12 h) iz komentarja 6985139187 (18. 11.) ne velja več.« **Enkratna izjema samo ta teden: partyslo** porabi 100 % 12 h pred resetom, do čet 19. 11. ob 15.00 (reset pet 3.00); od naslednjega tedna 24 h tudi za partyslo. Pravilo »do 10 sej ob zaostanku več kot 5 točk« ostane, meri se proti /144. Roki tedna in tabela: `docs/varcevanje.md`, »Poraba«.
 - **Poraba 100 % 24 h pred iztekom (15. 11.; 18. 11. nadomeščeno z /156, 19. 11. spet v veljavi):** odločitev uporabnika 15. 11. 2026 ob ~10.08 (v pogovoru z Matejem): »Novo pravilo za vse racune. Vse tokene moramo 100% iskoristiti 24h predno pride do reseta.« Cilj = 100 × (ure od reseta) / 144; nadomesti spodnje pravilo 12 h in izjemo 6 h za jure.kopac26. Tabela rokov in luknje: `docs/varcevanje.md`, »Poraba«.
 - **Izjema croatiadata 15. 11. (enkratna):** odločitev uporabnika 15. 11. 2026 ob ~10.25: »Croatiadata naj izjemoma ker se ni iskoristila nacrtovanih tokenov danes iskoristi 100% tokenov do 10h pred resetom. Zato odpri na croatiadata se 10 novih sej«. Croatiadata porabi ostanek do ned 15. 11. ob 12.59 (reset ob 22.59) z 10 sejami s kodo hkrati (izjema od največ 2); prevzame proge z znamenitostjo #2–#10 (Livingstone, Isalo, Mombasa, Hiva, Gana, Kambodža/Laos, El Jem, Portobelo, Butan) in dokončanje Luande #711; jure.kopac26 in biketraveler teh ne začneta. Po 12.59 velja spet pravilo 24 h. **Podaljšanje:** odločitev uporabnika 15. 11. 2026 ob ~11.10 (klikljiva izbira): »Podaljšaj do 18.00«, ker seje ob 10.33 še niso tekle; izjema velja do 18.00 (zadnji potisk do 17.45, nato predaja v opis PR), ostanek do reseta croatiadata porabi za svoj Realizem, nedokončane proge prevzame jure.kopac26 po 18.00 (tabla, komentar 6893454360). Livingstone #719: uporabnik je izbral možnost 2 »Čez most v Zimbabve«.
@@ -207,6 +208,7 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 ## Pred izidom: NEUPORABNO
 - Odločitve uporabnika 9. 11. 2026 ob ~21.10 (zbirna veja C, začetek 9. 11. 2026 zvečer; `docs/vrsta.md`, »Načrtovano«): testne proge, pokala »Domači pokal« in »Kratke proge« (»Skrij ju«), vse misije (»Vse misije iz igre«) in nova mapa (»Ne gre v 1.0«).
 - Različica 2.0: odločitev uporabnika 9. 11. 2026 ob ~22.30: »nova mapa in misije ter vse kar spada zraven nove mape pusti za kasneje za verzijo 2.0 ta bo izsla sele kasneje, sedaj je prioriteta fizika in grafika« (pri fiziki samo trki, »Seje«).
+- **Prelet pred startom v 2.0:** odločitev uporabnika 9. 12. 2026 ob 18.12 prek Mateja (UKAZ 18.12): »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet proge pred svežim kronometrom (`def.fly`, `Render.pkFly`) se ne dodaja novim progam; preleti v meniju ostanejo.
 - Nove proge tečejo naprej: odločitev uporabnika 9. 11. 2026 ob ~22.47: »Proge tečejo naprej«; partyslo dela nove proge kot doslej, cilj 70 pravih prog do 23. 12. ostane. Po progah partyslo dela grafiko: G Rastje in teren ter predelavo prog (odločitev uporabnika 10. 11. 2026 ob ~22.30 prek Mateja, tabla, komentar 6779831019; razporeditev v `docs/realizem.md`, »Čas in vrsta«).
 - Orodje za napake in testni denar (`?denar`, sklop 8) ostaneta do zamrznitve 23. 12. 2026.
 
@@ -224,12 +226,43 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 ## Promet Južne Amerike
 - Odločitev uporabnika 29. 11. 2026 (biketraveler): »Naredi 12 novih vozil, ki se bodo vozila v prometu v državah Južne Amerike, podobna 12 najpopularnejšim vozilom v Južni Ameriki. Vsako vozilo z Opusom v svoji seji. Vozila so v prometu, niso za dirkanje, uporabnik jih ne more izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo.« Postopek, vozila in stanje: `docs/promet-juzna-amerika.md`; osnova veja `promet-ja/osnova`, vozila prek zbirne veje `promet-ja/zbirna`.
 
+## Odločitve 4. 12.
+
+Pravila 4. 12. 2026 (seja Pravila, račun jure.kopac26); kratke vrstice so v `CLAUDE.md`.
+
+- **h-01** Združevanje: do 6 pripravljenih PR hkrati na `main`.
+- **h-02** golden/perf samo na `main` po združitvi.
+- **h-03** novih PR ne odpiramo, dokler je odprtih več kot 100.
+- **h-04** največ 15 odprtih PR na račun.
+- **h-05** dve seji Združevanje: proge in ostalo.
+- **h-06** Združevanje tudi ob 23.30 in 3.30.
+- **h-07** posnetki pred/po samo na zbirnih PR, z oznako.
+- **h-08** predogled strani samo za zbirne in pripravljene PR.
+- **h-09** PR brez lastnika: seznam na kanalih, zapri po 24 h s komentarjem, veja ostane.
+- **h-10** ob 5.00 v predaji števec (odprti PR, včeraj na `main`, proge na `main` / 70, napoved datuma); cilj 10 na dan; manj kot 5 na dan dva dni zapored = pomoč Združevanju.
+- **p11** namestnik Združevanja je biketraveler, ko Združevanje molči več kot 3 h.
+- **p12** golden po progah: naloga za partyslo.
+- **p13** osnutke brez commita 14 dni zapremo s komentarjem, veja ostane.
+- **p14** pred zagonom vsake seje preveri odprte PR in seje za iste proge (obvezno za vse račune).
+- **p15** lokalno `menu.test.mjs` samo za spremenjeno progo; celoten na zbirnih in ponoči.
+- **p16** #1468 rok 24 h.
+- **p17** podaljšanja Llogara, Dadès, Bâlea, Ella prevzame croatiadata.
+- **p18** po resetu 6. 12. druga seja Fable max na ločenem delu trkov (testi in posnetki).
+- **p19** `CLAUDE.md` največ 60 vrstic; podrobnosti v razdelku »Pravila iz `CLAUDE.md`« spodaj (dolge vrstice skrajšane, pomen enak).
+- **p20** vsako nedeljo po zelenem nočnem krogu oznaka `teden-NN` na `main`.
+- **Realizem za vse proge (uporabnik 4. 12. 2026, stran Odločitve realizma):** »Realizem prog - naredi vse predloge«; realizem (`docs/realizem.md`) velja za vse nezamrznjene proge, ne samo za 15; izbrani predlogi: zvestoba (orodje in opozorilni test), presek ceste, sonce na jugu, plastni rob, žive meje in zidovi, sledi gume, oprema dirkališč, snežne zaplate; višinski modeli (21 prog) in kamnina (Sentinel-2) čakajo na razširitev omrežja. Samo po virih; fizika vožnje, potek in dolžina prog ostanejo.
+- **Meja vsebine 1.0 (uporabnik 4. 12. 2026):** »Zaenkrat ne delamo vec novih prog in novih avtov. 45 avtov in 70 prog naj bo meja«; novih prog in avtov ne začenjamo, obstoječe se posodablja (realizem); nadomesti cilj 50 avtov.
+- **Začeti avti (uporabnik 4. 12. 2026, 19.25):** »Dokončaj še vse avtomobile, ki so načeti, ne glede na to, koliko je omejitev. Ne začenjaj novih, samo dokončaj načete.« Začetih 13 avtov v 7 PR (#685, #1276, #1278, #1293, #1302, #1501, #1502) dokončamo, čeprav preseže mejo 45; novih avtov ne začenjamo.
+- **Prenos #1327 (1.–2. 12.)**: v to vejo spojeni O-1-14/15/28/32, O-2-1/2/13–16, V16, `docs/lastniki.md`, `docs/zaloga.md`, predloga PR; pri nasprotju velja 4. 12. (obrazec 25 h /143). Odprto za Mateja: (1) ~~meja sej 30/2 (O-2-2) ali 10/2 iz vrstice 4. 12.~~ rešeno: 30 (uporabnik 4. 12., spodaj); (2) števec h-10 »proge na `main` / 70« proti O-1-14 (obstoječe proge, posodobljene); (3) h-03 (nad 100) proti O-2-13 (cilj pod 80); (4) skrajšanje na ~20 pravil (#1378) nadomešča p19 (največ 60 vrstic).
+
 ## Pravila iz `CLAUDE.md`: celotno besedilo (stanje 17. 11. 2026)
 
 Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev uporabnika 17. 11. 2026 ob 17.05, komentar 6953506391); pravila se niso spremenila, `CLAUDE.md` ima kratko obliko in sklic sem. Razdelki so enaki kot v `CLAUDE.md`.
 
 ### Proge
 - Ime »Kraj, Država« (država v slovenščini; kraj = zemljepisno ime, ne dirkališče, prireditev ali podjetje): `js/tracks/<id>.js`, `js/lang.js`, `README.md`, `docs/proge/`, `docs/igra.md`.
+- **O-6-3 Cilj porabe: 100 % 24 h pred resetom, vsi računi** (Matej, 6. 12. 2026 ob ~13.00, klepet koordinacije jure.kopac26, dobesedno »Ne pozabi cilj je na vseh ravunih da pridemo do 100% porabe 24h pred resetom«): cilj = 100 × ure od reseta / 144 (168 h − 24 h). Pod ciljem do 30 sej s kodo hkrati, nad ciljem nobene nove (O-6-1); 30 je zgornja meja, ne cilj; tekočih sej ne ustavljaj. Nadomešča 25 h /143 (4. 12.).
+- **O-6-2 Zamrznjene proge niso na seznamih urejanja** (odločitev uporabnika 6. 12. 2026 ob ~12.40, dobesedno: »Preveri vse proge ki so zamrznene, in jih odstrani iz seznama urejanja. Teh prog se ne ureja bodi pozoren da ne delamo tega in izgubljamo tokene po nepotrebnem«): proge s `test: true` ali `pending: true` so odstranjene iz `docs/realizem.md`, `docs/dodelava-prog.md` in `docs/vrsta.md`; nobena seja jih ne ureja, ocenjuje ali zanje odpira PR. Pred zagonom seje za progo preveri `js/tracks/<id>.js` na `main`. Stanje 6. 12. (46): baldy, bangsaen, beartooth, bigsur, cpalace, dades, detroit, espinazo, gora, gozd, greatalpine, grom, hafit, haivan, hotham, irishtown, iroha, jezero, kudowa, london, longford, longyearbyen, marrakesh, maunakea, medvode, moki, monaco, monterey, mountbuller, mulholland, newcastle, ouninpohja, palomar, rio, riverside, riviera, sani, sogeri, suzuka, toronto, toskana, townsville, troisrivieres, uncompahgre, vrsic, zurich. Jezero in Toskana morata še delovati (samo popravek, če se pokvarita).
 - **Zamrznjene** do izbrisa pred izidom (23. 12. 2026) oz. izbire: testne (`test: true`) in na odločanju (`pending: true`); nobena seja jih ne spreminja (varovalo `tests/testne-proge.test.js`; `--dovoli` samo ob izrecni prošnji uporabnika). Urejaj samo prave proge. Delovati morata Jezero (privzeta proga, avtošola, testi) in Toskana. Testi čez vse proge testne preskočijo; za slike pred/po vzemi Spa, Belgija.
 - Iz države samo **ena** nova proga, preveri `docs/proge-po-drzavah.md` (tudi v odprtih PR); dve ali več brez izbire = na odločanju. Sever (Norveška, Švedska, Danska, Finska): zima; finska je Koli.
 - Nova proga: 1–5 km, ovinkasta, zanimivosti do 60 m ob cesti, seznam potrdi uporabnik; **izletna cona**: ograja, zid, hiše ali prepad do ~3 m od asfalta na več kot pol dolžine = se ne začne (izjema mestne proge in 4 proge s prepadom, 13. 11.: Kali Gandaki, Musandam, Limalimo, Darvaz, z ograjo na strani prepada). Padec čez rob samo na Killarju.
@@ -256,6 +289,18 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Lokalno samo `npm run test:related`, uspešnih ne ponavljaj; krog na GitHubu po vrsti spremembe; celoten krog samo na zbirnih vejah in ponoči samo na `main` (ena zbirna veja na temo, en krog, en pregled); če je `main` zjutraj rdeč, ga najprej popravi ena seja, šele nato združevanje (O-1-14, 1. 12. 2026). Nove proge samo prek `tools/proga-podatki.py` in obstoječega vzorca testov.
 - PR odpri ob začetku dela kot osnutek; »Ready for review« šele med prvima dvema v `docs/vrsta.md`. **Združevanje vodi seja Združevanje** (po vrsti, svež `main`, zeleni krogi); seja s kodo se ne naroči na PR. Pravila enkrat na dan v en PR.
 - Največ 6 odprtih tem (pri 6 nove ne začni, predlagaj, kaj zapreti) in **30 sej s kodo hkrati na račun** (O-1-28, Matej, 1. 12. 2026: »30 naj bo nova zgornja meja«; vsi računi do 30 sej, dokler niso nad ciljem porabe, O-1-27; prej 10 od 16. 11.; 30 je zgornja meja, ne cilj: število določa poraba, kakovost pred hitrostjo; **račun nad pričakovano porabo največ 2**, pod ciljem sme več; biketraveler do reseta 3, tretja je Trki; izjema croatiadata do 20 sej do 22. 11.; jure.kopac26 glej Tabla; dodatne seje najprej vodijo končano delo do `main`); pred zagonom `list_sessions` in odprti PR.
+- **Hitri krog CI traja največ 30 minut** (UKAZ 23.40): hitri krog za PR in `main` (O-8-8) ne sme preseči 30 minut.
+- **UKAZ 1.45 (Matej, 9. 12. 2026, #1627, komentar 7536135948; izbral vseh 10 predlogov, veljajo takoj):**
+  1. **Zaloga z zaklepom:** pred zagonom seje na PR (ali issue) dodaj oznako `v-delu:<račun>`; PR z oznako drugega računa ne jemlji. Partyslo (Združevanje) v dnevni PR s pravili doda tabelo »Zaloga« v `docs/vrsta.md`.
+  2. **UKAZ:** vsak ukaz se začne z »UKAZ <ura>« in ima oštevilčene naloge s številkami PR; odgovor: `UKAZ <ura>: tečeš X — <tema>`; ukaz brez odgovora se ob naslednjem urnem preverjanju ponovi.
+  3. **Rezervne naloge brez CI**, ko seja čaka: posodobitev lastnih zastarelih osnutkov, raziskava kraja za naslednjo dodelavo, slike za kartice, popravki iz pregleda PR.
+  4. **Stalna področja:** biketraveler kariera, grafika, svetovna lestvica in polovica prog; partyslo Združevanje, Trki in polovica prog; croatiadata realizem, garaža, proge po državah.
+  5. **Zaloga vsaj 2× preostala poraba:** če nalog zmanjka, javi v pošto »zaloga prazna«; koordinacija Mateja dodeli nove v isti uri, ne šele ob 5.00.
+  6. Največ **4 »Ready for review« na račun na dan.
+  7. Pred »Ready« lokalno `npm run test:related`; rdeč PR gre iz svežnja ven in ne ustavi drugih.
+  8. »Ready« samo za PR **brez sporov z `main`**: vejo pred oznako posodobi seja sama.
+  9. CI največ **2 hkratna zagona na račun**; `golden.yml` požene **samo Združevanje**.
+  10. **Svežnja ob 5.00 in 17.00** (če je vrsta CI prosta); vprašanja Mateju na kartice v dveh paketih, ob 8.00 in 20.00; med čakanjem na odgovor seja vzame nadomestno nalogo iz zaloge (točka 3).
 - Pred združitvijo: spoji svež `main`, povezani testi, zadnji krog na `main` in nočni krog zelena (500 ponovi enkrat); rdeč `main` najprej popravi; po združitvi obvesti seje iz zbirke `cakanje`. PR na istih datotekah gredo drug za drugim; majhne spremembe iste teme v en PR.
 - Uporabnikovi popravki: čez dan jih pošilja Mateju, do 5.00 jih zbira, ob 5.00 gredo kot en sveženj v zbirno vejo dneva; »prednost« gre na začetek vrste. »Ok« na predogledu samo za grafiko, trke in meni; drobni popravki gredo na `main` po zelenih testih (`docs/odlocitve.md`, Postopek).
 - **Najprej odločitev, nato koda**: proga, meni, grafika ali nova funkcija se začne šele, ko uporabnik potrdi seznam, skico ali sliko na strani Odločitve; pripombe na isti predogled gredo seji v enem sporočilu in se popravijo v enem krogu.
@@ -266,7 +311,8 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - **Predaja vseh sej (tudi s kodo) pri ~80 tisoč konteksta**; kratka predaja, nova seja, stara se ustavi. Velikih sej ne budi po več kot 1 h mirovanja: nova seja s predajo.
 - **Model**: Opus za zasnovo, kodo, proge, meni, popravke (mehanski popravki prog: imena, oznake, slike za meni, dokumenti na Sonnetu); Fable 5.2 za grafiko in fiziko; **Trki samo Fable 5.2** (ko je porabljen, počakajo). **Rutina (koordinacija, Združevanje, obvestila, zbiranje) samo Haiku/Sonnet.** Spori, dokumenti, vrsta in Združevanje: Sonnet, napor medium. Modela in napora sredi seje ne menjaj. Napor high, max samo za trke, grafiko, težke napake, zasnovo. **Varčuj Fable na partyslo, biketraveler, croatiadata** (O-1-11, Matej, 1. 12. 2026): novih Fable sej ni, razen za zatikanje igre z več avtomobili (gneča #1319), dokler ni rešeno; tekoče končajo korak s commitom in predajo.
 - **Več agentov samo za trke**: do 5 agentov, preverjanje z več agenti **enkrat**, na koncu teme pred `main`; vmes in drugje en agent. Tok teče **v kosih** (agent do ~30 min, največ 2 hkrati, najdbe sproti v commit; prekinjen tok se ne ponovi enak): `docs/varcevanje.md`, »Tokovi v kosih«.
-- **Poraba 100 % 24 h pred iztekom** (vsi računi, od 15. 11.; cilj = 100 % × ure od reseta / 144; `docs/varcevanje.md`, »Poraba«): pod ciljem seje dodajaj (največ 30, O-1-28, 1. 12. 2026; prej 10), nad ciljem nobene nove.
+- **Poraba 100 % 24 h pred iztekom** (vsi računi; O-6-3, 6. 12.; 4.–6. 12. je veljalo 25 h /143; cilj = 100 % × ure od reseta / 144; `docs/varcevanje.md`, »Poraba«): več kot 5 točk pod ciljem seje dodajaj (največ 30), do 5 točk 2, nad ciljem nobene nove (O-1-28, O-2-2; uporabnik 4. 12.: »30 je zgornja meja«, spodaj).
+- **30 je zgornja meja (uporabnik 4. 12. 2026 ob ~11.25, klepet koordinacije croatiadata):** dobesedno »Spremeni da je 30 zgorna meja«. Potrdi O-1-28 in O-2-2: zgornja meja sej s kodo hkrati na račun je **30** (ne 10); stara vrstica »največ 10« ne velja več. Pogoji porabe ostanejo (več kot 5 točk pod ciljem do 30, do 5 točk 2, nad ciljem nobene nove); 30 je meja, ne cilj; kakovost in varčevanje ostaneta.
 - **Seje pod ciljem porabe (O-2-2, Matej, 2. 12. 2026 ob 8.15, koordinacija jure.kopac26; objavljeno v #1160):** račun, ki je **več kot 5 točk pod ciljem porabe**, sme imeti do **30** sej s kodo hkrati (prej do 10); **do 5 točk pod ciljem** ostaneta 2; **nad ciljem** nobene nove. 30 je zgornja meja, ne cilj. Posodobljeno v `CLAUDE.md`, »Postopek« in »Seje«.
 - **Odprte teme pri računih z do 30 sejami (V16, Matej, 2. 12. 2026, koordinacija jure.kopac26):** pri računih, ki smejo imeti do 30 sej s kodo (več kot 5 točk pod ciljem porabe, O-2-2), se omejitev 6 odprtih tem dvigne. Številka še ni potrjena: **predlog 10** (privzeto), Matej jo potrdi ali spremeni na strani Odločitve; do potrditve velja 10 samo za take račune, sicer ostane 6.
 - **Varčevanje 2. 12.** (O-1-32, Matej, 2. 12. 2026 ob ~1.20: »1-5, 7, 9, 10«; 6 in 8 ne): ena tema, ena seja; lokalni testi do 20 min, brskalniški v CI; nestabilni testi najprej (#1083); veja nad 3 dni se razdeli; golden samo v Actions (`golden.yml`, #1328); predloga poziva; ponedeljska lestvica 5 najdražjih sej; iskanje in veliki izpisi prek podagenta. Podrobnosti: `docs/varcevanje.md`, »Varčevanje 2. 12.«.
@@ -285,6 +331,11 @@ Besedilo pravil pred skrajšanjem `CLAUDE.md` na polovico (točka 17, odločitev
 - Orodje za napake (`js/napake.js`): samo slovenščina, sklopa 0 in 8 odložena; slik in seznamov napak ne shranjuj.
 - `docs/kazalo.md`: samo »Na kratko«, ostalo z grepom; velikih datotek ne beri v celoti. O progah `docs/proge-pregled.md`. Orodje za napake: `docs/orodje-za-napake.md`.
 - Žetoni: odločitve enkrat v docs; slike samo za vprašanja in ob koncu (≤300 KB); opis PR do ~20 vrstic. V `docs/vrsta.md` celica do ~2 stavka, starejše v `docs/arhiv/vrsta-zgodovina.md`.
+
+### Dopolnitve 4. 12. (celotno besedilo skrajšanih vrstic)
+- **Model**: Opus za zasnovo, kodo, proge, meni; Fable 5.2 za grafiko in fiziko; Trki samo Fable 5.2; rutina samo Haiku/Sonnet; spori, dokumenti, vrsta, Združevanje Sonnet medium. Modela in napora ne menjaj; max samo trki, grafika, težke napake, zasnova. Težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli (od 18. 11.).
+- **jure.kopac26**: po resetu v nedeljo 22. 11. ob 10.00 največ 2 seji, samo Trki #608 (Fable, max; zažene opravilo po urniku). Delo prevzeli: partyslo Združevanje in proge, biketraveler #569 pred Trki, grafika in fizika, croatiadata #679, #663, #688, #672, #657, #666.
+- **Tabla**: croatiadata 2.15, 8.15, 14.15, 20.15; komentar konča z nogo `---` / `_Generated by [Claude Code](https://claude.ai/code)_`; koordinacija partyslo ob 21.00 napiše 5-vrstični povzetek na stran Odločitve.
 
 ## Prenos iz zaprtih PR (O-2-12): odločitve 27.–28. 11. 2026
 
@@ -343,3 +394,54 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 ## O-2-16 (2. 12. 2026, Matej)
 - **Usklajevanje računov (velja takoj)**: PR ima oznako `v-delu:<račun>`, brez commita 2 h je zaklep prost; proste teme v `docs/zaloga.md`, lastniki v `docs/lastniki.md`; vrstice na tabli začnejo z ZAHTEVA / PREVZEMAM / PREDAJAM / KONČANO in številko PR.
 - Opis PR ima razdelek »Predaja« (narejeno, testi, ostane; do 5 vrstic). Vsaka koordinacija ima opravilo na 2 h, ki dopolni seje do meje. Proste teme dobi račun z največ rezerve do cilja; velike teme se razdelijo (ena seja = en PR); ob 5.00 teme dneva razdeli koordinacija jure.kopac26.
+
+## Tapini, medalje (3. 12. 2026, Matej)
+- **tapini-medalje = 1** (stran Odločitve, 3. 12.; komentar v PR #1208): časi medalj Tapinija se preračunajo iz avtopilota ×1,02. Izvedeno v `js/tracks/tapini.js` (commit 583dc89): suho 44/47/50 s, dež 46/48/51 s; po podaljšavi na 0,98 km (9. 12., PR #1691) isto pravilo: suho 87/91/98 s, dež 88/92/99 s.
+
+## Odločitve 5. 12. 2026 (Matej potrdil 10 predlogov »za delo brez podvajanja in z manj žetoni«)
+
+### O-2-17: pravila dela (seja Pravila, račun jure.kopac26; kratke vrstice so v `CLAUDE.md`)
+- **1** `CLAUDE.md` skrajšan na ~40 vrstic (37). Datirane naloge (p16–p20, »4. 12.«) in imena računov pri nalogah so spodaj (»Prenos iz `CLAUDE.md`«); pomen pravil je enak, nadomešča p19 (največ 60 vrstic).
+- **2** `docs/vrsta.md` je edini vir lastništva: ena tema = ena vrstica (račun, veja, PR, stanje); seja vrstico zasede, preden začne. `docs/lastniki.md` in `docs/zaloga.md` nista več vir (nadomešča O-2-16 glede lastnikov; oznaka `v-delu:<račun>` na PR ostane).
+- **4** Odločitve enkrat na dan, v eni predstavitvi s slikami in kliki (`docs/vprasanja.md`); nadomešča zbiranje ob 10.30, 14.30 in 23.00.
+- **5** Predaja v 5 vrsticah: veja, PR, narejeno, naslednje, odprte odločitve; predloga `docs/predaja.md`, orodje `tools/predaja.mjs --kratko`.
+- **6** Model se določi ob zagonu seje: rutina Haiku/Sonnet, težko delo Fable/Opus; modela med sejo ne menjamo.
+- **8** Testi v treh ravneh: lokalno povezani (`npm run test:related`); v CI brskalniški; ponoči na `main` celoten krog in golden. Rdeč `main` popravi ena seja.
+- **9** Združevanje dvakrat na dan v stalnem oknu: rebase, testi, združitev v paketu. Seje s kodo ne rebasajo in ne spremljajo PR (nadomešča `subscribe_pr_activity` pri sejah s kodo). Ure okna Matej ni določil: privzeto obstoječi 23.30 in 3.30 (h-06); koordinacija jih lahko premakne.
+- **10** (**nadomeščeno z O-6-1**, 6. 12.: pod ciljem do 30 sej) Največ 4 teme na račun; nova tema šele, ko je prejšnja na `main`. Od 15. 12. samo proge in popravki (O-28-3). Ker je tema = seja s kodo, to nadomešča zgornjo mejo 30 sej (O-1-28, O-2-2), omejitev 6 odprtih tem in predlog 10 (V16); poraba (cilj ure/143) še odloča, ali račun sme začeti novo temo.
+- Številke 3 in 7 predlogov v tej veji niso zapisane (orodja).
+
+### O-2-18: Matejeve odločitve 5. 12. (dobesedno povzete)
+- **Izid**: priprava po 23. 12.
+- **Play**: testerji že so.
+- **Realizem**: potrditev po skupinah s slikami 12. 12.
+- **Actions**: če ne teče, na `main` z lokalnimi testi kot doslej.
+- **Reset**: v petek partyslo (samo tam je Fable, tam tudi trki).
+- **Lestvica**: Cloudflare do 9. 12. (#1391 M1).
+- **Trki #608**: nova semena, Medvode izjemoma dovoljen.
+- **Tapini**: 46 gledalcev sprejeto.
+- **Pikes #1526**: »Ovinek pod vrhom«.
+
+### O-5: Matejeve odločitve 5. 12. (ena vrstica na odločitev; nadomeščajo starejše)
+- **O-5-1** Dadès: možnost B, podaljšanje na 7,46 km; zamrznjena proga (`pending: true`) se spremeni samo z `--dovoli dades`.
+- **O-5-2** Bâlea: možnost A, podaljšanje ~5 km do slapa. Opomba: veja `proge/balea-podaljsanje` ima 4,96 km do jezera, ne do slapa; odprto vprašanje (predaja).
+- **O-5-3** Luanda: brez zidu ob obali (Marginal).
+- **O-5-4** #666 promet: ok.
+- **O-5-5** #1420 (Telefon: LOD dreves in stavb) se zapre; zapre Združevanje ali Matej, ne seja Pravila.
+- **O-5-6** Skupina do 30 sej hkrati na račun (30 je zgornja meja, ne cilj).
+
+### O-6: Matejeve odločitve 6. 12. (nadomeščajo starejše)
+- **O-6-1** Seje s kodo hkrati na račun (Matej, 6. 12. 2026 ob ~12.45, klepet koordinacije jure.kopac26, dobesedno »Ce je racun pod ciljem dela do 30sej«): račun **pod ciljem porabe** (cilj = 100 × ure od reseta / 144, O-6-3) sme imeti **do 30** sej s kodo hkrati; **nad ciljem** nobene nove. Pasu »do 5 točk pod ciljem 2 seji« ni več. Nadomešča O-1-28, O-2-2, O-2-17 točko 10 (»največ 4 teme«), O-2-23 in V16. 30 je zgornja meja; tekočih sej zaradi porabe ne ustavljamo; ena proga ali tema = ena seja, pred zagonom preveri odprte PR in veje (brez podvajanja).
+
+### Prenos iz `CLAUDE.md` (celotno besedilo vrstic, premaknjenih ali skrajšanih 5. 12.)
+- **Izletna cona, izjeme**: mestne proge, Kali Gandaki, Musandam, Limalimo, Darvaz (z ograjo na strani prepada, 13. 11.); še Envalira, Tapini, Mapileng, Sa Calobra, Tianmen, O-2-1. Padec čez rob samo Killarney.
+- **Verigi prog** (`docs/gorske-proge.md`, `docs/nove-proge.md`) ustavljeni (O-1-14, 1. 12.); avti: novih ne začenjamo, dokončaj začete (#1302), nato samo izboljšave obstoječih (O-1-15). Cilj 1.0: obstoječe proge, posodobljene (prej 70 prog), 45 avtov (meja, 4. 12.; začete avte dokončamo ne glede na mejo).
+- **Račun jure.kopac26** (4. 12.): seje s kodo dovoljene po pravilu porabe; Trki #608 samo Fable, max (opravilo po urniku). Delo prevzeli: partyslo Združevanje in proge; biketraveler #569, grafika, fizika; croatiadata #679, #663, #688, #672, #657, #666.
+- **Rok in naloge 4. 12.**: #1468 24 h (p16); podaljšanja Llogara, Dadès, Bâlea, Ella croatiadata (p17); po resetu 6. 12. druga seja Fable max za trke (testi, posnetki; p18); golden po progah partyslo (p12); vsako nedeljo po zelenem nočnem krogu oznaka `teden-NN` na `main` (p20). Matej 5. 12.: trke vodi partyslo (urnik v `docs/vrsta.md`).
+- **Dodelava prog** (O-28-6): ena prava proga = ena seja z lastno raziskavo kraja; stolpec »Račun« v `docs/dodelava-prog.md`; po 15. 12. samo proge in popravki (O-28-3); Giza 5–10 km (O-28-5). Proge na `main` čim prej; nova mapa in misije do 2.0 zaustavljene; vsaka proga svoja raziskava in značaj.
+- **Poraba**: 100 % 24 h pred iztekom, cilj = 100 × ure od reseta / 144 (O-6-3, 6. 12.; 4.–6. 12. 25 h /143). Varčuj Fable (O-1-11): gneča #1319, dokler ni rešeno; težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli (od 18. 11.).
+- **Postopek (skrajšano)**: veja nad 3 dni se razdeli (O-1-32); celoten krog samo na zbirnih vejah (ena na temo, en pregled) in ponoči samo na `main`; `menu.test.mjs` samo za spremenjeno progo (p15); nove proge prek `tools/proga-podatki.py`; »Ready for review« med prvima dvema v `docs/vrsta.md`; Združevanje vodi seja Združevanje; namestnik biketraveler, ko Združevanje molči več kot 3 h (p11); števec ob 5.00 (h-10); varčevanje: deset pravil 22. 11. (`zetoni-5`: zastareli PR, slike enkrat na skupino, vprašanja enkrat na dan).
+
+## UKAZ 18.12 (9. 12. 2026, Matej)
+
+- **Preleti proge pred startom gredo v 2.0**: »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet Bathursta pred dirko (en krog, napisi START … CILJ, `pkFly` na zaprti progi) je odstranjen iz #1723; za 2.0 ostane v zgodovini veje `dodelava/bathurst-merilo` (commit e907b30c).
