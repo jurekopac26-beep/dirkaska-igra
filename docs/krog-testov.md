@@ -142,3 +142,4 @@ Nestabilna `m45` in `cars-ui`: fiksni zamiki zamenjani s čakanjem na stanje (za
 - **Preskok po imenih spremenjenih datotek** (samo `.md` proti prejšnjemu commitu): odtis primerja vso kodo z že preverjeno, zato zajame tudi
   združitev na `main` in ne zgreši kode, ki je prišla iz drugega pull requesta. Razvrstitev po vrsti spremembe (9. 11. 2026) zato na `main` primerja
   z zadnjim uspešnim krogom, ne s prejšnjim commitom.
+- **Zaščite pull requesta** (9. 12. 2026, Matej): posel `Zaščite` v `tests.yml` (`tools/ci-zascite.js`, test `tests/ci-zascite.test.js`; tečejo tudi osnutki) zavrne PR, katerega commit spremeni `tests/golden/**`, pa ga ni napisal `golden.yml` (avtor github-actions[bot], zadeva »golden: osvežitev (Actions)«; O-1-32), in commit s sporočilom z imenom modela (CLAUDE.md). `posnetki.yml` teče samo na PR z oznako `posnetki` (in ročno na veji, primerja z `main`).

@@ -1,17 +1,20 @@
 # Posnetki pred/po ob pull requestu (sklop 15 v docs/orodje-za-napake.md): tools/shot.mjs --nabor posname nekaj pravih prog (NABOR v
 # tools/shot.mjs in prave proge, ki jih sprememba spreminja) na main in na veji, pokonci in ležeče, ter jih primerja. Slike (pred, po,
 # primerjava) so v artefaktu, kratek povzetek z deležem spremenjenih pikslov v povzetku posla. Samo ob spremembi igre (ne dokumentacije).
+# Samo zbirni PR (veje zbirna/…, zbirka/…; 10. 12. 2026) z oznako `posnetki` (CI zaščite, Matej 9. 12. 2026) ali ročni zagon (workflow_dispatch na veji: primerja z main); push na main ne zažene ničesar.
 name: Posnetki pred/po
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths: ['index.html', 'sw.js', 'js/**', 'css/**', 'assets/**', 'fonts/**', 'tools/shot.mjs', 'tests/browser/lib.mjs', '.github/workflows/posnetki.yml']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# (druga oznaka na PR dobi svojo skupino: ne prekine tekočih posnetkov)
 concurrency:
-  group: posnetki-${{ github.ref }}
+  group: posnetki-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'posnetki' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -19,7 +22,7 @@ jobs:
     name: Posnetki pred/po
     # Samo pripravljeni in zbirni PR (h-07, h-08; 5. 12. 2026, Matej): osnutki ne zasedajo strojev.
     # (Matej 10. 12. 2026, h-07: samo zbirni PR, veje zbirna/… in zbirka/…; posamezni PR ne zasedajo strojev)
-    if: ${{ !github.event.pull_request.draft && (startsWith(github.head_ref, 'zbirna/') || startsWith(github.head_ref, 'zbirka/')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && (startsWith(github.head_ref, 'zbirna/') || startsWith(github.head_ref, 'zbirka/')) && contains(github.event.pull_request.labels.*.name, 'posnetki') && (github.event.action != 'labeled' || github.event.label.name == 'posnetki')) }}   # (O-8-8: samo pripravljeni PR; oznaka posnetki)
     runs-on: ubuntu-24.04
     timeout-minutes: 30   # (nabor traja lokalno ~3 min, na CI nekaj več)
     steps:
@@ -32,7 +35,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: node tools/shot.mjs --nabor --pred HEAD^1 --out posnetki
+      - if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: git fetch --quiet --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+      - run: node tools/shot.mjs --nabor --pred "$PRED" --out posnetki
+        env:
+          PRED: ${{ github.event_name == 'workflow_dispatch' && 'origin/main' || 'HEAD^1' }}
       - id: slike
         if: ${{ !cancelled() && hashFiles('posnetki/povzetek.md') != '' }}
         uses: actions/upload-artifact@v4
