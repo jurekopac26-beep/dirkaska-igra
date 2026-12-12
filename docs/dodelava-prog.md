@@ -94,7 +94,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Canaries, Sveta Lucija (`canaries`) | Lasten svet (`world-canaries.js`): deževni gozd, vas ob zalivu, palme, morje, zvok (#1238); `dodelava/canaries-2` (#1646): 9 imen po OSM (Anse La Verdue na 2,73 km po odločitvi A 6. 12., razgledišče, Nad zalivom), svetla barva avtov, prelet proge (`def.fly`, 9. 12.). | 3 | #1018, #1141, #1238, #1646 | biketraveler, jure.kopac26 |
 | Vaoala, Samoa (`vaoala`) | V #1237: lastno obcestje (`js/world-vaoala.js`), 7 zanimivosti, deževni gozd v dveh pasovih, obala pod cesto po OSM (greben, plitvine, mangrove), napisi na preletu (`fly`). Čaka združitev. | 3 | #1237 | biketraveler |
 | Mã Pí Lèng, Vietnam (`mapileng`) | Na veji `dodelava/mapileng` (#1236) zaprto: lasten svet `world-mapileng.js`, kanjon Nho Quế, terase, 8 krajev s stavki, prelet (`def.fly`), zapornica (`def.gates`). Manjkajo senčila in svetloba (grafika). Krajev je 8, ne 15: OSM do 60 m od proge drugih krajev nima (9. 12.; jama Pai Lung ~350 m, razgledišče 14304229305 ~100 m). | 2 | #1153 | biketraveler |
-| Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov. Manjka rastje (paket G), opis je kratek. | 2 | #1166 | |
+| Pikes Peak (makadam), ZDA (`pikesg`) | Svet je Pikes Peakov; rastje po pasovih (skupni gozd + rumeni bor, ta od 6. 12. tudi na asfaltu), opis daljši. Ostane pot (odloči Matej). | 4 | #1166, #1246 | croatiadata |
 | Kotor, Črna gora (`kotor`) | Zaliv in staro mesto imata lasten svet (OSM, 2597 hiš, obzidje), 14 zanimivosti (vse do 60 m po OSM) in prelet proge. Lastnega obcestja OSM ne podpira; ostane grafika morja in hiš. | 2 | #1150, #1240 | croatiadata |
 | Furka, Švica (`furka`) | Skupni prelaz z obcestjem, 9 zanimivosti z vrsticami. Na veji narejeno: Ronski ledenik od blizu (obrisi OSM, višine swissALTI3D), lasten zvok višine (`js/sfx-furka.js`), Muttbach, jezero iz OSM, stari sneg (preverjeno 8. 12.). Čaka ok. | 1 | #1132, #1154, #1252 | partyslo |
 | Gudauri, Gruzija (`gudauri`) | Skupni prelaz z obcestjem (702), 7 zanimivosti z vrsticami. Manjkata lasten teren Kavkaza in zvok. | 2 | #1018, #840, #1154 | |
@@ -123,7 +123,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Santo Antão, Zelenortski otoki (`santoantao`) | Svet 637 vrstic, vse glavne točke. Zvok kraja narejen (#1244, v zbirki #1323). Svetloba po kraju narejena (oblak pasata na grebenu, #1637; jakost čaka Mateja). | 1 | #1190, #1019, #1323, #1637 | croatiadata |
 | Ngorongoro, Tanzanija (`ngorongoro`) | Svet 1049 vrstic. Manjkata pas rastja ob robu kraterja in lasten zvok. | 1 | #1164 | biketraveler |
 | Killar, Indija (`killar`) | Svet 1224 + obcestje 388 vrstic. Ima vse razen lastnega zvoka in številk ovinkov. | 1 | #1130, #1128, #1124, #1121, #1165 | biketraveler |
-| Pikes Peak, ZDA (`pikes`) | Merilo. Manjkata rastje (paket G) in daljši opis. | 1 | #763, #758 | |
+| Pikes Peak, ZDA (`pikes`) | Merilo. Rumeni bor v najnižjem pasu (6. 12., #1246); manjka daljši opis. | 1 | #763, #758 | |
 
 ## Čaka PR (nove proge, še niso na `main`)
 

@@ -24,10 +24,15 @@
   let PK = null;                               // per-build data: sample hash, far-field grids, terrain height grid, pads, lake
   const PKN = { i: -1, d: 1e9, dd: 1e9, lat: 0, h: 0, hn: 0 };   // pkNear: nearest sample, its distance and lateral offset, distance beyond the barrier, blended and exact road height
   const PKCOL = [0, 0, 0];
+  // the ground hues of both roads (Pikes Peak's north and east slopes, 38.835-38.935 N, 104.955-105.11 W): Copernicus Sentinel-2 L2A of 13. 8. and
+  // 2. 9. 2025 (tile 13SDD), the medians of ESA WorldCover 2021's classes per height band of the Copernicus DEM, divided by their luma (gamma 1/2.2):
+  // mont: the grassland among the trees at 2800-3400 m (0.336/0.315/0.273; tree cover 93-98 % of the band), alp: the alpine grassland at
+  // 3600-4100 m (0.372/0.336/0.29; 71 % of it, bare ground 15-17 %, moss and lichen 7-10 %), top: the bare granite above 4100 m (0.457/0.388/0.332; 77 %)
+  const PKS2 = { mont: [1.062, 0.995, 0.863], alp: [1.089, 0.984, 0.849], top: [1.136, 0.965, 0.825] };
   function pkPrep() {
     const N = T.N, M = 520; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
-    const P = PK = { bx0: x0, bx1: x1, bz0: z0, bz1: z1, pads: [], lk: null };
+    const P = PK = { bx0: x0, bx1: x1, bz0: z0, bz1: z1, pads: [], lk: null, s2: true };   // (s2: the ground in Sentinel-2's hues, both the gravel and the paved road, decision 9. 12.; pkCol)
     x0 -= M; x1 += M; z0 -= M; z1 += M; P.x0 = x0; P.z0 = z0;
     // every 2nd road sample (and the last one) in a hash grid
     P.cx0 = Math.floor(x0 / PKHC); P.cz0 = Math.floor(z0 / PKHC); P.ncx = Math.floor(x1 / PKHC) - P.cx0 + 1; P.ncz = Math.floor(z1 / PKHC) - P.cz0 + 1; P.cells = new Array(P.ncx * P.ncz);
@@ -143,6 +148,9 @@
     r = lerp(r, 0.57 + m * 0.08 + sq, sc); g = lerp(g, 0.51 + m * 0.06 + sq, sc); b = lerp(b, 0.47 + m * 0.05 + sq * 0.8, sc);
     const st = sstep(0.8, 0.6, ny) * 0.9;
     r = lerp(r, 0.62 + m * 0.06, st); g = lerp(g, 0.53 + m * 0.05, st); b = lerp(b, 0.48 + m * 0.04, st);
+    if (P.s2) {   // both roads ('pikes', 'pikesg', realism package G): the ground's own brightness, in the hue Sentinel-2 sees there (PKS2)
+      const l = 0.299 * r + 0.587 * g + 0.114 * b, A = PKS2.mont, B = PKS2.alp, C = PKS2.top, t = tun, u = sstep(287, 378, h) * tun, w = lerp(0.65, 0.75, tun);
+      r = lerp(r, l * lerp(lerp(A[0], B[0], t), C[0], u), w); g = lerp(g, l * lerp(lerp(A[1], B[1], t), C[1], u), w); b = lerp(b, l * lerp(lerp(A[2], B[2], t), C[2], u), w); }
     if (h > 322) { const sn = sstep(330, 445, h); let c = h > 330 ? sstep(0.72 - 0.22 * sn, 0.8 - 0.22 * sn, P.n4(x * 0.8 + 50, z * 0.8)) : 0;
       const cv = (pkGround(x + 8, z) + pkGround(x - 8, z) + pkGround(x, z + 8) + pkGround(x, z - 8)) / 4 - h;   // > 0 in a hollow
       c = Math.max(c, sstep(0.3, 1.3, cv) * sstep(322, 365, h) * sstep(0.25, 0.55, q) * sstep(3, 9, dd));
