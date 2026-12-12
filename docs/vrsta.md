@@ -177,6 +177,8 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | Nova proga: Armenija (ena proga iz države; 2–3 predlogi ceste na strani Odločitve) | partyslo (rezerva croatiadata) | raziskava 25. 11. |
 | Orodje za prekrivanje `tools/prekrivanje.mjs` (odprti PR z isto progo ali datoteko, račun lastnika; `docs/odlocitve.md`, »Brez dvojnega dela«, točka 3) | croatiadata | #1089 osnutek, test OK 25. 11. |
 | Nova proga: El Castaño, Venezuela (rezerva uporabnika 13. 11.; pot in zanimivosti na kartici Odločitve, veja `proga/el-castano`) | partyslo (rezerva croatiadata) | v delu od 25. 11. |
+| Nov avto SOVA 55 (klasika, dirkalna barchetta iz 50-ih, `js/cars/sova.js`); barva rdeča (Matej, stran Odločitve, 4. 12.) | jure.kopac26 (prevzem od biketraveler) | osnutek; dokončevanje 4. 12. (Matej 19.25: načeti avti se dokončajo) |
+| Nov avto MROŽ E (električni, pickup 4x4, `js/cars/mroz.js`); barva ledeno modra (3. 12.) | jure.kopac26 (prevzem od biketraveler) | osnutek; dokončevanje 4. 12. (Matej 19.25: načeti avti se dokončajo) |
 | `test:related`: nadaljevanje po prekinitvi, razporeditev (`tests/run.js`, veja `ci/related-pospesi`) | biketraveler | PR #1541, CI zelen; ukaz Mateja 9. 12. »HITREJE« |
 
 ## Vrsta (vrstni red od 7. 11. 2026 ob 17.00)
@@ -217,6 +219,10 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.22 | #1236 | Dodelava: Mã Pí Lèng, Vietnam (`dodelava/mapileng`) | biketraveler | popravek rdečih testov; svež `main` spojen 9. 12. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
+| 10.27 | #1512 (vsebuje #1508) | Garaža: osnova podrobnih modelov (#1508) in šest malih avtov na visoki stopnji (`garaza/detajl-mali`) | biketraveler | **odobril uporabnik 4. 12.** (#382, komentar 7397280663); svež `main` spojen; garažni in povezani testi v Nodu zeleni; #1508 gre na `main` z njim, nato se #1508 zapre. |
+| 10.28 | #1530 | Garaža: podrobni modeli še 10 avtov (`garaza/detajl-ostali`); notranjost se riše samo ob odprti plošči ali škodi (odločitev 4. 12.), prvi pogled 82 klicev namesto 113 | biketraveler | osnutek, `garage` in `garaza-detajl` zelena; »Ready for review« ob mestu med prvima dvema. |
+| 10.29 | #1181 | Garaža: barvanje po plošči `an_barvanje`: steklena kletka s stebri in lučkami v novi barvi, meglica od zgoraj, rob s kapljicami po bokih (Matej, O-27-12, #1161); veja `grafika/garaza-barvanje`, samo komora in barva | biketraveler (O-2-17; začel partyslo) | osnutek; 2. 12. usklajen s svežim `main`; pred »ok« slike prej in potem na strani Odločitve. |
+| 10.30 | #1084 | Garaža: animacije 2 (#546, po 8 ploščah; `garaza/animacije-2`): možnost 1, deli z regala z obema rokama (vzmeti, amortizerji, stabilizatorji, zamašek, dim gum) | biketraveler | osnutek, možnost 1 narejena, svež `main` spojen 3. 12.; `js/garage3d.js` spreminja tudi #1181 (barvanje), kdor gre na `main` drugi, spoji. |
 | 10.27 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (`tools/opis-pr.js`) | biketraveler | Ready 9. 12.; spojen z `main`, testi zeleni. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
 | 10.27 | #673 Prvi zagon: stikalo jezika | Na zaslonu »Prvič na cesti« stikalo Slovenščina · English ob naslovu in slike na vseh izbirah (izbira B, »ok« 28. 11.). | biketraveler (O-2-17) | 9. 12.: svež `main` spojen, ožji krog; ostalo CI, Ready. |

@@ -1842,7 +1842,50 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const T = race.track, dr = typeof Render !== 'undefined' && Render.dirtOf ? Render.dirtOf(P) : null, km = (T.open ? T.raceLen || T.len : T.len * Math.min(race.laps || 1, 30)) / 1000;
     g.cond = { clean: r3((dr != null ? 1 - dr : q(c0.clean)) - 0.04), body: r3(((P.repairN || 0) > 0 ? 1 - P.dmg : Math.min(q(c0.body), 1 - P.dmg)) - 0.01),
       engine: r3(q(c0.engine) - 0.01 - 0.005 * Math.min(4, km / 4) - (P.dmg >= 0.6 ? 0.03 : 0)) };
+    careerSkoda(P, id);
     careerSave();
+  }
+  // the damage the car came home with, for the garage to show (docs/garaza-detajl.md): career.skoda[id] = { dmg, cona, lost, kolesa, praske };
+  // knocks not repaired since (the garage's bodywork service clears it) add up: the worst of each zone, every part lost; repaired in the
+  // pits: only what it finished with
+  const SK_DEL = { bumperF: 'odbijac-spredaj', bumperR: 'odbijac-zadaj', hood: 'pokrov-motorja', trunk: 'pokrov-prtljaznika', fenderL: 'blatnik-levo', fenderR: 'blatnik-desno', quarterL: 'bok-levo',
+    quarterR: 'bok-desno', doorL: 'vrata-levo', doorR: 'vrata-desno', mirrorL: 'ogledalo-levo', mirrorR: 'ogledalo-desno', wing: 'spojler', spoiler: 'spojler' };
+  const SK_STEKLO = ['steklo-spredaj', 'steklo-zadaj', 'steklo-levo', 'steklo-desno'], SK_LUC = ['luc-spredaj-levo', 'luc-spredaj-desno', 'luc-zadaj-levo', 'luc-zadaj-desno'];
+  function skodaOf(P, prej, st) {
+    const r2 = (v) => Math.round(clamp(Number.isFinite(v) ? v : 0, 0, 1) * 100) / 100, dz = P.dz || [], PT = Core.partsOf(P.m), lost = [], kolesa = [false, false, false, false];
+    const s = { dmg: r2(P.dmg), cona: { spredaj: r2(dz[0]), zadaj: r2(dz[1]), levo: r2(dz[2]), desno: r2(dz[3]), streha: r2(P.roofDmg) }, lost, kolesa, praske: 0 };
+    for (const k in P.lost || {}) { const pt = PT[k]; if (pt && pt.wh != null) kolesa[pt.wh] = true; else lost.push(SK_DEL[k] || k); }
+    for (let k = 0; k < 4; k++) { if (P.winOut && P.winOut[k]) lost.push(SK_STEKLO[k]); if (P.lightOut && P.lightOut[k]) lost.push(SK_LUC[k]); }
+    s.praske = r2(0.6 * Math.max(dz[0] || 0, dz[1] || 0, dz[2] || 0, dz[3] || 0) + 0.6 * (P.dmg || 0));
+    if (isObj(prej) && !((P.repairN || 0) > 0)) { const pc = isObj(prej.cona) ? prej.cona : {};
+      s.dmg = Math.max(s.dmg, r2(prej.dmg)); s.praske = Math.max(s.praske, r2(prej.praske)); for (const k in s.cona) s.cona[k] = Math.max(s.cona[k], r2(pc[k]));
+      if (Array.isArray(prej.lost)) for (const n of prej.lost) if (typeof n === 'string' && n.length < 40) lost.push(n);
+      if (Array.isArray(prej.kolesa)) for (let k = 0; k < 4; k++) if (prej.kolesa[k]) kolesa[k] = true; }
+    s.lost = lost.filter((n, i) => lost.indexOf(n) === i).sort();
+    const nic = s.dmg < 0.01 && s.praske < 0.01 && !s.lost.length && !kolesa.some(Boolean) && !Object.keys(s.cona).some(k => s.cona[k] >= 0.01);
+    const d = st ? dirkaOf(P, st, !((P.repairN || 0) > 0) && isObj(prej) && isObj(prej.dirka) ? prej.dirka : null) : null;
+    if (nic && !(d && d.k >= 0.005)) return null; if (d) s.dirka = d; return s;
+  }
+  // the car exactly as the race finished it (st: Render.stanjeOf, the race's view), for the garage to build it the same (Render.garageState):
+  // its knocks (udarci: the view's own, in order; the career's old ones of the race before taken from that race's, pd), the core's parts,
+  // lamps, panes, wheels off and roof, the dirt (k: the renderer's dirtU, blato: its mud's share) and the scratches as they were
+  function dirkaOf(P, st, pd) {
+    const r3 = (v) => Math.round(clamp(Number.isFinite(v) ? v : 0, 0, 1) * 1000) / 1000, b4 = (a) => [0, 1, 2, 3].map(k => a && a[k] ? 1 : 0), m4 = (a, b) => [0, 1, 2, 3].map(k => r3(Math.max(a && a[k] || 0, b && b[k] || 0)));
+    const ok = (e) => isObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && e.amt > 0;
+    let ud = (Array.isArray(st.udarci) ? st.udarci : []).filter(ok); if (pd) ud = (Array.isArray(pd.udarci) ? pd.udarci : []).filter(ok).concat(ud.filter(e => !e.old));
+    while (ud.length > 96) { let j = 0; for (let k = 1; k < ud.length; k++) if (ud[k].amt < ud[j].amt) j = k; ud.splice(j, 1); }
+    const lost = Object.keys(P.lost || {}).concat(pd && Array.isArray(pd.lost) ? pd.lost.filter(n => typeof n === 'string' && n.length < 40) : []);
+    const d = { k: r3(st.k), blato: r3(st.blato), scr: r3(st.scr), udarci: ud, lost: lost.filter((n, i) => lost.indexOf(n) === i).sort(), luc: b4(P.lightOut), okna: b4(P.winOut),
+      wl: (P.wreck && P.wreck.wl | 0) | (pd ? pd.wl | 0 : 0), roof: r3(Math.max(P.roofDmg || 0, pd && pd.roof || 0)), dmg: r3(Math.max(P.dmg || 0, pd && pd.dmg || 0)), dz: m4(P.dz, pd && pd.dz), cd: m4(P.cd, pd && pd.cd) };
+    if (pd) { d.luc = d.luc.map((x, k) => x || (pd.luc && pd.luc[k]) ? 1 : 0); d.okna = d.okna.map((x, k) => x || (pd.okna && pd.okna[k]) ? 1 : 0); }
+    if (P.lamp1) d.lamp1 = P.lamp1 | 0; if (Array.isArray(st.strgi)) d.strgi = st.strgi.map(r3); if (st.xOn) d.xOn = 1;
+    return d;
+  }
+  function careerSkoda(P, id) {
+    if (!isObj(career.skoda)) career.skoda = {};
+    const st = typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null;
+    const s = skodaOf(P, career.skoda[id], st); if (s) career.skoda[id] = s; else delete career.skoda[id];
+    if (!Object.keys(career.skoda).length) delete career.skoda;
   }
   function carBuy() {
     const M = Core.MODELS[S.car], pr = Core.CAREER.car[M.id] || 0;
@@ -7344,7 +7387,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (prviCan()) { Shramba.keep('tdgp-prvi', '0'); prviShow(); }   // (Prvič na cesti: a new player's first start; shown again at the next start until skipped or the first race is driven)
       // offline play and the newest version when online (sw.js); a service worker needs http(s), not a local file
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
-      window.__game = { get startCam() { return { v: scV, t: Render.startCam.t, lim: Render.startCamLim() }; }, startCamForce: (v) => { scForce = v | 0; }, comm: Comm, get ver() { return gameVer(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get pkFly() { return pkF.on ? { t: phaseT, k: pkF.k } : null; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
+      window.__game = { skodaOf, get startCam() { return { v: scV, t: Render.startCam.t, lim: Render.startCamLim() }; }, startCamForce: (v) => { scForce = v | 0; }, comm: Comm, get ver() { return gameVer(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get pkFly() { return pkF.on ? { t: phaseT, k: pkF.k } : null; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
         get quick() { return quick && { q: Object.assign({}, quick.q), done: quick.done }; }, get saver() { return saverOn(); }, set batLow(v) { batLow = !!v; renderSettings(); }, get screen() { return screen; }, get recFlags() { return recd ? recd.flags.map(f => Object.assign({}, f)) : null; }, S, onAction, pause, resume,
         get qual() { return qual && { id: qual.id, cr: qual.cr, seed: qual.seed, rain: qual.rain, sims: qual.sims ? qual.sims.k : 0, n: qual.nAI, lap: qual.lap, grid: qual.res ? qual.res.grid : 0 }; },
         get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), auto: autoNoShadows, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check }; },
