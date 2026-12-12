@@ -118,8 +118,12 @@ const BROWSER_JOBS = Math.max(1, Math.min(JOBS, Math.floor(+process.env.TEST_BRO
 // memory2 the heap and the shader programs; another test beside them would only make them slower and their numbers less sure
 // okolje, prvi and redflag too (8. 12. 2026, rdeči brskalniški testi: krog 47091640754 two at once, the same tests green alone on main
 // 5. 12.): okolje counts the race's frames in 30 s (92, at least 100), prvi waits for the game at most 180 s, redflag's autopilot under load
+// telefon and sovoznik too (12. 12. 2026, Stabilnost CI, docs/nestabilni-testi.md 14: red in 14 and 7 rounds from 11. 12. 16.32 UTC, the
+// first after two at once, #1392): telefon counts frames on a CPU slowed 4× (Jezero 2.1-3.9 fps beside another test, at least 4), sovoznik's
+// voice runs by the clock (Rio do Rastro's 40 s drive cleared one caption of two)
 const ALONE = new Set(['browser/perf.test.mjs', 'browser/memory.test.mjs', 'browser/memory2.test.mjs',
-  'browser/okolje.test.mjs', 'browser/prvi.test.mjs', 'browser/redflag.test.mjs']);
+  'browser/okolje.test.mjs', 'browser/prvi.test.mjs', 'browser/redflag.test.mjs',
+  'browser/telefon.test.mjs', 'browser/sovoznik.test.mjs']);
 // two browser tests at once on a GitHub machine (4 processors; one test keeps ~half of them busy): the pair took ~1/1.7 of the time
 // of the two one after another (zastave 64 s and weather 45 s together in 64 s); so with TEST_BROWSER_JOBS 2 a test that does not run
 // alone counts PAR_SPEED times less in its share (a little below the measured 1.7, for a loaded machine)
