@@ -1,6 +1,6 @@
 // Vaoala: an open road with four ways to drive it on one card, as Savusavu (def.modes: the race, the time trial, the duel in the traffic and
-// the run from the police). The road: the real line of the cross-island road south of Apia on Upolu (Samoa), at full scale and about 1.9 km:
-// from the village of Letava (~306 m) up through Vaoala and the rain forest to Tiapapata (~480 m), uphill all the way, no hairpins, left-hand
+// the run from the police). The road: the real line of the cross-island road south of Apia on Upolu (Samoa), at full scale and about 3.3 km:
+// from the village of Letava (~306 m) up through Vaoala, the rain forest and Tiapapata to the Malololelei turn-off (~592 m), uphill all the way, no hairpins, left-hand
 // traffic. Its data as tools/proga/proga.py wrote it and the shared world of the passes (js/world-prelaz.js) reads it: the terrain's rows, the
 // land cover's run-length code (8 classes, forest and bush most of it), the satellite colours (one RGB 5-6-5 per terrain cell near the road),
 // the far view's grid with the sea off the north coast. The open road's traffic is its own mix (def.traffic): cars, pick-ups, buses. A whole
@@ -17,27 +17,27 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 const def = C.TRACKS.find(d => d.id === 'vaoala'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
 
-// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 1.9 km; left-hand traffic; its name as the rules want it
+// 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 3.3 km; left-hand traffic; its name as the rules want it
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic, police), 4 checkpoints, the road 8 m wide, left-hand traffic, named "Kraj, Država"',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && T.w === 4 && def.leftHand === true && def.name === 'Vaoala, Samoa' && def.en.name === 'Vaoala, Samoa',
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join('-')} m, modes ${(def.modes || []).join(',')}`);
-check('track: from ~306 m in Letava up to Tiapapata (~480 m), 1.8-2.0 km', Math.abs(def.alt[0] - 306) < 5 && Math.abs(def.alt[1] - 480) < 5 && T.raceLen > 1800 && T.raceLen <= 2000 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
+check('track: from ~306 m in Letava up past Tiapapata to the Malololelei turn-off (~592 m), 3.1-3.4 km', Math.abs(def.alt[0] - 306) < 5 && Math.abs(def.alt[1] - 592) < 5 && T.raceLen > 3100 && T.raceLen <= 3400 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1 && Math.abs(def.realKm - T.raceLen / 1000) < 0.1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('vaoala'));
 
 // 2. the climb: up all the way (no dip worth the name), the top at the finish where its sign says, at the sign's altitude; no hairpins; the
-// HUD knows Letava, Vaoala, the forest and Tiapapata at the finish
+// HUD knows Letava, Vaoala, the forests, Tiapapata and the Malololelei turn-off at the finish
 {
   let gmax = 0;
   for (let i = T.startIdx; i < T.finishIdx; i++) gmax = Math.max(gmax, Math.abs(T.grade[i]));
   let lo = 1e9, drop = 0;
   for (let i = T.finishIdx; i >= T.startIdx; i--) { lo = Math.min(lo, T.hy[i]); drop = Math.max(drop, T.hy[i] - lo); }
-  const top = T.names.find(q => /^Tiapapata · \d{3} m$/.test(q.n));
-  check('climb: up all the way (nowhere more than 2 m back down), ~170 m in all; the finish\'s sign at its altitude; no hairpins; nowhere steeper than ~12.5 %',
-    !!top && Math.abs(+top.n.match(/(\d+) m$/)[1] - T.altAt(T.hFinish)) < 2 && drop < 2 && !(def.curves || []).length && gmax < 0.125 && T.hFinish - T.hStart > 150,
+  const top = T.names.find(q => /^Odcep za Malololelei · \d{3} m$/.test(q.n));
+  check('climb: up all the way (nowhere more than 2 m back down), ~290 m in all; the finish\'s sign at its altitude; no hairpins; nowhere steeper than ~12.5 %',
+    !!top && Math.abs(+top.n.match(/(\d+) m$/)[1] - T.altAt(T.hFinish)) < 2 && drop < 2 && !(def.curves || []).length && gmax < 0.125 && T.hFinish - T.hStart > 260,
     `${T.altAt(T.hStart).toFixed(1)} -> ${T.altAt(T.hFinish).toFixed(1)} m, back down at most ${drop.toFixed(1)} m, steepest ${(gmax * 100).toFixed(1)} %`);
-  check('names: the HUD and the commentator know Letava, the fruit stalls, Vaoala, its court, the forest, Lamosa and Tiapapata at the finish, each with its lines',
-    T.names.length === 7 && T.names[0].n === 'Letava' && T.names[2].n === 'Vaoala' && T.names.some(q => q.n === 'Gozd nad Vaoalo') && T.names.every(q => q.say && q.say.length >= 2) && T.names[6] === top && top.d > T.raceLen - 30,
+  check('names: the HUD and the commentator know Letava, the fruit stalls, Vaoala, its court, the forest, Lamosa, Tiapapata, the forest above it and the Malololelei turn-off at the finish, each with its lines',
+    T.names.length === 9 && T.names[0].n === 'Letava' && T.names[2].n === 'Vaoala' && T.names.some(q => q.n === 'Gozd nad Vaoalo') && T.names[6].n === 'Tiapapata' && T.names[7].n === 'Gozd nad Tiapapato' && T.names.every(q => q.say && q.say.length >= 2) && T.names[8] === top && top.d > T.raceLen - 30,
     T.names.map(q => q.n).join(' | '));
 }
 

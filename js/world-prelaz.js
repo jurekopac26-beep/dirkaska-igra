@@ -205,7 +205,7 @@
     // Vaoala (Samoa, Upolu): the wet rain forest of the island's central ridge, darker and lusher than the coast's, the gardens, the taro and
     // the banana round the villages, dark basalt in the cuttings under a red-brown soil; the houses' roofs of corrugated iron
     vaoala: {
-      seed: 7710, board: 'TIAPAPATA', sub: 'UPOLU', banner: ['VAOALA', 'UPOLU'], trop: 1,
+      seed: 7710, board: 'MALOLOLELEI', sub: 'UPOLU', banner: ['VAOALA', 'UPOLU'], trop: 1,
       grass: [0.26, 0.48, 0.16], grassDry: [0.4, 0.48, 0.22], grassLush: [0.18, 0.44, 0.13], shrub: [0.11, 0.27, 0.09],
       rock: [0.32, 0.31, 0.3], rockWarm: [0.48, 0.36, 0.28], lichen: [0.32, 0.34, 0.27], scree: [0.5, 0.4, 0.32],
       sat: 0.55, satV: 1.3, snowLine: 9000, snowC: [1.0, 1.02, 1.06],

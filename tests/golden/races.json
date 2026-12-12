@@ -3552,52 +3552,52 @@
  "vaoala/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 59.52,
+  "winner": 98.72,
   "spins": 0,
-  "walls": 1,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "96f43d3ca30851f79651f001"
+  "digest": "5d8bafd692ca9c5c7a24bb56"
  },
  "vaoala/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 72.44,
+  "winner": 121.09,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bdc5720d89f1fbd6d98971a6"
+  "digest": "f1adbf08d6fb9bb95d83a755"
  },
  "vaoala/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 52.15,
-  "spins": 0,
-  "walls": 3,
-  "rescues": 0,
-  "nan": false,
-  "digest": "0498d11a09d0989c2c23b4c3"
- },
- "vaoala/cs/lm": {
-  "finished": 13,
-  "cars": 13,
-  "winner": 52.92,
+  "winner": 86.89,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "894d6746852298823cfb7f28"
+  "digest": "71d2007e0d1e1a6bd19e2b99"
+ },
+ "vaoala/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 88.65,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "fa24f963029634330306a21f"
  },
  "vaoala/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 59.25,
+  "winner": 99.27,
   "spins": 0,
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "00b6f5812f0563d7ffc609ba"
+  "digest": "c4e6eeea523b3e0d8a09e892"
  },
  "krasnahorka/cs": {
   "finished": 13,
