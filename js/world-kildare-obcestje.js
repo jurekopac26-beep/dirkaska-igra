@@ -30,7 +30,12 @@
   const COL = [[0.95, 0.95, 0.97], [1.485, 1.406, 1.247], [1.2, 1.08, 0.86]];   // asphalt, pale gravel (as #854), earth
   const LIFT = [0.052, 0.044, 0.044];   // over the ground: above #854's ribbons (0.03 to 0.042), whose fades the joins cover
   const UVK = [8, 6, 6], LINE = [2.6, 2.6, 2.6], DLIFT = 0.012, DASH = 3, GAP = 9, DHW = 0.05;
-  const STEP = 3, FADE = [0, 20, 6], VERGE = 2.9;
+  const STEP = 3, FADE = [0, 20, 6], VERGE = 2.9, TOL2 = 0.015 * 0.015;
+  const off2 = (p, a, b) => {   // the squared distance of p from the segment a-b
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const t = dd > 0 ? Math.max(0, Math.min(1, (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / dd)) : 0;
+    return (w[0] - t * d[0]) ** 2 + (w[1] - t * d[1]) ** 2 + (w[2] - t * d[2]) ** 2;
+  };
 
   function sections(P, hw) {   // a way's cross sections: mitred at its bends, every STEP m between them
     const n = P.length, seg = [], cum = [0];
@@ -90,10 +95,19 @@
       };
       for (const s of S) s.ok = !onRace(s.x, s.z) && !onLap(s.x, s.z) && !onLap(s.x + s.nx * s.w, s.z + s.nz * s.w) && !onLap(s.x - s.nx * s.w, s.z - s.nz * s.w);
       let any = false;
+      // the sections next to each other joined into one span where the way is at full colour (no fade) and every point of the sections
+      // between lies within 1.5 cm of the line between the span's ends (planar UVs, the one colour: the same surface; #1433, fewer
+      // vertices), at most 32 sections
+      const RS = S.map(s => s.ok ? row(s) : null), flat = S.map(s => fade(s.u) <= 0);
       for (let k = 0; k + 1 < S.length; k++) {
-        const a = S[k], b = S[k + 1];
-        if (!a.ok || !b.ok) continue;
-        const A = row(a), B = row(b);
+        if (!RS[k] || !RS[k + 1]) continue;
+        let e = k + 1;
+        if (flat[k] && flat[e]) while (e + 1 < S.length && e + 1 - k <= 32 && RS[e + 1] && flat[e + 1]) {
+          let fit = true;
+          for (let m = k + 1; m <= e && fit; m++) for (let i = 0; i < NA; i++) if (off2(RS[m][i].p, RS[k][i].p, RS[e + 1][i].p) > TOL2) { fit = false; break; }
+          if (!fit) break; e++;
+        }
+        const a = S[k], b = S[e], A = RS[k], B = RS[e]; k = e - 1;
         for (let i = 0; i + 1 < NA; i++) g.quadUp(A[i].p, A[i + 1].p, B[i + 1].p, B[i].p, [A[i].c, A[i + 1].c, B[i + 1].c, B[i].c], [A[i].uv, A[i + 1].uv, B[i + 1].uv, B[i].uv]);
         metres += b.u - a.u; any = true;
       }
@@ -105,7 +119,11 @@
       const pt = (q, f) => { const x = q.x + q.nx * DHW * f, z = q.z + q.nz * DHW * f; return [x, nrGround(x, z) + lift + DLIFT, z]; };
       const good = q => !onRace(q.x, q.z) && !onLap(q.x, q.z);
       for (let u0 = GAP / 2; u0 + DASH <= U; u0 += DASH + GAP) {
-        const m = Math.ceil(DASH / 1.5);
+        const m = Math.ceil(DASH / 1.5), q0 = at(u0), q1 = at(u0 + DASH);
+        if (m === 2 && good(q0) && good(q1) && good(at(u0 + DASH / 2)) && fade(u0) <= 0 && fade(u0 + DASH) <= 0 &&
+          [1, -1].every(f => off2(pt(at(u0 + DASH / 2), f), pt(q0, f), pt(q1, f)) <= TOL2)) {   // (a dash on one plane: one quad)
+          g.quadUp(pt(q0, 1), pt(q0, -1), pt(q1, -1), pt(q1, 1), [LINE, LINE, LINE, LINE]); dashes++; continue;
+        }
         for (let q = 0; q < m; q++) {
           const ua = u0 + DASH * q / m, ub = u0 + DASH * (q + 1) / m, qa = at(ua), qb = at(ub);
           if (!good(qa) || !good(qb)) continue;
