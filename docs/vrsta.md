@@ -252,6 +252,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.27 | #1509 | Mokra cesta B (`grafika/mokra-cesta`) | biketraveler | Ready 9. 12.; ni med prvima dvema, ostane po vrsti v paketu Združevanja do Matejevega »ok«. `cesta.test.mjs` potrdi CI. |
 | 10.27 | #1619 | Zbirna obcestje: #1535 in #1536 (obcestje B, brez podatkov v OSM), samo docs (`zbirna/obcestje`) | biketraveler | odprt, ni osnutek; `stamp --check` OK, `test:related` 10/10; prvotna PR (zaprta) vrstic nimata več. |
 | 10.28 | #1692 | Dodelava: Envalira, Andora (`dodelava/envalira-0912`) | jure.kopac26 | odprt, ni osnutek; `envalira.test.js` 12/12, `menu.test` 322/322, `stamp --check` OK. |
+| 10.27 | #1618 | Zbirka: zelene dodelave biketraveler 8. 12. (#1260 Koror, #1254 Porto Moniz, #1541 test:related, `js/avti-realizem.js` iz #1591 »Avti za dirko A«; `zbirna/dodelave-bt-8-12`) | biketraveler | svež `main` spojen 9. 12., golden iz `main` (osveži `golden.yml`); »Ready for review« ob mestu med prvima dvema. |
 | 10.28 | #1569 | Dodelava: Sosnová, Češka (komentator `comm.introOne`, dež `rainP: 0.35`; `komentator/sosnova`) | biketraveler | Ready for review; merge `main` brez sporov, `stamp --check` OK. |
 | 10.27 | #1617 | Dodelava: Mombasa, Kenija (`mombasa-dodelava`): ulična fronta starega dela, svetilnik Ras Serani, imena po OSM. | biketraveler | Ready for review 9. 12.; prenesen popravek križišč iz #1339 (zaprt), golden po združitvi v Actions. |
 
