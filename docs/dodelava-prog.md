@@ -114,7 +114,7 @@ Večji sveženj PR, ki ga stolpec ne navaja: #608 (Trki). Spreminja datoteke sve
 | Meteora, Grčija (`meteora`) | Na `main` še ni. Svet 133 vrstic, 7 zanimivosti z vrsticami. Skalni stebri in samostani na vrhovih so glavna točka, a brez lastne oblike po DEM; manjka nizek kamnit zid ob prepadu, prelet, zvok in številke ovinkov. | 3 | #1241 | biketraveler |
 | Šipka, Bolgarija (`sipka`) | Na `main` še ni. Svet 93 vrstic, 6 zanimivosti z vrsticami. Kamnit stolp spomenika na vrhu ni dodelan, izvir in znamenje manjkata (ni točke v OSM); brez preleta, zvoka in številk serpentin. | 3 | #1095 | biketraveler |
 | Stavrovouni, Ciper (`stavrovouni`) | Na `main` še ni. Svet 126 vrstic, 6 zanimivosti z vrsticami. Samostan na vrhu je le zanimivost, manjkajo redki borovci in grmičevje po pasovih, nizek zid ob prepadu, prelet in zvok. | 3 | #1092 | biketraveler |
-| Giza, Egipt (`giza`) | Na `main` še ni. Svet 366 vrstic, 7 zanimivosti z vrsticami. Proga ima 9,9 km, več od meje 5 km za nove proge. Manjkajo prelet, lasten zvok (veter, pesek) in številke ovinkov. | 3 | #1212 | biketraveler |
+| Giza, Egipt (`giza`) | Na `main` še ni. Svet 366 vrstic, 7 zanimivosti z vrsticami. Proga ima 9,9 km (O-28-5 dovoli 5–10 km). Dodani prelet, lasten zvok (puščavski veter, pesek) in številke ovinkov (33, po vrsti OSM), redek dež, jasno nebo in prah peska; višine na zaslonu do vrha planote (102 m, 9. 12.). | 3 | #1212 | partyslo |
 | Envalira, Andora (`envalira`) | Svet 232 vrstic na `world-rbring.js`, obcestje iz OSM (prelaška cesta, smučišča, črpalki, daljnovod). 8 mest z vrsticami (#1692: parkirišče, smučišča, prelaška cesta), lasten uvod komentatorja, gamsi. Dan dirke po odločitvi 9. 12. 17.35 (možnost C: ograja, gledalci, redarji, izvleka, prostor ekip) v #1692; reflektorji (`lit=yes`) in opis `docs/proge/envalira.md` sta že na `main`. | 3 | #1692, #1534 | jure.kopac26 |
 | Chapman's Peak, Južna Afrika (`chapman`) | Svet 727 vrstic. DEM s 30 m zgladi pečine nad morjem (`realizem.md`). Zanimivosti 14 iz OSM (več jih OSM do 60 m nima) in prelet (7.–8. 12.); dež po podnebju, odmev od useka, raziskava kamnine (9. 12.). | 2 | #1052, #763, #678 | biketraveler |
 | Ella, Šrilanka (`ella`) | Dodelano v #1631: prelet, zvok `PLACE.ella`, `cloudTh`, most z ograjo. Čaj po OSM samo 250–650 m od ceste (ob cesti gozd), `ella-dodelava.md`. | 2 | #1631 | croatiadata |
@@ -136,4 +136,4 @@ Tatev in Chamarel sta na `main` (#1097, #1091). Ocena ostalih je v tabeli zgoraj
 | Meteora, Grčija (`meteora`) | #1094, #1118, #1241 | biketraveler |
 | Šipka, Bolgarija (`sipka`) | #1095, #1118 | biketraveler |
 | Trebević, Bosna in Hercegovina (`trebevic`) | #1096, #1118, #1241 | biketraveler |
-| Giza, Egipt (`giza`) | #1212 | biketraveler |
+| Giza, Egipt (`giza`) | #1212 | partyslo |
