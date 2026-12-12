@@ -67,6 +67,8 @@
     'Ujem gum': 'Tyre catch', 'Hiter': 'Quick', 'Realen': 'Real', 'Počasen': 'Slow',
     'Kako hitro gume ujamejo potisk vstran po trku: Hiter v 0,6 realnega časa, Realen v realnem, Počasen v 1,6-kratnem (avto dlje drsi vstran). Samo klasična fizika: Nova to naredi s svojimi gumami': 'How quickly the tyres catch a push sideways after a knock: Quick in 0.6 of the real time, Real in the real time, Slow in 1.6 times it (the car slides sideways for longer). Classic physics only: the New one does that with its own tyres',
     'Iskre ob trku': 'Sparks in a knock', 'Ali trk med avtoma sproži iskre in prah (praske na karoseriji ostanejo)': 'Whether a knock between two cars throws sparks and dust (the scratches on the body stay)',
+    'Teža vozil': 'Vehicle weight', 'Teža vozil velja od naslednje dirke.': 'The vehicle weight applies from the next race.',
+    'Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej': 'Every vehicle in the race, yours and the rivals\', is heavier: slower to accelerate, longer to stop, slower to turn in, and a knock moves it less. Normal: the vehicles as before',
     'Slog nove fizike': 'New physics style', 'Običajen': 'Normal', 'Drseč': 'Sliding',
     'Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi': 'For the new physics. Sliding: the car slides further sideways in a quick corner, the tail goes out first',
     'Položaj avta (nižje)': 'Car position (lower)', 'Običajno': 'Normal',
