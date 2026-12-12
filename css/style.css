@@ -1285,6 +1285,14 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
 .res-prvi { border-color: rgba(255,198,41,.45); background: rgba(255,198,41,.08); }
 /* Nastavitve: Samodejne kopije napredka, a copy a row (when, why, the races, the money) with its Obnovi */
 .kop-row .rlbl { flex: 1 1 200px; min-width: 0; }
+/* Nastavitve: Najboljše vožnje, a run a row (its place, time, car, date); a track's Deli 10 najboljših under its runs */
+.nv-row .rlbl { flex: 1 1 200px; min-width: 0; }
+.nv-proga { border-top: 1px solid rgba(255,255,255,.10); }
+.nv-proga > summary { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 0; cursor: pointer; list-style: none; }
+.nv-proga > summary::-webkit-details-marker { display: none; }
+.nv-proga > summary::before { content: '\25B8'; display: inline-block; width: 1em; transition: transform .15s; color: var(--sky); }
+.nv-proga[open] > summary::before { transform: rotate(90deg); }
+.nv-proga > summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 /* Nastavitve, Shranjena igra (profil igralca c2): a row's line below its name (the last file; zamenja trenutni napredek), the copies' number */
 .prof-row .rlbl { flex: 1 1 200px; min-width: 0; }
 .prof-row .rlbl small, #set-kopije summary small { display: block; margin-top: 3px; font: 500 clamp(10px, 2.6vh, 12px)/1.2 var(--f-ui); color: var(--muted); }
