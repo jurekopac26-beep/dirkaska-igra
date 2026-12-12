@@ -44,7 +44,7 @@ try {
     : `from PIL import Image\nImage.open(${JSON.stringify(png)}).convert('RGB').save(${JSON.stringify(path.resolve(out))},quality=84)`;
   execFileSync('python3', ['-I', '-c', py]);
   fs.rmSync(png, { force: true });
-  console.log(JSON.stringify({ out, calls: r.calls, tris: r.tris, verts: r.verts, frames: r.frames, ms: Date.now() - t0, errors: errors.slice(0, 3) }));
+  console.log(JSON.stringify({ out, calls: r.calls, tris: r.tris, verts: r.verts, geo: r.geo, frames: r.frames, ms: Date.now() - t0, errors: errors.slice(0, 3) }));
 } finally {
   await browser.close();
   await srv.close();

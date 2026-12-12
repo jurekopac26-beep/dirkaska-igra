@@ -126,7 +126,8 @@ Ena slika za vsak element zemljevida, v `docs/kariera-atlas/elementi/`. Slike so
 
 ## Stanje (veja `kariera/atlas-podrobno`, PR #1744, 12. 12.)
 - Tema predana računu partyslo (odločitev uporabnika 12. 12.).
-- Izhodišče (1920×1080): 8 klicev risanja, 194 tisoč oglišč; posnetek pred spremembami ni shranjen.
-- Korak 1, napisan, **ni preizkušen** (brez posnetka, brez `npm run test:related`): v `js/kariera-atlas-svet.js` mehke sence dreves in stavb na tleh (`shadowTex`, platno v preslikavi `groundTex`, uniform `shd`, brez novih klicev risanja); okrogle krošnje so grbaste in osenčene (svetle zgoraj, temne spodaj); smreke temne pri dnu, svetle na vrhu. Teksture (skale, sneg, travniki) so nespremenjene.
-- Ni narejeno: korak 2 (podrobna mesta: tribune, boksi, šotori, letališče, tovornjaki), korak 3 (bližnji pogled), višje meje v `tests/browser/kariera-atlas.test.mjs`.
-- Odprto: meja 120 tisoč oglišč je pod že izmerjenimi 194 tisoč, zato je treba določiti, kako se oglišča štejejo.
+- Izhodišče #1573 (1920×1080, 7/9 ★): 8 klicev risanja, 194.003 narisanih oglišč (vsak primerek), 40.835 v geometrijah (vsaka enkrat); slika `primerjava/pred-1573.webp`.
+- **Korak 1 narejen** (12. 12.): mehke sence dreves in stavb na tleh, grbaste krošnje, smreke temne pri dnu; skale svetlo sive z žlebovi po padnici in senčenjem reliefa (sončna stran topla, senčna modra), alpska trava suha in svetla, sneg v zaplatah in po žlebovih, snežna meja nižja na masivu odprtih cest. Vse v teksturi: 8 klicev, 204.663 narisanih oglišč, 40.848 v geometrijah. Slike: `primerjava/korak1-pred-po.webp`, `korak1-nacrt-po.webp`, `korak1-gore-pred-po.webp`. Testi zeleni: 6 povezanih ter brskalniška `kariera-atlas` in `kariera-pot`.
+- Oglišča: `MenuAtlas._R()` vrača `verts` (narisana, vsak primerek; 10 tisoč smrek je 120 tisoč) in `geo` (vsaka geometrija enkrat). Predlog: meja 120 tisoč velja za `geo`, test ostane ≤250 tisoč narisanih (odloči uporabnik).
+- Posnetek: `node tools/atlas-posnetek.mjs <izhod.webp> [--novo] [--primerjava docs/kariera-atlas/zemljevid.webp]`. Na tej veji `npm run test:related` izbere ves krog (551 datotek #1572/#1573 proti `main`), zato z `--files <spremenjene datoteke>` (in `--brskalnik`).
+- Ni narejeno: korak 2 (podrobna mesta: tribune, boksi, šotori; letališče z letalom in helikopterjem; tovornjaki in kontejnerji), korak 3 (bližnji pogled).

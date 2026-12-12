@@ -2,8 +2,8 @@
    18 places as capsules (an icon on the left, the name, one line under it; the F1 style of 26. 11.), the head: the stars to the next stage
    and the coins. A drag moves the view inside the world's bounds; a tap on a capsule: its events (a category or a stage), or its own action
    (MenuAtlas.on(id, fn): the truck depot and the airfield, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
-   with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, PRAGI, PRVENSTVA }. About 6 draw calls, ~41 thousand
-   vertices (the map's limits ~25, ~60 thousand); drawn only while something moves */
+   with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, PRAGI, PRVENSTVA }. 8 draw calls, ~205 thousand
+   vertices drawn (_R().verts, every instance), ~41 thousand in the geometries (_R().geo, each once); drawn only while something moves */
 (function () {
   'use strict';
   /* ---- the open choices (the coordination's page of questions): each one line ---- */
@@ -107,7 +107,7 @@
     const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
-    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;
+    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds;
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
@@ -222,7 +222,7 @@
     _R() {
       if (!R) return null;
       const i = R.r.info.render;
-      return { calls: i.calls, tris: i.triangles, verts: R.verts, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, moving: !!(R.raf || R.drag), frames: R.frames };
+      return { calls: i.calls, tris: i.triangles, verts: R.verts, geo: R.geo, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, moving: !!(R.raf || R.drag), frames: R.frames };
     },
   };
 })();
