@@ -108,8 +108,8 @@ Ko se kak dolg test zelo podaljša (smoke, memory, perf, gfx in world z vsako pr
 1. Iz zadnjih uspešnih krogov (vsaj 3, mešano `main` in pull requesti) vzemi povzetke posla »Igra v brskalniku (k/10)« (vrstice
    `OK  browser/<test> (<s> s)` za `=== summary`).
 2. Za vsak posel izračunaj hitrost: mediana razmerij čas/`SECS` čez teste ≥ 20 s. Čas vsakega testa deli s hitrostjo njegovega posla.
-   Od 2. 12. 2026 tečeta po dva hkrati (vsak ~1,2-krat dlje): `perf`, `memory` in `memory2` tečejo sami v svojem delu, zato njihov
-   čas deli z mediano hitrosti drugih poslov, deljeno z 1,2.
+   Od 12. 12. 2026 spet po en brskalniški test naenkrat (`TEST_BROWSER_JOBS` 1; z dvema hkrati, #1392, so v krogu 48867331708 padli
+   telefon pod mejo sličic ter denar, lang in menu-2 na `page.goto`), test node teče poleg (`TEST_JOBS` 2).
 3. V `SECS` vpiši mediano po krogih (zaokroženo na sekundo), padajoče. `node tests/shards.test.js` preveri, da so deli enako dolgi
    (najdaljši največ 15 % nad povprečjem), `node tests/run.js browser --shard 1/10 --list` izpiše dolžine delov.
 
