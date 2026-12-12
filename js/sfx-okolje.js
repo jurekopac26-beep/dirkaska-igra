@@ -31,7 +31,7 @@
   // cicadas and night crickets, not the 45° N of a track GEO has not)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
   // (Termas de Río Hondo: OSM's start node (tools/riohondo/config.json), the plain's lowest point 277 m (Copernicus GLO-30, RH_H in js/tracks/riohondo.js): the Gran Chaco's cicadas in the summer's day)
-  const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
+  const SEA = new Set(['livorno', 'lombok']);   // (by the sea, without def.sea: its big water is the sea)
   PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
   PLACE.kotor = [42.404, 609];   // (Kotor: the start line, 609 m in Copernicus GLO-30, y = 0; on a line of its own, apart from the other tracks' additions to PLACE)
   // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
