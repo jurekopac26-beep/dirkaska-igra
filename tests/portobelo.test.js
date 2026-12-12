@@ -22,7 +22,7 @@ check('track: »Portobelo, Panama« (English »Portobelo, Panama«), its own wor
   def.name === 'Portobelo, Panama' && def.en && def.en.name === 'Portobelo, Panama' && def.theme === 'portobelo' && def.open && !def.leftHand &&
   (def.modes || []).join(',') === 'race,tt,traffic,police' && T.cpS.length === 4 && !def.test && !def.pending,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, modes ${(def.modes || []).join(',')}`);
-check('track: 2.4-2.8 km of race in the real scale, by the sea (the heights from ~0 to ~14 m)', T.raceLen > 2400 && T.raceLen < 2800 && Math.max(...T.hy) < 15 && Math.min(...T.hy) > -3,
+check('track: 3.7-4.1 km of race in the real scale, by the sea and on into the valley (the heights from ~0 to ~18 m)', T.raceLen > 3700 && T.raceLen < 4100 && Math.max(...T.hy) < 20 && Math.min(...T.hy) > -3,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('portobelo'));
 {
@@ -88,6 +88,18 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('medals: gold < silver < bronze, dry and wet, the rain slower; gold = the stock rally car on the autopilot x 1.01',
     asc(M.cs) && asc(M.wet.cs) && M.wet.cs[0] > M.cs[0] && P.finished && Math.abs(P.finishTime * 1.01 - M.cs[0]) < 1.5,
     `gold ${M.cs[0]} s, autopilot ${P.finishTime ? (P.finishTime * 1.01).toFixed(1) : '-'} s`);
+}
+
+// 6. the climate and the life by the road (docs/proge/portobelo.md): ~2800 mm of rain a year, never snow, the coati and the caiman, and the
+// tropical sound (js/sfx-okolje.js: its latitude in PLACE, the insects all year in TROP, for this road only)
+{
+  const ok = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8'), wo = fs.readFileSync(path.join(__dirname, '..', 'js', 'world-portobelo.js'), 'utf8');
+  const pl = ok.match(/portobelo: \[([-\d.]+), (\d+)\]/), tr = ok.match(/const TROP = new Set\(\[([^\]]*)\]\)/);
+  check('climate: rain half the time, no snow, the coati and the caiman with the egret, the water tanks and the fallen trees',
+    def.rainP === 0.5 && /noSnow: true/.test(wo) && ['egret', 'coati', 'caiman'].every(a => def.zivali.a.includes(a)) && ['waterTank', 'fallenTree'].every(t => def.zivali.t.includes(t)),
+    `rainP ${def.rainP}, animals ${def.zivali.a.join(',')}`);
+  check('sound: Portobelo at ~9.5 deg N by the sea in PLACE, the only road in TROP (no other track changes)',
+    !!pl && Math.abs(+pl[1] - 9.55) < 0.2 && +pl[2] < 20 && !!tr && tr[1].trim() === "'portobelo'", `${pl ? pl[0] : 'no PLACE'}, TROP ${tr ? tr[1] : '-'}`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

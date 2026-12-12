@@ -175,6 +175,16 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `portobelo-dan-dirke`
+
+Portobelo, Panama: dan dirke (`js/world-portobelo-dan.js`, PR #1684). Zaprte stranske ceste (ograjice, stožci, redar ali policist), redarji v jopičih na zunanji strani ostrejših ovinkov, trak ob trdnjavi in skozi staro mesto, ob startu in cilju šotori, rešilec, policijski pick-up in stranišča; vse za ograjo, brez napisov in znamk. Slike: `docs/slike/portobelo-dan-dirke/a.webp`, `b.webp`, `c.webp` (vsaka: start, trdnjava, mesto, cilj). Obremenitev: največ 145 klicev (nespremenjeno), 439 → 445 tisoč oglišč. Kaj naj bo?
+
+1. **A · samo služba**: zapore, redarji, trakovi, start in cilj; brez domačinov ob progi (19 oseb).
+2. **B · služba in mesto (privzeto, priporočeno)**: kot A, v starem mestu domačini na stolih pod senčniki, dva vozička s hrano in stojnica (41 oseb).
+3. **C · več ljudi**: kot B, ob ovinkih še trak in gledalci, šotor pri trdnjavi (73 oseb).
+
+Ok = B.
+
 ### `aguascalientes-dan-dirke`
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.

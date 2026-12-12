@@ -22,7 +22,7 @@ def d2s(d): return S0 + d   # metres after the start line -> along the line
 WIDTHS = [  # [from, to, half width]
     (-S0, 1700, 5.0),      # the coast road along the bay (2 lanes)
     (1700, 2120, 4.7),     # through the old town past the forts (2 lanes, narrower)
-    (2120, S1 - S0, 5.0),  # the bay road east of the town (2 lanes)
+    (2120, S1 - S0, 5.0),  # the bay road east of the town and on toward La Guaira (2 lanes)
 ]
 def widths():
     K = []
@@ -33,22 +33,36 @@ def widths():
 # ---- names on the HUD ({n, d: metres after the start line, say}): places and plain descriptions only (no names of people, events or firms) ----
 NAMES = [
     ('Ob zalivu', 40, ['Along the bay of Portobelo!', 'The bay on the left, the jungle on the right!']),
+    ('Ravnina ob vodi', 330, ['A straight by the water, flat out!', 'The long straight along the bay, keep it pinned!']),
     ('Obalna cesta', 650, ['The coast road, flowing bends by the water!', 'Down the coast road, the hills all green!']),
+    ('Gozdni ovinki', 1080, ['Into the bends under the rainforest!', 'Left, right, left, the jungle right up to the road!']),
     ('Nad zalivom', 1250, ['Up over the bay and down again!', 'A crest above the water, then down to the town!']),
-    ('Trdnjava', 1600, ['Past the old coral-stone fort above the road!', 'The fort on the right, three centuries of it!']),
+    ('Ovinek pod trdnjavo', 1400, ['The big left-hander under the fort, brake now!', 'Hard left under the old walls!']),
+    ('Trdnjava', 1600, ['Past the old coral-stone fort above the road!', 'The fort on the right, its battery down by the water on the left!']),
     ('Staro mesto', 1820, ['Into the old town, houses on both sides!', 'Through the old town, the bay on the left!']),
+    ('Carinarnica', 1900, ['The old customs house on the left, where the king counted his gold!', 'Past the arches of the customs house, nearly four centuries old!']),
     ('Most čez potok', 1980, ['Over the stream and on!', 'The little bridge, keep it straight!']),
-    ('Vzhodni breg', 2250, ['Out along the east of the bay to the finish!', 'The last of the bay, flat out!']),
+    ('Cerkev', 2030, ['The white church and its bell tower on the left!', 'Past the church, out of the old town!']),
+    ('Šola', 2160, ['Past the school, mind the bus stop!', 'The school on the left, the last of the town!']),
+    ('Vzhodni breg', 2250, ['Out along the east of the bay!', 'The last of the town, flat out along the bay!']),
+    ('Ruševine', 2440, ['Old stone ruins in the grass by the road!', 'Ruined walls of coral stone, the bay is nearly behind us!']),
+    ('Hiše ob cesti', 2830, ['A few houses by the road, keep it tidy!', 'Past the houses at the end of the bay!']),
+    ('Dolina Cascajala', 3100, ['Away from the bay, into the valley of the Cascajal!', 'Inland now, the jungle closing in on both sides!']),
+    ('Desni ovinek', 3315, ['A right-hander in the forest, brake!', 'Turn in right, the trees right up to the road!']),
+    ('Proti La Guairi', 3600, ['On toward La Guaira, the finish is near!', 'The road to La Guaira, give it everything!']),
 ]
-EN_NAMES = {'Ob zalivu': 'Along the Bay', 'Obalna cesta': 'The Coast Road', 'Nad zalivom': 'Above the Bay', 'Trdnjava': 'Fortress', 'Staro mesto': 'The Old Town', 'Most čez potok': 'The Stream Bridge', 'Vzhodni breg': 'The East Shore'}
+EN_NAMES = {'Ob zalivu': 'Along the Bay', 'Obalna cesta': 'The Coast Road', 'Nad zalivom': 'Above the Bay', 'Trdnjava': 'Fortress', 'Staro mesto': 'The Old Town', 'Most čez potok': 'The Stream Bridge', 'Vzhodni breg': 'The East Shore', 'Ravnina ob vodi': 'The Waterside Straight', 'Gozdni ovinki': 'The Forest Bends', 'Ovinek pod trdnjavo': 'The Bend under the Fort', 'Carinarnica': 'The Customs House', 'Cerkev': 'The Church', 'Šola': 'The School', 'Ruševine': 'The Ruins', 'Hiše ob cesti': 'The Roadside Houses', 'Dolina Cascajala': 'The Cascajal Valley', 'Desni ovinek': 'The Right-Hander', 'Proti La Guairi': 'Toward La Guaira'}
 
-DESC = ('Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči, čez greben nad vodo, mimo razvalin španske obalne trdnjave '
-        'iz koralnega kamna in skozi staro mesto do vzhodnega brega zaliva. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
-DESC_EN = ('An open road on the Caribbean coast of Panama: along the bay of Portobelo between green hills, over a crest above the water, past the '
-           'ruins of a Spanish coastal fort of coral stone and through the old town to the east shore of the bay. '
+DESC = ('Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči deževnega gozda, čez greben nad vodo, mimo razvalin španske obalne '
+        'trdnjave iz koralnega kamna, skozi staro mesto mimo kraljeve carinarnice z arkadami in bele cerkve z zvonikom ter ob ruševinah ob vzhodnem bregu '
+        'zaliva (zgodovinske utrdbe ob zalivu), nato po cesti proti La Guairi stran od morja v gozdnato dolino Cascajala. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
+DESC_EN = ('An open road on the Caribbean coast of Panama: along the bay of Portobelo between green rainforest hills, over a crest above the water, past the '
+           'ruins of a Spanish coastal fort of coral stone, through the old town past the arcaded royal customs house and the white church with its bell '
+           'tower, and by old ruins along the east shore of the bay (historic forts along the bay), then on along the road toward La Guaira, '
+           'away from the sea into the forested valley of the Cascajal. '
            'A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [60, 63, 68], 'wet': {'cs': [71, 75, 80]}, 'winter': {'cs': [69, 72, 78], 'wet': {'cs': [85, 89, 96]}}}
+MEDALS = {'cs': [90, 95, 102], 'wet': {'cs': [107, 112, 121]}, 'winter': {'cs': [104, 109, 117], 'wet': {'cs': [127, 133, 143]}}}
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
 
@@ -65,7 +79,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 (function () {
   // Portobelo, Panama: an open road on the Caribbean coast (docs/proge/portobelo.md): along the bay of Portobelo between the green hills, over
   // a crest above the water, past the ruins of the Spanish coastal fort of coral stone on the slope to the right (the 17th-18th century fort: the game's
-  // model, assets/landmarks/portobelo.glb, World.znamenitost), through the old town and out along the east shore of the bay: %(km)s km of
+  // model, assets/landmarks/portobelo.glb, World.znamenitost), through the old town and out along the east shore of the bay toward La Guaira: %(km)s km of
   // racing. One card, four ways to drive it (def.modes). They drive on the right in Panama.
   // Centre line: OpenStreetMap (© OpenStreetMap contributors, ODbL) by tools/proga-podatki.py (tools/portobelo/config.json); metres, origin = the
   // first point of the road (the start line 120 m on), x east, z south. GENERATED by tools/portobelo/build.py (edit the names, widths and text there).
@@ -77,13 +91,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const PB_H = [%(luh)s];
   TRACK_DEFS.push({
     look: { fog: 0xcfdcd8, sun: 0xfff3dc, sunI: 1.2, sky: 0x9cc6e4, gnd: 0x4f5f3a, hemiI: 0.66, tint: [1.0, 1.02, 0.97], sat: 1.12, sunOff: [-60, 84, 40], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.96]] },   // Portobelo: a humid tropical morning after the rain, the sun high in the south-east
-    say: 'Portobelo',
-    zivali: { a: ['egret'], t: ['palmHut'] },
+    say: 'Portobelo', rainP: 0.5,   // (Portobelo: ~2800 mm a year, the wet season May-December: World Bank CCKP, README Zasluge)
+    zivali: { a: ['egret', 'coati', 'caiman'], t: ['palmHut', 'waterTank', 'fallenTree'] },   // (the white-nosed coati of the coastal forest, the spectacled caiman of the creeks)
     id: 'portobelo', name: 'Portobelo, Panama', theme: 'portobelo', open: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the 150 m of the narrow road past the line
     halfWidth: 5.0,
     desc: %(desc)s,
-    en: { name: 'Portobelo, Panama', desc: %(desc_en)s, escTo: 'To the east shore' },
+    en: { name: 'Portobelo, Panama', desc: %(desc_en)s, escTo: 'Toward La Guaira' },
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
@@ -93,20 +107,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: %(medals)s,
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
     traffic: { mix: [0.55, 0.2, 0.12, 0.08, 0.05], bike: 3000 },
-    police: { label: 'POLICÍA', band: '#1c3f7a', text: '#ffffff' }, escTo: 'Do vzhodnega brega',
+    police: { label: 'POLICÍA', band: '#1c3f7a', text: '#ffffff' }, escTo: 'Proti La Guairi',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
 %(names)s
     ],
+    // the flyover before the race (render.js places(): [metres after the start line, caption]; -1 the finish)
+    fly: [[0, 'START'], [1400, 'Ovinek pod trdnjavo'], [1600, 'Trdnjava'], [1900, 'Carinarnica'], [2030, 'Cerkev'], [2440, 'Ruševine'], [3100, 'Dolina Cascajala'], [-1, 'CILJ']],
     // the commentator's own lines on this road
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, the bay, the jungle and the old fort, and you start {grid}.", "Here we are by the bay of Portobelo. A race along the water and through the old town, and you line up {grid}."],
-      goPass: ["And away they go along the bay!", "And they're off! Down the coast road!", "The race is on! Next stop, the east shore!"],
-      introPassTT: ["Welcome to {track}! Just you, the bay and the clock.", "Here we are by the bay. {cps} checkpoints between you and the east shore."],
+      goPass: ["And away they go along the bay!", "And they're off! Down the coast road!", "The race is on! Next stop, the road to La Guaira!"],
+      introPassTT: ["Welcome to {track}! Just you, the bay and the clock.", "Here we are by the bay. {cps} checkpoints between you and the road to La Guaira."],
       goPassTT: ["Green light! The clock is running!", "Go! Along the bay and through the town!"],
-      introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first to the east shore wins!", "Here we are by the bay. A duel with {rival} through the traffic. Keep right!"],
-      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the east shore without getting caught!", "Here we are by the bay, and the lights are already flashing. Do not stop!"],
-      escaped: ["You made it to the east shore! The police will have to wait for another day!", "Escaped! Through the old town and away!"],
+      introTraffic: ["Welcome to {track}, and the road is open today! Just you and {rival}, first past the bay and into the valley wins!", "Here we are by the bay. A duel with {rival} through the traffic. Keep right!"],
+      introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get round the bay and into the valley without getting caught!", "Here we are by the bay, and the lights are already flashing. Do not stop!"],
+      escaped: ["You made it out of the bay! The police will have to wait for another day!", "Escaped! Through the old town and away!"],
       summitRecord: ["At the finish! A new personal best, {time}!", "Record run! {time} round the bay!"],
       summitEven: ["At the finish in {time}. That is your record to the thousandth!", "{time}, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best.", "Across the line by the bay. {time}, just {delta} short of the record."],
@@ -155,6 +171,7 @@ HEAD = """/* Portobelo (theme 'portobelo'): the scenery data for js/world-portob
    (0 unknown), kind: 0 house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats]; walls [0 wall,
    1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]]; coast (the land on the left of each line); cliffs (the lower side on the right);
    rail [bridge, tunnel, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind]; bridges [s0, s1] (the road on a bridge);
+   piers [outline]: OSM's piers by the road (man_made=pier, area);
    onRoad [s, kind, x]: OSM's nodes on the lap's own ways (kind 0 a marked pedestrian crossing, x 1 on a primary or secondary road; 1 a stop
    sign, 2 a give-way sign, x the lane the line lies across: 1 the lap's own, -1 the oncoming one). Data: © OpenStreetMap contributors (ODbL 1.0: the
    derived data here under the ODbL 1.0); Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
@@ -175,6 +192,16 @@ def on_road():
             ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
             out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
     return out
+
+# OSM's pier in the bay ~50 m left of the road at ~1550 m (way 670927178: man_made=pier, area=yes; no name, no surface): its nodes [lat, lon],
+# closed. The local extract (tools/proga-podatki.py) left it out; taken from OSM's API on 9. 12. 2026 (© OpenStreetMap contributors, ODbL 1.0)
+PIERS = [[[9.5537822, -79.6591347], [9.5540021, -79.6592759], [9.5539778, -79.6593194], [9.5540075, -79.6593402], [9.5540444, -79.6592859],
+          [9.5540764, -79.6592389], [9.5540413, -79.6592143], [9.554017, -79.6592501], [9.5538048, -79.6591056], [9.5537822, -79.6591347]]]
+
+def frame_xz(lat, lon):   # as tools/proga-podatki.py's Frame: metres from (lat0, lon0), x east, z south (WGS84 radii at lat0)
+    a, f = 6378137.0, 1 / 298.257223563; e2 = f * (2 - f); s = math.sin(math.radians(J['lat0'])); w = 1 - e2 * s * s
+    M, N = a * (1 - e2) / w ** 1.5, a / math.sqrt(w)
+    return [round(math.radians(lon - J['lon0']) * N * math.cos(math.radians(J['lat0'])), 1), round(-math.radians(lat - J['lat0']) * M, 1)]
 
 def build_world():
     P = LINE; M = 800
@@ -218,6 +245,7 @@ def build_world():
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
+        'piers': [[v for ll in pr for v in frame_xz(*ll)] for pr in PIERS],
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'portobelo.js'); open(path, 'w').write(src)
