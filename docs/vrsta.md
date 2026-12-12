@@ -226,6 +226,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 9. 12. | #1605 | Dodelava Cusco, Peru (`dodelava/cusco-2`) | biketraveler | slike s 3D modelom odobrene (»Ok, na main«); CI zelen po spojitvi z `main`, Ready for review. |
 | 10.27 | #1578 | Komentator: Termas de Río Hondo, Argentina (`komentator/riohondo`) | biketraveler | Samo `comm` v `riohondo.js`; PREGLED ok. Če #1267 pride prej, na #1578 en sam blok `comm` s `main`. |
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
+| 10.28 | #1088 | Grafika: rezerva telefonskega proračuna Batangas, Río Hondo (`grafika/rezerva-batangas-riohondo-bt`) | croatiadata | osnutek; pogled nespremenjen, zlate vrednosti 2 prog. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.28 | #663 | Najboljše vožnje: 10 najboljših kronometrov na progo in vreme, deljenje `.rrp` (`najboljse-voznje`) | croatiadata | osnutek, testi zeleni 4. 12. na svežem `main`; »Ready for review« ob mestu med prvima dvema, »Squash and merge«. |
 | 10.29 | #1276 | Nov avto KONDOR GT (super, FR; `avto-kondor`), vzporedno z JAZBEC R in VOLK RS | biketraveler | osnutek; ob konfliktu skupnih seznamov ohrani vrstice vseh treh avtov. |
