@@ -167,7 +167,7 @@ try {
     await gp.addInitScript(() => { try { localStorage.setItem('tdgp-settings', JSON.stringify({ lang: 'en', sound: 0 })); } catch (_) {}
       let L; Object.defineProperty(window, 'Lang', { configurable: true, get() { return L; }, set(v) { const o = v.tr; window.__miss = [];
         v.tr = function (s, ...a) { const r = o.call(this, s, ...a); if (v.cur === 'en' && typeof s === 'string' && /[čšžČŠŽ]/.test(s) && r === o.call(this, s) && r.replace(/\{\d\}/g, '') === s.replace(/\{\d\}/g, '') && !/^[A-ZČŠŽ\s.,·\d-]+$/.test(s) && !/^Vršič/.test(s)) window.__miss.push(s); return r; }; L = v; } }); });
-    await gp.goto(srv.base + '/garaza.html', { timeout: 120000 });
+    await gp.goto(srv.base + '/garaza.html');   // (NAV_MS of lib.mjs's launch: 120 s were too few on 11. 12., two tests at once)
     await gp.waitForFunction(() => { const l = document.getElementById('g-load'); return !l || l.hidden || getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => {});
     await gp.waitForTimeout(1500);
     const g9 = await gp.evaluate(() => {

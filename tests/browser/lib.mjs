@@ -56,9 +56,17 @@ export function pwNote() {
   } catch (_) { return ''; }
 }
 let noted = false;
-export function launch(extraArgs = []) {
+// every page's navigation (page.goto, reload) waits up to NAV_MS, as openGame below, not Playwright's own 30 s (12. 12. 2026, Stabilnost CI,
+// docs/nestabilni-testi.md 14: 12 of 13 page.goto timeouts in CI from 11. 12. were garaza.html at 30 s, in denarnica, darktip, denar,
+// garaza-dirka, two tests at once on a loaded machine; a page that never loads still fails, after 3 min); an explicit timeout still wins
+export const NAV_MS = 180000;
+export async function launch(extraArgs = []) {
   if (!noted && (noted = true) && pwNote()) console.log('NOTE ' + pwNote());
-  return chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...extraArgs] });
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...extraArgs] });
+  const newContext = browser.newContext.bind(browser), newPage = browser.newPage.bind(browser);
+  browser.newContext = async (o) => { const ctx = await newContext(o); ctx.setDefaultNavigationTimeout(NAV_MS); return ctx; };
+  browser.newPage = async (o) => { const page = await newPage(o); page.context().setDefaultNavigationTimeout(NAV_MS); return page; };
+  return browser;
 }
 
 // open the game; settings: an object (merged over sound/commentary off and no qualifying: Start goes straight to the race), a raw JSON
@@ -101,7 +109,7 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // (the old title and track screens, which most tests click through: the new menu, js/menu.js, has its own test, menu.test.mjs: opts.menu)
   if (!opts.menu) await page.addInitScript(() => { try { localStorage.setItem('tdgp-menu', 'old'); } catch (_) { /* no storage */ } });
   if (opts.init) await page.addInitScript(opts.init);   // (a test's own set-up, run before the game's scripts)
-  await page.goto(address, { timeout: 180000 });   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
+  await page.goto(address, { timeout: NAV_MS });   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
   await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
   return { ctx, page, errors };
 }

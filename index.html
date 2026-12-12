@@ -256,6 +256,7 @@
         <div class="row" title="V misiji Narasla reka se most strese, ko vanj udari hlod ali ko prehitro pelješ čez"><span class="rlbl">Tresenje kamere v misijah</span><div class="seg" data-set="camMis"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Klasična: dosedanja vožnja. Nova: avto drsi po oprijemu gum, na robniku se rahlo dvigne, ob trku se odbije od drugega avta"><span class="rlbl">Fizika vožnje</span><div class="seg" data-set="phys"><button data-v="cs">Klasična</button><button data-v="nova">Nova</button></div></div>
         <div class="row" title="Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi"><span class="rlbl">Slog nove fizike</span><div class="seg" data-set="slide"><button data-v="0">Običajen</button><button data-v="1">Drseč</button></div></div>
+        <div class="row" title="Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej"><span class="rlbl">Teža vozil</span><div class="seg" data-set="teza"><button data-v="0">Običajna</button><button data-v="1">+15 %</button><button data-v="2">+30 %</button><button data-v="3">+50 %</button></div></div>
         <div class="row"><span class="rlbl">Pomoč pri driftu</span><div class="seg" data-set="assist"><button data-v="0">Nizka</button><button data-v="1">Srednja</button><button data-v="2">Visoka</button></div></div>
         <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Beg pred policijo: najhujši pregon; dirke kot Težka">Super težka</button></div></div>
         <div class="row"><span class="rlbl">Samodejni plin</span><div class="seg" data-set="autoGas"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -328,6 +329,13 @@
             <div class="row" title="Kako zlahka močan trk zavrti in odnese avto: koliko oprijema gum mu vzame, v deležu izbrane različice (Brez: trk nikoli ne vzame oprijema). Samo klasična fizika: Nova to naredi s svojimi gumami"><span class="rlbl">Zdrs po trku</span><div class="seg nw" data-set="crGl"><button data-v="0">Privzeto</button><button data-v="1">Brez</button><button data-v="2">Manj</button><button data-v="3">Več</button></div></div>
             <div class="row" title="Kako hitro gume ujamejo potisk vstran po trku: Hiter v 0,6 realnega časa, Realen v realnem, Počasen v 1,6-kratnem (avto dlje drsi vstran). Samo klasična fizika: Nova to naredi s svojimi gumami"><span class="rlbl">Ujem gum</span><div class="seg nw" data-set="crSl"><button data-v="0">Privzeto</button><button data-v="1">Hiter</button><button data-v="2">Realen</button><button data-v="3">Počasen</button></div></div>
             <div class="row" title="Ali trk med avtoma sproži iskre in prah (praske na karoseriji ostanejo)"><span class="rlbl">Iskre ob trku</span><div class="seg nw" data-set="crFx"><button data-v="0">Privzeto</button><button data-v="1">Vklop</button><button data-v="2">Izklop</button></div></div>
+          </div>
+        </details>
+        <details class="set-cat" id="set-najboljse">
+          <summary>Najboljše vožnje</summary>
+          <div class="set-body">
+            <div class="set-note">Igra hrani 10 najboljših veljavnih voženj na čas za vsako progo, vreme in fiziko vožnje (v tem brskalniku). Deli 10 najboljših naredi eno datoteko s posnetki proge, po kateri se tekmeci učijo vožnje igralcev.</div>
+            <div id="nv-list"></div>
           </div>
         </details>
       </div>
@@ -603,6 +611,75 @@
 <script src="js/tracks/bangsaen.js"></script>
 <script src="js/tracks/hotham.js"></script>
 <script src="js/tracks/townsville.js"></script>
+<script src="js/lang/aguascalientes.js"></script>
+<script src="js/lang/balea.js"></script>
+<script src="js/lang/batangas.js"></script>
+<script src="js/lang/bathurst.js"></script>
+<script src="js/lang/bikernieki.js"></script>
+<script src="js/lang/buriram.js"></script>
+<script src="js/lang/canaries.js"></script>
+<script src="js/lang/caracoles.js"></script>
+<script src="js/lang/chamarel.js"></script>
+<script src="js/lang/chapman.js"></script>
+<script src="js/lang/cusco.js"></script>
+<script src="js/lang/eljem.js"></script>
+<script src="js/lang/ella.js"></script>
+<script src="js/lang/envalira.js"></script>
+<script src="js/lang/furka.js"></script>
+<script src="js/lang/ghoufi.js"></script>
+<script src="js/lang/gudauri.js"></script>
+<script src="js/lang/hakone.js"></script>
+<script src="js/lang/harju.js"></script>
+<script src="js/lang/hiva.js"></script>
+<script src="js/lang/isalo.js"></script>
+<script src="js/lang/isuna.js"></script>
+<script src="js/lang/izoard.js"></script>
+<script src="js/lang/kagerod.js"></script>
+<script src="js/lang/kanaba.js"></script>
+<script src="js/lang/katu.js"></script>
+<script src="js/lang/kildare.js"></script>
+<script src="js/lang/killar.js"></script>
+<script src="js/lang/koli.js"></script>
+<script src="js/lang/koror.js"></script>
+<script src="js/lang/kotor.js"></script>
+<script src="js/lang/krasnahorka.js"></script>
+<script src="js/lang/livorno.js"></script>
+<script src="js/lang/llogara.js"></script>
+<script src="js/lang/lombok.js"></script>
+<script src="js/lang/luanda.js"></script>
+<script src="js/lang/lusail.js"></script>
+<script src="js/lang/mapileng.js"></script>
+<script src="js/lang/medeu.js"></script>
+<script src="js/lang/mombasa.js"></script>
+<script src="js/lang/montreal.js"></script>
+<script src="js/lang/ngorongoro.js"></script>
+<script src="js/lang/nring.js"></script>
+<script src="js/lang/pembrey.js"></script>
+<script src="js/lang/pikes.js"></script>
+<script src="js/lang/pikesg.js"></script>
+<script src="js/lang/portobelo.js"></script>
+<script src="js/lang/portomoniz.js"></script>
+<script src="js/lang/quezaltepeque.js"></script>
+<script src="js/lang/rastro.js"></script>
+<script src="js/lang/rbring.js"></script>
+<script src="js/lang/riohondo.js"></script>
+<script src="js/lang/sacalobra.js"></script>
+<script src="js/lang/sakhir.js"></script>
+<script src="js/lang/santoantao.js"></script>
+<script src="js/lang/savusavu.js"></script>
+<script src="js/lang/seoul.js"></script>
+<script src="js/lang/sepang.js"></script>
+<script src="js/lang/silkeborg.js"></script>
+<script src="js/lang/sosnova.js"></script>
+<script src="js/lang/spa.js"></script>
+<script src="js/lang/tapini.js"></script>
+<script src="js/lang/tatev.js"></script>
+<script src="js/lang/tianmen.js"></script>
+<script src="js/lang/trebevic.js"></script>
+<script src="js/lang/tuzla.js"></script>
+<script src="js/lang/ujarras.js"></script>
+<script src="js/lang/vaoala.js"></script>
+<script src="js/lang/zandvoort.js"></script>
 <script src="js/lang.js"></script>
 <script src="js/tracks/marrakesh.js"></script>
 <script src="js/tracks/troisrivieres.js"></script>
@@ -741,6 +818,7 @@
 <script src="js/cars/vran.js"></script>
 <script src="js/cars/cisterna.js"></script>
 <script src="js/cars/zrcalni.js"></script>
+<script src="js/cars/kondor.js"></script>
 <script src="js/cars/promet.js"></script>
 <script src="js/cars/pdruzinski-x.js"></script>
 <script src="js/cars/pelektricni-x.js"></script>
@@ -901,6 +979,7 @@
 <script src="js/world-tapini.js"></script>
 <script src="js/world-tapini-dan.js"></script>
 <script src="js/world-kratke.js"></script>
+<script src="js/world-mapileng.js"></script>
 <script src="js/world-sneg.js"></script>
 <link rel="x-lazy-script" data-tema="london" href="js/data/london.js">
 <script src="js/world-london.js"></script>
@@ -1071,6 +1150,7 @@
 <script src="js/menu-vreme.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/napake.js"></script>
+<script src="js/najboljse.js"></script>
 <script src="js/missions.js"></script>
 <script src="js/missions/kit.js"></script>
 <script src="js/missions/m01.js"></script>
@@ -1121,6 +1201,7 @@
 <script src="js/denar.js"></script>
 <script src="js/tester.js"></script>
 <script src="js/lestvica.js"></script>
+<script src="js/vnos.js"></script>
 <script src="js/ocena.js"></script>
 <script src="js/nalozi-podatke.js"></script>
 <script src="js/game.js"></script>
