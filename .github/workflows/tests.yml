@@ -137,6 +137,7 @@ jobs:
           TEST_TIMEOUT_MIN: 45   # (omejitev enega testa; privzeto 15 min, races.test.js na počasnem stroju 13–14 min, s 29 novimi progami 20 min in raste z vsako progo)
           TEST_SLOW: 2   # (ali dvakratni čas testa iz NODE_SECS v tests/run.js, če je daljši: races.test.js 23 min 19. 11. z 68 progami, meja 46 min; privzeto 4 za oblačno sejo)
           TEST_PADLI: padli-node.txt   # (imena padlih testov za posel Vzrok)
+          TEST_JOBS: 2   # (dva testa hkrati: stroj ima 4 procesorje, test node po enega; ~25 min namesto ~45, races.test.js ~23 min je spodnja meja)
       - if: ${{ failure() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
@@ -166,11 +167,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium   # (testi tečejo v Chromium headless shell: celotnega Chromiuma ne rabijo)
+      - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: npm run test:browser -- --shard ${{ matrix.shard }}/10
         env:
           TEST_TIMEOUT_MIN: 30   # (omejitev enega testa; privzeto 15 min, smoke in memory gresta čez vse proge)
-          TEST_SLOW: 2   # (ali dvakratni čas testa iz SECS, če je daljši; privzeto 4 za počasnejši stroj oblačne seje)
+          TEST_SLOW: 3   # (ali trikratni čas testa iz SECS, če je daljši; privzeto 4 za počasnejši stroj oblačne seje)
+          TEST_JOBS: 2   # (test node teče poleg brskalniškega)
+          TEST_BROWSER_JOBS: 1   # (brskalniški po eden: 12. 12. 2026 krog 48867331708, dva hkrati na 4 procesorjih: telefon 2,9 fps (meja 4), denar, lang in menu-2 page.goto čez 30–120 s; isti testi sami zeleni)
           TEST_PADLI: padli-brskalnik-${{ matrix.shard }}.txt
       - if: ${{ failure() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
@@ -193,11 +196,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: npm run test:fleet
         env:
           TEST_SLOW: 2   # (test ima 15 min ali dvakratni čas iz NODE_SECS v tests/run.js, če je daljši: deli 16 min, browser/fleet 36 min; privzeto 4 za oblačno sejo)
           TEST_PADLI: padli-vozila.txt
+          TEST_JOBS: 2   # (testi node tečejo poleg brskalniškega, brskalniški po eden)
       - if: ${{ failure() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
@@ -227,6 +231,7 @@ jobs:
           PROGE: ${{ needs.koda.outputs.proge }}
           DATOTEKE: ${{ needs.koda.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 25
+          TEST_JOBS: 2
 
   kratek-brskalnik:
     name: Kratek krog (brskalnik ${{ matrix.shard }}/3)
@@ -245,22 +250,31 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
       - run: node tests/run.js --kratek "$PROGE" --files "$DATOTEKE" browser --shard ${{ matrix.shard }}/3
         env:
           PROGE: ${{ needs.koda.outputs.proge }}
           DATOTEKE: ${{ needs.koda.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 30
-          TEST_SLOW: 2
+          TEST_SLOW: 3
+          TEST_JOBS: 2
+          TEST_BROWSER_JOBS: 1   # (brskalniški po eden, kot v brskalniških delih)
 
   # Hitri krog (O-8-8, Matej 8. 12. 2026): pull request in potisk na main ne poženeta celotnega brskalniškega nabora (10 strojev) in
   # Vozil, samo povezane teste spremenjenih datotek (tests/run.js --related --files); celoten nabor teče ponoči in ob ročnem zagonu na main.
   hitri:
-    name: Hitri krog (povezani testi)
+    # v osmih delih (11. 12. 2026, main 65ad11e, #1252 Furka: 38 povezanih testov na enem stroju ~140 min, dvakrat prekinjeno pri 90 min; spremenjena skupna
+    # koda (index.html, js/sfx.js, js/world-prelaz.js) požene world, gfx in menu na vseh progah): --shard po SECS, vsak del do ~23 min na GitHubu
+    # (hitri krog največ 30 min); del brez testov ne namešča ničesar
+    name: Hitri krog (povezani testi ${{ matrix.shard }}/8)
     needs: koda
     if: ${{ !cancelled() && needs.koda.result == 'success' && needs.koda.outputs.preverjeno != 'true' && needs.koda.outputs.vrsta != 'proge' && needs.koda.outputs.vrsta != 'dokumenti' && github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 45   # (en del ~23 min na srednjem stroju, na počasnem do 1,5-krat)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -269,15 +283,26 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: |
+      - id: del
+        run: |
           datoteke=$(git diff --name-only HEAD^1 HEAD | paste -sd, -)
           echo "spremenjene datoteke: ${datoteke:-(nobena)}"
-          if [ -n "$datoteke" ]; then node tests/run.js --related --quiet --files "$datoteke"; fi
+          echo "datoteke=$datoteke" >> "$GITHUB_OUTPUT"
+          n=0; if [ -n "$datoteke" ]; then n=$(node tests/run.js --related --files "$datoteke" --shard ${{ matrix.shard }}/8 --list | tail -n +3 | grep -c . || true); fi
+          echo "testov v tem delu: $n"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: npm ci
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: npx playwright install --with-deps --only-shell chromium || { sudo grep -l packages.microsoft.com /etc/apt/sources.list.d/* | xargs -r sudo rm -f; npx playwright install --with-deps --only-shell chromium; }   # (12. 12. 2026: apt 403 na packages.microsoft.com, vira ne rabimo: ob napaki ga odstrani in poskusi še enkrat)
+      - if: ${{ steps.del.outputs.n != '0' }}
+        run: node tests/run.js --related --quiet --files "$DATOTEKE" --shard ${{ matrix.shard }}/8
         env:
+          DATOTEKE: ${{ steps.del.outputs.datoteke }}
           TEST_TIMEOUT_MIN: 30
-          TEST_SLOW: 2
+          TEST_SLOW: 3
+          TEST_JOBS: 2   # (test node teče poleg brskalniškega)
+          TEST_BROWSER_JOBS: 1   # (brskalniški po eden, kot v brskalniških delih)
 
   # en rezultat za brskalniške teste, pod istim imenom kot prej: zelen, ko so zeleni vsi deli kroga, ki je tekel (celoten nabor ali kratek
   # krog), ali je ista koda že prestala svoj krog, ali so spremenjeni samo dokumenti

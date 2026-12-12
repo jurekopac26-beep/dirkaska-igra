@@ -3,7 +3,7 @@
 // none; a race at Medvode with the sound on (the Sava heard, a church's bells as the car passes it, quieter with the speed, at most 25 nodes
 // and 1.5 MB of buffers); the beds and the calls under the engine (rendered offline: SfxOkolje.probe against Sfx.probe); the setting (Normalno
 // by default, Tiho half of it, Glasno twice, Izklop nothing; kept between launches); the night, the rain and the winter (no birds, no insects); the load (a frame's share,
-// an offline render); Rio do Rastro's birds and forest (Ouninpohja, a test track since 8. 11. 2026, stood here before); Pikes Peak without our wind; on a second page with the browser's speech stubbed, Spa's
+// an offline render); Rio do Rastro's birds and forest (Ouninpohja, a test track since 8. 11. 2026, stood here before); Pikes Peak without our wind; Silkeborg's skylarks over the heath; on a second page with the browser's speech stubbed, Spa's
 // announcer and shouts (never over the commentator, cut off by him), its cows' bells, Marrakesh's traffic and pigeons.
 //   node tests/browser/okolje.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
@@ -139,15 +139,15 @@ try {
     const len = Zn.open ? Zn.s1 - Zn.s0 : Zn.len, hw = [];   // (the wind by the road's height: the highest and the lowest quarter)
     for (let k = 0; k < Zn.n; k++) { const s = (k + 0.5) * 20; if (Zn.open && (s < Zn.s0 || s > Zn.s1)) continue; hw.push([Tr.hy[Tr.idx(s)], Zn.wind[k]]); }
     hw.sort((a, b) => a[0] - b[0]); const q = Math.max(1, hw.length >> 2), avg = (a) => a.reduce((x, p) => x + p[1], 0) / a.length;
-    return { len, rows: SfxOkolje.table(Zn), windLo: +avg(hw.slice(0, q)).toFixed(2), windHi: +avg(hw.slice(-q)).toFixed(2) };
+    return { len, rows: SfxOkolje.table(Zn), alt: Math.round(Zn.clim.alt), windLo: +avg(hw.slice(0, q)).toFixed(2), windHi: +avg(hw.slice(-q)).toFixed(2) };
   }, id);
   const has = (id, z) => Z[id] && Z[id].rows.some(r => r[2] === z), cover = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).reduce((a, r) => a + r[1] - r[0], 0) / Z[id].len : 0;
-  // (Ghoufi's canyon rim and Isalo's grass plateau: no water, a few trees, no village, low and not in GEO; zbirna Proge 2: no sound by the
-  // road there yet, the tracks' own follow-up, PLACE and VAS in js/sfx-okolje.js)
+  // (Ghoufi's canyon rim: no water, a few trees, no village, low and not in GEO; zbirna Proge 2: no sound by the road there yet, the
+  // track's own follow-up, PLACE and VAS in js/sfx-okolje.js; Isalo since its dodelava: its zebu herds)
   // (Longyearbyen, zbirna Proge 22. 11.: the same, its own follow-up)
   // (Krásna Hôrka, #943: the land cover's trees by the road sparse (0.1 to 0.34 of a wood, under its 0.35), no water, no village (the road
   // passes above Krásnohorské Podhradie, only the castle's buildings by it), the wind under its 0.3 (624 to 448 m): the same, its own follow-up)
-  const BARE = ['ghoufi', 'isalo', 'longyearbyen', 'krasnahorka'];
+  const BARE = ['ghoufi', 'longyearbyen', 'krasnahorka'];
   T.check('every real track has a sound by the road', ids.length >= 20 && ids.every(id => Z[id].rows.length > 0 || BARE.includes(id)), ids.filter(id => !Z[id].rows.length && !BARE.includes(id)).join(', ') || ids.length + ' tracks');
   const frozen = await page.evaluate(() => Core.TRACKS.filter(d => d.test || SfxOkolje.NO.includes(d.id)).map(d => [d.id, SfxOkolje.eligible(d) || SfxOkolje.zones({}, { def: d }) !== null]));
   T.check('the test tracks (and the roads counted with them): no zones', frozen.length >= 12 && frozen.every(f => !f[1]), frozen.filter(f => f[1]).map(f => f[0]).join(', ') || frozen.length + ' tracks');
@@ -160,6 +160,7 @@ try {
   const cnt = (id, z) => Z[id] ? Z[id].rows.filter(r => r[2] === z).length : 0, list = (z) => ids.filter(id => has(id, z));
   const sets = JSON.stringify({ krave: list('krave'), ovce: list('ovce'), mesto: list('mesto'), razglas: list('razglas') });
   T.check('Spa: its herds of cows by the road, the announcer by the stands; Red Bull Ring: cows', cnt('spa', 'krave') >= 3 && has('spa', 'razglas') && has('rbring', 'krave'), sets);
+  T.check('Isalo: its zebu herds by the road (a moo, no bells), the climate at the road\'s real 819-852 m', cnt('isalo', 'zebuji') >= 3 && !has('isalo', 'krave') && Z.isalo.alt > 810 && Z.isalo.alt < 860, JSON.stringify({ alt: Z.isalo && Z.isalo.alt, zebu: cnt('isalo', 'zebuji') }));
   T.check('Marrakesh: the town (its traffic, its pigeons) and the announcer; Bathurst: the announcer, no town', has('marrakesh', 'mesto') && has('marrakesh', 'razglas') && has('bathurst', 'razglas') && !has('bathurst', 'mesto'), sets);
   T.check('no announcer on an open road (Rio do Rastro), no herd at Medvode, no wind of ours at Pikes Peak (its own: js/sfx.js)', Z.rastro && !has('rastro', 'razglas') && !has('medvode', 'krave') && Z.pikes && !has('pikes', 'veter'), sets);
 
@@ -194,7 +195,7 @@ try {
       const rms = (d, a = 0) => { let s = 0; for (let i = a; i < d.length; i++) s += d[i] * d[i]; return Math.sqrt(s / (d.length - a)); }, db = (x) => 20 * Math.log10(Math.max(x, 1e-9));
       const pk = (d) => { let m = 0; for (let a = 0; a + 4410 <= d.length; a += 2205) { let q = 0; for (let i = a; i < a + 4410; i++) q += d[i] * d[i]; m = Math.max(m, Math.sqrt(q / 4410)); } return m; };
       const eng = db(rms(await Sfx.probe({ kind: 'i4', rpm: 3850, load: 0.5, redline: 7000, idle: 900, speed: 30, dur: 1, settle: true }), 11025)), out = { eng: +eng.toFixed(1), beds: {}, calls: {} };
-      for (const bed of ['rustle', 'brook', 'river', 'fall', 'lake', 'sea', 'wind', 'crickets', 'cicadas']) { const d = await SfxOkolje.probe({ bed, dur: 4 }); if (d) out.beds[bed] = +(db(rms(d, 22050)) - eng).toFixed(1); }
+      for (const bed of ['rustle', 'brook', 'river', 'fall', 'lake', 'sea', 'wind', 'crickets', 'cicadas', 'lark']) { const d = await SfxOkolje.probe({ bed, dur: 4 }); if (d) out.beds[bed] = +(db(rms(d, 22050)) - eng).toFixed(1); }
       for (const [n, o] of [['bird0', { spot: 'bird', k: 0 }], ['bird1', { spot: 'bird', k: 1 }], ['bird2', { spot: 'bird', k: 2 }], ['gull', { spot: 'gull' }], ['bell', { spot: 'bell', d: 15, dur: 5 }]]) {
         const d = await SfxOkolje.probe(Object.assign({ dur: 3 }, o)); if (d) out.calls[n] = +(db(pk(d)) - eng).toFixed(1); }
       return out;
@@ -279,6 +280,19 @@ try {
     T.check('Rio do Rastro: the birds and the forest', rr.ok && rr.birds >= 1 && rr.rustle.some(v => v > 0.01), JSON.stringify(rr));
     const pk = await run('pikes', 8);
     T.check('Pikes Peak: no wind of ours, its birds', pk.ok && pk.wind.every(v => v === 0) && pk.songs >= 3, JSON.stringify(pk));
+    // 8b. Silkeborg: the skylarks over the heath by day (made, heard, 20 to 30 dB under the engine like the other beds), none at night
+    await startTrack(page, 'silkeborg');
+    await page.evaluate(() => { window.__game.autoDrive = true; Render.setAtmos({ season: 'summer', tod: 'day' }); window.__game.race.setRain(0); });
+    await frame(0);
+    const sp = await page.evaluate(() => [SfxOkolje.prep(), SfxOkolje.levels().voices]), SF = [];
+    for (let k = 0; k < 8; k++) SF.push(await frame(0.5));
+    const lark = await page.evaluate(async (eng) => { const d = await SfxOkolje.probe({ bed: 'lark', dur: 4 }); if (!d) return null; let q = 0; for (let i = 22050; i < d.length; i++) q += d[i] * d[i];
+      return +(20 * Math.log10(Math.max(Math.sqrt(q / (d.length - 22050)), 1e-9)) - eng).toFixed(1); }, lo.eng);
+    await page.evaluate(() => Render.setAtmos({ season: 'summer', tod: 'night' })); await frame(0.2);
+    const sn = await page.evaluate(() => [SfxOkolje.prep(), SfxOkolje.levels().voices]);
+    await page.evaluate(() => Render.setAtmos({ season: 'summer', tod: 'day' }));
+    const sk = { voices: sp[1], tg: SF.map(x => x.L.tg.lark || 0), bed: SF.map(x => x.L.beds.lark || 0), lark, night: sn[1] };
+    T.check('Silkeborg: the skylarks by day (20 to 30 dB under the engine), none at night', sp[0] && sk.voices.includes('lark') && sk.tg.some(v => v > 0.3) && sk.bed.some(v => v > 0.01) && lark != null && lark <= -20 && lark >= -30 && sn[0] && !sk.night.includes('lark'), JSON.stringify(sk));
     await page.evaluate(() => { SfxOkolje.opts.birdP = 1; });
   }
   // the setting kept between launches: a game opened with Tiho saved starts on Tiho (not reset by the start-up's check), its button marked
