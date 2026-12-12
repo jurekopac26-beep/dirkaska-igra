@@ -13,6 +13,7 @@
   const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null, calm = () => !!(calmQ && calmQ.matches);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const VMAX = 60;   // (the fastest glide after a drag: the map's width, 60 units, in a second)
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
   const enName = (x) => (x && x.en && (x.en.name || (typeof x.en === 'string' ? x.en : ''))) || (x && x.name) || '';
   const KIND = { pokal: 'Cup', finale: 'Final', razred: 'Class cup', dirka: 'Race', dvoboj: 'Duel', kronometer: 'Time trial' };
@@ -113,8 +114,8 @@
     cv.addEventListener('pointerdown', (ev) => { R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
       const d = R && R.drag; if (!d) return;
-      const C = window.AtlasSvet.CAM, k = 2 * C.dist * Math.tan(C.fov / 2 * Math.PI / 180) / H, now = performance.now(), dt = Math.max(1, now - d.t);
-      R.vx = -(ev.clientX - d.px) * k / dt * 1000; R.vz = -(ev.clientY - d.py) * k * 1.4 / dt * 1000; d.px = ev.clientX; d.py = ev.clientY; d.t = now;
+      const C = window.AtlasSvet.CAM, k = 2 * C.dist * Math.tan(C.fov / 2 * Math.PI / 180) / H, now = performance.now(), dt = Math.max(16, now - d.t);   // (a frame at least: pointer moves 1 ms apart gave thousands of units a second)
+      R.vx = clamp(-(ev.clientX - d.px) * k / dt * 1000, -VMAX, VMAX); R.vz = clamp(-(ev.clientY - d.py) * k * 1.4 / dt * 1000, -VMAX, VMAX); d.px = ev.clientX; d.py = ev.clientY; d.t = now;
       setC(d.cx - (ev.clientX - d.x) * k, d.cz - (ev.clientY - d.y) * k * 1.4); kick();
     };
     R.onUp = () => { if (R && R.drag) { R.drag = null; if (calm()) R.vx = R.vz = 0; kick(); } };
@@ -125,16 +126,20 @@
     requestAnimationFrame(() => { if (el === e) e.classList.add('on'); });
     kick();
   }
-  function setC(x, z) { const b = R.bounds; R.cx = clamp(x, b.x0, b.x1); R.cz = clamp(z, b.z0, b.z1); }
+  function setC(x, z) { const b = R.bounds; R.cx = clamp(x, b.x0, b.x1); R.cz = clamp(z, b.z0, b.z1); if (R.cx !== x) R.vx = 0; if (R.cz !== z) R.vz = 0; }   // (at the edge the glide stops)
 
   /* ---- the picture: the camera over the land, the capsules where their places are ---- */
   function kick() { if (R && !R.raf) { R.last = performance.now(); R.raf = requestAnimationFrame(frame); } }
   function frame(now) {
     if (!R) return;
     R.raf = 0;
-    const dt = Math.min(.05, Math.max(0, (now - R.last) / 1000)); R.last = now;
+    const dt = Math.min(.5, Math.max(0, (now - R.last) / 1000)); R.last = now;   // (the real time: on a slow machine the glide ends as soon, in fewer frames)
     let moving = false;
-    if (!R.drag && (Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05)) { setC(R.cx + R.vx * dt, R.cz + R.vz * dt); const f = Math.exp(-dt * 4.5); R.vx *= f; R.vz *= f; moving = true; }
+    if (!R.drag && (Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05)) {
+      const f = Math.exp(-dt * 4.5), g = (1 - f) / 4.5;   // (the exact way of a speed fading by e^-4.5t)
+      setC(R.cx + R.vx * g, R.cz + R.vz * g); R.vx *= f; R.vz *= f; moving = Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05;
+      if (!moving) R.vx = R.vz = 0;
+    }
     place();
     R.r.render(R.scene, R.cam); R.frames++;
     if (moving) kick();
