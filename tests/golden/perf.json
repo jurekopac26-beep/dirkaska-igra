@@ -223,6 +223,27 @@
   "maxKverts": 591,
   "jsMs": 1.16
  },
+ "ngorongoro": {
+  "calls": 162,
+  "maxCalls": 190,
+  "kverts": 340,
+  "maxKverts": 399,
+  "jsMs": 1
+ },
+ "medeu": {
+  "calls": 165,
+  "maxCalls": 185,
+  "kverts": 450,
+  "maxKverts": 505,
+  "jsMs": 1.23
+ },
+ "ella": {
+  "calls": 184,
+  "maxCalls": 231,
+  "kverts": 432,
+  "maxKverts": 591,
+  "jsMs": 1.13
+ },
  "llogara": {
   "calls": 176,
   "maxCalls": 191,
@@ -404,6 +425,13 @@
   "kverts": 463,
   "maxKverts": 617,
   "jsMs": 0.82
+ },
+ "aguascalientes": {
+  "calls": 203,
+  "maxCalls": 226,
+  "kverts": 463,
+  "maxKverts": 617,
+  "jsMs": 0.92
  },
  "koli": {
   "calls": 188,

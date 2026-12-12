@@ -33,17 +33,33 @@ def widths():
 # ---- names on the HUD ({n, d: metres after the start line, say}): places and plain descriptions only (no names of people, events or firms) ----
 NAMES = [
     ('Proti amfiteatru', 40, ['The amphitheatre dead ahead, look at it!', 'Straight at the old arena, flat out!']),
-    ('Amfiteater', 470, ['Round the arena, the arches right beside you!', 'Under the walls of the amphitheatre, eighteen centuries of them!']),
-    ('Za areno', 640, ['Left and right behind the arena!', 'The arches in the mirrors, into the town!']),
-    ('Skozi mesto', 900, ['North through the town, the houses flash by!', 'Between the white walls, keep it tidy!']),
-    ('Severni izhod', 1300, ['The north end of the town, the olive groves ahead!', 'Out of the town, nearly home!']),
+    ('Ravnina proti obokom', 200, ['Flat and dusty, the arches growing in the screen!', 'Sandy ochre ground both sides, the Sahel plain!']),
+    ('Zid arheološkega območja', 440, ['The wall of the old site on the left, a gentle right!', 'Along the wall of the old site, the arena right behind it!']),
+    ('Amfiteater', 470, ['Round the arena, the arches right beside you!', 'Under the walls of the amphitheatre, eighteen centuries of them!',
+                         'A hundred and forty-eight metres long, room for some thirty-five thousand!']),
+    ('Ostri levi za areno', 515, ['Tight left behind the arena, brake early!', 'Hard left, the stone stands right above you!']),
+    ('Trg ob areni', 565, ['The open square on the left, the arches across it!', 'Past the square by the arena, wide open on the left!']),
+    ('Levi v mesto', 625, ['Another tight left, into the town!', 'Left again, the arches in the mirrors!']),
+    ('Park ob trgu', 695, ['The little park on the left, then down off the rise!', 'Down off the arena\'s rise, some seven metres into the town!']),
+    ('Glavno križišče', 778, ['The main crossroads, keep it straight and tidy!', 'Across the big junction, north now!']),
+    ('Skozi mesto', 870, ['North through the town, the houses flash by!', 'The lowest bit of the course, between the white walls!']),
+    ('Bele hiše na desni', 1000, ['White houses packed tight on the right!', 'Flat roofs and white walls on the right, side streets every few car lengths!']),
+    ('Redkejše hiše', 1200, ['The houses thin out on the left for a moment!', 'A bit more sky on the left, keep it flat out!']),
+    ('Rahel vzpon', 1330, ['A gentle rise now, a couple of metres up!', 'Up the slight rise, the north edge of the town ahead!']),
+    ('Severni izhod', 1420, ['Houses close on the left again, the line is near!', 'The last stretch north, flat out to the line!']),
 ]
-EN_NAMES = {'Proti amfiteatru': 'To the Amphitheatre', 'Amfiteater': 'The Amphitheatre', 'Za areno': 'Behind the Arena', 'Skozi mesto': 'Through the Town', 'Severni izhod': 'North Way Out'}
+EN_NAMES = {'Proti amfiteatru': 'To the Amphitheatre', 'Ravnina proti obokom': 'Plain to the Arches', 'Zid arheološkega območja': 'Old Site Wall',
+            'Amfiteater': 'The Amphitheatre', 'Ostri levi za areno': 'Tight Left Behind the Arena', 'Trg ob areni': 'Square by the Arena',
+            'Levi v mesto': 'Left into Town', 'Park ob trgu': 'Park by the Square', 'Glavno križišče': 'Main Crossroads', 'Skozi mesto': 'Through the Town',
+            'Bele hiše na desni': 'White Houses on the Right', 'Redkejše hiše': 'Thinner Houses', 'Rahel vzpon': 'Gentle Rise', 'Severni izhod': 'North Way Out'}
+# the places of the TV sweep over the course (render.js def.fly): [metres after the start line (-1: the finish), caption]
+FLY = [[0, 'START'], [200, 'Ravnina proti obokom'], [470, 'Amfiteater'], [515, 'Ostri levi za areno'], [565, 'Trg ob areni'], [778, 'Glavno križišče'],
+       [1000, 'Bele hiše na desni'], [-1, 'CILJ']]
 
-DESC = ('Kratka mestna proga v El Jemu v Tuniziji: s ceste z jugozahoda naravnost proti rimskemu amfiteatru iz 3. stoletja, okoli njegove vzhodne strani tik ob '
-        'obokih in na sever skozi belo mestece do oljčnikov. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
-DESC_EN = ('A short town course in El Jem, Tunisia: from the road in from the south-west straight at the Roman amphitheatre of the 3rd century, round its east side '
-           'right by the arches and north through the white town to the olive groves. '
+DESC = ('Kratka mestna proga v El Jemu v Tuniziji: s ceste z jugozahoda naravnost proti rimskemu amfiteatru iz 3. stoletja (148 × 122 m, okoli 35.000 sedežev), okoli njegove vzhodne strani tik ob '
+        'obokih, čez trg in na sever skozi belo mestece do njegovega severnega roba. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.')
+DESC_EN = ('A short town course in El Jem, Tunisia: from the road in from the south-west straight at the Roman amphitheatre of the 3rd century (148 × 122 m, some 35,000 seats), round its east side '
+           'right by the arches, past the square and north through the white town to its north edge. '
            'A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
 MEDALS = {'cs': [36, 38, 41], 'wet': {'cs': [42, 44, 47]}, 'winter': {'cs': [41, 43, 46], 'wet': {'cs': [50, 52, 56]}}}
@@ -76,6 +92,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xe3d8c4, sun: 0xfff0d0, sunI: 1.28, sky: 0x9fc3e2, gnd: 0x8a7350, hemiI: 0.6, tint: [1.05, 1.0, 0.93], sat: 1.04, sunOff: [-70, 78, 40], split: [[0.97, 1.0, 1.05], [1.05, 1.0, 0.93]] },   // El Jem: a clear dry afternoon on the plain, a warm dusty haze, the sun in the south-west
     say: 'El Jem',
+    rainP: 0.1,      // the chance of rain (game.js RAIN_P): ~250-360 mm a year, some 35 rainy days, the summers dry (BSh/BWh; docs/proge/eljem.md)
+    cloudTh: 0.15,   // the clouds darken the ground less (world.js CLOUD_TH): mostly a clear, dry sky
     zivali: { a: ['donkey', 'camel', 'stork'], t: ['palmHut'], city: true },
     id: 'eljem', name: 'El Jem, Tunizija', theme: 'eljem', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
@@ -96,6 +114,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    // the TV sweep over the course (render.js def.fly): [metres after the start line (-1: the finish), caption]
+    fly: %(fly)s,
     // the commentator's own lines on this road
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, a short sprint round the old arena, and you start {grid}.", "Here we are on the road into El Jem, the amphitheatre ahead. A short race through the town, and you line up {grid}."],
@@ -114,8 +134,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
-           names='\n'.join(names), pts=pts)
-    path = os.path.join(ROOT, 'js', 'tracks', 'eljem.js'); open(path, 'w').write(src)
+           names='\n'.join(names), pts=pts, fly=json.dumps(FLY, ensure_ascii=False).replace('"', "'"))
+    path = os.path.join(ROOT, 'js', 'tracks', 'eljem.js')
+    # keep the side-street mouths that tools/cesta/izvoz.py wrote into the file (stranske: package Realizem E), the block just before points
+    if os.path.exists(path):
+        prev = open(path).read(); i = prev.find('    // roads for the look only'); j = prev.find('\n    points: [', i)
+        if i >= 0 and j > i: src = src.replace('    points: [', prev[i:j + 1] + '    points: [', 1)
+    open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
 
 # ---- the scenery data for js/world-eljem.js (js/data/eljem.js: var EJ_DATA) ----
