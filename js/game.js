@@ -1916,8 +1916,29 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   // a track loaded: its world built and its shaders compiled while the loading screen is up. The title demo on it is made only when a menu
   // shows it (demoOn): a race started from the menus does not wait for its cars to drive their first seconds
-  function ensureTrack(id, cb) {
-    if (track && track.def.id === id && !Render.worldStale) { cb(); return; }   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
+  // the regions' traffic vehicles (docs/promet-regije.md): index.html keeps their <script> lines in <template id="promet-regije">, each region's
+  // under its marker <!-- promet <key>: ... -->; a region's scripts are added only before a race on a track of its countries (Core.prometKeys),
+  // then registered (Core.prometAdd) and given their bodies (Render.prometBodies). A script that fails is left out (its region still goes)
+  const pmSrc = (() => {
+    const R = {}, tp = typeof document !== 'undefined' && document.getElementById('promet-regije'); let k = null;
+    if (tp && tp.content) for (const n of tp.content.childNodes) {
+      if (n.nodeType === 8) { const m = /^\s*promet ([a-z]+):/.exec(n.data); if (m) k = m[1]; }
+      else if (k && n.nodeType === 1 && n.tagName === 'SCRIPT' && n.getAttribute('src')) (R[k] = R[k] || []).push(n.getAttribute('src'));
+    }
+    return R;
+  })(), pmGot = {};
+  function prometLoad(def) {
+    const ks = Core.prometKeys(def).filter(k => pmSrc[k] && pmGot[k] !== true);
+    if (!ks.length) return null;   // (none to load: the caller goes on at once)
+    return Promise.all(ks.map(k => pmGot[k] || (pmGot[k] = Promise.all(pmSrc[k].map(src => new Promise(ok => {
+      const sc = document.createElement('script'); sc.src = src; sc.async = false; sc.onload = sc.onerror = () => ok(); document.head.appendChild(sc);
+    }))).then(() => { pmGot[k] = true; })))).then(() => { Core.prometAdd(); if (Render.prometBodies) Render.prometBodies(); });
+  }
+  const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
+  function ensureTrack(id, cb0) {
+    const cb = () => prometThen(track.def, cb0);   // (the region's traffic vehicles before the race: loaded while the world builds)
+    if (track && track.def.id === id && !Render.worldStale) { cb(); return; }
+    prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     $('ld-msg').textContent = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
     $('loading').classList.remove('off');
     if (typeof NaloziPodatke !== 'undefined' && !NaloziPodatke.nalozeno(id)) {   // (the track's scenery data, js/data/<theme>.js, loaded only now: js/nalozi-podatke.js)
@@ -2581,6 +2602,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function startCamEnd() { if (scV) { scV = 0; Render.startCamStop(); } }
   function newRace(mode) {
+    { const p = prometLoad(track.def); if (p) { p.then(() => newRace(mode)); return; } }   // (the region's traffic vehicles first; ensureTrack has them by now as a rule)
     mkFlush();   // (the run before it, left before its finish (Ponovi): its tyre marks kept)
     Napake.pusti();   // (the race before, if any: kept among Zadnji posnetki when over the finish, js/napake.js)
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();   // (a time trial over the finish: among Najboljše vožnje when valid, js/najboljse.js)

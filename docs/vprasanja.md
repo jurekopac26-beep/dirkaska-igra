@@ -175,6 +175,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `promet-oce-stari` (#1414)
+
+Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 trikotnikov (2070, 1498, 1684; lastni proračuni 2150, 1600, 1800, testi zeleni). Novi NUMBAT, EHIDNA, KVOL, BANDIKUT, TAJPAN so do 1400. Slika prej/potem: `docs/kanali/slike/biketraveler/promet-oce-stari.jpg` (veja `claude/kanal-biketraveler`; potem = prototip v brskalniku, koda na veji ni spremenjena). Umik iz prometa ni med možnostmi: vrsti 2 in 6 seznama najbolj prodajanih bi ostali brez vozila.
+
+1. **Vsi trije pod 1400.** KOALA 1394 (brez strešnih nosilcev, zaščite pod odbijačem, izpuha); VOMBAT 1446 brez nosilcev, stopnic, zaščite in izpuha, rezervno kolo ostane, še manj segmentov obrob koles; KENGURU 1594 brez zaščitnega loka, snorkla, loka čez keson, nosilcev in stopnic, še preprostejše obrobe in keson. KENGURU izgubi avstralsko opremo in je podoben NUMBATU.
+2. **Izjema za vse tri.** Ostanejo, kot so; izjemo zapišem v `docs/promet-oce.md`. Okoli 950 trikotnikov več na komplet treh vozil.
+3. **Mešano (priporočeno).** KOALA in VOMBAT pod 1400 kot pri 1; KENGURU izjema (2070), ker je edini z avstralsko opremo (zaščitni lok, snorkel) in najbolj prodajana vrsta.
+
 ### `aguascalientes-dan-dirke`
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
