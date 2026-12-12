@@ -26,7 +26,7 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 819], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108], giza: [29.98, 17], savusavu: [-16.8, 0], kanaba: [-1.257, 2313], aguascalientes: [21.72, 1856], canaries: [13.91, 0], silkeborg: [56.18, 58], sosnova: [50.66, 253], batangas: [13.82, 100], chamarel: [-20.42, 23] };   // (Giza, Savusavu: tools/savusavu/savusavu.json's lat0, the road's heights are above the sea (def.sea y = 0); Ghoufi, Isalo, Silkeborg: Copernicus GLO-30, docs/proge; Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js; Kanaba: the start, 1.2573° S, 2,313 m, docs/proge/kanaba.md; Aguascalientes: the oval's OSM position, its lowest point ~2.5 m under the line's 1858.8 m, Copernicus GLO-30, js/tracks/aguascalientes.js; Batangas: OSM's start node (tools/batangas/config.json), its lowest point 3.7 m under the line's 103.4 m (Copernicus GLO-30, js/tracks/batangas.js): the tropics: the crickets and the cicadas)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 0], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108], savusavu: [-16.8, 0], kanaba: [-1.257, 2313], aguascalientes: [21.72, 1856], canaries: [13.91, 0], silkeborg: [56.18, 58], sosnova: [50.66, 253], batangas: [13.82, 100], chamarel: [-20.42, 23], giza: [29.98, 17] };   // (Savusavu: tools/savusavu/savusavu.json's lat0, the road's heights are above the sea (def.sea y = 0); Ghoufi, Silkeborg: Copernicus GLO-30, docs/proge; Isalo: 0, its road's heights are already the real ones above the sea, 819-852 m from Copernicus GLO-30, js/tracks/isalo.js alt (819 here counted them twice: 1,653 m, no cicadas); Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js; Kanaba: the start, 1.2573° S, 2,313 m, docs/proge/kanaba.md; Aguascalientes: the oval's OSM position, its lowest point ~2.5 m under the line's 1858.8 m, Copernicus GLO-30, js/tracks/aguascalientes.js; Batangas: OSM's start node (tools/batangas/config.json), its lowest point 3.7 m under the line's 103.4 m (Copernicus GLO-30, js/tracks/batangas.js): the tropics: the crickets and the cicadas)
   // (Tapini: the start of the road, -8.42° S (tools/proga-uvoz.mjs's origin); its lowest point 590 m, Copernicus GLO-30: the tropics' day
   // cicadas and night crickets, not the 45° N of a track GEO has not)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
@@ -141,9 +141,10 @@
     for (const z of spans) if (z[2] >= 0.75 && !B.some(b => b[0] > z[0] - 300 && b[0] < z[1] + 300)) Z.ring.push([sOf(z[0]), sOf(z[0] + 150), R0() < 0.5 ? -1 : 1, 150]);
     for (const r of Z.ring) Z.bells.push([r[1], r[2], r[3]]);
     // the herds by the road (World.life's glades and scenes, o.lifeStats.at: metres after the start, the side, metres beyond the barrier,
-    // the kind): the cows (their bells, now and then a moo), the sheep (their bleats); each [s, side, off the road (m), 'cow' | 'sheep']
+    // the kind): the cows (their bells, now and then a moo), the zebu (Isalo: only the moo, no bells: none in the sources on the herds of the
+    // RN7, docs/proge/isalo-raziskava.md), the sheep (their bleats); each [s, side, off the road (m), 'cow' | 'zebu' | 'sheep']
     const LS = o.lifeStats;
-    if (LS && LS.at) for (const a of LS.at) { const kd = /^cow/.test(a[3]) ? 'cow' : a[3] === 'sheep' ? 'sheep' : null; if (!kd) continue;
+    if (LS && LS.at) for (const a of LS.at) { const kd = /^cow/.test(a[3]) ? 'cow' : a[3] === 'zebu' ? 'zebu' : a[3] === 'sheep' ? 'sheep' : null; if (!kd) continue;
       const s = sOf(a[0]), i = T.idx(clamp(s, 0, len - 0.01)), bar = (a[1] > 0 ? T.br : T.bl) || null; Z.herds.push([s, a[1], (bar ? bar[i] : 5) + a[2] + 3, kd]); }
     Z.city = !!(def.zivali && def.zivali.city);   // (a town round the road: its far traffic, its pigeons)
     Z.pa = loop && !!(o.crowdPts && o.crowdPts.length);   // (a circuit with its stands: the announcer, the people's shouts)
@@ -307,7 +308,7 @@
     runs('pesek', k => Z.sand[k] >= 0.4 ? 3 : 0);
     runs('škrjanec', k => Z.lark[k] >= 0.35 ? 3 : 0);
     for (const b of Z.bells) { let d = b[0] - Z.s0; if (!Z.open) d = ((d % Z.len) + Z.len) % Z.len; rows.push([Math.round(d), Math.round(d), 'zvon', b[1] < 0 ? 'L' : 'D']); }
-    for (const h of Z.herds) { let d = h[0] - Z.s0; if (!Z.open) d = ((d % Z.len) + Z.len) % Z.len; rows.push([Math.round(d), Math.round(d), h[3] === 'cow' ? 'krave' : 'ovce', h[1] < 0 ? 'L' : 'D']); }
+    for (const h of Z.herds) { let d = h[0] - Z.s0; if (!Z.open) d = ((d % Z.len) + Z.len) % Z.len; rows.push([Math.round(d), Math.round(d), h[3] === 'cow' ? 'krave' : h[3] === 'zebu' ? 'zebuji' : 'ovce', h[1] < 0 ? 'L' : 'D']); }
     const all = Z.open ? Math.round(Z.s1 - Z.s0) : Math.round(Z.len);
     if (Z.city) rows.push([0, all, 'mesto', 'LD']);
     if (Z.pa) rows.push([0, all, 'razglas', 'LD']);
@@ -528,13 +529,13 @@
     kr(A.out.gain); A.out.gain.value = 0; A.out.connect(bus);
   }
   function needs(Z, at) {
-    if (opts.all) return { birds: true, brook: true, river: true, bells: true, crickets: true, cicadas: true, lark: true, cows: true, sheep: true, coos: true };
+    if (opts.all) return { birds: true, brook: true, river: true, bells: true, crickets: true, cicadas: true, lark: true, cows: true, zebu: true, sheep: true, coos: true };
     let F = 0; const kinds = new Set();
     for (let k = 0; k < Z.n; k++) { F = Math.max(F, Z.fL[k], Z.fR[k]); if (Z.wL[k] > 0.02) kinds.add(Z.kL[k]); if (Z.wR[k] > 0.02) kinds.add(Z.kR[k]); }
     const cl = climate(Z), summer = at.season === 'summer';
     return { birds: F > 0.1 && (TOD_B[at.tod] ?? 1) > 0, brook: kinds.has(BROOK), river: kinds.has(RIVER), bells: Z.ring.length > 0 && at.tod !== 'night',
       crickets: summer && cl.cr > 0.05 && at.tod !== 'day', cicadas: summer && cl.ci > 0.05 && at.tod === 'day', lark: summer && at.tod !== 'night' && Z.lark.some(v => v > 0.1),
-      cows: Z.herds.some(h => h[3] === 'cow'), sheep: Z.herds.some(h => h[3] === 'sheep'), coos: Z.city && at.tod !== 'night' };
+      cows: Z.herds.some(h => h[3] === 'cow'), zebu: Z.herds.some(h => h[3] === 'zebu'), sheep: Z.herds.some(h => h[3] === 'sheep'), coos: Z.city && at.tod !== 'night' };
   }
   function* prepGen(o, T, at) {   // the zones (once per world), then the voices the race needs
     let Z = cache.get(o); if (!Z) { Z = yield* zonesGen(o, T, false); cache.set(o, Z); }
@@ -554,6 +555,7 @@
     if (need.lark) A.buf.lark = mk(yield* larkLoop(R), SR);
     if (need.bells) A.bells = [mk(yield* bellGen(392, R), SR2), mk(yield* bellGen(330, R), SR2)];
     if (need.cows) { A.cowb = []; for (const f of [480, 600, 730]) A.cowb.push(mk(yield* cowbellGen(f * (0.95 + 0.1 * R()), R), SR2)); A.buf.moo = mk(yield* mooGen(R), SR2); }
+    if (need.zebu && !A.buf.moo) A.buf.moo = mk(yield* mooGen(R), SR2);   // (the zebu: the moo alone)
     if (need.sheep) A.buf.baa = mk(yield* baaGen(R), SR2);
     if (need.coos) { A.coos = []; for (const n of COOS) A.coos.push(mk(yield* cooGen(n, 380 + 80 * R()), SR2)); }
     A.Z = Z;
@@ -655,7 +657,7 @@
     if (H.g == null) { H.g = gv; H.f = fv; H.ch.g.gain.value = gv; H.ch.f.frequency.value = fv; } else { tgt(H.ch.g.gain, gv, H, 'g', 0.3); tgt(H.ch.f.frequency, fv, H, 'f', 0.3); }
     if (H.ch.pn) { const pn = clamp(h[1] * cs * (0.2 + 0.7 * h[2] / d), -0.9, 0.9); if (Math.abs(pn - (H.pn || 0)) > 0.01) { H.pn = pn; H.ch.pn.pan.setTargetAtTime(pn, now, 0.3); } }
     if (H.left) return;
-    const R = A.R, cow = h[3] === 'cow', play = (buf, at, rate) => { const b = A.ctx.createBufferSource(); b.buffer = buf; b.playbackRate.value = rate; b.connect(H.ch.f);
+    const R = A.R, cow = h[3] === 'cow', low = cow || h[3] === 'zebu', play = (buf, at, rate) => { const b = A.ctx.createBufferSource(); b.buffer = buf; b.playbackRate.value = rate; b.connect(H.ch.f);
       b.onended = () => { const i = H.live.indexOf(b); if (i < 0) return; H.live.splice(i, 1); drop(b); if (A && A.herd === H) A.nodes--; };
       b.start(Math.max(now, at)); H.live.push(b); A.nodes++; };
     if (H.next < now) H.next = now + 0.02;
@@ -663,9 +665,9 @@
       play(A.cowb[R() * A.cowb.length | 0], H.next, 0.97 + 0.06 * R()); A.n.strikes++;
       if (H.burst > 0) { H.burst--; H.next += 0.12 + 0.18 * R(); } else { H.burst = R() < 0.5 ? 0 : 1 + (R() * 2 | 0); H.next += 0.35 + 1.8 * R(); }
     }
-    if (now > H.call && H.live.length < 3 && A.nodes < MAXN) { const b = cow ? A.buf.moo : A.buf.baa;
-      if (b) { play(b, now + 0.05, cow ? 0.92 + 0.16 * R() : 0.9 + 0.2 * R()); if (cow) A.n.moos++; else A.n.bleats++; }
-      H.call = now + (cow ? 12 + 22 * R() : 1.5 + 3.5 * R()); }
+    if (now > H.call && H.live.length < 3 && A.nodes < MAXN) { const b = low ? A.buf.moo : A.buf.baa;
+      if (b) { play(b, now + 0.05, low ? 0.92 + 0.16 * R() : 0.9 + 0.2 * R()); if (low) A.n.moos++; else A.n.bleats++; }
+      H.call = now + (low ? 12 + 22 * R() : 1.5 + 3.5 * R()); }
   }
   function coo(cs, now) {   // a pigeon 5-35 m off the road, either side
     if (!A.coos || !A.coos.length || A.nodes + 4 > MAXN) return;
