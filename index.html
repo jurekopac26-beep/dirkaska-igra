@@ -256,6 +256,7 @@
         <div class="row" title="V misiji Narasla reka se most strese, ko vanj udari hlod ali ko prehitro pelješ čez"><span class="rlbl">Tresenje kamere v misijah</span><div class="seg" data-set="camMis"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Klasična: dosedanja vožnja. Nova: avto drsi po oprijemu gum, na robniku se rahlo dvigne, ob trku se odbije od drugega avta"><span class="rlbl">Fizika vožnje</span><div class="seg" data-set="phys"><button data-v="cs">Klasična</button><button data-v="nova">Nova</button></div></div>
         <div class="row" title="Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi"><span class="rlbl">Slog nove fizike</span><div class="seg" data-set="slide"><button data-v="0">Običajen</button><button data-v="1">Drseč</button></div></div>
+        <div class="row" title="Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej"><span class="rlbl">Teža vozil</span><div class="seg" data-set="teza"><button data-v="0">Običajna</button><button data-v="1">+15 %</button><button data-v="2">+30 %</button><button data-v="3">+50 %</button></div></div>
         <div class="row"><span class="rlbl">Pomoč pri driftu</span><div class="seg" data-set="assist"><button data-v="0">Nizka</button><button data-v="1">Srednja</button><button data-v="2">Visoka</button></div></div>
         <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Beg pred policijo: najhujši pregon; dirke kot Težka">Super težka</button></div></div>
         <div class="row"><span class="rlbl">Samodejni plin</span><div class="seg" data-set="autoGas"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -328,6 +329,13 @@
             <div class="row" title="Kako zlahka močan trk zavrti in odnese avto: koliko oprijema gum mu vzame, v deležu izbrane različice (Brez: trk nikoli ne vzame oprijema). Samo klasična fizika: Nova to naredi s svojimi gumami"><span class="rlbl">Zdrs po trku</span><div class="seg nw" data-set="crGl"><button data-v="0">Privzeto</button><button data-v="1">Brez</button><button data-v="2">Manj</button><button data-v="3">Več</button></div></div>
             <div class="row" title="Kako hitro gume ujamejo potisk vstran po trku: Hiter v 0,6 realnega časa, Realen v realnem, Počasen v 1,6-kratnem (avto dlje drsi vstran). Samo klasična fizika: Nova to naredi s svojimi gumami"><span class="rlbl">Ujem gum</span><div class="seg nw" data-set="crSl"><button data-v="0">Privzeto</button><button data-v="1">Hiter</button><button data-v="2">Realen</button><button data-v="3">Počasen</button></div></div>
             <div class="row" title="Ali trk med avtoma sproži iskre in prah (praske na karoseriji ostanejo)"><span class="rlbl">Iskre ob trku</span><div class="seg nw" data-set="crFx"><button data-v="0">Privzeto</button><button data-v="1">Vklop</button><button data-v="2">Izklop</button></div></div>
+          </div>
+        </details>
+        <details class="set-cat" id="set-najboljse">
+          <summary>Najboljše vožnje</summary>
+          <div class="set-body">
+            <div class="set-note">Igra hrani 10 najboljših veljavnih voženj na čas za vsako progo, vreme in fiziko vožnje (v tem brskalniku). Deli 10 najboljših naredi eno datoteko s posnetki proge, po kateri se tekmeci učijo vožnje igralcev.</div>
+            <div id="nv-list"></div>
           </div>
         </details>
       </div>
@@ -1243,6 +1251,7 @@
 <script src="js/menu-vreme.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/napake.js"></script>
+<script src="js/najboljse.js"></script>
 <script src="js/missions.js"></script>
 <script src="js/missions/kit.js"></script>
 <script src="js/missions/m01.js"></script>
@@ -1293,6 +1302,7 @@
 <script src="js/denar.js"></script>
 <script src="js/tester.js"></script>
 <script src="js/lestvica.js"></script>
+<script src="js/vnos.js"></script>
 <script src="js/ocena.js"></script>
 <script src="js/nalozi-podatke.js"></script>
 <script src="js/game.js"></script>
