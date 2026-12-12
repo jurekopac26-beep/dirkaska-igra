@@ -460,6 +460,8 @@
           if (k === 4) return hkGCol(x, z);
           const sl = k === 2 ? vrSlope(x, z) : 0; return hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
+      const iS = T.idx(sStart), OB = World.obcestje && World.obcestje.za('hakone') ? World.obcestje.gradi(T, { id: 'hakone', Pt, lc: (x, z) => (API.vrLC(x, z) === 3 ? 1 : 0),
+        onRoad: World.obcestje.osmS(T, 'hakone'), brez: (i) => onBr[i] || Math.min(Math.abs(i - iS), N - Math.abs(i - iS)) * ds < 30 }) : null;   // (the kerbs and signs: js/world-obcestje.js, -b.js)
       for (let c0 = 0; c0 < N; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), cE = Math.min(c0 + 60, N);
         for (let i = c0; i < cE; i++) {
@@ -478,6 +480,7 @@
         }
         if (SC) for (const [si, o0, o1] of [[1, w - 0.45, w - 0.3], [0, -(w - 0.3), -(w - 0.45)]]) for (const run of SC.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) gl.quadUp(PtF(run[k], o0, 0.036), PtF(run[k], o1, 0.036), PtF(run[k + 1], o1, 0.036), PtF(run[k + 1], o0, 0.036), [wht, wht, wht, wht]);
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        if (OB) { const go = new API.RB(); OB.dodaj(go, c0, Math.min(c0 + 60, N)); addM(go, lMat, true); }
       }
       // the side roads' verges (each blends into the ground) and their asphalt, ~512 m to a mesh
       if (SC) { for (let b0 = 0; b0 < N; b0 += 256) { const gb = new RB(true); SC.robovi(gb, b0, Math.min(b0 + 256, N), hkGCol); addM(gb, gMat); } const sM = aMat.clone(); for (const g of SC.asfalt(RB, hkGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }

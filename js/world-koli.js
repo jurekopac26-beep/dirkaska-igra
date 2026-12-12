@@ -6,7 +6,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.gore) return;
   World.ext.koli = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
-    seed: 1717, snow: 'all',
+    seed: 1717, snow: 'all', obcestje: 'koli',   // (the shared kerbs and signs: js/world-obcestje-b.js)
     road: { line: 'none' },   // (the ploughed road under packed snow: no lines to see)
     trees: { kinds: ['fir', 'pine'], forest: 0.4, h: [8, 16] },   // (the boreal forest of the national park: spruce and pine)
     skiers: 50, nets: true, snowbanks: true,
