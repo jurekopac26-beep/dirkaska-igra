@@ -175,6 +175,14 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `cusco-dan-dirke` (9. 12. 2026, PR #1680, odgovorjeno 9. 12. 2026 ob 17.35: B, izvedeno v privzetem)
+
+Cusco, Peru, dan dirke (`js/world-cusco-dan.js`, PR #1680; slike `docs/slike/cusco-dan-dirke/`): vse za črto ograje, brez trkov. Cesto so doslej zaprli samo ob junijskem praznovanju (policija, brez ograj), zato je bil predlog A; odločitev je B. Kaj naj bo?
+
+1. **A · policijska zapora (priporočeno):** policija, stožci in zapornice na startu in cilju, reševalci, gasilci; na odcepih stožca in policist.
+2. B · kot reli: A + kovinske ograje, stranišča, redarji, trak in nekaj gledalcev na dveh serpentinah.
+3. C · praznik: B + senčniki s hrano in gledalci na treh serpentinah.
+
 ### `aguascalientes-dan-dirke`
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
