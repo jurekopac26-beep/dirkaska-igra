@@ -4,7 +4,7 @@
    the serpentine to the open roads' top, the snowy hairpins on the right), the lake, the river through its gorge to the sea, the two
    highways with their roundabouts and the bridge, the railway, the circuit, the places' buildings, the forests in groups.
    No words in the world: the names are the capsules (js/kariera-atlas-zemljevid.js). window.AtlasSvet = { build(T3, scene), PLACES, at(id),
-   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, ~205 thousand vertices drawn (every instance: 10 thousand firs), ~41 thousand
+   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, ~210 thousand vertices drawn (every instance: 10 thousand firs), ~45 thousand
    in the geometries (each once); the places stand on the land (no slabs). x across, z towards the camera, y up */
 (function () {
   'use strict';
@@ -339,6 +339,11 @@
         [-8, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-5.5, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-3, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [-.5, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3], [2, 6.55, 1.7, 1.9, .12, [.42, .5, .64], 0, .3],
         [7, 4, 4.4, 2.4, 4, WH, 0], [7, 4, 4.6, .3, 4.2, [.6, .62, .66], 0, 2.4], [-8, 8.6, 1.15, 1.5, 3.4, WH, 0, .45], [-8, 10.9, 1.15, 1.3, 1, [.92, .56, .2], 0, .2], [-5.5, 8.6, 1.15, 1.5, 3.4, WH, 0, .45], [-5.5, 10.9, 1.15, 1.3, 1, BL, 0, .2],
         [-.5, 8.6, 1.15, 1.5, 3.4, [.86, .88, .9], 0, .45], [-.5, 10.9, 1.15, 1.3, 1, RD, 0, .2], [5.5, 11.6, 3.6, 1.5, 1.15, WH, 0, .45], [8, 11.6, 1, 1.3, 1.15, [.2, .62, .56], 0, .2],
+        [2, 8.6, 1.15, 1.5, 3.4, WH, 0, .45], [2, 10.9, 1.15, 1.3, 1, [.3, .62, .5], 0, .2],
+        ...[-8, -5.5, -.5, 2].flatMap(x => [[x, 8.6, .95, .45, 3, [.27, .28, .31], 0], [x, 10.9, .95, .2, .9, [.27, .28, .31], 0], [x, 11.42, .95, .5, .04, GL, 0, .82]]),
+        [-10.3, 11.6, 1.1, 1.1, 2.6, [.8, .32, .26], 0], [-10.3, 11.6, 1.1, 1.1, 2.6, [.92, .76, .3], 0, 1.1], [-10.3, 8.6, 1.1, 1.1, 2.6, [.3, .55, .72], 0],
+        [3.7, 10.4, .13, .3, .1, [.27, .3, .4], 0], [3.7, 10.4, .17, .24, .12, [.92, .55, .25], 0, .3], [3.7, 10.4, .1, .1, .1, [.86, .7, .56], 0, .54],
+        [-2.2, 12.2, .13, .3, .1, [.27, .3, .4], 0], [-2.2, 12.2, .17, .24, .12, [.3, .5, .85], 0, .3], [-2.2, 12.2, .1, .1, .1, [.86, .7, .56], 0, .54],
         [10, 8, 2.6, 1.1, 1.1, [.86, .42, .26], 0], [10, 9.3, 2.6, 1.1, 1.1, BL, 0], [10, 8.6, 2.6, 1.1, 1.1, [.3, .62, .5], 0, 1.1], [-11.9, 9.5, .12, .8, 7.5, GR, 0], [0, 5.8, 24, .8, .12, GR, 0]],
     };
     for (const pl of PLACES) {
@@ -351,7 +356,7 @@
     }
     /* the 12 places as their pictures (js/kariera-atlas-elementi.js: one mesh) */
     let dio = null;
-    if (window.AtlasElementi) { dio = AtlasElementi.build(T3, PLACES, H, opt || { v: 2 }); add(dio.mesh); for (const id in dio.top) at(id).top = dio.top[id]; }
+    if (window.AtlasElementi) { dio = AtlasElementi.build(T3, PLACES, H, Object.assign({ v: 2, far: (p) => p.v < 450 }, opt)); add(dio.mesh); for (const id in dio.top) at(id).top = dio.top[id]; }
     const tk = at('truck'), onDio = (u, v) => { if (!dio) return false; const w = toWorld(u, v); if (Math.abs(w[0] - tk.x) < 15 && Math.abs(w[2] - tk.z - 7) < 9) return true; for (const id in dio.info) { const i = dio.info[id]; if (Math.abs(w[0] - i.x) < i.w / 2 + 2.5 && Math.abs(w[2] - i.z) < i.d / 2 + 2.5) return true; } return false; };
     { const p = W3(1230, 765); domes.push([p.x, p.y, p.z, 4.4, .1, [.86, .87, .85]], [p.x, p.y + .05, p.z, 2.5, .22, [.3, .6, .9]]); boxes.push([p.x, p.y, p.z, .3, 1.3, .3, WH]); }   // (the street race's round square and its fountain, as the plan)
     { const a = W3(1314, 807), b = W3(1373, 775), L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, ang = Math.atan2(-uz, ux);   // (the street race: the road's own kerbs, the cars, the start's gantry)
@@ -369,8 +374,16 @@
       R(-L * .23, 4.6, 2, .3, 5, RW, -.1); for (let i = 0; i < 4; i++) R(-L * .23 + (i - 1.5) * .42, 3, .16, .34, 1.3, LN, -.1);
       R(-L * .08, 7.5, 7, 2.6, 4.5, [.86, .87, .89], -.1, 1); tops.push([...R(-L * .08, 7.5, .01, 0, .01, WH, 2.4, 1)].slice(0, 3).concat([7, 4.5, [.6, .63, .67], ang]));   // (the hangar)
       R(L * .08, 6.5, 1.3, 5.2, 1.3, WH, -.1, 1); R(L * .08, 6.5, 2.2, 1.1, 2.2, GL, 5.1, 1); R(L * .08, 6.5, 2.5, .2, 2.5, WH, 6.2, 1);   // (the control tower)
-      const hp = W3(1767, 755), HB = [.84, .86, .9]; domes.push([hp.x, hp.y, hp.z, 2.1, .1, [.9, .9, .88]]);
-      for (const [dx, lf, w, h, d, c] of [[0, .3, 1.3, .55, .6, HB], [.35, .42, .5, .36, .5, GL], [-1.05, .5, 1.1, .16, .16, HB], [-1.6, .5, .16, .5, .1, [.86, .3, .26]], [0, .92, 2.6, .05, .16, GR], [0, .93, .16, .05, 2.6, GR], [0, .12, 1.2, .06, .9, GR]]) boxes.push([hp.x + ux * dx, hp.y + lf, hp.z + uz * dx, w, h, d, c, ang]);
+      { const t = L * .08 + 5.6, n = 5.4, AP = [.44, .45, .48];   // (the apron and a small aeroplane on it, as the plan: white, a blue band, the fin)
+        R(L * .08 + 3.2, 4.9, 11.5, .3, 5.6, AP, -.14, 1);
+        for (const [dt, dn, w, h, d, c, lf] of [[0, 0, 4.2, .62, .66, WH, .34], [2.24, 0, .3, .44, .5, BL, .42], [1.5, 0, .55, .22, .6, GL, .9], [.2, 0, 1, .1, 5.4, WH, .55], [0, 0, 4.22, .12, .68, BL, .66],
+          [-1.85, 0, .6, .9, .1, BL, .95], [-1.9, 0, .5, .08, 1.8, WH, .95], [.2, 0, .5, .32, 1.4, [.3, .32, .36], .02], [1.6, 0, .3, .34, .2, [.3, .32, .36], .02],
+          [-.6, 2.1, .13, .3, .1, [.27, .3, .4], .16], [-.6, 2.1, .17, .24, .12, [.92, .55, .25], .46], [-.6, 2.1, .1, .1, .1, [.86, .7, .56], .7], [3.2, -1.7, .13, .3, .1, [.27, .3, .4], .16], [3.2, -1.7, .17, .24, .12, WH, .46], [3.2, -1.7, .1, .1, .1, [.86, .7, .56], .7]])
+          R(t + dt, n + dn, w, h, d, c, lf, 1); }
+      const hp = W3(1767, 755), HB = [.84, .86, .9], HR = [.86, .3, .26]; domes.push([hp.x, hp.y, hp.z, 2.4, .1, [.9, .9, .88]]);   // (the helipad, its helicopter: the cabin, the boom, the rotor, the skids)
+      for (const [dx, dn, lf, w, h, d, c] of [[0, 0, .36, 1.7, .72, .78, HB], [.48, 0, .52, .62, .46, .66, GL], [-1.35, 0, .66, 1.5, .2, .2, HB], [-2.1, 0, .66, .2, .66, .12, HR], [0, 0, .32, 1.72, .14, .8, HR],
+        [0, 0, 1.18, 3.4, .06, .2, GR], [0, 0, 1.19, .2, .06, 3.4, GR], [0, 0, 1.08, .2, .12, .2, GR], [0, .5, .02, 1.6, .08, .1, GR], [0, -.5, .02, 1.6, .08, .1, GR]])
+        boxes.push([hp.x + ux * dx + nx * dn, hp.y + lf, hp.z + uz * dx + nz * dn, w, h, d, c, ang]);
     }
     for (const { r, pts } of all) {   // (the guardrails: the mountain roads' valley side, a pale low rail)
       if (!GUARDRAILS || (r.c !== 'gora' && r.c !== 'sneg')) continue;   // (the plan: the bends open, no rail; GUARDRAILS false)

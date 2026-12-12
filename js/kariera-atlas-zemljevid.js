@@ -2,8 +2,8 @@
    18 places as capsules (an icon on the left, the name, one line under it; the F1 style of 26. 11.), the head: the stars to the next stage
    and the coins. A drag moves the view inside the world's bounds; a tap on a capsule: its events (a category or a stage), or its own action
    (MenuAtlas.on(id, fn): the truck depot and the airfield, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
-   with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, PRAGI, PRVENSTVA }. 8 draw calls, ~205 thousand
-   vertices drawn (_R().verts, every instance), ~41 thousand in the geometries (_R().geo, each once); drawn only while something moves */
+   with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, PRAGI, PRVENSTVA }. 8 draw calls, ~210 thousand
+   vertices drawn (_R().verts, every instance), ~45 thousand in the geometries (_R().geo, each once); drawn only while something moves */
 (function () {
   'use strict';
   /* ---- the open choices (the coordination's page of questions): each one line ---- */
