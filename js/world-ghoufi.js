@@ -1,9 +1,9 @@
 /* =========================================================================
    WORLD — Ghoufi, Alžirija (theme 'ghoufi'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style; its own
    things in S.extra. Made by tools/nova-proga.mjs (the style from tools/predogled/proge.json).
-   The road runs along the rim of the canyon, the canyon on its left all the way, 70-80 m deep (Copernicus DEM). Its own things, all within
+   The road runs along the rim of the canyon, the canyon below it, 70-80 m deep (Copernicus DEM). Its own things, all within
    about 60 m of the road (the chase camera's band):
-   - the old stone village on the canyon's wall below the road (s 290-560, about 20-67 % of the track, closest round the viewpoint at about 43 %):
+   - the old stone village on the canyon's wall below the road (s 1065-1335, about 31-39 % of the track, closest round the viewpoint at about 36 %):
      cubic houses of ochre stone stacked down the slope, flat roofs with a low lip, dark doorways and windows, some of them roofless ruins;
    - the river Oued Labiod on the canyon's floor (OSM way 335697911, width 60 m): a gravel bed and its water laid on the terrain (never digging it),
      on the terrain's lowest line near the OSM line (the DEM smooths the canyon: the OSM line lies on its slope in the game);
@@ -17,12 +17,10 @@
   if (typeof World === 'undefined' || !World.gore) return;
   const STONE = [0.64, 0.5, 0.36], STONE2 = [0.55, 0.43, 0.31], STONE3 = [0.7, 0.58, 0.44], ROOF = [0.58, 0.47, 0.35], DARK = [0.12, 0.09, 0.07], DARK2 = [0.27, 0.21, 0.16], PAVE = [0.7, 0.64, 0.54];
   const TRUNK = [0.42, 0.34, 0.25], TRUNK2 = [0.33, 0.27, 0.2], FROND = [0.3, 0.42, 0.17], FROND2 = [0.42, 0.5, 0.2], DEAD = [0.55, 0.47, 0.3];
-  const VX = 52.8, VZ = 241.7;   // (the viewpoint, in the track's metres: x east, z south)
+  const VX = 93.5, VZ = 727.1;   // (the viewpoint, in the track's metres: x east, z south)
   // the oasis on the canyon's floor (OSM: the orchard's outline near the road and the river's line)
-  const ORCH = [[269.7, 245.6], [220.8, 197.7], [201.3, 142], [205.2, 75.5], [233.6, 62.8], [267.8, 71.6], [263.9, 20.8], [225.7, 11], [174.9, 23.7], [163.2, 38.6],
-    [129.9, 32], [114.3, 69.7], [130.9, 94.1], [160.2, 166], [181.7, 234.9], [195.9, 295], [208.6, 319.5]];
-  const RIVER = [[233.2, -25.2], [203.9, -21.2], [168.2, -25.2], [148.1, -1.7], [133.9, 9.3], [107.1, 30.1], [93.4, 85.3], [89.5, 124.9], [118.8, 165.7], [131.5, 198.2],
-    [141.5, 248.8], [154.5, 268.9], [185.3, 282.1], [200.7, 310.2], [200.4, 346.6], [8.3, 459.8], [-126.6, 398.2], [-199, 400.2], [-277.1, 456]];
+  const ORCH = [[310.4, 731], [261.5, 683.1], [242, 627.4], [245.9, 560.9], [274.3, 548.2], [308.5, 557], [304.6, 506.2], [266.4, 496.4], [215.6, 509.1], [203.9, 524], [170.6, 517.4], [155, 555.1], [171.6, 579.5], [200.9, 651.4], [222.4, 720.3], [236.6, 780.4], [249.3, 804.9]];
+  const RIVER = [[273.9, 460.2], [244.6, 464.2], [208.9, 460.2], [188.8, 483.7], [174.6, 494.7], [147.8, 515.5], [134.1, 570.7], [130.2, 610.3], [159.5, 651.1], [172.2, 683.6], [182.2, 734.2], [195.2, 754.3], [226, 767.5], [241.4, 795.6], [241.1, 832], [49, 945.2], [-85.9, 883.6], [-158.3, 885.6], [-236.4, 941.4]];
 
   // a house of the old village on the slope: a box from below the ground at its lowest corner to a little over its highest one (the houses step
   // down the wall, each roof under the next one up), a low lip round its flat earthen roof; a ruin roofless: its dark inside within the lip.
@@ -147,7 +145,7 @@
   function landmark(ctx, roadAt) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     /* the village: spots on the canyon's side of the road, 24-62 m out, 6-48 m under the road, on the wall (steep), clustered round the viewpoint */
-    const S0 = T.startS + 115, S1 = T.startS + 385, placed = [];
+    const S0 = T.startS + 1065, S1 = T.startS + 1335, placed = [];
     for (let s = S0; s < S1; s += 3.5) {
       const i = T.idx(s), dv = Math.hypot(T.px[i] - VX, T.pz[i] - VZ), dens = dv < 70 ? 0.9 : dv < 140 ? 0.6 : 0.35;
       for (const side of [-1, 1]) for (let d = 22 + R() * 4; d < 62; d += 4.5 + R() * 2.5) {
@@ -167,12 +165,12 @@
   }
 
   /* the dwellings cut into the soft rock under the rim (the public descriptions of the site: the houses turn into troglodyte dwellings higher
-     up the wall, under the rim; docs/proge/ghoufi-raziskava.md): s 260-385 after the start line, on the canyon's side of the road, 20-44 m out,
+     up the wall, under the rim; docs/proge/ghoufi-raziskava.md): s 1210-1335 after the start line, on the canyon's side of the road, 20-44 m out,
      3-26 m under the road, on the steep ground. Each a dark opening in the slope facing down it, a stone lintel over it and a low
      walled front of the local stone beside it (a part of them only the bare opening). Assumed: the size, the number and the place of each */
   function caves(ctx, roadAt, placed) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround, { box } = A, got = [];
-    for (let s = T.startS + 260; s < T.startS + 385; s += 4) {
+    for (let s = T.startS + 1210; s < T.startS + 1335; s += 4) {
       const i = T.idx(s);
       for (const side of [-1, 1]) for (let d = 20 + R() * 3; d < 44; d += 5 + R() * 3) {
         if (R() > 0.45) continue;
@@ -228,7 +226,7 @@
        150 m of the road */
     let np = 0;
     for (let k = 0; k < 2600 && np < 260; k++) {
-      const x = -260 + R() * 520, z = -40 + R() * 520;
+      const x = -219 + R() * 520, z = 445 + R() * 520;
       const inO = inPoly(x, z, ORCH), dr = RL ? bedOut(x, z) : 1e9; if ((!inO && dr > 20) || dr < 2) continue;
       const [rd, ry] = roadAt(x, z); if (rd > 150 || rd < 30) continue;
       const y = gH(x, z); if (y > ry - 45) continue;
@@ -247,6 +245,7 @@
       exclPush(VX, VZ, 10);
     }
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, strata: nStrata, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver };
+    if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
     if (World.ext.goreRob) World.ext.goreRob(ctx, 'ghoufi');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
   }
 

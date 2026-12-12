@@ -64,3 +64,7 @@ Višine: Copernicus DEM GLO-30 (© DLR/ESA); raba tal ESA WorldCover 2021 (CC BY
 ## Popravek po pregledu (9. 12. 2026, croatiadata)
 - Pregled #1197 (partyslo, 8. 12.): 3 od 8 zanimivosti (Stara vas, Hiše v skali, Zadnje ruševine) so imele lego iz `js/world-ghoufi.js`, ne iz virov, odmiki »22–62 m« pa niso bili izmerjeni na OSM. Odstranjene iz `names[]` in `fly`; ostane 5 zanimivosti OSM.
 - Vklesana bivališča in skalne plasti v `js/world-ghoufi.js` ostanejo kot privzeti videz: viri [1][2][4][5] opisujejo, da so, mere, število in lega so domneva. Spletni viri 4–11 so bili prebrani samo kot izvlečki iskalnika (Wikipedija iz seje 9. 12. spet ni bila dosegljiva).
+
+## Podaljšava po RN 31 (9. 12. 2026, jure.kopac26; PR #1677)
+- Vir poteka: glavni API OpenStreetMap (ODbL 1.0), cesta RN 31 (way 1130842164) od križišča z Route Touristique ~600 m proti severovzhodu (smer Arris); višine Copernicus GLO-30. Google Maps, Earth in Street View niso bili uporabljeni.
+- Do 60 m od novega dela OSM označi samo: cesto RN 31, Route Touristique in suho strugo Chaabat Adras N'Teslitn (way 1130916934, `waterway=stream`, `intermittent=yes`, 6 m od ceste, ~275 m). Drugih predmetov (stavb, razgledišč, počivališč) ni; nobenih novih imen podjetij ali oseb.

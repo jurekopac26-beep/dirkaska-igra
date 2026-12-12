@@ -53,10 +53,10 @@
     // (Kanaba: the trading centre at the gap, its kiosks and 37 houses of def.bld; no church within 600 m of the road in OSM, so 0.7: no
     // bells; the hamlets of def.bld at 2.74, 3.99 and 4.67 km; docs/proge/kanaba.md »Zvok«)
     kanaba: [[2370, 2485, 0.7], [2735, 2795, 0.5], [3990, 4020, 0.5], [4665, 4715, 0.5]],
-    ghoufi: [[115, 385, 0.5]],   // (the old village on the canyon's wall below the road, 20–67 % of the track: mostly ruins, a hamlet, no bells)
     mapileng: [[-60, 110, 0.5]],   // (the hamlet below the road at the start: OSM landuse=residential ~110 m off it, its lane off the road at 30–56 m; a hamlet, no bells)
     chamarel: [[-80, 320, 0.5], [3450, 3790, 1]],   // (Case Noyale above the coast, the village of Chamarel round the junction for Plaine Champagne; docs/proge/chamarel-raziskava.md)
     savusavu: [[2300, 2650, 0.7]],   // (the town: OSM's place node at 2,500 m, its houses within 60 m of the road from 2,300 to 2,650 m; no church by the road in the OSM cache, so no bells: under 0.75)
+    ghoufi: [[1065, 1335, 0.5]],   // (the old village on the canyon's wall below the road, 31–39 % of the track, as js/world-ghoufi.js: mostly ruins, a hamlet, no bells)
     vaoala: [[-60, 300, 0.5], [330, 920, 1], [990, 1080, 0.5]],   // (Letava, Vaoala, the houses below Lamosa: OpenStreetMap's buildings within 60 m of the road)
   };
   // the churches within ~600 m of the road (OpenStreetMap, amenity=place_of_worship or building=church, tools/zvoki-pasovi.mjs --osm):
