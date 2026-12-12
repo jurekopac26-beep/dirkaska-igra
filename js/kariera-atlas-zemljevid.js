@@ -2,8 +2,9 @@
    18 places as capsules (an icon on the left, the name, one line under it; the F1 style of 26. 11.), the head: the stars to the next stage
    and the coins. A drag moves the view inside the world's bounds; a tap on a capsule: its events (a category or a stage), or its own action
    (MenuAtlas.on(id, fn): the truck depot and the airfield, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
-   with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, PRAGI, PRVENSTVA }. About 6 draw calls, ~41 thousand
-   vertices (the map's limits ~25, ~60 thousand); drawn only while something moves */
+   with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, blizu, PRAGI, PRVENSTVA }. A tap on a place with a diorama: its
+   close view behind the list (js/kariera-atlas-blizu.js, loaded at the first such tap; step 3). 8 draw calls, ~210 thousand
+   vertices drawn (_R().verts, every instance), ~45 thousand in the geometries (_R().geo, each once); drawn only while something moves */
 (function () {
   'use strict';
   /* ---- the open choices (the coordination's page of questions): each one line ---- */
@@ -101,13 +102,13 @@
     e.innerHTML = '<canvas aria-hidden="true"></canvas><div class="atl-caps">' + CAPS.map(capHtml).join('') + '</div><div class="atl-ui">' + headHtml() + '</div>';
     o.root.appendChild(e);
     const cv = e.querySelector('canvas');
-    R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
+    R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
     const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
-    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;
+    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.geo = w.geo; R.bounds = w.bounds;
     W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
     R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
     R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
@@ -141,6 +142,7 @@
       setC(R.cx + R.vx * g, R.cz + R.vz * g); R.vx *= f; R.vz *= f; moving = Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05;
       if (!moving) R.vx = R.vz = 0;
     }
+    if (R.near) { R.near.fit(W, H, nearBox()); R.r.render(R.near.scene, R.near.cam); R.frames++; return; }   // (the close view instead of the map)
     place();
     R.r.render(R.scene, R.cam); R.frames++;
     if (moving) kick();
@@ -162,7 +164,55 @@
 
   /* ---- a tap ---- */
   function go(id) { const oo = o; if (!oo || typeof oo.start !== 'function') return; if (oo.start(id) && el && o === oo) close(true); }
-  function shut() { if (R && R.over) { R.over.remove(); R.over = null; } }
+  function shut() {
+    if (R && R.mo) { R.mo.disconnect(); R.mo = null; }
+    if (R && R.near) { R.near.dispose(); R.near = null; R.r.shadowMap.enabled = false; if (el) el.classList.remove('near'); kick(); }
+    if (R && R.over) { R.over.remove(); R.over = null; }
+    if (R) R.owner = null;
+  }
+  function tap(c) {
+    shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
+    el.querySelector('.atl-ui').appendChild(d); R.over = d;
+    return hasNear(c.id) ? near(c.id, d, '.atl-list') : Promise.resolve();
+  }
+  // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, AIRFIELD, #1573), the close view behind it; else the map's list
+  function openCap(c) {
+    if (!acts[c.id]) return tap(c);
+    shut(); acts[c.id]({ close: () => close(true), root: el, view: o.view });
+    const ws = el ? el.querySelectorAll('.km-ovoj') : [], w = ws[ws.length - 1];   // (outside the career no window: no close view either)
+    return w && hasNear(c.id) ? near(c.id, w, '.km-okno') : Promise.resolve();
+  }
+
+  /* ---- the close view (step 3, 12. 12.): a place with a diorama as its picture; js/kariera-atlas-blizu.js loaded at the first tap ---- */
+  let blizuP = null;
+  const hasNear = (id) => !!(window.AtlasElementi && (window.AtlasElementi.NEAR || []).includes(id));
+  function loadBlizu() {
+    if (window.AtlasBlizu) return Promise.resolve();
+    if (blizuP) return blizuP;
+    const tag = document.querySelector('link[data-lazy="atlas-blizu"]');
+    return (blizuP = new Promise((ok, no) => {
+      const sc = document.createElement('script'); sc.src = tag ? tag.getAttribute('href') : 'js/kariera-atlas-blizu.js';
+      sc.onload = ok; sc.onerror = () => { blizuP = null; sc.remove(); no(new Error('atlas-blizu')); };   // (no file: the list alone, again at the next tap)
+      document.head.appendChild(sc);
+    }));
+  }
+  // d: what the close view sits behind (the map's list, .atl-over, or a place's window, .km-ovoj); sel: its panel, the close view beside it
+  function near(id, d, sel) {
+    R.owner = d; R.nearSel = sel;
+    return loadBlizu().then(() => {
+      if (!R || R.owner !== d || !d.isConnected || !window.AtlasBlizu) return;   // (closed while it loaded)
+      const n = window.AtlasBlizu.build(window.THREE, id); if (!n) return;
+      R.near = n; R.vx = R.vz = 0; R.r.shadowMap.enabled = true; R.r.shadowMap.type = window.THREE.PCFSoftShadowMap;
+      el.classList.add('near'); d.classList.add('near'); kick();
+      if (d !== R.over) { R.mo = new MutationObserver(() => { if (!d.isConnected) shut(); }); R.mo.observe(el, { childList: true }); }   // (the window closed: ✕, a tap beside it, a start)
+    }).catch((err) => { if (window.console) console.warn('[atlas] close view', err); });
+  }
+  function nearBox() {   // (the free part of the screen: left of the list or the window, or above it on a narrow screen)
+    const l = R.owner && R.owner.querySelector(R.nearSel || '.atl-list'), top = H * .11;
+    if (!l) return { x0: 0, y0: top, x1: W, y1: H };
+    const r = l.getBoundingClientRect(), o = el.getBoundingClientRect(), L = r.left - o.left, T = r.top - o.top;
+    return L > W * .3 ? { x0: 0, y0: top, x1: L - 12, y1: H - 8 } : { x0: 0, y0: top, x1: W, y1: Math.max(top + 80, T - 8) };
+  }
   function onClick(ev) {
     if (!R) return;
     const t = ev.target, q = (s) => (t && t.closest ? t.closest(s) : null);
@@ -172,9 +222,7 @@
     if (q('[data-x]')) return shut();
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
-      if (acts[c.id]) return acts[c.id]({ close: () => close(true), root: el, view: o.view });
-      shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
-      el.querySelector('.atl-ui').appendChild(d); R.over = d; return;
+      openCap(c); return;
     }
     if (R.over && !q('.atl-list')) shut();
   }
@@ -187,6 +235,8 @@
       document.removeEventListener('keydown', r.onKey, true);
     }
     return () => {
+      if (r && r.mo) r.mo.disconnect();
+      if (r && r.near) r.near.dispose();
       if (r && r.scene) r.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); });
       if (r && r.r) { r.r.dispose(); r.r.forceContextLoss(); r.cv.width = r.cv.height = 1; }
       if (e) e.remove();
@@ -212,17 +262,24 @@
     if (now || calm()) end(); else { e.classList.remove('on'); e.style.pointerEvents = 'none'; setTimeout(end, 380); }
     if (oo && typeof oo.close === 'function') oo.close();
   }
-  function back() { if (!el) return; if (R && R.over) return shut(); close(false); }
+  function back() {   // (Esc, the menu's back: first a place's window and the close view behind it, then the list, then the map)
+    if (!el) return;
+    const w = el.querySelector('.km-ovoj');
+    if (w) { shut(); const x = w.querySelector('[data-km-x]'); if (x) x.click(); else w.remove(); return; }
+    if (R && (R.over || R.near)) return shut();
+    close(false);
+  }
 
   window.MenuAtlas = {
     open, close, back, PRAGI, PRVENSTVA, CAPS,
     isOpen: () => !!el,
     root: () => el,
     on(id, fn) { if (typeof fn === 'function') acts[id] = fn; else delete acts[id]; },
+    blizu(id) { const c = CAPS.find(x => x.id === id); if (!R || !c) return Promise.resolve(false); return Promise.resolve(openCap(c)).then(() => !!(R && R.near)); },   // (the close view as a tap opens it, behind its window if it has one: tools/atlas-posnetek.mjs --mesto, the tests)
     _R() {
       if (!R) return null;
       const i = R.r.info.render;
-      return { calls: i.calls, tris: i.triangles, verts: R.verts, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, moving: !!(R.raf || R.drag), frames: R.frames };
+      return { calls: i.calls, tris: i.triangles, verts: R.verts, geo: R.geo, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, near: R.near ? R.near.verts : 0, moving: !!(R.raf || R.drag), frames: R.frames };
     },
   };
 })();
