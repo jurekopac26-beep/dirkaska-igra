@@ -1724,6 +1724,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl.near canvas { background: linear-gradient(160deg, #8f9a82, #768864 55%, #5a7049); }   /* (the pictures' plain green behind the slab) */
 .atl.near .atl-caps { opacity: 0; pointer-events: none; }
 .atl.near .km-ovoj { justify-content: flex-end; padding: 16px max(16px, 3vw); background: linear-gradient(270deg, rgba(6, 12, 22, .5), rgba(6, 12, 22, 0) 45%); }   /* (a place's window, #1573: the close view behind it, on the left) */
+.atl.near .km-okno { background: linear-gradient(#172234, #172234); }   /* (its own colour as a gradient: Chrome drew no canvas above a scrolling window of a plain colour, the close view gone on a tall screen) */
+.atl.near .km-letalisce .km-okno { background: linear-gradient(#1a2232, #1a2232); }
 @media (max-aspect-ratio: 1/1) {
   .atl-over.near { background: linear-gradient(0deg, rgba(8, 16, 30, .45), rgba(8, 16, 30, 0) 50%); place-items: end center; padding: 0 0 16px; }
   .atl-over.near .atl-list { width: min(420px, calc(100% - 32px)); max-height: 46%; }
