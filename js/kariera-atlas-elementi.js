@@ -4,7 +4,8 @@
    TRUCK DEPOT: #1573; RALLY, STREET RACE, OPEN ROADS: the hut only, 5. 12.). Built in metres round the place (x across, z towards the camera,
    y up), scaled into the world (K) and merged into ONE mesh with vertex colours (1 draw call, ~2.5 thousand vertices a place).
    window.AtlasElementi = { build(T3, pl, hAt, opt) → { mesh, verts, top }, IDS, VAR }; opt.v: 1 as the pictures, 2 on the land (no slab),
-   3 fewer small things (cars, lamps, props); opt.far(pl): the far places leave out their people (LOD). The walls darken down to the
+   3 fewer small things (cars, lamps, props); opt.far(pl): the far places leave out their people (LOD); opt.flat: no earth under the slab
+   (the close view, js/kariera-atlas-blizu.js). The walls darken down to the
    ground (a contact shadow in the shader, aBase: the place's floor) */
 (function () {
   'use strict';
@@ -165,6 +166,12 @@
       if (v !== 3) { K.car(-18, 2, .1, CAR[0]); K.car(-16, 7, .1, CAR[1]); K.car(-4, 9, .4, CAR[2]); K.car(3, 4, .3, CAR[0]); K.car(0, 11, .3, CAR[3]); K.van(2, 15, .3, WH); K.car(12, 12, .1, CAR[3]); K.cy(-12, 0, -4, .1, 2.2, WH, 4); K.cy(-12, 2.2, -4, 1.6, .2, WH, 8); K.lamp(-8, -4);
         for (const [x, z] of [[8.5, -4.6], [11.5, -4.2], [6.5, 7], [-9, 5], [-1, -5.8], [-13, -2.8], [14, 8.5]]) K.man(x, z); }
       K.hedge(-20, -6, -20, -16); K.hedge(-20, -16, -14, -16); K.fence(-21, 14, -6, 14, 1, WH); K.pn(14, -16, 1); K.pn(19, -10, .9); K.tr(-4, -18, 1.2); K.tr(2, -18, 1);
+      if (v === 1) {   // (the close view only, step 3: the picture's kerbs along the bend, the picnic lawn's parasol, benches and people)
+        for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * PI * .5; K.bx(18 - Math.cos(a) * 6.9, 0, 6 - Math.sin(a) * 8.7, .75, .1, .75, i % 2 ? WH : TEAL); }
+        K.cy(-16.5, 0, -12, .1, 2.2, WH, 4); K.cy(-16.5, 2.2, -12, 1.5, .2, TEAL, 8);
+        for (const [x, z] of [[-17.5, -9.2], [-15.6, -14.6], [-14.2, -10.8]]) K.bx(x, 0, z, 1.8, .45, .55, WOOD);
+        for (const [x, z] of [[-15, -9.8], [-18.2, -12.4], [-3, 8.4], [9, 15]]) K.man(x, z);
+      }
     } },
     dealer: { w: 46, d: 30, az: 4, pitch: 26, f(K, v) {
       K.ar(0, 6, 46, 18, LPAVE); for (let i = 0; i < 8; i++) K.ar(-20 + i * 6, 6, .1, 18, PAVE, .05);
@@ -369,7 +376,7 @@
       let base = v === 2 ? hAt(cx, cz) + .08 : mx + .25, o0 = K.P.length / 3;
       K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k });
       if (e.hut) { base = mx + .05; K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k }); }   // (the huts: on the land, their plinths reach down the slope)
-      else if (v !== 2) K.slab(e.w, e.d, null, (base - mn) / k + 1.5);
+      else if (v !== 2) K.slab(e.w, e.d, null, opt && opt.flat ? 0 : (base - mn) / k + 1.5);   // (flat: the close view's slab on a flat lawn, no earth under it)
       K.lod(opt && opt.far && opt.far(pl)); e.f(K, v); K.lod(false);
       while (bases.length < K.P.length / 3) bases.push(base);
       let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);

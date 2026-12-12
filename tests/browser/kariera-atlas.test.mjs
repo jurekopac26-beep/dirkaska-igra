@@ -3,7 +3,8 @@
 //   1. it opens (MenuAtlas, not the old valley), no error in the console, a picture drawn
 //   2. the limits of the renderer's own count: at most 25 draw calls, at most 250 thousand vertices
 //   3. the 18 capsules; new: the stage capsules locked ('Opens at N ★', the lock), one NEXT; 9 ★: CLUB open, the rest still locked
-//   4. a capsule tapped: its list over the map; Back closes the list first, then the map
+//   4. a capsule tapped: its list over the map and the close view (step 3: js/kariera-atlas-blizu.js loaded then, its few draw calls);
+//      Back closes the list and the close view first, then the map
 //   5. the picture as the plan (1280 × 720): each capsule its name and icon, all on the screen and none under the head; the head (CAREER
 //      ROOKIE, ★ N/M to CLUB, its bar, the coins); NEXT's badge; the lots (AtlasElementi.lots); TRAIN »In development«, closed by ×; a drag
 //      moves the camera; no new pictures while nothing moves
@@ -26,7 +27,7 @@ try {
     const t0 = performance.now();
     while (performance.now() - t0 < 8000) { const r = window.MenuAtlas && MenuAtlas._R(); if (r && r.frames >= 3 && !r.moving) break; await new Promise(q => setTimeout(q, 100)); }
     const el = window.MenuAtlas && MenuAtlas.root(), caps = el ? [...el.querySelectorAll('.atl-cap')] : [];
-    return { ok, atlas: !!(window.MenuAtlas && MenuAtlas.isOpen()), R: window.MenuAtlas && MenuAtlas._R(),
+    return { ok, atlas: !!(window.MenuAtlas && MenuAtlas.isOpen()), R: window.MenuAtlas && MenuAtlas._R(), blizu: !!window.AtlasBlizu,
       caps: caps.map(b => ({ id: b.dataset.cap, lk: b.classList.contains('lk'), nx: b.classList.contains('nx'), sub: (b.querySelector('small') || {}).textContent || '' })) };
   });
   // the head, the capsules' boxes and contents (5.)
@@ -79,18 +80,22 @@ try {
   const c1 = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 10000) await new Promise(q => setTimeout(q, 100)); const r = MenuAtlas._R(); return { cx: r.cx, cz: r.cz, frames: r.frames, moving: r.moving }; });
   T.check('a drag moves the camera (cx, cz), then it stops', (Math.abs(c1.cx - c0.cx) > .5 || Math.abs(c1.cz - c0.cz) > .5) && !c1.moving, JSON.stringify({ c0, c1 }));
 
-  // 4. a capsule tapped, Back
+  // 4. a capsule tapped: its list and the close view (step 3, loaded at the tap), Back
   const tap = await page.evaluate(async () => {
     const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="club"]');
-    b.click(); await new Promise(q => setTimeout(q, 300));
-    const over = !!el.querySelector('.atl-over'), txt = (el.querySelector('.atl-over') || {}).textContent || '';
+    b.click(); const t0 = performance.now();
+    while (!(MenuAtlas._R().near > 0) && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
+    await new Promise(q => setTimeout(q, 400));
+    const over = !!el.querySelector('.atl-over'), txt = (el.querySelector('.atl-over') || {}).textContent || '', r = MenuAtlas._R();
+    const near = { verts: r.near, calls: r.calls, cls: el.classList.contains('near'), lazy: !!window.AtlasBlizu };
     MenuAtlas.back(); await new Promise(q => setTimeout(q, 300));
-    const after1 = { open: MenuAtlas.isOpen(), over: !!el.querySelector('.atl-over') };
+    const after1 = { open: MenuAtlas.isOpen(), over: !!el.querySelector('.atl-over'), near: MenuAtlas._R().near, cls: el.classList.contains('near') };
     MenuAtlas.back(); await new Promise(q => setTimeout(q, 600));
-    return { over, txt: txt.slice(0, 80), after1, after2: MenuAtlas.isOpen() };
+    return { over, txt: txt.slice(0, 80), near, after1, after2: MenuAtlas.isOpen() };
   });
   T.check('CLUB tapped: its list over the map (still locked: \'Opens at 9 ★\')', tap.over && /Opens at 9 ★/.test(tap.txt), JSON.stringify(tap));
-  T.check('Back: the list closed, the map still open; Back again: the map closed', tap.after1.open && !tap.after1.over && tap.after2 === false, JSON.stringify(tap));
+  T.check('CLUB tapped: the close view (its file loaded only then, its vertices, at most 4 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 4 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
+  T.check('Back: the list and the close view closed, the map still open; Back again: the map closed', tap.after1.open && !tap.after1.over && !tap.after1.near && !tap.after1.cls && tap.after2 === false, JSON.stringify(tap));
 
   // 3. the stars of stage 2's threshold (three stage 1 events won: 3 ★ each)
   const ids = await page.evaluate(() => window.__game.kariera().atlas.stopnje[0].dogodki.filter(e => e.vrsta !== 'razred').slice(0, 3).map(e => e.id));

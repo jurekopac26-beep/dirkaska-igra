@@ -6,6 +6,8 @@
 //   4. the categories: every real track one of the four, a rally track makes an event RALLY, each category has events on the path
 //   5. the roads (poti): the mountain roads end at their huts, the highways cross the picture, the roundabouts (krožišča, Matej 5. 12.)
 //   6. the build: no error, every position finite, the limits (at most 25 draw calls, 250 thousand vertices)
+//   7. the close view (step 3, js/kariera-atlas-blizu.js): each lot built alone, finite, in its limits, the camera filling the free part
+//      of the screen; none for the huts
 // (the picture in a real page, its errors and the renderer's own count: tests/browser/kariera-atlas.test.mjs)
 'use strict';
 const fs = require('fs');
@@ -164,6 +166,49 @@ if (out) {
   // a second build: the same world (no randomness from outside)
   const s2 = new T3.Scene(), o2 = S.build(T3, s2);
   check('a second build: the same vertices', o2.verts === out.verts, o2.verts + ' / ' + out.verts);
+}
+
+/* ---- 7. the close view (step 3): a tap on a place with a diorama shows it as its picture ---- */
+vm.runInContext(src('js/kariera-atlas-blizu.js'), sb, { filename: 'kariera-atlas-blizu.js' });
+const B = sb.AtlasBlizu, LOTS = E.lots().map(l => l.id);
+check('the close view loads (AtlasBlizu.build)', !!(B && typeof B.build === 'function'));
+if (B) {
+  const huts = E.IDS.filter(id => !LOTS.includes(id));
+  check('no close view for the huts or an unknown place (null)', huts.length >= 1 && huts.every(id => B.build(T3, id) === null) && B.build(T3, 'nowhere') === null, huts.join());
+  const W = 1920, H = 1080, box = { x0: 0, y0: 118, x1: 1450, y1: 1072 }, bw = box.x1 - box.x0, bh = box.y1 - box.y0, rows = [];
+  for (const id of LOTS) {
+    let nv = null, e = null;
+    try { nv = B.build(T3, id); } catch (x) { e = x; }
+    const r = { id, ok: !!nv && !e, err: e ? String(e.stack || e).split('\n').slice(0, 2).join(' | ') : '' };
+    if (nv) {
+      let meshes = 0, verts = 0, nan = 0, dio = null, sun = 0;
+      nv.scene.traverse(o => {
+        if (o.isDirectionalLight && o.castShadow) sun++;
+        if (!o.isMesh || !o.visible) return;
+        meshes++; const p = o.geometry.attributes.position; verts += p.count; if (!dio || p.count > dio.geometry.attributes.position.count) dio = o;
+        for (let i = 0; i < p.array.length; i++) if (!Number.isFinite(p.array[i])) { nan++; break; }
+      });
+      nv.fit(W, H, box);
+      const c = nv.cam, bb = (dio.geometry.computeBoundingBox(), dio.geometry.boundingBox), q = new T3.Vector3();
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const sx of [bb.min.x, bb.max.x]) for (const sy of [bb.min.y, bb.max.y]) for (const sz of [bb.min.z, bb.max.z]) {
+        q.set(sx, sy, sz).project(c); const px = (q.x + 1) * .5 * W, py = (1 - q.y) * .5 * H;
+        x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      }
+      Object.assign(r, { meshes, verts, own: nv.verts, dioV: dio.geometry.attributes.position.count, nan, sun,
+        cam: [c.position.x, c.position.y, c.position.z, ...c.projectionMatrix.elements].every(Number.isFinite),
+        inBox: x0 >= box.x0 - W * .05 && x1 <= box.x1 + W * .05 && y0 >= box.y0 - H * .05 && y1 <= box.y1 + H * .05,
+        fill: Math.max((x1 - x0) / bw, (y1 - y0) / bh) });
+      try { nv.dispose(); } catch (x) { r.ok = false; r.err = 'dispose: ' + x; }
+    }
+    rows.push(r);
+  }
+  const bad7 = (f) => rows.filter(r => !f(r)).map(r => r.id + (r.err ? ' ' + r.err : '')).join() || '';
+  check('each lot builds its close view without an error (' + LOTS.length + ')', LOTS.length >= 8 && rows.every(r => r.ok), bad7(r => r.ok));
+  check('each close view: the diorama and the lawn (2 meshes; 3 draw calls with the shadow), one sun casting the shadow', rows.every(r => r.meshes === 2 && r.sun === 1), bad7(r => r.meshes === 2 && r.sun === 1));
+  check('each close view: every position finite, the camera finite', rows.every(r => r.nan === 0 && r.cam), bad7(r => r.nan === 0 && r.cam));
+  check('each close view: its own count (verts) the diorama\'s, at most 60 thousand vertices', rows.every(r => r.own === r.dioV && r.verts <= 60000), rows.map(r => r.id + ':' + r.verts).join(' '));
+  check('each close view: the camera fills the free part (inside it, at least 60 % of a side)', rows.every(r => r.inBox && r.fill >= .6), rows.filter(r => !(r.inBox && r.fill >= .6)).map(r => r.id + ':' + (r.fill || 0).toFixed(2) + (r.inBox ? '' : ' out')).join() || rows.map(r => r.fill.toFixed(2)).join(' '));
 }
 
 console.log(`\n${n - bad}/${n} OK`);

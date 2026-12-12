@@ -1719,6 +1719,14 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-coins { display: flex; align-items: center; gap: calc(16 * var(--k)); height: calc(66 * var(--k)); padding: 0 calc(24 * var(--k)) 0 calc(26 * var(--k)); font: 900 italic calc(32 * var(--k))/1 var(--f-ui); letter-spacing: .03em; }
 .atl-coins i { width: calc(30 * var(--k)); height: calc(30 * var(--k)); border-radius: 50%; background: radial-gradient(circle, var(--gold) 0 30%, #7a5600 33% 44%, var(--gold) 47%); }   /* (the plan's coin: a ring) */
 .atl-over { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 16, 30, .35); }
+.atl-over.near { background: linear-gradient(270deg, rgba(8, 16, 30, .45), rgba(8, 16, 30, 0) 45%); place-items: center end; padding: 0 max(16px, 3vw); }   /* (the close view, step 3: the list on the right, the place on the left) */
+.atl-over.near .atl-list { width: min(380px, 40%); max-height: calc(100% - 140px); }
+.atl.near canvas { background: linear-gradient(160deg, #8f9a82, #768864 55%, #5a7049); }   /* (the pictures' plain green behind the slab) */
+.atl.near .atl-caps { opacity: 0; pointer-events: none; }
+@media (max-aspect-ratio: 1/1) {
+  .atl-over.near { background: linear-gradient(0deg, rgba(8, 16, 30, .45), rgba(8, 16, 30, 0) 50%); place-items: end center; padding: 0 0 16px; }
+  .atl-over.near .atl-list { width: min(420px, calc(100% - 32px)); max-height: 46%; }
+}
 .atl-list { width: min(420px, calc(100% - 32px)); max-height: calc(100% - 100px); overflow: auto; border-radius: 14px; background: linear-gradient(180deg, #1c2c4c, #101b33); border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 10px 30px rgba(0, 0, 0, .4); }
 .atl-list header { position: sticky; top: 0; display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px; background: inherit; }
 .atl-list header b { font: 900 italic 18px/1 var(--f-ui); }
