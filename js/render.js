@@ -7260,7 +7260,8 @@ const Render = (function () {
       if (vis) v.grp.updateMatrixWorld(true); else { v.grp.updateMatrix(); v.grp.matrixWorld.copy(v.grp.matrix); }   // (out of the scene: its own place only, what its effects read)
       const nt = todK, rl = (1 + Math.max(0, wet) * 0.9) * (1 + 0.5 * nt);   // (rain, dusk, night: the lights stand out more in the gloom)
       const gy = (c.roadY != null ? c.roadY : y) + 0.03;   // (the road under the car: the lamps' reflections on it when it is wet)
-      v.gq = { braking, rainL, wk, sk, x, y, z, nt, rl, gy };   // (carGlows: this frame's lamps, also for carCull's car back in view)
+      const Q = v.gq;   // (carGlows: this frame's lamps, also for carCull's car back in view; the one object kept: a field of cars makes no litter each frame)
+      if (Q) { Q.braking = braking; Q.rainL = rainL; Q.wk = wk; Q.sk = sk; Q.x = x; Q.y = y; Q.z = z; Q.nt = nt; Q.rl = rl; Q.gy = gy; } else v.gq = { braking, rainL, wk, sk, x, y, z, nt, rl, gy };
       if (fb) v.gq.wk = v.gq.sk = 0;   // (falling: no road under it to mirror its lamps and its paint, no glint off a roof that tumbles)
       if (vis) carGlows(v);
       if (v.tlG) tlDraw(v, c, u, dt, braking, vis);   // (its semi-trailer on the kingpin, as the tractor is drawn)
@@ -9871,10 +9872,14 @@ const Render = (function () {
     const slide = Math.max(0, c.latR - 1.0) / 3.5 + c.spin * 0.9 + (c.lock ? 0.55 : 0) + (c.inHand > 0.5 && spd > 5 ? 0.45 : 0);
     const rainy = wetW > 0.1, near = !rainy || Math.hypot(x - (cam.vcx || 0), z - (cam.vcz || 0)) < 140;   // (rain: spray only where it can be seen, the particles are shared)
     const ls = c.lch && !c.lch.done && c.lch.t >= 0 ? (1 - c.lch.k) / Core.LAUNCH.depth : 0, lv = ls > 0.1 ? 0.8 : 2.5;   // the start: a late reaction's wheelspin (0..1, Core LAUNCH): rubber and smoke from the first metres
-    const wheels = [[-M.b, -tw, 2], [-M.b, tw, 3], [M.a, -tw, 0], [M.a, tw, 1]], ruts = !!(curRace && curRace.timeTrial && c === curRace.player);
-    if (v.wm.length) wheels.push([v.kit.E.W.xm, -tw, 2], [v.kit.E.W.xm, tw, 3]);   // (wheels.mid: 4 and 5, the rear ones' surface and slide: their marks, no smoke of their own)
+    const ruts = !!(curRace && curRace.timeTrial && c === curRace.player), xm = v.wm.length ? v.kit.E.W.xm : null;
+    let wheels = v.whl;   // (the wheels' places: the same each frame, the list kept on the view while the car's measures stay as they are)
+    if (!wheels || v.whlM !== M || v.whlT !== tw || v.whlX !== xm) {
+      wheels = v.whl = [[-M.b, -tw, 2], [-M.b, tw, 3], [M.a, -tw, 0], [M.a, tw, 1]]; v.whlM = M; v.whlT = tw; v.whlX = xm;
+      if (xm !== null) wheels.push([xm, -tw, 2], [xm, tw, 3]);   // (wheels.mid: 4 and 5, the rear ones' surface and slide: their marks, no smoke of their own)
+    }
     for (let k = 0; k < wheels.length; k++) {
-      const [lx, lz, wi] = wheels[k];
+      const wk3 = wheels[k], lx = wk3[0], lz = wk3[1], wi = wk3[2];
       if (c.air) { v.sk[k] = null; v.acc[k] = 0; continue; }
       const surf = c.ws[wi];
       const front = k === 2 || k === 3;
