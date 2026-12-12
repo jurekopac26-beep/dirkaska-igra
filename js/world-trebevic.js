@@ -3,10 +3,11 @@
    forested north slope of Trebević past the Vidikovac viewpoint to the ruin of Draguljac on the ridge, built by the shared world of the
    mountain passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.trebevic) and its own landmarks (L.pre, L.extra): the old
    concrete bobsleigh track in the forest beside the road (its pieces near the road, from OpenStreetMap's lines: the trough of its finish, its
-   double bend, its start), the footbridge over the road, the viewpoint's lay-by, the old quarry's pale limestone face and the low broken
-   walls of the ruin on the ridge. The houses are the shared builder's (OpenStreetMap's footprints) under red tiles; the gondola's rope is the
-   shared builder's (def.cables). Two narrow lanes, right-hand traffic, the white centre line; the steel guardrails are the shared builder's;
-   the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
+   double bend on its concrete bridge over the side road below the road, its start), the side road under it, the Vidikovac lay-by on the
+   city side where OpenStreetMap has the viewpoint (its wall, railing and benches), the old quarry's pale limestone face and the low broken
+   walls of the ruin on the ridge, the limestone of the cliffs of Pitine stijene past it. The houses are the shared builder's (OpenStreetMap's
+   footprints) under red tiles; the gondola's rope is the shared builder's (def.cables). Two narrow lanes, right-hand traffic, the white
+   centre line; the steel guardrails are the shared builder's; the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs
    ========================================================================= */
 (function () {
   'use strict';
@@ -33,16 +34,28 @@
   };
 
   const marks = [];   // (the build under way: [what, x, z, the road's heading, the side, the road's index])
-  const VIEW_S = 2862, BRIDGE_S = 2053;   // (metres from the start line: the Vidikovac lay-by; the footbridge over the road)
+  const VIEW_S = 2566, VIEW_SD = -1;   // (the Vidikovac lay-by: OpenStreetMap's viewpoint on the road, metres from the start line; on the left, the city side)
   // the old bobsleigh track near the road, OpenStreetMap's lines in the track's metres (x east, z as the track's points): its finish (the
   // straight trough that ends by the road at ~1.6 km), its double bend (~2.1 km), its start (~2.5 km)
   const BOB = [
     { pts: [-457.0, 843.1, -446.2, 843.7, -325.2, 849.9], bank: 0 },
-    { pts: [-179.7, 1170.0, -189.5, 1170.3, -196.6, 1166.3, -202.0, 1158.2, -203.4, 1149.0, -202.5, 1143.5], bank: 1 },
+    { pts: [-178.5, 1170.0, -181.9, 1171.0, -184.5, 1171.1, -188.3, 1170.3, -191.7, 1168.6, -195.4, 1166.3, -199.1, 1162.1, -200.8, 1158.2, -201.8, 1153.2, -202.2, 1149.0, -202.1, 1146.6, -201.3, 1143.5], bank: 1 },
     { pts: [199.1, 1068.2, 134.3, 1078.3, 118.0, 1080.9, 98.8, 1083.0], bank: 0 },
   ];
+  // the side road (OpenStreetMap: unclassified, asphalt, closed to cars without a permit) from its mouth on the road at ~2.14 km (the sixth hairpin) under the
+  // double bend: the bend crosses it on a short concrete bridge (OpenStreetMap: bridge, layer 1) at BOB_X; the bridge's height a guess (~4.2 m)
+  const SIDE = [-185.4, 1148.0, -189.3, 1150.1, -192.3, 1171.0, -192.5, 1172.6, -191.4, 1183.6, -185.3, 1206.1, -176.7, 1220.2, -165.7, 1233.6];
+  const BOB_X = [-192.4, 1170.0], BOB_UP = 4.2;
   // the ruin of Draguljac on the ridge and the old quarry below the viewpoint: their outlines from OpenStreetMap
   const RUIN = [684.4, 998.0, 690.0, 991.7, 722.0, 1004.4, 699.5, 1028.9, 690.5, 1024.6, 684.4, 998.0];
+  // the cliffs of Pitine stijene on the city side past Draguljac (OpenStreetMap: natural=cliff; the road above them, their limestone falling away
+  // to the north): the pieces of their lines within ~60 m of the road (the rest is drawn by nothing: the forest hides it)
+  const CLIFFS = [
+    [1344.3, 982.3, 1301.2, 1035.6, 1208.0, 1049.3, 1128.6, 1039.0, 1054.5, 997.8],
+    [1299.3, 999.4, 1282.4, 1015.2, 1285.6, 1033.7],
+    [1131.9, 1024.7, 1098.5, 1002.5, 1096.9, 968.2],
+    [1362.4, 1012.0, 1371.4, 1027.9, 1385.2, 1042.7, 1400.6, 1047.9, 1410.1, 1050.6, 1435.5, 1052.7],
+  ];
   const QUARRY = [526.9, 1028.8, 520.9, 1040.8, 523.8, 1048.8, 530.4, 1055.0, 546.3, 1061.9, 563.1, 1057.2, 569.4, 1051.8, 572.7, 1044.5, 572.4, 1034.3, 558.6, 1024.1, 545.2, 1020.6, 534.2, 1023.2, 526.9, 1028.8];
 
   // a place beside the road at s metres from the start line, o metres beyond the barrier on the side sd (+1 the right): [x, z, heading, sd, i]
@@ -53,6 +66,11 @@
   // the distance from (x, z) to the road's centre line (the nearest of its points)
   function roadDist(x, z) { let b = 1e9; for (let i = 0; i < T.px.length; i += 2) { const d = Math.hypot(T.px[i] - x, T.pz[i] - z); if (d < b) b = d; } return b; }
   // walk an outline in steps of about st metres: f(x, z, heading)
+  // the distance from (x, z) to an outline
+  function lineDist(pts, x, z) { let b = 1e9;
+    for (let k = 0; k + 3 < pts.length; k += 2) { const ax = pts[k], az = pts[k + 1], dx = pts[k + 2] - ax, dz = pts[k + 3] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      b = Math.min(b, Math.hypot(ax + dx * t - x, az + dz * t - z)); }
+    return b; }
   function walk(pts, st, f) {
     for (let k = 0; k + 3 < pts.length; k += 2) {
       const ax = pts[k], az = pts[k + 1], bx = pts[k + 2], bz = pts[k + 3], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / st)), hd = Math.atan2(bz - az, bx - ax);
@@ -60,22 +78,21 @@
     }
   }
 
-  /* ---- before the terrain: the viewpoint's level plot on the side the ground falls away ---- */
+  /* ---- before the terrain: the viewpoint's level plot on the city side ---- */
   LOOK.pre = function ({ P, exclPush }) {
     marks.length = 0;
-    const D = P.D, dem = (x, z) => { const i = clamp(Math.round((x - D.x0) / D.cell), 0, D.nx - 1), j = clamp(Math.round((z - D.z0) / D.cell), 0, D.nz - 1); return P.dem[j * D.nx + i]; };
-    const low = [-1, 1].map(sd => { const [x, z] = atS(VIEW_S, sd, 30); return dem(x, z); }), sd = low[0] < low[1] ? -1 : 1;
-    const [x, z, hd, , i] = atS(VIEW_S, sd, 4.5);
-    P.pads.push({ x, z, r: 6, b: 8, h: T.hy[i] - 0.25 }); exclPush(x, z, 8); marks.push(['view', x, z, hd, sd, i]);
-    { const [bx, bz, bh, , bi] = atS(BRIDGE_S, 1, 0); marks.push(['bridge', bx, bz, bh, 1, bi]); }
-    // the ruin and the quarry keep the forest off them
+    const [x, z, hd, , i] = atS(VIEW_S, VIEW_SD, 4.5);
+    P.pads.push({ x, z, r: 6, b: 8, h: T.hy[i] - 0.25 }); exclPush(x, z, 8); marks.push(['view', x, z, hd, VIEW_SD, i]);
+    // the ruin, the quarry, the side road and the bob track's bridge keep the forest off them
     for (const pts of [RUIN, QUARRY]) walk(pts, 8, (x2, z2) => exclPush(x2, z2, 6));
+    for (const pts of CLIFFS) walk(pts, 8, (x2, z2) => { if (roadDist(x2, z2) < 60) exclPush(x2, z2, 4); });   // (the bare rock of the cliffs' edge)
+    walk(SIDE, 5, (x2, z2) => exclPush(x2, z2, 4)); exclPush(BOB_X[0], BOB_X[1], 9);
   };
 
   /* ---- the landmarks, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, out, excluded }) {
     const G = (x, z) => caGround(x, z), R = rng(LOOK.seed + 17);
-    const st = { views: 0, bob: 0, bridges: 0, ruin: 0, quarry: 0 };
+    const st = { views: 0, bob: 0, bridges: 0, side: 0, ruin: 0, quarry: 0, cliffs: 0 };
     const stone = [0.6, 0.58, 0.54], stoneT = [0.68, 0.66, 0.62], conc = [0.66, 0.66, 0.64], concT = [0.76, 0.76, 0.74], lime = [0.74, 0.73, 0.7];
     for (const [what, x, z, hd, sd, i] of marks) {
       const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), nx = -s * sd, nz = c * sd;   // (nx, nz: the way from the road out to it)
@@ -83,26 +100,37 @@
         const yy = T.hy[i] - 0.25;
         for (let k = -3; k <= 3; k++) { const u = k * 1.6, px = x + c * u + nx * 4.4, pz = z + s * u + nz * 4.4, gy = Math.min(yy, G(px, pz));
           box(g, px, gy - 0.6, pz, 1.7, yy - gy + 1.3, 0.5, hd, stone, stoneT); }
+        // the steel railing on the wall (its posts, the top rail) and two plain benches of planks facing the city below
+        const rx = x + nx * 4.4, rz = z + nz * 4.4, ry = yy + 0.7, steel = [0.42, 0.44, 0.46];
+        for (let k = -5; k <= 5; k++) box(g, rx + c * k * 1.08, ry, rz + s * k * 1.08, 0.06, 0.95, 0.06, hd, steel);
+        box(g, rx, ry + 0.9, rz, 11.2, 0.06, 0.06, hd, steel);
+        for (const u of [-2.6, 2.6]) { const bx = x + c * u + nx * 2.8, bz = z + s * u + nz * 2.8;
+          box(g, bx, yy, bz, 1.8, 0.45, 0.42, hd, [0.5, 0.36, 0.22]); box(g, bx - nx * 0.22, yy + 0.45, bz - nz * 0.22, 1.8, 0.4, 0.06, hd, [0.5, 0.36, 0.22]); }
         st.views++;
-      } else if (what === 'bridge') {   // the footbridge: two concrete piers beyond the barriers, a deck ~5.6 m over the road, its railings
-        const yr = T.hy[i], half = Math.max(T.br[i], T.bl[i]) + 1.6, span = half * 2 + 1.2, top = yr + 5.6;
-        for (const q of [-1, 1]) { const px = T.px[i] + T.nx[i] * q * half, pz = T.pz[i] + T.nz[i] * q * half, gy = G(px, pz);
-          box(g, px, Math.min(gy, yr) - 0.5, pz, 1.2, top - Math.min(gy, yr) + 0.5, 1.6, hd, conc, concT); }
-        const nh = Math.atan2(T.nz[i], T.nx[i]);   // (the deck across the road)
-        box(g, T.px[i], top, T.pz[i], span, 0.45, 2.0, nh, conc, concT);
-        for (const q of [-1, 1]) box(g, T.px[i] + c * q * 0.95, top + 0.45, T.pz[i] + s * q * 0.95, span, 1.0, 0.08, nh, [0.5, 0.52, 0.54]);
-        st.bridges++;
       }
       out.marks[what] = (out.marks[what] || 0) + 1;
     }
 
+    // the side road under the double bend: a strip of old grey asphalt on the ground, from the road's verge down past the bridge
+    walk(SIDE, 2, (x, z, hd, len) => {
+      if (roadDist(x, z) < 5.5) return;
+      const g = scen.get(x, z); box(g, x, G(x, z) - 0.1, z, len + 0.15, 0.16, 2.5, hd, vary([0.36, 0.36, 0.35], R, 0.04)); st.side++;
+    });
     // the bobsleigh track: a concrete trough (its floor, its two walls; the walls of the double bend higher, its outer wall tilted in), on the
-    // ground of the forest, its pieces that cross the road's corridor left out
-    for (const b of BOB) walk(b.pts, 3, (x, z, hd, len) => {
-      if (roadDist(x, z) < 9 || excluded(x, z) && roadDist(x, z) < 14) return;
-      const g = scen.get(x, z), gy = G(x, z), c = Math.cos(hd), s = Math.sin(hd), wall = b.bank ? 1.6 : 0.9;
+    // ground of the forest, its pieces that cross the road's corridor left out. The double bend crosses the side road on its bridge: the
+    // trough rises to BOB_UP over it on a solid concrete ramp each side, the span over the asphalt open
+    const yX = G(BOB_X[0], BOB_X[1]);
+    for (const b of BOB) walk(b.pts, b.bank ? 0.75 : 3, (x, z, hd, len) => {
+      if (roadDist(x, z) < 9 || excluded(x, z) && roadDist(x, z) < 14 && !b.bank) return;
+      const g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd), wall = b.bank ? 1.6 : 0.9, dX = Math.hypot(x - BOB_X[0], z - BOB_X[1]);
+      const gr = G(x, z), gy = b.bank && dX < 14 ? Math.max(gr, yX + BOB_UP * clamp((14 - dX) / 8, 0, 1)) : gr;
+      if (gy > gr + 0.3) { const over = lineDist(SIDE, x, z) < 2.4;   // (the bridge: its deck over the side road, the ramps solid below)
+        if (!over) box(g, x, gr - 0.3, z, len + 0.05, gy - gr, 2.3, hd, vary(conc, R, 0.04), concT);
+        else { box(g, x, gy - 0.75, z, len + 0.05, 0.5, 2.3, hd, conc, concT); if (!st.bridges) st.bridges++; } }
       box(g, x, gy - 0.3, z, len + 0.05, 0.45, 1.8, hd, conc, concT);
       for (const q of [-1, 1]) box(g, x - s * q * 1.05, gy - 0.3, z + c * q * 1.05, len + 0.05, wall + 0.3 + (b.bank && q > 0 ? 0.5 : 0), 0.22, hd, vary(conc, R, 0.06), concT);
+      // the rounded lip along the top of the outer wall in the double bend, leaning in over the trough (the curve's overhang)
+      if (b.bank) box(g, x - s * 0.85, gy + wall + 0.5, z + c * 0.85, len + 0.05, 0.2, 0.55, hd, conc, concT);
       st.bob++;
     });
 
@@ -121,6 +149,13 @@
     { const cx = 548, cz = 1041, g = scen.get(cx, cz);
       for (let k = 0; k < 7; k++) { const a = R() * TAU, r = R() * 12, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 0.8 + R() * 1.6;
         box(g, x, G(x, z) - 0.2, z, w, w * (0.6 + R() * 0.5), w * (0.7 + R() * 0.6), R() * TAU, vary(lime, R, 0.1)); } }
+    // the cliffs of Pitine stijene: grey limestone outcrops along OpenStreetMap's lines, set into the slope, within ~60 m of the road and
+    // not on its verge (9 m from its centre)
+    for (const pts of CLIFFS) walk(pts, 6, (x, z, hd, len) => {
+      const d = roadDist(x, z); if (d < 9 || d > 60 || R() < 0.2) return;
+      const g = scen.get(x, z), gy = G(x, z), h = 1.5 + R() * 3.5;
+      box(g, x, gy - 2.5, z, len * 0.8 + 1 + R() * 2, h + 2.5, 1.8 + R() * 2.2, hd + (R() - 0.5) * 0.5, vary(lime, R, 0.09), vary([0.62, 0.63, 0.58], R, 0.08)); st.cliffs++;
+    });
     out.trebevic = st;   // (what was built: the tests)
   };
 

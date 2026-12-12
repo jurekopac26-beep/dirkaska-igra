@@ -1,9 +1,9 @@
 // Trebević, Bosna in Hercegovina: an open road with four ways to drive it on one card, as Džebel Hafit (def.modes: the race, the time trial,
 // the duel in the traffic and the run from the police). The road: the real line of the road from Sarajevo's south-east edge up the north face of
 // Trebević, at full scale and about 4.3 km: from the clearings of Dolovi (~813 m) through the beech forest and its six hairpins, past the
-// old bobsleigh track (its concrete trough beside and over the road), up to the viewpoint high over the city and on past Draguljac, to the
+// old bobsleigh track (its concrete trough beside the road, its bridge over the side road), up to the viewpoint high over the city and on past Draguljac, to the
 // line (~1114 m). Its data as tools/proga-podatki.py wrote it and the shared world of the passes (js/world-prelaz.js, with Trebević's
-// viewpoint, bob track, footbridge, ruin and quarry in js/world-trebevic.js) reads it: the terrain's rows, the land cover's run-length code
+// viewpoint, bob track and its bridge, side road, ruin and quarry in js/world-trebevic.js) reads it: the terrain's rows, the land cover's run-length code
 // (8 classes: the forest most of it), the satellite colours, the far view's grid (no sea, no lake), the map's buildings (OpenStreetMap's only).
 // No fall anywhere (only Killar has one). Right-hand traffic. A whole race (12 AI + the player on autopilot): every car finishes and pulls up
 // in its own slot past the line; a whole duel in the traffic on autopilot: both reach the line and the traffic keeps moving. The medal times
@@ -31,18 +31,32 @@ check('track: from Dolovi (~813 m) up the hairpins, past the bob track and the v
 check('track: no fall off the edge anywhere (no def.drops, no drop point: only Killar has one)', !def.drops && T.dropAt === null, `drops ${JSON.stringify(def.drops)}, dropAt ${T.dropAt}`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('trebevic'));
 
-// 2. the names on the HUD (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac), each sign's height the
+// 2. the names on the HUD (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac, the cliffs), each sign's height the
 // road's own metres (def.alt: the finish to a tenth, so the climb between start and finish is not scaled: altAt); the grades
 {
   const nm = T.names.map(q => q.n), num = (q) => Number(q.n.replace(/^.* · /, '').replace(/ m$/, '').replace('.', ''));
-  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Dolovi', 'Bukov gozd', 'Lasnice', 'Stara bob steza', 'Vidikovac', 'Draguljac'];
-  check('names: the HUD and the commentator know them (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac), in order, each height the road\'s, no person\'s or firm\'s name',
-    nm.length === 6 && want.every((w, k) => nm[k] === w || nm[k].startsWith(w + ' · ')) && nm.filter(q => / · \d/.test(q)).length === 3 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.every(q => q.say && q.say.length >= 2),
+  const signs = T.names.every(q => !/ · \d/.test(q.n) || Math.abs(num(q) - altD(q.d)) < 1.5), want = ['Dolovi', 'Bukov gozd', 'Lasnice', 'Stara bob steza', 'Vidikovac', 'Draguljac', 'Pitine stijene'];
+  check('names: the HUD and the commentator know them (Dolovi, the beech forest, the hairpins, the old bob track, the viewpoint, Draguljac, the cliffs), in order, each height the road\'s, no person\'s or firm\'s name',
+    nm.length === 7 && want.every((w, k) => nm[k] === w || nm[k].startsWith(w + ' · ')) && nm.filter(q => / · \d/.test(q)).length === 3 && T.names.every((q, k) => !k || q.d > T.names[k - 1].d) && T.names[T.names.length - 1].d <= T.raceLen && signs && T.names.every(q => q.say && q.say.length >= 2),
     nm.join(' | '));
   // the grades: up to ~14 % in the hairpins and down ~14 % off the ridge past Draguljac; ~301 m up from the start to the line
   let gmax = -1, gmin = 1; for (let i = T.startIdx; i < T.finishIdx; i++) { gmax = Math.max(gmax, T.grade[i]); gmin = Math.min(gmin, T.grade[i]); }
   check('grades: up to ~14 % in the hairpins, down to ~14 % off the ridge past Draguljac; ~301 m up from the start to the line', gmax > 0.11 && gmax < 0.16 && gmin < -0.08 && gmin > -0.16 && Math.abs(altD(T.raceLen) - altD(0) - 301.3) < 5,
     `steepest ${(gmax * 100).toFixed(1)} % up, ${(gmin * 100).toFixed(1)} % down, ${altD(0).toFixed(1)} -> ${altD(T.raceLen).toFixed(1)} m`);
+}
+
+// 2b. the course flyover before a time trial (def.fly: START, the places in order, CILJ) and the time trial's hairpin counter (def.turnNos:
+// the six hairpins 1..6 in road order, each on a corner of the road, below Vidikovac, def.turns 6)
+{
+  const F = def.fly || [], mid = F.slice(1, -1);
+  check('flyover: START, the hairpins, the bob track, Vidikovac, Draguljac, Pitine stijene, CILJ, in road order, on the road',
+    F.length === 7 && F[0][0] === 0 && F[0][1] === 'START' && F[F.length - 1][0] === -1 && F[F.length - 1][1] === 'CILJ' && mid.every((q, k) => q[0] > 0 && q[0] < T.raceLen && (!k || q[0] > mid[k - 1][0])),
+    F.map(q => q[1]).join(' | '));
+  const L = typeof def.turnNos === 'function' ? def.turnNos(T) : [];
+  const onCorner = L.every(q => T.corners.some(c => Math.abs(q.s - c.s0) < 50));
+  check('hairpins: the counter numbers the six hairpins 1..6 in road order, each within 50 m of a corner of the road, all below Vidikovac',
+    def.turns === 6 && L.length === 6 && L.every((q, k) => q.n === k + 1 && (!k || q.s > L[k - 1].s) && q.s > T.startS && q.s < T.startS + 2566) && onCorner,
+    L.map(q => `${q.n}@${Math.round(q.s - T.startS)}`).join(' '));
 }
 
 // 3. the data for the shared world of the passes (tools/proga-podatki.py): the terrain rows, the land cover cell for cell (the forest most of
