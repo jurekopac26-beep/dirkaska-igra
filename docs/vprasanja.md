@@ -359,6 +359,17 @@ Mombasa, dan dirke (`js/world-mombasa-dan.js`, raziskava `docs/proge/mombasa-dan
 
 En »ok« = B. **Odločeno 9. 12. (#1627): C**, vklopljeno; slika `docs/slike/mombasa-dan-dirke/C-1.webp`.
 
+### `ujarras-dan-dirke`
+
+Dan dirke na progi Ujarrás (PR #1678, `js/world-ujarras-dan.js`; raziskava v `docs/proge/ujarras.md`, »Dan dirke«). Na cesti 224 dirke ni bilo; po virih so zapore (prometna policija, naprave po priročniku SIECA), postaje redarjev (Dodatek H FIA: vsaka vidi sosednji) in reševanje. Slike za vsako možnost (kamera za avtom): `docs/slike/ujarras-dan-dirke/` (`a|b|c-start`, `-ovinek`, `-zapora`, `-razgledisce`, `-cilj`). Obremenitev (`node tools/obremenitev.mjs ujarras --n 4`, šest točk, največ): prej 156 klicev / 516,6 tisoč oglišč, B 156 / 513,5 tisoč (po točkah največ +2 klica, ~+10 tisoč), C 157 / 527,7 tisoč (največ +2 klica, ~+39 tisoč); pod mejo ~300 klicev in ~900 tisoč oglišč. Preklop za ogled: `?dan=A|B|C`.
+
+1. A · samo to, kar viri imenujejo: 8 zapor stranskih cest (zapornici, stožci, prometnik v svetlo modrem), 19 postaj redarjev, reševalno in gasilsko vozilo ob startu, reševalno za ciljem, stožci, start in cilj.
+2. **B · A + zeleni trak okoli mest za gledalce in rdeče-beli na zunanji strani velikih ovinkov, nekaj ljudi pri razgledišču, nadstreški ob startu in cilju, svetel poltovornjak brez oznak ob štirih zaporah, sodi (priporočeno, privzeto; najbližje virom).**
+3. C · B + jeklene ograje ob startu in cilju namesto traku, gume na zunanji strani ostrih ovinkov, senčniki in gasilni aparati na postajah, nadstrešek prve pomoči in vlečni poltovornjak pri razgledišču, dve prenosni kabini ob startu (običajno na takih dirkah, za Ujarrás ni vira).
+4. Ne, brez dneva dirke.
+
+Česar viri ne povedo (v B je priporočeno): **vozilo prometne policije ob zaporah**: (a) bel poltovornjak brez oznak (priporočeno, zdaj v B), (b) z modro lučjo na strehi, (c) brez vozila. Barve policijskih vozil v virih nismo našli.
+
 ## Preklic
 
 Ko uporabnik reče »prekliči zbiranje vprašanj« ali spremeni ure, seja na računu (in vsakem drugem, kjer je nastavljeno) izbriše ali spremeni štiri opravila (`list_triggers`, nato `delete_trigger` ali `update_trigger`), sejo zbiranja arhivira (`archive_session`) in tu v Stanju zapiše datum. Stran ostane.

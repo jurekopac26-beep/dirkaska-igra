@@ -350,7 +350,7 @@
     chips: (r) => { const o = []; let t = 0; for (let i = 0, m = 3 + (r() * 4 | 0); i < m; i++) { const f = 5000 + r() * 1000; o.push([t, 0.022 + r() * 0.01, f, f * 0.7, 0.6 + 0.4 * r()]); t += 0.08 + r() * 0.12; } return o; },
   };
   // the birds of a track's own place, heard before the common ones (docs/proge/<id>.md): Ujarrás (the Orosi valley's coffee farms and wet
-  // forest, 1145-1314 m): the clay-coloured thrush (yigüirro), Costa Rica's national bird of its farmland and gardens, its slow carol of
+  // forest, 1026-1314 m): the clay-coloured thrush (yigüirro), Costa Rica's national bird of its farmland and gardens, its slow carol of
   // short fluting phrases at the start of the rains; the parakeets of the Central Valley (the forest's parrots, docs/proge/ujarras.md), a
   // flock's harsh screeches as it flies over
   // Tapini (the Owen Stanley Range's southern side, the hill rainforest at 540-640 m, docs/proge/tapini.md): the Raggiana bird-of-paradise,

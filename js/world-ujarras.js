@@ -1,6 +1,6 @@
 /* =========================================================================
    WORLD — Ujarrás, Kostarika (theme 'ujarras'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style; its own
-   things in S.extra: the lookout over the Orosi valley on the inside of the big left-hander, a third of the way up (OpenStreetMap's viewpoint, a
+   things in S.extra: the lookout over the Orosi valley on the inside of the big left-hander, about halfway up (OpenStreetMap's viewpoint, a
    park round it): a terrace of terracotta tiles on a stone retaining wall, a white balustrade along its valley side and its ends, an open
    shelter of timber posts under a hipped roof of clay tiles with picnic tables in its shade, benches facing the valley, a small kiosk (no sign),
    a coin telescope, bougainvillea in planters by the entrance, two flowering trees and a palm. Generic: no names, signs, plaques or art.
@@ -16,7 +16,7 @@
   const API = World.api;
   const { TAU, box, cyl, puff, rng, rock, vrGround, vrNear } = API;
 
-  const MIRADOR = [-751.3, -315.9];   // (track frame: OpenStreetMap's viewpoint, 17 m off the road's left edge on the inside of the bend at s 1051)
+  const MIRADOR = [-1113.1, -192.8];   // (track frame: OpenStreetMap's viewpoint, 17 m off the road's left edge on the inside of the bend at s 2045, 1855 m into the race)
   const W = 15, D = 9;   // (the terrace: along the road, out towards the valley, m)
 
   // the lookout, in its own frame: u along the road, v out towards the valley (from the nearest point of the road to the viewpoint)
@@ -271,11 +271,12 @@
       const { scen, out } = ctx;
       const far = farView(ctx);
       out.ujarras = { lookout: lookout(scen), far, ruins: ruins(scen, far && far.gh) };
-      // never snow (render.js snowy(), js/world-sneg.js, js/world-dez.js; as js/world-chapman.js): at 9.8 deg N and 1145-1314 m frost and snow
+      // never snow (render.js snowy(), js/world-sneg.js, js/world-dez.js; as js/world-chapman.js): at 9.8 deg N and 1026-1314 m frost and snow
       // come only to Costa Rica's highest peaks (Chirripo, over ~3000 m); the game's winter (December to February) is here the dry season,
       // so the render paints it as summer and the rain stays rain. The physics' cold tarmac of winter (def.medals.winter) is untouched.
       out.noSnow = true;
       if (World.ext.goreRob) World.ext.goreRob(ctx, 'ujarras');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
+      if (World.ext.ujarrasDan) World.ext.ujarrasDan(ctx);   // the race day beside the road (js/world-ujarras-dan.js)
     },
   });
 })();
