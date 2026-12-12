@@ -28,12 +28,13 @@
   /* Izoard: docs/proge/izoard.md: »redek gozd macesnov … na travnatih tleh«, više »suhi alpski pašniki z brinom in grmičevjem, bledo
      sivi in okrasti apnenec in dolomit v pečinah, široka melišča pod prelazom«. So within ~24 m of the barriers tufts of the dry
      grass stand in loose groups (straw to gold; thinner on the forest's floor), dark cushions of juniper among them, pale ribs of
-     the limestone come out along the hillside and the scree shows in low pale patches. */
+     the limestone come out along the hillside and the scree shows in low pale patches. Sparse (a 5.5 m grid, #1248): the world within
+     the 900 thousand vertices of tests/golden/perf.json. */
   if (LK.izoard) chain(LK.izoard, (ctx) => {
     const L = LK.izoard, f = patchy(API.VR, -75, 160);
-    ctx.out.rob = karst(ctx, 9623, { step: 3, reach: 22, rocky: 0.28, wood: 0.08, slab: 0.24, tufts: 4, scrub: 0.14, maxSl: 1.3, woodTufts: true, pale: 1.04, sides: 4, soft: true,
+    ctx.out.rob = karst(ctx, 9623, { step: 5.5, reach: 22, rocky: 0.28, wood: 0.08, slab: 0.24, tufts: 3, scrub: 0.14, maxSl: 1.3, woodTufts: true, pale: 1.04, sides: 4, soft: true,
       rock: L.rockCols, bare: [0.6, 0.57, 0.5], dry: [0.6, 0.6, 0.35], gold: [0.76, 0.68, 0.4], shrub: [0.2, 0.3, 0.17],
-      share: (c, x, z) => (c === 1 ? 0.35 : 0.8) * f(x, z) });
+      share: (c, x, z) => (c === 1 ? 0.25 : 0.6) * f(x, z) });
   });
   /* Gudauri: docs/proge/gudauri.md: »Pobočja so alpski travniki in pašniki, v zaplatah grmovje, … v strminah pečine in melišča«;
      the look: late-summer meadow, yellowing, grazed short, dark grey-brown andesite and shale. So within ~24 m of the barriers (never
