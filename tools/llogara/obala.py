@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'proga'))
 from lib import Geo, CopDEM, worldcover, s2_band, fetch, S2
 
-ORIGIN = (40.20679, 19.585)   # (the start line, docs/proge/llogara.md; tools/proga's origin to a few metres: far from the road it does not show)
+ORIGIN = (40.230637, 19.574991)   # (the start line, docs/proge/llogara.md; tools/proga's origin to a few metres: far from the road it does not show)
 SCENE = 'sentinel-s2-l2a-cogs/34/T/CK/2025/8/S2A_34TCK_20250810_0_L2A/'
 SUB = 5   # (the fine cells: 50 m)
 REACH = 6500   # (m from the road's top)
@@ -38,7 +38,7 @@ shore = c4(wet).any(0) & ~c4(wet).all(0)
 cellm = ndimage.binary_dilation(shore, np.ones((5, 5), bool)) & (c4(dr).min(0) >= 650)
 # (only the coast below the pass, within REACH of the road's top: farther along it the haze takes it all, the far grid's 250 m does)
 CX, CZ = (GX[:-1, :-1] + cell / 2), (GZ[:-1, :-1] + cell / 2)
-cellm &= np.hypot(CX - 900, CZ - 1300) < REACH
+cellm &= np.hypot(CX - 1751, CZ - 3948) < REACH
 cj, ci = np.nonzero(cellm)
 J0, J1, I0, I1 = cj.min(), cj.max() + 1, ci.min(), ci.max() + 1
 print('cells %d (shore %d), box i %d-%d j %d-%d' % (cellm.sum(), shore.sum(), I0, I1, J0, J1))
