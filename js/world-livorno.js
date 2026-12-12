@@ -50,7 +50,7 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
-  function buildLivorno(scene, tex, opts) {
+  function* buildLivorno(scene, tex, opts) {
     const R = rng(1922), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, LD = LV_DATA;
     if (!def.dem) { def.dem = LD.dem; def.lc = LD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
@@ -58,6 +58,7 @@
     const ownTex = (t) => { out.ownTex.push(t); return t; };
     const dS = (s) => ((s - sStart) % L + L) % L, sAt = (d) => ((sStart + d) % L + L) % L;
     nrPrep();
+    yield;
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
@@ -70,7 +71,7 @@
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (const e of Lc) if ((x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };
 
     // ---- the coast: the signed distance to OSM's coastline (+ on the sea: the land lies on the left of each line), the sea's floor under the shore ----
-    const CO = [], CH = 48, chash = new Map(), ck = (i, j) => (i + 32768) * 65536 + (j + 32768);
+    const CO = [], CH = 48, chash = new Map(), ck = (i, j) => (i + 32768) * 65536 + (j + 32768);   // (a number for a cell's key, not a string: seaD is asked for every vertex and plant, the start on a phone waited for it; the same cells, the same answer)
     for (const fl of LD.coast) { for (let k = 0; k + 3 < fl.length; k += 2) CO.push([fl[k], fl[k + 1], fl[k + 2], fl[k + 3]]); }
     CO.forEach((e, n) => { const x0 = Math.floor(Math.min(e[0], e[2]) / CH), x1 = Math.floor(Math.max(e[0], e[2]) / CH), z0 = Math.floor(Math.min(e[1], e[3]) / CH), z1 = Math.floor(Math.max(e[1], e[3]) / CH);
       for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = ck(i, j); let Lc = chash.get(k); if (!Lc) chash.set(k, Lc = []); Lc.push(n); } });
@@ -80,15 +81,20 @@
     const CW = Math.max(0, cj1 - cj0 + 1), CC = new Array(Math.max(0, (ci1 - ci0 + 1) * CW)).fill(null); for (const [k, Lc] of chash) CC[(Math.floor(k / 65536) - 32768 - ci0) * CW + k % 65536 - 32768 - cj0] = Lc;
     const cell = (i, j) => i < ci0 || i > ci1 || j < cj0 || j > cj1 ? null : CC[(i - ci0) * CW + j - cj0];
     const CF = new Float64Array(CO.length * 5); CO.forEach(([ax, az, bx, bz], n) => { const vx = bx - ax, vz = bz - az; CF.set([ax, az, vx, vz, vx * vx + vz * vz || 1], n * 5); });
+    // seaD's last answers by the point (a table of 8192: the ground, its colour and the plants ask for the same points, Livorno 6 calls in 10 again); the same point, the same answer
+    const SDM = 8191, sdX = new Float64Array(SDM + 1).fill(NaN), sdZ = new Float64Array(SDM + 1), sdV = new Float64Array(SDM + 1);
     const seaD = (x, z) => {   // (a piece farther than the best one so far is passed over on its squared distance, without Math.hypot: the result is the same, docs/nalaganje-telefon.md)
+      const m = ((x * 16) ^ (z * 16 * 31)) & SDM; if (sdX[m] === x && sdZ[m] === z) return sdV[m];
       let bd = 1e9, bd2 = Infinity, bs = 1; const i0 = Math.floor(x / CH), j0 = Math.floor(z / CH);
       for (let r = 0; r <= 3 && bd > r * CH - CH; r++) for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) {
         if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue; const Lc = cell(i, j); if (!Lc) continue;
         for (let q = 0; q < Lc.length; q++) { const o = Lc[q] * 5, ax = CF[o], az = CF[o + 1], vx = CF[o + 2], vz = CF[o + 3], u = ((x - ax) * vx + (z - az) * vz) / CF[o + 4], t = u < 0 ? 0 : u > 1 ? 1 : u, dx = x - ax - vx * t, dz = z - az - vz * t;
           if (dx * dx + dz * dz > bd2) continue; const d = Math.hypot(dx, dz);
           if (d < bd) { bd = d; bd2 = d * d * (1 + 1e-9); bs = (dx * vz - dz * vx) > 0 ? -1 : 1; } } }
-      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; return (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights: past a piece's end the line's own side is unreliable)
-      return bd * bs; };
+      let v;
+      if (bd > 25 || bd > 1e8) { const sea = nrDem(x, z) < SEA + 0.6; v = (bd > 1e8 ? 200 : bd) * (sea ? 1 : -1); }   // (away from the line its side by the heights: past a piece's end the line's own side is unreliable)
+      else v = bd * bs;
+      sdX[m] = x; sdZ[m] = z; sdV[m] = v; return v; };
     // the road on its bridges (over the coves and the streams): the ground under them as the land is, not raised to the road
     const BR = (LD.bridges || []).filter(([a, b]) => b - a > 20).map(([a, b]) => [sAt(a), sAt(b)]);
     const BRC = BR.map(([a, b]) => { const i = T.idx((a + b) / 2); return [T.px[i], T.pz[i], ((b - a) / 2 + 40) ** 2]; });   // (a quick test before nrNear)
@@ -177,6 +183,7 @@
       for (const q of xk.get(c0 / RC) || []) layX(gl, q);
       addM(gr, aMat); addM(gl, lMat);
     }
+    yield;
     {   // the chequered line on the bridge over the Rio Ardenza
       const gq = new GB(true), i = T.startIdx, w = T.wAt(i), uM = Math.round(w * 2 / 0.8) / 16, HYp = (p) => T.hy[p[3]];
       const a = atSf(sStart - 0.8, -w), b = atSf(sStart - 0.8, w), c = atSf(sStart + 0.8, w), d = atSf(sStart + 0.8, -w);
@@ -248,6 +255,7 @@
           const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = r; acc += 2; } }
       addM(gf, fMat);
     }
+    yield;
 
     /* ---- scenery chunks (vertex coloured, 128 m) and the spectators ---- */
     const scen = new Chunks(128);
@@ -300,6 +308,7 @@
         exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
       }
     }
+    yield;
     // the sanctuary on the hill above Montenero (445 m from the road: one simple building for the view, no details)
     for (const m of marks) if (m.kind === 'sanctuary' && m.pts.length > 2) {
       let cx = 0, cz = 0; for (const [x, z] of m.pts) { cx += x; cz += z; } cx /= m.pts.length; cz /= m.pts.length;
@@ -373,6 +382,7 @@
           nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
       }
     }
+    yield;
 
     /* ---- the trees, within 60 m of the road only: umbrella and maritime pines, holm oaks and cypresses in the woods (pines by the sea, more oaks up
        on the hills), the macchia's bushes on the scrub, garden trees between the houses, umbrella pines in the park by the seafront terrace,
@@ -430,6 +440,7 @@
       }
     }
     for (const t of TK) t.addTo(root, true);
+    yield;
 
     /* ---- the stone walls and hedges of OSM by the road (within 30 m): a low wall or a hedge along each line ---- */
     for (const [k, fl] of LD.walls) {
@@ -470,6 +481,7 @@
         if (band && band.attributes.shore.array.some(v => v <= -1.99)) addShore(root, band, sea.material, WO);   // (only a band with a shore in it: reaching 2 m in under the land; no ring of foam round a speck of rock)
       }
     }
+    yield;
 
     /* ---- the far land beyond the corridor (200 m cells, ±12 km): the hills and the town, a little lower so its edge hides under the near tiles ---- */
     {
@@ -489,7 +501,7 @@
     let nTiles = 0;
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
-      for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
+      for (let k = 0; k < tiles.length; k += 3) { if (k && k % (3 * Math.ceil(tiles.length / 9)) === 0) yield; const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vg = [0.94, 0.9, 0.74], dirt = [0.98, 0.86, 0.7];
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
@@ -537,6 +549,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
+    yield;
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'livorno', { gH: nrGround, slope: API.nrSlope, lc: nrLC, near: nrNear, bad: (x, z) => { const sd = seaD(x, z); return sd > -2 || (sd > -16 && nrDem(x, z) < 2.0) || (BRC.length > 0 && deckH(x, z) != null); } });   // (the roadside ground for the chase camera: js/world-chase-bt18.js)
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, stops: nStop, mouthPosts: nPost, fans: nFans, rocks: out.rocks };   // (read by the tests)
     return out;

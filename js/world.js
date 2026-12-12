@@ -608,21 +608,21 @@ const World = (function () {
   let T = null;
   let CROWDS = [];   // the spectator crowds (crowdCtx) of the world being built
   let hash = null, HC = 32;
-  function buildHash() {
-    hash = new Map();
-    for (let i = 0; i < T.N; i++) {
-      const k = Math.floor(T.px[i] / HC) + ',' + Math.floor(T.pz[i] / HC);
-      let a = hash.get(k); if (!a) { a = []; hash.set(k, a); } a.push(i);
-    }
+  function buildHash() {   // the samples in HC cells over the track's box (a flat array, cells by number: no string keys in the hot loop)
+    let c0 = 1e9, c1 = -1e9, r0 = 1e9, r1 = -1e9;
+    for (let i = 0; i < T.N; i++) { const a = Math.floor(T.px[i] / HC), b = Math.floor(T.pz[i] / HC); if (a < c0) c0 = a; if (a > c1) c1 = a; if (b < r0) r0 = b; if (b > r1) r1 = b; }
+    const nc = c1 - c0 + 1, nr = r1 - r0 + 1, cells = new Array(nc * nr);
+    for (let i = 0; i < T.N; i++) { const k = (Math.floor(T.pz[i] / HC) - r0) * nc + Math.floor(T.px[i] / HC) - c0; (cells[k] || (cells[k] = [])).push(i); }
+    hash = { c0, r0, nc, nr, cells };
   }
   const _nr = { i: -1, dist: 999, lat: 0, bar: 0 };
   function nearest(x, z) {
-    const cx = Math.floor(x / HC), cz = Math.floor(z / HC);
+    const H = hash, cx = Math.floor(x / HC) - H.c0, cz = Math.floor(z / HC) - H.r0, C = H.cells, px = T.px, pz = T.pz;
     let bi = -1, bd = 1e18;
-    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
-      const arr = hash.get((cx + a) + ',' + (cz + b)); if (!arr) continue;
-      for (const i of arr) { const dx = x - T.px[i], dz = z - T.pz[i]; const d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } }
-    }
+    for (let a = -2; a <= 2; a++) { const ca = cx + a; if (ca < 0 || ca >= H.nc) continue;
+      for (let b = -2; b <= 2; b++) { const cb = cz + b; if (cb < 0 || cb >= H.nr) continue;
+        const arr = C[cb * H.nc + ca]; if (!arr) continue;
+        for (let q = 0; q < arr.length; q++) { const i = arr[q], dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } } } }
     _nr.i = bi;
     if (bi < 0) { _nr.dist = 999; _nr.lat = 999; _nr.bar = 0; return _nr; }
     _nr.dist = Math.sqrt(bd);
@@ -1076,6 +1076,8 @@ const World = (function () {
       x /= scale; z /= scale; const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
       const I = (a, b) => g[(((b % P) + P) % P) * P + (((a % P) + P) % P)];
       const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+      if ((xi | 0) === xi && (zi | 0) === zi) { const a0 = xi & 63, a1 = (xi + 1) & 63, b0 = (zi & 63) * P, b1 = ((zi + 1) & 63) * P;   // (whole numbers: & 63 is the same cell as the modulo, without it; P = 64)
+        return lerp(lerp(g[b0 + a0], g[b0 + a1], u), lerp(g[b1 + a0], g[b1 + a1], u), v); }
       return lerp(lerp(I(xi, zi), I(xi + 1, zi), u), lerp(I(xi, zi + 1), I(xi + 1, zi + 1), u), v);
     };
   }
@@ -1442,7 +1444,7 @@ const World = (function () {
   }
 
   /* ---------------- BUILD ---------------- */
-  function build(scene, track, tex, opts) {
+  function* buildG(scene, track, tex, opts) {   // (a generator: it pauses (yield) between its heavy pieces, so a build can run over several frames, World.begin/step; build() runs it whole)
     LOD = makeLOD(opts.tier); THIN.n = 0;   // the graphics detail tier for this build (every builder below consults the shared LOD)
     CULLM = [];                 // fresh list of distance-cullable vegetation for this build
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
@@ -1450,7 +1452,7 @@ const World = (function () {
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
-    if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); const o = EXT[THEME](scene, tex, opts, extAPI()); if (F) F.done(o); return finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
+    if (EXT[THEME]) { const F = API.flags; if (F) F.begin(); let o = EXT[THEME](scene, tex, opts, extAPI()); if (isGen(o)) o = yield* o; if (F) F.done(o); yield; return yield* finish(o, tex); }   // a world built in a file of its own (js/world-<theme>.js: World.ext[theme], with the helpers of extAPI); its flags waving in one mesh (js/world-zastave.js)
     const R = rng(4242);
     hillN = valueNoise2(77, 60);
     mtnN = valueNoise2(83, 130); mtnN2 = valueNoise2(91, 55); mtnPeak = valueNoise2(97, 220);
@@ -3617,7 +3619,34 @@ const World = (function () {
       : new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, transparent: false }), false);
     addTex(texCrowd, THEME === 'monaco' ? crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 0.5, 0.25, 0.25) : crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), CSX ? 10 / 12 : 1, 0.14, 0.13), false);   // (Monaco's stands: a tile a 6 m, a tier a quarter; the CS circuits' a 10 m)
     crowdFinish(CR, root, out);   // the instanced spectators and their ground strips
-    return finish(out, tex);
+    yield; return yield* finish(out, tex);
+  }
+  // a build in steps (Render.buildWorldSteps: the frames between them drawn, the longest one at a race's start shorter): World.begin starts it, World.step
+  // runs it to its next pause (false once it is done), then World.build with the same scene and track (through every file's wrapper of it) takes its
+  // world, the same one bit for bit, as one whole build makes it
+  // World.afterBuild(fn): fn once the build in steps is over (after every wrapper of World.build, a microtask later), at once when none is under way
+  // (js/znamenitost.js: a landmark loaded meanwhile goes in last, as with one whole build)
+  let PEND = null, WAIT = null;
+  function drain(g) { for (;;) { const r = g.next(); if (r.done) return r.value; } }
+  // a builder of World.ext may be a generator too (pauses between its heavy pieces, as buildG's): isGen tells its result; extThen(r, f): f on the world it builds,
+  // a generator again when it is one (a wrapper of such a builder: js/world-realizem1.js); drain: its world at once (a builder that builds with another's)
+  function isGen(r) { return !!r && typeof r.next === 'function' && typeof r[Symbol.iterator] === 'function' && !r.isObject3D; }
+  function extThen(r, f) { return isGen(r) ? (function* () { return f(yield* r); })() : f(r); }
+  function afterBuild(fn) { if (PEND) (WAIT = WAIT || []).push(fn); else fn(); }
+  function flush() { const w = WAIT; WAIT = null; if (w) Promise.resolve().then(() => { for (const f of w) f(); }); }
+  function build(scene, track, tex, opts) {
+    const P = PEND; PEND = null;
+    try {
+      if (P && P.scene === scene && P.track === track) return P.done ? P.value : drain(P.g);
+      return drain(buildG(scene, track, tex, opts));
+    } finally { flush(); }
+  }
+  function begin(scene, track, tex, opts) { flush(); PEND = { scene, track, g: buildG(scene, track, tex, opts), done: false, value: undefined }; }
+  function step() {
+    const P = PEND; if (!P || P.done) return false;
+    let r; try { r = P.g.next(); } catch (e) { PEND = null; flush(); throw e; }
+    if (r.done) { P.done = true; P.value = r.value; return false; }
+    return true;
   }
 
   // the TV helicopter: a light single-engine type in white with a blue livery (+x forward, y up, 11.4 m nose to tail); the main and the tail rotor
@@ -4398,8 +4427,8 @@ const World = (function () {
     });
     o.yard = Y.length;
   }
-  function finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); grassWorld(o, tex); verge(o); wornGrass(o); yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); if (World.life) ownRnd(() => World.life(o)); if (World.people) ownRnd(() => World.people(o)); return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+  function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
@@ -4576,13 +4605,18 @@ const World = (function () {
     const P = NR, D = P.D, gx = clamp((x - D.x0) / D.cell, 0, D.nx - 1.001), gz = clamp((z - D.z0) / D.cell, 0, D.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, W = D.nx, a = P.dem;
     return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - v) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * v;
   }
+  // the last nrNear's answer: asked again for the same point (often, e.g. Livorno: 4 in 10 calls) it is written back as it was computed
+  const NRM = { x: NaN, z: NaN, P: null, T: null, i: -1, d: 0, dd: 0, lat: 0, h: 0, hn: 0 };
   function nrNear(x, z) {   // Shepard blend of the road heights around (x, z): weights fall with the distance beyond each sample's barrier
-    const P = NR, cx = Math.floor(x / NRHC) - P.cx0, cz = Math.floor(z / NRHC) - P.cz0, ds = T.ds, N = T.N;
+    const P = NR, M = NRM;
+    if (x === M.x && z === M.z && P === M.P && T === M.T) { NRN.i = M.i; NRN.d = M.d; NRN.dd = M.dd; NRN.lat = M.lat; if (M.i >= 0) { NRN.h = M.h; NRN.hn = M.hn; } return NRN; }
+    const cx = Math.floor(x / NRHC) - P.cx0, cz = Math.floor(z / NRHC) - P.cz0, ds = T.ds, N = T.N, R2 = (65 + ds) * (65 + ds);   // (R2: past it from the sample, d >= 64 for sure: d >= its distance - ds)
     let ws = 0, hs = 0, bd = 1e9, bi = -1, bl = 0, ba = 0, bdd = 1e9;
     for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
       const Lc = P.cells[b * P.ncx + a]; if (!Lc) continue;
       for (let q = 0; q < Lc.length; q++) {
-        const i = Lc[q], dx = x - T.px[i], dz = z - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
+        const i = Lc[q], dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > R2) continue;
+        const al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
         if (d >= 64) continue;
         const dd = Math.max(0, d - (lat > 0 ? T.br[i] : T.bl[i])), k = 1 / (dd + 1.5), wq = k * k * k * k * (d < 48 ? 1 : sstep(64, 48, d));
         ws += wq; hs += wq * (T.hy[i] + nrBankY(i, lat));
@@ -4590,10 +4624,10 @@ const World = (function () {
         if (dd < bdd) bdd = dd;
       }
     }
-    NRN.i = bi; NRN.d = bd; NRN.dd = bdd; NRN.lat = bl;
+    NRN.i = bi; NRN.d = bd; NRN.dd = bdd; NRN.lat = bl; M.x = x; M.z = z; M.P = P; M.T = T; M.i = bi; M.d = bd; M.dd = bdd; M.lat = bl;
     if (bi < 0) return NRN;
     NRN.h = hs / ws;
-    const f = bi + ba / ds, fi = Math.floor(f), op = T.open, i0 = op ? clamp(fi, 0, N - 2) : ((fi % N) + N) % N, i1 = op ? i0 + 1 : (i0 + 1) % N, tf = op ? clamp(f - i0, 0, 1) : f - fi; NRN.hn = T.hy[i0] + (T.hy[i1] - T.hy[i0]) * tf + nrBankY(i0, bl);   // road height across from the point (the loop wraps; an open road's ends hold their height; the banked edge)
+    const f = bi + ba / ds, fi = Math.floor(f), op = T.open, i0 = op ? clamp(fi, 0, N - 2) : ((fi % N) + N) % N, i1 = op ? i0 + 1 : (i0 + 1) % N, tf = op ? clamp(f - i0, 0, 1) : f - fi; NRN.hn = T.hy[i0] + (T.hy[i1] - T.hy[i0]) * tf + nrBankY(i0, bl); M.h = NRN.h; M.hn = NRN.hn;   // road height across from the point (the loop wraps; an open road's ends hold their height; the banked edge)
     return NRN;
   }
   function nrBankY(i, o) { const b = T.bank ? T.bank[i] : 0; return b > 0 ? -b * clamp(o * T.bankSide[i], -T.w, T.w + 6) : 0; }   // banked corner: height offset at lateral offset o (as Track.bankAt)
@@ -5240,6 +5274,7 @@ const World = (function () {
      bindings at each build (SYNC, before the builders run); each such file adds what this file uses of it (API.<name>) ---- */
   const SYNC = [];
   const API = {
+    isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable,
     gravelSeams, hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
@@ -5333,6 +5368,6 @@ const World = (function () {
   }
   const _hjV = new THREE.Vector3();
 
-  return { build, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
+  return { build, begin, step, afterBuild, update, view, api: API, GB, box, cyl, cone, ico, gable, hex, vary, waterSky: WSKY, heli: tvHeli, ext: EXT, keep: (k, th) => { (KEEP[k] = KEEP[k] || []).push(th); }, nrDecalTex };   // (nrDecalTex: the Nordschleife's paint on the asphalt, also the new map's ring road's, js/newmap.js nordRoad)   // (heli: the TV helicopter's model, also the police's on Vršič)
 })();
 

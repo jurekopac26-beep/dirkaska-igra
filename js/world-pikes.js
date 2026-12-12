@@ -23,6 +23,7 @@
   const PKC = 5, PKT = 20, PKHC = 32;          // terrain cell (m), tile size (cells), road-sample hash cell (m)
   let PK = null;                               // per-build data: sample hash, far-field grids, terrain height grid, pads, lake
   const PKN = { i: -1, d: 1e9, dd: 1e9, lat: 0, h: 0, hn: 0 };   // pkNear: nearest sample, its distance and lateral offset, distance beyond the barrier, blended and exact road height
+  const PKNM = { x: NaN, z: NaN, P: null, T: null, i: -1, d: 0, dd: 0, lat: 0, h: 0, hn: 0 };   // (pkNear's last point and answer)
   const PKCOL = [0, 0, 0];
   function pkPrep() {
     const N = T.N, M = 520; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -68,12 +69,15 @@
     return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - v) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * v;
   }
   function pkNear(x, z) {   // Shepard blend of the road heights around (x, z): weights fall with the distance beyond each sample's barrier, so stacked legs blend smoothly
-    const P = PK, cx = Math.floor(x / PKHC) - P.cx0, cz = Math.floor(z / PKHC) - P.cz0, ds = T.ds;
+    const P = PK, M = PKNM;
+    if (x === M.x && z === M.z && P === M.P && T === M.T) { PKN.i = M.i; PKN.d = M.d; PKN.dd = M.dd; PKN.lat = M.lat; if (M.i >= 0) { PKN.h = M.h; PKN.hn = M.hn; } return PKN; }   // (the same point as the last call: its answer as it was computed)
+    const cx = Math.floor(x / PKHC) - P.cx0, cz = Math.floor(z / PKHC) - P.cz0, ds = T.ds, R2 = (65 + ds) * (65 + ds);   // (R2: past it from the sample, d >= 64 for sure)
     let ws = 0, hs = 0, bd = 1e9, bi = -1, bl = 0, ba = 0, bdd = 1e9;
     for (let b = Math.max(0, cz - 2); b <= Math.min(P.ncz - 1, cz + 2); b++) for (let a = Math.max(0, cx - 2); a <= Math.min(P.ncx - 1, cx + 2); a++) {
       const L = P.cells[b * P.ncx + a]; if (!L) continue;
       for (let q = 0; q < L.length; q++) {
-        const i = L[q], dx = x - T.px[i], dz = z - T.pz[i], al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
+        const i = L[q], dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > R2) continue;
+        const al = dx * T.tx[i] + dz * T.tz[i], lat = dx * T.nx[i] + dz * T.nz[i], ex = Math.max(0, Math.abs(al) - ds), d = Math.sqrt(lat * lat + ex * ex);
         if (d >= 64) continue;
         const dd = Math.max(0, d - (lat > 0 ? T.br[i] : T.bl[i])), k = 1 / (dd + 1.5), wq = k * k * k * k * (d < 48 ? 1 : sstep(64, 48, d));
         ws += wq; hs += wq * T.hy[i];
@@ -81,10 +85,10 @@
         if (dd < bdd) bdd = dd;
       }
     }
-    PKN.i = bi; PKN.d = bd; PKN.dd = bdd; PKN.lat = bl;
+    PKN.i = bi; PKN.d = bd; PKN.dd = bdd; PKN.lat = bl; M.x = x; M.z = z; M.P = P; M.T = T; M.i = bi; M.d = bd; M.dd = bdd; M.lat = bl;
     if (bi < 0) return PKN;
     PKN.h = hs / ws;
-    const f = clamp(bi + ba / ds, 0, T.N - 1), i0 = Math.min(T.N - 2, Math.floor(f)); PKN.hn = T.hy[i0] + (T.hy[i0 + 1] - T.hy[i0]) * (f - i0);   // road height across from the point
+    const f = clamp(bi + ba / ds, 0, T.N - 1), i0 = Math.min(T.N - 2, Math.floor(f)); PKN.hn = T.hy[i0] + (T.hy[i0 + 1] - T.hy[i0]) * (f - i0); M.h = PKN.h; M.hn = PKN.hn;   // road height across from the point
     return PKN;
   }
   function pkFar(x, z, dd) {   // the mountain away from the road
@@ -3997,11 +4001,12 @@
     mv.pg.attributes.position.needsUpdate = true; mv.pg.attributes.aK.needsUpdate = true;
   }
 
-  function buildPikes(scene, tex, opts) {
+  function* buildPikes(scene, tex, opts) {
     const R = rng(7311), N = T.N, w = T.w, dens = opts.density || 1;
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: pkGround, camFloor: pkGround, props: [], farClip: true, ownTex: [] };   // (farClip: nothing past the fog is drawn; it is all fog colour there anyway)
     pkPrep();
+    yield;
     const P = PK, iE = N - 1, sStart = T.startS, sFin = T.finishS;
     // flat ground: the paddock below the start, the car park at the summit (behind the road's end), the summit house's plot
     P.pads.push({ x: T.px[0] - T.tx[0] * 18, z: T.pz[0] - T.tz[0] * 18, r: 30, h: T.hy[0] - 0.3 });
@@ -4010,7 +4015,13 @@
     out.bounds = { minX: P.bx0 - 170, maxX: P.bx1 + 170, minZ: P.bz0 - 170, maxZ: P.bz1 + 170 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
     const excl = [];   // tree exclusion circles (landmarks, crowds)
-    const excluded = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
+    // excluded: is (x, z) in any circle? The circles by 16 m cells (each in every cell its box touches, a cell more around), added as they come: only the circles near are tested, the same answer
+    const EXC = 16, exG = new Map(), exK = (i, j) => (i + 32768) * 65536 + (j + 32768); let exN = 0;
+    const excluded = (x, z) => {
+      for (; exN < excl.length; exN++) { const e = excl[exN], i0 = Math.floor((e.x - e.r) / EXC) - 1, i1 = Math.floor((e.x + e.r) / EXC) + 1, j0 = Math.floor((e.z - e.r) / EXC) - 1, j1 = Math.floor((e.z + e.r) / EXC) + 1;
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = exK(i, j); let L = exG.get(k); if (!L) exG.set(k, L = []); L.push(e); } }
+      const L = exG.get(exK(Math.floor(x / EXC), Math.floor(z / EXC))); if (!L) return false;
+      for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
 
     /* ---- terrain tiles (their meshes are made at the end: the verge and the far scenery that casts no shadow are merged into them, no draw calls of their own) ---- */
     let nFar = 0;   // coarse outer tiles
@@ -4029,6 +4040,7 @@
       const uvw = wg.attributes.uv; for (let k = 0; k < uvw.count; k++) uvw.setXY(k, uvw.getX(k) * L.rx / 12, uvw.getY(k) * L.rz / 12);
       const lake = new THREE.Mesh(wg, waterMat(tex, { color: 0x3a7fc0, len: 2, refl: 0.45, land: 0.5 })); lake.receiveShadow = true; lake.matrixAutoUpdate = false; lake.updateMatrix(); root.add(lake); out.dyn.water = tex.water;
     }
+    yield;
 
     /* ---- road: asphalt with its paint (double yellow centre line, white edge lines, the checkpoints' lines) in one mesh, a strip of gravel, then the verge
        (ground-coloured, in the terrain tiles) out to the barriers (150 m chunks, culled) ---- */
@@ -4153,6 +4165,7 @@
         for (let q = 0; q <= L; q += 1.1) { P.push([s + q, o]); o += (XR() - 0.5) * 0.16; if (joint) o = sd * clamp(o * sd, 0.36, 0.7); }
         crack(P, 0.08); }
       }
+      yield;   // (krog 6: the decals above, the road chunks below: in separate frames)
       const nF = valueNoise2(4473, 1), fade = [0, 1, 2, 3].map(q => { const a = new Float32Array(N), sd = q < 2 ? 0 : q === 2 ? -1 : 1;   // paint wear per line (the two yellow, the left and right white) and sample
         for (let i = 0; i < N; i++) a[i] = Math.min(0.8, 0.62 * sstep(0.52, 0.8, nF(i * T.ds / 45, q * 7.3)) + (sd ? 0.5 * sstep(1 / 70, 1 / 22, sd * T.k[i]) : 0)); return a; });
       const fc = (c, f) => [lerp(c[0], 0.4, f), lerp(c[1], 0.4, f), lerp(c[2], 0.41, f)];
@@ -4163,6 +4176,7 @@
       const jCut = (a, b, sd) => { let P = [[a, b]]; for (const [g, g0, g1] of jGap) if (g === sd && g1 > a && g0 < b) P = [].concat(...P.map(([x, y]) => [[x, Math.min(y, g0)], [Math.max(x, g1), y]].filter(([u, v]) => v - u > 0.05))); return P; };
       let gs = null;   // (the gravel strip: few vertices, chunks 4 times as long)
       for (let c0 = 0; c0 < N - 1; c0 += RC) {
+        if (c0 && (c0 / RC) % Math.ceil(XN / 4) === 0) yield;   // (krog 6: the road chunks over a few frames)
         const gr = new GB(true), gl = new GB(true), pp = []; if (c0 % (RC * 4) === 0) gs = new GB(true);
         for (let i = c0; i < Math.min(c0 + RC, N - 1); i++) {
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL, s0 = i * T.ds / 6, s1 = j * T.ds / 6;
@@ -4196,6 +4210,7 @@
       for (const s0 of [sStart, sFin]) { const gq = new GB(true), a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.04, W1 = [1, 1, 1];
         gq.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]); addM(gq, qMat); }
     }
+    yield;
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(110), W1 = [1, 1, 1];
@@ -4293,6 +4308,7 @@
       for (let k = 0; k < 24; k++) { const a = (R() - 0.5) * 36, b = (R() - 0.5) * 12, px = padE.x + c * b - sn * a, pz = padE.z + sn * b + c * a; if (pkNear(px, pz).dd < 1) continue; person(px, pz, R() * TAU); }
       excl.push({ x: padE.x, z: padE.z, r: padE.r + 10 });
     }
+    yield;
 
     /* ---- spectators at the hairpins (uphill side), straw bales on their inside ---- */
     {
@@ -4362,6 +4378,7 @@
         refl([p[0] - side * T.nx[i] * 0.07, p[1] - 0.2 + 1.2 * tall, p[2] - side * T.nz[i] * 0.07], T.tx[i], T.tz[i], side * T.nx[i], side * T.nz[i], 0.08, refA);   // its reflector on top (glows at night)
       }
     }
+    yield;
 
     /* ---- the real course's landmarks and race-day details (each in its own function above, on its own random stream: R is not drawn from) ---- */
     const K = { root, out, tex, dens, N, w, P, scen, noShadow, matV, txt, excl, crSoft, excluded, onSide, carPk, tent, fans, CR, sStart, sFin, iE, padE, padH, mk,
@@ -4370,15 +4387,19 @@
     pkLandmarks(K);
     pkCog(K);
     pkRaceOps(K);
+    yield;
     pkSnow(K);
     pkLandmarks2(K);
     pkLandmarks3(K);
     pkWildlife(K);
+    yield;
     pkRoadside(K);
     pkFans5(K);
     pkJunctions(K);
     pkVeg(K);
+    yield;
     if (K.mk) pkHistoric(K); else pkModern(K);
+    yield;
 
     /* ---- more spectators (instanced, hashed: no draws from R): both sides of every hairpin, the insides of the forest bends, the "W's" ladder,
        more rows at the checkpoints, the start and the finish, small groups on the high side along the ridge; only where the ground is not below the road ---- */
@@ -4398,6 +4419,7 @@
 
     /* ---- vegetation and rock ---- */
     const nTrees = pkForest(scen, R, dens, excluded, noShadow);
+    yield;
     {
       const bushC = [[0.13, 0.25, 0.11], [0.17, 0.28, 0.12], [0.21, 0.28, 0.11]], tuftC = [[0.5, 0.5, 0.26], [0.58, 0.54, 0.3], [0.44, 0.46, 0.22]], graniteC = [[0.54, 0.44, 0.39], [0.48, 0.42, 0.39], [0.58, 0.48, 0.43]], greyC = [0.44, 0.43, 0.41];
       // the rocks' shapes, lichen, scree and snow, the undergrowth: own streams (Q, U); R keeps its sequence (skip: the draws the old boulders made), so everything stands where it did
@@ -4548,6 +4570,7 @@
         }
       }
     }
+    yield;
 
     /* ---- knockable props' kinds are Core's; finish the meshes ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
@@ -4590,6 +4613,7 @@
         }
       }
     }
+    yield;
 
     pkCrowd7(K);   // (round 7: the spectators react to the car, camera flashes, the groups for the cheer's sound)
 
@@ -4600,6 +4624,7 @@
     pkSummit6(K);
 
     pkMoving(K);
+    yield;
 
     if (World.ext && World.ext.goreRob && World.ext.goreRob.pkLC) World.ext.goreRob({ excluded, root, out }, 'pikes', { gH: pkGround, slope: pkSlope, lc: World.ext.goreRob.pkLC(pkGround, pkSlope, pkTreeline), near: pkNear });   // (the roadside ground for the chase camera: js/world-chase-bt16.js)
     out.stats = { trees: nTrees, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, rails: +(nRail / (2 * N)).toFixed(3) };   // (read by the tests)

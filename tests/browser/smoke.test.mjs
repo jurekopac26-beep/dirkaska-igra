@@ -450,7 +450,8 @@ try {
   await ctx.close();
 
   // 7. a device too slow even at the lowest resolution (software WebGL is slow enough; the page runs in real time here):
-  //    the resolution goes down first; then the game decides to drop the shadows, but only at the next pause (not mid-race),
+  //    the resolution goes down first; then the cheaper shadows (Telefon: samodejna kakovost, 3. 12. 2026: at a pause, no message);
+  //    then the game decides to drop the shadows, but only at the next pause (not mid-race),
   //    for this visit only (the saved setting stays), every material is rebuilt without shadows, and the player's own
   //    choice in Nastavitve brings them back for good
   if (ENA) {
@@ -459,16 +460,21 @@ try {
     const r = await p2.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)); let t = 0;
       while (t < 300 && !g.adapt.pending) { await wait(1000); t++; }
+      const lite0 = Object.assign({ t }, g.adapt);   // (the first step: the cheaper shadows, carried out at a pause)
+      if (lite0.pending === 'lite') { g.pause(); await wait(300); lite0.after = g.adapt.lite && g.adapt.shadowsOn && !g.adapt.pending; document.querySelector('[data-act="resume"]').click(); }
+      while (t < 300 && g.adapt.pending !== 'off') { await wait(1000); t++; }
       const decided = Object.assign({ t, toast: document.getElementById('toast').textContent }, g.adapt);
       const mats = []; Render.scene.traverse(o => { if (o.material && !Array.isArray(o.material) && mats.length < 60) mats.push([o.material, o.material.version]); });
       g.pause(); await wait(300);
       const paused = Object.assign({ rebuilt: mats.every(([m, v]) => m.version > v), saved: JSON.parse(localStorage.getItem('tdgp-settings') || '{}').shadows,
         seg: [...document.querySelectorAll('[data-set="shadows"] button')].map(b => b.dataset.v + (b.classList.contains('sel') ? '*' : '')).join(' ') }, g.adapt);
       document.querySelector('[data-set="shadows"] button[data-v="1"]').click(); await wait(300);   // the player turns them back on
-      return { decided, paused, back: g.adapt };
+      return { lite0, decided, paused, back: g.adapt };
     });
-    const { decided: d, paused: p, back: b } = r;
-    T.check('slow device: fewer effects, resolution down, then shadows off decided (not yet switched mid-race)', d.pending && d.fx === 2 && d.dyn <= 0.6 && d.shadowsOn && /brez senc/.test(d.toast),
+    const { lite0: l, decided: d, paused: p, back: b } = r;
+    T.check('slow device: the cheaper shadows first, at a pause, still shadows', l.pending === 'lite' && l.after && !l.lite && l.fx === 2 && l.dyn <= 0.6,
+      `after ${l.t} s: pending ${l.pending}, cheaper before ${l.lite}, after the pause ${l.after}, effects level ${l.fx}, resolution x${(l.dyn || 0).toFixed(2)}`);
+    T.check('slow device: fewer effects, resolution down, then shadows off decided (not yet switched mid-race)', d.pending === 'off' && d.lite && d.fx === 2 && d.dyn <= 0.6 && d.shadowsOn && /brez senc/.test(d.toast),
       `after ${d.t} s: effects level ${d.fx}, resolution x${d.dyn.toFixed(2)}, pending ${d.pending}, shadows still on ${d.shadowsOn}, message "${d.toast}"`);
     T.check('at the pause: shadows off for this visit, materials rebuilt, saved setting kept, Nastavitve shows it', !p.shadowsOn && p.auto && !p.pending && p.rebuilt && p.saved === 1 && p.seg === '0* 1',
       `shadows on ${p.shadowsOn}, auto ${p.auto}, materials rebuilt ${p.rebuilt}, saved ${p.saved}, buttons "${p.seg}"`);
