@@ -1,17 +1,445 @@
 /* =========================================================================
-   WORLD — Koli, Finska (theme 'koli'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style; its own
-   things in S.extra. Made by tools/nova-proga.mjs (the style from tools/predogled/proge.json).
+   WORLD — Koli, Finska (theme 'koli'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's own style and
+   its own things in S.extra (decision O-28-11, docs/proge/koli-dodelava.md). Sources: OpenStreetMap (the road, the buildings, the lifts, the
+   runs), Copernicus DEM GLO-30 (the ridge), ESA WorldCover 2021 (the forest), nationalparks.fi/koli (the rock, the tykky, the trees).
+   The upper Ylä-Kolintie climbs out of the taiga to Ylä-Koli under the bare summit of Ukko-Koli (347 m, 253 m over the lake Pielinen). Its own
+   things, all merged into the scenery's chunks (no draw calls of their own):
+   - the quartzite: the white quartzite of Ukko-Koli and Akka-Koli in tilted slabs, stepping down the dip in clusters, a thin snow cap on the flatter
+     ones; thick on the ridge east of the finish (x 1050-1350, z 2135-2685 in the game: crest over ~310 m) and beside the upper road where it is
+     steep or high (the upper road from ~3.1 km on, 4-60 m off the asphalt);
+   - the tykky: tall spruces under thick crown snow and rime, bent into white columns with a little green showing, above ~270 m (the village, the
+     ridge, the summit), 5-150 m off the road; lower down the shared builder's snowy spruces;
+   - the birches of the lower slopes: bare white trunks with dark marks and a black foot, thin dark twigs, in groups of one to three at the forest's
+     edge beside the lower road up to ~3.1 km (6-40 m out);
+   - the taiga itself (S.trees): denser, spruce before pine 2 : 1, taller (9-19 m); the summit's bare rock kept clear of trees;
+   - Ylä-Koli's buildings (S.bld): walls in the Finnish red and yellow ochre, white and grey timber; dark and grey sheet roofs.
+   - the places by the road from OpenStreetMap (O-28-49, the second round): the 60 m lattice mast by the finish, the funicular over the hairpin
+     on its low deck, the concrete stairs with handrails (117, 70, 58 and 10 steps), the zebra crossing and the bicycle stands at the upper car
+     park, the hotel's retaining wall, the ski tracks' map at the start, the groomed ski tracks (a skating lane and a classic track), and the bare
+     quartzite and cliffs the map has beside the upper road (OSM); the third round (O-28-6): the bus stops' signs (seven since the lower road, 9. 12. 2026) (a pole, the blue square
+     with a white bus) and the drinking-water tap past the finish; the fourth (5. 12. 2026): the open snowy fields beside the lower road kept clear
+     of trees (landuse=farmland, meadow)
+   No signs, inscriptions or names. The roadside ground of the chase camera stays js/world-chase-bt*.js's (goreRob).
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.gore) return;
+  const QZ = [[0.78, 0.78, 0.77], [0.72, 0.72, 0.71], [0.84, 0.83, 0.81], [0.66, 0.66, 0.66]];   // quartzite: pale to mid grey (against the snow)
+  const SNOWC = [0.93, 0.95, 0.99], RIME = [0.88, 0.91, 0.96], NEEDLE = [0.16, 0.26, 0.17], NEEDLE2 = [0.2, 0.31, 0.2];
+  const BIRCH = [0.9, 0.89, 0.85], BIRCH2 = [0.84, 0.83, 0.79], FOOT = [0.3, 0.27, 0.25], MARK = [0.2, 0.19, 0.18], TWIG = [0.34, 0.25, 0.24];   // (the winter crown of the birch: a red-brown haze)
+  const SUMMIT = [1209.7, 2455.2];   // Ukko-Koli's top in the game's DEM (x east, z south)
+  let PLAN = null;   // (the positions keepOut chose, drawn by extra)
+
+  /* ---- the places by the road from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0; the map of 28. 11. 2026, api.openstreetmap.org),
+     in the game's metres (the import's origin, tools/proga-uvoz.mjs geo()); only those within ~60 m of the road ---- */
+  const OSM = {
+    // the funicular from the lower car park over the hairpin up to the hotel (railway=funicular, layer 1), and its stairs (117 steps, handrail)
+    funi: [[923.3, 2286.7], [925.1, 2283], [966.2, 2252.4], [1008.5, 2219.6]],
+    // the concrete stairs with handrails: beside the funicular; up from the finish to the summit's path (70 and 58 steps); at the hotel's wall
+    steps: [[[921.4, 2293.5], [966.2, 2252.4], 117], [[1088.9, 2271.2], [1107.9, 2290.7], 70], [[1116.1, 2298.4], [1137.2, 2310.9], 58], [[1011.9, 2208.3], [1010.1, 2202], 10]],
+    mast: [1056.7, 2354, 60],   // (man_made=mast, a lattice tower, 60 m)
+    // the zebra crossings (highway=crossing with markings): from the bus stop to the upper car park; in Koli's village on the road from Merilänranta
+    // (9. 12. 2026, nodes 3805529367, 1955854125, 1955854109: the last two on raised tables, traffic_calming=table, drawn flat)
+    zebra: [[913.2, 2272.3], [-338.1, 230.4], [-370.8, 277.3], [-365.2, 331.3]],
+    bikes: [917.6, 2272.1, 12],   // (bicycle_parking=stands, 12 places)
+    // (tourism=information, information=map: the ski tracks' map by the lower road; the village's map at the junction, node 5928944666; no text drawn)
+    board: [[-68, 1652.7], [-362.5, 292.7]],
+    // the bus stops (highway=bus_stop; shelter=no, bench=no, bin=no: a sign on a pole only): the two at the Jerontie turning, the one under Ukko-Koli;
+    // on the lower road (9. 12. 2026) the two of Ylä-Kolintie and the two at Suopelto (nodes 801071958, 801072443, 801072710, 9764370745)
+    // (nodes 6270986172, 801072184, 6270986173)
+    stops: [[157.4, 1892.9], [214, 1975.6], [924.5, 2303.3], [-293.3, 750.3], [-262.3, 822.4], [-171.2, 1341.3], [-152.7, 1383.3]],
+    tap: [1035.3, 2249.9],   // (man_made=water_tap, amenity=drinking_water, node 14077985736: past the finish, 11 m from the road)
+    wall: [[998.9, 2192.6], [1004.3, 2204.7], [1010.1, 2202], [1011.2, 2201.5], [1017.1, 2214.1]],   // (barrier=retaining_wall)
+    // the groomed ski tracks (piste:type=nordic, classic and skating), the parts near the road; the two that leave the village beside the road
+    // from Merilänranta (9. 12. 2026, ways 331144740, 330700998: their first metres)
+    ski: [[[-273.9, 143.2], [-219, 100.4], [-165.1, 44.6], [-118.4, -2.7], [-115.1, -68.3]],
+      [[-273.9, 143.2], [-279.5, 150.4], [-283.3, 152.5], [-286.7, 152.3], [-295, 144.8], [-310.7, 131.7], [-333.1, 115.2], [-355.8, 96.5], [-373.3, 82.6], [-400.2, 60.5]],
+      [[1067.4, 2302.1], [1063.3, 2318.7], [1067.5, 2349.2], [1068.3, 2357.1], [1075.4, 2367.5], [1080.2, 2373.1], [1083.6, 2379.2], [1092.5, 2385.1], [1097.1, 2391.3], [1103.3, 2402.5]],
+      [[906.8, 1994.1], [892.1, 1986], [882.7, 1981.1], [877.7, 1976.5], [872.4, 1972.9], [866.3, 1967.6], [857.7, 1960.2], [848.1, 1955.4], [834.4, 1949.9], [795.6, 1953.2], [790.8, 1966.4], [788.5, 1976.8], [786.5, 2003.5], [783.8, 2030.4], [783.2, 2036.7], [781.3, 2050.4], [779.1, 2061.3], [777.4, 2074.4], [774.8, 2088.3], [771.1, 2099.4], [769.8, 2105.7], [772.1, 2115.8], [766.9, 2125.4], [767.7, 2138.9], [764, 2145.8], [758.4, 2158], [754.8, 2169.5], [743.7, 2182.9], [720.6, 2201.5], [709.9, 2210.3]],
+      [[959.3, 2133], [954.6, 2142.8], [952.4, 2148.8], [952, 2158.6], [952.8, 2165.9], [957.6, 2177.9]]],
+    // the bare quartzite (natural=bare_rock) and its cliffs (natural=cliff) near the upper road
+    rock: [[[963.4, 2313.6], [967.4, 2330.4], [974.7, 2343.1], [984.8, 2354.7], [989.1, 2363.7], [997.8, 2379.9], [1001.3, 2398.6], [1001, 2412.1], [994.2, 2423.2], [986.4, 2426.4], [970.9, 2424], [964.2, 2420.2], [954.7, 2398.8], [952.5, 2381], [951.2, 2371.8], [948.5, 2359.3], [944.7, 2344.5], [937.6, 2331.5], [933.8, 2314.4], [931.9, 2300.6], [929.2, 2293], [922.2, 2274.4], [916.8, 2258.1], [914.3, 2247.9], [914.3, 2242.7], [913.4, 2232.2], [911.2, 2220.8], [912, 2219.7], [914.1, 2223.3], [920.2, 2242.2], [929.2, 2254.9], [934.6, 2261.4], [939.5, 2264.4], [952, 2278.2], [958.7, 2292], [962.5, 2302]],
+      [[1109.4, 2278.2], [1118.3, 2283.6], [1120.7, 2292.2], [1122.4, 2309.6], [1122.1, 2317.1], [1119.9, 2327.4], [1117.2, 2339], [1112.9, 2346.6], [1106.4, 2348.8], [1098.8, 2346.1], [1093.9, 2337.4], [1088.2, 2326.6], [1086.5, 2317.5], [1086.5, 2291.6], [1093.2, 2282], [1102.3, 2275.2]],
+      [[937.6, 2165.4], [939.7, 2174.2], [942.6, 2183.9], [942.2, 2193.6], [941.3, 2202], [939.5, 2209], [936.8, 2208.9], [934.6, 2205], [932.6, 2200.2], [931.9, 2185.3], [931.8, 2173], [931.3, 2163.6], [928, 2158.9], [920, 2149.1], [915.4, 2143.6], [917.2, 2141.6], [920.1, 2140.2], [927.1, 2145.1], [931.1, 2150.9], [936.7, 2158.9]],
+      [[1130.2, 2294.4], [1132.4, 2304.7], [1133.7, 2318.7], [1133.5, 2325.8], [1134.3, 2337.1], [1137, 2345.3], [1139.2, 2354.7], [1139.4, 2362.9], [1137.3, 2369.1], [1132.1, 2365], [1130, 2355.3], [1126.7, 2346.6], [1125.9, 2337.4], [1124.3, 2324.7], [1125.9, 2313.3], [1125.9, 2309], [1126.7, 2299.5], [1126.7, 2293.3]],
+      [[981.9, 2132.5], [978, 2139], [973.5, 2145.4], [968.9, 2153.2], [970.5, 2160.9], [972, 2164.7], [976.4, 2172.3], [977.8, 2178.5], [976.6, 2183.9], [973.4, 2187.4], [967.6, 2184.3], [963.9, 2180.8], [959.2, 2166.2], [958.7, 2158.6], [960.2, 2147.8], [962.1, 2141.3], [968.1, 2132.1], [969.9, 2126], [972.5, 2122.7], [985.9, 2123], [997.9, 2124.9], [1012.8, 2132.6], [1018.9, 2134], [1026.9, 2136.6], [1032.8, 2142.5], [1034.1, 2154.3], [1033.8, 2161.7], [1028.9, 2159.6], [1021.6, 2154.4], [1015.2, 2145.9], [1009.8, 2136.4], [1000.7, 2131.3], [992.5, 2129.9], [986.6, 2129.7]]],
+    cliff: [[[957, 2344.1], [982.2, 2404.7]], [[934.1, 2157], [934.1, 2197.8]], [[911.9, 2220.7], [925.9, 2266.5]], [[1093.2, 2282], [1086.5, 2291.6], [1086.5, 2317.5]]],
+
+    // the open fields beside the lower road (landuse=farmland w665923079, 9 m from the road at d 1280-1495; landuse=meadow w665922939 at d ~1280, 49 m out;
+    // the map of 5. 12. 2026; on the lower road, 9. 12. 2026: landuse=farmland w665923083 7 m out at d ~155, landuse=meadow w665922940 44 m out at
+    // d ~525): under the snow in winter, no trees on them
+    field: [[[-2.1, 1694.1], [30, 1718.7], [52.4, 1738.8], [77.5, 1765.6], [115.7, 1820.5], [102.2, 1827.3], [74.6, 1842.9], [56.4, 1850.4], [46.4, 1842.7], [25.9, 1820.4], [15, 1811.9], [-0.7, 1793.4], [-11.1, 1766.9], [-12.4, 1765.5], [-15.9, 1757.1], [-26.8, 1735.2], [-26.2, 1716.2], [-16, 1711.7], [-9, 1706.5], [-2.1, 1694.1]],
+      [[-128, 1830.1], [-135.8, 1813.9], [-130.5, 1801.3], [-107.1, 1785.9], [-122.7, 1752.4], [-136.2, 1757], [-146.4, 1746.8], [-166, 1753.4], [-218.2, 1725], [-216.4, 1606.3], [-187.9, 1616.8], [-181.5, 1633.8], [-131.6, 1667.5], [-105.6, 1681.9], [-77.6, 1708.7], [-69.9, 1708.1], [-57.2, 1702.4], [-41.4, 1718.3], [-44.2, 1738], [-44.6, 1770.5], [-49, 1795.9], [-80.1, 1809.8], [-94.7, 1814.2], [-106.7, 1821.2], [-128, 1830.1]],
+      [[-205.8, 606], [-199, 617.4], [-202.5, 629], [-194.4, 638.2], [-184.5, 647.6], [-177.1, 680.8], [-214.9, 698], [-213.4, 704.7], [-169.1, 694.1], [-167.5, 707.3], [-204.8, 716.2], [-217.9, 713.6], [-260, 732.6], [-264.2, 741.7], [-276.8, 743.5], [-280.1, 733.6], [-285.5, 723.8], [-282.5, 713.1], [-286.2, 694.3], [-290.1, 674.9], [-297.4, 647.6], [-303.1, 649], [-303.8, 624.7], [-226.7, 586.9], [-218.3, 589.3], [-210.6, 598.4], [-266.1, 633.6], [-263.3, 642.5], [-205.8, 606]],
+      [[-329.9, 1032.3], [-368.1, 987], [-337.2, 961.3], [-319.7, 979.4], [-323.5, 1004.2], [-318.6, 1005.8], [-303.9, 1003.3], [-299.7, 1008.3], [-312.1, 1015.3], [-326.3, 1024.9], [-329.9, 1032.3]]],
+  };
+  const inPoly = (x, z, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], b = pl[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  // (along a polyline every step metres: [x, z, heading, the metres so far])
+  function along(pl, step) {
+    const out = []; let acc = 0;
+    for (let k = 0; k + 1 < pl.length; k++) {
+      const a = pl[k], b = pl[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), h = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      for (let t = k ? (step - (acc % step)) % step : 0; t < L; t += step) out.push([a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L, h, acc + t]);
+      acc += L;
+    }
+    const e = pl[pl.length - 1], q = pl[pl.length - 2]; out.push([e[0], e[1], Math.atan2(e[1] - q[1], e[0] - q[0]), acc]);
+    return out;
+  }
+
+  const STEEL = [0.6, 0.62, 0.65], STEEL2 = [0.48, 0.5, 0.53], CONC = [0.62, 0.62, 0.6], CONC2 = [0.52, 0.52, 0.5], GROOVE = [0.76, 0.81, 0.9], LANE = [0.86, 0.9, 0.96];
+  const WOOD = [0.42, 0.3, 0.2], BOARD = [0.86, 0.87, 0.83], SIGN = [0.08, 0.32, 0.66], WHITE = [0.95, 0.95, 0.93], TAP = [0.3, 0.38, 0.34];
+
+  // the lattice mast: three legs closing from a 4.5 m triangle at its foot to 1 m at its top, a horizontal and an X of bracing on each face every
+  // 5 m, a small platform near the top with a few panel antennas
+  function mast(g, x, z, H, A) {
+    const y0 = A.vrGround(x, z) - 0.3, rod = A.ouRod, leg = (k, t) => { const r = 2.6 - 2.0 * t, a = k * A.TAU / 3 + 0.3; return [x + Math.cos(a) * r, y0 + H * t, z + Math.sin(a) * r]; };
+    const n = Math.round(H / 5);
+    let rods = 0;
+    for (let j = 0; j < n; j++) {
+      const t0 = j / n, t1 = (j + 1) / n;
+      for (let k = 0; k < 3; k++) {
+        const a0 = leg(k, t0), a1 = leg(k, t1), b0 = leg((k + 1) % 3, t0), b1 = leg((k + 1) % 3, t1);
+        rod(g, a0, a1, 0.13 - 0.06 * t0, STEEL, 4); rod(g, a1, b1, 0.05, STEEL2, 3); rod(g, a0, b1, 0.04, STEEL2, 3); rod(g, b0, a1, 0.04, STEEL2, 3); rods += 4;
+      }
+    }
+    const tp = y0 + H * 0.9;
+    A.cyl(g, x, tp, z, 1.6, 0.12, 6, STEEL2, STEEL);
+    for (let k = 0; k < 3; k++) { const a = k * A.TAU / 3 + 0.3 + Math.PI / 3; A.box(g, x + Math.cos(a) * 1.2, tp + 0.4, z + Math.sin(a) * 1.2, 0.3, 1.8, 0.12, a + Math.PI / 2, [0.84, 0.85, 0.86]); }
+    rod(g, [x, y0 + H, z], [x, y0 + H + 3, z], 0.05, STEEL, 3);
+    return rods;
+  }
+
+  // the funicular: two rails on a narrow steel deck on piers ~1 m over the ground (its OSM line, layer 1), left out within 7 m of the road (how
+  // it meets the road the map does not say)
+  function funicular(scen, A, roadOff) {
+    const pts = along(OSM.funi, 3), gH = A.vrGround, ys = pts.map(p => gH(p[0], p[1]) + 1.1);
+    for (let it = 0; it < 3; it++) for (let k = 1; k + 1 < ys.length; k++) ys[k] = Math.max(gH(pts[k][0], pts[k][1]) + 0.6, (ys[k - 1] + ys[k] * 2 + ys[k + 1]) / 4);
+    let n = 0;
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const a = pts[k], b = pts[k + 1];
+      if (roadOff(a[0], a[1]) < 7 || roadOff(b[0], b[1]) < 7) continue;
+      const g = scen.get(a[0], a[1]), h = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(h), nz = Math.cos(h);
+      for (const sd of [-0.55, 0.55]) A.ouRod(g, [a[0] + nx * sd, ys[k] + 0.12, a[1] + nz * sd], [b[0] + nx * sd, ys[k + 1] + 0.12, b[1] + nz * sd], 0.05, STEEL, 3);
+      const p = [a[0] + nx * 0.62, ys[k] - 0.1, a[1] + nz * 0.62], q = [a[0] - nx * 0.62, ys[k] - 0.1, a[1] - nz * 0.62], p2 = [b[0] + nx * 0.62, ys[k + 1] - 0.1, b[1] + nz * 0.62], q2 = [b[0] - nx * 0.62, ys[k + 1] - 0.1, b[1] - nz * 0.62];
+      g.quadUp(p, q, q2, p2, [SNOWC, SNOWC, SNOWC, SNOWC]);
+      if (k % 2 === 0) A.box(g, a[0], gH(a[0], a[1]) - 0.3, a[1], 0.3, ys[k] - gH(a[0], a[1]) + 0.2, 1.3, h, STEEL2);
+      n++;
+    }
+    return n;
+  }
+
+  // concrete stairs under snow: a step each ~0.5 m along the OSM line (the map's count of steps), the steps' tops on the ground and never
+  // going down, the treads snow; a steel handrail on posts each side
+  function stairs(scen, A, st) {
+    const [a, b, nSteps] = st, gH = A.vrGround, L = Math.hypot(b[0] - a[0], b[1] - a[1]), h = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const up = gH(b[0], b[1]) >= gH(a[0], a[1]), [p0, p1] = up ? [a, b] : [b, a], hh = up ? h : h + Math.PI, nx = -Math.sin(hh), nz = Math.cos(hh);
+    const n = Math.max(2, Math.min(nSteps, Math.round(L / 0.45))), step = L / n, rail = [[], []];
+    let y = gH(p0[0], p0[1]);
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n, x = p0[0] + (p1[0] - p0[0]) * t, z = p0[1] + (p1[1] - p0[1]) * t, gy = gH(x, z);
+      y = Math.max(y, gy + 0.05); const g = scen.get(x, z);
+      A.box(g, x, Math.min(gy, y) - 0.4, z, step + 0.02, y - Math.min(gy, y) + 0.4, 1.6, hh, CONC2, SNOWC, true);
+      if (k % 6 === 0 || k === n - 1) for (const sd of [0, 1]) { const o = sd ? 0.75 : -0.75; rail[sd].push([x + nx * o, y + 0.95, z + nz * o]); A.ouRod(g, [x + nx * o, y, z + nz * o], [x + nx * o, y + 0.95, z + nz * o], 0.025, STEEL, 3); }
+    }
+    for (const r of rail) for (let k = 0; k + 1 < r.length; k++) A.ouRod(scen.get(r[k][0], r[k][2]), r[k], r[k + 1], 0.025, STEEL, 3);
+    return n;
+  }
+
+  // the zebra: stripes 0.5 m wide, 0.5 m apart across the road, each 3 m along it (on the asphalt, 0.036 m up as at Bangsaen)
+  function zebra(scen, A) {
+    const T = A.T, wc = [0.95, 0.95, 0.93]; let n = 0;
+    for (const [x, z] of OSM.zebra) {
+      const nr = A.vrNear(x, z), i = nr.i; if (i < 0 || nr.dd > 12) continue;
+      const h = T.hd[i], fx = Math.cos(h), fz = Math.sin(h), nx = T.nx[i], nz = T.nz[i], y = T.hy[i] + 0.036, w = T.w, cx = T.px[i], cz = T.pz[i], g = scen.get(cx, cz);
+      for (let o = -w + 0.4; o + 0.5 < w - 0.3; o += 1.0, n++) {
+        const P = (u, v) => [cx + fx * u + nx * v, y, cz + fz * u + nz * v];
+        g.quadUp(P(-1.5, o), P(-1.5, o + 0.5), P(1.5, o + 0.5), P(1.5, o), [wc, wc, wc, wc]);
+      }
+    }
+    return n;
+  }
+
+  // the bicycle stands: hoops of steel tube in a row, two places to each, beside the road (snow on the ground round them)
+  function bikes(scen, A) {
+    const T = A.T, [x0, z0, places] = OSM.bikes, nr = A.vrNear(x0, z0); if (nr.i < 0) return 0;
+    const i = nr.i, h = T.hd[i], fx = Math.cos(h), fz = Math.sin(h), side = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1;
+    const o = Math.max(T.w + 2.2, Math.abs(nr.dd)), cx = T.px[i] + T.nx[i] * side * o, cz = T.pz[i] + T.nz[i] * side * o, y = A.vrGround(cx, cz), g = scen.get(cx, cz), n = Math.ceil(places / 2);
+    for (let k = 0; k < n; k++) {
+      const u = (k - (n - 1) / 2) * 0.9, bx = cx + fx * u, bz = cz + fz * u, ex = T.nx[i] * 0.35, ez = T.nz[i] * 0.35;
+      A.ouRod(g, [bx - ex, y - 0.1, bz - ez], [bx - ex, y + 0.75, bz - ez], 0.03, STEEL, 3); A.ouRod(g, [bx + ex, y - 0.1, bz + ez], [bx + ex, y + 0.75, bz + ez], 0.03, STEEL, 3);
+      A.ouRod(g, [bx - ex, y + 0.75, bz - ez], [bx + ex, y + 0.75, bz + ez], 0.03, STEEL, 3);
+    }
+    return n;
+  }
+
+  // the retaining wall at the hotel: 1.6 m of concrete along its OSM line, a snow top
+  function wall(scen, A) {
+    const gH = A.vrGround; let n = 0;
+    for (let k = 0; k + 1 < OSM.wall.length; k++) {
+      const a = OSM.wall[k], b = OSM.wall[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
+      if (L < 0.3) continue;
+      A.box(scen.get(cx, cz), cx, Math.min(gH(a[0], a[1]), gH(b[0], b[1])) - 0.4, cz, L + 0.35, 2.0, 0.4, Math.atan2(b[1] - a[1], b[0] - a[0]), CONC, SNOWC); n++;
+    }
+    return n;
+  }
+
+  // the maps (the ski tracks', the village's): a pale board on two wooden posts under a little roof, facing the road; on it only coloured lines,
+  // no text
+  function boards(scen, A) { return OSM.board.reduce((a, b) => a + board(scen, A, b), 0); }
+  function board(scen, A, [x, z]) {
+    const T = A.T, nr = A.vrNear(x, z); if (nr.i < 0) return 0;
+    const i = nr.i, face = Math.atan2(T.pz[i] - z, T.px[i] - x), rot = face + Math.PI / 2, y = A.vrGround(x, z), g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot);
+    for (const u of [-0.8, 0.8]) A.box(g, x + c * u, y - 0.2, z + s * u, 0.12, 2.3, 0.12, rot, WOOD);
+    A.box(g, x, y + 1.0, z, 1.6, 1.0, 0.06, rot, BOARD);
+    A.box(g, x, y + 2.1, z, 1.9, 0.08, 0.6, rot, WOOD, SNOWC);
+    const fx = Math.cos(face), fz = Math.sin(face), P = (u, v) => [x + c * u + fx * 0.04, y + v, z + s * u + fz * 0.04];
+    const lines = [[[-0.65, 1.2], [-0.2, 1.55], [0.3, 1.4], [0.6, 1.8]], [[-0.6, 1.8], [-0.1, 1.3], [0.55, 1.15]], [[-0.5, 1.1], [0, 1.85]]], cols = [[0.2, 0.36, 0.7], [0.72, 0.18, 0.15], [0.2, 0.5, 0.25]];
+    lines.forEach((ln, j) => { for (let k = 0; k + 1 < ln.length; k++) A.ouRod(g, P(ln[k][0], ln[k][1]), P(ln[k + 1][0], ln[k + 1][1]), 0.02, cols[j], 3); });
+    return 1;
+  }
+
+  // the bus stops: a grey steel pole by the roadside with the square blue sign at the top, a white bus pictogram on both faces (no text, no
+  // number), facing along the road; snow on the sign's top edge
+  function stops(scen, A) {
+    const T = A.T; let n = 0;
+    for (const [x0, z0] of OSM.stops) {
+      const nr = A.vrNear(x0, z0); if (nr.i < 0 || nr.dd > 60) continue;
+      const i = nr.i, h = T.hd[i], side = (x0 - T.px[i]) * T.nx[i] + (z0 - T.pz[i]) * T.nz[i] >= 0 ? 1 : -1, o = Math.max(T.w + 0.9, Math.min(nr.dd, T.w + 3));
+      const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, y = A.vrGround(x, z), g = scen.get(x, z), rot = h + Math.PI / 2, fx = Math.cos(h), fz = Math.sin(h);
+      A.ouRod(g, [x, y - 0.2, z], [x, y + 2.85, z], 0.035, STEEL, 4);
+      A.box(g, x, y + 2.25, z, 0.6, 0.6, 0.03, rot, SIGN, SNOWC);
+      for (const f of [-1, 1]) {   // (the pictogram: the body, the windows' band in the blue, the two wheels)
+        const px = x + fx * f * 0.02, pz = z + fz * f * 0.02;
+        A.box(g, px, y + 2.42, pz, 0.38, 0.22, 0.03, rot, WHITE);
+        A.box(g, px + fx * f * 0.003, y + 2.56, pz + fz * f * 0.003, 0.3, 0.05, 0.03, rot, SIGN);
+        for (const u of [-0.11, 0.11]) A.box(g, px + Math.cos(rot) * u, y + 2.37, pz + Math.sin(rot) * u, 0.07, 0.06, 0.03, rot, WHITE);
+      }
+      n++;
+    }
+    return n;
+  }
+
+  // the drinking-water tap: a short green-grey cast post with a spout and a little basin of stone at its foot, a snow cap
+  function tap(scen, A) {
+    const [x, z] = OSM.tap, nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd > 60) return 0;
+    const y = A.vrGround(x, z), g = scen.get(x, z), face = Math.atan2(A.T.pz[nr.i] - z, A.T.px[nr.i] - x), fx = Math.cos(face), fz = Math.sin(face);
+    A.box(g, x + fx * 0.25, y - 0.1, z + fz * 0.25, 0.5, 0.25, 0.4, face, CONC, SNOWC);
+    A.cyl(g, x, y - 0.1, z, 0.09, 1.1, 6, TAP, SNOWC);
+    A.ouRod(g, [x, y + 0.85, z], [x + fx * 0.22, y + 0.8, z + fz * 0.22], 0.03, TAP, 4);
+    return 1;
+  }
+
+  // the groomed ski tracks: a skating lane of combed snow and beside it the two grooves of the classic track, on the ground along the OSM line
+  // (only 4-60 m from the road)
+  function skiTracks(scen, A, roadOff) {
+    const gH = A.vrGround; let n = 0;
+    for (const pl of OSM.ski) {
+      const pts = along(pl, 2.5);
+      for (let k = 0; k + 1 < pts.length; k++) {
+        const a = pts[k], b = pts[k + 1], ra = roadOff(a[0], a[1]), rb = roadOff(b[0], b[1]);
+        if (Math.min(ra, rb) < 4 || Math.max(ra, rb) > 60) continue;
+        const h = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(h), nz = Math.cos(h), ya = gH(a[0], a[1]) + 0.07, yb = gH(b[0], b[1]) + 0.07, g = scen.get(a[0], a[1]);
+        const strip = (o0, o1, col) => g.quadUp([a[0] + nx * o0, ya, a[1] + nz * o0], [a[0] + nx * o1, ya, a[1] + nz * o1], [b[0] + nx * o1, yb, b[1] + nz * o1], [b[0] + nx * o0, yb, b[1] + nz * o0], [col, col, col, col]);
+        strip(-2.2, 0.2, LANE);
+        for (const o of [0.7, 1.25, 1.75, 2.3]) strip(o, o + 0.1, GROOVE);
+        n++;
+      }
+    }
+    return n;
+  }
+
+  // a slab of quartzite: a box tilted down its dip (rot: the strike's heading, dip: the tilt down the direction (-sin rot, cos rot)), its top face
+  // snow when it is flat enough, else the bare rock; the sides darker
+  function slab(g, c, L, W, H, rot, dip, col, top) {
+    const e1 = [Math.cos(rot), 0, Math.sin(rot)], d = [-Math.sin(rot), 0, Math.cos(rot)], cd = Math.cos(dip), sd = Math.sin(dip);
+    const e2 = [d[0] * cd, -sd, d[2] * cd], e3 = [d[0] * sd, cd, d[2] * sd];
+    const P = (a, b, h) => [c[0] + e1[0] * a * L / 2 + e2[0] * b * W / 2 + e3[0] * h * H / 2, c[1] + e2[1] * b * W / 2 + e3[1] * h * H / 2, c[2] + e1[2] * a * L / 2 + e2[2] * b * W / 2 + e3[2] * h * H / 2];
+    const side = [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8];
+    const v = [P(-1, -1, -1), P(1, -1, -1), P(1, 1, -1), P(-1, 1, -1), P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)];
+    g.quadO(v[4], v[5], v[6], v[7], top, c);
+    g.quadO(v[0], v[1], v[5], v[4], side, c); g.quadO(v[1], v[2], v[6], v[5], side, c);
+    g.quadO(v[2], v[3], v[7], v[6], col, c); g.quadO(v[3], v[0], v[4], v[7], side, c);
+    g.quadO(v[0], v[1], v[2], v[3], side, c);
+  }
+
+  // a cluster of 2-4 slabs stepping down the dip from (x, z), half buried; the dip follows the slope with some noise
+  function outcrop(g, x, z, size, R, A) {
+    const gH = A.vrGround, gx = gH(x + 2, z) - gH(x - 2, z), gz = gH(x, z + 2) - gH(x, z - 2), sl = Math.hypot(gx, gz) / 4;
+    const down = sl > 0.02 ? Math.atan2(-gz, -gx) : R() * A.TAU, rot = down - Math.PI / 2 + (R() - 0.5) * 0.5;
+    const dip = Math.min(0.75, Math.atan(sl) * 0.6 + 0.08 + R() * 0.3), n = 2 + Math.floor(R() * 3), dx = Math.cos(down), dz = Math.sin(down);
+    let k = 0;
+    for (; k < n; k++) {
+      const L = size * (0.8 + R() * 0.6), W = size * (0.5 + R() * 0.4), H = 0.45 + size * (0.18 + R() * 0.1), o = k * W * 0.75;
+      const px = x + dx * o + (R() - 0.5) * size * 0.4, pz = z + dz * o + (R() - 0.5) * size * 0.4, col = QZ[Math.floor(R() * QZ.length)];
+      const top = dip < 0.6 && R() < 0.75 ? SNOWC : [col[0] * 1.04, col[1] * 1.04, col[2] * 1.04];
+      slab(g, [px, gH(px, pz) + H * 0.2, pz], L, W, H, rot + (R() - 0.5) * 0.2, dip * (0.85 + R() * 0.3), col, top);
+    }
+    return k;
+  }
+
+  // a spruce under tykky: a stack of white rime-snow blobs tapering up a leaning column, a green core showing between them, a white cap
+  function tykky(g, x, y, z, h, R, A) {
+    const la = R() * A.TAU, lean = R() * 0.05, lx = Math.cos(la) * lean, lz = Math.sin(la) * lean;
+    A.ico(g, x + lx * h * 0.3 + (R() - 0.5) * h * 0.08, y + h * 0.36, z + lz * h * 0.3 + (R() - 0.5) * h * 0.08, h * 0.15, 2.4, R() < 0.5 ? NEEDLE : NEEDLE2, R, 0.3);
+    for (let k = 0; k < 4; k++) {
+      const f = 0.18 + k * 0.2, r = h * (0.2 - k * 0.035), w = 0.95 + R() * 0.05, col = k === 1 && R() < 0.4 ? RIME : SNOWC;
+      A.ico(g, x + lx * h * f, y + h * f, z + lz * h * f, r, 1.25, [col[0] * w, col[1] * w, col[2] * w], R, 0.35);
+    }
+    A.ico(g, x + lx * h * 0.92, y + h * 0.9, z + lz * h * 0.92, h * 0.06, 1.7, SNOWC, R, 0.25);
+  }
+
+  // a birch in winter: a white trunk (its foot black, two dark marks), a lean, thin dark twigs reaching up and out from its upper half
+  function birch(g, x, y, z, h, R, A) {
+    const la = R() * A.TAU, lean = R() * 0.07, lx = Math.cos(la) * lean, lz = Math.sin(la) * lean, ouRod = A.ouRod;
+    const at = (f) => [x + lx * h * f, y + h * f, z + lz * h * f], col = R() < 0.5 ? BIRCH : BIRCH2;
+    ouRod(g, [x, y - 0.2, z], at(0.08), 0.17, FOOT, 5);
+    ouRod(g, at(0.08), at(0.55), 0.14, col, 5); ouRod(g, at(0.55), at(1), 0.08, col, 5);
+    for (let k = 0; k < 3; k++) { const f = 0.15 + R() * 0.5; ouRod(g, at(f), at(f + 0.03), f < 0.55 ? 0.15 : 0.09, MARK, 5); }
+    for (let k = 0; k < 8; k++) {
+      const f = 0.4 + k * 0.07 + R() * 0.05, a = R() * A.TAU, L = h * (0.22 + R() * 0.12), p = at(Math.min(0.95, f));
+      ouRod(g, p, [p[0] + Math.cos(a) * L * 0.7, p[1] + L * 0.75, p[2] + Math.sin(a) * L * 0.7], 0.06, TWIG, 3);
+    }
+  }
+
+  // the plan, made in keepOut (before the trees): where each thing stands, kept free of the buildings, the lifts, the runs, the water and the road
+  function plan(push) {
+    const A = World.api, T = A.T, def = T.def, gH = A.vrGround, R = A.rng(17171), S0 = T.startS || 0;
+    const blds = (def.bld || []).map(b => [b[0], b[1], Math.max(b[2], b[3]) / 2 + 4]);
+    const lines = [];
+    for (const L of def.lifts || []) { const p = L[2] || []; for (let k = 0; k + 5 < p.length; k += 3) lines.push([p[k], p[k + 1], p[k + 3], p[k + 4]]); }
+    const segD = (x, z, s) => { const vx = s[2] - s[0], vz = s[3] - s[1], l2 = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((x - s[0]) * vx + (z - s[1]) * vz) / l2)); return Math.hypot(x - s[0] - vx * t, z - s[1] - vz * t); };
+    const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
+    const free = (x, z, r) => {
+      if (roadOff(x, z) < 4 + r) return false;
+      const lc = A.vrLC(x, z); if (lc === 5 || lc === 6 || lc === 3) return false;
+      if (A.vrWater && A.vrWater(x, z).e > -3) return false;
+      for (const b of blds) if (Math.hypot(x - b[0], z - b[1]) < b[2] + r) return false;
+      for (const s of lines) if (segD(x, z, s) < 8 + r) return false;
+      for (const p of def.pulls || []) if (Math.hypot(x - p[0], z - p[1]) < Math.max(p[2], p[3]) / 2 + 4 + r) return false;
+      for (const pl of OSM.field) if (inPoly(x, z, pl)) return false;
+      return true;
+    };
+    const P = { rock: [], tyk: [], bir: [] }, taken = [];
+    const clash = (x, z, r) => taken.some(t => Math.hypot(x - t[0], z - t[1]) < t[2] + r);
+    const take = (x, z, r, e) => { taken.push([x, z, r]); push(x, z, e); };
+    const grid = (pl, st, fn) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pl) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      for (let gx = x0; gx <= x1; gx += st) for (let gz = z0; gz <= z1; gz += st) fn(gx, gz); };
+    // the summit's bare rock: no trees on its top
+    push(SUMMIT[0], SUMMIT[1], 35);
+    // the quartzite of the ridge: a jittered grid over the crest (high, or steep and high), within the terrain's reach of the road
+    for (let gx = 1050; gx <= 1350; gx += 13) for (let gz = 2135; gz <= 2685; gz += 13) {
+      const x = gx + (R() - 0.5) * 11, z = gz + (R() - 0.5) * 11, h = gH(x, z), sl = A.vrSlope(x, z);
+      if (h < 178 || !(sl > 0.25 || h > 193) || A.vrDist(x, z) > 185 || R() > 0.55) continue;
+      const size = 2.2 + R() * 3.2; if (!free(x, z, size) || clash(x, z, size)) continue;
+      P.rock.push([x, z, size]); take(x, z, size, size * 0.8);
+    }
+    // the quartzite beside the upper road: where it is steep, high or rock (9-60 m out)
+    const sEnd = S0 + T.len;
+    for (let s = S0 + 3090; s < sEnd; s += 8) for (const sd of [-1, 1]) {
+      if (R() > 0.5) continue;
+      const i = T.idx(s), o = 9 + Math.pow(R(), 1.3) * 50, x = T.px[i] + T.nx[i] * sd * o, z = T.pz[i] + T.nz[i] * sd * o, h = gH(x, z);
+      if (!(A.vrSlope(x, z) > 0.3 || h > 168 || A.vrLC(x, z) === 4)) continue;
+      const size = 1.6 + R() * (o < 18 ? 1.4 : 2.6); if (!free(x, z, size) || clash(x, z, size)) continue;
+      P.rock.push([x, z, size]); take(x, z, size, size * 0.8);
+    }
+    // the tykky spruces: above ~270 m (h 138 over the DEM's base), forest or open, off the runs, not too steep, 5-150 m from the road
+    const cand = [];
+    for (let gx = 680; gx <= 1360; gx += 8) for (let gz = 2065; gz <= 2695; gz += 8) {
+      const x = gx + (R() - 0.5) * 7, z = gz + (R() - 0.5) * 7, h = gH(x, z), lc = A.vrLC(x, z), dr = A.vrDist(x, z);
+      if (h < 138 || (lc !== 0 && lc !== 1) || dr > 150 || A.vrSlope(x, z) > 0.9 || Math.hypot(x - SUMMIT[0], z - SUMMIT[1]) < 30) continue;
+      if (lc === 0 && R() < 0.6) continue;
+      cand.push([x, z, roadOff(x, z)]);
+    }
+    for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(R() * (k + 1)), t = cand[k]; cand[k] = cand[j]; cand[j] = t; }
+    // (first those 7-45 m from the road, which the camera behind the car sees, then the rest out to the ridge)
+    cand.sort((a, b) => (a[2] >= 7 && a[2] <= 45 ? 0 : 1) - (b[2] >= 7 && b[2] <= 45 ? 0 : 1));
+    for (const [x, z] of cand) { if (P.tyk.length >= 110) break; if (!free(x, z, 1.5) || roadOff(x, z) < 5 || clash(x, z, 2)) continue; P.tyk.push([x, z, 7 + R() * 6]); take(x, z, 2, 2.5); }
+    // the birches: in groups of 1-3 at the forest's edge beside the lower road up to ~3.1 km (6-40 m out)
+    for (let s = S0; s < S0 + 3090 && P.bir.length < 200; s += 6) for (const sd of [-1, 1]) {
+      if (R() > 0.35) continue;
+      const i = T.idx(s), o = 6 + R() * 34, x0 = T.px[i] + T.nx[i] * sd * o, z0 = T.pz[i] + T.nz[i] * sd * o, lc = A.vrLC(x0, z0);
+      if (lc > 2) continue;
+      const n = 1 + Math.floor(R() * 3);
+      for (let k = 0; k < n; k++) { const x = x0 + (R() - 0.5) * 5, z = z0 + (R() - 0.5) * 5; if (!free(x, z, 0.5) || roadOff(x, z) < 6 || clash(x, z, 0.8)) continue; P.bir.push([x, z, 8 + R() * 6]); take(x, z, 0.8, 1.6); }
+    }
+    // the OSM places: the trees kept off them
+    const line = (pl, r) => { for (const p of along(pl, 3)) push(p[0], p[1], r); };
+    push(OSM.mast[0], OSM.mast[1], 6); for (const b of OSM.board) push(b[0], b[1], 3); push(OSM.bikes[0], OSM.bikes[1], 6);
+    line(OSM.funi, 3); line(OSM.wall, 2); for (const st of OSM.steps) line([st[0], st[1]], 2.5);
+    for (const pl of OSM.ski) for (const p of along(pl, 4)) { const o = roadOff(p[0], p[1]); if (o > 3 && o < 70) push(p[0], p[1], 3.5); }
+    // the bare quartzite the map has beside the upper road (natural=bare_rock): its outcrops on a jittered grid inside each polygon, 5-60 m out;
+    // its cliffs (natural=cliff) a row of tall slabs along the line
+    P.osmRock = 0; P.cliff = [];
+    for (const pl of OSM.rock) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pl) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      for (let gx = x0; gx <= x1; gx += 6.5) for (let gz = z0; gz <= z1; gz += 6.5) {
+        const x = gx + R() * 6, z = gz + R() * 6, o = roadOff(x, z);
+        if (!inPoly(x, z, pl) || o < 8 || o > 60 || R() > 0.75) continue;
+        const size = 1.4 + R() * (o < 20 ? 1.2 : 2.2); if (!free(x, z, size) || clash(x, z, size)) continue;
+        P.rock.push([x, z, size]); take(x, z, size, size * 0.8); P.osmRock++;
+      }
+    }
+    for (const cl of OSM.cliff) for (const p of along(cl, 4.2)) {
+      const x = p[0] + (R() - 0.5), z = p[1] + (R() - 0.5), o = roadOff(x, z);
+      if (o < 10 || o > 70 || clash(x, z, 1.2)) continue;
+      P.cliff.push([x, z, p[2], (o < 25 ? 1.3 : 2.2) + R() * 1.4]); take(x, z, 1.5, 3);
+    }
+    // the fields: kept clear of trees (a keep-out every 7 m inside each), an open white field beside the road
+    for (const pl of OSM.field) grid(pl, 7, (x, z) => { if (inPoly(x, z, pl)) push(x, z, 6); });
+    return P;
+  }
+
+  function extra(ctx) {
+    const { scen, out } = ctx, A = World.api, gH = A.vrGround, R = A.rng(27172);
+    const P = PLAN || { rock: [], tyk: [], bir: [], cliff: [] };
+    let slabs = 0;
+    for (const [x, z, size] of P.rock) slabs += outcrop(scen.get(x, z), x, z, size, R, A);
+    const rs = A.ROCK_SMOOTH; A.ROCK_SMOOTH = true;   // (the snow round and soft)
+    for (const [x, z, h] of P.tyk) tykky(scen.get(x, z), x, gH(x, z) - 0.3, z, h, R, A);
+    A.ROCK_SMOOTH = rs;
+    for (const [x, z, h] of P.bir) birch(scen.get(x, z), x, gH(x, z), z, h, R, A);
+    for (const [x, z, h, H] of P.cliff || []) {   // (the cliff: a tall slab, its face to the road's side, bare grey, the snow on its top)
+      const col = QZ[Math.floor(R() * QZ.length)]; slab(scen.get(x, z), [x, gH(x, z) + H * 0.25, z], 4.4 + R(), 1.6 + R(), H, h, 0.12 + R() * 0.15, col, SNOWC); slabs++;
+    }
+    const roadOff = (x, z) => { const n = A.vrNear(x, z); return n.i < 0 ? 1e9 : n.dd; };
+    const osm = { mast: mast(scen.get(OSM.mast[0], OSM.mast[1]), OSM.mast[0], OSM.mast[1], OSM.mast[2], A), funicular: funicular(scen, A, roadOff),
+      steps: OSM.steps.reduce((a, st) => a + stairs(scen, A, st), 0), zebra: zebra(scen, A), bikes: bikes(scen, A), wall: wall(scen, A), board: boards(scen, A), stops: stops(scen, A), tap: tap(scen, A),
+      ski: skiTracks(scen, A, roadOff), rock: P.osmRock || 0, cliff: (P.cliff || []).length };
+    out.koli = { outcrops: P.rock.length, slabs, tykky: P.tyk.length, birches: P.bir.length, osm };
+    World.ext.koli.plan = P;   // (for the checks: tests/browser)
+    if (World.ext.koliDan) World.ext.koliDan.build(ctx);   // (the race day: js/world-koli-dan.js)
+  if (World.ext.goreRob) World.ext.goreRob(ctx, 'koli');   // (the roadside ground from the chase camera: js/world-chase-bt*.js)
+    out.koli.merged = mergeSparse(scen, 9000);
+  }
+
+  // the scenery's sparse 130 m chunks (a few slabs or a tykky on their own, under 9000 vertices) put into their fullest neighbour: the same
+  // things, two draw calls fewer each (the chunk and its shadow); the phone budget's 300 at the busiest place (#1683)
+  function mergeSparse(ch, lim) {
+    let n = 0;
+    for (const [k, g] of ch.map) {
+      if (g.empty || g.P.length / 3 >= lim) continue;
+      const [cx, cz] = k.split(',').map(Number); let best = null;
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const o = (dx || dz) && ch.map.get((cx + dx) + ',' + (cz + dz));
+        if (o && o !== g && o.P.length / 3 >= lim && (!best || o.P.length > best.P.length)) best = o;
+      }
+      if (!best) continue;
+      for (const f of ['P', 'N', 'C', 'U']) if (g[f]) { const d = best[f]; for (let i = 0; i < g[f].length; i++) d.push(g[f][i]); g[f] = []; }
+      n++;
+    }
+    return n;
+  }
+
+  World.ext.koliOsm = true;   // (this file draws the places by the road from OSM itself, in the lengthened track's frame: js/world-realizem15-koli.js, made for the 2 km road's frame, stands down)
   World.ext.koli = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'all',
-    road: { line: 'none' },   // (the ploughed road under packed snow: no lines to see)
-    trees: { kinds: ['fir', 'pine'], forest: 0.4, h: [8, 16] },   // (the boreal forest of the national park: spruce and pine)
+    road: { line: 'none' },
+    trees: { kinds: ['fir', 'pine'], forest: 0.4, h: [9, 19] },
+    bld: { walls: [[0.55, 0.16, 0.12], [0.8, 0.62, 0.3], [0.88, 0.87, 0.83], [0.5, 0.42, 0.34], [0.7, 0.7, 0.68], [0.6, 0.2, 0.15]],
+      roofs: [[0.28, 0.29, 0.31], [0.4, 0.18, 0.14], [0.5, 0.52, 0.54]] },
     skiers: 50, nets: true, snowbanks: true,
     animals: [],
-    keepOut: (push) => { if (World.k15 && World.k15.koli) World.k15.koli(push); },   // (Realizem 15: no trees on what js/world-realizem15-koli.js draws)
-    extra: (ctx) => { if (World.ext.goreRob) World.ext.goreRob(ctx, 'koli'); },   // (the roadside ground for the chase camera: js/world-chase-bt19.js)
+    keepOut: (push) => { PLAN = plan(push); },
+    extra,
   });
 })();
