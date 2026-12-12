@@ -86,10 +86,10 @@ const A = race({ laps: 6 }, 420, 280, 290);
     `${f3(g.line)} / ${f3(g.inside)}`);
 }
 
-// 4. the rain washes the band away (from 290 s on, full at 300 s)
+// 4. the rain washes the band away (from 290 s on, full at 300 s; the water now rises in two minutes, WXW, so at 420 s some of it is left)
 {
   const pre = A.lvT[28];   // (at 290 s)
-  check('the rain washes the band away: thick before the rain, almost none two minutes into it', pre > 0.85 && A.lv < 0.1 && A.r.water > 0.9, `before ${f3(pre)}, at ${A.t.toFixed(0)} s ${f3(A.lv)} (water ${f3(A.r.water)})`);
+  check('the rain washes the band away: thick before the rain, almost none two minutes into it', pre > 0.85 && A.lv < 0.2 && A.r.water > 0.9, `before ${f3(pre)}, at ${A.t.toFixed(0)} s ${f3(A.lv)} (water ${f3(A.r.water)})`);
 }
 
 // 5. the same race twice: the same to the last bit
