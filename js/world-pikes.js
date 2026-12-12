@@ -621,9 +621,11 @@
       for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const L = sp.get((cx + a) + ',' + (cz + b)); if (L) for (let q = 0; q < L.length; q += 2) if ((x - L[q]) ** 2 + (z - L[q + 1]) ** 2 < 4) return true; }
       return false; };
     { let [x, z] = at(uB, 0), h = hd;
-      for (let d = 0; d <= 150; d++) { const ex = -Math.sin(h) * 1.8, ez = Math.cos(h) * 1.8;
+      // past 150 m it turns away from the road down the east face, as the real line does (OSM), and runs on until it is out of the chase view
+      for (let d = 0; d <= 420; d++) { const ex = -Math.sin(h) * 1.8, ez = Math.cos(h) * 1.8;
         if (d > kS && [0, 1, -1].some(a => blocked(x + ex * a, z + ez * a))) break;
-        X.push(x); Z.push(z); Hd.push(h); if (d > kS) { const q = pkNear(x, z), j = T.idx(q.i * T.ds - 12), L = 27 + 0.12 * (d - kS), a = Math.atan2(T.pz[j] + T.nz[j] * L - z, T.px[j] + T.nx[j] * L - x);
+        X.push(x); Z.push(z); Hd.push(h); if (d > kS) { const q = pkNear(x, z); if (d > 150 && q.dd > 120) break;
+          const j = T.idx(q.i * T.ds - 12), L = 27 + 0.12 * (Math.min(d, 150) - kS) + 0.9 * Math.max(0, d - 150), a = Math.atan2(T.pz[j] + T.nz[j] * L - z, T.px[j] + T.nx[j] * L - x);
           h += clamp(Math.atan2(Math.sin(a - h), Math.cos(a - h)), -1 / 30, 1 / 30); }
         x += Math.cos(h); z += Math.sin(h); } }
     // its height: level through the station, then the ground under the rails smoothed from above: dips are bridged, humps followed
@@ -4378,6 +4380,7 @@
     pkFans5(K);
     pkJunctions(K);
     pkVeg(K);
+    if (!K.mk && World.ext.pikesDan) World.ext.pikesDan(K, { pkGround, pkNear, pkSlope });   // the race day beside the paved road (js/world-pikes-dan.js)
     if (K.mk) pkHistoric(K); else pkModern(K);
 
     /* ---- more spectators (instanced, hashed: no draws from R): both sides of every hairpin, the insides of the forest bends, the "W's" ladder,
