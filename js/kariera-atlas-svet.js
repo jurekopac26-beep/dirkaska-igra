@@ -228,7 +228,7 @@
 
   function build(T3, scene, opt) {
     let verts = 0;
-    const add = (mesh, n) => { scene.add(mesh); verts += mesh.geometry.attributes.position.count * (n == null ? 1 : n); return mesh; };
+    const casts = [], add = (mesh, n, flat) => { scene.add(mesh); if (!flat) casts.push(mesh); verts += mesh.geometry.attributes.position.count * (n == null ? 1 : n); return mesh; };
     const W3 = (u, v, lift) => { const p = toWorld(u, v); return new T3.Vector3(p[0], p[1] + (lift || 0), p[2]); };
     const smooth = (pts, st) => { const c = new T3.CatmullRomCurve3(pts, false, 'centripetal'); return c.getSpacedPoints(Math.max(2, Math.round(c.getLength() / (st || 1.6)))); };
     const lam = (o) => new T3.MeshLambertMaterial(o);
@@ -245,12 +245,13 @@
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setIndex(idx);
     const fog = scene.fog || { color: new T3.Color(0x3d4a5a), near: 250, far: 600 }, G = (x) => Number(x).toFixed(6);
+    const shdU = { value: null };   // (the soft shadows of the trees and the buildings on the ground: shadowTex, filled at the end of the build)
     add(new T3.Mesh(g, new T3.ShaderMaterial({
-      uniforms: { map: { value: groundTex(T3) }, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
+      uniforms: { map: { value: groundTex(T3) }, shd: shdU, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
       vertexShader: 'varying vec2 vP; varying float vD, vY; void main() { vP = position.xz; vY = position.y; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float rz = vP.y - ' + G(CZ) + ', ry = vY - ' + G(CY) + ', cy = ry * ' + G(CS) + ' - rz * ' + G(SN) + ', cz = -ry * ' + G(SN) + ' - rz * ' + G(CS) +
-        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec3 c = texture2D(map, vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + ')).rgb; float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY); gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
-    })));
+      fragmentShader: 'uniform sampler2D map, shd; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float rz = vP.y - ' + G(CZ) + ', ry = vY - ' + G(CY) + ', cy = ry * ' + G(CS) + ' - rz * ' + G(SN) + ', cz = -ry * ' + G(SN) + ' - rz * ' + G(CS) +
+        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; c *= mix(vec3(.4, .46, .6), vec3(1.), texture2D(shd, tq).r); float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY); gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
+    })), null, 1);
     // the mesh's own height at a world point (the roads lie on the mesh, not on the finer grid)
     const Hm = (x, z) => {
       const p = proj(x, z), xx = clamp((p[0] - U0) / (U1 - U0) * NU, 0, NU - .001), i = xx | 0, fx = xx - i; let j = 0; while (j < NV - 1 && vs[j + 1] <= p[1]) j++;
@@ -300,7 +301,7 @@
     }
     strip(lineW(RAIL), .5, 5, .42, 1.6, true);
     const rg = new T3.BufferGeometry(); rg.setAttribute('position', new T3.Float32BufferAttribute(rp, 3)); rg.setAttribute('uv', new T3.Float32BufferAttribute(ru, 2)); rg.setIndex(ri);
-    add(new T3.Mesh(rg, new T3.MeshBasicMaterial({ map: roadTex(T3), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })));
+    add(new T3.Mesh(rg, new T3.MeshBasicMaterial({ map: roadTex(T3), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), null, 1);
 
     /* the buildings of the places (boxes: walls; prisms: roofs; half spheres: the domes), the farmhouses, the bridge, the tunnel */
     const m4 = new T3.Matrix4(), q = new T3.Quaternion(), p3 = new T3.Vector3(), sc = new T3.Vector3(), cl = new T3.Color(), up = new T3.Vector3(0, 1, 0), rnd = rng(11);
@@ -403,8 +404,8 @@
     add(dm, domes.length);
 
     /* the trees: round ones in groups on the plain, pines on the mountains' edges */
-    const rg2 = new T3.SphereGeometry(1, 6, 4); rg2.translate(0, 1, 0);
-    const NR = 820, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff }), NR); round.frustumCulled = false;
+    const rg2 = crownGeo(T3); rg2.translate(0, 1, 0);
+    const NR = 820, round = new T3.InstancedMesh(rg2, lam({ color: 0xffffff, vertexColors: true }), NR); round.frustumCulled = false;
     const free = (u, v) => { const L = landH(u, v); if (onDio(u, v)) return null; return L.s < -8 && L.lk < .01 && L.r < .01 && segD(u, v, RIVER) > 16 && !PLACES.some(p => Math.abs(p.u - u) < 70 && Math.abs(p.v - v + -30) < 50) && !ROADS.some(r => segD(u, v, r.p) < 14) && segD(u, v, LOOP.concat([LOOP[0]])) > 18 ? L : null; };
     let n = 0;
     const tree = (u, v, big) => {
@@ -417,8 +418,8 @@
     for (let t = 0; n < NR && t < 4000; t++) tree(lerp(-300, 2200, rnd()), lerp(360, 1300, rnd()));
     round.count = n; add(round, n);
     // the firs: the mountains' forests, by the same cover as the ground's picture (up the slopes to the tree line, off the faces and the open massif)
-    const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0);
-    const NP = 10000, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff }), NP); pines.frustumCulled = false;
+    const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0); shadeY(T3, cg, 0, 1, .55, 1.25);   // (a fir: dark at its foot, its tip in the light)
+    const NP = 10000, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff, vertexColors: true }), NP); pines.frustumCulled = false;
     let m = 0;
     for (let t = 0; m < NP && t < 90000; t++) {
       const u = lerp(-420, 2340, rnd()), v = lerp(120, 480, rnd()), hh = bil(f.h, u, v), c = cover(u, v, hh, bil(f.sl, u, v), bil(f.mm, u, v), bil(f.ob, u, v), bil(f.sb, u, v));
@@ -429,8 +430,59 @@
       pines.setColorAt(m, cl.setRGB(lerp(.075, .12, k), lerp(.15, .215, k), lerp(.13, .17, k))); m++;
     }
     pines.count = m; add(pines, m);
+    shdU.value = shadowTex(T3, casts, H);
     const fb = flat(-200, 1300), fe = flat(2100, -100);
     return { verts, dio, hAt: H, bounds: { x0: -30, x1: 30, z0: -22, z1: 14 }, far: [fb, fe] };
+  }
+  // a vertex colour by the height (y0..y1 → c0..c1): the crowns' and the firs' own light and shade, multiplied by the instance's colour
+  function shadeY(T3, g, y0, y1, c0, c1) {
+    const P = g.attributes.position, C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { const t = clamp((P.getY(i) - y0) / (y1 - y0), 0, 1), k = lerp(c0, c1, t * t * (3 - 2 * t)); C[i * 3] = k; C[i * 3 + 1] = k * 1.02; C[i * 3 + 2] = k * .96; }
+    g.setAttribute('color', new T3.BufferAttribute(C, 3)); return g;
+  }
+  // a deciduous crown as the plan draws them: a lumpy ball (7 × 5), lit on top and on the sun's side, dark beneath
+  function crownGeo(T3) {
+    const g = new T3.SphereGeometry(1, 7, 5), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), b = 1 + (vnoise(x * 2.1 + 3, z * 2.1 + y * 1.7) - .5) * .32; P.setXYZ(i, x * b, y * b * (y < 0 ? .8 : 1), z * b); }
+    g.computeVertexNormals(); shadeY(T3, g, -1, 1, .5, 1.22);
+    const C = g.attributes.color; for (let i = 0; i < P.count; i++) { const s = 1 + .14 * clamp(-(P.getX(i) * SUN[0] + P.getZ(i) * SUN[2]), -1, 1) * -1; C.setXYZ(i, C.getX(i) * s, C.getY(i) * s, C.getZ(i) * s); }
+    return g;
+  }
+  /* the soft shadows on the ground (one picture over the ground's plan pixels, as groundTex; no shadow map, no draw call): every caster's
+     triangles laid on the land along the sun (SUN) and their foot (the contact shade), blurred; the trees as soft ellipses. r: 1 lit, 0 shade */
+  function shadowTex(T3, meshes, Hf) {
+    const CW = 2048, CH = 1024, mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
+    const S = mk(), A = mk(), s = S.getContext('2d'), a = A.getContext('2d'); s.fillStyle = a.fillStyle = '#000';
+    const sl = Math.hypot(SUN[0], SUN[2]), hx = -SUN[0] / sl, hz = -SUN[2] / sl, k = sl / SUN[1];   // (the shadow's way on the ground; its length per metre of height)
+    const cv = (x, y, z) => { const ry = y - CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [((x / (cz * TY * AS) + 1) * 960 - U0) / (U1 - U0) * CW, ((1 - cy / (cz * TY)) * 540 - V0) / (V1 - V0) * CH]; };
+    const lay = (x, y, z) => { const g = Hf(x, z), t = Math.max(0, y - g) * k, X = x + hx * t, Z = z + hz * t; return cv(X, Hf(X, Z), Z); };
+    const poly = (c, pts) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fill(); };
+    const m4 = new T3.Matrix4(), v = new T3.Vector3(), M = new T3.Matrix4();
+    for (const mesh of meshes) {
+      const g = mesh.geometry, P = g.attributes.position, I = g.index ? g.index.array : null, nt = (I ? I.length : P.count) / 3, inst = mesh.isInstancedMesh ? mesh.count : 1;
+      const tree = mesh.isInstancedMesh && mesh.material.vertexColors;   // (the crowns and the firs: an ellipse each, as their shade)
+      for (let n = 0; n < inst; n++) {
+        if (mesh.isInstancedMesh) mesh.getMatrixAt(n, m4); else m4.identity();
+        M.multiplyMatrices(mesh.matrixWorld, m4);
+        if (tree) {
+          const e = M.elements, x = e[12], y = e[13], z = e[14], r = Math.hypot(e[0], e[1], e[2]), h = Math.hypot(e[4], e[5], e[6]), cone = !g.parameters || g.parameters.radialSegments === 5;
+          const cy = cone ? y + h * .45 : y + h, rr = cone ? r * .9 : r * .95, c0 = lay(x, cy, z), pts = [];
+          for (let i = 0; i < 12; i++) { const t = i / 12 * PI * 2, ax = Math.cos(t), az = Math.sin(t), L = 1 + (1 / SUN[1] - 1) * ax * ax; void L; const ox = (hx * ax / SUN[1] - hz * az) * rr, oz = (hz * ax / SUN[1] + hx * az) * rr; pts.push(lay(x + ox + hx * (cy - y) * k, y, z + oz + hz * (cy - y) * k)); }
+          void c0; poly(s, pts);
+          const b = cv(x, y, z), rb = Math.max(1.2, Math.abs(cv(x + rr, y, z)[0] - b[0])); a.beginPath(); a.ellipse(b[0], b[1], rb, rb * .62, 0, 0, PI * 2); a.fill();
+          continue;
+        }
+        for (let t = 0; t < nt; t++) {
+          const q = [], o = [], up = [];
+          for (let j = 0; j < 3; j++) { const id = I ? I[t * 3 + j] : t * 3 + j; v.fromBufferAttribute(P, id).applyMatrix4(M); const gh = Hf(v.x, v.z); up.push(v.y - gh); q.push(lay(v.x, v.y, v.z)); o.push(cv(v.x, gh, v.z)); }
+          if (Math.max(up[0], up[1], up[2]) < .2) continue;   // (a lot, a road's paint: nothing to cast)
+          poly(s, q); poly(a, o);
+        }
+      }
+    }
+    const c = mk(), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH);
+    x.filter = 'blur(2px)'; x.globalAlpha = .46; x.drawImage(S, 0, 0); x.filter = 'blur(4px)'; x.globalAlpha = .3; x.drawImage(A, 0, 0);
+    const tx = new T3.CanvasTexture(c); tx.flipY = false; tx.minFilter = T3.LinearFilter; tx.generateMipmaps = false; return tx;
   }
   function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
   // a ribbon along points (half width w): pt(i, side) gives a vertex; side is the normal scaled by ±w; colour(i) per vertex (two per point)

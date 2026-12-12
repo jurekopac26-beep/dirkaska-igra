@@ -123,3 +123,10 @@ Ena slika za vsak element zemljevida, v `docs/kariera-atlas/elementi/`. Slike so
 - Iz predstavitve 24. 11.: `police`, `club`, `dealer`, `school`, `train`, `trophies`, `guest-cars-national` (GUEST CARS levo, NATIONAL desno), `race-of-the-week`, `atlas-cup`, `elite`, `circuit`, `garage`.
 - RALLY, STREET RACE in OPEN ROADS nimajo slike elementa: na zemljevidu je samo koča na vrhu proge (5. 12.).
 - AIRFIELD in TRUCK DEPOT imata sliki zgoraj.
+
+## Stanje (veja `kariera/atlas-podrobno`, PR #1744, 12. 12.)
+- Tema predana računu partyslo (odločitev uporabnika 12. 12.).
+- Izhodišče (1920×1080): 8 klicev risanja, 194 tisoč oglišč; posnetek pred spremembami ni shranjen.
+- Korak 1, napisan, **ni preizkušen** (brez posnetka, brez `npm run test:related`): v `js/kariera-atlas-svet.js` mehke sence dreves in stavb na tleh (`shadowTex`, platno v preslikavi `groundTex`, uniform `shd`, brez novih klicev risanja); okrogle krošnje so grbaste in osenčene (svetle zgoraj, temne spodaj); smreke temne pri dnu, svetle na vrhu. Teksture (skale, sneg, travniki) so nespremenjene.
+- Ni narejeno: korak 2 (podrobna mesta: tribune, boksi, šotori, letališče, tovornjaki), korak 3 (bližnji pogled), višje meje v `tests/browser/kariera-atlas.test.mjs`.
+- Odprto: meja 120 tisoč oglišč je pod že izmerjenimi 194 tisoč, zato je treba določiti, kako se oglišča štejejo.
