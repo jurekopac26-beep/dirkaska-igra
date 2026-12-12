@@ -15,7 +15,7 @@
   API.sync.push(() => { ({ T } = API); });
 
   /* ================= HARJU (theme 'harju') =================
-     Rally Finland's city stage on the Harju ridge in Jyväskylä, on its real ground and at its real scale. Terrain: the bare-earth ArcticDEM
+     The city special stage on the Harju ridge in Jyväskylä, on its real ground and at its real scale. Terrain: the bare-earth ArcticDEM
      (def.scen.dem, a 5 m grid, bicubic onto a 2.5 m mesh in 160 m tiles), the road's own height inside its barriers, blended out over
      ~14 m; round it a 20 m ring from Copernicus (def.scen.far) with the lakes Jyväsjärvi and Tuomiojärvi (def.scen.water). The town from
      OpenStreetMap (read through Overture Maps): the buildings raised to their measured heights with floors of windows and flat or gabled
@@ -804,8 +804,8 @@
     }
 
     /* ---- the spectators: the start, the boulevard past the hillside steps, the lane change and the corner onto the gravel, both sides of the climb, round the water
-       tower, down past the stadium, the gravel kink at its corner, the hairpins by the Lyseo school, Pitkäkatu's chicanes, the old pine, the park, the corner at
-       the school and Norssi corner (def.crowds); people on the hillside steps and on the tower's terrace ---- */
+       tower, down past the stadium, the gravel kink at its corner, the hairpins of the new part, Pitkäkatu's chicanes, the old pine, the park, the corner at
+       the school and the flying finish (def.crowds); people on the hillside steps and on the tower's terrace ---- */
     // nobody behind the concrete blocks between the two carriageways (a car passes on either side), nor on the islands the hairpins turn round (def.hairpin [[x, z, r], ...])
     const nearBld = (x, z) => { for (let a = -7; a <= 7; a += 2.5) for (let b = -7; b <= 7; b += 2.5) if (onBld(x + a, z + b)) return true; return false; };   // (no crowd on the pavements by the blocks: the user's decision, 31. 10. 2026)
     const HP = def.hairpin ? (Array.isArray(def.hairpin[0]) ? def.hairpin : [def.hairpin]) : [], crowdOut = (x, z) => { if (hard(x, z) || nearBld(x, z)) return true; for (const h of HP) if (Math.hypot(x - h[0], z - h[1]) < h[2] + 1.5) return true;
@@ -927,7 +927,7 @@
       }
     }
 
-    /* ---- knockable straw bale stacks on the outside of the tight corners (the first hairpin, the corner onto the gravel, the kink at the stadium, the hairpins by the Lyseo school, the school's corner, Norssi) ---- */
+    /* ---- knockable straw bale stacks on the outside of the tight corners (the first hairpin, the corner onto the gravel, the kink at the stadium, the hairpins of the new part, the school's corner, the finish) ---- */
     out.propR = 150;
     out.propFloor = propFloorTable(null, (i, side) => VP[side > 0 ? 1 : 0][i]);
     for (const c of T.corners) { if (c.sev < 3 || c.angle < 1.2) continue; const side = -c.dir, sm = (c.i0 + c.i1) / 2 * ds; if (sm < sStart + 30 || sm > sFin + 20) continue;
@@ -1019,6 +1019,9 @@
       const m = new THREE.Mesh(g.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true })); m.matrixAutoUpdate = false; m.visible = false; m.name = 'puddles'; root.add(m);
       out.dyn.wet = { puddles: m, road: kMat, ground: gMat, base: { sh: kMat.shininess, sp: kMat.specular.getHex() } };
     }
+
+    // race day as the organisers run it (the tape, the marshals, the first aid, the rescue, the entrances, the water): its own builder, js/world-harju-dan.js (def.danDirke)
+    if (World.ext.harjuDan) out.danDirke = World.ext.harjuDan({ def, scen, CR, hard, exclPush, sAt, gy: hjGround, nearDD, gIdx, fans: SHIRTS });
 
     /* ---- finish the meshes, the sky: the TV helicopter with the car (as on Ouninpohja) ---- */
     bch.addTo(root, fMat, true, true);
