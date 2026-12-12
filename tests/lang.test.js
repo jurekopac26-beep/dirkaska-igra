@@ -43,7 +43,7 @@ const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l =
 // 1. every tr(...) in the game's scripts: each string of its first argument is in the dictionary
 const missing = [], keysUsed = new Set();
 const ZB_FILES = ['js/zabava.js'].concat(fs.existsSync(path.join(ROOT, 'js', 'zabava')) ? fs.readdirSync(path.join(ROOT, 'js', 'zabava')).filter(f => f.endsWith('.js')).sort().map(f => 'js/zabava/' + f) : []);   // (Zabava: the novelties, docs/zabava.md)
-for (const f of ['js/game.js', 'js/nvmenu.js', 'js/nvheli.js', 'js/nvschool.js', 'js/missions.js', 'js/garage.js', 'js/garage3d.js', 'js/neskoncna.js'].concat(ZB_FILES)) {
+for (const f of ['js/game.js', 'js/nvmenu.js', 'js/nvheli.js', 'js/nvschool.js', 'js/missions.js', 'js/garage.js', 'js/garage3d.js', 'js/neskoncna.js', 'js/najboljse.js'].concat(ZB_FILES)) {
   const src = noComments(read(f));
   for (const m of src.matchAll(/\btr\(/g)) for (const s of literals(firstArg(src, m.index + 3))) { if (s === '') continue; keysUsed.add(s); if (!has(s)) missing.push(s); }
 }
@@ -144,7 +144,10 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
 
 // 4. the same slots in both languages; English with no Slovenian letters; no text twice in the dictionary (the second would win unseen)
 {
-  const src = read('js/lang.js'), body = src.slice(src.indexOf('const EN = {'), src.indexOf('const SAME')), seen = new Set(), twice = [];
+  // (the dictionary of js/lang.js and the tracks' own tables, js/lang/<id>.js, together)
+  const src = read('js/lang.js'), seen = new Set(), twice = [];
+  const body = [src.slice(src.indexOf('const EN = {'), src.indexOf('const SAME'))].concat(fs.readdirSync(path.join(ROOT, 'js', 'lang')).filter(f => f.endsWith('.js'))
+    .map(f => { const t = read('js/lang/' + f); return t.slice(t.indexOf('const t = {'), t.indexOf('\n  };')); })).join('\n');
   for (let i = 0; i < body.length; i++) if (body[i] === "'") { const [v, e] = strAt(body, i); if (/^\s*:/.test(body.slice(e))) { if (seen.has(v)) twice.push(v); seen.add(v); } i = e - 1; }
   check('the dictionary: no text twice', !twice.length && seen.size === Object.keys(EN).length, twice.join(' | ') + ' (' + seen.size + ' / ' + Object.keys(EN).length + ')');
   const slots = (s) => (s.match(/\{\d+\}/g) || []).sort().join(), wrong = [], sl = [];
