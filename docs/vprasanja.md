@@ -414,6 +414,14 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Na potezi:** (1) Matej: odgovor na `trki-608-semena-2-12`. (2) Nato nova seja Trki (jure.kopac26, Fable, max). Trki so samo Fable, zato brez te seje nič ne teče. Seje Trki na prvih 30 vrstah seznama sej ni.
 - **Predlog:** Matej potrdi možnost 1 (novi semeni); seja Trki popravi `slip` in `medvode`, #608 gre na `main`; potem nova seja Fable nadaljuje M1 iz `ccdd6e72` (rok 9. 12. je že pretesen); #1061 po #608 le spoj in odločitev o vozilih.
 
+## eljem-dan-dirke
+
+9. 12. 2026, jure.kopac26 (UKAZ 15.55, PR #1679, veja `podaljsava/eljem`). Kaj je ob cesti na dan dirke na progi El Jem? Slike (kamera za avtom): `docs/slike/eljem-dan-dirke/<A|B|C>-505.webp` (ovinek ob stranski ulici), `-778.webp` (glavno križišče), `-4500.webp` (cilj).
+- **A · po virih (priporočeno):** kupi gum na zunanji strani ostrih ovinkov, trak na kolih, stožci, redarji, rdeče zastave na drogovih, garda, policija, rešilec civilne zaščite; brez šotorov in ograj, gledalci samo graditeljevi.
+- **B · hitrostna preizkušnja:** samo trak, stožci, redarji in avti garde.
+- **C · več opreme:** A in jeklene ograje z gledalci, vodne pregrade, šotori, stranišča, zastavice, odr za kamero (v virih za Tunizijo niso potrjeni).
+- **Odločeno 9. 12. 2026 (#1621): B**, privzeto v kodi. Prej: en »ok« = A. Druga izbira: `World.ext.eljemDan.look = 'A'` ali `'C'` v `js/world-eljem-dan.js`.
+
 ## dodelava-hiva
 
 7. 12. 2026 (dodelava Hiva, jure.kopac26, PR #1598). Hiva ima po #1598 vsa merila razen preleta.

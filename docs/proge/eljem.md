@@ -2,13 +2,71 @@
 
 [← Vse proge](../../README.md#proge) · proga `eljem` (`js/tracks/eljem.js`, okolica `js/world-eljem.js`, podatki `js/data/eljem.js`)
 
-Kratka mestna proga po današnjih cestah El Jema, mesta sredi oljčnih nasadov tunizijskega Sahela: z jugozahoda skozi krožišče proti rimskemu amfiteatru iz 3. stoletja, po vzhodni strani okoli njega in nato na sever skozi mesto do severnega izhoda. Dirka meri 1,49 km (sredinska črta 2,04 km, start 400 m za prvo točko, cilj 150 m pred zadnjo); dolžina je drugačna od drugih kratkih prog. Ravnina, višine 103–110 m. Odprta cesta s štirimi načini vožnje (dirka, kronometer, promet, beg pred policijo).
+Mestna in podeželska proga po današnjih cestah El Jema, mesta sredi oljčnih nasadov tunizijskega Sahela: z jugozahoda skozi krožišče proti rimskemu amfiteatru iz 3. stoletja, po vzhodni strani okoli njega nato na sever skozi mesto in naprej po regionalni cesti RR93 med polji (podaljšava 9. 12. 2026, glej spodaj). Dirka meri 4,52 km (sredinska črta 5,07 km, start 400 m za prvo točko, cilj 150 m pred zadnjo). Ravnina, višine 92–110 m. Odprta cesta s štirimi načini vožnje (dirka, kronometer, promet, beg pred policijo).
 
-- **Oblika proge:** sredinska črta iz OpenStreetMap (`tools/proga-podatki.py`, `tools/eljem/config.json`), proga in podatki okolice iz `python3 -I tools/eljem/build.py track` in `world` (ne urejaj `js/tracks/eljem.js` in `js/data/eljem.js` ročno). Širine po pravih cestah, razširjene na dirkalno širino (9,6–12 m). Višine: Copernicus DEM GLO-30 brez krošenj (Meta / WRI) in stavb (OSM), zglajene. Medalje: serijski reli avto na avtopilotu × 1,01 / 1,06 / 1,14 (suho, dež, zima, sneg).
-- **Znamenitost:** rimski amfiteater (obris iz OSM) je ~23 m od sredine ceste pri s ≈ 857 m (~31 % dirke; središče elipse ~79 m od ceste), viden s kamere za avtom ob približevanju po ulici proti njemu (s ≈ 760–840 m), ob obvozu po vzhodni strani (s ≈ 880–980 m) in v ogledalih za njim. Model je narejen v Blenderju (`tools/znamenitost/eljem.py`, bpy iz pip) po obrisu iz OSM in višinah terena (`tools/znamenitost/eljem-tla.mjs`): trije nizi arkad, hodniki med nizi, porušen del zunanjega zidu, arena; bližnji in daljni model (`assets/landmarks/eljem.glb`, `eljem-far.glb`). Pod njim ravna terasa (`js/world-eljem.js`). Dokler se model ne naloži ali če se ne more, stoji preprostejši, narejen v igri.
+- **Oblika proge:** sredinska črta iz OpenStreetMap (`tools/proga-podatki.py`, `tools/eljem/config.json`), proga in podatki okolice iz `python3 -I tools/eljem/build.py track` in `world` (ne urejaj `js/tracks/eljem.js` in `js/data/eljem.js` ročno). Širine po pravih cestah, razširjene na dirkalno širino (9,6–12 m). Višine: Copernicus DEM GLO-30 brez krošenj (Meta / WRI) in stavb (OSM), zglajene. Medalje: serijski reli avto na avtopilotu × 1,01 / 1,06 / 1,14 (suho, dež, zima, zima z dežjem; brez snega, `noSnow`).
+- **Znamenitost:** rimski amfiteater (obris iz OSM) je ~23 m od sredine ceste pri s ≈ 857 m (d ≈ 470 m, ~10 % dirke; središče elipse ~79 m od ceste), viden s kamere za avtom ob približevanju po ulici proti njemu (s ≈ 760–840 m), ob obvozu po vzhodni strani (s ≈ 880–980 m) in v ogledalih za njim. Model je narejen v Blenderju (`tools/znamenitost/eljem.py`, bpy iz pip) po obrisu iz OSM in višinah terena (`tools/znamenitost/eljem-tla.mjs`): trije nizi arkad, hodniki med nizi, porušen del zunanjega zidu, arena; bližnji in daljni model (`assets/landmarks/eljem.glb`, `eljem-far.glb`). Pod njim ravna terasa (`js/world-eljem.js`). Dokler se model ne naloži ali če se ne more, stoji preprostejši, narejen v igri.
 - **Okolica (do ~60 m od ceste):** bele in peščene hiše samo po obrisih iz OSM (ravne strehe s parapeti; brez tlorisov nad 70 m in brez tistih, ki bi segli na cesto), kjer jih OSM nima, jih ni, oljke in palme na suhih okrastih tleh, betonske ločilne ograje mestnih cest (preprečijo padec čez rob; v ostrem ovinku pri s ≈ 915 m je ograja brez zanke). Gledalcev malo (`fewFans`). Dlje samo teren in daljno kopno.
 - **Stranske ulice:** 24 priključkov stranskih ulic iz OSM, samo za videz (paket E: `stranske` v `js/tracks/eljem.js`, `World.cesta.stranske`, `docs/realizem/paket-e.md`): trak 31–64 m od proge po poteku ulice s karte, ograja proge in robna črta glavne ceste sta čez ustje prekinjeni, čez odprtino stoji vrsta oranžnih stebričkov (količkov), konec traku zbledi v tla. Širina gre po razredu, ker OSM tu nima širine ali števila pasov: ulice 5,2 m (22), glavni cesti 7,2 m (2). Ulice niso vozne (zaprta mestna proga); vožnja, nevidne meje in teren so nespremenjeni. Ulic v celi dolžini (55 poti iz OSM, prej v ločeni datoteki obcestja) ni več: odločitev uporabnika 24. 11. 2026 (samo priključki s količki).
-- **Imena na zaslonu:** samo opisna (Proti amfiteatru, Amfiteater, Za areno, Skozi mesto, Severni izhod).
+- **Imena na zaslonu:** samo opisna, 23 krajev z vrsticami komentatorja (d = metri za startom): Proti amfiteatru 40, Ravnina proti obokom 200, Zid arheološkega območja 440, Amfiteater 470, Ostri levi za areno 515, Trg ob areni 565, Levi v mesto 625, Park ob trgu 695, Glavno križišče 778, Skozi mesto 870, Bele hiše na desni 1000, Redkejše hiše 1200, Rahel vzpon 1330, Severni izhod 1420, Park na severnem robu 2130, Iz mesta 2250, Industrijska cona na levi 2420, Med polji 2650, Dolga ravnina 2900, Rahel desni 3150, Zadnji kilometer 3520, Rahel levi 3750, Rahlo navzdol k cilju 4150. Prelet (`fly`) čez 9 krajev od starta do cilja.
 - **Meni:** slika `assets/tracks/eljem.webp` in `eljem-rain.webp`, ovinek »Ob amfiteatru« (`assets/maps/corner-eljem.webm`, `tools/menu-corners.json`), kraj na globusu in obris Tunizije (`tools/menu-globe.mjs`), zastava `assets/flags/tunisia.svg`.
 - **Približki:** enotna dirkalna širina, ločilne ograje namesto pravih robnikov, višine hiš (OSM jih nima), širine stranskih ulic po razredu ceste, razporeditev dreves po pokrovnosti tal (ESA WorldCover), poenostavljen amfiteater (brez podzemnih hodnikov in notranjih prostorov, brez napisov in kipov).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.
+
+## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
+
+Viri: OSM (`tools/eljem/eljem.json`, preneseno 15. 11. 2026), Copernicus DEM GLO-30, ESA WorldCover 2021, Meta / WRI višina krošenj; javni opisi: UNESCO, seznam svetovne dediščine št. 38 (whc.unesco.org/en/list/38), pregledni članki o amfiteatru (structurae.net, ancient-history-sites.com) in podnebni povprečki (climate-data.org).
+
+- **Lega:** El Jem (antični Thysdrus) leži v notranjosti tunizijskega Sahela, v guvernoratu Mahdia, sredi ravnine z oljčnimi nasadi, ~60 km južno od Sousse in ~65 km severno od Sfaxa. Prvih ~2,1 km dirke je v naselju (WorldCover razred 50, OSM stanovanjska raba); od podaljšave dalje je proga zunaj mesta med travniki in njivami (WorldCover razreda 30 in 40).
+- **Višina in teren (mestni del do d ≈ 1490 m, pred podaljšavo):** ravnina 102–111 m (DEM ob cesti); od starta do amfiteatra ~110 m, za trgom in parkom se cesta spusti za ~7 m v mesto (d ≈ 700–870 m, najnižje ~103 m pri d ≈ 900 m) in proti severu spet rahlo dvigne na ~106 m (d ≈ 1300–1400 m). Brez strmin, brez vode (samo jarek ob dovozu pred startom, OSM `ditch`).
+- **Podnebje:** suho, na meji polpuščavskega in puščavskega (Köppen BSh/BWh); padavin ~250–360 mm na leto, največ jeseni in marca; poletja vroča in suha. V igri zato prah, okra tla in medla meglica (`look`), dež redek (`rainP` 0,1 namesto privzetih 0,35: ~35 deževnih dni na leto), oblaki tla le malo zatemnijo (`cloudTh` 0,15) in pozimi ne sneži (`noSnow`: zima je mila, januarja ~10–11 °C, namesto snega dež).
+- **Tla in kamnina:** ravnina kvartarnih naplavin in apnenčastih kor; tla svetla, peščena, okrasta. Amfiteater je zgrajen iz rumenkastega peščenjaka oziroma apnenca iz kamnolomov ob obali (pri Salakti in Rejiche); bele hiše so ometane.
+- **Rastje:** okoli mesta oljčni nasadi v rednih vrstah; v mestu posamezne oljke in palme na dvoriščih. Ob progi OSM nima posameznih dreves, karta krošenj kaže ob cesti 0–1 m (skoraj nič), zato ostane rastje redko, kot je (razporeditev po pokrovnosti tal). Vrzel: brez vira za posamezna drevesa ob cesti ne dodajamo novih.
+- **Gradnja ob cesti:** po OSM 312 stavb do 60 m, skoraj vse hiše (310), ena lopa, ena ruševina; višin OSM nima. Prvih ~450 m dirke (dovoz z jugozahoda) OSM ob cesti nima stavb, zato jih igra nima. Najgosteje je od d ≈ 800 do 1200 m (desno) in od 1400 m do severnega izhoda (levo; hiše do d ≈ 2100 m, glej Podaljšava). Ob amfiteatru zid arheološkega območja (OSM `wall`, ~30 m levo, d ≈ 440–480 m).
+- **Ceste in križišča:** dovoz je cesta razreda tertiary; krožišče z dvema cestama razreda secondary ~40 m pred startom; pot za pešce proti amfiteatru pri d ≈ 481 m (levo); glavno križišče v mestu, cesta razreda secondary čez progo, pri d ≈ 778 m; skupaj 44 priključkov (38 stanovanjskih ulic). Najostrejša ovinka: levi za areno pri d ≈ 515 m (polmer ~19 m, 95°) in levi pri d ≈ 625 m (~19 m, 74°).
+- **Znamenitost do 60 m:** rimski amfiteater (3. stoletje): osi 148 × 122 m, arena ~65 × 39 m, prostor za ~35.000 gledalcev, trije nizi arkad; zunanji zid na eni strani porušen (preboj v 17. stoletju, nato kamnolom za vas). Na seznamu svetovne dediščine od leta 1979. Najbližja točka je ~23 m od sredine ceste (d ≈ 458 m).
+- **Zunaj 60 m (ne gradimo):** arheološki muzej z rimskimi hišami in manjši stari amfiteater ležita južno od mesta, daleč od proge; železnica Sousse–Sfax teče vzhodno od proge, več kot 200 m stran (OSM `rail` do 200 m prazen).
+- **Značaj proge:** mestni del po ravnini, nato hitra regionalna cesta med polji (Podaljšava): dolga ravnina naravnost v oboke, tesna leva šikana za areno, nato ozke ulice belega mesta s priključki na vsakih ~40 m. Ni številk ovinkov (ni uradnega štetja, zato brez `turnNos`).
+
+## Dodelava 8. 12. 2026 (merilo Pikes Peaka, O-28-6)
+
+Viri kot zgoraj: raba tal in stavbe iz OSM (`tools/eljem/eljem.json`), višine Copernicus DEM GLO-30; brez novih virov.
+
+- **Zanimivosti:** z 9 na 14 krajev. Novi kraji so iz rabe tal OSM ob cesti (10-metrska mreža `lu`) in štetja stavb na 100 m po straneh:
+  - trg levo ob areni (d ≈ 450–700 m, največ 500–600 m);
+  - park levo pri d ≈ 700 m;
+  - gosto pozidana desna stran (d ≈ 800–1100 m, 30–40 hiš na 100 m, levo 8–15);
+  - redkejše hiše levo pri d ≈ 1200 m (2 na 100 m);
+  - rahel vzpon proti severu po DEM;
+  - spet gosta leva stran od d ≈ 1400 m do severnega izhoda (pred podaljšavo cilj).
+- **Popravki:**
+  - Vrstica o spustu »sedem metrov proti areni« je bila pri d 440. Po DEM je spust šele za trgom (d ≈ 700–870 m), zato je zdaj pri Parku ob trgu.
+  - »Severni izhod« ne obeta več oljčnikov in konca mesta: OSM ima do cilja stanovanjsko rabo, oljčnikov v okolici proge ni. Opis proge je popravljen enako (»do severnega roba mesta«).
+- **Prelet** (`fly`): start, Ravnina proti obokom, Amfiteater, Ostri levi za areno, Trg ob areni, Glavno križišče, Bele hiše na desni, cilj.
+- **Vreme:** redek dež, svetlejši oblaki, brez snega (glej Podnebje).
+- **Zvok:** rahel odmev motorja ob zunanjem zidu amfiteatra (s ≈ 840–990 m; ločen PR, ker je `js/sfx.js` skupna koda in bi ta PR peljala v celoten krog testov; zasnova v commitu `093bca1`). Ta zid je ~36 m visok in stoji 23–40 m od ceste; druga stran ceste je odprta (trg), zato je odmev šibkejši kot med skalami Los Caracolesa.
+- **Ostane (vrzel):**
+  - Rastje ostane redko, ker ob cesti ni vira za posamezna drevesa.
+  - Višin hiš OSM nima.
+  - Ni številk ovinkov (ni uradnega štetja).
+
+## Podaljšava 9. 12. 2026 (odločitev uporabnika: proge pod 1:30 na ~1:30)
+
+Viri: OSM (cesta RR93 severno od mesta, pot 1073080630 in sosednje; preneseno 9. 12. 2026, ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI višina krošenj (CC BY 4.0). Podatki znova iz `tools/proga-podatki.py` (`tools/eljem/config.json`, okvir do 35,342° S).
+
+- **Dolžina:** dirka 1,49 → 4,52 km (sredinska črta 2,04 → 5,07 km), samo po pravi cesti naprej za ciljem: s severnega izhoda mesta po regionalni cesti RR93 proti severu. Start, amfiteater in pogled s starta so nespremenjeni (slike menija ostanejo).
+- **Potek po virih:** hiše po OSM do d ≈ 2100 m; park desno pri d ≈ 2130 m (~9 m od ceste); industrijska cona levo pri d ≈ 2420 m (~19 m); od d ≈ 2600 m samo polja (WorldCover trava in njive, OSM brez rabe tal). Po DEM cesta s ~107 m pada na ~99 m (d ≈ 2200–3000 m), nato ravno ~98 m do d ≈ 4000 m in rahlo navzdol na ~93 m do cilja. Ovinki blagi: levi pri ~2250, ravnina 2300–3000, desni ~3100–3300, levi ~3500–4000.
+- **Širina:** na RR93 4,8 m polovice (cesta zunaj mesta je ožja od mestnih ulic).
+- **Medalje (avtopilot × 1,01 / 1,06 / 1,14):** suho 87 / 91 / 98 s (prej zlata 36 s), dež 97 / 102 / 110, zima 95 / 100 / 107, zima z dežjem 114 / 120 / 129.
+- **Vrzel:** karta krošenj na novem delu ne kaže dreves in OSM nima oljčnikov, opis zato govori samo o poljih; `js/world-eljem.js` pa na odprtih tleh še vedno sadi redke oljke po pokrovnosti tal (koda okolice ni spremenjena).
+
+## Dan dirke 9. 12. 2026 (UKAZ 15.55, `js/world-eljem-dan.js`)
+
+Viri: fotografije cestnih in mestnih dirk ter vozil služb v Tuniziji na Wikimedia Commons (licence CC, »Zasluge« v `README.md`); samo kot predloga za obliko in barve, nobena slika ni v igri. Brez imen prireditev, sponzorjev, napisov, znakov in oseb.
+
+- **Po virih (možnost A):** kupi starih gum na zunanji strani ostrih ovinkov (d ≈ 515, 625, 778 od starta), rdeče-bel trak na kolih ob ulicah in na odprtem svetu ob areni, prometni stožci, redarji v odsevnih jopičih, redar z zastavo na startu in cilju, navadne rdeče zastave na drogovih (brez znaka), avto nacionalne garde (bel, olivno zelen pas, rdeča luč), policija (bela, moder spodnji pas, modra luč), rešilec civilne zaščite (rdeč, rumen pas) z ekipo v rdečih jopičih. Gledalcev ne dodaja (ostanejo graditeljevi, redki).
+- **B (hitrostna preizkušnja, privzeta po odločitvi 9. 12., #1621):** samo trak, stožci, redarji in avti garde.
+- **C (A in več opreme):** jeklene ograje z gledalci, vodne pregrade, šotori, mize, cisterna, stranišča, zastavice, odr za kamero, redar z zastavo na betonskem bloku. Za Tunizijo v virih niso potrjeni, zato niso privzeti.
+- **Postavitev:** vse za črto ograje (`br`/`bl` + odmik), na prostih tleh (ne v hišah, amfiteatru, stranski ulici, med gledalci); drevesa in množica se umaknejo (`exclPush`, `CR.avoid`). Nič ne trka, fizika vožnje je enaka. Kosi so v obstoječih kosih scene (brez novih materialov in klicev risanja).
+- **Odločitev:** kartica `eljem-dan-dirke` v `docs/vprasanja.md`; slike `docs/slike/eljem-dan-dirke/` (A, B, C pri d 505, 778 in na cilju). Odločeno 9. 12. 2026: **B** (`dan.look = 'B'`).
+
