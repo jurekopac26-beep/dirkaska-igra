@@ -11,6 +11,35 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 J = json.load(open(os.path.join(HERE, 'mombasa.json')))
 STEP = J['step']; LINE = np.array(J['line']).reshape(-1, 2); H = np.array(J['h']); L = J['length']; NP = len(LINE)
 
+# the corners where the route turns from one street into the next (OSM: the ways meet at a node, docs/pregled-voznje/skupina-4.md): OSM's line turns
+# there in a few metres, tighter than the asphalt's half width (its inner edge folded over itself, the cars thrown wide). Round the line there to the
+# corner of the real junction: the centre line's radius at least the half width plus ~2 m, as little rounding as keeps the edge whole (the line stays
+# within ~4 m of OSM's). [s along the line, half width there, metres each side, the radius wanted (None: hw + 2)] The S at 395 (two corners 30 m
+# apart): at hw + 2 the racing line still cut it flat and the cars left the road at ~415 (#1339); there 12 m, the least that keeps them on it (5 seeds,
+# 12 and 3 AI, dry and wet: no more excursions than with the earlier 20 m, the line ~3 m from OSM's instead of ~10).
+CORNERS = [(395, 6.0, 60, 12), (1100, 5.0, 60, None), (1440, 4.6, 60, None)]
+def _radii(P):
+    a, b, c = P[:-2], P[1:-1], P[2:]
+    ab, bc, ca = np.linalg.norm(b - a, axis=1), np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1)
+    cr = np.abs((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0])
+    return np.where(cr > 1e-9, ab * bc * ca / np.maximum(2 * cr, 1e-9), 1e9)
+def _round(P):
+    P = P.copy()
+    for s, hw, W, rmin in CORNERS:
+        i0, i1 = int((s - W) / STEP), int((s + W) / STEP) + 1
+        t = np.clip((np.arange(len(P)) * STEP - (s - W)) / (2 * W), 0, 1); wt = np.sin(np.pi * t) ** 2   # (a smooth bump over the corner)
+        for sg in np.arange(0.5, 12.01, 0.25):   # (the least rounding that gives the radius: sigma in samples)
+            Q = P * (1 - wt[:, None]) + ndimage.gaussian_filter1d(P, sg, axis=0, mode='nearest') * wt[:, None]
+            if _radii(Q[i0:i1 + 1]).min() >= (rmin or hw + 2): break
+        P = Q
+    return P
+_R = _round(LINE); _cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_R, axis=0), axis=1))])
+_old = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(LINE, axis=0), axis=1))])
+def smap(s): return round(float(np.interp(s, _old, _cum)), 1)   # (metres along OSM's line -> along the rounded one: J's s and the keys below)
+L = float(_cum[-1]); NP = int(round(L / STEP)) + 1; STEP = L / (NP - 1); _s = np.arange(NP) * STEP   # (resampled evenly again, the heights with it)
+LINE = np.stack([np.interp(_s, _cum, _R[:, 0]), np.interp(_s, _cum, _R[:, 1])], 1); H = np.interp(_s, _cum, H)
+def dmap(d): return round(smap(d + 120.0) - 120.0, 1)   # (the same for metres after the start line)
+
 def sidx(s): return max(0, min(NP - 1, int(round(s / STEP))))   # (an open road: no wrap)
 def xz(s): i = sidx(s); return [round(float(LINE[i, 0]), 1), round(float(LINE[i, 1]), 1)]
 
@@ -29,6 +58,7 @@ WIDTHS = [  # [from, to, half width]
 def widths():
     K = []
     for a, b, hw in WIDTHS:
+        a, b = (a if a <= -S0 else dmap(a)), (b if b >= S1 - S0 else dmap(b))
         K.append([round(a + (12 if a > -S0 else 0), 1), hw]); K.append([round(b - (12 if b < S1 - S0 else 0), 1), hw])
     return K
 
@@ -36,23 +66,32 @@ def widths():
 NAMES = [
     ('Mestno središče', 40, ['Through the town centre, the avenue wide open!', 'Down the avenue, the old town ahead!']),
     ('Krožišče', 265, ['Into the roundabout, mind the kerbs!', 'Round the roundabout and east!']),
-    ('Stari del mesta', 520, ['Along the edge of the old town!', 'The old town on the left, the harbour ahead!']),
+    ('Stolpnice', 340, ['Between the tower blocks, sixteen floors of glass and concrete!', 'The office towers right up against the pavement!']),
+    ('Stari del mesta', 520, ['Along the edge of the old town, coral stone and carved balconies!', 'The old town alongside, the harbour ahead!']),
+    ('Krožišče', 960, ['Another roundabout, the fortress is close now!', 'Round the roundabout, nearly at the walls!']),
     ('Trdnjava', 1130, ['Under the walls of the old fortress!', 'The fortress on the left, four centuries of coral stone!']),
-    ('Obalna cesta', 1340, ['Onto the shore road, the sea on the left!', 'Out to the shore road, flat out now!']),
-    ('Kanal Likoni', 2300, ['Above the channel, the ferries cross below!', 'Along the channel to the finish!']),
+    ('Krožišče', 1317, ['Round the last roundabout and south!', 'Out of the roundabout, away from the old town!']),
+    ('Kizingo', 1700, ['Through Kizingo, villas and gardens behind the walls!', 'Down through the leafy streets of Kizingo!']),
+    ('Svetilnik', 2140, ['Past the light tower on the point!', 'The white light tower on the cape, the channel just beyond!']),
+    ('Obalna cesta', 2280, ['Onto the shore road, the sea right there!', 'Out to the shore road, flat out now!']),
+    ('Golf igrišče', 2450, ['Along the golf course, palms and fairways!', 'The golf course and its ponds, the sea beyond!']),
+    ('Kanal Likoni', 2900, ['Above the channel, the ferries cross below!', 'Along the channel to the finish!']),
+    ('Park ob obali', 3300, ['The park on the shore, the line in sight!', 'Into the last metres by the shore park!']),
 ]
-EN_NAMES = {'Mestno središče': 'Town Centre', 'Krožišče': 'Roundabout', 'Stari del mesta': 'Old Town', 'Trdnjava': 'Fortress', 'Obalna cesta': 'Shore Road', 'Kanal Likoni': 'Likoni Channel'}
+EN_NAMES = {'Mestno središče': 'Town Centre', 'Krožišče': 'Roundabout', 'Stari del mesta': 'Old Town', 'Trdnjava': 'Fortress', 'Obalna cesta': 'Shore Road', 'Kanal Likoni': 'Likoni Channel', 'Stolpnice': 'Tower Blocks', 'Kizingo': 'Kizingo', 'Svetilnik': 'Lighthouse', 'Golf igrišče': 'Golf Course', 'Park ob obali': 'Shore Park'}
 
 DESC = ('Mestna proga v Mombasi, pristaniškem mestu na otoku ob obali Kenije: po aveniji skozi mestno središče, ob robu starega dela mesta, pod zahodnim '
         'zidom stare portugalske trdnjave iz 16. stoletja in po obalni cesti nad kanalom Likoni. Vozi se po levi. Dirka s tekmeci, vožnja proti uri, '
         'dvoboj v prometu ali beg pred policijo.')
 DESC_EN = ('A city course in Mombasa, the port city on an island off the coast of Kenya: down the avenue through the town centre, along the edge of the '
            'old town, under the west wall of the old Portuguese fortress of the 16th century and along the shore road above the Likoni channel. '
-           'They keep left here. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
+           'Drive on the left. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.')
 # medal times (s): the stock rally car on the autopilot x 1.01, 1.06, 1.14 (the medal run of tools/nova-proga.mjs --medalje)
-MEDALS = {'cs': [90, 94, 101], 'wet': {'cs': [105, 110, 118]}, 'winter': {'cs': [102, 107, 115], 'wet': {'cs': [124, 130, 140]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
+MEDALS = {'cs': [83, 87, 94], 'wet': {'cs': [98, 102, 110]}, 'winter': {'cs': [95, 99, 107], 'wet': {'cs': [115, 121, 130]}}}   # (the stock rally car on the autopilot x 1.01 / 1.06 / 1.14, as tools/nova-proga.mjs --medalje)
 
 def f1(v): return ('%.1f' % v).rstrip('0').rstrip('.') if abs(v - round(v)) > 1e-9 else str(int(round(v)))
+FLY = [(340, 'Stolpnice'), (1130, 'Trdnjava'), (2140, 'Svetilnik'), (2900, 'Kanal Likoni')]   # (the menu's flyover: metres after the start line along OSM's line)
+def fly(): return '[' + ', '.join(["[0, 'START']"] + ["[%s, '%s']" % (f1(dmap(d)), n) for d, n in FLY] + ["[-1, 'CILJ']"]) + ']'
 
 def build_track():
     P = LINE
@@ -60,7 +99,7 @@ def build_track():
     luh = ','.join(str(int(round(v * 10))) for v in H)   # every 5 m from points[0], decimetres above the sea
     names = []
     for lab, d, lines in NAMES:
-        names.append('      %s,' % json.dumps({'n': lab, 'd': d, 'say': lines}, ensure_ascii=False))
+        names.append('      %s,' % json.dumps({'n': lab, 'd': dmap(d), 'say': lines}, ensure_ascii=False))
     span = S1 - S0; cps = [xz(d2s(span * k / 5)) for k in range(1, 5)]
     src = '''/* Track definition 'mombasa'. index.html loads the track files before js/core.js, in the order of the track menu. */
 var TRACK_DEFS = TRACK_DEFS || [];
@@ -80,7 +119,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xd6e1e6, sun: 0xfff3dc, sunI: 1.24, sky: 0x9fc6ea, gnd: 0x66684a, hemiI: 0.64, tint: [1.02, 1.0, 0.96], sat: 1.1, sunOff: [55, 86, 40], sunJ: [[55, 86, -40], [55, 86, -40]], split: [[0.97, 1.0, 1.05], [1.04, 1.0, 0.95]] },   // Mombasa: a humid afternoon on the coast, the sun high in the south
     say: 'Mombasa',
-    zivali: { a: ['egret'], t: ['palmHut'], city: true },
+    zivali: { a: ['egret'], t: [], city: true },
     id: 'mombasa', name: 'Mombasa, Kenija', theme: 'mombasa', open: true, leftHand: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~130 m of road past the line, two rows a side
     halfWidth: 5.4,
@@ -100,6 +139,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
 %(names)s
     ],
+    // the flyover of the menu ([metres after the start line, caption]; -1 = the finish)
+    fly: %(fly)s,
     // the commentator's own lines on this road
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, the town centre, the old fortress and the shore road, and you start {grid}.", "Here we are in the heart of the island city. A race past the fortress and along the channel, and you line up {grid}."],
@@ -118,7 +159,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
 })();
 ''' % dict(km='%.2f' % ((S1 - S0) / 1000), luh=luh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN), a0=int(round(H[sidx(S0)])), a1=int(round(H[sidx(S1)])),
            start=json.dumps(xz(S0)), finish=json.dumps(xz(S1)), cps=json.dumps(cps), widths=json.dumps(widths()), medals=json.dumps(MEDALS, separators=(',', ':')).replace('"', ''),
-           names='\n'.join(names), pts=pts)
+           names='\n'.join(names), pts=pts, fly=fly())
     path = os.path.join(ROOT, 'js', 'tracks', 'mombasa.js'); open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB;', NP, 'points, the race', round(S1 - S0), 'm')
 
@@ -172,10 +213,10 @@ def on_road():
     ends = sorted(set([round(w[0]) for w in J['ways']] + [round(w[1]) for w in J['ways']])); out = []
     for s, kind, det in J['onRoad']:
         if kind == 'crossing' and det in ('zebra', 'uncontrolled'):
-            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([s, 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
+            hw = next((w[3] for w in J['ways'] if w[0] <= s <= w[1]), ''); out.append([smap(s), 0, 1 if hw in ('primary', 'secondary', 'trunk') else 0])
         elif kind in ('stop', 'give_way'):
             ahead = min([e - s for e in ends if e >= s] or [1e9]); behind = min([s - e for e in ends if e < s] or [1e9])
-            out.append([s, 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
+            out.append([smap(s), 1 if kind == 'stop' else 2, 1 if ahead <= behind else -1])
     return out
 
 def build_world():
@@ -216,10 +257,11 @@ def build_world():
         'coast': [pl(c_) for c_ in J['coast']],
         'cliffs': [pl(c_) for c_ in J['cliffs']],
         'rail': [[e[1], e[2], pl(e[3])] for e in J['rail'] if e[0] == 'rail'],
-        'marks': [[m[0], m[2], m[3], m[4], pl(m[5])] for m in J['landmarks']],
+        'marks': [[m[0], m[2], smap(m[3]), m[4], pl(m[5])] for m in J['landmarks']],
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
-        'bridges': [[round(a_, 1), round(b_, 1)] for a_, b_ in J['bridges']],
+        'bridges': [[smap(a_), smap(b_)] for a_, b_ in J['bridges']],
         'onRoad': on_road(),
+        'streets': [pl(r_[8]) for r_ in J['roads']] + [pl(s_[7]) for s_ in J['side']],   # (the other roads and the side streets of OSM: the gaps in the old town's street front)
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'mombasa.js'); open(path, 'w').write(src)
