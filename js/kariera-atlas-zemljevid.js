@@ -1,0 +1,227 @@
+/* Career Atlas, the map (docs/kariera-atlas.md, PR #1554; O-27-4): the world of js/kariera-atlas-svet.js (AtlasSvet) seen from above, the
+   18 places as capsules (an icon on the left, the name, one line under it; the F1 style of 26. 11.), the head: the stars to the next stage
+   and the coins. A drag moves the view inside the world's bounds; a tap on a capsule: its events (a category or a stage), or its own action
+   (MenuAtlas.on(id, fn): the truck depot and the airfield, P520), else »In development«. Opened by MenuDolina.open (js/kariera-dolina.js)
+   with the same o; window.MenuAtlas = { open, close, back, isOpen, root, _R, on, PRAGI, PRVENSTVA }. About 6 draw calls, ~41 thousand
+   vertices (the map's limits ~25, ~60 thousand); drawn only while something moves */
+(function () {
+  'use strict';
+  /* ---- the open choices (the coordination's page of questions): each one line ---- */
+  const PRAGI = null;          // Matej 9. 12. ob 12.20: 9/20/33/46 (null = the game's own, js/kariera.js PRAG). the stages' stars on the map
+  const PRVENSTVA = [5, 6, 7]; // Matej 5. 12. in 9. 12.: 5/6/7. the races of a stage's championships (step 3): [5, 6, 7] one more each, or [5] five in each
+
+  const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null, calm = () => !!(calmQ && calmQ.matches);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const VMAX = 60;   // (the fastest glide after a drag: the map's width, 60 units, in a second)
+  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+  const enName = (x) => (x && x.en && (x.en.name || (typeof x.en === 'string' ? x.en : ''))) || (x && x.name) || '';
+  const KIND = { pokal: 'Cup', finale: 'Final', razred: 'Class cup', dirka: 'Race', dvoboj: 'Duel', kronometer: 'Time trial' };
+
+  /* ---- the icons (white on the capsule's coloured circle) ---- */
+  const P = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="#fff"/></svg>';
+  const IC = {
+    flag: P('M6 3h2v18H6zM9 4h10l-2.5 4L19 12H9z'), road: P('M10 3h4l5 18h-5l-.5-4h-3l-.5 4H5zm1 5v4h2V8z'), city: P('M3 21V9h5V4h7v7h6v10zm3-9v2h2v-2zm6-5v2h2V7zm0 4v2h2v-2zm5 2v2h2v-2z'),
+    wheel: P('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'), lock: P('M7 10V8a5 5 0 0 1 10 0v2h1v11H6V10zm2 0h6V8a3 3 0 0 0-6 0z'),
+    star: P('M12 2l3 7 7 .6-5.3 4.7L18.3 22 12 18l-6.3 4 1.6-7.7L2 9.6 9 9z'), cup: P('M6 3h12v3h3v3a4 4 0 0 1-4 4 6 6 0 0 1-4 3v3h4v2H7v-2h4v-3a6 6 0 0 1-4-3 4 4 0 0 1-4-4V6h3zm12 5v3a2 2 0 0 0 1-2V8zM6 8H5v1a2 2 0 0 0 1 2z'),
+    shield: P('M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'), cap: P('M12 4 1 9l11 5 9-4v6h2V9zM6 13v4c2 2 10 2 12 0v-4l-6 3z'), plane: P('M21 15v-2l-8-5V3a1 1 0 0 0-2 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3-1 3 1v-1.5L13 18v-5.5z'),
+    cal: P('M5 4h2V2h2v2h6V2h2v2h2v17H5zm2 6v9h10v-9z'), truck: P('M2 6h12v9h1V9h4l3 4v4h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H2z'), train: P('M7 2h10a3 3 0 0 1 3 3v10a3 3 0 0 1-2 3l2 3h-2l-2-2H8l-2 2H4l2-3a3 3 0 0 1-2-3V5a3 3 0 0 1 3-3zm-1 4v5h12V6zm2 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'),
+    car: P('M5 11l2-5h10l2 5h2v6h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3v-6zm3-3-1 3h10l-1-3z'), home: P('M12 3l10 8h-3v10H5V11H2zm-2 12v4h4v-4z'), tag: P('M3 3h9l9 9-9 9-9-9zm4 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'),
+  };
+  // the 18 capsules (the plan's picture): w: what it holds (a category of events, a stage, or its own place); c: the icon's colour
+  const CAPS = [
+    { id: 'openroads', name: 'OPEN ROADS', w: 'kat', i: 'road', c: '#2f9c5a' }, { id: 'circuit', name: 'CIRCUIT', w: 'kat', i: 'flag', c: '#d8343a' },
+    { id: 'street', name: 'STREET RACE', w: 'kat', i: 'city', c: '#e07a1c' }, { id: 'rally', name: 'RALLY', w: 'kat', i: 'wheel', c: '#b88a2a' },
+    { id: 'club', name: 'CLUB', w: 'st', n: 2, i: 'star', c: '#3d7fd6' }, { id: 'national', name: 'NATIONAL', w: 'st', n: 3, i: 'star', c: '#3d7fd6' },
+    { id: 'elite', name: 'ELITE', w: 'st', n: 4, i: 'star', c: '#3d7fd6' }, { id: 'atlascup', name: 'ATLAS CUP', w: 'st', n: 5, i: 'cup', c: '#3d7fd6' },
+    { id: 'police', name: 'POLICE', i: 'shield', c: '#2a5ad0', sub: '★ 0/24' }, { id: 'school', name: 'SCHOOL', i: 'cap', c: '#1e9e8e', sub: '★ 0/12' },
+    { id: 'airfield', name: 'AIRFIELD', i: 'plane', c: '#2b8fd0', sub: 'Helicopter or plane' }, { id: 'raceweek', name: 'RACE OF THE WEEK', i: 'cal', c: '#7a4fd0' },
+    { id: 'trophies', name: 'TROPHIES', i: 'cup', c: '#c9a21e' }, { id: 'truck', name: 'TRUCK DEPOT', i: 'truck', c: '#c4562a', sub: '★ 0/18' },
+    { id: 'train', name: 'TRAIN', i: 'train', c: '#1f8fb0', sub: 'In development' }, { id: 'guestcars', name: 'GUEST CARS', i: 'car', c: '#4a6a8a' },
+    { id: 'garage', name: 'GARAGE', i: 'home', c: '#4a6a8a' }, { id: 'dealer', name: 'DEALER', i: 'tag', c: '#3a6fb0', g: 1 },
+  ];
+  const acts = {};   // (MenuAtlas.on: a place's own action)
+
+  let el = null, R = null, o = null, W = 1, H = 1;
+  const PIN = { rally: 21, openroads: 62, trophies: 24, atlascup: 112, elite: 40, guestcars: 44, train: 16, circuit: 67, raceweek: 138, national: 11, street: 16, airfield: 130, school: 41, garage: 37, police: 44, club: 187, dealer: 61, truck: 27 };   // (the pins' lengths in the plan, px at 1080)
+
+  const OFS = { openroads: [-63, 71], street: [0, 21] };   // (the plan: these two pins stand on the road by the building, not on its roof; px at 1080)
+  const DX = { rally: 9, openroads: -90, elite: -67, guestcars: -86, circuit: -74, raceweek: -75, national: -103, street: -91, police: -65, garage: 17, truck: -99, dealer: -18 };   // (the plan: this capsule's pin under its middle, clear of the head)
+  function stages() { return (o.view.atlas.stopnje || []); }
+  function prag(s) { return PRAGI ? (PRAGI[s.n - 1] | 0) : (s.prag | 0); }
+  function evsOf(cap) {
+    const st = stages(), all = []; st.forEach(s => (s.dogodki || s.pokali || []).forEach(e => all.push(e)));
+    if (cap.w === 'st') { const s = st[cap.n - 1]; return s ? (s.dogodki || s.pokali || []) : []; }
+    if (cap.w !== 'kat') return [];
+    const defs = (typeof Core !== 'undefined' && Core.TRACKS) || [];   // (Core: a script's const, not on window)
+    return all.filter(e => window.AtlasSvet.kategorija(e, defs) === cap.id);
+  }
+  function subOf(cap) {
+    if (cap.w === 'st') { const s = stages()[cap.n - 1]; if (!s) return ''; return s.odprta ? '★ ' + (s.zvezdice | 0) + '/' + (s.max | 0) : 'Opens at ' + prag(s) + ' ★'; }
+    if (cap.w === 'kat') { const ev = evsOf(cap); return '★ ' + ev.reduce((a, e) => a + (e.zvezdice | 0), 0) + '/' + ev.length * 3; }
+    const a = o.view.atlas || {};
+    if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }
+    if (cap.id === 'raceweek') { const d = (8 - new Date().getDay()) % 7 || 7; return 'Ends in ' + d + ' d'; }   // (the week ends on Sunday night)
+    if (cap.id === 'trophies') return 'Grows at ' + (Math.floor((a.zvezdice | 0) / 20) + 1) * 20 + ' ★';
+    if (cap.id === 'guestcars') { const s = stages()[1]; return s && !s.odprta ? 'Opens at ' + prag(s) + ' ★' : 'Open'; }   // (with the CLUB stage)
+    if (cap.id === 'dealer') { const M = (typeof Core !== 'undefined' && (Core.MODELS || Core.CARS)) || window.CARS || [], n = M.filter(m => !m.retired).length; return n ? n + ' cars' : ''; }
+    return cap.sub || '';
+  }
+  function headHtml() {
+    const v = o.view, a = v.atlas, z = a.zvezdice | 0, nxt = stages().find(s => !s.odprta), cur = stages()[(v.stopnja | 1) - 1];
+    const need = nxt ? prag(nxt) : 0, w = nxt ? clamp(need ? z / need : 1, 0, 1) : 1;
+    return '<button type="button" class="zem-sq zem-back atl-back" data-close aria-label="Back"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4 7 11l7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<div class="atl-title"><b>CAREER</b><small>' + esc(enName(cur).toUpperCase()) + '</small></div>' +
+      '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + '</i> <small>· every stage open</small>') + '</span>' +
+      '<div class="atl-bar"><b style="width:' + Math.round(w * 100) + '%"></b></div></div><div class="atl-coins"><i></i>' + fmt(v.money) + '</div></div>';
+  }
+  // the NEXT capsule (yellow border): the first category with an event not yet won 3 ★, else the next stage; in the plan OPEN ROADS
+  function NEXT() {
+    for (const id of ['openroads', 'circuit', 'street', 'rally']) { const ev = evsOf(CAPS.find(c => c.id === id)); if (ev.some(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < 3)) return id; }
+    return 'openroads';   // (no events yet: the plan's NEXT)
+  }
+  function capHtml(c) {
+    const lk = c.w === 'st' && !(stages()[c.n - 1] || {}).odprta;
+    const nx = c.id === NEXT();
+    return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + (c.g ? ' gr' : '') + '" style="--c:' + c.c + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
+      '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
+  }
+  function listHtml(c) {
+    const ev = evsOf(c);
+    const rows = ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
+      (lk ? '<em>' + IC.lock + '</em>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</li>'; }).join('');
+    return '<div class="atl-list" role="dialog" aria-label="' + esc(c.name) + '"><header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small>' +
+      '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>' + (rows ? '<ol>' + rows + '</ol>' : '<p>' + (c.w === 'st' ? 'Opens at ' + prag(stages()[c.n - 1] || {}) + ' ★' : 'In development') + '</p>') + '</div>';
+  }
+
+  function build(T3) {
+    const e = el = document.createElement('div');
+    e.className = 'dol atl'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', 'Career: the map');
+    e.innerHTML = '<canvas aria-hidden="true"></canvas><div class="atl-caps">' + CAPS.map(capHtml).join('') + '</div><div class="atl-ui">' + headHtml() + '</div>';
+    o.root.appendChild(e);
+    const cv = e.querySelector('canvas');
+    R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
+    const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
+    const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
+    scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
+    const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
+    const w = window.AtlasSvet.build(T3, scene); R.verts = w.verts; R.bounds = w.bounds;
+    W = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight); r.setSize(W, H, false);
+    R.cam = new T3.PerspectiveCamera(window.AtlasSvet.CAM.fov, W / H, 1, 900);
+    R.marks = CAPS.map(c => ({ c, pl: window.AtlasSvet.at(c.id), el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.pl && m.el);
+    e.addEventListener('click', onClick);
+    cv.addEventListener('pointerdown', (ev) => { R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
+    R.onMove = (ev) => {
+      const d = R && R.drag; if (!d) return;
+      const C = window.AtlasSvet.CAM, k = 2 * C.dist * Math.tan(C.fov / 2 * Math.PI / 180) / H, now = performance.now(), dt = Math.max(16, now - d.t);   // (a frame at least: pointer moves 1 ms apart gave thousands of units a second)
+      R.vx = clamp(-(ev.clientX - d.px) * k / dt * 1000, -VMAX, VMAX); R.vz = clamp(-(ev.clientY - d.py) * k * 1.4 / dt * 1000, -VMAX, VMAX); d.px = ev.clientX; d.py = ev.clientY; d.t = now;
+      setC(d.cx - (ev.clientX - d.x) * k, d.cz - (ev.clientY - d.y) * k * 1.4); kick();
+    };
+    R.onUp = () => { if (R && R.drag) { R.drag = null; if (calm()) R.vx = R.vz = 0; kick(); } };
+    R.onSize = () => { if (!el || !R) return; W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight); R.r.setSize(W, H, false); kick(); };
+    R.onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };
+    addEventListener('pointermove', R.onMove); addEventListener('pointerup', R.onUp); addEventListener('pointercancel', R.onUp); addEventListener('resize', R.onSize);
+    document.addEventListener('keydown', R.onKey, true);
+    requestAnimationFrame(() => { if (el === e) e.classList.add('on'); });
+    kick();
+  }
+  function setC(x, z) { const b = R.bounds; R.cx = clamp(x, b.x0, b.x1); R.cz = clamp(z, b.z0, b.z1); if (R.cx !== x) R.vx = 0; if (R.cz !== z) R.vz = 0; }   // (at the edge the glide stops)
+
+  /* ---- the picture: the camera over the land, the capsules where their places are ---- */
+  function kick() { if (R && !R.raf) { R.last = performance.now(); R.raf = requestAnimationFrame(frame); } }
+  function frame(now) {
+    if (!R) return;
+    R.raf = 0;
+    const dt = Math.min(.5, Math.max(0, (now - R.last) / 1000)); R.last = now;   // (the real time: on a slow machine the glide ends as soon, in fewer frames)
+    let moving = false;
+    if (!R.drag && (Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05)) {
+      const f = Math.exp(-dt * 4.5), g = (1 - f) / 4.5;   // (the exact way of a speed fading by e^-4.5t)
+      setC(R.cx + R.vx * g, R.cz + R.vz * g); R.vx *= f; R.vz *= f; moving = Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05;
+      if (!moving) R.vx = R.vz = 0;
+    }
+    place();
+    R.r.render(R.scene, R.cam); R.frames++;
+    if (moving) kick();
+  }
+  function place() {
+    const c = R.cam, C = window.AtlasSvet.CAM, th = C.pitch * Math.PI / 180, narrow = W < H, sc = H / 1080;
+    c.fov = narrow ? 2 * Math.atan(Math.tan(C.fov / 2 * Math.PI / 180) * 1.5) * 180 / Math.PI : C.fov; c.aspect = W / H; c.updateProjectionMatrix();
+    c.position.set(R.cx, C.dist * Math.sin(th), R.cz + C.dist * Math.cos(th)); c.rotation.set(-th, 0, 0); c.updateMatrixWorld();
+    const v = R.v3;
+    for (const m of R.marks) {
+      v.set(m.pl.top.x, m.pl.top.y, m.pl.top.z); v.project(c);
+      const o = OFS[m.c.id], sx = (v.x + 1) * .5 * W + (o ? o[0] * sc : 0), sy = (1 - v.y) * .5 * H + (o ? o[1] * sc : 0), off = v.z > 1 || sx < -60 || sx > W + 60 || sy < 40 || sy > H + 200;
+      const nx = m.el.classList.contains('nx'), pin = clamp((PIN[m.c.id] || 24) * sc, 10 * sc, Math.max(10 * sc, sy - (nx ? 86 : 64) * sc));   // (a capsule never over the picture's top edge: its pin shortens)
+      m.el.style.setProperty('--pin', pin.toFixed(1) + 'px'); m.el.style.setProperty('--dx', ((DX[m.c.id] || 0) * sc).toFixed(1) + 'px');
+      m.el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+      m.el.style.opacity = off ? '0' : ''; m.el.style.pointerEvents = off ? 'none' : ''; m.el.style.zIndex = String(Math.round(sy));
+    }
+  }
+
+  /* ---- a tap ---- */
+  function go(id) { const oo = o; if (!oo || typeof oo.start !== 'function') return; if (oo.start(id) && el && o === oo) close(true); }
+  function shut() { if (R && R.over) { R.over.remove(); R.over = null; } }
+  function onClick(ev) {
+    if (!R) return;
+    const t = ev.target, q = (s) => (t && t.closest ? t.closest(s) : null);
+    let b;
+    if (q('[data-close]')) return close(false);
+    if ((b = q('[data-go]'))) return go(b.dataset.go);
+    if (q('[data-x]')) return shut();
+    if ((b = q('[data-cap]'))) {
+      const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
+      if (acts[c.id]) return acts[c.id]({ close: () => close(true), root: el, view: o.view });
+      shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
+      el.querySelector('.atl-ui').appendChild(d); R.over = d; return;
+    }
+    if (R.over && !q('.atl-list')) shut();
+  }
+
+  /* ---- opened, closed (the same o as MenuDolina.open) ---- */
+  function teardown(e, r) {
+    if (r) {
+      cancelAnimationFrame(r.raf);
+      removeEventListener('pointermove', r.onMove); removeEventListener('pointerup', r.onUp); removeEventListener('pointercancel', r.onUp); removeEventListener('resize', r.onSize);
+      document.removeEventListener('keydown', r.onKey, true);
+    }
+    return () => {
+      if (r && r.scene) r.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); });
+      if (r && r.r) { r.r.dispose(); r.r.forceContextLoss(); r.cv.width = r.cv.height = 1; }
+      if (e) e.remove();
+    };
+  }
+  function open(opts) {
+    if (el) close(true);
+    const T3 = window.THREE, v = opts && opts.view;
+    if (!T3 || !window.AtlasSvet || !v || !v.atlas || !opts.root) return false;
+    o = opts;
+    try { build(T3); } catch (err) {
+      if (window.console) console.warn('[atlas]', err);
+      const end = teardown(el, R); el = null; R = null; o = null;
+      try { end(); } catch (_) { /* (the context already lost) */ }
+      return false;
+    }
+    return true;
+  }
+  function close(now) {
+    if (!el) return;
+    const e = el, r = R, oo = o; el = null; R = null; o = null;
+    const end = teardown(e, r);
+    if (now || calm()) end(); else { e.classList.remove('on'); e.style.pointerEvents = 'none'; setTimeout(end, 380); }
+    if (oo && typeof oo.close === 'function') oo.close();
+  }
+  function back() { if (!el) return; if (R && R.over) return shut(); close(false); }
+
+  window.MenuAtlas = {
+    open, close, back, PRAGI, PRVENSTVA, CAPS,
+    isOpen: () => !!el,
+    root: () => el,
+    on(id, fn) { if (typeof fn === 'function') acts[id] = fn; else delete acts[id]; },
+    _R() {
+      if (!R) return null;
+      const i = R.r.info.render;
+      return { calls: i.calls, tris: i.triangles, verts: R.verts, cx: R.cx, cz: R.cz, caps: R.marks.length, over: R.over ? 1 : 0, moving: !!(R.raf || R.drag), frames: R.frames };
+    },
+  };
+})();
