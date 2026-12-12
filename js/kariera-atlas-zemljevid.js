@@ -62,6 +62,7 @@
     const a = o.view.atlas || {};
     if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }
     if (cap.id === 'raceweek') { const d = (8 - new Date().getDay()) % 7 || 7; return 'Ends in ' + d + ' d'; }   // (the week ends on Sunday night)
+    if (cap.id === 'truck') { const d = o.view.mesta && o.view.mesta.depo; if (d) return '★ ' + (d.zvezdice | 0) + '/' + (d.max | 0); }   // (#1573: the depot's stars, KarieraMesta.depoView)
     if (cap.id === 'trophies') return 'Grows at ' + (Math.floor((a.zvezdice | 0) / 20) + 1) * 20 + ' ★';
     if (cap.id === 'guestcars') { const s = stages()[1]; return s && !s.odprta ? 'Opens at ' + prag(s) + ' ★' : 'Open'; }   // (with the CLUB stage)
     if (cap.id === 'dealer') { const M = (typeof Core !== 'undefined' && (Core.MODELS || Core.CARS)) || window.CARS || [], n = M.filter(m => !m.retired).length; return n ? n + ' cars' : ''; }
