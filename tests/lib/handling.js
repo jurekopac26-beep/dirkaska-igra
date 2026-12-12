@@ -25,7 +25,7 @@ module.exports = function handling(C, phys = 'cs') {
 
   function mkCar(id, o) {
     const M = modelOf(id);
-    const c = new C.Car(M, { isPlayer: true, phys, assist: o.assist != null ? o.assist : 2 });
+    const c = new C.Car(M, { isPlayer: true, phys, assist: o.assist != null ? o.assist : 2, teza: o.teza });   // (teza: Nastavitve → Teža vozil, tests/teza.test.js)
     c.place(0, 0, 0); c.locked = false; c.q = { i: 0, s: 0, d: 0, tx: 1, tz: 0, nx: 0, nz: 1 };
     c.digitalSteer = !!o.digital;
     const v = (o.v || 0) / 3.6; c.vx = v; c.vz = 0;
