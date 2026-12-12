@@ -260,6 +260,7 @@
         <div class="row"><span class="rlbl">Pomoč pri driftu</span><div class="seg" data-set="assist"><button data-v="0">Nizka</button><button data-v="1">Srednja</button><button data-v="2">Visoka</button></div></div>
         <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Beg pred policijo: najhujši pregon; dirke kot Težka">Super težka</button></div></div>
         <div class="row"><span class="rlbl">Samodejni plin</span><div class="seg" data-set="autoGas"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
+        <div class="row" title="Za začetnike: pred ovinkom zavre namesto tebe (samo pedal, fizika avta ostane enaka)"><span class="rlbl">Samodejno zaviranje<small class="rsub">Pred ovinkom zavre namesto tebe; volan ostane tvoj</small></span><div class="seg" data-set="autoBrake"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Opozorila za ovinke</span><div class="seg" data-set="notes"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Časovna tabela</span><div class="seg" data-set="tower"><button data-v="0">Izklop</button><button data-v="1">Zgoraj</button><button data-v="2">Ob zemljevidu</button></div></div>
         <div class="row" title="Idealna linija na cesti pred avtom: zeleno plin, rumeno ovinek, rdeče zaviranje"><span class="rlbl">Idealna linija</span><div class="seg" data-set="line"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -627,6 +628,7 @@
 <script src="js/lang/envalira.js"></script>
 <script src="js/lang/furka.js"></script>
 <script src="js/lang/ghoufi.js"></script>
+<script src="js/lang/giza.js"></script>
 <script src="js/lang/gudauri.js"></script>
 <script src="js/lang/hakone.js"></script>
 <script src="js/lang/harju.js"></script>
@@ -749,6 +751,7 @@
 <script src="js/tracks/trebevic.js"></script>
 <script src="js/tracks/chamarel.js"></script>
 <script src="js/tracks/tatev.js"></script>
+<script src="js/tracks/giza.js"></script>
 <script src="js/tracks/envalira.js"></script>
 <link rel="x-lazy-script" data-lazy="newmap" href="js/newmap.js">
 <link rel="x-lazy-script" data-lazy="nvpark" href="js/nvpark.js">
@@ -829,6 +832,206 @@
 <script src="js/cars/pobli-x.js"></script>
 <script src="js/cars/postri-x.js"></script>
 <script src="js/cars/pterenec-x.js"></script>
+<!-- the regions' traffic vehicles: a <template> runs none of them; game.js prometLoad adds a region's scripts before a race on a track of that region (docs/promet-regije.md); node tests and sw.js still see them all -->
+<template id="promet-regije">
+<!-- promet ja: Južna Amerika (docs/promet-juzna-amerika.md); its vehicles' lines below this one -->
+<script src="js/promet/gvanako.js"></script>
+<script src="js/promet/tukan.js"></script>
+<script src="js/promet/kapibara.js"></script>
+<script src="js/promet/tapir.js"></script>
+<script src="js/promet/vikunja.js"></script>
+<script src="js/promet/ocelot.js"></script>
+<script src="js/promet/alpaka.js"></script>
+<script src="js/promet/nandu.js"></script>
+<script src="js/promet/lenivec.js"></script>
+<script src="js/promet/pasavec.js"></script>
+<script src="js/promet/papiga.js"></script>
+<script src="js/promet/lama.js"></script>
+<!-- promet sam: Severna Amerika (docs/promet-sam.md); its vehicles' lines below this one -->
+<script src="js/promet/kojot.js"></script>
+<script src="js/promet/rakun.js"></script>
+<script src="js/promet/wapiti.js"></script>
+<script src="js/promet/skunk.js"></script>
+<script src="js/promet/karibu.js"></script>
+<script src="js/promet/oposum.js"></script>
+<script src="js/promet/grizli.js"></script>
+<script src="js/promet/pizmovka.js"></script>
+<script src="js/promet/klopotaca.js"></script>
+<script src="js/promet/baribal.js"></script>
+<script src="js/promet/vilorog.js"></script>
+<script src="js/promet/aligator.js"></script>
+<!-- promet kar: Srednja Amerika in Karibi (docs/promet-kar.md); its vehicles' lines below this one -->
+<script src="js/promet/iguana.js"></script>
+<script src="js/promet/koati.js"></script>
+<script src="js/promet/pekari.js"></script>
+<script src="js/promet/kvezal.js"></script>
+<script src="js/promet/ara.js"></script>
+<script src="js/promet/aksolotl.js"></script>
+<script src="js/promet/aguti.js"></script>
+<script src="js/promet/lamantin.js"></script>
+<script src="js/promet/mravljincar.js"></script>
+<script src="js/promet/tinamu.js"></script>
+<script src="js/promet/manakin.js"></script>
+<script src="js/promet/kajman.js"></script>
+<!-- promet zev: Zahodna Evropa (docs/promet-zev.md); its vehicles' lines below this one -->
+<script src="js/promet/dihur.js"></script>
+<script src="js/promet/veverica.js"></script>
+<script src="js/promet/srna.js"></script>
+<script src="js/promet/zajec.js"></script>
+<script src="js/promet/caplja.js"></script>
+<script src="js/promet/labod.js"></script>
+<script src="js/promet/sraka.js"></script>
+<script src="js/promet/krt.js"></script>
+<script src="js/promet/galeb.js"></script>
+<script src="js/promet/sova.js"></script>
+<script src="js/promet/kanja.js"></script>
+<script src="js/promet/vrabec.js"></script>
+<!-- promet jev: Južna Evropa (docs/promet-jev.md); its vehicles' lines below this one -->
+<script src="js/promet/gekon.js"></script>
+<script src="js/promet/muflon.js"></script>
+<script src="js/promet/polh.js"></script>
+<script src="js/promet/geneta.js"></script>
+<script src="js/promet/kameleon.js"></script>
+<script src="js/promet/cebelar.js"></script>
+<script src="js/promet/podlasica.js"></script>
+<script src="js/promet/medvedjica.js"></script>
+<script src="js/promet/delfin.js"></script>
+<script src="js/promet/poskok.js"></script>
+<script src="js/promet/scurek.js"></script>
+<script src="js/promet/zelva.js"></script>
+<!-- promet sev: Severna Evropa (docs/promet-sev.md); its vehicles' lines below this one -->
+<script src="js/promet/los.js"></script>
+<script src="js/promet/leming.js"></script>
+<script src="js/promet/irvas.js"></script>
+<script src="js/promet/rosomah.js"></script>
+<script src="js/promet/bober.js"></script>
+<script src="js/promet/mroz.js"></script>
+<script src="js/promet/tjulenj.js"></script>
+<script src="js/promet/hermelin.js"></script>
+<script src="js/promet/orka.js"></script>
+<script src="js/promet/rusevec.js"></script>
+<script src="js/promet/sinica.js"></script>
+<script src="js/promet/belka.js"></script>
+<!-- promet vev: Srednja in Vzhodna Evropa (docs/promet-vev.md); its vehicles' lines below this one -->
+<script src="js/promet/storklja.js"></script>
+<script src="js/promet/jazbec.js"></script>
+<script src="js/promet/svizec.js"></script>
+<script src="js/promet/zuber.js"></script>
+<script src="js/promet/volk.js"></script>
+<script src="js/promet/damjak.js"></script>
+<script src="js/promet/lasica.js"></script>
+<script src="js/promet/hrcek.js"></script>
+<script src="js/promet/droplja.js"></script>
+<script src="js/promet/detel.js"></script>
+<script src="js/promet/suslik.js"></script>
+<script src="js/promet/tetrev.js"></script>
+<!-- promet kav: Baltik, Rusija, Kavkaz in Srednja Azija (docs/promet-kav.md); its vehicles' lines below this one -->
+<script src="js/promet/kulan.js"></script>
+<script src="js/promet/manul.js"></script>
+<script src="js/promet/bobak.js"></script>
+<script src="js/promet/argali.js"></script>
+<script src="js/promet/maral.js"></script>
+<script src="js/promet/irbis.js"></script>
+<script src="js/promet/sajga.js"></script>
+<script src="js/promet/korsak.js"></script>
+<script src="js/promet/sobolj.js"></script>
+<script src="js/promet/tekunica.js"></script>
+<script src="js/promet/dzejran.js"></script>
+<script src="js/promet/vihuhol.js"></script>
+<!-- promet bv: Bližnji vzhod in Severna Afrika (docs/promet-bv.md); its vehicles' lines below this one -->
+<script src="js/promet/gazela.js"></script>
+<script src="js/promet/karakal.js"></script>
+<script src="js/promet/fenek.js"></script>
+<script src="js/promet/dromedar.js"></script>
+<script src="js/promet/ibis.js"></script>
+<script src="js/promet/oriks.js"></script>
+<script src="js/promet/agama.js"></script>
+<script src="js/promet/magot.js"></script>
+<script src="js/promet/hijena.js"></script>
+<script src="js/promet/adaks.js"></script>
+<script src="js/promet/flamingo.js"></script>
+<script src="js/promet/arui.js"></script>
+<!-- promet afr: Podsaharska Afrika (docs/promet-afr.md); its vehicles' lines below this one -->
+<script src="js/promet/surikata.js"></script>
+<script src="js/promet/nosorog.js"></script>
+<script src="js/promet/impala.js"></script>
+<script src="js/promet/zirafa.js"></script>
+<script src="js/promet/gnu.js"></script>
+<script src="js/promet/kudu.js"></script>
+<script src="js/promet/okapi.js"></script>
+<script src="js/promet/njala.js"></script>
+<script src="js/promet/zebra.js"></script>
+<script src="js/promet/lemur.js"></script>
+<script src="js/promet/galago.js"></script>
+<script src="js/promet/fosa.js"></script>
+<script src="js/promet/bubal.js"></script>
+<script src="js/promet/dikdik.js"></script>
+<script src="js/promet/serval.js"></script>
+<script src="js/promet/elend.js"></script>
+<script src="js/promet/oribi.js"></script>
+<script src="js/promet/bongo.js"></script>
+<script src="js/promet/topi.js"></script>
+<script src="js/promet/gepard.js"></script>
+<script src="js/promet/ratel.js"></script>
+<script src="js/promet/slon.js"></script>
+<script src="js/promet/pavian.js"></script>
+<script src="js/promet/marabu.js"></script>
+<!-- promet vaz: Vzhodna Azija (docs/promet-vaz.md); its vehicles' lines below this one -->
+<script src="js/promet/takin.js"></script>
+<script src="js/promet/makak.js"></script>
+<script src="js/promet/fazan.js"></script>
+<script src="js/promet/serau.js"></script>
+<script src="js/promet/jak.js"></script>
+<script src="js/promet/mandarinka.js"></script>
+<script src="js/promet/goral.js"></script>
+<script src="js/promet/mocerad.js"></script>
+<script src="js/promet/kiang.js"></script>
+<script src="js/promet/luskavec.js"></script>
+<script src="js/promet/tanuki.js"></script>
+<script src="js/promet/zvizgac.js"></script>
+<script src="js/promet/orongo.js"></script>
+<script src="js/promet/dzeren.js"></script>
+<script src="js/promet/langur.js"></script>
+<script src="js/promet/harza.js"></script>
+<script src="js/promet/muntzak.js"></script>
+<script src="js/promet/mosusar.js"></script>
+<script src="js/promet/kamosika.js"></script>
+<script src="js/promet/siamang.js"></script>
+<!-- promet jaz: Južna in Jugovzhodna Azija (docs/promet-jaz.md); its vehicles' lines below this one -->
+<script src="js/promet/mungo.js"></script>
+<script src="js/promet/bivol.js"></script>
+<script src="js/promet/banteng.js"></script>
+<script src="js/promet/varan.js"></script>
+<script src="js/promet/gavial.js"></script>
+<script src="js/promet/nosan.js"></script>
+<script src="js/promet/lori.js"></script>
+<script src="js/promet/gaur.js"></script>
+<script src="js/promet/gibon.js"></script>
+<script src="js/promet/binturong.js"></script>
+<script src="js/promet/duhec.js"></script>
+<script src="js/promet/nilgaj.js"></script>
+<script src="js/promet/anoa.js"></script>
+<script src="js/promet/cital.js"></script>
+<script src="js/promet/tupaja.js"></script>
+<!-- promet oce: Oceanija (docs/promet-oce.md); its vehicles' lines below this one -->
+<script src="js/promet/kenguru.js"></script>
+<script src="js/promet/koala.js"></script>
+<script src="js/promet/vombat.js"></script>
+<script src="js/promet/dingo.js"></script>
+<script src="js/promet/valabi.js"></script>
+<script src="js/promet/kljunas.js"></script>
+<script src="js/promet/kazuar.js"></script>
+<script src="js/promet/emu.js"></script>
+<script src="js/promet/kakadu.js"></script>
+<script src="js/promet/kukabura.js"></script>
+<script src="js/promet/kuskus.js"></script>
+<script src="js/promet/dugong.js"></script>
+<script src="js/promet/numbat.js"></script>
+<script src="js/promet/ehidna.js"></script>
+<script src="js/promet/kvol.js"></script>
+<script src="js/promet/bandikut.js"></script>
+<script src="js/promet/tajpan.js"></script>
+</template>
 <script src="js/core.js"></script>
 <script src="js/kariera.js"></script>
 <script src="js/tex.js"></script>
@@ -1021,6 +1224,8 @@
 <script src="js/world-realizem15-portobelo.js"></script>
 <link rel="x-lazy-script" data-tema="eljem" href="js/data/eljem.js">
 <script src="js/world-eljem.js"></script>
+<link rel="x-lazy-script" data-tema="giza" href="js/data/giza.js">
+<script src="js/world-giza.js"></script>
 <link rel="x-lazy-script" data-tema="hiva" href="js/data/hiva.js">
 <script src="js/world-hiva.js"></script>
 <script src="js/world-chase-bt6.js"></script>
@@ -1111,6 +1316,7 @@
 <script src="js/world-chase-bt84.js"></script>
 <script src="js/world-chase-bt85.js"></script>
 <script src="js/world-chase-bt117.js"></script>
+<script src="js/world-pikesg.js"></script>
 <script src="js/world-ghoufi.js"></script>
 <script src="js/world-cusco.js"></script>
 <script src="js/world-cusco-obcestje.js"></script>

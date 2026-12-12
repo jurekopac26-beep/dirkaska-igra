@@ -1044,6 +1044,8 @@ const Core = (function () {
     }
 
     // real altitude (metres above sea level) for a road height y, if the track defines def.alt = [alt at start, alt at finish]; else null.
+    // A road whose ends lie within a metre of each other (Giza: up onto the plateau and back down to the valley) is in the real scale
+    // (its heights are metres): the ends' tiny difference would only blow up the climb, so the height goes metre for metre.
     // A closed lap (Hakone): no finish of its own, its heights the real ones (1:1), so the start line's altitude and the height above it
     // A lap (the same altitude at both ends, Aguascalientes): the start's plus the road's own rise and fall round it
     altAt(y) {
@@ -1051,7 +1053,7 @@ const Core = (function () {
       if (!this.open) return A[0] + (y - this.hy[this.startIdx]);
       if (A[0] === A[1]) return A[0] + (y - this.hStart);
       const dh = this.hFinish - this.hStart;
-      return A[0] + (dh ? (y - this.hStart) / dh : 0) * (A[1] - A[0]);
+      return A[0] + (Math.abs(dh) < 1 ? y - this.hStart : (y - this.hStart) / dh * (A[1] - A[0]));
     }
 
     // Longitudinal height profile of the road (0 everywhere for flat tracks).
@@ -4872,6 +4874,24 @@ const Core = (function () {
     const bo = race._boxD(o); return bo != null && bo !== race._boxD(c);
   }
   function aiControl(c, race, dt) { const R0 = RAND; RAND = race.rnd || MR; try { aiDrive(c, race, dt); } finally { RAND = R0; } }   // (the AI's reactions and mistakes: the race's numbers, rand)
+  // Samodejno zaviranje (Nastavitve, for beginners; proposal I10, the user's choice 7. 11.): the brake a beginner needs before a corner,
+  // from the autopilot's speed profile (c.vprof || race.vprof: the corners' limit and the braking before them, rain, winter, upgraded
+  // brakes) a little ahead, AB.k of it (off the racing line there is less room). Only an input, as the autopilot's own (aiDrive's speed
+  // band): js/game.js puts it into the player's pedals (o.brk: at least that much brake, o.thr: no more throttle than that) before
+  // Race.step, so the car's physics never change and a log of the player's input (P.in*) holds it; off: nothing is touched.
+  // o = { brk: 0, thr: 1 } when not needed: slow, backwards or reversing, in a side road, no profile
+  const AB = { look: 0.25, ahead: 3, k: 0.93, tol: 0.6, band: 0.8, half: 0.45, gain: 4.5, min: 0.15, vmin: 8 };
+  function autoBrake(c, race, o) {
+    o = o || {}; o.brk = 0; o.thr = 1;
+    const T = race && race.track, vp = c && (c.vprof || race.vprof), q = c && c.q;
+    if (!T || !vp || !q || q.tx == null || q.k >= 0 || c.gear === -1) return o;
+    const v = c.vx * q.tx + c.vz * q.tz;   // (its speed along the road)
+    if (!(v > AB.vmin)) return o;
+    const vT = vp[T.idx(q.s + v * AB.look + AB.ahead)] * AB.k;
+    if (v > vT + AB.tol) { o.thr = 0; o.brk = clamp((v - vT) / AB.gain, AB.min, 1) * (1 - 0.3 * Math.min(1, Math.abs(c.inSteer || 0))); }   // (as the autopilot: not stamping on it while turning hard)
+    else if (v > vT - AB.band) o.thr = AB.half;   // (at the limit: part throttle, no brake/throttle flicker)
+    return o;
+  }
   function aiDrive(c, race, dt) {
     const T = race.track, M = c.m, A = c.assist, RL = c.uRl || T.rl;   // (the racing line, or the player's: Race._voznja)
     const q = c.q;
@@ -5148,6 +5168,7 @@ const Core = (function () {
     { len: 16.5, wid: 2.55, mass: 32000, v0: [8.5, 11.5], lat: 1.5, acc: 0.45, dec: 2.0, lane: 0.53, dl: 0.55 },   // 5 a truck and its semi-trailer (Los Caracoles: def.traffic; a big vehicle as the bus, kind 2, on these figures)
     { len: 8.0, wid: 2.45, mass: 7500, v0: [11, 14.5], lat: 1.65, acc: 0.8, dec: 2.2, lane: 0.5, dl: 0.95 },   // 6 a box truck (7.5 t, no trailer: deliveries; kind 2 on these figures, no bus stops)
   ];
+  const PM_FULL = 4, PM_FAR = 120, PM_IMP = 3.5, PM_DMG = 0.016;   // (as a race car hit by the traffic: _hitVeh) the traffic-only vehicles' full Cars: at most, the distance one gives its place up past (m), a knock's least speed (m/s), its damage per m/s over it
   const TF_PED = 75;   // kg: a person
   const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
@@ -5173,6 +5194,9 @@ const Core = (function () {
       this.loop = !!race.opts.endless && !T.open;
       this.ow = !!T.def.oneWay || this.loop;
       this.veh = []; this.ped = []; this.grp = []; this.t = 0; this.nid = 0;
+      // the traffic-only vehicles of the track's country (prometOf: South America's on its tracks) in place of the cars; pmCars: the hit
+      // ones with a full Car of their model (its damage: _dent; PM_FULL at most); RD: their pieces' throws (the race's numbers untouched)
+      this.pm = race.opts.promet === false ? [] : prometOf(T); this.pmCars = []; this.RD = rng(((race.opts.seed || 7) * 104729 + 17) >>> 0);
       this.zeb = (T.def.zebras || []).map(z => ({ s: T.startS + z, want: 0, busy: 0 }));
       this.stops = (T.def.stops || []).map(([d, side]) => ({ s: T.startS + d, side }));
       this.sig = (T.def.tfSignals || []).map(([d, cyc, off, line]) => ({ s: T.startS + d, cyc: cyc || TF_SIG.cyc, off: off || 0, line: line != null ? line : TF_SIG.line }));   // (see TF_SIG)
@@ -5275,6 +5299,10 @@ const Core = (function () {
         sv: 0, acc: 0, gap: 1e9, sdT: 0, sdD: 0, yl: 0, yS: 0, yT: 0, ind: 0, nc: 0, grp: null, gi: 0 };   // (sv: its sideways speed; sdT, sdD: moving over from one alongside; yl: pulling over for the police (1), back into the lane (2), yS the stop, yT the wait; ind: the indicator, -1 / 1 across the road; nc: no contact for a moment after a knock)
       if (this.loop) { const V = EN.v[p]; v.v0 = lerp(V[0], V[1], R()) / 3.6; v.lane = 0; v.lcT = 1 + 2 * R(); v.lcW = 0; v.lcTo = -1; v.sb = 0; v.sbT = 1 + 2 * R(); }   // (the loop: 60-110 km/h by its kind; lcT, sbT: the next look for a lane change, a sudden braking; lcW: indicating before it moves over to lcTo; sb: braking hard that long)
       else if (this.ow) v.ln = kind === 4 || kind === 2 || R() < 0.75 ? this.sd : -this.sd;
+      if (kind === 0 && this.pm.length) {   // (a traffic-only vehicle by its id, its paint one of its own: no draw of the numbers)
+        const M = v.pm = this.pm[Math.floor(tfHash(v.id) * this.pm.length) % this.pm.length], C = M.colors;
+        v.len = M.len; v.wid = M.wid; v.mass = M.mass; v.pc = C[Math.floor(tfHash(v.id + 0.37) * C.length) % C.length];
+      }
       v.d = v.dT = this._lane(v); v.v = Math.min(v.v0, this._vpAt(v)) * 0.85; this._pose(v, 0);
       this.veh.push(v); return v;
     }
@@ -5337,6 +5365,7 @@ const Core = (function () {
       this._groups(dt);
       this._people(dt);
       for (const c of cl) { for (const v of this.veh) if (!v.off && !v.hid) this._hitVeh(c, v); }
+      for (const v of this.pmCars) this._pmSync(v);
       this._hitPeds();
     }
     // the moving vehicles of each way in order along the road, and the things standing in the way (wrecks, people on the road)
@@ -5530,6 +5559,34 @@ const Core = (function () {
     }
     _dead(v) { return !!(v.rider && (v.rider.st === 'dead' || v.rider.st === 'hit')); }   // (a bicycle whose rider lies dead by it: it lies there for good)
     // a vehicle knocked loose (st 1): out of its group; a moment without contacts when it was knocked out of a car's way (nc s)
+    // a traffic-only vehicle hit (imp: the speed of the contact, m/s; px, pz: where): from the first real knock a full Car of its model,
+    // damaged as a race car (applyDamage, dmgMode 2: its zones dented, its lamps, glass, panels, a wheel torn off), its pieces on the road
+    // (Race.spawnDebris). PM_FULL at most: a further one takes the place of the one farthest from the race cars (past PM_FAR), else it stays
+    // as it was (the renderer's instanced copy). A wheel off: a wreck, it stays where it is
+    _dent(v, imp, px, pz) {
+      if (!(imp > PM_IMP)) return;
+      let c = v.car;
+      if (!c) {
+        const L = this.pmCars;
+        if (L.length >= PM_FULL) {
+          let far = -1, fd = PM_FAR * PM_FAR;
+          for (let k = 0; k < L.length; k++) { const o = L[k]; let d = 1e12; for (const q of this.cl) d = Math.min(d, (q.x - o.x) * (q.x - o.x) + (q.z - o.z) * (q.z - o.z)); if (d > fd) { fd = d; far = k; } }
+          if (far < 0) return;
+          L[far].car = null; L.splice(far, 1);
+        }
+        c = v.car = new Car(v.pm, { id: 500 + v.id, name: v.pm.name, color: v.pc, skill: 1, assist: CSK.aiAssist, phys: this.race.opts.phys });
+        c.dmgMode = 2; c.tfv = v; c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; L.push(v); this._pmSync(v);
+      }
+      const ch = Math.cos(v.h), sh = Math.sin(v.h), dx = px - v.x, dz = pz - v.z;
+      applyDamage(c, (imp - PM_IMP) * PM_DMG * clamp(1300 / v.mass, 0.6, 1.6), dx * ch + dz * sh, -dx * sh + dz * ch);
+      if (WHEELS.some(n => c.lost[n])) { if (v.st === 0) this._knock(v); v.wreck = 1; }
+    }
+    _pmSync(v) {   // its Car where the vehicle is (the last place as its previous one: the renderer draws it between the two); its pieces off onto the road
+      const c = v.car; if (!c) return;
+      c.px = c.x; c.pz = c.z; c.py = c.y; c.ph = c.h;
+      c.x = v.x; c.z = v.z; c.y = v.y; c.h = v.h; c.vx = v.vx; c.vz = v.vz; c.w = v.w;
+      if (c.detach.length) { if (this.race.spawnDebris) for (const n of c.detach) this.race.spawnDebris(c, n, this.RD); c.detach.length = 0; }
+    }
     _knock(v, nc) { v.st = 1; v.t = 0; v.yl = 0; v.ind = 0; v.nc = nc || 0; if (v.grp) { const m = v.grp.m, k = m.indexOf(v); if (k >= 0) m.splice(k, 1); v.grp = null; } }
     // off the far end (or a wreck left far behind): back at the other end, when it is clear there and out of sight of the race cars; a
     // group of cyclists all together once the last of them is off, in single file again
@@ -5543,6 +5600,7 @@ const Core = (function () {
       for (const o of this.veh) if (o !== v && !o.off && o.dir === v.dir && Math.abs(o.s - s) < 45 + len) return;
       for (const o of g ? g.m : [v]) {
         if (o.rider) { const k = this.ped.indexOf(o.rider); if (k >= 0) this.ped.splice(k, 1); o.rider = null; }
+        if (o.car) { const k = this.pmCars.indexOf(o); if (k >= 0) this.pmCars.splice(k, 1); o.car = null; }
         o.off = false; o.st = 0; o.wreck = 0; o.s = s + o.dir * (n - 1 - (g ? g.m.indexOf(o) : 0)) * TF_PACE; o.d = o.dT = this._lane(o); o.v = Math.min(o.v0, this._vpAt(o)) * 0.7; o.w = 0; o.t = 0; o.wait = 0; o.pass = null; o.stopS = -1; o.stopT = 0; o.lean = 0;
         o.sv = 0; o.sdT = 0; o.yl = 0; o.ind = 0;
         this._pose(o, 0);
@@ -5610,6 +5668,7 @@ const Core = (function () {
       const vrel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (vrel >= 0) return;
       const J = -(this.race.pol ? 1.05 : 1.3) * vrel / tot;   // (the run from the police: no bounce, CRASH)
       a.vx += J * nx * ia; a.vz += J * nz * ia;
+      if (a.pm) this._dent(a, -vrel, hit[3], hit[4]); if (b.pm) this._dent(b, -vrel, hit[3], hit[4]);
       if (b.st === 0 && J * ib > 1.2) { this._knock(b); b.vx += -J * nx * ib; b.vz += -J * nz * ib; b.w += (this.R() - 0.5) * 1.2; if (b.kind >= 3) this._throwRider(b, a.vx, a.vz); }
       else if (b.st === 1) { b.vx -= J * nx * ib; b.vz -= J * nz * ib; b.x -= nx * pen * ib / tot; b.z -= nz * pen * ib / tot; }
     }
@@ -5652,6 +5711,7 @@ const Core = (function () {
       if (v.st === 1) { v.vx -= J * bnx * ib; v.vz -= J * bnz * ib; v.w -= rnb * J / Ib; }
       else { const tx = this.T.tx[v.i], tz = this.T.tz[v.i]; v.v = Math.max(0, v.v - (J * bnx * ib * tx + J * bnz * ib * tz) * v.dir); }
       c.hitCar = Math.max(c.hitCar, imp); c.fxCar = Math.max(c.fxCar || 0, imp); c.contactX = bpx; c.contactZ = bpz;
+      if (v.pm) this._dent(v, imp, bpx, bpz);
       if (imp > 3.5 && v.kind < 4 && !c.net) { const dx = bpx - c.x, dz = bpz - c.z; knock(c, (imp - 3.5) * 0.016 * clamp(mb / 1300, 0.4, 1.8), dx * cha + dz * sha, -dx * sha + dz * cha); }
       if (imp > 3 && v.kind < 3) this._event('crash', c, bpx, bpz);
       v.horn = Math.max(v.horn, v.kind < 4 ? 1.5 : 0);
@@ -5682,6 +5742,7 @@ const Core = (function () {
       if (v.st === 0 && (dvb > 0.6 || (v.kind >= 3 && dvb > 0.3))) { this._knock(v); v.w = 0; if (v.kind >= 3) this._throwRider(v, c.vx, c.vz, c); }
       c.vx += Px * ia; c.vz += Pz * ia; c.w += dwa;
       crashLoss(c, dva, dwa, Px, Pz, ma, bpx, bpz);
+      if (v.pm) this._dent(v, imp, bpx, bpz);
       if (v.st === 2 && dvb > 0.15) { v.st = 1; v.t = 0; }   // (a knocked one standing there: shoved, it slides again)
       if (v.st === 1) { v.vx -= Px * ib; v.vz -= Pz * ib; v.w -= (rnb * J + rtb * Jt) / Ib; if (dvb > 6 || imp > 9) v.wreck = 1; }
       else if (v.st === 0) { v.v = Math.max(0, v.v - (Px * ib * T.tx[v.i] + Pz * ib * T.tz[v.i]) * v.dir); }
@@ -9403,6 +9464,30 @@ const Core = (function () {
     if (df > 1 + 1e-9) return 'parts: the downforce shares (df) add up to more than 1';
     return '';
   }
+  // a valid def's model (registerVehicles; registerPromet: traffic, no career price)
+  function modelOf(d, traffic) {
+    const P = d.phys, M = Object.assign({}, P, {
+      id: d.id, name: d.name, drive: d.drive, cat: d.cat, ord: d.ord != null ? d.ord : 0, kit: true, def: d, sndP: d.snd, stats: Object.assign({}, d.stats),
+      body: d.id,   // (the renderer's body: its own, from its look (the render kit; a generic kit hatch while its look is null))
+      parts: expandParts(d.parts, P), field: d.field ? d.field.slice() : null,
+    });
+    for (const k of ['fieldN', 'num', 'glb', 'credit', 'retired', 'tank']) if (d[k] != null) M[k] = d[k];
+    if (d.fill) M.fill = d.fill.slice();
+    if (d.trailer) M.trailer = d.trailer;   // (its semi-trailer: Car.tl)
+    // the AI's room for a big vehicle (unless the def sets its own): the edge margin, the passing offset, the follow gap (centre to
+    // centre), how far to its side a car counts as in its way and as one to follow (the hard-coded 3.2 / 2.1 for the others)
+    if (P.aiEdge == null) M.aiEdge = Math.max(1.25, 0.43 * P.wid + 0.5);
+    if (P.aiPass == null) M.aiPass = Math.max(3.3, P.wid + 1.5);
+    if (P.aiGap == null) M.aiGap = Math.max(3, P.len - 0.2);
+    if (P.aiLat == null) M.aiLat = Math.max(3.2, P.wid + 1.8);
+    if (P.aiFol == null) M.aiFol = Math.max(2.1, P.wid + 0.1);
+    const wr = M.redline * TAU / 60;   // (as the loop at the models)
+    M.Tmax = M.kw * 1000 / (wr * tqShape(1.0));
+    ARC[M.id] = { amax: d.arc.amax, kv: d.arc.kv, bscale: d.arc.bscale != null ? d.arc.bscale : 1, rmin: d.arc.rmin };
+    CSP[M.id] = Object.assign({}, d.csp);
+    if (!traffic && CAREER.car[M.id] == null) CAREER.car[M.id] = d.price;   // (the table's real price first: CAREER)
+    return M;
+  }
   function registerVehicles() {
     const skip = (d, why) => { DEFS_SKIPPED.push({ id: d && d.id, why }); if (typeof console !== 'undefined') console.warn('vehicle ' + (d && d.id) + ' skipped: ' + why); };
     // full defs: each sound, its id new (no model's, no body's, no earlier def's) ...
@@ -9420,29 +9505,7 @@ const Core = (function () {
         if (miss) { skip(d, 'field: no vehicle ' + miss); ok.splice(i, 1); again = true; }
       }
     }
-    for (const d of ok) {
-      const P = d.phys, M = Object.assign({}, P, {
-        id: d.id, name: d.name, drive: d.drive, cat: d.cat, ord: d.ord != null ? d.ord : 0, kit: true, def: d, sndP: d.snd, stats: Object.assign({}, d.stats),
-        body: d.id,   // (the renderer's body: its own, from its look (the render kit; a generic kit hatch while its look is null))
-        parts: expandParts(d.parts, P), field: d.field ? d.field.slice() : null,
-      });
-      for (const k of ['fieldN', 'num', 'glb', 'credit', 'retired', 'tank']) if (d[k] != null) M[k] = d[k];
-      if (d.fill) M.fill = d.fill.slice();
-      if (d.trailer) M.trailer = d.trailer;   // (its semi-trailer: Car.tl)
-      // the AI's room for a big vehicle (unless the def sets its own): the edge margin, the passing offset, the follow gap (centre to
-      // centre), how far to its side a car counts as in its way and as one to follow (the hard-coded 3.2 / 2.1 for the others)
-      if (P.aiEdge == null) M.aiEdge = Math.max(1.25, 0.43 * P.wid + 0.5);
-      if (P.aiPass == null) M.aiPass = Math.max(3.3, P.wid + 1.5);
-      if (P.aiGap == null) M.aiGap = Math.max(3, P.len - 0.2);
-      if (P.aiLat == null) M.aiLat = Math.max(3.2, P.wid + 1.8);
-      if (P.aiFol == null) M.aiFol = Math.max(2.1, P.wid + 0.1);
-      const wr = M.redline * TAU / 60;   // (as the loop at the models)
-      M.Tmax = M.kw * 1000 / (wr * tqShape(1.0));
-      ARC[M.id] = { amax: d.arc.amax, kv: d.arc.kv, bscale: d.arc.bscale != null ? d.arc.bscale : 1, rmin: d.arc.rmin };
-      CSP[M.id] = Object.assign({}, d.csp);
-      if (CAREER.car[M.id] == null) CAREER.car[M.id] = d.price;   // (the table's real price first: CAREER)
-      MODELS.push(M);
-    }
+    for (const d of ok) MODELS.push(modelOf(d));
     // patch defs, in order: onto a vehicle registered by now
     for (const d of DEFS) {
       if (!isObj(d) || !d.patch) continue;
@@ -9463,6 +9526,54 @@ const Core = (function () {
     }
   }
   registerVehicles();
+  /* ---------------------------------------------------------------------
+     TRAFFIC-ONLY VEHICLES (docs/promet-juzna-amerika.md): js/promet/<id>.js, loaded before this file as the cars. Each pushes one def onto
+     PROMET_DEFS: a vehicle def as a car's (the same checks, defBad: its physics, part table, look) with traffic: 'ja' (the set: 'ja' the
+     South American tracks' traffic) and colors (its paints in traffic: 1-8, none black or very dark). Never in MODELS: not in the garage,
+     the menus, the career or the fields. Its model goes to PROMET; Traffic takes them for the cars on a track of that set, a hit one gets
+     a full Car of its model (its damage, its parts off, a wheel torn off: Traffic._dent).
+     --------------------------------------------------------------------- */
+  const PROMET_SETS = {   // one line per region (docs/promet-regije.md): its countries as in the tracks' English names ("Place, Country")
+    ja: ['Argentina', 'Bolivia', 'Brazil', 'Chile', 'Colombia', 'Ecuador', 'Paraguay', 'Peru', 'Uruguay', 'Venezuela'],
+    sam: ['USA', 'Canada'],
+    kar: ['Mexico', 'Panama', 'Costa Rica', 'El Salvador', 'Jamaica', 'Saint Lucia'],
+    zev: ['England', 'Wales', 'Scotland', 'Ireland', 'France', 'Belgium', 'Netherlands', 'Germany', 'Austria', 'Switzerland', 'Monaco', 'Andorra'],
+    jev: ['Italy', 'Spain', 'Portugal', 'Slovenia'],
+    sev: ['Denmark', 'Finland', 'Sweden', 'Norway'],
+    vev: ['Czechia', 'Slovakia', 'Poland', 'Romania', 'Montenegro', 'Bosnia and Herzegovina', 'Albania'],
+    kav: ['Latvia', 'Russia', 'Georgia', 'Armenia', 'Kazakhstan', 'Uzbekistan'],
+    bv: ['United Arab Emirates', 'Qatar', 'Bahrain', 'Turkey', 'Morocco', 'Algeria', 'Tunisia'],
+    afr: ['Kenya', 'Uganda', 'Tanzania', 'South Africa', 'Angola', 'Madagascar', 'Mauritius', 'Cape Verde'],
+    vaz: ['Japan', 'South Korea', 'China'],
+    jaz: ['India', 'Sri Lanka', 'Bhutan', 'Vietnam', 'Thailand', 'Malaysia', 'Indonesia', 'Philippines'],
+    oce: ['Australia', 'Papua New Guinea', 'Fiji', 'Samoa', 'Palau'],
+  };
+  const PROMET = [], PROMET_SKIPPED = [];
+  const pmDark = (c) => { const r = (c >> 16 & 255) / 255, g = (c >> 8 & 255) / 255, b = (c & 255) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.22 || Math.max(r, g, b) < 0.3; };
+  function prometBad(d) {
+    if (!isObj(d)) return 'not an object';
+    if (!PROMET_SETS[d.traffic]) return 'traffic not one of ' + Object.keys(PROMET_SETS).join(' ');
+    const C = d.colors; if (!Array.isArray(C) || !C.length || C.length > 8 || !C.every(c => Number.isInteger(c) && c >= 0 && c <= 0xffffff)) return 'colors: 1-8 paints (0xrrggbb)';
+    if (C.some(pmDark)) return 'colors: no black or very dark paint';
+    const e = Object.assign({}, d); delete e.traffic; delete e.colors;
+    return defBad(e) || (MODELS.some(m => m.id === d.id) || PROMET.some(m => m.id === d.id) ? 'id ' + d.id + ' taken' : BODY_KEYS.indexOf(d.id) >= 0 ? 'id ' + d.id + ' is a body name' : '');
+  }
+  // (again after a region's scripts came in, the game's prometLoad: only the defs pushed since the last time; the node tests have them all at once)
+  let pmDefsN = 0;
+  function registerPromet() {
+    const DS = typeof PROMET_DEFS !== 'undefined' ? PROMET_DEFS : [], add = DS.slice(pmDefsN); pmDefsN = DS.length;
+    for (const d of add) {
+      const why = prometBad(d);
+      if (why) { PROMET_SKIPPED.push({ id: d && d.id, why }); if (typeof console !== 'undefined') console.warn('traffic vehicle ' + (d && d.id) + ' skipped: ' + why); continue; }
+      const M = modelOf(d, true); M.traffic = d.traffic; M.colors = d.colors.slice(); M.field = null; PROMET.push(M);
+    }
+  }
+  registerPromet();
+  // the traffic-only models of a track's traffic (its country, the last part of its name: a set's), none elsewhere
+  const pmCountry = (def) => { const n = String((def.en && def.en.name) || def.name || ''), k = n.lastIndexOf(','); return k >= 0 ? n.slice(k + 1).trim() : ''; };
+  const prometOf = (T) => { const cn = pmCountry(T.def); return PROMET.filter(M => PROMET_SETS[M.traffic].indexOf(cn) >= 0); };
+  // the regions (PROMET_SETS' keys) of a track's country: whose vehicles the page loads before a race there (game.js prometLoad, docs/promet-regije.md)
+  const prometKeys = (def) => { const cn = def ? pmCountry(def) : ''; return cn ? Object.keys(PROMET_SETS).filter(k => PROMET_SETS[k].indexOf(cn) >= 0) : []; };
 
   // the drag race's straights (js/zabava/drag.js, docs/drag-dirka.md): per real track, where the start line is (s, m along the lap) and
   // how far each lane is from the centre line (lane, m: the player's car on the right, the rival's on the left); the lanes run along the
@@ -9496,7 +9607,7 @@ const Core = (function () {
     return q;
   }
 
-  return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, ASSISTS, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
     TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };

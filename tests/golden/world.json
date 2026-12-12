@@ -1,15 +1,15 @@
 {
  "pikes": {
-  "meshes": 766,
-  "verts": 1925040,
+  "meshes": 769,
+  "verts": 1929926,
   "instances": 474,
   "props": 352,
   "crowd": 428,
-  "world": "4d2980df",
+  "world": "a6ce6671",
   "propsHash": "fed9419e",
   "floor": "67c951b5/12544",
   "groups": {
-   "-:MeshLambertMaterial": "2d782edb",
+   "-:MeshLambertMaterial": "a5d0f4ce",
    "-:MeshPhongMaterial": "4ac314c4",
    "-:MeshBasicMaterial": "f70e7790",
    "pkFlags:MeshLambertMaterial": "94ce39c",
@@ -26,8 +26,8 @@
    "pkCloudSea:ShaderMaterial": "714d7305",
    "pkSmoke:ShaderMaterial": "186acc3",
    "pkSplitBoard:MeshBasicMaterial": "7e05cac9",
-   "rob:MeshLambertMaterial": "1d24dc63",
-   "ao:MeshBasicMaterial": "d9446f28",
+   "rob:MeshLambertMaterial": "e62d02e1",
+   "ao:MeshBasicMaterial": "a648ac48",
    "tyremarks:MeshBasicMaterial": "4a574421",
    "sceneThings:MeshLambertMaterial": "e491568b",
    "people:MeshLambertMaterial": "214e656",
@@ -35,16 +35,16 @@
   }
  },
  "pikesg": {
-  "meshes": 797,
-  "verts": 2171851,
+  "meshes": 822,
+  "verts": 2242832,
   "instances": 459,
   "props": 352,
   "crowd": 413,
-  "world": "151bb9",
+  "world": "93ee37fc",
   "propsHash": "fed9419e",
   "floor": "67c951b5/12544",
   "groups": {
-   "-:MeshLambertMaterial": "b3626318",
+   "-:MeshLambertMaterial": "22925ca9",
    "-:MeshPhongMaterial": "86e53051",
    "-:MeshBasicMaterial": "f70e7790",
    "pkFlags:MeshLambertMaterial": "94ce39c",
@@ -63,8 +63,8 @@
    "pkSmoke:ShaderMaterial": "186acc3",
    "pkWaterTruck:MeshLambertMaterial": "6dcf2416",
    "pkSpray:ShaderMaterial": "63b596e6",
-   "rob:MeshLambertMaterial": "a43d12",
-   "ao:MeshBasicMaterial": "9c8fe09f",
+   "rob:MeshLambertMaterial": "4600548f",
+   "ao:MeshBasicMaterial": "dcd7a3f",
    "sceneThings:MeshLambertMaterial": "7ed2efb7",
    "people:MeshLambertMaterial": "14ba14b"
   }
@@ -1858,6 +1858,25 @@
    "life:MeshLambertMaterial": "94256f96",
    "lifeShadow:MeshBasicMaterial": "3b3c4e52",
    "life:MeshBasicMaterial": "3e807523"
+  }
+ },
+ "giza": {
+  "meshes": 491,
+  "verts": 402034,
+  "instances": 537,
+  "props": 0,
+  "crowd": 60,
+  "world": "2f5d7dec",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshLambertMaterial": "f073d4c",
+   "crowd:MeshLambertMaterial": "3df0fac1",
+   "ao:MeshBasicMaterial": "34f090c5",
+   "tyremarks:MeshBasicMaterial": "6a649add",
+   "roadwear:MeshLambertMaterial": "eb10ad87",
+   "life:MeshLambertMaterial": "c908214d",
+   "life:MeshBasicMaterial": "41a56da8"
   }
  },
  "envalira": {
