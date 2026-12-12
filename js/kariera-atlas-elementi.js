@@ -20,6 +20,41 @@
   // the people (simple figures): the legs, the skin, the shirts
   const LEGS = [.27, .3, .4], SKIN = [.86, .7, .56], SHIRT = [[.85, .3, .26], [.3, .5, .85], [.95, .78, .3], [.94, .94, .92], [.2, .62, .52], [.92, .55, .25], [.86, .5, .74]];
 
+  /* (temporary, the look's trial, ?videz=a|b|c: a the plan's palette, b + contact shadows and longer shadows, c + filmic tones; without the
+     parameter all as before. The atlas scripts read window.AtlasVidez) */
+  const VZ = (() => { try { const v = new URLSearchParams(location.search).get('videz'); return v === 'a' || v === 'b' || v === 'c' ? v : ''; } catch (e) { return ''; } })();
+  function hsv(r, g, b) { const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); let h = 0;
+    if (d > 1e-6) h = 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    return [h, mx > 0 ? d / mx : 0, mx]; }
+  function rgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c, t = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h / 60) % 6];
+    return [t[0] + m, t[1] + m, t[2] + m]; }
+  const pw = (v, K) => { let i = 1; while (i < K.length - 1 && v > K[i][0]) i++; const a = K[i - 1], b = K[i]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); };
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // a diorama's colour as the plan has it (the grass olive, the paving light grey, no pure white, less saturation): up a top face, keep a car's
+  // (the cars stay light), far on the map (more light there: the paving lighter)
+  const UPN = [[0, 0], [.2, .2], [.3, .34], [.45, .38], [.95, .5]], UPF = [[0, 0], [.2, .2], [.3, .32], [.45, .42], [.95, .64]];
+  function tone(r, g, b, up, keep, far) {
+    let [h, s, v] = hsv(r, g, b);
+    if (keep) { s *= .85; if (up && v > .5) v = .5 + (v - .5) * (far ? .4 : .12); }
+    else if (s < .14) { const w = up ? pw(v, far ? UPF : UPN) : v > .74 ? .74 + (v - .74) * .55 : v, k = v > 0 ? w / v : 1; return up ? [r * k * .97, g * k, b * k * 1.04] : [r * k, g * k, b * k]; }
+    else if (h >= 60 && h < 140 && s > .2) { s *= .55; v *= .7; }
+    else if (h >= 140 && h <= 185 && s > .2) { s *= .7; v *= .7; }
+    else { s *= .72; if (v > .6) v = .6 + (v - .6) * .55; }
+    return rgb(h, s, v);
+  }
+  // the map's greens (the meadows, the woods): cooler, less saturated, the dark ones a little lighter; the rest muted
+  function green(h, s, v) { const t = sm(48, 66, h) * (1 - sm(170, 190, h)) * sm(.08, .2, s); return rgb(h + (132 - h) * .42 * t, s * (1 - .32 * t), v + (.36 - v) * .25 * t); }
+  const gnd = (r, g, b) => { const c = hsv(r, g, b); if (c[1] < .15 && c[2] > .7) { const k = (.7 + (c[2] - .7) * .5) / c[2]; return [r * k, g * k, b * k]; }   // (the snow, the light rock: no pure white)
+    const q = green(c[0], c[1], c[2]), d = hsv(q[0], q[1], q[2]), t = sm(178, 194, d[0]) * (1 - sm(250, 265, d[0])) * sm(.25, .4, d[1]);   // (the sea, the lake: greyer blue, as the plan)
+    return t > 0 ? rgb(d[0], d[1] * (1 - .3 * t), d[2]) : q; };
+  function mapCol(c) {   // (the map's buildings and trees: the whites light grey, the red roofs brownish, the rest muted)
+    const [h, s, v] = hsv(c[0], c[1], c[2]);
+    if (s < .15) { const k = v > .7 ? (.7 + (v - .7) * .45) / v : 1; return [c[0] * k * .98, c[1] * k, c[2] * k * 1.02]; }
+    if (h >= 60 && h <= 185 && s > .2) return green(h, s, v);
+    return rgb(h, s * .78, v > .5 ? .5 + (v - .5) * .5 : v);
+  }
+  window.AtlasVidez = { v: VZ, tone, gnd, map: mapCol };
+
   function kit() {
     const P = [], N = [], C = [], I = [];
     let E = { x: 0, y: 0, z: 0, c: 1, s: 0, k: 1 }, L = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };   // (L: the turns about a point, composed: a car's boxes inside the car's turn)
@@ -103,8 +138,9 @@
     const tr = (x, z, s, col) => { s = s || 1; bx(x, 0, z, .5 * s, 1.6 * s, .5 * s, TRUNK); lathe(x, 1.2 * s, z, [[.4 * s, 0], [1.7 * s, .9 * s], [1.6 * s, 2.2 * s], [.5 * s, 3.2 * s], [0, 3.4 * s]], 6, col || TREE); };
     const pn = (x, z, s) => { s = s || 1; lathe(x, 0, z, [[1.5 * s, .6 * s], [0, 6.5 * s]], 6, HEDGE); };
     // a car (body and cabin), its length along its own x; turned by ry
-    function car(x, z, ry, col, l) { l = l || 4.4; rot(x, z, ry, () => { bx(x, .2, z, l, .8, 1.8, col); bx(x - l * .06, 1, z, l * .5, .6, 1.6, GLS, col); }); }
-    function van(x, z, ry, col, l) { l = l || 5.6; rot(x, z, ry, () => { bx(x, .25, z, l, 2, 2, col); bx(x + l / 2 - .5, 1.2, z, .9, .8, 1.9, GLS, col); }); }
+    const KR = [], keep = (f) => { const o = P.length / 3; f(); KR.push(o, P.length / 3); };   // (the cars' vertices, from, to: ?videz keeps them light)
+    function car(x, z, ry, col, l) { l = l || 4.4; keep(() => rot(x, z, ry, () => { bx(x, .2, z, l, .8, 1.8, col); bx(x - l * .06, 1, z, l * .5, .6, 1.6, GLS, col); })); }
+    function van(x, z, ry, col, l) { l = l || 5.6; keep(() => rot(x, z, ry, () => { bx(x, .25, z, l, 2, 2, col); bx(x + l / 2 - .5, 1.2, z, .9, .8, 1.9, GLS, col); })); }
     function lamp(x, z, h) { h = h || 6; bx(x, 0, z, .2, h, .2, DSTEEL); bx(x + .5, h - .1, z, 1, .2, .4, WH); }
     function fence(x1, z1, x2, z2, h, col) { const l = Math.hypot(x2 - x1, z2 - z1); bx((x1 + x2) / 2, 0, (z1 + z2) / 2, l, h || 1.2, .12, col || DSTEEL, null, Math.atan2(z2 - z1, x2 - x1)); }
     function hedge(x1, z1, x2, z2) { const l = Math.hypot(x2 - x1, z2 - z1); bx((x1 + x2) / 2, 0, (z1 + z2) / 2, l, 1.4, 1.2, HEDGE, null, Math.atan2(z2 - z1, x2 - x1)); }
@@ -126,7 +162,7 @@
       for (const s of [-1, 1]) { bx(x + s * (len / 2 + 1), 0, back, .35, y + 5, .35, STEEL); bx(x + s * (len / 2 + 1), y + 4.6, back + .3, 2.2, 1.2, .5, WH, STEEL); }   // (the floodlights)
     }
     // a lorry: the cab (its colour, never dark) and a white box trailer, along its own x (the cab at +x)
-    function truck(x, z, ry, col, l) { l = l || 10; rot(x, z, ry, () => { bx(x - .6, 0, z, l - 1.6, .55, 2, [.3, .31, .34]); bx(x - 1.3, .55, z, l - 2.6, 2.7, 2.4, WH); bx(x + l / 2 - 1.1, .3, z, 2.2, 2.5, 2.4, col); bx(x + l / 2 - .02, 1.55, z, .1, .9, 2.1, GLS); }); }
+    function truck(x, z, ry, col, l) { l = l || 10; keep(() => rot(x, z, ry, () => { bx(x - .6, 0, z, l - 1.6, .55, 2, [.3, .31, .34]); bx(x - 1.3, .55, z, l - 2.6, 2.7, 2.4, WH); bx(x + l / 2 - 1.1, .3, z, 2.2, 2.5, 2.4, col); bx(x + l / 2 - .02, 1.55, z, .1, .9, 2.1, GLS); })); }
     function stripes(x, z, w, d, n, col, along) {   // painted bars (the crossings, the parking bays, the chequers)
       for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; if (along) ar(x + t * w, z, w / n * .5, d, col, .06); else ar(x, z + t * d, w, d / n * .5, col, .06); }
     }
@@ -135,13 +171,13 @@
       bx(0, -.6, 0, w + .8, .6, d + .8, OFF, col || LAWN);
       if (skirt > .6) bx(0, -skirt, 0, w + 1.6, skirt - .6, d + 1.6, [.42, .47, .32]);   // (on a slope: the earth under the slab)
     }
-    return { P, N, C, I, set: (e) => { E = e; }, lod: (far) => { S.far = !!far; }, man, tent, stand, truck, bx, ar, disc, ring, lathe, cy, gb, hp, vault, tr, pn, car, van, lamp, fence, hedge, flag, stripes, slab, face, rot };
+    return { P, N, C, I, KR, keep, set: (e) => { E = e; }, lod: (far) => { S.far = !!far; }, man, tent, stand, truck, bx, ar, disc, ring, lathe, cy, gb, hp, vault, tr, pn, car, van, lamp, fence, hedge, flag, stripes, slab, face, rot };
   }
 
   // a tanker (the airfield's fuel truck, the depot's tanker): the chassis, the tank (a box under a half cylinder), the cab at +x; turned by r
   function tank(K, x, z, r, cab, body, l) {
-    l = l || 7; K.rot(x, z, r, () => { K.bx(x - .2, 0, z, l, .55, 2, [.3, .31, .34]); K.bx(x - 1.3, .55, z, l - 2.8, .75, 2.1, body); K.vault(x - 1.3, 1.3, z, l - 2.8, 1.05, body, 8, body);
-      K.bx(x + l / 2 - 1.2, .3, z, 2, 2.35, 2.3, cab); K.bx(x + l / 2 - .17, 1.45, z, .08, .8, 2, GLS); K.bx(x - 1.3, 2.35, z, l - 3.4, .12, .5, STEEL); });
+    l = l || 7; K.keep(() => K.rot(x, z, r, () => { K.bx(x - .2, 0, z, l, .55, 2, [.3, .31, .34]); K.bx(x - 1.3, .55, z, l - 2.8, .75, 2.1, body); K.vault(x - 1.3, 1.3, z, l - 2.8, 1.05, body, 8, body);
+      K.bx(x + l / 2 - 1.2, .3, z, 2, 2.35, 2.3, cab); K.bx(x + l / 2 - .17, 1.45, z, .08, .8, 2, GLS); K.bx(x - 1.3, 2.35, z, l - 3.4, .12, .5, STEEL); }));
   }
 
   /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
@@ -487,6 +523,10 @@
       let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);
       top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: e.w * k, d: e.d * k, az: e.az, pitch: e.pitch || 38 };
     }
+    if (VZ) {   // (?videz: the plan's palette over the vertex colours; the cars keep their light colours)
+      const kp = new Uint8Array(K.C.length / 3); for (let i = 0; i < K.KR.length; i += 2) kp.fill(1, K.KR[i], K.KR[i + 1]);
+      for (let i = 0, o = 0; i < kp.length; i++, o += 3) { const c = tone(K.C[o], K.C[o + 1], K.C[o + 2], Math.abs(K.N[o + 1]) > .7, kp[i], v === 2); K.C[o] = c[0]; K.C[o + 1] = c[1]; K.C[o + 2] = c[2]; }
+    }
     const g = new T3.BufferGeometry();
     g.setAttribute('position', new T3.Float32BufferAttribute(K.P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(K.N, 3));
     g.setAttribute('color', new T3.Float32BufferAttribute(K.C, 3)); g.setIndex(K.I); g.setAttribute('aBase', new T3.Float32BufferAttribute(bases, 1));
@@ -494,6 +534,12 @@
     mat.onBeforeCompile = (sh) => {   // (the contact shadow: the walls darken down to the ground, as the plan's soft shading; per pixel, no more vertices)
       sh.vertexShader = 'attribute float aBase;\nvarying vec2 vAo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAo = vec2(position.y - aBase, abs(normal.y));');
       sh.fragmentShader = 'varying vec2 vAo;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vAo.y > .5 ? 1. : mix(.6, 1., smoothstep(0., .7, vAo.x));');
+      const ao = mat.userData.ao;   // (?videz b, c: the close view's contact shadows, baked once from above, js/kariera-atlas-blizu.js: the ground darkens by the objects)
+      if (ao) {
+        sh.uniforms.aoM = { value: ao.tex }; sh.uniforms.aoT = { value: ao.T }; sh.uniforms.aoP = { value: ao.P };
+        sh.vertexShader = 'varying vec2 vXZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ = position.xz;');
+        sh.fragmentShader = 'uniform sampler2D aoM;\nuniform vec4 aoT;\nuniform vec2 aoP;\nvarying vec2 vXZ;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (vAo.y > .5 && vAo.x < aoP.x) diffuseColor.rgb *= 1. - aoP.y * texture2D(aoM, (vXZ - aoT.xy) * aoT.zw).r;');
+      }
     };
     const mesh = new T3.Mesh(g, mat); mesh.frustumCulled = false;
     return { mesh, verts: K.P.length / 3, top, info };

@@ -111,7 +111,7 @@
   // the ground's picture (2048 × 1024 over the grid's pixels): meadows, the mountains' forests, rock, snow, the sea with its beach, the lake; lit
   function groundTex(T3) {
     if (TEX) return TEX;
-    const f = fields(), TW = 2048, TH = 1024, d = new Uint8Array(TW * TH * 4), W = GU + 1;
+    const f = fields(), TW = 2048, TH = 1024, d = new Uint8Array(TW * TH * 4), W = GU + 1, AV = window.AtlasVidez, VZ = AV && AV.v;   // (VZ: temporary, ?videz)
     let k = 0, w0 = 0, w1 = 0, w2 = 0, w3 = 0, r = 0, g = 0, b = 0;
     const LOTS = (window.AtlasElementi && AtlasElementi.lots ? AtlasElementi.lots() : []).map(l => { const p = at(l.id), w = p.x == null ? toWorld(p.u, p.v) : [p.x, 0, p.z]; return { x: w[0] + l.dx, z: w[2] + l.dz, hw: l.hw, hd: l.hd }; });   // (the places' lawns: no rectangles)
     const B = (A) => A[k] * w0 + A[k + 1] * w1 + A[k + W] * w2 + A[k + W + 1] * w3;
@@ -155,7 +155,7 @@
           const xa = wx + (vnoise(h * .08, wx * .05) - .5) * 3, za = wz + (vnoise(h * .08 + 7, wz * .05) - .5) * 3;
           const gA = rel(xa, h), gB = rel(za + 31, h), g0 = gA * wa + gB * (1 - wa);
           const dl = clamp(((rel(xa + .3, h) - gA) * -SUN[0] * wa - (rel(za + 31.3, h) - gB) * SUN[2] * (1 - wa)) / .3 * .16, -.3, .3) * sp;
-          mix(.5 + .06 * st, .5 + .05 * st, .41 + .03 * st, c.al);   // (alpine grass: dry, olive and pale)
+          if (VZ) mix(.41 + .05 * st, .45 + .05 * st, .45 + .03 * st, c.al); else mix(.5 + .06 * st, .5 + .05 * st, .41 + .03 * st, c.al);   // (alpine grass: dry, olive and pale; ?videz: grey blue, as the plan's ranges)
           mix(.17 * fc, .235 * fc, .2 * fc, c.fa);
           const rc = (.8 + .3 * g0) * (.94 + .1 * st); mix(.47 * rc, .49 * rc, .52 * rc, c.ra);   // (the rock: pale grey, the gullies darker)
           const pn = vnoise(wx * .22 + 4, wz * .3 - 2) * .7 + n1 * .3;   // (the snow: whole high up, in patches near its line, down the gullies on the faces)
@@ -170,6 +170,7 @@
           if (s > -3) { const t = step(0, 120, s), q = Math.pow(t, .5), wv = (n3 - .5) * .02; mix(lerp(.24, .08, q) + wv, lerp(.46, .19, q) + wv, lerp(.5, .28, q) + wv, step(-3, 2, s)); mix(.06, .12, .19, step(60, 300, s) * .85); mix(.6, .7, .72, (1 - step(1, 4, s)) * step(-2, 1, s) * (.2 + n2 * .25)); }
         }
         const hz = step(270, 60, fv); mix(.27, .31, .38, Math.pow(hz, 1.5) * .72 * (1 - .4 * sa));   // (the far ranges: dark and blue in the haze, as the plan)
+        if (VZ) { const q = AV.gnd(r, g, b); r = q[0]; g = q[1]; b = q[2]; }   // (?videz: the meadows and the woods olive and muted, as the plan)
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
@@ -261,7 +262,7 @@
       uniforms: { map: { value: groundTex(T3) }, shd: shdU, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
       vertexShader: 'varying vec2 vP; varying float vD, vY; void main() { vP = position.xz; vY = position.y; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform sampler2D map, shd; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float rz = vP.y - ' + G(CZ) + ', ry = vY - ' + G(CY) + ', cy = ry * ' + G(CS) + ' - rz * ' + G(SN) + ', cz = -ry * ' + G(SN) + ' - rz * ' + G(CS) +
-        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; c *= mix(vec3(.4, .46, .6), vec3(1.), texture2D(shd, tq).r); float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY); gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
+        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; c *= mix(vec3(.4, .46, .6), vec3(1.), texture2D(shd, tq).r); float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY); ' + (window.AtlasVidez && window.AtlasVidez.v ? '\n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\n' : '') + 'gl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
     })), null, 1);
     // the mesh's own height at a world point (the roads lie on the mesh, not on the finer grid)
     const Hm = (x, z) => {
@@ -312,7 +313,8 @@
     }
     strip(lineW(RAIL), .5, 5, .42, 1.6, true);
     const rg = new T3.BufferGeometry(); rg.setAttribute('position', new T3.Float32BufferAttribute(rp, 3)); rg.setAttribute('uv', new T3.Float32BufferAttribute(ru, 2)); rg.setIndex(ri);
-    add(new T3.Mesh(rg, new T3.MeshBasicMaterial({ map: roadTex(T3), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), null, 1);
+    const rm = add(new T3.Mesh(rg, new T3.MeshBasicMaterial({ map: roadTex(T3), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })), null, 1);
+    if (window.AtlasVidez && window.AtlasVidez.v) rm.material.color.setRGB(.74, .79, .8);   // (temporary, ?videz: the roads darker, as the plan's asphalt)
 
     /* the buildings of the places (boxes: walls; prisms: roofs; half spheres: the domes), the farmhouses, the bridge, the tunnel */
     const m4 = new T3.Matrix4(), q = new T3.Quaternion(), p3 = new T3.Vector3(), sc = new T3.Vector3(), cl = new T3.Color(), up = new T3.Vector3(0, 1, 0), rnd = rng(11);
@@ -407,6 +409,7 @@
       if (L.s > -20 || L.m > .3 || L.e < 1.35 || segD(u, v, RIVER) < 30 || onDio(u, v) || PLACES.some(p => Math.hypot(p.u - u, (p.v - v) * 1.6) < 110)) continue;
       const w = toWorld(u, v); boxes.push([w[0], w[1], w[2], 2.3, 1.4, 1.8, [.88, .85, .78], rnd() * 3, 1]); tops.push([w[0], w[1] + 1.4, w[2], 2.3, 1.8, rnd() < .7 ? [.66, .25, .17] : [.55, .25, .2], boxes[boxes.length - 1][7]]); n++;
     }
+    const AV = window.AtlasVidez, tc = (c) => { if (AV && AV.v) { const t = AV.map([c.r, c.g, c.b]); c.setRGB(t[0], t[1], t[2]); } return c; };   // (temporary, ?videz: the whites light grey, the red roofs brownish, the greens olive)
     const bx = new T3.BoxGeometry(1, 1, 1); bx.translate(0, .5, 0);
     bx.setAttribute('aWin', new T3.InstancedBufferAttribute(new Float32Array(boxes.map(b => b[8] ? 1 : 0)), 1));   // (the farmhouses' windows: painted on their walls in the shader, no more vertices)
     const wm = lam({ color: 0xffffff });
@@ -416,15 +419,15 @@
         if (vWin.x > .5 && vWin.y < .5) { float nw = vWin.z > .5 ? 2. : 1., c = fract(vWinUv.x * nw); float wn = step(.3, c) * step(c, .7) * step(.5, vWinUv.y) * step(vWinUv.y, .74); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .24, .3), wn); }`);
     };
     const walls = new T3.InstancedMesh(bx, wm, boxes.length); walls.frustumCulled = false;
-    boxes.forEach(([x, y, z, w, h, d, c, a], i) => { walls.setMatrixAt(i, m4.compose(p3.set(x, y - .3, z), q.setFromAxisAngle(up, a || 0), sc.set(w, h + .3, d))); walls.setColorAt(i, cl.setRGB(c[0], c[1], c[2])); });
+    boxes.forEach(([x, y, z, w, h, d, c, a], i) => { walls.setMatrixAt(i, m4.compose(p3.set(x, y - .3, z), q.setFromAxisAngle(up, a || 0), sc.set(w, h + .3, d))); walls.setColorAt(i, tc(cl.setRGB(c[0], c[1], c[2]))); });
     add(walls, boxes.length);
     const pr = new T3.CylinderGeometry(.5, .5, 1, 3, 1); pr.rotateZ(PI / 2); pr.rotateX(PI / 2); pr.rotateY(PI / 2); pr.scale(1, .6, 1.15); pr.translate(0, .25, 0);
     const roofs = new T3.InstancedMesh(pr, lam({ color: 0xffffff }), tops.length); roofs.frustumCulled = false;
-    tops.forEach(([x, y, z, w, d, c, a], i) => { roofs.setMatrixAt(i, m4.compose(p3.set(x, y, z), q.setFromAxisAngle(up, (typeof a === 'number' ? a : 0)), sc.set(w * 1.06, Math.min(w, d) * .55, d * 1.06))); roofs.setColorAt(i, cl.setRGB(c[0], c[1], c[2])); });
+    tops.forEach(([x, y, z, w, d, c, a], i) => { roofs.setMatrixAt(i, m4.compose(p3.set(x, y, z), q.setFromAxisAngle(up, (typeof a === 'number' ? a : 0)), sc.set(w * 1.06, Math.min(w, d) * .55, d * 1.06))); roofs.setColorAt(i, tc(cl.setRGB(c[0], c[1], c[2]))); });
     add(roofs, tops.length);
     const hs = new T3.SphereGeometry(1, 10, 4, 0, PI * 2, 0, PI / 2);
     const dm = new T3.InstancedMesh(hs, lam({ color: 0xffffff }), domes.length); dm.frustumCulled = false;
-    domes.forEach(([x, y, z, r, h, c], i) => { dm.setMatrixAt(i, m4.compose(p3.set(x, y, z), q.identity(), sc.set(r, h, r))); dm.setColorAt(i, cl.setRGB(c[0], c[1], c[2])); });
+    domes.forEach(([x, y, z, r, h, c], i) => { dm.setMatrixAt(i, m4.compose(p3.set(x, y, z), q.identity(), sc.set(r, h, r))); dm.setColorAt(i, tc(cl.setRGB(c[0], c[1], c[2]))); });
     add(dm, domes.length);
 
     /* the trees: round ones in groups on the plain, pines on the mountains' edges */
@@ -436,7 +439,7 @@
       if (n >= NR || !free(u, v)) return;
       const w = toWorld(u, v), s = lerp(.95, 1.5, rnd()) * (big || 1);
       round.setMatrixAt(n, m4.compose(p3.set(w[0], w[1] - .3, w[2]), q.identity(), sc.set(s, s * 1.05, s)));
-      { const k = rnd(), y = rnd() < .18 ? .04 : 0; round.setColorAt(n, cl.setRGB(lerp(.11, .19, k) + y, lerp(.21, .31, k) + y * .6, lerp(.1, .15, k))); } n++;
+      { const k = rnd(), y = rnd() < .18 ? .04 : 0; round.setColorAt(n, tc(cl.setRGB(lerp(.11, .19, k) + y, lerp(.21, .31, k) + y * .6, lerp(.1, .15, k)))); } n++;
     };
     for (const [cu, cv, r, k] of WOODS) for (let i = 0, t = 0; i < k * 2.3 && t < k * 9; t++) { const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * r; const before = n; tree(cu + Math.cos(a) * d, cv + Math.sin(a) * d * .55); if (n > before) i++; }
     for (let t = 0; n < NR && t < 4000; t++) tree(lerp(-300, 2200, rnd()), lerp(360, 1300, rnd()));
@@ -451,7 +454,7 @@
       const sp = scr(u, v, hh); if (ROADS.some(r => segD(sp[0], sp[1], r.p) < 9) || PLACES.some(p => Math.hypot(p.u - sp[0], (p.v - sp[1]) * 1.3) < 34)) continue;
       const w = flat(u, v), h = lerp(2.1, 3.5, rnd()), k = rnd();
       pines.setMatrixAt(m, m4.compose(p3.set(w[0], hh - .25, w[1]), q.setFromAxisAngle(up, rnd() * 6.28), sc.set(h * .3, h, h * .3)));
-      pines.setColorAt(m, cl.setRGB(lerp(.075, .12, k), lerp(.15, .215, k), lerp(.13, .17, k))); m++;
+      pines.setColorAt(m, tc(cl.setRGB(lerp(.075, .12, k), lerp(.15, .215, k), lerp(.13, .17, k)))); m++;
     }
     pines.count = m; add(pines, m);
     shdU.value = shadowTex(T3, casts, H);
@@ -477,7 +480,8 @@
   function shadowTex(T3, meshes, Hf) {
     const CW = 2048, CH = 1024, mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
     const S = mk(), A = mk(), s = S.getContext('2d'), a = A.getContext('2d'); s.fillStyle = a.fillStyle = '#000';
-    const sl = Math.hypot(SUN[0], SUN[2]), hx = -SUN[0] / sl, hz = -SUN[2] / sl, k = sl / SUN[1];   // (the shadow's way on the ground; its length per metre of height)
+    const VB = window.AtlasVidez && /^[bc]$/.test(window.AtlasVidez.v), SD = VB ? [-.8, .34, -.26] : SUN;   // (temporary, ?videz b, c: lower, from behind on the left: longer shadows towards the viewer, to the right, as the plan)
+    const sl = Math.hypot(SD[0], SD[2]), hx = -SD[0] / sl, hz = -SD[2] / sl, k = sl / SD[1];   // (the shadow's way on the ground; its length per metre of height)
     const cv = (x, y, z) => { const ry = y - CY, rz = z - CZ, cy = ry * CS - rz * SN, cz = -ry * SN - rz * CS; return [((x / (cz * TY * AS) + 1) * 960 - U0) / (U1 - U0) * CW, ((1 - cy / (cz * TY)) * 540 - V0) / (V1 - V0) * CH]; };
     const lay = (x, y, z) => { const g = Hf(x, z), t = Math.max(0, y - g) * k, X = x + hx * t, Z = z + hz * t; return cv(X, Hf(X, Z), Z); };
     const poly = (c, pts) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fill(); };
@@ -491,7 +495,7 @@
         if (tree) {
           const e = M.elements, x = e[12], y = e[13], z = e[14], r = Math.hypot(e[0], e[1], e[2]), h = Math.hypot(e[4], e[5], e[6]), cone = !g.parameters || g.parameters.radialSegments === 5;
           const cy = cone ? y + h * .45 : y + h, rr = cone ? r * .9 : r * .95, c0 = lay(x, cy, z), pts = [];
-          for (let i = 0; i < 12; i++) { const t = i / 12 * PI * 2, ax = Math.cos(t), az = Math.sin(t), L = 1 + (1 / SUN[1] - 1) * ax * ax; void L; const ox = (hx * ax / SUN[1] - hz * az) * rr, oz = (hz * ax / SUN[1] + hx * az) * rr; pts.push(lay(x + ox + hx * (cy - y) * k, y, z + oz + hz * (cy - y) * k)); }
+          for (let i = 0; i < 12; i++) { const t = i / 12 * PI * 2, ax = Math.cos(t), az = Math.sin(t), L = 1 + (1 / SD[1] - 1) * ax * ax; void L; const ox = (hx * ax / SD[1] - hz * az) * rr, oz = (hz * ax / SD[1] + hx * az) * rr; pts.push(lay(x + ox + hx * (cy - y) * k, y, z + oz + hz * (cy - y) * k)); }
           void c0; poly(s, pts);
           const b = cv(x, y, z), rb = Math.max(1.2, Math.abs(cv(x + rr, y, z)[0] - b[0])); a.beginPath(); a.ellipse(b[0], b[1], rb, rb * .62, 0, 0, PI * 2); a.fill();
           continue;
@@ -505,7 +509,8 @@
       }
     }
     const c = mk(), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH);
-    x.filter = 'blur(2px)'; x.globalAlpha = .46; x.drawImage(S, 0, 0); x.filter = 'blur(4px)'; x.globalAlpha = .3; x.drawImage(A, 0, 0);
+    if (VB) { x.filter = 'blur(3px)'; x.globalAlpha = .58; x.drawImage(S, 0, 0); x.filter = 'blur(7px)'; x.globalAlpha = .5; x.drawImage(A, 0, 0); x.filter = 'blur(2px)'; x.globalAlpha = .24; x.drawImage(A, 0, 0); }
+    else { x.filter = 'blur(2px)'; x.globalAlpha = .46; x.drawImage(S, 0, 0); x.filter = 'blur(4px)'; x.globalAlpha = .3; x.drawImage(A, 0, 0); }
     const tx = new T3.CanvasTexture(c); tx.flipY = false; tx.minFilter = T3.LinearFilter; tx.generateMipmaps = false; return tx;
   }
   function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }

@@ -8,24 +8,57 @@
   'use strict';
   const RAD = Math.PI / 180;
 
+  /* (temporary, ?videz b, c: the contact shadows, baked once from above: every triangle higher than the ground drawn by its footprint, blurred
+     at two sizes; r: the slab's ground by the objects, g: the lawn by the slab; no pass, no draw call more. Its uniforms: the map, the
+     world's xz to its uv, the ground's height and the strength) */
+  function bakeAo(T3, d, inf, hw, hd) {
+    const k = inf.k, R = Math.max(hw, hd) * 1.25, x0 = inf.x - R, z0 = inf.z - R, N = 512, pm = N / (2 * R);
+    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+    const O = mk(), L = mk(), C = mk(), o = O.getContext('2d'), l = L.getContext('2d'), x = C.getContext('2d');
+    const g = d.mesh.geometry, P = g.attributes.position.array, I = g.index.array, hb = inf.base + .3 * k;
+    o.fillStyle = o.strokeStyle = '#f00'; o.lineWidth = 1.5;
+    for (let t = 0; t < I.length; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      if (Math.max(P[a + 1], P[b + 1], P[c + 1]) < hb) continue;   // (the ground's own paint, the slab: nothing to shade)
+      o.beginPath(); o.moveTo((P[a] - x0) * pm, (P[a + 2] - z0) * pm); o.lineTo((P[b] - x0) * pm, (P[b + 2] - z0) * pm); o.lineTo((P[c] - x0) * pm, (P[c + 2] - z0) * pm);
+      o.closePath(); o.fill(); o.stroke();   // (the walls are lines from above: the fences, the poles shade a little too)
+    }
+    l.fillStyle = '#0f0'; l.fillRect((inf.x - hw - x0) * pm, (inf.z - hd - z0) * pm, 2 * hw * pm, 2 * hd * pm);
+    x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.globalCompositeOperation = 'lighter';
+    x.filter = 'blur(' + (.6 * k * pm).toFixed(1) + 'px)'; x.globalAlpha = .5; x.drawImage(O, 0, 0);
+    x.filter = 'blur(' + (2.2 * k * pm).toFixed(1) + 'px)'; x.globalAlpha = .45; x.drawImage(O, 0, 0);
+    x.filter = 'blur(' + (2.5 * k * pm).toFixed(1) + 'px)'; x.globalAlpha = .8; x.drawImage(L, 0, 0);
+    const tex = new T3.CanvasTexture(C); tex.flipY = false; tex.minFilter = T3.LinearFilter; tex.generateMipmaps = false;
+    return { tex, T: new T3.Vector4(x0, z0, 1 / (2 * R), 1 / (2 * R)), P: new T3.Vector2(.25 * k, .85) };
+  }
+
   function build(T3, id) {
     const E = window.AtlasElementi;
     if (!E || !(E.NEAR || []).includes(id)) return null;   // (the huts and the places without a diorama: no close view)
     const d = E.build(T3, [{ id, x: 0, z: 0 }], () => 0, { v: 1, flat: true, all: true }), inf = d.info[id], top = d.top[id];
     if (!inf || !top) { d.mesh.geometry.dispose(); d.mesh.material.dispose(); return null; }
     const k = inf.k, y0 = inf.base - .6 * k, hw = inf.w / 2 + .4 * k, hd = inf.d / 2 + .4 * k, R0 = Math.hypot(hw, hd, top.y - y0);
+    const AV = window.AtlasVidez, VB = !!AV && (AV.v === 'b' || AV.v === 'c'), ao = VB ? bakeAo(T3, d, inf, hw, hd) : null;   // (temporary, ?videz)
+    if (ao) { const m = d.mesh.material, f = m.onBeforeCompile.toString() + 'ao'; m.userData.ao = ao; m.customProgramCacheKey = () => f; }
     const scene = new T3.Scene();
     scene.add(new T3.HemisphereLight(0xeef2f8, 0x6c7566, .82));
     // the sun from behind on the left (the pictures' shadows fall towards the front, to the right)
     const a = (inf.az || 0) * RAD, th = (inf.pitch || 38) * RAD, rx = Math.cos(a), rz = -Math.sin(a), fx = -Math.sin(a), fz = -Math.cos(a);
-    const sun = new T3.DirectionalLight(0xfff0dc, .78);
-    sun.position.set(inf.x + (fx * .75 - rx * .55) * R0 * 2, y0 + R0 * 2.2, inf.z + (fz * .75 - rz * .55) * R0 * 2);
+    const sun = new T3.DirectionalLight(0xfff0dc, VB ? 1 : .78);   // (?videz b, c: lower, ~32° instead of ~50°, the shadows longer; as bright on the tops)
+    sun.position.set(inf.x + (fx * .75 - rx * .55) * R0 * 2, y0 + R0 * (VB ? 1.16 : 2.2), inf.z + (fz * .75 - rz * .55) * R0 * 2);
     sun.target.position.set(inf.x, y0, inf.z); scene.add(sun, sun.target);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .02;
+    if (VB) sun.shadow.radius = 3;   // (?videz b, c: softer edges, js/kariera-atlas-zemljevid.js: PCF, which reads the radius)
     const sc = sun.shadow.camera, S = R0 * 1.25; sc.left = -S; sc.right = S; sc.top = S; sc.bottom = -S; sc.near = R0 * .5; sc.far = R0 * 6; sc.updateProjectionMatrix();
     d.mesh.castShadow = d.mesh.receiveShadow = true; scene.add(d.mesh);
     // the lawn round the slab: only its shadow (the page's colour behind the canvas, as the pictures' plain green)
-    const lawn = new T3.Mesh(new T3.PlaneGeometry(R0 * 12, R0 * 12), new T3.ShadowMaterial({ opacity: .3 }));
+    const lawn = new T3.Mesh(new T3.PlaneGeometry(R0 * 12, R0 * 12), new T3.ShadowMaterial({ opacity: VB ? .4 : .3 }));
+    if (ao) lawn.material.onBeforeCompile = (sh) => {   // (?videz b, c: the slab's soft contact shadow on the lawn round it)
+      sh.uniforms.aoM = { value: ao.tex }; sh.uniforms.aoT = { value: ao.T };
+      sh.vertexShader = 'varying vec2 vXZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ = (modelMatrix * vec4(position, 1.)).xz;');
+      sh.fragmentShader = 'uniform sampler2D aoM;\nuniform vec4 aoT;\nvarying vec2 vXZ;\n' + sh.fragmentShader.replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );',
+        'gl_FragColor = vec4( color, 1. - (1. - opacity * ( 1.0 - getShadowMask() )) * (1. - texture2D(aoM, (vXZ - aoT.xy) * aoT.zw).g) );');
+    };
     lawn.rotation.x = -Math.PI / 2; lawn.position.set(inf.x, y0, inf.z); lawn.receiveShadow = true; scene.add(lawn);
     const cam = new T3.PerspectiveCamera(30, 1, .1, 100), tgt = new T3.Vector3(inf.x, (y0 + top.y) / 2, inf.z), v = new T3.Vector3();
     const dir = new T3.Vector3(Math.sin(a) * Math.cos(th), Math.sin(th), Math.cos(a) * Math.cos(th));
@@ -48,6 +81,7 @@
     function dispose() {
       d.mesh.geometry.dispose(); d.mesh.material.dispose(); lawn.geometry.dispose(); lawn.material.dispose();
       if (sun.shadow.map) sun.shadow.map.dispose();
+      if (ao) ao.tex.dispose();
     }
     return { scene, cam, verts: d.verts, fit, dispose };
   }

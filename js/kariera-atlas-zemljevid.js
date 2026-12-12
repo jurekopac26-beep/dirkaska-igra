@@ -105,6 +105,13 @@
     R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
+    const VZ = window.AtlasVidez && window.AtlasVidez.v;   // (temporary, ?videz: the look's trial; c: the filmic tones)
+    if (VZ) e.classList.add('vz-' + VZ);
+    if (VZ === 'c') {   // (?videz c: ACES, then the plan's deeper tones: the darks a little deeper, not more coloured; the middle's contrast and the colour ACES takes there given back)
+      const SC = T3.ShaderChunk, K0 = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
+      SC.tonemapping_pars_fragment = SC.tonemapping_pars_fragment.replace(K0, 'vec3 CustomToneMapping( vec3 color ) { vec3 c = ACESFilmicToneMapping( color ); c = mix( c, c * c * ( 3. - 2. * c ), .2 ); float l = dot( c, vec3( .2126, .7152, .0722 ) ); return clamp( mix( vec3( l ), c, mix( .92, 1.2, smoothstep( .08, .32, l ) ) ), 0., 1. ); }');
+      r.toneMapping = T3.CustomToneMapping; r.toneMappingExposure = .95;
+    }
     const scene = R.scene = new T3.Scene(); scene.fog = new T3.Fog(0x586a7c, 250, 640);
     scene.add(new T3.HemisphereLight(0xe6ecf4, 0x6c7566, .8));
     const sun = new T3.DirectionalLight(0xfff0dc, .68); sun.position.set(-78, 50, 37); scene.add(sun);
@@ -202,7 +209,8 @@
     return loadBlizu().then(() => {
       if (!R || R.owner !== d || !d.isConnected || !window.AtlasBlizu) return;   // (closed while it loaded)
       const n = window.AtlasBlizu.build(window.THREE, id); if (!n) return;
-      R.near = n; R.vx = R.vz = 0; R.r.shadowMap.enabled = true; R.r.shadowMap.type = window.THREE.PCFSoftShadowMap;
+      R.near = n; R.vx = R.vz = 0; R.r.shadowMap.enabled = true;
+      R.r.shadowMap.type = window.AtlasVidez && /^[bc]$/.test(window.AtlasVidez.v) ? window.THREE.PCFShadowMap : window.THREE.PCFSoftShadowMap;   // (?videz b, c: PCF reads the shadow's radius)
       el.classList.add('near'); d.classList.add('near'); kick();
       if (d !== R.over) { R.mo = new MutationObserver(() => { if (!d.isConnected) shut(); }); R.mo.observe(el, { childList: true }); }   // (the window closed: ✕, a tap beside it, a start)
     }).catch((err) => { if (window.console) console.warn('[atlas] close view', err); });
