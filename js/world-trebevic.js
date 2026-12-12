@@ -121,6 +121,7 @@
     { const cx = 548, cz = 1041, g = scen.get(cx, cz);
       for (let k = 0; k < 7; k++) { const a = R() * TAU, r = R() * 12, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, w = 0.8 + R() * 1.6;
         box(g, x, G(x, z) - 0.2, z, w, w * (0.6 + R() * 0.5), w * (0.7 + R() * 0.6), R() * TAU, vary(lime, R, 0.1)); } }
+    if (World.ext.trebevicDan) World.ext.trebevicDan({ scen, excluded, out, roadDist, marks });   // the race day beside the road (js/world-trebevic-dan.js)
     out.trebevic = st;   // (what was built: the tests)
   };
 
