@@ -6,7 +6,7 @@
 //   4. the categories: every real track one of the four, a rally track makes an event RALLY, each category has events on the path
 //   5. the roads (poti): the mountain roads end at their huts, the highways cross the picture, the roundabouts (krožišča, Matej 5. 12.)
 //   6. the build: no error, every position finite, the limits (at most 25 draw calls, 250 thousand vertices)
-//   7. the close view (step 3, js/kariera-atlas-blizu.js): each lot built alone, finite, in its limits, the camera filling the free part
+//   7. the close view (step 3, js/kariera-atlas-blizu.js): each in NEAR (the lots and AIRFIELD, TRUCK DEPOT) built alone, finite, in its limits, the camera filling the free part
 //      of the screen; none for the huts
 // (the picture in a real page, its errors and the renderer's own count: tests/browser/kariera-atlas.test.mjs)
 'use strict';
@@ -170,13 +170,14 @@ if (out) {
 
 /* ---- 7. the close view (step 3): a tap on a place with a diorama shows it as its picture ---- */
 vm.runInContext(src('js/kariera-atlas-blizu.js'), sb, { filename: 'kariera-atlas-blizu.js' });
-const B = sb.AtlasBlizu, LOTS = E.lots().map(l => l.id);
+const B = sb.AtlasBlizu, LOTS = E.lots().map(l => l.id), NEAR = E.NEAR || [];
 check('the close view loads (AtlasBlizu.build)', !!(B && typeof B.build === 'function'));
 if (B) {
-  const huts = E.IDS.filter(id => !LOTS.includes(id));
+  const huts = E.IDS.filter(id => !NEAR.includes(id)), only = NEAR.filter(id => !E.IDS.includes(id));
   check('no close view for the huts or an unknown place (null)', huts.length >= 1 && huts.every(id => B.build(T3, id) === null) && B.build(T3, 'nowhere') === null, huts.join());
+  check('the close views (NEAR): each lot on the map, and AIRFIELD and TRUCK DEPOT (behind their windows, #1573) not on the map', LOTS.every(id => NEAR.includes(id)) && ['airfield', 'truck'].every(id => only.includes(id)), only.join());
   const W = 1920, H = 1080, box = { x0: 0, y0: 118, x1: 1450, y1: 1072 }, bw = box.x1 - box.x0, bh = box.y1 - box.y0, rows = [];
-  for (const id of LOTS) {
+  for (const id of NEAR) {
     let nv = null, e = null;
     try { nv = B.build(T3, id); } catch (x) { e = x; }
     const r = { id, ok: !!nv && !e, err: e ? String(e.stack || e).split('\n').slice(0, 2).join(' | ') : '' };
@@ -204,7 +205,7 @@ if (B) {
     rows.push(r);
   }
   const bad7 = (f) => rows.filter(r => !f(r)).map(r => r.id + (r.err ? ' ' + r.err : '')).join() || '';
-  check('each lot builds its close view without an error (' + LOTS.length + ')', LOTS.length >= 8 && rows.every(r => r.ok), bad7(r => r.ok));
+  check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 10 && rows.every(r => r.ok), bad7(r => r.ok));
   check('each close view: the diorama and the lawn (2 meshes; 3 draw calls with the shadow), one sun casting the shadow', rows.every(r => r.meshes === 2 && r.sun === 1), bad7(r => r.meshes === 2 && r.sun === 1));
   check('each close view: every position finite, the camera finite', rows.every(r => r.nan === 0 && r.cam), bad7(r => r.nan === 0 && r.cam));
   check('each close view: its own count (verts) the diorama\'s, at most 60 thousand vertices', rows.every(r => r.own === r.dioV && r.verts <= 60000), rows.map(r => r.id + ':' + r.verts).join(' '));

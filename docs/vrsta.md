@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Kariera Atlas: zemljevid kot načrt (gozd, teksture, sence; podrobna mesta; bližnji pogled), na #1573 | partyslo | `kariera/atlas-podrobno` | #1744 | v delu 12. 12., prevzeto od biketraveler; koraki 1–3 na veji (slike `docs/kariera-atlas/primerjava/`), čaka na slike uporabniku in #1572, #1573. |
+| Kariera Atlas: zemljevid kot načrt (gozd, teksture, sence; podrobna mesta; bližnji pogled), na #1573 | partyslo | `kariera/atlas-podrobno` | #1744 | v delu 12. 12., prevzeto od biketraveler; koraki 1–3 in bližnja pogleda AIRFIELD, TRUCK DEPOT na veji (slike `docs/kariera-atlas/primerjava/`), čaka na #1572, #1573; podrobnosti nato biketraveler. |
 | Popravek rdečega `main` 16a7687: brskalniški testi v CI po eden (`TEST_BROWSER_JOBS` 1), ponovna namestitev brskalnika ob napaki apt | partyslo | `claude/popravek-main-12-12` | ob vpisu | v delu 12. 12. |
 | Pravila 12. 12.: pospešitev združevanja (O-12-1 do O-12-10) | partyslo | `pravila/2026-12-12` | #1743 | v delu 12. 12. |
 | Popravek rdečega `main` 65ad11e: hitri krog v 8 delih (pod 30 min), referenca world za medeu (#1624) | biketraveler | `claude/rdec-main-hitri-krog` | #1738 | v delu 11. 12. |

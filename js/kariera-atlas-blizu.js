@@ -1,16 +1,17 @@
-/* Career Atlas, the close view (docs/kariera-atlas.md, step 3, 12. 12.): a tap on a place with a diorama shows it as its picture in
-   docs/kariera-atlas/elementi/ does (the slab on the lawn, the picture's azimuth and pitch, every small thing and the people, soft
-   shadows). Built only then: this file is loaded at the first tap (index.html: link rel="x-lazy-script" data-lazy="atlas-blizu"), the
-   scene at each tap, and it is gone at its close. Drawn with the map's own renderer (no second WebGL context), 3 draw calls (the shadow,
-   the diorama, the lawn's shadow). window.AtlasBlizu = { build(T3, id) → { scene, cam, verts, fit(W, H, box), dispose() } | null } */
+/* Career Atlas, the close view (docs/kariera-atlas.md, step 3, 12. 12.): a tap on a place with a diorama (AtlasElementi.NEAR; AIRFIELD
+   and TRUCK DEPOT behind their windows, #1573) shows it as its picture in docs/kariera-atlas/elementi/ does (the slab on the lawn, the
+   picture's azimuth and pitch, every small thing and the people, soft shadows). Built only then: this file is loaded at the first tap
+   (index.html: link rel="x-lazy-script" data-lazy="atlas-blizu"), the scene at each tap, and it is gone at its close. Drawn with the map's
+   own renderer (no second WebGL context), 3 draw calls (the shadow, the diorama, the lawn's shadow).
+   window.AtlasBlizu = { build(T3, id) → { scene, cam, verts, fit(W, H, box), dispose() } | null } */
 (function () {
   'use strict';
   const RAD = Math.PI / 180;
 
   function build(T3, id) {
     const E = window.AtlasElementi;
-    if (!E || !E.lots().some(l => l.id === id)) return null;   // (the huts and the places without a diorama: no close view)
-    const d = E.build(T3, [{ id, x: 0, z: 0 }], () => 0, { v: 1, flat: true }), inf = d.info[id], top = d.top[id];
+    if (!E || !(E.NEAR || []).includes(id)) return null;   // (the huts and the places without a diorama: no close view)
+    const d = E.build(T3, [{ id, x: 0, z: 0 }], () => 0, { v: 1, flat: true, all: true }), inf = d.info[id], top = d.top[id];
     if (!inf || !top) { d.mesh.geometry.dispose(); d.mesh.material.dispose(); return null; }
     const k = inf.k, y0 = inf.base - .6 * k, hw = inf.w / 2 + .4 * k, hd = inf.d / 2 + .4 * k, R0 = Math.hypot(hw, hd, top.y - y0);
     const scene = new T3.Scene();

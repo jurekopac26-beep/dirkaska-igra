@@ -165,18 +165,27 @@
   /* ---- a tap ---- */
   function go(id) { const oo = o; if (!oo || typeof oo.start !== 'function') return; if (oo.start(id) && el && o === oo) close(true); }
   function shut() {
+    if (R && R.mo) { R.mo.disconnect(); R.mo = null; }
     if (R && R.near) { R.near.dispose(); R.near = null; R.r.shadowMap.enabled = false; if (el) el.classList.remove('near'); kick(); }
     if (R && R.over) { R.over.remove(); R.over = null; }
+    if (R) R.owner = null;
   }
   function tap(c) {
     shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
     el.querySelector('.atl-ui').appendChild(d); R.over = d;
-    return hasNear(c.id) ? near(c.id, d) : Promise.resolve();
+    return hasNear(c.id) ? near(c.id, d, '.atl-list') : Promise.resolve();
+  }
+  // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, AIRFIELD, #1573), the close view behind it; else the map's list
+  function openCap(c) {
+    if (!acts[c.id]) return tap(c);
+    shut(); acts[c.id]({ close: () => close(true), root: el, view: o.view });
+    const ws = el ? el.querySelectorAll('.km-ovoj') : [], w = ws[ws.length - 1];   // (outside the career no window: no close view either)
+    return w && hasNear(c.id) ? near(c.id, w, '.km-okno') : Promise.resolve();
   }
 
   /* ---- the close view (step 3, 12. 12.): a place with a diorama as its picture; js/kariera-atlas-blizu.js loaded at the first tap ---- */
   let blizuP = null;
-  const hasNear = (id) => !!(window.AtlasElementi && window.AtlasElementi.lots().some(l => l.id === id));
+  const hasNear = (id) => !!(window.AtlasElementi && (window.AtlasElementi.NEAR || []).includes(id));
   function loadBlizu() {
     if (window.AtlasBlizu) return Promise.resolve();
     if (blizuP) return blizuP;
@@ -187,16 +196,19 @@
       document.head.appendChild(sc);
     }));
   }
-  function near(id, d) {
+  // d: what the close view sits behind (the map's list, .atl-over, or a place's window, .km-ovoj); sel: its panel, the close view beside it
+  function near(id, d, sel) {
+    R.owner = d; R.nearSel = sel;
     return loadBlizu().then(() => {
-      if (!R || R.over !== d || !window.AtlasBlizu) return;   // (closed while it loaded)
+      if (!R || R.owner !== d || !d.isConnected || !window.AtlasBlizu) return;   // (closed while it loaded)
       const n = window.AtlasBlizu.build(window.THREE, id); if (!n) return;
       R.near = n; R.vx = R.vz = 0; R.r.shadowMap.enabled = true; R.r.shadowMap.type = window.THREE.PCFSoftShadowMap;
       el.classList.add('near'); d.classList.add('near'); kick();
+      if (d !== R.over) { R.mo = new MutationObserver(() => { if (!d.isConnected) shut(); }); R.mo.observe(el, { childList: true }); }   // (the window closed: ✕, a tap beside it, a start)
     }).catch((err) => { if (window.console) console.warn('[atlas] close view', err); });
   }
-  function nearBox() {   // (the free part of the screen: left of the list, or above it on a narrow screen)
-    const l = R.over && R.over.querySelector('.atl-list'), top = H * .11;
+  function nearBox() {   // (the free part of the screen: left of the list or the window, or above it on a narrow screen)
+    const l = R.owner && R.owner.querySelector(R.nearSel || '.atl-list'), top = H * .11;
     if (!l) return { x0: 0, y0: top, x1: W, y1: H };
     const r = l.getBoundingClientRect(), o = el.getBoundingClientRect(), L = r.left - o.left, T = r.top - o.top;
     return L > W * .3 ? { x0: 0, y0: top, x1: L - 12, y1: H - 8 } : { x0: 0, y0: top, x1: W, y1: Math.max(top + 80, T - 8) };
@@ -210,8 +222,7 @@
     if (q('[data-x]')) return shut();
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
-      if (acts[c.id]) return acts[c.id]({ close: () => close(true), root: el, view: o.view });
-      tap(c); return;
+      openCap(c); return;
     }
     if (R.over && !q('.atl-list')) shut();
   }
@@ -224,6 +235,7 @@
       document.removeEventListener('keydown', r.onKey, true);
     }
     return () => {
+      if (r && r.mo) r.mo.disconnect();
       if (r && r.near) r.near.dispose();
       if (r && r.scene) r.scene.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); });
       if (r && r.r) { r.r.dispose(); r.r.forceContextLoss(); r.cv.width = r.cv.height = 1; }
@@ -250,14 +262,20 @@
     if (now || calm()) end(); else { e.classList.remove('on'); e.style.pointerEvents = 'none'; setTimeout(end, 380); }
     if (oo && typeof oo.close === 'function') oo.close();
   }
-  function back() { if (!el) return; if (R && R.over) return shut(); close(false); }
+  function back() {   // (Esc, the menu's back: first a place's window and the close view behind it, then the list, then the map)
+    if (!el) return;
+    const w = el.querySelector('.km-ovoj');
+    if (w) { shut(); const x = w.querySelector('[data-km-x]'); if (x) x.click(); else w.remove(); return; }
+    if (R && (R.over || R.near)) return shut();
+    close(false);
+  }
 
   window.MenuAtlas = {
     open, close, back, PRAGI, PRVENSTVA, CAPS,
     isOpen: () => !!el,
     root: () => el,
     on(id, fn) { if (typeof fn === 'function') acts[id] = fn; else delete acts[id]; },
-    blizu(id) { const c = CAPS.find(x => x.id === id); if (!R || !c || acts[id]) return Promise.resolve(false); return tap(c).then(() => !!(R && R.near)); },   // (the close view as a tap opens it: tools/atlas-posnetek.mjs --mesto, the tests)
+    blizu(id) { const c = CAPS.find(x => x.id === id); if (!R || !c) return Promise.resolve(false); return Promise.resolve(openCap(c)).then(() => !!(R && R.near)); },   // (the close view as a tap opens it, behind its window if it has one: tools/atlas-posnetek.mjs --mesto, the tests)
     _R() {
       if (!R) return null;
       const i = R.r.info.render;

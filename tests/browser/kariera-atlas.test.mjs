@@ -4,7 +4,8 @@
 //   2. the limits of the renderer's own count: at most 25 draw calls, at most 250 thousand vertices
 //   3. the 18 capsules; new: the stage capsules locked ('Opens at N ★', the lock), one NEXT; 9 ★: CLUB open, the rest still locked
 //   4. a capsule tapped: its list over the map and the close view (step 3: js/kariera-atlas-blizu.js loaded then, its few draw calls);
-//      Back closes the list and the close view first, then the map
+//      Back closes the list and the close view first, then the map; AIRFIELD and TRUCK DEPOT (#1573): the place's window on the right,
+//      the close view behind it on the left; ✕ closes both, Back closes both, Back again the map
 //   5. the picture as the plan (1280 × 720): each capsule its name and icon, all on the screen and none under the head; the head (CAREER
 //      ROOKIE, ★ N/M to CLUB, its bar, the coins); NEXT's badge; the lots (AtlasElementi.lots); TRAIN »In development«, closed by ×; a drag
 //      moves the camera; no new pictures while nothing moves
@@ -104,6 +105,25 @@ try {
   T.check('9 ★: CLUB open (its stars, no lock), NATIONAL, ELITE, ATLAS CUP still locked', b.atlas && !capOf(b, 'club').lk && /★ \d+\/\d+/.test(capOf(b, 'club').sub) && ST.slice(1).every(id => capOf(b, id).lk),
     ST.map(id => id + ':' + capOf(b, id).lk + ':' + capOf(b, id).sub).join(' | '));
   T.check('9 ★: the limits still kept', b.R && b.R.calls <= 25 && b.R.verts <= 250000, JSON.stringify(b.R));
+
+  // 4. AIRFIELD and TRUCK DEPOT (#1573): the place's window on the right, its close view behind it on the left; ✕ closes both;
+  //    Back closes both (the map still open), Back again the map
+  const win = await page.evaluate(async () => {
+    const el = MenuAtlas.root(), R = () => MenuAtlas._R() || {}, pause = (ms) => new Promise(q => setTimeout(q, ms));
+    const wait = async () => { const t0 = performance.now(); while (!(R().near > 0) && performance.now() - t0 < 8000) await pause(100); await pause(300); };
+    const st = () => { const w = el.querySelector('.km-ovoj .km-okno'), r = w && w.getBoundingClientRect();
+      return { win: !!w, left: r ? Math.round(r.left) : null, near: R().near || 0, calls: R().calls, cls: el.classList.contains('near'), open: MenuAtlas.isOpen() }; };
+    el.querySelector('.atl-cap[data-cap="truck"]').click(); await wait(); const truck = st();
+    const x = el.querySelector('.km-ovoj [data-km-x]'); if (x) x.click(); await pause(300); const shut = st();
+    el.querySelector('.atl-cap[data-cap="airfield"]').click(); await wait(); const air = st();
+    MenuAtlas.back(); await pause(300); const back1 = st();
+    MenuAtlas.back(); await pause(600);
+    return { W: innerWidth, truck, shut, air, back1, back2: MenuAtlas.isOpen() };
+  });
+  const both = (s) => s.win && s.near > 500 && s.calls >= 1 && s.calls <= 4 && s.cls && s.left > win.W * .3;
+  T.check('TRUCK DEPOT, AIRFIELD tapped: the place\'s window on the right, its close view behind it (at most 4 draw calls)', both(win.truck) && both(win.air), JSON.stringify(win));
+  T.check('the window\'s ✕: the window and the close view closed, the map still open', !win.shut.win && !win.shut.near && !win.shut.cls && win.shut.open, JSON.stringify(win.shut));
+  T.check('Back: the window and the close view closed, the map still open; Back again: the map closed', !win.back1.win && !win.back1.near && !win.back1.cls && win.back1.open && win.back2 === false, JSON.stringify({ back1: win.back1, back2: win.back2 }));
   await page.evaluate(() => MenuAtlas.close(true));
 
   T.check('no error in the console', errors.length === 0, errors.slice(0, 3).join(' | '));
