@@ -147,6 +147,7 @@ const Core = (function () {
     }
     return cap(0, 0, 0);
   }
+  const _qShape = (o) => { o.i = -1; o.a = 0; o.t = 0.5; o.x = 0.5; o.z = 0.5; o.s = 0.5; o.d = 0.5; o.nx = 0.5; o.nz = 0.5; o.tx = 0.5; o.tz = 0.5; o.bl = 0.5; o.br = 0.5; };   // (Track._qMain)
   class Track {
     constructor(def) {
       this.def = def;
@@ -1786,7 +1787,7 @@ const Core = (function () {
       const N = this.N, px = this.px, pz = this.pz;
       out = out || {};
       let bi = -1, bd = 1e18;
-      const open = this.open;
+      const open = this.open, h = hint | 0; if (h === hint) hint = h;   // (a whole hint as a small integer, the same number: one held as a fraction-capable number would turn the index searches below, and the results' i and a, to slower code)
       if (hint >= 10 && hint < N - 10) {   // (away from the ends of the lap: the 21 samples round the hint with no wrap to work out, the same samples in the same order as below; a very big field asks hundreds of times a frame)
         for (let i = hint - 10, e = hint + 10; i <= e; i++) {
           const dx = x - px[i], dz = z - pz[i]; const d = dx * dx + dz * dz;
@@ -1822,11 +1823,14 @@ const Core = (function () {
       if (bi < 0 || bd > 3600) for (let i = 0; i < N; i++) { const d = (x - px[i]) ** 2 + (z - pz[i]) ** 2; if (d < bd) { bd = d; bi = i; } }
       out.k = -1; out.deep = false; return this._qMain(x, z, bi, out);
     }
-    // the projection onto the road's centre line from its sample bi (Track.query without the side roads)
+    // the projection onto the road's centre line from its sample bi (Track.query without the side roads). _qShape: a result's first fill, away from the stores
+    // below: those then meet only filled results, of a few shapes, and write their numbers in place (met half filled too, of every caller's own shape, each store
+    // made a new number: with a field of cars the most of a frame's litter). Every field it sets is set again below, in the same call
     _qMain(x, z, bi, out) {
+      if (out.br === undefined) _qShape(out);
       const N = this.N, px = this.px, pz = this.pz, open = this.open;
       // refine with neighbouring segment projection
-      let i = bi;
+      let i = bi | 0;   // (a sample's index, a whole number: as a small integer, see query)
       const tx = this.tx, tz = this.tz;
       let along = (x - px[i]) * tx[i] + (z - pz[i]) * tz[i];
       let j = i, t;
@@ -1840,7 +1844,7 @@ const Core = (function () {
       if (open) out.over = a === 0 && tu < 0 ? tu * Math.sqrt(sl2) : b === N - 1 && tu > 1 ? (tu - 1) * Math.sqrt(sl2) : 0;
       const cx = px[a] + sx * t, cz = pz[a] + sz * t;
       const nxa = lerp(this.nx[a], this.nx[b], t), nza = lerp(this.nz[a], this.nz[b], t);
-      out.i = bi; out.a = a; out.t = t; out.x = x; out.z = z;
+      out.i = i; out.a = a; out.t = t; out.x = x; out.z = z;
       out.s = (a + t) * this.ds;
       out.d = (x - cx) * nxa + (z - cz) * nza;
       out.nx = nxa; out.nz = nza;
@@ -4275,7 +4279,7 @@ const Core = (function () {
     b.qx = qx + h * (wx * qw + wy * qz - wz * qy); b.qy = qy + h * (wy * qw + wz * qx - wx * qz);
     b.qz = qz + h * (wz * qw + wx * qy - wy * qx); b.qw = qw - h * (wx * qx + wy * qy + wz * qz);
     const ql = Math.hypot(b.qx, b.qy, b.qz, b.qw) || 1; b.qx /= ql; b.qy /= ql; b.qz /= ql; b.qw /= ql;
-    const F = race.propFloor, fl = (q) => { const y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q) : 0); return T.def.ringH ? T.ringY(q.x, q.z, y) : y; };   // (the verge may lie below the road; a side road: its own height; def.ringH: round a ring its zone's)
+    const F = race.propFloor, fl = (q) => { const y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q, undefined, b) : 0); return T.def.ringH ? T.ringY(q.x, q.z, y) : y; };   // (the verge may lie below the road; a side road: its own height; def.ringH: round a ring its zone's; b: whose floor, for js/vnos.js)
     let q = T.query(b.x, b.z, b.qi, _pq), gy = fl(q);
     if (gy - b.fy > 0.45) {   // the floor rose by more than 0.45 m since the last step and the prop is that far below it: a face (a deck's end, a planter, the
       let lo = 1e9; for (const p of K.pts) { const r = qRot(b, p[0], p[1], p[2], _r3)[1]; if (r < lo) lo = r; }   // side of a pit), not a slope: it bounces off
@@ -9308,7 +9312,7 @@ const Core = (function () {
   const PHYS_OPT = { tracK: [0.2, 3], brakeK: [0.2, 3], spinK: [0.02, 3], aero: [0, 0.0005], loose: [0.2, 2], looseDrag: [0.1, 2], landV: [3, 40], landK: [0, 2], ev: null, sway: [0, 4],
     dmgK: [0.3, 2], knockK: [0.1, 1], roof0: [0, 0.9], vLim: [20, 400], aiGap: [2, 10], aiPass: [2, 8], aiEdge: [0.5, 4], aiLat: [1, 8], aiFol: [1, 6], circ: [3, 9] };
   const DEF_REQ = ['id', 'name', 'cat', 'drive', 'desc', 'phys', 'arc', 'csp', 'stats', 'price', 'pk', 'snd', 'parts'];
-  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer', 'traffic'];
+  const DEF_OPT = ['ord', 'field', 'fieldN', 'fill', 'num', 'expect', 'partNames', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts', 'trailer', 'traffic', 'paint'];
   const PATCH_KEYS = ['cat', 'ord', 'desc', 'stats', 'price', 'pk', 'field', 'fieldN', 'fill', 'snd', 'expect', 'partNames', 'parts', 'glb', 'credit', 'retired', 'look', 'tank', 'mounts'];
   const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -9326,6 +9330,8 @@ const Core = (function () {
     fieldN: (v) => Number.isInteger(v) && v >= 1 && v <= 20 ? '' : 'fieldN not 1..20',
     fill: (v) => v === null || (Array.isArray(v) && v.length >= 1 && v.length <= 12 && v.every(x => typeof x === 'string')) ? '' : 'fill: null or a list of 1-12 ids',
     num: (v) => Number.isInteger(v) && v >= 1 && v <= 99 ? '' : 'num not 1..99',
+    // (the car's own body colour 0xRRGGBB, its showroom and default paint; never black nor very dark: its brightest channel at least 0x80)
+    paint: (v) => Number.isInteger(v) && v >= 0 && v <= 0xffffff && Math.max(v >> 16, (v >> 8) & 255, v & 255) >= 0x80 ? '' : 'paint: 0xRRGGBB, not black nor very dark',
     snd: (v) => isObj(v) && SND_KINDS.indexOf(v.kind) >= 0 && isNum(v.hz, 0.3, 3) && isNum(v.loud, 0.1, 3) && (v.turbo == null || isNum(v.turbo, 0, 1)) && Object.keys(v).every(k => ['kind', 'hz', 'loud', 'turbo'].indexOf(k) >= 0) ? '' : 'snd: { kind (SND_KINDS), hz 0.3..3, loud 0.1..3, turbo? 0..1 }',
     expect: (v) => isObj(v) && Object.keys(v).every(k => ['t100', 'vmax', 'latG', 'd100'].indexOf(k) >= 0 && Array.isArray(v[k]) && v[k].length === 2 && isNum(v[k][0], 0, 1e4) && isNum(v[k][1], v[k][0], 1e4)) ? '' : 'expect: { t100, vmax, latG, d100: [lo, hi] }',
     partNames: (v) => isObj(v) && Object.keys(v).every(k => typeof v[k] === 'string' && v[k].length >= 1 && v[k].length <= 24) ? '' : 'partNames: { id: English name, 1-24 characters }',
