@@ -3799,10 +3799,14 @@ const Render = (function () {
     return o;
   }
   const _bl = _st();
+  // the sun of the tracks south of the equator on the north side of the sky (realism, the user's choice of 4. 12. 2026): ?sonce=1 the
+  // theme's sun mirrored across the east-west line (same height, same hour), ?sonce=2 its real place on the date of the track's
+  // Sentinel-2 picture at the same height (theme.sunJ[0], [1]); 0 (the default, until the choice): as before
+  const SONCE = (() => { try { const v = +(new URLSearchParams(location.search).get('sonce') || 0); return v === 1 || v === 2 ? v : 0; } catch (_) { return 0; } })();
   function applyTheme(id) {
     const t = THEMES[id] || THEMES.lake, r = Math.max(0, wet); themeId = id;
     // rain: an overcast sky (grey haze, a weak sun, more light from the whole sky), a cooler, paler grade
-    const mix = (hex, to, k) => _c1.setHex(hex).lerp(_c2.setHex(to), k * r), [D, K, N] = TD, s0 = t.sunOff || [-80, 96, 70];   // (low evening sun where the theme asks for it: long shadows)
+    const mix = (hex, to, k) => _c1.setHex(hex).lerp(_c2.setHex(to), k * r), [D, K, N] = TD, s0 = (SONCE && t.sunJ && t.sunJ[SONCE - 1]) || t.sunOff || [-80, 96, 70];   // (low evening sun where the theme asks for it: long shadows)
     D.fog.copy(mix(t.fog, 0x949ea7, 0.75)); D.sky.copy(mix(t.sky, 0xaab4bd, 0.7)); D.gnd.copy(mix(t.gnd, 0x3a4032, 0.5)); D.sunC.copy(mix(t.sun, 0xe8eef4, 0.8));
     D.hemiI = t.hemiI * (1 + 0.3 * r); D.sunI = t.sunI * (1 - 0.62 * r); D.off = s0.slice(); D.tint = [t.tint[0] - 0.03 * r, t.tint[1], t.tint[2] + 0.03 * r]; D.sat = t.sat * (1 - 0.2 * r);
     D.uHaze = 0; D.postHaze = (t.haze || 0) * (1 - r); D.hazeCol = t.hazeCol ? t.hazeCol.slice() : [1, 0.8, 0.6];
@@ -10828,7 +10832,9 @@ const Render = (function () {
 
   function valleyFog() {
     if (vfog) { for (const m of vfog.meshes) { scene.remove(m); m.geometry.dispose(); } vfog.mat.dispose(); vfog = null; }
-    const T = curTrack; if (!dawn || !T || !world || !world.groundH) return;
+    const T = curTrack, D = T && T.def; if (!T || !world || !world.groundH) return;
+    if (D && CLOUD_FOREST.has(D.id) && !D.test && !D.pending) { cloudMist(T); return; }   // (a cloud forest: its own mist among the trees, at any time of day)
+    if (!dawn) return;
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
     const pad = 380, n = 56, ax = x0 - pad, az = z0 - pad, sx = (x1 - x0 + 2 * pad) / n, sz = (z1 - z0 + 2 * pad) / n, H = new Float32Array((n + 1) * (n + 1));
     let lo = 1e9, hi = -1e9;
@@ -10851,6 +10857,41 @@ const Render = (function () {
       const me = new THREE.Mesh(g, mat); me.renderOrder = 3; me.frustumCulled = false; scene.add(me); meshes.push(me);
     }
     vfog = { meshes, mat, U, top, lo, hi };
+  }
+
+  /* the cloud forest's mist (Realizem, rastje F: docs/realizem-predlogi/rastje.md, sections 2 and 5; its source: Cloud forest): on the tropical
+     mountain roads in the cloud forest the mist hangs low and drifts among the trees, by day too, thicker in the rain. One mesh (one draw
+     call): three sheets draped over the ground (2, 6 and 10 m up, under the crowns), only within ~260 m of the road, with the same drifting
+     noise as the morning's valley mist; it thins out near the camera (no wall in front of the car) and is thicker in the rain and at dawn
+     (frame: uK). The amounts are by eye: what the source gives is where and when the mist is (low, among the trees, persistent, more in
+     the wet). Frozen tracks (test: true, pending: true) are left as they are. */
+  const CLOUD_FOREST = new Set(['tapini', 'ella', 'ujarras', 'chamarel']);
+  function cloudMist(T) {
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < T.N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
+    const pad = 260, ax = x0 - pad, az = z0 - pad, wx = x1 - x0 + 2 * pad, wz = z1 - z0 + 2 * pad, n = Math.min(128, Math.ceil(Math.max(wx, wz) / 18)), sx = wx / n, sz = wz / n, m1 = n + 1;
+    const near = new Uint8Array(m1 * m1), rx = Math.ceil(pad / sx), rz = Math.ceil(pad / sz), stp = Math.max(1, Math.round(12 / (T.ds || 1)));   // (the nodes near the road: within pad of a point every ~12 m along it)
+    for (let k = 0; k < T.N; k += stp) { const ci = Math.round((T.px[k] - ax) / sx), cj = Math.round((T.pz[k] - az) / sz);
+      for (let j = Math.max(0, cj - rz); j <= Math.min(n, cj + rz); j++) for (let i = Math.max(0, ci - rx); i <= Math.min(n, ci + rx); i++) {
+        const dx = ax + i * sx - T.px[k], dz = az + j * sz - T.pz[k]; if (dx * dx + dz * dz <= pad * pad) near[j * m1 + i] = 1; } }
+    const H = new Float32Array(m1 * m1); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = near[j * m1 + i] ? world.groundH(ax + i * sx, az + j * sz) : NaN; H[j * m1 + i] = Number.isFinite(h) ? h : NaN; }
+    const U = { uT: { value: 0 }, uC: { value: new THREE.Color(0xe6eae8) }, uK: { value: 1 } };
+    const mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]), transparent: true, depthWrite: false, fog: true,
+      vertexShader: '#include <fog_pars_vertex>\nattribute float aA; varying float vA; varying vec2 vW; varying float vD; void main(){ vA = aA; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz + vec2(wp.y * 3.7); vD = distance(wp.xyz, cameraPosition); vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+      fragmentShader: '#include <fog_pars_fragment>\nuniform float uT; uniform vec3 uC; uniform float uK; varying float vA; varying vec2 vW; varying float vD;' +
+        ' float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }' +
+        ' void main(){ vec2 p = vW / 60.0 + vec2(uT * 0.016, uT * 0.006); float m = 0.55 * n2(p) + 0.3 * n2(p * 2.3 + 7.0) + 0.15 * n2(p * 5.1 - 3.0);' +
+        ' float a = vA * uK * smoothstep(0.3 - 0.12 * (uK - 1.0), 0.75, m) * smoothstep(14.0, 55.0, vD); gl_FragColor = vec4(uC, min(a, 0.6));\n#include <fog_fragment>\n}' });
+    mat.uniforms.uC = U.uC; mat.uniforms.uT = U.uT; mat.uniforms.uK = U.uK;
+    const P = [], A = [], I = [];
+    for (const [dy, amax] of [[2, 0.2], [6, 0.24], [10, 0.18]]) {
+      const b0 = P.length / 3;
+      for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const h = H[j * m1 + i]; P.push(ax + i * sx, (h === h ? h : 0) + dy, az + j * sz); A.push(h === h ? amax : 0); }
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * m1 + i, b = a + 1, c = a + m1, d = c + 1; if (H[a] === H[a] && H[b] === H[b] && H[c] === H[c] && H[d] === H[d]) I.push(b0 + a, b0 + c, b0 + b, b0 + b, b0 + c, b0 + d); }
+    }
+    if (!I.length) return;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I);
+    const me = new THREE.Mesh(g, mat); me.renderOrder = 3; me.frustumCulled = false; scene.add(me);
+    vfog = { meshes: [me], mat, U, top: null, lo: null, hi: null, cloud: true };
   }
 
   const viewOf = (c) => { for (const v of views) if (v.car === c) { carPose(v); return v; } return null; };   // (carPose: whoever asks for a car's view gets it posed)
@@ -10959,7 +11000,8 @@ const Render = (function () {
     saLight(target);   // (Santo Antão: the trade wind's cloud on the ridge, the clear air lower down, on top of the theme's)
     sunFx(target);   // (every other world: the sun's rays in the woods, its lens flare)
     stormStep(dt); bowStep(dt); winU.value = sstep(0.3, 0.85, todK);
-    if (vfog) { vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
+    if (vfog && vfog.cloud) { vfog.U.uT.value = time; vfog.U.uK.value = (1 + 0.8 * Math.max(0, wet)) * (dawn ? 1.25 : 1); vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(0.95, 0.96, 0.95), 0.4 * (1 - todK)); }   // (the cloud forest: thicker in the rain and at dawn, grey with the fog at night)
+    else if (vfog) { vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
     if (birds.mesh.visible && !birds.off && target && world) birds.update(Math.min(dt, 0.1), cam.vcx || 0, cam.vcz || 0, world.groundH || (() => 0));
     if (snow.mesh.visible) { const U = snow.mat.uniforms, B = lastMode === 'chase' ? [62, 30, 62] : [80, 36, 80]; U.uBox.value.set(B[0], B[1], B[2]); U.uC.value.set(cam.vcx || 0, (cam.gy || 0) + B[1] * 0.42, cam.vcz || 0); U.uT.value = time % 600; U.uA.value = 0.9 * Math.min(1, wet * 1.5); U.uScale.value = particles.mat.uniforms.uScale.value; }
     if (rain.mesh.visible) {   // the box of streaks around the view centre (the TV cameras see more ground than the camera behind the car)
@@ -11232,6 +11274,6 @@ const Render = (function () {
   function flagInfo() { return { sc: !!scView && !!scView.car, scCar: scView ? scView.car : null, lampOn: !!scView && scView.lamps.some(l => l.material === matScOn), flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, dirtOf, garageCar, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamLim: scLim, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, dirtOf, garageCar, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, pkFly, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, applySettings, resize, attachRace, frame, burning, setStartLights, shake, resetCam, crewSnap, setShot, startCamGo, startCamStop, startCam: sc, startCamLim: scLim, goalShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo(adv) { if (!sandRuts) return null; if (adv) { sandRuts.lastFade = -1e9; sandRuts.tick(performance.now() / 1000 + adv); } let alive = 0; for (let i = 0; i < sandRuts.n; i++) if (sandRuts.born[i]) alive++; return { used: sandRuts.n, alive, fade: sandRuts.fade }; }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 

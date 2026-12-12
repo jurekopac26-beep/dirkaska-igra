@@ -404,6 +404,31 @@
         pv = [x, y, z]; exclPush(x, z, 1.2);
       }
     }
+    // gates on the service and forest roads beside the track, where OpenStreetMap has them (barrier=lift_gate / barrier=gate, © OpenStreetMap
+    // contributors, ODbL): [x, z, lift gate?, direction of the road at the gate]. Closed; across their own road; none on the track or inside the rails.
+    const GATES = [[1222.9, -1013.6, 0, -0.50], [-298.4, -27.2, 1, -1.59], [-1562.4, -626.4, 1, -1.99], [2168.2, -1538.5, 0, -0.33], [-83.5, -99.5, 0, -0.39],
+      [1068.5, -901.3, 1, 2.57], [3898.6, -3534.2, 1, 3.12], [-1948.7, -2075.2, 0, -1.38], [3463.5, -2828.5, 1, 2.20], [-317.9, 0.4, 1, 2.64],
+      [-1426.3, -517.0, 1, -2.36], [-2109.5, -2302.9, 1, -0.36], [-570.7, -4256.3, 1, -1.35], [-27.7, -4412.2, 0, -2.22], [3483.8, -2897.0, 0, 1.91],
+      [1066.5, -904.3, 1, 2.58], [1064.7, -908.0, 1, 2.57], [-1473.2, -544.8, 1, -2.66]];
+    let nGates = 0;
+    for (const [x, z, lift, ang] of GATES) {
+      const i = T.nearestIdx(x, z), o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i];
+      if (Math.abs(o) < (o > 0 ? T.br[i] : T.bl[i]) + 1.5) continue;   // (on the track or inside the rails: not drawn)
+      const y = nrGround(x, z), g = scen.get(x, z), r = ang + Math.PI / 2, c = Math.cos(r), s = Math.sin(r), W = lift ? 4.6 : 4.0;
+      const at = (l) => [x + c * (l - W / 2), z + s * (l - W / 2)], gal = [0.62, 0.64, 0.66];
+      if (lift) {   // a barrier arm: a post with a counterweight, the arm red and white, resting on a fork at the far end
+        let [ax, az] = at(0); box(g, ax, y - 0.1, az, 0.22, 1.15, 0.22, r, [0.85, 0.85, 0.82], null, true);
+        [ax, az] = at(-0.35); box(g, ax, y + 0.82, az, 0.5, 0.28, 0.3, r, [0.4, 0.42, 0.44]);
+        for (let k = 0; k < 9; k++) { const [bx, bz] = at(0.25 + (k + 0.5) * (W - 0.25) / 9); box(g, bx, y + 0.88, bz, (W - 0.25) / 9, 0.1, 0.08, r, k % 2 ? [0.94, 0.94, 0.92] : [0.78, 0.12, 0.1]); }
+        [ax, az] = at(W - 0.1); box(g, ax, y - 0.1, az, 0.07, 0.98, 0.07, r, gal, null, true);
+      } else {      // a galvanised field gate between two posts
+        for (const l of [0, W]) { const [px_, pz_] = at(l); box(g, px_, y - 0.1, pz_, 0.14, 1.4, 0.14, r, gal, null, true); }
+        const [mx, mz] = at(W / 2);
+        for (const h of [0.25, 0.7, 1.15]) box(g, mx, y + h, mz, W - 0.16, 0.06, 0.05, r, gal);
+        for (let k = 1; k < 5; k++) { const [vx, vz] = at(k * W / 5); box(g, vx, y + 0.25, vz, 0.04, 0.96, 0.04, r, gal, null, true); }
+      }
+      exclPush(x, z, W / 2 + 0.6); nGates++; (out.gatePos = out.gatePos || []).push([Math.round(dS(i * ds)), Math.round(o)]);   // (metres after the start, offset: for the pictures)
+    }
     // catch fences (chain link on posts) right behind the rails where the fences were asked for, sponsor banners on them
     if (SC) for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (SC.rez[si][i] & 1) fence[si][i] = 0;   // (none across a side road's mouth)
     const spC = new Chunks(256, true);
@@ -525,7 +550,7 @@
     addM(crowdG, crowdUV(new THREE.MeshLambertMaterial({ map: tex.crowd, vertexColors: true }), 1, 0.11, 0.1));
     fenceC.addTo(root, fMat, false, true); spC.addTo(root, new THREE.MeshLambertMaterial({ map: tex.sponsors }), false, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, edgeTrees: nEdge, posts: nPosts, buildings: nBld, fans: nFans, decals: nDecals, stranske: SC ? SC.n : 0, stebricki: nStb, gates: nGates };   // (read by the tests)
     return out;
   }
 

@@ -424,7 +424,9 @@
     const hyS = (s) => T.elevAt(wrapS(s)).y;
     const PD = def.pit, PB = def.pitBuilding || [-230, 70];
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
-    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period;   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
+    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period;
+    // the tyre marks out of the corners (Odločitve, »realizem-gumi«, option 2 since 5. 12.): on by default, ?gumi=0 off, ?gumi=1 the exits alone; off on frozen tracks, on ice and on the 1930s' tracks
+    const GUMI = def.test || def.pending || def.ice || PER ? 0 : (() => { try { const g = new URLSearchParams(location.search).get('gumi'); return g === '0' ? 0 : g === '1' ? 1 : 2; } catch (_) { return 2; } })();   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
     nrPrep();
     const P = API.NR, G = P.G;
@@ -483,6 +485,8 @@
     const secT = new Float32Array(N), brk = new Float32Array(N);
     for (let i0 = 0, k = 0; i0 < N; k++) { const n = PER ? 18 + Math.floor(crH(k, 3, 97) * 50) : 60 + Math.floor(crH(k, 3, 97) * 70), t = PER ? 0.9 + crH(k, 5, 97) * 0.15 : 0.94 + crH(k, 5, 97) * 0.09; for (let i = i0; i < Math.min(N, i0 + n); i++) secT[i] = t; i0 += n; }   // (the 1930s: tar macadam laid in shorter, more uneven stretches)
     for (const c of T.corners) if (c.sev >= 2) for (let k = -70; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-70, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
+    if (GUMI > 1) for (const c of T.corners) if (c.sev >= 2) { const len = (c.i1 - c.i0 + N) % N, e = Math.round(40 / ds);   // (?gumi=2: the band darker through the corner and out of it as well, fading over 40 m)
+      for (let k = 0; k <= len + e; k++) { const i = (c.i0 + k) % N, f = 0.8 * (k <= len ? 1 : 1 - sstep(len, len + e, k)); if (f > brk[i]) brk[i] = f; } }
     const shade = PER ? (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.84 - (0.1 + 0.08 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.6) k += 0.06 * sstep(w * 0.6, w, Math.abs(o)); return [k * 1.04, k, k * 0.92]; }   // (the 1930s: a warmer tar macadam, the racing line less rubbered, its edges paler where the cars seldom run and the dust settles)
       : (i, o) => { const rl = (T.gl || T.rl)[i]; let k = (0.85 - (0.16 + 0.12 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5)) * secT[i]; if (Math.abs(o) > w * 0.92) k -= 0.03; if (LK.road) k = LK.road(i, o, k); return [k, k, k * 1.02]; };   // (LK.road: Rio's worn asphalt)
     const MOW_D = LK.trees === 'rio' ? [0.05, 0.035, 0.045] : [0.22, 0.15, 0.18].map(v => v * (LK.mow || 1)), vg = LK.vg || (LK.trees === 'rio' ? [0.92, 0.95, 0.78] : [0.9, 0.99, 0.86]), vgD = vg.map((v, k) => v * (1 - MOW_D[k]));   // (Rio: the verge drier in the sun, the stripes fainter)   // the verge inside the barriers: mown, in stripes along the track (MOW_W m bands, dark and light in turn, from 1.2 m past the edge; the dark ones a deeper green)
@@ -577,6 +581,21 @@
       }
       for (const c of T.corners) if (c.sev >= 2) for (let n = c.sev >= 3 ? 5 : 3; n > 0; n--)   // tyre marks into the corner, along the racing line
         put((c.i0 - 4 - Math.floor(RD() * 34) + N) % N, 10 + Math.floor(RD() * 7), (RD() - 0.5) * 1.8, 1.25, 26 + (RD() < 0.35 ? 1 : 0), 0.45 + RD() * 0.4, 2, true);
+      if (GUMI) {   // by default (option 2); ?gumi=0 off, ?gumi=1 the exits alone: the marks out of the corners as well, from the slowest point on, lighter and wider
+        // spread (the cars slide out under power), and denser braking marks; the zones as js/world.js's tyreMarks finds them (the pace falls by
+        // 8 m/s or more), their own random stream (RD's sequence above stays the same)
+        const v = T.speedProfile(16.5, 13, 85), RG = rng(4321), falls = (k) => v[(k + 1) % N] < v[k % N] - 0.005;
+        for (let i = 0; i < N; i++) {
+          if (!falls(i) || falls((i - 1 + N) % N)) continue;
+          let j = i; while (j - i < N / 2 && falls(j)) j++;
+          const drop = v[i] - v[j % N], ne = Math.round((14 + Math.min(20, drop)) / ds), nb = Math.min(j - i, Math.round(60 / ds));
+          if (drop < 8 || j - i < 6) continue;
+          for (let m = 2 + Math.floor(RG() * 2); m > 0; m--)   // the exit: two or three cars' worth, from the slowest point towards the track-out
+            put((j + Math.floor(RG() * ne * 0.25)) % N, Math.max(6, Math.floor(ne * (0.55 + RG() * 0.45))), (RG() - 0.5) * 2.6, 1.25, 26 + (RG() < 0.5 ? 1 : 0), 0.3 + RG() * 0.25, 2, true);
+          if (GUMI > 1) for (let m = 2; m > 0; m--)   // the braking: two more, in its last 60 m
+            put((j - nb + Math.floor(RG() * nb * 0.4) + N) % N, Math.max(6, Math.floor(nb * (0.5 + RG() * 0.4))), (RG() - 0.5) * 1.4, 1.25, 26 + (RG() < 0.35 ? 1 : 0), 0.4 + RG() * 0.3, 2, true);
+        }
+      }
       dcs.sort((a, b) => a[6] - b[6]);   // (patches under cracks under tyre marks)
       const rbs = new Map();
       for (const [i0, n, c, hw, cell, a, , fol] of dcs) {
