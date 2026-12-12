@@ -26,13 +26,14 @@
   const NO = new Set(['baldy', 'beartooth', 'bigsur', 'monterey', 'palomar', 'uncompahgre', 'rio', 'vrsic', 'mountbuller', 'toronto', 'troisrivieres', 'sani', 'bangsaen', 'hotham', 'longford', 'newcastle', 'townsville']);
   const eligible = (def) => !!def && !def.test && !NO.has(def.id);
   // the places GEO has not (latitude, the altitude of the road's lowest point, m)
-  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 0], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108], savusavu: [-16.8, 0], kanaba: [-1.257, 2313], aguascalientes: [21.72, 1856], canaries: [13.91, 0], silkeborg: [56.18, 58], sosnova: [50.66, 253], batangas: [13.82, 100], chamarel: [-20.42, 23] };   // (Savusavu: tools/savusavu/savusavu.json's lat0, the road's heights are above the sea (def.sea y = 0); Ghoufi, Silkeborg: Copernicus GLO-30, docs/proge; Isalo: 0, its road's heights are already the real ones above the sea, 819-852 m from Copernicus GLO-30, js/tracks/isalo.js alt (819 here counted them twice: 1,653 m, no cicadas); Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js; Kanaba: the start, 1.2573° S, 2,313 m, docs/proge/kanaba.md; Aguascalientes: the oval's OSM position, its lowest point ~2.5 m under the line's 1858.8 m, Copernicus GLO-30, js/tracks/aguascalientes.js; Batangas: OSM's start node (tools/batangas/config.json), its lowest point 3.7 m under the line's 103.4 m (Copernicus GLO-30, js/tracks/batangas.js): the tropics: the crickets and the cicadas)
+  const PLACE = { bathurst: [-33.45, 700], cpalace: [51.42, 95], livorno: [43.5, 5], ghoufi: [35.05, 724], isalo: [-22.62, 0], mapileng: [23.25, 1184], krasnahorka: [48.67, 608], envalira: [42.54, 2367], balea: [45.6, 1768], vaoala: [-13.88, 306], koror: [7.35, 3], portobelo: [9.55, 4], ujarras: [9.83, 1145], tatev: [39.39, 1013], buriram: [14.96, 165], kagerod: [55.99, 79], tapini: [-8.42, 590], riohondo: [-27.51, 277], tuzla: [40.95, 108], savusavu: [-16.8, 0], kanaba: [-1.257, 2313], aguascalientes: [21.72, 1856], canaries: [13.91, 0], silkeborg: [56.18, 58], sosnova: [50.66, 253], batangas: [13.82, 100], chamarel: [-20.42, 23] };   // (Savusavu: tools/savusavu/savusavu.json's lat0, the road's heights are above the sea (def.sea y = 0); Ghoufi, Silkeborg: Copernicus GLO-30, docs/proge; Isalo: 0, its road's heights are already the real ones above the sea, 819-852 m from Copernicus GLO-30, js/tracks/isalo.js alt (819 here counted them twice: 1,653 m, no cicadas); Envalira: OSM's start node, its lowest point 5.8 m under the line's 2,372.9 m, js/tracks/envalira.js; Krásna Hôrka: the import's origin and alt, the height of the road's y = 0; Vaoala: tools/vaoala/vaoala.json, Letava's height at the road's y = 0; Bâlea: OSM's lake, 45.60 N, and the import's origin, 1,768 m, js/tracks/balea.js; Buriram: the circuit's middle, 14.96 N, tools/buriram/config.json, and its lowest point, 165 m: the finish line's 176.3 m less BR_H's lowest, 11.4 m, Copernicus GLO-30; Kågeröd: tools/kagerod/kagerod.json lat0, the finish straight's 79.6 m less 0.7 m by the river, Copernicus GLO-30, js/tracks/kagerod.js; Tuzla: OSM's finish line, 40.952 N, the lap's lowest point 21 m under its 129 m, Copernicus GLO-30, js/tracks/tuzla.js; Kanaba: the start, 1.2573° S, 2,313 m, docs/proge/kanaba.md; Aguascalientes: the oval's OSM position, its lowest point ~2.5 m under the line's 1858.8 m, Copernicus GLO-30, js/tracks/aguascalientes.js; Batangas: OSM's start node (tools/batangas/config.json), its lowest point 3.7 m under the line's 103.4 m (Copernicus GLO-30, js/tracks/batangas.js): the tropics: the crickets and the cicadas)
   // (Tapini: the start of the road, -8.42° S (tools/proga-uvoz.mjs's origin); its lowest point 590 m, Copernicus GLO-30: the tropics' day
   // cicadas and night crickets, not the 45° N of a track GEO has not)
   // (Koror: the middle of the road, 7.36-7.34° N, start and finish in tools/proga/proge.json; the lowest point ~2.6 m on the causeways, Copernicus GLO-30)
   // (Termas de Río Hondo: OSM's start node (tools/riohondo/config.json), the plain's lowest point 277 m (Copernicus GLO-30, RH_H in js/tracks/riohondo.js): the Gran Chaco's cicadas in the summer's day)
   const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
   PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
+  const TROP = new Set(['portobelo']);   // (the tropics, no winter: the insects sing all year; only the tracks researched for it, docs/proge/portobelo.md)
   PLACE.kotor = [42.404, 609];   // (Kotor: the start line, 609 m in Copernicus GLO-30, y = 0; on a line of its own, apart from the other tracks' additions to PLACE)
   // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
   // road, docs/proge/silkeborg-raziskava.md)
@@ -148,7 +149,7 @@
     const g = geoOf(id), H = T.hy; let h0 = 0, h1 = 0;
     if (H) { h0 = Infinity; h1 = -Infinity; for (let i = 0; i < H.length; i++) { if (H[i] < h0) h0 = H[i]; if (H[i] > h1) h1 = H[i]; } }
     const alt0 = g ? g[1] : 300, relief = sstep(60, 400, h1 - h0), seaB = def.sea || SEA.has(id) ? 0.2 : 0;
-    Z.clim = { lat: g ? g[0] : 45, alt: alt0 + (h0 + h1) / 2 };
+    Z.clim = { lat: g ? g[0] : 45, alt: alt0 + (h0 + h1) / 2, trop: TROP.has(id) };
     if (def.theme !== 'pikes') for (let k = 0; k < n; k++) {   // (Pikes Peak: its own wind, js/sfx.js atmo)
       const y = P[k * 5 + 4], hn = h1 > h0 ? (y - h0) / (h1 - h0) : 0, open = 1 - 0.75 * Math.max(Z.fL[k], Z.fR[k]), sn = Math.max(Z.kL[k] === SEAK ? Z.wL[k] : 0, Z.kR[k] === SEAK ? Z.wR[k] : 0);
       Z.wind[k] = clamp((0.55 * sstep(500, 2500, alt0 + y) + 0.55 * relief * Math.pow(hn, 1.5) + seaB * Math.min(1, 0.4 + sn * 3)) * open, (def.windMin || 0) * open, 1);   // (def.windMin: a wind that never drops, e.g. the trade wind of Santo Antão)
@@ -235,7 +236,7 @@
       const ext = Math.max(C.x1 - C.x0, C.z1 - C.z0);
       if (C.area > 2e6 || ext > 4000) C.kind = -1;   // (a plane under the land: its bands stand for it)
       else if (p.key === 'ktFoam' || p.name === 'rapids') C.kind = RIVER;
-      else if (p.key === 'pkCreek' || p.name === 'brook') C.kind = BROOK;   // (a mesh named 'brook': a brook whatever its tilt across a slope; Bâlea's, js/world-balea.js)
+      else if (p.key === 'pkCreek') C.kind = BROOK;
       else if (C.steep > 40 && C.y1 - C.y0 > 4 && C.steep > 0.3 * C.a3) C.kind = FALL;
       else if (C.area < 3000 && C.el < 3) C.kind = 0;   // (a pond, a pool: still)
       else if (seaT && C.y < yLow + 1.5 && C.w < 90) C.kind = SEAK;   // (the surf's foam along the shore, the sea's pieces)
@@ -340,8 +341,7 @@
     for (let i = 0; i < X; i++) { const w = i / X; h[i] = h[i] * Math.sqrt(w) + h[N + i] * Math.sqrt(1 - w); }
     return h.slice(0, N);
   }
-  // the birds' songs, each a list of notes [start s, length s, from Hz, to Hz, loudness, a warble (1: a slow one; 2 and more: a rasp, that
-  // much deeper)]; a track picks 3-4 of the 5 by its seed, after its place's own (SONGS_KRAJ)
+  // the birds' songs, each a list of notes [start s, length s, from Hz, to Hz, loudness, a warble]; a track picks 3-4 of the 5 by its seed
   const SONGS = {
     trill: (r) => { const n = 8 + (r() * 7 | 0), f = 4200 + r() * 1300, o = []; for (let i = 0; i < n; i++) o.push([i * 0.052, 0.036, f * (1 - 0.012 * i), f * (0.86 - 0.012 * i), 0.7 + 0.3 * r()]); return o; },
     whistle: (r) => { const f = 2000 + r() * 1500, o = [[0, 0.26 + r() * 0.1, f, f * (1.12 + r() * 0.1), 0.8], [0.4, 0.3 + r() * 0.08, f * 1.2, f * 0.92, 1]]; if (r() < 0.6) o.push([0.8, 0.22, f * 0.95, f * 1.05, 0.7]); return o; },
@@ -383,7 +383,7 @@
     const N = Math.ceil((len + 0.02) * SR), d = new Float32Array(N);
     for (const [t0, dur, f0, f1, a, vib] of notes) {
       const i0 = Math.round(t0 * SR), m = Math.max(8, Math.round(dur * SR)); let ph = 0;
-      for (let j = 0; j < m && i0 + j < N; j++) { const u = j / m, f = (f0 + (f1 - f0) * u) * (vib ? 1 + 0.06 * vib * Math.sin(2 * Math.PI * (vib > 1 ? 90 : 21) * j / SR) : 1), e = u < 0.12 ? u / 0.12 : Math.pow((1 - u) / 0.88, 1.4);
+      for (let j = 0; j < m && i0 + j < N; j++) { const u = j / m, f = (f0 + (f1 - f0) * u) * (vib ? 1 + 0.06 * Math.sin(2 * Math.PI * 21 * j / SR) : 1), e = u < 0.12 ? u / 0.12 : Math.pow((1 - u) / 0.88, 1.4);
         ph += 2 * Math.PI * f / SR; d[i0 + j] += a * e * (Math.sin(ph) + 0.16 * Math.sin(2 * ph)); }
       if (late()) yield;
     }
@@ -525,7 +525,7 @@
     if (opts.all) return { birds: true, brook: true, river: true, bells: true, crickets: true, cicadas: true, lark: true, cows: true, zebu: true, sheep: true, coos: true };
     let F = 0; const kinds = new Set();
     for (let k = 0; k < Z.n; k++) { F = Math.max(F, Z.fL[k], Z.fR[k]); if (Z.wL[k] > 0.02) kinds.add(Z.kL[k]); if (Z.wR[k] > 0.02) kinds.add(Z.kR[k]); }
-    const cl = climate(Z), summer = at.season === 'summer';
+    const cl = climate(Z), summer = at.season === 'summer' || Z.clim.trop;   // (TROP: no winter, the insects sing all year)
     return { birds: F > 0.1 && (TOD_B[at.tod] ?? 1) > 0, brook: kinds.has(BROOK), river: kinds.has(RIVER), bells: Z.ring.length > 0 && at.tod !== 'night',
       crickets: summer && cl.cr > 0.05 && at.tod !== 'day', cicadas: summer && cl.ci > 0.05 && at.tod === 'day', lark: summer && at.tod !== 'night' && Z.lark.some(v => v > 0.1),
       cows: Z.herds.some(h => h[3] === 'cow'), zebu: Z.herds.some(h => h[3] === 'zebu'), sheep: Z.herds.some(h => h[3] === 'sheep'), coos: Z.city && at.tod !== 'night' };
@@ -537,9 +537,7 @@
     const mk = (d, rate) => { const b = c.createBuffer(1, d.length, rate); if (b.copyToChannel) b.copyToChannel(d, 0); else b.getChannelData(0).set(d); A.bytes += d.length * 4; return b; };
     const nz = new Float32Array(2 * SR); for (let i = 0; i < nz.length; i++) nz[i] = R() * 2 - 1;
     A.buf.noise = mk(nz, SR); yield;
-    if (need.birds) { const own = SONGS_KRAJ[T.def.id] || {}, all = Object.keys(SONGS), pick = [], m = 3 + (R() < 0.5 ? 1 : 0) - Object.keys(own).length;
-      for (const k in own) A.songs.push(mk(yield* songGen(own[k](R)), SR));
-      while (pick.length < m) { const k = all[R() * all.length | 0]; if (!pick.includes(k)) pick.push(k); }
+    if (need.birds) { const all = Object.keys(SONGS), pick = [], m = 3 + (R() < 0.5 ? 1 : 0); while (pick.length < m) { const k = all[R() * all.length | 0]; if (!pick.includes(k)) pick.push(k); }
       for (const k of pick) A.songs.push(mk(yield* songGen(SONGS[k](R)), SR)); }
     if (need.brook) A.buf.brook = mk(yield* bubbleLoop(3, 75, 450, 2600, 0.35, 2000, R), SR2);
     if (need.river) A.buf.river = mk(yield* bubbleLoop(3, 160, 220, 1100, 0.7, 650, R), SR2);
@@ -719,7 +717,7 @@
     return da < 0 && db >= 0 && db - da < 150;
   }
   function mix(race, player, cam, lv, s, now) {
-    const Z = A.Z, T = race.track, def = T.def, at = atmosOf(), tod = at.tod, rain = clamp(race.rain || 0, 0, 1), win = at.season === 'winter', sum = at.season === 'summer', n = Z.n;
+    const Z = A.Z, T = race.track, def = T.def, at = atmosOf(), tod = at.tod, rain = clamp(race.rain || 0, 0, 1), trop = Z.clim.trop, win = !trop && at.season === 'winter', sum = trop || at.season === 'summer', n = Z.n;
     let u = s / ZDS - 0.5, k0 = Math.floor(u), k1; const f = u - k0;
     if (Z.open) { k1 = clamp(k0 + 1, 0, n - 1); k0 = clamp(k0, 0, n - 1); } else { k0 = ((k0 % n) + n) % n; k1 = (k0 + 1) % n; }
     const L = (X) => X[k0] + (X[k1] - X[k0]) * f, fl = L(Z.fL), fr = L(Z.fR), F = Math.max(fl, fr); A.k = f < 0.5 ? k0 : k1;
@@ -755,7 +753,7 @@
     if (A.herd || (Z.herds.length && (A.cowb || A.buf.baa))) herdTick(Z, s, cs, now, sv || !lv.run || G < 1e-3);
     A.run = !!lv.run;
     if (sv || !lv.run || G < 1e-3) return;   // (the battery saver: the beds only)
-    const bl = Math.sqrt(F) * (TOD_B[tod] ?? 1) * (SEASON_B[at.season] ?? 1) * (1 - sstep(0.05, 0.3, rain));
+    const bl = Math.sqrt(F) * (TOD_B[tod] ?? 1) * (trop ? 1 : SEASON_B[at.season] ?? 1) * (1 - sstep(0.05, 0.3, rain));
     if (bl > 0 && A.R() < opts.birdP * 0.5 * bl * dt) bird(fl, fr, cs, now);
     if (tg.sea > 0.15 && tod !== 'night' && rain < 0.1 && A.R() < 0.1 * tg.sea * dt) gulls(WR[5] >= WL[5] ? cs : -cs, now);
     if (A.coos && tod !== 'night' && rain < 0.1 && A.R() < opts.cooP * dt) coo(cs, now);

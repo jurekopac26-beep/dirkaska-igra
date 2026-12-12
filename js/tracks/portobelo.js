@@ -15,13 +15,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const PB_H = [63,61,56,51,46,41,37,33,29,27,25,24,23,23,22,22,22,23,23,24,26,28,30,33,37,40,44,47,51,54,57,60,63,66,68,71,73,74,75,75,74,73,72,71,70,69,68,67,67,66,66,66,65,64,63,62,62,60,59,58,56,55,53,52,50,49,48,48,48,48,48,48,48,48,49,50,51,51,52,53,53,53,54,54,53,53,53,53,53,52,51,50,49,47,45,44,42,41,40,39,39,38,38,38,38,38,39,39,39,40,40,42,44,46,50,55,60,66,72,77,81,84,86,87,86,85,84,82,80,78,75,73,71,69,67,65,64,63,62,61,60,59,58,57,56,55,55,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,56,56,57,57,58,59,61,63,64,66,67,68,69,70,70,71,72,73,75,78,80,83,87,90,93,95,98,99,101,102,102,102,101,100,98,96,93,91,88,86,85,83,83,82,82,82,82,82,82,82,83,83,84,86,87,89,91,93,95,97,98,100,101,102,103,104,105,106,107,107,108,108,108,107,106,106,105,103,102,101,100,99,98,97,95,93,90,87,84,81,78,76,74,72,70,69,68,67,66,65,65,64,64,63,63,63,62,62,62,62,63,63,64,65,66,68,71,74,76,79,81,82,83,84,84,84,84,84,84,84,84,85,85,85,86,87,89,91,93,95,98,100,103,107,110,114,118,121,125,128,131,132,133,133,132,130,127,123,118,113,108,103,98,93,89,85,81,78,75,73,70,68,66,65,63,61,60,58,56,54,51,49,47,45,43,41,39,36,34,32,30,28,26,24,23,21,20,18,17,16,14,13,13,12,12,11,11,11,11,11,10,10,10,9,9,9,9,8,8,8,8,8,9,9,9,10,11,12,14,16,19,22,25,28,30,32,33,34,35,35,35,35,34,34,34,34,34,34,33,33,33,33,32,32,32,32,32,32,32,32,32,32,32,33,33,33,34,35,36,38,42,47,53,59,65,71,77,83,89,95,101,106,109,110,110,109,108,106,104,101,99,96,94,93,92,91,90,89,89,89,88,88,88,88,87,87,87,87,87,87,87,87,86,86,86,86,86,86,85,85,85,85,85,84,84,84,84,84,84,84,84,84,84,84,83,83,82,81,80,79,78,77,76,75,74,73,72,72,71,71,71,71,71,71,71,71,71,71,71,71,71,72,73,74,76,78,80,82,84,86,87,88,89,89,89,88,87,86,84,82,81,80,79,79,78,78,78,78,78,79,79,80,82,84,86,88,91,94,96,98,100,101,102,103,103,104];
   TRACK_DEFS.push({
     look: { fog: 0xcfdcd8, sun: 0xfff3dc, sunI: 1.2, sky: 0x9cc6e4, gnd: 0x4f5f3a, hemiI: 0.66, tint: [1.0, 1.02, 0.97], sat: 1.12, sunOff: [-60, 84, 40], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.96]] },   // Portobelo: a humid tropical morning after the rain, the sun high in the south-east
-    say: 'Portobelo',
-    zivali: { a: ['egret'], t: ['palmHut'] },
+    say: 'Portobelo', rainP: 0.5,   // (Portobelo: ~2800 mm a year, the wet season May-December: World Bank CCKP, README Zasluge)
+    zivali: { a: ['egret', 'coati', 'caiman'], t: ['palmHut', 'waterTank', 'fallenTree'] },   // (the white-nosed coati of the coastal forest, the spectacled caiman of the creeks)
     id: 'portobelo', name: 'Portobelo, Panama', theme: 'portobelo', open: true, sea: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1,
     maxRivals: 40,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the 150 m of the narrow road past the line
     halfWidth: 5.0,
-    desc: "Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči, čez greben nad vodo, mimo razvalin španske obalne trdnjave iz koralnega kamna in skozi staro mesto do vzhodnega brega zaliva. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
-    en: { name: 'Portobelo, Panama', desc: "An open road on the Caribbean coast of Panama: along the bay of Portobelo between green hills, over a crest above the water, past the ruins of a Spanish coastal fort of coral stone and through the old town to the east shore of the bay. A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the east shore' },
+    desc: "Odprta cesta ob karibski obali Paname: ob zalivu Portobelo med zelenimi griči deževnega gozda, čez greben nad vodo, mimo razvalin španske obalne trdnjave iz koralnega kamna, skozi staro mesto mimo kraljeve carinarnice z arkadami in bele cerkve z zvonikom ter ob ruševinah do vzhodnega brega zaliva (zgodovinske utrdbe ob zalivu). Dirka s tekmeci, vožnja proti uri, dvoboj v prometu ali beg pred policijo.",
+    en: { name: 'Portobelo, Panama', desc: "An open road on the Caribbean coast of Panama: along the bay of Portobelo between green rainforest hills, over a crest above the water, past the ruins of a Spanish coastal fort of coral stone, through the old town past the arcaded royal customs house and the white church with its bell tower, and by old ruins to the east shore of the bay (historic forts along the bay). A race against rivals, a run against the clock, a duel in the traffic or a run from the police.", escTo: 'To the east shore' },
     realKm: 2.57, alt: [4, 9],
     start: [64.4, -96.2], finish: [2399.2, -691.2], cps: [[466.7, -408.8], [938.4, -594.0], [1406.5, -678.0], [1900.5, -670.0]],
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
@@ -35,13 +35,22 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
       {"n": "Ob zalivu", "d": 40, "say": ["Along the bay of Portobelo!", "The bay on the left, the jungle on the right!"]},
+      {"n": "Ravnina ob vodi", "d": 330, "say": ["A straight by the water, flat out!", "The long straight along the bay, keep it pinned!"]},
       {"n": "Obalna cesta", "d": 650, "say": ["The coast road, flowing bends by the water!", "Down the coast road, the hills all green!"]},
+      {"n": "Gozdni ovinki", "d": 1080, "say": ["Into the bends under the rainforest!", "Left, right, left, the jungle right up to the road!"]},
       {"n": "Nad zalivom", "d": 1250, "say": ["Up over the bay and down again!", "A crest above the water, then down to the town!"]},
-      {"n": "Trdnjava", "d": 1600, "say": ["Past the old coral-stone fort above the road!", "The fort on the right, three centuries of it!"]},
+      {"n": "Ovinek pod trdnjavo", "d": 1400, "say": ["The big left-hander under the fort, brake now!", "Hard left under the old walls!"]},
+      {"n": "Trdnjava", "d": 1600, "say": ["Past the old coral-stone fort above the road!", "The fort on the right, its battery down by the water on the left!"]},
       {"n": "Staro mesto", "d": 1820, "say": ["Into the old town, houses on both sides!", "Through the old town, the bay on the left!"]},
+      {"n": "Carinarnica", "d": 1900, "say": ["The old customs house on the left, where the king counted his gold!", "Past the arches of the customs house, nearly four centuries old!"]},
       {"n": "Most čez potok", "d": 1980, "say": ["Over the stream and on!", "The little bridge, keep it straight!"]},
+      {"n": "Cerkev", "d": 2030, "say": ["The white church and its bell tower on the left!", "Past the church, out of the old town!"]},
+      {"n": "Šola", "d": 2160, "say": ["Past the school, mind the bus stop!", "The school on the left, the last of the town!"]},
       {"n": "Vzhodni breg", "d": 2250, "say": ["Out along the east of the bay to the finish!", "The last of the bay, flat out!"]},
+      {"n": "Ruševine", "d": 2440, "say": ["Old stone ruins in the grass by the road!", "Ruined walls of coral stone, the finish is near!"]},
     ],
+    // the flyover before the race (render.js places(): [metres after the start line, caption]; -1 the finish)
+    fly: [[0, 'START'], [1400, 'Ovinek pod trdnjavo'], [1600, 'Trdnjava'], [1900, 'Carinarnica'], [2030, 'Cerkev'], [2440, 'Ruševine'], [-1, 'CILJ']],
     // the commentator's own lines on this road
     comm: {
       introPass: ["Welcome to {track}! {cars} cars, the bay, the jungle and the old fort, and you start {grid}.", "Here we are by the bay of Portobelo. A race along the water and through the old town, and you line up {grid}."],

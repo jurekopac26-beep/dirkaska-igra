@@ -507,6 +507,7 @@
     ...P('mombasa'),
     ...P('isalo'),
     ...P('portobelo'),
+    'Ravnina ob vodi': 'The Waterside Straight', 'Gozdni ovinki': 'The Forest Bends', 'Ovinek pod trdnjavo': 'The Bend under the Fort', 'Carinarnica': 'The Customs House', 'Cerkev': 'The Church', 'Šola': 'The School', 'Ruševine': 'The Ruins',   // (Portobelo: the HUD, more places)
     ...P('eljem'),
     ...P('isuna'),
     ...P('trebevic'),
