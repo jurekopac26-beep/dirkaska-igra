@@ -106,7 +106,7 @@ PROGE = {'nring': dict(start=(230, 290), trk=12.0, kinds={'raceway'}), 'montreal
          # out with it (measured again after #1019)
          'sakhir': dict(kinds={'raceway'}, predmeti=False, izpusti=[(1680, 1), (1816, 1), (4727, -1)]),
          'sepang': dict(kinds={'raceway'}, predmeti=False),
-         'santoantao': dict(predmeti=False), 'seoul': dict(predmeti=False, izpusti=[(979, 1), (2398, -1)]),
+         'santoantao': dict(predmeti=False), 'seoul': dict(predmeti=False, izpusti=[(1485, 1), (2899, -1)]),
          # group 569f (17. 11. 2026): circuits from pull requests, fitted to their own line (raceway), side roads only; Silkeborg 1781 m
          # left and Zandvoort 2325 m and 2339 m left: service ways that cross a run-off (the apron to the barrier 26-28 m out, T.gravL), as
          # Sakhir's (the one at 2325 m comes in with the real widths of 23. 11. 2026, #1025)
