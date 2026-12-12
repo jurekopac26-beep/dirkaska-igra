@@ -3098,7 +3098,7 @@ const Core = (function () {
       // field is a number field from the first car on and nothing is re-made. NaN, so that a key the lines below failed to set would show at
       // once (tests/oblika-avta.test.js); every one of them is set to its real first value below, as before. A new key that holds fractions:
       // add it here; one that counts or flags (id, gear, lap, cp ...) stays an integer field and is not listed.
-      this.aeroK = this.aiOff = this.aiOffT = this.airT = this.aiT = this.axF = this.beta = this.brakeG = this.contactX = this.contactZ = NaN;
+      this.aeroK = this.aiOff = this.aiOffT = this.airT = this.aiT = this.aiU = this.axF = this.beta = this.brakeG = this.contactX = this.contactZ = NaN;
       this.csAn = this.csAT = this.csB = this.csBx = this.csCo = this.csK = this.csKc = this.csLp = this.csLt = this.csS = this.csThrP = this.csWcap = NaN;
       this.csWd = this.cSx = this.cSz = this.curvNow = this.delta = this.dist = this.dmg = this.drift = this.finishTime = this.fxCar = this.fxWall = NaN;
       this.gradeNow = this.h = this.hitCar = this.hitDebris = this.hitWall = this.I = this.impactVY = this.inBrk = this.inSteer = this.inThr = NaN;
@@ -3167,7 +3167,7 @@ const Core = (function () {
       this.cSx = 0; this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0; this.fxCar = 0; this.fxWall = 0; this.fxQ = 0; this.contactX = 0; this.contactZ = 0; this.wallX = 0; this.wallZ = 0;
       this.locked = true;
       // AI
-      this.skill = opts.skill || 1; this.aiOff = 0; this.aiOffT = opts.laneBias || 0; this.laneBias = opts.laneBias || 0;
+      this.skill = opts.skill || 1; this.aiOff = 0; this.aiU = 0; this.aiOffT = opts.laneBias || 0; this.laneBias = opts.laneBias || 0;
       this.aiT = 0; this.aiNoise = 0;
       const b = model;
       this.I = b.mass * b.kI * b.kI;
@@ -4937,7 +4937,8 @@ const Core = (function () {
       if (c.chr && !c.passing) { const d = aiDefend(c, race, v); if (d != null) target = d; }   // (a car close behind before a braking zone: an aggressive one covers the inside)
       c.aiOffT = target;
     }
-    c.aiOff += clamp(c.aiOffT - c.aiOff, -3.2 * dt, 3.2 * dt);
+    { const kC = Math.max(Math.abs(T.rk[q.i]), Math.abs(T.rk[T.idx(q.s + 6 + v * 0.6)])), mv = 3.2 * (1 - 0.7 * sstep(0.02, 0.045, kC)) * (c.aiU > 1 ? 0.3 : 1);   // (#1330: in a tight bend, or past full lock, the line across the road changes slowly, a pass not swung wide mid-corner)
+      c.aiOff += clamp(c.aiOffT - c.aiOff, -mv * dt, mv * dt); }
 
     // --- steering: pure pursuit on racing line + offset ---
     let look = 5.5 + v * 0.36 + (c.tl && !c.tl.fall ? 0.3 * v : 0);   // (a semi-trailer behind: further ahead, the rig's slower turn and its trailer's swing not chased into a weave)
@@ -5002,7 +5003,7 @@ const Core = (function () {
     const dist = Math.max(3, Math.hypot(lx, ly));
     const ang = Math.atan2(ly, lx);
     const kap = 2 * Math.sin(ang) / dist;
-    { const wNeed = v * kap; c.inSteer = clamp((wNeed + CSK.aiKw * (wNeed - c.wPath)) / Math.max(0.05, c.csWcap || 1), -1, 1); }   // steer = share of the path-rate cap
+    { const wNeed = v * kap, u = (wNeed + CSK.aiKw * (wNeed - c.wPath)) / Math.max(0.05, c.csWcap || 1); c.inSteer = clamp(u, -1, 1); c.aiU = Math.abs(u); }   // steer = share of the path-rate cap (aiU: the demand over it, #1330)
 
     // --- speed ---
     const sA = q.s + v * 0.22 + 3;
@@ -5101,6 +5102,7 @@ const Core = (function () {
     const ab = Math.abs(c.beta);
     if (c.vl > 6) { const ex = ab - Math.abs(c.csAT || 0) - 0.12; if (ex > 0) thr *= clamp(1 - ex * 4, 0.3, 1); }
     if (c.spin > 0.05) thr *= 0.8;
+    if (c.aiU > 1 && v > 8 && !c.inPit) { thr = Math.min(thr, clamp(1 - 2.5 * (c.aiU - 1), 0.15, 1)); brk = Math.max(brk, clamp((c.aiU - 1.3) * 0.8, 0, 0.4)); }   // (#1330: the arc it needs is beyond full lock: off the throttle, then on the brake, not on through the slide)
     if (race.tf && v > 3 && race.tf.aeb(c)) { thr = 0; brk = 1; }   // (the open road: about to touch something ahead: stop)
     // off-track: slow down a bit & aim back
     if (c.parkS != null) {   // the race up the road is over for this car: roll up to its slot at the side of the road and stay there
