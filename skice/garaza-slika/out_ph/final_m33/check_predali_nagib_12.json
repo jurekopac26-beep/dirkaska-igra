@@ -1,0 +1,220 @@
+{
+ "tag": "_predali_nagib_12",
+ "render_before": "ph/m33/f/m33_prej",
+ "render_after": "ph/m33/f/m33_zt12",
+ "confirmed": "out_ph/final_m32/garaza_1080x2340_prehod_1_temna_podlaga.png",
+ "band_rows_1x": [
+  1599,
+  1909
+ ],
+ "q_after": {
+  "rs": 1.1,
+  "zt": "12",
+  "ztc": "0,3.7943245660988767,8.109723736048965"
+ },
+ "graft": {
+  "composite_changed_px": 295212,
+  "composite_changed_rows": [
+   1592,
+   1919
+  ],
+  "taken_px": 294970,
+  "left_out_px": 242,
+  "left_out_bbox": [
+   1592,
+   1919,
+   289,
+   1079
+  ],
+  "left_out_max": 2
+ },
+ "reproduced_vs_confirmed": {
+  "changed_px": 20,
+  "max": 2,
+  "bbox": [
+   1128,
+   1135,
+   648,
+   663
+  ],
+  "changed_outside_clock_reflection_px": 0
+ },
+ "render_changed": {
+  "px_1x": 572793,
+  "bbox_1x": [
+   1599,
+   2220,
+   0,
+   1079
+  ],
+  "px_2x": 2231074,
+  "bbox_2x": [
+   3199,
+   4441,
+   0,
+   2159
+  ]
+ },
+ "photo_copies": {
+  "px_1x": 487402,
+  "exact_1x": true,
+  "px_2x": 1820484,
+  "exact_2x": true
+ },
+ "x1_vs_confirmed": {
+  "changed_px": 294970,
+  "bbox": [
+   1599,
+   1909,
+   0,
+   1079
+  ],
+  "max": 211,
+  "first_row": 1599,
+  "last_row": 1909,
+  "changed_outside_band_px": 0,
+  "identical_outside_band": true,
+  "changed_in_photo_copies_px": 0,
+  "changed_outside_reach_of_render_change_px": 0
+ },
+ "x2_vs_before": {
+  "changed_px": 1139266,
+  "bbox": [
+   3199,
+   3819,
+   0,
+   2159
+  ],
+  "max": 221,
+  "first_row": 3199,
+  "last_row": 3819,
+  "changed_outside_band_px": 0,
+  "identical_outside_band": true,
+  "changed_in_photo_copies_px": 0,
+  "changed_outside_render_change_px": 0
+ },
+ "ge250": {
+  "x1_band_before": 81,
+  "x1_band_after": 337,
+  "x1_new": 337,
+  "x1_gone": 81,
+  "x1_changed_ge250": 337,
+  "x1_max_in_changed": 255,
+  "x1_before_groups": [
+   {
+    "px": 81,
+    "bbox": [
+     1675,
+     1694,
+     954,
+     1016
+    ]
+   }
+  ],
+  "x1_after_groups": [
+   {
+    "px": 58,
+    "bbox": [
+     1673,
+     1693,
+     948,
+     1008
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     1706,
+     1706,
+     601,
+     601
+    ]
+   },
+   {
+    "px": 4,
+    "bbox": [
+     1765,
+     1765,
+     834,
+     837
+    ]
+   },
+   {
+    "px": 8,
+    "bbox": [
+     1767,
+     1768,
+     784,
+     805
+    ]
+   },
+   {
+    "px": 5,
+    "bbox": [
+     1769,
+     1769,
+     761,
+     765
+    ]
+   },
+   {
+    "px": 166,
+    "bbox": [
+     1771,
+     1777,
+     550,
+     723
+    ]
+   },
+   {
+    "px": 95,
+    "bbox": [
+     1773,
+     1776,
+     426,
+     529
+    ]
+   }
+  ],
+  "x2_band_before": 0,
+  "x2_band_after": 0,
+  "x2_new": 0,
+  "x2_gone": 0,
+  "x2_changed_ge250": 0,
+  "x2_max_in_changed": 248
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "out_ph/final_m33/garaza_1080x2340_predali_nagib_12.png",
+  "out_ph/final_m33/garaza_2160x4680_predali_nagib_12.png"
+ ],
+ "sha256_16": [
+  "5cd6e3b87af271f7",
+  "a9ac0d81ec8d09bc"
+ ],
+ "checks": {
+  "photo_pixels_exact": true,
+  "sizes": true,
+  "icc": true,
+  "changes_only_in_chest_band_1x": true,
+  "changes_only_in_chest_band_2x": true,
+  "changes_explained_by_render": true,
+  "no_new_ge250_1x": false,
+  "no_new_ge250_2x": true,
+  "reproduced_confirmed_identical": false,
+  "reproduced_confirmed_identical_except_clock_reflection": true
+ }
+}
