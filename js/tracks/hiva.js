@@ -15,7 +15,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the canopy: Meta and
   // World Resources Institute, High Resolution Canopy Height Maps (CC BY 4.0).
-  // the barriers in front of the walls of Itchan Kala (Matej 23. 11.: »popravi da je ograja pred obzidjem«): [s after the start line, side,
+  // the barriers in front of the walls of Itchan Kala (23. 11.: »popravi da je ograja pred obzidjem«): [s after the start line, side,
   // metres past the road's edge] at every sample where the walls, towers and gates of the landmark (OSM's footprints, tools/hiva/obzidje.json)
   // stand nearer the road than the barrier did; its back 0.1 m short of their foot, eased out 0.35 m per metre (tests/browser/znamenitost-asfalt.test.mjs)
   const HV_BAR = [[157.96,1,8.62],[159.96,1,7.92],[161.96,1,7.22],[163.96,1,6.52],[165.95,1,5.82],[167.95,1,6.52],[169.95,1,7.22],[171.95,1,7.92],[173.95,1,8.62],[257.93,1,9.06],[259.93,1,8.36],[261.93,1,7.66],[263.93,1,6.96],[265.93,1,6.26],[267.93,1,6.26],[269.93,1,6.69],[271.93,1,5.99],[273.93,1,6.57],[275.92,1,7.27],[277.92,1,7.97],[445.88,1,2.86],[1935.47,1,3.96],[1937.47,1,3.38],[1939.47,1,2.81],[1941.47,1,2.23],[1943.47,1,2.27],[1945.47,1,1.59],[1947.47,1,0.89],[1949.47,1,0.92],[1951.47,1,1.62],[1953.47,1,2.32],[1955.47,1,3.02],[1957.47,1,3.72],[1959.46,1,4.42],[1961.46,1,5.08],[1963.46,1,5.66],[1965.46,1,6.23],[1967.46,1,6.8],[1969.46,1,7.38],[1971.46,1,7.95],[1973.46,1,8.53],[1993.46,1,8.2],[1995.45,1,7.5],[1997.45,1,6.8],[1999.45,1,6.1],[2001.45,1,5.4],[2003.45,1,4.7],[2005.45,1,5.4],[2007.45,1,6.1],[2009.45,1,6.8],[2011.45,1,7.5],[2013.45,1,8.2],[2019.45,1,8.33],[2021.45,1,7.63],[2023.45,1,6.93],[2025.45,1,6.85],[2027.45,1,6.85],[2029.45,1,7.55],[2031.44,1,7.36],[2033.44,1,6.65],[2035.44,1,5.93],[2037.44,1,5.22],[2039.44,1,4.5],[2041.44,1,3.78],[2043.44,1,3.07],[2045.44,1,2.35],[2047.44,1,1.63],[2049.44,1,0.92],[2051.44,1,0.2],[2053.44,1,0.2],[2055.44,1,0.9],[2057.44,1,0.9],[2059.44,1,0.2],[2061.44,1,0.2],[2063.44,1,0.9],[2065.44,1,1.6],[2067.44,1,2.3],[2069.43,1,3],[2075.43,1,3.02],[2083.43,1,2.31],[2085.43,1,1.61],[2087.43,1,1.6],[2089.43,1,2.3],[2119.42,1,2.63],[2121.42,1,1.93],[2123.42,1,1.23],[2125.42,1,0.53],[2127.42,1,0.54],[2129.42,1,1.24],[2131.42,1,1],[2133.42,1,0.3],[2135.42,1,1],[2137.42,1,1.7],[2139.42,1,2.4],[2159.41,1,2.36],[2161.41,1,1.66],[2163.41,1,1.66],[2165.41,1,2.36],[2173.41,1,2.36],[2273.38,1,2.94],[2275.38,1,2.24],[2277.38,1,2.24],[2279.38,1,2.94],[2287.37,1,2.53],[2289.37,1,1.83],[2291.37,1,1.13],[2293.37,1,0.43],[2295.37,1,0.43],[2297.37,1,1.13],[2299.37,1,1.83],[2301.37,1,2.53]];
@@ -23,6 +23,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   TRACK_DEFS.push({
     look: { fog: 0xe2d8c4, sun: 0xfff0d2, sunI: 1.28, sky: 0xa9c4e0, gnd: 0x8a7656, hemiI: 0.6, tint: [1.04, 1.0, 0.94], sat: 1.04, sunOff: [70, 88, -40], split: [[0.97, 1.0, 1.05], [1.05, 1.0, 0.94]] },   // Khiva: a dry, dusty afternoon in the oasis, the sun high
     say: 'Khiva',
+    rainP: 0.06,   // (Khiva: a desert oasis, ~100 mm of rain a year, the most in spring)
+    comm: {"intro": ["Welcome to {track}! {laps} laps round the walls of the old town, {cars} cars, and you start {grid}.", "Good afternoon from {track}, an oasis between two deserts! {laps} laps round the mud-brick walls, and you line up {grid}.", "Here we are at {track}, under the walls of the old town and its minarets. {cars} cars, {laps} laps, you start {grid}."], "introOne": ["Welcome to {track}! One lap round the walls of the old town, {cars} cars, and you start {grid}."], "go": ["Lights out, and away they go across the square before the west gate!", "And they're off, the walls on the right!", "Green light! Into the dust of the square, and up to the walls!"], "lap": ["Lap {lap} of {laps}, round the walls again.", "Into lap {lap}. Past the west gate once more!", "That's lap {lap}. Mind the walls."], "final": ["Final lap round the old town! Give it everything!", "Last lap! One more time past the four gates!", "One lap to go, the walls and the minarets one last time!"], "win": ["Chequered flag under the walls of the old town! Victory!", "And you win it! What a drive round the walls of the old town!"]},
     zivali: { a: ['stork'], t: [], city: true },
     id: 'hiva', name: 'Hiva, Uzbekistan', theme: 'hiva', laps: 3, halfWidth: 4.6,
     desc: "Mestna proga v Hivi v Uzbekistanu, krog okoli obzidja Ičan Kale, starega mesta za zidovi iz blatne opeke: čez trg pred zahodnimi vrati, tik ob obzidju mimo severnih vrat, po ulicah zunanjega mesta na vzhodu, nazaj mimo vzhodnih vrat in ob južnem obzidju na štart. Krog 3,05 km, minareti nad zidovi.",
@@ -35,12 +37,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     names: [
       ["Zahodna vrata", 66.1, -157.9, ["Across the square before the west gate!", "The west gate on the right, the old town behind the walls!"]],
       ["Ob obzidju", 131.5, -286.3, ["Along the old mud-brick walls!", "The walls right beside you, ten metres of them!"]],
+      ["Park s spomenikom", 217.1, -482.1, ["The little park under the north walls, a memorial among the trees!", "Past the park, the pond just ahead!"]],
       ["Severna vrata", 425.1, -495.9, ["Past the north gate!", "The north gate, and out to the east!"]],
+      ["Severovzhodni stolpi", 552.6, -430.9, ["The round towers of the north-east wall across the way!", "Tower after tower along the old wall!"]],
       ["Zunanje mesto", 766.1, -322.1, ["Through the streets of the outer town!", "Out in the outer town, flat roofs and poplars!"]],
+      ["Stara medresa", 832.5, -188.9, ["The old madrasa of the outer town, its little minaret by the road!", "An old madrasa and its graves, right beside you!"]],
+      ["Ob šoli", 832.3, -12.5, ["Past a school of the outer town!", "By the school, and the outer town goes on!"]],
+      ["Karavanseraj", 574.7, -77.3, ["The old caravanserai, the traders of the desert stopped here!", "Past the caravanserai and its covered bazaar!"]],
       ["Vzhodna vrata", 506.7, 41.8, ["Back past the east gate!", "The east gate, the market by the walls!"]],
       ["Pod minaretom", 454.8, 117.8, ["The tall minaret over the walls!", "Look up: the old minaret above the town!"]],
+      ["Ob vzhodnem obzidju", 430.4, 255.6, ["Along the east wall, the towers right beside you!", "The east wall on the right, its towers flash by!"]],
       ["Južna vrata", 289.4, 317, ["The south gate, and along the south wall!", "Past the south gate!"]],
       ["Ob južnem obzidju", 88.3, 256.4, ["Along the south wall, the towers flash by!", "Down the south wall to the last corner!"]],
+      ["Otroško igrišče", -51.3, 151.5, ["Past the playground and the kindergarten!", "The playground on the last stretch!"]],
     ],
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
     // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there

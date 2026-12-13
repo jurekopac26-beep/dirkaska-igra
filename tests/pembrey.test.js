@@ -37,6 +37,9 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   check('corners: the 10 named places in their order round the lap (the north hairpin ... the finish straight), each on the road, the commentator\'s lines for each',
     at.map(c => c.nm).join('|') === order.join('|') && at.every((c, k) => c.off < 6 && (k === 0 || c.d > at[k - 1].d)) && def.names.every(c => Array.isArray(c[3]) && c[3].length >= 2),
     at.map(c => `${c.nm} ${Math.round(c.d)} m`).join(', '));
+  const io = (def.comm || {}).introOne || [];   // (a one-lap race: its own welcome, not the Eifel's twenty kilometres of the shared one)
+  check('commentator: its own lines for a one-lap race (def.comm.introOne), each with {track} or Wales and {grid}, none of another place',
+    io.length >= 2 && io.every(l => /\{grid\}/.test(l) && /\{track\}|Wales/.test(l) && !/Eifel|kilometres of forest|twenty/i.test(l)), `${io.length} lines`);
   const cs = at.filter(c => want[c.nm]);
   check('corners: each turns its way: right at the north hairpin, the fast right, the east right, the east hairpin, the right by the woods and the long right; left at the long left and the left by the paddock',
     cs.length === 8 && cs.every(c => Math.sign(c.deg) === want[c.nm][0] && Math.abs(c.deg) >= want[c.nm][1]), cs.map(c => `${c.nm} ${c.deg > 0 ? 'L' : 'R'} ${Math.abs(Math.round(c.deg))}°`).join(', '));
