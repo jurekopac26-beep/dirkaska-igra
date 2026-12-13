@@ -1,0 +1,170 @@
+// Kariera Atlas, the map (js/kariera-atlas-svet.js, -elementi.js, -zemljevid.js; PR #1572, docs/kariera-atlas.md): the data and the world
+// without a browser (three.js r128 in Node, no WebGL):
+//   1. the places: 19, unique, inside the plan's picture; every capsule on a place, the dioramas on places
+//   2. the stages (stopnje) of the path as the map shows them: the four stage capsules on stages 2..5, the thresholds rising from 0
+//   3. unlocking (odklepanje): new: stage 1 open, the rest locked; the stars of stage 2's threshold open it, one star less does not
+//   4. the categories: every real track one of the four, a rally track makes an event RALLY, each category has events on the path
+//   5. the roads (poti): the mountain roads end at their huts, the highways cross the picture, the roundabouts (krožišča, Matej 5. 12.)
+//   6. the build: no error, every position finite, the limits (at most 25 draw calls, 250 thousand vertices)
+// (the picture in a real page, its errors and the renderer's own count: tests/browser/kariera-atlas.test.mjs)
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { loadCore } = require('./lib/core.js');
+const C = loadCore();
+const K = require('../js/kariera.js');
+
+let n = 0, bad = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+const ROOT = path.join(__dirname, '..');
+const src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+/* ---- the three files in a page of their own: window, a 2D canvas that draws nothing, three.js ---- */
+const noop = () => {};
+const ctx2d = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : noop), set: (t, k, v) => { t[k] = v; return true; } });
+const doc = {
+  createElement: (tag) => tag === 'canvas' ? { width: 0, height: 0, style: {}, getContext: () => ctx2d, addEventListener: noop } : { style: {}, setAttribute: noop, appendChild: noop, addEventListener: noop, classList: { add: noop, remove: noop } },
+  createElementNS: (ns, tag) => doc.createElement(tag), addEventListener: noop,
+};
+const sb = { console, Math, Date, JSON, Float32Array, Uint8Array, Uint16Array, Uint32Array, Int32Array, Uint8ClampedArray, ArrayBuffer, Map, Set, WeakMap, Proxy, Symbol, Object, Array, Number, String, Error, isFinite, parseFloat, parseInt,
+  document: doc, performance: { now: () => 0 }, requestAnimationFrame: noop, addEventListener: noop, matchMedia: () => ({ matches: false }), devicePixelRatio: 1, navigator: { userAgent: 'node' }, self: null };
+sb.window = sb; sb.self = sb; sb.globalThis = sb;
+vm.createContext(sb);
+vm.runInContext(src('js/vendor/three.r128.min.js'), sb, { filename: 'three.r128.min.js' });
+const T3 = sb.THREE;
+// (the roads of the world are the module's own: read here as the file has them, the file itself not changed)
+const SV = 'js/kariera-atlas-svet.js', svSrc = src(SV);
+const OWN = ['ROADS', 'LOOP', 'RAIL', 'RIVER'].filter(k => new RegExp('const ' + k + ' = ').test(svSrc));
+vm.runInContext(src('js/kariera-atlas-elementi.js'), sb, { filename: 'kariera-atlas-elementi.js' });
+const EXP = svSrc.lastIndexOf('window.AtlasSvet = {');
+vm.runInContext(svSrc.slice(0, EXP) + 'window.AtlasSvet = { _own: { ' + OWN.join(', ') + ' },' + svSrc.slice(EXP + 'window.AtlasSvet = {'.length), sb, { filename: 'kariera-atlas-svet.js' });
+vm.runInContext(src('js/kariera-atlas-zemljevid.js'), sb, { filename: 'kariera-atlas-zemljevid.js' });
+const S = sb.AtlasSvet, E = sb.AtlasElementi, Z = sb.MenuAtlas;
+check('the three modules load (AtlasSvet, AtlasElementi, MenuAtlas)', !!(T3 && S && E && Z), [!!T3, !!S, !!E, !!Z].join());
+
+/* ---- 1. the places ---- */
+const ids = S.PLACES.map(p => p.id);
+check('19 places, each id once', ids.length === 19 && new Set(ids).size === 19, ids.join(','));
+check('every place inside the plan\'s picture (1920 × 1080)', S.PLACES.every(p => p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080), S.PLACES.filter(p => !(p.u >= 0 && p.u <= 1920 && p.v >= 0 && p.v <= 1080)).map(p => p.id).join());
+check('every place has what is built there (k)', S.PLACES.every(p => typeof p.k === 'string' && p.k));
+const near = []; for (let i = 0; i < S.PLACES.length; i++) for (let j = i + 1; j < S.PLACES.length; j++) { const a = S.PLACES[i], b = S.PLACES[j]; if (Math.hypot(a.u - b.u, a.v - b.v) < 60) near.push(a.id + '/' + b.id); }
+check('no two places on top of each other (60 px apart in the plan)', !near.length, near.join());
+check('at(id): the place, null for an unknown one', S.at('circuit') && S.at('circuit').id === 'circuit' && S.at('nikjer') === null);
+const caps = Z.CAPS || [];
+check('18 capsules, each on a place of the world', caps.length === 18 && caps.every(c => S.at(c.id)), caps.filter(c => !S.at(c.id)).map(c => c.id).join());
+check('each capsule once; a name, an icon and its colour', new Set(caps.map(c => c.id)).size === caps.length && caps.every(c => c.name && c.i && /^#[0-9a-f]{6}$/i.test(c.c)));
+check('the capsules\' names in English capitals, no comma (places only)', caps.every(c => c.name === c.name.toUpperCase() && !c.name.includes(',')));
+check('the dioramas (AtlasElementi.IDS) each on a place', E.IDS.length >= 10 && E.IDS.every(id => S.at(id)), E.IDS.filter(id => !S.at(id)).join(','));
+
+/* ---- 2. the stages ---- */
+const P = K.pot(C.TRACKS, C.CATS);
+const novo = () => K.novo({ on: true, money: 0 });
+let v = K.view(novo(), P, []);
+const st = v.atlas.stopnje, stc = caps.filter(c => c.w === 'st');
+check('the path has 5 stages, numbered 1..5', st.length === 5 && st.every((s, i) => s.n === i + 1), st.map(s => s.n).join());
+check('the stage capsules: CLUB, NATIONAL, ELITE, ATLAS CUP on stages 2, 3, 4, 5', stc.map(c => c.id + ':' + c.n).join() === 'club:2,national:3,elite:4,atlascup:5', stc.map(c => c.id + ':' + c.n).join());
+check('every stage capsule\'s stage exists', stc.every(c => st[c.n - 1]));
+const pr = v.atlas.pragovi;
+check('the thresholds: one a stage, from 0, rising', pr.length === 5 && pr[0] === 0 && pr.every((x, i) => !i || x > pr[i - 1]), pr.join('/'));
+check('the thresholds as Matej 9. 12. (9/20/33/46: the game\'s own, MenuAtlas.PRAGI null)', Z.PRAGI === null && K.PRAG.join('/') === '0/9/20/33/46', K.PRAG.join('/'));
+check('the thresholds reachable: the last under the path\'s stars', pr[4] <= v.atlas.max && v.atlas.max === P.max, pr[4] + ' of ' + v.atlas.max);
+check('each stage: its prag, max = 3 a event, events', st.every((s, i) => s.prag === pr[i] && s.max === s.dogodki.length * 3 && s.dogodki.length > 0), st.map(s => s.dogodki.length).join('/'));
+check('the championships of the stages (Matej 5. 12.: 5/6/7)', Array.isArray(Z.PRVENSTVA) && Z.PRVENSTVA.join('/') === '5/6/7', String(Z.PRVENSTVA));
+const evIds = st.flatMap(s => s.dogodki.map(e => e.id));
+check('every event once on the map, in its own stage', new Set(evIds).size === evIds.length && st.every(s => s.dogodki.every(e => e.stopnja === s.n)));
+check('every event: tracks, 3 coin steps rising, a kind the map names', st.every(s => s.dogodki.every(e => e.tracks.length && e.kovanci.length === 3 && e.kovanci[0] < e.kovanci[1] && e.kovanci[1] < e.kovanci[2] && e.kind)));
+
+/* ---- 3. unlocking ---- */
+check('new: stage 1 open, 2..5 locked, 0 stars', v.stopnja === 1 && st[0].odprta && st.slice(1).every(s => !s.odprta) && v.atlas.zvezdice === 0);
+check('new: stage 1\'s events open (a class cup: with a car of its class), the others locked', st[0].dogodki.every(e => e.stanje === (e.vrsta === 'razred' ? 'zaklenjen' : 'odprt')) && st.slice(1).every(s => s.dogodki.every(e => e.stanje === 'zaklenjen')));
+// stars by winning stage 1's events (best 1: their 3 stars) until the threshold of stage 2, and one star short of it
+function zWins(stage, need) {
+  const car = novo(); car.pot = Object.assign({}, car.pot, { pokali: {} });
+  let z = 0;
+  for (const e of st[stage - 1].dogodki) {   // the place giving the most stars that still fits (1st place: the most)
+    if (z >= need) break;
+    for (let best = 1; best <= 3; best++) { const g = K.zvezdice(e, best); if (g > 0 && z + g <= need) { car.pot.pokali[e.id] = best; z += g; break; } }
+  }
+  return { car, z };
+}
+let w = zWins(1, pr[1]);
+v = K.view(w.car, P, []);
+check('the stars of stage 2\'s threshold: stage 2 open, 3 still locked', w.z >= pr[1] && v.atlas.zvezdice === w.z && v.stopnja === 2 && v.atlas.stopnje[1].odprta && !v.atlas.stopnje[2].odprta, w.z + ' ★, stage ' + v.stopnja);
+check('stage 2 open: its events open (class cups aside)', v.atlas.stopnje[1].dogodki.every(e => e.stanje === 'odprt' || e.vrsta === 'razred'));
+check('the won events \'osvojen\' with their stars on the map', v.atlas.stopnje[0].dogodki.filter(e => w.car.pot.pokali[e.id]).every(e => e.stanje === 'osvojen' && e.zvezdice >= 1));
+w = zWins(1, pr[1] - 1);
+v = K.view(w.car, P, []);
+check('one star short: stage 2 still locked', w.z < pr[1] && v.stopnja === 1 && !v.atlas.stopnje[1].odprta, w.z + ' ★');
+check('a stage once open stays open (the save\'s stopnja)', K.view(Object.assign(novo(), { pot: Object.assign({}, novo().pot, { stopnja: 3 }) }), P, []).stopnja === 3);
+
+/* ---- 4. the categories ---- */
+check('four categories: circuit, street, openroads, rally', S.KAT.join() === 'circuit,street,openroads,rally');
+const katc = caps.filter(c => c.w === 'kat');
+check('the category capsules are the four', katc.map(c => c.id).sort().join() === [...S.KAT].sort().join(), katc.map(c => c.id).join());
+const real = C.TRACKS.filter(d => !d.test && !d.pending);
+check('every real track: one of the four', real.every(d => S.KAT.includes(S.vrstaProge(d))), real.filter(d => !S.KAT.includes(S.vrstaProge(d))).map(d => d.id).join());
+check('no track: circuit', S.vrstaProge(null) === 'circuit' && S.kategorija(null, C.TRACKS) === 'circuit');
+const rallyT = real.find(d => S.vrstaProge(d) === 'rally'), circT = real.find(d => S.vrstaProge(d) === 'circuit');
+check('one rally track makes an event RALLY', rallyT && circT && S.kategorija({ tracks: [circT.id, circT.id, rallyT.id] }, C.TRACKS) === 'rally', rallyT && rallyT.id);
+check('an open road (def.open) is OPEN ROADS, a gravel one RALLY', S.vrstaProge({ open: true }) === 'openroads' && S.vrstaProge({ open: true, roadSurface: 'makadam' }) === 'rally' && S.vrstaProge({ surf: [[0, 1, 'makadam']] }) === 'rally');
+const all = v.atlas.stopnje.flatMap(s => s.dogodki), per = Object.fromEntries(S.KAT.map(k => [k, all.filter(e => S.kategorija(e, C.TRACKS) === k).length]));
+check('each category capsule has events on the path', S.KAT.every(k => per[k] > 0), JSON.stringify(per));
+check('the categories split the events (each event in one)', S.KAT.reduce((a, k) => a + per[k], 0) === all.length);
+
+/* ---- 5. the roads ---- */
+const own = S._own || {};
+check('the world\'s roads read (ROADS, LOOP, RAIL)', Array.isArray(own.ROADS) && Array.isArray(own.LOOP) && Array.isArray(own.RAIL), OWN.join());
+const R = own.ROADS || [];
+const end = (r) => r.p[r.p.length - 1], d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const hw = R.filter(r => r.c === 'hw');
+check('two highways across the picture (from beyond the left edge)', hw.length === 2 && hw.every(r => r.p[0][0] < 0 && r.p.length >= 8), hw.length);
+check('every road: points as [u, v] numbers, a half width', R.every(r => r.p.length >= 2 && r.p.every(q => q.length === 2 && q.every(Number.isFinite)) && r.w > 0 && r.w <= 1.2));
+for (const [id, c] of [['rally', 'gramoz'], ['snow', 'sneg']]) {
+  const r = R.find(x => x.c === c), pl = S.at(id);
+  check(`the ${c === 'gramoz' ? 'gravel' : 'snowy'} road ends at ${id.toUpperCase()}'s hut (within 20 px)`, r && pl && d2(end(r), [pl.u, pl.v]) < 20, r && pl && Math.round(d2(end(r), [pl.u, pl.v])) + ' px');
+}
+const ser = R.find(r => r.c !== 'hw' && pl2(r, 'openroads'));   // (by where it ends: its kind, c, may change)
+function pl2(r, id) { const pl = S.at(id); return pl && d2(end(r), [pl.u, pl.v]) < 20; }
+check('the serpentine ends at OPEN ROADS\' top, with hairpins (≥ 6 turns)', ser && turns(ser.p) >= 6, ser && turns(ser.p) + ' turns');
+function turns(p) { let t = 0; for (let i = 1; i < p.length - 1; i++) { const a = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]), b = Math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0]); let d = Math.abs(b - a); if (d > Math.PI) d = 2 * Math.PI - d; if (d > Math.PI / 2) t++; } return t; }
+check('the circuit: a closed loop round the national arena', own.LOOP && own.LOOP.length >= 8 && (() => { const u = own.LOOP.map(q => q[0]), vv = own.LOOP.map(q => q[1]), a = S.at('national'); return Math.min(...u) < a.u && Math.max(...u) > a.u; })());
+check('roundabouts chosen (KRIZISCE \'krog\', Matej 5. 12.)', S.KRIZISCE === 'krog', S.KRIZISCE);
+
+/* ---- 6. the build ---- */
+const scene = new T3.Scene();
+let out = null, err = null;
+const warn = console.warn; let warns = 0; console.warn = (...a) => { warns++; warn('  (warn)', ...a); };
+try { out = S.build(T3, scene); } catch (e) { err = e; }
+console.warn = warn;
+check('the world builds without an error or a warning', out && !err && !warns, err ? String(err.stack || err).split('\n').slice(0, 3).join(' | ') : warns + ' warnings');
+if (out) {
+  let calls = 0, verts = 0, nan = 0, meshes = [];
+  scene.traverse(o => {
+    if (!(o.isMesh || o.isPoints || o.isLine) || !o.visible) return;
+    const m = Array.isArray(o.material) ? o.material.length : 1, g = o.geometry, p = g.attributes.position, k = o.isInstancedMesh ? o.count : 1;
+    calls += m; verts += p.count * k; meshes.push(o);
+    for (let i = 0; i < p.array.length; i++) if (!Number.isFinite(p.array[i])) { nan++; break; }
+    if (o.isInstancedMesh) for (let i = 0; i < o.instanceMatrix.array.length; i++) if (!Number.isFinite(o.instanceMatrix.array[i])) { nan++; break; }
+  });
+  check('at most 25 draw calls', calls <= 25 && calls >= 1, calls + ' calls');
+  check('at most 250 thousand vertices (the build\'s own count the same)', verts <= 250000 && verts === out.verts, verts + ' (build: ' + out.verts + ')');
+  check('every position and instance finite (no NaN)', !nan, nan + ' meshes with NaN');
+  check('every mesh has its index inside its positions', meshes.every(o => { const ix = o.geometry.index, c = o.geometry.attributes.position.count; if (!ix) return true; let mx = 0; for (const i of ix.array) if (i > mx) mx = i; return mx < c; }));
+  check('the dioramas built, one mesh, a top for each', out.dio && out.dio.mesh && E.IDS.every(id => out.dio.top[id] && Number.isFinite(out.dio.top[id].y)), out.dio && Object.keys(out.dio.top).length + ' tops');
+  check('the map\'s bounds round the centre', out.bounds && out.bounds.x0 < 0 && out.bounds.x1 > 0 && out.bounds.z0 < 0 && out.bounds.z1 > 0);
+  const hAt = out.hAt, onLand = S.PLACES.filter(p => { const q = S.toWorld(p.u, p.v); return q.every(Number.isFinite) && Math.abs(q[1] - hAt(q[0], q[2])) < .6; });
+  check('every place stands on the land (toWorld on the height)', onLand.length === S.PLACES.length, S.PLACES.filter(p => !onLand.includes(p)).map(p => p.id).join());
+  check('the places in the map\'s bounds (the drag reaches them)', S.PLACES.every(p => { const q = S.toWorld(p.u, p.v); return q[0] > out.bounds.x0 - 80 && q[0] < out.bounds.x1 + 80 && q[2] > out.bounds.z0 - 80 && q[2] < out.bounds.z1 + 80; }));
+  // the roundabouts: a ring where a road (not a highway) ends at a highway, as the build makes them
+  const W3 = (q) => S.toWorld(q[0], q[1]), H3 = hw.map(r => r.p.map(W3));
+  let rings = 0;
+  for (const r of R) if (r.c !== 'hw') for (const q of [r.p[0], end(r)]) { const p = W3(q); if (H3.some(L => L.some(h => Math.hypot(h[0] - p[0], h[2] - p[2]) < 6))) rings++; }
+  check('roundabouts where the roads join the highways (≥ 6)', rings >= 6, rings + ' joins');
+  // a second build: the same world (no randomness from outside)
+  const s2 = new T3.Scene(), o2 = S.build(T3, s2);
+  check('a second build: the same vertices', o2.verts === out.verts, o2.verts + ' / ' + out.verts);
+}
+
+console.log(`\n${n - bad}/${n} OK`);
+process.exit(bad ? 1 : 0);
