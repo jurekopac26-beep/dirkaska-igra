@@ -1485,7 +1485,7 @@
       face([[x - 1.2, y + 2.3, z + .9], [x + 1.2, y + 2.3, z + .9], [x + 1.2, y + 1.9, z + 1.7], [x - 1.2, y + 1.9, z + 1.7]], [0, .9, .44], BL2); bx(x, y + 2.3, z, 2.3, .14, 1.9, BL); }); };
     // a floodlight mast: the pole, the frame, the white panel of lamps turned to the arena
     const mast = (x, z, h) => { const a = Math.atan2(-8 - z, 4 - x); tube([x, 0, z], [x, h, z], [.32, .2], ST, 6);
-      rot(x, z, a, () => { bx(x + .3, h - .2, z, .3, 2.2, 3, DK); keep(() => bx(x + .47, h, z, .06, 1.8, 2.6, [1, .98, .92])); }); };
+      rot(x, z, a, () => { bx(x + .3, h - .2, z, .3, 2.2, 3, ST); keep(() => bx(x + .47, h, z, .06, 1.8, 2.6, [1, .98, .92])); }); };
     const cyp = (x, z, h) => { bx(x, 0, z, .2, .6, .2, TRK); lathe(x, .4, z, [[.7, 0], [.8, h * .3], [.45, h * .7], [0, h]], 6, TD); };
     // the ground: the light paving with its edge, the lawn strips, the road on the left, the road in front with its crossing
     ar(0, 0, W + .8, D + .8, PV, .02);
