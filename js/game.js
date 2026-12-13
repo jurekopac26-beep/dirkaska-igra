@@ -369,6 +369,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the last event of the path just ended (Atlas: the valley's result screen, MenuBridge.karieraIzid): its id, the place, the stars before
   // and now, the rewards, the stage before and now; null when shown or a new one started
   let kIzid = null;
+  // a TRUCK DEPOT race of the Atlas (js/kariera-mesta.js, #1573): its id, track, the stage's pace (diff) and the player's car before (S.car),
+  // given back after the race or when left; the depot's truck lent as the garage's rented car (career.rent: no truck of the player's needed)
+  let kDepo = null;
+  const depoNow = () => !!kDepo && !!race && !!track && kDepo.track === track.def.id && !race.champ;
   // a round as kept: every driver at most once (a big vehicle's field races fewer than its 19 rivals, an older championship 12), the player in it
   const roundOk = (r, t) => { if (!isObj(r) || r.track !== t || !Array.isArray(r.order) || (r.dnf != null && !Array.isArray(r.dnf))) return false;
     const all = r.order.concat(r.dnf || []); return all.length <= CH_KEYS.length && new Set(all).size === all.length && all.every(k => CH_KEYS.includes(k)) && all.includes(Core.PLAYER_KEY); };
@@ -2605,7 +2609,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     wxWet = null;   // (the start of a changing day, rolled in the menu, is for this start only: not left over, unused by a challenge, the race after qualifying or another weather, for a later start)
     const solo = tt || quali || !!ch, lapRun = !!ch && !tt;   // (alone: a time trial, qualifying, a challenge: its time trial or a circuit's flying lap)
     const vnosOk = typeof Vnos !== 'undefined' && solo && !on && !school && !nv && !MS.cur && !(prvi && prvi.race);   // (Svetovna lestvica: a run alone is repeatable and its input recorded, js/vnos.js)
-    const mine = { playerModel: M, fieldModel: FM || undefined, playerUpg: Object.assign({}, ch ? ch.cond.upg : upgOf(M.id)), playerSetup: Object.assign({}, ch ? ch.cond.setup : setupOf(track.def.id)), playerColor: ch ? ch.color : PLAYER_COLORS[colNow()], playerDeli: !ch && bought(M.id) && garCar(M.id) && isObj(garCar(M.id).deli) ? garCar(M.id).deli : undefined, playerLook: lookOf(M.id) || undefined, playerNum: carNum(), playerSlide: physOf() === 'nova' && S.slide === 1, teza: on || ch ? 0 : S.teza, seed: quali || Q ? qual.seed : repro ? repro.seed : (Math.random() * 1e6) | 0, difficulty: cr >= 0 ? champ.diff : S.difficulty, assist: S.assist, repro: (!!repro || vnosOk) && !on };
+    const mine = { playerModel: M, fieldModel: FM || undefined, playerUpg: Object.assign({}, ch ? ch.cond.upg : upgOf(M.id)), playerSetup: Object.assign({}, ch ? ch.cond.setup : setupOf(track.def.id)), playerColor: ch ? ch.color : PLAYER_COLORS[colNow()], playerDeli: !ch && bought(M.id) && garCar(M.id) && isObj(garCar(M.id).deli) ? garCar(M.id).deli : undefined, playerLook: lookOf(M.id) || undefined, playerNum: carNum(), playerSlide: physOf() === 'nova' && S.slide === 1, teza: on || ch ? 0 : S.teza, seed: quali || Q ? qual.seed : repro ? repro.seed : (Math.random() * 1e6) | 0, difficulty: cr >= 0 ? champ.diff : depoNow() ? kDepo.diff : S.difficulty, assist: S.assist, repro: (!!repro || vnosOk) && !on };
     Core.setCrash(xPhys(on));   // (Razbijanje · nov način: its physics off in an online race)
     Core.setTest(testOf(!!on));   // (Preizkus: tekmeci in trki: off online too)
     const zctx = { md, on: !!on, tt, quali, chal: !!ch, cr, school: !!school, nv: !!nv, mis: !!MS.cur, career: inCareer(), prvi: !!(prvi && prvi.race), track, nAI, pm: M };   // (Zabava: what this race is, for its novelties)
@@ -2788,7 +2792,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();
     if (TS()) Tester.pusti(race && race.player && !race.player.finished ? tsMesto() : null);   // (Test s prijatelji: a race left before its end, its place then)
     stSave();   // (the km of a race left before its end)
-    endPodium(); champRecord(); champRun = false; hlvClear(); replay = null; recd = null; cdOff(); $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
+    endPodium(); champRecord(); champRun = false; depoBack(); hlvClear(); replay = null; recd = null; cdOff(); $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
     paused = false; phase = 'none'; race = null; bg = 'demo'; Comm.stop(); Comm.setRadioMode(false); rdOn = false; radioReset(); ghRec = ghPlay = ghLap = ghFr = null; qual = null; Render.setGhost(null, true); Render.setGhostF(null, true);
     school = null; prvi = null; Render.setLine(false); Render.setMarks(null); Input.setOptions({ autoGas: !!S.autoGas }); $('hud').classList.remove('school'); MS.stop(); ZB.stop();
     Sfx.setRunning(false); Sfx.silence(); Input.buzzOff();
@@ -3441,6 +3445,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       else $('res-sub').textContent += careerPay(prize + (fl ? Core.CAREER.fastest : 0), 'Nagrada' + (fl ? ' (z najhitrejšim krogom)' : ''));
       $('res-sub').textContent += ZB.resPay({ pos, n: res.length, out, prize, fl, grid: P.grid, res });   // (Zabava: the team's goal, its share of the prize)
       $('res-sub').textContent += careerPath({ track: track.def.id, pos: out ? 0 : pos, km: clamp(P.dist, 0, up ? track.raceLen : track.len * race.laps) / 1000 });   // (the path: the first win on a track, the class goals)
+      if (depoNow() && KMD)   // a TRUCK DEPOT race: its stars and money (KarieraMesta.poDepoju; a retirement: nothing) on the results screen (not the valley's: no event of its)
+        $('res-sub').textContent += careerGift(window.KarieraMesta.poDepoju(career, kDepo.id, out ? 0 : pos, KMD, KP));
       const ri = res.findIndex(r => r.car.chr && r.car.chr.rival);
       if (ri >= 0 && career.rival) { if (myIdx < ri) career.rival.me++; else career.rival.him++; careerSave();   // the standing rival: who was ahead
         $('res-sub').textContent += res[ri].dnf ? tr(' Stalni tekmec {0}: odstop (skupaj ti {1}, tekmec {2}).', res[ri].car.name, career.rival.me, career.rival.him)   // (the rival retired)
@@ -6742,6 +6748,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const dtNet = Math.min(dt, 0.5), dtRaw = dt; if (dt > 0.1) dt = 0.1;
     if (race && race.quali && qual && !qual.res && bg === 'race' && qsimStep(qual, qual.wait ? 30 : paused || screen !== 'none' ? 12 : 2.5) && qual.wait) qualiShow();   // (qualifying: the rivals' laps; the grid once they are in)
     if (bg === 'show') { Render.renderShowroom(dt); if (screen === 'settings') updateTiltLive(); return; }
+    if (bg === 'film') { if (film) filmFrame(dt); else bg = 'demo'; return; }   // (the AIRFIELD's TV filming: filmFrame)
     if (bg === 'demo') {
       if (demoOn() !== demoAt) demoShow();   // (a new demo on the menus, e.g. an online race's track loaded)
       // the new menu's track step over the whole screen (a phone, either way up: Menu.covers; the title is see-through, the demo its
@@ -7035,6 +7042,119 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }).catch(() => { });   // (offline: stay on this version)
   }
   /* ---------------- the menu's bridge (js/menu.js): what the menu reads and does in the game ---------------- */
+  // the Atlas map's truck depot and airfield (js/kariera-mesta.js, PR #1573): their views for the map's windows (null: the file not there).
+  // start: a depot race in the lent truck (depoStart, below); film: the airfield's TV filming (filmStart, below)
+  let KMD = null;
+  function karieraMesta() {
+    const M = window.KarieraMesta; if (!M) return null;
+    if (!KMD) KMD = M.depo(Core.TRACKS);
+    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: (id) => depoStart(id), film: (v) => filmStart(v) };
+  }
+  // the depot's truck: the cheapest of the class on sale (not retired); -1 none
+  function depoTruck() {
+    const T = Core.MODELS.map((m, k) => [m, k]).filter(([m]) => m.cat === window.KarieraMesta.DEPO_CAT && !m.retired);
+    T.sort((a, b) => (priceOf(a[0].id) || 0) - (priceOf(b[0].id) || 0)); return T.length ? T[0][1] : -1;
+  }
+  function depoStart(id) {
+    const M = window.KarieraMesta; if (!M || !inCareer() || (mp && mp.race)) return false;
+    if (!KMD) KMD = M.depo(Core.TRACKS);
+    const x = M.depoView(career, KMD, KP).dirke.find(e => e.id === id), T = depoTruck();
+    if (!x || T < 0) return false;
+    if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }
+    if (champ && !champDone()) { toast(tr('Najprej končaj ali opusti prvenstvo, ki ga voziš.'), 3500); return false; }
+    depoBack(); kDepo = { id, track: x.tracks[0], diff: clamp(x.diff, 0, 2), car: S.car, rent: isObj(career.rent) ? career.rent : null };   // (the garage's rent, if any, kept and given back in depoBack)
+    if (!career.cars.includes(Core.MODELS[T].id)) { career.rent = { id: Core.MODELS[T].id }; careerSave(); }
+    S.car = T; save();
+    if (S.control === 'tilt') enableTilt(true);
+    kIzid = null; nv = null; Comm.unlock(); school = null; qual = null; champRun = false; ensureTrack(x.tracks[0], startRace); return true;
+  }
+  // the player's own car back (the race over or left); the lent truck's rent ended
+  function depoBack() {
+    if (!kDepo) return;
+    const k = kDepo.car, prej = kDepo.rent; kDepo = null;
+    if (inCareer() && isObj(career.rent) && rentId() === Core.MODELS[S.car].id && career.rent !== prej) { if (prej) career.rent = prej; else delete career.rent; careerSave(); }
+    if (Number.isInteger(k) && Core.MODELS[k]) { S.car = k; save(); }
+  }
+  /* the AIRFIELD's TV filming (KarieraMesta: 60 s, the % of the time the player's car is in the frame → 0–3 ★ and the money of a single
+     race of stage 2). The race filmed: the loaded track, the player's car (its model and colour) and 7 rivals, all on the autopilot
+     (Core.aiControl, the physics untouched); the camera is the aircraft's (Render.setShot): the helicopter flies where the stick says and
+     hovers when it is let go, the plane always flies on (28–60 m/s) and the stick turns it. UP / DOWN: the height (15–150 m over the car).
+     Keys: the arrows or WASD the stick, R / F (PageUp / PageDown) up and down, P or Esc the pause. bg 'film' while it runs */
+  let film = null;
+  const FILM_KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+  function filmKey(e) {
+    const F = film; if (!F || F.konec) return;
+    const dn = e.type === 'keydown', k = e.code;
+    if (FILM_KEYS[k]) F.keys[k] = dn;
+    else if (k === 'KeyR' || k === 'PageUp') F.gor = dn;
+    else if (k === 'KeyF' || k === 'PageDown') F.dol = dn;
+    else if (dn && (k === 'KeyP' || k === 'Escape')) F.pause = !F.pause;
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }
+  function filmStart(v) {
+    const M = window.KarieraMesta; if (!M || !M.ui || !inCareer() || (mp && mp.race) || !track || race) return false;
+    filmOff();
+    const vozilo = v === 'letalo' ? 'letalo' : 'heli', L = M.LETALA.find(l => l.id === vozilo);
+    const r = new Core.Race(track, { numAI: 7, numSet: true, difficulty: 1, laps: 9999, seed: (Math.random() * 1e6) | 0, phys: physOf(), playerModel: Core.MODELS[S.car], playerColor: PLAYER_COLORS[colNow()], rain: false });
+    r.start(); const P = r.player;
+    for (let i = 0; i < 120 * 3; i++) { Core.aiControl(P, r, STEP); r.step(STEP); }   // (the field under way before the camera is there)
+    const h = Math.atan2(P.vx || Math.cos(P.h || 0), P.vz || Math.sin(P.h || 0)), hx = Math.sin(h), hz = Math.cos(h);
+    film = { r, vozilo, lebdi: !!(L && L.lebdi), acc: 0, t: 0, pause: false, keys: {}, mx: 0, my: 0, gor: false, dol: false, st: M.stevec(), konec: null,
+      x: P.x - hx * 45, z: P.z - hz * 45, alt: 40, h, vx: 0, vz: 0, spd: 32, v3: null, ime: String(track.def.name || '').split(',')[0] };
+    bg = 'film'; showScreen('none'); $('hud').classList.add('off'); $('touch').classList.add('off'); $('btn-pause').classList.add('off');
+    Sfx.setRunning(false); Sfx.silence(); Comm.stop(); Render.attachRace(r); Render.resetCam();
+    film.hud = M.ui.hud(document.body, { ime: film.ime, kader: M.KADER, sl: Lang.cur === 'sl', pause: () => { if (film) film.pause = !film.pause; },
+      move: (dx, dy) => { if (film) { film.mx = dx; film.my = dy; } }, gor: (on) => { if (film) film.gor = on; }, dol: (on) => { if (film) film.dol = on; } });
+    addEventListener('keydown', filmKey, true); addEventListener('keyup', filmKey, true);
+    return true;
+  }
+  // the aircraft a step on (dt s): its heading, place and height
+  function filmFly(F, dt) {
+    let mx = F.mx, my = F.my;
+    for (const k in F.keys) if (F.keys[k]) { mx += FILM_KEYS[k][0]; my += FILM_KEYS[k][1]; }
+    mx = clamp(mx, -1, 1); my = clamp(my, -1, 1);
+    const fx = Math.sin(F.h), fz = Math.cos(F.h);   // (forward; right is (-fz, fx) in the game's x-z)
+    if (F.lebdi) {   // the helicopter: the stick is where it goes (up: forward), a slow turn towards the side it flies to; let go, it hovers
+      const V = 34, wx = (-my * fx - mx * fz) * V, wz = (-my * fz + mx * fx) * V, k = Math.min(1, dt * 1.6);
+      F.vx += (wx - F.vx) * k; F.vz += (wz - F.vz) * k; F.h += mx * dt * 0.55;
+    } else {   // the plane: always on, the stick turns it and changes its speed
+      F.h += mx * dt * 0.6; F.spd = clamp(F.spd - my * dt * 12, 28, 60);
+      F.vx = Math.sin(F.h) * F.spd; F.vz = Math.cos(F.h) * F.spd;
+    }
+    F.x += F.vx * dt; F.z += F.vz * dt;
+    F.alt = clamp(F.alt + ((F.gor ? 1 : 0) - (F.dol ? 1 : 0)) * dt * 18, 15, 150);
+  }
+  function filmFrame(dt) {
+    const F = film, M = window.KarieraMesta, P = F.r.player;
+    if (!F.pause && !F.konec) {
+      F.acc += dt; let n = 0;
+      while (F.acc >= STEP && n < 8) { Core.aiControl(P, F.r, STEP); F.r.step(STEP); for (const c of F.r.cars) { c.hitWall = 0; c.hitCar = 0; } F.acc -= STEP; n++; }
+      if (n >= 8) F.acc = 0;
+      filmFly(F, dt);
+    }
+    const y = (P.y || 0) + F.alt, fx = Math.sin(F.h), fz = Math.cos(F.h), d = F.alt * 1.1;   // (the camera looks forward and down, about 42°)
+    Render.setShot({ px: F.x, py: y, pz: F.z, tx: F.x + fx * d, ty: P.y || 0, tz: F.z + fz * d, fov: 50, near: 0.5 });
+    Render.frame(F.pause || F.konec ? 0 : dt, F.acc / STEP, P, 'tv', {});
+    const v = F.v3 || (F.v3 = new THREE.Vector3()); v.set(P.x, (P.y || 0) + 0.8, P.z).project(Render.camera);
+    const q = v.z < 1 && Math.abs(v.x) < 1.5 && Math.abs(v.y) < 1.5 ? { x: v.x, y: v.y } : null, ok = M.vKadru(q);
+    if (!F.pause && !F.konec) F.st.dodaj(dt, ok);
+    const W = innerWidth, H = innerHeight, dist = Math.hypot(P.x - F.x, (P.y || 0) - y, P.z - F.z), s = clamp(5200 / Math.max(8, dist), 40, 220);
+    F.hud.set(F.st.cas, F.st.odstotek, q && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1 ? { x: (q.x * 0.5 + 0.5) * W, y: (0.5 - q.y * 0.5) * H, w: s * 1.3, h: s } : null);
+    if (!F.konec && F.st.cas >= M.SNEMANJE_S) filmDone();
+  }
+  function filmDone() {
+    const F = film, M = window.KarieraMesta; if (!F || F.konec) return;
+    const res = M.poSnemanju(career, F.vozilo, F.st.odstotek, KP);
+    careerGift(res);   // (the stars kept in career.pot, the money paid)
+    F.konec = M.ui.konec(document.body, { ocena: res.ocena, nagrade: res.nagrade, sl: Lang.cur === 'sl', again: () => { const v = F.vozilo; filmOff(); toTitle(); filmStart(v); }, done: () => { filmOff(); toTitle(); } });
+  }
+  function filmOff() {
+    const F = film; if (!F) return; film = null;
+    removeEventListener('keydown', filmKey, true); removeEventListener('keyup', filmKey, true);
+    if (F.hud) F.hud.close(); if (F.konec && F.konec.close) F.konec.close();
+    Render.setShot(null); if (bg === 'film') bg = 'demo';
+  }
   const MenuBridge = {
     get S() { return S; },
     defs: () => Core.TRACKS,
@@ -7130,7 +7250,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     act: (a, el) => onAction(a, el),
     // the career's path of 1.0 (js/kariera.js; the menu shows it, part C): its view (null outside the career), and a cup started or
     // continued on the championship's engine (false: not now, a toast says why)
-    kariera: () => inCareer() ? Kariera.view(career, KP, ownedCats()) : null,
+    kariera: () => inCareer() ? Object.assign(Kariera.view(career, KP, ownedCats()), { mesta: karieraMesta() }) : null,
     karieraStart(id) {
       const cup = KPC.find(c => c.id === id), M = Core.MODELS[S.car];
       if (!inCareer() || !cup) return false;
