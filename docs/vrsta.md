@@ -7,13 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Združevanje (prevzem od partyslo do petka 2.59; odločitev uporabnika 13. 12., tabla #382) | jure.kopac26 | `claude/zdruzevanje-jure-kopac26-vog7it` (integracijska) | — | v delu 13. 12. od 17.26; okna 11.30, 17.30, 23.30, 3.30 |
-| Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
-| Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
-| Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
-| Popravek rdečega `main` 16a7687: brskalniški testi v CI po eden (`TEST_BROWSER_JOBS` 1), ponovna namestitev brskalnika ob napaki apt | partyslo | `claude/popravek-main-12-12` | ob vpisu | v delu 12. 12. |
-| Pravila 12. 12.: pospešitev združevanja (O-12-1 do O-12-10) | partyslo | `pravila/2026-12-12` | #1743 | v delu 12. 12. |
-| Popravek rdečega `main` 65ad11e: hitri krog v 8 delih (pod 30 min), referenca world za medeu (#1624) | biketraveler | `claude/rdec-main-hitri-krog` | #1738 | v delu 11. 12. |
+| Združevanje (prevzem od partyslo do petka 2.59; odločitev uporabnika 13. 12., tabla #382) | jure.kopac26 | `claude/zdruzevanje-jure-kopac26-vog7it` (integracijska) | — | v delu 13. 12. od 17.26. Okno 17.30: 0 PR (ni zelenih brez konfliktov). `main` 38626f2 rdeč (nočni): `memory3` (poslušalci 147→331) in `app` (»no reload«) padeta dvakrat, `app` lokalno tudi na 31063c3 (časovno, ne koda); `saver` nestabilen. Čaka sejo s popravkom, gre prva v oknu 23.30. |
 | Ella: dan dirke (UKAZ 15.55), v PR croatiadata | jure.kopac26 | `dodelava/ella` | #1631 | v delu 9. 12. |
 | Spa, Belgija: dan dirke (UKAZ 15.55) | croatiadata | `dodelava/spa-dan-dirke` | #1721 | croatiadata od 9. 12. 19.48 (Matej, Fable; partyslo sprostil): dopolnjeno po virih. Čaka kartici `spa-dan-dirke` in `spa-dan-dirke-vozila` ter Združevanje. |
 | Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
