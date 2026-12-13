@@ -104,9 +104,9 @@
     const st = { ways: 0, wayM: 0, parkCells: 0, golfCells: 0, tower: 0, meshes: 0 };
     const past = (x, z, m) => { const n = nrNear(x, z); return n.i < 0 || n.dd >= m; };
     const near = (x, z, m) => { const n = nrNear(x, z); return n.i >= 0 && n.dd < m; };
-    // what is laid on the ground goes into a mesh per material (0 asphalt, 1 sand, 2 grass) and 120 m square, so three.js leaves out of
+    // what is laid on the ground goes into a mesh per material (0 asphalt, 1 sand, 2 grass) and 240 m square (fewer draws; the frame still leaves out most), so three.js leaves out of
     // the frame what is out of view (one mesh over the whole circuit was drawn every frame: ~90k indices more at every place on the lap)
-    const TILE = 120, tiles = new Map();
+    const TILE = 240, tiles = new Map();
     const rbAt = (mt, x, z) => { const key = mt + ',' + Math.floor(x / TILE) + ',' + Math.floor(z / TILE); let t = tiles.get(key); if (!t) tiles.set(key, t = { mt, rb: new RB(true) }); return t.rb; };
 
     // the ways: rows of two across (the left and the right edge), every 2.5 m along, on the ground; cut where they run inside the barriers;
