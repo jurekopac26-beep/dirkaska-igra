@@ -2,7 +2,7 @@
 
 Lastnik: partyslo (O-3-16)
 
-**Cilj:** ista slika, manj dela za telefon. Zdaj (`tests/golden/perf.json`): 118 klicev risanja (največ 136), 347 tisoč oglišč (največ 496 tisoč). Delež lastne datoteke proge `js/world-eljem.js` v najtežjem okvirju (`docs/optimizacija-delez.md`, veja `optimizacija/delez-gradnikov`, stolpec »datoteka proge«): 29 % klicev, 52 % oglišč. Cilj: vsaj −15 % klicev ali oglišč, slika enaka.
+**Cilj:** ista slika, manj dela za telefon. Izmerjeno (9. 12.): 112 klicev risanja (največ 136), 239 tisoč oglišč (največ 496 tisoč). Delež lastne datoteke proge `js/world-eljem.js` v najtežjem okvirju (`docs/optimizacija-delez.md`, veja `optimizacija/delez-gradnikov`, stolpec »datoteka proge«): 29 % klicev, 52 % oglišč. Cilj: vsaj −15 % klicev ali oglišč, slika enaka.
 
 **Kako**
 1. Izmeri: `PERF_ONLY=eljem node tests/browser/perf.test.mjs` (telefon) in razčleni najtežji okvir s `tools/perf-delez.mjs` (veja `optimizacija/delez-gradnikov`): kateri deli `js/world-eljem.js` rišejo največ.
