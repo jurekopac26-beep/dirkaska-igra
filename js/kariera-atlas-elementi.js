@@ -1222,6 +1222,166 @@
     for (const [a, b] of [[-20.2, -5.6], [-2.6, 12.2], [15.2, 20.2]]) wb((a + b) / 2, 0, 11.4, b - a, 1, 1, HG, HG, 0, .6);
     for (const [x, z, s, c] of [[-18.4, -14, 2.3, TD], [-1.4, -14.6, 2.1, TD2], [17.4, -14.2, 1.3, TD]]) rt(x, z, 2.3 * s + 1.2, 1.6 * s, c);
   }
+  /* SCHOOL in the close view as its plan's picture (docs/kariera-atlas/elementi/school.webp): the driving school's low white building with its
+     purple hip roof, the solar panels and the purple canopy over the doors, the lattice tower with its cabin under a purple roof, the training
+     ground of asphalt with its lanes and dashed lines, the ramp, the cone pad of light paving, the car park with the van and the cars, the
+     round skid pad on the lawn (its purple and white kerb, the dashed circle, the wet patches, the cones, the training car), the shelter, the
+     blank board, the lamps, the crossing, the benches, the light fence round it, the dark trees behind; the slab thin (th), light B */
+  function schoolNear(K) {
+    const { bx, ar, face, cy, disc, ring, lathe, man, keep, rot, hp } = K, { fl, seg, wb, lp, car, tube } = nearKit(K);
+    const LN = [.42, .62, .3], RIM = [.4, .585, .33], AS = [.36, .37, .4], AS2 = [.3, .31, .34], KB = [.74, .75, .77], PV = [.82, .83, .84], WW = [.93, .94, .94],
+      PU = [.4, .29, .86], PU2 = [.5, .4, .92], GW = [.14, .17, .22], PVc = [.18, .22, .4], DK = [.15, .17, .2], ST = [.7, .72, .75], OR = [.95, .5, .18],
+      TD = [.16, .3, .17], TD2 = [.22, .4, .2], TRK = [.32, .25, .2], WOOD2 = [.56, .4, .26], NU = [0, .48, .88];
+    const { rt } = parkKit(K, TD, TRK);
+    const dash = (x1, z1, x2, z2, y) => { const l = Math.hypot(x2 - x1, z2 - z1), n = Math.floor(l / 2.6);
+      for (let i = 0; i < n; i++) { const a = (i + .2) / n, b = (i + .7) / n; seg(x1 + (x2 - x1) * a, z1 + (z2 - z1) * a, x1 + (x2 - x1) * b, z1 + (z2 - z1) * b, .18, WH, y || .05); } };
+    const cone = (x, z) => keep(() => { bx(x, 0, z, .42, .05, .42, OR); lathe(x, .05, z, [[.17, 0], [.03, .62]], 6, OR); });
+    // the light fence: its posts, its rails, the mesh between them
+    const fn = (x1, z1, x2, z2) => { const l = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1), n = Math.round(l / 2.5);
+      for (const y of [.15, .85, 1.5]) bx((x1 + x2) / 2, y, (z1 + z2) / 2, l, .06, .06, ST, null, a);
+      for (let i = 0; i <= n; i++) bx(x1 + (x2 - x1) * i / n, 0, z1 + (z2 - z1) * i / n, .1, 1.6, .1, ST);
+      for (let i = 0; i < n * 4; i++) { const t = (i + .5) / (n * 4); bx(x1 + (x2 - x1) * t, .15, z1 + (z2 - z1) * t, .03, 1.35, .03, ST); } };
+    // the ground: the lawn, its light edge, the training ground's asphalt, the road in front of the building, the car park, the walks
+    ar(0, 0, 52.8, 48.8, LN, .02);
+    face([[-26.4, -.16, 24.42], [26.42, -.16, 24.42], [26.42, 0, 24.42], [-26.4, 0, 24.42]], [0, 1, 0], RIM);
+    face([[26.42, -.16, 24.42], [26.42, -.16, -24.4], [26.42, 0, -24.4], [26.42, 0, 24.42]], [0, 1, 0], RIM);
+    ar(-12.5, -.5, 26, 42, AS, .03); ar(-12.5, -18.6, 26, 4.6, AS, .03);
+    fl([[-1, 13], [3, 4], [3, -1.2], [-1, -1.2]], AS, .031);
+    ar(12, -5.6, 26, 4.8, AS, .032); ar(21.6, -9, 7.6, 7, AS, .033);
+    ar(9.5, -2.6, 22, 1.4, PV, .04); ar(9, -10.2, 20, 2, PV, .04); ar(-3.2, -2.2, 2.2, 3.6, PV, .04);
+    // the lanes: the white edges, the dashed lines, the crossing, the bays of the car park (behind and by the building)
+    for (const z of [-20.4, 20.2]) seg(-24.6, z, -.4, z, .16, WH, .05);
+    seg(-24.6, -20.4, -24.6, 20.2, .16, WH, .05); dash(-24, -1.2, 2, -1.2); dash(-4, -19.6, -4, 19.4); dash(1, -5.6, 24, -5.6, .051);
+    K.stripes(6.6, -5.6, 2.8, 4.6, 6, WH, false);
+    for (let i = 0; i < 8; i++) ar(-23 + i * 2.7, -17.6, .14, 4.4, WH, .05); seg(-24.4, -15.4, -3.6, -15.4, .14, WH, .05);
+    for (let i = 0; i < 4; i++) ar(19.2 + i * 2.6, -9.2, .14, 4.2, WH, .05);
+    // the ramp: up, the flat top, down (light concrete), its yellow-edged ends
+    { const x0 = -21.6, x1 = -9.6, z0 = 5.2, z1 = 10.4, h = 1.3, a = x0 + 3.4, b = x1 - 3.4;
+      face([[x0, .05, z1], [a, h, z1], [a, h, z0], [x0, .05, z0]], [-.36, .93, 0], PV); face([[a, h, z1], [b, h, z1], [b, h, z0], [a, h, z0]], [0, 1, 0], KB);
+      face([[b, h, z1], [x1, .05, z1], [x1, .05, z0], [b, h, z0]], [.36, .93, 0], PV);
+      face([[x0, .05, z1], [x1, .05, z1], [b, h, z1], [a, h, z1]], [0, .3, .95], [.7, .71, .73]); face([[x1, .05, z0], [x0, .05, z0], [a, h, z0], [b, h, z0]], [0, .3, -.95], [.7, .71, .73]);
+      for (const z of [z0 + .3, z1 - .3]) { seg(x0 + .2, z, x1 - .2, z, .2, WH, .06); } }
+    // the cone pad: light paving, the cones in rows, the car among them; the blank board by it
+    ar(-16.6, 17.4, 15.4, 8.6, PV, .045);
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) cone(-22.6 + i * 3, 14.8 + j * 4.6 + (i % 2) * 1.2);
+    car(-12.8, 17, -.5, [.86, .88, .92], 'kombi');
+    bx(-12.6, 0, 22.6, .5, 3.4, .5, WW); keep(() => { bx(-12.6, 1.4, 22.6, .7, 2.2, 1.6, WW); bx(-12.6, 3.4, 22.6, .74, .3, 1.64, PU); });
+    // the skid pad: the asphalt disc, its purple and white kerb, the dashed circle, the wet patches, the cones, the training car
+    { const X = 13.2, Z = 10.6; disc(X, .05, Z, 9.4, AS, 40); ring(X, .09, Z, 9.4, 10.4, 48, (i) => i % 2 ? PU : WW);
+      for (let i = 0; i < 28; i++) { const a = i / 28 * PI * 2, b = a + PI / 28 * 1.1; seg(X + Math.cos(a) * 7, Z + Math.sin(a) * 7, X + Math.cos(b) * 7, Z + Math.sin(b) * 7, .2, WH, .07); }
+      for (const [dx, dz, r] of [[-2.6, -2.6, 2], [1.6, -.4, 2.6], [-3.6, 1.6, 1.3]]) disc(X + dx, .06, Z + dz, r, AS2, 16);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; cone(X + Math.cos(a) * (i % 2 ? 4.4 : 5.4), Z + Math.sin(a) * (i % 2 ? 4.4 : 5.4)); }
+      car(X - 3.6, Z + 5.4, -.3, WW, 'kombi'); keep(() => rot(X - 3.6, Z + 5.4, -.3, () => { for (const s of [-1, 1]) bx(X - 3.6, .5, Z + 5.4 + s * .84, 3.1, .2, .04, PU); })); }
+    // the building: the light plinth, the white walls, the rows of windows, the canopy over the doors, the purple hip roof, the panels
+    { const X = 9, Z = -17, W = 20, D = 10, H = 4.2, f = Z + D / 2 + .02, e = X + W / 2 + .02;
+      wb(X, 0, Z, W + .6, .35, D + .6, KB, KB, 0, .6); wb(X, .35, Z, W, H - .35, D, WW);
+      for (const x of [0, 2.2, 4.4, 9.6, 11.8, 14, 16.2, 18.4]) face([[x - .8, 1.2, f], [x + .8, 1.2, f], [x + .8, 3.1, f], [x - .8, 3.1, f]], NU, GW);
+      for (const z of [-20, -17.4, -14.6]) face([[e, 1.2, z + .8], [e, 1.2, z - .8], [e, 3.1, z - .8], [e, 3.1, z + .8]], [.88, .48, 0], GW);
+      face([[5.6, .35, f], [8, .35, f], [8, 2.8, f], [5.6, 2.8, f]], NU, [.4, .5, .58]); face([[6.75, .35, f + .01], [6.85, .35, f + .01], [6.85, 2.8, f + .01], [6.75, 2.8, f + .01]], NU, DK);
+      wb(6.8, 3, f + 1.1, 4.4, .3, 2.4, PU, PU2, 0, .6); for (const s of [-1, 1]) bx(6.8 + s * 2, 0, f + 2.1, .14, 3, .14, WW);
+      bx(6.8, 0, f + .9, 3.4, .16, 1.6, PV);
+      wb(X, H, Z, W + .3, .2, D + .3, WW, WW, 0, .6); hp(X, H + .2, Z, W + 1.6, D + 1.6, 2.4, PU);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) { const x = 11.6 + i * 1.6, z0 = -13.2 - r * 1.75, z1 = z0 - 1.6, yy = (z) => H + .26 + (-11.2 - z) / 5.8 * 2.4;
+        face([[x, yy(z0), z0], [x + 1.5, yy(z0), z0], [x + 1.5, yy(z1), z1], [x, yy(z1), z1]], [0, .92, .4], PVc); }
+      for (const x of [2.6, 11.2]) lathe(x, 0, f + .6, [[.5, 0], [.6, .3], [.4, .7], [0, .8]], 6, TD2); }
+    // the lattice tower: the four legs, the bracing, the platform with its railing, the cabin with its windows, the purple pyramid roof
+    { const MX = -4.6, MZ = -16.6, H = 10, hw = (y) => 1.5 - .5 * y / H, C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      for (const [a, b] of C) tube([MX + a * hw(0), 0, MZ + b * hw(0)], [MX + a * hw(H), H, MZ + b * hw(H)], .14, WW, 4);
+      for (let k = 0; k < 4; k++) { const y0 = k * 2.5, y1 = y0 + 2.5;
+        for (let i = 0; i < 4; i++) { const [a, b] = C[i], [c, d] = C[(i + 1) % 4];
+          tube([MX + a * hw(y0), y0, MZ + b * hw(y0)], [MX + c * hw(y1), y1, MZ + d * hw(y1)], .06, WW, 4); tube([MX + c * hw(y0), y0, MZ + d * hw(y0)], [MX + a * hw(y1), y1, MZ + b * hw(y1)], .06, WW, 4);
+          tube([MX + a * hw(y1), y1, MZ + b * hw(y1)], [MX + c * hw(y1), y1, MZ + d * hw(y1)], .05, WW, 4); } }
+      bx(MX, H, MZ, 3.6, .2, 3.6, WW); for (const s of [-1, 1]) { bx(MX, H + .9, MZ + s * 1.75, 3.6, .07, .07, WW); bx(MX + s * 1.75, H + .9, MZ, .07, .07, 3.6, WW);
+        for (const t of [-1, 0, 1]) { bx(MX + t * 1.75, H, MZ + s * 1.75, .07, .9, .07, WW); bx(MX + s * 1.75, H, MZ + t * 1.75, .07, .9, .07, WW); } }
+      wb(MX, H + .2, MZ, 2.6, 2.3, 2.6, WW, WW, 0, .6);
+      for (const [nx, nz] of [[0, 1], [1, 0]]) face(nz ? [[MX - 1.1, H + 1, MZ + 1.32], [MX + 1.1, H + 1, MZ + 1.32], [MX + 1.1, H + 2.2, MZ + 1.32], [MX - 1.1, H + 2.2, MZ + 1.32]] : [[MX + 1.32, H + 1, MZ + 1.1], [MX + 1.32, H + 1, MZ - 1.1], [MX + 1.32, H + 2.2, MZ - 1.1], [MX + 1.32, H + 2.2, MZ + 1.1]], [nx * .88, .48, nz * .88], GW);
+      hp(MX, H + 2.5, MZ, 3.6, 3.6, 1.5, PU); }
+    // the car park: the van, the cars (light); the car by the building
+    K.van(-19.4, -18, PI / 2 - .02, WW, 5.4); car(-15.2, -17.6, PI / 2, [.88, .88, .9], 'kombi'); car(-9.8, -17.6, PI / 2, [.86, .8, .66], 'kombi');
+    car(22.2, -9.2, PI / 2, [.84, .86, .9], 'kombi');
+    // the shelter on the lawn: four posts, the purple roof, the bench; the benches by the walk
+    { const X = 1.4, Z = 19.6; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(X + a * 1.6, 0, Z + b * 1.1, .12, 2.5, .12, WW);
+      wb(X, 2.5, Z, 3.8, .25, 2.8, PU, PU2, 0, .6); bx(X, .42, Z - .8, 2.6, .1, .5, WOOD2); bx(X, .52, Z - 1.05, 2.6, .5, .08, WOOD2); }
+    for (const x of [4.8, 17.8]) { bx(x, .42, -2.4, 1.8, .1, .5, WOOD2); bx(x, .52, -2.1, 1.8, .45, .08, WOOD2); for (const s of [-1, 1]) bx(x + s * .7, 0, -2.4, .1, .42, .45, DK); }
+    // the traffic light by the crossing of the lanes, the lamps
+    bx(-1.2, 0, 3.4, .14, 3, .14, DK); bx(-1.2, 2.2, 3.55, .34, .9, .26, DK); keep(() => { for (const [y, c] of [[2.85, RED], [2.55, YEL], [2.25, [.3, .8, .4]]]) bx(-1.2, y, 3.7, .16, .16, .04, c); });
+    lp(-1.4, -12.6, 5.6); lp(-1.6, 12.4, 5.6); lp(-25, -3, 5.6); lp(3.2, -8.4, 5.4); lp(14.6, -3.4, 5.4); lp(25.2, -2.6, 5.4);
+    // the people: the instructor by the tower, the learners by the building and on the walk
+    man(-2.6, -12.4, PU); man(5.6, -9.6, SHIRT[3]); man(9.2, -9.8, SHIRT[1]); man(-14.6, 12.4, SHIRT[4]);
+    // the light fence round it (the gap where the lane comes in), the dark trees behind and on the right
+    fn(-26, 24, 26, 24); fn(26, 24, 26, -6); fn(-26, 24, -26, -24); fn(-26, -24, -2, -24);
+    for (const [x, z, s, c] of [[-24.6, -22.8, 1.15, TD], [-20.4, -23, 1, TD2], [-16.4, -22.6, 1.05, TD], [-1.4, -22.8, .95, TD], [3, -22.6, 1, TD2], [8, -23, .9, TD], [17.6, -22, 1.1, TD], [22.6, -22.6, 1.05, TD2], [23.6, -.4, 1, TD]])
+      rt(x, z, 2.3 * s + 1.2, 1.6 * s, c);
+  }
+  /* TRAIN in the close view as its plan's picture (docs/kariera-atlas/elementi/train.webp): the long strip of track on its thin slab, the
+     ballast with its sleepers and rails, the low platform in front with its light edge, the lamps, the ticket machine and the two people, the
+     buffer stop with its railing at the end; on the track the train: the teal locomotive with its yellow nose (the lit lamps, the fans on its
+     roof), the two light coaches with their dark window bands, the teal stripes and doors, the boxes on their roofs, the light tank wagon, the
+     white box wagon, the teal container on its flat wagon; the slab thin (th), light B */
+  function trainNear(K) {
+    const { bx, ar, face, cy, disc, man, keep, glow } = K, { wb, lp, tube } = nearKit(K);
+    const RIM = [.62, .64, .66], BAL = [.42, .42, .44], BAL2 = [.36, .36, .38], SLP = [.3, .29, .3], RL = [.62, .64, .67], PV = [.8, .81, .82], PV2 = [.86, .87, .88],
+      WW = [.93, .94, .94], CO = [.84, .85, .87], CR = [.76, .78, .8], TE = [.12, .6, .62], TE2 = [.1, .5, .52], YE = [.86, .78, .22], GW = [.14, .17, .22],
+      DK = [.2, .21, .24], BG = [.3, .31, .34], TK = [.86, .87, .88], WIN = [1, .92, .7], ST = [.7, .72, .75];
+    const W = 88, D = 10, X0 = -W / 2, X1 = W / 2, TZ = -1.4;   // (TZ: the track's axis)
+    // the ground: the light concrete of the slab with its edge, the ballast, the sleepers, the rails; the platform and its edge
+    ar(0, 0, W + .8, D + .8, PV, .02);
+    face([[X0 - .4, -.16, D / 2 + .42], [X1 + .42, -.16, D / 2 + .42], [X1 + .42, 0, D / 2 + .42], [X0 - .4, 0, D / 2 + .42]], [0, 1, 0], RIM);
+    face([[X1 + .42, -.16, D / 2 + .42], [X1 + .42, -.16, -D / 2 - .4], [X1 + .42, 0, -D / 2 - .4], [X1 + .42, 0, D / 2 + .42]], [0, 1, 0], RIM);
+    wb(0, 0, -.9, W - .4, .22, 6.6, BAL2, BAL, 0, .6);
+    for (let x = X0 + .6; x < X1 - .3; x += .75) bx(x, .22, TZ, .28, .16, 2.6, SLP);
+    for (const s of [-1, 1]) { bx(0, .38, TZ + s * .72, W - 1, .2, .08, RL); bx(0, .36, TZ + s * .72, W - 1, .06, .16, BG); }
+    ar(0, 3.7, W - .4, 2.5, PV2, .03); ar(0, 2.6, W - .4, .3, WW, .04); ar(0, -4.6, W - .4, .8, [.7, .71, .72], .03);
+    // the buffer stop at the end: the frame, the buffers; its light railing
+    { const x = X1 - 1.4; for (const s of [-1, 1]) tube([x - 1.8, .3, TZ + s * .72], [x, 1.5, TZ + s * .72], .1, [.86, .3, .24], 4);
+      bx(x, .3, TZ, .3, 1.5, 2.8, [.86, .3, .24]); for (const s of [-1, 1]) cy(x - .3, 1.05, TZ + s * .85, .2, .1, DK, 8);
+      for (const z of [-4.6, 2.2]) { bx(X1 - .6, 0, z, .07, 1.3, .07, ST); }
+      bx(X1 - .6, 1.25, -1.2, .06, .06, 6.8, ST); bx(X1 - .6, .7, -1.2, .06, .06, 6.8, ST);
+      for (let z = -4.4; z < 2.2; z += .4) bx(X1 - .6, .55, z, .03, .8, .03, ST); }
+    // a wagon's base: its frame, the two bogies (wheels, side frames), the buffers at its ends
+    const base = (x0, x1, h) => { const m = (x0 + x1) / 2; bx(m, .95, TZ, x1 - x0 - .4, h || .35, 2.6, DK);
+      for (const b of [x0 + 2.6, x1 - 2.6]) { bx(b, .5, TZ, 2.8, .45, 2.4, BG); for (const s of [-1, 1]) for (const d of [-.8, .8]) tube([b + d, .5, TZ + s * .66], [b + d, .5, TZ + s * .86], .45, DK, 8); }
+      for (const xe of [x0 + .1, x1 - .1]) for (const s of [-1, 1]) bx(xe, 1, TZ + s * .85, .3, .3, .3, DK); };
+    // a coach: the light body, its lighter roof in two steps, the dark window band, the teal stripe and doors, the roof boxes, the gangway
+    const coach = (x0, x1) => { const m = (x0 + x1) / 2, l = x1 - x0, H = 3.2, y = 1.3, z = TZ, f = z + 1.46;
+      base(x0, x1); keep(() => {
+        wb(m, y, z, l - .4, H, 2.9, CO, CR, 0, .5); wb(m, y + H, z, l - .6, .22, 2.5, CR, CR, 0, .6); wb(m, y + H + .22, z, l - 1, .14, 1.8, [.82, .83, .85], [.82, .83, .85], 0, .6);
+        for (const s of [-1, 1]) { const zz = z + s * 1.47, o = (p) => s > 0 ? p : p.slice().reverse();
+          face(o([[x0 + 2.2, y + 1.5, zz], [x1 - 2.2, y + 1.5, zz], [x1 - 2.2, y + 2.6, zz], [x0 + 2.2, y + 2.6, zz]]), [0, .3, s * .95], GW);
+          face(o([[x0 + .4, y + .7, zz + s * .005], [x1 - .4, y + .7, zz + s * .005], [x1 - .4, y + 1, zz + s * .005], [x0 + .4, y + 1, zz + s * .005]]), [0, .3, s * .95], TE);
+          for (const d of [x0 + 1.2, x1 - 1.2]) face(o([[d - .5, y + .05, zz + s * .01], [d + .5, y + .05, zz + s * .01], [d + .5, y + 2.75, zz + s * .01], [d - .5, y + 2.75, zz + s * .01]]), [0, .3, s * .95], TE2);
+          for (let w = x0 + 3.6; w < x1 - 3; w += 2) face(o([[w - .05, y + 1.5, zz + s * .01], [w + .05, y + 1.5, zz + s * .01], [w + .05, y + 2.6, zz + s * .01], [w - .05, y + 2.6, zz + s * .01]]), [0, .3, s * .95], CO); }
+        for (const xb of [x0 + l * .3, x1 - l * .3]) wb(xb, y + H + .22, z, 2.2, .35, 1.4, [.88, .89, .9], [.9, .91, .92], 0, .6); });
+      for (const xe of [x0 + .05, x1 - .05]) bx(xe, y + .2, z, .3, 2.6, 1.3, DK); };
+    // the locomotive: its base, the teal body, the yellow nose with its sloped glass and the lit lamps, the side windows, the doors, the fans
+    { const x0 = 23.4, x1 = 40.6, y = 1.3, H = 3.3, z = TZ, m = (x0 + x1) / 2;
+      base(x0, x1, .4); keep(() => {
+        wb(m - .9, y + .4, z, x1 - x0 - 2.2, H - .4, 3, TE, TE, 0, .5); wb(m - .9, y + H, z, x1 - x0 - 2.6, .3, 2.6, [.16, .66, .68], [.2, .7, .72], 0, .6);
+        bx(x1 - 1.6, y + .4, z, 1.6, 1.5, 3, YE); bx(x1 - 1.6, y + 1.9, z, 1.6, .2, 3, YE);
+        face([[x1 - .8, y + 2.1, z + 1.4], [x1 - .8, y + 2.1, z - 1.4], [x1 - 1.6, y + H, z - 1.3], [x1 - 1.6, y + H, z + 1.3]], [.75, .66, 0], GW);
+        face([[x1 - .8, y + 1.9, z + 1.5], [x1 - .8, y + 1.9, z - 1.5], [x1 - .8, y + 2.1, z - 1.4], [x1 - .8, y + 2.1, z + 1.4]], [1, 0, 0], YE);
+        for (const s of [-1, 1]) { const zz = z + s * 1.505, o = (p) => s > 0 ? p : p.slice().reverse();
+          face(o([[x0 + .4, y + 1.2, zz], [x1 - 1.8, y + 1.2, zz], [x1 - 1.8, y + 1.32, zz], [x0 + .4, y + 1.32, zz]]), [0, .3, s * .95], YE);
+          for (const [a, b] of [[x0 + 2.6, x0 + 4.4], [m - 2, m + .4], [m + 1.4, m + 3.6]]) face(o([[a, y + 2, zz + s * .01], [b, y + 2, zz + s * .01], [b, y + 2.9, zz + s * .01], [a, y + 2.9, zz + s * .01]]), [0, .3, s * .95], GW);
+          for (const d of [x0 + 1.2, x1 - 3]) face(o([[d - .45, y + .45, zz + s * .01], [d + .45, y + .45, zz + s * .01], [d + .45, y + 3, zz + s * .01], [d - .45, y + 3, zz + s * .01]]), [0, .3, s * .95], TE2); }
+        for (const xf of [x0 + 4.6, x0 + 7.4]) { cy(xf, y + H + .3, z, .62, .12, [.62, .64, .67], 12); disc(xf, y + H + .43, z, .45, BG, 12); }
+        wb(m + 3.4, y + H + .3, z, 3.2, .4, 1.4, [.2, .7, .72], [.22, .72, .74], 0, .6); });
+      glow(() => { for (const s of [-1, 1]) bx(x1 - .78, y + .9, z + s * 1.05, .04, .3, .4, WIN); }); }
+    coach(4.6, 22.8); coach(-14.2, 4);
+    // the tank wagon: the frame, the light tank (its end caps), the walkway on top, the dome
+    { const x0 = -25.8, x1 = -14.8, m = (x0 + x1) / 2; base(x0, x1);
+      keep(() => { tube([x0 + .9, 2.75, TZ], [x1 - .9, 2.75, TZ], 1.42, TK, 16); for (const [a, b] of [[x0 + .9, x0 + .4], [x1 - .9, x1 - .4]]) tube([a, 2.75, TZ], [b, 2.75, TZ], [1.42, 1.1], TK, 16);
+        cy(m, 4.1, TZ, .5, .3, TK, 10); bx(m, 4.2, TZ, 3.6, .08, .8, ST); for (const s of [-1, 1]) bx(m, 4.28, TZ + s * .4, 3.6, .5, .05, ST); }); }
+    // the white box wagon, the teal container on its flat wagon
+    { const x0 = -33.6, x1 = -26.2; base(x0, x1); keep(() => { wb((x0 + x1) / 2, 1.3, TZ, x1 - x0 - .4, 3, 2.9, WW, [.95, .95, .95], 0, .5);
+      for (const s of [-1, 1]) face(s > 0 ? [[-30.9, 1.5, TZ + 1.46], [-28.9, 1.5, TZ + 1.46], [-28.9, 4, TZ + 1.46], [-30.9, 4, TZ + 1.46]] : [[-28.9, 1.5, TZ - 1.46], [-30.9, 1.5, TZ - 1.46], [-30.9, 4, TZ - 1.46], [-28.9, 4, TZ - 1.46]], [0, .3, s * .95], [.84, .85, .86]); }); }
+    { const x0 = -41.6, x1 = -34; base(x0, x1); keep(() => { wb((x0 + x1) / 2, 1.3, TZ, x1 - x0 - .6, 2.9, 2.6, TE, [.18, .66, .66], 0, .5);
+      for (const s of [-1, 1]) for (let x = x0 + .7; x < x1 - .5; x += .5) bx(x, 1.4, TZ + s * 1.31, .06, 2.7, .03, TE2); }); }
+    // the platform: the lamps, the ticket machine, the two people (one in a high-visibility vest)
+    lp(-35, 3.4, 5.2); lp(9.6, 3.4, 5.2); lp(36.4, 3.4, 5.2);
+    wb(-21.6, 0, 3.4, .9, 1.7, .6, [.84, .86, .88], WW, 0, .5); face([[-21.95, .85, 3.71], [-21.25, .85, 3.71], [-21.25, 1.45, 3.71], [-21.95, 1.45, 3.71]], [0, .3, .95], GW);
+    man(-20.2, 3.2, YE); man(-19.4, 3.7, SHIRT[1]);
+  }
   /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
   const EL = {
     police: { w: 46, d: 36, nw: 50, nd: 44, az: 45, pitch: 36, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
@@ -1267,7 +1427,8 @@
       if (v !== 3) { K.bx(-12, 0, 3, 2.4, .5, .5, WOOD); K.bx(-2, 0, 3, 2.4, .5, .5, WOOD); for (let i = 0; i < 3; i++) K.lamp(-6 + i * 9, 13, 7); }
       K.tr(-20, -17, 1.3); K.tr(4, -17, 1.1);
     } },
-    school: { w: 52, d: 38, az: 38, f(K, v) {
+    school: { w: 52, d: 38, nw: 52, nd: 48, az: 45, pitch: 30, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+      if (v === 1) return schoolNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
       K.ar(-4, 0, 44, 30, ASPH); K.ar(-18, 2, 14, 8, PAVE); K.ar(4, 12, 30, 14, LAWN);
       K.cy(4, 0, 10, 9, .08, DASPH, 20); K.ring(4, .1, 10, 9, 10, 20, (i) => i % 2 ? PURP : WH); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; K.lathe(4 + Math.cos(a) * 5, .1, 10 + Math.sin(a) * 4, [[.3, 0], [0, .8]], 4, [.95, .5, .2]); }
       K.lathe(-12, 0, -5, [[0, 0], [4, 0], [4, 1.8], [0, 2.6]], 4, PAVE); K.ar(-20, 2, 8, 6, LPAVE, .08);
@@ -1277,7 +1438,8 @@
       if (v !== 3) { K.van(-14, -13, .2, WH); K.car(-8, -11, .2, CAR[0]); K.car(-3, -10, .2, CAR[3]); K.car(-20, 2, .3, SBLUE); K.car(3, 9, .5, WH); K.car(18, 4, 0, CAR[1]); K.lamp(-6, -4); K.lamp(-6, 6); }
       K.fence(-26, 19, 26, 19); K.fence(-26, 19, -26, -19); K.tr(-6, -18, 1.2); K.tr(-1, -18, 1); K.tr(22, 2, 1.1); K.tr(24, -5, 1); K.tr(14, 16, .9);
     } },
-    train: { w: 84, d: 24, az: 40, f(K, v) {
+    train: { w: 84, d: 24, nw: 88, nd: 10, az: 34, pitch: 34, sun: [.3, .85, 1.25, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {
+      if (v === 1) return trainNear(K);   // (the close view: its own, as its plan's picture; nw, nd, az, pitch, sun, th: as the picture)
       const ST = [.94, .88, .74];   // (the station: its hall with a gable roof, the clock tower, the canopy over the platform, the square)
       K.ar(0, -3.4, 84, 2.6, LPAVE, .3); K.bx(-6, 0, -8, 24, 4.2, 5, ST); K.bx(-6, 1.2, -5.45, 20, 1.8, .1, GLS); K.gb(-6, 4.2, -8, 25.4, 6.2, 2.6, ROOF, 0, ST);
       K.bx(10, 0, -8, 4, 9, 4, ST); K.hp(10, 9, -8, 5, 5, 2.6, ROOF); K.cy(10, 6.4, -5.96, 1.1, .1, WH, 10); K.bx(10, 6.2, -5.9, .2, 1.6, .1, WH);
