@@ -1,11 +1,28 @@
 # Zaloga za croatiadata (13. 12. 2026, ~17.30)
 
-
 Pripravila koordinacija partyslo po pregledu odprtih PR, `docs/dodelava-prog.md` in table #382. Seja croatiadata vzame postavko od zgoraj, vpiše »v delu« v PR ali stolpec »Račun« in jo tu prečrta ob združitvi.
+
 Samo nedodeljeno ali že pri croatiadata (oznaka `v-delu:croatiadata` ali `račun:croatiadata`, stolpec »Račun« v `docs/dodelava-prog.md` iz #1739).
-Omejitve: Fable samo #1319 (gneča); drugo Opus ali Sonnet. Brez novih prog, novih avtov, sprememb fizike vožnje (razen trkov) in novih kamer.
+Omejitve: Fable 5.2 samo za trke in gnečo (prednost uporabnika 13. 12.); drugo Opus ali Sonnet. Brez novih prog, novih avtov, sprememb fizike vožnje (razen trkov) in novih kamer.
 Izključeni PR (ne dotikaj se): #1511, #1559, #1503, #1517, #1250, #1365, #1342, #1008, #1061, #1067, #1526, #1377, #1130, #1666, #1378, #1505, #1667, #1394, #1077, #1672–#1676, #1504, #1544, #1296, #1297, #1369, #1628, #1747.
-Vrstni red: rdeč `main` in CI, trki in grafika, dodelava prog, ostalo. Ure so ocene (dokumenti trajanj ne navajajo): dodelava z ocene 2 2–3 h, z ocene 4 5–8 h, reševanje PR 0,5–1 h, zbirna 2–3 h.
+Vrstni red: **najprej trki in gneča (T1–T6)**, nato rdeč `main` in CI, dodelava prog, ostalo. Ure so ocene (dokumenti trajanj ne navajajo): dodelava z ocene 2 2–3 h, z ocene 4 5–8 h, reševanje PR 0,5–1 h, zbirna 2–3 h.
+
+## Prednost: trki in gneča (odločitev uporabnika 13. 12.)
+
+Trki morajo biti na `main` do 15. 12. (O-28-3). Vsi PR spodaj imajo konflikt z `main`. Trki samo Fable 5.2 (max), več agentov samo za trke (do 5). partyslo je brez porabe do petka, biketraveler do 14. 12. ob 0.00: croatiadata prevzame, v PR doda oznako `v-delu:croatiadata` in vrstico v `docs/vrsta.md` (vrstica 30, Trki #608) prepiše nase.
+
+| # | Id / naslov | Stanje | Kaj narediti | Model | Ure | Odvisnost |
+|---|---|---|---|---|---|---|
+| T1 | #1391 Trki M1: jedro trkov | konflikt, 24 commitov | Posodobi z `main` (združitev, brez rebase), povezani testi, CI zelen, golden prek `golden.yml` (Združevanje). | Fable 5.2 max | 4 | Najprej; prevzem od partyslo |
+| T2 | #1595 Trki M2: sledi in steklo | osnutek, konflikt | Na M1, dokončaj, slike zdaj in potem, CI. | Fable 5.2 max | 4 | Po T1 |
+| T3 | #1596 Trki M3: okvare | osnutek, konflikt | Na M2; odtrgano kolo = konec dirke; CI. | Fable 5.2 max | 4 | Po T2 |
+| T4 | #608 Trki (krovni) | konflikt, 255 commitov | Preveri, kaj ni v M1–M3; ostanek v manjši PR ali zapri s komentarjem. Rdeč `tests/longyearbyen.test.js` (avta 56, 57). | Fable 5.2 | 2 | Uskladi z biketraveler; po T3 |
+| T5 | #1319 Gneča: tekmeci v manj klicih | osnutek, konflikt | Kot postavka 4 spodaj (ta postavka jo nadomesti). | Fable 5.2 | 6 | Uskladi z biketraveler |
+| T6 | #1192 Gneča: meritve 1, 8, 16, 24 vozil | osnutek, konflikt | Posodobi, meritve pred in po #1319, »Ready« po hitri poti. | Sonnet | 1,5 | Ob T5 |
+
+**Prednost skupaj: 6 postavk, ≈ 21,5 h.** Postavka 4 spodaj je zdaj T5.
+
+## Ostalo
 
 | # | Id / naslov | Vir | Kaj narediti | Model | Ure | Odvisnost |
 |---|---|---|---|---|---|---|
@@ -58,7 +75,7 @@ Vrstni red: rdeč `main` in CI, trki in grafika, dodelava prog, ostalo. Ure so o
 | 47 | Play Store opis in slike | urnik Matej 22.–23. 12. | Opis (sl, en), posnetki zaslona brez logotipov in znamk, podatki o licencah; preveri `android.yml` in podpis. | Sonnet | 3 | Zamrznitev 23. 12. |
 | 48 | Kontrolni seznam za kandidata | priprava izida | Seznam preizkusov (vse proge, dež/sneg, telefon, zmogljivost), izbris testnih prog, angleška besedila v `js/lang.js`, `README.md` »Zasluge«. | Sonnet | 2 | — |
 
-**Skupaj: 48 postavk, ≈ 116 h** (vsota stolpca »Ure«: 1–16 ≈ 27 h, 17–28 ≈ 44,5 h, 29–48 ≈ 45 h).
+**Skupaj: 48 postavk, ≈ 116 h** (1–16 ≈ 27 h, 17–28 ≈ 44,5 h, 29–48 ≈ 45 h) **+ prednost T1–T6 ≈ 15,5 h nova (T5 je postavka 4) = ≈ 131,5 h.**
 
 Opombe:
 - Ni vključeno: #743 svetovna lestvica 4–5 (773 datotek; odvisna od izključenih #1674–#1676), #1660 telefon zbirna in #1626 pošta (»ne združevati«), #1356 proge-15 A, #1661 Stavrovouni in #1701 El Castaño (začete nove proge; pravila dovolijo dokončanje, omejitev croatiadata pa »brez novih prog«: potrebna odločitev Mateja).
