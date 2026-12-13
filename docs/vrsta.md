@@ -213,6 +213,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.20 | #672 Svetovna lestvica 1: ponovljivost | igra zapiše vnos vožnje (`js/vnos.js`), `tools/lestvica-preveri.mjs` ga ponovi v Node; fizika vožnje nespremenjena. | croatiadata | svež `main` spojen 9. 12., `Vnos.MAXH` 16 MB; Ready for review |
 | 10.20 | — Meni: uvod 8 prog (rezervacija) | `window.INTRO` (država, glasba, vrh, oznake) za Kildare, Furka, Tuzla, Mombasa, Sa Calobra, Silkeborg, Aguascalientes, Ngorongoro; veja `nove-proge/meni-uvod` (odločitev uporabnika 26. 11. ob 12.33, #382 7190873788) | partyslo | v delu od 26. 11. |
 | 10.22 | #1236 | Dodelava: Mã Pí Lèng, Vietnam (`dodelava/mapileng`) | biketraveler | popravek rdečih testov; svež `main` spojen 9. 12. |
+| 10.27 | #1629 | Meni: preleti kamere 2 (`meni/kamere-1`, sklad #1194 → #1629 → #1635) | biketraveler | 12. 12.: spojen svež `zbirna/meni-bt-28-11` (= `main`), `js/routes.js` po progah; Ready in združitev prepusti Združevanju. |
 | 10.25 | #1314 | Promet brez kolesarjev in motoristov (`promet/brez-kolesarjev`; odločitev 29. 11.) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.26 | #1169 | Meni, kamera 1: proga cela od začetka, zemljevidi 12 prog (`meni/kamera1`) | partyslo | osnutek, testi zeleni; »Ready for review« ob mestu med prvima dvema, pred združitvijo svež `main`. |
 | 10.27 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (`tools/opis-pr.js`) | biketraveler | Ready 9. 12.; spojen z `main`, testi zeleni. |
