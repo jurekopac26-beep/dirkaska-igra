@@ -74,11 +74,13 @@ Trki morajo biti na `main` do 15. 12. (O-28-3). Vsi PR spodaj imajo konflikt z `
 | 46 | Zapiranje zastarelih PR croatiadata | 52 PR z oznako cd | Pregled vseh, zapri podvojene ali vsebovane v zbirnih (z razlogom v komentarju). | Sonnet | 1,5 | Po #40 |
 | 47 | Play Store opis in slike | urnik Matej 22.–23. 12. | Opis (sl, en), posnetki zaslona brez logotipov in znamk, podatki o licencah; preveri `android.yml` in podpis. | Sonnet | 3 | Zamrznitev 23. 12. |
 | 48 | Kontrolni seznam za kandidata | priprava izida | Seznam preizkusov (vse proge, dež/sneg, telefon, zmogljivost), izbris testnih prog, angleška besedila v `js/lang.js`, `README.md` »Zasluge«. | Sonnet | 2 | — |
+| 49 | #1661 Stavrovouni, Ciper (začeta proga) | PR cd/ps (osnutek, konflikt) | Odločitev uporabnika 13. 12.: **dokončaj**. Posodobi z `main` (brez rebase), lastna raziskava po OSM/DEM, 1–5 km, zanimivosti do 60 m, izletna cona, meni sliki, `README.md` »Zasluge«; vrstico v `docs/vrsta.md` prevzemi. | Opus | 4 | — |
+| 50 | #1701 El Castaño, Venezuela (začeta proga) | PR cd (konflikt) | Odločitev uporabnika 13. 12.: **dokončaj**. Posodobi z `main`, CI zelen, meni sliki, vrstico 183 v `docs/vrsta.md` prepiši nase. | Opus | 3 | — |
 
-**Skupaj: 48 postavk, ≈ 116 h** (1–16 ≈ 27 h, 17–28 ≈ 44,5 h, 29–48 ≈ 45 h) **+ prednost T1–T6 ≈ 15,5 h nova (T5 je postavka 4), − 4,25 h pri avtih (odločitev 13. 12.) = ≈ 127 h.**
+**Skupaj: 50 postavk, ≈ 123 h** (1–16 ≈ 27 h, 17–28 ≈ 44,5 h, 29–48 ≈ 45 h) **+ prednost T1–T6 ≈ 15,5 h nova (T5 je postavka 4), − 4,25 h pri avtih (odločitev 13. 12.) = ≈ 134 h.**
 
 Opombe:
-- Ni vključeno: #743 svetovna lestvica 4–5 (773 datotek; odvisna od izključenih #1674–#1676), #1660 telefon zbirna in #1626 pošta (»ne združevati«), #1356 proge-15 A, #1661 Stavrovouni in #1701 El Castaño (začete nove proge; pravila dovolijo dokončanje, omejitev croatiadata pa »brez novih prog«: potrebna odločitev Mateja).
+- Ni vključeno: #743 svetovna lestvica 4–5 (773 datotek; odvisna od izključenih #1674–#1676), #1660 telefon zbirna in #1626 pošta (»ne združevati«), #1356 proge-15 A.
 - #1376 Dež in sneg V3 (cd) je zaprt brez združitve; ne obnavljaj brez odločitve (po 15. 12. samo proge in popravki).
 - Postavke 36–38: odločitev uporabnika 13. 12. — avtov ne dodajamo več (ostane jih 46 na `main`), samo izboljšave obstoječih; začetih avtov ne dokončujemo.
 - Po 15. 12. (O-28-3) ostanejo samo proge in popravki: postavke 33–35, 41–43 do takrat ali zapri.
