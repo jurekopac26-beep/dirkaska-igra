@@ -4540,6 +4540,13 @@ const World = (function () {
     const P = NR, gx = clamp((x - P.x0) / P.dc, 0, P.dnx - 1.001), gz = clamp((z - P.z0) / P.dc, 0, P.dnz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, W = P.dnx, a = P.dist;
     return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - v) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * v;
   }
+  function nrFarCut(x, z, cell) {   // a far-land cell (centre x, z) wholly out of every race camera's reach: none sees past its 700 m far plane (render.js), nor stands more than a few metres off the road
+    const P = NR; let S = P.reach;
+    if (!S) { const k = Math.max(1, Math.floor(T.N * 20 / Math.max(1, T.len))), xs = [], zs = []; for (let i = 0; i < T.N; i += k) { xs.push(T.px[i]); zs.push(T.pz[i]); } S = P.reach = { xs, zs }; }   // (a road sample every ~20 m)
+    const R = 760 + cell * 0.71, R2 = R * R, xs = S.xs, zs = S.zs;
+    for (let i = 0; i < xs.length; i++) { const dx = xs[i] - x, dz = zs[i] - z; if (dx * dx + dz * dz < R2) return false; }
+    return true;
+  }
   function nrLC(x, z) {   // land cover class at (x, z)
     const L = NR.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell);
     return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : NR.lc[j * L.nx + i];
@@ -5236,7 +5243,7 @@ const World = (function () {
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cyl, gable,
     gravelSeams, hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
-    nrFar, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
+    nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
     shoreBand, spaScreenTex, sstep, starCone, texAvg, tuftGeo, tuftWindMat, tvHeli, tyreStack, valueNoise2, vary, waterMat, waterline, wrapS
   };
