@@ -581,6 +581,158 @@
     for (const [x, z] of [[-55, 14.6], [44.6, 16.4]]) { bx(x, 0, z, .3, .8, .3, TRK); lathe(x, 0, z, [[.6, .6], [.9, 2.2], [.6, 5], [0, 7.8]], 6, TD); }
   }
 
+  /* RACE OF THE WEEK in the close view as its picture (docs/kariera-atlas/elementi/race-of-the-week.webp): the white vaulted hangar end on
+     (its ribs, the magenta rim round its arch, the open door with the car inside, the units on its ridge), the lorry and the light plane on
+     its apron, the tanker, the windsock and the lawn with its hedge; the road with its magenta and white kerbs, the crossing, the parked
+     cars, the inflatable arch over the chequered line, the tyre wall; the big screen with its blank panels between the two chequered flags;
+     the office with its dark glazing and the control tower with its octagonal cab; the podium stage, the barriers, the broadcast lorry with
+     its dish, the tents, the parasols on the picnic lawn, the food van, the lamps, the trees, the fence, the people; the slab thin (th),
+     light B as its picture's. Its own colours (tone() makes them the picture's), as CLUB's, GARAGE's and CIRCUIT's; the map keeps its own (v 2, 3) */
+  function raceWeekNear(K) {
+    const { bx, ar, face, cy, lathe, man, keep, rot, glow, stripes } = K, { wb, lp, car } = nearKit(K);
+    const PV = [.8, .81, .82], PS = [.74, .75, .77], AS = [.42, .435, .47], LN = [.38, .54, .3], LS = [.33, .48, .26], WW = [.9, .91, .92], WR = [.72, .74, .76],
+      HG = [.84, .87, .9], HR = [.7, .74, .79], MG = [.78, .3, .8], PK = [.95, .62, .88], LB = [.66, .84, .92], GW = [.12, .15, .2], DK = [.15, .17, .2],
+      TY = [.14, .16, .19], ST = [.7, .72, .75], TD = [.12, .2, .16], TRK = [.32, .25, .2], HE = [.16, .3, .17], RIM = [.4, .585, .33], IN = [.78, .79, .8], TEc = [.2, .66, .66];
+    // a prism between two points (the arch's tube, the posts): n sides round it
+    const tube = (a, b, r, col, n) => { n = n || 8; const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]), u = d.map(v => v / l), p = Math.abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0];
+      const cr = (m, q) => [m[1] * q[2] - m[2] * q[1], m[2] * q[0] - m[0] * q[2], m[0] * q[1] - m[1] * q[0]], s0 = cr(u, p), ls = Math.hypot(s0[0], s0[1], s0[2]), s = s0.map(v => v / ls), t = cr(u, s);
+      for (let i = 0; i < n; i++) { const a0 = i / n * PI * 2, a1 = (i + 1) / n * PI * 2, am = (a0 + a1) / 2, o = (g) => [s[0] * Math.cos(g) + t[0] * Math.sin(g), s[1] * Math.cos(g) + t[1] * Math.sin(g), s[2] * Math.cos(g) + t[2] * Math.sin(g)], m = o(a0), q = o(a1);
+        face([[a[0] + m[0] * r, a[1] + m[1] * r, a[2] + m[2] * r], [a[0] + q[0] * r, a[1] + q[1] * r, a[2] + q[2] * r], [b[0] + q[0] * r, b[1] + q[1] * r, b[2] + q[2] * r], [b[0] + m[0] * r, b[1] + m[1] * r, b[2] + m[2] * r]], o(am), col); } };
+    // the ground: the paving and its joints, the lawns, the road and the asphalt behind the arch, the slab's light edge
+    ar(0, 0, 60.8, 44.8, PV, .02);
+    for (let x = -26; x < 30; x += 4) ar(x, 0, .06, 44, PS, .025); for (let z = -18; z < 22; z += 4) ar(0, z, 60, .06, PS, .025);
+    ar(-26.2, 16.8, 7.6, 10.4, LN, .03); ar(-8, 12.6, 3.2, 17, LN, .03); ar(12.6, 17.6, 14.6, 8, LN, .03); ar(26.4, 17, 7.2, 9.6, LN, .03);
+    ar(.5, 9.6, 10, 25, AS, .035); ar(3.2, -3.6, 9.4, 10.6, AS, .035);
+    face([[-30.4, -.16, 22.42], [30.42, -.16, 22.42], [30.42, 0, 22.42], [-30.4, 0, 22.42]], [0, 1, 0], RIM);
+    face([[30.42, -.16, 22.42], [30.42, -.16, -22.4], [30.42, 0, -22.4], [30.42, 0, 22.42]], [0, 1, 0], RIM);
+    // the road's marks: the crossing, the parking bays, the dashes behind the arch, the chequered line under it
+    stripes(.5, 19.4, 9, 2.6, 6, WH, true);
+    for (let z = 4.2; z < 19; z += 2.3) { ar(-1.2, z, 4.4, .12, WH, .05); ar(2.8, z, 4.4, .12, WH, .05); }
+    for (let z = -7; z < 0; z += 2.4) ar(3.2, z, .14, 1.2, WH, .05);
+    for (let i = 0; i < 18; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ar(-4.1 + i * .6, 1.2 + j * .6, .6, .6, WH, .05);
+    // the kerbs: magenta and white blocks along the road (the left one to the arch, the right one to the back)
+    const kerb = (x, z0, z1) => { for (let z = z0, i = 0; z > z1; z -= 1.2, i++) bx(x, 0, z - .6, .5, .28, 1.2, i % 2 ? WW : MG); };
+    kerb(-4.75, 21.6, 1.8); kerb(5.75, 21.6, -9);
+    // the tyre wall at the road's end
+    for (let x = -.8; x < 7.6; x += .8) for (let y = 0; y < 3; y++) cy(x, y * .3, -9.2, .38, .3, TY, 6);
+    // the hangar: the vault (half an ellipse along z) on its low walls, its ribs, the magenta rim, the front wall with the open door, the ridge units
+    const HX = -15.5, HZ0 = .4, HZ1 = -15.4, RX = 7.8, RY = 10.4, HS = 12;
+    const arc = (i, k) => { const a = i / HS * PI; return [HX + Math.cos(a) * RX * k, 1.4 + Math.sin(a) * (RY - 1.4) * k]; };
+    const nrm = (i) => { const a = i / HS * PI, x = Math.cos(a) / RX, y = Math.sin(a) / (RY - 1.4), l = Math.hypot(x, y); return [x / l, y / l]; };
+    for (let i = 0; i < HS; i++) { const [x0, y0] = arc(i, 1), [x1, y1] = arc(i + 1, 1), n = nrm(i + .5), c = i % 2 ? HG : HR;
+      face([[x0, y0, HZ0], [x1, y1, HZ0], [x1, y1, HZ1], [x0, y0, HZ1]].reverse(), [n[0], n[1], 0], HG);
+      for (let z = HZ0 - 2.2; z > HZ1 + .5; z -= 2.6) { const [p0, q0] = arc(i, 1.012), [p1, q1] = arc(i + 1, 1.012); face([[p0, q0, z + .16], [p1, q1, z + .16], [p1, q1, z - .16], [p0, q0, z - .16]].reverse(), [n[0], n[1], 0], c === HG ? HR : [.62, .66, .72]); } }
+    for (const s of [-1, 1]) wb(HX + s * RX, 0, (HZ0 + HZ1) / 2, .3, 1.4, HZ0 - HZ1, HG, HG);
+    const wall = (z, nz, col) => { const pts = [[HX + RX, 0, z], ...Array.from({ length: HS + 1 }, (_, i) => { const [x, y] = arc(i, 1); return [x, y, z]; }), [HX - RX, 0, z]]; face(nz > 0 ? pts : pts.slice().reverse(), [0, 0, nz], col); };
+    wall(HZ1, -1, WW);
+    { // the front wall round the open door (the arch clipped by the door's sides and its top), the inside: the back wall and the floor lit, the far side's inner vault
+      const ap = [[HX + RX, 0], ...Array.from({ length: HS + 1 }, (_, i) => arc(i, 1)), [HX - RX, 0]];
+      const clip = (pts, f) => { const o = []; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], a = f(p), b = f(q); if (a >= 0) o.push(p); if ((a >= 0) !== (b >= 0)) { const t = a / (a - b); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
+      const D0 = HX - 3.6, D1 = HX + 3.6, DY = 5.2;
+      for (const fs of [[(p) => D0 - p[0]], [(p) => p[0] - D1], [(p) => p[0] - D0, (p) => D1 - p[0], (p) => p[1] - DY]]) {
+        let q = ap; for (const f of fs) q = clip(q, f); if (q.length > 2) face(q.map(p => [p[0], p[1], HZ0]), [0, .48, .88], WW); }   // (turned a little up: lighter in the shade, as the picture's)
+      glow(() => { wall(HZ1 + .05, 1, IN); ar(HX, (HZ0 + HZ1) / 2, RX * 2 - .4, HZ0 - HZ1 - .2, IN, .045); });
+      for (let i = 0; i < HS / 2; i++) { const [x0, y0] = arc(i, .99), [x1, y1] = arc(i + 1, .99), n = nrm(i + .5); face([[x0, y0, HZ0 - .05], [x1, y1, HZ0 - .05], [x1, y1, HZ1], [x0, y0, HZ1]], [-n[0], -n[1], 0], IN); }
+      face([[HX + RX - .2, 0, HZ0 - .05], [HX + RX - .2, 0, HZ1], [HX + RX - .2, 1.4, HZ1], [HX + RX - .2, 1.4, HZ0 - .05]], [-1, 0, 0], IN); }
+    for (let i = 0; i < HS; i++) { const [x0, y0] = arc(i, 1), [x1, y1] = arc(i + 1, 1), [X0, Y0] = arc(i, 1.08), [X1, Y1] = arc(i + 1, 1.08), n = nrm(i + .5);
+      face([[x0, y0, HZ0 + .45], [X0, Y0, HZ0 + .45], [X1, Y1, HZ0 + .45], [x1, y1, HZ0 + .45]], [0, .48, .88], MG);
+      face([[X0, Y0, HZ0 + .45], [X1, Y1, HZ0 + .45], [X1, Y1, HZ0 - .5], [X0, Y0, HZ0 - .5]].reverse(), [n[0], n[1], 0], MG); }
+    for (const s of [-1, 1]) { bx(HX + s * (RX + .14), 0, HZ0, .32, 1.4, .95, MG); }
+    for (const s of [-1, 1]) { bx(HX + s * 3.75, 0, HZ0 + .05, .3, 5.2, .2, DK); face([[HX + s * 5.4 - .5, 2.2, HZ0 + .03], [HX + s * 5.4 + .5, 2.2, HZ0 + .03], [HX + s * 5.4 + .5, 3.6, HZ0 + .03], [HX + s * 5.4 - .5, 3.6, HZ0 + .03]], [0, 0, 1], GW);
+      bx(HX + s * 5.2, 0, HZ0 + .05, 2.6, .9, .08, MG); }
+    bx(HX, 5, HZ0 + .05, 7.8, .3, .2, DK); face([[HX - 3, 5.8, HZ0 + .04], [HX + 3, 5.8, HZ0 + .04], [HX + 3, 6.7, HZ0 + .04], [HX - 3, 6.7, HZ0 + .04]], [0, 0, 1], GW);
+    car(HX + 1.2, HZ0 - 4.5, -.6, TEc, 'kombi'); keep(() => { bx(HX - 2.4, 0, HZ0 - 6, 1.2, 1, 1, WH); bx(HX + 2.6, 0, HZ0 - 1.8, .8, .9, .8, WH); });
+    for (const [z, l] of [[-3.4, 2.6], [-7.6, 3.4], [-11, 2]]) keep(() => bx(HX, RY - .05, z, 1.1, .5, l, WW, WR));
+    // the lorry on the apron (its cab pink, a magenta stripe on its trailer), the light plane, the tanker, the windsock, the lawn and its hedges
+    K.truck(-25.4, 4.6, PI / 2, PK, 11); bx(-25.4 + 1.22, 1.6, 3.2, .04, .45, 7, MG); bx(-25.4 - 1.22, 1.6, 3.2, .04, .45, 7, MG);
+    keep(() => rot(-18, 8.6, -PI / 2 - .5, () => { const x = -18, z = 8.6;
+      bx(x, 1.2, z, 5.6, .9, .9, WH); bx(x + 2.9, 1.25, z, .6, .7, .7, WH); bx(x + 1.4, 1.95, z, 1.4, .55, .8, GLS); bx(x + 1.2, 2.5, z, 1.6, .1, 8.6, WH);
+      bx(x - 2.6, 1.9, z, .9, 1.4, .12, PK); bx(x - 2.6, 1.95, z, .7, .08, 2.6, WH); bx(x + 3.25, 1.2, z, .08, 1.3, .12, DK);
+      for (const s of [-1, 1]) { bx(x + 1.2, .3, z + s * .9, .12, 1.4, .12, DK); bx(x + 1.2, 0, z + s * .9, .45, .45, .2, TY); } bx(x - 2, 0, z, .35, 1.2, .15, DK); }));
+    tank(K, -13.6, 12.6, PI / 2, WH, WH, 7); bx(-13.6 + 1.08, 1.1, 11.4, .04, .3, 4, MG); bx(-13.6 - 1.08, 1.1, 11.4, .04, .3, 4, MG);
+    bx(-28.4, 0, 13, .1, 4.2, .1, ST); keep(() => { tube([-28.4, 3.95, 13], [-27.5, 3.85, 13.6], .26, PK, 6); tube([-27.5, 3.85, 13.6], [-26.8, 3.7, 14.1], .2, WH, 6); });
+    wb(-24.4, 0, 12, 4.2, 1.1, 1.1, HE, HE, 0, .6); wb(-29.6, 0, 20.4, .9, 1.1, 2.6, HE, HE, 0, .6);
+    // the dark trees: round ones, the conifers
+    const rt = (x, z, yc, r) => { bx(x, 0, z, .3, yc - r * .6, .3, TRK); lathe(x, yc - r, z, [[.3 * r, 0], [.85 * r, .3 * r], [r, .95 * r], [.82 * r, 1.55 * r], [.4 * r, 1.9 * r], [0, 2 * r]], 7, TD); };
+    for (const [x, z, yc, r] of [[-27.4, 17.2, 3.2, 1.4], [-8.2, 17, 2.8, 1.1], [-8, 12.2, 2.8, 1.1], [-7.8, 7, 2.8, 1.1], [24.6, 14, 3.4, 1.5], [26.4, 18, 3.4, 1.5]]) rt(x, z, yc, r);
+    for (const [x, z, h] of [[25.6, -19.6, 7.4], [28.4, -18.2, 7]]) { bx(x, 0, z, .3, .8, .3, TRK); lathe(x, .6, z, [[1.5, 0], [.4, 2], [1.2, 2], [.3, 4.2], [.9, 4.2], [0, h]], 7, TD); }
+    wb(27.4, 0, 15.6, 1, 1, 4, HE, HE, 0, .6);
+    // the inflatable arch over the chequered line: its two legs (white, the magenta bands), the round top, the chequered banner
+    const GL = -5, GR = 6.5, GZ = 1.5, GH = 7.4, GRr = .85;
+    for (const x of [GL, GR]) { tube([x, 0, GZ], [x, 1.4, GZ], GRr, MG); tube([x, 1.4, GZ], [x, 3.6, GZ], GRr, WW); tube([x, 3.6, GZ], [x, 4.6, GZ], GRr, MG); tube([x, 4.6, GZ], [x, GH - 1.2, GZ], GRr, WW); }
+    { const c = [[GL, GH - 1.2], [GL + .35, GH - .35], [GL + 1.2, GH], [GR - 1.2, GH], [GR - .35, GH - .35], [GR, GH - 1.2]];
+      for (let i = 0; i < c.length - 1; i++) tube([c[i][0], c[i][1], GZ], [c[i + 1][0], c[i + 1][1], GZ], GRr, i === 2 ? WW : MG); }
+    for (let i = 0; i < 14; i++) for (let j = 0; j < 2; j++) face([[GL + 1 + i * .75, GH - 1.3 - j * .7, GZ + .5], [GL + 1.75 + i * .75, GH - 1.3 - j * .7, GZ + .5], [GL + 1.75 + i * .75, GH - .6 - j * .7, GZ + .5], [GL + 1 + i * .75, GH - .6 - j * .7, GZ + .5]], [0, 0, 1], (i + j) % 2 ? WH : DK);
+    // the parked cars in their bays (facing the arch), light colours
+    [[-1.2, 6.4, PK], [-1.2, 11, TEc], [2.8, 7.6, WW], [2.8, 12.2, [.86, .87, .9]], [2.8, 16.6, WW]].forEach(([x, z, c], i) => car(x, z, -PI / 2 + (i < 2 ? .4 : -.4), c, 'kombi'));
+    // the big screen on its two legs: the dark frame, its blank panels (pink, light blue, white bars), the chequered flags on their poles
+    rot(3.2, -13.6, -.12, () => { const x = 3.2, z = -13.6, y0 = 4.4, w = 13.6, h = 9.4;
+      for (const s of [-1, 1]) bx(x + s * 3.6, 0, z - .2, .5, y0 + .2, .5, DK);
+      bx(x, y0, z, w, h, .5, DK); const f = z + .26, q = (x0, y1, x1, y2, c) => face([[x0, y1, f], [x1, y1, f], [x1, y2, f], [x0, y2, f]], [0, 0, 1], c);
+      const L0 = x - w / 2 + .4, T = y0 + h - .4;
+      q(L0, T - 4, L0 + 3.8, T, PK); q(L0, y0 + .4, L0 + 1.8, T - 4.3, LB); q(L0 + 2, y0 + .4, L0 + 3.8, T - 4.3, WW);
+      for (let i = 0; i < 6; i++) { const yb = T - (i + 1) * 1.4 + .25; q(L0 + 3.9, yb, L0 + 4.7, yb + .9, i % 2 ? LB : PK); q(L0 + 5, yb, L0 + 12 - (i % 3) * .9, yb + .9, WW); } });
+    const chq = (x, z, ry) => rot(x, z, ry, () => { bx(x, 0, z, .16, 12.6, .16, ST); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) bx(x + .5 + i * .8, 8.4 + j * .95, z, .8, .95, .06, (i + j) % 2 ? WH : DK); });
+    chq(-6.6, -12.6, -.12); chq(11.8, -15, -.12);
+    // the office: white, its dark glazing in two bands, the magenta stripe, the grey flat roof and its units, the magenta awning
+    { const x = 15.6, z = -14, w = 10.4, d = 5.6, h = 6.4, f = z + d / 2;
+      wb(x, 0, z, w, h, d, WW, WR); wb(x, h, z, w + .3, .4, d + .3, WW, [.6, .62, .65]);
+      face([[x - w / 2 + .5, 3.7, f + .02], [x + w / 2 - .5, 3.7, f + .02], [x + w / 2 - .5, 5.6, f + .02], [x - w / 2 + .5, 5.6, f + .02]], [0, 0, 1], GW);
+      face([[x - w / 2 + 2.6, .6, f + .02], [x + w / 2 - .5, .6, f + .02], [x + w / 2 - .5, 2.6, f + .02], [x - w / 2 + 2.6, 2.6, f + .02]], [0, 0, 1], GW);
+      face([[x - w / 2, 3, f + .03], [x + w / 2, 3, f + .03], [x + w / 2, 3.35, f + .03], [x - w / 2, 3.35, f + .03]], [0, 0, 1], MG);
+      face([[x - w / 2 - .02, 3, z + d / 2], [x - w / 2 - .02, 3, z - d / 2], [x - w / 2 - .02, 3.35, z - d / 2], [x - w / 2 - .02, 3.35, z + d / 2]].reverse(), [-1, 0, 0], MG);
+      face([[x - w / 2 + .9, 0, f + .02], [x - w / 2 + 2.1, 0, f + .02], [x - w / 2 + 2.1, 2.3, f + .02], [x - w / 2 + .9, 2.3, f + .02]], [0, 0, 1], GW);
+      face([[x - w / 2 + .5, 2.5, f + 1.2], [x - w / 2 + 2.5, 2.5, f + 1.2], [x - w / 2 + 2.5, 2.9, f], [x - w / 2 + .5, 2.9, f]], [0, .95, .3], MG);
+      keep(() => { bx(x - 1.6, h + .4, z - .6, 1.6, .7, 1.2, WH); bx(x + 2.4, h + .4, z + .4, 1, .5, 1, WH); });
+      for (const px of [x - w / 2 + 3, x + 1]) { cy(px, 0, f + .7, .3, .5, WR, 6); lathe(px, .5, f + .7, [[.35, 0], [.45, .4], [0, .8]], 6, HE); } }
+    // the control tower: the white square body (its windows, the magenta band), the white floor, the octagonal dark glass cab, its roof, the mast
+    { const x = 23, z = -16.6, h = 12.4;
+      wb(x, 0, z, 4.6, h, 4.6, WW, WR); face([[x - 2.31, h - 1.6, z + 2.31], [x + 2.31, h - 1.6, z + 2.31], [x + 2.31, h - .9, z + 2.31], [x - 2.31, h - .9, z + 2.31]], [0, 0, 1], MG);
+      face([[x - 2.31, h - 1.6, z + 2.31], [x - 2.31, h - 1.6, z - 2.31], [x - 2.31, h - .9, z - 2.31], [x - 2.31, h - .9, z + 2.31]].reverse(), [-1, 0, 0], MG);
+      for (const y of [2.6, 5.4, 8.2]) { face([[x + .7, y, z + 2.32], [x + 1.5, y, z + 2.32], [x + 1.5, y + 1.3, z + 2.32], [x + .7, y + 1.3, z + 2.32]], [0, 0, 1], GW); face([[x - 2.32, y, z + .4], [x - 2.32, y, z - .4], [x - 2.32, y + 1.3, z - .4], [x - 2.32, y + 1.3, z + .4]].reverse(), [-1, 0, 0], GW); }
+      face([[x - .5, 0, z + 2.32], [x + .5, 0, z + 2.32], [x + .5, 2, z + 2.32], [x - .5, 2, z + 2.32]], [0, 0, 1], GW);
+      lathe(x, h, z, [[2.4, 0], [3.5, .3], [3.5, .7], [3.1, .8]], 8, WW); lathe(x, h + .8, z, [[3.1, 0], [3.4, 2.4]], 8, GW);
+      lathe(x, h + 3.2, z, [[3.4, 0], [3.7, .1], [3.7, .55], [3.5, .6]], 8, WW); lathe(x, h + 3.8, z, [[3.5, 0], [1.2, .5], [0, .55]], 8, [.5, .53, .57]);
+      keep(() => bx(x + .4, h + 4.3, z - .4, 1.4, .4, .8, WH)); bx(x + 1.2, h + 4.3, z - .8, .08, 2, .08, DSTEEL); }
+    // the podium stage: the platform (its magenta front), the back wall with three pink panels and the chequered band, the steps of the podium
+    { const x = 15.6, z = -4.6, w = 9.6, d = 5.2;
+      wb(x, 0, z, w, .8, d, WW, WW); face([[x - w / 2, .2, z + d / 2 + .02], [x + w / 2, .2, z + d / 2 + .02], [x + w / 2, .55, z + d / 2 + .02], [x - w / 2, .55, z + d / 2 + .02]], [0, 0, 1], MG);
+      wb(x, .8, z - d / 2 + .3, w, 3.2, .4, WW, WW);
+      for (const s of [-1, 0, 1]) face([[x + s * 3 - 1.2, 1.4, z - d / 2 + .52], [x + s * 3 + 1.2, 1.4, z - d / 2 + .52], [x + s * 3 + 1.2, 3.2, z - d / 2 + .52], [x + s * 3 - 1.2, 3.2, z - d / 2 + .52]], [0, 0, 1], MG);
+      for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) face([[x - w / 2 + i * .6, 3.4 + j * .3, z - d / 2 + .52], [x - w / 2 + (i + 1) * .6, 3.4 + j * .3, z - d / 2 + .52], [x - w / 2 + (i + 1) * .6, 3.7 + j * .3, z - d / 2 + .52], [x - w / 2 + i * .6, 3.7 + j * .3, z - d / 2 + .52]], [0, 0, 1], (i + j) % 2 ? WH : DK);
+      for (const [dx, hh] of [[0, 1], [-1.6, .7], [1.6, .45]]) bx(x + dx, .8, z - .4, 1.5, hh, 1.4, WW, WR);
+      for (const dx of [-3.6, 3.6]) { bx(x + dx, .8, z + .6, 1.4, .5, 1.4, WOOD); lathe(x + dx, 1.3, z + .6, [[.5, 0], [.6, .4], [0, .9]], 6, HE); }
+      man(x, z - .4); }
+    // the barriers in front of the stage (the posts and the rails), the people
+    for (let x = 10.6; x <= 21; x += 1.3) bx(x, 0, -.8, .1, 1, .1, DSTEEL); keep(() => bx(15.8, .85, -.8, 10.4, .06, .06, ST));
+    // the broadcast lorry with its dish, the generator by it
+    K.truck(25.6, -3, PI / 2, WH, 11); keep(() => { bx(25.6, 3.25, -5.2, 1.6, .5, 1.6, WH); });
+    { const cx = 24.8, cyy = 5.6, cz = -7.4, r = 1.5, nx = -.55, nz = .64, ny = .54, pts = []; const ux = nz / Math.hypot(nx, nz), uz = -nx / Math.hypot(nx, nz);
+      for (let i = 0; i < 12; i++) { const a = -i / 12 * PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r; pts.push([cx + ux * c - nx * ny * s / .84, cyy + .84 * s, cz + uz * c - nz * ny * s / .84]); }
+      bx(cx + .2, 3.2, cz - .2, .2, 2.2, .2, ST); keep(() => face(pts, [nx, ny, nz], WH)); }
+    // the tents: a pink one and two white ones (their posts, the valance, a low roof), the pink car, the tyres, the bench
+    const tn = (x, z, w, c) => { for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(x + a * (w / 2 - .1), 0, z + b * (w / 2 - .1), .1, 2.4, .1, ST);
+      bx(x, 2.1, z, w, .35, w, c); K.hp(x, 2.45, z, w + .1, w + .1, .55, c); };
+    tn(10, 9.6, 4.2, MG); tn(14.7, 9.6, 4.2, WW); tn(19.4, 9.6, 4.2, WW);
+    car(15.4, 10.2, PI - .3, PK, 'kombi'); for (let i = 0; i < 4; i++) cy(20.6, i * .3, 11.2, .38, .3, TY, 6); cy(19.8, 0, 11.6, .38, .3, TY, 6);
+    bx(21.4, .4, 8.4, 2, .1, .5, WOOD); for (const s of [-1, 1]) bx(21.4 + s * .8, 0, 8.4, .1, .4, .4, WOOD);
+    // the picnic lawn: the parasols (white, pink), their tables and benches; the food van with its awning
+    [[7.4, 16.2, WW], [10.4, 16.4, MG], [13.4, 16.4, WW], [16.4, 16.4, MG], [9, 19.4, MG], [12.2, 19.4, WW]].forEach(([x, z, c]) => {
+      cy(x, 0, z, .07, 2.3, WH, 4); keep(() => lathe(x, 2.2, z, [[1.3, 0], [0, .45]], 8, c)); cy(x, .7, z, .6, .08, WW, 8);
+      for (const s of [-1, 1]) bx(x, 0, z + s * .95, 1.5, .45, .35, WOOD); });
+    keep(() => rot(21.6, 18.2, .25, () => { const x = 21.6, z = 18.2;
+      for (const s of [-1, 1]) for (const t of [-1, 1]) bx(x + s * 1.6, 0, z + t * .95, .55, .55, .2, TY);
+      bx(x, .35, z, 5, 2.3, 2.1, WW); bx(x, 2.65, z, 5.1, .2, 2.2, PK); bx(x + 2.2, 1.2, z, .5, .9, 1.9, GLS);
+      face([[x - 1.8, 1.3, z + 1.06], [x + 1, 1.3, z + 1.06], [x + 1, 2.1, z + 1.06], [x - 1.8, 2.1, z + 1.06]], [0, 0, 1], GW);
+      face([[x - 2, 2.2, z + 1.05], [x + 1.2, 2.2, z + 1.05], [x + 1.2, 1.9, z + 2.1], [x - 2, 1.9, z + 2.1]], [0, .96, .28], PK); }));
+    // the lamps
+    for (const [x, z] of [[-9.2, 4.6], [-9.2, 14.4], [-6.4, 20.4], [8.2, 13.2], [11.8, 1.8], [8.6, -9.8], [-3, -8.6], [-30, 7.4], [-12.6, 4.4]]) lp(x, z, 5.2);
+    // the fence along the right edge
+    for (let z = -21.6; z < 6; z += 2.2) bx(29.7, 0, z, .08, 1.5, .08, DK); keep(() => { bx(29.7, 1.35, -8, .04, .05, 27.4, ST); bx(29.7, .7, -8, .04, .05, 27.4, ST); });
+    // the people (simple figures)
+    for (const [x, z] of [[-12.2, 4], [-19.4, 3.8], [-21.6, 13.8], [7.2, 4.2], [11.6, -1.8], [13.4, .2], [16.8, .4], [19.2, -.2], [21.6, .6], [18.4, 3.6], [8.6, 12.4], [12.4, 12], [17.6, 13], [8.2, 18], [14.8, 18.2], [18.8, 20.6], [20.2, 21], [-2.4, 18.6], [3.6, 2.6], [24.6, 8.4]]) man(x, z);
+  }
+
   /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
   const EL = {
     police: { w: 46, d: 36, az: 42, f(K, v) {
@@ -683,7 +835,8 @@
       if (v !== 3) { K.van(14, 3, 0, WH); K.lamp(-17, 14, 5); K.lamp(17, 14, 5); K.flag(-15, 2, 6, PURP); K.flag(15, 2, 6, PURP);
         for (const [x, z] of [[-15, 12], [-5, 12.6], [5.5, 12.2], [15.5, 11.6], [10, 4.2], [-6, 3.6], [-1, 4.4]]) K.man(x, z); }
     } },
-    raceweek: { w: 60, d: 38, az: 36, dx: 6.5, s: .36, f(K, v) {   // (the plan: a white vaulted hall end on, the paddock, the screen, a tower on the right)
+    raceweek: { w: 60, d: 38, az: 43, dx: 6.5, s: .36, nw: 60, nd: 44, pitch: 25, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (the plan: a white vaulted hall end on, the paddock, the screen, a tower on the right; nw, nd, pitch, sun, th: the close view as its picture)
+      if (v === 1) return raceWeekNear(K);
       K.ar(0, 0, 58, 36, LPAVE); K.ar(-2, 6, 20, 8, ASPH); K.ar(-20, 12, 14, 10, LAWN); K.ar(14, 14, 14, 8, DLAWN);
       K.rot(-19, -7, PI / 2, () => K.vault(-19, 0, -7, 18, 7.5, WH, 10, [.9, .91, .93], (i) => i % 3 ? WH : [.84, .86, .9]));
       K.bx(-19, 0, 2.1, 7, 4.8, .2, [.3, .32, .38]); K.bx(-19, 4.8, 2.1, 7.6, .5, .3, MAG);
