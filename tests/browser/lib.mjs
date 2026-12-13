@@ -56,9 +56,17 @@ export function pwNote() {
   } catch (_) { return ''; }
 }
 let noted = false;
-export function launch(extraArgs = []) {
+// every page's navigation (page.goto, reload) waits up to NAV_MS, as openGame below, not Playwright's own 30 s (12. 12. 2026, Stabilnost CI,
+// docs/nestabilni-testi.md 14: 12 of 13 page.goto timeouts in CI from 11. 12. were garaza.html at 30 s, in denarnica, darktip, denar,
+// garaza-dirka, two tests at once on a loaded machine; a page that never loads still fails, after 3 min); an explicit timeout still wins
+export const NAV_MS = 180000;
+export async function launch(extraArgs = []) {
   if (!noted && (noted = true) && pwNote()) console.log('NOTE ' + pwNote());
-  return chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...extraArgs] });
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...extraArgs] });
+  const newContext = browser.newContext.bind(browser), newPage = browser.newPage.bind(browser);
+  browser.newContext = async (o) => { const ctx = await newContext(o); ctx.setDefaultNavigationTimeout(NAV_MS); return ctx; };
+  browser.newPage = async (o) => { const page = await newPage(o); page.context().setDefaultNavigationTimeout(NAV_MS); return page; };
+  return browser;
 }
 
 // open the game; settings: an object (merged over sound/commentary off and no qualifying: Start goes straight to the race), a raw JSON
@@ -86,13 +94,13 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // after a race too: it would play before the results)
   // (carDet normal: the cars as a phone draws them, whatever the test browser's pointer: Nastavitve · Detajli avtov picks Visoki on a computer;
   // damage Vklop and the old timing tower under the map, as the tests were written for: the game's defaults are Samo videz and the tower at the top;
-  // the track Tuzla in its place: the tests were written for Jezero, frozen, and the tests leave the frozen tracks out (O-28-56))
-  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'tuzla' }, settings));
+  // the track Jezero, the game's default the tests were written for: since 9. 11. 2026 the game's default is the first real track, Jezero a test track)
+  const raw = settings === null ? null : typeof settings === 'string' ? settings : JSON.stringify(Object.assign({ sound: 0, comm: 0, quali: 0, faults: 0, hlv: 0, carDet: 'normal', damage: 2, tower: 2, track: 'jezero' }, settings));
   // (tdgp-noadapt: software WebGL is slow, so without it the game would lower the resolution and switch shadows off by itself; tdgp-tips:
   // the hints of the first pit stops all seen, so a test's stop shows only the stop's own toast, as on a phone that has stopped before;
   // opts.tips: none seen, as on a new phone (tests/browser/pits.test.mjs). A new hint's id goes in here too)
   // (tdgp-nostartcam: no camera before the start, the race's chase view and its 1.3 s intro as the tests were written for; opts.startCam: on)
-  // (tdgp-nu1: the new menu's one-time move of a hidden track to the first real one done, so a test's Tuzla stays the game's track)
+  // (tdgp-nu1: the new menu's one-time move of a hidden track to the first real one done, so a test's Jezero stays the game's track)
   await page.addInitScript(([raw, adapt, sc, tips]) => { localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v5', '1'); localStorage.setItem('tdgp-nu1', '1'); if (!adapt) localStorage.setItem('tdgp-noadapt', '1'); if (!sc) localStorage.setItem('tdgp-nostartcam', '1'); if (raw !== null) localStorage.setItem('tdgp-settings', raw);
     if (!tips) localStorage.setItem('tdgp-tips', JSON.stringify({ in: 1, box: 1, out: 1 })); }, [raw, !!opts.adaptive, !!opts.startCam, !!opts.tips]);
   // opts.seed: Math.random becomes a seeded generator. (The game still runs in real time, so this alone does not make a
@@ -101,7 +109,7 @@ export async function openGame(browser, address, settings = {}, viewport = { wid
   // (the old title and track screens, which most tests click through: the new menu, js/menu.js, has its own test, menu.test.mjs: opts.menu)
   if (!opts.menu) await page.addInitScript(() => { try { localStorage.setItem('tdgp-menu', 'old'); } catch (_) { /* no storage */ } });
   if (opts.init) await page.addInitScript(opts.init);   // (a test's own set-up, run before the game's scripts)
-  await page.goto(address, { timeout: 180000 });   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
+  await page.goto(address, { timeout: NAV_MS });   // (as long as the wait for the game below: Playwright's own 30 s are too short on a slow machine)
   await page.waitForFunction(() => window.__game, null, { timeout: 180000 });
   return { ctx, page, errors };
 }
@@ -131,7 +139,7 @@ export async function trackIds(page, all = false) {
   const ids = await page.evaluate(async (all) => {
     const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms));
     g.onAction('to-title'); await wait(250); g.onAction('to-track'); await wait(350);
-    const test = new Set(Core.TRACKS.filter(d => d.test || d.pending).map(d => d.id));
+    const test = new Set(Core.TRACKS.filter(d => d.test).map(d => d.id));
     return [...new Set([...document.querySelectorAll('[data-track]')].map(e => e.dataset.track))].filter(id => all || !test.has(id));
   }, all);
   return all ? ids : izbrane(ids);
