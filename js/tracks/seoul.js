@@ -36,12 +36,17 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Borov gozd · 185 m", "d": 45, "say": ["Into the pine wood!", "Up through the pines of Namsan!"]},
+      {"n": "Južno pobočje · 197 m", "d": 185, "say": ["The first right, up the south slope!", "Hard right, and climbing!"]},
       {"n": "Razgledišče · 207 m", "d": 290, "say": ["Past the viewpoint, the whole city on the left!", "The viewpoint, and Seoul spread out below!"]},
       {"n": "Mestno obzidje · 227 m", "d": 575, "say": ["Through the gap in the old city wall!", "Along the old city wall now!"]},
+      {"n": "Parkirišče avtobusov · 237 m", "d": 915, "say": ["Past the bus park, nearly at the top!", "The buses parked on the left, and on up!"]},
       {"n": "Namsan · 241 m", "d": 990, "say": ["Over the top of Namsan!", "The top of the hill, and down the other side!"]},
       {"n": "Pod stolpom · 226 m", "d": 1112, "say": ["Under the tower on the summit!", "Past the tower, flat out!"]},
       {"n": "Dvojni desni · 185 m", "d": 1425, "say": ["Two rights through the woods!", "Double right, hard on the brakes!"]},
+      {"n": "Zahodno pobočje · 157 m", "d": 1750, "say": ["Down the west slope, a tight right!", "Right-hander on the way down!"]},
+      {"n": "Ostri levi · 150 m", "d": 1830, "say": ["Sharp left, the tightest of the descent!", "Hard on the brakes for the sharp left!"]},
       {"n": "V mesto · 107 m", "d": 2183, "say": ["Out of the park and into the city!", "Onto the city street, the line is close!"]},
+      {"n": "Semafor · 107 m", "d": 2257, "say": ["Through the junction at the lights!", "The traffic lights, green for us today!"]},
       {"n": "Huam-dong · 106 m", "d": 2421, "say": ["Into Huam-dong and the line!", "Down among the houses, and the line!"]},
     ],
     // the commentator's own lines on this road (Comm: instead of Vršič's)

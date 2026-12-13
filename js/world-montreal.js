@@ -127,7 +127,7 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o];
     const atSf = K.atSf;
     const addM = (g, mat, cast, recv) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = recv !== false; m.castShadow = !!cast; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); return m; };
-    const scen = new K.Chunks(192);   // vertex coloured scenery in 192 m chunks
+    const scen = new K.Chunks(96);   // vertex coloured scenery in 96 m chunks
     // tree / building exclusion (hashed circles) and where the junctions' mouths are
     const eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let Lc = eh.get(k); if (!Lc) eh.set(k, Lc = []); Lc.push(e); } };
@@ -194,8 +194,25 @@
         I.push(a, c, b, b, c, d);
       }
       if (!I.length) continue;
+      // NIZKA: a 2nd index on the same vertices, every 2nd row and column (8 m), for the chunk when the camera is far from it (the switch at the end);
+      // with skirts 3 m deep along its edges, facing out, over the cracks where it meets a fine chunk (the camera on the fine one's side)
+      const lo = World.api && World.api.LOD && World.api.LOD.tier === 0, Ic = [], sv = new Map();
+      if (lo) {
+        const xs = [], zs = []; for (let i = 0; i < ni; i += 2) xs.push(i); xs.push(ni); for (let j = 0; j < nj; j += 2) zs.push(j); zs.push(nj);
+        const deep = (i0, j0, i1, j1) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (P[(j * W1 + i) * 3 + 1] >= WL - 0.6) return false; return true; };
+        for (let b = 0; b + 1 < zs.length; b++) for (let a = 0; a + 1 < xs.length; a++) { const i0 = xs[a], i1 = xs[a + 1], j0 = zs[b], j1 = zs[b + 1]; if (deep(i0, j0, i1, j1)) continue;
+          const A = j0 * W1 + i0, B = j0 * W1 + i1, Cc = j1 * W1 + i0, Dd = j1 * W1 + i1; Ic.push(A, Cc, B, B, Cc, Dd); }
+        const low = (u) => { let q = sv.get(u); if (q === undefined) { q = P.length / 3; sv.set(u, q); P.push(P[u * 3], P[u * 3 + 1] - 3, P[u * 3 + 2]); Cl.push(Cl[u * 3], Cl[u * 3 + 1], Cl[u * 3 + 2]); U.push(U[u * 2], U[u * 2 + 1]); } return q; };
+        const skirt = (e, out) => { for (let q = 0; q + 1 < e.length; q++) { const u = e[q], v = e[q + 1]; if (Math.max(P[u * 3 + 1], P[v * 3 + 1]) < WL - 0.6) continue; const u2 = low(u), v2 = low(v); if (out) Ic.push(u, v, u2, v, v2, u2); else Ic.push(u, u2, v, v, u2, v2); } };
+        skirt(xs, true); skirt(xs.map(i => nj * W1 + i), false); skirt(zs.map(j => j * W1), false); skirt(zs.map(j => j * W1 + ni), true);
+      }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cl, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
       g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere();
+      if (lo) {   // (the skirts shaded as the edge above them)
+        const nr = g.attributes.normal; for (const [u, q] of sv) nr.setXYZ(q, nr.getX(u), nr.getY(u), nr.getZ(u));
+        const f = g.index, c = new THREE.Uint16BufferAttribute(Ic, 1);
+        (C.groundLo || (C.groundLo = [])).push({ g, f, c, x0: G.x0 + ci * G.c, x1: G.x0 + (ci + ni) * G.c, z0: G.z0 + cj * G.c, z1: G.z0 + (cj + nj) * G.c });
+      }
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
     }
     // the car parks (asphalt), the plazas (paving) and the beaches (sand): OSM outlines, a few cm over the ground
@@ -209,7 +226,16 @@
         g.get(m[0], m[1]).quadUp([A.x, y(A), A.y], [B.x, y(B), B.y], [Cc.x, y(Cc), Cc.y], [Cc.x, y(Cc), Cc.y], [o[1], o[1], o[1], o[1]], [[A.x / o[2], -A.y / o[2]], [B.x / o[2], -B.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]], [Cc.x / o[2], -Cc.y / o[2]]]); }
     }
     for (const k in ov) { const o = OV[k]; ov[k].addTo(grp, new THREE.MeshLambertMaterial({ map: o[0], vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), false, true); }
+    // NIZKA: each chunk on its coarse index while its outline lies more than MT_GLOD m from the camera, on its fine one nearer (each frame)
+    // and each chunk of concrete walls (mtWalls, C.wallLo) on its coarse geometry while all its wall points lie that far
+    const GL = C.groundLo;
+    if (GL) { const prev = C.out.dyn.afterCam, D2 = MT_GLOD * MT_GLOD;
+      C.out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (!cam) return; const x = cam.position.x, z = cam.position.z;
+        for (const t of GL) { const dx = Math.max(t.x0 - x, 0, x - t.x1), dz = Math.max(t.z0 - z, 0, z - t.z1), want = dx * dx + dz * dz > D2 ? t.c : t.f; if (t.g.index !== want) t.g.setIndex(want); }
+        if (C.wallLo) for (const t of C.wallLo) { let far = true; for (const q of t.pts) if ((q[0] - x) ** 2 + (q[2] - z) ** 2 < D2) { far = false; break; } const want = far ? t.c : t.f; if (t.m.geometry !== want) t.m.geometry = want; } };
+    }
   }
+  const MT_GLOD = 64;
 
   /* ---- the water: one plane at the water's level (the river, the seaway, the rowing basin, the lake, the canals: the ground keeps it out where
      it is land), the shore band along the waterline near the island (paler shallows, the foam lapping on the rip-rap) ---- */
@@ -308,7 +334,18 @@
           fence[side2(side)][i] = k;
         }
       }
-      addM(gr, rMat, true); addM(gt, tyMat, true);
+      const mr = addM(gr, rMat, true); addM(gt, tyMat, true);
+      if (mr && World.api && World.api.LOD && World.api.LOD.tier === 0) {   // NIZKA: far off, the concrete on every 4th sample (C.wallLo, the switch at the end of mtGroundMesh)
+        const gc = new K.RB(), e = Math.min(c0 + CH, N), pts = [];
+        for (const side of [-1, 1]) { let prev = -1, pk = -2;
+          for (let ii = c0; ii <= e; ii++) { const i = ii % N, k = kindAt(i, side);
+            if (!(ii & 3)) pts.push(Pt(i, side * (side > 0 ? T.br[i] : T.bl[i]), 0));
+            if (prev >= 0 && k !== pk) { if (pk === 1) gc.link(prev, wallRow(gc, i, side), 0, 5); prev = -1; }
+            if (k !== 1) { pk = k; continue; }
+            if ((ii & 3) && ii < e && prev >= 0 && kindAt((ii + 1) % N, side) === 1) continue;
+            const r = wallRow(gc, i, side); if (prev >= 0) gc.link(prev, r, 0, 5); prev = r; pk = k; } }
+        if (!gc.empty) (C.wallLo || (C.wallLo = [])).push({ m: mr, f: mr.geometry, c: gc.geometry(), pts });
+      }
     }
     // the game's own adverts on the concrete walls (tex.sponsors: 4 m boards), where the wall runs straight along the road
     { const sb = new K.Chunks(192, true);
