@@ -470,6 +470,117 @@
     bx(19.1, 0, -5.6, .3, 1, .3, TRK); lathe(19.1, 0, -5.6, [[1.4, .9], [.6, 3], [1.15, 3], [.45, 5.2], [.85, 5.2], [0, 8]], 6, [.17, .3, .22]);
   }
 
+  /* CIRCUIT in the close view as its picture (docs/kariera-atlas/elementi/circuit.webp): the long pit building (the open garages with
+     their cars, the dark glazed floor above with its lit windows, the teal lines, the flat roof with its units), the tower with the race
+     control, the pit lane behind its fence, the start straight with the grid (the open-wheelers, their umbrellas), the gantry over the
+     chequered line, the two blue grandstands under their white canopies hung from the masts, the floodlights, the grass strip between its
+     guard rails with the marshals' posts and the lamps, the service road with the van, the dark trees; the slab thin (th), light B as its
+     picture's. Its own colours (tone() makes them the picture's), as CLUB's and GARAGE's; the map keeps its own CIRCUIT (v 2, 3) */
+  function circuitNear(K) {
+    const { bx, ar, face, cy, lathe, man, keep, rot, glow } = K, { seg, wb, car } = nearKit(K);
+    const LN = [.35, .5, .275], LS = [.42, .6, .33], AS = [.42, .435, .47], PL = [.36, .37, .4], SR = [.56, .57, .59], LW = [.8, .81, .82], WW = [.84, .86, .88],
+      WR = [.76, .77, .78], GW = [.12, .15, .2], TE = [.16, .62, .58], BL = [.24, .48, .96], BS = [.34, .58, .98], AI = [.72, .74, .78], DK = [.15, .17, .2],
+      TY = [.14, .16, .19], WIN = [1, .7, .3], ST = [.7, .72, .75], TD = [.12, .2, .16], TRK = [.32, .25, .2], RIM = [.4, .585, .33], FLR = [.8, .81, .8], IN = [.5, .52, .56];
+    // a rod between two points (the masts' cables, the gantry's truss): four sides round it
+    const rod = (a, b, r, col) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]), u = d.map(v => v / l), p = Math.abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0];
+      const cr = (m, n) => [m[1] * n[2] - m[2] * n[1], m[2] * n[0] - m[0] * n[2], m[0] * n[1] - m[1] * n[0]], s0 = cr(u, p), ls = Math.hypot(s0[0], s0[1], s0[2]), s = s0.map(v => v / ls), t = cr(u, s);
+      const o = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => [s[0] * i * r + t[0] * j * r, s[1] * i * r + t[1] * j * r, s[2] * i * r + t[2] * j * r]);
+      for (let i = 0; i < 4; i++) { const m = o[i], n = o[(i + 1) % 4], q = [m[0] + n[0], m[1] + n[1], m[2] + n[2]], lq = Math.hypot(q[0], q[1], q[2]);
+        face([[a[0] + m[0], a[1] + m[1], a[2] + m[2]], [a[0] + n[0], a[1] + n[1], a[2] + n[2]], [b[0] + n[0], b[1] + n[1], b[2] + n[2]], [b[0] + m[0], b[1] + m[1], b[2] + m[2]]], q.map(v => v / lq), col); } };
+    // an open-wheeler (its front at its own +x): the wheels, the tub, the nose, the sidepods, the wings, the driver's helmet; kept light
+    const fcar = (x, z, ry, col, c2, hel) => keep(() => rot(x, z, ry, () => {
+      for (const [dx, w] of [[1.45, .32], [-1.35, .4]]) for (const s of [-1, 1]) bx(x + dx, 0, z + s * .78, .62, .6, w, TY);
+      bx(x - .25, .16, z, 2.9, .42, .68, col); bx(x + 1.7, .14, z, 1.1, .26, .34, col); bx(x - .35, .16, z, 1.5, .36, 1.36, col);
+      bx(x + 2.2, .08, z, .42, .07, 1.9, c2); bx(x - 1.05, .58, z, 1.2, .3, .46, col); bx(x - 1.95, .3, z, .12, .6, .12, DK); bx(x - 2.0, .82, z, .42, .1, 1.1, c2);
+      bx(x + .15, .58, z, .3, .28, .28, hel || WH); }));
+    // a spectator sitting on a row (the shirt, the head)
+    const sp = (x, y, z, c) => { bx(x, y, z, .44, .5, .34, c); bx(x, y + .5, z, .26, .26, .26, [.86, .7, .56]); };
+    const SH = [[.94, .94, .92], [.95, .78, .3], [.85, .3, .26], [.94, .94, .92], [.92, .55, .25]];
+    // the ground: the lawn, the start straight and its white lines, the pit lane, the grass strip, the service road
+    ar(0, 0, 114.8, 36.8, LN, .02);
+    ar(0, .8, 114, 10.4, AS, .03); ar(0, -4.35, 114, .15, WH, .05); ar(0, 5.95, 114, .15, WH, .05);
+    ar(4.5, -6.55, 57, 3.9, PL, .035); ar(-36, -4.9, 22, .8, AS, .032); ar(44, -4.9, 22, .8, AS, .032);
+    ar(0, 8.05, 114, 3.9, LS, .03); ar(0, 11.6, 114, 3, SR, .03); ar(0, 12.95, 114, .12, LW, .05);
+    for (let x = -21.2; x < 32; x += 5.6) ar(x, -6.6, .1, 3.6, LW, .05);   // (the pit boxes' lines)
+    // the slab's light edge (as CLUB's)
+    face([[-57.4, -.16, 18.42], [57.42, -.16, 18.42], [57.42, 0, 18.42], [-57.4, 0, 18.42]], [0, 1, 0], RIM);
+    face([[57.42, -.16, 18.42], [57.42, -.16, -18.4], [57.42, 0, -18.4], [57.42, 0, 18.42]], [0, 1, 0], RIM);
+    // the chequered line under the gantry, the grid's marks
+    for (let i = 0; i < 17; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ar(-3.6 + j * .6, -4 + i * .6 + .3, .6, .6, WH, .05);
+    for (let i = 0; i < 5; i++) ar(-12.6 - i * 6, i % 2 ? 3 : -1.6, .2, 2.2, WH, .05);
+    // the guard rails along the grass strip (their posts), the pit wall with its fence
+    for (const z of [6.45, 9.65]) { keep(() => bx(0, .42, z, 114, .3, .08, ST)); for (let x = -56; x <= 56; x += 4) bx(x, 0, z, .12, .7, .12, DSTEEL); }
+    wb(4.5, 0, -4.55, 57, .7, .3, WH, WR); keep(() => bx(4.5, 1.55, -4.55, 57, .08, .06, ST)); for (let x = -24; x <= 33; x += 3) bx(x, .7, -4.55, .07, .9, .07, DSTEEL);
+    for (let x = -24; x <= 33; x += .75) bx(x, .7, -4.55, .02, .85, .02, ST);
+    // the pit building: the floor, the back wall, the garages' dividers and their pillars, the end walls
+    const X0 = -24, X1 = 33, XC = (X0 + X1) / 2, Z0 = -16.5, Z1 = -8.5;
+    glow(() => { ar(XC, -11.5, X1 - X0, 6, FLR, .05); bx(XC, 0, -14.5, X1 - X0, 4, .3, IN); });
+    wb(XC, 0, -15.6, X1 - X0, 4, 2, WW); for (const x of [X0 + .2, X1 - .2]) bx(x, 0, -11.5, .4, 4, 6, WW);
+    for (let x = X0 + 5.7; x < X1 - 1; x += 5.7) { bx(x, 0, -11.6, .25, 3.3, 5.8, WH); bx(x, 0, -8.75, .5, 4, .5, WW); }
+    // the floor above: white, its front dark glass (the mullions, the lit windows), the teal lines, the flat roof, its parapet, the units
+    bx(XC, 4, -12.3, X1 - X0 + .4, 3.6, 8.9, WW, WR);
+    face([[X0, 4, Z1 + .67], [X1, 4, Z1 + .67], [X1, 4.35, Z1 + .67], [X0, 4.35, Z1 + .67]], [0, 0, 1], TE);
+    face([[X0 + .3, 4.6, Z1 + .68], [X1 - .3, 4.6, Z1 + .68], [X1 - .3, 7.1, Z1 + .68], [X0 + .3, 7.1, Z1 + .68]], [0, 0, 1], GW);
+    for (let x = X0 + .3, i = 0; x < X1 - .5; x += 2.85, i++) { face([[x - .07, 4.6, Z1 + .7], [x + .07, 4.6, Z1 + .7], [x + .07, 7.1, Z1 + .7], [x - .07, 7.1, Z1 + .7]], [0, 0, 1], WW);
+      if (i === 3 || i === 13) glow(() => face([[x + .2, 4.75, Z1 + .71], [x + 2.65, 4.75, Z1 + .71], [x + 2.65, 6.95, Z1 + .71], [x + .2, 6.95, Z1 + .71]], [0, 0, 1], WIN)); }
+    face([[X1 + .22, 4.6, -9], [X1 + .22, 4.6, -12], [X1 + .22, 7.1, -12], [X1 + .22, 7.1, -9]], [1, 0, 0], GW);
+    face([[X1 + .22, .4, -9.4], [X1 + .22, .4, -12.6], [X1 + .22, 3, -12.6], [X1 + .22, 3, -9.4]], [1, 0, 0], GW);
+    bx(XC, 7.6, -12.3, X1 - X0 + .6, .35, 9.1, WW, WR);
+    face([[X0 - .1, 7.6, Z1 + .77], [X1 + .1, 7.6, Z1 + .77], [X1 + .1, 7.95, Z1 + .77], [X0 - .1, 7.95, Z1 + .77]], [0, 0, 1], TE);
+    for (const [x, z, w, d] of [[XC, Z1 + .3, X1 - X0 + .6, .2], [XC, -16.8, X1 - X0 + .6, .2], [X0 - .2, -12.3, .2, 9.1], [X1 + .2, -12.3, .2, 9.1]]) bx(x, 7.95, z, w, .25, d, WW);
+    for (const x of [-19, -11, 8, 16, 24, 30]) { keep(() => bx(x, 7.95, -12.6, 1.5, .5, 1.5, WH)); cy(x, 8.45, -12.6, .45, .1, ST, 8); }
+    // the tower: its white body with the dark slot, the race control's dark glass, the white roof with its teal fascia, the mast
+    bx(0, 7.95, -13.2, 5.2, 4.6, 5.2, WW, WR); face([[-.7, 8.6, -10.58], [.7, 8.6, -10.58], [.7, 11.8, -10.58], [-.7, 11.8, -10.58]], [0, 0, 1], GW);
+    bx(0, 12.55, -13.2, 6.4, 2.2, 6.4, GW); keep(() => bx(0, 14.75, -13.2, 7.6, .45, 7.6, WH));
+    face([[-3.8, 14.75, -9.38], [3.8, 14.75, -9.38], [3.8, 15.2, -9.38], [-3.8, 15.2, -9.38]], [0, 0, 1], TE);
+    face([[3.82, 14.75, -9.4], [3.82, 14.75, -17], [3.82, 15.2, -17], [3.82, 15.2, -9.4]], [1, 0, 0], TE);
+    bx(1.6, 15.2, -12.4, .08, 1.6, .08, DSTEEL);
+    // the cars in the garages (open-wheelers), the two white cars at the pit lane's end, the mechanics
+    for (const [x, c] of [[-18.3, TE], [-12.6, WH], [-1.2, TE], [10.2, WH], [21.6, TE], [27.3, WH]]) fcar(x, -11.2, PI / 2, c, c === TE ? WH : TE);
+    car(28.2, -6.4, 0, WH, 'kombi'); car(23.6, -6.7, 0, [.9, .9, .9], 'kombi');
+    for (const [x, z] of [[-15.5, -9.3], [-3.6, -8.8], [8.4, -9.6], [19.6, -8.9]]) man(x, z);
+    // the grid: the open-wheelers facing the gantry, their umbrellas, the people by them; one past the line
+    [[-12, -1.6, TE], [-18, 3, WH], [-24, -1.6, WH], [-30, 3, TE], [-36, -1.6, WH]].forEach(([x, z, c], i) => {
+      fcar(x, z, 0, c, c === TE ? WH : TE, i % 2 ? [.95, .78, .3] : WH);
+      bx(x + .4, 0, z + 1.35, .05, 1.9, .05, DSTEEL); keep(() => lathe(x + .4, 1.85, z + 1.35, [[1, 0], [0, .35]], 8, WH)); man(x + .8, z + 1.7); });
+    fcar(-1.2, .4, 0, TE, WH, [.95, .78, .3]);
+    // the gantry: its two legs (the posts, the bracing), the truss over the straight, the teal board, the lights
+    for (const z of [-4.1, 5.7]) { for (const x of [-6.6, -5.4]) bx(x, 0, z, .22, 6.4, .22, WH); for (const y of [1.4, 3.2, 5]) bx(-6, y, z, 1.2, .14, .14, WH); rod([-6.6, .2, z], [-5.4, 3, z], .06, WH); rod([-5.4, 3.2, z], [-6.6, 6, z], .06, WH); }
+    for (const [x, y] of [[-6.6, 5.6], [-5.4, 5.6], [-6.6, 6.6], [-5.4, 6.6]]) bx(x, y, .8, .18, .18, 10.2, WH);
+    for (let z = -4.1; z < 5.6; z += 1.4) { rod([-6.6, 5.7, z], [-6.6, 6.6, z + 1.4], .05, WH); rod([-5.4, 5.7, z], [-5.4, 6.6, z + 1.4], .05, WH); }
+    bx(-6, 5.5, -3.6, .3, 1.3, 1.8, TE); for (let i = 0; i < 5; i++) bx(-6.62, 5.95, -2.4 + i * .5, .1, .3, .3, [.85, .25, .2]);
+    // the grandstands: the podium, the rows of blue seats (the aisles), the side walls, the back wall, the canopy with its teal fascia
+    // hung from the two masts by their cables, the spectators
+    const stand = (xc, len) => {
+      const zf = -4.8, n = 9, rd = 1, rh = .55, y0 = 1.2, zb = zf - n * rd;
+      wb(xc, 0, zf - .3, len + .6, y0, .6, WH, WR);
+      for (let i = 0; i < n; i++) bx(xc, 0, zf - (i + .5) * rd - .3, len, y0 + (i + 1) * rh, rd, i % 2 ? BL : BS);
+      for (let k = 1; k < 4; k++) for (let i = 0; i < n; i++) bx(xc - len / 2 + k * len / 4, 0, zf - (i + .5) * rd - .3, .9, y0 + (i + 1) * rh + .03, rd, AI);
+      const yt = y0 + n * rh;
+      for (const s of [-1, 1]) { const x = xc + s * (len / 2 + .15);
+        face([[x, 0, zf], [x, 0, zb - .3], [x, yt + .6, zb - .3], [x, y0 + .6, zf]], [s, 0, 0], WW); face([[x + s * -.3, 0, zf], [x + s * -.3, 0, zb - .3], [x + s * -.3, yt + .6, zb - .3], [x + s * -.3, y0 + .6, zf]], [-s, 0, 0], WW);
+        face([[x - .15, y0 + .6, zf], [x + .15, y0 + .6, zf], [x + .15, yt + .6, zb - .3], [x - .15, yt + .6, zb - .3]], [0, .8, .6], WW); }
+      wb(xc, 0, zb - .55, len + .6, yt + 3.2, .5, WW, WR);
+      const yc = yt + 3.2, zc = zb + n * rd * .62;
+      face([[xc - len / 2 - .5, yc + .7, zc], [xc + len / 2 + .5, yc + .7, zc], [xc + len / 2 + .5, yc, zb - .8], [xc - len / 2 - .5, yc, zb - .8]], [0, .99, -.1], WH);
+      face([[xc - len / 2 - .5, yc + .5, zc + .02], [xc + len / 2 + .5, yc + .5, zc + .02], [xc + len / 2 + .5, yc + 1, zc + .02], [xc - len / 2 - .5, yc + 1, zc + .02]], [0, 0, 1], TE);
+      for (const j of [.27, .73]) { const x = xc - len / 2 + j * len, top = [x, yc + 6.5, zb - .9];
+        bx(x, yc, zb - .9, .25, 6.5, .25, ST); rod(top, [x - len * .1, yc + .75, zc - .2], .05, ST); rod(top, [x + len * .1, yc + .75, zc - .2], .05, ST); rod(top, [x, yc + .6, zb - .8 + (zc - zb) * .5], .05, ST); }
+      for (let i = 0; i < 9; i++) { const r = (i * 5) % n, x = xc - len / 2 + 1 + ((i * 7.3) % (len - 2)); if (Math.abs(((x - xc + len / 2) % (len / 4))) < .7) continue; sp(x, y0 + (r + 1) * rh, zf - (r + .5) * rd - .1, SH[i % SH.length]); }
+    };
+    stand(-36, 20); stand(45, 20);
+    // the floodlights (the pole, the white panel)
+    for (const [x, z] of [[-25.2, -14.6], [34.2, -8.2]]) { bx(x, 0, z, .3, 15, .3, ST); keep(() => bx(x, 15, z + .1, 2, 1.5, .3, WH)); bx(x, 15, z - .1, 2.1, 1.6, .1, DSTEEL); }
+    // the marshals' posts on the grass strip (the booth, its window, the roof), the lamps, the van on the service road
+    for (const x of [-49, -28, -7, 14, 35, 53]) { keep(() => { bx(x, 0, 8.05, 1.5, 1.9, 1.4, WH); bx(x, 1.9, 8.05, 2.1, .15, 2, WH); }); face([[x - .5, .9, 8.77], [x + .5, .9, 8.77], [x + .5, 1.6, 8.77], [x - .5, 1.6, 8.77]], [0, 0, 1], GW); }
+    for (const x of [-39, -17, 3.5, 24, 44]) { bx(x, 0, 9.9, .1, 4.2, .1, DK); keep(() => bx(x - .3, 4.1, 9.9, .7, .12, .25, WH)); }
+    car(-30, 11.4, PI, WH, 'suv');
+    // the dark trees: round ones, the cypresses
+    const rt = (x, z, yc, r) => { bx(x, 0, z, .3, yc - r * .6, .3, TRK); lathe(x, yc - r, z, [[.3 * r, 0], [.85 * r, .3 * r], [r, .95 * r], [.82 * r, 1.55 * r], [.4 * r, 1.9 * r], [0, 2 * r]], 7, TD); };
+    for (const [x, z, yc, r] of [[-52, 15.6, 4, 1.9], [-21, 15.4, 3.6, 1.6], [5, 15.4, 3.6, 1.6], [41, 15.8, 3.9, 1.9], [33, -4.2, 2.8, 1.3]]) rt(x, z, yc, r);
+    for (const [x, z] of [[-55, 14.6], [44.6, 16.4]]) { bx(x, 0, z, .3, .8, .3, TRK); lathe(x, 0, z, [[.6, .6], [.9, 2.2], [.6, 5], [0, 7.8]], 6, TD); }
+  }
+
   /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
   const EL = {
     police: { w: 46, d: 36, az: 42, f(K, v) {
@@ -613,7 +724,8 @@
       K.fence(-15, 14, 15, 14, 1, WH); K.fence(-15, 14, -15, -14, 1, WH);
       for (const [x, z, s] of [[-13, -12, .9], [-9, -13, .8], [14, -8, .9], [14, 0, .8], [6, 13, .7], [11, -13, .9]]) K.tr(x, z, s); K.pn(15, -12, .8);
     } },
-    circuit: { w: 92, d: 34, az: 34, s: .42, f(K, v) {   // (the plan: two blue grandstands under white cantilevered canopies, the long pit building with its tower, the pit lane, the grid, the paddock's tents behind)
+    circuit: { w: 92, d: 34, az: 40, s: .42, nw: 114, nd: 36, pitch: 32, sun: [.85, .32, .8, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (the plan: two blue grandstands under white cantilevered canopies, the long pit building with its tower, the pit lane, the grid, the paddock's tents behind; nw, nd, pitch, sun, th: the close view as its picture)
+      if (v === 1) return circuitNear(K);
       K.ar(0, 3.5, 92, 10, ASPH); K.ar(2, -4.2, 44, 3.6, [.44, .45, .48]); K.ar(0, 11, 92, 4.4, LAWN); K.ar(2, -14.5, 56, 6, LPAVE);
       K.ar(0, 8.75, 92, .5, WH, .05); K.stripes(0, 8.75, 92, .5, 46, RED, true);   // (the kerb)
       K.bx(2, 0, -2.3, 44, .9, .3, WH);   // (the pit wall)
