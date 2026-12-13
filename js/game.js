@@ -2586,18 +2586,18 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the camera before the start (Render.startCamGo; the user, 13. 12. 2026): after Dirka! no intro (nor the jets' shot over the grid), the
   // three amber start lights on at once (#h-lights.cd3, the gantry's lamps amber too), one out every SC_STEP s, the green light after the
   // last; the camera far and high behind the car closing in on it ever slower until it is the chase view at the green light. Not online
-  // (both phones keep the host's 1.3 s and the five lights), not in a time trial, qualifying or the school, not from a flying start or in
-  // the run from the police. Tests: off (tdgp-nostartcam, tests/browser/lib.mjs: the 1.3 s intro and the five lights as before) unless
+  // (both phones keep the host's 1.3 s and the five lights), not in a time trial, qualifying or the school, nor in the run from the police;
+  // from a flying start (an open road, e.g. the default Ghoufi, or a big field on a circuit) without the lights, the field rolling (scFly). Tests: off (tdgp-nostartcam, tests/browser/lib.mjs: the 1.3 s intro and the five lights as before) unless
   // they ask (window.__game.startCamForce(1))
   const SC_STEP = 1.0, SC_N = 3;
-  let scV = 0, scForce = 0;
+  let scV = 0, scForce = 0, scFly = 0;   // (scFly: from a flying start, an open road or a big field on a circuit: no lights, the race under way, the same 3 s)
   function startCamPick(ok) {
-    scV = 0; Render.startCamStop();
+    scV = 0; scFly = 0; Render.startCamStop();
     let off = false; try { off = localStorage.getItem('tdgp-nostartcam') === '1'; } catch (_) { }
     if (!ok || (off && !scForce)) return;
     scV = 1; introLen = 0; Render.startCamGo(SC_STEP * SC_N);
   }
-  function startCamEnd() { if (scV) { scV = 0; Render.startCamStop(); } }
+  function startCamEnd() { scFly = 0; if (scV) { scV = 0; Render.startCamStop(); } }
   function newRace(mode) {
     { const p = prometLoad(track.def); if (p) { p.then(() => newRace(mode)); return; } }   // (the region's traffic vehicles first; ensureTrack has them by now as a rule)
     mkFlush();   // (the run before it, left before its finish (Ponovi): its tyre marks kept)
@@ -2673,7 +2673,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     bg = 'race'; phase = 'intro'; phaseT = 0; lightsOn = 0; lastBeepLight = 0; paused = false; acc = 0; toastHeld = null;
     introLen = 1.3; endPodium();
     { const air = Render.world && Render.world.air, ok = !on && !tt && !quali && !school;   // the Styria circuit: first the jets over the grid, filmed from the grid (not online, not in a time trial or qualifying)
-      startCamPick(ok && !race.timeTrial && !race.opts.flying && !race.pol && !race.nv && race.zbMode !== 'drag');   // (or the camera before the start)
+      startCamPick(ok && !race.timeTrial && !race.pol && !race.nv && race.zbMode !== 'drag');   // (or the camera before the start; from a flying start too, without the lights: scFly)
       if (air && ok && !scV && !race.opts.flying && !race.pol && !race.nv) { air.go = true; introLen += JET_SHOT; air.shot.crowd = true; Render.setShot(air.shot); $('hud').classList.add('shot'); } }   // (crowd: a big field's rivals past the nearest ten as their far mesh in this shot too, render.js crowdCut)
       // (no jets where the race leaves the intro at once, without the lights (updatePhase): a flying start (the endless drive on Bathurst, a
       // big field on a circuit), the run from the police, NEW VERSION. Only the lights end the jets' shot (shotOff): the camera stayed on the
@@ -2683,7 +2683,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     wreckKey = '-'; retireT = 0; hudWl = 0; hudFix = race.player && race.player.wreck ? race.player.wreck.fix : 0; hudWheelTold = false;
     $('h-msg').className = ''; $('h-split').className = ''; $('h-split').textContent = ''; $('h-note').className = ''; lastNote = ''; noteForce = null; track.hudSigns(); $('h-react').className = ''; reactT = 0; reactOn = 0;   // (the corner signs: built during the intro)
     $('h-lights').className = ''; setLights(0, false);
-    if (scV) $('h-lights').classList.add('cd3');   // (the camera before the start: three amber lights going out)
+    if (scV && !race.opts.flying) $('h-lights').classList.add('cd3');   // (the camera before the start: three amber lights going out)
     $('h-tot').textContent = quali || race.pol ? '' : '/' + race.cars.length; $('hud').classList.toggle('f3', !quali && !race.pol && race.cars.length >= 100);   // (f3: three digits, the place smaller: style.css)
     $('h-rlbl').textContent = tr(race.pol ? 'POLICIJA' : 'MESTO');   // (the run from the police: how many patrol cars are after the player, the label says so)
     $('hud').classList.toggle('drs', !!race.drsLast); $('h-drs').className = '';   // (a circuit with DRS zones)
@@ -5974,7 +5974,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       phase = 'racing'; phaseT = 0; race.start(); showMsg(tr('VOZI PROTI VRŠIČU'), 'gold', 1.6);
       if (S.control === 'tilt' && Input.tiltAlive()) Input.calibrate();
     } else if (phase === 'intro' && race.opts.flying > 0) {   // a race up an open road, the Nordschleife's Circuit race: a flying start, no lights; the cars are rolling at once, the autopilot
-      phase = 'racing'; phaseT = 0; race.start(); fly.on = true; fly.n = 0; $('touch').classList.add('ap');   // drives the player's car up to the start line, FLY_T s (flyStep)
+      phase = 'racing'; phaseT = 0; race.start(); fly.on = true; fly.n = 0; $('touch').classList.add('ap'); scFly = scV;   // drives the player's car up to the start line, FLY_T s (flyStep)
       if (!track.open) Render.setStartLights(0, true);   // (a circuit's gantry over the line: green as the field rolls under it; the HUD's lights stay hidden)
       if (S.control === 'tilt' && Input.tiltAlive()) Input.calibrate();
     } else if (phase === 'intro' && phaseT > introLen) {
@@ -5995,6 +5995,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         setTimeout(() => { if (phase === 'racing') { $('h-lights').classList.remove('show'); setLights(0, false); } }, 1100);
       }
     } else if (phase === 'racing') {
+      if (scFly) { Render.startCam.t = phaseT; if (phaseT >= SC_STEP * SC_N) { scFly = 0; startCamEnd(); } }   // (a flying start: no lights, the camera closes in over the rolling field in the same 3 s)
       if (MS.over()) { phase = 'done'; Sfx.setRunning(false); $('touch').classList.add('off'); $('btn-rescue').classList.add('off'); Input.reset(); Napake.cilj(); return; }   // (a special mission done or failed: its own result, js/missions.js; kept among Zadnji posnetki)
       { const zo = ZB.over(); if (zo) { phase = 'finish'; phaseT = 0; race.zbOver = true; if (zo.msg) showMsg(zo.msg, zo.cls || 'gold', 4); if (zo.say) Comm.say(zo.say, zo.vars || null, 5); Sfx.beep(660, 0.14, 0.14); $('touch').classList.add('off'); $('btn-rescue').classList.add('off'); Input.reset(); return; } }   // (Zabava: a novelty's own end, the elimination race, the pursuit; the results after the finish's seconds)
       if (!race.player.finished && race.isOut(race.player)) { const Q = race.player.wreck && race.player.wreck.rule; if (Q && Q.over) gameOver(); else retired(); return; }   // (the player retired: the results; a wheel off under the wheel rule: KONEC IGRE)

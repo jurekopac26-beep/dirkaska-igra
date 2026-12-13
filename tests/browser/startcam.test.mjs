@@ -2,7 +2,7 @@
 // intro, three amber start lights (#h-lights.cd3, the gantry's lamps amber too), one out every 1.0 s, green at 3.0 s. The camera all the
 // while the chase view's own line behind the car, only farther and higher: at the first light about 3× the chase view's distance back and
 // height, then in, ever slower (ease-out), never nearer than the chase view, the chase view itself at green (no jump), off at the start.
-// Landscape and upright. Not in a time trial or from a flying start; where the world films its own intro (the jets: Bathurst) the countdown
+// Landscape and upright. Not in a time trial; from a flying start (an open road) without the lights, the field rolling; where the world films its own intro (the jets: Bathurst) the countdown
 // instead of it; the tests' own default (tdgp-nostartcam): off, the 1.3 s intro and five red lights as ever.
 // The stored Oddaljenost read back (game.js): never nearer than Blizu (Super blizu, on the preview of #650 for a day: Blizu) nor farther
 // than Daleč, never NaN.
@@ -63,12 +63,23 @@ try {
   await startTrack(page, 'bathurst', null);
   const j = await page.evaluate(() => { const g = window.__game; g.startCamForce(1); g.onAction('restart'); g.pause(); g.sim(1 / 60, true); const o = { v: g.startCam.v, phase: g.phase, cls: document.getElementById('h-lights').className, shot: document.getElementById('hud').classList.contains('shot') }; g.resume(); return o; });
   T.check('Bathurst (its own jets): the countdown instead of the jets\' intro', j.v === 1 && j.phase === 'lights' && !j.shot && j.cls.includes('cd3'), JSON.stringify(j));
-  // no countdown camera in a time trial or from a flying start
-  for (const [id, mode] of [['vrsic', 'tt'], ['vrsic', 'race']]) {
-    await startTrack(page, id, mode);
-    const r = await page.evaluate(() => { const g = window.__game; return { v: g.startCam.v, fly: g.race.opts.flying || 0, tt: !!g.race.timeTrial, cls: document.getElementById('h-lights').className }; });
-    T.check(`${id} (${mode}): no camera before the start, the usual lights`, r.v === 0 && !/cd3/.test(r.cls), JSON.stringify(r));
-  }
+  // no countdown camera in a time trial
+  await startTrack(page, 'vrsic', 'tt');
+  { const r = await page.evaluate(() => { const g = window.__game; return { v: g.startCam.v, tt: !!g.race.timeTrial, cls: document.getElementById('h-lights').className }; });
+    T.check('vrsic (tt): no camera before the start, the usual lights', r.v === 0 && !/cd3/.test(r.cls), JSON.stringify(r)); }
+  // a flying start (an open road: Ghoufi, the game's default track; the user, 13. 12. 2026, on the preview: »kamera je ves cas isto oddaljena«):
+  // no lights, the race under way at once, the camera far and high closing in, ever slower, the chase view itself after 3 s, then off
+  await startTrack(page, 'ghoufi', 'race');
+  { const r = await page.evaluate(() => {
+      const g = window.__game; g.startCamForce(1); g.onAction('restart'); g.pause(); g.sim(1 / 60, true);
+      const P = g.race.player, o = { fly: g.race.opts.flying || 0, ph: g.phase, v: g.startCam.v, cls: document.getElementById('h-lights').className, d: [] };
+      const hd = () => { Render.frame(1 / 60, 1, P, 'chase', {}); const c = Render.camera.position; return Math.hypot(c.x - P.x, c.z - P.z); };
+      for (let k = 0; k < 34; k++) { o.d.push(+hd().toFixed(2)); for (let n = 0; n < 12; n++) g.sim(1 / 120, true); }
+      o.end = { v: g.startCam.v, rv: Render.startCam.v }; g.resume(); return o; });
+    const d = r.d, st = d.map((x, k) => k ? d[k - 1] - x : 0), chase = d[d.length - 1];
+    T.check('Ghoufi (a flying start): the camera on, no lights (no cd3), the race under way', r.fly > 0 && r.ph === 'racing' && r.v === 1 && !/cd3/.test(r.cls), JSON.stringify({ fly: r.fly, ph: r.ph, v: r.v, cls: r.cls }));
+    T.check('Ghoufi: far at first (over 2.5× the chase view\'s distance), closing in ever slower, the chase view after 3 s, then off',
+      d[0] > 2.5 * chase && st.every((x, k) => k < 2 || x <= st[k - 1] + 0.05) && Math.abs(d[30] - chase) < 1 && r.end.v === 0 && r.end.rv === 0, JSON.stringify({ d: d.filter((_, k) => k % 3 === 0), end: r.end })); }
   T.check('no errors on the page', errors.length === 0, errors.slice(0, 5).join(' | '));
   await page.context().close();
   // the tests' own default (tdgp-nostartcam): no camera before the start, the 1.3 s intro and the five lights as ever
