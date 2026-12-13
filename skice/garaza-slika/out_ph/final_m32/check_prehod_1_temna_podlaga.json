@@ -1,0 +1,91 @@
+{
+ "tag": "_prehod_1_temna_podlaga",
+ "ver": 1,
+ "render": "ph/m31/f/n1/",
+ "shots": 4,
+ "copy1": {
+  "header_px": 148307,
+  "bar_px": 339095,
+  "exact": true,
+  "header_bbox": [
+   35,
+   197,
+   41,
+   1038
+  ],
+  "bar_bbox": [
+   1914,
+   2312,
+   41,
+   1038
+  ]
+ },
+ "bar_opaque_1x": {
+  "px": 352064,
+  "equal_px": 341685,
+  "rim_px": 12969,
+  "rim_maxdiff": 95
+ },
+ "bar_rows_opaque": [
+  1913,
+  2313
+ ],
+ "bar_first_opaque_row": 1913,
+ "header_rows_changed": 225,
+ "x2_reduced_vs_x1": {
+  "mean": 2.246,
+  "p99": 25.0,
+  "max": 97.0
+ },
+ "design": {
+  "info": {
+   "fade_rows": [
+    1864,
+    1910
+   ],
+   "panel_top": [
+    17,
+    25,
+    50
+   ],
+   "panel_bottom": [
+    7,
+    9,
+    17
+   ]
+  },
+  "y0_1x": 1840,
+  "x1_first_changed_row": 1855,
+  "x1_changed_px": 163922,
+  "x1_identical_above_1824": true,
+  "x1_copies_unchanged": true,
+  "x1_zone_max": 255,
+  "x1_zone_px_ge250": 1030,
+  "x1_design_only_max": 244,
+  "x2_first_changed_row": 3728,
+  "x2_changed_px": 656333,
+  "x2_identical_above_3648": true,
+  "x2_copies_unchanged": true,
+  "x2_zone_max": 255,
+  "x2_zone_px_ge250": 14199,
+  "x2_design_only_max": 237
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "out_ph/final_m32/garaza_1080x2340_prehod_1_temna_podlaga.png",
+  "out_ph/final_m32/garaza_2160x4680_prehod_1_temna_podlaga.png"
+ ]
+}

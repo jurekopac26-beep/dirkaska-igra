@@ -1,0 +1,9 @@
+{"styles":["a","b","c"],"rec":"a",
+ "lab":{"a":"A – Vetrovnik","b":"B – Hologram","c":"C – Inženirska postaja"},
+ "cap":{"a":"Avto v pravi barvi, sijoč kot v studiu, v temnem vetrovniku; zrak v svetlo modrih 3D trakovih, zeleni obroči oprijema, številke na steklenih ploščicah. Desno senčeno kovinsko podvozje, gnane gume svetijo zeleno.",
+        "b":"Prosojen hologram v barvi avta na projektorski ploščadi z obroči, svetlobne sledi zraka, okvirji kot v pilotski kabini (HUD). Desno rentgenski pogled od spodaj, gnane gume svetijo zeleno.",
+        "c":"Avto v pravi barvi z robnimi črtami kot v programu CAD, mreža načrta na tleh, enakomeren šop dimnih črt, ploščice z ikonami. Desno tehnični pogled od spodaj s črtami robov, gnane gume svetijo zeleno."},
+ "fin":"out_ph/final_face2/","out":"out_ph/prev/","scn":[40,2330,1170,2880],
+ "sub1":"Postavitev 2 (oba ekrana obrnjena proti kameri). Garaža, ohišja ekranov in položaj so pri vseh treh enaki – spreminja se samo slika na zaslonih. Zgoraj ekrana na polici (2×), spodaj sliki zaslonov v polni velikosti.",
+ "sub2":"Ko igralec klikne ⇄ Primerjaj, se garaža ne zatemni in okno se ne odpre: primerjava se pokaže na obeh ekranih. Oprijem 47 in dolžine črt so ponazoritev.",
+ "suffix":"_postavitev2"}
