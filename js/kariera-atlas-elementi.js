@@ -981,6 +981,93 @@
     for (const [x, z] of [[-15, 24.2], [-7, 23.8], [3.4, 24.4], [12, 24], [-7.2, 15.6], [1.6, 16.4], [-1.4, -4.4], [2.2, -2.6], [-9, -2.4], [9.6, -6]]) man(x, z);
   }
 
+  /* AIRFIELD in the close view as the plan's picture (docs/kariera-atlas/airfield.webp, the map at its top) with the small airfield's own
+     buildings (the user's choice, 13. 12.: the runway, the shore and the helicopter as the plan's; the hangar, the tower, the plane and the car
+     park kept): the meadow, the runway with its thresholds (the zebras), its edge lines, three centre dashes and small edge lights, the taxiway
+     from the apron, the helipad on the near side by the runway's right end with the white and blue helicopter (the window's card), the lake's
+     shore with its sand on the right; behind the runway the apron, the vaulted hangar, the terminal, the tower, the fuel pad, the car park and
+     the service road; on the near side the light plane (the white and the blue of the PLANE card) on its grass stand, the trees at the near
+     left (round and slim); the fuel truck, the tug, the windsock, the lamps, a few people; the slab thin with its light edge (th) */
+  function airfieldNear(K) {
+    const { bx, ar, face, disc, ring, lathe, vault, man, keep, rot } = K, { fl, lp, car } = nearKit(K);
+    const LN = [.25, .5, .16], LM = [.26, .515, .165], RIM = [.36, .58, .26], RW = [.16, .17, .2], TW = [.3, .32, .36], RD = [.5, .52, .55], WT = [.1, .26, .36], WR = [.16, .32, .42],
+      SA = [.8, .77, .66], PAD = [.78, .8, .82], HB = [.94, .95, .96], HBL = [.2, .45, .78], HD = [.32, .52, .8], GW = [.12, .15, .2], ST = [.72, .74, .77],
+      TD = [.12, .2, .16], TR2 = [.18, .34, .18], TRK = [.32, .25, .2], LW = [.94, .94, .93], AP = [.6, .62, .64], PB = [.2, .42, .8], HR = [.86, .3, .26], ORA = [.93, .5, .2],
+      WW = [.86, .88, .9], DOOR = [.56, .59, .62], DIN = [.36, .38, .42], TY = [.14, .16, .19];
+    const X0 = -2, Z0 = 1.5, L = 52, W = 11, xa = X0 - L / 2, xb = X0 + L / 2, ZB = Z0 - W / 2;
+    // the ground: the meadow (its lighter mown patches), the light edge on the front and the right (the water's colour there)
+    ar(0, 0, 72.8, 34.8, LN, .02);
+    for (const [x, z, w, d] of [[-18, 13, 10, 5], [8, 12.6, 14, 6], [24, -6, 10, 4]]) ar(x, z, w, d, LM, .022);
+    const SX = 29.4;   // (the shore's x at the front edge)
+    face([[-36.4, -.16, 17.42], [SX, -.16, 17.42], [SX, 0, 17.42], [-36.4, 0, 17.42]], [0, 1, 0], RIM);
+    face([[SX, -.16, 17.42], [36.42, -.16, 17.42], [36.42, 0, 17.42], [SX, 0, 17.42]], [0, 1, 0], WR);
+    face([[36.42, -.16, 17.42], [36.42, -.16, -17.4], [36.42, 0, -17.4], [36.42, 0, 17.42]], [0, 1, 0], WR);
+    // the lake on the right: the sand along the curved shore, the water beyond it (quads between the shore and the slab's right edge)
+    const SH = [[30.6, -17.4], [32.4, -10], [34, -3], [34.2, 4], [32.6, 11], [SX, 17.4]];
+    for (let i = 0; i < SH.length - 1; i++) { const [x1, z1] = SH[i], [x2, z2] = SH[i + 1];
+      fl([[x1 - 3.2, z1], [x2 - 3.2, z2], [x2, z2], [x1, z1]], SA, .03); fl([[x1, z1], [x2, z2], [36.4, z2], [36.4, z1]], WT, .032);
+      fl([[x1, z1], [x2, z2], [x2 + .7, z2], [x1 + .7, z1]], [.6, .66, .64], .034); }
+    // the service road along the back, the apron behind the runway (its yellow lead-in lines), the taxiway from it to the runway (its edge lines, the stripes where it meets)
+    ar(-8, -16.7, 56.8, 1.3, RD, .03);
+    ar(-11.5, -9, 43, 4.2, AP, .03);
+    for (const x of [-27, -9]) ar(x, -8.6, .16, 3.2, YEL, .05);
+    ar(-11.5, -7.05, 43, .16, YEL, .05);
+    { const tx = -14, z1 = -6.9, z2 = ZB; ar(tx, (z1 + z2) / 2, 5, z2 - z1, TW, .032);
+      for (const s of [-1, 1]) ar(tx + s * 2.2, (z1 + z2) / 2, .16, z2 - z1, WH, .05);
+      for (let i = 0; i < 6; i++) ar(tx - 1.5 + i * .6, z2 - .9, .22, 1.2, WH, .05); }
+    // the runway: the asphalt, its edge lines, the zebras at both ends, the three centre dashes, small edge lights
+    ar(X0, Z0, L, W, RW, .04);
+    for (const s of [-1, 1]) ar(X0, Z0 + s * (W / 2 - .35), L - 1.4, .2, WH, .05);
+    for (const xe of [xa + 3.4, xb - 3.4]) for (let i = 0; i < 9; i++) ar(xe, Z0 - 4 + i, 4.2, .5, WH, .05);
+    for (const dx of [-12.5, 0, 12.5]) ar(X0 + dx, Z0, 5, .32, WH, .05);
+    keep(() => { for (const s of [-1, 1]) for (let i = 0; i <= 8; i++) bx(xa + 1 + i * (L - 2) / 8, 0, Z0 + s * (W / 2 + .5), .14, .14, .14, LW); });
+    // the hangar (a vault, its door to the apron: the grey leaves, one open on the dark inside, the blue band over them)
+    rot(-26.5, -13.4, PI / 2, () => vault(-26.5, 0, -13.4, 4.8, 5.2, WW, 12, WH, (i) => i % 3 ? WW : [.8, .81, .82]));
+    bx(-25.6, 0, -10.94, 5, 3.8, .12, DOOR); bx(-29.1, 0, -10.9, 2, 3.7, .1, DIN); bx(-26.5, 3.9, -10.92, 6.4, .3, .16, PB);
+    // the terminal (its glass front and the blue band, the canopy over the door) and the tower (the glass cab, the white roof, the mast)
+    bx(-11, 0, -13.1, 10, 3.4, 4, LW, PAVE); bx(-11, .8, -11.06, 8.8, 1.7, .1, GLS); bx(-11, 2.85, -11.04, 10.1, .4, .12, PB); bx(-11, 2.3, -10.4, 3.4, .16, 1.2, WH);
+    bx(-1, 0, -13.2, 2.4, 7.4, 2.4, LW); bx(-1, 2, -11.98, .8, 4.6, .06, GLS); bx(-1, 7.2, -13.2, 4, .28, 4, WW); bx(-1, 7.48, -13.2, 3.7, 1.7, 3.7, GLS, PAVE);
+    bx(-1, 9.18, -13.2, 4.3, .3, 4.3, WH); bx(-.3, 9.48, -12.5, .1, 2, .1, ST); bx(-1, 9.48, -13.2, .45, .45, .45, HR);
+    // the fuel pad (two tanks, the pump), the car park (its bays, three light cars), the lamps
+    ar(6.5, -13.2, 6.4, 4, AP, .03); for (const z of [-14.2, -12.4]) { bx(5.9, .22, z, 3.2, .45, 1, LW); vault(5.9, .67, z, 3.2, .5, LW, 8, LW); }
+    bx(8.9, 0, -11.9, .5, 1.2, .42, HR); bx(8.9, 1.2, -11.9, .64, .1, .56, WH);
+    ar(17, -13.4, 12, 4.6, [.42, .435, .47], .03); for (let i = 0; i < 5; i++) ar(12.2 + i * 2.4, -13.6, .12, 3.6, WH, .05);
+    for (const [x, c] of [[13.4, HR], [15.8, WW], [20.6, [.36, .55, .88]]]) car(x, -13.6, PI / 2, c, 'kombi');
+    lp(-18, -10.4, 5); lp(10.6, -10.6, 5); lp(23.6, -11.2, 5);
+    // the fuel truck and the tug with its cart on the apron, the windsock by the runway's right end
+    tank(K, 0, -9, 0, HR, LW);
+    keep(() => { bx(-21.6, 0, -8.8, 1.6, .7, 1.1, YEL); bx(-22, .7, -8.8, .55, .45, .9, GLS); bx(-23.8, .25, -8.8, 2.2, .12, 1.2, ST); bx(-23.8, .37, -8.8, 1.9, .6, 1, [.5, .62, .8]);
+      for (const s of [-1, 1]) bx(-21.6 + s * .5, 0, -8.8, .4, .4, 1.2, TY); });
+    bx(25.6, 0, -6.8, .12, 4.4, .12, ST); [ORA, WH, ORA, WH].forEach((c, i) => bx(26.02 + i * .5, 3.9 - i * .07, -6.8, .5, .46 - i * .07, .46 - i * .07, c));
+    // the helipad and its helicopter (the window's card: white above, blue below and the tail, the dark glass; turned to the runway)
+    const HX = 24, HZ = 12;
+    disc(HX, .045, HZ, 4.4, PAD, 28); ring(HX, .055, HZ, 3.7, 4.05, 28, () => WH);
+    keep(() => rot(HX, HZ, PI * .9, () => { const x = HX, z = HZ;
+      bx(x, .55, z, 3.1, .75, 1.7, HBL); bx(x, 1.3, z, 3.1, .85, 1.7, HB); bx(x - .2, 2.15, z, 1.9, .42, 1.1, HB);
+      bx(x + 1.8, .7, z, .5, 1.05, 1.4, GW); bx(x + 1.65, 1.75, z, .4, .3, 1.2, GW); bx(x + 1.75, .55, z, .7, .3, 1.5, HBL);
+      for (const s of [-1, 1]) { bx(x + .55, 1.35, z + s * .86, .62, .55, .02, GW); bx(x - .2, 1.35, z + s * .86, .62, .55, .02, GW); }
+      bx(x - 3.2, 1.45, z, 3.6, .34, .34, HB); bx(x - 3.2, 1.38, z, 3.62, .14, .36, HBL);
+      bx(x - 5, 1.3, z, .7, 1.5, .1, HD); bx(x - 4.7, 1.55, z, .5, .07, 1.5, HD); bx(x - 5.05, 1.8, z + .12, .1, .8, .05, ST);
+      bx(x - .3, 2.57, z, .2, .32, .2, ST); bx(x - .3, 2.9, z, 8.6, .05, .3, ST, null, .5); bx(x - .3, 2.9, z, 8.6, .05, .3, ST, null, .5 + PI / 2);
+      for (const s of [-1, 1]) { bx(x, 0, z + s * .9, 3.6, .1, .14, ST); for (const t of [-1, 1]) bx(x + t * .85, .1, z + s * .9, .1, .48, .1, ST); } }));
+    // the light plane on its grass stand (the PLANE card: white, the blue band, wing tips and tail; a high wing), its nose to the runway's right end
+    { const px = -10, pz = 12.4, k = .82, b = (dx, y, dz, w, h, d, c) => bx(px + dx * k, y * k, pz + dz * k, w * k, h * k, d * k, c);
+      ar(px, pz, 11, 9.4, LM, .024);
+      keep(() => { b(0, .85, 0, 6, 1.25, 1.12, WH); b(-4.1, 1.2, 0, 2.6, .75, .62, WH); b(3.35, .95, 0, .9, 1.02, 1.02, WH); b(3.9, 1.3, 0, .28, .32, .32, HBL); b(4.06, .55, 0, .05, 1.85, .2, ST);
+        b(1.3, 1.55, 0, 1.9, .55, 1.14, GLS); b(-.6, 1.2, 0, 7.2, .16, 1.14, HBL); b(.9, 2.1, 0, 1.5, .14, 10.4, WH);
+        for (const s of [-1, 1]) { b(.9, 2.1, s * 4.9, 1.52, .15, .62, HBL);
+          face([[px + .75 * k, .95 * k, pz + s * .56 * k], [px + 1.05 * k, .95 * k, pz + s * .56 * k], [px + 1.05 * k, 2.1 * k, pz + s * 2.5 * k], [px + .75 * k, 2.1 * k, pz + s * 2.5 * k]], [0, .86, -s * .5], ST); }
+        b(-5.1, 1.5, 0, 1.3, 1.6, .1, WH); b(-5.15, 2.6, 0, 1.1, .45, .12, HBL); b(-5.1, 1.5, 0, 1.1, .07, 3.4, WH);
+        for (const s of [-1, 1]) { b(.2, 0, s * 1.25, .55, .55, .22, TY); b(.2, .45, s * .9, .12, .5, .7, ST); b(.2, .2, s * 1.25, .56, .2, .5, HBL); }
+        b(3.1, 0, 0, .45, .45, .18, TY); b(3.1, .4, 0, .1, .55, .1, ST); }); }
+    // the people (simple figures): by the hangar, the terminal, the tower, the plane, the fuel truck, the car park
+    for (const [x, z, c] of [[-23.6, -10.2, SHIRT[5]], [-12.4, -9.8, SHIRT[1]], [-8.2, -9.4, null], [-2.6, -10.6, SHIRT[3]], [3.6, -10.2, SHIRT[5]], [-6.4, 10.4, SHIRT[2]], [-7.2, 14.8, null], [18.4, -10.8, null], [21.6, 9.4, SHIRT[0]]]) man(x, z, c);
+    // the trees at the near left: dark round crowns, slim cypresses; a few behind the hangar and by the car park
+    for (const [x, z, yc, r] of [[-33, 8.4, 3, 1.9], [-30.4, 11.6, 3.2, 2.1], [-26.4, 13.6, 2.9, 1.9], [-22.4, 15.2, 2.8, 1.8], [-34, -14.4, 3, 1.8], [25.2, -14.6, 2.9, 1.7]]) {
+      bx(x, 0, z, .3, yc - r * .6, .3, TRK); lathe(x, yc - r, z, [[.3 * r, 0], [.85 * r, .3 * r], [r, .95 * r], [.82 * r, 1.55 * r], [.4 * r, 1.9 * r], [0, 2 * r]], 8, TR2); }
+    for (const [x, z, h] of [[-34.4, 5, 6.4], [-32.4, 14.4, 5.6], [-28.2, 10.2, 6], [-24.6, 12.4, 5.2], [-34.2, -10.6, 6.2], [27.2, -12.6, 5.6]]) { bx(x, 0, z, .24, .6, .24, TRK); lathe(x, .5, z, [[.35, 0], [.62, .8], [.6, h * .55], [.3, h * .85], [0, h]], 7, TD); }
+  }
+
   /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
   const EL = {
     police: { w: 46, d: 36, az: 42, f(K, v) {
@@ -1207,58 +1294,9 @@
       if (v !== 3) { for (const [x, z] of [[-12, -3], [-3, -6], [12, -6], [-8, 5], [4, 5]]) K.lamp(x, z, 4.5); K.flag(9, -4, 6, RED); }
       for (const [x, z] of [[-13, -6], [0, -7], [13, 2], [-2, 6]]) K.tr(x, z, .8);
     } },
-    // AIRFIELD (12. 12., the close view only: the map's airfield is the world's own, js/kariera-atlas-svet.js; its colours): the runway with its
-    // thresholds, centre line and lights, the taxiway, the apron, a vaulted hangar, the tower, the terminal, a high winged light plane, the
-    // helipad with its helicopter, the fuel truck, the tug, the windsock, the car park; the camera from the front left (the runway climbs right)
-    airfield: { w: 64, d: 44, az: -30, pitch: 34, s: .4, near: 1, f(K) {
-      const ORA = [.93, .5, .2], HB = [.84, .86, .9], HR = [.86, .3, .26], LW = [.94, .94, .93];
-      K.ar(0, 11, 62, 9, ASPH); K.stripes(-27.6, 11, 3.6, 7.4, 8, WH); K.stripes(27.6, 11, 3.6, 7.4, 8, WH);   // (the runway, its thresholds)
-      for (let i = 0; i < 9; i++) K.ar(-20 + i * 5, 11, 2.6, .25, WH, .06);
-      for (const x of [-19, 19]) for (const s of [-1, 1]) K.ar(x, 11 + s * 2, 3.2, .9, WH, .06);
-      for (const s of [-1, 1]) { K.ar(0, 11 + s * 4.1, 62, .2, WH, .06); for (let i = 0; i < 11; i++) K.bx(-30 + i * 6, 0, 11 + s * 4.75, .25, .3, .25, i % 5 ? LW : YEL); }
-      K.ar(0, 19, 62, 2.6, DLAWN, .05);
-      K.ar(-7, 0, 46, 8, [.62, .64, .66]); K.ar(4, -10, 24, 12, [.7, .71, .73]); K.ar(5.5, 5.25, 7, 2.6, ASPH);   // (the apron, the terminal's side, the taxiway: grey, the white plane on it)
-      K.ar(5.5, 5.25, .2, 2.6, YEL, .06); K.ar(-10.25, 1.5, 31.5, .2, YEL, .06); K.ar(5.5, 5.8, 7, .16, YEL, .07); K.ar(5.5, 6.2, 7, .16, YEL, .07);
-      for (const x of [-21, -3]) { K.ar(x, -1.2, .2, 5, YEL, .06); K.ar(x, -3.4, 2, .2, YEL, .06); }
-      // the hangar (a vault, its door to the apron), the terminal, the tower
-      K.rot(-19, -12, PI / 2, () => K.vault(-19, 0, -12, 16, 6.5, OFF, 12, WH, (i) => i % 3 ? OFF : [.8, .81, .82]));
-      K.bx(-18, 0, -3.93, 8.6, 4.8, .12, [.56, .59, .62]); K.bx(-21.2, 0, -3.86, 2.6, 4.6, .1, [.36, .38, .42]); K.bx(-19, 4.8, -3.9, 9.4, .3, .2, BLUE);
-      K.bx(3, 0, -12.5, 12, 3.8, 6, LW, PAVE); K.bx(3, .9, -9.45, 10.5, 1.9, .1, GLS); K.bx(3, 3.2, -9.44, 12.1, .45, .12, BLUE); K.bx(3, 2.6, -8.8, 4, .18, 1.6, WH);
-      K.bx(13, 0, -13, 2.6, 9, 2.6, LW); K.bx(13, 2.5, -11.68, .9, 5.5, .06, GLS); K.bx(13, 8.8, -13, 4.6, .3, 4.6, OFF); K.bx(13, 9.1, -13, 4.2, 2, 4.2, GLS, PAVE);
-      K.bx(13, 11.1, -13, 4.9, .35, 4.9, WH); K.bx(13.8, 11.45, -12.2, .1, 2.4, .1, STEEL); K.bx(13, 11.45, -13, .5, .5, .5, HR);
-      // the light plane (a high wing, the white and the blue of the map's), its nose to the camera
-      K.rot(-3, -.5, PI, () => { const x = -3, z = -.5;
-        K.bx(x, .85, z, 6, 1.25, 1.12, WH); K.bx(x - 4.1, 1.2, z, 2.6, .75, .62, WH); K.bx(x + 3.35, .95, z, .9, 1.02, 1.02, OFF);
-        K.bx(x + 3.9, 1.3, z, .28, .32, .32, HR); K.bx(x + 4.06, .55, z, .05, 1.85, .2, DSTEEL);
-        K.bx(x + 1.3, 1.55, z, 1.9, .55, 1.14, GLS); K.bx(x - .6, 1.2, z, 7.2, .16, 1.14, BLUE);
-        K.bx(x + .9, 2.1, z, 1.5, .14, 10.4, WH);
-        for (const s of [-1, 1]) { K.bx(x + .9, 2.1, z + s * 4.9, 1.52, .15, .62, BLUE); K.face([[x + .75, .95, z + s * .56], [x + 1.05, .95, z + s * .56], [x + 1.05, 2.1, z + s * 2.5], [x + .75, 2.1, z + s * 2.5]], [0, .86, -s * .5], STEEL); }
-        K.bx(x - 5.1, 1.5, z, 1.3, 1.6, .1, WH); K.bx(x - 5.15, 2.6, z, 1.1, .45, .12, BLUE); K.bx(x - 5.1, 1.5, z, 1.1, .07, 3.4, WH);
-        for (const s of [-1, 1]) { K.bx(x + .2, 0, z + s * 1.25, .55, .55, .22, DSTEEL); K.bx(x + .2, .45, z + s * .9, .12, .5, .7, STEEL); }
-        K.bx(x + 3.1, 0, z, .45, .45, .18, DSTEEL); K.bx(x + 3.1, .4, z, .1, .55, .1, STEEL); });
-      // the helipad and its helicopter (the window's card: white, the blue band and tail; the map's has a red band, js/kariera-atlas-svet.js)
-      K.disc(24, .05, -6, 5.4, [.55, .58, .62], 24); K.ring(24, .07, -6, 4.4, 4.8, 24, (i) => i % 2 ? WH : YEL);
-      K.ar(22.8, -6, .5, 3.6, WH, .08); K.ar(25.2, -6, .5, 3.6, WH, .08); K.ar(24, -6, 2.4, .5, WH, .08);
-      K.rot(24, -6, PI * .85, () => { const x = 24, z = -6;
-        K.bx(x, .55, z, 3.2, 1.6, 1.8, HB); K.bx(x + 1.85, .65, z, .6, 1.25, 1.6, GLS); K.bx(x + .5, 1.3, z, 1.6, .62, 1.84, GLS);
-        K.bx(x - .1, .85, z, 3.24, .28, 1.84, BLUE); K.bx(x - .4, 2.15, z, 1.9, .45, 1.1, HB);
-        K.bx(x - 3.5, 1.5, z, 4, .38, .36, HB); K.bx(x - 3.5, 1.62, z, 4.02, .1, .38, BLUE); K.bx(x - 5.4, 1.35, z, .8, 1.5, .1, BLUE); K.bx(x - 4.9, 1.62, z, .5, .07, 1.8, BLUE); K.bx(x - 5.5, 1.75, z + .12, .9, .12, .05, DSTEEL);
-        K.bx(x - .3, 2.6, z, .22, .38, .22, DSTEEL); K.bx(x - .3, 2.98, z, 9, .06, .32, STEEL, null, .6); K.bx(x - .3, 2.98, z, 9, .06, .32, STEEL, null, .6 + PI / 2);
-        for (const s of [-1, 1]) { K.bx(x, 0, z + s * .85, 3.6, .1, .14, DSTEEL); for (const t of [-1, 1]) K.bx(x + t * .9, .1, z + s * .85, .1, .5, .1, DSTEEL); } });
-      // the fuel station by the apron (two tanks on a pad, the pump), the fuel truck, the tug and its cart, the windsock, the car park, the lamps, the people, the fence and the trees
-      K.ar(20.5, 2.6, 7, 3.6, [.62, .64, .66]); for (const z of [1.7, 3.5]) { K.bx(19.8, .25, z, 3.4, .5, 1.1, LW); K.vault(19.8, .75, z, 3.4, .55, LW, 8, LW); }
-      K.bx(22.9, 0, 2.6, .55, 1.3, .45, HR); K.bx(22.9, 1.3, 2.6, .7, .12, .6, WH); K.bx(17.6, 0, 2.6, .12, .9, 3.2, STEEL);
-      tank(K, -6, -7.5, 0, HR, LW);
-      K.bx(-12, 0, -2.6, 1.8, .8, 1.2, YEL); K.bx(-12.4, .8, -2.6, .6, .5, 1, GLS); K.bx(-14.6, .3, -2.6, 2.4, .12, 1.3, STEEL); K.bx(-14.6, .42, -2.6, 2.1, .7, 1.1, [.5, .62, .8]);
-      K.bx(28, 0, 3, .12, 5, .12, STEEL); [ORA, WH, ORA, WH].forEach((c, i) => K.bx(28.42 + i * .56, 4.45 - i * .08, 3, .56, .52 - i * .08, .52 - i * .08, c));
-      K.ar(24, -17, 13, 7, ASPH); for (let i = 0; i < 5; i++) K.ar(18.8 + i * 2.6, -17.6, .12, 4.4, WH, .06);
-      K.car(20.1, -17.4, PI / 2, RED, 4); K.car(22.7, -17.4, PI / 2, CAR[0], 4); K.car(27.9, -17.4, PI / 2, SBLUE, 4);
-      K.lamp(-28, 4.8, 7); K.lamp(15.5, -3.4, 7);
-      for (const [x, z, c] of [[-9.2, 2.6, SHIRT[5]], [-4.6, -6.1, SHIRT[2]], [-10.6, -1.4, SHIRT[5]], [19.6, -2.4, SHIRT[2]], [6.4, -8.4, null], [26.4, -15.2, null], [-15.4, -2.2, SHIRT[1]]]) K.man(x, z, c);
-      K.fence(-31, -21.3, 31, -21.3, 1.4, STEEL);
-      for (const [x, z, s] of [[-29, -18, 1.1], [-29.5, -7, 1], [-9.5, -19.4, 1], [-5.5, -19.6, .9], [30, -10, 1], [29.5, -1, .8], [-30.5, 19.5, .8], [30.5, 19.6, .7]]) K.tr(x, z, s);
-      K.pn(-26, -19.5, .9); K.pn(16.5, -19.5, .8);
-    } },
+    // AIRFIELD (13. 12., the close view only, as the plan's picture docs/kariera-atlas/airfield.webp, in CLUB's manner; the map's airfield is the
+    // world's own, js/kariera-atlas-svet.js): the runway, the taxiway, the helipad with its helicopter, the trees, the lake's shore (see airfieldNear)
+    airfield: { w: 64, d: 44, nw: 72, nd: 34, az: -25, pitch: 36, s: .4, near: 1, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f: (K) => airfieldNear(K) },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
     // TRUCK DEPOT (13. 12., the close view only, as the plan's picture docs/kariera-atlas/truck-depot.webp, in CLUB's manner): the hall with
     // its doors, the office at its end, the car park, the barrier and the gatehouse, two rows of vehicles (see truckNear)
     truck: { w: 66, d: 44, nw: 68, nd: 36, az: -3, pitch: 38, s: .4, near: 1, sun: [.85, .25, 1.1, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f: (K) => truckNear(K) },   // (the close view only; nw, nd, az, pitch, sun, th: as its picture)
