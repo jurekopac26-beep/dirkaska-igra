@@ -166,8 +166,8 @@
       for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5; if (along) ar(x + t * w, z, w / n * .5, d, col, .06); else ar(x, z + t * d, w, d / n * .5, col, .06); }
     }
     // the slab: the lawn on top, the white edge, a skirt down to the land
-    function slab(w, d, col, skirt) {
-      bx(0, -.6, 0, w + .8, .6, d + .8, OFF, col || LAWN);
+    function slab(w, d, col, skirt, th) {   // (th: its thickness, the close view's own: CLUB thin, as its picture)
+      th = th || .6; bx(0, -th, 0, w + .8, th, d + .8, OFF, col || LAWN);
       if (skirt > .6) bx(0, -skirt, 0, w + 1.6, skirt - .6, d + 1.6, [.42, .47, .32]);   // (on a slope: the earth under the slab)
     }
     return { P, N, C, I, KR, keep, set: (e) => { E = e; }, lod: (far) => { S.far = !!far; }, man, tent, stand, truck, bx, ar, disc, ring, lathe, cy, gb, hp, vault, tr, pn, car, van, lamp, fence, hedge, flag, stripes, slab, face, rot };
@@ -177,6 +177,187 @@
   function tank(K, x, z, r, cab, body, l) {
     l = l || 7; K.keep(() => K.rot(x, z, r, () => { K.bx(x - .2, 0, z, l, .55, 2, [.3, .31, .34]); K.bx(x - 1.3, .55, z, l - 2.8, .75, 2.1, body); K.vault(x - 1.3, 1.3, z, l - 2.8, 1.05, body, 8, body);
       K.bx(x + l / 2 - 1.2, .3, z, 2, 2.35, 2.3, cab); K.bx(x + l / 2 - .17, 1.45, z, .08, .8, 2, GLS); K.bx(x - 1.3, 2.35, z, l - 3.4, .12, .5, STEEL); }));
+  }
+
+  /* CLUB in the close view as its picture (docs/kariera-atlas/elementi/club.webp): the clubhouse with its veranda, the stand, the gantry
+     over the start, the bend with its kerbs and the tyre wall, the paddock's apron with the tent, the van and the trailer, the picnic
+     lawn, the car park, the people; the slab thin with its light edge (th). Its own colours (tone() makes them the picture's); the light
+     sides turned a little up (lighter in the shade, as the picture's); the map keeps its own CLUB (v 2, 3) */
+  function clubNear(K) {
+    const { bx, ar, face, cy, lathe, gb, hp, man, keep, rot } = K;
+    const LN = [.389, .603, .388], PK = [.86, .86, .86], AP = [.97, 1, 1], AS = [.26, .27, .29], RO = [.7, .8, .78], GS = [.333, .585, .364], KG = [.25, .62, .5],
+      HW = [.83, .88, .96], RF = [.21, .3, .42], CH = [.56, .4, .36], DECK = [.45, .42, .4], VR = [.84, .85, .84], WIN = [1, .7, .3], DK = [.15, .17, .2],
+      SW = [.54, .64, .74], SE = [.3, .66, .48], SR = [.52, .55, .59], PL = [.58, .64, .75], GR = [.26, .82, .56], LT = [.95, .25, .2], HG = [.18, .33, .21], HT = [.334, .471, .337],
+      TD = [.19, .36, .23], PN = [.23, .43, .22], BR = [.3, .6, .6], TN = [.24, .81, .6], TRL = [.2, .21, .24], TY = [.14, .16, .19], TYW = [.28, .31, .36], TNZ = [.3, .86, .64], TNX = [.17, .62, .52], BOX = [.6, .45, .3],
+      RL = [.8, .82, .84], CT = [.3, .62, .5], CB = [.56, .7, .85], CS = [.8, .82, .85], CC = [.92, .88, .74], FR = [.93, .94, .93], LW = [.8, .82, .84],
+      RIM = [.4, .585, .33], SN = [-.79, .53, -.3], ST = [[.2, .62, .52], [.94, .94, .92], [.5, .65, .85], [.6, .62, .65]];
+    // a flat polygon at y ([x, z] …, convex), wound to face up
+    const fl = (pts, col, y) => { let s = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; s += p[0] * q[1] - q[0] * p[1]; }
+      face((s > 0 ? pts.slice().reverse() : pts).map(p => [p[0], y, p[1]]), [0, 1, 0], col); };
+    // the bend: ellipses about its centre (t in degrees), a band between two of them in n pieces (col or col(i))
+    const CX = 12.7, CZ = -3.6, el = (a, b, t) => [CX - a * Math.cos(t * PI / 180), CZ - b * Math.sin(t * PI / 180)];
+    const band = (a0, b0, a1, b1, t0, t1, n, col, y) => { for (let i = 0; i < n; i++) { const s = t0 + (t1 - t0) * i / n, e = t0 + (t1 - t0) * (i + 1) / n;
+      fl([el(a0, b0, s), el(a1, b1, s), el(a1, b1, e), el(a0, b0, e)], typeof col === 'function' ? col(i) : col, y); } };
+    const seg = (x1, z1, x2, z2, wd, col, y) => { const l = Math.hypot(x2 - x1, z2 - z1), nx = -(z2 - z1) / l * wd / 2, nz = (x2 - x1) / l * wd / 2;
+      fl([[x1 + nx, z1 + nz], [x2 + nx, z2 + nz], [x2 - nx, z2 - nz], [x1 - nx, z1 - nz]], col, y); };
+    // a box with its sides turned up (u, their normal's y: .48 the white walls, lighter in the shade; .6 the hedges, no contact shadow)
+    const wb = (x, y, z, w, h, d, col, top, ry, u) => rot(x, z, ry, () => { const a = x - w / 2, b = x + w / 2, f = z + d / 2, k = z - d / 2, t = y + h, n = u || .48, q = Math.sqrt(1 - n * n);
+      face([[a, t, f], [b, t, f], [b, t, k], [a, t, k]], [0, 1, 0], top || col); face([[a, y, f], [b, y, f], [b, t, f], [a, t, f]], [0, n, q], col);
+      face([[b, y, k], [a, y, k], [a, t, k], [b, t, k]], [0, n, -q], col); face([[a, y, k], [a, y, f], [a, t, f], [a, t, k]], [-q, n, 0], col);
+      face([[b, y, f], [b, y, k], [b, t, k], [b, t, f]], [q, n, 0], col); });
+    // a window on a wall facing +x (at x) or +z (at z): the light frame (nf: none), the warm pane (turned to the sun: it glows), the thin dark muntins
+    const wx = (x, z, w, y0, y1) => { const m = (y0 + y1) / 2;
+      face([[x, y0 - .12, z + w / 2 + .12], [x, y0 - .12, z - w / 2 - .12], [x, y1 + .12, z - w / 2 - .12], [x, y1 + .12, z + w / 2 + .12]], [.877, .48, 0], FR);
+      face([[x + .02, y0, z + w / 2], [x + .02, y0, z - w / 2], [x + .02, y1, z - w / 2], [x + .02, y1, z + w / 2]], SN, WIN);
+      face([[x + .04, y0, z + .035], [x + .04, y0, z - .035], [x + .04, y1, z - .035], [x + .04, y1, z + .035]], [1, 0, 0], DK);
+      face([[x + .04, m - .035, z + w / 2], [x + .04, m - .035, z - w / 2], [x + .04, m + .035, z - w / 2], [x + .04, m + .035, z + w / 2]], [1, 0, 0], DK); };
+    const wz = (x, z, w, y0, y1, nf) => { const m = (y0 + y1) / 2;
+      if (!nf) face([[x - w / 2 - .12, y0 - .12, z], [x + w / 2 + .12, y0 - .12, z], [x + w / 2 + .12, y1 + .12, z], [x - w / 2 - .12, y1 + .12, z]], [0, .48, .877], FR);
+      face([[x - w / 2, y0, z + .02], [x + w / 2, y0, z + .02], [x + w / 2, y1, z + .02], [x - w / 2, y1, z + .02]], SN, WIN);
+      face([[x - .035, y0, z + .04], [x + .035, y0, z + .04], [x + .035, y1, z + .04], [x - .035, y1, z + .04]], [0, 0, 1], DK);
+      face([[x - w / 2, m - .035, z + .04], [x + w / 2, m - .035, z + .04], [x + w / 2, m + .035, z + .04], [x - w / 2, m + .035, z + .04]], [0, 0, 1], DK); };
+    // a white bargeboard along a gable's edge (x1, y1 to x2, y2 on the wall at z)
+    const bb = (x1, y1, x2, y2, z) => { const l = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / l * .3, ny = (x2 - x1) / l * .3;
+      face([[x1, y1, z], [x2, y2, z], [x2 + nx, y2 + ny, z], [x1 + nx, y1 + ny, z]], [0, .69, .724], WH); };
+    // a lamp as the picture's: the thin dark pole, the light head; foot: its white foot (the car park)
+    const lp = (x, z, h, foot) => { bx(x, 0, z, .1, h, .1, DK); bx(x - .38, h - .08, z + .06, .8, .07, .07, DK, null, -.16); keep(() => { bx(x - .78, h - .2, z + .13, .46, .13, .3, WH); if (foot) cy(x, 0, z, .3, .14, WH, 8); }); };
+    // the guard rail on its dark posts
+    const rail = (x1, z1, x2, z2) => bx((x1 + x2) / 2, .42, (z1 + z2) / 2, Math.hypot(x2 - x1, z2 - z1), .3, .1, RL, null, Math.atan2(z2 - z1, x2 - x1));
+    const post = (x, z) => bx(x, 0, z, .14, .75, .14, DK);
+    // a car as the picture's, small (its front at its own +x): the wheels, the body, the cabin (its glass, the windscreen and the back
+    // window sloped, the roof in the body's colour) or the open seats, the tail lights; t: its shape (CAR); boot: its boot open; kept light
+    const CAR = { hatch: [.8, 1.36, -.47, .12, -.45, -.04], sedan: [.74, 1.2, -.3, .2, -.19, .02], coupe: [.66, 1.04, -.36, .16, -.12, 0],
+      suv: [1, 1.72, -.49, .22, -.48, .04], open: [.7] };
+    const car = (x, z, ry, col, t, boot) => { const l = t === 'suv' ? 4 : 3.7, w = 1.62, [b, h, r0, f0, r1, f1] = CAR[t];
+      keep(() => rot(x, z, ry, () => {
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(x + sx * l * .31, 0, z + sz * (w / 2 - .14), .6, .6, .24, TY);
+        bx(x, .24, z, l, b - .24, w, col);
+        if (t === 'open') { face([[x + l * .1, b, z + .7], [x + l * .1, b, z - .7], [x + l * .04, b + .36, z - .66], [x + l * .04, b + .36, z + .66]], [.98, .2, 0], GLS);
+          for (const sz of [-1, 1]) bx(x - l * .1, b - .1, z + sz * .36, .42, .3, .5, WOOD); }
+        else { const R0 = x + r0 * l, F0 = x + f0 * l, R1 = x + r1 * l, F1 = x + f1 * l, P = w / 2 - .04, Q = w / 2 - .14, H = h - b, u = Math.hypot(H, F0 - F1), v = Math.hypot(H, R1 - R0);
+          const yb = b + .08, yt = h - .08, tb = (yb - b) / H, tt = (yt - b) / H, rb = R0 + (R1 - R0) * tb + .12, fb = F0 + (F1 - F0) * tb - .1, rt = R0 + (R1 - R0) * tt + .12, ft = F0 + (F1 - F0) * tt - .1;
+          for (const s of [1, -1]) { const zb = z + s * (P + (Q - P) * tb + .015), zt = z + s * (P + (Q - P) * tt + .015), o = (p) => s > 0 ? p : [p[1], p[0], p[3], p[2]];
+            face(o([[R0, b, z + s * P], [F0, b, z + s * P], [F1, h, z + s * Q], [R1, h, z + s * Q]]), [0, .1, s * .995], col);
+            face(o([[rb, yb, zb], [fb, yb, zb], [ft, yt, zt], [rt, yt, zt]]), [0, .1, s * .995], GLS);
+            if (t !== 'coupe') { const m = (rb + fb) / 2 - .05, n = (rt + ft) / 2 - .05, zm = z + s * (P + (Q - P) * tb + .03), zn = z + s * (P + (Q - P) * tt + .03);
+              face(o([[m, yb, zm], [m + .12, yb, zm], [n + .12, yt, zn], [n, yt, zn]]), [0, .1, s * .995], col); } }
+          face([[F0, b, z + P], [F0, b, z - P], [F1, h, z - Q], [F1, h, z + Q]], [H / u, (F0 - F1) / u, 0], GLS); face([[R0, b, z - P], [R0, b, z + P], [R1, h, z + Q], [R1, h, z - Q]], [-H / v, (R1 - R0) / v, 0], GLS);
+          face([[R1, h, z + Q], [F1, h, z + Q], [F1, h, z - Q], [R1, h, z - Q]], [0, 1, 0], col);
+          if (boot) { face([[x - l / 2 + .06, b + .01, z + .62], [R0 - .04, b + .01, z + .62], [R0 - .04, b + .01, z - .62], [x - l / 2 + .06, b + .01, z - .62]], [0, 1, 0], DK); bx(R0 - .1, b, z, .06, .62, 1.3, col); } }
+        for (const sz of [-1, 1]) bx(x - l / 2 - .02, b - .26, z + sz * (w / 2 - .26), .06, .14, .32, LT);
+      })); };
+
+    // the ground: the lawn, the car park, the paths
+    ar(0, 0, 42.8, 34.8, LN, .02); ar(-15.45, 13.3, 11.9, 8.2, PK); ar(-9.2, 7.5, 1.6, 19.8, PK); seg(-16.5, -1.7, -8.4, -2.5, 1.6, PK, .045);
+    seg(-10.5, -2.6, -10.5, -12.8, 1.4, PK, .045); ar(-3.8, -12.6, 9.8, 1.5, PK);
+    // the slab's light edge (the picture's thin light band, a dark line under it: th)
+    face([[-21.4, -.16, 17.42], [21.42, -.16, 17.42], [21.42, 0, 17.42], [-21.4, 0, 17.42]], [0, 1, 0], RIM);
+    face([[21.42, -.16, 17.42], [21.42, -.16, -17.4], [21.42, 0, -17.4], [21.42, 0, 17.42]], [0, 1, 0], RIM);
+    // the track: the start straight, the bend, the back straight; the run-off, the white lines, the kerbs, the start's chequers, the bays
+    ar(5.7, 6.9, 7.8, 21, AS); band(3.1, 3.1, 10.9, 10.6, 0, 90, 12, AS, .04); ar(17.05, -10.45, 8.7, 7.5, AS);
+    band(11.9, 11.3, 14.6, 12.7, 8, 90, 10, RO, .03); ar(17.05, -15.6, 8.7, 1.2, RO, .03);
+    ar(1.975, 6.9, .15, 21, WH, .06); band(10.65, 10.35, 10.8, 10.5, 0, 90, 12, WH, .06); ar(17.05, -14.025, 8.7, .15, WH, .06);
+    ar(8.925, 6.9, .15, 21, WH, .06); band(3.7, 3.7, 3.85, 3.85, 0, 90, 8, WH, .06); ar(17.05, -7.375, 8.7, .15, WH, .06);
+    band(10.9, 10.6, 11.9, 11.4, 15, 90, 15, i => i % 2 ? WH : KG, .07); for (let i = 0; i < 3; i++) ar(13.115 + i * .83, -14.6, .83, .8, i % 2 ? KG : WH, .07);
+    band(3.1, 3.1, 3.7, 3.7, 0, 90, 8, i => i % 2 ? WH : KG, .07);
+    for (let i = 0; i < 3; i++) ar(.7 + i * .8, -.3, .8, .45, i % 2 ? WH : KG, .07);
+    for (let i = 0; i < 15; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ar(1.9 + (i + .5) * .507, 4.225 + j * .45, .507, .45, WH, .06);
+    for (const [x, z] of [[4.1, 10.5], [7.7, 7.9], [7.7, 13.1]]) seg(x - 1.65, z - .39, x + 1.65, z + .39, .15, WH, .06);
+    // the paddock: its grass, the apron; the guard rail round the bend's inside, the fence by the lawn
+    ar(15.5, 5.35, 11.8, 24.1, GS, .03);
+    fl([[11, 17.4], [21.4, 17.4], [21.4, -5.3], el(1.7, 1.7, 90), el(1.7, 1.7, 60), el(1.7, 1.7, 30), el(1.7, 1.7, 0)], AP, .05);
+    rail(9.8, 17.2, 9.8, -3.6); for (let z = 16.6; z > -3.6; z -= 2.3) post(9.8, z);
+    for (let i = 0; i < 6; i++) { const p = el(2.9, 2.9, i * 15), q = el(2.9, 2.9, i * 15 + 15); rail(p[0], p[1], q[0], q[1]); if (i % 2) post(q[0], q[1]); }
+    rail(12.7, -6.5, 21.2, -6.5); for (let x = 14.6; x < 21.4; x += 2.3) post(x, -6.5);
+    rail(-1.8, 16.9, -1.8, 3.7); for (let i = 0; i < 7; i++) post(-1.8, 16.9 - i * 2.2);
+    // the tyre wall round the bend, two rows; the small stack by the start
+    for (const [a, b, zb] of [[14.5, 12.6, -16.2], [15.25, 13.3, -16.9]]) {
+      let p = el(a, b, 10), s = 0; cy(p[0], 0, p[1], .36, .82, TYW, 6);
+      for (let t = 10.25; t <= 90; t += .25) { const q = el(a, b, t); s += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; if (s >= .72) { s = 0; cy(q[0], 0, q[1], .36, .82, TYW, 6); } }
+      for (let x = 13.4; x <= 20.7; x += .72) cy(x, 0, zb, .36, .82, TYW, 6);
+    }
+    for (const x of [-2.9, -2.2]) for (const z of [.3, -.4, -1.1]) cy(x, 0, z, .34, .8, TYW, 6);
+    // the gantry over the start: the pillars, the beam, the banner (plain), the light bar with its five red lights
+    for (const x of [-.5, 11]) { bx(x, 0, 3.1, 1.3, .3, 1.3, PL); bx(x, .3, 3.1, .8, 6.1, .8, PL); }
+    bx(5.25, 5.6, 3.1, 12.3, .8, .8, PL); bx(4.6, 3.6, 3.6, 8.6, 2, .2, GR); bx(4.65, 3, 3.6, 4.3, .6, .3, DK);
+    for (let i = 0; i < 5; i++) bx(2.85 + i * .9, 3.12, 3.8, .36, .36, .1, LT);
+    // the cars by the start, in the car park, under the tent; the van (its back with two dark windows and the red lights towards its trailer) and the trailer
+    for (const [x, z, c, t] of [[4, 7.6, WH, 'coupe'], [4.3, 13.4, CT, 'hatch'], [7.6, 10.3, CB, 'open'], [7.9, 15.9, CS, 'hatch']]) car(x, z, -1.34, c, t);
+    car(-16.1, 14.3, -1.4, WH, 'sedan'); car(-13.3, 13.9, -1.4, WH, 'suv'); car(16.55, 3.6, 2.5, CC, 'coupe', 1);
+    keep(() => rot(13, 13.9, PI, () => { const x = 13, z = 13.9;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(x + sx * 1.5, 0, z + sz * .84, .64, .64, .28, TY);
+      wb(x, .3, z, 4.7, 1.55, 1.95, HW, null, 0, .62); bx(x + 2.37, 1.12, z, .06, .6, 1.75, GLS);
+      for (const sz of [-1, 1]) { bx(x + 1.8, 1.15, z + sz * .99, .8, .5, .04, GLS); bx(x - 2.37, 1.12, z + sz * .45, .06, .5, .7, GLS); bx(x - 2.37, .7, z + sz * .8, .06, .24, .26, LT); }
+    }));
+    keep(() => { bx(18.3, .5, 13.85, 4.1, .16, 2, TRL); for (const z of [12.9, 14.8]) bx(18.3, .66, z, 4.1, .12, .1, RL);
+      for (const s of [-1, 1]) bx(15.85, .52, 13.85 + s * .3, 1.1, .1, .1, TRL, null, s * .5); for (const z of [12.71, 14.99]) bx(18.3, 0, z, .66, .66, .26, TY);
+      for (const z of [13.1, 14.6]) bx(20.37, .45, z, .06, .18, .3, LT); });
+    for (const z of [12.4, 15.5]) ar(16, z, 9.6, .14, WH, .06);
+    // the tent with its table and cooler, the tyre rack, the box, the lamp
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(16.18 + a * 2.1, 0, 3.1 + b * 1.75, .1, 2.3, .1, DK);
+    { const A = [13.9, 2.3, 5], B = [18.45, 2.3, 5], C = [18.45, 2.3, 1.2], D = [13.9, 2.3, 1.2], R1 = [15.85, 3.42, 3.1], R2 = [16.5, 3.42, 3.1];
+      face([A, B, R2, R1], [0, .85, .527], TNZ); face([B, C, R2], [.66, .75, 0], TNX); face([C, D, R1, R2], [0, .75, -.66], TN); face([D, A, R1], [-.66, .75, 0], TN); }
+    bx(17.5, .72, 1, 1.5, .08, .8, WOOD); bx(17.5, 0, 1, 1.2, .72, .1, DK); keep(() => wb(18.85, 0, 1, .8, .7, .55, WH));
+    bx(19.5, 0, 6.9, 1.7, .12, .9, DK); cy(19.1, .12, 6.9, .38, 1.7, TY, 8); cy(19.9, .12, 6.9, .38, 1.2, TY, 8); bx(19.7, 0, 8.1, .9, .9, .9, BOX); lp(20.4, 8.8, 5.5);
+
+    // the clubhouse: the walls, the roof along z (its gable to the front, light, its white bargeboards), the windows, the cupola, the chimney
+    bx(-16, 0, -11.25, 9, 2.9, 9.3, HW); gb(-16, 2.9, -11.25, 9.9, 9.8, 3.9, RF, PI / 2, HW);
+    keep(() => { face([[-20.9, 2.9, -6.28], [-11.1, 2.9, -6.28], [-16, 6.8, -6.28]], [0, .69, .724], WH); bb(-21.05, 2.8, -16, 6.95, -6.24); bb(-16, 6.95, -10.95, 2.8, -6.24); });
+    wz(-16, -6.25, 2.2, 4.1, 5, 1);
+    for (const z of [-8.6, -11.3, -14]) wx(-11.48, z, .8, 1.05, 2.2);
+    for (const x of [-18.6, -13.2]) wz(x, -6.58, .9, 1.05, 2.15); face([[-16.5, .5, -6.58], [-15.5, .5, -6.58], [-15.5, 2.4, -6.58], [-16.5, 2.4, -6.58]], [0, 0, 1], DK);
+    keep(() => { wb(-16, 6.3, -10.8, 1.4, 1.5, 1.4, WH); for (let i = 0; i < 3; i++) { bx(-15.28, 6.65 + i * .32, -10.8, .04, .1, 1, SR); bx(-16, 6.65 + i * .32, -10.08, 1, .1, .04, SR); } });
+    hp(-16, 7.8, -10.8, 1.8, 1.8, .75, TN);
+    bx(-13.5, 4.5, -13, .65, 3, .65, CH); bx(-13.5, 7.5, -13, .82, .15, .82, [.5, .36, .33]);
+    // the veranda: the deck, the posts and rails, its roof (dark under the gable, light out to the green fascia), the steps; the flag, the lamp
+    bx(-16, 0, -5.3, 9.6, .5, 2.6, DECK);
+    face([[-20.9, 2.9, -5.3], [-11.1, 2.9, -5.3], [-11.1, 3.7, -6.3], [-20.9, 3.7, -6.3]], [0, .78, .625], [.18, .23, .31]);
+    keep(() => face([[-20.9, 2.25, -3.75], [-11.1, 2.25, -3.75], [-11.1, 2.9, -5.3], [-20.9, 2.9, -5.3]], [0, .69, .72], VR));
+    bx(-16, 2, -3.75, 9.8, .3, .1, GR);
+    keep(() => {
+      for (const x of [-20.6, -18.2, -15.8, -13.4, -11.3]) wb(x, .5, -4.15, .16, 1.9, .16, WH);
+      for (const [a, b] of [[-20.6, -15.2], [-13.8, -11.3]]) { for (const y of [.75, 1.35]) wb((a + b) / 2, y, -4.15, b - a, .08, .08, WH); for (let x = a + .5; x < b; x += .5) wb(x, .5, -4.15, .06, .9, .06, WH); }
+      for (const y of [.75, 1.35]) wb(-11.3, y, -5.4, .08, .08, 2.5, WH);
+    });
+    bx(-14.5, 0, -3.7, 1.4, .34, .5, WOOD); bx(-14.5, 0, -3.25, 1.4, .17, .45, WOOD);
+    bx(-10.8, 0, -3.8, .1, 7, .1, STEEL); face([[-10.75, 5.6, -3.8], [-8.95, 6.3, -3.8], [-10.75, 7, -3.8]], [0, 0, 1], GR); lp(-7.9, -6.9, 5);
+    // the trees behind: two round ones (their trunks behind the house), a cypress, two pines
+    for (const [x, z, yc, r] of [[-20, -17, 6.15, 1.75], [-12.85, -17, 6.8, 2]]) { bx(x, 0, z, .32, yc - r * .6, .32, TRUNK);
+      lathe(x, yc - r, z, [[.3 * r, 0], [.85 * r, .3 * r], [r, .95 * r], [.82 * r, 1.55 * r], [.4 * r, 1.9 * r], [0, 2 * r]], 7, TD); }
+    bx(-8.95, 0, -16.9, .3, 1.2, .3, TRUNK); lathe(-8.95, 0, -16.9, [[.45, .9], [.6, 2.6], [.42, 5.6], [0, 8.6]], 6, TD);
+    for (const [x, s] of [[3.95, 1.03], [6.95, .9]]) { bx(x, 0, -16.7, .35, 1.1 * s, .35, TRUNK);
+      lathe(x, 0, -16.7, [[1.1 * s, 1 * s], [.5 * s, 2.8 * s], [.95 * s, 2.8 * s], [.4 * s, 4.6 * s], [.75 * s, 4.6 * s], [.25 * s, 6.2 * s], [0, 7.2 * s]], 6, PN); }
+    // the stand facing the track: the low light front wall, the rows of seats, the back wall, the tall end wall on the right, the roof sloping
+    // to the back on its posts with the green fascia, the people sitting (white, blue)
+    const SX = -3.8;
+    bx(SX, 0, -13.5, 9.3, .95, .2, LW);
+    for (let i = 0; i < 4; i++) bx(SX, 0, -14.05 - i * .8, 9.1, .6 + i * .5, .8, SE);
+    bx(SX, 0, -17.1, 9.5, 3.4, .5, SW);
+    bx(SX + 4.8, 0, -15.35, .25, 4.6, 3.9, SW); face([[SX + 4.93, 4.6, -13.4], [SX + 4.93, 4.6, -17.3], [SX + 4.93, 5.4, -13.4]], [1, 0, 0], SW);
+    face([[SX - 4.9, 5.5, -13.2], [SX + 4.95, 5.5, -13.2], [SX + 4.95, 4.55, -17.8], [SX - 4.9, 4.55, -17.8]], [0, .98, -.2], SR);
+    bx(SX, 5.05, -13.2, 9.85, .5, .15, GR); for (const x of [-4.25, 0, 4.25]) bx(SX + x, 0, -13.35, .2, 5.05, .2, DK);
+    for (const [x, i, c] of [[-3.6, 0, 1], [-1.9, 0, 2], [1.8, 0, 1], [3.4, 0, 2], [-2.8, 1, 2], [.4, 1, 1], [2.6, 1, 1], [-3.9, 2, 1], [-.6, 2, 2], [1.7, 3, 1]]) {
+      const y = .6 + i * .5, z = -14.15 - i * .8; bx(SX + x, y, z, .42, .5, .28, ST[c]); bx(SX + x, y + .5, z, .24, .24, .24, SKIN); }
+
+    // the picnic lawn: the hedges, the parasols with their tables, the benches; the car park's white wall, its pillars; the lamps; the booth
+    wb(-14.9, 0, 8.5, 9.6, .8, 1.3, HG, HT, 0, .6); wb(-20.4, 0, 2.8, 1, .9, 10.6, HG, HT, 0, .6);   // (low and broad, as the plan's: the tops lit, the sides dark)
+    for (const [x, z, c] of [[-16, 4.2, TN], [-12, 2.8, WH]]) {
+      bx(x, 0, z, .08, 2.1, .08, STEEL); bx(x, .7, z, 1, .08, 1, WOOD); for (const s of [-1, 1]) bx(x + s * 1.1, 0, z, .45, .45, 1.6, WOOD);
+      if (c === WH) keep(() => lathe(x, 2, z, [[1.6, 0], [0, .55]], 8, WH)); else lathe(x, 2, z, [[1.6, 0], [0, .55]], 8, c);
+    }
+    for (const [x, z] of [[-17.8, 1.6], [-14, 5.4]]) bx(x, 0, z, 1.6, .45, .45, WOOD);
+    keep(() => {
+      wb(-17.45, 0, 16.9, 7.9, .6, .16, WH); wb(-5.3, 0, 16.9, 4.4, .6, .16, WH); cy(-14.9, 0, 16.4, .28, .22, WH, 8);
+      for (const x of [-13.5, -7.5]) wb(x, 0, 16.9, .5, 1.1, .5, WH);
+      wb(-4.8, .25, 4.2, 2.6, 2.6, 2.6, WH);
+    });
+    bx(-4.8, 0, 4.2, 3, .25, 3, PK); wb(-4.8, 2.85, 4.2, 3.3, .3, 3.3, BR, BR);
+    face([[-5.9, 1.1, 5.52], [-3.7, 1.1, 5.52], [-3.7, 2.3, 5.52], [-5.9, 2.3, 5.52]], [0, 0, 1], [.1, .14, .15]);
+    face([[-3.48, 1.1, 5.3], [-3.48, 1.1, 3.1], [-3.48, 2.3, 3.1], [-3.48, 2.3, 5.3]], [1, 0, 0], [.1, .14, .15]);
+    lp(-7.7, 5.1, 5); lp(-10.8, 15.2, 3.9, 1);
+    // the people (simple figures)
+    for (const [x, z, c] of [[-5.2, 12.9, 0], [-7.2, 10.9, 1], [-6.8, 9.4, 0], [-4.4, 10.7, 2], [-5.5, 9.3, 3], [-6.1, 7.2, 0], [-4.4, 7.5, 1], [-.4, 15.9, 1],
+      [-15.9, 2.3, 1], [-15.3, -3, 3], [-13, -2.2, 0], [14.3, 4.7, 2]]) man(x, z, ST[c]);
   }
 
   /* ---- the places, each as its picture ---- (w, d: the slab in metres; s: the scale into the world; cam: the picture's view, the azimuth) */
@@ -197,7 +378,8 @@
       if (v !== 3) { K.car(-6, 11, .2, CAR[0]); K.car(5, 9, .2, CAR[0]); K.car(-9, -1, .3, CAR[1]); K.car(9, 13, .3, CAR[3]); K.van(0, 15, .25, WH); K.lamp(-20, 2); K.lamp(-1, 2, 7); }
       K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1); K.tr(16, 16, .9); K.tr(-21, 16, .7);
     } },
-    club: { w: 42, d: 34, az: 40, f(K, v) {
+    club: { w: 42, d: 34, az: 47, pitch: 23.5, sun: [.861, .351, .677, 1.55], th: .22, f(K, v) {   // (az, pitch, sun, th: the close view as its picture)
+      if (v === 1) return clubNear(K);
       K.ar(4, 5, 28, 22, DASPH); K.ar(-16, 6, 10, 16, PAVE); K.ar(-2, -12, 26, 10, DLAWN);
       K.bx(-6, 0, -12, 14, 4, 7, WH, null); K.gb(-6, 4, -12, 15, 8, 3.4, [.32, .36, .44], 0, WH); K.bx(-6, 6.2, -10, 1.6, 1.6, 1.6, TEAL); K.bx(-2, 4, -13, .9, 4, .9, [.62, .36, .28]);
       K.bx(-6, 0, -7.5, 12, .3, 2.2, WOOD); K.bx(10, 0, -12, 10, 1.6, 6, OFF, null); K.bx(10, 3.6, -12, 11, .3, 7, DTEAL); for (let i = 0; i < 3; i++) K.bx(10, .5 + i * .7, -13 + i * 1.6, 9, .5, 1.4, TEAL);
@@ -209,12 +391,6 @@
       if (v !== 3) { K.car(-18, 2, .1, CAR[0]); K.car(-16, 7, .1, CAR[1]); K.car(-4, 9, .4, CAR[2]); K.car(3, 4, .3, CAR[0]); K.car(0, 11, .3, CAR[3]); K.van(2, 15, .3, WH); K.car(12, 12, .1, CAR[3]); K.cy(-12, 0, -4, .1, 2.2, WH, 4); K.cy(-12, 2.2, -4, 1.6, .2, WH, 8); K.lamp(-8, -4);
         for (const [x, z] of [[8.5, -4.6], [11.5, -4.2], [6.5, 7], [-9, 5], [-1, -5.8], [-13, -2.8], [14, 8.5]]) K.man(x, z); }
       K.hedge(-20, -6, -20, -16); K.hedge(-20, -16, -14, -16); K.fence(-21, 14, -6, 14, 1, WH); K.pn(14, -16, 1); K.pn(19, -10, .9); K.tr(-4, -18, 1.2); K.tr(2, -18, 1);
-      if (v === 1) {   // (the close view only, step 3: the picture's kerbs along the bend, the picnic lawn's parasol, benches and people)
-        for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * PI * .5; K.bx(18 - Math.cos(a) * 6.9, 0, 6 - Math.sin(a) * 8.7, .75, .1, .75, i % 2 ? WH : TEAL); }
-        K.cy(-16.5, 0, -12, .1, 2.2, WH, 4); K.cy(-16.5, 2.2, -12, 1.5, .2, TEAL, 8);
-        for (const [x, z] of [[-17.5, -9.2], [-15.6, -14.6], [-14.2, -10.8]]) K.bx(x, 0, z, 1.8, .45, .55, WOOD);
-        for (const [x, z] of [[-15, -9.8], [-18.2, -12.4], [-3, 8.4], [9, 15]]) K.man(x, z);
-      }
     } },
     dealer: { w: 46, d: 30, az: 4, pitch: 26, f(K, v) {
       K.ar(0, 6, 46, 18, LPAVE); for (let i = 0; i < 8; i++) K.ar(-20 + i * 6, 6, .1, 18, PAVE, .05);
@@ -516,11 +692,11 @@
       let base = v === 2 ? hAt(cx, cz) + .08 : mx + .25, o0 = K.P.length / 3;
       K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k });
       if (e.hut) { base = mx + .05; K.set({ x: cx, y: base, z: cz, c: 1, s: 0, k }); }   // (the huts: on the land, their plinths reach down the slope)
-      else if (v !== 2) K.slab(e.w, e.d, null, opt && opt.flat ? 0 : (base - mn) / k + 1.5);   // (flat: the close view's slab on a flat lawn, no earth under it)
+      else if (v !== 2) K.slab(e.w, e.d, null, opt && opt.flat ? 0 : (base - mn) / k + 1.5, v === 1 && e.th);   // (flat: the close view's slab on a flat lawn, no earth under it)
       K.lod(opt && opt.far && opt.far(pl)); e.f(K, v); K.lod(false);
       while (bases.length < K.P.length / 3) bases.push(base);
       let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);
-      top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: e.w * k, d: e.d * k, az: e.az, pitch: e.pitch || 38 };
+      top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: e.w * k, d: e.d * k, az: e.az, pitch: e.pitch || 38, sun: e.sun, th: (v === 1 && e.th) || .6 };
     }
     {   // (the plan's palette over the vertex colours; the cars keep their light colours)
       const kp = new Uint8Array(K.C.length / 3); for (let i = 0; i < K.KR.length; i += 2) kp.fill(1, K.KR[i], K.KR[i + 1]);

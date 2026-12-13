@@ -37,15 +37,16 @@
     if (!E || !(E.NEAR || []).includes(id)) return null;   // (the huts and the places without a diorama: no close view)
     const d = E.build(T3, [{ id, x: 0, z: 0 }], () => 0, { v: 1, flat: true, all: true }), inf = d.info[id], top = d.top[id];
     if (!inf || !top) { d.mesh.geometry.dispose(); d.mesh.material.dispose(); return null; }
-    const k = inf.k, y0 = inf.base - .6 * k, hw = inf.w / 2 + .4 * k, hd = inf.d / 2 + .4 * k, R0 = Math.hypot(hw, hd, top.y - y0);
+    const k = inf.k, y0 = inf.base - (inf.th || .6) * k, hw = inf.w / 2 + .4 * k, hd = inf.d / 2 + .4 * k, R0 = Math.hypot(hw, hd, top.y - y0);
     const ao = bakeAo(T3, d, inf, hw, hd);
     { const m = d.mesh.material, f = m.onBeforeCompile.toString() + 'ao'; m.userData.ao = ao; m.customProgramCacheKey = () => f; }   // (its own program: the map's has no contact shadows)
     const scene = new T3.Scene();
     scene.add(new T3.HemisphereLight(0xeef2f8, 0x6c7566, .82));
     // the sun from behind on the left (the pictures' shadows fall towards the front, to the right)
     const a = (inf.az || 0) * RAD, th = (inf.pitch || 38) * RAD, rx = Math.cos(a), rz = -Math.sin(a), fx = -Math.sin(a), fz = -Math.cos(a);
-    const sun = new T3.DirectionalLight(0xfff0dc, 1);   // (low, ~32°: the shadows long, as the plan's; as bright on the tops)
-    sun.position.set(inf.x + (fx * .75 - rx * .55) * R0 * 2, y0 + R0 * 1.16, inf.z + (fz * .75 - rz * .55) * R0 * 2);
+    const sn = inf.sun || [.75, .55, 1.16];   // (forward, left, up, strength; a place may have its picture's own: CLUB, lower, ~20°, as its shadows, stronger)
+    const sun = new T3.DirectionalLight(0xfff0dc, sn[3] || 1);   // (low, ~32°: the shadows long, as the plan's; as bright on the tops)
+    sun.position.set(inf.x + (fx * sn[0] - rx * sn[1]) * R0 * 2, y0 + R0 * sn[2], inf.z + (fz * sn[0] - rz * sn[1]) * R0 * 2);
     sun.target.position.set(inf.x, y0, inf.z); scene.add(sun, sun.target);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .02;
     sun.shadow.radius = 3;   // (softer edges; js/kariera-atlas-zemljevid.js: PCF, which reads the radius)
