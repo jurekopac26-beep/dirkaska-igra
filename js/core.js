@@ -9571,7 +9571,8 @@ const Core = (function () {
   registerPromet();
   // the traffic-only models of a track's traffic (its country, the last part of its name: a set's), none elsewhere
   const pmCountry = (def) => { const n = String((def.en && def.en.name) || def.name || ''), k = n.lastIndexOf(','); return k >= 0 ? n.slice(k + 1).trim() : ''; };
-  const prometOf = (T) => { const cn = pmCountry(T.def); return PROMET.filter(M => PROMET_SETS[M.traffic].indexOf(cn) >= 0); };
+  // (none on the frozen test tracks, test: true: they behave as before the traffic-only vehicles, their tests are set on the cars' traffic)
+  const prometOf = (T) => { if (T.def && T.def.test) return []; const cn = pmCountry(T.def); return PROMET.filter(M => PROMET_SETS[M.traffic].indexOf(cn) >= 0); };
   // the regions (PROMET_SETS' keys) of a track's country: whose vehicles the page loads before a race there (game.js prometLoad, docs/promet-regije.md)
   const prometKeys = (def) => { const cn = def ? pmCountry(def) : ''; return cn ? Object.keys(PROMET_SETS).filter(k => PROMET_SETS[k].indexOf(cn) >= 0) : []; };
 
