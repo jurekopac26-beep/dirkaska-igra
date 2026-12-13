@@ -241,7 +241,20 @@ def knot(hp, s, cross, K):
     return out
 
 # ---------------- the terrain grids (the forms js/world-vrsic.js vrPrep reads) ----------------
-def grids(C, G, X, Z, D, base):
+class Ground:
+    """def `tla` (a folder of tools/proga-podatki.py's output, e.g. "tools/savusavu"): the ground under the woods and the buildings for the
+    terrain grid, its dem.png (20 m: Copernicus DEM GLO-30 less 0.8 x the canopy, Meta / WRI, and 0.8 x the buildings, OSM), bilinear;
+    sample(lat, lon) as CopDEM's. The road's heights and the far land stay on the surface model (the road's median already cuts the canopy)."""
+    def __init__(self, folder):
+        from PIL import Image
+        d = os.path.join(ROOT, folder); tid = os.path.basename(os.path.normpath(folder)); J = json.load(open(os.path.join(d, tid + '.json')))
+        self.g = J['grids']['dem']; self.F = Geo(J['lat0'], J['lon0'])
+        self.P = np.asarray(Image.open(os.path.join(d, self.g['file'])), np.float64) / 10 - 100
+    def sample(self, la, lo):
+        x, z = self.F.to_xz(la, lo); c = self.g['cell']
+        return ndimage.map_coordinates(self.P, [(np.asarray(z) - self.g['z0']) / c - 0.5, (np.asarray(x) - self.g['x0']) / c - 0.5], order=1, mode='nearest')
+
+def grids(C, G, X, Z, D, base, keep=None):   # keep: the rows' spans of an earlier dem (tools/proga/tla.py: lc, col fit them)
     M = 460; cell = 32; x0 = math.floor((X.min() - M) / cell) * cell; z0 = math.floor((Z.min() - M) / cell) * cell
     nx = int(math.ceil((X.max() + M - x0) / cell)) + 1; nz = int(math.ceil((Z.max() + M - z0) / cell)) + 1
     gx = x0 + np.arange(nx) * cell; gz = z0 + np.arange(nz) * cell; GX, GZ = np.meshgrid(gx, gz)
@@ -261,9 +274,11 @@ def grids(C, G, X, Z, D, base):
     T = cKDTree(np.stack([X[::4], Z[::4]], 1)); dr, _ = T.query(np.stack([GX.ravel(), GZ.ravel()], 1)); dr = dr.reshape(nz, nx)
     rows = []; res = bytearray(); clip = 0
     for j in range(nz):
-        on = np.where(dr[j] < 650)[0]
-        if not len(on): rows.append([0, 0]); continue
-        a, b = int(on[0]), int(on[-1]) + 1; rows.append([a, b - a])
+        if keep: a, b = keep[j][0], keep[j][0] + keep[j][1]
+        else:
+            on = np.where(dr[j] < 650)[0]; a, b = (int(on[0]), int(on[-1]) + 1) if len(on) else (0, 0)
+        if b <= a: rows.append([0, 0]); continue
+        rows.append([a, b - a])
         r = np.round(H[j, a:b] - TB[j, a:b]); clip += int(np.sum(np.abs(r) > 127)); res += bytes((np.clip(r, -128, 127) + 128).astype(np.uint8))
     dem = {'x0': float(x0), 'z0': float(z0), 'nx': nx, 'nz': nz, 'cell': cell, 'base': round(float(base), 2),
            'tr': {'f': f, 'nx': tnx, 'nz': tnz, 'lo': lo_, 'step': 0.1, 'b64': b64(tv.tobytes())}, 'rows': rows, 'res': b64(res)}
@@ -505,7 +520,7 @@ def main():
         cps.append([round(float(x[best]), 1), round(float(z[best]), 1)])
     curves = [[round(float(sa - s[i0]), 1), int(round(float(np.interp(sa, s, hp)))), 1 if tot > 0 else -1] for sa, tot, r in hairs]
     # the corridor's data
-    dem, geo = grids(C, G, x, z, D, base)
+    dem, geo = grids(C, G, x, z, Ground(C['tla']) if C.get('tla') else D, base)   # (def tla: the terrain on the ground under the woods)
     bld, lakes, streams, cables, pyl, pulls, power, poles = osm(C, G, box, x, z, name)
     scene = C.get('s2'); meta = None
     if scene:
