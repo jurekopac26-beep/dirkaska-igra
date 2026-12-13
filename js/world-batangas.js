@@ -56,13 +56,29 @@
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the villages and the car parks): the groves palms and broadleaf
-  // trees with bushes under them; the scrub bushes, a tree here and there; lone palms, trees and bushes in the open; palms by the houses
+  // trees with bushes under them; the scrub bushes, a tree here and there; lone palms, trees and bushes in the open; palms by the houses.
+  // The groves and the plantations as tall as the canopy map has them (def.sk.ch: Meta / WRI, the upper quartile of its 10 m means on 32 m
+  // cells, tools/batangas/build.py): a tree there 0.75-1.25 x the canopy's height (the bushes under it lower), and where the canopy is
+  // under 9 m no palm (a grown coconut palm stands 10 m and more: a lower canopy is the mangoes' and the bushes'); 2-5 m: bushes and low trees
+  let btCh = null;
+  const btCanopy = (x, z) => {
+    const c = API.T.def.sk && API.T.def.sk.ch; if (!c) return 0;
+    if (!btCh || btCh.c !== c) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', a = new Float32Array(c.s.length); for (let k = 0; k < a.length; k++) a[k] = A.indexOf(c.s[k]) / 2; btCh = { c, a }; }
+    const i = Math.floor((x - c.x0) / c.cell), j = Math.floor((z - c.z0) / c.cell);
+    return i < 0 || j < 0 || i >= c.nx || j >= c.nz ? 0 : btCh.a[j * c.nx + i];
+  };
   const BT_WOODS = {
     n: 3, geo: (k) => btTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
-    pick(cl, R, far) {
+    pick(cl, R, far, x, z) {
       const r = R(), r2 = R(), r3 = R();
-      const sp = cl === 1 ? (r < 0.4 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.7 ? 0 : 1) : r < 0.4 ? 0 : r < 0.6 ? 1 : 2;
-      let h = sp === 0 ? 10 + r2 * 7 : sp === 1 ? 7 + r2 * 6 : 1.4 + r2 * 1.8; if (far) h *= 1.06;
+      let sp = cl === 1 ? (r < 0.4 ? 1 : r < 0.85 ? 0 : 2) : cl === 2 ? (r < 0.85 ? 2 : r < 0.95 ? 1 : 0) : cl === 3 ? (r < 0.7 ? 0 : 1) : r < 0.4 ? 0 : r < 0.6 ? 1 : 2;
+      let h = sp === 0 ? 10 + r2 * 7 : sp === 1 ? 7 + r2 * 6 : 1.4 + r2 * 1.8;
+      const ch = cl === 1 || cl === 2 ? btCanopy(x, z) : 0;
+      if (ch >= 2) {
+        if (sp === 0 && ch < 9) sp = ch < 5 ? 2 : 1;
+        h = sp === 2 ? Math.min(1.4 + r2 * 1.8, ch * 0.8) : Math.max(sp === 0 ? 9 : 3, ch * (0.75 + r2 * 0.5));
+      }
+      if (far) h *= 1.06;
       return [sp, h, h * (sp === 0 ? 0.42 + r3 * 0.12 : sp === 1 ? 1.05 + r3 * 0.3 : 1.3 + r3 * 0.4)];
     },
   };
@@ -100,6 +116,26 @@
     return c.map((v, k) => lerp(v, [0.8, 0.86, 0.88][k], f));
   };
 
+  // def.far's rings in groups by their height step (F.steps: 2 m to ~11.5 km, 10 m for the mountains out to 50 km, whose 2,160 m a byte
+  // of 2 m cannot hold): Riverside's rsFar once per group (its file is frozen: one step per call), their curtains then merged into the
+  // first group's mesh, so one draw call as before; the nearer groups 4 % nearer still, so they hide the farther ones behind them
+  function btFar(root, F) {
+    if (!F.steps) return API.rsFar(root, F, 'summer', 6, btFarCol);
+    const bin = atob(F.b64), NA = F.na, gs = [];
+    for (let k = 0; k < F.r.length; k++) { const g = gs[gs.length - 1]; if (g && g.step === F.steps[k]) g.n++; else gs.push({ k, n: 1, step: F.steps[k] }); }
+    const ms = gs.map((g) => { const f = Object.assign({}, F, { r: F.r.slice(g.k, g.k + g.n), b64: btoa(bin.slice(g.k * NA, (g.k + g.n) * NA)), step: g.step }); delete f.steps; return API.rsFar(root, f, 'summer', 6, btFarCol); });
+    const P = [], C = [], I = [];
+    ms.forEach((m, j) => {
+      const g = m.geometry, p = g.getAttribute('position').array, c = g.getAttribute('aCol').array, ix = g.getIndex().array, b0 = P.length / 3, sc = Math.pow(0.96, ms.length - 1 - j);
+      for (let i = 0; i < p.length; i++) P.push(p[i] * sc);
+      for (let i = 0; i < c.length; i++) C.push(c[i]);
+      for (let i = 0; i < ix.length; i++) I.push(ix[i] + b0);
+      if (j) { root.remove(m); g.dispose(); m.material.dispose(); }
+    });
+    const g = ms[0].geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+    return ms[0];
+  }
+
   // LK.extra: the service roads, the houses and the huts by the circuit (OSM outlines as boxes: white or pale render, a grey or rusty red
   // roof), the horizon; before the crowds and the trees, which keep clear of them
   function btExtra(o) {
@@ -113,7 +149,7 @@
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, WALL[Math.floor(R() * 2)], ROOF[Math.floor(R() * 2)], true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
-    if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, btFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (API.T.def.far && API.rsFar) { out.dyn.far = btFar(root, API.T.def.far); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
 

@@ -55,7 +55,7 @@ Pravilo v `CLAUDE.md` (»Ena proga na državo«): nova proga mora imeti izletno 
 | Džebel Hafit, Združeni arabski emirati | PR #695 | večinoma (ograja ob vsej cesti) | izjema po izbiri uporabnika 14. 11. 2026; padca ni (ograja); na odločanju (`pending: true`) od 16. 11. 2026 |
 | Tatev, Armenija | PR #1097 | 0,2 % (kamniti parapeti, kjer teren pada) | izletna cona je; padca ni; potrjena 26. 11. 2026 |
 | Hải Vân, Vietnam | PR #676 | 0 % (v igri, povprečno 7,8 m) | izletna cona je |
-| Kanaba, Uganda | PR #690 (»Vse proge v enem PR«) | 0 % v OpenStreetMap (zidov in ograj ni); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
+| Kanaba, Uganda | na `main` (PR #690) | 0 % (v igri, povprečno 7,7/8,1 m, najmanj 3,4 m; OSM 0 %, najbližja hiša 3,8 m) | izletna cona je; padca ni (`docs/proge/kanaba.md`) |
 | Sogeri, Papua Nova Gvineja | PR #691 | 0 % v OpenStreetMap (zidov, ograj in hiš ni); v igri ni izmerjeno (jeklena ograja, kjer teren pada, nevidna stena proge) | izletna cona je; padca ni |
 | Savusavu, Fidži | PR #693 | 0 % (v igri, povprečno 6,8 m) | izletna cona je |
 | Koror, Palau | PR #694 | 0 % (v igri, povprečno 5,7 m) | izletna cona je |
@@ -136,7 +136,7 @@ Odločitvi uporabnika 8. 11. 2026 ob ~22.00 in 22.03 (prek Mateja, tabla #382, k
 | Vietnam | Mã Pí Lèng (Nove proge za 1.0, del 4, K1, s PR #942): prava proga od 22. 11. 2026 (izbira uporabnika ob 1.55, Matej, tabla #382, komentar 7071810014) | – | Hải Vân (PR #676): testna (`test: true`, za izbris) |
 | Filipini | Batangas (PR #684, Nove proge za 1.0, linija A): prava proga od 22. 11. 2026 (izbira uporabnika ob 1.45, Matej, tabla #382, komentarja 7071746772 in 7071767423) | – | Banaue (#538) |
 | Salvador | Quezaltepeque (PR #686, Nove proge za 1.0, linija A) | – | – |
-| Uganda | Kanaba (PR #690, osnutek; na `main` z »Vse proge v enem PR«) | – | – |
+| Uganda | Kanaba (PR #690; na `main`) | – | – |
 | Papua Nova Gvineja | Tapini (proga za cisterno, s PR #783): prava proga od 22. 11. 2026 (izbira uporabnika ob 1.50, Matej, tabla #382, komentarja 7071746772 in 7071767423) | – | Sogeri (PR #691): testna (`test: true`, za izbris) |
 | Fidži | Savusavu (PR #693) | – | – |
 | Palau | Koror (PR #694) | – | – |
@@ -213,6 +213,7 @@ Proge gredo v delo, ko pridejo na vrsto. Ko država dobi progo (na `main` ali v 
 | Poljska | Kudowa-Zdrój (Cesta stotih ovinkov, DW387), PR #1093 | v delu (partyslo), veja `proga/kudowa`, `pending: true`; prva proga države |
 | Mavricij | Chamarel (rezerva uporabnika 13. 11. 2026; PR #1091, veja `proga/chamarel`) | v delu (partyslo, od 25. 11. 2026); pot Case Noyale – Chamarel 5,0 km (možnost 1 kartice, odgovor 25. 11. 2026); na `main` po #788; prva proga države |
 | Bosna in Hercegovina | Trebević (Dolovi–Vidikovac–Draguljac, 4,3 km; cesta izbrana 26. 11. 2026, uporabnik potrdi ali zamenja na strani Odločitve) | v delu (partyslo), PR #1096, veja `proga/trebevic`; prva proga države |
+| Egipt | Giza (TOP 20; načrt v6, PR #1212, veja `proga/giza`) | v delu (biketraveler); izjema pri izletni coni po odločitvi O-28-33 (pesek do asfalta kot v resnici, brez ograj, ki jih viri ne kažejo); prva proga države |
 | Ciper | izbira ceste (2–3 predlogi na strani Odločitve, 25. 11. 2026) | rezervirano 25. 11. 2026 (partyslo, rezerva croatiadata), veja `proga/<id>`; prva proga države |
 | Bolgarija | izbira ceste (2–3 predlogi na strani Odločitve, 25. 11. 2026; med njimi Šipka, rezerva uporabnika 8. 11. 2026) | rezervirano 25. 11. 2026 (partyslo, rezerva croatiadata), veja `proga/<id>`; prva proga države |
 | Armenija | Tatev (cesta H-46 čez sotesko Vorotana; odsek izbrala seja proge, uporabnik potrdil 26. 11. 2026; PR #1097, veja `proga/tatev`) | v delu (partyslo, rezerva croatiadata); prva proga države |
