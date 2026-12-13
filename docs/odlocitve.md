@@ -467,3 +467,5 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-13-1** »Avtov ne dodajamo več. Samo upgrejtamo«: odgovor na vprašanje 45 ali 50 avtov (#1302 zaprt). Na `main` je 46 avtov; začetih avtov (dihur, skobec, svizec, mroz, sova, jazbec; #1551, #1583, #1278) ne dokončujemo. Nadomešča »45 avtov (meja; začete dokončamo)«.
 - **O-13-2** Prednost imajo trki in gneča.
 - **O-13-3** Združevanje in nalaganje na `main` prevzame račun jure.kopac26 (okna 11.30, 17.30, 23.30, 3.30). partyslo ne zaganja sej Združevanje in ne združuje; seje za pripravo (spori, rdeč CI) PR pustijo pripravljene.
+- **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
+- **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
