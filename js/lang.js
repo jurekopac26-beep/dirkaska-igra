@@ -498,6 +498,7 @@
     ...P('canaries'),
     ...P('savusavu'),
     ...P('vaoala'),
+    ...P('elcastano'),
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
     ...P('furka'),
     ...P('rastro'),
