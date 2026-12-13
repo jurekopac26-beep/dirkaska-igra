@@ -325,6 +325,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let msgT = 0, splitT = 0, lastLapCount = 0, lastBeepLight = 0;
   const hcol = { key: '', fit: '', f: 20, cx: null, ic: '' };   // the column under the minimap (hudCol): what it was laid out for, the big message's size for its text, the text its icon is for
   let reactT = 0, reactOn = 0;   // the start's reaction under the map (reactHUD): its time left, the press shown (Core: c.lch.n)
+  let rxT = 0;   // the same reaction in big figures over the player's car (reactHUD, #h-rx): its time left
   let cpSeen = 0, ttRes = null, boardId = null;   // time trial: checkpoint events shown, the finished run's result, Lestvica tab
   let cornerSeen = -1, cornerShow = false;   // tracks with named places: the last name shown under the clock (lap * 1000 + index), and whether it is still up
   let fbT = 0, prevGear = 1, prevAir = 0;
@@ -2681,7 +2682,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       pkFlyStart(!on && tt && !quali && !ch);   // (Pikes Peak, Katu-Jaryk, Kotor: the course flyover first, not in a challenge)
     lastLapCount = 0; prevGear = 1; prevAir = 0; jmp = { air: false, x: 0, z: 0, s: 0, best: 0, rec: 0, n: 0 }; msgT = 0; splitT = 0; pitHint = false; pitFree(null, false); Input.buzzOff(); fly.on = false; fly.n = 0; flyHUD(0); drsN = 0; secN = 0; towOn = false; wxSeen = race.wst ? race.wst.ev : 0; dryHint = false; tyreKey = '-'; fcKey = '-'; flSeen = flPSeen = 0; flKey = '-'; flTold = {}; rap.on = false; rap.st = ''; rap.k = 0;
     wreckKey = '-'; retireT = 0; hudWl = 0; hudFix = race.player && race.player.wreck ? race.player.wreck.fix : 0; hudWheelTold = false;
-    $('h-msg').className = ''; $('h-split').className = ''; $('h-split').textContent = ''; $('h-note').className = ''; lastNote = ''; noteForce = null; track.hudSigns(); $('h-react').className = ''; reactT = 0; reactOn = 0;   // (the corner signs: built during the intro)
+    $('h-msg').className = ''; $('h-split').className = ''; $('h-split').textContent = ''; $('h-note').className = ''; lastNote = ''; noteForce = null; track.hudSigns(); $('h-react').className = ''; reactT = 0; reactOn = 0; $('h-rx').className = ''; rxT = 0;   // (the corner signs: built during the intro)
     $('h-lights').className = ''; setLights(0, false);
     if (scV && !race.opts.flying) $('h-lights').classList.add('cd3');   // (the camera before the start: three amber lights going out)
     $('h-tot').textContent = quali || race.pol ? '' : '/' + race.cars.length; $('hud').classList.toggle('f3', !quali && !race.pol && race.cars.length >= 100);   // (f3: three digits, the place smaller: style.css)
@@ -5517,8 +5518,25 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       el.firstElementChild.textContent = tr(L.held ? 'PREZGODAJ NA PLINU' : 'REAKCIJA');
       el.lastElementChild.textContent = Lang.dec(L.re.toFixed(2)) + ' s';
       el.className = 'show ' + (L.held ? 'bad held' : L.re <= 0.25 ? 'good' : L.re <= 0.45 ? 'ok' : 'bad');
+      const B = $('h-rx'); B.textContent = el.lastElementChild.textContent; rxT = RX_SHOW;   // (the big figures over the car: green when quick, red when slow or too early)
+      B.className = 'show ' + (!L.held && L.re < RX_FAST ? 'fast' : 'slow'); B.style.opacity = '1';
     }
     if (reactT > 0) { reactT -= dt; if (reactT <= 0) el.classList.remove('show'); }
+    if (rxT > 0) rxBig(dt, P);
+  }
+  /* the reaction in big figures just over the player's car (#h-rx, an element of the page: no draw call): RX_SHOW s, the last RX_FADE s
+     fading out; green under RX_FAST s, red slower or with the gas down too early; follows the car on the screen (the camera's projection
+     of a point over its roof), hidden while the car is off the screen */
+  const RX_SHOW = 1.8, RX_FADE = 0.5, RX_FAST = 0.40, _rxV = typeof THREE !== 'undefined' ? new THREE.Vector3() : null;
+  function rxBig(dt, P) {
+    const B = $('h-rx'), cam = typeof Render !== 'undefined' && Render.camera;
+    rxT -= dt; if (rxT <= 0 || !cam || !_rxV) { rxT = 0; B.className = ''; return; }
+    const H = $('hud'), w = H.clientWidth || innerWidth, h = H.clientHeight || innerHeight;
+    _rxV.set(P.x, (P.y || 0) + 2.6, P.z).project(cam);
+    const on = _rxV.z > -1 && _rxV.z < 1 && Math.abs(_rxV.x) < 1 && Math.abs(_rxV.y) < 1;
+    B.classList.toggle('show', on); if (!on) return;
+    B.style.left = ((_rxV.x + 1) / 2 * w).toFixed(1) + 'px'; B.style.top = ((1 - _rxV.y) / 2 * h).toFixed(1) + 'px';
+    B.style.opacity = Math.min(1, rxT / RX_FADE).toFixed(3);
   }
   function updateHUD(dt) {
     const P = race.player;
