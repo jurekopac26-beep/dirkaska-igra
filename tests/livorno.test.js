@@ -42,7 +42,7 @@ check('track: the centre line does not cross itself (no level crossing anywhere 
 {
   // the HUD's names: the places as they are, the descriptive ones (Slovenian words) with their English in js/lang.js
   const PLACES = new Set(['Ardenza', 'Ardenza Terra', 'Montenero', 'Savolano', 'Castellaccio', 'Le Piagge', 'Pian della Pineta', 'Romito', 'Calafuria', 'Boccale', 'Miramare', 'Antignano']);
-  const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8'), miss = [];
+  const lang = require('./lib/lang-vir.js')(), miss = [];
   for (const p of T.names) if (!PLACES.has(p.n) && !lang.includes(`'${p.n}':`)) miss.push(p.n);
   check('names on the HUD: places, and plain descriptions with their English (js/lang.js); every one with the commentator\'s lines', !miss.length && T.names.every(p => p.say && p.say.length >= 2),
     miss.length ? 'no English: ' + miss.join(', ') : T.names.length + ' names');
