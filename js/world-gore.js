@@ -418,6 +418,9 @@
           const sl = k >= 2 ? vrSlope(x, z) : 0; return gCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const bMat = SN ? new THREE.MeshLambertMaterial({ map: snowTex(), vertexColors: true }) : gMat;   // (the snow walls: the snow's own smooth texture)
+      const obId = S.obcestje, iSo = T.idx(sStart), iFo = T.idx(sFin);   // (S.obcestje: the track's id when it takes the shared kerbs and signs, js/world-obcestje.js)
+      const OB = obId && World.obcestje && World.obcestje.za(obId) ? World.obcestje.gradi(T, { id: obId, Pt, lc: (x, z) => vrLCf(x, z, 3),
+        onRoad: World.obcestje.osmS ? World.obcestje.osmS(T, obId) : [], brez: (i) => i < iSo + 30 / T.ds || i > iFo - 30 / T.ds }) : null;
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gs = new GB(true), gv = new GB(true), gb = SN ? new GB(true) : gv;
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
@@ -451,6 +454,7 @@
         if (SR) { const gq = new API.RB(true); SR.robovi(gq, c0, Math.min(c0 + 60, N), gColAt); addM(gq, SN ? bMat : gMat); }   // (the side roads' verges in this chunk: snow in a snowy world)
         SB.emit(c0, c0 + 60, gr, SN ? gv : gs, gl);   // (in a snowy world the side roads' gravel and shoulders packed snow on the grit)
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); if (gb !== gv) addM(gb, bMat);
+        if (OB) { const go = new API.RB(); OB.dodaj(go, c0, Math.min(c0 + 60, N - 1)); addM(go, lMat, true); }
       }
       if (SR) {   // the side roads' strips: in a snowy world packed snow on the grit (as the stubs' gravel), grey slush at their mouths; else asphalt
         if (SN) { const snowCol = (c) => { const l = (c[0] + c[1] + c[2]) / 3; return [l * 0.591, l * 0.598, l * 0.619]; };
