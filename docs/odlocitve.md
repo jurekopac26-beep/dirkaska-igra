@@ -461,3 +461,9 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-12-8** Konflikte čez dan osveži ena seja Združevanja (priprava), da so PR ob oknu pripravljeni.
 - **O-12-9** Nestabilne teste popravljamo, ne preskakujemo.
 - **O-12-10** Vrsta Actions: `concurrency` z `cancel-in-progress` po veji za `pull_request`; zastarele zagone prekličemo. Do 10 »Ready for review« na račun na dan; nadomešča UKAZ 1.45 točko 6 (4 na dan).
+
+## Odločitve 13. 12. 2026 (Matej; nadomeščajo starejše)
+
+- **O-13-1** »Avtov ne dodajamo več. Samo upgrejtamo«: odgovor na vprašanje 45 ali 50 avtov (#1302 zaprt). Na `main` je 46 avtov; začetih avtov (dihur, skobec, svizec, mroz, sova, jazbec; #1551, #1583, #1278) ne dokončujemo. Nadomešča »45 avtov (meja; začete dokončamo)«.
+- **O-13-2** Prednost imajo trki in gneča.
+- **O-13-3** Združevanje in nalaganje na `main` prevzame račun jure.kopac26 (okna 11.30, 17.30, 23.30, 3.30). partyslo ne zaganja sej Združevanje in ne združuje; seje za pripravo (spori, rdeč CI) PR pustijo pripravljene.
