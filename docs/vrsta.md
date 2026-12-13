@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Slika garaže (maketa): samo slika, brez kode igre; prevzem od partyslo 13. 12. (tabla #382, komentar 7674965100) | jure.kopac26 | `skice/garaza-slika` (vir `ccr-9dead838-jjrc02`) | brez PR | v delu 13. 12.: sporočilo 33 (zaprti predali naravnost proti kameri), nato odprte odločitve; ne gre v `main`. |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
 | Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
