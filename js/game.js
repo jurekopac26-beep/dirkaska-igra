@@ -1935,7 +1935,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const ks = Core.prometKeys(def).filter(k => pmSrc[k] && pmGot[k] !== true);
     if (!ks.length) return null;   // (none to load: the caller goes on at once)
     return Promise.all(ks.map(k => pmGot[k] || (pmGot[k] = Promise.all(pmSrc[k].map(src => new Promise(ok => {
-      const sc = document.createElement('script'); sc.src = src; sc.async = false; sc.onload = sc.onerror = () => ok(); document.head.appendChild(sc);
+      const sc = document.createElement('script'); sc.src = src; sc.async = false; sc.onload = sc.onerror = () => { sc.onload = sc.onerror = null; ok(); }; document.head.appendChild(sc);   // (its two handlers dropped once it ran: the listeners do not grow with each region, tests/browser/memory3)
     }))).then(() => { pmGot[k] = true; })))).then(() => { Core.prometAdd(); if (Render.prometBodies) Render.prometBodies(); });
   }
   const prometThen = (def, cb) => { const p = prometLoad(def); if (p) p.then(cb); else cb(); };   // cb at once when the track's region has nothing (left) to load
@@ -7062,11 +7062,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the title screen, it asks the network for index.html and reloads if a file of the game changed (never mid-race or in a menu). By the
   // stamps the publish step puts on the page's links (tools/stamp.js); a page without them (the repository's) never reloads
   let updAsked = -1e9;
-  const stampsOf = (text) => (text.match(/\?v=[0-9a-f]{8}\b/g) || []).sort().join();
+  const stampsOf = (text) => [...new Set(text.match(/\?v=[0-9a-f]{8}\b/g) || [])].sort().join();   // (each stamp once: a region's traffic script is in the <template> and, once loaded, a tag too)
   function checkUpdate() {
     if (screen !== 'title' || document.hidden || !/^https?:$/.test(location.protocol) || performance.now() - updAsked < 60000) return;
     updAsked = performance.now();
-    const mine = stampsOf([...document.querySelectorAll('script[src], link[href]')].map(e => e.getAttribute('src') || e.getAttribute('href')).join(' '));
+    const pm = document.getElementById('promet-regije');   // (the regions' traffic scripts not loaded yet are only in the <template>: counted too, as in the fetched page)
+    const mine = stampsOf([...document.querySelectorAll('script[src], link[href]')].map(e => e.getAttribute('src') || e.getAttribute('href')).join(' ') + ' ' + (pm ? pm.innerHTML : ''));
     fetch('./', { cache: 'no-cache' }).then(r => (r.ok ? r.text() : '')).then((html) => {
       const now = stampsOf(html);
       if (!now || now === mine || screen !== 'title' || document.hidden) return;
