@@ -792,6 +792,7 @@
       }
     }
     for (const t of tk) t.addTo(root, true);
+    if (API.treeLod) API.treeLod(root, out, tMatT);   // (the trees' LOD past 60 m on NIZKA: js/world-prelaz.js)
 
     /* ---- the rock: grey boulders at the foot of the cuts and tors on the steep slopes beside the road (snow on their tops) ---- */
     if (S.rocks) {
