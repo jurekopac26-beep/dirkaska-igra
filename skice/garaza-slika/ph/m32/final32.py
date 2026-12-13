@@ -21,7 +21,7 @@ ICC = open(W + 'ph/out/srgb.icc', 'rb').read()
 H1, W1 = 2340, 1080
 HDR1, BTN1 = 225, 180                     # header rows (1x), top-button image's first row (1x)
 Y0 = 1840                                 # 1x row: the design layer starts here, nothing above it changes
-REF = W + 'out_ph/final_m31/garaza_%s_sesalnik_a_brisalec.png'   # the same render composited without the design
+REF = W + 'out_ph/final_m32/garaza_%s_prehod_1_temna_podlaga.png'   # potrjena slika (13. 12.); final_m31 v predaji ni
 
 def ld(p, f=np.float32): return np.asarray(Image.open(p).convert('RGB')).astype(f)
 def u8(a): return np.clip(np.rint(a), 0, 255).astype(np.uint8)
