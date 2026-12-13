@@ -15,7 +15,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable,
-    ico, inPoly, lerp, nrDem, nrDist, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
+    ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
   let T;   // (World's, for the build under way)
@@ -507,6 +507,7 @@
         const xa = F.x0 + (i + 0.5) * F.cell, za = F.z0 + (j + 0.5) * F.cell, xb = xa + F.cell, zb = za + F.cell;
         if (!inReach((xa + xb) / 2, (za + zb) / 2)) continue;
         if (inner(xa, za) && inner(xb, za) && inner(xa, zb) && inner(xb, zb)) continue;
+        if (nrFarCut(xa + F.cell / 2, za + F.cell / 2, F.cell)) continue;   // (none beyond any camera's reach: World.nrFarCut)
         const q = (a, b) => { const xx = F.x0 + (a + 0.5) * F.cell, zz = F.z0 + (b + 0.5) * F.cell; return [xx, (inG(xx, zz) ? nrGround(xx, zz) : H(a, b)) - (inner(xx, zz) ? 14 : 2.5), zz]; };
         const A = q(i, j), B2 = q(i + 1, j), C = q(i + 1, j + 1), Dd = q(i, j + 1); if (Math.max(A[1], B2[1], C[1], Dd[1]) < SEA - 0.5) continue;
         const cf = (p) => inG(p[0], p[2]) && p[1] > SEA + 1 ? API.nrGCol(p[0], p[2]).map(c => c * 0.72) : colF(p[1], p[0], p[2]);

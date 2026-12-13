@@ -84,7 +84,7 @@ Načrt za 8 novih prog iz predstavitve »60 kratkih prog«: 7 iz prvega seznama 
 1. Veja `nove-proge/<id>` (iz svežega `main`; seja 1A iz veje s tem načrtom, glej Stanje).
 2. Proga iz podatkov (Viri): sredinska črta, širina, višine, usek in nasip, podporni zidovi, mostovi; okolica v svoji datoteki `js/world-<id>.js` (teren, raba tal, barve tal, drevesa, stavbe, voda, obzorje). Za prelaze in spust v krater (1–6, 8) uporabi skupno okolico prelazov, ki jo naredi seja 1A (Recept).
 3. Obcestna oprema in oznake po pravilih države; boksi samo pri Pauju.
-4. Datoteke po `README.md` »Nova proga« (koraki 0–7): `js/tracks/<id>.js`, `index.html`, `js/lang.js`, `docs/proge/<id>.md`, `README.md` (»Proge«, »Zasluge«), slike za meni, test `tests/<id>.test.js` (v `tests/run.js` in `tests/README.md`), `docs/kazalo.md` (Proge in graditelji sveta).
+4. Datoteke po `README.md` »Nova proga« (koraki 0–7): `js/tracks/<id>.js`, `index.html`, `js/lang/<id>.js` (angleščina krajev in bega; `js/lang.js` ne), `docs/proge/<id>.md`, `README.md` (»Proge«, »Zasluge«), slike za meni, test `tests/<id>.test.js` (v `tests/run.js` in `tests/README.md`), `docs/kazalo.md` (Proge in graditelji sveta).
 5. `node tools/stamp.js`, `npm run golden:update`, `npm run test:related` zelen, nato pull request (naslov »Nova proga: Kraj, Država«; povezava do predogleda).
 6. Stanje, Recept, zagon seje B.
 
@@ -107,11 +107,11 @@ Nastavitve nove seje (`create_session`, claude-code-remote): `source_url` `https
 Seja, ki jo je ustvarila druga seja, orodja `create_session` nima. Takrat obvesti koordinacijsko sejo `session_01WbgGzr69qFMo5TYXBpmzzr` (»NOVE PROGEE«, iz nje je veriga začela) z enkratnim opravilom `create_trigger`: `persistent_session_id` te seje, `run_once_at` čez ~2 min (UTC), `initiation` `own_followup`, `name` »Nove proge: zaženi <naslednja seja>«, `prompt` »Seja <N><X> je končana (veja nove-proge/<id>, PR #<št>). Po docs/nove-proge.md zaženi sejo <naslednja>.« Koordinacijska seja zažene naslednjo sejo z zgornjimi nastavitvami in drugega ne dela.
 
 ## Seznam pravil (pred združitvijo)
-- Ime »Kraj, Država« v `js/tracks/<id>.js`, angleško ime in opis v `js/lang.js`, `README.md`, `docs/proge/<id>.md`.
+- Ime »Kraj, Država« v `js/tracks/<id>.js`, angleško ime in opis v `def.en` proge, angleščina krajev na HUD-u v `js/lang/<id>.js`, `README.md`, `docs/proge/<id>.md`.
 - Nikjer imen oseb, podjetij, lokalov, prireditev, filmov, oddaj, znamk ali logotipov; table in napisi generični; ovinki z opisnimi imeni.
 - Vsi viri odprti in v »Zasluge«; nič iz Googla.
 - `tests/golden/perf.json`: nova proga pod ~300 klicev in ~900 tisoč oglišč (`maxCalls`, `maxKverts`), druge proge nespremenjene.
-- Sliki za meni, `node tests/browser/menu.test.mjs` zelen.
+- Sliki za meni, `node tests/browser/menu.test.mjs`, `menu-2.test.mjs`, `menu-3.test.mjs` zelen.
 - Test proge, `tests/run.js`, `tests/README.md`, `docs/kazalo.md`, `node tools/stamp.js`.
 
 ## Recept (dopolni vsaka seja; do ~1 stran)
