@@ -1,0 +1,39 @@
+{
+ "fin": "out_ph/final_face4/",
+ "out": "out_ph/prev/",
+ "styles": [
+  "a",
+  "b",
+  "c"
+ ],
+ "rec": "a",
+ "lab": {
+  "a": "A – Vetrovnik",
+  "b": "B – Hologram",
+  "c": "C – Inženirska postaja"
+ },
+ "suffix": "_postavitev2b",
+ "open": "_a",
+ "closed": "_a_zaprti",
+ "click": "_a_klik_predal",
+ "sub3d": "Gumb »3D« je tam, kjer je bil napis »ŽIVO« (zgoraj desno na levem ekranu). Izklopljen je obrobljen, vklopljen poln in svetel. Po kliku levi ekran pokaže prozoren 3D model avta iz garaže; veter, obroči oprijema in obe številki ostanejo, desni ekran se ne spremeni. Ponovni klik vrne običajno sliko.",
+ "subdr": "Slog A. Predali zaprti: čela predalov so ravna, napisi ostanejo na čelih. Ker je spodaj več prostora, so spodnji gumbi višje za 230 px na sliki 1080 × 2340 (82 px v igri). Klik na predal: kot v igri – predal se izvleče, ostalo se zatemni, spodnja vrstica gumbov se skrije in odpre se meni dela.",
+ "cap_dr": [
+  "Levo današnja garaža (s premaknjenima gumboma in ekranoma), v sredini zaprti predali, desno klik na predal HEADLAMPS (žarometi).",
+  "Pri zaprtih predalih sta vrstici gumbov (avti in Kupi) višje; garaža in ekrana sta enaka.",
+  "Po kliku se predal HEADLAMPS izvleče s štirimi pari žarometov in ostane svetel, vse ostalo se zatemni (kot v igri); meni »Žarometi« je zgoraj (glej celo sliko)."
+ ],
+ "footdr": "Zgornji gumbi (glasnost, Primerjaj) so pri odprtem meniju pod menijem, kot vsi gumbi v igri.",
+ "zoom_dr": [
+  0,
+  2620,
+  2160,
+  4680
+ ],
+ "cap3d": {
+  "a": "Levo pred klikom (gumb »3D« izklopljen): pobarvan avto. Desno po kliku (gumb vklopljen): avto postane stekleno prozoren, skozi karoserijo se vidita tudi kolesi na drugi strani z obročema oprijema. Spodaj sliki levega zaslona v polni velikosti.",
+  "b": "Levo pred klikom (gumb »3D« izklopljen): pri B je avto že v osnovi žičnat hologram. Desno po kliku (gumb vklopljen): avto postane stekleno 3D telo, bližnji kolesi sta polni, kolesi na drugi strani se vidita skozi karoserijo. Spodaj sliki levega zaslona v polni velikosti.",
+  "c": "Levo pred klikom (gumb »3D« izklopljen): pobarvan avto z belimi robovi kot na tehnični risbi. Desno po kliku (gumb vklopljen): avto postane prozorno moder, skozi karoserijo se vidita tudi kolesi na drugi strani z obročema oprijema. Spodaj sliki levega zaslona v polni velikosti."
+ },
+ "foot3d": "Slog izbereš na tabli »Trije slogi zaslonov«; gumb »3D« deluje v vseh treh slogih enako, njegova oblika sledi slogu."
+}
