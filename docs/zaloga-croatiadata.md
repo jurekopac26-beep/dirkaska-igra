@@ -61,9 +61,9 @@ Trki morajo biti na `main` do 15. 12. (O-28-3). Vsi PR spodaj imajo konflikt z `
 | 33 | Realizem stavbe #1490 Vaoala, #1492 Savusavu, #1493 Lombok | PR cd | Posodobi, reši CI, osnutek #1490 dokončaj. | Opus | 3 | — |
 | 34 | #949 Vreme med dirko (ploha) | PR cd (konflikt, 3 rdeči) | Reši konflikt in CI; samo vreme in posnetek, fizika vožnje ostane (izjema »Dež in sneg«). | Opus | 1,5 | #2 |
 | 35 | Zbirni #1550 vreme cd, #1552 grafika cd | PR cd (konflikt, rdeča) | Posodobi ali razdeli, reši CI. | Opus | 4 | — |
-| 36 | Zbirna #1551 ostalo cd (3 začeti avti) | PR cd (konflikt, rdeč) | Dokončaj začete avte dihur, skobec, svizec (ne novi; pravilo »dokončaj začete«), barve ne temne, reši CI. | Opus | 3 | Potrdi 45 ali 50 avtov (odločitev) |
-| 37 | Zbirna #1583 garaža (mroz, sova) | PR (oznaka jk, račun cd) | Dokončaj začeta avta in spremembo kolibri, reši 3 padce; vključi ali zapri #1508, #1514, #1515, #1516. | Opus | 3 | Kot #36 |
-| 38 | #1278 JAZBEC R | PR cd (konflikt, rdeč) | Začet avto: dokončaj ali združi v #1583. | Opus | 1,5 | Kot #36 |
+| 36 | Zbirna #1551 ostalo cd (brez začetih avtov) | PR cd (konflikt, rdeč) | Odločitev uporabnika 13. 12.: **avtov ne dodajamo več, samo izboljšave obstoječih**. Iz PR odstrani začete avte dihur, skobec, svizec (veja ostane), preostalo reši (CI) ali zapri. | Opus | 1,5 | — |
+| 37 | Zbirna #1583 garaža (samo izboljšave) | PR (oznaka jk, račun cd) | Obdrži samo izboljšave obstoječih avtov (sprememba kolibri), mroz in sova odstrani; #1508, #1514, #1515, #1516 zapri s komentarjem, če dodajajo avte. Reši 3 padce. | Opus | 1,5 | — |
+| 38 | #1278 JAZBEC R | PR cd (konflikt, rdeč) | Nov avto: zapri s komentarjem (odločitev 13. 12.), veja ostane. | Sonnet | 0,25 | — |
 | 39 | Garaža #1520, #1556, #1699 | PR cd | #1520 in #1556 reši CI (2–3 padci), osnutek #1699 dokončaj ali zapri. | Opus | 2,5 | Po #37 |
 | 40 | Promet regije #1403–#1413, #1317 | PR cd (urnik 14.–15. 12. promet) | Primerjaj z združenim #1649; podvojene zapri, preostalo zbere v en PR. | Sonnet | 2 | — |
 | 41 | #666 Neskončna vožnja | PR cd/ps (zelen, konflikt) | Posodobi z `main` in pošlji v okno (»več trkov«: ne spreminjaj fizike vožnje). | Opus | 1 | Po #40 |
@@ -75,10 +75,10 @@ Trki morajo biti na `main` do 15. 12. (O-28-3). Vsi PR spodaj imajo konflikt z `
 | 47 | Play Store opis in slike | urnik Matej 22.–23. 12. | Opis (sl, en), posnetki zaslona brez logotipov in znamk, podatki o licencah; preveri `android.yml` in podpis. | Sonnet | 3 | Zamrznitev 23. 12. |
 | 48 | Kontrolni seznam za kandidata | priprava izida | Seznam preizkusov (vse proge, dež/sneg, telefon, zmogljivost), izbris testnih prog, angleška besedila v `js/lang.js`, `README.md` »Zasluge«. | Sonnet | 2 | — |
 
-**Skupaj: 48 postavk, ≈ 116 h** (1–16 ≈ 27 h, 17–28 ≈ 44,5 h, 29–48 ≈ 45 h) **+ prednost T1–T6 ≈ 15,5 h nova (T5 je postavka 4) = ≈ 131,5 h.**
+**Skupaj: 48 postavk, ≈ 116 h** (1–16 ≈ 27 h, 17–28 ≈ 44,5 h, 29–48 ≈ 45 h) **+ prednost T1–T6 ≈ 15,5 h nova (T5 je postavka 4), − 4,25 h pri avtih (odločitev 13. 12.) = ≈ 127 h.**
 
 Opombe:
 - Ni vključeno: #743 svetovna lestvica 4–5 (773 datotek; odvisna od izključenih #1674–#1676), #1660 telefon zbirna in #1626 pošta (»ne združevati«), #1356 proge-15 A, #1661 Stavrovouni in #1701 El Castaño (začete nove proge; pravila dovolijo dokončanje, omejitev croatiadata pa »brez novih prog«: potrebna odločitev Mateja).
 - #1376 Dež in sneg V3 (cd) je zaprt brez združitve; ne obnavljaj brez odločitve (po 15. 12. samo proge in popravki).
-- Postavke 36–38 so začeti avti, ne novi; če Matej potrdi mejo 45, jih ne nadaljuj.
+- Postavke 36–38: odločitev uporabnika 13. 12. — avtov ne dodajamo več (ostane jih 46 na `main`), samo izboljšave obstoječih; začetih avtov ne dokončujemo.
 - Po 15. 12. (O-28-3) ostanejo samo proge in popravki: postavke 33–35, 41–43 do takrat ali zapri.
