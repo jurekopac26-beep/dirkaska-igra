@@ -223,6 +223,9 @@ Kratka pravila so v `CLAUDE.md`. Tu so citati odločitev uporabnika, datumi in u
 - **Gorske proge** (`docs/gorske-proge.md`): načrt, odločitve, podatki OSM in stanje 16 kratkih prog iz 16 držav (4 skozi smučišča, 9 z zanimivostmi ob cesti, 3 dirkališča). Proga 1 je svoja seja; proge 2–16 gredo v 4 skupinah (»Naredi skupino X po docs/gorske-proge.md«), vsaka skupina svoja veja (`gorske-proge/skupina-<X>`) in en PR. Odločitve uporabnika 31. 10. in 1. 11. 2026: vse proge so en sklop; PR gre na `main` brez vprašanja, ko so na GitHubu zeleni vsi testi (združi ga koordinacijska seja), nato se brez vprašanja zažene naslednja proga; uporabnik verigo ustavi z »stop«. Napor je bil: proga 1 max, proge 2–16 xhigh; od 11. 11. 2026 velja »Model in napor« (proge high). Skupni gradniki (žičnice, sneg, živali) so v `js/world-gore.js`, uvoz OSM in višin v `tools/proga-uvoz.mjs`; merilo pasu ~60 m je v načrtu.
 - **Nove proge** (`docs/nove-proge.md`): načrt, viri, pravila, Recept in stanje 8 novih prog (Bâlea, Furka, Gudauri, Llogara, Porto Moniz, Yungas, Pau, Ngorongoro). Ostalih prog iz predstavitve »60 kratkih prog« ne delamo (odločitev uporabnika 31. 10. 2026; Ngorongoro, z veliko živalmi, je dodal isti dan). Odločitve uporabnika 31. 10. 2026: proga naj bo čim bolj podobna pravi in grafično čim boljša, v mejah obremenitve telefona in pravne varnosti; viri samo odprti; seje gredo ena za drugo (»Naredi sejo <N><A|B> po docs/nove-proge.md«, model `claude-opus-5-5`, ena seja brez več agentov po odločitvi 10. 11. 2026 ob ~00.57; 9. in 10. 11. `claude-fable-5-2` z besedo »ultracode«), dve seji na progo na veji `nove-proge/<id>`. Seja A odpre PR, seja B ga združi sama, ko so zeleni vsi testi na GitHubu, brez čakanja na preizkus uporabnika na telefonu; nato zažene naslednjo sejo (sama ali prek koordinacijske seje). Verigo ustavi uporabnikov »stop«.
 
+## Promet Južne Amerike
+- Odločitev uporabnika 29. 11. 2026 (biketraveler): »Naredi 12 novih vozil, ki se bodo vozila v prometu v državah Južne Amerike, podobna 12 najpopularnejšim vozilom v Južni Ameriki. Vsako vozilo z Opusom v svoji seji. Vozila so v prometu, niso za dirkanje, uporabnik jih ne more izbrati. Detajlno narejena kot KOLIBRI in naj se tudi tako podrobno poškodujejo.« Postopek, vozila in stanje: `docs/promet-juzna-amerika.md`; osnova veja `promet-ja/osnova`, vozila prek zbirne veje `promet-ja/zbirna`.
+
 ## Odločitve 4. 12.
 
 Pravila 4. 12. 2026 (seja Pravila, račun jure.kopac26); kratke vrstice so v `CLAUDE.md`.
@@ -439,6 +442,22 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **Poraba**: 100 % 24 h pred iztekom, cilj = 100 × ure od reseta / 144 (O-6-3, 6. 12.; 4.–6. 12. 25 h /143). Varčuj Fable (O-1-11): gneča #1319, dokler ni rešeno; težje delo na Fable 5.2, dokler je Fable več kot 5 točk pod vsemi modeli (od 18. 11.).
 - **Postopek (skrajšano)**: veja nad 3 dni se razdeli (O-1-32); celoten krog samo na zbirnih vejah (ena na temo, en pregled) in ponoči samo na `main`; `menu.test.mjs` samo za spremenjeno progo (p15); nove proge prek `tools/proga-podatki.py`; »Ready for review« med prvima dvema v `docs/vrsta.md`; Združevanje vodi seja Združevanje; namestnik biketraveler, ko Združevanje molči več kot 3 h (p11); števec ob 5.00 (h-10); varčevanje: deset pravil 22. 11. (`zetoni-5`: zastareli PR, slike enkrat na skupino, vprašanja enkrat na dan).
 
+## O-7-22 (7. 12. 2026, Matej)
+- **Cisterna in teža vozil** (izjema od »Fizika vožnje se ne spreminja«): »Popravi fiziko cisterne in prikolice zadaj. Vsa vozila med dirko se mi zdijo, kot da so prelahka, naredi v nastavitvah, da lahko izberem še 3 opcije, da je avto težji, da bo bolje za vozit. Splošnih nastavitev ne spreminjaj, edino če v nastavitvah izberem težji, da se potem nastavitve spremenijo.« Izvedba: veja `fizika/cisterna-teza`; cisterna po virih (`docs/titan-cisterna.md`, »Popravek fizike O-7-22«), nastavitev »Teža vozil« (privzeto »Običajna« = fizika bit za bitom kot prej; 3 težje stopnje za igralca in AI enako).
+
 ## UKAZ 18.12 (9. 12. 2026, Matej)
 
 - **Preleti proge pred startom gredo v 2.0**: »Teh preletov pred startom zaenkrat ne rabimo. Pridejo v 2.0. Potrebujemo samo prelete za meni (kamere 1, 2, 3).« Prelet Bathursta pred dirko (en krog, napisi START … CILJ, `pkFly` na zaprti progi) je odstranjen iz #1723; za 2.0 ostane v zgodovini veje `dodelava/bathurst-merilo` (commit e907b30c).
+
+## Odločitve 12. 12. 2026 (Matej, 3.50: »naredi 1–10«; pospešitev združevanja; nadomeščajo starejše)
+
+- **O-12-1** Rdeč `main` ima prednost: popravek (#1740) gre prvi v vsakem oknu Združevanja.
+- **O-12-2** Poraba: račun nad ciljem ne začenja novih sej s kodo (O-6-1), okna Združevanja pa tečejo vedno. Združevanje je vedno Sonnet (opravilo brez modela je 12. 12. padlo na omejitvi drugega modela).
+- **O-12-3** Združevanje v paketu: več zelenih PR brez skupnih datotek gre v eno integracijsko vejo, en krog CI, nato squash-merge vsakega.
+- **O-12-4** Štiri okna na dan: 11.30, 17.30, 23.30 in 3.30; do 10 PR na okno. Nadomešča »do 6 PR, dvakrat na dan« (O-2-17 točka 9, `CLAUDE.md`).
+- **O-12-5** Hitra pot: PR samo z `docs/` ali `README.md` gre brez `npm run test:related`; dovolj je zelen CI.
+- **O-12-6** Samodejna združitev: Združevanje za posodobljen zelen PR vklopi `auto_merge` (squash) in gre naprej.
+- **O-12-7** Golden v svežnju: en zagon `golden.yml` za vse PR, ki čakajo golden, čez dan pred oknom (še vedno samo Združevanje).
+- **O-12-8** Konflikte čez dan osveži ena seja Združevanja (priprava), da so PR ob oknu pripravljeni.
+- **O-12-9** Nestabilne teste popravljamo, ne preskakujemo.
+- **O-12-10** Vrsta Actions: `concurrency` z `cancel-in-progress` po veji za `pull_request`; zastarele zagone prekličemo. Do 10 »Ready for review« na račun na dan; nadomešča UKAZ 1.45 točko 6 (4 na dan).
