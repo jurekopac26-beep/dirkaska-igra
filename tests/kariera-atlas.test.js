@@ -196,7 +196,7 @@ if (B) {
         q.set(sx, sy, sz).project(c); const px = (q.x + 1) * .5 * W, py = (1 - q.y) * .5 * H;
         x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
       }
-      Object.assign(r, { meshes, verts, own: nv.verts, dioV: dio.geometry.attributes.position.count, nan, sun,
+      Object.assign(r, { meshes, verts, own: nv.verts, prog: typeof nv.draw === 'function' && !!nv.opt && nv.opt.n >= 1 && nv.opt.n <= 100 && nv.frames() === 0, dioV: dio.geometry.attributes.position.count, nan, sun,
         cam: [c.position.x, c.position.y, c.position.z, ...c.projectionMatrix.elements].every(Number.isFinite),
         inBox: x0 >= box.x0 - W * .05 && x1 <= box.x1 + W * .05 && y0 >= box.y0 - H * .05 && y1 <= box.y1 + H * .05,
         fill: Math.max((x1 - x0) / bw, (y1 - y0) / bh) });
@@ -206,7 +206,9 @@ if (B) {
   }
   const bad7 = (f) => rows.filter(r => !f(r)).map(r => r.id + (r.err ? ' ' + r.err : '')).join() || '';
   check('each close view builds without an error (' + NEAR.length + ')', NEAR.length >= 10 && rows.every(r => r.ok), bad7(r => r.ok));
-  check('each close view: the diorama and the lawn (2 meshes; 3 draw calls with the shadow), one sun casting the shadow', rows.every(r => r.meshes === 2 && r.sun === 1), bad7(r => r.meshes === 2 && r.sun === 1));
+  // (light B, 13. 12.: the sun and the sky's direction each cast a shadow; the picture averaged over opt.n frames, 6 draw calls a frame, then 1)
+  const okB = (r) => r.meshes === 2 && r.sun === 2 && r.prog;
+  check('each close view: the diorama and the lawn (2 meshes), the sun and the sky casting shadows (6 draw calls a frame, at most 100 frames, then 1)', rows.every(okB), bad7(okB));
   check('each close view: every position finite, the camera finite', rows.every(r => r.nan === 0 && r.cam), bad7(r => r.nan === 0 && r.cam));
   check('each close view: its own count (verts) the diorama\'s, at most 60 thousand vertices', rows.every(r => r.own === r.dioV && r.verts <= 60000), rows.map(r => r.id + ':' + r.verts).join(' '));
   check('each close view: the camera fills the free part (inside it, at least 60 % of a side)', rows.every(r => r.inBox && r.fill >= .6), rows.filter(r => !(r.inBox && r.fill >= .6)).map(r => r.id + ':' + (r.fill || 0).toFixed(2) + (r.inBox ? '' : ' out')).join() || rows.map(r => r.fill.toFixed(2)).join(' '));

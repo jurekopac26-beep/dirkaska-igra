@@ -2,7 +2,7 @@
    and TRUCK DEPOT behind their windows, #1573) shows it as its picture in docs/kariera-atlas/elementi/ does (the slab on the lawn, the
    picture's azimuth and pitch, every small thing and the people, soft shadows). Built only then: this file is loaded at the first tap
    (index.html: link rel="x-lazy-script" data-lazy="atlas-blizu"), the scene at each tap, and it is gone at its close. Drawn with the map's
-   own renderer (no second WebGL context), 3 draw calls (the shadow, the diorama, the lawn's shadow).
+   own renderer (no second WebGL context), light B: the sun and the sky's direction cast shadows, the picture averaged over up to 100 frames (6 draw calls a frame), then 1 draw call.
    window.AtlasBlizu = { build(T3, id) → { scene, cam, verts, fit(W, H, box), dispose() } | null } */
 (function () {
   'use strict';
@@ -40,7 +40,7 @@
     const k = inf.k, y0 = inf.base - (inf.th || .6) * k, hw = inf.w / 2 + .4 * k, hd = inf.d / 2 + .4 * k, R0 = Math.hypot(hw, hd, top.y - y0);
     const ao = bakeAo(T3, d, inf, hw, hd);
     const aoW = { value: .4 };   // (k11, B: the walls' darkening down to the ground, js/kariera-atlas-elementi.js; 0 with the sky's shadows)
-    { const m = d.mesh.material, ob = m.onBeforeCompile, f = ob.toString() + 'ao-k11b'; m.userData.ao = ao; m.customProgramCacheKey = () => f;   // (its own program: the map's has no contact shadows)
+    { const m = d.mesh.material, ob = m.onBeforeCompile, f = ob.toString() + 'ao-k11b' + (m.userData.glow ? '-glow' : ''); m.userData.ao = ao; m.customProgramCacheKey = () => f;   // (its own program: the map's has no contact shadows)
       /* k11, B: each light its own shadow (r128's Lambert multiplies the sum of the lights by all the shadows): directionalLights[ 1 ], the sky's
          direction, apart in its own varying, times its own shadow */
       m.onBeforeCompile = (sh) => {
@@ -60,24 +60,24 @@
       };
     }
     const scene = new T3.Scene();
-    const hemi = new T3.HemisphereLight(0xeef2f8, 0x6c7566, .82); scene.add(hemi);
+    const sn = inf.sun || [.75, .55, 1.16], SK = sn[4] || .82;   // (forward, left, up, strength; the sky's strength, the sun's disc in degrees, its shadow's radius, the sky's colour: a place may have its picture's own: CLUB, lower, ~20°, as its shadows, stronger, crisper)
+    const hemi = new T3.HemisphereLight(sn[7] || 0xeef2f8, 0x6c7566, SK); scene.add(hemi);
     // the sun from behind on the left (the pictures' shadows fall towards the front, to the right)
     const a = (inf.az || 0) * RAD, th = (inf.pitch || 38) * RAD, rx = Math.cos(a), rz = -Math.sin(a), fx = -Math.sin(a), fz = -Math.cos(a);
-    const sn = inf.sun || [.75, .55, 1.16];   // (forward, left, up, strength; a place may have its picture's own: CLUB, lower, ~20°, as its shadows, stronger)
     const sun = new T3.DirectionalLight(0xfff0dc, sn[3] || 1);   // (low, ~32°: the shadows long, as the plan's; as bright on the tops)
     sun.position.set(inf.x + (fx * sn[0] - rx * sn[1]) * R0 * 2, y0 + R0 * sn[2], inf.z + (fz * sn[0] - rz * sn[1]) * R0 * 2);
     sun.target.position.set(inf.x, y0, inf.z); scene.add(sun, sun.target);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .02;
-    sun.shadow.radius = 3;   // (softer edges; js/kariera-atlas-zemljevid.js: PCF, which reads the radius)
+    sun.shadow.radius = sn[6] || 3;   // (softer edges; js/kariera-atlas-zemljevid.js: PCF, which reads the radius)
     const sc = sun.shadow.camera, S = R0 * 1.25; sc.left = -S; sc.right = S; sc.top = S; sc.bottom = -S; sc.near = R0 * .5; sc.far = R0 * 6; sc.updateProjectionMatrix();
     d.mesh.castShadow = d.mesh.receiveShadow = true; scene.add(d.mesh);
     // the sky (k11, B): its light as one shadow-casting direction a frame, averaged over the frames (draw); the hemisphere keeps only the ground's half
-    const sky = new T3.DirectionalLight(0xeef2f8, 0); sky.castShadow = true; sky.shadow.mapSize.set(2048, 2048); sky.shadow.bias = -.0008; sky.shadow.normalBias = .03; sky.shadow.radius = 3;
+    const sky = new T3.DirectionalLight(sn[7] || 0xeef2f8, 0); sky.castShadow = true; sky.shadow.mapSize.set(2048, 2048); sky.shadow.bias = -.0008; sky.shadow.normalBias = .03; sky.shadow.radius = 3;
     { const c = sky.shadow.camera; c.left = -S; c.right = S; c.top = S; c.bottom = -S; c.near = R0 * .5; c.far = R0 * 6; c.updateProjectionMatrix(); }
     sky.target.position.copy(sun.target.position); scene.add(sky, sky.target);
     // the lawn's lit irradiance: the sun's and the sky's parts (luminance), and the alpha of a full sun shadow under the open sky (.4, the game's)
     const lum = (c) => .2126 * c.r + .7152 * c.g + .0722 * c.b, sd = new T3.Vector3().subVectors(sun.position, sun.target.position), sunDist = sd.length(); sd.normalize();
-    const Esun = (sn[3] || 1) * lum(sun.color), Esky = .82 * lum(hemi.color), Etot = Esun * Math.max(0, sd.y) + Esky, AL = .4 * Etot / (Esun * Math.max(.05, sd.y));
+    const Esun = (sn[3] || 1) * lum(sun.color), Esky = SK * lum(hemi.color), Etot = Esun * Math.max(0, sd.y) + Esky, AL = .4 * Etot / (Esun * Math.max(.05, sd.y));
     const wL = [Esun * Math.max(0, sd.y) / Etot, 0], aoG = { value: 1 };
     // the lawn round the slab: only its shadow (the page's colour behind the canvas, as the pictures' plain green)
     const lawn = new T3.Mesh(new T3.PlaneGeometry(R0 * 12, R0 * 12), new T3.ShadowMaterial({ opacity: .4 }));
@@ -116,7 +116,7 @@
        by under a pixel; drawn linear into a half-float target, averaged in a float one, tone-mapped once to the screen. 6 draw calls a
        frame (2 shadows, the diorama, the lawn, the average, the screen); after the last only the screen's, 1. opt.ao: the baked contact
        shadows too (they darken what the sky's shadows already do) */
-    const opt = { n: 100, sun: 3, ao: false }, G = 1.32471795724, SKY = [], t1 = new T3.Vector3(), t2 = new T3.Vector3();
+    const opt = { n: 100, sun: sn[5] || 3, ao: false }, G = 1.32471795724, SKY = [], t1 = new T3.Vector3(), t2 = new T3.Vector3();
     const hal = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
     t1.crossVectors(sd, new T3.Vector3(0, 1, 0)).normalize(); t2.crossVectors(t1, sd).normalize();
     let acc = null, myY = .5;
@@ -149,7 +149,7 @@
         v.copy(sd).addScaledVector(t1, ra * Math.cos(ph)).addScaledVector(t2, ra * Math.sin(ph)).normalize();
         sun.position.copy(sun.target.position).addScaledVector(v, sunDist);
         const k = SKY[i]; sky.position.set(sky.target.position.x + k[0] * sunDist, sky.target.position.y + k[1] * sunDist, sky.target.position.z + k[2] * sunDist);
-        sky.intensity = .82 / myY; wL[0] = Esun * Math.max(0, v.y) / Etot; wL[1] = Esky * k[1] / myY / Etot;
+        sky.intensity = SK / myY; wL[0] = Esun * Math.max(0, v.y) / Etot; wL[1] = Esky * k[1] / myY / Etot;
         const tm = r.toneMapping; r.toneMapping = T3.NoToneMapping;   // (r128 tone-maps into targets too: the frames stay linear)
         r.setRenderTarget(acc.s); r.render(scene, cam);
         acc.q.material = acc.mix; acc.mix.uniforms.tS.value = acc.s.texture; acc.mix.uniforms.tA.value = acc.a.texture; acc.mix.uniforms.k.value = 1 / (i + 1);

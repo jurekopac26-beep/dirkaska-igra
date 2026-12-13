@@ -138,6 +138,7 @@
     const pn = (x, z, s) => { s = s || 1; lathe(x, 0, z, [[1.5 * s, .6 * s], [0, 6.5 * s]], 6, HEDGE); };
     // a car (body and cabin), its length along its own x; turned by ry
     const KR = [], keep = (f) => { const o = P.length / 3; f(); KR.push(o, P.length / 3); };   // (the cars' vertices, from, to: the palette keeps them light)
+    const GL = [], glow = (f) => { const o = P.length / 3; f(); GL.push(o, P.length / 3); };   // (the lit windows' vertices, from, to: the close view's CLUB, aGlow)
     function car(x, z, ry, col, l) { l = l || 4.4; keep(() => rot(x, z, ry, () => { bx(x, .2, z, l, .8, 1.8, col); bx(x - l * .06, 1, z, l * .5, .6, 1.6, GLS, col); })); }
     function van(x, z, ry, col, l) { l = l || 5.6; keep(() => rot(x, z, ry, () => { bx(x, .25, z, l, 2, 2, col); bx(x + l / 2 - .5, 1.2, z, .9, .8, 1.9, GLS, col); })); }
     function lamp(x, z, h) { h = h || 6; bx(x, 0, z, .2, h, .2, DSTEEL); bx(x + .5, h - .1, z, 1, .2, .4, WH); }
@@ -170,7 +171,7 @@
       th = th || .6; bx(0, -th, 0, w + .8, th, d + .8, OFF, col || LAWN);
       if (skirt > .6) bx(0, -skirt, 0, w + 1.6, skirt - .6, d + 1.6, [.42, .47, .32]);   // (on a slope: the earth under the slab)
     }
-    return { P, N, C, I, KR, keep, set: (e) => { E = e; }, lod: (far) => { S.far = !!far; }, man, tent, stand, truck, bx, ar, disc, ring, lathe, cy, gb, hp, vault, tr, pn, car, van, lamp, fence, hedge, flag, stripes, slab, face, rot };
+    return { P, N, C, I, KR, keep, GL, glow, set: (e) => { E = e; }, lod: (far) => { S.far = !!far; }, man, tent, stand, truck, bx, ar, disc, ring, lathe, cy, gb, hp, vault, tr, pn, car, van, lamp, fence, hedge, flag, stripes, slab, face, rot };
   }
 
   // a tanker (the airfield's fuel truck, the depot's tanker): the chassis, the tank (a box under a half cylinder), the cab at +x; turned by r
@@ -184,13 +185,13 @@
      lawn, the car park, the people; the slab thin with its light edge (th). Its own colours (tone() makes them the picture's); the light
      sides turned a little up (lighter in the shade, as the picture's); the map keeps its own CLUB (v 2, 3) */
   function clubNear(K) {
-    const { bx, ar, face, cy, lathe, gb, hp, man, keep, rot } = K;
-    const LN = [.389, .603, .388], PK = [.86, .86, .86], AP = [.97, 1, 1], AS = [.26, .27, .29], RO = [.7, .8, .78], GS = [.333, .585, .364], KG = [.25, .62, .5],
-      HW = [.83, .88, .96], RF = [.21, .3, .42], CH = [.56, .4, .36], DECK = [.45, .42, .4], VR = [.84, .85, .84], WIN = [1, .7, .3], DK = [.15, .17, .2],
+    const { bx, ar, face, cy, lathe, gb, hp, man, keep, rot, glow } = K;
+    const LN = [.389, .603, .388], PK = [.86, .86, .86], AP = [.97, 1, 1], AS = [.4, .415, .45], RO = [.7, .8, .78], GS = [.333, .585, .364], KG = [.25, .62, .5],
+      HW = [.83, .88, .96], RF = [.24, .285, .36], CH = [.56, .4, .36], DECK = [.45, .42, .4], VR = [.84, .85, .84], WIN = [1, .7, .3], DK = [.15, .17, .2],
       SW = [.54, .64, .74], SE = [.3, .66, .48], SR = [.52, .55, .59], PL = [.58, .64, .75], GR = [.26, .82, .56], LT = [.95, .25, .2], HG = [.18, .33, .21], HT = [.334, .471, .337],
-      TD = [.19, .36, .23], PN = [.23, .43, .22], BR = [.3, .6, .6], TN = [.24, .81, .6], TRL = [.2, .21, .24], TY = [.14, .16, .19], TYW = [.28, .31, .36], TNZ = [.3, .86, .64], TNX = [.17, .62, .52], BOX = [.6, .45, .3],
+      TD = [.19, .36, .23], PN = [.23, .43, .22], BR = [.3, .6, .6], TN = [.24, .81, .6], TRL = [.2, .21, .24], TY = [.14, .16, .19], TYW = [.15, .16, .18], TNZ = [.3, .86, .64], TNX = [.17, .62, .52], BOX = [.6, .45, .3],
       RL = [.8, .82, .84], CT = [.3, .62, .5], CB = [.56, .7, .85], CS = [.8, .82, .85], CC = [.92, .88, .74], FR = [.93, .94, .93], LW = [.8, .82, .84],
-      RIM = [.4, .585, .33], SN = [-.79, .53, -.3], ST = [[.2, .62, .52], [.94, .94, .92], [.5, .65, .85], [.6, .62, .65]];
+      RIM = [.4, .585, .33], ST = [[.2, .62, .52], [.94, .94, .92], [.5, .65, .85], [.6, .62, .65]];
     // a flat polygon at y ([x, z] …, convex), wound to face up
     const fl = (pts, col, y) => { let s = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; s += p[0] * q[1] - q[0] * p[1]; }
       face((s > 0 ? pts.slice().reverse() : pts).map(p => [p[0], y, p[1]]), [0, 1, 0], col); };
@@ -205,15 +206,15 @@
       face([[a, t, f], [b, t, f], [b, t, k], [a, t, k]], [0, 1, 0], top || col); face([[a, y, f], [b, y, f], [b, t, f], [a, t, f]], [0, n, q], col);
       face([[b, y, k], [a, y, k], [a, t, k], [b, t, k]], [0, n, -q], col); face([[a, y, k], [a, y, f], [a, t, f], [a, t, k]], [-q, n, 0], col);
       face([[b, y, f], [b, y, k], [b, t, k], [b, t, f]], [q, n, 0], col); });
-    // a window on a wall facing +x (at x) or +z (at z): the light frame (nf: none), the warm pane (turned to the sun: it glows), the thin dark muntins
+    // a window on a wall facing +x (at x) or +z (at z): the light frame (nf: none), the warm pane (lit inside: it glows, aGlow), the thin dark muntins
     const wx = (x, z, w, y0, y1) => { const m = (y0 + y1) / 2;
       face([[x, y0 - .12, z + w / 2 + .12], [x, y0 - .12, z - w / 2 - .12], [x, y1 + .12, z - w / 2 - .12], [x, y1 + .12, z + w / 2 + .12]], [.877, .48, 0], FR);
-      face([[x + .02, y0, z + w / 2], [x + .02, y0, z - w / 2], [x + .02, y1, z - w / 2], [x + .02, y1, z + w / 2]], SN, WIN);
+      glow(() => face([[x + .02, y0, z + w / 2], [x + .02, y0, z - w / 2], [x + .02, y1, z - w / 2], [x + .02, y1, z + w / 2]], [1, 0, 0], WIN));
       face([[x + .04, y0, z + .035], [x + .04, y0, z - .035], [x + .04, y1, z - .035], [x + .04, y1, z + .035]], [1, 0, 0], DK);
       face([[x + .04, m - .035, z + w / 2], [x + .04, m - .035, z - w / 2], [x + .04, m + .035, z - w / 2], [x + .04, m + .035, z + w / 2]], [1, 0, 0], DK); };
     const wz = (x, z, w, y0, y1, nf) => { const m = (y0 + y1) / 2;
       if (!nf) face([[x - w / 2 - .12, y0 - .12, z], [x + w / 2 + .12, y0 - .12, z], [x + w / 2 + .12, y1 + .12, z], [x - w / 2 - .12, y1 + .12, z]], [0, .48, .877], FR);
-      face([[x - w / 2, y0, z + .02], [x + w / 2, y0, z + .02], [x + w / 2, y1, z + .02], [x - w / 2, y1, z + .02]], SN, WIN);
+      glow(() => face([[x - w / 2, y0, z + .02], [x + w / 2, y0, z + .02], [x + w / 2, y1, z + .02], [x - w / 2, y1, z + .02]], [0, 0, 1], WIN));
       face([[x - .035, y0, z + .04], [x + .035, y0, z + .04], [x + .035, y1, z + .04], [x - .035, y1, z + .04]], [0, 0, 1], DK);
       face([[x - w / 2, m - .035, z + .04], [x + w / 2, m - .035, z + .04], [x + w / 2, m + .035, z + .04], [x - w / 2, m + .035, z + .04]], [0, 0, 1], DK); };
     // a white bargeboard along a gable's edge (x1, y1 to x2, y2 on the wall at z)
@@ -378,7 +379,7 @@
       if (v !== 3) { K.car(-6, 11, .2, CAR[0]); K.car(5, 9, .2, CAR[0]); K.car(-9, -1, .3, CAR[1]); K.car(9, 13, .3, CAR[3]); K.van(0, 15, .25, WH); K.lamp(-20, 2); K.lamp(-1, 2, 7); }
       K.fence(-23, 18, 23, 18); K.fence(23, 18, 23, -18); K.tr(-21, -12, 1.1); K.tr(16, 16, .9); K.tr(-21, 16, .7);
     } },
-    club: { w: 42, d: 34, az: 47, pitch: 23.5, sun: [.861, .351, .677, 1.55], th: .22, f(K, v) {   // (az, pitch, sun, th: the close view as its picture)
+    club: { w: 42, d: 34, az: 47, pitch: 23.5, sun: [.861, .351, .677, 1.9, .95, 1.2, 1.5, 0xd8e4f6], th: .22, f(K, v) {   // (az, pitch, sun, th: the close view as its picture)
       if (v === 1) return clubNear(K);
       K.ar(4, 5, 28, 22, DASPH); K.ar(-16, 6, 10, 16, PAVE); K.ar(-2, -12, 26, 10, DLAWN);
       K.bx(-6, 0, -12, 14, 4, 7, WH, null); K.gb(-6, 4, -12, 15, 8, 3.4, [.32, .36, .44], 0, WH); K.bx(-6, 6.2, -10, 1.6, 1.6, 1.6, TEAL); K.bx(-2, 4, -13, .9, 4, .9, [.62, .36, .28]);
@@ -706,9 +707,18 @@
     g.setAttribute('position', new T3.Float32BufferAttribute(K.P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(K.N, 3));
     g.setAttribute('color', new T3.Float32BufferAttribute(K.C, 3)); g.setIndex(K.I); g.setAttribute('aBase', new T3.Float32BufferAttribute(bases, 1));
     const mat = new T3.MeshLambertMaterial({ vertexColors: true, side: T3.DoubleSide });
+    if (K.GL.length) {   // (the lit windows, the close view's only: their own light, as the plan's warm panes; the map has none)
+      const gl = new Float32Array(K.P.length / 3); for (let i = 0; i < K.GL.length; i += 2) gl.fill(1, K.GL[i], K.GL[i + 1]);
+      g.setAttribute('aGlow', new T3.BufferAttribute(gl, 1)); mat.userData.glow = true;
+    }
     mat.onBeforeCompile = (sh) => {   // (the contact shadow: the walls darken down to the ground, as the plan's soft shading; per pixel, no more vertices)
       sh.vertexShader = 'attribute float aBase;\nvarying vec2 vAo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAo = vec2(position.y - aBase, abs(normal.y));');
       sh.fragmentShader = 'varying vec2 vAo;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vAo.y > .5 ? 1. : mix(.6, 1., smoothstep(0., .7, vAo.x));');
+      if (mat.userData.glow) {   // (aGlow: the pane's colour as its own light, over the sun's and the sky's)
+        sh.vertexShader = 'attribute float aGlow;\nvarying float vGlow;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
+        sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow * GLOW * diffuseColor.rgb;');
+        sh.fragmentShader = '#define GLOW ' + (mat.userData.glowK || .45).toFixed(3) + '\n' + sh.fragmentShader;
+      }
       const ao = mat.userData.ao;   // (the close view's contact shadows, baked once from above, js/kariera-atlas-blizu.js: the ground darkens by the objects)
       if (ao) {
         sh.uniforms.aoM = { value: ao.tex }; sh.uniforms.aoT = { value: ao.T }; sh.uniforms.aoP = { value: ao.P };
