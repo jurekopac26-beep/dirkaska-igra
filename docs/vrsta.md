@@ -7,6 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
 | Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
 | Popravek rdečega `main` 16a7687: brskalniški testi v CI po eden (`TEST_BROWSER_JOBS` 1), ponovna namestitev brskalnika ob napaki apt | partyslo | `claude/popravek-main-12-12` | ob vpisu | v delu 12. 12. |
@@ -17,7 +18,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Popravek rdečega `main`: `kariera-pot` (s1-cesta), `keepOut` v world-gore, reference world/perf (Matej 7570662366) | biketraveler | `popravek/rdec-main-10-12` | ob vpisu | v delu 10. 12. |
 | Menijski test razdeljen na tri dele (`menu`, `menu-2`, `menu-3`) | biketraveler | `test/menu-razdelitev` | #1613 | v delu 11. 12. (spoj z main) |
 | Sakhir, Bahrajn: dodelava po merilu (P1006; prelet pred startom odstranjen, 2.0) | biketraveler | `dodelava/sakhir-merilo` | #1725 | od 9. 12. |
-| Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | ob vpisu | ob vpisu | od 6. 12. |
+| Atlas s pokali na stopnjah (O-28-2), do 15. 12. | biketraveler | `kariera/atlas-izvedba` | #1572 | P905 9. 12.: korak 1 (svet po #1554, pragovi 9/20/33/46, prvenstva 5/6/7) v pregledu. Odprto: križišče krog ali T (vprašanje na #1625). |
 | Chamarel, Mavricij: dan dirke (P992) | biketraveler | `dodelava/chamarel-dan-dirke` | #1714 | v delu 9. 12. |
 | Koror: dan dirke (UKAZ 15.55, `js/world-koror-dan.js`) | jure.kopac26 | `podaljsava/koror` | #1687 | v delu 9. 12. |
 | Dodelava Bathurst (P935): 6 zanimivosti OSM z vrsticami (16 skupaj); daljni razgled opuščen, ni viden iz kamere | biketraveler | `dodelava/bathurst-p935` | #1700 | v pregledu 9. 12. |
@@ -228,6 +229,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 10.30 | #1084 | Garaža: animacije 2 (#546, po 8 ploščah; `garaza/animacije-2`): možnost 1, deli z regala z obema rokama (vzmeti, amortizerji, stabilizatorji, zamašek, dim gum) | biketraveler | osnutek, možnost 1 narejena, svež `main` spojen 3. 12.; `js/garage3d.js` spreminja tudi #1181 (barvanje), kdor gre na `main` drugi, spoji. |
 | 10.27 | #1385 | CI: opis PR (Lastnik, Predaja) in oznaka v-delu (`tools/opis-pr.js`) | biketraveler | Ready 9. 12.; spojen z `main`, testi zeleni. |
 | 10.27 | #1196 | Dodelava proge Luanda, Angola (`dodelava/luanda`) | biketraveler | Matej odobril za Združevanje, ko je CI zelen; pregled 9. 12. (jure.kopac26): komentator brez imena trga po lokalu. |
+| 10.28 | #1573 | Kariera Atlas: tovorni depo in letališče na zemljevidu #1572 (`kariera/atlas-mesta`, na `kariera/atlas-izvedba`) | biketraveler | Ready for review; dirka depoja (11. 12.) in TV snemanje letališča (helikopter, letalo) priklopljena. Ostane: podnaslov P905, angleški zemljevid z #1572. |
 | 10.27 | #673 Prvi zagon: stikalo jezika | Na zaslonu »Prvič na cesti« stikalo Slovenščina · English ob naslovu in slike na vseh izbirah (izbira B, »ok« 28. 11.). | biketraveler (O-2-17) | 9. 12.: svež `main` spojen, ožji krog; ostalo CI, Ready. |
 | 9. 12. | #1557 | Žive meje in zid ob cesti (`realizem/izvedba-zivice`) | biketraveler | Ready for review; `main` spojen, golden world/perf vzet iz `main`, osvežitev samo `golden.yml`. |
 | 10.27 | #1593 | Prelazi: stari sneg poleti, »Sneg 2« privzeto (`realizem/izvedba-sneg`; odločitev 6. 12.) | biketraveler | golden osvežen, s kamere za avtom brez razlike; grafika, pred `main` »ok« na slikah v PR. |
@@ -235,6 +237,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | 9. 12. | #1605 | Dodelava Cusco, Peru (`dodelava/cusco-2`) | biketraveler | slike s 3D modelom odobrene (»Ok, na main«); CI zelen po spojitvi z `main`, Ready for review. |
 | 10.27 | #1578 | Komentator: Termas de Río Hondo, Argentina (`komentator/riohondo`) | biketraveler | Samo `comm` v `riohondo.js`; PREGLED ok. Če #1267 pride prej, na #1578 en sam blok `comm` s `main`. |
 | 10.27 | #1562 | Dodelava proge Bâlea: koče, postaja žičnice, jezero po OSM (`dodelava/balea`, O-28-6) | partyslo | osnutek čaka »ok«; paket S in E narejena (9. 12., `3f94e6c`), spojen svež `main`, ožji krog zelen. |
+| 10.28 | #1088 | Grafika: rezerva telefonskega proračuna Batangas, Río Hondo (`grafika/rezerva-batangas-riohondo-bt`) | croatiadata | osnutek; pogled nespremenjen, zlate vrednosti 2 prog. |
 | 10.27 | #1615 | Zbirka: komentator po progah, 15 prog (`zbirna/komentator`) | biketraveler | spojen svež `main`, rdeči Katu test je že popravljen na `main`; čaka zeleni CI. |
 | 10.28 | #1589 | Zavetrje: tretja možnost »Samo s polnim plinom« v Nastavitvah, privzeto ostane Vklop (`fizika/zavetrje-poln-plin-2`; nadomešča #1062, odločitev 6. 12.) | jure.kopac26 | osnutek; `slip.test.js` 12/12, privzeto do bita kot `main`; pred združitvijo svež `main`. |
 | 10.28 | #663 | Najboljše vožnje: 10 najboljših kronometrov na progo in vreme, deljenje `.rrp` (`najboljse-voznje`) | croatiadata | osnutek, testi zeleni 4. 12. na svežem `main`; »Ready for review« ob mestu med prvima dvema, »Squash and merge«. |

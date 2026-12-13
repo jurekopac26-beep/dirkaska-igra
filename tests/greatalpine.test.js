@@ -159,9 +159,8 @@ for (const rain of [0, 1]) {
 
 // 10. the run from the police: no checkpoint, no building (the chase from the start, the escape over the finish); the patrol cars read POLICE (a
 // generic band); whole runs on autopilot at the easy level end in an escape or an arrest, the autopilot gets away at least once in three
-// promet: false as in police.test.js: the country's traffic-only vehicles (#1649, 2.7-5.4 m) hold the patrol cars up behind them on the narrow road
 {
-  const popts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true, promet: false }, o);
+  const popts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 0, damage: 2, police: true }, o);
   const runs = [11, 12, 13].map(seed => {
     Math.random = seeded(3);
     const r = new C.Race(T, popts({ seed })), P = r.player, pol = r.pol, pc = pol.cars[0];
