@@ -147,7 +147,10 @@
       setC(R.cx + R.vx * g, R.cz + R.vz * g); R.vx *= f; R.vz *= f; moving = Math.abs(R.vx) > .05 || Math.abs(R.vz) > .05;
       if (!moving) R.vx = R.vz = 0;
     }
-    if (R.near) { R.near.fit(W, H, nearBox()); R.r.render(R.near.scene, R.near.cam); R.frames++; return; }   // (the close view instead of the map)
+    if (R.near) {   // (the close view instead of the map; k11, B: its frames averaged, a frame a tick until it has them all)
+      if (R.near.draw) { if (R.near.draw(R.r, W, H, nearBox())) kick(); } else { R.near.fit(W, H, nearBox()); R.r.render(R.near.scene, R.near.cam); }
+      R.frames++; return;
+    }
     place();
     R.r.render(R.scene, R.cam); R.frames++;
     if (moving) kick();
