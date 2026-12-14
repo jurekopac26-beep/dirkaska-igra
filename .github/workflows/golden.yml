@@ -1,0 +1,82 @@
+# Ročna osvežitev zlatih datotek (O-1-18, odločitev uporabnika): odpre izbrano vejo, požene npm ci in npm run golden:update
+# (tests/golden/*.json: golden, races, world, perf) in, če se datoteke spremenijo, commita in pusha na isto vejo.
+# Vhod »pr«: številka pull requesta iz tega repozitorija ali ime veje. Veje main in pull requestov iz forkov ne osvežuje.
+# Zagon: gh api -X POST repos/<lastnik>/<repozitorij>/actions/workflows/golden.yml/dispatches -f ref=main -f 'inputs[pr]=<številka ali veja>'
+# Pozor: push z GITHUB_TOKEN ne sproži drugih potekov (Testi se na veji ne zaženejo sami): po osvežitvi zaženi Testi
+# ročno (workflow_dispatch) na tej veji.
+name: Osvežitev golden
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Številka pull requesta ali ime veje'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# ena osvežitev na vejo naenkrat; začeta se konča (ne prekinjaj pisanja datotek in pusha)
+concurrency:
+  group: golden-${{ inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  golden:
+    name: Osvežitev golden
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180   # (golden:update: golden ~11 min, races ~20 min, world in perf po vseh progah; na počasnem stroju do dvakrat toliko)
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - id: veja
+        name: Veja
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          pr=$(printf '%s' "$PR" | sed 's/^#//; s/^[[:space:]]*//; s/[[:space:]]*$//')
+          if printf '%s' "$pr" | grep -Eq '^[0-9]+$'; then
+            ref=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq 'if .head.repo.full_name == "'"$GITHUB_REPOSITORY"'" then .head.ref else "FORK" end')
+            [ "$ref" != FORK ] || { echo "Pull request $pr je iz forka: veje ni mogoče potisniti."; exit 1; }
+          else
+            ref=$pr
+          fi
+          git check-ref-format --branch "$ref" >/dev/null || { echo "Neveljavno ime veje: $ref"; exit 1; }
+          [ "$ref" != main ] || { echo "Veje main ne osvežujem (golden gre na main prek pull requesta)."; exit 1; }
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Veja: $ref" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.veja.outputs.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium   # (world in perf tečeta v Chromium headless shell)
+      - run: npm run golden:update
+        env:
+          TEST_SLOW: 2
+      - id: sprememba
+        name: Spremenjene datoteke
+        run: |
+          git status --porcelain | tee spremembe.txt
+          if [ -s spremembe.txt ]; then echo "spremenjeno=true" >> "$GITHUB_OUTPUT"; else
+            echo "spremenjeno=false" >> "$GITHUB_OUTPUT"; echo "Golden je že sveže: nič za commit." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f spremembe.txt
+      - if: ${{ steps.sprememba.outputs.spremenjeno == 'true' }}
+        name: Commit in push
+        env:
+          REF: ${{ steps.veja.outputs.ref }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m 'golden: osvežitev (Actions)'
+          if ! git push origin "HEAD:refs/heads/$REF"; then
+            git pull --rebase origin "$REF" && git push origin "HEAD:refs/heads/$REF"
+          fi
+          echo "Osvežen golden na veji $REF: $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"

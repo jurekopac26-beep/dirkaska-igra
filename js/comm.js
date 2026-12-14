@@ -200,6 +200,16 @@ const Comm = (() => {
     cpFast: ['Checkpoint {cp}, {delta} seconds up on your best!', 'Green split at checkpoint {cp}! {delta} seconds faster!', 'Checkpoint {cp}. You are {delta} seconds ahead of your record pace!'],
     cpEven: ['Checkpoint {cp}, dead level with your best split!', 'Checkpoint {cp}. Right on your record pace, not a hair in it!'],
     cpSlow: ['Checkpoint {cp}, {delta} seconds down on your best.', 'Split {cp}: {delta} seconds slower. Push on!', 'Checkpoint {cp}. Down by {delta}, find that time!'],
+    // a circuit's time trial (any circuit, Kronometer): alone on the track, laps against the clock
+    introLapTT: ['Welcome to {track}! No rivals today, just you, the clock and an empty track.', 'An empty circuit at {track}. Every lap counts against the clock.', 'Time trial at {track}! Clean laps, and let the clock do the talking.'],
+    goLapTT: ['Green light! The clock is running!', 'And away you go! The track is all yours.', 'Go! Lap one is under way!'],
+    lapFirstTT: ['Lap {cp} done in {time}.', 'That is lap {cp}, {time}. Keep it clean!', 'Lap {cp} in the books, {time}.'],
+    lapFastTT: ['End of lap {cp}, {delta} seconds up on your best run!', 'Lap {cp}. You are {delta} seconds ahead of your record pace!'],
+    lapEvenTT: ['End of lap {cp}, dead level with your best run!', 'Lap {cp}. Right on your record pace!'],
+    lapSlowTT: ['End of lap {cp}, {delta} seconds down on your best run.', 'Lap {cp}. Down by {delta}, find that time!'],
+    lapTTRecord: ['Across the line! A new personal best, {time}!', 'Record run at {track}! {time}!', 'What a drive! New personal best, {time}!'],
+    lapTTEven: ['Across the line in {time}. That is your record to the thousandth!', '{time}, dead level with your best!'],
+    lapTTEnd: ['Across the line in {time}, {delta} seconds off your best.', 'That is the finish. {time}, just {delta} short of the record.', 'Chequered flag. {time}. {delta} seconds to find next time.'],
     summitRecord: ['At the summit! A new personal best, {time}!', 'Record run! {time} to the top of {track}!', 'What a climb! New personal best, {time}!'],
     summitEven: ['At the summit in {time}. That is your record to the thousandth!', '{time} at the top, dead level with your best!'],
     // Pikes Peak: the TV helicopter (its fly-over after Glen Cove, and the escort to the finish)
@@ -219,14 +229,14 @@ const Comm = (() => {
     heliFin: ['And the helicopter is back, escorting you to the summit!', 'The TV chopper picks you up for the final run to the line!', 'Here comes the helicopter again, the cameras follow you home!'],
     summit: ['At the summit in {time}, {delta} seconds off your best.', 'Across the line at the top. {time}, just {delta} short of the record.', "That's the summit. {time}. {delta} seconds to find next time."],
     // time trial on a rally special stage (Ouninpohja): gravel, crests and jumps, a flying finish
-    introStage: ['Welcome to {track}, the most famous stage of the Rally of Finland! Just you, the gravel and the clock.', 'Here we are at the start of {track}. {cps} splits, crest after crest, and nobody to race but the clock.', 'Welcome to {track}! Fast gravel, blind crests and big jumps. Keep it flat!'],
+    introStage: ['Welcome to {track}, the most famous rally stage in Finland! Just you, the gravel and the clock.', 'Here we are at the start of {track}. {cps} splits, crest after crest, and nobody to race but the clock.', 'Welcome to {track}! Fast gravel, blind crests and big jumps. Keep it flat!'],
     // the famous jump (def.jumpRec: Ouninpohja's Yellow House, the record of 57 m; by: an invented driver, never a real one)
     jumpRec: ['{m} metres at {place}! The record there is {rec}, by {by}.', 'Over {place}, {m} metres! {by} flew {rec} here.', '{m} metres through the air at {place}!'],
     jumpPB: ['{m} metres at {place}, your longest jump there!', 'A new personal best at {place}, {m} metres!'],
     jumpBeat: ['{m} metres at {place}! Longer than {by}!', "Unbelievable! {m} metres, beyond {by}'s {rec}!"],
     medal: ['That is a {medal} medal time!', 'And that is worth a {medal} medal!', 'A {medal} medal on this stage!'],
     // the city stage (def.cityStage: Harju): tarmac, gravel and cobbles through the town, the whole of Jyvaskyla watching
-    introCity: ['Welcome to {track}, the city stage of the Rally of Finland, right in the heart of Jyvaskyla!', 'Here we are at {track}. Tarmac, gravel and cobbles, and the whole town is watching!', 'Welcome to {track}! Up the ridge, round the water tower and back into town. {cps} splits, just you and the clock.'],
+    introCity: ['Welcome to {track}, the city rally stage, right in the heart of Jyvaskyla!', 'Here we are at {track}. Tarmac, gravel and cobbles, and the whole town is watching!', 'Welcome to {track}! Up the ridge, round the water tower and back into town. {cps} splits, just you and the clock.'],
     goCity: ['Go! Down the boulevard!', "And you're away! Flat out down the university street!", 'Green light! Listen to that crowd!'],
     goStage: ['Go! Flat out into the forest!', "And you're away! Keep it flat over the crests!", 'Green light! The clock is running!'],
     cpFirstStage: ['Split {cp}, {time}.', 'Through split {cp}. Keep it flat!', 'Split {cp}, {time}. Hold on tight!'],
@@ -481,7 +491,7 @@ const Comm = (() => {
   // news from the world: the Pikes Peak TV helicopter shows up (World's dyn.pk.news: { key, n }, each said once)
   let heliSeen = null;
   function heliNews() {
-    const w = typeof Render !== 'undefined' && Render.world, pk = w && w.dyn && (w.dyn.pk || w.dyn.air), nw = pk && pk.news;   // (the Red Bull Ring's: dyn.air)
+    const w = typeof Render !== 'undefined' && Render.world, pk = w && w.dyn && (w.dyn.pk || w.dyn.air), nw = pk && pk.news;   // (the Styria circuit's: dyn.air)
     if (!nw || nw === heliSeen) return;
     heliSeen = nw; say(nw.key, null, 1, { ttl: 4000 });
   }

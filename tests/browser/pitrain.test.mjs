@@ -17,7 +17,7 @@ try {
   // 1. every track with pits: the pits' wet parts of its world
   const res = [];
   for (const id of PITS) {
-    res.push(await page.evaluate((id) => {
+    res.push(await page.evaluate(async (id) => { await NaloziPodatke.nalozi(id);   // (the scenery data of a track that has its own, Montreal: loaded as the game loads it, js/nalozi-podatke.js)
       const def = Core.TRACKS.find(d => d.id === id), Tr = new Core.Track(def), W = Render.buildWorld(Tr, 1), R = Render.pitWet();
       if (!R) return { id, none: true };
       const P = R.pos, A = R.pw, n = P.length / 3, q = {}, o = { id, n, film: 0, pud: 0, lane: 0, apron: 0, side: 0, deep: 0, down: 0, tri: R.idx.length / 3, ap: R.ap, asph: R.asph };

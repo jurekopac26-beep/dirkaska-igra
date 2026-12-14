@@ -12,6 +12,10 @@
     "golden:update": "node tests/golden.test.js --update && node tests/races.test.js --update && node tests/browser/world.test.mjs --update && node tests/browser/perf.test.mjs --update"
   },
   "devDependencies": {
+    "@capacitor-community/in-app-review": "8.0.0",
+    "@capacitor/android": "8.3.7",
+    "@capacitor/cli": "8.3.7",
+    "@capacitor/core": "8.3.7",
     "peer": "1.0.2",
     "playwright": "1.63.0"
   }
