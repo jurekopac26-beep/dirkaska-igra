@@ -451,7 +451,8 @@
  "dist": {
   "bld": 140,
   "grid": 300,
-  "water": 250
+  "water": 250,
+  "roads": 150
  },
  "allowWays": []
 }

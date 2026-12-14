@@ -265,6 +265,8 @@ def build_world():
     FAR = dict(x0=gf['x0'], z0=gf['z0'], n=n2, cell=gf['cell'] * 2, lo=0, step=2, b64=b64bytes(np.clip(np.round((fh - LAKE) / 2), 0, 255)))
     pl = lambda fl: [round(v, 1) for v in fl]
     KIND_W = {'wall': 0, 'city_wall': 0, 'retaining_wall': 1, 'hedge': 2, 'fence': 3, 'railing': 3, 'handrail': 3, 'guard_rail': 4, 'jersey_barrier': 4}
+    SURF = {'sett': 1, 'cobblestone': 1, 'unhewn_cobblestone': 1, 'stone': 1, 'paving_stones': 2, 'concrete:plates': 2, 'concrete': 3, 'fine_gravel': 4, 'compacted': 4, 'gravel': 4}   # (0 asphalt)
+    tp = os.path.join(HERE, 'zurich-tram.json'); TRAMS = json.load(open(tp)) if os.path.exists(tp) else []   # (tools/zurich/tram.py: the side streets' tram tracks)
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {
@@ -273,7 +275,8 @@ def build_world():
         'out': [[k, v] for k, v in oidx.items()],
         'water': water_rings(x0, z0, x1, z1),
         'walls': [[KIND_W.get(w[0], 3), pl(w[3])] for w in J['walls']],
-        'roads': [[r[0], r[1], r[2], r[3], pl(r[8])] for r in J['roads'] if r[0] not in ('footway', 'path', 'steps', 'cycleway', 'track') or r[3] == 1],
+        'roads': [[r[0], r[1], r[2], r[3], pl(r[8]), SURF.get(r[5], 0)] for r in J['roads'] if r[0] not in ('footway', 'path', 'steps', 'cycleway', 'track') or r[3] == 1],
+        'trams': TRAMS,
         'marks': [[m[0], m[2], round(m[3] * sc), m[4], pl(m[5])] for m in J['landmarks']],
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'lamps': J['lamps'],

@@ -5,7 +5,8 @@
    The 60 m rule: the detailed things only within ~60 m of the road, as far as the chase camera sees them: the town's tall houses in their OSM
    footprints (pastel plaster, window rows, steep brown roofs) from the lake up the hill, the church with the slim spire, a small church, the
    opera house, the art museum and the theatre, the stone quay of the lake, the lime trees, the lamps, the tram's rails and overhead line where
-   OSM's trams run, the concrete blocks and catch fences of a street race, boats along the quay. Farther out only the terrain, the lake to the horizon and
+   OSM's trams run, the concrete blocks and catch fences of a street race, boats along the quay; the side streets out to 150 m as in OSM (their course,
+   width, surface, kerbs, centre lines, tram rails), ending just behind the barriers. Farther out only the terrain, the lake to the horizon and
    the far hills. Only geographic and plain names (no people, events, firms or brands).
    ========================================================================= */
 (function () {
@@ -301,20 +302,57 @@
     const facMat = hjCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     facC.addTo(root, facMat, true, true); gplain.addTo(root, matB, true, true); roofs.addTo(root, matB, true, true);
 
-    /* ---- the other streets within 60 m: asphalt ribbons on the paving (cut away inside the race's barriers) ---- */
+    /* ---- the other streets within 150 m, as OSM has them (everything the chase camera sees between the houses): each at its width (OSM's
+       width, else its lanes × 3.2 m, else by its class), in its surface (asphalt; setts, slabs, concrete, gravel), a kerb each side where
+       no other street meets it, the dashed centre line on the wider two-way streets, the trams' rails (two per track, metre gauge) where
+       OSM's trams run; cut away just behind the race's barriers ---- */
+    let nStreet = 0, nTramS = 0;
     {
-      const gs = new Chunks(256), asp = [0.44, 0.44, 0.45];
-      for (const [hw, lanes, wd, brg, fl] of ZD.roads) {
-        if (brg || /foot|path|cycle|steps|pedestrian|track/.test(hw)) continue;
-        const pts = flat2(fl), W = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 6 : 8.5)) / 2, lift = 0.05 + (crH(pts[0][0], pts[0][1], 4)) * 0.02;
+      const gs = new Chunks(256), SC = [[0.3, 0.3, 0.31], [0.42, 0.39, 0.35], [0.52, 0.5, 0.47], [0.5, 0.5, 0.48], [0.58, 0.53, 0.44]];
+      const CLW = { primary: 12, primary_link: 7, secondary: 10, secondary_link: 6.5, tertiary: 8, tertiary_link: 6, unclassified: 6, residential: 6.5, living_street: 5, service: 3.6, pedestrian: 6, track: 3 };
+      const KERB = [0.68, 0.67, 0.64], LINE = [0.86, 0.86, 0.84], RAILC = [0.56, 0.55, 0.53], REACH = 150;
+      const st = [];
+      for (const [hw, lanes, wd, brg, fl, sf] of ZD.roads) {
+        if (brg || /foot|path|cycle|steps|bridleway/.test(hw)) continue;
+        const pts = flat2(fl); if (pts.length < 2) continue;
+        const ln = parseInt(lanes) || 0, W = (parseFloat(wd) || (ln ? ln * 3.2 + (ln > 1 ? 0.4 : 0.6) : CLW[hw] || 6)) / 2;
+        st.push({ hw, ln, W, sf: hw === 'pedestrian' && !sf ? 2 : sf || 0, pts, lift: 0.05 + crH(pts[0][0], pts[0][1], 4) * 0.02 });
+      }
+      // a 16 m grid of the streets' segments: is a point on some other street (its kerb not drawn there: the street meets it)
+      const GC = 16, grid = new Map(), key = (i, j) => i * 100003 + j;
+      st.forEach((r, n) => { for (let k = 0; k + 1 < r.pts.length; k++) { const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], m = r.W + 1;
+        for (let i = Math.floor((Math.min(ax, bx) - m) / GC); i <= Math.floor((Math.max(ax, bx) + m) / GC); i++) for (let j = Math.floor((Math.min(az, bz) - m) / GC); j <= Math.floor((Math.max(az, bz) + m) / GC); j++) {
+          const q = key(i, j); let a = grid.get(q); if (!a) grid.set(q, a = []); a.push(n, k); } } });
+      const onOther = (x, z, self) => { const a = grid.get(key(Math.floor(x / GC), Math.floor(z / GC))); if (!a) return false;
+        for (let q = 0; q < a.length; q += 2) { if (a[q] === self) continue; const r = st[a[q]], [ax, az] = r.pts[a[q + 1]], [bx, bz] = r.pts[a[q + 1] + 1], ux = bx - ax, uz = bz - az, l2 = ux * ux + uz * uz || 1,
+          t = clamp(((x - ax) * ux + (z - az) * uz) / l2, 0, 1); if (Math.hypot(x - ax - ux * t, z - az - uz * t) < r.W - 0.2) return true; }
+        return false; };
+      const behind = (x, z) => { if (isWater(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < 0.4); };
+      // a strip along the piece (x0, z0)-(x1, z1) between the lateral offsets o0 and o1 (left +), at y above the ground
+      const strip = (g, x0, z0, x1, z1, px, pz, o0, o1, y, c) => {
+        const P = [[x0 + px * o0, z0 + pz * o0], [x0 + px * o1, z0 + pz * o1], [x1 + px * o1, z1 + pz * o1], [x1 + px * o0, z1 + pz * o0]].map(([x, z]) => [x, nrGround(x, z) + y, z]);
+        g.quadUp(P[0], P[1], P[2], P[3], [c, c, c, c]); };
+      st.forEach((r, n) => {
+        const col = SC[r.sf], cl = r.ln >= 2 && r.W >= 3.4 && /primary|secondary|tertiary|unclassified/.test(r.hw); let dash = 0;
+        for (let k = 0; k + 1 < r.pts.length; k++) {
+          const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
+          const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx;
+          for (let t = 0; t < len; t += 3) { const t1 = Math.min(len, t + 3.1), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+            dash += t1 - t; if (nrDist(mx, mz) > REACH || !behind(mx, mz)) continue;
+            const g = gs.get(mx, mz); strip(g, x0, z0, x1, z1, px, pz, r.W, -r.W, r.lift, col); nStreet++;
+            for (const sd of [1, -1]) { const ex = mx + px * sd * r.W, ez = mz + pz * sd * r.W; if (behind(ex, ez) && !onOther(ex, ez, n)) strip(g, x0, z0, x1, z1, px, pz, sd * (r.W + 0.3), sd * (r.W - 0.05), r.lift + 0.1, KERB); }
+            if (cl && dash % 9 < 3.2 && !onOther(mx, mz, n)) strip(g, x0, z0, x1, z1, px, pz, 0.07, -0.07, r.lift + 0.012, LINE);
+          }
+        }
+      });
+      // the trams' tracks in the side streets (tools/zurich/tram.py): two rails 1 m apart, a little above the street
+      for (const fl of ZD.trams || []) { const pts = flat2(fl);
         for (let k = 0; k + 1 < pts.length; k++) {
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
-          const tx = (bx - ax) / len, tz = (bz - az) / len, nx = -tz * W, nz = tx * W;
-          for (let t = 0; t < len; t += 3) { const t1 = Math.min(len, t + 3.2), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-            if (nrDist(mx, mz) > 70 || isWater(mx, mz)) continue; const nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < W + 0.5) continue;
-            const y = (x, z) => nrGround(x, z) + lift, A = [x0 + nx, 0, z0 + nz], B2 = [x0 - nx, 0, z0 - nz], C = [x1 - nx, 0, z1 - nz], D = [x1 + nx, 0, z1 + nz];
-            for (const p of [A, B2, C, D]) p[1] = y(p[0], p[2]);
-            gs.get(mx, mz).quadUp(A, B2, C, D, [asp, asp, asp, asp]); }
+          const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx;
+          for (let t = 0; t < len; t += 4) { const t1 = Math.min(len, t + 4.05), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+            if (nrDist(mx, mz) > REACH || !behind(mx, mz)) continue; const g = gs.get(mx, mz);
+            for (const o of [-0.5, 0.5]) strip(g, x0, z0, x1, z1, px, pz, o + 0.04, o - 0.04, 0.1, RAILC); nTramS++; }
         }
       }
       gs.addTo(root, matV, false, true);
@@ -481,7 +519,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, quays: nQuay, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
