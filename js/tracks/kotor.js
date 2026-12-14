@@ -27,6 +27,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc6d8e8, sun: 0xfff0d8, sunI: 1.24, sky: 0x8fbdee, gnd: 0x565c3e, hemiI: 0.62, tint: [1.02, 1.0, 0.97], sat: 1.08, sunOff: [-88, 80, 36], split: [[0.97, 0.99, 1.05], [1.05, 1.0, 0.94]] },   // Kotor: a clear summer afternoon over the Bay of Kotor, the sun from the west-south-west over the bay and Vrmac (the grey limestone warm in it, the gullies in shade)
     say: 'the Kotor serpentine',
+    zivali: { a: ['goatW', 'sheep', 'donkey', 'fox', 'boar', 'hare'], t: ['beehive', 'trough', 'stumps', 'signPost'], open: true },   // (the herders' goats and sheep on the karst under Lovćen, a donkey, fox, boar and hare in the scrub; the hives and the stone troughs of the villages above the bay — by the region, no OSM points)
     id: 'kotor', name: 'Kotor, Črna gora', theme: 'kotor', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 88,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~184 m; 88: a field of TUR 6x6 with its long fill still has a slot for every car)
     desc: 'Stara cesta iz Kotorja proti Lovćenu: 5 km gostih serpentin nad Kotorskim zalivom v Črni gori. Od 609 m do 862 m po trinajstih lasnicah med kamnitimi podpornimi zidovi, kraškim grmovjem in skalami, mimo dveh razgledišč s pogledom na zaliv in staro mesto. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu in beg pred policijo.',
@@ -41,6 +42,9 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.6, 0.14, 0.06, 0.2, 0], bike: 1200 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICIJA', band: '#1d3f8a', text: '#f4f6f0' }, escTo: 'Na vrh serpentin',   // (and the results of an escape: 'Na vrh serpentin v ...')
+    // the course flyover before a fresh time trial (Render.pkFly; [metres after the start line (-1: the finish), caption]): the two viewpoints over the bay
+    // at hairpins 2 and 6 (OpenStreetMap's tourism=viewpoint, 6 m and 14 m from the road) and Vrmac across the bay from hairpin 10 (the commentator's)
+    fly: [[0, 'START'], [557, 'Razgled na Kotorski zaliv'], [1811, 'Razgled na Kotor'], [3278, 'Pogled na Vrmac'], [-1, 'CILJ']],
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [
       {"n": "Serpentina 1 · 618 m", "d": 203.0, "say": ["Hairpin one, and the climb begins!", "Into the first hairpin above Kotor!"]},
