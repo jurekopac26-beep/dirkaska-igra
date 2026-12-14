@@ -22,6 +22,9 @@
   const CAT_IDS = Core.CATS.map(c => c.id), catIx = (M) => { const i = CAT_IDS.indexOf(M.cat); return i < 0 ? CAT_IDS.length : i; };
   const ORDER = MODELS.filter(M => !M.retired).sort((A, B) => catIx(A) - catIx(B) || (PRICE[A.id] || 0) - (PRICE[B.id] || 0) || (A.id < B.id ? -1 : A.id > B.id ? 1 : 0)).map(M => M.id);
   const model = (id) => MODELS.find(m => m.id === id);
+  const KAMIONI = ['tovornjaki'];   // the categories under »Kamioni«, all the rest under »Avti« (user 14. 12. 2026: titan, kamen, cisterna, zrcalni); change only here
+  const isTruck = (id) => { const M = model(id); return !!M && KAMIONI.includes(M.cat); };
+  const row = (id) => { const t = isTruck(id), r = ORDER.filter(x => isTruck(x) === t); return r.length ? r : ORDER; };   // the cars « » step through: only that half
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile (the 10 older ones as before; the others in turn round the colours by their place in the order)
   // the paint menu's four tabs of four (plate an_barvanje 2/6; the last two with V3's colours) and each colour's few words
@@ -321,7 +324,8 @@
     else if (locked(S.car)) { go.textContent = tr('V polni igri'); go.className += ' lock'; go.dataset.act = 'locked'; }
     else { go.textContent = tr('Kupi · {0}', eur(PRICE[S.car] || 0)); go.className += ' buy'; go.dataset.act = 'buy'; }
     // the cars before and after it: their pictures (as they stand in their colour, half a metre further back), their names to the ear
-    const i = ORDER.indexOf(S.car), pv = ORDER[(i - 1 + ORDER.length) % ORDER.length], nx = ORDER[(i + 1) % ORDER.length];
+    const R = row(S.car), i = R.indexOf(S.car), pv = R[(i - 1 + R.length) % R.length], nx = R[(i + 1) % R.length];
+    { const t = isTruck(S.car), v = $('g-vrsta'); v.dataset.v = t ? 'kamioni' : 'avti'; for (const b of v.children) { b.classList.toggle('on', (b.dataset.act === 'kamioni') === t); b.textContent = tr(b.dataset.act === 'kamioni' ? 'Kamioni' : 'Avti'); } }
     // (a button's picture missing: drawn now, no show playing (the tap's moment, the page opened); else first in the queue, drawn the
     // next frame even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
     const at = (d) => ORDER[(i + d + 2 * ORDER.length) % ORDER.length];
@@ -378,7 +382,7 @@
     return inDrawer(el, t, j) ? 'drw:' + el : null; }
   function openMenu(m) {
     ppOff();
-    const c = C(); if (!c.own) { toast(locked(S.car) ? tr('{0} je na voljo v polni igri.', M().name) : S.rent === S.car ? tr('Najet avto vozi tak, kot je.') : tr('Najprej kupi avto.'), true); return; }
+    const c = C(); if (!c.own && (locked(S.car) || S.rent === S.car)) { toast(locked(S.car) ? tr('{0} je na voljo v polni igri.', M().name) : tr('Najet avto vozi tak, kot je.'), true); return; }   // (a car not bought: the menu opens too, as for one bought; its button says »Najprej kupi avto.« when pressed: user 14. 12. 2026)
     menu = m; if (!menu.sel) menu.sel = has(c, m.el) && m.el !== 'barva' ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0]; if (menu.tab == null) menu.tab = menu.sel[0];
     $('g-low').classList.add('hide'); drawMenu(); requestAnimationFrame(() => { if (menu) $('g-menu').classList.add('on'); });
   }
@@ -447,7 +451,7 @@
   // buying the chosen option: paid, fitted, the menu closed; the car's upgrade played when one of its four levels changes, else a word
   // that it is done (the paint: the chamber; the service: the arms)
   function buyMenu() {
-    const m = menu, c = C(); if (!m || !c.own) return; const el = m.el;
+    const m = menu, c = C(); if (!m) return; if (!c.own) { toast(tr('Najprej kupi avto.'), true); return; } const el = m.el;   // (the menu of a car not bought looks as for one bought; only its button says so)
     if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (S.money < p) { pay(p); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
     const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
     if (el === 'barva') { const col = m.color != null ? m.color : c.color, p = paintPrice(S.car); if (col === c.color) return; if (S.money < p) { pay(p); return; } closeMenu(); lastCost = p; doPaint(col, true); return; }
@@ -504,7 +508,13 @@
   }
   // (another profile: its car on the table (the same car again: shown at once with its parts and colour, else it drives in))
   function carAgain() { if (G.cur && G.cur.M.id === S.car) G.reshow(spec(S.car)); else G.swap(spec(S.car)); }   // (queued: not over a show that plays)
-  function step(d) { const i = ORDER.indexOf(S.car); pickCar(ORDER[(i + d + ORDER.length) % ORDER.length]); }
+  function step(d) { const R = row(S.car), i = R.indexOf(S.car); pickCar(R[(i + d + R.length) % R.length]); }
+  const vrLast = {};   // the car last seen in each half, to come back to it
+  function vrsta(t) {   // »Avti« (false) or »Kamioni« (true)
+    if (isTruck(S.car) === t) return;
+    vrLast[!t] = S.car; const r = ORDER.filter(x => isTruck(x) === t); if (!r.length) return;
+    pickCar(r.includes(vrLast[t]) ? vrLast[t] : r.find(id => S.cars[id] && (S.cars[id].own || S.rent === id)) || r[0]);
+  }
   // (what a service costs: the items it does (not those as new), their price (more than one: the full service's 15 % off))
   function svcCost(c, ids) { const list = SRV.filter(s => ids.includes(s.id) && srvPrice(s, c, S.car) > 0); return { list, p: fullPrice(list.map(s => srvPrice(s, c, S.car))) }; }
   const condPc = (c) => Math.round((c.cond.clean + c.cond.body + c.cond.engine) / 3 * 100);   // (the state: as the service's menu says it)
@@ -595,7 +605,6 @@
   }
   const zpIds = () => { const o = ORDER.filter(id => S.cars[id].own || S.rent === id); return o.length ? o : ORDER; };
   function zpDraw() {
-    $('g-cmpb').textContent = tr('Primerjaj');
     const el = $('g-zp'); if (!ZP) { el.hidden = true; return; }
     const r = zaProgo(ZP.gravel, zpIds()); if (!r) { el.hidden = true; return; }
     const why = r.why.map(w => tr(w, kwt(r.id))).join(', ');
@@ -643,7 +652,8 @@
       case 'skip': G.skip(); break;
       case 'pp': ppTap(); break;
       case 'coins': toast(tr('Imaš {0}.', eur(S.money))); break;
-      case 'sound': S.sound = !S.sound; save(); G.sound(S.sound); $('g-snd').classList.toggle('mute', !S.sound); break;
+      case 'avti': vrsta(false); break;
+      case 'kamioni': vrsta(true); break;
       case 'lang': S.lang = S.lang === 'en' ? 'sl' : 'en'; save(); setLang(); break;
       case 'reset': if (S.mode === 'game') break; { const g = S.guide, fl = S.flag; S = profile(S.mode); S.demo = true; S.guide = g; S.flag = fl; } save(); closeMenu(); render(); carAgain(); toast(tr('Profil je ponastavljen.')); break;
       case 'demo-off': $('g-demo').classList.add('off'); resize(); break;   // (the buttons at the top higher: the picture fitted again; hidden only till the garage is opened again, not saved: Matej 27. 11. 2026)
@@ -880,7 +890,6 @@
     S = load(); { let P = null; try { if (EMB && parent.__garageNow) P = new URLSearchParams(parent.__garageNow()); } catch (_) { } fromGame(P); } Lang.set(S.lang);
     $('g-demo').classList.remove('off');   // (the MOCKUP row shown on each opening, a demo: false saved before ignored: Matej 27. 11. 2026)
     bind(); markMode();
-    $('g-snd').classList.toggle('mute', !S.sound);
     G.init($('g-gl')); resize();
     G.show(spec(S.car));
     setLang();
@@ -902,7 +911,7 @@
   function embOpen(p) {
     ppDrop();
     S = load(); GAME_CAR = null; fromGame(new URLSearchParams(p || {})); Lang.set(S.lang);
-    $('g-demo').classList.remove('off'); markMode(); $('g-snd').classList.toggle('mute', !S.sound);
+    $('g-demo').classList.remove('off'); markMode();
     closeMenu(); G.show(spec(S.car)); setLang(); resize(); G.sound(S.sound);
     run = true; kick();
     if (!S.guide && !hold) setTimeout(() => guide(0), 400);   // (the guide not seen to its end: from its start, as on the page loaded)

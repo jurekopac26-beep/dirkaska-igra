@@ -217,8 +217,11 @@ try {
     await page.evaluate(() => __garage.buy());
     const u2 = await ui(), toast = await page.evaluate(() => document.getElementById('g-toast').textContent);
     T.check('too little money for it: refused, the money unchanged', u2.money === '11.500' && !u2.S.cars.kaze.own && /Premalo denarja/.test(toast), toast);
-    const m = await tap('rgl:TURBO');
-    T.check('a part of a car not bought tapped: no menu, a word to buy the car first', !m && /Najprej kupi avto/.test(await page.evaluate(() => document.getElementById('g-toast').textContent)), JSON.stringify(m));
+    const m = await tap('rgl:TURBO'), t1 = await page.evaluate(() => document.getElementById('g-toast').textContent);
+    T.check('a part of a car not bought tapped: its menu opens as for a car bought, no word to buy the car first (the user 14. 12. 2026)', !!m && m.el === 'turbo' && !/Najprej kupi avto/.test(t1), JSON.stringify(m) + ' ' + t1);
+    await page.evaluate(() => __garage.buyMenu()); const u3 = await ui(), t2 = await page.evaluate(() => document.getElementById('g-toast').textContent);
+    T.check('its button pressed: nothing bought, the money as it was, a word to buy the car first', u3.money === '11.500' && !u3.S.cars.kaze.own && /Najprej kupi avto/.test(t2), t2);
+    await page.evaluate(() => __garage.closeMenu());
   }
 
   // 3. the veteran's profile: money for any car (the user's wish 9. 11. 2026: the dearest car, every part for it and its paint, up to the
