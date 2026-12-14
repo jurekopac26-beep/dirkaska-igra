@@ -16,6 +16,7 @@ const ids = !a2 || a2 === '10' ? TEN.filter((t) => ids0.includes(t)).concat(ids0
 const secs = +(process.argv[3] || 120), only = process.argv[4] ? process.argv[4].split(',') : null;
 const by = new Map(), all = { n: 0, raw: 0, ev: 0, list: [] };
 const PULSE = (process.env.SUNEK || '0.25,0.55,0').split(',').map(Number);   // (sunek volana: od, do sekund; 1 = s polnim plinom)
+const SEME = +(process.env.SEME || 0);   // (drugo seme = druga vrsta dirk; IZPIS=json: na koncu še vrstica s seštevki po modelih, za umerjanje HITS.raw)
 let now = 0;
 C.HITS.log = (c, amt, k) => {
   if (amt <= 0) return;
@@ -26,7 +27,7 @@ C.HITS.log = (c, amt, k) => {
 };
 // neroden voznik: AI, vsakih 3–8 s (svoja semenska vrsta, ne dirkina) za 0,25–0,55 s volan do konca v eno stran (SUNEK=od,do,plin)
 function clumsy() {
-  const rnd = SIM.seeded(4242); let t1 = 6 + rnd() * 4, t2 = 0, st = 1;
+  const rnd = SIM.seeded(4242 + SEME); let t1 = 6 + rnd() * 4, t2 = 0, st = 1;
   return (C2, race, k) => { const P = race.player, t = k * SIM.DT, stuck = P.stuckT > 3 || P.wrongT > 3;
     if (stuck) race.rescue(P);
     if (t >= t1 && !t2) { t2 = t + PULSE[0] + rnd() * (PULSE[1] - PULSE[0]); st = rnd() < 0.5 ? -1 : 1; }
@@ -39,7 +40,7 @@ for (const tid of ids) {
   const cars = C.MODELS.filter((m) => !only || only.includes(m.id));
   {
     for (const pm of cars) {   // (vsak izbrani model enkrat za volanom; tekmeci so dirkini)
-      Math.random = SIM.seeded(77);
+      Math.random = SIM.seeded(77 + SEME);
       const race = SIM.makeRace(C, tid, (C2, tt) => Object.assign(SIM.SETUPS.race.opts(C2, tt, SIM.PHYSICS), { playerModel: pm, laps: 99 }));
       const n = Math.round(secs / SIM.DT), drive = clumsy();
       for (let k = 1; k <= n; k++) { now = k * SIM.DT; for (const c of race.cars) { c.hitWall = 0; c.hitCar = 0; c.hitDebris = 0; if (c.dmg > 0.6) race.repairCar(c); } SIM.stepRace(C, race, k, drive); }
@@ -55,3 +56,4 @@ const tot = rows.reduce((s, r) => ({ n: s.n + r.n, ev: s.ev + r.ev, d: s.d + r.d
 all.list.sort((a, b) => a - b);
 console.log('skupaj: povprečen surov udarec ' + (all.raw / all.n * 100).toFixed(2) + ' %, srednji ' + (all.list[all.list.length >> 1] * 100).toFixed(2) + ' % (HITS.avg ' + (C.HITS.avg * 100).toFixed(1) + ' %), udarcev do uničenja ' + (tot.n / tot.d).toFixed(0) + ', trkov ' + (tot.ev / tot.d).toFixed(0)
   + '; povprečje po avtih ' + (rows.reduce((s, r) => s + r.hits, 0) / rows.length).toFixed(0));
+if (process.env.IZPIS === 'json') console.log(JSON.stringify(Object.fromEntries([...by.entries()].map(([id, r]) => [id, { n: r.n, raw: r.raw, dmg: r.dmg, ev: r.ev }]))));
