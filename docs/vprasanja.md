@@ -439,3 +439,12 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+
+## trki-608-policija
+
+14. 12. 2026 (Trki #608, biketraveler). Po spoju svežega `main` (`ee40a6d`) v `trki/realizem` je rdeč `tests/vleka-privzeta.test.js`: »v treh lovih vsaj dva pobega« (Chapman's Peak, lahko, semena 11, 12, 13) da 0/3 pobegov (pred spojem 3/3). Ni napaka spoja: isti lovi na samem `main` dajo 1/3 (seme 13 ujet po 43 s kot na veji); z drugimi semeni na veji 6/9 pobegov (14 ujet, 15 pobeg, 16 pobeg, 17 ujet, 18 pobeg, 19 ujet, 20 pobeg, 21 pobeg, 22 pobeg). Slik ni (samo številke testa).
+
+- **Vprašanje `trki-608-policija-semena`:**
+  1. nova semena 15, 16, 18, meja »vsaj dva pobega« ostane (priporočeno; kot pri `slip` in `medvode`)
+  2. semena ostanejo, meja pade na »lov se razplete« (brez števila pobegov)
+  3. ne spreminjaj testa; seja Policija pregleda, zakaj je po `main` pobegov manj (na »lahko« 6 od 12)
