@@ -4,7 +4,7 @@ Samo slika: posnetek garaže s telefona, urejen z izrisom kopije igre. **Brez ko
 
 ## Na kratko
 - Naloga (sporočilo 1): uredi `in/phone_1080x2340.jpg`, ne riši na novo; vse, česar uporabnik ne omeni, ostane enako do piksla; izhod 1080×2340 in 2160×4680 (PNG z ICC `ph/out/srgb.icc`); besedilo v slovenščini.
-- Narejeno: sporočila 1–34 in novi sporočili 14. 12. zvečer (postavitev, zaprti predali v dveh vrstah, tri naprave za čiščenje na tleh, sesalnik z brisalcem, prehod pod omarico; nagib predalov; ravni regali, enobarvna podlaga nad regali, brez gumbov »Primerjaj« in zvok, stanja po dotiku; osvetlitev dela; gumb »Avti | Kamioni«).
+- Narejeno: sporočila 1–34 in novi sporočili 14. 12. zvečer (postavitev, zaprti predali v dveh vrstah, tri naprave za čiščenje na tleh, sesalnik z brisalcem, prehod pod omarico; nagib predalov; ravni regali (možnost; izbrani so zasukani, odločitev 7), enobarvna podlaga nad regali, brez gumbov »Primerjaj« in zvok, stanja po dotiku; osvetlitev dela; gumb »Avti | Kamioni«).
 - Potrjeno 13. 12.: prehod 1, temna podlaga (`out_ph/final_m32/garaza_1080x2340_prehod_1_temna_podlaga.png`).
 - Potrjeno 14. 12. (sporočilo 33, izbira na tabli): različica 1, nagib vrst zaprtih predalov 20,63° (`out_ph/final_m33/garaza_1080x2340_predali_nagib_20_63.png`, `garaza_2160x4680_predali_nagib_20_63.png`); to je osnova za sporočilo 34.
 - Sporočilo 33 (dobesedno): »Zaprti predali gledajo prevec navzdol niso v isti poziciji kot gumbi«.
@@ -18,21 +18,46 @@ Samo slika: posnetek garaže s telefona, urejen z izrisom kopije igre. **Brez ko
 2. Stanja po kliku samo »kot kupljen avto«, tri slike: luči → meni žarometov (ali zadnjih luči), šipa → odprta vrata z menijem vrat, spojler → meni krila; obvestila »Najprej kupi avto.« ne pripravljamo in o stanjih ne sprašujemo.
 3. Ob ~19.05 »Zdaj, potrjeni del«: potrjeno sliko (prehod 1, temna podlaga, nagib 20,63°), odgovore na table sporočila 34 in novi sporočili 14. 12. zvečer prenese v kodo igre **nova seja** (ne ta veja; glej »Za kodo igre«). O-28-3 velja tudi za kodo garaže; dovoljen je en osnutek PR za predogled kljub meji 100 odprtih PR; v `main` ne gre. Šest starih odločitev doda pozneje.
 4. Gumba (tabla `out_ph/prev/m34_gumba.png`): »ok«, gumba »Primerjaj« in zvok ostaneta izbrisana.
+5. Glava na slikah po dotiku (luči, šipa, spojler) ostane kot na fotografiji, z napisom »Najprej kupi ali najemi avto«; ne spreminjaj je in o njej ne sprašuj.
+6. Podlaga nad regali: A (enobarvna temno modra, 17, 25, 50; krila z oznakami na zgornji polici ostanejo).
+7. Regali: ob sliki »Zdaj (potrjeno 14. 12.): krajna regala zasukana« uporabnik dobesedno: »Uporabi tole zasukano«. Krajni regali ostanejo zasukani (25,8°) kot na potrjeni sliki; sporočilo 34 o ravnih regalih ne velja (brez `ra=0`, `rs=0.94` in niše v steni). Velja: zasukani regali + podlaga A + brez gumbov »Primerjaj« in zvok.
+8. Vprašanje o temnih tleh po dotiku je umaknjeno (`klik_sipa_tla` ostane samo kot slika).
+9. Predogled in mašina (uporabnik, dobesedno): »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena tako da vidis kako bo izgledalo ce jih kupis. Ko kliknes kupi pa jih masina zamenja«. Izbrana možnost se pokaže na avtu, za vseh 5 delov; mašino ob »Kupi« (2–3 možnosti) nariše nova seja. Novih vozil ne dodajamo (kamioni samo iz igre).
 
 ## Odprte odločitve
-Odgovore na regale, podlago in dotik Matej zapiše novi seji. Slike vseh možnosti: »Končne slike po možnostih«.
-- Regali (`out_ph/prev/m34_regali.png`): 1 = ena ravna vrsta v sedanji velikosti (privzeto), 2 = ravna vrsta, pomanjšana, vidita se njena konca.
-- Podlaga nad regali (`out_ph/prev/m34_podlaga.png`): A = krila z oznakami ostanejo (privzeto), B = krila z oznakami odstranjena.
-- Po dotiku (`out_ph/prev/m34_klik.png`: luči, šipa, spojler): »tako« ali »temna tla« (tla pod avtom potemnjena; primer `klik_sipa_tla`, ni na tabli).
-- Osvetlitev dela (5 slik `osvetli_*`) in gumb »Avti | Kamioni« (`vozila_avti`, `vozila_kamioni`): potrditev z »ok«.
+Regali, podlaga in tla po dotiku so odločeni oziroma umaknjeni (odločitve 6–8). Vprašanja s slikami samo prek Mateja (glej »Na kratko«). Slike dosedanjih možnosti: »Končne slike po možnostih«.
+- Osvetlitev dela (5 slik `osvetli_*`) in gumb »Avti | Kamioni« (`vozila_avti`, `vozila_kamioni`): potrditev z »ok« (slike so na ravni vrsti, osnova 1A; nova seja jih prenese na zasukano osnovo).
+- Spojler po dotiku: 3 možnosti (nariše nova seja, naloga 4).
+- Mašina, ki ob »Kupi« zamenja del: 2–3 možnosti (nova seja, naloga 5).
+- »Kamioni«: samo kategorija `tovornjaki` (titan, kamen, cisterna, zrcalni; tako je zdaj) ali še goljat, gozdar, tur (naloga 6).
 - Šest starih: sesalnik A/B/C (osnova je A); zaprti predali v dveh vrstah; oblika predalov A; 3D s prozornim avtom; obrobljen »CLASSIC VIEW«; vrata z barvno obrobo (slike: glej »Na kratko«).
 
 ## Predaja (5 vrstic; stanje 14. 12. zvečer, seja jure.kopac26)
 1. Veja: `skice/garaza-slika` (prevzeto z `ccr-9dead838-jjrc02`).
 2. PR: ni; za kodo igre nova seja odpre en osnutek PR za predogled (ne v `main`); ta veja ne gre v `main`.
-3. Narejeno: sporočili 33 in 34 (izhodi `out_ph/final_m33/`, `out_ph/final_m34/`, table `out_ph/prev/m33_*.png`, `m34_*.png`); osvetlitev dela, 5 slik (c98ef27); gumb »Avti | Kamioni«, 2 sliki (a8dcb86); dotik šipe s temnimi tlemi v obeh velikostih (6b1cc75 in commit tega README); najdene slike vrat; README (postavitev z veje, ukazi po vrsti, delo za kodo).
-4. Naslednje: koda potrjenega dela (nova seja; glej »Za kodo igre«), nato šest starih odločitev.
-5. Odprte odločitve: regali 1/2, podlaga A/B, dotik »tako«/»temna tla«, potrditev osvetlitve in gumba »Avti | Kamioni«; šest starih (glej »Odprte odločitve«).
+3. Narejeno: sporočili 33 in 34 (izhodi `out_ph/final_m33/`, `out_ph/final_m34/`, table `out_ph/prev/m33_*.png`, `m34_*.png`); osvetlitev dela, 5 slik (c98ef27); gumb »Avti | Kamioni«, 2 sliki (a8dcb86); dotik šipe s temnimi tlemi v obeh velikostih (6b1cc75, 6921c54); najdene slike vrat; README (postavitev z veje, ukazi po vrsti, delo za kodo; pozna Matejeva sporočila 14. 12., ki so v sejo prišla šele ob 22.48: odločitve 5–9, »Naloge za novo sejo«, recept `klik_spojler`). Skripte: `ph/m33/`, `ph/m34/` (glej »Skripte, vhodi in potrjene slike«).
+4. Naslednje: nova seja najprej »Naloge za novo sejo« (1 vrata Jeklena na Kolibriju, 2 glavna slika: zasukani regali + A + brez gumbov, nato 3–6), potem koda (»Za kodo igre«), nato šest starih odločitev.
+5. Odprte odločitve: potrditev osvetlitve in gumba »Avti | Kamioni«, 3 možnosti spojlerja, mašina ob »Kupi«, »Kamioni« (4 ali 7 vozil); šest starih (glej »Odprte odločitve«).
+
+## Naloge za novo sejo (Matej, 14. 12. zvečer; pred kodo igre)
+Vsako sliko commitaj in pushaj sproti, pot javi Mateju (`send_message` na `@parent`). Ozadje novih slik: zasukani regali + podlaga A + brez gumbov »Primerjaj« in zvok (odločitve 4, 6, 7), torej osnova `m33_zt20` (brez `ra` in `wall`) s `k=` / `g=` iz `m34_zk` / `m34_zg` (naloga 2).
+1. **Najprej vrata po dotiku na Kolibriju.** Uporabnik (dobesedno): »Pokaži sliko vrat po kliku na jeklena« in »Naredi slike za kalibri on ima ze vse dele avtov narejene« (to je Kolibri). Avto `js/cars/kolibri.js` in deli `js/deli/{spredaj,bok,zadaj,streha,barve,skriti}.js` so že v kopiji 09c18d5 (`game_k33`; enak seznam datotek je na `main` ee40a6d, novejše različice primerjaj s svežim `main`). Barva ne črna ali zelo temna. Slika: zavihek Jeklena, izbrana »Jeklena, nadomestna«, vrata na avtu že jeklena (predogled), osvetljena samo vrata, vse drugo zatemnjeno (kavelj `hl` kot `m34_h_vrata`, `{"ranges":["doorR"]}`); meni in glava kot `klik_sipa_tla`; 1080×2340 (2160×4680 pozneje). Točke dotika za Kolibri izmeri znova (pri avtu ris: vrata `[185,266]`, krilo `[50,232]`); zavihek in ploščico nastavita `tab` / `sel` v meniju in `click.tile` v izrisu (`post34.js` 81). Glavna potrjena slika (avto ris) ostane.
+2. **Glavna slika: zasukani regali + A + brez gumbov**, 1080×2340 (`final34.py` naredi še 2160×4680). Ukazi niso preizkušeni; `m33_zt20` je osnova iz koraka 1 v »Ukazi po vrsti«:
+```sh
+node ph/m33/run33.mjs m34_zk hi '{"post":"@ph/m34/post34.js","postArg":{"bg":"k","keep":[53,21,20]},"q":{"zt":"20.63","ztc":"0,3.7943245660988767,8.109723736048965"}}'
+node ph/m33/run33.mjs m34_zg hi '{"post":"@ph/m34/post34.js","postArg":{"bg":"g","keep":[53,21,20]},"q":{"zt":"20.63","ztc":"0,3.7943245660988767,8.109723736048965"}}'
+venv/bin/python -I ph/m34/comp34.py ph/m33/f/m33_zt20/ _zA ph/m34/o/zA/ bg=keep k=ph/m33/f/m34_zk/ g=ph/m33/f/m34_zg/ btn=0
+venv/bin/python -I ph/m34/final34.py ph/m34/o/zA _zA m33_zt20 _regali_zasukani_A out_ph/final_m34/
+```
+3. Ostali deli po dotiku na Kolibriju (luči, spojler, platišča, ogledala), vsak s predogledom izbrane možnosti iz pravih delov igre; če dela ni ali ni jasno, Mateju 2–3 možnosti s slikami.
+4. **Spojler po dotiku, 3 možnosti.** Uporabnik (dobesedno): »Naredi kako izgleda ko kliknes spojler. 3 razlicne moznosti.« Osnova: osvetljen samo spojler s predogledom na avtu (recept spodaj).
+5. **Mašina ob »Kupi«, 2–3 možnosti s slikami** (odločitev 9, citat tam).
+6. **Kamioni**: samo vozila, ki so že v igri. V kopiji 09c18d5 so v kategoriji `tovornjaki` štiri: titan, kamen, cisterna, zrcalni (`ph/m34/vozila/bar_kamioni_lo/info.json`, `lorries`; filter `ph/m34/vozila34.mjs` 32); goljat, gozdar in tur so v igri, a ne v `tovornjaki`. Preveri še svež `main`; ali jih »Kamioni« pokaže, odloči uporabnik prek Mateja.
+
+**Recept `klik_spojler`** (nova seja ga spremeni za 3 možnosti):
+- Izris in kamera: `rp m34_c_krilo hi; rp m34_c_krilok hi`; kavelj `{"wall":{"back":{}},"click":{"tap":[50,232]}}` (dotik v CSS pikslih platna 384×832 zadene `car:el` `krilo`; kamero premakne igra sama, izris počaka, da se umiri), `krilok` ima še `"bg":"k","keep":[53,21,20]`; za zasukano osnovo v `ph/m34/f/<ime>/opt.json` odstrani `"ra":"0"` in `"wall"`.
+- Meni: `node ph/m34/menu34.mjs krilo <lo|hi> '{"el":"krilo","sel":[0,0],"tab":0,"part":null,"car":true,"key":null,"panel":false}'` → `ph/m34/menu/krilo_{lo,hi}/` (`tab` zavihek, `sel` ploščica; izbira na avtu v izrisu `click.tile`, `post34.js` 81; ali igra izbiro pokaže na avtu, ni preverjeno). Sestava, en ukaz za 1080×2340 in 2160×4680: `venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_c_krilo/ _klik_spojler out_ph/final_m34/ bg=keep k=ph/m33/f/m34_a1k g=ph/m33/f/m34_a1g kk=ph/m33/f/m34_c_krilok btn=0 u=7.14,10.5,21.0 low=0 menu=ph/m34/menu/krilo` (`u` = podlaga ob meniju na 42 % svetlosti, kot zatemnitev `DIM` v igri, k 0,58; `low=0` skrije spodnjo vrstico kot igra ob meniju; na zasukani osnovi `k=ph/m33/f/m34_zk g=ph/m33/f/m34_zg`).
+- Obroba krila: `comp34.py` je ne riše (v skriptah je ni). Osvetljen samo spojler, vse drugo zatemnjeno: izris `m34_h_krilo` (`"hl":{"el":"krilo"}`), meni `krilo_bot`, korak 6 v »Ukazi po vrsti«.
 
 ## Za kodo igre (nova seja; odločitev 14. 12., točka 3)
 Vrstice so iz kopije `game_k33/js/garage3d.js` (v izvirniku 09c18d5 so drugje: `rglBays` 3444, `DIM` 4277, `dimMask` 4284, `tapMark` 4292, `camFit` 4492). Vse spremembe kopije pokaže diff iz »Postavitev delovne mape«.
@@ -45,11 +70,11 @@ Vrstice so iz kopije `game_k33/js/garage3d.js` (v izvirniku 09c18d5 so drugje: `
 - `pcz=1` (omarica s predali): `PCK` (3912; `pco` odprti predali, `pcf` podnožje), `patch25.py` in `ph/m28/patch28.py`.
 - `zp=1`, `zh=6`, `zk=0.8`, `zg=1.3`, `zn=0.132`, `zm=0.055`, `zi=0.14` (zaprti predali v dveh vrstah): `ZQ` / `ZP` (4169), `zpBuild` (4170), `patch28.py` (pomen parametrov v glavi skripte).
 - `zt=20.63`, `ztc=0,3.7943245660988767,8.109723736048965` (nagib vrst predalov): `ZT` / `ZC` (4171–4172), `ph/m33/patch33.py`.
-- Izbrana možnost sporočila 34 (regali): 1 = `ra=0` (3451, `patch33.py`), 2 = še `rs=0.94` (`rglBays`).
+- Regali (odločitev 7): krajni regali ostanejo zasukani (25,8°) kot v igri; `ra` (3451, `patch33.py`) in `rs=0.94` (`rglBays`) se ne uporabita.
 - `proga=Jezero`, `car=ris`, `color=1c5fd6`: samo izbira za izris.
 
 **Samo v izrisu** (kavlji ob izrisu; v kopiji igre jih ni):
-- Niša v zadnji steni: `ph/m34/post34.js` `wall` (12); v igri mora biti stena desno ~0,45 m bolj zadaj (stena pri z = −4,988, hrbet regala do z ≈ −5,43) ali vrsta premaknjena.
+- Niša v zadnji steni: `ph/m34/post34.js` `wall` (12); ni potrebna (odločitev 7, regali ostanejo zasukani). Samo za ravno vrsto bi morala biti v igri stena desno ~0,45 m bolj zadaj (stena pri z = −4,988, hrbet regala do z ≈ −5,43) ali vrsta premaknjena.
 - Stanja po dotiku (kupljen avto): `post34.js` `click` (65; dotik prek `__garage.onTap`); meni zajame `ph/m34/menu34.mjs`.
 - Osvetlitev dela: `post34.js` `hl` (83–143; kopije mrež dela na plasti 6, zatemnitev `Garage3D.dim`); v igri razširi `dimMask`.
 - Temna tla pod avtom: `post34.js` `floorDim` (72, 140).
@@ -66,7 +91,12 @@ Vrstice so iz kopije `game_k33/js/garage3d.js` (v izvirniku 09c18d5 so drugje: `
 - Presaditev na potrjeno sliko: `ph/m34/final34.py` (vrstice 0–1199 pri 1×).
 
 **Mesta v igri (09c18d5)**: `js/garage.js` 23 (`ORDER`), 439–444 (spodnji meni), 555 (`onTap`), 598 (»Primerjaj«), 609–610 (`cmpOpen`, `cmpClose`), 646 (`case 'sound'`), 883 in 905 (`g-snd`); `garaza.html` 44 (`g-snd`), 48 (`g-tools`, `g-cmpb`); `js/lang.js` 665 (»Primerjaj«); `css/garage.css` 120–122 (`.g-snd`); `js/garage3d.js` `dimMask` 4284.
-- Kamioni: kategorija `tovornjaki` je v podatkih modelov (v `garage.js` tega niza ni); v sliki je kabina kamiona odrezana (`camFit`), krila so v barvi vozila, zaslona monitorjev ostaneta enaka.
+- Kamioni: kategorija `tovornjaki` je v podatkih modelov (v `garage.js` tega niza ni); v sliki je kabina kamiona odrezana (`camFit`), krila so v barvi vozila, zaslona monitorjev ostaneta enaka. V kopiji 09c18d5 so v `tovornjaki` titan, kamen, cisterna, zrcalni (`ph/m34/vozila/bar_kamioni_lo/info.json`, `lorries`); goljat, gozdar, tur niso (odprta odločitev).
+
+**Novo za kodo (pozna sporočila 14. 12.; najprej slike in odločitev, nato koda)**:
+- Predogled: ob izbiri možnosti v meniju dela (vrata, luči, spojler, platišča, ogledala) se izbrana možnost takoj pokaže na avtu, še pred nakupom (odločitev 9).
+- »Kupi«: del na avtu zamenja mašina (animacija); obliko izbere uporabnik med 2–3 možnostmi (naloga 5).
+- Kot na slikah po dotiku: meni dela se odpre tudi pri nekupljenem avtu, brez obvestila »Najprej kupi avto.«, glava ostane »Najprej kupi ali najemi avto« (odločitvi 2 in 5; če to za igro ni jasno, vprašaj prek Mateja).
 
 ## Postavitev delovne mape (z veje, brez začasne mape)
 V klonu repozitorija; `$W` je absolutna pot zunaj klona (`git checkout skice/garaza-slika` je potreben samo za commit končnih slik).
@@ -96,7 +126,7 @@ Izris `hi` (2160×4680) traja ~90–100 s, `lo` ~30 s; izris gre v `ph/m33/f/<im
 rp() { # rp <ime> <lo|hi>: ponovi izris iz ph/m34/f/<ime>/opt.json (titan: brez barve)
   node ph/m33/run33.mjs "$1" "$2" "$(python3 -I -c 'import json,sys;o=json.load(open(sys.argv[1]));o["q"].setdefault("color",None);print(json.dumps(o))' ph/m34/f/$1/opt.json)"
 }
-r() { # r <ime> <lo|hi> '<postArg>' ['<dodatni q>']
+r() { # r <ime> <lo|hi> '<postArg>' ['<dodatni q>']; doda "ra":"0" (ravna vrsta), za zasukano osnovo ga ne uporabljaj
   node ph/m33/run33.mjs "$1" "$2" "{\"post\":\"@ph/m34/post34.js\",\"postArg\":$3,\"q\":{\"zt\":\"20.63\",\"ztc\":\"0,3.7943245660988767,8.109723736048965\",\"ra\":\"0\"$4}}"
 }
 ```
@@ -144,14 +174,14 @@ Mape `ph/m34/f/m34_a1n*`, `m34_a3*` in `*_lo` so opuščeni poskusi; ne ponavlja
 
 ## Končne slike po možnostih
 Vse v `out_ph/final_m34/` kot `garaza_1080x2340_<oznaka>.png` in `garaza_2160x4680_<oznaka>.png`, s `check_<oznaka>.json` (pri regalih še `spremembe_<oznaka>.png`):
-- Regali 1 / 2 (s podlago A): `regali_ravno_1A` / `regali_ravno_2A`.
+- Regali 1 / 2 (s podlago A): `regali_ravno_1A` / `regali_ravno_2A`; ne veljata (odločitev 7). Zasukani + A: `regali_zasukani_A` (naloga 2, še ni narejena).
 - Podlaga A / B (z regali 1): `regali_ravno_1A` / `regali_ravno_1B`; 2B ni narejena (ukaz spodaj).
-- Po dotiku »tako«: `klik_luci`, `klik_sipa`, `klik_spojler`; »temna tla«: `klik_sipa_tla`.
+- Po dotiku: `klik_luci`, `klik_sipa`, `klik_spojler`; s temnimi tlemi (vprašanje umaknjeno, odločitev 8): `klik_sipa_tla`.
 - Osvetlitev dela: `osvetli_vrata`, `osvetli_luci`, `osvetli_krilo`, `osvetli_platisca`, `osvetli_ogledala`.
 - Avti | Kamioni: `vozila_avti`, `vozila_kamioni`.
 - Table: `out_ph/prev/m34_regali.png`, `m34_podlaga.png`, `m34_gumba.png`, `m34_klik.png`.
 
-Nova osnova iz izbranih možnosti: 1A, 2A in 1B so narejene; za 2B (sestavljeno iz nastavitev 2A in 1B, ni preizkušeno):
+Ravne osnove (ne veljajo več, odločitev 7): 1A, 2A in 1B so narejene; za 2B (sestavljeno iz nastavitev 2A in 1B, ni preizkušeno):
 ```sh
 r m34_a2m hi '{"wall":{"back":{}},"nowing":{"any":true}}' ',"rs":"0.94"'
 r m34_a2mk hi '{"wall":{"back":{}},"nowing":{"any":true},"bg":"k","keep":[53,21,20]}' ',"rs":"0.94"'
@@ -159,7 +189,7 @@ r m34_a2mg hi '{"wall":{"back":{}},"nowing":{"any":true},"bg":"g","keep":[53,21,
 venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_a2m/ _a2Bm ph/m34/o/a2Bm/ bg=keep k=ph/m33/f/m34_a2mk/ g=ph/m33/f/m34_a2mg/ btn=0
 venv/bin/python -I ph/m34/final34.py ph/m34/o/a2Bm _a2Bm m34_a2m _regali_ravno_2B out_ph/final_m34/
 ```
-Dotik, osvetlitev in vozila so narejeni na osnovi 1A. Za drugo osnovo v `ph/m34/f/<ime>/opt.json` izrisov iz korakov 3 in 7 dodaj `"rs":"0.94"` v `q` (2) oziroma `"nowing":{"any":true}` v `postArg` (B) in jih ponovi z `rp`; v korakih 5 in 6 uporabi `k=` / `g=` izbrane osnove (npr. `m34_a2mk`, `m34_a2mg`); v `ph/m34/vozila34.py` (vrstici 23–24) zamenjaj `regali_ravno_1A` in `a1A` z izbrano osnovo.
+Dotik, osvetlitev in vozila so narejeni na osnovi 1A (ravna vrsta, niša). **Izbrana osnova je zdaj zasukani regali + A (odločitev 7)**: v `ph/m34/f/<ime>/opt.json` izrisov iz korakov 3 in 7 odstrani `"ra":"0"` iz `q` in `"wall"` iz `postArg` ter jih ponovi z `rp`; v korakih 5 in 6 uporabi `k=ph/m33/f/m34_zk g=ph/m33/f/m34_zg` (naloga 2); v `ph/m34/vozila34.py` (vrstici 23–24) zamenjaj `regali_ravno_1A` z `regali_zasukani_A` in `a1A` z `zA`. Za drugo ravno osnovo v `ph/m34/f/<ime>/opt.json` izrisov iz korakov 3 in 7 dodaj `"rs":"0.94"` v `q` (2) oziroma `"nowing":{"any":true}` v `postArg` (B) in jih ponovi z `rp`; v korakih 5 in 6 uporabi `k=` / `g=` izbrane osnove (npr. `m34_a2mk`, `m34_a2mg`); v `ph/m34/vozila34.py` (vrstici 23–24) zamenjaj `regali_ravno_1A` in `a1A` z izbrano osnovo.
 
 Velikih vmesnih renderjev, ki jih ukaz iz README ponovi, ne commitaj. Končne slike, table in skripte commitaj.
 
