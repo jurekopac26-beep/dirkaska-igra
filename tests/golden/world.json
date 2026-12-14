@@ -1210,6 +1210,27 @@
    "zaslon-slika:MeshBasicMaterial": "ad0e146d"
   }
  },
+ "zurich": {
+  "meshes": 708,
+  "verts": 1174546,
+  "instances": 1583,
+  "props": 0,
+  "crowd": 7,
+  "world": "bb287cf7",
+  "propsHash": "811c9dc5",
+  "floor": null,
+  "groups": {
+   "-:MeshLambertMaterial": "df4e48bc",
+   "-:MeshPhongMaterial": "5b663034",
+   "crowd:MeshLambertMaterial": "28d67cc1",
+   "ao:MeshBasicMaterial": "aa529175",
+   "tyremarks:MeshBasicMaterial": "5f1b7dff",
+   "roadwear:MeshLambertMaterial": "ac1bc5ef",
+   "brakeBoards:MeshLambertMaterial": "313b5e9e",
+   "life:MeshLambertMaterial": "5b150082",
+   "life:MeshBasicMaterial": "2a27cf77"
+  }
+ },
  "hakone": {
   "meshes": 5300,
   "verts": 5284818,

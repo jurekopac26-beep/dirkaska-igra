@@ -4703,6 +4703,104 @@
    "repairs": 1
   }
  },
+ "zurich/race/cs": {
+  "digest": "59bb825d3a07bbe122826033",
+  "lead": 2424,
+  "car0": [
+   1364.6,
+   -515.08
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "zurich/demo/cs": {
+  "digest": "af369656bbbe3638164d0cb3",
+  "lead": 2520.7,
+  "car0": [
+   1308.61,
+   -605.25
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "zurich/upg/cs": {
+  "digest": "33a1599d48221b76c05a0016",
+  "lead": 2547.8,
+  "car0": [
+   1291.24,
+   -622.71
+  ],
+  "cover": {
+   "dmg": 0,
+   "loose": 0,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "zurich/crash/cs": {
+  "digest": "fbd216a2cad8a6ee3bc52d24",
+  "lead": 2412.4,
+  "car0": [
+   1311.74,
+   -443.21
+  ],
+  "cover": {
+   "dmg": 0.55,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "zurich/formula/cs": {
+  "digest": "3a9bf1cb7862183cac160405",
+  "lead": 2703.6,
+  "car0": [
+   1258.52,
+   -680.14
+  ],
+  "cover": {
+   "dmg": 0.26,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "zurich/lm/cs": {
+  "digest": "ad10fc34093121d6b91050a3",
+  "lead": 2679.1,
+  "car0": [
+   1247.27,
+   -673.51
+  ],
+  "cover": {
+   "dmg": 0.32,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
+ "zurich/car/cs": {
+  "digest": "8e5a9a622f578d85a22cf1ab",
+  "lead": 2417.4,
+  "car0": [
+   1337.26,
+   -477.68
+  ],
+  "cover": {
+   "dmg": 0.43,
+   "loose": 1,
+   "rescues": 0,
+   "repairs": 0
+  }
+ },
  "hakone/race/cs": {
   "digest": "7d50af62bdd1a70eac4fdf2d",
   "lead": 2017.2,

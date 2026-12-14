@@ -2399,6 +2399,56 @@
   "nan": false,
   "digest": "0c600fa158104764a5d226ce"
  },
+ "zurich/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 360.54,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "ff32e82e2687b60ef5853e00"
+ },
+ "zurich/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 422.77,
+  "spins": 0,
+  "walls": 2,
+  "rescues": 0,
+  "nan": false,
+  "digest": "c8acda42b87265438e36f3e1"
+ },
+ "zurich/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 318.67,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "d05cb998f99860a62c90b97a"
+ },
+ "zurich/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 322.82,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "abc947c1db65ca8831ae15ae"
+ },
+ "zurich/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 348.91,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "929fb47a7bfd1b4fc9080e2d"
+ },
  "hakone/cs": {
   "finished": 21,
   "cars": 21,
