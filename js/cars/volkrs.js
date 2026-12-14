@@ -1,4 +1,4 @@
-/* Vehicle 'volk' — VOLK RS: a four-door sports saloon with a turbo six and four-wheel drive (invented; no real model). Signature features:
+/* Vehicle 'volkrs' — VOLK RS: a four-door sports saloon with a turbo six and four-wheel drive (invented; no real model). Signature features:
    1) the tall wing on two uprights over the boot lid, 2) the scoop on the bonnet, 3) the wide arches in the paint over the front and rear
    wheels, a contrast stripe along the lower side, 4) the hexagonal mesh mouth, slim lamps over it, 5) the lamps on the tail's corners,
    two big pipes in the dark diffuser, bronze rims. L 4.78 W 1.92 H 1.42, wheelbase 2.85, overhangs F 0.96 R 0.97 (m). */
@@ -6,7 +6,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'volk', name: 'VOLK RS', cat: 'sportni', ord: 13, drive: 'AWD',
+    id: 'volkrs', name: 'VOLK RS', cat: 'sportni', ord: 13, drive: 'AWD',
     desc: 'Športna limuzina na vsa štiri kolesa: turbo šestvaljnik, visoko krilo in široki blatniki.',
     // the AWD layer of the fast four-wheel-drive cars (OSA R, RIS G) in a bigger saloon: sure out of every corner, a little heavy to turn in
     phys: { mass: 1590, a: 1.35, b: 1.5, kI: 1.15, kw: 360, redline: 7000, idle: 800, gears: [3.2, 2.15, 1.6, 1.25, 1.02, 0.85], final: 3.8, rw: 0.34, cDrag: 0.42, len: 4.78, wid: 1.92, steerMax: 0.7,
@@ -14,7 +14,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.78, kv: 2.1, rmin: 4.4 },
     csp: { bx: 0.1, coast: -0.04, thr: 0.02, liftP: 0.1, pwr: 0.08, out: 1.15, turn: 1.0, w: 1.0, tv: 1.1 },
     stats: { power: 8, grip: 9, weight: 4, drift: 6 },
-    price: 78000, pk: 'open', field: ['volk'],
+    price: 78000, pk: 'open', field: ['volkrs'],
     paint: 0x2f7fe0,   // (light blue: the user's choice 4. 12. 2026, option 1)
     snd: { kind: 'i6', hz: 1.0, turbo: 0.8, loud: 1.1 },
     expect: { t100: [2.72, 3.07], vmax: [222, 238], latG: [2.28, 2.38], d100: [23.0, 24.8] },   // (measured 2.87 / 230 / 2.33 / 23.9)
