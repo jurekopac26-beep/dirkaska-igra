@@ -53,7 +53,7 @@ try {
       const n1 = knocks(2, () => (rnd() * 0.8 - 0.3) * hl, () => -hw); settle(150); take('razbita leva šipa'); void n1;
       const near = shot(at(-0.05 * hl, -hw - 1.5, 1.3), at(-0.05 * hl, 0, 0.9), 40);   // (od blizu takoj po razbitju: pred nadaljnjimi udarci, ki avto zažgejo)
       if (pane === 1) { for (let n = 0; n < 12 && P.dz[2] < 0.42 + 0.31 && P.dmg < 0.9; n++) { Core.applyDamage(P, 0.05, (rnd() * 0.8 - 0.3) * hl, -hw); settle(1); } settle(150); take('leva šipa po nadaljnjih udarcih v bok'); }
-      const n2 = knocks(0, () => hl, () => (rnd() * 2 - 1) * hw * 0.8); settle(150); take('razbit še vetrobran'); void n2;
+      const n2 = knocks(0, () => hl, () => (rnd() * 2 - 1) * hw * 0.8); settle(150); if (P.dmg < 0.7) take('razbit še vetrobran'); void n2;   // (nad 70 % deli odpadajo in avto gori: ta vrstica ne kaže več šipe, zato jo izpustimo; možnost 1 po udarcih v bok)
       const tw = 960, th = 540, c = document.createElement('canvas'); c.width = tw * 3; c.height = out.length * (th + 28); const x = c.getContext('2d'); x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height);
       for (let r = 0; r < out.length; r++) { let q = 0; for (const src of [out[r].a, out[r].b, out[r].c]) { const im = new Image(); await new Promise(z => { im.onload = z; im.src = src; }); x.drawImage(im, q++ * tw, r * (th + 28) + 28, tw, th); }
         x.fillStyle = '#e8eef4'; x.font = 'bold 20px sans-serif'; x.fillText(M.name + ' · ' + out[r].label, 8, r * (th + 28) + 21); }
