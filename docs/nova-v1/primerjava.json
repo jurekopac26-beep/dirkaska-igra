@@ -598,7 +598,7 @@
   {
    "vozilo": "pico",
    "vrsta": "cestni avto (FF)",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRep",
    "meritev": "Spust plina v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -613,7 +613,7 @@
   {
    "vozilo": "pico",
    "vrsta": "cestni avto (FF)",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustKriv",
    "meritev": "Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje)",
    "enota": "×",
@@ -628,7 +628,7 @@
   {
    "vozilo": "pico",
    "vrsta": "cestni avto (FF)",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "zavoraRep",
    "meritev": "Zavora 60 % v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -643,7 +643,7 @@
   {
    "vozilo": "pico",
    "vrsta": "cestni avto (FF)",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRep",
    "meritev": "Poln plin v ovinku (60 km/h): rep ven",
    "enota": "°",
@@ -658,7 +658,7 @@
   {
    "vozilo": "pico",
    "vrsta": "cestni avto (FF)",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRepNizka",
    "meritev": "Poln plin v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -673,7 +673,7 @@
   {
    "vozilo": "pico",
    "vrsta": "cestni avto (FF)",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRepNizka",
    "meritev": "Spust plina v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -1348,7 +1348,7 @@
   {
    "vozilo": "kaze",
    "vrsta": "sportni RWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRep",
    "meritev": "Spust plina v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -1363,7 +1363,7 @@
   {
    "vozilo": "kaze",
    "vrsta": "sportni RWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustKriv",
    "meritev": "Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje)",
    "enota": "×",
@@ -1378,7 +1378,7 @@
   {
    "vozilo": "kaze",
    "vrsta": "sportni RWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "zavoraRep",
    "meritev": "Zavora 60 % v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -1393,7 +1393,7 @@
   {
    "vozilo": "kaze",
    "vrsta": "sportni RWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRep",
    "meritev": "Poln plin v ovinku (60 km/h): rep ven",
    "enota": "°",
@@ -1408,7 +1408,7 @@
   {
    "vozilo": "kaze",
    "vrsta": "sportni RWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRepNizka",
    "meritev": "Poln plin v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -1423,7 +1423,7 @@
   {
    "vozilo": "kaze",
    "vrsta": "sportni RWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRepNizka",
    "meritev": "Spust plina v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -2098,7 +2098,7 @@
   {
    "vozilo": "vortex",
    "vrsta": "sportni AWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRep",
    "meritev": "Spust plina v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -2113,7 +2113,7 @@
   {
    "vozilo": "vortex",
    "vrsta": "sportni AWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustKriv",
    "meritev": "Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje)",
    "enota": "×",
@@ -2128,7 +2128,7 @@
   {
    "vozilo": "vortex",
    "vrsta": "sportni AWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "zavoraRep",
    "meritev": "Zavora 60 % v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -2143,7 +2143,7 @@
   {
    "vozilo": "vortex",
    "vrsta": "sportni AWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRep",
    "meritev": "Poln plin v ovinku (60 km/h): rep ven",
    "enota": "°",
@@ -2158,7 +2158,7 @@
   {
    "vozilo": "vortex",
    "vrsta": "sportni AWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRepNizka",
    "meritev": "Poln plin v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -2173,7 +2173,7 @@
   {
    "vozilo": "vortex",
    "vrsta": "sportni AWD",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRepNizka",
    "meritev": "Spust plina v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -2848,7 +2848,7 @@
   {
    "vozilo": "tiger",
    "vrsta": "GT dirkalnik",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRep",
    "meritev": "Spust plina v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -2863,7 +2863,7 @@
   {
    "vozilo": "tiger",
    "vrsta": "GT dirkalnik",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustKriv",
    "meritev": "Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje)",
    "enota": "×",
@@ -2878,7 +2878,7 @@
   {
    "vozilo": "tiger",
    "vrsta": "GT dirkalnik",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "zavoraRep",
    "meritev": "Zavora 60 % v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -2893,7 +2893,7 @@
   {
    "vozilo": "tiger",
    "vrsta": "GT dirkalnik",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRep",
    "meritev": "Poln plin v ovinku (60 km/h): rep ven",
    "enota": "°",
@@ -2908,7 +2908,7 @@
   {
    "vozilo": "tiger",
    "vrsta": "GT dirkalnik",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRepNizka",
    "meritev": "Poln plin v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -2923,7 +2923,7 @@
   {
    "vozilo": "tiger",
    "vrsta": "GT dirkalnik",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRepNizka",
    "meritev": "Spust plina v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -3598,7 +3598,7 @@
   {
    "vozilo": "formula",
    "vrsta": "formula",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRep",
    "meritev": "Spust plina v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -3613,7 +3613,7 @@
   {
    "vozilo": "formula",
    "vrsta": "formula",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustKriv",
    "meritev": "Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje)",
    "enota": "×",
@@ -3628,7 +3628,7 @@
   {
    "vozilo": "formula",
    "vrsta": "formula",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "zavoraRep",
    "meritev": "Zavora 60 % v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -3643,7 +3643,7 @@
   {
    "vozilo": "formula",
    "vrsta": "formula",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRep",
    "meritev": "Poln plin v ovinku (60 km/h): rep ven",
    "enota": "°",
@@ -3658,7 +3658,7 @@
   {
    "vozilo": "formula",
    "vrsta": "formula",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRepNizka",
    "meritev": "Poln plin v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -3673,7 +3673,7 @@
   {
    "vozilo": "formula",
    "vrsta": "formula",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRepNizka",
    "meritev": "Spust plina v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -4348,7 +4348,7 @@
   {
    "vozilo": "titan",
    "vrsta": "tovornjak",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRep",
    "meritev": "Spust plina v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -4363,7 +4363,7 @@
   {
    "vozilo": "titan",
    "vrsta": "tovornjak",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustKriv",
    "meritev": "Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje)",
    "enota": "×",
@@ -4378,7 +4378,7 @@
   {
    "vozilo": "titan",
    "vrsta": "tovornjak",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "zavoraRep",
    "meritev": "Zavora 60 % v ovinku (100 km/h): rep ven",
    "enota": "°",
@@ -4393,7 +4393,7 @@
   {
    "vozilo": "titan",
    "vrsta": "tovornjak",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRep",
    "meritev": "Poln plin v ovinku (60 km/h): rep ven",
    "enota": "°",
@@ -4408,7 +4408,7 @@
   {
    "vozilo": "titan",
    "vrsta": "tovornjak",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "plinRepNizka",
    "meritev": "Poln plin v ovinku, pomoč Nizka: rep ven",
    "enota": "°",
@@ -4423,7 +4423,7 @@
   {
    "vozilo": "titan",
    "vrsta": "tovornjak",
-   "skupina": "5 Preobračanje",
+   "skupina": "5 Prekrmarjenje",
    "kljuc": "spustRepNizka",
    "meritev": "Spust plina v ovinku, pomoč Nizka: rep ven",
    "enota": "°",

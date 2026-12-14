@@ -28,12 +28,12 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 | 4 Podkrmarjenje | Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko) | × | 0,45 | 0,58 | +0,13 | +29,9 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s | × | 0,26 | 0,25 | -0,01 | -3,1 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s | × | 2,99 | 1,33 | -1,67 | -55,6 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,94 | 0,61 | -3,33 | -84,5 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,34 | 1,21 | -0,14 | -10,2 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 9,95 | 0,00 | -9,95 | -100,0 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,02 | 1,23 | +1,21 | +6050,0 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 0,05 | 0,71 | +0,66 | +1320,0 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 5,56 | 0,65 | -4,91 | -88,3 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,94 | 0,61 | -3,33 | -84,5 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,34 | 1,21 | -0,14 | -10,2 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
+| 5 Prekrmarjenje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 9,95 | 0,00 | -9,95 | -100,0 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,02 | 1,23 | +1,21 | +6050,0 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 0,05 | 0,71 | +0,66 | +1320,0 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 5,56 | 0,65 | -4,91 | -88,3 % |  |  |
 | 6 Stabilnost | Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha) | % | 0,00 | 0,00 | 0,00 | — | < 20 % (pravilo za ESC, sinus z zadržkom) | v cilju |
 | 6 Stabilnost | Sinus z zadržkom: zavrtel | da/ne | ne | ne | — | — |  | enako |
 | 6 Stabilnost | Stopnica volana: prenihaj zasuka | % | 10,70 | 16,10 | +5,40 | +50,5 % |  |  |
@@ -83,12 +83,12 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 | 4 Podkrmarjenje | Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko) | × | 0,44 | 0,62 | +0,18 | +40,8 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s | × | 0,68 | 0,48 | -0,20 | -29,4 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s | × | 3,08 | 1,37 | -1,71 | -55,6 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,44 | 0,40 | -3,04 | -88,4 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,34 | 1,21 | -0,13 | -9,6 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 9,42 | 0,03 | -9,39 | -99,7 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,10 | 2,40 | +2,30 | +2300,0 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 21,01 | 10,60 | -10,41 | -49,5 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 4,45 | 0,45 | -4,00 | -89,9 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,44 | 0,40 | -3,04 | -88,4 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,34 | 1,21 | -0,13 | -9,6 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
+| 5 Prekrmarjenje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 9,42 | 0,03 | -9,39 | -99,7 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,10 | 2,40 | +2,30 | +2300,0 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 21,01 | 10,60 | -10,41 | -49,5 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 4,45 | 0,45 | -4,00 | -89,9 % |  |  |
 | 6 Stabilnost | Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha) | % | 0,00 | 0,00 | 0,00 | — | < 20 % (pravilo za ESC, sinus z zadržkom) | v cilju |
 | 6 Stabilnost | Sinus z zadržkom: zavrtel | da/ne | ne | ne | — | — |  | enako |
 | 6 Stabilnost | Stopnica volana: prenihaj zasuka | % | 11,30 | 12,50 | +1,20 | +10,6 % |  |  |
@@ -138,12 +138,12 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 | 4 Podkrmarjenje | Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko) | × | 0,35 | 0,39 | +0,04 | +10,8 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s | × | 0,33 | 0,39 | +0,06 | +17,4 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s | × | 3,37 | 1,57 | -1,80 | -53,5 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,90 | 0,39 | -3,51 | -90,0 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,35 | 1,21 | -0,14 | -10,2 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 10,03 | 0,34 | -9,69 | -96,6 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,09 | 1,75 | +1,66 | +1844,4 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 0,11 | 6,46 | +6,35 | +5772,7 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 5,17 | 0,45 | -4,72 | -91,3 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,90 | 0,39 | -3,51 | -90,0 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,35 | 1,21 | -0,14 | -10,2 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
+| 5 Prekrmarjenje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 10,03 | 0,34 | -9,69 | -96,6 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,09 | 1,75 | +1,66 | +1844,4 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 0,11 | 6,46 | +6,35 | +5772,7 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 5,17 | 0,45 | -4,72 | -91,3 % |  |  |
 | 6 Stabilnost | Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha) | % | 0,00 | 0,00 | 0,00 | — | < 20 % (pravilo za ESC, sinus z zadržkom) | v cilju |
 | 6 Stabilnost | Sinus z zadržkom: zavrtel | da/ne | ne | ne | — | — |  | enako |
 | 6 Stabilnost | Stopnica volana: prenihaj zasuka | % | 9,20 | 11,00 | +1,80 | +19,6 % |  |  |
@@ -193,12 +193,12 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 | 4 Podkrmarjenje | Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko) | × | 0,41 | 0,45 | +0,04 | +10,7 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s | × | 0,90 | 0,39 | -0,51 | -57,1 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s | × | 3,77 | 1,85 | -1,92 | -50,9 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,81 | 0,18 | -3,63 | -95,3 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,35 | 1,20 | -0,15 | -11,0 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 9,42 | 0,29 | -9,13 | -96,9 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,99 | 3,17 | +2,18 | +220,2 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 21,22 | 10,21 | -11,01 | -51,9 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 4,99 | 0,21 | -4,78 | -95,8 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): rep ven | ° | 3,81 | 0,18 | -3,63 | -95,3 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,35 | 1,20 | -0,15 | -11,0 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
+| 5 Prekrmarjenje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 9,42 | 0,29 | -9,13 | -96,9 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,99 | 3,17 | +2,18 | +220,2 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 21,22 | 10,21 | -11,01 | -51,9 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 4,99 | 0,21 | -4,78 | -95,8 % |  |  |
 | 6 Stabilnost | Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha) | % | 0,00 | 0,00 | 0,00 | — | < 20 % (pravilo za ESC, sinus z zadržkom) | v cilju |
 | 6 Stabilnost | Sinus z zadržkom: zavrtel | da/ne | ne | ne | — | — |  | enako |
 | 6 Stabilnost | Stopnica volana: prenihaj zasuka | % | 6,50 | 3,10 | -3,40 | -52,3 % |  |  |
@@ -248,12 +248,12 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 | 4 Podkrmarjenje | Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko) | × | 0,46 | 0,41 | -0,05 | -11,5 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s | × | 1,34 | 0,36 | -0,98 | -73,0 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s | × | 3,96 | 2,29 | -1,67 | -42,2 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): rep ven | ° | 2,37 | 0,01 | -2,36 | -99,6 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,45 | 1,29 | -0,17 | -11,4 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 0,00 | 0,06 | +0,06 | — |  |  |
-| 5 Preobračanje | Poln plin v ovinku (60 km/h): rep ven | ° | 2,61 | 4,75 | +2,14 | +82,0 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 24,99 | 11,36 | -13,63 | -54,5 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 2,36 | 0,02 | -2,34 | -99,2 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): rep ven | ° | 2,37 | 0,01 | -2,36 | -99,6 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,45 | 1,29 | -0,17 | -11,4 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
+| 5 Prekrmarjenje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 0,00 | 0,06 | +0,06 | — |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku (60 km/h): rep ven | ° | 2,61 | 4,75 | +2,14 | +82,0 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 24,99 | 11,36 | -13,63 | -54,5 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 2,36 | 0,02 | -2,34 | -99,2 % |  |  |
 | 6 Stabilnost | Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha) | % | 0,00 | 0,00 | 0,00 | — | < 20 % (pravilo za ESC, sinus z zadržkom) | v cilju |
 | 6 Stabilnost | Sinus z zadržkom: zavrtel | da/ne | ne | ne | — | — |  | enako |
 | 6 Stabilnost | Stopnica volana: prenihaj zasuka | % | 1,20 | 0,10 | -1,10 | -91,7 % |  |  |
@@ -303,12 +303,12 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 | 4 Podkrmarjenje | Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko) | × | 0,66 | 0,70 | +0,04 | +5,4 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s | × | 0,85 | 0,56 | -0,29 | -33,8 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
 | 4 Podkrmarjenje | Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s | × | 2,28 | 1,33 | -0,95 | -41,8 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): rep ven | ° | 1,22 | 0,42 | -0,80 | -65,6 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,38 | 1,29 | -0,09 | -6,6 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
-| 5 Preobračanje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 1,61 | 0,18 | -1,43 | -88,8 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,08 | 2,61 | +2,53 | +3162,5 % |  |  |
-| 5 Preobračanje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 25,71 | 11,13 | -14,58 | -56,7 % |  |  |
-| 5 Preobračanje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 0,10 | 0,49 | +0,39 | +390,0 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): rep ven | ° | 1,22 | 0,42 | -0,80 | -65,6 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje) | × | 1,38 | 1,29 | -0,09 | -6,6 % |  | krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem |
+| 5 Prekrmarjenje | Zavora 60 % v ovinku (100 km/h): rep ven | ° | 1,61 | 0,18 | -1,43 | -88,8 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku (60 km/h): rep ven | ° | 0,08 | 2,61 | +2,53 | +3162,5 % |  |  |
+| 5 Prekrmarjenje | Poln plin v ovinku, pomoč Nizka: rep ven | ° | 25,71 | 11,13 | -14,58 | -56,7 % |  |  |
+| 5 Prekrmarjenje | Spust plina v ovinku, pomoč Nizka: rep ven | ° | 0,10 | 0,49 | +0,39 | +390,0 % |  |  |
 | 6 Stabilnost | Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha) | % | 0,00 | 0,00 | 0,00 | — | < 20 % (pravilo za ESC, sinus z zadržkom) | v cilju |
 | 6 Stabilnost | Sinus z zadržkom: zavrtel | da/ne | ne | ne | — | — |  | enako |
 | 6 Stabilnost | Stopnica volana: prenihaj zasuka | % | 9,90 | 16,00 | +6,10 | +61,6 % |  |  |

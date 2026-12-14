@@ -19,12 +19,12 @@ pico,cestni avto (FF),4 Podkrmarjenje,podkrmGrad,"Gradient podkrmarjenja, 100 km
 pico,cestni avto (FF),4 Podkrmarjenje,plinKriv,"Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko)",×,0.445,0.578,0.133,29.9,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 pico,cestni avto (FF),4 Podkrmarjenje,plinKrivNizka,"Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s",×,0.255,0.247,-0.008,-3.1,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 pico,cestni avto (FF),4 Podkrmarjenje,zavoraKriv,Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s,×,2.994,1.329,-1.665,-55.6,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-pico,cestni avto (FF),5 Preobračanje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.94,0.61,-3.33,-84.5,,,
-pico,cestni avto (FF),5 Preobračanje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.345,1.208,-0.137,-10.2,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-pico,cestni avto (FF),5 Preobračanje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,9.95,0,-9.95,-100,,,
-pico,cestni avto (FF),5 Preobračanje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.02,1.23,1.21,6050,,,
-pico,cestni avto (FF),5 Preobračanje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,0.05,0.71,0.66,1320,,,
-pico,cestni avto (FF),5 Preobračanje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,5.56,0.65,-4.91,-88.3,,,
+pico,cestni avto (FF),5 Prekrmarjenje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.94,0.61,-3.33,-84.5,,,
+pico,cestni avto (FF),5 Prekrmarjenje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.345,1.208,-0.137,-10.2,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
+pico,cestni avto (FF),5 Prekrmarjenje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,9.95,0,-9.95,-100,,,
+pico,cestni avto (FF),5 Prekrmarjenje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.02,1.23,1.21,6050,,,
+pico,cestni avto (FF),5 Prekrmarjenje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,0.05,0.71,0.66,1320,,,
+pico,cestni avto (FF),5 Prekrmarjenje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,5.56,0.65,-4.91,-88.3,,,
 pico,cestni avto (FF),6 Stabilnost,sinus175,"Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha)",%,0,0,0,,"< 20 % (pravilo za ESC, sinus z zadržkom)",v cilju,
 pico,cestni avto (FF),6 Stabilnost,sinusZavrtel,Sinus z zadržkom: zavrtel,da/ne,false,false,,,,enako,
 pico,cestni avto (FF),6 Stabilnost,stopnicaPrenihaj,Stopnica volana: prenihaj zasuka,%,10.7,16.1,5.4,50.5,,,
@@ -69,12 +69,12 @@ kaze,sportni RWD,4 Podkrmarjenje,podkrmGrad,"Gradient podkrmarjenja, 100 km/h",�
 kaze,sportni RWD,4 Podkrmarjenje,plinKriv,"Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko)",×,0.439,0.618,0.179,40.8,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 kaze,sportni RWD,4 Podkrmarjenje,plinKrivNizka,"Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s",×,0.677,0.478,-0.199,-29.4,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 kaze,sportni RWD,4 Podkrmarjenje,zavoraKriv,Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s,×,3.079,1.366,-1.713,-55.6,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-kaze,sportni RWD,5 Preobračanje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.44,0.4,-3.04,-88.4,,,
-kaze,sportni RWD,5 Preobračanje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.336,1.208,-0.128,-9.6,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-kaze,sportni RWD,5 Preobračanje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,9.42,0.03,-9.39,-99.7,,,
-kaze,sportni RWD,5 Preobračanje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.1,2.4,2.3,2300,,,
-kaze,sportni RWD,5 Preobračanje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,21.01,10.6,-10.41,-49.5,,,
-kaze,sportni RWD,5 Preobračanje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,4.45,0.45,-4,-89.9,,,
+kaze,sportni RWD,5 Prekrmarjenje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.44,0.4,-3.04,-88.4,,,
+kaze,sportni RWD,5 Prekrmarjenje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.336,1.208,-0.128,-9.6,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
+kaze,sportni RWD,5 Prekrmarjenje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,9.42,0.03,-9.39,-99.7,,,
+kaze,sportni RWD,5 Prekrmarjenje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.1,2.4,2.3,2300,,,
+kaze,sportni RWD,5 Prekrmarjenje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,21.01,10.6,-10.41,-49.5,,,
+kaze,sportni RWD,5 Prekrmarjenje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,4.45,0.45,-4,-89.9,,,
 kaze,sportni RWD,6 Stabilnost,sinus175,"Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha)",%,0,0,0,,"< 20 % (pravilo za ESC, sinus z zadržkom)",v cilju,
 kaze,sportni RWD,6 Stabilnost,sinusZavrtel,Sinus z zadržkom: zavrtel,da/ne,false,false,,,,enako,
 kaze,sportni RWD,6 Stabilnost,stopnicaPrenihaj,Stopnica volana: prenihaj zasuka,%,11.3,12.5,1.2,10.6,,,
@@ -119,12 +119,12 @@ vortex,sportni AWD,4 Podkrmarjenje,podkrmGrad,"Gradient podkrmarjenja, 100 km/h"
 vortex,sportni AWD,4 Podkrmarjenje,plinKriv,"Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko)",×,0.353,0.391,0.038,10.8,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 vortex,sportni AWD,4 Podkrmarjenje,plinKrivNizka,"Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s",×,0.333,0.391,0.058,17.4,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 vortex,sportni AWD,4 Podkrmarjenje,zavoraKriv,Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s,×,3.366,1.566,-1.8,-53.5,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-vortex,sportni AWD,5 Preobračanje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.9,0.39,-3.51,-90,,,
-vortex,sportni AWD,5 Preobračanje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.351,1.213,-0.138,-10.2,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-vortex,sportni AWD,5 Preobračanje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,10.03,0.34,-9.69,-96.6,,,
-vortex,sportni AWD,5 Preobračanje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.09,1.75,1.66,1844.4,,,
-vortex,sportni AWD,5 Preobračanje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,0.11,6.46,6.35,5772.7,,,
-vortex,sportni AWD,5 Preobračanje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,5.17,0.45,-4.72,-91.3,,,
+vortex,sportni AWD,5 Prekrmarjenje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.9,0.39,-3.51,-90,,,
+vortex,sportni AWD,5 Prekrmarjenje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.351,1.213,-0.138,-10.2,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
+vortex,sportni AWD,5 Prekrmarjenje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,10.03,0.34,-9.69,-96.6,,,
+vortex,sportni AWD,5 Prekrmarjenje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.09,1.75,1.66,1844.4,,,
+vortex,sportni AWD,5 Prekrmarjenje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,0.11,6.46,6.35,5772.7,,,
+vortex,sportni AWD,5 Prekrmarjenje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,5.17,0.45,-4.72,-91.3,,,
 vortex,sportni AWD,6 Stabilnost,sinus175,"Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha)",%,0,0,0,,"< 20 % (pravilo za ESC, sinus z zadržkom)",v cilju,
 vortex,sportni AWD,6 Stabilnost,sinusZavrtel,Sinus z zadržkom: zavrtel,da/ne,false,false,,,,enako,
 vortex,sportni AWD,6 Stabilnost,stopnicaPrenihaj,Stopnica volana: prenihaj zasuka,%,9.2,11,1.8,19.6,,,
@@ -169,12 +169,12 @@ tiger,GT dirkalnik,4 Podkrmarjenje,podkrmGrad,"Gradient podkrmarjenja, 100 km/h"
 tiger,GT dirkalnik,4 Podkrmarjenje,plinKriv,"Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko)",×,0.41,0.454,0.044,10.7,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 tiger,GT dirkalnik,4 Podkrmarjenje,plinKrivNizka,"Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s",×,0.899,0.386,-0.513,-57.1,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 tiger,GT dirkalnik,4 Podkrmarjenje,zavoraKriv,Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s,×,3.769,1.852,-1.917,-50.9,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-tiger,GT dirkalnik,5 Preobračanje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.81,0.18,-3.63,-95.3,,,
-tiger,GT dirkalnik,5 Preobračanje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.352,1.203,-0.149,-11,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-tiger,GT dirkalnik,5 Preobračanje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,9.42,0.29,-9.13,-96.9,,,
-tiger,GT dirkalnik,5 Preobračanje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.99,3.17,2.18,220.2,,,
-tiger,GT dirkalnik,5 Preobračanje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,21.22,10.21,-11.01,-51.9,,,
-tiger,GT dirkalnik,5 Preobračanje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,4.99,0.21,-4.78,-95.8,,,
+tiger,GT dirkalnik,5 Prekrmarjenje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,3.81,0.18,-3.63,-95.3,,,
+tiger,GT dirkalnik,5 Prekrmarjenje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.352,1.203,-0.149,-11,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
+tiger,GT dirkalnik,5 Prekrmarjenje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,9.42,0.29,-9.13,-96.9,,,
+tiger,GT dirkalnik,5 Prekrmarjenje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.99,3.17,2.18,220.2,,,
+tiger,GT dirkalnik,5 Prekrmarjenje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,21.22,10.21,-11.01,-51.9,,,
+tiger,GT dirkalnik,5 Prekrmarjenje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,4.99,0.21,-4.78,-95.8,,,
 tiger,GT dirkalnik,6 Stabilnost,sinus175,"Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha)",%,0,0,0,,"< 20 % (pravilo za ESC, sinus z zadržkom)",v cilju,
 tiger,GT dirkalnik,6 Stabilnost,sinusZavrtel,Sinus z zadržkom: zavrtel,da/ne,false,false,,,,enako,
 tiger,GT dirkalnik,6 Stabilnost,stopnicaPrenihaj,Stopnica volana: prenihaj zasuka,%,6.5,3.1,-3.4,-52.3,,,
@@ -219,12 +219,12 @@ formula,formula,4 Podkrmarjenje,podkrmGrad,"Gradient podkrmarjenja, 100 km/h",°
 formula,formula,4 Podkrmarjenje,plinKriv,"Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko)",×,0.462,0.409,-0.053,-11.5,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 formula,formula,4 Podkrmarjenje,plinKrivNizka,"Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s",×,1.345,0.363,-0.982,-73,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 formula,formula,4 Podkrmarjenje,zavoraKriv,Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s,×,3.958,2.289,-1.669,-42.2,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-formula,formula,5 Preobračanje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,2.37,0.01,-2.36,-99.6,,,
-formula,formula,5 Preobračanje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.453,1.287,-0.166,-11.4,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-formula,formula,5 Preobračanje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,0,0.06,0.06,,,,
-formula,formula,5 Preobračanje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,2.61,4.75,2.14,82,,,
-formula,formula,5 Preobračanje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,24.99,11.36,-13.63,-54.5,,,
-formula,formula,5 Preobračanje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,2.36,0.02,-2.34,-99.2,,,
+formula,formula,5 Prekrmarjenje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,2.37,0.01,-2.36,-99.6,,,
+formula,formula,5 Prekrmarjenje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.453,1.287,-0.166,-11.4,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
+formula,formula,5 Prekrmarjenje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,0,0.06,0.06,,,,
+formula,formula,5 Prekrmarjenje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,2.61,4.75,2.14,82,,,
+formula,formula,5 Prekrmarjenje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,24.99,11.36,-13.63,-54.5,,,
+formula,formula,5 Prekrmarjenje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,2.36,0.02,-2.34,-99.2,,,
 formula,formula,6 Stabilnost,sinus175,"Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha)",%,0,0,0,,"< 20 % (pravilo za ESC, sinus z zadržkom)",v cilju,
 formula,formula,6 Stabilnost,sinusZavrtel,Sinus z zadržkom: zavrtel,da/ne,false,false,,,,enako,
 formula,formula,6 Stabilnost,stopnicaPrenihaj,Stopnica volana: prenihaj zasuka,%,1.2,0.1,-1.1,-91.7,,,
@@ -269,12 +269,12 @@ titan,tovornjak,4 Podkrmarjenje,podkrmGrad,"Gradient podkrmarjenja, 100 km/h",°
 titan,tovornjak,4 Podkrmarjenje,plinKriv,"Poln plin v ovinku (60 km/h): krivina poti po 1 s (razmerje; < 1 gre na široko)",×,0.662,0.698,0.036,5.4,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 titan,tovornjak,4 Podkrmarjenje,plinKrivNizka,"Poln plin v ovinku, pomoč Nizka: krivina poti po 1 s",×,0.854,0.565,-0.289,-33.8,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
 titan,tovornjak,4 Podkrmarjenje,zavoraKriv,Zavora 60 % v ovinku (100 km/h): krivina poti po 1 s,×,2.283,1.329,-0.954,-41.8,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-titan,tovornjak,5 Preobračanje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,1.22,0.42,-0.8,-65.6,,,
-titan,tovornjak,5 Preobračanje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.377,1.286,-0.091,-6.6,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
-titan,tovornjak,5 Preobračanje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,1.61,0.18,-1.43,-88.8,,,
-titan,tovornjak,5 Preobračanje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.08,2.61,2.53,3162.5,,,
-titan,tovornjak,5 Preobračanje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,25.71,11.13,-14.58,-56.7,,,
-titan,tovornjak,5 Preobračanje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,0.1,0.49,0.39,390,,,
+titan,tovornjak,5 Prekrmarjenje,spustRep,Spust plina v ovinku (100 km/h): rep ven,°,1.22,0.42,-0.8,-65.6,,,
+titan,tovornjak,5 Prekrmarjenje,spustKriv,Spust plina v ovinku (100 km/h): krivina poti po 1 s (> 1 zavije ostreje),×,1.377,1.286,-0.091,-6.6,,,krivina se spremeni tudi samo s hitrostjo: primerjaj prej in potem
+titan,tovornjak,5 Prekrmarjenje,zavoraRep,Zavora 60 % v ovinku (100 km/h): rep ven,°,1.61,0.18,-1.43,-88.8,,,
+titan,tovornjak,5 Prekrmarjenje,plinRep,Poln plin v ovinku (60 km/h): rep ven,°,0.08,2.61,2.53,3162.5,,,
+titan,tovornjak,5 Prekrmarjenje,plinRepNizka,"Poln plin v ovinku, pomoč Nizka: rep ven",°,25.71,11.13,-14.58,-56.7,,,
+titan,tovornjak,5 Prekrmarjenje,spustRepNizka,"Spust plina v ovinku, pomoč Nizka: rep ven",°,0.1,0.49,0.39,390,,,
 titan,tovornjak,6 Stabilnost,sinus175,"Sinus z zadržkom: zasuk 1,75 s po koncu (% vrha)",%,0,0,0,,"< 20 % (pravilo za ESC, sinus z zadržkom)",v cilju,
 titan,tovornjak,6 Stabilnost,sinusZavrtel,Sinus z zadržkom: zavrtel,da/ne,false,false,,,,enako,
 titan,tovornjak,6 Stabilnost,stopnicaPrenihaj,Stopnica volana: prenihaj zasuka,%,9.9,16,6.1,61.6,,,
