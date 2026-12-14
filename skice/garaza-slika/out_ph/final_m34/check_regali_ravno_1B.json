@@ -1,0 +1,252 @@
+{
+ "tag": "_regali_ravno_1B",
+ "composite_after": "ph/m34/o/a1Bm/garaza_*_a1Bm.png",
+ "render_after": "ph/m33/f/m34_a1m",
+ "render_before": "ph/m33/f/m33_zt20",
+ "confirmed": "out_ph/final_m33/garaza_*_predali_nagib_20_63.png",
+ "band_rows_1x": [
+  0,
+  1199
+ ],
+ "bg": {
+  "mode": "keep",
+  "u": [
+   17.0,
+   25.0,
+   50.0
+  ],
+  "shots": [
+   4,
+   4
+  ],
+  "g_median": 123.67,
+  "g_range": [
+   110.0,
+   135.9
+  ],
+  "line_2x": [
+   0.001315,
+   478.46
+  ],
+  "line_1x_at": [
+   239.23,
+   240.65
+  ],
+  "inliers": 2129,
+  "cols_with_body": 2160,
+  "res_max": 2.81,
+  "row_extent_2x": [
+   0,
+   2128
+  ],
+  "region_rows_2x": [
+   0,
+   486
+  ],
+  "changed_px_2x": 1036807
+ },
+ "buttons": false,
+ "q_after": {
+  "rs": 1.1,
+  "zt": "20.63",
+  "ztc": "0,3.7943245660988767,8.109723736048965",
+  "ra": "0"
+ },
+ "graft": {
+  "taken_px_1x": 498584,
+  "taken_px_2x": 1878137,
+  "left_out_1x": {
+   "px": 5146,
+   "bbox": [
+    1200,
+    1869,
+    8,
+    1079
+   ],
+   "max": 23,
+   "px_over_8": 217
+  },
+  "left_out_2x": {
+   "px": 5195,
+   "bbox": [
+    2400,
+    3718,
+    24,
+    2159
+   ],
+   "max": 30,
+   "px_over_8": 1198
+  },
+  "quiet_rows_1x": [
+   1184,
+   1215
+  ],
+  "quiet_max_1x": 4
+ },
+ "render_changed": {
+  "px_1x": 420218,
+  "bbox_1x": [
+   39,
+   1859,
+   0,
+   1079
+  ],
+  "px_2x": 1641233,
+  "bbox_2x": [
+   78,
+   3719,
+   0,
+   2159
+  ]
+ },
+ "photo_copies": {
+  "px_1x": 487402,
+  "exact_1x": true,
+  "px_2x": 1820484,
+  "exact_2x": true
+ },
+ "x1_vs_confirmed": {
+  "changed_px": 498584,
+  "bbox": [
+   0,
+   1199,
+   0,
+   1079
+  ],
+  "max": 255,
+  "first_row": 0,
+  "last_row": 1199,
+  "changed_outside_band_px": 0,
+  "changed_in_photo_copies_px": 0,
+  "changed_unexplained_px": 0,
+  "unexplained_bbox": null
+ },
+ "x2_vs_confirmed": {
+  "changed_px": 1878137,
+  "bbox": [
+   0,
+   2399,
+   0,
+   2159
+  ],
+  "max": 254,
+  "first_row": 0,
+  "last_row": 2399,
+  "changed_outside_band_px": 0,
+  "changed_in_photo_copies_px": 0,
+  "changed_unexplained_px": 0,
+  "unexplained_bbox": null
+ },
+ "buttons_removed_px": [
+  57145,
+  227396
+ ],
+ "ge250": {
+  "x1_new": 13,
+  "x1_gone": 3847,
+  "x1_new_groups": [
+   {
+    "px": 1,
+    "bbox": [
+     427,
+     427,
+     739,
+     739
+    ]
+   },
+   {
+    "px": 5,
+    "bbox": [
+     518,
+     523,
+     721,
+     743
+    ]
+   },
+   {
+    "px": 3,
+    "bbox": [
+     523,
+     523,
+     762,
+     776
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     523,
+     523,
+     794,
+     794
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     562,
+     562,
+     659,
+     659
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     606,
+     606,
+     752,
+     752
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     606,
+     606,
+     785,
+     785
+    ]
+   }
+  ],
+  "x1_new_max_group_px": 5,
+  "x1_new_also_ge250_in_2x": 0,
+  "x1_gone_in_buttons": 3800,
+  "x2_new": 0,
+  "x2_gone": 16170
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "ph/m34/fin/garaza_1080x2340_regali_ravno_1B.png",
+  "ph/m34/fin/garaza_2160x4680_regali_ravno_1B.png"
+ ],
+ "sha256_16": [
+  "84b441cf7b3039f0",
+  "6ea3d2fd793b381d"
+ ],
+ "checks": {
+  "photo_pixels_exact": true,
+  "sizes": true,
+  "icc": true,
+  "before_2x_is_confirmed_2x": true,
+  "changes_only_in_band_1x": true,
+  "changes_only_in_band_2x": true,
+  "changes_explained": true,
+  "left_out_small": true,
+  "no_new_ge250_1x": false,
+  "no_new_ge250_2x": true
+ }
+}

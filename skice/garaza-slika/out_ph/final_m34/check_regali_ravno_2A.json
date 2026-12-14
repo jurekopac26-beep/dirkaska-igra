@@ -1,0 +1,297 @@
+{
+ "tag": "_regali_ravno_2A",
+ "composite_after": "ph/m34/o/a2A/garaza_*_a2A.png",
+ "render_after": "ph/m33/f/m34_a2",
+ "render_before": "ph/m33/f/m33_zt20",
+ "confirmed": "out_ph/final_m33/garaza_*_predali_nagib_20_63.png",
+ "band_rows_1x": [
+  0,
+  1199
+ ],
+ "bg": {
+  "mode": "keep",
+  "u": [
+   17.0,
+   25.0,
+   50.0
+  ],
+  "shots": [
+   4,
+   4
+  ],
+  "g_median": 123.67,
+  "g_range": [
+   110.0,
+   135.9
+  ],
+  "line_2x": [
+   0.001091,
+   591.564
+  ],
+  "line_1x_at": [
+   295.78,
+   296.96
+  ],
+  "inliers": 1732,
+  "cols_with_body": 2099,
+  "res_max": 2.21,
+  "row_extent_2x": [
+   65,
+   2073
+  ],
+  "region_rows_2x": [
+   0,
+   598
+  ],
+  "changed_px_2x": 1187832
+ },
+ "buttons": false,
+ "q_after": {
+  "rs": "0.94",
+  "zt": "20.63",
+  "ztc": "0,3.7943245660988767,8.109723736048965",
+  "ra": "0"
+ },
+ "graft": {
+  "taken_px_1x": 677566,
+  "taken_px_2x": 2602709,
+  "left_out_1x": {
+   "px": 26350,
+   "bbox": [
+    1200,
+    1872,
+    0,
+    1079
+   ],
+   "max": 52,
+   "px_over_8": 5242
+  },
+  "left_out_2x": {
+   "px": 38258,
+   "bbox": [
+    2400,
+    3720,
+    0,
+    2159
+   ],
+   "max": 52,
+   "px_over_8": 21432
+  },
+  "quiet_rows_1x": [
+   1184,
+   1215
+  ],
+  "quiet_max_1x": 4
+ },
+ "render_changed": {
+  "px_1x": 616350,
+  "bbox_1x": [
+   39,
+   1860,
+   0,
+   1079
+  ],
+  "px_2x": 2412391,
+  "bbox_2x": [
+   78,
+   3720,
+   0,
+   2159
+  ]
+ },
+ "photo_copies": {
+  "px_1x": 487402,
+  "exact_1x": true,
+  "px_2x": 1820484,
+  "exact_2x": true
+ },
+ "x1_vs_confirmed": {
+  "changed_px": 677566,
+  "bbox": [
+   0,
+   1199,
+   0,
+   1079
+  ],
+  "max": 253,
+  "first_row": 0,
+  "last_row": 1199,
+  "changed_outside_band_px": 0,
+  "changed_in_photo_copies_px": 0,
+  "changed_unexplained_px": 0,
+  "unexplained_bbox": null
+ },
+ "x2_vs_confirmed": {
+  "changed_px": 2602709,
+  "bbox": [
+   0,
+   2399,
+   0,
+   2159
+  ],
+  "max": 250,
+  "first_row": 0,
+  "last_row": 2399,
+  "changed_outside_band_px": 0,
+  "changed_in_photo_copies_px": 0,
+  "changed_unexplained_px": 0,
+  "unexplained_bbox": null
+ },
+ "buttons_removed_px": [
+  57146,
+  227400
+ ],
+ "ge250": {
+  "x1_new": 48,
+  "x1_gone": 3906,
+  "x1_new_groups": [
+   {
+    "px": 1,
+    "bbox": [
+     243,
+     243,
+     856,
+     856
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     251,
+     251,
+     650,
+     650
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     270,
+     270,
+     327,
+     327
+    ]
+   },
+   {
+    "px": 10,
+    "bbox": [
+     456,
+     460,
+     519,
+     561
+    ]
+   },
+   {
+    "px": 2,
+    "bbox": [
+     456,
+     459,
+     712,
+     726
+    ]
+   },
+   {
+    "px": 4,
+    "bbox": [
+     500,
+     501,
+     603,
+     604
+    ]
+   },
+   {
+    "px": 8,
+    "bbox": [
+     532,
+     536,
+     523,
+     539
+    ]
+   },
+   {
+    "px": 1,
+    "bbox": [
+     532,
+     532,
+     560,
+     560
+    ]
+   },
+   {
+    "px": 12,
+    "bbox": [
+     532,
+     536,
+     698,
+     740
+    ]
+   },
+   {
+    "px": 3,
+    "bbox": [
+     534,
+     535,
+     321,
+     336
+    ]
+   },
+   {
+    "px": 2,
+    "bbox": [
+     578,
+     588,
+     660,
+     672
+    ]
+   },
+   {
+    "px": 2,
+    "bbox": [
+     607,
+     608,
+     716,
+     720
+    ]
+   }
+  ],
+  "x1_new_max_group_px": 12,
+  "x1_new_also_ge250_in_2x": 0,
+  "x1_gone_in_buttons": 3800,
+  "x2_new": 0,
+  "x2_gone": 16170
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "ph/m34/fin/garaza_1080x2340_regali_ravno_2A.png",
+  "ph/m34/fin/garaza_2160x4680_regali_ravno_2A.png"
+ ],
+ "sha256_16": [
+  "2de1b0b0b4f8b3b1",
+  "41b5f7bd4f606ec5"
+ ],
+ "checks": {
+  "photo_pixels_exact": true,
+  "sizes": true,
+  "icc": true,
+  "before_2x_is_confirmed_2x": true,
+  "changes_only_in_band_1x": true,
+  "changes_only_in_band_2x": true,
+  "changes_explained": true,
+  "left_out_small": true,
+  "no_new_ge250_1x": false,
+  "no_new_ge250_2x": true
+ }
+}
