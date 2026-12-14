@@ -1,5 +1,5 @@
 // Physics Test V1 (the branch physics-test-v1): the guard of everything the new dry-weather NOVA model must leave as it is on main.
-// The new model (Car._nova, the NV1 path) drives only a 'nova' car in dry summer weather; the classic physics ('cs', Car.stepCS) in every
+// The new model (Car._nova1, the NV1 path) drives only a 'nova' car in dry summer weather; the classic physics ('cs', Car.stepCS) in every
 // weather and the 'nova' physics in the rain, in winter (snow) and on ice must stay bit for bit as on main.
 // Checked here: races with a fixed sequence of commands (the player: the autopilot and scripted steering, throttle, brake and handbrake in
 // turn, so the car also leaves the road, meets the walls and the grass; with rivals) on Jezero and Toskana and on a makadam and an ice
