@@ -73,6 +73,12 @@
     const flo = [], floorOff = () => { if (!c.floorDim) return; sc.traverse((x) => { const cv = x.userData && x.userData.cv; if (!cv || !cv.v) return;
       for (const [nm, f] of [['blob', cv.v.blob], ['contact', cv.contact]]) { if (!f || !f.layers) continue; f.layers.disable(6);
         if (!f.layers.m34no6) { f.layers.m34no6 = true; f.layers.enable = function (k) { if (k !== 6) T.Layers.prototype.enable.call(this, k); }; flo.push(nm); } } }); };
+    // deli: predogled izbrane možnosti na avtu (samo videz; S.cars[].parts ostane, zato meni še kaže »Kupi in namesti«)
+    if (c.deli) { try { const cs = Garage3D.cur && Garage3D.cur.spec; if (cs) { Garage3D.show(Object.assign({}, cs, { deli: Object.assign({}, cs.deli, c.deli) })); o.deli = Object.assign({}, cs.deli, c.deli); } else o.deliErr = 'no cur.spec'; } catch (e) { o.deliErr = e.message; } }
+    // find: dotik poiščemo sami (mreža po zaslonu, Garage3D.pick); tap = središče zadetkov dela c.find (npr. 'doorR')
+    if (c.find) { const hs = [], seen = {}; for (let y = 120; y < 520; y += 4) for (let x = 8; x < 380; x += 4) { let h = null; try { h = Garage3D.pick(x, y); } catch (e) {} if (h) { const kk = h.key + '|' + h.part + '|' + h.el; seen[kk] = (seen[kk] || 0) + 1; } if (h && (h.part === c.find || h.key === c.find || h.el === c.find)) hs.push([x, y]); }
+      o.find = { n: hs.length, seen }; if (hs.length) { const mx = hs.reduce((a, b) => a + b[0], 0) / hs.length, my = hs.reduce((a, b) => a + b[1], 0) / hs.length;
+        hs.sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my)); c.tap = hs[0]; o.find.tap = hs[0]; } }
     floorOff();
     if (c.tap) { let h = null; try { h = Garage3D.pick(c.tap[0], c.tap[1]); } catch (e) { o.pickErr = e.message; }
       o.hit = h && { kind: h.kind, key: h.key, el: h.el, part: h.part, name: h.name, i: h.i };
@@ -80,6 +86,13 @@
     else if (c.menu) { try { gz.openMenu(Object.assign({}, c.menu)); if (gz.menu && c.menu.part) Garage3D.openPart(c.menu.part); } catch (e) { o.menuErr = e.message; } }
     if (c.tile && gz.menu) gz.tile(c.tile[0], c.tile[1]);      // izbrana ploščica v meniju
     if (c.drop === 0) Garage3D.drop(0);                        // slika se ne spusti
+    // wheelsOut: po dotiku gum se kolesa odmaknejo od sredine avta (odločitev 10: 30 cm navzven; v igri animacija, tu končna lega).
+    // Premik v svetu izmerimo (w0/w1); temne lise pod gumami (cv.contact, ena mreža, 4 oglišča na kolo) gredo s kolesi.
+    if (c.wheelsOut) { const cv = Garage3D.cur, m = c.wheelsOut, r = { m, moved: [], skip: 0 }; o.wheelsOut = r;
+      const ws = (cv && cv.wheels) || [], a = new T.Vector3(), b = new T.Vector3();
+      ws.forEach((w, i) => { if (!w.obj) { r.skip++; return; } w.obj.getWorldPosition(a); w.obj.position.z += w.sd * m; w.obj.updateMatrixWorld(true); w.obj.getWorldPosition(b);
+        r.moved.push({ x: +w.x.toFixed(2), z0: +w.z.toFixed(2), d: +a.distanceTo(b).toFixed(3) });
+        const P = cv.contact && cv.contact.geometry.attributes.position; if (P && P.count >= 4 * (i + 1)) { for (let k = 0; k < 4; k++) P.setZ(4 * i + k, P.getZ(4 * i + k) + w.sd * m); P.needsUpdate = true; r.contact = true; } }); }
     // hl: osvetljen samo izbrani del (novi sporočili 14. 12. zvečer). V maski zatemnitve (plast 6) vse mreže avta pišejo samo globino;
     // kopije trikotnikov dela (narisane zadnje, renderOrder) pišejo belo, zato je del osvetljen, kjer ga ne zakriva drug del avta.
     // { ranges: ['doorR'] } obsegi telesa (+ deli na njih, ki niso svoj element); { el: 'zarometi' } obsegi elementa (RANGE_EL v garage3d.js);
@@ -107,8 +120,23 @@
         if (h.ranges) for (const n in RS) if (PT[n] && names.has(PT[n].on) && !dead[n] && !relOf(n)) names.add(n);      // (na vratih: kljuka ipd.; ogledalo je svoj element)
         for (const n of names) { const R = RS[n]; if (!R) { r.skip.push(n); continue; }
           for (const [k, q] of [['o', R.o], ['i', R.i]]) if (q && q[1] > q[0]) { const g = new T.BufferGeometry(); g.setAttribute('position', G.attributes.position);
-            const mk = addMask(body, g, n + '.' + k + ':' + (q[1] - q[0]) / 3);
+            const mk = addMask(body, g, n + '.' + k + ':' + (q[1] - q[0]) / 3); mk.userData.q = q;
             mk.onBeforeRender = function () { const e = G.drawRange.start + G.drawRange.count; this.geometry.setDrawRange(q[0], Math.max(0, Math.min(q[1], e) - q[0])); }; } }      // (samo kar riše telo: notranjost vrat le odprtih)
+        // ravna črta (uporabnik 14. 12., »naj bo tukaj ravna črta«): strešni spojler je ploskev tik nad streho, streha jo ponekod prebode,
+        // zato je bila meja osvetlitve zobčasta. Maski dodam zunanje ploskve telesa v škatli spojlerja, odrezane z ravninami škatle:
+        // spredaj je meja ravnina x = sprednji rob spojlerja (ravna črta čez streho), ob strani in spodaj prav tako.
+        if (h.el === 'krilo' && h.box !== false) { const P = G.attributes.position.array, kr = [...names].filter((n) => RS[n] && RS[n].o && relOf(n) === 'krilo');
+          if (kr.length) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], E = h.boxEps == null ? 0.004 : +h.boxEps;
+            for (const n of kr) { const q = RS[n].o; for (let v = q[0]; v < q[1]; v++) for (let a = 0; a < 3; a++) { const x = P[v * 3 + a]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; } }
+            for (let a = 0; a < 3; a++) { lo[a] -= E; hi[a] += E; } if (h.boxFront != null) hi[0] = +h.boxFront;
+            const src = Object.keys(RS).filter((n) => RS[n].o && RS[n].o[1] > RS[n].o[0] && !relOf(n) && !(PT[n] && PT[n].on) && !/^(wiper|aerial|plate|door)/.test(n));
+            const cut = (poly, a, c, ge) => { const res = []; for (let i = 0; i < poly.length; i++) { const A = poly[i], B = poly[(i + 1) % poly.length], ia = ge ? A[a] >= c : A[a] <= c, ib = ge ? B[a] >= c : B[a] <= c;
+                if (ia) res.push(A); if (ia !== ib) { const t = (c - A[a]) / (B[a] - A[a]); res.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]); } } return res; };
+            const out = []; for (const n of src) { const q = RS[n].o; for (let v = q[0]; v + 2 < q[1]; v += 3) { let poly = [0, 1, 2].map((j) => [P[(v + j) * 3], P[(v + j) * 3 + 1], P[(v + j) * 3 + 2]]);
+                for (let a = 0; a < 3 && poly.length > 2; a++) { poly = cut(poly, a, lo[a], true); if (poly.length > 2) poly = cut(poly, a, hi[a], false); }
+                for (let i = 1; i + 1 < poly.length; i++) out.push(...poly[0], ...poly[i], ...poly[i + 1]); } }
+            r.box = { lo: lo.map((x) => +x.toFixed(3)), hi: hi.map((x) => +x.toFixed(3)), src, tri: out.length / 9 };
+            if (out.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(out, 3)); addMask(body, g, 'box:' + out.length / 9); } } }
         if ((h.el === 'krilo' || h.el === 'aero') && cv.parts && cv.parts.aero) { if (!G.boundingBox) G.computeBoundingBox();
           const bb = G.boundingBox, L = Math.max(0.5, bb.max.x - bb.min.x), Mi = new T.Matrix4().copy(body.matrixWorld).invert(), M = new T.Matrix4(), V = new T.Vector3();
           cv.parts.aero.traverse((x) => { if (!x.isMesh || x.userData.m34hl) return; M.multiplyMatrices(Mi, x.matrixWorld);
@@ -118,6 +146,16 @@
           r.rimK = (Wl && (Wl.rimK || RK[Wl.style])) || 0.62; r.wstyle = Wl ? Wl.style || null : null;
           for (const w of cv.wheels || []) { const x = w.obj; if (!x || !x.geometry) continue; const P0 = x.geometry.attributes.position.array; let Rm = 0; for (let v = 0; v < P0.length; v += 3) Rm = Math.max(Rm, Math.hypot(P0[v], P0[v + 1]));
             const rr = Rm * r.rimK; triMask(x, (P, t) => { let lo = 9; for (let j = 0; j < 3; j++) lo = Math.min(lo, Math.hypot(P[(t + j) * 3], P[(t + j) * 3 + 1])); return (lo > rr * 0.97) === tyre; }, (tyre ? 'tyre' : 'rim') + (w.front ? 'F' : 'R') + (w.sd > 0 ? 'r' : 'l')); } }
+        // bias: kopije dela so v maski za bias razdalje bližje kameri (raztezek okoli kamere: slika ostane na mestu, spremeni se samo globina).
+        // Sam bias zobčastega roba na strehi ni odpravil (preverjeno 14. 12.); ravno črto naredi škatla zgoraj (h.box). Ostane, ker ne škodi.
+        const HB = h.bias == null ? 0.006 : +h.bias; r.bias = HB;
+        if (HB > 0) { const M1 = new T.Matrix4(), M2 = new T.Matrix4();
+          for (const mk of hlm) { const b0 = mk.onBeforeRender, a0 = mk.onAfterRender, sv = new T.Matrix4();
+            mk.onBeforeRender = function (q, s, cam, g, m, gr) { b0.call(this, q, s, cam, g, m, gr); this.userData.m34b = false;
+              if (!cam || !cam.layers || cam.layers.mask !== 64) return; const e = cam.matrixWorld.elements, k = 1 - HB;
+              M1.makeTranslation(e[12], e[13], e[14]).multiply(M2.makeScale(k, k, k)).multiply(M2.clone().makeTranslation(-e[12], -e[13], -e[14]));
+              sv.copy(this.matrixWorld); this.matrixWorld.premultiply(M1); this.userData.m34b = true; };
+            mk.onAfterRender = function (q, s, cam, g, m, gr) { if (this.userData.m34b) { this.matrixWorld.copy(sv); this.userData.m34b = false; } return a0.call(this, q, s, cam, g, m, gr); }; } }
         r.ranges = Object.keys(RS).map((n) => n + ':' + RS[n].o.join('-') + (RS[n].i ? '/' + RS[n].i.join('-') : '') + (PT[n] && PT[n].on ? '@' + PT[n].on : '')).join(' ').slice(0, 1800);
         r.v = Object.keys(cv.v).join(' '); r.parts = Object.keys(cv.parts || {}).join(' ');
         r.body = { mats: Array.isArray(body.material) ? body.material.length : 1, groups: G.groups.length, dr: [G.drawRange.start, G.drawRange.count], n: G.attributes.position.count, kit: !!U.kit, idx: !!G.index };
@@ -141,7 +179,25 @@
       sc.traverse((x) => { if (!(x.isMesh || x.isSprite) || !((x.layers.mask >>> 6) & 1)) return; B.setFromObject(x); if (B.isEmpty()) return;
         if (B.max.y - B.min.y < 0.01 && B.max.y < 0.15) o.floorDim.left.push((x.name || x.type) + ' y' + r3(B.max.y)); }); }
     if (o.hl) { o.hl.on6 = hlm.filter((mk) => (mk.layers.mask >>> 6) & 1).length; o.hl.dim = Garage3D.dim; }      // (maske na plasti 6, zatemnitev vklopljena)
+    // cam: kamera po dotiku (rig igre: yaw, pitch, dist, tx, ty, tz, fov; zoom = user.zoom); samo maketa (window.__cam)
+    if (c.cam && c.cam.toHl && hlm.length) { sc.updateMatrixWorld(true); const b = new T.Box3(), p = new T.Vector3();      // (kamera na osvetljeni del: meje samo uporabljenih oglišč maske)
+      for (const mk of hlm) { const g = mk.geometry, P = g.attributes.position, I = g.index, d = g.drawRange, n = I ? I.count : P.count, Q = mk.userData.q, s0 = Q ? Q[0] : d.start, s1 = Q ? Math.min(n, Q[1]) : Math.min(n, d.start + d.count);
+        for (let i = s0; i < s1; i++) { p.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(mk.matrixWorld); b.expandByPoint(p); } }
+      const v = b.getCenter(new T.Vector3()); o.hlB = [b.min.toArray(), b.max.toArray()].map((a) => a.map((x) => +x.toFixed(2)));
+      c.cam.tx = v.x + (c.cam.dx || 0); c.cam.ty = v.y + (c.cam.dy || 0); c.cam.tz = v.z + (c.cam.dz || 0); o.hlC = v.toArray().map((x) => +x.toFixed(3)); }
+    if (c.cam && window.__cam) { const C = window.__cam(); for (const k of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz', 'fov']) if (c.cam[k] != null) C.rig[k] = c.cam[k]; if (c.cam.zoom != null) C.user.zoom = c.cam.zoom; C.user.yaw = 0; o.cam = Object.assign({}, C.rig, { zoom: C.user.zoom }); }
+    if (c.camGet && window.__cam) { const C = window.__cam(); o.cam0 = Object.assign({}, C.rig, { zoom: C.user.zoom, uyaw: C.user.yaw }); }
+    // only: osvetljen samo del (maske hl), ne cel avto (igra ob dotiku avta osvetli cel avto: DIM.lit)
+    if (c.only && hlm.length) { const keep = new Set(); for (const mk of hlm) mk.traverse((x) => keep.add(x)); let n = 0;
+      sc.traverse((x) => { if ((x.isMesh || x.isSprite) && !keep.has(x) && ((x.layers.mask >>> 6) & 1)) { x.layers.disable(6); n++; } }); for (const mk of hlm) mk.traverse((x) => x.layers.enable(6)); o.only = n; }
+    // lamps: žarometi prižgani (1) ali ugasnjeni (0) kot v igri lamps(cv, head, tail): sij žarometov (cv.head) in zadnjih luči (cv.tailG); [head, tail] ali samo head
+    if (c.lamps != null) { const cv = Garage3D.cur, hd = Array.isArray(c.lamps) ? c.lamps[0] : c.lamps, tl = Array.isArray(c.lamps) ? c.lamps[1] : 0;
+      for (const s of cv.head || []) { s.material.opacity = hd * 0.9; s.visible = s.material.opacity > 0.01; }
+      for (const s of cv.tailG || []) { s.material.opacity = tl * 0.85; s.visible = s.material.opacity > 0.01; }
+      o.lamps = { head: (cv.head || []).map((s) => +s.material.opacity.toFixed(2) + (s.visible ? '' : 'off')), tail: (cv.tailG || []).map((s) => +s.material.opacity.toFixed(2)) }; }
+    o.dimState = window.__dimK ? window.__dimK(c.dimK == null ? 0.58 : c.dimK) : 'no __dimK';
     __draw(2);      // (kamera, kot stoji po dotiku: za projekcijo zgornje police)
+    o.dimDbg = window.__dimDbg ? window.__dimDbg() : null;
     out.click = o;
   }
   if (a.tops) {      // zgornji rob regala na sliki: zgornja polica (ploskve navzgor na najvišji ravni) v pikslih 1x (1080 x 2340)

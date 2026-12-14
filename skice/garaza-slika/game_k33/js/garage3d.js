@@ -4447,6 +4447,8 @@ const Garage3D = (function () {
     if (on) for (const g of [DIM.lit && cur && cur.root, GH.grp, ...((GH.grp && GH.grp.userData.extra) || [])]) if (g) g.traverse(o => { if (o.isMesh || o.isSprite) { o.layers.enable(DIM_L); DIM.car.push(o); } });
     if (POST.comp) POST.comp.uniforms.uDim.value = on ? DIM.k : 0;
   }
+  window.__dimDbg = () => { const r = { on: DIM.on, k: DIM.k, lit: DIM.lit, nCar: DIM.car.length, post: POST.on && !!POST.rt, u: POST.comp && POST.comp.uniforms.uDim.value, tm: !!(POST.comp && DIM.rt && POST.comp.uniforms.tM.value === DIM.rt.texture) };
+    if (DIM.rt) { const w = DIM.rt.width, h = DIM.rt.height, b = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(DIM.rt, 0, 0, w, h, b); let n = 0, s = 0; for (let i = 0; i < b.length; i += 4) { if (b[i] > 127) n++; s += b[i]; } r.w = w; r.h = h; r.white = n / (w * h); r.mean = s / (w * h); } return r; };   // (MOCKUP ONLY)
   function dimMask() {
     if (!DIM.rt) { DIM.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rt.texture.generateMipmaps = false; DIM.mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide }); POST.comp.uniforms.tM.value = DIM.rt.texture; }
     renderer.getDrawingBufferSize(_sz); const w = Math.max(2, _sz.x >> 1), h = Math.max(2, _sz.y >> 1); if (DIM.rt.width !== w || DIM.rt.height !== h) DIM.rt.setSize(w, h);
@@ -4630,6 +4632,7 @@ const Garage3D = (function () {
   const WIDE = { yaw: 0.3, pitch: 0.42, dist: 8.6, tx: 0, ty: 0.5, tz: 0.6, fov: 33 };
   let HV = HOME;
   const rig = Object.assign({}, HOME), user = { yaw: 0, vy: 0, zoom: 1 };
+  window.__cam = () => ({ rig, user, CAM, HOME });   // (MOCKUP ONLY)
   const ZOOM = [0.55, 1.3];   // (the user's zoom (the mouse's wheel, two fingers): a factor on every view's distance; in: close to the car (odlocitve 30. 10.: »bolj približam«), out: the room's walls step aside)
   // (a factor on every view's distance and a lift of its height for the car on the table: k, dy now (eased while a new car drives in),
   // kw, dyw the car's own (the plans' views); every car as far (camFit))
