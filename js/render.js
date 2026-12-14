@@ -8190,17 +8190,20 @@ const Render = (function () {
        than that (overlapping blows too) and nothing tears: the face and the tail keep their shape till then
      xPaint on: scraped to bare metal and rust in patches where the metal folded. xGlass on: a broken pane breaks in one of five ways (a
      star from the blow, crazed all over, a hole, long cracks, fallen out) instead of frosting. Their random numbers: none (position noise) */
-  const XC = { body: 0, glass: 0, paint: 0, detail: 'lite', parts: 0, drag: 0, dust: 0, pane: 0 };
-  /* pane (a trial, off; the game never sets it, tools/trki/sipe.mjs does): the core's broken glass (winOut) of every kit car really broken, by the
-     damage table's pane pictures (xtGlass: its pieces out from the top, the inside of the car seen through the hole) instead of the frosted pane.
-     1: half the pane at the break, 75 % and all of it as its side's damage grows; 2: 75 % at once; 3: all of it at once. A wreck's: all gone.
+  const XC = { body: 0, glass: 0, paint: 0, detail: 'lite', parts: 0, drag: 0, dust: 0, pane: 1 };
+  /* pane (on, 1: the user's choice of 14. 12. 2026; the game never sets it, tools/trki/sipe.mjs does for its pictures: 0 the frosted pane, 2, 3):
+     the core's broken glass (winOut) of every kit car really broken, by the damage table's pane pictures (xtGlass: its pieces out from the top,
+     the inside of the car seen through the hole) instead of the frosted pane. The blow that breaks a side cracks the whole of its panes at once
+     (the pieces' cracks over all the glass left, the long cracks to the frame; the user's »cela šipa že takoj poči«) and half of each falls out;
+     the rest stays cracked in the frame and goes with the side's further damage (75 %, then all of it). 2: 75 % at once; 3: all of it at once.
+     A wreck's: all gone. The bodies with no cabin (not of the kit): the frosted pane and its crack decal, as before.
      Its cost: the broken glass mesh (one draw call, one 256/512 px picture) a car with broken glass. xGlass on: that mode's own rules */
   const XP_WIN = [0.55, 0.55, 0.42, 0.42], XP_KEYS = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']];   // (the core's WIN: a side's damage that breaks its glass)
   const xPane = (c) => !!XC.pane && !XC.glass && !!c && !!c.m && !!c.m.kit;
   const xpShare = (c, k) => { const d = c.dz ? c.dz[k] - XP_WIN[k] : 0; return c.dmg >= 0.92 || XC.pane === 3 ? 1 : XC.pane === 2 ? 0.75 : d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };
   function setCrash(o) {
     const wasB = XC.body, wasD = XC.detail, wasP = XC.pane;
-    XC.body = o && +o.body ? 1 : 0; XC.glass = o && +o.glass ? 1 : 0; XC.paint = o && +o.paint ? 1 : 0; XC.parts = o && +o.parts ? 1 : 0; XC.drag = o && +o.drag ? 1 : 0; XC.dust = o && +o.dust ? 1 : 0; XC.detail = o && o.detail === 'full' ? 'full' : 'lite'; XC.pane = o && +o.pane > 0 ? Math.min(3, Math.round(+o.pane)) : 0;
+    XC.body = o && +o.body ? 1 : 0; XC.glass = o && +o.glass ? 1 : 0; XC.paint = o && +o.paint ? 1 : 0; XC.parts = o && +o.parts ? 1 : 0; XC.drag = o && +o.drag ? 1 : 0; XC.dust = o && +o.dust ? 1 : 0; XC.detail = o && o.detail === 'full' ? 'full' : 'lite'; XC.pane = o && o.pane != null ? clamp(Math.round(+o.pane) || 0, 0, 3) : 1;
     const all = XC.body !== wasB || (XC.body && XC.detail !== wasD) || XC.pane !== wasP;
     if (views.length) for (let k = 0; k < views.length; k++) {   // (switched during a race: the race's cars built again, as a repair does; the safety car and the police keep theirs, held elsewhere too)
       const v = views[k]; if (!curRace || curRace.cars.indexOf(v.car) < 0) continue;
