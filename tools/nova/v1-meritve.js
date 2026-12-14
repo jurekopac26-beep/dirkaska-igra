@@ -1,8 +1,14 @@
 // Physics Test V1 (the branch physics-test-v1): the measurements of the 'nova' physics in dry summer weather, the same tests for the
 // original (main) and for the new model, so the two can be compared number by number.
 //
-//   node tools/nova/v1-meritve.js <out.json> [--oznaka prej|potem] [--del ravnina,krogi,ai,flota] [--vozila pico,kaze,...] [--vzporedno 4]
+//   node tools/nova/v1-meritve.js <out.json> [--oznaka prej|potem] [--del ravnina,krogi,tipke,ai,drsenje,enakost,flota] [--vozila pico,kaze,...]
+//        [--stopnje 2,1,0] [--slogi 0,1] [--krogiIz <a file of this tool with the part krogi>] [--stari] [--vzporedno 4]
 //   GAME_ROOT=<a checkout of main> node tools/nova/v1-meritve.js prej.json --oznaka prej     (the original: the same tool, main's game code)
+//
+// The driver's set-up: the level of the aid ("Pomoč pri driftu": 0 nizka, 1 srednja, 2 visoka: the game's default and the rivals' own)
+// and the style (0 običajen, 1 drseč). --stopnje and --slogi: which of them the laps are driven with (the default: visoka, običajen:
+// the game as it is first started). --stari: every car is held on the original model (the branch keeps it for rain, snow and ice and
+// for a car that has met them): on a dry road its numbers must then be those of main
 //
 // Everything is measured from the cars' positions and speeds (the path's turn rate, the speed's change), not from the model's own
 // numbers, so the same definitions hold for both models. Nothing here is estimated: a test that could not be run says so (ni: the reason).
@@ -13,7 +19,16 @@
 //   krogi:   Jezero and Toskana alone on the track, the game's own autopilot (aiControl) at the wheel: a standing lap and five flying laps
 //            in a row; first with the game's speed profile as it is (profil 1.00), then with the profile's corner and brake limits scaled
 //            (the race's own options aiLatA, aiBrakeA) and searched for the fastest clean five laps: the same search for both models
-//   ai:      races with rivals (unchanged AI and profile): their laps, rescues, wall and car knocks, spins, time off the road
+//   tipke:   (with krogi) the same laps with the autopilot's hands on the buttons: the game's default control (the steering key left /
+//            none / right through the game's own ramp for the buttons, the pedals down or up)
+//   ai:      races with rivals (unchanged AI and profile): every car's laps, its place, its skill and catch-up, rescues, wall and car
+//            knocks, spins, time off the road; at each difficulty; and two trials that change no code: the player's autopilot alone on
+//            its fastest clean profile among the unchanged rivals, and every car's profile scaled by the race's own options
+//   drsenje: the levels of the aid and the sliding style on the plane, driven the way the game is driven on the buttons: a steady
+//            corner at full lock, the throttle to the floor in it, the throttle or the steer let go, a flick, the brake into a corner,
+//            a standing start at full lock, a slalom, a driver who holds a slide, and the catch of a slide put on the car
+//   enakost: the same car as the player's (visoka) and as a rival's (not the player's: the rivals' level and steering rate): do the two
+//            have the same grip, brakes, engine and top speed
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const HERE = path.resolve(__dirname, '..', '..');
@@ -23,6 +38,8 @@ const DT = 1 / 120, G = 9.81, D = 180 / Math.PI;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null;
 const PARTS = arg('--del', 'ravnina,krogi,ai').split(',');
+const STOPNJE = arg('--stopnje', '2').split(',').map(Number), SLOGI = arg('--slogi', '0').split(',').map(Number), OLD = process.argv.includes('--stari');
+const AN = ['nizka', 'srednja', 'visoka'], SN = ['obicajen', 'drsec'], PROGE = arg('--proge', 'jezero,toskana').split(',');
 // the six vehicles: one of each kind the game has (its own cars; the kind is the tester's label)
 const SIX = [['pico', 'cestni avto (FF)'], ['kaze', 'sportni RWD'], ['vortex', 'sportni AWD'], ['tiger', 'GT dirkalnik'], ['formula', 'formula'], ['titan', 'tovornjak']];
 const IDS = arg('--vozila', '') ? arg('--vozila', '').split(',') : SIX.map(x => x[0]);
@@ -46,10 +63,14 @@ function world(zone) {
     surface(q) { return zone(q.x, q.z); } };
 }
 const ALL = (k) => world(() => k);
+// o.assist: the level of the aid (0 nizka, 1 srednja, 2 visoka), or the driver's whole set-up { assist, slide: the sliding style
+// (drseč), digital: the steering on the buttons (the game's own ramp for them), ai: a rival's car (not the player's: the rivals'
+// level of the aid and their steering rate) }. The manoeuvres below only hand it on.
 function mkCar(id, o) {
-  const M = MODEL(id), c = new C.Car(M, { isPlayer: true, phys: 'nova', assist: o.assist == null ? 1 : o.assist });
+  const S = o.assist != null && typeof o.assist === 'object' ? o.assist : { assist: o.assist };
+  const M = MODEL(id), c = new C.Car(M, S.ai ? { phys: 'nova', assist: C.CSK.aiAssist, skill: 1 } : { isPlayer: true, phys: 'nova', assist: S.assist == null ? 1 : S.assist, slide: S.slide ? 1 : undefined });
   c.place(o.x || 0, o.z || 0, 0); c.locked = false; c.q = { i: 0, s: 0, d: 0, tx: 1, tz: 0, nx: 0, nz: 1 };
-  c.digitalSteer = false;
+  c.digitalSteer = !!S.digital; if (OLD && c.nv1) c.nv1.lat = 1;   // (--stari: the original model on a dry road, as for a car that has met the rain)
   const v = (o.v || 0) / 3.6; c.vx = v; c.vz = 0;
   for (let g = 1; g <= M.gears.length; g++) { c.gear = g; if (v / M.rw * M.gears[g - 1] * M.final * 9.5493 < M.redline * 0.9) break; }
   c._a1 = (C.PWR_MULT || 1.75) * M.kw * 1000 * 0.88 / M.mass;   // a full pedal's power per kg at the wheels (W/kg; the game's own engine formula): at speed v it gives _a1 / v m/s^2
@@ -63,7 +84,8 @@ function mkCar(id, o) {
     c.x = x0; c.z = z0; c.vx = v; c.vz = 0; c._v = v; c._t = 0; }
   return c;
 }
-// one step: the steering moves at the game's own rate for an analogue wheel (16/s); thr 'hold' keeps the speed c._vT (the start speed).
+// one step: the steering moves at the game's own rates (the race's rule: an analogue wheel 16/s; the buttons 6/s away from the middle
+// and 10/s back; a rival's car 10/s); thr 'hold' keeps the speed c._vT (the start speed).
 // The speed's keeper asks for an acceleration (1.2 m/s^2 for each m/s too slow, plus 0.6 m/s^2 for each second of it) and gives the
 // share of the pedal that makes it with this car's power at this speed: a gentle right foot for every car, so that a strong car's
 // test of its tyres is not a test of its engine (a keeper that gave a share of the pedal for each m/s floored the strong cars)
@@ -72,7 +94,8 @@ function step(c, W, I) {
   const v = Math.hypot(c.vx, c.vz);
   if (I.thr === 'hold') { const e = c._vT - v, a1 = c._a1 / Math.max(v, 5); c._thrI = clamp(c._thrI + e * 0.6 * DT, 0, a1); c.inThr = clamp((c._thrI + 1.2 * e) / a1, 0, 1); }
   else c.inThr = I.thr || 0;
-  c.steer += clamp(c.inSteer - c.steer, -16 * DT, 16 * DT);
+  const rate = !c.isPlayer ? 10 : c.digitalSteer ? (Math.abs(c.inSteer) < Math.abs(c.steer) || c.inSteer * c.steer < 0 ? 10 : 6) : 16;
+  c.steer += clamp(c.inSteer - c.steer, -rate * DT, rate * DT);
   const pvx = c.vx, pvz = c.vz;
   c.step(DT, W);
   const v2 = Math.hypot(c.vx, c.vz);
@@ -144,6 +167,13 @@ function accel(id, assist, surf, toKmh = 100) {
     if (t100 == null && c._v * 3.6 >= toKmh) { t100 = t; x100 = c.x; if (toKmh !== 100) break; } if (t200 == null && c._v * 3.6 >= 200) { t200 = t; break; } if (t100 != null && t > t100 + 25) break; }
   if (!finite(c)) return { ni: 'NaN' };
   return { do: toKmh, cas: r(t100, 2), pot: r(x100, 1), cas200: r(t200, 2), najG: r(maxWin(acc, Math.round(0.3 / DT)).v / G), zdrsPogona: r(spin, 2), zdrsKolesNaj: r(kMax, 3), odmikM: r(Math.abs(c.z), 2) };
+}
+// the top speed: flat out on the plane until the car gains less than 0.05 km/h in 2 s (or 150 s have gone)
+function topSpeed(id, assist) {
+  const W = ALL(0), c = mkCar(id, { v: 0, assist }); let t = 0, v1 = 0, t1 = 0, done = false;
+  while (t < 150 && !done) { step(c, W, { thr: 1 }); t += DT; if (t - t1 >= 2) { done = c._v - v1 < 0.05 / 3.6; v1 = c._v; t1 = t; } }
+  if (!finite(c)) return { ni: 'NaN' };
+  return { kmh: r(c._v * 3.6, 1), cas: r(t, 1), ustaljeno: done };
 }
 // a steady corner (the steer s, the speed held), then a pedal for 2.5 s: lift, brake (60 %), power; or the handbrake for 0.8 s and 5 s
 // after it, the speed kept at what the handbrake left: 'rocna' with the steer held (does the car calm down by itself), 'lovljenje'
@@ -254,8 +284,10 @@ function runWide(id, assist, aLin) {
   return { casNaTravi: r(tOff, 2), vsaStiriS: r(t4, 2), kotNaTravi: r(bOff * D, 2), kotObVrnitvi: r(bBack * D, 2), najmanjKmh: r(vMin * 3.6, 1), zavrtel: spun, umiritevS: r(settle, 2), prekoSredine: r(-far, 2) };
 }
 
+const SURF = [['asfalt', 0], ['robnik', 1], ['trava', 2], ['pesek', 3]];
+const onSurf = (id, a, k) => ({ bocni: ramp(id, 60, a, k), zavora: brake(id, 100, a, ALL(k), 1, k), pospesek60: accel(id, a, k, 60) });
 function flat(id) {
-  const o = { id, vrsta: KIND(id) }, A = [0, 1, 2], AN = ['nizka', 'srednja', 'visoka'];
+  const o = { id, vrsta: KIND(id) }, A = [0, 1, 2];
   o.bocni = {}; for (const kmh of [60, 100, 160]) o.bocni[kmh] = ramp(id, kmh, 1);
   o.bocniPomoc = {}; for (const a of A) o.bocniPomoc[AN[a]] = ramp(id, 100, a);
   o.zavora = {}; for (const a of A) o.zavora[AN[a]] = brake(id, 100, a);
@@ -271,10 +303,135 @@ function flat(id) {
   o.stopnica = {}; for (const a of A) o.stopnica[AN[a]] = stepSteer(id, 100, 0.5, a);
   o.zavora150 = brake(id, 150, 1);
   o.podlage = {};
-  for (const [nm, k] of [['asfalt', 0], ['robnik', 1], ['trava', 2], ['pesek', 3]]) o.podlage[nm] = { bocni: ramp(id, 60, 1, k), zavora: brake(id, 100, 1, ALL(k), 1, k), pospesek60: accel(id, 1, k, 60) };
+  for (const [nm, k] of SURF) o.podlage[nm] = onSurf(id, 1, k);
   o.prehodi = { deljenaZavora: {}, pas: strip(id, 1), sirokoNaTravo: {} };
   for (const a of A) { o.prehodi.deljenaZavora[AN[a]] = splitBrake(id, a); o.prehodi.sirokoNaTravo[AN[a]] = runWide(id, a, o.bocniPomoc[AN[a]].prirastNaVolan); }
+  // at every level of the aid what the lines above have at srednja only (the game's default level, and the rivals', is visoka)
+  o.bocniPomoc160 = {}; o.zavoraPomoc = {}; o.podlagePomoc = {}; o.prehodi.pasPomoc = {}; o.najHitrost = {};
+  for (const a of A) { const n = AN[a];
+    o.bocniPomoc160[n] = a === 1 ? o.bocni[160] : ramp(id, 160, a);
+    o.zavoraPomoc[n] = a === 1 ? { z150: o.zavora150, z200: o.zavora200, pol: o.zavoraPol } : { z150: brake(id, 150, a), z200: brake(id, 200, a), pol: brake(id, 100, a, null, 0.5) };
+    if (a === 1) o.podlagePomoc[n] = o.podlage; else { o.podlagePomoc[n] = {}; for (const [nm, k] of SURF) o.podlagePomoc[n][nm] = onSurf(id, a, k); }
+    o.prehodi.pasPomoc[n] = a === 1 ? o.prehodi.pas : strip(id, a);
+    o.najHitrost[n] = topSpeed(id, a); }
   return o;
+}
+
+// ---------------------------------------------------------------- the levels of the aid and the sliding style, on the buttons
+// The driver's set-up { assist, slide, digital: true }: the steering key through the game's own ramp for the buttons, the pedals down or
+// up, no handbrake (the game gives the player none). rep: the tail out (deg): the body's slide against the turn, plus = the nose into
+// the turn; from the car's positions and speeds, so the same for both models.
+const sec = (s) => Math.round(s / DT), W0 = ALL(0);
+let SG = 0;   // the side the path turns to under a positive steer (found once, in a gentle turn)
+const turnSide = () => { if (!SG) { const c = mkCar(IDS[0], { v: 40, assist: 2 }); for (let i = 0; i < sec(1); i++) step(c, W0, { st: 0.3, thr: 'hold' }); SG = Math.sign(c._om) || 1; } return SG; };
+const tailOut = (c, dir = 1) => -bodySlip(c) * D * SG * dir;
+const spunD = (c) => Math.abs(bodySlip(c)) * D > 75 || c.vx * Math.cos(c.h) + c.vz * Math.sin(c.h) < -1;   // (the body more than 75 deg off its path, or the car going backwards)
+const dCar = (id, set, kmh) => { const c = mkCar(id, { v: kmh, assist: set }); if (kmh > 0) for (let i = 0; i < sec(1); i++) step(c, W0, { thr: 'hold' }); return c; };
+const fin = (c, o) => finite(c) ? o : { ni: 'NaN' };
+// the watcher: the tail-out angle's largest, its mean and spread, a spin, the mean side acceleration (g), how long the front wheels
+// pointed against the button (protiS: the aid's own opposite lock), how long the tail was out by more than 10 deg
+function slideWatch() {
+  const w = { n: 0, pk: 0, sum: 0, sq: 0, spin: 0, g: 0, cs: 0, over: 0, v: 0 };
+  w.add = (c) => { const x = tailOut(c); w.n++; if (x > w.pk) w.pk = x; w.sum += x; w.sq += x * x; w.g += Math.abs(c._al) / G; if (spunD(c)) w.spin = 1; if (c.delta < -0.01) w.cs += DT; if (x > 10) w.over += DT; w.v = c._v * 3.6; };
+  w.out = () => { const m = w.sum / Math.max(1, w.n); return { rep: r(w.pk, 1), repPovp: r(m, 1), repOdklon: r(Math.sqrt(Math.max(0, w.sq / Math.max(1, w.n) - m * m)), 1), g: r(w.g / Math.max(1, w.n), 2), zavrtel: w.spin, protiS: r(w.cs, 2), nad10S: r(w.over, 2), kmhKonec: r(w.v, 0) }; };
+  return w;
+}
+const DRIFT = {
+  // full lock held, the speed kept, 6 s: the largest slide on the way in, the steady corner (the last 2 s)
+  ustaljen(id, set, kmh) { const c = dCar(id, set, kmh), a = slideWatch(), b = slideWatch(); for (let i = 0; i < sec(6); i++) { step(c, W0, { st: 1, thr: 'hold' }); a.add(c); if (i >= sec(4)) b.add(c); }
+    const x = a.out(), y = b.out(); return fin(c, { rep: x.rep, repUstaljen: y.repPovp, g: y.g, zavrtel: x.zavrtel, kmhKonec: y.kmhKonec }); },
+  // the same corner (2.5 s), then the throttle to the floor for 4 s with the lock held: does the tail come out, how far, does it hold (the
+  // last 2 s: repDrzi and its spread) or spin
+  plin(id, set, kmh) { const c = dCar(id, set, kmh); for (let i = 0; i < sec(2.5); i++) step(c, W0, { st: 1, thr: 'hold' });
+    const a = slideWatch(), b = slideWatch(); for (let i = 0; i < sec(4); i++) { step(c, W0, { st: 1, thr: 1 }); a.add(c); if (i >= sec(2)) b.add(c); }
+    const x = a.out(), y = b.out(); return fin(c, { rep: x.rep, repDrzi: y.repPovp, repOdklon: y.repOdklon, g: y.g, zavrtel: x.zavrtel, protiS: x.protiS, nad10S: x.nad10S, kmhKonec: x.kmhKonec }); },
+  // the same corner, then the throttle let go for 2 s
+  spust(id, set, kmh) { const c = dCar(id, set, kmh); for (let i = 0; i < sec(2.5); i++) step(c, W0, { st: 1, thr: 'hold' });
+    const a = slideWatch(); for (let i = 0; i < sec(2); i++) { step(c, W0, { st: 1, thr: 0 }); a.add(c); } const x = a.out(); return fin(c, { rep: x.rep, zavrtel: x.zavrtel, kmhKonec: x.kmhKonec }); },
+  // from a straight run: the brake and the full lock together for 1.2 s, then the brake off, the throttle on, the lock held 2 s more
+  zavoraVOvinek(id, set, kmh) { const c = dCar(id, set, kmh), a = slideWatch(); for (let i = 0; i < sec(1.2); i++) { step(c, W0, { st: 1, brk: 1 }); a.add(c); }
+    for (let i = 0; i < sec(2); i++) { step(c, W0, { st: 1, thr: 1 }); a.add(c); } const x = a.out(); return fin(c, { rep: x.rep, zavrtel: x.zavrtel, nad10S: x.nad10S, kmhKonec: x.kmhKonec }); },
+  // the flick: 0.45 s away from the corner, then the full lock into it with the throttle down for 3 s
+  zamah(id, set, kmh) { const c = dCar(id, set, kmh); for (let i = 0; i < sec(0.45); i++) step(c, W0, { st: -1, thr: 'hold' });
+    const a = slideWatch(); for (let i = 0; i < sec(3); i++) { step(c, W0, { st: 1, thr: 1 }); a.add(c); } const x = a.out(); return fin(c, { rep: x.rep, zavrtel: x.zavrtel, nad10S: x.nad10S, kmhKonec: x.kmhKonec }); },
+  // half the lock (a stick or a wheel, not the buttons), the speed kept (the last 1 s: repPrej, gPrej), then the throttle to the floor
+  // for 4 s with the half lock held
+  polVolana(id, set, kmh) { const c = dCar(id, { assist: set.assist, slide: set.slide }, kmh);
+    const s0 = slideWatch(); for (let i = 0; i < sec(2.5); i++) { step(c, W0, { st: 0.5, thr: 'hold' }); if (i >= sec(1.5)) s0.add(c); }
+    const a = slideWatch(), b = slideWatch(); for (let i = 0; i < sec(4); i++) { step(c, W0, { st: 0.5, thr: 1 }); a.add(c); if (i >= sec(2)) b.add(c); }
+    const x = a.out(), y = b.out(), z = s0.out(); return fin(c, { repPrej: z.repPovp, gPrej: z.g, rep: x.rep, repDrzi: y.repPovp, repOdklon: y.repOdklon, g: y.g, zavrtel: x.zavrtel, kmhKonec: x.kmhKonec }); },
+  // from a standstill: the full lock and the throttle to the floor for 6 s (out of a hairpin, or a driver who wants a donut): the largest
+  // slide, the slide and its spread over the last 2 s, a spin, how far the heading went round (deg), the speed at the end
+  speljevanje(id, set) { const c = dCar(id, set, 0); for (let i = 0; i < sec(0.5); i++) step(c, W0, {});
+    const a = slideWatch(), b = slideWatch(); let hh = 0, ph = c.h; for (let i = 0; i < sec(6); i++) { step(c, W0, { st: 1, thr: 1 }); hh += wrapPi(c.h - ph); ph = c.h; if (c._v > 2) { a.add(c); if (i >= sec(4)) b.add(c); } }
+    const x = a.out(), y = b.out(); return fin(c, { rep: x.rep, repDrzi: y.repPovp, repOdklon: y.repOdklon, zavrtel: x.zavrtel, obrat: r(Math.abs(hh) * D, 0), kmhKonec: x.kmhKonec }); },
+  // the slalom on the buttons: the speed kept, the full lock one way for 0.8 s, then the other, for 8 s; the largest slide in the first
+  // two swings and in the last two (does it grow), a spin; then the buttons let go: how long until the car runs straight (the slide
+  // under 2 deg, the yaw under 3 deg/s)
+  slalom(id, set, kmh) { const c = dCar(id, set, kmh), per = 0.8; let p1 = 0, p2 = 0, spin = 0;
+    for (let i = 0; i < sec(8); i++) { const k = Math.floor(i * DT / per), st = k % 2 ? -1 : 1; step(c, W0, { st, thr: 'hold' }); const x = Math.abs(bodySlip(c)) * D; if (k < 2 && x > p1) p1 = x; if (k >= Math.floor(8 / per) - 2 && x > p2) p2 = x; if (spunD(c)) spin = 1; }
+    let tRec = -1; for (let i = 0; i < sec(6); i++) { step(c, W0, { st: 0, thr: 'hold' }); if (spunD(c)) spin = 1; if (tRec < 0 && Math.abs(bodySlip(c)) * D < 2 && Math.abs(c.w) * D < 3) tRec = (i + 1) * DT; }
+    return fin(c, { prva: r(p1, 1), zadnja: r(p2, 1), zavrtel: spin, poravnavaS: tRec < 0 ? null : r(tRec, 2), kmhKonec: r(c._v * 3.6, 0) }); },
+  // the power slide (3 s; its last 1 s: podPlinom), then the throttle let go with the lock held for 2.5 s: what is left of the slide 1 s
+  // after and at the end (the last 0.5 s), how long until it is under 6 deg
+  plinSpust(id, set, kmh) { const c = dCar(id, set, kmh); for (let i = 0; i < sec(2.5); i++) step(c, W0, { st: 1, thr: 'hold' });
+    const a = slideWatch(), b = slideWatch(), e = slideWatch(); for (let i = 0; i < sec(3); i++) { step(c, W0, { st: 1, thr: 1 }); a.add(c); if (i >= sec(2)) b.add(c); }
+    let t6 = -1, r1 = 0; for (let i = 0; i < sec(2.5); i++) { step(c, W0, { st: 1, thr: 0 }); a.add(c); const x = tailOut(c); if (t6 < 0 && x < 6) t6 = (i + 1) * DT; if (i === sec(1) - 1) r1 = x; if (i >= sec(2)) e.add(c); }
+    const x = a.out(), y = b.out(), z = e.out(); return fin(c, { podPlinom: y.repPovp, po1s: r(r1, 1), po2s: z.repPovp, pod6S: t6 < 0 ? null : r(t6, 2), zavrtel: x.zavrtel, kmhKonec: x.kmhKonec }); },
+  // the power slide (3 s), then the steer let go with the throttle still down for 3 s: how long until the slide is under 5 deg, how far
+  // the tail swings to the other side (nazaj: minus), the largest yaw rate against the turn (deg/s)
+  plinVolan(id, set, kmh) { const c = dCar(id, set, kmh); for (let i = 0; i < sec(2.5); i++) step(c, W0, { st: 1, thr: 'hold' });
+    const a = slideWatch(); for (let i = 0; i < sec(3); i++) { step(c, W0, { st: 1, thr: 1 }); a.add(c); }
+    let t5 = -1, mn = 99, wm = 0, ph = c.h; for (let i = 0; i < sec(3); i++) { step(c, W0, { st: 0, thr: 1 }); a.add(c); const x = tailOut(c), w = -wrapPi(c.h - ph) / DT * SG * D; ph = c.h; if (t5 < 0 && x < 5) t5 = (i + 1) * DT; if (x < mn) mn = x; if (w > wm) wm = w; }
+    const x = a.out(); return fin(c, { rep: x.rep, pod5S: t5 < 0 ? null : r(t5, 2), nazaj: r(mn, 1), wProti: r(wm, 0), zavrtel: x.zavrtel, kmhKonec: x.kmhKonec }); },
+  // a driver on the buttons who wants a drift: the lock and the throttle until the tail is out; past 22 deg he lets the steer go, past
+  // 30 deg he steers against it and lifts; 8 s (from 2 s on: the slide's mean and spread, vPasuS: the time with the tail 12-35 deg
+  // out); then he lets go of everything but a little throttle: how long until the car runs straight again
+  drzanje(id, set, kmh) { const c = dCar(id, set, kmh), a = slideWatch(); let tIn = 0;
+    for (let i = 0; i < sec(8); i++) { const x = tailOut(c); let st = 1, thr = 1; if (x > 30) { st = -1; thr = 0; } else if (x > 22) st = 0;
+      step(c, W0, { st, thr }); if (i >= sec(2)) { a.add(c); const x2 = tailOut(c); if (x2 >= 12 && x2 <= 35) tIn += DT; } }
+    const x = a.out(); let tRec = -1; for (let i = 0; i < sec(6); i++) { step(c, W0, { st: 0, thr: 0.2 }); if (spunD(c)) x.zavrtel = 1; if (tRec < 0 && Math.abs(bodySlip(c)) * D < 2 && Math.abs(c.w) * D < 3) tRec = (i + 1) * DT; }
+    return fin(c, { rep: x.rep, repPovp: x.repPovp, repOdklon: x.repOdklon, vPasuS: r(tIn, 2), zavrtel: x.zavrtel, protiS: x.protiS, kmhKonec: x.kmhKonec, poravnavaS: tRec < 0 ? null : r(tRec, 2) }); },
+};
+const DRIFT_PLAN = [['ustaljen', [70, 110, 150]], ['plin', [70, 110, 150]], ['spust', [70, 110, 150]], ['plinSpust', [70, 110, 150]], ['plinVolan', [70, 110, 150]], ['drzanje', [70, 110, 150]],
+  ['zavoraVOvinek', [70, 110, 150]], ['zamah', [70, 110, 150]], ['polVolana', [70, 110]], ['speljevanje', [0]], ['slalom', [80, 130]]];
+// the catch: the car runs straight, then its body is turned by a set angle against its path (a slide put on it, as after a knock or a
+// bump), the yaw rate zero; the buttons: none (brez), the throttle down (plin), the brake down (zavora). ujetS: how long until it runs
+// straight again (the slide under 3 deg and the yaw under 5 deg/s for 0.3 s; null: never in the 8 s, or the car stopped first);
+// nazaj: how far the tail swings to the other side (minus); a spin: the body more than 90 deg off its path
+function catchIt(id, set, kmh, inp, ang) {
+  const c = dCar(id, set, kmh); c.h += ang / D; c.w = 0;   // (the body turned, the velocity as it was: the tail out to one side)
+  let tRec = -1, run = 0, mn = 0, spin = 0, pk = 0, bE = 0, tE = 0;
+  for (let i = 0; i < sec(8); i++) { step(c, W0, { st: 0, thr: inp === 'plin' ? 1 : 0, brk: inp === 'zavora' ? 1 : 0 });
+    const v = Math.hypot(c.vx, c.vz); if (v < 3) break;
+    const b = wrapPi(c.h - Math.atan2(c.vz, c.vx)) * D;   // (the body against its path: plus = as it was put)
+    if (Math.abs(b) > 90) spin = 1; if (b < mn) mn = b; if (b > pk) pk = b; bE = b; tE = (i + 1) * DT;
+    if (Math.abs(b) < 3 && Math.abs(c.w) * D < 5) { run += DT; if (run >= 0.3 && tRec < 0) tRec = (i + 1) * DT - 0.3; } else { run = 0; if (tRec >= 0 && Math.abs(b) > 6) tRec = -1; } }
+  return fin(c, { ujetS: tRec < 0 ? null : r(tRec, 2), nazaj: r(mn, 1), najvec: r(pk, 1), konec: r(bE, 1), konecS: r(tE, 2), zavrtel: spin, kmhKonec: r(Math.hypot(c.vx, c.vz) * 3.6, 0) });
+}
+// every level and both styles: the manoeuvres above on the buttons; the catch; the basics with a wheel (a slow ramp is no button's
+// work): the grip, the brakes, the engine; the surfaces' transitions. One flat row for each (manever, kmh, slog, stopnja, ...)
+function slides(id) {
+  turnSide(); const rows = [];
+  for (const sl of [0, 1]) for (const lv of [0, 1, 2]) { const set = { assist: lv, slide: sl, digital: true }, wheel = { assist: lv, slide: sl }, tag = { slog: SN[sl], stopnja: AN[lv] };
+    for (const [man, speeds] of DRIFT_PLAN) for (const kmh of speeds) rows.push(Object.assign({ manever: man, kmh }, tag, DRIFT[man](id, set, kmh)));
+    for (const kmh of [70, 110, 150]) for (const inp of ['brez', 'plin', 'zavora']) for (const ang of [20, 40, 60]) rows.push(Object.assign({ manever: 'ujetje', kmh, vhod: inp, kot: ang }, tag, catchIt(id, set, kmh, inp, ang)));
+    const b60 = ramp(id, 60, wheel), b100 = ramp(id, 100, wheel), z = brake(id, 100, wheel), p = accel(id, wheel), ts = topSpeed(id, wheel);
+    rows.push(Object.assign({ manever: 'osnove' }, tag, { bocniG60: b60.najG, bocniG100: b100.najG, ravnotezje100: b100.ravnotezje, bocniKotNaVrhu100: b100.bocniKot, polnVolanG100: b100.polnVolanG, polnVolanBocniKot100: b100.polnVolanBocniKot,
+      zavora100M: z.pot, zavoraNajG: z.najG, pospesek100S: p.cas, najHitrostKmh: ts.kmh }));
+    const pas = strip(id, wheel), sir = runWide(id, wheel, b100.prirastNaVolan), del = splitBrake(id, wheel);
+    rows.push(Object.assign({ manever: 'prehodi' }, tag, { pasBocniKot: pas.najBocniKot, pasSkokBocnegaPospeska: pas.najSkokBocnegaPospeska, pasZavrtel: pas.zavrtel,
+      sirokoNi: sir.ni || null, sirokoKotNaTravi: sir.kotNaTravi, sirokoKotObVrnitvi: sir.kotObVrnitvi, sirokoUmiritevS: sir.umiritevS, sirokoPrekoSredine: sir.prekoSredine, sirokoZavrtel: sir.zavrtel,
+      deljenaPot: del.pot, deljenaOdmikM: del.odmikM, deljenaZasukDeg: del.zasukDeg, deljenaBocniKot: del.bocniKot })); }
+  return rows;
+}
+// the same car as the player's (the wheel, visoka) and as a rival's (not the player's: the rivals' level of the aid and their steering
+// rate): the grip, the brakes, the engine, the top speed, a step of the steer
+function parity(id) {
+  const one = (set) => { const b = {}; for (const kmh of [60, 100, 160]) { const x = ramp(id, kmh, set); b[kmh] = x.ni ? x : { najG: x.najG, najG2s: x.najG2s, ravnotezje: x.ravnotezje, bocniKot: x.bocniKot, polnVolanG: x.polnVolanG, polnVolanBocniKot: x.polnVolanBocniKot }; }
+    const z = brake(id, 100, set), z2 = brake(id, 200, set), p = accel(id, set), t = topSpeed(id, set), k = stepSteer(id, 100, 0.5, set);
+    return { bocni: b, zavora100M: z.pot, zavora100NajG: z.najG, zavora200M: z2.pot == null ? z2.ni : z2.pot, pospesek100S: p.cas, pospesek200S: p.cas200, najHitrostKmh: t.kmh, stopnicaDvigS: k.dvig, stopnicaPrenihajPct: k.prenihaj, stopnicaG: k.ustaljenG }; };
+  return { igralec: one({ assist: 2 }), tekmec: one({ ai: true }) };
 }
 
 // ---------------------------------------------------------------- the laps
@@ -287,103 +444,199 @@ function look(S, dt) {
   let n = 0; for (let k = 0; k < 4; k++) if (OFF(c.ws[k])) n++;
   const o4 = n === 4; if (o4 && !S.off4On) S.off4++; S.off4On = o4; if (o4) S.off4T += dt; if (n >= 2) S.off2T += dt; if (v > S.vMax) S.vMax = v;
 }
+// the autopilot's hands on the buttons (the game's default control). The steering key (left, none, right) is chosen afresh at the
+// soonest every KEY_T steps (1/15 s: about as fast as a quick finger taps): the one after which the steer the car's model works with
+// (the race's ramp for the buttons, 6/s away and 10/s back, then the model's own, CSASSIST stOn away and CSK stOff back: the game's
+// numbers, read here, not copied) ends nearest what the autopilot asks for. The pedals are down or up: their mean is the autopilot's
+// pedal, a change at the soonest every KEY_T steps. No handbrake (the game gives the player none). A harness's driver, not a person;
+// the same for both models.
+const KEY_T = 8;
+const keysNew = () => ({ st: 0, tS: 99, thr: 0, tT: 99, aT: 0, brk: 0, tB: 99, aB: 0, n: 0 });
+function keysDrive(c, K) {
+  const tg = c.inSteer, lv = Math.max(0, C.ASSISTS.indexOf(c.assist)), on = (C.CSASSIST[lv] || C.CSASSIST[2]).stOn, off = C.CSK.stOff;
+  if (++K.tS >= KEY_T) { let best = K.st, e0 = Infinity;
+    for (const key of [K.st, 0, -1, 1]) { let st = c.steer, s = c.csS || 0;
+      for (let i = 0; i < KEY_T; i++) { const rate = Math.abs(key) < Math.abs(st) || key * st < 0 ? 10 : 6; st += clamp(key - st, -rate * DT, rate * DT);
+        const rr = Math.abs(st) > Math.abs(s) && st * s >= 0 ? 1 / on : 1 / off; s += clamp(st - s, -rr * DT, rr * DT); }
+      const e = Math.abs(s - tg); if (e < e0 - 1e-9) { e0 = e; best = key; } }
+    if (best !== K.st) { K.st = best; K.tS = 0; K.n++; } }
+  const th = 0.03;   // (s of pedal: the mean pedal is off by this much before the key changes)
+  K.aT = clamp(K.aT + (clamp(c.inThr, 0, 1) - K.thr) * DT, -2 * th, 2 * th); if (++K.tT >= KEY_T) { if (!K.thr && K.aT > th) { K.thr = 1; K.tT = 0; } else if (K.thr && K.aT < -th) { K.thr = 0; K.tT = 0; } }
+  K.aB = clamp(K.aB + (clamp(c.inBrk, 0, 1) - K.brk) * DT, -2 * th, 2 * th); if (++K.tB >= KEY_T) { if (!K.brk && K.aB > th) { K.brk = 1; K.tB = 0; } else if (K.brk && K.aB < -th) { K.brk = 0; K.tB = 0; } }
+  c.inSteer = K.st; c.inThr = K.thr; c.inBrk = K.brk; c.inHand = 0; c.digitalSteer = true;
+}
 // alone on the track: a standing lap and nFly flying laps in a row; o.kL, o.kB scale the autopilot's profile (1, 1: the game's own);
 // o.motnja: a slow random error added to the autopilot's steering (its largest size, of the full steer; o.seme its seed), a driver
-// who is not exact: the laps then differ, and by how much is the car's doing
+// who is not exact: the laps then differ, and by how much is the car's doing. o.assist: the level of the aid (the default: visoka, the
+// game's own default); o.slog: the sliding style (drseč); o.tipke: the autopilot's hands on the buttons (keysDrive)
 function laps(id, tid, o) {
   o = o || {}; const nFly = o.nFly || 5, kL = o.kL || 1, kB = o.kB || 1, nz = o.motnja || 0, rnd = seeded(7919 + (o.seme || 0) * 104729);
   Math.random = seeded(5);
-  const T = new C.Track(C.TRACKS.find(d => d.id === tid)), opts = { numAI: 0, playerGrid: 1, laps: nFly + 1, playerModel: MODEL(id), assist: o.assist == null ? 1 : o.assist, seed: 3, difficulty: 1, damage: 0, phys: 'nova' };
+  const T = new C.Track(C.TRACKS.find(d => d.id === tid)), opts = { numAI: 0, playerGrid: 1, laps: nFly + 1, playerModel: MODEL(id), assist: o.assist == null ? 2 : o.assist, seed: 3, difficulty: 1, damage: 0, phys: 'nova' };
+  if (o.slog) opts.playerSlide = 1;
   if (kL !== 1) opts.aiLatA = C.CSK.aiLatA * kL; if (kB !== 1) opts.aiBrakeA = C.CSK.aiBrakeA * kB;
-  const race = new C.Race(T, opts); race.start(); const P = race.player, S = watch(P);
+  const race = new C.Race(T, opts); if (OLD) for (const c of race.cars) if (c.nv1) c.nv1.lat = 1;
+  race.start(); const P = race.player, S = watch(P), K = o.tipke ? keysNew() : null;
   const r0 = race.rescue; race.rescue = function (c) { if (c === P) S.resc++; return r0.call(this, c); };   // (the harness counts the rescues; the game's code runs as it is)
-  const al = [], dc = []; let pvx = P.vx, pvz = P.vz, k = 0, aMax = 0, dMax = 0, e = 0; const lim = (nFly + 1) * 400 / DT, w = Math.round(0.5 / DT);
+  const al = [], dc = []; let pvx = P.vx, pvz = P.vz, k = 0, aMax = 0, dMax = 0, e = 0, S0 = null; const lim = (nFly + 1) * 400 / DT, w = Math.round(0.5 / DT);
+  const bad = () => S.resc + S.wall + S.spin + S.off4;
   for (k = 1; k <= lim && P.lapTimes.length < nFly + 1; k++) {
     Math.random = seeded(1000 + k);
     if (P.stuckT > 3 || P.wrongT > 3) race.rescue(P);
     C.aiControl(P, race, DT);
     if (nz) { e += (-e / 0.35) * DT + (rnd() * 2 - 1) * Math.sqrt(DT / 0.35) * 2.4; P.inSteer = clamp(P.inSteer + clamp(e, -1, 1) * nz, -1, 1); }   // (a slow wander, 0.35 s; about +-nz at its largest)
+    if (K) keysDrive(P, K);
     race.step(DT); look(S, DT);
     const v2 = Math.hypot(P.vx, P.vz), v1 = Math.hypot(pvx, pvz);
     al.push(v2 > 3 ? Math.abs((pvx * P.vz - pvz * P.vx) / (v2 * v2) / DT) * v2 : 0); dc.push((v1 - v2) / DT); pvx = P.vx; pvz = P.vz;
     if (al.length >= w * 2) { aMax = Math.max(aMax, maxWin(al, w).v); dMax = Math.max(dMax, maxWin(dc, w).v); al.length = 0; dc.length = 0; }   // (0.5 s means, in blocks of a second)
-    if (o.stopBad && (S.resc || S.wall || S.spin || S.off4)) break;
+    if (!S0 && P.lapTimes.length >= 1) S0 = { resitve: S.resc, zid: S.wall, zavrtel: S.spin, izvenS4: S.off4, n: bad() };   // (the faults of the standing lap, kept apart)
+    if (o.stopBad && S0 && bad() > S0.n) break;   // (a fault in the flying laps: the run is no use to the search; one in the standing lap is noted, the run goes on)
     if (!Number.isFinite(P.x + P.z)) break;
   }
   const lt = P.lapTimes.slice(0, nFly + 1), done = lt.length === nFly + 1, fly = lt.slice(1);
-  const R = { vozilo: id, proga: tid, profilBocno: kL, profilZavore: kB, pomoc: opts.assist, motnja: nz, seme: o.seme || 0, koncal: done, krogi: lt.map(x => r(x, 3)), stojeci: r(lt[0], 3),
+  const R = { vozilo: id, proga: tid, profilBocno: kL, profilZavore: kB, pomoc: opts.assist, slog: o.slog ? 1 : 0, voznik: K ? 'avtopilot na tipkah' : 'avtopilot', motnja: nz, seme: o.seme || 0, koncal: done, krogi: lt.map(x => r(x, 3)), stojeci: r(lt[0], 3),
     resitve: S.resc, zid: S.wall, zavrtel: S.spin, izvenS4: S.off4, izvenS4s: r(S.off4T, 2), izvenS2s: r(S.off2T, 2), najBocniKot: r(S.bMax * D, 1), najKmh: r(S.vMax * 3.6, 1), najBocniG: r(aMax / G, 2), najZavoraG: r(dMax / G, 2), casSim: r(k * DT, 1) };
-  R.cist = done && !S.resc && !S.wall && !S.spin && !S.off4;
+  R.cist = done && !S.resc && !S.wall && !S.spin && !S.off4; R.cistLeteci = done && !!S0 && bad() === S0.n;
+  R.stojeciNapake = S0 ? { resitve: S0.resitve, zid: S0.zid, zavrtel: S0.zavrtel, izvenS4: S0.izvenS4 } : null; if (K) R.pritiskovVolana = K.n; if (OLD) R.stariModel = !!(P.nv1 && P.nv1.lat);
   if (done) { R.povprecje = r(mean(fly), 3); R.najhitrejsi = r(Math.min(...fly), 3); R.najpocasnejsi = r(Math.max(...fly), 3); R.razpon = r(Math.max(...fly) - Math.min(...fly), 3); R.odklon = r(sd(fly), 3); R.odklonPct = r(sd(fly) / mean(fly) * 100, 3); }
   return R;
 }
 // the fastest clean five flying laps the same autopilot can do: every pair of the profile's corner limit (kL) and brake limit (kB) on a
 // grid is driven, the fastest clean run (no rescue, no wall, no spin, never all four wheels off the road) is the result. The same grid
-// for both models. Kept: every pair tried (a run with a fault stops at the fault).
-const GRID_L = [], GRID_B = [0.4, 0.55, 0.7, 0.85, 1, 1.15, 1.3]; for (let i = 0; i <= 27; i++) GRID_L.push(Math.round((0.25 + i * 0.05) * 100) / 100);
-function search(id, tid) {
-  const tried = []; let best = null;
-  for (const kB of GRID_B) for (const kL of GRID_L) { const x = laps(id, tid, { kL, kB, stopBad: true }); tried.push({ kL, kB, cist: x.cist, povprecje: x.cist ? x.povprecje : null, resitve: x.resitve, zid: x.zid, zavrtel: x.zavrtel, izven4: x.izvenS4 });
-    if (x.cist && (!best || x.povprecje < best.povprecje)) best = x; }
-  return { najboljsi: best, poskusi: tried };
+// for both models. Two results: clean from the start (the standing lap too: najboljsi) and clean in the five flying laps
+// (najboljsiLeteci; the autopilot's start, full lock at full power into the first bend, is no driver's lap: its faults are kept
+// apart, stojeciNapake). Kept: every pair tried (a run with a fault in the flying laps stops at the fault).
+const GRID_L = [], GRID_B = [0.4, 0.55, 0.7, 0.85, 1, 1.15, 1.3, 1.45, 1.6]; for (let i = 0; i <= 27; i++) GRID_L.push(Math.round((0.25 + i * 0.05) * 100) / 100);
+function search(id, tid, o) {
+  const tried = []; let best = null, bestF = null;
+  for (const kB of GRID_B) for (const kL of GRID_L) { const x = laps(id, tid, Object.assign({}, o, { kL, kB, stopBad: true }));
+    tried.push({ kL, kB, cist: x.cist, cistLeteci: x.cistLeteci, povprecje: x.cistLeteci ? x.povprecje : null, resitve: x.resitve, zid: x.zid, zavrtel: x.zavrtel, izven4: x.izvenS4, stojeci: x.stojeciNapake });
+    if (x.cist && (!best || x.povprecje < best.povprecje)) best = x; if (x.cistLeteci && (!bestF || x.povprecje < bestF.povprecje)) bestF = x; }
+  return { najboljsi: best, najboljsiLeteci: bestF, poskusi: tried };
 }
 
 // ---------------------------------------------------------------- races with rivals (the AI and its profile as they are)
-function aiRace(id, tid, nAI = 7, nLaps = 5) {
+// o.assist: the player's level of the aid (the default: visoka, the game's own and the rivals'); o.slog: the sliding style;
+// o.tezavnost: the difficulty (0 lahka, 1 srednja: the game's default, 2 težka); o.mesto: the player's place on the grid (the default:
+// the last); o.tipke: the player's autopilot on the buttons. Two trials, neither changes the game's code:
+//   o.cistIgralec { kL, kB }: the player's autopilot drives by its own clean profile (found by the laps' search: a driver who knows
+//     where this car's limit is), the rivals and their profile as they are. The profile is made by a race of its own (the same options
+//     as the laps' search) and given to the player's car alone
+//   o.kL, o.kB: every car's profile scaled by the race's own options (aiLatA, aiBrakeA): what the rivals would do if their plan
+//     matched the new grip
+function aiRace(id, tid, o) {
+  o = o || {}; const nAI = o.nAI == null ? 7 : o.nAI, nLaps = o.nLaps || 5, lv = o.assist == null ? 2 : o.assist, dif = o.tezavnost == null ? 1 : o.tezavnost, def = C.TRACKS.find(d => d.id === tid);
+  let own = null;
+  if (o.cistIgralec) { Math.random = seeded(5);
+    const o2 = { numAI: 0, playerGrid: 1, laps: 2, playerModel: MODEL(id), assist: lv, seed: 3, difficulty: 1, damage: 0, phys: 'nova', aiLatA: C.CSK.aiLatA * o.cistIgralec.kL, aiBrakeA: C.CSK.aiBrakeA * o.cistIgralec.kB };
+    if (o.slog) o2.playerSlide = 1; const r2 = new C.Race(new C.Track(def), o2); own = (r2.player.vprof || r2.vprof).slice(); }
   Math.random = seeded(64);
-  const T = new C.Track(C.TRACKS.find(d => d.id === tid));
-  const race = new C.Race(T, { numAI: nAI, playerGrid: nAI + 1, laps: nLaps, playerModel: MODEL(id), assist: 1, seed: 9, difficulty: 1, damage: 2, phys: 'nova' }); race.start();
-  const W = race.cars.map(watch), by = new Map(W.map(s => [s.c, s]));
+  const T = new C.Track(def), opts = { numAI: nAI, playerGrid: o.mesto || nAI + 1, laps: nLaps, playerModel: MODEL(id), assist: lv, seed: 9, difficulty: dif, damage: 2, phys: 'nova' };
+  if (o.slog) opts.playerSlide = 1; if (o.kL) opts.aiLatA = C.CSK.aiLatA * o.kL; if (o.kB) opts.aiBrakeA = C.CSK.aiBrakeA * o.kB;
+  const race = new C.Race(T, opts); if (OLD) for (const c of race.cars) if (c.nv1) c.nv1.lat = 1;
+  const P = race.player;
+  if (own) { const cur = P.vprof || race.vprof; if (!cur || cur.length !== own.length) return { vozilo: id, proga: tid, ni: 'profil igralca ni enake dolzine' }; P.vprof = own; }
+  race.start();
+  const W = race.cars.map(c => Object.assign(watch(c), { al: [], dc: [], aMax: 0, dMax: 0, pvx: c.vx, pvz: c.vz, rb: 0, rbMin: 9, rbMax: 0, rbN: 0 })), by = new Map(W.map(s => [s.c, s])), K = o.tipke ? keysNew() : null;
   const r0 = race.rescue; race.rescue = function (c) { const s = by.get(c); if (s) s.resc++; return r0.call(this, c); };
-  const P = race.player, lim = nLaps * 300 / DT; let k = 0, nan = false;
+  const lim = nLaps * 300 / DT, w = Math.round(0.5 / DT); let k = 0, nan = false;
   for (k = 1; k <= lim; k++) {
     Math.random = seeded(1000 + k);
     if (P.stuckT > 3 || P.wrongT > 3) race.rescue(P);
-    C.aiControl(P, race, DT); race.step(DT);
-    for (const s of W) { look(s, DT); if (!Number.isFinite(s.c.x + s.c.z + s.c.vx + s.c.vz + s.c.w)) nan = true; }
+    C.aiControl(P, race, DT); if (K) keysDrive(P, K); race.step(DT);
+    for (const s of W) { const c = s.c; look(s, DT); if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.w)) nan = true;
+      if (!c.finished) { const v2 = Math.hypot(c.vx, c.vz), v1 = Math.hypot(s.pvx, s.pvz); s.al.push(v2 > 3 ? Math.abs((s.pvx * c.vz - s.pvz * c.vx) / (v2 * v2) / DT) * v2 : 0); s.dc.push((v1 - v2) / DT);
+        if (s.al.length >= w * 2) { s.aMax = Math.max(s.aMax, maxWin(s.al, w).v); s.dMax = Math.max(s.dMax, maxWin(s.dc, w).v); s.al.length = 0; s.dc.length = 0; }
+        if (!c.isPlayer) { s.rb += c.rubber; s.rbN++; if (c.rubber < s.rbMin) s.rbMin = c.rubber; if (c.rubber > s.rbMax) s.rbMax = c.rubber; } }
+      s.pvx = c.vx; s.pvz = c.vz; }
     if (race.cars.every(c => c.finished)) break;
   }
-  const cars = W.map(s => { const c = s.c, lt = c.lapTimes.slice(0, nLaps); return { model: c.m.id, igralec: !!c.isPlayer, koncal: !!c.finished, krogov: lt.length, krogi: lt.map(x => r(x, 2)), najKrog: lt.length ? r(Math.min(...lt), 2) : null,
-    resitve: s.resc, zid: s.wall, trkiAvti: s.car, zavrtel: s.spin, izvenS4: s.off4, izvenS4s: r(s.off4T, 1), skoda: r(c.dmg, 2), odstop: !!(c.wreck && c.wreck.dnf) }; });
-  const ai = cars.filter(c => !c.igralec), sum = (f) => ai.reduce((a, c) => a + f(c), 0), best = ai.map(c => c.najKrog).filter(x => x != null);
-  return { vozilo: id, proga: tid, tekmecev: nAI, krogov: nLaps, casSim: r(k * DT, 1), nan,
-    ai: { koncalo: sum(c => c.koncal ? 1 : 0), resitve: sum(c => c.resitve), zid: sum(c => c.zid), trkiAvti: sum(c => c.trkiAvti), zavrtel: sum(c => c.zavrtel), izven4: sum(c => c.izvenS4), izven4s: r(sum(c => c.izvenS4s), 1), odstopi: sum(c => c.odstop ? 1 : 0), najKrogPovp: best.length ? r(mean(best), 2) : null, najKrogMin: best.length ? r(Math.min(...best), 2) : null },
+  const prof = (c) => { const a = c.vprof || race.vprof; if (!a || !a.length) return null; let sm = 0, mn = 1e9, mx = 0; for (let i = 0; i < a.length; i++) { sm += a[i]; if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; } return { povpKmh: r(sm / a.length * 3.6, 1), minKmh: r(mn * 3.6, 1), maxKmh: r(mx * 3.6, 1) }; };
+  const cars = W.map(s => { const c = s.c, lt = c.lapTimes.slice(0, nLaps), fly = lt.slice(1); return { model: c.m.id, igralec: !!c.isPlayer, mestoStart: c.grid == null ? null : c.grid, mestoCilj: c.finishPos == null ? null : c.finishPos, casCilj: r(c.finishTime, 2),
+    koncal: !!c.finished, krogov: lt.length, krogi: lt.map(x => r(x, 2)), najKrog: lt.length ? r(Math.min(...lt), 2) : null, letecePovp: fly.length ? r(mean(fly), 2) : null,
+    spretnost: r(c.skill, 4), kapa: c.skCap || null, gumicaPovp: s.rbN ? r(s.rb / s.rbN, 4) : null, gumicaMin: s.rbN ? r(s.rbMin, 4) : null, gumicaMax: s.rbN ? r(s.rbMax, 4) : null, profil: prof(c),
+    najKmh: r(s.vMax * 3.6, 1), najBocniG: r(s.aMax / G, 2), najZavoraG: r(s.dMax / G, 2), najBocniKot: r(s.bMax * D, 1),
+    resitve: s.resc, zid: s.wall, trkiAvti: s.car, zavrtel: s.spin, izvenS4: s.off4, izvenS4s: r(s.off4T, 1), izvenS2s: r(s.off2T, 1), skoda: r(c.dmg, 2), odstop: !!(c.wreck && c.wreck.dnf) }; });
+  const ai = cars.filter(c => !c.igralec), me = cars.find(c => c.igralec), sum = (f) => ai.reduce((a, c) => a + f(c), 0), best = ai.map(c => c.najKrog).filter(x => x != null), fl = ai.map(c => c.letecePovp).filter(x => x != null);
+  const R = { vozilo: id, proga: tid, tekmecev: nAI, krogov: nLaps, pomoc: lv, slog: o.slog ? 1 : 0, tezavnost: dif, mestoStart: opts.playerGrid, voznik: K ? 'avtopilot na tipkah' : 'avtopilot',
+    tempoProge: T.def.aiPace || null, profilIgralca: o.cistIgralec ? { kL: o.cistIgralec.kL, kB: o.cistIgralec.kB } : null, profilVseh: o.kL || o.kB ? { kL: o.kL || 1, kB: o.kB || 1 } : null, casSim: r(k * DT, 1), nan,
+    ai: { koncalo: sum(c => c.koncal ? 1 : 0), resitve: sum(c => c.resitve), zid: sum(c => c.zid), trkiAvti: sum(c => c.trkiAvti), zavrtel: sum(c => c.zavrtel), izven4: sum(c => c.izvenS4), izven4s: r(sum(c => c.izvenS4s), 1), odstopi: sum(c => c.odstop ? 1 : 0),
+      najKrogPovp: best.length ? r(mean(best), 2) : null, najKrogMin: best.length ? r(Math.min(...best), 2) : null, letecePovp: fl.length ? r(mean(fl), 2) : null, leteceMin: fl.length ? r(Math.min(...fl), 2) : null, leteceMax: fl.length ? r(Math.max(...fl), 2) : null },
+    igralec: me ? { mestoCilj: me.mestoCilj, casCilj: me.casCilj, najKrog: me.najKrog, letecePovp: me.letecePovp, zid: me.zid, trkiAvti: me.trkiAvti, resitve: me.resitve, zavrtel: me.zavrtel, izvenS4s: me.izvenS4s } : null,
     avti: cars };
+  if (own) R.profilIgralcaOstal = P.vprof === own; if (OLD) R.stariModel = race.cars.every(c => !c.nv1 || c.nv1.lat === 1);
+  return R;
 }
 
 // ---------------------------------------------------------------- run
 function head() {
   let commit = ''; try { commit = cp.execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim() + (cp.execSync('git status --porcelain js', { cwd: ROOT }).toString().trim() ? '+spremembe' : ''); } catch (e) { commit = '?'; }
-  return { oznaka: arg('--oznaka', ''), commit, datum: new Date().toISOString(), node: process.version,
-    pogoji: { fizika: 'nova', vreme: 'suho, poleti (brez dezja, snega, ledu)', korak: '1/120 s', pomoc: '0 nizka, 1 srednja (privzeta), 2 visoka; kjer ni napisano, srednja', gume: 'privzete (brez obrabe)', gorivo: 'privzeto', skoda: 'krogi: izklopljena; dirke s tekmeci: polna',
-      voznik: 'avtopilot igre (aiControl), enak za obe razlicici', krogi: 'stojeci krog + 5 letecih krogov zapored, sam na progi', mrezaProfila: { kL: GRID_L, kB: GRID_B }, motnja: 'nakljucna pocasna napaka volana do +-0.08 polnega zasuka, semena 1-3',
-      ai: 'dirka 5 krogov, 7 tekmecev (AI in njihov profil hitrosti nespremenjena), igralec z zadnjega mesta z avtopilotom' },
+  return { oznaka: arg('--oznaka', ''), commit, datum: new Date().toISOString(), node: process.version, deli: PARTS, stariModel: OLD,
+    pogoji: { fizika: 'nova', vreme: 'suho, poleti (brez dezja, snega, ledu)', korak: '1/120 s', gume: 'privzete (brez obrabe)', gorivo: 'privzeto', skoda: 'krogi: izklopljena; dirke s tekmeci: polna',
+      pomoc: '0 nizka, 1 srednja, 2 visoka (privzeta nastavitev igre in stopnja tekmecev); slog 0 obicajen (privzet), 1 drsec',
+      ravnina: 'ravna neskoncna ploskev; stopnja pomoci srednja, kjer ni napisano drugace (kljuci s "Pomoc" po stopnjah), volan zvezen (palica / volan)',
+      drsenje: 'ravna ploskev, vse tri stopnje in oba sloga; volan na tipkah (levo / nic / desno skozi rampo igre za tipke), pedala pritisnjena ali spuscena; brez rocne zavore (igra je igralcu ne da); osnove in prehodi z zveznim volanom',
+      krogi: 'stojeci krog + 5 letecih krogov zapored, sam na progi; stopnje ' + STOPNJE.map(i => AN[i]).join(', ') + '; slogi ' + SLOGI.map(i => SN[i]).join(', '), proge: PROGE,
+      voznik: 'avtopilot igre (aiControl), enak za obe razlicici; "na tipkah": isti avtopilot, njegove roke na tipkah (tipka volana se menja najhitreje vsakih ' + KEY_T + ' korakov, pedala pritisnjena ali spuscena)',
+      mrezaProfila: { kL: GRID_L, kB: GRID_B }, motnja: 'nakljucna pocasna napaka volana do +-0.08 polnega zasuka, semena 1-3',
+      ai: 'dirka 5 krogov, 7 tekmecev (AI in njihov profil hitrosti nespremenjena); igralec: avtopilot igre s stopnjo visoka; osnova: tezavnost srednja (privzeta), start z zadnjega mesta',
+      stari: OLD ? 'vsi avti drzani na izvirnem modelu (--stari): stevilke morajo biti enake kot na main' : 'ne' },
     vozila: IDS.map(id => { const M = MODEL(id); return { id, vrsta: KIND(id), cat: M.cat, pogon: M.drive, masa: M.mass, kW: M.kw }; }) };
+}
+// --krogiIz: the fastest clean profile of the laps' search (a file this tool wrote, the part krogi or tipke) for the races' trials
+const FROM = arg('--krogiIz', ''); let fromRows = null;
+function bestOf(id, tid, lv, sl, tipke) {
+  if (!FROM) return null; if (!fromRows) { const j = JSON.parse(fs.readFileSync(FROM, 'utf8')); fromRows = (j.krogi || []).concat(j.tipke || []); }
+  const e = fromRows.find(x => x.vozilo === id && x.proga === tid && (x.pomoc == null ? 2 : x.pomoc) === lv && (x.slog || 0) === sl && (x.voznik === 'avtopilot na tipkah') === !!tipke);
+  return e && e.najboljsiCist ? { kL: e.najboljsiCist.profilBocno, kB: e.najboljsiCist.profilZavore } : null;
+}
+// one vehicle, track, level, style and driver: the game's profile as it is, the same with a driver who is not exact (three seeds), the
+// search's fastest clean five laps, the same with the inexact driver
+function lapSet(id, tid, lv, sl, tipke) {
+  const o = { assist: lv, slog: sl, tipke: !!tipke }, a = laps(id, tid, o), s = PARTS.includes('brezIskanja') ? null : search(id, tid, o), b = s && s.najboljsi;
+  const onEdge = (x) => x ? (x.profilBocno === GRID_L[0] || x.profilBocno === GRID_L[GRID_L.length - 1] || x.profilZavore === GRID_B[0] || x.profilZavore === GRID_B[GRID_B.length - 1]) : null;
+  const edge = onEdge(b), bF = s && s.najboljsiLeteci;
+  return { vozilo: id, vrsta: KIND(id), proga: tid, pomoc: lv, slog: sl, voznik: tipke ? 'avtopilot na tipkah' : 'avtopilot', profilIgre: a,
+    profilIgreMotnja: PARTS.includes('brezMotnje') ? null : [1, 2, 3].map(seme => laps(id, tid, Object.assign({ motnja: 0.08, seme }, o))), najboljsiCist: b || null, najboljsiNaRobuMreze: edge, najboljsiCistLeteci: bF || null, najboljsiLeteciNaRobuMreze: onEdge(bF),
+    najboljsiCistMotnja: b && !PARTS.includes('brezMotnje') ? [1, 2, 3].map(seme => laps(id, tid, Object.assign({ kL: b.profilBocno, kB: b.profilZavore, motnja: 0.08, seme }, o))) : null, iskanje: s ? s.poskusi : null };
+}
+// the races: the base (the game's default difficulty, the player from the last place); with aiVec the other difficulties, the player
+// from the first place and on the buttons; with --krogiIz the two trials (the player alone on its clean profile; every car's
+// profile scaled)
+function raceSet(id, tid) {
+  const v = [['osnova', {}]], b = bestOf(id, tid, 2, 0, false);
+  if (PARTS.includes('aiVec')) { v.push(['lahka', { tezavnost: 0 }], ['tezka', { tezavnost: 2 }], ['spredaj', { mesto: 1 }], ['tipke', { tipke: true }]);
+    if (b) v.push(['cistIgralec', { cistIgralec: b }], ['cistIgralecSpredaj', { cistIgralec: b, mesto: 1 }], ['profilVseh', { kL: b.kL, kB: b.kB }]); }
+  return v.map(([name, o]) => Object.assign({ razlicica: name }, aiRace(id, tid, o)));
 }
 function work() {
   const out = head(), t0 = Date.now(), say = (s) => process.stderr.write(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${s}\n`);
   if (PARTS.includes('ravnina')) { out.ravnina = {}; for (const id of IDS) { out.ravnina[id] = flat(id); say('ravnina ' + id); } }
   if (PARTS.includes('flota')) { out.flota = C.MODELS.filter(m => !m.hidden && !m.retired).map(m => { let o; try { o = { id: m.id, cat: m.cat, pogon: m.drive, masa: m.mass, bocni60: ramp(m.id, 60, 1).najG, bocni100: ramp(m.id, 100, 1).najG, zavora100: brake(m.id, 100, 1).pot, pospesek100: accel(m.id, 1).cas }; } catch (e) { o = { id: m.id, ni: String(e).slice(0, 80) }; } return o; }); say('flota'); }
-  if (PARTS.includes('krogi')) { out.krogi = [];
-    for (const id of IDS) for (const tid of ['jezero', 'toskana']) { const a = laps(id, tid, {}), s = PARTS.includes('brezIskanja') ? null : search(id, tid), b = s && s.najboljsi;
-      const E = { vozilo: id, vrsta: KIND(id), proga: tid, profilIgre: a, profilIgreMotnja: [1, 2, 3].map(seme => laps(id, tid, { motnja: 0.08, seme })), najboljsiCist: b || null,
-        najboljsiCistMotnja: b ? [1, 2, 3].map(seme => laps(id, tid, { kL: b.profilBocno, kB: b.profilZavore, motnja: 0.08, seme })) : null, iskanje: s ? s.poskusi : null };
-      out.krogi.push(E);
-      say(`krogi ${id} ${tid}: profil igre ${a.koncal ? a.povprecje : 'ni koncal'}${a.cist ? '' : ' (ni cist)'}; najboljsi cist ${b ? b.povprecje + ' @' + b.profilBocno + '/' + b.profilZavore : '-'}`); } }
-  if (PARTS.includes('ai')) { out.ai = []; for (const id of IDS) for (const tid of ['jezero', 'toskana']) { const a = aiRace(id, tid); out.ai.push(a); say(`ai ${id} ${tid}: koncalo ${a.ai.koncalo}/${a.tekmecev}, resitve ${a.ai.resitve}, zid ${a.ai.zid}, zavrtel ${a.ai.zavrtel}`); } }
+  if (PARTS.includes('enakost')) { out.enakost = {}; for (const id of IDS) { out.enakost[id] = parity(id); say('enakost ' + id); } }
+  if (PARTS.includes('drsenje')) { out.drsenje = {}; for (const id of IDS) { out.drsenje[id] = slides(id); say('drsenje ' + id + ': ' + out.drsenje[id].length + ' vrstic'); } }
+  for (const [part, keys] of [['krogi', false], ['tipke', true]]) if (PARTS.includes(part)) { out[part] = [];
+    for (const id of IDS) for (const tid of PROGE) for (const lv of STOPNJE) for (const sl of SLOGI) { const E = lapSet(id, tid, lv, sl, keys), a = E.profilIgre, b = E.najboljsiCist; out[part].push(E);
+      say(`${part} ${id} ${tid} ${AN[lv]} ${SN[sl]}: profil igre ${a.koncal ? a.povprecje : 'ni koncal'}${a.cist ? '' : ' (ni cist)'}; najboljsi cist ${b ? b.povprecje + ' @' + b.profilBocno + '/' + b.profilZavore + (E.najboljsiNaRobuMreze ? ' (rob mreze)' : '') : '-'}; leteci cisti ${E.najboljsiCistLeteci ? E.najboljsiCistLeteci.povprecje + ' @' + E.najboljsiCistLeteci.profilBocno + '/' + E.najboljsiCistLeteci.profilZavore + (E.najboljsiLeteciNaRobuMreze ? ' (rob mreze)' : '') : '-'}`); } }
+  if (PARTS.includes('ai')) { out.ai = []; for (const id of IDS) for (const tid of PROGE) for (const a of raceSet(id, tid)) { out.ai.push(a);
+    say(a.ni ? `ai ${id} ${tid} ${a.razlicica}: ${a.ni}` : `ai ${id} ${tid} ${a.razlicica}: koncalo ${a.ai.koncalo}/${a.tekmecev}, tekmeci leteci ${a.ai.letecePovp}, igralec ${a.igralec && a.igralec.letecePovp} (mesto ${a.igralec && a.igralec.mestoCilj}), zid ${a.ai.zid}/${a.igralec && a.igralec.zid}, resitve ${a.ai.resitve}`); } }
   out.trajanjeS = r((Date.now() - t0) / 1000, 1);
   return out;
 }
 // --vzporedno N: a process per vehicle (N at a time), the parts joined in the vehicles' order
 async function fanOut(n) {
   const jobs = IDS.map(id => ({ id, f: `${OUT}.${id}.del.json` })); let i = 0;
+  const pass = ['--del', PARTS.join(','), '--oznaka', arg('--oznaka', '-'), '--stopnje', STOPNJE.join(','), '--slogi', SLOGI.join(','), '--proge', PROGE.join(',')]; if (OLD) pass.push('--stari'); if (FROM) pass.push('--krogiIz', FROM);
   const next = () => new Promise((res, rej) => { const j = jobs[i++]; if (!j) return res();
-    const ch = cp.spawn(process.execPath, [__filename, j.f, '--del', PARTS.join(','), '--vozila', j.id, '--oznaka', arg('--oznaka', '-')], { stdio: ['ignore', 'inherit', 'inherit'] });
+    const ch = cp.spawn(process.execPath, [__filename, j.f, '--vozila', j.id].concat(pass), { stdio: ['ignore', 'inherit', 'inherit'] });
     ch.on('exit', (code) => code ? rej(new Error(j.id + ': izhod ' + code)) : next().then(res, rej)); });
   const t0 = Date.now(); await Promise.all(Array.from({ length: n }, next));
   const out = head();
   for (const j of jobs) { const p = JSON.parse(fs.readFileSync(j.f, 'utf8')); fs.unlinkSync(j.f);
-    if (p.ravnina) out.ravnina = Object.assign(out.ravnina || {}, p.ravnina); if (p.krogi) out.krogi = (out.krogi || []).concat(p.krogi); if (p.ai) out.ai = (out.ai || []).concat(p.ai); if (p.flota) out.flota = p.flota; }
+    for (const k of ['ravnina', 'enakost', 'drsenje']) if (p[k]) out[k] = Object.assign(out[k] || {}, p[k]);
+    for (const k of ['krogi', 'tipke', 'ai']) if (p[k]) out[k] = (out[k] || []).concat(p[k]);
+    if (p.flota) out.flota = p.flota; }
   out.trajanjeS = r((Date.now() - t0) / 1000, 1);
   return out;
 }
@@ -392,4 +645,4 @@ async function main() {
   if (OUT) { fs.writeFileSync(OUT, JSON.stringify(out, null, 1)); process.stderr.write('zapisano ' + OUT + '\n'); } else console.log(JSON.stringify(out, null, 1));
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { ramp, brake, accel, corner, kick, sineDwell, stepSteer, splitBrake, strip, runWide, flat, laps, search, aiRace, mkCar, step, world, ALL, bodySlip, slipF, slipR, C, DT, G, D, SIX };
+module.exports = { ramp, brake, accel, topSpeed, corner, kick, sineDwell, stepSteer, splitBrake, strip, runWide, flat, laps, search, aiRace, slides, parity, catchIt, DRIFT, keysDrive, keysNew, mkCar, step, world, ALL, bodySlip, slipF, slipR, C, DT, G, D, SIX };
