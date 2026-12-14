@@ -241,7 +241,14 @@
       if (/vitkim zvonikom/.test(lab)) {   // the church with the slim spire: a pale nave, a tall square tower, a green copper spire
         box(g, o.x, y, o.z, o.L, 17, o.W, o.ang, [0.88, 0.86, 0.8], null, true); gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, SLATE, [0.88, 0.86, 0.8]);
         const [tx, tz] = end(nE * 0.86); tower(g, tx, y, tz, 6.5, 38, o.ang, [0.86, 0.84, 0.78]); cone(g, tx, y + 38, tz, 4.4, 24, 4, COPPER, COPPER, o.ang + Math.PI / 4);
-      } else if (/ob reki|Majhna cerkev/.test(lab)) {   // a small church: a late-Gothic hall, a ridge turret
+      } else if (/^Gotska cerkev/.test(lab)) {   // a Gothic church by the river (OSM: 30 m high): a long pale stone hall, a steep slate roof
+        box(g, o.x, y, o.z, o.L, 19, o.W, o.ang, [0.84, 0.82, 0.76], null, true); gable(g, o.x, y + 19, o.z, o.L + 0.4, o.W + 0.4, Math.min(11, o.W * 0.55), o.ang, SLATE, [0.84, 0.82, 0.76]);
+      } else if (/^Zvonik/.test(lab)) {   // its bell tower (OSM: 80 m, 40 of them a four-sided pyramid roof in pale green copper)
+        const sz = Math.min(o.L, o.W), GC = [0.3, 0.66, 0.62]; tower(g, o.x, y, o.z, sz, 40, o.ang, [0.84, 0.82, 0.76]); cone(g, o.x, y + 40, o.z, sz / 2 * Math.SQRT2, 40, 4, GC, GC, o.ang + Math.PI / 4);
+      } else if (/uradna hiša/.test(lab)) {   // the town's office buildings (OSM, public): pale plaster, rows of windows, a steep tile roof
+        const fac = facC.get(o.x, o.z); wallsOf(fac, m.pts, y, 17, [0.9, 0.87, 0.8], 3.6, false);
+        gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, TILEB, [0.9, 0.87, 0.8]);
+      } else if (/ob reki|Majhna cerkev|Cerkev na trgu/.test(lab)) {   // a small church: a late-Gothic hall, a ridge turret
         box(g, o.x, y, o.z, o.L, 12, o.W, o.ang, [0.86, 0.82, 0.74], null, true); gable(g, o.x, y + 12, o.z, o.L + 0.4, o.W + 0.4, Math.min(7, o.W * 0.5), o.ang, TILEB, [0.86, 0.82, 0.74]);
         cone(g, o.x, y + 12 + Math.min(7, o.W * 0.5) - 0.5, o.z, 1.2, 7, 6, COPPER, COPPER, 0);
       } else {   // the opera house, the art museum, the theatre: a pale block with a shallow roof
