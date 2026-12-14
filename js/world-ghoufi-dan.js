@@ -1,14 +1,14 @@
 /* Ghoufi, the race day beside the road (World.ext.ghoufiDan, called by the track's own builder js/world-ghoufi.js at the end of its extra(),
-   before the scenery's chunks are drawn and the crowd is finished). Only this track: its own random stream, its own places (the RN 31's start,
-   the turning onto the tourist road, the viewpoint, the lay-bys, the finish). The road closed for a race as roads are closed in Algeria
-   (docs/proge/ghoufi-dan-dirke.md): a patrol car of the gendarmerie (light, a green band) and concrete blocks at both ends and where the RN 31 runs on past the
-   turning, red-and-white tape on thin posts where people stand, marshals in orange vests with a fire extinguisher at their posts, an ambulance of
+   before the scenery's chunks are drawn and the crowd is finished). Only this track: its own random stream, its own places (the start on the tourist road
+   235 m past its turning off the RN 31, the viewpoint, the lay-bys, the finish). The road closed for a race as roads are closed in Algeria
+   (docs/proge/ghoufi-dan-dirke.md): a patrol car of the gendarmerie (light, a green band) and concrete blocks at both ends (the road ends at both: the RN 31
+   behind the start, the dead end past the finish), red-and-white tape on thin posts where people stand, marshals in orange vests with a fire extinguisher at their posts, an ambulance of
    the civil protection at the start, at the viewpoint and at the finish, a few one-colour canopies for the timekeepers. No lettering, no emblems,
    as few spectators as possible (the builder's own start, finish and bends keep theirs). Everything is static scenery in the builder's chunks
    (no new material, no new draw call) and stands beyond the barrier line: out of the cars' reach, nothing here collides. The people go into
    the builder's instanced crowd as staff.
    Three options (docs/vprasanja.md, dd-ghoufi): A modest (the closures, the marshals' posts, the ambulances), B middle (A, the tape, a marshal
-   at every bend, the canopies at the start and the finish, the turning's closure), C full (B, more canopies, toilets, the crews' cars, a few
+   at every bend, the canopies at the start and the finish), C full (B, more canopies, toilets, the crews' cars, a few
    spectators at the viewpoint). GD_DEF is the one closest to the sources; ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
 (function () {
   'use strict';
@@ -101,7 +101,7 @@
     const level = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) { const p = pt(s, 1, ex), q = pt(s, -1, ex); a += Math.abs(p.y - p.hy) + rough(p.x, p.z, 2) + (near(p.x, p.z) < ex * 0.6 ? 6 : 0); b += Math.abs(q.y - q.hy) + rough(q.x, q.z, 2) + (near(q.x, q.z) < ex * 0.6 ? 6 : 0); } return a <= b ? 1 : -1; };
     const at = (name) => { const q = (T.names || []).find(n => n.n === name); return q ? sStart + q.d : null; };
 
-    /* ---- the start on the RN 31: the road closed behind the grid, the ambulance, the timekeepers' canopies ---- */
+    /* ---- the start (the RN 31's junction 235 m behind it): the road closed behind the grid, the ambulance, the timekeepers' canopies ---- */
     {
       const s0 = sStart, sd = level(s0 + 10, s0 + 70, 5), sb = Math.max(4, s0 - 60);
       blocks(sb, 2, sd, 0.6, false); blocks(sb, 2, -sd, 0.6, false); vehicle(sb + 4, s0 - 20, sd, 'gend') || vehicle(4, s0 - 20, -sd, 'gend');
@@ -111,14 +111,12 @@
     }
 
     /* ---- the bends (def.bends: [metres after the start, altitude, 1 right / -1 left, degrees]): a marshal where the road straightens, on the
-       level side; at the turning off the RN 31 (the first) the main road closed where it runs on, a patrol and blocks on the turn's outside ---- */
+       level side ---- */
     {
       const BE = (T.def.bends || []).map(b => ({ s: sStart + b[0], dir: b[2], deg: b[3] })).filter(b => b.s > sStart + 60 && b.s < sFin - 40);
       BE.forEach((h, k) => {
         const sa = h.s + (k % 2 ? -34 : 20), sd = level(sa, sa + 16, 2), p = spot(sa, sa + 16, sd, [1.6, 2.4], 0.5, 1, 0.8);
         if (p && (k === 0 || B)) { marshal(p, k); const q = pt(p.s + 1.2, sd, p.ex - 0.5); if (byRoad(q, 0.6, 1.4) && !taken(q.x, q.z, 0.2)) extinguisher(q); if (B) tape(p.s - 9, p.s + 9, sd, 1.0); }
-        if (k === 0) { const out = -h.dir;   // (the RN 31 runs on straight past the turning, on the bend's outside)
-          vehicle(h.s - 30, h.s + 10, out, 'gend'); if (B) { blocks(h.s - 12, 3, out, 0.6, true); post(h.s - 40, out, k + 1, true); } }
       });
     }
 

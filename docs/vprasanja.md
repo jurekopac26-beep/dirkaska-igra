@@ -177,7 +177,7 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 
 ### `dd-ghoufi`
 
-Ghoufi, dan dirke ob RN 31 in cesti ob kanjonu (`js/world-ghoufi-dan.js`, raziskava `docs/proge/ghoufi-dan-dirke.md`). Dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Alžiriji: žandarmerija in betonski bloki na koncih in pri odcepu z RN 31, rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo civilne zaščite na startu, pred razgledno točko in na cilju. Barve vozil so predpostavka. Slike s kamere za avtom pri 60 m (start) in 360 m (odcep): `docs/slike/ghoufi-dan-dirke/A-60.webp`, `A-360.webp`, `B-60.webp`, `B-360.webp`, `C-60.webp`, `C-360.webp`. V kodi je privzeta B. Kaj naj bo?
+Ghoufi, dan dirke ob RN 31 in cesti ob kanjonu (`js/world-ghoufi-dan.js`, raziskava `docs/proge/ghoufi-dan-dirke.md`). Dirke na tej cesti javno ni, zato je zapora narejena tako, kot bi bila v Alžiriji: žandarmerija in betonski bloki na obeh koncih (cesta je tam končana), rdeče-bel trak, redarji v oranžnem z gasilnikom, reševalno vozilo civilne zaščite na startu, pred razgledno točko in na cilju. Barve vozil so predpostavka. Slike s kamere za avtom pri 60 m (start) in 615 m (razgledna točka): `docs/slike/ghoufi-dan-dirke/A-60.webp`, `A-615.webp`, `B-60.webp`, `B-615.webp`, `C-60.webp`, `C-615.webp`. V kodi je privzeta B. Kaj naj bo?
 
 1. **B srednje (priporočeno, privzeto):** zapore, trak, redar v vsakem ovinku, nadstreški na startu in cilju.
 2. A skromno: samo zapore, redarske točke in reševalna vozila.
