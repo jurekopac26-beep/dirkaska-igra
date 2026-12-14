@@ -69,6 +69,11 @@
     if (c.money != null) S.money = c.money;
     S.guide = 1;
     if (c.own !== false && c.render !== false) gz.render();
+    // floorDim: tla pod avtom (ravnina pod avtom v.blob in krpe pod kolesi cv.contact) niso v maski zatemnitve (plast 6), zato potemnijo kot okolica
+    const flo = [], floorOff = () => { if (!c.floorDim) return; sc.traverse((x) => { const cv = x.userData && x.userData.cv; if (!cv || !cv.v) return;
+      for (const [nm, f] of [['blob', cv.v.blob], ['contact', cv.contact]]) { if (!f || !f.layers) continue; f.layers.disable(6);
+        if (!f.layers.m34no6) { f.layers.m34no6 = true; f.layers.enable = function (k) { if (k !== 6) T.Layers.prototype.enable.call(this, k); }; flo.push(nm); } } }); };
+    floorOff();
     if (c.tap) { let h = null; try { h = Garage3D.pick(c.tap[0], c.tap[1]); } catch (e) { o.pickErr = e.message; }
       o.hit = h && { kind: h.kind, key: h.key, el: h.el, part: h.part, name: h.name, i: h.i };
       try { gz.onTap(c.tap[0], c.tap[1]); } catch (e) { o.tapErr = e.message; } }
@@ -90,6 +95,9 @@
     const tt = document.getElementById('g-toast'); o.toast = tt ? tx(tt).slice(0, 80) + ' [' + tt.className + ']' : null;
     const tk = document.getElementById('g-track'); o.track = tk ? tx(tk).slice(0, 60) + ' [' + tk.className + '] ' + (tk.getAttribute('aria-label') || '') : null;
     o.state1 = { car: S.car, money: S.money, rent: S.rent, guide: S.guide, own: !!(S.cars[S.car] && S.cars[S.car].own) };
+    if (c.floorDim) { floorOff(); const B = new T.Box3(); o.floorDim = { off: flo, left: [] };      // left: ravne ploskve blizu tal, ki so še v maski (pričakovano prazno)
+      sc.traverse((x) => { if (!(x.isMesh || x.isSprite) || !((x.layers.mask >>> 6) & 1)) return; B.setFromObject(x); if (B.isEmpty()) return;
+        if (B.max.y - B.min.y < 0.01 && B.max.y < 0.15) o.floorDim.left.push((x.name || x.type) + ' y' + r3(B.max.y)); }); }
     __draw(2);      // (kamera, kot stoji po dotiku: za projekcijo zgornje police)
     out.click = o;
   }
