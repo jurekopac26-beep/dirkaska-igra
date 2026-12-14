@@ -342,10 +342,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the road's surfaces (Core: def.surf, m after the start line): gravel (makadam) where OSM's raceways are gravel, the rallycross's own: the
     // double right after the start and the gravel straight up the west side; asphalt elsewhere
     surf: %(surf)s,
+    // the commentator's own lines (Comm, game.js ownLine): a race of one lap; the longer races use the common welcome and start
+    comm: {
+      introOne: ["Welcome to {track}, a short rallycross track west of Dublin! One lap of tarmac and gravel, and you start {grid}.", "Here we are in County Kildare. Just over a kilometre, two hairpins and two stretches of gravel. One lap, and you line up {grid}.", "Welcome to {track}! Flat and tight, {cars} cars on one short lap. You start {grid}, so make every corner count!"],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
     ],
+    // the commentator's own welcome for a one-lap race (game.js ownLine: introOne; more laps, the shared intro): County Kildare west of Dublin,
+    // the short lap of tarmac and gravel, its two hairpins and the gravel straight (OSM; no names of the circuit, people or firms)
+    comm: {
+      introOne: ['Welcome to {track}, out in the green fields west of Dublin! One lap of tarmac and gravel, and you start {grid}.', 'Here we are in County Kildare. One short lap, a full field, and you line up {grid} on the grid.', 'Welcome to {track}! Just over a kilometre, two hairpins and the gravel straight. One lap, and you start {grid}.'],
+    },
     turns: %(turns)s,   // the corners' apexes: the gravel right (2), the fast left, the west hairpin, the sharp right, the left onto the gravel, the right on the gravel straight, the north hairpin
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name]: the circuit's grandstand by the gravel right after the start
     stands: %(stands)s,

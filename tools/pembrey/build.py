@@ -41,6 +41,14 @@ NAMES = [
     ('Dolgi desni', 2080, ['The long right onto the finish straight!', 'Holding it round the long right!', 'Round the long right-hander, the pits ahead!']),
     ('Ciljna ravnina', 2260, ['Down the finish straight past the pits!', 'Flat out along the finish straight!', 'The finish straight, the lap is nearly done!']),
 ]
+# the commentator's own lines on this circuit (def.comm, js/game.js ownLine): a one-lap race (the race's laps 1-5) welcomes to Pembrey, not
+# to the Eifel's twenty kilometres of the shared introOne (js/comm.js); the facts from docs/proge/pembrey.md (the old airfield, Carmarthen
+# Bay, 2.3 km, flat, the pine woods by the sea)
+COMM = {
+    'introOne': ['Welcome to {track}, on the old airfield by Carmarthen Bay! One lap of two point three kilometres, and you start {grid}.',
+                 'Here we are by the sea in south Wales. One short lap, flat as a table, and you line up {grid} on the grid.',
+                 'Welcome to {track}! One lap between the pine woods and the bay, and you start {grid}.'],
+}
 # the corners' apexes (TV towers, photographers, recovery: World.rbring): the north hairpin, the fast right, the long left, the left by the
 # paddock, the right on the east side, the east hairpin (2), the right by the woods, the long right (2)
 TURNS = [374, 507, 665, 905, 1170, 1372, 1430, 1805, 2045, 2120]
@@ -144,18 +152,19 @@ def scenery():
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
 def far_rings(na=180, step=2):
     g = J['grids']['far']; A = np.array(Image.open(os.path.join(HERE, g['file'])), dtype=np.float64) / 10 - 100   # (m above the sea; the sea 0)
-    cx, cz = float(P[:, 0].mean()), float(P[:, 1].mean()); out = bytearray()
+    LC = np.array(Image.open(os.path.join(HERE, 'farlc.png'))) // 10   # (the land cover of the same cells, tools/pembrey/far-lc.py: ESA WorldCover's class / 10)
+    cx, cz = float(P[:, 0].mean()), float(P[:, 1].mean()); out = bytearray(); lc = bytearray()
     for k, r1 in enumerate(FAR_R):
         r0 = FAR_R[k - 1] if k else 1100
         for a in range(na):
-            m = 0.0
+            m = 0.0; c = 8
             for da in (-0.33, 0, 0.33):   # (a third of a direction's width either side: no peak missed between two)
                 az = (a + da) / na * 2 * math.pi
                 for r in np.arange(r0, r1 + 1, 40):
                     i = int((cx + math.sin(az) * r - g['x0']) / g['cell']); j = int((cz - math.cos(az) * r - g['z0']) / g['cell'])   # (az clockwise from north: x east, z south)
-                    if 0 <= i < g['nx'] and 0 <= j < g['nz']: m = max(m, A[j, i])
-            out.append(int(min(255, max(0, round(m / step)))))
-    return dict(x=round(cx, 1), z=round(cz, 1), base=round(H0, 1), na=na, r=FAR_R, lo=0, step=step, b64=base64.b64encode(bytes(out)).decode())
+                    if 0 <= i < g['nx'] and 0 <= j < g['nz'] and A[j, i] > m: m = A[j, i]; c = int(LC[j, i])   # (the skyline's cell, and what covers it)
+            out.append(int(min(255, max(0, round(m / step))))); lc.append(c if m > 0 else 8)
+    return dict(x=round(cx, 1), z=round(cz, 1), base=round(H0, 1), na=na, r=FAR_R, lo=0, step=step, b64=base64.b64encode(bytes(out)).decode(), lc=base64.b64encode(bytes(lc)).decode())
 
 def info():
     print('length %.1f m, %d points; heights %.1f .. %.1f m above the sea (start %.1f)' % (LEN, NP, H.min(), H.max(), H0))
@@ -209,6 +218,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Pembrey, Wales', desc: %(desc_en)s },
     start: %(start)s, runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
     elev: PE_H.map((h, i) => [i / PE_H.length, h / 10]),
+    // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
+    comm: {
+      introOne: ["Welcome to {track}! One lap of two point three kilometres round an old airfield on Carmarthen Bay, and you start {grid}.", "Here we are by the sea at {track}. Just one lap, flat as a table, from the north hairpin to the woods and back, and you line up {grid}.", "Welcome to {track}! {cars} cars, one quick lap in the sea air of south Wales, and you start {grid}."],
+    },
     // named places ([HUD label, x, z, the commentator's lines]): the corners by plain descriptions, in their order round the lap
     names: [
 %(names)s
@@ -225,12 +238,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     lc: %(lc)s,
     sk: %(sk)s,
     // the horizon (js/world-pembrey.js: Riverside's rsFar): the highest ground in %(nfar)d rings out to %(rfar)s km round the circuit in 2 deg directions, m above the
-    // sea (lo + byte x step: Copernicus DEM GLO-30 as it is, the woods and the towns with it): Mynydd Pen-bre and the hills of Carmarthenshire, the Gower across the estuary
+    // sea (lo + byte x step: Copernicus DEM GLO-30 as it is, the woods and the towns with it): Mynydd Pen-bre and the hills of Carmarthenshire, the Gower across the estuary;
+    // lc: what covers each skyline (ESA WorldCover's class / 10: 1 trees, 3 grass, 4 crops, 5 built-up, 6 bare sand, 8 the sea, 9 saltmarsh; tools/pembrey/far-lc.py)
     far: %(far)s,
     points: [%(pts)s]
   });
 })();
-''' % dict(km='%.2f' % (LEN / 1000), start=json.dumps(at(0)).replace(',', ', '), peh=peh, desc=json.dumps(DESC, ensure_ascii=False), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
+''' % dict(km='%.2f' % (LEN / 1000), start=json.dumps(at(0)).replace(',', ', '), peh=peh, desc=json.dumps(DESC, ensure_ascii=False), comm=', '.join('%s: %s' % (k, json.dumps(v, ensure_ascii=False)) for k, v in COMM.items()), desc_en=json.dumps(DESC_EN, ensure_ascii=False), real=REAL_KM, names='\n'.join(names), turns=turns,
            pit=json.dumps(PIT), row=json.dumps(PIT_ROW), walls=json.dumps(WALLS), stands=js(STANDS).replace(',', ', '), sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), far=js(FAR), nfar=len(FAR_R), rfar='%g' % (FAR_R[-1] / 1000), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'pembrey.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
