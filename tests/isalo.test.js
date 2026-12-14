@@ -14,7 +14,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const def = C.TRACKS.find(d => d.id === 'isalo'), T = new C.Track(def);
 const opts = (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o);
-const lang = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
+const lang = require('./lib/lang-vir.js')();
 
 // 1. the track
 check('track: »Isalo, Madagaskar« (English »Isalo, Madagascar«), its own world (theme isalo), an open road with four ways to drive it, 4 checkpoints',
@@ -24,6 +24,14 @@ check('track: »Isalo, Madagaskar« (English »Isalo, Madagascar«), its own wor
 check('track: 2.3-2.7 km of race in the real scale, on the plateau (the heights ~810-870 m)', T.raceLen > 2300 && T.raceLen < 2700 && Math.max(...T.hy) < 880 && Math.min(...T.hy) > 800,
   `race ${T.raceLen.toFixed(0)} m, heights ${Math.min(...T.hy).toFixed(1)}..${Math.max(...T.hy).toFixed(1)} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('isalo'));
+{
+  // Realizem E: the side roads from OpenStreetMap (def.stranske, World.cesta.stranske) only for the look: the track's model the same
+  // without them (the line, the heights, the barriers' lines), each road from its mouth at most ~60 m into the land
+  const T0 = new C.Track(Object.assign({}, def, { stranske: undefined })), same = ['px', 'pz', 'hy', 'bl', 'br'].every(k => T0[k].length === T[k].length && T0[k].every((v, i) => v === T[k][i]));
+  const len = def.stranske.map(r => { let l = 0; for (let k = 2; k + 1 < r[6].length; k += 2) l += Math.hypot(r[6][k] - r[6][k - 2], r[6][k + 1] - r[6][k - 1]); return l; });
+  check('road: the one side road from OpenStreetMap (Realizem E) only for the look: the model the same without them, each at most ~60 m from the road',
+    def.stranske.length === 1 && same && len.every(l => l > 5 && l < 70), `${def.stranske.length} roads, ${Math.min(...len).toFixed(0)}-${Math.max(...len).toFixed(0)} m`);
+}
 {
   const ws = (def.widths || []).map(w => w[1]);
   check('road: the RN7 widened to 9-12 m', ws.length > 0 && ws.every(w => w >= 4.5 && w <= 6.0), ws.join(' '));

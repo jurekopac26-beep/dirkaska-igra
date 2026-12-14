@@ -1,54 +1,34 @@
 # Stran na GitHub Pages z predogledom vej (sklop 14 v docs/orodje-za-napake.md): main v korenu strani (brez maketa-menija/), vsak odprt pull
 # request iz tega repozitorija (največ 12 najnovejših, vsa stran do ~950 MB, ker Pages objavi do 1 GB; datoteke iz assets/, enake kot na main, predogled naloži iz korena, tools/predogled-deljene.js) v beta/<številka>/, seznam v beta/
-# (tools/predogled.mjs; dnevnik gradnje izpiše velikost vsakega drevesa in vse strani). Ob vsaki spremembi main in ob vsakem odprtju,
-# spremembi ali zaprtju pull requesta se zgradi in objavi vsa stran znova. Žigi (?v=… na povezavah v index.html in garaza.html, da brskalnik
+# (tools/predogled.mjs; dnevnik gradnje izpiše velikost vsakega drevesa in vse strani). Ob vsaki spremembi main (in ročno) se zgradi in
+# objavi vsa stran znova; predogledi pull requestov se osvežijo takrat (od 4. 12. 2026 pull requesti poteka ne sprožijo, odločitev
+# uporabnika). Žigi (?v=… na povezavah v index.html in garaza.html, da brskalnik
 # in predpomnilnik ne pomešata starih in novih datotek) so samo na objavljeni strani: v repozitoriju jih ni, predogled.mjs pa vsako drevo
 # (main v korenu, vsak predogled v beta/<številka>/) označi iz njegovih datotek s tools/stamp.js iz main in vsa drevesa nato še preverimo.
 # Deluje šele, ko je v Settings → Pages → Build and deployment → Source izbrano »GitHub Actions« (do tedaj Pages objavlja main kot prej
-# in ta potek samo javi, da nastavitve še ni). Teče vedno v okolju veje main (pull_request_target): kode iz pull requesta ne poganja, samo
-# kopira njene datoteke; pull requesti iz forkov ne dobijo predogleda.
+# in ta potek samo javi, da nastavitve še ni). Teče vedno na kodi veje main: kode iz pull requesta ne poganja, samo kopira njene datoteke;
+# pull requesti iz forkov ne dobijo predogleda.
 name: Stran
 on:
   push:
     branches: [main]
-  pull_request_target:
-    types: [opened, reopened, synchronize, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 # ena gradnja naenkrat: začeta se vedno konča, med njo čaka samo zadnja naslednja (vsaka zgradi vso stran iz trenutnega stanja, zato
-# vmesnih ni treba). S cancel-in-progress: true je vsak nov potisk v katerikoli pull request prekinil gradnjo, ki je še čakala na stroj
-# (ob ~20 odprtih pull requestih ~17 min), in stran se od 31. 10. 2026 ob 19:23 ni objavila (odločitev uporabnika 1. 11. 2026)
+# vmesnih ni treba; cancel-in-progress: true je od 31. 10. 2026 ustavil objave, odločitev uporabnika 1. 11. 2026).
+# Od 4. 12. 2026 brez pull_request_target: dogodki pull requestov so v skupni skupini izpodrivali gradnje main (1.–2. 12. trikrat
+# »cancelled«, 3.–4. 12. main 13 h v vrsti), vsi zagoni iz pull requestov pa so od 2. 12. končali s startup_failure.
 concurrency:
   group: stran
   cancel-in-progress: false
 
+# En posel namesto dveh (od 4. 12. 2026): vsak posel čaka na prost stroj posebej (3.–4. 12. še 5 h za preverbo Pages pred gradnjo).
 jobs:
-  preveri:
-    name: Nastavitev Pages
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      pages: read
-    outputs:
-      ok: ${{ steps.p.outputs.ok }}
-    steps:
-      - id: p
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          t=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || echo none)
-          if [ "$t" = workflow ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else
-            echo "ok=0" >> "$GITHUB_OUTPUT"
-            echo "Pages ne objavlja z GitHub Actions (build_type: $t): predogleda ni. Nastavitev: Settings → Pages → Source → GitHub Actions." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-
   stran:
     name: Gradnja in objava
-    needs: preveri
-    if: needs.preveri.outputs.ok == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -60,25 +40,43 @@ jobs:
       name: github-pages
       url: ${{ steps.objava.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || echo none)
+          if [ "$t" = workflow ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+            echo "Pages ne objavlja z GitHub Actions (build_type: $t): predogleda ni. Nastavitev: Settings → Pages → Source → GitHub Actions." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.p.outputs.ok == '1'
+        uses: actions/checkout@v5
         with:
           ref: main
-      - uses: actions/setup-node@v5
+      - if: steps.p.outputs.ok == '1'
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: node tools/predogled.mjs _site
+      - if: steps.p.outputs.ok == '1'
+        run: node tools/predogled.mjs _site
         env:
           GH_TOKEN: ${{ github.token }}
       # vsako drevo strani: vsaka povezava kaže na obstoječo datoteko in ima njen trenutni žig, sicer se stran ne objavi (ostane prejšnja)
       - name: Preverba žigov
+        if: steps.p.outputs.ok == '1'
         run: |
           for d in _site _site/beta/*/; do
             [ -f "$d/index.html" ] || continue
             GAME_ROOT="$d" node tools/stamp.js --check-stamped || exit 1
           done
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.p.outputs.ok == '1'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
       - id: objava
+        if: steps.p.outputs.ok == '1'
         uses: actions/deploy-pages@v4
-      - run: echo "Stran ${{ steps.objava.outputs.page_url }} · predogled ${{ steps.objava.outputs.page_url }}beta/" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.p.outputs.ok == '1'
+        run: |
+          u="${{ steps.objava.outputs.page_url }}"
+          echo "Stran $u · predogled ${u}beta/" >> "$GITHUB_STEP_SUMMARY"

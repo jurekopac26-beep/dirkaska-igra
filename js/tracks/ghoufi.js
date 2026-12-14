@@ -12,6 +12,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: 'Ghoufi (Alžirija): kratka zavita cesta po robu kanjona v gorovju Aurès, pod njo stare kamnite hiše, zložene po steni, in palme oaze na dnu kanjona, mimo razgledišča. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Ghoufi, Algeria', desc: 'Ghoufi (Algeria): a short, twisting road along the rim of a canyon in the Aurès mountains, the old stone houses stacked down the wall below it and the palms of the oasis on the canyon floor, past the viewpoint. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
     say: 'Ghoufi',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)
+    // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): rainP (game.js), cloudTh (world.js). docs/proge/ghoufi-raziskava.md,
+    // »Podnebje«: cold semi-arid (BSk); Arris, 15 km up the valley and 300 m higher, has ~100 days a year with 1 mm of rain, Ghoufi lower and
+    // nearer the Sahara's edge less: rain on ~1 race in 5; a clear dry sky, the few clouds pale (a cloud darkens less than the 0.2 of the rest)
+    rainP: 0.18, cloudTh: 0.16,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[18,19,20],wet:{cs:[22,23,25]},winter:{cs:[21,23,24],wet:{cs:[27,28,30]}}},
@@ -19,15 +23,30 @@ var TRACK_DEFS = TRACK_DEFS || [];
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
-    look: { fog: 0xdcd6c8, fogK: 1.5, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
-    names: [],
+    look: { fog: 0xdcd6c8, fogK: 2.6, sun: 0xfff2dc, sunI: 1.28, sky: 0xb4cff0, gnd: 0x5a5e40, hemiI: 0.62, tint: [1.0, 1.0, 1.0], sat: 1.04, sunOff: [-64, 96, -58], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },
+    // the places by the road (metres after the start line; docs/proge/ghoufi-raziskava.md: only what OpenStreetMap marks within 60 m): the road's own
+    // name, the palms of the oasis (OSM way 520836757, landuse=orchard, trees=date_palms, 58 m from the road), the river on the canyon's floor
+    // (OSM way 335697911, Oued Labiod / Ighzer Amellal, 22 m at the nearest), the viewpoint (OSM node 3135560243, 'Balcon de ghoufi', 20 m) and
+    // the rock rim of the canyon (OSM way 1130863921, natural=cliff, 41 m). The old village on the wall is in the public descriptions, but not
+    // where along the road it lies, so it is not a place of its own here (the commentator's lines below speak of it)
+    names: [
+      { n: 'Route Touristique', d: 15, say: ['Along the Route Touristique, the canyon opening up on the left!', 'The Route Touristique, a narrow road on the rim!'] },
+      { n: 'Palmov gaj oaze', d: 105, say: ['The date palms of the oasis down on the canyon floor!', 'Palms below on the left, green against the ochre rock!'] },
+      { n: 'Oued Labiod', d: 150, say: ['The Oued Labiod down in the canyon, the river that cut it!', 'Down to the left, the riverbed of the Oued Labiod!'] },
+      { n: 'Balcon de Ghoufi', d: 260, say: ['The Balcon de Ghoufi, the viewpoint over the canyon!', 'Past the viewpoint, the whole canyon below on the left!'] },
+      { n: 'Rob kanjona', d: 470, say: ['Along the rock rim of the canyon, nearly at the finish!', 'The canyon rim on the left, keep it on the road!'] },
+    ],
+    // the flight over the road before the race (js/render.js def.fly: metres after the start line, -1 the finish)
+    fly: [[0, 'START'], [105, 'Palmov gaj oaze'], [260, 'Balcon de Ghoufi'], [470, 'Rob kanjona'], [-1, 'CILJ']],
+    // the commentator's own lines on this road (docs/proge/ghoufi-raziskava.md: the canyon of the Oued Labiod, ~4 km long, its walls up to
+    // ~200 m; the old Berber villages on the wall, ~400 years old, lived in until the 1970s; the palms and gardens of the oasis on its floor)
     comm: {
-      introPass: ["Welcome to {track}! {cars} cars on a short, twisting road, and you start {grid}.", "Here we are at {track}. One run to the finish, and you line up {grid}."],
-      goPass: ["And away they go!", "They're off! Every bend counts on a road this short!", "The race is on!"],
-      introPassTT: ["Welcome to {track}! Just you and the clock.", "Here we are at {track}. {cps} checkpoints between you and the finish."],
-      goPassTT: ["Green light! The clock is running!", "Go! Attack every bend!"],
-      introTraffic: ["Welcome to {track}, and the road is open today. Just you and {rival}, first to the finish wins!"],
-      introPolice: ["Welcome to {track}! The police are right behind you. Get to the finish without getting caught!"],
+      introPass: ["Welcome to {track}! {cars} cars on a short, twisting road along the canyon's rim, and you start {grid}.", "Here we are at {track}, high in the Aurès. One run along the rim, and you line up {grid}.", "Welcome to the balconies of Ghoufi! The old village down on the left, the oasis far below, and you start {grid}."],
+      goPass: ["And away they go!", "They're off! Every bend counts on a road this short!", "The race is on, along the rim of the canyon!"],
+      introPassTT: ["Welcome to {track}! Just you, the clock and the canyon.", "Here we are at {track}. {cps} checkpoints between you and the finish.", "Welcome to the rim of the Oued Labiod's canyon! No rivals, only the clock."],
+      goPassTT: ["Green light! The clock is running!", "Go! Attack every bend!", "And you're away, along the rim!"],
+      introTraffic: ["Welcome to {track}, and the road is open today. Just you and {rival}, first to the finish wins!", "Welcome to {track}! The tourist road along the canyon is open, mind the traffic. You against {rival}!"],
+      introPolice: ["Welcome to {track}! The police are right behind you. Get to the finish without getting caught!", "The police are on your tail at {track}! Along the rim and away!"],
       escaped: ["You made it! The police will have to wait for another day!", "Escaped!"],
       summitRecord: ["At the finish! A new personal best, {time}!"], summitEven: ["{time} at the finish, dead level with your best!"],
       summit: ["At the finish in {time}, {delta} seconds off your best."],

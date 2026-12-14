@@ -120,6 +120,7 @@ Seja, ki čaka na drug pull request ali na drugo sejo, se ne zbuja s preverjanje
 - **Prag:** CLI od okna odšteje 20 tisoč (`effective_window`), platforma pa nastavi `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 80, zato seja pogovor povzame pri 80 % od tega: pri 200000 pri ~144 tisoč, pri prejšnjih 400000 pri ~304 tisoč (`get_session` → `external_metadata.autocompact_state`: `effective_window` 380.000, `threshold` 304.000, 11. 11. 2026; 3. 11. 2026 je bil prag 349.600, 92 %).
 - Po povzetku podrobnosti z začetka seje niso več v pogovoru: kar mora ostati (odločitve, stanje, poti), seja sproti zapiše v datoteke, commite ali docs.
 - **Predaja z orodjem** (25. 11. 2026, odločitev uporabnika prek Mateja, #382 7148056618, točka 10): osnutek predaje (do ~20 vrstic: datoteke po temah, odprta vprašanja, kaj ostane, rezultat `npm run test:related`) napiše `node tools/predaja.mjs --za "<seja>" --seja <povezava>` iz commitov veje; seja ga pregleda in vstavi v opis PR namesto ročnega pisanja.
+- **Kratka predaja koordinaciji** (5 stalnih vrstic, `node tools/predaja.mjs --kratko`): `docs/predaja.md`.
 - Predaja vseh sej pri ~80 tisoč (od 12. 11. 2026; prej ~150 tisoč; `CLAUDE.md`, Seje) je glavna pot, povzetek je rezerva, kadar predaje ni. `get_session` → `external_metadata.context_usage` pokaže `max_tokens` (okno) in `used_tokens`; 11. 11. 2026 je `used_tokens` med korakom kazal 0, zato je velikost konteksta le ocena: predaja ob koncu teme ali po velikem koraku je zanesljivejša.
 - **Odprto (Matej; od 12. 11. 2026 prag predaje ~80 tisoč, zato verjetno brez predmeta):** pri oknu 200000 pride povzetek (~144 tisoč) malo pred predajo pri ~150 tisoč; okno 220000 bi dalo prag ~160 tisoč.
 
@@ -224,6 +225,29 @@ Matejevi predlogi 1–10; večina že velja, novo so 2, 8 in 10.
 8. **Slike enkrat na skupino (novo):** za vprašanje en sklop slik za vse možnosti; za zbirno vejo slike zdaj/potem enkrat za vso vejo, ne na vsak PR v njej; obrezane, do ~300 KB.
 9. **Tabla 2× na dan in samo novi komentarji** (že velja, »Tabla« in točka 15).
 10. **Vprašanja enkrat na dan (novo):** seja vprašanje zapiše na stran Odločitve takoj; uporabnik jih dobi zbrana v dnevnem stanju; odgovor seja bere ob 23.20, največ dvakrat (`docs/vprasanja.md`).
+
+## Varčevanje 2. 12. (O-1-32; Matej 2. 12. 2026 ob ~1.20: »1-5, 7, 9, 10«, brez izgube kakovosti)
+
+Točki 6 in 8 nista izbrani.
+
+1. **Ena tema, ena seja:** Matejeve odločitve za isto temo koordinacija zbere in pošlje v eno sejo naenkrat, ne v novo sejo za vsako.
+2. **Lokalni testi do 20 min:** `npm run test:related` lokalno največ 20 min; brskalniške teste potrdi GitHub (CI). Preverjanj ni manj.
+3. **Nestabilni testi najprej:** test, ki pade enkrat in nato preide brez spremembe kode, gre v popravek pred novim delom (glej #1083).
+4. **Veja, odprta več kot 3 dni**, se razdeli na manjše PR, ki gredo na `main` po delih. Pregled ostane enak.
+5. **Golden samo v Actions:** slike golden se delajo z ročnim zagonom `golden.yml` na veji (`inputs[pr]`), ne lokalno v seji. `golden.yml` z `workflow_dispatch` je na `main` (#1328, O-1-18). Zagon: `gh api -X POST repos/<lastnik>/<repozitorij>/actions/workflows/golden.yml/dispatches -f ref=main -f 'inputs[pr]=<številka ali veja>'`; nato ročno zaženi Testi na veji.
+7. **Predloga poziva za nove seje** (kratek, stalen; pravil ne ponavlja):
+   ```
+   Tema: <ena tema>. Model: <model, napor>.
+   Pred začetkom preveri odprte PR in veje za to temo; če jo že kdo dela, ne začni in javi.
+   Pravila: CLAUDE.md (ne ponavljaj jih).
+   Naloga: <1–3 vrstice, povezave, kaj ni v obsegu>.
+   Commit konča z »Co-Authored-By: Claude <noreply@anthropic.com>« in »Claude-Session: <povezava>«, brez imen modelov.
+   PR osnutek ob začetku. Ne združuj in se ne naroči na PR.
+   Predaja pri ~80 tisoč konteksta.
+   Na koncu javi koordinaciji (največ 3 vrstice).
+   ```
+9. **Ponedeljek:** koordinacija jure.kopac26 iz `get_session` (`external_metadata.usage`) zapiše 5 najdražjih sej tedna in vzrok na stran Odločitve. Brez odstotkov porabe v repozitoriju.
+10. **Iskanje in veliki izpisi:** iskanje po kodi in branje velikih izpisov naredi majhen pomočnik (podagent) in vrne nekaj vrstic; seja velikih datotek ne bere sama.
 
 ## Stanje
 

@@ -39,7 +39,7 @@
       const R = def.river; if (R && R.polys) for (const P of R.polys) if (inPoly(P, x, z)) { c = [0.33, 0.47, 0.46]; break; }
       return c; } },
   };
-  const IDS = ['killar', 'tianmen', 'katu', 'santoantao', 'sacalobra', 'ella', 'llogara'];
+  const IDS = ['killar', 'tianmen', 'katu', 'santoantao', 'sacalobra', 'ella', 'llogara', 'cusco'];
 
   function material() {   // (the far views' own material and program: API.irFar)
     const U = { uHz: { value: new THREE.Color(0xc8d6e2) } }, m = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });

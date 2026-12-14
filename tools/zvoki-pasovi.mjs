@@ -21,6 +21,7 @@ try {
   else {
     const list = ids.length ? ids : await page.evaluate(() => Core.TRACKS.filter(d => SfxOkolje.eligible(d)).map(d => d.id));
     for (const id of list) {
+      await page.evaluate((id) => NaloziPodatke.nalozi(id), id);   // (js/nalozi-podatke.js)
       const r = await page.evaluate((id) => {
         const def = Core.TRACKS.find(d => d.id === id); if (!def) return { id, err: 'ni proge' };
         if (!SfxOkolje.eligible(def)) return { id, err: 'testna proga: brez zvokov okolja' };

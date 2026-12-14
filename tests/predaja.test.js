@@ -59,6 +59,20 @@ const tool = (...a) => spawnSync(process.execPath, [TOOL, ...a], { cwd: dir, enc
     tool('--base', 'main', '--izpis', path.join(dir, 'izpis.txt')); assert.ok(/Predaja/.test(fs.readFileSync(path.join(dir, 'izpis.txt'), 'utf8')));
     fs.rmSync(path.join(dir, 'test-results'), { recursive: true });
     assert.ok(/ni shranjenega rezultata/.test(tool('--base', 'main').stdout));
+    // --kratko: exactly 5 lines, each up to ~100 characters (branch, PR, done, next, open decisions)
+    r = tool('--base', 'main', '--kratko', '--seja-ime', 'Test', '--pr', '12', '--test', 'OK 7 testov');
+    assert.strictEqual(r.status, 0, r.stderr);
+    const k = r.stdout.trimEnd().split('\n');
+    assert.strictEqual(k.length, 5, r.stdout);
+    assert.ok(/^1\. Veja: veja \(seja Test\)$/.test(k[0]) && /^2\. PR: #12$/.test(k[1]), r.stdout);
+    assert.ok(/^3\. Narejeno: .*; testi: OK 7 testov$/.test(k[2]), r.stdout);
+    assert.ok(/^4\. Naslednje: slika menija; dež$/.test(k[3]) && /^5\. Odprte odločitve: `proga-a`/.test(k[4]), r.stdout);
+    assert.ok(k.every(l => l.length <= 100), r.stdout);
+    // a merge commit (main merged into the branch) is not listed as work
+    git('checkout', '-q', 'main'); write('m.txt', 'm\n'); git('add', '-A'); git('commit', '-q', '-m', 'main naprej');
+    git('checkout', '-q', 'veja'); git('merge', '-q', '--no-edit', '-m', 'Merge main into veja', 'main');
+    r = tool('--base', 'main', '--kratko');
+    assert.ok(!/Merge main/.test(r.stdout), r.stdout);
     // a base that does not exist
     r = tool('--base', 'nikjer'); assert.strictEqual(r.status, 2); assert.ok(/no base/.test(r.stderr));
     console.log('OK predaja');

@@ -33,7 +33,7 @@ const LIMIT = 950;
 // left out of the root: maketa-menija/ is the standalone mockup of the menu and its picture tools (~107 MB, mostly pictures in its assets/):
 // the menu is in the game (js/menu.js, css/menu.css), and nothing on the site links to the mockup (it is opened from a local server, its README)
 const ROOT_OUT = ['maketa-menija'];
-const GAME =['index.html', 'garaza.html', 'temni-nacin.html', 'sw.js', 'manifest.webmanifest', 'js', 'css', 'assets', 'fonts', 'icons'];   // (garaza.html: the garage, opened from the game's car screen; temni-nacin.html: the colours in a browser that darkens by force)
+const GAME =['index.html', 'garaza.html', 'temni-nacin.html', 'zasebnost.html', 'privacy.html', 'sw.js', 'manifest.webmanifest', 'js', 'css', 'assets', 'fonts', 'icons'];   // (garaza.html: the garage, opened from the game's car screen; temni-nacin.html: the colours in a browser that darkens by force)
 
 const args = process.argv.slice(2), flag = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const prsFile = flag('--prs'), limit = Number(flag('--limit') || LIMIT) * 2 ** 20, site = args[0] && path.resolve(args[0]);
