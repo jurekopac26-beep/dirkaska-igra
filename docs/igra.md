@@ -751,9 +751,9 @@ V igri je **57 vozil** v desetih kategorijah, od karta s 30 KM do pošastnega to
 | **BURJA R7** | 4WD | 394 KM | 1150 kg | 400.000 kovančkov | Relijski dirkač iz 80-ih, ogromno moči, rojen za drift. |
 | **ZMAJ 85** | 4WD | 476 KM | 1090 kg | 1.200.000 kovančkov | Relijska pošast skupine B iz leta 1985: kratka medosna razdalja in ogromna krila. |
 | **GAMS RH** | 4WD | 449 KM | 1260 kg | 1.000.000 kovančkov | Sodoben relijski hibrid: veliko krilo, odprtine na blatnikih, zračnik na strehi. Hibrid ga potiska iz ovinkov; na makadamu je najboljši v igri. |
-| **DIHUR 90** | 4WD | 374 KM | 1200 kg | 500.000 kovančkov | Oglat relijski hečbek s petimi vrati z začetka 90-ih: najkrajši in najbolj okreten reli avto, na ravnini pa najpočasnejši. |
+| **ZLATICA 90** | 4WD | 374 KM | 1200 kg | 500.000 kovančkov | Oglat relijski hečbek s petimi vrati z začetka 90-ih: najkrajši in najbolj okreten reli avto, na ravnini pa najpočasnejši. |
 | **SKOBEC 98** | 4WD | 347 KM | 1230 kg | 600.000 kovančkov | Relijska limuzina s štirimi vrati s konca 90-ih: ozki poševni žarometi, široka rešetka na pokrovu motorja in krilo na dveh nogah s trikotnima ploščama. Najmirnejši pri veliki hitrosti in za ZMAJEM 85 najhitrejši na ravnini, pospešuje pa počasneje. |
-| **SVIZEC 02** | 4WD | 415 KM | 1240 kg | 650.000 kovančkov | Kompaktna relijska limuzina s štirimi vrati z začetka 2000-ih: nizek bokser, zajemalka na pokrovu motorja in visoko krilo. Najbolj uravnotežen reli avto; za GAMS RH najhitreje pospešuje. |
+| **MRMOT 02** | 4WD | 415 KM | 1240 kg | 650.000 kovančkov | Kompaktna relijska limuzina s štirimi vrati z začetka 2000-ih: nizek bokser, zajemalka na pokrovu motorja in visoko krilo. Najbolj uravnotežen reli avto; za GAMS RH najhitreje pospešuje. |
 
 ### Terenski
 

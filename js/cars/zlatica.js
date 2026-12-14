@@ -1,4 +1,4 @@
-/* Vehicle 'dihur' — DIHUR 90: a boxy five-door rally hatchback for gravel (group A, the end of the 80s and the start of the 90s). Its own
+/* Vehicle 'zlatica' — ZLATICA 90: a boxy five-door rally hatchback for gravel (group A, the end of the 80s and the start of the 90s). Its own
    features: 1) four round head lamps, the outer ones larger in frames in paint, 2) a low grille slot under them (not between them), 3) two
    slanted vents by the bonnet's rear edge, 4) a spoiler in paint with two side plates over the tailgate, 5) boxy flat-topped flares and
    8-spoke rims; the livery an orange and a light grey stripe along the sill and a narrow orange stripe by each side of the bonnet.
@@ -14,7 +14,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   for (let i = 0; i <= 3; i++) { const a = (Math.PI / 2 + PH) + (Math.PI - 2 * PH) * i / 3; HULL.push([-CU + Math.cos(a) * R2, Math.sin(a) * R2]); }
 
   VEHICLE_DEFS.push({
-    id: 'dihur', name: 'DIHUR 90', cat: 'reli', ord: 4, drive: 'AWD',
+    id: 'zlatica', name: 'ZLATICA 90', cat: 'reli', ord: 4, drive: 'AWD',
     desc: 'Oglat relijski hečbek s petimi vrati za makadam: kratek, okreten, turbo štirivaljnik.',
     // a 2.0-litre turbo four on a restrictor (the class: about 210-225 kW, 1200-1250 kg); the game's scale puts it at 275 kW (as the other
     // rally cars: Stanje in docs/reli-avti.md); short gears, the shortest wheelbase: quick to turn in, the lowest top speed of the class
@@ -23,7 +23,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.80, kv: 2.05, rmin: 3.8 },
     csp: { bx: 0.14, coast: -0.08, thr: -0.02, liftP: 0, pwr: 0.03, out: 0.95, turn: 1.1, w: 1 },
     stats: { power: 7, grip: 8, weight: 7, drift: 5 },
-    price: 500000, pk: 'open', field: ['dihur'],
+    price: 500000, pk: 'open', field: ['zlatica'],
     snd: { kind: 'i4', hz: 1.05, turbo: 0.86, loud: 1.1 },
     expect: { t100: [2.4, 3.1], vmax: [215, 240], latG: [2.25, 2.45], d100: [21.5, 25] },
     partNames: { headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp', plate: 'number plate',
