@@ -13,6 +13,8 @@ const init = () => {
   // (and the page's own beat: every gap of its main thread over half a second and its long tasks, for a tap that does not end)
   const B = window.__beat = { last: performance.now(), gaps: [], long: [] };
   setInterval(() => { const t = performance.now(); if (t - B.last > 500) B.gaps.push([Math.round(B.last), Math.round(t - B.last)]); B.last = t; }, 100);
+  B.taps = [];   // (every press, release and click the page receives, and on what: whether a tap that does not end reached the menu at all)
+  for (const ty of ['pointerdown', 'pointerup', 'click']) window.addEventListener(ty, (e) => { const t = e.composedPath()[0], d = t && t.closest && t.closest('[data-act]'); B.taps.push([ty, Math.round(performance.now()), t && t.tagName, d && d.dataset.act]); if (B.taps.length > 40) B.taps.shift(); }, true);
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 300) B.long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch (_) { /* (no long tasks here) */ }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const L = window.__zv = { made: 0, on: new Set(), els: [] };
@@ -29,7 +31,7 @@ try {
   const cdp = await ctx.newCDPSession(page);
   const within = (p, ms, what) => Promise.race([p, new Promise(f => setTimeout(() => f(what + ': no answer in ' + ms / 1000 + ' s'), ms))]).catch(e => what + ': ' + e.message);
   const where = () => within(page.evaluate(() => ({ menu: Menu.debug && (({ screen, titleSub, mode }) => ({ screen, titleSub, mode }))(Menu.debug()), back: MenuIzbor.nazaj.busy(), sheet: !!document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'),
-    hist: history.length, url: location.href, now: Math.round(performance.now()), beat: window.__beat && { since: Math.round(performance.now() - __beat.last), gaps: __beat.gaps.slice(-12), long: __beat.long.slice(-12) } })), 5000, 'the page');
+    hist: history.length, url: location.href, now: Math.round(performance.now()), beat: window.__beat && { since: Math.round(performance.now() - __beat.last), gaps: __beat.gaps.slice(-12), long: __beat.long.slice(-12), taps: __beat.taps.slice(-8) } })), 5000, 'the page');
   const top = (profile) => {
     if (!profile || !profile.nodes) return profile;
     const byId = new Map(profile.nodes.map(n => [n.id, n])), up = new Map(), incl = new Map();
@@ -42,8 +44,9 @@ try {
   const tap = async (sel, k) => {
     const t0 = Date.now(), prof = await within(cdp.send('Profiler.start').then(() => true), 5000, 'profiler');
     try { await page.click(sel); } catch (e) {
-      console.error(`round ${k + 1}: ${sel} not done in ${Date.now() - t0} ms`, JSON.stringify(await where()));
-      if (prof === true) console.error('its scripts since the tap began:\n' + [].concat(top(await within(cdp.send('Profiler.stop').then(r => r.profile), 15000, 'profiler'))).join('\n'));
+      // (each on one line beginning with FAIL: the test runner's quiet mode, as on GitHub, keeps only those and the last 15 lines, tests/run.js)
+      console.error(`FAIL diag: round ${k + 1}: ${sel} not done in ${Date.now() - t0} ms ` + JSON.stringify(await where()));
+      if (prof === true) console.error('FAIL diag: its scripts since the tap began: ' + [].concat(top(await within(cdp.send('Profiler.stop').then(r => r.profile), 15000, 'profiler'))).join(' | '));
       throw e;
     }
     if (prof === true) await within(cdp.send('Profiler.stop'), 5000, 'profiler');
