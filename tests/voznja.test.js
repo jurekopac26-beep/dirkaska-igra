@@ -8,7 +8,7 @@
 // hit laps left out with their reasons, the part beside the other car left out of lap 2, the rain a profile of its own (and each car), the
 // share of the pace (vq) the same in every car, an open road's runs each a lap; the corners' braking; a changing weather (wxs) leaves out the
 // laps while the road gets wet. Korak 2: the game's data from the recordings and a race on it; Korak 3: the player's style (VOZNJA_SLOG) on
-// the tracks without their profile (Spa, Rio do Rastro), where it does not go (the rain, Bathurst still to be chosen, a test track, makadam).
+// the tracks without their profile (Spa, Los Caracoles), where it does not go (the rain, Bathurst still to be chosen, a test track, makadam).
 //   node tests/voznja.test.js
 'use strict';
 const fs = require('fs');
@@ -275,7 +275,7 @@ if (pB) {
 
 // 7. Korak 3: the player's style for the tracks without their profile (VOZNJA_SLOG in js/data/voznja.js, tools/voznja.mjs --slog, Race._voznja
 // with Core.voznjaIzSloga): the tool makes the file's style anew from its own profiles as it is (the data are the tool's), the profiles left
-// as they were; on Spa (a circuit with pits) and Rio do Rastro (an open road of hairpins), five AI cars in a race on it: each on the style's
+// as they were; on Spa (a circuit with pits) and Los Caracoles (an open road of hairpins), five AI cars in a race on it: each on the style's
 // line (wider than the racing line at the apexes of the hairpins and tight corners, on it along the straights) and at its pace, all finish,
 // none put back, quicker than the race's own AI but not by more than the player on Tianmen is (cas_q, with some room); Tianmen: the cars of
 // the profile's class by the profile, the others by the style; none of it in the rain, on a track still to be chosen (Bathurst) or a test
@@ -313,7 +313,7 @@ if (pB) {
       } finally { Math.random = orig; }
     };
     const cq = (G.L.find(p => p.proga === 'tianmen' && p.vreme === 'suho') || {}).cas_q || 0.95;
-    for (const id of ['spa', 'rastro']) {
+    for (const id of ['spa', 'caracoles']) {
       const def = C.TRACKS.find(d => d.id === id), a = race(def, { voznja: [S] }, true), b = race(def, {}, true), T = a.T;
       const F = C.voznjaFaze(T, a.r.vprof), N = T.N, tight = F.C.filter(c => c.R < 30);
       // the line: at the apexes of the hairpins and tight corners wider than the racing line (toward the outside), along the straights on it
@@ -334,10 +334,10 @@ if (pB) {
     // when it became a real track again) or Spa as a test track, nor for a semi-trailer (the tankers' race on Spa);
     // on a makadam road (Katu-Jaryk, a stage without rivals: the style made for it) the line but none of the pace
     const spa = C.TRACKS.find(d => d.id === 'spa'), wet = race(spa, { voznja: [S], rain: 1 }), bt = race(Object.assign({}, C.TRACKS.find(d => d.id === 'bathurst'), { pending: true }), { voznja: [S] }), tst =race(Object.assign({}, spa, { test: true }), { voznja: [S] }), tl = race(spa, { voznja: [S], playerModel: C.MODELS.find(m => m.id === 'cisterna') });
-    const mk = race(C.TRACKS.find(d => d.id === 'katu'), {}), PS = C.voznjaIzSloga(mk.T, mk.r.vprof, S), PR = C.voznjaIzSloga(new C.Track(C.TRACKS.find(d => d.id === 'rastro')), race(C.TRACKS.find(d => d.id === 'rastro'), {}).r.vprof, S);
-    check('none of the style in the rain, on a pending track (Bathurst\'s definition with the flag), a test track or for a semi-trailer; on Katu-Jaryk (makadam) its line, none of its pace (wv 0), on Rio do Rastro (asphalt) its pace',
+    const mk = race(C.TRACKS.find(d => d.id === 'katu'), {}), PS = C.voznjaIzSloga(mk.T, mk.r.vprof, S), PR = C.voznjaIzSloga(new C.Track(C.TRACKS.find(d => d.id === 'caracoles')), race(C.TRACKS.find(d => d.id === 'caracoles'), {}).r.vprof, S);
+    check('none of the style in the rain, on a pending track (Bathurst\'s definition with the flag), a test track or for a semi-trailer; on Katu-Jaryk (makadam) its line, none of its pace (wv 0), on Los Caracoles (asphalt) its pace',
       [wet, bt, tst, tl].every(x => x.AI.every(c => !c.uT)) && tl.AI.every(c => c.tl) && mk.T.def.roadSurface === 'makadam' && !mk.T.def.test && PS.wv.every(x => x === 0) && PS.dd.some(x => Math.abs(x) > 0.5) && PR.wv.some(x => x > 0.5),
-      `rain ${wet.AI.filter(c => c.uT).length}, pending ${bt.AI.filter(c => c.uT).length}, test${tst.AI.filter(c => c.uT).length}, semi-trailers ${tl.AI.filter(c => c.uT).length} of 5; Katu-Jaryk wv max ${Math.max(...PS.wv).toFixed(2)}, Rio do Rastro ${Math.max(...PR.wv).toFixed(2)}`);
+      `rain ${wet.AI.filter(c => c.uT).length}, pending ${bt.AI.filter(c => c.uT).length}, test${tst.AI.filter(c => c.uT).length}, semi-trailers ${tl.AI.filter(c => c.uT).length} of 5; Katu-Jaryk wv max ${Math.max(...PS.wv).toFixed(2)}, Los Caracoles ${Math.max(...PR.wv).toFixed(2)}`);
   }
 }
 

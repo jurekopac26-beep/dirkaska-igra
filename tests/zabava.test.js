@@ -81,7 +81,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   check('the cut: a twelfth of the field (22: 2, 100: 9, 12: 1, 6: 1), never the last one left', elim.cutN(22, 22) === 2 && elim.cutN(100, 100) === 9 && elim.cutN(12, 12) === 1 && elim.cutN(6, 6) === 1 && elim.cutN(22, 2) === 1 && elim.cutN(22, 1) === 0);
   check('22 cars: 11 cuts, the last at 345 s (about 6 min); 100 cars: 11 cuts of 9', elim.cutsOf(22) === 11 && elim.lastCut(22) === 345 && elim.cutsOf(100) === 11, elim.cutsOf(22) + ' ' + elim.lastCut(22) + ' ' + elim.cutsOf(100));
   check('the laps of a circuit: enough for the cuts (Bathurst 6.2 km: 4 laps at 40 m/s, a 2 km track more), never under 3', elim.lapsFor(6213, 22) === 3 || elim.lapsFor(6213, 22) === 4 ? elim.lapsFor(2000, 22) > elim.lapsFor(6213, 22) && elim.lapsFor(50000, 22) === 3 : false, elim.lapsFor(6213, 22) + ' ' + elim.lapsFor(2000, 22));
-  check('the mode: wherever a race is (a circuit, Vršič), not on a time trial only (Harju)', elim.modes({}, ['race']).join() === 'elim' && elim.modes({}, ['race', 'tt', 'traffic']).join() === 'elim' && elim.modes({}, ['tt']).length === 0);
+  check('the mode: wherever a race is (a circuit, Vršič), not on a track for a time trial only', elim.modes({}, ['race']).join() === 'elim' && elim.modes({}, ['race', 'tt', 'traffic']).join() === 'elim' && elim.modes({}, ['tt']).length === 0);
   const ctxE = { md: 'elim', on: false, cr: -1, mis: false, school: false, chal: false, nv: false, tt: false, nAI: 21 };
   check('its options: the player in the middle of the grid, no fuel, no radio; not online, not a championship round, not a mission', elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).playerGrid === 11 && elim.opts(Object.assign({ track: { open: false, len: 6213 } }, ctxE)).fuel === false &&
     elim.opts(Object.assign({ track: { open: true } }, ctxE)).laps === undefined && !elim.opts(Object.assign({ track: {} }, ctxE, { on: true })) && !elim.opts(Object.assign({ track: {} }, ctxE, { cr: 0 })) && !elim.opts(Object.assign({ track: {} }, ctxE, { mis: true })));
@@ -312,13 +312,13 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   lov.stop();
 }
 
-// 9. the pursuit with friends online (js/zabava/beg.js): Rio do Rastro with its traffic, four phones faked as in 4 (no network). The
+// 9. the pursuit with friends online (js/zabava/beg.js): Los Caracoles with its traffic, four phones faked as in 4 (no network). The
 // room (one mode at a time, the patrol by turn or the host's choice, the setup's pick); the host drives the patrol car and decides (caught:
 // 5 s within 15 m; got away: 10 s 400 m ahead, the 3:00, the finish, the patrol gone; a friend gone; the end) and sends it; a fugitive's
 // phone (its car 150 m up the road, its own meter, the host's fates applied: caught, its finish 100000 s less the time); the results (the
 // patrol, those who got away, those caught: the longer the better)
 {
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'rastro'));
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'caracoles'));
   global.Core = C;
   const players = [{ id: 'h', name: 'Ana' }, { id: 'a', name: 'Bor' }, { id: 'b', name: 'Cene' }, { id: 'c', name: 'Dana' }];
   const mk = (me, pol) => {
@@ -326,7 +326,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
     const race = new C.Race(T, { numAI: 0, playerGrid: players.findIndex(p => p.id === me) + 1, laps: 1, phys: 'cs', playerModel: C.MODELS[0], netTf: true, seed: 77, playerPolice: pol === me,
       remote: others.map(p => ({ id: p.id, model: C.MODELS[2], color: 0x1c5fd6, num: 5 + players.indexOf(p), name: p.name, grid: players.indexOf(p) + 1, police: pol === p.id })) });
     const cars = new Map(others.map(p => [p.id, { buf: [], fin: null, left: false, off: false }]));
-    const mp = { role: me === 'h' ? 'host' : 'guest', me, players, track: 'rastro', quick: false, ch: null, race: { no: 9, mine: null, tf: 1, seed: 77, pol, cars } };
+    const mp = { role: me === 'h' ? 'host' : 'guest', me, players, track: 'caracoles', quick: false, ch: null, race: { no: 9, mine: null, tf: 1, seed: 77, pol, cars } };
     const o = { race, mp, P: race.player, cars, msgs: [], toasts: [], texts: {}, redraw: 0, sent: [], car: (id) => race.remotes.find(c => c.netOf.id === id) };
     o.G = { S: { name: players.find(p => p.id === me).name }, repro: () => false, phase: () => 'racing', setText: (id, t) => { o.texts[id] = t; }, showMsg: (t) => o.msgs.push(t), toast: (t) => o.toasts.push(t), say() {},
       fmt: (t) => (+t).toFixed(1), mp: () => mp, finishOf() {}, netClock: () => race.time, netResults: () => { o.redraw++; } };
@@ -349,7 +349,7 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
   }
   // the room
   fresh(); let H = mk('h', '');
-  check('beg: the mode Pregon in a private room on an open road with traffic (Rio do Rastro); not a quick match, a championship, a circuit', beg.netMode.fits(H.mp) && !beg.netMode.fits(Object.assign({}, H.mp, { quick: true })) && !beg.netMode.fits(Object.assign({}, H.mp, { ch: { on: true } })) && !beg.netMode.fits(Object.assign({}, H.mp, { track: 'spa' })));
+  check('beg: the mode Pregon in a private room on an open road with traffic (Los Caracoles); not a quick match, a championship, a circuit', beg.netMode.fits(H.mp) && !beg.netMode.fits(Object.assign({}, H.mp, { quick: true })) && !beg.netMode.fits(Object.assign({}, H.mp, { ch: { on: true } })) && !beg.netMode.fits(Object.assign({}, H.mp, { track: 'spa' })));
   elim.netSet(true); beg.netSet(true);
   const last = (k) => (H.sent.filter(x => x[1].k === k).pop() || [])[1];
   const one1 = beg.net.on && !elim.net.on && last('el').on === 0 && last('bg').on === 1;

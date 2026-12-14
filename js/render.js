@@ -2767,7 +2767,7 @@ const Render = (function () {
   function numTex(n) { if (!numTexCache.has(n)) { const t = Tex.number(n); numTexCache.set(n, t); if (renderer) renderer.initTexture(t); } return numTexCache.get(n); }
 
   function makeCarMesh(car, opts) {
-    const M = Core.heirOf(car.m);   // (a retired model, still drawn (an old ghost, an old friend's car): the vehicle that took its place)
+    const M = car.police || car.sc ? car.m : Core.heirOf(car.m);   // (a retired model, still drawn (an old ghost, an old friend's car): the vehicle that took its place; the police's and the safety car (built on a retired model) as they are)
     const grp = new THREE.Group();
     const bodyG = new THREE.Group(); grp.add(bodyG);
     const bodyMat = (opts && opts.noDirt) ? matCar : dirtyCarMat(!!(opts && opts.xcut), !!(opts && opts.xscr));

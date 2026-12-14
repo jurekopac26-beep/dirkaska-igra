@@ -13,8 +13,8 @@
 // across the road (World.cesta.precne: Italy's sizes for crossings, stop and give-way lines; at OpenStreetMap's places, LV_DATA.onRoad, in
 // the lines' meshes, no centre line through a crossing, the vertices well under 1 % of the world's); Livorno's side roads for the look
 // (World.cesta.stranske: a strip through an opening in the wall at each mouth), OpenStreetMap's lamps and stops, the track's model untouched.
-// Package E1 (docs/realizem/paket-e.md): the same roads for the look on a circuit (Nürburg: the edge line runs on across the mouths) and on
-// an open public road (Rio do Rastro: the edge line open at the mouths, the street lamps' poles at the finish on the plateau).
+// Package E1 (docs/realizem/paket-e.md): the same roads for the look on a circuit (Nürburg: the edge line runs on across the mouths) (its open
+// public road, Rio do Rastro, deleted 14. 12. 2026; Medeu's check below covers an open road's mouths).
 // Package E2: Spa's access roads (every road of the track's data drawn; where one crosses a gravel trap the trap lies over its strip up to the
 // opening in the barrier; no grass clump of the verge stands on a strip).
 // The passes of group 569c (docs/realizem/paket-e.md »E, stranske ceste: skupina 569c«; js/world-prelaz.js): Llogara's and Medeu's side
@@ -304,15 +304,6 @@ try {
     sq.posts >= sq.n * 2 && sq.posts <= sq.n * 27 && sq.rows === sq.n && sq.road >= 2 && sq.stat[0] === sq.n && sq.stat[1] === sq.posts && sq.model, JSON.stringify(sq));
   T.check('Spa: where an access road crosses a gravel trap the trap lies over its strip; no grass clump of the verge stands on a strip',
     sx.grav >= 10 && sx.bare === 0 && sx.clumps > 200 && sx.tufts === 0 && sx.krogi >= sq.n, JSON.stringify(sx));
-
-  // an open public road's junctions (package E1, Rio do Rastro): every road of the track's data is drawn (the export leaves out what the
-  // builder cannot draw), the guardrail open at each mouth with a row of posts, the white edge line broken off there (a public road's
-  // junction, unlike a circuit's), the street lamps' poles beside the road at the finish on the plateau
-  await startTrack(page, 'rastro');
-  const rq = await sideQ('rastro');
-  T.check('Rio do Rastro: OpenStreetMap\'s junctions for the look on an open road (every road of the data: a strip through an opening in the guardrail, the mouths 3 to 40 m wide, a row of orange posts across each, none within 2 m of the asphalt; the white edge line open at every mouth; street lamps, no more than the data\'s); the track\'s model as a track built alone has it',
-    rq.n >= 1 && rq.n === rq.osm && rq.mouths === rq.n && rq.wMin >= 3 && rq.wMax <= 40 && rq.strips >= 1 && rq.stripV > rq.n * 20 && rq.stripV <= 4000 && rq.far === 0 && rq.open === rq.n &&
-    rq.posts >= rq.n * 2 && rq.posts <= rq.n * 27 && rq.rows === rq.n && rq.road >= 2 && rq.stat[0] === rq.n && rq.stat[1] === rq.posts && rq.lamps[0] >= 1 && rq.lamps[0] <= rq.lamps[1] && rq.model, JSON.stringify(rq));
 
   // the passes' side roads (group 569c, js/world-prelaz.js; an open road): as on Livorno a strip through an opening in the rail at each
   // mouth and a row of posts across it; the white edge line broken across each mouth (a ray down at the line's place in the mouth's
@@ -636,13 +627,12 @@ try {
     JSON.stringify([spaL.cesta, tiaL.cesta]) + ' ' + low.errors.slice(0, 3).join(' | '));
 
   // group 762a (package E, docs/realizem/paket-e.md): the side roads of OpenStreetMap on Canaries and Kanaba (the pass builder,
-  // js/world-prelaz.js) and Koli (the mountain builder, js/world-gore.js; its winter: each strip packed snow on the ground's material, the
-  // snowbank open across each mouth); a strip through each mouth, a row of posts across it, the track's model untouched, nothing of the
+  // js/world-prelaz.js; Koli of the mountain builder deleted 14. 12. 2026); a strip through each mouth, a row of posts across it, the track's model untouched, nothing of the
   // world's on a road past the fence line (no tree, rock, parked car, rail or bank); no paint (Saint Lucia's and Uganda's rows in
   // World.cesta.CRTE are the main road's look, not a published rule for a mouth's lines; Kanaba's roads unpaved in OpenStreetMap, drawn
-  // as gravel, class 0 in tools/cesta/izvoz.py; Finland's Koli: its roads under snow, as its own road); Aguascalientes: no side roads in
+  // as gravel, class 0 in tools/cesta/izvoz.py); Aguascalientes: no side roads in
   // OpenStreetMap by the circuit, none built
-  for (const id of ['koli', 'aguascalientes']) {
+  for (const id of ['aguascalientes']) {
     await startTrack(page, id);
     const q = await page.evaluate((id) => {
       const W = Render.world, T = window.__game.race.track, d = Core.TRACKS.find(t => t.id === id), F = new Core.Track(d), dr = d.name.slice(d.name.lastIndexOf(',') + 1).trim(), S = d.stranske || [];
@@ -688,12 +678,12 @@ try {
         model: ['px', 'pz', 'hy', 'nx', 'nz', 'bl', 'br'].every(k => same(T[k], F[k])), drzava: dr, crte: !!World.cesta.CRTE[dr] };
     }, id);
     const want = {   // (Canaries, Kanaba and the other passes with def.sideRoads: their side roads are drawn by js/world-prelaz.js stubGeo, js/tracks/<id>.js sideRoads)
-      koli: [4, 'Finland\'s winter: its roads under snow, as its own road'], aguascalientes: [0, ''] }[id];
+      aguascalientes: [0, ''] }[id];
     if (q.osm) T.check(`${id}: OpenStreetMap's side roads by the road (${q.n} of ${q.osm}; the builder drops a road it finds no mouth for), each a strip through its mouth, a row of posts across it, nothing of the world's on it past the fence line, the track's model untouched, no paint (${want[1]})` +
-      ({ koli: ', packed snow on the ground\'s material, not the asphalt', kanaba: ', pale gravel, not grey asphalt' }[id] || ''),
+      ({ kanaba: ', pale gravel, not grey asphalt' }[id] || ''),
       q.n === want[0] && q.n <= q.osm && q.mouths === q.n && q.wMin >= 3 && q.wMax <= 40 && q.strips >= 1 && q.stripV > q.n * 20 && q.stripV <= q.verts * 0.1 && q.far === 0 &&
       q.posts === q.stats && q.rows === q.n && q.lone === 0 && q.gMin >= 1 && q.gMax <= 2.2 && q.inst === 0 && q.rays >= q.n * 40 && q.hit === 0 && q.model && q.painted === 0 &&
-      (id !== 'koli' || q.onAsph === 0 && q.lum > 0.7) && (id !== 'kanaba' || q.lum > 1), JSON.stringify(q));
+      (id !== 'kanaba' || q.lum > 1), JSON.stringify(q));
     else T.check(`${id}: no side roads in OpenStreetMap by the circuit, none built (no strip, no mouth, no post), the track's model untouched`,
       q.n === 0 && q.mouths === 0 && q.strips === 0 && q.posts === 0 && q.model, JSON.stringify(q));
   }

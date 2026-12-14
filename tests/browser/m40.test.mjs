@@ -24,7 +24,7 @@ try {
   await ready(page); await page.waitForTimeout(300);
   await page.waitForFunction(() => { const e = document.querySelector('#mis .mis-row'); return e && e.innerText.trim() !== ''; }, null, { timeout: 60000 });   // (the panel shown once the start's intro is over)
   let s = await st(page);
-  T.check('?misija=40: Bathurst, the safety car (VORTEX) with the field of eight, the safety car out with no car of its own', s.track === 'bathurst' && s.car === 'vortex' && s.ai === 8 && s.sc === 'mis', JSON.stringify({ track: s.track, car: s.car, ai: s.ai, sc: s.sc }));
+  T.check('?misija=40: Bathurst, the safety car (RIS G, heir of the retired VORTEX 4WD) with the field of eight, the safety car out with no car of its own', s.track === 'bathurst' && s.car === 'ris' && s.ai === 8 && s.sc === 'mis', JSON.stringify({ track: s.track, car: s.car, ai: s.ai, sc: s.sc }));
   T.check('the panel: DELTA, KOLONA, ODSTRANJEVANJE 0 %, GUME; the HUD\'s board VARNOSTNI AVTO', /^DELTA [+−]\d+,\d s$/.test(s.rows[0]) && /^KOLONA /.test(s.rows[1]) && s.rows[2] === 'ODSTRANJEVANJE 0 %' && /^GUME \d+ °C$/.test(s.rows[3]) && s.flag === 'VARNOSTNI AVTO', JSON.stringify(s.rows) + ' ' + s.flag);
   const S = await page.evaluate(() => { const r = Missions.run, f = r.fx, inS = (o) => !!Render.scene.getObjectById(o.id), v = Render.viewOf(r.P);
     return { bar: !!f.bar && f.bar.parent === v.bodyG && f.lamps.length === 2, site: inS(f.truck) && inS(f.wreck) && inS(f.cable) && inS(f.pole) && inS(f.cloth) && f.flags.length === 4, ids: [f.truck.id, f.wreck.id, f.cloth.id, f.pole.id] }; });

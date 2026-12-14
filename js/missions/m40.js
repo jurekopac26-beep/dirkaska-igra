@@ -1,5 +1,5 @@
 /* Special mission 40 · Varnostni avto · Bathurst, Avstralija (js/missions.js; the kit: js/missions/kit.js). A race car has hit the wall at the
-   top of the hill (Skyline, K.CRASH m from the line); the race is under the safety car: the player's car (VORTEX in white, an orange light bar
+   top of the hill (Skyline, K.CRASH m from the line); the race is under the safety car: the player's car (RIS G in white, an orange light bar
    on its roof that flashes while it leads) on pole, the field of K.NAI queued behind it: the race's own AI cars, each its pace capped every step
    by the gap to the car ahead and by the lap's own safe pace (skCap, as the escort in m06.js); race.fl with the safety car out and no car of its
    own: nobody overtakes (Race._noPass), the HUD's board reads VARNOSTNI AVTO. The reference (K.VSC on the straights, sqrt(K.LAT / k) in the
@@ -33,7 +33,7 @@
   }
 
   Missions.add({
-    id: '40', title: 'Varnostni avto', track: 'bathurst', car: 'vortex', limit: K.LIMIT, stars: null, K,
+    id: '40', title: 'Varnostni avto', track: 'bathurst', car: 'ris', limit: K.LIMIT, stars: null, K,
     story: 'Dirkalnik je trčil v zid na vrhu griča. Proga je pod rumeno zastavo, kolona čaka nate.',
     goal: 'Vodi kolono s pravo hitrostjo, dokler ne odpeljejo razbitega avta, nato ugasni luči in se umakni v bokse.',
     hint: 'Vozi s pravo hitrostjo: prepočasi se gume ohladijo, prehitro kolona razpade.',

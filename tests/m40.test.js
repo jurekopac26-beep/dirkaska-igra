@@ -1,5 +1,5 @@
 // Special mission 40 · Varnostni avto (js/missions/m40.js, the kit js/missions/kit.js), no browser: its race (Bathurst, the player's car,
-// VORTEX, on pole with the field of K.NAI behind it, one lap, no damage; race.fl with the safety car out and no car of its own: nobody
+// RIS G, on pole with the field of K.NAI behind it, one lap, no damage; race.fl with the safety car out and no car of its own: nobody
 // overtakes); the reference from the grid (a lap of ~230 s); begin: DELTA, KOLONA, ODSTRANJEVANJE 0 %, GUME; standing still the tyres go
 // cold (failed); the field over K.BREAK m behind for K.BREAKT s: apart (failed); the wreck cleared after K.CLR s, UGASNI LUČI only then;
 // into the pit lane with the lights off done (the stars by DELTA), with them on or before the road is clear failed; over the line failed.
@@ -20,7 +20,7 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const D = Missions.byId('40'), K = D.K;
 const TD = Core.TRACKS.find(t => t.id === 'bathurst'), T = new Core.Track(TD);
-check('40: on Bathurst (bathurst), a real track with a pit lane, the safety car VORTEX, a limit', D.track === 'bathurst' && !TD.test && !!TD.pit && D.car === 'vortex' && D.limit === K.LIMIT);
+check('40: on Bathurst (bathurst), a real track with a pit lane, the safety car RIS G (heir of the retired VORTEX 4WD), a limit', D.track === 'bathurst' && !TD.test && !!TD.pit && D.car === 'ris' && D.limit === K.LIMIT);
 const o = D.opts(D);
 check('its race: the field of K.NAI behind the player\'s car on pole, one lap, no damage', o.tt === false && o.numAI === K.NAI && o.playerGrid === 1 && o.laps === 1 && o.damage === 0);
 // the race as the game makes it (Missions' own defaults, the mission's car), its made() before the start

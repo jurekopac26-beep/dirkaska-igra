@@ -45,7 +45,7 @@ const IN0 = -C.BAY.inL - 10;   // (metres before the box where the S onto the ap
         if (pl.inPit) { if (lane0 == null) lane0 = t; laneT = t - lane0; if (pl.pitG) ghost++; if (pl.hitWall > 0.5) wall++; }
         if (outT != null && t - outT <= 3 + 1e-9) { if (pl.hitWall > 0.5) mWall++; if (!mEnd && t - outT >= 3 - 1e-9) mEnd = { d: Math.abs(pl.q.d), w: T.wa ? T.wa[pl.q.i] : T.w, kmh: Math.round(pl.speed * 3.6) }; }
         pl.hitWall = 0; pl.hitCar = 0;
-        const p = T.pitAt(pl.q.s); if (pl.inPit && p && !p.gap && T.boxX(pl.q.s, P[3]) < IN0 && !pl.pitDone) dev = Math.max(dev, Math.abs(pl.q.d * p.sd - p.o));   // (before the S onto the apron; across measured to the lane's side, p.sd: Toronto's on the left)
+        const p = T.pitAt(pl.q.s); if (pl.inPit && p && !p.gap && T.boxX(pl.q.s, P[3]) < IN0 && !pl.pitDone) dev = Math.max(dev, Math.abs(pl.q.d * p.sd - p.o));   // (before the S onto the apron; across measured to the lane's side, p.sd: Bathurst's on the left)
         if (pl.pitState === 'repair' && !pose) pose = { x: T.boxX(pl.q.s, P[3]), out: pl.q.d * p.sd - p.lout, yaw: laneYaw(T, pl, p) };
         if (pl.pitDone) rep = true;
         if (rep && !pl.inPit && outT == null) outT = t;
@@ -174,12 +174,12 @@ for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5,
 // 4. the player's own stop (Core c.pitPlan; game.js POSTANEK PO MERI): its time by the rule of every stop for what it asks (the crew's jobs at
 // once, Core.stopJobs / stopDur: the repairs all, only what is needed (above NEED_DMG and the parts lost) or none; the tyres (none: 'keep',
 // unless one is cut); the tank filled up to a share, nothing when it holds more) and without one exactly as before (every AI car's: all of
-// it, a full tank). Three stops on Trois-Rivières with tyres, compounds and fuel: hard slicks and half a tank without repairs; the tyres kept,
+// it, a full tank). Three stops on Batangas with tyres, compounds and fuel: hard slicks and half a tank without repairs; the tyres kept,
 // a quarter of a tank (it holds more: nothing) and only the needed repairs; then no plan (all of it). Each lasts what stopDur said, does what
 // it asked (the damage, the tyres, the fuel, repairN, the dents left for what is still bent), the plan gone after it; a tank filled to half:
 // the burn a metre right after it (not as if it had been filled to the brim)
 {
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'troisrivieres')), orig = Math.random; Math.random = seeded(11);
+  const T = new C.Track(C.TRACKS.find(d => d.id === 'batangas')), orig = Math.random; Math.random = seeded(11);
   try {
     const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 5, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 4, difficulty: 1, damage: 2, tyres: true, compounds: true, fuel: true });
     const P = r.player, D = (pl) => +C.stopDur(P, r, pl).toFixed(3), J = (pl) => C.stopJobs(P, r, pl);

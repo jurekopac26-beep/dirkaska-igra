@@ -39,7 +39,7 @@ const { DT, seeded } = require('./lib/sim.js');
 
 // the registration order (= the script tags' order, append-only: a shipped vehicle is retired, never removed or moved)
 const ROSTER = ['miska', 'kolibri', 'raketa', 'jezek', 'sokol', 'panter', 'jelen', 'lisica', 'perun', 'skorpijon', 'modras', 'jastreb', 'gad', 'blisk', 'lev', 'zmaj',
-  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'osa', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni', 'kondor'];
+  'pescenjak', 'medved', 'hrosc', 'gozdar', 'kozorog', 'tiger', 'tornado', 'strelica', 'mravlja', 'bizon', 'titan', 'kamen', 'superkombi', 'predsednik', 'goljat', 'levs', 'levk', 'sakal', 'gams', 'orel', 'merjasec', 'kuna', 'ris', 'vidra', 'tur', 'vran', 'cisterna', 'zrcalni', 'kondor'];
 // the traffic's vehicles (js/cars/promet.js: one file, the shared generator mk() and its rows; a vehicle's add-on build of its own in
 // js/cars/<id>-x.js patches its def and pushes none, docs/promet-avti.md): registered after the roster, in the file's order
 const TRAFFIC = (() => { const f = path.join(ROOT, 'js', 'cars', 'promet.js'); if (!fs.existsSync(f)) return [];
@@ -186,8 +186,12 @@ check('Core: the 11 first, in their places, then all the new ones in the roster 
   // (Core.heirOf: a vehicle in use, the name the same), no skin and no credit of its own; every other model its own heir
   const R5 = C.MODELS[5], H5 = C.heirOf(R5);
   check('the retired model at index 5: retired, its heir the LEV S (in use, the same name), no glb skin, no credit; every other model is its own heir',
-    R5.id === 'p206' && R5.retired === true && H5 === model('levs') && !H5.retired && H5.name === R5.name && R5.glb === undefined && R5.credit === undefined && C.MODELS.every(M => M === R5 || C.heirOf(M) === M),
+    R5.id === 'p206' && R5.retired === true && H5 === model('levs') && !H5.retired && H5.name === R5.name && R5.glb === undefined && R5.credit === undefined && C.MODELS.every(M => M.retired || C.heirOf(M) === M),
     `${R5.id}: retired ${R5.retired}, heir ${H5 && H5.id}, name ${R5.name}, glb ${R5.glb}, credit ${R5.credit}`);
+  // the five retired 14. 12. 2026 (kept in place with their physics, like the p206): each one's heir a vehicle in use; OSA R deleted
+  const HEIRS5 = { kaze: 'sokol', vortex: 'ris', pico: 'kuna', strega: 'orel', ev: 'vidra' }, h5 = Object.keys(HEIRS5).map(id => id + '>' + (C.heirOf(model(id)) || {}).id);
+  check('the five retired 14. 12. 2026: retired, each one\'s heir in use (KAZE RS > SOKOL R, VORTEX 4WD > RIS G, PICO TURBO > KUNA S, STREGA MR > OREL GT3, STRELA EV > VIDRA E); OSA R gone',
+    Object.keys(HEIRS5).every(id => model(id).retired === true && C.heirOf(model(id)) === model(HEIRS5[id]) && !model(HEIRS5[id]).retired) && !C.MODELS.some(M => M.id === 'osa') && C.MODELS.filter(M => M.retired).length === 6, h5.join(' '));
   const inField = [];
   for (const M of [null].concat(C.MODELS.filter(m => !m.retired))) for (let k = 0; k < 16; k++) for (const n of [undefined, 16]) { const A = C.aiModel(k, M || undefined, n); if (!A || A.retired) inField.push((M ? M.id : 'none') + ':' + k + (n ? '/' + n : '')); }
   check('the retired model in no AI field: aiModel with every model in use as the player\'s (and with none), drivers 0-15 (a big vehicle\'s fill too)', !inField.length, inField.slice(0, 6).join(', '));
@@ -357,16 +361,16 @@ const MEAS = {};
 
 // ---- 6. the AI's cars ----
 {
-  const same = Array.from({ length: 21 }, (_, k) => C.aiModel(k) === C.MODELS[(k * 3 + 1) % 4] && C.aiDriver(k).model === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('rally')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean);
-  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars in turn, the same objects (k 0..20)', same);
+  const same = Array.from({ length: 21 }, (_, k) => C.aiModel(k) === C.heirOf(C.MODELS[(k * 3 + 1) % 4]) && C.aiDriver(k).model === C.heirOf(C.MODELS[(k * 3 + 1) % 4]) && C.aiModel(k, model('rally')) === C.heirOf(C.MODELS[(k * 3 + 1) % 4])).every(Boolean);
+  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars\' heirs in turn (retired 14. 12. 2026: RIS G, SOKOL R, OREL GT3, KUNA S), the same objects (k 0..20)', same);
   const T = model('titan'), S = model('sokol');
-  check('aiModel with a field: the field\'s vehicles (TITAN: titans); SOKOL R / PANTER 6 (no field): the four road cars', Array.from({ length: 12 }, (_, k) => C.aiModel(k, T) === T && C.aiModel(k, S) === C.MODELS[(k * 3 + 1) % 4] && C.aiModel(k, model('panter')) === C.MODELS[(k * 3 + 1) % 4]).every(Boolean));
+  check('aiModel with a field: the field\'s vehicles (TITAN: titans); SOKOL R / PANTER 6 (no field): the four road cars\' heirs', Array.from({ length: 12 }, (_, k) => C.aiModel(k, T) === T && C.aiModel(k, S) === C.heirOf(C.MODELS[(k * 3 + 1) % 4]) && C.aiModel(k, model('panter')) === C.heirOf(C.MODELS[(k * 3 + 1) % 4])).every(Boolean));
   // the qualifying sim (game.js qsimStep: each rival alone, aiOrder [k], sized by fieldSize, the player's car as playerModel): the race's cars
   const F = model('formula'), Tq = track('rbring'), qs = (pm, k) => new C.Race(Tq, { numAI: C.fieldSize(pm, 12), aiOrder: [k], noPlayer: true, playerModel: pm, laps: 1, qualiBack: 200, seed: 3, damage: 0 }).cars;
   const capped = { field: ['titan'], fieldN: 9 };   // (a big vehicle with no fill: its field capped)
   const sizes = [C.fieldSize(T, 12), C.fieldSize(T, 5), C.fieldSize(model('kaze'), 12), C.fieldSize(F, 12), C.fieldSize(null, 12), C.fieldSize(model('goljat'), 99), C.fieldSize(capped, 12), C.fieldSize(capped, 5)];
   check('fieldSize: as many rivals as the race (TITAN 12 of 12, 5 of 5; KAZE, the formula, none: 12; GOLJAT 99 of 99; a big vehicle with no fill: fieldN at most, 9 of 12, 5 of 5); the qualifying sim drives the race\'s cars (TITAN\'s 12: each its own of aiModel; the formula: formulas)',
-    sizes.join() === '12,5,12,12,12,99,9,5' && Array.from({ length: 12 }, (_, k) => { const L = qs(T, k); return L.length === 1 && L[0].m === C.aiModel(k, T, 12); }).every(Boolean) && qs(F, 3)[0].m === F && qs(model('kaze'), 4)[0].m === C.MODELS[(4 * 3 + 1) % 4],
+    sizes.join() === '12,5,12,12,12,99,9,5' && Array.from({ length: 12 }, (_, k) => { const L = qs(T, k); return L.length === 1 && L[0].m === C.aiModel(k, T, 12); }).every(Boolean) && qs(F, 3)[0].m === F && qs(model('kaze'), 4)[0].m === C.heirOf(C.MODELS[(4 * 3 + 1) % 4]),
     sizes.join(','));
   // a big vehicle's bigger race (fieldN and a fill): driver 0 its own, its own fieldN of the n in all, spread evenly (no gap between two
   // of them, or after the last, over n / fieldN rounded up), the others its fill's cars in turn (each as many as the next, one more at most);
@@ -393,7 +397,7 @@ const MEAS = {};
     let nan = false;
     for (let k = 1; k <= 20 / DT; k++) { Math.random = seeded(7000 + k); C.aiControl(P, r, DT); r.step(DT); for (const c of r.cars) if (!fin(c.x + c.z + c.vx + c.vz + c.h)) nan = true; }
     const want = C.fieldSize(M, 12), ids = (L) => L.map(A => A.id).sort().join();
-    const cars = M.field ? ids(ai.map(c => c.m)) === ids(Array.from({ length: want }, (_, k) => C.aiModel(k, M, want))) : ai.every((c, k) => c.m === C.MODELS[(k * 3 + 1) % 4]);
+    const cars = M.field ? ids(ai.map(c => c.m)) === ids(Array.from({ length: want }, (_, k) => C.aiModel(k, M, want))) : ai.every((c, k) => c.m === C.heirOf(C.MODELS[(k * 3 + 1) % 4]));
     const prof = M.field ? r.cars.every(c => c.vprof instanceof Float32Array && c.vprof.every(v => fin(v) && v > 0)) && P.vprof === ai[0].vprof : ai.every(c => !c.vprof) && !P.vprof && r.vprof.every(fin);
     const minD = Math.min(...ai.map(c => c.dist));
     check(`${id}: a ${M.fill ? 'mixed ' : M.field ? 'one-make ' : ''}race, 20 s: ${want} rivals${M.field ? ' in ' + M.field.concat(M.fill || []).join('/') : ' in the four road cars'}, every one > 150 m on, ${M.field ? 'every profile the model\'s own, finite' : 'the race\'s profile'}, no NaN`,
@@ -452,7 +456,7 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
   // Kemmel straight, where its own side has no room; off the asphalt (or at the barrier), no hard knock from the others once it stands,
   // never a lap or a finish for it
   const bad = [], rows = [];
-  for (const [tid, id] of [['gora', 'titan'], ['toskana', 'jelen'], ['grom', 'titan'], ['monaco', 'goljat'], ['monaco', 'jelen']]) {
+  for (const [tid, id] of [['gora', 'titan'], ['toskana', 'jelen'], ['monaco', 'goljat'], ['monaco', 'jelen']]) {
     const T = track(tid); Math.random = seeded(3);
     const r = new C.Race(T, { numAI: 6, playerGrid: 7, laps: 3, playerModel: model(id), assist: 2, seed: 3, difficulty: 1, damage: 2, flags: true });
     r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(3000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
@@ -712,9 +716,9 @@ if (!only.length) {
   const m = (id) => X.MODELS.find(o => o.id === id), ev = m('ev'), skipped = X.DEFS_SKIPPED.map(s => s.id).sort();
   check('patch defs: one attaches its fields to a vehicle (the STRELA EV: category, part table with its extra, price, sound preset, look, names; the Core without the patch untouched)', ev.cat === 'reli' && X.partsOf(ev) === ev.parts && ev.parts.spoiler && ev.parts.wheelRR.wh === 3 &&
     X.CAREER.car.ev === 21000 && ev.sndP.kind === 'i4' && ev.def.look.body.len === 4.62 && ev.def.partNames.spoiler === 'rear spoiler' && ev.glb === undefined && !C.MODELS.find(o => o.id === 'ev').parts && C.CAREER.car.ev === 160000, Object.keys(ev.parts).length + ' parts');
-  const four = (k) => X.MODELS[(k * 3 + 1) % 4];
-  check('fields: a patched field (the STRELA EV\'s: an EV / LEV R cup; the PICO TURBO\'s: STRELA EVs); a glb model races in one only with a look of its own for the AI (a throwaway def with a look: in; one with no look: out, the field left empty: the four road cars); a patch may take the glb away (null: in again); the retired model never (left out of a field that names it); fieldN, the fill (null: none, the field capped again) and texts patched, the def itself untouched; a def\'s own fuel tank (def.tank), a patched one',
-    Array.from({ length: 6 }, (_, k) => X.aiModel(k, ev) === (k % 2 ? m('lev') : ev) && X.aiModel(k, m('pico')) === ev && X.aiModel(k, m('vortex')) === four(k) && X.aiModel(k, m('zzok')) === (k % 2 ? m('zzskin') : m('zzok')) &&
+  const four = (k) => X.heirOf(X.MODELS[(k * 3 + 1) % 4]);
+  check('fields: a patched field (the STRELA EV\'s: an EV / LEV R cup, the PICO TURBO\'s: STRELA EVs; both retired 14. 12. 2026, so the EV left out: LEV Rs, and the four road cars\' heirs); a glb model races in one only with a look of its own for the AI (a throwaway def with a look: in; one with no look: out, the field left empty: the four road cars); a patch may take the glb away (null: in again); the retired model never (left out of a field that names it); fieldN, the fill (null: none, the field capped again) and texts patched, the def itself untouched; a def\'s own fuel tank (def.tank), a patched one',
+    Array.from({ length: 6 }, (_, k) => X.aiModel(k, ev) === m('lev') && X.aiModel(k, m('pico')) === four(k) && X.aiModel(k, m('vortex')) === four(k) && X.aiModel(k, m('zzok')) === (k % 2 ? m('zzskin') : m('zzok')) &&
       X.aiModel(k, m('zzskin')) === m('zzskin') && X.aiModel(k, m('zzbare')) === m('zzbare')).every(Boolean) &&
     m('zzglb') && X.aiModel(0, m('zzglb')) === four(0) && m('zzskin').glb === 'zz' && m('zzbare').glb === null && X.DEFS.find(d => d.id === 'zzbare' && !d.patch).glb === 'zz' && m('p206').retired &&
     m('titan').fieldN === 5 && m('titan').fill === null && X.fieldSize(m('titan'), 12) === 5 && C.fieldSize(model('titan'), 12) === 12 && m('titan').def.desc === 'Drugo besedilo.' && X.DEFS.find(d => d.id === 'titan' && !d.patch).desc !== 'Drugo besedilo.' &&
@@ -724,7 +728,7 @@ if (!only.length) {
     skipped.join() === ['hatch', 'kamen', 'kaze', 'muscle', 'nosuch', 'raketa', 'titan', 'zzbad', 'zzdesc', 'zzfield', 'zzsnd', 'zztank', 'zzx1', 'zzx2', 'zzx3', 'zzx4', 'zzx5'].join() && /downforce/.test(why('muscle')) && /tank/.test(why('zztank')) && /standard/.test(why('zzx1')) && /wheel/.test(why('zzx2')) && /cth/.test(why('zzx3')) && /bscale/.test(why('zzx4')) && /on: nosuch/.test(why('zzx5')) && /fill: no vehicle/.test(why('kamen')) &&
     X.MODELS.length === C.MODELS.length + 5 && X.MODELS.slice(0, C.MODELS.length).every((o, i) => o.id === C.MODELS[i].id) && X.ARC.zzbs.bscale === 1.3 && Math.abs(m('zzbs').parts.doorL.r - 0.3 * m('zzbs').wid) < 1e-12 && X.ARC.zzok.bscale === 1,
     'skipped ' + skipped.join(', ') + '; ' + ['muscle', 'zzx1', 'zzx2', 'zzx3', 'zzx4', 'zzx5'].map(id => id + ': ' + why(id)).join(' / '));
-  { // a patched one of the 11 with a part table of its own breaks apart as a registered vehicle does (the pico, the STRELA EV)
+  { // a patched one of the 11 with a part table of its own breaks apart as a registered vehicle does (the pico; its field, the retired STRELA EV, falls back to the four road cars' heirs: a race car with a wing sheds 5)
     const pico = m('pico'), HX = require('./lib/handling.js')(X);
     const w = new X.Car(pico, { phys: 'cs' }); w.dmgMode = 2; X.wreckCar(w);
     const all = !!w.wreck && Object.keys(pico.parts).every(k => w.lost[k]) && w.wreck.wl === 15 && w.wreck.nL === 4 && !new X.Car(m('kaze'), { phys: 'cs' }).wreck;
@@ -738,7 +742,7 @@ if (!only.length) {
     const seq = c.wreck && c.wreck.seq ? c.wreck.seq.length : 0;
     run(2.5);
     check('a patched one of the 11 with a part table breaks apart as a registered vehicle: every part off in a wreck (wheels too), slower on the hub, the wreck sequence, the marshals\' refit, two wheels off retire it',
-      all && dHub < 0.9 * dOn && a.m === ev && a.wreck.fix === 1 && a.wreck.wl === 0 && b.wreck.dnf && seq === 4 && !c.wreck.dnf,
+      all && dHub < 0.9 * dOn && a.m === four(0) && a.wreck.fix === 1 && a.wreck.wl === 0 && b.wreck.dnf && seq === (X.partsOf(c.m).wing ? 5 : 4) && !c.wreck.dnf,
       `wreck ${all}, 30 s flat out on four / two wheels ${dOn.toFixed(0)} / ${dHub.toFixed(0)} m, refits ${a.wreck.fix}, two off: retired ${b.wreck.dnf}, wreck queue ${seq}`);
   }
 }

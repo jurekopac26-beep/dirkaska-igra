@@ -1325,7 +1325,7 @@ const Garage3D = (function () {
         use(P, METAL); box(cx + nx * 0.011, 1.019, cz + nz * 0.011, nx ? 0.022 : L, 0.03, nx ? L : 0.022, [0.5, 0.52, 0.55], [0.58, 0.6, 0.63]); };
       run(WALLS.back, x0, z0, x1, z0, 0, 1); run(WALLS.left, x0, -door - 0.4, x0, z0, 1, 0); run(WALLS.right, x1, z0, x1, -door - 0.4, -1, 0); }
     // a car under its cover in the front corner (a project waiting): the cover's shape measured on a car, draped to the floor, its folds
-    { const PCC = use(piece()), v = Render.garageCar(Core.MODELS.find(m => m.id === 'kaze'), 0x888888, 0, false), P = bodyProbe(v), bb = P.bb, nx = 26, na = 22, pos = [], uv = [], idx = [];
+    { const PCC = use(piece()), v = Render.garageCar(Core.MODELS.find(m => m.id === 'sokol'), 0x888888, 0, false), P = bodyProbe(v), bb = P.bb, nx = 26, na = 22, pos = [], uv = [], idx = [];
       const R = Core.rng(9), wob = [], len = bb.max.x - bb.min.x; for (let i = 0; i <= nx; i++) wob.push(R());
       for (let i = 0; i <= nx; i++) {
         const t = i / nx, x = bb.min.x - 0.06 + t * (len + 0.12), xs = clamp(x, bb.min.x + 0.05, bb.max.x - 0.05), top = (P.top(xs, 0) || 0.9) + 0.035, end = Math.pow(Math.sin(Math.PI * clamp(t * 1.04 - 0.02, 0, 1)), 0.25);

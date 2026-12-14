@@ -10,8 +10,8 @@
 import { serve, launch, openGame, startTrack, trackIds, najmanj, checker } from './lib.mjs';
 
 const T = checker('graphics: car glint, water, worn tarmac');
-const WATER = ['jezero', 'riviera', 'monaco', 'gozd', 'toskana', 'suzuka', 'ouninpohja', 'katu', 'bigsur', 'cpalace', 'newcastle', 'rio', 'toronto', 'monterey', 'bangsaen', 'detroit', 'montreal', 'townsville', 'livorno', 'bikernieki', 'london', 'zandvoort', 'lombok', 'buriram', 'sakhir', 'riohondo', 'zurich', 'luanda', 'mombasa', 'portobelo'];   // (with a shore band; Biķernieki: the lake Linezers and the ponds in the forest; Livorno: the Ligurian Sea; Zürich: the lake along its quay; London: the Thames; Zandvoort: the ponds in the dunes; Luanda: its bay; Mombasa: the Likoni channel and the ocean; Montréal: the St. Lawrence; Pikes Peak: its reservoir only; Katu-Jaryk: the Chulyshman; Big Sur: the Pacific; Crystal Palace: the park's lakes; Newcastle: the harbour and the ocean; Toronto: Lake Ontario; Lombok: the Indian Ocean; Buriram: the pond inside turns 4–6; Sakhir: the three ponds in the infield; Termas de Río Hondo: the reservoir behind the dam)
-const NO_WEAR = ['gora', 'ouninpohja', 'pikes', 'pikesg', 'katu', 'sani', 'moki', 'killar', 'tapini'];   // (pikesg: Pikes Peak on its historic gravel road; Sani Pass, the Moki Dugway and Killar: gravel roads; Tapini: gravel and earth, docs/proge/tapini.md)
+const WATER = ['jezero', 'monaco', 'gozd', 'toskana', 'suzuka', 'ouninpohja', 'katu', 'rio', 'montreal', 'livorno', 'bikernieki', 'london', 'zandvoort', 'lombok', 'buriram', 'sakhir', 'riohondo', 'zurich', 'luanda', 'mombasa', 'portobelo'];   // (with a shore band; Biķernieki: the lake Linezers and the ponds in the forest; Livorno: the Ligurian Sea; Zürich: the lake along its quay; London: the Thames; Zandvoort: the ponds in the dunes; Luanda: its bay; Mombasa: the Likoni channel and the ocean; Montréal: the St. Lawrence; Pikes Peak: its reservoir only; Katu-Jaryk: the Chulyshman; Lombok: the Indian Ocean; Buriram: the pond inside turns 4–6; Sakhir: the three ponds in the infield; Termas de Río Hondo: the reservoir behind the dam)
+const NO_WEAR = ['gora', 'ouninpohja', 'pikes', 'pikesg', 'katu', 'killar', 'tapini'];   // (pikesg: Pikes Peak on its historic gravel road; Killar: a gravel road; Tapini: gravel and earth, docs/proge/tapini.md)
 const DEL = process.env.GFX_DEL || '1', PROGE = !!(process.env.PROGE || '').trim();
 if (DEL === '2' && PROGE) { T.check('the second half: PROGE\'s tracks all checked in the first part (gfx.test.mjs)', true, ''); T.done(); process.exit(0); }
 const srv = await serve();
@@ -56,8 +56,8 @@ try {
   T.check('no shader or page errors on any track', errors.length === 0, errors.slice(0, 5).join(' | '));
 
   if (DEL !== '2') {   // (the checks 2-4 in the first part only)
-  // 2. the foam at the shore: the Riviera's beach seen from above (the shore band drawn, then hidden: the band adds the white of the foam and the surf)
-  await startTrack(page, 'riviera');
+  // 2. the foam at the shore: Livorno's shore of the Ligurian Sea seen from above (the shore band drawn, then hidden: the band adds the white of the foam and the surf)
+  await startTrack(page, 'livorno');
   await page.evaluate(() => window.__game.pause());
   const white = (band) => page.evaluate((band) => {
     let B = null; Render.world.root.traverse(o => { if (o.isMesh && o.geometry.attributes.shore) B = o; });
@@ -78,7 +78,7 @@ try {
     return +(n / px).toFixed(4);
   }, band);
   const w1 = await white(true), w0 = await white(false);
-  T.check('the Riviera: the foam and the surf white at the beach (the shore band drawn vs hidden)', w1 > w0 + 0.01, JSON.stringify({ with: w1, without: w0 }));
+  T.check('Livorno: the foam and the surf white at the shore (the shore band drawn vs hidden)', w1 > w0 + 0.01, JSON.stringify({ with: w1, without: w0 }));
 
   // 3. the water mirrors the race's sky: at night a dark one
   const sky = () => page.evaluate(() => { const c = World.waterSky.top.value; return +((c.r + c.g + c.b) / 3).toFixed(3); });

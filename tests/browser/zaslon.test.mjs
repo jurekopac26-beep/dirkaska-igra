@@ -29,11 +29,11 @@ const helpers = () => {
 const words = (set) => [...set].filter(w => !/^(\d{1,3}|\d{1,3}\/\d{1,3}|LIVE)$/.test(w));
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day' }, { width: 844, height: 390 }, { seed: 303, init });
-  const ZDA = ['baldy', 'beartooth', 'bigsur', 'detroit', 'maunakea', 'moki', 'monterey', 'mulholland', 'palomar', 'riverside', 'uncompahgre'];   // (the US tracks: going to test; a place left on a test track is harmless, the builder skips them)
-  const pl = await page.evaluate((ZDA) => { const S = World.zaslon.SPOT, pit = Core.TRACKS.filter(d => d.pit && !d.test && !ZDA.includes(d.id)).map(d => d.id);   // (a place in the list or the track's own, zaslon in its file)
+  // (a place left on a test track or a deleted one is harmless: the builder skips them)
+  const pl = await page.evaluate(() => { const S = World.zaslon.SPOT, pit = Core.TRACKS.filter(d => d.pit && !d.test).map(d => d.id);   // (a place in the list or the track's own, zaslon in its file)
     const has = Object.keys(S).concat(Core.TRACKS.filter(d => d.zaslon).map(d => d.id));
-    return { missing: pit.filter(id => !has.includes(id)), extra: has.filter(id => !pit.includes(id) && !Core.TRACKS.some(d => d.id === id && d.test)), n: pit.length }; }, ZDA);
-  T.check(`every real circuit with pits has the screen's place (${pl.n}), not the US tracks (going to test: Detroit, Monterey), no other track`, !pl.missing.length && !pl.extra.length,
+    return { missing: pit.filter(id => !has.includes(id)), extra: has.filter(id => !pit.includes(id) && Core.TRACKS.some(d => d.id === id && !d.test)), n: pit.length }; });
+  T.check(`every real circuit with pits has the screen's place (${pl.n}), no other track`, !pl.missing.length && !pl.extra.length,
     JSON.stringify(pl) + (pl.missing.length ? ' (a new track with pits: zaslon: { d, side, off } in its file, node tools/zaslon-mesto.mjs <id> finds the place)' : ''));
 
   // Bathurst at VISOKA: live while in the view
