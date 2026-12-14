@@ -191,6 +191,21 @@ venv/bin/python -I ph/m34/board_sp.py
 - Pri 2 in 3 je `bg=none`: `comp34.py` vzame črto regalov in masko iz para K/G nepremaknjenega pogleda (`m34_kk`, `m34_kg`), ki pri premaknjeni kameri ne velja; enobarvne podlage tam ni (v igri bi jo bilo treba narisati v 3D).
 - **Ravna črta** (uporabnik ob sliki 2: »Naj bo tukaj ravna crta«): strešni spojler je ploskev (70 trikotnikov) tik nad ukrivljeno streho, ki jo ponekod prebode, zato je meja maske sledila nepravilnemu preseku; ni bil z-fighting (sam `bias` ni pomagal). Popravek: maski so dodane zunanje ploskve telesa (`body`, `hood`, `trunk`) v škatli spojlerja, odrezane z ravninami škatle (60 trikotnikov; `"hl":{"box":false}` izklopi). **Za kodo igre**: maska osvetlitve v `garage3d.js` (`DIM_L`) bo pri spojlerju enako zobčasta, če ne doda istega.
 
+7d. Kolibri, luči, ogledala in platišča po dotiku (14. 12.; sveti samo del, tla zatemnjena, meni spodaj; `post34.js`: `find` ali `menu`, `deli`, `hl`, `only`, `floorDim`):
+```sh
+for n in m34_kz2 m34_kz2k m34_ko m34_kok m34_kp m34_kpk; do rp $n hi; done
+for s in lo hi; do
+ CAR=kolibri node ph/m34/menu34.mjs luci_k_bot $s '{"el":"zarometi","sel":[1,0],"tab":1,"part":null,"car":true,"key":null,"panel":true}'
+ CAR=kolibri node ph/m34/menu34.mjs ogl_k_bot $s '{"el":"ogledala","sel":[0,1],"tab":0,"part":null,"car":true,"key":null,"panel":true}'
+ CAR=kolibri node ph/m34/menu34.mjs plat_k_bot $s '{"el":"platisca","sel":[0,0],"tab":0,"part":null,"car":true,"key":null,"panel":true}'
+done
+for p in "kz2 luci_k_bot luci" "ko ogl_k_bot ogledala" "kp plat_k_bot platisca"; do set -- $p
+ venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_$1/ _osvetli_$3_kolibri out_ph/final_m34/ bg=keep k=ph/m33/f/m34_kk/ g=ph/m33/f/m34_kg/ kk=ph/m33/f/m34_$1k/ btn=0 u=7.14,10.5,21.0 low=0 menu=ph/m34/menu/$2
+done
+```
+- Ogledala (`find: ogledala`, 8 zadetkov) in platišča (`find: platisca`, `hl: {wheels: rim}`, 41 zadetkov) sta pravi dotik. **Žarometi**: iz tega pogleda `Garage3D.pick` na Kolibriju žarometov ne zadene (mreža dotikov vidi krilo, telo, vrata, ogledala, pokrov, aero, kolo in platišča), zato `m34_kz2` meni odpre neposredno (`menu` namesto `find`; zatemnitev vklopi `drawMenu` prek `G.mark`). Razlika za kodo igre: dotik žarometov na Kolibriju.
+- Predogled luči (`deli: {zarometi: 5}`): v garaži luči ne svetijo, zato je razlika med možnostmi vidna samo po obliki.
+
 8. Table: `venv/bin/python -I ph/m34/board34.py` → `out_ph/prev/m34_{regali,podlaga,gumba,klik}.png`.
 
 Mape `ph/m34/f/m34_a1n*`, `m34_a3*` in `*_lo` so opuščeni poskusi; ne ponavljaj jih.
@@ -200,7 +215,7 @@ Vse v `out_ph/final_m34/` kot `garaza_1080x2340_<oznaka>.png` in `garaza_2160x46
 - Regali 1 / 2 (s podlago A): `regali_ravno_1A` / `regali_ravno_2A`; ne veljata (odločitev 7). Zasukani + A: `regali_zasukani_A` (naloga 2, še ni narejena).
 - Podlaga A / B (z regali 1): `regali_ravno_1A` / `regali_ravno_1B`; 2B ni narejena (ukaz spodaj).
 - Po dotiku: `klik_luci`, `klik_sipa`, `klik_spojler`; Kolibri, spojler (3 možnosti, korak 7c): `klik_spojler_1`, `klik_spojler_2`, `klik_spojler_3`; s temnimi tlemi (vprašanje umaknjeno, odločitev 8): `klik_sipa_tla`.
-- Osvetlitev dela: `osvetli_vrata`, `osvetli_luci`, `osvetli_krilo`, `osvetli_platisca`, `osvetli_ogledala`.
+- Osvetlitev dela: `osvetli_vrata`, `osvetli_luci`, `osvetli_krilo`, `osvetli_platisca`, `osvetli_ogledala`. Kolibri (zasukani regali, podlaga A; korak 7b, 7d): `osvetli_vrata_kolibri`, `osvetli_luci_kolibri`, `osvetli_ogledala_kolibri`, `osvetli_platisca_kolibri`; krilo = `klik_spojler_1` do `_3` (korak 7c).
 - Avti | Kamioni: `vozila_avti`, `vozila_kamioni`.
 - Table: `out_ph/prev/m34_regali.png`, `m34_podlaga.png`, `m34_gumba.png`, `m34_klik.png`.
 
