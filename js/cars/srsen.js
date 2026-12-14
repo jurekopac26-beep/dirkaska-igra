@@ -14,7 +14,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     csp: { bx: 0.15, coast: -0.048, thr: 0, liftP: 0.13, pwr: 0.06, out: 1.05, turn: 1.1, w: 1.02, tv: 0.8 },
     stats: { power: 10, grip: 10, weight: 10, drift: 4 },
     expect: { t100: [2.58, 2.92], vmax: [241, 255], latG: [2.59, 2.71], d100: [18.9, 20.6] },   // (measured 2.73 / 248 / 2.65 / 19.7)
-    price: 450000, pk: 'ta1', field: ['srsen'],
+    price: 450000, pk: 'unl', field: ['srsen'],
     snd: { kind: 'i6', hz: 1.5, loud: 1.2 },
     partNames: { nose: 'nose and front wing', podL: 'left side pod', podR: 'right side pod' },
     parts: { set: 'none', ht: 1.0, y0: 0.05,

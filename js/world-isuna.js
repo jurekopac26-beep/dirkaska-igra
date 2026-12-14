@@ -51,7 +51,7 @@
   World.ext.isuna = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 1717, snow: 'none',
     road: { line: 'white' },
-    trees: { kinds: ['fir', 'fir', 'pine'], forest: 0.3, open: 0.02, h: [8, 16] },
+    trees: { kinds: ['fir', 'fir', 'pine'], forest: 0.3, open: 0.04, young: 0.07, h: [8, 16] },   // (young: low shrubs within 50 m of the road, on the open grass and at the woods' edges: approximate, by the land cover)
     skiers: 0, nets: false, snowbanks: false,
     animals: [{ kind: 'cow', n: 12 }],
     excl: [[BR.a[0], BR.a[1], 9], [BR.b[0], BR.b[1], 9], [(BR.a[0] + BR.b[0]) / 2, (BR.a[1] + BR.b[1]) / 2, 6]],
@@ -61,6 +61,7 @@
       ctx.out.bridge = m; ctx.out.marks = Object.assign(ctx.out.marks || {}, { Most: info.mid.slice() });
       if (World.znamenitost) World.znamenitost.add('isuna', ctx.root, { x: info.mid[0], z: info.mid[1], fallback: m, out: ctx.out });
       if (World.ext.goreRob) World.ext.goreRob(ctx, 'isuna');   // (the roadside ground from the chase camera: js/world-chase-bt11.js)
+      if (World.ext.isunaDan) ctx.out.dan = World.ext.isunaDan(ctx);   // (the race day: js/world-isuna-dan.js)
     },
   });
 })();
