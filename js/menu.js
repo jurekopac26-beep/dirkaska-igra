@@ -916,7 +916,7 @@
     const im = new Image();
     im.onload = () => {
       try {
-        const cv = document.createElement('canvas'); cv.width = 1; cv.height = 96; const c = cv.getContext('2d');
+        const cv = document.createElement('canvas'); cv.width = 1; cv.height = 96; const c = cv.getContext('2d', { willReadFrequently: true });
         c.drawImage(im, -63, 0, 64, 96); flagEdge[url] = 'url(' + cv.toDataURL() + ')';
         if (app) for (const b of app.querySelectorAll('.nb[data-flag="' + url + '"]')) b.style.backgroundImage = flagEdge[url];
       } catch (_) { /* (a canvas that cannot be read: the button's own colour) */ }
@@ -941,7 +941,7 @@
     function earth() {   // the Earth's pixels (once)
       return wait || (wait = new Promise((res) => {
         const im = new Image();
-        im.onload = () => { try { const c = document.createElement('canvas'); TW = c.width = im.naturalWidth; TH = c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0); px = x.getImageData(0, 0, TW, TH).data; } catch (_) { px = null; } res(px); };
+        im.onload = () => { try { const c = document.createElement('canvas'); TW = c.width = im.naturalWidth; TH = c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); px = x.getImageData(0, 0, TW, TH).data; } catch (_) { px = null; } res(px); };
         im.onerror = () => { wait = null; res(null); };   // (not kept: the next screen asks again)
         im.src = 'assets/geo/earth-s.webp';
       }));

@@ -465,7 +465,9 @@ window.MenuCar = (function () {
     o.getContext('2d').drawImage(canvas, 0, 0); return o;
   }
   // the car alone, in a picture of its own (no shadow, no wind): its outline for the weather (js/menu-vreme.js: its reflection on a wet floor,
-  // snow on its top); drawn again only when the car or the yard changed
+  // snow on its top); drawn again only when the car or the yard changed. Its canvas kept on the CPU (willReadFrequently, as the weather's own
+  // pixels read there and the menu's flag and Earth): a read of a canvas on the GPU waits for all the GPU's work first, on GitHub's slow machine
+  // seconds of the page standing still (menu-zvok, 14. 12. 2026)
   let alKey = '', alCv = null;
   function alpha() {
     if (!car || !renderer || failed || !drawn || !canvas.isConnected || !fit() || !W) return null;
@@ -475,7 +477,7 @@ window.MenuCar = (function () {
       try {
         if (sh) sh.visible = false; if (wm) wm.visible = false;
         draw(performance.now());
-        o.width = canvas.width; o.height = canvas.height; o.getContext('2d').drawImage(canvas, 0, 0); alCv = o; alKey = k;
+        o.width = canvas.width; o.height = canvas.height; o.getContext('2d', { willReadFrequently: true }).drawImage(canvas, 0, 0); alCv = o; alKey = k;
       } catch (_) { return null; } finally { if (sh) sh.visible = true; if (wm) wm.visible = true; }
       try { draw(performance.now()); } catch (_) { /* (the next frame) */ }
     }

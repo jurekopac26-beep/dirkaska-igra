@@ -358,7 +358,7 @@ window.MenuVreme = (() => {
       const dx = btn.offsetLeft + im.offsetLeft, dy = btn.offsetTop + im.offsetTop + ih - dh;   // (contain, at its left bottom)
       key = 'img|' + im.currentSrc + '|' + [dx, dy, dw, dh, y.clientWidth, y.clientHeight].map(Math.round).join(',') + '|' + (land ? 1 : 0);
       if (CK && CK.key === key) return CK;
-      pr = Math.min(2, dpr()); src = cv(y.clientWidth * pr, y.clientHeight * pr); src.getContext('2d').drawImage(im, dx * pr, dy * pr, dw * pr, dh * pr);
+      pr = Math.min(2, dpr()); src = cv(y.clientWidth * pr, y.clientHeight * pr); src.getContext('2d', { willReadFrequently: true }).drawImage(im, dx * pr, dy * pr, dw * pr, dh * pr);
     }
     heavy = true;   // (once per car: not counted as the frames' work)
     try { CK = outline(src, pr, key); } catch (e) { CK = { key, none: true }; }
