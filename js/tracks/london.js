@@ -41,7 +41,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       ["Nabrežje Temze", 201.3, -143, ["Back on the embankment!", "The clock tower ahead!"]],
       ["Westminstrski most", 161.7, 260.2, ["Onto Westminster Bridge, past the clock tower!", "Across the Thames!"]],
       ["Ostri obrat", 695.1, 292, ["Tight turn at the end of the bridge!", "Round the hairpin by the bridge!"]],
-      ["Ob reki", 661.7, 339.9, ["South along the far bank!", "The palace across the water!"]],
+      ["Južni breg", 661.7, 339.9, ["South along the far bank!", "The palace across the water!"]],
       ["Lambethski most", 363, 987.4, ["Over Lambeth Bridge!", "Back across the Thames!"]],
       ["Millbank", 84.5, 948.7, ["North along Millbank!", "Towards the palace!"]],
       ["Parlamentarni trg", 33.6, 563.2, ["Round Parliament Square!", "Past the abbey!"]],

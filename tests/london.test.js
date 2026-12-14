@@ -46,7 +46,7 @@ check('track: the lap 6.57 km (5-10 km of flowing city streets), within 2 % of t
   check('corners: the tight turn by the bridge road: a U-turn (150 degrees and more over 160 m) within 300 m past its name, the tightest radius of the lap there, not under 12 m',
     Math.abs(hp) > 150 && Math.abs(hpI * T.ds - ob.d) < 300 && rmin >= 12 && Math.abs(rS - hpI * T.ds) < 120, `${Math.round(hp)} degrees at ${Math.round(hpI * T.ds)} m, tightest radius ${rmin.toFixed(1)} m at ${Math.round(rS)} m`);
   const N16 = ['Whitehall', 'Trafalgarski trg', 'Severna terasa', 'Strand', 'Aldwych', 'Proti reki', 'Nabrežje Temze', 'Za nabrežjem', 'Nabrežje Temze', 'Westminstrski most',
-    'Ostri obrat', 'Ob reki', 'Lambethski most', 'Millbank', 'Parlamentarni trg', 'Whitehall'];
+    'Ostri obrat', 'Južni breg', 'Lambethski most', 'Millbank', 'Parlamentarni trg', 'Whitehall'];
   check('places: the HUD and the commentator know the sixteen, in order round the lap, each with its English lines', T.names.map(q => q.n).join('|') === N16.join('|') && T.names.every((q, k) => q.hud && q.say && (!k || q.d > T.names[k - 1].d)) && def.names.every(a => a[3] && a[3].length === 2),
     T.names.map(q => `${q.n} ${Math.round(q.d)} m`).join(', '));
 }

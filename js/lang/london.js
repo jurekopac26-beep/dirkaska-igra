@@ -2,7 +2,7 @@
 (function (g) {
   const t = {
     'Trafalgarski trg': 'Trafalgar Square', 'Severna terasa': 'North Terrace', 'Proti reki': 'Down to the River', 'Nabrežje Temze': 'Thames Embankment',
-    'Za nabrežjem': 'Behind the Embankment', 'Westminstrski most': 'Westminster Bridge', 'Ostri obrat': 'Bridge Hairpin', 'Ob reki': 'Along the River',
+    'Za nabrežjem': 'Behind the Embankment', 'Westminstrski most': 'Westminster Bridge', 'Ostri obrat': 'Bridge Hairpin', 'Južni breg': 'South Bank',
     'Lambethski most': 'Lambeth Bridge', 'Urni stolp': 'Clock Tower', 'Parlamentarni trg': 'Parliament Square',   // (London: Whitehall, Strand, Aldwych, Millbank stay as they are)
   };
   (g.LangProge = g.LangProge || {})['london'] = t;

@@ -147,7 +147,7 @@ NAMES = [
     ('Nabrežje Temze', 3525, ['Back on the embankment!', 'The clock tower ahead!']),
     ('Westminstrski most', 3942, ['Onto Westminster Bridge, past the clock tower!', 'Across the Thames!']),
     ('Ostri obrat', 4505, ['Tight turn at the end of the bridge!', 'Round the hairpin by the bridge!']),
-    ('Ob reki', 4714, ['South along the far bank!', 'The palace across the water!']),
+    ('Južni breg', 4714, ['South along the far bank!', 'The palace across the water!']),
     ('Lambethski most', 5468, ['Over Lambeth Bridge!', 'Back across the Thames!']),
     ('Millbank', 5760, ['North along Millbank!', 'Towards the palace!']),
     ('Parlamentarni trg', 6153, ['Round Parliament Square!', 'Past the abbey!']),
