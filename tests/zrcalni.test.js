@@ -3,8 +3,9 @@
 // 120 s on real tracks, in both driving physics (classic cs and nova): Bathurst (a circuit, the grid), Vršič and Caracoles (open roads, the
 // flying start). Every step: every number of a tractor and of both tanks finite; tank 1 on the tractor's fifth wheel and tank 2 on the dolly's
 // (both within 5 cm) unless torn off; each fold within its stop (tank 1: TLK.lim, tank 2: its own lim). After 120 s: every train has gone on,
-// few rescues of the player, few contacts, joint 2 well within its stop (no swing of the second tank). Then the train alone on the flat test plane: braking hard in a bend folds the first joint more,
-// never past a stop; straight on both joints come back in line.
+// few rescues of the player, few contacts, joint 2 well within its stop (no swing of the second tank). Then the train alone on the flat test plane: braking hard in a bend folds the first joint more
+// (the arcade ones: cs and nova's old model) or holds it without a jackknife (nova's new dry one, its ABS), never past a stop; straight on both
+// joints come back in line.
 //   node tests/zrcalni.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -64,18 +65,33 @@ for (const d of TRACKS) for (const phys of ['cs', 'nova']) {
 }
 
 // the train alone on the flat test plane (tests/lib/handling.js, both physics): 90 km/h straight, into a bend (the wheel at 0.6, the speed
-// held), then full brakes with the wheel still turned: the first joint folds more, neither past its stop; then straight on, a little power:
-// both come back in line
-for (const phys of ['cs', 'nova']) {
-  const H = require('./lib/handling.js')(C, phys), c = H.mkCar(ZV, { v: 90, assist: 0 }), L = c.tl, L2 = L.next;
+// held), then full brakes with the wheel still turned, neither joint past its stop; then straight on, a little power: both come back in line
+const deg1 = (a) => (a * 180 / Math.PI).toFixed(1);
+const braked = (H, assist) => {
+  const c = H.mkCar(ZV, { v: 90, assist }), L = c.tl, L2 = L.next;
   for (let i = 0; i < 1 / H.DT; i++) H.step(c, { thr: 'hold' });
   for (let i = 0; i < 2 / H.DT; i++) H.step(c, { thr: 'hold', st: 0.6 });
   const v0 = c._v * 3.6, r1 = Math.abs(L.rel), r2 = Math.abs(L2.rel); let b1 = 0, b2 = 0, ok = true;
   for (let i = 0; i < 1.5 / H.DT; i++) { H.step(c, { brk: 1, st: 0.6 }); b1 = Math.max(b1, Math.abs(L.rel)); b2 = Math.max(b2, Math.abs(L2.rel)); ok = ok && finite(c, CK) && finite(L, TK) && finite(L2, TK); }
   for (let i = 0; i < 6 / H.DT; i++) { H.step(c, { thr: 0.25 }); ok = ok && finite(c, CK) && finite(L, TK) && finite(L2, TK); }
-  const s1 = Math.abs(L.rel), s2 = Math.abs(L2.rel);
+  return { v0, r1, r2, b1, b2, s1: Math.abs(L.rel), s2: Math.abs(L2.rel), lim2: L2.lim || LIM, ok };
+};
+// the arcade ones, cs and nova's old model (Car._nova: the one the rain, the snow and the ice latch a car to; a car latched here as they latch
+// it): a bend braked hard, the first joint folds more (by more than 0.05 rad)
+const CL = Object.assign({}, C, { Car: class extends C.Car { constructor(M, o) { super(M, o); if (this.nv1) this.nv1.lat = 1; } } });
+for (const [phys, CC, p] of [['cs', C, 'cs'], ['nova, the old model (the rain\'s, the snow\'s)', CL, 'nova']]) {
+  const { v0, r1, r2, b1, b2, s1, s2, lim2, ok } = braked(require('./lib/handling.js')(CC, p), 0);
   check(`${phys}: the train braked hard in a bend from ${v0.toFixed(0)} km/h — joint 1 folds more (${deg(r1)} -> ${deg(b1)} deg), joint 2 ${deg(r2)} -> ${deg(b2)} deg, neither past its stop; straight on both come back in line (${deg(s1)} / ${deg(s2)} deg)`,
-    ok && v0 > 80 && b1 > r1 + 0.05 && b1 <= LIM + 0.01 && b2 <= (L2.lim || LIM) + 0.01 && s1 < 0.05 && s2 < 0.05, ok ? '' : 'not finite');
+    ok && v0 > 80 && b1 > r1 + 0.05 && b1 <= LIM + 0.01 && b2 <= lim2 + 0.01 && s1 < 0.05 && s2 < 0.05, ok ? '' : 'not finite');
+}
+// nova's new dry model (Car._nova1, docs/nova-v1/porocilo.md; the rig's own check, tests/cisterna.test.js, says why): its tractor brakes per
+// axle with the ABS of the assist, so no jackknife. At Nizka (the steer axle let lock for a moment) joint 1 holds or grows a little, at
+// Srednja it grows (more than 0.02 rad); neither joint by more than 0.26 rad (15 deg), neither past its stop; straight on both come back in line
+{
+  const H = require('./lib/handling.js')(C, 'nova'), lo = braked(H, 0), mid = braked(H, 1);
+  const fine = (r) => r.ok && r.v0 > 80 && r.b1 <= r.r1 + 0.26 && r.b2 <= r.r2 + 0.26 && r.b1 <= LIM + 0.01 && r.b2 <= r.lim2 + 0.01 && r.s1 < 0.05 && r.s2 < 0.05;
+  check(`nova: the train braked hard in a bend from ${lo.v0.toFixed(0)} km/h, no jackknife (its ABS) — joint 1 at Nizka holds or grows a little (${deg1(lo.r1)} -> ${deg1(lo.b1)} deg), at Srednja grows (${deg1(mid.r1)} -> ${deg1(mid.b1)} deg); joint 2 ${deg1(lo.r2)} -> ${deg1(lo.b2)} / ${deg1(mid.r2)} -> ${deg1(mid.b2)} deg; each by under 15 deg, neither past its stop; straight on both come back in line (${deg1(lo.s1)} / ${deg1(lo.s2)}, ${deg1(mid.s1)} / ${deg1(mid.s2)} deg)`,
+    fine(lo) && fine(mid) && lo.b1 >= lo.r1 - 0.01 && mid.b1 > mid.r1 + 0.02, lo.ok && mid.ok ? '' : 'not finite');
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

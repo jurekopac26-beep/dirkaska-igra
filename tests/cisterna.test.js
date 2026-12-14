@@ -4,7 +4,8 @@
 // trailer finite; every trailer on its kingpin (the tractor's fifth wheel and the trailer's kingpin within 5 cm) unless it was torn off; its
 // fold within its stop (TLK.lim, 83 deg). After 120 s: every rig has gone on (the player and the field's slowest), few rescues of the player
 // (the game's autopilot: stuck 3 s), few contacts between the rigs. Then the rig on its own (the flat test plane): braking hard in a bend
-// folds it more, never past its stop; straight on it comes back in line. And its tractor is the TITAN (its look K.lookOf('titan')): its
+// folds it more (the arcade ones: cs and nova's old model) or holds it without a jackknife (nova's new dry one, its ABS), never
+// past its stop; straight on it comes back in line. And its tractor is the TITAN (its look K.lookOf('titan')): its
 // breaking parts and the garage's mounts are the TITAN's (js/cars/cisterna.js keeps a copy).
 //   node tests/cisterna.test.js
 'use strict';
@@ -60,18 +61,37 @@ for (const d of TRACKS) for (const phys of ['cs', 'nova']) {
 }
 
 // the rig alone on a flat test plane (tests/lib/handling.js, both physics): 90 km/h straight, into a bend (the wheel at 0.6, the speed held), then
-// full brakes with the wheel still turned (a bend braked hard: the trailer pushes the tractor's tail out, the fold grows), never past its stop;
-// then straight on, a little power: it comes back in line
-for (const phys of ['cs', 'nova']) {
-  const H = require('./lib/handling.js')(C, phys), c = H.mkCar(CI, { v: 90, assist: 0 }), L = c.tl, deg = (a) => (a * 180 / Math.PI).toFixed(0);
+// full brakes with the wheel still turned, never past its stop; then straight on, a little power: it comes back in line
+const deg = (a) => (a * 180 / Math.PI).toFixed(0), deg1 = (a) => (a * 180 / Math.PI).toFixed(1);
+const braked = (H, assist) => {
+  const c = H.mkCar(CI, { v: 90, assist }), L = c.tl;
   for (let i = 0; i < 1 / H.DT; i++) H.step(c, { thr: 'hold' });
   for (let i = 0; i < 2 / H.DT; i++) H.step(c, { thr: 'hold', st: 0.6 });
   const v0 = c._v * 3.6, relT = Math.abs(L.rel); let relB = 0, ok = true;
   for (let i = 0; i < 1.5 / H.DT; i++) { H.step(c, { brk: 1, st: 0.6 }); relB = Math.max(relB, Math.abs(L.rel)); ok = ok && finite(c, CK) && finite(L, TK); }
   for (let i = 0; i < 6 / H.DT; i++) { H.step(c, { thr: 0.25 }); ok = ok && finite(c, CK) && finite(L, TK); }
-  const relS = Math.abs(L.rel);
+  return { v0, relT, relB, relS: Math.abs(L.rel), ok };
+};
+// the arcade ones, cs and nova's old model (Car._nova: the one the rain, the snow and the ice latch a car to; a car latched here as they latch
+// it): a bend braked hard, the trailer pushes the tractor's tail out and the fold grows (by more than 0.05 rad)
+const CL = Object.assign({}, C, { Car: class extends C.Car { constructor(M, o) { super(M, o); if (this.nv1) this.nv1.lat = 1; } } });
+for (const [phys, CC, p] of [['cs', C, 'cs'], ['nova, the old model (the rain\'s, the snow\'s)', CL, 'nova']]) {
+  const { v0, relT, relB, relS, ok } = braked(require('./lib/handling.js')(CC, p), 0);
   check(`${phys}: the rig braked hard in a bend from ${v0.toFixed(0)} km/h — the fold grows (${deg(relT)} -> ${deg(relB)} deg), never past its stop (${deg(LIM)} deg); straight on it comes back in line (${deg(relS)} deg)`,
     ok && v0 > 80 && relB > relT + 0.05 && relB <= LIM + 0.01 && relS < 0.05, ok ? '' : 'not finite');
+}
+// nova's new dry model (Car._nova1, docs/nova-v1/porocilo.md): its tractor brakes as a real one, per axle, with the ABS of the assist. A rig
+// braked hard in a bend jackknifes only when the tractor's drive axle locks (the arcade ones above: the fold grows by 10 to 24 deg); ABS,
+// required on heavy vehicles and their trailers in Europe, keeps every wheel rolling. At Nizka the coarse ABS lets the steer axle lock for a
+// moment (the brakes' front bias): the tractor runs a little wider, the fold holds or grows a little. At Srednja it keeps every wheel near its
+// peak slip: the steer holds, the bend tightens as the rig slows, the fold grows. So: at Nizka no less than 0.01 rad off the fold it had and
+// no more than 0.26 rad (15 deg, a jackknife) on it, at Srednja more than 0.02 rad on it and no more than 0.26, never past its stop; straight
+// on it comes back in line
+{
+  const H = require('./lib/handling.js')(C, 'nova'), lo = braked(H, 0), mid = braked(H, 1);
+  const fine = (r) => r.ok && r.v0 > 80 && r.relB <= r.relT + 0.26 && r.relB <= LIM + 0.01 && r.relS < 0.05;
+  check(`nova: the rig braked hard in a bend from ${lo.v0.toFixed(0)} km/h, no jackknife (its ABS) — at Nizka the fold holds or grows a little (${deg1(lo.relT)} -> ${deg1(lo.relB)} deg), at Srednja it grows (${deg1(mid.relT)} -> ${deg1(mid.relB)} deg), by under 15 deg, never past its stop (${deg(LIM)} deg); straight on it comes back in line (${deg1(lo.relS)} / ${deg1(mid.relS)} deg)`,
+    fine(lo) && fine(mid) && lo.relB >= lo.relT - 0.01 && mid.relB > mid.relT + 0.02, lo.ok && mid.ok ? '' : 'not finite');
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
