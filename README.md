@@ -122,7 +122,7 @@ Za izbris · samo za testiranje (`test: true`, glej `CLAUDE.md`):
 - [Mount Hotham, Avstralija](docs/proge/hotham.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
 - [Newcastle, Avstralija](docs/proge/newcastle.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
 - [Townsville, Avstralija](docs/proge/townsville.md) (resnična pot; od 6. 11. 2026 testna, se ne posodablja več)
-- [Zürich, Švica](docs/proge/zurich.md) (mestna proga po pravih ulicah; od 7. 11. 2026 testna, se ne posodablja več)
+- [Zürich, Švica](docs/proge/zurich.md) (mestna proga po pravih ulicah od jezera na hrib in čez Limmat, 7,0 km; od 14. 12. 2026 nova trasa)
 - [Mount Buller, Avstralija](docs/proge/mountbuller.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
 - [Toronto, Kanada](docs/proge/toronto.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)
 - [Trois-Rivières, Kanada](docs/proge/troisrivieres.md) (resnična pot; od 5. 11. 2026 testna, se ne posodablja več)

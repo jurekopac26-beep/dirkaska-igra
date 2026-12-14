@@ -1,5 +1,5 @@
 /* =========================================================================
-   WORLD — Zürich (theme 'zurich'): a city race from the lake of Zürich up the hill (docs/proge/zurich.md). Its own builder (World.ext.zurich) in a
+   WORLD — Zürich (theme 'zurich'): a city race from the lake of Zürich up the hill and through the town over the Limmat (docs/proge/zurich.md). Its own builder (World.ext.zurich) in a
    file of its own, on World's shared corridor helpers (World.api: nrPrep's terrain from the track's dem and land cover, as Livorno) and the
    scenery data of js/data/zurich.js (OpenStreetMap, Copernicus DEM, ESA WorldCover, Meta / WRI canopy).
    The 60 m rule: the detailed things only within ~60 m of the road, as far as the chase camera sees them: the town's tall houses in their OSM
@@ -91,7 +91,7 @@
         for (const k of Lc) { const [ax, az, bx, bz] = ED[k], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < bd) bd = d; } }
       return Math.min(bd, 120); };
     const seaD = (x, z) => edgeD(x, z) * (isWater(x, z) ? 1 : -1);
-    // the road on its bridges (none on this lap: kept for the data's bridges): the ground under them the water's floor
+    // the road on its bridges (the Walchebrücke over the Limmat, the Quaibrücke where it leaves the lake): the ground under them the water's floor
     const BR = (ZD.bridges || []).filter(([a, b]) => b - a > 20).map(([a, b]) => [sAt(a), sAt(b)]);
     const BRC = BR.map(([a, b]) => { const i = T.idx((a + b) / 2); return [T.px[i], T.pz[i], ((b - a) / 2 + 40) ** 2]; });
     const onBridgeS = (s) => { for (const [a, b] of BR) if (s > a - 6 && s < b + 6) return true; return false; };
