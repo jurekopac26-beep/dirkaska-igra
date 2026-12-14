@@ -27,7 +27,7 @@ Samo slika: posnetek garaže s telefona, urejen z izrisom kopije igre. **Brez ko
 ## Odprte odločitve
 Regali, podlaga in tla po dotiku so odločeni oziroma umaknjeni (odločitve 6–8). Vprašanja s slikami samo prek Mateja (glej »Na kratko«). Slike dosedanjih možnosti: »Končne slike po možnostih«.
 - Osvetlitev dela (5 slik `osvetli_*`) in gumb »Avti | Kamioni« (`vozila_avti`, `vozila_kamioni`): potrditev z »ok« (slike so na ravni vrsti, osnova 1A; nova seja jih prenese na zasukano osnovo).
-- Spojler po dotiku: 3 možnosti (nariše nova seja, naloga 4).
+- Spojler po dotiku: 3 možnosti na Kolibriju (`klik_spojler_1`, `_2`, `_3`; tabla `out_ph/prev/m34_spojler_3.png`; korak 7c); predlog 3, odgovor prek Mateja.
 - Mašina, ki ob »Kupi« zamenja del: 2–3 možnosti (nova seja, naloga 5).
 - »Kamioni«: samo kategorija `tovornjaki` (titan, kamen, cisterna, zrcalni; tako je zdaj) ali še goljat, gozdar, tur (naloga 6).
 - Šest starih: sesalnik A/B/C (osnova je A); zaprti predali v dveh vrstah; oblika predalov A; 3D s prozornim avtom; obrobljen »CLASSIC VIEW«; vrata z barvno obrobo (slike: glej »Na kratko«).
@@ -177,6 +177,20 @@ venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_kv/ _osvetli_vrata_kolibri out_
 ```
 `rp` = 2. vrstica `rp.sh`: `node ph/m33/run33.mjs <ime> <lo|hi> <opt.json iz ph/m34/f/<ime>/>`. Zasloni (148, 54, 400, 1.360) so iz potrjene slike, ne Kolibrijevi.
 
+7c. Kolibri, spojler po dotiku, 3 možnosti (14. 12.; sveti samo spojler, tla zatemnjena, meni »Zadnje krilo« spodaj, izbran »Rob na pokrovu«; `post34.js`: `cam.toHl`, škatla `hl.box`):
+```sh
+for n in m34_sp1 m34_sp1k m34_sp2 m34_sp3; do rp $n hi; done
+M='{"el":"krilo","sel":[0,0],"tab":0,"part":null,"car":true,"key":null,"panel":true}'
+for s in lo hi; do CAR=kolibri node ph/m34/menu34.mjs krilo_k_bot $s "$M"; done
+C='btn=0 low=0 menu=ph/m34/menu/krilo_k_bot'
+venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_sp1/ _klik_spojler_1 out_ph/final_m34/ bg=keep k=ph/m33/f/m34_kk/ g=ph/m33/f/m34_kg/ kk=ph/m33/f/m34_sp1k/ u=7.14,10.5,21.0 $C
+for N in 2 3; do venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_sp$N/ _klik_spojler_$N out_ph/final_m34/ bg=none $C; done
+venv/bin/python -I ph/m34/board_sp.py
+```
+- 1 = kamera ostane; 2 = `"cam":{"toHl":true,"yaw":-0.35,"pitch":0.3,"dist":3.3,"dy":-0.2,"dx":0.3}` (blizu, od zadaj in s strani); 3 = `"cam":{"toHl":true,"yaw":-1.15,"pitch":0.34,"dist":4.6,"dx":1.0,"dy":-0.3}` (za avtom). `toHl`: kamera gleda v središče osvetljenega dela (`hlC` v `info.json`). Izrisa `m34_sp2k`, `m34_sp3k` obstajata, a se ne uporabljata.
+- Pri 2 in 3 je `bg=none`: `comp34.py` vzame črto regalov in masko iz para K/G nepremaknjenega pogleda (`m34_kk`, `m34_kg`), ki pri premaknjeni kameri ne velja; enobarvne podlage tam ni (v igri bi jo bilo treba narisati v 3D).
+- **Ravna črta** (uporabnik ob sliki 2: »Naj bo tukaj ravna crta«): strešni spojler je ploskev (70 trikotnikov) tik nad ukrivljeno streho, ki jo ponekod prebode, zato je meja maske sledila nepravilnemu preseku; ni bil z-fighting (sam `bias` ni pomagal). Popravek: maski so dodane zunanje ploskve telesa (`body`, `hood`, `trunk`) v škatli spojlerja, odrezane z ravninami škatle (60 trikotnikov; `"hl":{"box":false}` izklopi). **Za kodo igre**: maska osvetlitve v `garage3d.js` (`DIM_L`) bo pri spojlerju enako zobčasta, če ne doda istega.
+
 8. Table: `venv/bin/python -I ph/m34/board34.py` → `out_ph/prev/m34_{regali,podlaga,gumba,klik}.png`.
 
 Mape `ph/m34/f/m34_a1n*`, `m34_a3*` in `*_lo` so opuščeni poskusi; ne ponavljaj jih.
@@ -185,7 +199,7 @@ Mape `ph/m34/f/m34_a1n*`, `m34_a3*` in `*_lo` so opuščeni poskusi; ne ponavlja
 Vse v `out_ph/final_m34/` kot `garaza_1080x2340_<oznaka>.png` in `garaza_2160x4680_<oznaka>.png`, s `check_<oznaka>.json` (pri regalih še `spremembe_<oznaka>.png`):
 - Regali 1 / 2 (s podlago A): `regali_ravno_1A` / `regali_ravno_2A`; ne veljata (odločitev 7). Zasukani + A: `regali_zasukani_A` (naloga 2, še ni narejena).
 - Podlaga A / B (z regali 1): `regali_ravno_1A` / `regali_ravno_1B`; 2B ni narejena (ukaz spodaj).
-- Po dotiku: `klik_luci`, `klik_sipa`, `klik_spojler`; s temnimi tlemi (vprašanje umaknjeno, odločitev 8): `klik_sipa_tla`.
+- Po dotiku: `klik_luci`, `klik_sipa`, `klik_spojler`; Kolibri, spojler (3 možnosti, korak 7c): `klik_spojler_1`, `klik_spojler_2`, `klik_spojler_3`; s temnimi tlemi (vprašanje umaknjeno, odločitev 8): `klik_sipa_tla`.
 - Osvetlitev dela: `osvetli_vrata`, `osvetli_luci`, `osvetli_krilo`, `osvetli_platisca`, `osvetli_ogledala`.
 - Avti | Kamioni: `vozila_avti`, `vozila_kamioni`.
 - Table: `out_ph/prev/m34_regali.png`, `m34_podlaga.png`, `m34_gumba.png`, `m34_klik.png`.

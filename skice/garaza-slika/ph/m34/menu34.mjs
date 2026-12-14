@@ -15,6 +15,7 @@ const url = 'file://' + W + '/game_k33/garaza.html?' + Object.entries(q).map(([k
 const out = path.join(W, 'ph/m34/menu', name + '_' + res);
 fs.mkdirSync(out, { recursive: true });
 const { br, pg } = await openPh({ dsf, url });
+if (process.env.MCSS) await pg.addStyleTag({ content: process.env.MCSS });   // optional extra css (e.g. a menu at the side: tried for the spoiler, cut text, not used)
 const info = await pg.evaluate((m) => {
   const gz = window.__garage, S = gz.S, car = S.cars[S.car];
   S.guide = 1; if (car) car.own = true; if (S.rent === S.car) S.rent = null; gz.render();
