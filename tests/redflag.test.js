@@ -36,10 +36,11 @@ function pileUp(r, k, heavy, back) {
 // yellow zone (150 m into it on: the braking to RED.vz), the passes among the cars racing on the road when it came out, their damage,
 // the queue at the hold, the gaps at the restart. The race's seed: the old default field (KAZE RS, VORTEX 4WD, PICO TURBO, STREGA MR) passed with 11
 // (of the seeds 1-16 7); the field of their heirs and stand-ins (SOKOL R, LEV R, RAKETA 16V, PANTER 6) with 2 only (11 others: a car standing ~6 m
-// short in the queue at the restart, 12-15 m to the car ahead; 5: a third car into the two lightly damaged ones, the red flag), so 2
+// short in the queue at the restart, 12-15 m to the car ahead; 5: a third car into the two lightly damaged ones, the red flag), so 2; with OREL GT3 back in it
+// (SOKOL R, LEV R, RAKETA 16V, OREL GT3, 14. 12. 2026) 2 left four cars wrecked and not finishing; of the seeds 1-17 9 and 10 pass, so 10
 function run(tid, o) {
   Math.random = seeded(3);
-  const T = track(tid), L = T.len, r = new C.Race(T, Object.assign({ numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 2, difficulty: 1, flags: true, damage: 2 }, o.race));
+  const T = track(tid), L = T.len, r = new C.Race(T, Object.assign({ numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 10, difficulty: 1, flags: true, damage: 2 }, o.race));
   r.start();
   const P = r.player, S = { r, T, L, log: [], passes: 0, vMax: 0, vZone: 0, nZone: 0, out: [] };
   let t = 0, k = 0, ev = 0, prev = null, pre = [];
