@@ -3791,7 +3791,7 @@ const Core = (function () {
     c.roofDmg = Math.max(c.roofDmg, roofOf(c));
     // body parts come off once their area is damaged enough (a corner part also from its corner); a wheel (a part table with wheels,
     // kitParts) only in a heavy crash with damage on (dmgMode 2): its corner crushed (cd >= 0.7) and the car three quarters destroyed.
-    // The car's face and tail (MASK: the nose with its bumper, the bonnet, the front wings, the rear bumper, the boot) only once the whole
+    // The car's face and tail (MASK: the nose with its bumper, the bonnet, the front wings, the rear quarters, the rear bumper, the boot) only once the whole
     // car is 70 % gone as well (MASK_DMG): it keeps its looks till then (a part that carries downforce, an aero car's wing or splitter: as before)
     const PT = partsOf(M);
     for (const name in PT) {
@@ -3924,7 +3924,7 @@ const Core = (function () {
     W.st = 0;
   }
   const WING = { bumperF: 0.5, bumperR: 0.4 };   // (the formula's front and rear wings are its bumper parts: their share of the downforce)
-  const MASK = { bumperF: 1, hood: 1, cover: 1, fenderL: 1, fenderR: 1, bumperR: 1, trunk: 1, tailgate: 1, spoiler: 1, wing: 1 }, MASK_DMG = 0.7;   // (applyDamage: the face and the tail stay on till 70 %; the renderer's damage table too, xTabHit)
+  const MASK = { bumperF: 1, hood: 1, cover: 1, fenderL: 1, fenderR: 1, quarterL: 1, quarterR: 1, bumperR: 1, trunk: 1, tailgate: 1, spoiler: 1, wing: 1 }, MASK_DMG = 0.7;   // (applyDamage: the face and the tail stay on till 70 %; the renderer's damage table too, xTabHit; the rear quarters as the front wings, the user, 14. 12. 2026: of the side only a door comes off before that (and a mirror))
   // part `name` (its entry P) of the face or the tail held on (not lost, not hanging loose: the renderer asks too) till the car is 70 % gone;
   // a part that carries downforce on a car that has it (an aero car's wing or splitter): never held
   const maskHeld = (c, name, P) => !!MASK[name] && !(c.dmg >= MASK_DMG) && !(c.aeroK0 != null && ((P && P.df != null) ? P.df : c.m.parts ? 0 : WING[name]) > 0);
