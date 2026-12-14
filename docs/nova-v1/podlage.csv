@@ -1,0 +1,49 @@
+vozilo,vrsta,pomoc,podlaga,prejBocniG,prejBocniDelez,prejZavora100M,prejPospesek60S,potemBocniG,potemBocniDelez,potemZavora100M,potemPospesek60S
+pico,cestni avto (FF),srednja,asfalt,2.327,1,23.94,2.13,1.004,1,36.4,3.23
+pico,cestni avto (FF),srednja,robnik,2.16,0.928,24.17,2.28,0.94,0.936,37.93,3.42
+pico,cestni avto (FF),srednja,trava,1.348,0.579,23.55,3.21,0.717,0.714,37.06,4.37
+pico,cestni avto (FF),srednja,pesek,1.298,0.558,25.18,3.34,0.606,0.604,37.16,4.27
+pico,cestni avto (FF),visoka,asfalt,2.335,1,23.94,2.13,0.993,1,36.4,3.17
+pico,cestni avto (FF),visoka,robnik,2.165,0.927,24.17,2.28,0.928,0.935,37.84,3.35
+pico,cestni avto (FF),visoka,trava,1.436,0.615,23.75,3.22,0.735,0.74,36.91,4.23
+pico,cestni avto (FF),visoka,pesek,1.335,0.572,25.4,3.34,0.595,0.599,37.21,4.17
+kaze,sportni RWD,srednja,asfalt,2.177,1,23.9,2.34,1.057,1,35.15,2.38
+kaze,sportni RWD,srednja,robnik,2.028,0.932,24.14,2.51,0.988,0.935,35.85,2.57
+kaze,sportni RWD,srednja,trava,1.433,0.658,23.52,3.48,0.775,0.733,35.07,3.54
+kaze,sportni RWD,srednja,pesek,1.267,0.582,24.98,3.52,0.637,0.603,36.03,3.4
+kaze,sportni RWD,visoka,asfalt,2.179,1,23.9,2.34,1.043,1,35.15,2.32
+kaze,sportni RWD,visoka,robnik,2.03,0.932,24.14,2.51,0.974,0.934,35.85,2.5
+kaze,sportni RWD,visoka,trava,1.536,0.705,23.73,3.48,0.746,0.715,35.01,3.38
+kaze,sportni RWD,visoka,pesek,1.297,0.595,25.19,3.52,0.624,0.598,35.43,3.3
+vortex,sportni AWD,srednja,asfalt,2.358,1,23.87,1.88,1.122,1,33.47,1.31
+vortex,sportni AWD,srednja,robnik,2.181,0.925,24.1,2.01,1.051,0.937,34.69,1.38
+vortex,sportni AWD,srednja,trava,1.612,0.684,23,2.65,0.812,0.724,33.54,1.69
+vortex,sportni AWD,srednja,pesek,1.373,0.582,24.46,2.62,0.682,0.608,33.7,1.65
+vortex,sportni AWD,visoka,asfalt,2.353,1,23.87,1.88,1.107,1,33.47,1.28
+vortex,sportni AWD,visoka,robnik,2.187,0.929,24.1,2.01,1.036,0.936,34.66,1.36
+vortex,sportni AWD,visoka,trava,1.394,0.592,23.2,2.65,0.778,0.703,33.68,1.63
+vortex,sportni AWD,visoka,pesek,1.374,0.584,24.66,2.62,0.667,0.603,33.97,1.61
+tiger,GT dirkalnik,srednja,asfalt,2.451,1,21.09,1.93,1.552,1,27.34,1.5
+tiger,GT dirkalnik,srednja,robnik,2.274,0.928,21.33,2.06,1.453,0.936,28.73,1.62
+tiger,GT dirkalnik,srednja,trava,1.299,0.53,24.62,4.22,0.898,0.579,34.4,3.57
+tiger,GT dirkalnik,srednja,pesek,1.145,0.467,26.01,4.2,0.757,0.488,35.13,3.36
+tiger,GT dirkalnik,visoka,asfalt,2.415,1,21.09,1.93,1.539,1,27.34,1.46
+tiger,GT dirkalnik,visoka,robnik,2.283,0.945,21.33,2.06,1.437,0.934,28.73,1.57
+tiger,GT dirkalnik,visoka,trava,1.385,0.573,24.83,4.22,0.85,0.552,34.38,3.34
+tiger,GT dirkalnik,visoka,pesek,1.175,0.487,26.25,4.2,0.741,0.481,35.41,3.23
+formula,formula,srednja,asfalt,2.447,1,18.34,1.66,1.823,1,21.63,1.31
+formula,formula,srednja,robnik,2.377,0.971,18.56,1.77,1.715,0.941,22.7,1.41
+formula,formula,srednja,trava,1.326,0.542,22.34,3.68,1.001,0.549,26.49,3.07
+formula,formula,srednja,pesek,1.187,0.485,23.38,3.78,0.89,0.488,26.6,2.86
+formula,formula,visoka,asfalt,2.369,1,18.34,1.66,1.823,1,21.63,1.27
+formula,formula,visoka,robnik,2.334,0.985,18.56,1.77,1.727,0.947,22.7,1.36
+formula,formula,visoka,trava,1.373,0.58,22.54,3.68,1.03,0.565,26.53,2.85
+formula,formula,visoka,pesek,1.213,0.512,23.54,3.78,0.871,0.478,26.6,2.76
+titan,tovornjak,srednja,asfalt,1.78,1,31.65,4.44,0.791,1,45.21,3.12
+titan,tovornjak,srednja,robnik,1.661,0.933,31.82,4.84,0.74,0.936,45.8,3.39
+titan,tovornjak,srednja,trava,1.05,0.59,28.3,9.02,0.599,0.757,43.88,4.94
+titan,tovornjak,srednja,pesek,1.041,0.585,29.26,8.59,0.48,0.607,45.26,4.68
+titan,tovornjak,visoka,asfalt,1.783,1,31.65,4.44,0.781,1,45.21,3.05
+titan,tovornjak,visoka,robnik,1.664,0.933,31.82,4.84,0.73,0.935,45.94,3.31
+titan,tovornjak,visoka,trava,0.997,0.559,28.34,9.03,0.602,0.771,44.28,4.7
+titan,tovornjak,visoka,pesek,1.061,0.595,29.47,8.59,0.47,0.602,45.12,4.54
