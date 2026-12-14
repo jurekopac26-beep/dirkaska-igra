@@ -23,6 +23,10 @@ Samo slika: posnetek garaže s telefona, urejen z izrisom kopije igre. **Brez ko
 7. Regali: ob sliki »Zdaj (potrjeno 14. 12.): krajna regala zasukana« uporabnik dobesedno: »Uporabi tole zasukano«. Krajni regali ostanejo zasukani (25,8°) kot na potrjeni sliki; sporočilo 34 o ravnih regalih ne velja (brez `ra=0`, `rs=0.94` in niše v steni). Velja: zasukani regali + podlaga A + brez gumbov »Primerjaj« in zvok.
 8. Vprašanje o temnih tleh po dotiku je umaknjeno (`klik_sipa_tla` ostane samo kot slika).
 9. Predogled in mašina (uporabnik, dobesedno): »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena tako da vidis kako bo izgledalo ce jih kupis. Ko kliknes kupi pa jih masina zamenja«. Izbrana možnost se pokaže na avtu, za vseh 5 delov; mašino ob »Kupi« (2–3 možnosti) nariše nova seja. Novih vozil ne dodajamo (kamioni samo iz igre).
+10. Uporabnik neposredno tej seji (14. 12. pozno; najprej slike na Kolibriju, nato koda):
+    - Luči: »ko klikneš na luč se ta prižge, ko še enkrat klikneš se ugasne«. Meni žarometov se odpre kot zdaj. Sliki: `osvetli_luci_kolibri_prizgane`, `_ugasnjene` (korak 7e).
+    - Šipa: dotik šipe na sprednjih ali zadnjih vratih jo spusti, če je zaprta, in dvigne, če je odprta. Hkrati se odpre meni šip; ob izbiri v meniju se šipe na vratih zamenjajo, da uporabnik vidi, kako bo videti po nakupu (kot pri vratih, odločitev 9). Možnosti šip (2–3) še odloči uporabnik.
+    - Gume: dotik gume odpre meni, gume se z animacijo zapeljejo 30 cm stran od sredine avta. Ponoven dotik gum ali dotik drugam zapre meni, gume se vrnejo na svoje mesto.
 
 ## Odprte odločitve
 Regali, podlaga in tla po dotiku so odločeni oziroma umaknjeni (odločitve 6–8). Vprašanja s slikami samo prek Mateja (glej »Na kratko«). Slike dosedanjih možnosti: »Končne slike po možnostih«.
@@ -32,12 +36,12 @@ Regali, podlaga in tla po dotiku so odločeni oziroma umaknjeni (odločitve 6–
 - »Kamioni«: samo kategorija `tovornjaki` (titan, kamen, cisterna, zrcalni; tako je zdaj) ali še goljat, gozdar, tur (naloga 6).
 - Šest starih: sesalnik A/B/C (osnova je A); zaprti predali v dveh vrstah; oblika predalov A; 3D s prozornim avtom; obrobljen »CLASSIC VIEW«; vrata z barvno obrobo (slike: glej »Na kratko«).
 
-## Predaja (5 vrstic; stanje 14. 12. zvečer, seja jure.kopac26)
-1. Veja: `skice/garaza-slika` (prevzeto z `ccr-9dead838-jjrc02`).
-2. PR: ni; za kodo igre nova seja odpre en osnutek PR za predogled (ne v `main`); ta veja ne gre v `main`.
-3. Narejeno: sporočili 33 in 34 (izhodi `out_ph/final_m33/`, `out_ph/final_m34/`, table `out_ph/prev/m33_*.png`, `m34_*.png`); osvetlitev dela, 5 slik (c98ef27); gumb »Avti | Kamioni«, 2 sliki (a8dcb86); dotik šipe s temnimi tlemi v obeh velikostih (6b1cc75, 6921c54); najdene slike vrat; README (postavitev z veje, ukazi po vrsti, delo za kodo; pozna Matejeva sporočila 14. 12., ki so v sejo prišla šele ob 22.48: odločitve 5–9, »Naloge za novo sejo«, recept `klik_spojler`). Skripte: `ph/m33/`, `ph/m34/` (glej »Skripte, vhodi in potrjene slike«).
-4. Naslednje: nova seja najprej »Naloge za novo sejo« (1 vrata Jeklena na Kolibriju, 2 glavna slika: zasukani regali + A + brez gumbov, nato 3–6), potem koda (»Za kodo igre«), nato šest starih odločitev.
-5. Odprte odločitve: potrditev osvetlitve in gumba »Avti | Kamioni«, 3 možnosti spojlerja, mašina ob »Kupi«, »Kamioni« (4 ali 7 vozil); šest starih (glej »Odprte odločitve«).
+## Predaja (5 vrstic; stanje 14. 12. pozno, seja jure.kopac26 session_01Ck3D3UJxVMUtXzKY92dVxx)
+1. Veja: `skice/garaza-slika` (slike); koda na `garaza/koda-potrjeni-del` (svež `main` c03aaf0, commit 4e8305c).
+2. PR: osnutek #1766 (oznaki `v-delu:jure.kopac26`, `predogled`; »Stran« sprožena; https://jurekopac26-beep.github.io/dirkaska-igra/beta/1766/); nikoli »Ready«, ne v `main`, brez spremljanja.
+3. Narejeno: koda »Avti | Kamioni« namesto zvoka, brez »Primerjaj«, meni dela pri nekupljenem avtu (test:related 7/7, stamp OK, garaža v brskalniku 113/113); slike po dotiku na Kolibriju: vrata, krilo (3 možnosti), luči (od strani; od spredaj prižgane in ugasnjene, 7e), ogledala, platišča (7d); nove želje uporabnika: odločitev 10.
+4. Naslednje: slike za odločitev 10: šipa spuščena z menijem šip in 2–3 možnostmi šip (glej »Šipe in gume: kje v kodi«), gume 30 cm navzven z menijem; nato koda v #1766 po »ok«: samo dotaknjeni del sveti in tla zatemnjena, predogled izbrane možnosti, luči, šipe, gume, mašina ob »Kupi«, zasloni s podatki izbranega avta, izbris mrtve kode primerjave in zvoka, dotik žarometov na Kolibriju.
+5. Odprte odločitve: »ok« za 5 slik po dotiku in »Avti | Kamioni«; 3 možnosti spojlerja; ali drugi dotik luči zapre tudi meni; možnosti šip; mašina ob »Kupi«; »Kamioni« (4 ali 7 vozil); sporočilo 35 (sredinska okvirja, pogon na sprednjih gumah); šest starih.
 
 ## Naloge za novo sejo (Matej, 14. 12. zvečer; pred kodo igre)
 Vsako sliko commitaj in pushaj sproti, pot javi Mateju (`send_message` na `@parent`). Ozadje novih slik: zasukani regali + podlaga A + brez gumbov »Primerjaj« in zvok (odločitve 4, 6, 7), torej osnova `m33_zt20` (brez `ra` in `wall`) s `k=` / `g=` iz `m34_zk` / `m34_zg` (naloga 2).
@@ -97,6 +101,11 @@ Vrstice so iz kopije `game_k33/js/garage3d.js` (v izvirniku 09c18d5 so drugje: `
 - Predogled: ob izbiri možnosti v meniju dela (vrata, luči, spojler, platišča, ogledala) se izbrana možnost takoj pokaže na avtu, še pred nakupom (odločitev 9).
 - »Kupi«: del na avtu zamenja mašina (animacija); obliko izbere uporabnik med 2–3 možnostmi (naloga 5).
 - Kot na slikah po dotiku: meni dela se odpre tudi pri nekupljenem avtu, brez obvestila »Najprej kupi avto.«, glava ostane »Najprej kupi ali najemi avto« (odločitvi 2 in 5; če to za igro ni jasno, vprašaj prek Mateja).
+
+## Šipe in gume: kje v kodi (odločitev 10; vrstice `js/garage3d.js` na `main` c03aaf0)
+- Luči: `lamps(cv, head, tail)` (~4861; sij žarometov `cv.head`, zadnjih luči `cv.tailG`), `idleOn` (~5428) kliče `lamps(cv, 1, 0.35)`. Dotik luči = preklop med `lamps(cv, 1, 0.35)` in `lamps(cv, 0, 0)`; v izrisu `post34.js` `lamps`.
+- Gume: `wheelsOf` (4682) zbere `v.wf`, `v.wr`, `v.wm`; vsako kolo ima `obj`, `x`, `y`, `z`, `sd` (stran ±1), `front`. Premik 30 cm: `obj.position.z = z + sd * 0.3 * t` (t od 0 do 1 z animacijo; vrtenje koles 4872 spreminja samo `rotation`). S kolesom morajo iti senca stika (4821), napisi gum `cv.parts.gume` (4877) in dotik kolesa (4324 išče po shranjenih `x`, `y`, `z`). Kjer so zadnja kolesa v telesu (`!w.obj`, 5958), se zadnje gume ne premaknejo posebej.
+- Šipe: še ni raziskano (kje nastanejo šipe, ali so šipe vrat ločene mreže, dotik šipe, predogled iz menija).
 
 ## Postavitev delovne mape (z veje, brez začasne mape)
 V klonu repozitorija; `$W` je absolutna pot zunaj klona (`git checkout skice/garaza-slika` je potreben samo za commit končnih slik).
@@ -204,7 +213,17 @@ for p in "kz2 luci_k_bot luci" "ko ogl_k_bot ogledala" "kp plat_k_bot platisca";
 done
 ```
 - Ogledala (`find: ogledala`, 8 zadetkov) in platišča (`find: platisca`, `hl: {wheels: rim}`, 41 zadetkov) sta pravi dotik. **Žarometi**: iz tega pogleda `Garage3D.pick` na Kolibriju žarometov ne zadene (mreža dotikov vidi krilo, telo, vrata, ogledala, pokrov, aero, kolo in platišča), zato `m34_kz2` meni odpre neposredno (`menu` namesto `find`; zatemnitev vklopi `drawMenu` prek `G.mark`). Razlika za kodo igre: dotik žarometov na Kolibriju.
-- Predogled luči (`deli: {zarometi: 5}`): v garaži luči ne svetijo, zato je razlika med možnostmi vidna samo po obliki.
+- Predogled luči (`deli: {zarometi: 5}`): v garaži luči ne svetijo, zato je razlika med možnostmi vidna samo po obliki (prižgane: korak 7e).
+
+7e. Kolibri, luči prižgane in ugasnjene (odločitev 10; kamera spredaj; `post34.js`: `lamps` = [žarometi, zadnje luči], kot `lamps(cv, head, tail)` v igri):
+```sh
+for n in m34_kz3 m34_kz4; do rp $n hi; done
+for p in "kz3 prizgane" "kz4 ugasnjene"; do set -- $p
+ venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_$1/ _osvetli_luci_kolibri_$2 out_ph/final_m34/ bg=none btn=0 low=0 menu=ph/m34/menu/luci_k_bot
+done
+```
+- `m34_kz3` = `m34_kz2` + `cam` (yaw 0,75, pitch 0,22, dist 3,9, dx −0,9, dy −0,15) + `lamps: [1, 0.35]` (kot `idleOn`); `m34_kz4` enako z `lamps: [0, 0]`. S premaknjeno kamero ni podlage A (kot `klik_spojler_2`, `_3`).
+- Meni žarometov je odprt na obeh slikah; ali drugi dotik zapre tudi meni, ni odločeno.
 
 8. Table: `venv/bin/python -I ph/m34/board34.py` → `out_ph/prev/m34_{regali,podlaga,gumba,klik}.png`.
 
@@ -215,7 +234,7 @@ Vse v `out_ph/final_m34/` kot `garaza_1080x2340_<oznaka>.png` in `garaza_2160x46
 - Regali 1 / 2 (s podlago A): `regali_ravno_1A` / `regali_ravno_2A`; ne veljata (odločitev 7). Zasukani + A: `regali_zasukani_A` (naloga 2, še ni narejena).
 - Podlaga A / B (z regali 1): `regali_ravno_1A` / `regali_ravno_1B`; 2B ni narejena (ukaz spodaj).
 - Po dotiku: `klik_luci`, `klik_sipa`, `klik_spojler`; Kolibri, spojler (3 možnosti, korak 7c): `klik_spojler_1`, `klik_spojler_2`, `klik_spojler_3`; s temnimi tlemi (vprašanje umaknjeno, odločitev 8): `klik_sipa_tla`.
-- Osvetlitev dela: `osvetli_vrata`, `osvetli_luci`, `osvetli_krilo`, `osvetli_platisca`, `osvetli_ogledala`. Kolibri (zasukani regali, podlaga A; korak 7b, 7d): `osvetli_vrata_kolibri`, `osvetli_luci_kolibri`, `osvetli_ogledala_kolibri`, `osvetli_platisca_kolibri`; krilo = `klik_spojler_1` do `_3` (korak 7c).
+- Osvetlitev dela: `osvetli_vrata`, `osvetli_luci`, `osvetli_krilo`, `osvetli_platisca`, `osvetli_ogledala`. Kolibri (zasukani regali, podlaga A; korak 7b, 7d): `osvetli_vrata_kolibri`, `osvetli_luci_kolibri`, `osvetli_ogledala_kolibri`, `osvetli_platisca_kolibri`; krilo = `klik_spojler_1` do `_3` (korak 7c); luči od spredaj `osvetli_luci_kolibri_prizgane`, `_ugasnjene` (korak 7e).
 - Avti | Kamioni: `vozila_avti`, `vozila_kamioni`.
 - Table: `out_ph/prev/m34_regali.png`, `m34_podlaga.png`, `m34_gumba.png`, `m34_klik.png`.
 

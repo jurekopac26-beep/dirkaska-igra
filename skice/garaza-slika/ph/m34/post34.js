@@ -183,6 +183,11 @@
     // only: osvetljen samo del (maske hl), ne cel avto (igra ob dotiku avta osvetli cel avto: DIM.lit)
     if (c.only && hlm.length) { const keep = new Set(); for (const mk of hlm) mk.traverse((x) => keep.add(x)); let n = 0;
       sc.traverse((x) => { if ((x.isMesh || x.isSprite) && !keep.has(x) && ((x.layers.mask >>> 6) & 1)) { x.layers.disable(6); n++; } }); for (const mk of hlm) mk.traverse((x) => x.layers.enable(6)); o.only = n; }
+    // lamps: žarometi prižgani (1) ali ugasnjeni (0) kot v igri lamps(cv, head, tail): sij žarometov (cv.head) in zadnjih luči (cv.tailG); [head, tail] ali samo head
+    if (c.lamps != null) { const cv = Garage3D.cur, hd = Array.isArray(c.lamps) ? c.lamps[0] : c.lamps, tl = Array.isArray(c.lamps) ? c.lamps[1] : 0;
+      for (const s of cv.head || []) { s.material.opacity = hd * 0.9; s.visible = s.material.opacity > 0.01; }
+      for (const s of cv.tailG || []) { s.material.opacity = tl * 0.85; s.visible = s.material.opacity > 0.01; }
+      o.lamps = { head: (cv.head || []).map((s) => +s.material.opacity.toFixed(2) + (s.visible ? '' : 'off')), tail: (cv.tailG || []).map((s) => +s.material.opacity.toFixed(2)) }; }
     o.dimState = window.__dimK ? window.__dimK(c.dimK == null ? 0.58 : c.dimK) : 'no __dimK';
     __draw(2);      // (kamera, kot stoji po dotiku: za projekcijo zgornje police)
     o.dimDbg = window.__dimDbg ? window.__dimDbg() : null;
