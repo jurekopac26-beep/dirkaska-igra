@@ -3341,9 +3341,12 @@ const Core = (function () {
       // 'nova' on a dry road, step 1 (Car._nova1; an object as wx): on the wheels' state is set, lat the car has met the wet or the cold and stays with
       // _nova, c its own numbers (nv1Class), abs the count of the steps in which the ABS let a wheel go, f the wheels: 0-3 the rim speeds (m/s), 4-7
       // the lagged side slips (tan), 8-11 the slips along, 12-15 the loads (N), 16-19 the ABS's share of the brake pressure, 20, 21 the lagged
-      // accelerations along and across the body leans by (m/s^2), 22 the lagged steady slip of the body the counter-steer measures from (rad), 24 the lock
-      // flag's hold (s), 28-31 and 32-35 the lagged surface shares along and across
-      this.nv1 = { on: 0, lat: 0, c: null, abs: 0, f: new Float64Array(40) };
+      // accelerations along and across the body leans by (m/s^2), 22 the lagged steady slip of the body the counter-steer measures from (rad), 23 the
+      // body's slip a step before (rad), 24 the lock flag's hold (s), 25 the lagged rate of the body's slip (rad/s), 26 the lagged pedal that feeds a
+      // slide (0-1), 28-31 and 32-35 the lagged surface shares along and across, 36, 37 the front and rear axle's lagged share across (the steady
+      // corner's), 40-43 the sideways knock the grass's bumps give each wheel (-1..1, lagged as its tyre's force is); here, not on the car, so a car
+      // keeps a new car's keys (oblika-avta.test.js)
+      this.nv1 = { on: 0, lat: 0, c: null, abs: 0, f: new Float64Array(44) };
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
       this.cd = [0, 0, 0, 0]; this.lightOut = [0, 0, 0, 0]; this.lost = {}; this.detach = []; this.hitDebris = 0;
       this.winOut = [0, 0, 0, 0]; this.roofDmg = 0;   // broken windows (windscreen, rear, left, right); roof crumple 0..1   // corners FL/FR/RL/RR, broken lights, lost parts   // damage 0..1; zones front/rear/left/right; 0 off, 1 visual, 2 visual+handling
@@ -3943,7 +3946,7 @@ const Core = (function () {
       const tw = this.tw, wpos = _wpos; wpos[0][0] = a; wpos[0][1] = -tw; wpos[1][0] = a; wpos[1][1] = tw; wpos[2][0] = -b; wpos[2][1] = -tw; wpos[3][0] = -b; wpos[3][1] = tw;
       let curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0;
       const gn = this.nvG || (this.nvG = [0, 0, 0, 0]);   // (the grass's bumps under each wheel, -1..1: below)
-      const kn = this.nvKn || (this.nvKn = [0, 0, 0, 0]);   // (the sideways knock they give each wheel, lagged as its tyre's force is: below)
+      // (the sideways knock they give each wheel, lagged as its tyre's force is: f[40 + k], below)
       const kg = this.kt ? ktGrip(this) : null;   // (the Kolibri's own tyres, Car.kt, as cs: each wheel's wear, cold after a stop; a tyre on fire)
       const TR = _n1tr, LT = _n1lt, kS = N.on ? 1 - Math.exp(-dt * Math.max(spd, T.vRel) / C.sig) : 1;
       for (let k = 0; k < 4; k++) {
@@ -3956,7 +3959,7 @@ const Core = (function () {
         if (sf === 2 || sf === 9) { const n = Math.sin(K.grK * (1.9 * wx + 0.7 * wz)) * Math.sin(K.grK * (1.3 * wz - 0.4 * wx) + 1.7); gn[k] = n; gb |= 1 << k; }   // (the grass, the tall grass too: a bumpy field, the same bumps in the same place)
         // (the bumps knock the wheel sideways through its tyre, so the knock comes and goes over the tyre's relaxation length as its grip
         // does: a wheel that leaves the field is not let go of in one step)
-        const kk = kn[k] + (((gb >> k) & 1 ? gn[k] : 0) - kn[k]) * kS; kn[k] = (gb >> k) & 1 || Math.abs(kk) > 1e-4 ? kk : 0; if (k < 2) gF += kn[k]; else gR += kn[k];
+        const kk = f[40 + k] + (((gb >> k) & 1 ? gn[k] : 0) - f[40 + k]) * kS; f[40 + k] = (gb >> k) & 1 || Math.abs(kk) > 1e-4 ? kk : 0; if (k < 2) gF += f[40 + k]; else gR += f[40 + k];
         const ld = (M.looseDrag && off ? M.looseDrag : 1) * (sf === 2 || sf === 9 ? K.grassD : 1) * C.kD;   // (the tall grass: cs's own drag for it; C.kD: the surfaces' drag by this model's grip, nv1Class)
         const c0 = wl ? S.c0 * ld + LOSTW.c0 : fl ? S.c0 * ld + FLAT.c0 : S.c0 * ld + FLAT.c0 * pf, c1 = wl ? S.c1 * ld + LOSTW.c1 : fl ? S.c1 * ld + FLAT.c1 : S.c1 * ld + FLAT.c1 * pf;
         const dk = (c0 * Math.min(1, spd / 3) + c1 * spd) * 0.25;
