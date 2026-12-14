@@ -14,6 +14,26 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
+
+  /* ---- the seasons (out.ownSeason, as Cusco and Isalo in js/world-realizem9.js): the valley lies at 13.8° N, ~450 m: the wet season
+     May to October (the game's summer and autumn: the green of the builder), the dry season November to April (its winter: the grass and
+     the scrub tan, the valley on the horizon paler); never snow (out.noSnow: none in Sentinel-2's scene classification on either date).
+     Copernicus Sentinel-2 L2A, tile 16PBA, WorldCover's classes within the circuit's box (tools/realizem9/s2barve.py, 120 m pixels;
+     reflectance^(1/2.2)): dry 12. 2. 2026: grassland (30) 0.371/0.324/0.296 (R/G 1.145, B/G 0.914; its quartiles 0.35/0.307/0.277
+     and 0.394/0.342/0.311: the same tint), shrubland (20) 0.269/0.246/0.204, all 0.35/0.307/0.278; wet 1. 8. 2025 (cloud 2.6 %):
+     grassland 0.279/0.309/0.24 (R/G 0.90), all 0.262/0.294/0.225. The tint only: the builder's brightness is kept. */
+  let qzDry = false;   // (set by World.ext.quezaltepeque before each build: opts.season)
+  const QZ_DRY = { grass: [0.371, 0.324, 0.296], shrub: [0.269, 0.246, 0.204], valley: [0.35 / 0.262, 0.307 / 0.294, 0.278 / 0.225] };   // (valley: dry over wet, all the land)
+  const lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  /* the canopies in the dry season (9. 12.): the same tile, WorldCover's classes within 600 m of the road (tools/realizem9/s2barve.py, 120 m
+     pixels, ~28 thousand of the trees (10), ~10 thousand of the scrub (20)): dry 7. 2. 2025 (cloud 3.3 %) trees 0.238/0.242/0.195 (R/G 0.98),
+     scrub 0.256/0.25/0.203; wet 1. 8. 2025 trees 0.18/0.257/0.173 (R/G 0.70), scrub 0.184/0.268/0.18: the leaves of the broadleaves and the
+     bushes by dry over wet (a ratio: Realizem G's multiplier on the leaves comes after and keeps it); the palms as built (evergreen; no
+     class of their own to measure) */
+  const QZ_LEAF = { tree: [0.238 / 0.18, 0.242 / 0.257, 0.195 / 0.173], shrub: [0.256 / 0.184, 0.25 / 0.268, 0.203 / 0.18] };
+  const qzLeaf = (c, k) => (qzDry ? c.map((v, i) => v * QZ_LEAF[k][i]) : c);
+  const qzDryOf = (c, T) => { const A = [0.345, 0.486, 0.22], L = lum([c[0] * A[0], c[1] * A[1], c[2] * A[2]]); return T.map((v, i) => L * v / A[i]); };   // (a ground multiplier with the tint T, unit luma, at c's brightness over the builder's grass picture, js/world.js nrGrassTex's average)
+  const QZ_DRYN = { grass: QZ_DRY.grass.map(v => v / lum(QZ_DRY.grass)), shrub: QZ_DRY.shrub.map(v => v / lum(QZ_DRY.shrub)) };   // (unit luma)
   const { GB, RB, TAU, box, cyl, ico, lerp, nrGround, nrLCf, nrNear, puff, rng, sstep } = API;
   // the text boards: place names (the town by the circuit, the country, the department, the towns round the valley and the volcano), the
   // grandstands' names (def.stands), the start line's, the DRS boards
@@ -38,6 +58,7 @@
     return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
   }
   API.qzLava = qzLava;   // (the stones on the flow: js/world-realizem-bt.js)
+  API.qzDry = () => qzDry;   // (the dry season's tufts and patches by the road: js/world-chase-bt47.js, js/world-chase-bt68.js)
 
   // ---- the trees (unit height 1, instanced; LK.woods): 0 a palm (a slender ringed trunk leaning a little, a crown of drooping fronds,
   //      both faces), 1 a broadleaf tree of the valley (a short trunk, a wide crown of soft clumps in two tiers), 2 a bush (low green clumps);
@@ -58,19 +79,32 @@
       if (!far) for (let q = 0; q < 3; q++) { const a = q / 3 * TAU + 0.5; ico(g, cx + Math.cos(a) * 0.03, 0.88, Math.sin(a) * 0.03, 0.022, 1, [0.4, 0.33, 0.14], R, 0.2); }   // (the coconuts)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.05, 0.46, far ? 4 : 5, barkD, null, 0.04);
-      const LF = [[0.16, 0.34, 0.11], [0.2, 0.4, 0.13], [0.24, 0.45, 0.15], [0.18, 0.37, 0.12]];
+      const LF = [[0.16, 0.34, 0.11], [0.2, 0.4, 0.13], [0.24, 0.45, 0.15], [0.18, 0.37, 0.12]].map(c => qzLeaf(c, 'tree'));
       const cl = far ? [[0, 0.64, 0, 0.38, 0.6], [0.1, 0.8, 0.05, 0.26, 0.6]]
         : [[0.24, 0.62, 0.1, 0.27, 0.7], [-0.22, 0.63, 0.12, 0.26, 0.7], [0, 0.62, -0.25, 0.26, 0.7], [0.02, 0.67, 0.26, 0.23, 0.7], [0.04, 0.8, 0.02, 0.27, 0.72]];   // (four round the lower tier, one on top)
       cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 4], R, 0.22, 0.5, 1.12, !far));
     } else {
       const cl = far ? [[0, 0.45, 0, 0.5, 0.8]] : [[0.12, 0.42, 0.05, 0.42, 0.8], [-0.16, 0.38, -0.06, 0.38, 0.8], [0.02, 0.5, -0.18, 0.34, 0.8]];
-      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, q % 2 ? [0.24, 0.4, 0.15] : [0.28, 0.45, 0.17], R, 0.28, 0.55, 1.08, false));
+      cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, qzLeaf(q % 2 ? [0.24, 0.4, 0.15] : [0.28, 0.45, 0.17], 'shrub'), R, 0.28, 0.55, 1.08, false));
     }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the houses and the car parks): the groves broadleaf trees with
   // palms and bushes; the scrub bushes, a tree here and there; on the old lava only low bushes, few; lone trees, palms and bushes in the open
+  /* Realizem G (docs/realizem/paket-g.md): the measured band 8–60 m from the road (tools/proga-podatki.py `cover`, ESA WorldCover 2021 and
+     the Sentinel-2 mosaic of the same year; 65 sections of 50 m; the frame of the track's data as it is: def.lc's grass on WorldCover's
+     grass with a correlation of 0.95 by section and side, its built-up land 0.94, no better with any shift; tools/quezaltepeque/meritev.py).
+     Tree cover 42.4 %, grass 50.6 %, built-up 4.5 %, shrubs 2.2 %. Only the hue of the plants moves (World.rastje.MOC): the ground by the
+     grass's colour, the leaves of the palms, the broadleaves and the bushes by the tree cover's (the bark and the coconuts as they were). */
+  if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.quezaltepeque) {
+    World.rastje.MERITVE.quezaltepeque = { podnebje: 'Aw', lat: 13.8095457, lon: -89.3328803, delez: { drevesa: 0.424, grmovje: 0.022, trava: 0.506, pozidano: 0.045 },
+      barva: { drevesa: 0x364435, grmovje: 0x42483a, trava: 0x4d4d40, pozidano: 0x65615b }, drevesa: ['listavec', 'palma', 'grmovje'] };
+  }
+  // the ground's multiplier of Realizem G as the builder measures it on this track (Render.world.rastje.tla; World.rastje.tla on the grass
+  // 8–60 m from the road). The builder puts it on the whole ground material, so the lava and the houses' pale ground, which are no plants,
+  // are divided by it beforehand and come out as they were (tools/quezaltepeque/izvoz.mjs prints the builder's and warns if they part).
+  const QZ_TLA = [1.113, 0.967, 1.293];
   const QZ_WOODS = {
     n: 3, geo: (k) => qzTreeGeo(k % 3, k >= 3), cr: [0.3, 0.44, 0.42], p: [0.012, 0.6, 0.32, 0.03],
     pick(cl, R, far, x, z) {
@@ -112,7 +146,8 @@
   // the horizon (def.far, Riverside's rsFar): the valley's fields and groves, the wooded slopes of the San Salvador volcano and the ranges
   // round the valley, in the humid haze (the lake to the north: green-blue)
   const qzFarCol = (h, d) => {
-    const c = h < 2 ? [0.34, 0.5, 0.56] : h < 200 ? [0.3, 0.42, 0.22] : h < 600 ? [0.24, 0.36, 0.19] : [0.26, 0.34, 0.22], f = (1 - Math.exp(-d / 20000)) * 0.85;
+    let c = h < 2 ? [0.34, 0.5, 0.56] : h < 200 ? [0.3, 0.42, 0.22] : h < 600 ? [0.24, 0.36, 0.19] : [0.26, 0.34, 0.22], f = (1 - Math.exp(-d / 20000)) * 0.85;
+    if (qzDry && h >= 2 && h < 600) c = c.map((v, k) => v * QZ_DRY.valley[k]);   // (the dry season: the valley's fields and pastures paler, tan; the volcano's slopes above 600 m, coffee under shade trees and forest, not measured: as built; the canopies by the road: QZ_LEAF)
     return c.map((v, k) => lerp(v, [0.8, 0.86, 0.88][k], f));
   };
 
@@ -130,6 +165,7 @@
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
     if (API.T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, API.T.def.far, 'summer', 6, qzFarCol); st.far = 1; }   // (World.update: no car, back where it was built)
+    if (World.ext && World.ext.quezaltepequeDan) st.dan = World.ext.quezaltepequeDan(o);   // the race day (js/world-quezaltepeque-dan.js)
     return st;
   }
 
@@ -141,7 +177,9 @@
       vid: [], poles: [-70, 70, -1], runoff: ['QUEZALTEPEQUE', 'EL SALVADOR', 'OPICO'], straight: [-250, 300, -1],
       farm: { wall: [0.94, 0.92, 0.86], roof: [0.6, 0.3, 0.2], end: [0.9, 0.88, 0.82], barn: [0.55, 0.45, 0.35], barnRoof: [0.6, 0.3, 0.2], barnEnd: [0.52, 0.42, 0.32] },
       tvSkip: [2, 3, 6], recov: [0, 7, 10], photo: [0, 4, 7, 8, 10], jets: [SV[0], SV[1], SV[0]],   // (TV towers at the big corners, not at the second parts of the double corners)
+      verge: (cols, pr, nb) => { if (qzDry) for (let k = 0; k <= nb; k++) cols[k] = qzDryOf(cols[k], QZ_DRYN.grass); },   // (the mown verge in the dry season: the grassland's tint, its stripes kept; new arrays: the builder shares its own)
       colMod: (P) => {   // the valley in the wet tropics: the grass green, darker and lighter in patches, the dry season's yellow in patches away from the track, the old lava black-brown and rough, the scrub darker, the houses' ground pale
+        const K = World.rastje && World.rastje.aktivna(API.T.def) ? QZ_TLA : [1, 1, 1];   // (Realizem G: what is no plant is divided by the ground's multiplier)
         return (x, z, c, dd) => {
           const n = P.n5(x * 0.55 + 700, z * 0.55), m = P.n3(x * 1.6 + 300, z * 1.6), k = 0.95 + (n - 0.5) * 0.16 + (m - 0.5) * 0.1;
           const fm = nrLCf(x, z, 0), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3), far = sstep(10, 30, dd == null ? 99 : dd), v = 0.92 + 0.12 * m;
@@ -150,13 +188,23 @@
           if (dry > 0) { const q = sstep(0.3, 0.75, P.n1(x * 0.9 - 210, z * 0.9 + 75));
             c[0] = lerp(c[0], lerp(1.2, 1.4, q) * v, dry * 0.7); c[1] = lerp(c[1], lerp(1.25, 1.35, q) * v, dry * 0.7); c[2] = lerp(c[2], lerp(0.7, 0.82, q) * v, dry * 0.7); }
           if (sc > 0) { const t = sc * 0.4; c[0] = lerp(c[0], 0.9 * v, t); c[1] = lerp(c[1], 1.1 * v, t); c[2] = lerp(c[2], 0.75 * v, t); }
-          if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.6 * v, t); c[1] = lerp(c[1], 1.5 * v, t); c[2] = lerp(c[2], 1.4 * v, t); }
+          if (se > 0) { const t = se * 0.85 * far; c[0] = lerp(c[0], 1.6 * v / K[0], t); c[1] = lerp(c[1], 1.5 * v / K[1], t); c[2] = lerp(c[2], 1.4 * v / K[2], t); }
+          if (qzDry && (fm > 0 || sc > 0)) {   // the dry season (Sentinel-2, 12. 2. 2026): the grass and the scrub take the satellite's tint at the builder's brightness (the multiplier over the grass picture's average)
+            const g = qzDryOf(c, QZ_DRYN.grass), b = qzDryOf(c, QZ_DRYN.shrub), t = Math.min(1, fm + sc);
+            for (let i = 0; i < 3; i++) c[i] = lerp(c[i], lerp(g[i], b[i], sc / (fm + sc)) / K[i], t);   // (/ K: Realizem G multiplies afterwards, as with the lava)
+          }
           const lv = qzLava(x, z) * sstep(6, 14, dd == null ? 99 : dd);   // (the old lava: black-brown rock, rough, a little moss and grass in its cracks)
           if (lv > 0) { const r = 0.25 + 0.15 * P.n1(x * 2.6 + 30, z * 2.6 - 80) + 0.08 * m, g = sstep(0.62, 0.8, P.n3(x * 1.1 - 400, z * 1.1 + 70)) * 0.35;
-            c[0] = lerp(c[0], lerp(r * 1.5, 0.8, g), lv); c[1] = lerp(c[1], lerp(r, 0.9, g), lv); c[2] = lerp(c[2], lerp(r * 1.7, 0.6, g), lv); }   // (on the green ground colour: grey-brown)
+            c[0] = lerp(c[0], lerp(r * 1.5 / K[0], 0.8, g), lv); c[1] = lerp(c[1], lerp(r / K[1], 0.9, g), lv); c[2] = lerp(c[2], lerp(r * 1.7 / K[2], 0.6, g), lv); }   // (on the green ground colour: grey-brown)
         };
       } },
   });
   World.keep('NR', 'quezaltepeque');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.quezaltepeque = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.quezaltepeque = (scene, tex, opts) => {   // (the shared builder: js/world-rbring.js)
+    qzDry = !!(opts && opts.season === 'winter');
+    const out = World.ext.rbring(scene, tex, opts);
+    if (out && !out.ownSeason) { out.ownSeason = true; out.season = 'qz-' + (qzDry ? 'dry' : 'wet'); out.paintFor = (s) => 'qz-' + (s === 'winter' ? 'dry' : 'wet'); out.noSnow = true; }
+    if (out) out.cloudTh = qzDry ? 0.1 : 0.2;   // (cloud shadows by the season: Sentinel-2 L2A, tile 16PBA, 2021–2025, the scenes' eo:cloud_cover on 741 days: ~52 % in the wet season (May–Oct), ~26 % in the dry (Nov–Apr); the wet keeps the default 0.2, the dry 0.2 × 26/52 = 0.1)
+    return out;
+  };
 })();

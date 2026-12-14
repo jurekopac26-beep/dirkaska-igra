@@ -49,17 +49,23 @@ var TRACK_DEFS = TRACK_DEFS || [];
     footbridge: { path: [574.6,-1235.2,638,-1336.7], gate: [573.6,-1233.6] },
     // the course flyover before a fresh start (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]
     fly: [[0, 'START'], [500, 'Prelaz Katu-Jaryk'], [1120, 'Sedem serpentin'], [3260, 'Prečka nad Čulišmanom'], [-1, 'CILJ']],
+    comm: {
+      introDescTT: ["Welcome to {track}! From the edge of the Ulagan plateau down to the Chulyshman, on gravel, against the clock.", "Here we are at the top of {track}, high above the canyon. Seven hairpins, {cps} checkpoints and nobody else on the road.", "Welcome to the Altai and to {track}! Over five hundred metres of drop, grades over twenty per cent. Brake early!"],
+      goDescTT: ["Green light! Over the rim and down the face!", "Go! Seven hairpins to the river!", "And you're away! Down towards the Chulyshman!"],
+    },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English: Katu-Yaryk, Chulyshman)
-    names: [
+    names: [   // (the places: OSM; the two cliffs are natural=cliff 17 and 39 m from the road)
       {"n":"Prelaz Katu-Jaryk · 1.206 m","d":500,"say":["Over the edge at Katu-Yaryk! Five hundred metres down to the river!","The Katu-Yaryk pass, and the road drops into the canyon!","Past the viewpoints at the top of Katu-Yaryk. Now hold on!"]},
+      {"n":"Pečine pod robom","d":653,"say":["Cliffs right beside the road below the rim!","Rock walls on the edge, keep it tidy here!"]},
       {"n":"Serpentina 1 · 1.173 m","d":1120,"say":["The first hairpin! Brake early, the road is steep!","Hairpin one, seven of them down the face!"]},
-      {"n":"Serpentina 2 · 1.133 m","d":1458},
+      {"n":"Serpentina 2 · 1.133 m","d":1458,"say":["Hairpin two, and the drop just keeps going!","The second hairpin, gravel and a long way down!"]},
       {"n":"Serpentina 3 · 1.079 m","d":1884,"say":["Hairpin three, loose gravel on the inside!","Hairpin three, halfway down the ladder!"]},
-      {"n":"Serpentina 4 · 1.052 m","d":2100},
+      {"n":"Serpentina 4 · 1.052 m","d":2100,"say":["Hairpin four, the bends come quickly now!","Number four, tight and steep, turn it in!"]},
       {"n":"Serpentina 5 · 1.023 m","d":2298,"say":["Hairpin five, the river is still a long way down!","Hairpin five, gravel flying off the edge!"]},
-      {"n":"Serpentina 6 · 947 m","d":2686},
+      {"n":"Serpentina 6 · 947 m","d":2686,"say":["Hairpin six, under a thousand metres now!","The sixth hairpin, just one more to go!"]},
       {"n":"Serpentina 7 · 927 m","d":2810,"say":["The last hairpin! Now the long run down the face!","Hairpin seven, the last one. Down the traverse now!"]},
       {"n":"Prečka nad Čulišmanom","d":3260,"say":["Down the long traverse, the Chulyshman far below on the right!","Over twenty per cent here, the steepest part of the descent!","The long traverse, keep it off the edge!"]},
+      {"n":"Pečine nad dolino","d":4260,"say":["Cliffs above the valley, nearly down now!","Rock on the edge above the valley floor!"]},
       {"n":"Dolina Čulišmana · 684 m","d":4480,"say":["Down in the Chulyshman valley! Flat out to the finish!","At the bottom at last, the valley floor!","Into the Chulyshman valley, the camps on the right!"]},
     ],
     // the side roads (OpenStreetMap via Overture Maps, © OpenStreetMap contributors, ODbL 1.0: the streets, service roads, driveways and tracks that

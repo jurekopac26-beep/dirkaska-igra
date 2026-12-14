@@ -785,6 +785,8 @@
       gpv.addTo(root, pMat, false, true);
     }
 
+    if (API.hkDodelava) API.hkDodelava({ T, scen, excluded, exclPush, inRect, onBr, out, def, at });   // (the finishing pass: js/world-hakone-dodelava.js)
+
     /* ---- the torii at Hatajuku (HK_DATA.gates, the one by the road): two vermilion pillars, the black-topped beam with its ends turned up, the
        tie beam ---- */
     if (D) for (const gt of D.gates) if (!gt[4]) {
@@ -797,6 +799,7 @@
       exclPush(x, z, hw + 2); out.marks.torii = [x, z];
     }
 
+    if (World.ext.hakoneDan) World.ext.hakoneDan.build({ scen, CR, exclPush, excluded: (x, z) => excluded(x, z) || inRect(x, z), onBr, sStart, at, railD: hkRailD, krogi: SC ? SC.krogi : [], ustja: SC ? SC.ustja : [] });   // the race day (js/world-hakone-dan.js; off until the »ok«)
     /* ---- spectators: the start, a few groups at the Ōhiradai hairpin, the summit, the Seven Bends and Sanmaibashi (CLAUDE.md: few on the real tracks) ---- */
     {
       const M = { first: 2.6, gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: (x, z) => excluded(x, z) || inRect(x, z), sit: 0.25, flag: 0.1, keepBar: 1.6 };
