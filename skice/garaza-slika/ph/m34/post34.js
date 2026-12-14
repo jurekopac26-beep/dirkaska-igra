@@ -86,6 +86,13 @@
     else if (c.menu) { try { gz.openMenu(Object.assign({}, c.menu)); if (gz.menu && c.menu.part) Garage3D.openPart(c.menu.part); } catch (e) { o.menuErr = e.message; } }
     if (c.tile && gz.menu) gz.tile(c.tile[0], c.tile[1]);      // izbrana ploščica v meniju
     if (c.drop === 0) Garage3D.drop(0);                        // slika se ne spusti
+    // wheelsOut: po dotiku gum se kolesa odmaknejo od sredine avta (odločitev 10: 30 cm navzven; v igri animacija, tu končna lega).
+    // Premik v svetu izmerimo (w0/w1); temne lise pod gumami (cv.contact, ena mreža, 4 oglišča na kolo) gredo s kolesi.
+    if (c.wheelsOut) { const cv = Garage3D.cur, m = c.wheelsOut, r = { m, moved: [], skip: 0 }; o.wheelsOut = r;
+      const ws = (cv && cv.wheels) || [], a = new T.Vector3(), b = new T.Vector3();
+      ws.forEach((w, i) => { if (!w.obj) { r.skip++; return; } w.obj.getWorldPosition(a); w.obj.position.z += w.sd * m; w.obj.updateMatrixWorld(true); w.obj.getWorldPosition(b);
+        r.moved.push({ x: +w.x.toFixed(2), z0: +w.z.toFixed(2), d: +a.distanceTo(b).toFixed(3) });
+        const P = cv.contact && cv.contact.geometry.attributes.position; if (P && P.count >= 4 * (i + 1)) { for (let k = 0; k < 4; k++) P.setZ(4 * i + k, P.getZ(4 * i + k) + w.sd * m); P.needsUpdate = true; r.contact = true; } }); }
     // hl: osvetljen samo izbrani del (novi sporočili 14. 12. zvečer). V maski zatemnitve (plast 6) vse mreže avta pišejo samo globino;
     // kopije trikotnikov dela (narisane zadnje, renderOrder) pišejo belo, zato je del osvetljen, kjer ga ne zakriva drug del avta.
     // { ranges: ['doorR'] } obsegi telesa (+ deli na njih, ki niso svoj element); { el: 'zarometi' } obsegi elementa (RANGE_EL v garage3d.js);
