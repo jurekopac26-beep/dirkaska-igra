@@ -6,7 +6,7 @@
 //   node tools/spoji-main.mjs <ref> --no-fetch      without git fetch (tests, no network)
 // Resolved by itself: the pages (index.html, garaza.html) by node tools/stamp.js --merge (it merges each page again without the stamps
 // an older branch still carries, and keeps both sides' new links where both added some at the same place, e.g. two new tracks); the
-// texts and lists hunk by hunk (the diff3 conflict style gives the common base of both sides; *.md, tests/run.js, js/lang.js; in other
+// texts and lists hunk by hunk (the diff3 conflict style gives the common base of both sides; *.md, tests/run.js, js/lang.js (a track's own texts: js/lang/<id>.js); in other
 // files only what git itself would take):
 //   1. a finer three-way merge than git's: lines one side put next to lines the other side changed are no conflict, and when both
 //      sides put lines at the same place both are kept (ours first, a line both put once; in a .js file not when both put the
