@@ -365,7 +365,7 @@ window.MenuVreme = (() => {
     return CK;
   }
   function outline(src, pr, key) {
-    const W = src.width, H = src.height, d = src.getContext('2d').getImageData(0, 0, W, H).data, A = (x, y) => d[(y * W + x) * 4 + 3];
+    const W = src.width, H = src.height, d = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, A = (x, y) => d[(y * W + x) * 4 + 3];
     let x0 = W, x1 = -1, y0 = H, y1 = -1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] >= 140) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 - x0 < 10 * pr || y1 - y0 < 6 * pr) return { key, none: true };
