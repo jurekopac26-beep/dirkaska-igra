@@ -27,7 +27,8 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       const corner = 'const b = root.querySelector(".fs-corner"); if (!b) return null; const q = b.getBoundingClientRect(), hit = root.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return { on: b.classList.contains("on"), pressed: b.getAttribute("aria-pressed"), fs: !!document.fullscreenElement, top: Math.round(q.top), right: Math.round(innerWidth - q.right), w: Math.round(q.width), hit: !!hit && hit.closest(".fs-corner") === b, bg: getComputedStyle(b).backgroundImage };';
       await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.animationName === 'scr-in').map(a => a.finished.catch(() => 0))));   // (the screen's entry, scr-in: +8 px from below until it ends)
       const c0 = await ev(page, corner);
-      const tap = async () => { const ch = page.evaluate(() => new Promise(r => { document.addEventListener('fullscreenchange', () => setTimeout(r, 80), { once: true }); setTimeout(r, 5000); })); await page.click('.fs-corner >> visible=true'); await ch; return ev(page, corner); };
+      // (the change's event comes with the page's next frame, after the full screen itself: a page held seconds (software WebGL) waits for it)
+      const tap = async () => { const ch = page.evaluate(() => new Promise(r => { document.addEventListener('fullscreenchange', () => setTimeout(r, 80), { once: true }); setTimeout(r, 20000); })); await page.click('.fs-corner >> visible=true'); await ch; return ev(page, corner); };
       const c1 = c0 && await tap(), c2 = c1 && await tap();
       T.check('the title: no "Full screen" among the small buttons; the blue corner icon top right (within 12 px of the edges, ≥ 40 px, on top), a tap turns full screen on (corners in), another off', !t.small.includes('Full screen') && !!c0 && !c0.on && c0.top <= 12 && c0.right <= 12 && c0.w >= 40 && c0.hit && /rgb\(59, 149, 255\)/.test(c0.bg) && c1.fs && c1.on && c1.pressed === 'true' && !c2.fs && !c2.on && c2.pressed === 'false', JSON.stringify({ small: t.small, c0, c1, c2 }));
     }
@@ -413,17 +414,18 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const { ctx, page, errors } = await open({}, { width: 820, height: 1180 });
     await ready(page);
     await click(page, 'single');
-    // drawn on = the demo drawn in every frame the page draws (not once a second, as under a covering menu); counted against the
-    // page's own frames, not a fixed rate: software WebGL at 820×1180 (a cloud session, a CI machine) draws only ~2 frames a second
-    // (from the first frames after the track screen's own drawing, which may hold the page seconds there; 2.6 s, longer (to 8 s) while the
-    // page has drawn too few frames to tell every frame from once a second)
+    // drawn on = the demo drawn in every frame the page draws (n ≥ raf − 1), not once a second as under a covering menu: there it
+    // waits a second of frames each at most 0.1 s (js/game.js, demoRest), so it draws at most once in 10 of the page's frames and once
+    // a second; with 4 frames or more the two are told apart at any rate. Counted against the page's own frames, not a fixed rate:
+    // software WebGL at 820×1180 (a cloud session, a CI machine) draws only 1–2 frames a second; from the first frames after the track
+    // screen's own drawing (it may hold the page seconds there), 2.6 s, longer (to 10 s) until the page has drawn 4 frames
     const dm = await page.evaluate(async () => {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const a = __game.fr.demo, r0 = __game.fr.raf, t0 = performance.now(), el = () => (performance.now() - t0) / 1000;
-      while (el() < 2.6 || (el() < 8 && __game.fr.raf - r0 < Math.max(3, Math.ceil(el()) + 3))) await new Promise(r => setTimeout(r, 100));
+      while (el() < 2.6 || (el() < 10 && __game.fr.raf - r0 < 4)) await new Promise(r => setTimeout(r, 100));
       return { raf: __game.fr.raf - r0, n: __game.fr.demo - a, s: el(), covers: Menu.covers() };
     });
-    T.check('a tablet held upright: the menu a column, the demo at its sides drawn on', !dm.covers && dm.raf >= 3 && dm.n >= dm.raf - 1 && dm.n > Math.ceil(dm.s) + 1, JSON.stringify(dm));
+    T.check('a tablet held upright: the menu a column, the demo at its sides drawn on', !dm.covers && dm.raf >= 4 && dm.n >= dm.raf - 1, JSON.stringify(dm));
     T.check('no page errors on the tablet', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }

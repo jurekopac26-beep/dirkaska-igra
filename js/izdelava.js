@@ -5,10 +5,10 @@
    ========================================================================= */
 (function () {
   'use strict';
-  // (14. 12. 2026; Pikes Peak = 90; Zürich: shown once it is no longer frozen, #1757; a frozen track (test, pending) shows a dash)
+  // (14. 12. 2026; Pikes Peak = 90; Zürich and Furka: shown once no longer frozen, #1757, #1760; a frozen track (test, pending) shows a dash)
   const BY = {
     90: 'pikes',
-    80: 'llogara batangas killar balea ngorongoro santoantao furka',
+    80: 'llogara batangas killar balea ngorongoro santoantao',
     65: 'ghoufi luanda sakhir chapman savusavu izoard gudauri hakone lusail medeu tianmen koror portomoniz quezaltepeque buriram tuzla kanaba hiva mapileng sosnova caracoles kotor sacalobra ella chamarel zurich',
     45: 'envalira tatev rbring spa trebevic isuna seoul montreal mombasa ujarras bikernieki isalo portobelo tapini cusco katu vaoala canaries stavrovouni',
     25: 'pikesg riohondo lombok kildare livorno sepang aguascalientes nring zandvoort pembrey krasnahorka kagerod elcastano',
