@@ -12,6 +12,9 @@ let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const crypto = require('crypto');
 const T = new C.Track(C.TRACKS.find(d => d.id === 'bathurst'));
+// (14. 12. 2026, ~100 knocks to a wreck, Core.HITS: this file's one deliberate crash has to throw panels off and strand the car as it always did, so
+// its cars stand 14 knocks, the old mean)
+Object.assign(C.HITS, { n: 14, lo: 14, hi: 14 });
 
 function run(seed, repro, mseed) {
   const orig = Math.random, R = seeded(mseed); let calls = 0;
