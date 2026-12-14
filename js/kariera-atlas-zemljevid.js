@@ -294,9 +294,10 @@
       const gl = R.r.getContext(), px = new Uint8Array(4), cx = R.cx, cz = R.cz, out = [];
       for (const p of spots) {
         setC(p[0], p[1]); place(); R.r.render(R.scene, R.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        const i = R.r.info.render, calls = i.calls, t0 = performance.now();
-        for (let k = 0; k < n; k++) { R.r.render(R.scene, R.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
-        out.push({ x: R.cx, z: R.cz, ms: (performance.now() - t0) / n, calls, tris: i.triangles });
+        const i = R.r.info.render, calls = i.calls, tris = i.triangles, t = [];   // (each frame timed, the median: a busy machine's spikes out)
+        for (let k = 0; k < n; k++) { const t0 = performance.now(); R.r.render(R.scene, R.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - t0); }
+        t.sort((a, b) => a - b);
+        out.push({ x: R.cx, z: R.cz, ms: t[n >> 1], calls, tris });
       }
       setC(cx, cz); kick(); return { spots: out, bounds: R.bounds, verts: R.verts, w: R.r.domElement.width, h: R.r.domElement.height };
     },

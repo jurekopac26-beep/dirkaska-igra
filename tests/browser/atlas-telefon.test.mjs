@@ -3,7 +3,7 @@
 // NIZKA detail, shadows on):
 //   1. the map (js/kariera-atlas-zemljevid.js) opened as the menu opens it, drawn at its centre and its 4 corners (MenuAtlas._mera: each
 //      frame waited for): at most 25 draw calls, at most 250 thousand vertices, drawn at the race's own resolution (Render's pixel ratio)
-//   2. the 30 frames/s, measured on the same machine as a ratio: the map's frame no slower than the heaviest track's race frame
+//   2. the 30 frames/s, measured on the same machine as a ratio (both pages open, 5 rounds in turns, medians): the map's frame no slower than the heaviest track's race frame
 //      (tests/golden/perf.json, the most vertices) at the same phone settings; the phone budget is what a weak phone runs at 30 frames/s
 //      or more (js/game.js adaptive()), so the map, no slower, does too. The close view (js/kariera-atlas-blizu.js): not here
 // Run: node tests/browser/atlas-telefon.test.mjs
@@ -23,9 +23,14 @@ const srv = await serve();
 const browser = await launch();
 const errs = [];
 let map = null, race = null;
+const rounds = [];
+// both pages open at once, their own loops stopped, measured in turns (5 rounds: the map, then the race): a busy machine (CI, other tests
+// at once) slows both alike; in each round the median frame of each (the map: its slowest of the 5 points), the ratio the median of the 5 rounds' ratios
+let A = null, B = null;
 try {
   {   // the map
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', Object.assign({ track: 'jezero', car: 0 }, SET), PHONE, { menu: true, touch: true, context: CTX });
+    A = await openGame(browser, srv.base + '/index.html', Object.assign({ track: 'jezero', car: 0 }, SET), PHONE, { menu: true, touch: true, context: CTX });
+    const page = A.page;
     await page.waitForFunction(() => window.__game && window.Menu && Menu.ready, null, { timeout: 120000 });
     await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 0, earned: 0, races: 0, wins: 0, cars: ['pico'], upg: { pico: { motor: 0, gume: 0, zavore: 0, aero: 0 } }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
     await page.reload();
@@ -36,31 +41,40 @@ try {
       MenuDolina.open({ root, view: v, izid: null, start: () => false, close: () => {} });
       const t0 = performance.now();
       while (performance.now() - t0 < 15000) { const r = window.MenuAtlas && MenuAtlas._R(); if (r && r.frames >= 3 && !r.moving) break; await new Promise(q => setTimeout(q, 100)); }
-      const b = MenuAtlas._mera([[0, 0]], 1);
+      const b = MenuAtlas._mera([[0, 0]], 3);
       if (!b) return { err: 'zemljevid se ni odprl' };
-      const out = MenuAtlas._mera([[0, 0], [b.bounds.x0, b.bounds.z0], [b.bounds.x1, b.bounds.z0], [b.bounds.x0, b.bounds.z1], [b.bounds.x1, b.bounds.z1]], 10);
+      window.__tocke = [[0, 0], [b.bounds.x0, b.bounds.z0], [b.bounds.x1, b.bounds.z0], [b.bounds.x0, b.bounds.z1], [b.bounds.x1, b.bounds.z1]];
+      const out = MenuAtlas._mera(window.__tocke, 5);
       out.race = { w: Math.round(innerWidth * Render.pixelRatio), h: Math.round(innerHeight * Render.pixelRatio) };
-      MenuAtlas.close(true); return out;
+      window.requestAnimationFrame = () => 0;   // (the page's own loops stopped (the game's, behind the menu): they would draw while the other page is measured)
+      return out;
     });
-    errs.push(...errors); await ctx.close();
   }
   {   // the reference: the heaviest track's race frame at the same phone settings
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', SET, PHONE, { seed: 12345, touch: true, context: CTX });
-    await startTrack(page, REF);
-    race = await page.evaluate(async () => {
+    B = await openGame(browser, srv.base + '/index.html', SET, PHONE, { seed: 12345, touch: true, context: CTX });
+    await startTrack(B.page, REF);
+    race = await B.page.evaluate(async () => {
       if (Render.world.landmarkLoad) await Render.world.landmarkLoad;
       const g = window.__game; g.pause();
-      const P = g.race.player, cv = document.querySelector('canvas'), gl = cv.getContext('webgl2') || cv.getContext('webgl'), px = new Uint8Array(4), s = [];
-      for (let k = 0; k < 3; k++) {
-        for (let i = 0; i < 20; i++) g.sim(1, true);
-        Render.resetCam(); for (let i = 0; i < 5; i++) Render.frame(1 / 60, 1, P, g.S.camera, {}); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        const t0 = performance.now(); for (let i = 0; i < 10; i++) { Render.frame(1 / 60, 1, P, g.S.camera, {}); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
-        s.push((performance.now() - t0) / 10);
-      }
-      return { ms: s.reduce((a, b) => a + b) / s.length, w: cv.width, h: cv.height };
+      const P = g.race.player, cv = document.querySelector('canvas'), gl = cv.getContext('webgl2') || cv.getContext('webgl'), px = new Uint8Array(4);
+      for (let i = 0; i < 20; i++) g.sim(1, true);
+      Render.resetCam(); for (let i = 0; i < 5; i++) Render.frame(1 / 60, 1, P, g.S.camera, {}); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      window.__dirka = () => { const t = []; for (let i = 0; i < 10; i++) { const t0 = performance.now(); Render.frame(1 / 60, 1, P, g.S.camera, {}); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - t0); } t.sort((a, b) => a - b); return t[5]; };
+      window.requestAnimationFrame = () => 0;   // (the game's own loop stopped: paused, it still draws the race every frame)
+      return { w: cv.width, h: cv.height };
     });
-    errs.push(...errors); await ctx.close();
   }
+  if (map && !map.err && race) for (let k = 0; k < 5; k++) {
+    const m = await A.page.evaluate(() => { const r = MenuAtlas._mera(window.__tocke, 5); return r ? Math.max(...r.spots.map(s => s.ms)) : 0; });
+    const d = await B.page.evaluate(() => window.__dirka());
+    rounds.push({ m, d, k: m / d });
+  }
+  if (rounds.length) {
+    const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+    race.ms = med(rounds.map(r => r.d)); map.ms = med(rounds.map(r => r.m)); map.k = med(rounds.map(r => r.k));
+  }
+  if (map && !map.err) await A.page.evaluate(() => MenuAtlas.close(true));
+  for (const X of [A, B]) if (X) { errs.push(...X.errors); await X.ctx.close(); }
 } finally {
   await browser.close(); await srv.close();
 }
@@ -68,7 +82,7 @@ const napake = [];
 const gh = (m) => { napake.push(m); if (process.env.GITHUB_ACTIONS) console.log(`::error title=Meja telefona::${m.replace(/%/g, '%25')}`); };
 T.check('zemljevid se odpre in nariše', map && !map.err && map.spots && map.spots.length === 5, JSON.stringify(map && map.err));
 const ok = map && map.spots;
-const maxCalls = ok ? Math.max(...map.spots.map(s => s.calls)) : 0, mapMs = ok ? Math.max(...map.spots.map(s => s.ms)) : 0, k = ok && race ? mapMs / race.ms : 99;
+const maxCalls = ok ? Math.max(...map.spots.map(s => s.calls)) : 0, mapMs = ok && map.ms ? map.ms : 0, k = ok && race && map.k ? map.k : 99;
 if (ok) {
   if (maxCalls > MAX_CALLS) gh(`Meja telefona presežena: zemljevid Atlas — klici risanja ${maxCalls} (meja ${MAX_CALLS})`);
   if (map.verts > MAX_VERTS) gh(`Meja telefona presežena: zemljevid Atlas — ${Math.round(map.verts / 1000)} tisoč oglišč (meja ${MAX_VERTS / 1000} tisoč)`);
@@ -77,7 +91,7 @@ if (ok) {
 T.check(`klici risanja največ ${MAX_CALLS} na vseh 5 točkah`, ok && maxCalls <= MAX_CALLS, `${maxCalls}`);
 T.check(`oglišča največ ${MAX_VERTS / 1000} tisoč`, ok && map.verts <= MAX_VERTS, `${ok ? map.verts : '-'}`);
 T.check('zemljevid v ločljivosti dirke', ok && map.w === map.race.w && map.h === map.race.h, ok ? `${map.w}×${map.h}, dirka ${map.race.w}×${map.race.h}` : '');
-T.check(`sličica zemljevida ne počasnejša od dirke (${REF}): 30 sličic/s`, ok && race && k <= MAX_K, `${mapMs.toFixed(1)} ms / ${race ? race.ms.toFixed(1) : '-'} ms = ${k.toFixed(2)}`);
+T.check(`sličica zemljevida ne počasnejša od dirke (${REF}): 30 sličic/s`, ok && race && k <= MAX_K, `mediana 5 krogov: ${mapMs.toFixed(1)} ms / ${race && race.ms ? race.ms.toFixed(1) : '-'} ms, razmerje ${k.toFixed(2)}; krogi ${rounds.map(r => r.k.toFixed(2)).join(' ')}`);
 T.check('brez napak v konzoli', errs.length === 0, errs.slice(0, 3).join(' | '));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
   `### Meja telefona: zemljevid Atlas (844 × 390, zaslon 2×, NORMALNA, sence): ${napake.length ? 'presežena' : 'v meji'}`, '',
