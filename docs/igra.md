@@ -215,7 +215,7 @@ Meritev `node tools/trki/naleti.js <proga> <krogov> <semena>` (12 tekmecev; nale
 | Monako, 6 krogov, semena 1–4 | 0,5 → 0,5 | 16,0 → 15,0 | 0,16 → 0,37 | 36,8 (+16,3) → 41,8 (+16,3) | 464,2 → 463,9 s |
 | Bathurst brez porabe goriva, 3 krogi | 0,0 → 0,0 | 13,3 → 10,5 | 0,04 → 0,05 | 47,8 (+4,3) → 46,0 (+4,5) | 414,3 → 412,3 s |
 
-Največja zapiralna hitrost naleta na Bathurstu 48,1 → 15,8 m/s; odstopov ni (prej tudi ne, a povprečne poškodbe avta na koncu 29,4 % → 0,4 %); vsi v cilju. Na Bathurstu je prehitevanj manj, ker jih je bilo prej veliko med avti, ki so se po naletih vrteli; kjer počasnih avtov ni (brez goriva, Jezero, Monako), je dirkanje enako kot prej.
+Največja zapiralna hitrost naleta na Bathurstu 48,1 → 15,8 m/s; odstopov ni (prej tudi ne, a povprečne poškodbe avta na koncu 29,4 % → 0,4 %); vsi v cilju. Na Bathurstu je prehitevanj manj, ker jih je bilo prej veliko med avti, ki so se po naletih vrteli; kjer počasnih avtov ni (brez goriva, Jezero, Monako), je dirkanje enako kot prej. Manj prehitevanj je po odločitvi uporabnika (14. 12. 2026) sprejemljivo, brez nove naloge.
 
 ## Zelo veliko polje (avti daleč od tebe)
 
