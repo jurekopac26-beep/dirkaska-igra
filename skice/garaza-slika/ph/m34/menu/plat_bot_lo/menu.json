@@ -1,0 +1,62 @@
+{
+ "menu": {
+  "el": "platisca",
+  "sel": [
+   0,
+   0
+  ],
+  "tab": 0,
+  "part": null,
+  "key": null
+ },
+ "cls": "g-menu bot on",
+ "rect": [
+  10,
+  535.56,
+  364,
+  286.44
+ ],
+ "head": [
+  "JEKLENA200–450 🪙LITA600–1.600 🪙KOVANA2.400–8.000 🪙KARBONSKA9.000–16.000 🪙",
+  "Platišča"
+ ],
+ "tiles": [
+  "Jeklena, črna+6 kg · samo videz200 🪙",
+  "Jeklena s pokrovi+6 kg · pokrovi koles260 🪙",
+  "Jeklena, reli+4 kg · trdna za makadam340 🪙",
+  "Jeklena, široka+4 kg · širši videz450 🪙"
+ ],
+ "btns": [
+  "JEKLENA200–450 🪙",
+  "LITA600–1.600 🪙",
+  "KOVANA2.400–8.000 🪙",
+  "KARBONSKA9.000–16.000 🪙",
+  "‹ NAZAJ",
+  "KUPI IN NAMESTI · 200 🪙"
+ ],
+ "low": "g-low hide",
+ "q": {
+  "proga": "Jezero",
+  "pcm": -0.5,
+  "ttd": 1.4,
+  "cl": "arc",
+  "c4": 1,
+  "dm": "a",
+  "rr": 4.1,
+  "rs": 1.1,
+  "pcz": 1,
+  "zp": 1,
+  "zh": 6,
+  "zk": 0.8,
+  "zg": 1.3,
+  "zn": 0.132,
+  "zm": 0.055,
+  "zi": 0.14,
+  "car": "ris",
+  "color": "1c5fd6",
+  "zt": "20.63",
+  "ztc": "0,3.7943245660988767,8.109723736048965",
+  "ra": "0"
+ },
+ "dsf": 2.8125
+}

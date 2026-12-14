@@ -1,0 +1,61 @@
+{
+ "menu": {
+  "el": "zarometi",
+  "sel": [
+   0,
+   0
+  ],
+  "tab": 0,
+  "key": null
+ },
+ "cls": "g-menu bot on",
+ "rect": [
+  10,
+  524.36,
+  364,
+  297.64
+ ],
+ "head": [
+  "HALOGENSKI80–260 🪙LED400–750 🪙BI-LED900–2.200 🪙MATRIČNI IN LASERSKI3.000–8.000 🪙",
+  "Žarometi"
+ ],
+ "tiles": [
+  "Halogenskitopla luč80 🪙",
+  "Prozorniprozorno steklo120 🪙",
+  "Črn okvirtopla luč · črn okvir180 🪙",
+  "Okrogli, klasičniokrogla luč · klasika260 🪙"
+ ],
+ "btns": [
+  "HALOGENSKI80–260 🪙",
+  "LED400–750 🪙",
+  "BI-LED900–2.200 🪙",
+  "MATRIČNI IN LASERSKI3.000–8.000 🪙",
+  "‹ NAZAJ",
+  "KUPI IN NAMESTI · 80 🪙"
+ ],
+ "low": "g-low hide",
+ "q": {
+  "proga": "Jezero",
+  "pcm": -0.5,
+  "ttd": 1.4,
+  "cl": "arc",
+  "c4": 1,
+  "dm": "a",
+  "rr": 4.1,
+  "rs": 1.1,
+  "pcz": 1,
+  "zp": 1,
+  "zh": 6,
+  "zk": 0.8,
+  "zg": 1.3,
+  "zn": 0.132,
+  "zm": 0.055,
+  "zi": 0.14,
+  "car": "ris",
+  "color": "1c5fd6",
+  "zt": "20.63",
+  "ztc": "0,3.7943245660988767,8.109723736048965",
+  "ra": "0"
+ },
+ "dsf": 5.625
+}

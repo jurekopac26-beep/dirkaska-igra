@@ -80,6 +80,48 @@
     else if (c.menu) { try { gz.openMenu(Object.assign({}, c.menu)); if (gz.menu && c.menu.part) Garage3D.openPart(c.menu.part); } catch (e) { o.menuErr = e.message; } }
     if (c.tile && gz.menu) gz.tile(c.tile[0], c.tile[1]);      // izbrana ploščica v meniju
     if (c.drop === 0) Garage3D.drop(0);                        // slika se ne spusti
+    // hl: osvetljen samo izbrani del (novi sporočili 14. 12. zvečer). V maski zatemnitve (plast 6) vse mreže avta pišejo samo globino;
+    // kopije trikotnikov dela (narisane zadnje, renderOrder) pišejo belo, zato je del osvetljen, kjer ga ne zakriva drug del avta.
+    // { ranges: ['doorR'] } obsegi telesa (+ deli na njih, ki niso svoj element); { el: 'zarometi' } obsegi elementa (RANGE_EL v garage3d.js);
+    // { el: 'krilo' } še zadnji del skupine cv.parts.aero; { wheels: 'rim' | 'tyre' } platišča ali gume vseh koles (kot wheelPart v garage3d.js)
+    const hlm = [];
+    if (c.hl) { const h = c.hl, cv = Garage3D.cur, r = { want: h, occ: 0, masks: [], skip: [] }; o.hl = r;
+      if (!cv || !cv.root || !cv.v || !cv.v.body) r.err = 'no car';
+      else { cv.root.updateMatrixWorld(true);
+        const body = cv.v.body, G = body.geometry, U = G.userData || {}, RS = U.ranges || {}, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) || {} : {}, dead = (cv.v.kit && cv.v.kit.dead) || {};
+        const REL = [[/^head[LR]?$/, 'zarometi'], [/^tail[LR]?$/, 'zadnje_luci'], [/^(spoiler|wing|ducktail)/, 'krilo'], [/^(pipe|exhaust)/, 'auspuh'], [/^(bumper|splitter|lip|diffuser|sill|skirt)/, 'aero'], [/^mirror/, 'ogledala'], [/^grille/, 'maska']];
+        const relOf = (n) => { for (const [re, e] of REL) if (re.test(n)) return e; return null; };
+        const keep6 = (x) => { x.layers.enable(6); if (!x.layers.m34k6) { x.layers.m34k6 = true; x.layers.disable = function (k) { if (k !== 6) T.Layers.prototype.disable.call(this, k); }; } };
+        const mmat = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });      // (v glavnem prehodu nevidna; v maski jo nadomesti bela snov zatemnitve)
+        const addMask = (par, geo, nm) => { const mk = new T.Mesh(geo, mmat); mk.layers.set(6); keep6(mk); mk.renderOrder = 1e6; mk.frustumCulled = false; mk.raycast = () => {};
+          mk.userData.m34hl = true; mk.name = 'm34hl:' + nm; par.add(mk); hlm.push(mk); r.masks.push(nm); return mk; };
+        const triMask = (x, keep, nm) => { const g0 = x.geometry; if (!g0 || !g0.attributes.position) return 0; const ni = g0.index ? g0.toNonIndexed() : g0, P = ni.attributes.position.array, n = P.length / 3,
+            s0 = g0.drawRange.start, s1 = Math.min(n, s0 + g0.drawRange.count), out = []; for (let t = s0 - s0 % 3; t + 2 < s1; t += 3) if (keep(P, t)) for (let j = 0; j < 9; j++) out.push(P[t * 3 + j]);
+          if (ni !== g0) ni.dispose(); if (!out.length) return 0; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(out, 3)); addMask(x, g, nm + ':' + out.length / 9); return out.length / 9; };
+        cv.root.traverse((x) => { if (!(x.isMesh || x.isSprite) || x.userData.m34hl || x.userData.m34occ) return; x.userData.m34occ = true; keep6(x); r.occ++;      // zakrivala
+          const b0 = x.onBeforeRender, a0 = x.onAfterRender;
+          x.onBeforeRender = function (q, s, cam, g, m, gr) { if (s && m && s.overrideMaterial === m && cam && cam.layers && cam.layers.mask === 64) { m.colorWrite = false; this.userData.m34cw = m; } return b0.call(this, q, s, cam, g, m, gr); };
+          x.onAfterRender = function (q, s, cam, g, m, gr) { const w = this.userData.m34cw; if (w) { w.colorWrite = true; this.userData.m34cw = null; } return a0.call(this, q, s, cam, g, m, gr); }; });
+        const names = new Set(h.ranges || []);
+        if (h.el) for (const n in RS) if (relOf(n) === h.el) names.add(n);
+        if (h.ranges) for (const n in RS) if (PT[n] && names.has(PT[n].on) && !dead[n] && !relOf(n)) names.add(n);      // (na vratih: kljuka ipd.; ogledalo je svoj element)
+        for (const n of names) { const R = RS[n]; if (!R) { r.skip.push(n); continue; }
+          for (const [k, q] of [['o', R.o], ['i', R.i]]) if (q && q[1] > q[0]) { const g = new T.BufferGeometry(); g.setAttribute('position', G.attributes.position);
+            const mk = addMask(body, g, n + '.' + k + ':' + (q[1] - q[0]) / 3);
+            mk.onBeforeRender = function () { const e = G.drawRange.start + G.drawRange.count; this.geometry.setDrawRange(q[0], Math.max(0, Math.min(q[1], e) - q[0])); }; } }      // (samo kar riše telo: notranjost vrat le odprtih)
+        if ((h.el === 'krilo' || h.el === 'aero') && cv.parts && cv.parts.aero) { if (!G.boundingBox) G.computeBoundingBox();
+          const bb = G.boundingBox, L = Math.max(0.5, bb.max.x - bb.min.x), Mi = new T.Matrix4().copy(body.matrixWorld).invert(), M = new T.Matrix4(), V = new T.Vector3();
+          cv.parts.aero.traverse((x) => { if (!x.isMesh || x.userData.m34hl) return; M.multiplyMatrices(Mi, x.matrixWorld);
+            triMask(x, (P, t) => { V.set((P[t * 3] + P[t * 3 + 3] + P[t * 3 + 6]) / 3, (P[t * 3 + 1] + P[t * 3 + 4] + P[t * 3 + 7]) / 3, (P[t * 3 + 2] + P[t * 3 + 5] + P[t * 3 + 8]) / 3).applyMatrix4(M);
+              return ((V.x - bb.min.x) / L < 0.5) === (h.el === 'krilo'); }, 'aero.' + (x.name || x.id)); }); }
+        if (h.wheels) { const RK = { std: 0.64, deep: 0.68, wire: 0.72, retro: 0.6, knob: 0.5, truck: 0.62, monster: 0.46, slick: 0.68, kart: 0.56 }, Wl = cv.v.kit && cv.v.kit.E && cv.v.kit.E.W, tyre = h.wheels === 'tyre';
+          r.rimK = (Wl && (Wl.rimK || RK[Wl.style])) || 0.62; r.wstyle = Wl ? Wl.style || null : null;
+          for (const w of cv.wheels || []) { const x = w.obj; if (!x || !x.geometry) continue; const P0 = x.geometry.attributes.position.array; let Rm = 0; for (let v = 0; v < P0.length; v += 3) Rm = Math.max(Rm, Math.hypot(P0[v], P0[v + 1]));
+            const rr = Rm * r.rimK; triMask(x, (P, t) => { let lo = 9; for (let j = 0; j < 3; j++) lo = Math.min(lo, Math.hypot(P[(t + j) * 3], P[(t + j) * 3 + 1])); return (lo > rr * 0.97) === tyre; }, (tyre ? 'tyre' : 'rim') + (w.front ? 'F' : 'R') + (w.sd > 0 ? 'r' : 'l')); } }
+        r.ranges = Object.keys(RS).map((n) => n + ':' + RS[n].o.join('-') + (RS[n].i ? '/' + RS[n].i.join('-') : '') + (PT[n] && PT[n].on ? '@' + PT[n].on : '')).join(' ').slice(0, 1800);
+        r.v = Object.keys(cv.v).join(' '); r.parts = Object.keys(cv.parts || {}).join(' ');
+        r.body = { mats: Array.isArray(body.material) ? body.material.length : 1, groups: G.groups.length, dr: [G.drawRange.start, G.drawRange.count], n: G.attributes.position.count, kit: !!U.kit, idx: !!G.index };
+        r.root = []; cv.root.traverse((x) => { if ((x.isMesh || x.isSprite) && !x.userData.m34hl && r.root.length < 40) r.root.push((x.name || x.type) + ' n' + (x.geometry && x.geometry.attributes.position ? x.geometry.attributes.position.count : 0) + (mats(x).some((m) => m && m.transparent) ? ' T' : '')); }); } }
     if (c.dT !== 0) { const f = __scout.freeze({ T: __scout.time() + (c.dT == null ? 2 * Math.PI / 0.31 : c.dT), smoke: false }); o.T = f.T; o.steps = f.steps; }
     if (c.rehide) { const S2 = __scout.shelf(); o.rehide = __scout.hideShelf(false) && 1; S2.signs.visible = true; S2.signs.geometry.setDrawRange(48, 6); let n = 0; sc.traverse((x) => { if (x.isPoints && x.visible) { x.visible = false; n++; } }); o.points = n; }
     o.dropped = Garage3D.dropped; o.idle = Garage3D.idle;
@@ -98,6 +140,7 @@
     if (c.floorDim) { floorOff(); const B = new T.Box3(); o.floorDim = { off: flo, left: [] };      // left: ravne ploskve blizu tal, ki so še v maski (pričakovano prazno)
       sc.traverse((x) => { if (!(x.isMesh || x.isSprite) || !((x.layers.mask >>> 6) & 1)) return; B.setFromObject(x); if (B.isEmpty()) return;
         if (B.max.y - B.min.y < 0.01 && B.max.y < 0.15) o.floorDim.left.push((x.name || x.type) + ' y' + r3(B.max.y)); }); }
+    if (o.hl) { o.hl.on6 = hlm.filter((mk) => (mk.layers.mask >>> 6) & 1).length; o.hl.dim = Garage3D.dim; }      // (maske na plasti 6, zatemnitev vklopljena)
     __draw(2);      // (kamera, kot stoji po dotiku: za projekcijo zgornje police)
     out.click = o;
   }
