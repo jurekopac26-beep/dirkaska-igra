@@ -76,7 +76,7 @@ for (const phys of ['cs', 'nova']) {
 
 // the trailer left at home (the player's choice before the race, opts.noTl: js/game.js noTl): no trailer on that car, the tractor
 // drives on finite; the same model without the option keeps its trailer (the rivals' rigs, the default)
-for (const id of ['cisterna', 'mamut']) {
+for (const id of ['cisterna', 'kosava']) {
   const M = C.MODELS.find(m => m.id === id);
   if (!M) { check(`${id}: registered`, false); continue; }
   const H = require('./lib/handling.js')(C, 'nova'), a = H.mkCar(M, { v: 60, assist: 0 }), b = new C.Car(M, { isPlayer: true, phys: 'nova', assist: 0, noTl: true });

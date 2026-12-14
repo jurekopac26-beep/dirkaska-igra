@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Tovornjaki VRTINEC, BIVOL, ŽERJAV, FENIKS, MAMUT (prej VIHAR): dokončanje za `main` (odločitev uporabnika 14. 12.) | jure.kopac26 | `garaza/tovornjaki-bt` | #1173 | v delu 14. 12. |
+| Tovornjaki VRTINEC, BIVOL, ŽERJAV, FENIKS, KOŠAVA (prej VIHAR): dokončanje za `main` (odločitev uporabnika 14. 12.) | jure.kopac26 | `garaza/tovornjaki-bt` | #1173 | v delu 14. 12. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
@@ -211,7 +211,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 10. Proge v dveh delih: #569 + #494 popravljene ~17.–20. 11.; nove proge potrjene 13. 11. (19 prog do 70), partyslo in croatiadata
 11. Preleti (#246 s preleti iz #753), partyslo: **čim prej** (vrstica 10.12; #569 je že na `main`; odločitev uporabnika 16. 11. 2026 ob ~3.45 prek Mateja, tabla #382, komentar 6905955445; en PR: Matej, tabla #382, komentarja 6956629243, točka 1, in 6957630615)
 12. Grafika (E, S, G), jure.kopac26 in partyslo, ~8. 12.; 21 PR grafike prog na `main` 23. 11. v zbirki #1021.
-13. 5 tovornjakov (VRTINEC, BIVOL, ŽERJAV, FENIKS, MAMUT; #1173), jure.kopac26 od 14. 12.
+13. 5 tovornjakov (VRTINEC, BIVOL, ŽERJAV, FENIKS, KOŠAVA; #1173), jure.kopac26 od 14. 12.
 
 **Manj sklopov** (11. 11., `docs/varcevanje.md`): #480 in 30 avtov v eni zbirni veji; Chapman, Samsung in ikona v enem PR; osnutki prog se zaprejo, ko so v #569; PR vodi do `main` seja Združevanje.
 

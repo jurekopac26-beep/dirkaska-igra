@@ -1,4 +1,4 @@
-/* Vehicle 'mamut' — MAMUT: a long-nose racing tractor with a box semi-trailer on its fifth wheel (model.trailer, Core: tlStep; the trailer
+/* Vehicle 'kosava' — KOŠAVA: a long-nose racing tractor with a box semi-trailer on its fifth wheel (model.trailer, Core: tlStep; the trailer
    can be left in the yard before the race: js/game.js noTl, docs/titan-cisterna.md »Brez prikolice«). Signature features: 1) the long
    bonnet with two stripes, 2) the front spoiler with its opening, 3) two exhaust stacks behind the cab, 4) the wing on the cab's roof,
    5) the white box trailer with two stripes and side skirts. Tractor L 6.20 W 2.50 H 2.90, wheelbase 4.20; the trailer L 10.60 W 2.50
@@ -64,14 +64,14 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     if (!sh) for (const sd of [-1, 1]) { if (full) B.box(-9.8, 0.85, sd * 0.5, 0.06, 0.6, 0.08, FR); B.lamp(-9.92, 0.95, sd * 1.0, 0.14, 0.3); }
   }
   VEHICLE_DEFS.push({
-    id: 'mamut', name: 'MAMUT', cat: 'tovornjaki', ord: 9, drive: 'FR',
+    id: 'kosava', name: 'KOŠAVA', cat: 'tovornjaki', ord: 9, drive: 'FR',
     desc: 'Dolgonosi dirkalni vlačilec s prikolico: v ovinku se lomi, lahko jo pustiš doma.',
     phys: { mass: 5300, a: 2.2, b: 2.0, kI: 1.6, kw: 820, redline: 2800, idle: 600, gears: [6, 4.7, 3.7, 2.95, 2.4, 1.95, 1.6, 1.33, 1.13, 1], final: 3.42, rw: 0.55, cDrag: 0.8,
       len: 6.2, wid: 2.5, steerMax: 0.55, tracK: 0.55, brakeK: 0.7, spinK: 0.4, dmgK: 0.6, vLim: 150, sway: 1.4, landV: 13 },
     arc: { amax: 1.0, kv: 1.8, rmin: 9 },   // (the rig's, as the TITAN CISTERNA's: what its axles hold with the kingpin's push, tlHoldSet)
     csp: { bx: 0.12, coast: -0.06, thr: -0.01, liftP: 0.04, pwr: 0.04, out: 1.2, turn: 0.75, w: 0.92, tv: 1.2 },
     stats: { power: 10, grip: 1, weight: 1, drift: 10 },
-    price: 78000, pk: 'open', field: ['mamut'], fieldN: 5,   // (5 of its own, no others: a long rig each, the phone's budget)
+    price: 78000, pk: 'open', field: ['kosava'], fieldN: 5,   // (5 of its own, no others: a long rig each, the phone's budget)
     snd: { kind: 'diesel', hz: 1.05, turbo: 0.8, loud: 1.3 },
     expect: { t100: [8.7, 9.7], vmax: [144, 152], latG: [1.17, 1.29], d100: [40.5, 44.7] },   // (the rig: tests/fleet.test.js, its envelope 'prikolica')
     parts: { set: 'truck', ht: 2.9, y0: 0.6 },
