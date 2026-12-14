@@ -27,7 +27,8 @@ try {
   else {
     const rounds = [];
     for (let k = 0; k < 3; k++) {
-      await click('single'); await click('mode:trial'); await click('race-single');
+      await click('nu'); await page.click('.izb-sheet.nu [data-act="modes"]'); await click('mode:trial');   // (the modes behind NEUPORABNO since 14. 12. 2026)
+      await click('race-single');
       await page.waitForFunction(() => { const r = document.getElementById('menu-host').shadowRoot; return r.querySelector('.intro video') && window.__zv.made > 0; }, null, { timeout: 90000 });
       const during = await page.evaluate(() => window.__zv.on.size);
       await page.waitForTimeout(500);

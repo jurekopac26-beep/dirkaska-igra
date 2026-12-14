@@ -16,7 +16,7 @@
 import { openGame } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
-await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
+await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, nuPick, modes, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
   // 1. the title: the menu is the screen on show; a new player's track is a real one, not the test track the game starts on
   {
     const { ctx, page, errors } = await open();
@@ -35,15 +35,15 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       await o.ctx.close();
     }
 
-    // 2. the modes
-    await click(page, 'single');
+    // 2. the modes (behind NEUPORABNO since 14. 12. 2026: the title's Single race goes straight to Circuit race's tracks)
+    await modes(page);
     const m = await ev(page, 'return [...root.querySelectorAll(".t-sub .mode b")].map(e => e.textContent);');
     T.check('Single race: the eight modes (Elimination, Pursuit and Drag race: Zabava, docs/zabava.md; Endless traffic: docs/neskoncna-voznja.md; Drag race: docs/drag-dirka.md)', JSON.stringify(m) === '["Circuit race","Police chase","Time trial","Traffic duel","Elimination","Pursuit","Endless traffic","Drag race"]', JSON.stringify(m));
     // Endless traffic: Bathurst its only track (Core.EN.tracks), the clock at the start (the game's level, Srednja: 30 s) in the row's last cell (the new menu's row: flag, best, length, climb, then this)
     await click(page, 'mode:endless');
     const en = await page.evaluate(() => { const root = document.getElementById('menu-host').shadowRoot, c = root.querySelector('.trow > div:last-child'); return { list: Menu.debug().list, cell: c ? [c.querySelector('small').textContent, c.querySelector('b').textContent] : null }; });
     T.check('Endless traffic: Bathurst only; the last cell Clock 30 s', JSON.stringify(en.list) === '["bathurst"]' && JSON.stringify(en.cell) === '["Clock","30 s"]', JSON.stringify(en));
-    await page.click('.thead [data-act="back"]');   // (back to the modes: the head's arrow)
+    await page.click('.thead [data-act="back"]');   // (back to the title: the head's arrow)
 
     // 3. the tracks of every mode: one list, no groups (the real tracks from the shortest to the longest; equal lengths by id), every track
     //    with its picture in camera 2 (the flyover, else its model, and the height graph), the list going round (after the last track the
@@ -95,7 +95,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       return { seen, bad, gone, first, again, n: urls.size };
     };
     for (const [mode, gm] of MODES) {
-      await click(page, 'mode:' + mode); await click(page, 'cam:2');
+      await modes(page); await click(page, 'mode:' + mode); await click(page, 'cam:2');
       const exp = await page.evaluate(expList, [gm, false]);
       const list = await page.evaluate(() => Menu.debug().list), groups = await ev(page, 'return !!root.querySelector(".groups");');
       T.check(`${mode}: one list of the game's real tracks (${exp.ids.length}) from the shortest to the longest, no hidden one (pending, test: NEUPORABNO); no groups`, exp.lens && !groups && JSON.stringify(list) === JSON.stringify(exp.ids), JSON.stringify({ list, exp: exp.ids }));
@@ -103,13 +103,13 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       if (mode === 'trial') T.check(`every open road in Circuit race as in Time trial (${roads.race} and ${roads.trial}: Pikes Peak too; the open roads that became test tracks on 4., 5., 6. and 9. 11. 2026 are left out: the USA's but Pikes Peak, Vršič, Mount Buller, Sani Pass, Great Alpine Road; Irohazaka awaits the choice; so are the tanker's roads, in Time trial only)`, roads.race === roads.trial && roads.race >= 7, JSON.stringify(roads));
       const w = await walk(mode, mode, exp);
       T.check(`${mode}: every track shows its picture (${w.seen} tracks, ${w.n} picture files, none missing); after the last the first again`, !w.bad.length && !w.gone.length && w.seen === exp.ids.length && w.again === w.first, JSON.stringify(w));
-      await page.click('.thead [data-act="back"]');   // (back to the modes: the head's arrow)
+      await page.click('.thead [data-act="back"]');   // (back to the title: the head's arrow)
     }
     // behind NEUPORABNO: every mode's hidden tracks the same way (the mode chosen, back to the title, NEUPORABNO's sheet, the first one's
     // card, Select: the track step of the mode's hidden tracks); its back arrow: the title
     for (const [mode, gm] of MODES) {
       const exp = await page.evaluate(expList, [gm, true]); if (!exp.ids.length) continue;
-      await click(page, 'mode:' + mode); await page.click('.thead [data-act="back"]'); await click(page, 'tsub:');
+      await modes(page); await click(page, 'mode:' + mode); await page.click('.thead [data-act="back"]');
       await nuPick(page, exp.ids[0]); await click(page, 'cam:2');
       const d = await page.evaluate(() => Menu.debug());
       T.check(`${mode} behind NEUPORABNO: the mode's hidden tracks (${exp.ids.length}), the ones awaiting the choice (pending) first, then the test tracks, each from the shortest to the longest`, d.nu && d.screen === 'track' && exp.lens && JSON.stringify(d.list) === JSON.stringify(exp.ids), JSON.stringify({ nu: d.nu, list: d.list, exp: exp.ids }));
@@ -118,7 +118,6 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       await page.click('.thead [data-act="back"]');   // (behind NEUPORABNO: back to the title, the hidden tracks hidden again)
       const t0 = await page.evaluate(() => { const d = Menu.debug(); return { screen: d.screen, sub: d.titleSub, nu: d.nu }; });
       T.check(`${mode} behind NEUPORABNO: the back arrow leads to the title, the hidden tracks hidden again`, t0.screen === 'title' && !t0.sub && !t0.nu, JSON.stringify(t0));
-      await click(page, 'single');
     }
     // every track's pictures in cameras 1 and 3: the map from above where the track has a route (routes.js), else its model; the corner's
     // video in a loop, muted, where MENU.corners has it (every real track, and Vršič: a test track since 6. 11. 2026 without a model), else (a
@@ -167,7 +166,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({ track: 'nring', lastTrack: 'nring' });
     await ready(page);
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     await page.waitForFunction(() => [...document.getElementById('menu-host').shadowRoot.querySelectorAll('.nb')].every(b => /^url\("?data:image\/png/.test(b.style.backgroundImage)), null, { timeout: 15000 }).catch(() => null);
     const scr = await ev(page, `const q = (s) => root.querySelector(s), d = Menu.debug(), n = d.list.length, i = d.trackIdx;
       const hb = q('.thead .hback'), hr = hb && hb.getBoundingClientRect();
@@ -244,7 +243,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.waitForTimeout(800);
     const cv1 = await ev(page, 'const v = root.querySelector("#track-stage .dio.corner video"); return v ? v.currentTime : -1;');
     T.check('camera 3: the corner\'s video (Nürburg\'s, its poster first), muted, in a loop of 6 to 8 s, playing', cv0 && cv0.poster === 'assets/maps/corner-nring.webp' && cv0.src === 'assets/maps/corner-nring.webm' && cv0.loop && cv0.muted && cv0.d >= 5.9 && cv0.d <= 8.1 && cv0.w >= 640 && cv1 !== cv0.t, JSON.stringify({ cv0, cv1 }));
-    await page.click('.thead [data-act="back"]'); await click(page, 'mode:race');
+    await page.click('.thead [data-act="back"]'); await click(page, 'single');
     const reopen = await ev(page, 'const p = root.querySelector("#track-stage .cams [aria-pressed=\\"true\\"]"); return { cam: p && p.dataset.act, map: !!root.querySelector("#track-stage .dio.topmap"), set: __game.S.menuCam };');
     T.check('the track step opened again: the map (camera 1), whichever camera was chosen before', reopen.cam === 'cam:1' && reopen.map && reopen.set === 3, JSON.stringify(reopen));
     await click(page, 'weather:rain');
@@ -268,12 +267,11 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('the race options sheet: Autumn, Dusk and a Short race are the game\'s settings', s.season === 'autumn' && s.tod === 'dusk' && s.length === 'short', JSON.stringify(s));
     await done(page);
     await click(page, 'weather:dry'); await click(page, 'more-options'); await click(page, 'opt:season:summer'); await click(page, 'opt:tod:day'); await click(page, 'opt:length:normal'); await done(page);
-    // the back arrow: one step back, to the modes (as Escape and the gamepad's B)
-    await page.click('.thead [data-act="back"]'); const hm = await ev(page, 'return { scr: Menu.debug().screen, sub: Menu.debug().titleSub, modes: !!root.querySelector("[data-act=\\"mode:race\\"]") };');
-    T.check('the back arrow: back to the modes', hm.scr === 'title' && hm.sub === 'single' && hm.modes, JSON.stringify(hm));
+    // the back arrow: one step back, to the title (as Escape and the gamepad's B; the modes behind NEUPORABNO since 14. 12. 2026)
+    await page.click('.thead [data-act="back"]'); const hm = await ev(page, 'return { scr: Menu.debug().screen, sub: Menu.debug().titleSub, tile: !!root.querySelector(".t-single"), modes: !!root.querySelector("[data-act=\\"mode:race\\"]") };');
+    T.check('the back arrow: back to the title, no modes\' window', hm.scr === 'title' && !hm.sub && hm.tile && !hm.modes, JSON.stringify(hm));
 
     // the credits on the title
-    await page.click('.t-subhead [data-act="tsub:"]');
     await click(page, 'credits');
     let c = await ev(page, 'const s = root.querySelector(".sheet.credits"); return s ? s.textContent : "";');
     T.check('Credits: the sheet names the data the pictures of the Earth are made from, and closes', /WorldCover/.test(c) && /Natural Earth/.test(c));
@@ -282,7 +280,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('the credits sheet is closed again', !(await ev(page, 'return !!root.querySelector(".sheet");')));
 
     // a race from the menu (the intro off): the game starts on the chosen track, in the chosen mode, with the chosen laps; then back to the title
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     const name = await ev(page, 'return root.querySelector(".where .w2").textContent;');
     await click(page, 'race-single');
     await raceOn(page, 'nring').catch(() => null);
@@ -293,10 +291,10 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('after the race: back on the new title', t.scr === 'title' && !t.sub && t.shown.join() === 's-menu' && !t.race && t.tile, JSON.stringify(t));
     const rs = await page.evaluate(() => MenuCar.info());
     T.check('in the race and after it on the title: the car\'s canvas rests (not drawn, its buffers freed)', !rs.on && rs.size[0] === 0, JSON.stringify(rs));
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     const ag = await page.waitForFunction(() => MenuCar.info().drawn && MenuCar.info().size[0] > 0, null, { timeout: 60000 }).then(() => page.evaluate(() => MenuCar.info())).catch(() => page.evaluate(() => MenuCar.info()));
     T.check('the track step again: the car drawn again', ag.on && ag.drawn && ag.size[0] > 0, JSON.stringify(ag));
-    await page.click('.thead [data-act="back"]'); await click(page, 'tsub:');
+    await page.click('.thead [data-act="back"]');
 
     // the game's own screens the title links to, and the way back to it
     for (const [act, id] of [['game:to-settings', 's-settings'], ['game:to-board', 's-board'], ['game:to-online', 's-online'], ['career', null]]) {
@@ -325,7 +323,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const demoN = (ms) => page.evaluate(async (ms) => { const a = __game.fr.demo, t0 = performance.now(); await new Promise(r => setTimeout(r, ms)); return { n: __game.fr.demo - a, s: (performance.now() - t0) / 1000, covers: Menu.covers() }; }, ms);
     const dt = await demoN(2600);
     T.check('a phone, the title: the game\'s scene its background, drawn on', !dt.covers && dt.n >= 2 * Math.ceil(dt.s) + 2, JSON.stringify(dt));
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     const dm = await demoN(2600);
     T.check('a phone, the track step: the game\'s demo race under it not drawn, one frame a second at most (Menu.covers)', dm.covers && dm.n <= Math.ceil(dm.s) + 1, JSON.stringify(dm));
     const row0 = await ev(page, 'const d = Menu.debug(), o = root.querySelector(".trow .opp"); return { id: d.list[d.trackIdx], txt: o.textContent, btn: !!o.querySelector("button[data-act=\\"riv\\"]"), set: __game.S.rivals };');
@@ -359,7 +357,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     // the career: its races keep their own field, the row no choice
     await page.evaluate(() => __game.onAction('career-toggle'));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     const car = await ev(page, 'const o = root.querySelector(".trow .opp"); return { txt: o.textContent, btn: !!o.querySelector("button"), riv: __game.S.rivals };');
     T.check('the career: the row\'s Opponents the track\'s own field, no choice (no button)', /^Opponents\d+$/.test(car.txt) && car.txt !== 'Opponents12' && !car.btn && car.riv === 12, JSON.stringify(car));
     T.check('no page errors with the opponents\' sheet', !real(errors).length, real(errors).join(' | '));
@@ -369,7 +367,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     //   statistics, no page error (a real circuit: the test tracks, Trois-Rivières before 9. 11. 2026, are behind NEUPORABNO)
     const { ctx, page, errors } = await open({ track: 'montreal', lastTrack: 'montreal', rivals: 0, length: 'normal' });
     await ready(page);
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     const row = await ev(page, 'return root.querySelector(".trow .opp").textContent;');
     await click(page, 'race-single');
     await raceOn(page, 'montreal').catch(() => null);
@@ -386,7 +384,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     //   over the line hands it over, the field rolling on 15 s more: no rival standing 3 s on end; no page error
     const { ctx, page, errors } = await open({ track: 'montreal', lastTrack: 'montreal', rivals: 40, length: 'short' });
     await ready(page);
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     const row = await ev(page, 'return root.querySelector(".trow .opp").textContent;');
     await click(page, 'race-single');
     await raceOn(page, 'montreal').catch(() => null);
@@ -404,7 +402,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {   // a tablet held upright: the menu a column, the game's demo seen at its sides and drawn, on the track step too
     const { ctx, page, errors } = await open({}, { width: 820, height: 1180 });
     await ready(page);
-    await click(page, 'single'); await click(page, 'mode:race');
+    await click(page, 'single');
     // drawn on = the demo drawn in every frame the page draws (not once a second, as under a covering menu); counted against the
     // page's own frames, not a fixed rate: software WebGL at 820×1180 (a cloud session, a CI machine) draws only ~2 frames a second
     const dm = await page.evaluate(async () => { const a = __game.fr.demo, r0 = __game.fr.raf, t0 = performance.now(); await new Promise(r => setTimeout(r, 2600)); return { raf: __game.fr.raf - r0, n: __game.fr.demo - a, s: (performance.now() - t0) / 1000, covers: Menu.covers() }; });
