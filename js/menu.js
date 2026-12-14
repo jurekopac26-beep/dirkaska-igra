@@ -543,8 +543,9 @@
   const RUN = { v: 326 };
   const runGo = (L) => L / RUN.v;   // (the seconds from the start to the finish of a run L m long, at that speed)
   const runDur = (id) => { const F = RT[id].fly; return F ? F.frames.length / F.fps : runGo(RT[id].len); };
-  // a new run: on the flyover held at its start until the video plays; on the map the route is there whole and the point sets off at once
-  function runFresh(id, fly) { run.id = id; runSet(0, !fly); }
+  // a new run: the point sets off at once by the clock, on the map and on the flyover alike (the flyover's video, once it plays, is set to the
+  // run's moment: flyLabels; it was held at its start until the video played, a light late by the video's loading, Kamere 14. 12. 2026)
+  function runFresh(id) { run.id = id; runSet(0, true); }
   // where the point is at the run's time s, as a part of the run (0 the start, 1 the finish)
   function runAt(id, s) {
     const R = RT[id]; if (!R.fly) return paceAt(R.len, s);
@@ -584,7 +585,7 @@
     const kind = (b) => b.classList.contains('topmap') ? 1 : b.classList.contains('fly') ? 2 : 0, key = (b) => kind(b) + ':' + (b.dataset.route || b.dataset.map);
     if (!box || !t || !kind(box)) { run.id = ''; runSet(0, false); return; }   // (a model of the land, or the corner's camera 3: nothing runs on it)
     prev = prev.filter(b => kind(b) && (b.dataset.route || b.dataset.map) === t.id);   // (this track's views)
-    if (entering || run.id !== t.id || !prev.length) { runFresh(t.id, kind(box) === 2); return; }
+    if (entering || run.id !== t.id || !prev.length) { runFresh(t.id); return; }
     const pend = prev.find(b => b.classList.contains('pend')), cur = prev.filter(b => b !== pend).pop();
     if (pend && key(pend) === key(box)) { box.replaceWith(pend); if (cur) { cur.classList.add('away'); pend.before(cur); } return; }   // (asked for again while still on its way)
     if (cur && key(cur) === key(box)) { box.replaceWith(cur); cur.classList.remove('away'); return; }   // the same view: kept as it is
@@ -645,9 +646,28 @@
   // the flyover: the start's and the finish's names over it (each of its frames says where they are), a short dip at the loop (a circuit's
   // flyover made as a loop, R.fly.loop, goes straight on into its next lap: no dip, and the start line's one name stays over it either side)
   let flyRaf = 0;
+  // the flyovers of the two neighbours (left and right, no more) loading while the camera 2 shows: the next track's video then plays at once
+  // (flyLabels puts the loaded one in the stage's place); not on a connection that asks to save data
+  const PRE = new Map();   // (track → its video loading, not in the page)
+  function flyPreload() {
+    const L = TRACKS(), n = L.length, want = [], C = navigator.connection;
+    if (screen === 'track' && cam === 2 && n > 1 && !(C && C.saveData)) for (const k of [1, -1]) {
+      const u = L[((trackIdx + k) % n + n) % n]; if (u && RT[u.id] && RT[u.id].fly && want.indexOf(u.id) < 0) want.push(u.id);
+    }
+    for (const [id, v] of PRE) if (want.indexOf(id) < 0) { PRE.delete(id); v.removeAttribute('src'); try { v.load(); } catch (_) { /* nothing to stop */ } }
+    for (const id of want) if (!PRE.has(id)) {
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
+      for (const a of ['muted', 'loop', 'playsinline']) v.setAttribute(a, '');
+      v.setAttribute('preload', 'auto'); v.src = vidSrc('fly-' + id + '.webm'); PRE.set(id, v);
+    }
+  }
   function flyLabels() {
     cancelAnimationFrame(flyRaf); flyRaf = 0;
-    const box = $('#track-stage .dio.fly', app); if (!box) return;
+    const box = $('#track-stage .dio.fly', app), pv = box && PRE.get(box.dataset.route), v0 = box && $('video', box);
+    // (the neighbour's video loaded beforehand takes the new one's place, as it is: the same file, its poster)
+    if (pv && v0 && !v0.__fly) { PRE.delete(box.dataset.route); pv.setAttribute('poster', v0.getAttribute('poster') || ''); v0.replaceWith(pv); }
+    flyPreload();
+    if (!box) return;
     const id = box.dataset.route, R = RT[id], F = R.fly, v = $('video', box), lab = $('.flab', box), L = R.len;
     const K = keepOut(box), foot = K.bottom + 8, top = K.top + 46;   // (no name under the head over the picture, nor under the counter and the cameras at its foot)
     // the flyover plays from the run's moment: on a new run from its first frame (the point at the start), not wherever autoplay's clock
@@ -662,12 +682,17 @@
       const start = () => {
         if (!v.isConnected) return;
         const s = Math.max(0, runNow()) % runDur(id);
-        runSet(s, false);
+        runSet(s, true);
         if (s > 0.05) { v.addEventListener('seeked', play, { once: true }); try { v.currentTime = s; } catch (_) { play(); } }
         else if (v.readyState >= 2) { try { v.currentTime = 0; } catch (_) { /* not seekable yet */ } play(); }
         else v.addEventListener('loadeddata', () => { try { v.currentTime = 0; } catch (_) { /* not seekable yet */ } play(); }, { once: true });
       };
-      v.addEventListener('playing', () => { if (!v.isConnected) { v.pause(); return; } v.__live = 1; reveal(box); });
+      // (the run went on by the clock while the video loaded: playing at last, the video is set once to the run's moment, then is its clock)
+      v.addEventListener('playing', () => {
+        if (!v.isConnected) { v.pause(); return; }
+        if (!v.__live && !v.__sync && run.id === id) { const s = Math.max(0, runNow()) % runDur(id); v.__sync = 1; if (Math.abs(s - v.currentTime) > 0.12) try { v.currentTime = s; } catch (_) { /* not seekable */ } }
+        v.__live = 1; reveal(box);
+      });
       const fail = () => { if (!v.__live && box.classList.contains('pend')) reveal(box); };   // (no video, or none yet: its poster after all)
       v.addEventListener('error', fail, { once: true }); setTimeout(fail, 5000);
       if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
