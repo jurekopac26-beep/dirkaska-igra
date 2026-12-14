@@ -1,0 +1,104 @@
+{
+ "tag": "_osvetli_gume_kolibri",
+ "ver": 1,
+ "render": "ph/m33/f/m34_kgv/",
+ "shots": 4,
+ "bg": {
+  "mode": "none",
+  "u": [
+   17.0,
+   25.0,
+   50.0
+  ]
+ },
+ "buttons": false,
+ "low": false,
+ "menu": {
+  "x1": {
+   "dir": "ph/m34/menu/gume_k_bot_lo/",
+   "px": 992013,
+   "opaque_px": 819517,
+   "bbox": [
+    1420,
+    2339,
+    0,
+    1079
+   ]
+  },
+  "x2": {
+   "dir": "ph/m34/menu/gume_k_bot_hi/",
+   "px": 3964063,
+   "opaque_px": 3281238,
+   "bbox": [
+    2842,
+    4679,
+    0,
+    2159
+   ]
+  }
+ },
+ "copy1": {
+  "header_px": 148307,
+  "bar_px": 339095,
+  "exact": true,
+  "header_bbox": [
+   35,
+   197,
+   41,
+   1038
+  ],
+  "bar_bbox": [
+   1914,
+   2312,
+   41,
+   1038
+  ]
+ },
+ "bar_opaque_1x": {
+  "px": 352064,
+  "equal_px": 3461,
+  "rim_px": 12969,
+  "rim_maxdiff": 248
+ },
+ "bar_rows_opaque": [
+  1913,
+  2313
+ ],
+ "bar_first_opaque_row": 1913,
+ "header_rows_changed": 225,
+ "x2_reduced_vs_x1": {
+  "mean": 1.755,
+  "p99": 20.8,
+  "max": 164.0
+ },
+ "design": {
+  "info": {
+   "hidden": "g-low: no panel, no bar"
+  },
+  "y0_1x": 1840,
+  "x1_zone_max": 255,
+  "x1_zone_px_ge250": 203795,
+  "x1_design_only_max": 255,
+  "x2_zone_max": 255,
+  "x2_zone_px_ge250": 828478,
+  "x2_design_only_max": 255
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "out_ph/final_m34/garaza_1080x2340_osvetli_gume_kolibri.png",
+  "out_ph/final_m34/garaza_2160x4680_osvetli_gume_kolibri.png"
+ ]
+}
