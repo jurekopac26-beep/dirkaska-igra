@@ -7028,7 +7028,7 @@ const Core = (function () {
   // Their cars (aiModel, the one place that picks them): the field of the player's vehicle (pm.field: ids; left out: a retired model, and
   // one with a glb player-only skin and no render look of its own for the AI's cars (def.look);
   // a field left empty: none), driver k in field[k % n]; without a vehicle or a field, the four first road cars' heirs in turn
-  // (heirOf(MODELS[(k * 3 + 1) % 4]): RIS G, SOKOL R, KUNA S, and for the STREGA MR the road PANTER 6 instead of its heir, the race car OREL GT3, so the field stays one of road cars; the four themselves are retired since 14. 12. 2026). A big vehicle (pm.fieldN) in a race of more rivals than that (n, the race's AI count) with a fill
+  // (heirOf(MODELS[(k * 3 + 1) % 4]): SOKOL R, and where the heir drives otherwise a car of the old one's kind (AI_ROAD): for the VORTEX 4WD the four-wheel-drive LEV R instead of the RIS G, for the PICO TURBO the front-drive RAKETA 16V instead of the sliding KUNA S, for the STREGA MR the road PANTER 6 instead of the race car OREL GT3, so the field stays one of road cars of about one pace; the four themselves are retired since 14. 12. 2026). A big vehicle (pm.fieldN) in a race of more rivals than that (n, the race's AI count) with a fill
   // (pm.fill: ids of quicker-drawn cars of about its pace, the same rule as the field's): its own fieldN spread evenly through the n
   // (driver k one of them when k x fieldN mod n < fieldN: the first, and every n / fieldN after it), the others the fill's cars in turn
   const aiBody = (M) => !M.glb || !!(M.def && M.def.look);
@@ -7038,8 +7038,9 @@ const Core = (function () {
     return L.length ? L : null;
   }
   const fieldOf = (pm) => pm ? modelsOf(pm.field) : null;
+  const AI_ROAD = { vortex: 'lev', pico: 'raketa', strega: 'panter' };   // (the default field's stand-ins where the heir drives otherwise: the RIS G's 400 kW, the KUNA S set up for sliding (far knocks 0.5 a car-minute in the 100-car race, the old four 0.02), the race car OREL GT3)
   function aiModel(k, pm, n) {
-    const F = fieldOf(pm); if (!F) { const H = heirOf(MODELS[(k * 3 + 1) % 4]); return H.cat === 'dirkalni' ? (MODELS.find(m => m.id === 'panter') || H) : H; }
+    const F = fieldOf(pm); if (!F) { const O = MODELS[(k * 3 + 1) % 4], id = AI_ROAD[O.id]; return (id && MODELS.find(m => m.id === id)) || heirOf(O); }
     const L = modelsOf(pm.fill), h = pm.fieldN; if (!L || !h || !(n > h)) return F[k % F.length];
     const j = Math.floor(k * h / n);   // (its own cars before driver k)
     return (k * h) % n < h ? F[j % F.length] : L[(k - j - 1) % L.length];
