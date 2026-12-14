@@ -103,7 +103,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 
 | Tema | Račun | Kdaj / pogoj |
 |---|---|---|
-| Popravek uporabnika za sveženj 15. 12. ob 5.00 (`popravki/2026-12-15`): igra na `main` na računalniku malo zatika v dveh brskalnikih (»igra malo steka, tako da je moteče«; »v firefoxu manj steka kot v mozili«, 14. 12. pozno); kateri je drugi brskalnik in na kateri progi, še ni znano (sprašuje seja garaže) | jure.kopac26 (Matej) | ob 5.00 v sveženj; sorodno #1424 (zatikanje na telefonu, biketraveler). |
+| Popravek uporabnika za sveženj 15. 12. ob 5.00 (`popravki/2026-12-15`): na `main` na računalniku zatika uvodni video za menijem, v obeh brskalnikih (v Firefoxu manj) in na vseh progah, na začetku najbolj, nato vse manj (»uvodni video ki se nahaja za menujem steka«, »na zacetku najvec nato vse manj«, 14. 12. pozno) | jure.kopac26 (Matej) | ob 5.00 v sveženj; koda (`main` c03aaf0): `js/menu.js` videi preleta `fly-<id>.webm` s `preload="auto"` (297–303), `flyPreload` hkrati naloži še videa sosednjih prog (667–676), napisi `flyLabels` (679); domneva (ni potrjena): hkratno nalaganje treh videov ali dekodiranje. |
 | Zbirka: optimizacija (9 prog), PR #1624, osvežena na svež `main` 9. 12. | biketraveler | čaka na zeleni CI; golden samo v Actions. |
 | Kamera za avtom, tla ob cesti, skupina 117: Hakone (PR #1171, `grafika/chase-bt117`) | biketraveler | Ready 9. 12.; main spojen, test:related 17/17; golden `perf.json` (gneča Spa) osveži golden.yml. |
 | Kamera za avtom, tla ob cesti, skupina 52 (drugi prehod): Koli, Pikes Peak (makadam) (`js/world-chase-bt52.js`) | biketraveler | v delu 21. 11. |
