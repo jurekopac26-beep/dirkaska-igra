@@ -104,7 +104,9 @@
     const cv = e.querySelector('canvas');
     R = { cv, cx: 0, cz: 0, vx: 0, vz: 0, drag: null, over: null, near: null, raf: 0, last: 0, frames: 0, verts: 0, v3: new T3.Vector3() };
     const r = R.r = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
+    // (the phone limit, 14. 12.: the map at the race's own resolution, Render's pixel ratio by the player's quality (Normalna 1×, Visoka the screen's up to 2×);
+    // at 2× on a phone it drew 4× the race's pixels and took as long as the heaviest race frame, tests/browser/atlas-telefon.test.mjs)
+    r.setPixelRatio(Math.min(2, (typeof Render !== 'undefined' && Render.pixelRatio) || window.devicePixelRatio || 1)); r.setClearColor(0x000000, 0);
     {   // the filmic tones: ACES, then the plan's deeper tones (the darks a little deeper, not more coloured; the middle's contrast and the colour ACES takes there given back)
       const SC = T3.ShaderChunk, K0 = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
       SC.tonemapping_pars_fragment = SC.tonemapping_pars_fragment.replace(K0, 'vec3 CustomToneMapping( vec3 color ) { vec3 c = ACESFilmicToneMapping( color ); c = mix( c, c * c * ( 3. - 2. * c ), .2 ); float l = dot( c, vec3( .2126, .7152, .0722 ) ); return clamp( mix( vec3( l ), c, mix( .92, 1.2, smoothstep( .08, .32, l ) ) ), 0., 1. ); }');
@@ -285,6 +287,19 @@
     root: () => el,
     on(id, fn) { if (typeof fn === 'function') acts[id] = fn; else delete acts[id]; },
     blizu(id) { const c = CAPS.find(x => x.id === id); if (!R || !c) return Promise.resolve(false); return Promise.resolve(openCap(c)).then(() => !!(R && R.near)); },   // (the close view as a tap opens it, behind its window if it has one: tools/atlas-posnetek.mjs --mesto, the tests)
+    // (the phone test, tests/browser/atlas-telefon.test.mjs: the map drawn n times at each of the given camera spots, each frame waited for
+    // (a pixel read back), the time a frame took and what it drew; the close view not)
+    _mera(spots, n) {
+      if (!R || R.near) return null;
+      const gl = R.r.getContext(), px = new Uint8Array(4), cx = R.cx, cz = R.cz, out = [];
+      for (const p of spots) {
+        setC(p[0], p[1]); place(); R.r.render(R.scene, R.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const i = R.r.info.render, calls = i.calls, t0 = performance.now();
+        for (let k = 0; k < n; k++) { R.r.render(R.scene, R.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+        out.push({ x: R.cx, z: R.cz, ms: (performance.now() - t0) / n, calls, tris: i.triangles });
+      }
+      setC(cx, cz); kick(); return { spots: out, bounds: R.bounds, verts: R.verts, w: R.r.domElement.width, h: R.r.domElement.height };
+    },
     _R() {
       if (!R) return null;
       const i = R.r.info.render;

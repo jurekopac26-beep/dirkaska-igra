@@ -124,7 +124,8 @@ Ena slika za vsak element zemljevida, v `docs/kariera-atlas/elementi/`. Slike so
 - RALLY, STREET RACE in OPEN ROADS nimajo slike elementa: na zemljevidu je samo koča na vrhu proge (5. 12.).
 - AIRFIELD in TRUCK DEPOT imata sliki zgoraj.
 
-## Stanje (veja `kariera/atlas-podrobno`, PR #1744, 12.–13. 12.)
+## Stanje (veja `kariera/atlas-podrobno`, PR #1744, 12.–14. 12.)
+- **Meja telefona za zemljevid** (14. 12., odločitev uporabnika: 250 tisoč narisanih oglišč ob ≥ 30 sličicah/s na šibkem telefonu): `tests/browser/atlas-telefon.test.mjs` (posel »Meja telefona«) na telefonu 844 × 390 z zaslonom 2× preveri ≤ 25 klicev, ≤ 250 tisoč oglišč (209.673) in sličico zemljevida proti najtežji dirki na istem stroju. Zemljevid je risal v ločljivosti zaslona 2× (4× več pikslov kot dirka) in bil enako počasen kot najtežja dirka; zdaj riše v ločljivosti dirke (`Render.pixelRatio`: NORMALNA 1×, VISOKA do 2×) in je ~0,6× dirke, zato LOD na daljavo ni bil potreben.
 - Tema predana računu partyslo (odločitev uporabnika 12. 12.).
 - Izhodišče #1573 (1920×1080, 7/9 ★): 8 klicev risanja, 194.003 narisanih oglišč (vsak primerek), 40.835 v geometrijah (vsaka enkrat); slika `primerjava/pred-1573.webp`.
 - **Korak 1 narejen** (12. 12.): mehke sence dreves in stavb na tleh, grbaste krošnje, smreke temne pri dnu; skale svetlo sive z žlebovi po padnici in senčenjem reliefa (sončna stran topla, senčna modra), alpska trava suha in svetla, sneg v zaplatah in po žlebovih, snežna meja nižja na masivu odprtih cest. Vse v teksturi: 8 klicev, 204.663 narisanih oglišč, 40.848 v geometrijah. Slike: `primerjava/korak1-pred-po.webp`, `korak1-nacrt-po.webp`, `korak1-gore-pred-po.webp`. Testi zeleni: 6 povezanih ter brskalniška `kariera-atlas` in `kariera-pot`.
