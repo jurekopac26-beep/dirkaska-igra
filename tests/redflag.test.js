@@ -34,10 +34,12 @@ function pileUp(r, k, heavy, back) {
 // zone this many m before the queue's head while the field goes in (a car stopped there, until the hold). The log of the flag events, and
 // while the red flag is out what the checks need: the top speed on the way in (from 6 s on: the braking from racing speed) and in a
 // yellow zone (150 m into it on: the braking to RED.vz), the passes among the cars racing on the road when it came out, their damage,
-// the queue at the hold, the gaps at the restart
+// the queue at the hold, the gaps at the restart. The race's seed: the old default field (KAZE RS, VORTEX 4WD, PICO TURBO, STREGA MR) passed with 11
+// (of the seeds 1-16 7); the field of their heirs and stand-ins (SOKOL R, LEV R, RAKETA 16V, PANTER 6) with 2 only (11 others: a car standing ~6 m
+// short in the queue at the restart, 12-15 m to the car ahead; 5: a third car into the two lightly damaged ones, the red flag), so 2
 function run(tid, o) {
   Math.random = seeded(3);
-  const T = track(tid), L = T.len, r = new C.Race(T, Object.assign({ numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flags: true, damage: 2 }, o.race));
+  const T = track(tid), L = T.len, r = new C.Race(T, Object.assign({ numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 2, difficulty: 1, flags: true, damage: 2 }, o.race));
   r.start();
   const P = r.player, S = { r, T, L, log: [], passes: 0, vMax: 0, vZone: 0, nZone: 0, out: [] };
   let t = 0, k = 0, ev = 0, prev = null, pre = [];

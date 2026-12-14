@@ -146,10 +146,14 @@ for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5,
     // Toronto became a test track on 5. 11. 2026 (the user: of Canada only Montréal stays; CLAUDE.md »Testne proge«), so Bathurst, its lane on the left
     // as Toronto's, runs here instead: 5 laps (31 km, every car in for fuel); of its seeds 1-6 all pass (Montréal, 7 laps: 4 of 6; Monterey, 9 laps:
     // 4 of 6), so Bathurst 1
+    // The old default field (KAZE RS, VORTEX 4WD, PICO TURBO, STREGA MR) had no parts: none of its cars ever lost a wheel. Its heirs and
+    // stand-ins do, and an AI car that lost two retires (Race._wreckStep: Bathurst's walls, seeds 1-12, 0-6 cars a race); such a car is out of the
+    // race, not left on the pit road, so »all to the line« counts the others (the old field on Bathurst: 12 of 12 seeds, nobody out)
     const r = new C.Race(T, { numAI: 12, playerGrid: 13, laps, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: sd, difficulty: 1, damage: 2, tyres: true, fuel: true, launch: false }); r.start();
     const P = r.player; let t = 0, k = 0, hits = 0, dmg = 0, stops = 0, ghost = 0, wasHit = 0, inBay = 0, ovT = 0, ovMax = 0, yMax = 0;
     const was = new Map(), dm = new Map(), run = new Map();
-    while (t < 1500 && !r.cars.every(c => c.finished)) {
+    const out = (c) => !!(c.wreck && c.wreck.dnf);   // (out of the race: an AI car that lost two wheels on the circuit retires, Race._wreckStep; the cars of the old default field had no parts to lose)
+    while (t < 1500 && !r.cars.every(c => c.finished || out(c))) {
       Math.random = seeded(5000 + (++k));
       if (P.stuckT > 3 || P.wrongT > 3) r.rescue(P);
       C.aiControl(P, r, DT); r.step(DT); t += DT;
@@ -164,9 +168,9 @@ for (const [tid, laps, sd] of [['toskana', 6, 7], ['spa', 4, 4], ['bathurst', 5,
       for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const a = cs[i], b = cs[j], key = i * 100 + j;
         if ((a.pitG || b.pitG) && ov(a, b)) { ovT += DT; const v = (run.get(key) || 0) + DT; run.set(key, v); ovMax = Math.max(ovMax, v); } else run.delete(key); }
     }
-    check(`a long race with fuel (${tid}): every car in, each stops in its own box on the apron parked straight (within 4° of the lane); on the pit road no contact and no damage, all to the line, no ghost left`,
-      stops >= 12 && inBay === stops && ghost > 0 && hits === 0 && wasHit === 0 && dmg === 0 && r.cars.every(c => c.finished) && r.cars.every(c => !c.pitG),
-      `${stops} stops (${inBay} in the box on the apron, parked straight: at most ${yMax.toFixed(1)}°), ${(ghost * DT).toFixed(0)} car-seconds as ghosts, ${hits + wasHit} contacts and ${dmg.toFixed(3)} damage on the pit road, ${r.cars.filter(c => c.finished).length}/${r.cars.length} at the line in ${t.toFixed(0)} s`);
+    check(`a long race with fuel (${tid}): every car in, each stops in its own box on the apron parked straight (within 4° of the lane); on the pit road no contact and no damage, all to the line (but a car out of the race), no ghost left`,
+      stops >= 12 && inBay === stops && ghost > 0 && hits === 0 && wasHit === 0 && dmg === 0 && r.cars.every(c => c.finished || out(c)) && r.cars.every(c => !c.pitG),
+      `${stops} stops (${inBay} in the box on the apron, parked straight: at most ${yMax.toFixed(1)}°), ${(ghost * DT).toFixed(0)} car-seconds as ghosts, ${hits + wasHit} contacts and ${dmg.toFixed(3)} damage on the pit road, ${r.cars.filter(c => c.finished).length}/${r.cars.length} at the line (${r.cars.filter(out).length} out of the race) in ${t.toFixed(0)} s`);
     check(`... (${tid}) the ghosts keep out of each other: hardly ever two in each other (a moment where two come in side by side)`, ovT < 5 && ovMax < 2, `${ovT.toFixed(1)} car-pair-seconds in each other, at most ${ovMax.toFixed(1)} s at a time`);
   } finally { Math.random = orig; }
 }
