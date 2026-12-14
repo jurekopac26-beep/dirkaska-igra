@@ -2530,8 +2530,11 @@ const Core = (function () {
     vRel: 8,           // slower than this (m/s) the tyre settles in time, not over the relaxation length (a tyre at a crawl still gives)
     wd: 1.2,           // how fast the grip falls past the peak (in peak slips: 1.2 peaks past it the tyre is down to tail + 37 % of the rest)
     lsMax: 1.3,        // the most a light wheel's grip per load may grow
-    capK: 0.96,        // full steer asks for this share of the limit of the axle that gives first
-    lockX: 0.03,       // at full steer the wheels turn this much further (rad): the fronts at their peak
+    // full steer asks for this share of the limit of the axle that gives first: the front tyres stay just under their peak (82 % of the
+    // peak slip), where the curve still has a slope and the steering still answers. Turned past the peak (step 1's first cut added 0.03 rad
+    // at full steer) the fronts' force no longer follows the wheel angle and only the rear axle damps the yaw: a held full steer wove for
+    // seconds (damping ratio about 0.25 at 100 km/h) and a heavy rear-driven car ended in a power slide
+    capK: 0.96,
     oppA: 0.7, oppB: 1.5,   // the driver's opposite lock counts in full from a slide of oppB rear peak angles, not at all below oppA (a quick left-right is no opposite lock)
     absV: 2,           // the ABS works above this wheel speed (m/s; below it the wheels may lock, as on a car)
     tcMin: 0.35,       // the least slip the traction control leaves a driven wheel in a corner (in peak slips)
@@ -4011,7 +4014,7 @@ const Core = (function () {
       const aLs = Math.min(aF, aR * NA.rr) * T.capK;   // the lateral acceleration full lock asks for (m/s^2): what the weaker axle holds (the rear by the aids' margin NA.rr), a little kept back
       const wCap = Math.min(aLs / v, KC.wMax * CP.w * kvU, v / (this.tl ? TLK.rMin : KC.rMin)) * CA.lock;   // (a semi-trailer behind: a wider turn, TLK.rMin, as cs)
       this.csWcap = wCap;
-      const lo = sstep(K.vLo, K.vHi, spd), sA = Math.min(1, Math.abs(s));                 // lo 0: parking (kinematic), 1: the tyres
+      const lo = sstep(K.vLo, K.vHi, spd);                 // lo 0: parking (kinematic), 1: the tyres
       const wD = s * wCap, aD = Math.abs(wD) * v, sg = Math.sign(wD);
       const alFn = nvSlip(aD / Math.max(0.1, aF), C.aF), alRn = nvSlip(aD / Math.max(0.1, aR), C.aR);
       const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
@@ -4019,7 +4022,7 @@ const Core = (function () {
       // the speed, (CF + CR) / (m v), a third of a second at 160 km/h. The counter-steer measures the slide from the slip the car should
       // have by now, f[22]; measured from the steady one at once, it would turn the wheels further in at every turn-in)
       const bRef = f[22] = N.on ? f[22] + (bSS - f[22]) * Math.min(1, dt * T.kG0 * (aF * b / C.aF + aR * a / C.aR) / (L * v)) : bSS;
-      let dl = lo * (L * wD / v + sg * (alFn - alRn + T.lockX * sstep(0.8, 1, sA))) + (1 - lo) * Math.atan(L * wD / v);
+      let dl = lo * (L * wD / v + sg * (alFn - alRn)) + (1 - lo) * Math.atan(L * wD / v);
       if (fwd && spd > 3) {
         // the drift assist: toward the travel by its share of the excess slide; the driver's own opposite lock (the steer against a slide
         // past the rear tyres' peak) turns the wheels the rest of the way, as a real steering wheel does: at full opposite lock the front
