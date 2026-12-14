@@ -27,7 +27,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Lusail: nočna razsvetljava; drogovi čakajo natančnejši vir (d8-lusail-drogovi) | biketraveler | dodelava/lusail-noc | #1653 | Ready for review 9. 12. |
 | Optimizacija po progah, nato izletna cona (8.–9. 12.) | partyslo | ob vpisu | ob vpisu | od 6. 12. |
 | Tapini: dodelava po merilu (zvoki okolja: podnebje, ptici kraja; P1001) | biketraveler | dodelava/tapini-merilo | #1727 | v delu 9. 12. |
-| London, Anglija: odmrznitev in podaljšava na 5–10 km (odločitev uporabnika 14. 12.; most in nabrežje ostaneta), najprej 2–3 različice s slikami | jure.kopac26 | `proga/london-podaljsava` | ob vpisu | v delu 14. 12.: različice za odločitev |
+| London, Anglija: odmrznitev in podaljšava na 5–10 km (odločitev uporabnika 14. 12.; most in nabrežje ostaneta), najprej 2–3 različice s slikami | jure.kopac26 | `proga/london-podaljsava` | #1753 | osnutek 14. 12.: C2 (6,57 km) narejena, testi zeleni; čaka Ready for review |
 | Trki #608 (ločena seja Fable), do 15. 12. | partyslo | ob vpisu | #608 | v delu |
 | Stabilnost CI: nestabilni testi (telefon FPS Jezero/Toskana, sovoznik Rio do Rastro, `page.goto`); `concurrency` za PR po #1740 | partyslo | `ci/stabilnost-testov` | #1742 | osnutek 12. 12. (odobritev uporabnika, predloga 9 in 10): telefon in sovoznik v `ALONE`, navigacija 180 s; naslednje: `concurrency` po #1740 (PR poteki ga že imajo) |
 | Promet Podsaharska Afrika (12 vozil, zasluge v README) | partyslo | `promet/regija-afr` | #1411 | vse v zbirni #1649; od 9. 12. |
