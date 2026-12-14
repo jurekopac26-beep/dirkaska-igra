@@ -224,7 +224,7 @@
         const u0 = -o.L / 2, u1 = o.L / 2;
         bands.push([...at(u0, vc, 0).filter((_, k) => k !== 1), ux, uz, o.L, Math.abs(fo - vc) + 4]);
         for (let u = u0; u < u1; u += 6) {
-          const um = u + 3, [x, , z] = at(um, vc, 0), nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2) continue; const g = scen.get(x, z);
+          const um = u + 3, [x, , z] = at(um, vc, 0), g = scen.get(x, z);   // (the deck spans the embankment road too: 11 m up, clear of the race)
           box(g, x, YD, z, 6.05, 1.6, hw * 2, ang, GIR, [0.34, 0.32, 0.3], false);
           for (const sd of [-1, 1]) { const vv = vc + sd * (hw - 0.3), a = at(u, vv, YD + 1.6), b = at(u + 6, vv, YD + 1.6), aT = at(u, vv, YD + 6), bT = at(u + 6, vv, YD + 6);
             beam(g, aT, bT, 0.5, GIR); beam(g, a, aT, 0.35, GIR); beam(g, a, bT, 0.3, GIR); }
@@ -232,7 +232,7 @@
         }
         const footbridge = (vf) => {   // a deck 4.5 m wide at ~10 m, a rail each side; the pylons on its outer side every 46 m, a fan of cables
           const so = Math.sign(vf - vc) || 1, YF = 10.0;
-          for (let u = u0; u < u1; u += 6) { const [x, , z] = at(u + 3, vf, 0), nn = nrNear(x, z); if (nn.i >= 0 && nn.dd < 2) continue; const g = scen.get(x, z);
+          for (let u = u0; u < u1; u += 6) { const [x, , z] = at(u + 3, vf, 0), g = scen.get(x, z);
             box(g, x, YF - 0.7, z, 6.05, 0.7, 4.6, ang, [0.66, 0.67, 0.68], [0.6, 0.6, 0.6], false);
             for (const sd of [-1, 1]) { const [px, , pz] = at(u + 3, vf + sd * 2.2, 0); box(g, px, YF, pz, 6.05, 1.1, 0.1, ang, [0.78, 0.8, 0.8], null, true); } }
           for (let u = u0 + 26; u < u1 - 20; u += 46) { const [x, , z] = at(u, vf, 0); if (!isWater(x, z)) continue; const g = scen.get(x, z), base = at(u, vf + so * 3.2, YF - 0.6), topP = at(u, vf + so * 9, YF + 24);
@@ -370,6 +370,26 @@
         for (let k = 0; k < 32; k++) { const t = k / 32 * TAU, x = o.x + ux * (Rw + 2.2) * Math.cos(t), z = o.z + uz * (Rw + 2.2) * Math.cos(t); box(g, x, hub[1] + (Rw + 2.2) * Math.sin(t) - 1.4, z, 3.2, 2.8, 7, o.ang, [0.82, 0.86, 0.9], WHITE); }
         cyl(g, hub[0] - ax * 4, hub[1] - 2, hub[2] - az * 4, 2.4, 4, 8, WHITE, WHITE);
         for (const sd of [-1, 1]) beam(g, [hub[0] + ax * land * 3, hub[1], hub[2] + az * land * 3], [o.x + ax * land * 52 + ux * sd * 22, yb, o.z + az * land * 52 + uz * sd * 22], 2.2, WHITE);
+      } else if (m.kind === 'church') {   // a church on its island in the street: a pale stone nave under a lead roof, the steeple at the west end in three stages
+        const H = 15, wE = (o.x + o.c * o.L / 2 < o.x - o.c * o.L / 2) ? 1 : -1; wallsOf(fac, m.pts, y, H, STONE, 4.2, false); flatRoof(rf, m.pts, y + H - 0.4, LEAD);
+        gable(g, o.x, y + H - 0.4, o.z, o.L * 0.9, o.W * 0.8, 4.5, o.ang, LEAD, STONE);
+        const x = o.x + o.c * (o.L / 2 - 4) * wE, z = o.z + o.s * (o.L / 2 - 4) * wE, w = Math.min(7, o.W * 0.6);
+        box(g, x, y, z, w, H + 9, w, o.ang, STONE); box(g, x, y + H + 9, z, w * 0.8, 7, w * 0.8, o.ang, STONE); cyl(g, x, y + H + 16, z, w * 0.32, 5, 8, STONE, STONE); cone(g, x, y + H + 21, z, w * 0.36, 6, 8, LEAD, GILT, 0);
+      } else if (m.kind === 'palace') {   // the palace with a courtyard: long fronts of pale stone, a lead roof, a low dome over the middle of the river front
+        const H = 20; wallsOf(fac, m.pts, y, H, [0.86, 0.84, 0.77], 4.6, false); flatRoof(rf, m.pts, y + H - 0.6, LEAD);
+        for (const [u, v, l, w] of [[1, 0, o.W, 0.6], [-1, 0, o.W, 0.6], [0, 1, o.L, 0.6], [0, -1, o.L, 0.6]]) {
+          const x = o.x + (o.c * u * o.L - o.s * v * o.W) / 2, z = o.z + (o.s * u * o.L + o.c * v * o.W) / 2; box(g, x, y + H - 0.6, z, u ? w : l, 1.2, u ? l : w, o.ang, [0.84, 0.82, 0.75]); }
+        cyl(g, o.x, y + H - 0.6, o.z, 5, 4, 10, STONE, STONE); ico(g, o.x, y + H + 3.4, o.z, 5.3, 0.7, LEAD, R, 0);
+      } else if (m.kind === 'obelisk') {   // the obelisk on the embankment: a granite plinth on steps, a tapering pink-grey shaft, the small pyramid at its top
+        const a = o.ang; box(g, o.x, y, o.z, 7, 0.9, 7, a, [0.66, 0.65, 0.62]); box(g, o.x, y + 0.9, o.z, 4.6, 4.2, 4.6, a, [0.56, 0.55, 0.53]);
+        cyl(g, o.x, y + 5.1, o.z, 1.75, 19.5, 4, [0.68, 0.6, 0.56], [0.68, 0.6, 0.56], 1.2); cone(g, o.x, y + 24.6, o.z, 1.2, 1.6, 4, [0.68, 0.6, 0.56], null, 0);
+        CR.block(o.x, o.z, 7, 7, a);
+      } else if (m.kind === 'brick') {   // the old brick palace by the river: red brick walls with pale stone bands, steep slate roofs, a squat gate tower with corner turrets
+        const H = 14, BR = [0.6, 0.32, 0.25]; wallsOf(fac, m.pts, y, H, BR, 3.8, false); flatRoof(rf, m.pts, y + H - 0.4, SLATE);
+        gable(g, o.x, y + H - 0.4, o.z, o.L * 0.9, Math.min(o.W * 0.7, 14), 6, o.ang, SLATE, BR);
+        const [rx, rz] = roadOf(m), f = faceTo(m.pts, rx, rz), a = Math.atan2(f.nz, f.nx); box(g, f.x - f.nx * 4, y, f.z - f.nz * 4, 10, H + 6, 12, a, BR);
+        box(g, f.x - f.nx * 4, y + H - 2, f.z - f.nz * 4, 10.2, 0.8, 12.2, a, STONE);
+        for (const [px, pz] of corners4({ x: f.x - f.nx * 4, z: f.z - f.nz * 4, c: Math.cos(a), s: Math.sin(a) }, 11, 0.95)) { cyl(g, px, y, pz, 1.6, H + 8, 8, BR, BR); cone(g, px, y + H + 8, pz, 1.7, 2.4, 8, SLATE, null, 0); }
       } else {   // the halls across the river and the rest: a big stone block, red tiles on its roof
         const H = 24; wallsOf(fac, m.pts, y, H, STONE, 4.4, true); flatRoof(rf, m.pts, y + H, [0.56, 0.32, 0.26]);
       }
@@ -401,6 +421,8 @@
       }
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
+      if (cutB) { const ob = obb(pts); if (Math.min(ob.L, ob.W) < 5) return;   // a sliver left between two legs of the race (the hairpin by the bridge): no house
+        for (const [cx, cz] of pts) { const nn = nrNear(cx, cz); if (nn.i >= 0 && nn.dd < 0.5) return; } }
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 40;
       const H = Hb > 3 ? Hb : small ? 4 + hk * 3 : kind === 5 ? 24 + hk * 8 : kind === 6 ? 22 + hk * 6 : kind === 1 ? 16 : 18 + hk * 8;
