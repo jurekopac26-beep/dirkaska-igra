@@ -1,304 +1,477 @@
 {
-  "id": "london",
-  "about": "London, Anglija (id london): a 1.9 km city lap through the centre, clockwise (no real race here: the direction chosen for the views, the clock tower ahead along the embankment): the start on Whitehall (northbound), right at Charing Cross by Trafalgar Square, down the avenue to the Thames, south along the embankment, right at Westminster Bridge along Bridge Street and right at Parliament Square back onto Parliament Street and Whitehall; generic buildings only (docs/nove-proge-1-0.md)",
-  "box": [
-    51.4935,
-    -0.142,
-    51.515,
-    -0.109
+ "id": "london",
+ "about": "London, Anglija (id london): a 6.9 km city lap through the centre, clockwise (no real race here: the route chosen for the views, variant C2 confirmed by the user, docs/proge/london-razlicica-c2.webp): the start on Whitehall (northbound), round Trafalgar Square by its west side and the north terrace (pedestrian today, closed for the race), east along the Strand, round Aldwych, down to the Thames and west along the embankment, inland by the avenue and the streets behind the riverside blocks, back to the embankment, over Westminster Bridge, a tight turn at its east end, south along the river's far bank, over Lambeth Bridge, north along Millbank, round Parliament Square by its west side, back onto Parliament Street and Whitehall; generic buildings only (docs/nove-proge-1-0.md)",
+ "box": [
+  51.482,
+  -0.162,
+  51.52,
+  -0.09
+ ],
+ "closed": true,
+ "route": [
+  [
+   51.5033,
+   -0.12622,
+   "Whitehall",
+   "start: Whitehall, northbound (the grid on Parliament Street behind it)"
   ],
-  "closed": true,
-  "route": [
-    [
-      51.5033,
-      -0.12622,
-      "Whitehall",
-      "start: Whitehall, northbound (the grid on Parliament Street behind it)"
-    ],
-    [
-      51.5042,
-      -0.12632,
-      "Whitehall",
-      ""
-    ],
-    [
-      51.5051,
-      -0.12662,
-      "Whitehall",
-      ""
-    ],
-    [
-      51.5059,
-      -0.12698,
-      "Whitehall",
-      ""
-    ],
-    [
-      51.5066,
-      -0.12728,
-      "Whitehall",
-      "two-way at its north end"
-    ],
-    [
-      51.50712,
-      -0.12742,
-      "Whitehall",
-      "Charing Cross, by Trafalgar Square"
-    ],
-    [
-      51.50724,
-      -0.1264,
-      "Northumberland Avenue",
-      "right at Charing Cross"
-    ],
-    [
-      51.507,
-      -0.1251,
-      "Northumberland Avenue",
-      ""
-    ],
-    [
-      51.50681,
-      -0.12408,
-      "Northumberland Avenue",
-      ""
-    ],
-    [
-      51.50662,
-      -0.1231,
-      "Northumberland Avenue",
-      ""
-    ],
-    [
-      51.5062,
-      -0.12262,
-      "Victoria Embankment",
-      "right onto the embankment (the railway bridge north of the junction)"
-    ],
-    [
-      51.5053,
-      -0.12298,
-      "Victoria Embankment",
-      ""
-    ],
-    [
-      51.5046,
-      -0.12324,
-      "Victoria Embankment",
-      ""
-    ],
-    [
-      51.50389,
-      -0.12344,
-      "Victoria Embankment",
-      ""
-    ],
-    [
-      51.50318,
-      -0.12366,
-      "Victoria Embankment",
-      ""
-    ],
-    [
-      51.50247,
-      -0.12386,
-      "Victoria Embankment",
-      ""
-    ],
-    [
-      51.50176,
-      -0.12403,
-      "Victoria Embankment",
-      ""
-    ],
-    [
-      51.50115,
-      -0.12402,
-      "Victoria Embankment",
-      "southbound carriageway to Westminster Bridge"
-    ],
-    [
-      51.50096,
-      -0.1247,
-      "Bridge Street",
-      "right at Westminster Bridge"
-    ],
-    [
-      51.50099,
-      -0.1256,
-      "Bridge Street",
-      ""
-    ],
-    [
-      51.5012,
-      -0.12622,
-      "Parliament Street",
-      "right at Parliament Square"
-    ],
-    [
-      51.502,
-      -0.1262,
-      "Parliament Street",
-      ""
-    ],
-    [
-      51.5027,
-      -0.1262,
-      "Parliament Street",
-      ""
-    ]
+  [
+   51.5066,
+   -0.12728,
+   "Whitehall",
+   ""
   ],
-  "prefer": [
-    "Whitehall",
-    "Parliament Street",
-    "Northumberland Avenue",
-    "Victoria Embankment",
-    "Bridge Street",
-    "Parliament Square",
-    "Westminster Bridge"
+  [
+   51.5079,
+   -0.1289,
+   "Trafalgar Square",
+   "west side"
   ],
-  "geoRoads": [
-    "Whitehall",
-    "Parliament Street",
-    "Parliament Square",
-    "Bridge Street",
-    "Trafalgar Square",
-    "Westminster Bridge",
-    "Charing Cross"
+  [
+   51.50826,
+   -0.12904,
+   "Trafalgar Square",
+   "NW corner"
   ],
-  "geoWater": [
-    "River Thames"
+  [
+   51.50848,
+   -0.1282,
+   "Trafalgar Square",
+   "north terrace (pedestrian today)"
   ],
-  "marks": [
-    [
-      "Urni stolp",
-      "Clock tower",
-      "tower",
-      [
-        "w123557148"
-      ]
-    ],
-    [
-      "Palača ob reki",
-      "Palace by the river",
-      "castle",
-      [
-        "r1567699"
-      ]
-    ],
-    [
-      "Južni stolp palače",
-      "Palace's south tower",
-      "tower",
-      [
-        "w367642689"
-      ]
-    ],
-    [
-      "Opatija",
-      "Abbey",
-      "church",
-      [
-        "w364313092"
-      ]
-    ],
-    [
-      "Cerkev ob opatiji",
-      "Church by the abbey",
-      "church",
-      [
-        "w54486345"
-      ]
-    ],
-    [
-      "Kupolasta dvorana",
-      "Domed hall",
-      "hall",
-      [
-        "w185101970"
-      ]
-    ],
-    [
-      "Steber na trgu",
-      "Column on the square",
-      "column",
-      [
-        "w150920358"
-      ]
-    ],
-    [
-      "Galerija ob trgu",
-      "Gallery on the square",
-      "museum",
-      [
-        "w4372002"
-      ]
-    ],
-    [
-      "Cerkev ob trgu",
-      "Church by the square",
-      "church",
-      [
-        "w30734422"
-      ]
-    ],
-    [
-      "Stražarnica",
-      "Guards' house",
-      "hall",
-      [
-        "w133153176"
-      ]
-    ],
-    [
-      "Dvorana na Whitehallu",
-      "Hall on Whitehall",
-      "hall",
-      [
-        "w140470549"
-      ]
-    ],
-    [
-      "Obok na trgu",
-      "Arch on the square",
-      "arch",
-      [
-        "r17074208"
-      ]
-    ],
-    [
-      "Kolo onkraj reke",
-      "Wheel across the river",
-      "wheel",
-      [
-        "w204068874"
-      ]
-    ],
-    [
-      "Palača onkraj reke",
-      "Hall across the river",
-      "hall",
-      [
-        "r1789966"
-      ]
-    ],
-    [
-      "Železniški most",
-      "Railway bridge",
-      "bridge",
-      [
-        "w184107136"
-      ]
-    ]
+  [
+   51.508604,
+   -0.1273444,
+   "Trafalgar Square",
+   "NE corner"
   ],
-  "places": [],
-  "osmStep": [
-    0.006,
-    0.006
+  [
+   51.50785,
+   -0.1269,
+   "Strand",
+   ""
   ],
-  "dist": {
-    "bld": 150,
-    "grid": 300,
-    "water": 300
-  }
+  [
+   51.5085,
+   -0.1245,
+   "Strand",
+   ""
+  ],
+  [
+   51.5105,
+   -0.1205,
+   "Strand",
+   ""
+  ],
+  [
+   51.5138,
+   -0.1178,
+   "Aldwych",
+   "the crescent"
+  ],
+  [
+   51.513,
+   -0.1152,
+   "Strand",
+   ""
+  ],
+  [
+   51.5122,
+   -0.1146,
+   "Arundel Street",
+   ""
+  ],
+  [
+   51.5113,
+   -0.114,
+   "Temple Place",
+   ""
+  ],
+  [
+   51.51,
+   -0.115,
+   "Victoria Embankment",
+   ""
+  ],
+  [
+   51.5092,
+   -0.1172,
+   "Victoria Embankment",
+   ""
+  ],
+  [
+   51.5072,
+   -0.1215,
+   "Victoria Embankment",
+   ""
+  ],
+  [
+   51.50668,
+   -0.1232,
+   "Northumberland Avenue",
+   ""
+  ],
+  [
+   51.50655,
+   -0.1235,
+   "Whitehall Place",
+   ""
+  ],
+  [
+   51.5057,
+   -0.12455,
+   "Whitehall Court",
+   ""
+  ],
+  [
+   51.5048,
+   -0.124,
+   "Horse Guards Avenue",
+   ""
+  ],
+  [
+   51.504,
+   -0.1234,
+   "Victoria Embankment",
+   ""
+  ],
+  [
+   51.5009,
+   -0.1215,
+   "Westminster Bridge",
+   ""
+  ],
+  [
+   51.50066,
+   -0.11731,
+   "Westminster Bridge Road",
+   ""
+  ],
+  [
+   51.50059,
+   -0.11643,
+   "Westminster Bridge Road",
+   "north carriageway"
+  ],
+  [
+   51.50094,
+   -0.11595,
+   "Addington Street",
+   ""
+  ],
+  [
+   51.50119,
+   -0.11612,
+   "Addington Street",
+   ""
+  ],
+  [
+   51.50094,
+   -0.11585,
+   "Addington Street",
+   ""
+  ],
+  [
+   51.50056,
+   -0.1162,
+   "Westminster Bridge Road",
+   "south carriageway"
+  ],
+  [
+   51.4985,
+   -0.1185,
+   "Lambeth Palace Road",
+   ""
+  ],
+  [
+   51.496,
+   -0.1195,
+   "Lambeth Palace Road",
+   ""
+  ],
+  [
+   51.4945,
+   -0.123,
+   "Lambeth Bridge",
+   ""
+  ],
+  [
+   51.496,
+   -0.1255,
+   "Millbank",
+   ""
+  ],
+  [
+   51.4985,
+   -0.1253,
+   "Abingdon Street",
+   ""
+  ],
+  [
+   51.50023,
+   -0.12693,
+   "Parliament Square",
+   ""
+  ],
+  [
+   51.50038,
+   -0.12753,
+   "Parliament Square",
+   ""
+  ],
+  [
+   51.50084,
+   -0.12749,
+   "Parliament Square",
+   "west side"
+  ],
+  [
+   51.50106,
+   -0.12712,
+   "Parliament Square",
+   ""
+  ],
+  [
+   51.50097,
+   -0.12646,
+   "Great George Street",
+   ""
+  ],
+  [
+   51.5022,
+   -0.12615,
+   "Parliament Street",
+   ""
+  ]
+ ],
+ "prefer": [
+  "Whitehall",
+  "Parliament Street",
+  "Strand",
+  "Lancaster Place",
+  "Savoy Street",
+  "Victoria Embankment",
+  "Westminster Bridge",
+  "Westminster Bridge Road",
+  "Lambeth Palace Road",
+  "Lambeth Bridge",
+  "Millbank",
+  "Abingdon Street",
+  "Parliament Square",
+  "Aldwych",
+  "Arundel Street",
+  "Temple Place",
+  "Trafalgar Square",
+  "Addington Street",
+  "Northumberland Avenue",
+  "Whitehall Place",
+  "Whitehall Court",
+  "Horse Guards Avenue",
+  "Great George Street"
+ ],
+ "geoRoads": [
+  "Abingdon Street",
+  "Aldwych",
+  "Bridge Street",
+  "Charing Cross",
+  "Great George Street",
+  "Horse Guards Avenue",
+  "Lambeth Bridge",
+  "Lambeth Palace Road",
+  "Millbank",
+  "Parliament Square",
+  "Parliament Street",
+  "Strand",
+  "Temple Place",
+  "Trafalgar Square",
+  "Westminster Bridge",
+  "Westminster Bridge Road",
+  "Whitehall",
+  "Whitehall Court",
+  "Whitehall Place"
+ ],
+ "geoWater": [
+  "River Thames"
+ ],
+ "marks": [
+  [
+   "Urni stolp",
+   "Clock tower",
+   "tower",
+   [
+    "w123557148"
+   ]
+  ],
+  [
+   "Palača ob reki",
+   "Palace by the river",
+   "castle",
+   [
+    "r1567699"
+   ]
+  ],
+  [
+   "Južni stolp palače",
+   "Palace's south tower",
+   "tower",
+   [
+    "w367642689"
+   ]
+  ],
+  [
+   "Opatija",
+   "Abbey",
+   "church",
+   [
+    "w364313092"
+   ]
+  ],
+  [
+   "Cerkev ob opatiji",
+   "Church by the abbey",
+   "church",
+   [
+    "w54486345"
+   ]
+  ],
+  [
+   "Kupolasta dvorana",
+   "Domed hall",
+   "hall",
+   [
+    "w185101970"
+   ]
+  ],
+  [
+   "Steber na trgu",
+   "Column on the square",
+   "column",
+   [
+    "w150920358"
+   ]
+  ],
+  [
+   "Galerija ob trgu",
+   "Gallery on the square",
+   "museum",
+   [
+    "w4372002"
+   ]
+  ],
+  [
+   "Cerkev ob trgu",
+   "Church by the square",
+   "church",
+   [
+    "w30734422"
+   ]
+  ],
+  [
+   "Stražarnica",
+   "Guards' house",
+   "hall",
+   [
+    "w133153176"
+   ]
+  ],
+  [
+   "Dvorana na Whitehallu",
+   "Hall on Whitehall",
+   "hall",
+   [
+    "w140470549"
+   ]
+  ],
+  [
+   "Obok na trgu",
+   "Arch on the square",
+   "arch",
+   [
+    "r17074208"
+   ]
+  ],
+  [
+   "Kolo onkraj reke",
+   "Wheel across the river",
+   "wheel",
+   [
+    "w204068874"
+   ]
+  ],
+  [
+   "Palača onkraj reke",
+   "Hall across the river",
+   "hall",
+   [
+    "r1789966"
+   ]
+  ],
+  [
+   "Železniški most",
+   "Railway bridge",
+   "bridge",
+   [
+    "w184107136"
+   ]
+  ],
+  [
+   "Cerkev v polkrogu",
+   "Church in the crescent",
+   "church",
+   [
+    "w25904232"
+   ]
+  ],
+  [
+   "Palača z dvoriščem",
+   "Palace with a courtyard",
+   "palace",
+   [
+    "r23096607"
+   ]
+  ],
+  [
+   "Obelisk ob reki",
+   "Obelisk by the river",
+   "obelisk",
+   [
+    "w297331784"
+   ]
+  ],
+  [
+   "Opečnata palača ob reki",
+   "Brick palace by the river",
+   "brick",
+   [
+    "r1403938"
+   ]
+  ]
+ ],
+ "places": [],
+ "osmStep": [
+  0.006,
+  0.006
+ ],
+ "dist": {
+  "bld": 150,
+  "grid": 300,
+  "water": 300
+ },
+ "allowWays": [
+  "2263970",
+  "1384040577",
+  "1384040579"
+ ],
+ "links": [
+  [
+   "3092290905",
+   "1637789493",
+   "Trafalgar Square"
+  ],
+  [
+   "1637789538",
+   "2726834627",
+   "Trafalgar Square"
+  ]
+ ]
 }
