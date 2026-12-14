@@ -464,3 +464,12 @@ Zgodovina; novejša odločitev je pred starejšo (npr. O-1-28, O-2-2 za število
 - **O-12-8** Konflikte čez dan osveži ena seja Združevanja (priprava), da so PR ob oknu pripravljeni.
 - **O-12-9** Nestabilne teste popravljamo, ne preskakujemo.
 - **O-12-10** Vrsta Actions: `concurrency` z `cancel-in-progress` po veji za `pull_request`; zastarele zagone prekličemo. Do 10 »Ready for review« na račun na dan; nadomešča UKAZ 1.45 točko 6 (4 na dan).
+
+## Odločitve 13. 12. 2026 (Matej; nadomeščajo starejše)
+
+- **O-13-1** »Avtov ne dodajamo več. Samo upgrejtamo«: odgovor na vprašanje 45 ali 50 avtov (#1302 zaprt). Na `main` je 46 avtov; začetih avtov (dihur, skobec, svizec, mroz, sova, jazbec; #1551, #1583, #1278) ne dokončujemo. Nadomešča »45 avtov (meja; začete dokončamo)«.
+- **O-13-2** Prednost imajo trki in gneča.
+- **O-13-3** Združevanje in nalaganje na `main` prevzame račun jure.kopac26 (okna 11.30, 17.30, 23.30, 3.30). partyslo ne zaganja sej Združevanje in ne združuje; seje za pripravo (spori, rdeč CI) PR pustijo pripravljene.
+- **O-13-4** Začeti progi Stavrovouni, Ciper (#1661) in El Castaño, Venezuela (#1701) se dokončata. Delo prevzame croatiadata (postavki 49 in 50 v `docs/zaloga-croatiadata.md`).
+- **O-13-5** »Vse do 1.0 izida«: vse nezamrznjene proge dosežejo oceno 1 (merilo `docs/dodelava-prog.md`) do izida 1.0 (1. 2. 2027), ne samo do 23. 12.
+- **O-13-6** »Trki in gneča; 30; avti, promet, avti v garaži to naj bo prioritetno delo«. Vrstni red: 1. rdeč `main`; 2. trki in gneča, 30 ur (#1391, #1595, #1596, #608, #1319, #1192); 3. »vsi avti naj se posodobijo«: vseh 46 avtov na `main` na raven kolibrija (#1077 je del tega), novih avtov ni; 4. izboljšave avtov; 5. promet (#1402) in regije; 6. garaža (#1508, #1514–#1516, #1520, #1556, #1583; pri #1699 najprej odločitev). #1583 je »Zbirka: garaža«: začeti avti iz nje se po O-13-1 odstranijo (zaloga croatiadata, postavke 36–38), garaža in izboljšava kolibri ostaneta. Velja tudi po 15. 12. (nadomešča O-28-3 za te teme). Organizira jure.kopac26 (tabla #382).
