@@ -2538,6 +2538,7 @@ const Core = (function () {
     oppA: 0.7, oppB: 1.5,   // the driver's opposite lock counts in full from a slide of oppB rear peak angles, not at all below oppA (a quick left-right is no opposite lock)
     absV: 2,           // the ABS works above this wheel speed (m/s; below it the wheels may lock, as on a car)
     tcMin: 0.35,       // the least slip the traction control leaves a driven wheel in a corner (in peak slips)
+    tcS: 0.5, tcY: 0.5,   // the lower levels' and the sliding style's traction control is fully theirs from this share of the steer or this side slip of the wheel (in peak slips; half the peak slip is 70 % of the tyre's side force); below, toward a straight, it closes to the level's tc0, tcB0
     spin0: 1.15, spinK: 0.5,                // Car.spin (smoke, the revs' flare, the AI's lift): the driven wheels' slip beyond spin0 peaks, by spinK
     lockV: 2.5, lockU: 0.3, lockT: 0.14,    // Car.lock (smoke, squeal): above lockV m/s a braked wheel turning slower than lockU of its speed, held lockT s (over the ABS's pulses)
     sq0: 0.75, sqK: 0.36,                   // Car.latR (squeal, skid marks, smoke): the tyres' slide beyond sq0 peak slips, by sqK: at 100 km/h the marks begin just past the peak, the squeal at about 1.2 peaks
@@ -2558,9 +2559,9 @@ const Core = (function () {
     // rate), bdMax the fastest growth they count (rad/s), tPd how fast they notice a pedal pressed (s)
     tHd: 0.05, bdMax: 3, tPd: 0.15,
     // Slog nove fizike: Drseč (Car.nvSl, the player's car only): a drift set-up. rho: the rear tyres hold that share of what the front
-    // ones hold in a steady corner (the tail lets go first and the car settles at a slide angle instead of pushing wide); rr: full steer
-    // asks for all the front tyres hold, whatever the level; tc: the rear driven wheels get that many times more slip before the
-    // traction control cuts the power; lv, by the level of the drift assist (nizka, srednja, visoka): the hands (x0, G, fo, yo as in
+    // ones hold in a steady corner (the tail lets go first and the car settles at a slide angle instead of pushing wide; on a straight
+    // they hold the car's own along, tcS, tcY above); rr: full steer asks for all the front tyres hold, whatever the level; tc: the rear
+    // driven wheels get that many times more slip before the traction control cuts the power (steered or sliding, as the levels' own); lv, by the level of the drift assist (nizka, srednja, visoka): the hands (x0, G, fo, yo as in
     // NV1A below: here the slide they leave alone is the drift itself, about 19, 11 and 5 degrees before the tyres' own balance adds
     // its part), att the slide beyond the steady one where the stability aid steps in (rad), kd how much slip along a rear driven wheel
     // keeps per slip across (the traction control leaves the throttle that much to hold a slide with)
@@ -2582,18 +2583,24 @@ const Core = (function () {
   // stability aid: the slide beyond the steady one it lets the car reach (rad), its yaw torque per rad beyond it and the most of it
   // (rad/s^2; a brake on one wheel gives a car about 4 to 8); tc, tcB the traction control: the driven wheels' slip (in peak slips) where
   // it starts to cut the power and the width over which it cuts all of it; ty how much of the tyre's side slip counts against that slip
-  // (1: in a corner the driven wheels get less slip and the tail stays in; 0.2: the tail can be steered out on the throttle); absR, absA
+  // (1: in a corner the driven wheels get less slip and the tail stays in; 0.2: the tail can be steered out on the throttle); tc0, tcB0
+  // the lower levels' traction control on a straight (their looser one is the driver's own foot, and a foot lets the driven wheels spin
+  // where the spin steers the car, not at the start: with the wheels straight and no side slip the limit is close to the tyre's peak,
+  // so a start costs a few hundredths of the pull and not a fifth, and opens to tc, tcB by NV1.tcS, tcY); absR, absA
   // the ABS: the braking slip (in peak slips) where a wheel's pressure is let go and where it is put back, absDn, absUp how fast (1/s),
   // absMin the least share of the pressure (nizka: a coarse ABS that lets a wheel lock for a moment and only ends a long lock-up: the
   // keys' and the touch pedals' brake is all or nothing, with no ABS at all every stop would be four locked wheels)
   const NV1A = [
-    { x0: 0.03, G: 0.2,  Gf: 0.6, tg: 0.9, fo: 1.05, yo: 0.12, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.55, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
-    { x0: 0.02, G: 0.45, Gf: 0.8, tg: 0.5, fo: 1.05, yo: 0.12, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.28, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
+    { x0: 0.03, G: 0.2,  Gf: 0.6, tg: 0.9, fo: 1.05, yo: 0.12, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.55, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  tc0: 1.2,  tcB0: 0.3, ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
+    { x0: 0.02, G: 0.45, Gf: 0.8, tg: 0.5, fo: 1.05, yo: 0.12, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.28, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  tc0: 1.05, tcB0: 0.2, ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
     { cs: 0.90, yf: 1.0, rr: 1.00, fx: 1.15, att: 0.05, k: 60, kM: 6.0, tc: 0.95, tcB: 0.15, ty: 1.0, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.1 },    // visoka (the AI's)
   ];
   // a tyre's force at combined slip r (in peak slips; the share of the peak force): a quarter sine up to the peak, then an exponential
   // fall to the sliding level tail
   const nv1G = (r, tail) => r <= 1 ? Math.sin(r * 1.5707963267948966) : tail + (1 - tail) * Math.exp((1 - r) / NV1.wd);
+  // the traction control's slip limit (in peak slips) at m (0: on a straight, 1: steered or sliding): from the level's straight one to its
+  // own (tc0 to tc; the high level has one only), in the sliding style the rear wheels' up to k times more (NV1.slide.tc)
+  const nv1Tc = (NA, k, m) => (NA.tc0 ? NA.tc0 + (NA.tc - NA.tc0) * m : NA.tc) * (1 + (k - 1) * m);
   // a car's own numbers of step 1 (kept on the car, Car.nv1.c; worked out again when its grip or its model changes: the garage's parts,
   // applyDeli). mu from the class's span by the car's own grip number, times what the car has gained or lost against its stock number (the
   // tyre upgrades, the weight class); h never more than lets the car slide before it would lift its inner wheels; bias: the brakes' front
@@ -4029,9 +4036,13 @@ const Core = (function () {
       const CX = _n1cx, CY = _n1cy, ZL = _n1z;
       ZL[0] = zFd + dFl; ZL[1] = zFd - dFl; ZL[2] = zRd + dRl; ZL[3] = zRd - dRl;
       let sCX = 0, sCY = 0;
+      // (the sliding style's rear tyres hold less, balR: across always, along only once the car is steered or the wheel slides sideways,
+      // taken in the wheels' loop below; here, and so on a straight, they hold the car's own along: the style costs nothing at the start
+      // or on the brakes. kxS: the car's own rear grip over the style's)
+      const kxS = sld ? C.balR / balR : 1;
       for (let k = 0; k < 4; k++) {   // each tyre's peak force along and across (N): its grip falls gently as its load grows (C.n), a lightly loaded one gains T.lsMax at most
         const z = ZL[k], q = C.mu * wg * Math.min(T.lsMax, Math.pow(Math.max(z, 1) / zN, -C.n)) * z * (k > 1 ? balR : 1);
-        CY[k] = q * LT[k]; CX[k] = q * C.kx * TR[k]; f[12 + k] = z; sCX += CX[k]; sCY += CY[k];
+        CY[k] = q * LT[k]; CX[k] = (sld && k > 1 ? q * kxS : q) * C.kx * TR[k]; f[12 + k] = z; sCX += CX[k]; sCY += CY[k];
       }
       // ---- the demand: a path rate (the steer x its cap, as cs), and the wheels turned as far as the car's steady model needs for it ----
       const v = Math.max(spd, 0.5);
@@ -4079,6 +4090,10 @@ const Core = (function () {
       const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
       const yK = lo * (1 - gl), lowGrip = 1 - lo;
       const braking = bF > 0.02, kT = lchK * C.tU, tcR = NA.tc * (sld ? sld.tc : 1);   // (tcR: the rear wheels' slip where the traction control starts, in peak slips)
+      // (the lower levels and the sliding style: the looser traction control is the driver's own foot, and a foot lets the wheels spin
+      // where the spin steers the car, not on a straight. tcM: how far the steer alone opens it, 0 to 1; -1 the high level in the usual
+      // style, the AI's too: one limit everywhere, as it was)
+      const tcM = NA.tc0 || sld ? Math.min(1, Math.abs(s) / T.tcS) : -1;
       // (the drive: the game's air drag is several times a real body's and its engines are stronger to match, T.airK. The engine's force
       // that only balances that surplus of air, fAir, acts on the body; the tyres carry the rest, the drive a car with a real body's drag
       // needs: else holding 160 km/h alone would take a quarter of the driven tyres' grip, move a tenth of the front wheels' load to the
@@ -4109,7 +4124,13 @@ const Core = (function () {
           W[0] = f[k]; W[1] = vxw; W[2] = sy; W[3] = CX[k] * C.bU; W[4] = share > 0 ? CX[k] * kT : CX[k];
           W[5] = 1 / (kp * Math.max(avx, T.vRef)); W[6] = (share > 0 ? C.mwD : C.mwU) / dt; W[7] = disc + share * Feb;
           W[8] = PdW * share; W[9] = Fc * share; W[10] = C.vC;
-          W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, (front ? NA.tc * NA.tc : tcR * tcR) - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tcB; W[13] = C.tail;   // (the traction control: in a corner it leaves the wheel less slip along, by the aids' level)
+          if (tcM < 0) { W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, (front ? NA.tc * NA.tc : tcR * tcR) - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tcB; }   // (the traction control: in a corner it leaves the wheel less slip along, by the aids' level)
+          else {   // (the same, its limit from the straight's, tc0 and tcB0, to the level's own as the steer or this wheel's side slip grows)
+            const mT = Math.max(tcM, Math.min(1, Math.abs(sy) / T.tcY)), tW = nv1Tc(NA, sld && !front ? sld.tc : 1, mT);
+            W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, tW * tW - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tc0 ? NA.tcB0 + (NA.tcB - NA.tcB0) * mT : NA.tcB;
+            if (sld && !front) { const cq = 1 + (1 / kxS - 1) * mT; W[3] *= cq; W[4] *= cq; }   // (the sliding style's rear tyres: along too they hold the style's share by the same measure, the steer or this wheel's side slip)
+          }
+          W[13] = C.tail;
           if (sld && !front) { const sk = HN.kd * Math.abs(sy); if (sk > W[11]) W[11] = sk; }   // (the sliding style: a rear wheel already sliding sideways keeps its spin, the throttle holds the slide; front driven wheels would only push wide)
           const u = nv1Wheel();
           const sx = (u - vxw) * W[5], r = Math.sqrt(sx * sx + sy * sy), gg = r > 1e-9 ? nv1G(r, C.tail) / r : 0;
@@ -4197,7 +4218,7 @@ const Core = (function () {
       this.csAn = FyT / m; this.csAT = bSS;   // (the AI: its throttle eases off only past the steady slide, aiControl)
       this.drift = sstep(0.1, 0.45, aB);
       const spL = lchK < 1 ? 1 / lchK - 1 : 0;   // (a start gone wrong, LAUNCH: the driven wheels spin away, whatever the traction control does)
-      this.spin = thr > 0.2 && grounded ? ((fwd ? clamp((sxD - T.spin0) * T.spinK, 0, 2) : Math.min(1, spinB) * Math.max(0, tcR + NA.tcB - T.spin0) * T.spinK) + spL) * (M.spinK || 1) : 0;
+      this.spin = thr > 0.2 && grounded ? ((fwd ? clamp((sxD - T.spin0) * T.spinK, 0, 2) : Math.min(1, spinB) * Math.max(0, (tcM < 0 ? tcR + NA.tcB : nv1Tc(NA, sld ? sld.tc : 1, tcM) + (NA.tc0 ? NA.tcB0 + (NA.tcB - NA.tcB0) * tcM : NA.tcB)) - T.spin0) * T.spinK) + spL) * (M.spinK || 1) : 0;
       this.lock = grounded && ((hb > 0.5 && spd > 4) || f[24] > 0) ? 1 : 0;
       const sR = fwd && grounded ? Math.atan(0.5 * (Math.abs(f[6]) + Math.abs(f[7]))) : 0, sFo = fwd && grounded ? Math.atan(0.5 * (Math.abs(f[4]) + Math.abs(f[5]))) : 0;
       const nS = Math.max(Math.max(aB, sR) / C.aR, 0.9 * sFo / C.aF);   // the tyres' slide in peak slips: the rear's or the body's; the fronts' counts a little less (they howl when the car ploughs on)
