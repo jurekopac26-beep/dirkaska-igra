@@ -16,7 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.78, kv: 1.95, rmin: 5.6 },
     csp: { bx: 0.14, coast: -0.04, thr: 0.02, liftP: 0.08, pwr: 0.12, out: 1.2, turn: 0.9, w: 0.95, tv: 1.3 },
     stats: { power: 10, grip: 8, weight: 1, drift: 9 },
-    price: 110000, pk: 'open', field: ['mroz'],
+    price: 110000, pk: 'open', field: ['mroz'], fieldN: 9, fill: ['pescenjak'],   // (a bigger race: 9 of its own, the rest a shorter off-roader, as TUR's: 99 long pickups do not fit an open road's finish, tests/rivals-n.test.js)
     snd: { kind: 'ev', hz: 0.75, loud: 1.0 },
     expect: { t100: [3.05, 3.45], vmax: [189, 203], latG: [2.25, 2.35], d100: [25.0, 26] },   // (measured 3.25 / 196 / 2.30 / 25.9)
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
