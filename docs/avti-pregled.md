@@ -35,7 +35,7 @@ Stanje 4. 12. 2026 (`main` `69ea2be`, odprti PR ta dan); cilj 5. 12. znižan s 5
 | #1293 | VOLK RS | sportni | osnutek, CI preklican |
 | #1278 | JAZBEC R | sportni | ni osnutek, CI preklican / v vrsti |
 | #1276 | KONDOR GT | super | ni osnutek, CI preklican / v vrsti |
-| #1173 | VRTINEC, BIVOL, ŽERJAV, FENIKS, VIHAR | tovornjaki | osnutek, CI zelen; čaka »ok« na slike; v sporu z #685 |
+| #1173 | VRTINEC, BIVOL, ŽERJAV, FENIKS, MAMUT (prej VIHAR; 14. 12. preimenovan zaradi VIHAR V8) | tovornjaki | 14. 12.: dokončanje za `main` (odločitev uporabnika 14. 12.), jure.kopac26 |
 | #685 | TITAN AVTOVOZ, KRILO VETRNICE, HRAST, LASTOVKA, GASILEC | tovornjaki | osnutek, CI preklican; v sporu z #1173 |
 
 ## Predlog vrstnega reda
