@@ -7,7 +7,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
-| Zürich, Švica: zelena trasa (odločitev 14. 12., `docs/proge/zurich-zelena.webp`) čez Walchebrücke in Quaibrücke, 7,0 km; proga odmrznjena | jure.kopac26 | `dodelava/zurich-limmat` | osnutek | narejeno, čaka Združevanje |
+| Zürich, Švica: zelena trasa (odločitev 14. 12., `docs/proge/zurich-zelena.webp`) čez Walchebrücke in Quaibrücke, 7,0 km; proga odmrznjena; stranske ulice do 150 m po OSM | jure.kopac26 | `dodelava/zurich-limmat` | #1757 osnutek | narejeno, testi zeleni, čaka Združevanje |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
 | Popravek rdečega `main` 78a75f7: `greatalpine.test.js` policija (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/greatalpine-promet-12-12` | #1746 | v delu 12. 12. |
 | Popravek rdečega `main` 31063c3: `police.test.js` (promet vozila #1649 zadržijo patrulje) | partyslo | `popravek/rdec-main-12-12` | #1745 | v delu 12. 12. |
