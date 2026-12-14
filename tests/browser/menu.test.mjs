@@ -23,6 +23,14 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ready(page);
     const t = await ev(page, 'return { tiles: [...root.querySelectorAll(".tile b")].map(e => e.textContent), small: [...root.querySelectorAll(".tsmall span")].map(e => e.textContent), sub: root.querySelector(".t-single small").textContent, logo: root.querySelector(".logo").textContent };');
     T.check('the title: Single race, Multiplayer, Career; Settings and Leaderboard; the logo', JSON.stringify(t.tiles) === '["SINGLE RACE","MULTIPLAYER","CAREER"]' && t.small.includes('Settings') && t.small.includes('Leaderboard') && /REAL ROADS ATLAS\s*RACING GAME/i.test(t.logo), JSON.stringify(t));
+    {   // Full screen: not in the row of small buttons any more but the blue icon in the top right corner, a tap on and a tap off (the user, 14. 12. 2026)
+      const corner = 'const b = root.querySelector(".fs-corner"); if (!b) return null; const q = b.getBoundingClientRect(), hit = root.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return { on: b.classList.contains("on"), pressed: b.getAttribute("aria-pressed"), fs: !!document.fullscreenElement, top: Math.round(q.top), right: Math.round(innerWidth - q.right), w: Math.round(q.width), hit: !!hit && hit.closest(".fs-corner") === b, bg: getComputedStyle(b).backgroundImage };';
+      await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.animationName === 'scr-in').map(a => a.finished.catch(() => 0))));   // (the screen's entry, scr-in: +8 px from below until it ends)
+      const c0 = await ev(page, corner);
+      const tap = async () => { const ch = page.evaluate(() => new Promise(r => { document.addEventListener('fullscreenchange', () => setTimeout(r, 80), { once: true }); setTimeout(r, 5000); })); await page.click('.fs-corner >> visible=true'); await ch; return ev(page, corner); };
+      const c1 = c0 && await tap(), c2 = c1 && await tap();
+      T.check('the title: no "Full screen" among the small buttons; the blue corner icon top right (within 12 px of the edges, ≥ 40 px, on top), a tap turns full screen on (corners in), another off', !t.small.includes('Full screen') && !!c0 && !c0.on && c0.top <= 12 && c0.right <= 12 && c0.w >= 40 && c0.hit && /rgb\(59, 149, 255\)/.test(c0.bg) && c1.fs && c1.on && c1.pressed === 'true' && !c2.fs && !c2.on && c2.pressed === 'false', JSON.stringify({ small: t.small, c0, c1, c2 }));
+    }
     // (the game's track here Jezero, hidden behind NEUPORABNO: the title shows the first real one of Circuit race, the default mode, instead)
     const first = 'const id = Menu.debug().list[0], d = Core.TRACKS.find(x => x.id === id) || {}, full = (d.en || {}).name || d.name || "", k = full.lastIndexOf(", "); return { id, name: k > 0 ? full.slice(0, k) : full, real: !d.test && !d.pending, race: (d.modes || [d.timeTrial ? "tt" : "race"]).includes("race"), game: __game.S.track };';
     const f = await ev(page, first);

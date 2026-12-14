@@ -279,6 +279,13 @@ svg { display: block; }
 .logo.small .l1 { font-size: clamp(30px, 8.8vw, 44px); }   /* (the name on one line where it fits, else REAL ROADS / ATLAS) */
 .logo.small .l2 { font-size: clamp(20px, 6vw, 28px); margin-top: 4px; box-shadow: 4px 4px 0 var(--chalk); }
 .t-me { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+/* Full screen: the blue icon in the top right corner (fsCorner), above the panel; corners out = turn on, corners in = turn off */
+.fs-corner { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 6; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border-radius: 11px; border: 1.5px solid rgba(255, 255, 255, .55); background: linear-gradient(180deg, #3b95ff, #1560d8); box-shadow: 0 3px 0 #0b3c8f, 0 6px 16px rgba(0, 0, 0, .45); cursor: pointer; }
+.fs-corner:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b3c8f, 0 3px 8px rgba(0, 0, 0, .4); }
+.fs-corner svg { width: 24px; height: 24px; pointer-events: none; }
+.fs-corner .shr, .fs-corner.on svg:first-child { display: none; }
+.fs-corner.on .shr { display: block; }
+#s-title .t-me { margin-right: 52px; }
 .t-me small { font: 700 italic 12.5px/1 var(--f-ui); color: #fff; background: rgba(8, 12, 20, .72); padding: 5px 8px; border-radius: 8px; white-space: nowrap; }
 .t-menu { position: absolute; left: 14px; right: 14px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
 .t-menu.title-panel { left: 12px; right: 12px; bottom: 12px; padding: 12px 12px 12px 22px; }
