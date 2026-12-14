@@ -3,8 +3,8 @@
    the flag points at the corners as FIA Appendix H has them (two marshals in orange overalls, not the flags' yellow or red;
    two 6 kg fire extinguishers, a broom and a shovel), and the club paddock past the pit building's (plain white canopies, a van and an
    open car trailer under each). Option B adds the intervention car (white, an amber beacon) across from the pit exit and a few people with folding
-   chairs on the grass banks; option C only the flag points. A is the default (closest to the sources: docs/vprasanja.md, »Silkeborg: dan
-   dirke«); ?skdan=B or ?skdan=C picks the others for the pictures (tools/shot.mjs --q). No lettering, no emblems, no names. Everything is
+   chairs on the grass banks; option C only the flag points. B is the default (the user's choice 14. 12. on the Odločitve page, »Silkeborg: dan
+   dirke«); ?skdan=A or ?skdan=C picks the others for the pictures (tools/shot.mjs --q). No lettering, no emblems, no names. Everything is
    static scenery in the builder's chunks (no new material, no new draw call) and stands beyond the barrier line (more than 2.5 m past it,
    never on the pit lane): out of the cars' reach, nothing here collides. Own random stream: the builder's is not drawn from. */
 (function () {
@@ -14,7 +14,7 @@
 
   World.ext.silkeborgDan = function ({ scen, exclPush, excluded, CR }) {
     const { box, cyl, cone, parkedCar, crowdPut, nrGround, nrSlope, rng } = API, T = API.T, def = T.def, L = T.len, R = rng(7321);
-    let V = 'A'; try { const q = new URLSearchParams(location.search).get('skdan'); if (/^[ABC]$/.test(q || '')) V = q; } catch (e) { /* no address: A */ }
+    let V = 'B'; try { const q = new URLSearchParams(location.search).get('skdan'); if (/^[ABC]$/.test(q || '')) V = q; } catch (e) { /* no address: B */ }
     const st = { var: V, points: 0, marshals: 0, canopies: 0, rescue: 0, fans: 0, at: [] };   // (at: where each canopy and the car stand, metres along the track, for the pictures)
     const ORANGE = [0.98, 0.45, 0.08], RED = [0.78, 0.08, 0.07], DARK = [0.16, 0.16, 0.18], WOOD = [0.6, 0.47, 0.3], STEEL = [0.62, 0.64, 0.66], WHITE = [0.94, 0.94, 0.93];
     const AMBER = [1, 0.62, 0.1], CHAIRS = [[0.2, 0.32, 0.6], [0.3, 0.46, 0.3], [0.5, 0.5, 0.52], [0.6, 0.18, 0.16]];
