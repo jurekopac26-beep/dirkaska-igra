@@ -49,6 +49,12 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     1 / kmax >= 12 && Math.abs(dk - t8) < 40 && T.k[ik] > 0 && legs >= 17, `tightest radius ${(1 / kmax).toFixed(1)} m at ${Math.round(dk)} m (Turn 8 at ${Math.round(t8)} m), nearest legs ${legs.toFixed(1)} m`);
   check('track: the 13 corners\' apexes (def.turns: the boards and the marshals by them) each on the road, in their order round the lap',
     def.turns.length === 13 && def.turns.map(([x, z]) => near(x, z)).every((q, k, a) => q.off < 6 && (k === 0 || q.d > a[k - 1].d)));
+  // the time trial's turn counter (def.turnNos, OVINEK n/13 in js/game.js): Turns 1-13 in their order, each counted from no more than
+  // 120 m before its apex and not after it, never before the turn ahead of it
+  const L = typeof def.turnNos === 'function' ? def.turnNos(T) : [], ap = def.turns.map(([x, z]) => near(x, z).d);
+  check('track: the turn counter of a time trial (def.turnNos): Turns 1-13 in their order round the lap, each from its bend\'s entry up to its apex',
+    L.length === 13 && L.every((o, k) => o.n === k + 1 && o.s - T.startS <= ap[k] && ap[k] - (o.s - T.startS) <= 120 && (k === 0 || o.s - T.startS > ap[k - 1])),
+    L.map(o => `${o.n}:${Math.round(o.s - T.startS)}`).join(' '));
 }
 // 3. the heights: a plateau about 100 m above the sea, 5-10 m from the lowest to the highest, nowhere steeper than 3 %; the main straight an
 // even gentle slope (the pits and the big grandstand beside it: under 1.5 % from 200 m before the start line to 330 m after it)
@@ -80,7 +86,23 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
   let farIn = 0; for (const [a, b, sd] of def.stands) for (let d = a; d <= b; d += 5) { const i = T.idx(T.startS + d); if ((sd > 0 ? T.br[i] : T.bl[i]) < 9) farIn++; }
   check('scenery: terrain and land cover 300 m and more round the whole track; 5 grandstands (' + names + '), BATANGAS roofed, each behind its barrier 9 m or more from the centre line; 15 buildings or more (OSM), no sea',
     inGrid(def.dem) && inGrid(def.lc) && def.stands.map(s => s[7]).join() === names && roofed === 'BATANGAS' && !farIn && sk.bld.length / 6 >= 15 && !sk.sea, `${sk.bld.length / 6} buildings, roofed ${roofed}, ${farIn} stand places nearer`);
-  check('scenery: the hills and the mountains on the horizon (def.far, 10 rings to 11.5 km)', def.far && def.far.r.length === 10 && def.far.r[9] === 11500);
+  check('scenery: the hills and the mountains on the horizon (def.far, 10 rings to 11.5 km)', def.far && def.far.r.length >= 10 && def.far.r[9] === 11500);
+  { // the outer horizon (tools/batangas/obzorje.py, Copernicus GLO-30): 7 more rings to 50 km at 10 m steps; the highest mountain to the
+    // north-east (about 2160 m, azimuth about 40 degrees, 33-40 km) and the sea (0 m) to the east (azimuth 80-100 degrees) from 27 km out
+    const F = def.far, b = Buffer.from(F.b64, 'base64'), H = (k, a) => F.lo + b[k * F.na + (a % F.na)] * (F.steps ? F.steps[k] : F.step);
+    let top = 0, topAz = 0, sea = 0; for (let k = 10; k < (F.r || []).length; k++) for (let a = 0; a < F.na; a++) { const h = H(k, a), az = a * 360 / F.na;
+      if (h > top) { top = h; topAz = az; } if (F.r[k] >= 27000 && az >= 80 && az <= 100 && h === 0) sea++; }
+    check('scenery: the outer horizon (17 rings to 50 km, 10 m steps beyond 11.5 km): the mountains to the north-east over 2000 m, the sea to the east',
+      F.r.length === 17 && F.r[16] === 50000 && F.steps && F.steps.length === 17 && F.steps[16] === 10 && b.length === 17 * F.na && top > 2000 && topAz >= 30 && topAz <= 50 && sea >= 20,
+      `highest ${top} m at ${topAz}°, ${sea} sea bins east`);
+  }
+  { // the canopy's height (def.sk.ch: Meta / WRI on 32 m cells, the groves' and the plantations' trees as tall as it): round the whole track,
+    // the trees of the plateau mostly 4-16 m (mangoes, palms, bamboo), none over 32 m
+    const c = sk.ch, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', h = c ? [...c.s].map(q => A.indexOf(q) / 2) : [], t = h.filter(v => v >= 5);
+    const mid = t.slice().sort((a, b) => a - b)[t.length >> 1] || 0;
+    check('scenery: the canopy\'s height on 32 m cells (Meta / WRI) round the whole track, its trees\' middle height 6-14 m',
+      !!c && c.s.length === c.nx * c.nz && h.every(v => v >= 0) && inGrid(c) && t.length > 300 && mid >= 6 && mid <= 14, c ? `${c.nx} x ${c.nz}, ${t.length} cells with trees, middle ${mid} m` : 'none');
+  }
   const ways = (S) => { let nr = 0, np = 0, inb = 0, short = 0; for (let k = 0; k < S.length;) { const m = S[k]; nr++; if (m < 2) short++;
     for (let q = 0; q < m; q++) { const qq = near(S[k + 1 + q * 2], S[k + 2 + q * 2]); np++; if (Math.abs(qq.lat) < (qq.lat > 0 ? T.br[qq.i] : T.bl[qq.i])) inb++; } k += 1 + m * 2; } return { nr, np, inb, short }; };
   const sv = ways(sk.svc);
@@ -88,6 +110,18 @@ const near = (x, z) => { const i = T.nearestIdx(x, z); return { i, d: dS(i * T.d
     sv.nr >= 3 && !sv.short && sv.inb / sv.np <= 0.25, `${sv.nr} roads, ${sv.np} points, ${sv.inb} inside the barriers`);
   const words = JSON.stringify([def.name, def.desc, def.en, def.names, def.stands.map(s => s[7])]);
   check('names: only places and plain descriptions (no name of the circuit, its races or sponsors)', !/racing circuit|raceway|formula|grand prix|\bgp\b|superbike|karting|speedway/i.test(words));
+}
+// 5b. the sounds by the road (js/sfx-okolje.js): its climate by the place (GEO has not Batangas: PLACE), the latitude of OSM's start node
+// (tools/batangas/config.json) and the altitude of the road's lowest point (the line's 103.4 m and BT_H): the tropics, the crickets and the
+// cicadas (without it 45° and 300 m: hardly any)
+{
+  const fs = require('fs'), path = require('path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'sfx-okolje.js'), 'utf8');
+  const m = /batangas: \[(-?[\d.]+), (\d+)\]/.exec(src.match(/const PLACE = \{[^\n]*\}/)[0] || '');
+  const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'batangas', 'config.json'), 'utf8'));
+  const lat = cfg.route[0][0], lo = 103.4 + Math.min(...def.elev.map(e => e[1]));
+  check('sounds by the road: Batangas in PLACE, the latitude of the start node within 0.01°, the lowest point\'s altitude within 3 m',
+    !!m && Math.abs(+m[1] - lat) < 0.01 && Math.abs(+m[2] - lo) < 3, m ? `${m[1]}°, ${m[2]} m (start ${lat}°, lowest ${lo.toFixed(1)} m)` : 'missing');
 }
 // 6. a whole race: 12 AI and the player on the autopilot, 2 laps, everyone to the finish without a rescue; in the rain 10-25 % slower (a third less grip in the wet: docs/dez-sneg.md)
 const race = (rain) => {
