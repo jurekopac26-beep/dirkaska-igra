@@ -87,7 +87,8 @@ try {
   const tap = await page.evaluate(async () => {
     const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="club"]');
     b.click(); const t0 = performance.now();
-    while (!(MenuAtlas._R().near > 0) && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
+    // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
+    while (!(MenuAtlas._R().near > 0 && !MenuAtlas._R().moving && MenuAtlas._R().calls <= 4) && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
     await new Promise(q => setTimeout(q, 400));
     const over = !!el.querySelector('.atl-over'), txt = (el.querySelector('.atl-over') || {}).textContent || '', r = MenuAtlas._R();
     const near = { verts: r.near, calls: r.calls, cls: el.classList.contains('near'), lazy: !!window.AtlasBlizu };

@@ -4,7 +4,7 @@
    the serpentine to the open roads' top, the snowy hairpins on the right), the lake, the river through its gorge to the sea, the two
    highways with their roundabouts and the bridge, the railway, the circuit, the places' buildings, the forests in groups.
    No words in the world: the names are the capsules (js/kariera-atlas-zemljevid.js). window.AtlasSvet = { build(T3, scene), PLACES, at(id),
-   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 8 draw calls, ~210 thousand vertices drawn (every instance: 10 thousand firs), ~45 thousand
+   CAM, toWorld, KAT, vrstaProge, kategorija, KRIZISCE }; 14 draw calls, ~176 thousand vertices drawn (10 thousand firs in 4 strips near/far, far ones 3-sided; shadows baked into the ground), ~45 thousand
    in the geometries (each once); the places stand on the land (no slabs). x across, z towards the camera, y up */
 (function () {
   'use strict';
@@ -63,7 +63,7 @@
   /* the land's fields on a grid of the plan's pixels (built once): the height, the sun's light with the mountains' shadows, the masks.
      H, the ground's mesh and its picture (groundTex) all read this grid */
   const U0 = -560, U1 = 2480, V0 = -420, V1 = 1400, GU = 304, GV = 228, SUN = [-.78, .5, .37];
-  let F = null, TEX = null, MG = null;
+  let F = null, TEX = null, TEX0 = null, MG = null;   // (TEX0: the ground's picture before the shadows, bake)
   // the ground mesh's own rows (the plan's pixels: the mountains' closer) and its height at a footprint pixel
   const MNU = 168, VS = []; for (let v = V0; v < 60; v += 32) VS.push(v); for (let v = 60; v < 500; v += 8) VS.push(v); for (let v = 500; v <= V1; v += 50) VS.push(v);
   function meshH(u, v) {
@@ -174,7 +174,7 @@
         d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
       }
     }
-    TEX = new T3.DataTexture(d, TW, TH, T3.RGBAFormat); TEX.magFilter = T3.LinearFilter; TEX.minFilter = T3.LinearMipmapLinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = 4; TEX.needsUpdate = true;
+    TEX = new T3.DataTexture(d, TW, TH, T3.RGBAFormat); TEX.magFilter = T3.LinearFilter; TEX.minFilter = T3.LinearMipmapLinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = 2; TEX.needsUpdate = true;
     return TEX;
   }
   // the roads' picture: eight bands across (the profile in a band's 6..26 of 32 px), repeated along the road
@@ -257,12 +257,12 @@
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * cols + i, b = a + 1, c = a + cols, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setIndex(idx);
     const fog = scene.fog || { color: new T3.Color(0x3d4a5a), near: 250, far: 600 }, G = (x) => Number(x).toFixed(6);
-    const shdU = { value: null };   // (the soft shadows of the trees and the buildings on the ground: shadowTex, filled at the end of the build)
+    const gtx = groundTex(T3);   // (the soft shadows of the trees and the buildings: baked into it at the end of the build (shadowTex), one picture looked up, not two: the phone's limit, 14. 12.)
     add(new T3.Mesh(g, new T3.ShaderMaterial({
-      uniforms: { map: { value: groundTex(T3) }, shd: shdU, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
-      vertexShader: 'varying vec2 vP; varying float vD, vY; void main() { vP = position.xz; vY = position.y; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform sampler2D map, shd; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float rz = vP.y - ' + G(CZ) + ', ry = vY - ' + G(CY) + ', cy = ry * ' + G(CS) + ' - rz * ' + G(SN) + ', cz = -ry * ' + G(SN) + ' - rz * ' + G(CS) +
-        '; vec2 p = vec2((vP.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; c *= mix(vec3(.4, .46, .6), vec3(1.), texture2D(shd, tq).r); float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY);\n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
+      uniforms: { map: { value: gtx }, fogC: { value: fog.color }, fogN: { value: fog.near }, fogF: { value: fog.far } },
+      vertexShader: 'varying vec2 vP; varying float vD, vY; varying vec3 vH; void main() { vP = position.xz; vY = position.y; float rz = position.z - ' + G(CZ) + ', ry = position.y - ' + G(CY) + '; vH = vec3(position.x, ry * ' + G(CS) + ' - rz * ' + G(SN) + ', -ry * ' + G(SN) + ' - rz * ' + G(CS) + '); vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform sampler2D map; uniform vec3 fogC; uniform float fogN, fogF; varying vec2 vP; varying float vD, vY; varying vec3 vH; float hs(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); } void main() { float cy = vH.y, cz = vH.z' +
+        '; vec2 p = vec2((vH.x / (cz * ' + G(TY * AS) + ') + 1.) * 960., (1. - cy / (cz * ' + G(TY) + ')) * 540.); vec2 tq = vec2((p.x - ' + G(U0) + ') / ' + G(U1 - U0) + ', (p.y - ' + G(V0) + ') / ' + G(V1 - V0) + '); vec3 c = texture2D(map, tq).rgb; float dt = ns(vec2(vP.x * .9 + vP.y * .4, vY * 1.6 - vP.y * .5)) * .6 + ns(vec2(vP.x * 2.6, vY * 3.4 + vP.y * 2.1)) * .4; c *= 1. + (dt - .5) * .05 * smoothstep(3., 9., vY);\n#ifdef TONE_MAPPING\nc = toneMapping(c);\n#endif\ngl_FragColor = vec4(mix(c, fogC, smoothstep(fogN, fogF, vD)), 1.); }',
     })), null, 1);
     // the mesh's own height at a world point (the roads lie on the mesh, not on the finer grid)
     const Hm = (x, z) => {
@@ -445,19 +445,35 @@
     for (let t = 0; n < NR && t < 4000; t++) tree(lerp(-300, 2200, rnd()), lerp(360, 1300, rnd()));
     round.count = n; add(round, n);
     // the firs: the mountains' forests, by the same cover as the ground's picture (up the slopes to the tree line, off the faces and the open massif)
+    /* drawn cheaply (the phone's limit, 14. 12.): the firs in KS strips across the map, each culled when the camera does not see it (its own
+       bounding sphere), and the far ones (beyond FAR from the camera's middle, the fog's own) as a 3-sided cone: on a phone a few pixels tall */
     const cg = new T3.ConeGeometry(1, 1, 5, 1, true); cg.translate(0, .5, 0); shadeY(T3, cg, 0, 1, .55, 1.25);   // (a fir: dark at its foot, its tip in the light)
-    const NP = 10000, pines = new T3.InstancedMesh(cg, lam({ color: 0xffffff, vertexColors: true }), NP); pines.frustumCulled = false;
-    let m = 0;
-    for (let t = 0; m < NP && t < 90000; t++) {
+    const cf = new T3.ConeGeometry(1, 1, 3, 1, true); cf.translate(0, .5, 0); shadeY(T3, cf, 0, 1, .55, 1.25);   // (a far fir)
+    const NP = 10000, KS = 4, FAR = 260, PIN = [];
+    for (let t = 0; PIN.length < NP && t < 90000; t++) {
       const u = lerp(-420, 2340, rnd()), v = lerp(120, 480, rnd()), hh = bil(f.h, u, v), c = cover(u, v, hh, bil(f.sl, u, v), bil(f.mm, u, v), bil(f.ob, u, v), bil(f.sb, u, v));
       if (c.fa < .35 || rnd() > c.fa * 1.2 || bil(f.rd, u, v) < 20 || bil(f.sd, u, v) > -8 || bil(f.lk, u, v) < 1.2 || onDio(u, v)) continue;
       const sp = scr(u, v, hh); if (ROADS.some(r => segD(sp[0], sp[1], r.p) < 9) || PLACES.some(p => Math.hypot(p.u - sp[0], (p.v - sp[1]) * 1.3) < 34)) continue;
       const w = flat(u, v), h = lerp(2.1, 3.5, rnd()), k = rnd();
-      pines.setMatrixAt(m, m4.compose(p3.set(w[0], hh - .25, w[1]), q.setFromAxisAngle(up, rnd() * 6.28), sc.set(h * .3, h, h * .3)));
-      pines.setColorAt(m, tc(cl.setRGB(lerp(.075, .12, k), lerp(.15, .215, k), lerp(.13, .17, k)))); m++;
+      PIN.push([w[0], hh - .25, w[1], rnd() * 6.28, h, k]);
     }
-    pines.count = m; add(pines, m);
-    shdU.value = shadowTex(T3, casts, H);
+    if (PIN.length) {
+      let x0 = Infinity, x1 = -Infinity; for (const p of PIN) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
+      const far = (p) => Math.hypot(p[0], p[1] - CY, p[2] - CZ) > FAR, cut = (p) => Math.min(KS - 1, Math.floor((p[0] - x0) / (x1 - x0 + 1e-6) * KS));
+      for (let s = 0; s < KS; s++) for (const lo of [false, true]) {
+        const L = PIN.filter(p => cut(p) === s && far(p) === lo); if (!L.length) continue;
+        const g = new T3.BufferGeometry(), src = lo ? cf : cg; for (const a in src.attributes) g.setAttribute(a, src.attributes[a]); g.setIndex(src.index);
+        const pines = new T3.InstancedMesh(g, lam({ color: 0xffffff, vertexColors: true }), L.length), bb = new T3.Box3();
+        L.forEach((p, i) => {
+          pines.setMatrixAt(i, m4.compose(p3.set(p[0], p[1], p[2]), q.setFromAxisAngle(up, p[3]), sc.set(p[4] * .3, p[4], p[4] * .3)));
+          pines.setColorAt(i, tc(cl.setRGB(lerp(.075, .12, p[5]), lerp(.15, .215, p[5]), lerp(.13, .17, p[5]))));
+          bb.expandByPoint(p3.set(p[0], p[1], p[2])); bb.expandByPoint(p3.set(p[0], p[1] + p[4], p[2]));
+        });
+        bb.expandByScalar(1.2); g.boundingSphere = bb.getBoundingSphere(new T3.Sphere()); g.boundingBox = bb;
+        pines.frustumCulled = true; add(pines, L.length);
+      }
+    }
+    bake(gtx, shadowTex(T3, casts, H));
     const fb = flat(-200, 1300), fe = flat(2100, -100);
     return { verts, geo, dio, hAt: H, bounds: { x0: -30, x1: 30, z0: -22, z1: 14 }, far: [fb, fe] };
   }
@@ -510,7 +526,16 @@
     }
     const c = mk(), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH);
     x.filter = 'blur(3px)'; x.globalAlpha = .58; x.drawImage(S, 0, 0); x.filter = 'blur(7px)'; x.globalAlpha = .5; x.drawImage(A, 0, 0); x.filter = 'blur(2px)'; x.globalAlpha = .24; x.drawImage(A, 0, 0);
-    const tx = new T3.CanvasTexture(c); tx.flipY = false; tx.minFilter = T3.LinearFilter; tx.generateMipmaps = false; return tx;
+    return c;
+  }
+  // the shadows (shadowTex's picture: 1 lit, 0 shade, over the same plan pixels) multiplied into the ground's picture, as the shader did:
+  // the shade bluish (.4, .46, .6 of the light). The ground's own picture kept (TEX is built once; the places' buildings, their shadows, can change)
+  function bake(tex, sc) {
+    const d = tex.image.data, W = tex.image.width, Hh = tex.image.height, b = TEX0 && TEX0.length === d.length ? TEX0 : (TEX0 = d.slice());
+    let c = sc; if (sc.width !== W || sc.height !== Hh) { c = document.createElement('canvas'); c.width = W; c.height = Hh; c.getContext('2d').drawImage(sc, 0, 0, W, Hh); }
+    const s = c.getContext('2d').getImageData(0, 0, W, Hh).data;
+    for (let i = 0; i < d.length; i += 4) { const k = s[i] / 255; d[i] = b[i] * (.4 + .6 * k); d[i + 1] = b[i + 1] * (.46 + .54 * k); d[i + 2] = b[i + 2] * (.6 + .4 * k); }
+    tex.needsUpdate = true;
   }
   function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
   // a ribbon along points (half width w): pt(i, side) gives a vertex; side is the normal scaled by ±w; colour(i) per vertex (two per point)
