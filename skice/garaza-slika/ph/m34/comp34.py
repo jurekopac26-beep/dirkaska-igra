@@ -16,8 +16,13 @@
 #      no dark panel under the chest (in the mock-up it belongs to that row), no bar matte, no photo copy of the bar.
 #   6  menu=<p>: the DOM menu captured by ph/m34/menu34.mjs over black and over white (<p>_lo/{k,w}.png at 1x,
 #      <p>_hi at 2x), composited before the JPEG round trip: A = 1 - (w - k)/255, out = k + (1 - A) * out.
+#   Button »Avti | Kamioni« (new message of 14. 12. evening):
+#   7  bar=<p> barref=<q>: the bottom row of another group (»Kamioni«: the lorries' cards and price), captured by
+#      ph/m34/vozila34.mjs over black and over white (<p>_lo/{k,w}.png, 1x), replaces the photo's row matte (ph/drw/...);
+#      the 2x matte is its Lanczos x2, as for the photo's row. Photo pixels of the row are kept only in the 16 x 16 JPEG
+#      blocks where that row equals the cars row <q> captured the same way (e.g. the back button); elsewhere the capture.
 # Usage: comp34.py <render dir> <tag> <out dir> [bg=none|keep|drop k=<K dir> g=<G dir> [kk=<K dir>]] [btn=0|1]
-#                  [u=17,25,50] [low=1|0] [menu=<menu dir prefix>]
+#                  [u=17,25,50] [low=1|0] [menu=<menu dir prefix>] [bar=<row prefix> barref=<cars row prefix>]
 import sys, os, re, glob, json
 import numpy as np
 from PIL import Image
@@ -30,6 +35,7 @@ U = np.array([float(v) for v in opt.get('u', '17,25,50').split(',')], np.float32
 HB = 1700                                   # 2x rows searched for the shelves' top line
 BGINFO = dict(mode=MODE, u=U.tolist())
 MENUINFO = {}
+BAR = opt.get('bar'); BARINFO = {}
 
 def avg(d):
     sh = sorted(glob.glob(W + d.rstrip('/') + '/mon_j*.png')); acc = None
@@ -94,6 +100,21 @@ def MENU(o, s):
                              bbox=[int(ys.min()), int(ys.max()), int(xs.min()), int(xs.max())] if len(ys) else None)
     return Km + (1 - A) * o
 
+def BARCAP():                                                          # 7: the other group's row (1x matte + photo blocks)
+    def cap(p):
+        d = W + p.rstrip('/') + '_lo/'
+        return [np.asarray(Image.open(d + f).convert('RGB')).astype(np.float32) for f in ('k.png', 'w.png')]
+    k, w = cap(BAR); kr, wr = cap(opt['barref'])
+    A = np.clip(1.0 - (w - k) / 255.0, 0, 1).mean(2)[..., None].repeat(3, 2).astype(np.float32)
+    K = np.minimum(k, 255.0 * A)                                       # premultiplied colour stays within its alpha
+    diff = (k != kr).any(2) | (w != wr).any(2)
+    H, Wd = diff.shape; bd = np.zeros(((H + 15) // 16, (Wd + 15) // 16), bool); ys, xs = np.nonzero(diff)
+    bd[ys // 16, xs // 16] = True
+    same = ~bd.repeat(16, 0).repeat(16, 1)[:H, :Wd]
+    BARINFO.update(dir=BAR, ref=opt['barref'], diff_px=int(diff.sum()), diff_blocks16=int(bd.sum()),
+                   diff_bbox=[int(ys.min()), int(ys.max()), int(xs.min()), int(xs.max())] if len(ys) else None)
+    return K, A, same
+
 src = open(W + 'ph/m32/final32.py').read()
 src, n = re.subn(r"^W = '[^']*'$", lambda _: 'W = ' + repr(W), src, count=1, flags=re.M)
 assert n == 1
@@ -116,6 +137,12 @@ sub("COPY1 = Mh1 | Mb1", "COPY1 = (Mh1 | Mb1) if LOW else Mh1")
 sub("COPY2 = Mh2 | Mb2", "COPY2 = (Mh2 | Mb2) if LOW else Mh2")
 sub("o8 = jpeg_rt(u8(o)).copy()", "o = MENU(o, 1)\no8 = jpeg_rt(u8(o)).copy()")
 sub("o[COPY2] = PH2[COPY2]", "o = MENU(o, 2)\no[COPY2] = PH2[COPY2]")
+if BAR:
+    sub("Kbar = ld(W + 'ph/drw/r_matte/m_black.png')\n", "Kbar = ld(W + 'ph/drw/r_matte/m_black.png')\nKbar, Abar, SAME1 = BARCAP()\n")
+    sub("Mb1 = erode(abg > 0.999, 1)\n", "Mb1 = erode(abg > 0.999, 1) & SAME1\n")
+    sub("Mb2 = erode(abg2 > 0.999, 3)\n", "Mb2 = erode(abg2 > 0.999, 3) & erode(SAME1.repeat(2, 0).repeat(2, 1), 3)\n")
+    sub("chk.update(low=LOW, menu=MENUINFO)", "chk.update(low=LOW, menu=MENUINFO)\nif BAR: chk['bar'] = BARINFO")
 sys.argv = ['final32.py', RDIR, '1', TAG, OUTD]
 exec(compile(src, 'final32.py (comp34 patches)', 'exec'),
-     dict(__name__='__main__', BG=BG, BGINFO=BGINFO, BTN=BTN, LOW=LOW, MENU=MENU, MENUINFO=MENUINFO, OPT=opt))
+     dict(__name__='__main__', BG=BG, BGINFO=BGINFO, BTN=BTN, LOW=LOW, MENU=MENU, MENUINFO=MENUINFO, OPT=opt,
+          BAR=BAR, BARCAP=BARCAP, BARINFO=BARINFO))

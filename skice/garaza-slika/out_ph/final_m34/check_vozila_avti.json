@@ -1,0 +1,87 @@
+{
+ "group": "avti",
+ "base": "out_ph/final_m34/garaza_*_regali_ravno_1A.png",
+ "button": "ph/m34/menu/vozila_avti_{lo,hi}/",
+ "x1": {
+  "button": {
+   "px": 38624,
+   "bbox": [
+    219,
+    320,
+    641,
+    1040
+   ],
+   "zone_px": 50176,
+   "zone_bbox": [
+    208,
+    335,
+    640,
+    1055
+   ]
+  },
+  "changed_vs_1A_px": 44633,
+  "changed_vs_1A_bbox": [
+   208,
+   335,
+   640,
+   1055
+  ],
+  "button_changed_outside_zone_px": 0,
+  "header_photo_pixels_exact": true
+ },
+ "x2": {
+  "button": {
+   "px": 153530,
+   "bbox": [
+    439,
+    641,
+    1283,
+    2081
+   ],
+   "zone_px": 153530,
+   "zone_bbox": [
+    439,
+    641,
+    1283,
+    2081
+   ]
+  },
+  "changed_vs_1A_px": 153522,
+  "changed_vs_1A_bbox": [
+   439,
+   641,
+   1283,
+   2081
+  ],
+  "button_changed_outside_zone_px": 0
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "out_ph/final_m34/garaza_1080x2340_vozila_avti.png",
+  "out_ph/final_m34/garaza_2160x4680_vozila_avti.png"
+ ],
+ "sha256_16": [
+  "02cd687830006ec0",
+  "7420471519475b7a"
+ ],
+ "checks": {
+  "sizes": true,
+  "icc": true,
+  "header_photo_pixels_exact": true,
+  "button_only_in_its_zone": true,
+  "only_the_button_changed": true
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "group": "kamioni",
+ "base": "out_ph/final_m34/garaza_*_regali_ravno_1A.png",
+ "button": "ph/m34/menu/vozila_kamioni_{lo,hi}/",
+ "prej": "ph/m34/o/a1A/garaza_*_a1A.png",
+ "potem": "ph/m34/o/v_titan/garaza_*_v_titan.png",
+ "potem_check": {
+  "dir": "ph/m34/vozila/bar_kamioni",
+  "ref": "ph/m34/vozila/bar_avti",
+  "diff_px": 115857,
+  "diff_blocks16": 644,
+  "diff_bbox": [
+   1904,
+   2245,
+   80,
+   1026
+  ]
+ },
+ "x1_graft": {
+  "taken_px": 959847,
+  "taken_bbox": [
+   128,
+   2319,
+   0,
+   1079
+  ],
+  "differs_from_1A_px": 959817
+ },
+ "x1": {
+  "button": {
+   "px": 38624,
+   "bbox": [
+    219,
+    320,
+    641,
+    1040
+   ],
+   "zone_px": 50176,
+   "zone_bbox": [
+    208,
+    335,
+    640,
+    1055
+   ]
+  },
+  "changed_vs_1A_px": 997122,
+  "changed_vs_1A_bbox": [
+   128,
+   2319,
+   0,
+   1079
+  ],
+  "button_changed_outside_zone_px": 0,
+  "header_photo_pixels_exact": true
+ },
+ "x2_graft": {
+  "taken_px": 3805857,
+  "taken_bbox": [
+   281,
+   4634,
+   0,
+   2159
+  ],
+  "differs_from_1A_px": 3805856
+ },
+ "x2": {
+  "button": {
+   "px": 153530,
+   "bbox": [
+    439,
+    641,
+    1283,
+    2081
+   ],
+   "zone_px": 153530,
+   "zone_bbox": [
+    439,
+    641,
+    1283,
+    2081
+   ]
+  },
+  "changed_vs_1A_px": 3947346,
+  "changed_vs_1A_bbox": [
+   281,
+   4634,
+   0,
+   2159
+  ],
+  "button_changed_outside_zone_px": 0
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "out_ph/final_m34/garaza_1080x2340_vozila_kamioni.png",
+  "out_ph/final_m34/garaza_2160x4680_vozila_kamioni.png"
+ ],
+ "sha256_16": [
+  "d76a7c7861edcc6c",
+  "b920688c1f176d19"
+ ],
+ "checks": {
+  "sizes": true,
+  "icc": true,
+  "header_photo_pixels_exact": true,
+  "button_only_in_its_zone": true
+ }
+}
