@@ -34,7 +34,7 @@
   // the desert tracks: the open sand's own wind, never still, and the sand it blows along the ground (a fine hiss), out of the town
   // (Giza: the plateau and the desert road, docs/proge/giza.md; the base wind of the open sand, 0..1)
   const DESERT = { giza: 0.5 };
-  const SEA = new Set(['livorno']);   // (by the sea, without def.sea: its big water is the sea)
+  const SEA = new Set(['livorno', 'lombok']);   // (by the sea, without def.sea: its big water is the sea)
   PLACE.santoantao = [17.15, 672]; SEA.add('santoantao');   // (Santo Antão: the start line, y = 0, 672 m, js/tracks/santoantao.js; the Atlantic ~3 km north; on a line of its own, apart from the other tracks' additions to PLACE)
   PLACE.kotor = [42.404, 609];   // (Kotor: the start line, 609 m in Copernicus GLO-30, y = 0; on a line of its own, apart from the other tracks' additions to PLACE)
   // the open heath and fields with the skylark's song flight over them (spring to August; in the game only in summer) (Silkeborg: OSM's heath, scrub and sand by the
