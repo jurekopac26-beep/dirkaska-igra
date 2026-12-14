@@ -360,11 +360,11 @@ const MEAS = {};
 }
 
 // the default field (no vehicle or no field): the old four road cars' heirs in turn, the LEV R for the VORTEX 4WD's heir (the RIS G, of another pace), the RAKETA 16V for the PICO TURBO's (the sliding KUNA S), the road PANTER 6 for the STREGA MR's (the race car OREL GT3)
-const road4 = (X, k) => { const O = X.MODELS[(k * 3 + 1) % 4], id = { vortex: 'lev', pico: 'raketa', strega: 'panter' }[O.id]; return id ? X.MODELS.find(m => m.id === id) : X.heirOf(O); };
+const road4 = (X, k) => { const O = X.MODELS[(k * 3 + 1) % 4], id = { vortex: 'lev', pico: 'raketa' }[O.id]; return id ? X.MODELS.find(m => m.id === id) : X.heirOf(O); };
 // ---- 6. the AI's cars ----
 {
   const same = Array.from({ length: 21 }, (_, k) => C.aiModel(k) === road4(C, k) && C.aiDriver(k).model === road4(C, k) && C.aiModel(k, model('rally')) === road4(C, k)).every(Boolean);
-  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars\' heirs in turn (retired 14. 12. 2026: LEV R for the RIS G, SOKOL R, PANTER 6 for the race car OREL GT3, RAKETA 16V for the KUNA S), the same objects (k 0..20)', same);
+  check('aiModel(k) without a vehicle (or with one of the 11): the old four road cars\' heirs in turn (retired 14. 12. 2026: LEV R for the RIS G, SOKOL R, OREL GT3, RAKETA 16V for the KUNA S), the same objects (k 0..20)', same);
   const T = model('titan'), S = model('sokol');
   check('aiModel with a field: the field\'s vehicles (TITAN: titans); SOKOL R / PANTER 6 (no field): the four road cars\' heirs', Array.from({ length: 12 }, (_, k) => C.aiModel(k, T) === T && C.aiModel(k, S) === road4(C, k) && C.aiModel(k, model('panter')) === road4(C, k)).every(Boolean));
   // the qualifying sim (game.js qsimStep: each rival alone, aiOrder [k], sized by fieldSize, the player's car as playerModel): the race's cars

@@ -7038,7 +7038,7 @@ const Core = (function () {
     return L.length ? L : null;
   }
   const fieldOf = (pm) => pm ? modelsOf(pm.field) : null;
-  const AI_ROAD = { vortex: 'lev', pico: 'raketa', strega: 'panter' };   // (the default field's stand-ins where the heir drives otherwise: the RIS G's 400 kW, the KUNA S set up for sliding (far knocks 0.5 a car-minute in the 100-car race, the old four 0.02), the race car OREL GT3)
+  const AI_ROAD = { vortex: 'lev', pico: 'raketa' };   // (the default field's stand-ins where the heir drives otherwise: the RIS G's 400 kW, the KUNA S set up for sliding (far knocks 0.5 a car-minute in the 100-car race, the old four 0.02); the OREL GT3 drives as itself (decision 14. 12.))
   function aiModel(k, pm, n) {
     const F = fieldOf(pm); if (!F) { const O = MODELS[(k * 3 + 1) % 4], id = AI_ROAD[O.id]; return (id && MODELS.find(m => m.id === id)) || heirOf(O); }
     const L = modelsOf(pm.fill), h = pm.fieldN; if (!L || !h || !(n > h)) return F[k % F.length];

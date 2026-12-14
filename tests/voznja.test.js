@@ -184,10 +184,10 @@ if (pD && pW) {
   // tools/voznja.mjs classOf; the truck races the road cars but is not one of them: a profile of its own, v_razredu false)
   const Ht = JSON.parse(JSON.stringify(dry.H)); Ht.cars[0].m = 'truck';
   const rc = tool([fDry, U.f, Fm.f, save('posnetek_bathurst_20261104-1150.rrp', dry, Ht)], path.join(OUT, 'razredi.json')), PC = ((rc.prof && rc.prof.proge) || []).filter(p => p.proga === 'bathurst' && p.vreme === 'suho');
-  const road = PC.find(p => p.razred.join() === 'lev,panter,raketa,sokol' && p.v_razredu), fo = PC.find(p => p.razred.join() === 'formula'), tr = PC.find(p => !p.v_razredu);
+  const road = PC.find(p => p.razred.join() === 'lev,orel,raketa,sokol' && p.v_razredu), fo = PC.find(p => p.razred.join() === 'formula'), tr = PC.find(p => !p.v_razredu);
   check('a profile per class of cars (the rivals a race gives the car): the stock and the upgraded car in one (the road cars), the formula its own, the truck among the road cars its own (not one of them)',
     rc.code === 0 && PC.length === 3 && road && road.avti.sokol && road.avti['sokol+m3g2z3a3'] && U.p && road.krogi.uporabljeni.length === 5 + U.p.krogi.uporabljeni.length &&
-    fo && fo.avto === 'formula' && fo.v_razredu && tr && tr.avto === 'truck' && tr.razred.join() === 'lev,panter,raketa,sokol' && tr.krogi.uporabljeni.length === 5 && /ni med njimi/.test(rc.text),
+    fo && fo.avto === 'formula' && fo.v_razredu && tr && tr.avto === 'truck' && tr.razred.join() === 'lev,orel,raketa,sokol' && tr.krogi.uporabljeni.length === 5 && /ni med njimi/.test(rc.text),
     PC.map(p => `${p.razred.join(',')}${p.v_razredu ? '' : ' (not one of them)'}: ${Object.keys(p.avti).join(' + ')}, ${p.krogi.uporabljeni.length} laps`).join(' | ') || rc.text.slice(0, 300));
 }
 
