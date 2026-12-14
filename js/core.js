@@ -2553,10 +2553,30 @@ const Core = (function () {
     // here; only the engine's force that balances the rest of that air does not go through the tyres (Car._nova1: the drive)
     airK: 0.27,
     kG0: 1.5707963267948966,   // the slope of the tyre's curve at no slip (nv1G: pi / 2 per peak slip): how fast the body's slip follows the steer (Car._nova1: bRef)
-    slide: { balR: 1.0, att: 1.8, tc: 1.6 },   // Slog nove fizike: Drseč (Car.nvSl): the rear no more than the front, the stability aid lets go further, the traction control later
+    // the hands of the lower levels of the drift assist and of the sliding style (NV1A, slide below; Car._nova1: the demand): tHd the time
+    // over which they feel how fast the slide grows (s; well under a driver's reaction time: it only keeps the step's noise out of the
+    // rate), bdMax the fastest growth they count (rad/s), tPd how fast they notice a pedal pressed (s)
+    tHd: 0.05, bdMax: 3, tPd: 0.15,
+    // Slog nove fizike: Drseč (Car.nvSl, the player's car only): a drift set-up. rho: the rear tyres hold that share of what the front
+    // ones hold in a steady corner (the tail lets go first and the car settles at a slide angle instead of pushing wide); rr: full steer
+    // asks for all the front tyres hold, whatever the level; tc: the rear driven wheels get that many times more slip before the
+    // traction control cuts the power; lv, by the level of the drift assist (nizka, srednja, visoka): the hands (x0, G, fo, yo as in
+    // NV1A below: here the slide they leave alone is the drift itself, about 19, 11 and 5 degrees before the tyres' own balance adds
+    // its part), att the slide beyond the steady one where the stability aid steps in (rad), kd how much slip along a rear driven wheel
+    // keeps per slip across (the traction control leaves the throttle that much to hold a slide with)
+    slide: { rho: 0.9, rr: 1.3, tc: 1.6, lv: [
+      { x0: 0.33, G: 0.5, fo: 1.05, yo: 0.10, att: 0.75, kd: 0.85 },
+      { x0: 0.19, G: 0.6, fo: 1.05, yo: 0.12, att: 0.5, kd: 0.6 },
+      { x0: 0.09, G: 0.8, fo: 1.05, yo: 0.15, att: 0.3, kd: 0.42 } ] },
   };
-  // the aids of step 1 (ASSISTS level): cs the counter-steer (the front wheels turned toward the travel by that share of the excess slide;
-  // the rest is the driver's: NV1.oppA);
+  // the aids of step 1 (ASSISTS level). The high level (the AI's, and the default): cs the counter-steer (the front wheels turned toward
+  // the travel by that share of the excess slide; the rest is the driver's: NV1.oppA). The two lower levels: a driver's hands instead.
+  // The front wheels follow the slide one to one (what a steering wheel let run through the hands does on its own) and past x0, the
+  // slide the hands leave alone (rad), they add opposite lock by a gain: G while a pedal feeds the slide (the throttle or the brake),
+  // Gf once nobody does, reached over tg seconds. A soft G lets the car's own balance choose the angle (about 22 degrees at the low
+  // level, 9 at the middle one, 4 at the high one for a rear-driven car held at full steer and full throttle); Gf gathers up a slide
+  // nobody asked for. fo how far past their peak slip angle the hands turn the front wheels against a slide (in peak angles); yo the
+  // opposite lock per rate of the slide's growth (s): the hands are early, not only far.
   // yf the yaw follow (as NVASSIST); rr how far over the rear tyres' limit full steer may ask (1: never more than the rear holds); fx how
   // far past their peak slip angle the steer may turn the front wheels (in peak angles; further only scrubs them); att, k, kM the
   // stability aid: the slide beyond the steady one it lets the car reach (rad), its yaw torque per rad beyond it and the most of it
@@ -2567,8 +2587,8 @@ const Core = (function () {
   // absMin the least share of the pressure (nizka: a coarse ABS that lets a wheel lock for a moment and only ends a long lock-up: the
   // keys' and the touch pedals' brake is all or nothing, with no ABS at all every stop would be four locked wheels)
   const NV1A = [
-    { cs: 0.30, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.30, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
-    { cs: 0.60, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.12, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
+    { x0: 0.03, G: 0.2,  Gf: 0.6, tg: 0.9, fo: 1.05, yo: 0.12, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.55, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
+    { x0: 0.02, G: 0.45, Gf: 0.8, tg: 0.5, fo: 1.05, yo: 0.12, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.28, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
     { cs: 0.90, yf: 1.0, rr: 1.00, fx: 1.15, att: 0.05, k: 60, kM: 6.0, tc: 0.95, tcB: 0.15, ty: 1.0, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.1 },    // visoka (the AI's)
   ];
   // a tyre's force at combined slip r (in peak slips; the share of the peak force): a quarter sine up to the peak, then an exponential
@@ -3883,13 +3903,14 @@ const Core = (function () {
        the engine, the drag, the slopes, the bank, the jumps and the kerbs' springs are _nova's own blocks, word for word; the loads on the
        wheels, the tyres, the wheels' turning, the brakes and the aids are this model's. Car.nv1.f keeps the wheels: 0-3 the rims' speeds
        (m/s), 4-7 the lagged side slips (the tangent of the slip angle), 8-11 the slips along, 12-15 the loads (N), 16-19 the ABS's share of
-       the brake pressure, 20, 21 the lagged accelerations along and across that move the load (m/s^2), 24 the lock flag's hold (s), 28-31
-       and 32-35 the surface's lagged shares of the grip along and across */
+       the brake pressure, 20, 21 the lagged accelerations along and across that move the load (m/s^2), 22 the body's slip the steer has
+       asked for by now (rad), 23, 25 the body's slip a step ago and how fast it grows (rad/s, lagged), 24 the lock flag's hold (s), 26 the
+       pedals' lagged share (the hands' patience), 28-31 and 32-35 the surface's lagged shares of the grip along and across */
     _nova1(dt, trk) {
       const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = NVK, KC = CSK, T = NV1, lv = ASSISTS.indexOf(A);
       const CA = CSASSIST[lv] || CSASSIST[2], NA = NV1A[lv] || NV1A[2], CP = CSP[M.id] || CSP.kaze, N = this.nv1, f = N.f;
       let C = N.c; if (!C || C.am !== P.amax || C.m !== M) C = N.c = nv1Class(this, P);   // (the car's own numbers: again once its tyres or parts change, applyDeli)
-      const sld = this.nvSl ? T.slide : null, balR = sld ? Math.min(C.balR, sld.balR) : C.balR;
+      const sld = this.nvSl ? T.slide : null, HN = sld ? sld.lv[lv] || sld.lv[2] : NA;   // (HN: the hands' numbers: the level's own, the sliding style's at that level)
       if (trk.hasElev) { trk.query(this.x, this.z, this.q.i, this.q); const e = trk.elevAt(this.q.s, _elv); this.roadY = trk.def.barrier ? trk.elevAt(trk.hs(this.q), _elv2).y : e.y; this.gradeNow = e.grade; this.curvNow = e.curv;   // (as cs: def.barrier, the height continuous over the run-off)
         if (this.q.k >= 0 && this.q.fb > 0) { this.roadY = this.q.y; this.gradeNow = this.q.g; this.curvNow *= 1 - this.q.fb; }   // (as cs: a side road's own height)
         if (trk.def.ringH) this.roadY = trk.ringY(this.x, this.z, this.roadY); }   // (as cs: round a roundabout, its zone's own surface)
@@ -3996,7 +4017,13 @@ const Core = (function () {
       const gA = this.aeroK ? 1 + this.aeroK * spd * spd : 1;
       const kq = this.tl ? tlKing(this) : 0, xk = kq ? this.tl.D.kp[0] : 0;   // (a semi-trailer's kingpin presses its tractor's axles down, the rear most: tlKing, as in _nova; the front axle keeps a tenth of its own at least)
       const zF = 0.5 * G * gA * Math.max(0.1 * m * b, m * b + kq * (xk + b)) / L, zR = 0.5 * G * gA * (m * a + kq * (a - xk)) / L, zN = 0.25 * G * (m + kq);   // a front and a rear wheel's load at rest (with the wings' press), and the load the tyres' numbers are given at: a quarter of the weight
-      if (!N.on) { f[20] = 0; f[21] = 0; f[24] = 0; }
+      const lsF = Math.min(T.lsMax, Math.pow(zF / zN, -C.n)), lsR = Math.min(T.lsMax, Math.pow(zR / zN, -C.n));
+      const balR = sld ? Math.min(C.balR, sld.rho * lsF * C.qF / (lsR * C.qR)) : C.balR;   // the rear tyres' share of the grip: the car's own, in the sliding style no more than sld.rho of what the front axle holds in a steady corner
+      if (!N.on) { f[20] = 0; f[21] = 0; f[24] = 0; f[23] = beta; f[25] = 0; f[26] = Math.max(thr, bF); }
+      // (what the hands go by: how fast the body's slip grows, lagged over T.tHd, and whether a pedal feeds the slide: up at once, T.tPd,
+      // down over the level's own time, tg)
+      f[25] += (clamp((beta - f[23]) / dt, -T.bdMax, T.bdMax) - f[25]) * Math.min(1, dt / T.tHd); f[23] = beta;
+      f[26] += clamp(Math.max(thr, bF) - f[26], -dt / (HN.tg || 1), dt / T.tPd);
       const dLon = clamp(0.5 * m * f[20] * C.h / L, -0.95 * zR, 0.95 * zF), zFd = zF - dLon, zRd = zR + dLon;   // along: m ax h / L from the front axle to the rear under power, forward on the brakes (an axle keeps a twentieth)
       const kLat = m * f[21] * C.h / (2 * tw), dFl = clamp(C.rs * kLat, -zFd, zFd), dRl = clamp(kLat - dFl, -zRd, zRd);   // across: m ay h / track to the outer wheels, the front axle's share C.rs (its share of the roll stiffness); what a lifted wheel cannot give goes to the other axle
       const CX = _n1cx, CY = _n1cy, ZL = _n1z;
@@ -4008,10 +4035,9 @@ const Core = (function () {
       }
       // ---- the demand: a path rate (the steer x its cap, as cs), and the wheels turned as far as the car's steady model needs for it ----
       const v = Math.max(spd, 0.5);
-      const lsF = Math.min(T.lsMax, Math.pow(zF / zN, -C.n)), lsR = Math.min(T.lsMax, Math.pow(zR / zN, -C.n));
       const aF = C.mu * wg * lsF * G * gA * 0.5 * (LT[0] + LT[1]) * C.qF, aR = C.mu * wg * lsR * G * gA * 0.5 * (LT[2] + LT[3]) * balR * C.qR;   // the lateral acceleration each axle holds in a steady corner (m/s^2): its tyres' grip at its own load, less what the load moved across costs (C.qF, C.qR)
       const kvU = ARC[M.id] ? P.kv / ARC[M.id].kv : 1;
-      const aLs = Math.min(aF, aR * NA.rr) * T.capK;   // the lateral acceleration full lock asks for (m/s^2): what the weaker axle holds (the rear by the aids' margin NA.rr), a little kept back
+      const aLs = Math.min(aF, aR * (sld ? Math.max(NA.rr, sld.rr) : NA.rr)) * T.capK;   // the lateral acceleration full lock asks for (m/s^2): what the weaker axle holds (the rear by the aids' margin NA.rr; the sliding style: all the front holds), a little kept back
       const wCap = Math.min(aLs / v, KC.wMax * CP.w * kvU, v / (this.tl ? TLK.rMin : KC.rMin)) * CA.lock;   // (a semi-trailer behind: a wider turn, TLK.rMin, as cs)
       this.csWcap = wCap;
       const lo = sstep(K.vLo, K.vHi, spd);                 // lo 0: parking (kinematic), 1: the tyres
@@ -4024,12 +4050,25 @@ const Core = (function () {
       const bRef = f[22] = N.on ? f[22] + (bSS - f[22]) * Math.min(1, dt * T.kG0 * (aF * b / C.aF + aR * a / C.aR) / (L * v)) : bSS;
       let dl = lo * (L * wD / v + sg * (alFn - alRn)) + (1 - lo) * Math.atan(L * wD / v);
       if (fwd && spd > 3) {
-        // the drift assist: toward the travel by its share of the excess slide; the driver's own opposite lock (the steer against a slide
-        // past the rear tyres' peak) turns the wheels the rest of the way, as a real steering wheel does: at full opposite lock the front
-        // tyres work at their peak against the slide, whatever the aids' level; the yaw follow
-        const opp = clamp(s * Math.sign(beta), 0, 1) * sstep(T.oppA * C.aR, T.oppB * C.aR, Math.abs(beta));
-        dl += lo * ((NA.cs + (1 - NA.cs) * opp) * (beta - bRef) + NA.yf * L * (wD - this.w) / v);
-        const a0 = Math.atan2(vt + a * this.w, Math.max(vl, 1)), lim = NA.fx * C.aF; dl += lo * (clamp(dl, a0 - lim, a0 + lim) - dl);   // the front wheels no further past their tyres' peak than the aids' level lets (NA.fx): at the high level they stay near it, at the low one the driver can turn them into a plough
+        const xS = beta - bRef;   // the slide beyond the one the steer has asked for (rad)
+        if (HN.G) {
+          // the drift assist's lower levels and the sliding style: the hands (NV1A). The wheels go with the slide one to one; past the
+          // slide the hands leave alone they add opposite lock, softly while a pedal feeds the slide (f[26]), firmly once nobody does,
+          // and early when the slide grows fast (f[25]). The slide settles where the hands' pull back meets what the rear tyres let
+          // go, so the angle is the car's own: its tyres' peak angles and its drive decide it, the level only how soft the hands are
+          const xe = Math.abs(xS) - HN.x0, Ge = HN.Gf ? HN.Gf + (HN.G - HN.Gf) * f[26] : HN.G;
+          dl += lo * (xS + (xe > 0 ? Math.sign(xS) * Ge * xe : 0) + HN.yo * f[25] + NA.yf * L * (wD - this.w) / v);
+        } else {
+          // the high level: toward the travel by its share of the excess slide; the driver's own opposite lock (the steer against a slide
+          // past the rear tyres' peak) turns the wheels the rest of the way, as a real steering wheel does: at full opposite lock the front
+          // tyres work at their peak against the slide; the yaw follow
+          const opp = clamp(s * Math.sign(beta), 0, 1) * sstep(T.oppA * C.aR, T.oppB * C.aR, Math.abs(beta));
+          dl += lo * ((NA.cs + (1 - NA.cs) * opp) * (beta - bRef) + NA.yf * L * (wD - this.w) / v);
+        }
+        // the front wheels no further past their tyres' peak than the aids' level lets (NA.fx): at the high level they stay near it, at
+        // the low one the driver can turn them into a plough; against a slide the hands stop at the tyres' peak (HN.fo): more only scrubs
+        const a0 = Math.atan2(vt + a * this.w, Math.max(vl, 1)), lim = NA.fx * C.aF, limO = HN.G ? Math.min(lim, HN.fo * C.aF) : lim;
+        dl += lo * (clamp(dl, a0 - (xS < 0 ? limO : lim), a0 + (xS > 0 ? limO : lim)) - dl);
       }
       dl = clamp(dl, -K.stMax, K.stMax);
       // ---- the tyres, wheel by wheel: the hub's speed along and across the wheel, the side slip lagged over the relaxation length, the ABS,
@@ -4039,7 +4078,7 @@ const Core = (function () {
       const ux = spd > 0.05 ? vl / spd : 1, uy = spd > 0.05 ? vt / spd : 0, cd = Math.cos(dl), sd = Math.sin(dl);
       const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
       const yK = lo * (1 - gl), lowGrip = 1 - lo;
-      const braking = bF > 0.02, kT = lchK * C.tU, tcR = NA.tc * (sld ? sld.tc : 1);
+      const braking = bF > 0.02, kT = lchK * C.tU, tcR = NA.tc * (sld ? sld.tc : 1);   // (tcR: the rear wheels' slip where the traction control starts, in peak slips)
       // (the drive: the game's air drag is several times a real body's and its engines are stronger to match, T.airK. The engine's force
       // that only balances that surplus of air, fAir, acts on the body; the tyres carry the rest, the drive a car with a real body's drag
       // needs: else holding 160 km/h alone would take a quarter of the driven tyres' grip, move a tenth of the front wheels' load to the
@@ -4070,7 +4109,8 @@ const Core = (function () {
           W[0] = f[k]; W[1] = vxw; W[2] = sy; W[3] = CX[k] * C.bU; W[4] = share > 0 ? CX[k] * kT : CX[k];
           W[5] = 1 / (kp * Math.max(avx, T.vRef)); W[6] = (share > 0 ? C.mwD : C.mwU) / dt; W[7] = disc + share * Feb;
           W[8] = PdW * share; W[9] = Fc * share; W[10] = C.vC;
-          W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, tcR * tcR - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tcB; W[13] = C.tail;   // (the traction control: in a corner it leaves the wheel less slip along, by the aids' level)
+          W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, (front ? NA.tc * NA.tc : tcR * tcR) - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tcB; W[13] = C.tail;   // (the traction control: in a corner it leaves the wheel less slip along, by the aids' level)
+          if (sld && !front) { const sk = HN.kd * Math.abs(sy); if (sk > W[11]) W[11] = sk; }   // (the sliding style: a rear wheel already sliding sideways keeps its spin, the throttle holds the slide; front driven wheels would only push wide)
           const u = nv1Wheel();
           const sx = (u - vxw) * W[5], r = Math.sqrt(sx * sx + sy * sy), gg = r > 1e-9 ? nv1G(r, C.tail) / r : 0;
           const Fxw = (sx > 0 ? W[4] : W[3]) * gg * sx, Fyw = -CY[k] * gg * sy * yK;
@@ -4119,7 +4159,7 @@ const Core = (function () {
       if (this.hl && this.hl.on && grounded) { const hl = this.hl, k = -m * G / Math.sqrt(1 + hl.lat * hl.lat + hl.lon * hl.lon); Fx += k * hl.lon; Fy += k * hl.lat; Fgrav += k * hl.lon; }   // (down a hill's slope, hillGround)
       // ---- the stability aid (the drift assist): past its slide angle a yaw torque back, while the slide still grows ----
       const att = bSS - beta;   // (the slide beyond the steady one the steer asks for)
-      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att * (sld ? sld.att : 1); if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * Math.min(NA.k * ex, NA.kM) * this.I * lo; }   // (no more than NA.kM rad/s^2: what one braked wheel can turn a car by)
+      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - (sld ? HN.att : NA.att); if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * Math.min(NA.k * ex, NA.kM) * this.I * lo; }   // (no more than NA.kM rad/s^2: what one braked wheel can turn a car by)
       // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
       if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
       else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR); }
