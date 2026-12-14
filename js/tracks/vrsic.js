@@ -27,7 +27,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the asphalt's half width (metres after the start line): 9.0 m up to the hairpins under the pass (the real road ~6 m, two marked lanes, OpenStreetMap
     // lanes=2), 7.5 m from the cobbled hairpin at 6994 m to the pass (the real road 5 m, no centre line: OpenStreetMap lane_markings=no, the state's notice
     // of the road's renovation); the hairpins as wide as the road around them, the change over 24 m of straight between two hairpins
-    widths: [[-130, 4.5], [6955, 4.5], [6979, 3.75], [12600, 3.75]],
+    // (nearHw: between a hairpin's two legs the barrier as near the asphalt as beside the old 16.9 m road, not out where it stood)
+    nearHw: 8.45, widths: [[-130, 4.5], [6955, 4.5], [6979, 3.75], [12600, 3.75]],
     desc: 'Cesta čez prelaz Vršič od Kranjske Gore do vrha na 1611 m: mimo jezera Jasna, skozi bukov in smrekov gozd in po 24 tlakovanih serpentinah, mimo Ruske kapelice pod prelaz. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Vršič, Slovenia', desc: 'The road over the Vršič pass from Kranjska Gora to the top at 1611 m: past Lake Jasna, through beech and spruce woods and up 24 cobbled hairpins, past the Russian Chapel to the pass. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.' },   // (the English page: Jezik · Language)
     realKm: 12.35, alt: [800,1611],
