@@ -10,6 +10,10 @@ const srv = await serve();
 const browser = await launch();
 // (before the game's scripts: every media element source and the gain it feeds counted, on while connected, off once disconnected)
 const init = () => {
+  // (and the page's own beat: every gap of its main thread over half a second and its long tasks, for a tap that does not end)
+  const B = window.__beat = { last: performance.now(), gaps: [], long: [] };
+  setInterval(() => { const t = performance.now(); if (t - B.last > 500) B.gaps.push([Math.round(B.last), Math.round(t - B.last)]); B.last = t; }, 100);
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 300) B.long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch (_) { /* (no long tasks here) */ }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const L = window.__zv = { made: 0, on: new Set(), els: [] };
   const mes = AC.prototype.createMediaElementSource;
@@ -20,10 +24,30 @@ const init = () => {
 };
 try {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 1, quali: 0, sound: 1, music: 1, track: 'pikes', mode: 'tt', lastTrack: 'pikes' }, { width: 412, height: 915 }, { menu: true, init });
-  // (a tap that does not end: what the page still answers, so the CI's log says where it stood)
-  const where = () => Promise.race([page.evaluate(() => ({ menu: Menu.debug && (({ screen, titleSub, mode }) => ({ screen, titleSub, mode }))(Menu.debug()), back: MenuIzbor.nazaj.busy(), sheet: !!document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'), hist: history.length, url: location.href })),
-    new Promise(f => setTimeout(() => f('the page does not answer in 5 s'), 5000))]).catch(e => 'no answer: ' + e.message);
-  const tap = async (sel, k) => { const t0 = Date.now(); try { await page.click(sel); } catch (e) { console.log(`round ${k + 1}: ${sel} not done in ${Date.now() - t0} ms`, JSON.stringify(await where())); throw e; } };
+  // (a tap that does not end: what the page still answers, its beat and where its scripts spent the time (the profiler, from the tap's
+  // start), on stderr, so the CI's log says where it stood: the runner shows a failed test's stderr)
+  const cdp = await ctx.newCDPSession(page);
+  const within = (p, ms, what) => Promise.race([p, new Promise(f => setTimeout(() => f(what + ': no answer in ' + ms / 1000 + ' s'), ms))]).catch(e => what + ': ' + e.message);
+  const where = () => within(page.evaluate(() => ({ menu: Menu.debug && (({ screen, titleSub, mode }) => ({ screen, titleSub, mode }))(Menu.debug()), back: MenuIzbor.nazaj.busy(), sheet: !!document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'),
+    hist: history.length, url: location.href, now: Math.round(performance.now()), beat: window.__beat && { since: Math.round(performance.now() - __beat.last), gaps: __beat.gaps.slice(-12), long: __beat.long.slice(-12) } })), 5000, 'the page');
+  const top = (profile) => {
+    if (!profile || !profile.nodes) return profile;
+    const byId = new Map(profile.nodes.map(n => [n.id, n])), up = new Map(), incl = new Map();
+    for (const n of profile.nodes) for (const c of n.children || []) up.set(c, n.id);
+    const nm = (n) => (n.callFrame.functionName || '(anon)') + ' ' + n.callFrame.url.split('/').pop() + ':' + (n.callFrame.lineNumber + 1);
+    profile.samples.forEach((id, i) => { const d = profile.timeDeltas[i] || 0, seen = new Set(); for (let x = id; x != null; x = up.get(x)) { const k = nm(byId.get(x)); if (!seen.has(k)) { seen.add(k); incl.set(k, (incl.get(k) || 0) + d); } } });
+    return [...incl].filter(([k]) => !/^\((root|idle)\)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => Math.round(v / 1000) + ' ms ' + k);
+  };
+  await within(cdp.send('Profiler.enable').then(() => cdp.send('Profiler.setSamplingInterval', { interval: 1000 })), 5000, 'profiler');
+  const tap = async (sel, k) => {
+    const t0 = Date.now(), prof = await within(cdp.send('Profiler.start').then(() => true), 5000, 'profiler');
+    try { await page.click(sel); } catch (e) {
+      console.error(`round ${k + 1}: ${sel} not done in ${Date.now() - t0} ms`, JSON.stringify(await where()));
+      if (prof === true) console.error('its scripts since the tap began:\n' + [].concat(top(await within(cdp.send('Profiler.stop').then(r => r.profile), 15000, 'profiler'))).join('\n'));
+      throw e;
+    }
+    if (prof === true) await within(cdp.send('Profiler.stop'), 5000, 'profiler');
+  };
   const click = (act, k) => tap(`[data-act="${act}"] >> visible=true`, k);
   await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   const has = await page.evaluate(() => !!window.__zv);
