@@ -74,7 +74,9 @@ try {
     return { over: !!o, dev: /In development/.test(txt), x: !!x, after: !!el.querySelector('.atl-over'), open: MenuAtlas.isOpen() };
   });
   T.check('TRAIN tapped: »In development« over the map; × closes it, the map stays', tr.over && tr.dev && tr.x && !tr.after && tr.open, JSON.stringify(tr));
-  const still = await page.evaluate(async () => { const f0 = MenuAtlas._R().frames; await new Promise(q => setTimeout(q, 1000)); const r = MenuAtlas._R(); return { f0, f1: r.frames, moving: r.moving }; });
+  // (on a slow machine (CI, software drawing) the last frame can still be pending: first wait for it, up to 8 s, then 1 s of nothing)
+  const still = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
+    const f0 = MenuAtlas._R().frames; await new Promise(q => setTimeout(q, 1000)); const r = MenuAtlas._R(); return { f0, f1: r.frames, moving: r.moving }; });
   T.check('nothing moving: no new pictures (1 s)', still.f1 === still.f0 && !still.moving, JSON.stringify(still));
   const c0 = await page.evaluate(() => { const r = MenuAtlas._R(); return { cx: r.cx, cz: r.cz }; });
   await page.mouse.move(640, 560); await page.mouse.down(); await page.mouse.move(520, 480, { steps: 8 }); await page.mouse.up();
@@ -110,7 +112,8 @@ try {
   //    Back closes both (the map still open), Back again the map
   const win = await page.evaluate(async () => {
     const el = MenuAtlas.root(), R = () => MenuAtlas._R() || {}, pause = (ms) => new Promise(q => setTimeout(q, ms));
-    const wait = async () => { const t0 = performance.now(); while (!(R().near > 0) && performance.now() - t0 < 8000) await pause(100); await pause(300); };
+    // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
+    const wait = async () => { const t0 = performance.now(); while (!(R().near > 0 && !R().moving && R().calls <= 4) && performance.now() - t0 < 8000) await pause(100); await pause(300); };
     const st = () => { const w = el.querySelector('.km-ovoj .km-okno'), r = w && w.getBoundingClientRect();
       return { win: !!w, left: r ? Math.round(r.left) : null, near: R().near || 0, calls: R().calls, cls: el.classList.contains('near'), open: MenuAtlas.isOpen() }; };
     el.querySelector('.atl-cap[data-cap="truck"]').click(); await wait(); const truck = st();
