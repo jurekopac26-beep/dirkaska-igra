@@ -9,7 +9,7 @@ import path from 'node:path';
 import { openPh, twoFrames, W } from '../open_km.mjs';
 const name = process.argv[2], res = process.argv[3] || 'lo', menu = JSON.parse(process.argv[4] || '{}');
 const ref = JSON.parse(fs.readFileSync(path.join(W, 'ph/m33/opt_ref.json'), 'utf8'));
-const q = Object.assign({}, ref.q, { zt: '20.63', ztc: '0,3.7943245660988767,8.109723736048965', ra: '0' });
+const q = Object.assign({}, ref.q, { zt: '20.63', ztc: '0,3.7943245660988767,8.109723736048965', ra: '0' }, process.env.CAR ? { car: process.env.CAR } : {});
 const dsf = res === 'hi' ? 5.625 : 2.8125;
 const url = 'file://' + W + '/game_k33/garaza.html?' + Object.entries(q).map(([k, v]) => k + '=' + v).join('&');
 const out = path.join(W, 'ph/m34/menu', name + '_' + res);

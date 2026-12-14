@@ -138,6 +138,15 @@ rp m34_v_titan hi; rp m34_v_titank hi; rp m34_v_titang hi
 venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_v_titan/ _v_titan ph/m34/o/v_titan/ bg=keep k=ph/m33/f/m34_v_titank/ g=ph/m33/f/m34_v_titang/ btn=0 bar=ph/m34/vozila/bar_kamioni barref=ph/m34/vozila/bar_avti
 venv/bin/python -I ph/m34/vozila34.py
 ```
+7b. Kolibri, jeklena vrata (14. 12.; regali zasukani, brez `ra`; `post34.js`: `find`, `deli`, `only`, `cam`; `game_k33/js/garage3d.js`: `__dimDbg`, `__cam`):
+```sh
+for n in m34_kv m34_kvk m34_kk m34_kg; do rp $n hi; done
+M='{"el":"vrata","sel":[0,0],"tab":0,"part":"doorR","car":true,"key":null,"panel":true}'
+for s in lo hi; do CAR=kolibri node ph/m34/menu34.mjs sipa_k $s "$M"; done
+venv/bin/python -I ph/m34/comp34.py ph/m33/f/m34_kv/ _osvetli_vrata_kolibri out_ph/final_m34/ bg=keep k=ph/m33/f/m34_kk/ g=ph/m33/f/m34_kg/ kk=ph/m33/f/m34_kvk/ btn=0 u=7.14,10.5,21.0 low=0 menu=ph/m34/menu/sipa_k
+```
+`rp` = 2. vrstica `rp.sh`: `node ph/m33/run33.mjs <ime> <lo|hi> <opt.json iz ph/m34/f/<ime>/>`. Zasloni (148, 54, 400, 1.360) so iz potrjene slike, ne Kolibrijevi.
+
 8. Table: `venv/bin/python -I ph/m34/board34.py` → `out_ph/prev/m34_{regali,podlaga,gumba,klik}.png`.
 
 Mape `ph/m34/f/m34_a1n*`, `m34_a3*` in `*_lo` so opuščeni poskusi; ne ponavljaj jih.
