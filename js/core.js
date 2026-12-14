@@ -2489,6 +2489,169 @@ const Core = (function () {
   // that gives share f (0..1) on the rising part
   const nvCurve = (al, pk) => al <= pk ? Math.sin(al / pk * Math.PI * 0.5) : NVK.fall + (1 - NVK.fall) * Math.exp(-(al - pk) / NVK.aW);
   const nvSlip = (f, pk) => Math.asin(clamp(f, 0, 1)) * 2 / Math.PI * pk;
+  // ---- 'nova' handling on a dry road, step 1 (Fizika Test V1; Car._nova1): each of the four tyres on its own. Only on a dry summer road (no
+  // water under the car, no cold season: Car.wx); in the rain, on the snow and on the ice 'nova' is the model above, unchanged, and a car that
+  // has once met the wet or the cold stays with the model above to the end (Car.nv1.lat). What it adds: the load on each wheel (the car's
+  // weight moved by braking, by power and by cornering), grip that grows slower than the load, each wheel's own turning (it can lock under
+  // the brakes and spin under power: ABS and traction control are aids, not laws), the friction ellipse wheel by wheel, the tyre's lag (the
+  // relaxation length), and grip per class of car as such cars hold on a dry skid pad, not one high grip for all. The steer still asks for
+  // a path rate (the AI steers the same way); the ground, gearbox, drag, slopes, bank, jumps and the kerbs' springs are _nova's
+  const NV1 = {
+    // the classes of car (nv1Class picks one from the car's category, drive, tyres and wings; the cars' files are not touched). am: the
+    // span of the class's own grip numbers (ARC amax), mu: the tyre's grip on dry asphalt at a quarter of the standing weight, across that
+    // span (set so that the car's own limit, measured on the flat, is what such cars hold on a dry skid pad: road cars about 0.95 to 1.05 g,
+    // sports cars 1.05 to 1.2, road-legal track tyres 1.2 to 1.3, racing cars on slicks 1.3 to 1.6, single-seaters 1.6 to 1.8 before
+    // their wings, classics 0.8 to 0.95, off-roaders and lorries 0.7 to 0.85; the car's limit comes out about 7 % under mu: the loaded
+    // outer tyres gain less than the inner ones lose, and full steer asks for capK of the limit);
+    // aF, aR: the slip angle of the front and rear tyres' peak (degrees: road tyres 5 to 8, slicks 4 to 6; the front more: the give of the
+    // steering, so the car understeers below the limit); tail: the share of the peak a sliding tyre keeps; n: how much slower than the
+    // load the grip grows (grip ~ load^(1-n); measured tyres 0.10 to 0.15); h: the height of the centre of gravity where the car's own
+    // data give none (m); tau: the time the body takes to lean on its springs (s; 2 x damping / (2 pi x the body's frequency): a road car
+    // sways at about 2 Hz, a racing car at 3 to 5 Hz, a lorry at 1 Hz); sig: the tyre's relaxation length (m; 0.3 to 0.6 measured: the
+    // way a tyre rolls before its side force is there); kx: grip along against grip across (5 to 10 % more); balR, rs: a lorry's own
+    // (else per drive below)
+    cls: {
+      road:    { am: [1.50, 1.86], mu: [1.04, 1.14], aF: 7.5, aR: 6.5, tail: 0.78, n: 0.12, h: 0.52, tau: 0.10, sig: 0.45, kx: 1.07 },
+      sport:   { am: [1.72, 1.88], mu: [1.16, 1.29], aF: 6.5, aR: 5.8, tail: 0.78, n: 0.12, h: 0.46, tau: 0.08, sig: 0.40, kx: 1.07 },
+      semi:    { am: [1.76, 1.90], mu: [1.26, 1.42], aF: 5.8, aR: 5.2, tail: 0.76, n: 0.13, h: 0.44, tau: 0.07, sig: 0.36, kx: 1.08 },   // slick-like tyres on a car that is not a racing car
+      gt:      { am: [1.62, 1.95], mu: [1.44, 1.74], aF: 5.2, aR: 4.8, tail: 0.74, n: 0.13, h: 0.40, tau: 0.06, sig: 0.32, kx: 1.10 },   // racing cars on slicks
+      formula: { am: [1.90, 1.98], mu: [1.80, 1.98], aF: 4.5, aR: 4.2, tail: 0.72, n: 0.14, h: 0.30, tau: 0.04, sig: 0.28, kx: 1.10 },   // slicks and big wings: single-seaters, prototypes
+      classic: { am: [1.48, 1.63], mu: [0.88, 1.00], aF: 8.5, aR: 7.5, tail: 0.80, n: 0.12, h: 0.54, tau: 0.12, sig: 0.50, kx: 1.05 },
+      offroad: { am: [1.55, 1.70], mu: [0.80, 0.92], aF: 9.0, aR: 8.0, tail: 0.82, n: 0.10, h: 0.70, tau: 0.14, sig: 0.55, kx: 1.05 },
+      truck:   { am: [1.00, 1.50], mu: [0.76, 0.90], aF: 8.0, aR: 7.0, tail: 0.80, n: 0.10, h: 0.95, tau: 0.18, sig: 0.60, kx: 1.05, balR: 1.12, rs: 0.55 },
+    },
+    // per drive: balR the rear tyres' side grip against the fronts' (the more of the weight and of the drive the rear carries, the wider
+    // its tyres), rs the front's share of the roll stiffness (the stiffer end takes more of the load moved across and gives first: the
+    // usual 55 to 60 %, a front-driven car more)
+    drv: { FF: { balR: 1.0, rs: 0.62 }, FR: { balR: 1.04, rs: 0.57 }, AWD: { balR: 1.04, rs: 0.58 }, MR: { balR: 1.06, rs: 0.55 }, RR: { balR: 1.08, rs: 0.54 } },
+    vRef: 4,           // below this speed along the wheel (m/s) the slip counts against this speed: the tyre's stiffness stays finite at a crawl
+    vMinA: 2,          // the same for the slip angle (m/s)
+    tMax: 3,           // the largest side slip the tyre's lag follows (the tangent of the slip angle: a tyre almost fully sideways)
+    vRel: 8,           // slower than this (m/s) the tyre settles in time, not over the relaxation length (a tyre at a crawl still gives)
+    wd: 1.2,           // how fast the grip falls past the peak (in peak slips: 1.2 peaks past it the tyre is down to tail + 37 % of the rest)
+    lsMax: 1.3,        // the most a light wheel's grip per load may grow
+    capK: 0.96,        // full steer asks for this share of the limit of the axle that gives first
+    lockX: 0.03,       // at full steer the wheels turn this much further (rad): the fronts at their peak
+    oppA: 0.7, oppB: 1.5,   // the driver's opposite lock counts in full from a slide of oppB rear peak angles, not at all below oppA (a quick left-right is no opposite lock)
+    absV: 2,           // the ABS works above this wheel speed (m/s; below it the wheels may lock, as on a car)
+    tcMin: 0.35,       // the least slip the traction control leaves a driven wheel in a corner (in peak slips)
+    spin0: 1.15, spinK: 0.5,                // Car.spin (smoke, the revs' flare, the AI's lift): the driven wheels' slip beyond spin0 peaks, by spinK
+    lockV: 2.5, lockU: 0.3, lockT: 0.14,    // Car.lock (smoke, squeal): above lockV m/s a braked wheel turning slower than lockU of its speed, held lockT s (over the ABS's pulses)
+    sq0: 0.75, sqK: 0.36,                   // Car.latR (squeal, skid marks, smoke): the tyres' slide beyond sq0 peak slips, by sqK: at 100 km/h the marks begin just past the peak, the squeal at about 1.2 peaks
+    hb: 0.9,           // the handbrake's force on the rear wheels (g of the car's weight: more than they hold, they lock)
+    vRev: 9,           // the reverse gear's top wheel speed (m/s; _nova's 8 m/s with a soft end)
+    mwU: 0.010,        // a wheel's inertia as mass at its rim, a share of the car's mass (a wheel and tyre of 1 to 1.5 kg m^2 on 0.3 m: about 1 %)
+    mwD: 0.05,         // the engine's and driveline's inertia at the driven wheels in the middle gears, shared by them (a share of the car's mass)
+    biasF: 0.03,       // the brakes' front share above the ideal one at the limit (the load's share there): the fronts lock first, the car stays straight
+    hRoll: 0.85,       // at the limit at most this share of a side's load moves across (a car with no data on a narrow track: it slides before it lifts its wheels)
+    // the share of the game's air drag that a body of the car's kind really has. The game's drag is sized for its top speeds with engines
+    // of PWR_MULT their power: by SW_DRAG a car's drag area comes to 2.2 to 3.9 m^2 and the racing lorry's to 22, where bodies of those
+    // kinds have about 0.6 to 1.3 and 5 to 6 (typical drag areas, an estimate): about a quarter. Neither the drag nor the power is changed
+    // here; only the engine's force that balances the rest of that air does not go through the tyres (Car._nova1: the drive)
+    airK: 0.27,
+    kG0: 1.5707963267948966,   // the slope of the tyre's curve at no slip (nv1G: pi / 2 per peak slip): how fast the body's slip follows the steer (Car._nova1: bRef)
+    slide: { balR: 1.0, att: 1.8, tc: 1.6 },   // Slog nove fizike: Drseč (Car.nvSl): the rear no more than the front, the stability aid lets go further, the traction control later
+  };
+  // the aids of step 1 (ASSISTS level): cs the counter-steer (the front wheels turned toward the travel by that share of the excess slide;
+  // the rest is the driver's: NV1.oppA);
+  // yf the yaw follow (as NVASSIST); rr how far over the rear tyres' limit full steer may ask (1: never more than the rear holds); fx how
+  // far past their peak slip angle the steer may turn the front wheels (in peak angles; further only scrubs them); att, k, kM the
+  // stability aid: the slide beyond the steady one it lets the car reach (rad), its yaw torque per rad beyond it and the most of it
+  // (rad/s^2; a brake on one wheel gives a car about 4 to 8); tc, tcB the traction control: the driven wheels' slip (in peak slips) where
+  // it starts to cut the power and the width over which it cuts all of it; ty how much of the tyre's side slip counts against that slip
+  // (1: in a corner the driven wheels get less slip and the tail stays in; 0.2: the tail can be steered out on the throttle); absR, absA
+  // the ABS: the braking slip (in peak slips) where a wheel's pressure is let go and where it is put back, absDn, absUp how fast (1/s),
+  // absMin the least share of the pressure (nizka: a coarse ABS that lets a wheel lock for a moment and only ends a long lock-up: the
+  // keys' and the touch pedals' brake is all or nothing, with no ABS at all every stop would be four locked wheels)
+  const NV1A = [
+    { cs: 0.30, yf: 0.3, rr: 1.30, fx: 2.6,  att: 0.30, k: 25, kM: 2.0, tc: 2.6,  tcB: 0.6,  ty: 0.2, absR: 2.4,  absA: 1.2, absDn: 14, absUp: 7, absMin: 0.25 },    // nizka
+    { cs: 0.60, yf: 0.6, rr: 1.12, fx: 1.5,  att: 0.12, k: 45, kM: 4.0, tc: 1.35, tcB: 0.3,  ty: 0.6, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.15 },   // srednja
+    { cs: 0.90, yf: 1.0, rr: 1.00, fx: 1.15, att: 0.05, k: 60, kM: 6.0, tc: 0.95, tcB: 0.15, ty: 1.0, absR: 1.35, absA: 0.9, absDn: 25, absUp: 9, absMin: 0.1 },    // visoka (the AI's)
+  ];
+  // a tyre's force at combined slip r (in peak slips; the share of the peak force): a quarter sine up to the peak, then an exponential
+  // fall to the sliding level tail
+  const nv1G = (r, tail) => r <= 1 ? Math.sin(r * 1.5707963267948966) : tail + (1 - tail) * Math.exp((1 - r) / NV1.wd);
+  // a car's own numbers of step 1 (kept on the car, Car.nv1.c; worked out again when its grip or its model changes: the garage's parts,
+  // applyDeli). mu from the class's span by the car's own grip number, times what the car has gained or lost against its stock number (the
+  // tyre upgrades, the weight class); h never more than lets the car slide before it would lift its inner wheels; bias: the brakes' front
+  // share, the load's share at the car's own limit plus biasF; mwU, mwD the wheels' inertia (kg at the rim); vC the speed below which
+  // the engine gives its force, not its power (first gear at 70 % of the revs; an electric motor to 40 %); dF the drive's front share;
+  // tU, bU the weight class's traction and brakes against its grip (TEZA); qF, qR what the load moved across at the limit leaves of the
+  // front and rear axles' grip (the steer's steady model); kD: the surfaces' rolling drag and the grass's bumps were sized for _nova's grip
+  // (NVK.aL x the car's number), here they are scaled to this model's, so each surface keeps its share against the asphalt
+  function nv1Class(c, P) {
+    const T = NV1, M = c.m, L = M.a + M.b, sl = M.loose > 0 && M.loose < 0.9;
+    const key = M.cat === 'tovornjaki' ? 'truck' : M.cat === 'teren' || (M.cat === 'posebni' && M.loose > 1.1) ? 'offroad' : sl && (M.aero || 0) >= 1e-4 ? 'formula'
+      : sl && M.cat === 'dirkalni' ? 'gt' : sl ? 'semi' : M.cat === 'sportni' || M.cat === 'super' || M.cat === 'reli' ? 'sport' : M.cat === 'klasika' ? 'classic' : 'road';
+    const S = T.cls[key], D = T.drv[M.drive] || T.drv.FR, A0 = (ARC[M.id] || ARC.kaze).amax, R = Math.PI / 180;
+    const mu = (S.mu[0] + (S.mu[1] - S.mu[0]) * clamp((A0 - S.am[0]) / (S.am[1] - S.am[0]), 0, 1)) * (P.amax / A0);
+    const h = Math.min(M.hcg || S.h, T.hRoll * c.tw / mu), rs = S.rs || D.rs;
+    const WT = P.tz ? TEZA.find((w) => w && w.turn === P.tz) : null;
+    const kL = M.mass * mu * G * h / (2 * c.tw), zF = 0.5 * G * M.mass * M.b / L, zR = 0.5 * G * M.mass * M.a / L, e = 1 - S.n;
+    const dFq = Math.min(rs * kL, zF), dRq = Math.min(kL - dFq, zR);
+    return {
+      key, am: P.amax, m: M, mu, kx: S.kx, tail: S.tail, n: S.n, tau: S.tau, sig: S.sig, h,
+      aF: S.aF * R, aR: S.aR * R, tF: Math.tan(S.aF * R), tR: Math.tan(S.aR * R), balR: S.balR || D.balR, rs,
+      bias: clamp(M.b / L + mu * S.kx * h / L + T.biasF, 0.55, 0.85),
+      mwU: T.mwU * M.mass, mwD: T.mwU * M.mass + T.mwD * M.mass / (M.drive === 'AWD' ? 4 : 2),
+      vC: Math.max(4, (M.ev ? 0.4 : 0.7) * M.redline / (M.gears[0] * M.final * 9.5493) * M.rw),
+      dF: M.drive === 'FF' ? 1 : M.drive === 'AWD' ? 0.4 : 0,
+      tU: WT ? WT.trac / WT.grip : 1, bU: WT ? WT.brk / WT.grip : 1, kD: mu / (NVK.aL * P.amax),
+      qF: (Math.pow(zF + dFq, e) + Math.pow(zF - dFq, e)) / (2 * Math.pow(zF, e)), qR: (Math.pow(zR + dRq, e) + Math.pow(zR - dRq, e)) / (2 * Math.pow(zR, e)),
+    };
+  }
+  /* one wheel's turning over a step (Car._nova1), solved backward in time so that a light wheel under a hard brake or a strong engine
+     stays stable at 1/120 s: the rim speed u (m/s) at the step's end balances the wheel's inertia, the tyre's force along, the drive and
+     the brake. _n1w holds the wheel: 0 the rim speed before, 1 the hub's speed along the wheel, 2 the side slip (in peak slips), 3, 4 the
+     tyre's most force along under braking and under drive (N), 5 one over the peak slip's speed, 6 the wheel's inertia over the step
+     (kg/s), 7 the brake's force at the rim (with the engine's drag; N), 8 the engine's power to this wheel (W), 9 the reverse gear's
+     force (N, negative), 10 the speed below which the engine gives force, not power, 11, 12 the traction control's slip and width, 13
+     the sliding share */
+  const _n1w = new Float64Array(16), _n1tr = new Float64Array(4), _n1lt = new Float64Array(4), _n1cx = new Float64Array(4), _n1cy = new Float64Array(4), _n1z = new Float64Array(4);
+  function nv1R(u) {   // the wheel's balance at rim speed u without the brake (N; below zero: the wheel speeds up)
+    const W = _n1w, sx = (u - W[1]) * W[5], r = Math.sqrt(sx * sx + W[2] * W[2]);
+    const fx = r > 1e-9 ? (sx > 0 ? W[4] : W[3]) * nv1G(r, W[13]) * sx / r : 0;
+    const d = W[8] > 0 ? W[8] / Math.max(u, W[10]) * clamp(1 - (sx - W[11]) / W[12], 0, 1) : W[9] * clamp(u + NV1.vRev, 0, 1);
+    return W[6] * (u - W[0]) + fx - d;
+  }
+  function nv1Wheel() {   // the rim speed at the step's end: the root of the balance with the brake (against the turning) nearest to the speed before
+    const W = _n1w, u0 = W[0], Fb = W[7];
+    let sd, ua, ha;
+    if (u0 === 0) { const r0 = nv1R(0); if (Math.abs(r0) <= Fb) return 0; sd = r0 < 0 ? 1 : -1; ua = 0; ha = r0 + sd * Fb; }   // a standing wheel: the brake holds it, or it breaks free
+    else { sd = u0 > 0 ? 1 : -1; ua = u0; ha = nv1R(u0) + sd * Fb; }
+    if (ha === 0) return ua;
+    // (a balance that does not rise all the way, a light wheel at a low speed: steps of a quarter of the peak slip, so that the nearest
+    // root is the one found: a locking wheel stays locked until the brake lets go, as a real one)
+    const cm = W[3] > W[4] ? W[3] : W[4], dMax = W[6] >= (1 - W[13]) / NV1.wd * cm * W[5] ? 1e9 : 0.25 / W[5];
+    let d = Math.min(dMax, 1.25 * Math.abs(ha) / (W[6] + cm * 1.5707963267948966 * W[5]) + 1e-6), ub = ua, hb = ha;
+    for (let i = 0; i < 14; i++) {
+      const s = ha < 0 ? 1 : -1, un = ua + s * d;
+      if (un * sd <= 0 && s !== sd) {   // down to a standing wheel, or through it
+        const r0 = nv1R(0), hn = r0 + sd * Fb;
+        if (hn === 0) return 0;
+        if ((hn < 0) !== (ha < 0)) { ub = 0; hb = hn; break; }   // the root before the wheel stands
+        const hf = r0 - sd * Fb;
+        if (hf === 0 || (hf < 0) !== (ha < 0)) return 0;   // the brake holds the wheel: locked
+        sd = -sd; ua = 0; ha = hf; ub = 0; hb = hf; continue;   // on through zero, turning the other way
+      }
+      const hn = nv1R(un) + sd * Fb;
+      if (hn === 0) return un;
+      if ((hn < 0) !== (ha < 0)) { ub = un; hb = hn; break; }
+      ua = un; ha = hn; ub = un; hb = hn; d = Math.min(dMax, d * 2);
+    }
+    if (ub === ua) return ua;   // (no root within the steps: the last point; that bounds a wheel's change in one step)
+    let xa = ua, fa = ha, xb = ub, fb = hb, side = 0, x = xa;   // the root between the two: false position, a stuck end halved, 8 steps at most
+    const tol = 5e-4 * cm + 1e-3;
+    for (let i = 0; i < 8; i++) {
+      x = (xa * fb - xb * fa) / (fb - fa);
+      const fx = nv1R(x) + sd * Fb;
+      if (Math.abs(fx) < tol) break;
+      if ((fx < 0) === (fa < 0)) { xa = x; fa = fx; if (side === -1) fb *= 0.5; side = -1; }
+      else { xb = x; fb = fx; if (side === 1) fa *= 0.5; side = 1; }
+      if (Math.abs(xb - xa) < 1e-5) break;
+    }
+    return x;
+  }
   const PWR_MULT = 1.75, SW_DRAG = 0.0013; // power boost and drag (fit to SWGP2 acceleration curves)
   // the manual gearbox (car.man, only the drag race sets it: js/zabava/drag.js; a car without it shifts by itself as ever): no automatic
   // shift, the gear goes up only when asked (man.up: the presses not taken yet, one per shift, MAN.t s each, as the automatic one's 0.1 s);
@@ -3145,6 +3308,12 @@ const Core = (function () {
       this.dmg = 0; this.dz = [0, 0, 0, 0]; this.dents = []; this.dmgMode = 2;
       this.wet = 1;   // grip left in the rain (Race.setRain): 1 dry
       this.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 };   // the weather's share of it and of the brakes, the water under the car (wxSet; an object: the golden references digest only the plain fields)
+      // 'nova' on a dry road, step 1 (Car._nova1; an object as wx): on the wheels' state is set, lat the car has met the wet or the cold and stays with
+      // _nova, c its own numbers (nv1Class), abs the count of the steps in which the ABS let a wheel go, f the wheels: 0-3 the rim speeds (m/s), 4-7
+      // the lagged side slips (tan), 8-11 the slips along, 12-15 the loads (N), 16-19 the ABS's share of the brake pressure, 20, 21 the lagged
+      // accelerations along and across the body leans by (m/s^2), 22 the lagged steady slip of the body the counter-steer measures from (rad), 24 the lock
+      // flag's hold (s), 28-31 and 32-35 the lagged surface shares along and across
+      this.nv1 = { on: 0, lat: 0, c: null, abs: 0, f: new Float64Array(40) };
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
       this.cd = [0, 0, 0, 0]; this.lightOut = [0, 0, 0, 0]; this.lost = {}; this.detach = []; this.hitDebris = 0;
       this.winOut = [0, 0, 0, 0]; this.roofDmg = 0;   // broken windows (windscreen, rear, left, right); roof crumple 0..1   // corners FL/FR/RL/RR, broken lights, lost parts   // damage 0..1; zones front/rear/left/right; 0 off, 1 visual, 2 visual+handling
@@ -3198,7 +3367,7 @@ const Core = (function () {
     get speed() { return Math.hypot(this.vx, this.vz); }
 
     place(x, z, h) {
-      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0;
+      this.x = this.px = x; this.z = this.pz = z; this.h = this.ph = h; if (this.nvA) this.nvA = 0; if (this.nv1) this.nv1.on = 0;
       this.y = this.py = 0; this.vy = 0; this.air = 0; this.airT = 0; this.landT = 0;
       this.vx = this.vz = this.w = 0; this.gear = 1; this.rpm = this.m.idle; this.q.i = -1; this.cSx = this.cSz = 0; this.cSr = null; this.xgl = 0; this.xglT = 0;   // (a knock's slide and lost grip gone: kTake)
       this.wPath = 0; this.vAngP = null; this.csS = 0; this.csWd = 0; this.csB = 0; this.csBx = 0; this.csCo = 0; this.csLt = 0; this.csLp = 0; this.csThrP = 0; this.csK = 0; this.csKc = 0; this.csKs = null; this.csAn = 0; this.csAT = 0; this.csWcap = 1;
@@ -3466,11 +3635,15 @@ const Core = (function () {
     }
 
     /* 'nova' handling (NVK above): the tyres' forces. A step longer than 1/110 s (a far car of a big field, LOD) is worked out in steps of
-       1/120 s at most, so the tyres' forces stay stable */
+       1/120 s at most, so the tyres' forces stay stable. On a dry summer road (no water under the car, no cold season: wx as a car is made) the
+       car drives step 1's model (_nova1, NV1 above); a car that has once met the wet or the cold (the race's rain and a stage's snow too:
+       trk.inRain, trk.snowK) drives _nova, unchanged, to the end (nv1.lat) */
     stepNova(dt, trk) {
       this.px = this.x; this.pz = this.z; this.ph = this.h; this.py = this.y;
-      const n = dt > 1 / 110 ? Math.ceil(dt * 120 - 1e-6) : 1;
-      for (let i = 0; i < n; i++) this._nova(dt / n, trk);
+      const n = dt > 1 / 110 ? Math.ceil(dt * 120 - 1e-6) : 1, N = this.nv1;
+      if (!N.lat && !(this.wx.w === 0 && this.wx.k === 1 && this.wx.b === 1 && !trk.inRain && !trk.snowK)) N.lat = 1;
+      if (N.lat) for (let i = 0; i < n; i++) this._nova(dt / n, trk);
+      else for (let i = 0; i < n; i++) this._nova1(dt / n, trk);
     }
     _nova(dt, trk) {
       const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = NVK, KC = CSK, lv = ASSISTS.indexOf(A);
@@ -3701,6 +3874,299 @@ const Core = (function () {
       this.rpm += (Math.min(M.redline * 1.02, rt) - this.rpm) * Math.min(1, dt * 14);
       if (this.flt) this._heat(dt, fb, spd, thr, m);
       if (gl > 0) { if (this.ck) this.ck.gl = Math.max(0, gl - dt / this.ck.glT); else { this.xgl = Math.max(0, gl - dt / (this.xglT || 0.9)); } }   // (xglT: the versions' knock, KV glT)
+    }
+
+    /* 'nova' on a dry summer road, step 1 (NV1 above): each tyre on its own. The ground under the car, the steering's shaping, the gearbox and
+       the engine, the drag, the slopes, the bank, the jumps and the kerbs' springs are _nova's own blocks, word for word; the loads on the
+       wheels, the tyres, the wheels' turning, the brakes and the aids are this model's. Car.nv1.f keeps the wheels: 0-3 the rims' speeds
+       (m/s), 4-7 the lagged side slips (the tangent of the slip angle), 8-11 the slips along, 12-15 the loads (N), 16-19 the ABS's share of
+       the brake pressure, 20, 21 the lagged accelerations along and across that move the load (m/s^2), 24 the lock flag's hold (s), 28-31
+       and 32-35 the surface's lagged shares of the grip along and across */
+    _nova1(dt, trk) {
+      const M = this.m, P = this.arc || ARC[M.id] || ARC.kaze, A = this.assist, K = NVK, KC = CSK, T = NV1, lv = ASSISTS.indexOf(A);
+      const CA = CSASSIST[lv] || CSASSIST[2], NA = NV1A[lv] || NV1A[2], CP = CSP[M.id] || CSP.kaze, N = this.nv1, f = N.f;
+      let C = N.c; if (!C || C.am !== P.amax || C.m !== M) C = N.c = nv1Class(this, P);   // (the car's own numbers: again once its tyres or parts change, applyDeli)
+      const sld = this.nvSl ? T.slide : null, balR = sld ? Math.min(C.balR, sld.balR) : C.balR;
+      if (trk.hasElev) { trk.query(this.x, this.z, this.q.i, this.q); const e = trk.elevAt(this.q.s, _elv); this.roadY = trk.def.barrier ? trk.elevAt(trk.hs(this.q), _elv2).y : e.y; this.gradeNow = e.grade; this.curvNow = e.curv;   // (as cs: def.barrier, the height continuous over the run-off)
+        if (this.q.k >= 0 && this.q.fb > 0) { this.roadY = this.q.y; this.gradeNow = this.q.g; this.curvNow *= 1 - this.q.fb; }   // (as cs: a side road's own height)
+        if (trk.def.ringH) this.roadY = trk.ringY(this.x, this.z, this.roadY); }   // (as cs: round a roundabout, its zone's own surface)
+      else { this.roadY = 0; this.gradeNow = 0; this.curvNow = 0; }
+      if (trk.bank) { trk.bankAt(this.q.s, this.q.d, _bk); this.roadY += _bk.dy; this.bankSl = _bk.sl; }
+      if (trk.ground2) nvGround(this, trk);
+      if (trk.bank2 && !trk.bank) { trk.bank2(this.x, this.z, _bk2); const ob = !_bk2.sl && this.mxSl; this.bankSl = ob ? this.mxSl : _bk2.sl; this.bnx = ob ? this.mxBx : _bk2.nx; this.bnz = ob ? this.mxBz : _bk2.nz; }
+      if (trk.hill && trk.hasElev) hillGround(this, trk);   // (Chapman's Peak: on a hill's foot behind the barrier line, Track.hill)
+      if (this.rl) { N.on = 0; this.xRollStep(dt); return; }
+      if (this.csKc) { this.w += this.csKc * K.kick; this.csKc = 0; }   // (cs's attitude kick from the traffic, debris or the police: a turn of the yaw here)
+      const ch = Math.cos(this.h), sh = Math.sin(this.h);   // (the tyres' frame is the body's: no slide angle put on the body, the car slides as its tyres do)
+      const vl = this.vx * ch + this.vz * sh, vt = -this.vx * sh + this.vz * ch;
+      const spd = Math.hypot(vl, vt), m = M.mass + (this.fuelKg || 0), a = M.a, b = M.b, L = a + b;
+      if ((trk.hasElev || trk.ground2) && !this.air) {
+        const accSurf = vl * vl * this.curvNow;
+        if (spd > 6 && accSurf < -JUMP_G * 0.85) { this.air = 1; this.vy = this.gradeNow * vl; this.airT = 0; }
+      }
+      const grounded = !this.air;
+      // ---- per-wheel surfaces: each wheel's own share of the grip along and across (cs's surface numbers, CSSURF), lagged over the tyre's
+      // relaxation length, so a wheel that crosses onto another surface changes its grip smoothly; the drag on each side; a wheel kicked up
+      // off a kerb grips less ----
+      const Z = this.nvZ || (this.nvZ = [0, 0, 0, 0, 0, 0, 0, 0]);   // (the kerbs' lift of each wheel, m, and its rate, m/s: below)
+      const tw = this.tw, wpos = _wpos; wpos[0][0] = a; wpos[0][1] = -tw; wpos[1][0] = a; wpos[1][1] = tw; wpos[2][0] = -b; wpos[2][1] = -tw; wpos[3][0] = -b; wpos[3][1] = tw;
+      let curb = 0, kb = 0, dragC0 = 0, dragC1 = 0, dragP = 0, dragN = 0, gb = 0, gF = 0, gR = 0;
+      const gn = this.nvG || (this.nvG = [0, 0, 0, 0]);   // (the grass's bumps under each wheel, -1..1: below)
+      const kg = this.kt ? ktGrip(this) : null;   // (the Kolibri's own tyres, Car.kt, as cs: each wheel's wear, cold after a stop; a tyre on fire)
+      const TR = _n1tr, LT = _n1lt, kS = N.on ? Math.min(1, dt * Math.max(spd, T.vRel) / C.sig) : 1;
+      for (let k = 0; k < 4; k++) {
+        const wx = this.x + wpos[k][0] * ch - wpos[k][1] * sh, wz = this.z + wpos[k][0] * sh + wpos[k][1] * ch;   // (the wheels where the body has them)
+        const q = trk.query(wx, wz, this.wq[k].i >= 0 ? this.wq[k].i : this.q.i, this.wq[k]);
+        const sf0 = trk.surface(q), sf = sf0 === 5 && trk.surf2 ? trk.surf2(wx, wz, this.y) : sf0, off = LOOSE[sf] && !(this.inPit && M.loose > 1), fl = this.flat & (1 << k), pf = this.flt && this.flt.pw === k ? this.flt.pk : 0, wl = this.wreck ? this.wreck.wl & (1 << k) : 0; this.ws[k] = sf === 9 ? 2 : sf;   // (as cs: the tall grass is grass to the rest of the game)
+        const S = CSSURF[sf], lk = (M.loose && off ? M.loose : 1) * (wl ? LOSTW.tr : fl ? FLAT.tr : 1 - (1 - PUNC_TR) * pf) * (kg ? kg[k] : 1) * (this.dTy ? deliTyre(this.dTy, sf, trk, this.wet, this.wx) : 1), tr = S.tr * lk;
+        const lt = S.lat * lk * (kg ? kg[4] : 1) * (M.loose && off ? (1 - (1 - M.loose) * K.slick) / M.loose : 1) * (sf === 1 ? K.kerbLat : 1) * (1 - clamp(Z[4 + k] * K.kerbG, 0, 0.35));   // (slicks on loose ground: K.slick of cs's side grip lost)
+        f[28 + k] += (tr - f[28 + k]) * kS; f[32 + k] += (lt - f[32 + k]) * kS; TR[k] = f[28 + k]; LT[k] = f[32 + k]; if (sf === 1) { curb++; kb |= 1 << k; }
+        if (sf === 2 || sf === 9) { const n = Math.sin(K.grK * (1.9 * wx + 0.7 * wz)) * Math.sin(K.grK * (1.3 * wz - 0.4 * wx) + 1.7); gn[k] = n; gb |= 1 << k; if (k < 2) gF += n; else gR += n; }   // (the grass, the tall grass too: a bumpy field, the same bumps in the same place)
+        const ld = (M.looseDrag && off ? M.looseDrag : 1) * (sf === 2 || sf === 9 ? K.grassD : 1) * C.kD;   // (the tall grass: cs's own drag for it; C.kD: the surfaces' drag by this model's grip, nv1Class)
+        const c0 = wl ? S.c0 * ld + LOSTW.c0 : fl ? S.c0 * ld + FLAT.c0 : S.c0 * ld + FLAT.c0 * pf, c1 = wl ? S.c1 * ld + LOSTW.c1 : fl ? S.c1 * ld + FLAT.c1 : S.c1 * ld + FLAT.c1 * pf;
+        const dk = (c0 * Math.min(1, spd / 3) + c1 * spd) * 0.25;
+        dragC0 += c0 * 0.25; dragC1 += c1 * 0.25;
+        if (k & 1) dragP += dk; else dragN += dk;
+      }
+      this.onCurb = curb;
+      const wg = this.wet * (this.glassK || 1);   // (the tyres' own state, as in _nova: the compound, the wear, cold tyres, the rubbered line, glass on the road)
+      const fwd = vl > 0.5;
+      const beta = spd > 1.5 && fwd ? Math.atan2(vt, vl) : 0;
+      const vAng = Math.atan2(this.vz, this.vx);
+      const wp = spd > 2 && this.vAngP != null ? wrapPi(vAng - this.vAngP) / dt : 0;
+      this.vAngP = vAng;
+      this.wPath += (wp - this.wPath) * Math.min(1, dt * 18);
+      const ft = this.flt, stIn = this.locked ? 0 : this.steer + (ft && ft.pw >= 0 ? (ft.pw & 1 ? 1 : -1) * (ft.pw < 2 ? 0.03 : 0.015) * ft.pk * Math.min(1, spd / 10) : 0) + (XR.handle && this.dmgMode === 2 ? clamp((this.cd[1] - this.cd[0]) * 0.06, -0.05, 0.05) * Math.min(1, spd / 10) : 0);
+      let thr = this.locked ? 0 : this.inThr, brk = this.inBrk;
+      const hb = this.locked ? 0 : this.inHand;
+      // ---- steering shaping (as cs) ----
+      let s = this.csS;
+      if (this.isPlayer && this.digitalSteer) { const out = Math.abs(stIn) > Math.abs(s) && stIn * s >= 0, r = out ? 1 / CA.stOn : 1 / KC.stOff; s += clamp(stIn - s, -r * dt, r * dt); }
+      else s += (stIn - s) * Math.min(1, dt / KC.stA);
+      this.csS = s;
+      // ---- gearbox + engine (cs's shared block) ----
+      if (trk.def.gradeForce) { if (this.inBrk <= 0.1) this.revNo = false; else if (vl < -0.3 && this.gear !== -1) this.revNo = true; }
+      if (this.gear === -1) {
+        const revThr = brk; brk = thr; thr = revThr;
+        if (this.inThr > 0.1 && vl > -1.0) { this.gear = 1; thr = this.inThr; brk = 0; }
+      } else if (this.inBrk > 0.1 && this.inThr < 0.1 && vl < 0.6 && !this.locked && !this.noReverse && !this.revNo) {
+        this.revHold += dt; if (this.revHold > 0.3) { this.gear = -1; this.revHold = 0; }
+      } else this.revHold = 0;
+      if (M.vLim && this.gear > 0) thr *= clamp((M.vLim / 3.6 - vl) / 0.6, 0, 1);
+      let Pd = 0, Feb = 0, Fc = 0; const eff = 0.88;   // (the engine's power at the wheels, W; its drag off the throttle, N; the reverse gear's force, N)
+      if (this.gear > 0) {
+        const gr = M.gears[this.gear - 1] * M.final;
+        const wr = Math.max(0, vl) / M.rw * gr * 9.5493;
+        if (this.man) manShift(this, M, vl, dt);   // (the manual gearbox, the drag race: only the shifts asked for)
+        else if (this.shiftT <= 0) {
+          if (wr > M.redline * 0.95 && this.gear < M.gears.length) { this.gear++; this.shiftT = 0.1; }
+          else if (this.gear > 1) {
+            const wrLow = Math.max(0, vl) / M.rw * M.gears[this.gear - 2] * M.final * 9.5493;
+            if (wrLow < M.redline * 0.78 && wr < M.redline * 0.55) { this.gear--; this.shiftT = 0.1; }
+          }
+        }
+        const gr2 = M.gears[this.gear - 1] * M.final;
+        const wr2 = Math.max(0, vl) / M.rw * gr2 * 9.5493;
+        this.rpmTarget = M.ev ? wr2 : Math.max(wr2, M.idle + (M.redline * 0.62 - M.idle) * thr);
+        const Kp = PWR_MULT * M.kw * 1000 * 0.88 / m * (1 - 0.22 * (this.dmgMode === 2 ? this.dmg : 0)) * (this.flt ? 1 - 0.3 * sstep(ENG_HOT[0], ENG_HOT[1], this.flt.enT) : 1);
+        Pd = m * Kp * thr * (this.man ? manK(this, M, vl) : 1) * (this.shiftT > 0 ? 0.7 : 1);   // (_nova's engine: its power, 30 % less through a gear change; how much of it reaches the road is each driven wheel's own matter, below)
+        Feb = (1 - thr) * m * KC.engBrk * sstep(2, 20, vl);
+      } else {
+        const gr = 3.3 * M.final;
+        const wr = Math.max(0, -vl) / M.rw * gr * 9.5493;
+        this.rpmTarget = M.ev ? wr : Math.max(wr, M.idle + 2500 * thr);
+        Fc = -M.Tmax * 0.8 * gr * eff / M.rw * thr;
+      }
+      if (this.shiftT > 0) this.shiftT -= dt;
+      if (this.locked) this.rpmTarget = M.ev ? 0 : M.idle + (M.redline * 0.88 - M.idle) * this.inThr;
+      if (!grounded) { Pd = 0; Feb = 0; Fc = 0; }
+      const lchK = this.lch && !this.lch.done ? this.lch.k : 1;   // (the start: a late reaction, the driven wheels spinning away, see LAUNCH)
+      // ---- brakes: the pedal's ramp as cs; the force is the brakes' own, not capped below the grip (a wheel braked harder than its tyre
+      // holds locks: the ABS below is an aid) ----
+      this.csB += clamp(brk - this.csB, -KC.brkDn * dt, KC.brkUp * dt);
+      const bF = this.csB;
+      const Fbc = grounded ? bF * KC.brk * this.brakeG * (this.flt ? 1 - (1 - FADE_K) * sstep(BRK_FADE[0], BRK_FADE[1], this.flt.brT) : 1) * G * m : 0;   // all four brakes' force at the rims (N): cs's own measure of the brakes, their fade as in cs
+      const Fhb = grounded ? hb * T.hb * G * m : 0;   // the handbrake: on the rear wheels only
+      // ---- the load on each wheel (N): the weight by the axles and the wings' press, then what the car's own accelerations move (f[20] along,
+      // f[21] across: the ground's forces on the car, lagged by the body's own time; the air's drag and a slope's pull act near the centre of
+      // gravity's height and move next to nothing, and so does the engine's force that only balances the game's surplus of air, fAir) ----
+      const gA = this.aeroK ? 1 + this.aeroK * spd * spd : 1;
+      const kq = this.tl ? tlKing(this) : 0, xk = kq ? this.tl.D.kp[0] : 0;   // (a semi-trailer's kingpin presses its tractor's axles down, the rear most: tlKing, as in _nova; the front axle keeps a tenth of its own at least)
+      const zF = 0.5 * G * gA * Math.max(0.1 * m * b, m * b + kq * (xk + b)) / L, zR = 0.5 * G * gA * (m * a + kq * (a - xk)) / L, zN = 0.25 * G * (m + kq);   // a front and a rear wheel's load at rest (with the wings' press), and the load the tyres' numbers are given at: a quarter of the weight
+      if (!N.on) { f[20] = 0; f[21] = 0; f[24] = 0; }
+      const dLon = clamp(0.5 * m * f[20] * C.h / L, -0.95 * zR, 0.95 * zF), zFd = zF - dLon, zRd = zR + dLon;   // along: m ax h / L from the front axle to the rear under power, forward on the brakes (an axle keeps a twentieth)
+      const kLat = m * f[21] * C.h / (2 * tw), dFl = clamp(C.rs * kLat, -zFd, zFd), dRl = clamp(kLat - dFl, -zRd, zRd);   // across: m ay h / track to the outer wheels, the front axle's share C.rs (its share of the roll stiffness); what a lifted wheel cannot give goes to the other axle
+      const CX = _n1cx, CY = _n1cy, ZL = _n1z;
+      ZL[0] = zFd + dFl; ZL[1] = zFd - dFl; ZL[2] = zRd + dRl; ZL[3] = zRd - dRl;
+      let sCX = 0, sCY = 0;
+      for (let k = 0; k < 4; k++) {   // each tyre's peak force along and across (N): its grip falls gently as its load grows (C.n), a lightly loaded one gains T.lsMax at most
+        const z = ZL[k], q = C.mu * wg * Math.min(T.lsMax, Math.pow(Math.max(z, 1) / zN, -C.n)) * z * (k > 1 ? balR : 1);
+        CY[k] = q * LT[k]; CX[k] = q * C.kx * TR[k]; f[12 + k] = z; sCX += CX[k]; sCY += CY[k];
+      }
+      // ---- the demand: a path rate (the steer x its cap, as cs), and the wheels turned as far as the car's steady model needs for it ----
+      const v = Math.max(spd, 0.5);
+      const lsF = Math.min(T.lsMax, Math.pow(zF / zN, -C.n)), lsR = Math.min(T.lsMax, Math.pow(zR / zN, -C.n));
+      const aF = C.mu * wg * lsF * G * gA * 0.5 * (LT[0] + LT[1]) * C.qF, aR = C.mu * wg * lsR * G * gA * 0.5 * (LT[2] + LT[3]) * balR * C.qR;   // the lateral acceleration each axle holds in a steady corner (m/s^2): its tyres' grip at its own load, less what the load moved across costs (C.qF, C.qR)
+      const kvU = ARC[M.id] ? P.kv / ARC[M.id].kv : 1;
+      const aLs = Math.min(aF, aR * NA.rr) * T.capK;   // the lateral acceleration full lock asks for (m/s^2): what the weaker axle holds (the rear by the aids' margin NA.rr), a little kept back
+      const wCap = Math.min(aLs / v, KC.wMax * CP.w * kvU, v / (this.tl ? TLK.rMin : KC.rMin)) * CA.lock;   // (a semi-trailer behind: a wider turn, TLK.rMin, as cs)
+      this.csWcap = wCap;
+      const lo = sstep(K.vLo, K.vHi, spd), sA = Math.min(1, Math.abs(s));                 // lo 0: parking (kinematic), 1: the tyres
+      const wD = s * wCap, aD = Math.abs(wD) * v, sg = Math.sign(wD);
+      const alFn = nvSlip(aD / Math.max(0.1, aF), C.aF), alRn = nvSlip(aD / Math.max(0.1, aR), C.aR);
+      const bSS = b * wD / v - sg * alRn;                                                  // the steady body slip that goes with it
+      // (the body takes its time to reach that slip: its slip settles at the rate the two axles' tyres give it, their first stiffness over
+      // the speed, (CF + CR) / (m v), a third of a second at 160 km/h. The counter-steer measures the slide from the slip the car should
+      // have by now, f[22]; measured from the steady one at once, it would turn the wheels further in at every turn-in)
+      const bRef = f[22] = N.on ? f[22] + (bSS - f[22]) * Math.min(1, dt * T.kG0 * (aF * b / C.aF + aR * a / C.aR) / (L * v)) : bSS;
+      let dl = lo * (L * wD / v + sg * (alFn - alRn + T.lockX * sstep(0.8, 1, sA))) + (1 - lo) * Math.atan(L * wD / v);
+      if (fwd && spd > 3) {
+        // the drift assist: toward the travel by its share of the excess slide; the driver's own opposite lock (the steer against a slide
+        // past the rear tyres' peak) turns the wheels the rest of the way, as a real steering wheel does: at full opposite lock the front
+        // tyres work at their peak against the slide, whatever the aids' level; the yaw follow
+        const opp = clamp(s * Math.sign(beta), 0, 1) * sstep(T.oppA * C.aR, T.oppB * C.aR, Math.abs(beta));
+        dl += lo * ((NA.cs + (1 - NA.cs) * opp) * (beta - bRef) + NA.yf * L * (wD - this.w) / v);
+        const a0 = Math.atan2(vt + a * this.w, Math.max(vl, 1)), lim = NA.fx * C.aF; dl += lo * (clamp(dl, a0 - lim, a0 + lim) - dl);   // the front wheels no further past their tyres' peak than the aids' level lets (NA.fx): at the high level they stay near it, at the low one the driver can turn them into a plough
+      }
+      dl = clamp(dl, -K.stMax, K.stMax);
+      // ---- the tyres, wheel by wheel: the hub's speed along and across the wheel, the side slip lagged over the relaxation length, the ABS,
+      // the wheel's own turning (nv1Wheel: the brake, the engine, the traction control and the tyre in one balance), then the tyre's force
+      // along and across from the combined slip (the friction ellipse: one curve, nv1G, shared by both) ----
+      let Fx = 0, Fy = 0, Mz = 0, FxT = 0, FyT = 0, fbH = 0, sxD = 0, spinB = 0;
+      const ux = spd > 0.05 ? vl / spd : 1, uy = spd > 0.05 ? vt / spd : 0, cd = Math.cos(dl), sd = Math.sin(dl);
+      const gl = this.ck ? this.ck.gl : (this.xgl || 0);   // (a crash in the run from the police, Razbijanje's knock: the grip lost for a moment)
+      const yK = lo * (1 - gl), lowGrip = 1 - lo;
+      const braking = bF > 0.02, kT = lchK * C.tU, tcR = NA.tc * (sld ? sld.tc : 1);
+      // (the drive: the game's air drag is several times a real body's and its engines are stronger to match, T.airK. The engine's force
+      // that only balances that surplus of air, fAir, acts on the body; the tyres carry the rest, the drive a car with a real body's drag
+      // needs: else holding 160 km/h alone would take a quarter of the driven tyres' grip, move a tenth of the front wheels' load to the
+      // rear and slide a rear-driven car's tail in every fast corner. As long as the tyres hold, the speeds and the pull are the same)
+      const cdA = m * SW_DRAG * (M.cDrag / 0.42) * (this.drs ? DRS_DRAG : 1) * (this.tow ? 1 - TOW_DRAG * this.tow : 1);
+      const fEng = Pd > 0 && fwd && grounded ? Pd / Math.max(vl, C.vC) : 0;   // the engine's force at this speed with no wheel slip (N)
+      const fAir = fEng > 0 ? (1 - T.airK) * Math.min(fEng, cdA * vl * spd) : 0, PdW = fEng > 0 ? Pd * (1 - fAir / fEng) : Pd;   // (and the power left for the wheels, W)
+      if (f[24] > 0) f[24] -= dt;
+      if (fwd && grounded) {
+        const W = _n1w, w = this.w;
+        for (let k = 0; k < 4; k++) {
+          const front = k < 2, px = wpos[k][0], py = wpos[k][1], kp = front ? C.tF : C.tR;
+          const hx = vl - w * py, hy = vt + w * px;   // the hub's speed in the body's frame
+          const vxw = front ? hx * cd + hy * sd : hx, vyw = front ? hy * cd - hx * sd : hy, avx = Math.abs(vxw);   // along and across the wheel (the fronts are turned by dl)
+          const ta = clamp(vyw / Math.max(avx, T.vMinA), -T.tMax, T.tMax);
+          if (!N.on) { f[k] = vxw; f[4 + k] = ta; f[8 + k] = 0; f[16 + k] = 1; }   // (a car just put on the road: its wheels roll, its tyres are settled)
+          f[4 + k] += (ta - f[4 + k]) * Math.min(1, dt * Math.max(avx, T.vRel) / C.sig);   // the tyre's lag: the side slip builds up over the relaxation length C.sig
+          const sy = f[4 + k] / kp;
+          let p = 1;
+          if (braking && avx > T.absV) {   // the ABS: a wheel slipping past NA.absR peak slips has its brake let off, below NA.absA put back on (the pulsing)
+            p = f[16 + k]; const sn = -f[8 + k] / kp;
+            if (sn > NA.absR) { if (p > NA.absMin) { p = Math.max(NA.absMin, p - NA.absDn * dt); N.abs++; } }
+            else if (sn < NA.absA) p = Math.min(1, p + NA.absUp * dt);
+          }
+          f[16 + k] = p;
+          const share = (front ? C.dF : 1 - C.dF) * 0.5;   // this wheel's share of the engine
+          const disc = p * (front ? C.bias : 1 - C.bias) * 0.5 * Fbc + (front ? 0 : 0.5 * Fhb);   // its brake's force at the rim (N)
+          W[0] = f[k]; W[1] = vxw; W[2] = sy; W[3] = CX[k] * C.bU; W[4] = share > 0 ? CX[k] * kT : CX[k];
+          W[5] = 1 / (kp * Math.max(avx, T.vRef)); W[6] = (share > 0 ? C.mwD : C.mwU) / dt; W[7] = disc + share * Feb;
+          W[8] = PdW * share; W[9] = Fc * share; W[10] = C.vC;
+          W[11] = Math.sqrt(Math.max(T.tcMin * T.tcMin, tcR * tcR - (NA.ty * sy) * (NA.ty * sy))); W[12] = NA.tcB; W[13] = C.tail;   // (the traction control: in a corner it leaves the wheel less slip along, by the aids' level)
+          const u = nv1Wheel();
+          const sx = (u - vxw) * W[5], r = Math.sqrt(sx * sx + sy * sy), gg = r > 1e-9 ? nv1G(r, C.tail) / r : 0;
+          const Fxw = (sx > 0 ? W[4] : W[3]) * gg * sx, Fyw = -CY[k] * gg * sy * yK;
+          f[k] = u; f[8 + k] = sx * kp;
+          const fxb = front ? Fxw * cd - Fyw * sd : Fxw, fyb = front ? Fxw * sd + Fyw * cd : Fyw;
+          FxT += fxb; FyT += fyb; Mz += px * fyb - py * fxb;
+          fbH += disc * Math.abs(u);   // (the brakes' work: the disc's force by the rim's speed; a locked wheel's disc does none)
+          if (share > 0 && sx > sxD) sxD = sx;
+          if (braking && avx > T.lockV && Math.abs(u) < T.lockU * avx) f[24] = T.lockT;
+        }
+        fbH /= Math.max(spd, 0.5);
+        if (lowGrip > 0) FyT += clamp(-vt * m / dt, -sCY, sCY) * lowGrip;   // (parking: the car goes where its wheels point, as in _nova; no more than the tyres hold)
+      } else {   // backwards, standing or in the air: the wheels follow the ground, the tyres' forces as one (no more than the four hold together)
+        const w = this.w;
+        for (let k = 0; k < 4; k++) { const hx = vl - w * wpos[k][1], hy = vt + w * wpos[k][0]; f[k] = k < 2 ? hx * cd + hy * sd : hx; f[4 + k] = 0; f[8 + k] = 0; f[16 + k] = 1; }
+        if (grounded) {
+          const capD = ((C.dF > 0 ? CX[0] + CX[1] : 0) + (C.dF < 1 ? CX[2] + CX[3] : 0)) * kT;   // what the driven wheels hold (N)
+          let Fd = this.gear > 0 ? Pd / Math.max(Math.abs(vl), C.vC) : Fc * (vl < -8 ? 0 : 1);
+          if (Math.abs(Fd) > capD) { spinB = Math.abs(Fd) / Math.max(1, capD) - 1; Fd = Math.sign(Fd) * capD; }
+          const fbr = spd > 0.05 ? Math.min(Fbc + Fhb, sCX * C.bU, spd * m / dt) : 0;
+          const cyB = sCY * (C.tail + (1 - C.tail) * (1 - sstep(1, 3, Math.abs(vt))));   // (sliding sideways or backwards the tyres hold their sliding share)
+          let fxB = Fd - ux * fbr, fyB = -uy * fbr + clamp(-vt * m / dt, -cyB, cyB);
+          const e = Math.hypot(fxB / Math.max(1, sCX), fyB / Math.max(1, sCY)); if (e > 1) { fxB /= e; fyB /= e; }
+          FxT = fxB; FyT = fyB; fbH = fbr;
+        }
+      }
+      Fx += FxT + fAir; Fy += FyT;
+      if (gb && fwd && grounded) { const fb2 = K.grB * m * G * 0.25 * Math.min(1, spd / 10) * C.kD; Fy += (gF + gR) * fb2; Mz += (a * gF - b * gR) * fb2; }   // (the grass's bumps knock the wheels on it sideways: the car fidgets, K.grB by this model's grip)
+      if (gl > 0 && grounded && fwd) { const cg = G * m * Math.min(CRASH.slide, C.mu * C.tail); Fy += clamp(-vt * m / dt, -cg, cg) * gl * lo; }   // (the tyres scrub the slide: no more than sliding tyres hold)
+      // ---- air + rolling + surface drag, slope, bank (cs's shared blocks); the drag of one side's wheels pulls the car round ----
+      Fx -= cdA * vl * spd + (grounded ? (0.015 * m * G) * Math.tanh(vl * 1.5) : 0);
+      Fy -= cdA * 1.6 * vt * spd;
+      if ((dragC0 > 0 || dragC1 > 0) && spd > 0.05 && grounded) {
+        const dec = (dragC0 * Math.min(1, spd / 3) + dragC1 * spd) * m;
+        Fx -= ux * dec; Fy -= uy * dec;
+        if (fwd) Mz += tw * (dragP - dragN) * m;
+      }
+      let Fgrav = 0;
+      if (trk.def.gradeForce && grounded && !this.locked) {
+        const gH = this.gradeNow * (ch * this.q.tx + sh * this.q.tz);
+        const hold = (brk > 0.05 || hb > 0.5) && thr < 0.05 && spd < 0.4;
+        if (!hold) { Fgrav = -m * G * gH / Math.sqrt(1 + gH * gH); Fx += Fgrav; }
+      }
+      if (this.bankSl && grounded) { const b2 = trk.bank2 && !trk.bank, a2 = -G * this.bankSl / Math.sqrt(1 + this.bankSl * this.bankSl), wx = (b2 ? this.bnx : this.q.nx) * a2, wz = (b2 ? this.bnz : this.q.nz) * a2, fl = m * (wx * ch + wz * sh);
+        Fx += fl; Fy += m * (-wx * sh + wz * ch); Fgrav += fl; }
+      if (this.hl && this.hl.on && grounded) { const hl = this.hl, k = -m * G / Math.sqrt(1 + hl.lat * hl.lat + hl.lon * hl.lon); Fx += k * hl.lon; Fy += k * hl.lat; Fgrav += k * hl.lon; }   // (down a hill's slope, hillGround)
+      // ---- the stability aid (the drift assist): past its slide angle a yaw torque back, while the slide still grows ----
+      const att = bSS - beta;   // (the slide beyond the steady one the steer asks for)
+      if (fwd && grounded && spd > 4) { const ex = Math.abs(att) - NA.att * (sld ? sld.att : 1); if (ex > 0 && this.w * att > 0) Mz -= Math.sign(att) * Math.min(NA.k * ex, NA.kM) * this.I * lo; }   // (no more than NA.kM rad/s^2: what one braked wheel can turn a car by)
+      // ---- yaw: the torque; parking: the kinematic turn; reversing as cs; in the air the spin dies away ----
+      if (!grounded) this.w *= Math.exp(-dt / KC.airYawT);
+      else if (!fwd) { const rT = (vl < -0.5 ? -stIn : 0) * Math.min(Math.abs(vl) / P.rmin, 1.6); this.w += (rT - this.w) * Math.min(1, dt / KC.tR); }
+      else { this.w += Mz / this.I * dt; if (lowGrip > 0) this.w += (vl * Math.tan(dl) / L - this.w) * Math.min(1, dt / 0.05) * lowGrip; }
+      this.w = clamp(this.w, -K.rMax, K.rMax);
+      // ---- integrate ----
+      const ax = (Fx * ch - Fy * sh) / m, az = (Fx * sh + Fy * ch) / m;
+      this.vx += ax * dt; this.vz += az * dt;
+      this.x += this.vx * dt; this.z += this.vz * dt; this.h += this.w * dt;
+      // ---- the accelerations the body leans by (the next step's loads): the ground's forces on the car (the tyres, the surface's drag),
+      // lagged by the body's own time on its springs (C.tau) ----
+      const kA = Math.min(1, dt / C.tau), decG = grounded && spd > 0.05 ? dragC0 * Math.min(1, spd / 3) + dragC1 * spd : 0;
+      f[20] += (FxT / m - ux * decG - f[20]) * kA; f[21] += (FyT / m - uy * decG - f[21]) * kA;
+      if (trk.hasElev || trk.ground2) {
+        if (this.air) {
+          this.airT += dt; this.vy -= JUMP_G * dt; this.y += this.vy * dt;
+          if (this.y <= this.roadY) { const lv = M.landV || 11, lk = M.landK || 1;
+            this.impactVY = this.vy; if (this.vy < -lv) knock(this, (-this.vy - lv) * 0.01); this.y = this.roadY; this.vy = 0; this.air = 0; this.landT = clamp(-this.impactVY * 0.02 + 0.05, 0.05, 0.2); this.airT = 0; const sc = clamp(-this.impactVY * 0.016 * lk, 0, 0.13 * lk); this.vx *= (1 - sc); this.vz *= (1 - sc); }
+        } else { this.y = this.roadY; this.vy = this.gradeNow * vl; if (this.landT > 0) this.landT -= dt; }
+      } else { this.y = 0; }
+      this.axF += (((Fx - Fgrav) / m) - this.axF) * Math.min(1, dt * 7);
+      if (spd < 0.08 && thr < 0.05 && Pd < 4 && Math.abs(Fc) < 1) { this.vx *= 0.8; this.vz *= 0.8; this.w *= 0.8; }
+      // ---- the kerbs: each wheel on one lifts on a spring, kicked up at the entry by the speed (render.js: the body's heave, roll, pitch) ----
+      const kb0 = this.nvKb | 0; this.nvKb = kb;
+      for (let k = 0; k < 4; k++) {
+        const on = (kb >> k) & 1;
+        if (on && !((kb0 >> k) & 1) && grounded) Z[4 + k] += Math.min(0.45, K.kerbKick * spd);
+        Z[4 + k] += (K.kerbW * K.kerbW * ((on ? K.kerbH : (gb >> k) & 1 ? K.grH * (0.5 + 0.5 * gn[k]) : 0) - Z[k]) - 2 * K.kerbZ * K.kerbW * Z[4 + k]) * dt;   // (on the grass: over its bumps)
+        Z[k] = Math.max(-0.01, Z[k] + Z[4 + k] * dt);
+      }
+      this.nvY = (Z[0] + Z[1] + Z[2] + Z[3]) * 0.25; this.nvR = ((Z[0] + Z[2]) - (Z[1] + Z[3])) * 0.25 / tw; this.nvP = ((Z[0] + Z[1]) - (Z[2] + Z[3])) * 0.5 / L;
+      // ---- what the others read (as cs): the slide, the skid marks and squeal, the front wheels' angle, the revs ----
+      this.vl = vl; this.vt = vt;
+      this.beta = beta; const aB = Math.abs(beta);
+      this.csAn = FyT / m; this.csAT = bSS;   // (the AI: its throttle eases off only past the steady slide, aiControl)
+      this.drift = sstep(0.1, 0.45, aB);
+      const spL = lchK < 1 ? 1 / lchK - 1 : 0;   // (a start gone wrong, LAUNCH: the driven wheels spin away, whatever the traction control does)
+      this.spin = thr > 0.2 && grounded ? ((fwd ? clamp((sxD - T.spin0) * T.spinK, 0, 2) : Math.min(1, spinB) * Math.max(0, tcR + NA.tcB - T.spin0) * T.spinK) + spL) * (M.spinK || 1) : 0;
+      this.lock = grounded && ((hb > 0.5 && spd > 4) || f[24] > 0) ? 1 : 0;
+      const sR = fwd && grounded ? Math.atan(0.5 * (Math.abs(f[6]) + Math.abs(f[7]))) : 0, sFo = fwd && grounded ? Math.atan(0.5 * (Math.abs(f[4]) + Math.abs(f[5]))) : 0;
+      const nS = Math.max(Math.max(aB, sR) / C.aR, 0.9 * sFo / C.aF);   // the tyres' slide in peak slips: the rear's or the body's; the fronts' counts a little less (they howl when the car ploughs on)
+      this.latR = spd * Math.sin(fwd && grounded ? Math.min(1.2, Math.max(0, nS - T.sq0) * T.sqK) : 0) * 0.5 + (this.lock ? 2.5 : 0);
+      this.slipR = Math.atan2(this.latR, Math.abs(vl) + 0.6);
+      this.slipF = fwd && grounded ? Math.min(0.6, Math.max(0, sFo / C.aF - 1) * 0.25) : 0;   // (the front tyres past their peak: their smoke and marks, render.js)
+      this.delta = vl >= -0.3 ? dl : clamp(-0.35 * stIn, -M.steerMax, M.steerMax);
+      const rt = this.rpmTarget + (this.spin > 0.05 ? Math.min(2500, this.spin * 5000) : 0) + (this.drift > 0.3 && thr > 0.5 ? 500 * this.drift : 0);
+      this.rpm += (Math.min(M.redline * 1.02, rt) - this.rpm) * Math.min(1, dt * 14);
+      if (this.flt) this._heat(dt, fbH, spd, thr, m);
+      if (gl > 0) { if (this.ck) this.ck.gl = Math.max(0, gl - dt / this.ck.glT); else { this.xgl = Math.max(0, gl - dt / (this.xglT || 0.9)); } }   // (xglT: the versions' knock, KV glT)
+      N.on = 1;
     }
 
     // failures (Car.flt, Race opts.faults): the brakes warm up with the work they do (their force by the speed: 0.094 °C a joule a kilogram)
