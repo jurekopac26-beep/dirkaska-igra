@@ -1,7 +1,7 @@
 // Slike poškodb po številu trkov (odločitev uporabnika 14. 12. 2026: avto zdrži ~100 trkov, že prvi rahel dotik pusti prasko, vsak
 // naslednji trk se vidi malo bolj). Za vsak avto na Jezeru (dirka ustavljena): čist, en rahel dotik (ob ograjo z levim bokom, pod
 // pragom škode), nato 10, 50 in 100 trkov (ista zasejana vrsta: kje in kako močno, mediana surovega udarca 3,5 %, povprečje 7,3 %, kot v
-// dirkah: tools/trki/udarci.js). Pogledi: kamera za avtom (avto povečan v kotu), od blizu spredaj levo in zadaj desno.
+// dirkah: tools/trki/udarci.js). Pogledi: kamera za avtom (avto povečan v kotu), od blizu levi bok in nos.
 //   node tools/trki/praske.mjs [avto,…] [--out mapa] [--ime pripona] [--hm touch=0.3,r0=0.09,…]
 //   GAME_ROOT=<druga kopija igre> … : ista vrsta na starejši različici (slike »prej«)
 // V mapi (privzeto docs/slike/trki-100): <avto>-<pripona>.webp (list vseh stanj) in <avto>-<pripona>-dotik.webp (dotik od blizu).
@@ -36,7 +36,7 @@ try {
         x.drawImage(c, cx - w / 2, cy - h / 2, w, h, c.width - w * 2.5 - 6, 6, w * 2.5, h * 2.5); x.strokeStyle = '#ffd640'; x.lineWidth = 2; x.strokeRect(c.width - w * 2.5 - 6, 6, w * 2.5, h * 2.5);
         return o.toDataURL('image/png'); };
       const at = (f, r, y) => { const ch = Math.cos(P.h), sh = Math.sin(P.h); return [P.x + ch * f - sh * r, (P.y || 0) + y, P.z + sh * f + ch * r]; };
-      const look = (fs, rs) => { const k = Math.max(0.55, Math.min(1, M.len / 4)); return shot(at(fs * (hl + 3.2 * k), rs * (hw + 3.2 * k), (1.9 + M.len * 0.12) * k), at(fs * 0.2, 0, 0.55)); };
+      const side = () => shot(at(0, -hw - 0.8 * M.len, 1.2), at(0, 0, 0.5)), front = () => shot(at(hl + 0.65 * M.len, 0, 1.2), at(0, 0, 0.5));   // (square on: the left flank, the nose)
       const shot = (cp, ct) => { const hid = R.cars.filter(c => c !== P).map(c => Render.viewOf(c)).filter(v => v && v.grp.visible);
         for (const v of hid) v.grp.visible = false;
         Render.setShot({ px: cp[0], py: cp[1], pz: cp[2], tx: ct[0], ty: ct[1], tz: ct[2], fov: 38, fogD: 90, near: 0.3 });
@@ -49,12 +49,12 @@ try {
         Core.applyDamage(P, raw * kOf(), lx, lz); };
       const touch = () => { const ch = Math.cos(P.h), sh = Math.sin(P.h), lx = -0.12 * hl, lz = -hw; P.fxWall = 1.2; P.wallX = P.x + ch * lx - sh * lz; P.wallZ = P.z + sh * lx + ch * lz; Render.frame(1 / 60, 1, P, 'chase', {}); };
       P.vx = 0; P.vz = 0; P.w = 0; still(0.5); R.repairCar(P); settle(150);
-      const out = [], take = (label) => out.push({ label: label + ' · ' + Math.round(P.dmg * 100) + ' %', a: inset(), b: look(1, -1), c: look(-1, 1) });
+      const out = [], take = (label) => out.push({ label: label + ' · ' + Math.round(P.dmg * 100) + ' %', a: inset(), b: side(), c: front() });
       take('čist');
       touch(); settle(90); const near = shot(at(-0.12 * hl + 0.7, -hw - 1.9, 1.05), at(-0.12 * hl, -hw, 0.5)); take('en rahel dotik (levi bok)');
       let n = 0; for (const N of [10, 50, 100]) { while (n < N) { hit(); n++; if (n % 5 === 0) settle(1); } settle(150); take(N + ' trkov'); }
       // the sheet: a row a state
-      const tw = 533, th = 300, c = document.createElement('canvas'); c.width = tw * 3; c.height = out.length * (th + 20); const x = c.getContext('2d'); x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height);
+      const tw = 640, th = 360, c = document.createElement('canvas'); c.width = tw * 3; c.height = out.length * (th + 20); const x = c.getContext('2d'); x.fillStyle = '#0d1117'; x.fillRect(0, 0, c.width, c.height);
       for (let r = 0; r < out.length; r++) { let q = 0; for (const src of [out[r].a, out[r].b, out[r].c]) { const im = new Image(); await new Promise(z => { im.onload = z; im.src = src; }); x.drawImage(im, q++ * tw, r * (th + 20) + 20, tw, th); }
         x.fillStyle = '#e8eef4'; x.font = 'bold 14px sans-serif'; x.fillText(M.name + ' · ' + out[r].label, 6, r * (th + 20) + 15); }
       const im = new Image(); await new Promise(z => { im.onload = z; im.src = near; }); const d = document.createElement('canvas'); d.width = im.width; d.height = im.height; d.getContext('2d').drawImage(im, 0, 0);
