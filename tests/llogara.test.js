@@ -67,6 +67,31 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `${(def.bld || []).length} buildings, ${(def.pulls || []).length} car parks`);
 }
 
+// 3b. the coast below the pass (tools/llogara/obala.py, COAST in js/world-llogara.js; the world's llCoast builds it at the first update, so
+// js/world-llogara.js is read here as text): its region inside the far view's grid, within ~6.5 km of the road's top; a 50 m grid (5 to a far
+// cell); heights 3 bytes and colours 2 bytes a node, as many as the mask's cells have nodes; both the sea (at sea level) and the land above it
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-llogara.js'), 'utf8'), m = src.match(/const COAST = (\{.*?\});/);
+  const CO = m ? JSON.parse(m[1]) : null, F = def.farDem;
+  let ok = false, info = 'no COAST';
+  if (CO) {
+    let bits = ''; for (const ch of CO.mask) bits += parseInt(ch, 16).toString(2).padStart(4, '0');
+    bits = bits.slice(bits.indexOf('1') + 1);
+    const S = CO.sub, gi = CO.ni * S + 1, gj = CO.nj * S + 1, M = (j, i) => i >= 0 && j >= 0 && i < CO.ni && j < CO.nj && bits[j * CO.ni + i] === '1';
+    let nv = 0, cells = 0, far = 0;
+    let top = -1e9, tx = 0, tz = 0; for (let i = T.startIdx; i < T.finishIdx; i++) { const a = T.altAt(T.hy[i]); if (a > top) { top = a; tx = T.px[i]; tz = T.pz[i]; } }
+    for (let j = 0; j < CO.nj; j++) for (let i = 0; i < CO.ni; i++) if (M(j, i)) { cells++; far = Math.max(far, Math.hypot(F.x0 + (CO.i0 + i + 0.5) * F.cell - tx, F.z0 + (CO.j0 + j + 0.5) * F.cell - tz)); }
+    for (let y = 0; y < gj; y++) for (let x = 0; x < gi; x++) { const cj = Math.floor(y / S), ci = Math.floor(x / S), ej = y % S === 0, ei = x % S === 0;
+      if (M(cj, ci) || (ej && M(cj - 1, ci)) || (ei && M(cj, ci - 1)) || (ej && ei && M(cj - 1, ci - 1))) nv++; }
+    const hb = Buffer.from(CO.h, 'base64'), cb = Buffer.from(CO.c, 'base64');
+    let sea = 0, hi = -1e9; for (let v = 0; v < nv && 3 * v + 1 < hb.length; v++) { const h = (hb[3 * v] * 256 + hb[3 * v + 1]) / 2 - 10; hi = Math.max(hi, h); if (h < 1) sea++; }
+    ok = bits.length === CO.ni * CO.nj && CO.i0 + CO.ni <= F.nx && CO.j0 + CO.nj <= F.nz && S * 50 === F.cell && cells > 100 && far < 7000 &&
+      hb.length === 3 * nv && cb.length === 2 * nv && sea > nv * 0.2 && nv - sea > nv * 0.2 && hi > 200 && hi < top;
+    info = `${cells} far cells, ${nv} nodes (${sea} sea), up to ${Math.round(hi)} m, farthest ${(far / 1000).toFixed(1)} km from the top, h ${hb.length} B, c ${cb.length} B`;
+  }
+  check('coast: the shore below the pass on its own 50 m grid inside the far view, within ~6.5 km of the top, one height and one colour a node, sea and land', ok, info);
+}
+
 // 4. the open road's traffic: cars, minibuses and coaches both ways, a few motorbikes; vehicles on their own halves of the road
 {
   const orig = Math.random; Math.random = seeded(3);

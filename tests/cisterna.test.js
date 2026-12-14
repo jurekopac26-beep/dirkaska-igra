@@ -54,7 +54,7 @@ for (const d of TRACKS) for (const phys of ['cs', 'nova']) {
     console.log(`     ${tag}: ${r.cars.length} cars (${rigs} rigs), the player ${mine.toFixed(0)} m, the slowest ${slow.toFixed(0)} m, kingpin gap ${(gap * 100).toFixed(1)} cm (${gapAt}), fold ${(maxRel * 180 / Math.PI).toFixed(0)} deg, ${rescues} rescues, ${hits} contacts`);
     check(`${tag}: six rigs (the player and 5 rivals), every number finite, every trailer on its kingpin (within 5 cm), its fold within its stop`, rigs === 6 && !nan && gap < 0.05 && !over,
       nan ? 'not finite: ' + nan : `${rigs} rigs, gap ${(gap * 100).toFixed(2)} cm, ${over} steps past the stop`);
-    check(`${tag}: in ${SEC} s the player drove at least 2 km (the autopilot), the field's slowest at least 1 km, at most 2 rescues, at most 40 contacts`, mine > 2000 && slow > 1000 && rescues <= 2 && hits <= 40,
+    check(`${tag}: in ${SEC} s the player drove at least 1.6 km (the autopilot; 30 t behind it, a mountain road uphill: O-7-22), the field's slowest at least 1 km, at most 2 rescues, at most 40 contacts`, mine > 1600 && slow > 1000 && rescues <= 2 && hits <= 40,
       `${mine.toFixed(0)} m, ${slow.toFixed(0)} m, ${rescues} rescues, ${hits} contacts`);
   } finally { Math.random = orig; }
 }
