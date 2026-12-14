@@ -26,11 +26,12 @@ try {
     await page.waitForFunction((id) => { const d = Menu.debug(); return d.nu && d.screen === 'track' && d.list[d.trackIdx] === id && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'); }, id, { timeout: 15000 });
   };
   // Single race's eight modes, behind NEUPORABNO since 14. 12. 2026 (the title's Single race: straight to Circuit race's tracks): its sheet,
-  // SINGLE RACE on top, the modes in the main menu's frame (from the title)
+  // SINGLE RACE on top, the modes in the main menu's frame (from the title); the sheet's step taken back out of the history (history.go,
+  // js/menu-izbor.js NAZAJ) before the next tap
   const modes = async (page) => {
     await page.click('[data-act="nu"] >> visible=true');
     await page.click('.izb-sheet.nu [data-act="modes"]');
-    await page.waitForFunction(() => { const d = Menu.debug(); return d.screen === 'title' && d.titleSub === 'single' && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'); }, null, { timeout: 15000 });
+    await page.waitForFunction(() => { const d = Menu.debug(); return d.screen === 'title' && d.titleSub === 'single' && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet') && !MenuIzbor.nazaj.busy(); }, null, { timeout: 15000 });
   };
   // (a picture still on its way when the next track is stepped to is cancelled by the browser: not an error of the page)
   const real = (errs) => errs.filter(e => !/^request failed: \S+\/assets\//.test(e));

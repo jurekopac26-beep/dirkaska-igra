@@ -285,6 +285,7 @@ svg { display: block; }
 .fs-corner svg { width: 24px; height: 24px; pointer-events: none; }
 .fs-corner .shr, .fs-corner.on svg:first-child { display: none; }
 .fs-corner.on .shr { display: block; }
+#s-title { animation-name: fade; }   /* (the title screen only fades in: .scr's 8 px slide would carry the corner Full screen icon, .fs-corner, below its 8 px margin while it plays) */
 #s-title .t-me { margin-right: 52px; }
 .t-me small { font: 700 italic 12.5px/1 var(--f-ui); color: #fff; background: rgba(8, 12, 20, .72); padding: 5px 8px; border-radius: 8px; white-space: nowrap; }
 .t-menu { position: absolute; left: 14px; right: 14px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 10px; }

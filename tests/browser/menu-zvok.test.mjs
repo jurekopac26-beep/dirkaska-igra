@@ -20,15 +20,24 @@ const init = () => {
 };
 try {
   const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { intro: 1, quali: 0, sound: 1, music: 1, track: 'pikes', mode: 'tt', lastTrack: 'pikes' }, { width: 412, height: 915 }, { menu: true, init });
-  const click = (act) => page.click(`[data-act="${act}"] >> visible=true`);
+  // (a tap that does not end: what the page still answers, so the CI's log says where it stood)
+  const where = () => Promise.race([page.evaluate(() => ({ menu: Menu.debug && (({ screen, titleSub, mode }) => ({ screen, titleSub, mode }))(Menu.debug()), back: MenuIzbor.nazaj.busy(), sheet: !!document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet'), hist: history.length, url: location.href })),
+    new Promise(f => setTimeout(() => f('the page does not answer in 5 s'), 5000))]).catch(e => 'no answer: ' + e.message);
+  const tap = async (sel, k) => { const t0 = Date.now(); try { await page.click(sel); } catch (e) { console.log(`round ${k + 1}: ${sel} not done in ${Date.now() - t0} ms`, JSON.stringify(await where())); throw e; } };
+  const click = (act, k) => tap(`[data-act="${act}"] >> visible=true`, k);
   await page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 60000 });
   const has = await page.evaluate(() => !!window.__zv);
   if (!has) T.check('Web Audio in this browser (skipped: none here)', true, 'no AudioContext');
   else {
     const rounds = [];
     for (let k = 0; k < 3; k++) {
-      await click('nu'); await page.click('.izb-sheet.nu [data-act="modes"]'); await click('mode:trial');   // (the modes behind NEUPORABNO since 14. 12. 2026)
-      await click('race-single');
+      // (the modes behind NEUPORABNO since 14. 12. 2026; the next tap once the sheet is gone and its step is out of the history: the tap on a
+      // mode while the browser's step back, history.go, js/menu-izbor.js NAZAJ, was still on its way: the one change on this path when the
+      // test began to stall on GitHub's slow machine, after the tap on a mode)
+      await click('nu', k); await tap('.izb-sheet.nu [data-act="modes"]', k);
+      await page.waitForFunction(() => { const d = Menu.debug(); return d.screen === 'title' && d.titleSub === 'single' && !document.getElementById('menu-host').shadowRoot.querySelector('.izb-sheet') && !MenuIzbor.nazaj.busy(); }, null, { timeout: 15000 });
+      await click('mode:trial', k);
+      await click('race-single', k);
       await page.waitForFunction(() => { const r = document.getElementById('menu-host').shadowRoot; return r.querySelector('.intro video') && window.__zv.made > 0; }, null, { timeout: 90000 });
       const during = await page.evaluate(() => window.__zv.on.size);
       await page.waitForTimeout(500);
