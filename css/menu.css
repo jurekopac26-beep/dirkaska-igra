@@ -1061,6 +1061,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   #s-track .stage { --x: 254; --y: 70; --w: 384; --h: 236; --r: 16; --g: 1; --t: 0; z-index: 4; }
   #s-track .rcard { display: block; z-index: 3; cursor: pointer; filter: brightness(var(--b)) var(--wxk, ); background: var(--pic) center / cover no-repeat, #16263c; }
   #s-track .rcard.mdl { background: var(--pic) center 42% / 92% auto no-repeat, linear-gradient(180deg, #2c4b72, #172a44 70%, #101d31); }   /* (the model on the sky) */
+  #s-track .rmini { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }   /* (camera 1: the neighbour's small map) */
+  #s-track .rmini path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  #s-track .rmini .rmo { stroke: rgba(255, 255, 255, .85); stroke-width: max(4px, calc(6 * var(--u))); }
+  #s-track .rmini .rmr { stroke-width: max(2px, calc(3.4 * var(--u))); }
   #s-track .rlab { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(26 * var(--u)) calc(10 * var(--u)) calc(9 * var(--u)); background: linear-gradient(rgba(5, 10, 20, 0), rgba(5, 10, 20, .85)); opacity: var(--lo, 0); pointer-events: none; }
   #s-track .rlab img, #s-track .rlab .nf { flex: 0 0 auto; height: max(16px, calc(23 * var(--u))); width: auto; max-width: max(28px, calc(40 * var(--u))); border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
   #s-track .rlab .nf { display: flex; align-items: center; justify-content: center; width: max(24px, calc(34 * var(--u))); background: #3b4557; font: 800 max(9px, calc(11 * var(--u)))/1 var(--f-ui); color: #fff; }

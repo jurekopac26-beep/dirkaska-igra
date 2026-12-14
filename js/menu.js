@@ -1161,6 +1161,36 @@
     if (cam === 3 && hasCorner(t)) return 'assets/maps/corner-' + t.id + '.webp';
     return trackImg(t);
   }
+  // a neighbour's card in the chosen camera, as a still (never a video: eight cards decoding at once would cost the phone its frames and its
+  // battery; a still is one picture painted once, and the cards are rebuilt from cam on every turn, so the camera stays as the cards go by):
+  // camera 1 a small map (the real land, the isle, the route; turned as the big map, the route as big as fits above the name), camera 2 the
+  // flyover's first frame, camera 3 the corner's, else the model on the sky
+  function cardPic(u) {
+    const R = RT[u.id], c = cam === 4 ? 1 : cam;
+    if (c === 1 && R && R.top) return { cam: 1, pic: mapLayers(u, R.top).bg, html: miniMap(u, R) };
+    if (c === 2 && R && R.fly) return { cam: 2, pic: 'assets/maps/fly-' + u.id + '.webp', html: '' };
+    if (c === 3 && hasCorner(u)) return { cam: 3, pic: 'assets/maps/corner-' + u.id + '.webp', html: '' };
+    if (R && R.fly && c !== 3) return { cam: 2, pic: 'assets/maps/fly-' + u.id + '.webp', html: '' };
+    return { cam: 0, pic: trackImg(u), html: '', mdl: true };
+  }
+  function miniMap(u, R) {
+    const T = R.top, E = (D.wideMaps || {})[u.id], A = 'assets/maps/', W = T.W, H = T.H, turn = turnOf(u, R), a = turn * Math.PI / 180;
+    const cx = W / 2, cy = H / 2, co = Math.cos(a), si = Math.sin(a);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of T.route) {
+      const dx = p[0] - cx, dy = p[1] - cy, X = cx + dx * co - dy * si, Y = cy + dx * si + dy * co;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+    }
+    // the card 184 × 196, its name over the lowest 30 %: the route in the upper 70 %, a margin of 10 % round it
+    let w = (x1 - x0) * 1.2 || 1, h = (y1 - y0) * 1.2 || 1;
+    const ar = 184 / (196 * 0.7);
+    if (w / h > ar) h = w / ar; else w = h * ar;
+    const vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2, vh = h / 0.7;
+    const img = (f, x, y, iw, ih) => '<image href="' + A + f + '" x="' + x + '" y="' + y + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="none"/>';
+    const land = E ? img('wide-' + u.id + '.webp', -E, -E, W + 2 * E, H + 2 * E) + img('isle-' + u.id + '.webp', 0, 0, W, H) : img('top-' + u.id + '.webp', 0, 0, W, H);
+    return '<svg class="rmini" viewBox="' + [vx, vy, w, vh].map(v => v.toFixed(1)).join(' ') + '" preserveAspectRatio="xMidYMid slice"><g' + (turn ? ' transform="rotate(' + turn + ' ' + cx + ' ' + cy + ')"' : '') + '>' + land +
+      '<path class="rmo" d="' + pathD(T.route) + '"/><path class="rmr" d="' + pathD(T.route) + '" style="stroke:#' + (ROADC[u.id] || '5c5e63') + '"/></g></svg>';
+  }
   // the carousel's parts in the track screen (its backdrop, the neighbours' cards: the flyover's first frame, else the model on the sky; the
   // flag, the name, the country and the length under it, the arrows); a short list: as many cards as there are other tracks, more of them
   // the track's kind (js/menu-zemlja.js vrsta): the colour of the chosen card's frame (css/menu.css .v-*; the user's of 26. 11. 2026)
@@ -1170,8 +1200,8 @@
     const n = list.length, m = Math.min(RING_N, Math.floor((n - 1) / 2)), mr = Math.min(RING_N, n - 1 - m);
     const at = (k) => list[((trackIdx + k) % n + n) % n];
     const card = (k) => {
-      const u = at(k), c = countryOf(u), f = flagUrl(c), [x, y, w, hh, b, r] = RING(k), fly = !!(RT[u.id] && RT[u.id].fly);
-      return '<div class="rcard' + (fly ? '' : ' mdl') + vrCls(u) + '" data-act="track:' + k + '" data-k="' + k + '" data-t="' + u.id + '" aria-hidden="true" style="--pic:url(' + (fly ? 'assets/maps/fly-' + u.id + '.webp' : trackImg(u)) + ');' + '--x:' + x + ';--y:' + y + ';--w:' + w + ';--h:' + hh + ';--b:' + b + ';--r:' + r + ';--g:0;--t:1;--lo:' + (Math.abs(k) === 1 ? 1 : 0) + '">' +
+      const u = at(k), c = countryOf(u), f = flagUrl(c), [x, y, w, hh, b, r] = RING(k), P = cardPic(u);
+      return '<div class="rcard' + (P.mdl ? ' mdl' : '') + vrCls(u) + '" data-act="track:' + k + '" data-k="' + k + '" data-t="' + u.id + '" data-cam="' + P.cam + '" aria-hidden="true" style="--pic:url(' + P.pic + ');' + '--x:' + x + ';--y:' + y + ';--w:' + w + ';--h:' + hh + ';--b:' + b + ';--r:' + r + ';--g:0;--t:1;--lo:' + (Math.abs(k) === 1 ? 1 : 0) + '">' + P.html +
         '<div class="rlab">' + (f ? '<img src="' + f + '" alt="">' : '<span class="nf">' + esc((c || u.name).slice(0, 3).toUpperCase()) + '</span>') + '<span><b>' + esc(u.name) + '</b><small>' + esc((c ? c + ' · ' : '') + u.km.toFixed(2) + ' km') + '</small></span></div></div>';
     };
     const arw = (k) => {
