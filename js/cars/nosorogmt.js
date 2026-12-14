@@ -1,19 +1,20 @@
-/* Vehicle 'nosorog' — NOSOROG: a monster truck with a closed panel van shell on a tube chassis (invented; no real model). Signature
+/* Vehicle 'nosorogmt' — NOSOROG MT: a monster truck with a closed panel van shell on a tube chassis (invented; no real model). Signature
    features: 1) a tall closed van body, no side glass behind the doors, a sliding side door, 2) a short sloping nose under a raked
    windscreen, 3) twin rear doors with their windows, 4) a roof rack with a lamp bar, a tube bull bar, a stripe along the sides, 5) chrome
-   rims in huge flotation tyres. L 5.00 W 3.20 H 3.30, wheelbase 3.40 (m). (A draft: GOLJAT's chassis and physics.) */
+   rims in huge flotation tyres. L 5.00 W 3.20 H 3.30, wheelbase 3.40 (m). (GOLJAT's chassis and physics.) */
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'nosorog', name: 'NOSOROG', cat: 'posebni', ord: 6, drive: 'AWD',
+    id: 'nosorogmt', name: 'NOSOROG MT', cat: 'posebni', ord: 6, drive: 'AWD',
     desc: 'Pošastni tovornjak: zaprta lupina dostavnega kombija, kratek nos in visoka streha.',
     phys: { mass: 4800, a: 1.72, b: 1.68, kI: 1.5, kw: 1100, redline: 7000, idle: 1000, gears: [2.5, 1.55, 1], final: 12.93, rw: 0.84, cDrag: 1.5, len: 5, wid: 3.2, steerMax: 0.6,
       tracK: 0.7, brakeK: 0.7, spinK: 0.6, loose: 1.2, looseDrag: 0.35, landV: 24, landK: 0.4, dmgK: 0.5, sway: 2.8 },
     arc: { amax: 1.45, kv: 1.8, rmin: 7 },
     csp: { bx: 0.12, coast: -0.08, thr: -0.015, liftP: 0, pwr: 0.06, out: 1.2, turn: 0.75, w: 0.9, tv: 1.3 },
     stats: { power: 10, grip: 2, weight: 1, drift: 10 },
-    price: 55000, pk: 'open', field: ['nosorog'],
+    price: 310000, pk: 'open', field: ['nosorogmt'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
+    expect: { t100: [4.45, 4.95], vmax: [150, 158], latG: [1.89, 1.99], d100: [28.2, 31.2] },   // (measured 4.71 / 152 / 1.94 / 29.7)
     snd: { kind: 'v8s', hz: 0.74, loud: 1.4 },
     partNames: { tailgate: 'rear doors', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'none', ht: 3.3, y0: 1.2,

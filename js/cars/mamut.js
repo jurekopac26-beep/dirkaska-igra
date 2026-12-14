@@ -1,7 +1,7 @@
 /* Vehicle 'mamut' — MAMUT: a monster truck with a closed boxy off-roader shell on a tube chassis (invented; no real model). Signature
    features: 1) a tall closed box shell with glass all round, lifted high on the tube chassis, 2) four round lamps in a square chrome nose,
    3) a lamp bar on the roof's front edge, a tube bull bar on the front bumper, 4) a broad stripe along the sides, a rear hatch with its
-   window, 5) gold rims in huge flotation tyres. L 5.00 W 3.20 H 3.20, wheelbase 3.40 (m). (A draft: GOLJAT's chassis and physics.) */
+   window, 5) gold rims in huge flotation tyres. L 5.00 W 3.20 H 3.20, wheelbase 3.40 (m). (GOLJAT's chassis and physics.) */
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
@@ -13,7 +13,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     arc: { amax: 1.45, kv: 1.8, rmin: 7 },
     csp: { bx: 0.12, coast: -0.08, thr: -0.015, liftP: 0, pwr: 0.06, out: 1.2, turn: 0.75, w: 0.9, tv: 1.3 },
     stats: { power: 10, grip: 2, weight: 1, drift: 10 },
-    price: 56000, pk: 'open', field: ['mamut'],
+    price: 320000, pk: 'open', field: ['mamut'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
+    expect: { t100: [4.4, 4.9], vmax: [151, 161], latG: [1.89, 1.99], d100: [28.5, 31.5] },   // (measured 4.64 / 156 / 1.94 / 30.0)
     snd: { kind: 'v8s', hz: 0.78, loud: 1.4 },
     partNames: { tailgate: 'rear hatch', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'none', ht: 3.2, y0: 1.2,

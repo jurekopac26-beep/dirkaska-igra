@@ -1,4 +1,4 @@
-/* Vehicle 'los' — LOS: a long five-door 4x4 built by hand, boxy under a flat steel roof, on big tyres, set up for sliding (invented;
+/* Vehicle 'los4x4' — LOS 4x4: a long five-door 4x4 built by hand, boxy under a flat steel roof, on big tyres, set up for sliding (invented;
    no real model). Signature features: 1) the long flat roof over five doors, a full roof rack with the spare wheel and two fuel cans on
    it, 2) the snorkel up the right windscreen pillar, 3) the round lamps in the square grille's corners, the tube bull bar, 4) the tall
    tailgate with its ladder, the upright lamps on the tail's corners, 5) steel rims under narrow black flares. L 5.0 W 2.15 H 2.15 (with
@@ -7,15 +7,16 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'los', name: 'LOS', cat: 'posebni', ord: 8, drive: 'AWD',
+    id: 'los4x4', name: 'LOS 4x4', cat: 'posebni', ord: 8, drive: 'AWD',
     desc: 'Dolg ročno grajen terenec 4x4 s petimi vrati, strešnim prtljažnikom in dihalko.',
-    // (a draft: VRAN 01's AWD layer for sliding, a little heavier and longer)
+    // (VRAN 01's AWD layer for sliding, a little heavier and longer)
     phys: { mass: 2300, a: 1.5, b: 1.6, kI: 1.35, kw: 480, redline: 6600, idle: 750, gears: [3.4, 2.25, 1.62, 1.26, 1.02, 0.86], final: 5.7, rw: 0.45, cDrag: 0.72, len: 5.0, wid: 2.15, steerMax: 0.68,
       tracK: 1.0, brakeK: 0.95, spinK: 0.45, loose: 1.2, looseDrag: 0.45, landV: 20, landK: 0.55, sway: 1.7 },
     arc: { amax: 1.66, kv: 1.9, rmin: 5.8 },
     csp: { bx: 0.15, coast: -0.045, thr: 0.02, liftP: 0.1, pwr: 0.13, out: 1.3, turn: 0.9, w: 0.95, tv: 1.5 },
-    stats: { power: 9, grip: 6, weight: 1, drift: 9 },
-    price: 72000, pk: 'open', field: ['los'],
+    stats: { power: 10, grip: 5, weight: 1, drift: 10 },
+    price: 72000, pk: 'open', field: ['los4x4'],
+    expect: { t100: [2.8, 3.15], vmax: [180, 194], latG: [2.04, 2.14], d100: [23.5, 25.5] },   // (measured 2.96 / 187 / 2.09 / 24.5)
     snd: { kind: 'v8', hz: 0.8, loud: 1.25 },
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'car', ht: 2.15, y0: 0.6, drop: ['trunk'],

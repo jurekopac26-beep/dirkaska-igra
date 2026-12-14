@@ -11,7 +11,7 @@ const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k)
 const TRACK = flag('--proga', 'bathurst'), T = +flag('--t', '9'), OUT = path.resolve(flag('--out', path.join(ROOT, 'test-results', 'novi-avti-4')));
 // id, the paint (PLAYER_COLORS index in the race, the same colour in the showroom), the name on the picture
 const PAL = [0xd81f2a, 0xf5f5f0, 0x1c5fd6, 0xf2c230, 0x1a1a1f, 0x2fa84f, 0xff7a1a, 0x8e3bd6];
-const ALL = [['mamut', 2], ['nosorog', 3], ['slon', 0], ['los', 5], ['sova', 6], ['kragulj', 1]];   // (GOLJAT-like: mamut, nosorog, slon; VRAN-like: los, sova, kragulj)
+const ALL = [['mamut', 2], ['nosorogmt', 3], ['slonmt', 0], ['los4x4', 5]];   // (GOLJAT-like: mamut, nosorogmt, slonmt; VRAN-like: los4x4)
 const pick = args.filter(a => !a.startsWith('--')), CARS = pick.length ? ALL.filter(c => pick.includes(c[0])) : ALL;
 fs.mkdirSync(OUT, { recursive: true });
 

@@ -1,19 +1,20 @@
-/* Vehicle 'slon' — SLON: a monster truck with a closed two-door fastback coupe shell (a muscle car's lines; invented, no real model).
+/* Vehicle 'slonmt' — SLON MT: a monster truck with a closed two-door fastback coupe shell (a muscle car's lines; invented, no real model).
    Signature features: 1) a long bonnet, a sloping fastback roof down to a short boot deck, 2) a full-width grille with twin round lamps
    a side, 3) twin stripes over the bonnet, roof and boot, a shaker scoop through the bonnet, 4) chrome bumpers, a rear lip spoiler,
-   5) chrome rims in huge flotation tyres. L 5.00 W 3.20 H 3.00, wheelbase 3.40 (m). (A draft: GOLJAT's chassis and physics.) */
+   5) chrome rims in huge flotation tyres. L 5.00 W 3.20 H 3.00, wheelbase 3.40 (m). (GOLJAT's chassis and physics.) */
 var VEHICLE_DEFS = VEHICLE_DEFS || [];
 (function () {
   'use strict';
   VEHICLE_DEFS.push({
-    id: 'slon', name: 'SLON', cat: 'posebni', ord: 7, drive: 'AWD',
+    id: 'slonmt', name: 'SLON MT', cat: 'posebni', ord: 7, drive: 'AWD',
     desc: 'Pošastni tovornjak: lupina dvovratnega kupeja s položno streho, dolg pokrov motorja.',
     phys: { mass: 4200, a: 1.72, b: 1.68, kI: 1.5, kw: 1100, redline: 7000, idle: 1000, gears: [2.5, 1.55, 1], final: 12.93, rw: 0.84, cDrag: 1.2, len: 5, wid: 3.2, steerMax: 0.6,
       tracK: 0.7, brakeK: 0.7, spinK: 0.6, loose: 1.2, looseDrag: 0.35, landV: 24, landK: 0.4, dmgK: 0.5, sway: 2.3 },
     arc: { amax: 1.45, kv: 1.8, rmin: 7 },
     csp: { bx: 0.12, coast: -0.08, thr: -0.015, liftP: 0, pwr: 0.06, out: 1.2, turn: 0.75, w: 0.9, tv: 1.3 },
     stats: { power: 10, grip: 2, weight: 1, drift: 10 },
-    price: 58000, pk: 'open', field: ['slon'],
+    price: 280000, pk: 'open', field: ['slonmt'], fieldN: 7, fill: ['blisk', 'kolibri'],   // (as GOLJAT's: 7 of its own through the field)
+    expect: { t100: [4.3, 4.8], vmax: [164, 176], latG: [1.88, 1.98], d100: [29, 32] },   // (measured 4.53 / 170 / 1.93 / 30.5)
     snd: { kind: 'v8s', hz: 0.92, loud: 1.5 },
     partNames: { tailgate: 'boot lid', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'none', ht: 3.0, y0: 1.2,
