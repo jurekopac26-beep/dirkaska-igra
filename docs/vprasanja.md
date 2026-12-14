@@ -175,6 +175,22 @@ Kamera za avtom, skupina 82 (drugi prehod, `js/world-chase-bt82.js`): Seul (zgna
 3. Seul samo cesta (žleb, krpe, rešetke), brez plošč in zaplat za bloki.
 4. Ne, odstrani skupino 82.
 
+### `promet-oce-stari` (#1414) — odgovorjeno 9. 12. 2026: vsi trije pod 1400 (`promet-zbirna-regije-0812`)
+
+Starejši KENGURU, KOALA in VOMBAT (Promet Oceanija) imajo zunaj več kot 1400 trikotnikov (2070, 1498, 1684; lastni proračuni 2150, 1600, 1800, testi zeleni). Novi NUMBAT, EHIDNA, KVOL, BANDIKUT, TAJPAN so do 1400. Slika prej/potem: `docs/kanali/slike/biketraveler/promet-oce-stari.jpg` (veja `claude/kanal-biketraveler`; potem = prototip v brskalniku, koda na veji ni spremenjena). Umik iz prometa ni med možnostmi: vrsti 2 in 6 seznama najbolj prodajanih bi ostali brez vozila.
+
+1. **Vsi trije pod 1400.** KOALA 1394 (brez strešnih nosilcev, zaščite pod odbijačem, izpuha); VOMBAT 1446 brez nosilcev, stopnic, zaščite in izpuha, rezervno kolo ostane, še manj segmentov obrob koles; KENGURU 1594 brez zaščitnega loka, snorkla, loka čez keson, nosilcev in stopnic, še preprostejše obrobe in keson. KENGURU izgubi avstralsko opremo in je podoben NUMBATU.
+2. **Izjema za vse tri.** Ostanejo, kot so; izjemo zapišem v `docs/promet-oce.md`. Okoli 950 trikotnikov več na komplet treh vozil.
+3. **Mešano (priporočeno).** KOALA in VOMBAT pod 1400 kot pri 1; KENGURU izjema (2070), ker je edini z avstralsko opremo (zaščitni lok, snorkel) in najbolj prodajana vrsta.
+
+### `promet-zbirna-regije` (8. 12. 2026, zbirna veja `promet/regije-zbirna`: #1402, #1403–#1414)
+
+1. **Živali nad 1400 (#1414):** na veji je že commit `8b3dbf8`: KENGURU 1399, KOALA 1366, VOMBAT 1393 (manj zaobljenih robov, nalepke kot trakovi). Kartica `promet-oce-stari` je še odprta. Izbire: (1) ok, vsi trije pod 1400, kot je na veji (priporočeno, kartica se zapre); (2) KENGURU nazaj na 2070 kot izjema (možnost 3 s kartice).
+2. **#1413 (Južna Azija):** odprto samo vozilo #6 avtoriksa (tri kolesa), kartica `avtoriksa-1413`. Izbire: (1) brez avtorikše, #1413 je končan (priporočeno za 1.0); (2) avtoriksa kot novo vozilo po odločitvi s kartice.
+3. **#1412 (Vzhodna Azija), vozili 3 in 4:** 3 = FAZAN (ŽERJAV je tovornjak v garaži, #1173); 4 = enoprostorec z drsnimi vrati brez imena (PANDA je ime modela avta). Izbire: (1) FAZAN ok, 4 = SERAU (japonski serau; priporočeno, ime še ni rabljeno, LORI je že v #1413); (2) FAZAN ok, 4 izpade iz seznama do odločitve; (3) drugo ime (v opombo).
+- **Odgovor** (9. 12. 2026, Matej na strani Odločitve): **1**, vse po priporočilu. Živali ostanejo pod 1400, #1413 brez avtorikše, #1412 FAZAN in SERAU (SERAU narejen 9. 12., #1649).
+4. **Opomba:** VAZ 18 (limuzina, ki je v `regija-vaz` imela isti id `dzejran` kot žival v `regija-kav`) je zdaj `mosusar` MOŠUSAR. Golden na veji je kot na `main`; osvežitev samo z `golden.yml` v Actions.
+
 ### `aguascalientes-dan-dirke`
 
 Aguascalientes, dan dirke ob ovalu (`js/world-aguascalientes-dan.js`, `AG_DAN`): vse za ograjami, brez trkov in brez novih gledalcev, brez napisov. Za ta oval ni javne slike z dneva dirke; barve reševalcev po mehiških virih, razporeditev običajna za ovale. Obremenitev: klici 173–226 → 174–222, oglišča 383k–615k → 388k–618k. Slike: `docs/slike/aguascalientes-dan-dirke/`.
@@ -398,6 +414,7 @@ Račun croatiadata strani Odločitve še nima (točka 4 zgoraj), strani 1–3 pa
 - Podvprašanje B (Hakone): rez ob hišah (odločitev 5) gleda trak v narisani širini (merilo proge 1,69×), zato se ozke vaške ulice ustavijo že ob prvi hiši in odpadejo: **47** cest namesto 92.
   - B1: ostane tako (priporočeno; hiše ostanejo vse); slika `e24-hakone-250-po`
   - B2: rez gleda resnično širino ulice: **okoli 70** cest (Canaries 2793 levo se vrne), narisani trak pa seže do ~1,4 m v hiše ob ustju, ki jih igra potem odstrani; slika `e24-hakone-250-pred` (osnova `fd24575`, 92 cest)
+- **Odgovor** (7. 12. 2026, Matej, stran Odločitve, komentar na #1532): **2** in **B2**: ceste paketa zamenjajo ceste obcestja na 12 progah; Hakone rez v resnični širini ulice. Hakone izveden 7. 12. v #1532 (`rez='pravi'` v `tools/cesta/izvoz.py`: 82 cest, OSM 7. 12.; z rezom v narisani širini isti dan 59); 12 prog obcestja še odprto (`docs/realizem/paket-e.md`, »Odprto«).
 - 30. 11. 2026 (Združevanje): #803 ni združen; spoj z mainom brez sporov (rubberLap in rubberArc se ne bijeta), a povezani testi (27) v 3500 s niso končani (9 OK, nobenega pravega padca), zato ni potrjen zelen; potrebna sta posebna tek (npr. `PERF_ONLY` po progah) in Matejeva odločitev iz opisa PR.
 - 30. 11. 2026 (Združevanje): #1277 ni združen; vse 12 vej vozil sem spojil vanjo (spori v `js/cars/promet.js`, `index.html` rešeni, veja `promet-avti` pushana), a `npm run test:related` pade v `lang.test.js` (angleški opisi 10 vozil), `kit.test.js` (`-x.js` datoteke, roster) in ob razbitju delov (pkompaktnix, postri, pkupex, pterenec, pelektricni: kos višji od 0,30 m); treba ločiti znane padce od novih na `main` in popraviti.
 - #1277 (promet-avti) ni združen: test:related se je ustavil po časovni omejitvi (37 od 64, browser/fleet 1979 s ni končan, brez prave napake), Promet seja poroča 63 od 64 z isto rdečo fleet nring kot main; potrebna je Matejeva odločitev ali nočni krog.

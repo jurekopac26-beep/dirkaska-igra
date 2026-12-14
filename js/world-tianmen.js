@@ -641,7 +641,8 @@
         ouRod(g, [x, y + h, z], [x, y + h + 3, z], 0.05, stl, 4);
         for (let k = 0; k < 2; k++) { const [ux, uz] = leg[k]; box(g, x + ux * 0.55, y + h - 2.6, z + uz * 0.55, 0.45, 1.5, 0.18, Math.atan2(uz, ux) + PI / 2, [0.88, 0.88, 0.86]); }
         exclPush(x, z, 3); nSide++; }
-      for (const [x0, z0] of S.stop || []) { const p = away(x0, z0, 1); if (!p) continue; const [x, z, i] = p, y = tmGround(x, z), g = scen.get(x, z), ro = Math.atan2(T.tz[i], T.tx[i]);
+      const stopE = (def.postaje || []).map(([sd, side, dist]) => { const i = T.idx(sStart + sd), o = side * Math.max(dist, (side > 0 ? T.br[i] : T.bl[i]) + 1); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o]; });   // (package E's stops, def.postaje, replace the roadside's: decision e-obcestje, 7. 12. 2026)
+      for (const [x0, z0] of stopE.length ? stopE : S.stop || []) { const p = away(x0, z0, 1); if (!p) continue; const [x, z, i] = p, y = tmGround(x, z), g = scen.get(x, z), ro = Math.atan2(T.tz[i], T.tx[i]);
         ouRod(g, [x, y - 0.3, z], [x, y + 2.75, z], 0.04, rail, 5); box(g, x, y + 2.2, z, 0.6, 0.48, 0.04, ro, [0.12, 0.33, 0.66]);
         exclPush(x, z, 1.5); nSide++; }
       for (const C of S.culv || []) for (const e of [0, 1]) { const x = C[e * 2], z = C[e * 2 + 1], ox = C[2 - e * 2], oz = C[3 - e * 2]; if (!clear(x, z, 1)) continue;
