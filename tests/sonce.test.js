@@ -1,0 +1,87 @@
+// The sun from the place, the date and the hour (js/render-sonce.js, Grafika AAA H3) and the height fog's numbers (js/render-megla.js, H4).
+// The sun's position of every track that names its day (def.sonce) against another, independent calculation (the Astronomical Almanac's
+// low-precision formulas: the mean longitude and anomaly, the ecliptic longitude, the obliquity, the sidereal time; the year 2026), within
+// 1°; the day's light keeps its length, comes from the real azimuth and never from lower than MIN_EL; a track without def.sonce, a test and
+// a pending track keep their light; the fog is off without def.megla and on test and pending tracks, its density 3.912 / visibility.
+//   node tests/sonce.test.js
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const REPO = path.join(__dirname, '..');
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
+
+const FV = '#ifdef USE_FOG\n\tfogDepth = - mvPosition.z;\n#endif';
+const lib = { basic: { uniforms: { fogColor: { value: 0 } } }, depth: { uniforms: {} } };
+const ctx = vm.createContext({ Render: { ext: {}, buildWorld() {} }, Math, Float32Array, WeakMap, isFinite,
+  THREE: { ShaderChunk: { fog_vertex: FV, fog_pars_vertex: '', fog_pars_fragment: '', fog_fragment: '#ifdef USE_FOG\n\tx;\n#endif' }, ShaderLib: lib, UniformsLib: { fog: { fogColor: { value: 0 } } } } });
+for (const f of ['render-sonce.js', 'render-megla.js', 'render-nebo.js']) vm.runInContext(fs.readFileSync(path.join(REPO, 'js', f), 'utf8'), ctx);
+const S = ctx.Render.ext.sonce, M = ctx.Render.ext.megla, NB = ctx.Render.ext.nebo;
+
+// the tracks' own days, read from their files (the line that names sonce and megla)
+const defs = [];
+for (const f of fs.readdirSync(path.join(REPO, 'js', 'tracks'))) {
+  const m = /^\s*sonce: (\{[^}]*\}), megla: (\{[^}]*\})/m.exec(fs.readFileSync(path.join(REPO, 'js', 'tracks', f), 'utf8'));
+  if (m) defs.push({ id: f.replace(/\.js$/, ''), sonce: vm.runInNewContext('(' + m[1] + ')'), megla: vm.runInNewContext('(' + m[2] + ')') });
+}
+check('tracks with def.sonce and def.megla found (Spa, Killar)', ['killar', 'spa'].every(id => defs.some(d => d.id === id)), defs.map(d => d.id).join(', '));
+
+// the independent calculation: elevation and azimuth (degrees, from the north through the east)
+const R = Math.PI / 180;
+function almanac(s) {
+  const [mo, d] = s.datum.split('-').map(Number), jd = Date.UTC(2026, mo - 1, d, 0, 0, 0) / 86400000 + 2440587.5 + (s.ura - s.tz) / 24, k = jd - 2451545;
+  const L = 280.46 + 0.9856474 * k, g = (357.528 + 0.9856003 * k) * R, lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, eps = (23.439 - 4e-7 * k) * R;
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)), dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+  const H = (280.46061837 + 360.98564736629 * k + s.lon) * R - ra, phi = s.lat * R;
+  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.cos(dec) * Math.sin(H), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.cos(H) * Math.sin(phi));
+  return { el: el / R, az: (az / R + 360) % 360 };
+}
+for (const d of defs) {
+  const p = S.pos(d.sonce), a = almanac(d.sonce), dAz = Math.abs(((p.az - a.az + 540) % 360) - 180);
+  check(`${d.id}: the sun within 1° of the independent calculation`, Math.abs(p.el - a.el) < 1 && dAz < 1, `elevation ${p.el.toFixed(2)}° / ${a.el.toFixed(2)}°, azimuth ${p.az.toFixed(2)}° / ${a.az.toFixed(2)}°`);
+  check(`${d.id}: the sun is up at the track's hour, sets in the west and rises in the east`, p.el > 0 && p.dusk && p.dusk[0] < 0 && p.dawn[0] > 0);
+  // the day's light: the length kept, the real azimuth, never lower than MIN_EL
+  const col = { r: 1, g: 1, b: 1, setRGB(r, g, b) { this.r = r; this.g = g; this.b = b; } };
+  const D = { off: [-80, 96, 70], sunC: col }, K = { off: [-120, 30, 40] }, L0 = Math.hypot(...D.off), kh = Math.hypot(K.off[0], K.off[2]);
+  S.apply(D, K, false, d, undefined);
+  const pL = S.pos(d.sonce, NB.ura(d));   // (the light at the hour js/render-nebo.js sets: the late afternoon)
+  const el = Math.asin(D.off[1] / Math.hypot(...D.off)) / R, az = (Math.atan2(D.off[0], -D.off[2]) / R + 360) % 360;
+  check(`${d.id}: the day's light from the real azimuth, at the real height (at least ${S.MIN_EL}°), its length kept`,
+    Math.abs(Math.hypot(...D.off) - L0) < 1e-6 && Math.abs(az - pL.az) < 1e-6 && Math.abs(el - Math.max(S.MIN_EL, pL.el)) < 1e-6, `elevation ${el.toFixed(2)}°, azimuth ${az.toFixed(2)}°`);
+  check(`${d.id}: the dusk's light from where the sun sets, its height kept`, K.off[1] === 30 && Math.abs(Math.hypot(K.off[0], K.off[2]) - kh) < 1e-6 && K.off[0] < 0);
+  // the fog's numbers
+  const T = { def: d, len: 1000, elevAt: (s) => ({ y: 5 + s / 100 }) }, P = M.U.hzP;
+  M.frame(T, [0, 3, 4], { r: 1, g: 0.9, b: 0.8 }, { color: { r: 0.5, g: 0.6, b: 0.7 } });
+  check(`${d.id}: the fog on, its density 3.912 / visibility at the road's lowest point`, P[3] === 1 && Math.abs(P[0] - 3.912 / (d.megla.vid * 1000)) < 1e-9 && Math.abs(P[1] - 1 / d.megla.H) < 1e-9 && P[2] === 5, Array.from(P).join(', '));
+  check(`${d.id}: the fog's share at most 60 %, none nearer than 30 m`, Math.abs(M.U.hzF[3] - 0.6) < 1e-6 && M.U.hzC[3] === 30 && Math.abs(Math.hypot(M.U.hzS[0], M.U.hzS[1], M.U.hzS[2]) - 1) < 1e-6);
+  // the sky and the light of the hour (js/render-nebo.js): the options' hours, the season, the valley's layer, the zenith
+  {
+    const z = (def) => { const c = { r: 0.25, g: 0.49, b: 0.82 }; NB.zenith(c, def); return c; };
+    const hB = NB.ura(d), pB = S.pos(d.sonce, hB), vB = NB.dol(d), zB = z(d);
+    const off = [{ ...d, test: true }, { ...d, pending: true }, { id: 'x' }].every(x => NB.dol(x) === null && z(x).b === 0.82);
+    check(`${d.id}: late afternoon (Matej's choice B): the sun ${NB.LOW_EL}° high in the west, later than the track's own hour`,
+      Math.abs(pB.el - NB.LOW_EL) < 0.5 && pB.d[0] < 0 && hB > d.sonce.ura && NB.debug === undefined, `B ${hB.toFixed(2)}, the track's ${d.sonce.ura}`);
+    check(`${d.id}: the season of its date`, NB.season(d) === 'summer' && NB.season({ sonce: { ...d.sonce, lat: -30 } }) === 'winter' && NB.season({ sonce: { ...d.sonce, datum: '10-05' } }) === 'autumn');
+    check(`${d.id}: the valley's mist thicker than the afternoon's, the zenith deeper under the low sun; none on a test, a pending, a plain track`,
+      vB.vid < 30 && vB.vid >= 14 && vB.H <= 150 && zB.r < 0.25 && zB.b <= 0.82 && off, `visibility ${vB.vid.toFixed(0)} km`);
+    const T2 = { def: d, len: 1000, elevAt: () => ({ y: 0 }) }; M.frame(T2, [0, 3, 4], { r: 1, g: 1, b: 1 }, { color: { r: 0.5, g: 0.6, b: 0.7 } });
+    check(`${d.id}: the valley's layer in the fog's numbers, 3.912 / its visibility`, Math.abs(M.U.hzN[0] - 3.912 / (vB.vid * 1000)) < 1e-9 && Math.abs(M.U.hzN[1] - 1 / vB.H) < 1e-9);
+  }
+  for (const [name, def] of [['a test track', { ...d, test: true }], ['a pending track', { ...d, pending: true }], ['a track without def.sonce and def.megla', { id: 'x' }]]) {
+    const D2 = { off: [-80, 96, 70], sunC: { setRGB() { this.hit = 1; } } }, K2 = { off: [-120, 30, 40] };
+    S.apply(D2, K2, false, def, undefined); M.frame({ def, len: 1000, elevAt: () => ({ y: 0 }) }, [0, 3, 4], col, { color: col });
+    check(`${d.id} as ${name}: the light and the fog as they were`, D2.off.join() === '-80,96,70' && K2.off.join() === '-120,30,40' && !D2.sunC.hit && P[3] === 0);
+  }
+}
+// a low sun: the shadow's light not under MIN_EL, the light warmer
+{
+  const s = { lat: 50.44, lon: 5.97, datum: '12-21', ura: 15, tz: 1 }, p = S.pos(s), c = { r: 1, g: 1, b: 1, setRGB(r, g, b) { this.r = r; this.g = g; this.b = b; } }, D = { off: [-80, 96, 70], sunC: c };
+  S.apply(D, { off: [-120, 30, 40] }, false, { sonce: s }, undefined);
+  const el = Math.asin(D.off[1] / Math.hypot(...D.off)) / R;
+  check('a low winter sun: the light from MIN_EL, warmer (less blue than red)', p.el < S.MIN_EL && Math.abs(el - S.MIN_EL) < 1e-6 && c.r === 1 && c.b < c.g && c.g < 1, `real elevation ${p.el.toFixed(1)}°, the light's ${el.toFixed(1)}°`);
+}
+// the shader chunk: the haze added to the fog's chunks once, the uniforms shared
+check('the fog chunks carry the haze, its uniforms one shared value', /hzV/.test(ctx.THREE.ShaderChunk.fog_vertex) && /hzV\.a/.test(ctx.THREE.ShaderChunk.fog_fragment) && lib.basic.uniforms.hzP.value === M.U.hzP && ctx.THREE.UniformsLib.fog.hzP.value === M.U.hzP && !lib.depth.uniforms.hzP);
+
+console.log(`\n${bad ? 'FAILED' : 'PASSED'}: ${n - bad}/${n}`);
+process.exit(bad ? 1 : 0);
