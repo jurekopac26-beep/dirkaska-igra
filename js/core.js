@@ -3735,13 +3735,22 @@ const Core = (function () {
   const FLOOR_R = 0.8, FLOOR_T = 0.5;
   // The damage a knock does (a wall, another car, the traffic, street furniture, a cyclist, a log, a hard landing, the roof on the road
   // rolling over): the formulas at those places times the vehicle's model.knockK (def.phys.knockK; 1 without one). The Kolibri's 1 / 3.5
-  // (the user's: its typical crash 1 % instead of 3.5 %, every other in proportion). Only the knocks: not the fall down a drop (Race._fall:
+  // (the user's: its typical crash 1 % instead of 3.5 %, every other in proportion; since 14. 12. 2026 1 / 1.5, see HITS). Only the knocks: not the fall down a drop (Race._fall:
   // a fixed heavy blow, its rule), Core.applyDamage called directly or the run from the police (its cars' own c.dmgK: its balance as it was)
-  const knockK = (c) => c.dmgK ? 1 : c.m.knockK || 1;
+  // How many knocks a vehicle takes (the user's, 14. 12. 2026: every car stands about 100 crashes on average before it is wrecked, a less
+  // durable one fewer, ~70, a more durable one more, the Kolibri the most, ~150; each crash shows a little more on it). HITS.avg: the mean
+  // knock of those formulas as they stand, measured over races on ten real tracks (tools/trki/udarci.js: 7.3 %, once ~14 knocks to a wreck);
+  // a knock now does its share of that mean: amt / (HITS.avg * hitsOf(model)) whatever the model's dmgK (applyDamage's own factor divided
+  // out again; the direct blows, a fall's, keep it). hitsOf: HITS.n by the model's dmgK (a fragile one's fewer, a lorry's more, between
+  // HITS.lo and HITS.hi) over its knockK (the Kolibri's 1 / 1.5: 150). A hard crash is still several mean ones at once; the kinds of
+  // contact keep their proportions. HITS.log(c, amt, k): a tool's or a test's ear on every knock (null in the game)
+  const HITS = { n: 100, avg: 0.073, lo: 70, hi: 140, exp: 1.4, log: null };
+  const hitsOf = (M) => clamp(HITS.n / Math.pow(M.dmgK || 1, HITS.exp), HITS.lo, HITS.hi) / (M.knockK || 1);
+  const knockK = (c) => c.dmgK ? 1 : 1 / (HITS.avg * hitsOf(c.m) * (c.m.dmgK || 1));
   // the roof's sag (roofDmg 0..1, the renderer's) by the damage: from model.roof0 (def.phys.roof0; 0.4 without one) to 95 %; the Kolibri's from
   // 0 (the user's: its roof, what the camera behind it sees most, more caved in with every per cent)
   const roofOf = (c) => { const r0 = c.m.roof0; return r0 == null ? clamp((c.dmg - 0.4) / 0.55, 0, 1) : clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };   // (without one: exactly as it always was, to the last bit)
-  const knock = (c, amt, lx, lz) => applyDamage(c, amt * knockK(c), lx, lz);
+  const knock = (c, amt, lx, lz) => { const k = knockK(c); if (HITS.log) HITS.log(c, amt, k); applyDamage(c, amt * k, lx, lz); };
   // Damage: overall 0..1 plus zones (0 front, 1 rear, 2 left = -z, 3 right = +z). lx/lz = local impact point
   // (x forward, z to the right); without a point the hit is spread over the whole car (hard landing).
   function applyDamage(c, amt, lx, lz) {
@@ -9610,7 +9619,7 @@ const Core = (function () {
 
   return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };
 })();
 
