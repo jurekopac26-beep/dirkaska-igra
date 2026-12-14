@@ -262,8 +262,10 @@ try {
         await wait(1500); const a = cpu(th); await wait(4000); const t = cpu(th) - a, L = await page.evaluate(() => SfxOkolje.levels());
         return [t, L.nodes, Object.keys(L.beds).length];
       };
-      const on = [], off = []; for (let k = 0; k < 4; k++) { off.push(await span(false)); on.push(await span(true)); }
-      const sum = (x) => x.reduce((p, q) => p + q[0], 0), more = sum(on) / Math.max(1, sum(off)) - 1;
+      // (six pairs, the order swapped every other pair so a slow drift of the machine's load (other tests in parallel) falls on both
+      // alike; each pair's ratio, the middle one of them: a pair that met a burst of other work does not decide)
+      const on = [], off = [], ratio = []; for (let k = 0; k < 6; k++) { let a, b; if (k % 2) { b = await span(true); a = await span(false); } else { a = await span(false); b = await span(true); } off.push(a); on.push(b); ratio.push(b[0] / Math.max(1, a[0])); }
+      ratio.sort((p, q) => p - q); const more = (ratio[2] + ratio[3]) / 2 - 1;
       T.check('the load on the sound\'s own thread: the sounds by the road at most 15 % more (off and on in turn, birds, beds)', more <= 0.15 && on.every(x => x[1] > 3), JSON.stringify({ more: +more.toFixed(3), on, off }));
     }
 
