@@ -26,7 +26,15 @@
      buses at both ends. Only place names: no operator, no tickets, no adverts, no names of events. */
   let TMC = null;   // the cave and its steps (buildTianmen): tmH cuts the ground through the arch and levels it under the steps
   function tmH(x, z) {   // terrain height: Los Caracoles' (caH), the floor through the cave and down behind it, the slope of the steps
-    let h = caH(x, z); const C = TMC; if (!C) return h;
+    let h = caH(x, z); const ddK = CAN.i >= 0 ? CAN.dd : 999;
+    if (ddK > 58) {   // the cliffs (Realizem G, teren po meri): the public 30 m model smooths the limestone walls into even slopes; where it is steeper
+      // than 0.6 (as def.echo's rock) and past the 60 m band by the road (there WorldCover has 1.2 % bare rock: the forest's slope, untouched)
+      // the slope breaks into the karst's steps, short near-vertical walls and the ledges between them where the trees hold, the same height on average
+      const D = API.vrDem, s = Math.hypot(D(x + 15, z) - D(x - 15, z), D(x, z + 15) - D(x, z - 15)) / 30, k = sstep(0.6, 0.85, s) * sstep(58, 85, ddK);
+      if (k > 0) { const P = API.VR, B = 28, t = (h + (P.n2(x * 0.7, z * 0.7) - 0.5) * 16) / B, f = t - Math.floor(t);
+        h = Math.min(h + k * ((f < 0.78 ? f / 0.78 * 0.22 : 0.22 + (f - 0.78) / 0.22 * 0.78) - f + 0.28) * B, CAN.i >= 0 ? CAN.env : 1e9); }
+    }
+    const C = TMC; if (!C) return h;
     const dx = x - C.x, dz = z - C.z, a = dx * C.ux + dz * C.uz, l = Math.abs(dz * C.ux - dx * C.uz);
     if (a > -8 && l < C.w / 2 + 26) h = lerp(h, Math.min(h, C.y - 0.4 - Math.max(0, a - C.d) * 0.6), sstep(C.w / 2 + 26, C.w / 2 - 2, l) * sstep(-8, 4, a));
     const S = C.st, ex = x - S.x0, ez = z - S.z0, al = ex * S.ux + ez * S.uz, q = Math.abs(ez * S.ux - ex * S.uz);
@@ -45,6 +53,7 @@
   }
   function tmSlope(x, z) { const a = tmGround(x - 2.5, z), b = tmGround(x + 2.5, z), c = tmGround(x, z - 2.5), d = tmGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   const TMCOL = [0, 0, 0];
+  let TMT = null;   // the measured hue's multiplier for what grows on the ground (World.rastje.tla, Realizem G); null: the game's own colours, to the number
   function tmCol(x, z, h, ny, dd, sx, sz) {   // ground colour (times the grey grit map): the dark forest floor (lc 0), greener scrub and grass (lc 1), the
     // limestone on the steep faces (pale grey, streaked dark down the fall line where the rain runs, rusty stains, moss in the cracks), bare
     // rock (lc 2), concrete where it is built up (lc 3), a trodden verge of grit by the road
@@ -55,7 +64,20 @@
     R = lerp(R, 0.47, fld * 0.7); G = lerp(G, 0.5, fld * 0.7); B = lerp(B, 0.27, fld * 0.7);
     const lit = sstep(0.55, 0.85, m) * 0.6; R = lerp(R, 0.34, lit * 0.5); G = lerp(G, 0.37, lit * 0.5); B = lerp(B, 0.19, lit * 0.5);   // (the litter of leaves, browner)
     R += (f - 0.5) * 0.07; G += (f - 0.5) * 0.08; B += (f - 0.5) * 0.05;
-    const st = Math.max(sstep(0.78, 0.5, ny), bare * 0.8);   // the rock: the steep faces, the bare ground
+    const fo = vrLCf(x, z, 0), ou = sstep(3, 10, dd), cl = sstep(0.78, 0.5, ny);   // (cl: the steep faces) the forest (Realizem G: in WorldCover it is dense right down to the road, 85 % of the 8-60 m band; the trees
+    if (fo > 0) {   // by the road are thinned, World.js THIN): beyond the barrier its ground reads as the crowns seen from the road (dark, mottled, the gaps darker
+      // still); inside the barrier, on the shoulder, as the shaded undergrowth under them (ferns and shrubs, flecks of sun), the grit thinner
+      const cr = sstep(0.3, 0.72, P.c6(x + (h || 0) * 0.8 * cl, z - (h || 0) * 0.6 * cl))   // (on a steep face the crowns follow the height, not squeezed)
+         * (0.75 + 0.25 * f), cf = fo * (0.85 * ou + 0.8 * (1 - ou));
+      const r = lerp(lerp(0.14, 0.21, cr), lerp(0.12, 0.21, cr), ou), g = lerp(lerp(0.2, 0.28, cr), lerp(0.17, 0.29, cr), ou), b = lerp(lerp(0.1, 0.14, cr), lerp(0.11, 0.17, cr), ou);
+      R = lerp(R, r, cf); G = lerp(G, g, cf); B = lerp(B, b, cf);
+    }
+    if (TMT) { R *= TMT[0]; G *= TMT[1]; B *= TMT[2]; }   // (the measured hue: what grows, not the rock, the concrete and the grit below)
+    // the rock: the bare ground, and the steep faces. Measured (Realizem G, teren): WorldCover has 1.2 % bare rock 8-60 m from the road, the
+    // steep faces between the legs are 48 % of that band, so where it grows (forest, scrub) a steep face keeps its plants and only the
+    // near-vertical walls show the limestone, in patches (c4) where the trees cannot hold; the game's own look (TMT null) rocks every steep face
+    const st = Math.max(cl * (TMT ? lerp(1, sstep(0.32, 0.14, ny) * sstep(0.45, 0.62, P.c4(x, z)), 1 - bare) : 1), bare * 0.8,
+      sstep(58, 85, dd) * sstep(0.5, 0.36, ny) * 0.92);   // (past the 60 m band the karst's walls (tmH) are bare: no tree holds on them, the ledges keep the forest)
     if (st > 0) {
       const hz = Math.hypot(sx || 0, sz || 0) || 1, u = (z * (sx || 0) - x * (sz || 0)) / hz, streak = 0.5 + 0.5 * Math.sin(u * 0.31 + P.c5(x, z) * 7 + P.n2(x * 0.6, z * 0.6) * 5);
       let r = 0.68, g = 0.67, b = 0.63; const k = 0.78 + 0.26 * streak * streak; r *= k; g *= k; b *= k;
@@ -136,9 +158,50 @@
       x.fillStyle = bg; x.fillRect(x0, y0, 512, 128); x.strokeStyle = '#f2f2ee'; x.lineWidth = 6; x.strokeRect(x0 + 8, y0 + 8, 496, 112); txt(n, x0 + 256, y0 + 66, 54, '#f2f2ee', 470); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (tmA2Tex = t);
   }
-  function tmPlantGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
+  // ico()'s smooth lump (ROCK_SMOOTH) as an octahedron (8 faces for 20) at the same spot, size and shade, the same 12 draws of R: the far plants (tmFarLod)
+  const OCT_V = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], OCT_F = [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]];
+  function tmOct(g, cx, cy, cz, r, sy, col, R, jit) {
+    const ks = []; for (let q = 0; q < 12; q++) ks.push(1 + (R() - 0.5) * jit);
+    const vs = OCT_V.map((v, q) => [cx + v[0] * r * ks[q * 2], cy + v[1] * r * sy * ks[q * 2], cz + v[2] * r * ks[q * 2]]), inn = [cx, cy, cz];
+    const sc = (p) => { const k = 0.82 + 0.3 * ((p[1] - cy) / (r * sy) * 0.5 + 0.5); return [col[0] * k, col[1] * k, col[2] * k]; };
+    const nn = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / (r * sy * sy), z = (p[2] - cz) / r, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    for (const f of OCT_F) { const a = vs[f[0]], b = vs[f[1]], c = vs[f[2]]; g.triON(a, b, c, nn(a), nn(b), nn(c), inn, sc(a), sc(b), sc(c)); }
+  }
+  // NIZKA (the phones): a chunk of trees, bamboo or shrubs none of whose plants is within TM_FAR (m) of the camera drawn with the lighter shape
+  // (tmPlantGeo(kind, true)); its geometry's buffers swapped in place every frame (dyn.afterCam): no new mesh, the shadow copy as it was
+  const TM_FAR = [90, 90, 60, 60];
+  function tmFarLod(root, pk, out) {
+    if (API.LOD.tier !== 0 || (out.rastje && out.rastje.drevesa)) return 0;   // (the leaves with the measured hue: the lighter shape would bring back the old green)
+    const L = [];
+    pk.slice(0, 4).forEach((t, kind) => {
+      const pos = t.base.attributes.position; let lg = null;
+      for (const m of root.children) {
+        if (!m.isInstancedMesh || m.geometry.attributes.position !== pos) continue;
+        if (!lg) lg = API.ownRnd(() => tmPlantGeo(kind, true));
+        if (Object.keys(lg.attributes).sort().join() !== Object.keys(m.geometry.attributes).sort().join()) return;
+        const g = m.geometry, lo = API.ownRnd(() => new THREE.BufferGeometry());
+        for (const k in g.attributes) lo.setAttribute(k, lg.attributes[k]);
+        lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone();
+        const e = m.matrix.elements, a = m.instanceMatrix.array, xz = new Float32Array(m.count * 2);
+        for (let k = 0; k < m.count; k++) { const x = a[k * 16 + 12], y = a[k * 16 + 13], z = a[k * 16 + 14]; xz[k * 2] = e[0] * x + e[4] * y + e[8] * z + e[12]; xz[k * 2 + 1] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+        L.push({ m, full: g, lo, xz, d2: TM_FAR[kind] * TM_FAR[kind] });
+      }
+    });
+    if (!L.length) return 0;
+    const prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => {
+      if (prev) prev(cam, car);
+      const cx = cam.position.x, cz = cam.position.z;
+      for (const c of L) { const P = c.xz; let near = false;
+        for (let k = 0; k < P.length && !near; k += 2) { const dx = P[k] - cx, dz = P[k + 1] - cz; near = dx * dx + dz * dz < c.d2; }
+        const g = near ? c.full : c.lo; if (c.m.geometry !== g) c.m.geometry = g; }
+    };
+    return L.length;
+  }
+  const TM_FAR_CHUNK = 24;   // (the far mountains' pieces: 24 cells of 96 m, ~2.3 km a side)
+  function tmPlantGeo(kind, lo) {   // (lo: the lighter far shape, each lump an octahedron: tmFarLod)   // unit plants (height 1; the instances scale and tint them): 0 an evergreen broadleaf tree (a trunk, a crown of soft lumps), 1 a
     // pine (a bare trunk, flat tiers of needles up top), 2 a clump of bamboo (thin canes, feathery tops), 3 a shrub of the ledges, 4 a limestone boulder
-    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH;
+    const g = new GB(), R = rng(880 + kind), rs = API.ROCK_SMOOTH, ico = lo ? tmOct : API.ico;
     if (kind === 0) {
       cyl(g, 0, 0, 0, 0.035, 0.45, 5, [0.3, 0.24, 0.18]);
       API.ROCK_SMOOTH = true; const C = [[0.2, 0.33, 0.14], [0.17, 0.3, 0.13], [0.24, 0.37, 0.16]];
@@ -155,6 +218,7 @@
     } else if (kind === 3) {
       API.ROCK_SMOOTH = true; const col = [0.25, 0.36, 0.16];
       ico(g, 0, 0.42, 0, 0.42, 0.85, col, R, 0.28); ico(g, 0.3, 0.3, 0.14, 0.3, 0.8, [0.22, 0.33, 0.15], R, 0.3); ico(g, -0.26, 0.28, -0.16, 0.3, 0.8, [0.28, 0.39, 0.17], R, 0.3);
+    } else if (kind === 5) { API.ROCK_SMOOTH = true; ico(g, 0, 0.45, 0, 0.5, 0.9, [0.24, 0.35, 0.16], R, 0.3);   // 5 the forest's undergrowth: one soft lump (12 vertices, a third of the shrub)
     } else { API.ROCK_SMOOTH = false; rock(g, 0, 0.3, 0, 0.6, 0.62, 0.5, 0, [0.66, 0.65, 0.61], R, 0.3); }
     API.ROCK_SMOOTH = rs;
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
@@ -173,7 +237,7 @@
     const out = { root, dyn: {}, groundH: tmGround, camFloor: tmGround, props: [], farClip: true, ownTex: [], dust: [0.6, 0.57, 0.5] };
     TMC = null; vrPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
-    P.c1 = valueNoise2(811, 150); P.c2 = valueNoise2(812, 64); P.c3 = valueNoise2(813, 40); P.c4 = valueNoise2(814, 120); P.c5 = valueNoise2(815, 26);
+    P.c1 = valueNoise2(811, 150); P.c2 = valueNoise2(812, 64); P.c3 = valueNoise2(813, 40); P.c4 = valueNoise2(814, 120); P.c5 = valueNoise2(815, 26); P.c6 = valueNoise2(816, 9);
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
     // the cave (def.cave: its mouth's foot, the axis into the mountain, the arch's width, height and depth) and the steps up to it from the end of the road
     const CV = def.cave, sp = def.steps.p, ux = Math.cos(CV.ang), uz = Math.sin(CV.ang), mx0 = sp[2], mz0 = sp[3], yE = T.hy[iE];
@@ -202,6 +266,9 @@
     for (let a = -10; a < st.L + 6; a += 8) exclPush(st.x0 + st.ux * a, st.z0 + st.uz * a, 6);
     out.marks = { cave: [TMC.x, TMC.z], steps: [st.x0, st.z0] };   // (where the landmarks stand: the tests look for them)
 
+    TMT = null;   // (the game's own colours first: World.rastje measures them on the open land 8-60 m from the road, scrub and fields, lc 1 and 4; then the ground's vertex colours take the measured hue)
+    if (World.rastje) TMT = World.rastje.tla(def, { lc: (x, z) => { const c = vrLC(x, z); return c === 1 || c === 4 ? 0 : 1; }, dist: vrDist, gcol: tmGCol, x0: P.G.x0, z0: P.G.z0, x1: P.G.x0 + P.G.ntx * VRC * VRT, z1: P.G.z0 + P.G.ntz * VRC * VRT });
+
     /* ---- terrain tiles ---- */
     let nFar = 0;
     const tMat = pkGroundMat(), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
@@ -221,19 +288,24 @@
     const inCorr = (x, z) => { const G = P.G, L = VRC * VRT, ti = Math.floor((x - G.x0) / L), tj = Math.floor((z - G.z0) / L); return ti >= 0 && tj >= 0 && ti < G.ntx && tj < G.ntz && caTileOn(ti, tj) > 0; };
     const behind = (x, z) => { const dx = x - TMC.x, dz = z - TMC.z, a = dx * ux + dz * uz, l = Math.abs(dz * ux - dx * uz); return a > TMC.d && l < 90 + a * 0.35; };
     {
-      const g = new GB(), n = FD.nx, Y = new Float32Array(n * FD.nz), C3 = [];
+      const gs = new Map(), n = FD.nx, Y = new Float32Array(n * FD.nz), C3 = [];   // (in pieces of TM_FAR_CHUNK cells a side: the frustum leaves out those behind the camera)
       for (let j = 0; j < FD.nz; j++) for (let i = 0; i < n; i++) { const x = FD.x0 + i * FD.cell, z = FD.z0 + j * FD.cell; let y = farH(i, j);
         if (inCorr(x, z) || inCorr(x - 50, z) || inCorr(x + 50, z) || inCorr(x, z - 50) || inCorr(x, z + 50)) y -= 45;
         if (behind(x, z)) y = Math.min(y, TMC.y - 80);
         Y[j * n + i] = y; }
       for (let j = 0; j < FD.nz - 1; j++) for (let i = 0; i < n - 1; i++) {
         const x = FD.x0 + i * FD.cell, z = FD.z0 + j * FD.cell; if (inCorr(x + 48, z + 48)) continue;
+        const key = Math.floor(i / TM_FAR_CHUNK) + ',' + Math.floor(j / TM_FAR_CHUNK); let g = gs.get(key); if (!g) gs.set(key, g = new GB());
         const a = [x, Y[j * n + i], z], b = [x + FD.cell, Y[j * n + i + 1], z], c = [x + FD.cell, Y[(j + 1) * n + i + 1], z + FD.cell], d = [x, Y[(j + 1) * n + i], z + FD.cell];
         const sl = Math.hypot(b[1] - a[1], d[1] - a[1]) / FD.cell, k = 0.9 + 0.2 * rpHash(i, j), rk = sstep(0.7, 1.3, sl);
         const col = [lerp(0.2, 0.6, rk) * k, lerp(0.29, 0.6, rk) * k, lerp(0.15, 0.56, rk) * k];
         g.quadUp(a, b, c, d, [col, col, col, col]);
       }
-      if (!g.empty) { const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); m.matrixAutoUpdate = false; root.add(m); }
+      if (gs.size) {   // (one material; made with World's own numbers, then the three names the one mesh drew: the seeded race as it was)
+        API.ownRnd(() => { const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+          for (const g of gs.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.matrixAutoUpdate = false; root.add(m); } });
+        for (let u = 0; u < 3; u++) THREE.MathUtils.generateUUID(); }
+      out.farChunks = gs.size;
     }
 
     /* ---- the road: asphalt with white edge lines and a yellow centre line, a grit shoulder, then the verge out to a ditch past the barrier line,
@@ -578,6 +650,8 @@
         exclPush(x, z, 2.5); nSide++; }
     }
 
+    if (World.ext && World.ext.tianmenDan) World.ext.tianmenDan({ scen, CR, excl, crSoft, N, sStart, sFin, onBr, padS, padF }, { gy: tmGround, near: vrNear, slope: tmSlope, exclPush, onSide });   // the race day: js/world-tianmen-dan.js
+
     /* ---- spectators: the start and the finish, the checkpoints, every fourth bend, a few groups along the road ---- */
     {
       const hard = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
@@ -593,7 +667,7 @@
     /* ---- the forest (instanced per 96 m chunk): evergreen broadleaves and pines thick on the slopes, bamboo near the road lower down, shrubs on
        the ledges of the cliffs; none on the bare faces, the road, the plots; limestone boulders at the foot of the cuts ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const pk = [0, 1, 2, 3, 4].map(k => new IChunks(tmPlantGeo(k), pMat, 128));
+    const pk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(tmPlantGeo(k), pMat, 128));
     let nPlants = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(40000 * dens), RT = rng(3981), SP = 5.6 / Math.sqrt(dens);
@@ -610,8 +684,10 @@
           else if (c === 1 || c === 4) kind = r1 < 0.55 ? 3 : r1 < 0.75 ? 0 : -1;
           else if (c === 2) kind = r1 < 0.15 ? 3 : r1 < 0.2 ? 4 : -1;
           if (kind < 0) continue;
-          if (sl > 1.7) { if (kind !== 3 || sl > 2.6 || r2 < 0.4) continue; }   // (the trees cling to the steep slopes too; the cliffs bare but for a shrub on a ledge here and there)
-          const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < (kind < 2 ? 2.4 : 1.4)) continue;
+          // (the trees cling to the steep slopes too: in the forest (WorldCover lc 0, 85 % of the band 8-60 m from the road) the broadleaves and
+          // pines stand on the karst up to ~68 degrees, as between the stacked legs; elsewhere the cliffs bare but for a shrub on a ledge here and there)
+          if (sl > 1.7) { if (c === 0 && kind < 2 ? sl > 2.5 || r2 < 0.25 : kind !== 3 || sl > 2.6 || r2 < 0.4) continue; }
+          const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < (kind < 2 ? 1.3 : 1.0)) continue;   // (the crowns lean over the barrier, as the forest stands right at the road)
           if (excluded(x, z)) continue;
           if (kind === 0) pk[0].add(x, y0 - 0.2, z, r2 * TAU, 6 + r3 * 5, 8 + r4 * 9, [0.85 + r2 * 0.3, 0.88 + r3 * 0.24, 0.85 + r4 * 0.2]);
           else if (kind === 1) pk[1].add(x, y0 - 0.2, z, r2 * TAU, 7 + r3 * 4, 12 + r4 * 9, [0.88 + r2 * 0.2, 0.9 + r3 * 0.16, 0.9]);
@@ -619,6 +695,30 @@
           else if (kind === 3) pk[3].add(x, y0 - 0.1, z, r2 * TAU, 1.2 + r3 * 1.6, 1.0 + r4 * 1.3, [0.88 + r2 * 0.24, 0.9 + r3 * 0.2, 0.88]);
           else { const k = 0.85 + r3 * 0.3; pk[4].add(x, y0 - 0.15, z, r4 * TAU, 0.6 + r3 * 1.6, 0.5 + r4 * 1.0, [k, k, k]); }
           if (++nPlants >= maxT) break grid;
+        }
+      }
+    }
+    const lt = World.rastje ? World.rastje.listje(def, [...pk.slice(0, 4), pk[5]]) : null;   // (Realizem G: the measured hue on the leaves, the unit plants' green vertices; the trunks and the boulders keep theirs)
+    if (TMT || lt) out.rastje = { moc: World.rastje.MOC, tla: TMT, drevesa: lt };
+    {   // the undergrowth by the road: in the forest within 30 m of the road (WorldCover lc 0) shrubs and saplings under the crowns, so the
+      // shoulder and the slopes between the legs read as the forest's edge, not a lawn (one in ~30 m2; none on the road, the plots, the cliffs)
+      const G = P.G, Lt = VRC * VRT, RU = rng(3987), SU = 6.4 / Math.sqrt(dens);
+      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+        if (!G.on[tj * G.ntx + ti]) continue;
+        const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+        for (let zz = za; zz < za + Lt - 0.01; zz += SU) for (let xx = xa; xx < xa + Lt - 0.01; xx += SU) {
+          const x = xx + (RU() - 0.5) * SU * 0.9, z = zz + (RU() - 0.5) * SU * 0.9, r1 = RU(), r2 = RU(), r3 = RU();
+          if (vrDist(x, z) > 30 || vrLC(x, z) !== 0 || tmSlope(x, z) > 2.2) continue;
+          const nn = vrNear(x, z);
+          // (inside the barrier, on the wide verge the car may run onto, only the low ground cover of the forest's edge, ferns and grass
+          // to the knee, in its outer 4 m and not within 2.5 m of the asphalt: nothing the car could seem to drive through)
+          let low = false;
+          if (nn.i >= 0 && nn.dd < 0.9) { const bar = nn.lat > 0 ? T.br[nn.i] : T.bl[nn.i]; if (nn.dd > 0 || nn.d < Math.max(w + 2.5, bar - 4) || nn.d > bar - 0.3) continue; low = true; }
+          if (excluded(x, z)) continue;
+          const y0 = tmGround(x, z);
+          if (low) pk[5].add(x, y0 - 0.05, z, r2 * TAU, 1.0 + r3 * 0.9, 0.5 + r2 * 0.5, [0.78 + r2 * 0.18, 0.84 + r3 * 0.16, 0.8]);
+          else if (r1 < 0.9) pk[5].add(x, y0 - 0.1, z, r2 * TAU, 1.2 + r3 * 1.6, 0.8 + r2 * 1.2, [0.82 + r2 * 0.22, 0.86 + r3 * 0.2, 0.84]);
+          else pk[0].add(x, y0 - 0.1, z, r2 * TAU, 2.2 + r3 * 1.5, 3.0 + r2 * 2.2, [0.85 + r2 * 0.25, 0.9 + r3 * 0.2, 0.86]);   // (a sapling, under 5.2 m)
         }
       }
     }
@@ -664,7 +764,8 @@
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: tmAtlas2(def.curves || []), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, root, out }, 'tianmen', { gH: tmGround, slope: tmSlope });   // (the roadside ground for the chase camera: js/world-chase-bt13.js)
-    out.stats = { plants: nPlants, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
+    const nLod = tmFarLod(root, pk, out);   // (NIZKA: the far plants lighter)
+    out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
     return out;
   }
 

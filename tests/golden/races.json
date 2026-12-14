@@ -7,7 +7,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4aa1369e61295ade41fbaa2d"
+  "digest": "73f001afc81e7291031ed14f"
  },
  "pikes/cs/rain": {
   "finished": 1,
@@ -17,7 +17,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "534a23afc6120130e8d294ff"
+  "digest": "e4057bdd165014ae8ff79b1a"
  },
  "pikes/cs/formula": {
   "finished": 1,
@@ -27,7 +27,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ff25d95947da13bac81ba0ec"
+  "digest": "0f35bd37b833dd1eb48a1de6"
  },
  "pikes/cs/lm": {
   "finished": 1,
@@ -37,7 +37,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7d0c4f75055627a340dbf4a0"
+  "digest": "2aa6cd3578f20e9f495d7e09"
  },
  "pikes/cs/car": {
   "finished": 1,
@@ -47,7 +47,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "81d7eea172ed7a0309a146dc"
+  "digest": "6d001dace99dffb2816dc4d8"
  },
  "nring/cs": {
   "finished": 21,
@@ -57,7 +57,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cfdf338bdf567c33bb9a7754"
+  "digest": "5992386284eba2a58b403e75"
  },
  "nring/cs/rain": {
   "finished": 21,
@@ -67,7 +67,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "06d923d8753d30e420358f45"
+  "digest": "738be665fc55085e0a024a8a"
  },
  "nring/cs/formula": {
   "finished": 21,
@@ -77,7 +77,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "421d3b8d168fb03ce0997174"
+  "digest": "185adf0951c69c16fbbcc3a3"
  },
  "nring/cs/lm": {
   "finished": 21,
@@ -87,7 +87,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8411487354a18ffd29f6c852"
+  "digest": "eb35aecc39e37f685d55ac4d"
  },
  "nring/cs/car": {
   "finished": 21,
@@ -97,7 +97,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9d519f5b311beb5d7ef006ae"
+  "digest": "81ed13bd61240c26907b83ae"
  },
  "spa/cs": {
   "finished": 13,
@@ -107,7 +107,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4d2dbc706206060516307123"
+  "digest": "eedf91c4f569bc8ddd5d0e31"
  },
  "spa/cs/rain": {
   "finished": 13,
@@ -117,7 +117,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "58c1b39dad930e49393cfaa7"
+  "digest": "7aa31df1c636f175022cca11"
  },
  "spa/cs/formula": {
   "finished": 13,
@@ -127,7 +127,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "68da8032005ab7ae85e5df0c"
+  "digest": "3120a365ad23f17ae747d148"
  },
  "spa/cs/lm": {
   "finished": 13,
@@ -137,7 +137,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6a269cc26f3b5644fe95965d"
+  "digest": "cd9f08006bef8a00b09abac4"
  },
  "spa/cs/car": {
   "finished": 13,
@@ -147,7 +147,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bdc5bbf487c62e9af656437c"
+  "digest": "227099e7468bb5eaf74cea1e"
  },
  "rbring/cs": {
   "finished": 13,
@@ -157,7 +157,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "13581b6d0fbc70a3e3f5b26d"
+  "digest": "81cdafec775eaeb42055b9ca"
  },
  "rbring/cs/rain": {
   "finished": 13,
@@ -167,7 +167,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "549e6e4db29edc2bc80adc33"
+  "digest": "082f52122f9d1e137dbbc8b2"
  },
  "rbring/cs/formula": {
   "finished": 13,
@@ -177,7 +177,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "71496d0811a0b4013e8a8a4b"
+  "digest": "3a03bec7e140661ea0169d53"
  },
  "rbring/cs/lm": {
   "finished": 13,
@@ -187,7 +187,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "73bc6ae10baf6f252e186125"
+  "digest": "6eb711eebbb9419712cb40b8"
  },
  "rbring/cs/car": {
   "finished": 13,
@@ -197,7 +197,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7f8b1d2953ff35342334d6be"
+  "digest": "1febeb35cbcacb3f72a3a265"
  },
  "pikesg/cs": {
   "finished": 1,
@@ -207,7 +207,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "43d5fec3c6d97a213cdf16a1"
+  "digest": "4988b46fec06d64296e5f12f"
  },
  "pikesg/cs/rain": {
   "finished": 1,
@@ -217,7 +217,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aa3f131393941583f779de8a"
+  "digest": "33be9b028a756303856c0a98"
  },
  "pikesg/cs/formula": {
   "finished": 1,
@@ -227,7 +227,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "683d193f796441c2299bbe16"
+  "digest": "2808f6813baa912558a2cca3"
  },
  "pikesg/cs/lm": {
   "finished": 1,
@@ -237,7 +237,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "b1d0c6edfd07f5e953507976"
+  "digest": "1b3b4fea505aea6230bcc2ba"
  },
  "pikesg/cs/car": {
   "finished": 1,
@@ -247,7 +247,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d0866e0b4b4f05aaaafdd611"
+  "digest": "ea3babc888f1ea5f8e17af13"
  },
  "caracoles/cs": {
   "finished": 13,
@@ -257,7 +257,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a8b80c247d6fe1f6a1796d7a"
+  "digest": "eab254d46de700c1f91c8f31"
  },
  "caracoles/cs/rain": {
   "finished": 13,
@@ -267,7 +267,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "56274a6dc984d03dc822764d"
+  "digest": "0b0af3255ebe2249fe8c02b9"
  },
  "caracoles/cs/formula": {
   "finished": 13,
@@ -277,7 +277,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "57d273b7ce5a240733154f8b"
+  "digest": "d777353ccbe586ba877d683b"
  },
  "caracoles/cs/lm": {
   "finished": 13,
@@ -287,7 +287,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "516adfc50169e9ec37fe91b6"
+  "digest": "d9d3dda818bd40387dcce444"
  },
  "caracoles/cs/car": {
   "finished": 13,
@@ -297,7 +297,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0dad32178c08e20ae6921d98"
+  "digest": "a98846d36b1ec77504b53065"
  },
  "katu/cs": {
   "finished": 1,
@@ -307,7 +307,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "54d46fcd1b35dff5ef74446d"
+  "digest": "350c2baffdd828ca2d8e7d73"
  },
  "katu/cs/rain": {
   "finished": 1,
@@ -317,7 +317,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "09658c68e0457d5136594162"
+  "digest": "c3f4dbbab215995ca41cf012"
  },
  "katu/cs/formula": {
   "finished": 1,
@@ -327,7 +327,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3569cf4350c8b96bfe287afe"
+  "digest": "5221899a43dbbda7f1ff6054"
  },
  "katu/cs/lm": {
   "finished": 1,
@@ -337,7 +337,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "68e1a2beda72c231075d1374"
+  "digest": "3ffe79b013945d394b27de82"
  },
  "katu/cs/car": {
   "finished": 1,
@@ -347,7 +347,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "250383c7291f021b13a9a1d9"
+  "digest": "f41ae653769ba56e196a1f4f"
  },
  "harju/cs": {
   "finished": 1,
@@ -357,7 +357,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9808f05d7fabe2dde1a88dac"
+  "digest": "c01508105d02b0902740996c"
  },
  "harju/cs/rain": {
   "finished": 1,
@@ -367,7 +367,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "1ffd4b98085f851e4cba3b66"
+  "digest": "dad95455ea46e319546c7611"
  },
  "harju/cs/formula": {
   "finished": 1,
@@ -377,7 +377,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "fb5061fbcab9040ca31f2e7a"
+  "digest": "46cf818691cb218a781eff62"
  },
  "harju/cs/lm": {
   "finished": 1,
@@ -387,7 +387,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "9c38a6542050e186b39cd894"
+  "digest": "bd6cef81c2449e9e93d5ee18"
  },
  "harju/cs/car": {
   "finished": 1,
@@ -397,7 +397,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "458af235aa2904ea10fcbb33"
+  "digest": "6006ac71154a2656f156ef8e"
  },
  "bathurst/cs": {
   "finished": 13,
@@ -407,7 +407,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cacea97ee0bf8e1f02f558df"
+  "digest": "199b8848ecc0412cb212a913"
  },
  "bathurst/cs/rain": {
   "finished": 13,
@@ -417,7 +417,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1d8ae3154b7e524e518bca48"
+  "digest": "daae60258c9e8898cf0c83bb"
  },
  "bathurst/cs/formula": {
   "finished": 13,
@@ -427,7 +427,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "457acf0c056ef95c6993a605"
+  "digest": "c11ad7962946d5924719ee27"
  },
  "bathurst/cs/lm": {
   "finished": 13,
@@ -437,7 +437,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "73d26b9497f858e4f1d6bc7e"
+  "digest": "dc15a6b2c80bff646744cd71"
  },
  "bathurst/cs/car": {
   "finished": 13,
@@ -447,7 +447,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "9ee73d585bba8ba61b1fa85f"
+  "digest": "050716ea70906552117e8c93"
  },
  "chapman/cs": {
   "finished": 13,
@@ -457,7 +457,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "00ee860e3ef3b2c44bd29bb8"
+  "digest": "8ac29f2ea9ec23a5b465cc85"
  },
  "chapman/cs/rain": {
   "finished": 13,
@@ -467,7 +467,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0bcfa38930a34744eb505933"
+  "digest": "593141ba28a2c55f61e88c75"
  },
  "chapman/cs/formula": {
   "finished": 13,
@@ -477,7 +477,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "65c5537e83d5c55e8dee87a3"
+  "digest": "58e7e967a12ed3e98597a707"
  },
  "chapman/cs/lm": {
   "finished": 13,
@@ -487,7 +487,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f26f3a6ad35f2f7ca54d1d7a"
+  "digest": "09cdfb8bf610566a550274d2"
  },
  "chapman/cs/car": {
   "finished": 13,
@@ -497,7 +497,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b8761a9226cfa5dde65aefa0"
+  "digest": "cf217fd841342f905f94bc93"
  },
  "tianmen/cs": {
   "finished": 13,
@@ -507,7 +507,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "429a71340491e98fe14a13e0"
+  "digest": "35ab16e54082345a60c7a12d"
  },
  "tianmen/cs/rain": {
   "finished": 13,
@@ -517,7 +517,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "34abba8c693c794a3f5d3015"
+  "digest": "66167f3b2f9b3079676d568f"
  },
  "tianmen/cs/formula": {
   "finished": 13,
@@ -527,7 +527,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "97a6d94c5ce3e1a1a8deb763"
+  "digest": "cb3541fd25815e08d390aaf2"
  },
  "tianmen/cs/lm": {
   "finished": 13,
@@ -537,7 +537,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3fdb43c76443dd4b86d1d6e1"
+  "digest": "fd341b817791f073bf339887"
  },
  "tianmen/cs/car": {
   "finished": 13,
@@ -547,7 +547,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "128759b8d862dd8bae89e57a"
+  "digest": "1ac2a42b9cbbb4f17192b8d1"
  },
  "rastro/cs": {
   "finished": 13,
@@ -557,7 +557,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bdee2def93b6932dc7bac9b2"
+  "digest": "996e083b001fbc71de3d8432"
  },
  "rastro/cs/rain": {
   "finished": 13,
@@ -567,7 +567,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "85d275deaed4d39b66f323db"
+  "digest": "3747dc03f0b9480947f5974a"
  },
  "rastro/cs/formula": {
   "finished": 13,
@@ -577,7 +577,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a728c6fedbc03eb1feebf1a2"
+  "digest": "45c229e6609b6d1bd817fd1e"
  },
  "rastro/cs/lm": {
   "finished": 13,
@@ -587,17 +587,17 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "055facecd7f56ad15bbf3cfc"
+  "digest": "4209737ace8161ef76943ef0"
  },
  "rastro/cs/car": {
   "finished": 13,
   "cars": 13,
   "winner": 157.66,
   "spins": 0,
-  "walls": 2,
+  "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "1daee7356b162a439bd3ea96"
+  "digest": "6744666874e537b08c67b17e"
  },
  "cpalace/cs": {
   "finished": 13,
@@ -607,7 +607,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "288e3c4ca58ea211c6e563c0"
+  "digest": "a2d2bd74afcf76c24877b141"
  },
  "cpalace/cs/rain": {
   "finished": 13,
@@ -617,7 +617,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3a422e49581c365608ec92de"
+  "digest": "0f469ed3c89db77f52950d57"
  },
  "cpalace/cs/formula": {
   "finished": 13,
@@ -627,7 +627,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fb5d1cc4f0f4309aef8dac3e"
+  "digest": "0c8313906d14a04c022fb860"
  },
  "cpalace/cs/lm": {
   "finished": 13,
@@ -637,7 +637,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9c93537a9749eb300726be30"
+  "digest": "07b8f748c691d29dda6f1972"
  },
  "cpalace/cs/car": {
   "finished": 13,
@@ -647,7 +647,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "94370be19c25cb0a968cd0ec"
+  "digest": "6607f167d9defa6992063f0e"
  },
  "medvode/cs": {
   "finished": 13,
@@ -657,7 +657,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "6fe79dd432a97d656100754d"
+  "digest": "b8007bd98f5ac875237fe443"
  },
  "medvode/cs/rain": {
   "finished": 13,
@@ -667,7 +667,7 @@
   "walls": 3,
   "rescues": 1,
   "nan": false,
-  "digest": "4665aa76013f2d760f04db3d"
+  "digest": "eb1314618f59d23a086da3e3"
  },
  "medvode/cs/formula": {
   "finished": 13,
@@ -677,7 +677,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "49037fe68bd2d6ae70b86aa8"
+  "digest": "640dd859fe93fa3387abcfb8"
  },
  "medvode/cs/lm": {
   "finished": 13,
@@ -687,7 +687,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "56fbebab85509025f6ec322b"
+  "digest": "d31e71d4fe9acf7ff6d7dde5"
  },
  "medvode/cs/car": {
   "finished": 13,
@@ -697,7 +697,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "4088e83fa2f76abcc1ae38cb"
+  "digest": "806646283294abe2a6bad7e8"
  },
  "montreal/cs": {
   "finished": 13,
@@ -707,7 +707,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7de4a2e00f17f91ab2b29bd3"
+  "digest": "8c0ed0cbddef38003e5d85f7"
  },
  "montreal/cs/rain": {
   "finished": 13,
@@ -717,7 +717,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "1633f0c18aaff2fe946314df"
+  "digest": "93b809c1f0c2b7ed5d43f4e4"
  },
  "montreal/cs/formula": {
   "finished": 13,
@@ -727,7 +727,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d60d1050a698fe69dd7e490c"
+  "digest": "ee6ecf76d1770df125dc9aef"
  },
  "montreal/cs/lm": {
   "finished": 13,
@@ -737,7 +737,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d51f1c92ae91e509344fe1ba"
+  "digest": "53f9a1de3df0f29dd79cf5c6"
  },
  "montreal/cs/car": {
   "finished": 13,
@@ -747,7 +747,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5211ba18ad33e5f00d08ff56"
+  "digest": "01f78c7cd9a79f85da68e4d1"
  },
  "marrakesh/cs": {
   "finished": 13,
@@ -757,7 +757,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c5149e4a52c63e4c682767b3"
+  "digest": "4eee922e11dfb8f5123e7fe7"
  },
  "marrakesh/cs/rain": {
   "finished": 13,
@@ -767,7 +767,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "968902b963d107ac7333383d"
+  "digest": "b19e095c84f0cb6e036f1fca"
  },
  "marrakesh/cs/formula": {
   "finished": 13,
@@ -777,7 +777,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "198c00bc58ab0df42dc9ff6c"
+  "digest": "80145bf99fd7555a905c1ff5"
  },
  "marrakesh/cs/lm": {
   "finished": 13,
@@ -787,7 +787,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "54af56515fffed455a85a7ac"
+  "digest": "14327fb716f6b0bafcef6af0"
  },
  "marrakesh/cs/car": {
   "finished": 13,
@@ -797,7 +797,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "01c49139041ec4b7aa164ce9"
+  "digest": "e010b335417aba8a3a2029d2"
  },
  "livorno/cs": {
   "finished": 21,
@@ -807,7 +807,7 @@
   "walls": 8,
   "rescues": 0,
   "nan": false,
-  "digest": "2759f105a23fb2e321a442a6"
+  "digest": "2b82da99c891cb9e9ca6db6f"
  },
  "livorno/cs/rain": {
   "finished": 21,
@@ -817,7 +817,7 @@
   "walls": 8,
   "rescues": 0,
   "nan": false,
-  "digest": "bc7bc32df0122c6016124d6f"
+  "digest": "29216c334f0e30a811dc7d5b"
  },
  "livorno/cs/formula": {
   "finished": 21,
@@ -827,7 +827,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "a0af51083252225cb0e6f9e4"
+  "digest": "5565bcb242625f59f63222ca"
  },
  "livorno/cs/lm": {
   "finished": 21,
@@ -837,7 +837,7 @@
   "walls": 18,
   "rescues": 0,
   "nan": false,
-  "digest": "339ee17efae5d2c5966f75e3"
+  "digest": "1318297ce64f660f1a43093b"
  },
  "livorno/cs/car": {
   "finished": 21,
@@ -847,7 +847,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "1580c6e84e13a245d36aea95"
+  "digest": "5e605f15f99a568d1a0a8ca7"
  },
  "balea/cs": {
   "finished": 13,
@@ -857,7 +857,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "f23d3f8d71dd177924bc1716"
+  "digest": "86263bba276e02adb1cc90e1"
  },
  "balea/cs/rain": {
   "finished": 13,
@@ -867,7 +867,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6aa852939f136f2eb4f7caf8"
+  "digest": "23d3e25d556b44cafe8bc1b5"
  },
  "balea/cs/formula": {
   "finished": 13,
@@ -877,7 +877,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7f2d40f6a8c2dae1e80d2603"
+  "digest": "4fbe93a1a25d38599f5e981c"
  },
  "balea/cs/lm": {
   "finished": 13,
@@ -887,7 +887,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "65db49fa41b72aca7402c320"
+  "digest": "f3048a3d5675d5fb3688b82e"
  },
  "balea/cs/car": {
   "finished": 13,
@@ -897,7 +897,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "002cb35fb82bb56c23bdaa9c"
+  "digest": "2fa2deb6d9228882bfbc751c"
  },
  "hafit/cs": {
   "finished": 13,
@@ -907,7 +907,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8f1393df5d0dd9a409990b16"
+  "digest": "b93e2dea768f569195dc1174"
  },
  "hafit/cs/rain": {
   "finished": 13,
@@ -917,7 +917,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "672990e7a3984e562e56fcec"
+  "digest": "053c971738357b9a89b9cc59"
  },
  "hafit/cs/formula": {
   "finished": 13,
@@ -927,7 +927,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8a29fed360d14c6e8105ffa9"
+  "digest": "7082de39df8b6929c9830e9b"
  },
  "hafit/cs/lm": {
   "finished": 13,
@@ -937,7 +937,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "15f0982394b1b144dd495a8b"
+  "digest": "52a136650ad300180fcb9537"
  },
  "hafit/cs/car": {
   "finished": 13,
@@ -947,7 +947,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "f5e660a08d277ed57bfffc9b"
+  "digest": "01dee7ebbc9c2e702ed708cb"
  },
  "kudowa/cs": {
   "finished": 13,
@@ -957,7 +957,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "1c6f6a247ebcf3280874097f"
+  "digest": "1bcebd43929ea3763399d8ea"
  },
  "kudowa/cs/rain": {
   "finished": 13,
@@ -967,7 +967,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "dc6c64497c9b4d5f64c5307a"
+  "digest": "351b7bbb5635f80117d65f53"
  },
  "kudowa/cs/formula": {
   "finished": 13,
@@ -977,7 +977,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d27e1d188b00e306b9a94a13"
+  "digest": "a05e685d8a199e7cd1f0e6c2"
  },
  "kudowa/cs/lm": {
   "finished": 13,
@@ -987,7 +987,7 @@
   "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "85405ba61776d002470eb2b8"
+  "digest": "9009985b744f8e7abec50899"
  },
  "kudowa/cs/car": {
   "finished": 13,
@@ -997,7 +997,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "d399cf6efbc7a6a37e7ae31c"
+  "digest": "9ed47ffd3a1bd6212b56f738"
  },
  "silkeborg/cs": {
   "finished": 13,
@@ -1007,7 +1007,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c680a1f7c4c215a207cdc9d3"
+  "digest": "fff2fe94db802a6f15ea6f92"
  },
  "silkeborg/cs/rain": {
   "finished": 13,
@@ -1017,7 +1017,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "75887f68e24e6c3ed78c7a18"
+  "digest": "f0b005a179df68a853b0b618"
  },
  "silkeborg/cs/formula": {
   "finished": 13,
@@ -1027,7 +1027,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1097b7e42533034699c9ae30"
+  "digest": "304487445363b502e0f9c787"
  },
  "silkeborg/cs/lm": {
   "finished": 13,
@@ -1037,7 +1037,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "797640263bc1b910486fcd0f"
+  "digest": "5fdf1193c0e4c27516df1399"
  },
  "silkeborg/cs/car": {
   "finished": 13,
@@ -1047,7 +1047,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4582c203f5e2051528d99f59"
+  "digest": "c030ceac23d6e6d3d1a84cb2"
  },
  "kagerod/cs": {
   "finished": 13,
@@ -1057,7 +1057,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1f5fca505e26081d83a3bd4f"
+  "digest": "8d866c385ba3400504d0c65e"
  },
  "kagerod/cs/rain": {
   "finished": 13,
@@ -1067,7 +1067,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ff04d1a4b2ffeef4a5febcd5"
+  "digest": "d6825a9806e16871bead8f2b"
  },
  "kagerod/cs/formula": {
   "finished": 13,
@@ -1077,7 +1077,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8fbe88777f3c56b585f2a868"
+  "digest": "96e9727bfda9268acdb553d7"
  },
  "kagerod/cs/lm": {
   "finished": 13,
@@ -1087,7 +1087,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dd2f273af0471acd93f1b90e"
+  "digest": "bb692fb3173296dcd6dee664"
  },
  "kagerod/cs/car": {
   "finished": 13,
@@ -1097,7 +1097,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c55bd20f3085b7e487a08086"
+  "digest": "7293daea7a429e7e5d384b2e"
  },
  "sosnova/cs": {
   "finished": 13,
@@ -1107,7 +1107,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fcaac8394c3cecce6ea3dab6"
+  "digest": "2e6a2048709f7450f8ed192f"
  },
  "sosnova/cs/rain": {
   "finished": 13,
@@ -1117,7 +1117,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bb5f6865ea856ba4b5492e8d"
+  "digest": "89b9570aea88b591ba43a539"
  },
  "sosnova/cs/formula": {
   "finished": 13,
@@ -1127,7 +1127,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3b7b74f979ac6375bb8fdaf2"
+  "digest": "5b36b9aa875779992ee3f029"
  },
  "sosnova/cs/lm": {
   "finished": 13,
@@ -1137,7 +1137,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9f2e7423ce1947bc9c8c1967"
+  "digest": "f2a0fc79c5078a9a915eb84b"
  },
  "sosnova/cs/car": {
   "finished": 13,
@@ -1147,7 +1147,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "45552b81973c72a59d6b1ae6"
+  "digest": "055eaa71e99c2f256763b391"
  },
  "izoard/cs": {
   "finished": 13,
@@ -1157,7 +1157,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "3e82dc08d495983aa771af89"
+  "digest": "c0964ea164456fca7b28b987"
  },
  "izoard/cs/rain": {
   "finished": 13,
@@ -1167,7 +1167,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "af77ec4d6b4d39dcc9cf1506"
+  "digest": "7b0e786d7e011121769d356c"
  },
  "izoard/cs/formula": {
   "finished": 13,
@@ -1177,7 +1177,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9dd167fddbb0f1f2691cb5ba"
+  "digest": "b48b2bc76271c42984a968fb"
  },
  "izoard/cs/lm": {
   "finished": 13,
@@ -1187,7 +1187,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "81e0083cb1e2157d5adfcf98"
+  "digest": "ba85613d308095f2b4a33933"
  },
  "izoard/cs/car": {
   "finished": 13,
@@ -1197,7 +1197,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9802426a56d63c58169151b4"
+  "digest": "c3d46c50880444a42e3410e2"
  },
  "pembrey/cs": {
   "finished": 13,
@@ -1207,7 +1207,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1f80411ea741385d8362ec48"
+  "digest": "1471f9a61cede2db1eda7387"
  },
  "pembrey/cs/rain": {
   "finished": 13,
@@ -1217,7 +1217,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "eec640e41a63b51e9cdeffdf"
+  "digest": "579f4e0afc218353140fafee"
  },
  "pembrey/cs/formula": {
   "finished": 13,
@@ -1227,7 +1227,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "435ff9fc5653c7bb3a8739b5"
+  "digest": "5570196f768c2e30d389e0ec"
  },
  "pembrey/cs/lm": {
   "finished": 13,
@@ -1237,7 +1237,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5af2aeaf9106a0d87a38b8ad"
+  "digest": "20c35656e2d32269655ac40c"
  },
  "pembrey/cs/car": {
   "finished": 13,
@@ -1247,7 +1247,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c4968e3b1d403928ed548100"
+  "digest": "ed8a6f685efdd57b418b9a7c"
  },
  "kildare/cs": {
   "finished": 13,
@@ -1257,7 +1257,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "badc28a0be98b65cd441eabf"
+  "digest": "6e9832c9cc9efdaeaa103f4f"
  },
  "kildare/cs/rain": {
   "finished": 13,
@@ -1267,7 +1267,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "70dedef7383ebec25eb75560"
+  "digest": "ed60159c7da87391f49b5f3f"
  },
  "kildare/cs/formula": {
   "finished": 13,
@@ -1277,7 +1277,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "94e1397d0b0ccc7010ce69e1"
+  "digest": "2673c4f4e95db9cd1ef1f312"
  },
  "kildare/cs/lm": {
   "finished": 13,
@@ -1287,7 +1287,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "7b8241118abb72552f9283ce"
+  "digest": "d6b72a39de8ba16cecf1e29e"
  },
  "kildare/cs/car": {
   "finished": 13,
@@ -1297,7 +1297,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "3515cf2591715656e06ce57c"
+  "digest": "980bef86311c7d3827ecbb43"
  },
  "sacalobra/cs": {
   "finished": 13,
@@ -1307,7 +1307,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c8bb5bd3c7a99b692a80d992"
+  "digest": "711c352aa52f7fe31d6da808"
  },
  "sacalobra/cs/rain": {
   "finished": 13,
@@ -1317,7 +1317,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5aef67eb5baef9a48f0bc006"
+  "digest": "527afc050900dddb4f846192"
  },
  "sacalobra/cs/formula": {
   "finished": 13,
@@ -1327,7 +1327,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8fc9297ab448b9b1df8e1809"
+  "digest": "66c8896ed78638572359497e"
  },
  "sacalobra/cs/lm": {
   "finished": 13,
@@ -1337,7 +1337,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "805c65e080fd7f562ec22b64"
+  "digest": "bd437138ce4fd6242361b0f7"
  },
  "sacalobra/cs/car": {
   "finished": 13,
@@ -1347,7 +1347,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "999a147a3843f59fba39791b"
+  "digest": "938cb76cfabf9d92e361eb9f"
  },
  "kotor/cs": {
   "finished": 13,
@@ -1357,7 +1357,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dced9dce462c26b49c647dc7"
+  "digest": "7b48414aa90fbe9051327bd0"
  },
  "kotor/cs/rain": {
   "finished": 13,
@@ -1367,7 +1367,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "60b3a2e452c88260ff21f6fc"
+  "digest": "cfce82469209c90a0a970377"
  },
  "kotor/cs/formula": {
   "finished": 13,
@@ -1377,7 +1377,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "d5206a7877f43bb3f11f9685"
+  "digest": "17d74a30dbf903c2e81a8742"
  },
  "kotor/cs/lm": {
   "finished": 13,
@@ -1387,7 +1387,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c52ccd49075c35ff9ab9b113"
+  "digest": "d9ed82636cbc81a3b55d095a"
  },
  "kotor/cs/car": {
   "finished": 13,
@@ -1397,7 +1397,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "e60f4f6d303cc05f5d4cdd86"
+  "digest": "298dc9c69e5fd5393dcacd1d"
  },
  "bikernieki/cs": {
   "finished": 13,
@@ -1407,7 +1407,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "30a2b7962674d178c6650fd6"
+  "digest": "c0a252cc40345cfdc3761cf3"
  },
  "bikernieki/cs/rain": {
   "finished": 13,
@@ -1417,7 +1417,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a91fb0e877cb4a4817170a57"
+  "digest": "0cc1f6794ee2d8691e0e7832"
  },
  "bikernieki/cs/formula": {
   "finished": 13,
@@ -1427,7 +1427,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8f7b7066e32fdc771c38d79d"
+  "digest": "4b850cbd0dbcd74ebec8a01b"
  },
  "bikernieki/cs/lm": {
   "finished": 13,
@@ -1437,7 +1437,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3e68f58f9536ca2b47374918"
+  "digest": "61ba6b7a0b6e2967ee2ba584"
  },
  "bikernieki/cs/car": {
   "finished": 13,
@@ -1447,7 +1447,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c094ba112e36a7148612c2a6"
+  "digest": "d16d19465a0a51f6a47e55c5"
  },
  "london/cs": {
   "finished": 13,
@@ -1457,7 +1457,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ee30d3608a7f67838f32146e"
+  "digest": "2d134217305a062cb441b6d3"
  },
  "london/cs/rain": {
   "finished": 13,
@@ -1467,7 +1467,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5130f8d0c45219e977bf663c"
+  "digest": "7aeb3a2f236b4eefaa266b8f"
  },
  "london/cs/formula": {
   "finished": 13,
@@ -1477,7 +1477,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "834002d71151e1f0b37ce32e"
+  "digest": "d50975875f5878cf02721c8b"
  },
  "london/cs/lm": {
   "finished": 13,
@@ -1487,7 +1487,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "985c529804d3cec0ea6464f6"
+  "digest": "a5f83b720e208e0ef4f89319"
  },
  "london/cs/car": {
   "finished": 13,
@@ -1497,7 +1497,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "0f02ea728c7c662f911f6ba0"
+  "digest": "01cc7c6727dfa83d79fc3963"
  },
  "zandvoort/cs": {
   "finished": 13,
@@ -1507,7 +1507,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9bacc7979a8d64b808a80850"
+  "digest": "d02e2817f4d0c0f0d26bd20e"
  },
  "zandvoort/cs/rain": {
   "finished": 13,
@@ -1517,7 +1517,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "e8b8c3744dc6070f83887a3e"
+  "digest": "9876e6deb598d664d7c8ad69"
  },
  "zandvoort/cs/formula": {
   "finished": 13,
@@ -1527,7 +1527,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "add227b29f5e7b904a3eba94"
+  "digest": "a289952e8a9e85a350f067b9"
  },
  "zandvoort/cs/lm": {
   "finished": 13,
@@ -1537,7 +1537,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "828754752ae7dcdee9c74807"
+  "digest": "86db240edd9655ffbb630387"
  },
  "zandvoort/cs/car": {
   "finished": 13,
@@ -1547,7 +1547,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "29d6907215c25305bf5749ae"
+  "digest": "bde6435d70e019420ef822b6"
  },
  "dades/cs": {
   "finished": 13,
@@ -1557,7 +1557,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3239fcd1f5e8bc5175c29a10"
+  "digest": "8e0b8a5cbf916f9696610857"
  },
  "dades/cs/rain": {
   "finished": 13,
@@ -1567,7 +1567,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "89a92026bc6c753020c1320c"
+  "digest": "df16841eb6214957f32cd0c3"
  },
  "dades/cs/formula": {
   "finished": 13,
@@ -1577,7 +1577,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "df9239d51e07b45959591fe3"
+  "digest": "85b0970fd4a0d55a083c9e96"
  },
  "dades/cs/lm": {
   "finished": 13,
@@ -1587,7 +1587,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4ff61bf311de72a0b827a1a4"
+  "digest": "517d9495d52447e3079aafcf"
  },
  "dades/cs/car": {
   "finished": 13,
@@ -1597,7 +1597,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b8ce33d0a38d3a849e40cd74"
+  "digest": "6d68a6dbd42e7cebd7a6af3e"
  },
  "furka/cs": {
   "finished": 13,
@@ -1607,7 +1607,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6635fa96e81685922dcf4c20"
+  "digest": "793f461c3685a6dca0109bfe"
  },
  "furka/cs/rain": {
   "finished": 13,
@@ -1617,7 +1617,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ef4a9c4eb6978d8c703e1fdc"
+  "digest": "400dbce1a88e1a33ec01c14d"
  },
  "furka/cs/formula": {
   "finished": 13,
@@ -1627,7 +1627,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "406dafddb5c7abd452c18dee"
+  "digest": "4dbfb45f0e3fdbd37b87c7f7"
  },
  "furka/cs/lm": {
   "finished": 13,
@@ -1637,7 +1637,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e0b7d7a53713cd299be19c4b"
+  "digest": "942c3c36e115383e8cf86fe9"
  },
  "furka/cs/car": {
   "finished": 13,
@@ -1647,7 +1647,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9266cecfa748bd690c1eff4f"
+  "digest": "51d5be7ca4f6dfa1d63f1123"
  },
  "santoantao/cs": {
   "finished": 13,
@@ -1657,7 +1657,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "bd2dabcfd4488961750aa6ce"
+  "digest": "372d84cf50eeb0dc392bb2a8"
  },
  "santoantao/cs/rain": {
   "finished": 13,
@@ -1667,7 +1667,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fc223aa9fbfa131a9f89df01"
+  "digest": "1ccbb2b9d7bcb82691a9cf93"
  },
  "santoantao/cs/formula": {
   "finished": 13,
@@ -1677,7 +1677,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7afc376858fc7f37cf1b70d9"
+  "digest": "94294edb5eb7d5a94789e868"
  },
  "santoantao/cs/lm": {
   "finished": 13,
@@ -1687,7 +1687,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "1cbab4a327ed0cf17e1d8a28"
+  "digest": "954e22238171c18093be9956"
  },
  "santoantao/cs/car": {
   "finished": 13,
@@ -1697,7 +1697,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "2b8a33bf65cc6e22ec66c29a"
+  "digest": "a94758d985d04fe04538ad41"
  },
  "gudauri/cs": {
   "finished": 13,
@@ -1707,7 +1707,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "b8f79c4b9717bdc925001692"
+  "digest": "408b18d5f7b2b768a2f2f09e"
  },
  "gudauri/cs/rain": {
   "finished": 13,
@@ -1717,7 +1717,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "eb2181bb8e3735d2959e7d7e"
+  "digest": "6d221cc1fd40ddb494619885"
  },
  "gudauri/cs/formula": {
   "finished": 13,
@@ -1727,7 +1727,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "81e4b19a39f9bc3e33c41da4"
+  "digest": "b0f5ceb71e8ad314c03d893c"
  },
  "gudauri/cs/lm": {
   "finished": 13,
@@ -1737,7 +1737,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c0e3097740d3aa05c097ab98"
+  "digest": "9a891c54c03d3c6da1342083"
  },
  "gudauri/cs/car": {
   "finished": 13,
@@ -1747,7 +1747,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5d2cb2577b186eda5b10809b"
+  "digest": "fe49911de3087652b8868c66"
  },
  "ngorongoro/cs": {
   "finished": 13,
@@ -1757,7 +1757,7 @@
   "walls": 3,
   "rescues": 1,
   "nan": false,
-  "digest": "7575b0c3fda4ae314321ddb9"
+  "digest": "e565d1ac4b6d0a52dd2b864f"
  },
  "ngorongoro/cs/rain": {
   "finished": 13,
@@ -1767,7 +1767,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c5e043193c72ff08b6602112"
+  "digest": "49f4d6b1c51589e5c97dd797"
  },
  "ngorongoro/cs/formula": {
   "finished": 13,
@@ -1777,7 +1777,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "21ddd4b57713bbeda385d6aa"
+  "digest": "b68033e152af60a785d5810a"
  },
  "ngorongoro/cs/lm": {
   "finished": 13,
@@ -1787,7 +1787,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cdde12c1b02725f7248f790d"
+  "digest": "4dde277ed85d13b90ed02afa"
  },
  "ngorongoro/cs/car": {
   "finished": 13,
@@ -1797,7 +1797,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "50a4af2bc4dc41380de68df4"
+  "digest": "01308e904e0a5884b342153d"
  },
  "medeu/cs": {
   "finished": 13,
@@ -1807,7 +1807,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "e02be4ef316c5c611cd8b127"
+  "digest": "9c5ca6de836d68dad7497aed"
  },
  "medeu/cs/rain": {
   "finished": 13,
@@ -1817,7 +1817,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0526344c4755358316f82ed4"
+  "digest": "ad416e78afe0713f1773789e"
  },
  "medeu/cs/formula": {
   "finished": 13,
@@ -1827,7 +1827,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5d0197017aee9163f2a6ccd1"
+  "digest": "05a1e3e2b7ffab1d4c16dd87"
  },
  "medeu/cs/lm": {
   "finished": 13,
@@ -1837,7 +1837,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "83c1f3f7be850857a5e65d1a"
+  "digest": "32599c50abd189f0c81559b3"
  },
  "medeu/cs/car": {
   "finished": 13,
@@ -1847,7 +1847,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "356d2f13ea33e423ad2c2591"
+  "digest": "cc0236e3ad7ad94add51dbef"
  },
  "ella/cs": {
   "finished": 13,
@@ -1857,7 +1857,7 @@
   "walls": 1,
   "rescues": 1,
   "nan": false,
-  "digest": "f6a9e3ebaa9a0310abe08f49"
+  "digest": "45ce2df65f2b28cdfc61193d"
  },
  "ella/cs/rain": {
   "finished": 13,
@@ -1867,7 +1867,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ded2fa080258efdeaff3e37e"
+  "digest": "5ed42ffbabf10e1f52b5ffa2"
  },
  "ella/cs/formula": {
   "finished": 13,
@@ -1877,7 +1877,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2ae2e5e874fa4f95d205cd13"
+  "digest": "ef63c0ac15ca8f7535914a20"
  },
  "ella/cs/lm": {
   "finished": 13,
@@ -1887,7 +1887,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d7fd0036fb07a0d1df53eb0e"
+  "digest": "e765ad50ba4103dfa17c8c77"
  },
  "ella/cs/car": {
   "finished": 13,
@@ -1897,7 +1897,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5f2c3d71e8400530cb96dcad"
+  "digest": "dbfece3169dbff0751c8a120"
  },
  "llogara/cs": {
   "finished": 13,
@@ -1907,7 +1907,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "c06343019dcd08fdd1fab1c3"
+  "digest": "806f80d12ef82fd50ec517b5"
  },
  "llogara/cs/rain": {
   "finished": 13,
@@ -1917,7 +1917,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "69d039885ebf977c35cf3233"
+  "digest": "1786561b09f044d7c378bfe0"
  },
  "llogara/cs/formula": {
   "finished": 13,
@@ -1927,7 +1927,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d7348710c97a48b350e46c23"
+  "digest": "74817caa96d3ac4cc6cc505f"
  },
  "llogara/cs/lm": {
   "finished": 13,
@@ -1937,7 +1937,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "de495a80b4a14135b463fc99"
+  "digest": "b21a021019f4bab2b6c73001"
  },
  "llogara/cs/car": {
   "finished": 13,
@@ -1947,7 +1947,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9ac47b055bf5f3cf74f32dcb"
+  "digest": "1a2b201d6be12ad530f69d4f"
  },
  "portomoniz/cs": {
   "finished": 13,
@@ -1957,7 +1957,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4cdd7fa905799b5c1bbd1b1d"
+  "digest": "8d5cabd0da6e65b30e06cce0"
  },
  "portomoniz/cs/rain": {
   "finished": 13,
@@ -1967,7 +1967,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fadcb9a0e1c852c72ca832c6"
+  "digest": "05c487d84d5f8cbee3e2b6dd"
  },
  "portomoniz/cs/formula": {
   "finished": 13,
@@ -1977,7 +1977,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "f3c42bc702296b688526323f"
+  "digest": "f1f2e1e8c7ffbcba5a1d16d4"
  },
  "portomoniz/cs/lm": {
   "finished": 13,
@@ -1987,7 +1987,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f39b031535d448e4752d973d"
+  "digest": "1d04c08766e4389bfcc1ec5d"
  },
  "portomoniz/cs/car": {
   "finished": 13,
@@ -1997,7 +1997,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "65baa429df292cfd4f33a273"
+  "digest": "15a2f168674b34d14f40e6b2"
  },
  "seoul/cs": {
   "finished": 13,
@@ -2007,7 +2007,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "bc1f1cd1a88f2d5057dc0482"
+  "digest": "99dbde2e9da5b80e238d161e"
  },
  "seoul/cs/rain": {
   "finished": 13,
@@ -2017,7 +2017,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2754db5948ad537fd8ffda67"
+  "digest": "35b90e1ed55801feedece86b"
  },
  "seoul/cs/formula": {
   "finished": 13,
@@ -2027,7 +2027,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "03b75880ded81e28a9a64a27"
+  "digest": "76aff5d31d3af0df4f0efa11"
  },
  "seoul/cs/lm": {
   "finished": 13,
@@ -2037,7 +2037,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "48d0f0087b75ea4889d712e9"
+  "digest": "299bfa5add27ecf1fb4b2789"
  },
  "seoul/cs/car": {
   "finished": 13,
@@ -2047,7 +2047,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "269bac12099ea984148b0c2f"
+  "digest": "42dc647d7baf09649412fe58"
  },
  "tuzla/cs": {
   "finished": 13,
@@ -2057,7 +2057,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "94d85df504b3b6bdba974c5a"
+  "digest": "9ae34f8521d0bf64ca437403"
  },
  "tuzla/cs/rain": {
   "finished": 13,
@@ -2067,7 +2067,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c0e7a49397e34f75f7110609"
+  "digest": "d222f119d24f0e01d4a7a6a0"
  },
  "tuzla/cs/formula": {
   "finished": 13,
@@ -2077,7 +2077,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "10ac3638aca3a3b36ac696c6"
+  "digest": "0cb9c60a85738d5e9cde3d6d"
  },
  "tuzla/cs/lm": {
   "finished": 13,
@@ -2087,7 +2087,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "86f692d27822107301f49496"
+  "digest": "b8ca94f1532c801205cc7358"
  },
  "tuzla/cs/car": {
   "finished": 13,
@@ -2097,7 +2097,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4e323261e77bd5210f26a123"
+  "digest": "19347cd05671e95cbd0bf596"
  },
  "sepang/cs": {
   "finished": 13,
@@ -2107,7 +2107,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "01fe720bdf852be76b72b850"
+  "digest": "0fa3116a4aebd90fcc3ae35d"
  },
  "sepang/cs/rain": {
   "finished": 13,
@@ -2117,7 +2117,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2b97917d0121eae57cfbd00a"
+  "digest": "69baa631fc38880896a2d41d"
  },
  "sepang/cs/formula": {
   "finished": 13,
@@ -2127,7 +2127,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8b1f165ec33a1b2c86a4c6a4"
+  "digest": "9526cc596238ce34fd6084fa"
  },
  "sepang/cs/lm": {
   "finished": 13,
@@ -2137,7 +2137,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aaacab7fed0fe7620798d96b"
+  "digest": "ea08a0b01ab1653c138b02ca"
  },
  "sepang/cs/car": {
   "finished": 13,
@@ -2147,7 +2147,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ffe493a1e1d1cd2ac79f723f"
+  "digest": "3ba3ae7b47ecf59d43daa2e6"
  },
  "lombok/cs": {
   "finished": 13,
@@ -2157,7 +2157,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2d79a788ed4dab09e7cf9682"
+  "digest": "769cb496f75cb75fff52adfb"
  },
  "lombok/cs/rain": {
   "finished": 13,
@@ -2167,7 +2167,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6f0e585fc30923e25a253cc6"
+  "digest": "c4f6876b4e1ca98d1fb5aa53"
  },
  "lombok/cs/formula": {
   "finished": 13,
@@ -2177,7 +2177,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "449fab2edb65014d120e26e1"
+  "digest": "2a71405b412e1971e9be8a55"
  },
  "lombok/cs/lm": {
   "finished": 13,
@@ -2187,7 +2187,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "424cd933d27455d7aa127fa1"
+  "digest": "2112f7ae9ed7bbd216e27a08"
  },
  "lombok/cs/car": {
   "finished": 13,
@@ -2197,7 +2197,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "812cba0d14675bef0ea7ba5b"
+  "digest": "c7bae28b4cf85e12901f4aa1"
  },
  "buriram/cs": {
   "finished": 13,
@@ -2207,7 +2207,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ba702c1e4c46ebb21db39d62"
+  "digest": "b0a711cdf0801638ee704d2e"
  },
  "buriram/cs/rain": {
   "finished": 13,
@@ -2217,7 +2217,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3267e4295e619b94b04e7aed"
+  "digest": "83ccd10d7bdce3bbf5c5fbca"
  },
  "buriram/cs/formula": {
   "finished": 13,
@@ -2227,7 +2227,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7b7b06091dbd30a361489be2"
+  "digest": "f016eb48af983b63d14638a9"
  },
  "buriram/cs/lm": {
   "finished": 13,
@@ -2237,7 +2237,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ed52a35f7dd6f72966a9380d"
+  "digest": "f909c6ba4a5c084829419ea1"
  },
  "buriram/cs/car": {
   "finished": 13,
@@ -2247,7 +2247,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "432e87ace951eb493d808558"
+  "digest": "c8eb0bb605bd932192364b10"
  },
  "sakhir/cs": {
   "finished": 13,
@@ -2257,7 +2257,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e37368f57d4ed52133c6c73c"
+  "digest": "392011d158359f854a504366"
  },
  "sakhir/cs/rain": {
   "finished": 13,
@@ -2267,7 +2267,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "000a7fc79af347dc6ac2cb12"
+  "digest": "c37d4fddf6d77ad001970f2c"
  },
  "sakhir/cs/formula": {
   "finished": 13,
@@ -2277,7 +2277,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "49f8af5099a7716d00479f54"
+  "digest": "c89a531dede47353474e2020"
  },
  "sakhir/cs/lm": {
   "finished": 13,
@@ -2287,7 +2287,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "882e083dc281c46563e4104f"
+  "digest": "a29839604ae32c26b703b6c8"
  },
  "sakhir/cs/car": {
   "finished": 13,
@@ -2297,7 +2297,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2ae0fc083c9f45c65c322177"
+  "digest": "37d32fcb5ad39a5e8cafaf80"
  },
  "lusail/cs": {
   "finished": 13,
@@ -2307,7 +2307,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fde1d579e8270bbe15a9eb1e"
+  "digest": "5fa888febc3232809509e6d0"
  },
  "lusail/cs/rain": {
   "finished": 13,
@@ -2317,7 +2317,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "814aac65aaf3e9e207e5193d"
+  "digest": "e51cc07bc75d3ba42b62f7cd"
  },
  "lusail/cs/formula": {
   "finished": 13,
@@ -2327,7 +2327,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0cb3eae1f82a66da30f0a18c"
+  "digest": "ec461196e2302f36f4a29eea"
  },
  "lusail/cs/lm": {
   "finished": 13,
@@ -2337,7 +2337,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "076f73037fa08659c94968ed"
+  "digest": "b0c530fa1c60040a6196dfa6"
  },
  "lusail/cs/car": {
   "finished": 13,
@@ -2347,7 +2347,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "75fcf78fc2e6b1d43cf57649"
+  "digest": "a021ed7fb29d27e698537c6b"
  },
  "riohondo/cs": {
   "finished": 13,
@@ -2357,7 +2357,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d285d5913989a9c437c810a8"
+  "digest": "67644ff89dc12a784f6034c4"
  },
  "riohondo/cs/rain": {
   "finished": 13,
@@ -2367,7 +2367,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "38e572e092e84899fac1e4cc"
+  "digest": "250e7d7fcc3cf0f1e994dd92"
  },
  "riohondo/cs/formula": {
   "finished": 13,
@@ -2377,7 +2377,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "13185751e8e9a173ca06d3da"
+  "digest": "ffe322aec387e9e41fb8a2b3"
  },
  "riohondo/cs/lm": {
   "finished": 13,
@@ -2387,7 +2387,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "834039d28ec812c65ff3bd1f"
+  "digest": "c6d5fd4b0c11466d5501ce0c"
  },
  "riohondo/cs/car": {
   "finished": 13,
@@ -2397,7 +2397,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "dbedc1dd0e169e2c6a98640c"
+  "digest": "0c600fa158104764a5d226ce"
  },
  "hakone/cs": {
   "finished": 21,
@@ -2407,7 +2407,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "91aa976de4ec606aa9e35fdf"
+  "digest": "08a60e2116e33c7990a26b5f"
  },
  "hakone/cs/rain": {
   "finished": 21,
@@ -2417,7 +2417,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1ed7a08a884fc39edbdfc624"
+  "digest": "8e46024ded5db1583a9ef62f"
  },
  "hakone/cs/formula": {
   "finished": 21,
@@ -2427,7 +2427,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "7ea7c55297883523c4c9d34d"
+  "digest": "f85b5a602e15e58772ad652d"
  },
  "hakone/cs/lm": {
   "finished": 21,
@@ -2437,7 +2437,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3ab75e004ab7fadb06c12b73"
+  "digest": "f657736af10f82bec927f935"
  },
  "hakone/cs/car": {
   "finished": 21,
@@ -2447,7 +2447,7 @@
   "walls": 5,
   "rescues": 0,
   "nan": false,
-  "digest": "2031d5ff9f1b4b3f9a9f6472"
+  "digest": "ef27f66e0f15be7c8f0c957c"
  },
  "killar/cs": {
   "finished": 13,
@@ -2457,7 +2457,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "14ca6d4e927b9dc3b75220cf"
+  "digest": "06e4af125fb81dfafb559d30"
  },
  "killar/cs/rain": {
   "finished": 13,
@@ -2467,7 +2467,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6a8dbd427ae78b7404cd739f"
+  "digest": "a5fab134a38447fdc4ff52b2"
  },
  "killar/cs/formula": {
   "finished": 13,
@@ -2477,7 +2477,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5b3d93f91c19bf9e50aef36d"
+  "digest": "48709fb16c222004eca73f37"
  },
  "killar/cs/lm": {
   "finished": 13,
@@ -2487,7 +2487,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5ecf529de0d8fde65e01c19c"
+  "digest": "a7b65739dc0fb7c599977160"
  },
  "killar/cs/car": {
   "finished": 13,
@@ -2497,7 +2497,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aae7949b8b68cbdc8ad93249"
+  "digest": "f27e6b542efb01aa0caa51a1"
  },
  "luanda/cs": {
   "finished": 13,
@@ -2507,7 +2507,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e3768e4dd6200317ffc7d64a"
+  "digest": "5c9f267e960fc1589d34aea2"
  },
  "luanda/cs/rain": {
   "finished": 13,
@@ -2517,7 +2517,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4153796e516032c250008fa5"
+  "digest": "2ac102f36465d4d8466594df"
  },
  "luanda/cs/formula": {
   "finished": 13,
@@ -2527,7 +2527,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8db98a230f537d30954acec4"
+  "digest": "df37b4ccda0bd5a5df4a0a82"
  },
  "luanda/cs/lm": {
   "finished": 13,
@@ -2537,7 +2537,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8c14e693c4d0fa75d76376b8"
+  "digest": "04be4c270f1dff7d477e95dc"
  },
  "luanda/cs/car": {
   "finished": 13,
@@ -2547,7 +2547,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d137b942a96f9e93179f41e6"
+  "digest": "6a30aec95b792b460408968f"
  },
  "ujarras/cs": {
   "finished": 13,
@@ -2557,7 +2557,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "0475be30d547d73ccd911376"
+  "digest": "ee64831d72db81a773e73e39"
  },
  "ujarras/cs/rain": {
   "finished": 13,
@@ -2567,7 +2567,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "390e8cf464d340640d7e8b41"
+  "digest": "2a4338f2bb4d87eab6dec957"
  },
  "ujarras/cs/formula": {
   "finished": 13,
@@ -2577,7 +2577,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6a9e6c5c19bc96b158479222"
+  "digest": "678c5e75280a7f9a83641cec"
  },
  "ujarras/cs/lm": {
   "finished": 13,
@@ -2587,7 +2587,7 @@
   "walls": 3,
   "rescues": 1,
   "nan": false,
-  "digest": "cd01b42029b372127a5bf843"
+  "digest": "f091bf78eec35c3037f07921"
  },
  "ujarras/cs/car": {
   "finished": 13,
@@ -2597,7 +2597,7 @@
   "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "2d5672495807035aef112668"
+  "digest": "c0ddea71c877dd2641fa4f67"
  },
  "ghoufi/cs": {
   "finished": 13,
@@ -2607,7 +2607,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7080a757190354b888e38ce8"
+  "digest": "04dc83aea84ccf4e92cc4086"
  },
  "ghoufi/cs/rain": {
   "finished": 13,
@@ -2617,7 +2617,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ef32f0355276280571e5c0db"
+  "digest": "f359df4f630f1e1058e247c1"
  },
  "ghoufi/cs/formula": {
   "finished": 13,
@@ -2627,7 +2627,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "023485561f0efdd983d58d80"
+  "digest": "06c421ed2caddfc67e6455d5"
  },
  "ghoufi/cs/lm": {
   "finished": 13,
@@ -2637,7 +2637,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b57c03191fa2b4019c8cb60e"
+  "digest": "ca871f5f0f17bbd895d88936"
  },
  "ghoufi/cs/car": {
   "finished": 13,
@@ -2647,7 +2647,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "81486ac4de598ea63138a9ef"
+  "digest": "de6d1e191754d3441d223f6c"
  },
  "cusco/cs": {
   "finished": 13,
@@ -2657,7 +2657,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "562dfc1ac2f3660f172a2994"
+  "digest": "f17ad69b494b897f1399abc9"
  },
  "cusco/cs/rain": {
   "finished": 13,
@@ -2667,7 +2667,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d1215d390711a7a479ad73b2"
+  "digest": "fbe94f5f451c7bfaabaa9fd6"
  },
  "cusco/cs/formula": {
   "finished": 13,
@@ -2677,7 +2677,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "95bb2693d66388d84bfdb049"
+  "digest": "84cf74f79433dd2b63e02f79"
  },
  "cusco/cs/lm": {
   "finished": 13,
@@ -2687,7 +2687,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ae11a623067474d3d91003f5"
+  "digest": "cb18a820078239580ac2d409"
  },
  "cusco/cs/car": {
   "finished": 13,
@@ -2697,57 +2697,57 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6927c132d1bf488921970014"
+  "digest": "852d16e18e81735f86d147c2"
  },
  "mombasa/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 94.59,
-  "spins": 4,
-  "walls": 11,
+  "winner": 86.56,
+  "spins": 0,
+  "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "ea9c865418ca0e52bb1bb19a"
+  "digest": "e64469cd23707ae4bd074638"
  },
  "mombasa/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 109.06,
-  "spins": 2,
-  "walls": 3,
+  "winner": 101.37,
+  "spins": 0,
+  "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "70367af6fbd929ae9b8a5efc"
+  "digest": "87e5f21ffe579403eaf3d610"
  },
  "mombasa/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 82.19,
+  "winner": 74.93,
   "spins": 0,
-  "walls": 12,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "bb4ae9f7892b80d18aca7040"
+  "digest": "d9e2fc88d6a832973758ad99"
  },
  "mombasa/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 82.85,
+  "winner": 75.37,
   "spins": 0,
-  "walls": 6,
+  "walls": 9,
   "rescues": 0,
   "nan": false,
-  "digest": "06b8668e05682fee41e49b54"
+  "digest": "0830099e850d4f93b84a8d2a"
  },
  "mombasa/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 94.56,
+  "winner": 87.55,
   "spins": 0,
-  "walls": 6,
+  "walls": 5,
   "rescues": 0,
   "nan": false,
-  "digest": "9ad89a7a1e25f042bd3df0d3"
+  "digest": "68815237c11861dbcdd8e2dd"
  },
  "isalo/cs": {
   "finished": 13,
@@ -2757,7 +2757,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "e87f8cda47014ddf9edf5f16"
+  "digest": "e10d260c201618379bfa8c4c"
  },
  "isalo/cs/rain": {
   "finished": 13,
@@ -2767,7 +2767,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6bd0c918b92165f4bdc9d38e"
+  "digest": "7d18bb6ed6b779586d05b149"
  },
  "isalo/cs/formula": {
   "finished": 13,
@@ -2777,7 +2777,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d6c00ca0fdd07b3a081f4976"
+  "digest": "082720d72ae0ade3b5f28659"
  },
  "isalo/cs/lm": {
   "finished": 13,
@@ -2787,7 +2787,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aba4457018a69509088475f2"
+  "digest": "4c7cec084282c040c8c93b26"
  },
  "isalo/cs/car": {
   "finished": 13,
@@ -2797,7 +2797,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "affe58ef0dc1fa96797814c2"
+  "digest": "8b839457f79d9ecf3fd47ba3"
  },
  "portobelo/cs": {
   "finished": 13,
@@ -2807,7 +2807,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "efeafff1a3f92af0f42e95dd"
+  "digest": "0fb81562291830e3dcbb26a7"
  },
  "portobelo/cs/rain": {
   "finished": 13,
@@ -2817,7 +2817,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5d9745f811a35534442c9e6e"
+  "digest": "709d6f39e20ab2606590bc99"
  },
  "portobelo/cs/formula": {
   "finished": 13,
@@ -2827,7 +2827,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "528ef815fd6f86b9e9065ebc"
+  "digest": "ae68d19af5560a7518357e47"
  },
  "portobelo/cs/lm": {
   "finished": 13,
@@ -2837,7 +2837,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6303d9fe55af0ca36e3876cc"
+  "digest": "2e6417d0f2181cd1e40fb03b"
  },
  "portobelo/cs/car": {
   "finished": 13,
@@ -2847,7 +2847,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "5a49c830505815f88c7a87f6"
+  "digest": "d9c15314225eff125512e6d6"
  },
  "eljem/cs": {
   "finished": 13,
@@ -2857,7 +2857,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "69de09c7b6dd3c7af0d4a916"
+  "digest": "cfa2702f5dcc9fbf753cdfa2"
  },
  "eljem/cs/rain": {
   "finished": 13,
@@ -2867,7 +2867,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "be8d8238946aae34af0243cc"
+  "digest": "54ad3d18f04c0252f1a98d89"
  },
  "eljem/cs/formula": {
   "finished": 13,
@@ -2877,7 +2877,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "37fdcf875a145223189a600d"
+  "digest": "d1f6356989e338a4261de9df"
  },
  "eljem/cs/lm": {
   "finished": 13,
@@ -2887,7 +2887,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "49d4aaea2d0fd6a98afdf019"
+  "digest": "f143b5de66f3cfe26798264a"
  },
  "eljem/cs/car": {
   "finished": 13,
@@ -2897,7 +2897,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "23da1994fe61b6660d740035"
+  "digest": "01abf582d179ebf3522a1b20"
  },
  "isuna/cs": {
   "finished": 13,
@@ -2907,7 +2907,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3627d372f773c3e11fe88296"
+  "digest": "8de7de3f359b75cb9237139f"
  },
  "isuna/cs/rain": {
   "finished": 13,
@@ -2917,7 +2917,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f3d797657fb0d195b312b662"
+  "digest": "ab67ea48bb1e900b2526907d"
  },
  "isuna/cs/formula": {
   "finished": 13,
@@ -2927,7 +2927,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f08eebcd3d9c3fe9de49e8ff"
+  "digest": "24c572bf5061f1199065fda2"
  },
  "isuna/cs/lm": {
   "finished": 13,
@@ -2937,7 +2937,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a9ce75c34319302e879c4471"
+  "digest": "2fce00145096a5544141291f"
  },
  "isuna/cs/car": {
   "finished": 13,
@@ -2947,7 +2947,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "37ab5b4f2d27316d66a12dbb"
+  "digest": "5c733218f63d798f4d0b9783"
  },
  "hiva/cs": {
   "finished": 13,
@@ -2957,7 +2957,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9913aa691b785933e420f83b"
+  "digest": "3a28e91329d1b27d4d56c686"
  },
  "hiva/cs/rain": {
   "finished": 13,
@@ -2967,7 +2967,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8fe5f413f78b55ab3369f315"
+  "digest": "71c7b769c98309567d94f230"
  },
  "hiva/cs/formula": {
   "finished": 13,
@@ -2977,7 +2977,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "292ebb22289190f5e740f177"
+  "digest": "27d4c8599b247c4cc4b5dd16"
  },
  "hiva/cs/lm": {
   "finished": 13,
@@ -2987,7 +2987,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3ce61164dbe3106729ac004d"
+  "digest": "607f58c24835bc357e896778"
  },
  "hiva/cs/car": {
   "finished": 13,
@@ -2997,7 +2997,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "c475549209dfc9b72545b07d"
+  "digest": "6627ec78c1e73065182b33d7"
  },
  "mapileng/cs": {
   "finished": 13,
@@ -3007,7 +3007,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "369c0ea3da39d865ed270dbf"
+  "digest": "9a1f608e9c506e3e88e1ff75"
  },
  "mapileng/cs/rain": {
   "finished": 13,
@@ -3017,7 +3017,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c1fe8d296cacf34d55273440"
+  "digest": "2f2351487e8d3fd94459e3d2"
  },
  "mapileng/cs/formula": {
   "finished": 13,
@@ -3027,7 +3027,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9fd5a1b8a1424f82544e2ec0"
+  "digest": "99ac4cc52bd3058794fb7abf"
  },
  "mapileng/cs/lm": {
   "finished": 13,
@@ -3037,7 +3037,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "00de81848b103f6525fbf554"
+  "digest": "946b9a769a3075836e153314"
  },
  "mapileng/cs/car": {
   "finished": 13,
@@ -3047,7 +3047,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fff5c2ee739e8ae810baab4a"
+  "digest": "a6d75ada897c9744e9c6ff35"
  },
  "batangas/cs": {
   "finished": 13,
@@ -3057,7 +3057,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7464def2e60891db349187cd"
+  "digest": "510529d99412bd03fe402beb"
  },
  "batangas/cs/rain": {
   "finished": 13,
@@ -3067,7 +3067,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "3e3eb35233ec4f6b17603732"
+  "digest": "68159dc3d6b7e46941b21096"
  },
  "batangas/cs/formula": {
   "finished": 13,
@@ -3077,7 +3077,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9119684bbb4e14f11a1f2c5d"
+  "digest": "24a6eca6c56ad904f4f97727"
  },
  "batangas/cs/lm": {
   "finished": 13,
@@ -3087,7 +3087,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0b87eb5330990ff0e1d0b4de"
+  "digest": "418a8b2c796f0a83d5e1f666"
  },
  "batangas/cs/car": {
   "finished": 13,
@@ -3097,7 +3097,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8af5ee1d2a7b82a2d9470915"
+  "digest": "543d1469187f39e8f48a1c38"
  },
  "quezaltepeque/cs": {
   "finished": 13,
@@ -3107,7 +3107,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "caf637dea90ae79d61cf2069"
+  "digest": "f08bc7ae638426aa71a6e5a2"
  },
  "quezaltepeque/cs/rain": {
   "finished": 13,
@@ -3117,7 +3117,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4704083d464bf9a7d774b115"
+  "digest": "68fb6bf995ebf428df36028c"
  },
  "quezaltepeque/cs/formula": {
   "finished": 13,
@@ -3127,7 +3127,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "60bae93b7283875159eaa95a"
+  "digest": "e25348fd8f1932075d47b9df"
  },
  "quezaltepeque/cs/lm": {
   "finished": 13,
@@ -3137,7 +3137,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c164f4686331fa72f09ab6fc"
+  "digest": "1a527a8cb75cb5fa3c3e8d9b"
  },
  "quezaltepeque/cs/car": {
   "finished": 13,
@@ -3147,7 +3147,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "975e28d2dfa61f1e52d57c83"
+  "digest": "ec2e5543fa21943ed4d191ec"
  },
  "aguascalientes/cs": {
   "finished": 13,
@@ -3157,7 +3157,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "acd3ead64a6af5394e1c2bb3"
+  "digest": "d851d18b65ac911ce3dbe2af"
  },
  "aguascalientes/cs/rain": {
   "finished": 13,
@@ -3167,7 +3167,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "61a22a8ad727173ffed660b5"
+  "digest": "fefc8f387303a0eff2400c65"
  },
  "aguascalientes/cs/formula": {
   "finished": 13,
@@ -3177,7 +3177,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4df9474c5a1f8a2822c68354"
+  "digest": "de0c2e74eb83652eeb280ba0"
  },
  "aguascalientes/cs/lm": {
   "finished": 13,
@@ -3187,7 +3187,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2f7c8c497f008d30f24b0abc"
+  "digest": "5c0c5f6eb6d0d5c671963a2f"
  },
  "aguascalientes/cs/car": {
   "finished": 13,
@@ -3197,7 +3197,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0fcbc30106491568bea58161"
+  "digest": "ec80908682945cf4fa25141c"
  },
  "koli/cs": {
   "finished": 13,
@@ -3207,7 +3207,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d54c77efc5e10e6e390a2557"
+  "digest": "60c85622158f4ee52259689e"
  },
  "koli/cs/rain": {
   "finished": 13,
@@ -3217,7 +3217,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b64af9b512306e93a8069d03"
+  "digest": "4edc8604891873dbdb8cd335"
  },
  "koli/cs/formula": {
   "finished": 13,
@@ -3227,7 +3227,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b9724d16ffceb38b15166228"
+  "digest": "40a51791167957b2c2829a06"
  },
  "koli/cs/lm": {
   "finished": 13,
@@ -3237,7 +3237,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f81bc6003684b72bf269a764"
+  "digest": "3b06fbcb53042a0cb0a8bdb3"
  },
  "koli/cs/car": {
   "finished": 13,
@@ -3247,7 +3247,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aea3dd60dd08fea185f11569"
+  "digest": "7cfe24716b268c963a5c0333"
  },
  "kanaba/cs": {
   "finished": 13,
@@ -3257,7 +3257,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a189a2fcf3409ac1f6e765ab"
+  "digest": "b262fd2f5c70fd8efa24f9ff"
  },
  "kanaba/cs/rain": {
   "finished": 13,
@@ -3267,7 +3267,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "6eecff80942b345c1ee78412"
+  "digest": "a688a5f937c15ad085ed8e32"
  },
  "kanaba/cs/formula": {
   "finished": 13,
@@ -3277,7 +3277,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "780035415510682004cc39df"
+  "digest": "fb739fdf10714926889e0a96"
  },
  "kanaba/cs/lm": {
   "finished": 13,
@@ -3287,7 +3287,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "1f98176577d14ce47fe2a223"
+  "digest": "7bbafbc1d404ca13e006ed01"
  },
  "kanaba/cs/car": {
   "finished": 13,
@@ -3297,7 +3297,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "1129e2279a57d5da184e15f9"
+  "digest": "92d214160419b00f2ff0b26f"
  },
  "tapini/cs": {
   "finished": 1,
@@ -3307,7 +3307,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "34297ed7b050b953b44947f3"
+  "digest": "6770e3b6367b1eb97b24472c"
  },
  "tapini/cs/rain": {
   "finished": 1,
@@ -3317,7 +3317,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8260c65b4909308bcf8eb133"
+  "digest": "42c1a7132d230ab6e0dca9b9"
  },
  "tapini/cs/formula": {
   "finished": 1,
@@ -3327,7 +3327,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a7525b7f08b5937422b398b6"
+  "digest": "f91aad05a600fda2484cabdf"
  },
  "tapini/cs/lm": {
   "finished": 1,
@@ -3337,7 +3337,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b0db55a2650d1d9083b89656"
+  "digest": "012122e5faef05c430df927e"
  },
  "tapini/cs/car": {
   "finished": 1,
@@ -3347,7 +3347,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "cfbaa66c59ac5dab5b49e11f"
+  "digest": "3b9d5865cd4a99c9fb6982aa"
  },
  "canaries/cs": {
   "finished": 13,
@@ -3357,7 +3357,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "fbfd4194fc863fc425c09bc9"
+  "digest": "178252612d1818291d1ee241"
  },
  "canaries/cs/rain": {
   "finished": 13,
@@ -3367,7 +3367,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "d883bb0f71d5c2d1b01a6ffd"
+  "digest": "a1a9ec6289842ffa83d1889d"
  },
  "canaries/cs/formula": {
   "finished": 13,
@@ -3377,7 +3377,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "792263d2d1b33d964c9d3bf7"
+  "digest": "c130210ba7e41d747d198424"
  },
  "canaries/cs/lm": {
   "finished": 13,
@@ -3387,7 +3387,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "ce54681a63c2001f5ab5bfe2"
+  "digest": "82ab1a758f23deabc98202d3"
  },
  "canaries/cs/car": {
   "finished": 13,
@@ -3397,57 +3397,57 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "a279fe50c5218372952399ec"
+  "digest": "6649f3f643b7e792f04b5335"
  },
  "savusavu/cs": {
   "finished": 13,
   "cars": 13,
-  "winner": 69.45,
+  "winner": 91.16,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "1abb2d0a105a7360afd777d2"
+  "digest": "3266ea75db768ccb62637beb"
  },
  "savusavu/cs/rain": {
   "finished": 13,
   "cars": 13,
-  "winner": 83.16,
+  "winner": 108.49,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aaa023f7c949d193b399da09"
+  "digest": "392b9b5b1765fc5fb69d1108"
  },
  "savusavu/cs/formula": {
   "finished": 13,
   "cars": 13,
-  "winner": 60.66,
+  "winner": 79.06,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "f01599007fcb66130bea1ebb"
+  "digest": "15c7e849b0417df1406c8646"
  },
  "savusavu/cs/lm": {
   "finished": 13,
   "cars": 13,
-  "winner": 61.38,
+  "winner": 80.52,
   "spins": 0,
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "c406942426fd3f3c1c36fbbf"
+  "digest": "8c5d764becc17ab702e2ee7f"
  },
  "savusavu/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 69.76,
+  "winner": 91.92,
   "spins": 0,
-  "walls": 2,
+  "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8001b7950e03cb01a083db6e"
+  "digest": "052fbe42bfb926bb21f81315"
  },
  "koror/cs": {
   "finished": 13,
@@ -3457,7 +3457,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "2b42589d5077a00a32657ecb"
+  "digest": "3685523db013bbe3f89dc9bc"
  },
  "koror/cs/rain": {
   "finished": 13,
@@ -3467,7 +3467,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "b85989c342568b732568674d"
+  "digest": "128f670109f2d351dd9ce08e"
  },
  "koror/cs/formula": {
   "finished": 13,
@@ -3477,7 +3477,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "4b613c9ea41026959e96d8d2"
+  "digest": "1e1bbbb6f37cc8f5f80e75d3"
  },
  "koror/cs/lm": {
   "finished": 13,
@@ -3487,7 +3487,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "35b509d41be8d15a7d84530a"
+  "digest": "3dc256063838dc00dac0a891"
  },
  "koror/cs/car": {
   "finished": 13,
@@ -3497,7 +3497,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "45c300ba2420cc3b6ebcdb01"
+  "digest": "d68aa9616e0550f15f636a73"
  },
  "irishtown/cs": {
   "finished": 13,
@@ -3507,7 +3507,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "d9fcfcb249976d19eaeaf7aa"
+  "digest": "f83128f1c4b8d4f6986bc925"
  },
  "irishtown/cs/rain": {
   "finished": 13,
@@ -3517,7 +3517,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "d0a1b9152fc73de3cfcf5f36"
+  "digest": "f627401d266c0d5eba1009a4"
  },
  "irishtown/cs/formula": {
   "finished": 13,
@@ -3527,7 +3527,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "73430d03cbfb493c9987015a"
+  "digest": "646a7e919dd18c31fb1055ba"
  },
  "irishtown/cs/lm": {
   "finished": 13,
@@ -3537,7 +3537,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "24fb6287996636575c151989"
+  "digest": "b7b5bd61e9091cb3ddb99972"
  },
  "irishtown/cs/car": {
   "finished": 13,
@@ -3547,7 +3547,7 @@
   "walls": 9,
   "rescues": 0,
   "nan": false,
-  "digest": "2bf342e52579a9f0c22dbd8b"
+  "digest": "bebb0268ad9ac29eaba984f3"
  },
  "vaoala/cs": {
   "finished": 13,
@@ -3557,7 +3557,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "912aed6f2a688a65b627ba17"
+  "digest": "96f43d3ca30851f79651f001"
  },
  "vaoala/cs/rain": {
   "finished": 13,
@@ -3567,7 +3567,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "aebf99cbc575dd4278f30beb"
+  "digest": "bdc5720d89f1fbd6d98971a6"
  },
  "vaoala/cs/formula": {
   "finished": 13,
@@ -3577,7 +3577,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "b45f02207a6dba9e9da260e4"
+  "digest": "0498d11a09d0989c2c23b4c3"
  },
  "vaoala/cs/lm": {
   "finished": 13,
@@ -3587,7 +3587,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "84231adb8d701e049139a034"
+  "digest": "894d6746852298823cfb7f28"
  },
  "vaoala/cs/car": {
   "finished": 13,
@@ -3597,7 +3597,7 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "86a43496118436b9328dee05"
+  "digest": "00b6f5812f0563d7ffc609ba"
  },
  "krasnahorka/cs": {
   "finished": 13,
@@ -3607,7 +3607,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "7d13f12103f50d248f50562e"
+  "digest": "1da7dd75a871749974d1f2fe"
  },
  "krasnahorka/cs/rain": {
   "finished": 13,
@@ -3617,7 +3617,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "26fadc1db06aa4d74ad6898e"
+  "digest": "588f43000d50ac22d8425069"
  },
  "krasnahorka/cs/formula": {
   "finished": 13,
@@ -3627,7 +3627,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "a8b36e03eae99b81a96c1e1e"
+  "digest": "d993e8cd38c80a6e54c3ffec"
  },
  "krasnahorka/cs/lm": {
   "finished": 13,
@@ -3637,7 +3637,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "ebf815b0cbe1fb97b41ca73f"
+  "digest": "d6757a2473f8f2371d11ae53"
  },
  "krasnahorka/cs/car": {
   "finished": 13,
@@ -3647,7 +3647,7 @@
   "walls": 2,
   "rescues": 0,
   "nan": false,
-  "digest": "65dceb57f8ef684f08d390e4"
+  "digest": "0137b4617d1342de15658f0e"
  },
  "trebevic/cs": {
   "finished": 13,
@@ -3657,7 +3657,7 @@
   "walls": 5,
   "rescues": 0,
   "nan": false,
-  "digest": "e8377dc48ff59e5cce14982c"
+  "digest": "7a9a0e35bc9797afc4fca354"
  },
  "trebevic/cs/rain": {
   "finished": 13,
@@ -3667,7 +3667,7 @@
   "walls": 12,
   "rescues": 1,
   "nan": false,
-  "digest": "70bf539842421c2cdfcb3e50"
+  "digest": "2bc11c9b8d62b27d04de629f"
  },
  "trebevic/cs/formula": {
   "finished": 13,
@@ -3677,7 +3677,7 @@
   "walls": 15,
   "rescues": 1,
   "nan": false,
-  "digest": "83b083e09dfa9977c79482a4"
+  "digest": "3c6bb72c9afd3dba5872a63f"
  },
  "trebevic/cs/lm": {
   "finished": 13,
@@ -3687,7 +3687,7 @@
   "walls": 19,
   "rescues": 0,
   "nan": false,
-  "digest": "d8779fcf198f241500e3fa2e"
+  "digest": "2bddfafd8cecf3ab6bb809e4"
  },
  "trebevic/cs/car": {
   "finished": 13,
@@ -3697,7 +3697,7 @@
   "walls": 6,
   "rescues": 0,
   "nan": false,
-  "digest": "12c68a828a67db604fd70012"
+  "digest": "19a50407921abcb9f281ed2b"
  },
  "chamarel/cs": {
   "finished": 13,
@@ -3707,7 +3707,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "7935aac4043c5e0025dbc938"
+  "digest": "e9d7f375bee6dcfbe215b217"
  },
  "chamarel/cs/rain": {
   "finished": 13,
@@ -3717,7 +3717,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "0a6833de92b2545293ee1ca9"
+  "digest": "489819f6134cbedaf6a7d54d"
  },
  "chamarel/cs/formula": {
   "finished": 13,
@@ -3727,7 +3727,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "9831820d94f36bfcb515245b"
+  "digest": "ffee3f31d94720fe59dd16e1"
  },
  "chamarel/cs/lm": {
   "finished": 13,
@@ -3737,7 +3737,7 @@
   "walls": 8,
   "rescues": 0,
   "nan": false,
-  "digest": "f535658ad6221b3c1aec83f0"
+  "digest": "4da3c63d5e1790711c3fe4fe"
  },
  "chamarel/cs/car": {
   "finished": 13,
@@ -3747,7 +3747,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "6bdc26d534fdfc3a536e8217"
+  "digest": "cff7225e3c30916c94b58e0e"
  },
  "tatev/cs": {
   "finished": 13,
@@ -3757,7 +3757,7 @@
   "walls": 10,
   "rescues": 0,
   "nan": false,
-  "digest": "20e9933b292b365339544e4c"
+  "digest": "535c131463fc782f40c137f7"
  },
  "tatev/cs/rain": {
   "finished": 13,
@@ -3767,7 +3767,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "4c96b37b49bbebeb8f03eaf1"
+  "digest": "74c6950989f95ad47817d621"
  },
  "tatev/cs/formula": {
   "finished": 13,
@@ -3777,7 +3777,7 @@
   "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "0a6b61fc32ecf8fa5daeb613"
+  "digest": "e7ecdb03327989cf4fabc088"
  },
  "tatev/cs/lm": {
   "finished": 13,
@@ -3787,7 +3787,7 @@
   "walls": 12,
   "rescues": 0,
   "nan": false,
-  "digest": "c3f145852ba59b79f3d55120"
+  "digest": "c0fb6f84ff950e480396101c"
  },
  "tatev/cs/car": {
   "finished": 13,
@@ -3797,7 +3797,57 @@
   "walls": 5,
   "rescues": 0,
   "nan": false,
-  "digest": "e2263dbf91d5204520a094a3"
+  "digest": "988b587c30283e45e73373ee"
+ },
+ "giza/cs": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 276.8,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "da718e423ec3b3a9297d1269"
+ },
+ "giza/cs/rain": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 317.86,
+  "spins": 0,
+  "walls": 0,
+  "rescues": 0,
+  "nan": false,
+  "digest": "6a642f916b3018101ab7f6b5"
+ },
+ "giza/cs/formula": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 244.96,
+  "spins": 2,
+  "walls": 4,
+  "rescues": 1,
+  "nan": false,
+  "digest": "0b12366568ec35fc2c623e2f"
+ },
+ "giza/cs/lm": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 251.07,
+  "spins": 0,
+  "walls": 9,
+  "rescues": 1,
+  "nan": false,
+  "digest": "185671e7d169f022efa6d37b"
+ },
+ "giza/cs/car": {
+  "finished": 13,
+  "cars": 13,
+  "winner": 278.52,
+  "spins": 0,
+  "walls": 6,
+  "rescues": 0,
+  "nan": false,
+  "digest": "e829880851baf59d2bccfc29"
  },
  "envalira/cs": {
   "finished": 13,
@@ -3807,7 +3857,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "0f6aef02abfcd0bc06fc7341"
+  "digest": "9c374d0a3c5258a658c83406"
  },
  "envalira/cs/rain": {
   "finished": 13,
@@ -3817,7 +3867,7 @@
   "walls": 4,
   "rescues": 0,
   "nan": false,
-  "digest": "33277ca643c0ead09874d105"
+  "digest": "da768a42f4705618f1aac7fc"
  },
  "envalira/cs/formula": {
   "finished": 13,
@@ -3827,7 +3877,7 @@
   "walls": 0,
   "rescues": 0,
   "nan": false,
-  "digest": "8b3cc440ae346dd6f35aade6"
+  "digest": "575e475f6f4800c3303ad7da"
  },
  "envalira/cs/lm": {
   "finished": 13,
@@ -3837,16 +3887,16 @@
   "walls": 1,
   "rescues": 0,
   "nan": false,
-  "digest": "27c899b3897f1e65900e46d8"
+  "digest": "8ec770f7d943dbf42ec6e085"
  },
  "envalira/cs/car": {
   "finished": 13,
   "cars": 13,
-  "winner": 117.11,
+  "winner": 116.87,
   "spins": 0,
-  "walls": 1,
+  "walls": 3,
   "rescues": 0,
   "nan": false,
-  "digest": "ab51b2599e481db54d5770cf"
+  "digest": "c15ddee2dc0869a33a30ab6a"
  }
 }
