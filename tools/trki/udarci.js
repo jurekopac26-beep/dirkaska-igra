@@ -19,7 +19,7 @@ const PULSE = (process.env.SUNEK || '0.25,0.55,0').split(',').map(Number);   // 
 let now = 0;
 C.HITS.log = (c, amt, k) => {
   if (amt <= 0) return;
-  const id = c.m.id, r = by.get(id) || { n: 0, raw: 0, dmg: 0, ev: 0, cars: new Set() }; by.set(id, r);
+  const id = c.m.id || c.m.name || "?", r = by.get(id) || { n: 0, raw: 0, dmg: 0, ev: 0, m: c.m }; by.set(id, r);
   const fresh = !(now - (c._ut == null ? -9 : c._ut) < 0.3); c._ut = now;
   r.n++; r.raw += amt; r.dmg += amt * k * (c.m.dmgK || 1); if (fresh) r.ev++;
   all.n++; all.raw += amt; all.list.push(amt); if (fresh) all.ev++;
@@ -47,10 +47,10 @@ for (const tid of ids) {
   }
   console.error(tid, 'udarcev', all.n, 'trkov', all.ev, 'povp. surov', (all.raw / all.n * 100).toFixed(2) + ' %');
 }
-const rows = [...by.entries()].map(([id, r]) => ({ id, n: r.n, ev: r.ev, raw: r.raw / r.n, dmg: r.dmg / r.n, hits: r.n / r.dmg, crashes: r.ev / r.dmg, N: C.hitsOf(C.MODELS.find((m) => m.id === id)) })).sort((a, b) => a.hits - b.hits);
+const rows = [...by.entries()].map(([id, r]) => ({ id, n: r.n, ev: r.ev, raw: r.raw / r.n, dmg: r.dmg / r.n, hits: r.n / r.dmg, crashes: r.ev / r.dmg, N: C.hitsOf(r.m) })).sort((a, b) => a.hits - b.hits);
 console.log('proge: ' + ids.join(', ') + '; ' + secs + ' s na dirko');
 console.log('avto'.padEnd(14) + 'udarcev'.padStart(8) + 'trkov'.padStart(7) + 'surov %'.padStart(9) + 'škoda %'.padStart(9) + 'udarcev do uničenja'.padStart(21) + 'trkov do uničenja'.padStart(19) + 'cilj'.padStart(6));
-for (const r of rows) console.log(r.id.padEnd(14) + String(r.n).padStart(8) + String(r.ev).padStart(7) + (r.raw * 100).toFixed(2).padStart(9) + (r.dmg * 100).toFixed(3).padStart(9) + r.hits.toFixed(0).padStart(21) + r.crashes.toFixed(0).padStart(19) + r.N.toFixed(0).padStart(6));
+for (const r of rows) console.log(String(r.id || r.m.name || "?").padEnd(14) + String(r.n).padStart(8) + String(r.ev).padStart(7) + (r.raw * 100).toFixed(2).padStart(9) + (r.dmg * 100).toFixed(3).padStart(9) + r.hits.toFixed(0).padStart(21) + r.crashes.toFixed(0).padStart(19) + r.N.toFixed(0).padStart(6));
 const tot = rows.reduce((s, r) => ({ n: s.n + r.n, ev: s.ev + r.ev, d: s.d + r.dmg * r.n }), { n: 0, ev: 0, d: 0 });
 all.list.sort((a, b) => a - b);
 console.log('skupaj: povprečen surov udarec ' + (all.raw / all.n * 100).toFixed(2) + ' %, srednji ' + (all.list[all.list.length >> 1] * 100).toFixed(2) + ' % (HITS.avg ' + (C.HITS.avg * 100).toFixed(1) + ' %), udarcev do uničenja ' + (tot.n / tot.d).toFixed(0) + ', trkov ' + (tot.ev / tot.d).toFixed(0)
