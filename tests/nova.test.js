@@ -1,25 +1,30 @@
-// The new physics, 'nova' (Nastavitve → Fizika vožnje: Nova; Car.stepNova, NVK in core.js), next to the classic 'cs' (which stays as it was:
-// golden.test.js). Checked here:
+// The new physics, 'nova' (Nastavitve → Fizika vožnje: Nova; Car.stepNova in core.js), next to the classic 'cs' (which stays as it was:
+// golden.test.js). 'nova' has two models: on a dry, sunny road Car._nova1 (Fizika Test V1: the tyres' real grip, the four wheels' loads,
+// ABS; its own checks in nova1.test.js), and the old one, Car._nova, which drives in the rain, the snow and on the ice and keeps driving a
+// car that has been in them (Car.nv1.lat; nova1-varovalo.test.js holds it to main there). The old model's arcade numbers on a dry road
+// (1.9-2.4 g, a 15-32 deg slide on the buttons, the same 0-100 and 100-0 km/h as cs, ...) are checked here on a car latched to it (CL; on
+// main, with no nv1, the plain car: the same numbers as there); what both models must do is checked on both. Checked here:
 // - the choice: a Car / Race with phys 'nova' drives the new physics, anything else the classic one
-// - on the flat test plane (tests/lib/handling.js, BURJA R7 'rally' and KAZE RS 'kaze', the drift assist high unless noted): full lock at 60 and
-//   100 km/h corners at 1.9-2.4 g and does not spin; braking hard in a corner rotates the car a little, no spin; straight braking from
-//   150 km/h does not rotate it; the same engine and brakes as cs (0-100 km/h and 100-0 km/h within 2 %); with the low assist the
-//   throttle in a corner turns the rear-wheel-drive car more than with the high one (the tail steps out)
-// - full lock on the buttons (the phone's steering) from 60, 110 and 160 km/h with the throttle holding the speed, the drift assist high,
-//   in a front-, a rear- and a four-wheel-drive car, the formula, the truck and the little rear-engined car: the car slides into the corner
-//   (peak 15-32 deg; the reference video: ~21 deg against the view in a quick corner, mostly the car's own slide), no spin; with the low
-//   assist at 110 km/h under 35 deg
-// - the body's slide in a steady corner (NVK.attT): 0.2-0.4 s x the path rate (the video: ~0.3 deg per deg/s), in phase with it (at
-//   0.3 s into a turn-in at least half of the steady slide)
-// - the sliding style (Car.nvSl, Nastavitve → Slog nove fizike: Drseč): full lock at 60 km/h 35-60 deg, no spin; it leads the turn (at
-//   0.25 s into the turn-in more slide than the normal style)
-// - the grass, two wheels on it at 100 km/h, coasting: 0.08-0.18 g more slowing than on the asphalt (the video: 0.1-0.15 g), the car
-//   fidgets (the path's turn jitters, rms > 1.5 deg/s; on the asphalt < 0.3); slicks on the makadam corner about as hard as in
-//   cs (0.95-1.15 x: their stages as quick as in cs)
-// - the Kolibri's own tyres (Car.kt): worn ones, or a burning one, corner less hard (as in cs)
+// - on the flat test plane (tests/lib/handling.js, BURJA R7 'rally' and KAZE RS 'kaze', the drift assist high unless noted):
+//   - the old model: full lock at 60 and 100 km/h corners at 1.9-2.4 g; the same engine and brakes as cs (0-100 km/h and 100-0 km/h
+//     within 2 %)
+//   - both models: full lock held 2 s on the buttons does not spin the car; braking hard in a corner rotates it a little, no spin; straight
+//     braking from 150 km/h does not rotate it; with the low assist the throttle in a corner turns the rear-wheel-drive car more than
+//     with the high one (the tail steps out)
+// - the old model, full lock on the buttons (the phone's steering) from 60, 110 and 160 km/h with the throttle holding the speed, the drift
+//   assist high, in a front-, a rear- and a four-wheel-drive car, the formula, the truck and the little rear-engined car: the car slides
+//   into the corner (peak 15-32 deg; the reference video: ~21 deg against the view in a quick corner, mostly the car's own slide), no spin;
+//   with the low assist at 110 km/h under 35 deg
+// - both models, the low assist: full throttle in a corner steps a rear-driven car's tail out (the V8: 10-45 deg) and does not spin it (the
+//   formula neither); braking hard in a corner does not spin a front-driven car or the little rear-engined one
+// - the old model: the body's slide in a steady corner (NVK.attT): 0.2-0.4 s x the path rate (the video: ~0.3 deg per deg/s), in phase with
+//   it (at 0.3 s into a turn-in at least half of the steady slide); the sliding style (Car.nvSl, Nastavitve → Slog nove fizike: Drseč): full
+//   lock at 60 km/h 35-60 deg, no spin, ahead of the turn (at 0.25 s into the turn-in more slide than the normal style)
+// - the old model: the grass, two wheels on it at 100 km/h, coasting: 0.08-0.18 g more slowing than on the asphalt (the video: 0.1-0.15 g),
+//   the car fidgets (the path's turn jitters, rms > 1.5 deg/s; on the asphalt < 0.3); slicks on the makadam corner about as hard as in cs
+//   (0.95-1.15 x: their stages as quick as in cs)
+// - both models: the Kolibri's own tyres (Car.kt): worn ones, or a burning one, corner less hard (as in cs)
 // - the rivals' pace (NVK.aiSpr): their skills spread 0.6 as far as in cs, the fastest the same
-// - the low assist: full throttle in a corner steps a rear-driven car's tail out (the V8: 10-45 deg) and does not spin it (the formula
-//   neither); braking hard in a corner does not spin a front-driven car or the little rear-engined one
 // - the kerbs: the wheels on one lift the car a little (up to 2-8 cm, the body rolled away from them) and it settles again past it; a cs
 //   car is never lifted
 // - car contacts with the old knock (Trki med avti: Stara; the versions' knocks are in trki.test.js): a rear-end knock bounces the cars apart
@@ -27,7 +32,10 @@
 //   as in cs (the user's: the same impulse for both physics)
 // - a race (Spa, Bathurst: 12 rivals, 150 s): nothing NaN, every car moving, no more knocks between the cars than 1.5x cs's + 20, at
 //   most 6 slides past 40 deg in the field; the rivals over the kerbs at the apex and the exit as in the reference video (a wheel on a
-//   kerb 6 % of the time or more; cs's under 3 %); the autopilot's lap alone on Bathurst within 4 % of cs's
+//   kerb 6 % of the time or more; cs's under 3 %); the autopilot's lap alone on Bathurst within 4 % of cs's. The tracks are dry, so the
+//   races drive the new model, the rivals' own driving unchanged (Race._prof, aiControl: planned for the old model's 1.9-2.4 g): with the
+//   tyres' real grip their speed profile asks too much of the corners, and these checks, the ones over the kerbs with Preizkus too, fail
+//   until the user decides about the rivals (docs/nova-v1/porocilo.md)
 // - Preizkus: tekmeci in trki (Nastavitve; Core.setTest, TX), for either physics and nothing by default: the spread of the rivals' paces (aiSpr),
 //   the rivals over the kerbs (aiKerb: in the classic physics too, and off in the new one) and a close train with a wheel-to-wheel field (aiSpr,
 //   aiPush, aiSide, aiFol: more of the time a car is right behind another). The knocks between cars (cv and the rows over it): trki.test.js
@@ -37,7 +45,10 @@ const { loadCore } = require('./lib/core.js');
 const { seeded } = require('./lib/sim.js');
 
 const C = loadCore();
-const HC = require('./lib/handling.js')(C, 'cs'), HN = require('./lib/handling.js')(C, 'nova');
+// a car latched to the old model as if it had been in the rain (Car.nv1.lat): the old model on a dry road (on main, with no nv1: the plain car)
+const CL = Object.assign({}, C, { Car: class extends C.Car { constructor(M, o) { super(M, o); if (this.nv1) this.nv1.lat = 1; } } });
+const HC = require('./lib/handling.js')(C, 'cs'), HN = require('./lib/handling.js')(C, 'nova'), HL = require('./lib/handling.js')(CL, 'nova');
+const BOTH = [['new', HN], ['old', HL]];
 const { DT } = HN, D = 180 / Math.PI;
 const checks = [];
 const ok = (name, cond, detail) => checks.push({ name, ok: !!cond, detail });
@@ -53,92 +64,97 @@ const f = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : String(v);
     `${a.phys} ${b.phys} ${c.phys} / ${r1.cars.map(x => x.phys).join(',')} / ${r2.cars.map(x => x.phys).join(',')}`);
 }
 
-// ---- the flat test plane ----
+// ---- the flat test plane: the old model's arcade numbers (HL), and what both models must do ----
 for (const kmh of [60, 100]) {
-  const s = HN.steady('rally', kmh, 1.0);
-  ok(`plane: full lock at ${kmh} km/h corners at 1.9-2.4 g`, s.ay >= 1.9 && s.ay <= 2.4, f(s.ay) + ' g, slide ' + f(s.slip, 1) + ' deg');
+  const s = HL.steady('rally', kmh, 1.0);
+  ok(`old model, plane: full lock at ${kmh} km/h corners at 1.9-2.4 g`, s.ay >= 1.9 && s.ay <= 2.4, f(s.ay) + ' g, slide ' + f(s.slip, 1) + ' deg');
 }
-{ // full lock held 2 s at 100 km/h (keys): no spin
-  const c = HN.mkCar('rally', { v: 100, digital: true }); let mx = 0;
-  for (let i = 0; i < 2 / DT; i++) { HN.step(c, { st: 1, thr: 'hold' }); mx = Math.max(mx, Math.abs(c.beta) * D); }
-  ok('plane: full lock held 2 s at 100 km/h does not spin the car (slide < 40 deg)', mx < 40, f(mx, 1) + ' deg');
+for (const [m, H] of BOTH) { // full lock held 2 s at 100 km/h (keys): no spin
+  const c = H.mkCar('rally', { v: 100, digital: true }); let mx = 0;
+  for (let i = 0; i < 2 / DT; i++) { H.step(c, { st: 1, thr: 'hold' }); mx = Math.max(mx, Math.abs(c.beta) * D); }
+  ok(`${m} model, plane: full lock held 2 s at 100 km/h does not spin the car (slide < 40 deg)`, mx < 40, f(mx, 1) + ' deg');
 }
-for (const id of ['rally', 'kaze']) {
-  const p = HN.pedal(id, 'brake');
-  ok(`plane: braking hard in a 100 km/h corner rotates the ${id} a little, no spin (0-30 deg more)`, !p.spun && p.pk >= 0 && p.pk < 30, f(p.pk, 1) + ' deg');
+for (const [m, H] of BOTH) for (const id of ['rally', 'kaze']) {
+  const p = H.pedal(id, 'brake');
+  ok(`${m} model, plane: braking hard in a 100 km/h corner rotates the ${id} a little, no spin (0-30 deg more)`, !p.spun && p.pk >= 0 && p.pk < 30, f(p.pk, 1) + ' deg');
 }
 {
-  const N = HN.longi('rally'), S = HC.longi('rally');
-  ok('plane: straight braking from 150 km/h does not rotate the car (< 1 deg)', N.bmax < 1, f(N.bmax, 2) + ' deg');
-  ok('plane: the same engine and brakes as cs (0-100 km/h, 100-0 km/h within 2 %)', Math.abs(N.t100 / S.t100 - 1) < 0.02 && Math.abs(N.d100 / S.d100 - 1) < 0.02,
-    `0-100 ${f(N.t100)} s (cs ${f(S.t100)}), 100-0 ${f(N.d100, 1)} m (cs ${f(S.d100, 1)})`);
+  const S = HC.longi('rally');
+  for (const [m, H] of BOTH) {
+    const N = H.longi('rally');
+    ok(`${m} model, plane: straight braking from 150 km/h does not rotate the car (< 1 deg)`, N.bmax < 1, f(N.bmax, 2) + ' deg');
+    if (H === HL) ok('old model, plane: the same engine and brakes as cs (0-100 km/h, 100-0 km/h within 2 %)', Math.abs(N.t100 / S.t100 - 1) < 0.02 && Math.abs(N.d100 / S.d100 - 1) < 0.02,
+      `0-100 ${f(N.t100)} s (cs ${f(S.t100)}), 100-0 ${f(N.d100, 1)} m (cs ${f(S.d100, 1)})`);
+  }
 }
-{ // the throttle in a corner, kaze (FR): the low assist lets the tail out more than the high one
-  const thrRot = (assist) => { const c = HN.mkCar('kaze', { v: 80, assist }); for (let i = 0; i < 3 / DT; i++) HN.step(c, { st: 0.8, thr: 'hold' }); const b0 = Math.abs(c.beta); let mx = 0;
-    for (let i = 0; i < 1.2 / DT; i++) { HN.step(c, { st: 0.8, thr: 1 }); mx = Math.max(mx, Math.abs(c.beta) - b0); } return mx * D; };
+for (const [m, H] of BOTH) { // the throttle in a corner, kaze (FR): the low assist lets the tail out more than the high one
+  const thrRot = (assist) => { const c = H.mkCar('kaze', { v: 80, assist }); for (let i = 0; i < 3 / DT; i++) H.step(c, { st: 0.8, thr: 'hold' }); const b0 = Math.abs(c.beta); let mx = 0;
+    for (let i = 0; i < 1.2 / DT; i++) { H.step(c, { st: 0.8, thr: 1 }); mx = Math.max(mx, Math.abs(c.beta) - b0); } return mx * D; };
   const lo = thrRot(0), hi = thrRot(2);
-  ok('plane: full throttle in a corner turns the KAZE RS (FR) more with the low drift assist than with the high one', lo > hi + 2, `low +${f(lo, 1)} deg, high +${f(hi, 1)} deg`);
+  ok(`${m} model, plane: full throttle in a corner turns the KAZE RS (FR) more with the low drift assist than with the high one`, lo > hi + 2, `low +${f(lo, 1)} deg, high +${f(hi, 1)} deg`);
 }
 
-// ---- full lock on the buttons; the low assist's throttle and brakes ----
+// ---- full lock on the buttons (the old model); the low assist's throttle and brakes (both models) ----
 {
-  const lock = (id, kmh, assist) => { const c = HN.mkCar(id, { v: kmh, assist, digital: true }); for (let i = 0; i < 0.3 / DT; i++) HN.step(c, { st: 0, thr: 'hold' });
-    let mx = 0; for (let i = 0; i < 3 / DT; i++) { HN.step(c, { st: 1, thr: 'hold' }); mx = Math.max(mx, Math.abs(c.beta)); } return mx * D; };
+  const lock = (id, kmh, assist) => { const c = HL.mkCar(id, { v: kmh, assist, digital: true }); for (let i = 0; i < 0.3 / DT; i++) HL.step(c, { st: 0, thr: 'hold' });
+    let mx = 0; for (let i = 0; i < 3 / DT; i++) { HL.step(c, { st: 1, thr: 'hold' }); mx = Math.max(mx, Math.abs(c.beta)); } return mx * D; };
   const ids = ['pico', 'kaze', 'rally', 'formula', 'truck', 'miska'], hi = [], lo = [];
   for (const id of ids) { for (const v of [60, 110, 160]) hi.push([id + '@' + v, lock(id, v, 2)]); lo.push([id, lock(id, 110, 0)]); }
   const wH = hi.reduce((a, b) => b[1] > a[1] ? b : a), wL = lo.reduce((a, b) => b[1] > a[1] ? b : a);
   const wN = hi.reduce((a, b) => b[1] < a[1] ? b : a);
-  ok('plane: full lock on the buttons, assist high: every car slides into the corner (peak 15-32 deg), low assist at 110 km/h < 35 deg', wN[1] >= 15 && wH[1] <= 32 && wL[1] < 35,
+  ok('old model, plane: full lock on the buttons, assist high: every car slides into the corner (peak 15-32 deg), low assist at 110 km/h < 35 deg', wN[1] >= 15 && wH[1] <= 32 && wL[1] < 35,
     `high: ${f(wN[1], 1)} (${wN[0]}) to ${f(wH[1], 1)} deg (${wH[0]}), low: most ${f(wL[1], 1)} deg (${wL[0]})`);
-  const ped = (id, what) => { const c = HN.mkCar(id, { v: what === 'thr' ? 70 : 100, assist: 0 }); for (let i = 0; i < 3 / DT; i++) HN.step(c, { st: 0.7, thr: 'hold' }); const b0 = Math.abs(c.beta); let mx = 0, sp = 0;
-    for (let i = 0; i < 1.5 / DT; i++) { HN.step(c, { st: 0.7, thr: what === 'thr' ? 1 : 0, brk: what === 'brk' ? 1 : 0 }); mx = Math.max(mx, Math.abs(c.beta) - b0); sp = Math.max(sp, Math.abs(c.beta)); } return { d: mx * D, sp: sp > 1.2 }; };
+}
+for (const [m, H] of BOTH) {
+  const ped = (id, what) => { const c = H.mkCar(id, { v: what === 'thr' ? 70 : 100, assist: 0 }); for (let i = 0; i < 3 / DT; i++) H.step(c, { st: 0.7, thr: 'hold' }); const b0 = Math.abs(c.beta); let mx = 0, sp = 0;
+    for (let i = 0; i < 1.5 / DT; i++) { H.step(c, { st: 0.7, thr: what === 'thr' ? 1 : 0, brk: what === 'brk' ? 1 : 0 }); mx = Math.max(mx, Math.abs(c.beta) - b0); sp = Math.max(sp, Math.abs(c.beta)); } return { d: mx * D, sp: sp > 1.2 }; };
   const mu = ped('muscle', 'thr'), fo = ped('formula', 'thr'), pb = ped('pico', 'brk'), mb = ped('miska', 'brk');
-  ok('plane, low assist: full throttle in a corner steps the V8\'s tail out (10-45 deg), no spin (nor the formula\'s)', mu.d >= 10 && mu.d <= 45 && !mu.sp && !fo.sp, `V8 +${f(mu.d, 1)} deg, formula +${f(fo.d, 1)} deg`);
-  ok('plane, low assist: braking hard in a corner spins neither the front-driven PICO nor the rear-engined MIŠKA', !pb.sp && !mb.sp, `PICO +${f(pb.d, 1)} deg, MIŠKA +${f(mb.d, 1)} deg`);
+  ok(`${m} model, plane, low assist: full throttle in a corner steps the V8's tail out (10-45 deg), no spin (nor the formula's)`, mu.d >= 10 && mu.d <= 45 && !mu.sp && !fo.sp, `V8 +${f(mu.d, 1)} deg, formula +${f(fo.d, 1)} deg`);
+  ok(`${m} model, plane, low assist: braking hard in a corner spins neither the front-driven PICO nor the rear-engined MIŠKA`, !pb.sp && !mb.sp, `PICO +${f(pb.d, 1)} deg, MIŠKA +${f(mb.d, 1)} deg`);
 }
 
-// ---- the body's slide in a corner; the sliding style ----
+// ---- the body's slide in a corner; the sliding style (the old model; the new one's: nova1.test.js) ----
 {
-  const taus = [['kaze', 80], ['rally', 110], ['formula', 140], ['truck', 70]].map(([id, v]) => { const r = HN.steady(id, v, 0.6); return [id, r.tau]; });
+  const taus = [['kaze', 80], ['rally', 110], ['formula', 140], ['truck', 70]].map(([id, v]) => { const r = HL.steady(id, v, 0.6); return [id, r.tau]; });
   const lo = taus.reduce((a, b) => b[1] < a[1] ? b : a), hi = taus.reduce((a, b) => b[1] > a[1] ? b : a);
-  ok('plane: the body slides in a steady corner by 0.2-0.4 s x the path rate (the video: ~0.3 deg per deg/s)', lo[1] >= 0.2 && hi[1] <= 0.4, taus.map(([id, t]) => `${id} ${f(t)} s`).join(', '));
-  const turn = (id, sl) => { const c = HN.mkCar(id, { v: 80, digital: true }); if (sl) c.nvSl = true; for (let i = 0; i < 0.3 / DT; i++) HN.step(c, { st: 0, thr: 'hold' });
-    let b03 = 0, b025 = 0, mx = 0; for (let i = 0; i < 3 / DT; i++) { HN.step(c, { st: 0.6, thr: 'hold' }); const b = Math.abs(c.beta) * D; if (i === Math.round(0.3 / DT)) b03 = b; if (i === Math.round(0.25 / DT)) b025 = b; mx = Math.max(mx, b); }
+  ok('old model, plane: the body slides in a steady corner by 0.2-0.4 s x the path rate (the video: ~0.3 deg per deg/s)', lo[1] >= 0.2 && hi[1] <= 0.4, taus.map(([id, t]) => `${id} ${f(t)} s`).join(', '));
+  const turn = (id, sl) => { const c = HL.mkCar(id, { v: 80, digital: true }); if (sl) c.nvSl = true; for (let i = 0; i < 0.3 / DT; i++) HL.step(c, { st: 0, thr: 'hold' });
+    let b03 = 0, b025 = 0, mx = 0; for (let i = 0; i < 3 / DT; i++) { HL.step(c, { st: 0.6, thr: 'hold' }); const b = Math.abs(c.beta) * D; if (i === Math.round(0.3 / DT)) b03 = b; if (i === Math.round(0.25 / DT)) b025 = b; mx = Math.max(mx, b); }
     return { b03, b025, end: Math.abs(c.beta) * D, mx }; };
   const k = turn('kaze', false);
-  ok('plane: the slide in phase with the turn (0.3 s into a turn-in at least half of the steady slide)', k.b03 >= 0.5 * k.end, `${f(k.b03, 1)} of ${f(k.end, 1)} deg`);
-  const lockS = (id) => { const c = HN.mkCar(id, { v: 60, digital: true }); c.nvSl = true; for (let i = 0; i < 0.3 / DT; i++) HN.step(c, { st: 0, thr: 'hold' });
-    let mx = 0; for (let i = 0; i < 3 / DT; i++) { HN.step(c, { st: 1, thr: 'hold' }); mx = Math.max(mx, Math.abs(c.beta) * D); } return mx; };
+  ok('old model, plane: the slide in phase with the turn (0.3 s into a turn-in at least half of the steady slide)', k.b03 >= 0.5 * k.end, `${f(k.b03, 1)} of ${f(k.end, 1)} deg`);
+  const lockS = (id) => { const c = HL.mkCar(id, { v: 60, digital: true }); c.nvSl = true; for (let i = 0; i < 0.3 / DT; i++) HL.step(c, { st: 0, thr: 'hold' });
+    let mx = 0; for (let i = 0; i < 3 / DT; i++) { HL.step(c, { st: 1, thr: 'hold' }); mx = Math.max(mx, Math.abs(c.beta) * D); } return mx; };
   const sl = ['kaze', 'formula', 'truck'].map(id => [id, lockS(id)]), sk = turn('kaze', true);
-  ok('the sliding style: full lock at 60 km/h 35-60 deg, no spin; ahead of the turn (more slide 0.25 s into it than the normal style)', sl.every(([, b]) => b >= 35 && b <= 60) && sk.b025 > k.b025 + 3,
+  ok('old model, the sliding style: full lock at 60 km/h 35-60 deg, no spin; ahead of the turn (more slide 0.25 s into it than the normal style)', sl.every(([, b]) => b >= 35 && b <= 60) && sk.b025 > k.b025 + 3,
     sl.map(([id, b]) => `${id} ${f(b, 1)} deg`).join(', ') + `; 0.25 s in: ${f(sk.b025, 1)} deg (normal ${f(k.b025, 1)})`);
 }
 
-// ---- the grass: two wheels on it (z > 0), coasting from 100 km/h, the steer holding the line; slicks on the makadam ----
+// ---- the grass: two wheels on it (z > 0), coasting from 100 km/h, the steer holding the line; slicks on the makadam (the old model; the new one's: nova1.test.js) ----
 {
   const plane = (sf) => ({ hasElev: false, def: {}, open: false, rings: [], altC: [], query(x, z, h, o) { o = o || {}; Object.assign(o, { i: 0, a: 0, s: x, d: z, tx: 1, tz: 0, nx: 0, nz: 1, x, z, bl: 1e9, br: 1e9 }); return o; },
     surface(q) { return q.d > 0 ? sf : 0; } });
-  const run = (sf) => { const T = plane(sf), c = new C.Car(C.MODELS.find(m => m.id === 'rally'), { isPlayer: true, phys: 'nova', assist: 2 }); c.place(0, 0, 0); c.locked = false; c.vx = 100 / 3.6; c.gear = 4;
+  const run = (sf) => { const T = plane(sf), c = new CL.Car(C.MODELS.find(m => m.id === 'rally'), { isPlayer: true, phys: 'nova', assist: 2 }); c.place(0, 0, 0); c.locked = false; c.vx = 100 / 3.6; c.gear = 4;
     const om = []; let pa = 0, v1 = 0, v2 = 0;
     for (let i = 0; i < 2.5 / DT; i++) { c.inSteer = c.steer = Math.max(-1, Math.min(1, -0.25 * c.z - 0.15 * c.vz)); c.inThr = 0; c.inBrk = 0; c.step(DT, T); const a = Math.atan2(c.vz, c.vx); om.push((a - pa) / DT * D); pa = a;
       if (i === Math.round(0.5 / DT)) v1 = Math.hypot(c.vx, c.vz); if (i === Math.round(1 / DT)) v2 = Math.hypot(c.vx, c.vz); }
     let s2 = 0, n = 0; for (let i = 60; i < om.length - 60; i++) { let m = 0; for (let j = i - 60; j <= i + 60; j++) m += om[j]; m /= 121; s2 += (om[i] - m) ** 2; n++; }
     return { dec: (v1 - v2) / 0.5 / 9.81, rms: Math.sqrt(s2 / n) }; };
   const a = run(0), g = run(2);
-  ok('grass, two wheels on it at 100 km/h: 0.08-0.18 g more slowing than on the asphalt, the car fidgets (rms of its turn > 1.5 deg/s; asphalt < 0.3)', g.dec - a.dec >= 0.08 && g.dec - a.dec <= 0.18 && g.rms > 1.5 && a.rms < 0.3,
+  ok('old model, grass, two wheels on it at 100 km/h: 0.08-0.18 g more slowing than on the asphalt, the car fidgets (rms of its turn > 1.5 deg/s; asphalt < 0.3)', g.dec - a.dec >= 0.08 && g.dec - a.dec <= 0.18 && g.rms > 1.5 && a.rms < 0.3,
     `+${f(g.dec - a.dec)} g, rms ${f(g.rms, 1)} deg/s (asphalt ${f(a.rms, 1)})`);
   const ay = (H, id) => { H.surf(5); const r = H.steady(id, 70, 1.0).ay; H.surf(0); return r; };
-  const fN = ay(HN, 'formula'), fS = ay(HC, 'formula'), lN = ay(HN, 'lm'), lS = ay(HC, 'lm');
-  ok('slicks on the makadam: the formula and the prototype corner about as hard as in cs (0.95-1.15 x; 70 km/h, full lock)', [fN / fS, lN / lS].every(r => r >= 0.95 && r <= 1.15),
+  const fN = ay(HL, 'formula'), fS = ay(HC, 'formula'), lN = ay(HL, 'lm'), lS = ay(HC, 'lm');
+  ok('old model, slicks on the makadam: the formula and the prototype corner about as hard as in cs (0.95-1.15 x; 70 km/h, full lock)', [fN / fS, lN / lS].every(r => r >= 0.95 && r <= 1.15),
     `formula ${f(fN)} g (cs ${f(fS)}), prototype ${f(lN)} g (cs ${f(lS)})`);
 }
 
 // ---- the Kolibri's own tyres (Car.kt, as cs): worn tyres corner less hard, a burning one less still ----
-{
-  const ay = (w, hot) => { const c = HN.mkCar('kaze', { v: 80 }); c.kt = { w: [w, w, w, w], d: [0, 0, 0, 0], hot, cold: 0, d0: 0, g: [1, 1, 1, 1, 1] };
-    for (let i = 0; i < 4 / DT; i++) HN.step(c, { st: 1, thr: 'hold' }); return Math.abs(c.wPath) * Math.hypot(c.vx, c.vz) / 9.81; };
+for (const [m, H] of BOTH) {
+  const ay = (w, hot) => { const c = H.mkCar('kaze', { v: 80 }); c.kt = { w: [w, w, w, w], d: [0, 0, 0, 0], hot, cold: 0, d0: 0, g: [1, 1, 1, 1, 1] };
+    for (let i = 0; i < 4 / DT; i++) H.step(c, { st: 1, thr: 'hold' }); return Math.abs(c.wPath) * Math.hypot(c.vx, c.vz) / 9.81; };
   const a0 = ay(0, -1), a1 = ay(1, -1), a2 = ay(0, 0);
-  ok('the Kolibri\'s tyres with the new physics: worn ones corner less hard, a burning one less than new ones', a1 < a0 - 0.05 && a2 < a0 - 0.05, `new ${f(a0)} g, worn ${f(a1)} g, one burning ${f(a2)} g`);
+  ok(`the Kolibri's tyres, ${m} model: worn ones corner less hard, a burning one less than new ones`, a1 < a0 - 0.05 && a2 < a0 - 0.05, `new ${f(a0)} g, worn ${f(a1)} g, one burning ${f(a2)} g`);
 }
 
 // ---- Preizkus: tekmeci in trki (Core.setTest): the settings over either physics, nothing by default ----
