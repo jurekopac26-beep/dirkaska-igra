@@ -358,14 +358,14 @@ window.MenuVreme = (() => {
       const dx = btn.offsetLeft + im.offsetLeft, dy = btn.offsetTop + im.offsetTop + ih - dh;   // (contain, at its left bottom)
       key = 'img|' + im.currentSrc + '|' + [dx, dy, dw, dh, y.clientWidth, y.clientHeight].map(Math.round).join(',') + '|' + (land ? 1 : 0);
       if (CK && CK.key === key) return CK;
-      pr = Math.min(2, dpr()); src = cv(y.clientWidth * pr, y.clientHeight * pr); src.getContext('2d').drawImage(im, dx * pr, dy * pr, dw * pr, dh * pr);
+      pr = Math.min(2, dpr()); src = cv(y.clientWidth * pr, y.clientHeight * pr); src.getContext('2d', { willReadFrequently: true }).drawImage(im, dx * pr, dy * pr, dw * pr, dh * pr);
     }
     heavy = true;   // (once per car: not counted as the frames' work)
     try { CK = outline(src, pr, key); } catch (e) { CK = { key, none: true }; }
     return CK;
   }
   function outline(src, pr, key) {
-    const W = src.width, H = src.height, d = src.getContext('2d').getImageData(0, 0, W, H).data, A = (x, y) => d[(y * W + x) * 4 + 3];
+    const W = src.width, H = src.height, d = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, A = (x, y) => d[(y * W + x) * 4 + 3];
     let x0 = W, x1 = -1, y0 = H, y1 = -1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] >= 140) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 - x0 < 10 * pr || y1 - y0 < 6 * pr) return { key, none: true };
