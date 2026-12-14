@@ -1273,10 +1273,12 @@
   // from p0 (where a finger let go, or a picked track's side) to d, eased (the mockup's: 300 ms a place), then done()
   function ringTurn(d, p0, done) {
     if (rg && rg.raf) cancelAnimationFrame(rg.raf);
-    const ms = 300 * (0.6 + 0.4 * Math.abs(d - p0)), t0 = performance.now(), me = { d, p: p0, raf: 0, done };
+    const ms = 300 * (0.6 + 0.4 * Math.abs(d - p0)), me = { d, p: p0, raf: 0, done };
     rg = me;
+    let t0 = 0;   // (from its first frame: a page held by a new screen's drawing (software WebGL) still shows the turn, not a jump to its end)
     const step = (now) => {
       if (rg !== me) return;
+      if (!t0) t0 = now;
       const x = Math.min(1, (now - t0) / ms), p = p0 + (d - p0) * (1 - Math.pow(1 - x, 3));
       me.p = p; ringTo(p);
       if (x < 1) { me.raf = requestAnimationFrame(step); return; }

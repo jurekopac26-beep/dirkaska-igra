@@ -415,7 +415,14 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await click(page, 'single');
     // drawn on = the demo drawn in every frame the page draws (not once a second, as under a covering menu); counted against the
     // page's own frames, not a fixed rate: software WebGL at 820×1180 (a cloud session, a CI machine) draws only ~2 frames a second
-    const dm = await page.evaluate(async () => { const a = __game.fr.demo, r0 = __game.fr.raf, t0 = performance.now(); await new Promise(r => setTimeout(r, 2600)); return { raf: __game.fr.raf - r0, n: __game.fr.demo - a, s: (performance.now() - t0) / 1000, covers: Menu.covers() }; });
+    // (from the first frames after the track screen's own drawing, which may hold the page seconds there; 2.6 s, longer (to 8 s) while the
+    // page has drawn too few frames to tell every frame from once a second)
+    const dm = await page.evaluate(async () => {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const a = __game.fr.demo, r0 = __game.fr.raf, t0 = performance.now(), el = () => (performance.now() - t0) / 1000;
+      while (el() < 2.6 || (el() < 8 && __game.fr.raf - r0 < Math.max(3, Math.ceil(el()) + 3))) await new Promise(r => setTimeout(r, 100));
+      return { raf: __game.fr.raf - r0, n: __game.fr.demo - a, s: el(), covers: Menu.covers() };
+    });
     T.check('a tablet held upright: the menu a column, the demo at its sides drawn on', !dm.covers && dm.raf >= 3 && dm.n >= dm.raf - 1 && dm.n > Math.ceil(dm.s) + 1, JSON.stringify(dm));
     T.check('no page errors on the tablet', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
