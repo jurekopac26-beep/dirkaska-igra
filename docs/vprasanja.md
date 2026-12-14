@@ -448,3 +448,4 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
   1. nova semena 15, 16, 18, meja »vsaj dva pobega« ostane (priporočeno; kot pri `slip` in `medvode`)
   2. semena ostanejo, meja pade na »lov se razplete« (brez števila pobegov)
   3. ne spreminjaj testa; seja Policija pregleda, zakaj je po `main` pobegov manj (na »lahko« 6 od 12)
+- **Odgovor:** odgovorjeno 14. 12. (izbira 1, uporabnik v pogovoru): semena 15, 16, 18, meja »vsaj dva pobega« ostane; izvedeno v PR #608 (dvojčki »Samo moj avto« tečejo na prvem semenu, 15; test 43/43).
