@@ -1,0 +1,139 @@
+{
+ "tag": "_klik_luci",
+ "ver": 1,
+ "render": "ph/m33/f/m34_c_luci/",
+ "shots": 4,
+ "bg": {
+  "mode": "keep",
+  "u": [
+   7.139999866485596,
+   10.5,
+   21.0
+  ],
+  "shots": [
+   4,
+   4
+  ],
+  "g_median": 123.67,
+  "g_range": [
+   110.0,
+   135.9
+  ],
+  "line_2x": [
+   0.001269,
+   478.195
+  ],
+  "line_1x_at": [
+   239.1,
+   240.47
+  ],
+  "inliers": 1949,
+  "cols_with_body": 2160,
+  "res_max": 2.88,
+  "row_extent_2x": [
+   2,
+   2159
+  ],
+  "region_rows_2x": [
+   0,
+   485
+  ],
+  "changed_px_2x": 953641,
+  "kk": {
+   "dir": "ph/m33/f/m34_c_lucik",
+   "shots": 4,
+   "px_outside_matte": 0,
+   "max_outside_matte": 1.0
+  }
+ },
+ "buttons": false,
+ "low": false,
+ "menu": {
+  "x1": {
+   "dir": "ph/m34/menu/luci_lo/",
+   "px": 1151361,
+   "opaque_px": 854243,
+   "bbox": [
+    245,
+    1313,
+    0,
+    1079
+   ]
+  },
+  "x2": {
+   "dir": "ph/m34/menu/luci_hi/",
+   "px": 4599573,
+   "opaque_px": 3420257,
+   "bbox": [
+    491,
+    2625,
+    0,
+    2159
+   ]
+  }
+ },
+ "copy1": {
+  "header_px": 148307,
+  "bar_px": 339095,
+  "exact": true,
+  "header_bbox": [
+   35,
+   197,
+   41,
+   1038
+  ],
+  "bar_bbox": [
+   1914,
+   2312,
+   41,
+   1038
+  ]
+ },
+ "bar_opaque_1x": {
+  "px": 352064,
+  "equal_px": 0,
+  "rim_px": 12969,
+  "rim_maxdiff": 230
+ },
+ "bar_rows_opaque": [
+  1913,
+  2313
+ ],
+ "bar_first_opaque_row": 1913,
+ "header_rows_changed": 225,
+ "x2_reduced_vs_x1": {
+  "mean": 1.864,
+  "p99": 24.2,
+  "max": 163.0
+ },
+ "design": {
+  "info": {
+   "hidden": "g-low: no panel, no bar"
+  },
+  "y0_1x": 1840,
+  "x1_zone_max": 103,
+  "x1_zone_px_ge250": 0,
+  "x1_design_only_max": 103,
+  "x2_zone_max": 100,
+  "x2_zone_px_ge250": 0,
+  "x2_design_only_max": 100
+ },
+ "sizes": [
+  [
+   1080,
+   2340
+  ],
+  [
+   2160,
+   4680
+  ]
+ ],
+ "icc": [
+  true,
+  true
+ ],
+ "files": [
+  "out_ph/final_m34/garaza_1080x2340_klik_luci.png",
+  "out_ph/final_m34/garaza_2160x4680_klik_luci.png"
+ ]
+}
