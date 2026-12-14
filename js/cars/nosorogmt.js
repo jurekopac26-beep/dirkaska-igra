@@ -19,9 +19,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     partNames: { tailgate: 'rear doors', headL: 'left head lamps', headR: 'right head lamps', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'none', ht: 3.3, y0: 1.2,
       extra: {
-        hood: { lx: 0.82, f: 0.3 },
-        doorL: { lx: 0.36, lz: -0.71, f: 0.3 },
-        doorR: { lx: 0.36, lz: 0.71, f: 0.3 },
+        hood: { lx: 0.83, f: 0.3, y: 2.18 },
+        doorL: { lx: 0.4, lz: -0.7, f: 0.3, y: 2.15 },
+        doorR: { lx: 0.4, lz: 0.7, f: 0.3, y: 2.15 },
         bumperF: {},
         bumperR: {},
         tailgate: { z: 1, th: 0.7, m: 12, rW: 0.4, h: 0.3, lx: -0.99, lz: 0, f: 0.37, y: 2.35 },

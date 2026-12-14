@@ -21,13 +21,13 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     partNames: { tailgate: 'tailgate', headL: 'left head lamp', headR: 'right head lamp', tailL: 'left tail lamp', tailR: 'right tail lamp' },
     parts: { set: 'car', ht: 2.15, y0: 0.6, drop: ['trunk'],
       extra: {
-        tailgate: { z: 1, th: 0.78, m: 14, rW: 0.42, h: 0.13, lx: -0.92, lz: 0, y: 1.2 },
+        tailgate: { z: 1, th: 0.78, m: 14, rW: 0.42, h: 0.13, lx: -1.0, lz: 0, y: 1.35 },
         headL: { z: 0, th: 0.42, corner: 0, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: 0.95, lz: -0.6, y: 0.98 },
         headR: { z: 0, th: 0.42, corner: 1, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: 0.95, lz: 0.6, y: 0.98 },
         tailL: { z: 1, th: 0.42, corner: 2, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.0, lz: -0.74, y: 1.2 },
         tailR: { z: 1, th: 0.42, corner: 3, cth: 0.4, m: 1, r: 0.15, h: 0.05, lx: -1.0, lz: 0.74, y: 1.2 },
       },
-      over: { doorL: { lx: -0.1, y: 1.25 }, doorR: { lx: -0.1, y: 1.25 }, mirrorL: { lx: 0.32, lz: -0.92, y: 1.33 }, mirrorR: { lx: 0.32, lz: 0.92, y: 1.33 },
+      over: { doorL: { lx: 0, y: 1.1 }, doorR: { lx: 0, y: 1.1 }, fenderL: { h: 0.16 }, fenderR: { h: 0.16 }, mirrorL: { lx: 0.32, lz: -0.92, y: 1.33 }, mirrorR: { lx: 0.32, lz: 0.92, y: 1.33 },
         hood: { lx: 0.66, y: 1.24 }, bumperF: { lx: 0.98, y: 0.5 }, bumperR: { lx: -0.98, y: 0.45 } } },
     mounts: {
       zarometi: { x: 2.392, y0: 0.98, lean: 0, zc: 0.64, yc: 0.98, s: 0.3, hosts: ['headL', 'headR'], depth: 0.03 },
