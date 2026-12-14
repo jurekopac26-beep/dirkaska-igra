@@ -988,7 +988,8 @@
    -3.9,
    -29.5,
    55.8
-  ] },
+  ]
+ },
  "hafit": {
   "s": 2028,
   "o": "Serpentine pod apnenčasto steno",
@@ -1067,5 +1068,9 @@
    -381.9,
    51.7
   ]
+ },
+ "zurich": {
+  "s": 4840,
+  "o": "Walchebrücke čez Limmat"
  }
 }
