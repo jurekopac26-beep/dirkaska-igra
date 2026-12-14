@@ -3739,16 +3739,23 @@ const Core = (function () {
   // a fixed heavy blow, its rule), Core.applyDamage called directly or the run from the police (its cars' own c.dmgK: its balance as it was)
   // How many knocks a vehicle takes (the user's, 14. 12. 2026: every car stands about 100 crashes on average before it is wrecked, a less
   // durable one fewer, ~70, a more durable one more, the Kolibri the most, ~150; each crash shows a little more on it). HITS.avg: the mean
-  // knock of those formulas as they stand, measured over races on ten real tracks (tools/trki/udarci.js: 7.3 %, once ~14 knocks to a wreck);
+  // knock of those formulas as they stand, measured over races on ten real tracks (tools/trki/udarci.js: 7.5 % over 92 thousand knocks, once ~14 knocks to a wreck);
   // a knock now does its share of that mean: amt / (rawOf(model) * hitsOf(model)) whatever the model's dmgK (applyDamage's own factor divided
   // out again; the direct blows, a fall's, keep it). hitsOf: HITS.n by the model's dmgK (a fragile one's fewer, a lorry's more, between
   // HITS.lo and HITS.hi) over its knockK (the Kolibri's 1 / 1.5: 150). A hard crash is still several mean ones at once; the kinds of
   // contact keep their proportions. HITS.log(c, amt, k): a tool's or a test's ear on every knock (null in the game)
   // HITS.raw (the user's, 14. 12. 2026: »umeri po avtih«, the Kolibri's aim 150, the Mravlja's 70): each model's own mean knock, measured
   // the same way (three seeds of ten tracks, 120 s each; a light, slow car's knocks are harder than a limousine's by the formulas' own
-  // speeds and masses: 3.7-11 %), so every model's count comes out at its hitsOf, not only the fleet's mean; a model without a row: HITS.avg
-  const HITS = { n: 100, avg: 0.073, lo: 70, hi: 140, exp: 1.4, log: null,
-    raw: {} };
+  // speeds and masses: 3.4-11.5 %, 260 to 6200 knocks a model), so every model's count comes out at its hitsOf, not only the fleet's mean; a model without a row: HITS.avg
+  const HITS = { n: 100, avg: 0.075, lo: 70, hi: 140, exp: 1.4, log: null,
+    raw: { kaze: 0.049, vortex: 0.052, pico: 0.053, strega: 0.052, rally: 0.109, p206: 0.088, formula: 0.075, lm: 0.081, muscle: 0.097, ev: 0.095,
+      truck: 0.093, miska: 0.065, kolibri: 0.066, raketa: 0.083, jezek: 0.073, sokol: 0.115, panter: 0.103, jelen: 0.067, lisica: 0.083,
+      perun: 0.081, skorpijon: 0.089, modras: 0.079, jastreb: 0.065, gad: 0.086, blisk: 0.072, lev: 0.071, zmaj: 0.077, pescenjak: 0.054,
+      medved: 0.056, hrosc: 0.062, gozdar: 0.053, kozorog: 0.061, tiger: 0.060, tornado: 0.081, strelica: 0.074, mravlja: 0.102, bizon: 0.083,
+      titan: 0.060, kamen: 0.055, superkombi: 0.101, predsednik: 0.069, goljat: 0.072, levs: 0.072, levk: 0.085, osa: 0.084, sakal: 0.081,
+      gams: 0.077, orel: 0.081, merjasec: 0.085, kuna: 0.093, ris: 0.085, vidra: 0.090, tur: 0.089, vran: 0.081, cisterna: 0.034, zrcalni: 0.040,
+      kondor: 0.080, pmestni: 0.054, pobli: 0.062, pkompaktnix: 0.063, pdruzinski: 0.050, pkompaktni: 0.056, pmalix: 0.058, postri: 0.065,
+      pkupex: 0.060, pterenec: 0.056, pokrogli: 0.067, pelektricni: 0.057, plimuzina: 0.050 } };
   const hitsOf = (M) => clamp(HITS.n / Math.pow(M.dmgK || 1, HITS.exp), HITS.lo, HITS.hi) / (M.knockK || 1);
   const rawOf = (M) => HITS.raw[M.id] || HITS.avg;
   const knockK = (c) => c.dmgK ? 1 : 1 / (rawOf(c.m) * hitsOf(c.m) * (c.m.dmgK || 1));
