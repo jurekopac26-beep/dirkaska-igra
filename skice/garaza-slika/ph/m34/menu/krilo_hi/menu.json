@@ -1,0 +1,61 @@
+{
+ "menu": {
+  "el": "krilo",
+  "sel": [
+   0,
+   0
+  ],
+  "tab": 0,
+  "key": null
+ },
+ "cls": "g-menu on",
+ "rect": [
+  10,
+  118,
+  364,
+  286.44
+ ],
+ "head": [
+  "SPOJLERJI90–400 🪙KRILA600–1.500 🪙KARBONSKA2.000–3.800 🪙DIRKALNA4.300–6.000 🪙",
+  "Zadnje krilo"
+ ],
+ "tiles": [
+  "Rob na pokrovuoprijem +1 %90 🪙",
+  "Račji repoprijem +2 %150 🪙",
+  "Lokoprijem +3 % · −1 km/h250 🪙",
+  "Lok, karbonskioprijem +3 % · −1 km/h · −1 kg400 🪙"
+ ],
+ "btns": [
+  "SPOJLERJI90–400 🪙",
+  "KRILA600–1.500 🪙",
+  "KARBONSKA2.000–3.800 🪙",
+  "DIRKALNA4.300–6.000 🪙",
+  "‹ NAZAJ",
+  "KUPI IN NAMESTI · 90 🪙"
+ ],
+ "low": "g-low hide",
+ "q": {
+  "proga": "Jezero",
+  "pcm": -0.5,
+  "ttd": 1.4,
+  "cl": "arc",
+  "c4": 1,
+  "dm": "a",
+  "rr": 4.1,
+  "rs": 1.1,
+  "pcz": 1,
+  "zp": 1,
+  "zh": 6,
+  "zk": 0.8,
+  "zg": 1.3,
+  "zn": 0.132,
+  "zm": 0.055,
+  "zi": 0.14,
+  "car": "ris",
+  "color": "1c5fd6",
+  "zt": "20.63",
+  "ztc": "0,3.7943245660988767,8.109723736048965",
+  "ra": "0"
+ },
+ "dsf": 5.625
+}

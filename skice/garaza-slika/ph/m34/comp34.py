@@ -1,23 +1,35 @@
-# ph/m34/comp34.py: message 34 composite. Runs ph/m32/final32.py (ver 1, the dark panel under the chest) with three
-# source patches, so everything else stays the m32/m33 pipeline byte for byte:
+# ph/m34/comp34.py: message 34 composite. Runs ph/m32/final32.py (ver 1, the dark panel under the chest) with source
+# patches, so everything else stays the m32/m33 pipeline byte for byte:
+#   0  final32.py's hard-coded scratch path W is replaced by this folder (the parent of ph/), so it runs from any checkout.
 #   1  BG(R2): above the back shelves' top line the 2x render is replaced by a flat colour U ("enobarvno kot pod omaro"),
 #      before the header overlay, so the header pills sit on it. Matte from a pair of renders of the same view with all
 #      groups except KEEP flattened to black (K) and to grey 0x808080 (G): a = 1 - (G-K)/g, g = the local grey of G
 #      (it has a vignette). keep: the wings on the shelves stay; drop: everything above the line goes, wings too.
 #   2  btn=0: the top buttons (sound, Primerjaj) are not composited; the render shows there.
 #   3  the m32 design-zone comparison against the m31 reference is skipped (it belongs to message 32).
-# Usage: comp34.py <render dir> <tag> <out dir> [bg=none|keep|drop k=<K dir> g=<G dir>] [btn=0|1] [u=17,25,50]
-import sys, os, glob, json
+#   States after a click (message 34, "kako je, ko klikneš"):
+#   4  kk=<dir>: the K render of the clicked state (same view and flattening). Its colours are the premultiplied
+#      foreground at the wings' edges in that state (the game's dimming is a post pass, so K has it too). The matte a and
+#      the shelves' line still come from the K/G pair of the unclicked view: the geometry is the same, and the G of a
+#      dimmed view falls under the D > 80 threshold. Pass the dimmed U too (u = 0.42 * U, garage3d.js DIM.k = 0.58).
+#   5  low=0: the bottom row of buttons is hidden, as the game does when a menu opens (garage.js: g-low gets 'hide'):
+#      no dark panel under the chest (in the mock-up it belongs to that row), no bar matte, no photo copy of the bar.
+#   6  menu=<p>: the DOM menu captured by ph/m34/menu34.mjs over black and over white (<p>_lo/{k,w}.png at 1x,
+#      <p>_hi at 2x), composited before the JPEG round trip: A = 1 - (w - k)/255, out = k + (1 - A) * out.
+# Usage: comp34.py <render dir> <tag> <out dir> [bg=none|keep|drop k=<K dir> g=<G dir> [kk=<K dir>]] [btn=0|1]
+#                  [u=17,25,50] [low=1|0] [menu=<menu dir prefix>]
+import sys, os, re, glob, json
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 W = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'
 RDIR, TAG, OUTD = sys.argv[1:4]
 opt = dict(a.split('=', 1) for a in sys.argv[4:])
-MODE = opt.get('bg', 'none'); BTN = opt.get('btn', '0') == '1'
+MODE = opt.get('bg', 'none'); BTN = opt.get('btn', '0') == '1'; LOW = opt.get('low', '1') == '1'
 U = np.array([float(v) for v in opt.get('u', '17,25,50').split(',')], np.float32)
 HB = 1700                                   # 2x rows searched for the shelves' top line
 BGINFO = dict(mode=MODE, u=U.tolist())
+MENUINFO = {}
 
 def avg(d):
     sh = sorted(glob.glob(W + d.rstrip('/') + '/mon_j*.png')); acc = None
@@ -28,6 +40,7 @@ def avg(d):
 def BG(R2):
     if MODE == 'none': return R2
     K, nk = avg(opt['k']); G, ng = avg(opt['g']); N = R2[:HB]
+    KK0, nkk = avg(opt['kk']) if 'kk' in opt else (K, 0)
     D = (G - K).mean(2)
     pure = (K.max(2) < 0.5) & (D > 80)
     num = ndi.gaussian_filter(np.where(pure, D, 0).astype(np.float32), 40)
@@ -48,10 +61,10 @@ def BG(R2):
     y = np.arange(HB)[:, None].astype(np.float32)
     inside = (X >= x0) & (X <= x1)
     R = y < (line + 4)[None, :]                                        # the region that may change
-    aa, KK = a, K
+    aa, KK = a, KK0
     if MODE == 'drop':                                                 # nothing above the line stays
         top = y < np.floor(line - 2)[None, :]
-        aa = np.where(top, 0.0, a); KK = np.where(top[..., None], 0.0, K)
+        aa = np.where(top, 0.0, a); KK = np.where(top[..., None], 0.0, KK0)
     w = np.clip((aa - 0.98) / 0.02, 0, 1)[..., None]
     comp = w * N + (1 - w) * (KK + (1 - aa)[..., None] * U)
     cb = np.clip(line[None, :] - y, 0, 1)[..., None]                   # beyond the row's ends: U above the line, 1 px edge
@@ -62,19 +75,47 @@ def BG(R2):
                   inliers=int(inl.sum()), cols_with_body=int(has.sum()), res_max=round(float(np.abs(res[inl]).max()), 2),
                   row_extent_2x=[x0, x1], region_rows_2x=[0, int(np.ceil((line + 4).max()))],
                   changed_px_2x=int((np.abs(out[:HB] - R2[:HB]).max(2) > 0.5).sum()))
+    if 'kk' in opt:                                                    # K of the clicked state: what lies outside the matte
+        zone = R & inside[None, :]
+        BGINFO['kk'] = dict(dir=opt['kk'], shots=nkk, px_outside_matte=int((zone & (a < 0.02) & (KK0.max(2) > 2)).sum()),
+                            max_outside_matte=round(float(KK0[zone & (a < 0.02)].max()), 1))
     return out
 
+def MENU(o, s):
+    if 'menu' not in opt: return o
+    d = W + opt['menu'].rstrip('/') + ('_lo/' if s == 1 else '_hi/')
+    Km = np.asarray(Image.open(d + 'k.png').convert('RGB')).astype(np.float32)
+    Wm = np.asarray(Image.open(d + 'w.png').convert('RGB')).astype(np.float32)
+    assert Km.shape == o.shape == Wm.shape, (Km.shape, Wm.shape, o.shape)
+    A = np.clip(1.0 - (Wm - Km) / 255.0, 0, 1)
+    Km = np.minimum(Km, 255.0 * A)                                     # premultiplied colour stays within its alpha
+    m = A.max(2) > 0.002; ys, xs = np.nonzero(m)
+    MENUINFO[f'x{s}'] = dict(dir=d.replace(W, ''), px=int(m.sum()), opaque_px=int((A.min(2) > 0.999).sum()),
+                             bbox=[int(ys.min()), int(ys.max()), int(xs.min()), int(xs.max())] if len(ys) else None)
+    return Km + (1 - A) * o
+
 src = open(W + 'ph/m32/final32.py').read()
+src, n = re.subn(r"^W = '[^']*'$", lambda _: 'W = ' + repr(W), src, count=1, flags=re.M)
+assert n == 1
 def sub(a, b):
     global src
     assert src.count(a) == 1, a
     src = src.replace(a, b)
-sub("R2raw = R2\nR2, dinfo", "R2raw = BG(R2)\nR2, dinfo")
+sub("R2raw = R2\nR2, dinfo = design(R2raw, VER)",
+    "R2raw = BG(R2)\nR2, dinfo = design(R2raw, VER) if LOW else (R2raw, dict(hidden='g-low: no panel, no bar'))")
 sub("o[BTN1:BTN1 + 180] = over(o[BTN1:BTN1 + 180], Kb, Ab)", "if BTN: o[BTN1:BTN1 + 180] = over(o[BTN1:BTN1 + 180], Kb, Ab)")
 sub("o[2 * BTN1:2 * BTN1 + 360] = over(o[2 * BTN1:2 * BTN1 + 360], Kb2, Ab2)",
     "if BTN: o[2 * BTN1:2 * BTN1 + 360] = over(o[2 * BTN1:2 * BTN1 + 360], Kb2, Ab2)")
 sub("    if os.path.exists(ref):", "    if False:")
 sub("chk = dict(tag=TAG, ver=VER, render=RD.replace(W, ''), shots=len(shots))",
-    "chk = dict(tag=TAG, ver=VER, render=RD.replace(W, ''), shots=len(shots), bg=BGINFO, buttons=BTN)")
+    "chk = dict(tag=TAG, ver=VER, render=RD.replace(W, ''), shots=len(shots), bg=BGINFO, buttons=BTN)\n"
+    "if not LOW or 'menu' in OPT: chk.update(low=LOW, menu=MENUINFO)")
+sub("o[:] = np.where(tb, over(o, Kbar, Abar), o)", "if LOW: o[:] = np.where(tb, over(o, Kbar, Abar), o)")
+sub("o[:] = np.where(tb, over(o, Kbar2, Abar2), o)", "if LOW: o[:] = np.where(tb, over(o, Kbar2, Abar2), o)")
+sub("COPY1 = Mh1 | Mb1", "COPY1 = (Mh1 | Mb1) if LOW else Mh1")
+sub("COPY2 = Mh2 | Mb2", "COPY2 = (Mh2 | Mb2) if LOW else Mh2")
+sub("o8 = jpeg_rt(u8(o)).copy()", "o = MENU(o, 1)\no8 = jpeg_rt(u8(o)).copy()")
+sub("o[COPY2] = PH2[COPY2]", "o = MENU(o, 2)\no[COPY2] = PH2[COPY2]")
 sys.argv = ['final32.py', RDIR, '1', TAG, OUTD]
-exec(compile(src, 'final32.py (comp34 patches)', 'exec'), dict(__name__='__main__', BG=BG, BGINFO=BGINFO, BTN=BTN))
+exec(compile(src, 'final32.py (comp34 patches)', 'exec'),
+     dict(__name__='__main__', BG=BG, BGINFO=BGINFO, BTN=BTN, LOW=LOW, MENU=MENU, MENUINFO=MENUINFO, OPT=opt))
