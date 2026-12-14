@@ -280,8 +280,9 @@
   // site (beta/<number>/, tools/predogled.mjs) has no copy of a video that is the same file as main's: MENU.mainVideos, written by that tool,
   // names those files and the way to the site's root, and main's own plays (tests/predogled.test.js)
   const vidSrc = (f) => { const V = D.mainVideos; return (V && V.files && V.files.indexOf(f) >= 0 ? V.root : '') + 'assets/maps/' + f; };
+  const flySrc = (t) => vidSrc('fly-' + t.id + '.webm');   // (the flyover's address: the stage's and the neighbours' loading, flyPreload)
   function flyView(t, lockd) {
-    return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '"><video muted loop playsinline preload="auto" poster="assets/maps/fly-' + t.id + '.webp" src="' + vidSrc('fly-' + t.id + '.webm') + '"></video><div class="flab" aria-hidden="true"></div></div>';
+    return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '"><video muted loop playsinline preload="auto" poster="assets/maps/fly-' + t.id + '.webp" src="' + flySrc(t) + '"></video><div class="flab" aria-hidden="true"></div></div>';
   }
   const hasCorner = (t) => !!t && (D.corners || []).includes(t.id);
   function cornerView(t, lockd) {
@@ -658,7 +659,7 @@
     for (const id of want) if (!PRE.has(id)) {
       const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
       for (const a of ['muted', 'loop', 'playsinline']) v.setAttribute(a, '');
-      v.setAttribute('preload', 'auto'); v.src = vidSrc('fly-' + id + '.webm'); PRE.set(id, v);
+      v.setAttribute('preload', 'auto'); v.src = flySrc({ id }); PRE.set(id, v);
     }
   }
   function flyLabels() {
