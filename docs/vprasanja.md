@@ -78,6 +78,8 @@ Uporabnik dela na več računih. Seja vidi samo seje, strani in opravila po urni
 3. https://claude.ai/artifact/1jxNEJ27WiYpCAw3YbRXEV — prvotna stran iz `CLAUDE.md` (31. 10. 2026), račun sej `session_01Wbg…` (»VSE SEJE«); zbiranje je nastavljeno.
 4. Stran Odločitve 4 za račun croatiadata (od 13. 11. 2026): naredi jo prva seja croatiadata kot kopijo strani 2 (isti videz in zbirka `vprasanja`) in povezavo vpiše sem. Dokler je ni, seje croatiadata sprašujejo v pogovoru (`AskUserQuestion`, priporočena možnost prva).
 
+**Popravek 14. 12.:** stran je od 1. 11. skrivala vsa vprašanja (»Odprtih vprašanj: 0«): `d.data()` je po pogodbi 0.2.96 zamrznjen, zato se `x._id` ni zapisal in filter je izločil vse. Stran 2 je popravljena z eno vrstico: `var x=Object.assign({},(d.data&&d.data())||{});`. Strani 1, 3 in 4 popravi seja na svojem računu (`edit_version`, enaka vrstica).
+
 Če nobena ni dosegljiva, seja vpraša v pogovoru in v poročilu napiše, da njen račun strani nima (razdelek Nastavitev).
 
 Stran 1: vprašanja so kartice z oštevilčenimi gumbi (številka kot tabla s številko ceste, priporočena možnost označena), slike se povečajo s tapom, opomba k odgovoru je neobvezna, »Spremeni odgovor« popravi napačen tap. Odgovorjena in zastarela so spodaj v zloženih seznamih. Pri odgovorjenem vprašanju stran pokaže, kdaj ga seja prebere oziroma da ga je prebrala. Zmožnosti strani: `db` (zbirki `vprasanja` in `zbiranje`) in `assets` (slike). Izvorno kodo dobi lastnik z `Artifact` `read` in jo z istim `url` objavi znova.
