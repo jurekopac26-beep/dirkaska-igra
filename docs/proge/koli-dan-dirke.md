@@ -13,7 +13,7 @@ Cesta na Ylä-Koli zaprta za dan dirke, kot se zapre finska zimska hitrostna pre
 ## Možnosti (kartica `dd-koli`, `docs/vprasanja.md`; čaka uporabnika)
 
 - **A** skromno: zapori, policija, eno reševalno vozilo, table kontrole, redarji na štartu, cilju in lasnicah.
-- **B** po virih (privzeto): A in radijske točke, trak in mreža na lasnicah s peščico ljudi, nadstrešek za merilce časa na vsakem koncu, drugo reševalno vozilo.
+- **B** po virih: A in radijske točke, trak in mreža na lasnicah s peščico ljudi, nadstrešek za merilce časa na vsakem koncu, drugo reševalno vozilo.
 - **C** polno: B in vozila uradnih oseb na štartu, redar na vsakem ostrem ovinku in na odcepu Jerontie, nekaj ljudi več.
 
-V igri je privzeto B; `?dan=A|B|C` pokaže eno možnost (za slike), `?dan=0` nobene. Slike (na 0 in 3420 m): `docs/slike/koli-dan-dirke/{A,B,C}-{0,3420}.webp`.
+V igri je privzeto C (izbral uporabnik 14. 12. 2026, kartica `dd-koli`); `?dan=A|B|C` pokaže eno možnost (za slike), `?dan=0` nobene. Slike (na 0 in 3420 m): `docs/slike/koli-dan-dirke/{A,B,C}-{0,3420}.webp`.

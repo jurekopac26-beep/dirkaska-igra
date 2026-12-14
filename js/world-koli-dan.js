@@ -11,14 +11,14 @@
    random stream. Three options (docs/vprasanja.md, dd-koli): A modest (the closures, the police, one ambulance, the control boards, the
    marshals at the start, the finish and the hairpins), B by the sources (A, the radio points, the no-go tape and the spectators' net at the
    hairpins with a handful of people, a canopy for the timekeepers at each end, the second ambulance), C full (B, the officials' cars at the
-   start, a marshal at every tight bend and at the Jerontie turning, a few more people). On by default with B (the closest to the sources);
+   start, a marshal at every tight bend and at the Jerontie turning, a few more people). On by default with C (the user's choice, 14. 12. 2026);
    ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
 
-  const KD_ON = true, KD_DEF = 'B';
+  const KD_ON = true, KD_DEF = 'C';
   const option = () => {
     let q = null; try { if (typeof location !== 'undefined') q = new URLSearchParams(location.search).get('dan'); } catch (e) { q = null; }
     if (q != null) { q = String(q).toUpperCase(); return q === 'A' || q === 'B' || q === 'C' ? q : null; }
