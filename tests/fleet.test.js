@@ -269,12 +269,12 @@ const MEAS = {};
     check('KOLIBRI: a knock (a race\'s car to car, the police run\'s) costs it 1 / 1.5 of what it would (knockK), the other car as much as ever; Core.applyDamage called directly as it was',
       Math.abs(K.knockK - 1 / 1.5) < 1e-12 && R.every(([k, o, k1, o1]) => k1 > 0.0005 && Math.abs(k / k1 - 1 / 1.5) < 1e-9 && o === o1) && Math.abs(d.dmg - 0.1) < 1e-12 && C.MODELS.filter(M => M.knockK).map(M => M.id).join() === 'kolibri',
       R.map(([k, o, k1, o1], i) => `${i ? 'police' : 'race'}: kolibri ${k.toFixed(4)} (without knockK ${k1.toFixed(4)}), the other ${o.toFixed(4)} / ${o1.toFixed(4)}`).join('; ') + `; applyDamage 0.1 -> ${d.dmg}`);
-    // the count: an average knock (HITS.avg raw, measured in races: tools/trki/udarci.js) hitsOf(model) times is a whole car, whatever its
+    // the count: a model's average knock (HITS.raw, its own; HITS.avg without a row; measured in races: tools/trki/udarci.js) hitsOf(model) times is a whole car, whatever its
     // toughness; 100 for a car of toughness 1, 70-140 by toughness, the KOLIBRI 150 (the most of all); the police run's factor as it was
-    const H = C.HITS, n = (id) => C.hitsOf(model(id)), all = C.MODELS.map(M => { const c = new C.Car(M, { phys: 'cs' }); return [M.id, C.hitsOf(M), C.knockK(c) * H.avg * (M.dmgK || 1) * C.hitsOf(M)]; });
+    const H = C.HITS, n = (id) => C.hitsOf(model(id)), all = C.MODELS.map(M => { const c = new C.Car(M, { phys: 'cs' }); return [M.id, C.hitsOf(M), C.knockK(c) * C.rawOf(M) * (M.dmgK || 1) * C.hitsOf(M)]; });
     const pc = new C.Car(model('rally'), { phys: 'cs' }); pc.dmgK = 0.6;
     check('durability: ~100 average knocks to a wreck (toughness 1: 100; the frailest 70, the toughest 140, the KOLIBRI 150 and the most of all); a police run\'s knock as it was',
-      H.n === 100 && n('rally') === 100 && n('mravlja') === 70 && n('titan') === 140 && Math.abs(n('kolibri') - 150) < 1e-9 && all.every(([id, N, one]) => N >= 70 && N <= 150 + 1e-9 && (id === 'kolibri' || N <= 140) && Math.abs(one - 1) < 1e-9) && C.knockK(pc) === 1,
+      H.n === 100 && n('rally') === 100 && n('mravlja') === 70 && n('titan') === 140 && Math.abs(n('kolibri') - 150) < 1e-9 && all.every(([id, N, one]) => N >= 70 && N <= 150 + 1e-9 && (id === 'kolibri' || N <= 140) && Math.abs(one - 1) < 1e-9) && C.knockK(pc) === 1 && Object.keys(H.raw).every(id => C.MODELS.some(M => M.id === id) && H.raw[id] > 0.02 && H.raw[id] < 0.2) && C.rawOf({ id: 'ni-ga' }) === H.avg,
       `rally ${n('rally')}, mravlja ${n('mravlja')}, titan ${n('titan')}, kolibri ${n('kolibri').toFixed(1)}; ${Math.min(...all.map(a => a[1])).toFixed(0)}-${Math.max(...all.map(a => a[1])).toFixed(0)} over ${all.length} models; police ${C.knockK(pc)}`);
   }
   { // the wreck queue: the most battered zone's parts first; whatever is already off is not queued (a tail hit to 97 %: the rear's parts off at

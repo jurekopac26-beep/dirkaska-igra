@@ -3740,13 +3740,18 @@ const Core = (function () {
   // How many knocks a vehicle takes (the user's, 14. 12. 2026: every car stands about 100 crashes on average before it is wrecked, a less
   // durable one fewer, ~70, a more durable one more, the Kolibri the most, ~150; each crash shows a little more on it). HITS.avg: the mean
   // knock of those formulas as they stand, measured over races on ten real tracks (tools/trki/udarci.js: 7.3 %, once ~14 knocks to a wreck);
-  // a knock now does its share of that mean: amt / (HITS.avg * hitsOf(model)) whatever the model's dmgK (applyDamage's own factor divided
+  // a knock now does its share of that mean: amt / (rawOf(model) * hitsOf(model)) whatever the model's dmgK (applyDamage's own factor divided
   // out again; the direct blows, a fall's, keep it). hitsOf: HITS.n by the model's dmgK (a fragile one's fewer, a lorry's more, between
   // HITS.lo and HITS.hi) over its knockK (the Kolibri's 1 / 1.5: 150). A hard crash is still several mean ones at once; the kinds of
   // contact keep their proportions. HITS.log(c, amt, k): a tool's or a test's ear on every knock (null in the game)
-  const HITS = { n: 100, avg: 0.073, lo: 70, hi: 140, exp: 1.4, log: null };
+  // HITS.raw (the user's, 14. 12. 2026: »umeri po avtih«, the Kolibri's aim 150, the Mravlja's 70): each model's own mean knock, measured
+  // the same way (three seeds of ten tracks, 120 s each; a light, slow car's knocks are harder than a limousine's by the formulas' own
+  // speeds and masses: 3.7-11 %), so every model's count comes out at its hitsOf, not only the fleet's mean; a model without a row: HITS.avg
+  const HITS = { n: 100, avg: 0.073, lo: 70, hi: 140, exp: 1.4, log: null,
+    raw: {} };
   const hitsOf = (M) => clamp(HITS.n / Math.pow(M.dmgK || 1, HITS.exp), HITS.lo, HITS.hi) / (M.knockK || 1);
-  const knockK = (c) => c.dmgK ? 1 : 1 / (HITS.avg * hitsOf(c.m) * (c.m.dmgK || 1));
+  const rawOf = (M) => HITS.raw[M.id] || HITS.avg;
+  const knockK = (c) => c.dmgK ? 1 : 1 / (rawOf(c.m) * hitsOf(c.m) * (c.m.dmgK || 1));
   // the roof's sag (roofDmg 0..1, the renderer's) by the damage: from model.roof0 (def.phys.roof0; 0.4 without one) to 95 %; the Kolibri's from
   // 0 (the user's: its roof, what the camera behind it sees most, more caved in with every per cent)
   const roofOf = (c) => { const r0 = c.m.roof0; return r0 == null ? clamp((c.dmg - 0.4) / 0.55, 0, 1) : clamp((c.dmg - r0) / (0.95 - r0), 0, 1); };   // (without one: exactly as it always was, to the last bit)
@@ -9619,7 +9624,7 @@ const Core = (function () {
 
   return { EN, Endless, setCrash, XR, setTest, TX, KV, KV_IDS, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK, careerUpgPrice,
-    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, knockK, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, applyDamage, HITS, hitsOf, rawOf, knockK, careerWear, detachPart, KT, ktGrip, ktWear, wreckCar, maskHeld, aiModel, fieldSize, statsOf, ARC, heirOf, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     MAN, manRev, DRAG, PWR_MULT };
 })();
 

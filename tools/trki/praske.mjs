@@ -43,7 +43,7 @@ try {
         const u = Render.snapshot(P, 'chase', 960).toDataURL('image/png'); Render.setShot(null); for (const v of hid) v.grp.visible = true; return u; };
       // the seeded series of knocks: where on the car (front 45 %, a side 20 % each, the rear 15 %) and how hard (raw, as the core's formulas give)
       let sd = 20261214; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }, gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.2831853 * rnd());
-      const kOf = () => Core.HITS ? 1 / (Core.HITS.avg * Core.hitsOf(M) * (M.dmgK || 1)) : (M.knockK || 1);
+      const kOf = () => Core.HITS ? 1 / ((Core.rawOf ? Core.rawOf(M) : Core.HITS.avg) * Core.hitsOf(M) * (M.dmgK || 1)) : (M.knockK || 1);
       const hit = () => { const u = rnd(), t = rnd() * 2 - 1, raw = Math.min(0.6, 0.035 * Math.exp(1.21 * gauss()));
         const [lx, lz] = u < 0.45 ? [hl, t * hw] : u < 0.65 ? [t * hl, -hw] : u < 0.85 ? [t * hl, hw] : [-hl, t * hw];
         Core.applyDamage(P, raw * kOf(), lx, lz); };
