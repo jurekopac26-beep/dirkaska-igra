@@ -84,7 +84,7 @@ try {
   const gone = await page.evaluate(() => ({ saved: localStorage.getItem('tdgp-champ'), go: document.getElementById('ch-go').textContent, cards: document.querySelectorAll('[data-champ]').length }));
   T.check('"Opusti": asks first ("Res opustim?"), a second tap gives it up (the choice again: its kind, the cups behind NEUPORABNO)', ask.btn === 'Res opustim?' && ask.saved && gone.saved === null && gone.go === 'Začni prvenstvo' && gone.cards === 2, JSON.stringify({ ask, gone }));
 
-  // 7. the last round of a series: two rounds already driven (the player 2nd, 1st), the third one (Riviera) to the finish
+  // 7. the last round of a series: two rounds already driven (the player 2nd, 1st), the third one (Monte Carlo) to the finish
   await page.evaluate(() => {
     const K = Core.champKeys(12), ord = (p) => { const o = K.slice(1); o.splice(p - 1, 0, Core.PLAYER_KEY); return o; };
     localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, rounds: [{ track: 'jezero', order: ord(2) }, { track: 'gora', order: ord(1) }] }));
@@ -92,7 +92,7 @@ try {
   await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
   await act('to-champ'); await page.waitForTimeout(300);
   const s4 = await standings();
-  await act('champ-go'); await raceOn('riviera', 2);
+  await act('champ-go'); await raceOn('monaco', 2);
   const old = await page.evaluate(() => window.__game.race.cars.length);
   const r4 = await finish();
   await page.evaluate(() => document.getElementById('res-restart').click()); await page.waitForTimeout(300);
