@@ -31,10 +31,14 @@
 //    colour back (black paint walked back along its way: at none of the 16 steps newly glass to the shader); an open car's paint never
 //    darkened so
 // 12. P6 · the crumple zone: a head-on knock over 50 km/h shortens the nose 0.4-0.7 m, the bonnet bows, the front wheels go back; the cabin as it was
-//   node tests/browser/crash.test.mjs
+//   node tests/browser/crash.test.mjs              the checks 1-10 (the first part)
+//   node tests/browser/crash2.test.mjs             the roof field, the kits, P6 and the load (CRASH_DEL=2): each part within GitHub's time limit
+//   CRASH_DEL=vse node tests/browser/crash.test.mjs  both parts in one go
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
-const T = checker('Razbijanje · nov način: dense bodies, deeper crush, glass, mirrors, parts on the track, dust, the load');
+const DEL = process.env.CRASH_DEL || '1';
+const T = checker(DEL === '2' ? 'Razbijanje · nov način (2. del): the roof field, the kits, the crumple zone, the load'
+  : 'Razbijanje · nov način: dense bodies, deeper crush, glass, mirrors, parts on the track, dust' + (DEL === 'vse' ? ', the load' : ''));
 const srv = await serve();
 const browser = await launch();
 try {
@@ -122,6 +126,7 @@ try {
     for (const k of ['bkFar', 'bkNear']) o[k] = Number.isFinite(o[k]) ? +o[k].toFixed(5) : null; for (const k of ['err', 'hue', 'errA', 'err0', 'errR', 'errL', 'offWay', 'bkErr']) o[k] = +o[k].toExponential(2); o.qmax = +o.qmax.toFixed(4); o.kmax = +o.kmax.toFixed(4); o.glassA = +o.glassA.toFixed(5); o.roofA = +o.roofA.toFixed(3);
     return o; }`;
 
+  if (DEL !== '2') {   // (the first part: the checks 1-10)
   // 1. off
   const off = await run({}, () => { const P = window.__game.race.player, I = Render.crashInfo(), me = I.cars.find(q => q.player);
     Core.applyDamage(P, 0.12, P.m.len / 2, 0); Render.frame(0.016, 1, P, 'chase', {});
@@ -479,7 +484,9 @@ try {
     T.check('Ris (two doors): both sides knocked on the door and behind it: its doors open, nothing cut out of a quarter (no rear door, xOpen false), no NaN, no page errors',
       !Q.d2 && Q.ajar.includes('doorL') && Q.ajar.includes('doorR') && !Q.xOpen && Q.rearDoors === null && Q.nan === 0 && !rr.errors.length, JSON.stringify(Q) + ' ' + rr.errors.slice(0, 3).join(' | '));
   }
+  }
 
+  if (DEL !== '1') {   // (the second part, crash2.test.mjs: the roof field, the kits, the crumple zone, the load)
   // 11. the roof field (the user's: seen from above, the roof more caved in after every crash, on every closed car, never through the
   // seats or the driver): 10 knocks from all sides (the 8th a rollover's roof contact, as core.js does it), each a visible step down while
   // the roof is far from its limit and still a step as it nears it (the budget lasts: no wall after five or six), no point past its own
@@ -730,6 +737,7 @@ try {
   await lc.close();
   T.check('the load: Normalni within 6 % more vertices than off', load.lite <= load.off * 1.06, JSON.stringify(load));
   T.check('the load: Visoki within 30 % more vertices than off', load.full <= load.off * 1.3, JSON.stringify(load));
+  }
 } finally {
   await browser.close(); await srv.close();
 }
