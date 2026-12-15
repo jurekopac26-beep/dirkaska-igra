@@ -320,7 +320,10 @@ const DZ = (v, sl, st, fld, w = 'potem', d = 1) => f(DZn(v, sl, st, fld, w), d);
 const DZR = (sl, st, fld, w = 'potem', d = 1, cars = SIX) => rng(cars.map(v => DZn(v, sl, st, fld, w)), d);
 // starts not caught, summed over the drift summary (optionally one level)
 const UJ = (w = 'potem', st) => j.drsenjePovzetek.filter(x => !st || x.stopnja === st).reduce((a, x) => a + (+x[w].ujetoDelez.split('/')[1]) - (+x[w].ujetoDelez.split('/')[0]), 0);
-const H = { j, JB, JI, C, SIX, G, f, sg, rng, M, V, PP, PC, R, N, KR, K, KP, KRng, DI, D, DP, DRng, DSum, DAll, S3, S4, ZAV, TEZ, SKR, GUM, TK, TS, TPZ, TKR, PF, PFL, PV, TEK, W3, VARS, TRK, V3T, D3T, SK3, PZT, PZS, PZST, KRT, KN, KC, FLE, DRr, DR, DR3, DRR, POr, PO, POR, FLn, FLR, MOD, CL, KEY, PRg, PR, PRR, TB, T100, AT, RAW, SHn, SH, SHR, COEFn, COEF, COR, SURF, EQ,
+// the flying start (tools/nova/v1-leteci.js): a variant's summary of a raw file, and its rows; the lap search on Bathurst
+const LET = (n, v) => need(RAW(n).povzetek.find(x => x.varianta === v), 'leteci ' + n + ' ' + v), LETR = (n, v) => RAW(n).vrstice.filter(x => x.varianta === v);
+const KI = () => RAW('krog-bathurst-iskanje');
+const H = { LET, LETR, KI, j, JB, JI, C, SIX, G, f, sg, rng, M, V, PP, PC, R, N, KR, K, KP, KRng, DI, D, DP, DRng, DSum, DAll, S3, S4, ZAV, TEZ, SKR, GUM, TK, TS, TPZ, TKR, PF, PFL, PV, TEK, W3, VARS, TRK, V3T, D3T, SK3, PZT, PZS, PZST, KRT, KN, KC, FLE, DRr, DR, DR3, DRR, POr, PO, POR, FLn, FLR, MOD, CL, KEY, PRg, PR, PRR, TB, T100, AT, RAW, SHn, SH, SHR, COEFn, COEF, COR, SURF, EQ,
   NV1, NV1A, LN, BAND, deg, span, CLS, DRV, ASSIST, SLIDE, CARS, CSVN, DRS, KLv, KLd, DZn, DZ, DZR, UJ, DCH, DCHR, ISTI, ZMAG, DOT, DOTT, SKF, RQ, ST0, need };
 const ev = (e) => new Function(...Object.keys(H), 'return (' + e + ');')(...Object.values(H));
 

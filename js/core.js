@@ -8311,7 +8311,7 @@ const Core = (function () {
       // zaviranje, the pit lane's autopilot; the user's approval 15. 12.). The race's own (this.vprof: the pit loss, the forecast, the
       // flags, the police) stays as above; so does a car that has met water or winter (it drives _nova to the end), every car once the
       // road is wet or in winter, and another player's car in a race on the net. The player's car has its own in a flying start's column too
-      // (_flyColumn's pace and the autopilot to the line; the user's approval 16. 12.)
+      // (_flyColumn's pace and the autopilot to the line; the user's approval 15. 12.)
       const dry = opts.phys === 'nova' && w === 1 && !mk && cg === 1 && !((this.wst && this.wst.on ? this.wst.water : this.rain) > 0);
       if (dry || this._nv1V) {
         const own = new Map(), mine = new Set(), lat0 = opts.aiLatA || CSK.aiLatA, brK = (opts.aiBrakeA || CSK.aiBrakeA) / CSK.aiBrakeA;

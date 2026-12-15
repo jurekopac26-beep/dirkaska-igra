@@ -256,9 +256,14 @@ for (const tid of ['spa', 'bathurst']) {
 {
   const lap = (phys) => { Math.random = seeded(5); const T = new C.Track(C.TRACKS.find(d => d.id === 'bathurst'));
     const race = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 2, playerModel: C.MODELS[4], assist: 2, seed: 3, difficulty: 1, damage: 2, phys }); race.start(); const P = race.player;
-    for (let k = 1; k <= 400 / DT && P.lapTimes.length < 2; k++) { Math.random = seeded(1000 + k); C.aiControl(P, race, DT); race.step(DT); } return P.lapTimes[1]; };
-  const n = lap('nova'), s = lap('cs');
-  ok('race bathurst: the autopilot\'s flying lap alone within 4 % of cs\'s', n > 0 && Math.abs(n / s - 1) < 0.04, `nova ${f(n, 1)} s, cs ${f(s, 1)} s`);
+    let w = 0, on = false;
+    for (let k = 1; k <= 400 / DT && P.lapTimes.length < 2; k++) { Math.random = seeded(1000 + k); C.aiControl(P, race, DT); race.step(DT); const h = (P.hitWall || 0) > 0; if (h && !on) w++; on = h; P.hitWall = 0; }
+    return { t: P.lapTimes[1], w }; };
+  // (the new model's grip is a road car's, under the classic physics': on its own profile, nv1Prof, the lap is clean and about 1.2x
+  // the classic one; the fastest clean lap found on any profile is 1.147x, tools/nova/v1-krog-iskanje.js. Till 15. 12. the check was
+  // within 4 % of cs's lap itself, on the race's profile and with the walls not counted; changed with the user's approval)
+  const N = lap('nova'), S = lap('cs'), n = N.t, s = S.t;
+  ok('race bathurst: the autopilot\'s flying lap alone clean (no wall) and within 4 % of 1.2x cs\'s', n > 0 && N.w === 0 && Math.abs(n / (1.2 * s) - 1) < 0.04, `nova ${f(n, 1)} s, ${N.w} walls, cs ${f(s, 1)} s`);
 }
 
 let bad = 0;

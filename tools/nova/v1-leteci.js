@@ -9,7 +9,7 @@
 // the variants (in this process' copy of the game's code only; the files stay as they are):
 //   -       the game as it is
 //   dirka   the player's car on the race's profile until the column is over the line (the game before the user's approval of
-//           16. 12.: needs the text of EDIT in the code exactly once)
+//           15. 12.: needs the text of EDIT in the code exactly once)
 //   lasten  the player's car on its own profile in the column too (on code that still holds it back: the same edit the other way)
 // Only c.m.id is written, never a driver's name.
 'use strict';
