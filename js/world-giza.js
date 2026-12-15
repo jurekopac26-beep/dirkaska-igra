@@ -12,7 +12,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable,
+    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
     ico, inPoly, lerp, nrDem, nrDist, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng,
     sstep, valueNoise2, vary
   } = API;
@@ -57,11 +57,12 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
-  // ---- the plateau's loose limestone (unit size, instanced): a faceted block, flat-bottomed, and a smaller chip leaning on it ----
+  // ---- the plateau's loose limestone (unit size, instanced): angular blocks, as the quarried and weathered limestone breaks (a
+  // squat block and a smaller one leaning on it; the tops lighter, bleached by the sun) ----
   function gzRockGeo() {
-    const g = new GB(), R = rng(2911), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = false;
-    ico(g, 0, 0.18, 0, 0.55, 0.62, [0.9, 0.86, 0.76], R, 0.45); ico(g, 0.42, 0.06, 0.18, 0.26, 0.7, [0.8, 0.75, 0.66], R, 0.5);
-    API.ROCK_SMOOTH = rs;
+    const g = new GB();
+    box(g, 0, -0.1, 0, 0.95, 0.62, 0.7, 0.18, [0.86, 0.82, 0.72], [0.95, 0.92, 0.84], true);
+    box(g, 0.5, -0.1, 0.2, 0.42, 0.34, 0.36, -0.5, [0.8, 0.75, 0.66], [0.9, 0.86, 0.77], true);
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
 
@@ -112,7 +113,7 @@
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
       r = lerp(r, 0.4 + m * 0.06, can * 0.8); g = lerp(g, 0.5 + m * 0.05, can * 0.8); b = lerp(b, 0.26, can * 0.8);
       r = lerp(r, 0.62, cv * 0.8); g = lerp(g, 0.52, cv * 0.8); b = lerp(b, 0.38, cv * 0.8);
-      const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.78 * k, se * 0.6); g = lerp(g, 0.7 * k, se * 0.6); b = lerp(b, 0.6 * k, se * 0.6);
+      const k = 0.96 + (q - 0.5) * 0.12; r = lerp(r, 0.76 * k, se * 0.7); g = lerp(g, 0.72 * k, se * 0.7); b = lerp(b, 0.66 * k, se * 0.7);   // (the town's grey-brown dust: the unpaved lanes, the rubble, the cement)
       const rk = sstep(0.9, 0.66, ny) * 0.9;
       r = lerp(r, 0.88 + q * 0.06, rk); g = lerp(g, 0.83 + q * 0.05, rk); b = lerp(b, 0.72 + q * 0.04, rk);   // (the bare limestone of the banks, whiter)
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.85, t); g = lerp(g, 0.8, t); b = lerp(b, 0.7, t); }   // (the dust the traffic throws off the asphalt)
@@ -214,16 +215,30 @@
       const fm = new THREE.Mesh(gP.geometry(), matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; root.add(fm); out.mon = fm;
     }
 
-    /* ---- the buildings (OSM footprints within 60 m): houses and blocks whitewashed or in sandstone, almost all with a
-       flat roof and its parapet, the shutters blue or brown; the shops and the public buildings in three or four floors ---- */
-    const WALL = [[0.97, 0.96, 0.93], [0.95, 0.93, 0.88], [0.9, 0.82, 0.66], [0.93, 0.87, 0.74], [0.98, 0.97, 0.95], [0.86, 0.76, 0.6], [0.96, 0.94, 0.9]];
-    const ROOF = [[0.68, 0.36, 0.24], [0.62, 0.32, 0.22], [0.72, 0.42, 0.3]];
-    const WIN = [[0.22, 0.36, 0.58], [0.42, 0.36, 0.3], [0.3, 0.32, 0.34]];
-    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, flat, wc) => {
-      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary([0.72, 0.68, 0.62], R, 0.05), true);
-      for (let f = 1; f <= Math.round(hh / 3.1); f++) box(g, bx, y0 + f * 3.1 - 1.9, bz, Lb + 0.05, 1.0, Wb + 0.05, ang, WIN[Math.floor(crH(bx, bz, 13) * WIN.length)], null, true);   // (the rows of windows)
-      if (flat) box(g, bx, y0 + hh, bz, Lb, 0.6, Wb, ang, wc.map(v => v * 0.92), [0.7, 0.64, 0.58]);
-      else gable(g, bx, y0 + hh, bz, Lb + 0.6, Wb + 0.6, Math.min(2.4, Wb * 0.22), ang, ROOF[Math.floor(crH(bx, bz, 14) * ROOF.length)], wc);
+    /* ---- the buildings (OSM footprints within 60 m): the town by the plateau (Nazlet el-Samman, the Haram district) as it is built,
+       a frame of grey reinforced concrete filled in with red fired brick, most left unplastered, the floor slabs showing as grey bands,
+       the openings dark; flat roofs, on the unfinished ones the columns' stubs with their rebar waiting for the next floor; some plastered
+       beige, ochre or sand with a low parapet; no pitched roofs ---- */
+    const BRICK = [[0.72, 0.44, 0.32], [0.67, 0.39, 0.28], [0.76, 0.5, 0.36], [0.63, 0.37, 0.28], [0.7, 0.46, 0.36]];
+    const PLAST = [[0.88, 0.8, 0.64], [0.84, 0.73, 0.55], [0.9, 0.86, 0.75], [0.8, 0.69, 0.55], [0.87, 0.79, 0.7]];
+    const CONC = [0.7, 0.69, 0.66], CONCT = [0.64, 0.62, 0.58], OPEN = [0.2, 0.18, 0.17], OPENP = [0.26, 0.27, 0.28];
+    const house = (g, bx, bz, Lb, Wb, ang, y0, hh, brick, wc) => {
+      const nf = Math.max(1, Math.round(hh / 3.1)), ca = Math.cos(ang), sa = Math.sin(ang), slab = vary(CONC, R, 0.03);
+      box(g, bx, y0 - 0.5, bz, Lb, hh + 0.5, Wb, ang, wc, vary(CONCT, R, 0.04), true);
+      for (let f = 1; f <= nf; f++) {
+        box(g, bx, y0 + f * 3.1 - 2.05, bz, Lb + 0.05, 1.15, Wb + 0.05, ang, brick ? OPEN : OPENP, null, true);   // (the openings: the windows, the balconies' doors)
+        if (brick && f < nf) box(g, bx, y0 + f * 3.1 - 0.3, bz, Lb + 0.14, 0.32, Wb + 0.14, ang, slab, null, true);   // (the floor slab's edge)
+      }
+      const top = y0 + hh;
+      if (brick) {   // (the roof slab's edge; the columns' stubs at the corners, a third with a bare frame of the next floor begun)
+        box(g, bx, top - 0.3, bz, Lb + 0.14, 0.34, Wb + 0.14, ang, slab, CONCT, true);
+        const fr = crH(bx, bz, 16) < 0.3, ch = fr ? 2.9 : 0.5 + crH(bx, bz, 17) * 0.6;
+        for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const lx = u * (Lb / 2 - 0.2), lz = v * (Wb / 2 - 0.2);
+          box(g, bx + ca * lx - sa * lz, top, bz + sa * lx + ca * lz, 0.34, ch, 0.34, ang, slab, null, true);
+        }
+        if (fr) box(g, bx, top + 2.75, bz, Lb + 0.1, 0.3, Wb + 0.1, ang, slab, CONCT, true);
+      } else box(g, bx, top, bz, Lb, 0.75, Wb, ang, wc.map(v => v * 0.93), CONCT, true);   // (the parapet; the roof inside it the slab's grey)
     };
     const blds = [];
     for (const [bx, bz, Lb, Wb, ang, Hb, k0] of LD.bld) {
@@ -241,8 +256,10 @@
         nStone++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2); continue;
       }
       const big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
-      const hh = Hb || (big ? (3 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3 + hk : 6.2 + hk * 1.4);
-      house(g, bx, bz, Lb, Wb, ang, y0, hh, big || crH(bx, bz, 15) < 0.96, vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05));
+      // (the heights after OSM where it has them; else the town's usual three to five floors, the sheds and the kiosks one)
+      const hh = Hb || (big ? (4 + Math.floor(hk * 2)) * 3.1 : area < 45 || k0 === 4 ? 3.1 : (3 + Math.floor(hk * 2.2)) * 3.1);
+      const brick = !big && crH(bx, bz, 15) < 0.66, pal = brick ? BRICK : PLAST;
+      house(g, bx, bz, Lb, Wb, ang, y0, hh, brick, vary(pal[Math.floor(crH(bx, bz, 12) * pal.length)], R, 0.04));
       nBld++; CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2); blds.push({ x: bx, z: bz, L: Lb, W: Wb, ang });
     }
     // (no houses where OpenStreetMap has no footprints: only what is in the map)
