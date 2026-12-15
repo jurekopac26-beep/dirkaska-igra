@@ -44,5 +44,11 @@ check('vsakič enako', JSON.stringify(V.at(U, 0.553)) === JSON.stringify(V.at(V.
 const PK = V.urnik(C.TRACKS.find(d => d.id === 'pikes')), PG = V.urnik(C.TRACKS.find(d => d.id === 'pikesg'));
 check('Pikes Peak: popoldanska nevihta s točo, sneg zvečer, ~75 % sonca', V.at(PK, 0.46).k === 'toca' && V.at(PK, 0.88).snow > 0 && Math.abs(V.sunShare(PK) - 0.75) < 0.02 && JSON.stringify(PK) === JSON.stringify(PG), V.sunShare(PK).toFixed(2));
 
+// the grip under snow and hail (docs/dez-sneg.md: packed snow 22–38 % of dry; the snowy tarmac of the game 0.46)
+check('oprijem: sonce in dež 1', V.grip(V.at(U, 0.5)) === 1 && V.grip(V.at(U, 0.3)) === 1);
+check('oprijem: sneg globlji = manj', V.grip({ snow: 1, s: 1 }) === 0.7 && V.grip({ snow: 2, s: 1 }) === 0.46 && V.grip({ snow: 3, s: 1 }) >= 0.22 && V.grip({ snow: 3, s: 1 }) <= 0.38);
+check('oprijem: toča 0,7, pride postopoma', V.grip({ hail: 1, s: 1 }) === 0.7 && V.grip({ hail: 1, s: 0.5 }) === 0.85);
+check('oprijem: Pikes Peak zvečer na snegu', V.grip(V.at(PK, 0.88)) < 1, V.grip(V.at(PK, 0.88)));
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
