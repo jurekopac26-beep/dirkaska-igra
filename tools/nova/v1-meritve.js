@@ -21,7 +21,8 @@
 //            (the race's own options aiLatA, aiBrakeA) and searched for the fastest clean five laps: the same search for both models
 //   tipke:   (with krogi) the same laps with the autopilot's hands on the buttons: the game's default control (the steering key left /
 //            none / right through the game's own ramp for the buttons, the pedals down or up)
-//   ai:      races with rivals (unchanged AI and profile): every car's laps, its place, its skill and catch-up, rescues, wall and car
+//   ai:      races with rivals (the AI as the game has it; on the new model on a dry road every rival drives a speed profile of its own
+//            car's grip and brakes, Race._prof): every car's laps, its place, its skill and catch-up, rescues, wall and car
 //            knocks, spins, time off the road; at each difficulty; and two trials that change no code: the player's autopilot alone on
 //            its fastest clean profile among the unchanged rivals, and every car's profile scaled by the race's own options
 //   drsenje: the levels of the aid and the sliding style on the plane, driven the way the game is driven on the buttons: a steady
@@ -65,12 +66,13 @@ function world(zone) {
 const ALL = (k) => world(() => k);
 // o.assist: the level of the aid (0 nizka, 1 srednja, 2 visoka), or the driver's whole set-up { assist, slide: the sliding style
 // (drseč), digital: the steering on the buttons (the game's own ramp for them), ai: a rival's car (not the player's: the rivals'
-// level of the aid and their steering rate) }. The manoeuvres below only hand it on.
+// level of the aid and their steering rate), stari: this car held on the original model (as --stari holds every car) }. The
+// manoeuvres below only hand it on.
 function mkCar(id, o) {
   const S = o.assist != null && typeof o.assist === 'object' ? o.assist : { assist: o.assist };
   const M = MODEL(id), c = new C.Car(M, S.ai ? { phys: 'nova', assist: C.CSK.aiAssist, skill: 1 } : { isPlayer: true, phys: 'nova', assist: S.assist == null ? 1 : S.assist, slide: S.slide ? 1 : undefined });
   c.place(o.x || 0, o.z || 0, 0); c.locked = false; c.q = { i: 0, s: 0, d: 0, tx: 1, tz: 0, nx: 0, nz: 1 };
-  c.digitalSteer = !!S.digital; if (OLD && c.nv1) c.nv1.lat = 1;   // (--stari: the original model on a dry road, as for a car that has met the rain)
+  c.digitalSteer = !!S.digital; if ((OLD || S.stari) && c.nv1) c.nv1.lat = 1;   // (--stari, stari: the original model on a dry road, as for a car that has met the rain)
   const v = (o.v || 0) / 3.6; c.vx = v; c.vz = 0;
   for (let g = 1; g <= M.gears.length; g++) { c.gear = g; if (v / M.rw * M.gears[g - 1] * M.final * 9.5493 < M.redline * 0.9) break; }
   c._a1 = (C.PWR_MULT || 1.75) * M.kw * 1000 * 0.88 / M.mass;   // a full pedal's power per kg at the wheels (W/kg; the game's own engine formula): at speed v it gives _a1 / v m/s^2
@@ -516,15 +518,16 @@ function search(id, tid, o) {
   return { najboljsi: best, najboljsiLeteci: bestF, poskusi: tried };
 }
 
-// ---------------------------------------------------------------- races with rivals (the AI and its profile as they are)
+// ---------------------------------------------------------------- races with rivals (the AI and its profiles as the game has them)
 // o.assist: the player's level of the aid (the default: visoka, the game's own and the rivals'); o.slog: the sliding style;
 // o.tezavnost: the difficulty (0 lahka, 1 srednja: the game's default, 2 težka); o.mesto: the player's place on the grid (the default:
 // the last); o.tipke: the player's autopilot on the buttons. Two trials, neither changes the game's code:
 //   o.cistIgralec { kL, kB }: the player's autopilot drives by its own clean profile (found by the laps' search: a driver who knows
 //     where this car's limit is), the rivals and their profile as they are. The profile is made by a race of its own (the same options
 //     as the laps' search) and given to the player's car alone
-//   o.kL, o.kB: every car's profile scaled by the race's own options (aiLatA, aiBrakeA): what the rivals would do if their plan
-//     matched the new grip
+//   o.kL, o.kB: the race's options (aiLatA, aiBrakeA) scaled, and with them every profile: the race's (the player's autopilot) and the
+//     rivals' own (Race._prof, nv1Prof). Made when the rivals still drove the race's profile: what they would do if it matched the new grip
+// o.pred, o.po (race, k): a caller's look before and after each step (tools/nova/v1-tekmeci.js); the race is the same
 function aiRace(id, tid, o) {
   o = o || {}; const nAI = o.nAI == null ? 7 : o.nAI, nLaps = o.nLaps || 5, lv = o.assist == null ? 2 : o.assist, dif = o.tezavnost == null ? 1 : o.tezavnost, def = C.TRACKS.find(d => d.id === tid);
   let own = null;
@@ -534,8 +537,9 @@ function aiRace(id, tid, o) {
   Math.random = seeded(64);
   const T = new C.Track(def), opts = { numAI: nAI, playerGrid: o.mesto || nAI + 1, laps: nLaps, playerModel: MODEL(id), assist: lv, seed: 9, difficulty: dif, damage: 2, phys: 'nova' };
   if (o.slog) opts.playerSlide = 1; if (o.kL) opts.aiLatA = C.CSK.aiLatA * o.kL; if (o.kB) opts.aiBrakeA = C.CSK.aiBrakeA * o.kB;
-  const race = new C.Race(T, opts); if (OLD) for (const c of race.cars) if (c.nv1) c.nv1.lat = 1;
-  const P = race.player;
+  const race = new C.Race(T, opts); if (OLD) { for (const c of race.cars) if (c.nv1) c.nv1.lat = 1; if (race._nv1V) race._prof(); }   // (--stari: the rivals
+  // back on the race's own profile too, as the game puts a car that has met the rain: Race._prof)
+  const P = race.player, nOwn = race._nv1V ? race._nv1V.size : 0;   // (the rivals on a profile of their own car: Race._prof)
   if (own) { const cur = P.vprof || race.vprof; if (!cur || cur.length !== own.length) return { vozilo: id, proga: tid, ni: 'profil igralca ni enake dolzine' }; P.vprof = own; }
   race.start();
   const W = race.cars.map(c => Object.assign(watch(c), { al: [], dc: [], aMax: 0, dMax: 0, pvx: c.vx, pvz: c.vz, rb: 0, rbMin: 9, rbMax: 0, rbN: 0 })), by = new Map(W.map(s => [s.c, s])), K = o.tipke ? keysNew() : null;
@@ -544,7 +548,8 @@ function aiRace(id, tid, o) {
   for (k = 1; k <= lim; k++) {
     Math.random = seeded(1000 + k);
     if (P.stuckT > 3 || P.wrongT > 3) race.rescue(P);
-    C.aiControl(P, race, DT); if (K) keysDrive(P, K); race.step(DT);
+    if (o.pred) o.pred(race, k);
+    C.aiControl(P, race, DT); if (K) keysDrive(P, K); race.step(DT); if (o.po) o.po(race, k);
     for (const s of W) { const c = s.c; look(s, DT); if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.w)) nan = true;
       if (!c.finished) { const v2 = Math.hypot(c.vx, c.vz), v1 = Math.hypot(s.pvx, s.pvz); s.al.push(v2 > 3 ? Math.abs((s.pvx * c.vz - s.pvz * c.vx) / (v2 * v2) / DT) * v2 : 0); s.dc.push((v1 - v2) / DT);
         if (s.al.length >= w * 2) { s.aMax = Math.max(s.aMax, maxWin(s.al, w).v); s.dMax = Math.max(s.dMax, maxWin(s.dc, w).v); s.al.length = 0; s.dc.length = 0; }
@@ -560,7 +565,7 @@ function aiRace(id, tid, o) {
     resitve: s.resc, zid: s.wall, trkiAvti: s.car, zavrtel: s.spin, izvenS4: s.off4, izvenS4s: r(s.off4T, 1), izvenS2s: r(s.off2T, 1), skoda: r(c.dmg, 2), odstop: !!(c.wreck && c.wreck.dnf) }; });
   const ai = cars.filter(c => !c.igralec), me = cars.find(c => c.igralec), sum = (f) => ai.reduce((a, c) => a + f(c), 0), best = ai.map(c => c.najKrog).filter(x => x != null), fl = ai.map(c => c.letecePovp).filter(x => x != null);
   const R = { vozilo: id, proga: tid, tekmecev: nAI, krogov: nLaps, pomoc: lv, slog: o.slog ? 1 : 0, tezavnost: dif, mestoStart: opts.playerGrid, voznik: K ? 'avtopilot na tipkah' : 'avtopilot',
-    tempoProge: T.def.aiPace || null, profilIgralca: o.cistIgralec ? { kL: o.cistIgralec.kL, kB: o.cistIgralec.kB } : null, profilVseh: o.kL || o.kB ? { kL: o.kL || 1, kB: o.kB || 1 } : null, casSim: r(k * DT, 1), nan,
+    tempoProge: T.def.aiPace || null, profilIgralca: o.cistIgralec ? { kL: o.cistIgralec.kL, kB: o.cistIgralec.kB } : null, profilVseh: o.kL || o.kB ? { kL: o.kL || 1, kB: o.kB || 1 } : null, tekmeciLastniProfil: nOwn, casSim: r(k * DT, 1), nan,
     ai: { koncalo: sum(c => c.koncal ? 1 : 0), resitve: sum(c => c.resitve), zid: sum(c => c.zid), trkiAvti: sum(c => c.trkiAvti), zavrtel: sum(c => c.zavrtel), izven4: sum(c => c.izvenS4), izven4s: r(sum(c => c.izvenS4s), 1), odstopi: sum(c => c.odstop ? 1 : 0),
       najKrogPovp: best.length ? r(mean(best), 2) : null, najKrogMin: best.length ? r(Math.min(...best), 2) : null, letecePovp: fl.length ? r(mean(fl), 2) : null, leteceMin: fl.length ? r(Math.min(...fl), 2) : null, leteceMax: fl.length ? r(Math.max(...fl), 2) : null },
     igralec: me ? { mestoCilj: me.mestoCilj, casCilj: me.casCilj, najKrog: me.najKrog, letecePovp: me.letecePovp, zid: me.zid, trkiAvti: me.trkiAvti, resitve: me.resitve, zavrtel: me.zavrtel, izvenS4s: me.izvenS4s } : null,
@@ -580,7 +585,7 @@ function head() {
       krogi: 'stojeci krog + 5 letecih krogov zapored, sam na progi; stopnje ' + STOPNJE.map(i => AN[i]).join(', ') + '; slogi ' + SLOGI.map(i => SN[i]).join(', '), proge: PROGE,
       voznik: 'avtopilot igre (aiControl), enak za obe razlicici; "na tipkah": isti avtopilot, njegove roke na tipkah (tipka volana se menja najhitreje vsakih ' + KEY_T + ' korakov, pedala pritisnjena ali spuscena)',
       mrezaProfila: { kL: GRID_L, kB: GRID_B }, motnja: 'nakljucna pocasna napaka volana do +-0.08 polnega zasuka, semena 1-3',
-      ai: 'dirka 5 krogov, 7 tekmecev (AI in njihov profil hitrosti nespremenjena); igralec: avtopilot igre s stopnjo visoka; osnova: tezavnost srednja (privzeta), start z zadnjega mesta',
+      ai: 'dirka 5 krogov, 7 tekmecev (voznja AI nespremenjena; profil tekmecev pri novi fiziki na suhem lasten: Race._prof, nv1Prof); igralec: avtopilot igre s stopnjo visoka; osnova: tezavnost srednja (privzeta), start z zadnjega mesta',
       stari: OLD ? 'vsi avti drzani na izvirnem modelu (--stari): stevilke morajo biti enake kot na main' : 'ne' },
     vozila: IDS.map(id => { const M = MODEL(id); return { id, vrsta: KIND(id), cat: M.cat, pogon: M.drive, masa: M.mass, kW: M.kw }; }) };
 }

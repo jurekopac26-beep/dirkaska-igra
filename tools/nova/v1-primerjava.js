@@ -165,12 +165,13 @@ for (const part of ['krogi', 'tipke']) { const A = pick(P, part), B = pick(Q, pa
 const dirke = [], dirkePovzetek = [];
 for (const [tag, V] of VERS) for (const R of V.ai || []) { if (R.ni) { dirkePovzetek.push({ razlicica: tag, vozilo: R.vozilo, proga: R.proga, varianta: R.razlicica, ni: R.ni }); continue; }
   for (const c of R.avti) dirke.push(Object.assign({ razlicica: tag, vozilo: R.vozilo, proga: R.proga, varianta: R.razlicica, tezavnost: R.tezavnost, mestoIgralca: R.mestoStart }, c, { krogi: c.krogi.join(' '), profil: c.profil ? c.profil.povpKmh : null }));
-  const me = R.igralec || {}, ai = R.ai || {};
+  const me = R.igralec || {}, ai = R.ai || {}, dmg = (R.avti || []).filter(c => !c.igralec && c.skoda != null).map(c => c.skoda * 100), dmgMe = (R.avti || []).find(c => c.igralec && c.skoda != null);   // (damage 0..1 in the raw files; here in %)
   dirkePovzetek.push({ razlicica: tag, vozilo: R.vozilo, vrsta: KIND[R.vozilo], proga: R.proga, varianta: R.razlicica, tezavnost: R.tezavnost, mestoStart: R.mestoStart, voznik: R.voznik, profilIgralca: R.profilIgralca, profilVseh: R.profilVseh,
     igralecLetece: me.letecePovp, igralecNajKrog: me.najKrog, igralecMesto: me.mestoCilj, aiLetece: ai.letecePovp, aiLeteceMin: ai.leteceMin, aiLeteceMax: ai.leteceMax, aiNajKrog: ai.najKrogMin,
     razlikaIgralecAi: diff(ai.letecePovp, me.letecePovp), razlikaIgralecAiPct: pct(ai.letecePovp, me.letecePovp), razlikaIgralecNajhitrejsiAi: diff(ai.leteceMin, me.letecePovp),
     aiKoncalo: ai.koncalo, tekmecev: R.tekmecev, aiOdstopi: ai.odstopi, aiResitve: ai.resitve, aiZid: ai.zid, aiTrkiAvti: ai.trkiAvti, aiZavrtel: ai.zavrtel, aiIzven4: ai.izven4, aiIzven4s: ai.izven4s,
-    igralecZid: me.zid, igralecTrki: me.trkiAvti, igralecResitve: me.resitve, igralecZavrtel: me.zavrtel, nan: R.nan }); }
+    aiSkodaPovp: dmg.length ? r(mean(dmg), 1) : null, aiSkodaMax: dmg.length ? r(Math.max(...dmg), 1) : null, aiSkoda10: dmg.filter(x => x >= 10).length,
+    igralecZid: me.zid, igralecTrki: me.trkiAvti, igralecResitve: me.resitve, igralecZavrtel: me.zavrtel, igralecSkoda: dmgMe ? r(dmgMe.skoda * 100, 1) : null, tekmeciLastniProfil: R.tekmeciLastniProfil == null ? null : R.tekmeciLastniProfil, nan: R.nan }); }
 
 // ---------------------------------------------------------------- the drift levels
 const drsenje = [], drsenjePovzetek = [];
@@ -210,7 +211,10 @@ let stari = null;
 if (S) { const out = { n: 0, razlike: [] }, skip = ['stariModel', 'datum', 'trajanjeS', 'iskanje', 'casSim'];
   for (const part of ['ravnina', 'enakost']) if (S[part]) for (const id of Object.keys(S[part])) cmpDeep(P[part] && P[part][id], S[part][id], part + '.' + id, out, skip);
   for (const part of ['krogi', 'tipke']) for (const E of S[part] || []) { const A = (P[part] || []).find(x => key(x) === key(E)); cmpDeep(A, E, part + '.' + key(E), out, skip); }
-  stari = { primerjanihStevil: out.n, razlik: out.razlike.length, razlike: out.razlike.slice(0, 50), enako: out.razlike.length === 0, glave: S.glave }; }
+  const aiKey = (E) => [E.razlicica, E.vozilo, E.proga].join('|');   // (the races with rivals: one for each version, car and track)
+  for (const E of S.ai || []) { const A = (P.ai || []).find(x => aiKey(x) === aiKey(E)); cmpDeep(A, E, 'ai.' + aiKey(E), out, skip); }
+  const deli = ['ravnina', 'enakost', 'krogi', 'tipke', 'ai'].filter(k => S[k] && Object.keys(S[k]).length);
+  stari = { primerjanihStevil: out.n, razlik: out.razlike.length, razlike: out.razlike.slice(0, 50), enako: out.razlike.length === 0, deli, glave: S.glave }; }
 
 // ---------------------------------------------------------------- the files
 fs.mkdirSync(OUTDIR, { recursive: true });
@@ -244,12 +248,12 @@ md.push('', '\\* najboljši profil leži na robu iskalne mreže (bočno 0,25 ali
 md.push('## Krogi: posamezni časi (s), profil igre in najboljši čist profil', '', '| različica | vozilo | proga | voznik | vožnja | stoječi | 1 | 2 | 3 | 4 | 5 | čist |', '|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|');
 for (const [tag, V] of VERS) for (const part of ['krogi', 'tipke']) for (const E of V[part] || []) for (const [kind, x] of [['profil igre', E.profilIgre], ['najboljši čist', E.najboljsiCist]]) { if (!x) continue; const k = x.krogi || [];
   md.push('| ' + [tag, E.vozilo, E.proga, E.voznik, kind + (kind !== 'profil igre' ? ' ' + x.profilBocno + '/' + x.profilZavore : ''), f(k[0], 3), f(k[1], 3), f(k[2], 3), f(k[3], 3), f(k[4], 3), f(k[5], 3), x.cist ? 'da' : 'ne'].join(' | ') + ' |'); }
-md.push('', '## Dirke s tekmeci (7 tekmecev, 5 krogov; AI in njegov profil nespremenjena)', '', 'Leteči krogi so krogi 2–5. Težave AI so vsote vseh sedmih tekmecev: končalo/tekmecev, odstopi (uničen avto), dotiki zidu, trki z avti, zavrteli, sekunde s štirimi kolesi zunaj ceste.', '',
-  '| vozilo | proga | varianta | prej: igralec / AI leteči | prej: igralec − AI | potem: igralec / AI leteči | potem: igralec − AI | prej / potem: mesto | prej AI: končalo, odstopi, zid, trki, zavrteli, izven 4 (s) | potem AI: končalo, odstopi, zid, trki, zavrteli, izven 4 (s) |', '|---|---|---|---|---:|---|---:|---|---|---|');
-const aiProb = (x) => x.tekmecev == null ? '—' : [x.aiKoncalo + '/' + x.tekmecev, x.aiOdstopi, x.aiZid != null ? f(x.aiZid, 1) : '—', f(x.aiTrkiAvti, 1), x.aiZavrtel, f(x.aiIzven4s, 1)].join(', ');
+md.push('', '## Dirke s tekmeci (7 tekmecev, 5 krogov; vožnja AI nespremenjena, profil tekmecev pri novi fiziki na suhem lasten)', '', 'Leteči krogi so krogi 2–5. Težave AI so vsote vseh sedmih tekmecev: končalo/tekmecev, odstopi (uničen avto), dotiki zidu, trki z avti, zavrteli, sekunde s štirimi kolesi zunaj ceste; nato škoda tekmecev (povprečje na tekmeca / največja, v %). Škoda igralca je v zadnjem stolpcu.', '',
+  '| vozilo | proga | varianta | prej: igralec / AI leteči | prej: igralec − AI | potem: igralec / AI leteči | potem: igralec − AI | prej / potem: mesto | prej AI: končalo, odstopi, zid, trki, zavrteli, izven 4 (s); škoda | potem AI: končalo, odstopi, zid, trki, zavrteli, izven 4 (s); škoda | prej / potem: škoda igralca (%) |', '|---|---|---|---|---:|---|---:|---|---|---|---|');
+const aiProb = (x) => x.tekmecev == null ? '—' : [x.aiKoncalo + '/' + x.tekmecev, x.aiOdstopi, x.aiZid != null ? f(x.aiZid, 1) : '—', f(x.aiTrkiAvti, 1), x.aiZavrtel, f(x.aiIzven4s, 1)].join(', ') + (x.aiSkodaPovp == null ? '' : '; ' + f(x.aiSkodaPovp, 1) + ' / ' + f(x.aiSkodaMax, 0) + ' %');
 const vsAi = (x) => x.razlikaIgralecAi == null ? '—' : sg(x.razlikaIgralecAi) + ' s (' + sg(x.razlikaIgralecAiPct, 1) + ' %)';
 for (const b of dirkePovzetek.filter(x => x.razlicica === 'potem')) { const a = dirkePovzetek.find(x => x.razlicica === 'prej' && x.vozilo === b.vozilo && x.proga === b.proga && x.varianta === b.varianta) || {};
-  md.push('| ' + [b.vozilo, b.proga, b.varianta, f(a.igralecLetece) + ' / ' + f(a.aiLetece), vsAi(a), f(b.igralecLetece) + ' / ' + f(b.aiLetece), vsAi(b), f(a.igralecMesto, 0) + ' / ' + f(b.igralecMesto, 0), aiProb(a), aiProb(b)].join(' | ') + ' |'); }
+  md.push('| ' + [b.vozilo, b.proga, b.varianta, f(a.igralecLetece) + ' / ' + f(a.aiLetece), vsAi(a), f(b.igralecLetece) + ' / ' + f(b.aiLetece), vsAi(b), f(a.igralecMesto, 0) + ' / ' + f(b.igralecMesto, 0), aiProb(a), aiProb(b), f(a.igralecSkoda, 0) + ' / ' + f(b.igralecSkoda, 0)].join(' | ') + ' |'); }
 md.push('', '## Pomoč pri driftu: povzetek po stopnjah (na tipkah, ravna ploskev)', '', '| vozilo | slog | stopnja | plin 70: rep najv. / drži (prej → potem) | držanje 70: s v pasu 12–35° od 6 s (prej → potem) | držanje 110 | ujetje (prej → potem) | 0–100 s |', '|---|---|---|---|---|---|---|---|');
 for (const x of drsenjePovzetek) { const a = x.prej || {}, b = x.potem || {};
   md.push('| ' + [x.vozilo, x.slog, x.stopnja, f(a.plin70Rep, 1) + ' / ' + f(a.plin70Drzi, 1) + ' → ' + f(b.plin70Rep, 1) + ' / ' + f(b.plin70Drzi, 1) + (b.plin70Zavrtel ? ' (zavrtel)' : ''), f(a.drzanje70Pas) + ' → ' + f(b.drzanje70Pas) + (b.drzanje70Zavrtel ? ' (zavrtel)' : ''),
@@ -258,6 +262,6 @@ md.push('', '## Podlage (pomoč Srednja in Visoka): največji bočni pospešek 6
 for (const x of podlage) md.push('| ' + [x.vozilo, x.pomoc, x.podlaga, f(x.prejBocniG, 3) + ' (' + f(x.prejBocniDelez, 2) + ')', f(x.potemBocniG, 3) + ' (' + f(x.potemBocniDelez, 2) + ')', f(x.prejZavora100M), f(x.potemZavora100M)].join(' | ') + ' |');
 if (flota.length) { md.push('', '## Flota (vsi avti, ki jih igralec lahko izbere; pomoč Srednja)', '', '| avto | vrsta | pogon | bočni 60 prej → potem (g) | bočni 100 prej → potem (g) | 100–0 prej → potem (m) | 0–100 prej → potem (s) |', '|---|---|---|---|---|---|---|');
   for (const x of flota) md.push('| ' + [x.id, x.cat, x.pogon, f(x.prejBocni60, 3) + ' → ' + f(x.potemBocni60, 3), f(x.prejBocni100, 3) + ' → ' + f(x.potemBocni100, 3), f(x.prejZavora100) + ' → ' + f(x.potemZavora100), f(x.prejPospesek100) + ' → ' + f(x.potemPospesek100)].join(' | ') + ' |'); }
-if (stari) md.push('', '## Stari model na veji (`--stari`) proti `main`', '', 'Primerjanih števil: ' + stari.primerjanihStevil + ', razlik: ' + stari.razlik + (stari.enako ? ' – stari model na veji da iste številke kot `main`.' : ' – glej `primerjava.json`, `stari.razlike`.'), '');
+if (stari) md.push('', '## Stari model na veji (`--stari`) proti `main`', '', 'Primerjani deli: ' + stari.deli.join(', ') + '. Primerjanih števil: ' + stari.primerjanihStevil + ', razlik: ' + stari.razlik + (stari.enako ? ' – stari model na veji da iste številke kot `main`.' : ' – glej `primerjava.json`, `stari.razlike`.'), '');
 fs.writeFileSync(path.join(OUTDIR, 'primerjava.md'), md.join('\n') + '\n');
 console.log('zapisano v ' + OUTDIR + ': meritev ' + meritve.length + ', krogov ' + krogi.length + ', dirk ' + dirkePovzetek.length + ', drsenje ' + drsenje.length + ' vrstic' + (stari ? ', stari: ' + stari.razlik + ' razlik od ' + stari.primerjanihStevil : ''));
