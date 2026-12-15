@@ -1,13 +1,14 @@
 """Zürich: what OSM says of the facades of tools/zurich/zurich.json's buildings (bld), each OSM building (a way or a multipolygon; the
 parts left out) matched to the footprint whose centre lies within 4 m of its own, as roof.py: building:colour, roof:colour,
-building:material, building:levels, roof:levels, start_date; the town's quarter each house stands in (OSM's admin_level 10 boundaries, else
+building:material, roof:material, building:levels, roof:levels, start_date; the town's quarter each house stands in (OSM's admin_level 10 boundaries, else
 the nearest quarter's label); the arcades along the streets within 60 m of the route (covered=arcade; a sidewalk covered=yes or under a
 building, tunnel=building_passage: not the passages through a house nor the station's halls).
     python3 -I tools/zurich/facade.py <folder with OSM .osm/.xml extracts of the route>   ->   tools/zurich/zurich-facade.json
 {"q": a digit a bld row (0 other, 1 the old town: Rathaus, Lindenhof; 2 City; 3 Hochschulen; 4 the lakeside of Kreis 8: Mühlebach, Seefeld;
 5 the hill: Hottingen, Fluntern, Hirslanden, Oberstrass), "lv": building:levels a character a bld row (0 untagged, 1-9, a = 10, b = 11 ...),
 "rl": roof:levels as lv, "yr": {bld index: start_date's year}, "col": {bld index: building:colour "rrggbb"}, "rcol": {bld index: roof:colour},
-"mat": {bld index: building:material code: 1 plaster, 2 stone, 3 concrete, 4 brick, 5 glass, 6 wood, 7 metal}, "arc": [[x, z, ...] the
+"mat": {bld index: building:material code: 1 plaster, 2 stone, 3 concrete, 4 brick, 5 glass, 6 wood, 7 metal}, "rmat": {bld index:
+roof:material code: 1 tiles, 2 slate, 3 sheet metal, 4 copper, 5 glass, 6 concrete, tar paper or gravel, 7 grass}, "arc": [[x, z, ...] the
 arcades]}. Data: © OpenStreetMap contributors (ODbL 1.0)."""
 import json, math, os, re, sys
 import xml.etree.ElementTree as ET
@@ -16,6 +17,8 @@ from roof import HERE, radii, centroid
 
 QUARTER = {'Rathaus': 1, 'Lindenhof': 1, 'City': 2, 'Hochschulen': 3, 'Mühlebach': 4, 'Seefeld': 4,
            'Hottingen': 5, 'Fluntern': 5, 'Hirslanden': 5, 'Oberstrass': 5}
+RMAT = {'roof_tiles': 1, 'tiles': 1, 'clay': 1, 'slate': 2, 'metal': 3, 'tin': 3, 'zinc': 3, 'copper': 4, 'glass': 5, 'concrete': 6,
+        'tar_paper': 6, 'gravel': 6, 'asphalt': 6, 'grass': 7, 'plants': 7}
 MAT = {'plaster': 1, 'stucco': 1, 'stone': 2, 'sandstone': 2, 'limestone': 2, 'granite': 2, 'concrete': 3, 'brick': 4, 'glass': 5,
        'wood': 6, 'timber_framing': 6, 'metal': 7, 'steel': 7}
 NAMED = {'white': 'ffffff', 'beige': 'f5f5dc', 'maroon': '800000', 'grey': '808080', 'gray': '808080', 'silver': 'c0c0c0', 'red': 'b03020',
@@ -102,7 +105,7 @@ def main(raw):
         if t.get('type') == 'multipolygon' and 'building' in t:
             outer = [m[1] for m in mem if m[0] == 'way' and m[2] == 'outer' and m[1] in ways]
             if len(outer) == 1: shapes.append(([r for r in ways[outer[0]][0] if r in nodes], t))
-    lv, rl, yr, col, rcol, mat = ['0'] * len(B), ['0'] * len(B), {}, {}, {}, {}
+    lv, rl, yr, col, rcol, mat, rmat = ['0'] * len(B), ['0'] * len(B), {}, {}, {}, {}, {}
     for refs, t in shapes:
         P = [xy(nodes[r]) for r in refs]
         if len(P) > 1 and P[0] == P[-1]: P = P[:-1]
@@ -124,6 +127,7 @@ def main(raw):
         if colour(t.get('building:colour')): col[k] = colour(t['building:colour'])
         if colour(t.get('roof:colour')): rcol[k] = colour(t['roof:colour'])
         if t.get('building:material') in MAT: mat[k] = MAT[t['building:material']]
+        if t.get('roof:material') in RMAT: rmat[k] = RMAT[t['roof:material']]
     # the arcades along the streets
     L = J['line']; L = [(L[i], L[i + 1]) for i in range(0, len(L), 2)]
     near = lambda x, z: min(math.hypot(x - a, z - b) for a, b in L[::5])
@@ -136,10 +140,10 @@ def main(raw):
         if len(P) < 2 or min(near(x, z) for x, z in P) > 60: continue
         arc.append([round(v, 1) for p in P for v in p])
     out = os.path.join(HERE, 'zurich-facade.json')
-    json.dump({'q': ''.join(map(str, q)), 'lv': ''.join(lv), 'rl': ''.join(rl), 'yr': yr, 'col': col, 'rcol': rcol, 'mat': mat, 'arc': arc},
+    json.dump({'q': ''.join(map(str, q)), 'lv': ''.join(lv), 'rl': ''.join(rl), 'yr': yr, 'col': col, 'rcol': rcol, 'mat': mat, 'rmat': rmat, 'arc': arc},
               open(out, 'w'), separators=(',', ':'))
     print('wrote', out, '; quarters', [q.count(v) for v in range(6)], '; levels', len(B) - lv.count('0'), '; roof levels', len(B) - rl.count('0'),
-          '; years', len(yr), '; colours', len(col), '; roof colours', len(rcol), '; materials', len(mat), '; arcades', len(arc))
+          '; years', len(yr), '; colours', len(col), '; roof colours', len(rcol), '; materials', len(mat), '; roof materials', len(rmat), '; arcades', len(arc))
 
 if __name__ == '__main__':
     main(sys.argv[1])

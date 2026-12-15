@@ -267,10 +267,10 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1, the tracks' centres off the line, m (+ right; none: +-1.5)] (the tram's rails in
    the road); lanes [s0, s1, lanes left, right, flags: 1 cycle lane left, 2 right, 4 bus lane left, 16 divided]; cross [s] (the marked crossings); roof: OSM's roof:shape, a digit a bld row (0
    untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py); parts: the landmarks' OSM building:parts [index into marks,
-   min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's benches and drinking fountains
-   within 62 m {bench: [[x, z, angle]], fount: [[x, z, angle]], canopy, hang: the lamps on span wires [[x, z, the street's angle]], sig, boll, bike, plat} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
-   digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), yr: {bld: start_date}, col: {bld:
-   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
+   min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's street furniture
+   within 150 m {bench: [[x, z, angle]], fount: [[x, z, angle]], canopy, hang: the lamps on span wires [[x, z, the street's angle]], sig, boll, bike, plat} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
+   digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), rl: roof:levels as lv, yr: {bld: start_date}, col: {bld:
+   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, rmat: {bld: roof:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
    lanes, width, surface code as roads', flags: 1 one way, 2 bridge, 4 cycle lane left, 8 right, 16 bus lane, 32 service aisle or driveway, lanes
    backward (-1 untagged), [x, z, ...], [the marked crossings, m along]], foot: [0 footway or path, 1 cycleway, 2 steps, width (0 untagged), surface,
    [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width], lamps: [x, z] (within 150 m), trees: [x, z,
@@ -321,7 +321,6 @@ def build_world():
     if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
-    FAC.pop('rl', None)   # (roof:levels: the mansards' attic is drawn anyway)
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {

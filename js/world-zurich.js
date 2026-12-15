@@ -92,6 +92,28 @@
     }, false);
     return { alt, hist, com, gnd };
   }
+  // ---- the roofs (128 px a repeat, tileable; near white, tinted by the roofs' vertex colours): four courses of plain clay tiles (the old
+  // town's beaver tails, their lower ends rounded), each course half a tile along from the one below, in the shadow of the one above at its
+  // top, the tiles a shade apart (weathered, some replaced); one tile plain white (ZRW: where the roofs' chunk puts what has no tiles, the
+  // gable ends, the chimneys, the flat roofs' parapets and gravel). The tiles at 1.6 m a repeat (courses of 0.4 m), the mansards' slate at
+  // 1 m; a sheet-metal or copper roof takes one row of it along the eave, its joints the standing seams (0.5 m) ----
+  const ZRW = [8.5 / 128, 1 - 15.5 / 128], ZRS = 1 - 15.5 / 128;
+  function zhRoofTex() {
+    const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(1240);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const row = j >> 5, y = j & 31, ii = (i + (row & 1) * 8) % S, col = ii >> 4, xi = ii & 15, o = (j * S + i) * 4;
+      let k;
+      if (row === 0 && col === 0) k = y < 3 ? 0.7 : xi === 0 ? 0.8 : 1;   // (the plain tile: ZRW)
+      else {
+        const dx = Math.abs(xi - 7.5) / 8, tip = y > 31 - 5 * dx * dx;   // (the tile's rounded lower end: the course below shows at its corners)
+        k = y < 3 ? 0.62 + y * 0.07 : xi === 0 || tip ? 0.76 : (0.88 + 0.12 * (y - 3) / 24) * (0.93 + 0.12 * crH(col, row, 41)) + (r() - 0.5) * 0.04;
+      }
+      const v = Math.min(255, Math.round(255 * k)); d[o] = v; d[o + 1] = v; d[o + 2] = v; d[o + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  const RUV = [(u, v) => [u / 1.6, v / 1.6], (u, v) => [u, v], (u) => [u / 4, ZRS]];   // (the tiles, the slate, the seams: metres along the eave and up the slope to the texture)
   const flat2 = (fl) => { const p = []; for (let k = 0; k + 1 < fl.length; k += 2) p.push([fl[k], fl[k + 1]]); return p; };
   function obb(pts) {   // the oriented box of a footprint along its longest wall
     let bl = 0, ba = 0, cx = 0, cz = 0; for (const p of pts) { cx += p[0]; cz += p[1]; } cx /= pts.length; cz /= pts.length;
@@ -403,7 +425,7 @@
       }
     });
 
-    const facC = new Chunks(256, true), roofs = new Chunks(256);   // (the walls with windows: tex.facade's, with shutters; the roofs)
+    const facC = new Chunks(256, true), roofs = new Chunks(256, true), rget = (x, z) => { const g = roofs.get(x, z); g.dUV = ZRW; return g; };   // (the walls with windows: tex.facade's, with shutters; the roofs)
     const FA = new Chunks(256, true), FH = new Chunks(256, true), FM = new Chunks(256, true), gfl = new Chunks(256, true), ZF = zhFacadeTex();   // (zhFacadeTex's alt, hist, com, gnd)
     // the arcades along the walls (ZD.fac.arc: OSM's covered=arcade and the covered sidewalks), as segments
     const ARC = []; for (const fl of (ZD.fac && ZD.fac.arc) || []) { const p = flat2(fl); for (let k = 0; k + 1 < p.length; k++) ARC.push([p[k], p[k + 1]]); }
@@ -526,33 +548,84 @@
         g.quadO([a[0], y0 + G0, a[1]], [b[0], y0 + G0, b[1]], [b[0], y0 + H, b[1]], [a[0], y0 + H, a[1]], col, inside, [[0, 0], [bays, 0], [bays, fl], [0, fl]]);
       }
     }
+    // a row of shed dormers (Schleppgauben) on a slope whose eave runs along local x at z = sd * D2, rising ks a metre inwards: at xs, 1.5 m
+    // wide, their fronts 1.5 m high (plaster with a window, fg: the facades' chunk) 0.9 m in from the eave, their roofs at a low pitch back
+    // to the slope (in its tiles: tu), cheeks in the roof's colour; none where the slope is too low or too short for one
+    function shedD(g, fg, P, xs, sd, D2, ks, col, wall, tu) {
+      const df = Math.max(0.8, D2 * 0.15), hw = 1.5, w = 0.75, k2 = 0.27; if (ks < 0.55) return 0;
+      const dm = df + hw / (ks - k2), y0 = ks * df - 0.05, Y = ks * df + hw, ym = ks * dm, zf = sd * (D2 - df), zm = sd * (D2 - dm), cw = col.map(v => v * 0.82);
+      if (dm > D2 - 0.6) return 0;
+      for (const x of xs) {
+        const ci = P(x, (y0 + Y) / 2, sd * (D2 - (df + dm) / 2));
+        fg.quadO(P(x - w, y0, zf), P(x + w, y0, zf), P(x + w, Y, zf), P(x - w, Y, zf), wall, ci, [[0.1, 0.08], [0.9, 0.08], [0.9, 0.92], [0.1, 0.92]]);
+        const zo = sd * (D2 - df + 0.15), u0 = x - w - 0.1, u1 = x + w + 0.1;
+        g.quadO(P(u0, Y, zo), P(u1, Y, zo), P(u1, ym, zm), P(u0, ym, zm), col, P(x, Y - 1, sd * (D2 - df - 0.6)), [tu(u0, 0), tu(u1, 0), tu(u1, dm - df), tu(u0, dm - df)]);
+        for (const e of [-w, w]) g.triO(P(x + e, y0, zf), P(x + e, Y, zf), P(x + e, ym, zm), cw, ci);
+      }
+      return xs.length;
+    }
+    // a gabled roof as World's gable() (the courses from the eave to the ridge a shade apart, the far slope a shade apart, the same chimney
+    // where it had one), its slopes in the roofs' tiles (tu); dorm: a row of shed dormers on both slopes (OSM's roof:levels, the attic lived in)
+    function gableT(g, fg, cx, cy, cz, L, D, h, rot, col, colEnd, tu, dorm) {
+      const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c];
+      const b0 = P(-L / 2, 0, -D / 2), b1 = P(L / 2, 0, -D / 2), b2 = P(L / 2, 0, D / 2), b3 = P(-L / 2, 0, D / 2), r0 = P(-L / 2, h, 0), r1 = P(L / 2, h, 0), inn = [cx, cy + h * 0.3, cz];
+      const hr = rng((Math.round(cx * 10) * 73856093) ^ (Math.round(cz * 10) * 19349663) ^ (Math.round(cy * 10) * 83492791)), col2 = vary(col, hr, 0.08), Ls = Math.hypot(D / 2, h);
+      const n = Math.max(2, Math.min(5, Math.round(Ls / 1.1)));
+      for (const [sd, cc] of [[-1, col], [1, col2]]) for (let k = 0; k < n; k++) {
+        const t0 = k / n, t1 = (k + 1) / n, f = k === 0 ? 0.84 : k === n - 1 ? 0.9 : k % 2 ? 0.94 : 1.03, cb = [cc[0] * f, cc[1] * f, cc[2] * f];
+        g.quadO(P(-L / 2, h * t0, sd * D / 2 * (1 - t0)), P(-L / 2, h * t1, sd * D / 2 * (1 - t1)), P(L / 2, h * t1, sd * D / 2 * (1 - t1)), P(L / 2, h * t0, sd * D / 2 * (1 - t0)), cb, inn,
+          [tu(-L / 2, Ls * t0), tu(-L / 2, Ls * t1), tu(L / 2, Ls * t1), tu(L / 2, Ls * t0)]);
+      }
+      g.triO(b0, b3, r0, colEnd || col, inn); g.triO(b1, r1, b2, colEnd || col, inn);
+      if (L * D > 70 && L > 5 && hr() < 0.6) {   // (gable()'s chimney: on one slope near the ridge, its top black with soot)
+        const lx = (hr() - 0.5) * L * 0.6, sd = hr() < 0.5 ? -1 : 1, t = 0.72, lz = sd * D / 2 * (1 - t), w = 0.55 + hr() * 0.3, br = hr() < 0.5 ? [0.56, 0.31, 0.24] : (colEnd || col).map(v => v * 0.86), q = P(lx, 0, lz);
+        box(g, q[0], cy + h * t - 0.5, q[2], w, 1.5 + h * (1 - t), w, rot, br, [0.17, 0.16, 0.16]);
+      }
+      if (!dorm) return 0;
+      const nd = Math.min(4, Math.floor((L - 2.4) / 3.4)), xs = []; for (let k = 0; k < nd; k++) xs.push((k - (nd - 1) / 2) * (L - 2.4) / Math.max(1, nd));
+      return nd > 0 ? shedD(g, fg, P, xs, -1, D / 2, 2 * h / D, col, dorm, tu) + shedD(g, fg, P, xs, 1, D / 2, 2 * h / D, col2, dorm, tu) : 0;
+    }
     // a hipped roof (Walmdach: the ridge along the longer side, the ends sloped as steeply as the sides; a square one is a pyramid), in
-    // courses of tiles from the eave to the ridge as gable()'s; the far slope and the ends a shade apart
-    function hipR(g, cx, cy, cz, L, D, h, rot, col) {
+    // courses of tiles from the eave to the ridge as gable()'s; the far slope and the ends a shade apart; its slopes in the roofs' tiles (tu);
+    // a chimney as gable()'s on most (hashed); dorm: shed dormers on the long sides where they fit under the hips
+    function hipR(g, cx, cy, cz, L, D, h, rot, col, tu, fg, dorm) {
       if (D > L) { [L, D] = [D, L]; rot += Math.PI / 2; }
+      tu = tu || RUV[0];
       const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + h * 0.3, cz];
       const col2 = vary(col, rng((Math.round(cx * 10) * 73856093) ^ (Math.round(cz * 10) * 19349663)), 0.08), ce = col.map(v => v * 0.95), ce2 = col2.map(v => v * 0.95);
-      const n = Math.max(2, Math.min(4, Math.round(Math.hypot(D / 2, h) / 1.4))), hx = (t) => L / 2 - t * D / 2, hz = (t) => D / 2 * (1 - t);
+      const Ls = Math.hypot(D / 2, h), n = Math.max(2, Math.min(4, Math.round(Ls / 1.4))), hx = (t) => L / 2 - t * D / 2, hz = (t) => D / 2 * (1 - t);
       for (let k = 0; k < n; k++) {
         const t0 = k / n, t1 = (k + 1) / n, f = k === 0 ? 0.84 : k === n - 1 ? 0.9 : k % 2 ? 0.94 : 1.03, sh = (cc) => cc.map(v => v * f);
-        const a0 = hx(t0), a1 = hx(t1), b0 = hz(t0), b1 = hz(t1), y0 = h * t0, y1 = h * t1;
-        g.quadO(P(-a0, y0, -b0), P(a0, y0, -b0), P(a1, y1, -b1), P(-a1, y1, -b1), sh(col), inn);
-        g.quadO(P(-a0, y0, b0), P(a0, y0, b0), P(a1, y1, b1), P(-a1, y1, b1), sh(col2), inn);
-        if (k === n - 1) { g.triO(P(a0, y0, -b0), P(a0, y0, b0), P(a1, y1, 0), sh(ce), inn); g.triO(P(-a0, y0, -b0), P(-a0, y0, b0), P(-a1, y1, 0), sh(ce2), inn); }
-        else { g.quadO(P(a0, y0, -b0), P(a0, y0, b0), P(a1, y1, b1), P(a1, y1, -b1), sh(ce), inn); g.quadO(P(-a0, y0, -b0), P(-a0, y0, b0), P(-a1, y1, b1), P(-a1, y1, -b1), sh(ce2), inn); }
+        const a0 = hx(t0), a1 = hx(t1), b0 = hz(t0), b1 = hz(t1), y0 = h * t0, y1 = h * t1, v0 = Ls * t0, v1 = Ls * t1;
+        const us = [tu(-a0, v0), tu(a0, v0), tu(a1, v1), tu(-a1, v1)], ue = [tu(-b0, v0), tu(b0, v0), tu(b1, v1), tu(-b1, v1)];
+        g.quadO(P(-a0, y0, -b0), P(a0, y0, -b0), P(a1, y1, -b1), P(-a1, y1, -b1), sh(col), inn, us);
+        g.quadO(P(-a0, y0, b0), P(a0, y0, b0), P(a1, y1, b1), P(-a1, y1, b1), sh(col2), inn, us);
+        if (k === n - 1) { g.triO(P(a0, y0, -b0), P(a0, y0, b0), P(a1, y1, 0), sh(ce), inn, sh(ce), sh(ce), ue[0], ue[1], tu(0, v1)); g.triO(P(-a0, y0, -b0), P(-a0, y0, b0), P(-a1, y1, 0), sh(ce2), inn, sh(ce2), sh(ce2), ue[0], ue[1], tu(0, v1)); }
+        else { g.quadO(P(a0, y0, -b0), P(a0, y0, b0), P(a1, y1, b1), P(a1, y1, -b1), sh(ce), inn, [ue[0], ue[1], ue[2], ue[3]]); g.quadO(P(-a0, y0, -b0), P(-a0, y0, b0), P(-a1, y1, b1), P(-a1, y1, -b1), sh(ce2), inn, [ue[0], ue[1], ue[2], ue[3]]); }
       }
+      if (L * D > 70 && L > 5 && crH(cx, cz, 35) < 0.6) {   // a chimney as gable()'s (on one long slope near the ridge)
+        const t = 0.72, sd = crH(cx, cz, 36) < 0.5 ? -1 : 1, lx = (crH(cx, cz, 37) - 0.5) * 2 * Math.max(0, hx(t) - 0.6), w = 0.55 + crH(cx, cz, 38) * 0.3, q = P(lx, 0, sd * hz(t));
+        box(g, q[0], cy + h * t - 0.5, q[2], w, 1.5 + h * (1 - t), w, rot, crH(cx, cz, 39) < 0.5 ? [0.56, 0.31, 0.24] : col.map(v => v * 0.86), [0.17, 0.16, 0.16]);
+      }
+      if (!dorm || !fg) return 0;
+      const ks = 2 * h / D, dm = Math.max(0.8, D / 2 * 0.15) + 1.5 / Math.max(0.3, ks - 0.27), span = 2 * hx(Math.min(1, dm / (D / 2))) - 1.8, nd = Math.min(4, Math.floor(span / 3.4)), xs = [];
+      for (let k = 0; k < nd; k++) xs.push((k - (nd - 1) / 2) * span / nd);
+      return nd > 0 ? shedD(g, fg, P, xs, -1, D / 2, ks, col, dorm, tu) + shedD(g, fg, P, xs, 1, D / 2, ks, col2, dorm, tu) : 0;
     }
     // a mansard roof (the town's blocks of the 19th century): a steep lower slope (the attic storey, ~2.8 m) with a row of dormers on the
-    // long sides (their fronts plaster with a window, fg: the facades' chunk), and a low hipped roof over it
-    function mansR(g, fg, cx, cy, cz, L, D, rot, col, wall) {
+    // long sides (their fronts plaster with a window, fg: the facades' chunk), and a low hipped roof over it; the slopes in the roofs'
+    // texture (tu: the mansards' slate, or the tiles or seams by OSM)
+    function mansR(g, fg, cx, cy, cz, L, D, rot, col, wall, tu) {
       if (D > L) { [L, D] = [D, L]; rot += Math.PI / 2; }
+      tu = tu || RUV[1];
       const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [cx + lx * c - lz * s, cy + ly, cz + lx * s + lz * c], inn = [cx, cy + 1, cz];
-      const m = Math.min(1.1, D * 0.12), h1 = 2.8, lo = col.map(v => v * 0.96), lo2 = col.map(v => v * 0.9), lx = L / 2, lz = D / 2;
-      g.quadO(P(-lx, 0, -lz), P(lx, 0, -lz), P(lx - m, h1, -lz + m), P(-lx + m, h1, -lz + m), lo, inn);
-      g.quadO(P(-lx, 0, lz), P(lx, 0, lz), P(lx - m, h1, lz - m), P(-lx + m, h1, lz - m), lo2, inn);
-      g.quadO(P(lx, 0, -lz), P(lx, 0, lz), P(lx - m, h1, lz - m), P(lx - m, h1, -lz + m), lo2, inn);
-      g.quadO(P(-lx, 0, -lz), P(-lx, 0, lz), P(-lx + m, h1, lz - m), P(-lx + m, h1, -lz + m), lo, inn);
-      hipR(g, cx, cy + h1, cz, L - 2 * m, D - 2 * m, Math.min(2.2, (D / 2 - m) * 0.4), rot, col);
+      const m = Math.min(1.1, D * 0.12), h1 = 2.8, lo = col.map(v => v * 0.96), lo2 = col.map(v => v * 0.9), lx = L / 2, lz = D / 2, Lm = Math.hypot(m, h1);
+      const ul = [tu(-lx, 0), tu(lx, 0), tu(lx - m, Lm), tu(-lx + m, Lm)], ue = [tu(-lz, 0), tu(lz, 0), tu(lz - m, Lm), tu(-lz + m, Lm)];
+      g.quadO(P(-lx, 0, -lz), P(lx, 0, -lz), P(lx - m, h1, -lz + m), P(-lx + m, h1, -lz + m), lo, inn, ul);
+      g.quadO(P(-lx, 0, lz), P(lx, 0, lz), P(lx - m, h1, lz - m), P(-lx + m, h1, lz - m), lo2, inn, ul);
+      g.quadO(P(lx, 0, -lz), P(lx, 0, lz), P(lx - m, h1, lz - m), P(lx - m, h1, -lz + m), lo2, inn, ue);
+      g.quadO(P(-lx, 0, -lz), P(-lx, 0, lz), P(-lx + m, h1, lz - m), P(-lx + m, h1, -lz + m), lo, inn, ue);
+      hipR(g, cx, cy + h1, cz, L - 2 * m, D - 2 * m, Math.min(2.2, (D / 2 - m) * 0.4), rot, col, tu);
       const nd = Math.min(6, Math.floor((L - 2 * m - 1) / 3.4)), y0 = 0.45, y1 = 2.15, zf = lz - m * y0 / h1 + 0.02, zb = lz - m * y1 / h1, w = 0.75;
       if (nd < 1 || m < 0.5) return;
       for (const sd of [-1, 1]) for (let k = 0; k < nd; k++) {
@@ -603,6 +676,9 @@
     const FAC = ZD.fac || {}, FQ = FAC.q || '', FLV = FAC.lv || '', FY = FAC.yr || {}, FCOL = FAC.col || {}, FRC = FAC.rcol || {}, FMAT = FAC.mat || {};
     const hexC = (h) => /^[0-9a-f]{6}$/i.test(h || '') ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255) : null;
     const lvOf = (n) => { const c = FLV[n] || '0'; return c >= 'a' ? c.charCodeAt(0) - 87 : +c; };
+    // the roofs by OSM too: roof:material (ZD.fac.rmat: 1 tiles, 2 slate, 3 sheet metal, 4 copper) and roof:levels (ZD.fac.rl, as lv: the attic
+    // lived in, its shed dormers, the roof as high as its storeys need)
+    const FRL = FAC.rl || '', FRM = FAC.rmat || {}, rlOf = (n) => { const c = FRL[n] || '0'; return c >= 'a' ? c.charCodeAt(0) - 87 : +c; };
     const PALS = [
       [[0.96, 0.95, 0.9], [0.96, 0.92, 0.8], [0.95, 0.9, 0.74], [0.92, 0.88, 0.82], [0.9, 0.9, 0.86], [0.94, 0.86, 0.78]],   // the hill: white, cream, light yellow, light grey, a pale salmon
       [[0.92, 0.78, 0.52], [0.95, 0.86, 0.66], [0.94, 0.75, 0.62], [0.95, 0.84, 0.8], [0.8, 0.86, 0.74], [0.86, 0.86, 0.84], [0.96, 0.95, 0.92],
@@ -620,7 +696,7 @@
       if (q === 4) return kind === 5 ? 3 : h < 0.75 ? 2 : 0;   // the lake (Mühlebach, Seefeld: Utoquai's blocks)
       return h < 0.65 ? 0 : 1;   // the hill (Hottingen, Fluntern, Hirslanden, Oberstrass)
     };
-    const FS = [facC, FA, FH, FM], nSty = [0, 0, 0, 0]; let nCol = 0, nLv = 0, nRc = 0;
+    const FS = [facC, FA, FH, FM], nSty = [0, 0, 0, 0]; let nCol = 0, nLv = 0, nRc = 0, nRl = 0, nRm = 0, nDorm = 0; const nTk = [0, 0, 0];
     const outOf = new Map(ZD.out.map(([k, fl]) => [k, flat2(fl)]));
     const BH = new Map(), BHC = 24;   // the footprints built, hashed (where the street trees and the poles may not stand)
     const bhPush = (pts) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -686,14 +762,24 @@
       if (oc) nCol++; if (lv) nLv++; nSty[st]++;
       y0 -= 0.2; wallsOf(fg, pts, y0, H, col, kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4, gf, lv);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
-      const big = area > 900 || kind === 5 && area > 500, rg = roofs.get(bx, bz), rs = roofOf(n, bx, bz, big, small, kind);
+      const big = area > 900 || kind === 5 && area > 500, rg = rget(bx, bz), rs = roofOf(n, bx, bz, big, small, kind);
       if (rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz)) nFlatP++;
       else if (rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
-      else { const orc = hexC(FRC[n]), rc = orc ? orc.map((v, i) => (v + RF[0][i]) / 2) : st === 2 && rs === 3 && crH(bx, bz, 33) < 0.7 ? vary(RF[4], R, 0.03) : RF[Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length))], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12));
+      else { const orc = hexC(FRC[n]), slM = !orc && st === 2 && rs === 3 && crH(bx, bz, 33) < 0.7, ri = orc || slM ? -1 : Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length));
+        let rc = orc ? orc.map((v, i) => (v + RF[0][i]) / 2) : slM ? vary(RF[4], R, 0.03) : RF[ri], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12)), gh = Math.min(8, o.W * (0.38 + hk * 0.12));
+        // the roof's covering (tk: 0 the tiles, 1 slate, 2 sheet metal's standing seams): OSM's roof:material where tagged, else as its colour (the
+        // 19th century's mansards in slate, the copper green in seams, the rest in plain tiles: Zürich's roofs are tiled but for the Gründerzeit's mansards)
+        let tk = slM || ri === 4 ? 1 : ri === 5 ? 2 : 0; const rm = FRM[n] || 0, rl = rlOf(n);
+        if (rm) { nRm++; if (rm === 1) { if (tk) rc = RF[Math.floor(crH(bx, bz, 14) * 4)]; tk = 0; } else if (rm === 2) { if (!orc) rc = RF[4]; tk = 1; } else if (rm === 3 || rm === 4) { if (!orc) rc = rm === 4 ? RF[5] : [0.56, 0.58, 0.6]; tk = 2; } }
+        // the attic: OSM's roof:levels (its storeys under the roof: the roof as high as they need, ~2.7 m each, a row of shed dormers); in the old
+        // town (OSM's quarters of the Altstadt) half of the old houses untagged with dormers too (Približki)
+        if (rl) { nRl++; const hr = Math.min(Math.min(o.L, o.W) * 0.62, rl * 2.7 + 0.4); rh = Math.max(rh, hr); gh = Math.max(gh, Math.min(o.W * 0.62, rl * 2.7 + 0.4)); }
+        const dorm = (rl >= 1 || q === 1 && st === 1 && crH(bx, bz, 34) < 0.5) && !small ? col : null;
         if (orc) nRc++;   // (OSM's roof:colour: its 'maroon' halfway to the tiles' red brown, the plain name's colour too bright for a tile)
-        if (rs === 2 || rs === 5) hipR(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, rh, o.ang, rc);
-        else if (rs === 3) mansR(rg, fg, o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, o.ang, rc, col);
-        else gable(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, Math.min(8, o.W * (0.38 + hk * 0.12)), o.ang, rc, col); }
+        nTk[tk]++;
+        if (rs === 2 || rs === 5) nDorm += hipR(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, rh, o.ang, rc, RUV[tk], fg, dorm);
+        else if (rs === 3) mansR(rg, fg, o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, o.ang, rc, col, RUV[tk]);
+        else nDorm += gableT(rg, fg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, gh, o.ang, rc, col, RUV[tk], dorm); }
       nRoof[rs]++;
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
@@ -702,18 +788,18 @@
     let nPart = 0;
     for (const [k, h0, h1, rs, rh, fl] of ZD.parts || []) {
       const m = marks.find(q => q.k === k), P = cleanP(flat2(fl)); if (!m || m.y0 == null || P.length < 3) continue;
-      const o = obb(P), y = m.y0, eave = h1 - (rs && rs !== 4 ? rh : 0), col = [0.92, 0.88, 0.77], RC = [0.42, 0.44, 0.47], rg = roofs.get(o.x, o.z);
+      const o = obb(P), y = m.y0, eave = h1 - (rs && rs !== 4 ? rh : 0), col = [0.92, 0.88, 0.77], RC = [0.42, 0.44, 0.47], rg = rget(o.x, o.z);
       if (eave - h0 > 0.25) wallsOf(FH.get(o.x, o.z), P, y + h0, eave - h0, col, 4.6, h0 < 0.5 ? 2 : -1, 0);
-      if (rs === 3) mansR(rg, FH.get(o.x, o.z), o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, o.ang, RC, col);
-      else if (rs === 2 || rs === 5) hipR(rg, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC);
-      else if (rs === 1) gable(rg, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC, col);
+      if (rs === 3) mansR(rg, FH.get(o.x, o.z), o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, o.ang, RC, col, RUV[1]);
+      else if (rs === 2 || rs === 5) hipR(rg, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC, RUV[1]);
+      else if (rs === 1) gableT(rg, null, o.x, y + eave, o.z, o.L + 0.3, o.W + 0.3, rh, o.ang, RC, col, RUV[1]);
       else capP(rg, P, y + h1, [0.62, 0.61, 0.58]);
       nPart++;
     }
     const fMat = (t) => hjCutMat(new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), cut), matB = hjCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
     for (const t of [ZF.alt, ZF.hist, ZF.com, ZF.gnd]) { ownTex(t); out.winMaps.push(t); }   // (their windows lit at night: Render's litWindows)
     facC.addTo(root, fMat(tex.facade), true, true); FA.addTo(root, fMat(ZF.alt), true, true); FH.addTo(root, fMat(ZF.hist), true, true); FM.addTo(root, fMat(ZF.com), true, true);
-    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, matB, true, true);
+    gfl.addTo(root, fMat(ZF.gnd), true, true); roofs.addTo(root, fMat(ownTex(zhRoofTex())), true, true);
 
     /* ---- the side streets: OSM's whole (tools/zurich/side.py, ZD.side: within 230 m of the line, each on to 250 m, so none ends in the open
        where the chase camera sees it; user 15. 12.), drawn as the race's road is: the race's asphalt (its material, its colour), OSM's setts and
@@ -1230,7 +1316,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
