@@ -7793,12 +7793,12 @@ const Garage3D = (function () {
     if (wing && !toss && wing.bare) {   // (the other arm's hand beside the wing's end, as near the lid as it gets (a long car's lid beyond the ring's end: before it); the caps where the lid is, by its middle on a narrow tail)
       const span = Math.max(hs.x, hs.z), zl = clamp(span * 0.55, 0.12, K.hw * 0.75), sH = wing.h ? -1 : 1, f0 = rayAll.far, NH = { k: 40 }, hx = clamp(S.p.x, ARM.x0 + 0.06, ARM.x1 - 0.06); rayAll.camera = camera;
       for (const th of [0, 0.25, 0.5, 0.75, 1]) { if (wing.pose) break;
-        for (const dz of [0.16, 0.3, 0.45]) { const tip = new V3(hx, S.p.y + 0.24, sH * (span + dz)), q = poseAt(wing.h, wing.tool, tip, [0, -Math.cos(th), -sH * Math.sin(th)], th ? null : -sH * Math.PI / 2);
+        for (const dz of [0.16, 0.3, 0.45]) { const tip = new V3(hx, S.p.y + 0.24, TTD.z + sH * (span + dz)), q = poseAt(wing.h, wing.tool, tip, [0, -Math.cos(th), -sH * Math.sin(th)], th ? null : -sH * Math.PI / 2);
           if (q && clearOf(G, tip, q.s, NH)) { q.tip = tip; wing.pose = q; break; } } }
       const y0 = Math.max(S.p.y + 0.6, K.top + G.position.y + 0.15);
-      if (wing.pose) for (const sz of [1, -1]) for (const f of [1, 0.75, 0.5, 0.3]) { rayAll.set(new V3(S.p.x, y0, sz * zl * f), new V3(0, -1, 0)); rayAll.far = y0 - S.p.y + 0.3;
+      if (wing.pose) for (const sz of [1, -1]) for (const f of [1, 0.75, 0.5, 0.3]) { rayAll.set(new V3(S.p.x, y0, TTD.z + sz * zl * f), new V3(0, -1, 0)); rayAll.far = y0 - S.p.y + 0.3;
         const hit = rayAll.intersectObject(G, true).find(r => r.object.isMesh && r.object.visible); if (!hit || Math.abs(hit.point.y - S.p.y) > 0.3) continue;
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.016, 12), PM.carbonFlat); c.matrixAutoUpdate = false; c.matrix.makeTranslation(S.p.x, hit.point.y + 0.008, sz * zl * f); c.userData.leg = new V3(S.p.x, hit.point.y, sz * zl * f); scene.add(c); wing.caps.push(c); break; }
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.016, 12), PM.carbonFlat); c.matrixAutoUpdate = false; c.matrix.makeTranslation(S.p.x, hit.point.y + 0.008, TTD.z + sz * zl * f); c.userData.leg = new V3(S.p.x, hit.point.y, TTD.z + sz * zl * f); scene.add(c); wing.caps.push(c); break; }
       rayAll.far = f0; }
     // THE EXHAUST by its plan's plate (auspuh): the car up on the lift while the part is fetched; the near arm's wrench at the clamp under the
     // rear bumper (sparks: loosened); the new pipe in under the bumper; the wrench again (tightened); the car down; the engine revved twice
@@ -8072,7 +8072,7 @@ const Garage3D = (function () {
       const ride = (q, F) => { q.matrix.copy(F).premultiply(Tm(DRW.dir.clone().multiplyScalar(-OUT * (1 - EZ.sine(DRW.k[dI]))))); q.matrixWorldNeedsUpdate = true; };
       // roka 2's reach down into the drawer from over the cabinet's back (the rail's end), the old one's spot on the bonnet (beside the
       // seat, inboard: roka 1 lays it there and roka 2 takes it from there)
-      const dIn = (tip) => tip.clone().sub(new V3(tip.x, 3.15, 2.0)).normalize();
+      const dIn = (tip) => tip.clone().sub(new V3(clamp(tip.x, ARM.x0 + 0.1, ARM.x1 - 0.1), 3.15, 2.0 + TTD.z)).normalize();   // (an outer drawer beyond the rail's end: leaning out to it)
       BRG.free = true; poseBridge(); BRG.p.copy(BRG.c); POD.on = true;
       const tN = DN.p.clone().addScaledVector(UP, 2 * GLW.hv(el, np) + 0.007);
       let tO = DO.p.clone().addScaledVector(UP, 2 * GLW.hv(el, lampO) + 0.007);
