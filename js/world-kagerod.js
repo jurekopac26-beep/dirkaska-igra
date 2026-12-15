@@ -121,7 +121,7 @@
     st.river = Math.round(st.river);
     // alders along its banks where the land is open (the woods have their own trees), in clumps with gaps; within 80 m of the road, not
     // inside its barriers (js/world.js's beech, darker)
-    const al = new IChunks(API.nrTreeGeo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), 512), RA = rng(5629);
+    const al = new IChunks(KGS === 'winter' ? kgBare(API.nrTreeGeo(1), KG_TWIG) : API.nrTreeGeo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), 512), RA = rng(5629);   // (bare in winter)
     for (let k = 2; k < n - 2; k += 3) {
       if (RA() < 0.35) continue;
       const sd = RA() < 0.5 ? -1 : 1, o = sd * (BW + 1.2 + RA() * 2.2), x = pts[k][0] + nrm[k][0] * o, z = pts[k][1] + nrm[k][1] * o, q = nrNear(x, z);
@@ -143,7 +143,7 @@
     for (let k = 0; k < b6.length; k += 6) {
       const [x, z, L, W, deg, h] = b6.slice(k, k + 6), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot);
       let y = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) y = Math.min(y, nrGround(x + (a * L * c - b * W * s) / 2, z + (a * L * s + b * W * c) / 2));
-      const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc = ROOF[h > 6 ? 1 : Math.floor(R() * 3)];
+      const wc = h > 6 ? WALL[3] : WALL[Math.floor(R() * 3)], rc0 = ROOF[h > 6 ? 1 : Math.floor(R() * 3)], rc = KGS === 'winter' ? [0.93, 0.94, 0.97] : rc0;   // (in winter: snow on the roofs)
       box(scen.get(x, z), x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
@@ -169,6 +169,82 @@
           c[0] = lerp(c[0], col[0], f * 0.85); c[1] = lerp(c[1], col[1], f * 0.85); c[2] = lerp(c[2], col[2], f * 0.85); }
       } },
   });
+  /* ---- the winter of Skåne (opts.season 'winter', docs/odlocitve.md »Sever v snegu«; the world built again when the season changes:
+     out.paintFor): a thin cover of snow (SMHI: in the south-west of Skåne it lies for short spells only), the fields ploughed in the autumn
+     their dark soil showing through it in the wind-swept patches, the winter wheat white over its rows; the beech woods bare, their crowns a
+     purple-grey haze of twigs, the young beeches of the understorey keeping their dry russet leaves into the spring (marcescence), the
+     birches' twigs red-brown, the spruce blocks dark green under snow (render.js's seasonWorld puts the snow on their tops); the sand of the
+     run-offs and the farms' roofs under snow, no mowing stripes. Render.js's seasonWorld snows the rest over (the grass, the meadows' colours,
+     facing up: ground); the colours chosen here are ones it leaves as they are (dark and grey under its lightness, or red under its hue of
+     soil): docs/proge/kagerod.md, »Zima« ---- */
+  let KGS = 'summer';   // the season the world is painted in: 'winter' or 'summer' (the autumn: render.js's own colours over the summer)
+  const KG_BARE = new Map();   // the trees' winter shapes by their summer ones (once each)
+  function kgBare(g, col) {   // a tree's leaves (its plant-green vertices) as col, their light and shade kept; the trunk as it is
+    if (KG_BARE.has(g)) return KG_BARE.get(g);
+    const w = g.clone(), a = w.attributes.color, c = new THREE.Color(), hsl = {};
+    if (a) { a.array = a.array.slice(); for (let i = 0; i < a.count; i++) { c.setRGB(a.getX(i), a.getY(i), a.getZ(i)); c.getHSL(hsl);
+      if (!(hsl.h > 0.14 && hsl.h < 0.47 && hsl.s > 0.1)) continue;   // (the trunk and the branches: as they are)
+      const k = clamp(0.82 + (hsl.l - 0.2) * 1.2, 0.7, 1.08); a.setXYZ(i, col[0] * k, col[1] * k, col[2] * k); } }
+    KG_BARE.set(g, w); return w;
+  }
+  // the bare beech's twigs (purple-grey, under 0.25 lightness: seasonWorld leaves them), the birch's red-brown (a hue under the soil's), the
+  // young beech's dry leaves (russet, the same)
+  const KG_TWIG = [0.24, 0.21, 0.22], KG_BIRCH = [0.27, 0.215, 0.205], KG_RUSSET = [0.46, 0.2, 0.125];
+  const KG_WOODS_W = {   // the woods in winter: 0 the bare beech, 1 the spruce, 2 the bare birch, 3 the young beech in its dry leaves; 4-7 the far ones
+    n: 4, geo: (k) => { const sp = k % 4, far = k >= 4;
+      return sp === 1 ? API.hjTreeGeo(0, far) : sp === 2 ? kgBare(API.hjTreeGeo(2, far), KG_BIRCH) : kgBare(API.nrTreeGeo(far ? 3 : 1), sp === 3 ? KG_RUSSET : KG_TWIG); },
+    cr: [0.2, 0.26, 0.2, 0.3], p: KG_WOODS.p,   // (the forest floor under the bare crowns less shaded)
+    pick(cl, R, far, x, z) {   // the summer's draws (the woods stay where they were): the beeches under 21 m of the woods, a third of them, the young ones in their leaves
+      const t = KG_WOODS.pick(cl, R, far, x, z);
+      if (t[0] === 0 && cl === 1 && t[1] < 21 * (far ? 1.08 : 1) && API.NR.n3(x * 0.8 + 61, z * 0.8 - 23) < 0.4) { t[0] = 3; t[1] *= 0.55; t[2] = t[1] * 0.9; }
+      return t;
+    },
+  };
+  const KG_SUMMER = {};   // the summer's look, kept while the winter's is on (API.rbLook.kagerod's own fields changed)
+  function kgSeason(LK, winter) {
+    if (!KG_SUMMER.woods) for (const k of ['woods', 'colMod', 'farm', 'mow', 'shirts']) KG_SUMMER[k] = LK[k];
+    if (!winter) { Object.assign(LK, KG_SUMMER); return; }
+    LK.woods = KG_WOODS_W; LK.mow = 1e-3;   // (no mowing stripes on the snow)
+    LK.farm = Object.assign({}, KG_SUMMER.farm, { roof: [0.93, 0.94, 0.97], barnRoof: [0.92, 0.93, 0.96] });   // (the snow on the tiles: the gable ends as built)
+    LK.shirts = [[0.12, 0.2, 0.42], [0.78, 0.12, 0.16], [0.36, 0.38, 0.42], [0.1, 0.34, 0.66], [0.98, 0.8, 0.12], [0.5, 0.36, 0.24], [0.2, 0.3, 0.24], [0.86, 0.86, 0.84]];   // winter coats: navy, red, grey, blue, yellow, brown, dark green, white
+    LK.colMod = (P) => { const sum = KG_SUMMER.colMod(P); return (x, z, c) => {
+      sum(x, z, c);   // (the summer's under it: seasonWorld snows it over)
+      const f = nrLCf(x, z, 2); if (!(f > 0)) return;
+      // the fields: two in three ploughed in the autumn, the soil dark through the snow on the wind-swept ridges (in patches of 4-10 m, the
+      // furrows' runs along the field), the rest winter wheat under the snow, its rows a faint grey-green
+      const crop = P.n1(x * 0.3 + 1200, z * 0.3), pl = crop < 0.66, a = P.n3(x * 0.32 + 15, z * 0.12 - 40), b = P.n5(x * 1.1 - 7, z * 1.1 + 3);
+      if (pl) { const bare = sstep(0.52, 0.7, a * 0.7 + b * 0.3) * f;   // (dark grey-brown soil: under seasonWorld's lightness for grey, it stays)
+        c[0] = lerp(c[0], 0.2, bare); c[1] = lerp(c[1], 0.185, bare); c[2] = lerp(c[2], 0.17, bare); }
+      else { const g = 0.25 * f * sstep(0.4, 0.7, b); c[0] = lerp(c[0], 0.2, g); c[1] = lerp(c[1], 0.22, g); c[2] = lerp(c[2], 0.2, g); }
+    }; };
+  }
+  // after the build, in winter: the run-offs' sand under snow (its picture as seasonWorld's snow, paler), the paddock's buildings' roofs;
+  // the asphalt a touch paler and colder (dry, cold, the dust of the winter on it)
+  let kgSnowTex = null;
+  function kgWinterAfter(out, tex) {
+    if (!kgSnowTex) {
+      const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = rng(5711);
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const n = 0.9 + 0.05 * Math.sin(i * 0.21 + Math.sin(j * 0.11) * 2) * Math.sin(j * 0.19 + i * 0.07) + (R() - 0.5) * 0.08, o = (j * S + i) * 4;
+        d[o] = Math.min(255, 230 * n); d[o + 1] = Math.min(255, 236 * n); d[o + 2] = Math.min(255, 246 * n); d[o + 3] = 255; }
+      g.putImageData(img, 0, 0); kgSnowTex = new THREE.CanvasTexture(cv); kgSnowTex.wrapS = kgSnowTex.wrapT = THREE.RepeatWrapping;
+    }
+    const done = new Set();
+    out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
+      if (done.has(m) || !m.map || m.map !== tex.sand) continue; done.add(m);
+      const t = kgSnowTex.clone(); t.needsUpdate = true; t.repeat.copy(m.map.repeat); t.offset.copy(m.map.offset); t.anisotropy = m.map.anisotropy; out.ownTex.push(t);
+      m.map = t; m.color.setRGB(1.04, 1.05, 1.06); m.needsUpdate = true; } });
+    if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.multiply(new THREE.Color(1.05, 1.06, 1.09));
+  }
+
   World.keep('NR', 'kagerod');   // (its grids kept between its builds; World.build frees the others')
-  World.ext.kagerod = (scene, tex, opts) => World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+  World.ext.kagerod = (scene, tex, opts) => {
+    KGS = opts && opts.season === 'winter' ? 'winter' : 'summer';
+    kgSeason(API.rbLook.kagerod, KGS === 'winter');
+    const out = World.ext.rbring(scene, tex, opts);   // (the shared builder: js/world-rbring.js)
+    if (out) {
+      out.season = KGS; out.paintFor = (s) => (s === 'winter' ? 'winter' : 'summer');   // (built again when the winter comes or goes: render.js worldStale)
+      if (KGS === 'winter') kgWinterAfter(out, tex);
+    }
+    return out;
+  };
 })();
