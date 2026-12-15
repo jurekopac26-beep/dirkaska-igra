@@ -456,7 +456,7 @@
     G.drop(drop); box.classList.toggle('bot', !dw && !!b && b.y < top + h + 8 && b.y + b.h > top);   // (measured where it stands at the top)
     // (a panel of the car tapped (the hood, a door, the boot lid): standing, the menu at the bottom; lying, small at the bottom right, the
     // open panel in sight)
-    const side = !!m.panel || onCar; box.classList.toggle('side', side); if (side) box.classList.remove('bot');   // (upright too: small at the bottom right; the coordination 15. 12.; every part of the car tapped as the door's: the menu never over the car; #382 A, 15. 12.)
+    const side = (!!m.panel || onCar) && innerWidth > innerHeight; box.classList.toggle('side', side); if ((m.panel || onCar) && !side) box.classList.add('bot');   // (upright: across the width at the foot, as it was (the coordination 15. 12.); every part of the car tapped as the door's: the menu never over the car; #382 A, 15. 12.)
   }
   // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
   // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)

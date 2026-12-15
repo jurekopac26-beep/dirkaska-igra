@@ -3990,7 +3990,7 @@ const Garage3D = (function () {
         g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#d79f22'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r - 1, 0, Math.PI * 2); g.stroke(); } }
     { const t = FRONT.price[1] || ''; led(FRA.T1, t, t.endsWith('\u{1FA99}')); }
     const lab = (r, t) => { const [x, y, w, h] = r; g.fillStyle = '#d6dde8'; g.font = 'italic 800 22px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 8); };
-    [FRA.L0, FRA.L1, FRA.L2].forEach((r, i) => lab(r, FRONT.names[i] || '')); lab(FRA.SV, 'SERVICE');   // (before each maquette its car's name)
+    [FRA.L0, FRA.L1, FRA.L2].forEach((r, i) => lab(r, FRONT.names[i] || '')); lab(FRA.SV, typeof Lang !== 'undefined' && Lang.cur === 'en' ? 'SERVICE' : 'SERVIS');   // (before each maquette its car's name)
     drwNames().forEach((t, i) => { const [x, y, w, h] = FRA['D' + i]; g.fillStyle = '#e9eef6'; g.font = 'italic 800 17px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 12); });   // (the drawers' names)
     DRW.tags.forEach((t, i) => { const [x, y, w, h] = FRA['G' + i]; g.fillStyle = '#15181e'; rr(x + 2, y + 2, w - 4, h - 4, 4); g.fill(); g.fillStyle = '#e4e9f0'; g.font = '800 14px Roboto, Arial, sans-serif'; g.fillText(t, x + w / 2, y + h / 2 + 1, w - 10); });   // (the parts' tags)
     if (FRONT.tex) FRONT.tex.needsUpdate = true;
