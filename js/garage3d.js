@@ -8694,17 +8694,29 @@ const Garage3D = (function () {
     return c;
   }
   const thumb = (spec, w, h, o) => thumbCanvas(spec, w, h, o).toDataURL('image/png');
-  // (N12: a part option's own picture for its menu tile: option n of element el as the car draws it (Render.deliMesh; a car with no kit:
-  // the Kolibri's part in this car's colour), of a pair the near one, of the wheels' parts one wheel; null: nothing to draw (the icon stays))
+  // (N12: a part option's own picture for its menu tile: option n of element el as the car draws it (Render.deliMesh), of a pair the near
+  // one, of the wheels' parts one wheel; null: nothing to draw (the icon stays). N14, 15. 12. 2026: a car with no kit (no part of its own
+  // to draw alone, no bonnet to open): the car itself in its colour, the picture on the place the part goes (its nose, its tail, its
+  // deck, a front wheel, its side), not the Kolibri's part)
   function partThumb(M, el, n, color, s) {
     if (!Render.deliMesh || !n) return null; s = s || 88; let sc0 = null;
-    let g = null; try { g = Render.deliMesh(M.kit ? M : 'kolibri', el, n, color); } catch (_) { g = null; } if (!g) return null;
-    const w = new THREE.Group(), b = new THREE.Box3(), own = [], wheel = PART_AT.wheels.includes(el);
-    if (wheel) { const q = g.children.find(c => c.position.z > 0) || g.children[0]; if (!q) return null; const o = q.clone(); o.position.set(0, 0, 0); o.scale.set(1, 1, 1); w.add(o); b.setFromObject(w); }
+    let g = null; if (M.kit) { try { g = Render.deliMesh(M, el, n, color); } catch (_) { g = null; } if (!g) return null; }
+    let w = new THREE.Group(); const b = new THREE.Box3(), own = [], onWheel = PART_AT.wheels.includes(el) || PART_AT.wheel.includes(el), wheel = M.kit ? PART_AT.wheels.includes(el) : onWheel;
+    if (!M.kit) {
+      let cv = null; try { cv = makeCar({ M, color, deli: { [el]: n }, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; } if (!cv) return null;
+      sc0 = cv; w = cv.root; w.position.set(0, 0, 0); w.rotation.set(0, 0, 0); w.updateMatrixWorld(true); if (cv.v.blob) cv.v.blob.visible = false;
+      const B = new THREE.Box3().setFromObject(cv.v.body || w), L = B.max.x - B.min.x, H = B.max.y - B.min.y, rw = M.rw || 0.32;
+      if (onWheel) { const xa = M.a != null ? M.a : B.max.x - L * 0.2, r = rw * 1.25; b.set(new V3(xa - r, 0, B.max.z - 0.3), new V3(xa + r, 2 * r, B.max.z)); }
+      else if (PART_AT.front.includes(el) || el === 'hauba') b.set(new V3(B.max.x - L * (el === 'hauba' ? 0.4 : 0.26), B.min.y, 0), new V3(B.max.x, B.min.y + H * (el === 'hauba' ? 1 : 0.8), B.max.z));
+      else if (PART_AT.rear.includes(el) || el === 'krilo' || el === 'prtljaznik') b.set(new V3(B.min.x, B.min.y + (el === 'krilo' ? H * 0.4 : 0), 0), new V3(B.min.x + L * (el === 'krilo' ? 0.34 : 0.26), B.max.y, B.max.z));
+      else if (el === 'vrata') b.set(new V3(B.min.x + L * 0.3, B.min.y, B.max.z - 0.2), new V3(B.max.x - L * 0.3, B.max.y, B.max.z));
+      else b.copy(B);
+    }
+    else if (wheel) { const q = g.children.find(c => c.position.z > 0) || g.children[0]; if (!q) return null; const o = q.clone(); o.position.set(0, 0, 0); o.scale.set(1, 1, 1); w.add(o); b.setFromObject(w); }
     else g.traverse(q => { if (!q.isMesh) return; const h = halfGeo(q.geometry.index ? q.geometry.toNonIndexed() : q.geometry, 1); if (!h) return;
       h.computeBoundingBox(); b.union(h.boundingBox); own.push(h); w.add(new THREE.Mesh(h, q.material)); });
-    if (el === 'vrata') {   // (a door's trim alone says little: the door's own panel with it, from the car built with this option)
-      let cv = null; try { cv = makeCar({ M: M.kit ? M : Core.MODELS.find(m => m.id === 'kolibri'), color, deli: { vrata: n }, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; }
+    if (el === 'vrata' && M.kit) {   // (a door's trim alone says little: the door's own panel with it, from the car built with this option)
+      let cv = null; try { cv = makeCar({ M, color, deli: { vrata: n }, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; }
       const B = cv && cv.v.body, G = B && B.geometry, U = G && G.userData, P = G && !G.index && G.attributes.position;
       if (P && U && U.ranges) for (const nm of ['doorL', 'doorR']) { const R = U.ranges[nm]; if (!R || !(R.o[1] > R.o[0]) || P.getZ(R.o[0]) + P.getZ(R.o[1] - 1) < 0) continue;
         for (const r of [R.o, R.i]) { if (!r || !(r[1] > r[0])) continue; const h = new THREE.BufferGeometry();
