@@ -1,0 +1,9 @@
+{
+  // a separate, playable test copy of the branch physics-test-v1: one small script, no storage, no bindings
+  "name": "physics-test-v1",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }]
+}
