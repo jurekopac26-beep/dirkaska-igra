@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Kariera Atlas: zemljevid kot načrt (gozd, teksture, sence; podrobna mesta; bližnji pogled) | biketraveler | `kariera/atlas-podrobno` | #1744 | v delu 14. 12. (prevzem od jure.kopac26): `main` spojen; meja 250 tisoč oglišč, test telefona za zemljevid teče sam (`ALONE`). |
+| 5 tovornjakov (TITAN AVTOVOZ, KRILO VETRNICE, HRAST, LASTOVKA, GASILEC) na `main` (odločitev uporabnika 14. 12.) | biketraveler | `ccr-05d4afc9-v71ukv` | #685 | prevzem od partyslo 14. 12., svež `main` spojen Prevzem biketraveler 15. 12. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
@@ -164,7 +165,7 @@ Pred novo temo jo vpiši sem in preveri, da je ni že tu ali v odprtih PR; ob os
 | **Prevzem dela 17. 11. 2026** (odločitev uporabnika 17. 11. 2026 ob ~2.57, tabla #382): KOLIBRI #480 (s #661 in #662) vodi **partyslo**; Hitro nalaganje #758 (s #767 in #725) vodi **croatiadata**; **biketraveler dela samo Trke #608** | partyslo, croatiadata, biketraveler | takoj; predaja v opisih PR |
 | Avti na raven KOLIBRIJA: preostalih 13 v #480 (+ #626; s #661 in #662 od 17. 11. ob ~2.57 prevzame partyslo) | partyslo | pred Trki; na `main` ~17. 11. |
 | **30 avtov na raven KOLIBRIJA** (`docs/avti-kolibri.md`, »Prednost: 30 avtov«; od 17. 11. partyslo) | partyslo | po #480, pred Trki; ~47 h, ~25. 11. |
-| 4 novi tovornjaki (TITAN PLIN odpade 13. 11.; + 1 posebno vozilo po izbiri seje, najprej slika = 50 avtov) z mesti za dele ob izdelavi | biketraveler | za grafiko; na `main` ~20. 12. |
+| 4 novi tovornjaki (TITAN AVTOVOZ, KRILO VETRNICE, LASTOVKA, HRAST; TITAN PLIN odpade 13. 11.) + GASILEC = 50 avtov, z mesti za dele ob izdelavi | rezervne seje (prevzem z biketravelerja 13. 11., tabla #382, komentar 6854788293) | **osnutek #685 pripravljen** (GASILEC: uporabnikov »ok« 14. 11. 2026; slike poslane); za grafiko; na `main` ~20. 12. |
 | Analiza kroga (I12) | biketraveler | v delu od 8. 11.; pred progami |
 | Samodejno zaviranje pred ovinki za začetnike (I10), PR #679 | biketraveler | Ready 9. 12.; svež `main` spojen, CI čaka; vprašanje o oznaki rekordov |
 | Vrstica podatkov na izbiri proge (`docs/meni-izbira-proge.md`) | jure.kopac26 | na `main` (`js/menu.js`, `DIFFS`, `ROW_MODES`) |
