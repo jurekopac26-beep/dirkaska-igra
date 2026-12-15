@@ -6058,9 +6058,11 @@ const Garage3D = (function () {
   // (the way in to a part: n straight in (level), turned and tilted down as little as the arm's box lets it)
   function reachPlan(i, tool, tip, n, clr) {
     let best = null; const h = new V3(n.x, 0, n.z).normalize();
-    for (let ti = 0; ti <= 24; ti++) for (let ai = 0; ai <= 40; ai++) { const a = (ai % 2 ? 1 : -1) * Math.ceil(ai / 2) * 0.05, th = ti * 0.025, c = Math.cos(a), sn = Math.sin(a);
+    // (up: a part above the wrist's top (the regal's top row, the regal 1.1 times its size): tilted up the least, only where no way level or down)
+    for (const up of [1, -1]) { for (let ti = up > 0 ? 0 : 1; ti <= (up > 0 ? 24 : 10); ti++) for (let ai = 0; ai <= 40; ai++) { const a = (ai % 2 ? 1 : -1) * Math.ceil(ai / 2) * 0.05, th = up * ti * 0.025, c = Math.cos(a), sn = Math.sin(a);
       const d = new V3((h.x * c + h.z * sn) * Math.cos(th), -Math.sin(th), (-h.x * sn + h.z * c) * Math.cos(th)), p = poseAt(i, tool, tip, d); if (!p || (clr && !clr(tip, p.s))) continue;
-      const sc = Math.abs(a) + th * 0.8 + p.ext * 0.2; if (!best || sc < best.sc) best = Object.assign(p, { sc }); }
+      const sc = Math.abs(a) + Math.abs(th) * 0.8 + p.ext * 0.2; if (!best || sc < best.sc) best = Object.assign(p, { sc }); }
+      if (best) break; }
     return best;
   }
   // (a part held (off) put on or down: its middle at c, its axle along ax (sym: either way round), turned in the hand the least from how
