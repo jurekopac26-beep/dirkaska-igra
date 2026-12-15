@@ -27,5 +27,16 @@ Kratko dirkališče v gozdu ob reki Vege å zahodno od Kågeröda (občina Sval�
   - **Zmogljivost (zima, telefon, NIZKA):** pred 230 klicev in 416k oglišč povprečno (največ 274 in 503k), po 233 in 422k (največ 279 in 516k), meja 300 in 900k. Poletje je nespremenjeno (223 in 381k, `tests/golden/perf.json`).
   - **Vir:** SMHI za podnebje jugozahodne Skånije (sneg le v kratkih obdobjih) in [raziskava](kagerod-raziskava.md) za drevesne vrste in njive pozimi.
   - **Približki:** sneg je povsod enak (v Skåniji je pogosto tanek ali ga ni, a odločitev zahteva zasneženo pokrajino). Sonce je zimsko kot na vseh progah (render), ne pravo decembrsko na 56° S (do ~11° nad obzorjem); za to bi bila potrebna sprememba skupnega `js/render.js`. Ob ostrih ovinkih ostanejo svetlejše lise izrabljene trave (skupni `wornGrass`, nastane po graditelju proge). Snežnih zametov ob cesti ni, ker bi graditelj spremenil ograje (trke). Privzeta zima ob izbiri proge in zimske medalje sodijo v ločeno temo »Zima na severu«.
-- **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodji: `tools/proga-podatki.py` (nastavitve `tools/kagerod/config.json`) in `tools/kagerod/build.py`.
+- **Kmetije in hiše na pravih mestih** (`tools/kagerod/kmetije.py`, `js/world-kagerod.js`, 15. 12. 2026): namesto sedmih naključnih kmetij skupnega graditelja stoji 21 stavb iz OSM (`building=*`, središče 60–470 m od proge) na pravih obrisih. Obrisi v obliki črke L ali T so razdeljeni na krila (največ 4), vsako s svojo dvokapnico s slemenom po daljši stranici.
+  - **Videz po velikosti** ([raziskava](kagerod-raziskava.md), »Gradnja ob cesti«: skånska kmetija s krili okrog dvorišča, bele ometane hiše, rumena in rdeča opeka, rdeča opečna kritina; lesene rdeče lope so v Skåniji redkejše):
+    - stavbe nad 320 m² so gospodarska poslopja (rdeča opeka, bel omet ali siva pločevina, nižja streha, kap 4,6 m);
+    - 50–320 m² so hiše (bel omet, rumena ali rdeča opeka, rdeča ali temno siva kritina, strmejša streha);
+    - pod 50 m² so lope.
+  - **Pozimi** so strehe zasnežene.
+  - **Kaj OSM tu nima:** v izrezu `api.openstreetmap.org/api/0.6/map?bbox=13.100,55.980,13.130,55.994` (15. 12. 2026; Overpass ni bil dosegljiv) so vse stavbe `building=yes`, brez kamnitih zidov, živih mej, drevoredov in poligonov rabe tal. Zato jih po OSM ni mogoče postaviti.
+  - **Zmogljivost (telefon, NIZKA):**
+    - poleti pred 223 klicev in 381k oglišč povprečno (največ 249 in 417k), po 222 in 379k (največ 248 in 416k);
+    - pozimi po 233 in 420k (največ 275 in 492k).
+  - **Približki:** brez oken, vrat in dvorišč; barva posamezne stavbe je naključna znotraj skupine (po številki stavbe, vedno enaka). Drevesa so se rahlo premaknila, ker naključne kmetije ne porabijo več naključnih števil.
+- **Viri:** © OpenStreetMap (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021, višina krošenj Meta in WRI (glej »Zasluge« v `README.md`). Orodja: `tools/proga-podatki.py` (nastavitve `tools/kagerod/config.json`), `tools/kagerod/build.py` in `tools/kagerod/kmetije.py`.
 - **Test:** `tests/kagerod.test.js` (ime, dolžina, smer in zavitost, ovinki po vrsti in smeri, višine in strmine, boksi, izletne cone, okolica, reka ob ciljni ravnini in pod progo, dirka v suhem in v dežju).

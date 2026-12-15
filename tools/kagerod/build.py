@@ -144,7 +144,14 @@ def scenery():
         if -175 < (s if s < LEN - 200 else s - LEN) < 310 and 0 < d < 14 + 6 + math.hypot(l, w) / 2: continue   # (in the way of the pit lane: the game's lane is wider than the real one)
         hh = 7.5 if l * w > 500 else 5.5 if l * w > 100 else 3.2
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), hh]
-    return D, LC, dict(river=river, bld=bld)
+    # the farms and houses round the circuit, 60-470 m out (tools/kagerod/kmetije.json: OSM outlines, an L- or U-shaped farm in its wings):
+    # [x, z, length, width, angle (deg, the ridge), kind (0 a shed or garage under 50 m2, 1 a house, 2 a barn or a hall over 320 m2), building]
+    farm = []
+    KM = os.path.join(HERE, 'kmetije.json')
+    for i, f in enumerate(json.load(open(KM))['farms'] if os.path.exists(KM) else []):
+        kind = 0 if f['area'] < 50 else 2 if f['area'] > 320 else 1
+        for x, z, l, w, deg in f['wings']: farm += [x, z, l, w, deg, kind, i]
+    return D, LC, dict(river=river, bld=bld, farm=farm)
 
 def build_track():
     hk = H[::2]; kgh = ','.join(str(int(round((v - H0) * 10))) for v in hk)   # every 10 m from the start line, decimetres above it
@@ -171,7 +178,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // Scenery data for the world builder (js/world-kagerod.js on js/world-rbring.js): terrain (dem: the same model, 16 m cells, heights above the
   // start line in 0.25 m steps), land cover (lc, 16 m cells: 0 meadows and grass, 1 the woods, 2 fields, 3 the paddock and the car parks:
   // OSM, ESA WorldCover, the canopy), and sk: the river Vege å from upstream to downstream ([x, z, ...]: OSM waterway=river; it goes under the
-  // circuit twice, in culverts), the buildings by the circuit ([x, z, length, width, angle (deg), height]: OSM outlines as boxes).
+  // circuit twice, in culverts), the buildings by the circuit ([x, z, length, width, angle (deg), height]: OSM outlines as boxes), the farms and
+  // houses 60-470 m out (farm: [x, z, length, width, angle (deg), kind, building]: OSM outlines, by tools/kagerod/kmetije.py).
   // The names: plain descriptions only (no names of people, firms, events or the circuit, nor of the castle it is named after).
   // Data: the OSM-derived data in this file under the ODbL 1.0; the heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; the land cover:
@@ -217,7 +225,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
            sectors=json.dumps(SECTORS), dem=js(D), lc=js(LC), sk=js(SK), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'kagerod.js'); open(path, 'w').write(src)
     print('wrote', path, len(src.encode()) // 1024, 'KB;', NP, 'points, %.1f m;' % LEN, len(hk), 'heights; dem', D['nx'], 'x', D['nz'], '; lc', LC['nx'], 'x', LC['nz'],
-          len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6)
+          len(LC['rle']), 'chars; river', len(SK['river']) // 2, 'points; buildings', len(SK['bld']) // 6, '; farm wings', len(SK['farm']) // 7)
     for k in ('dem', 'lc', 'sk'): print('  %-4s %5d KB' % (k, len(js({'dem': D, 'lc': LC, 'sk': SK}[k]).encode()) // 1024))
 
 if __name__ == '__main__':
