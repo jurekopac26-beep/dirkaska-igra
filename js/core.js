@@ -8310,19 +8310,18 @@ const Core = (function () {
       // the share of them the old profile left the cars on _nova, and so the player's car for its aids (the autopilot, Samodejno
       // zaviranje, the pit lane's autopilot; the user's approval 15. 12.). The race's own (this.vprof: the pit loss, the forecast, the
       // flags, the police) stays as above; so does a car that has met water or winter (it drives _nova to the end), every car once the
-      // road is wet or in winter, another player's car in a race on the net, and the player's car until a flying start's column is over
-      // the line (this._nv1H holds its profile till then: Race.step)
+      // road is wet or in winter, and another player's car in a race on the net. The player's car has its own in a flying start's column too
+      // (_flyColumn's pace and the autopilot to the line; the user's approval 16. 12.)
       const dry = opts.phys === 'nova' && w === 1 && !mk && cg === 1 && !((this.wst && this.wst.on ? this.wst.water : this.rain) > 0);
       if (dry || this._nv1V) {
         const own = new Map(), mine = new Set(), lat0 = opts.aiLatA || CSK.aiLatA, brK = (opts.aiBrakeA || CSK.aiBrakeA) / CSK.aiBrakeA;
-        const fly = opts.flying > 0 && !this.timeTrial && this.flyOn !== false; this._nv1H = null;
         for (const c of this.cars) {
           if (c.net) continue;
           const N = c.nv1, X = c.wx;
           if (dry && c.phys === 'nova' && N && !N.lat && X && X.w === 0 && X.k === 1 && X.b === 1) {
             const M = c.m, p = nv1Prof(c, lat0, brK), key = M.id + '|' + p.lat + '|' + p.br;
             let v = own.get(key); if (!v) { v = track.speedProfile(p.lat, p.br, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB); own.set(key, v); }
-            if (c.isPlayer && fly) this._nv1H = v; else { c.vprof = v; mine.add(c); }
+            c.vprof = v; mine.add(c);
           } else if (c.isPlayer) { if (!this.field && this._nv1V && this._nv1V.has(c) && !(c.upg && c.brakeG !== bG)) c.vprof = undefined; }   // (the player's: as above)
           else if (!this.field && this._nv1V && this._nv1V.has(c)) c.vprof = undefined;   // (back on the race's own, as Car left it; a field's cars got theirs above)
         }
@@ -8729,7 +8728,7 @@ const Core = (function () {
       T.inRain = (this.wst && this.wst.on ? this.wst.water : this.rain) > 0;   // (the puddles; the track is shared with the title screen's race: the weather of the race being stepped)
       if (T.sf) T.snowK = this.cold.mk;   // (a mixed stage: the snow on its gravel, per wheel, in this race)
       if (this.state === 'racing' || this.state === 'done') this.time += dt;
-      if (this.flyOn && (!this.player || this.player.dist >= 0 || this.time > this.opts.flying + 4)) { this.flyOn = false; const H = this._nv1H; if (H) { this._nv1H = null; this.player.vprof = H; (this._nv1V || (this._nv1V = new Set())).add(this.player); } }   // (the flying start: the player's car over the line, the race on)
+      if (this.flyOn && (!this.player || this.player.dist >= 0 || this.time > this.opts.flying + 4)) this.flyOn = false;   // (the flying start: the player's car over the line, the race on)
       for (const c of cars) if (!(c.q.i >= 0)) c.q = T.query(c.x, c.z, -1, c.q);   // a car placed without a track lookup finds itself first
       if (this._bp) this._bp.bd = null;   // (the cars sorted by dist afresh: the game may have moved one between the steps)
       const LD = this._lodPlan(dt), ST = LD ? LD.st : null, SD = LD ? LD.dt : null;   // (a very big field: who is worked out this step, and over what time, LOD)
