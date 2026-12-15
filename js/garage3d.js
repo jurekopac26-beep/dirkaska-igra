@@ -5609,7 +5609,7 @@ const Garage3D = (function () {
       // in: from the left door, braking hard onto the table, the nose diving, the brake lamps on
       const tin = (function* () {
         yield* wait(ts);
-        cur = nw; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
+        PP.real = null; cur = nw; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
         const tx0 = rig.tx;
         aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
         yield* tween(T, (k, u) => {
@@ -5939,6 +5939,17 @@ const Garage3D = (function () {
     for (const k of ['spin', 'pitch', 'bounce', 'roll', 'shake', 'steer']) nw[k] = cv[k];
     if (same) { nw.lp = cv.lp; nw.hgrid = cv.hgrid; } nw.way = cv.way; cur = nw; svcForget(); tt.remove(cv.root); poseCar(nw, 0); planAhead(nw); idleOn(nw); freeCar(cv);
   }
+  // a part's preview (decision 9, 14. 12. 2026): the chosen option on the car at once, before it is bought (the car built anew with it,
+  // in the old one's place as it stands, no show); the car as it is back at once with null; refused (false) while a show plays
+  const PP = { real: null };
+  function partsPreview(spec) {
+    const cv = cur; if (!cv || busy) return false; previewOff();
+    if (!spec) { if (!PP.real) return true; spec = PP.real; PP.real = null; } else if (!PP.real) PP.real = cv.spec;
+    const nw = makeCar(spec); tt.add(nw.root); fitSwap(cv, nw, true); shadowDirty = 2;
+    if (DIM.on) { dimSet(false); dimSet(true); }   // (the veil's bright part on the new car)
+    return true;
+  }
+
 
   // (the new car in the old one's place with nothing of it drawn: its wheels shown one by one as the arms change them (the old car's
   // hidden then); unstageCar: all of it drawn again (for fitSwap))
@@ -8213,7 +8224,7 @@ const Garage3D = (function () {
     puffs.mat.uniforms.uScale.value = sparks.mat.uniforms.uScale.value = motes.material.uniforms.uScale.value = sc; }
   // the car shown first: no drive-in, it stands there
   function show(spec) {
-    openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
+    PP.real = null; openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
     for (const k in FREE) if (FREE[k]) FREE[k].away = false;   // (a stand stepped aside for a swap cut short: back)
     if (cur) freeCar(cur);
     if (lift || LIFT.on || LIFT.s || LIFT.c !== LIFT.c0) { lift = 0; Object.assign(LIFT, { s: 0, on: false, plan: null, c: LIFT.c0 }); poseLift(); }   // (the lift down, its arms stowed)
@@ -8278,6 +8289,7 @@ const Garage3D = (function () {
 
   return {
     init, resize, frame, show, swap, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
+    partsPreview, get previewing() { return !!PP.real; },
     fitPart(el, spec, o) { return play(function* () { yield* fitPart(el, spec, o || {}); }); }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { hud = f || (() => {}); }, set onTap(f) { onTap = f || (() => {}); },
     skip() { if (busy) speed = 14; },   // (PRESKOČI: the show runs to its end at once, the same end)

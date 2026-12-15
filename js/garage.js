@@ -22,8 +22,10 @@
   const CAT_IDS = Core.CATS.map(c => c.id), catIx = (M) => { const i = CAT_IDS.indexOf(M.cat); return i < 0 ? CAT_IDS.length : i; };
   const ORDER = MODELS.filter(M => !M.retired).sort((A, B) => catIx(A) - catIx(B) || (PRICE[A.id] || 0) - (PRICE[B.id] || 0) || (A.id < B.id ? -1 : A.id > B.id ? 1 : 0)).map(M => M.id);
   const model = (id) => MODELS.find(m => m.id === id);
-  const KAMIONI = ['tovornjaki'];   // the categories under »Kamioni«, all the rest under »Avti« (user 14. 12. 2026: titan, kamen, cisterna, zrcalni); change only here
-  const isTruck = (id) => { const M = model(id); return !!M && KAMIONI.includes(M.cat); };
+  // »Kamioni«: the category tovornjaki (titan, kamen, cisterna, zrcalni) and three more by id (user 15. 12. 2026, decision 12: 7 vehicles,
+  // GOZDAR and SUPERKOMBI stay under »Avti«); all the rest under »Avti«; change only here
+  const KAMIONI = ['tovornjaki'], KAMIONI_ID = ['goljat', 'tur', 'truck'];
+  const isTruck = (id) => { const M = model(id); return !!M && (KAMIONI.includes(M.cat) || KAMIONI_ID.includes(M.id)); };
   const row = (id) => { const t = isTruck(id), r = ORDER.filter(x => isTruck(x) === t); return r.length ? r : ORDER; };   // the cars « » step through: only that half
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile (the 10 older ones as before; the others in turn round the colours by their place in the order)
@@ -392,7 +394,7 @@
     if (!b) { if (t) t.classList.remove('on'); return; }
     if (!t) { t = document.createElement('div'); t.id = 'g-tag'; t.className = 'g-tag'; $('g-stage').appendChild(t); }
     t.textContent = (tr('Barva') + ' – ' + tr(COLORS[ci][1])).toUpperCase(); const hw = t.offsetWidth / 2 + 4, W = $('g-stage').clientWidth; t.style.left = Math.round(Math.max(hw, Math.min(W - hw, b.x + b.w / 2))) + 'px'; t.style.top = Math.round(b.y) + 'px'; t.classList.add('on'); }   // (kept on the screen)
-  function closeMenu() { if (!menu) return; menu = null; colTag(null); G.openPart(null); G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); }
+  function closeMenu() { if (!menu) return; menu = null; colTag(null); G.openPart(null); G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
     const m = menu, c = C(), el = m.el, box = $('g-menu'), en = Lang.cur === 'en';
     let html = '', buy = '', can = true, ok = false, note = '';
@@ -433,9 +435,10 @@
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
     const kb = (el === 'barva' ? 'col' + (m.color != null ? m.color : c.color) : keyOfOpt(el, m.sel[0], m.sel[1], m.key)) || m.key;
-    G.mark(kb, keysOf(el), !!m.car);   // (the car bright in the veil only when it was tapped)
+    G.mark(kb, keysOf(el), !!m.car);   // (the car bright in the veil only when it was tapped)   // (the car bright in the veil only when it was tapped)
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
     colTag(el === 'barva' && kb && kb.startsWith('col') ? kb : null, el === 'barva' ? m.color != null ? m.color : c.color : 0);
+    pvOn(el, m.sel);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
     G.preview(null);   // (no preview of the chosen colour: the car keeps its old one till it is painted, the user's answer to garaza-barva-predogled, 16. 11. 2026, option 3)
     const E = EL[el]; if (E && E.k) { const P = Object.assign({}, c.parts, { [el]: m.sel }), L0 = levels(c.parts), L1 = levels(P); if (L1[E.k] !== L0[E.k]) G.ghost(E.k, L1[E.k]); else G.ghostOff(); } else G.ghostOff();
     // the menu at the bottom when at the top it would cover what was tapped; a drawer: the menu stays at the top, the picture lowered
@@ -449,6 +452,19 @@
     // open panel in sight)
     const side = !!m.panel && innerWidth > innerHeight; box.classList.toggle('side', side); if (m.panel && !side) box.classList.add('bot');
   }
+  // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
+  // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)
+  const PV_EL = ['vrata', 'zarometi', 'krilo', 'platisca', 'ogledala'];
+  let pvK = null;
+  function pvOn(el, v) {
+    const c = C(); if (!PV_EL.includes(el) || !v) { pvOff(); return; }
+    const P = Object.assign({}, c.parts); if (isStock(el, v)) delete P[el]; else P[el] = v;
+    const k = S.car + ':' + JSON.stringify(toDeli(P)); if (k === pvK) return;
+    if (JSON.stringify(toDeli(P)) === JSON.stringify(toDeli(c.parts))) { pvOff(); return; }
+    const sp = spec(S.car); sp.upg = levels(P); sp.deli = toDeli(P);
+    if (G.partsPreview(sp)) { pvK = k; if (menu && menu.panel && menu.part) G.openPart(menu.part); }
+  }
+  function pvOff() { if (pvK == null) return; pvK = null; G.partsPreview(null); }
   function tile(t, j) { if (!menu) return; menu.sel = [t, j]; drawMenu(); }
   // buying the chosen option: paid, fitted, the menu closed; the car's upgrade played when one of its four levels changes, else a word
   // that it is done (the paint: the chamber; the service: the arms)
