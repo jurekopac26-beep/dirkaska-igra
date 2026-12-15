@@ -419,6 +419,12 @@
       const lockSel = el === 'aero' && st >= 2 && raceLocked(c), mineSel = haveIt(c, el, [st, sj]);
       ok = fitSel; can = !fitSel && !lockSel; buy = fitSel ? tr('NAMEŠČENO ✓') : lockSel ? tr('🔒 ZAKLENJENO') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
       if (!fitSel && !lockSel && !mineSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
+      if (el === 'nalepke') {   // (the stripes' colour and the car's number: out of the paint's menu (gone with N13) into the decals' drawer, free, at once; the user's decision 15. 12., N14)
+        const sc = c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1;
+        html += '<div class="g-cx">' + (M().kit ? '<div class="g-vr"><span>' + esc(tr('Barva črt')) + '</span><button class="g-sa' + (sc === -1 ? ' sel' : '') + '" data-sc="-1">' + esc(tr('Samodejno')) + '</button>' +   // (the stripes' colour: a kit body's only, render.js kitBodyGeo)
+          COLORS.map((q, i) => '<button class="g-sw' + (sc === i ? ' sel' : '') + '" data-sc="' + i + '" style="background:' + CSS(q[0]) + '" aria-label="' + esc(tr(q[1])) + '"></button>').join('') +
+          '<button class="g-sa' + (sc === 'off' ? ' sel' : '') + '" data-sc="off">' + esc(tr('Brez črt')) + '</button></div>' : '') + '<div class="g-vr"><span>' + esc(tr('Številka')) + '</span><button class="g-sa" data-num="-1" aria-label="−">−</button><b class="g-nm">' + numOf(S.car) + '</b><button class="g-sa" data-num="1" aria-label="+">+</button></div></div>';
+      }
       if (c.parts[el] && !isStock(el, c.parts[el])) html += '<div class="g-mx"><button data-mact="stock">↺ ' + esc(tr('SERIJSKO')) + '</button></div>';
     }
     html += '<div class="g-mb"><button class="back" data-mact="close">‹ ' + esc(tr('NAZAJ')) + '</button><button class="buy' + (ok ? ' ok' : '') + '" data-mact="buy"' + (can ? '' : ' disabled') + '>' + esc(buy) + (note ? '<small>' + esc(note) + '</small>' : '') + '</button></div>';
@@ -532,6 +538,13 @@
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
   }
   // (a colour circle on the shelf: the car at once in that colour, free, no menu and no chamber; N5, user 15. 12. 2026)
+  // the stripes' colour (auto, one of the garage's colours, none) and the car's number (1..99): free, at once, no machine (the decals' drawer, N14)
+  function doStripe(i) {
+    const c = C(); if (!c.own) return;
+    if (i === 'off') c.stripe = false; else { c.stripe = true; c.sc = Number.isInteger(i) && i >= 0 && i < COLORS.length ? i : -1; }
+    save(); thumbs[S.car] = {}; carAgain(); if (menu) drawMenu();
+  }
+  function doNum(d) { const c = C(); if (!c.own) return; c.num = (numOf(S.car) - 1 + d + 99) % 99 + 1; save(); if (menu) drawMenu(); }
   function paintNow(col) {
     const c = C(); if (!c || !COLORS[col] || col === c.color) return;
     ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.reshow(spec(S.car));
@@ -670,6 +683,8 @@
       if (t.dataset.guide) { guide(gStep + 1); return; }
       if (t.dataset.act) return onAct(t.dataset.act);
       if (t.dataset.tab) { G.sound(S.sound); if (menu) { menu.tab = +t.dataset.tab; drawMenu(); } return; }
+      if (t.dataset.sc) { G.sound(S.sound); doStripe(t.dataset.sc === 'off' ? 'off' : +t.dataset.sc); return; }
+      if (t.dataset.num) { G.sound(S.sound); doNum(+t.dataset.num); return; }
       if (t.dataset.tile) { G.sound(S.sound); const [a, b] = t.dataset.tile.split(',').map(Number); tile(a, b); return; }
       if (t.dataset.mact) { G.sound(S.sound); if (t.dataset.mact === 'close') closeMenu(); else if (t.dataset.mact === 'buy') buyMenu(); else if (t.dataset.mact === 'stock') stock(); else if (t.dataset.mact === 'aero') { menu = null; openMenu({ el: 'aero', key: null, car: true }); } return; }
       if (t.dataset.mode) { const g = S.guide, fl = S.flag; S = t.dataset.mode === 'game' ? fromCareer() : profile(t.dataset.mode); S.demo = true; S.guide = g; S.flag = fl; save(); closeMenu(); markMode(); render(); carAgain(); return; }
