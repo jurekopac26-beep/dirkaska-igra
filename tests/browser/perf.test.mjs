@@ -15,6 +15,11 @@
 // written in its entry (crowd() below). Its average is within the budget; the busiest second (the jam) has only its reference's margin.
 //   node tests/browser/perf.test.mjs            check
 //   node tests/browser/perf.test.mjs --update   write new reference values
+//   node tests/browser/perf2.test.mjs           the second part (PERF_DEL=2): every other track from the second. Without it this test
+//                                               measures every other track from the first (Jezero), the big fields, the new map and the
+//                                               crowd: two parts within the 45 min of GitHub's Hitri krog (15. 12. 2026, #608: 44 min in
+//                                               one). With --update, PERF_ONLY, PERF_TEZKE, PROGE or PERF_DEL=vse everything asked is in
+//                                               this one and the second part has nothing to measure
 //   PERF_ONLY=newmap,toskana node tests/browser/perf.test.mjs [--update]   only these (--update: the others' values kept; gneca: the big fields, below)
 //   PERF_ONLY=spa101 node tests/browser/perf.test.mjs [--update]           only the crowd (about a minute)
 //   PERF_TEZKE=2 node tests/browser/perf.test.mjs   only the real tracks with the most vertices in perf.json (the busiest place's and the
@@ -213,7 +218,11 @@ function najtezje(ids, n) {
 const povzetek = [], napake = [];
 const tisoc = (k) => `${k} tisoč`;
 const golden = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
-const T = checker('phone budget (844x390, normal quality, NIZKA detail, shadows)');
+// (the part: 1 or 2, PERF_DEL; 'vse' everything in one, also whenever the tracks are chosen or the references written)
+const DEL = update || only || tezke || (process.env.PROGE || '').trim() ? 'vse' : process.env.PERF_DEL || '1';
+if (!['1', '2', 'vse'].includes(DEL)) throw new Error(`PERF_DEL=${DEL}: 1, 2 or vse`);
+const T = checker('phone budget (844x390, normal quality, NIZKA detail, shadows)' + (DEL === '1' ? ', the first part' : DEL === '2' ? ', the second part' : ''));
+if (process.env.PERF_DEL === '2' && DEL === 'vse') { T.check('the second part: everything asked is measured in the first (perf.test.mjs)', true, ''); T.done(); process.exit(0); }
 const srv = await serve();
 const browser = await launch();
 const out = {};
@@ -234,8 +243,9 @@ try {
     console.log(`najtežje proge po tests/golden/perf.json (PERF_TEZKE=${tezke}): ${only.join(', ')}`);
     T.check(`PERF_TEZKE=${tezke}: ${tezke} real tracks with a reference to measure`, only.length === tezke, only.join(', ') || 'none');
   }
-  for (const id of ids) {
+  for (const [i, id] of ids.entries()) {
     if (only && !only.includes(id)) continue;
+    if (DEL !== 'vse' && i % 2 !== (DEL === '2' ? 1 : 0)) continue;   // (the other part's track)
     await startTrack(page, id);
     const r = await page.evaluate(async () => {
       if (Render.world.landmarkLoad) await Render.world.landmarkLoad;   // (a landmark made in Blender, js/znamenitost.js: its model loaded first, else the counts depend on how fast it came: El Jem 316k with the fallback, 376k with the model)
@@ -281,9 +291,11 @@ try {
   }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
   await ctx.close();   // (the tracks' game closed first: still running beside the new map's, it slowed that one's loading past page.goto's limit)
+  if (DEL !== '2') {   // (the big fields, the new map and the crowd: in the first part)
   if (!only || only.includes('gneca')) await gneca();
   if (!only || only.includes('newmap')) await newMap();
   if (ids.includes('spa') && (!only || only.includes('spa101'))) await crowd();
+  }
 } finally {
   await browser.close(); await srv.close();
 }
