@@ -1,6 +1,6 @@
 # Fizika Test V1 – primerjava meritev (samodejno iz surovih podatkov)
 
-Ustvarjeno z `node tools/nova/v1-primerjava.js`. Vse številke so izmerjene, nobena ni ocenjena. Prej: `A-prej.json.gz` (commit 38626f2), `B-prej.json.gz` (commit 38626f2). Potem: `A-potem.json.gz` (commit d1ceff4), `B-potem.json.gz` (commit d1ceff4).
+Ustvarjeno z `node tools/nova/v1-primerjava.js`. Vse številke so izmerjene, nobena ni ocenjena. Prej: `A-prej.json.gz` (commit 38626f2), `B-prej.json.gz` (commit 38626f2). Potem: `A-potem.json.gz` (commit f3bee1f), `B-potem.json.gz` (commit f3bee1f).
 
 Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomoč pri driftu Visoka (privzeta), slog Običajen, kjer ni napisano drugače. Stolpec »ocena« je izpolnjen samo, kjer obstaja cilj (glej `porocilo.md`).
 
@@ -338,102 +338,102 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 
 | vozilo | proga | voznik | vožnja | prej povpr. | potem povpr. | razlika | % | prej najhitr./najpočas. | potem najhitr./najpočas. | prej odklon | potem odklon | enakomernost |
 |---|---|---|---|---:|---:|---:|---:|---|---|---:|---:|---|
-| pico | jezero | avtopilot | profil igre (1,00) | 45,142 | 76,620 | +31,478 | +69,7 % | 45,142 / 45,142 | 76,567 / 76,700 | 0,000 | 0,057 | slabše |
-| pico | jezero | avtopilot | najboljši čist profil (1.5/1 → 0.55/0.55) | 42,727 | 59,868 | +17,141 | +40,1 % | 42,725 / 42,733 | 59,850 / 59,892 | 0,004 | 0,015 | slabše |
-| pico | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 45,168 | 76,601 | +31,433 | +69,6 % | 45,142 / 45,208 | 76,083 / 77,625 | 0,022 | 0,487 | slabše |
-| pico | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 42,765 | 60,264 | +17,499 | +40,9 % | 42,600 / 43,000 | 59,942 / 60,642 | 0,104 | 0,199 | slabše |
-| pico | toskana | avtopilot | profil igre (1,00) | 44,005 | 69,665 | +25,660 | +58,3 % | 44,000 / 44,008 | 69,233 / 69,983 | 0,005 | 0,373 | slabše |
-| pico | toskana | avtopilot | najboljši čist profil (1.35/1.6* → 0.5/0.85) | 41,533 | 58,418 | +16,885 | +40,7 % | 41,533 / 41,533 | 58,408 / 58,433 | 0,000 | 0,009 | slabše |
-| pico | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 44,011 | 70,774 | +26,763 | +60,8 % | 43,992 / 44,033 | 69,008 / 73,408 | 0,012 | 1,265 | slabše |
-| pico | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 41,570 | 58,713 | +17,143 | +41,2 % | 41,500 / 41,742 | 58,425 / 59,050 | 0,061 | 0,153 | slabše |
-| kaze | jezero | avtopilot | profil igre (1,00) | 45,142 | 77,172 | +32,030 | +71,0 % | 45,142 / 45,142 | 76,792 / 77,517 | 0,000 | 0,281 | slabše |
-| kaze | jezero | avtopilot | najboljši čist profil (1.55/1 → 0.65/0.55) | 42,842 | 57,550 | +14,708 | +34,3 % | 42,842 / 42,842 | 57,550 / 57,550 | 0,000 | 0,000 | enako |
-| kaze | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 45,227 | 77,033 | +31,806 | +70,3 % | 45,083 / 45,375 | 75,800 / 78,700 | 0,075 | 0,796 | slabše |
-| kaze | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 42,813 | 57,573 | +14,760 | +34,5 % | 42,708 / 42,992 | 57,100 / 57,958 | 0,097 | 0,216 | slabše |
-| kaze | toskana | avtopilot | profil igre (1,00) | 44,242 | 65,753 | +21,511 | +48,6 % | 44,242 / 44,242 | 65,150 / 66,808 | 0,000 | 0,656 | slabše |
-| kaze | toskana | avtopilot | najboljši čist profil (1.35/1.6* → 0.8/0.55) | 42,078 | 55,578 | +13,500 | +32,1 % | 42,075 / 42,083 | 55,567 / 55,592 | 0,005 | 0,013 | slabše |
-| kaze | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 44,232 | 66,132 | +21,900 | +49,5 % | 44,200 / 44,292 | 65,067 / 67,367 | 0,028 | 0,634 | slabše |
-| kaze | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 42,194 | 55,945 | +13,751 | +32,6 % | 41,967 / 42,783 | 55,392 / 56,608 | 0,195 | 0,331 | slabše |
-| vortex | jezero | avtopilot | profil igre (1,00) | 44,500 | 67,095 | +22,595 | +50,8 % | 44,500 / 44,500 | 66,675 / 67,658 | 0,000 | 0,366 | slabše |
-| vortex | jezero | avtopilot | najboljši čist profil (1.55/1 → 0.7/0.55) | 42,015 | 54,705 | +12,690 | +30,2 % | 42,008 / 42,017 | 54,692 / 54,733 | 0,004 | 0,019 | slabše |
-| vortex | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 44,540 | 66,844 | +22,304 | +50,1 % | 44,500 / 44,650 | 65,908 / 67,683 | 0,037 | 0,565 | slabše |
-| vortex | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 41,970 | 55,428 | +13,458 | +32,1 % | 41,833 / 42,067 | 54,775 / 56,158 | 0,064 | 0,353 | slabše |
-| vortex | toskana | avtopilot | profil igre (1,00) | 43,395 | 61,668 | +18,273 | +42,1 % | 43,392 / 43,400 | 61,658 / 61,675 | 0,005 | 0,007 | slabše |
-| vortex | toskana | avtopilot | najboljši čist profil (1.5/1.6* → 0.6/1) | 40,787 | 52,307 | +11,520 | +28,2 % | 40,783 / 40,792 | 52,267 / 52,325 | 0,005 | 0,025 | slabše |
-| vortex | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 43,405 | 62,389 | +18,984 | +43,7 % | 43,367 / 43,467 | 62,117 / 63,025 | 0,023 | 0,224 | slabše |
-| vortex | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 41,035 | 54,367 | +13,332 | +32,5 % | 40,667 / 41,667 | 52,650 / 56,333 | 0,289 | 0,932 | slabše |
-| tiger | jezero | avtopilot | profil igre (1,00) | 41,465 | 52,372 | +10,907 | +26,3 % | 41,458 / 41,467 | 50,358 / 55,108 | 0,004 | 2,455 | slabše |
-| tiger | jezero | avtopilot | najboljši čist profil (1.6/1.15* → 0.9/0.7) | 38,640 | 46,350 | +7,710 | +20,0 % | 38,633 / 38,642 | 46,342 / 46,367 | 0,004 | 0,012 | slabše |
-| tiger | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 41,497 | 56,493 | +14,996 | +36,1 % | 41,442 / 41,583 | 50,925 / 61,458 | 0,032 | 2,541 | slabše |
-| tiger | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 38,511 | 46,627 | +8,116 | +21,1 % | 38,192 / 38,742 | 46,350 / 46,825 | 0,141 | 0,128 | boljše |
-| tiger | toskana | avtopilot | profil igre (1,00) | 41,385 | 47,825 | +6,440 | +15,6 % | 41,383 / 41,392 | 47,800 / 47,875 | 0,004 | 0,031 | slabše |
-| tiger | toskana | avtopilot | najboljši čist profil (1.6/1.6* → 0.7/1.3) | 38,317 | 45,157 | +6,840 | +17,9 % | 38,317 / 38,317 | 45,142 / 45,192 | 0,000 | 0,021 | slabše |
-| tiger | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 41,387 | 49,054 | +7,667 | +18,5 % | 41,358 / 41,433 | 47,733 / 50,058 | 0,020 | 0,845 | slabše |
-| tiger | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 38,528 | 45,198 | +6,670 | +17,3 % | 38,083 / 39,508 | 45,108 / 45,325 | 0,464 | 0,067 | boljše |
-| formula | jezero | avtopilot | profil igre (1,00) | 39,233 | 40,105 | +0,872 | +2,2 % | 39,233 / 39,233 | 40,092 / 40,117 | 0,000 | 0,010 | slabše |
-| formula | jezero | avtopilot | najboljši čist profil (1.6/1.6* → 1.1/0.85) | 35,208 | 40,042 | +4,834 | +13,7 % | 35,208 / 35,208 | 40,033 / 40,067 | 0,000 | 0,014 | slabše |
-| formula | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 39,246 | 40,291 | +1,045 | +2,7 % | 39,217 / 39,275 | 40,142 / 40,533 | 0,015 | 0,111 | slabše |
-| formula | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 35,191 | 40,407 | +5,216 | +14,8 % | 35,083 / 35,333 | 40,117 / 40,967 | 0,082 | 0,204 | slabše |
-| formula | toskana | avtopilot | profil igre (1,00) | 39,783 | 40,673 | +0,890 | +2,2 % | 39,783 / 39,783 | 40,667 / 40,683 | 0,000 | 0,007 | slabše |
-| formula | toskana | avtopilot | najboljši čist profil (1.55/1.6* → 0.85/1.6*) | 36,502 | 39,642 | +3,140 | +8,6 % | 36,492 / 36,517 | 39,633 / 39,650 | 0,009 | 0,006 | boljše |
-| formula | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 39,807 | 40,716 | +0,909 | +2,3 % | 39,775 / 39,858 | 40,600 / 40,875 | 0,025 | 0,076 | slabše |
-| formula | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 36,502 | 39,725 | +3,223 | +8,8 % | 36,417 / 36,608 | 39,617 / 39,958 | 0,059 | 0,091 | slabše |
-| titan | jezero | avtopilot | profil igre (1,00) | 55,358 | 86,328 | +30,970 | +55,9 % | 55,350 / 55,367 | 86,125 / 86,550 | 0,006 | 0,152 | slabše |
-| titan | jezero | avtopilot | najboljši čist profil (1.6/1.3* → 0.65/0.55) | 51,533 | 65,985 | +14,452 | +28,0 % | 51,533 / 51,533 | 65,983 / 65,992 | 0,000 | 0,004 | slabše |
-| titan | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 55,378 | 86,147 | +30,769 | +55,6 % | 55,358 / 55,417 | 84,983 / 87,167 | 0,019 | 0,648 | slabše |
-| titan | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 51,518 | 66,522 | +15,004 | +29,1 % | 51,333 / 51,692 | 66,200 / 67,000 | 0,112 | 0,245 | slabše |
-| titan | toskana | avtopilot | profil igre (1,00) | 53,865 | 75,870 | +22,005 | +40,9 % | 53,858 / 53,875 | 74,992 / 77,750 | 0,007 | 1,231 | slabše |
-| titan | toskana | avtopilot | najboljši čist profil (1.6/1.6* → 0.55/1.15) | 50,235 | 63,877 | +13,642 | +27,2 % | 50,233 / 50,242 | 63,842 / 63,892 | 0,004 | 0,021 | slabše |
-| titan | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 53,874 | 75,534 | +21,660 | +40,2 % | 53,817 / 53,908 | 75,067 / 76,183 | 0,024 | 0,329 | slabše |
-| titan | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 50,030 | 64,938 | +14,908 | +29,8 % | 49,892 / 50,175 | 64,125 / 68,033 | 0,099 | 1,098 | slabše |
-| pico | jezero | avtopilot na tipkah | profil igre (1,00) | 45,872 | 80,172 | +34,300 | +74,8 % | 45,833 / 45,892 | 80,008 / 80,383 | 0,023 | 0,163 | slabše |
-| pico | jezero | avtopilot na tipkah | najboljši čist profil (1.6/0.85* → 0.6/0.4*) | 43,168 | 60,595 | +17,427 | +40,4 % | 43,092 / 43,250 | 60,492 / 60,667 | 0,067 | 0,071 | slabše |
-| pico | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,886 | 79,847 | +33,961 | +74,0 % | 45,775 / 45,975 | 78,808 / 83,258 | 0,045 | 1,034 | slabše |
-| pico | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 43,242 | 60,667 | +17,425 | +40,3 % | 43,100 / 43,450 | 60,425 / 60,933 | 0,101 | 0,146 | slabše |
-| pico | toskana | avtopilot na tipkah | profil igre (1,00) | 45,163 | 72,057 | +26,894 | +59,5 % | 45,083 / 45,250 | 71,825 / 72,358 | 0,061 | 0,223 | slabše |
-| pico | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 0.5/0.85) | 42,445 | 57,870 | +15,425 | +36,3 % | 42,258 / 42,667 | 57,717 / 58,083 | 0,172 | 0,181 | slabše |
-| pico | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,152 | 71,647 | +26,495 | +58,7 % | 45,117 / 45,233 | 71,100 / 72,208 | 0,037 | 0,423 | slabše |
-| pico | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 42,396 | 57,929 | +15,533 | +36,6 % | 42,133 / 42,533 | 57,667 / 58,267 | 0,116 | 0,186 | slabše |
-| kaze | jezero | avtopilot na tipkah | profil igre (1,00) | 46,160 | 77,765 | +31,605 | +68,5 % | 46,100 / 46,208 | 72,050 / 80,292 | 0,041 | 3,300 | slabše |
-| kaze | jezero | avtopilot na tipkah | najboljši čist profil (1.55/1 → 0.65/0.4*) | 43,447 | 58,363 | +14,916 | +34,3 % | 43,283 / 43,592 | 58,267 / 58,508 | 0,114 | 0,092 | boljše |
-| kaze | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 46,252 | 78,542 | +32,290 | +69,8 % | 46,117 / 46,367 | 72,292 / 80,233 | 0,069 | 1,952 | slabše |
-| kaze | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 43,559 | 58,407 | +14,848 | +34,1 % | 43,300 / 43,917 | 58,233 / 58,725 | 0,157 | 0,131 | boljše |
-| kaze | toskana | avtopilot na tipkah | profil igre (1,00) | 45,733 | 67,740 | +22,007 | +48,1 % | 45,642 / 45,808 | 67,158 / 68,267 | 0,077 | 0,430 | slabše |
-| kaze | toskana | avtopilot na tipkah | najboljši čist profil (1.55/1.45 → 0.5/0.85) | 43,090 | 56,218 | +13,128 | +30,5 % | 43,000 / 43,158 | 56,158 / 56,308 | 0,060 | 0,059 | boljše |
-| kaze | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,703 | 67,904 | +22,201 | +48,6 % | 45,583 / 45,767 | 66,967 / 69,608 | 0,053 | 0,648 | slabše |
-| kaze | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 43,555 | 56,246 | +12,691 | +29,1 % | 43,275 / 43,792 | 56,075 / 56,425 | 0,166 | 0,104 | boljše |
-| vortex | jezero | avtopilot na tipkah | profil igre (1,00) | 45,308 | 68,683 | +23,375 | +51,6 % | 45,250 / 45,383 | 68,225 / 69,133 | 0,052 | 0,389 | slabše |
-| vortex | jezero | avtopilot na tipkah | najboljši čist profil (1.5/1.15 → 0.6/0.55) | 42,478 | 55,875 | +13,397 | +31,5 % | 42,375 / 42,550 | 55,733 / 55,975 | 0,068 | 0,100 | slabše |
-| vortex | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,301 | 68,662 | +23,361 | +51,6 % | 45,175 / 45,408 | 68,092 / 68,933 | 0,066 | 0,291 | slabše |
-| vortex | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 42,571 | 55,819 | +13,248 | +31,1 % | 42,192 / 42,833 | 55,600 / 56,092 | 0,171 | 0,128 | boljše |
-| vortex | toskana | avtopilot na tipkah | profil igre (1,00) | 44,270 | 63,723 | +19,453 | +43,9 % | 44,242 / 44,317 | 63,592 / 63,825 | 0,033 | 0,086 | slabše |
-| vortex | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 0.45/1) | 41,627 | 52,475 | +10,848 | +26,1 % | 41,542 / 41,808 | 52,358 / 52,575 | 0,106 | 0,099 | boljše |
-| vortex | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 44,293 | 63,781 | +19,488 | +44,0 % | 44,192 / 44,375 | 63,658 / 63,958 | 0,051 | 0,076 | slabše |
-| vortex | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 41,794 | 52,513 | +10,719 | +25,6 % | 41,450 / 42,600 | 52,242 / 52,925 | 0,300 | 0,221 | boljše |
-| tiger | jezero | avtopilot na tipkah | profil igre (1,00) | 42,577 | 56,422 | +13,845 | +32,5 % | 42,492 / 42,675 | 56,150 / 56,658 | 0,084 | 0,197 | slabše |
-| tiger | jezero | avtopilot na tipkah | najboljši čist profil (1.55/1.3 → 0.8/0.7) | 39,323 | 47,128 | +7,805 | +19,8 % | 39,117 / 39,508 | 47,100 / 47,158 | 0,158 | 0,025 | boljše |
-| tiger | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 42,511 | 56,409 | +13,898 | +32,7 % | 42,400 / 42,642 | 56,250 / 56,667 | 0,068 | 0,109 | slabše |
-| tiger | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 39,377 | 47,181 | +7,804 | +19,8 % | 38,992 / 39,850 | 47,075 / 47,350 | 0,246 | 0,081 | boljše |
-| tiger | toskana | avtopilot na tipkah | profil igre (1,00) | 42,670 | 49,475 | +6,805 | +15,9 % | 42,533 / 42,750 | 49,308 / 49,733 | 0,084 | 0,165 | slabše |
-| tiger | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 0.7/1.15) | 39,627 | 45,398 | +5,771 | +14,6 % | 39,367 / 39,758 | 45,317 / 45,542 | 0,160 | 0,088 | boljše |
-| tiger | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 42,670 | 49,718 | +7,048 | +16,5 % | 42,592 / 42,783 | 49,233 / 50,108 | 0,051 | 0,254 | slabše |
-| tiger | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 39,592 | 45,519 | +5,927 | +15,0 % | 39,225 / 39,858 | 45,358 / 45,717 | 0,156 | 0,107 | boljše |
-| formula | jezero | avtopilot na tipkah | profil igre (1,00) | 40,907 | 40,885 | -0,022 | -0,1 % | 40,883 / 40,942 | 40,817 / 40,967 | 0,023 | 0,068 | slabše |
-| formula | jezero | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 1.1/0.85) | 36,407 | 40,672 | +4,265 | +11,7 % | 36,258 / 36,500 | 40,542 / 40,850 | 0,104 | 0,113 | slabše |
-| formula | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 40,848 | 40,860 | +0,012 | 0,0 % | 40,767 / 40,933 | 40,667 / 41,083 | 0,049 | 0,102 | slabše |
-| formula | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 36,593 | 40,839 | +4,246 | +11,6 % | 36,417 / 36,833 | 40,567 / 41,108 | 0,130 | 0,126 | boljše |
-| formula | toskana | avtopilot na tipkah | profil igre (1,00) | 41,608 | 41,260 | -0,348 | -0,8 % | 41,508 / 41,725 | 41,150 / 41,458 | 0,086 | 0,124 | slabše |
-| formula | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 0.8/1.6*) | 38,430 | 39,832 | +1,402 | +3,6 % | 38,325 / 38,600 | 39,758 / 39,908 | 0,103 | 0,064 | boljše |
-| formula | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 41,692 | 41,205 | -0,487 | -1,2 % | 41,600 / 41,767 | 40,758 / 41,542 | 0,038 | 0,223 | slabše |
-| formula | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 38,426 | 39,839 | +1,413 | +3,7 % | 38,300 / 38,592 | 39,775 / 39,950 | 0,092 | 0,051 | boljše |
-| titan | jezero | avtopilot na tipkah | profil igre (1,00) | 58,512 | 89,195 | +30,683 | +52,4 % | 58,475 / 58,575 | 88,133 / 90,075 | 0,040 | 0,734 | slabše |
-| titan | jezero | avtopilot na tipkah | najboljši čist profil (1.6/1.45* → 0.6/0.55) | 54,568 | 66,923 | +12,355 | +22,6 % | 54,392 / 54,800 | 66,825 / 67,075 | 0,187 | 0,105 | boljše |
-| titan | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 58,546 | 89,001 | +30,455 | +52,0 % | 58,433 / 58,675 | 85,825 / 91,333 | 0,062 | 1,414 | slabše |
-| titan | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 54,688 | 67,045 | +12,357 | +22,6 % | 54,433 / 54,958 | 66,742 / 67,233 | 0,158 | 0,147 | boljše |
-| titan | toskana | avtopilot na tipkah | profil igre (1,00) | 57,118 | 77,110 | +19,992 | +35,0 % | 57,025 / 57,192 | 76,500 / 77,833 | 0,062 | 0,558 | slabše |
-| titan | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 0.55/1) | 53,288 | 64,585 | +11,297 | +21,2 % | 53,092 / 53,375 | 64,367 / 64,883 | 0,114 | 0,252 | slabše |
-| titan | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 57,178 | 77,163 | +19,985 | +35,0 % | 57,092 / 57,350 | 76,267 / 77,917 | 0,067 | 0,514 | slabše |
-| titan | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 53,354 | 64,601 | +11,247 | +21,1 % | 53,217 / 53,517 | 63,833 / 65,042 | 0,090 | 0,358 | slabše |
+| pico | jezero | avtopilot | profil igre (1,00) | 45,142 | 62,265 | +17,123 | +37,9 % | 45,142 / 45,142 | 62,250 / 62,275 | 0,000 | 0,011 | slabše |
+| pico | jezero | avtopilot | najboljši čist profil (1.5/1 → 1.3/0.85) | 42,727 | 59,948 | +17,221 | +40,3 % | 42,725 / 42,733 | 59,942 / 59,958 | 0,004 | 0,007 | slabše |
+| pico | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 45,168 | 62,224 | +17,056 | +37,8 % | 45,142 / 45,208 | 62,133 / 62,358 | 0,022 | 0,059 | slabše |
+| pico | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 42,765 | 60,398 | +17,633 | +41,2 % | 42,600 / 43,000 | 59,983 / 60,692 | 0,104 | 0,228 | slabše |
+| pico | toskana | avtopilot | profil igre (1,00) | 44,005 | 60,248 | +16,243 | +36,9 % | 44,000 / 44,008 | 60,233 / 60,267 | 0,005 | 0,015 | slabše |
+| pico | toskana | avtopilot | najboljši čist profil (1.35/1.6* → 1.25/1.15) | 41,533 | 58,493 | +16,960 | +40,8 % | 41,533 / 41,533 | 58,475 / 58,508 | 0,000 | 0,014 | slabše |
+| pico | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 44,011 | 60,347 | +16,336 | +37,1 % | 43,992 / 44,033 | 60,250 / 60,475 | 0,012 | 0,072 | slabše |
+| pico | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 41,570 | 58,906 | +17,336 | +41,7 % | 41,500 / 41,742 | 58,708 / 59,300 | 0,061 | 0,190 | slabše |
+| kaze | jezero | avtopilot | profil igre (1,00) | 45,142 | 60,232 | +15,090 | +33,4 % | 45,142 / 45,142 | 60,217 / 60,242 | 0,000 | 0,009 | slabše |
+| kaze | jezero | avtopilot | najboljši čist profil (1.55/1 → 1.35/0.85) | 42,842 | 57,498 | +14,656 | +34,2 % | 42,842 / 42,842 | 57,483 / 57,508 | 0,000 | 0,009 | slabše |
+| kaze | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 45,227 | 60,135 | +14,908 | +33,0 % | 45,083 / 45,375 | 60,067 / 60,192 | 0,075 | 0,045 | boljše |
+| kaze | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 42,813 | 57,498 | +14,685 | +34,3 % | 42,708 / 42,992 | 57,258 / 57,733 | 0,097 | 0,147 | slabše |
+| kaze | toskana | avtopilot | profil igre (1,00) | 44,242 | 57,998 | +13,756 | +31,1 % | 44,242 / 44,242 | 57,992 / 58,008 | 0,000 | 0,007 | slabše |
+| kaze | toskana | avtopilot | najboljši čist profil (1.35/1.6* → 1.1/1.45) | 42,078 | 55,390 | +13,312 | +31,6 % | 42,075 / 42,083 | 55,292 / 55,433 | 0,005 | 0,058 | slabše |
+| kaze | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 44,232 | 57,983 | +13,751 | +31,1 % | 44,200 / 44,292 | 57,933 / 58,025 | 0,028 | 0,023 | boljše |
+| kaze | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 42,194 | 55,828 | +13,634 | +32,3 % | 41,967 / 42,783 | 55,325 / 56,558 | 0,195 | 0,382 | slabše |
+| vortex | jezero | avtopilot | profil igre (1,00) | 44,500 | 56,385 | +11,885 | +26,7 % | 44,500 / 44,500 | 56,358 / 56,400 | 0,000 | 0,018 | slabše |
+| vortex | jezero | avtopilot | najboljši čist profil (1.55/1 → 1.5/0.7) | 42,015 | 54,670 | +12,655 | +30,1 % | 42,008 / 42,017 | 54,650 / 54,683 | 0,004 | 0,013 | slabše |
+| vortex | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 44,540 | 56,498 | +11,958 | +26,8 % | 44,500 / 44,650 | 56,333 / 56,633 | 0,037 | 0,103 | slabše |
+| vortex | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 41,970 | 55,447 | +13,477 | +32,1 % | 41,833 / 42,067 | 54,725 / 56,783 | 0,064 | 0,463 | slabše |
+| vortex | toskana | avtopilot | profil igre (1,00) | 43,395 | 53,997 | +10,602 | +24,4 % | 43,392 / 43,400 | 53,992 / 54,000 | 0,005 | 0,005 | enako |
+| vortex | toskana | avtopilot | najboljši čist profil (1.5/1.6* → 0.95/1.6*) | 40,787 | 52,350 | +11,563 | +28,3 % | 40,783 / 40,792 | 52,308 / 52,417 | 0,005 | 0,043 | slabše |
+| vortex | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 43,405 | 54,020 | +10,615 | +24,5 % | 43,367 / 43,467 | 53,925 / 54,100 | 0,023 | 0,060 | slabše |
+| vortex | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 41,035 | 53,145 | +12,110 | +29,5 % | 40,667 / 41,667 | 52,608 / 55,100 | 0,289 | 0,645 | slabše |
+| tiger | jezero | avtopilot | profil igre (1,00) | 41,465 | 48,685 | +7,220 | +17,4 % | 41,458 / 41,467 | 48,675 / 48,692 | 0,004 | 0,007 | slabše |
+| tiger | jezero | avtopilot | najboljši čist profil (1.6/1.15* → 1.45/0.85) | 38,640 | 46,343 | +7,703 | +19,9 % | 38,633 / 38,642 | 46,325 / 46,358 | 0,004 | 0,017 | slabše |
+| tiger | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 41,497 | 48,699 | +7,202 | +17,4 % | 41,442 / 41,583 | 48,650 / 48,733 | 0,032 | 0,025 | boljše |
+| tiger | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 38,511 | 46,583 | +8,072 | +21,0 % | 38,192 / 38,742 | 46,383 / 46,767 | 0,141 | 0,114 | boljše |
+| tiger | toskana | avtopilot | profil igre (1,00) | 41,385 | 47,502 | +6,117 | +14,8 % | 41,383 / 41,392 | 47,492 / 47,508 | 0,004 | 0,007 | slabše |
+| tiger | toskana | avtopilot | najboljši čist profil (1.6/1.6* → 1.25/1.6*) | 38,317 | 44,647 | +6,330 | +16,5 % | 38,317 / 38,317 | 44,625 / 44,667 | 0,000 | 0,017 | slabše |
+| tiger | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 41,387 | 47,505 | +6,118 | +14,8 % | 41,358 / 41,433 | 47,475 / 47,525 | 0,020 | 0,014 | boljše |
+| tiger | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 38,528 | 45,737 | +7,209 | +18,7 % | 38,083 / 39,508 | 44,500 / 47,933 | 0,464 | 1,258 | slabše |
+| formula | jezero | avtopilot | profil igre (1,00) | 39,233 | 43,567 | +4,334 | +11,0 % | 39,233 / 39,233 | 43,558 / 43,575 | 0,000 | 0,006 | slabše |
+| formula | jezero | avtopilot | najboljši čist profil (1.6/1.6* → 1.55/1) | 35,208 | 40,017 | +4,809 | +13,7 % | 35,208 / 35,208 | 40,017 / 40,017 | 0,000 | 0,000 | enako |
+| formula | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 39,246 | 43,586 | +4,340 | +11,1 % | 39,217 / 39,275 | 43,575 / 43,617 | 0,015 | 0,013 | boljše |
+| formula | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 35,191 | 40,302 | +5,111 | +14,5 % | 35,083 / 35,333 | 40,067 / 40,542 | 0,082 | 0,157 | slabše |
+| formula | toskana | avtopilot | profil igre (1,00) | 39,783 | 43,183 | +3,400 | +8,5 % | 39,783 / 39,783 | 43,183 / 43,183 | 0,000 | 0,000 | enako |
+| formula | toskana | avtopilot | najboljši čist profil (1.55/1.6* → 1.3/1.6*) | 36,502 | 39,967 | +3,465 | +9,5 % | 36,492 / 36,517 | 39,933 / 40,075 | 0,009 | 0,061 | slabše |
+| formula | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 39,807 | 43,191 | +3,384 | +8,5 % | 39,775 / 39,858 | 43,158 / 43,225 | 0,025 | 0,020 | boljše |
+| formula | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 36,502 | 40,389 | +3,887 | +10,6 % | 36,417 / 36,608 | 39,942 / 41,033 | 0,059 | 0,327 | slabše |
+| titan | jezero | avtopilot | profil igre (1,00) | 55,358 | 69,572 | +14,214 | +25,7 % | 55,350 / 55,367 | 69,567 / 69,575 | 0,006 | 0,005 | boljše |
+| titan | jezero | avtopilot | najboljši čist profil (1.6/1.3* → 1.4/0.85) | 51,533 | 66,015 | +14,482 | +28,1 % | 51,533 / 51,533 | 66,008 / 66,017 | 0,000 | 0,004 | slabše |
+| titan | jezero | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 55,378 | 69,560 | +14,182 | +25,6 % | 55,358 / 55,417 | 69,467 / 69,625 | 0,019 | 0,043 | slabše |
+| titan | jezero | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 51,518 | 66,295 | +14,777 | +28,7 % | 51,333 / 51,692 | 66,092 / 66,600 | 0,112 | 0,146 | slabše |
+| titan | toskana | avtopilot | profil igre (1,00) | 53,865 | 66,932 | +13,067 | +24,3 % | 53,858 / 53,875 | 66,917 / 66,942 | 0,007 | 0,011 | slabše |
+| titan | toskana | avtopilot | najboljši čist profil (1.6/1.6* → 1.55/0.85) | 50,235 | 64,055 | +13,820 | +27,5 % | 50,233 / 50,242 | 64,042 / 64,075 | 0,004 | 0,015 | slabše |
+| titan | toskana | avtopilot | profil igre + motnja (3 semena, 15 krogov) | 53,874 | 66,899 | +13,025 | +24,2 % | 53,817 / 53,908 | 66,842 / 66,942 | 0,024 | 0,024 | enako |
+| titan | toskana | avtopilot | najboljši čist + motnja (3 semena, 15 krogov) | 50,030 | 64,580 | +14,550 | +29,1 % | 49,892 / 50,175 | 64,358 / 64,867 | 0,099 | 0,190 | slabše |
+| pico | jezero | avtopilot na tipkah | profil igre (1,00) | 45,872 | 62,143 | +16,271 | +35,5 % | 45,833 / 45,892 | 62,067 / 62,258 | 0,023 | 0,070 | slabše |
+| pico | jezero | avtopilot na tipkah | najboljši čist profil (1.6/0.85* → 1.3/0.7) | 43,168 | 60,600 | +17,432 | +40,4 % | 43,092 / 43,250 | 60,467 / 60,708 | 0,067 | 0,101 | slabše |
+| pico | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,886 | 62,274 | +16,388 | +35,7 % | 45,775 / 45,975 | 62,117 / 62,425 | 0,045 | 0,079 | slabše |
+| pico | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 43,242 | 60,639 | +17,397 | +40,2 % | 43,100 / 43,450 | 60,433 / 60,942 | 0,101 | 0,166 | slabše |
+| pico | toskana | avtopilot na tipkah | profil igre (1,00) | 45,163 | 59,878 | +14,715 | +32,6 % | 45,083 / 45,250 | 59,833 / 59,967 | 0,061 | 0,054 | boljše |
+| pico | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 1.1/1.3) | 42,445 | 58,178 | +15,733 | +37,1 % | 42,258 / 42,667 | 58,008 / 58,408 | 0,172 | 0,178 | slabše |
+| pico | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,152 | 60,004 | +14,852 | +32,9 % | 45,117 / 45,233 | 59,817 / 60,133 | 0,037 | 0,089 | slabše |
+| pico | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 42,396 | 58,584 | +16,188 | +38,2 % | 42,133 / 42,533 | 58,050 / 60,817 | 0,116 | 0,761 | slabše |
+| kaze | jezero | avtopilot na tipkah | profil igre (1,00) | 46,160 | 60,128 | +13,968 | +30,3 % | 46,100 / 46,208 | 60,025 / 60,233 | 0,041 | 0,077 | slabše |
+| kaze | jezero | avtopilot na tipkah | najboljši čist profil (1.55/1 → 1.35/0.7) | 43,447 | 58,188 | +14,741 | +33,9 % | 43,283 / 43,592 | 58,000 / 58,375 | 0,114 | 0,144 | slabše |
+| kaze | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 46,252 | 60,153 | +13,901 | +30,1 % | 46,117 / 46,367 | 59,883 / 60,442 | 0,069 | 0,139 | slabše |
+| kaze | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 43,559 | 58,110 | +14,551 | +33,4 % | 43,300 / 43,917 | 57,725 / 58,442 | 0,157 | 0,164 | slabše |
+| kaze | toskana | avtopilot na tipkah | profil igre (1,00) | 45,733 | 57,317 | +11,584 | +25,3 % | 45,642 / 45,808 | 57,267 / 57,367 | 0,077 | 0,036 | boljše |
+| kaze | toskana | avtopilot na tipkah | najboljši čist profil (1.55/1.45 → 1.15/1.3) | 43,090 | 55,140 | +12,050 | +28,0 % | 43,000 / 43,158 | 54,992 / 55,275 | 0,060 | 0,114 | slabše |
+| kaze | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,703 | 57,352 | +11,649 | +25,5 % | 45,583 / 45,767 | 57,233 / 57,425 | 0,053 | 0,053 | enako |
+| kaze | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 43,555 | 55,191 | +11,636 | +26,7 % | 43,275 / 43,792 | 54,933 / 55,717 | 0,166 | 0,225 | slabše |
+| vortex | jezero | avtopilot na tipkah | profil igre (1,00) | 45,308 | 56,588 | +11,280 | +24,9 % | 45,250 / 45,383 | 56,525 / 56,650 | 0,052 | 0,055 | slabše |
+| vortex | jezero | avtopilot na tipkah | najboljši čist profil (1.5/1.15 → 1.3/0.7) | 42,478 | 55,820 | +13,342 | +31,4 % | 42,375 / 42,550 | 55,600 / 56,042 | 0,068 | 0,207 | slabše |
+| vortex | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 45,301 | 56,652 | +11,351 | +25,1 % | 45,175 / 45,408 | 56,533 / 56,767 | 0,066 | 0,069 | slabše |
+| vortex | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 42,571 | 55,863 | +13,292 | +31,2 % | 42,192 / 42,833 | 55,683 / 56,450 | 0,171 | 0,191 | slabše |
+| vortex | toskana | avtopilot na tipkah | profil igre (1,00) | 44,270 | 53,788 | +9,518 | +21,5 % | 44,242 / 44,317 | 53,742 / 53,825 | 0,033 | 0,034 | slabše |
+| vortex | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 1.05/1.3) | 41,627 | 52,212 | +10,585 | +25,4 % | 41,542 / 41,808 | 52,067 / 52,442 | 0,106 | 0,154 | slabše |
+| vortex | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 44,293 | 53,893 | +9,600 | +21,7 % | 44,192 / 44,375 | 53,750 / 54,025 | 0,051 | 0,072 | slabše |
+| vortex | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 41,794 | 52,179 | +10,385 | +24,8 % | 41,450 / 42,600 | 51,942 / 52,483 | 0,300 | 0,163 | boljše |
+| tiger | jezero | avtopilot na tipkah | profil igre (1,00) | 42,577 | 48,760 | +6,183 | +14,5 % | 42,492 / 42,675 | 48,725 / 48,808 | 0,084 | 0,031 | boljše |
+| tiger | jezero | avtopilot na tipkah | najboljši čist profil (1.55/1.3 → 1.4/0.7) | 39,323 | 47,148 | +7,825 | +19,9 % | 39,117 / 39,508 | 47,008 / 47,292 | 0,158 | 0,113 | boljše |
+| tiger | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 42,511 | 48,809 | +6,298 | +14,8 % | 42,400 / 42,642 | 48,758 / 48,850 | 0,068 | 0,031 | boljše |
+| tiger | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 39,377 | 47,305 | +7,928 | +20,1 % | 38,992 / 39,850 | 47,067 / 47,508 | 0,246 | 0,111 | boljše |
+| tiger | toskana | avtopilot na tipkah | profil igre (1,00) | 42,670 | 47,350 | +4,680 | +11,0 % | 42,533 / 42,750 | 47,292 / 47,383 | 0,084 | 0,040 | boljše |
+| tiger | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 1.25/1.45) | 39,627 | 45,087 | +5,460 | +13,8 % | 39,367 / 39,758 | 44,967 / 45,250 | 0,160 | 0,103 | boljše |
+| tiger | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 42,670 | 47,364 | +4,694 | +11,0 % | 42,592 / 42,783 | 47,217 / 47,450 | 0,051 | 0,058 | slabše |
+| tiger | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 39,592 | 45,866 | +6,274 | +15,8 % | 39,225 / 39,858 | 45,175 / 48,258 | 0,156 | 1,078 | slabše |
+| formula | jezero | avtopilot na tipkah | profil igre (1,00) | 40,907 | 43,743 | +2,836 | +6,9 % | 40,883 / 40,942 | 43,733 / 43,750 | 0,023 | 0,007 | boljše |
+| formula | jezero | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 1.55/1) | 36,407 | 40,670 | +4,263 | +11,7 % | 36,258 / 36,500 | 40,592 / 40,725 | 0,104 | 0,054 | boljše |
+| formula | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 40,848 | 43,752 | +2,904 | +7,1 % | 40,767 / 40,933 | 43,717 / 43,808 | 0,049 | 0,028 | boljše |
+| formula | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 36,593 | 40,889 | +4,296 | +11,7 % | 36,417 / 36,833 | 40,708 / 41,175 | 0,130 | 0,110 | boljše |
+| formula | toskana | avtopilot na tipkah | profil igre (1,00) | 41,608 | 43,332 | +1,724 | +4,1 % | 41,508 / 41,725 | 43,292 / 43,350 | 0,086 | 0,023 | boljše |
+| formula | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 1.2/1.6*) | 38,430 | 40,223 | +1,793 | +4,7 % | 38,325 / 38,600 | 40,183 / 40,283 | 0,103 | 0,043 | boljše |
+| formula | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 41,692 | 43,352 | +1,660 | +4,0 % | 41,600 / 41,767 | 43,300 / 43,450 | 0,038 | 0,036 | boljše |
+| formula | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 38,426 | 40,216 | +1,790 | +4,7 % | 38,300 / 38,592 | 40,083 / 40,292 | 0,092 | 0,058 | boljše |
+| titan | jezero | avtopilot na tipkah | profil igre (1,00) | 58,512 | 69,853 | +11,341 | +19,4 % | 58,475 / 58,575 | 69,800 / 69,917 | 0,040 | 0,042 | slabše |
+| titan | jezero | avtopilot na tipkah | najboljši čist profil (1.6/1.45* → 1.4/0.7) | 54,568 | 66,983 | +12,415 | +22,8 % | 54,392 / 54,800 | 66,917 / 67,100 | 0,187 | 0,072 | boljše |
+| titan | jezero | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 58,546 | 69,866 | +11,320 | +19,3 % | 58,433 / 58,675 | 69,650 / 70,008 | 0,062 | 0,097 | slabše |
+| titan | jezero | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 54,688 | 67,064 | +12,376 | +22,6 % | 54,433 / 54,958 | 66,933 / 67,208 | 0,158 | 0,078 | boljše |
+| titan | toskana | avtopilot na tipkah | profil igre (1,00) | 57,118 | 66,390 | +9,272 | +16,2 % | 57,025 / 57,192 | 66,325 / 66,433 | 0,062 | 0,040 | boljše |
+| titan | toskana | avtopilot na tipkah | najboljši čist profil (1.6/1.6* → 1.1/1.45) | 53,288 | 63,873 | +10,585 | +19,9 % | 53,092 / 53,375 | 63,850 / 63,900 | 0,114 | 0,022 | boljše |
+| titan | toskana | avtopilot na tipkah | profil igre + motnja (3 semena, 15 krogov) | 57,178 | 66,428 | +9,250 | +16,2 % | 57,092 / 57,350 | 66,300 / 66,533 | 0,067 | 0,060 | boljše |
+| titan | toskana | avtopilot na tipkah | najboljši čist + motnja (3 semena, 15 krogov) | 53,354 | 63,862 | +10,508 | +19,7 % | 53,217 / 53,517 | 63,600 / 64,100 | 0,090 | 0,162 | slabše |
 
 \* najboljši profil leži na robu iskalne mreže (bočno 0,25 ali 1,6; zavore 0,4 ali 1,6): iskanje ni obkrožilo najboljšega profila, zato je čas zgornja meja najboljšega čistega časa (zunaj mreže je lahko še hitrejši).
 
@@ -489,54 +489,54 @@ Pogoji: fizika nova, suho poletje, korak 1/120 s, privzete gume in gorivo, pomo�
 | prej | titan | jezero | avtopilot na tipkah | najboljši čist 1.6/1.45 | 58,758 | 54,800 | 54,400 | 54,725 | 54,392 | 54,525 | da |
 | prej | titan | toskana | avtopilot na tipkah | profil igre | 60,242 | 57,025 | 57,150 | 57,125 | 57,100 | 57,192 | da |
 | prej | titan | toskana | avtopilot na tipkah | najboljši čist 1.6/1.6 | 56,575 | 53,092 | 53,300 | 53,375 | 53,358 | 53,317 | da |
-| potem | pico | jezero | avtopilot | profil igre | 79,208 | 76,583 | 76,700 | 76,567 | 76,658 | 76,592 | ne |
-| potem | pico | jezero | avtopilot | najboljši čist 0.55/0.55 | 62,950 | 59,850 | 59,867 | 59,867 | 59,892 | 59,867 | da |
-| potem | pico | toskana | avtopilot | profil igre | 72,358 | 69,233 | 69,833 | 69,983 | 69,983 | 69,292 | ne |
-| potem | pico | toskana | avtopilot | najboljši čist 0.5/0.85 | 60,833 | 58,417 | 58,417 | 58,433 | 58,408 | 58,417 | da |
-| potem | kaze | jezero | avtopilot | profil igre | 78,167 | 77,517 | 77,008 | 77,325 | 76,792 | 77,217 | ne |
-| potem | kaze | jezero | avtopilot | najboljši čist 0.65/0.55 | 60,025 | 57,550 | 57,550 | 57,550 | 57,550 | 57,550 | da |
-| potem | kaze | toskana | avtopilot | profil igre | 66,267 | 65,283 | 65,650 | 65,150 | 65,875 | 66,808 | ne |
-| potem | kaze | toskana | avtopilot | najboljši čist 0.8/0.55 | 57,117 | 55,592 | 55,567 | 55,567 | 55,575 | 55,592 | da |
-| potem | vortex | jezero | avtopilot | profil igre | 68,050 | 66,675 | 66,967 | 66,975 | 67,200 | 67,658 | ne |
-| potem | vortex | jezero | avtopilot | najboljši čist 0.7/0.55 | 56,450 | 54,692 | 54,692 | 54,717 | 54,733 | 54,692 | da |
-| potem | vortex | toskana | avtopilot | profil igre | 62,583 | 61,675 | 61,675 | 61,658 | 61,667 | 61,667 | ne |
-| potem | vortex | toskana | avtopilot | najboljši čist 0.6/1 | 53,467 | 52,325 | 52,300 | 52,325 | 52,317 | 52,267 | da |
-| potem | tiger | jezero | avtopilot | profil igre | 51,842 | 50,358 | 50,558 | 50,833 | 55,108 | 55,000 | ne |
-| potem | tiger | jezero | avtopilot | najboljši čist 0.9/0.7 | 48,225 | 46,342 | 46,342 | 46,367 | 46,358 | 46,342 | da |
-| potem | tiger | toskana | avtopilot | profil igre | 48,967 | 47,833 | 47,800 | 47,817 | 47,875 | 47,800 | ne |
-| potem | tiger | toskana | avtopilot | najboljši čist 0.7/1.3 | 46,500 | 45,158 | 45,150 | 45,142 | 45,192 | 45,142 | da |
-| potem | formula | jezero | avtopilot | profil igre | 41,942 | 40,092 | 40,117 | 40,100 | 40,108 | 40,108 | da |
-| potem | formula | jezero | avtopilot | najboljši čist 1.1/0.85 | 41,833 | 40,067 | 40,033 | 40,033 | 40,033 | 40,042 | da |
-| potem | formula | toskana | avtopilot | profil igre | 41,917 | 40,683 | 40,667 | 40,675 | 40,675 | 40,667 | da |
-| potem | formula | toskana | avtopilot | najboljši čist 0.85/1.6 | 40,967 | 39,650 | 39,642 | 39,642 | 39,642 | 39,633 | da |
-| potem | titan | jezero | avtopilot | profil igre | 87,625 | 86,125 | 86,317 | 86,550 | 86,292 | 86,358 | ne |
-| potem | titan | jezero | avtopilot | najboljši čist 0.65/0.55 | 68,708 | 65,983 | 65,992 | 65,983 | 65,983 | 65,983 | da |
-| potem | titan | toskana | avtopilot | profil igre | 78,975 | 75,000 | 77,750 | 74,992 | 76,508 | 75,100 | ne |
-| potem | titan | toskana | avtopilot | najboljši čist 0.55/1.15 | 65,933 | 63,875 | 63,892 | 63,842 | 63,892 | 63,883 | da |
-| potem | pico | jezero | avtopilot na tipkah | profil igre | 82,067 | 80,142 | 80,033 | 80,292 | 80,008 | 80,383 | ne |
-| potem | pico | jezero | avtopilot na tipkah | najboljši čist 0.6/0.4 | 63,808 | 60,583 | 60,492 | 60,575 | 60,658 | 60,667 | da |
-| potem | pico | toskana | avtopilot na tipkah | profil igre | 73,917 | 72,000 | 71,892 | 72,358 | 71,825 | 72,208 | ne |
-| potem | pico | toskana | avtopilot na tipkah | najboljši čist 0.5/0.85 | 60,433 | 58,050 | 58,083 | 57,742 | 57,758 | 57,717 | da |
-| potem | kaze | jezero | avtopilot na tipkah | profil igre | 81,667 | 72,050 | 80,292 | 78,817 | 78,083 | 79,583 | ne |
-| potem | kaze | jezero | avtopilot na tipkah | najboljši čist 0.65/0.4 | 60,450 | 58,508 | 58,358 | 58,308 | 58,267 | 58,375 | da |
-| potem | kaze | toskana | avtopilot na tipkah | profil igre | 70,025 | 67,533 | 68,267 | 67,158 | 68,025 | 67,717 | ne |
-| potem | kaze | toskana | avtopilot na tipkah | najboljši čist 0.5/0.85 | 57,958 | 56,308 | 56,217 | 56,158 | 56,175 | 56,233 | da |
-| potem | vortex | jezero | avtopilot na tipkah | profil igre | 68,567 | 68,333 | 68,917 | 69,133 | 68,225 | 68,808 | ne |
-| potem | vortex | jezero | avtopilot na tipkah | najboljši čist 0.6/0.55 | 57,600 | 55,833 | 55,867 | 55,733 | 55,975 | 55,967 | da |
-| potem | vortex | toskana | avtopilot na tipkah | profil igre | 64,283 | 63,825 | 63,750 | 63,750 | 63,700 | 63,592 | ne |
-| potem | vortex | toskana | avtopilot na tipkah | najboljši čist 0.45/1 | 53,583 | 52,483 | 52,575 | 52,358 | 52,567 | 52,392 | da |
-| potem | tiger | jezero | avtopilot na tipkah | profil igre | 62,842 | 56,150 | 56,442 | 56,542 | 56,317 | 56,658 | ne |
-| potem | tiger | jezero | avtopilot na tipkah | najboljši čist 0.8/0.7 | 49,058 | 47,125 | 47,158 | 47,108 | 47,150 | 47,100 | da |
-| potem | tiger | toskana | avtopilot na tipkah | profil igre | 50,367 | 49,308 | 49,533 | 49,392 | 49,733 | 49,408 | ne |
-| potem | tiger | toskana | avtopilot na tipkah | najboljši čist 0.7/1.15 | 46,750 | 45,317 | 45,542 | 45,383 | 45,408 | 45,342 | da |
-| potem | formula | jezero | avtopilot na tipkah | profil igre | 42,650 | 40,892 | 40,933 | 40,817 | 40,967 | 40,817 | da |
-| potem | formula | jezero | avtopilot na tipkah | najboljši čist 1.1/0.85 | 42,467 | 40,625 | 40,658 | 40,542 | 40,850 | 40,683 | da |
-| potem | formula | toskana | avtopilot na tipkah | profil igre | 42,400 | 41,258 | 41,158 | 41,275 | 41,458 | 41,150 | ne |
-| potem | formula | toskana | avtopilot na tipkah | najboljši čist 0.8/1.6 | 41,075 | 39,908 | 39,758 | 39,775 | 39,842 | 39,875 | da |
-| potem | titan | jezero | avtopilot na tipkah | profil igre | 91,450 | 89,117 | 88,133 | 89,000 | 90,075 | 89,650 | ne |
-| potem | titan | jezero | avtopilot na tipkah | najboljši čist 0.6/0.55 | 69,842 | 66,825 | 66,967 | 66,825 | 67,075 | 66,925 | da |
-| potem | titan | toskana | avtopilot na tipkah | profil igre | 78,933 | 76,617 | 77,167 | 76,500 | 77,833 | 77,433 | ne |
-| potem | titan | toskana | avtopilot na tipkah | najboljši čist 0.55/1 | 66,567 | 64,833 | 64,883 | 64,392 | 64,367 | 64,450 | da |
+| potem | pico | jezero | avtopilot | profil igre | 65,342 | 62,275 | 62,267 | 62,275 | 62,250 | 62,258 | da |
+| potem | pico | jezero | avtopilot | najboljši čist 1.3/0.85 | 63,050 | 59,942 | 59,942 | 59,950 | 59,950 | 59,958 | da |
+| potem | pico | toskana | avtopilot | profil igre | 62,533 | 60,250 | 60,233 | 60,267 | 60,233 | 60,258 | da |
+| potem | pico | toskana | avtopilot | najboljši čist 1.25/1.15 | 60,825 | 58,483 | 58,500 | 58,475 | 58,508 | 58,500 | da |
+| potem | kaze | jezero | avtopilot | profil igre | 62,692 | 60,217 | 60,242 | 60,233 | 60,233 | 60,233 | da |
+| potem | kaze | jezero | avtopilot | najboljši čist 1.35/0.85 | 59,983 | 57,483 | 57,508 | 57,500 | 57,500 | 57,500 | da |
+| potem | kaze | toskana | avtopilot | profil igre | 59,692 | 58,000 | 57,992 | 58,008 | 57,992 | 58,000 | da |
+| potem | kaze | toskana | avtopilot | najboljši čist 1.1/1.45 | 57,308 | 55,433 | 55,433 | 55,292 | 55,400 | 55,392 | da |
+| potem | vortex | jezero | avtopilot | profil igre | 58,183 | 56,358 | 56,400 | 56,392 | 56,375 | 56,400 | da |
+| potem | vortex | jezero | avtopilot | najboljši čist 1.5/0.7 | 56,358 | 54,667 | 54,675 | 54,683 | 54,675 | 54,650 | da |
+| potem | vortex | toskana | avtopilot | profil igre | 55,075 | 54,000 | 53,992 | 53,992 | 54,000 | 54,000 | da |
+| potem | vortex | toskana | avtopilot | najboljši čist 0.95/1.6 | 53,725 | 52,333 | 52,367 | 52,325 | 52,417 | 52,308 | da |
+| potem | tiger | jezero | avtopilot | profil igre | 50,567 | 48,675 | 48,692 | 48,683 | 48,692 | 48,683 | da |
+| potem | tiger | jezero | avtopilot | najboljši čist 1.45/0.85 | 48,200 | 46,358 | 46,358 | 46,325 | 46,325 | 46,350 | da |
+| potem | tiger | toskana | avtopilot | profil igre | 48,733 | 47,508 | 47,500 | 47,500 | 47,492 | 47,508 | da |
+| potem | tiger | toskana | avtopilot | najboljši čist 1.25/1.6 | 46,058 | 44,658 | 44,633 | 44,625 | 44,650 | 44,667 | da |
+| potem | formula | jezero | avtopilot | profil igre | 45,350 | 43,567 | 43,558 | 43,567 | 43,575 | 43,567 | da |
+| potem | formula | jezero | avtopilot | najboljši čist 1.55/1 | 41,833 | 40,017 | 40,017 | 40,017 | 40,017 | 40,017 | da |
+| potem | formula | toskana | avtopilot | profil igre | 44,350 | 43,183 | 43,183 | 43,183 | 43,183 | 43,183 | da |
+| potem | formula | toskana | avtopilot | najboljši čist 1.3/1.6 | 41,275 | 39,942 | 39,942 | 39,933 | 40,075 | 39,942 | da |
+| potem | titan | jezero | avtopilot | profil igre | 72,342 | 69,575 | 69,567 | 69,575 | 69,567 | 69,575 | da |
+| potem | titan | jezero | avtopilot | najboljši čist 1.4/0.85 | 68,800 | 66,008 | 66,017 | 66,017 | 66,017 | 66,017 | da |
+| potem | titan | toskana | avtopilot | profil igre | 68,825 | 66,942 | 66,942 | 66,917 | 66,925 | 66,933 | da |
+| potem | titan | toskana | avtopilot | najboljši čist 1.55/0.85 | 65,867 | 64,075 | 64,042 | 64,050 | 64,042 | 64,067 | da |
+| potem | pico | jezero | avtopilot na tipkah | profil igre | 65,342 | 62,067 | 62,125 | 62,142 | 62,125 | 62,258 | da |
+| potem | pico | jezero | avtopilot na tipkah | najboljši čist 1.3/0.7 | 63,650 | 60,667 | 60,467 | 60,525 | 60,633 | 60,708 | da |
+| potem | pico | toskana | avtopilot na tipkah | profil igre | 62,283 | 59,967 | 59,833 | 59,892 | 59,842 | 59,858 | da |
+| potem | pico | toskana | avtopilot na tipkah | najboljši čist 1.1/1.3 | 60,608 | 58,008 | 58,325 | 58,408 | 58,108 | 58,042 | da |
+| potem | kaze | jezero | avtopilot na tipkah | profil igre | 62,575 | 60,142 | 60,150 | 60,092 | 60,025 | 60,233 | da |
+| potem | kaze | jezero | avtopilot na tipkah | najboljši čist 1.35/0.7 | 60,608 | 58,217 | 58,100 | 58,250 | 58,000 | 58,375 | da |
+| potem | kaze | toskana | avtopilot na tipkah | profil igre | 59,133 | 57,325 | 57,317 | 57,367 | 57,267 | 57,308 | da |
+| potem | kaze | toskana | avtopilot na tipkah | najboljši čist 1.15/1.3 | 56,967 | 55,075 | 55,133 | 55,275 | 55,225 | 54,992 | da |
+| potem | vortex | jezero | avtopilot na tipkah | profil igre | 58,425 | 56,525 | 56,592 | 56,650 | 56,542 | 56,633 | da |
+| potem | vortex | jezero | avtopilot na tipkah | najboljši čist 1.3/0.7 | 57,600 | 56,008 | 56,042 | 55,600 | 55,825 | 55,625 | da |
+| potem | vortex | toskana | avtopilot na tipkah | profil igre | 54,908 | 53,783 | 53,742 | 53,817 | 53,825 | 53,775 | da |
+| potem | vortex | toskana | avtopilot na tipkah | najboljši čist 1.05/1.3 | 53,292 | 52,258 | 52,442 | 52,067 | 52,075 | 52,217 | da |
+| potem | tiger | jezero | avtopilot na tipkah | profil igre | 50,550 | 48,758 | 48,742 | 48,808 | 48,725 | 48,767 | da |
+| potem | tiger | jezero | avtopilot na tipkah | najboljši čist 1.4/0.7 | 49,058 | 47,008 | 47,167 | 47,208 | 47,292 | 47,067 | da |
+| potem | tiger | toskana | avtopilot na tipkah | profil igre | 48,575 | 47,325 | 47,375 | 47,292 | 47,375 | 47,383 | da |
+| potem | tiger | toskana | avtopilot na tipkah | najboljši čist 1.25/1.45 | 46,350 | 45,083 | 45,083 | 44,967 | 45,250 | 45,050 | da |
+| potem | formula | jezero | avtopilot na tipkah | profil igre | 45,517 | 43,742 | 43,742 | 43,750 | 43,733 | 43,750 | da |
+| potem | formula | jezero | avtopilot na tipkah | najboljši čist 1.55/1 | 42,508 | 40,717 | 40,725 | 40,592 | 40,658 | 40,658 | da |
+| potem | formula | toskana | avtopilot na tipkah | profil igre | 44,433 | 43,342 | 43,342 | 43,292 | 43,350 | 43,333 | da |
+| potem | formula | toskana | avtopilot na tipkah | najboljši čist 1.2/1.6 | 41,583 | 40,183 | 40,217 | 40,283 | 40,250 | 40,183 | da |
+| potem | titan | jezero | avtopilot na tipkah | profil igre | 72,533 | 69,850 | 69,858 | 69,842 | 69,800 | 69,917 | da |
+| potem | titan | jezero | avtopilot na tipkah | najboljši čist 1.4/0.7 | 69,525 | 66,917 | 66,983 | 66,983 | 66,933 | 67,100 | da |
+| potem | titan | toskana | avtopilot na tipkah | profil igre | 68,283 | 66,433 | 66,392 | 66,392 | 66,408 | 66,325 | da |
+| potem | titan | toskana | avtopilot na tipkah | najboljši čist 1.1/1.45 | 65,883 | 63,892 | 63,867 | 63,858 | 63,900 | 63,850 | da |
 
 ## Dirke s tekmeci (7 tekmecev, 5 krogov; vožnja AI nespremenjena)
 
@@ -546,102 +546,102 @@ Leteči krogi so krogi 2–5. Težave AI so vsote vseh sedmih tekmecev: končalo
 
 | vozilo | proga | varianta | prej: igralec / AI leteči | prej: igralec − AI | potem: igralec / AI leteči | potem: igralec − AI | prej / potem: mesto | prej AI: končalo, odstopi, zid, trki, zavrteli, izven 4 (s); škoda | potem AI: končalo, odstopi, zid, trki, zavrteli, izven 4 (s); škoda | prej / potem: škoda igralca (%) |
 |---|---|---|---|---:|---|---:|---|---|---|---|
-| pico | jezero | osnova | 46,31 / 46,44 | -0,13 s (-0,3 %) | 76,88 / 63,11 | +13,77 s (+21,8 %) | 4 / 8 | 7/7, 0, 0,0, 22,0, 0, 0,0; 4,7 / 32 % | 7/7, 0, 0,0, 6,0, 0, 2,3; 4,7 / 17 % | 31 / 100 |
-| pico | jezero | lahka | 45,17 / 48,91 | -3,74 s (-7,6 %) | 77,01 / 69,94 | +7,07 s (+10,1 %) | 1 / 8 | 7/7, 0, 0,0, 5,0, 0, 0,0; 1,4 / 4 % | 7/7, 0, 0,0, 8,0, 0, 5,0; 4,6 / 16 % | 2 / 100 |
-| pico | jezero | tezka | 45,29 / 44,50 | +0,79 s (+1,8 %) | 76,59 / 59,61 | +16,98 s (+28,5 %) | 8 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 2,0, 26,0, 0, 21,1; 23,0 / 100 % | 0 / 100 |
-| pico | jezero | spredaj | 45,14 / 45,51 | -0,37 s (-0,8 %) | 76,48 / 62,87 | +13,61 s (+21,6 %) | 1 / 8 | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 16,0, 0, 3,9; 26,1 / 90 % | 0 / 100 |
-| pico | jezero | tipke | 47,62 / 47,31 | +0,31 s (+0,7 %) | 80,65 / 63,15 | +17,50 s (+27,7 %) | 7 / 8 | 7/7, 0, 0,0, 12,0, 0, 0,0; 1,6 / 9 % | 7/7, 0, 0,0, 7,0, 0, 0,0; 5,7 / 19 % | 9 / 100 |
-| pico | jezero | cistIgralec | 42,87 / 45,37 | -2,50 s (-5,5 %) | 61,84 / 61,93 | -0,09 s (-0,1 %) | 1 / 6 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,6 / 7 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 9 / 39 |
-| pico | jezero | cistIgralecSpredaj | 42,73 / 45,26 | -2,53 s (-5,6 %) | 59,89 / 60,58 | -0,69 s (-1,1 %) | 1 / 3 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 2,0, 5,0, 0, 7,4; 3,0 / 16 % | 0 / 12 |
-| pico | jezero | profilVseh | 43,31 / 43,50 | -0,19 s (-0,4 %) | 60,95 / 74,33 | -13,38 s (-18,0 %) | 5 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 15,0, 0, 0,0; 2,9 / 8 % | 0 / 20 |
-| pico | toskana | osnova | 45,55 / 45,62 | -0,07 s (-0,2 %) | 70,12 / 61,24 | +8,88 s (+14,5 %) | 5 / 8 | 7/7, 0, 0,0, 5,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 9,0, 0, 1,1; 7,9 / 24 % | 0 / 100 |
-| pico | toskana | lahka | 44,01 / 48,14 | -4,13 s (-8,6 %) | 69,29 / 66,89 | +2,40 s (+3,6 %) | 1 / 6 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 30,0, 0, 1,3; 17,7 / 47 % | 1 / 100 |
-| pico | toskana | tezka | 44,47 / 43,57 | +0,90 s (+2,1 %) | 68,80 / 56,20 | +12,60 s (+22,4 %) | 8 / 8 | 7/7, 0, 0,0, 1,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 4,0, 12,0, 0, 2,5; 9,1 / 46 % | 0 / 100 |
-| pico | toskana | spredaj | 44,00 / 44,59 | -0,59 s (-1,3 %) | 70,24 / 61,16 | +9,08 s (+14,8 %) | 1 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 5,0, 0, 0,0; 2,4 / 14 % | 0 / 100 |
-| pico | toskana | tipke | 46,26 / 46,20 | +0,06 s (+0,1 %) | 70,31 / 61,02 | +9,29 s (+15,2 %) | 6 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 22,0, 0, 0,0; 21,4 / 59 % | 0 / 100 |
-| pico | toskana | cistIgralec | 41,87 / 44,53 | -2,66 s (-6,0 %) | 60,23 / 59,76 | +0,47 s (+0,8 %) | 1 / 6 | 7/7, 0, 0,0, 5,0, 0, 0,0; 2,7 / 9 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,4 / 5 % | 19 / 0 |
-| pico | toskana | cistIgralecSpredaj | 41,53 / 44,34 | -2,81 s (-6,3 %) | 58,70 / 59,01 | -0,31 s (-0,5 %) | 1 / 2 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 6,0, 0, 0,7; 0,6 / 2 % | 0 / 0 |
-| pico | toskana | profilVseh | 42,45 / 42,43 | +0,02 s (0,0 %) | 58,84 / 70,17 | -11,33 s (-16,1 %) | 4 / 1 | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 3,9 / 8 % | 2 / 15 |
-| kaze | jezero | osnova | 46,04 / 46,34 | -0,30 s (-0,6 %) | 75,54 / 63,19 | +12,35 s (+19,5 %) | 4 / 8 | 7/7, 0, 0,0, 9,0, 0, 0,0; 2,1 / 14 % | 7/7, 0, 2,0, 16,0, 0, 11,6; 14,3 / 69 % | 13 / 100 |
-| kaze | jezero | lahka | 45,13 / 48,93 | -3,80 s (-7,8 %) | 75,82 / 69,82 | +6,00 s (+8,6 %) | 1 / 8 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 4,0, 27,0, 0, 20,6; 33,6 / 100 % | 0 / 100 |
-| kaze | jezero | tezka | 45,14 / 44,46 | +0,68 s (+1,5 %) | 77,41 / 59,43 | +17,98 s (+30,3 %) | 7 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 4,0, 21,0, 0, 8,7; 28,1 / 98 % | 0 / 100 |
-| kaze | jezero | spredaj | 45,14 / 45,60 | -0,46 s (-1,0 %) | 78,53 / 63,00 | +15,53 s (+24,7 %) | 1 / 8 | 7/7, 0, 0,0, 4,0, 0, 0,0; 2,0 / 5 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 7,7 / 34 % | 0 / 100 |
-| kaze | jezero | tipke | 47,43 / 47,31 | +0,12 s (+0,3 %) | 77,95 / 63,09 | +14,86 s (+23,6 %) | 7 / 8 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,9 / 13 % | 7/7, 0, 0,0, 12,0, 0, 0,7; 8,4 / 34 % | 13 / 100 |
-| kaze | jezero | cistIgralec | 43,46 / 45,61 | -2,15 s (-4,7 %) | 57,71 / 60,03 | -2,32 s (-3,9 %) | 1 / 2 | 7/7, 0, 0,0, 8,0, 0, 0,0; 2,6 / 13 % | 7/7, 0, 0,0, 7,0, 0, 0,0; 2,1 / 9 % | 16 / 6 |
-| kaze | jezero | cistIgralecSpredaj | 42,84 / 45,23 | -2,39 s (-5,3 %) | 57,63 / 59,57 | -1,94 s (-3,3 %) | 1 / 2 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,6 / 2 % | 0 / 0 |
-| kaze | jezero | profilVseh | 44,00 / 43,70 | +0,30 s (+0,7 %) | 57,90 / 70,79 | -12,89 s (-18,2 %) | 8 / 1 | 7/7, 0, 0,0, 11,0, 0, 0,0; 2,1 / 15 % | 7/7, 0, 0,0, 13,0, 0, 0,0; 2,6 / 9 % | 15 / 4 |
-| kaze | toskana | osnova | 45,25 / 45,61 | -0,36 s (-0,8 %) | 64,87 / 60,96 | +3,91 s (+6,4 %) | 4 / 8 | 7/7, 0, 0,0, 1,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 3,0, 24,0, 0, 4,6; 21,7 / 90 % | 1 / 100 |
-| kaze | toskana | lahka | 44,24 / 48,20 | -3,96 s (-8,2 %) | 64,08 / 64,71 | -0,63 s (-1,0 %) | 1 / 2 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 1,0, 41,0, 0, 1,4; 23,4 / 75 % | 0 / 100 |
-| kaze | toskana | tezka | 44,56 / 43,51 | +1,05 s (+2,4 %) | 63,65 / 56,09 | +7,56 s (+13,5 %) | 8 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 14,0, 0, 0,0; 5,4 / 20 % | 0 / 100 |
-| kaze | toskana | spredaj | 44,24 / 44,80 | -0,56 s (-1,2 %) | 63,08 / 60,71 | +2,37 s (+3,9 %) | 1 / 6 | 7/7, 0, 0,0, 8,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 2,0, 33,0, 0, 3,7; 22,7 / 74 % | 0 / 100 |
-| kaze | toskana | tipke | 47,26 / 46,62 | +0,64 s (+1,4 %) | 64,76 / 60,84 | +3,92 s (+6,4 %) | 8 / 8 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,6 / 4 % | 7/7, 0, 0,0, 33,0, 0, 0,0; 23,7 / 58 % | 4 / 100 |
-| kaze | toskana | cistIgralec | 42,83 / 44,71 | -1,88 s (-4,2 %) | 57,97 / 58,82 | -0,85 s (-1,4 %) | 1 / 3 | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,9 / 10 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,6 / 8 % | 26 / 4 |
-| kaze | toskana | cistIgralecSpredaj | 42,08 / 44,38 | -2,30 s (-5,2 %) | 55,57 / 57,65 | -2,08 s (-3,6 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 1,1 / 3 % | 0 / 0 |
-| kaze | toskana | profilVseh | 42,64 / 42,41 | +0,23 s (+0,5 %) | 55,56 / 65,49 | -9,93 s (-15,2 %) | 6 / 1 | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,1 / 8 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,1 / 5 % | 8 / 12 |
-| vortex | jezero | osnova | 45,59 / 46,23 | -0,64 s (-1,4 %) | 68,20 / 62,81 | +5,39 s (+8,6 %) | 2 / 8 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,4 / 8 % | 7/7, 0, 0,0, 21,0, 0, 4,7; 24,9 / 100 % | 8 / 100 |
-| vortex | jezero | lahka | 44,51 / 48,87 | -4,36 s (-8,9 %) | 66,90 / 67,19 | -0,29 s (-0,4 %) | 1 / 6 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 23,0, 0, 4,0; 25,9 / 59 % | 1 / 100 |
-| vortex | jezero | tezka | 44,56 / 44,46 | +0,10 s (+0,2 %) | 67,64 / 58,88 | +8,76 s (+14,9 %) | 6 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 4,0, 16,0, 0, 13,4; 10,7 / 37 % | 0 / 100 |
-| vortex | jezero | spredaj | 44,50 / 45,25 | -0,75 s (-1,7 %) | 67,89 / 62,69 | +5,20 s (+8,3 %) | 1 / 8 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 2,0, 15,0, 0, 7,3; 19,4 / 74 % | 0 / 100 |
-| vortex | jezero | tipke | 46,19 / 46,73 | -0,54 s (-1,2 %) | 69,05 / 63,42 | +5,63 s (+8,9 %) | 4 / 8 | 7/7, 0, 0,0, 9,0, 0, 0,0; 1,7 / 10 % | 7/7, 0, 3,0, 14,0, 0, 23,2; 19,3 / 86 % | 10 / 100 |
-| vortex | jezero | cistIgralec | 42,30 / 45,38 | -3,08 s (-6,8 %) | 56,66 / 60,09 | -3,43 s (-5,7 %) | 1 / 1 | 7/7, 0, 0,0, 7,0, 0, 0,0; 3,6 / 11 % | 7/7, 0, 0,0, 7,0, 0, 0,0; 1,4 / 4 % | 18 / 100 |
-| vortex | jezero | cistIgralecSpredaj | 42,01 / 45,21 | -3,20 s (-7,1 %) | 54,69 / 59,57 | -4,88 s (-8,2 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 1,4 / 5 % | 0 / 0 |
-| vortex | jezero | profilVseh | 43,02 / 43,17 | -0,15 s (-0,3 %) | 55,18 / 69,66 | -14,48 s (-20,8 %) | 3 / 1 | 7/7, 0, 0,0, 13,0, 0, 0,0; 1,9 / 6 % | 7/7, 0, 0,0, 14,0, 0, 0,0; 2,6 / 9 % | 5 / 31 |
-| vortex | toskana | osnova | 44,47 / 45,35 | -0,88 s (-1,9 %) | 60,03 / 59,64 | +0,39 s (+0,7 %) | 2 / 4 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,9 / 6 % | 7/7, 0, 1,0, 28,0, 0, 2,8; 25,7 / 59 % | 6 / 100 |
-| vortex | toskana | lahka | 43,39 / 48,11 | -4,72 s (-9,8 %) | 82,10 / 66,54 | +15,56 s (+23,4 %) | 1 / 8 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 2,0, 17,0, 1, 0,3; 22,4 / 47 % | 0 / 100 |
-| vortex | toskana | tezka | 44,49 / 43,68 | +0,81 s (+1,9 %) | 60,81 / 56,41 | +4,40 s (+7,8 %) | 7 / 7 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 15,0, 1, 2,8; 9,6 / 25 % | 0 / 100 |
-| vortex | toskana | spredaj | 43,39 / 44,41 | -1,02 s (-2,3 %) | 61,71 / 60,05 | +1,66 s (+2,8 %) | 1 / 6 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 1,0, 40,0, 0, 2,6; 28,4 / 100 % | 0 / 100 |
-| vortex | toskana | tipke | 45,62 / 45,68 | -0,06 s (-0,1 %) | 64,81 / 60,88 | +3,93 s (+6,5 %) | 5 / 8 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 8,0, 44,0, 0, 13,8; 35,1 / 100 % | 1 / 100 |
-| vortex | toskana | cistIgralec | 40,98 / 44,41 | -3,43 s (-7,7 %) | 53,00 / 57,73 | -4,73 s (-8,2 %) | 1 / 1 | 7/7, 0, 0,0, 5,0, 0, 0,0; 2,9 / 12 % | 7/7, 0, 0,0, 19,0, 0, 0,0; 4,3 / 12 % | 17 / 49 |
-| vortex | toskana | cistIgralecSpredaj | 40,79 / 44,34 | -3,55 s (-8,0 %) | 52,32 / 57,86 | -5,54 s (-9,6 %) | 1 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 12,0, 0, 0,0; 1,7 / 3 % | 0 / 0 |
-| vortex | toskana | profilVseh | 42,08 / 42,47 | -0,39 s (-0,9 %) | 52,50 / 65,59 | -13,09 s (-20,0 %) | 3 / 1 | 7/7, 0, 0,0, 13,0, 0, 0,0; 9,6 / 39 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 5,1 / 20 % | 34 / 26 |
-| tiger | jezero | osnova | 42,56 / 43,09 | -0,53 s (-1,2 %) | 49,93 / 50,56 | -0,63 s (-1,2 %) | 3 / 2 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,4 / 3 % | 7/7, 0, 0,0, 12,0, 0, 6,1; 8,0 / 35 % | 6 / 100 |
-| tiger | jezero | lahka | 41,53 / 45,51 | -3,98 s (-8,7 %) | 49,96 / 53,62 | -3,66 s (-6,8 %) | 1 / 1 | 7/7, 0, 0,0, 10,0, 0, 0,0; 3,3 / 7 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 7,4 / 19 % | 10 / 34 |
-| tiger | jezero | tezka | 41,85 / 40,89 | +0,96 s (+2,3 %) | 52,99 / 48,04 | +4,95 s (+10,3 %) | 8 / 8 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,7 / 6 % | 7/7, 0, 0,0, 12,0, 0, 0,0; 4,7 / 14 % | 0 / 70 |
-| tiger | jezero | spredaj | 41,47 / 42,14 | -0,67 s (-1,6 %) | 53,44 / 51,02 | +2,42 s (+4,7 %) | 1 / 8 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,9 / 3 % | 7/7, 0, 0,0, 15,0, 0, 0,0; 11,4 / 31 % | 0 / 100 |
-| tiger | jezero | tipke | 43,62 / 43,68 | -0,06 s (-0,1 %) | 68,68 / 52,47 | +16,21 s (+30,9 %) | 6 / 8 | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,3 / 4 % | 7/7, 0, 0,0, 9,0, 0, 8,4; 3,4 / 13 % | 5 / 100 |
-| tiger | jezero | cistIgralec | 38,86 / 42,05 | -3,19 s (-7,6 %) | 46,36 / 49,27 | -2,91 s (-5,9 %) | 1 / 1 | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,9 / 10 % | 7/7, 0, 0,0, 11,0, 0, 0,5; 4,0 / 14 % | 22 / 3 |
-| tiger | jezero | cistIgralecSpredaj | 38,64 / 41,91 | -3,27 s (-7,8 %) | 46,34 / 49,39 | -3,05 s (-6,2 %) | 1 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,0 / 0 % | 0 / 0 |
-| tiger | jezero | profilVseh | 38,70 / 39,21 | -0,51 s (-1,3 %) | 46,37 / 52,50 | -6,13 s (-11,7 %) | 3 / 1 | 7/7, 0, 0,0, 11,0, 0, 0,0; 1,4 / 5 % | 7/7, 0, 0,0, 11,0, 0, 0,0; 2,9 / 10 % | 0 / 2 |
-| tiger | toskana | osnova | 42,32 / 42,80 | -0,48 s (-1,1 %) | 51,99 / 49,59 | +2,40 s (+4,8 %) | 3 / 8 | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,0 / 3 % | 7/7, 0, 0,0, 37,0, 0, 0,0; 8,0 / 21 % | 1 / 100 |
-| tiger | toskana | lahka | 41,40 / 45,58 | -4,18 s (-9,2 %) | 48,38 / 52,71 | -4,33 s (-8,2 %) | 1 / 1 | 7/7, 0, 0,0, 8,0, 0, 0,0; 0,4 / 3 % | 7/7, 0, 0,0, 13,0, 0, 0,0; 3,1 / 16 % | 3 / 100 |
-| tiger | toskana | tezka | 41,80 / 40,92 | +0,88 s (+2,2 %) | 55,02 / 46,90 | +8,12 s (+17,3 %) | 8 / 8 | 7/7, 0, 0,0, 14,0, 0, 0,0; 1,0 / 3 % | 7/7, 0, 0,0, 18,0, 0, 0,0; 6,3 / 23 % | 0 / 100 |
-| tiger | toskana | spredaj | 41,39 / 42,10 | -0,71 s (-1,7 %) | 51,28 / 48,95 | +2,33 s (+4,8 %) | 1 / 8 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,0 / 0 % | 0 / 100 |
-| tiger | toskana | tipke | 43,84 / 43,81 | +0,03 s (+0,1 %) | 58,57 / 50,98 | +7,59 s (+14,9 %) | 6 / 8 | 7/7, 0, 0,0, 11,0, 0, 0,0; 0,9 / 4 % | 7/7, 0, 0,0, 23,0, 0, 0,0; 8,6 / 25 % | 4 / 100 |
-| tiger | toskana | cistIgralec | 38,49 / 42,04 | -3,55 s (-8,4 %) | 45,35 / 48,53 | -3,18 s (-6,6 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 4,1 / 9 % | 7/7, 0, 0,0, 18,0, 0, 0,0; 4,0 / 14 % | 25 / 16 |
-| tiger | toskana | cistIgralecSpredaj | 38,32 / 41,97 | -3,65 s (-8,7 %) | 45,16 / 48,39 | -3,23 s (-6,7 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 0 / 0 |
-| tiger | toskana | profilVseh | 39,14 / 39,36 | -0,22 s (-0,6 %) | 45,66 / 51,55 | -5,89 s (-11,4 %) | 4 / 1 | 7/7, 0, 0,0, 8,0, 0, 0,6; 0,9 / 3 % | 7/7, 0, 0,0, 25,0, 0, 0,0; 7,4 / 16 % | 6 / 36 |
-| formula | jezero | osnova | 40,17 / 40,49 | -0,32 s (-0,8 %) | 40,16 / 44,13 | -3,97 s (-9,0 %) | 3 / 1 | 7/7, 0, 0,0, 15,0, 0, 0,0; 1,7 / 4 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 2,1 / 8 % | 3 / 15 |
-| formula | jezero | lahka | 39,25 / 43,01 | -3,76 s (-8,7 %) | 40,16 / 48,14 | -7,98 s (-16,6 %) | 1 / 1 | 7/7, 0, 0,0, 5,0, 0, 0,0; 4,9 / 19 % | 7/7, 0, 0,0, 3,0, 0, 0,0; 5,0 / 14 % | 11 / 34 |
-| formula | jezero | tezka | 39,51 / 38,55 | +0,96 s (+2,5 %) | 40,25 / 42,75 | -2,50 s (-5,8 %) | 8 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 1,4 / 8 % | 0 / 10 |
-| formula | jezero | spredaj | 39,23 / 39,84 | -0,61 s (-1,5 %) | 40,33 / 44,42 | -4,09 s (-9,2 %) | 1 / 1 | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,0 / 6 % | 7/7, 0, 0,0, 16,0, 0, 0,0; 21,0 / 80 % | 0 / 76 |
-| formula | jezero | tipke | 41,83 / 41,65 | +0,18 s (+0,4 %) | 40,91 / 44,13 | -3,22 s (-7,3 %) | 7 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,9 / 6 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 2,7 / 9 % | 6 / 17 |
-| formula | jezero | cistIgralec | 35,26 / 39,76 | -4,50 s (-11,3 %) | 40,08 / 44,17 | -4,09 s (-9,3 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 8,9 / 29 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 3,9 / 13 % | 23 / 14 |
-| formula | jezero | cistIgralecSpredaj | 35,21 / 39,67 | -4,46 s (-11,2 %) | 41,95 / 44,26 | -2,31 s (-5,2 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 7,0, 0, 0,0; 8,1 / 24 % | 0 / 100 |
-| formula | jezero | profilVseh | 35,70 / 35,92 | -0,22 s (-0,6 %) | 40,09 / 43,78 | -3,69 s (-8,4 %) | 4 / 1 | 7/7, 0, 0,0, 15,0, 0, 0,0; 3,6 / 9 % | 7/7, 0, 0,0, 3,0, 0, 0,0; 2,4 / 9 % | 3 / 17 |
-| formula | toskana | osnova | 40,84 / 41,33 | -0,49 s (-1,2 %) | 40,69 / 44,22 | -3,53 s (-8,0 %) | 3 / 1 | 7/7, 0, 0,0, 5,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 13,0, 0, 0,0; 7,4 / 24 % | 1 / 10 |
-| formula | toskana | lahka | 39,78 / 43,69 | -3,91 s (-8,9 %) | 40,68 / 48,14 | -7,46 s (-15,5 %) | 1 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,9 / 6 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,4 / 6 % | 6 / 9 |
-| formula | toskana | tezka | 40,21 / 39,25 | +0,96 s (+2,4 %) | 41,75 / 42,70 | -0,95 s (-2,2 %) | 8 / 1 | 7/7, 0, 0,0, 11,0, 0, 0,0; 0,4 / 2 % | 7/7, 0, 0,0, 24,0, 0, 0,0; 2,3 / 7 % | 1 / 5 |
-| formula | toskana | spredaj | 39,78 / 40,46 | -0,68 s (-1,7 %) | 40,67 / 44,01 | -3,34 s (-7,6 %) | 1 / 1 | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,0 / 4 % | 7/7, 0, 0,0, 16,0, 0, 0,0; 2,7 / 9 % | 0 / 0 |
-| formula | toskana | tipke | 42,94 / 42,47 | +0,47 s (+1,1 %) | 41,56 / 44,43 | -2,87 s (-6,5 %) | 8 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 15,0, 0, 0,0; 2,3 / 9 % | 1 / 10 |
-| formula | toskana | cistIgralec | 36,50 / 40,29 | -3,79 s (-9,4 %) | 39,73 / 43,93 | -4,20 s (-9,6 %) | 1 / 1 | 7/7, 0, 0,0, 4,0, 0, 0,0; 2,1 / 15 % | 7/7, 0, 0,0, 3,0, 0, 0,0; 2,4 / 13 % | 15 / 16 |
-| formula | toskana | cistIgralecSpredaj | 36,50 / 40,29 | -3,79 s (-9,4 %) | 39,64 / 44,02 | -4,38 s (-10,0 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 17,0, 0, 0,0; 2,3 / 8 % | 0 / 0 |
-| formula | toskana | profilVseh | 37,57 / 37,89 | -0,32 s (-0,8 %) | 39,63 / 43,41 | -3,78 s (-8,7 %) | 4 / 1 | 7/7, 0, 0,0, 22,0, 0, 0,0; 11,4 / 30 % | 7/7, 0, 0,0, 24,0, 0, 0,0; 4,9 / 12 % | 29 / 6 |
-| titan | jezero | osnova | 56,97 / 57,32 | -0,35 s (-0,6 %) | 86,73 / 74,24 | +12,49 s (+16,8 %) | 4 / 8 | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,7 / 3 % | 7/7, 0, 0,0, 12,0, 0, 0,8; 5,3 / 16 % | 5 / 100 |
-| titan | jezero | lahka | 55,45 / 60,31 | -4,86 s (-8,1 %) | 87,10 / 81,66 | +5,44 s (+6,7 %) | 1 / 8 | 7/7, 0, 0,0, 7,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 37,0, 0, 3,8; 23,0 / 46 % | 2 / 100 |
-| titan | jezero | tezka | 55,47 / 54,83 | +0,64 s (+1,2 %) | 88,16 / 68,93 | +19,23 s (+27,9 %) | 6 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 25,0, 0, 0,6; 7,0 / 20 % | 0 / 100 |
-| titan | jezero | spredaj | 55,36 / 56,21 | -0,85 s (-1,5 %) | 90,98 / 74,51 | +16,47 s (+22,1 %) | 1 / 8 | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 19,0, 0, 7,3; 8,3 / 41 % | 0 / 100 |
-| titan | jezero | tipke | 59,13 / 58,52 | +0,61 s (+1,0 %) | 93,39 / 74,50 | +18,89 s (+25,4 %) | 8 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 21,0, 0, 2,5; 6,9 / 15 % | 0 / 100 |
-| titan | jezero | cistIgralec | 51,72 / 56,05 | -4,33 s (-7,7 %) | 66,33 / 70,39 | -4,06 s (-5,8 %) | 1 / 1 | 7/7, 0, 0,0, 5,0, 0, 0,0; 0,9 / 3 % | 7/7, 0, 0,0, 10,0, 0, 2,0; 3,1 / 11 % | 6 / 0 |
-| titan | jezero | cistIgralecSpredaj | 51,53 / 55,92 | -4,39 s (-7,9 %) | 65,98 / 70,58 | -4,60 s (-6,5 %) | 1 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 18,0, 0, 0,0; 3,0 / 8 % | 0 / 0 |
-| titan | jezero | profilVseh | 52,91 / 52,94 | -0,03 s (-0,1 %) | 66,85 / 83,87 | -17,02 s (-20,3 %) | 6 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 1,1 / 3 % | 0 / 8 |
-| titan | toskana | osnova | 56,17 / 56,26 | -0,09 s (-0,2 %) | 77,73 / 71,83 | +5,90 s (+8,2 %) | 5 / 8 | 7/7, 0, 0,0, 10,0, 0, 0,0; 0,4 / 3 % | 7/7, 0, 5,0, 29,0, 0, 7,9; 10,3 / 46 % | 3 / 100 |
-| titan | toskana | lahka | 54,34 / 59,03 | -4,69 s (-7,9 %) | 78,32 / 76,45 | +1,87 s (+2,4 %) | 1 / 7 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 21,0, 0, 0,0; 7,1 / 16 % | 0 / 100 |
-| titan | toskana | tezka | 54,38 / 53,51 | +0,87 s (+1,6 %) | 78,73 / 66,39 | +12,34 s (+18,6 %) | 7 / 8 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 14,0, 0, 0,0; 2,9 / 9 % | 0 / 100 |
-| titan | toskana | spredaj | 53,87 / 54,62 | -0,75 s (-1,4 %) | 77,25 / 71,69 | +5,56 s (+7,8 %) | 1 / 8 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 35,0, 0, 0,0; 7,6 / 11 % | 0 / 100 |
-| titan | toskana | tipke | 57,95 / 57,33 | +0,62 s (+1,1 %) | 77,34 / 71,84 | +5,50 s (+7,7 %) | 8 / 8 | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 2,0, 36,0, 0, 3,1; 10,7 / 28 % | 0 / 100 |
-| titan | toskana | cistIgralec | 50,34 / 54,71 | -4,37 s (-8,0 %) | 63,98 / 68,29 | -4,31 s (-6,3 %) | 1 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,6 / 4 % | 0 / 3 |
-| titan | toskana | cistIgralecSpredaj | 50,24 / 54,49 | -4,25 s (-7,8 %) | 63,87 / 67,96 | -4,09 s (-6,0 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 8,0, 0, 0,7; 0,9 / 3 % | 0 / 0 |
-| titan | toskana | profilVseh | 51,17 / 51,45 | -0,28 s (-0,5 %) | 63,98 / 77,39 | -13,41 s (-17,3 %) | 4 / 1 | 7/7, 0, 0,0, 7,0, 0, 0,0; 0,6 / 3 % | 7/7, 0, 0,0, 22,0, 0, 0,0; 4,6 / 10 % | 3 / 15 |
+| pico | jezero | osnova | 46,31 / 46,44 | -0,13 s (-0,3 %) | 64,51 / 62,67 | +1,84 s (+2,9 %) | 4 / 8 | 7/7, 0, 0,0, 22,0, 0, 0,0; 4,7 / 32 % | 7/7, 0, 0,0, 9,0, 0, 0,0; 2,1 / 11 % | 31 / 11 |
+| pico | jezero | lahka | 45,17 / 48,91 | -3,74 s (-7,6 %) | 63,40 / 65,65 | -2,25 s (-3,4 %) | 1 / 2 | 7/7, 0, 0,0, 5,0, 0, 0,0; 1,4 / 4 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,7 / 10 % | 2 / 4 |
+| pico | jezero | tezka | 45,29 / 44,50 | +0,79 s (+1,8 %) | 62,34 / 58,99 | +3,35 s (+5,7 %) | 8 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 16,0, 0, 0,0; 4,9 / 15 % | 0 / 0 |
+| pico | jezero | spredaj | 45,14 / 45,51 | -0,37 s (-0,8 %) | 62,26 / 61,59 | +0,67 s (+1,1 %) | 1 / 4 | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 5,1 / 18 % | 0 / 0 |
+| pico | jezero | tipke | 47,62 / 47,31 | +0,31 s (+0,7 %) | 64,35 / 62,47 | +1,88 s (+3,0 %) | 7 / 8 | 7/7, 0, 0,0, 12,0, 0, 0,0; 1,6 / 9 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,6 / 2 % | 9 / 0 |
+| pico | jezero | cistIgralec | 42,87 / 45,37 | -2,50 s (-5,5 %) | 61,74 / 61,78 | -0,04 s (-0,1 %) | 1 / 6 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,6 / 7 % | 7/7, 0, 0,0, 21,0, 0, 0,0; 9,4 / 27 % | 9 / 46 |
+| pico | jezero | cistIgralecSpredaj | 42,73 / 45,26 | -2,53 s (-5,6 %) | 59,95 / 60,36 | -0,41 s (-0,7 %) | 1 / 3 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 5,0, 0, 1,3; 4,4 / 11 % | 0 / 9 |
+| pico | jezero | profilVseh | 43,31 / 43,50 | -0,19 s (-0,4 %) | 60,91 / 59,45 | +1,46 s (+2,5 %) | 5 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 5,0, 0, 0,0; 2,1 / 5 % | 0 / 59 |
+| pico | toskana | osnova | 45,55 / 45,62 | -0,07 s (-0,2 %) | 60,56 / 60,15 | +0,41 s (+0,7 %) | 5 / 6 | 7/7, 0, 0,0, 5,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 5,0, 0, 0,0; 1,4 / 5 % | 0 / 0 |
+| pico | toskana | lahka | 44,01 / 48,14 | -4,13 s (-8,6 %) | 63,64 / 64,35 | -0,71 s (-1,1 %) | 1 / 4 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 1,4 / 5 % | 1 / 0 |
+| pico | toskana | tezka | 44,47 / 43,57 | +0,90 s (+2,1 %) | 60,45 / 56,09 | +4,36 s (+7,8 %) | 8 / 8 | 7/7, 0, 0,0, 1,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 2,3 / 8 % | 0 / 0 |
+| pico | toskana | spredaj | 44,00 / 44,59 | -0,59 s (-1,3 %) | 60,25 / 59,74 | +0,51 s (+0,9 %) | 1 / 3 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 22,0, 0, 0,0; 2,0 / 7 % | 0 / 0 |
+| pico | toskana | tipke | 46,26 / 46,20 | +0,06 s (+0,1 %) | 62,80 / 60,71 | +2,09 s (+3,4 %) | 6 / 8 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 1,4 / 5 % | 0 / 0 |
+| pico | toskana | cistIgralec | 41,87 / 44,53 | -2,66 s (-6,0 %) | 59,56 / 59,51 | +0,05 s (+0,1 %) | 1 / 5 | 7/7, 0, 0,0, 5,0, 0, 0,0; 2,7 / 9 % | 7/7, 0, 0,0, 20,0, 0, 0,0; 2,4 / 8 % | 19 / 1 |
+| pico | toskana | cistIgralecSpredaj | 41,53 / 44,34 | -2,81 s (-6,3 %) | 58,61 / 59,08 | -0,47 s (-0,8 %) | 1 / 3 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,3 / 1 % | 0 / 0 |
+| pico | toskana | profilVseh | 42,45 / 42,43 | +0,02 s (0,0 %) | 59,65 / 57,10 | +2,55 s (+4,5 %) | 4 / 8 | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 36,0, 0, 0,0; 5,7 / 20 % | 2 / 0 |
+| kaze | jezero | osnova | 46,04 / 46,34 | -0,30 s (-0,6 %) | 61,75 / 61,63 | +0,12 s (+0,2 %) | 4 / 6 | 7/7, 0, 0,0, 9,0, 0, 0,0; 2,1 / 14 % | 7/7, 0, 3,0, 14,0, 0, 9,6; 9,1 / 53 % | 13 / 23 |
+| kaze | jezero | lahka | 45,13 / 48,93 | -3,80 s (-7,8 %) | 60,46 / 64,68 | -4,22 s (-6,5 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 15,0, 0, 0,0; 5,7 / 14 % | 0 / 0 |
+| kaze | jezero | tezka | 45,14 / 44,46 | +0,68 s (+1,5 %) | 60,58 / 59,81 | +0,77 s (+1,3 %) | 7 / 6 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 4,0, 15,0, 0, 9,4; 17,4 / 100 % | 0 / 39 |
+| kaze | jezero | spredaj | 45,14 / 45,60 | -0,46 s (-1,0 %) | 60,23 / 60,79 | -0,56 s (-0,9 %) | 1 / 2 | 7/7, 0, 0,0, 4,0, 0, 0,0; 2,0 / 5 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 0 / 0 |
+| kaze | jezero | tipke | 47,43 / 47,31 | +0,12 s (+0,3 %) | 61,99 / 61,56 | +0,43 s (+0,7 %) | 7 / 6 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,9 / 13 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 1,3 / 5 % | 13 / 5 |
+| kaze | jezero | cistIgralec | 43,46 / 45,61 | -2,15 s (-4,7 %) | 59,89 / 61,24 | -1,35 s (-2,2 %) | 1 / 3 | 7/7, 0, 0,0, 8,0, 0, 0,0; 2,6 / 13 % | 7/7, 0, 0,0, 11,0, 0, 0,0; 2,1 / 6 % | 16 / 36 |
+| kaze | jezero | cistIgralecSpredaj | 42,84 / 45,23 | -2,39 s (-5,3 %) | 57,50 / 59,82 | -2,32 s (-3,9 %) | 1 / 2 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 0 / 0 |
+| kaze | jezero | profilVseh | 44,00 / 43,70 | +0,30 s (+0,7 %) | 58,79 / 58,37 | +0,42 s (+0,7 %) | 8 / 6 | 7/7, 0, 0,0, 11,0, 0, 0,0; 2,1 / 15 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,0 / 10 % | 15 / 3 |
+| kaze | toskana | osnova | 45,25 / 45,61 | -0,36 s (-0,8 %) | 59,23 / 59,53 | -0,30 s (-0,5 %) | 4 / 5 | 7/7, 0, 0,0, 1,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 17,0, 0, 0,0; 2,0 / 6 % | 1 / 2 |
+| kaze | toskana | lahka | 44,24 / 48,20 | -3,96 s (-8,2 %) | 59,21 / 63,08 | -3,87 s (-6,1 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 7,0, 0, 0,0; 2,4 / 5 % | 0 / 7 |
+| kaze | toskana | tezka | 44,56 / 43,51 | +1,05 s (+2,4 %) | 58,00 / 56,08 | +1,92 s (+3,4 %) | 8 / 7 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,6 / 8 % | 0 / 2 |
+| kaze | toskana | spredaj | 44,24 / 44,80 | -0,56 s (-1,2 %) | 58,00 / 58,72 | -0,72 s (-1,2 %) | 1 / 2 | 7/7, 0, 0,0, 8,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 22,0, 0, 0,0; 4,6 / 15 % | 0 / 0 |
+| kaze | toskana | tipke | 47,26 / 46,62 | +0,64 s (+1,4 %) | 59,19 / 59,47 | -0,28 s (-0,5 %) | 8 / 5 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,6 / 4 % | 7/7, 0, 0,0, 22,0, 0, 0,0; 3,1 / 9 % | 4 / 4 |
+| kaze | toskana | cistIgralec | 42,83 / 44,71 | -1,88 s (-4,2 %) | 57,66 / 58,86 | -1,20 s (-2,0 %) | 1 / 2 | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,9 / 10 % | 7/7, 0, 0,0, 13,0, 0, 0,0; 3,7 / 11 % | 26 / 13 |
+| kaze | toskana | cistIgralecSpredaj | 42,08 / 44,38 | -2,30 s (-5,2 %) | 55,39 / 57,92 | -2,53 s (-4,4 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,4 / 4 % | 0 / 0 |
+| kaze | toskana | profilVseh | 42,64 / 42,41 | +0,23 s (+0,5 %) | 56,29 / 56,09 | +0,20 s (+0,4 %) | 6 / 6 | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,1 / 8 % | 7/7, 0, 0,0, 12,0, 0, 1,9; 3,3 / 9 % | 8 / 10 |
+| vortex | jezero | osnova | 45,59 / 46,23 | -0,64 s (-1,4 %) | 57,60 / 60,25 | -2,65 s (-4,4 %) | 2 / 2 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,4 / 8 % | 7/7, 0, 0,0, 9,0, 0, 0,0; 5,9 / 23 % | 8 / 42 |
+| vortex | jezero | lahka | 44,51 / 48,87 | -4,36 s (-8,9 %) | 56,50 / 64,79 | -8,29 s (-12,8 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 2,4 / 8 % | 1 / 13 |
+| vortex | jezero | tezka | 44,56 / 44,46 | +0,10 s (+0,2 %) | 58,39 / 59,41 | -1,02 s (-1,7 %) | 6 / 4 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 6,0, 25,0, 0, 33,7; 24,1 / 85 % | 0 / 54 |
+| vortex | jezero | spredaj | 44,50 / 45,25 | -0,75 s (-1,7 %) | 56,38 / 59,41 | -3,03 s (-5,1 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 2,0 / 7 % | 0 / 0 |
+| vortex | jezero | tipke | 46,19 / 46,73 | -0,54 s (-1,2 %) | 57,08 / 59,93 | -2,85 s (-4,8 %) | 4 / 2 | 7/7, 0, 0,0, 9,0, 0, 0,0; 1,7 / 10 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,9 / 5 % | 10 / 10 |
+| vortex | jezero | cistIgralec | 42,30 / 45,38 | -3,08 s (-6,8 %) | 55,85 / 59,89 | -4,04 s (-6,7 %) | 1 / 1 | 7/7, 0, 0,0, 7,0, 0, 0,0; 3,6 / 11 % | 7/7, 0, 0,0, 13,0, 0, 1,3; 5,6 / 12 % | 18 / 31 |
+| vortex | jezero | cistIgralecSpredaj | 42,01 / 45,21 | -3,20 s (-7,1 %) | 54,66 / 59,61 | -4,95 s (-8,3 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 1,4 / 5 % | 0 / 0 |
+| vortex | jezero | profilVseh | 43,02 / 43,17 | -0,15 s (-0,3 %) | 55,00 / 57,85 | -2,85 s (-4,9 %) | 3 / 2 | 7/7, 0, 0,0, 13,0, 0, 0,0; 1,9 / 6 % | 7/7, 0, 6,0, 13,0, 0, 18,0; 17,6 / 85 % | 5 / 6 |
+| vortex | toskana | osnova | 44,47 / 45,35 | -0,88 s (-1,9 %) | 55,01 / 58,08 | -3,07 s (-5,3 %) | 2 / 2 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,9 / 6 % | 7/7, 0, 0,0, 17,0, 0, 0,0; 2,6 / 9 % | 6 / 1 |
+| vortex | toskana | lahka | 43,39 / 48,11 | -4,72 s (-9,8 %) | 53,99 / 62,69 | -8,70 s (-13,9 %) | 1 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 1,4 / 5 % | 0 / 0 |
+| vortex | toskana | tezka | 44,49 / 43,68 | +0,81 s (+1,9 %) | 54,94 / 56,07 | -1,13 s (-2,0 %) | 7 / 4 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 9,0, 0, 0,0; 2,6 / 8 % | 0 / 2 |
+| vortex | toskana | spredaj | 43,39 / 44,41 | -1,02 s (-2,3 %) | 54,00 / 57,76 | -3,76 s (-6,5 %) | 1 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,6 / 4 % | 0 / 0 |
+| vortex | toskana | tipke | 45,62 / 45,68 | -0,06 s (-0,1 %) | 55,01 / 58,03 | -3,02 s (-5,2 %) | 5 / 2 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 12,0, 0, 0,0; 4,1 / 14 % | 1 / 19 |
+| vortex | toskana | cistIgralec | 40,98 / 44,41 | -3,43 s (-7,7 %) | 52,99 / 57,91 | -4,92 s (-8,5 %) | 1 / 1 | 7/7, 0, 0,0, 5,0, 0, 0,0; 2,9 / 12 % | 7/7, 0, 0,0, 32,0, 0, 0,0; 5,1 / 14 % | 17 / 14 |
+| vortex | toskana | cistIgralecSpredaj | 40,79 / 44,34 | -3,55 s (-8,0 %) | 52,36 / 58,14 | -5,78 s (-9,9 %) | 1 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 16,0, 0, 0,0; 2,0 / 4 % | 0 / 0 |
+| vortex | toskana | profilVseh | 42,08 / 42,47 | -0,39 s (-0,9 %) | 52,84 / 56,20 | -3,36 s (-6,0 %) | 3 / 2 | 7/7, 0, 0,0, 13,0, 0, 0,0; 9,6 / 39 % | 7/7, 0, 0,0, 17,0, 0, 0,0; 4,4 / 11 % | 34 / 10 |
+| tiger | jezero | osnova | 42,56 / 43,09 | -0,53 s (-1,2 %) | 49,85 / 50,24 | -0,39 s (-0,8 %) | 3 / 3 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,4 / 3 % | 7/7, 0, 0,0, 17,0, 0, 0,0; 1,9 / 4 % | 6 / 2 |
+| tiger | jezero | lahka | 41,53 / 45,51 | -3,98 s (-8,7 %) | 48,74 / 53,66 | -4,92 s (-9,2 %) | 1 / 1 | 7/7, 0, 0,0, 10,0, 0, 0,0; 3,3 / 7 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 3,6 / 15 % | 10 / 9 |
+| tiger | jezero | tezka | 41,85 / 40,89 | +0,96 s (+2,3 %) | 48,73 / 48,16 | +0,57 s (+1,2 %) | 8 / 6 | 7/7, 0, 0,0, 8,0, 0, 0,0; 1,7 / 6 % | 7/7, 0, 0,0, 11,0, 0, 0,0; 2,4 / 9 % | 0 / 3 |
+| tiger | jezero | spredaj | 41,47 / 42,14 | -0,67 s (-1,6 %) | 48,69 / 49,52 | -0,83 s (-1,7 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,9 / 3 % | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 0 / 0 |
+| tiger | jezero | tipke | 43,62 / 43,68 | -0,06 s (-0,1 %) | 51,27 / 51,50 | -0,23 s (-0,4 %) | 6 / 7 | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,3 / 4 % | 7/7, 0, 0,0, 10,0, 0, 1,5; 5,7 / 33 % | 5 / 44 |
+| tiger | jezero | cistIgralec | 38,86 / 42,05 | -3,19 s (-7,6 %) | 46,57 / 49,34 | -2,77 s (-5,6 %) | 1 / 1 | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,9 / 10 % | 7/7, 0, 0,0, 18,0, 0, 0,0; 6,4 / 14 % | 22 / 15 |
+| tiger | jezero | cistIgralecSpredaj | 38,64 / 41,91 | -3,27 s (-7,8 %) | 46,35 / 49,39 | -3,04 s (-6,2 %) | 1 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 0 / 0 |
+| tiger | jezero | profilVseh | 38,70 / 39,21 | -0,51 s (-1,3 %) | 47,25 / 47,29 | -0,04 s (-0,1 %) | 3 / 4 | 7/7, 0, 0,0, 11,0, 0, 0,0; 1,4 / 5 % | 7/7, 0, 0,0, 7,0, 0, 6,3; 1,3 / 5 % | 0 / 1 |
+| tiger | toskana | osnova | 42,32 / 42,80 | -0,48 s (-1,1 %) | 49,34 / 49,82 | -0,48 s (-1,0 %) | 3 / 4 | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,0 / 3 % | 7/7, 0, 0,0, 3,0, 0, 0,0; 1,1 / 5 % | 1 / 2 |
+| tiger | toskana | lahka | 41,40 / 45,58 | -4,18 s (-9,2 %) | 47,55 / 52,71 | -5,16 s (-9,8 %) | 1 / 1 | 7/7, 0, 0,0, 8,0, 0, 0,0; 0,4 / 3 % | 7/7, 0, 0,0, 12,0, 0, 0,0; 2,7 / 8 % | 3 / 9 |
+| tiger | toskana | tezka | 41,80 / 40,92 | +0,88 s (+2,2 %) | 48,11 / 46,96 | +1,15 s (+2,4 %) | 8 / 8 | 7/7, 0, 0,0, 14,0, 0, 0,0; 1,0 / 3 % | 7/7, 0, 0,0, 24,0, 0, 0,0; 4,7 / 13 % | 0 / 0 |
+| tiger | toskana | spredaj | 41,39 / 42,10 | -0,71 s (-1,7 %) | 47,50 / 48,55 | -1,05 s (-2,2 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 14,0, 0, 0,0; 1,1 / 4 % | 0 / 0 |
+| tiger | toskana | tipke | 43,84 / 43,81 | +0,03 s (+0,1 %) | 49,35 / 49,62 | -0,27 s (-0,5 %) | 6 / 4 | 7/7, 0, 0,0, 11,0, 0, 0,0; 0,9 / 4 % | 7/7, 0, 0,0, 16,0, 0, 0,0; 3,6 / 9 % | 4 / 15 |
+| tiger | toskana | cistIgralec | 38,49 / 42,04 | -3,55 s (-8,4 %) | 47,82 / 49,32 | -1,50 s (-3,0 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 4,1 / 9 % | 7/7, 0, 0,0, 32,0, 0, 0,0; 10,7 / 15 % | 25 / 66 |
+| tiger | toskana | cistIgralecSpredaj | 38,32 / 41,97 | -3,65 s (-8,7 %) | 44,64 / 48,19 | -3,55 s (-7,4 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 1,1 / 4 % | 0 / 0 |
+| tiger | toskana | profilVseh | 39,14 / 39,36 | -0,22 s (-0,6 %) | 47,07 / 46,33 | +0,74 s (+1,6 %) | 4 / 7 | 7/7, 0, 0,0, 8,0, 0, 0,6; 0,9 / 3 % | 7/7, 0, 2,0, 24,0, 0, 6,6; 14,6 / 40 % | 6 / 73 |
+| formula | jezero | osnova | 40,17 / 40,49 | -0,32 s (-0,8 %) | 44,80 / 45,09 | -0,29 s (-0,6 %) | 3 / 3 | 7/7, 0, 0,0, 15,0, 0, 0,0; 1,7 / 4 % | 7/7, 0, 0,0, 5,0, 0, 0,0; 1,3 / 8 % | 3 / 9 |
+| formula | jezero | lahka | 39,25 / 43,01 | -3,76 s (-8,7 %) | 43,60 / 48,17 | -4,57 s (-9,5 %) | 1 / 1 | 7/7, 0, 0,0, 5,0, 0, 0,0; 4,9 / 19 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 2,1 / 8 % | 11 / 15 |
+| formula | jezero | tezka | 39,51 / 38,55 | +0,96 s (+2,5 %) | 43,82 / 42,67 | +1,15 s (+2,7 %) | 8 / 8 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 11,0, 0, 0,0; 1,7 / 8 % | 0 / 8 |
+| formula | jezero | spredaj | 39,23 / 39,84 | -0,61 s (-1,5 %) | 43,56 / 44,34 | -0,78 s (-1,8 %) | 1 / 1 | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,0 / 6 % | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 0 / 0 |
+| formula | jezero | tipke | 41,83 / 41,65 | +0,18 s (+0,4 %) | 44,84 / 45,34 | -0,50 s (-1,1 %) | 7 / 3 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,9 / 6 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,0 / 15 % | 6 / 22 |
+| formula | jezero | cistIgralec | 35,26 / 39,76 | -4,50 s (-11,3 %) | 40,05 / 44,17 | -4,12 s (-9,3 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 8,9 / 29 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 3,3 / 11 % | 23 / 15 |
+| formula | jezero | cistIgralecSpredaj | 35,21 / 39,67 | -4,46 s (-11,2 %) | 40,04 / 44,25 | -4,21 s (-9,5 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 7,0, 0, 0,0; 3,6 / 11 % | 0 / 11 |
+| formula | jezero | profilVseh | 35,70 / 35,92 | -0,22 s (-0,6 %) | 40,87 / 41,14 | -0,27 s (-0,7 %) | 4 / 5 | 7/7, 0, 0,0, 15,0, 0, 0,0; 3,6 / 9 % | 7/7, 0, 0,0, 17,0, 0, 0,0; 5,1 / 14 % | 3 / 18 |
+| formula | toskana | osnova | 40,84 / 41,33 | -0,49 s (-1,2 %) | 44,92 / 45,18 | -0,26 s (-0,6 %) | 3 / 4 | 7/7, 0, 0,0, 5,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 5,0, 0, 0,0; 0,4 / 1 % | 1 / 1 |
+| formula | toskana | lahka | 39,78 / 43,69 | -3,91 s (-8,9 %) | 43,19 / 48,36 | -5,17 s (-10,7 %) | 1 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,9 / 6 % | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,7 / 7 % | 6 / 7 |
+| formula | toskana | tezka | 40,21 / 39,25 | +0,96 s (+2,4 %) | 43,59 / 42,56 | +1,03 s (+2,4 %) | 8 / 8 | 7/7, 0, 0,0, 11,0, 0, 0,0; 0,4 / 2 % | 7/7, 0, 0,0, 12,0, 0, 0,0; 1,1 / 3 % | 1 / 0 |
+| formula | toskana | spredaj | 39,78 / 40,46 | -0,68 s (-1,7 %) | 43,18 / 44,16 | -0,98 s (-2,2 %) | 1 / 1 | 7/7, 0, 0,0, 10,0, 0, 0,0; 2,0 / 4 % | 7/7, 0, 0,0, 26,0, 0, 0,0; 1,4 / 5 % | 0 / 0 |
+| formula | toskana | tipke | 42,94 / 42,47 | +0,47 s (+1,1 %) | 45,03 / 45,20 | -0,17 s (-0,4 %) | 8 / 4 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,1 / 1 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,4 / 1 % | 1 / 0 |
+| formula | toskana | cistIgralec | 36,50 / 40,29 | -3,79 s (-9,4 %) | 40,04 / 44,29 | -4,25 s (-9,6 %) | 1 / 1 | 7/7, 0, 0,0, 4,0, 0, 0,0; 2,1 / 15 % | 7/7, 0, 0,0, 16,0, 0, 0,0; 8,4 / 32 % | 15 / 20 |
+| formula | toskana | cistIgralecSpredaj | 36,50 / 40,29 | -3,79 s (-9,4 %) | 39,97 / 43,83 | -3,86 s (-8,8 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 15,0, 0, 0,0; 1,3 / 4 % | 0 / 0 |
+| formula | toskana | profilVseh | 37,57 / 37,89 | -0,32 s (-0,8 %) | 40,56 / 40,82 | -0,26 s (-0,6 %) | 4 / 3 | 7/7, 0, 0,0, 22,0, 0, 0,0; 11,4 / 30 % | 7/7, 0, 0,0, 27,0, 0, 0,0; 5,9 / 20 % | 29 / 1 |
+| titan | jezero | osnova | 56,97 / 57,32 | -0,35 s (-0,6 %) | 70,86 / 71,31 | -0,45 s (-0,6 %) | 4 / 3 | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,7 / 3 % | 7/7, 0, 1,0, 10,0, 0, 4,2; 5,6 / 25 % | 5 / 16 |
+| titan | jezero | lahka | 55,45 / 60,31 | -4,86 s (-8,1 %) | 69,59 / 76,13 | -6,54 s (-8,6 %) | 1 / 1 | 7/7, 0, 0,0, 7,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,3 / 2 % | 2 / 2 |
+| titan | jezero | tezka | 55,47 / 54,83 | +0,64 s (+1,2 %) | 69,68 / 68,98 | +0,70 s (+1,0 %) | 6 / 7 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 12,0, 0, 6,1; 3,3 / 11 % | 0 / 17 |
+| titan | jezero | spredaj | 55,36 / 56,21 | -0,85 s (-1,5 %) | 70,77 / 71,22 | -0,45 s (-0,6 %) | 1 / 2 | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 20,0, 0, 0,9; 6,6 / 23 % | 0 / 0 |
+| titan | jezero | tipke | 59,13 / 58,52 | +0,61 s (+1,0 %) | 72,15 / 72,22 | -0,07 s (-0,1 %) | 8 / 4 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 4,0, 0, 0,0; 0,3 / 1 % | 0 / 0 |
+| titan | jezero | cistIgralec | 51,72 / 56,05 | -4,33 s (-7,7 %) | 66,68 / 70,62 | -3,94 s (-5,6 %) | 1 / 1 | 7/7, 0, 0,0, 5,0, 0, 0,0; 0,9 / 3 % | 7/7, 0, 0,0, 5,0, 0, 0,0; 1,3 / 7 % | 6 / 9 |
+| titan | jezero | cistIgralecSpredaj | 51,53 / 55,92 | -4,39 s (-7,9 %) | 66,02 / 70,32 | -4,30 s (-6,1 %) | 1 / 1 | 7/7, 0, 0,0, 0,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 9,0, 0, 7,5; 1,1 / 4 % | 0 / 0 |
+| titan | jezero | profilVseh | 52,91 / 52,94 | -0,03 s (-0,1 %) | 68,02 / 68,18 | -0,16 s (-0,2 %) | 6 / 4 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,3 / 1 % | 0 / 0 |
+| titan | toskana | osnova | 56,17 / 56,26 | -0,09 s (-0,2 %) | 69,61 / 70,07 | -0,46 s (-0,7 %) | 5 / 4 | 7/7, 0, 0,0, 10,0, 0, 0,0; 0,4 / 3 % | 7/7, 0, 0,0, 13,0, 0, 0,0; 1,6 / 6 % | 3 / 0 |
+| titan | toskana | lahka | 54,34 / 59,03 | -4,69 s (-7,9 %) | 66,93 / 74,04 | -7,11 s (-9,6 %) | 1 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 7,0, 0, 0,0; 0,7 / 3 % | 0 / 0 |
+| titan | toskana | tezka | 54,38 / 53,51 | +0,87 s (+1,6 %) | 67,01 / 66,72 | +0,29 s (+0,4 %) | 7 / 5 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 12,0, 0, 0,0; 0,9 / 3 % | 0 / 0 |
+| titan | toskana | spredaj | 53,87 / 54,62 | -0,75 s (-1,4 %) | 66,93 / 68,11 | -1,18 s (-1,7 %) | 1 / 1 | 7/7, 0, 0,0, 2,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 0,3 / 1 % | 0 / 0 |
+| titan | toskana | tipke | 57,95 / 57,33 | +0,62 s (+1,1 %) | 69,50 / 69,99 | -0,49 s (-0,7 %) | 8 / 4 | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,6 / 2 % | 7/7, 0, 0,0, 11,0, 0, 0,0; 1,0 / 4 % | 0 / 2 |
+| titan | toskana | cistIgralec | 50,34 / 54,71 | -4,37 s (-8,0 %) | 64,96 / 68,68 | -3,72 s (-5,4 %) | 1 / 1 | 7/7, 0, 0,0, 3,0, 0, 0,0; 0,0 / 0 % | 7/7, 0, 0,0, 6,0, 0, 0,3; 0,6 / 2 % | 0 / 0 |
+| titan | toskana | cistIgralecSpredaj | 50,24 / 54,49 | -4,25 s (-7,8 %) | 64,05 / 68,07 | -4,02 s (-5,9 %) | 1 / 1 | 7/7, 0, 0,0, 6,0, 0, 0,0; 0,3 / 1 % | 7/7, 0, 0,0, 8,0, 0, 0,0; 0,7 / 3 % | 0 / 0 |
+| titan | toskana | profilVseh | 51,17 / 51,45 | -0,28 s (-0,5 %) | 66,30 / 66,45 | -0,15 s (-0,2 %) | 4 / 4 | 7/7, 0, 0,0, 7,0, 0, 0,0; 0,6 / 3 % | 7/7, 0, 0,0, 9,0, 0, 0,0; 0,9 / 3 % | 3 / 1 |
 
 ## Pomoč pri driftu: povzetek po stopnjah (na tipkah, ravna ploskev)
 

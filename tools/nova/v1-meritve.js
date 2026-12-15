@@ -477,7 +477,7 @@ function laps(id, tid, o) {
   const T = new C.Track(C.TRACKS.find(d => d.id === tid)), opts = { numAI: 0, playerGrid: 1, laps: nFly + 1, playerModel: MODEL(id), assist: o.assist == null ? 2 : o.assist, seed: 3, difficulty: 1, damage: 0, phys: 'nova' };
   if (o.slog) opts.playerSlide = 1;
   if (kL !== 1) opts.aiLatA = C.CSK.aiLatA * kL; if (kB !== 1) opts.aiBrakeA = C.CSK.aiBrakeA * kB;
-  const race = new C.Race(T, opts); if (OLD) for (const c of race.cars) if (c.nv1) c.nv1.lat = 1;
+  const race = new C.Race(T, opts); if (OLD) { for (const c of race.cars) if (c.nv1) c.nv1.lat = 1; if (race._nv1V) race._prof(); }   // (--stari: the player's car back on the race's profile, as below)
   race.start(); const P = race.player, S = watch(P), K = o.tipke ? keysNew() : null;
   const r0 = race.rescue; race.rescue = function (c) { if (c === P) S.resc++; return r0.call(this, c); };   // (the harness counts the rescues; the game's code runs as it is)
   const al = [], dc = []; let pvx = P.vx, pvz = P.vz, k = 0, aMax = 0, dMax = 0, e = 0, S0 = null; const lim = (nFly + 1) * 400 / DT, w = Math.round(0.5 / DT);
@@ -533,7 +533,7 @@ function aiRace(id, tid, o) {
   let own = null;
   if (o.cistIgralec) { Math.random = seeded(5);
     const o2 = { numAI: 0, playerGrid: 1, laps: 2, playerModel: MODEL(id), assist: lv, seed: 3, difficulty: 1, damage: 0, phys: 'nova', aiLatA: C.CSK.aiLatA * o.cistIgralec.kL, aiBrakeA: C.CSK.aiBrakeA * o.cistIgralec.kB };
-    if (o.slog) o2.playerSlide = 1; const r2 = new C.Race(new C.Track(def), o2); own = (r2.player.vprof || r2.vprof).slice(); }
+    if (o.slog) o2.playerSlide = 1; const r2 = new C.Race(new C.Track(def), o2); if (OLD && r2._nv1V) { for (const c of r2.cars) if (c.nv1) c.nv1.lat = 1; r2._prof(); } own = (r2.player.vprof || r2.vprof).slice(); }
   Math.random = seeded(64);
   const T = new C.Track(def), opts = { numAI: nAI, playerGrid: o.mesto || nAI + 1, laps: nLaps, playerModel: MODEL(id), assist: lv, seed: 9, difficulty: dif, damage: 2, phys: 'nova' };
   if (o.slog) opts.playerSlide = 1; if (o.kL) opts.aiLatA = C.CSK.aiLatA * o.kL; if (o.kB) opts.aiBrakeA = C.CSK.aiBrakeA * o.kB;
