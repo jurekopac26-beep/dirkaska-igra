@@ -36,6 +36,7 @@
     centre: [0.95, 0.95, 0.92], dash: [3, 6], solidNear: 70,   // (white centre line: dashed 3 m / 6 m, solid through the hairpins)
     // edgeL: the left edge line's colour when it is not white (a divided road's median edge: yellow in the Emirates; Jebel Hafeet)
     chev: ['#d8261c', '#ffffff'], warn: 'tri', rail: 'steel', shoulder: [0.5, 0.51, 0.49],
+    mostovi: 1,   // (the road's bridges, def.bridges: their decks drawn here, js/world-prelaz.js leaves out its retaining walls there)
     fans: [[0.84, 0.14, 0.14], [0.95, 0.95, 0.95], [0.12, 0.24, 0.62], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
     cars: [[0.85, 0.85, 0.83], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.72, 0.7, 0.66]],
     roofs: [[0.32, 0.18, 0.12], [0.26, 0.27, 0.28], [0.44, 0.2, 0.14], [0.2, 0.24, 0.22]],
@@ -74,6 +75,50 @@
 
   let PP = null, st = null, own = [];
 
+  /* ---- the stream beds under the bridges: where a stream of the map (def.streams) passes under one of the longer bridges (def.bridges, 15 m
+     and more) its bed follows the stream's own line, not vrPrep's straight gully across the road: ~4 m wide at the gully's depth under the
+     deck (vrPrep's: 3-6.5 m below the road), its banks up to the road's ends of the bridge, the bed rising to ~1 m in the ground 25-60 m up
+     and down the stream and fading out by 70 m; only where the bridge's own stretch is the nearest road (no other leg of the hairpins
+     undercut). The bridges with no stream on the map keep vrPrep's gully ---- */
+  let BEDS = [];
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function bedOf(g) {
+    const ST = T.def.streams || [], n = Math.ceil((g.half + 6) / T.ds), N = T.N;
+    for (const S of ST) { const q = S.p;
+      for (let k = 0; k + 3 < q.length; k += 2) { const ax = q[k], az = q[k + 1], bx = q[k + 2], bz = q[k + 3];
+        for (let i = Math.max(0, g.i - n); i < Math.min(N - 1, g.i + n); i++) {
+          const cx = T.px[i], cz = T.pz[i], dx = T.px[i + 1] - cx, dz = T.pz[i + 1] - cz, ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex;
+          if (Math.abs(den) < 1e-9) continue;
+          const t = ((ax - cx) * ez - (az - cz) * ex) / den, u = ((ax - cx) * dz - (az - cz) * dx) / den;
+          if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+          const pts = [], cum = []; let L = 0, u0 = 0;   // (the stream's whole line, 2 m apart, and the distance along it)
+          for (let m = 0; m + 3 < q.length; m += 2) { const sx = q[m], sz = q[m + 1], fx = q[m + 2], fz = q[m + 3], l = Math.hypot(fx - sx, fz - sz), c = Math.max(1, Math.ceil(l / 2));
+            if (m === k) u0 = L + u * l;
+            for (let j = m ? 1 : 0; j <= c; j++) { pts.push([sx + (fx - sx) * j / c, sz + (fz - sz) * j / c]); cum.push(L + l * j / c); } L += l; }
+          const X = cx + dx * t, Z = cz + dz * t, depth = T.hy[g.i] - g.y, keep = pts.map((_, j) => Math.abs(cum[j] - u0) < 74);
+          const P2 = pts.filter((_, j) => keep[j]), C2 = cum.filter((_, j) => keep[j]);
+          let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P2) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+          return { pts: P2, cum: C2, u0, cx: X, cz: Z, tx: g.tx, tz: g.tz, half: g.half, y: g.y, bw: 4,
+            bank: Math.min(1.2, Math.max(0.35, depth / Math.max(1, g.half - 4))), x0: x0 - 60, x1: x1 + 60, z0: z0 - 60, z1: z1 + 60 };
+        } } }
+    return null;
+  }
+  function bedFix(x, z, h, dd) {
+    for (const B of BEDS) {
+      if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue;
+      const p = B.pts; let r2 = 1e18, bu = 0;
+      for (let k = 0; k + 1 < p.length; k++) { const ax = p[k][0], az = p[k][1], ex = p[k + 1][0] - ax, ez = p[k + 1][1] - az, l2 = ex * ex + ez * ez || 1;
+        const t = Math.min(1, Math.max(0, ((x - ax) * ex + (z - az) * ez) / l2)), qx = ax + ex * t - x, qz = az + ez * t - z, d2 = qx * qx + qz * qz;
+        if (d2 < r2) { r2 = d2; bu = B.cum[k] + (B.cum[k + 1] - B.cum[k]) * t; } }
+      const r = Math.sqrt(r2), au = Math.abs(bu - B.u0); if (r > 60 || au > 72) continue;
+      const al = Math.abs((x - B.cx) * B.tx + (z - B.cz) * B.tz), k = dd < 12 && al > B.half + 2 ? sstep(4, 12, dd) : 1;
+      if (k <= 0) continue;
+      const bed = B.y + (h - sstep(70, 50, au) - B.y) * sstep(25, 60, au), tg = bed + Math.max(0, r - B.bw / 2) * B.bank;
+      if (tg < h) h += (tg - h) * k;
+    }
+    return h;
+  }
+
   /* ---- before the terrain: out of the shared builder's buildings the ones drawn here (all of them); the room of the small things ---- */
   LOOK.pre = ({ P, exclPush, blds }) => {
     PP = P; own = blds.splice(0, blds.length);
@@ -82,7 +127,13 @@
     for (const [x, z] of TABLES) exclPush(x, z, 3);
     exclPush(KIOSK[0], KIOSK[1], 11); exclPush((BRIDGE[0][0] + BRIDGE[1][0]) / 2, (BRIDGE[0][1] + BRIDGE[1][1]) / 2, 8);
     st = { spruce: 0, mugo: 0, juniper: 0, rose: 0, huts: 0, stalls: 0, big: 0, station: 0, chalets: 0, balconies: 0, kiosk: 0, parapet: 0, bridge: 0, boulders: 0,
-      meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0 };
+      meteo: 0, fencePosts: 0, masts: 0, tables: 0, brook: 0, cascade: 0, decks: 0, piers: 0 };
+    BEDS = []; P.gul = P.gul.filter(g => { const B = bedOf(g); if (B) BEDS.push(B); return !B; });
+    if (BEDS.length) { const was = P.hfix; P.hfix = was ? (x, z, h, dd) => bedFix(x, z, was(x, z, h, dd), dd) : bedFix; }
+    // (the terrain grid is filled lazily and the shared builder has read some of it already: those cells around the beds are read again)
+    const G = P.G, C = API.VRC;
+    for (const B of BEDS) for (let j = Math.max(0, Math.floor((B.z0 - G.z0) / C)); j <= Math.min(G.nz - 1, Math.ceil((B.z1 - G.z0) / C)); j++)
+      for (let i = Math.max(0, Math.floor((B.x0 - G.x0) / C)); i <= Math.min(G.nx - 1, Math.ceil((B.x1 - G.x0) / C)); i++) G.h[j * G.nx + i] = NaN;
   };
   // the cable's top station is drawn here: the shared builder leaves out its plain box there (js/world-prelaz.js, the cable car's ends)
   LOOK.ownSt = (x, z) => Math.hypot(x - STN.end[0], z - STN.end[1]) < 15;
@@ -312,9 +363,33 @@
           if (vrDist(x, z) < 9 || near(x, z)) continue;
           rock(scen.get(x, z), x, G(x, z) + ry * 0.15, z, rx, ry, rz, rot, vary(col, RB, 0.04), RB, 0.25); st.boulders++; }
         carry = (carry - len) % 11; if (carry < 0) carry += 11; } }
+    decks(scen);
     brook(root, out);
     out.balea = st;   // (what was planted and built: the tests)
   };
+
+  /* ---- the road's bridges (def.bridges, OpenStreetMap: bridge=yes, layer 1; the DN7C's over the streams of the cirque): a reinforced
+     concrete slab, its edge beams' faces ~1.1 m deep along both sides from the paved verge's edge (js/world-prelaz.js: the verge ends there,
+     the steel rail on the barrier line), its underside, at each end the abutment's wall down to the ground, under the longer ones piers
+     ~22 m apart across the deck (their number an assumption: OpenStreetMap maps no piers). In the scenery's batches: no draw calls of their own ---- */
+  function decks(scen) {
+    const DK = [0.7, 0.69, 0.66], SOF = [0.5, 0.5, 0.48], AB = [0.62, 0.61, 0.58], E = 0.42, Y0 = -0.08, Y1 = -1.2;
+    const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
+    for (const [a, b] of T.def.bridges || []) {
+      const i0 = T.idx(T.startS + a), i1 = T.idx(T.startS + b), lo = Math.min(i0, i1), hi = Math.max(i0, i1);
+      for (let i = lo; i < hi; i++) { const j = i + 1, g = scen.get(T.px[i], T.pz[i]), oL = -(T.bl[i] + E), oR = T.br[i] + E, pL = -(T.bl[j] + E), pR = T.br[j] + E;
+        for (const [oi, oj] of [[oL, pL], [oR, pR]]) g.quadO(Pt(i, oi, Y0), Pt(j, oj, Y0), Pt(j, oj, Y1), Pt(i, oi, Y1), DK, Pt(i, 0, -0.6));
+        g.quadO(Pt(i, oL, Y1), Pt(j, pL, Y1), Pt(j, pR, Y1), Pt(i, oR, Y1), SOF, Pt(i, 0, 0)); }
+      const wall = (i, w) => { const c = Pt(i, (T.br[i] - T.bl[i]) / 2, 0), W = T.bl[i] + T.br[i] + 2 * E - 0.2, ang = Math.atan2(T.tz[i], T.tx[i]);
+        let yg = 1e9; for (const o of [-T.bl[i], 0, T.br[i]]) { const q = Pt(i, o, 0); yg = Math.min(yg, caGround(q[0], q[2])); }
+        const top = T.hy[i] + Y1 - 0.02; if (top - yg < 0.4) return false;
+        box(scen.get(c[0], c[2]), c[0], yg - 0.6, c[2], w, top - yg + 0.6, W * (w > 1.1 ? 1 : 0.8), ang, AB, null, true); return true; };
+      wall(lo, 1.2); wall(hi, 1.2);
+      const len = Math.abs(b - a), np = Math.floor(len / 22);
+      for (let k = 1; k <= np; k++) if (wall(Math.round(lo + (hi - lo) * k / (np + 1)), 1.0)) st.piers++;
+      st.decks++;
+    }
+  }
 
   /* ---- the brook: the Pârâul Bâlea out of the lake down the valley and the rills into it (OpenStreetMap's waterway=stream, def.streams):
      a ribbon of water ~2.2 m wide on the ground (a stream in OpenStreetMap is one a man can jump over: its width an assumption within that),
@@ -338,7 +413,7 @@
       let prev = -1;
       for (let i = 0; i < pts.length; i++) {
         const [x, z] = pts[i], d = vrDist(x, z);
-        if (d < 7 || d > 600 || inLake(x, z)) { prev = -1; continue; }
+        if ((d < 7 && !BEDS.some(B => Math.hypot(x - B.cx, z - B.cz) < B.half + 4)) || d > 600 || inLake(x, z)) { prev = -1; continue; }   // (under a bridge it goes on)
         const a = Math.max(0, i - 3), b = Math.min(pts.length - 1, i + 3), dl = Math.hypot(pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]) || 1;   // (the fall over ~18 m)
         const e = pts[Math.min(pts.length - 1, i + 1)], w = pts[Math.max(0, i - 1)], el = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1, nx = -(e[1] - w[1]) / el, nz = (e[0] - w[0]) / el;
         const f = Math.min(1, Math.max(0, (Math.abs(y[b] - y[a]) / dl - 0.25) / 0.3)), c = [0, 1, 2].map(k => CLEAR[k] + (FOAM[k] - CLEAR[k]) * f);
