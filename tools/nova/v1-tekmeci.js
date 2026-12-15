@@ -368,9 +368,12 @@ function profil(ids) {
   if (!X || typeof X.nv1Prof !== 'function') throw new Error('funkcije profila niso izvozene');
   const T = meritve(DIRKE), K = X.CSK, out = [];
   // the limit of a rival's car (the AI's aid, skill 1): the most lateral of a slow steering ramp at 60, 100 and 160 km/h, the mean
-  // and the most of a stop from 100 km/h; old: the car held on the original model (as a car that has met the rain)
-  const meas = (id, old) => { const S = { ai: true, stari: old }, o = {};
-    for (const v of [60, 100, 160]) { const x = T.ramp(id, v, S); o['b' + v] = x && !x.ni && fin(x.najG) ? x.najG : null; if (x && x.ni) o['b' + v + 'Ni'] = String(x.ni); }
+  // and the most of a stop from 100 km/h; old: the car held on the original model (as a car that has met the rain). A speed over the
+  // car's top speed (a run on full power from a standstill) is not measured: a ramp from there only sees the car slowing down
+  const meas = (id, old) => { const S = { ai: true, stari: old }, o = {}, ts = T.topSpeed(id, S);
+    o.najHitrost = ts && !ts.ni && fin(ts.kmh) ? ts.kmh : null; o.najHitrostUstaljena = o.najHitrost != null ? !!ts.ustaljeno : null;   // (false: still faster after the run's 150 s)
+    for (const v of [60, 100, 160]) { if (o.najHitrost != null && o.najHitrost < v) { o['b' + v] = null; o['b' + v + 'Ni'] = 'najvisja hitrost ' + o.najHitrost + ' km/h'; continue; }
+      const x = T.ramp(id, v, S); o['b' + v] = x && !x.ni && fin(x.najG) ? x.najG : null; if (x && x.ni) o['b' + v + 'Ni'] = String(x.ni); }
     const b = T.brake(id, 100, S); o.z100 = b && !b.ni && fin(b.srednjiG) ? b.srednjiG : null; o.z100Naj = b && !b.ni && fin(b.najG) ? b.najG : null; if (b && b.ni) o.z100Ni = String(b.ni);
     return o; };
   // the profile's lateral at v: min(lat (1 + aero v^2), wM v) (speedProfile); its share of the limit, with and without the cap wM
