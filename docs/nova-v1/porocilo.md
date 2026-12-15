@@ -6,9 +6,9 @@ Veja `physics-test-v1` (narejena iz `main` 38626f2), 14.–15. 12. 2026. **Nič 
 - **Za primerjavo (izvirna igra):** https://jurekopac26-beep.github.io/dirkaska-igra/
 - **Vklop nove fizike:** Nastavitve → »Fizika vožnje« → **Nova** (velja od naslednje dirke; nova namestitev začne v načinu Klasična). Nato po želji »Slog nove fizike« (Običajen / Drseč) in »Pomoč pri driftu« (Nizka / Srednja / Visoka; privzeta je Visoka).
 
-Novi model (`Car._nova1`) vozi samo na suhi poletni cesti. Ko avto prvič naleti na dež, mokro cesto, sneg ali led, do konca dirke vozi po dosedanjem modelu `Car._nova` (vsaka dirka naredi nove avte). Zato so dež, sneg, led in klasična fizika (`Car.stepCS`) do bita enaki kot na `main` (razdelek 3).
+Novi model (`Car._nova1`) vozi samo na suhi poletni cesti. Ko avto prvič naleti na dež, mokro cesto, sneg ali led, do konca dirke vozi po dosedanjem modelu `Car._nova` (vsaka dirka naredi nove avte). Zato so dež, sneg, led in klasična fizika (`Car.stepCS`) do bita enaki kot na `main` (razdelek 3). Edina sprememba kode igre zunaj fizike avta je z vašo odobritvijo narejen lasten profil hitrosti tekmecev z novo fiziko na suhem (`Race._prof`, razdelek 9): vožnja AI je ista, v dežju, snegu, na ledu in s klasično fiziko pa tekmeci vozijo profil dirke kot na `main`.
 
-**Prej** pomeni `main` 38626f2 (dosedanji model nova, `Car._nova`), **potem** pa commit 3432fd0 na veji (novi model `Car._nova1`). Kasnejši commiti vožnje ne spremenijo: 8e0a424 in eef51f7 dodata orodje za primerjavo in izvoze, 6239e0a je samo preselil stanje udarca trave v polje `nv1.f` (enaki prstni odtisi stanja vsako sekundo dirke na Jezeru, Spa in Toskani pred njim in po njem), be81757 pa je popravil oznako ene skupine meritev. Vse izmerjene številke vožnje v tem poročilu so vstavljene neposredno iz `docs/nova-v1/primerjava.json` (ta je izračunan iz surovih datotek merilnega orodja) ali prebrane iz kode igre; številke testov in zmogljivosti so prepisane iz izpisov testov. Merjeno z Node v22.23.5, korak simulacije 1/120 s. **Nobena številka ni ocenjena ali izmišljena; izračuni iz kode so označeni kot izračun, česar nisem mogel izmeriti, pa je naštet v razdelku 4.4.**
+**Prej** pomeni `main` 38626f2 (dosedanji model nova, `Car._nova`), **potem** pa commit d1ceff4 na veji (novi model `Car._nova1` in z vašo odobritvijo lasten profil hitrosti tekmecev z novo fiziko na suhem, razdelek 9). **Brez** je commit b285196 na veji: novi model, tekmeci pa še na profilu dirke (stanje pred odobreno spremembo); z njim sem ponovil samo dirke s tekmeci (razdelek 9, izvozi v `brez-profila/`). Vse meritve prej in potem sem 15. 12. ponovil. Meritve surovih datotek A (ravna ploskev, krogi, tipke, drsenje, enakost in flota; v nobeni ni dirke s tekmeci) so na d1ceff4 števka za števko enake kot na commitu 3432fd0, na katerem sem jih prvič izmeril 14. 12. (vseh 99 467 števil; razlikuje se samo besedilo, ki opisuje pogoje dirk s tekmeci), meritve prej pa enake kot 14. 12. (101 030 števil). Commiti med 3432fd0 in d1ceff4 vožnje igralca ne spremenijo: 8e0a424, eef51f7, b285196, 9816083, 2db090d in d1ceff4 so orodja, izvozi, poročilo in opis preizkusa, 6239e0a je samo preselil stanje udarca trave v polje `nv1.f` (enaki prstni odtisi stanja vsako sekundo dirke na Jezeru, Spa in Toskani pred njim in po njem), be81757 je popravil oznako ene skupine meritev, 97cba58 pa je naredil odobreni profil tekmecev. Vse izmerjene številke vožnje v tem poročilu so vstavljene neposredno iz `docs/nova-v1/primerjava.json` (ta je izračunan iz surovih datotek merilnega orodja) ali prebrane iz kode igre; številke testov in zmogljivosti so prepisane iz izpisov testov. Merjeno z Node v22.23.5, korak simulacije 1/120 s. **Nobena številka ni ocenjena ali izmišljena; izračuni iz kode so označeni kot izračun, česar nisem mogel izmeriti, pa je naštet v razdelku 4.4.**
 
 ### Izvozi (`docs/nova-v1/`)
 
@@ -17,23 +17,32 @@ Novi model (`Car._nova1`) vozi samo na suhi poletni cesti. Ko avto prvič naleti
 | `meritve.csv` | 50 meritev na ravni ploskvi za šest avtov: prej, potem, razlika, sprememba v %, cilj in ocena (kjer cilj obstaja), opomba | 300 |
 | `krogi.csv` | vsak posamezni krog (stoječi in leteči) vseh voženj sam na progi: obe progi, obe različici, oba voznika; poleg štirih povzetih voženj še vožnja »najboljši čist leteči« (najhitrejša vožnja, čista samo v letečih krogih) | 2592 |
 | `krogi-povzetek.csv` | povprečje, najhitrejši, najpočasnejši krog, odklon in razpon 5 letečih krogov, prej in potem, razlika | 96 |
-| `dirke.csv` | vsak avto v vsaki dirki s tekmeci (8 različic dirke × 6 avtov × 2 progi × prej/potem × 8 avtov na progi) | 1536 |
-| `dirke-povzetek.csv` | igralec proti AI za vsako dirko | 192 |
+| `dirke.csv` | vsak avto v vsaki dirki s tekmeci (8 različic dirke × 6 avtov × 2 progi × prej/potem × 8 avtov na progi); potem tekmeci na lastnem profilu hitrosti (razdelek 9) | 1536 |
+| `dirke-povzetek.csv` | igralec proti AI za vsako dirko, s škodo igralca in številom tekmecev na lastnem profilu | 192 |
 | `drsenje.csv` | vsak manever pomoči pri driftu (oba sloga, vse tri stopnje) | 4176 |
 | `drsenje-povzetek.csv` | povzetek po avtu, slogu in stopnji | 36 |
 | `podlage.csv` | asfalt, robnik, trava, pesek: bočni pospešek, delež asfalta, zavorna pot, pospešek | 48 |
 | `flota.csv` | vsi avti, ki jih igralec lahko izbere | 68 |
 | `primerjava.json` | vse zgornje tabele v enem dokumentu, z glavami meritev (commit, čas, pogoji) | – |
 | `primerjava.md` | iste tabele v obliki za branje | – |
-| `surovo/*.json.gz` | surovi izpisi merilnega orodja, iz katerih je vse zgoraj izračunano | – |
+| `brez-profila/dirke.csv` | iste dirke s tekmeci, prej proti **brez** (b285196: novi model, tekmeci še na profilu dirke) | 1536 |
+| `brez-profila/dirke-povzetek.csv` | igralec proti AI za vsako dirko, prej proti brez | 192 |
+| `brez-profila/primerjava.json`, `brez-profila/primerjava.md` | primerjava prej / brez (samo dirke s tekmeci) v obeh oblikah | – |
+| `tekmeci/*.csv` | 22 tabel orodja za tekmece (`v1-tekmeci.js`, razdelek 9): `*-skoda.csv` in `*-dotiki.csv` (`main`, `brez`, `veja`) škoda in dotiki v dirkah s tekmeci; `*-preizkus.csv` in `*-krog.csv` (`main`, `veja`) preverbe preizkusov s tekmeci in krog avtopilota iz `tests/nova.test.js`; `veja-profil.csv` profili hitrosti tekmecev; vsaka tabela s svojim `-povzetek.csv` | 911 |
+| `surovo/*.json.gz` | surovi izpisi merilnega orodja (`v1-meritve.js`) in orodja za tekmece (`v1-tekmeci.js`), iz katerih je vse zgoraj izračunano | – |
 
 | surova datoteka | različica | commit | začetek (UTC) | trajanje | deli |
 |---|---|---|---|---|---|
-| `A-prej.json.gz` | prej | 38626f2 | 2026-12-14 17:29:53 | 310 s | ravnina, krogi, tipke, drsenje, enakost, flota |
-| `A-potem.json.gz` | potem | 3432fd0 | 2026-12-14 17:33:33 | 219 s | ravnina, krogi, tipke, drsenje, enakost, flota |
-| `B-prej.json.gz` | prej | 38626f2 | 2026-12-14 17:34:03 | 30 s | ai, aiVec |
-| `B-potem.json.gz` | potem | 3432fd0 | 2026-12-14 17:35:37 | 94 s | ai, aiVec |
-| `D-stari.json.gz` | stari model na veji (`--stari`) | 3432fd0 | 2026-12-14 17:37:54 | 136 s | ravnina, krogi, enakost |
+| `A-prej.json.gz` | prej | 38626f2 | 2026-12-15 12:42:22 | 303 s | ravnina, krogi, tipke, drsenje, enakost, flota |
+| `A-potem.json.gz` | potem | d1ceff4 | 2026-12-15 12:37:18 | 231 s | ravnina, krogi, tipke, drsenje, enakost, flota |
+| `B-prej.json.gz` | prej | 38626f2 | 2026-12-15 12:45:18 | 28 s | ai, aiVec |
+| `B-potem.json.gz` | potem | d1ceff4 | 2026-12-15 12:43:19 | 56 s | ai, aiVec |
+| `D-stari.json.gz` | stari model na veji (`--stari`) | d1ceff4 | 2026-12-15 12:47:48 | 150 s | ravnina, krogi, enakost, ai, aiVec |
+| `B-brez.json.gz` | brez: novi model, tekmeci na profilu dirke | b285196 | 2026-12-15 12:44:50 | 91 s | ai, aiVec |
+| `tekmeci-main.json.gz` | prej (orodje za tekmece) | 38626f2 | 2026-12-15 12:52:53 | 42 s | skoda, dotiki, preizkus, krog |
+| `tekmeci-brez.json.gz` | brez (orodje za tekmece) | b285196 | 2026-12-15 12:50:35 | 92 s | skoda, dotiki |
+| `tekmeci-brezVar.json.gz` | potem z urejanjem `brez` v orodju (blok profila tekmecev izklopljen) | d1ceff4 | 2026-12-15 12:52:11 | 96 s | skoda, dotiki |
+| `tekmeci-veja.json.gz` | potem (orodje za tekmece; preverbe preizkusov in krog tudi z urejanjema `igr` in `brez`) | d1ceff4 | 2026-12-15 12:49:04 | 76 s | skoda, dotiki, preizkus, krog, profil |
 
 ### Kje je katera od desetih zahtevanih meritev
 
@@ -60,14 +69,14 @@ Ključi meritev na ravni ploskvi so merjeni pri pomoči Visoka (privzeta nastavi
 - **Ravnotežje:** prej je vsak avto na meji rahlo prekrmaril (gradient podkrmarjenja −0,45 do −0,25 °/g) in drsel s karoserijo 16,2–20,6° počez; potem vsi podkrmarijo (0,23–2,06 °/g; največ tovornjak, najmanj formula), bočni kot karoserije na meji je 0,3–3,1°. Zavora 60 % v ovinku pri 100 km/h je prej vrgla rep ven za 9,4–10,0° (cestni, športna in GT), potem 0,00–0,34°. Sinus z zadržkom (pravilo za ESC): zasuk 1,75 s po koncu je 0 % vrha pri vseh avtih, prej in potem.
 - **Pomoč pri driftu:** prej so bile tri stopnje v slogu Drseč skoraj enake (KAZE RS, poln plin v ovinku pri 70 km/h: rep ven 55,5 / 56,2 / 54,8° za Nizka / Srednja / Visoka); potem 32,1 / 21,2 / 13,3°. V slogu Običajen: prej 38,7 / 34,4 / 23,0°, potem 21,8 / 8,7 / 3,9°. Lovljenje zdrsa (20–60°, 70–150 km/h, brez pedala, s plinom ali z zavoro): neujetih prej 195 od 972, potem 106; zavrtenj prej 0, potem 2 (FORMULA ORKAN, Drseč, Nizka, vstop z zavoro). Razdelek 7.
 - **Krogi** (sam na progi, avtopilot igre, stoječi krog in 5 letečih): s profilom hitrosti igre je novi model počasnejši za 2,2–71,0 % in čist v letečih krogih (brez reševanja, zidu, zavrtenja ali izleta z vsemi štirimi kolesi) v 2 od 12 voženj (prej 12); z najboljšim čistim profilom (iskanje po mreži profilov) je počasnejši za 8,6–40,7 % in čist v 12 od 12 (prej 12). Standardni odklon letečih krogov z najboljšim čistim profilom je 0,000–0,025 s (prej 0,000–0,009 s): avtopilot je determinističen, razpršenost da šele naključna motnja volana (razdelek 6). Počasnejši krogi so pričakovani, ker je oprijem padel z 1,8–2,8 g na 0,8–2,0 g.
-- **AI tekmeci (nespremenjeni):** profil hitrosti AI (`Race._prof`) je narejen za arkadni oprijem in od novega modela zahteva 1,06–1,90× oprijema, ki ga avto pri 100 km/h ima. Posledica v osnovni dirki (srednja težavnost, igralec starta zadnji): stikov AI z zidom (vsota 12 dirk; šteje se vsak nov stik) prej 0, potem 3015; trkov med avti 108 → 727; odstopov AI 0 → 3; vrstni red težavnosti (lahka počasnejša od srednje, srednja počasnejša od težke) drži prej v 12 od 12 dirk, potem v 2. Igralec z lastnim najboljšim čistim profilom ima povprečni leteči krog hitrejši od povprečja AI v vseh 12 dirkah (−34,2 do −0,3 %), zmaga pa v 6 od 12 (start z zadnjega mesta, 5 krogov). Ko je profil vseh avtov (tudi tekmecev) samo za meritev pomnožen z igralčevim najboljšim čistim profilom, je razlika igralec − AI −2,9 do 1,2 %, stikov z zidom 60, odstopov 0. **AI in `Race._prof` nisem spreminjal; sprememba čaka na vašo odobritev** (razdelek 9).
-- **Testi:** `nova1` 34/34; varovalo 13/13 (klasična fizika, dež, sneg, led); golden 546/546 scenarijev s klasično fiziko enakih; stari model na veji proti `main`: 17030 primerjanih števil, 0 razlik; pet brskalniških testov zelenih; zmogljivost s klasično fiziko 7/7. Rdeči ostanejo štirje preizkusi AI v `nova.test.js` in eden v `zrcalni.test.js` (vzrok: profil AI, čaka na odobritev), zmogljivost z novo fiziko pa 3 od 5 (Jezero 271 klicev risanja > 244; Spa: v enem koraku fizike se izračuna 78,3 avta, meja 72,5; korak novega modela je ≈ 1,9× dražji). Razdelek 10.
+- **AI tekmeci (profil hitrosti spremenjen z vašo odobritvijo, razdelek 9):** profil hitrosti dirke (`Race._prof`) je narejen za arkadni oprijem in od novega modela zahteva 1,06–1,90× oprijema, ki ga avto pri 100 km/h ima. Brez spremembe so tekmeci z novim modelom v osmih različicah dirk (po 12 dirk) 25-krat odstopili, igra jih je 525-krat reševala, zavrteli so se 40-krat in zid zadeli 24563-krat. Zdaj z novo fiziko na suhem vsak tekmec vozi lasten profil, izračunan iz gum in zavor svojega avta (`nv1Prof`); vožnja AI (`aiControl`) je ista, v dežju, snegu, na ledu in s klasično fiziko pa tekmeci vozijo profil dirke kot na `main`. Potem je v osmih različicah 0 odstopov, 0 reševanj, 2 zavrtenji in 52 stikov z zidom (prej 0, 0, 0, 0); vsi tekmeci pridejo v cilj v 8 od 8 različic (brez 2); vrstni red težavnosti (lahka počasnejša od srednje, srednja počasnejša od težke) drži pri 12 od 12 kombinacij avta in proge (prej 12, brez 2). V osnovni dirki (srednja težavnost, igralec starta zadnji; prej → brez → potem): stikov tekmecev z zidom 0 → 3015 → 11, dotikov med avti 108 → 727 → 213, povprečna škoda tekmecev 1,22 → 72,45 → 11,69 % (potem 8,93 odstotne točke od igralca). Igralec z lastnim najboljšim čistim profilom ima povprečni leteči krog hitrejši od povprečja tekmecev v 11 od 12 dirk (−9,6 do 0,8 %; prej v 12, −11,3 do −4,2 %) in zmaga v 8 od 12 (prej 12; start z zadnjega mesta, 5 krogov). **Odprto (9.5):** igralčeve pomoči (avtopilot, Samodejno zaviranje, boksni avtopilot) še vozijo profil dirke, zato igralčev avtopilot v osnovni dirki zadeva zid (stikov 0 → 764 → 579) in naredi večino škode tekmecev; stikov nos v rep med tekmeci je na Spa več kot prej. Predlogov iz 9.5 nisem naredil; čakajo na vašo odločitev.
+- **Testi (15. 12., končna koda igre d1ceff4; razdelek 10):** `nova1` 36/36; varovalo 13/13 (klasična fizika, dež, sneg, led); golden 546/546 scenarijev s klasično fiziko enakih; stari model na veji proti `main`: 47522 primerjanih števil, 0 razlik; `npm run test:related`: zelenih 36 od 37 testov v Node (rdeč samo `nova.test.js`); pet brskalniških testov zelenih; `zrcalni` 22/22. V `nova.test.js` je zelenih 39 od 41 preverb; rdeči ostajata dotiki na Spa (48 pri meji 39,5) in krog avtopilota na Bathurstu (2. krog 154,417 s, s klasično fiziko 133,158 s: 16,0 % počasneje, dovoljeno 4 %); obe sta povezani s profilom dirke, ki ga vozi igralčev avtopilot. Z avtopilotom na lastnem profilu (različica `igr` v orodju za tekmece; igra ni spremenjena) je dotikov na Spa v dirki testa 30, torej v meji, krog na Bathurstu pa je čist, a 20,4 % počasnejši od klasičnega, zato bi ta preverba ostala rdeča (9.4, 9.5). Brez spremembe profila tekmecev so bile rdeče štiri, na `main` je zelenih vseh 33 (veja ima 8 preverb več, 2.3). Zmogljivost s klasično fiziko 88 od 89: preseže samo gneča na Spa (največ 258 klicev risanja na sliko, meja 238), ki enako pade tudi na `main` (največ 243 ali 258 v vsakem od treh zagonov na veji in treh na `main`), torej ni posledica te veje; z novo fiziko 3 od 5 (Jezero: največ 691 tisoč oglišč, meja 659 tisoč; Spa s 101 avtom: 77,3 avta na korak fizike, meja 72,5; korak novega modela je na avto 1,8- do 1,9-krat dražji od dosedanjega, 10.4).
 
 ## 1. Kaj je novo: model `Car._nova1`
 
 ### 1.1 Kdaj vozi novi model
 
-`Car.stepNova` (`js/core.js`, vrstica 3674) je edino mesto, kjer se izbere model. Korak ostane največ 1/120 s; novi model teče samo, dokler avto ni srečal mokrega ali hladnega:
+`Car.stepNova` (`js/core.js`, vrstica 3698) je edino mesto, kjer se izbere model. Korak ostane največ 1/120 s; novi model teče samo, dokler avto ni srečal mokrega ali hladnega:
 
 ```js
       const n = dt > 1 / 110 ? Math.ceil(dt * 120 - 1e-6) : 1, N = this.nv1;
@@ -185,51 +194,56 @@ Kategorije v nalogi: cestni avto = PICO TURBO (FF), športni RWD = KAZE RS, špo
 
 ### 2.1 Koda igre: samo `js/core.js`
 
-Edina spremenjena datoteka igre je `js/core.js` (+546 −4 vrstic). Avti (`js/cars/*.js`), proge, meni, kariera, izris, vreme, trki, škoda in shranjevanje (`js/game.js`) niso spremenjeni. Sprememba je na petih mestih (številke vrstic veljajo na veji):
+Edina spremenjena datoteka igre je `js/core.js` (+588 −4 vrstic). Avti (`js/cars/*.js`), proge, meni, kariera, izris, vreme, trki, škoda in shranjevanje (`js/game.js`) niso spremenjeni. Sprememba je na šestih mestih (številke vrstic veljajo na veji); šesto, profil hitrosti tekmecev v `Race._prof`, je dodano z vašo odobritvijo (razdelek 9):
 
 | mesto | vrstice | dodanih | odstranjenih | kaj |
 |---|---|---|---|---|
-| konstante in pomožne funkcije novega modela | 2492–2684 | 193 | – | `NV1`, `NV1A`, `nv1G`, `nv1Tc`, `nv1Class`, delovna polja `_n1w`, `nv1R`, `nv1Wheel` (2.2) |
-| konstruktor `Car` | 3349 | 9 | – | stanje novega modela v lastnem predmetu `this.nv1` (polje `f` ima 44 mest) |
-| `Car.place` | 3403 | 1 | 1 | ob postavitvi avta (start, reševanje) se stanje koles naredi znova; ista vrstica, dodan en stavek |
-| `Car.stepNova` | 3674 | 7 | 3 | zapah in izbira med `_nova1` in `_nova` (koda v 1.1); enovrstični komentar je postal trivrstičen, dve vrstici kode sta postali štiri |
-| `Car._nova1` | 3912–4247 | 336 | – | korak novega modela (razdelek 1) |
+| konstante in pomožne funkcije novega modela | 2492–2708 | 217 | – | `NV1`, `NV1A`, `nv1G`, `nv1Tc`, `nv1Class`, `nv1Brk`, `nv1Prof`, delovna polja `_n1w`, `nv1R`, `nv1Wheel` (2.2) |
+| konstruktor `Car` | 3373 | 9 | – | stanje novega modela v lastnem predmetu `this.nv1` (polje `f` ima 44 mest) |
+| `Car.place` | 3427 | 1 | 1 | ob postavitvi avta (start, reševanje) se stanje koles naredi znova; ista vrstica, dodan en stavek |
+| `Car.stepNova` | 3698 | 7 | 3 | zapah in izbira med `_nova1` in `_nova` (koda v 1.1); enovrstični komentar je postal trivrstičen, dve vrstici kode sta postali štiri |
+| `Car._nova1` | 3936–4271 | 336 | – | korak novega modela (razdelek 1) |
+| `Race._prof` | 8309–8326 | 18 | – | z novo fiziko na suhi poletni cesti lasten profil hitrosti za vsakega tekmeca, ki vozi novi model (`nv1Prof`, 9.1); dodano na koncu funkcije, za vrsticami, ki naredijo profil dirke, profile polja in igralčev profil |
 
-Štiri »odstranjene« vrstice so vse zamenjane z razširjenimi; nobena vrstica dosedanjega modela ni izbrisana. `Car._nova` (vrstica 3681) in `Car.stepCS` (vrstica 3428) nista spremenjena. `Car._nova1` ima iz `_nova` dobesedno prevzete bloke za tla pod avtom, oblikovanje volana, menjalnik in motor, zračni upor, klance, nagib ceste, skoke in vzmeti robnikov; lastni so mu obremenitve koles, gume, vrtenje koles, zavore in pomoči.
+Štiri »odstranjene« vrstice so vse zamenjane z razširjenimi; nobena vrstica dosedanjega modela ni izbrisana. `Car._nova` (vrstica 3705) in `Car.stepCS` (vrstica 3452) nista spremenjena. `Car._nova1` ima iz `_nova` dobesedno prevzete bloke za tla pod avtom, oblikovanje volana, menjalnik in motor, zračni upor, klance, nagib ceste, skoke in vzmeti robnikov; lastni so mu obremenitve koles, gume, vrtenje koles, zavore in pomoči. V `Race._prof` so vse vrstice z `main` ostale, kot so bile; novi del se izvede samo, če je fizika `nova` in je cesta suha in poletna, ali če ima kak tekmec iz prejšnjega izračuna lasten profil. S klasično fiziko se torej ne izvede nikoli (razdelek 3).
 
 ### 2.2 Nove in spremenjene funkcije
 
 | funkcija | vrstica | naloga |
 |---|---|---|
-| `NV1` (nova) | 2499 | konstante modela: hitrosti, pod katerimi se zdrs računa drugače, padec gume za vrhom, ABS in blokiranje koles, ročna zavora, delež zračnega upora, ki ga nosi karoserija kot celota, številke sloga Drseč |
-| `NV1A` (nova) | 2593 | tri stopnje pomoči (Nizka, Srednja, Visoka): pomoč pri driftu, nadzor zdrsa in ABS (1.4, 1.5) |
-| `nv1G(r, tail)` (nova) | 2600 | sila gume pri skupnem zdrsu `r` (v enotah zdrsa ob vrhu) kot delež največje: do vrha sinus, za vrhom eksponentni padec proti `tail` |
-| `nv1Tc(NA, k, m)` (nova) | 2603 | meja zdrsa pogonskega kolesa za nadzor zdrsa: naravnost nižja, z zavitim volanom ali v drsenju višja; v slogu Drseč zadnja kolesa do 1,6× več |
-| `nv1Class(c, P)` (nova) | 2612 | številke avta za novi model iz razreda (1.2), pogona in obstoječih podatkov avta (oprijem, višina težišča, porazdelitev zavor, podtlak, teža); izračuna se znova, ko se spremeni oprijem ali model (deli v garaži) |
-| `nv1R(u)` (nova) | 2641 | ravnotežje kolesa pri hitrosti oboda `u` brez zavore: vztrajnost, sila gume vzdolž, pogon z rezom nadzora zdrsa, vzvratna prestava |
-| `nv1Wheel()` (nova) | 2647 | hitrost oboda na koncu koraka: ničla ravnotežja z zavoro, najbližja prejšnji hitrosti, rešena implicitno in zato stabilna pri koraku 1/120 s; blokirano kolo ostane blokirano, dokler zavora ne popusti |
-| `Car._nova1(dt, trk)` (nova) | 3919 | korak novega modela |
-| konstruktor `Car` (spremenjen) | 3349 | stanje `nv1`: hitrosti obodov, zakasnjeni zdrsi počez, zdrsi vzdolž, obremenitve, delež tlaka pod ABS, zakasnjena pospeška za nagib karoserije, referenca za protivolan, zakasnjeni deleži podlage, udarci trave; v ločenem predmetu, da ima avto iste ključe kot doslej (`oblika-avta.test.js`) |
-| `Car.place` (spremenjen) | 3403 | `nv1.on = 0` |
-| `Car.stepNova` (spremenjen) | 3674 | zapah `nv1.lat` in izbira modela; podkoraki ostanejo 1/120 s ali krajši |
+| `NV1` (nova) | 2499 | konstante modela: hitrosti, pod katerimi se zdrs računa drugače, padec gume za vrhom, ABS in blokiranje koles, ročna zavora, delež zračnega upora, ki ga nosi karoserija kot celota, številke sloga Drseč; deleža profila tekmecev `aiLat` (0,90) in `aiBrk` (0,74) (9.1) |
+| `NV1A` (nova) | 2598 | tri stopnje pomoči (Nizka, Srednja, Visoka): pomoč pri driftu, nadzor zdrsa in ABS (1.4, 1.5) |
+| `nv1G(r, tail)` (nova) | 2605 | sila gume pri skupnem zdrsu `r` (v enotah zdrsa ob vrhu) kot delež največje: do vrha sinus, za vrhom eksponentni padec proti `tail` |
+| `nv1Tc(NA, k, m)` (nova) | 2608 | meja zdrsa pogonskega kolesa za nadzor zdrsa: naravnost nižja, z zavitim volanom ali v drsenju višja; v slogu Drseč zadnja kolesa do 1,6× več |
+| `nv1Class(c, P)` (nova) | 2617 | številke avta za novi model iz razreda (1.2), pogona in obstoječih podatkov avta (oprijem, višina težišča, porazdelitev zavor, podtlak, teža); izračuna se znova, ko se spremeni oprijem ali model (deli v garaži) |
+| `nv1Brk(c, C)` (nova) | 2642 | največji pojemek avta na suhi cesti (v g) za profil tekmeca: vsaka os zavira s svojim deležem zavorne sile ali z oprijemom gum vzdolž, kar je manj, pod obremenitvijo, ki jo zaviranje prenese naprej (9.1) |
+| `nv1Prof(c, lat0, brK)` (nova) | 2652 | ovinki in zavore za profil hitrosti tekmeca iz številk njegovega avta (`nv1Class`, `nv1Brk`) z deležema `NV1.aiLat` in `NV1.aiBrk`; težavnost dirke (`aiLatA`, `aiBrakeA`) ga spremeni v istem razmerju kot dosedanji profil (9.1) |
+| `nv1R(u)` (nova) | 2665 | ravnotežje kolesa pri hitrosti oboda `u` brez zavore: vztrajnost, sila gume vzdolž, pogon z rezom nadzora zdrsa, vzvratna prestava |
+| `nv1Wheel()` (nova) | 2671 | hitrost oboda na koncu koraka: ničla ravnotežja z zavoro, najbližja prejšnji hitrosti, rešena implicitno in zato stabilna pri koraku 1/120 s; blokirano kolo ostane blokirano, dokler zavora ne popusti |
+| `Car._nova1(dt, trk)` (nova) | 3943 | korak novega modela |
+| konstruktor `Car` (spremenjen) | 3373 | stanje `nv1`: hitrosti obodov, zakasnjeni zdrsi počez, zdrsi vzdolž, obremenitve, delež tlaka pod ABS, zakasnjena pospeška za nagib karoserije, referenca za protivolan, zakasnjeni deleži podlage, udarci trave; v ločenem predmetu, da ima avto iste ključe kot doslej (`oblika-avta.test.js`) |
+| `Car.place` (spremenjen) | 3427 | `nv1.on = 0` |
+| `Car.stepNova` (spremenjen) | 3698 | zapah `nv1.lat` in izbira modela; podkoraki ostanejo 1/120 s ali krajši |
+| `Race._prof` (spremenjen z vašo odobritvijo) | 8313 | z novo fiziko na suhi poletni cesti dobi vsak tekmec, ki vozi novi model, lasten profil (`c.vprof`; avti z enakimi številkami si ga delijo); ko se cesta zmoči ali ohladi, se ob naslednjem izračunu vrnejo na profil polja ali dirke (seznam `_nv1V`) |
 
-Nespremenjeni (zaščiteni po navodilih): `Car.stepCS`, `Car._nova`, `CSK`, `CSSURF`, `CSP`, `ARC`, `aiControl`, `CSK.ai*`, `Race._prof`, `Race._weather`, `_wet`, `wxSet`, `TYRE_GRIP`, `COLD`, `wallCollide`, `carCollide`, `kCollide`, `kTake`, `KV`, `applyDamage`, `XR`. Nobena vrstica razlike ne pade vanje.
+Nespremenjeni (zaščiteni po navodilih): `Car.stepCS`, `Car._nova`, `CSK`, `CSSURF`, `CSP`, `ARC`, `aiControl`, `CSK.ai*`, `Race._weather`, `_wet`, `wxSet`, `TYRE_GRIP`, `COLD`, `wallCollide`, `carCollide`, `kCollide`, `kTake`, `KV`, `applyDamage`, `XR`. Nobena vrstica razlike ne pade vanje. `Race._prof` je bil na tem seznamu; spremenjen je z vašo odobritvijo, samo za novo fiziko na suhem (9.1). Profil dirke (`this.vprof`), ki ga vozijo igralčev avtopilot, Samodejno zaviranje in boksni avtopilot, ter igralčev profil niso spremenjeni.
 
 ### 2.3 Testi
 
 | datoteka | sprememba | namen |
 |---|---|---|
-| `tests/nova1.test.js` | nova, +331 | 34 preizkusov novega modela za šest kategorij: bočni oprijem po razredih, zaviranje in ABS po stopnjah, prenos teže, pod- in prekrmarjenje, odziv na volan, sinus z zadržkom, pomoč pri driftu, podlage (deleži oprijema proti obstoječim koeficientom podlag, za 67 avtov brez vlačilcev s polpriklopnikom), prehodi na travo in rob ceste, ponovljivost |
+| `tests/nova1.test.js` | nova, +360 | 36 preizkusov novega modela za šest kategorij: bočni oprijem po razredih, zaviranje in ABS po stopnjah, prenos teže, pod- in prekrmarjenje, odziv na volan, sinus z zadržkom, pomoč pri driftu, podlage (deleži oprijema proti obstoječim koeficientom podlag, za 67 avtov brez vlačilcev s polpriklopnikom), prehodi na travo in rob ceste, ponovljivost; z odobreno spremembo dva preizkusa profila tekmecev: na suhem ima z novo fiziko vsak od sedmih tekmecev lasten profil, počasnejši od profila iste dirke s klasično fiziko, s klasično fiziko nobeden; ko začne deževati, se vrnejo na profil, ki ga imajo v istem dežju s klasično fiziko, in če se dirka začne v dežju, lastnega profila nima nobeden |
 | `tests/nova1-varovalo.test.js`, `tests/golden/nova1-varovalo.json` | nova, +78 in +14 | varovalo (razdelek 3): 12 dirk z določenim zaporedjem ukazov; prstni odtis stanja vseh avtov v vsakem koraku primerja z referenco, posneto s kodo `main` |
-| `tests/nova.test.js` | +83 −67 | devet preizkusov s starimi arkadnimi cilji na suhem teče na starem modelu (avto je zapet nanj, kot ga zapne dež ali sneg) z nespremenjenimi mejami; preizkusi, ki veljajo za oba modela (polni volan 2 s, zaviranje v ovinku in naravnost, plin v ovinku po stopnjah, gume), tečejo na obeh; štirje preizkusi AI so nespremenjeni in rdeči (razdelek 10) |
+| `tests/nova.test.js` | +85 −67 | devet preizkusov s starimi arkadnimi cilji na suhem teče na starem modelu (avto je zapet nanj, kot ga zapne dež ali sneg) z nespremenjenimi mejami; preizkusi, ki veljajo za oba modela (polni volan 2 s, zaviranje v ovinku in naravnost, plin v ovinku po stopnjah, gume), tečejo na obeh, zato ima test na veji 41 preverb, na `main` 33 (osem preverb z `main` teče na obeh modelih); štirje preizkusi s tekmeci in avtopilotom (robniki, dirki na Spa in Bathurstu, krog na Bathurstu) so nespremenjeni, z mejami vred: na veji sta dva zelena in dva rdeča (9.4); komentar v glavi opisuje profil tekmecev in obe rdeči preverbi |
 | `tests/cisterna.test.js` | +26 −6 | zaviranje cisterne v ovinku po modelih: klasična fizika in stari model obdržita dosedanje pravilo, novi model ima svoje (razdelek 10) |
 | `tests/zrcalni.test.js` | +24 −8 | isto za zrcalni vlak |
 | `tests/run.js`, `tests/shards.test.js`, `tests/README.md` | +2 −2, +1 −1, +1 | oba nova testa na seznamu testov `node` in med povezanimi testi za `js/core.js`; opis varovala |
 
-### 2.4 Orodji
+### 2.4 Orodja
 
-- **`tools/nova/v1-meritve.js`** (+648): merilno orodje. Isti program meri kodo `main` (prej, `GAME_ROOT=<kopija main>`) in vejo (potem); deli `ravnina`, `krogi`, `tipke`, `ai`, `drsenje`, `enakost`, `flota`; z `--stari` drži vse avte na starem modelu (dokaz, da ga veja ni spremenila). Kode igre ne spreminja: avte in dirke naredi s funkcijami igre (`Car`, `Race`, `aiControl`).
-- **`tools/nova/v1-primerjava.js`** (+263): iz surovih datotek naredi `primerjava.json`, `primerjava.md` in CSV-datoteke. Nič ne meri in nič ne oceni na pamet: vsako število pride iz surovih datotek, ocena je samo tam, kjer obstaja cilj (4.3).
+- **`tools/nova/v1-meritve.js`** (+653): merilno orodje. Isti program meri kodo `main` (prej, `GAME_ROOT=<kopija main>`) in vejo (potem); deli `ravnina`, `krogi`, `tipke`, `ai`, `drsenje`, `enakost`, `flota`; z `--stari` drži vse avte na starem modelu (dokaz, da ga veja ni spremenila). Kode igre ne spreminja: avte in dirke naredi s funkcijami igre (`Car`, `Race`, `aiControl`). Za orodje za tekmece ima kavlja pred in po koraku dirke, ki samo gledata (ne žrebata naključnih števil in nič ne ponastavita), in zapiše, koliko tekmecev vozi lasten profil.
+- **`tools/nova/v1-primerjava.js`** (+276): iz surovih datotek naredi `primerjava.json`, `primerjava.md` in CSV-datoteke. Nič ne meri in nič ne oceni na pamet: vsako število pride iz surovih datotek, ocena je samo tam, kjer obstaja cilj (4.3). Razdelkov, za katere v surovih datotekah ni podatkov, ne izpiše (izvoz `brez-profila/` ima samo dirke).
+- **`tools/nova/v1-tekmeci.js`** (+545): meritve tekmecev na kodi veje ali `main` (`GAME_ROOT`). Deli: `skoda` (škoda vsakega avta po korakih in komu je pripisana: igralcu, drugemu tekmecu, zidu), `dotiki` (vsak dotik tekmeca z drugim avtom: razmik, stran, hitrosti, zaviranje), `preizkus` (dirki iz `tests/nova.test.js` na Spa in Bathurstu na več semenih), `krog` (dva kroga avtopilota samega na Bathurstu, kot v `tests/nova.test.js`: časa krogov, stiki z zidom in čas zunaj ceste), `profil` (profil tekmecev proti meji vsakega modela, 9.1). Dirke so iste kot v delu `ai` orodja `v1-meritve.js`. Različice kode (`brez`: brez lastnega profila tekmecev; `igr`: tudi igralčev avtopilot na lastnem profilu; drugi deleži) nastanejo samo v kopiji kode v procesu orodja; datoteke igre ostanejo nespremenjene.
 
 ### 2.5 Commiti na veji (ljubljanski čas, vsi z naslovom »Fizika Test V1: …«)
 
@@ -250,19 +264,25 @@ Nespremenjeni (zaščiteni po navodilih): `Car.stepCS`, `Car._nova`, `CSK`, `CSS
 | eef51f7 | 14. 12. 18.54 | izvozi meritev in surovi podatki |
 | 6239e0a | 14. 12. 19.08 | stanje udarca trave v nv1.f, seznam povezanih testov |
 | be81757 | 14. 12. 21.47 | oznaka skupine meritev »Prekrmarjenje« |
+| b285196 | 15. 12. 06.04 | tehnično poročilo (prva različica tega poročila) |
+| 97cba58 | 15. 12. 12.54 | lasten profil hitrosti tekmecev na suhem (Race._prof), z vašo odobritvijo; dva preizkusa v tests/nova1.test.js |
+| 9816083 | 15. 12. 12.55 | orodje za meritve tekmecev (tools/nova/v1-tekmeci.js) |
+| 2db090d | 15. 12. 12.55 | opis preizkusa dirke v tests/nova.test.js (samo komentar) |
+| d1ceff4 | 15. 12. 13.18 | meja oprijema pri 160 km/h samo za avte, ki to hitrost dosežejo (v1-tekmeci) |
 
-To poročilo je v naslednjem commitu.
+Ponovljene meritve (surovi podatki in izvozi, `brez-profila/`, `tekmeci/`), popravek orodja `v1-primerjava.js` (razdelkov brez podatkov ne izpiše; v `primerjava.md` pove, v koliko dirkah so tekmeci vozili lasten profil), dopolnjen komentar v `tests/nova.test.js` in to poročilo so v naslednjih commitih. Koda igre je od commita d1ceff4 naprej enaka; na njej so tekli vsi testi in meritve iz razdelkov 9 in 10.
 
 ## 3. Zaščiteni sistemi: kaj je ostalo enako in kako je preverjeno
 
 | sistem | stanje | dokaz |
 |---|---|---|
-| klasična fizika (`Car.stepCS`, `CSK`, `CSSURF`, `CSP`, `ARC`) | nespremenjena | v razliki ni nobene vrstice zunaj petih mest iz 2.1; varovalo: 5 dirk s klasično fiziko (suho Jezero in Toskana, dež, zima, led) do bita enakih kot na `main`; golden: vseh 546 scenarijev enakih; zmogljivost s klasično fiziko 7/7 |
-| dež, mokra cesta, sneg, led (`Race._weather`, `_wet`, `wxSet`, mokri del `TYRE_GRIP`, `COLD`) | nespremenjeni | zapah (1.1): avto, ki naleti na dež, mokro, sneg ali mraz, do konca dirke vozi dosedanji `Car._nova`; varovalo: 7 dirk z novo fiziko v dežju, rahlem dežju, zimi, snegu in na ledu do bita enakih kot na `main`; 13. preizkus varovala potrdi, da vsak od teh scenarijev res vozi fiziko nova in nobeden v suhem poletju |
-| dosedanji model `Car._nova` | nespremenjen | vse meritve še enkrat z vsemi avti, zapetimi na stari model (`--stari`): 17030 primerjanih števil, 0 razlik proti `main` |
-| AI (`aiControl`, `CSK.ai*`, `Race._prof`, profili zaviranja in pomoči tekmecev) | koda in profili nespremenjeni | nobena vrstica razlike; AI avti dobijo fiziko dirke (vrstica 8012), zato v dirki z novo fiziko vozijo novi model, na stopnji Visoka (`CSK.aiAssist`) in v slogu Običajen – kot so na `main` vozili dosedanjega. Koda AI je ista, njihova vožnja pa se je spremenila, ker se je spremenil avto pod njimi (razdelek 9). Igralčev avto in enak AI avto data na ravni ploskvi enake meritve (največja razlika: bočni pospešek 0,000 g, zavorna pot 0,00 m, 0–100 km/h 0,00 s, najvišja hitrost 0,0 km/h) |
+| klasična fizika (`Car.stepCS`, `CSK`, `CSSURF`, `CSP`, `ARC`) | nespremenjena | v razliki ni nobene vrstice zunaj šestih mest iz 2.1; novi del `Race._prof` se s klasično fiziko ne izvede (2.1); varovalo: 5 dirk s klasično fiziko (suho Jezero in Toskana, dež, zima, led) do bita enakih kot na `main`; golden: vseh 546 scenarijev enakih; zmogljivost s klasično fiziko 88 od 89 preverb (edina rdeča, klici risanja v gneči 101 avta na Spa, je v ponovitvah enako rdeča tudi na `main`, 10.4) |
+| dež, mokra cesta, sneg, led (`Race._weather`, `_wet`, `wxSet`, mokri del `TYRE_GRIP`, `COLD`) | nespremenjeni | zapah (1.1): avto, ki naleti na dež, mokro, sneg ali mraz, do konca dirke vozi dosedanji `Car._nova`; varovalo: 7 dirk z novo fiziko v dežju, rahlem dežju, zimi, snegu in na ledu do bita enakih kot na `main`; 13. preizkus varovala potrdi, da vsak od teh scenarijev res vozi fiziko nova in nobeden v suhem poletju; na mokri, zasneženi, mrzli ali poledeneli cesti tekmeci lastnega profila nimajo, ko začne deževati, se vrnejo na profil dirke (preizkus v `tests/nova1.test.js`, 2.3) |
+| dosedanji model `Car._nova` | nespremenjen | vse meritve še enkrat z vsemi avti, zapetimi na stari model (`--stari`), tudi dirke s tekmeci: 47522 primerjanih števil, 0 razlik proti `main` (na starem modelu tekmeci lastnega profila ne dobijo) |
+| AI (`aiControl`, `CSK.ai*`, profili zaviranja in pomoči tekmecev) | koda nespremenjena | nobena vrstica razlike; AI avti dobijo fiziko dirke (vrstica 8036), zato v dirki z novo fiziko vozijo novi model, na stopnji Visoka (`CSK.aiAssist`) in v slogu Običajen – kot so na `main` vozili dosedanjega. Koda AI je ista, njihova vožnja pa se je spremenila, ker se je spremenil avto pod njimi, na suhem pa z vašo odobritvijo še profil hitrosti (naslednja vrstica, razdelek 9). Igralčev avto in enak AI avto data na ravni ploskvi enake meritve (največja razlika: bočni pospešek 0,000 g, zavorna pot 0,00 m, 0–100 km/h 0,00 s, najvišja hitrost 0,0 km/h) |
+| profil hitrosti tekmecev (`Race._prof`) | spremenjen z vašo odobritvijo, samo za novo fiziko na suhi poletni cesti | novi del (2.1) se izvede samo z novo fiziko; s klasično fiziko in z novo v dežju, snegu, mrazu in na ledu so dirke do bita enake kot na `main` (varovalo, golden); profil dirke (`this.vprof`), ki ga vozijo igralčev avtopilot, Samodejno zaviranje in boksni avtopilot, in igralčev profil sta nespremenjena (9.1) |
 | trki in škoda (`wallCollide`, `carCollide`, `kCollide`, `kTake`, `KV`, `applyDamage`, `XR`) | nespremenjeni | nobena vrstica razlike |
-| kariera, meni, proge, definicije avtov (`js/cars/*.js`), izris | nespremenjeni | nobena datoteka igre razen `js/core.js`; v njej samo pet mest iz 2.1 |
+| kariera, meni, proge, definicije avtov (`js/cars/*.js`), izris | nespremenjeni | nobena datoteka igre razen `js/core.js`; v njej samo šest mest iz 2.1 |
 | rekordi | ločeni po fiziki (`id@cs`, `id@nova`), nič ni izbrisano | suhi rekordi fizike nova, postavljeni z dosedanjim modelom, z novim niso primerljivi (razdelek 11) |
 | napredek in nastavitve | nedotaknjeni | testna stran je ločen izvor z lastnimi shranjenimi podatki; shranjevanje na veji ni spremenjeno |
 
@@ -324,7 +344,7 @@ Ravna neskončna ploskev brez nagiba. Ključi v `meritve.csv` so pri pomoči Vis
 
 ### 4.3 Dirke s tekmeci, pomoč pri driftu in ocena
 
-**Dirke s tekmeci** (`dirke.csv`, `dirke-povzetek.csv`): 5 krogov, 7 tekmecev, isto seme, škoda polna; igralca vozi avtopilot igre na stopnji Visoka. AI in njegov profil hitrosti sta nespremenjena. Različice:
+**Dirke s tekmeci** (`dirke.csv`, `dirke-povzetek.csv`): 5 krogov, 7 tekmecev, isto seme, škoda polna; igralca vozi avtopilot igre na stopnji Visoka. Koda AI je nespremenjena. Dirke so izmerjene trikrat: `prej` s kodo `main`, `brez` s kodo veje v commitu b285196 (novi model, tekmeci na profilu dirke kot doslej; izvoz `brez-profila/`) in `potem` s kodo veje v commitu d1ceff4 (tekmeci z novo fiziko na suhem na lastnem profilu, z vašo odobritvijo, razdelek 9). Različice:
 
 | različica | kaj |
 |---|---|
@@ -334,7 +354,7 @@ Ravna neskončna ploskev brez nagiba. Ključi v `meritve.csv` so pri pomoči Vis
 | `tipke` | kot osnova, igralčev avtopilot na tipkah |
 | `cistIgralec` | igralčev avtopilot vozi po svojem najboljšem čistem profilu (iz 4.2: voznik, ki pozna mejo tega avta), tekmeci in njihov profil kot so |
 | `cistIgralecSpredaj` | isto, igralec starta prvi |
-| `profilVseh` | profil vseh avtov (tudi AI) pomnožen z igralčevima `kL` in `kB` iz najboljšega čistega profila: kaj bi tekmeci naredili, če bi njihov načrt ustrezal novemu oprijemu; to je samo poskus v merilnem orodju, igra ni spremenjena |
+| `profilVseh` | profil vseh avtov (tudi AI) pomnožen z igralčevima `kL` in `kB` iz najboljšega čistega profila: kaj bi tekmeci naredili, če bi njihov načrt ustrezal novemu oprijemu; to je samo poskus v merilnem orodju, igra ni spremenjena. V meritvi `potem` pomnoži tudi lasten profil tekmecev, zato tam ni primerljiv s `prej` (9.2) |
 
 V dirkah s PICO TURBO, KAZE RS in VORTEX 4WD je polje tekmecev mešano (po dva VORTEX 4WD in KAZE RS, dva avta iste kategorije in en PICO TURBO), v dirkah s TIGER GT, FORMULA ORKAN in TITAN pa je 7 tekmecev z istim avtom kot igralec. Šteje se: stiki z zidom (šteje se vsak nov stik), trki med avti, zavrtenja (zdrs nad 60° pri več kot 8 m/s), sekunde z vsemi štirimi kolesi zunaj ceste, reševanja, odstopi, uvrstitev in časi krogov.
 
@@ -347,8 +367,9 @@ V dirkah s PICO TURBO, KAZE RS in VORTEX 4WD je polje tekmecev mešano (po dva V
 - **Ni človeških krogov in ni ocene občutka** z igralno palico ali volanom: vse vozi avtopilot igre ali skriptni voznik. Postopek za ročni preizkus je v razdelku 12.
 - **Avtopilot je determinističen:** enaki pogoji dajo enak krog, zato je odklon brez motnje skoraj 0. Razpršenost je zato izmerjena še z naključno motnjo volana (tri semena).
 - **Igralec nima ročne zavore** (igra je igralcu ne da), zato meritve z ročno zavoro (`rocna*`, `lovljenje*`) merijo avto pod ročno zavoro skriptnega voznika; za igralca so samo informativne.
-- **AI ni prilagojen novemu oprijemu** (čaka na vašo odobritev), zato ni meritev z AI, ki bi ustrezal novemu modelu; `profilVseh` je le poskus v merilnem orodju.
-- **Zmogljivost z novo fiziko:** test zmogljivosti (`tests/golden/perf.json`) igra s privzeto, klasično fiziko. Z novo fiziko sem ga pognal na začasni kopiji, kjer je bila nastavljena fizika nova; ta sprememba ni na veji (razdelek 10).
+- **Igralčeve pomoči še vozijo profil dirke:** tekmeci imajo z vašo odobritvijo lasten profil (razdelek 9), igralčev avtopilot, Samodejno zaviranje in boksni avtopilot pa še profil dirke, narejen za oprijem klasične fizike. Avtopilot na lastnem profilu je izmerjen samo v orodju za tekmece (različica `igr`, 9.4); igra za to ni spremenjena.
+- **Dirke s tekmeci imajo po eno seme** (`dirke.csv`): razpršenost po semenih je izmerjena samo v preizkusu dirke iz `tests/nova.test.js` (7 semen, 9.4).
+- **Zmogljivost z novo fiziko:** test zmogljivosti (`tests/golden/perf.json`) igra s privzeto, klasično fiziko. Z novo fiziko sem ga pognal z začasno kopijo testa, ki v nastavitvah igre izbere fiziko nova; kopija ni na veji (razdelek 10).
 - **`krogi.csv`** ima še vožnjo »najboljši čist leteči« (najhitrejša vožnja, ki je čista samo v letečih krogih); v tabelah ni povzeta.
 - Meritve so meritve modela v igri, ne resničnih avtov; cilji realizma so iz objavljenih razponov in pravil (razdelek 15).
 
@@ -1126,103 +1147,338 @@ Meritev (4.1): ravna ploskev iz ene podlage, avto je ves čas na njej; pomoč Sr
 - **Speljevanje do 60 km/h (Srednja):** razmerje časov trava/asfalt je 1,29–2,38 (prej 1,41–2,22), pesek/asfalt 1,26–2,24 (prej 1,39–2,28); pri speljevanju se manjši vzdolžni oprijem in upor trave seštejeta.
 - **Kaj bi bilo treba popraviti:** v resnici ima suha trava precej manjši oprijem kot suh asfalt in pot zaviranja na njej je daljša; za točno razmerje je potreben vir. Popravek (manjši vzdolžni oprijem trave ali manjši upor trave pri zaviranju) bi spremenil obstoječa razmerja podlag, ki jih je bilo treba ohraniti, zato je predlagan v razdelku 14 in čaka odobritev.
 
-## 9. AI tekmeci (nespremenjeni)
+## 9. AI tekmeci: profil hitrosti na suhem (odobrena sprememba)
 
-Vožnja tekmecev (`aiControl`), njihov profil hitrosti (`Race._prof`), zavorni pojemek in pomoč (`CSK.ai*`) so nespremenjeni. Tekmeci vozijo z isto fiziko kot igralec (v meritvah »potem« z novo), s pomočjo Visoka in v slogu Običajen. Igralčev avto in tekmec istega modela sta enaka: na ravni ploskvi je največja razlika bočnega pospeška (60, 100 in 160 km/h) 0,000 g, zavorne poti 100–0 0,00 m, časa 0–100 0,00 s in najvišje hitrosti 0,0 km/h (prej 0,000 g, 0,00 m, 0,00 s in 0,0 km/h). Razlike med igralcem in tekmeci torej ne izvirajo iz avtov.
+Na vašo odobritev sem spremenil samo profil hitrosti tekmecev (`Race._prof`, `js/core.js`, vrstica 8313) in samo v dirkah z novo fiziko na suhi poletni cesti. Nespremenjeni ostanejo: vožnja tekmecev (`aiControl`: krmiljenje, sledenje, prehitevanje, robniki), konstante `CSK.ai*`, spretnost in gumica, zavorni profili in profili pomoči, profil dirke (`this.vprof`), ki ga vozijo igralčev avtopilot, Samodejno zaviranje in boksni avtopilot, igralčev profil z nadgrajenimi zavorami, boks, zastave in policija ter klasična fizika, dež, sneg in led (varovalo in golden v 10.1). Tekmeci vozijo z isto fiziko kot igralec, s pomočjo Visoka in v slogu Običajen. Igralčev avto in tekmec istega modela sta enaka: na ravni ploskvi je največja razlika bočnega pospeška (60, 100 in 160 km/h) 0,000 g, zavorne poti 100–0 0,00 m, časa 0–100 0,00 s in najvišje hitrosti 0,0 km/h (prej 0,000 g, 0,00 m, 0,00 s in 0,0 km/h). Razlike med igralcem in tekmeci torej ne izvirajo iz avtov.
 
-**Načrt profila** je bočni pospešek, za katerega igra naredi profil hitrosti tekmecev: `CSK.aiLatA` × `amax` avta iz `ARC` / 1,8, v g. Hitrost tekmeca na profilu igra pomnoži z njegovo spretnostjo in sprotno »gumico« (faktor glede na zaostanek ali prednost), skupaj omejeno navzgor. Števci so opisani v 4.3: stik z zidom se šteje ob vsakem novem stiku, zavrtenje je zdrs nad 60° pri več kot 8 m/s, »s zunaj« so sekunde z vsemi štirimi kolesi zunaj ceste. Vsote so po vseh tekmecih 12 dirk (šest avtov, dve progi), če ni navedeno drugače.
+Dirke so izmerjene v treh stanjih, z istim orodjem in pri enakih pogojih (ista semena, 7 tekmecev, 5 krogov):
 
-### 9.1 Časi krogov: igralec proti tekmecem
+- **prej**: `main` (38626f2), dosedanji model nove fizike, tekmeci na dosedanjem profilu;
+- **brez**: veja pred spremembo profila (b285196), novi model, tekmeci še na dosedanjem profilu;
+- **potem**: veja (d1ceff4), novi model, tekmeci na profilu lastnega avta.
 
-Razlika je (igralec − AI) / AI; negativna pomeni, da je igralec hitrejši. Igralec je povprečje njegovih letečih krogov (od 2. kroga naprej), AI povprečje letečih krogov vseh tekmecev, ki so jih prevozili. Mesto je igralčeva uvrstitev v cilju.
+Števci so opisani v 4.3: stik z zidom se šteje ob vsakem novem stiku, zavrtenje je zdrs nad 60° pri več kot 8 m/s, »s zunaj« so sekunde z vsemi štirimi kolesi zunaj ceste. Vsote so po vseh tekmecih 12 dirk (šest avtov, dve progi), če ni navedeno drugače. Surovi podatki so v `surovo/B-prej.json.gz`, `surovo/B-brez.json.gz` in `surovo/B-potem.json.gz`; primerjava prej / brez je v mapi `brez-profila/` (`primerjava.md`, `dirke.csv`, `dirke-povzetek.csv`).
 
-| vozilo | proga | osnova, prej: igralec / AI (s) | osnova, potem: igralec / AI (s) | osnova: razlika prej → potem | osnova: mesto prej → potem | čist igralec, potem: razlika, mesto | profil vseh, potem: razlika, mesto |
+### 9.1 Sprememba: profil iz oprijema avta
+
+Igra naredi profil hitrosti (`track.speedProfile`) iz dveh števil: bočnega pospeška v ovinkih in pojemka pri zaviranju. Dosedanji profil je narejen za oprijem arkadnega modela: v dirki s poljem ima vsak model ovinke `CSK.aiLatA` (18,5 m/s²) × `amax` avta iz `ARC` / 1,8 in zavore `CSK.aiBrakeA` (12,5 m/s²) × `brakeK` avta; v dirki brez polja vozijo vsi tekmeci splošni profil (18,5 in 12,5 m/s²). Novi model ima pri 100 km/h 0,78–1,96 g bočno (dosedanji 1,84–2,80 g), zato je dosedanji profil od njega zahteval več, kot avto zmore.
+
+Novi profil (`nv1Prof`, vrstica 2652) vzame števila iz avta samega:
+
+- **ovinki** = `CSK.aiLatA` × `NV1.aiLat` (0,90) × oprijem gume `mu` razreda avta / (1,8 × `NVK.aL`, 1,30), v istem merilu kot dosedanji profil;
+- **zavore** = `NV1.aiBrk` (0,74) × pojemek, ki ga osi avta zdržijo pri polni zavori (`nv1Brk`, vrstica 2642: prenos teže naprej, razdelitev zavor in njihova moč, oprijem gume pod obremenitvijo);
+- omejitev hitrosti zasuka (`CSK.aiWmax` × `CSP` avta) in krila (`aero`) ostanejo kot v profilu polja.
+
+Pogoj (vrstica 8313): fizika `nova`, brez dežja, snega, mraza in mokre ceste. Profil dobi vsak tekmec, ki vozi novi model in ni srečal vode ali mraza; avto, ki ju je srečal, vozi do konca dirke dosedanji model in profil polja ali dirke. Ko igra profil izračuna znova (na primer ob dežju), se tekmeci vrnejo na profil polja ali dirke. Profil dirke (`this.vprof`) in igralčev profil ostaneta, kot sta bila; ob teži vozil (`TEZA`) in na stopnjah težavnosti novi profil dobi isti delež kot dosedanji (`opts.aiLatA`, `opts.aiBrakeA`).
+
+`NV1.aiLat` in `NV1.aiBrk` sta izbrana tako, da novi profil od novega modela zahteva enak delež meje, kot ga je dosedanji profil zahteval od dosedanjega modela. Merjeno na vseh 68 modelih, ki jih vozijo tekmeci (orodje `v1-tekmeci`, del `profil`): delež je bočni pospešek profila deljen z največjim bočnim pospeškom, ki ga avto doseže na ravni ploskvi pri tej hitrosti (počasno večanje zasuka volana, pomoč AI, spretnost 1), pri zaviranju pa pojemek profila deljen s srednjim pojemkom zaustavitve 100–0 km/h. Celica: povprečje (najmanjši – največji model).
+
+| profil, model | modelov | ovinki 60 km/h | ovinki 100 km/h | ovinki 160 km/h | zaviranje 100–0 |
+|---|---:|---|---|---|---|
+| prej: profil polja, dosedanji model (modeli v poljih) | 58 | 0,821 (0,795 kuna – 1,014 zrcalni) | 0,820 (0,802 goljat – 0,956 zrcalni) | 0,810 (0,781 goljat – 0,828 kozorog) | 0,779 (0,686 goljat – 1,066 cisterna) |
+| brez: profil polja, novi model (modeli v poljih) | 58 | 1,739 (1,074 formula – 2,290 hrosc) | 1,748 (1,171 formula – 2,290 hrosc) | 1,751 (1,196 formula – 2,297 hrosc) | 1,119 (0,823 mravlja – 1,343 hrosc) |
+| potem: novi profil, novi model (vsi modeli) | 68 | 0,811 (0,786 ev – 0,871 cisterna) | 0,813 (0,782 goljat – 0,893 cisterna) | 0,811 (0,778 goljat – 0,838 strelica) | 0,782 (0,656 goljat – 0,863 tiger) |
+| splošni profil (dirke brez polja), dosedanji model | 4 | 0,831 (0,801 vortex – 0,866 kaze) | 0,831 (0,804 vortex – 0,855 kaze) | 0,827 (0,800 vortex – 0,844 kaze) | 0,775 (0,773 vortex – 0,776 strega) |
+| splošni profil, novi model | 4 | 1,790 (1,704 vortex – 1,899 pico) | 1,796 (1,711 vortex – 1,911 pico) | 1,795 (1,721 vortex – 1,891 pico) | 1,122 (1,083 strega – 1,180 pico) |
+
+Pri 160 km/h so upoštevani samo avti, ki to hitrost dosežejo (58 od 68 pri novem modelu); standardni odklon deleža pri 100 km/h je pri novem profilu 1,8 % povprečja (dosedanji profil na dosedanjem modelu 2,5 %).
+
+Tekmeci v izmerjenih dirkah (modeli iz vrstic tekmecev v `primerjava.json`, »dirke«): v dirkah brez polja (pico, kaze, vortex) igra tekmecem da štiri modele in so prej vsi vozili splošni profil dirke, v dirki tiger in titan vozi sedem avtov istega modela profil polja, v dirki formula pa profil formule. Osnova profila je bočni pospešek brez kril (formula jih ima in njen profil z rastočo hitrostjo raste); meja je največji bočni pospešek modela na ravni ploskvi pri 100 km/h.
+
+| tekmec | v dirkah z (na dirko) | dosedanji profil | ovinki, osnova profila (g): prej → potem | meja pri 100 km/h (g): dosedanji / novi model | delež meje pri 100 km/h: prej / brez / potem | zavore, profil (g): prej → potem | delež zaustavitve 100–0: prej / brez / potem |
 |---|---|---|---|---|---|---|---|
-| pico | Jezero | 46,31 / 46,44 | 76,98 / 70,71 | −0,3 % → +8,9 % | 4. → 8. | −19,1 %, 1. | +0,5 %, 6. |
-| kaze | Jezero | 46,04 / 46,34 | 77,69 / 70,64 | −0,6 % → +10,0 % | 4. → 8. | −22,4 %, 1. | −0,4 %, 6. |
-| vortex | Jezero | 45,59 / 46,23 | 73,74 / 74,16 | −1,4 % → −0,6 % | 2. → 3. | −24,9 %, 1. | +1,2 %, 4. |
-| tiger | Jezero | 42,56 / 43,09 | 50,67 / 47,49 | −1,2 % → +6,7 % | 3. → 8. | −1,4 %, 4. | +0,1 %, 4. |
-| formula | Jezero | 40,17 / 40,49 | 40,88 / 41,10 | −0,8 % → −0,5 % | 3. → 4. | −0,7 %, 4. | −0,5 %, 4. |
-| titan | Jezero | 56,97 / 57,32 | 109,94 / 105,55 | −0,6 % → +4,2 % | 4. → 4. | −34,2 %, 1. | −0,6 %, 4. |
-| pico | Toskana | 45,55 / 45,62 | 70,62 / 60,19 | −0,2 % → +17,3 % | 5. → 8. | −5,5 %, 5. | +0,8 %, 6. |
-| kaze | Toskana | 45,25 / 45,61 | 64,07 / 60,75 | −0,8 % → +5,5 % | 4. → 7. | −8,5 %, 1. | +0,4 %, 7. |
-| vortex | Toskana | 44,47 / 45,35 | 61,76 / 62,41 | −1,9 % → −1,0 % | 2. → 6. | −16,1 %, 1. | −2,9 %, 4. |
-| tiger | Toskana | 42,32 / 42,80 | 49,27 / 47,98 | −1,1 % → +2,7 % | 3. → 8. | −6,2 %, 2. | −0,4 %, 4. |
-| formula | Toskana | 40,84 / 41,33 | 41,64 / 41,99 | −1,2 % → −0,8 % | 3. → 4. | −0,3 %, 4. | −0,3 %, 4. |
-| titan | Toskana | 56,17 / 56,26 | 79,99 / 69,99 | −0,2 % → +14,3 % | 5. → 8. | −4,7 %, 2. | −0,8 %, 4. |
+| vortex | pico, kaze, vortex (2) | splošni | 1,89 → 0,90 | 2,34 / 1,10 | 0,80 / 1,71 / 0,82 | 1,27 → 0,95 | 0,77 / 1,08 / 0,81 |
+| kaze | pico, kaze, vortex (2) | splošni | 1,89 → 0,84 | 2,21 / 1,04 | 0,86 / 1,81 / 0,81 | 1,27 → 0,91 | 0,77 / 1,14 / 0,81 |
+| strega | pico, kaze, vortex (2) | splošni | 1,89 → 0,86 | 2,25 / 1,08 | 0,84 / 1,75 / 0,80 | 1,27 → 0,94 | 0,78 / 1,08 / 0,80 |
+| pico | pico, kaze, vortex (1) | splošni | 1,89 → 0,81 | 2,29 / 0,99 | 0,82 / 1,91 / 0,82 | 1,27 → 0,86 | 0,78 / 1,18 / 0,80 |
+| tiger | tiger (7) | polje | 1,99 → 1,23 | 2,55 / 1,58 | 0,82 / 1,33 / 0,82 | 1,47 → 1,24 | 0,79 / 1,02 / 0,86 |
+| formula | formula (7) | en model | 2,07 → 1,44 | 2,80 / 1,96 | 0,82 / 1,17 / 0,81 | 1,66 → 1,48 | 0,77 / 0,91 / 0,81 |
+| titan | titan (7) | polje | 1,49 → 0,64 | 1,84 / 0,78 | 0,81 / 1,90 / 0,81 | 0,89 → 0,66 | 0,72 / 1,03 / 0,76 |
 
-- **Osnovna dirka** (igralčev avtopilot po profilu igre, kakršnega imajo tekmeci): prej je bila razlika −1,9 do −0,2 % (igralec hitrejši v 12 od 12 dirk), potem −1,0 do 17,3 % (igralec hitrejši v 4 od 12). Igralec starta zadnji in v 5 krogih ni zmagal ne prej ne potem (0 in 0 od 12): prej je bil na 2. do 5. mestu, potem na 3. do 8. mestu.
-- **Čist igralec** (igralčev avtopilot po najboljšem čistem profilu, kot voznik, ki pozna mejo avta): potem je hitrejši od povprečja tekmecev v 12 od 12 dirk (−34,2 do −0,3 %) in od najhitrejšega tekmeca (njegovo povprečje letečih krogov) v 9 od 12. Zmaga v 6 dirkah (prej 12), v drugih je na 2. do 5. mestu. Pri TIGER GT in FORMULA ORKAN se igralčevo povprečje od povprečja najhitrejšega tekmeca razlikuje samo za 0,01–0,20 s na krog, kar s starta na zadnjem mestu v 5 krogih ne zadošča; najhitrejši tekmec je hitrejši od igralca v dirkah pico (Toskana), formula (Toskana), titan (Toskana). Ko starta prvi, zmaga v 10 od 12 (prej 12).
-- **Profil vseh** (tudi tekmeci po igralčevem najboljšem čistem profilu): razlika −2,9 do 1,2 %, igralec zmaga v 0 od 12. Zmage tu ni pričakovati: vsi avti vozijo po profilu, pomnoženem z istima `kL` in `kB`, igralec pa starta zadnji; v cilju je na 4. do 7. mestu.
+Brez spremembe (»brez«) je dosedanji profil od novega modela v ovinkih pri 100 km/h zahteval 1,17- do 2,29-kratnik meje pri modelih iz polj (58 modelov) in 1,71- do 1,91-kratnik pri štirih modelih dirk brez polja, pri zaviranju s 100 km/h pa do 1,34-kratnik zaustavitve. Tekmeci so zato ovinke začenjali prehitro; posledice so v 9.2. Z novim profilom je delež meje približno tak kot prej (tabeli zgoraj).
 
-### 9.2 Vzrok: načrt profila proti oprijemu avta
+### 9.2 Dirke s tekmeci: prej, brez, potem
 
-| vozilo | načrt profila (g) | oprijem potem, 100 km/h (g) | načrt / oprijem | kL najboljšega čistega profila: Jezero / Toskana | AI, osnova: stiki z zidom, prej → potem | trki med avti, prej → potem | s zunaj, potem | odstopi / reševanja / zavrtenja, potem |
-|---|---:|---:|---:|---|---|---|---:|---|
-| pico | 1,86 | 0,99 | 1,89 | 0,55 / 0,50 | 0 → 707 | 27 → 117 | 1672,4 | 0 / 0 / 0 |
-| kaze | 1,80 | 1,04 | 1,73 | 0,65 / 0,80 | 0 → 778 | 10 → 146 | 1775,6 | 0 / 0 / 0 |
-| vortex | 1,91 | 1,10 | 1,73 | 0,70 / 0,60 | 0 → 928 | 14 → 161 | 2003,1 | 0 / 4 / 3 |
-| tiger | 1,99 | 1,58 | 1,26 | 0,90 / 0,70 | 0 → 52 | 18 → 71 | 124,1 | 0 / 0 / 0 |
-| formula | 2,07 | 1,96 | 1,06 | 1,10 / 0,85 | 0 → 0 | 20 → 14 | 0,0 | 0 / 0 / 0 |
-| titan | 1,49 | 0,78 | 1,90 | 0,65 / 0,55 | 0 → 550 | 19 → 218 | 5329,2 | 3 / 67 / 1 |
+Iste dirke kot v 4.3: šest avtov na Jezeru in v Toskani, 7 tekmecev, 5 krogov, osem različic, 12 dirk na različico in stanje. V različicah `osnova`, `lahka`, `tezka`, `spredaj` in `tipke` igralčev avto vozi avtopilot igre (pomoč Visoka) po profilu dirke (`this.vprof`), ki ga sprememba ne spremeni; v `cistIgralec` in `cistIgralecSpredaj` vozi po svojem najboljšem čistem profilu iz iskanja krogov (4.2), zato sta ti dve različici boljše merilo za tekmece. Razlika igralec/AI je razlika med povprečjem igralčevih letečih krogov in povprečjem tekmecev (negativna: igralec hitrejši); celice »prej → brez → potem«.
 
-Števci so vsote dveh dirk (Jezero in Toskana) za vsak avto.
+| različica | razlika igralec/AI (%): prej; brez; potem | stiki z zidom | trki med avti | s zunaj | zavrtenja | odstopi | reševanja | tekmeci v cilju (od) |
+|---|---|---|---|---|---|---|---|---|
+| osnova | −1,9 do −0,2; −1,0 do 17,3; −9,0 do 21,8 | 0 → 3015 → 11 | 108 → 727 → 213 | 0 → 10904 → 42 | 0 → 4 → 0 | 0 → 3 → 0 | 0 → 71 → 0 | 84 → 81 → 84 (84) |
+| lahka | −9,8 do −7,6; −7,3 do 34,7; −16,6 do 23,4 | 0 → 136 → 7 | 53 → 198 → 238 | 0 → 407 → 36 | 0 → 1 → 1 | 0 → 0 → 0 | 0 → 0 → 0 | 84 → 84 → 84 (84) |
+| tezka | 0,2–2,5; −24,4 do 7,2; −5,8 do 30,3 | 0 → 5930 → 14 | 41 → 1527 → 199 | 0 → 22195 → 49 | 0 → 9 → 1 | 0 → 8 → 0 | 0 → 216 → 0 | 84 → 76 → 84 (84) |
+| spredaj | −2,3 do −0,8; −8,8 do 14,9; −9,2 do 24,7 | 0 → 3530 → 5 | 52 → 749 → 227 | 0 → 13147 → 25 | 0 → 12 → 0 | 0 → 4 → 0 | 0 → 64 → 0 | 84 → 80 → 84 (84) |
+| tipke | −1,2 do 1,4; −3,9 do 46,3; −7,3 do 30,9 | 0 → 3104 → 13 | 77 → 860 → 240 | 0 → 9197 → 52 | 0 → 4 → 0 | 0 → 1 → 0 | 0 → 30 → 0 | 84 → 83 → 84 (84) |
+| cistIgralec | −11,3 do −4,2; −34,2 do −0,3; −9,6 do 0,8 | 0 → 3976 → 0 | 73 → 702 → 109 | 0 → 13473 → 3 | 0 → 5 → 0 | 0 → 4 → 0 | 0 → 71 → 0 | 84 → 80 → 84 (84) |
+| cistIgralecSpredaj | −11,2 do −5,2; −30,3 do −0,4; −10,0 do −0,5 | 0 → 4812 → 2 | 32 → 931 → 89 | 0 → 16546 → 9 | 0 → 5 → 0 | 0 → 5 → 0 | 0 → 73 → 0 | 84 → 79 → 84 (84) |
+| profilVseh | −1,3 do 0,7; −2,9 do 1,2; −20,8 do −8,4 | 0 → 60 → 0 | 122 → 180 → 157 | 1 → 173 → 0 | 0 → 0 → 0 | 0 → 0 → 0 | 0 → 0 → 0 | 84 → 84 → 84 (84) |
 
-- Profil tekmecev je narejen za oprijem dosedanjega modela. Z novo fiziko je načrt 1,06–1,90-krat večji od oprijema, ki ga avto ima: najbližje je pri FORMULI ORKAN (1,06), nato TIGER GT (1,26), pri drugih štirih 1,73–1,90. Tekmeci zato v ovinke zapeljejo prehitro: zadevajo zid, zapeljejo s ceste in se zaletavajo drug v drugega.
-- Najboljši čist profil igralčevega avtopilota (4.2) je profil igre, pomnožen s `kL` 0,53–0,98 (povprečje Jezera in Toskane). Od razmerja oprijem / načrt se razlikuje za 0,00–0,15: avtopilot vozi čisto takrat, ko je profil prilagojen izmerjenemu oprijemu.
-- V dirki s TITAN na Jezeru je cilj doseglo samo 4 od 7 tekmecev (3 odstopi zaradi škode).
+Različica `osnova` po avtih (povprečje letečih krogov igralca / tekmecev v sekundah, mesto igralca, tekmeci v cilju od 7):
 
-### 9.3 Različice dirk in težavnost
-
-| različica | razlika igralec/AI prej (%) | razlika igralec/AI potem (%) | stiki z zidom, prej → potem | trki med avti, prej → potem | odstopi, prej → potem | reševanja, prej → potem | tekmeci v cilju, prej → potem |
+| vozilo | proga | igralec / AI (s): prej | brez | potem | razlika igralec/AI: prej → brez → potem | mesto igralca | tekmeci v cilju |
 |---|---|---|---|---|---|---|---|
-| osnova | −1,9 do −0,2 | −1,0 do 17,3 | 0 → 3015 | 108 → 727 | 0 → 3 | 0 → 71 | 84 → 81 (od 84) |
-| lahka | −9,8 do −7,6 | −7,3 do 34,7 | 0 → 136 | 53 → 198 | 0 → 0 | 0 → 0 | 84 → 84 (od 84) |
-| tezka | 0,2–2,5 | −24,4 do 7,2 | 0 → 5930 | 41 → 1527 | 0 → 8 | 0 → 216 | 84 → 76 (od 84) |
-| spredaj | −2,3 do −0,8 | −8,8 do 14,9 | 0 → 3530 | 52 → 749 | 0 → 4 | 0 → 64 | 84 → 80 (od 84) |
-| tipke | −1,2 do 1,4 | −3,9 do 46,3 | 0 → 3104 | 77 → 860 | 0 → 1 | 0 → 30 | 84 → 83 (od 84) |
-| cistIgralec | −11,3 do −4,2 | −34,2 do −0,3 | 0 → 3976 | 73 → 702 | 0 → 4 | 0 → 71 | 84 → 80 (od 84) |
-| cistIgralecSpredaj | −11,2 do −5,2 | −30,3 do −0,4 | 0 → 4812 | 32 → 931 | 0 → 5 | 0 → 73 | 84 → 79 (od 84) |
-| profilVseh | −1,3 do 0,7 | −2,9 do 1,2 | 0 → 60 | 122 → 180 | 0 → 0 | 0 → 0 | 84 → 84 (od 84) |
+| pico | Jezero | 46,31 / 46,44 | 76,98 / 70,71 | 76,88 / 63,11 | −0,3 % → +8,9 % → +21,8 % | 4 → 8 → 8 | 7/7 → 7/7 → 7/7 |
+| kaze | Jezero | 46,04 / 46,34 | 77,69 / 70,64 | 75,54 / 63,19 | −0,6 % → +10,0 % → +19,5 % | 4 → 8 → 8 | 7/7 → 7/7 → 7/7 |
+| vortex | Jezero | 45,59 / 46,23 | 73,74 / 74,16 | 68,20 / 62,81 | −1,4 % → −0,6 % → +8,6 % | 2 → 3 → 8 | 7/7 → 7/7 → 7/7 |
+| tiger | Jezero | 42,56 / 43,09 | 50,67 / 47,49 | 49,93 / 50,56 | −1,2 % → +6,7 % → −1,2 % | 3 → 8 → 2 | 7/7 → 7/7 → 7/7 |
+| formula | Jezero | 40,17 / 40,49 | 40,88 / 41,10 | 40,16 / 44,13 | −0,8 % → −0,5 % → −9,0 % | 3 → 4 → 1 | 7/7 → 7/7 → 7/7 |
+| titan | Jezero | 56,97 / 57,32 | 109,94 / 105,55 | 86,73 / 74,24 | −0,6 % → +4,2 % → +16,8 % | 4 → 4 → 8 | 7/7 → 4/7 → 7/7 |
+| pico | Toskana | 45,55 / 45,62 | 70,62 / 60,19 | 70,12 / 61,24 | −0,2 % → +17,3 % → +14,5 % | 5 → 8 → 8 | 7/7 → 7/7 → 7/7 |
+| kaze | Toskana | 45,25 / 45,61 | 64,07 / 60,75 | 64,87 / 60,96 | −0,8 % → +5,5 % → +6,4 % | 4 → 7 → 8 | 7/7 → 7/7 → 7/7 |
+| vortex | Toskana | 44,47 / 45,35 | 61,76 / 62,41 | 60,03 / 59,64 | −1,9 % → −1,0 % → +0,7 % | 2 → 6 → 4 | 7/7 → 7/7 → 7/7 |
+| tiger | Toskana | 42,32 / 42,80 | 49,27 / 47,98 | 51,99 / 49,59 | −1,1 % → +2,7 % → +4,8 % | 3 → 8 → 8 | 7/7 → 7/7 → 7/7 |
+| formula | Toskana | 40,84 / 41,33 | 41,64 / 41,99 | 40,69 / 44,22 | −1,2 % → −0,8 % → −8,0 % | 3 → 4 → 1 | 7/7 → 7/7 → 7/7 |
+| titan | Toskana | 56,17 / 56,26 | 79,99 / 69,99 | 77,73 / 71,83 | −0,2 % → +14,3 % → +8,2 % | 5 → 8 → 8 | 7/7 → 7/7 → 7/7 |
 
-- **Težavnost:** tekmeci so bili prej na lahki težavnosti počasnejši kot na srednji in na srednji počasnejši kot na težki v 12 od 12 dirk, potem samo v 2. Primer, PICO TURBO na Jezeru, povprečje letečih krogov tekmecev lahka / srednja / težka: prej 48,91 / 46,44 / 44,50 s, potem 57,17 / 70,71 / 75,68 s.
-- Težavnost spremeni spretnost tekmecev (lahka 0,81–0,86, srednja 0,91–0,97, težka 1,06–1,12; prej enako: 0,81–0,86, 0,91–0,97, 1,06–1,12). Gumica je bila v dirkah na lahki težavnosti 0,96–1,05 prej in 0,94–1,05 potem, na srednji 0,96–1,05 in 0,96–1,05, na težki 0,99–1,06 in 0,99–1,06; obrnjenega vrstnega reda torej ne povzroča gumica. Ker je profil že na srednji težavnosti prehiter za oprijem, ga večja spretnost na težki naredi še hitrejšega: na težki je največ stikov z zidom, trkov in odstopov, zato so tekmeci tam počasnejši.
+Različica `cistIgralec`:
 
-### 9.4 Odgovor in predlog
+| vozilo | proga | igralec / AI (s): prej | brez | potem | razlika igralec/AI: prej → brez → potem | mesto igralca | tekmeci v cilju |
+|---|---|---|---|---|---|---|---|
+| pico | Jezero | 42,87 / 45,37 | 59,95 / 74,08 | 61,84 / 61,93 | −5,5 % → −19,1 % → −0,1 % | 1 → 1 → 6 | 7/7 → 7/7 → 7/7 |
+| kaze | Jezero | 43,46 / 45,61 | 57,59 / 74,24 | 57,71 / 60,03 | −4,7 % → −22,4 % → −3,9 % | 1 → 1 → 2 | 7/7 → 7/7 → 7/7 |
+| vortex | Jezero | 42,30 / 45,38 | 55,61 / 74,02 | 56,66 / 60,09 | −6,8 % → −24,9 % → −5,7 % | 1 → 1 → 1 | 7/7 → 7/7 → 7/7 |
+| tiger | Jezero | 38,86 / 42,05 | 47,08 / 47,76 | 46,36 / 49,27 | −7,6 % → −1,4 % → −5,9 % | 1 → 4 → 1 | 7/7 → 7/7 → 7/7 |
+| formula | Jezero | 35,26 / 39,76 | 40,71 / 40,98 | 40,08 / 44,17 | −11,3 % → −0,7 % → −9,3 % | 1 → 4 → 1 | 7/7 → 7/7 → 7/7 |
+| titan | Jezero | 51,72 / 56,05 | 66,48 / 101,09 | 66,33 / 70,39 | −7,7 % → −34,2 % → −5,8 % | 1 → 1 → 1 | 7/7 → 3/7 → 7/7 |
+| pico | Toskana | 41,87 / 44,53 | 58,67 / 62,06 | 60,23 / 59,76 | −6,0 % → −5,5 % → +0,8 % | 1 → 5 → 6 | 7/7 → 7/7 → 7/7 |
+| kaze | Toskana | 42,83 / 44,71 | 58,02 / 63,40 | 57,97 / 58,82 | −4,2 % → −8,5 % → −1,4 % | 1 → 1 → 3 | 7/7 → 7/7 → 7/7 |
+| vortex | Toskana | 40,98 / 44,41 | 53,14 / 63,30 | 53,00 / 57,73 | −7,7 % → −16,1 % → −8,2 % | 1 → 1 → 1 | 7/7 → 7/7 → 7/7 |
+| tiger | Toskana | 38,49 / 42,04 | 45,92 / 48,94 | 45,35 / 48,53 | −8,4 % → −6,2 % → −6,6 % | 1 → 2 → 1 | 7/7 → 7/7 → 7/7 |
+| formula | Toskana | 36,50 / 40,29 | 41,89 / 42,02 | 39,73 / 43,93 | −9,4 % → −0,3 % → −9,6 % | 1 → 4 → 1 | 7/7 → 7/7 → 7/7 |
+| titan | Toskana | 50,34 / 54,71 | 69,60 / 73,02 | 63,98 / 68,29 | −8,0 % → −4,7 % → −6,3 % | 1 → 2 → 1 | 7/7 → 7/7 → 7/7 |
 
-- **Ali so tekmeci z novo fiziko prehitri?** Po zmogljivosti avtov ne: avti so enaki (razlika 0). Igralčev avtopilot po profilu igre je prej in potem približno tako hiter kot tekmeci (9.1), igralec, ki pozna mejo avta, pa je hitrejši od povprečja tekmecev v 12 od 12 dirk in od najhitrejšega tekmeca v 9 od 12. Tekmeci so prepočasni zato, ker vozijo prehitro za oprijem: vzrok je njihovo vedenje, točneje profil hitrosti, ki je bil narejen za večji oprijem dosedanjega modela, ne avti in ne oprijem sam. Z novim oprijemom so najbližje primerni pri FORMULI ORKAN.
-- **Poskus brez spremembe igre** (različica `profilVseh`, samo v merilnem orodju z obstoječima možnostma dirke `aiLatA` in `aiBrakeA`; v igri ni nastavitve za to): če je profil vseh avtov prilagojen izmerjenemu oprijemu, je razlika igralec/AI −2,9 do 1,2 %, tekmeci imajo 60 stikov z zidom (največ 22 v eni dirki) in 180 trkov, odstopov 0, cilj doseže 84 od 84 tekmecev.
-- **Predlog (potrebna je odobritev):** za novo fiziko na suhem narediti profil hitrosti tekmecev iz izmerjenega oprijema po razredih (`kL`, `kB`), nato ponovno zagnati štiri teste AI in zrcalni test (10) ter ponoviti meritve. Brez odobritve ni spremenjeno nič; AI, `Race._prof` in nastavitve tekmecev so nespremenjeni.
+**Tekmeci spet vozijo čisto.** V različici `osnova` je bilo stikov tekmecev z zidom 0 → 3015 → 11 in sekund z vsemi štirimi kolesi zunaj ceste 0,0 → 10904,4 → 41,9 (prej → brez → potem). V vseh osmih različicah skupaj je bilo brez spremembe 25 odstopov, 525 reševanj in 40 zavrtenj; potem 0 odstopov, 0 reševanj in 2 zavrtenji. Vsi tekmeci pridejo v cilj v 8 od 8 različic (brez 2). Stikov z zidom je potem največ 14 v eni različici (12 dirk; brez največ 5930); prej, z dosedanjim modelom, jih ni bilo (0). Težavnost spet deluje: tekmeci so na stopnji lahka počasnejši kot na srednji in na srednji počasnejši kot na težki pri 12 od 12 kombinacij avta in proge (prej 12, brez 2). Spretnost tekmecev je v vseh treh stanjih enaka: 0,81–0,86 (lahka), 0,91–0,97 (srednja) in 1,06–1,12 (težka). Gumica (najmanjša–največja v dirkah) je odziv na razmike v dirki in ostaja v istem razponu: lahka 0,96–1,05 → 0,94–1,05 → 0,94–1,05, srednja 0,96–1,05 → 0,96–1,05 → 0,96–1,05, težka 0,99–1,06 → 0,99–1,06 → 0,99–1,06.
+
+**Hitrost tekmecev.** Od prej do potem so tekmeci v `osnova` počasnejši za 7,0–36,4 %, ker ima novi model manjši oprijem (9.1); čisti igralec (`cistIgralec`) pa za 8,8–44,3 %. Od brez do potem se progi razlikujeta. Na Jezeru so tekmeci v dirkah PICO TURBO, KAZE RS, VORTEX 4WD in TITAN hitrejši za 10,5–29,7 %: brez spremembe so tam imeli 456, 456, 585 in 375 stikov z zidom (v tem vrstnem redu), v dirki TITAN so v cilj prišli samo 4 od 7 tekmecev. V Toskani je razlika časa tekmecev v istih dirkah −4,4 do 2,6 % (pozitivno: počasneje): brez spremembe so tekmeci tudi tam zadevali zid (251, 322, 343 in 175 stikov) in zapuščali cesto, a so bili v povprečju približno enako hitri kot zdaj, ko vozijo čisto. TIGER GT: tekmeci so zdaj počasnejši za 6,5 % na Jezeru in 3,4 % v Toskani; brez spremembe so vozili pri 1,33-kratniku meje v ovinkih (100 km/h) in niso bili čisti (13 in 39 stikov z zidom, 54,7 in 69,4 s zunaj), zdaj 0 in 0 stikov (6,1 in 0,0 s zunaj).
+
+**FORMULA ORKAN: sprememba je tekmece upočasnila, čeprav so bili čisti že brez nje.** Brez spremembe so tekmeci formule vozili svoj dosedanji profil na novem modelu pri 1,17-kratniku meje v ovinkih (100 km/h) in 0,91-kratniku zaustavitve, pa so bili kljub temu čisti (0 in 0 stikov z zidom, 0,0 in 0,0 s zunaj) in skoraj tako hitri kot čisti igralec (ta je bil hitrejši za 0,7 % na Jezeru in 0,3 % v Toskani in je končal kot 4. in 4.). Z novim profilom (delež 0,81 v ovinkih in 0,81 pri zaustavitvi) so počasnejši za 7,4 % na Jezeru in 5,3 % v Toskani, čisti igralec pa je od njih hitrejši za 9,3 % in 9,6 %, približno toliko kot prej na `main` (11,3 % in 9,4 %). Zakaj so bili tekmeci formule pri deležu nad 1 čisti, ni izmerjeno; prav tako ni izmerjeno, ali bi bil za avte s krili pravi višji delež. Novi profil da vsem avtom približno enak delež meje; izjeme za avte s krili nisem dodal, ker zanjo nimam meritve (9.5).
+
+**`osnova`: igralčev avtopilot na profilu dirke.** Profil dirke (`this.vprof`) ni prilagojen novemu modelu (ni bil del odobritve), zato igralčev avtopilot v `osnova` zadeva zid: 0 → 764 → 579 stikov v 12 dirkah (prej → brez → potem), največ VORTEX 4WD na Jezeru (119), FORMULA ORKAN 0 in 0. Hitrejši od povprečja tekmecev je potem samo v 3 od 12 dirk (prej 12, brez 4) in zmaga 2-krat (FORMULA ORKAN na obeh progah; prej 0-krat). Ta različica zato bolj kot tekmece meri profil dirke; predlog zanj je v 9.5 (točka 1).
+
+**`cistIgralec`: igralec, ki vozi čisto.** Potem je čisti igralec hitrejši od povprečja tekmecev v 11 od 12 dirk (izjema PICO TURBO v Toskani, +0,8 %), od najhitrejšega tekmeca v 9 in zmaga v 8. Prej je bil hitrejši od povprečja v 12, od najhitrejšega v 12 in zmagal v 12 od 12 dirk, brez spremembe v 12, 9 in 6. S prvega mesta na startu (`cistIgralecSpredaj`) zmaga v 9 od 12 (prej 12, brez 10). Stikov čistega igralca z zidom je 0 → 56 → 14.
+
+V mešanih dirkah (PICO TURBO, KAZE RS, VORTEX 4WD) so prej vsi tekmeci vozili isti splošni profil, zdaj vsak profil svojega avta, zato so tekmeci z boljšim avtom hitrejši od tistih s slabšim. Zmagovalci v `cistIgralec` (dirke PICO TURBO, KAZE RS, VORTEX 4WD v tem vrstnem redu): Jezero tekmec VORTEX 4WD, tekmec VORTEX 4WD, igralec; Toskana tekmec VORTEX 4WD, tekmec VORTEX 4WD, igralec (prej povsod igralec). VORTEX 4WD ima med štirimi modeli teh dirk največjo mejo pri 100 km/h (1,10 g; KAZE RS 1,04, `strega` 1,08, PICO TURBO 0,99 g) in zato najhitrejši profil (ovinki 0,90 g; 0,84, 0,86 in 0,81 g). Proti tekmecem z istim avtom je čisti igralec potem hitrejši v 12 od 12 dirk, za 1,1–9,6 % (prej 4,5–11,3 %, brez 0,3–34,2 %; povprečje letečih krogov tekmecev istega modela, v dirkah TIGER GT, FORMULA ORKAN in TITAN vseh sedmih).
+
+**Prednost čistega igralca je manjša kot prej**, čeprav vozijo tekmeci približno enak delež meje kot prej (pri 100 km/h prej 0,80–0,86, potem 0,80–0,82; 9.1). Vzrok ni izmerjen. Igralčev čisti profil je iskanje krogov (4.2) poiskalo za vsak model znova: na dosedanjem modelu je bil bočni množitelj `kL` 1,35–1,60, na novem 0,50–1,10 splošnega profila. Domneva, ki je nisem preveril: novi model vožnjo čez mejo kaznuje bolj kot dosedanji, zato je najhitrejši čist profil bliže meji in s tem bliže profilu tekmecev. Ali bi nižji `NV1.aiLat` (tekmeci počasnejši v ovinkih) vrnil dosedanje razmerje, ni izmerjeno (9.5).
+
+**`profilVseh` potem ni primerljiv s prej.** V tej različici merilno orodje z igralčevima `kL` in `kB` pomnoži profil vseh avtov; potem to pomanjša tudi lasten profil tekmecev, ki je že prilagojen avtu. Razlika časa tekmecev proti `osnova` je zato −1,8 do 17,8 % (pozitivno: počasneje). V tabelah je samo zaradi popolnosti.
+
+### 9.3 Škoda in dotiki
+
+Škodo in dotike sem izmeril z orodjem `tools/nova/v1-tekmeci.js` (dela `skoda` in `dotiki`). Orodje požene iste dirke kot meritev v 9.2 (`tools/nova/v1-meritve.js`: iste različice, nastavitve in semena), med dirko pa stanje avtov samo bere: ne žreba naključnih števil in ničesar ne ponastavi. Da so dirke res iste, sem preveril: vse vrednosti, ki jih meritev zapiše za dirko (nastavitve ter izidi igralca, tekmecev in vsakega avta), so v dirkah orodja enake kot v meritvi 9.2 v 96 od 96 dirk potem, v 96 od 96 brez in v 96 od 96 prej. Orodje pri vsaki dirki preveri še, da je dogodkov dotika (spodaj) toliko, kolikor trkov med avti našteje meritev, da je končna škoda vsakega avta enaka začetni in vsem spremembam med dirko, da je enaka škodi, ki jo zapiše meritev (na 0,01), in da se ujemajo avti (modeli in igralec); vse to drži v 96 od 96 dirk potem, v 96 od 96 brez in v 96 od 96 prej.
+
+Stanje brez sem izmeril dvakrat: na commitu b285196 (`tekmeci-brez`) in na tej veji z orodjem, ki v kopiji kode igre, ki jo naloži sam, izklopi lasten profil tekmecev (`--varianta brez`, `tekmeci-brezVar`). Dirke druge meritve so enake dirkam meritve brez v 9.2 v 96 od 96; razlike med brez in potem torej izvirajo samo iz lastnega profila tekmecev. Surovi podatki so v `surovo/tekmeci-main.json.gz` (prej), `surovo/tekmeci-brez.json.gz` in `surovo/tekmeci-brezVar.json.gz` (brez) ter `surovo/tekmeci-veja.json.gz` (potem), tabele po dirkah v mapi `tekmeci/`.
+
+Opredelitve (kot v orodju). Škoda avta je število od 0 do 1 (v tabelah v odstotkih). Če ima poškodovani avto v koraku stik z drugim avtom, orodje prirast škode pripiše najbližjemu drugemu avtu s stikom v istem koraku (igralcu ali tekmecu); sicer zidu, če ima avto stik z zidom, sicer »drugo«. Igra v vsakem koraku zapiše največji sunek stika z drugim avtom (`hitCar`). Dogodek dotika je trenutek, ko sunek pri tekmecu preseže 3, v prejšnjem koraku pa ni bil nad 3; drugi avto je najbližji avto s sunkom nad 3. Stik dveh tekmecev je tako dogodek pri obeh, stik tekmeca z igralcem en dogodek. V tabelah stikov sta dogodka istega stika združena (isti čas, zamenjana avta; pri združevanju sem preveril, da se ujemajo bočni in vzdolžni razmik, zavori in razlika hitrosti). Bočni razmik je razlika oddaljenosti obeh avtov od sredine ceste: pod 1,4 m je stik vzdolžen, sicer ob strani. Pri vzdolžnem stiku je zadnji avto tisti, ki je po prevoženi razdalji dirke za drugim. Vrstni red štejem samo, kadar se razlika prevoženih razdalj ujema z vzdolžnim delom ravne razdalje med središčema avtov (na 3 m); sicer je »vrstni red ni jasen«, ker razlika prevoženih razdalj takrat ne pove, kateri avto je zadaj: tako je pri stiku z avtom, ki je krog zadaj, ali kadar se prevožena razdalja avta ne ujema več z njegovim mestom na progi (igra jo v koraku 1/120 s spremeni za največ 3 m). Zaviral: vhod zavore nad 0,05. Razlika hitrosti: razlika velikosti hitrosti obeh avtov (km/h). 1. krog: od starta do konca prvega kroga. Tabele dotikov v mapi `tekmeci/` (`*-dotiki*.csv`) štejejo dogodke, ne stikov; njihov stolpec `odZadaj` šteje vrstni red brez preverbe ujemanja razdalj.
+
+| osnova (12 dirk) | prej | brez | potem |
+|---|---|---|---|
+| tekmeci: škoda, povprečje na tekmeca (%) | 1,22 | 72,45 | 11,69 |
+| tekmeci: od tega od igralca / drugih tekmecev / zidu (%) | 0,95 / 0,27 / 0,00 | 3,57 / 15,33 / 53,54 | 8,93 / 2,16 / 0,60 |
+| tekmeci: največ na enem tekmecu (%); nad 10 % | 32; 2 od 84 | 100; 67 od 84 | 100; 24 od 84 |
+| igralec: škoda, povprečje na dirko (%) | 6,48 | 83,73 | 85,43 |
+| igralec: od tega od tekmecev / zidu (%) | 6,48 / 0,00 | 20,66 / 63,08 | 27,66 / 57,77 |
+| dotiki: dogodki pri tekmecih (stik dveh tekmecev je dogodek pri obeh); v 1. krogu | 108; 65 | 727; 289 | 213; 142 |
+
+| cistIgralec (12 dirk) | prej | brez | potem |
+|---|---|---|---|
+| tekmeci: škoda, povprečje na tekmeca (%) | 3,05 | 75,24 | 2,60 |
+| tekmeci: od tega od igralca / drugih tekmecev / zidu (%) | 2,26 / 0,79 / 0,00 | 3,84 / 13,08 / 58,32 | 0,93 / 1,67 / 0,00 |
+| tekmeci: največ na enem tekmecu (%); nad 10 % | 29; 6 od 84 | 100; 68 od 84 | 14; 8 od 84 |
+| igralec: škoda, povprečje na dirko (%) | 16,24 | 45,74 | 21,00 |
+| igralec: od tega od tekmecev / zidu (%) | 16,24 / 0,00 | 41,95 / 3,79 | 6,16 / 14,84 |
+| dotiki: dogodki pri tekmecih (stik dveh tekmecev je dogodek pri obeh); v 1. krogu | 73; 55 | 702; 306 | 109; 74 |
+
+**Škoda tekmecev.** Brez spremembe so bili tekmeci v `osnova` v povprečju poškodovani 72,45 %, od tega 53,54 odstotne točke od zidu. Potem je škoda 11,69 % (prej 1,22 %), od tega 8,93 točke od igralca, 2,16 od drugih tekmecev in 0,60 od zidu. Večino škode tekmecev v `osnova` torej naredi igralčev avto na profilu dirke (9.2). Največ škode je v dirkah VORTEX 4WD na Jezeru (24,9 % v povprečju, en tekmec 100 %; igralec 17 trkov s tekmeci in 119 stikov z zidom) in v Toskani (25,7 %; 16 in 91) ter KAZE RS v Toskani (21,7 %; 15 in 43); po dirkah 2,1–25,7 % (prej 0,0–4,7 %). Ko igralec vozi čisto (`cistIgralec`), je škoda tekmecev potem 2,60 % (prej 3,05 %, brez 75,24 %), od igralca 0,93 točke, po dirkah 0,6–4,3 %.
+
+**Polna škoda.** Število tekmecev s polno škodo (100 %) ob koncu dirke je bilo brez spremembe 52 v `osnova` in 57 v `cistIgralec` (od 84 v vsaki različici). Odstopov je bilo 3 v `osnova` in 4 v `cistIgralec`, vsi v dirkah TITAN na Jezeru; vsi tekmeci, ki so odstopili, so imeli polno škodo, vsi drugi so prišli v cilj. Polna škoda sama dirke torej ne konča: v dirki VORTEX 4WD na Jezeru (`osnova`, brez spremembe) so imeli polno škodo vsi tekmeci in vsi so prišli v cilj. Zakaj so odstopili samo nekateri, nisem raziskal. Potem je število tekmecev s polno škodo 1 v `osnova` in 0 v `cistIgralec` (prej 0 in 0); v cilj pridejo vsi (84 od 84 v `osnova` in 84 od 84 v `cistIgralec`).
+
+**Dotiki.** Dogodkov dotika je bilo v `osnova` 108 → 727 → 213 (prej → brez → potem), v `cistIgralec` 73 → 702 → 109; to so isti »trki med avti« kot v 9.2 in noben dogodek ni brez drugega avta. Tabeli štejeta stike (dogodka istega stika dveh tekmecev sta en stik):
+
+| osnova: stiki v 12 dirkah | prej | brez | potem |
+|---|---|---|---|
+| stiki med tekmeci (od tega zabeleženi samo pri enem od obeh) | 20 (0) | 313 (14) | 52 (4) |
+| od tega v 1. krogu | 19 | 120 | 38 |
+| vzdolžno / ob strani / vrstni red ni jasen | 11 / 9 / 0 | 44 / 241 / 28 | 32 / 19 / 1 |
+| vzdolžno: zadnji je zaviral / sprednji je zaviral | 9 / 9 | 31 / 10 | 32 / 19 |
+| razlika hitrosti, mediana / 90. centil (km/h) | 1,9 / 2,9 | 6,5 / 30,1 | 3,5 / 18,0 |
+| stiki tekmecev z igralcem (od tega v 1. krogu) | 68 (27) | 115 (52) | 113 (69) |
+| tekmec v igralca od zadaj / igralec v tekmeca od zadaj / ob strani / vrstni red ni jasen | 0 / 46 / 22 / 0 | 2 / 15 / 84 / 14 | 6 / 23 / 79 / 5 |
+| od zadaj: zadnji je zaviral (tekmec; igralec) | 0; 36 | 2; 11 | 5; 18 |
+| razlika hitrosti, mediana / 90. centil (km/h) | 1,8 / 5,6 | 4,8 / 25,3 | 3,9 / 25,8 |
+
+| cistIgralec: stiki v 12 dirkah | prej | brez | potem |
+|---|---|---|---|
+| stiki med tekmeci (od tega zabeleženi samo pri enem od obeh) | 11 (1) | 298 (2) | 42 (1) |
+| od tega v 1. krogu | 10 | 122 | 27 |
+| vzdolžno / ob strani / vrstni red ni jasen | 7 / 4 / 0 | 52 / 212 / 34 | 23 / 18 / 1 |
+| vzdolžno: zadnji je zaviral / sprednji je zaviral | 6 / 5 | 45 / 27 | 23 / 17 |
+| razlika hitrosti, mediana / 90. centil (km/h) | 2,2 / 8,5 | 5,1 / 25,3 | 3,8 / 18,0 |
+| stiki tekmecev z igralcem (od tega v 1. krogu) | 52 (36) | 108 (64) | 26 (21) |
+| tekmec v igralca od zadaj / igralec v tekmeca od zadaj / ob strani / vrstni red ni jasen | 0 / 24 / 27 / 1 | 6 / 19 / 81 / 2 | 0 / 13 / 13 / 0 |
+| od zadaj: zadnji je zaviral (tekmec; igralec) | 0; 23 | 5; 16 | 0; 12 |
+| razlika hitrosti, mediana / 90. centil (km/h) | 3,1 / 9,3 | 8,1 / 27,2 | 3,0 / 22,7 |
+
+**Stiki med tekmeci.** Potem je bilo stikov med tekmeci 52 v `osnova` in 42 v `cistIgralec` (brez 313 in 298, prej 20 in 11), od tega v 1. krogu 38 in 27 (prej 19 in 10). Pri vseh 32 in 23 vzdolžnih stikih z jasnim vrstnim redom je zaviral zadnji avto (prej pri 9 od 11 in 6 od 7), pri 19 in 17 tudi sprednji. Domneva, ki je nisem preveril: razdalja, na kateri tekmec sledi drugemu (`aiFol`, `NVK.aiFolM`, `RB_FOL`), ni prilagojena daljši zavorni poti novega modela (9.1), zato zadnji tekmec zavira prepozno. Stike nos v rep kaže tudi preizkus s tekmeci na Spa (9.4).
+
+**Razlika hitrosti.** 90. centil razlike hitrosti pri stikih med tekmeci je potem 18,0 km/h v obeh različicah (brez 30,1 in 25,3, prej 2,9 in 8,5). To je razlika pri drugem od dveh stikov VORTEX 4WD in KAZE RS v Toskani, 2,8 s po startu; pri prvem, 2,7 s po startu, je bila razlika 25,5 km/h. V obeh stikih je VORTEX 4WD od zadaj zadel KAZE RS. Oba stika sta enaka v vseh treh dirkah mešanega polja v Toskani (igralec PICO TURBO, KAZE RS ali VORTEX 4WD), v obeh različicah in tudi brez spremembe profila, prej pa ju ni bilo: ne izvirata iz lastnega profila tekmecev, ampak se pojavita z novim modelom.
+
+**Igralec.** V `osnova` je imel igralec potem 113 stikov s tekmeci (prej 68, brez 115), od tega 69 v 1. krogu in 79 ob strani. Od zadaj je igralec zadel tekmeca 23-krat (pri tem je zaviral 18-krat), tekmec igralca 6-krat (zaviral 5-krat); pri 5 stikih vrstni red ni jasen. Škoda igralčevega avta v `osnova` je potem 85,43 % na dirko (prej 6,48 %, brez 83,73 %), od tega 57,77 točke od zidu: igralčev avtopilot vozi po profilu dirke, ki ni prilagojen novemu oprijemu (9.2). Ko igralec vozi čisto (`cistIgralec`), je stikov z igralcem potem 26 (prej 52, brez 108). Tudi v preizkusu na Spa (9.4) igralec (avtopilot) pogosteje zadene tekmeca od zadaj kot tekmec njega.
+
+### 9.4 Preizkusi s tekmeci v `tests/nova.test.js`
+
+Tri preverbe testa `tests/nova.test.js` vozijo novo fiziko v dirki s tekmeci ali v krogu z igralčevim avtopilotom. Vse so na suhem, zato v njih velja sprememba iz 9.1. Igralčev avto je povsod `rally`, vozi ga avtopilot igre s pomočjo Visoka.
+
+- **Dirki na Spa in na Bathurstu** (`pack()`, preverbi »race spa« in »race bathurst«): 12 tekmecev, igralec na 12. od 13 mest na startu, 150 s dirke, enkrat s klasično in enkrat z novo fiziko, z enakimi semeni. Preverbe: nobena vrednost ni NaN; ob koncu se vsi avti premikajo (nad 5 m/s); dotikov med avti je z novo fiziko največ 1,5-krat toliko kot s klasično, več 20; zdrsov nad 40° (kot zdrsa nad 0,7 rad pri hitrosti nad 8 m/s) je največ 6; tekmeci imajo z novo fiziko kolo na robniku vsaj 6 % časa, s klasično manj kot 3 %. Dotike in zdrse test šteje pri vsakem avtu, tudi pri igralcu. Dotik je, ko sunek stika z drugim avtom (`hitCar`) preseže 3, zato je stik dveh avtov navadno dva dotika.
+- **Krog na Bathurstu** (`lap()`): igralec sam, brez tekmecev, 2 kroga; čas 2. kroga mora biti z novo fiziko v 4 % od klasične.
+- **Robniki** (preverba z `aiKerb`): dirka na Spa z 12 tekmeci, igralec zadnji, z značaji voznikov in zavetrjem (`chars`, `slip`), 150 s; šteje se delež časa po prvih 8 s, ko imajo tekmeci kolo na robniku. Klasična fizika: privzeto manj kot 3 %, z `aiKerb` 1,2 vsaj 6 %; nova: privzeto vsaj 6 %, z `aiKerb` 0 manj kot 3 %.
+
+**Izid.** Na veji (commit d1ceff4, ukaz `node tests/nova.test.js`) sta rdeči 2 od 41 preverb. Vrstice preverb s tekmeci in zadnja vrstica izpisa:
+
+```text
+OK   Preizkus: the rivals over the kerbs (aiKerb): the classic physics 6 % of the time or more with 1.2, under 3 % by default; the new physics under 3 % with 0, 6 % or more by default — classic 0.6 % -> 14.3 %, new 13.2 % -> 0.1 %
+FAIL race spa: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 48 knocks, 1 slides, 13/13 moving; cs 13 knocks, 0 slides
+OK   race spa: the rivals over the kerbs (a wheel on one 6 % of the time or more; cs under 3 %) — nova 15.1 %, cs 0.5 %
+OK   race bathurst: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 24 knocks, 0 slides, 13/13 moving; cs 6 knocks, 0 slides
+OK   race bathurst: the rivals over the kerbs (a wheel on one 6 % of the time or more; cs under 3 %) — nova 13.4 %, cs 0.8 %
+FAIL race bathurst: the autopilot's flying lap alone within 4 % of cs's — nova 154.4 s, cs 133.2 s
+FAIL: 2 of 41 checks
+```
+
+Pred spremembo profila (commit b285196) so bile rdeče 4 od 41. Med b285196 in d1ceff4 se koda igre (`js/`) razlikuje samo po spremembi `Race._prof` (commit 97cba58), `tests/nova.test.js` pa samo v komentarju:
+
+```text
+FAIL Preizkus: the rivals over the kerbs (aiKerb): the classic physics 6 % of the time or more with 1.2, under 3 % by default; the new physics under 3 % with 0, 6 % or more by default — classic 0.6 % -> 14.3 %, new 8.0 % -> 5.0 %
+FAIL race spa: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 94 knocks, 4 slides, 12/13 moving; cs 13 knocks, 0 slides
+OK   race spa: the rivals over the kerbs (a wheel on one 6 % of the time or more; cs under 3 %) — nova 7.3 %, cs 0.5 %
+FAIL race bathurst: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 92 knocks, 4 slides, 13/13 moving; cs 6 knocks, 0 slides
+OK   race bathurst: the rivals over the kerbs (a wheel on one 6 % of the time or more; cs under 3 %) — nova 10.3 %, cs 0.8 %
+FAIL race bathurst: the autopilot's flying lap alone within 4 % of cs's — nova 154.4 s, cs 133.2 s
+FAIL: 4 of 41 checks
+```
+
+Na main (38626f2, dosedanji model; test ima tam 33 preverb) je test zelen:
+
+```text
+OK   Preizkus: the rivals over the kerbs (aiKerb): the classic physics 6 % of the time or more with 1.2, under 3 % by default; the new physics under 3 % with 0, 6 % or more by default — classic 0.6 % -> 14.3 %, new 13.0 % -> 0.9 %
+OK   race spa: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 10 knocks, 0 slides, 13/13 moving; cs 13 knocks, 0 slides
+OK   race spa: the rivals over the kerbs (a wheel on one 6 % of the time or more; cs under 3 %) — nova 12.8 %, cs 0.5 %
+OK   race bathurst: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 4 knocks, 0 slides, 13/13 moving; cs 6 knocks, 0 slides
+OK   race bathurst: the rivals over the kerbs (a wheel on one 6 % of the time or more; cs under 3 %) — nova 9.6 %, cs 0.8 %
+OK   race bathurst: the autopilot's flying lap alone within 4 % of cs's — nova 132.6 s, cs 133.2 s
+OK: all 33 checks
+```
+
+**Dotiki z več semeni.** Orodje `tools/nova/v1-tekmeci.js` ponovi `pack()` iz testa s sedmimi semeni: seme 0 je dirka testa, semena 1–6 so drug žreb (seme dirke 9 + s in druga naključna števila). Dotike, zdrse in robnike šteje enako kot test in se v semenu 0 ujema z vsemi tremi izpisi zgoraj (dotiki, zdrsi, premikanje in robniki v dirkah ter čas kroga; preverbe z `aiKerb` orodje ne ponavlja). Meja je 1,5-kratnik dotikov s klasično fiziko istega semena, več 20; »v meji« šteje semena, ki ji ustrežejo. Robnik je povprečje sedmih semen (test izpiše samo seme 0), zdrsi so največje število v enem semenu. Stanja: prej je main; brez je veja z izklopljenim lastnim profilom tekmecev, ki se v semenu 0 ujema s testom na b285196; potem je veja; v vrstici »tudi igralčev avtopilot« ima lasten profil (iz `nv1Prof`, kot tekmeci) tudi igralčev avtopilot, kar je samo v orodju (9.5). Klasična fizika je na veji in na main enaka.
+
+| proga | stanje | dotiki, seme 0 (test) | meja, seme 0 | dotiki, semena 1–6 | povprečje 0–6 | v meji | robnik tekmecev (%) | zdrsi nad 40° (največ) | vsi se premikajo | tekmeci na lastnem profilu |
+|---|---|---:|---:|---|---:|---|---:|---:|---|---|
+| Spa | prej (main), nova fizika | 10 | 39,5 | 23 10 0 18 2 9 | 10,3 | 7/7 | 12,4 | 0 | da | 0 |
+| Spa | brez (veja, lasten profil izklopljen), nova | 94 | 39,5 | 108 82 99 110 97 105 | 99,3 | 0/7 | 7,0 | 4 | ne | 0 |
+| Spa | potem (veja), nova | 48 | 39,5 | 28 42 82 72 39 30 | 48,7 | 2/7 | 14,2 | 1 | da | 12 |
+| Spa | potem, tudi igralčev avtopilot na lastnem profilu, nova | 30 | 39,5 | 34 24 40 47 30 22 | 32,4 | 5/7 | 14,2 | 0 | da | 13 |
+| Spa | veja, klasična | 13 | — | 22 12 28 16 6 15 | 16,0 | — | 0,6 | 0 | da | 0 |
+| Spa | main, klasična | 13 | — | 22 12 28 16 6 15 | 16,0 | — | 0,6 | 0 | da | 0 |
+| Bathurst | prej (main), nova fizika | 4 | 29 | 6 2 12 10 6 10 | 7,1 | 7/7 | 10,9 | 0 | da | 0 |
+| Bathurst | brez (veja, lasten profil izklopljen), nova | 92 | 29 | 59 104 44 74 144 59 | 82,3 | 0/7 | 10,8 | 4 | da | 0 |
+| Bathurst | potem (veja), nova | 24 | 29 | 21 36 18 20 30 16 | 23,6 | 6/7 | 14,4 | 0 | da | 12 |
+| Bathurst | potem, tudi igralčev avtopilot na lastnem profilu, nova | 20 | 29 | 26 14 8 16 18 12 | 16,3 | 7/7 | 13,8 | 0 | da | 13 |
+| Bathurst | veja, klasična | 6 | — | 14 18 12 6 6 14 | 10,9 | — | 0,9 | 0 | da | 0 |
+| Bathurst | main, klasična | 6 | — | 14 18 12 6 6 14 | 10,9 | — | 0,9 | 0 | da | 0 |
+
+**Stiki.** Dotiki iz preglednice, združeni v stike (povprečje na seme): dotiki v istem koraku, pri katerih imajo avti isto točko stika, so en stik. Točka stika je pri avtu nos, če je več kot 0,3 dolžine avta pred njegovim središčem, rep, če je toliko za njim, sicer bok. »Nos v rep« je nos enega avta v repu drugega; pri stikih z igralcem je ločeno, kdo je koga zadel od zadaj. »Brez drugega avta« so dotiki, pri katerih orodje ni našlo drugega avta z isto točko stika.
+
+| proga | stanje | dotiki | stiki | med tekmeci: nos v rep; drugo | z igralcem: igralec v rep tekmeca; tekmec v rep igralca; drugo | brez drugega avta |
+|---|---|---:|---:|---|---|---:|
+| Spa | prej (main), nova fizika | 10,3 | 6,0 | 3,4: 2,4; 1,0 | 1,4: 0,7; 0,1; 0,6 | 1,1 |
+| Spa | brez (veja, lasten profil izklopljen), nova | 99,3 | 50,4 | 38,7: 14,0; 24,7 | 11,1: 3,3; 1,1; 6,7 | 0,6 |
+| Spa | potem (veja), nova | 48,7 | 25,9 | 13,9: 7,6; 6,3 | 10,4: 4,7; 0,6; 5,1 | 1,6 |
+| Spa | potem, tudi igralčev avtopilot na lastnem profilu, nova | 32,4 | 16,9 | 9,9: 5,9; 4,0 | 6,3: 3,1; 0,1; 3,0 | 0,7 |
+| Spa | veja, klasična | 16,0 | 8,6 | 5,0: 2,6; 2,4 | 2,9: 2,3; 0,3; 0,3 | 0,7 |
+| Spa | main, klasična | 16,0 | 8,6 | 5,0: 2,6; 2,4 | 2,9: 2,3; 0,3; 0,3 | 0,7 |
+| Bathurst | prej (main), nova fizika | 7,1 | 3,6 | 2,0: 1,7; 0,3 | 1,6: 1,3; 0,0; 0,3 | 0,0 |
+| Bathurst | brez (veja, lasten profil izklopljen), nova | 82,3 | 42,1 | 30,9: 11,3; 19,6 | 10,0: 2,4; 0,7; 6,9 | 1,3 |
+| Bathurst | potem (veja), nova | 23,6 | 12,0 | 6,1: 3,1; 3,0 | 5,6: 3,4; 0,0; 2,1 | 0,3 |
+| Bathurst | potem, tudi igralčev avtopilot na lastnem profilu, nova | 16,3 | 8,1 | 5,3: 3,0; 2,3 | 2,9: 1,9; 0,0; 1,0 | 0,0 |
+| Bathurst | veja, klasična | 10,9 | 5,4 | 4,1: 3,0; 1,1 | 1,3: 0,6; 0,0; 0,7 | 0,0 |
+| Bathurst | main, klasična | 10,9 | 5,4 | 4,1: 3,0; 1,1 | 1,3: 0,6; 0,0; 0,7 | 0,0 |
+
+**Dotiki na Spa (rdeče).** Z dirko testa je dotikov potem 48 pri meji 39,5; brez spremembe jih je 94, prej 10. V povprečju sedmih semen je sprememba dotike na Spa zmanjšala z 99,3 na 48,7 (prej 10,3, klasična 16,0), v meji je 2 od 7 semen (brez 0 od 7, prej 7 od 7). Na Bathurstu se je število zmanjšalo z 82,3 na 23,6, v meji je 6 od 7 semen z dirko testa vred (brez 0 od 7, prej 7 od 7). Zdrsov je na Spa z dirko testa 1 (brez 4), premikajo se vsi avti (brez 12 od 13).
+
+Na Spa je potem 25,9 stikov na seme (brez 50,4, prej 6,0, klasična 8,6): 13,9 med tekmeci, od tega 7,6 nos v rep, in 10,4 z igralcem, od tega 4,7-krat igralec v rep tekmeca in 0,6-krat tekmec v rep igralca. Nos enega avta v repu drugega je 50 % stikov (na Bathurstu 55 %). Igralčev avtopilot vozi profil dirke (`this.vprof`), ki ga sprememba ne spremeni. Dirka testa nima enotnega polja (`field`) in ni dirka enega modela (`oneMake`), zato je to splošni profil, narejen za oprijem arkadnega modela (9.1; bočni pospešek 18,5 m/s², pojemek 12,5 m/s²); da igralec nima lastnega profila, je v orodju preverjeno v vseh dirkah (lasten profil ima 12 od 12 tekmecev). Ta profil od novega modela avta `rally` pri 100 km/h zahteva 1,71-kratnik bočne meje (od dosedanjega modela 0,81), pri zaviranju 1,09-kratnik srednjega pojemka zaustavitve 100–0 km/h (od dosedanjega modela 0,77).
+
+Ko ima lasten profil tudi avtopilot, je z dirko testa na Spa 30 dotikov pri meji 39,5; v meji je 5 od 7 semen na Spa in 7 od 7 na Bathurstu, stikov z igralcem je na Spa 6,3 na seme namesto 10,4. Stikov nos v rep med tekmeci pa je na Spa še vedno 5,9 na seme, s klasično fiziko 2,6 in prej 2,4; na Bathurstu 3,0, s klasično 3,0 in prej 1,7. Domneva (ni merjena): sledenje avtu spredaj (`aiFol`, `NVK.aiFolM`, `RB_FOL`) ni prilagojeno daljši zavorni poti novega modela. V dirkah iz 9.3 je pri vzdolžnih stikih med tekmeci z jasnim vrstnim redom zaviral zadnji avto; preizkus zaviranja ne beleži.
+
+**Krog avtopilota na Bathurstu (rdeče).** Igralec vozi sam, zato lasten profil tekmecev na ta krog ne vpliva: potem in brez sta enaka. Stiki z zidom so šteti v obeh krogih, čas zunaj ceste (središče avta zunaj roba ceste) v 2. krogu.
+
+| stanje | 1. krog (s) | 2. krog (s) | stiki z zidom | s zunaj (2. krog) | lasten profil | nova / klasična | v 4 % |
+|---|---:|---:|---:|---:|---|---:|---|
+| prej (main), nova fizika | 134,317 | 132,625 | 0 | 0,0 | ne | 0,996 | da |
+| brez (veja, lasten profil izklopljen), nova | 154,525 | 154,417 | 190 | 0,0 | ne | 1,160 | ne |
+| potem (veja), nova | 154,525 | 154,417 | 190 | 0,0 | ne | 1,160 | ne |
+| potem, avtopilot na lastnem profilu, nova | 161,758 | 160,392 | 0 | 0,0 | da | 1,204 | ne |
+| veja, klasična | 134,833 | 133,158 | 0 | 0,0 | ne | — | — |
+| main, klasična | 134,833 | 133,158 | 0 | 0,0 | ne | — | — |
+
+Avtopilot vozi isti splošni profil dirke kot zgoraj. Z dosedanjim modelom (prej) je 2. krog 132,625 s, z 0 stiki z zidom, v 4 % od klasične (0,996). Z novim modelom se avto v dveh krogih 190-krat dotakne zidu, krog je 1,160-kratnik klasičnega. Na lastnem profilu je krog čist, z 0 stiki z zidom, a 1,204-kratnik klasičnega. Lasten profil od novega modela pri 100 km/h zahteva 0,82 bočne meje, približno toliko kot splošni profil od dosedanjega modela (0,81), meja novega modela pa je nižja: bočno pri 100 km/h 1,10 g proti 2,34 g dosedanjega, pri zaustavitvi 100–0 km/h 1,16 g proti 1,65 g. Preverba je bila rdeča že pred spremembo (blok zgoraj). Domneva (ni merjena): tudi najhitrejši čisti krog z oprijemom novega modela ne bi bil v 4 % od klasične fizike; najhitrejšega čistega kroga na Bathurstu nisem iskal. Merilo se lahko spremeni samo z odobritvijo (9.5).
+
+**Robniki (zeleno).** Preverba robnikov je bila pred spremembo rdeča: z novo fiziko so bili tekmeci na robnikih 8,0 % časa privzeto in 5,0 % z `aiKerb` 0, merilo pa je pod 3 %. Na veji je 13,2 % in 0,1 %, na main 13,0 % in 0,9 %; s klasično fiziko je povsod 0,6 % in 14,3 %. V dirkah testa so bili tekmeci z novo fiziko na robnikih na Spa 7,3 % časa brez spremembe, 15,1 % potem in 12,8 % prej, na Bathurstu 10,3 %, 13,4 % in 9,6 % (številke iz izpisov zgoraj). Domneva (ni merjena): z dosedanjim profilom so tekmeci v ovinke zapeljali prehitro, zato jih je zanašalo čez robnike in s ceste ne glede na `aiKerb` (9.2: brez spremembe veliko časa zunaj ceste); na lastnem profilu robnike uporabljajo tako, kot jim veli `aiKerb`.
+
+**Povzetek.** Od preverb s tekmeci so bile pred spremembo rdeče štiri (robniki, dotiki na Spa, dotiki na Bathurstu, krog na Bathurstu), na veji sta rdeči dve: dotiki na Spa in krog na Bathurstu. Obe sta povezani z igralčevim avtopilotom, ki vozi profil dirke, narejen za oprijem arkadnega modela; ta profil ni del odobrene spremembe. Z avtopilotom na lastnem profilu bi bila preverba dotikov na Spa z dirko testa zelena (v meji 5 od 7 semen), krog na Bathurstu pa čist, a 20 % počasnejši od klasičnega, zato bi ta preverba ostala rdeča. K dotikom na Spa prispevajo tudi stiki nos v rep med tekmeci. Za obe preverbi je potrebna odločitev (9.5).
+
+### 9.5 Ocena in predlogi
+
+**Ocena.** Odobrena sprememba je dosegla namen: tekmeci z novo fiziko na suhem spet vozijo čisto. V osmih različicah dirk je bilo potem 0 odstopov, 0 reševanj in 2 zavrtenji (brez spremembe 25, 525 in 40), vsi tekmeci pridejo v cilj v 8 od 8 različic (brez 2), težavnost deluje pri 12 od 12 kombinacij avta in proge (brez 2; 9.2). Preverbi robnikov in dotikov na Bathurstu v `tests/nova.test.js`, ki sta bili brez spremembe rdeči, sta zdaj zeleni (9.4). Klasična fizika, dež, mokra cesta, sneg in led so ostali nespremenjeni (razdelka 3 in 10).
+
+Odprti ostajajo trije pojavi:
+
+- **Igralčeve pomoči vozijo profil dirke** (`this.vprof`), narejen za oprijem arkadnega modela; ta profil ni bil del odobrene spremembe. Igralčev avtopilot zato v `osnova` zadeva zid (0 → 764 → 579 stikov v 12 dirkah, prej → brez → potem; 9.2) in naredi večino škode tekmecev (9.3); z njim sta povezani tudi obe rdeči preverbi (9.4). Tudi igralec, ki vozi sam, ga uporablja: prek pomoči (Samodejno zaviranje, boksni avtopilot, avtopilot ob rdeči zastavi), v letečem startu in v ocenah ekipe (izguba časa v boksu pri načrtu postanka, napoved vremena pred prvim krogom).
+- **Prednost čistega igralca je manjša kot prej:** zmaga v 8 od 12 dirk (prej 12); vzrok ni izmerjen (9.2).
+- **Stikov nos v rep med tekmeci** je na Spa več kot s klasično fiziko in prej: 7,6 na seme, z avtopilotom na lastnem profilu 5,9, s klasično fiziko 2,6 in prej 2,4; na Bathurstu približno toliko kot s klasično (3,1, 3,0 in 3,0; prej 1,7; 9.4).
+
+**Predlogi.** Nobenega nisem naredil. Vsak predlog, ki spremeni igro (AI, profile ali merilo testa), potrebuje vašo odobritev; meritve z orodjem `tools/nova/v1-tekmeci.js` igre ne spremenijo (različice kode veljajo samo v procesu orodja).
+
+1. **Profil igralčevih pomoči.** Možnosti sta dve.
+   - *Lasten profil igralčevega avta*, izračunan iz njegovih gum in zavor (`nv1Prof`) kot pri tekmecih. V orodju je to različica `igr`: `Race._prof` preskoči samo še avto drugega igralca v spletni dirki (`c.net`). Lasten profil avta uporabljajo avtopilot (pomoč pri vožnji, vožnja po cilju in ob rdeči zastavi), boksni avtopilot, Samodejno zaviranje (`Core.autoBrake`) in tempo igralca v letečem startu (`_flyColumn`). Izmerjeno je samo v preizkusu iz 9.4: z dirko testa je na Spa 30 dotikov pri meji 39,5, v meji je 5 od 7 semen na Spa in 7 od 7 na Bathurstu; krog avtopilota na Bathurstu je čist (0 stikov z zidom), a 20 % počasnejši od klasičnega.
+   - *Profil dirke (`this.vprof`) iz oprijema novega modela* z novo fiziko na suhem. Ta bi spremenil še vse, kar igra računa iz profila dirke: izgubo časa v boksu (`pitLoss`), čas kroga pred prvim krogom (`_lapT`: napoved vremena in primerjava postankov), profil policijskih motoristov (`_motoProf`) in vožnjo tekmecev iz sloga (`voznjaIzSloga`). Ni izmerjeno.
+
+   Priporočam prvo možnost, ker je ožja in delno izmerjena. Pri obeh bi bilo treba ponovno izmeriti dirke (9.2, 9.3), preizkuse s tekmeci (9.4) in kroge avtopilota v 6. razdelku (tečejo na profilu dirke). Spletne dirke in Samodejnega zaviranja z lastnim profilom nisem preizkusil.
+2. **Merilo kroga na Bathurstu** (`lap()` v `tests/nova.test.js`: 2. krog avtopilota z novo fiziko v 4 % od klasičnega). Z nobenim od obeh izmerjenih profilov krog z novim modelom ni hkrati čist in v meji: na profilu dirke je 1,160-kratnik klasičnega in ima 190 stikov z zidom, na lastnem profilu je čist, a 1,204-kratnik (9.4). Predlagam, da najprej izmerim najhitrejši čisti krog avtopilota z novim modelom na Bathurstu (iskanje profila kot pri krogih v 4.2; ni izmerjeno). Če bo tudi ta zunaj 4 %, se odločite, ali preverba ostane rdeča kot znano odstopanje ali se njeno merilo spremeni. Merila brez vaše odobritve ne spreminjam.
+3. **Sledenje avtu spredaj.** Najprej meritev: orodju bi dodal možnost za vrednosti sledenja (`aiFol`, `NVK.aiFolM`, `RB_FOL`) in v preizkusu beleženje zaviranja pred stikom, nato izmeril stike nos v rep na Spa in Bathurstu. Spremembo AI bi predlagal šele po meritvi.
+4. **Avti s krili (FORMULA ORKAN).** Tekmeci formule so z novim profilom počasnejši kot brez njega, čeprav so bili čisti že pri deležu meje nad 1 (9.2). Predlagam meritev dirk formule z višjim `NV1.aiLat` (orodje: `--vozila formula --varianta lat=x`, nekaj vrednosti x) in šele po njej odločitev o deležu za avte s krili.
+5. **Prednost čistega igralca.** Nižji `NV1.aiLat` bi tekmece v ovinkih upočasnil. Predlagam meritev vseh šestih avtov in vseh različic z nekaj nižjimi vrednostmi (`--varianta lat=x`); kolikšna naj bo prednost čistega igralca na posamezni težavnosti, odločite vi.
+6. **Orodje in odprta vprašanja.** Orodje bi lahko vzdolžni razmik pri stiku računalo iz mesta na progi namesto iz prevožene razdalje; tako bi bilo stikov z nejasnim vrstnim redom manj (9.3). Zakaj pri nekaterih tekmecih polna škoda pomeni odstop, pri drugih pa ne (9.3), nisem raziskal.
 
 ## 10. Testi
 
-Testi so tekli 14. in 15. 12. 2026 (ljubljanski čas). `npm run test:related` (`node tests/run.js --related --quiet`) je tekel enkrat, 14. 12. ob 18.58, na commitu eef51f7 (koda vožnje enaka kot v 3432fd0, na katerem so tekle meritve). CLAUDE.md predpisuje povezane teste brez ponavljanja, zato so po popravku 6239e0a ob 19.06 ponovno tekli samo testi, ki jih popravek zadeva, in testi novega modela. Pet brskalniških testov je teklo 14. 12. med 23.08 in 23.14, golden 15. 12. ob 5.20, oboje na be81757 (zadnji commit veje pred tem poročilom). Noben test ni preskočen ali onemogočen, nobena obstoječa referenca ni posodobljena z `--update` (nova referenca varovala je posneta s kodo `main`, razdelek 3) in nobena meja v preizkusih klasične fizike, dežja, snega in ledu ni spremenjena.
+Končni testi so tekli 15. 12. 2026 (ljubljanski čas) na commitu d1ceff4, na katerem so tekle tudi meritve (koda igre v `js/` se od 97cba58 ni spremenila). Zaporedje: `nova1`, varovalo, golden, `races`, `nova` in `stamp` med 13.18 in 13.33; meritve (razdelki 4–9) med 13.33 in 13.52; `npm run test:related` (`node tests/run.js --related --quiet`) enkrat, med 13.52 in 13.56 (CLAUDE.md predpisuje povezane teste brez ponavljanja); pet brskalniških testov med 13.59 in 14.08; zmogljivost med 14.08 in 14.34; ponovitve gneče (na veji in na `main`) in `zrcalni` posamič med 14.37 in 14.40, ob 14.40 še `nova` na commitu b285196 (veja brez profila tekmecev); diagnostika Jezera ob 14.53; gneča na Spa v Node ob 15.01 in 17.07; `nova` na `main` ob 15.57; cena koraka do 17.05; `shards`, `oblika-avta` in `cisterna` posamič ob 17.08 (povezani testi izpišejo samo, da je test v redu, posamičen zagon pa tudi število preverb); ob 17.25 še `zrcalni` na commitu b285196 (10.3). Ti zagoni nadomeščajo zagone 14. 12. na commitih eef51f7, 6239e0a in be81757; kjer se izid razlikuje, je prejšnji naveden v tabeli. Noben test ni preskočen ali onemogočen, nobena obstoječa referenca ni posodobljena z `--update` (nova referenca varovala je posneta s kodo `main`, razdelek 3) in nobena meja v preizkusih klasične fizike, dežja, snega in ledu ni spremenjena.
 
 ### 10.1 Pregled
 
 | test | kaj preverja | rezultat | opomba |
 |---|---|---|---|
-| `npm run test:related` (eef51f7) | 42 testov, povezanih s 27 spremenjenimi datotekami (11 datotek kode in testov, 16 izvozov) | 37 testov v Node: 33 v redu, 4 rdeči (`shards` 17/18, `oblika-avta` 11/12, `nova` 37/41, `zrcalni` 21/22) | pet brskalniških testov je teklo posebej (spodaj); najdaljša sta `golden` (180 s) in `fleet` (83 s) |
-| `shards` | seznam povezanih testov za vsako spremenjeno datoteko | 17/18 → **18/18** | pričakovani seznam za `js/core.js` ni imel obeh novih testov, ki ju `tests/run.js` že ima; popravljeno v 6239e0a |
-| `oblika-avta` | vsak avto ima od konstruktorja do konca dirke iste ključe v istem vrstnem redu, zato si vsi avti delijo en skriti razred v pogonu JavaScript (ključ, dodan med dirko, je korak avta v gneči podražil približno dvakrat) | 11/12 → **12/12** | novi model je stanje udarca trave za vsako kolo med dirko dodal kot novo lastnost; v 6239e0a je na mestih 40–43 polja `nv1.f`. Prstni odtisi dirk z novo fiziko na Jezeru, Spa in Toskani so pred popravkom in po njem enaki |
-| `nova1` (nov) | 34 preizkusov novega modela (2.3) | **34/34** | vrednosti v 10.2 in razdelkih 5–8 |
+| `npm run test:related` (d1ceff4) | 42 testov, povezanih s 30 datotekami, ki se razlikujejo od `main` (13 datotek kode, testov in orodij, 17 v `docs/nova-v1/`) | 37 testov v Node: 36 v redu, rdeč samo `nova` (39/41) | pet brskalniških testov ta ukaz tukaj samo našteje (tečejo na GitHubu), zato sem jih pognal posebej (spodaj); najdaljša sta `golden` (203 s) in `fleet` (101 s). 14. 12. na eef51f7: 33 od 37 (rdeči še `shards`, `oblika-avta` in `zrcalni`) |
+| `shards` | seznam povezanih testov za vsako spremenjeno datoteko | **18/18** | 14. 12. na eef51f7 17/18: pričakovani seznam za `js/core.js` ni imel obeh novih testov, ki ju `tests/run.js` že ima; popravljeno v 6239e0a |
+| `oblika-avta` | vsak avto ima od konstruktorja do konca dirke iste ključe v istem vrstnem redu, zato si vsi avti delijo en skriti razred v pogonu JavaScript (ključ, dodan med dirko, je korak avta v gneči podražil približno dvakrat) | **12/12** | 14. 12. na eef51f7 11/12: novi model je stanje udarca trave za vsako kolo med dirko dodal kot novo lastnost; v 6239e0a je na mestih 40–43 polja `nv1.f`. Prstni odtisi dirk z novo fiziko na Jezeru, Spa in Toskani so pred popravkom in po njem enaki |
+| `nova1` (nov) | 36 preizkusov novega modela (2.3), med njimi dva za lasten profil tekmecev (9.1): na suhem vsak tekmec vozi profil svojega avta, počasnejši od profila v klasični dirki; v dežju se vrne na profil klasične dirke v istem dežju | **36/36** | vrednosti v 10.2 in razdelkih 5–9 |
 | `nova1-varovalo` (nov) | 12 dirk: klasična fizika (suho Jezero, suho Toskana, dež Toskana, zima Jezero, led na progi `envalira`) in nova fizika v vremenu, ki avte zapne na stari model (dež Jezero, rahel dež Toskana, dež Toskana s tovornjakom, zima Jezero, zima z dežjem Toskana, sneg na makadamu proge `gora`, led `envalira`); 13. preizkus: vsak scenarij nove fizike res vozi novo fiziko in noben ni suho poletje | **13/13** | prstni odtis stanja vseh avtov v vsakem koraku je enak referenci, posneti s kodo `main` (razdelek 3) |
-| `golden` | 546 scenarijev s klasično fiziko; prstni odtis stanja avtov in odpadlih delov vsakih 10 s proti `tests/golden/sim.json` | **546/546** | 6239e0a: 147 s; be81757: 123 s; brez `--update` |
-| stari model na veji proti `main` | merilno orodje z `--stari` (vsi avti zapeti na stari model) | **17030 števil, 0 razlik** | razdelek 3 |
-| `nova` (obstoječi) | 41 preizkusov | **37/41** | devet starih suhih preizkusov je zelenih na starem modelu z nespremenjenimi mejami; štirje preizkusi s tekmeci so rdeči (10.2, 10.3) |
+| `golden` | 546 scenarijev s klasično fiziko; prstni odtis stanja avtov in odpadlih delov vsakih 10 s proti `tests/golden/sim.json` | **546/546** | 135 s samostojno, 203 s med povezanimi testi; brez `--update` |
+| `races` | 390 celih dirk s tekmeci s klasično fiziko (78 prog, na vsaki suho, dež, avto `formula`, avto `lm` in eden od novejših avtov): vsi avti v cilju, izid (vrstni red, časi in končno stanje avtov) enak `tests/golden/races.json` | **390/390** | 719 s; ni med povezanimi testi, pognal sem ga zaradi spremembe `Race._prof` |
+| stari model na veji proti `main` | merilno orodje z `--stari` (vsi avti zapeti na stari model) | **47522 števil, 0 razlik** | razdelek 3 |
+| `nova` (obstoječi) | 41 preizkusov | **39/41** | devet starih suhih preizkusov je zelenih na starem modelu z nespremenjenimi mejami; od štirih preizkusov s tekmeci sta zelena robniki in dotiki na Bathurstu, rdeča dotiki na Spa in krog avtopilota na Bathurstu (9.4, 10.2, 10.3). Na b285196 (pred spremembo profila) 37/41, na `main` 33/33 |
 | `cisterna` | TITAN CISTERNA | **21/21** | zaviranje v ovinku po modelih (spodaj) |
-| `zrcalni` | ZRCALNI VLAK | **21/22** | rdeč en preizkus: pregib pri enem AI vlaku na progi `bathurst` z novo fiziko (10.3) |
-| brskalniški testi (be81757) | `nova` (izbira »Fizika vožnje« v nastavitvah, nova fizika v igri), `padec` (padec čez rob v grapo na Killarneyju, vrnitev na cesto v največ 1,5 s), `repro` (ponovljive dirke s semenom), `cisterna` in `zrcalni` (kamera drži cel sklop oziroma cel vlak) | **30/30, 34/34, 6/6, 16/16, 17/17** | 194, 24, 115, 109 in 107 s |
-| zmogljivost, klasična fizika (`tests/browser/perf.test.mjs`) | klici risanja, oglišča, JS na sliko in gneča proti `tests/golden/perf.json` | **7/7** | enako referencam (10.4) |
-| zmogljivost, nova fizika (začasna kopija testa) | isto, samo Jezero in Spa s 101 avtom | **3/5** | dve preseganji (10.4) |
+| `zrcalni` | ZRCALNI VLAK | **22/22** | pred spremembo profila tekmecev 21/22 (14. 12. na eef51f7 in 15. 12. na b285196: pregib enega AI vlaka na progi `bathurst` z novo fiziko 55°); na veji 25° (10.3) |
+| brskalniški testi (d1ceff4) | `nova` (izbira »Fizika vožnje« v nastavitvah, nova fizika v igri), `padec` (padec čez rob v grapo na Killarneyju, vrnitev na cesto v največ 1,5 s), `repro` (ponovljive dirke s semenom), `cisterna` in `zrcalni` (kamera drži cel sklop oziroma cel vlak) | **30/30, 34/34, 6/6, 16/16, 17/17** | 196, 24, 109, 101 in 97 s |
+| zmogljivost, klasična fizika (`tests/browser/perf.test.mjs`) | 89 preizkusov proti `tests/golden/perf.json`: klici risanja in oglišča na šestih mestih vsake proge na zaslonu velikosti telefona, gneča (tri proge s 101 oziroma 61 avtom), Spa s 101 avtom od starta, napake strani | **88/89** | rdeča samo gneča na Spa (258 klicev > 238); enako rdeča je na `main` (10.4) |
+| zmogljivost, nova fizika (začasna kopija testa) | isto, samo Jezero in Spa s 101 avtom | **3/5** | dve preseganji (10.4); na `main` 5/5 |
+| `stamp` | lokalne povezave v `index.html` in `garaza.html` (`node tools/stamp.js --check`) | **918 povezav v redu** | – |
 
-**Ponovljivost izvozov:** vseh 11 izvozov (devet CSV, `primerjava.json`, `primerjava.md`) je bilo 15. 12. ponovno izračunanih iz surovih datotek v `docs/nova-v1/surovo/` (ukaz v 13); vsi so bajt za bajtom enaki shranjenim.
+**Ponovljivost izvozov:** vseh 11 izvozov (devet CSV, `primerjava.json`, `primerjava.md`) in štiri datoteke v `docs/nova-v1/brez-profila/` sem 15. 12. ponovno izračunal iz surovih datotek v `docs/nova-v1/surovo/` (ukaza v 13); vsi so bajt za bajtom enaki shranjenim. Tabel v `docs/nova-v1/tekmeci/` orodje `v1-tekmeci` iz surovih datotek ne izračuna, zato sem vse štiri zagone orodja (na veji, na b285196, na veji z različico `brez` in na `main`) 15. 12. med 17.15 in 17.20 ponovil: vse izmerjene vrednosti so enake. Razlikujejo se samo čas zagona in trajanje računanja (polja `datum`, `datumLj` in `trajanjeS`), zato je 19 od 22 tabel bajt za bajtom enakih, v treh (`main-preizkus.csv`, `veja-krog.csv`, `veja-preizkus.csv`) pa se razlikuje samo stolpec `trajanjeS`.
 
 **Cisterna in zrcalni vlak** (3432fd0): preizkus trdega zaviranja v ovinku je ločen po modelih. Klasična fizika in stari model obdržita dosedanje pravilo: prvi pregib se pri zaviranju zapre za več kot 0,05 rad (zrcalni vlak: klasična 14 → 38°, stari model 9 → 14°). Novi model zavira vlečno vozilo po oseh z ABS-om izbrane stopnje pomoči, zato se sklop ne zloži v škarje: pri Nizka pregib ostane ali malo zraste, pri Srednja zraste za več kot 0,02 rad, noben pregib ne zraste za več kot 15° in noben ne doseže omejila (zrcalni vlak: Nizka 3,3 → 3,5°, Srednja 3,2 → 5,5°; cisterna 3 → 5°). Utemeljitev: pri težkih tovornih vozilih in priklopnikih je ABS obvezen (UN R13), njegov namen pa je prav to, da kolesa pri zaviranju ne blokirajo in se sklop ne zloži.
 
 ### 10.2 Trinajst prvotnih neuspehov
 
-Ob začetku kontrole kakovosti je bilo v `tests/nova.test.js` rdečih 13 preizkusov: devet s starimi cilji suhe vožnje in štirje s tekmeci. Vsak je preverjen posebej. Noben ni izbrisan in nobena meja ni zrahljana: devet starih preizkusov z nespremenjenimi mejami zdaj preverja stari model (ta še vedno vozi v dežju, snegu in na ledu), za novi model pa ima `tests/nova1.test.js` nove cilje iz standardov in objavljenih razponov (15). Štirje preizkusi s tekmeci so nespremenjeni in ostajajo rdeči, ker kažejo pravo težavo.
+Ob začetku kontrole kakovosti je bilo v `tests/nova.test.js` rdečih 13 preizkusov: devet s starimi cilji suhe vožnje in štirje s tekmeci. Vsak je preverjen posebej. Noben ni izbrisan in nobena meja ni zrahljana: devet starih preizkusov z nespremenjenimi mejami zdaj preverja stari model (ta še vedno vozi v dežju, snegu in na ledu), za novi model pa ima `tests/nova1.test.js` nove cilje iz standardov in objavljenih razponov (15). Štirje preizkusi s tekmeci in njihove meje so nespremenjeni. Po odobreni prilagoditvi profila tekmecev (9) sta robniki (10) in dotiki na Bathurstu (12) zeleni, dotiki na Spa (11) in krog avtopilota na Bathurstu (13) pa ostajata rdeča (9.4, 10.3).
 
 | # | dosedanji preizkus (meja) | ocena | kaj preverja zdaj | izmerjeno |
 |---|---|---|---|---|
@@ -1235,99 +1491,118 @@ Ob začetku kontrole kakovosti je bilo v `tests/nova.test.js` rdečih 13 preizku
 | 7 | slog Drseč, poln volan pri 60 km/h: 35–60°, brez zavrtenja | zastarel: stopnje pomoči so zdaj namenoma različne | stari model z isto mejo; novi: pri 110 km/h Nizka > Srednja + 5° > Visoka + 5° (FF in `truck`: Nizka > Srednja + 8°), vse pod 45°; slog Običajen s plinom v ovinku Nizka > Srednja + 4° > Visoka + 4° | stari model 55,0 / 51,0 / 54,9° (KAZE RS / FORMULA ORKAN / `truck`); novi npr. KAZE RS 32,0 / 20,4 / 12,1° (vse vrednosti v 7) |
 | 8 | dve kolesi na travi pri 100 km/h: dodaten pojemek 0,08–0,18 g, nemir zasuka nad 1,5 °/s (rms) | delno zastarel: upor trave je skaliran z razmerjem novega in dosedanjega oprijema (`kD`) kot drugi oprijemi, zato je razmerje upora in oprijema enako kot prej; za točno spodnjo mejo ni vira | stari model z isto mejo; novi: vsaj 0,02 g več kot na asfaltu, nemir nad 0,5 °/s, brez zavrtenja | stari model +0,14 g in 2,6 °/s; novi +0,06 do +0,09 g in 0,6–1,6 °/s. Merilo za novi model je ohlapnejše; povezana prava težava je zaviranje na travi (8, 11) |
 | 9 | slick gume na makadamu pri 70 km/h: 0,95–1,15-krat klasična | zastarel: pravo merilo je delež asfalta po obstoječih koeficientih podlag | stari model z isto mejo; novi: robnik vsaj 0,9-krat asfalt, trava in pesek pod 0,75-krat, vsaka podlaga največ 0,08 od deleža po koeficientih (vsa flota: 0,12) | stari model 1,65 g (klasična 1,52) in 1,57 g (klasična 1,39); novi največje odstopanje v floti 0,113 (`gozdar`), stari model bi imel 0,201 (`gad`) |
-| 10 | tekmeci na robnikih (`aiKerb`): klasična fizika z 1,2 vsaj 6 % časa, privzeto pod 3 %; nova fizika z 0 pod 3 %, privzeto vsaj 6 % | prava težava: profil hitrosti tekmecev | nespremenjeno | rdeče: klasična 0,6 % → 14,3 % (v redu); nova privzeto 8,0 % (v redu), z `aiKerb` 0 še 5,0 % (mora biti pod 3 %) |
-| 11 | dirka na progi `spa`: nič NaN, vsi avti se premikajo, trki med avti največ 1,5-krat klasična + 20, zdrsi nad 40° največ 6 | prava težava: profil hitrosti tekmecev | nespremenjeno | rdeče: 94 trkov (meja 39,5), 4 zdrsi, premika se 12 od 13 avtov; klasična 13 trkov, 0 zdrsov |
-| 12 | isto na progi `bathurst` | prava težava: profil hitrosti tekmecev | nespremenjeno | rdeče: 92 trkov (meja 29), 4 zdrsi, premika se 13 od 13; klasična 6 trkov, 0 zdrsov |
-| 13 | leteči krog avtopilota na progi `bathurst` največ 4 % počasnejši od klasične | deloma zastarel: z realnim oprijemom je krog počasnejši že zaradi manjšega oprijema (najboljši čist krog na Jezeru in v Toskani je daljši za 8,6–40,7 %, 6.1); avtopilot igre vozi po istem profilu kot tekmeci, zato je del razlike profil | nespremenjeno: novo merilo je odvisno od odločitve o profilu tekmecev | rdeče: nova 154,4 s, klasična 133,2 s (+15,9 %) |
+| 10 | tekmeci na robnikih (`aiKerb`): klasična fizika z 1,2 vsaj 6 % časa, privzeto pod 3 %; nova fizika z 0 pod 3 %, privzeto vsaj 6 % | prava težava: profil hitrosti tekmecev (prilagojen, 9) | nespremenjeno | **zeleno**: klasična 0,6 % → 14,3 %; nova privzeto 13,2 %, z `aiKerb` 0 0,1 % (pred spremembo profila 8,0 % in 5,0 %, rdeče) |
+| 11 | dirka na progi `spa`: nič NaN, vsi avti se premikajo, dotiki med avti največ 1,5-krat klasična + 20, zdrsi nad 40° največ 6 | prava težava: profil hitrosti tekmecev (prilagojen, 9); preostanek sta razpršenost po semenih in igralčev avtopilot na profilu dirke (9.4) | nespremenjeno | **rdeče**: 48 dotikov (meja 39,5), 1 zdrs, premika se 13 od 13 avtov; klasična 13 dotikov, 0 zdrsov (pred spremembo profila 94 dotikov, 4 zdrsi, 12 od 13) |
+| 12 | isto na progi `bathurst` | prava težava: profil hitrosti tekmecev (prilagojen, 9) | nespremenjeno | **zeleno**: 24 dotikov (meja 29), 0 zdrsov, premika se 13 od 13; klasična 6 dotikov, 0 zdrsov (pred spremembo profila 92 dotikov, 4 zdrsi) |
+| 13 | leteči krog avtopilota na progi `bathurst` največ 4 % počasnejši od klasične | deloma zastarel: z realnim oprijemom je krog počasnejši že zaradi manjšega oprijema (najboljši čist krog na Jezeru in v Toskani je daljši za 8,6–40,7 %, 6.1); avtopilot vozi splošni profil dirke, narejen za arkadni oprijem, ki ni del odobrene spremembe, zato je del razlike profil (9.4) | nespremenjeno; novo merilo je odvisno od odločitve o igralčevem profilu (14) | **rdeče**: nova 154,417 s, klasična 133,158 s (+16,0 %; test izpiše zaokroženo 154,4 in 133,2 s); z lastnim profilom avtopilota (samo v orodju) 160,392 s, 0 stikov z zidom (+20,4 %) |
 
 ### 10.3 Preizkusi s tekmeci in zrcalni vlak
 
-Rdeči preizkusi s tekmeci (dobesedno iz izpisa) in rdeči preizkus zrcalnega vlaka:
+Na veji (commit d1ceff4) sta v `tests/nova.test.js` rdeči dve preverbi s tekmeci (dobesedno iz izpisa):
 
 ```text
-FAIL Preizkus: the rivals over the kerbs (aiKerb): the classic physics 6 % of the time or more with 1.2, under 3 % by default; the new physics under 3 % with 0, 6 % or more by default — classic 0.6 % -> 14.3 %, new 8.0 % -> 5.0 %
-FAIL race spa: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 94 knocks, 4 slides, 12/13 moving; cs 13 knocks, 0 slides
-FAIL race bathurst: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 92 knocks, 4 slides, 13/13 moving; cs 6 knocks, 0 slides
+FAIL race spa: nothing NaN, every car moving, knocks between cars <= 1.5x cs's + 20, slides past 40 deg <= 6 — nova 48 knocks, 1 slides, 13/13 moving; cs 13 knocks, 0 slides
 FAIL race bathurst: the autopilot's flying lap alone within 4 % of cs's — nova 154.4 s, cs 133.2 s
+```
+
+Izpisi pred spremembo profila tekmecev (b285196: rdeče 4 od 41) in na `main` ter ponovitve s sedmimi semeni so v 9.4. Na kratko:
+
+- **Dotiki na Spa:** v dirki testa 48 dotikov pri meji 39,5 (pred spremembo 94, na `main` 10, s klasično fiziko 13). S sedmimi semeni je v meji 2 od 7 semen (pred spremembo 0 od 7). Polovica stikov je nos v rep; v 4,7 stika na seme igralec zadene tekmeca od zadaj. Igralčev avtopilot vozi splošni profil dirke, ki ni del odobrene spremembe. Ko ima v orodju lasten profil tudi on, je v dirki testa 30 dotikov in v meji je 5 od 7 semen.
+- **Krog avtopilota na Bathurstu:** igralec vozi sam, zato sprememba profila tekmecev nanj ne vpliva (čas je pred spremembo in po njej enak). Na splošnem profilu dirke se avto v dveh krogih 190-krat dotakne zidu; 2. krog je 154,417 s, s klasično fiziko 133,158 s (16,0 % počasneje). Na lastnem profilu (samo v orodju) je krog čist, a 160,392 s (20,4 % počasneje). Z nobenim od obeh profilov krog ni v 4 % od klasične fizike; najhitrejšega čistega kroga nisem iskal (9.4).
+
+Preverbi in njune meje so nespremenjene. Preverba dotikov na Spa bi bila v dirki testa zelena, če bi lasten profil imel tudi igralčev avtopilot (izmerjeno v orodju); za krog na Bathurstu je potrebna odločitev o merilu. Oboje je zunaj odobrene spremembe (predlogi v 9.5 in 14).
+
+**Zrcalni vlak** (`tests/zrcalni.test.js`; na vsaki od treh prog štirje vlaki, igralec na avtopilotu in trije tekmeci, 120 s, enkrat s klasično in enkrat z novo fiziko) je na veji zelen, 22 od 22 preverb. Pred spremembo profila tekmecev je bil rdeč, 14. 12. na eef51f7 in 15. 12. na b285196, obakrat 21 od 22 (izpis na b285196):
+
+```text
 FAIL bathurst nova: joint 2 well within its stop (under 50 deg of 57): the second tank never swings out — 55 deg
 ```
 
-Vseh pet ima isti vzrok kot težava v razdelku 9: tekmeci vozijo po profilu hitrosti, narejenem za arkadni oprijem (načrt profila je 1,06–1,90-krat izmerjeni oprijem, 9.2). V ovinke zapeljejo prehitro, gredo na široko (tudi čez robnike, ko je raba robnikov izklopljena), se zaletavajo med seboj in v zid, avto, ki ostane stati po nezgodi, pa podre preizkus »vsi avti se premikajo«. Na progi `bathurst` v istem testu zrcalnega vlaka (štirje vlaki: igralec na avtopilotu in trije tekmeci, 120 s) en AI vlak v prvem krogu (19,6 s) pregne drugi sklep do 55°; drugi vlaki ostanejo pri 19–23°, s klasično fiziko je največ 28°. Druge proge v istem testu so v redu (klasična `bathurst` 28°, nova `vrsic` 17°, nova `caracoles` 31°).
+Največji pregib drugega sklepa (največji v štirih vlakih; meja testa je pod 50°, omejilo je pri 57°) in pot najpočasnejšega vlaka v 120 s:
 
-Dokaza, da je vzrok profil in ne avto:
+| proga | klasična (veja in b285196) | nova, b285196 (brez spremembe) | nova, veja (d1ceff4) |
+|---|---|---|---|
+| `bathurst` | 28°; 2868 m | 55°; 2651 m | 25°; 2503 m |
+| `vrsic` | 21°; 2994 m | 17°; 2989 m | 16°; 2658 m |
+| `caracoles` | 39°; 2351 m | 31°; 2175 m | 37°; 2112 m |
 
-- **Poskus `profilVseh`** v merilnem orodju (profil vseh avtov prilagojen izmerjenemu oprijemu z obstoječima možnostma dirke; igra ni spremenjena): stiki z zidom 3015 → 60, trki med avti 727 → 180, odstopov 0 (9.3, 9.4).
-- **Začasna sonda zrcalnega vlaka** (samo v delovni mapi, ne v repozitoriju): s profilom tekmecev, pomanjšanim s faktorjem 0,85, 0,65 ali 0,55 (`aiLatA` in `aiBrakeA` dirke), je največji pregib 25°.
-
-Štirih preizkusov s tekmeci z blažjim profilom nisem ponovil, ker bi to zahtevalo spremembo profila tekmecev, ki je brez vaše odobritve ne smem narediti. Testi niso spremenjeni, preskočeni ali onemogočeni; po prilagoditvi profila jih je treba zagnati znova (14).
+Med b285196 in d1ceff4 se koda igre razlikuje samo po spremembi `Race._prof` (97cba58), zato je pregib na progi `bathurst` zmanjšala ta sprememba. Na `caracoles` je pregib z novo fiziko zrasel z 31° na 37°, kar je pod mejo in pod klasično fiziko (39°); vzroka nisem raziskal. Reševanj ni bilo v nobenem zagonu; stikov je bilo z novo fiziko na veji 4, 2 in 0, na b285196 4, 0 in 2 (meja 40). Preverbe in meje so nespremenjene.
 
 ### 10.4 Zmogljivost
 
-Vse meritve veje v tem razdelku so tekle na kodi igre commita 6239e0a (`js/core.js` je enak kot v be81757). Test zmogljivosti (`tests/browser/perf.test.mjs`) vedno teče s klasično fiziko; ta je na veji enaka referencam (7/7). Za novo fiziko sem uporabil začasno kopijo testa z `S.phys = 'nova'` (samo v delovni mapi), na Jezeru in na Spa s 101 avtom, enkrat na veji in enkrat na `main`. Meje so iz testa: klici risanja in oglišča 1,1-krat referenca + 5 (oziroma + 20 tisoč), gneča iz `tests/golden/perf.json`. Proračun iz CLAUDE.md (do ~300 klicev, ~900 tisoč oglišč) velja za netestne proge; Jezero je testna proga in služi kot referenca.
+Vse meritve veje v tem razdelku so tekle na commitu d1ceff4, meritve `main` na commitu 38626f2. Test zmogljivosti (`tests/browser/perf.test.mjs`) vedno teče s klasično fiziko. Na veji je v redu 88 od 89 preverb: od 84 meritev (proge, tri gneče in Spa s 101 avtom) jih ima 78 enake klice risanja in oglišča kot `tests/golden/perf.json`, pet se jih razlikuje za največ 1 klic risanja in 1 tisoč oglišč (navzgor in navzdol), rdeča je samo gneča na Spa, ki je enako rdeča na `main` (spodaj). Za novo fiziko sem uporabil začasno kopijo testa z `S.phys = 'nova'` (samo v delovni mapi), na Jezeru in na Spa s 101 avtom, enkrat na veji in enkrat na `main`. Meje so iz testa: največ klicev risanja in oglišč (med šestimi vzorci proge oziroma med sekundami gneče) sme biti 1,1-krat referenca + 5 (oziroma + 20 tisoč); za Spa s 101 avtom so meje zapisane v `tests/golden/perf.json`. Čas JS na sliko test samo izpiše (odvisen je od stroja). Proračun iz CLAUDE.md (do ~300 klicev, ~900 tisoč oglišč) velja za netestne proge; Jezero je testna proga in služi kot referenca.
 
 | merilo (povprečje na sliko, v oklepaju največ) | meja | veja, klasična | `main`, nova | veja, nova |
 |---|---|---|---|---|
-| Jezero: klici risanja | največ 244 | 174 (217) | 182 (227) | 194 (**271**) |
-| Jezero: oglišča | največ 659 tisoč | 448 tisoč (581 tisoč) | 471 tisoč (610 tisoč) | 409 tisoč (523 tisoč) |
-| Jezero: JS na sliko | – | 0,68 ms | 0,73 ms | 1,51 ms |
-| Spa, 101 avto: klici risanja | največ 320 | 230 (286) | 236 (290) | 242 (305) |
-| Spa: oglišča | največ 708 tisoč | 503 tisoč (625 tisoč) | 514 tisoč (634 tisoč) | 508 tisoč (623 tisoč) |
-| Spa: avtov na korak fizike | največ 72,5 | 68,1 | 68,8 | **78,3** |
-| Spa: JS na sliko (razmerje do samega avta, meja 8,36) | – | 2,64 ms | 2,91 ms (4,99-krat 0,58 ms) | 3,94 ms (6,82-krat 0,58 ms) |
-| rezultat | – | 7/7 (vse proge) | 5/5 | 3/5 |
+| Jezero: klici risanja | največ 244 | 174 (217) | 182 (227) | 176 (195) |
+| Jezero: oglišča | največ 659 tisoč | 448 tisoč (581 tisoč) | 471 tisoč (610 tisoč) | 466 tisoč (**691 tisoč**) |
+| Jezero: JS na sliko | – | 0,62 ms | 0,71 ms | 0,87 ms |
+| Spa, 101 avto: klici risanja | največ 320 | 230 (286) | 236 (290) | 233 (278) |
+| Spa: oglišča | največ 708 tisoč | 503 tisoč (625 tisoč) | 514 tisoč (634 tisoč) | 506 tisoč (610 tisoč) |
+| Spa: avtov na korak fizike | največ 72,5 | 68,1 | 68,8 | **77,3** |
+| Spa: JS na sliko (razmerje do samega avta, meja 8,36) | – | 2,7 ms (5,18-krat 0,52 ms) | 2,6 ms (5,23-krat 0,5 ms) | 2,2 ms (5,78-krat 0,38 ms) |
+| rezultat | – | 88/89 (vse proge) | 5/5 | 3/5 |
 
-**Jezero, največ klicev risanja.** Diagnostični zagoni (isti vzorec v prvem krogu, pri katerem ima veja z novo fiziko največ klicev):
+**Gneča na Spa (klasična fizika).** Preverba `gneca-spa` (101 avto, meja 238 klicev risanja, referenca 204 (212)) je bila rdeča v vseh šestih zagonih, v treh na veji in v treh na `main`. Zagon da enega od dveh izidov, 220 (258) ali 212 (243) klicev risanja, in oba sta se pojavila na obeh (veja: 258, 258, 243; `main`: 243, 258, 243). Gneči `gneca-nring` (101 avto) in `gneca-killar` (61 avtov) sta bili v vseh šestih zagonih enaki in v mejah. Klasična fizika na veji ni spremenjena (golden 546 od 546, razdelek 3), koda upodabljanja tudi ne, zato to preseganje ni posledica veje; reference nisem posodobil. Zakaj sta izida dva, nisem raziskal (14).
 
-| | veja, nova | `main`, nova | veja, klasična |
-|---|---|---|---|
-| igralec: mesto na krogu, hitrost | ~308 m, 90 km/h | ~378 m, 161 km/h | ~392 m, 164 km/h |
-| tekmeci v 60 m / 120 m | 16 / 20 | 12 / 20 | 14 / 21 |
-| tekmeci v vidnem polju / narisani s polno podrobnostjo | 20 / 14 | 16 / 9 | 15 / 8 |
-| klici risanja (od tega tekmeci) | 271 (141) | 181 (77) | 171 (70) |
-| delci / iskre | 653 / 547 | 274 / 39 | 260 / 52 |
+**Jezero, največ oglišč.** Test vzame šest vzorcev ob istih časih dirke; kje na krogu je takrat igralec (avtopilot) in kaj je v kadru, je odvisno od poteka dirke. Diagnostični zagoni (veja dvakrat, z enakim izidom, `main` enkrat; vzorec z največ oglišči):
 
-Z novo fiziko je igralec v tem trenutku počasen sredi gruče tekmecev po nezgodah v prvih ovinkih: poškodovan avto se riše z 10 klici namesto 7, nad mejo škode je 5 tekmecev (4 narisani), odpadlih delov je 18, iskre in delci pa so večkratnik. Koda upodabljanja ni spremenjena; razliko povzročajo nezgode tekmecev, te pa profil hitrosti (9.2). Povprečje (194) je pod mejo; JS na sliko se med diagnostičnimi zagoni spreminja (1,38–2,19 ms).
+| | veja, nova (šesti vzorec) | `main`, nova (peti vzorec) |
+|---|---|---|
+| igralec: mesto na krogu, hitrost | 897 m prvega kroga, 46 km/h | 934 m prvega kroga, 97 km/h |
+| tekmeci v 60 m / 120 m | 8 / 20 | 15 / 21 |
+| tekmeci v vidnem polju / narisani s polno podrobnostjo | 16 / 5 | 19 / 10 |
+| klici risanja / oglišča | 195 / 691 tisoč | 227 / 610 tisoč |
+| oglišča glavnega prehoda: igralec / tekmeci / ostalo | 5 / 31 / 559 tisoč | 5 / 47 / 456 tisoč |
+| oglišča senčnega prehoda: igralec / tekmeci / ostalo | 3 / 28 / 65 tisoč | 3 / 34 / 67 tisoč |
+| največji deli ostalega | en objekt `Mesh` 263 tisoč; pet skupin gledalcev 242 tisoč (74 + 58 + 47 + 39 + 24) | en objekt `Mesh` 243 tisoč; tri skupine gledalcev 160 tisoč (74 + 47 + 39) |
+| delci / iskre | 319 / 48 | 73 / 0 |
+| tekmeci nad mejo škode / deli, ki so jih izgubili | 0 / 0 | 0 / 0 |
 
-**Spa, avtov na korak fizike.** Plan podrobnosti (`Race._lodPlan`) da polno hitrost korakov avtom blizu igralca, avtom v stiku ali blizu drugega avta in izjemam (v zraku, reševanje, razbit avto, boksi); drugi avti dobijo redke korake. Ločena meritev v Node (Spa, 101 avto, igralec 50., stoječi start, prvih 34 s = 4080 korakov; krajši odsek kot v brskalniškem testu, zato so številke nižje, primerjati je treba stolpce):
+Preseganja ne povzročajo avti: tekmeci imajo na veji v obeh prehodih skupaj 59 tisoč oglišč (na `main` 81 tisoč), vse ostalo pa 624 tisoč (na `main` 523 tisoč). Oba najtežja vzorca sta na istem delu proge, okoli 900 m prvega kroga, kjer so v kadru skupine gledalcev. Avtopilot igralca je z novim modelom počasnejši (10.3) in je na veji ob vseh petih vzorcih po startu za mestom na `main` (34, 307, 547, 748 in 897 m proti 66, 378, 692, 934 in 1171 m). Na ta del proge zato pride šele ob šestem vzorcu, 37 m pred mestom petega vzorca na `main`, in tam je v kadru pet skupin gledalcev namesto treh. Koda upodabljanja ni spremenjena. Največ oglišč (691 tisoč) je pod proračunom telefona iz CLAUDE.md (900 tisoč) in nad referenco Jezera (659 tisoč). Pred spremembo profila tekmecev (14. 12., koda igre enaka kot v b285196) je bilo na Jezeru preseženo največ klicev risanja (271 > 244), ker je bil igralec sredi gruče poškodovanih tekmecev (5 nad mejo škode, skupaj 18 izgubljenih delov); zdaj je tekmecev nad mejo škode 0 in klicev risanja največ 195.
 
-| povprečje na korak | `main`, nova | veja, klasična | veja, nova | veja, stari model (`--stari`) |
-|---|---|---|---|---|
-| avtov na korak fizike | 44,7 | 43,6 | 52,9 | 44,7 |
-| s polno hitrostjo korakov (blizu igralca / v stiku ali blizu drugega / izjeme) | 25,8 (13,9 / 10,0 / 0,9) | 24,4 (13,3 / 9,1 / 0,9) | 36,7 (16,9 / 17,9 / 0,9) | 25,8 (13,9 / 10,0 / 0,9) |
-| z redkimi koraki | 18,9 | 19,3 | 16,2 | 18,9 |
-| tekmeci s škodo vsaj 0,45 na koncu | 0 | 0 | 6 | 0 |
-| povprečna hitrost tekmecev | 159 km/h | 148 km/h | 137 km/h | 159 km/h |
+**Spa, avtov na korak fizike.** Plan podrobnosti (`Race._lodPlan`) da polno hitrost korakov avtom blizu igralca, avtom v stiku ali blizu drugega avta in izjemam (v zraku, reševanje, razbit avto, boksi); drugi avti dobijo redke korake. Ločena meritev v Node (Spa, 101 avto, igralec 50. na avtopilotu, stoječi start, prvih 34 s po startu = 4080 korakov) šteje drugače kot brskalniški test, zato so številke nižje kot v testu in je treba primerjati stolpce med seboj:
 
-Z novo fiziko je avtov v stiku ali blizu drugega avta skoraj dvakrat več (17,9 proti 10,0), ker tekmeci po nezgodah vozijo počasneje in bolj nagneteno; zato dobi več avtov polno hitrost korakov. Stari model na veji da iste številke kot `main`.
+| Spa, 101 avto, prvih 34 s po startu | `main`, nova | veja, klasična | pred spremembo profila (b285196), nova | veja, nova | veja, stari model (`--stari`) |
+|---|---|---|---|---|---|
+| tekmeci z lastnim profilom | 0 | 0 | 0 | 100 | 0 |
+| avtov na korak fizike (povprečje) | 44,7 | 43,6 | 52,9 | 50,2 | 44,7 |
+| s polno hitrostjo korakov (blizu igralca / v stiku ali blizu drugega / izjeme) | 25,8 (13,9 / 10,0 / 0,9) | 24,4 (13,3 / 9,1 / 0,9) | 36,7 (16,9 / 17,9 / 0,9) | 33,1 (15,0 / 16,2 / 0,9) | 25,8 (13,9 / 10,0 / 0,9) |
+| z redkimi koraki | 18,9 | 19,3 | 16,2 | 17,1 | 18,9 |
+| tekmeci s škodo vsaj 0,45 ob koncu | 0 | 0 | 6 | 1 | 0 |
+| povprečna hitrost tekmecev ob koncu | 159 km/h | 148 km/h | 137 km/h | 125 km/h | 159 km/h |
 
-**Cena koraka** (Node; KAZE RS in 7 tekmecev, mikrosekunde; najmanjša vrednost dveh ponovitev):
+Lasten profil tekmecev je zmanjšal število avtov na korak (52,9 → 50,2) in poškodovanih tekmecev (6 → 1), ni pa ga vrnil na raven `main` (44,7): tekmeci z novo fiziko in lastnim profilom so na Spa počasnejši (ob koncu povprečno 125 km/h proti 159 km/h na `main`) in več jih je v stiku ali blizu drugega avta (16,2 proti 10,0), zato več avtov dobi polno hitrost korakov. Stari model na veji da iste številke kot `main`.
+
+**Cena koraka** (Node; Jezero, KAZE RS in 7 tekmecev, 30 s dirke, dva ogrevalna in pet merjenih zagonov; mikrosekunde, najmanjša vrednost dveh ponovitev):
 
 | µs | `main`, klasična | veja, klasična | `main`, nova | veja, nova | veja, stari model |
 |---|---|---|---|---|---|
-| korak dirke | 16,8 | 16,5 | 17,1 | 25,9 | 17,0 |
-| fizika na avto | 0,84 | 0,85 | 0,94 | 1,79 | 0,93 |
-| sam avto brez tekmecev, fizika | 0,77 | 0,80 | 0,98 | 1,81 | 0,87 |
+| korak dirke | 15,4 | 15,4 | 16,3 | 23,5 | 16,9 |
+| fizika na avto | 0,79 | 0,78 | 0,93 | 1,70 | 0,92 |
+| sam avto brez tekmecev, fizika | 0,77 | 0,78 | 0,90 | 1,69 | 0,92 |
 
-Posamezni zagoni močno nihajo (npr. veja s klasično fiziko 26,1 µs v prvi in 16,5 µs v drugi ponovitvi), zato so številke samo okvirne. Novi model je na avto v obeh ponovitvah približno 1,9-krat dražji od starega (1,79–1,83 µs proti 0,93–0,95 µs): vsako kolo ima svoje sile gume, obremenitev, zdrs in ABS.
+Ponovitvi se razlikujeta za največ 6 %. Novi model je na avto v obeh ponovitvah 1,8- do 1,9-krat dražji od starega (1,69–1,75 µs proti 0,92–0,93 µs): vsako kolo ima svoje sile gume, obremenitev, zdrs in ABS. Korak dirke z osmimi avti je zato približno 7 µs daljši (23,5 proti 16,3 µs na `main`). Klasična fizika je na veji enako hitra kot na `main`.
 
-**Sklep.** Klasična fizika je na veji enaka referencam. Z novo fiziko sta dve preseganji: največ klicev risanja na Jezeru (271 > 244; povprečje 194 je pod mejo in tudi največ je pod proračunom 300 iz CLAUDE.md) in avtov na korak fizike na Spa (78,3 > 72,5; razmerje JS do samega avta 6,82 je pod mejo 8,36). Prvo povzročajo nezgode tekmecev, drugo nezgode in nagnetenost tekmecev skupaj z dražjim korakom novega modela. Meje testa niso spremenjene in reference niso posodobljene. Meritev je treba ponoviti po prilagoditvi profila tekmecev (potrebna je odobritev) in po optimizaciji koraka (14).
+**Sklep.** S klasično fiziko se veja od referenc razlikuje kvečjemu za 1 klic risanja ali 1 tisoč oglišč; edina rdeča preverba (gneča na Spa) je enako rdeča na `main`. Z novo fiziko sta dve preseganji: največ oglišč na Jezeru (691 tisoč > 659 tisoč; povprečje 466 tisoč je pod mejo, največ pa pod proračunom telefona 900 tisoč iz CLAUDE.md) in avtov na korak fizike na Spa s 101 avtom (77,3 > 72,5; razmerje časa JS do samega avta 5,78 je pod mejo 8,36). Prvo povzroča mesto igralca ob vzorcu (pet skupin gledalcev v kadru), drugo več tekmecev v stiku ali blizu drugega avta, ki jim plan podrobnosti da polno hitrost korakov. Sprememba profila tekmecev je odpravila preseganje klicev risanja na Jezeru (14. 12.: 271 > 244; zdaj največ 195) in zmanjšala število avtov na korak (v brskalniku 78,3 → 77,3, v Node 52,9 → 50,2), ne pa na raven `main`. Korak novega modela je 1,8- do 1,9-krat dražji od starega. Meje testa niso spremenjene in reference niso posodobljene; predlogi so v 14.
 
 ## 11. Znane napake in omejitve
 
-1. **Tekmeci na suhem z novo fiziko (najpomembnejše).** Profil hitrosti (`Race._prof`) je narejen za arkadni oprijem, zato tekmeci vozijo prehitro za oprijem: več stikov z zidom, trkov, reševanj in odstopov, obrnjen vrstni red težavnosti, štirje rdeči preizkusi s tekmeci in rdeč preizkus zrcalnega vlaka (9, 10.3). Ni spremenjeno, ker je potrebna vaša odobritev.
-2. **Zmogljivost z novo fiziko:** dve preseganji v testu zmogljivosti; korak novega modela je na avto približno 1,9-krat dražji (10.4).
-3. **Zaviranje na travi** je pri avtih s cestnimi gumami skoraj tako dobro kot na asfaltu (TITAN ima na travi celo nekoliko krajšo pot); pri starem modelu je bila pot na travi še krajša (8). Zato je majhen tudi bočni odmik pri polnem zaviranju s kolesoma ene strani na travi (5.7). Za točno razmerje ni vira, zato je merilo trave v testu ohlapno (10.2, št. 8). Popravek bi spremenil obstoječa razmerja podlag in čaka odobritev.
-4. **Pasovi oprijema:** KAZE RS je malo pod pasom športnih avtov, TIGER GT pri 160 km/h in FORMULA ORKAN pri 60 km/h pa malo nad pasom (5.1, 5.9).
-5. **ABS in odziv:** zdrs ABS-a pri slick gumah je pod 0,10 (5.9); prenihaj hitrosti zasuka se je pri PICO TURBO (10,7 → 16,1 %) in TITAN (9,9 → 16,0 %) povečal, zasuk je pri teh dveh manj dušen (5.6); delno zaviranje ima 9 % daljšo pot, kar je fizikalno pravilno (zavore ustavljajo še vrteče se mase), a tekmeci zavirajo pogosto delno, zato vpliva nanje (5.2).
-6. **Pospešek 0–100 km/h:** VORTEX 4WD, TIGER GT, FORMULA ORKAN in TITAN pospešijo hitreje kot prej (čas −17,5 % do −29,5 %). Kratki časi so posledica moči igre (moč motorja je pomnožena s PWR_MULT 1,75, ki jo uporabljajo tudi klasična fizika, stari model in tekmeci), ne gum (5.3).
-7. **Ročna zavora:** merilo umiritve po ročni zavori pri FORMULA ORKAN ni dovolj zanesljivo (5.8). Igralec ročne zavore v igri nima.
-8. **Pomoč pri driftu** (7): pri FF avtih in tovornjakih sta Srednja in Visoka v slogu Drseč blizu skupaj (PICO TURBO, `truck`); FORMULA ORKAN se v slogu Drseč pri Nizka dvakrat zavrti pri lovljenju zdrsa; VORTEX 4WD pri Nizka niha; pri Visoka sta FORMULA ORKAN in VORTEX 4WD tik pod 12°; Nizka in Srednja imata ponekod podoben povprečni kot (Nizka bolj niha). Občutek mora potrditi ročna vožnja.
-9. **Priklopniki:** z novim modelom se sklop pod ABS-om pri zaviranju v ovinku ne zloži; pri Nizka (manj ABS-a) bi bilo treba z ročno vožnjo preveriti, ali je to dovolj živo (10.1).
-10. **Rekordi:** rekordi so ločeni po fiziki (`id@cs`, `id@nova`). Rekordi nove fizike, postavljeni s starim modelom, z novim niso primerljivi; niso izbrisani. Testna stran ima lastne shranjene podatke.
-11. **Dokumentacija:** razdelek »Fizika vožnje« v `docs/igra.md` opisuje stari model; ob morebitni združitvi ga je treba posodobiti (ni spremenjen, ker je zunaj obsega).
-12. **Enakomernost krogov:** z naključno motnjo volana je pri avtopilotu slabša v 10 od 12 voženj (najbolj TITAN v Toskani, 0,099 → 1,098 s), na tipkah pa boljša v 9 od 12. Pri profilu igre je odklon velik (do 2,455 s z avtopilotom in do 3,300 s na tipkah) zaradi nezgod, ne zaradi avta (6.3).
-13. **Števec stikov z zidom** v orodju šteje vsak nov stik: dolg drsljaj ob zidu je en stik, več kratkih dotikov je več stikov (6, 9).
-14. **Avtomatsko testiranje ne nadomesti občutka:** meritve so iz simulacije z avtopilotom in s skriptnimi manevri; kako se avto čuti pod prsti (zvezni prehodi, lovljenje zdrsa, zaviranje na meji), mora potrditi ročni preizkus (12).
+1. **Tekmeci in igralčeve pomoči z novo fiziko na suhem (najpomembnejše).** Profil hitrosti tekmecev je z vašo odobritvijo izračunan iz oprijema in zavor novega modela (9): v osmih različicah dirk je 0 odstopov, 0 reševanj in 2 zavrtenji (brez spremembe 25, 525 in 40), preizkus zrcalnega vlaka je spet zelen (10.3). Ostajajo pojavi iz 9.5: igralčeve pomoči (avtopilot, Samodejno zaviranje, boksni avtopilot, leteči start) vozijo profil dirke, narejen za arkadni oprijem, zato avtopilot zadeva zid (579 stikov v 12 dirkah) in naredi večino škode tekmecev; v `tests/nova.test.js` sta rdeči preverbi dotikov na Spa (48 pri meji 39,5) in kroga avtopilota na Bathurstu (16,0 % počasnejši od klasičnega pri meji 4 %); stikov nos v rep med tekmeci je na Spa več kot s klasično fiziko; čisti igralec zmaga v 8 od 12 dirk (prej 12). Ničesar od tega nisem spremenil, ker je potrebna vaša odobritev (predlogi v 9.5 in 14).
+2. **Zmogljivost z novo fiziko:** v testu zmogljivosti sta dve preseganji, največ oglišč na Jezeru (691 tisoč pri meji 659 tisoč, zaradi mesta igralca ob vzorcu) in avtov na korak fizike na Spa s 101 avtom (77,3 pri meji 72,5); korak novega modela je na avto 1,8- do 1,9-krat dražji od starega (10.4).
+3. **Gneča na Spa v testu zmogljivosti** (klasična fizika) je rdeča na veji in na `main` (243 ali 258 klicev risanja pri meji 238; zagon da enega od dveh izidov). Ni posledica veje; reference nisem posodobil in vzroka za dva izida nisem raziskal (10.4).
+4. **Zaviranje na travi** je pri avtih s cestnimi gumami skoraj tako dobro kot na asfaltu (TITAN ima na travi celo nekoliko krajšo pot); pri starem modelu je bila pot na travi še krajša (8). Zato je majhen tudi bočni odmik pri polnem zaviranju s kolesoma ene strani na travi (5.7). Za točno razmerje ni vira, zato je merilo trave v testu ohlapno (10.2, št. 8). Popravek bi spremenil obstoječa razmerja podlag in čaka odobritev.
+5. **Pasovi oprijema:** KAZE RS je malo pod pasom športnih avtov, TIGER GT pri 160 km/h in FORMULA ORKAN pri 60 km/h pa malo nad pasom (5.1, 5.9).
+6. **ABS in odziv:** zdrs ABS-a pri slick gumah je pod 0,10 (5.9); prenihaj hitrosti zasuka se je pri PICO TURBO (10,7 → 16,1 %) in TITAN (9,9 → 16,0 %) povečal, zasuk je pri teh dveh manj dušen (5.6); delno zaviranje ima 9 % daljšo pot, kar je fizikalno pravilno (zavore ustavljajo še vrteče se mase), a tekmeci zavirajo pogosto delno, zato vpliva nanje (5.2).
+7. **Pospešek 0–100 km/h:** VORTEX 4WD, TIGER GT, FORMULA ORKAN in TITAN pospešijo hitreje kot prej (čas −17,5 % do −29,5 %). Kratki časi so posledica moči igre (moč motorja je pomnožena s PWR_MULT 1,75, ki jo uporabljajo tudi klasična fizika, stari model in tekmeci), ne gum (5.3).
+8. **Ročna zavora:** merilo umiritve po ročni zavori pri FORMULA ORKAN ni dovolj zanesljivo (5.8). Igralec ročne zavore v igri nima.
+9. **Pomoč pri driftu** (7): pri FF avtih in tovornjakih sta Srednja in Visoka v slogu Drseč blizu skupaj (PICO TURBO, `truck`); FORMULA ORKAN se v slogu Drseč pri Nizka dvakrat zavrti pri lovljenju zdrsa; VORTEX 4WD pri Nizka niha; pri Visoka sta FORMULA ORKAN in VORTEX 4WD tik pod 12°; Nizka in Srednja imata ponekod podoben povprečni kot (Nizka bolj niha). Občutek mora potrditi ročna vožnja.
+10. **Priklopniki:** z novim modelom se sklop pod ABS-om pri zaviranju v ovinku ne zloži; pri Nizka (manj ABS-a) bi bilo treba z ročno vožnjo preveriti, ali je to dovolj živo (10.1).
+11. **Rekordi:** rekordi so ločeni po fiziki (`id@cs`, `id@nova`). Rekordi nove fizike, postavljeni s starim modelom, z novim niso primerljivi; niso izbrisani. Testna stran ima lastne shranjene podatke.
+12. **Dokumentacija:** razdelek »Fizika vožnje« v `docs/igra.md` opisuje stari model; ob morebitni združitvi ga je treba posodobiti (ni spremenjen, ker je zunaj obsega).
+13. **Enakomernost krogov:** z naključno motnjo volana je pri avtopilotu slabša v 10 od 12 voženj (najbolj TITAN v Toskani, 0,099 → 1,098 s), na tipkah pa boljša v 9 od 12. Pri profilu igre je odklon velik (do 2,455 s z avtopilotom in do 3,300 s na tipkah) zaradi nezgod, ne zaradi avta (6.3).
+14. **Števec stikov z zidom** v orodju šteje vsak nov stik: dolg drsljaj ob zidu je en stik, več kratkih dotikov je več stikov (6, 9).
+15. **Avtomatsko testiranje ne nadomesti občutka:** meritve so iz simulacije z avtopilotom in s skriptnimi manevri; kako se avto čuti pod prsti (zvezni prehodi, lovljenje zdrsa, zaviranje na meji), mora potrditi ročni preizkus (12).
 
 ## 12. Ročni preizkus (navodila za primerjavo)
 
@@ -1341,53 +1616,91 @@ Testna stran: https://physics-test-v1.rra-test.workers.dev (ločen izvor z lastn
    - oprijem v hitrih in počasnih ovinkih: na meji naj najprej popusti prednja os (podkrmarjenje, 5.4); pri avtih s pogonom zadaj in pri nižji pomoči naj plin v ovinku rep zmerno zasuče (7);
    - zaviranje s 100 km/h in v ovinek: z ABS-om (Visoka, Srednja) naj avto ostane voden; pri Nizka naj kolesa za trenutek blokirajo in avto podaljša pot;
    - pomoč pri driftu: isti ovinek pri Nizka, Srednja in Visoka, v slogu Običajen in Drseč; stopnje naj se jasno razlikujejo, Nizka naj dovoli največ zdrsa, Visoka naj ga ujame;
-   - podlage: robnik skoraj kot asfalt, trava in pesek opazno manj oprijema, prehodi brez sunka; zaviranje na travi (znana težava 3);
-   - tekmeci v dirki: ali zapeljejo s ceste, se zaletavajo ali obstanejo (znana težava 1).
+   - podlage: robnik skoraj kot asfalt, trava in pesek opazno manj oprijema, prehodi brez sunka; zaviranje na travi (znana težava 4);
+   - tekmeci v dirki: z novo fiziko na suhem vozijo lasten profil (9); ali vozijo čisto, kako vozijo v gneči in kako blizu sledijo avtu spredaj; avtopilot in Samodejno zaviranje vozita profil dirke, zato lahko v ovinek pripeljeta prehitro (znana težava 1).
 6. **Primerjava s Klasično:** iste vožnje s fiziko Klasična (velja od naslednje dirke); pričakovano so z novo fiziko krogi daljši, ker je oprijem bližje resničnemu (5.1, 6.1).
 7. **Rekordi** se shranijo ločeno po fiziki; rekordov ne brišite, ker so podlaga za primerjavo.
 
 ## 13. Kako ponoviti meritve in teste
 
-Vsi ukazi tečejo v korenu repozitorija na veji `physics-test-v1`. Meritve »prej« tečejo z istim orodjem na kopiji `main` (spremenljivka `GAME_ROOT`). Orodje mora za `--krogiIz` dobiti nestisnjeno datoteko.
+Vsi ukazi tečejo v korenu repozitorija na veji `physics-test-v1` (commit d1ceff4). Meritve »prej« tečejo z istim orodjem na kopiji `main` (commit 38626f2), meritve »brez« (nova fizika brez profila tekmecev iz 9) pa na kopiji commita b285196; kopijo izbere spremenljivka `GAME_ROOT`. Orodje `v1-meritve.js` mora za `--krogiIz` dobiti nestisnjeno datoteko, `v1-tekmeci.js` in `v1-primerjava.js` bereta tudi stisnjene. Z `--vzporedno 4` orodji delo razdelita na štiri hkratne procese (`v1-meritve.js` po avtih) in dele združita v istem vrstnem redu. Spodnji ukazi so tisti, s katerimi so nastale datoteke v `docs/nova-v1/`; razlikujejo se le poti do datotek: za `--krogiIz` sem podal prej shranjeni datoteki A iz `docs/nova-v1/surovo/`, ki se s ponovljenima meritvama A ujemata v vseh izmerjenih vrednostih (razlikuje se samo opis pogojev), izvoze pa sem naredil iz shranjenih surovih datotek.
+
+Meritve igralca in dirk (5–9):
 
 ```text
 git worktree add ../main-38626f2 38626f2
-GAME_ROOT=../main-38626f2 node tools/nova/v1-meritve.js A-prej.json --oznaka prej --del ravnina,krogi,tipke,drsenje,enakost,flota --vzporedno 4
+git worktree add ../brez-b285196 b285196
 node tools/nova/v1-meritve.js A-potem.json --oznaka potem --del ravnina,krogi,tipke,drsenje,enakost,flota --vzporedno 4
-GAME_ROOT=../main-38626f2 node tools/nova/v1-meritve.js B-prej.json --oznaka prej --del ai,aiVec --krogiIz A-prej.json
-node tools/nova/v1-meritve.js B-potem.json --oznaka potem --del ai,aiVec --krogiIz A-potem.json
-node tools/nova/v1-meritve.js D-stari.json --oznaka stari --stari --del ravnina,krogi,enakost
+GAME_ROOT=../main-38626f2 node tools/nova/v1-meritve.js A-prej.json --oznaka prej --del ravnina,krogi,tipke,drsenje,enakost,flota --vzporedno 4
+node tools/nova/v1-meritve.js B-potem.json --oznaka potem --del ai,aiVec --krogiIz A-potem.json --vzporedno 4
+GAME_ROOT=../brez-b285196 node tools/nova/v1-meritve.js B-brez.json --oznaka brez --del ai,aiVec --krogiIz A-potem.json --vzporedno 4
+GAME_ROOT=../main-38626f2 node tools/nova/v1-meritve.js B-prej.json --oznaka prej --del ai,aiVec --krogiIz A-prej.json --vzporedno 4
+node tools/nova/v1-meritve.js D-stari.json --oznaka stari --stari --del ravnina,krogi,enakost,ai,aiVec --krogiIz A-prej.json --vzporedno 4
 node tools/nova/v1-primerjava.js --prej A-prej.json,B-prej.json --potem A-potem.json,B-potem.json --stari D-stari.json --izhod docs/nova-v1
+node tools/nova/v1-primerjava.js --prej B-prej.json --potem B-brez.json --izhod docs/nova-v1/brez-profila
 ```
 
-Izvoze iz shranjenih surovih datotek (brez novega merjenja) naredi zadnji ukaz s potmi do `docs/nova-v1/surovo/*.json.gz` (orodje bere stisnjene datoteke); za `--krogiIz` datoteko najprej razširite (`gunzip -k`). Surove datoteke hranijo commit, datum, različico Node in pogoje meritve.
+Preizkusi s tekmeci (9.3, 9.4; datoteke CSV v `docs/nova-v1/tekmeci/`):
 
-Testi:
+```text
+node tools/nova/v1-tekmeci.js skoda,dotiki,preizkus,krog,profil --razlicice vse --krogiIz A-potem.json --semena 0-6 --variante -,igr,brez --vzporedno 4 --json tekmeci-veja.json.gz --csv docs/nova-v1/tekmeci/veja
+GAME_ROOT=../brez-b285196 node tools/nova/v1-tekmeci.js skoda,dotiki --razlicice vse --krogiIz A-potem.json --vzporedno 4 --json tekmeci-brez.json.gz --csv docs/nova-v1/tekmeci/brez
+node tools/nova/v1-tekmeci.js skoda,dotiki --varianta brez --razlicice vse --krogiIz A-potem.json --vzporedno 4 --json tekmeci-brezVar.json.gz
+GAME_ROOT=../main-38626f2 node tools/nova/v1-tekmeci.js skoda,dotiki,preizkus,krog --razlicice vse --krogiIz A-prej.json --semena 0-6 --vzporedno 4 --json tekmeci-main.json.gz --csv docs/nova-v1/tekmeci/main
+```
+
+Izvoze iz shranjenih surovih datotek (brez novega merjenja) naredita oba ukaza `v1-primerjava.js`, če jima namesto novih datotek podate datoteke iz `docs/nova-v1/surovo/` (npr. `docs/nova-v1/surovo/A-prej.json.gz`); preizkusom s tekmeci lahko za `--krogiIz` podate kar `docs/nova-v1/surovo/A-potem.json.gz` ali `A-prej.json.gz`, orodju `v1-meritve.js` pa datoteko najprej razširite (`gunzip -k`). Surove datoteke hranijo commit, datum, različico Node in pogoje meritve.
+
+Testi (10.1–10.3):
 
 ```text
 npm run test:related
 node tests/nova1.test.js
 node tests/nova1-varovalo.test.js
+node tests/golden.test.js
+node tests/races.test.js
 node tests/nova.test.js
 node tests/cisterna.test.js
 node tests/zrcalni.test.js
-node tests/golden.test.js
-node tests/browser/perf.test.mjs
+node tests/shards.test.js
+node tests/oblika-avta.test.js
+node tools/stamp.js --check
 node tests/browser/nova.test.mjs
+node tests/browser/cisterna.test.mjs
+node tests/browser/zrcalni.test.mjs
+node tests/browser/repro.test.mjs
+node tests/browser/padec.test.mjs
+(cd ../main-38626f2 && node tests/nova.test.js)
+(cd ../brez-b285196 && node tests/nova.test.js)
+(cd ../brez-b285196 && node tests/zrcalni.test.js)
 ```
 
-Reference (`tests/golden/*.json`) se s kodo veje nikoli ne posodabljajo z `--update`: razlika pomeni spremembo vedenja, ki jo je treba pojasniti. Referenca varovala se posname samo s kodo `main` (3).
+Zmogljivost (10.4):
+
+```text
+node tests/browser/perf.test.mjs
+GAME_ROOT=../main-38626f2 PERF_ONLY=gneca node tests/browser/perf.test.mjs
+```
+
+Zmogljivost z novo fiziko sem meril z začasno kopijo `tests/browser/perf.test.mjs` zunaj repozitorija, v kateri nastavitve testa (`SHAKE`) dobijo še `phys: 'nova'`, zapis referenc pa je izklopljen; tekla je s `PERF_ONLY=jezero,spa101`, za `main` še z `GAME_ROOT=../main-38626f2`. Diagnostični zagoni Jezera so tekli na kopiji z dodanimi izpisi po vzorcih. Meritvi v Node iz 10.4 (avti na korak na Spa, cena koraka) sem naredil z začasnima skriptama zunaj repozitorija; pogoji so opisani v 10.4. Teh kopij in skript ter dnevnikov testov ni v repozitoriju; številke v 10 so prepisane iz dnevnikov.
+
+Reference (`tests/golden/*.json`) se s kodo veje nikoli ne posodabljajo z `--update`: razlika pomeni spremembo vedenja, ki jo je treba pojasniti. Referenca varovala se posname samo s kodo `main` (3). Kopiji na koncu odstranite z `git worktree remove ../main-38626f2` in `git worktree remove ../brez-b285196`.
 
 ## 14. Priporočila za naslednjo fazo
 
-1. **Profil tekmecev za novo fiziko na suhem** (potrebna je vaša odobritev): hitrostni profil tekmecev (`Race._prof`) za novo fiziko izpeljati iz izmerjenega oprijema po razredih (`kL`, `kB`, kot v poskusu `profilVseh`), nato zagnati štiri preizkuse s tekmeci in zrcalni test, ponoviti meritve dirk in na podlagi teh določiti novo merilo kroga avtopilota (10.2, št. 13). Klasična fizika, dež, sneg in led naj ostanejo nespremenjeni.
-2. **Zaviranje na travi** (odobritev in vir): manjši vzdolžni oprijem ali manjši upor trave pri zaviranju za novi model, s pazljivostjo do obstoječih razmerij podlag (8).
-3. **Fino nastavljanje gum:** KAZE RS v pas, TIGER GT in FORMULA ORKAN s podtlakom v pas pri vseh hitrostih; zdrs ABS-a pri slick gumah; prenihaj zasuka pri PICO TURBO in TITAN; zaviranje priklopnikov pri Nizka (5, 10.1).
-4. **Cena koraka in zmogljivost:** optimizirati `Car._nova1` (manj ponovljenih izračunov na kolo) in ponoviti test zmogljivosti z novo fiziko po prilagoditvi profila tekmecev (10.4).
-5. **Pomoč pri driftu:** bolj ločiti Srednja in Visoka pri FF in tovornjakih v slogu Drseč, umiriti FORMULA ORKAN in VORTEX 4WD pri Nizka, Visoka pri FORMULA ORKAN in VORTEX 4WD malo nad 12° (7).
-6. **Ročna potrditev občutka** po postopku v 12, z zapisom časov in opažanj za vsak avto.
-7. **Rekordi** nove fizike: odločitev, ali stare rekorde nove fizike označiti kot neprimerljive (odobritev; nič se ne briše).
-8. **Ob morebitni združitvi** posodobiti razdelek »Fizika vožnje« v `docs/igra.md` in opis v meniju.
+Ničesar od tega nisem naredil. Vsak predlog, ki spremeni igro (AI, profile, fiziko ali merila testov), potrebuje vašo odobritev.
+
+1. **Igralčeve pomoči z novo fiziko na suhem** (najpomembnejše): lasten profil igralčevega avta iz gum in zavor novega modela (`nv1Prof`, kot pri tekmecih), ki bi ga uporabljali avtopilot, boksni avtopilot, Samodejno zaviranje in leteči start; v orodju je to različica `igr` (9.5, predlog 1). Pred odločitvijo bi preizkusil še Samodejno zaviranje in spletno dirko, po spremembi pa ponovno izmeril dirke (9.2, 9.3), preizkuse s tekmeci (9.4) in kroge avtopilota v 6. razdelku.
+2. **Merili preverb v `tests/nova.test.js`:** za krog avtopilota na Bathurstu najprej izmeriti najhitrejši čisti krog z novim modelom, nato odločitev, ali preverba ostane rdeča kot znano odstopanje ali se njeno merilo spremeni (9.5, predlog 2); o merilu dotikov na Spa odločiti, ko bosta izmerjena predlog 1 in sledenje avtu spredaj (10.3).
+3. **Tekmeci:** meritve sledenja avtu spredaj (stiki nos v rep na Spa), deleža meje za avte s krili (FORMULA ORKAN) in prednosti čistega igralca (nižji `NV1.aiLat`), dopolnitev orodja pri vzdolžnem razmiku ob stiku; spremembe AI šele po meritvah (9.5, predlogi 3–6).
+4. **Zmogljivost:** optimizirati korak novega modela (`Car._nova1`, na avto 1,8- do 1,9-krat dražji od dosedanjega) in nato ponoviti test zmogljivosti z novo fiziko; cilj sta preverbi, ki sta zdaj čez mejo (oglišča na Jezeru, avti na korak fizike na Spa s 101 avtom; 10.4). Gnečo na Spa, ki je v testu zmogljivosti rdeča tudi na `main` in da dva izida, naj pregleda seja, ki skrbi za `main`, ker ni posledica te veje (10.4).
+5. **Zaviranje na travi** (odobritev in vir): manjši vzdolžni oprijem ali manjši upor trave pri zaviranju za novi model, s pazljivostjo do obstoječih razmerij podlag (8).
+6. **Fino nastavljanje gum:** KAZE RS v pas, TIGER GT in FORMULA ORKAN s podtlakom v pas pri vseh hitrostih; zdrs ABS-a pri slick gumah; prenihaj zasuka pri PICO TURBO in TITAN; zaviranje priklopnikov pri Nizka (5, 10.1).
+7. **Enakomernost krogov z motnjo:** preizkus, ki loči razlagi iz 6.3: vožnje z motnjo ponoviti z mrežo iskanja profila, razširjeno tako, da najboljši čisti profil prej ni na njenem robu, na tipkah pa še s pomočjo Srednja.
+8. **Pomoč pri driftu:** bolj ločiti Srednja in Visoka pri FF in tovornjakih v slogu Drseč, umiriti FORMULA ORKAN in VORTEX 4WD pri Nizka, Visoka pri FORMULA ORKAN in VORTEX 4WD malo nad 12° (7).
+9. **Ročna potrditev občutka** po postopku v 12, z zapisom časov in opažanj za vsak avto.
+10. **Rekordi** nove fizike: odločitev, ali stare rekorde nove fizike označiti kot neprimerljive (odobritev; nič se ne briše).
+11. **Ob morebitni združitvi** posodobiti razdelek »Fizika vožnje« v `docs/igra.md` in opis v meniju.
 
 ## 15. Viri in utemeljitve
 
@@ -1404,66 +1717,66 @@ Reference (`tests/golden/*.json`) se s kodo veje nikoli ne posodabljajo z `--upd
 
 | vozilo | proga | varianta | prej: igralec / AI | prej: igralec − AI | potem: igralec / AI | potem: igralec − AI | prej / potem: mesto | potem AI: končalo, odstopi, zid, izven 4 (s) |
 |---|---|---|---|---:|---|---:|---|---|
-| pico | jezero | osnova | 46,31 / 46,44 | −0,13 s (−0,3 %) | 76,98 / 70,71 | +6,27 s (+8,9 %) | 4 / 8 | 7/7, 0, 456, 1161 |
-| pico | toskana | osnova | 45,55 / 45,62 | −0,07 s (−0,2 %) | 70,62 / 60,19 | +10,43 s (+17,3 %) | 5 / 8 | 7/7, 0, 251, 511 |
-| kaze | jezero | osnova | 46,04 / 46,34 | −0,30 s (−0,6 %) | 77,69 / 70,64 | +7,05 s (+10,0 %) | 4 / 8 | 7/7, 0, 456, 1182 |
-| kaze | toskana | osnova | 45,25 / 45,61 | −0,36 s (−0,8 %) | 64,07 / 60,75 | +3,32 s (+5,5 %) | 4 / 7 | 7/7, 0, 322, 594 |
-| vortex | jezero | osnova | 45,59 / 46,23 | −0,64 s (−1,4 %) | 73,74 / 74,16 | −0,42 s (−0,6 %) | 2 / 3 | 7/7, 0, 585, 1373 |
-| vortex | toskana | osnova | 44,47 / 45,35 | −0,88 s (−1,9 %) | 61,76 / 62,41 | −0,65 s (−1,0 %) | 2 / 6 | 7/7, 0, 343, 630 |
-| tiger | jezero | osnova | 42,56 / 43,09 | −0,53 s (−1,2 %) | 50,67 / 47,49 | +3,18 s (+6,7 %) | 3 / 8 | 7/7, 0, 13, 55 |
-| tiger | toskana | osnova | 42,32 / 42,80 | −0,48 s (−1,1 %) | 49,27 / 47,98 | +1,29 s (+2,7 %) | 3 / 8 | 7/7, 0, 39, 69 |
-| formula | jezero | osnova | 40,17 / 40,49 | −0,32 s (−0,8 %) | 40,88 / 41,10 | −0,22 s (−0,5 %) | 3 / 4 | 7/7, 0, 0, 0 |
-| formula | toskana | osnova | 40,84 / 41,33 | −0,49 s (−1,2 %) | 41,64 / 41,99 | −0,35 s (−0,8 %) | 3 / 4 | 7/7, 0, 0, 0 |
-| titan | jezero | osnova | 56,97 / 57,32 | −0,35 s (−0,6 %) | 109,94 / 105,55 | +4,39 s (+4,2 %) | 4 / 4 | 4/7, 3, 375, 4934 |
-| titan | toskana | osnova | 56,17 / 56,26 | −0,09 s (−0,2 %) | 79,99 / 69,99 | +10,00 s (+14,3 %) | 5 / 8 | 7/7, 0, 175, 395 |
-| pico | jezero | cistIgralec | 42,87 / 45,37 | −2,50 s (−5,5 %) | 59,95 / 74,08 | −14,13 s (−19,1 %) | 1 / 1 | 7/7, 0, 625, 1425 |
-| pico | toskana | cistIgralec | 41,87 / 44,53 | −2,66 s (−6,0 %) | 58,67 / 62,06 | −3,39 s (−5,5 %) | 1 / 5 | 7/7, 0, 342, 611 |
-| kaze | jezero | cistIgralec | 43,46 / 45,61 | −2,15 s (−4,7 %) | 57,59 / 74,24 | −16,65 s (−22,4 %) | 1 / 1 | 7/7, 0, 632, 1475 |
-| kaze | toskana | cistIgralec | 42,83 / 44,71 | −1,88 s (−4,2 %) | 58,02 / 63,40 | −5,38 s (−8,5 %) | 1 / 1 | 7/7, 0, 444, 737 |
-| vortex | jezero | cistIgralec | 42,30 / 45,38 | −3,08 s (−6,8 %) | 55,61 / 74,02 | −18,41 s (−24,9 %) | 1 / 1 | 7/7, 0, 625, 1430 |
-| vortex | toskana | cistIgralec | 40,98 / 44,41 | −3,43 s (−7,7 %) | 53,14 / 63,30 | −10,16 s (−16,1 %) | 1 / 1 | 7/7, 0, 487, 735 |
-| tiger | jezero | cistIgralec | 38,86 / 42,05 | −3,19 s (−7,6 %) | 47,08 / 47,76 | −0,68 s (−1,4 %) | 1 / 4 | 7/7, 0, 9, 33 |
-| tiger | toskana | cistIgralec | 38,49 / 42,04 | −3,55 s (−8,4 %) | 45,92 / 48,94 | −3,02 s (−6,2 %) | 1 / 2 | 7/7, 0, 47, 94 |
-| formula | jezero | cistIgralec | 35,26 / 39,76 | −4,50 s (−11,3 %) | 40,71 / 40,98 | −0,27 s (−0,7 %) | 1 / 4 | 7/7, 0, 0, 0 |
-| formula | toskana | cistIgralec | 36,50 / 40,29 | −3,79 s (−9,4 %) | 41,89 / 42,02 | −0,13 s (−0,3 %) | 1 / 4 | 7/7, 0, 0, 0 |
-| titan | jezero | cistIgralec | 51,72 / 56,05 | −4,33 s (−7,7 %) | 66,48 / 101,09 | −34,61 s (−34,2 %) | 1 / 1 | 3/7, 4, 486, 6388 |
-| titan | toskana | cistIgralec | 50,34 / 54,71 | −4,37 s (−8,0 %) | 69,60 / 73,02 | −3,42 s (−4,7 %) | 1 / 2 | 7/7, 0, 279, 546 |
-| pico | jezero | profilVseh | 43,31 / 43,50 | −0,19 s (−0,4 %) | 60,80 / 60,52 | +0,28 s (+0,5 %) | 5 / 6 | 7/7, 0, 2, 8 |
-| pico | toskana | profilVseh | 42,45 / 42,43 | +0,02 s (0,0 %) | 58,42 / 57,96 | +0,46 s (+0,8 %) | 4 / 6 | 7/7, 0, 0, 0 |
-| kaze | jezero | profilVseh | 44,00 / 43,70 | +0,30 s (+0,7 %) | 58,74 / 58,99 | −0,25 s (−0,4 %) | 8 / 6 | 7/7, 0, 0, 1 |
-| kaze | toskana | profilVseh | 42,64 / 42,41 | +0,23 s (+0,5 %) | 56,77 / 56,55 | +0,22 s (+0,4 %) | 6 / 7 | 7/7, 0, 22, 30 |
-| vortex | jezero | profilVseh | 43,02 / 43,17 | −0,15 s (−0,3 %) | 59,34 / 58,64 | +0,70 s (+1,2 %) | 3 / 4 | 7/7, 0, 11, 44 |
-| vortex | toskana | profilVseh | 42,08 / 42,47 | −0,39 s (−0,9 %) | 54,08 / 55,70 | −1,62 s (−2,9 %) | 3 / 4 | 7/7, 0, 10, 46 |
-| tiger | jezero | profilVseh | 38,70 / 39,21 | −0,51 s (−1,3 %) | 47,40 / 47,37 | +0,03 s (+0,1 %) | 3 / 4 | 7/7, 0, 5, 16 |
-| tiger | toskana | profilVseh | 39,14 / 39,36 | −0,22 s (−0,6 %) | 46,02 / 46,21 | −0,19 s (−0,4 %) | 4 / 4 | 7/7, 0, 0, 0 |
-| formula | jezero | profilVseh | 35,70 / 35,92 | −0,22 s (−0,6 %) | 40,77 / 40,96 | −0,19 s (−0,5 %) | 4 / 4 | 7/7, 0, 3, 6 |
-| formula | toskana | profilVseh | 37,57 / 37,89 | −0,32 s (−0,8 %) | 40,55 / 40,67 | −0,12 s (−0,3 %) | 4 / 4 | 7/7, 0, 0, 0 |
-| titan | jezero | profilVseh | 52,91 / 52,94 | −0,03 s (−0,1 %) | 67,65 / 68,07 | −0,42 s (−0,6 %) | 6 / 4 | 7/7, 0, 7, 20 |
-| titan | toskana | profilVseh | 51,17 / 51,45 | −0,28 s (−0,5 %) | 64,67 / 65,16 | −0,49 s (−0,8 %) | 4 / 4 | 7/7, 0, 0, 2 |
-| pico | jezero | lahka | 45,17 / 48,91 | −3,74 s (−7,6 %) | 76,99 / 57,17 | +19,82 s (+34,7 %) | 1 / 8 | 7/7, 0, 10, 33 |
-| pico | toskana | lahka | 44,01 / 48,14 | −4,13 s (−8,6 %) | 68,99 / 56,29 | +12,70 s (+22,6 %) | 1 / 8 | 7/7, 0, 0, 0 |
-| kaze | jezero | lahka | 45,13 / 48,93 | −3,80 s (−7,8 %) | 77,46 / 57,98 | +19,48 s (+33,6 %) | 1 / 8 | 7/7, 0, 14, 49 |
-| kaze | toskana | lahka | 44,24 / 48,20 | −3,96 s (−8,2 %) | 64,27 / 56,03 | +8,24 s (+14,7 %) | 1 / 8 | 7/7, 0, 1, 2 |
-| vortex | jezero | lahka | 44,51 / 48,87 | −4,36 s (−8,9 %) | 67,56 / 60,39 | +7,17 s (+11,9 %) | 1 / 7 | 7/7, 0, 91, 263 |
-| vortex | toskana | lahka | 43,39 / 48,11 | −4,72 s (−9,8 %) | 61,84 / 56,08 | +5,76 s (+10,3 %) | 1 / 8 | 7/7, 0, 8, 14 |
-| tiger | jezero | lahka | 41,53 / 45,51 | −3,98 s (−8,7 %) | 51,41 / 50,05 | +1,36 s (+2,7 %) | 1 / 8 | 7/7, 0, 0, 0 |
-| tiger | toskana | lahka | 41,40 / 45,58 | −4,18 s (−9,2 %) | 54,07 / 49,02 | +5,05 s (+10,3 %) | 1 / 8 | 7/7, 0, 2, 2 |
-| formula | jezero | lahka | 39,25 / 43,01 | −3,76 s (−8,7 %) | 40,16 / 43,00 | −2,84 s (−6,6 %) | 1 / 1 | 7/7, 0, 0, 0 |
-| formula | toskana | lahka | 39,78 / 43,69 | −3,91 s (−8,9 %) | 40,75 / 43,96 | −3,21 s (−7,3 %) | 1 / 1 | 7/7, 0, 0, 0 |
-| titan | jezero | lahka | 55,45 / 60,31 | −4,86 s (−8,1 %) | 87,00 / 66,93 | +20,07 s (+30,0 %) | 1 / 8 | 7/7, 0, 8, 42 |
-| titan | toskana | lahka | 54,34 / 59,03 | −4,69 s (−7,9 %) | 79,48 / 65,32 | +14,16 s (+21,7 %) | 1 / 8 | 7/7, 0, 2, 2 |
-| pico | jezero | tezka | 45,29 / 44,50 | +0,79 s (+1,8 %) | 81,16 / 75,68 | +5,48 s (+7,2 %) | 8 / 8 | 7/7, 0, 647, 1527 |
-| pico | toskana | tezka | 44,47 / 43,57 | +0,90 s (+2,1 %) | 70,79 / 67,50 | +3,29 s (+4,9 %) | 8 / 7 | 7/7, 0, 664, 1021 |
-| kaze | jezero | tezka | 45,14 / 44,46 | +0,68 s (+1,5 %) | 79,93 / 74,89 | +5,04 s (+6,7 %) | 7 / 8 | 7/7, 0, 639, 1520 |
-| kaze | toskana | tezka | 44,56 / 43,51 | +1,05 s (+2,4 %) | 67,24 / 66,97 | +0,27 s (+0,4 %) | 8 / 6 | 7/7, 0, 666, 1037 |
-| vortex | jezero | tezka | 44,56 / 44,46 | +0,10 s (+0,2 %) | 69,59 / 74,91 | −5,32 s (−7,1 %) | 6 / 3 | 7/7, 0, 633, 1453 |
-| vortex | toskana | tezka | 44,49 / 43,68 | +0,81 s (+1,9 %) | 62,66 / 67,65 | −4,99 s (−7,4 %) | 7 / 1 | 7/7, 0, 634, 1001 |
-| tiger | jezero | tezka | 41,85 / 40,89 | +0,96 s (+2,3 %) | 52,83 / 69,89 | −17,06 s (−24,4 %) | 8 / 1 | 5/7, 2, 359, 3437 |
-| tiger | toskana | tezka | 41,80 / 40,92 | +0,88 s (+2,2 %) | 51,27 / 53,92 | −2,65 s (−4,9 %) | 8 / 2 | 7/7, 0, 163, 358 |
-| formula | jezero | tezka | 39,51 / 38,55 | +0,96 s (+2,5 %) | 41,12 / 40,57 | +0,55 s (+1,4 %) | 8 / 8 | 7/7, 0, 1, 3 |
-| formula | toskana | tezka | 40,21 / 39,25 | +0,96 s (+2,4 %) | 41,76 / 41,93 | −0,17 s (−0,4 %) | 8 / 5 | 7/7, 0, 16, 45 |
-| titan | jezero | tezka | 55,47 / 54,83 | +0,64 s (+1,2 %) | 87,71 / 114,31 | −26,60 s (−23,3 %) | 6 / 1 | 5/7, 2, 945, 5179 |
-| titan | toskana | tezka | 54,38 / 53,51 | +0,87 s (+1,6 %) | 86,50 / 82,41 | +4,09 s (+5,0 %) | 7 / 4 | 3/7, 4, 563, 5615 |
+| pico | jezero | osnova | 46,31 / 46,44 | −0,13 s (−0,3 %) | 76,88 / 63,11 | +13,77 s (+21,8 %) | 4 / 8 | 7/7, 0, 0, 2 |
+| pico | toskana | osnova | 45,55 / 45,62 | −0,07 s (−0,2 %) | 70,12 / 61,24 | +8,88 s (+14,5 %) | 5 / 8 | 7/7, 0, 0, 1 |
+| kaze | jezero | osnova | 46,04 / 46,34 | −0,30 s (−0,6 %) | 75,54 / 63,19 | +12,35 s (+19,5 %) | 4 / 8 | 7/7, 0, 2, 12 |
+| kaze | toskana | osnova | 45,25 / 45,61 | −0,36 s (−0,8 %) | 64,87 / 60,96 | +3,91 s (+6,4 %) | 4 / 8 | 7/7, 0, 3, 5 |
+| vortex | jezero | osnova | 45,59 / 46,23 | −0,64 s (−1,4 %) | 68,20 / 62,81 | +5,39 s (+8,6 %) | 2 / 8 | 7/7, 0, 0, 5 |
+| vortex | toskana | osnova | 44,47 / 45,35 | −0,88 s (−1,9 %) | 60,03 / 59,64 | +0,39 s (+0,7 %) | 2 / 4 | 7/7, 0, 1, 3 |
+| tiger | jezero | osnova | 42,56 / 43,09 | −0,53 s (−1,2 %) | 49,93 / 50,56 | −0,63 s (−1,2 %) | 3 / 2 | 7/7, 0, 0, 6 |
+| tiger | toskana | osnova | 42,32 / 42,80 | −0,48 s (−1,1 %) | 51,99 / 49,59 | +2,40 s (+4,8 %) | 3 / 8 | 7/7, 0, 0, 0 |
+| formula | jezero | osnova | 40,17 / 40,49 | −0,32 s (−0,8 %) | 40,16 / 44,13 | −3,97 s (−9,0 %) | 3 / 1 | 7/7, 0, 0, 0 |
+| formula | toskana | osnova | 40,84 / 41,33 | −0,49 s (−1,2 %) | 40,69 / 44,22 | −3,53 s (−8,0 %) | 3 / 1 | 7/7, 0, 0, 0 |
+| titan | jezero | osnova | 56,97 / 57,32 | −0,35 s (−0,6 %) | 86,73 / 74,24 | +12,49 s (+16,8 %) | 4 / 8 | 7/7, 0, 0, 1 |
+| titan | toskana | osnova | 56,17 / 56,26 | −0,09 s (−0,2 %) | 77,73 / 71,83 | +5,90 s (+8,2 %) | 5 / 8 | 7/7, 0, 5, 8 |
+| pico | jezero | cistIgralec | 42,87 / 45,37 | −2,50 s (−5,5 %) | 61,84 / 61,93 | −0,09 s (−0,1 %) | 1 / 6 | 7/7, 0, 0, 0 |
+| pico | toskana | cistIgralec | 41,87 / 44,53 | −2,66 s (−6,0 %) | 60,23 / 59,76 | +0,47 s (+0,8 %) | 1 / 6 | 7/7, 0, 0, 0 |
+| kaze | jezero | cistIgralec | 43,46 / 45,61 | −2,15 s (−4,7 %) | 57,71 / 60,03 | −2,32 s (−3,9 %) | 1 / 2 | 7/7, 0, 0, 0 |
+| kaze | toskana | cistIgralec | 42,83 / 44,71 | −1,88 s (−4,2 %) | 57,97 / 58,82 | −0,85 s (−1,4 %) | 1 / 3 | 7/7, 0, 0, 0 |
+| vortex | jezero | cistIgralec | 42,30 / 45,38 | −3,08 s (−6,8 %) | 56,66 / 60,09 | −3,43 s (−5,7 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| vortex | toskana | cistIgralec | 40,98 / 44,41 | −3,43 s (−7,7 %) | 53,00 / 57,73 | −4,73 s (−8,2 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| tiger | jezero | cistIgralec | 38,86 / 42,05 | −3,19 s (−7,6 %) | 46,36 / 49,27 | −2,91 s (−5,9 %) | 1 / 1 | 7/7, 0, 0, 1 |
+| tiger | toskana | cistIgralec | 38,49 / 42,04 | −3,55 s (−8,4 %) | 45,35 / 48,53 | −3,18 s (−6,6 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| formula | jezero | cistIgralec | 35,26 / 39,76 | −4,50 s (−11,3 %) | 40,08 / 44,17 | −4,09 s (−9,3 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| formula | toskana | cistIgralec | 36,50 / 40,29 | −3,79 s (−9,4 %) | 39,73 / 43,93 | −4,20 s (−9,6 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| titan | jezero | cistIgralec | 51,72 / 56,05 | −4,33 s (−7,7 %) | 66,33 / 70,39 | −4,06 s (−5,8 %) | 1 / 1 | 7/7, 0, 0, 2 |
+| titan | toskana | cistIgralec | 50,34 / 54,71 | −4,37 s (−8,0 %) | 63,98 / 68,29 | −4,31 s (−6,3 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| pico | jezero | profilVseh | 43,31 / 43,50 | −0,19 s (−0,4 %) | 60,95 / 74,33 | −13,38 s (−18,0 %) | 5 / 1 | 7/7, 0, 0, 0 |
+| pico | toskana | profilVseh | 42,45 / 42,43 | +0,02 s (0,0 %) | 58,84 / 70,17 | −11,33 s (−16,1 %) | 4 / 1 | 7/7, 0, 0, 0 |
+| kaze | jezero | profilVseh | 44,00 / 43,70 | +0,30 s (+0,7 %) | 57,90 / 70,79 | −12,89 s (−18,2 %) | 8 / 1 | 7/7, 0, 0, 0 |
+| kaze | toskana | profilVseh | 42,64 / 42,41 | +0,23 s (+0,5 %) | 55,56 / 65,49 | −9,93 s (−15,2 %) | 6 / 1 | 7/7, 0, 0, 0 |
+| vortex | jezero | profilVseh | 43,02 / 43,17 | −0,15 s (−0,3 %) | 55,18 / 69,66 | −14,48 s (−20,8 %) | 3 / 1 | 7/7, 0, 0, 0 |
+| vortex | toskana | profilVseh | 42,08 / 42,47 | −0,39 s (−0,9 %) | 52,50 / 65,59 | −13,09 s (−20,0 %) | 3 / 1 | 7/7, 0, 0, 0 |
+| tiger | jezero | profilVseh | 38,70 / 39,21 | −0,51 s (−1,3 %) | 46,37 / 52,50 | −6,13 s (−11,7 %) | 3 / 1 | 7/7, 0, 0, 0 |
+| tiger | toskana | profilVseh | 39,14 / 39,36 | −0,22 s (−0,6 %) | 45,66 / 51,55 | −5,89 s (−11,4 %) | 4 / 1 | 7/7, 0, 0, 0 |
+| formula | jezero | profilVseh | 35,70 / 35,92 | −0,22 s (−0,6 %) | 40,09 / 43,78 | −3,69 s (−8,4 %) | 4 / 1 | 7/7, 0, 0, 0 |
+| formula | toskana | profilVseh | 37,57 / 37,89 | −0,32 s (−0,8 %) | 39,63 / 43,41 | −3,78 s (−8,7 %) | 4 / 1 | 7/7, 0, 0, 0 |
+| titan | jezero | profilVseh | 52,91 / 52,94 | −0,03 s (−0,1 %) | 66,85 / 83,87 | −17,02 s (−20,3 %) | 6 / 1 | 7/7, 0, 0, 0 |
+| titan | toskana | profilVseh | 51,17 / 51,45 | −0,28 s (−0,5 %) | 63,98 / 77,39 | −13,41 s (−17,3 %) | 4 / 1 | 7/7, 0, 0, 0 |
+| pico | jezero | lahka | 45,17 / 48,91 | −3,74 s (−7,6 %) | 77,01 / 69,94 | +7,07 s (+10,1 %) | 1 / 8 | 7/7, 0, 0, 5 |
+| pico | toskana | lahka | 44,01 / 48,14 | −4,13 s (−8,6 %) | 69,29 / 66,89 | +2,40 s (+3,6 %) | 1 / 6 | 7/7, 0, 0, 1 |
+| kaze | jezero | lahka | 45,13 / 48,93 | −3,80 s (−7,8 %) | 75,82 / 69,82 | +6,00 s (+8,6 %) | 1 / 8 | 7/7, 0, 4, 21 |
+| kaze | toskana | lahka | 44,24 / 48,20 | −3,96 s (−8,2 %) | 64,08 / 64,71 | −0,63 s (−1,0 %) | 1 / 2 | 7/7, 0, 1, 1 |
+| vortex | jezero | lahka | 44,51 / 48,87 | −4,36 s (−8,9 %) | 66,90 / 67,19 | −0,29 s (−0,4 %) | 1 / 6 | 7/7, 0, 0, 4 |
+| vortex | toskana | lahka | 43,39 / 48,11 | −4,72 s (−9,8 %) | 82,10 / 66,54 | +15,56 s (+23,4 %) | 1 / 8 | 7/7, 0, 2, 0 |
+| tiger | jezero | lahka | 41,53 / 45,51 | −3,98 s (−8,7 %) | 49,96 / 53,62 | −3,66 s (−6,8 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| tiger | toskana | lahka | 41,40 / 45,58 | −4,18 s (−9,2 %) | 48,38 / 52,71 | −4,33 s (−8,2 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| formula | jezero | lahka | 39,25 / 43,01 | −3,76 s (−8,7 %) | 40,16 / 48,14 | −7,98 s (−16,6 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| formula | toskana | lahka | 39,78 / 43,69 | −3,91 s (−8,9 %) | 40,68 / 48,14 | −7,46 s (−15,5 %) | 1 / 1 | 7/7, 0, 0, 0 |
+| titan | jezero | lahka | 55,45 / 60,31 | −4,86 s (−8,1 %) | 87,10 / 81,66 | +5,44 s (+6,7 %) | 1 / 8 | 7/7, 0, 0, 4 |
+| titan | toskana | lahka | 54,34 / 59,03 | −4,69 s (−7,9 %) | 78,32 / 76,45 | +1,87 s (+2,4 %) | 1 / 7 | 7/7, 0, 0, 0 |
+| pico | jezero | tezka | 45,29 / 44,50 | +0,79 s (+1,8 %) | 76,59 / 59,61 | +16,98 s (+28,5 %) | 8 / 8 | 7/7, 0, 2, 21 |
+| pico | toskana | tezka | 44,47 / 43,57 | +0,90 s (+2,1 %) | 68,80 / 56,20 | +12,60 s (+22,4 %) | 8 / 8 | 7/7, 0, 4, 3 |
+| kaze | jezero | tezka | 45,14 / 44,46 | +0,68 s (+1,5 %) | 77,41 / 59,43 | +17,98 s (+30,3 %) | 7 / 8 | 7/7, 0, 4, 9 |
+| kaze | toskana | tezka | 44,56 / 43,51 | +1,05 s (+2,4 %) | 63,65 / 56,09 | +7,56 s (+13,5 %) | 8 / 8 | 7/7, 0, 0, 0 |
+| vortex | jezero | tezka | 44,56 / 44,46 | +0,10 s (+0,2 %) | 67,64 / 58,88 | +8,76 s (+14,9 %) | 6 / 8 | 7/7, 0, 4, 13 |
+| vortex | toskana | tezka | 44,49 / 43,68 | +0,81 s (+1,9 %) | 60,81 / 56,41 | +4,40 s (+7,8 %) | 7 / 7 | 7/7, 0, 0, 3 |
+| tiger | jezero | tezka | 41,85 / 40,89 | +0,96 s (+2,3 %) | 52,99 / 48,04 | +4,95 s (+10,3 %) | 8 / 8 | 7/7, 0, 0, 0 |
+| tiger | toskana | tezka | 41,80 / 40,92 | +0,88 s (+2,2 %) | 55,02 / 46,90 | +8,12 s (+17,3 %) | 8 / 8 | 7/7, 0, 0, 0 |
+| formula | jezero | tezka | 39,51 / 38,55 | +0,96 s (+2,5 %) | 40,25 / 42,75 | −2,50 s (−5,8 %) | 8 / 1 | 7/7, 0, 0, 0 |
+| formula | toskana | tezka | 40,21 / 39,25 | +0,96 s (+2,4 %) | 41,75 / 42,70 | −0,95 s (−2,2 %) | 8 / 1 | 7/7, 0, 0, 0 |
+| titan | jezero | tezka | 55,47 / 54,83 | +0,64 s (+1,2 %) | 88,16 / 68,93 | +19,23 s (+27,9 %) | 6 / 8 | 7/7, 0, 0, 1 |
+| titan | toskana | tezka | 54,38 / 53,51 | +0,87 s (+1,6 %) | 78,73 / 66,39 | +12,34 s (+18,6 %) | 7 / 8 | 7/7, 0, 0, 0 |
 
 Stolpec »zid« šteje stike z zidom (vsak nov stik se šteje enkrat).
 
@@ -1542,4 +1855,4 @@ Stolpec »zid« šteje stike z zidom (vsak nov stik se šteje enkrat).
 
 ### Stari model na veji proti `main`
 
-Primerjanih števil: 17030, razlik: 0 – stari model na veji da iste številke kot `main`.
+Primerjani deli: ravnina, enakost, krogi, ai. Primerjanih števil: 47522, razlik: 0 – stari model na veji da iste številke kot `main`.
