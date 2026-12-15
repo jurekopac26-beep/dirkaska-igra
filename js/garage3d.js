@@ -7016,13 +7016,20 @@ const Garage3D = (function () {
   // The bay's view (the user 15. 12.): every part there in its own colour's glowing outline, a numbered tag of that colour beside it
   // (garage.js bayTags), so what can be tapped is seen; a part tapped: it alone bright. Each kind of car its own bay (the parts and
   // their places): the small ones a turbo four across, the sports cars two turbos by a long engine, the big ones two batteries, the electric none of the engine's
-  const BAY = { g: null, spots: [['turbo', 0.55, 0.15], ['filter_zraka', 0.74, -0.42], ['akumulator', 0.3, -0.6], ['cip', 0.28, 0.58], ['vzmeti', 0.66, 0.74], ['vzmeti', 0.66, -0.74]],
-    lay: { sport: [['turbo', 0.6, 0.34], ['turbo', 0.6, -0.34], ['filter_zraka', 0.84, 0], ['akumulator', 0.24, 0.62], ['cip', 0.24, -0.6], ['vzmeti', 0.52, 0.78], ['vzmeti', 0.52, -0.78]],
-      big: [['turbo', 0.5, -0.3], ['filter_zraka', 0.3, 0.5], ['akumulator', 0.8, -0.56], ['akumulator', 0.8, -0.2], ['cip', 0.3, -0.6], ['vzmeti', 0.62, 0.78], ['vzmeti', 0.62, -0.78]],
-      ev: [['akumulator', 0.5, 0], ['cip', 0.3, 0.5], ['vzmeti', 0.66, 0.74], ['vzmeti', 0.66, -0.74]] },
+  // The bay full (the user 15. 12.: »prevec prazno«; N11): under the parts a floor and the engine's own things built once as one mesh
+  // (bayDecor: a ribbed engine cover with its bolts, an air cooler across by the hinge, strut towers and a brace between them, hoses,
+  // blue leads, bottles and their caps, rails, the lock's beam, a radiator with two fans at the front); only looked at, never tapped.
+  // The parts' places (t along from the hinge, across in halves of the bay's width) clear of them; dec: the cooler's half width
+  // (0 none), the cover's ends along and its half width, its slots along the car (a long engine) or across
+  const BAY = { g: null, mat: null, k: 1.1, spots: [['turbo', 0.62, 0.68], ['filter_zraka', 0.66, -0.68], ['akumulator', 0.3, -0.46], ['cip', 0.3, 0.46], ['vzmeti', 0.4, 0.82], ['vzmeti', 0.4, -0.82]],
+    lay: { sport: [['turbo', 0.62, 0.6], ['turbo', 0.62, -0.6], ['filter_zraka', 0.13, 0], ['akumulator', 0.16, 0.6], ['cip', 0.16, -0.6], ['vzmeti', 0.4, 0.84], ['vzmeti', 0.4, -0.84]],
+      big: [['turbo', 0.64, -0.66], ['filter_zraka', 0.64, 0.66], ['akumulator', 0.28, -0.3], ['akumulator', 0.28, -0.68], ['cip', 0.28, 0.46], ['vzmeti', 0.44, 0.84], ['vzmeti', 0.44, -0.84]],
+      ev: [['akumulator', 0.3, -0.46], ['cip', 0.3, 0.46], ['vzmeti', 0.42, 0.82], ['vzmeti', 0.42, -0.82]] },
+    dec: { small: { ic: 0.6, cov: [0.44, 0.8, 0.42] }, sport: { ic: 0, cov: [0.3, 0.8, 0.3], long: true }, big: { ic: 0.62, cov: [0.46, 0.8, 0.42] }, ev: { ic: 0, cov: [0.46, 0.8, 0.46], ev: true } },
     cat: { sportni: 'sport', super: 'sport', dirkalni: 'sport', teren: 'big', tovornjaki: 'big', posebni: 'big', elektricni: 'ev' },
     col: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 }, order: ['hauba', 'filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti'], hull: {} };
-  function baySpots(cv) { const M = cv.M || {}, k = M.snd && M.snd.kind === 'ev' ? 'ev' : BAY.cat[M.cat]; return (k && BAY.lay[k]) || BAY.spots; }
+  function bayKind(cv) { const M = cv.M || {}, k = M.snd && M.snd.kind === 'ev' ? 'ev' : BAY.cat[M.cat]; return k && BAY.lay[k] ? k : 'small'; }
+  function baySpots(cv) { return BAY.lay[bayKind(cv)] || BAY.spots; }
   // (a part's outline: its shapes once more, a little bigger, their back faces only in the part's colour, unlit)
   function bayHull(q, el) { const m = BAY.hull[el] || (BAY.hull[el] = new THREE.MeshBasicMaterial({ color: BAY.col[el] || 0xffffff, side: THREE.BackSide, toneMapped: false, fog: false }));
     const h = new THREE.Group(), t = 0.014; h.scale.set((q.hs.x + t) / q.hs.x, (q.hs.y + t) / q.hs.y, (q.hs.z + t) / q.hs.z);
@@ -7033,7 +7040,7 @@ const Garage3D = (function () {
     const r = renderer.domElement.getBoundingClientRect(), out = [], P = new V3(), pr = (el, i) => { P.project(camera); out.push({ el, i, n: BAY.order.indexOf(el) + 1, col: '#' + (BAY.col[el] || 0xffffff).toString(16).padStart(6, '0'), x: r.left + (P.x + 1) / 2 * r.width, y: r.top + (1 - P.y) / 2 * r.height }); };
     const b = cv.v.body, G = b.geometry, R = G.userData.ranges && G.userData.ranges.hood, rr = R && R.o, pa = G.attributes.position;
     if (rr && rr[1] > rr[0]) { const c = new V3(), v = new V3(); let n = 0; for (let i = rr[0]; i < rr[1]; i += 3) { c.add(v.fromBufferAttribute(pa, i)); n++; } b.updateMatrixWorld(); P.copy(c.multiplyScalar(1 / n)).applyMatrix4(b.matrixWorld); pr('hauba', 0); }
-    BAY.g.updateMatrixWorld(true); BAY.g.children.forEach((c, i) => { P.setFromMatrixPosition(c.matrixWorld); pr(c.userData.bayEl, i + 1); });
+    BAY.g.updateMatrixWorld(true); BAY.g.children.forEach((c, i) => { if (!c.userData.bayEl) return; P.setFromMatrixPosition(c.matrixWorld); pr(c.userData.bayEl, i + 1); });
     return out;
   }
   function springObj() {
@@ -7042,12 +7049,84 @@ const Garage3D = (function () {
     add(new THREE.CylinderGeometry(0.07, 0.07, 0.016, 18), PM.black, 0.075); add(new THREE.CylinderGeometry(0.014, 0.014, 0.17, 8), PM.chrome, 0);
     return { o: w, hs: new V3(0.07, 0.085, 0.07) };
   }
+  // (the bay's own things, one mesh, its corners coloured: u along from the hinge to the free edge, w across in halves of the width,
+  // y up from the bay's floor; sizes in metres)
+  function bayDecor(L, kind) {
+    const D = BAY.dec[kind] || BAY.dec.small, P = [], N = [], C = [], col = new THREE.Color(), m4 = new THREE.Matrix4(), eu = new THREE.Euler(), qn = new THREE.Quaternion(), one = new V3(1, 1, 1), up = new V3(0, 1, 0);
+    const len = Math.abs(L.fx - L.hx), zm = L.z, y0 = L.yb, hc = Math.max(0.07, Math.min(0.2, L.ye - L.yb - 0.05)), X = (u) => L.hx + (L.fx - L.hx) * u;
+    const raw = (g, c) => { const q = g.index ? g.toNonIndexed() : g; q.applyMatrix4(m4); col.setHex(c); const p = q.attributes.position.array, n = q.attributes.normal.array;
+      for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); N.push(n[i], n[i + 1], n[i + 2]); C.push(col.r, col.g, col.b); } g.dispose(); if (q !== g) q.dispose(); };
+    const at = (x, y, z, ry) => m4.compose(new V3(x, y, z), qn.setFromEuler(eu.set(0, ry || 0, 0)), one);
+    const box = (c, u, w, y, sx, h, sz, ry) => { at(X(u), y0 + y + h / 2, w * zm, ry); raw(new THREE.BoxGeometry(sx, h, sz), c); };
+    const cyl = (c, u, w, y, r, h, n, r2) => { at(X(u), y0 + y + h / 2, w * zm); raw(new THREE.CylinderGeometry(r2 != null ? r2 : r, r, h, n || 12), c); };
+    const bolt = (u, w, y, r) => cyl(0xc3c8cf, u, w, y, r || 0.011, 0.009, 6);
+    const pt = (a) => new V3(X(a[0]), y0 + a[2], a[1] * zm);
+    const tube = (c, pts, r) => { for (let i = 0; i + 1 < pts.length; i++) { const A = pt(pts[i]), B = pt(pts[i + 1]), d = B.clone().sub(A), l = d.length(); if (!(l > 1e-4)) continue;
+      m4.compose(A.clone().add(B).multiplyScalar(0.5), qn.setFromUnitVectors(up, d.normalize()), one); raw(new THREE.CylinderGeometry(r, r, l, 7), c);
+      if (i) { m4.compose(A, qn.identity(), one); raw(new THREE.IcosahedronGeometry(r * 1.08, 0), c); } } };
+    const S = { al: 0xb4bcc6, al2: 0x8b939d, dk: 0x3a3e46, dk2: 0x2c2f36, st: 0x5a606a, rub: 0x1d1f24, blue: 0x2f74ff, yel: 0xf2c61f, red: 0xd8342a, wht: 0xdfe4e8, or: 0xff7a1a };
+    const U = len, W2 = 2 * zm, lead = D.ev ? S.or : S.blue;
+    // the floor (no black holes), the rails along the wings with their bolts, the wall by the hinge, the lock's beam at the front
+    box(S.dk2, 0.5, 0, -0.02, U, 0.02, W2 * 0.985);
+    for (const s of [1, -1]) { box(S.st, 0.5, s * 0.945, 0, U * 0.97, 0.03, 0.09 * zm); for (let i = 0; i < 7; i++) bolt(0.08 + i * 0.14, s * 0.945, 0.03);
+      box(S.dk, 0.5, s * 0.87, 0, U * 0.9, 0.012, 0.03 * zm); }
+    box(S.dk, 0.02, 0, 0, 0.04 * U, hc * 0.7, W2 * 0.94); for (let i = 0; i < 9; i++) bolt(0.02, -0.8 + i * 0.2, hc * 0.7);
+    box(S.st, 0.84, 0, 0, 0.035 * U, 0.03, W2 * 0.94); for (let i = 0; i < 8; i++) bolt(0.84, -0.84 + i * 0.24, 0.03);
+    box(S.al, 0.84, 0, 0.03, 0.05 * U, 0.014, 0.1 * zm); box(S.yel, 0.84, 0.3, 0.03, 0.03 * U, 0.003, 0.16 * zm); box(S.wht, 0.84, -0.34, 0.03, 0.03 * U, 0.003, 0.12 * zm);
+    // the radiator at the front: its core with thin fins, two fans in their rings
+    box(S.rub, 0.925, 0, 0, 0.12 * U, 0.016, W2 * 0.86); for (let i = 0; i < 5; i++) box(S.st, 0.875 + i * 0.025, 0, 0.016, 0.005, 0.003, W2 * 0.84);
+    for (const s of [1, -1]) { const r = Math.min(0.055 * U, 0.4 * zm); cyl(S.dk, 0.925, s * 0.44, 0.016, r, 0.014, 20); cyl(0x16181c, 0.925, s * 0.44, 0.016, r * 0.86, 0.016, 20);
+      for (let i = 0; i < 3; i++) box(S.al2, 0.925, s * 0.44, 0.032, r * 1.6, 0.004, r * 0.34, i * Math.PI / 3); cyl(S.al, 0.925, s * 0.44, 0.032, r * 0.3, 0.012, 10); }
+    box(S.dk, 0.925, 0, 0.016, 0.1 * U, 0.01, 0.1 * zm);
+    // the air cooler across by the hinge: a bright core with fins, a tank at each end, its bolts
+    if (D.ic) { const w = D.ic, h = Math.min(0.05, hc * 0.5), n = Math.round(w * zm * 2 / 0.035);
+      box(S.al, 0.105, 0, 0.008, 0.11 * U, h, w * W2 * 0.5 * 2); for (let i = 1; i < n; i++) box(S.dk, 0.105, -w + i * 2 * w / n, 0.008 + h, 0.09 * U, 0.003, 0.008);
+      for (const s of [1, -1]) { box(S.al2, 0.105, s * (w + 0.05), 0.008, 0.12 * U, h + 0.006, 0.1 * zm); bolt(0.07, s * (w - 0.03), 0.008 + h); bolt(0.14, s * (w - 0.03), 0.008 + h); }
+      box(S.dk, 0.105, 0, 0, 0.13 * U, 0.008, (w + 0.1) * W2); }
+    // the engine's cover: slots, a row of bolts by each edge, the filler's cap, four coils with their leads to one loom
+    { const [u0, u1, wh] = D.cov, uc = (u0 + u1) / 2, du = (u1 - u0) * U, dz = wh * W2, h = Math.min(D.ev ? 0.035 : 0.085, hc * 0.6), n = D.long ? 6 : 7;
+      box(S.st, uc, 0, 0, du + 0.05, h * 0.5, dz + 0.05); box(S.al2, uc, 0, h * 0.5, du, h * 0.5, dz); box(S.al, uc, 0, h, du * 0.86, 0.008, dz * 0.9);
+      for (let i = 0; i < n; i++) { const f = (i + 0.5) / n - 0.5; if (D.long) box(S.dk2, uc + f * (u1 - u0) * 0.8, 0, h + 0.008, 0.016, 0.003, dz * 0.62); else box(S.dk2, uc, f * wh * 1.7, h + 0.008, du * 0.6, 0.003, 0.016); }
+      for (let i = 0; i < 6; i++) { const f = (i + 0.5) / 6 - 0.5; if (D.long) for (const s of [1, -1]) bolt(uc + f * (u1 - u0) * 0.9, s * wh * 0.94, h, 0.012); else { bolt(u0 + 0.02, f * wh * 1.9, h, 0.012); bolt(u1 - 0.02, f * wh * 1.9, h, 0.012); } }
+      for (const [a, b] of [[u0 + 0.02, 1], [u0 + 0.02, -1], [u1 - 0.02, 1], [u1 - 0.02, -1]]) bolt(a, b * wh * 0.95, h * 0.5, 0.015);
+      if (!D.ev) { cyl(S.yel, u0 + (u1 - u0) * 0.22, -wh * 0.62, h + 0.008, 0.03, 0.016, 12); cyl(S.rub, u0 + (u1 - u0) * 0.22, -wh * 0.62, h + 0.024, 0.014, 0.006, 6); }
+      const hub = [u1 + 0.035, wh * 0.98, 0.03];
+      for (let i = 0; i < 4; i++) { const f = (i + 0.5) / 4 - 0.5, cu = D.long ? uc + f * (u1 - u0) * 0.8 : u1 - 0.06, cw = D.long ? wh * 0.5 : f * wh * 1.5;
+        box(S.rub, cu, cw, h + 0.008, 0.035, 0.022, 0.035); box(lead, cu, cw, h + 0.03, 0.02, 0.008, 0.02);
+        tube(lead, [[cu, cw, h + 0.034], D.long ? [cu, wh * 1.08, h + 0.02] : [u1 + 0.03, cw, h * 0.6], hub], 0.008); }
+      box(S.dk, hub[0], hub[1], 0, 0.06, 0.04, 0.05);
+      // (the plenum behind it with its runners, the gearbox's end by its side)
+      if (!D.ev && !D.long) { box(S.al2, u0 - 0.075, 0, 0, 0.07, h * 0.75, dz * 0.8); for (let i = 0; i < 4; i++) { const cw = ((i + 0.5) / 4 - 0.5) * wh * 1.4; tube(S.al, [[u0 - 0.06, cw, h * 0.7], [u0 - 0.02, cw, h * 0.95], [u0 + 0.03, cw, h * 0.9]], 0.02); } }
+      if (D.long) for (const s of [1, -1]) { box(S.al2, uc, s * (wh + 0.1), 0, du * 0.8, h * 0.6, 0.07); for (let i = 0; i < 4; i++) tube(S.al, [[uc + ((i + 0.5) / 4 - 0.5) * (u1 - u0) * 0.7, s * (wh + 0.1), h * 0.5], [uc + ((i + 0.5) / 4 - 0.5) * (u1 - u0) * 0.7, s * wh * 0.8, h * 0.95]], 0.016); }
+      // (the hoses: the filter's to the turbo round the engine's front, the turbo's to the cooler, the radiator's two to the engine)
+      const hy = 0.03;
+      if (!D.ev) { tube(S.rub, [[u1 + 0.02, -0.3, hy], [0.87, -0.3, hy]], 0.02); tube(S.rub, [[u1 - 0.03, 0.34, h * 0.6], [u1 + 0.03, 0.4, hy], [0.87, 0.4, hy]], 0.02);
+        if (!D.long) { tube(S.rub, [[0.7, -0.52, 0.04], [u1 + 0.045, -0.5, 0.04], [u1 + 0.045, 0.5, 0.04], [0.68, 0.56, 0.05]], 0.024);
+          if (D.ic) tube(S.al2, [[0.56, 0.62, 0.05], [0.3, 0.72, 0.04], [0.16, D.ic + 0.05, 0.035]], 0.022); tube(S.al2, [[0.16, -D.ic - 0.05, 0.035], [0.36, -0.7, 0.04], [u0 - 0.075, -wh * 0.8, 0.04]], 0.022); }
+        else for (const s of [1, -1]) tube(S.rub, [[0.2, s * 0.14, 0.04], [0.26, s * 0.5, 0.04], [0.52, s * 0.6, 0.05]], 0.022); }
+      else { tube(S.or, [[0.3, -0.3, 0.05], [0.38, -0.2, 0.05], [u0 + 0.03, -0.2, h + 0.01]], 0.014); tube(S.or, [[0.3, -0.36, 0.03], [0.4, -0.36, 0.03], [u0 + 0.03, -0.32, h + 0.01]], 0.014);
+        box(S.al2, 0.14, 0, 0, 0.16 * U, 0.05, 0.7 * zm); for (let i = 0; i < 6; i++) box(S.dk2, 0.14, -0.28 + i * 0.112, 0.05, 0.12 * U, 0.003, 0.012); box(S.or, 0.14, 0.42, 0, 0.05, 0.04, 0.05); }
+      // (a lead from the chip to the engine, the earth strap, thin lines along the rail)
+      tube(lead, [[0.3, 0.4, 0.03], [0.38, 0.3, 0.03], [u0 + 0.04, 0.28, h + 0.008]], 0.007); tube(lead, [[0.3, 0.5, 0.03], [0.5, 0.86, 0.02], [0.8, 0.86, 0.02]], 0.006);
+      tube(S.rub, [[0.06, -0.86, 0.02], [0.8, -0.87, 0.02]], 0.008); tube(S.red, [[0.3, -0.4, 0.04], [0.37, -0.3, 0.03], [u0 + 0.01, -wh * 0.5, h * 0.5]], 0.007); }
+    // the strut towers under the springs, a brace between them
+    const sp = (BAY.lay[kind] || BAY.spots).filter(q => q[0] === 'vzmeti');
+    for (const [, u, w] of sp) { cyl(S.st, u, w, 0, 0.115, 0.014, 16, 0.1); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; at(X(u) + Math.cos(a) * 0.093, y0 + 0.014 + 0.0045, w * zm + Math.sin(a) * 0.093); raw(new THREE.CylinderGeometry(0.011, 0.011, 0.009, 6), 0xc3c8cf); } }
+    if (sp.length > 1) { const u = sp[0][1] - 0.115 / U - 0.02, hb = Math.min(hc, 0.11); tube(S.al, [[u, -0.9, 0.02], [u, -0.78, hb], [u, 0.78, hb], [u, 0.9, 0.02]], 0.013); for (const s of [1, -1]) box(S.st, u, s * 0.9, 0, 0.05, 0.02, 0.05); }
+    // the bottles in the corners and their caps, the fuse box
+    box(S.wht, 0.775, 0.84, 0, 0.09, Math.min(0.07, hc), 0.11); cyl(S.yel, 0.775, 0.84, Math.min(0.07, hc), 0.022, 0.012, 10);
+    box(0xcfd9f2, 0.775, -0.84, 0, 0.09, Math.min(0.06, hc), 0.11); cyl(S.blue, 0.775, -0.84, Math.min(0.06, hc), 0.022, 0.012, 10);
+    cyl(S.wht, 0.1, -0.84, 0, 0.034, Math.min(0.06, hc), 12); cyl(S.yel, 0.1, -0.84, Math.min(0.06, hc), 0.026, 0.012, 10); box(S.al2, 0.1, -0.84, 0, 0.1, 0.02, 0.09);
+    box(S.dk, 0.1, 0.83, 0, 0.13, Math.min(0.05, hc), 0.13); box(S.st, 0.1, 0.83, Math.min(0.05, hc), 0.11, 0.004, 0.11); box(S.red, 0.1 + 0.04 / U, 0.83, Math.min(0.05, hc) + 0.004, 0.03, 0.006, 0.05);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, BAY.mat || (BAY.mat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x6a6f78, shininess: 45 }))); m.userData.bayDec = true; m.receiveShadow = true; m.raycast = () => { }; m.visible = false; return m;
+  }
   function bayBuild(cv, L) {
-    bayDrop(); const b = cv.v.body, G = b.geometry, U = G.userData, pa = G.attributes.position.array; if (!L || !L.loc || !b.parent) return;
-    const top = (x, z) => { let y = -1e9; for (let i = U.outerN; i < U.outerN + U.engN; i++) if (Math.abs(pa[i * 3] - x) < 0.12 && Math.abs(pa[i * 3 + 2] - z) < 0.12 && pa[i * 3 + 1] > y && pa[i * 3 + 1] < L.ye - 0.05) y = pa[i * 3 + 1]; return y > -1e8 ? y : L.yb; };
-    const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
-    for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = L.hx + (L.fx - L.hx) * t, z = el === 'turbo' ? zf : zf * L.z * 0.9;
-      q.o.position.set(x, Math.min(top(x, z), L.ye - 0.05 - 2 * q.hs.y) + q.hs.y, z); bayHull(q, el); q.o.userData.bayEl = el; q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; if (m.userData.hull) m.castShadow = false; } }); g.add(q.o); }
+    bayDrop(); const b = cv.v.body; if (!L || !L.loc || !b.parent) return;
+    const g = new THREE.Group(), kind = bayKind(cv); g.matrixAutoUpdate = false; g.matrix.copy(L.Mb); g.matrixWorldNeedsUpdate = true;
+    for (const [el, t, zf] of baySpots(cv)) { const q = el === 'vzmeti' ? springObj() : bayObj(el), x = L.hx + (L.fx - L.hx) * t, z = zf * L.z, k = el === 'vzmeti' ? 1 : BAY.k * (el === 'turbo' ? 0.85 : 1);
+      q.o.scale.setScalar(k); q.o.position.set(x, L.yb + (el === 'vzmeti' ? 0.014 : 0) + q.hs.y * k, z); bayHull(q, el); q.o.userData.bayEl = el; q.o.traverse(m => { if (m.isMesh) { m.userData.bayEl = el; m.visible = false; if (m.userData.hull) m.castShadow = false; } }); g.add(q.o); }
+    g.add(bayDecor(L, kind));
     b.parent.add(g); BAY.g = g; if (DIM.on && DIM.only) dimSet(true);
   }
   function bayDrop() { if (!BAY.g) return; if (BAY.g.parent) BAY.g.parent.remove(BAY.g); disposeTree(BAY.g); BAY.g = null; }
@@ -7058,11 +7137,11 @@ const Garage3D = (function () {
   function bayCam(on) {
     if (!on) { if (!CAMB.on) return false; CAMB.on = false; const tok = ++CAMB.tok; if (!busy) spawn(camTo(HV, 0.8, null, () => tok !== CAMB.tok || busy)); return true; }
     const cv = cur; if (CAMB.on || busy || !cv || OPN.cv !== cv || OPN.name !== 'hood' || !OPN.L || !OPN.L.bay) return false;
-    cv.v.bodyG.updateMatrixWorld(true); const P = OPN.L.bay(cv.v.bodyG.matrixWorld), gq = cv.v.grp.getWorldQuaternion(new THREE.Quaternion()), d = new V3(Math.sign(OPN.L.fx - OPN.L.hx) || 1, 0, 0).applyQuaternion(gq);
-    const yaw = Math.atan2(d.x, d.z) - Math.sign(d.x || 1) * 0.45, tok = ++CAMB.tok; CAMB.on = true; autoSpin = false; viewTok++;
+    cv.v.bodyG.updateMatrixWorld(true); const BL = OPN.L, P = BL.loc((BL.hx + BL.fx) / 2, BL.yb, 0).applyMatrix4(cv.v.bodyG.matrixWorld), gq = cv.v.grp.getWorldQuaternion(new THREE.Quaternion()), d = new V3(Math.sign(OPN.L.fx - OPN.L.hx) || 1, 0, 0).applyQuaternion(gq);
+    const yaw = Math.atan2(d.x, d.z), tok = ++CAMB.tok; CAMB.on = true; autoSpin = false; viewTok++;
     const wide = innerWidth > innerHeight;   // (on a wide screen the menu stands at the side: the bay nearer, at the middle)
     const sx = wide ? 0.85 : 0;   // (and to the left of the middle, clear of it: the point looked at moved to the camera's right)
-    spawn(camTo(view({ at: [P.x + Math.cos(yaw) * sx, P.y - (wide ? 0.1 : 0.02), P.z - Math.sin(yaw) * sx], yaw, pitch: wide ? 0.78 : 0.95, dist: wide ? 1.7 : 2.25, fov: 34 }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+    spawn(camTo(view({ at: [P.x + Math.cos(yaw) * sx, P.y - (wide ? 0.1 : -0.06), P.z - Math.sin(yaw) * sx], yaw, pitch: wide ? 0.85 : 0.9, dist: (wide ? 1.7 : 1.7) * Math.max(0.8, Math.min(1.5, BL.z / 0.62)), fov: 34 }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   // (the wing tapped on the car (the user's choice sp3, 15. 12.): the camera behind the car, from afar, the whole tail in sight; home
   // again with the menu shut (bayCam(false)); a show's camera first: none then)

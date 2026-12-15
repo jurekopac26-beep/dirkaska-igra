@@ -876,15 +876,33 @@
     const on = !!(menu && menu.part === 'hood'), ms = on ? G.bayMarks() : [];
     if (!ms.length) { if (bayBox && baySig) { bayBox.innerHTML = ''; baySig = ''; } return; }
     if (!bayBox) { bayBox = document.createElement('div'); bayBox.className = 'g-bay'; bayBox.setAttribute('aria-hidden', 'true'); $('g-menu').parentNode.insertBefore(bayBox, $('g-menu')); }
+    // the tags stand at the two edges, a part on the left half named on the left and one on the right half on the right
+    // (a pair such as the springs gets a tag on each side); down each edge they are put in the order in which no line
+    // to a part crosses another one
     const one = menu.el !== 'hauba' ? menu.el : null, W = innerWidth, by = {}, tags = [];
-    for (const q of ms) { if (!EL[q.el] || (one && q.el !== one)) continue; if (!by[q.el]) tags.push(by[q.el] = { el: q.el, n: q.n, col: q.col, pts: [] }); by[q.el].pts.push(q); }
-    for (const t of tags) { t.x = t.pts.reduce((a, q) => a + q.x, 0) / t.pts.length; t.y = Math.min(...t.pts.map((q) => q.y)); t.left = t.x < W / 2; }
-    const top = innerHeight > W ? 122 : 64;   // (the tags in two columns over the bay, clear of the parts: under the page's head)
-    for (const sd of [true, false]) tags.filter((q) => q.left === sd).sort((a, b) => a.x - b.x || a.y - b.y).forEach((t, i) => { t.ty = top + i * 30; });
+    for (const q of ms) { if (!EL[q.el] || (one && q.el !== one)) continue; const k = q.el + (q.x < W / 2 ? '<' : '>'); if (!by[k]) tags.push(by[k] = { el: q.el, n: q.n, col: q.col, left: q.x < W / 2, pts: [] }); by[k].pts.push(q); }
+    const top = innerHeight > W ? 122 : 64, txt = (t) => esc(L2(EL[t.el].n)), wid = (t) => 40 + txt(t).length * 6.7;
+    const cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+    for (const sd of [true, false]) {
+      const col = tags.filter((q) => q.left === sd).sort((a, b) => Math.min(...a.pts.map((q) => q.y)) - Math.min(...b.pts.map((q) => q.y))), n = col.length;
+      let best = null, bc = 1e9;
+      const perm = (arr, k) => {
+        if (k === n) {
+          const ls = []; arr.forEach((t, i) => { const A = { x: sd ? 6 + wid(t) : W - 6 - wid(t), y: top + i * 30 + 12 }; for (const q of t.pts) ls.push([A, q, t]); });
+          let c = 0; for (let i = 0; i < ls.length; i++) { c += Math.hypot(ls[i][0].x - ls[i][1].x, ls[i][0].y - ls[i][1].y) / 1000; for (let j = i + 1; j < ls.length; j++) if (ls[i][2] !== ls[j][2] && cross(ls[i][0], ls[i][1], ls[j][0], ls[j][1])) c += 100; }
+          if (c < bc) { bc = c; best = arr.slice(); } return;
+        }
+        for (let i = k; i < n; i++) { [arr[k], arr[i]] = [arr[i], arr[k]]; perm(arr, k + 1); [arr[k], arr[i]] = [arr[i], arr[k]]; }
+      };
+      if (n <= 6) perm(col, 0);
+      (best || col).forEach((t, i) => { t.ty = top + i * 30; });
+    }
     const sig = tags.map((t) => t.el + Math.round(t.ty) + t.pts.map((q) => Math.round(q.x) + ':' + Math.round(q.y)).join()).join('|') + Lang.cur;
     if (sig === baySig) return; baySig = sig;
-    bayBox.innerHTML = '<svg width="' + W + '" height="' + innerHeight + '">' + tags.map((t) => t.pts.map((q) => '<line x1="' + (t.left ? 19 : W - 19) + '" y1="' + (t.ty + 24).toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '" stroke="' + t.col + '"/>').join('')).join('') + '</svg>' +
-      tags.map((t) => '<div class="g-bt" style="top:' + t.ty.toFixed(1) + 'px;' + (t.left ? 'left:6px' : 'right:6px') + ';border-color:' + t.col + ';color:' + t.col + '"><b style="background:' + t.col + '">' + t.n + '</b>' + esc(L2(EL[t.el].n)) + '</div>').join('');
+    bayBox.innerHTML = '<svg width="' + W + '" height="' + innerHeight + '"></svg>' +
+      tags.map((t) => '<div class="g-bt" style="top:' + t.ty.toFixed(1) + 'px;' + (t.left ? 'left:6px' : 'right:6px') + ';border-color:' + t.col + ';color:' + t.col + '"><b style="background:' + t.col + '">' + t.n + '</b>' + txt(t) + '</div>').join('');
+    const els = bayBox.querySelectorAll('.g-bt');   // (a line leaves the tag at the middle of its inner end)
+    bayBox.firstChild.innerHTML = tags.map((t, i) => { const w = els[i].offsetWidth || wid(t), x = t.left ? 6 + w : W - 6 - w; return t.pts.map((q) => '<line x1="' + x.toFixed(1) + '" y1="' + (t.ty + 12).toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '" stroke="' + t.col + '"/><circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="2.6" fill="' + t.col + '"/>').join(''); }).join('');
   }
   function kick() { if (looping) return; looping = true; last = 0; requestAnimationFrame(loop); }
   function loop(t) {
