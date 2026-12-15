@@ -344,7 +344,7 @@
 
     const scen = new Chunks(192), scenN = new Chunks(192);   // (scenN: the small street furniture, casting no shadow: from the chase camera's height it would be a speck)
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.5 });
-    let nBld = 0, nMark = 0, nCan = 0; const CAN = new Set((ZD.street && ZD.street.canopy) || []);
+    let nBld = 0, nMark = 0, nCan = 0, nEnd = 0; const CAN = new Set((ZD.street && ZD.street.canopy) || []);
 
     /* ---- the quays: stone walls along the Limmat and the lake within ~90 m of the road, a paved strip behind them over the terrain's slope ---- */
     let nQuay = 0; const quayStrips = [];   // (the paving behind the quay walls: built with the terrain tiles, in their colours)
@@ -492,7 +492,12 @@
         const ox = (aw[0] + bw[0]) / 2 - Q(0, 0, 0)[0], oz = (aw[1] + bw[1]) / 2 - Q(0, 0, 0)[2], fl = ox * nx + oz * nz < 0 ? -1 : 1;   // (outwards, whichever way round)
         g.quadO([aw[0], y + HA, aw[1]], [bw[0], y + HA, bw[1]], [bw[0], y + hn, bw[1]], [aw[0], y + hn, aw[1]], ST, inn);
         if (sd) win(aw, bw, nx * fl, nz * fl, ll, HA + 4.2, hn - 2.2, 1.0, 4.2);
-        else { const m = Q(a[0], rh, 0); g.triO([aw[0], y + hn, aw[1]], [bw[0], y + hn, bw[1]], [m[0], y + hn + rh, m[2]], ST, inn); } }
+        else { const m = Q(a[0], rh, 0); g.triO([aw[0], y + hn, aw[1]], [bw[0], y + hn, bw[1]], [m[0], y + hn + rh, m[2]], ST, inn);
+          // (the gable end's great pointed window, a third of the nave wide, from above the aisles' eaves into the gable)
+          const wd = Math.min(5, wn * 0.32), h0 = HA + 1.6, h1 = hn + rh * 0.62 - wd * 0.75, ex = (bw[0] - aw[0]) / ll, ez = (bw[1] - aw[1]) / ll, ux = nx * fl, uz = nz * fl;
+          win(aw, bw, ux, uz, ll, h0, h1, wd, ll - 1.25); nEnd++;
+          for (const t of [-wd / 6, wd / 6]) { const at = (dt, h) => [aw[0] + ex * (ll / 2 + t + dt) + ux * 0.1, y + h, aw[1] + ez * (ll / 2 + t + dt) + uz * 0.1];   // (its two stone mullions: three lights)
+            g.quadO(at(-0.13, h0), at(0.13, h0), at(0.13, h1 + wd * 0.35), at(-0.13, h1 + wd * 0.35), ST, inn); } } }
       const nc = Math.max(6, Math.round(Math.hypot(wn / 2, rh) / 1.05)), hr = rng((Math.round(o.x * 10) * 73856093) ^ (Math.round(o.z * 10) * 19349663)), SL2 = vary(SL, hr, 0.06), inR = Q(0, hn + rh * 0.3, 0);
       for (const [sd, cc] of [[-1, SL], [1, SL2]]) for (let k = 0; k < nc; k++) {
         const t0 = k / nc, t1 = (k + 1) / nc, f = k === 0 ? 0.82 : k === nc - 1 ? 0.88 : k % 2 ? 0.93 : 1.04, cb = cc.map(c => c * f), e0 = sd * (wn / 2 + 0.35) * (1 - t0), e1 = sd * (wn / 2 + 0.35) * (1 - t1);
@@ -1387,7 +1392,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); scenN.addTo(sceneryGroup, matV, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
