@@ -462,3 +462,7 @@ Vreme na progah nad 10 km (Hakone, Nordschleife, Livorno, Caracoles, Pikes Peak)
   - B: tudi manjše veje, ki se odbijejo od avta (brez vpliva na vožnjo); slika `veter-b-veje`
   - C: samo prah in malo listja; slika `veter-c-prah`
 - **Odgovor (15. 12., uporabnik v seji vremena: »Ok«):** povsod A: trije dežji (rahel z mavrico, zmeren, naliv s strelami), nevihta s pripravo in strelami v daljavi, razpoka v zgornjem levem kotu, sneg v treh debelinah s sledmi koles, listje in iglice samo vidni.
+- **`vreme-meni-potek`** · korak 5, meni: ob izbiri »Changing« pri teh 5 progah pokaži potek vremena proge, z luno za zadnjih 10 % (noč); brez novega gumba in nove ikone med izbirami vremena. Osnutki (narisani čez posnetek menija Pikes Peak, ležeče in pokonci), veja `vreme/ucinki`. **En »ok« = A.** Kode menija ni pred odgovorom.
+  - A (priporočeno): trak čez dno slike proge, dolžine odsekov v razmerju dolžine dirke, nad njim ikone (sonce, nevihta, toča, naliv, rahel dež z mavrico, sneg, luna); slike `meni-a-trak-lezece`, `meni-a-trak-pokonci`
+  - B: niz majhnih ikon po vrsti pod napisom »Changing« (brez razmerij, najmanj prostora); slike `meni-b-niz-ikon-lezece`, `meni-b-niz-ikon-pokonci`
+  - C: vreme pobarvano na povečanem grafu višine (kje na vzponu kaj pride; zakrije več slike proge); slike `meni-c-graf-visine-lezece`, `meni-c-graf-visine-pokonci`
