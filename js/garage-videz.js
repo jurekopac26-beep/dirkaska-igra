@@ -186,15 +186,61 @@
       t.repeat.copy(t3.repeat); t.offset.copy(t3.offset);
       texs.set(u, t); return t;
     }
+    // (C15, 15. 12.: the numbers per car. The pictures carry one car's numbers; each screen is drawn on its own canvas: the picture, the
+    // number boxes covered row by row with the box's own colour, then the car's numbers and bars. Left: speed (km/h, its rev limit in the
+    // top gear) and grip (0-100), right: power (kW) and mass (kg). Boxes in the pictures' pixels, 1600 x 864, measured)
+    const NB = {   // per style: the boxes' x ranges, the number's left x, its top (the label's row above it), baseline, font px; the bar's rows
+      0: { bx: [[20, 786], [812, 1574]], nx: [48, 834], top: 612, clear: 634, base: 782, px: 230, ux: 66, bar: [805, 822], bxr: [[48, 766], [832, 1552]] },
+      1: { bx: [[20, 790], [808, 1576]], nx: [70, 856], top: 640, clear: 640, base: 772, px: 200, ux: 58, bar: [798, 809], bxr: [[60, 756], [848, 1540]] } };
+    const thou = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    function numsOf(M) {
+      if (!M) return null; const C = typeof Core !== "undefined" ? Core : {}, a = C.ARC && (C.ARC[M.id] || C.ARC.kaze);
+      const g = Array.isArray(M.gears) && M.gears.length ? Math.min.apply(null, M.gears) : 0;
+      const v = g && M.final > 0 && M.redline > 0 && M.rw > 0 ? M.redline / (g * M.final) * Math.PI / 30 * M.rw * 3.6 : 0;
+      const gr = a ? Math.max(1, Math.min(100, Math.round(10 * (6.5 + 17 * (a.amax * (1 + (M.aero || 0) * 1111) - 1.72))))) : 50;
+      return [[{ t: String(Math.round(v)), u: 'km/h', f: v / 320 }, { t: String(gr), u: '', f: gr / 100 }],
+        [{ t: thou(M.kw || 0), u: 'kW', f: (M.kw || 0) / 600 }, { t: thou(M.mass || 0), u: 'kg', f: (M.mass || 0) / 6000 }]];
+    }
+    const cvs = [];
+    function paint(i, im, nums) {
+      const k = st.classic ? 1 : 0, B = NB[k], W = im.naturalWidth || im.width || 1600, H = im.naturalHeight || im.height || 864, sx = W / 1600, sy = H / 864;
+      const cv = cvs[i] || (cvs[i] = document.createElement('canvas')); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); x.save(); x.scale(sx, sy);
+      const px = (X, Y) => { const d = x.getImageData(Math.round(X * sx), Math.round(Y * sy), 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
+      nums[i].forEach((n, b) => {
+        const [x0, x1] = B.bx[b], c0 = x0 + 14, lab = Math.min(x1 - 40, B.nx[b] + 400);
+        const [r0, r1] = B.bxr[b], ym = (B.bar[0] + B.bar[1]) >> 1, tr = px(r1 - 6, ym), fl = px(r0 + 6, ym), bh = B.bar[1] - B.bar[0] + 1;
+        for (let y = B.top; y < B.bar[1] + 8; y++) { x.fillStyle = px(c0, y); x.fillRect(c0, y, (y < B.clear ? lab : x1 - 20) - c0, 1); }
+        x.fillStyle = tr; x.fillRect(r0, B.bar[0], r1 - r0, bh);
+        const fx = r0 + (r1 - r0) * Math.max(0.02, Math.min(1, n.f)); x.fillStyle = fl; x.fillRect(r0, B.bar[0], fx - r0, bh);
+        x.fillStyle = '#fff'; x.fillRect(fx - 3, B.bar[0] - 4, 6, bh + 8);
+        const room = x1 - 30 - B.nx[b]; let f = B.px;
+        const fit = () => { x.font = 'italic 800 ' + f + 'px system-ui, sans-serif'; const w = x.measureText(n.t).width; x.font = 'italic 700 ' + B.ux + 'px system-ui, sans-serif';
+          return Math.max(w + (n.u ? 18 + x.measureText(n.u).width : 0), !k && !b ? w * room / 470 : 0); };   // (3D, the first box: under its icon no wider than 470)
+        while (fit() > room && f > 80) f -= 10;
+        x.fillStyle = '#f4f7fb'; x.font = 'italic 800 ' + f + 'px system-ui, sans-serif'; x.fillText(n.t, B.nx[b], B.base);
+        if (n.u) { const w = x.measureText(n.t).width; x.font = 'italic 700 ' + B.ux + 'px system-ui, sans-serif'; x.fillText(n.u, B.nx[b] + w + 18, B.base); }
+      });
+      x.restore(); return cv;
+    }
     function apply() {
-      const d = st.drv = drvOf();
+      const d = st.drv = drvOf(), c = Garage3D.cur, M = c && c.M, nums = numsOf(M); st.carId = M ? M.id : null; st.nums = nums;
       st.screens.forEach((pm, i) => { const t3 = pm.userData.map3d, t = texAt(SCREEN(i, st.classic, d), t3);
-        if (pm.material.map !== t) { pm.material.map = t; pm.material.needsUpdate = true; } });
+        let m = t;
+        const ready = (im) => !!im && (im.complete !== undefined ? im.complete && im.naturalWidth > 0 : im.width > 0);   // (a picture loaded, or the built one: a canvas or bitmap)
+        if (nums && ready(t.image)) {
+          const ct = pm.userData.numTex || (pm.userData.numTex = new THREE.CanvasTexture(document.createElement('canvas')));
+          for (const k of ['flipY', 'anisotropy', 'wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps']) ct[k] = t3[k];
+          if ('colorSpace' in t3) ct.colorSpace = t3.colorSpace; if ('encoding' in t3) ct.encoding = t3.encoding;
+          ct.repeat.copy(t3.repeat); ct.offset.copy(t3.offset);
+          ct.image = paint(i, t.image, nums); ct.needsUpdate = true; m = ct;
+        } else if (nums && t.image && t.image.addEventListener && !ready(t.image)) t.image.addEventListener('load', () => apply(), { once: true });
+        if (pm.material.map !== m) { pm.material.map = m; pm.material.needsUpdate = true; } });
       Garage3D.redraw();
     }
     function setClassic(v) { st.classic = !!v; apply(); return st.classic; }
-    // (the car changed: its drive checked every frame, the picture changed only when it is another)
-    function watch() { if (st.screens.length && drvOf() !== st.drv) apply(); requestAnimationFrame(watch); }
+    // (the car changed: its drive and id checked every frame, the pictures changed or redrawn only when it is another)
+    function watch() { const c = Garage3D.cur, id = c && c.M ? c.M.id : null; if (st.screens.length && (drvOf() !== st.drv || id !== st.carId)) apply(); requestAnimationFrame(watch); }
     const _rc = new THREE.Raycaster(), _v2 = new THREE.Vector2();
     // a tap at (x, y) css px on the canvas: on a monitor (its screen, bezel, housing, neck or base)?
     function hit(x, y) {
