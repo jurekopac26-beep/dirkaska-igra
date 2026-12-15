@@ -4540,7 +4540,8 @@ const Garage3D = (function () {
       else if (Math.abs(x - cx) <= Math.max(44, r.w) / 2 && Math.abs(y - cy) <= Math.max(44, r.h) / 2) { const e = Math.hypot(x - cx, y - cy); if (e < nd) { nd = e; near = it; } } }
     if (!best && near) { best = near; bd = screenBox(near).d; }
     const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
-      if (hit && hit.distance < bd - 0.3) { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };   // (a part in the open bay: its menu, the bonnet stays up)
+      if (hit && hit.distance < bd - 0.3) { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };
+        const wd = winBox(cv, _rc.ray, hit.distance) || (hit.object === cv.v.body && hit.faceIndex != null && winOf(cv) ? winOf(cv).tri.get(hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)); return Math.hypot(q.x - w.x, q.y - w.y) < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
         const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
@@ -5035,6 +5036,7 @@ const Garage3D = (function () {
     const root = new THREE.Group(); root.add(v.grp);
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0 };
     const pb = bodyProbe(v); cv.probe = pb; cv.bb = pb.bb;
+    winTint(cv);   // (the glass as its tint has it; its windows found before)
     cv.wheels = wheelsOf(v, M); root.userData.cv = cv;
     carMats(cv); carDiet(cv, v.grp, false);
     if (v.blob) { v.blob.material.map = TX.under; v.blob.material.opacity = 0.9; v.blob.scale.set(1, 1, 1); v.blob.position.y = 0.012; v.blob.userData.floor = true; mainOnly(v.blob); }
@@ -6953,7 +6955,7 @@ const Garage3D = (function () {
   function openPart(name) {
     if (!name) { OPN.to = 0; return false; }
     if (OPN.L && OPN.cv === cur && OPN.name === name) { OPN.to = 1; return true; }
-    openShut();
+    openShut(); winReset();   // (the windows up first: the door's glass turns with it as built)
     const L = cur ? hinged(cur, name) : null; if (!L) return false;
     Object.assign(OPN, { cv: cur, name, L, k: 0, to: 1 }); if (name === 'hood') bayBuild(cur, L); return true;
   }
@@ -7005,6 +7007,74 @@ const Garage3D = (function () {
     OPN.L.set(e * deg * Math.PI / 180); shadowDirty = 2;
     if (BAY.g) { const on = OPN.k > 0.5; BAY.g.traverse(m => { if (m.isMesh) m.visible = on; }); }
     if (OPN.k <= 0 && OPN.to <= 0) openShut();
+  }
+  /* ---------------- A2 ŠIPA (#382, 15. 12.): a tap on a door's window lowers it (up) or raises it (down), the windows' menu (zatemnitev)
+     opens; its choice tints the glass at once (the preview: a new car, its windows as they were) ----------------
+     The door windows: the body's triangles all three of whose vertices are glass (render.js findGlass's two colours), facing sideways,
+     in a kit's door (a range door*, o or i; a car without a kit: the side's middle, fx 0.25..0.72). Found once a geometry (before its
+     tint): U.__win = { tri: triangle -> its side, s: { side: { v, y (as built), box [x0, x1, y0, y1, z0, z1], a (as drawn, 0..1) } }, gl: the
+     glass's vertices, c0: their colours as built }. WST: each side's k (0 up .. 1 down) and where it goes, kept for the car (its model) */
+  const WST = { id: null, k: {}, to: {} };
+  const isGl = (c, i) => (Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02);
+  function winOf(cv) {
+    const G = cv && cv.v && cv.v.body && cv.v.body.geometry; if (!G || G.index || !G.attributes.color) return null;
+    const U = G.userData || (G.userData = {}); if (U.__win) return U.__win;
+    const p = G.attributes.position.array, c = G.attributes.color.array, R = U.kit && U.ranges, W = { tri: new Map(), s: {}, gl: [], c0: null };
+    const inR = (r, i) => !!r && ((i >= r.o[0] && i < r.o[1]) || (!!r.i && i >= r.i[0] && i < r.i[1]));
+    if (!G.boundingBox) G.computeBoundingBox(); const bb = G.boundingBox, L = Math.max(0.5, bb.max.x - bb.min.x);
+    for (let t = 0; t < p.length / 9; t++) { const o = t * 9; if (!isGl(c, o) || !isGl(c, o + 3) || !isGl(c, o + 6)) continue;
+      W.gl.push(t * 3, t * 3 + 1, t * 3 + 2);
+      const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(nx, ny, nz) || 1; if (Math.abs(nz / l) < 0.45) continue;
+      const cz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3; let sd = null;
+      if (R) { for (const n in R) if (/^door/.test(n) && inR(R[n], t * 3)) { sd = n; break; } }
+      else { const fx = ((p[o] + p[o + 3] + p[o + 6]) / 3 - bb.min.x) / L; if (fx > 0.25 && fx < 0.72) sd = cz < 0 ? 'doorL' : 'doorR'; }
+      if (!sd) continue; W.tri.set(t, sd);
+      const S = W.s[sd] || (W.s[sd] = { v: [], y: [], box: [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], a: 0 });
+      for (let q = 0; q < 3; q++) { const i = t * 3 + q, B = S.box; S.v.push(i); S.y.push(p[i * 3 + 1]);
+        for (let d = 0; d < 3; d++) { B[d * 2] = Math.min(B[d * 2], p[i * 3 + d]); B[d * 2 + 1] = Math.max(B[d * 2 + 1], p[i * 3 + d]); } } }
+    W.c0 = Float32Array.from(W.gl.flatMap(i => [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]));
+    return (U.__win = W);
+  }
+  // (a side's window at a (0 up, 1 down: 97 % of its height straight down, into the door))
+  function winSet(cv, sd, a) {
+    const W = winOf(cv), S = W && W.s[sd]; if (!S || S.a === a) return; const G = cv.v.body.geometry, p = G.attributes.position.array, h = 0.97 * (S.box[3] - S.box[2]);
+    for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h;
+    S.a = a; G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
+  }
+  // (the windows' tint as the car's parts have it (zatemnitev: lets through 1 - tint of the light): the glass darker; none: as built)
+  function winTint(cv) {
+    const W = winOf(cv); if (!W || !W.gl.length) return; const n = cv.spec && cv.spec.deli && cv.spec.deli.zatemnitev;
+    const f = n && typeof DELI !== 'undefined' && DELI.effect ? DELI.effect('zatemnitev', n) : null, k = 1 - 0.8 * Math.min(1, Math.max(0, (f && f.tint) || 0));
+    const c = cv.v.body.geometry.attributes.color; for (let j = 0; j < W.gl.length; j++) for (let d = 0; d < 3; d++) c.array[W.gl[j] * 3 + d] = W.c0[j * 3 + d] * k;
+    c.needsUpdate = true; cv.winTint = +(1 - k).toFixed(3);
+  }
+  // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)
+  function winTap(sd) {
+    const W = winOf(cur); if (!W || !W.s[sd]) return null; if (OPN.L) openShut();
+    if (WST.id !== cur.M.id) Object.assign(WST, { id: cur.M.id, k: {}, to: {} });
+    WST.to[sd] = (WST.to[sd] != null ? WST.to[sd] : WST.k[sd] || 0) > 0.5 ? 0 : 1; if (WST.k[sd] == null) WST.k[sd] = 0; return WST.to[sd];
+  }
+  // (all up at once: before a door opens on its hinge (its glass where it was built), another car)
+  function winReset() { if (cur) { const W = winOf(cur); if (W) for (const sd in W.s) winSet(cur, sd, 0); } Object.assign(WST, { id: cur ? cur.M.id : null, k: {}, to: {} }); }
+  function winMoving() { for (const sd in WST.to) if (WST.k[sd] !== WST.to[sd]) return true; return false; }
+  // (~0.6 s each way, eased; the car on the table its windows as WST has them (a preview's new car: at once))
+  function winStep(dt) {
+    if (!cur) return; if (WST.id !== cur.M.id) { WST.id = cur.M.id; WST.k = {}; WST.to = {}; }
+    const W = winOf(cur); if (!W) return;
+    for (const sd in W.s) { let k = WST.k[sd] || 0; const to = WST.to[sd] != null ? WST.to[sd] : k;
+      if (k !== to) { k = to > k ? Math.min(to, k + dt / 0.6) : Math.max(to, k - dt / 0.6); WST.k[sd] = k; }
+      winSet(cur, sd, k * k * (3 - 2 * k)); }
+  }
+  // (a lowered window tapped where it was: the ray through its box (as built, 3 cm round it) nearer than what it hits; its side)
+  const _wr = new THREE.Ray(), _wb = new THREE.Box3(), _wm = new THREE.Matrix4();
+  function winBox(cv, ray, dist) {
+    const W = winOf(cv); if (!W) return null; const b = cv.v.body; b.updateMatrixWorld(); _wm.copy(b.matrixWorld).invert(); _wr.copy(ray).applyMatrix4(_wm);
+    let best = null, bd = dist + 0.05;
+    for (const sd in W.s) { const S = W.s[sd], B = S.box; if (!(S.a > 0.5)) continue;
+      _wb.min.set(B[0] - 0.03, B[2] - 0.03, B[4] - 0.03); _wb.max.set(B[1] + 0.03, B[3] + 0.03, B[5] + 0.03);
+      const q = _wr.intersectBox(_wb, _pk); if (!q) continue; const d = b.localToWorld(q).distanceTo(ray.origin); if (d < bd) { bd = d; best = sd; } }
+    return best;
   }
   // (the turbo to carry into the bay: its snail (the compressor's, chrome) across the car, its inlet's black ring to the near side, its
   // outlet up out of it along the car, its flange under it (dark); its middle the frame's origin, hs its half sizes)
@@ -8475,7 +8545,7 @@ const Garage3D = (function () {
     for (let k = 0; k < ns; k++) runTasks(dts);
     if (cur) idleSmoke(cur, dt);
     for (const cv of liveCars()) poseCar(cv, dt);
-    openStep(dt); wheelsOut(dt);
+    openStep(dt); wheelsOut(dt); winStep(dt);
     for (let k = 0; k < ns; k++) { stepFixtures(dt / ns, dts); svcFx(dt / ns, dts); }
     engFrame(dt);
     puffs.update(dt); sparks.update(dt); stepFlames(dt);
@@ -8533,7 +8603,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices; the lift's plate)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayCam, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayCam, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { return !!(BAY.g && OPN.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { return OPN.L ? { name: OPN.name, k: OPN.k, to: OPN.to } : null; }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; } const it = tapOf(key); return it ? screenBox(it) : null; },
     get items() { return tapAll().map(it => ({ key: it.key, kind: it.kind, name: it.name, i: it.i, hex: it.hex, el: it.el })); },
     // (a drawer of the cabinet out: its element's (DRW.els), the others in; null: all in)
@@ -8554,7 +8624,7 @@ const Garage3D = (function () {
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     reshow(spec) { if (swapP) { swapNext = Object.assign({}, spec, { again: true }); return swapP; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },
-    get idle() { return !busy && !moving() && !(OPN.L && OPN.k !== OPN.to) && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
+    get idle() { return !busy && !moving() && !(OPN.L && OPN.k !== OPN.to) && !winMoving() && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
     // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)
