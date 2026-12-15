@@ -140,7 +140,7 @@
         if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
-      pitBox: [-140, -10, 1], mow: 0.4, vg: [0.87, 0.88, 0.72], noAds: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge; no boards with any content on the walls)
+      pitBox: [-140, -10, 1], mow: 0.4, vg: [0.87, 0.88, 0.72], noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
       woods: PE_WOODS, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
