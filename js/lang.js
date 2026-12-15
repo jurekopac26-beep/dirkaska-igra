@@ -500,7 +500,7 @@
     ...P('canaries'),
     ...P('savusavu'),
     ...P('vaoala'),
-    'Most': 'Bridge', 'Do prelaza': 'To the pass',   // (El Castaño: the HUD, the results of an escape; Río Madre Vieja and La Regresiva del Diablo stay as they are, the heights by the rules of Lang.place)
+    ...P('elcastano'),
     'Serpentine': 'Switchbacks', 'Žičnica': 'Chairlift', 'Do žičnice': 'To the chairlift',   // (Mount Baldy: the hairpins and the chairlift at the top on the HUD, the results of an escape)
     'Ronski ledenik': 'Rhône Glacier', 'Pod prelazom Furka': 'Below the Furka Pass', 'Na vrh': 'To the top',   // (Furka, frozen: the HUD, the results of an escape)
     'Pogled na Gletsch': 'View of Gletsch', 'Ledeniško jezero': 'Glacier lake', 'Galenstock': 'Galenstock', 'Furkastock': 'Furkastock',   // (Furka, frozen)
