@@ -881,28 +881,35 @@
     // to a part crosses another one
     const one = menu.el !== 'hauba' ? menu.el : null, W = innerWidth, by = {}, tags = [];
     for (const q of ms) { if (!EL[q.el] || (one && q.el !== one)) continue; const k = q.el + (q.x < W / 2 ? '<' : '>'); if (!by[k]) tags.push(by[k] = { el: q.el, n: q.n, col: q.col, left: q.x < W / 2, pts: [] }); by[k].pts.push(q); }
-    const top = innerHeight > W ? 122 : 64, txt = (t) => esc(L2(EL[t.el].n)), wid = (t) => 40 + txt(t).length * 6.7;
-    const cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
-    for (const sd of [true, false]) {
-      const col = tags.filter((q) => q.left === sd).sort((a, b) => Math.min(...a.pts.map((q) => q.y)) - Math.min(...b.pts.map((q) => q.y))), n = col.length;
-      let best = null, bc = 1e9;
-      const perm = (arr, k) => {
-        if (k === n) {
-          const ls = []; arr.forEach((t, i) => { const A = { x: sd ? 6 + wid(t) : W - 6 - wid(t), y: top + i * 30 + 12 }; for (const q of t.pts) ls.push([A, q, t]); });
-          let c = 0; for (let i = 0; i < ls.length; i++) { c += Math.hypot(ls[i][0].x - ls[i][1].x, ls[i][0].y - ls[i][1].y) / 1000; for (let j = i + 1; j < ls.length; j++) if (ls[i][2] !== ls[j][2] && cross(ls[i][0], ls[i][1], ls[j][0], ls[j][1])) c += 100; }
-          if (c < bc) { bc = c; best = arr.slice(); } return;
-        }
-        for (let i = k; i < n; i++) { [arr[k], arr[i]] = [arr[i], arr[k]]; perm(arr, k + 1); [arr[k], arr[i]] = [arr[i], arr[k]]; }
-      };
-      if (n <= 6) perm(col, 0);
-      (best || col).forEach((t, i) => { t.ty = top + i * 30; });
-    }
-    const sig = tags.map((t) => t.el + Math.round(t.ty) + t.pts.map((q) => Math.round(q.x) + ':' + Math.round(q.y)).join()).join('|') + Lang.cur;
+    const top = innerHeight > W ? 122 : 64, txt = (t) => esc(L2(EL[t.el].n));
+    const sig = tags.map((t) => t.el + t.pts.map((q) => Math.round(q.x) + ':' + Math.round(q.y)).join()).join('|') + Lang.cur;
     if (sig === baySig) return; baySig = sig;
     bayBox.innerHTML = '<svg width="' + W + '" height="' + innerHeight + '"></svg>' +
-      tags.map((t) => '<div class="g-bt" style="top:' + t.ty.toFixed(1) + 'px;' + (t.left ? 'left:6px' : 'right:6px') + ';border-color:' + t.col + ';color:' + t.col + '"><b style="background:' + t.col + '">' + t.n + '</b>' + txt(t) + '</div>').join('');
-    const els = bayBox.querySelectorAll('.g-bt');   // (a line leaves the tag at the middle of its inner end)
-    bayBox.firstChild.innerHTML = tags.map((t, i) => { const w = els[i].offsetWidth || wid(t), x = t.left ? 6 + w : W - 6 - w; return t.pts.map((q) => '<line x1="' + x.toFixed(1) + '" y1="' + (t.ty + 12).toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '" stroke="' + t.col + '"/><circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="2.6" fill="' + t.col + '"/>').join(''); }).join('');
+      tags.map((t) => '<div class="g-bt" style="' + (t.left ? 'left:6px' : 'right:6px') + ';border-color:' + t.col + ';color:' + t.col + '"><b style="background:' + t.col + '">' + t.n + '</b>' + txt(t) + '</div>').join('');
+    const els = bayBox.querySelectorAll('.g-bt'); tags.forEach((t, i) => { t.w = els[i].offsetWidth || 37 + txt(t).length * 6.1; t.div = els[i]; });
+    const cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+    // a line leaves its tag at the inner end or under one of its two bottom corners, whichever keeps the lines apart
+    const anc = (t, i, m) => { const y = top + i * 30, e = m === 0 ? t.w + 1 : m === 1 ? t.w - 12 : 13; return { x: t.left ? 6 + e : W - 6 - e, y: m === 0 ? y + 12 : y + 24 }; };
+    for (const sd of [true, false]) {
+      const col = tags.filter((q) => q.left === sd).sort((a, b) => Math.min(...a.pts.map((q) => q.y)) - Math.min(...b.pts.map((q) => q.y))), n = col.length;
+      let best = null, bm = null, bc = 1e9; const ms2 = new Array(n).fill(0);
+      const score = (arr) => {
+        const ls = []; arr.forEach((t, i) => { const A = anc(t, i, ms2[i]); for (const q of t.pts) ls.push([A, q, t, i]); });
+        let c = 0;
+        for (let i = 0; i < ls.length; i++) {
+          const [A, q, , si] = ls[i]; c += Math.hypot(A.x - q.x, A.y - q.y) / 1000 + (ms2[si] ? 0.02 : 0);
+          for (let j = i + 1; j < ls.length; j++) if (ls[i][2] !== ls[j][2] && cross(A, q, ls[j][0], ls[j][1])) c += 100;
+          // (and it does not run behind another tag of its edge)
+          arr.forEach((u, k) => { if (k === si) return; const y0 = top + k * 30 - 2, x0 = sd ? 6 : W - 6 - u.w; for (let f = 0.05; f < 1; f += 0.05) { const x = A.x + (q.x - A.x) * f, y = A.y + (q.y - A.y) * f; if (y > y0 && y < y0 + 28 && x > x0 - 2 && x < x0 + u.w + 2) { c += 20; break; } } });
+        }
+        if (c < bc) { bc = c; best = arr.slice(); bm = ms2.slice(); }
+      };
+      const modes = (arr, k) => { if (k === n) return score(arr); for (let m = 0; m < 3; m++) { ms2[k] = m; modes(arr, k + 1); } };
+      const perm = (arr, k) => { if (k === n) return modes(arr, 0); for (let i = k; i < n; i++) { [arr[k], arr[i]] = [arr[i], arr[k]]; perm(arr, k + 1); [arr[k], arr[i]] = [arr[i], arr[k]]; } };
+      if (n <= 5) perm(col, 0);
+      (best || col).forEach((t, i) => { t.ty = top + i * 30; t.a = anc(t, i, bm ? bm[i] : 0); t.div.style.top = t.ty + 'px'; });
+    }
+    bayBox.firstChild.innerHTML = tags.map((t) => t.pts.map((q) => '<line x1="' + t.a.x.toFixed(1) + '" y1="' + t.a.y.toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '" stroke="' + t.col + '"/><circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="2.6" fill="' + t.col + '"/>').join('')).join('');
   }
   function kick() { if (looping) return; looping = true; last = 0; requestAnimationFrame(loop); }
   function loop(t) {
