@@ -42,6 +42,19 @@ var TRACK_DEFS = TRACK_DEFS || [];
     alt: [97, 97], altTop: 874, altBot: 85,   // (the start line in Yumoto 97 m above the sea, round the lap back to it; the top of road 1 874 m, the lowest point down by the river 85 m: GSI, OpenStreetMap)
     rivals: 20,   // a full field (Core: 20 rivals at least, the tests' races)
     raceRivals: 99, flyStart: true,   // the game's Circuit race here: 99 rivals (100 cars, the last ~750 m behind the line: down road 732 through Yumoto and round Sanmaibashi) from a flying start (game.js newRace), as the Nordschleife
+    // the changing day (»Changing«, js/vreme-urnik.js): a wet mountain's late summer, the wettest season (JMA's 1991–2020 normals at
+    // Gotemba, the nearest station with them: the most rain in September, summer storms over the mountains in the afternoon, snow only
+    // a few days of the winter, so none here). The race's share f is the hour 6 + 16 f: a morning shower with a rainbow in the Hayakawa
+    // gorge (Ōhiradai–Miyanoshita, ~8.30); the storm builds over the caldera at Ashinoyu (~13.00) and breaks at the top of the road and
+    // Lake Shōjin (a downpour with lightning, ~13.40), rain along Lake Ashi through Moto-Hakone, easing with a rainbow at Otama-ga-ike;
+    // the descent down road 732 dry. 25 % of the race under weather, 75 % sun.
+    vremeUrnik: [
+      { od: 0.14, do: 0.18, k: 'dez1' },      // Ōhiradai–Sennindai, a light morning shower in the gorge, the sun through it
+      { od: 0.44, do: 0.47, k: 'nevihta' },   // Ninotaira–Ashinoyu, the build-up and thunder over the caldera, still dry
+      { od: 0.47, do: 0.55, k: 'dez3' },      // Ashinoyu–the top (874 m)–Lake Shōjin, the downpour with lightning
+      { od: 0.55, do: 0.62, k: 'dez2' },      // Moto-Hakone along Lake Ashi to Otama-ga-ike, rain
+      { od: 0.62, do: 0.65, k: 'dez1' }       // past Otama-ga-ike, the rain easing, a rainbow over the lake
+    ],
     fuji: 'real',   // Mount Fuji hidden by every ridge in front of it, as it really is (js/world-hakone.js hkFar; the user's choice on the page of decisions, 3. 11. 2026)
     elev: HK.h.map((h, i) => [i / HK.h.length, h / 100]),
     bridges: HK.bridges,   // ([from, to], metres after the start line: OpenStreetMap's, the road straight across)
