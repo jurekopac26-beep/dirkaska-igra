@@ -6,15 +6,17 @@ and the drinking fountains (amenity=drinking_water; the town's many troughs with
 (public_transport=platform or railway=platform, the areas and the lines); since the fifth round of 15. 12. also the waste baskets
 (amenity=waste_basket), the post boxes (amenity=post_box), the give way and stop signs (highway=give_way, highway=stop: the way the traffic
 they face goes, by OSM's direction=forward/backward on the way, else toward the junction next to them) and the walls, hedges, fences and
-railings (barrier=wall, city_wall, retaining_wall, hedge, fence, railing, handrail: the parts of them within REACH, OSM's height where it has one).
+railings (barrier=wall, city_wall, retaining_wall, hedge, fence, railing, handrail: the parts of them within REACH, OSM's height where it has one);
+since the sixth round the fire hydrants (emergency=fire_hydrant; the pillar ones, fire_hydrant:type=underground left out: only a lid).
     python3 -I tools/zurich/street.py <folder with OSM .osm/.xml extracts of the route>   ->   tools/zurich/zurich-street.json
 {"bench": [[x, z, a], ...], "fount": [[x, z, a], ...], "canopy": [bld index, ...], "hang": [[x, z, a], ...], "sig": [[x, z, a], ...],
 "boll": [x, z, x, z, ...], "bike": [[x, z, a, stands], ...], "plat": [[closed 1 / 0, x, z, x, z, ...], ...], "bin": [x, z, x, z, ...],
 "post": [[x, z, a], ...], "sign": [[x, z, 0 give way / 1 stop, the traffic's angle], ...], "barr": [[0 wall, 1 retaining wall, 2 hedge, 3 fence,
-5 railing, OSM's height or 0, x, z, x, z, ...], ...]} (metres, the route's frame; a: the
+5 railing, OSM's height or 0, x, z, x, z, ...], ...], "hyd": [[x, z, a, 0 grey / 1 light grey], ...]} (metres, the route's frame; a: the
 angle of the bench's long side (x toward z), the seat facing +90° of it; OSM's direction tag where it has one, else along the nearest path or
 street within 8 m, facing it; a fountain's trough, a hung lamp's street, a signal's street and a row of bicycle stands along the nearest way;
-the stands: OSM's capacity / 2, 2-8, else 4; the signals within 8 m of each other one). Data: © OpenStreetMap contributors (ODbL 1.0)."""
+the stands: OSM's capacity / 2, 2-8, else 4; the signals within 8 m of each other one; a hydrant's outlets along the nearest way; its colour
+OSM's colour, untagged as the tagged ones: grey). Data: © OpenStreetMap contributors (ODbL 1.0)."""
 import json, math, os, sys
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (roof.py's helpers, beside it; -I leaves its folder off the path)
@@ -32,7 +34,7 @@ def read(raw):
             if el.tag == 'node':
                 nid = int(el.get('id')); nodes[nid] = (float(el.get('lat')), float(el.get('lon')))
                 t = {c.get('k'): c.get('v') for c in el if c.tag == 'tag'}
-                if t.get('amenity') in ('bench', 'drinking_water', 'bicycle_parking', 'waste_basket', 'post_box') or t.get('highway') in ('street_lamp', 'traffic_signals', 'give_way', 'stop') or t.get('barrier') == 'bollard': tagged[nid] = t
+                if t.get('amenity') in ('bench', 'drinking_water', 'bicycle_parking', 'waste_basket', 'post_box') or t.get('highway') in ('street_lamp', 'traffic_signals', 'give_way', 'stop') or t.get('barrier') == 'bollard' or t.get('emergency') == 'fire_hydrant': tagged[nid] = t
                 el.clear()
             elif el.tag == 'way':
                 if el.get('id') in seen: el.clear(); continue   # (the extracts overlap: each way once)
@@ -73,7 +75,7 @@ def main(raw):
                     t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / l2)); qx, qz = ax + dx * t - x, az + dz * t - z; d = math.hypot(qx, qz)
                     if d < 8 and (best is None or d < best[0]): best = (d, math.atan2(dz, dx), 1 if (-dz * qx + dx * qz) > 0 else -1)
         return best
-    out = {'bench': [], 'fount': [], 'hang': [], 'sig': [], 'boll': [], 'bike': [], 'plat': [], 'bin': [], 'post': [], 'sign': [], 'barr': []}
+    out = {'bench': [], 'fount': [], 'hang': [], 'sig': [], 'boll': [], 'bike': [], 'plat': [], 'bin': [], 'post': [], 'sign': [], 'barr': [], 'hyd': []}
     W = {}   # (the ways each node is on: a sign's way, the junctions)
     for w, refs in enumerate(ways):
         for r in refs: W.setdefault(r, set()).add(w)
@@ -100,6 +102,9 @@ def main(raw):
             continue
         if t.get('highway') == 'traffic_signals':
             if sg and all(math.hypot(x - q[0], z - q[1]) > 8 for q in out['sig']): out['sig'].append([r1(x), r1(z), r2(sg[1])])
+            continue
+        if t.get('emergency') == 'fire_hydrant':
+            if t.get('fire_hydrant:type') != 'underground': out['hyd'].append([r1(x), r1(z), r2(sg[1] if sg else 0), 1 if t.get('colour') in ('lightgrey', 'lightgray', 'silver') else 0])
             continue
         if t.get('barrier') == 'bollard': out['boll'] += [r1(x), r1(z)]; continue
         if t.get('amenity') == 'waste_basket': out['bin'] += [r1(x), r1(z)]; continue
@@ -155,7 +160,7 @@ def main(raw):
     json.dump(out, open(dst, 'w'), separators=(',', ':'))
     print('wrote', dst, ';', len(out['bench']), 'benches,', len(out['fount']), 'drinking fountains,', len(out['canopy']), 'open roofs,', len(out['hang']), 'hung lamps,',
           len(out['sig']), 'signals,', len(out['boll']) // 2, 'bollards,', len(out['bike']), 'bicycle parkings,', len(out['plat']), 'platforms,',
-          len(out['bin']) // 2, 'waste baskets,', len(out['post']), 'post boxes,', len(out['sign']), 'signs,', len(out['barr']), 'walls and fences (',
+          len(out['bin']) // 2, 'waste baskets,', len(out['post']), 'post boxes,', len(out['sign']), 'signs,', len(out['hyd']), 'hydrants,', len(out['barr']), 'walls and fences (',
           sum(len(b) // 2 - 2 for b in out['barr']), 'points)')
 
 if __name__ == '__main__':
