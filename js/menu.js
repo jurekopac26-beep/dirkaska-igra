@@ -481,7 +481,7 @@
     const hit = (r) => !!r && r.width > 0 && r.bottom > b.top + 1 && r.top < b.bottom - 1 && r.right > b.left + 1 && r.left < b.right - 1;
     const hr = hd && hd.getBoundingClientRect(); if (hit(hr)) K.top = hr.bottom - b.top;
     const w = !isLand() && $(':scope > .wxv', st), wr = w && w.getBoundingClientRect(); if (hit(wr)) K.right = b.right - wr.left;   // (on its side: a row at the card's top, the route goes under it)
-    for (const e of st.querySelectorAll(':scope > .cams, :scope > .tcount, :scope > .tlen')) { const r = e.getBoundingClientRect(); if (hit(r)) K.bottom = Math.max(K.bottom, b.bottom - r.top); }
+    for (const e of st.querySelectorAll(':scope > .cams, :scope > .tcount, :scope > .tlen, :scope > .vpotek')) { const r = e.getBoundingClientRect(); if (hit(r)) K.bottom = Math.max(K.bottom, b.bottom - r.top); }
     return K;
   }
   // the names of the map's flags as the flyover's: the name in a box (the finish's dark), its height in a small gold box under it at the
@@ -494,7 +494,7 @@
       return '<div class="fl-s ' + (g.classList.contains('f') ? 'finish' : 'start') + '"><b>' + esc(name) + '</b>' + (sub ? '<small>' + esc(sub.textContent) + '</small>' : '') + '</div>'; }).join('');
     const fb = box.getBoundingClientRect(), W = fb.width;
     // the cameras' buttons, the weather, the height graph, the counter and (upright) the head lie over the picture: a name keeps out from under them
-    const hd = $('#s-track .thead', app), over = [...box.parentNode.querySelectorAll(':scope > .cams, :scope > .wxv, :scope > .hgraph, :scope > .tcount, :scope > .tlen')].concat(hd ? [...hd.children] : []);
+    const hd = $('#s-track .thead', app), over = [...box.parentNode.querySelectorAll(':scope > .cams, :scope > .wxv, :scope > .hgraph, :scope > .tcount, :scope > .tlen, :scope > .vpotek')].concat(hd ? [...hd.children] : []);
     const keep = over.map(e => { const r = e.getBoundingClientRect(); return [r.left - fb.left - 4, r.right - fb.left + 4, r.top - fb.top - 4, r.bottom - fb.top + 4]; }).filter(k => k[1] > k[0] + 8 && k[3] > 0);
     const M = mks.map((g, i) => { const el = lab.children[i], f = $('.fl', g).getBoundingClientRect(); return { el, f, x: f.left - fb.left, w0: el.offsetWidth, h0: el.offsetHeight, right: g.classList.contains('f') }; });
     // every clear place of a name, in the order it is wanted: over the flag from its pole (a start's to the right, a finish's to the left),
@@ -852,6 +852,33 @@
     storm: WX_CLOUD(0) + '<path d="M12.5 16.5l-2.4 4h2.4l-1.2 3.5 4-5h-2.5l1.4-2.5z" fill="#ffd23a"/>',
     snow: '<g stroke="#e4f3ff" stroke-width="1.9" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 3.9L12 6l2.4-2.1M9.6 20.1L12 18l2.4 2.1M3.3 10.4l3.1-.7-1-3M20.7 13.6l-3.1.7 1 3M3.3 13.6l3.1.7-1 3M20.7 10.4l-3.1-.7 1-3"/></g>',
   })[w] + '</svg>';
+  // the changing day of a road over 10 km (»Changing«, js/vreme-urnik.js; docs/vprasanja.md »vreme-meni-potek«, the user's A, 15. 12. 2026):
+  // a strip over the picture's foot, its pieces as long as their share of the race (the sun, the rains, the storm, hail, snow), the night
+  // over the last 10 % (the moon), their icons over it; nothing to tap, no new button among the weathers
+  const VP_COL = { '': '#ffc21a', dez1: '#8fd6ff', dez2: '#3f9cff', dez3: '#2a5fd0', nevihta: '#7c6c9e', toca: '#dfeaff', sneg1: '#f4f8ff', sneg2: '#f4f8ff', sneg3: '#f4f8ff' };
+  const VP_NAME = { '': 'sun', dez1: 'light rain with a rainbow', dez2: 'rain', dez3: 'a downpour with lightning', nevihta: 'a thunderstorm', toca: 'hail', sneg1: 'snow', sneg2: 'snow', sneg3: 'deep snow' };
+  const VP_BOLT = '<path d="M12.5 16.5l-2.4 4h2.4l-1.2 3.5 4-5h-2.5l1.4-2.5z" fill="#ffd23a"/>';
+  const vpIcon = (k) => k === 'luna' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5a8.6 8.6 0 1 0 5 15.2A7.2 7.2 0 0 1 15.5 3.5z" fill="#ffe9a8"/></svg>'
+    : k === 'dez3' ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + WX_CLOUD(-1) + '<g stroke="#5fc8ff" stroke-width="1.8" stroke-linecap="round"><path d="M8 17l-1 3M17 17l-1 3"/></g>' + VP_BOLT + '</svg>'
+    : k === 'toca' ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + WX_CLOUD(-1) + '<g fill="#e8f4ff" stroke="#9cc8ee" stroke-width=".8"><circle cx="9" cy="19" r="1.6"/><circle cx="13" cy="21" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/></g></svg>'
+    : wxIcon(({ '': 'dry', dez1: 'change', dez2: 'rain', nevihta: 'storm' })[k] || 'snow');
+  function vPotek(t, W) {
+    const V = window.VremeUrnik; if (W !== 'change' || !V || !V.has(t.id)) return '';
+    const U = V.urnik(t.def), seg = []; let e = 0;
+    for (const p of U) { if (p.od > e) seg.push({ od: e, do: p.od, k: '' }); const a = Math.max(p.od, e); if (p.do > a) seg.push({ od: a, do: p.do, k: p.k }); e = Math.max(e, p.do); }
+    if (e < 1) seg.push({ od: e, do: 1, k: '' });
+    const pc = (x) => (100 * x).toFixed(2) + '%', N = V.NIGHT;
+    // the icons: each piece's at its middle (the sun's where its stretch is long enough, the night's moon in its own 10 %); one too close to the one before it left out
+    const ic = []; let last = -1;
+    for (const s of seg) {
+      const a = s.od, b = s.k ? s.do : Math.min(s.do, N), m = (a + b) / 2;
+      if (s.k ? true : b - a > 0.06) { if (m - last > 0.035) { ic.push([m, s.k]); last = m; } }
+    }
+    ic.push([(N + 1) / 2, 'luna']);
+    const say = seg.map(s => VP_NAME[s.k] + ' ' + Math.round(100 * s.od) + '–' + Math.round(100 * s.do) + ' %').join(', ') + ', the night from ' + Math.round(100 * N) + ' %';
+    return '<div class="vpotek" role="img" aria-label="' + esc('The weather over the race: ' + say) + '"><div class="vp-ic">' + ic.map(([m, k]) => '<i class="vp-' + (k || 'sonce') + '" style="left:' + pc(m) + '">' + vpIcon(k) + '</i>').join('') + '</div>' +
+      '<div class="vp-bar">' + seg.map(s => '<span style="left:' + pc(s.od) + ';width:' + pc(s.do - s.od) + ';background:' + VP_COL[s.k] + '"></span>').join('') + '<span class="vp-noc" style="left:' + pc(N) + ';width:' + pc(1 - N) + '"></span></div></div>';
+  }
   // the one shown chosen: Snow in winter, else the game's weather (Random, the options' own: none)
   const wxOn = () => G.S.season === 'winter' ? 'snow' : G.S.weather;
   // the weather over the whole track screen (js/menu-vreme.js, sklop 12): its look (Random as Changing), the stage's class for the first
@@ -1381,7 +1408,7 @@
     const wo = WX5.filter(w => w[0] !== W), wxX = (id) => id === W ? 0 : (wo.length < WX5.length ? 4 : -40) + 40 * (wo.findIndex(w => w[0] === id) + 1);
     h += '<div class="stage' + (isRoute(t) ? ' route' : '') + (tallOf(t) ? ' tall' : '') + vrCls(t) + ' cam' + cam + wxCls() + '" id="track-stage">' + stageView(t) + (withGraph(t) ? '<div class="hgraph" data-graph="' + t.id + '"></div>' : '') +
       '<div class="tcount" role="note" aria-label="' + (t.test ? 'Test track' : 'Track ' + at.replace(/\u2009\/\u2009/, ' of ')) + '">' + at + '</div>' + (t.test ? '' : '<div class="tlen" role="note" aria-label="' + esc((ctry ? ctry + ', ' : '') + 'length ' + t.km.toFixed(2) + ' km') + '">' + (fl ? '<img src="' + fl + '" alt="">' : '') + '<span>' + esc(ctry ? ctry + ' \u00b7 ' : '') + t.km.toFixed(2) + ' km</span></div>') +
-      '<div class="wxv" role="group" aria-label="Weather">' + WX5.map(w => '<button class="w-' + w[0] + '" aria-pressed="' + (W === w[0]) + '" data-act="weather:' + w[0] + '" aria-label="' + w[1] + '" style="--wx:' + wxX(w[0]) + '">' + wxIcon(w[0]) + '<b>' + w[1] + '</b></button>').join('') +
+      vPotek(t, W) + '<div class="wxv" role="group" aria-label="Weather">' + WX5.map(w => '<button class="w-' + w[0] + '" aria-pressed="' + (W === w[0]) + '" data-act="weather:' + w[0] + '" aria-label="' + w[1] + '" style="--wx:' + wxX(w[0]) + '">' + wxIcon(w[0]) + '<b>' + w[1] + '</b></button>').join('') +
       '<button class="wxmore" data-act="more-options" aria-label="More race options"><span class="dots3">···</span></button></div></div>';
     // the room under the picture: the row of numbers, the yard, the neighbours, Race!
     h += '<div class="room">';

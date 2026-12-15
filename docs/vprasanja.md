@@ -466,3 +466,4 @@ Vreme na progah nad 10 km (Hakone, Nordschleife, Livorno, Caracoles, Pikes Peak)
   - A (priporočeno): trak čez dno slike proge, dolžine odsekov v razmerju dolžine dirke, nad njim ikone (sonce, nevihta, toča, naliv, rahel dež z mavrico, sneg, luna); slike `meni-a-trak-lezece`, `meni-a-trak-pokonci`
   - B: niz majhnih ikon po vrsti pod napisom »Changing« (brez razmerij, najmanj prostora); slike `meni-b-niz-ikon-lezece`, `meni-b-niz-ikon-pokonci`
   - C: vreme pobarvano na povečanem grafu višine (kje na vzponu kaj pride; zakrije več slike proge); slike `meni-c-graf-visine-lezece`, `meni-c-graf-visine-pokonci`
+- **Odgovor (15. 12., uporabnik v seji P823: »Ok«, z izjemo od O-28-3):** A; narejeno na `vreme/ucinki` (`js/menu.js` vPotek), sliki `meni-a-po-lezece`, `meni-a-po-pokonci`.
