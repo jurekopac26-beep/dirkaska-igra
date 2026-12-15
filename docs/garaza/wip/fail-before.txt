@@ -1,0 +1,25 @@
+one lift column, behind the car (far side), its arms stowed out of the cars' lane (|z| >= 1.38), the turn
+the regal's cost: 3 meshes (the frame and parts, the atlas, the shadows) under 60k vertices, the old wall
+the first view: the 3 maquettes, the SERVICE button, the lift's plate, the 8 colour circles, the regal's 
+the chamber down round every car of the fleet (57): its glass clear of each (the closest strega, 0 m) —
+the LED head lamps on a car that draws its lamps as parts of their own (the KOZOROG), by their plan's las
+the yellow ones out of the same drawer: the LED ones back into their own cell — {"r":{"t":10,"lift":0,"
+↺ SERIJSKO: the stock ones out of the drawer (the cell next to the yellow ones'), the yellow ones into 
+nalepke na KOZOROGU po skupnem pravilu (roka 1 stari list ven, roka 2 nov iz predala, pritisnjen na pokro
+zavorni diski na KOZOROGU po skupnem pravilu (roka 1 stari disk ven, roka 2 nov iz predala na kolo, stari
+the slicks on all four wheels by the plate (15 s): the bridge to each wheel; arm 1 the old tyre off and i
+the gravel tyres bought (520 🪙): on two trolleys, one to each side; the near arm's gripper and the far
+the slicks again: the car's own (tvoj), NAMESTI, free; off the regal again, the tyres' level 3 — {"d6":
+the gold rims off the regal by the plate (14.5 s): arm 1 each wheel off its hub, onto the floor, the old 
+the GT wing off the regal onto the bare lid: two caps off it, the snap, no old part back, the aero level 
+the SPORT kit by its plan's plate: its lip in under the front bumper by the arm (the car's own piece, exa
+the RACE kit over the SPORT one: its lip by the arm, then its wing for the SPORT one (the old wing off it
+the LED headlamps out of their drawer: the trolley to the cabinet (the part onto its deck), to the car's 
+the yellow headlamps out of the same drawer: the LED ones back into it on the trolley's way out — {"log
+a long car's exhaust off the regal by its plate (the muscle car): the car up on the lift, roka 1's wrench
+the GT wing again with the SPORT kit's wing on the lid: no caps, the snap, the old part back onto the reg
+the GT wing for the Merjasec's ducktail by both arms: roka 1 the old one off (as the car drew it), roka 2
+the diffuser by the arm off the trolley: under the rear bumper from behind (the car's own piece, exactly,
+the splitter and skirts: the lip, then the near sill by roka 2 off the trolley (both exactly where the ca
+the cabinet whole on the screen, its 8 drawers each tapped: its element's menu (its 4 parts the game's op
+a low screen (360 x 560): every drawer still on it, out under its menu (the picture lowered for the ones 
