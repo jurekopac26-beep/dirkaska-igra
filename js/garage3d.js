@@ -4465,7 +4465,30 @@ const Garage3D = (function () {
     if (q.el === 'platisca' || q.key === 'car:wheel') for (const w of cv.wheels || []) if (w.obj) out.push(w.obj);
     return out.length ? out : null;
   }
+  // the tyres tapped (A4, the user 15. 12. 2026: »gume naj gredo samo 15cm iz avta in naj bodo vse 4 osvetlene«): all four wheels (the
+  // tyre and its rim) slide 15 cm out along their axles, the car stays on the floor, the patches under the tyres go with them; the
+  // black rubber lit: over each wheel's meshes the same shapes once more, blended dst * (1 + lit), no depth written. The menu closed: back
+  const WOUT = { k: 0, want: 0, d: 0.15, lit: 0.75, cv: null, over: [], mat: null };
+  function wheelsLit(cv) {
+    for (const o of WOUT.over) if (o.parent) o.parent.remove(o); WOUT.over = []; if (!cv) return;
+    if (!WOUT.mat) { WOUT.mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(WOUT.lit, WOUT.lit, WOUT.lit), toneMapped: false, fog: false, transparent: true, depthWrite: false, depthFunc: THREE.LessEqualDepth,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor }); WOUT.mat.userData.own = true; }
+    const src = []; for (const w of cv.wheels || []) if (w.obj) w.obj.traverse(o => { if (o.isMesh && o.visible && (o.layers.mask & 1)) src.push(o); });
+    for (const o of src) { const l = new THREE.Mesh(o.geometry, WOUT.mat); l.renderOrder = 1e6; l.frustumCulled = false; l.castShadow = false; l.raycast = () => {}; l.userData.lit = true; o.add(mainOnly(l)); WOUT.over.push(l); }
+  }
+  function wheelsSet(cv, k) {
+    const e = EZ.sine(k) * WOUT.d, A = cv.contact && cv.contact.geometry.attributes.position; let i = 0;
+    for (const w of cv.wheels) { if (w.obj) w.obj.position.z = w.z + w.sd * e; const d = w.obj ? w.sd * e : 0, hz = w.wd * 0.8;
+      if (A && i * 4 + 3 < A.count) { A.setZ(i * 4, w.z - hz + d); A.setZ(i * 4 + 1, w.z + hz + d); A.setZ(i * 4 + 2, w.z + hz + d); A.setZ(i * 4 + 3, w.z - hz + d); } i++; }
+    if (A) A.needsUpdate = true; shadowDirty = 2;
+  }
+  function wheelsOut(dt) {
+    const W = WOUT; if (W.cv && (W.cv !== cur || busy)) { wheelsSet(W.cv, 0); wheelsLit(null); W.cv = null; W.k = W.want = 0; return; }   // (another car, or a show: at once back)
+    if (!W.cv || W.k === W.want) { if (W.cv && !W.k) W.cv = null; return; }
+    W.k = W.want > W.k ? Math.min(W.want, W.k + dt / 0.35) : Math.max(W.want, W.k - dt / 0.35); wheelsSet(W.cv, W.k);
+  }
   function dimSet(on, car) {
+    { const out = !!on && !!car && !!(DIM.only && DIM.only.out) && !!cur && !busy; WOUT.want = out ? 1 : 0; if (out) WOUT.cv = cur; wheelsLit(out ? cur : null); }
     on = !!on && POST.on && !!POST.rt; if (car !== undefined) DIM.lit = !!car; if (on === DIM.on && !on) return; DIM.on = on;
     for (const o of DIM.car) { o.layers.disable(DIM_L); o.layers.disable(DIM_O); } DIM.car = [];
     for (const o of DIM.own) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); } DIM.own = [];
@@ -8452,7 +8475,7 @@ const Garage3D = (function () {
     for (let k = 0; k < ns; k++) runTasks(dts);
     if (cur) idleSmoke(cur, dt);
     for (const cv of liveCars()) poseCar(cv, dt);
-    openStep(dt);
+    openStep(dt); wheelsOut(dt);
     for (let k = 0; k < ns; k++) { stepFixtures(dt / ns, dts); svcFx(dt / ns, dts); }
     engFrame(dt);
     puffs.update(dt); sparks.update(dt); stepFlames(dt);
