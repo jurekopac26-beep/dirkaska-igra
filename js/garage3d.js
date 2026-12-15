@@ -558,7 +558,7 @@ const Garage3D = (function () {
         if (want && p.boxH.containsPoint(c)) p.k = 1; }   // (the camera in among its things (a view's way cuts a corner): gone at once, not a dark veil fading over the picture)
       // (N19, user 15. 12. 2026: turning the camera takes nothing of the garage away but the regal behind the car (it would stand before
       // the whole car); the lift, the stands, the trolleys and the rest stay, whatever they hide: only the camera right in one takes it away)
-      else if (p.lift) want = bx.distanceToPoint(c) < 0.35 + 0.1 * h;
+      else if (p.lift) want = !UND.k && bx.distanceToPoint(c) < 0.35 + 0.1 * h;   // (N18: the camera under the car, the lift's arms over it: they stay)
       else if (p !== RGL.P) want = bx.distanceToPoint(c) < 0.05 + 0.05 * h;
       else if (bx.distanceToPoint(c) < p.near + 0.15 * h) want = true;
       else for (const q of _cp) if (hides(bx, c, q)) { want = true; break; }
@@ -4559,13 +4559,16 @@ const Garage3D = (function () {
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, d: b.getCenter(_pk).distanceTo(camera.position) }; }
   const _rc = new THREE.Raycaster(), _rv2 = new THREE.Vector2();
   function pick(x, y) {
+    if (UND.k > 0.5 && UND.cv) return UND.k > 0.98 ? undPick(x, y) : null;   // (N18: the camera under the car)
     // (a box the tap is in: the smallest (a small thing before a big one's box); none: the nearest middle of those grown to 44 x 44 px)
     let best = null, ba = 1e12, bd = 1e9, near = null, nd = 1e9; for (const it of tapAll()) { if (it.bay != null && rglAway()) continue; const r = screenBox(it); if (!r) continue; const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { const a = r.w * r.h; if (a < ba) { ba = a; best = it; bd = r.d; } }
       else if (Math.abs(x - cx) <= Math.max(44, r.w) / 2 && Math.abs(y - cy) <= Math.max(44, r.h) / 2) { const e = Math.hypot(x - cx, y - cy); if (e < nd) { nd = e; near = it; } } }
     if (!best && near) { best = near; bd = screenBox(near).d; }
     const cv = cur; if (cv) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
-      if (hit && hit.distance < bd - 0.3) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
+      const lh = liftRay(x, y), ch = hit && hit.distance < bd - 0.3;   // (N18, user 15. 12. 2026: a tap anywhere on the lift (its column, its arms), not on its plate only)
+      if (lh != null && lh < bd - 0.05 && !(hit && hit.distance < lh)) return { key: 'lift', kind: 'lift' };
+      if (ch) { const r0 = carHit(cv, hit, x, y); return r0.key === 'car:body' ? spotAt(cv, x, y) || hoodNear(cv, x, y) || r0 : r0; }
       if (!best) { const sp = spotAt(cv, x, y); if (sp) return sp; } }
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el } : null; }
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
@@ -4754,6 +4757,7 @@ const Garage3D = (function () {
   // wider up to 2.2 times)
   const FIT_RGL = 0.17, FIT_WIDE = 0.012;   // (0.17: the wings on the regal whole under the top buttons, each to tap; user 15. 12.)   // (the regal's top under the top buttons: so much of the screen's width (the plans' 412 x 915: raised 180 px))
   function fitShift(top, bottom) {
+    UND.top = top; UND.bot = bottom;   // (the free part of the screen: the car seen from below stands in it, undCam)
     SHIFT.zm = 1; SHIFT.free = 1; const V = HV, wide = W / H > AWIDE, c = new THREE.PerspectiveCamera(tallFov(V.fov), W / H, 0.1, 200); camAt(V, c.position); c.lookAt(V.tx, V.ty + CAM.dyw, V.tz); c.updateMatrixWorld(); c.updateProjectionMatrix();
     const y = (p) => (1 - _pk.copy(p).project(c).y) / 2 * H, rt = Math.min(...RGL.bays.map(b => y(_tv.set(b.x, RGL.TOP, b.z)))), lo = y(_tv.set(0, PC.y0 - 11 * PC.P, PC.face + PC.pulls[3]).applyMatrix4(MF));
     const rl = wide ? rt - FIT_WIDE * H : rt - FIT_RGL * W, zm = SHIFT.zm = clamp((lo - rl) / Math.max(1, bottom - top), 1, wide ? 2.2 : 1.8), Y = (v) => H / 2 + (v - H / 2) / zm;
@@ -4770,12 +4774,13 @@ const Garage3D = (function () {
     const aspect = W / H, fov = tallFov(rig.fov), th = Math.tan(rig.fov * Math.PI / 360), need = 3.5 / (th * Math.max(aspect, AREF)), fit = Math.max(1, need / HOME.dist);
     const yaw = rig.yaw + user.yaw, pitch = clamp(rig.pitch, -0.12, 1.2), d = rig.dist * fit * CAM.k * user.zoom;   // (under 0: a show's look up at the car on the lift)
     camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix();
-    const oy = SHIFT.y - SHIFT.dn; if (oy) camera.setViewOffset(W, H, 0, oy, W, H); else if (camera.view) camera.clearViewOffset();   // (the picture raised: the page's buttons cover its foot)
+    stepUnder(dt); const oy = SHIFT.y - SHIFT.dn; if (oy) camera.setViewOffset(W, H, 0, oy, W, H); else if (camera.view) camera.clearViewOffset();   // (the picture raised: the page's buttons cover its foot)
     const ty = rig.ty + CAM.dy + Math.sin(time * 0.31) * 0.012;
     camera.position.set(rig.tx + Math.sin(yaw) * Math.cos(pitch) * d, ty + Math.sin(pitch) * d, rig.tz + Math.cos(yaw) * Math.cos(pitch) * d);
     if (camera.position.y < 0.18) camera.position.y = 0.18;
     // (always as far from the car: out beyond a wall the wall's things step aside, stepPieces)
     camera.lookAt(rig.tx, ty, rig.tz);
+    if (UND.k > 0 && UND.cv) undCam(oy);   // (N18: under the car on the lift)
   }
   // (where the camera stands for a rig (a view()), as placeCamera puts it, the camera itself not moved: the shows plan their robots for it)
   function camAt(v, out) { const th = Math.tan(v.fov * Math.PI / 360), fit = Math.max(1, 3.5 / (th * Math.max(W / H, AREF)) / HOME.dist), p = clamp(v.pitch, -0.12, 1.2), d = v.dist * fit * CAM.kw;
@@ -7133,6 +7138,137 @@ const Garage3D = (function () {
   function bayHit(o) { if (!BAY.g) return null; for (let q = o; q; q = q.parent) if (q.userData && q.userData.bayEl) return q.visible ? q.userData.bayEl : null; return null; }
   // (the camera into the bay while the bonnet's menu or a bay part's is open (from before the car, a little to the near side, looking down
   // into it; the point looked at below the bay so the bay stands above the menu at the screen's foot), home again when the menu shuts (garage.js closeMenu); a show's camera first: none then)
+  /* ---------------- N18 (user 15. 12. 2026): the car on the lift seen from below ----------------
+     A tap on the lift takes the car up to LIFT_UNDER and the camera under it, looking straight up, the nose at the top of the screen;
+     another tap lowers the car and takes the camera back. What of the shop's parts is seen from below is built there in its colour
+     (the exhaust, the springs, the dampers, the anti-roll bars, the brakes, the calipers, the light under the car), the rest of the
+     underside grey; a tap on one opens its menu, the page names them at the screen's edges (underMarks). First for the Kolibri only
+     (UND.cars): the others go up as before. All of it one unlit material (the garage's lamps hang above the car), a mesh a part. */
+  const LIFT_UNDER = 1.9;
+  const UND = { on: false, k: 0, t: 0, g: null, cv: null, mat: null, marks: [], top: 0, bot: 0, cars: { kolibri: 1 },
+    col: { auspuh: 0xe9edf2, vzmeti: 0xffd60a, amortizerji: 0x3d8bff, stabilizatorji: 0xff8a1e, zavore: 0xc9d1dc, celjusti: 0xff3b30, luc_pod_avtom: 0x2fe6ff, kolesa: 0x4cd964 },
+    order: ['zavore', 'vzmeti', 'luc_pod_avtom', 'celjusti', 'kolesa', 'stabilizatorji', 'amortizerji', 'auspuh'] };
+  function undOk(cv) { return !!(cv && cv.M && UND.cars[cv.M.id] && cv.kit && cv.wheels && cv.wheels.length === 4); }
+  function undDrop() { UND.on = false; UND.k = 0; UND.cv = null; UND.marks = []; if (!UND.g) return; if (UND.g.parent) UND.g.parent.remove(UND.g); disposeTree(UND.g); UND.g = null; }
+  function undBuild(cv) {
+    undDrop(); const K = cv.kit, yb = K.bottom, g = new THREE.Group(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), col = new THREE.Color(), UP = new V3(0, 1, 0), one = new V3(1, 1, 1);
+    const mat = UND.mat || (UND.mat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false })); mat.userData.keep = true;
+    let P = [], N = [], C = [];
+    // (the shade baked in: a face that looks down the lightest, a little more from the nose's side)
+    const raw = (geo, c) => { const q = geo.index ? geo.toNonIndexed() : geo; q.applyMatrix4(m4); col.setHex(c); const p = q.attributes.position.array, n = q.attributes.normal.array;
+      for (let i = 0; i < p.length; i += 3) { const s = 0.56 + 0.44 * Math.max(0, -n[i + 1]) + 0.1 * n[i] - 0.14 * Math.max(0, n[i + 1]); P.push(p[i], p[i + 1], p[i + 2]); N.push(n[i], n[i + 1], n[i + 2]); C.push(col.r * s, col.g * s, col.b * s); }
+      q.dispose(); if (q !== geo) geo.dispose(); };
+    const box = (c, x, y, z, sx, sy, sz, ry) => { m4.makeRotationY(ry || 0).setPosition(x, y, z); raw(new THREE.BoxGeometry(sx, sy, sz), c); };
+    const rod = (c, A, B, r, n, r2) => { const a = new V3(A[0], A[1], A[2]), d = new V3(B[0], B[1], B[2]).sub(a), l = d.length(); if (!(l > 1e-4)) return; q4.setFromUnitVectors(UP, d.clone().multiplyScalar(1 / l)); m4.compose(a.addScaledVector(d, 0.5), q4, one); raw(new THREE.CylinderGeometry(r2 != null ? r2 : r, r, l, n || 10), c); };
+    const pipe = (c, pts, r, n) => { m4.identity(); raw(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2])), false, 'catmullrom', 0.25), n || pts.length * 6, r, 7, false), c); };
+    const end = (el) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.computeBoundingSphere();
+      const m = new THREE.Mesh(geo, mat); m.userData.undEl = el || null; if (!el) m.raycast = () => { }; g.add(m); P = []; N = []; C = []; return m; };
+    const WF = cv.wheels.filter(w => w.front), WR = cv.wheels.filter(w => !w.front), wf = WF[0], wr = WR[0], xf = wf.x, xr = wr.x, rf = wf.r, rr = wr.r;
+    const zi = (w) => Math.abs(w.z) - (w.wd || 0.17) / 2, zf = zi(wf), zr = zi(wr), hw = K.hw, y0 = yb - 0.022, yl = yb - 0.046;   // (the wheels' inner faces; y0: the pan's skin, yl: what hangs under it)
+    const G1 = 0x7d848d, G2 = 0x5f666f, G3 = 0x454b53, G4 = 0x30353c, AL = 0x9aa1aa, RUB = 0x1c1f24;
+    // --- the underside: the floor pan (narrow between the wheels), its ribs and members, the tunnel, the tank, the spare's well
+    const xa = xr + rr + 0.07, xb = xf - rf - 0.07;
+    box(G1, (xa + xb) / 2, y0, 0, xb - xa, 0.012, (hw - 0.05) * 2);
+    box(G1, (xb + K.front - 0.16) / 2, y0, 0, K.front - 0.16 - xb, 0.012, (zf - 0.05) * 2); box(G1, (K.rear + 0.14 + xa) / 2, y0, 0, xa - K.rear - 0.14, 0.012, (zr - 0.05) * 2);
+    box(G2, K.front - 0.13, y0, 0, 0.1, 0.014, (hw - 0.12) * 2); box(G2, K.rear + 0.11, y0, 0, 0.1, 0.014, (hw - 0.12) * 2);   // (the bumpers' low edges)
+    for (const s of [1, -1]) { box(G2, (xa + xb) / 2, y0 - 0.012, s * (hw - 0.09), xb - xa, 0.016, 0.07);   // (the sills, the jacking points on them)
+      for (const x of [xa + 0.12, xb - 0.12]) box(G4, x, y0 - 0.022, s * (hw - 0.09), 0.09, 0.008, 0.05);
+      box(G2, (xa + xb) / 2, y0 - 0.012, s * 0.33, xb - xa + 0.3, 0.018, 0.06);   // (the two long members)
+      for (let i = 0; i < 3; i++) box(G3, lerp(xa, xb, 0.5), y0 - 0.008, s * (0.42 + i * 0.07), (xb - xa) * 0.8, 0.006, 0.014); }
+    for (const t of [0.08, 0.42, 0.74]) box(G2, lerp(xa, xb, t), y0 - 0.012, 0, 0.06, 0.016, (hw - 0.14) * 2);   // (the cross members)
+    box(G3, lerp(xa, xb, 0.55), y0 - 0.004, 0, (xb - xa) * 0.9, 0.012, 0.2);   // (the tunnel: darker, the pipe runs in it)
+    box(G3, xa + 0.2, y0 - 0.03, 0.13, 0.34, 0.05, 0.62); for (const s of [1, -1]) box(G4, xa + 0.2, y0 - 0.058, 0.13 + s * 0.15, 0.36, 0.006, 0.03);   // (the tank and its two straps)
+    { m4.makeTranslation(xr - rr - 0.14, y0 - 0.03, 0.02); raw(new THREE.CylinderGeometry(0.2, 0.22, 0.05, 20), G2); }   // (the spare's well)
+    // --- the engine's sump and the gearbox across the nose (the front wheels driven), the subframe, the arms, the shafts, the rack
+    const xe = xf + 0.1;
+    box(G4, xf - 0.04, yl - 0.012, 0, 0.09, 0.03, zf * 1.5); box(G4, xf + 0.3, yl - 0.012, 0, 0.07, 0.03, zf * 1.4); for (const s of [1, -1]) box(G4, xf + 0.13, yl - 0.012, s * zf * 0.62, 0.4, 0.03, 0.07);
+    box(AL, xe, yl - 0.02, -0.16, 0.26, 0.07, 0.36); for (let i = 0; i < 6; i++) box(G2, xe - 0.11 + i * 0.044, yl - 0.057, -0.16, 0.012, 0.008, 0.33);   // (the sump, finned)
+    m4.makeTranslation(xe - 0.06, yl - 0.058, -0.03); raw(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 6), G4);   // (its drain plug)
+    box(0x8a9099, xe, yl - 0.015, 0.2, 0.24, 0.08, 0.3); rod(0x8a9099, [xe - 0.02, yl - 0.02, 0.33], [xe - 0.02, yl - 0.02, 0.43], 0.085, 14, 0.06);   // (the gearbox and its end)
+    for (const w of WF) { const s = Math.sign(w.z), zw = s * zf;
+      rod(G3, [xf - 0.02, w.y, s * 0.3], [xf - 0.02, w.y, zw - s * 0.03], 0.016, 8); rod(RUB, [xf - 0.02, w.y, s * 0.3], [xf - 0.02, w.y, s * 0.37], 0.034, 10, 0.02); rod(RUB, [xf - 0.02, w.y, zw - s * 0.1], [xf - 0.02, w.y, zw - s * 0.03], 0.02, 10, 0.036);   // (the shaft and its two boots)
+      for (const dx of [0.2, -0.1]) rod(G2, [xf + dx, yl - 0.02, s * zf * 0.6], [xf - 0.01, w.y - 0.07, zw - s * 0.05], 0.019, 8);   // (the lower arm)
+      rod(AL, [xf - 0.01, w.y - 0.075, zw - s * 0.05], [xf - 0.01, w.y - 0.04, zw - s * 0.05], 0.028, 10);
+      rod(G1, [xf - 0.17, yl + 0.01, s * 0.26], [xf - 0.15, w.y - 0.02, zw - s * 0.04], 0.009, 6); rod(RUB, [xf - 0.17, yl + 0.01, s * 0.2], [xf - 0.17, yl + 0.01, s * 0.3], 0.026, 10, 0.014); }   // (the rack's tie rod and boot)
+    rod(G1, [xf - 0.17, yl + 0.01, -0.21], [xf - 0.17, yl + 0.01, 0.21], 0.022, 10);
+    // --- the rear axle: a beam across, an arm to each wheel
+    rod(G3, [xr + 0.2, yl - 0.02, -zr + 0.1], [xr + 0.2, yl - 0.02, zr - 0.1], 0.03, 10);
+    for (const w of WR) { const s = Math.sign(w.z), zw = s * zr; rod(G3, [xr + 0.34, yl, zw - s * 0.07], [xr, w.y - 0.02, zw - s * 0.05], 0.026, 8); rod(RUB, [xr + 0.34, yl, zw - s * 0.12], [xr + 0.34, yl, zw - s * 0.02], 0.03, 10); rod(G2, [xr, w.y, zw - s * 0.09], [xr, w.y, zw], 0.04, 12); }
+    end(null);
+    // --- the exhaust: the down pipe off the engine, the middle box in the tunnel, over the axle to the box across the tail, the tip
+    const ey = yl - 0.035, ez = 0.05, xm = xr - rr - 0.2, EX = UND.col.auspuh, EXD = 0xaab1ba;
+    pipe(EX, [[xe - 0.16, ey + 0.03, 0.02], [xe - 0.3, ey, ez], [lerp(xa, xb, 0.7), ey, ez], [lerp(xa, xb, 0.3), ey, ez], [xr + 0.34, ey, -0.1], [xr + 0.05, ey + 0.02, -0.2], [xm + 0.06, ey, -0.27], [xm, ey, -0.2]], 0.021, 60);
+    rod(EXD, [lerp(xa, xb, 0.74), ey, ez], [lerp(xa, xb, 0.83), ey, ez], 0.03, 10); rod(EX, [lerp(xa, xb, 0.36), ey, ez], [lerp(xa, xb, 0.6), ey, ez], 0.055, 14);
+    rod(EX, [xm, ey - 0.005, -0.3], [xm, ey - 0.005, 0.3], 0.075, 16); for (const z of [-0.3, 0.3]) rod(EXD, [xm, ey - 0.005, z - 0.004], [xm, ey - 0.005, z + 0.004], 0.079, 16);
+    pipe(EX, [[xm, ey, 0.2], [xm - 0.08, ey, 0.3], [K.rear + 0.12, ey, 0.33]], 0.021, 14); rod(0xf4f6f8, [K.rear + 0.14, ey, 0.33], [K.rear + 0.02, ey, 0.33], 0.03, 12);
+    for (const [x, z] of [[lerp(xa, xb, 0.48), ez], [xm, -0.2], [xm, 0.2]]) rod(RUB, [x, ey, z], [x, y0, z], 0.012, 6);   // (its rubber hangers)
+    end('auspuh');
+    // --- at each wheel: the spring (a coil seen from below), the damper leaning in behind it, the disc on the hub and its caliper
+    const coil = (c, x, ya, yt, z, R) => { const pts = [], n = 5.5; for (let i = 0; i <= n * 10; i++) { const a = i / 10 * Math.PI * 2; pts.push([x + Math.cos(a) * R, lerp(ya, yt, i / (n * 10)), z + Math.sin(a) * R]); } pipe(c, pts, 0.011, pts.length * 2); };
+    const corner = (w) => { const s = Math.sign(w.z), f = w.front, zw = s * zi(w); return { s, f, zw, sx: w.x + (f ? 0.005 : 0.13), sz: zw - s * (f ? 0.15 : 0.17), dx: w.x - (f ? 0.14 : 0.1), dz: zw - s * 0.06 }; };
+    for (const w of cv.wheels) { const q = corner(w); coil(UND.col.vzmeti, q.sx, yl - 0.035, yl + 0.2, q.sz, q.f ? 0.058 : 0.064); }
+    end('vzmeti');
+    for (const w of cv.wheels) { const q = corner(w), A = [q.dx, w.y - 0.07, q.dz], B = [q.dx - 0.04, yl + 0.26, q.dz - q.s * 0.2], M = A.map((v, i) => lerp(v, B[i], 0.55)); rod(UND.col.amortizerji, A, M, 0.03, 12); rod(0xd9dde3, M, B, 0.013, 8); rod(0x2a62c9, A, A.map((v, i) => lerp(v, B[i], 0.06)), 0.036, 12); }
+    end('amortizerji');
+    const SB = UND.col.stabilizatorji;
+    { const x = xf - 0.27, z = zf - 0.05; pipe(SB, [[xf - 0.06, yl - 0.035, -z], [xf - 0.2, yl - 0.035, -z + 0.02], [x, yl - 0.035, -z + 0.12], [x, yl - 0.035, 0], [x, yl - 0.035, z - 0.12], [xf - 0.2, yl - 0.035, z - 0.02], [xf - 0.06, yl - 0.035, z]], 0.012, 48);
+      for (const s of [1, -1]) { box(0xc96a10, x, yl - 0.03, s * 0.24, 0.045, 0.035, 0.04); rod(0xffa94d, [xf - 0.06, yl - 0.035, s * z], [xf - 0.03, wf.y - 0.06, s * z], 0.008, 6); } }
+    { const x = xr + 0.5, z = zr - 0.09; pipe(SB, [[xr + 0.12, yl - 0.04, -z], [xr + 0.38, yl - 0.04, -z + 0.02], [x, yl - 0.04, -z + 0.1], [x, yl - 0.04, 0], [x, yl - 0.04, z - 0.1], [xr + 0.38, yl - 0.04, z - 0.02], [xr + 0.12, yl - 0.04, z]], 0.011, 48);
+      for (const s of [1, -1]) box(0xc96a10, x, yl - 0.035, s * 0.22, 0.045, 0.035, 0.04); }
+    end('stabilizatorji');
+    for (const w of cv.wheels) { const q = corner(w), R = w.r * 0.58; rod(UND.col.zavore, [w.x, w.y, q.zw - q.s * 0.05], [w.x, w.y, q.zw - q.s * 0.028], R, 24); rod(0x8d95a0, [w.x, w.y, q.zw - q.s * 0.06], [w.x, w.y, q.zw - q.s * 0.02], R * 0.42, 14); }
+    end('zavore');
+    for (const w of cv.wheels) { const q = corner(w), R = w.r * 0.58, a = q.f ? 0.5 : -0.5, cx = w.x + Math.sin(a) * R * 0.86 * (q.f ? -1 : 1), cy = w.y - Math.cos(a) * R * 0.86; box(UND.col.celjusti, cx, cy, q.zw - q.s * 0.04, 0.12, 0.07, 0.075); box(0xb3261d, cx, cy - 0.02, q.zw - q.s * 0.04, 0.07, 0.035, 0.085); }
+    end('celjusti');
+    // --- the light under the car: a strip under each sill, one across the nose and one across the tail
+    const LC = UND.col.luc_pod_avtom;
+    for (const s of [1, -1]) { box(0x16323a, (xa + xb) / 2, y0 - 0.024, s * (hw - 0.155), (xb - xa) * 0.86, 0.012, 0.034); box(LC, (xa + xb) / 2, y0 - 0.031, s * (hw - 0.155), (xb - xa) * 0.84, 0.006, 0.02); }
+    for (const [x, zl] of [[K.front - 0.2, zf * 1.3], [K.rear + 0.19, zr * 1.2]]) { box(0x16323a, x, y0 - 0.014, 0, 0.034, 0.012, zl); box(LC, x, y0 - 0.021, 0, 0.02, 0.006, zl - 0.03); }
+    end('luc_pod_avtom');
+    g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+    // (what the page names, and where: on the screen's left the car's +z side (the camera looks up, the nose at the top))
+    const cl = corner(WF.find(w => w.z > 0) || wf), cr = corner(WR.find(w => w.z < 0) || wr), wl = WF.find(w => w.z > 0) || wf, wR = WF.find(w => w.z < 0) || wf, wrl = WR.find(w => w.z > 0) || wr, crl = corner(wrl), wrr = WR.find(w => w.z < 0) || wr;
+    UND.marks = [['zavore', wl.x + 0.06, wl.y - 0.1, cl.zw - 0.04, 1], ['vzmeti', cl.sx - 0.04, yl - 0.03, cl.sz - 0.04, 1], ['luc_pod_avtom', lerp(xa, xb, 0.5), y0 - 0.03, hw - 0.155, 1], ['celjusti', wrl.x - Math.sin(0.5) * wrl.r * 0.5, wrl.y - wrl.r * 0.5, crl.zw - 0.04, 1],
+      ['kolesa', wR.x + 0.02, wR.y - wR.r, wR.z, -1], ['stabilizatorji', xf - 0.27, yl - 0.035, -zf * 0.5, -1], ['amortizerji', cr.dx - 0.01, wrr.y - 0.04, cr.dz + 0.03, -1], ['auspuh', xm, ey - 0.08, -0.12, -1]].map(a => ({ el: a[0], p: new V3(a[1], a[2], a[3]), side: a[4] }));
+    cv.v.grp.add(g); UND.g = g; UND.cv = cv;
+  }
+  function undHit(o) { if (!UND.g) return null; for (let q = o; q && q !== UND.g.parent; q = q.parent) if (q.userData && q.userData.undEl) return q.userData.undEl; return null; }
+  // (each frame: the camera's way under the car and back; a show that takes the lift or another car on the table: the camera back, the parts away once the car is down)
+  function stepUnder(dt) {
+    if (!UND.g) return; UND.t += dt;
+    if (UND.on && (cur !== UND.cv || (busy && viewTok !== UND.tok))) UND.on = false;
+    UND.k = clamp(UND.k + (UND.on ? dt : -dt) / 0.9, 0, 1);
+    if (!UND.on && UND.k <= 0 && (cur !== UND.cv || lift < 0.02)) undDrop();
+  }
+  const _uc = new V3(), _un = new V3(), _ux = new V3(), _uz = new V3(0, -1, 0), _um = new THREE.Matrix4(), _uq = new THREE.Quaternion();
+  // (the camera under the car: by the floor under the car's middle, looking straight up, the nose up the screen; as wide as takes the
+  // whole car into the free part of the screen between the page's buttons (fitShift's top and bottom); blended with the rig's by UND.k)
+  function undCam(oy) {
+    const cv = UND.cv, e = EZ.io ? EZ.io(UND.k) : UND.k, K = cv.kit, mw = cv.v.grp.matrixWorld; cv.v.grp.updateMatrixWorld();
+    _uc.set((K.front + K.rear) / 2, 0, 0).applyMatrix4(mw); _un.set(1, 0, 0).transformDirection(mw); _un.y = 0; _un.normalize(); _ux.crossVectors(_un, _uz);
+    const top = UND.top || 0, bot = UND.bot > top + 50 ? Math.min(H, UND.bot) : H, free = clamp((bot - top) / H, 0.4, 1), cy = 0.12, D = Math.max(0.7, _uc.y + K.bottom - cy);
+    const S = Math.max((K.front - K.rear) * 1.07 / free, (K.hw * 2 + 1.0) / (W / H)), fu = Math.min(122, Math.atan(S / 2 / D) * 360 / Math.PI);
+    _uq.setFromRotationMatrix(_um.makeBasis(_ux, _un, _uz)); _uc.y = cy;
+    camera.position.lerp(_uc, e); camera.quaternion.slerp(_uq, e); camera.fov = lerp(camera.fov, fu, e); camera.updateProjectionMatrix();
+    const o = lerp(oy, H / 2 - (top + bot) / 2, e); if (Math.abs(o) > 0.5) camera.setViewOffset(W, H, 0, o, W, H); else if (camera.view) camera.clearViewOffset();
+  }
+  // (the tags' places on the screen for the page (css px), as bayMarks; none but with the camera under the car)
+  function underMarks() {
+    const cv = UND.cv; if (!UND.g || !cv || UND.k < 0.98 || !UND.on || !renderer) return [];
+    const r = renderer.domElement.getBoundingClientRect(), P = new V3(); cv.v.grp.updateMatrixWorld();
+    return UND.marks.map(m => { P.copy(m.p).applyMatrix4(cv.v.grp.matrixWorld).project(camera); return { el: m.el, n: UND.order.indexOf(m.el) + 1, col: '#' + UND.col[m.el].toString(16).padStart(6, '0'), left: m.side > 0, x: r.left + (P.x + 1) / 2 * r.width, y: r.top + (1 - P.y) / 2 * r.height }; });
+  }
+  // (a tap with the camera under the car: a part's menu, a wheel (the page's »Kolesa«), the car's grey underside nothing; the lift
+  // or anything else: the car down)
+  function liftRay(x, y) { _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const P = LIFT.piece, a = [P && (P.root || P.g), LIFT.mesh].filter(o => o && o.visible !== false); if (!a.length) return null;
+    const h = _rc.intersectObjects(a, true).find(h => h.object.visible); return h ? h.distance : null; }
+  function undPick(x, y) {
+    const cv = UND.cv, lh = liftRay(x, y), hit = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible);
+    if (hit && !(lh != null && lh < hit.distance)) { const el = undHit(hit.object); if (el) return { key: 'car:el', kind: 'car', el, under: true };
+      const p = hit.point; if (cv.wheels.some(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15)) return { key: 'und:kolesa', kind: 'und' };
+      return { key: 'und:body', kind: 'und' }; }
+    return { key: 'lift', kind: 'lift' };
+  }
   const CAMB = { on: false, tok: 0 };
   function bayCam(on) {
     if (!on) { if (!CAMB.on) return false; CAMB.on = false; const tok = ++CAMB.tok; if (!busy) spawn(camTo(HV, 0.8, null, () => tok !== CAMB.tok || busy)); return true; }
@@ -8772,7 +8908,10 @@ const Garage3D = (function () {
       if (r) r.y -= SHIFT.dn; return r; }, get drawers() { return { col: DRW.col, els: DRW.els.slice(), names: DRW.names.slice(), want: DRW.want, k: Array.from(DRW.k, v => +v.toFixed(3)) }; },
     relang,
     front(o) { if (o.cars) { FRONT.cars = o.cars.slice(); FRONT.names = o.cars.map(c => c ? c.M.name : ''); } if (o.lit != null) FRONT.lit = o.lit; if (o.lock) FRONT.lock = o.lock.slice(); if (o.price) FRONT.price = o.price.slice(); frontTex(); frontLamps(); },
-    lift() { return play(function* () { const cv = cur; if (!cv) return; if (lift > 0.01 || LIFT.on) yield* liftDown(cv, false); else { yield* liftUp(cv, LIFT_H, false); yield* wait(0.4); } }); },
+    lift() { return play(function* () { const cv = cur; if (!cv) return; if (lift > 0.01 || LIFT.on) { if (UND.on) { UND.on = false; yield* wait(0.35); } yield* liftDown(cv, false); }
+      else if (undOk(cv)) { yield* liftUp(cv, LIFT_UNDER, false); if (cur === cv && lift > 0.5) { undBuild(cv); UND.t = 0; UND.tok = viewTok; UND.on = true; yield* wait(0.2); } }   // (N18: higher, the camera under it)
+      else { yield* liftUp(cv, LIFT_H, false); yield* wait(0.4); } }); },
+    underMarks, get under() { return UND.on; },
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
     partThumb,
