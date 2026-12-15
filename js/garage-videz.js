@@ -3,7 +3,7 @@
    into the game's own scene (js/garage3d.js) once it is ready:
    - the cabinet's top without the maquettes, their stands, lamps, padlock and tags (Garage3D.hideFront: they stay things to tap);
      of the game's words only SERVICE stays, moved along the arc with the button;
-   - two desk monitors on the cabinet's top with the car's screens (assets/garaza/zaslon-levo.webp, zaslon-desno.webp: still pictures);
+   - two desk monitors on the cabinet's top with the car's screens (assets/garaza/zaslon-levo.webp, zaslon-desno-<pogon>.webp: still pictures);
    - the plan's red SERVICE push button (where the game's own button was, a little to the left);
    - the vacuum cleaner on the floor beside the cabinet, without the words CAR WASH.
    Three.js r128 (window.THREE), a plain script loaded after js/garage3d.js. window.GarageVidez: { ready, svc, wash, mon, scout }.
@@ -18,8 +18,12 @@
     bezel_b: 0.019752872046318617, asp: 1.8518518518518519, sh_side: 0.04320940760132198, sh_top: 0.007407327017369482, sh_bot: 0.06172772514474568,
     Dr: 0.04444396210421689, sh_bv: 0.019752872046318617, base_w: 0.2978980015485427, base_d: 0.21073845364416174, base_h: 0.012,
     base_z: -0.0521722213158588, base_r: 0.0370366350868474 }, m));
-  const SCREENS = ['assets/garaza/zaslon-levo.webp', 'assets/garaza/zaslon-desno.webp'];
-  const CLASSIC = ['assets/garaza/zaslon-levo-klasicno.webp', 'assets/garaza/zaslon-desno-klasicno.webp'];   // (the classic style, koordinacija 15. 12.)
+  // the screens' pictures: [left, right] for the style (3D or classic, koordinacija 15. 12.) and the drive (the right screen's driven tyres
+  // green: zadaj, spredaj, vsi; the car's M.drive: AWD all four, FF the front, FR / MR / RR the rear)
+  const DRV = { AWD: 'vsi', FF: 'spredaj' };
+  const drvOf = () => { const c = Garage3D.cur; return (c && c.M && DRV[c.M.drive]) || 'zadaj'; };
+  const SCREEN = (i, classic, drv) => 'assets/garaza/zaslon-' + (i ? 'desno' : 'levo') + (classic ? '-klasicno' : '') + (i ? '-' + drv : '') + '.webp';
+  const SCREENS = () => [0, 1].map((i) => SCREEN(i, false, drvOf()));
   const GV = { ready: false };
   const __scout = (function () {
     const H = 0.9715;                                   // višina vrha omare (PC.H)
@@ -169,26 +173,28 @@
     }
     function lit() { for (const [m, k] of st.keep) m.material = k; st.keep.clear(); }
     function show(v) { for (const r of st.roots) r.visible = v; for (const d of st.decals) d.visible = v; }
-    // the screens' style: 3D (the pictures, as built) or »classic« (the chosen classic pictures, CLASSIC: left, right in st.screens' order,
-    // loaded once, their sampling as the 3D picture's); both screens together (koordinacija 15. 12.: a tap anywhere on the left or the
-    // right screen switches both, a second tap back)
-    let clTex = null;
-    function classicTex(i, t3) {
-      if (!clTex) clTex = CLASSIC.map((u) => { const t = new THREE.Texture(), im = new Image(); t.image = im;
-        im.onload = () => { t.needsUpdate = true; Garage3D.redraw(); }; im.src = u; return t; });
-      const t = clTex[i % clTex.length];
-      if (t3 && !t.__ok) { t.__ok = true;   // (r128: a texture has no userData)
-        for (const k of ['flipY', 'anisotropy', 'wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps']) t[k] = t3[k];
-        if ('colorSpace' in t3) t.colorSpace = t3.colorSpace; if ('encoding' in t3) t.encoding = t3.encoding;
-        t.repeat.copy(t3.repeat); t.offset.copy(t3.offset); if (t.image.complete && t.image.naturalWidth) t.needsUpdate = true; }
-      return t;
+    // the screens' style: 3D or »classic«, both screens together (koordinacija 15. 12.: a tap anywhere on the left or the right screen
+    // switches both, a second tap back), and the right screen's picture for the car's drive (changed with the car). Every picture loaded
+    // once (by its url, the built 3D ones kept as built), its sampling as the built 3D picture's
+    const texs = new Map();
+    function texAt(u, t3) {
+      let t = texs.get(u); if (t) return t;
+      t = new THREE.Texture(); const im = new Image(); t.image = im;
+      im.onload = () => { t.needsUpdate = true; Garage3D.redraw(); }; im.src = u;
+      for (const k of ['flipY', 'anisotropy', 'wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps']) t[k] = t3[k];
+      if ('colorSpace' in t3) t.colorSpace = t3.colorSpace; if ('encoding' in t3) t.encoding = t3.encoding;
+      t.repeat.copy(t3.repeat); t.offset.copy(t3.offset);
+      texs.set(u, t); return t;
     }
-    function setClassic(v) {
-      st.classic = !!v;
-      st.screens.forEach((pm, i) => { if (!pm.userData.map3d) pm.userData.map3d = pm.material.map;
-        pm.material.map = v ? classicTex(i, pm.userData.map3d) : pm.userData.map3d; pm.material.needsUpdate = true; });
-      Garage3D.redraw(); return st.classic;
+    function apply() {
+      const d = st.drv = drvOf();
+      st.screens.forEach((pm, i) => { const t3 = pm.userData.map3d, t = texAt(SCREEN(i, st.classic, d), t3);
+        if (pm.material.map !== t) { pm.material.map = t; pm.material.needsUpdate = true; } });
+      Garage3D.redraw();
     }
+    function setClassic(v) { st.classic = !!v; apply(); return st.classic; }
+    // (the car changed: its drive checked every frame, the picture changed only when it is another)
+    function watch() { if (st.screens.length && drvOf() !== st.drv) apply(); requestAnimationFrame(watch); }
     const _rc = new THREE.Raycaster(), _v2 = new THREE.Vector2();
     // a tap at (x, y) css px on the canvas: on a monitor (its screen, bezel, housing, neck or base)?
     function hit(x, y) {
@@ -217,7 +223,9 @@
       if (d.glow) mk(f32(d.glow), THREE.AdditiveBlending, 6);
       return st.decals.length;
     }
-    const preload = () => st.screens.forEach((pm, i) => classicTex(i, pm.material.map));   // (the classic pictures loaded with the 3D ones)
+    // (the built 3D pictures kept by their urls; the other style's pictures for this drive loaded with them; the drive watched)
+    const preload = (urls) => { st.drv = drvOf(); st.screens.forEach((pm, i) => { const t3 = pm.userData.map3d = pm.material.map; texs.set(urls[i], t3);
+      texAt(SCREEN(i, true, st.drv), t3); }); if (!st.watch) { st.watch = true; requestAnimationFrame(watch); } };
     return { build, clear, matte, lit, show, decals, setClassic, hit, preload, st };
   })();
 
@@ -893,8 +901,9 @@
     GV.wash.build({ v: 2, labelS: 1.2, fx: 2.6735, fz: 3.77947, ext: 'a', label: '' });
     requestAnimationFrame(() => { GV.fade = fade(); Garage3D.redraw(); });   // (after garage.js's resize(): the picture as it is placed)
     Garage3D.redraw();
-    Promise.all(SCREENS.map((u) => { const im = new Image(); im.src = u; return im.decode().then(() => im); }))
-      .then((imgs) => { __mon.build(MONS, imgs, { shellRefl: 0.24, neck_w: 0.0805 }); __mon.preload(); if (__mon.st.classic) __mon.setClassic(true); Garage3D.redraw(); })
+    const urls = SCREENS();
+    Promise.all(urls.map((u) => { const im = new Image(); im.src = u; return im.decode().then(() => im); }))
+      .then((imgs) => { __mon.build(MONS, imgs, { shellRefl: 0.24, neck_w: 0.0805 }); __mon.preload(urls); __mon.setClassic(!!__mon.st.classic); })
       .catch(() => { });
   }
   GV.mon = __mon; GV.scout = __scout;

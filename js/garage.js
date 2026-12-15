@@ -589,6 +589,9 @@
     const h = G.pick(x, y); G.sound(S.sound);
     if (!h) { closeMenu(); return; }
     if (h.kind === 'lift') { closeMenu(); G.lift(); return; }
+    // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
+    // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
+    if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); G.lamp(h.lamp, on); if (!on) { closeMenu(); return; } }
     let m = null;
     if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
     if (h.kind === 'service') m = { el: 'servis', key: h.key };
@@ -848,11 +851,12 @@
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2));
     let top = a.bottom - r.top; G.fitShift(top, b.top - r.top);
     // (»Avti | Kamioni« under the coins: its foot over the top of the wings under it, their cells to tap free (user 14. 12. 2026, nova
-    // zahteva 6): the picture's top lower till they clear it, a few times (the fit zooms with it))
+    // zahteva 6; 15. 12.: higher, clearly over the biggest wing on the right: the page's head 4 px higher, 10 px free under it): the
+    // picture's top lower till they clear it, a few times (the fit zooms with it))
     const v = $('g-vrsta') && $('g-vrsta').getBoundingClientRect();
     if (v && v.height) for (let i = 0; i < 4; i++) { let wt = 1e9;
       for (const it of G.items) if (it.kind === 'wing') { const q = G.box(it.key); if (q && q.x < v.right - r.left && q.x + q.w > v.left - r.left) wt = Math.min(wt, q.y); }
-      const need = v.bottom - r.top + 3 - wt; if (!(need > 0.5) || wt > 1e8) break; top += need; G.fitShift(top, b.top - r.top); } }
+      const need = v.bottom - r.top + 10 - wt; if (!(need > 0.5) || wt > 1e8) break; top += need; G.fitShift(top, b.top - r.top); } }
 
   // opened from the game's car screen (a tap on its car: garaza.html?car=<id>&color=<rrggbb>): that car on the table in that colour (a
   // retired model's: its heir); the money and the cars stay the profile's (the real one: the career's). Without them: the profile's car

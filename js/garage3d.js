@@ -4520,6 +4520,7 @@ const Garage3D = (function () {
       if (hit && hit.distance < bd - 0.3) { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)); return Math.hypot(q.x - w.x, q.y - w.y) < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
+        const li = lampAt(cv, p); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
         const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
         return { key: 'car:body', kind: 'car' }; } }
@@ -5072,10 +5073,19 @@ const Garage3D = (function () {
     };
     s.onAfterRender = function () { s.position.copy(p); s.scale.copy(sc); s.updateMatrixWorld(); };
   }
+  // (a head lamp tapped (Kolibri, 15. 12.: each lamp on its own, the first tap on, the second off): the lamp whose glow is nearest to where
+  // the tap hit the car, within 20 cm; -1 none)
+  const _lw = new V3();
+  function lampAt(cv, p) { let bi = -1, bd = 0.2; (cv.head || []).forEach((s, i) => { const d = s.getWorldPosition(_lw).distanceTo(p); if (d < bd) { bd = d; bi = i; } }); return bi; }
+  // (one lamp lit by a tap: full and its glow 1,7 times as wide as idling, as in the lamps' test after fitting them; out: no glow)
+  // (the lamps tapped on and off, kept for the car (its id: the car rebuilt for a part's preview keeps them) till another car comes)
+  const LT = { id: null, v: [] };
+  function lampOne(cv, i, on) { const s = cv.head[i]; if (!s) return false; s.material.opacity = on ? 0.9 * GLOW.lamp : 0; s.visible = !!on; s.scale.setScalar(on ? 0.9 * 1.7 : 0.9); return !!on; }
   function lamps(cv, head, tail) {   // (a glow that is off is not drawn)
     for (const s of cv.head) { s.material.opacity = head * 0.9 * GLOW.lamp; s.visible = s.material.opacity > 0.01; }
     for (const s of cv.tailG) { s.material.opacity = tail * 0.85 * GLOW.lamp; s.visible = s.material.opacity > 0.01; }
     cv.v.tail.material = tail > 0.6 ? cv.tailOn : cv.tailOff;
+    if (LT.id && cv.M && cv.M.id === LT.id) LT.v.forEach((v, i) => { if (v != null) lampOne(cv, i, v); });
   }
   // the car's pose each frame: the body's pitch, roll, bounce and shake on its springs, the wheels' spin
   function poseCar(cv, dt) {
@@ -5803,7 +5813,7 @@ const Garage3D = (function () {
       // in: from the left door, braking hard onto the table, the nose diving, the brake lamps on
       const tin = (function* () {
         yield* wait(ts);
-        PP.real = null; cur = nw; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
+        PP.real = null; cur = nw; if (!nw.M || nw.M.id !== LT.id) LT.id = null; svcForget(); camFit(nw); engStart(nw.M); eng.locked = false; lamps(nw, 1, 0.5);
         const tx0 = rig.tx;
         aside(wIn, true); if (wIn) nw.root.position.z = laneAt(wIn, -D);
         yield* tween(T, (k, u) => {
@@ -8516,6 +8526,11 @@ const Garage3D = (function () {
     get idle() { return !busy && !moving() && !(OPN.L && OPN.k !== OPN.to) && !drwMoving() && SHIFT.dn === SHIFT.dw && !user.drag && !autoSpin && Math.abs(user.vy) < 0.01 && !FLM.n && !MK.alive; },   // (nothing moving but the dust: the page draws less often)
     sound(on) { sndInit(); if (SND.out) SND.out.gain.value = on ? 0.7 : 0; SND.vol = on ? 0.7 : 0; if (typeof Sfx !== 'undefined') { Sfx.resume(); Sfx.setEnabled(on); } },
     setCond(c) { if (cur) setCond(cur, c); },
+    // (one head lamp lit by a tap or put out, i: the index of cur.head; its state. lampT(i): lit by a tap; lampOn(i): does it glow)
+    lamp(i, v) { if (!cur || !cur.head || !cur.head[i]) return false; if (LT.id !== cur.M.id) { LT.id = cur.M.id; LT.v = []; } LT.v[i] = !!v;
+      const r = lampOne(cur, i, !!v); shadowDirty = 2; return r; },
+    lampT(i) { return !!(cur && LT.id === cur.M.id && LT.v[i]); },
+    lampOn(i) { return !!(cur && cur.head && cur.head[i] && cur.head[i].visible); },
     get cur() { return cur; },
     get info() { return cur ? { car: cur.M.id, color: cur.spec.color, stripe: cur.spec.stripe !== false, upg: Object.assign({}, cur.spec.upg), parts: Object.keys(cur.parts).reduce((o, k) => (o[k] = cur.parts[k].userData.items.length, o), {}), dirt: cur.v.dirtU ? +cur.v.dirtU.value.toFixed(3) : null, scr: cur.v.scrU ? +cur.v.scrU.value.toFixed(3) : null, lift: +lift.toFixed(3), ang: +tt.rotation.y.toFixed(3) } : null; },
     _dbg: { REF, TX, tasks, user, rig, pieces, WALLS, post: POST, stats: STATS, FIT, CART, get cart() { const R = CART.root; return R ? { on: R.visible, x: +R.position.x.toFixed(3), z: +R.position.z.toFixed(3), load: R.children.length - 1 } : null; },

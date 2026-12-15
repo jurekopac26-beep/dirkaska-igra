@@ -94,7 +94,7 @@ svg { display: block; }
 
 
 /* ---- the top: Izberi progo (light blue, as the game's Race!), the coins (the grey button, a third of the width) ---- */
-.g-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 14px 0; flex: 0 0 auto; pointer-events: none; }
+.g-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 8px 14px 0; flex: 0 0 auto; pointer-events: none; }
 .g-head > * { pointer-events: auto; }
 .g-track { flex: 1 1 auto; min-width: 0; height: 54px; border-radius: 15px; font: italic 900 clamp(19px, 6vw, 27px)/1 var(--f); text-transform: uppercase; color: #fff; letter-spacing: .01em;
   text-shadow: 0 2px 0 rgba(0, 0, 0, .3); background: linear-gradient(180deg, #6fd0ff, #2f9ee0); border: 2px solid #b5e8ff; box-shadow: 0 5px 0 #1b6aa0, 0 8px 20px rgba(47, 158, 224, .35); white-space: nowrap; }
