@@ -456,7 +456,7 @@
     G.drop(drop); box.classList.toggle('bot', !dw && !!b && b.y < top + h + 8 && b.y + b.h > top);   // (measured where it stands at the top)
     // (a panel of the car tapped (the hood, a door, the boot lid): standing, the menu at the bottom; lying, small at the bottom right, the
     // open panel in sight)
-    const side = !!m.panel && innerWidth > innerHeight; box.classList.toggle('side', side); if (m.panel && !side) box.classList.add('bot');
+    const side = (!!m.panel || onCar) && innerWidth > innerHeight; box.classList.toggle('side', side); if ((m.panel || onCar) && !side) box.classList.add('bot');   // (every part of the car tapped as the door's: the menu never over the car; #382 A, 15. 12.)
   }
   // a part's preview (decision 9, 14. 12. 2026, »Ko uporabnik klikne jeklena naj se vrata spremenijo v jeklena«): the five parts of the car
   // shown with the chosen tile at once; NAZAJ, another car or KUPI: the car as it is back first (KUPI's arms then fit it)
@@ -602,7 +602,7 @@
     else if (h.key === 'car:el' && EL[h.el]) m = { el: h.el, key: null, car: true, part: h.part || null, panel: !!h.part };   // (a part on the car the shop sells: its menu; under the open bonnet the bay's (the bonnet stays up, its menu at the foot as the bonnet's); garaza-klik-deli, 24. 11.)
     else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
     else if (h.key === 'car:wheel') { if (menu && menu.car && menu.el === 'gume') { closeMenu(); return; } m = { el: 'gume', key: null, car: true }; }   // (the tyres again: their menu closed, the wheels back in; A4, 15. 12.)
-    else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true };   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)
+    else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { if (menu && menu.car && menu.panel && menu.part && menu.part === h.part && menu.el === { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key]) { closeMenu(); return; } m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
     else if (h.key === 'car:body') m = { el: 'barva', key: null, car: true, sel: [0, 0] };   // (the paint: a tap on the car's body (plate barvni_krogi_B f, 15. 11.); the aero kits: AERO › in its menu)
     else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en) }; }
     if (!m) { closeMenu(); return; }

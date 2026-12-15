@@ -275,8 +275,14 @@ svg { display: block; }
 
 /* ---- the menu of a car's panel tapped (the hood, a door, the boot lid) lying: small at the bottom right, the open panel in sight ---- */
 @media (orientation: landscape) {
-  .g-menu.side { left: auto !important; right: 10px; top: auto !important; bottom: calc(8px + var(--sb)); width: min(470px, 50%); transform-origin: right bottom; transform: translateY(14px) scale(.84); }
+  .g-menu.side { left: auto !important; right: 10px; top: auto !important; bottom: calc(8px + var(--sb)); width: min(470px, 64%); transform-origin: right bottom; transform: translateY(14px) scale(.84); }
   .g-menu.side.on { transform: scale(.84); }
+  /* no label cut in the small menu: two lines instead of the dots (#382 A, 15. 12.) */
+  .g-menu.side .g-tl b, .g-menu.side .g-tl small, .g-menu.side .g-mt button small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+  .g-menu.side .g-mt button { padding-left: 2px; padding-right: 2px; }
+  .g-menu.side .g-mt button b { font-size: 9px; overflow-wrap: break-word; letter-spacing: -.02em; }
+  .g-menu.side .g-tl .pi, .g-menu.side .g-tl .pi svg { width: 28px; height: 28px; }
+  .g-menu.side .g-mb .buy { white-space: normal; overflow: visible; text-overflow: clip; height: auto; min-height: 44px; padding: 4px 8px; }
 }
 /* V2 (docs/novosti-e.md): the stripes' colour and the car's number under the paint's cards */
 .g-cx { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
