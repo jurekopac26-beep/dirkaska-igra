@@ -443,3 +443,13 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 1. Miza ostane premaknjena (TTD 1,4); roke, most in komora gredo k avtu.
 2. Klik na gume: vsa 4 kolesa (platišče in guma) se zapeljejo 15 cm bočno navzven in se osvetlijo; vrnejo se ob drugem kliku na gume ali ob izbiri drugega dela. Spojler in luči se ob kliku samo osvetlijo.
 3. Loputa sušilnika se premakne skupaj z avtom: ok.
+
+### `garaza-d` (15. 12. 2026, PR #1766, biketraveler) — odprto, en »ok«
+
+Slike 1080×2340, Kolibri, mapa `docs/slike/garaza/odlocitve/`. Šipa A2 je narejena (pred/po: `docs/slike/garaza/sipa-kolibri-pred.webp`, `-po.webp`).
+
+1. **Šipe** (`sipe-*.webp`): **A** kot zdaj, 4 zavihki × 4 folije (16); **B** samo 3 stopnje (50, 20, 5 %), brez zavihkov (priporočeno: najpreprosteje); **C** 2 zavihka (folije, zrcalne) × 3.
+2. **Mašina ob »Kupi«** (`masina-*.webp`): **A** polna menjava z obročem in rokama (≈ 6 s); **B** kratka: obroč, del zasveti (≈ 2 s); **C** prvič pri delu A, nato B, dotik preskoči (priporočeno).
+3. **Spodnji 4 predali** (`predali-1..5.webp`, napisi ostanejo): **1** kot zdaj; **2** barvni rob po vrsti dela; **3** kovinski ročaj; **4** majhna ikona dela v kotu; **5** predal izbranega dela zasveti (priporočeno).
+4. **Ikoni »Avti | Kamioni«** (`ikoni-*.webp`, povečano na sredini): **A** polni silhueti (zdaj, priporočeno); **B** obrisi, izbrana polna; **C** silhueta in število vozil.
+5. **Drugi dotik luči** (`luc-0.webp` prvi dotik, `luc-a`, `luc-b`): **A** luč ugasne in meni se zapre (zdaj); **B** luč ugasne, meni ostane odprt (priporočeno: meni zapre NAZAJ).
