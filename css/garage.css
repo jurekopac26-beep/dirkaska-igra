@@ -186,7 +186,6 @@ svg { display: block; }
 .g-tl.sel { background: #e9f6ff; border-color: #36aef2; box-shadow: 0 0 0 3px rgba(54, 174, 242, .25), 0 3px 8px rgba(20, 32, 51, .14); }
 .g-tl.fit::after { content: '✓'; position: absolute; right: 6px; top: 4px; font: 900 13px/1 var(--f); color: #23894a; }
 .g-tl.lock { opacity: .62; }
-/* the paint (plate an_barvanje 2/6): two pill tabs and the chamber's time in the head, four cards (the car in the colour, its name, a few words, the price) */
 .g-tl .pi { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; filter: drop-shadow(0 2px 2px rgba(20, 32, 51, .3)); }
 .g-tl .pi svg { width: 44px; height: 44px; }
 .g-tl .pi img.pt { width: 100%; height: 100%; object-fit: contain; display: block; box-sizing: border-box; padding: 2px; border-radius: 9px; background: linear-gradient(#6f7f99, #46536b); }
@@ -264,7 +263,6 @@ svg { display: block; }
   .g-menu.side .g-tl .pi, .g-menu.side .g-tl .pi svg { width: 28px; height: 28px; }
   .g-menu.side .g-mb .buy { white-space: normal; overflow: visible; text-overflow: clip; height: auto; min-height: 44px; padding: 4px 8px; }
 }
-/* V2 (docs/novosti-e.md): the stripes' colour and the car's number under the paint's cards */
 /* e1 and f1 (#1068, maketi primerjava-1 and priporocen-1): above the cars' buttons the car »Za to progo« (gold) and »Primerjaj«; the
    comparison of two cars over the garage (the car on the table cyan, the other red, the bars mirrored from the middle) */
 .g-tools { position: absolute; left: 14px; right: 14px; bottom: calc(100% + 6px); display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none !important; }

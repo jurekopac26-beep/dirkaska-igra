@@ -7,7 +7,7 @@
 // the part), buying (coins, the tyres on offer, the stock part back), the parts put on by the ring's arms (off the regal, out of a drawer,
 // on the trolley: sklops 7 and 8), the four upgrades from the parts (the chip over the car: MOČ
 // with its bolt, x kW → y kW); the service by the arms (its price by the wear and the car's worth; the PICO, the FORMULA, the KAMEN
-// lorry; at its end the chip: STANJE with its wrench, x % → 100 %), the paint in the glass chamber; the English page;
+// lorry; at its end the chip: STANJE with its wrench, x % → 100 %), the paint at once by a colour circle (no paint menu); the English page;
 // every car of the game's fleet with all its parts (the lift's pads); the wide vehicles' way in and out; the garage opened from the
 // game's car screen and its back and Izberi progo buttons. The animations run on a clock the test steps itself (software WebGL is
 // slow). Zero page errors allowed.
