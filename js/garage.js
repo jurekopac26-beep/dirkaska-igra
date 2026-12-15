@@ -397,7 +397,12 @@
     menu = m; if (!menu.sel) menu.sel = has(c, m.el) ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0]; if (menu.tab == null) menu.tab = menu.sel[0];
     $('g-low').classList.add('hide'); drawMenu(); requestAnimationFrame(() => { if (menu) $('g-menu').classList.add('on'); });
   }
-  function closeMenu() { if (!menu) return; menu = null; G.openPart(null); G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
+  // (N20, the user 15. 12. late: »ko odpres haubo in ko kliknes dvigalo naj se ne odpre menu. menu se odpre sele ko uporabnik klikne na
+  // element. ce uporabnik klikne na haubo se odpre menu. ce uporabnik klikne karkoli drugega gre kamera nazaj na svojo startno pozicijo
+  // in hauba se zapre.«: hoodView: the bonnet up and the camera over the bay with no menu; a part or the bonnet tapped: its menu)
+  let hoodView = false;
+  function hoodOff() { if (!hoodView) return; hoodView = false; if (!menu) { G.openPart(null); G.bayCam(false); } }
+  function closeMenu() { hoodOff(); if (!menu) return; menu = null; G.openPart(null); G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
     const m = menu, c = C(), el = m.el, box = $('g-menu'), en = Lang.cur === 'en';
     let html = '', buy = '', can = true, ok = false, note = '';
@@ -572,10 +577,12 @@
     const h = G.pick(x, y); G.sound(S.sound);
     if (!h) { closeMenu(); return; }
     if (h.kind === 'lift') { const m0 = !!menu; closeMenu(); if (!(m0 && G.under)) G.lift(); return; }   // (under the car with a menu open: the tap closes the menu first)
-    if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } closeMenu(); undWh = h.key === 'und:kolesa'; return; }   // (under the car: a wheel shows the two of »Kolesa«)
+    if (h.kind === 'und') { if (h.key === 'und:kolesa' && !UND_TAGS && EL.gume) { openMenu({ el: 'gume', key: null, car: true }); return; } { const m0 = !!menu; closeMenu(); if (!m0 && G.under) G.lift(); } return; }   // (under the car: a wheel shows »Kolesa«; N20: the bare underside as anywhere else: the car down, the camera back)
     // (a head lamp on the car (Kolibri, 15. 12.: each lamp on its own): the first tap lights it and opens the lamps' menu, the second puts
     // it out and closes the menu, a third lights it again; kept for the car till another comes, Garage3D.lamp)
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); G.lamp(h.lamp, on); if (!on) { closeMenu(); return; } }
+    if (h.key === 'car:hood' && h.part === 'hood' && !hoodView && !(menu && menu.part === 'hood')) {   // (N20: the bonnet up, the camera over the bay, no menu)
+      closeMenu(); G.markOff(); if (G.openPart('hood') && G.bayCam(true)) { hoodView = true; return; } G.openPart(null); }
     let m = null;
     if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
     if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))
@@ -592,7 +599,8 @@
     G.markOff(); G.ghostOff(); menu = null; G.openPart(null); openMenu(m);
     if (menu && m.part) G.openPart(m.part);
     if (menu && m.car && m.el === 'krilo') G.wingCam();   // (the wing: the camera behind the car, from afar; sp3, 15. 12.)
-    else G.bayCam(!!(menu && m.part === 'hood'));   // (into the bay with the bonnet up, home again otherwise)
+    else G.bayCam(!!(menu && m.part === 'hood'));
+    hoodView = !!(menu && m.part === 'hood');   // (into the bay with the bonnet up, home again otherwise)
   }
   /* ---------------- e1 and f1 (Matej 27. 11. 2026, #1068): two cars side by side, and the car »Za to progo« ----------------
      Only the game's own car data (Core.MODELS: kW, kg, the drive, the category, the grip on loose ground; the parts' upgrade levels for
@@ -857,7 +865,9 @@
   /* the tags of the view from under the car (N18, 15. 12.): with the car up on the lift and the camera under it every part seen from below
      that can be changed has its tag at the screen's edge, in the bay's style, a line to the part; a tag tapped opens the part's menu,
      »Kolesa« is one tag for the rims and the tyres (tapped: the two to choose from). Down each edge in the parts' order: no line crosses. */
-  const UND_TAGS = false;
+  const UND_TAGS = false, BAY_TAGS = false;   // (N20: over the bay no tags and no lines either: »ko kliknes haubo zbrisi napise in crte ki povezujejo napise in elemente.«)
+  // (the free part of the screen for the camera over the bay: under the top buttons, over the cars' buttons or an open menu's top)
+  function bayRoom() { if (!G.bayFree) return; let bot = UFREE.bot; if (menu) { const r = $('g-menu').getBoundingClientRect(), c = $('g-menu').parentNode.getBoundingClientRect(); if (r.height > 0) bot = r.top - c.top; } G.bayFree(UFREE.top, bot); }
   const UFREE = { top: 122, bot: 0 }; let undBox = null, undSig = '', undWh = false;
   function underTags() {
     // (the user, 15. 12. late: under the car no tags and no lines, as under the bonnet; the parts themselves are tapped. UND_TAGS keeps the tags' code for a later say)
@@ -936,7 +946,7 @@
     if (G.idle && !thumbQ.length && !pthQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
-    bayTags(); underTags();
+    if (BAY_TAGS) bayTags(); underTags(); bayRoom();
     if (thumbQ.length) thumbStep();
     if (pthQ.length) partStep();
     requestAnimationFrame(loop);
