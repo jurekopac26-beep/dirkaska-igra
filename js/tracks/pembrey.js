@@ -31,6 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: "Kratko dirkališče na nekdanjem letališču pri vasi Pembrey ob zalivu Carmarthen v južnem Walesu: 2,3 km v smeri urinega kazalca, ravno kot miza, kjer dirkajo tudi tovornjaki. Ciljna ravnina ob boksih, severna lasnica, hitri desni, dolgi levi in levi pri depoju, desni na vzhodu, vzhodna lasnica, dolga ravnina ob gozdu, desni ob gozdu in dolgi desni nazaj na ravnino. Ob progi trava, gume in ograje, boksi in depo, borov gozd ob morju (zapelji v bokse in mehaniki ti popravijo avto).",
     en: { name: 'Pembrey, Wales', desc: "A short circuit on an old airfield by the village of Pembrey on Carmarthen Bay in south Wales: 2.3 km, clockwise, flat as a table, where trucks race too. The finish straight past the pits, the north hairpin, the fast right, the long left and the left by the paddock, the right on the east side, the east hairpin, the long straight by the woods, the right by the woods and the long right back onto the straight. Grass, tyre walls and fences, the pits and the paddock, the pine woods by the sea (drive into the pits and the mechanics fix your car)." },
     start: [0.0,  0.0], runoff: 0.9, inner: 3.5, side: 5.5, gradeForce: true, elevSmooth: 10, realKm: 2.3,
+    gravelAt: [[167, 181, 1], [365, 390, -1], [620, 653, 1], [730, 792, -1], [854, 930, -1], [868, 920, 1]],
     elev: PE_H.map((h, i) => [i / PE_H.length, h / 10]),
     // the commentator's own lines for a race of one lap (Comm; more laps keep the shared 'intro', the start the shared 'go')
     comm: {
