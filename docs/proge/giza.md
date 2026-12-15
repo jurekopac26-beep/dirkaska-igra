@@ -16,5 +16,14 @@ Odprta cesta (dirka, kronometer, dvoboj v prometu, beg pred policijo) po današn
 - **Številke ovinkov** na zaslonu kronometra: uradnega številčenja ni, zato so oštevilčeni vsi modelirani ovinki med startom in ciljem po vrsti črte OSM (1–33).
 - **Vreme in prah** (`rainP`, `cloudTh`, `dust` v `tools/giza/build.py`): puščavski rob Kaira ima okoli 25 mm dežja na leto v 3–4 dneh (normale WMO za Kairo), zato dež redko (0,02, manj kot Lusail 0,04); nebo skoraj vedno jasno, sence redkih oblakov šibke (0,08); s ceste se dvigne gost, svetel oblak finega peska planote.
 - **Zvok okolja** (`js/sfx-okolje.js`): puščavski veter na odprtem pesku in prah, ki ga nosi veter (nov glas »pesek«); v mestu in pri vasi ob startu hiše, brez zvonov.
-- **Približki:** enotna dirkalna širina, piramide brez stopnic, hodnikov in razpok, Sfinga poenostavljena, višine hiš (OSM jih nima), razporeditev dreves po pokrovnosti tal (ESA WorldCover).
+- **Resnica (dodelava 15. 12., `dodelava/giza-resnica`):** po opisih kraja in javnih podatkih (brez slik zemljevidnih storitev).
+  - **Tla:** bled, sivo-rumen apnenčast pesek in grušč planote namesto oranžnega. Ob cesti nizki apnenčasti kamni (14–55 m od sredine, samo na golih tleh po ESA WorldCover).
+  - **Svetloba in nebo:** svetlo, rahlo zamegljeno nebo s prahom, toplo sonce in bledo meglena daljava (`look` v `tools/giza/build.py`).
+  - **Mesto:** tipične nedokončane hiše roba Kaira.
+    - Večinoma rdeča opeka med sivim betonskim okvirjem: vidne plošče nadstropij in štrleči stebri ali goli okvir za naslednje nadstropje na strehi.
+    - Del hiš je ometanih v bež in okru, z ograjo na strehi; velike stavbe 4–5 nadstropij.
+    - Tla med hišami so sivo-rjav prah.
+  - **Cesta:** od sonca zbledel, zaprašen asfalt. Na robovih pesek, ki ga nanese veter: do 1,5 m na asfalt, po odsekih in straneh različno, mehko prelit v asfalt.
+  - **Proračun** (`tests/browser/perf.test.mjs`): pred 76 klicev in 195 tisoč oglišč (največ 91 / 206 tisoč), po 84 in 215 tisoč (največ 99 / 229 tisoč).
+- **Približki:** enotna dirkalna širina, piramide brez stopnic, hodnikov in razpok, Sfinga poenostavljena, višine hiš (OSM jih nima; po številu nadstropij in velikosti tlorisa), barve opeke, ometa, peska in asfalta po opisih kraja, kamni in naneseni pesek razporejeni naključno, razporeditev dreves po pokrovnosti tal (ESA WorldCover).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0), Natural Earth (javna last, obris države); glej `README.md`, »Zasluge«.
