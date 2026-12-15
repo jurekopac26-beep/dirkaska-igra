@@ -93,6 +93,8 @@ ne preskakuj in ne izklapljaj: sprememba samo izbere, kateri nabor teče pri kat
   največ oglišči v `tests/golden/perf.json` (najbolj obremenjeno mesto in povprečje; zdaj Sa Calobra in Batangas), ~1 min testa, ~3 min posla.
 - Meja ostane ista (300 klicev risanja, 900 tisoč oglišč in referenca proge; `perf.json` se ne spreminja). Presežena: posel je rdeč z
   napako v slovenščini (proga, klici, oglišča, meja) in preglednico v povzetku posla. Vse proge meri še naprej celoten nabor in nočni robot.
+- Drugi korak istega posla (14. 12., odločitev uporabnika): `tests/browser/atlas-telefon.test.mjs`, zemljevid Atlas na telefonu (844 × 390,
+  zaslon 2×): ≤ 25 klicev, ≤ 250 tisoč oglišč, sličica ne počasnejša od najtežje dirke na istem stroju (30 sličic/s); ~1 min.
 
 ## Ocena prihranka
 
