@@ -28,4 +28,5 @@ Vsi viri so že v `README.md` pod »Zasluge«.
 - Prepusta: betonska parapeta tam, kjer OSM potok (`def.streams`) prečka cesto (okoli 2.259 m in 4.119 m); videz parapetov je splošen.
 - Avtobusni nadstrešnici (vas ~150 m, zaselek ~2.720 m): OSM tu nima postajališč; nadstrešnici sta splošni, ker se otoški minibusi ustavljajo ob cesti.
 - Živali in drobnarije (`zivali`): koze, kokoši, čaplje, krava; rezervoar za deževnico, koča s palmovo streho, podrto deblo. Splošno, brez vira za posamezne lege.
+- Vas in zaliv (15. 12. 2026): barva peska ni v OSM (ni `surface` ne barve); vzeta je sivo-rjava vulkanska, kot je splošno na zahodni obali otoka. Širine ulic (4,6 / 4,0 / 3,6 / 3,2 m, pot 1,8 m) so po vrsti ceste, ker OSM nima `width`. Pomol: material, višina nad morjem (1,3 m), stebri in stebrički so splošni; obris in dolžina sta iz OSM. Pirogi ob pomolu: število, barve in lege izmišljene.
 - Zvok: vas in zaselek (`VAS`), zemljepisna širina 13,91° za murne in škržate (`PLACE`); morje in galebi iz `def.sea`.

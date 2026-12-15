@@ -37,12 +37,68 @@
   };
 
   /* ---- the beach of the bay at Canaries (OpenStreetMap natural=beach; game metres: x east, z south from the start line) ---- */
-  const BEACH = [[-95.0, -184.9], [-119.3, -121.9], [-189.3, -52.4], [-258.1, -4.0], [-326.3, 42.7], [-365.3, 53.0], [-378.9, 31.2], [-366.1, 32.7], [-353.7, 33.2],
-    [-335.4, 25.8], [-316.3, 16.3], [-291.5, -1.4], [-226.8, -47.5], [-225.4, -48.6], [-223.7, -49.9], [-179.4, -86.5], [-150.7, -115.3]];
+  /* CN_DATA (tools/canaries/build.py from OpenStreetMap, ODbL 1.0, read 15. 12. 2026; not by hand) */
+  const CN = {"streets":[[4.0,0,-301.1,79.5,-251.4,48.4,-230.6,34.9,-204.2,17.5,-190.2,8.1],[4.0,0,-285.7,98.8,-258.1,81.5,-238.7,68.1,-215.3,52.9,-174.9,27.3,-190.2,8.1,-195.2,0.6,-199.9,-6.8,-227.6,11.5,-231.5,14.0,-261.8,33.1,-311.7,64.6],[4.0,0,-238.7,68.1,-251.4,48.4,-251.9,47.6,-261.8,33.1],[3.2,0,-233.9,423.8,-248.2,411.1,-282.9,387.9],[1.8,1,-212.5,-29.8,-225.1,-46.0,-247.5,-75.1],[4.0,0,-206.1,278.1,-201.1,290.3,-193.9,303.7,-160.6,348.1,-147.5,367.4,-131.6,379.4,-114.8,382.7,-93.3,383.1,-80.2,381.9,-62.4,374.6,-46.9,365.8,-10.5,342.8,3.4,336.3,25.3,330.0,54.4,320.7,73.0,317.4,84.2,318.4,95.2,321.8,120.3,342.2,132.9,350.1,158.4,368.1,257.9,442.5,294.4,477.3,313.7,492.0,338.4,509.9,413.6,550.3,493.0,597.8,552.2,636.0,595.9,663.4,617.1,678.1,628.4,684.7,694.0,732.5,708.8,746.6,723.4,767.1,747.3,799.1,786.9,851.5,792.0,860.7,797.5,888.7],[4.0,0,-199.9,-6.8,-205.3,-15.8,-207.6,-18.0,-211.7,-21.3,-213.0,-24.9,-212.5,-29.8],[4.0,0,-190.6,88.8,-167.2,120.7],[4.0,0,-174.9,27.3,-156.9,49.7,-153.3,54.4,-153.1,57.1,-154.4,61.1,-158.2,66.2,-167.7,74.0,-169.0,76.7,-168.9,79.9,-164.1,91.6,-162.4,100.4,-163.3,105.6,-165.3,113.2,-167.2,120.7,-145.1,153.4,-125.7,194.0,-94.1,217.8,-72.9,234.4,-31.6,259.5,-26.9,261.8,-18.0,264.7,33.0,282.6],[4.0,0,-174.9,27.3,-161.4,18.0,-150.3,8.2,-144.5,3.3,-140.1,1.1,-138.8,0.3,-138.4,-1.1,-138.6,-2.8,-139.4,-3.9,-143.3,-8.2],[4.0,0,-145.1,153.4,-178.4,174.5,-182.5,173.8,-188.9,168.4,-211.9,136.5,-231.9,110.2,-244.1,98.4,-258.1,81.5],[4.6,0,-138.2,214.4,-147.6,212.8,-163.8,212.6,-173.8,209.8,-191.2,201.9,-207.8,194.9,-215.2,189.9,-225.9,180.3,-234.2,168.0,-285.7,98.8,-301.1,79.5,-311.7,64.6],[4.0,0,-117.8,148.0,-110.9,148.5,-99.8,149.2,-87.8,149.4,-77.2,148.3,-73.4,148.7,-68.5,151.8],[4.0,0,-94.1,217.8,-90.5,213.2,-85.1,210.5,-74.8,208.2,-64.7,207.4,-54.8,205.9],[3.2,0,-82.4,-65.2,-84.6,-67.2,-83.9,-68.5,-82.1,-68.1,-79.4,-68.4,-77.5,-68.0,-73.6,-69.4,-67.5,-71.4,-65.9,-71.9,-58.6,-66.0,-54.9,-62.5,-53.1,-63.8,-51.2,-62.1,-49.7,-60.2,-48.4,-61.0,-44.0,-67.1],[4.0,0,-68.5,151.8,-64.1,167.3,-59.7,172.1,-56.2,167.7,-51.1,156.4,-49.2,149.0,-52.3,141.2,-61.2,120.2,-63.9,108.3],[4.0,0,-59.7,172.1,-37.7,184.2,-21.9,188.7,-8.6,194.3],[4.0,0,-49.5,-6.0,-39.5,19.3,-31.9,41.9,-28.4,59.8,-27.1,83.1,-23.3,100.4],[4.0,0,959.0,-585.6,915.5,-605.2,876.1,-626.3,841.3,-640.6,817.0,-651.2,789.0,-657.2,782.2,-667.0]],"beach":[-94.6,-182.3,-119.0,-119.3,-188.9,-49.8,-257.7,-1.4,-326.0,45.3,-364.9,55.6,-378.6,33.8,-365.8,35.3,-353.3,35.8,-335.1,28.4,-316.0,18.9,-291.2,1.2,-226.5,-44.9,-225.1,-46.0,-223.4,-47.3,-179.0,-83.9,-150.3,-112.7],"pier":[-226.5,-44.9,-249.2,-73.8,-247.5,-75.1,-246.1,-76.2,-223.4,-47.3,-225.1,-46.0],"greens":[[0,-244.4,45.8,-248.0,48.2,-237.6,63.8,-234.0,61.5],[1,-141.3,303.2,-140.6,298.0,-111.3,267.9,-83.0,235.6,-63.0,249.0,-46.8,260.1,-38.1,264.0,-30.0,267.2,-21.9,269.6,-15.6,271.2,-10.0,272.8,-5.3,275.9,-3.2,278.5,-2.9,283.7,-3.8,287.9,-6.0,292.6,-9.1,298.6,-16.5,305.3,-23.0,311.2,-30.4,315.6,-42.3,321.5,-53.2,326.1,-71.9,333.6,-89.8,339.5,-99.7,341.5,-108.4,341.9,-115.4,341.6,-124.1,340.0,-126.8,338.0,-130.9,334.6,-135.2,327.8,-137.8,323.0,-139.9,315.0,-141.6,307.5],[0,-260.5,33.3,-251.9,47.6,-243.8,42.6,-253.5,28.5]]};
+  /* CN_DATA end */
+  const pairs = (f) => { const r = []; for (let i = 0; i + 1 < f.length; i += 2) r.push([f[i], f[i + 1]]); return r; };
+  const BEACH = pairs(CN.beach), PIER = pairs(CN.pier);
+  const GREENS = CN.greens.map(g => ({ pitch: g[0], R: pairs(g.slice(1)) }));
   function inPoly(R, x, z) { let inside = false;
     for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const xi = R[i][0], zi = R[i][1], xj = R[j][0], zj = R[j][1];
       if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside; }
     return inside; }
+
+  /* ---- the ground of the bay and the village (LOOK.gcol, after the shared ground colour): the beach's sand (OpenStreetMap natural=beach),
+     the grey-brown of the island's volcanic sand (an assumption: OSM tags no colour; docs/proge/canaries-raziskava.md), darker and wet at
+     the water's edge; the village's green and its football pitch (leisure park, pitch) mown, the pitch worn bare in its goalmouths. A mask
+     of each at 2.5 m, blurred: soft edges ---- */
+  function mask(R, pad) {
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of R) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const c = 2.5; x0 -= pad; z0 -= pad; const nx = Math.ceil((x1 + pad - x0) / c) + 1, nz = Math.ceil((z1 + pad - z0) / c) + 1, a = new Float32Array(nx * nz), b = new Float32Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) a[j * nx + i] = inPoly(R, x0 + i * c, z0 + j * c) ? 1 : 0;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let t = 0, n = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue; t += a[jj * nx + ii]; n++; }
+      b[j * nx + i] = t / n; }
+    return { x0, z0, x1: x0 + (nx - 1) * c, z1: z0 + (nz - 1) * c, nx, nz, c, b };
+  }
+  function mAt(M, x, z) { if (x <= M.x0 || z <= M.z0 || x >= M.x1 || z >= M.z1) return 0;
+    const gx = (x - M.x0) / M.c, gz = (z - M.z0) / M.c, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, b = M.b, n = M.nx;
+    return (b[j * n + i] * (1 - u) + b[j * n + i + 1] * u) * (1 - v) + (b[(j + 1) * n + i] * (1 - u) + b[(j + 1) * n + i + 1] * u) * v; }
+  // the lanes' segments in cells of 20 m: what lies on a lane (a tree, a shrub)
+  const LC = 20, LH = new Map();
+  for (const st of CN.streets) { const w = st[0], f = st.slice(2);
+    for (let i = 0; i + 3 < f.length; i += 2) { const sg = [f[i], f[i + 1], f[i + 2], f[i + 3], w / 2];
+      for (let j = Math.floor((Math.min(sg[1], sg[3]) - 4) / LC); j <= Math.floor((Math.max(sg[1], sg[3]) + 4) / LC); j++)
+        for (let k = Math.floor((Math.min(sg[0], sg[2]) - 4) / LC); k <= Math.floor((Math.max(sg[0], sg[2]) + 4) / LC); k++) { const key = k + ',' + j; if (!LH.has(key)) LH.set(key, []); LH.get(key).push(sg); } } }
+  function onLane(x, z, pad) { const L = LH.get(Math.floor(x / LC) + ',' + Math.floor(z / LC)); if (!L) return false;
+    for (const [ax, az, bx, bz, hw] of L) { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+      if (Math.hypot(ax + dx * t - x, az + dz * t - z) < hw + pad) return true; }
+    return false; }
+  // the distance from a polygon's outline (0 inside), on the same 2.5 m grid: the foreshore under the beach's mapped edge
+  function dmask(R, pad) { const M = mask(R, pad), d = new Float32Array(M.b.length);
+    for (let j = 0; j < M.nz; j++) for (let i = 0; i < M.nx; i++) { const x = M.x0 + i * M.c, z = M.z0 + j * M.c; if (inPoly(R, x, z)) continue; let best = 1e9;
+      for (let k = 0; k < R.length; k++) { const [ax, az] = R[k], [bx, bz] = R[(k + 1) % R.length], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+        best = Math.min(best, Math.hypot(ax + dx * t - x, az + dz * t - z)); } d[j * M.nx + i] = best; }
+    M.b = d; return M; }
+  let MB = null, MG = null, MF = null;
+  const SAND = [0.56, 0.5, 0.42], WET = [0.36, 0.33, 0.29], MOWN = [0.36, 0.52, 0.18], WORN = [0.55, 0.47, 0.33];
+  LOOK.gcol = (x, z, A, c) => {
+    if (!MB) { MB = mask(BEACH, 5); MF = dmask(BEACH, 30); MG = GREENS.map(g => { const R = g.R; let cx = 0, cz = 0, ex = 1, ez = 0, best = 0, el = 0;
+      for (const [px, pz] of R) { cx += px; cz += pz; } cx /= R.length; cz /= R.length;
+      for (let i = 0; i < R.length; i++) { const [ax, az] = R[i], [bx, bz] = R[(i + 1) % R.length], l = Math.hypot(bx - ax, bz - az); if (l > best) { best = l; ex = (bx - ax) / l; ez = (bz - az) / l; } }
+      for (const [px, pz] of R) el = Math.max(el, Math.abs((px - cx) * ex + (pz - cz) * ez));
+      return { pitch: g.pitch, M: mask(R, 3), cx, cz, ex, ez, el }; }); }
+    // (OpenStreetMap's beach stops a few metres short of the game's waterline: the sand runs on down to the water, 1.6 m over the sea and under)
+    const df = x > MF.x0 && z > MF.z0 && x < MF.x1 && z < MF.z1 ? mAt(MF, x, z) : 1e9, kf = Math.max(0, Math.min(1, 1 - (df - 18) / 10)) * Math.max(0, Math.min(1, (1.6 - A) / 0.6));
+    const kb = Math.max(mAt(MB, x, z), kf);
+    if (kb > 0) { const n = PP ? PP.n2(x * 0.15, z * 0.15) : 0.5, w = 1 - Math.min(1, Math.max(0, (A - 0.4) / 1.4)), k = Math.min(1, kb * 1.15) * (0.9 + 0.1 * n);
+      for (let q = 0; q < 3; q++) c[q] += ((SAND[q] + (WET[q] - SAND[q]) * w) * (0.94 + 0.12 * n) - c[q]) * k; }
+    for (const g of MG) { const k = mAt(g.M, x, z); if (k <= 0) continue;
+      let col = MOWN; if (g.pitch) {   // (the goalmouths: at both ends of the pitch's long axis)
+        const u = Math.abs((x - g.cx) * g.ex + (z - g.cz) * g.ez), v = Math.abs(-(x - g.cx) * g.ez + (z - g.cz) * g.ex), wo = Math.max(0, 1 - Math.hypot(Math.max(0, g.el - 8 - u) / 9, v / 10));
+        col = [0, 1, 2].map(q => MOWN[q] + (WORN[q] - MOWN[q]) * wo * 0.8); }
+      for (let q = 0; q < 3; q++) c[q] += (col[q] - c[q]) * k * 0.8; }
+  };
 
   /* ---- the trees in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit height 1, the instances
      scale them (wid across, hgt up) and tint them ---- */
@@ -112,9 +168,11 @@
      palms and the fruit trees (breadfruit, mango: the rain tree's shape, lower and rounder); elsewhere the rainforest, its canopy 8-22 m and a
      tree in a dozen an emergent (to ~28 m; the canopy height map's tallest 27 m). Of the shrubs, on the shore a young palm. No random draws of its own: the shared draws (r2-r4) and the world's noise ---- */
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
+    if (onLane(x, z, sp === 0 ? 2 : 0.8) || inPoly(PIER, x, z) || GREENS.some(g => inPoly(g.R, x, z))) return null;   // (nothing grows on a lane, the pier or the mown green)
     const alt = caGround(x, z) + PP.D.base, nh = nearHouse(x, z), lowC = 16 + 10 * PP.n2(x * 0.02 + 31, z * 0.02 - 17);
     const palm = (h) => { st.palm++; return [own + 1, h, 6.5 + r2 * 3.5, [0.92 + r3 * 0.16, 0.94 + r4 * 0.12, 0.9 + r2 * 0.1]]; };
     const banana = () => { st.banana++; return [own + 2, 3.0 + r4 * 2.6, 3.2 + r2 * 2.2, [0.92 + r2 * 0.16, 0.95 + r4 * 0.1, 0.9]]; };
+    if (alt < 1.6 && inPoly(BEACH, x, z)) return null;   // (the open sand below the beach's crest: bare; the palms stand above it)
     if (sp === 0) {
       if (alt < lowC) return palm(10 + r4 * 13);
       if (nh) { const q = r3 / 0.7;
@@ -243,6 +301,51 @@
     }
   }
 
+  /* ---- the village's lanes and the bay's pier (OpenStreetMap: CN.streets, CN.pier; tools/canaries/build.py). The lanes: ribbons of their
+     width laid on the ground (2.5 m steps), the asphalt grey and patched, the path down to the pier concrete; no markings (the island's
+     village lanes have none); where a lane meets the highway it stops at the road's edge. The pier: a concrete deck on piles 1.3 m over
+     the sea, its low kerbs, the bollards, two fishing boats tied up alongside (afloat) ---- */
+  const ASPH = [0.4, 0.4, 0.39], PATCH = [0.33, 0.33, 0.32], PATH = [0.63, 0.61, 0.57];
+  function lanes(scen, excluded) {
+    const G = (x, z) => caGround(x, z), lift = 0.14, off = (x, z) => { const n = vrNear(x, z); return (n.i >= 0 && n.dd < 0.3) || excluded(x, z, 2) || inPoly(PIER, x, z) || caGround(x, z) + PP.D.base < 0.25; };   // (not under the houses' circles: the lanes run between them)
+    let n = 0;
+    for (const st of CN.streets) { const hw = st[0] / 2, col0 = st[1] ? PATH : ASPH, f = st.slice(2), P = [];
+      for (let i = 0; i + 1 < f.length; i += 2) P.push([f[i], f[i + 1]]);
+      for (let i = 0; i + 1 < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.1) continue;
+        const ux = (bx - ax) / l, uz = (bz - az) / l, nx = -uz * hw, nz = ux * hw, m = Math.max(1, Math.ceil(l / 2.5));
+        // (the corners: each segment reaches half a width past its ends, under the next)
+        const e0 = i > 0 ? -hw : 0, e1 = i + 2 < P.length ? hw : 0;
+        for (let k = 0; k < m; k++) { const t0 = e0 + (l - e0 + e1) * k / m, t1 = e0 + (l - e0 + e1) * (k + 1) / m;
+          const x0 = ax + ux * t0, z0 = az + uz * t0, x1 = ax + ux * t1, z1 = az + uz * t1;
+          if (off(x0, z0) || off(x1, z1) || off(x0 + nx, z0 + nz) || off(x0 - nx, z0 - nz) || off(x1 + nx, z1 + nz) || off(x1 - nx, z1 - nz)) continue;
+          const q = hh(Math.round(x0 * 3), Math.round(z0 * 3)), c = st[1] ? vary(col0, rng(q * 1e5 | 0), 0.03) : (q < 0.18 ? PATCH : [col0[0] + (q - 0.5) * 0.04, col0[1] + (q - 0.5) * 0.04, col0[2] + (q - 0.5) * 0.035]);
+          const A = [x0 - nx, G(x0 - nx, z0 - nz) + lift, z0 - nz], B = [x0 + nx, G(x0 + nx, z0 + nz) + lift, z0 + nz], C = [x1 + nx, G(x1 + nx, z1 + nz) + lift, z1 + nz], D = [x1 - nx, G(x1 - nx, z1 - nz) + lift, z1 - nz];
+          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; scen.get(mx, mz).quadO(A, B, C, D, c, [mx, Math.min(A[1], B[1], C[1], D[1]) - 2, mz]); n++; } } }
+    return n;
+  }
+  function pier(scen) {
+    if (PIER.length < 4) return;
+    const base = PP.D.base, R = PIER; let cx = 0, cz = 0, ex = 1, ez = 0, best = 0;
+    for (const [x, z] of R) { cx += x; cz += z; } cx /= R.length; cz /= R.length;
+    for (let i = 0; i < R.length; i++) { const [ax, az] = R[i], [bx, bz] = R[(i + 1) % R.length], l = Math.hypot(bx - ax, bz - az); if (l > best) { best = l; ex = (bx - ax) / l; ez = (bz - az) / l; } }
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const [x, z] of R) { const u = (x - cx) * ex + (z - cz) * ez, v = -(x - cx) * ez + (z - cz) * ex; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const at = (u, v) => [cx + ex * u - ez * v, cz + ez * u + ex * v];
+    // (which end is the shore's: the higher ground)
+    if (caGround(...at(u0, 0)) < caGround(...at(u1, 0))) { ex = -ex; ez = -ez; const t = u0; u0 = -u1; u1 = -t; const w = v0; v0 = -v1; v1 = -w; }
+    const rot = Math.atan2(ez, ex), W = v1 - v0, vm = (v0 + v1) / 2, dy = Math.max(1.3, caGround(...at(u0, vm)) + base + 0.05) - base, CPI = [0.5, 0.49, 0.46], DECK = [0.54, 0.53, 0.5];
+    for (let u = u0; u < u1 - 0.01; u += 4) { const l = Math.min(4, u1 - u), [x, z] = at(u + l / 2, vm); box(scen.get(x, z), x, dy - 0.35, z, l + 0.02, 0.35, W, rot, vary(DECK, rng(u * 10 | 0), 0.02)); }   // (the deck, in its pours)
+    for (const sd of [v0 + 0.12, v1 - 0.12]) for (let u = u0; u < u1 - 0.01; u += 4) { const l = Math.min(4, u1 - u), [x, z] = at(u + l / 2, sd); box(scen.get(x, z), x, dy, z, l - 0.3, 0.18, 0.24, rot, CPI); }   // (the kerbs)
+    for (let u = u0 + 3; u < u1 - 0.3; u += 3.6) for (const sd of [v0 + 0.3, v1 - 0.3]) { const [x, z] = at(u, sd), g = caGround(x, z); if (g > dy - 0.6) continue;
+      box(scen.get(x, z), x, Math.min(g, -base - 0.5) - 1, z, 0.4, dy - Math.min(g, -base - 0.5) + 0.65, 0.4, rot, [0.5, 0.49, 0.46], null, true); }   // (the piles, down through the water)
+    for (const u of [u1 - 0.6, u1 - 12, u1 - 24]) for (const sd of [v0 + 0.25, v1 - 0.25]) { const [x, z] = at(u, sd); box(scen.get(x, z), x, dy, z, 0.3, 0.4, 0.3, rot, [0.25, 0.26, 0.27], null, true); }   // (the bollards)
+    { const [x, z] = at(u1 + 0.1, vm); box(scen.get(x, z), x, dy - 1.4, z, 0.25, 1.4, W + 0.2, rot, [0.24, 0.3, 0.26]); }   // (the weed on the head's face, at the water)
+    // two boats tied up on the lee side, afloat (the hull's floor 0.18 m under the water, empty)
+    const HULL = [[0.18, 0.46, 0.7], [0.92, 0.92, 0.88], [0.86, 0.72, 0.16], [0.72, 0.2, 0.16]];
+    [[u1 - 6, 1, 0], [u1 - 15, 1, 2], [u1 - 9, -1, 3]].forEach(([u, sd, k], j) => { const [x, z] = at(u, sd > 0 ? v1 + 1.05 : v0 - 1.05), a = rot + (sd > 0 ? 0.06 : -0.08) + (j === 1 ? Math.PI : 0);
+      boat(scen.get(x, z), x, -base - 0.18, z, a, HULL[k], HULL[(k + 1) % HULL.length]); st.boats++; });
+    st.piers++;
+  }
+
   LOOK.extra = ({ scen, out, excluded, onSide }) => {
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z);
     for (const b of own) {
@@ -302,6 +405,7 @@
         boat(scen.get(x, z), x, G(x, z) - 0.05, z, rot, col, band); placed.push([x, z]); st.boats++;
       }
     }
+    st.lanes = lanes(scen, excluded || (() => false)); pier(scen);
     roadside(scen, excluded || (() => false), onSide);
     out.canaries = st;   // (what was planted and built: the tests)
   };
