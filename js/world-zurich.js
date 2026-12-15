@@ -1289,23 +1289,48 @@
     }
 
     /* ---- the terrain tiles and the verges ---- */
-    let nTiles = 0;
+    let nTiles = 0; const nVs = [0, 0, 0, 0, 0];
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = [0.8, 0.79, 0.76];
+      // the pavements beside the race in OSM's surface (footway=sidewalk ways along the route, 0.5-9 m beyond the asphalt's edge, voted per
+      // sample and side over +-15 m): asphalt in the race's asphalt (Zurich's pavements, OSM: almost all), setts (the hill's lanes, OSM:
+      // s ~2000-2750 m), slabs, concrete in the ground's paving; where OSM maps none within 40 m, asphalt
+      const VSC = [[0.8, 0.8, 0.81], [0.6, 0.57, 0.53], [0.8, 0.79, 0.76], [0.82, 0.82, 0.8], [0.78, 0.72, 0.6]], VSU = [1 / 8, 1 / 3.5, 1 / 14, 1 / 28, 1 / 2];
+      const vsf = [new Uint8Array(N), new Uint8Array(N)];
+      {
+        const vote = [new Float32Array(N * 5), new Float32Array(N * 5)];
+        for (const [kd, , sf, pf] of (ZD.side && ZD.side.foot) || []) { if (kd === 2) continue;
+          const pts = flat2(pf);
+          for (let k = 0; k + 1 < pts.length; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.3) continue;
+            const tx = (bx - ax) / len, tz = (bz - az) / len;
+            for (let t = 0.5; t < len; t += 1) { const nn = nrNear(ax + tx * t, az + tz * t), i = nn.i; if (i < 0) continue;
+              const e = Math.abs(nn.lat) - T.wAt(i); if (e < 0.5 || e > 9 || Math.abs(tx * T.tx[i] + tz * T.tz[i]) < 0.8) continue;
+              vote[nn.lat > 0 ? 1 : 0][i * 5 + sf] += Math.min(1, len - t + 0.5); } }
+        }
+        const W = Math.max(1, Math.round(15 / ds)), WF = Math.round(40 / ds);
+        for (const si of [0, 1]) { const V = vote[si], has = new Int32Array(N).fill(-1);
+          for (let i = 0; i < N; i++) { const a = [0, 0, 0, 0, 0];
+            for (let q = -W; q <= W; q++) { const j = ((i + q) % N + N) % N; for (let f = 0; f < 5; f++) a[f] += V[j * 5 + f]; }
+            let b = -1, bv = 0.5; for (let f = 0; f < 5; f++) if (a[f] > bv) { bv = a[f]; b = f; } has[i] = b; }
+          for (let i = 0; i < N; i++) { let f = has[i];   // (no OSM pavement here: the nearest voted one within 40 m, else asphalt)
+            for (let q = 1; f < 0 && q <= WF; q++) { const a = has[(i + q) % N], b = has[(i - q + N) % N]; f = a >= 0 ? a : b; }
+            vsf[si][i] = f < 0 ? 0 : f; nVs[f < 0 ? 0 : f]++; } }
+      }
       for (let c0 = 0; c0 < N; c0 += RC) {
-        const gv = new RB(true), pv = [-1, -1];
+        const gv = new RB(true), ga = new RB(true), pv = [null, null];   // (the asphalt's pavements: aMat; the others: the ground's paving, gMat)
         for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
-          const i = ii % N;
+          const i = ii % N, ip = (ii - 1 + N) % N;
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), cols = vr.map(([o], k) => k === 0 ? [0.7, 0.7, 0.7] : vg);
-            const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };
-            const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));
-            if (pv[si] >= 0) gv.link(pv[si], rv, 0, 4); pv[si] = rv;
+            const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), ordered = side > 0 ? pts : pts.slice().reverse();
+            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], u = VSU[f], cols = vr.map((_, k) => k === 0 ? [0.7, 0.7, 0.7] : c);
+              return [g, g.row(ordered, side > 0 ? cols : cols.reverse(), ordered.map(p => [p[0] * u, -p[2] * u])), f]; };
+            const f = vsf[si][i], P = pv[si];
+            if (P && P[2] !== f) { const r = put(P[2]); P[0].link(P[1], r[1], 0, 4); pv[si] = null; }   // (the old surface up to this sample, the new one on)
+            const r = put(f); if (pv[si] && ii > c0 && vsf[si][ip] === f) r[0].link(pv[si][1], r[1], 0, 4); pv[si] = r;
           }
         }
-        addM(gv, gMat);
+        addM(gv, gMat); addM(ga, aMat);
       }
       const gp = new Chunks(256, true);
       for (const q4 of quayStrips) gp.get(q4[0][0], q4[0][2]).quadUp(q4[0], q4[1], q4[2], q4[3], q4.map(p => API.nrGCol(p[0], p[2]).slice()), q4.map(p => [p[0] / 14, -p[2] / 14]));
@@ -1316,7 +1341,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, hungLamps: nHang, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     return out;
   }
 
