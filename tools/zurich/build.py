@@ -52,7 +52,42 @@ def game_heights(Pn):
 # ---- the tram's spans (s on the tool's line, m): where OSM's tram tracks (railway=tram, which the tool does not export) run within 5 m of the
 #      line, measured once from the OSM download of 14. 12. 2026 (the crossings of other lines left out): Klosbachstrasse up to Römerhof,
 #      Hottingerstrasse, Heimplatz, Seilergraben and Central, the siding on Neumühlequai, Bahnhofstrasse to Paradeplatz, the Quaibrücke ----
-TRAM = [[1475, 2080], [3210, 4700], [4765, 4970], [5765, 6315], [6800, 6920]]
+TRAM = [[1475, 2080], [3210, 4700], [4765, 4970, -1.0], [5765, 6315], [6800, 6920, 4.75, 7.5]]
+#      (the tracks' centres off the line, m, + right of the race, where they are not the two tracks either side of it at +-1.5 m: the single
+#      track of the siding on Neumühlequai; the Quaibrücke's two tracks on the bridge's middle, to the race's right, the outer one behind the
+#      barrier)
+
+# ---- the lanes as OSM maps them (lanes, lanes:forward/backward, cycleway=lane, bus:lanes on the ways of the course, 14. 12. 2026), race-
+#      relative: lanes on the left (against the race), on the right (with it), flags: L / R a cycle lane on the race's left / right, B a bus
+#      lane on the left, D a divided road (two carriageways, a traffic island between them); the junctions and squares without lanes left out ----
+LANES = [  # [from, to, left, right, flags] (s on the tool's line)
+    (0, 330, 2, 3, ''), (330, 657, 2, 2, ''),                                   # Utoquai
+    (657, 1344, 1, 1, ''), (1344, 1444, 1, 1, 'R'), (1444, 1475, 0, 1, 'R'),     # Feldeggstrasse, Zollikerstrasse
+    (1489, 1538, 0, 1, ''), (1538, 1588, 2, 2, 'L'), (1588, 1667, 1, 2, ''), (1667, 1850, 1, 1, ''), (1850, 1984, 1, 1, 'R'),   # Klosbachstrasse
+    (1984, 2064, 0, 1, ''), (2064, 2203, 1, 1, 'R'), (2203, 2295, 1, 1, ''), (2295, 2377, 1, 1, 'R'), (2377, 2429, 1, 1, ''),
+    (2429, 2462, 1, 1, 'LR'), (2462, 2638, 1, 1, 'R'),                           # Bergstrasse
+    (2638, 3123, 1, 1, ''), (3123, 3213, 0, 1, ''),                             # Dolderstrasse, Asylstrasse
+    (3213, 3295, 2, 2, ''), (3295, 3332, 0, 1, ''), (3332, 3377, 1, 1, 'D'), (3377, 3462, 0, 1, ''), (3462, 3477, 1, 1, 'D'),   # Hottingerstrasse
+    (3477, 3593, 2, 2, ''), (3593, 3622, 0, 1, ''), (3622, 3759, 2, 2, ''), (3759, 3833, 2, 3, ''),
+    (3833, 3916, 1, 1, 'D'), (3916, 3956, 3, 2, ''), (3956, 4008, 3, 3, ''), (4008, 4115, 3, 2, ''),   # Heimplatz, Heimstrasse, Hirschengraben
+    (4177, 4381, 2, 3, ''), (4381, 4620, 2, 2, ''), (4620, 4653, 1, 0, ''),     # Seilergraben
+    (4653, 4709, 0, 1, ''), (4709, 4755, 0, 1, 'R'),                            # Central
+    (4755, 4834, 3, 0, 'B'), (4834, 4951, 3, 1, ''), (4951, 5008, 2, 0, ''),    # Neumühlequai, Walchebrücke
+    (5008, 5030, 2, 0, 'L'), (5030, 5110, 0, 1, 'R'), (5110, 5128, 0, 1, 'R'), (5128, 5178, 0, 1, ''), (5178, 5251, 0, 1, 'R'),   # Bahnhofquai
+    (5251, 5345, 0, 1, ''), (5345, 5376, 0, 1, 'R'), (5376, 5517, 1, 2, 'LR'),
+    (5517, 5541, 2, 2, 'L'), (5541, 5705, 2, 2, ''), (5705, 5725, 1, 1, 'D'), (5725, 5810, 2, 0, ''),   # Uraniastrasse
+    (5810, 6170, 1, 1, ''),                                                     # Bahnhofstrasse (the tram's tracks: no lines)
+    (6306, 6741, 0, 1, ''),                                                     # Poststrasse, Fraumünsterstrasse
+    (6741, 6804, 2, 0, 'L'), (6804, 6954, 2, 0, ''),                            # Bürkliplatz, Quaibrücke
+    (6954, 6975, 0, 1, ''), (6975, 6997, 0, 2, ''), (6997, 7026, 0, 4, ''), (7026, 7085, 0, 2, ''), (7085, 1e9, 2, 3, ''),   # Bellevue, Utoquai
+]
+LFLAG = {'L': 1, 'R': 2, 'B': 4, 'D': 16}
+
+# ---- the marked pedestrian crossings over the course (OSM's highway=crossing nodes on its ways with crossing=marked / zebra / uncontrolled /
+#      traffic_signals or crossing:markings, 14. 12. 2026; s on the tool's line) ----
+CROSS = [8, 115, 342, 667, 1112, 1137, 1352, 1434, 1467, 1499, 1657, 1679, 1732, 1747, 1804, 1872, 1892, 1994, 2044, 2087, 2219, 2269, 2419,
+         2444, 2511, 2921, 2941, 3116, 3200, 3285, 3310, 3570, 3817, 4017, 4180, 4297, 4390, 4635, 4660, 4710, 4748, 4762, 4940, 4969, 5014,
+         5040, 5127, 5345, 5500, 5637, 5677, 5737, 6778, 6943, 6988, 7053]
 
 # ---- half widths by road (metres after the start line): the streets as wide as a race needs, the narrow streets of the town and the hill
 #      narrower, the quays, Central, Bahnhofstrasse and the Quaibrücke the widest ----
@@ -229,7 +264,8 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats, s, d]; out: outlines [index into bld, [x, z, ...]];
    water: the Limmat and the lake [name, [x, z, ...] closed ring]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]];
    roads: the other streets and bridges within 60 m [highway, lanes, width, 1 bridge, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind];
-   lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1] (the tram's rails in the road); roof: OSM's roof:shape, a digit a bld row (0
+   lamps [x, z]; bridges [s0, s1] (the road on a bridge); tram [s0, s1, the tracks' centres off the line, m (+ right; none: +-1.5)] (the tram's rails in
+   the road); lanes [s0, s1, lanes left, right, flags: 1 cycle lane left, 2 right, 4 bus lane left, 16 divided]; cross [s] (the marked crossings); roof: OSM's roof:shape, a digit a bld row (0
    untagged, 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal; tools/zurich/roof.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
@@ -284,7 +320,9 @@ def build_world():
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'lamps': J['lamps'],
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
-        'tram': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in TRAM],
+        'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],
+        'lanes': [[round(a_ * sc, 1), round(min(b_, L) * sc, 1), nl, nr, sum(LFLAG[c] for c in fl)] for a_, b_, nl, nr, fl in LANES],
+        'cross': [round(c_ * sc, 1) for c_ in CROSS],
         'roof': ROOF,
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
