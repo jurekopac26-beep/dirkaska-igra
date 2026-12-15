@@ -266,7 +266,7 @@
 
     const scen = new Chunks(192);
     const CR = crowdCtx({ gH: nrGround, near: (x, z) => nrNear(x, z).dd, maxSlope: 0.5 });
-    let nBld = 0, nMark = 0;
+    let nBld = 0, nMark = 0, nCan = 0; const CAN = new Set((ZD.street && ZD.street.canopy) || []);
 
     /* ---- the quays: stone walls along the Limmat and the lake within ~90 m of the road, a paved strip behind them over the terrain's slope ---- */
     let nQuay = 0; const quayStrips = [];   // (the paving behind the quay walls: built with the terrain tiles, in their colours)
@@ -572,6 +572,13 @@
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
+      if (CAN.has(n)) {   // an open roof (OSM building=roof: the tram stops' shelters, the bicycle stands): a thin slab on a row of posts (two on a wide one)
+        const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, g = facC.get(bx, bz), H = Hb > 2 ? Hb : 3.3, ca2 = Math.cos(o.ang), sa2 = Math.sin(o.ang);
+        box(g, o.x, y0 + H - 0.28, o.z, o.L, 0.28, o.W, o.ang, [0.74, 0.75, 0.76], [0.5, 0.52, 0.54]);
+        const np = Math.max(2, Math.round(o.L / 5)), rows = o.W > 6 ? [-o.W / 2 + 0.9, o.W / 2 - 0.9] : [0];
+        for (let q = 0; q < np; q++) { const u = (q + 0.5) / np * o.L - o.L / 2;
+          for (const v of rows) { const px = o.x + ca2 * u - sa2 * v, pz = o.z + sa2 * u + ca2 * v; box(g, px, y0 - 0.1, pz, 0.2, H - 0.18, 0.2, o.ang, [0.36, 0.38, 0.4], [0.36, 0.38, 0.4]); } }
+        CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1); nCan++; return; }
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 30;
       const hN = Hb > 3 || small || !homeK(kind) ? 0 : nbH(bx, bz); if (hN) nNbH++;
       const H = Hb > 3 ? Hb : hN ? hN * (0.92 + hk * 0.16) : small ? 3.5 + hk * 2 : kind === 5 ? 18 + hk * 6 : kind === 6 ? 16 + hk * 6 : kind === 1 ? 14 : 13 + hk * 6;
@@ -895,7 +902,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, markParts: nPart, benches: nBench, fountains: nFount, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
