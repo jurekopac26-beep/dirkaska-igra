@@ -210,6 +210,7 @@
     LK.shirts = [[0.12, 0.2, 0.42], [0.78, 0.12, 0.16], [0.36, 0.38, 0.42], [0.1, 0.34, 0.66], [0.98, 0.8, 0.12], [0.5, 0.36, 0.24], [0.2, 0.3, 0.24], [0.86, 0.86, 0.84]];   // winter coats: navy, red, grey, blue, yellow, brown, dark green, white
     LK.colMod = (P) => { const sum = KG_SUMMER.colMod(P); return (x, z, c) => {
       sum(x, z, c);   // (the summer's under it: seasonWorld snows it over)
+      const L = (c[0] + c[1] + c[2]) / 3; c[0] = L * 0.97; c[1] = L * 0.99; c[2] = L * 1.03;   // (the hay meadows' and the paddock's warm tints off: under the snow they are as white as the rest; seasonWorld leaves light warm tints as they are)
       const f = nrLCf(x, z, 2); if (!(f > 0)) return;
       // the fields: two in three ploughed in the autumn, the soil dark through the snow on the wind-swept ridges (in patches of 4-10 m, the
       // furrows' runs along the field), the rest winter wheat under the snow, its rows a faint grey-green
@@ -233,7 +234,8 @@
     out.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
       if (done.has(m) || !m.map || m.map !== tex.sand) continue; done.add(m);
       const t = kgSnowTex.clone(); t.needsUpdate = true; t.repeat.copy(m.map.repeat); t.offset.copy(m.map.offset); t.anisotropy = m.map.anisotropy; out.ownTex.push(t);
-      m.map = t; m.color.setRGB(1.04, 1.05, 1.06); m.needsUpdate = true; } });
+      const ca = o.geometry && o.geometry.attributes.color, r = ca ? ca.getX(0) : 1, g = ca ? ca.getY(0) : 1, b = ca ? ca.getZ(0) : 1;   // (the run-offs' beige vertex colours made white again: the snow over the gravel)
+      m.map = t; m.color.setRGB(0.96 / Math.max(0.5, r), 0.97 / Math.max(0.5, g), 1.0 / Math.max(0.5, b)); m.needsUpdate = true; } });
     if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.multiply(new THREE.Color(1.05, 1.06, 1.09));
   }
 
