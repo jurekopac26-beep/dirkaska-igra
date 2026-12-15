@@ -273,6 +273,7 @@ Nespremenjeni (zaščiteni po navodilih): `Car.stepCS`, `Car._nova`, `CSK`, `CSS
 | f3bee1f | 15. 12. 18.52 | lasten profil hitrosti igralčevih pomoči na suhem (Race._prof, Race.step), z vašo drugo odobritvijo; različica `brezIgr` v v1-tekmeci |
 | cf00675 | 15. 12. 19.27 | ponovljene meritve na f3bee1f; popravka orodja v1-meritve.js za `--stari` |
 | 9a17689 | 15. 12. 20.25 | lasten profil igralca tudi v koloni letečega starta (Race._prof, Race.step), z vašo tretjo odobritvijo; orodje v1-leteci.js in meritev obeh različic na kodi f3bee1f |
+| 9dcaf50 | 15. 12. 21.21 | merilo kroga avtopilota na Bathurstu v tests/nova.test.js (z vašo tretjo odobritvijo), orodje v1-krog-iskanje.js, meritev letečega starta po spremembi, ponovitev testov, razdelek 9.6 |
 
 Ponovljene meritve (surovi podatki in izvozi, `brez-profila/`, `tekmeci/`), popravek orodja `v1-primerjava.js` (razdelkov brez podatkov ne izpiše; v `primerjava.md` pove, v koliko dirkah so tekmeci vozili lasten profil), dopolnjen komentar v `tests/nova.test.js` in to poročilo so v naslednjih commitih. Koda igre (`js/`) se je po d1ceff4 spremenila samo v commitu f3bee1f (lasten profil igralca, 9.1) in je od takrat enaka; na f3bee1f so tekle vse meritve »potem« in končni testi iz razdelka 10. Meritve na d1ceff4 so ohranjene kot stanje »pred lastnim profilom igralca« (`brez-profila-igralca/`, `surovo/*-d1ceff4.json.gz`).
 
