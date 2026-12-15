@@ -834,18 +834,21 @@ try {
       R.a5 = await tap(h => h.el === 'krilo' || h.part === 'wing', 2);
       R.a6 = await tap(h => h.key === 'car:el' && h.el === 'ogledala', 1) || await tap(h => h.key === 'car:el' && h.el !== 'krilo', 1);
       R.a6d = await tap(h => h.kind === 'drw', 1);
-      const m = g.menu; if (m) { const s0 = JSON.stringify(m.sel); g.tile(m.sel && m.sel[0] || 0, ((m.sel && m.sel[1]) || 0) + 1 & 3); await adv(0.5); R.a7 = { s0, s1: JSON.stringify(g.menu && g.menu.sel), prev: Garage3D.previewed };
+      const m = g.menu; if (m) { const s0 = JSON.stringify(m.sel); g.tile(m.sel && m.sel[0] || 0, ((m.sel && m.sel[1]) || 0) + 1 & 3); await adv(0.5); R.a7 = { s0, s1: JSON.stringify(g.menu && g.menu.sel), prev: Garage3D.previewing || !!Garage3D.previewed };
         const c = g.S.cars[g.S.car]; c.own = true; g.S.money = 1e7; g.longFit = false; g.buyMenu(); let t = 0; while (Garage3D.busy && t < 30) { g.advance(0.1); t += 0.1; await new Promise(r => setTimeout(r, 0)); } R.a7.busyT = +t.toFixed(1); R.a7.chip = g.chip ? JSON.stringify(g.chip) : ''; g.longFit = true; }
+      const nm = () => JSON.stringify((GarageVidez.mon.st.nums || []).map(r => r.map(q => q.t))); g.closeMenu(); g.pickCar('kolibri'); await adv(1); const n0 = nm(); g.pickCar('goljat'); await adv(1);
+      R.c15 = { n0, n1: nm(), canvas: GarageVidez.mon.st.screens.every(pm => pm.material.map && pm.material.map.isCanvasTexture) };
       for (const k in R) if (R[k] && R[k].h) R[k].h = { kind: R[k].h.kind, key: R[k].h.key, el: R[k].h.el };
       return R; });
     const J = (o) => JSON.stringify(o);
-    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: on, the lamps\' menu, the car dark and only the lamp lit; tapped again: off, the menu shut', !!a1 && a1.on && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && !a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.menu, J({ a1, a1b }));
-    T.check('A2 a door\'s window tapped: down or up, the windows\' menu, only the window lit', !!A.a2 && A.a2.win && A.a2.menu === 'zatemnitev' && A.a2.tap.dim && !A.a2.tap.lit && A.a2.tap.own > 0, J(A.a2));
+    const a1 = A.a1, a1b = A.a1b; T.check('A1 a lamp tapped: on, the lamps\' menu, the car dark and only the lamp lit; tapped again: off, the menu shut', !!a1 && a1.on && /^(zarometi|zadnje_luci)$/.test(a1.menu) && a1.tap.dim && a1.tap.lit && a1.tap.own > 0 && !!a1b && !a1b.on && !a1b.menu, J({ a1, a1b }));
+    T.check('A2 a door\'s window tapped: down or up, the windows\' menu, only the window lit', !!A.a2 && A.a2.win && A.a2.menu === 'zatemnitev' && A.a2.tap.dim && A.a2.tap.lit && A.a2.tap.own > 0, J(A.a2));
     T.check('A3 a door tapped: open, the doors\' menu', !!A.a3 && A.a3.opened && A.a3.menu === 'vrata', J(A.a3));
     T.check('A4 a wheel tapped: the tyres\' menu, the 4 wheels out and lit; a tap elsewhere: the menu shut, the wheels back', !!A.a4 && A.a4.menu === 'gume' && A.a4.tap.wheels > 0.9 && !!A.a4b && !A.a4b.menu && A.a4b.tap.wheels < 0.1, J({ a4: A.a4, a4b: A.a4b }));
-    T.check('A5 the wing tapped: the wing\'s menu, the car dark and only the wing lit', !!A.a5 && A.a5.menu === 'krilo' && A.a5.tap.dim && !A.a5.tap.lit && A.a5.tap.own > 0, J(A.a5));
-    T.check('A6 a mirror (or another part) tapped: only it lit and its menu; a drawer tapped: its menu, the drawer lit, no word to buy the car first', !!A.a6 && !!A.a6.menu && A.a6.tap.own > 0 && !A.a6.tap.lit && !!A.a6d && !!A.a6d.menu && A.a6d.tap.drw > 0 && !/Najprej kupi avto/.test(A.a6d.toast), J({ a6: A.a6, a6d: A.a6d }));
+    T.check('A5 the wing tapped: the wing\'s menu, the car dark and only the wing lit', !!A.a5 && A.a5.menu === 'krilo' && A.a5.tap.dim && A.a5.tap.lit && A.a5.tap.own > 0, J(A.a5));
+    T.check('A6 a mirror (or another part) tapped: only it lit and its menu; a drawer tapped: its menu, the drawer lit, no word to buy the car first', !!A.a6 && !!A.a6.menu && A.a6.tap.own > 0 && A.a6.tap.lit && !!A.a6d && !!A.a6d.menu && A.a6d.tap.drw > 0 && !/Najprej kupi avto/.test(A.a6d.toast), J({ a6: A.a6, a6d: A.a6d }));
     T.check('A7 another tile: chosen and seen on the car at once; »Kupi«: the short machine (≈ 2 s, at most 3 s), KONČANO', !!A.a7 && A.a7.s0 !== A.a7.s1 && !!A.a7.prev && A.a7.busyT > 0.5 && A.a7.busyT <= 3, J(A.a7));
+    T.check('C15 the screens\' numbers the car\'s own (KOLIBRI and GOLJAT differ), drawn on the pictures', !!A.c15 && A.c15.n0 !== A.c15.n1 && A.c15.n0.length > 10 && A.c15.canvas, J(A.c15));
     T.check('A: no page errors', !errA.length, errA.slice(0, 3).join(' | '));
     await pa.close();
   }
