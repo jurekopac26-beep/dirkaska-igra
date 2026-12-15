@@ -361,6 +361,50 @@
         for (const e of [-w, w]) g.triO(P(x + e, y0, sd * zf), P(x + e, y1, sd * zf), P(x + e, y1, sd * zb), lo2, ci);
       }
     }
+    // a flat roof over the footprint itself (not its box): a parapet round the edge, the gravel inside it, on the bigger blocks now and then
+    // a setback top storey (Attikageschoss, 2.6 m in from the walls, windows all round) and a plant room or two
+    const cleanP = (pts) => { const o = []; for (const p of pts) if (!o.length || Math.hypot(p[0] - o[o.length - 1][0], p[1] - o[o.length - 1][1]) > 0.4) o.push(p);
+      while (o.length > 3 && Math.hypot(o[0][0] - o[o.length - 1][0], o[0][1] - o[o.length - 1][1]) < 0.4) o.pop(); return o; };
+    const areaP = (P) => { let a = 0; for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+    function insetP(P, d) {   // the outline moved d inwards (mitred, the mitre at most 3 d); null where an edge would turn round
+      const n = P.length, sg = areaP(P) > 0 ? 1 : -1, N = [];
+      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); N.push([-(b[1] - a[1]) / l * sg, (b[0] - a[0]) / l * sg]); }
+      const o = [];
+      for (let k = 0; k < n; k++) { const n1 = N[(k + n - 1) % n], n2 = N[k], dt = n1[0] * n2[0] + n1[1] * n2[1]; let mx = (n1[0] + n2[0]) / Math.max(0.05, 1 + dt), mz = (n1[1] + n2[1]) / Math.max(0.05, 1 + dt); const ml = Math.hypot(mx, mz); if (ml > 3) { mx *= 3 / ml; mz *= 3 / ml; } o.push([P[k][0] + mx * d, P[k][1] + mz * d]); }
+      for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n], c = o[k], e = o[(k + 1) % n]; if ((b[0] - a[0]) * (e[0] - c[0]) + (b[1] - a[1]) * (e[1] - c[1]) <= 0) return null; }
+      return o;
+    }
+    const capP = (g, P, y, col, below) => { const ix = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []), inn = [0, y - 5, 0];
+      for (const [a, b, c] of ix) { inn[0] = (P[a][0] + P[b][0] + P[c][0]) / 3; inn[2] = (P[a][1] + P[b][1] + P[c][1]) / 3; if (below) inn[1] = y + 5; g.triO([P[a][0], y, P[a][1]], [P[b][0], y, P[b][1]], [P[c][0], y, P[c][1]], col, inn); } };
+    function flatR(g, fg, pts, y, col, bx, bz) {
+      const P = cleanP(pts); if (P.length < 3) return false;
+      const I = insetP(P, 0.35); if (!I) return false;
+      const sg = areaP(P) > 0 ? 1 : -1, cop = [0.66, 0.65, 0.62], grv = vary([0.52, 0.51, 0.48], rng((Math.round(bx * 10) * 73856093) ^ (Math.round(bz * 10) * 19349663)), 0.05), cw = col.map(v => v * 0.92), ci = col.map(v => v * 0.8);
+      for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], a1 = I[k], b1 = I[(k + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const nx = -(b[1] - a[1]) / l * sg, nz = (b[0] - a[0]) / l * sg, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, inIn = [mx + nx, y, mz + nz], inOut = [mx - nx, y + 0.4, mz - nz];
+        g.quadO([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + 0.7, b[1]], [a[0], y + 0.7, a[1]], cw, inIn);
+        g.quadO([a[0], y + 0.7, a[1]], [b[0], y + 0.7, b[1]], [b1[0], y + 0.7, b1[1]], [a1[0], y + 0.7, a1[1]], cop, [mx, y, mz]);
+        g.quadO([a1[0], y + 0.7, a1[1]], [b1[0], y + 0.7, b1[1]], [b1[0], y + 0.15, b1[1]], [a1[0], y + 0.15, a1[1]], ci, inOut); }
+      capP(g, I, y + 0.15, grv);
+      const A = Math.abs(areaP(P)), h = crH(bx, bz, 17); let top = y + 0.15, Q = I;
+      if (A > 450 && h < 0.55) {   // the setback top storey
+        const I2 = insetP(P, 2.6);
+        if (I2 && Math.abs(areaP(I2)) > A * 0.3 && I2.every(([x, z]) => inPoly(P, x, z))) {
+          const wc = col.map(v => Math.min(1, v * 1.04));
+          for (let k = 0; k < I2.length; k++) { const a = I2[k], b = I2[(k + 1) % I2.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.4) continue;
+            const nx = -(b[1] - a[1]) / l * sg, nz = (b[0] - a[0]) / l * sg, bays = Math.max(1, Math.round(l / 3.4)), inIn = [(a[0] + b[0]) / 2 + nx, y + 1, (a[1] + b[1]) / 2 + nz];
+            fg.quadO([a[0], y + 0.15, a[1]], [b[0], y + 0.15, b[1]], [b[0], y + 3.1, b[1]], [a[0], y + 3.1, a[1]], wc, inIn, [[0, 0.05], [bays, 0.05], [bays, 0.95], [0, 0.95]]);
+            g.quadO([a[0], y + 3.1, a[1]], [b[0], y + 3.1, b[1]], [b[0], y + 3.4, b[1]], [a[0], y + 3.4, a[1]], cop, inIn); }
+          capP(g, I2, y + 3.4, grv.map(v => v * 0.95)); top = y + 3.4; Q = I2;
+        }
+      }
+      // a plant room or two (lift and ventilation), where they fit on the roof
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of Q) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      const nb = A > 1500 ? 2 : A > 200 ? 1 : 0, ang = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]);
+      for (let q = 0; q < nb; q++) { const x = x0 + (x1 - x0) * (0.25 + 0.5 * crH(bx, bz, 18 + q)), z = z0 + (z1 - z0) * (0.25 + 0.5 * crH(bx, bz, 20 + q));
+        if (inPoly(Q, x, z) && inPoly(Q, x + 1.6, z) && inPoly(Q, x - 1.6, z) && inPoly(Q, x, z + 1.6) && inPoly(Q, x, z - 1.6)) box(g, x, top, z, 3 + 2 * crH(bx, bz, 22 + q), 2.2, 2.4, ang, [0.6, 0.6, 0.58], [0.48, 0.48, 0.47]); }
+      return true;
+    }
     const PAL = [[0.96, 0.92, 0.84], [0.94, 0.88, 0.76], [0.92, 0.84, 0.74], [0.9, 0.9, 0.86], [0.86, 0.88, 0.84], [0.96, 0.86, 0.8], [0.88, 0.84, 0.8], [0.95, 0.94, 0.9], [0.84, 0.86, 0.9], [0.92, 0.8, 0.66]];
     const RF = [[0.48, 0.27, 0.2], [0.42, 0.24, 0.19], [0.54, 0.32, 0.24], [0.46, 0.3, 0.26], [0.35, 0.36, 0.38], [0.38, 0.56, 0.48]];
     const outOf = new Map(ZD.out.map(([k, fl]) => [k, flat2(fl)]));
@@ -380,7 +424,7 @@
     // the roof's shape: OSM's roof:shape where it is tagged (ZD.roof, one digit a house: 1 gabled, 2 hipped, 3 mansard, 4 flat, 5 pyramidal;
     // tools/zurich/roof.py); an untagged house draws from its tagged neighbours within 60 m (three of them at least), else from the mix
     // that OSM tags within 400 m of the route (pitched: gabled 36 %, mansard 30 %, hipped 24 %; flat 10 %); the big blocks flat as before
-    const RS = ZD.roof || '', RK = new Map(), nRoof = [0, 0, 0, 0, 0, 0];
+    const RS = ZD.roof || '', RK = new Map(), nRoof = [0, 0, 0, 0, 0, 0]; let nFlatP = 0;
     ZD.bld.forEach(([bx, bz], n) => { const c = +RS[n] || 0; if (!c) return; const k = Math.floor(bx / KHC) + ',' + Math.floor(bz / KHC); let Lc = RK.get(k); if (!Lc) RK.set(k, Lc = []); Lc.push(bx, bz, c); });
     const roofOf = (n, x, z, big, small, kind) => {
       const c = +RS[n] || 0; if (c) return c;
@@ -415,7 +459,8 @@
       y0 -= 0.2; wallsOf(facC.get(bx, bz), pts, y0, H, col, kind === 5 ? 4.2 : 3.4, shop);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
       const big = area > 900 || kind === 5 && area > 500, rg = roofs.get(bx, bz), rs = roofOf(n, bx, bz, big, small, kind);
-      if (rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
+      if (rs === 4 && flatR(rg, facC.get(bx, bz), pts, y0 + H, col, bx, bz)) nFlatP++;
+      else if (rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
       else { const rc = RF[Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length))], rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12));
         if (rs === 2 || rs === 5) hipR(rg, o.x, y0 + H, o.z, o.L + 0.5, o.W + 0.5, rh, o.ang, rc);
         else if (rs === 3) mansR(rg, facC.get(bx, bz), o.x, y0 + H, o.z, o.L + 0.4, o.W + 0.4, o.ang, rc, col);
@@ -699,7 +744,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, streetTrees: nStreetT, buildings: nBld, nbHeights: nNbH, roofs: nRoof.slice(1), flatOutline: nFlatP, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
