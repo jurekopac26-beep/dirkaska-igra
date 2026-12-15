@@ -21,6 +21,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     desc: 'Vzpon na Pikes Peak od starta na 2862 m do vrha na 4301 m: kronometer proti uri ali dirka z 21 tekmeci. Gozdni zavoji, lasnice \u201eW\u201c, hiter greben in serpentine pod zasneženim vrhom.',
     en: { name: 'Pikes Peak, USA', desc: 'The climb up Pikes Peak from the start at 2,862 m to the summit at 4,301 m: a time trial against the clock or a race against 21 rivals. Forest bends, the “W” hairpins, a fast ridge and switchbacks below the snowy summit.' },   // (the English page: Jezik · Language)
     realKm: 19.99, alt: [2862, 4301],
+    // the changing day (js/vreme-urnik.js, »Changing«; pikesg inherits it): the Front Range summer, a clear morning, the afternoon thunderstorms
+    // building over the peak from noon (lightning first, then graupel and hail, a downpour, its tail with a rainbow), and the summit's evening
+    // snow shower (snow in any month above the treeline). Sources: NWS Pueblo (zone »Pikes Peak above 11000 feet«, the severe weather
+    // climatology: the storms peak at 3 p.m.), NOAA NCEI normals; ~75 % sun
+    vremeUrnik: [{ od: 0.38, do: 0.44, k: 'nevihta' }, { od: 0.44, do: 0.48, k: 'toca' }, { od: 0.48, do: 0.54, k: 'dez3' }, { od: 0.54, do: 0.58, k: 'dez1' }, { od: 0.86, do: 0.91, k: 'sneg1' }],
     // the commentator's own lines for the race up it (Comm; the time trial keeps the hill climb's: introTT, goTT ...)
     comm: {
       introPass: ["Welcome to {track}! {cars} cars racing to the clouds, and you start {grid}.", "Here we are at the foot of {track}. A race through the forest, up the W's and over the ridge to the summit, and you line up {grid}.", "Welcome to America's Mountain! {rivals} rivals between you and the summit, and you start {grid}."],

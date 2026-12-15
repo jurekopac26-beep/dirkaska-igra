@@ -14,6 +14,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xb7c7cc, sun: 0xfff0d8, sunI: 1.1, sky: 0xcadcf0, gnd: 0x3e4a2a, hemiI: 0.6, tint: [1.03, 1.0, 0.95], sat: 1.04, sunOff: [-80, 76, 70], split: [[0.97, 1.01, 1.02], [1.02, 1.0, 0.97]] },   // the Eifel: a summer afternoon over the 'green hell' (a lower sun: longer shadows)
     say: 'Nürburg', rainP: 0.45,
+    // »Changing« (js/vreme-urnik.js): the Eifel's summer day by the DWD normals 1991–2020 (Nürburg-Barweiler: ~750 mm a year, most in
+    // June–August from afternoon thunderstorms; the weather differs from one part of the lap to the next). A light shower with a rainbow
+    // over Schwedenkreuz and the Fuchsröhre; after Breidscheid a storm builds up on the climb (Bergwerk, Kesselchen), breaks as a downpour
+    // over Klostertal and the Karussell, a short hail after it, rain easing up to Hohe Acht and Wippermann, then dry to the finish (~76 % sun).
+    vremeUrnik: [{ od: 0.15, do: 0.20, k: 'dez1' }, { od: 0.47, do: 0.51, k: 'nevihta' }, { od: 0.51, do: 0.58, k: 'dez3' }, { od: 0.58, do: 0.60, k: 'toca' }, { od: 0.60, do: 0.66, k: 'dez2' }],
     cloudTh: 0.22, roadWear: 1, grassNat: 0.6, lawn: [0.92, 0.95, 0.82],
     zivali: { a: ['roe', 'stag', 'boar', 'fox', 'hare'], t: ['huntStand', 'feedRack', 'logPile', 'fallenTree', 'stumps', 'mushrooms'] },
     id: 'nring', name: 'Nürburg, Nemčija', theme: 'nring', laps: 1, halfWidth: 5.5,
