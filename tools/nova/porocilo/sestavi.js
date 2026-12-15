@@ -50,6 +50,8 @@ const DSum = (va, fld, w = 'potem', cars = SIX) => [].concat(...['jezero', 'tosk
 const DAll = (va, w = 'potem', cars = SIX) => [].concat(...['jezero', 'toskana'].map(p => cars.map(v => DI(v, p, va, w))));
 // a sum over the 12 races of a version in the three states: prej → brez → potem
 const S3 = (va, fld, d = 0) => ['prej', 'brez', 'potem'].map(w => f(DSum(va, fld, w), d)).join(' → ');
+// a count with the Slovenian noun form (0 zavrtenj, 1 zavrtenje, 2 zavrtenji, 3 zavrtenja)
+const ZAV = (n) => f(n, 0) + ' ' + (n % 100 === 1 ? 'zavrtenje' : n % 100 === 2 ? 'zavrtenji' : n % 100 === 3 || n % 100 === 4 ? 'zavrtenja' : 'zavrtenj');
 // the same in four states: prej → brez → brezIgr (before the player's own profile) → potem
 const S4 = (va, fld, d = 0) => ['prej', 'brez', 'brezIgr', 'potem'].map(w => f(DSum(va, fld, w), d)).join(' → ');
 // the races where the rivals' order by difficulty holds (lahka slower than osnova, osnova slower than tezka: their flying laps)
@@ -318,7 +320,7 @@ const DZ = (v, sl, st, fld, w = 'potem', d = 1) => f(DZn(v, sl, st, fld, w), d);
 const DZR = (sl, st, fld, w = 'potem', d = 1, cars = SIX) => rng(cars.map(v => DZn(v, sl, st, fld, w)), d);
 // starts not caught, summed over the drift summary (optionally one level)
 const UJ = (w = 'potem', st) => j.drsenjePovzetek.filter(x => !st || x.stopnja === st).reduce((a, x) => a + (+x[w].ujetoDelez.split('/')[1]) - (+x[w].ujetoDelez.split('/')[0]), 0);
-const H = { j, JB, C, SIX, G, f, sg, rng, M, V, PP, PC, R, N, KR, K, KP, KRng, DI, D, DP, DRng, DSum, DAll, S3, TEZ, SKR, GUM, TK, TS, TPZ, TKR, PF, PFL, PV, TEK, W3, VARS, TRK, V3T, D3T, SK3, PZT, PZS, PZST, KRT, KN, KC, FLE, DRr, DR, DR3, DRR, POr, PO, POR, FLn, FLR, MOD, CL, KEY, PRg, PR, PRR, TB, T100, AT, RAW, SHn, SH, SHR, COEFn, COEF, COR, SURF, EQ,
+const H = { j, JB, JI, C, SIX, G, f, sg, rng, M, V, PP, PC, R, N, KR, K, KP, KRng, DI, D, DP, DRng, DSum, DAll, S3, S4, ZAV, TEZ, SKR, GUM, TK, TS, TPZ, TKR, PF, PFL, PV, TEK, W3, VARS, TRK, V3T, D3T, SK3, PZT, PZS, PZST, KRT, KN, KC, FLE, DRr, DR, DR3, DRR, POr, PO, POR, FLn, FLR, MOD, CL, KEY, PRg, PR, PRR, TB, T100, AT, RAW, SHn, SH, SHR, COEFn, COEF, COR, SURF, EQ,
   NV1, NV1A, LN, BAND, deg, span, CLS, DRV, ASSIST, SLIDE, CARS, CSVN, DRS, KLv, KLd, DZn, DZ, DZR, UJ, DCH, DCHR, ISTI, ZMAG, DOT, DOTT, SKF, RQ, ST0, need };
 const ev = (e) => new Function(...Object.keys(H), 'return (' + e + ');')(...Object.values(H));
 
