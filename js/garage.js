@@ -595,7 +595,8 @@
     if (h.lamp != null && G.lamp) { const on = !G.lampT(h.lamp); G.lamp(h.lamp, on); if (!on) { closeMenu(); return; } }
     let m = null;
     if (h.kind === 'mq') { const id = cabinet()[h.i]; closeMenu(); if (id) pickCar(id); return; }   // (a maquette: its car onto the table)
-    if (h.kind === 'service') m = { el: 'servis', key: h.key };
+    if (h.lamp != null && EL.zarometi) m = { el: 'zarometi', key: null, car: true };   // (a lit head lamp: the lamps' menu, not the paint (Kolibri, A1, 15. 12.))
+    else if (h.kind === 'service') m = { el: 'servis', key: h.key };
     else if (h.kind === 'drw' && EL[h.el]) m = { el: h.el, key: h.key, sel: has(C(), h.el) ? null : findOpt(h.el, DRAWER[h.el][0]) };   // (a drawer: the part on the car, else its drawer's first)
     else if (h.kind === 'col') m = { el: 'barva', key: h.key, color: h.i, sel: [0, 0] };
     else if (h.key === 'car:el' && EL[h.el]) m = { el: h.el, key: null, car: true, part: h.part || null, panel: !!h.part };   // (a part on the car the shop sells: its menu; under the open bonnet the bay's (the bonnet stays up, its menu at the foot as the bonnet's); garaza-klik-deli, 24. 11.)
@@ -678,13 +679,15 @@
   ];
   let gStep = -1;
   function guide(i) {
-    const el = $('g-guide'); gStep = i; if (i >= GUIDE.length) { el.className = 'g-guide'; el.innerHTML = ''; S.guide = 1; save(); return; }
-    const k = GUIDE_AT[i], [t, p] = GUIDE[i], app = $('g-app').getBoundingClientRect(), pad = 10;
-    const uni = (a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; }, bs = k[0] === '#' ? [] : k.split(',').map(q => G.box(q)).filter(Boolean);
-    const rs = k[0] === '#' ? [...document.querySelectorAll(k)].map(e => e.getBoundingClientRect()).filter(b => b.width).map(b => ({ x: b.left - app.left, y: b.top - app.top, w: b.width, h: b.height })) : bs.length ? [bs.reduce(uni)] : [];
-    const ring = rs.map(r => '<i class="ring" style="left:' + (r.x - pad) + 'px;top:' + (r.y - pad) + 'px;width:' + (Math.max(44, r.w) + 2 * pad) + 'px;height:' + (Math.max(44, r.h) + 2 * pad) + 'px"></i>').join('');
+    const el = $('g-guide'); gStep = i; if (i >= GUIDE.length) { G.markOff(); el.className = 'g-guide'; el.innerHTML = ''; S.guide = 1; save(); return; }
+    const k = GUIDE_AT[i], [t, p] = GUIDE[i], app = $('g-app').getBoundingClientRect(), pad = 3;   // (the frame tight round each target, no wide band; user 15. 12.)
+    const uni = (a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
+    const rs = k[0] === '#' ? [...document.querySelectorAll(k)].map(e => e.getBoundingClientRect()).filter(b => b.width).map(b => ({ x: b.left - app.left, y: b.top - app.top, w: b.width, h: b.height })) : k.split(',').map(q => G.box(q)).filter(Boolean);
+    // (the parts on the shelf: no frame, they light up as when tapped (G.mark); every other target its own tight frame)
+    const lit = k.startsWith('rgl:'); G.markOff(); if (lit) G.mark(k, [], false, null);
+    const ring = lit ? '' : rs.map(r => '<i class="ring" style="left:' + Math.round(r.x - pad) + 'px;top:' + Math.round(r.y - pad) + 'px;width:' + Math.round(r.w + 2 * pad) + 'px;height:' + Math.round(r.h + 2 * pad) + 'px"></i>').join('');
     const r = rs.length ? rs.reduce(uni) : null;
-    const below = !r || r.y < app.height * 0.5, by = below ? (r ? r.y + Math.max(44, r.h) + pad + 14 : 140) : null;
+    const below = !r || r.y < app.height * 0.5, by = below ? (r ? r.y + r.h + pad + 14 : 140) : null;
     // (upright: under or over the ring, the screen's width; lying down: beside it, on the other half, by the ring's height (over it, the
     // ring low on the screen))
     const ty = app.width > app.height * 1.25 ? (r && r.x + r.w / 2 > app.width / 2 ? 'right:auto;' : 'left:auto;') + 'width:' + Math.round(Math.min(380, app.width * 0.42)) + 'px;'

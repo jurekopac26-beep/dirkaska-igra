@@ -116,10 +116,10 @@ svg { display: block; }
 .g-coin { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: block;
   background: radial-gradient(circle at 40% 35%, #ffe28a, #f0b92e 55%, #b98419); box-shadow: inset 0 0 0 2px #d79f22, inset 0 0 0 4px #f7cf5a, 0 1px 2px rgba(0, 0, 0, .4); }
 .g-cr b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: italic 900 clamp(16px, 4.6vw, 21px)/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.g-hr { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; min-width: 33%; max-width: 46%; }
-.g-hr .g-cr { height: 28px; min-width: 0; max-width: none; border-radius: 11px; box-shadow: 0 3px 0 #262a31; }
+.g-hr { flex: 0 0 auto; display: flex; flex-direction: row; align-items: center; gap: 6px; min-width: 33%; max-width: 54%; }   /* the coins and »Avti | Kamioni« side by side, one look (user 15. 12.) */
+.g-hr .g-cr, .g-hr .g-vrsta { height: 34px; min-width: 0; max-width: none; box-sizing: border-box; border-radius: 11px; background: linear-gradient(180deg, #5d636d, #454a53); border: 2px solid #8d939d; box-shadow: 0 3px 0 #262a31; }
 .g-hr .g-coin { width: 20px; height: 20px; }
-.g-vrsta { align-self: flex-end; width: 72%; height: 26px; display: flex; align-items: stretch; gap: 2px; padding: 2px; box-sizing: border-box; border-radius: 13px; background: rgba(12, 14, 19, .62); border: 1.5px solid rgba(255, 255, 255, .35); }   /* »Avti | Kamioni« under the coins (user 15. 12. 2026: over the shelves' biggest wing) */
+.g-vrsta { flex: 0 0 auto; width: 78px; height: 26px; display: flex; align-items: stretch; gap: 2px; padding: 2px; box-sizing: border-box; border-radius: 13px; background: rgba(12, 14, 19, .62); border: 1.5px solid rgba(255, 255, 255, .35); }   /* »Avti | Kamioni« under the coins (user 15. 12. 2026: over the shelves' biggest wing) */
 .g-vrsta button { all: unset; position: relative; isolation: isolate; display: grid; place-items: center; flex: 1 1 0; padding: 0 6px; border-radius: 10px; font: italic 900 11.5px/1 var(--f); letter-spacing: .06em; color: #e9eef7; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 .g-vrsta button.on { background: #e9eef7; color: #142033; }
 .g-vrsta button svg { display: block; height: 78%; width: auto; }
@@ -233,7 +233,7 @@ svg { display: block; }
 .g-guide { position: absolute; inset: 0; z-index: 8; display: none; }
 .g-guide.on { display: block; }
 .g-guide .veil { position: absolute; inset: 0; background: rgba(4, 8, 14, .38); }
-.g-guide .ring { position: absolute; border: 3px solid #6fd0ff; border-radius: 16px; box-shadow: 0 0 0 4px rgba(111, 208, 255, .3), 0 0 22px rgba(111, 208, 255, .6); animation: g-pulse 1.2s ease-in-out infinite; pointer-events: none; }
+.g-guide .ring { position: absolute; border: 3px solid #6fd0ff; border-radius: 12px; box-shadow: 0 0 0 4px rgba(111, 208, 255, .3), 0 0 22px rgba(111, 208, 255, .6); animation: g-pulse 1.2s ease-in-out infinite; pointer-events: none; }
 @keyframes g-pulse { 50% { transform: scale(1.06); } }
 .g-guide .bub { position: absolute; left: 16px; right: 16px; padding: 14px 16px; border-radius: 16px; background: #f4f6fa; color: #142033; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
 .g-guide .bub b { display: block; font: italic 900 18px/1.15 var(--f); margin-bottom: 4px; }
@@ -254,9 +254,9 @@ svg { display: block; }
   #g-app { max-width: none; }
   .g-demo { padding: 4px 12px; }
   .g-head { padding: 8px 12px 0; }
-  .g-track { height: 44px; } .g-hr .g-cr { height: 24px; } .g-vrsta { height: 22px; }
+  .g-track { height: 44px; } .g-hr .g-cr, .g-hr .g-vrsta { height: 30px; }
   .g-track { flex: 0 1 300px; margin-right: auto; }
-  .g-hr { flex: 0 0 180px; min-width: 0; max-width: none; }
+  .g-hr { flex: 0 0 auto; min-width: 0; max-width: none; }
   .g-steps, .g-pp { bottom: calc(74px + var(--sb)); }
   .g-low { padding: 0 12px 8px; display: grid; grid-template-columns: 1fr minmax(0, min(340px, 46vw)) 1fr; align-items: end; gap: 0 12px; }
   .g-cars2 { display: contents; }
@@ -296,3 +296,4 @@ svg { display: block; }
 .g-zp b { flex: none; padding: 3px 7px; border-radius: 999px; background: var(--gold); color: #1d1606; font: 900 10.5px/1 var(--f); letter-spacing: .06em; }
 .g-zp span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-zp.on { background: rgba(60, 46, 10, .82); box-shadow: 0 0 0 2px rgba(245, 200, 76, .35); }
+.g-zp[hidden] { display: none; }   /* (hidden: really gone; its display above kept the empty button showing as a gold circle between the drawers, user 15. 12.) */
