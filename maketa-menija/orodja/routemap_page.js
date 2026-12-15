@@ -48,6 +48,7 @@ window.RM = (function () {
   };
   const SEASONS = { vrsic: 'autumn' };
   const KEEP_SEA = new Set(['newcastle', 'detroit', 'bangsaen', 'livorno']);   // (Livorno: the sea plane to the horizon stays, its far hills go: wide_map.py paints the real land and sea)
+  const FAR_BLOCKS = new Set(['seoul']);   // (Seoul: the city's far blocks stand on its far ground, which is left out: on the made-up skirt (top) they go too, beyond 600 m from the road)
   let B = null, R = null, CV = null;
   function build(id, opt) {
     if (B && B.id === id) return B;
@@ -63,6 +64,7 @@ window.RM = (function () {
     // river whose plane is the water of the map itself, e.g. Toronto's lake by the circuit: kept (true: all of them; a list: those by name))
     const keepSea = KEEP_SEA.has(id), keep = o => (keepSea && bb.setFromObject(o).getSize(sz).y < 1) || (!!(opt && opt.keepWide) && (opt.keepWide === true || opt.keepWide.includes(o.name)));
     sc.traverse(o => { if (!(o.isMesh || o.isInstancedMesh) || !o.visible || keep(o)) return; bb.setFromObject(o).getSize(sz); if (Math.max(sz.x, sz.z) > wide) hid.push(o); });
+    if (FAR_BLOCKS.has(id) && !(opt && opt.skirt === false)) { const rp = run(T, T.finishS > T.startS, 40), c = new THREE.Vector3(); sc.traverse(o => { if (!(o.isMesh || o.isInstancedMesh) || !o.visible || hid.includes(o)) return; bb.setFromObject(o).getCenter(c); if (!rp.some(p => (p.x - c.x) * (p.x - c.x) + (p.z - c.z) * (p.z - c.z) < 360000)) hid.push(o); }); }
     hid.forEach(o => { o.visible = false; }); if (hid.length) console.log('far backdrop left out: ' + hid.map(o => (o.name || o.type) + ' ' + Math.round(new THREE.Box3().setFromObject(o).getSize(sz).x)).join(', '));
     B = { id, def, T, sc, w, tex, open: T.finishS > T.startS };
     return B;
