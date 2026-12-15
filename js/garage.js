@@ -11,6 +11,11 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const num = (n) => Lang.thou(n);
   const eur = (n) => Lang.eur(n);   // (as the game's: the coins, 2.500 🪙 / 2,500 🪙, the coin not on its own line)
+  // »Avti | Kamioni«: only the icons, no words (user 15. 12. 2026); the word stays as the button's label for screen readers
+  const VRSTA_IKONA = {
+    avti: '<svg viewBox="0 0 32 16" width="30" height="15" aria-hidden="true"><path fill="currentColor" d="M3 11.5V9.2c0-.8.5-1.4 1.3-1.6L9 6.6l3.6-3.1c.5-.4 1.1-.6 1.7-.6h6.3c.7 0 1.3.3 1.8.8l2.9 3 2.9.7c1.1.3 1.8 1.2 1.8 2.3v2.3h-2.2a3.3 3.3 0 0 0-6.5 0H11.7a3.3 3.3 0 0 0-6.5 0zM13.1 6.5h4.6V4.3h-2.3zm6.3 0h4.3L21.6 4.3h-2.2z"/><circle fill="currentColor" cx="8.5" cy="12" r="2.4"/><circle fill="currentColor" cx="24" cy="12" r="2.4"/></svg>',
+    kamioni: '<svg viewBox="0 0 32 16" width="30" height="15" aria-hidden="true"><path fill="currentColor" d="M1.5 2.2h17.3v9.3h-5.3a3.2 3.2 0 0 0-6.3 0H1.5zM20 4.6h5.1c.6 0 1.2.3 1.5.8l2.7 3.9c.2.3.3.7.3 1.1v1.1h-1.1a3.2 3.2 0 0 0-6.3 0H20zm1.6 1.5v3.1h5.5l-2-3.1z"/><circle fill="currentColor" cx="10.4" cy="12.2" r="2.3"/><circle fill="currentColor" cx="25.3" cy="12.2" r="2.3"/></svg>',
+  };
   const L2 = (p) => p[Lang.cur === 'en' ? 1 : 0];   // (a [Slovenian, English] pair in the page's language)
   const MODELS = Core.MODELS, PRICE = Core.CAREER.car, EL = GarageShop.EL;
   // the game's colours (game.js PLAYER_COLORS), their names
@@ -327,7 +332,7 @@
     else { go.textContent = tr('Kupi · {0}', eur(PRICE[S.car] || 0)); go.className += ' buy'; go.dataset.act = 'buy'; }
     // the cars before and after it: their pictures (as they stand in their colour, half a metre further back), their names to the ear
     const R = row(S.car), i = R.indexOf(S.car), pv = R[(i - 1 + R.length) % R.length], nx = R[(i + 1) % R.length];
-    { const t = isTruck(S.car), v = $('g-vrsta'); v.dataset.v = t ? 'kamioni' : 'avti'; for (const b of v.children) { b.classList.toggle('on', (b.dataset.act === 'kamioni') === t); b.textContent = tr(b.dataset.act === 'kamioni' ? 'Kamioni' : 'Avti'); } }
+    { const t = isTruck(S.car), v = $('g-vrsta'); v.dataset.v = t ? 'kamioni' : 'avti'; for (const b of v.children) { b.classList.toggle('on', (b.dataset.act === 'kamioni') === t); const w = tr(b.dataset.act === 'kamioni' ? 'Kamioni' : 'Avti'); b.setAttribute('aria-label', w); b.title = w; if (!b.firstElementChild) b.innerHTML = VRSTA_IKONA[b.dataset.act]; } }
     // (a button's picture missing: drawn now, no show playing (the tap's moment, the page opened); else first in the queue, drawn the
     // next frame even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
     const at = (d) => ORDER[(i + d + 2 * ORDER.length) % ORDER.length];

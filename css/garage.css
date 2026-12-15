@@ -123,6 +123,7 @@ svg { display: block; }
 .g-vrsta { height: 26px; display: flex; align-items: stretch; gap: 2px; padding: 2px; box-sizing: border-box; border-radius: 13px; background: rgba(12, 14, 19, .62); border: 1.5px solid rgba(255, 255, 255, .35); }   /* »Avti | Kamioni« under the coins (user 15. 12. 2026: over the shelves' biggest wing) */
 .g-vrsta button { all: unset; position: relative; isolation: isolate; display: grid; place-items: center; flex: 1 1 0; padding: 0 6px; border-radius: 10px; font: italic 900 11.5px/1 var(--f); letter-spacing: .06em; color: #e9eef7; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 .g-vrsta button.on { background: #e9eef7; color: #142033; }
+.g-vrsta button svg { display: block; height: 78%; width: auto; }
 
 /* ---- the bottom: the car's name, the cars before and after it (wide buttons, their pictures in them, « and » at the outer edge),
    back and Izberi ---- */
