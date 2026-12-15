@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const { IChunks, TAU, box, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
+  const { GB, IChunks, TAU, box, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
   // the text boards: place names (the village in English and in Welsh, the country in both, the town and the harbour village by it, the
   // county in Welsh), the grandstands' names (def.stands) and the start line's
   const PE_BAN = [['PEMBREY', '#00843d', '#fff', '#d30731'], ['CYMRU', '#d30731', '#fff', '#fff'], ['START · FINISH', '#16181c', '#fff', '#d30731'], ['WALES', '#00843d', '#fff', '#fff'],
@@ -104,7 +104,7 @@
   // the hall in green-grey cladding; the marshals' huts round the lap, white with a band of windows under a flat roof), the horizon;
   // before the crowds and the trees, which keep clear of them
   function peExtra(o) {
-    const { scen, exclPush, CR, root, out } = o, T = API.T, sk = T.def.sk || {}, R = rng(6011), st = { gorse: 0, buildings: 0, huts: 0, far: 0 };
+    const { scen, exclPush, CR, root, out, tex, naCesti } = o, T = API.T, sk = T.def.sk || {}, R = rng(6011), st = { gorse: 0, buildings: 0, huts: 0, fence: 0, far: 0 };
     const b7 = sk.bld || [], WALL = [[0.93, 0.93, 0.9], [0.8, 0.8, 0.78], [0.88, 0.86, 0.8]], ROOF = [[0.27, 0.28, 0.31], [0.36, 0.37, 0.39]];
     for (let k = 0; k < b7.length; k += 7) {
       const [x, z, L, W, deg, h, kind] = b7.slice(k, k + 7), rot = deg * Math.PI / 180, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);
@@ -120,6 +120,26 @@
       box(g, x, y - 0.4, z, L, h + 0.4, W, rot, wc, rc, true);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    // the fences (def.sk.fence, OSM barrier=fence): the perimeter fence between the circuit and the pine forest, the paddock's; chain link
+    // 2 m high, a galvanised post every 3 m (Silkeborg's picture: js/world-silkeborg.js); not inside the barriers, on the pit lane or across
+    // a road (the gaps where the service roads go through)
+    const fg = new GB(true), keep = (x, z) => { const i = T.nearestIdx(x, z), d = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]; return Math.abs(d) > (d > 0 ? T.br[i] : T.bl[i]) + 2.5 && !T.pitAt(i * T.ds); };
+    for (const f of sk.fence || []) {
+      let acc = 0;
+      for (let k = 2; k < f.length; k += 2) {
+        const ax = f[k - 2], az = f[k - 1], bx = f[k], bz = f[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 3)), d = L / n, rot = Math.atan2(bz - az, bx - ax);
+        for (let q = 0; q < n; q++) {
+          const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n;
+          if (!keep(x0, z0) || !keep(x1, z1) || (naCesti && (naCesti(x0, z0, 0.3) || naCesti(x1, z1, 0.3) || naCesti((x0 + x1) / 2, (z0 + z1) / 2, 0.3)))) { acc += d; continue; }
+          const y0 = nrGround(x0, z0), y1 = nrGround(x1, z1), u0 = acc / 2.5, u1 = (acc + d) / 2.5, ins = [(x0 + x1) / 2 - (z1 - z0), y0 + 1, (z0 + z1) / 2 + (x1 - x0)];
+          fg.quadO([x0, y0 + 0.05, z0], [x1, y1 + 0.05, z1], [x1, y1 + 2.05, z1], [x0, y0 + 2.05, z0], [0.92, 0.93, 0.92], ins, [[u0, 0], [u1, 0], [u1, 0.8], [u0, 0.8]]);
+          box(scen.get(x0, z0), x0, y0 - 0.2, z0, 0.08, 2.35, 0.08, rot, [0.6, 0.62, 0.63]);
+          acc += d; st.fence += d;
+        }
+      }
+    }
+    if (!fg.empty) { const m = new THREE.Mesh(fg.geometry(), new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'fences'; root.add(m); }
+    st.fence = Math.round(st.fence);
     peGorse(o, st);
     if (T.def.far && API.rsFar) { out.dyn.far = API.rsFar(root, T.def.far, 'summer', 6, peFarFn(T.def.far)); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;

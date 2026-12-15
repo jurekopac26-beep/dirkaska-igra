@@ -108,6 +108,18 @@ def b64bytes(a): return base64.b64encode(np.asarray(a, np.uint8).tobytes()).deco
 def in_pits(s, d, l, w):   # (a building in the way of the game's pit lane or its garages: the game's are wider and deeper than the real ones)
     q = sm(s); return PIT[1] - 10 < q < PIT[2] and 0 < d < 14 + 6 + math.hypot(l, w) / 2 or PIT_BOX[0] - 25 < q < PIT_BOX[1] + 25 and 0 < d < 42 + math.hypot(l, w) / 2 - 6
 
+FENCES = [   # (OSM way id, [x, z, ...]): see scenery()
+    (999853105, [241.5, -347.1, 242.1, -342.9, 265.5, -177.8, 254.3, -141.9, 232, -113.6, 133.7, -67.7, 134.8, -23, 137.4, 0.5, 143.8, 21.1, 157.1, 59, 173.1, 67.7, 210.9, 90.6, 220.3, 95.9, 441.6, 60.1, 476.2, 62.4, 530.1, 111.8, 577.9, 226.3, 609.8, 304.2, 621.1, 331.8, 625.3, 342.2, 586.8, 363.3, 575.6, 360.9, 565.4, 362.5, 530.6, 368, 455.9, 370.8, 270.7, 387.4, 150.6, 408.2, 99.6, 401.9, 52.2, 378.6, 9.5, 354.6, -30.2, 327.5, -70.5, 295.8, -103.8, 339.3]),
+    (999853106, [242.1, -342.9, 259.9, -373.9, 252, -379.3, 243.1, -385.3, 235.1, -390.6, 218.9, -386.9, 194.4, -362.6, 48.2, -175.4, 24.8, -191.6]),
+    (999853111, [96.2, 301.5, 87.1, 306.8, 80.1, 308.7, 73.9, 307.1, 31.2, 282.3]),
+    (999853112, [50.1, 266.2, 35.8, 272.3, -41.2, 210.7, -13.6, 163.6, -3.3, 145.9]),
+    (999853113, [55.3, 69.5, 64, 87.9, 108.9, 119.6, 124.6, 130.7, 116.3, 144, 113.2, 146.1]),
+    (999853114, [108.9, 119.6, 100.8, 131.6, 92.3, 124.6]),
+    (999853115, [108.6, 106.7, 142, 116, 143.5, 116.4, 135, 129.6, 135.8, 135.7, 156.2, 138.4]),
+    (999853116, [159.9, 145.7, 160.6, 142.4, 188.2, 146.1]),
+    (999853117, [175.3, 147.8, 185.3, 148.7, 188.9, 150.3, 308.2, 203.5, 315.9, 206.9, 335.1, 215.4]),
+]
+
 def scenery():
     M = 560; c = 16
     x0 = math.floor((P[:, 0].min() - M) / c) * c; z0 = math.floor((P[:, 1].min() - M) / c) * c
@@ -146,7 +158,12 @@ def scenery():
         hh = hgt if hgt > 2 else 7.0 if l * w > 300 else 2.7 if l * w < 12 else 4.2
         k = 4 if l * w < 12 else 5 if l * w > 300 else 0
         bld += [round(x, 1), round(z, 1), round(l, 1), round(w, 1), round(math.degrees(ang)), round(hh, 1), k]
-    return D, LC, dict(bld=bld)
+    # the fences (OSM barrier=fence, the ways' ids; game metres): the circuit's perimeter fence 26-103 m left of the lap from ~176 m to
+    # ~2040 m, between it and the pine forest, and the paddock's fences on the right (~800-1040 m, ~1900-2200 m); pembrey.json's walls
+    # hold only their pieces within 30 m. Untagged in OSM: drawn as chain link 2 m high on posts; World leaves them out inside the
+    # barriers, on the pit lane and across the roads (the gaps where the paddock's service roads go through)
+    fence = [[round(v, 1) for v in xy] for _, xy in FENCES]
+    return D, LC, dict(bld=bld, fence=fence)
 
 # ---- the horizon (def.far for Riverside's rsFar, js/world-riverside.js): the highest ground in rings round the circuit ----
 FAR_R = [1500, 2000, 2700, 3500, 4500, 5600, 7000, 8500, 10000, 11500]   # the rings' outer distances (m from the circuit's middle; the far grid reaches ~12 km)
