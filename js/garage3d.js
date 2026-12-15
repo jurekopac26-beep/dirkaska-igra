@@ -7350,7 +7350,7 @@ const Garage3D = (function () {
     on: (el) => TAIL.els.includes(el),
     hoodX: (el, PL, hs) => TAIL.on(el) ? PL.x + hs + 0.35 : PL.x - hs - 0.35,   // (the old one's spot: the boot lid, inboard of the lamp)
     view: (el, S, K) => TAIL.on(el) ? { at: [TTD.x + K.rear + 0.2, S.p.y + 0.05, TTD.z], yaw: -1.22, pitch: 0.08, dist: clamp(3.0 + K.hw * 1.5, 3.9, 5.2), fov: 34 } : null,
-    *show(el, PL, FO) { const fP = PL.clone(); fP.z = -fP.z;   // (tried: brake light on, off, on, off, on)
+    *show(el, PL, FO) { const fP = PL.clone(); fP.z = 2 * TTD.z - fP.z;   // (tried: brake light on, off, on, off, on)
       for (const k of [1, 0, 1, 0, 1]) { if (k) { glint(PL, 0.32, 0xff2a1a); if (FO) glint(fP, 0.32, 0xff2a1a); SFX.click(); } yield* wait(k ? 0.3 : 0.2); } fitLog('lights'); } };
   // the underglow (an_common, by the head lamps' template): roka 1 draws the old strip from under the near sill and lays it on the car,
   // roka 2's podaljšek brings the new one from the drawer (lying flat, its light down), roka 1 pushes it up under the sill; the old one back
@@ -7828,17 +7828,17 @@ const Garage3D = (function () {
       if (FO) { FO.o.position.copy(FO.c); FO.o.scale.setScalar(1.02); cur.v.bodyG.add(FO.o); }
       if (STK) { const mN = stkMask(cur, sd, PL.x); if (mN) { mN.set(0); yield* tween(0.45, (k) => mN.set(k)); mN.done(); } SFX.click(); } else screws(2);   // (the new ones pressed on from the sheet's spot out)
       yield* wait(0.18); fitLog('fit', { i: 0 });
-      const mz = (s) => ({ x: s.x, y: s.y, z: -s.z, yaw: -s.yaw, pitch: s.pitch }), sF = mz(plan.s), sFp = mz(plan.pre.s);
+      const mz = (s) => ({ x: s.x, y: s.y, z: 2 * TTD.z - s.z, yaw: -s.yaw, pitch: s.pitch }), sF = mz(plan.s), sFp = mz(plan.pre.s);   // (the far side: mirrored in the car's own middle, the table's shift TTD)
       // (roka 2 holds the far one from inboard: its carriage kept the gap on its own side of roka 1's, the arms never crossing; roka 1
       // across first, roka 2 up, over and down after it)
-      const tipF = tipS.clone(); tipF.z = -tipF.z; let P2F = null;
+      const tipF = tipS.clone(); tipF.z = 2 * TTD.z - tipF.z; let P2F = null;
       for (const k of [0.8, 1.1, 1.5, 2.2, 3.2]) { const q = poseAt(1, 'reach', tipF, new V3(0, -1, -k * sd)); if (q && Math.min(q.s.z - sF.z, q.s.z - sFp.z) * sd >= ARM.gap + 0.05) { P2F = q; break; } }
       const okF = wristOk(0, sF) && wristOk(0, sFp), up2 = (q) => ({ ...q, y: Math.min(ARM.Y0 - 0.05, Math.max(q.y, RB[1].s.y) + 0.4) });
       if (FO && okF) {
         yield* par((function* () { yield* armExt(0, plan.pre.s, plan.pre.ext, 0.12); yield* armExt(0, sFp, plan.pre.ext, 0.2); })(),
           (function* () { if (!P2F) return; yield* wait(0.1); yield* armExt(1, up2(RB[1].s), 0, 0.12); yield* armExt(1, up2(P2F.s), 0, 0.25); })());
         yield* par(armExt(0, sF, plan.ext, 0.12, EZ.sine), P2F ? armExt(1, P2F.s, P2F.ext, 0.15, EZ.sine) : wait(0.12));
-        const fP = PL.clone(); fP.z = -fP.z; const fO = S.out.clone(); fO.z = -fO.z; screwsAt(fP, np.hs, fO, 2);
+        const fP = PL.clone(); fP.z = 2 * TTD.z - fP.z; const fO = S.out.clone(); fO.z = -fO.z; screwsAt(fP, np.hs, fO, 2);
         yield* wait(0.12); fitLog('far', { i: 0, p2: P2F ? [+P2F.s.z.toFixed(2), +P2F.ext.toFixed(2)] : null });
       }
       if (FO) disposeTree(FO.o);
@@ -7857,7 +7857,7 @@ const Garage3D = (function () {
       let parked = false; spawn((function* () { yield* armsPark(2); POD.on = false; parked = true; })());
       // 7. the lights tried (1,5 s): from before the car, on, off, on; KONČANO (the indicators: blinked three times; the grille: none)
       yield* camTo(VL, 0.6);
-      if (el !== 'zarometi') { if (TAIL.on(el)) yield* TAIL.show(el, PL, FO); if (GLW.on(el)) yield* GLW.show(el, cur); if (el === 'zmigavci') { const fP = PL.clone(); fP.z = -fP.z;
+      if (el !== 'zarometi') { if (TAIL.on(el)) yield* TAIL.show(el, PL, FO); if (GLW.on(el)) yield* GLW.show(el, cur); if (el === 'zmigavci') { const fP = PL.clone(); fP.z = 2 * TTD.z - fP.z;
           for (const k of [1, 0, 1, 0, 1]) { if (k) { glint(PL, 0.3, 0xffa020); if (FO) glint(fP, 0.3, 0xffa020); SFX.click(); } yield* wait(k ? 0.28 : 0.2); } fitLog('lights'); }
         SFX.ping(1760); done(); yield* wait(0.5);
         FIT.lamp = { pod: P2 ? +P2.ext.toFixed(2) : -1, kN, kO, hood: !!PH, pass: !!P2H, back: !!(P2B && P2O), far: !!(FO && okF), hold2: !!P2F };
