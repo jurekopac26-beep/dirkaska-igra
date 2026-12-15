@@ -4520,7 +4520,7 @@ const Garage3D = (function () {
       if (hit && hit.distance < bd - 0.3) { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' };   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)); return Math.hypot(q.x - w.x, q.y - w.y) < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
-        const li = lampAt(cv, p); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
+        const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
         const pt = hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : null; if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
         return { key: 'car:body', kind: 'car' }; } }
@@ -5076,7 +5076,10 @@ const Garage3D = (function () {
   // (a head lamp tapped (Kolibri, 15. 12.: each lamp on its own, the first tap on, the second off): the lamp whose glow is nearest to where
   // the tap hit the car, within 20 cm; -1 none)
   const _lw = new V3();
-  function lampAt(cv, p) { let bi = -1, bd = 0.2; (cv.head || []).forEach((s, i) => { const d = s.getWorldPosition(_lw).distanceTo(p); if (d < bd) { bd = d; bi = i; } }); return bi; }
+  // (or, P828 15. 12.: the far lamp is a few pixels on the screen: the lamp whose glow is within 22 px of the tap (half a finger's 44 px))
+  function lampAt(cv, p, x, y) { let bi = -1, bd = 0.2; (cv.head || []).forEach((s, i) => { const d = s.getWorldPosition(_lw).distanceTo(p); if (d < bd) { bd = d; bi = i; } });
+    if (bi < 0 && x != null) { let bs = 22; (cv.head || []).forEach((s, i) => { s.getWorldPosition(_lw).project(camera); if (_lw.z > 1) return; const e = Math.hypot((_lw.x + 1) / 2 * W - x, (1 - _lw.y) / 2 * H - y); if (e < bs) { bs = e; bi = i; } }); }
+    return bi; }
   // (one lamp lit by a tap: full and its glow 1,7 times as wide as idling, as in the lamps' test after fitting them; out: no glow)
   // (the lamps tapped on and off, kept for the car (its id: the car rebuilt for a part's preview keeps them) till another car comes)
   const LT = { id: null, v: [] };
