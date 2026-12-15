@@ -382,10 +382,10 @@ if (opt.related) {
   // GitHub's quick round (--files, tests.yml »Hitri krog«, 15. 12. 2026, main c03aaf0 and bae430a red): the phone budget over every track takes
   // ~44 min there, its share has 45 (the quick round at most 30, CLAUDE.md), so a change of tests/golden/perf.json or of shared code was
   // cancelled every time (38626f2 on 13. 12. too). There it measures the two heaviest real tracks by perf.json (PERF_TEZKE, as
-  // meja-telefona.yml), Jezero and Toskana and the tracks of the changed files (js/tracks/<id>.js, js/world-<id>*.js, js/lang/<id>.js);
+  // meja-telefona.yml), Jezero (Toskana, a test track, has no reference in perf.json: not measured anywhere) and the tracks of the changed files (js/tracks/<id>.js, js/world-<id>*.js, js/lang/<id>.js);
   // every track at night and in the full round (tests.yml, golden.yml). PERF_ONLY or PERF_TEZKE given: as given
   if (opt.files && list.includes('browser/perf.test.mjs') && !process.env.PROGE && !process.env.PERF_ONLY && !process.env.PERF_TEZKE) {
-    const ids = new Set(['jezero', 'toskana']);
+    const ids = new Set(['jezero']);
     for (const f of files) {
       const m = /^js\/(?:tracks\/([a-z0-9]+)\.js|lang\/([a-z0-9]+)\.js|world-([a-z0-9]+)(?:-[a-z0-9-]+)?\.js)$/.exec(f), id = m && (m[1] || m[2] || m[3]);
       if (id && require('fs').existsSync(path.join(__dirname, '..', 'js', 'tracks', id + '.js'))) ids.add(id);
