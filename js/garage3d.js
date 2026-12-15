@@ -8757,6 +8757,45 @@ const Garage3D = (function () {
     return c;
   }
   const thumb = (spec, w, h, o) => thumbCanvas(spec, w, h, o).toDataURL('image/png');
+  // (N12: a part option's own picture for its menu tile: option n of element el as the car draws it (Render.deliMesh; a car with no kit:
+  // the Kolibri's part in this car's colour), of a pair the near one, of the wheels' parts one wheel; null: nothing to draw (the icon stays))
+  function partThumb(M, el, n, color, s) {
+    if (!Render.deliMesh || !n) return null; s = s || 88; let sc0 = null;
+    let g = null; try { g = Render.deliMesh(M.kit ? M : 'kolibri', el, n, color); } catch (_) { g = null; } if (!g) return null;
+    const w = new THREE.Group(), b = new THREE.Box3(), own = [], wheel = PART_AT.wheels.includes(el);
+    if (wheel) { const q = g.children.find(c => c.position.z > 0) || g.children[0]; if (!q) return null; const o = q.clone(); o.position.set(0, 0, 0); o.scale.set(1, 1, 1); w.add(o); b.setFromObject(w); }
+    else g.traverse(q => { if (!q.isMesh) return; const h = halfGeo(q.geometry.index ? q.geometry.toNonIndexed() : q.geometry, 1); if (!h) return;
+      h.computeBoundingBox(); b.union(h.boundingBox); own.push(h); w.add(new THREE.Mesh(h, q.material)); });
+    if (el === 'vrata') {   // (a door's trim alone says little: the door's own panel with it, from the car built with this option)
+      let cv = null; try { cv = makeCar({ M: M.kit ? M : Core.MODELS.find(m => m.id === 'kolibri'), color, deli: { vrata: n }, cond: { clean: 1, body: 1, engine: 1 }, upg: {} }); } catch (_) { cv = null; }
+      const B = cv && cv.v.body, G = B && B.geometry, U = G && G.userData, P = G && !G.index && G.attributes.position;
+      if (P && U && U.ranges) for (const nm of ['doorL', 'doorR']) { const R = U.ranges[nm]; if (!R || !(R.o[1] > R.o[0]) || P.getZ(R.o[0]) + P.getZ(R.o[1] - 1) < 0) continue;
+        for (const r of [R.o, R.i]) { if (!r || !(r[1] > r[0])) continue; const h = new THREE.BufferGeometry();
+          for (const k of ['position', 'normal', 'color']) { const A = G.attributes[k]; if (A) h.setAttribute(k, new THREE.BufferAttribute(A.array.slice(r[0] * A.itemSize, r[1] * A.itemSize), A.itemSize, A.normalized)); }
+          h.computeBoundingBox(); b.union(h.boundingBox); own.push(h); w.add(new THREE.Mesh(h, B.material)); } }
+      if (cv) { sc0 = cv; }
+    }
+    if (!w.children.length || b.isEmpty()) { for (const h of own) h.dispose(); if (sc0) freeCar(sc0); return null; }
+    const c = b.getCenter(new V3()), sz = b.getSize(new V3()), R = Math.max(0.06, sz.length() * 0.5), sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight(0xf2f5ff, 0x596070, 0.95)); const d = new THREE.DirectionalLight(0xffffff, 0.8); sc.add(d);
+    sc.add(w);
+    // (seen from its own side: a part at the nose from the front, at the tail from behind, a wheel from its face; a little from above)
+    const fx = wheel ? 0.25 : c.x > 0.35 ? 1 : c.x < -0.35 ? -1 : 0.55, dir = new V3(fx, wheel ? 0.12 : 0.5, wheel ? 1 : c.z > 0.3 || Math.abs(fx) < 1 ? 0.9 : 0.45).normalize();
+    const cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.01, R * 8 + 4); cam.position.copy(c).addScaledVector(dir, R * 3 + 1); cam.lookAt(c); cam.updateMatrixWorld();
+    // (fitted: the part's box as the camera sees it fills the picture)
+    const inv = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(), q = new V3(); let mx = 0, my = 0;
+    for (let i = 0; i < 8; i++) { q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(inv); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); }
+    const k = Math.max(mx, my, 0.03) * 1.1; cam.left = -k; cam.right = k; cam.top = k; cam.bottom = -k; cam.updateProjectionMatrix();
+    d.position.copy(c).addScaledVector(dir, 3).add(new V3(0.5, 3, 1)); d.target.position.copy(c); sc.add(d.target);
+    const W = s * 2, rt = new THREE.WebGLRenderTarget(W, W, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
+    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
+    const px = new Uint8Array(W * W * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, W, px); renderer.setRenderTarget(null); renderer.setClearColor(old, oa);
+    const cn = document.createElement('canvas'); cn.width = cn.height = W; const x2 = cn.getContext('2d'), img = x2.createImageData(W, W); let seen = 0;
+    for (let y = 0; y < W; y++) img.data.set(px.subarray((W - 1 - y) * W * 4, (W - y) * W * 4), y * W * 4);
+    for (let i = 3; i < px.length; i += 4) if (px[i] > 40) seen++;
+    x2.putImageData(img, 0, 0); rt.dispose(); for (const h of own) h.dispose(); if (sc0) freeCar(sc0);
+    return seen > W * W * 0.004 ? cn.toDataURL('image/png') : null;
+  }
 
   return {
     init, resize, frame, show, swap, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
@@ -8787,6 +8826,7 @@ const Garage3D = (function () {
     lift() { return play(function* () { const cv = cur; if (!cv) return; if (lift > 0.01 || LIFT.on) yield* liftDown(cv, false); else { yield* liftUp(cv, LIFT_H, false); yield* wait(0.4); } }); },
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
+    partThumb,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     reshow(spec) { if (swapP) { swapNext = Object.assign({}, spec, { again: true }); return swapP; } return play(function* () { show(spec); }); },   // (the car shown again at once (another profile), after the show that plays)
     get ready() { return ready; },

@@ -362,6 +362,18 @@
       const j = thumbQ.findIndex(q => q[0] === id && q[1] === col); if (j >= 0 && (!first || thumbQ[j][2])) continue; if (j >= 0) thumbQ.splice(j, 1);
       if (first) thumbQ.unshift([id, col, 1]); else thumbQ.push([id, col]); }
   }
+  // (N12) a menu tile's picture: the option itself, drawn once from the car's 3D part (G.partThumb) and kept (pthumbs: car, element,
+  // option, colour); not drawn yet: the icon, the picture put in its tile when its turn comes (one a frame); nothing to draw: the icon stays
+  const pthumbs = {}, pthQ = [];
+  const pkey = (el, t, j) => S.car + '|' + el + '|' + (t * 4 + j + 1) + '|' + C().color;
+  function partPic(el, t, j) { const k = pkey(el, t, j); if (k in pthumbs) return pthumbs[k];
+    if (!pthQ.some(q => q[0] === k)) pthQ.push([k, S.car, el, t, j, C().color]); return null; }
+  function partStep() {
+    if (!pthQ.length || !G.ready || !G.partThumb) return;
+    const [k, id, el, t, j, col] = pthQ.shift(); let u = null; try { u = G.partThumb(model(id), el, t * 4 + j + 1, COLORS[col][0]); } catch (e) { console.error(e); }
+    pthumbs[k] = u; if (!u || !menu || menu.el !== el || id !== S.car || C().color !== col) return;
+    const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && menu.tab === t) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
+  }
   function thumbStep() {
     if (!thumbQ.length || G.thumbed || (G.busy && !thumbQ[0][2])) return;
     const [id, col] = thumbQ.shift(); if (thumbOf(id, col)) return;
@@ -423,7 +435,7 @@
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3>' + (col ? '<span>' + esc(tr(col[1])) + '</span>' : '') + '</div><div class="g-mg">' + E.c[t][1].map((o, j) => {
         const fit = el === 'barva' ? (c.parts.barva ? c.parts.barva[0] === t && c.parts.barva[1] === j : false) && m.color === c.color : !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
         const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), promo = pr !== o[1], mine = !fit && haveIt(c, el, [t, j]);
-        return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + ICON[el](t, j, col ? col[0] : COLORS[c.color] && COLORS[c.color][0]) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
+        return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (el !== 'barva' && partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, col ? col[0] : COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
           (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(o[1]) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
       const [st, sj] = m.sel, fitSel = el === 'barva' ? !!c.parts.barva && c.parts.barva[0] === st && c.parts.barva[1] === sj && m.color === c.color : !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
       const lockSel = el === 'aero' && st >= 2 && raceLocked(c), mineSel = haveIt(c, el, [st, sj]);
@@ -916,11 +928,12 @@
     if (!run) { looping = false; return; }
     const dt = last ? (t - last) / 1000 : 0.016; last = t;
     // idle (nothing moving but the dust in the light): about 30 frames a second, for the battery
-    if (G.idle && !thumbQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
+    if (G.idle && !thumbQ.length && !pthQ.length && (skip += dt) < 1 / 31) { requestAnimationFrame(loop); return; }
     const step = Math.max(dt, skip); skip = 0;
     if (!hold) G.frame(step);
     bayTags();
     if (thumbQ.length) thumbStep();
+    if (pthQ.length) partStep();
     requestAnimationFrame(loop);
   }
   // (hidden, the device idle: the maquettes on the cabinet (one a frame) and the buttons' car pictures drawn ahead, one a step, so the
@@ -944,7 +957,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, doPaint, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, doPaint, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 

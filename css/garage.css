@@ -203,6 +203,7 @@ svg { display: block; }
 .g-mc .g-tl i { font-size: 11.5px; color: #23894a; }
 .g-tl .pi { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; filter: drop-shadow(0 2px 2px rgba(20, 32, 51, .3)); }
 .g-tl .pi svg { width: 44px; height: 44px; }
+.g-tl .pi img.pt { width: 100%; height: 100%; object-fit: contain; display: block; box-sizing: border-box; padding: 2px; border-radius: 9px; background: linear-gradient(#6f7f99, #46536b); }
 .g-tl > div { min-width: 0; }
 .g-tl b { display: block; font: 800 13.5px/1.12 var(--f); color: #142033; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-tl small { display: block; margin-top: 2px; font: 500 11px/1.15 var(--f); color: #4b5870; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
