@@ -59,7 +59,7 @@
     if (o.race !== S.race) { S.race = o.race; S.h = S.lf = 0; }
     const dt = Math.min(0.1, o.dt || 0);
     // the falling hail
-    const hw = W ? clamp(W.hail, 0, 1) : 0; S.h += (hw - S.h) * Math.min(1, dt * 2);
+    const hw = W ? clamp(W.hail || 0, 0, 1) : 0; S.h += (hw - S.h) * Math.min(1, dt * 2);
     if (S.h > 0.01 && !S.hail) S.hail = pts(o, 2600, 'hail');
     if (S.hail) ptsStep(S.hail, o, 0.85 * S.h, S.h, [34, 22, 34]);
     // the wind's leaves and needles: a few before and in the rain, many in a thunderstorm (none in the snow)

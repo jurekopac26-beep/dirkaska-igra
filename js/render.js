@@ -10797,14 +10797,15 @@ const Render = (function () {
   // the effects (js/render-vreme.js: EXT.vreme) and, here, the sky darkening before and during a dry thunderstorm (its lightning far away)
   const vreme = { w: null, dark: 0, L: { on: false, sun: 0, sun0: 0, hemi: 0, hemi0: 0, fog: null, fog0: null } };
   function setVreme(w) { vreme.w = w || null; storm.far = !!(w && w.k === 'nevihta'); }
+  function darkUndo() {   // (first in a frame: the light as it was before the darkening, unless something has set it anew (a theme, a flash), so that
+    const L = vreme.L; if (!L.on) return;   // Pikes Peak's own light, which watches for the theme's change, sees its own values)
+    if (sun.intensity === L.sun) sun.intensity = L.sun0; if (hemi.intensity === L.hemi) hemi.intensity = L.hemi0; if (scene.fog.color.equals(L.fog)) scene.fog.color.copy(L.fog0);
+  }
   function darkStep(dt) {
     const W = curRace ? vreme.w : null, want = W ? Math.max(W.prep || 0, W.k === 'nevihta' ? W.s : 0) : 0, L = vreme.L;
     vreme.dark += (want - vreme.dark) * Math.min(1, dt * 0.6); if (!want && vreme.dark < 0.004) vreme.dark = 0;
     if (!L.fog) { L.fog = new THREE.Color(); L.fog0 = new THREE.Color(); }
-    if (L.on) {   // (the light as it was before the darkening, unless something set it anew this frame: a theme, a flash, Pikes Peak's own light)
-      if (sun.intensity === L.sun) sun.intensity = L.sun0; if (hemi.intensity === L.hemi) hemi.intensity = L.hemi0; if (scene.fog.color.equals(L.fog)) scene.fog.color.copy(L.fog0);
-      if (!(vreme.dark > 0)) renderer.setClearColor(scene.fog.color, 1);
-    }
+    if (L.on && !(vreme.dark > 0)) renderer.setClearColor(scene.fog.color, 1);
     const d = vreme.dark; L.on = d > 0; if (!L.on) return;
     L.sun0 = sun.intensity; L.hemi0 = hemi.intensity; L.fog0.copy(scene.fog.color);
     sun.intensity = L.sun = L.sun0 * (1 - 0.62 * d); hemi.intensity = L.hemi = L.hemi0 * (1 - 0.3 * d);
@@ -11033,6 +11034,7 @@ const Render = (function () {
     { const R = curRace, q = (v) => v > 0 ? Math.max(0.05, Math.round(v * 20) / 20) : 0;   // (a changing weather: in steps of 5 %)
       const r = R ? q(R.rain || 0) : 0, w = R ? q(R.water != null ? R.water : R.rain || 0) : 0;
       if (r !== wet) applyWeather(r); if (w !== wetW) applyRoad(w); dryLine(R); puddles(R); marbles(R); rubberLine(R); }
+    darkUndo();
     pkLight(target);   // (Pikes Peak: its shadows and the light of the altitude, on top of the theme's)
     saLight(target);   // (Santo Antão: the trade wind's cloud on the ridge, the clear air lower down, on top of the theme's)
     sunFx(target);   // (every other world: the sun's rays in the woods, its lens flare)
