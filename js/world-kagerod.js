@@ -121,7 +121,7 @@
     st.river = Math.round(st.river);
     // alders along its banks where the land is open (the woods have their own trees), in clumps with gaps; within 80 m of the road, not
     // inside its barriers (js/world.js's beech, darker)
-    const al = new IChunks(KGS === 'winter' ? kgBare(API.nrTreeGeo(1), KG_TWIG) : API.nrTreeGeo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), 512), RA = rng(5629);   // (bare in winter)
+    const al = new IChunks(KGS === 'winter' ? kgBareGeo('alder') : API.nrTreeGeo(1), new THREE.MeshLambertMaterial({ vertexColors: true }), 512), RA = rng(5629);   // (bare in winter)
     for (let k = 2; k < n - 2; k += 3) {
       if (RA() < 0.35) continue;
       const sd = RA() < 0.5 ? -1 : 1, o = sd * (BW + 1.2 + RA() * 2.2), x = pts[k][0] + nrm[k][0] * o, z = pts[k][1] + nrm[k][1] * o, q = nrNear(x, z);
@@ -203,13 +203,48 @@
       const k = clamp(0.82 + (hsl.l - 0.2) * 1.2, 0.7, 1.08); a.setXYZ(i, col[0] * k, col[1] * k, col[2] * k); } }
     KG_BARE.set(g, w); return w;
   }
-  // the bare beech's twigs (purple-grey, under 0.25 lightness: seasonWorld leaves them), the birch's red-brown (a hue under the soil's), the
-  // young beech's dry leaves (russet, the same)
-  const KG_TWIG = [0.24, 0.21, 0.22], KG_BIRCH = [0.27, 0.215, 0.205], KG_RUSSET = [0.46, 0.2, 0.125];
+  // the young beech's dry leaves (russet: a hue under the soil's, seasonWorld leaves it)
+  const KG_RUSSET = [0.46, 0.2, 0.125];
+  // a leafless tree (unit height, as js/world.js's nrTreeGeo): a trunk, its main limbs fanning up and out, two twigs off each, the light
+  // between them (no solid crown: a bare beech in winter is a grey lace with
+  // the snow showing through it, its bark smooth and silver-grey). Its colours are its own (noSeason: render.js's winter leaves them, the
+  // grey would go white). far: the cheaper one, more than 70 m out (5 limbs and one light haze of twigs)
+  const KG_BAREG = new Map();
+  function kgBareGeo(kind, far) {
+    const key = kind + (far ? 'f' : ''); if (KG_BAREG.has(key)) return KG_BAREG.get(key);
+    const S = KG_BARE_KIND[kind], b = new API.AB(), R = rng(7310 + kind * 17 + (far ? 5 : 0)), h0 = S.fork;
+    const limb = (p, q, r, col) => {   // a thin three-sided cone from p (radius r) to q: 3 faces, 4 vertices, shaded round
+      const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], L = Math.hypot(...d), u = d.map(v => v / L), a = Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const e1 = [u[1] * a[2] - u[2] * a[1], u[2] * a[0] - u[0] * a[2], u[0] * a[1] - u[1] * a[0]], l1 = Math.hypot(...e1); for (let i = 0; i < 3; i++) e1[i] /= l1;
+      const e2 = [u[1] * e1[2] - u[2] * e1[1], u[2] * e1[0] - u[0] * e1[2], u[0] * e1[1] - u[1] * e1[0]], lo = col.map(v => v * 0.82), id = [];
+      for (let k = 0; k < 3; k++) { const t = k / 3 * TAU, c = Math.cos(t), s = Math.sin(t), n = [e1[0] * c + e2[0] * s, e1[1] * c + e2[1] * s + 0.3, e1[2] * c + e2[2] * s], ln = Math.hypot(...n);
+        id.push(b.v(p[0] + (e1[0] * c + e2[0] * s) * r, p[1] + (e1[1] * c + e2[1] * s) * r, p[2] + (e1[2] * c + e2[2] * s) * r, n[0] / ln, n[1] / ln, n[2] / ln, lo)); }
+      const tip = b.v(q[0], q[1], q[2], u[0], u[1], u[2], col), inn = [p[0] + d[0] * 0.3, p[1] + d[1] * 0.3, p[2] + d[2] * 0.3];
+      for (let k = 0; k < 3; k++) b.t(id[k], id[(k + 1) % 3], tip, inn);
+    };
+    API.aTrunk(b, 0, -0.02, 0, S.r, S.top, 4, S.bark);
+    const nl = far ? 5 : S.limbs, a0 = R() * TAU;
+    for (let k = 0; k < nl; k++) {
+      const a = a0 + (k + (R() - 0.5) * 0.5) / nl * TAU, y0 = h0 + (S.top - h0) * (k / nl) * 0.8, rr = S.reach * (0.75 + R() * 0.35), y1 = 0.74 + R() * 0.2;
+      const p = [Math.cos(a) * S.r * 0.4, y0, Math.sin(a) * S.r * 0.4], q = [Math.cos(a) * rr, y1, Math.sin(a) * rr];
+      limb(p, q, S.r * 0.42, S.limb);
+      if (!far) for (const sd of [-1, 1]) { const t = 0.4 + R() * 0.25, m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], a2 = a + sd * (0.5 + R() * 0.4), r2 = rr * (0.7 + R() * 0.25);
+        limb(m, [Math.cos(a2) * r2, y1 + (R() - 0.3) * 0.12, Math.sin(a2) * r2], S.r * 0.2, S.twig); }
+    }
+    // far out the limbs are too thin to see: the crown's fine twigs as one light, flat haze (as a bare wood looks from afar: grey-mauve)
+    if (far) API.aPuff(b, 0, 0.8, 0, S.reach * 0.85, 0.45, S.twig, R, 0.25, 0.85, 1.1, -0.3);
+    const g = b.geometry(); g.attributes.color.noSeason = true; KG_BAREG.set(key, g); return g;
+  }
+  const KG_BARE_KIND = {   // r: the trunk's radius at its foot; top: its height (the limbs to 0.74-0.94); fork: the lowest limb; reach: the limbs'
+    // reach (of the crown's width); bark, limb, twig: their colours (seen in the low winter light)
+    beech: { r: 0.034, top: 0.7, fork: 0.32, limbs: 7, reach: 0.3, bark: [0.6, 0.59, 0.56], limb: [0.52, 0.49, 0.48], twig: [0.58, 0.52, 0.52] },   // (smooth silver-grey bark, purple-grey twigs)
+    birch: { r: 0.026, top: 0.82, fork: 0.42, limbs: 6, reach: 0.22, bark: [0.84, 0.83, 0.8], limb: [0.48, 0.4, 0.38], twig: [0.5, 0.38, 0.36] },   // (the white trunk, red-brown twigs)
+    alder: { r: 0.034, top: 0.74, fork: 0.3, limbs: 6, reach: 0.27, bark: [0.44, 0.43, 0.41], limb: [0.42, 0.39, 0.38], twig: [0.45, 0.4, 0.39] },   // (darker bark, the catkins and cones dark)
+  };
   const KG_WOODS_W = {   // the woods in winter: 0 the bare beech, 1 the spruce, 2 the bare birch, 4 the young beech in its dry leaves (3 is never
     // drawn: world-rbring.js keeps species 3 for Rio's trees in bloom); 5-9 the far ones
     n: 5, geo: (k) => { const sp = k % 5, far = k >= 5;
-      return sp === 1 ? API.hjTreeGeo(0, far) : sp === 2 || sp === 3 ? kgBare(API.hjTreeGeo(2, far), KG_BIRCH) : kgBare(API.nrTreeGeo(far ? 3 : 1), sp === 4 ? KG_RUSSET : KG_TWIG); },
+      return sp === 1 ? API.hjTreeGeo(0, far) : sp === 2 || sp === 3 ? kgBareGeo('birch', far) : sp === 4 ? kgBare(API.nrTreeGeo(far ? 3 : 1), KG_RUSSET) : kgBareGeo('beech', far); },
     cr: [0.2, 0.26, 0.2, 0.2, 0.3], p: KG_WOODS.p,   // (the forest floor under the bare crowns less shaded)
     pick(cl, R, far, x, z) {   // the summer's draws (the woods stay where they were): the beeches under 21 m of the woods, a third of them, the young ones in their leaves
       const t = KG_WOODS.pick(cl, R, far, x, z);
