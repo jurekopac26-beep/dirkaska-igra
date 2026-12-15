@@ -50,12 +50,15 @@
     }
     return o;
   }
-  // the share of the grip that snow and hail on the road leave (on top of the rain's own): thin snow 0.7, deeper 0.58, deep 0.46 (a road
-  // packed with snow: Core's COLD.snow 0.45); hail on a wet road 0.8. Exactly 1 without them
+  // the grip of the road under the weather (docs/dez-sneg.md; on top of Race.cold.gk, the driving physics stay as they are): snow lying on the
+  // road by its depth (a dusting: as a cold road, COLD.road 0.7; a layer: 0.46, as the snowy tarmac of the game; deep: 0.35, packed snow,
+  // the sources 22–38 % of dry), hail on the road 0.7 on top of its rain's water (the ice balls roll under the tyres); s: the piece's strength
+  const SNOW_G = [1, 0.7, 0.46, 0.35], HAIL_G = 0.7;
   function grip(w) {
-    const sn = w ? clamp(w.snow || 0, 0, 3) : 0, h = w ? clamp(w.hail || 0, 0, 1) : 0;
-    return (1 - 0.3 * Math.min(1, sn) - 0.12 * Math.max(0, sn - 1)) * (1 - 0.2 * h);
+    if (!w) return 1;
+    const g = w.snow ? SNOW_G[w.snow] : w.hail ? HAIL_G : 1, s = Math.max(0, Math.min(1, +w.s || 0));
+    return +(1 - (1 - g) * s).toFixed(4);
   }
-  const api = { IDS, KINDS, NIGHT, DAWN, DUSK, has, urnik, sunShare, day, at, grip };
+  const api = { IDS, KINDS, NIGHT, DAWN, DUSK, SNOW_G, HAIL_G, has, urnik, sunShare, day, at, grip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUrnik = api;
 })(typeof window !== 'undefined' ? window : this);

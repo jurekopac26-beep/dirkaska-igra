@@ -44,16 +44,11 @@ check('vsakič enako', JSON.stringify(V.at(U, 0.553)) === JSON.stringify(V.at(V.
 const PK = V.urnik(C.TRACKS.find(d => d.id === 'pikes')), PG = V.urnik(C.TRACKS.find(d => d.id === 'pikesg'));
 check('Pikes Peak: popoldanska nevihta s točo, sneg zvečer, ~75 % sonca', V.at(PK, 0.46).k === 'toca' && V.at(PK, 0.88).snow > 0 && Math.abs(V.sunShare(PK) - 0.75) < 0.02 && JSON.stringify(PK) === JSON.stringify(PG), V.sunShare(PK).toFixed(2));
 
-// the effects (js/render-vreme.js): snow and hail leave less grip (the only change of the driving), everything else exactly 1
-check('oprijem: brez snega in toče natanko 1', V.grip(null) === 1 && V.grip(V.at(PK, 0.2)) === 1 && V.grip(V.at(PK, 0.5)) === 1 && V.grip(V.at(PK, 0.41)) === 1);
-check('oprijem: sneg v treh debelinah vse manj', V.grip({ snow: 1 }) === 0.7 && V.grip({ snow: 2 }) < 0.6 && V.grip({ snow: 3 }) < 0.5 && V.grip({ snow: 3 }) > 0.4);
-check('oprijem: na toči manj', Math.abs(V.grip(V.at(PK, 0.46)) - 0.8) < 1e-9 && V.grip(V.at(PK, 0.885)) === 0.7);
-{ // Core: the race's weather takes the share (wst.vg) into every car's grip and the AI's profile; without it as ever
-  const T = new C.Track(C.TRACKS.find(d => d.id === 'pikes')), mk = () => new C.Race(T, { numAI: 3, playerGrid: 4, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 5, difficulty: 1, weather: { at: 0, dur: 1, to: 0 } });
-  const r0 = mk(), r1 = mk(); r1.wst.vg = V.grip({ snow: 1 });
-  for (let i = 0; i < 600; i++) { r0.step(1 / 120); r1.step(1 / 120); }
-  check('Core: sneg zmanjša oprijem vsakega avta in profil AI', r0.wst.on && r0.cars.every(c => c.wet === 1) && r1.cars.every(c => Math.abs(c.wet - 0.7) < 1e-9) && Math.abs(r1.wst.profW - 0.7) < 1e-9 && r0.wst.profW === 1, `${r1.cars[0].wet} ${r1.wst.profW}`);
-}
+// the grip under snow and hail (docs/dez-sneg.md: packed snow 22–38 % of dry; the snowy tarmac of the game 0.46)
+check('oprijem: sonce in dež 1', V.grip(V.at(U, 0.5)) === 1 && V.grip(V.at(U, 0.3)) === 1);
+check('oprijem: sneg globlji = manj', V.grip({ snow: 1, s: 1 }) === 0.7 && V.grip({ snow: 2, s: 1 }) === 0.46 && V.grip({ snow: 3, s: 1 }) >= 0.22 && V.grip({ snow: 3, s: 1 }) <= 0.38);
+check('oprijem: toča 0,7, pride postopoma', V.grip({ hail: 1, s: 1 }) === 0.7 && V.grip({ hail: 1, s: 0.5 }) === 0.85);
+check('oprijem: Pikes Peak zvečer na snegu', V.grip(V.at(PK, 0.88)) < 1, V.grip(V.at(PK, 0.88)));
 
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

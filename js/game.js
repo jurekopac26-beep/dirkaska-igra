@@ -2678,6 +2678,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('hud').classList.toggle('school', !!school); $('res-school').classList.add('off'); $('res-replay').classList.remove('off');
     if (race.endu) { Render.setTodK(0); enduK = 0; } else Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: ch ? ch.cond.tod : S.tod }, true);   // (a challenge: its season and time of day)
     race.vreme = W.urnik && !race.endu ? { U: W.urnik, f: -1, k: '', todK: -1, dawn: true, storm: race.storm, bow: false } : null;   // a road over 10 km on »Changing«: its day (vremeStep)
+    if (window.VremeUcinki) VremeUcinki.reset();
     if (race.vreme) Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: 'dawn' }, true);   // (an early sunny morning)
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
@@ -4622,8 +4623,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }
     const st = !!w.storm; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
     const bw = !!w.bow; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
-    if (race.wst) race.wst.vg = VremeUrnik.grip(w);   // (snow and hail on the road: less grip, Core _weather; the only change of the driving)
-    V.k = w.k; V.w = w; Render.setVreme(w);   // (the piece under way and its strength, prep, hail, snow: for the effects to come and the tests)
+    V.k = w.k; V.w = w;   // (the piece under way and its strength, prep, hail, snow: for the effects and the tests)
+    if (race.cold) { if (V.gk0 == null) V.gk0 = race.cold.gk; race.cold.gk = V.gk0 * VremeUrnik.grip(w); }   // (snow and hail on the road: its grip, Core _weather)
+    Render.setVreme(w);   // (the storm coming up, its far lightning, the leaves in the wind, the falling hail: render-vreme.js)
+    if (window.VremeUcinki) VremeUcinki.step(race, w);   // (the snow on the road and its tyre tracks, the hail's crack)
   }
   // sector times on the HUD (Race._sectors: a circuit's TV sectors; Race._thirds elsewhere): the cells of the lap under way; purple: the
   // fastest of anyone (in qualifying: faster than every rival's lap so far), green: the player's best of this race, yellow: slower. The time
