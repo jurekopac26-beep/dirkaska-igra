@@ -29,10 +29,6 @@
   const row = () => ORDER;   // the cars « » step through: only that half
   const heirId = (id) => { const M = model(id); return M ? Core.heirOf(M).id : id; };
   // each car's colour in a new profile (the 10 older ones as before; the others in turn round the colours by their place in the order)
-  // the paint menu's four tabs of four (plate an_barvanje 2/6; the last two with V3's colours) and each colour's few words
-  const CTAB = [['Klasične', [0, 1, 4, 2]], ['Žive', [3, 5, 6, 7]], ['Kovinske', [8, 9, 15, 11]], ['Sveže', [10, 12, 13, 14]]],
-    CDESC = ['dirkalna klasika', 'svetla, čista', 'globoka in mirna', 'vidna od daleč', 'globok sijaj', 'stara dirkalna', 'topla in živa', 'drzna izbira',
-      'hladen kovinski sijaj', 'umirjena, sodobna', 'kot jasno nebo', 'žlahtna rdečina', 'morska svežina', 'igriva in drzna', 'kislo zelena', 'topla kovina'];
   const COLOR0 = { pico: 2, kaze: 0, muscle: 6, strega: 3, vortex: 1, truck: 4, rally: 1, ev: 5, formula: 0, lm: 2 }, color0 = (id) => COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % COLORS.length;
   const FREE = ['pico', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
   // service: w = 1 - the row's state; f = (the car's worth / 68.000)^0.8 (the wash ^0.3); the wash (20 + 280 w) f, the body (150 +
@@ -378,7 +374,7 @@
     if (!thumbQ.length || G.thumbed || (G.busy && !thumbQ[0][2])) return;
     const [id, col] = thumbQ.shift(); if (thumbOf(id, col)) return;
     try { drawThumb(id, col); } catch (e) { console.error(e); return; }
-    head(); const pi = id === S.car && document.querySelector('#g-menu [data-col="' + col + '"] .pi'); if (pi) pi.innerHTML = '<img alt="" src="' + thumbs[id][col] + '">';   // (a paint card's car in its colour)
+    head();
   }
 
   /* ---------------- the menu of a tapped part: four tabs (its categories: the name and the prices), four tiles (the options: the chosen
@@ -387,7 +383,7 @@
   let menu = null;   // { el, tab, sel: [t, j], key: the tapped thing, color (the paint's) }
   const tabRange = (el, t) => { const o = EL[el].c[t][1].map((q, j) => price(el, t, j)); return num(Math.min(...o)) + '–' + eur(Math.max(...o)); };   // (850–1.400 🪙 / 850–1,400 🪙)
   // (the things on the screen of an element's menu: the regal's parts with its options, its drawer, the circles)
-  function keysOf(el) { return G.items.filter(it => (it.kind !== 'car') && ((it.name && sold(it.name) && REGAL[it.name][0] === el) || (it.kind === 'drw' && it.el === el) || (el === 'barva' && it.kind === 'col') || (el === 'servis' && it.kind === 'service'))).map(it => it.key); }
+  function keysOf(el) { return G.items.filter(it => (it.kind !== 'car') && ((it.name && sold(it.name) && REGAL[it.name][0] === el) || (it.kind === 'drw' && it.el === el) || (el === 'servis' && it.kind === 'service'))).map(it => it.key); }
   // (an option's thing: its part on the regal, else its drawer (from: the menu's tapped thing, kept when it holds the option too))
   const inDrawer = (el, t, j) => !!DRAWER[el] && DRAWER[el].some(n => { const o = findOpt(el, n); return !!o && o[0] === t && o[1] === j; });
   function keyOfOpt(el, t, j, from) {
@@ -395,18 +391,13 @@
     for (const n in REGAL) if (REGAL[n][0] === el) { const o = findOpt(el, REGAL[n][1]); if (o && o[0] === t && o[1] === j) return 'rgl:' + n; }
     return inDrawer(el, t, j) ? 'drw:' + el : null; }
   function openMenu(m) {
+    if (!m || m.el === 'barva') return;   // (the paint has no menu: a colour circle paints at once, paintNow; N13, 15. 12.)
     ppOff();
     const c = C(); if (!c.own && (locked(S.car) || S.rent === S.car)) { toast(locked(S.car) ? tr('{0} je na voljo v polni igri.', M().name) : tr('Najet avto vozi tak, kot je.'), true); return; }   // (a car not bought: the menu opens too, as for one bought; its button says »Najprej kupi avto.« when pressed: user 14. 12. 2026)
-    menu = m; if (!menu.sel) menu.sel = has(c, m.el) && m.el !== 'barva' ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0]; if (menu.tab == null) menu.tab = menu.sel[0];
+    menu = m; if (!menu.sel) menu.sel = has(c, m.el) ? has(c, m.el).slice() : m.el === 'servis' ? [0, 3] : [0, 0]; if (menu.tab == null) menu.tab = menu.sel[0];
     $('g-low').classList.add('hide'); drawMenu(); requestAnimationFrame(() => { if (menu) $('g-menu').classList.add('on'); });
   }
-  // the chosen colour's circle named over it (plate an_barvanje 1/6: BARVA – RDEČA), while the paint's menu is open
-  function colTag(key, ci) {
-    let t = $('g-tag'); const b = key && G.box(key);
-    if (!b) { if (t) t.classList.remove('on'); return; }
-    if (!t) { t = document.createElement('div'); t.id = 'g-tag'; t.className = 'g-tag'; $('g-stage').appendChild(t); }
-    t.textContent = (tr('Barva') + ' – ' + tr(COLORS[ci][1])).toUpperCase(); const hw = t.offsetWidth / 2 + 4, W = $('g-stage').clientWidth; t.style.left = Math.round(Math.max(hw, Math.min(W - hw, b.x + b.w / 2))) + 'px'; t.style.top = Math.round(b.y) + 'px'; t.classList.add('on'); }   // (kept on the screen)
-  function closeMenu() { if (!menu) return; menu = null; colTag(null); G.openPart(null); G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
+  function closeMenu() { if (!menu) return; menu = null; G.openPart(null); G.bayCam(false); $('g-menu').classList.remove('on'); $('g-low').classList.remove('hide'); G.markOff(); G.ghostOff(); G.preview(null); G.drawer(null); G.drop(0); pvOff(); }
   function drawMenu() {
     const m = menu, c = C(), el = m.el, box = $('g-menu'), en = Lang.cur === 'en';
     let html = '', buy = '', can = true, ok = false, note = '';
@@ -416,40 +407,26 @@
         GarageShop.SERVICE.map((q, i) => { const p = i < 3 ? ps[i] : all, done = !p; return '<button class="g-tl' + (m.sel[1] === i ? ' sel' : '') + (done ? ' fit' : '') + '" data-tile="0,' + i + '"><span class="pi">' + ICON.servis(i) + '</span><div><b>' + esc(L2(q[0])) + '</b><small>' + esc(i < 3 ? tr('Stanje {0} %', Math.round(c.cond[SRV[i].id] * 100)) : L2(q[1])) + '</small><i>' + (done ? '✓' : eur(p)) + '</i></div></button>'; }).join('') + '</div>';
       const p = m.sel[1] < 3 ? ps[m.sel[1]] : all; ok = !p; buy = ok ? tr('KOT NOV ✓') : tr('SERVIS · {0}', eur(p)); can = !ok;
       if (!ok && p > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
-    } else if (el === 'barva') {   // (plate an_barvanje 2/6: two tabs of four colours, each a card with the car in it; ⏱ the chamber's time; one price: the car's size)
-      const cur = m.color != null ? m.color : c.color, p = paintPrice(S.car); if (m.ctab == null) m.ctab = CTAB.findIndex(g => g[1].includes(cur)); const g = CTAB[m.ctab][1];
-      for (const i of g) if (!thumbOf(S.car, i) && !thumbQ.some(q => q[0] === S.car && q[1] === i)) thumbQ.push([S.car, i]);
-      html += '<div class="g-mh g-ch"><h3>' + esc(L2(EL.barva.n)) + '</h3>' + CTAB.map((q, i) => '<button class="g-cp' + (i === m.ctab ? ' sel' : '') + '" data-ctab="' + i + '">' + esc(tr(q[0])) + '</button>').join('') + '<span class="g-ct">⏱ 6 s</span></div><div class="g-mg g-mc">' +
-        g.map(i => { const q = COLORS[i], th = thumbOf(S.car, i); return '<button class="g-tl' + (i === cur ? ' sel' : '') + (i === c.color ? ' fit' : '') + '" data-col="' + i + '" aria-label="' + esc(tr(q[1])) + '"><span class="pi">' + (th ? '<img alt="" src="' + th + '">' : ICON.barva(0, 0, q[0])) + '</span><div><b>' + esc(tr(q[1])) + '</b><small>' + esc(tr(CDESC[i])) + '</small><i>' + esc(tr(i === c.color ? 'nameščeno' : 'brezplačno')) + '</i></div></button>'; }).join('') + '</div>';
-      ok = cur === c.color; can = !ok; buy = ok ? tr('NAMEŠČENO ✓') : p ? tr('KUPI IN NAMESTI · {0}', eur(p)) : tr('BARVAJ · BREZPLAČNO');
-      if (!ok && p > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
-      const sc = c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1;   // (V2: the stripes' colour and the car's number, free, at once: docs/novosti-e.md)
-      html += '<div class="g-cx">' + (M().kit ? '<div class="g-vr"><span>' + esc(tr('Barva črt')) + '</span><button class="g-sa' + (sc === -1 ? ' sel' : '') + '" data-sc="-1">' + esc(tr('Samodejno')) + '</button>' +   // (the stripes' colour: a kit body's only, render.js kitBodyGeo; docs/novosti-e.md videz-1 = 2)
-        COLORS.map((q, i) => '<button class="g-sw' + (sc === i ? ' sel' : '') + '" data-sc="' + i + '" style="background:' + CSS(q[0]) + '" aria-label="' + esc(tr(q[1])) + '"></button>').join('') +
-        '<button class="g-sa' + (sc === 'off' ? ' sel' : '') + '" data-sc="off">' + esc(tr('Brez črt')) + '</button></div>' : '') + '<div class="g-vr"><span>' + esc(tr('Številka')) + '</span><button class="g-sa" data-num="-1" aria-label="−">−</button><b class="g-nm">' + numOf(S.car) + '</b><button class="g-sa" data-num="1" aria-label="+">+</button></div></div>';
-      if (m.car) html += '<div class="g-mx"><button data-mact="aero">' + esc(tr('AERO PAKET')) + ' ›</button></div>';   // (opened from the car: its aero kits a tap away)
     } else {
       const E = EL[el], t = m.tab;
       html += '<div class="g-mt">' + E.c.map((q, i) => '<button class="' + (i === t ? 'sel' : '') + '" data-tab="' + i + '"><b>' + esc(L2(q[0])) + '</b><small>' + tabRange(el, i) + '</small></button>').join('') + '</div>';
-      const col = el === 'barva' ? COLORS[m.color != null ? m.color : c.color] : null;
-      html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3>' + (col ? '<span>' + esc(tr(col[1])) + '</span>' : '') + '</div><div class="g-mg">' + E.c[t][1].map((o, j) => {
-        const fit = el === 'barva' ? (c.parts.barva ? c.parts.barva[0] === t && c.parts.barva[1] === j : false) && m.color === c.color : !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
+      html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + E.c[t][1].map((o, j) => {
+        const fit = !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
         const lock = el === 'aero' && t >= 2 && raceLocked(c), pr = price(el, t, j), promo = pr !== o[1], mine = !fit && haveIt(c, el, [t, j]);
-        return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (el !== 'barva' && partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, col ? col[0] : COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
+        return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + (lock ? ' lock' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(lock ? tr('🔒 najprej športni paket') : L2(o[2])) + '</small><i>' +
           (mine ? '<em class="own">' + esc(tr('tvoj')) + '</em>' : promo ? '<s>' + eur(o[1]) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
-      const [st, sj] = m.sel, fitSel = el === 'barva' ? !!c.parts.barva && c.parts.barva[0] === st && c.parts.barva[1] === sj && m.color === c.color : !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
+      const [st, sj] = m.sel, fitSel = !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
       const lockSel = el === 'aero' && st >= 2 && raceLocked(c), mineSel = haveIt(c, el, [st, sj]);
       ok = fitSel; can = !fitSel && !lockSel; buy = fitSel ? tr('NAMEŠČENO ✓') : lockSel ? tr('🔒 ZAKLENJENO') : mineSel ? tr('NAMESTI') : tr('KUPI IN NAMESTI · {0}', eur(price(el, st, sj)));
       if (!fitSel && !lockSel && !mineSel && price(el, st, sj) > S.money) note = tr('premalo denarja · imaš {0}', eur(S.money));
-      if (el !== 'barva' && c.parts[el] && !isStock(el, c.parts[el])) html += '<div class="g-mx"><button data-mact="stock">↺ ' + esc(tr('SERIJSKO')) + '</button></div>';
+      if (c.parts[el] && !isStock(el, c.parts[el])) html += '<div class="g-mx"><button data-mact="stock">↺ ' + esc(tr('SERIJSKO')) + '</button></div>';
     }
     html += '<div class="g-mb"><button class="back" data-mact="close">‹ ' + esc(tr('NAZAJ')) + '</button><button class="buy' + (ok ? ' ok' : '') + '" data-mact="buy"' + (can ? '' : ' disabled') + '>' + esc(buy) + (note ? '<small>' + esc(note) + '</small>' : '') + '</button></div>';
     box.innerHTML = html; void en;
     // the marks: the thing of the chosen tile blue (else the one tapped), the others of this menu orange; the new part seen on the car
-    const kb = (el === 'barva' ? 'col' + (m.color != null ? m.color : c.color) : keyOfOpt(el, m.sel[0], m.sel[1], m.key)) || m.key;
+    const kb = keyOfOpt(el, m.sel[0], m.sel[1], m.key) || m.key;
     G.mark(kb, keysOf(el), !!m.car, m.car ? { el: el === 'gume' ? 'platisca' : el, part: m.lit || m.part || null, out: el === 'gume' } : null);   // (A, pregled 15. 12.: vsak del na avtu sam svetel (luč, šipa, ogledalo); del brez svojega dela mreže (barva): ves avto   // (only that part bright, 15. 12.)   // (the car bright in the veil only when it was tapped)
     G.drawer(kb && kb.startsWith('drw:') ? el : null);   // (the chosen part's drawer out)
-    colTag(el === 'barva' && kb && kb.startsWith('col') ? kb : null, el === 'barva' ? m.color != null ? m.color : c.color : 0);
     pvOn(el, m.sel);   // (the chosen option of a part on the car at once, before it is bought: decision 9, 14. 12. 2026)
     G.preview(null);   // (no preview of the chosen colour: the car keeps its old one till it is painted, the user's answer to garaza-barva-predogled, 16. 11. 2026, option 3)
     const E = EL[el]; if (E && E.k) { const P = Object.assign({}, c.parts, { [el]: m.sel }), L0 = levels(c.parts), L1 = levels(P); if (L1[E.k] !== L0[E.k]) G.ghost(E.k, L1[E.k]); else G.ghostOff(); } else G.ghostOff();
@@ -457,7 +434,7 @@
     // till the drawer is under it (when it fits on the screen; measured as the picture stands without it). The car tapped (a wheel, a rim,
     // a lamp ...): what was tapped is the car, kept in sight whatever tile is chosen, no drawer lowering the picture (a rim not on a
     // regal had no box: the menu stayed at the top over the car); its paint not: the chosen colour's circle on the floor is named
-    box.classList.remove('bot'); const onCar = !!m.car && el !== 'barva', b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
+    box.classList.remove('bot'); const onCar = !!m.car, b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
     let drop = 0; if (dw) { const need = Math.ceil(top + h + 8 - dw.y); if (need > 0 && dw.y + dw.h + need <= $('g-stage').clientHeight - 4) drop = need; }
     G.drop(drop); box.classList.toggle('bot', !dw && !!b && b.y < top + h + 8 && b.y + b.h > top);   // (measured where it stands at the top)
     // (a panel of the car tapped (the hood, a door, the boot lid): standing, the menu at the bottom; lying, small at the bottom right, the
@@ -485,7 +462,6 @@
     const m = menu, c = C(); if (!m) return; if (!c.own) { toast(tr('Najprej kupi avto.'), true); return; } const el = m.el;   // (the menu of a car not bought looks as for one bought; only its button says so)
     if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (S.money < p) { pay(p); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
     const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
-    if (el === 'barva') { const col = m.color != null ? m.color : c.color, p = paintPrice(S.car); if (col === c.color) return; if (S.money < p) { pay(p); return; } closeMenu(); lastCost = p; doPaint(col, true); return; }
     const mine = haveIt(c, el, [t, j]), p = mine ? 0 : price(el, t, j); if (!pay(p)) { drawMenu(); return; }   // (a part the car has: fitted again free)
     const from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from);
   }
@@ -555,25 +531,11 @@
     save(); render();
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
   }
-  // (paid: the paint's price, paintPrice; else free, as the colour the game brings)
-  function doPaint(col, paid) {
-    const c = C(); if (!c.own || col === c.color) return;
-    if (!pay(paid ? paintPrice(S.car) : 0)) return;
-    ppArm(); c.color = col; c.cond.clean = 1; c.cond.body = 1; save(); render(); queueThumbs([S.car]);
-    G.paint(COLORS[col][0], stripeOf(c));
-  }
   // (a colour circle on the shelf: the car at once in that colour, free, no menu and no chamber; N5, user 15. 12. 2026)
   function paintNow(col) {
     const c = C(); if (!c || !COLORS[col] || col === c.color) return;
     ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.reshow(spec(S.car));
   }
-  // the stripes' colour (i: an index into COLORS, -1 auto, 'off' none) and the car's number (d: -1 or +1, 1..99 round): free, at once
-  function doStripe(i) {
-    const c = C(); if (!c.own) return;
-    if (i === 'off') c.stripe = false; else { c.stripe = true; c.sc = Number.isInteger(i) && i >= 0 && i < COLORS.length ? i : -1; }
-    save(); thumbs[S.car] = {}; carAgain(); if (menu) drawMenu();   // (the car shown again at once: no chamber)
-  }
-  function doNum(d) { const c = C(); if (!c.own) return; c.num = (numOf(S.car) - 1 + d + 99) % 99 + 1; save(); if (menu) drawMenu(); }
   function buy() {
     const id = S.car, p = PRICE[id] || 0;
     if (S.cars[id].own || !pay(p)) return;
@@ -610,7 +572,6 @@
     else if (h.key === 'car:win' && EL.zatemnitev) { G.win(h.part); m = { el: 'zatemnitev', key: null, car: true, lit: h.part || null }; }   // (a door's window: down if up, up if down; the windows' menu, A2 #382 15. 12.)
     else if (h.key === 'car:wheel') { if (menu && menu.car && menu.el === 'gume') { closeMenu(); return; } m = { el: 'gume', key: null, car: true }; }   // (the tyres again: their menu closed, the wheels back in; A4, 15. 12.)
     else if (h.key === 'car:hood' || h.key === 'car:door' || h.key === 'car:trunk') { if (menu && menu.car && menu.panel && menu.part && menu.part === h.part && menu.el === { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key]) { closeMenu(); return; } m = { el: { 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' }[h.key], key: null, car: true, part: h.part || null, panel: true }; }   // (the panel opens on its hinge, a car with a kit; garaza-klik-deli-izbira, 23. 11.)   // (the same panel again: shut, its menu closed; A3, 15. 12.)
-    else if (h.key === 'car:body') m = { el: 'barva', key: null, car: true, sel: [0, 0] };   // (the paint: a tap on the car's body (plate barvni_krogi_B f, 15. 11.); the aero kits: AERO › in its menu)
     else if (h.name && sold(h.name)) { const [el, en] = REGAL[h.name]; m = { el, key: h.key, sel: findOpt(el, en) }; }
     if (!m) { closeMenu(); return; }
     if (m.sel) m.tab = m.sel[0];
@@ -679,7 +640,7 @@
     ['Avti na omarici', 'Na omarici so tvoj avto, avto za najem in avto naprodaj. Tapni maketo in avto se pripelje na ploščo.'],
     ['Predali', 'V predalih omarice so luči, maske, nalepke, čeljusti in zavore. Tapni predal in izvleče se.'],
     ['Servis', 'Rdeči gumb SERVICE: pranje, karoserija, motor in olje.'],
-    ['Barva', 'Tapni barvni krog: avto prebarvamo v stekleni komori.'],
+    ['Barva', 'Tapni barvni krog: avto je takoj v tej barvi, brezplačno.'],
     ['Drugi avti', 'Spodnja gumba pripeljeta prejšnji ali naslednji avto.'],
   ];
   let gStep = -1;
@@ -710,10 +671,6 @@
       if (t.dataset.act) return onAct(t.dataset.act);
       if (t.dataset.tab) { G.sound(S.sound); if (menu) { menu.tab = +t.dataset.tab; drawMenu(); } return; }
       if (t.dataset.tile) { G.sound(S.sound); const [a, b] = t.dataset.tile.split(',').map(Number); tile(a, b); return; }
-      if (t.dataset.ctab) { G.sound(S.sound); if (menu) { menu.ctab = +t.dataset.ctab; drawMenu(); } return; }
-      if (t.dataset.col) { G.sound(S.sound); if (menu) { menu.color = +t.dataset.col; drawMenu(); } return; }
-      if (t.dataset.sc) { G.sound(S.sound); doStripe(t.dataset.sc === 'off' ? 'off' : +t.dataset.sc); return; }
-      if (t.dataset.num) { G.sound(S.sound); doNum(+t.dataset.num); return; }
       if (t.dataset.mact) { G.sound(S.sound); if (t.dataset.mact === 'close') closeMenu(); else if (t.dataset.mact === 'buy') buyMenu(); else if (t.dataset.mact === 'stock') stock(); else if (t.dataset.mact === 'aero') { menu = null; openMenu({ el: 'aero', key: null, car: true }); } return; }
       if (t.dataset.mode) { const g = S.guide, fl = S.flag; S = t.dataset.mode === 'game' ? fromCareer() : profile(t.dataset.mode); S.demo = true; S.guide = g; S.flag = fl; save(); closeMenu(); markMode(); render(); carAgain(); return; }
     });
@@ -726,7 +683,6 @@
       if (k === 'fit') { const s = d.step.replace(/\./g, '_');   // (a show's step: its plan the show's start (the queued one's after the one before), the element's sentences)
         if (s === 'plan' || s === 'plain') { if (!B || B.fin) B = barNew(d.el === 'turbo' && d.lid === false ? 'turbo_c' : d.el); if (s === 'plan') { if (!B.P) B.pair = !!(d.jobs && d.jobs[0] && d.jobs[0].arm === '0+1'); B.P = d; } }
         if (!B) B = barNew(null); barSay(s, d); return; }
-      if (k === 'paint') { if (!B || B.fin || B.el !== 'barva') B = barNew('barva'); barSay(d.step, d); return; }
       if (k === 'step') { if (B && !B.pair) { B.cnt = d.i + '/' + d.n; bar(); } return; }   // (a wheel's count: not by the plate's pair, its sentences say it)
       if (k === 'power') { if (B && !B.fin) barSay('power', d); const kw = d.kw || M().kw, a = kw * [1, 1.08, 1.16, 1.25][d.from], b = kw * [1, 1.08, 1.16, 1.25][d.lv];   // (the upgraded car's: another may be chosen meanwhile)
         chip(tr('MOČ'), Math.round(a) + ' kW → <em>' + Math.round(b) + ' kW</em>', 'power'); }
@@ -744,7 +700,7 @@
   // the same end, only sooner). Shown from the show's first sentence till it is over
   const STG = { gume: ['Izberi', 'Dvig', 'Snemanje', 'Nove gume'], platisca: ['Izberi', 'Dvig', 'Snemanje', 'Nova platišča'], auspuh: ['Izberi', 'Snemanje', 'Montaža', 'Zvok'],
     krilo: ['Tapni', 'Izberi', 'Priprava', 'Menjava', 'Montaža'], turbo: ['Izberi', 'Hauba gor', 'Montaža', 'Preizkus moči'], zarometi: ['Izberi', 'Roki dol', 'Menjava', 'Preizkus luči'],
-    barva: ['Izberi barvo', 'Komora dol', 'Barvanje', 'Sušenje'], def: ['Izberi', 'Snemanje', 'Menjava', 'Montaža'], fin: ['Končano'] };
+    def: ['Izberi', 'Snemanje', 'Menjava', 'Montaža'], fin: ['Končano'] };
   STG.aero = STG.krilo; STG.turbo_c = ['Izberi', 'Montaža', 'Preizkus moči'];   // (a car without a bonnet of its own: the turbo on through the closed one)
   // (the step's sentence: [the stage it is in, the sentence, its words] or what gives it from the step's fields (d) and the show (B);
   // null: the sentence as it was. A word null: the arm's number; the other words through tr() too)
@@ -809,8 +765,7 @@
       swap: (d) => d.pod ? null : [2, 'Roka {0} potisne nov žaromet v ležišče', null], ring: [2, 'Roka {0} privije obroč', null],
       pod_out: [2, 'Predal se odpre · roka 2 iztegne podaljšek in vzame nov žaromet'], pass: [2, 'Roka 2 poda nov žaromet roki 1 nad avtom'],
       fit: [2, 'Roka 1 vstavi in privije nov žaromet, roka 2 ga drži'], far: [2, 'Enako še drugi žaromet'], pod_back: [2, 'Roka 2 se spet iztegne in odloži stari žaromet v predal'],
-      lights: [3, 'Obe luči zasvetita (preizkus luči)'], drawer_back: [3, 'Pladenj se vrne v predal'], cart_out: [3, 'Voziček odpelje'] },
-    barva: { chamber: [1, 'Komora se spusti čez avto · roki počivata'], spray: [2, 'Barva teče po bokih navzdol, zgoraj je že nova barva'], dry: [3, 'Steber piha vroč zrak čez avto · barva se suši'] } };
+      lights: [3, 'Obe luči zasvetita (preizkus luči)'], drawer_back: [3, 'Pladenj se vrne v predal'], cart_out: [3, 'Voziček odpelje'] }, };
   // (the rims by the plate (an_platisca): arm 1 the wheel off its hub and down on the floor, the old rim out of the tyre; arm 2 the new one
   // into the tyre, the wheel back on and its 5 nuts, the next wheels the same; without the plate's plan (pair false): the tyres' sentences)
   const byRim = (k, f) => (d, B) => { if (B.pair) return f(d, B); const g = SAY.gume[k]; return typeof g === 'function' ? g(d, B) : g || null; };
@@ -821,7 +776,7 @@
     grab: byRim('grab', () => null), pass: byRim('pass', () => null), press: (d) => d.j ? null : [3, 'Roka 2 vtisne novo platišče v gumo · roka 1 nese staro k regalu'],
     swap: byRim('swap', (d, B) => d.j ? null : [3, 'Roka 2 natakne kolo z novim platiščem, nato privije 5 matic · kolo {0}/{1}', 1, B.P && B.P.n || 4]),
     put: byRim('put', (d, B) => { const n = B.P && B.P.n || 4; return d.j === n - 1 ? [3, n === 4 ? 'Vsa 4 platišča zamenjana · roki gresta gor' : 'Vsa platišča zamenjana · roki gresta gor'] : null; }) };
-  const BAR_T = { gume: 9.9, platisca: 9.8, turbo: 6.3, turbo_c: 12.8, krilo: 7.2, aero: 13, auspuh: 8, barva: 4.9, zarometi: 9.3, def: 10 };   // (a show's seconds on its own clock: the line's length)
+  const BAR_T = { gume: 9.9, platisca: 9.8, turbo: 6.3, turbo_c: 12.8, krilo: 7.2, aero: 13, auspuh: 8, zarometi: 9.3, def: 10 };   // (a show's seconds on its own clock: the line's length)
   const WHEEL_K = new Set(['off', 'grab', 'swap', 'put', 'pass']);   // (a wheel's steps: its count stays)
   let B = null, barRaf = 0;
   const barNew = (el) => ({ el: el || 'def', t0: G.showTime, st: 0, lab: null, args: [], cnt: '', fin: false, P: null, pair: false, ws: null, seen: {} });
@@ -957,7 +912,7 @@
       run = false; G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, doPaint, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
+    window.__garage = { get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, G, vetMoney, onAct, onTap, pickCar, zaProgo, doService, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, guide, get menu() { return menu; }, thumbs: () => thumbs, render, REGAL, DRAWER,
       set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); } };
   }
 

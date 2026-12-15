@@ -8450,69 +8450,6 @@ const Garage3D = (function () {
     });
   }
 
-  // a new colour (and the stripes on or off), as the plan's plate an_barvanje (6 s): the glass chamber down round the car, its lights in
-  // the new colour, the arms resting at the bridge's ends (1.2 s); a mist of the colour falls from the chamber's top and the paint runs
-  // down the car from its roof to its sills, drops below its edge (2.0 s: the new car's body over the old one's, each cut at that height:
-  // three.js clipping planes); the chamber up, the drying column out of its hatch before the nose, its hot air over the car (the paint
-  // dries from the nose to the tail behind it, glints on it; 1.6 s); the first view again, the column down (1.5 s)
-  const PAINT_C = { h: -9 };
-  function paint(color, stripe) {
-    return play(function* () {
-      previewOff(); const cv = cur; if (!cv) return;   // (the same colour too: a new kind of work bought)
-      if (lift > 1e-3 || LIFT.on || LIFT.s > 1e-3) yield* liftDown(cv, false);   // (painted on the floor)
-      const K = cv.kit, x0 = K.front + 0.25, x1 = K.rear - 0.25, up = new V3(), o = new V3();
-      PAINT_C.on = true; hud('paint', { step: 'chamber' });
-      // (the camera, its plan's plate: the first view, a little nearer, as the glass comes down; drifting along the car's side as the
-      // paint runs down; the first view again, a little to the right, the column by the nose in the picture as it dries)
-      const dC = clamp(5.6 + (K.front - K.rear) * 0.52 + Math.max(0, K.top - 1.5) * 0.6, 7.2, 9.6), yC = 0.5 + K.top * 0.3;   // (farther for a long or a tall one)
-      const VP0 = viewC({ at: [x0 * 0.12, yC, 0], yaw: HOME.yaw + 0.1, pitch: 0.24, dist: dC }), VP1 = viewC({ at: [x1 * 0.12, yC, 0], yaw: HOME.yaw - 0.08, pitch: 0.24, dist: dC });
-      const VPD = viewC({ at: [(K.front + DRY.x) * 0.22, 0.85 + K.top * 0.15, 0], yaw: HOME.yaw + 0.12, pitch: 0.25, dist: dC + 0.8 });
-      chamberColor(color);
-      yield* par(chamberTo(1, 1.2), armsPark(1.2), camTo(VP0, 1.2));
-      const col = hexRgb(color);
-      // (the mist: from under the chamber's top over the whole car, falling; the drops: at the paint's edge on the car's sides, running down)
-      const mist = (n) => { for (let j = 0; j < n; j++) { const p = carPt(cv, rnd(x1, x0), K.top + rnd(0.5, 1.1), rnd(-1.1, 1.1) * K.hw); puffs.emit(p.x, p.y, p.z, rnd(-0.12, 0.12), rnd(-1.4, -0.8), rnd(-0.12, 0.12), rnd(0.6, 1), 0.1, 0.6, col, 0.3, 0.5, 1.4, 0.02); } };
-      const drip = (h, n) => { for (let j = 0; j < n; j++) { const sd = Math.random() < 0.5 ? -1 : 1, p = carPt(cv, rnd(x1 + 0.2, x0 - 0.2), h - 0.02, sd * K.hw * 1.01); puffs.emit(p.x, p.y, p.z, 0, rnd(-0.5, -0.25), 0, rnd(0.25, 0.5), 0.025, 0.04, col, 0.85, 0.2, 0.4, 0); } };
-      hud('paint', { step: 'spray' });
-      const spec = Object.assign({}, cv.spec, { color, stripe, cond: Object.assign({}, cv.spec.cond, { clean: 1, body: 1 }) });
-      const nw = makeCar(spec);
-      // the new body only (its wheels, shadow and parts stay the old car's), cut the other way
-      nw.v.grp.traverse(o => { if (o.isMesh && !isIn(o, nw.v.bodyG)) o.visible = false; });
-      for (const k in nw.parts) nw.parts[k].visible = false; nw.contact.visible = false;
-      cv.root.add(nw.root); nw.root.position.set(0, 0, 0);
-      // (the cut at a height h over the car's origin: the old body below it, the new one above)
-      const cut = (h) => { cv.v.grp.updateMatrixWorld(true); o.setFromMatrixPosition(cv.v.grp.matrixWorld); up.set(0, 1, 0).transformDirection(cv.v.grp.matrixWorld); const c = up.dot(o) + h; cv.clip.set(up.clone().negate(), c); nw.clip.set(up.clone(), -c); PAINT_C.h = h; };
-      const h0 = K.top + 0.05, h1 = -0.15;
-      cut(h0); SVU.uPnD.value.set(9, -9, 0, 0);   // (the new paint wet all over (the drying's front past the nose))
-      sLoop('paint', 'bandpass', 3800, 0.6, 0.16);
-      yield* par(camTo(VP1, 2.0, EZ.sine), (function* () {
-        yield* tween(0.3, () => mist(6));   // (the mist first: the roof the colour under it)
-        yield* tween(1.7, (k, u) => { const h = lerp(h0, h1, EZ.sine(u)); cut(h); mist(3); if (h < K.top - 0.15 && h > 0.15) drip(h, 2); }); })());
-      sLoop('paint', 'bandpass', 3800, 0.6, 0); PAINT_C.h = -9;
-      // the swap: the new car takes the old one's place (its own wheels, its parts moved over)
-      cv.root.remove(nw.root); nw.v.grp.traverse(o => { if (o.isMesh) o.visible = true; }); nw.contact.visible = true;
-      if (!spec.num) { nw.v.dec.visible = false; nw.v.bodyG.traverse(o2 => { if (o2.isMesh && o2.material === nw.v.dec.material) o2.visible = false; }); }
-      nw.clip.set(new V3(-1, 0, 0), 1e4);
-      for (const k in nw.parts) nw.parts[k].visible = true;
-      tt.add(nw.root); nw.root.position.copy(cv.root.position); cur = nw; tt.remove(cv.root); nw.lp = cv.lp; planAhead(nw); idleOn(nw);   // (the same body, the same parts: the lift's pads where they were (not measured yet: now))
-      freeCar(cv);
-      // drying: the glass up, the column out of its hatch, hot; its air over the car from the nose (the paint wet, deep and dull behind
-      // the heat's front, a warm glow on it where it is, dry and glossy ahead), glints on the fresh paint
-      hud('paint', { step: 'dry' });
-      const PD = SVU.uPnD.value; PD.set(x0, -9, 0, 0); dryerHeat(1); chamberColor(null);
-      const warm = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, color: 0xff9a3a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); warm.scale.set(5, 2.8, 1); scene.add(warm);
-      const at = (x) => warm.position.copy(carPt(nw, x, K.top * 0.75, 0));
-      const air = (n) => { for (let j = 0; j < n; j++) { const y = rnd(0.45, 2.0) - (1 - DRY.k) * DRY.H; if (y < 0.3) continue; puffs.emit(DRY.x - DRY.hx - 0.05, y, DRY.z + rnd(-0.42, 0.42), rnd(-3.6, -2.6), rnd(-0.1, 0.25), rnd(-0.5, 0.5), rnd(0.6, 0.9), 0.12, 0.8, [1.0, 0.5, 0.2], 0.1 * DRY.heat, -0.25, 1.1, 0.02); } };
-      at(x0);
-      yield* par(chamberTo(0, 1.0), dryerTo(1, 0.7), camTo(VPD, 0.9),
-        tween(1.6, (k, u) => { const x = lerp(x0, x1 - 0.45, smooth(0.25, 1, u)); PD.x = x; PD.z = 1; PD.w = smooth(0.15, 0.4, u) * (1 - smooth(0.88, 1, u)); at(x); warm.material.opacity = 0.55 * smooth(0.2, 0.4, u) * (1 - smooth(0.88, 1, u)); air(2); if (Math.random() < 0.3) sparkle(nw, 1); }));
-      sparkle(nw, 16); SFX.ping(2093); SFX.ping(2793); scene.remove(warm); warm.material.dispose(); dryerHeat(0);   // (dry all over: the front past the tail)
-      PAINT_C.on = false;
-      hud('done', { kind: 'paint' });
-      yield* par(home(1.0), dryerTo(0, 1.0), tween(1.5, (k, u) => { PD.z = 1 - u; }));   // (the column down, the fresh sheen fading)
-      PD.set(-9, 9, 0, 0);
-    });
-  }
   const isIn = (o, p) => { for (let q = o; q; q = q.parent) if (q === p) return true; return false; };
   // the paint's preview (plate an_barvanje 1/6): the chosen colour on the car before it is bought, the old body hidden, the new one
   // in its place on the old car's springs (its pose read from it); off with the menu, a paint or another car
@@ -8797,7 +8734,7 @@ const Garage3D = (function () {
   }
 
   return {
-    init, resize, frame, show, swap, upgrade, service, paint, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
+    init, resize, frame, show, swap, upgrade, service, fit(el, spec, o) { return play(function* () { yield* fitWheels(el, spec, o || {}); }); },
     partsPreview, get previewing() { return !!PP.real; },
     fitPart(el, spec, o) { return play(function* () { yield* fitPart(el, spec, o || {}); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { hud = f || (() => {}); }, set onTap(f) { onTap = f || (() => {}); },

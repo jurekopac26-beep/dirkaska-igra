@@ -651,7 +651,7 @@
     'Deli na regalu': 'Parts on the rack', 'Tapni del na regalu: odpre se meni z možnostmi in cenami. Izbrani del vidiš prosojno na avtu.': 'Tap a part on the rack: a menu opens with the options and their prices. The one you pick shows see-through on the car.',
     'Predali': 'Drawers', 'V predalih omarice so luči, maske, nalepke, čeljusti in zavore. Tapni predal in izvleče se.': 'The cabinet\'s drawers hold lamps, grilles, decals, calipers and brakes. Tap a drawer and it slides out.',
     'Avti na omarici': 'Cars on the cabinet', 'Na omarici so tvoj avto, avto za najem in avto naprodaj. Tapni maketo in avto se pripelje na ploščo.': 'On the cabinet: your car, a car to rent and a car for sale. Tap a model and that car drives onto the turntable.',
-    'Rdeči gumb SERVICE: pranje, karoserija, motor in olje.': 'The red SERVICE button: wash, bodywork, engine and oil.', 'Tapni barvni krog: avto prebarvamo v stekleni komori.': 'Tap a colour circle: the car is painted in the glass chamber.',
+    'Rdeči gumb SERVICE: pranje, karoserija, motor in olje.': 'The red SERVICE button: wash, bodywork, engine and oil.', 'Tapni barvni krog: avto je takoj v tej barvi, brezplačno.': 'Tap a colour circle: the car is that colour at once, free.',
     'Drugi avti': 'Other cars', 'Spodnja gumba pripeljeta prejšnji ali naslednji avto.': 'The two buttons below bring in the car before or after this one.',
     'Kupi': 'Buy', 'Najemi': 'Rent', 'NAJET ZA ENO DIRKO': 'RENTED FOR ONE RACE', '{0} je vrnjen, najemnina povrnjena.': '{0} returned, its rent refunded.', 'Najprej kupi ali najemi avto': 'Buy or rent the car first', 'Najet avto vozi tak, kot je.': 'A rented car is driven as it is.',
     'tvoj': 'yours', 'NAMESTI': 'FIT',
