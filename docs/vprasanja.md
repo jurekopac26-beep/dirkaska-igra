@@ -437,3 +437,9 @@ Pregled 3. 12. 2026 (seja P40, biketraveler, samo branje): zakaj sta Trki M1 (#1
 - **Vprašanje `hiva-prelet`:** prelet (`def.fly`, merilo 3) na krožnih progah ne deluje (`js/render.js` pkFly vzame cilj = start). Za Hivo bi potreboval primer za krog v skupni kodi preleta (grafika, Fable).
   1. ne zdaj; Hiva ostane brez preleta, kot druge krožne proge (priporočeno; brez dela na grafiki pred 1.0)
   2. da, seja grafike (Fable) doda prelet za krožne proge, nato `fly` za Hivo
+
+### `garaza-ttd-roke` (15. 12. 2026, PR #1766, biketraveler) — odgovorjeno 15. 12.
+
+1. Miza ostane premaknjena (TTD 1,4); roke, most in komora gredo k avtu.
+2. Klik na gume: vsa 4 kolesa (platišče in guma) se zapeljejo 15 cm bočno navzven in se osvetlijo; vrnejo se ob drugem kliku na gume ali ob izbiri drugega dela. Spojler in luči se ob kliku samo osvetlijo.
+3. Loputa sušilnika se premakne skupaj z avtom: ok.
