@@ -89,6 +89,7 @@
   // woods of the valleys; the sand of the long beach and the dune ridge behind it, the flats of the bay at low water; the saltmarsh of the
   // estuary, olive grey; the grey of the towns along the shore; the rest the pasture of the coastal flats, the moorland of the hills; in the
   // haze off the bay
+  const PE_L = 2332;   // (a lap of the OSM centre line the barriers were measured along, tools/pembrey and docs/proge/pembrey.md)
   const PE_FARLC = { 1: [0.17, 0.26, 0.16], 2: [0.37, 0.39, 0.25], 5: [0.5, 0.49, 0.47], 6: [0.71, 0.66, 0.51], 9: [0.37, 0.41, 0.31] };
   const peFarCol = (h, d, cl) => {
     const c = (h < 1.5 && cl !== 6) || cl === 8 ? [0.38, 0.47, 0.52] : PE_FARLC[cl] || (h < 50 ? [0.3, 0.42, 0.24] : h < 130 ? [0.28, 0.37, 0.22] : [0.4, 0.4, 0.27]), f = (1 - Math.exp(-d / 24000)) * 0.85;
@@ -126,6 +127,19 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     pembrey: { ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
+      curbTex: () => {   // the kerbs red and light blue, as OSM tags them on the circuit (colour=#E0292E;#21BCFF), 1 m blocks as the shared red and white ones
+        const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d');
+        x.fillStyle = '#e0292e'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#21bcff'; x.fillRect(0, 32, 32, 32);
+        const g = x.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)'); x.fillStyle = g; x.fillRect(0, 0, 32, 64);
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t; },
+      barKind: (f, side) => {   // what the barrier is, as OSM maps it round the circuit (barrier=tyres, barrier=guard_rail; f the share of the lap, m along the OSM line of 2332 m from the start line, OSM 15. 12. 2026):
+        // outside (left, the circuit runs clockwise) tyre walls nearly all the way round, steel rail at the left by the paddock and on the long straight by the woods;
+        // inside (right) steel rail along the finish straight and into the north hairpin, tyre walls on the fast right and the long left; elsewhere inside as the builder has it
+        const q = (((f % 1) + 1) % 1) * PE_L, inn = (a, b) => q >= a && q < b;
+        if (side < 0) return inn(828, 915) || inn(1376, 1414) ? 0 : 2;
+        if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
+        if (inn(117, 286) || inn(402, 860)) return 2;
+        return undefined; },
       pitBox: [-140, -10, 1], mow: 0.4, vg: [0.87, 0.88, 0.72], noAds: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge; no boards with any content on the walls)
       woods: PE_WOODS, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
