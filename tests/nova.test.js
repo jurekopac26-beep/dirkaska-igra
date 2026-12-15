@@ -35,8 +35,9 @@
 //   kerb 6 % of the time or more; cs's under 3 %); the autopilot's lap alone on Bathurst within 4 % of cs's. The tracks are dry, so the
 //   races drive the new model: the rivals on a speed profile of their own (Race._prof, nv1Prof: the user's), their driving unchanged
 //   (aiControl), the player's autopilot on the race's profile (planned for the classic grip). Two checks fail until the user decides
-//   (docs/nova-v1/porocilo.md): the knocks on Spa (most of them a rival into another's tail, or the autopilot into a rival) and the
-//   autopilot's lap on Bathurst (on the race's profile it rides the walls; on one of its own it is clean, and slower than cs's by the tyres' grip)
+//   (docs/nova-v1/porocilo.md): the knocks on Spa (each knock counted at every car it touches; about half of the contacts a nose into a
+//   tail, most of those between two rivals or the autopilot into a rival) and the autopilot's lap on Bathurst (on the race's profile it
+//   rides the walls; on one of its own it is clean, and slower than cs's by the tyres' grip)
 // - Preizkus: tekmeci in trki (Nastavitve; Core.setTest, TX), for either physics and nothing by default: the spread of the rivals' paces (aiSpr),
 //   the rivals over the kerbs (aiKerb: in the classic physics too, and off in the new one) and a close train with a wheel-to-wheel field (aiSpr,
 //   aiPush, aiSide, aiFol: more of the time a car is right behind another). The knocks between cars (cv and the rows over it): trki.test.js
