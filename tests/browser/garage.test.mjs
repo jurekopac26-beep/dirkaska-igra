@@ -500,6 +500,26 @@ try {
     T.check('the GT wing for the Merjasec\'s ducktail by both arms: roka 1 the old one off (as the car drew it), roka 2 the new one off the regal, the bridge\'s half turn, the old one onto the regal, the snap (no caps), KONČANO (' + rw4.t + ' s: within 12.5); the arms parked',
       fw4.log === 'plan,off,grab,pass,put,snap,swap' && fw4.plan.two === true && fw4.plan.caps === 0 && (fw4.old === 'real' || fw4.old === 'regal') && fw4.put === 'regal' && fw4.ret >= 1 && !fw4.stay && fw4.parked && /KONČANO/.test(fw4.chip) && rw4.t <= 12.5 && !!uw4.S.cars.merjasec.parts.krilo,
       JSON.stringify({ fw4, rw4, why: await page.evaluate(() => Garage3D._dbg.FIT.why) }));
+    // (a part of the car tapped (#382 A, the coordination 15. 12.): the door opens, the door alone bright, the rest of the car and the
+    // floor in the dark veil, a tap elsewhere shuts it; the wing: the wing alone bright, the camera straight behind the car and near;
+    // the tyres: all four wheels 15 cm out, bright)
+    { const hit = (m) => page.evaluate(async (m) => { const G = __garage.G, p = G.pick; G.pick = () => m; try { __garage.onTap(0, 0); } finally { G.pick = p; }
+        for (let i = 0; i < 16; i++) { __garage.advance(0.25); await new Promise(r => setTimeout(r, 0)); }
+        const D = Garage3D._dbg, o = Garage3D.opened, r = D.rig, dy = Math.atan2(Math.sin(r.yaw - D.carYaw), Math.cos(r.yaw - D.carYaw));
+        return { menu: __garage.menu ? __garage.menu.el : null, open: o ? { name: o.name, k: +o.k.toFixed(2) } : null, dim: D.dim, d: D.dimOnly, cam: { dy: +dy.toFixed(3), dist: +r.dist.toFixed(2), on: Garage3D.bayCamOn } }; }, m);
+      const dr = await hit({ key: 'car:door', part: 'doorR' });
+      T.check('the door tapped: it opens (its angle over 0), the door alone bright (its ranges in the veil\'s mask, the body and the rest hidden behind it), the veil dark (0.8), the door\'s menu',
+        dr.menu === 'vrata' && dr.open && dr.open.name === 'doorR' && dr.open.k > 0.5 && dr.dim && dr.d.k >= 0.75 && dr.d.n > 0 && dr.d.lit.length > 0 && dr.d.lit.every(n => /^door/.test(n) || n === 'deli') && dr.d.lit.includes('doorR') && dr.d.body[0] === false && dr.d.body[1] === true && !dr.d.aero && !dr.d.wheels, JSON.stringify(dr));
+      const fl = await hit(null);
+      T.check('a tap elsewhere: the door shut, no menu, no veil', !fl.menu && (!fl.open || fl.open.k < 0.05) && !fl.dim, JSON.stringify(fl));
+      const wg = await hit({ key: 'car:el', el: 'krilo' });
+      T.check('the wing tapped: the wing alone bright (the body dark, no door, no wheel), the camera straight behind the car (within 0.03 rad) and near (under 7 m), the wing\'s menu',
+        wg.menu === 'krilo' && wg.dim && wg.d.k >= 0.75 && wg.d.aero && wg.d.body[0] === false && wg.d.body[1] === true && !wg.d.wheels && !wg.d.lit.some(n => /^door/.test(n)) && Math.abs(wg.cam.dy) < 0.03 && wg.cam.dist < 7 && wg.cam.on, JSON.stringify(wg));
+      await page.evaluate(() => __garage.closeMenu()); await run();
+      const wh = await hit({ key: 'car:wheel' }), out = await page.evaluate(() => Garage3D._dbg.wheelsOut);
+      T.check('the tyres tapped: the four wheels 15 cm out of the car, the wheels alone bright, the body dark',
+        wh.dim && wh.d.k >= 0.75 && wh.d.wheels && wh.d.body[0] === false && !wh.d.aero && out.length === 4 && out.every(v => Math.abs(v - 0.15) < 0.005), JSON.stringify({ wh, out }));
+      await page.evaluate(() => __garage.closeMenu()); await run(); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.merjasec = JSON.parse(k); __garage.pickCar('muscle'); }, mj0); await run();
     // (the side skirts and the diffuser (DODATKI): the trolley brings the piece, the near arm's gripper puts it on where the car draws it:
     // the skirts along the sill from the side (on a car with no sill its rear corner lips), the diffuser under the rear bumper from behind;

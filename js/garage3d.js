@@ -4448,7 +4448,7 @@ const Garage3D = (function () {
   // the rest of the garage darkened while a menu's things are marked (odlocitve 31. 10., 58 %): the post pass darkens what a mask leaves
   // dark; the mask (half the picture's size, drawn after the main pass): the marked things' shapes (their mask meshes), the new parts
   // seen through on the car and the car itself only when it was tapped (car), in white on the layer DIM_L. Without the post pass no veil
-  const DIM_L = 6, DIM_O = 7, DIM = { on: false, k: 0.58, rt: null, mat: null, car: [], lit: false, only: null, own: [] };
+  const DIM_L = 6, DIM_O = 7, DIM = { on: false, k: 0.58, kOnly: 0.8, n: 0, rt: null, mat: null, car: [], lit: false, only: null, own: [] };
   // (the tapped part alone in the veil's mask (the user, 15. 12. 2026: »Ko kliknes vrata bi se morala vrata odpreti in vse ostalo zatemniti. Ko
   // kliknes zadnji spojler se vse ostalo zatemni edino spojler je osvetlen«): its ranges of the body (the same buffers: an opening door
   // turns in the mask too), as a door the parts riding on it; the car's parts group of it (a wing); none found: null, the whole car)
@@ -4458,7 +4458,7 @@ const Garage3D = (function () {
     const want = (n) => q.part ? n === q.part : (q.key && OPEN_KEY[n] === q.key) || (q.el && rangeEl(n) === q.el);
     const names = Object.keys(R).filter(n => want(n) || (PT[n] && PT[n].on && want(PT[n].on)));
     for (const n of names) for (const r of [R[n].o, R[n].i]) if (r && r[1] > r[0]) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]);
-      g.setDrawRange(r[0], r[1] - r[0]); g.boundingSphere = G.boundingSphere; const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); }
+      g.setDrawRange(r[0], r[1] - r[0]); g.boundingSphere = G.boundingSphere; const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = n; b.add(m); DIM.own.push(m); out.push(m); }
     const D = U.deli && q.el && (U.deli[q.el] || []).concat(U.deli[q.el + '+'] || []); if (D) for (const [a, e] of D) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
       g.setDrawRange(a, e - a); const m = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); }
     if (q.el === 'krilo' && cv.parts && cv.parts.aero) out.push(cv.parts.aero);
@@ -4497,7 +4497,8 @@ const Garage3D = (function () {
     if (on) for (const g of [DIM.lit && !only && cur && cur.root, ...(only || []), GH.grp, ...((GH.grp && GH.grp.userData.extra) || [])]) if (g) g.traverse(o => { if ((o.isMesh || o.isSprite) && !o.userData.floor) { o.layers.enable(DIM_L); DIM.car.push(o); } });
     // (not the flat things on the floor (userData.floor: the car's shadow, the patches under its tyres, the glows on the floor): in the
     // mask each is a whole square, white to its corners, and that much floor round the car stayed bright in the veil)
-    if (POST.comp) POST.comp.uniforms.uDim.value = on ? DIM.k : 0;
+    DIM.n = only ? only.length : 0;
+    if (POST.comp) POST.comp.uniforms.uDim.value = on ? (only ? DIM.kOnly : DIM.k) : 0;   // (a part of the car alone bright: the rest and the floor clearly dark, #382 A)
   }
   function dimMask() {
     if (!DIM.rt) { DIM.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); DIM.rt.texture.generateMipmaps = false; DIM.mat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide }); POST.comp.uniforms.tM.value = DIM.rt.texture; }
@@ -6997,8 +6998,14 @@ const Garage3D = (function () {
   function wingCam() {
     const cv = cur; if (busy || !cv) return false;
     cv.root.updateMatrixWorld(true); const P = new V3().setFromMatrixPosition(cv.root.matrixWorld), d = new V3(-1, 0, 0).applyQuaternion(cv.v.grp.getWorldQuaternion(new THREE.Quaternion()));
+    // (near, the coordination 15. 12.: »kamera naravnost od zadaj in blizu, krilo zapolni dobršen del slike«: the wing's own box at the
+    // middle, a little over it (the menu below); no wing: the tail)
+    const B = cv.parts && cv.parts.aero ? new THREE.Box3().setFromObject(cv.parts.aero) : null, ok = B && !B.isEmpty() && isFinite(B.min.x);
+    const C = ok ? B.getCenter(new V3()) : new V3(P.x, P.y + 0.9, P.z).addScaledVector(d, 1.6), S = ok ? B.getSize(new V3()) : new V3(1.6, 0.3, 1.6);
+    const w = Math.max(1.2, Math.abs(d.z) * S.x + Math.abs(d.x) * S.z), fov = HOME.fov, tv = Math.tan(fov * Math.PI / 360), asp = camera.aspect || 1;
+    const dist = Math.max(2.2, w * (asp < 1 ? 1.8 : 1.5));   // (measured on the page: the wing some 0.6 of an upright picture's width)
     const tok = ++CAMB.tok; CAMB.on = true; autoSpin = false; viewTok++;
-    spawn(camTo(view({ at: [P.x, P.y + 0.55, P.z], yaw: Math.atan2(d.x, d.z), pitch: 0.32, dist: HOME.dist * 1.15, fov: HOME.fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
+    spawn(camTo(view({ at: [C.x, C.y - dist * tv * 0.16, C.z], yaw: Math.atan2(d.x, d.z), pitch: 0.2, dist, fov }), 0.8, null, () => tok !== CAMB.tok || busy)); return true;
   }
   function openStep(dt) {
     if (!OPN.L) return; if (OPN.cv !== cur) { openShut(); return; }
@@ -8680,7 +8687,7 @@ const Garage3D = (function () {
         if (kind === 'chamber') { yield* chamberTo(1); L.push({ k: CH.k, low: Math.min(...CH.bot), bands: CH.bot.slice(), tools: RB.map(A => A.tool) }); yield* wait(0.5); yield* chamberTo(0); L.push({ k: CH.k }); }
         else if (kind === 'tool') { yield* armTool(i, o.tool || ARM.tools[i][0]); L.push({ tool: A.tool, visible: FX.tools.filter(m => m.visible).length }); yield* armRest(i); L.push({ tool: A.tool, parked: fxParked() }); }
         else if (kind === 'go') { yield* armTool(i, o.tool || ARM.tools[i][0]); const q = armFor(i, A.tool, v3(o.tip), o.dir || [0, -1, 0]); yield* armGo(i, q); L.push({ s: Object.assign({}, A.s), tip: A.J.tipA.toArray() }); yield* armRest(i); } }); },
-      fxLog: [], RB, STN, ARM, TL, TR, armFor, carBox, get dim() { return DIM.on; }, get zoom() { return user.zoom; }, set zoom(v) { user.zoom = v; }, ZOOM, bodyGrid, carPen, get marks() { return TAPM.list.length; }, get front() { return { lit: FRONT.lit, lock: FRONT.lock.slice(), price: FRONT.price.slice(), names: FRONT.names.slice(), shown: FRONT.sprites.map((q, i) => q.visible || (!!FRONT.hide && !!FRONT.keys[i])) }; },
+      fxLog: [], RB, STN, ARM, TL, TR, armFor, carBox, get dim() { return DIM.on; }, get dimOnly() { const b = cur && cur.v && cur.v.body; return { k: POST.comp ? POST.comp.uniforms.uDim.value : 0, q: DIM.only, n: DIM.n, lit: DIM.own.map(m => m.userData.lit || 'deli'), body: b ? [!!(b.layers.mask & (1 << DIM_L)), !!(b.layers.mask & (1 << DIM_O))] : null, aero: !!(cur && cur.parts && cur.parts.aero && (() => { let f = false; cur.parts.aero.traverse(o => { if (o.isMesh && (o.layers.mask & (1 << DIM_L))) f = true; }); return f; })()), wheels: !!(cur && (cur.wheels || []).some(w => { let f = false; if (w.obj) w.obj.traverse(o => { if (o.isMesh && (o.layers.mask & (1 << DIM_L))) f = true; }); return f; })) }; }, get wheelsOut() { return cur ? cur.wheels.filter(w => w.obj).map(w => +((w.obj.position.z - w.z) * w.sd).toFixed(3)) : []; }, get carYaw() { const d = new V3(-1, 0, 0).applyQuaternion(cur.v.grp.getWorldQuaternion(new THREE.Quaternion())); return Math.atan2(d.x, d.z); }, get zoom() { return user.zoom; }, set zoom(v) { user.zoom = v; }, ZOOM, bodyGrid, carPen, get marks() { return TAPM.list.length; }, get front() { return { lit: FRONT.lit, lock: FRONT.lock.slice(), price: FRONT.price.slice(), names: FRONT.names.slice(), shown: FRONT.sprites.map((q, i) => q.visible || (!!FRONT.hide && !!FRONT.keys[i])) }; },
       carProbe(cv) { cv = cv || cur; cv.v.grp.updateMatrixWorld(true); return probeOf(carMeshes(cv), true); },   // (the car's top, its sides: with its parts and its wheels)
       CH, FREE, RGL, get fxObst() { return FX.obst; }, setChamber, chamberColor,
       // (the service by the arms: where it is (its item, its step, its show time, the cues met, its log, the items done), each arm's tool,
