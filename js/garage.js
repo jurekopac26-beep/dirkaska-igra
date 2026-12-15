@@ -439,8 +439,10 @@
     G.preview(null);   // (no preview of the chosen colour: the car keeps its old one till it is painted, the user's answer to garaza-barva-predogled, 16. 11. 2026, option 3)
     const E = EL[el]; if (E && E.k) { const P = Object.assign({}, c.parts, { [el]: m.sel }), L0 = levels(c.parts), L1 = levels(P); if (L1[E.k] !== L0[E.k]) G.ghost(E.k, L1[E.k]); else G.ghostOff(); } else G.ghostOff();
     // the menu at the bottom when at the top it would cover what was tapped; a drawer: the menu stays at the top, the picture lowered
-    // till the drawer is under it (when it fits on the screen; measured as the picture stands without it)
-    box.classList.remove('bot'); const b = kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
+    // till the drawer is under it (when it fits on the screen; measured as the picture stands without it). The car tapped (a wheel, a rim,
+    // a lamp ...): what was tapped is the car, kept in sight whatever tile is chosen, no drawer lowering the picture (a rim not on a
+    // regal had no box: the menu stayed at the top over the car); its paint not: the chosen colour's circle on the floor is named
+    box.classList.remove('bot'); const onCar = !!m.car && el !== 'barva', b = onCar ? G.box('car') : kb && G.box(kb), top = box.offsetTop, h = box.offsetHeight || 330, dw = !onCar && !!kb && kb.startsWith('drw:') && G.drawerBox(kb.slice(4));
     let drop = 0; if (dw) { const need = Math.ceil(top + h + 8 - dw.y); if (need > 0 && dw.y + dw.h + need <= $('g-stage').clientHeight - 4) drop = need; }
     G.drop(drop); box.classList.toggle('bot', !dw && !!b && b.y < top + h + 8 && b.y + b.h > top);   // (measured where it stands at the top)
     // (a panel of the car tapped (the hood, a door, the boot lid): standing, the menu at the bottom; lying, small at the bottom right, the
