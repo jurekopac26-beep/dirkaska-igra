@@ -270,7 +270,11 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's benches and drinking fountains
    within 62 m {bench: [[x, z, angle]], fount: [[x, z, angle]], canopy, hang: the lamps on span wires [[x, z, the street's angle]], sig, boll, bike, plat} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
    digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), yr: {bld: start_date}, col: {bld:
-   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
+   lanes, width, surface code as roads', flags: 1 one way, 2 bridge, 4 cycle lane left, 8 right, 16 bus lane, 32 service aisle or driveway, lanes
+   backward (-1 untagged), [x, z, ...], [the marked crossings, m along]], foot: [0 footway or path, 1 cycleway, 2 steps, width (0 untagged), surface,
+   [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width]}; trams:
+   the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -314,6 +318,9 @@ def build_world():
     sp = os.path.join(HERE, 'zurich-street.json'); STREET = json.load(open(sp)) if os.path.exists(sp) else {}   # (tools/zurich/street.py: benches, drinking fountains, open roofs, hung lamps, signals, bollards, bicycle stands, platforms)
     fp = os.path.join(HERE, 'zurich-facade.json'); FAC = json.load(open(fp)) if os.path.exists(fp) else {}   # (tools/zurich/facade.py: the facades' tags, quarters, arcades)
     if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
+    dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
+    if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
+    for k_ in ('lamps', 'trees'): SIDE.pop(k_, None)   # (not drawn yet)
     FAC.pop('rl', None)   # (roof:levels: the mansards' attic is drawn anyway)
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
@@ -325,6 +332,7 @@ def build_world():
         'walls': [[KIND_W.get(w[0], 3), pl(w[3])] for w in J['walls']],
         'roads': [[r[0], r[1], r[2], r[3], pl(r[8]), SURF.get(r[5], 0)] for r in J['roads'] if r[0] not in ('footway', 'path', 'steps', 'cycleway', 'track') or r[3] == 1],
         'trams': TRAMS,
+        'side': SIDE,
         'marks': [[m[0], m[2], round(m[3] * sc), m[4], pl(m[5])] for m in J['landmarks']],
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'lamps': J['lamps'],
