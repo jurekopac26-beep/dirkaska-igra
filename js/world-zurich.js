@@ -93,13 +93,38 @@
       return Math.min(bd, 120); };
     const seaD = (x, z) => edgeD(x, z) * (isWater(x, z) ? 1 : -1);
     // the road on its bridges (the Walchebrücke over the Limmat, the Quaibrücke where it leaves the lake): the ground under them the water's floor
-    const BR = (ZD.bridges || []).filter(([a, b]) => b - a > 20).map(([a, b]) => [sAt(a), sAt(b)]);
+    // (OSM's bridge is the way's own; where the game's rounded line crosses the water beside it, the span is carried on, up to 60 m, to dry land)
+    const wetS = (s) => { const i = T.idx(s); for (const o of [-T.bl[i] - 1, 0, T.br[i] + 1]) if (isWater(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o)) return true; return false; };
+    const BR = (ZD.bridges || []).filter(([a, b]) => b - a > 20).map(([a, b]) => { let s0 = sAt(a), s1 = s0 + (b - a); const a0 = s0, b0 = s1;
+      while (s0 > a0 - 60 && wetS(s0 - 1)) s0 -= 1; while (s1 < b0 + 60 && wetS(s1 + 1)) s1 += 1; return [s0, s1]; });
     const BRC = BR.map(([a, b]) => { const i = T.idx((a + b) / 2); return [T.px[i], T.pz[i], ((b - a) / 2 + 40) ** 2]; });
     const onBridgeS = (s) => { for (const [a, b] of BR) if (s > a - 6 && s < b + 6) return true; return false; };
     const underBridge = (n) => n.i >= 0 && n.dd <= 30 && onBridgeS(n.i * ds);
+    // one deck as in the town: OSM draws the Quaibrücke and the Walchebrücke as several ways side by side (the other carriageway, the cycle lanes,
+    // the pavements); those that run along the race's bridge (most of their length within 30 m of it, on its span) go into the race's own deck,
+    // which is widened to their outer edge (deckL / deckR: the deck's edge from the centre line, per sample), with one parapet on each outer side
+    const deckL = new Float32Array(N), deckR = new Float32Array(N), merged = new Set();
+    for (const [a, b] of BR) for (let s = a - 8; s <= b + 8.01; s += ds * 0.5) { const i = T.idx(s); deckL[i] = T.bl[i] + 3.0; deckR[i] = T.br[i] + 3.0; }
+    ZD.roads.forEach(([hw, lanes, wd, brg, fl], k) => {
+      if (!brg || !BR.length) return; const pts = flat2(fl); if (pts.length < 2) return;
+      const foot = /foot|path|cycle|steps/.test(hw), W = parseFloat(wd) || ((parseInt(lanes) || 0) * 3.2 + 0.6) || (foot ? 3 : 7), hits = [];
+      let n = 0;
+      for (let q = 0; q + 1 < pts.length; q++) { const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(len));
+        for (let t = 0; t <= m; t++) { const x = ax + (bx - ax) * t / m, z = az + (bz - az) * t / m, nn = nrNear(x, z); n++;
+          if (nn.i >= 0 && Math.abs(nn.lat) < 30 && onBridgeS(nn.i * ds)) hits.push([nn.i, nn.lat]); } }
+      if (hits.length < n * 0.6) return;
+      merged.add(k);
+      for (const [i, lat] of hits) { const e = Math.abs(lat) + W / 2 + 0.6; if (lat > 0) deckR[i] = Math.max(deckR[i], e); else deckL[i] = Math.max(deckL[i], e); }
+    });
+    for (const D of [deckL, deckR]) for (const [a, b] of BR) {   // (the gaps between the hits filled: the widest within ±5 samples, then smoothed)
+      const ii = []; for (let s = a - 8; s <= b + 8.01; s += ds) ii.push(T.idx(s));
+      const v = ii.map((i, k) => { let m = 0; for (let q = Math.max(0, k - 5); q <= Math.min(ii.length - 1, k + 5); q++) m = Math.max(m, D[ii[q]]); return m; });
+      ii.forEach((i, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 2); q <= Math.min(ii.length - 1, k + 2); q++) { s += v[q]; c++; } D[i] = s / c; });
+    }
+    const inDeck = (n) => underBridge(n) && n.lat > -(deckL[n.i] + 1.0) && n.lat < deckR[n.i] + 1.0;   // (under the widened deck, its edges and a metre)
     P.pad = (x, z, h) => { if (isWater(x, z)) h = Math.min(h, LAKE - 1.8 - Math.min(edgeD(x, z), 40) * 0.04); return h; };
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
-      return lat > -(T.bl[i] + 1.2) && lat < T.br[i] + 1.2 ? hn - 0.05 : null; } return null; };
+      return lat > -(Math.max(T.bl[i] + 1.2, deckL[i])) && lat < Math.max(T.br[i] + 1.2, deckR[i]) ? hn - 0.05 : null; } return null; };
     const groundH = (x, z) => { const g = nrGround(x, z), d = BRC.length ? deckH(x, z) : null; return d != null ? Math.max(g, d) : g; };
     out.groundH = groundH; out.camFloor = (x, z) => Math.max(groundH(x, z), LAKE);
     // the ground's colours: the town's grey-beige paving, the lawns of the parks and under the limes, the quays' stone
@@ -182,36 +207,60 @@
     let nQuay = 0; const quayStrips = [];   // (the paving behind the quay walls: built with the terrain tiles, in their colours)
     {
       const st = [0.7, 0.67, 0.6], stD = [0.56, 0.53, 0.48], cop = [0.8, 0.78, 0.74], gq = new Chunks(256);
-      for (const [ax, az, bx, bz, ls] of ED) {
+      // (near a bridge the edges are cut into pieces of ~4 m: those under its deck only up to the deck)
+      const nearBr = (x, z) => BRC.some(([cx, cz, r2]) => (x - cx) ** 2 + (z - cz) ** 2 < r2);
+      for (const [ex, ez, fx, fz, ls] of ED) {
+        if (nrDist((ex + fx) / 2, (ez + fz) / 2) > 90 + Math.hypot(fx - ex, fz - ez) / 2) continue;
+        const np = nearBr(ex, ez) || nearBr(fx, fz) || nearBr((ex + fx) / 2, (ez + fz) / 2) ? Math.max(1, Math.ceil(Math.hypot(fx - ex, fz - ez) / 4)) : 1;
+        for (let q = 0; q < np; q++) {
+        const ax = ex + (fx - ex) * q / np, az = ez + (fz - ez) * q / np, bx = ex + (fx - ex) * (q + 1) / np, bz = ez + (fz - ez) * (q + 1) / np;
         const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (nrDist(mx, mz) > 90) continue;
         const nm = nrNear(mx, mz); if (underBridge(nm) && nm.dd < 2) continue;
         const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len * ls, nz = (bx - ax) / len * ls;   // (n toward the land)
-        const yl = (x, z) => Math.max(1.0, nrGround(x + nx * 9, z + nz * 9)) + 0.04;
+        // under a bridge's deck the wall runs on as its abutment, up to the deck's underside (no parapet, no paving on it)
+        const under = inDeck(nm), cap = under ? T.hy[nm.i] - 1.45 : 1e9;
+        const yl = (x, z) => Math.min(cap, Math.max(1.0, nrGround(x + nx * 9, z + nz * 9)) + 0.04);
         const ya = yl(ax, az), yb = yl(bx, bz), g = gq.get(mx, mz);
         const ia = [ax - nx * 0.4, az - nz * 0.4], ib = [bx - nx * 0.4, bz - nz * 0.4], inside = [mx + nx * 4, -5, mz + nz * 4];
         g.quadO([ia[0], -2.2, ia[1]], [ib[0], -2.2, ib[1]], [ib[0], yb, ib[1]], [ia[0], ya, ia[1]], vary(stD, R, 0.04), inside, null, [stD, stD, st, st]);
         const nA = nrNear(ax, az), nB = nrNear(bx, bz), wA = clamp(Math.min(9, nA.dd - 0.8), 0, 9), wB = clamp(Math.min(9, nB.dd - 0.8), 0, 9);
+        if (under) { nQuay++; continue; }
         if (wA > 0.5 || wB > 0.5) { const q4 = [[ia[0], ya, ia[1]], [ia[0] + nx * wA, ya, ia[1] + nz * wA], [ib[0] + nx * wB, yb, ib[1] + nz * wB], [ib[0], yb, ib[1]]];   // (in the ground's own paving and colour)
           quayStrips.push(q4); }
         box(g, mx - nx * 0.2, Math.min(ya, yb) - 0.05, mz - nz * 0.2, len + 0.1, 0.75 + Math.abs(ya - yb), 0.5, Math.atan2(bz - az, bx - ax), stD, cop);   // (a low parapet)
         nQuay++;
+        }
       }
       gq.addTo(root, matV, true, true);
     }
 
     /* ---- the road's bridges: a stone-grey deck under the road and its verges, piers in the water every ~22 m ---- */
+    //     (one deck across the ways OSM draws side by side: the pavement's slabs out to the outer edge, a stone parapet with an iron railing on it)
+    let nDeckW = 0;
     for (const [a, b] of BR) {
-      const gd = new RB(), dk = [0.7, 0.68, 0.64], dkD = [0.5, 0.49, 0.47]; let pr = -1;
-      for (let s = a - 3; s <= b + 3.01; s += 2) { const i = T.idx(s), er = T.br[i] + 1.0, el = T.bl[i] + 1.0;
-        const r = gd.row([Pt(i, er, -0.05), Pt(i, er, -1.4), Pt(i, -el, -1.4), Pt(i, -el, -0.05)], [dk, dkD, dkD, dk]); if (pr >= 0) gd.link(pr, r, 0, 3); pr = r; }
-      addM(gd, rMat, true);
-      for (let s = a + 11; s < b - 6; s += 22) { const i = T.idx(s), x = T.px[i], z = T.pz[i], top = T.hy[i] - 1.4;
-        box(scen.get(x, z), x, -2.4, z, 2.2, top + 2.4, (T.bl[i] + T.br[i]) * 0.9, T.hd[i], dkD, null, true); }
+      const gd = new RB(), gt = new RB(true), dk = [0.7, 0.68, 0.64], dkD = [0.5, 0.49, 0.47], pv = [0.72, 0.71, 0.68], pvE = [0.64, 0.63, 0.6]; let pr = -1, pt = -1;
+      for (let s = a - 3; s <= b + 3.01; s += 2) { const i = T.idx(s), er = deckR[i], el = deckL[i];
+        const r = gd.row([Pt(i, er, -0.05), Pt(i, er, -1.4), Pt(i, -el, -1.4), Pt(i, -el, -0.05)], [dk, dkD, dkD, dk]); if (pr >= 0) gd.link(pr, r, 0, 3); pr = r;
+        // the pavements' tops beyond the verges (under them where they overlap)
+        const bl = T.bl[i] + 0.8, br = T.br[i] + 0.8, tp = [Pt(i, -el, -0.12), Pt(i, -bl, -0.12), Pt(i, br, -0.12), Pt(i, er, -0.12)], t = gt.row(tp, [pvE, pv, pv, pvE], tp.map(p => [p[0] / 14, -p[2] / 14]));
+        if (pt >= 0) { gt.link(pt, t, 0, 1); gt.link(pt, t, 2, 3); } pt = t; nDeckW = Math.max(nDeckW, el + er); }
+      addM(gd, rMat, true); addM(gt, gMat);
+      for (let s = a + 11; s < b - 6; s += 22) { const i = T.idx(s), x = T.px[i], z = T.pz[i], top = T.hy[i] - 1.4, mid = (deckR[i] - deckL[i]) / 2;
+        box(scen.get(x, z), x + T.nx[i] * mid, -2.4, z + T.nz[i] * mid, 2.2, top + 2.4, (deckL[i] + deckR[i]) * 0.9, T.hd[i], dkD, null, true); }
+      // the parapets: a low stone base, the railing's posts every 2 m and its top rail (dark green-grey iron)
+      const st = [0.76, 0.74, 0.7], stT = [0.82, 0.8, 0.76], ir = [0.2, 0.25, 0.23];
+      for (const side of [-1, 1]) for (let s = a - 2; s < b + 2; s += 2) {
+        const i = T.idx(s), j = T.idx(s + 2), oi = side * ((side > 0 ? deckR[i] : deckL[i]) - 0.25), oj = side * ((side > 0 ? deckR[j] : deckL[j]) - 0.25);
+        const A = Pt(i, oi, -0.12), B = Pt(j, oj, -0.12), mx = (A[0] + B[0]) / 2, mz = (A[2] + B[2]) / 2, y = (A[1] + B[1]) / 2, len = Math.hypot(B[0] - A[0], B[2] - A[2]) + 0.04, ang = Math.atan2(B[2] - A[2], B[0] - A[0]), g = scen.get(mx, mz);
+        box(g, mx, y - 0.3, mz, len, 0.75, 0.5, ang, st, stT, true);
+        box(g, A[0], A[1] + 0.45, A[2], 0.07, 0.65, 0.07, ang, ir, ir);
+        box(g, mx, y + 1.08, mz, len, 0.07, 0.09, ang, ir, ir);
+      }
     }
     // the other bridges of OSM over the river (the streets and footbridges): a deck along the line, a parapet each side
-    for (const [hw, , wd, brg, fl] of ZD.roads) {
-      if (!brg) continue; const pts = flat2(fl); if (pts.length < 2) continue;
-      if (!pts.some(([x, z]) => isWater(x, z)) && !isWater((pts[0][0] + pts[pts.length - 1][0]) / 2, (pts[0][1] + pts[pts.length - 1][1]) / 2)) continue;
+    ZD.roads.forEach(([hw, , wd, brg, fl], k) => {
+      if (!brg || merged.has(k)) return; const pts = flat2(fl); if (pts.length < 2) return;
+      if (!pts.some(([x, z]) => isWater(x, z)) && !isWater((pts[0][0] + pts[pts.length - 1][0]) / 2, (pts[0][1] + pts[pts.length - 1][1]) / 2)) return;
       const foot = /foot|path|cycle/.test(hw), W = parseFloat(wd) || (foot ? 4 : 12), y0 = Math.max(1.5, nrGround(...pts[0])), y1 = Math.max(1.5, nrGround(...pts[pts.length - 1]));
       let tot = 0; for (let k = 0; k + 1 < pts.length; k++) tot += Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
       let acc = 0;
@@ -223,7 +272,7 @@
         for (const sd of [-1, 1]) box(g, mx - Math.sin(ang) * sd * W / 2, y, mz + Math.cos(ang) * sd * W / 2, len + 0.3, 1.0, 0.35, ang, [0.66, 0.65, 0.62], null, true);
         if (isWater(mx, mz) && crH(mx, mz, 3) < 0.5) box(g, mx, -2.4, mz, 2, y + 1.2, W * 0.8, ang, [0.52, 0.51, 0.49], null, true);
       }
-    }
+    });
 
     const facC = new Chunks(256, true), gplain = new Chunks(256), roofs = new Chunks(256);   // (the walls with windows, the plain ground floors, the roofs)
     /* ---- the landmarks: built from their OSM outlines (the town's own houses inside them left out) ---- */
@@ -493,7 +542,7 @@
       const pts = flat2(fl);
       for (let q = 0; q + 1 < pts.length; q++) {
         const [ax, az] = pts[q], [bx, bz] = pts[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
-        const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8 || nrDist(mx, mz) > 40) continue;
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 0.8 || nrDist(mx, mz) > 40 || inDeck(nn)) continue;
         const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
         if (k === 2) box(g, mx, y - 0.2, mz, len + 0.3, 1.4, 1.0, ang, vary([0.26, 0.36, 0.2], R, 0.08), [0.3, 0.42, 0.22], true);
         else if (k === 3) box(g, mx, y, mz, len + 0.1, 1.1, 0.08, ang, [0.24, 0.26, 0.26], null, true);
@@ -572,7 +621,7 @@
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
     crowdFinish(CR, root, out);
-    out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
+    out.stats = { bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, trees: nTrees, buildings: nBld, landmarks: nMark, quays: nQuay, streets: nStreet, tramRails: nTramS, boats: nBoat, poles: nPole, fans: nFans };   // (read by the tests)
     return out;
   }
 
