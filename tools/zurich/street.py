@@ -1,4 +1,5 @@
-"""Zürich: the street furniture OSM maps along the route (within 62 m of tools/zurich/zurich.json's line): the benches (amenity=bench)
+"""Zürich: the street furniture OSM maps along the route (within REACH = 150 m of tools/zurich/zurich.json's line: the side streets' to the
+edge of the chase camera's view, as their lamps and trees; 62 m until 15. 12.): the benches (amenity=bench)
 and the drinking fountains (amenity=drinking_water; the town's many troughs with a column), the lamps hung on wires across the street
 (highway=street_lamp with lamp_mount=suspended or support=wire), the traffic signals (highway=traffic_signals), the bollards
 (barrier=bollard, the nodes and the rows of them), the bicycle stands (amenity=bicycle_parking) and the tram stops' platforms
@@ -14,6 +15,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (roof.py's helpers, beside it; -I leaves its folder off the path)
 from roof import HERE, radii
 
+REACH = 150
 WAYS = ('footway', 'path', 'pedestrian', 'living_street', 'residential', 'service', 'unclassified', 'tertiary', 'secondary', 'primary', 'cycleway', 'steps')
 
 def read(raw):
@@ -67,7 +69,7 @@ def main(raw):
     cap = lambda t: max(2, min(8, round(int(t['capacity']) / 2))) if t.get('capacity', '').isdigit() else 4
     for nid, t in sorted(tagged.items()):
         x, z = xy(nodes[nid])
-        if near(x, z) > 62: continue
+        if near(x, z) > REACH: continue
         sg = seg(x, z); a = 0.0
         if t.get('highway') == 'street_lamp':
             if (t.get('lamp_mount') == 'suspended' or t.get('support') in ('wire', 'suspended')) and sg: out['hang'].append([r1(x), r1(z), r2(sg[1])])
@@ -86,7 +88,7 @@ def main(raw):
     # centre), the platforms (an area's outline; a line's points, the game gives it its width)
     for t, refs in other:
         P = [xy(nodes[r]) for r in refs if r in nodes]
-        if len(P) < 2 or min(near(x, z) for x, z in P) > 62: continue
+        if len(P) < 2 or min(near(x, z) for x, z in P) > REACH: continue
         closed = refs[0] == refs[-1] and len(P) > 3
         if t.get('barrier') == 'bollard':
             for (ax, az), (bx, bz) in zip(P, P[1:]):

@@ -723,7 +723,7 @@
        and their overhead line, the bridges on their decks, the tunnels' mouths (the ramp's walls, the dark of the tunnel); the footways, the
        pavements, the cycle tracks and the steps (within 160 m) and the pedestrian areas in their surfaces; beyond 165 m (the fog, behind the
        houses) the surfaces alone ---- */
-    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0, onSideSt = () => false;
+    let nStreet = 0, nTramS = 0, nCrossS = 0, nPortal = 0, nFoot = 0, nPed = 0, nWireS = 0, nLineS = 0, nKerbS = 0, onSideSt = () => false, sideAt = () => null;
     {
       const SD = ZD.side || { ways: [], foot: [], ped: [], portal: [], trams: [] };
       const ga = new Chunks(256, true), gp = new Chunks(256, true), gk = new Chunks(256);   // (the asphalt: aMat; setts, slabs: the ground's paving, gMat; the markings, kerbs, rails: lMat)
@@ -784,6 +784,7 @@
         return best; };
       const onOther = (x, z, self) => !!streetAt(x, z, self, -0.2);
       onSideSt = (x, z) => !!streetAt(x, z, -1, -0.3);   // (a side street's carriageway: no lamp, no tree on it)
+      sideAt = (x, z) => streetAt(x, z, -1, 0.5);   // (the side street a point lies on or by: [street, its centre's point, its normal])
       // the trams' tracks hashed (no lane line on them)
       const TR = (SD.trams && SD.trams.length ? SD.trams : ZD.trams || []).map(flat2), tgrid = new Map();
       TR.forEach((pts, n) => pts.forEach(([x, z], k) => { const q = key(Math.floor(x / GC), Math.floor(z / GC)); let a = tgrid.get(q); if (!a) tgrid.set(q, a = []); a.push(n, k); }));
@@ -986,7 +987,7 @@
         nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded }); }
     }
 
-    /* ---- the lamps of OSM within 60 m: dark green posts with a lantern; those OSM hangs on a wire across the street (ZD.street.hang:
+    /* ---- the lamps of OSM within 150 m: dark green posts with a lantern; those OSM hangs on a wire across the street (ZD.street.hang:
        lamp_mount=suspended, support=wire; the hill's, over the road) at their place: a flat round luminaire under the span wire, the wire to
        the nearest wall within 13 m (its anchor at 7.6 m), else to a slim grey pole behind the barrier or at the street's edge ---- */
     const HANG = (ZD.street && ZD.street.hang) || []; let nHang = 0;
@@ -997,10 +998,10 @@
       const wire = (g, a, b, r) => { const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, ux = -dz / l * r, uz = dx / l * r, inn = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
         const P = (p, su, sv) => [p[0] + ux * su, p[1] + r * sv, p[2] + uz * su];
         for (const [s1, v1, s2, v2] of [[1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1], [-1, 1, 1, 1]]) g.quadO(P(a, s1, v1), P(b, s1, v1), P(b, s2, v2), P(a, s2, v2), wc, inn); };
-      for (const [x, z, a] of HANG) { if (nrDist(x, z) > 62 || isWater(x, z)) continue;
-        const n0 = nrNear(x, z), onR = n0.i >= 0 && n0.dd < 0.8, i = n0.i, lat = n0.lat, y = onR ? n0.hn : nrGround(x, z), g = scen.get(x, z);
+      for (const [x, z, a] of HANG) { if (nrDist(x, z) > 150 || isWater(x, z)) continue;
+        const n0 = nrNear(x, z), onR = n0.i >= 0 && n0.dd < 0.8, i = n0.i, lat = n0.lat, y = onR ? n0.hn : nrGround(x, z), g = scen.get(x, z), sa = onR ? null : sideAt(x, z);
         const dx = onR ? T.nx[i] : -Math.sin(a), dz = onR ? T.nz[i] : Math.cos(a), yl = y + 6.7, ends = [];
-        for (const sd of [-1, 1]) { const o0 = onR ? (sd > 0 ? T.br[i] - lat : T.bl[i] + lat) + 1.3 : 3.6; let e = null;   // (o0: the barrier's, or the street's edge, along the wire)
+        for (const sd of [-1, 1]) { const o0 = onR ? (sd > 0 ? T.br[i] - lat : T.bl[i] + lat) + 1.3 : sa ? sa[0].W + 0.6 : 3.6; let e = null;   // (o0: the barrier's, or the street's edge, along the wire)
           for (let o = Math.max(1.5, o0 - 1); o <= 13; o += 0.25) { const px = x + dx * sd * o, pz = z + dz * sd * o; if (inBld(px, pz)) { e = [px - dx * sd * 0.05, nrGround(px, pz) + 7.6, pz - dz * sd * 0.05, 1]; break; } }
           if (!e) for (const o of [o0, o0 + 0.8, o0 + 1.6]) { const px = x + dx * sd * o, pz = z + dz * sd * o, q = nrNear(px, pz); if (freeAt(px, pz, 0.4) && !(q.i >= 0 && q.dd < 0.6)) { e = [px, nrGround(px, pz) + 7.6, pz, 0]; break; } }
           if (!e) break; ends.push(e); }
@@ -1013,11 +1014,11 @@
         nHang++; }
     }
 
-    /* ---- the benches and the drinking fountains of OSM within 60 m (ZD.street): wooden slats on dark iron legs with a back, along the nearest
+    /* ---- the benches and the drinking fountains of OSM within 150 m (ZD.street; none on a side street's carriageway): wooden slats on dark iron legs with a back, along the nearest
        path and facing it (OSM's direction where it has one); the town's stone troughs with a column and a spout at one end ---- */
     let nBench = 0, nFount = 0;
     { const SD = ZD.street || {}, WD = [0.6, 0.44, 0.28], WDt = [0.68, 0.51, 0.33], FE = [0.26, 0.3, 0.28], SN = [0.6, 0.6, 0.57], SNt = [0.68, 0.67, 0.64], WA = [0.3, 0.42, 0.48];
-      const ok = (x, z) => { if (nrDist(x, z) > 60 || isWater(x, z) || inBld(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < 0.8) && !inDeck(nn); };
+      const ok = (x, z) => { if (nrDist(x, z) > 150 || isWater(x, z) || inBld(x, z) || onSideSt(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < 0.8) && !inDeck(nn); };
       for (const [x, z, a] of SD.bench || []) { if (!ok(x, z)) continue;
         const y = nrGround(x, z), g = scen.get(x, z), c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + c * u - s * v, z + s * u + c * v];
         for (const u of [-0.75, 0.75]) { const [px, pz] = at(u, -0.04); box(g, px, y, pz, 0.07, 0.42, 0.5, a, FE, FE, true); }
@@ -1032,26 +1033,28 @@
         CR.avoid(x, z, 1.2); nFount++; }
     }
 
-    /* ---- the street furniture OSM maps within 62 m (ZD.street; nothing of it inside the race's barriers): the traffic signals (a grey pole
+    /* ---- the street furniture OSM maps within 150 m (ZD.street; nothing of it inside the race's barriers): the traffic signals (a grey pole
        behind the barrier on each side of the road, or at the side street's edges, a dark head with its three lenses unlit, back to back), the
        bollards (grey steel posts, OSM's rows of them every 1.6 m), the bicycle stands (galvanised hoops in a row along the nearest way, OSM's
        capacity / 2 of them), the tram and bus stops' platforms (OSM's outline raised 0.27 m, a line of them 2.6 m wide; light concrete) ---- */
     let nSig = 0, nBoll = 0, nBike = 0, nPlat = 0;
     { const SD = ZD.street || {}, PG = [0.42, 0.44, 0.45], HD = [0.13, 0.13, 0.14], LN = [[0.36, 0.1, 0.08], [0.42, 0.31, 0.08], [0.1, 0.3, 0.22]], BO = [0.36, 0.37, 0.38], BOt = [0.55, 0.55, 0.54],
         GV = [0.6, 0.61, 0.62], PC = [0.6, 0.6, 0.58], PCt = [0.68, 0.68, 0.66];
-      const off = (x, z, m) => { if (nrDist(x, z) > 62 || isWater(x, z) || inBld(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < m) && !inDeck(nn); };
+      const off = (x, z, m) => { if (nrDist(x, z) > 150 || isWater(x, z) || inBld(x, z)) return false; const nn = nrNear(x, z); return !(nn.i >= 0 && nn.dd < m) && !inDeck(nn); };
       const sigAt = (x, z, ux, uz) => { const y = nrGround(x, z), g = scen.get(x, z), a = Math.atan2(uz, ux);   // (ux, uz: along the street; the head's faces across it)
         cyl(g, x, y - 0.1, z, 0.07, 3.55, 6, PG, PG); box(g, x, y + 2.35, z, 0.26, 0.95, 0.32, a, HD, HD);
         for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const yy = y + 3.0 - k * 0.3, fx = x + ux * sd * 0.135, fz = z + uz * sd * 0.135, vx = -uz * 0.09, vz = ux * 0.09;
           g.quadO([fx - vx, yy + 0.09, fz - vz], [fx + vx, yy + 0.09, fz + vz], [fx + vx, yy - 0.09, fz + vz], [fx - vx, yy - 0.09, fz - vz], LN[k], [x, yy, z]); }
         CR.avoid(x, z, 0.5); exclPush(x, z, 0.9); nSig++; };
-      for (const [x, z, a] of SD.sig || []) { if (nrDist(x, z) > 62 || isWater(x, z)) continue;
+      for (const [x, z, a] of SD.sig || []) { if (nrDist(x, z) > 150 || isWater(x, z)) continue;
         const n0 = nrNear(x, z), i = n0.i, lat = n0.lat;
         if (i >= 0 && n0.dd < 0.8) { for (const sd of [-1, 1]) { const o = sd > 0 ? T.br[i] + 0.9 : -(T.bl[i] + 0.9), px = T.px[i] + T.nx[i] * o, pz = T.pz[i] + T.nz[i] * o; if (Math.abs(o - lat) < 14 && freeAt(px, pz, 0.3) && off(px, pz, 0.5)) sigAt(px, pz, T.tx[i], T.tz[i]); } continue; }
-        const ux = Math.cos(a), uz = Math.sin(a); for (const sd of [-1, 1]) { const px = x - uz * sd * 3.6, pz = z + ux * sd * 3.6; if (freeAt(px, pz, 0.3) && off(px, pz, 0.9)) sigAt(px, pz, ux, uz); } }
+        // (a side street's: at its two edges, OSM's width or its lanes'; else 3.6 m off the node)
+        const sa = sideAt(x, z), ux = sa ? sa[2][1] : Math.cos(a), uz = sa ? -sa[2][0] : Math.sin(a), cx = sa ? sa[1][0] : x, cz = sa ? sa[1][1] : z, o = sa ? sa[0].W + 0.6 : 3.6;
+        for (const sd of [-1, 1]) { const px = cx - uz * sd * o, pz = cz + ux * sd * o; if (freeAt(px, pz, 0.3) && off(px, pz, 0.9)) sigAt(px, pz, ux, uz); } }
       const B = SD.boll || []; for (let k = 0; k + 1 < B.length; k += 2) { const x = B[k], z = B[k + 1]; if (!off(x, z, 0.9)) continue;
         cyl(scen.get(x, z), x, nrGround(x, z) - 0.1, z, 0.1, 0.95, 6, BO, BOt); CR.avoid(x, z, 0.3); nBoll++; }
-      for (const [x, z, a, n] of SD.bike || []) { const c = Math.cos(a), s = Math.sin(a), L = (n - 1) * 0.9; if (!off(x, z, 0.9) || !off(x + c * L / 2, z + s * L / 2, 0.9) || !off(x - c * L / 2, z - s * L / 2, 0.9)) continue;
+      for (const [x, z, a, n] of SD.bike || []) { const c = Math.cos(a), s = Math.sin(a), L = (n - 1) * 0.9; if (!off(x, z, 0.9) || onSideSt(x, z) || !off(x + c * L / 2, z + s * L / 2, 0.9) || !off(x - c * L / 2, z - s * L / 2, 0.9)) continue;
         const g = scen.get(x, z);
         for (let q = 0; q < n; q++) { const u = q * 0.9 - L / 2, px = x + c * u, pz = z + s * u, y = nrGround(px, pz);   // (a hoop across the row: its two legs, its top)
           for (const v of [-0.33, 0.33]) box(g, px - s * v, y - 0.05, pz + c * v, 0.05, 0.85, 0.05, a, GV, GV, true);
