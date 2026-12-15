@@ -8,6 +8,7 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
 | Kariera Atlas: zemljevid kot načrt (gozd, teksture, sence; podrobna mesta; bližnji pogled) | biketraveler | `kariera/atlas-podrobno` | #1744 | v delu 14. 12. (prevzem od jure.kopac26): `main` spojen; meja 250 tisoč oglišč, test telefona za zemljevid teče sam (`ALONE`). |
+| Reli avti ZLATICA 90 (prej DIHUR 90), SKOBEC 98, MRMOT 02 (prej SVIZEC 02) na `main` (odločitev uporabnika 14. 12.; SKOBEC in SVIZEC tudi v #1551) | biketraveler | `reli-avti/kragulj` | #1763 | v delu 14. 12., testi zeleni Prevzem biketraveler 15. 12. |
 | Meni kamere (PR #1643): spoj z `main` | biketraveler | `meni/kamere-cd-2` | #1643 | v delu 11. 12. (prej croatiadata) |
 | Kamera pred štartom: brez uvoda tri oranžne lučke, kamera za avtom od daleč do običajne ob zeleni (uporabnik, 13. 12.) | jure.kopac26 | `claude/kamera-start-13-12` | #1747 | prevzem 14. 12., spori razrešeni |
 | Popravek rdečega `main` e2fa8a5: `testne-proge.test.js` (#1746 je spremenil zamrznjeni `greatalpine.test.js`); promet vozila ne na proge `test: true` | partyslo | `claude/popravek-main-greatalpine-12-13` | #1748 | v delu 13. 12. |
